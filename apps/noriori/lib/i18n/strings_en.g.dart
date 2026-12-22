@@ -1177,6 +1177,7 @@ class _Translations$journey$en implements Translations$journey$ko {
 		other: 'Passes ${n} stations here',
 	);
 	@override String serviceAlso({required Object range}) => 'Also covers ${range}';
+	@override String get serviceMaybe => 'Dates uncertain';
 	@override String serviceBundled({required Object range, required Object name}) => '${range} also set to ${name}';
 	@override String get noneHint => 'No route chosen · Tap a route';
 	@override String get noRoute => 'No route chosen';
@@ -2518,6 +2519,7 @@ extension on TranslationsEn {
 			'journey.serviceNone' => ({required Object line}) => 'Not set · ${line}',
 			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Passes ${n} station here', other: 'Passes ${n} stations here', ), 
 			'journey.serviceAlso' => ({required Object range}) => 'Also covers ${range}',
+			'journey.serviceMaybe' => 'Dates uncertain',
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} also set to ${name}',
 			'journey.noneHint' => 'No route chosen · Tap a route',
 			'journey.noRoute' => 'No route chosen',

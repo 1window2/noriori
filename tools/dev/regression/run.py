@@ -307,7 +307,7 @@ def judge(c):
     # 운행 계통(11회차 F3): {service, text}. 그 글자로 찾으면 그 운행 계통이 나오는가(さいきょう → 埼京線)
     if k=='search':
         f_=' '.join(ch for ch in ''.join(chr(ord(x)-0x60) if 0x30A1<=ord(x)<=0x30F6 else x for x in c['text'].lower()) if not ch.isspace() and ch not in '・·')
-        t_,i_=('service',c['service']) if c.get('service') else ('node',c['node'])
+        t_,i_=('service',c['service']) if c.get('service') else ('line',c['line']) if c.get('line') else ('node',c['node'])
         return any(r_[0]==i_ for r_ in n.execute("select entity_id from search where search match ? and entity_type=?",('"'+f_.replace('"','""')+'"',t_)))
     # 같은 노선 칸 끝 틈(11회차 D7): {node, e1: [a, b], e2: [a, b], m?}. 두 끝 노드로 고른 두 칸의 배포 선형(edge_shape) 끝 가운데 그 노드 쪽 끝 사이가 m(기본 1.5) m 안인가.
     # edge_shape는 소수 5자리(약 1 m) 부호라 1.5 m를 문턱으로 둔다
@@ -449,7 +449,15 @@ def judge(c):
         return any((c['next'],c['end']) in ((r_[0],r_[1]),(r_[2],r_[3])) for r_ in rs)
     # archorder: 그 계통(route)의 열람 전용 역을 앱처럼 계통 순번(seq) 순으로 읽었을 때 이름(names)이 그 차례로 나온다 (같은 자리 순서, 2026-11-17 志度線 瓦町 앞)
     # 9회차 DB-02 새 판정. svcstop: 운행 계통(service)의 판(edition) 정차 목록에 그 노드(node)가 있음. 같은 역의 옛 자리·새 자리가 함께 들어야 이전 전 날짜에 통과로 그리지 않는다
-    if k=='svcstop':return (c['service'],c['edition'],c['node']) in SVST
+    if k=='svcstop':return (c['service'],edition_on(c['service'],c['day']),c['node']) in SVST
+    # svcpass: 그 판의 열차가 지나치는 역. 정차 목록에 있으면 안 되고, 판 자체는 있어야 한다
+    if k=='svcpass':
+        ed=edition_on(c['service'],c['day'])
+        return (c['service'],ed,c['node']) not in SVST and any(x[0]==c['service'] and x[1]==ed for x in SVST)
+    # svcend: 그 판의 경로 토막이 이 역에서 시작하거나 끝남(정차 행이 없는 전 역 정차 계통의 끝 역·되돌이 역)
+    if k=='svcend':return (c['service'],edition_on(c['service'],c['day']),c['node']) in SVEND
+    # svcgone: 뺀 운행 계통. 표에 없고, 공개됐던 ID라 묘비 행이 있다
+    if k=='svcgone':return not m.execute('select 1 from service where id=?',(c['service'],)).fetchone() and bool(m.execute("select 1 from id_redirect where old_id=? and mode='tombstone'",(c['service'],)).fetchone())
     if k=='archorder':
         got=[r[1] for (i_,) in m.execute('select id from archive_stop where route_id=? order by seq is null,seq,rowid',(c['route'],)) for r in NM['archive',i_] if r[0]=='ja' and not r[3] and not r[4] and not r[5] and r[1] in c['names']]
         return got==c['names']
@@ -486,7 +494,14 @@ for a,b,l,km in m.execute('select e.from_node,e.to_node,k.line_id,k.km from edge
 EKP=collections.defaultdict(list)
 for a,b,l,mm,u_ in m.execute("select e.from_node,e.to_node,p.line_id,p.m,p.valid_to from edge e join edge_km_period p on p.edge_id=e.id where p.source='km_era_period'"):EKP[frozenset((a,b)),l].append((mm/1000,u_))
 RFIRST={rt:x for rt,x in m.execute('select route_id,node_id from route_stop where seq=0')}
+SVED={}
+for r_ in m.execute('select service_id,edition,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi from service_edition'):SVED.setdefault(r_[0],[]).append(tuple(r_[1:]))
+def edition_on(service,day):
+    """그날의 판 번호. 확실한 판이 먼저, 없으면 시기 불확실 판. 차례 번호로 가리키면 앞 판을 더하거나 뺄 때 사례가 딴 판을 본다"""
+    rows=SVED.get(service,[])
+    return next((e for e,_,b,c_,_ in rows if b<=day<c_),next((e for e,a,_,_,d_ in rows if a<=day<d_),None))
 SVST={tuple(r_) for r_ in m.execute('select service_id,edition,node_id from service_stop')}
+SVEND={tuple(r_) for r_ in m.execute('select service_id,edition,from_node from service_part union select service_id,edition,to_node from service_part')}
 # 사례가 가리키는 ID가 이 판에도 옛 ID(id_redirect)에도 없으면 판정이 늘 통과하거나 늘 실패한다. 노드를 나누거나 합칠 때 사례도 옮겼는지 본다.
 # 지운 노드를 보는 absent와 옛 묶음에서 빠진 열람 전용 ID를 적은 normal 사례는 뺀다
 _IDS=set(NODES)|{r[0] for t_ in('line','route','operator','edge','hub','archive_stop','archive_line','service') for r in m.execute(f'select id from {t_}')}

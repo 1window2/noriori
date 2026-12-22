@@ -89,7 +89,7 @@ def dump_rows(head,rows):
     return s[:-2]+',\n "rows": [\n'+',\n'.join('  '+json.dumps(r,ensure_ascii=False) for r in rows)+'\n ]\n}\n'
 HEAD={'설명':'노선 식별 색·노선 기호·기호 꼴 (팩 line_color 표, docs/research/v1.1.0-route-display-design.md §5.4·§6·§7.1, 구간 열은 같은 폴더 공통 설계 §3.2). '
       '행: line 노선 ID, route·from·to(구간 행이면 그 노선의 계통 ID와 두 끝 노드 ID, 노선 전체면 셋 다 없음), valid_from·valid_to(EDTF, 없으면 처음부터·ongoing), '
-      'color 「#RRGGBB」, code 노선 기호 글자, shape 기호 꼴(frame·style·ring·ink·band·aspect 어휘, 없으면 공통 배지), wide(계통에만), '
+      'color 「#RRGGBB」(기호만 알고 색을 모르면 없음), code 노선 기호 글자, shape 기호 꼴(frame·style·ring·ink·band·fill·aspect 어휘, 없으면 공통 배지. fill은 기호 바탕이 노선 색과 다를 때 그 색), wide(계통에만), '
       '근거 color_src·code_src·shape_src(값이 있으면 반드시. URL·쪽·인용과 근거 수준 high/medium/low). '
       'by=wikidata 행은 tools/dev/line_colors.py가 Wikidata 사본(data/source/colors/wikidata_p465.json)으로 다시 만든다. 손으로 고칠 때는 by를 지우고 근거를 바꿔 적는다(손 행이 이김). '
       '운영사의 노선 기호 꼴 허용은 badge_policy.json, 운행 계통의 색·기호는 services.json 행의 같은 이름 칸이다'}

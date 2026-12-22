@@ -978,7 +978,7 @@ class App:
 
     # ------------ 운행 계통 -------------
     def service_parts(self, service_id, d=None):
-        """그날 판의 부분. 앱처럼 날짜와 겹치는 판 중 마지막, 날짜 모름이면 마지막 판이다. 판 표가 없는 옛 판은 부분 전부다."""
+        """그날 판의 부분. 앱처럼 그날이 확실한 판이 먼저, 없으면 날짜와 겹치는 판 중 마지막, 날짜 모름이면 마지막 판이다. 판 표가 없는 옛 판은 부분 전부다."""
         if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name='service_edition'").fetchone():
             return self.db.execute("SELECT * FROM service_part WHERE service_id=? ORDER BY seq", (service_id,)).fetchall()
         eds = self.db.execute("SELECT * FROM service_edition WHERE service_id=? ORDER BY edition", (service_id,)).fetchall()
@@ -986,28 +986,37 @@ class App:
         if d is not None:
             lo, hi = edtf_range(d)
             hit = [e["edition"] for e in eds if (e["valid_from_lo"] or "0000-01-01") <= hi and lo < (e["valid_to_hi"] or MAXD)]
+            hit = [e["edition"] for e in eds if (e["valid_from_hi"] or "0000-01-01") <= lo and hi < (e["valid_to_lo"] or MAXD)] or hit
             if hit:
                 pick = hit[-1]
         return self.db.execute("SELECT * FROM service_part WHERE service_id=? AND edition=? ORDER BY seq", (service_id, pick)).fetchall()
+
+    def part_joined(self, prev, part):
+        """앞 부분의 끝에서 뒤 부분의 처음으로 이어지는가: 같은 노드, 같은 역 묶음의 노드, 또는 두 노드를 잇는 선로 연결 행 (compile _sv_grp·_sv_linked와 같음)"""
+        a, b = prev["to_node"], part["from_node"]
+        g = lambda n: self.db.execute("select coalesce(group_id, id) from node where id=?", (n,)).fetchone()[0] if n else n
+        if g(a) == g(b):
+            return True
+        return self.db.execute("SELECT 1 FROM route_link l JOIN route_stop s ON s.route_id=l.route_id AND s.seq=l.seq JOIN route r ON r.id=? WHERE l.route_id=? AND s.node_id=?"
+                               " AND l.other_node=? AND l.other_line_id=r.line_id AND l.kind IN ('continue','branch')", (part["route_id"], prev["route_id"], a, b)).fetchone() is not None
 
     def service_chain(self, service_id, date=None):
         """service_part를 이어 붙여 (route, node, edge, node) 목록과 끊긴 곳을 돌려준다."""
         d = normalize_date(date)
         parts = self.service_parts(service_id, d)
         hops, gaps = [], []
-        prev_end = None
+        prev = None
         for p in parts:
-            if prev_end is not None and prev_end != p["from_node"]:
-                gaps.append((prev_end, p["from_node"]))
+            if prev is not None and not self.part_joined(prev, p):
+                gaps.append((prev["to_node"], p["from_node"]))
+            prev = p
             r = self.expand(p["route_id"], p["from_node"], p["to_node"], d)
             if r["status"] not in ("ok",):
                 gaps.append((p["route_id"], p["from_node"], p["to_node"], r["status"], r.get("reason")))
-                prev_end = p["to_node"]
                 continue
             nodes = r["nodes"]
             for i, e in enumerate(r["edges"]):
                 hops.append((p["route_id"], nodes[i], e, nodes[i + 1]))
-            prev_end = p["to_node"]
         return hops, gaps
 
     def expand_service(self, service_id, a=None, b=None, date=None, direction="seq_up", full_lap=False):
@@ -2039,16 +2048,15 @@ def sweep(A, R):
     for (sid,) in A.db.execute("SELECT id FROM service").fetchall():
         rows = A.db.execute("SELECT * FROM service_part WHERE service_id=? ORDER BY " + ("edition, seq" if has_ed else "seq"), (sid,)).fetchall()
         gaps, prev = [], None
-        _grp = lambda n: A.db.execute("select coalesce(group_id, id) from node where id=?", (n,)).fetchone()[0] if n else n
         for p in rows:
             ed = p["edition"] if has_ed else 0
-            # 같은 역 묶음(group)의 다른 노드로 넘어가도 이어진다 (compile _sv_grp와 같음, 長崎 住吉)
-            if prev is not None and prev[0] == ed and _grp(prev[1]) != _grp(p["from_node"]):
-                gaps.append((ed, prev[1], p["from_node"]))
+            # 같은 역 묶음(group)의 다른 노드나 선로 연결로 넘어가도 이어진다 (compile _sv_grp·_sv_linked와 같음, 長崎 住吉·伊予鉄 6号線)
+            if prev is not None and prev[0] == ed and not A.part_joined(prev[1], p):
+                gaps.append((ed, prev[1]["to_node"], p["from_node"]))
             x = A.expand(p["route_id"], p["from_node"], p["to_node"], None)
             if x["status"] not in ("ok", "needs_input"):
                 gaps.append((ed, p["route_id"], p["from_node"], p["to_node"], x["status"], x.get("reason")))
-            prev = (ed, p["to_node"])
+            prev = (ed, p)
         res[sid] = gaps
     badsvc = {k: v for k, v in res.items() if v}
     R.add("S5", f"운행 계통 {len(res)}개 이어짐", "전부 이어짐", f"끊김 {len(badsvc)}개 {badsvc}", not badsvc)

@@ -678,7 +678,7 @@ void main() {
       expect(shown.single.options, ['akita']);
       expect(shown.single.pickable, isTrue);
       // 법적 노선과 이름이 같은 계통은 그 노선 자체다: 자동으로 그 계통, 고를 거리 없음
-      final same = legMarks(network, journey, const [], sameNamed: const {'akita': 'lts'});
+      final same = legMarks(network, journey, const [], sameNamed: const SameNames(exact: {'akita': 'lts'}));
       expect(same.single.serviceId, 'akita');
       expect(same.single.source, LegMarkSource.auto);
       expect(same.single.pickable, isFalse);
@@ -778,9 +778,9 @@ void main() {
       });
 
       test('이름이 같아 노선 자체로 보는 계통의 기호는 그 노선의 것이다', () {
-        LegMark of(Map<String, String> sameNamed) => legMarks(
+        LegMark of(Map<String, String> exact) => legMarks(
                 network, planJourney(network, 'o', 's', date: day, today: _today) as Journey, const [],
-                marks: RouteMarks(lines: const [whole], services: [part('v', 'o', 's')], seqs: seqs), sameNamed: sameNamed)
+                marks: RouteMarks(lines: const [whole], services: [part('v', 'o', 's')], seqs: seqs), sameNamed: SameNames(exact: exact))
             .single;
         final same = of(const {'v': 'lt'});
         expect([same.code, same.legalCode, same.legalColor], ['CA', 'CA', 0xF77321]);
@@ -894,7 +894,8 @@ void main() {
       final network = tokyo();
       final found = sameNamedServices(network,
           serviceName: (s) => const {'ym': '山手線', 'c': '中央線快速'}[s], lineName: (l) => const {'ly': '山手線', 'lc': '中央本線'}[l]);
-      expect(found, {'ym': 'ly'});
+      expect(found.exact, {'ym': 'ly'});
+      expect(found.bare, isEmpty);
     });
   });
 

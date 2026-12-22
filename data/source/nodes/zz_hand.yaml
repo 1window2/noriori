@@ -156,3 +156,37 @@
 - {"id": "n_taketoyo_ko", "kind": "freight", "group": "g_taketoyo_ko", "pref": "23", "export_name": "武豊港"}
 - {"id": "n_nemuro_ko", "kind": "freight", "group": "g_nemuro_ko", "pref": "1", "export_name": "根室港"}
 - {"id": "n_umi_kanagawa", "kind": "freight", "group": "g_umi_kanagawa", "pref": "14", "export_name": "海神奈川"}
+- {"id": "n_kanazawa_ekimae", "kind": "station", "group": "g_kanazawa_ekimae", "pref": "17"}
+- {"id": "n_shiroganecho", "kind": "station", "group": "g_shiroganecho", "pref": "17"}
+- {"id": "n_yasuecho", "kind": "station", "group": "g_yasuecho", "pref": "17"}
+- {"id": "n_musashigatsuji", "kind": "station", "group": "g_musashigatsuji", "pref": "17"}
+- {"id": "n_owaricho", "kind": "station", "group": "g_owaricho", "pref": "17"}
+- {"id": "n_hashibacho", "kind": "station", "group": "g_hashibacho", "pref": "17"}
+- {"id": "n_misoguracho", "kind": "station", "group": "g_misoguracho", "pref": "17"}
+- {"id": "n_kenrokuenshita", "kind": "station", "group": "g_kenrokuenshita", "pref": "17"}
+- {"id": "n_dewamachi", "kind": "station", "group": "g_dewamachi", "pref": "17"}
+- {"id": "n_shimoishibikimachi", "kind": "station", "group": "g_shimoishibikimachi", "pref": "17"}
+- {"id": "n_kodatsuno", "kind": "station", "group": "g_kodatsuno", "pref": "17"}
+- {"id": "n_asanogawa_ohashi", "kind": "station", "group": "g_asanogawa_ohashi", "pref": "17"}
+- {"id": "n_morimotomachi", "kind": "station", "group": "g_morimotomachi", "pref": "17"}
+- {"id": "n_takamichimachi", "kind": "station", "group": "g_takamichimachi", "pref": "17"}
+- {"id": "n_kosakajinjamae", "kind": "station", "group": "g_kosakajinjamae", "pref": "17"}
+- {"id": "n_kasugamachi", "kind": "station", "group": "g_kasugamachi", "pref": "17"}
+- {"id": "n_naruwa", "kind": "station", "group": "g_naruwa", "pref": "17"}
+- {"id": "n_ohiguchi", "kind": "station", "group": "g_ohiguchi", "pref": "17"}
+- {"id": "n_higashi_kanazawa_ekimae", "kind": "station", "group": "g_higashi_kanazawa_ekimae", "pref": "17"}
+- {"id": "n_kenchomae_kanazawa", "kind": "station", "group": "g_kenchomae_kanazawa", "pref": "17"}
+- {"id": "n_korimbo", "kind": "station", "group": "g_korimbo", "pref": "17"}
+- {"id": "n_katamachi_kanazawa", "kind": "station", "group": "g_katamachi_kanazawa", "pref": "17"}
+- {"id": "n_saigawa_ohashi", "kind": "station", "group": "g_saigawa_ohashi", "pref": "17"}
+- {"id": "n_nomachihirokoji", "kind": "station", "group": "g_nomachihirokoji", "pref": "17"}
+- {"id": "n_nomachi_4_chome", "kind": "station", "group": "g_nomachi_4_chome", "pref": "17"}
+- {"id": "n_nomachi_ekimae", "kind": "station", "group": "g_nomachi_ekimae", "pref": "17"}
+- {"id": "n_oyamajinjamae", "kind": "station", "group": "g_oyamajinjamae", "pref": "17"}
+- {"id": "n_minamicho", "kind": "station", "group": "g_minamicho", "pref": "17"}
+- {"id": "n_tsutsumicho", "kind": "station", "group": "g_tsutsumicho", "pref": "17"}
+- {"id": "n_ozakura", "kind": "station", "group": "g_ozakura", "pref": "17"}
+- {"id": "n_teramachi_3_chome", "kind": "station", "group": "g_teramachi_3_chome", "pref": "17"}
+- {"id": "n_teramachi_2_chome", "kind": "station", "group": "g_teramachi_2_chome", "pref": "17"}
+- {"id": "n_teramachi_kanazawa", "kind": "station", "group": "g_teramachi_kanazawa", "pref": "17"}
+- {"id": "n_hanabusacho_kanazawa", "kind": "station", "group": "g_hanabusacho_kanazawa", "pref": "17"}

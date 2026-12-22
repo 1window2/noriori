@@ -132,7 +132,7 @@ Future<void> _pump(
       boundaryLinksProvider.overrideWith((ref, key) async => (const <SelectorLink>[], const <SelectorLink>[])),
       journeyWorkerProvider.overrideWith((ref) async => null),
       routeMarksProvider.overrideWith((ref) async => RouteMarks.empty),
-      sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+      sameNamedProvider.overrideWith((ref) async => SameNames.none),
       serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
       nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: _names[n] ?? n}),
       journeyLinksProvider.overrideWithValue((route, carry) async => const <SelectorLink>[]),

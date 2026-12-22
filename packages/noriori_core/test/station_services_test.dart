@@ -90,7 +90,7 @@ void main() {
   });
 
   test('법적 노선과 이름이 같은 계통이 맨 앞', () {
-    expect(stationServices(_network(), 'c', 'l1', day: day, sameNamed: const {'s': 'l1'}), ['s', 'loc']);
+    expect(stationServices(_network(), 'c', 'l1', day: day, sameNamed: const SameNames(exact: {'s': 'l1'})), ['s', 'loc']);
   });
 
   test('넓은 계통(노선 총칭)은 배지가 되지 않는다', () {

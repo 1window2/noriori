@@ -97,3 +97,9 @@
 - {"id": "r_taketoyo_line_freight_taketoyo_ko", "line": "l_taketoyo_line_freight", "role": "main", "from": "n_taketoyo", "to": "n_taketoyo_ko"}
 - {"id": "r_nemuro_main_line_freight_nemuro_ko", "line": "l_nemuro_main_line_freight", "role": "branch", "owned": true, "from": "n_nemuro", "to": "n_nemuro_ko"}
 - {"id": "r_tokaido_main_line_freight_umi_kanagawa", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_higashi_kanagawa", "to": "n_umi_kanagawa"}
+- {"id": "r_kanazawashinai_line", "line": "l_kanazawashinai_line", "role": "main", "from": "n_kanazawa_ekimae", "to": "n_kodatsuno"}
+- {"id": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_hashibacho", "to": "n_higashi_kanazawa_ekimae", "owned": true}
+- {"id": "r_kanazawashinai_line_kenrokuenshita_nomachi", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_kenrokuenshita", "to": "n_nomachi_ekimae", "owned": true}
+- {"id": "r_kanazawashinai_line_korimbo_musashigatsuji", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_korimbo", "to": "n_musashigatsuji", "owned": true}
+- {"id": "r_kanazawashinai_line_nomachihirokoji_teramachi", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_nomachihirokoji", "to": "n_teramachi_kanazawa", "owned": true}
+- {"id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_shiroganecho", "to": "n_kanazawa_ekimae", "owned": true}

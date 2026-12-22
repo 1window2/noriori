@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'journey_boundary.dart';
 import 'journey_finder.dart';
 import 'leg_line.dart';
@@ -30,26 +31,50 @@ import 'service_splitter.dart';
 // 계통이 이어 달리는 구간 묶음이고, 그 양 끝 가운데 「내려서 환승함」이 꺼진 경계(같은 열차로 직통)는 지나가기만 하면 된다.
 // 묶음 안 경계는 S·V 이음이라 지나가기만 하면 된다(이름은 토글과 무관하다는 v1.1.0-candidate-display.md §9-2와 같음). 정차역 목록이 없는 판은 모든 역에
 // 선다고 본다([NetServiceEdition.halts], 수는 [servicesWithoutStops]).
+//
+// 그날일 수만 있는 계통(2026-12-22 밤): 판의 시작·끝이 범위 날짜면 그 사이의 날에는 그 계통이 다녔는지 모른다. 그런 계통은 고를 거리에만
+// 나온다([ServiceOption.maybe]). 자동 이름, 배지, 색, 경로 후보의 차례는 그날 다닌 것이 확실한 계통([surelyCovered])만 본다.
+// 고른 뒤에는 고른 계통이므로 이름을 보인다.
+
+/// 법적 노선과 이름이 같은 운행 계통(계통 → 노선).
+final class SameNames {
+  const SameNames({this.exact = const {}, this.bare = const {}});
+
+  static const none = SameNames();
+
+  /// 이름이 꼭 같은 것(大阪環状線 등). 그 노선 위에서는 노선 자체로 본다.
+  final Map<String, String> exact;
+
+  /// 끝의 구간 괄호 「（A–B）」를 떼면 같은 것(吾妻線（高崎–大前） 등). [exact]에 든 것은 넣지 않는다.
+  final Map<String, String> bare;
+}
+
+final _sectionSuffix = RegExp(r'\s*[（(][^（()）]*[–～][^（()）]*[)）]$');
 
 /// 법적 노선과 이름이 같은 계통을 찾는다. 계통이 지나는 노선 가운데 이름(한 언어, 보통 ja)이 같은 것이다.
-Map<String, String> sameNamedServices(
+SameNames sameNamedServices(
   Network network, {
   required String? Function(String serviceId) serviceName,
   required String? Function(String lineId) lineName,
 }) {
-  final out = <String, String>{};
+  final exact = <String, String>{};
+  final bare = <String, String>{};
   for (final service in network.data.services) {
     final name = serviceName(service.id);
     if (name == null) continue;
+    final short = name.replaceFirst(_sectionSuffix, '');
     for (final part in service.parts) {
       final line = network.routes[part.routeId]?.lineId;
-      if (line != null && lineName(line) == name) {
-        out[service.id] = line;
+      if (line == null) continue;
+      if (lineName(line) == name) {
+        exact[service.id] = line;
         break;
       }
+      if (lineName(line) == short) bare[service.id] ??= line;
     }
+    if (exact.containsKey(service.id)) bare.remove(service.id);
   }
-  return out;
+  return SameNames(exact: exact, bare: bare);
 }
 
 /// 구간이 어디서 보이는 계통을 얻었나.
@@ -124,7 +149,7 @@ List<LegMark> legMarks(
   List<String?> picks = const [],
   DateSpan? day,
   RouteMarks? marks,
-  Map<String, String> sameNamed = const {},
+  SameNames sameNamed = SameNames.none,
 }) {
   final on = day ?? journey.day;
   final rows = marks ?? RouteMarks.empty;
@@ -133,16 +158,23 @@ List<LegMark> legMarks(
   final cover = _Cover.of(network, on);
   final legEdges = [for (var i = 0; i < legs.length; i++) _edgesOf(network, journey, i)];
   final covers = [for (var i = 0; i < legs.length; i++) cover.covering(legs[i].routeId, legEdges[i], rows)];
-  bool joins(int b) => b < calls.length && (calls[b].kind == BoundaryKind.service || calls[b].kind == BoundaryKind.via);
+  final sure = [
+    for (var i = 0; i < legs.length; i++)
+      [for (final s in covers[i]) if (surelyCovered(on, cover.periods(s, legs[i].routeId, legEdges[i]))) s],
+  ];
+  // 고른 계통은 그날일 수만 있는 이음도 넘고, 자동 이름은 확실한 이음만 넘는다
+  bool joins(int b) => b < calls.length && calls[b].joinable;
+  bool joined(int b) => b < calls.length && calls[b].joined;
   bool alightAt(int b) => alighted != null && b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
   // 고를 수 있는 계통: 덮고, 이 구간에서 고르면 묶일 범위의 두 끝에 선다
   final options = [
     for (var i = 0; i < legs.length; i++)
       [
         for (final s in covers[i])
-          if (sameNamed[s] != legs[i].lineId &&
-              (_boards(network, journey, cover, s, _reachOf(network, journey, joins, cover, s, i, picks), alightAt) ||
-                  _boards(network, journey, cover, s, (i, i), alightAt)))
+          if (sameNamed.exact[s] != legs[i].lineId &&
+              !_repeatsLine(journey, sameNamed, rows, s, i, _reachOf(network, journey, joins, cover, s, i, picks), at) &&
+              (_boards(network, journey, cover, s, _reachOf(network, journey, joins, cover, s, i, picks), alightAt).isNotEmpty ||
+                  _boards(network, journey, cover, s, (i, i), alightAt).isNotEmpty))
             s,
       ]..sort(),
   ];
@@ -161,7 +193,7 @@ List<LegMark> legMarks(
         while (hi + 1 < legs.length && raw[hi + 1] == s && joins(hi) && !alightAt(hi)) {
           hi++;
         }
-        return _boards(network, journey, cover, s, (lo, hi), alightAt) ? s : null;
+        return _boards(network, journey, cover, s, (lo, hi), alightAt, only: i).isNotEmpty ? s : null;
       }(),
   ];
   final run = List.filled(legs.length, 0);
@@ -185,22 +217,22 @@ List<LegMark> legMarks(
       i = k + 1;
       continue;
     }
-    // 자동: 고르지 않은 구간이 이음(S·V)으로 이어진 묶음 전체를 덮는 계통(법적 노선 자체 포함)이 정확히 하나
+    // 자동: 고르지 않은 구간이 이음(S·V)으로 이어진 묶음 전체를 덮는 계통(법적 노선 자체 포함)이 정확히 하나. 그날 다닌 것이 확실한 계통만 센다
     var k = i;
-    while (k + 1 < legs.length && picked[k + 1] == null && joins(k)) {
+    while (k + 1 < legs.length && picked[k + 1] == null && joined(k)) {
       k++;
     }
     Set<String>? common;
     for (var j = i; j <= k; j++) {
       final line = legs[j].lineId;
-      final own = {...covers[j]};
+      final own = {...sure[j]};
       // 법적 노선 자체가 기본 계통이다. 이름이 같은 계통이 덮으면 그 계통이 노선을 대신한다
-      if (!own.any((s) => sameNamed[s] == line)) own.add('\u0000$line');
+      if (!own.any((s) => sameNamed.exact[s] == line)) own.add('\u0000$line');
       common = common == null ? own : common.intersection(own);
     }
     // 계통은 묶음의 두 끝(탄 역·내린 역)에 서야 한다. 법적 노선 자체는 늘 선다
     final (lo, hi) = (i, k);
-    common!.removeWhere((s) => !s.startsWith('\u0000') && !_boards(network, journey, cover, s, (lo, hi), alightAt));
+    common!.removeWhere((s) => !s.startsWith('\u0000') && !surelyCovered(on, _boards(network, journey, cover, s, (lo, hi), alightAt)));
     final only = common.length == 1 && !common.single.startsWith('\u0000') ? common.single : null;
     if (only != null) {
       for (var j = i; j <= k; j++) {
@@ -230,7 +262,7 @@ List<LegMark> legMarks(
         // 법적 노선 자신의 기호: 노선 행과, 이름이 같아 노선 자체로 보는 계통 행
         final own = rows.badgeOver(
             lineId: shownLine,
-            serviceIds: [for (final s in covers[j]) if (sameNamed[s] == leg.lineId || sameNamed[s] == shownLine) s],
+            serviceIds: [for (final s in sure[j]) if (sameNamed.exact[s] == leg.lineId || sameNamed.exact[s] == shownLine) s],
             routeId: leg.routeId,
             from: leg.from,
             to: leg.to,
@@ -282,6 +314,8 @@ final class ServiceOption {
     required this.passes,
     required this.reachFrom,
     required this.reachTo,
+    this.maybe = false,
+    this.unsettled = false,
   });
 
   final String serviceId;
@@ -296,6 +330,39 @@ final class ServiceOption {
   /// 이 계통을 고르면 함께 묶일 구간 범위(양 끝 포함). 이웃까지 달리지 않으면 둘 다 고른 구간이다.
   final int reachFrom;
   final int reachTo;
+
+  /// 그날 다녔는지 자료가 확실히 말하지 않는다(판의 시작·끝이 범위 날짜).
+  final bool maybe;
+
+  /// 화면이 「운행 시기 불확실」을 함께 적는다. [maybe]여도, 지금도 다니고 시작의 하한이 없는 판을 민영화 뒤이자 그 경로의 선로가 지금 꼴이 된 뒤에
+  /// 탔으면 적지 않는다: 자료가 시작을 말하지 않을 뿐 다니지 않았다고 볼 까닭이 없다. 자동 이름·배지·색은 [maybe]만 본다.
+  final bool unsettled;
+}
+
+/// 국철이 나뉜 날. 이 앞의 운행 계통은 지금과 다르게 짜였을 수 있다.
+const _jrStart = '1987-04-01';
+
+/// 확실하지 않은 계통 [service]에 「운행 시기 불확실」을 적는가([ServiceOption.unsettled]). [periods]는 탄 구간을 태울 수 있는 판의 기간이다.
+bool _unsettled(_Cover cover, String service, List<NetPeriod> periods, DateSpan? day) =>
+    day == null ||
+    !cover.editions(service).any((edition) =>
+        edition.period.startUnknown &&
+        !edition.period.ended &&
+        periods.contains(edition.period) &&
+        later(later(_jrStart, cover.settledFrom(edition)), day.lo) == day.lo);
+
+/// 계통 [service]를 골라도 법적 노선과 달라지는 것이 없는가: 구간 괄호를 뗀 이름이 같고, 묶일 구간 [reach]가 모두 그 노선이고,
+/// 계통의 색·기호가 없거나 노선과 같다. 그런 계통은 고를 거리에서 뺀다.
+bool _repeatsLine(Journey journey, SameNames names, RouteMarks marks, String service, int leg, (int, int) reach, String? day) {
+  final line = names.bare[service];
+  if (line == null) return false;
+  final (lo, hi) = reach;
+  if ([for (var i = lo; i <= hi; i++) journey.legs[i].lineId].any((id) => id != line)) return false;
+  final mine = journey.legs[leg];
+  final own = marks.serviceOver(service, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
+  final legal = marks.lineOver(line, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
+  return own.every((row) =>
+      (row.code == null || legal.any((l) => l.code == row.code)) && (row.color == null || legal.any((l) => l.color == row.color)));
 }
 
 /// 구간 [leg]에서 고를 수 있는 계통과 그 범위. 차례: 이웃 구간까지 이어짐(넓은 범위 먼저) → 서지 않는 역 적음 → 계통 ID.
@@ -310,7 +377,7 @@ List<ServiceOption> serviceOptions(
   Set<int> touched = const {},
   DateSpan? day,
   RouteMarks? marks,
-  Map<String, String> sameNamed = const {},
+  SameNames sameNamed = SameNames.none,
 }) {
   final on = day ?? journey.day;
   final cover = _Cover.of(network, on);
@@ -319,12 +386,14 @@ List<ServiceOption> serviceOptions(
   bool alightAt(int b) => b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
   final options = [
     for (final s in cover.covering(mine.routeId, edges, marks ?? RouteMarks.empty))
-      if (sameNamed[s] != mine.lineId)
+      if (sameNamed.exact[s] != mine.lineId)
         if (_fit(network, journey, cover, s, leg, _reach(network, journey, calls, cover, s, leg, picks, alighted, touched), alightAt)
-            case final reach?)
+            case final reach? when !_repeatsLine(journey, sameNamed, marks ?? RouteMarks.empty, s, leg, reach, on?.hi))
         () {
           final (lo, hi) = reach;
-          final stops = cover.stops(s);
+          final stops = cover.stops(s, mine.routeId, edges);
+          final periods = _boards(network, journey, cover, s, reach, alightAt);
+          final maybe = !surelyCovered(on, periods);
           return ServiceOption(
             serviceId: s,
             first: stops.isEmpty ? mine.from : stops.first.node,
@@ -332,6 +401,8 @@ List<ServiceOption> serviceOptions(
             passes: cover.passes(s, mine.routeId, edges),
             reachFrom: lo,
             reachTo: hi,
+            maybe: maybe,
+            unsettled: maybe && _unsettled(cover, s, periods, on),
           );
         }(),
   ];
@@ -363,7 +434,7 @@ final class ServicePick {
 /// - 먼저 그 구간이 든 고른 계통 묶음(같은 계통, 사이 경계가 이음이고 지금 직통)을 모두 풀고, 그 사이 경계 가운데 사용자가 직접
 ///   바꾸지 않은 것([touched] 밖)을 처음 값으로 돌린다. 「정하지 않음」은 여기서 끝난다.
 /// - 계통을 고르면 그 구간에 두고, 앞뒤로 다음이 모두 맞는 동안 이웃 구간도 같은 계통으로 묶고 경계를 직통으로 바꾼다:
-///   경계가 운행 계통 이음(S) 또는 경유 쪼갬(V), 사용자가 그 경계의 「내려서 환승」을 직접 켜지 않음, 이웃에 고른 계통이 없음,
+///   경계가 운행 계통 이음(S)·경유 쪼갬(V)이거나 계통이 지날 수 있는 이음([BoundaryCall.joinable]), 사용자가 그 경계의 「내려서 환승」을 직접 켜지 않음, 이웃에 고른 계통이 없음,
 ///   그 계통이 이웃 구간을 덮음.
 ServicePick pickLegService(
   Network network,
@@ -382,7 +453,7 @@ ServicePick pickLegService(
   final out = [for (var i = 0; i < count; i++) i < picks.length ? picks[i] : null];
   final now = [...alighted];
   final boundaries = <int, bool?>{};
-  bool joins(int b) => b < calls.length && (calls[b].kind == BoundaryKind.service || calls[b].kind == BoundaryKind.via);
+  bool joins(int b) => b < calls.length && calls[b].joinable;
   final held = out[leg];
   if (held != null) {
     var lo = leg;
@@ -430,54 +501,71 @@ ServicePick pickLegService(
   final legs = journey.legs;
   bool joins(int b) =>
       b < calls.length &&
-      (calls[b].kind == BoundaryKind.service || calls[b].kind == BoundaryKind.via) &&
+      calls[b].joinable &&
       !(touched.contains(b) && b < alighted.length && alighted[b]);
   bool free(int i) => i >= picks.length || picks[i] == null || i == leg;
-  bool covered(int i) => cover.covers(service, legs[i].routeId, _edgesOf(network, journey, i));
+  // 한 판이 묶음의 구간을 모두 덮는 동안만 넓힌다
+  bool covered(int from, int to) => cover.editions(service).any((edition) => [
+        for (var i = from; i <= to; i++) i,
+      ].every((i) => cover.coveredBy(edition, legs[i].routeId, _edgesOf(network, journey, i))));
   var lo = leg;
   var hi = leg;
-  while (lo > 0 && joins(lo - 1) && free(lo - 1) && covered(lo - 1)) {
+  while (lo > 0 && joins(lo - 1) && free(lo - 1) && covered(lo - 1, hi)) {
     lo--;
   }
-  while (hi + 1 < legs.length && joins(hi) && free(hi + 1) && covered(hi + 1)) {
+  while (hi + 1 < legs.length && joins(hi) && free(hi + 1) && covered(lo, hi + 1)) {
     hi++;
   }
   return (lo, hi);
 }
 
-/// [legMarks]가 구간 [leg]의 고를 거리를 셀 때의 묶일 범위. 사용자가 직접 켠 경계를 모르므로 S·V 이음 전부를 넘는다
+/// [legMarks]가 구간 [leg]의 고를 거리를 셀 때의 묶일 범위. 사용자가 직접 켠 경계를 모르므로 이음([BoundaryCall.joinable]) 전부를 넘는다
 /// ([serviceOptions]는 [_reach]로 사용자가 켠 경계에서 멈춘다).
 (int, int) _reachOf(
     Network network, Journey journey, bool Function(int b) joins, _Cover cover, String service, int leg, List<String?> picks) {
   final legs = journey.legs;
   bool free(int i) => i >= picks.length || picks[i] == null || i == leg;
-  bool covered(int i) => cover.covers(service, legs[i].routeId, _edgesOf(network, journey, i));
+  // 한 판이 묶음의 구간을 모두 덮는 동안만 넓힌다
+  bool covered(int from, int to) => cover.editions(service).any((edition) => [
+        for (var i = from; i <= to; i++) i,
+      ].every((i) => cover.coveredBy(edition, legs[i].routeId, _edgesOf(network, journey, i))));
   var lo = leg;
   var hi = leg;
-  while (lo > 0 && joins(lo - 1) && free(lo - 1) && covered(lo - 1)) {
+  while (lo > 0 && joins(lo - 1) && free(lo - 1) && covered(lo - 1, hi)) {
     lo--;
   }
-  while (hi + 1 < legs.length && joins(hi) && free(hi + 1) && covered(hi + 1)) {
+  while (hi + 1 < legs.length && joins(hi) && free(hi + 1) && covered(lo, hi + 1)) {
     hi++;
   }
   return (lo, hi);
 }
 
-/// 계통 [service]를 구간 묶음 [range](양 끝 포함)에서 탔다고 할 수 있는가: 묶음의 탄 역과 내린 역에 그날 그 계통이 선다.
-/// 그 끝이 「내려서 환승함」이 꺼진 경계(같은 열차로 직통)면 지나가기만 하면 된다. 경로의 맨 처음·맨 끝은 늘 서야 한다.
-bool _boards(Network network, Journey journey, _Cover cover, String service, (int, int) range, bool Function(int b) alightAt) {
+/// 계통 [service]를 구간 묶음 [range](양 끝 포함)에서 탔다고 할 수 있는 판의 기간(차례대로, 없으면 빔): 한 판이 묶음의 구간을 모두 덮고
+/// 탄 역과 내린 역에 선다. 그 끝이 「내려서 환승함」이 꺼진 경계(같은 열차로 직통)면 지나가기만 하면 된다. 경로의 맨 처음·맨 끝은 늘 서야 한다.
+/// [only]를 주면 덮는 것은 그 구간만 본다.
+List<NetPeriod> _boards(
+    Network network, Journey journey, _Cover cover, String service, (int, int) range, bool Function(int b) alightAt, {int? only}) {
   final legs = journey.legs;
   final (lo, hi) = range;
   final boardFree = lo > 0 && !alightAt(lo - 1);
   final alightFree = hi + 1 < legs.length && !alightAt(hi);
-  return (boardFree || cover.halts(service, legs[lo].from)) && (alightFree || cover.halts(service, legs[hi].to));
+  return [
+    for (final edition in cover.editions(service))
+      if ((boardFree || cover.halts(edition, legs[lo].from)) &&
+          (alightFree || cover.halts(edition, legs[hi].to)) &&
+          [
+            for (var i = lo; i <= hi; i++)
+              if (only == null || i == only) i,
+          ].every((i) => cover.coveredBy(edition, legs[i].routeId, _edgesOf(network, journey, i))))
+        edition.period,
+  ];
 }
 
 /// 계통 [service]를 구간 [leg]에서 고를 때 실제로 묶을 범위. 묶일 범위 [reach] 전체의 두 끝에 서면 그 범위, 아니면 그 구간 하나의
 /// 두 끝에 서면 그 구간만, 둘 다 아니면 null(고를 수 없음)이다.
 (int, int)? _fit(Network network, Journey journey, _Cover cover, String service, int leg, (int, int) reach, bool Function(int b) alightAt) {
-  if (_boards(network, journey, cover, service, reach, alightAt)) return reach;
-  if (reach != (leg, leg) && _boards(network, journey, cover, service, (leg, leg), alightAt)) return (leg, leg);
+  if (_boards(network, journey, cover, service, reach, alightAt).isNotEmpty) return reach;
+  if (reach != (leg, leg) && _boards(network, journey, cover, service, (leg, leg), alightAt).isNotEmpty) return (leg, leg);
   return null;
 }
 
@@ -522,28 +610,27 @@ final class _Cover {
   final Network network;
   final DateSpan? day;
   final ServiceSplitter _splitter;
-  final _edges = <String, Set<String>>{};
-  final _halts = <String, NetServiceEdition?>{};
-  final _stops = <String, List<ServiceStop>>{};
+  final _editions = <String, List<NetServiceEdition>>{};
+  final _edges = Map<NetServiceEdition, Set<String>>.identity();
+  final _stops = Map<NetServiceEdition, List<ServiceStop>>.identity();
   final _byRoute = <String, List<String>>{};
   var _indexed = false;
 
-  /// 그날 판. [NetService.closed]는 고리 계통(山手線·大阪環状線 등)이라는 뜻이지 폐지가 아니다. 다니지 않게 된 계통은 판의 기간으로
-  /// 가린다: 날짜가 있으면 그날 판이 없고, 날짜를 모르면(지금 기준) 마지막 판이 끝난 계통이다.
-  NetServiceEdition? _edition(String service) => _halts.putIfAbsent(service, () {
-        for (final s in network.data.services) {
-          if (s.id != service) continue;
-          final edition = _splitter.edition(s, day);
-          if (edition == null || (day == null && edition.period.ended)) return null;
-          return edition;
-        }
-        return null;
+  /// 그날일 수 있는 판들(기간 차례). [NetService.closed]는 고리 계통(山手線·大阪環状線 등)이라는 뜻이지 폐지가 아니다. 다니지 않게 된 계통은
+  /// 판의 기간으로 가린다: 날짜가 있으면 그날 판이 없고, 날짜를 모르면(지금 기준) 마지막 판이 끝난 계통이다.
+  List<NetServiceEdition> editions(String service) => _editions.putIfAbsent(service, () {
+        final found = _byId[service];
+        if (found == null) return const [];
+        return [
+          for (final edition in _splitter.possible(found, day))
+            if (day != null || !edition.period.ended) edition,
+        ];
       });
 
-  /// 그날 판이 덮는 `계통\u0000칸`.
-  Set<String> _edgesOfService(String service) => _edges.putIfAbsent(service, () {
-        final edition = _edition(service);
-        if (edition == null) return const {};
+  late final Map<String, NetService> _byId = {for (final s in network.data.services) s.id: s};
+
+  /// 판이 덮는 `계통\u0000칸`.
+  Set<String> _edgesOf(NetServiceEdition edition) => _edges.putIfAbsent(edition, () {
         final resolver = RouteResolver(network);
         final out = <String>{};
         for (final part in edition.parts) {
@@ -560,21 +647,55 @@ final class _Cover {
         return out;
       });
 
-  /// 계통 [service]가 구간(계통 [routeId], 칸 [edges])을 통째로 덮는가.
-  bool covers(String service, String routeId, List<String> edges) {
+  /// 판이 구간(계통 [routeId], 칸 [edges])을 통째로 덮는가.
+  bool coveredBy(NetServiceEdition edition, String routeId, List<String> edges) {
     if (edges.isEmpty) return false;
-    final set = _edgesOfService(service);
+    final set = _edgesOf(edition);
     return edges.every((edge) => set.contains('$routeId\u0000$edge'));
   }
+
+  /// 구간을 통째로 덮는 판들의 기간(차례대로).
+  List<NetPeriod> periods(String service, String routeId, List<String> edges) => [
+        for (final edition in editions(service))
+          if (coveredBy(edition, routeId, edges)) edition.period,
+      ];
+
+  static final _settled = Expando<String>('service settled');
+
+  /// 판의 경로가 지금 꼴이 된 날: 지금 지나는 칸 가운데 가장 늦게 열린 칸의 첫날(범위면 가장 늦은 날). 운휴는 선로의 변화로 보지 않는다.
+  String settledFrom(NetServiceEdition edition) => _settled[edition] ??= () {
+        final resolver = RouteResolver(network);
+        final last = DateSpan.parse(edition.period.ended ? dayBefore(edition.period.toHi) : '9999-12-30');
+        var out = NetPeriod.minDate;
+        for (final part in edition.parts) {
+          final loop = network.routes[part.routeId]?.closed == true && part.from == part.to ? seqUp : null;
+          var edges = resolver.expand(part.routeId, part.from, part.to, date: last, direction: loop).edges;
+          // 그날 쉬는 구간이 있으면 날짜 없이 편다
+          if (edges.isEmpty) edges = resolver.expand(part.routeId, part.from, part.to, direction: loop).edges;
+          for (final edge in edges) {
+            NetPeriod? open;
+            for (final life in network.livesOf(edge)) {
+              if (open == null || !follows(open, life.period).possible) out = later(out, life.period.fromHi);
+              open = life.period;
+            }
+          }
+        }
+        return out;
+      }();
+
+  /// 그날일 수 있는 판 하나라도 구간을 통째로 덮는가.
+  bool covers(String service, String routeId, List<String> edges) =>
+      editions(service).any((edition) => coveredBy(edition, routeId, edges));
 
   /// 구간을 통째로 덮는 넓지 않은 계통(ID 차례).
   List<String> covering(String routeId, List<String> edges, RouteMarks marks) {
     if (!_indexed) {
       for (final s in network.data.services) {
-        if (_edition(s.id) == null) continue;
-        for (final part in _edition(s.id)!.parts) {
-          final list = _byRoute[part.routeId] ??= [];
-          if (!list.contains(s.id)) list.add(s.id);
+        for (final edition in editions(s.id)) {
+          for (final part in edition.parts) {
+            final list = _byRoute[part.routeId] ??= [];
+            if (!list.contains(s.id)) list.add(s.id);
+          }
         }
       }
       _indexed = true;
@@ -585,24 +706,30 @@ final class _Cover {
     ]..sort();
   }
 
-  /// 그날 판이 역 [node](같은 역 묶음의 노드 포함)에 서는가. 그날 판이 없으면 아니다. 정차역 목록이 없는 판은 모든 역에 선다.
-  bool halts(String service, String node) {
-    final edition = _edition(service);
-    if (edition == null) return false;
-    if (edition.stops == null) return true;
-    return edition.halts(node) || network.stationNodes(node).any(edition.halts);
+  /// 판의 열차가 역 [node](같은 역 묶음의 노드 포함)에 서는가. 정차역 목록이 없는 판은 모든 역에 선다.
+  bool halts(NetServiceEdition edition, String node) =>
+      edition.stops == null || edition.halts(node) || network.stationNodes(node).any(edition.halts);
+
+  /// 화면에 범위·통과 역으로 보일 판: 구간을 덮는 판 가운데 그날이 확실한 것, 없으면 가장 늦은 것.
+  NetServiceEdition? _shown(String service, String routeId, List<String> edges) {
+    NetServiceEdition? maybe;
+    for (final edition in editions(service).reversed) {
+      if (!coveredBy(edition, routeId, edges)) continue;
+      if (surelyCovered(day, [edition.period])) return edition;
+      maybe ??= edition;
+    }
+    return maybe;
   }
 
-  List<ServiceStop> stops(String service) => _stops.putIfAbsent(service, () {
-        for (final s in network.data.services) {
-          if (s.id == service) return _splitter.stops(s, day);
-        }
-        return const [];
-      });
+  List<ServiceStop> stops(String service, String routeId, List<String> edges) {
+    final edition = _shown(service, routeId, edges);
+    if (edition == null) return const [];
+    return _stops.putIfAbsent(edition, () => _splitter.stops(_byId[service]!, day, edition: edition));
+  }
 
   /// 구간 안쪽(두 끝 빼고)에서 그 계통 열차가 서지 않는 역 수.
   int passes(String service, String routeId, List<String> edges) {
-    final edition = _edition(service);
+    final edition = _shown(service, routeId, edges);
     if (edition == null || edition.stops == null) return 0;
     final nodes = <String>[];
     for (final id in edges) {

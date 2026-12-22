@@ -54,6 +54,24 @@ void main() {
       expect(RouteMarks(lines: [fuzzy, sure]).line('l_z', day: '1970-07-01'), sure);
     });
 
+    test('아마인 날에는 색만: 기호를 언제 들였는지 확실하지 않으면 기호로 보이지 않는다', () {
+      // 시작이 [2016-03-14..2016-03-31]인 기호와, 시작을 모르고 확인한 날만 아는 기호([..2026-12-14])
+      final plain = RouteMark(owner: 'l_n', period: span(NetPeriod.minDate, '2016-03-31', toLo: '2016-03-14'), color: 7);
+      final ranged = RouteMark(owner: 'l_n', period: span('2016-03-14', DateSpan.maxDate, fromHi: '2016-03-31'), color: 7, code: 'TB', shape: '{}');
+      final open = RouteMark(owner: 'l_o', period: span(NetPeriod.minDate, DateSpan.maxDate, fromHi: '2026-12-14'), color: 8, code: 'N', shape: '{}');
+      final m = RouteMarks(lines: [plain, ranged, open]);
+      expect(m.line('l_n', day: '2016-03-13'), plain);
+      expect((m.line('l_n', day: '2016-03-20')!.color, m.line('l_n', day: '2016-03-20')!.code), (7, null));
+      expect(m.line('l_n', day: '2016-03-31'), ranged);
+      final maybe = m.line('l_o', day: '2010-01-01')!;
+      expect((maybe.color, maybe.code, maybe.shape), (8, null, null));
+      expect(m.line('l_o', day: '2026-12-14')!.code, 'N');
+      // 색 없이 기호만 확인한 노선은 아마인 날에 아무것도 말하지 않는다
+      final bare = RouteMarks(lines: [RouteMark(owner: 'l_b', period: span('2014-02-01', DateSpan.maxDate, fromHi: '2014-02-28'), code: 'SL')]);
+      expect(bare.line('l_b', day: '2014-02-10'), isNull);
+      expect(bare.line('l_b', day: '2014-03-01')!.code, 'SL');
+    });
+
     test('행이 없으면 없음', () {
       expect(marks.line('l_none'), isNull);
       expect(marks.lineOver('l_none', routeId: 'r', from: 'a', to: 'b'), isEmpty);

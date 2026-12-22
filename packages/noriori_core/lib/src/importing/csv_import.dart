@@ -305,15 +305,16 @@ final class CsvMatcher {
       final edition = splitter.edition(service, date) ?? splitter.layout(service, date);
       if (edition == null) continue;
       final stops = splitter.stops(service, date, edition: edition);
+      final loops = splitter.loops(service, stops);
       final nodes = {for (final stop in stops) stop.node};
       final froms = {for (final (node, _) in _pickNodes(row.from, nodes)) node};
       final tos = {for (final (node, _) in _pickNodes(row.to, nodes)) node};
       for (final from in stops.where((stop) => froms.contains(stop.node))) {
         for (final to in stops.where((stop) => tos.contains(stop.node) && stop.index != from.index)) {
-          for (final up in service.closed ? const [true, false] : const [true]) {
+          for (final up in splitter.turns(service, stops, date)) {
             final legs = splitter.legs(service, stops, from, to, date: date, lineName: (line) => line, nodeName: (node) => node, up: up);
             if (legs == null || legs.isEmpty) continue;
-            final total = service.closed ? _loopMeters(stops, from, to, up) : (to.meters - from.meters).abs();
+            final total = loops ? _loopMeters(stops, from, to, up) : (to.meters - from.meters).abs();
             final gap = _gap(total, row.meters);
             if (best != null && gap >= bestGap) continue;
             best = RowMatched(

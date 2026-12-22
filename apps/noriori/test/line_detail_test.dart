@@ -443,7 +443,7 @@ void main() {
     expect(asked, isEmpty, reason: '이설 질문이 필요해지면 저장 화면에 답을 넣어야 한다');
   });
 
-  test('운행 계통은 어느 두 역을 골라도 공식 구간으로 나뉘어 펼쳐진다', skip: _skip, () {
+  test('운행 계통은 어느 두 역을 골라도 공식 구간으로 나뉘어 펼쳐진다', skip: _skip, timeout: const Timeout(Duration(minutes: 15)), () {
     final network = rig.network;
     final splitter = ServiceSplitter(network);
     final interpreter = RideInterpreter(network);
@@ -455,10 +455,13 @@ void main() {
       final stops = splitter.stops(service, null);
       // 羽衣線(鳳~東羽衣)처럼 두 역뿐인 계통도 있다
       expect(stops.length, greaterThanOrEqualTo(2), reason: service.id);
-      for (var a = 0; a < stops.length; a += 3) {
-        for (var b = 0; b < stops.length; b += 4) {
-          if (stops[a].node == stops[b].node) continue;
-          for (final up in service.closed ? const [true, false] : const [true]) {
+      // 사용자가 고를 수 있는 모든 짝: 서는 역만, 방향은 그 판이 도는 쪽(한 방향 고리는 하나). 모든 판은 noriori_store service_maybe_real_test가 본다
+      final turns = splitter.turns(service, stops, null);
+      for (var a = 0; a < stops.length; a++) {
+        if (!stops[a].halts) continue;
+        for (var b = 0; b < stops.length; b++) {
+          if (!stops[b].halts || stops[a].node == stops[b].node) continue;
+          for (final up in turns) {
             final legs = splitter.legs(
               service,
               stops,
@@ -973,8 +976,9 @@ void main() {
       return sub.read();
     }
 
-    test('小倉→下関: 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
-      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('2026-11-02'), today: '2026-11-02')!;
+    // 小倉–下関 계통을 확인한 날(2018-09-30) 앞이라 계통이 아니라 선로 근거(C)다
+    test('小倉→下関(2010): 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
+      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('2010-06-01'), today: '2026-11-02')!;
       expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line']);
       final container = rig.container();
       addTearDown(container.dispose);
@@ -982,7 +986,7 @@ void main() {
       final state = await boundary(container, journey, 0);
       expect(state.call?.kind, BoundaryKind.through);
       expect([state.call!.toggle, state.call!.defaultAlighted, state.call!.through], [true, true, true]);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '2026-11-02', alight: [false]);
+      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '2010-06-01', alight: [false]);
       final rides = change!.after.whereType<Ride>().toList();
       expect(rides, hasLength(2));
       expect([rides[0].fromAlighted, rides[0].toAlighted, rides[1].fromAlighted, rides[1].toAlighted], [true, false, false, true]);

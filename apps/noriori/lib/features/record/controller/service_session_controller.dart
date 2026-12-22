@@ -155,6 +155,12 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   ServiceSplitter get _splitter => ServiceSplitter(_network);
 
+  /// 지금 판이 고리로 도는가. 고리 계통도 고리가 되기 전 판은 한 줄이다([ServiceSplitter.loops]).
+  bool get _loops => _splitter.loops(state.service!, state.all);
+
+  /// 고리를 두 방향으로 도는가. 한 방향으로만 도는 계통(富山 3系統)은 방향을 묻지 않는다.
+  bool get _bothWays => _splitter.turns(state.service!, state.all, _date).length > 1;
+
   /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6).
   DateSpan? get _date {
     final raw = state.dateInput;
@@ -225,7 +231,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     bool at(ServiceStop stop, NodeId node) => stop.node == node.value || stop.onward == node.value;
     final froms = [for (final stop in state.stops) if (at(stop, stored.first.fromNode)) stop];
     final tos = [for (final stop in state.stops) if (at(stop, stored.last.toNode)) stop];
-    final closed = state.service!.closed;
+    final closed = _loops;
     for (final strict in const [true, false]) {
       String key(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}|${strict ? leg.direction : ''}';
       final want = [for (final leg in stored) key(leg)];
@@ -233,7 +239,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         for (final to in tos) {
           final lap = from.node == to.node;
           if (lap && !closed) continue;
-          for (final up in closed ? const [true, false] : const [true]) {
+          for (final up in _splitter.turns(state.service!, state.all, _date)) {
             final once = _legs(from, lap ? from : to, up);
             if (once == null || once.isEmpty || want.length % once.length != 0) continue;
             final laps = want.length ~/ once.length;
@@ -268,13 +274,13 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         group(stop.node) == group(node.value) || (stop.onward != null && group(stop.onward!) == group(node.value));
     final froms = [for (final stop in state.stops) if (near(stop, stored.first.fromNode)) stop];
     final tos = [for (final stop in state.stops) if (near(stop, stored.last.toNode)) stop];
-    final closed = state.service!.closed;
+    final closed = _loops;
     final found = <({ServiceStop from, ServiceStop to, bool? up, int laps})>[];
     for (final from in froms) {
       for (final to in tos) {
         final lap = from.node == to.node;
         if (lap && !closed) continue;
-        for (final up in closed ? const [true, false] : const [true]) {
+        for (final up in _splitter.turns(state.service!, state.all, _date)) {
           final once = _legs(from, lap ? from : to, up);
           if (once == null || once.isEmpty) continue;
           final got = edgesOf(once);
@@ -434,7 +440,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       return false;
     }
 
-    final closed = state.service!.closed;
+    final closed = _loops;
     return {
       for (final stop in state.stops)
         if (stop.index != from.index && state.open.contains(stop.node))
@@ -540,7 +546,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   /// 고리에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8).
   bool asksLap(ServiceStop stop) =>
-      (state.service?.closed ?? false) && state.from?.index == stop.index && state.to == null;
+      state.service != null && _loops && state.from?.index == stop.index && state.to == null;
 
   void pickLap() {
     final from = state.from;
@@ -609,9 +615,9 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   }
 
   void _pick(ServiceStop from, ServiceStop to, bool? chosen, int laps) {
-    final closed = state.service!.closed;
+    final closed = _loops;
     final upLegs = _legs(from, to, true);
-    final downLegs = closed ? _legs(from, to, false) : null;
+    final downLegs = _bothWays ? _legs(from, to, false) : null;
     int? km(List<RideLeg>? legs) => switch (_derive(legs)) {
           RideDerived(status: ResolveStatus.ok, :final km10) => km10,
           _ => null,
@@ -622,8 +628,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         ? (up: upKm * 100, down: downKm * 100)
         : null;
     final up = chosen ?? (ways == null || ways.up <= ways.down);
-    final once = up ? upLegs : downLegs;
-    final repeat = state.service!.closed && from.node == to.node ? laps : 1;
+    final once = up || !_bothWays ? upLegs : downLegs;
+    final repeat = closed && from.node == to.node ? laps : 1;
     final legs = once == null
         ? null
         : [
@@ -650,7 +656,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       ways: ways,
       laps: laps,
       path: [
-        for (final stop in _splitter.path(state.service!, state.all, from, to, up: up))
+        for (final stop in _splitter.path(state.service!, state.all, from, to, date: _date, up: up))
           if (stop.halts) stop,
       ],
       legs: derived == null ? null : legs,

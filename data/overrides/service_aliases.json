@@ -242,16 +242,6 @@
    "https://ja.wikipedia.org/w/index.php?title=吉備線&oldid=110986845"
   ]
  },
- "学園都市線": {
-  "line": "札沼線",
-  "line_id": "l_sassho_line",
-  "ko": "가쿠엔토시선",
-  "since": "1991-03-16",
-  "why": "札沼線 桑園–北海道医療大学 전체의 애칭(1991-03-16). 열차는 札幌 발착이나 애칭 구간을 札幌부터로 정한 근거는 못 찾음. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
-  "src": [
-   "https://ja.wikipedia.org/w/index.php?title=札沼線&oldid=111330194"
-  ]
- },
  "ゆふ高原線": {
   "line": "久大本線",
   "line_id": "l_kyudai_main_line",
@@ -417,15 +407,6 @@
   "why": "「当線および当線と直通して一般道路を走行する平面区間を含む運行系統についてゆとりーとラインの愛称」. 궤도 구간(大曽根–小幡緑地)은 노선 전체와 같아 별칭. 일반도로 구간은 DB의 버스 구간 노선(l_yutorito_line_bus)이라 이 별칭에 넣지 않음.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=ガイドウェイバス志段味線&oldid=111471119"
-  ]
- },
- "九頭竜線": {
-  "line": "越美北線",
-  "line_id": "l_etsumi_hoku_line",
-  "ko": "구즈류선",
-  "why": "越美北線 越前花堂–九頭竜湖 전체의 애칭(「旅客案内上はこの愛称が用いられている」). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
-  "src": [
-   "https://ja.wikipedia.org/w/index.php?title=越美北線&oldid=111467014"
   ]
  },
  "万葉あかね線": {
@@ -716,6 +697,581 @@
   "why": "総武線快速의 옛 표기(통칭). 공식 표기는 総武線快速(JR東日本 2016-04-06 보도자료 別紙1).",
   "src": [
    "https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf"
+  ]
+ },
+ "埼玉スタジアム線": {
+  "line": "埼玉高速鉄道線",
+  "line_id": "l_saitama_rapid_railway_line",
+  "ko": "사이타마 스타디움선",
+  "why": "회사 누리집의 노선 애칭. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.s-rail.co.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=埼玉高速鉄道線&oldid=110706009"
+  ]
+ },
+ "スマイルレール秋田内陸線": {
+  "line": "秋田内陸縦貫鉄道秋田内陸線",
+  "line_id": "l_akita_nairiku_line",
+  "ko": "스마일 레일 아키타 내륙선",
+  "why": "회사 누리집의 노선 애칭. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.akita-nairiku.com/",
+   "https://ja.wikipedia.org/w/index.php?title=秋田内陸縦貫鉄道秋田内陸線&oldid=111364809"
+  ]
+ },
+ "東京パノラマライン": {
+  "line": "東京モノレール羽田空港線",
+  "line_id": "l_tokyo_monorail_haneda_airport_line",
+  "ko": "도쿄 파노라마 라인",
+  "since": "2025-11-01",
+  "why": "회사 누리집의 노선 애칭(위키: 2025-11-01 도입). 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.tokyo-monorail.co.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=東京モノレール羽田空港線&oldid=112129313"
+  ]
+ },
+ "十国峠パノラマケーブルカー": {
+  "line": "十国峠十国鋼索線",
+  "line_id": "l_jukkokutoge_cable_car",
+  "ko": "줏코쿠토게 파노라마 케이블카",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.jukkoku-cable.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=十国峠十国鋼索線&oldid=112188152"
+  ]
+ },
+ "皿倉山ケーブルカー": {
+  "line": "皿倉登山鉄道帆柱ケーブル線",
+  "line_id": "l_sarakurayama_cable_car",
+  "ko": "사라쿠라야마 케이블카",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.sarakurayama-cablecar.co.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=皿倉登山鉄道帆柱ケーブル線&oldid=111580630"
+  ]
+ },
+ "坂本ケーブル": {
+  "line": "比叡山鉄道線",
+  "line_id": "l_sakamoto_cable",
+  "ko": "사카모토 케이블",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.sakamoto-cable.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=比叡山鉄道線&oldid=109148718"
+  ]
+ },
+ "六甲ケーブル": {
+  "line": "神戸六甲鉄道六甲ケーブル線",
+  "line_id": "l_rokko_cable_line",
+  "ko": "롯코 케이블",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.rokkosan.com/cable/",
+   "https://ja.wikipedia.org/w/index.php?title=神戸六甲鉄道六甲ケーブル線&oldid=111408407"
+  ]
+ },
+ "天橋立ケーブルカー": {
+  "line": "丹後海陸交通天橋立鋼索鉄道",
+  "line_id": "l_amanohashidate_cable_car",
+  "ko": "아마노하시다테 케이블카",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.amano-hashidate.com/",
+   "https://ja.wikipedia.org/w/index.php?title=丹後海陸交通天橋立鋼索鉄道&oldid=108500455"
+  ]
+ },
+ "大山ケーブルカー": {
+  "line": "大山観光電鉄大山鋼索線",
+  "line_id": "l_oyama_cable_line",
+  "ko": "오야마 케이블카",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.ooyama-cable.co.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=大山観光電鉄大山鋼索線&oldid=110078955"
+  ]
+ },
+ "筑波山ケーブルカー": {
+  "line": "筑波観光鉄道筑波山鋼索鉄道線",
+  "line_id": "l_mount_tsukuba_cable_car",
+  "ko": "츠쿠바산 케이블카",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.mt-tsukuba.com/cablecar/",
+   "https://ja.wikipedia.org/w/index.php?title=筑波観光鉄道筑波山鋼索鉄道線&oldid=112121129"
+  ]
+ },
+ "まやビューライン": {
+  "line": "こうべ未来都市機構摩耶ケーブル線",
+  "line_id": "l_maya_cable_line",
+  "ko": "마야 뷰라인",
+  "why": "케이블카와 이어지는 로프웨이를 함께 부르는 회사 애칭. 로프웨이는 수록하지 않아 케이블 노선으로 찾는다. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://koberope.jp/maya",
+   "https://ja.wikipedia.org/w/index.php?title=こうべ未来都市機構摩耶ケーブル線&oldid=109834079"
+  ]
+ },
+ "レオライナー": {
+  "line": "西武山口線",
+  "line_id": "l_yamaguchi_line_seibu",
+  "ko": "레오라이너",
+  "why": "공식 역 목록 「山口線（レオライナー）」. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.seiburailway.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=西武山口線&oldid=109980700"
+  ]
+ },
+ "遠鉄電車": {
+  "line": "遠州鉄道鉄道線",
+  "line_id": "l_enshu_railway_line",
+  "ko": "엔테츠 전차",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.entetsu.co.jp/tetsudou/",
+   "https://ja.wikipedia.org/w/index.php?title=遠州鉄道鉄道線&oldid=111841785"
+  ]
+ },
+ "犬吠崖っぷちライン": {
+  "line": "銚子電気鉄道線",
+  "line_id": "l_choshi_electric_railway_line",
+  "ko": "이누보 가켓푸치 라인",
+  "why": "회사 누리집의 노선 애칭(위키는 2026-03 말까지로 적으나 누리집에는 그 뒤에도 있음). 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.choshi-dentetsu.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=銚子電気鉄道線&oldid=111840233"
+  ]
+ },
+ "豊鉄市内線": {
+  "line": "豊橋鉄道東田本線",
+  "line_id": "l_azumada_main_line",
+  "ko": "토요테츠 시내선",
+  "why": "회사 누리집 「豊鉄市内線」. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.toyotetsu.com/",
+   "https://ja.wikipedia.org/w/index.php?title=豊橋鉄道東田本線&oldid=111757424"
+  ]
+ },
+ "北九州モノレール": {
+  "line": "北九州高速鉄道小倉線",
+  "line_id": "l_kokura_line",
+  "ko": "키타큐슈 모노레일",
+  "why": "회사 누리집의 안내 이름. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://www.kitakyushu-monorail.co.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=北九州高速鉄道小倉線&oldid=112063151"
+  ]
+ },
+ "東山線": {
+  "line": "岡山電気軌道東山本線",
+  "line_id": "l_higashiyama_main_line",
+  "ko": "히가시야마선",
+  "why": "법적 이름 東山本線의 안내 이름(운행 계통 안내 「東山線」·「清輝橋線」). 名古屋市営地下鉄東山線과 같은 글이라 찾으면 둘 다 나온다. 공식 노선 전체와 범위가 같은 이름이라 계통이 아니라 검색 별칭. ko는 음역(나무위키 표제 확인 못 함).",
+  "src": [
+   "https://okayama-kido.co.jp/",
+   "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道東山本線&oldid=111632129"
+  ]
+ },
+ "左沢線": {
+  "service": "s_fruit_line",
+  "ko": "아테라자와선",
+  "why": "법적 노선 이름이자 이 계통(山形–左沢)의 공식 노선도 이름.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=左沢線&oldid=111532459",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
+  ]
+ },
+ "男鹿線": {
+  "service": "s_oga_namahage",
+  "ko": "오가선",
+  "why": "법적 노선 이름이자 이 계통(秋田–男鹿)의 공식 노선도 이름.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=男鹿線&oldid=111472987",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
+  ]
+ },
+ "空港線": {
+  "service": "s_miyazaki_kuko",
+  "ko": "공항선",
+  "why": "宮崎空港線과 그 앞 日豊本線·日南線 구간을 함께 부르는 시각표 책의 애칭.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=宮崎空港線&oldid=112217938"
+  ]
+ },
+ "조반선 쾌속": {
+  "service": "s_joban_rapid",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「조반 쾌속선」 https://namu.wiki/w/%EC%A1%B0%EB%B0%98%20%EC%BE%8C%EC%86%8D%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%A1%B0%EB%B0%98%20%EC%BE%8C%EC%86%8D%EC%84%A0"
+  ]
+ },
+ "조반선 각역정차": {
+  "service": "s_joban_local",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「조반 완행선」 https://namu.wiki/w/%EC%A1%B0%EB%B0%98%20%EC%99%84%ED%96%89%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%A1%B0%EB%B0%98%20%EC%99%84%ED%96%89%EC%84%A0"
+  ]
+ },
+ "프루츠 라인": {
+  "service": "s_fruit_line",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「아테라자와선」 https://namu.wiki/w/%EC%95%84%ED%85%8C%EB%9D%BC%EC%9E%90%EC%99%80%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%95%84%ED%85%8C%EB%9D%BC%EC%9E%90%EC%99%80%EC%84%A0"
+  ]
+ },
+ "JR 다카라즈카선": {
+  "service": "s_jr_takarazuka",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「후쿠치야마선」 https://namu.wiki/w/%ED%9B%84%EC%BF%A0%EC%B9%98%EC%95%BC%EB%A7%88%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9B%84%EC%BF%A0%EC%B9%98%EC%95%BC%EB%A7%88%EC%84%A0"
+  ]
+ },
+ "고세이선": {
+  "service": "s_kosei_kyoto",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=アーバンネットワーク&oldid=110083266"
+  ]
+ },
+ "세토오하시선": {
+  "service": "s_seto_ohashi",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「세토대교선」 https://namu.wiki/w/%EC%84%B8%ED%86%A0%EB%8C%80%EA%B5%90%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%84%B8%ED%86%A0%EB%8C%80%EA%B5%90%EC%84%A0"
+  ]
+ },
+ "기노쿠니선": {
+  "service": "s_kinokuni",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「키세이 본선」 https://namu.wiki/w/%ED%82%A4%EC%84%B8%EC%9D%B4%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%82%A4%EC%84%B8%EC%9D%B4%20%EB%B3%B8%EC%84%A0"
+  ]
+ },
+ "와카마쓰선": {
+  "service": "s_wakamatsu",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「와카마츠선」 https://namu.wiki/w/%EC%99%80%EC%B9%B4%EB%A7%88%EC%B8%A0%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%99%80%EC%B9%B4%EB%A7%88%EC%B8%A0%EC%84%A0"
+  ]
+ },
+ "에비노고겐선": {
+  "service": "s_ebino_kogen",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히사츠선」 https://namu.wiki/w/%ED%9E%88%EC%82%AC%EC%B8%A0%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EC%82%AC%EC%B8%A0%EC%84%A0"
+  ]
+ },
+ "공항선": {
+  "service": "s_miyazaki_kuko",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「미야자키 공항선」 https://namu.wiki/w/%EB%AF%B8%EC%95%BC%EC%9E%90%ED%82%A4%20%EA%B3%B5%ED%95%AD%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EB%AF%B8%EC%95%BC%EC%9E%90%ED%82%A4%20%EA%B3%B5%ED%95%AD%EC%84%A0"
+  ]
+ },
+ "아이아루 이요나다선": {
+  "service": "s_ai_iyonada",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「요산선」 https://namu.wiki/w/%EC%9A%94%EC%82%B0%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9A%94%EC%82%B0%EC%84%A0"
+  ]
+ },
+ "긴테쓰 나라선": {
+  "service": "s_kintetsu_nara",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「킨테츠 나라선」 https://namu.wiki/w/%ED%82%A8%ED%85%8C%EC%B8%A0%20%EB%82%98%EB%9D%BC%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%82%A8%ED%85%8C%EC%B8%A0%20%EB%82%98%EB%9D%BC%EC%84%A0"
+  ]
+ },
+ "메이조선": {
+  "service": "s_meijo_loop",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「나고야 시영 지하철 메이죠선」 https://namu.wiki/w/%EB%82%98%EA%B3%A0%EC%95%BC%20%EC%8B%9C%EC%98%81%20%EC%A7%80%ED%95%98%EC%B2%A0%20%EB%A9%94%EC%9D%B4%EC%A3%A0%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EB%82%98%EA%B3%A0%EC%95%BC%20%EC%8B%9C%EC%98%81%20%EC%A7%80%ED%95%98%EC%B2%A0%20%EB%A9%94%EC%9D%B4%EC%A3%A0%EC%84%A0"
+  ]
+ },
+ "게이오 신선": {
+  "service": "s_keio_new",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「케이오 신선」 https://namu.wiki/w/%EC%BC%80%EC%9D%B4%EC%98%A4%20%EC%8B%A0%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%BC%80%EC%9D%B4%EC%98%A4%20%EC%8B%A0%EC%84%A0"
+  ]
+ },
+ "히코네·다가타이샤선": {
+  "service": "s_ohmi_hikone_taga",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「오미 철도 본선」 https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0"
+  ]
+ },
+ "고토오미지선": {
+  "service": "s_ohmi_koto_omiji",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「오미 철도 본선」 https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0"
+  ]
+ },
+ "후지큐코선": {
+  "service": "s_fujikyu",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「후지산로쿠 전기철도 후지급행선」 https://namu.wiki/w/%ED%9B%84%EC%A7%80%EC%82%B0%EB%A1%9C%EC%BF%A0%20%EC%A0%84%EA%B8%B0%EC%B2%A0%EB%8F%84%20%ED%9B%84%EC%A7%80%EA%B8%89%ED%96%89%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9B%84%EC%A7%80%EC%82%B0%EB%A1%9C%EC%BF%A0%20%EC%A0%84%EA%B8%B0%EC%B2%A0%EB%8F%84%20%ED%9B%84%EC%A7%80%EA%B8%89%ED%96%89%EC%84%A0"
+  ]
+ },
+ "가고시마 시전 1계통": {
+  "service": "s_kagoshima_1",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「가고시마 시영 전차」 https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8"
+  ]
+ },
+ "가고시마 시전 2계통": {
+  "service": "s_kagoshima_2",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「가고시마 시영 전차」 https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8"
+  ]
+ },
+ "토사덴 교통 잔교선": {
+  "service": "s_tosaden_sambashi",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「토사덴 교통 산바시선」 https://namu.wiki/w/%ED%86%A0%EC%82%AC%EB%8D%B4%20%EA%B5%90%ED%86%B5%20%EC%82%B0%EB%B0%94%EC%8B%9C%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%86%A0%EC%82%AC%EB%8D%B4%20%EA%B5%90%ED%86%B5%20%EC%82%B0%EB%B0%94%EC%8B%9C%EC%84%A0"
+  ]
+ },
+ "후지코시·가미다키선": {
+  "service": "s_fujikoshi_kamidaki",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「도야마 지방철도 카미다키선」 https://namu.wiki/w/%EB%8F%84%EC%95%BC%EB%A7%88%20%EC%A7%80%EB%B0%A9%EC%B2%A0%EB%8F%84%20%EC%B9%B4%EB%AF%B8%EB%8B%A4%ED%82%A4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EB%8F%84%EC%95%BC%EB%A7%88%20%EC%A7%80%EB%B0%A9%EC%B2%A0%EB%8F%84%20%EC%B9%B4%EB%AF%B8%EB%8B%A4%ED%82%A4%EC%84%A0"
+  ]
+ },
+ "히로시마 전철 1호선": {
+  "service": "s_hiroden_1",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 2호선": {
+  "service": "s_hiroden_2",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 3호선": {
+  "service": "s_hiroden_3",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 5호선": {
+  "service": "s_hiroden_5",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 6호선": {
+  "service": "s_hiroden_6",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 7호선": {
+  "service": "s_hiroden_7",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 8호선": {
+  "service": "s_hiroden_8",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "히로시마 전철 9호선": {
+  "service": "s_hiroden_9",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5"
+  ]
+ },
+ "이요 철도 1호선": {
+  "service": "s_iyotetsu_1",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "마쓰야마 시내선 1호선": {
+  "service": "s_iyotetsu_1",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "이요 철도 2호선": {
+  "service": "s_iyotetsu_2",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "마쓰야마 시내선 2호선": {
+  "service": "s_iyotetsu_2",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "이요 철도 3호선": {
+  "service": "s_iyotetsu_3",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "마쓰야마 시내선 3호선": {
+  "service": "s_iyotetsu_3",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "이요 철도 5호선": {
+  "service": "s_iyotetsu_5",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "마쓰야마 시내선 5호선": {
+  "service": "s_iyotetsu_5",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "이요 철도 6호선": {
+  "service": "s_iyotetsu_6",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "마쓰야마 시내선 6호선": {
+  "service": "s_iyotetsu_6",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 1계통": {
+  "service": "s_nishitetsu_fukuoka_tram_1",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 5계통": {
+  "service": "s_nishitetsu_fukuoka_tram_5",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 8계통": {
+  "service": "s_nishitetsu_fukuoka_tram_8",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 10계통": {
+  "service": "s_nishitetsu_fukuoka_tram_10",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 16계통": {
+  "service": "s_nishitetsu_fukuoka_tram_16",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 20계통": {
+  "service": "s_nishitetsu_fukuoka_tram_20",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "니시테쓰 후쿠오카 시내선 25계통": {
+  "service": "s_nishitetsu_fukuoka_tram_25",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=西鉄福岡市内線&oldid=110542419"
+  ]
+ },
+ "가고시마 시전 3계통": {
+  "service": "s_kagoshima_tram_3_old",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=鹿児島市電&oldid=112172290"
+  ]
+ },
+ "피닉스 다와라마치 라인": {
+  "service": "s_phoenix_tawaramachi",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=福井鉄道福武線&oldid=111905155"
+  ]
+ },
+ "구즈류선": {
+  "service": "s_jrw_kuzuryu",
+  "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「에츠미호쿠선」 https://namu.wiki/w/%EC%97%90%EC%B8%A0%EB%AF%B8%ED%98%B8%EC%BF%A0%EC%84%A0 (2026-12-22 열람)",
+  "src": [
+   "https://namu.wiki/w/%EC%97%90%EC%B8%A0%EB%AF%B8%ED%98%B8%EC%BF%A0%EC%84%A0"
+  ]
+ },
+ "게이한 본선": {
+  "line_id": "l_keihan_main_line",
+  "why": "앞 판까지 계통 「게이한 본선·오토선」에 쓰던 한국어 표기. 계통을 빼면서 두 노선으로 나눠 찾기에 남김.",
+  "src": [
+   "https://www.keihan.co.jp/corporate/company/history.html"
+  ]
+ },
+ "게이한 오토선": {
+  "line_id": "l_oto_line",
+  "why": "앞 판까지 계통 「게이한 본선·오토선」에 쓰던 한국어 표기. 계통을 빼면서 두 노선으로 나눠 찾기에 남김.",
+  "src": [
+   "https://www.keihan.co.jp/corporate/company/history.html"
+  ]
+ },
+ "Hiroden Line L": {
+  "service": "s_hiroden_loop",
+  "why": "회사 노선도의 영어 표기(Line L, Loop Line). 이름은 법적 노선 Hiroden Loop Line과 같게 두고 이 꼴은 찾기에 남김.",
+  "src": [
+   "https://www.hiroden.co.jp/train/route-guide/route-all.html"
+  ]
+ },
+ "Miyazaki Kuko Line": {
+  "service": "s_miyazaki_kuko",
+  "why": "앞 판까지 쓰던 영어 표기. 이름은 법적 노선·운영사의 영어와 같게 맞추고 이 꼴은 찾기에 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=日南線&oldid=111131181"
+  ]
+ },
+ "Manyo Line": {
+  "service": "s_manyosen",
+  "why": "앞 판까지 쓰던 영어 표기. 이름은 법적 노선·운영사의 영어와 같게 맞추고 이 꼴은 찾기에 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=万葉線&oldid=111306973"
   ]
  }
 }

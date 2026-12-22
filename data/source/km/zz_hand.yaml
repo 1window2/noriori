@@ -168,3 +168,38 @@
 - {"edge": "e_097046", "km": 1.0, "source": "ja.wikipedia 武豊線 oldid=109870935 · railforum"}
 - {"edge": "e_097047", "km": 2.6, "source": "railforum 昭和時代 停車場一覧 · ja.wikipedia 根室本線 oldid=110395326"}
 - {"edge": "e_097048", "km": 2.0, "source": "ja.wikipedia 東海道本線 oldid=111445893 · railforum"}
+- {"edge": "e_098001", "km": 0.5, "source": "railforum"}
+- {"edge": "e_098002", "km": 0.2, "source": "railforum"}
+- {"edge": "e_098003", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098004", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098005", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098006", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098007", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098008", "km": 0.6, "source": "railforum"}
+- {"edge": "e_098009", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098010", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098011", "km": 0.2, "source": "railforum"}
+- {"edge": "e_098012", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098013", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098014", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098015", "km": 0.5, "source": "railforum"}
+- {"edge": "e_098016", "km": 0.4, "source": "wikipedia:110887244"}
+- {"edge": "e_098017", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098018", "km": 0.5, "source": "wikipedia:110887244"}
+- {"edge": "e_098019", "km": 0.7, "source": "railforum"}
+- {"edge": "e_098020", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098021", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098022", "km": 0.1, "source": "railforum"}
+- {"edge": "e_098023", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098024", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098025", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098026", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098027", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098028", "km": 0.2, "source": "railforum"}
+- {"edge": "e_098029", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098030", "km": 0.4, "source": "railforum"}
+- {"edge": "e_098031", "km": 0.5, "source": "railforum"}
+- {"edge": "e_098032", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098033", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098034", "km": 0.3, "source": "railforum"}
+- {"edge": "e_098035", "km": 0.6, "source": "railforum"}

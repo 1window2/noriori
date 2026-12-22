@@ -57,8 +57,9 @@ void main() {
 
   String describe(Journey journey) => [for (final leg in journey.legs) '${leg.routeId}:${leg.from}>${leg.to}'].join(' | ');
 
-  test('小倉→下関: 門司에서 鹿児島本線→山陽本線은 직통 근거(C)라 토글, 처음 켜짐, 「직통 가능」', () async {
-    final journey = find('n_kokura', 'n_shimonoseki', '2026-12-01');
+  // 지금은 공식 안내가 小倉–下関을 山陽本線 한 계통으로 적어 S다. 그 안내를 확인한 날(2018-09-30) 앞은 계통이 아마라 선로 판정(C) 그대로다
+  test('小倉→下関(2010): 門司에서 鹿児島本線→山陽本線은 직통 근거(C)라 토글, 처음 켜짐, 「직통 가능」', () async {
+    final journey = find('n_kokura', 'n_shimonoseki', '2010-06-01');
     expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line'], reason: describe(journey));
     expect(journey.legs.first.to, 'n_moji');
     final call = (await calls(journey)).single;
@@ -66,6 +67,9 @@ void main() {
     expect(call.toggle, isTrue);
     expect(call.defaultAlighted, isTrue);
     expect(call.through, isTrue);
+    expect(call.byService, Sure.maybe);
+    final now = (await calls(find('n_kokura', 'n_shimonoseki', '2026-12-01'))).single;
+    expect((now.kind, now.byService, now.toggle, now.defaultAlighted), (BoundaryKind.service, Sure.yes, true, true));
   }, skip: skip);
 
   test('名鉄 名古屋本線→犬山線: 枇杷島分岐점은 같은 노드에서 내릴 수 없어 통과 고정(P)', () async {
@@ -111,6 +115,80 @@ void main() {
     expect([walk.toggle, walk.defaultAlighted], [false, true]);
   }, skip: skip);
 
+  // 다른 두 노선이 직통하지만 전 구간의 공식 이름이 없어 계통으로 두지 않는다. 한 번에 기록으로 두 노선을 잇고 경계를 통과로 둘 수 있다
+  for (final (from, to, at, lines) in [
+    ('n_takahama_iyotetsu', 'n_yokogawara', 'n_matsuyama_city_iyotetsu_gunchu', ['l_takahama_line', 'l_yokogawara_line']),
+    ('n_yodoyabashi_keihan', 'n_demachiyanagi_keihan', 'n_sanjo_keihan_keihan_main', ['l_keihan_main_line', 'l_oto_line']),
+    ('n_kawagoe', 'n_hachioji', 'n_komagawa', ['l_kawagoe_line', 'l_hachiko_line']),
+  ]) {
+    test('$from → $to: 두 노선을 지나는 여정 하나이고 $at 경계를 통과로 둘 수 있다', () async {
+      for (final (a, b, order) in [(from, to, lines), (to, from, lines.reversed.toList())]) {
+        final journey = find(a, b, '2026-11-01');
+        expect([for (final leg in journey.legs) leg.lineId], order, reason: describe(journey));
+        expect(journey.legs.first.to, at);
+        final call = (await calls(journey)).single;
+        expect([call.toggle, call.through], [true, true], reason: call.kind.name);
+      }
+    }, skip: skip);
+  }
+
+  test('뺀 계통(京阪本線・鴨東線)으로 남은 기록은 두 노선 구간 그대로 읽히고 법적 노선으로 보인다', () async {
+    expect(network.data.services.where((s) => s.id == 's_keihan_main'), isEmpty);
+    expect(network.resolveId('s_keihan_main').fate, IdFate.tombstone);
+    final journey = find('n_yodoyabashi_keihan', 'n_demachiyanagi_keihan', '2026-11-01');
+    Ride ride(String id, {ServiceId? service, String? shown}) => Ride(
+          rideId: RideId(id),
+          serviceId: service,
+          legs: [
+            for (final (seq, leg) in journey.legs.indexed)
+              RideLeg(
+                seq: seq,
+                lineId: LineId(leg.lineId),
+                routeId: RouteId(leg.routeId),
+                fromNode: NodeId(leg.from),
+                toNode: NodeId(leg.to),
+                lineLabel: leg.lineId,
+                fromLabel: leg.from,
+                toLabel: leg.to,
+                shownServiceId: shown,
+              ),
+          ],
+          dateInput: '2026-11-01',
+          datasetVersion: 'old',
+          createdAt: 1,
+          updatedAt: 1,
+          deviceId: 'd',
+        );
+    final interpreter = RideInterpreter(network);
+    final old = interpreter.ride(ride('a', service: const ServiceId('s_keihan_main'), shown: 's_keihan_main'));
+    final plain = interpreter.ride(ride('b'));
+    expect(old.status, ResolveStatus.ok);
+    expect([for (final hit in old.edges) hit.edge], [for (final hit in plain.edges) hit.edge]);
+    expect(old.km10, plain.km10);
+    expect(old.km10, greaterThan(500));
+    expect(await reader.serviceNames(['s_keihan_main']), isEmpty);
+    // 기록 목록도 ID가 아니라 노선 이름을 쓴다
+    const row = RideSummary(
+      rideId: RideId('a'),
+      status: ResolveStatus.ok,
+      lineLabel: '저장된 노선',
+      fromLabel: 'a',
+      toLabel: 'b',
+      lineId: 'l_keihan_main_line',
+      fromNode: 'n_yodoyabashi_keihan',
+      toNode: 'n_demachiyanagi_keihan',
+      dateInput: '2026-11-01',
+      serviceId: ServiceId('s_keihan_main'),
+      createdAtMs: 1,
+      updatedAtMs: 1,
+    );
+    final named = (await reader.currentNames([row])).single;
+    expect((named.serviceName, named.lineLabel), (null, '케이한 본선'));
+    final marks = legMarks(network, journey, await calls(journey),
+        picks: const ['s_keihan_main', 's_keihan_main'], marks: await reader.routeMarks());
+    expect([for (final m in marks) (m.serviceId, m.shownLineId, m.code)], [(null, 'l_keihan_main_line', 'KH'), (null, 'l_oto_line', 'KH')]);
+  }, skip: skip);
+
   test('같은 역의 다른 노드끼리 이어진 선로(상대 노드 칸이 빔)는 도보가 아니라 직통(C)이다: 鵜沼 鵜沼連絡線→高山本線(1990), 新藤原 会津鬼怒川線→鬼怒川線', () async {
     final unuma = find('n_inuyama', 'n_sakahogi', '1990-06-01');
     expect([for (final leg in unuma.legs) leg.routeId], ['r_inuyama_line', 'r_unuma_connecting_line', 'r_takayama_main_line'], reason: describe(unuma));
@@ -148,37 +226,20 @@ void main() {
     expect((await read(carry: false)).kind, BoundaryKind.unknown, reason: '승계 표 없이는 근거가 없다');
   }, skip: skip);
 
-  test('불변식: 판의 모든 운행 계통 부분 접점은 S이고, 계통을 빼면 C·R이며 W·X·P·U는 0건', () async {
+  // 접점마다 두 가지를 따로 본다.
+  // 1. 선로: 운행 계통 표·정차를 보지 않는 [judgeTrack]이 C·R이다. 서지 않는 분기점에서도 본다(전에는 P로 끝나 선로를 보지 못했다).
+  //    예외는 되짚기뿐이다: 앞뒤 부분이 같은 계통이고 같은 노드에서 만나면(富山駅·岩瀬浜) 같은 선로로 되돌아가는 것이라 두 노선을 잇는
+  //    연결 행이 있을 수 없다. 두 부분이 그 노드의 같은 칸을 쓰는지로 확인한다. 옛 선로가 같은 노선의 본선에 역 없이 붙는 점(南木曽–田立)도
+  //    연결 행이 없다(옛 경로는 본선과 한 줄이라 컴파일이 만들지 않는다). 그날 두 쪽 칸이 그 노드에서 만나는지로 확인한다.
+  // 2. 판정: S다. 그 노드가 두 계통 가운데 한쪽에서 그날 정류장이 아니면(分岐点, 西裏) 내릴 수 없으므로 P가 맞고, 이때도 계통이
+  //    지난다는 사실(byService)은 확실로 남는다. 확실히 다닌 날이 하루도 없는 판은 판정이 선로 그대로(C·R)이고 byService가 아마다.
+  test('불변식: 판의 모든 운행 계통 부분 접점은 선로로 이어지고(C·R, 되짚기는 같은 칸), 판정은 S(서지 않는 분기점은 P, 확실한 날이 없는 판은 선로 그대로)이며 W·X·U는 0건', () async {
     final d = network.data;
-    final bare = Network(NetworkData(
-      routes: d.routes,
-      edges: d.edges,
-      routeEdges: d.routeEdges,
-      stops: d.stops,
-      attrs: d.attrs,
-      lives: d.lives,
-      units: d.units,
-      publicNodes: d.publicNodes,
-      nodeGroups: d.nodeGroups,
-      groupNumbers: d.groupNumbers,
-      operators: d.operators,
-      lineOrder: d.lineOrder,
-      shinkansenLines: d.shinkansenLines,
-      edgePrefs: d.edgePrefs,
-      eraMeters: d.eraMeters,
-      oneWays: d.oneWays,
-      stopDirections: d.stopDirections,
-      members: d.members,
-      lineDups: d.lineDups,
-      seasonOff: d.seasonOff,
-      seasonRules: d.seasonRules,
-      kmPeriods: d.kmPeriods,
-      carryoverStops: d.carryoverStops,
-      redirects: d.redirects,
-      floorDate: d.floorDate,
-      asOf: d.asOf,
-    ));
     var junctions = 0;
+    var passed = 0;
+    var unsure = 0;
+    final turned = <String>{};
+    final joined = <String>{};
     final wrong = <String>[];
     for (final service in d.services) {
       for (final edition in service.editions) {
@@ -192,16 +253,87 @@ void main() {
           final linksA = await reader.routeLinks(a.routeId, carryover: day == null);
           final linksB = await reader.routeLinks(b.routeId, carryover: day == null);
           junctions++;
-          final withService = judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day);
-          final without = judgeBoundary(bare, a, b, linksA: linksA, linksB: linksB, day: day);
-          if (withService.kind != BoundaryKind.service || !{BoundaryKind.through, BoundaryKind.reversal}.contains(without.kind)) {
-            wrong.add('${service.id} ${p.routeId}:${p.to} → ${q.routeId}:${q.from} = ${withService.kind.name} / ${without.kind.name}');
+          final call = judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day);
+          final halts = network.stopsOn(p.routeId, p.to, day, departing: false) && network.stopsOn(q.routeId, q.from, day, departing: true);
+          // 확실히 다닌 날이 하루도 없는 판(표 시점만 아는 옛 계통)은 S로 말하지 않는다. 판정은 선로 그대로(C·R)이고 아마로만 적는다
+          final sure = everSure(edition.period);
+          if (!sure) unsure++;
+          if (!halts) passed++;
+          var kindOk = call.byService == Sure.yes || (!sure && call.byService == Sure.maybe);
+          final bool trackOk;
+          final String track;
+          final date = day ?? (edition.period.ended ? DateSpan.parse(dayBefore(edition.period.toHi)) : null);
+          if (a.lineId == b.lineId && p.routeId != q.routeId && p.to == q.from && !halts) {
+            joined.add('${service.id} ${p.to}');
+            final resolver = RouteResolver(network);
+            Set<String> ends(NetServicePart part) => {
+                  for (final id in resolver.expand(part.routeId, part.from, part.to, date: date).edges) ...[network.edges[id]!.from, network.edges[id]!.to],
+                };
+            trackOk = ends(p).contains(p.to) && ends(q).contains(q.from);
+            track = '본선에 붙는 점';
+          } else if (p.routeId == q.routeId && p.to == q.from) {
+            turned.add('${service.id} ${p.to}');
+            final resolver = RouteResolver(network);
+            final into = resolver.expand(p.routeId, p.from, p.to, date: date).edges;
+            final out = resolver.expand(q.routeId, q.from, q.to, date: date).edges;
+            trackOk = into.isNotEmpty && out.isNotEmpty && into.last == out.first;
+            track = '되짚기';
+          } else {
+            final kind = judgeTrack(network, a, b, linksA: linksA, linksB: linksB, day: day);
+            trackOk = kind == BoundaryKind.through || kind == BoundaryKind.reversal;
+            track = kind.name;
+          }
+          final fallback = call.byService == Sure.maybe ? call.kind.name == track || track == '되짚기' : call.kind == BoundaryKind.service;
+          kindOk = kindOk && (fallback || (call.kind == BoundaryKind.passed && !halts && p.to == q.from));
+          if (!kindOk || !trackOk) {
+            wrong.add('${service.id} ${p.routeId}:${p.to} → ${q.routeId}:${q.from} = ${call.kind.name} / $track');
           }
         }
       }
     }
-    expect(junctions, greaterThan(100));
+    expect(junctions, greaterThan(400));
     expect(wrong, isEmpty);
+    // 예외가 조용히 늘지 않게 적어 둔다
+    expect(joined, {'s_chuo_west n_tadachi'});
+    expect(turned, {
+      's_toyama_tram_2 n_toyamaeki_toyama_chiho', 's_toyama_tram_3 n_toyamaeki_toyama_chiho', 's_toyama_tram_6 n_iwasehama', //
+      // 京都駅前에 들렀다 되돌아 나온 1963년 앞 京都市電 18系統, 弘明寺를 돌아 나온 横浜市電 1·12系統, 五稜郭駅前·函館ドック前에서 되돌아 돈 函館市電
+      's_kyoto_city_tram_18 n_kyoto_ekimae', 's_yokohama_city_tram_1 n_gumyoji_yokohama_tram', 's_yokohama_city_tram_12 n_gumyoji_yokohama_tram', //
+      's_hakodate_tram_1_old n_goryokaku_ekimae', 's_hakodate_tram_4_old n_goryokaku_ekimae', 's_hakodate_tram_8_old n_goryokaku_ekimae', //
+      's_hakodate_tram_8_old n_hakodate_dock_mae', 's_hakodate_tram_10_old n_hakodate_dock_mae', 's_hakodate_tram_10_old n_goryokaku_ekimae', //
+      // 福井駅에 들어갔다 되돌아 나오는 낮 직통 열차(2023-10-14부터)
+      's_phoenix_tawaramachi n_fukui_fukui', //
+    });
+    expect(passed, greaterThan(0));
+    // 확실히 다닌 날이 없는 판의 접점 수를 앱의 판정과 따로 표에서 세어 맞춘다. 수의 아래쪽 한도로는 보지 않는다: 근거를 찾을수록 줄기 때문이다
+    final raw = await db.customSelect('''
+SELECT count(*) AS n FROM master.service_part p JOIN master.service_edition e ON e.service_id = p.service_id AND e.edition = p.edition
+WHERE p.seq > 0 AND NOT e.valid_from_hi < e.valid_to_lo''').getSingle();
+    expect(unsure, raw.read<int>('n'));
+    expect(unsure, greaterThan(0));
+  }, skip: skip);
+
+  test('같은 역 묶음의 다른 노드로 직통: 名取(仙台空港アクセス線)·田原町(フェニックス田原町ライン)은 선로로 이어진다', () async {
+    final day = DateSpan.parse(today);
+    for (final (routeA, from, to, routeB, onward, last) in [
+      ('r_tohoku_main_line', 'n_sendai_senseki', 'n_natori', 'r_sendai_airport_line', 'n_natori_sendai_airport_transit', 'n_sendai_airport'),
+      (
+        'r_fukubu_line_fukui_joshi_daimyomachi_tawaramachi',
+        'n_fukui_joshi_daimyomachi',
+        'n_tawaramachi_fukui',
+        'r_mikuni_awara_line',
+        'n_tawaramachi_echizen',
+        'n_washizuka_haribara'
+      ),
+    ]) {
+      final a = JourneyLeg(lineId: network.routes[routeA]!.lineId, routeId: routeA, from: from, to: to, meters: 0);
+      final b = JourneyLeg(lineId: network.routes[routeB]!.lineId, routeId: routeB, from: onward, to: last, meters: 0);
+      expect(network.sameStation(to, onward), isTrue, reason: '$to·$onward');
+      final linksA = await reader.routeLinks(routeA);
+      final linksB = await reader.routeLinks(routeB);
+      expect(judgeTrack(network, a, b, linksA: linksA, linksB: linksB, day: day), BoundaryKind.through, reason: to);
+      expect(judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day).kind, BoundaryKind.service, reason: to);
+    }
   }, skip: skip);
 
   test('福島 東北本線→奥羽本線(1991 이후, 궤간 분리): transfer만 있어 환승 고정(X)', () async {

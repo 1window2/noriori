@@ -580,10 +580,12 @@ _Graph _build(Network network, DateSpan? day) {
   return _Graph(members, next, seams, _serviceJoinsOf(network, day));
 }
 
-/// 그날 운행계통 이음. 모든 날의 망(null)이면 모든 판이다.
+/// 그날 운행계통 이음. 그날 다녔는지 확실한 것만 센다(범위 날짜에 걸친 판은 후보 차례를 바꾸지 않는다). 모든 날의 망(null)이면
+/// 확실히 다닌 날이 있는 판이다.
 Set<String> _serviceJoinsOf(Network network, DateSpan? day) {
   final out = <String>{};
   for (final service in network.data.services) {
+    final joins = <String, List<NetPeriod>>{};
     for (final edition in service.editions) {
       if (day != null && !stateOfPeriod(day, edition.period).possible) continue;
       final parts = edition.parts;
@@ -591,10 +593,12 @@ Set<String> _serviceJoinsOf(Network network, DateSpan? day) {
         final p = parts[k];
         final q = parts[k + 1];
         if (p.to != q.from || p.routeId == q.routeId) continue;
-        out
-          ..add('${p.to}\u0000${p.routeId}\u0000${q.routeId}')
-          ..add('${p.to}\u0000${q.routeId}\u0000${p.routeId}');
+        (joins['${p.to}\u0000${p.routeId}\u0000${q.routeId}'] ??= []).add(edition.period);
+        (joins['${p.to}\u0000${q.routeId}\u0000${p.routeId}'] ??= []).add(edition.period);
       }
+    }
+    for (final MapEntry(key: join, value: periods) in joins.entries) {
+      if (surelyCovered(day, periods)) out.add(join);
     }
   }
   return out;

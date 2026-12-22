@@ -5,7 +5,8 @@
 import json,re
 FIELDS=('color','code','shape','wide')
 # 꼴 어휘(설계 §5.4). 새 꼴(육각형 등)은 앱 그리기 코드가 먼저다(설계 §15-2). 여기에 없는 값은 받지 않는다
-SHAPE_KEYS=('frame','style','ring','ink','band','aspect')
+# fill은 기호 바탕(ring이면 테두리)의 색이 노선 색과 다를 때 그 색이다(南海 NK는 노선마다 색이 달라도 기호는 모두 짙은 회색). 적지 않으면 노선 색
+SHAPE_KEYS=('frame','style','ring','ink','band','fill','aspect')
 SHAPE_ENUM={'frame':('circle','square','rounded','none'),'style':('ring','fill','band')}
 HEX6=re.compile(r'[0-9A-F]{6}')
 _IN_HEX=re.compile(r'#?[0-9A-Fa-f]{6}')
@@ -23,7 +24,8 @@ def shape_ok(s):
     if 'ring' in s and not (num(s['ring']) and 0<s['ring']<0.5):return False
     if 'aspect' in s and not (num(s['aspect']) and 0.2<=s['aspect']<=5):return False
     if 'ink' in s and not (s['ink']=='line' or HEX6.fullmatch(str(s['ink']).upper())):return False
-    if 'band' in s and not HEX6.fullmatch(str(s['band']).upper()):return False
+    for k in ('band','fill'):
+        if k in s and not HEX6.fullmatch(str(s[k]).upper()):return False
     return True
 def shape_text(s):
     """DB의 shape 열 글(열쇠 차례·공백 고정 JSON)"""

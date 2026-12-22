@@ -482,7 +482,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final messenger = ScaffoldMessenger.of(context);
     final network = ref.read(networkProvider);
     final marks = ref.read(routeMarksProvider).value ?? RouteMarks.empty;
-    final sameNamed = ref.read(sameNamedProvider).value ?? const <String, String>{};
+    final sameNamed = ref.read(sameNamedProvider).value ?? SameNames.none;
     final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
     final day = journey.day;
     final options = serviceOptions(network, journey, calls,
@@ -504,7 +504,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
             color: row?.color ?? (over.isEmpty ? null : over.first.color),
-            span: t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)),
+            span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
             passes: o.passes,
             also: reach && o.reachFrom < labels.length && o.reachTo < labels.length
                 ? t.span(a: labels[o.reachFrom].from, b: labels[o.reachTo].to)
@@ -615,7 +615,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final loading = states.any((state) => state.loading);
     final network = ref.watch(networkProvider);
     final routeMarks = ref.watch(routeMarksProvider).value;
-    final sameNamed = ref.watch(sameNamedProvider).value ?? const <String, String>{};
+    final sameNamed = ref.watch(sameNamedProvider).value ?? SameNames.none;
     final serviceNames = ref.watch(serviceNamesProvider).value ?? const <String, String>{};
     // 지금 값으로 구간 표시(고른 계통·직통 묶음). 판정을 다 읽은 뒤에만 정한다
     final calls = loading || journey == null ? null : [for (final s in states) s.call!];

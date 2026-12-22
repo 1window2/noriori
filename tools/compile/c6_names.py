@@ -833,7 +833,10 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
             kind_='line';c_={v_.get('line')} if v_.get('line') in lines else (_lja_now.get(v_.get('line')) or _lja.get(v_.get('line'),set()))
         if len(c_)!=1:err('service_alias_target',(text_,v_.get('service') or v_.get('route') or v_.get('line_id') or v_.get('line'),sorted(c_)));continue
         for t_ in (text_,v_.get('kana'),v_.get('ko'),v_.get('en')):sadd(kind_,next(iter(c_)),t_)
-        for t_,g_ in ((text_,'ja'),(v_.get('ko'),'ko'),(v_.get('en'),'en')):_nick(kind_,next(iter(c_)),t_,g_)
+        for t_,g_ in ((text_,'ko' if re.search(r'[가-힣]',text_) else 'ja'),(v_.get('ko'),'ko'),(v_.get('en'),'en')):_nick(kind_,next(iter(c_)),t_,g_)
+# 운행 계통의 한국어 이름 「…시영 전차」는 줄여 부르는 「…시전」으로도 찾는다
+for x in names:
+    if x['entity_type']=='service' and x['lang']=='ko' and '시영 전차' in x['text']:sadd('service',x['id'],x['text'].replace('시영 전차','시전'))
 # 버스 구간의 통칭(ゆとりーとライン)으로 찾으면 그 버스가 이어지는 기록 노선이 나온다
 for b_ in BUS:
     for t_ in b_.get('search',[]):sadd('line',routes[b_['route']]['line'],t_);_nick('line',routes[b_['route']]['line'],t_)

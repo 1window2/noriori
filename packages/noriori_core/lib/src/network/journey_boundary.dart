@@ -11,7 +11,7 @@ enum BoundaryKind {
   /// P: 같은 노드에서 내리거나 탈 수 없다(분기점·신호장·그날 안 섬·한 방향 정차). 앉은 채 지났다.
   passed,
 
-  /// S: 운행 계통 표가 두 구간을 한 열차로 적는다.
+  /// S: 운행 계통 표가 그날 두 구간을 한 열차로 적는다. 그날 다녔는지 확실한 판만 본다(범위 날짜에 걸친 판은 [BoundaryCall.byService]).
   service,
 
   /// C: 그날 직통할 수 있는 선로 연결이 있다(route_link continue·branch, 방향이 맞음).
@@ -36,7 +36,7 @@ enum BoundaryKind {
 
 /// 경계 하나의 판정. [toggle]이면 화면이 「내려서 환승」 스위치를 단다.
 final class BoundaryCall {
-  const BoundaryCall(this.kind, {this.seam, this.viaChange = false});
+  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this._service = Sure.no});
 
   final BoundaryKind kind;
 
@@ -45,6 +45,18 @@ final class BoundaryCall {
 
   /// 이관 이음매로 이어 달린 경계면 그 정보([Journey.seams]). 판정(`kind`)은 그대로 두고 기본값과 글만 바꾼다 (v1.1.0 그날 설계 §3).
   final SeamInfo? seam;
+
+  final Sure _service;
+
+  /// 운행 계통 표가 두 구간을 한 열차로 적는가. S면 확실이다. 그날일 수만 있는 판(범위 날짜)이면 아마이고 판정(`kind`)은 그 판이 없을 때와
+  /// 같다. 정차하지 않는 분기점(P)에서도 적는다: 그 노드는 지나가기만 하지만 계통은 이어 달린다(富山地方鉄道 分岐点).
+  Sure get byService => kind == BoundaryKind.service ? Sure.yes : _service;
+
+  /// 한 계통으로 이어진 경계인가. 이름을 자동으로 정하는 묶음이 넘는다: 운행 계통 이음·경유 쪼갬·계통이 확실히 지나는 분기점.
+  bool get joined => byService == Sure.yes || kind == BoundaryKind.via;
+
+  /// 사용자가 고른 계통이 넘을 수 있는 경계인가. 그날일 수만 있는 판의 이음까지 넣되, 갈아탐이 확실한 경계(W·X)는 뺀다.
+  bool get joinable => joined || (byService == Sure.maybe && kind != BoundaryKind.walk && kind != BoundaryKind.cut);
 
   /// 사용자가 고를 수 있는가. P·W·X는 물리적으로 확실해 고정이다.
   bool get toggle => switch (kind) {
@@ -69,17 +81,18 @@ final class BoundaryCall {
   }
 
   /// 같은 판정에 이음매만 붙인다.
-  BoundaryCall withSeam(SeamInfo? seam) => seam == this.seam ? this : BoundaryCall(kind, seam: seam, viaChange: viaChange);
+  BoundaryCall withSeam(SeamInfo? seam) => seam == this.seam ? this : BoundaryCall(kind, seam: seam, viaChange: viaChange, service: _service);
 
   @override
   bool operator ==(Object other) =>
-      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange;
+      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.byService == byService;
 
   @override
-  int get hashCode => Object.hash(kind, seam, viaChange);
+  int get hashCode => Object.hash(kind, seam, viaChange, byService);
 
   @override
-  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''})';
+  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}'
+      '${kind != BoundaryKind.service && byService.possible ? ', service ${byService.name}' : ''})';
 }
 
 /// 날짜 [day]에 기간 [period]가 걸칠 수 있는가. 날짜 모름이면 늘 참이다. 범위 날짜는 하나라도 겹치면 참이라
@@ -99,15 +112,16 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
   final x = a.to;
   final y = b.from;
   final stopDay = dated ? day : null;
+  final service = _inService(net, a, b, day);
   if (x == y) {
     final (:arrive, :depart) = _stopWays(net, a, b, day);
     if (!net.stopsOn(a.routeId, x, stopDay, departing: false, direction: arrive) ||
         !net.stopsOn(b.routeId, y, stopDay, departing: true, direction: depart)) {
-      return BoundaryCall(BoundaryKind.passed, seam: seam);
+      return BoundaryCall(BoundaryKind.passed, seam: seam, service: service);
     }
   }
-  if (_inService(net, a, b, day)) return BoundaryCall(BoundaryKind.service, seam: seam);
-  if (via != null) return BoundaryCall(BoundaryKind.via, seam: seam, viaChange: via.change);
+  if (service == Sure.yes) return BoundaryCall(BoundaryKind.service, seam: seam);
+  if (via != null) return BoundaryCall(BoundaryKind.via, seam: seam, viaChange: via.change, service: service);
   return null;
 }
 
@@ -126,6 +140,19 @@ BoundaryCall judgeBoundary(
 }) {
   final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via);
   if (early != null) return early;
+  return BoundaryCall(judgeTrack(net, a, b, linksA: linksA, linksB: linksB, day: day), seam: seam, service: _inService(net, a, b, day));
+}
+
+/// 선로 연결만 보고 정하는 판정(C·R·W·X·U). 운행 계통 표·정차·경유는 보지 않는다. [judgeBoundary]의 뒤 절반이고, 자료 시험이 운행 계통의
+/// 이음마다 선로 근거가 따로 있는지 볼 때 쓴다.
+BoundaryKind judgeTrack(
+  Network net,
+  JourneyLeg a,
+  JourneyLeg b, {
+  required List<SelectorLink> linksA,
+  required List<SelectorLink> linksB,
+  required DateSpan? day,
+}) {
   final x = a.to;
   final y = b.from;
   // 구간의 노선은 그날 소속이다(길찾기가 그날 주인 노선으로 만듦). 계통의 정적 노선을 보면 이관 뒤 경계가 근거 없음으로 떨어진다
@@ -135,44 +162,52 @@ BoundaryCall judgeBoundary(
   final pathB = _path(net, b, day);
   final (:sideA, :sideB) = _sides(net, a, b, day, pathA, pathB);
 
-  Set<int> seqsAt(String route, String node) => {
-        for (final stop in net.stops(route))
-          if (stop.node == node && _possible(day, stop.period)) stop.seq,
-      };
+  // 신호장·분기점이 되어 정차 행이 끝난 자리(三岐朝明信号場, 1989)도 열차는 지난다. 그날 정차 행이 없으면 그 자리의 순번을 모두 본다.
+  // 연결 행은 제 기간으로 따로 거른다
+  Set<int> seqsAt(String route, String node) {
+    final rows = [for (final stop in net.stops(route)) if (stop.node == node) stop];
+    final open = {for (final stop in rows) if (_possible(day, stop.period)) stop.seq};
+    return open.isEmpty ? {for (final stop in rows) stop.seq} : open;
+  }
+
   final seqsA = seqsAt(a.routeId, x);
   final seqsB = seqsAt(b.routeId, y);
-  // 연결 표의 상대 노드는 다른 이름 역(다른 역 묶음)일 때만 적혀 있다(DESIGN §14.1). 같은 노드면 비어 있어야 하고, 다른 노드면
-  // 상대 노드가 건너편이거나, 비어 있고 두 노드가 같은 역 묶음이어야 한다(鵜沼 鵜沼連絡線→高山本線, 新藤原 会津鬼怒川線→鬼怒川線)
-  bool nodeOk(SelectorLink r, String mine, String theirs) =>
-      mine == theirs ? r.otherNode == null : r.otherNode == theirs || (r.otherNode == null && net.sameStation(mine, theirs));
-  // 상대 계통(other_route_id)은 보지 않는다. 같은 노선의 어느 계통으로든 이어지면 된다
-  final rowsA = [
-    for (final r in linksA)
-      if (seqsA.contains(r.seq) && r.otherLineId == lineB && !r.midway && _possible(day, r.period) && nodeOk(r, x, y)) r,
-  ];
-  final rowsB = [
-    for (final r in linksB)
-      if (seqsB.contains(r.seq) && r.otherLineId == lineA && !r.midway && _possible(day, r.period) && nodeOk(r, y, x)) r,
-  ];
-  bool joins(SelectorLink r) => r.kind == 'continue' || r.kind == 'branch';
-  final joinA = rowsA.where(joins).toList();
-  final joinB = rowsB.where(joins).toList();
   // 방향을 모르면(그날 순번 없음) 분기 자리는 보지 않고 다음 정차역만 본다
   bool okA(SelectorLink r) => (r.side == null || sideA == null || r.side == sideA) && (r.nextStop == null || pathB.contains(r.nextStop));
   bool okB(SelectorLink r) =>
       (r.side == null || sideB == null || r.side == _flip(sideB)) && (r.nextStop == null || pathA.contains(r.nextStop));
+  // 상대 노드가 적혀 있으면 그 노드가 건너편이어야 한다. 비면 같은 역 안의 연결이라 같은 노드여야 한다. 같은 역 묶음의 다른 노드(名取, 田原町)면
+  // 어느 승강장의 연결인지 행에 없으므로 다음 정차역과 방향까지 맞을 때만 받는다. 新宿은 都営新宿線이 新線新宿에서 京王線으로 이어지지만
+  // 京王線 新宿 승강장으로는 걸어서 갈아탄다
+  bool nodeOk(SelectorLink r, String mine, String theirs, bool Function(SelectorLink r) ok) => r.otherNode != null
+      ? r.otherNode == theirs
+      : mine == theirs || (net.sameStation(mine, theirs) && r.nextStop != null && ok(r));
+  // 상대 계통(other_route_id)은 보지 않는다. 같은 노선의 어느 계통으로든 이어지면 된다
+  final rowsA = [
+    for (final r in linksA)
+      if (seqsA.contains(r.seq) && r.otherLineId == lineB && !r.midway && _possible(day, r.period) && nodeOk(r, x, y, okA)) r,
+  ];
+  final rowsB = [
+    for (final r in linksB)
+      if (seqsB.contains(r.seq) && r.otherLineId == lineA && !r.midway && _possible(day, r.period) && nodeOk(r, y, x, okB)) r,
+  ];
+  bool joins(SelectorLink r) => r.kind == 'continue' || r.kind == 'branch';
+  final joinA = rowsA.where(joins).toList();
+  final joinB = rowsB.where(joins).toList();
   final reversal = [...rowsA, ...rowsB].any((r) => r.reverseSpans.any((span) => _possible(day, span.period)));
 
-  if (reversal || joinA.any(okA) || joinB.any(okB)) return BoundaryCall(BoundaryKind.through, seam: seam);
-  if (joinA.isNotEmpty || joinB.isNotEmpty) return BoundaryCall(BoundaryKind.reversal, seam: seam);
-  if (x != y) return BoundaryCall(BoundaryKind.walk, seam: seam);
-  if ([...rowsA, ...rowsB].any((r) => r.kind == 'transfer')) return BoundaryCall(BoundaryKind.cut, seam: seam);
-  return BoundaryCall(BoundaryKind.unknown, seam: seam);
+  if (reversal || joinA.any(okA) || joinB.any(okB)) return BoundaryKind.through;
+  if (joinA.isNotEmpty || joinB.isNotEmpty) return BoundaryKind.reversal;
+  if (x != y) return BoundaryKind.walk;
+  if ([...rowsA, ...rowsB].any((r) => r.kind == 'transfer')) return BoundaryKind.cut;
+  return BoundaryKind.unknown;
 }
 
-/// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 본다.
-bool _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
+/// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 본다. 그날 다녔는지 확실한 계통이 있으면 확실, 범위 날짜에 걸친 판뿐이면 아마다.
+Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
+  var best = Sure.no;
   for (final service in net.data.services) {
+    final found = <NetPeriod>[];
     for (final edition in service.editions) {
       if (!_possible(day, edition.period)) continue;
       final parts = edition.parts;
@@ -181,12 +216,16 @@ bool _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
         final q = parts[k + 1];
         if ((p.routeId == a.routeId && p.to == a.to && q.routeId == b.routeId && q.from == b.from) ||
             (p.routeId == b.routeId && p.to == b.from && q.routeId == a.routeId && q.from == a.to)) {
-          return true;
+          found.add(edition.period);
+          break;
         }
       }
     }
+    if (found.isEmpty) continue;
+    if (surelyCovered(day, found)) return Sure.yes;
+    best = Sure.maybe;
   }
-  return false;
+  return best;
 }
 
 /// 구간이 지나는 노드. 펼치지 못하면 두 끝만이다.

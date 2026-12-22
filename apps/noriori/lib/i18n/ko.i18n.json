@@ -963,6 +963,7 @@
       "other": "이 구간 ${n}역 통과"
     },
     "serviceAlso": "${range}도 함께",
+    "serviceMaybe": "운행 시기 불확실",
     "serviceBundled": "$range 구간도 함께 $name",
     "noneHint": "경로 미선택 · 경로를 누르면 선택",
     "noRoute": "경로 미선택",

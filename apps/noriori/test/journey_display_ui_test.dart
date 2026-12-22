@@ -159,7 +159,7 @@ Future<void> _pump(
             calls!,
           )),
       routeMarksProvider.overrideWith((ref) async => RouteMarks.empty),
-      sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+      sameNamedProvider.overrideWith((ref) async => SameNames.none),
       serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
       nodeNamesOnProvider.overrideWithValue(
           (nodes, {date}) async => namesOf != null ? await namesOf(nodes) : {for (final n in nodes) n: _names[n] ?? n}),

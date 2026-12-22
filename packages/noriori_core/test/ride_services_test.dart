@@ -84,10 +84,10 @@ void main() {
         toAlighted: to,
       );
 
-  Map<RideId, Set<String>> of(List<Ride> rides, {Map<String, String> sameNamed = const {}}) {
+  Map<RideId, Set<String>> of(List<Ride> rides, {Map<String, String> exact = const {}}) {
     final network = net();
     return {
-      for (final group in rideGroups(rides)) ...rideServices(network, group, marks: marks, sameNamed: sameNamed),
+      for (final group in rideGroups(rides)) ...rideServices(network, group, marks: marks, sameNamed: SameNames(exact: exact)),
     };
   }
 
@@ -135,7 +135,7 @@ void main() {
 
   test('노선과 이름이 같은 계통은 스스로 붙지 않고, 이 판에 없는 선로가 든 묶음은 저장된 값만 본다', () {
     final legs = [leg('lt', 'rt', 'o', 't'), leg('lk', 'rk', 't', 'y')];
-    expect(of([ride('a', legs)], sameNamed: const {'kt': 'lt'}), isEmpty);
+    expect(of([ride('a', legs)], exact: const {'kt': 'lt'}), isEmpty);
     expect(of([ride('a', [...legs, leg('lz', 'rz', 'y', 'z', service: 'kt')])]), {
       'a': {'kt'},
     });

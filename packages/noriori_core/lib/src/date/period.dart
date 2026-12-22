@@ -114,6 +114,23 @@ bool coversAll(Iterable<NetPeriod> cover, Iterable<NetPeriod> life) {
   return _le(end, reached);
 }
 
+/// 기간 [rows](차례대로)를 이으면 [date]를 확실히 덮는가. 하나가 확실히 덮거나, 끝과 시작이 같은 하루인 이웃 기간(그날 판이 바뀜)을 이은 것이
+/// 덮으면 그렇다. 바뀐 날이 범위면 잇지 않는다: 두 표 사이에 쉬었는지는 자료가 말하지 않는다.
+/// 날짜를 모르면 확실히 있던 날이 하루라도 있는 기간([everSure])이 있을 때 그렇다고 본다.
+bool surelyCovered(DateSpan? date, Iterable<NetPeriod> rows) {
+  if (date == null) return rows.any(everSure);
+  NetPeriod? run;
+  for (final p in rows) {
+    final joined = run != null && follows(run, p) == Sure.yes;
+    run = joined ? NetPeriod.fromRow(fromLo: run.fromLo, fromHi: run.fromHi, toLo: p.toLo, toHi: p.toHi) : p;
+    if (stateOfPeriod(date, run) == PeriodState.yes) return true;
+  }
+  return false;
+}
+
+/// 확실히 있던 날이 하루라도 있는가. 시작의 가장 늦은 날이 끝의 가장 이른 날보다 앞이어야 한다.
+bool everSure(NetPeriod p) => _lt(p.fromHi, p.toLo);
+
 /// 그해에 영업했는가. 개업이 늦어도 그해 안이고 폐지가 이르러도 그해 첫날 이후면 확실하다: 폐지 연도만 아는 구간은 그해에 영업한 것으로 친다.
 /// 그해와 겹칠 수는 있지만 그렇게 말할 수 없으면 아마다 (DESIGN §5.4).
 Sure ranInYear(NetPeriod p, int year) {

@@ -20,7 +20,11 @@ final class ServiceStop {
     this.route = '',
     this.halts = true,
     this.onward,
+    this.jumped = false,
   });
+
+  /// 앞 역(다른 역)에서 선로 연결로 곧장 넘어왔다 (伊予鉄 6号線: 城南線 西堀端 → 本町線 本町一丁目). 두 역 사이는 어느 부분의 구간도 아니다.
+  final bool jumped;
 
   /// 다음 부분이 같은 역의 다른 노드에서 시작하면 그 노드 (長崎 住吉: 赤迫支線 끝과 本線 시작). 역 줄은 하나다.
   final String? onward;
@@ -52,27 +56,43 @@ final class ServiceSplitter {
   /// 그날 없는 운행 계통은 고르지 못한다.
   bool usable(NetService service, DateSpan? date) => edition(service, date) != null;
 
-  /// 그날의 판. 날짜와 겹치는 판 중 가장 늦은 판이다. 날짜를 모르면 마지막(지금) 판이고, 그날 판이 없으면 null이다.
+  /// 그날의 판. 그날이 확실한 판이 먼저이고, 없으면 그날일 수 있는(범위 날짜에 걸친) 판 중 가장 늦은 판이다. 날짜를 모르면 마지막(지금)
+  /// 판이고, 그날 판이 없으면 null이다. 확실한지는 [possible]의 기간을 [surelyCovered]로 묻는다. 사람이 계통을 직접 골랐을 때만 확실하지 않은 판을 쓴다.
   NetServiceEdition? edition(NetService service, DateSpan? date) {
     if (service.editions.isEmpty) return null;
     if (date == null) return service.editions.last;
+    NetServiceEdition? maybe;
     for (final edition in service.editions.reversed) {
-      if (_covers(edition, date)) return edition;
+      final state = stateOfPeriod(date, edition.period);
+      if (state == PeriodState.yes) return edition;
+      if (state == PeriodState.maybe) maybe ??= edition;
     }
-    return null;
+    return maybe;
   }
+
+  /// 그날일 수 있는 판(확실·아마, 기간 차례). 날짜를 모르면 마지막 판 하나다.
+  List<NetServiceEdition> possible(NetService service, DateSpan? date) => date == null
+      ? [if (service.editions.isNotEmpty) service.editions.last]
+      : [
+          for (final edition in service.editions)
+            if (stateOfPeriod(date, edition.period).possible) edition,
+        ];
 
   /// 화면에 그릴 판. 그날 판이 없으면 마지막 판을 그리고 역은 모두 고르지 못한다.
   NetServiceEdition? layout(NetService service, DateSpan? date) =>
       edition(service, date) ?? (service.editions.isEmpty ? null : service.editions.last);
 
-  bool _covers(NetServiceEdition edition, DateSpan date) => stateOfPeriod(date, edition.period).possible;
-
   /// 날짜를 모르면 경로를 날짜 없이 펼친다. 이설 구간이 있어 길을 못 고르면(嵯峨野線) 그 판의 마지막 날로 펼쳐 행을 그린다.
   /// 끝나지 않은 판은 지금 선형이다. 저장하는 기록의 날짜는 그대로 모름이다.
   Expansion _expansion(NetServicePart part, DateSpan? date, NetServiceEdition edition) {
     final first = _resolver.expand(part.routeId, part.from, part.to, date: date, direction: _laps(part));
-    if (date != null || first.nodes.isNotEmpty) return first;
+    if (first.nodes.isNotEmpty) return first;
+    // 그날 부분 안에 운휴 구간이 있으면(2011~2020년 常磐線) 그날 길로는 끝에서 끝까지 이어지지 않는다. 부분을 통째로 비우면 운휴와 상관없는
+    // 역까지 사라지므로 운휴를 뺀 길로 행을 그린다. 고른 구간이 그날 다녔는지는 기록을 풀 때 따로 본다
+    if (date != null) {
+      final whole = _resolver.expand(part.routeId, part.from, part.to, direction: _laps(part));
+      if (whole.nodes.isNotEmpty) return whole;
+    }
     return _resolver.expand(part.routeId, part.from, part.to, date: _lastDay(edition), direction: _laps(part));
   }
 
@@ -99,7 +119,10 @@ final class ServiceSplitter {
         if (at > 0 && at <= expansion.edges.length) {
           meters += network.metersOf([expansion.edges[at - 1]], lineId: network.routes[part.routeId]!.lineId, date: date);
         }
-        if (!network.isShown(node)) continue;
+        // 화면에 없는 점(富山의 分岐点)도 부분이 바뀌는 자리면 남긴다. 빼면 그 부분이 목록에서 사라져 앞뒤 칸이 다른 계통으로 적힌다
+        final shown = network.isShown(node);
+        final joint = (at == 0 && index > 0) || (at == expansion.nodes.length - 1 && index + 1 < chosen.parts.length);
+        if (!shown && !joint) continue;
         if (stops.isNotEmpty && stops.last.node == node) continue;
         // 부분이 같은 역 묶음의 다른 노드로 넘어가면 한 역 줄로 두고, 다음 부분이 쓸 노드만 적는다
         if (at == 0 && stops.isNotEmpty && stops.last.part != index && network.sameStation(stops.last.node, node)) {
@@ -121,7 +144,8 @@ final class ServiceSplitter {
           part: index,
           meters: meters,
           route: part.routeId,
-          halts: chosen.halts(node),
+          halts: shown && chosen.halts(node),
+          jumped: at == 0 && index > 0 && stops.isNotEmpty,
         ));
       }
     }
@@ -141,15 +165,94 @@ final class ServiceSplitter {
     return {for (final stop in stops(service, date, edition: chosen)) if (stop.halts) stop.node};
   }
 
+  /// [stops]의 판이 고리로 도는가. 고리 계통([NetService.closed])도 고리가 되기 전 판(2004년 앞의 名城線)은 끝에서 끝까지 가는 한 줄이라,
+  /// 판의 처음과 끝이 같은 역인지까지 본다.
+  bool loops(NetService service, List<ServiceStop> stops) =>
+      service.closed && stops.length > 1 && network.sameStation(stops.first.node, stops.last.node);
+
+  /// 고리를 도는 방향. 고리가 아니면 한 가지다. 고리에 한 방향 칸이 있으면(富山 3系統의 富山都心線) 그 계통은 그쪽으로만 돈다.
+  List<bool> turns(NetService service, List<ServiceStop> stops, DateSpan? date) {
+    if (!loops(service, stops)) return const [true];
+    final routeOf = {for (final stop in stops) stop.part: stop.route};
+    for (var at = 0; at + 1 < stops.length; at++) {
+      if (!_passes(stops[at + 1], stops[at], routeOf, stops.last.part, date)) return const [true];
+    }
+    return const [true, false];
+  }
+
+  /// 이웃한 두 자리를 [a]에서 [b]로 지날 수 있는가. 한 방향 칸을 거스르면 거짓이다.
+  bool _passes(ServiceStop a, ServiceStop b, Map<int, String> routeOf, int lastPart, DateSpan? date) {
+    final part = _hop(a, b, lastPart);
+    final route = routeOf[part];
+    if (route == null || !network.hasOneWay(route)) return true;
+    return network.oneWayBetween(route, _nodeOn(a, part, route), _nodeOn(b, part, route), date) != false;
+  }
+
+  /// [stop]을 그 부분의 구간으로 탈 때 쓰는 노드. 부분이 같은 역의 다른 노드에서 시작하면 그 노드다.
+  String _nodeOn(ServiceStop stop, int part, String route) =>
+      stop.onward != null && stop.part != part && network.stops(route).any((x) => x.node == stop.onward) ? stop.onward! : stop.node;
+
   /// 고른 두 역 사이의 역들. 화면이 범위를 칠한다. [stops]는 서지 않는 역까지 넣은 전체 목록이다.
   List<ServiceStop> path(
     NetService service,
     List<ServiceStop> stops,
     ServiceStop from,
     ServiceStop to, {
+    DateSpan? date,
     bool up = true,
   }) =>
-      _walk(stops, from, to, closed: service.closed, up: up);
+      _way(service, stops, from, to, date: date, up: up);
+
+  /// 두 역 사이의 자리들. 한 방향 칸을 거스르면 그 계통이 실제로 도는 쪽으로 돌아간다: 고리는 도는 방향([turns])이고,
+  /// 고리가 아니면 같은 역을 두 번 지나는 자리에서 갈아타며 잇는 가장 짧은 길이다 (大阪市電 21系統의 大阪港, 富山 6系統의 都心線).
+  List<ServiceStop> _way(
+    NetService service,
+    List<ServiceStop> stops,
+    ServiceStop from,
+    ServiceStop to, {
+    required DateSpan? date,
+    required bool up,
+  }) {
+    if (loops(service, stops)) return _walk(stops, from, to, closed: true, up: turns(service, stops, date).contains(up) ? up : !up);
+    final straight = _walk(stops, from, to, closed: false, up: up);
+    final routeOf = {for (final stop in stops) stop.part: stop.route};
+    bool passes(ServiceStop a, ServiceStop b) => _passes(a, b, routeOf, stops.last.part, date);
+    var refused = false;
+    for (var at = 0; at + 1 < straight.length && !refused; at++) {
+      refused = !passes(straight[at], straight[at + 1]);
+    }
+    if (!refused) return straight;
+    // 역 하나를 지나는 값은 1, 같은 역의 다른 자리로 옮기는 값은 0이다
+    final best = <int, int>{};
+    final back = <int, int>{};
+    final queue = [(stop: from.index, before: from.index, cost: 0)];
+    while (queue.isNotEmpty) {
+      var least = 0;
+      for (var i = 1; i < queue.length; i++) {
+        if (queue[i].cost < queue[least].cost) least = i;
+      }
+      final (stop: at, :before, :cost) = queue.removeAt(least);
+      if (best.containsKey(at)) continue;
+      best[at] = cost;
+      back[at] = before;
+      if (stops[at].node == to.node) {
+        final way = [stops[at]];
+        for (var i = at; i != from.index;) {
+          i = back[i]!;
+          way.add(stops[i]);
+        }
+        return way.reversed.toList();
+      }
+      for (final next in [at + 1, at - 1]) {
+        if (next < 0 || next >= stops.length || best.containsKey(next)) continue;
+        if (passes(stops[at], stops[next])) queue.add((stop: next, before: at, cost: cost + 1));
+      }
+      for (final same in stops) {
+        if (same.index != at && same.node == stops[at].node) queue.add((stop: same.index, before: at, cost: cost));
+      }
+    }
+    return straight;
+  }
 
   /// 고른 두 역을 공식 구간 legs로 나눈다. 고리면 [up]이 역 순서 방향이다.
   ///
@@ -165,10 +268,11 @@ final class ServiceSplitter {
     required String Function(String node) nodeName,
     bool up = true,
   }) {
-    final path = _walk(stops, from, to, closed: service.closed, up: up);
+    final path = _way(service, stops, from, to, date: date, up: up);
     if (path.length < 2) return null;
     final hops = [
-      for (var at = 0; at + 1 < path.length; at++) _hop(path[at], path[at + 1], stops.last.part),
+      for (var at = 0; at + 1 < path.length; at++)
+        path[at].node == path[at + 1].node ? _jump : _hop(path[at], path[at + 1], stops.last.part),
     ];
     // 부분 번호의 계통. 판마다 부분이 달라 운행 계통이 아니라 역 목록에서 읽는다
     final routeOf = {for (final stop in stops) stop.part: stop.route};
@@ -176,11 +280,15 @@ final class ServiceSplitter {
     var begin = 0;
     for (var at = 1; at <= hops.length; at++) {
       if (at < hops.length && hops[at] == hops[begin]) continue;
+      // 선로 연결로 곧장 넘어간 칸과 같은 역의 다른 자리로 옮긴 칸은 구간이 아니다
+      if (hops[begin] == _jump) {
+        begin = at;
+        continue;
+      }
       final slice = path.sublist(begin, at + 1);
       final route = network.routes[routeOf[hops[begin]]]!;
       // 부분이 같은 역의 다른 노드에서 시작하면 그 노드로 탄다. 반대 방향이면 끝 역 쪽이다
-      String nodeOn(ServiceStop stop) =>
-          stop.onward != null && stop.part != hops[begin] && network.stops(route.id).any((x) => x.node == stop.onward) ? stop.onward! : stop.node;
+      String nodeOn(ServiceStop stop) => _nodeOn(stop, hops[begin], route.id);
       legs.add(
         RideLeg(
           seq: legs.length,
@@ -205,10 +313,16 @@ final class ServiceSplitter {
     return legs;
   }
 
+  /// 구간이 아닌 칸(선로 연결로 곧장 넘어간 [ServiceStop.jumped], 같은 역의 다른 자리)의 부분 번호.
+  static const _jump = -1;
+
   /// 두 역 사이가 어느 부분인가. 번호가 큰 쪽 역이 그 부분에 들어 있다.
   int _hop(ServiceStop a, ServiceStop b, int lastPart) {
     final gap = a.index - b.index;
-    if (gap == 1 || gap == -1) return a.index > b.index ? a.part : b.part;
+    if (gap == 1 || gap == -1) {
+      final later = a.index > b.index ? a : b;
+      return later.jumped ? _jump : later.part;
+    }
     return lastPart; // 고리를 넘어가는 칸의 번호 큰 쪽 역은 고리의 끝, 곧 첫 역이다
   }
 

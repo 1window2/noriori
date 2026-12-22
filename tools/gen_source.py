@@ -2600,10 +2600,10 @@ for sv in SV:
             sparts.append({'route':rid,'a':a,'b':b})
         x_=dict(valid=[ed.get('from'),ed.get('to') or 'ongoing'],parts=sparts)
         if ed.get('stops') is not None:x_['stops_ja']=list(ed['stops'])
+        if ed.get('closed') is not None:x_['closed']=bool(ed['closed'])
         eds.append(x_)
     eds.sort(key=lambda e:lohi(e['valid'][0])[0] or '')
     x=dict(id=sv['id'],editions=eds)
-    if sv.get('closed'):x['closed']=True
     svc.append(x)
     # 읽기(kana)는 정의 행의 값이다(일본어 위키 첫 문장·사업자 안내의 읽기, 근거는 kana_source). 읽기로도 운행 계통을 찾는다(さいきょう → 埼京線, 11회차 F3)
     names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=sv['ja'],kana=sv.get('kana'),source='hand'))

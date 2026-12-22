@@ -135,7 +135,7 @@ T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T
 # 경로 표시의 식별 색·노선 기호·기호 꼴 (docs/research/v1.1.0-route-display-design.md §7.1, 스키마 6). 구간 열(route_id·from_node·to_node)이 NULL이면 노선(계통) 전체,
 # 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). hex는 대문자 RRGGBB,
 # shape는 꼴 어휘 JSON(없으면 공통 배지), wide는 노선 총칭인 넓은 계통(1). src는 근거 글이라 팩에 넣지 않는다
-T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T! code:T shape:T src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
+T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
 T('service_color','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
 T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I system:T! valid_from:T valid_to:T! source:T!',period=True)
 # -- names.sqlite (앱 팩에 통째로 들어간다)

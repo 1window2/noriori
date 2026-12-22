@@ -612,5 +612,7 @@
 "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「本川越駅」 https://www.seiburailway.jp/railway/station/hon-kawagoe/ 「他社乗換路線 JR埼京線 JR川越線 東武東上線」, 774 m. 노드 확인(JR 川越. 東武東上線은 더 가까운 川越市 쌍이 있어 東武 川越 hub_not은 둠). 사용자 판단 U01의 hub_not 행(本川越–JR 川越) 뺌 (11회차 T1 2026-11-17)"},
 {"node": "n_hieizan_sakamoto", "with": "n_sakamoto_hieizanguchi", "group": false, "node_checked": true,
 "why": "기존 채택 쌍(묶음 손 근거) K205 확인: JR 湖西線 比叡山坂本–京阪 石山坂本線 坂本比叡山口 637 m, 노드 확인(두 역 모두 그 이름의 유일 노드) (11회차 T1 2026-11-17)"},
-{"node": "n_tomakomai_oji", "with": "n_tomakomai", "group": false, "why": "王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便鉄道 oldid=110434726). 다른 시설이라 group 아님"}
+{"node": "n_tomakomai_oji", "with": "n_tomakomai", "group": false, "why": "王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便鉄道 oldid=110434726). 다른 시설이라 group 아님"},
+{"node": "n_kanazawa_ekimae", "with": "n_kanazawa", "group": false, "why": "ja.wikipedia 北陸鉄道金沢市内線 oldid=110887244 노선도에서 이어 그림. 国鉄 金沢駅 앞 광장의 정류장(시가도 1952–1964, 공중사진 1962). 다른 시설이라 group 아님"},
+{"node": "n_higashi_kanazawa_ekimae", "with": "n_higashi_kanazawa", "group": false, "why": "ja.wikipedia 北陸鉄道金沢市内線 oldid=110887244 노선도에서 이어 그림. 국철 東金沢駅 앞 종점(공중사진 1962: 선로 끝이 역 앞). 다른 시설이라 group 아님"}
 ]

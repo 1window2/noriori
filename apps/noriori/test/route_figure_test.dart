@@ -105,7 +105,7 @@ Future<JourneyDisplay> _display({List<String> via = const []}) async {
         )),
     routeMarksProvider.overrideWith(
         (ref) async => RouteMarks(lines: [for (final MapEntry(:key, :value) in _colors.entries) RouteMark(owner: key, color: value)])),
-    sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+    sameNamedProvider.overrideWith((ref) async => SameNames.none),
     serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
     nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: 'Station $n'}),
   ]);
@@ -281,7 +281,7 @@ Future<List<JourneyDisplay>> _packDisplays(List<(String, String)> trips, {String
     packReaderProvider.overrideWithValue(reader),
     journeyChoicesProvider.overrideWith(
         (ref, query) => computeChoices(network, (route, carry) => reader.routeLinks(route, carryover: carry), query, today: '2026-12-22')),
-    sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+    sameNamedProvider.overrideWith((ref) async => SameNames.none),
     serviceNamesProvider.overrideWith((ref) async => serviceNames),
   ]);
   addTearDown(container.dispose);

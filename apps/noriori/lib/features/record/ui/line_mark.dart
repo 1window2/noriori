@@ -47,7 +47,7 @@ Color inkOn(Color fill) => contrastOf(Colors.black, fill) >= contrastOf(Colors.w
 
 /// 배지 꼴(꼴 어휘 JSON, 설계 §5.4). 모르는 값이면 null(공통 배지)이다. 새 꼴(육각형 등)은 앱 코드가 필요하다(§15-2).
 final class BadgeShape {
-  const BadgeShape({this.frame = 'rounded', this.style = 'fill', this.ring = 0.14, this.ink, this.band, this.aspect = 1.0});
+  const BadgeShape({this.frame = 'rounded', this.style = 'fill', this.ring = 0.14, this.ink, this.band, this.fill, this.aspect = 1.0});
 
   /// circle·square·rounded·none
   final String frame;
@@ -61,6 +61,9 @@ final class BadgeShape {
 
   /// band의 위 띠 색 `RRGGBB`.
   final String? band;
+
+  /// 기호 바탕(ring이면 테두리) 색 `RRGGBB`. 노선 색과 다른 기호(南海 NK·西鉄)에만 있고, null이면 노선 색이다.
+  final String? fill;
   final double aspect;
 
   static const _frames = {'circle', 'square', 'rounded', 'none'};
@@ -80,6 +83,7 @@ final class BadgeShape {
         ring: (map['ring'] as num?)?.toDouble() ?? 0.14,
         ink: map['ink'] as String?,
         band: map['band'] as String?,
+        fill: map['fill'] as String?,
         aspect: ((map['aspect'] as num?)?.toDouble() ?? 1.0).clamp(0.6, 2.4),
       );
     } on Object {
@@ -136,6 +140,7 @@ class LineMark extends StatelessWidget {
     }
     final side = MediaQuery.textScalerOf(context).scale(size);
     final shape = BadgeShape.parse(this.shape);
+    final ground = _hex(shape?.fill) ?? fill;
     final width = side * (shape?.aspect ?? (code.length >= 3 ? 1.3 : 1.0));
     final letters = code.length;
     final fontSize = side * (letters >= 2 ? 0.46 : 0.6);
@@ -151,11 +156,11 @@ class LineMark extends StatelessWidget {
     final band = style == 'band';
     final bandColor = _hex(shape?.band) ?? tokens.text;
     final Color ink = switch (shape?.ink) {
-      'line' => fill,
+      'line' => ground,
       final String hex when _hex(hex) != null => _hex(hex)!,
-      _ => ring ? Colors.black : inkOn(band ? bandColor : fill),
+      _ => ring ? Colors.black : inkOn(band ? bandColor : ground),
     };
-    final edge = ring || band ? null : edgeFor(fill, tokens);
+    final edge = ring || band ? null : edgeFor(ground, tokens);
     final label = Text(
       code,
       textScaler: TextScaler.noScaling,
@@ -175,7 +180,7 @@ class LineMark extends StatelessWidget {
       return Container(
         width: width,
         height: side,
-        decoration: BoxDecoration(color: fill, borderRadius: radius),
+        decoration: BoxDecoration(color: ground, borderRadius: radius),
         padding: EdgeInsets.fromLTRB(rim, rim, rim, rim),
         child: Container(
           alignment: Alignment.center,
@@ -189,9 +194,9 @@ class LineMark extends StatelessWidget {
       height: side,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: ring ? Colors.white : fill,
+        color: ring ? Colors.white : ground,
         borderRadius: radius,
-        border: ring ? Border.all(color: fill, width: side * (shape?.ring ?? 0.14)) : (edge == null ? null : Border.all(color: edge)),
+        border: ring ? Border.all(color: ground, width: side * (shape?.ring ?? 0.14)) : (edge == null ? null : Border.all(color: edge)),
       ),
       child: FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1), child: label)),
     );

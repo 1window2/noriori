@@ -128,7 +128,7 @@ Future<void> _pump(
       journeyWorkerProvider.overrideWith((ref) async => null),
       // 1.1.0 후보 표시: 색·계통 표가 빈 팩
       routeMarksProvider.overrideWith((ref) async => RouteMarks.empty),
-      sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+      sameNamedProvider.overrideWith((ref) async => SameNames.none),
       serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
       nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: names[n] ?? n}),
       journeyLinksProvider.overrideWithValue((route, carry) async => _linksOf(route)),

@@ -71,7 +71,7 @@ void main() {
       networkProvider.overrideWithValue(_network),
       todayProvider.overrideWithValue('2026-12-22'),
       routeMarksProvider.overrideWith((ref) async => _marks),
-      sameNamedProvider.overrideWith((ref) async => const {'s_twin': 'l_twin'}),
+      sameNamedProvider.overrideWith((ref) async => const SameNames(exact: {'s_twin': 'l_twin'})),
     ]);
     addTearDown(container.dispose);
     final provider = stationBadgesProvider((node: 'x', lineId: lineId, dim: dim));

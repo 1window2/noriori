@@ -1,6 +1,6 @@
 {
- "설명": "운영사별 노선 기호 꼴(shape) 허용 (docs/research/v1.1.0-route-display-design.md §5.1·§5.2·§5.4, 사용자 확정 2026-12-21). 노선 기호를 이름으로 거론하고 그 사용을 금지하는 조항이 있는 운영사만 allow_shape=false로 둔다. 컴파일이 그 운영사 노선(그 행 기간에 그 노선 칸을 맡은 운영사)과 그 노선을 지나는 운행 계통 행의 shape를 비운다(앱은 공통 배지로 그림). 기호 글자(code)와 색은 그대로다. 행: operator 운영사 ID, allow_shape, src 조항 URL·인용. 설계 판단이며 법률 자문이 아니다",
+ "설명": "운영사별 노선 기호 꼴(shape) 허용 (docs/research/v1.1.0-route-display-design.md §5.1·§5.2·§5.4, 사용자 확정 2026-12-21). 노선 기호를 이름으로 거론하고 그 사용을 금지하는 조항이 있고 이 앱의 쓰임이 그 목적에 들지 않는다고 본 운영사만 allow_shape=false로 둔다(지금은 없음). 컴파일이 그 운영사 노선(그 행 기간에 그 노선 칸을 맡은 운영사)과 그 노선을 지나는 운행 계통 행의 shape를 비운다(앱은 공통 배지로 그림). 기호 글자(code)와 색은 그대로다. 행: operator 운영사 ID, allow_shape, src 조항 URL·인용. 설계 판단이며 법률 자문이 아니다",
  "rows": [
-  {"operator": "o_tokyo_metro", "allow_shape": false, "src": "東京メトロ 商標使用規約(2025年4月) https://www.tokyometro.jp/support/trademark/pdf/kiyaku.pdf 대상 「コミュニケーションマーク、…シンボルマーク、路線記号及び路線ナンバリング」, 禁止事項 「ア 上記(1)に定める目的以外を目的とした使用」, 목적은 「地図又は看板で当社の駅の所在を示す」 (high, 2026-12-21 열람)"}
+  {"operator": "o_tokyo_metro", "allow_shape": true, "src": "2026-12-22 결정(1.1.0부터): 역의 위치와 노선을 알리는 지도·노선 안내에 노선 기호를 실제 꼴로 쓴다. 근거와 조건: 東京メトロ 商標使用規約(2025年4月) https://www.tokyometro.jp/support/trademark/pdf/kiyaku.pdf 대상에 「路線記号及び路線ナンバリング」, 목적 「地図又は看板で当社の駅の所在を示す」(게임·영상·유료물 제외), 「改変は行わず」(공식 자료는 고치지 않음), 일본 안의 열람자 대상, 목적 밖의 사용 금지(禁止事項 ア) (high, 2026-12-21 열람). 끄기: allow_shape를 false로 바꾼 데이터 판. 자세한 것은 docs/research/v1.1.0-route-display-design.md §5.2"}
  ]
 }

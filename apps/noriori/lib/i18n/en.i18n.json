@@ -1006,6 +1006,7 @@
       "other": "Passes $n stations here"
     },
     "serviceAlso": "Also covers $range",
+    "serviceMaybe": "Dates uncertain",
     "serviceBundled": "$range also set to $name",
     "noneHint": "No route chosen · Tap a route",
     "noRoute": "No route chosen",

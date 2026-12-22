@@ -21,7 +21,7 @@ import '../../../app/shown_name.dart';
 final routeMarksProvider = FutureProvider<RouteMarks>((ref) => ref.watch(packReaderProvider).routeMarks());
 
 /// 법적 노선과 이름이 같은 운행 계통(계통 → 노선). 이름은 일본어로 견준다(공식 이름이 같은 것).
-final sameNamedProvider = FutureProvider<Map<String, String>>((ref) async {
+final sameNamedProvider = FutureProvider<SameNames>((ref) async {
   final network = ref.watch(networkProvider);
   final reader = PackReader(ref.watch(sessionProvider).db, languages: const ['ja']);
   final (book, names) = await (reader.nameBook(), reader.serviceNames([for (final s in network.data.services) s.id])).wait;
@@ -510,7 +510,7 @@ final class JourneyDisplay {
   final Map<String, String> lines;
   final Map<String, String> serviceNames;
   final RouteMarks routeMarks;
-  final Map<String, String> sameNamed;
+  final SameNames sameNamed;
   final Network network;
 
   /// 법적 노선 이름 규칙과 계통의 그날 이름.

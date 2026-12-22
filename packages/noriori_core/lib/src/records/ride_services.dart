@@ -44,7 +44,7 @@ Map<RideId, Set<String>> rideServices(
   Network network,
   List<Ride> group, {
   required RouteMarks marks,
-  required Map<String, String> sameNamed,
+  required SameNames sameNamed,
 }) {
   final out = <RideId, Set<String>>{};
   for (final ride in group) {
@@ -62,7 +62,7 @@ Iterable<(Ride, String)> _autoServices(
   Network network,
   List<Ride> group,
   RouteMarks marks,
-  Map<String, String> sameNamed,
+  SameNames sameNamed,
 ) sync* {
   final legs = [for (final ride in group) ...ride.legs];
   // 스스로 붙는 계통은 이은 두 구간부터다. 이 판에 없는 선로가 든 기록은 이어 볼 수 없다
@@ -89,7 +89,7 @@ Iterable<(Ride, String)> _autoServices(
   var i = 0;
   for (final ride in group) {
     for (var j = 0; j < ride.legs.length; j++, i++) {
-      if (shown[i] case LegMark(source: LegMarkSource.auto, :final serviceId?) when !sameNamed.containsKey(serviceId)) {
+      if (shown[i] case LegMark(source: LegMarkSource.auto, :final serviceId?) when !sameNamed.exact.containsKey(serviceId)) {
         yield (ride, serviceId);
       }
     }

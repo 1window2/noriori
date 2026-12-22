@@ -305,6 +305,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.chevron_right), findsNothing);
     expect(find.text(t.editRide.serviceLocked), findsOneWidget);
+    // 판에 없는 계통의 ID는 보이지 않고, 달린 노선을 적는다
+    expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r2')));
     await tester.pumpAndSettle();

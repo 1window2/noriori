@@ -445,7 +445,7 @@ class _FormState extends ConsumerState<_Form> {
     final network = ref.read(networkProvider);
     final marks = ref.read(routeMarksProvider).value;
     if (marks == null) return;
-    final sameNamed = ref.read(sameNamedProvider).value ?? const <String, String>{};
+    final sameNamed = ref.read(sameNamedProvider).value ?? SameNames.none;
     final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
     final journey = _shownJourney(_legs, _draftDate);
     final picks = [for (final leg in _legs) leg.shownServiceId];
@@ -467,7 +467,7 @@ class _FormState extends ConsumerState<_Form> {
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
             color: row?.color ?? (over.isEmpty ? null : over.first.color),
-            span: t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)),
+            span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
             passes: o.passes,
             also: null,
           );
@@ -1035,7 +1035,7 @@ class _RouteCard extends ConsumerWidget {
           to: last?.toNode.value,
           date: span,
         );
-    // 계통 이름을 읽는 동안은 노선 이름이다
+    // 계통 이름을 읽는 동안과 판에서 뺀 계통으로 남은 기록은 노선 이름이다
     final shown = shownLineName(service: serviceName, line: lineNames.join(' → '));
     final lineText = shown.service ? t.record.viaService(name: shown.name) : shown.name;
     final kmText = meters == null ? null : t.record.km(km: kmLabelOf(meters, estimated: estimated));

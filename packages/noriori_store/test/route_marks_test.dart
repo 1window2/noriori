@@ -86,8 +86,34 @@ void main() {
     }, skip: skip);
 
     test('운영사 항목 색(函館市企業局交通部)·색이 둘인 항목(成田線)은 받지 않는다', () {
-      expect(marks.line('l_yunokawa_line'), isNull);
+      // 函館市電은 기호(DY)만 확인했다. 색은 비어 있다
+      expect(marks.line('l_yunokawa_line', day: '2026-12-01')!.code, 'DY');
+      expect(marks.line('l_yunokawa_line', day: '2026-12-01')!.color, isNull);
+      expect(marks.line('l_yunokawa_line', day: '1990-01-01'), isNull);
       expect(marks.line('l_narita_line'), isNull);
+    }, skip: skip);
+
+    test('노선 기호는 들인 날부터: 그 앞은 색만, 바뀐 날이 범위면 그 사이도 색만', () {
+      String? code(String line, String day) => marks.line(line, day: day)!.code;
+      expect((code('l_ginza_line', '2004-03-31'), code('l_ginza_line', '2004-04-01')), (null, 'G'));
+      // 丸ノ内線 分岐線: 2004-04-01 m, 2016년 11월에 Mb
+      const branch = 'l_marunouchi_line_honancho_branch';
+      expect([for (final day in ['2004-03-31', '2010-01-01', '2016-11-15', '2016-11-30']) code(branch, day)], [null, 'm', null, 'Mb']);
+      // 松戸線: 新京成 때 SL, 2025-04-01부터 KS
+      expect((code('l_matsudo_line', '2025-03-31'), code('l_matsudo_line', '2025-04-01')), ('SL', 'KS'));
+      // 시작을 모르는 기호는 확인한 날부터만 (湘南モノレール SMR)
+      expect((code('l_enoshima_line_shonan_monorail', '2020-01-01'), code('l_enoshima_line_shonan_monorail', '2026-12-14')), (null, 'SMR'));
+    }, skip: skip);
+
+    test('기호 바탕이 노선 색과 다르면 둘 다 둔다 (南海本線: 노선 0077CE, 배지 596460)', () {
+      final nankai = marks.line('l_nankai_main_line', day: '2026-12-01')!;
+      expect((nankai.color, nankai.code), (0x0077CE, 'NK'));
+      expect(nankai.shape, contains('"fill":"596460"'));
+    }, skip: skip);
+
+    test('기호가 일부 구간뿐인 계통은 그 구간에서만 기호 (予土線 窪川–宇和島, 번호는 若井부터)', () {
+      expect(marks.service('s_yodo_kubokawa_uwajima', day: '2026-12-01'), isNull);
+      expect(marks.serviceOver('s_yodo_kubokawa_uwajima', routeId: 'r_yodo_line', from: 'n_wakai', to: 'n_kita_uwajima', day: '2026-12-01').single.code, 'G');
     }, skip: skip);
 
     test('운행 계통 색·기호 (上野東京ライン, 京浜東北線 JK, 넓은 계통 中央東線)', () {

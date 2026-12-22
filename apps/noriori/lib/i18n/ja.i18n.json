@@ -963,6 +963,7 @@
       "other": "この区間${n}駅通過"
     },
     "serviceAlso": "${range}も含む",
+    "serviceMaybe": "運行時期不確定",
     "serviceBundled": "${range}も${name}に",
     "noneHint": "経路未選択・経路をタップ",
     "noRoute": "経路未選択",

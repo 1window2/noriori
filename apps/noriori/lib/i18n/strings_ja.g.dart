@@ -1134,6 +1134,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 		other: 'この区間${n}駅通過',
 	);
 	@override String serviceAlso({required Object range}) => '${range}も含む';
+	@override String get serviceMaybe => '運行時期不確定';
 	@override String serviceBundled({required Object range, required Object name}) => '${range}も${name}に';
 	@override String get noneHint => '経路未選択・経路をタップ';
 	@override String get noRoute => '経路未選択';
@@ -2469,6 +2470,7 @@ extension on TranslationsJa {
 			'journey.serviceNone' => ({required Object line}) => '指定なし・${line}',
 			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'この区間${n}駅通過', ), 
 			'journey.serviceAlso' => ({required Object range}) => '${range}も含む',
+			'journey.serviceMaybe' => '運行時期不確定',
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range}も${name}に',
 			'journey.noneHint' => '経路未選択・経路をタップ',
 			'journey.noRoute' => '経路未選択',

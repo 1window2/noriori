@@ -24,13 +24,13 @@ final class RouteMark {
   final String? toNode;
   final NetPeriod period;
 
-  /// 식별 색 `0xRRGGBB`(불투명도 없음). 노선 행에는 늘 있고, 계통 행은 기호·넓은 계통 표식만 있을 수 있다.
+  /// 식별 색 `0xRRGGBB`(불투명도 없음). 노선 행은 기호만 확인한 노선에, 계통 행은 기호·넓은 계통 표식만 있는 행에 없을 수 있다.
   final int? color;
 
   /// 노선 기호 글자(「JY」「M」). 없으면 색 칩만 그린다.
   final String? code;
 
-  /// 기호 꼴(꼴 어휘 JSON 글: frame·style·ring·ink·band·aspect). null이면 공통 배지다.
+  /// 기호 꼴(꼴 어휘 JSON 글: frame·style·ring·ink·band·fill·aspect). null이면 공통 배지다.
   /// 노선 기호 꼴을 막은 운영사의 행은 팩에서 이미 비어 있다 (`data/overrides/badge_policy.json`).
   final String? shape;
 
@@ -152,7 +152,7 @@ final class RouteMarks {
 
   static List<RouteMark> _whole(List<RouteMark>? rows) => [for (final row in rows ?? const <RouteMark>[]) if (!row.isSection) row];
 
-  /// 그날 맞는 행. 확실한 행 → 아마인 행. 맞는 행이 없으면 null.
+  /// 그날 맞는 행. 확실한 행 → 아마인 행(색만. 바뀐 날이나 시작을 몰라 그날의 기호가 확실하지 않다). 맞는 행이 없으면 null.
   static RouteMark? _dated(List<RouteMark> rows, String day) {
     RouteMark? maybe;
     for (final row in rows) {
@@ -160,7 +160,7 @@ final class RouteMarks {
       if (state == PeriodState.yes) return row;
       if (state == PeriodState.maybe) maybe ??= row;
     }
-    return maybe;
+    return maybe == null ? null : _colorOnly(maybe);
   }
 
   /// 그날의 행. 확실한 행 → 아마인 행 → 열린 기간 행 → 가장 늦게 시작한 행(행은 기간 순으로 들어온다).

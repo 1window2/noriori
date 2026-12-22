@@ -1,6 +1,7 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
+import 'leg_marks.dart';
 import 'network.dart';
 import 'route_marks.dart';
 import 'service_splitter.dart';
@@ -22,7 +23,7 @@ List<String> stationServices(
   String lineId, {
   required DateSpan? day,
   RouteMarks? marks,
-  Map<String, String> sameNamed = const {},
+  SameNames sameNamed = SameNames.none,
 }) {
   final index = _StationIndex.of(network, day);
   final rows = marks ?? RouteMarks.empty;
@@ -33,7 +34,7 @@ List<String> stationServices(
   };
   final found = [
     for (final id in ids)
-      if (!rows.wide(id)) (id: id, twin: sameNamed[id] == lineId, stops: index.stopsOnLine['$id\u0000$lineId'] ?? 0),
+      if (!rows.wide(id)) (id: id, twin: sameNamed.exact[id] == lineId, stops: index.stopsOnLine['$id\u0000$lineId'] ?? 0),
   ];
   found.sort((a, b) {
     if (a.twin != b.twin) return a.twin ? -1 : 1;
@@ -71,21 +72,30 @@ final class _StationIndex {
     final byLine = <String, Map<String, Set<String>>>{};
     final counts = <String, int>{};
     for (final service in network.data.services) {
-      final edition = splitter.edition(service, day);
-      if (edition == null || (day == null && edition.period.ended)) continue;
-      final stops = splitter.stops(service, day, edition: edition);
-      for (var k = 0; k < stops.length; k++) {
-        final stop = stops[k];
-        if (!stop.halts) continue;
-        // 이 역으로 들어온 부분과 이 역에서 나가는 부분의 노선. 둘 중 하나가 그 노선이면 그 노선 위에서 선다
-        final lines = {lineOf(stop.route), if (k + 1 < stops.length) lineOf(stops[k + 1].route)}.nonNulls;
-        for (final line in lines) {
-          final nodes = byLine[line] ??= {};
-          (nodes[stop.node] ??= {}).add(service.id);
-          if (stop.onward case final onward?) (nodes[onward] ??= {}).add(service.id);
-          final count = '${service.id}\u0000$line';
-          counts[count] = (counts[count] ?? 0) + 1;
+      // 노선·노드마다 그 역에 서는 판의 기간. 그날 선 것이 확실한 역에만 배지를 붙인다(범위 날짜에 걸친 판만 있으면 붙이지 않음)
+      final periods = <(String, String), List<NetPeriod>>{};
+      final rows = <String, int>{};
+      for (final edition in splitter.possible(service, day)) {
+        if (day == null && edition.period.ended) continue;
+        final stops = splitter.stops(service, day, edition: edition);
+        rows.clear();
+        for (var k = 0; k < stops.length; k++) {
+          final stop = stops[k];
+          if (!stop.halts) continue;
+          // 이 역으로 들어온 부분과 이 역에서 나가는 부분의 노선. 둘 중 하나가 그 노선이면 그 노선 위에서 선다
+          final lines = {lineOf(stop.route), if (k + 1 < stops.length) lineOf(stops[k + 1].route)}.nonNulls;
+          for (final line in lines) {
+            for (final node in {stop.node, ?stop.onward}) {
+              (periods[(line, node)] ??= []).add(edition.period);
+            }
+            rows[line] = (rows[line] ?? 0) + 1;
+          }
         }
+      }
+      for (final MapEntry(key: (line, node), value: held) in periods.entries) {
+        if (!surelyCovered(day, held)) continue;
+        ((byLine[line] ??= {})[node] ??= {}).add(service.id);
+        counts['${service.id}\u0000$line'] = rows[line] ?? 0;
       }
     }
     return _StationIndex(byLine, counts);

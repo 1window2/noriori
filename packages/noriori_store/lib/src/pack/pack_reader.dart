@@ -485,7 +485,7 @@ final class PackReader {
     return RouteMarks(lines: lines, services: services, seqs: seqs);
   }
 
-  /// 운행 계통의 화면 이름. 이름이 없는 ID는 답에 없다(이 읽기의 이름표가 모두 그렇다): 이름 대신 ID를 주지 않는다.
+  /// 운행 계통의 화면 이름. 이름이 없는 ID는 답에 없다(이 읽기의 이름표가 모두 그렇다): 이름 대신 ID를 주지 않는다. 판에서 뺀 계통(京阪本線・鴨東線)의 옛 기록에 그대로 보이기 때문이다.
   Future<Map<String, String>> serviceNames(Iterable<String> ids) async {
     final list = ids.toSet().toList();
     final grouped = await _nameRows('service', list);

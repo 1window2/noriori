@@ -23,15 +23,18 @@ _take_bound(_from_c2_hubs,globals(),('L_', '_a', '_b', '_g', 'a_', 'b_', 'f_', '
 # (노드 나누기·합치기를 마친 뒤에 붙인다: 나눈 노드(都電 赤羽橋 등)를 가리키는 행이 있다)
 # 노면전차 운행 계통표(data/overrides/tram_systems.json, 3회차 kanto_1-007·tohoku_1-007): 계통이 노선 경계를 넘는 곳은 선로가 이어져 있다.
 # 그 쌍의 연결 행을 손 확인 행으로 두고(없으면 만든다), 계통이 향하는 역(*_toward)을 방면으로 적는다. 쓰이지 않는 행(노선·노드 없음)은 오류
+# y_at: 같은 역에서 y 노선이 서는 노드가 at과 다를 때 그 노드(すすきの). from·to: 근거 표가 그 직통을 말하는 기간. 만드는 행에만 쓴다(있던 연결 행의 기간은 그대로)
 for _x in ovr('tram_systems.json')['rows']:
-    if _x['at'] not in nodes or _x['x'] not in lines or _x['y'] not in lines:
+    _yat=_x.get('y_at') or _x['at']
+    if _x['at'] not in nodes or _yat not in nodes or _x['x'] not in lines or _x['y'] not in lines:
         # 보정 행(source_patch)으로 더한 노드·노선은 생성 중 컴파일에 없다
         if not _nopatch:err('tram_systems_unknown',(_x['at'],_x['x'],_x['y']))
         continue
-    for _a,_b,_tw,_ow in ((_x['x'],_x['y'],_x.get('y_toward'),_x.get('x_toward')),(_x['y'],_x['x'],_x.get('x_toward'),_x.get('y_toward'))):
-        _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_a,_b,_x['at'])]
+    for _a,_b,_n,_m,_tw,_ow in ((_x['x'],_x['y'],_x['at'],_yat,_x.get('y_toward'),_x.get('x_toward')),(_x['y'],_x['x'],_yat,_x['at'],_x.get('x_toward'),_x.get('y_toward'))):
+        _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_a,_b,_n)]
         if not _hit:
-            _hit=[dict(line=_a,other=_b,at=_x['at'],source=_x['src'],verified=True,valid=[None,'ongoing'],**{'continue':True})]
+            _hit=[dict(line=_a,other=_b,at=_n,source=_x['src'],verified=True,valid=[_x.get('from'),_x.get('to') or 'ongoing'],**{'continue':True})]
+            if _m!=_n:_hit[0]['_other_at']=_m
             _hit[0]['_tw_made']=bool(_tw and _ow)
             junctions.append(_hit[0])
         for j in _hit:
@@ -39,6 +42,7 @@ for _x in ovr('tram_systems.json')['rows']:
             if _tw:j.setdefault('_toward',set()).add(_tw)
             # 이 노선 쪽 방면 역: 계통이 이 노선의 그 역 쪽에서 와서 상대 노선으로 곧장 들어간다. 분기 방향(side)은 그 역이 위쪽이면 down (10회차 G1 kanto_1-011 赤羽橋·芝園橋)
             if _ow:j.setdefault('_own_toward',set()).add(_ow)
+            if _tw and _ow:j.setdefault('_tw_own',set()).add((_tw,_ow))
 # 근거 표 THROUGH의 상대 쪽 노드(at[1])와 방면(a_toward·b_toward: 그 쪽 열차가 상대 노선에서 향하는 역). 상대 노드가 다르면 그 노드에서만 잇는다(京王 新宿–都営 新宿(新線新宿))
 # 여객 직통 기간만 적은 행(passenger_only)·스위치백 직통 행(reverse)은 그 기간의 근거 행에만 방면을 건다. 기간 밖 같은 쌍의 자동 행(선로 연결)은 선형 방면 그대로다.
 # reverse 행이면 그 기간 끝 역 이어짐이 진행 방향을 바꿔 상대 노선으로 들어가는 것이라 표식(route_link.reverse)을 건다 (11회차 S3)
@@ -1240,6 +1244,13 @@ for s in stops:
                                   else:WARN['toward_miss'].append((r['id'],sorted(j['_own_toward'])))
                               for x_ in _tw_pick(o,pr,nx,j):
                                   va_=rdir(o['route_id'],o['seq'],-1 if x_ is pr else 1,rd_);cu_,cd_=ucos(va_,vu_),ucos(va_,vd_)
+                                  # 이 노선 쪽 방면 역이 두 쪽에 다 있으면(와이) 그 상대 방면으로 가는 계통이 오는 쪽마다 한 행이다(沢上町 八熊東線→熱田線 金山橋: 31系統은 高辻 쪽, 52系統은 八熊通 쪽)
+                                  if kind=='branch' and not own_sd_ and j.get('_tw_own'):
+                                      two_={'down' if k<i0_ else 'up' for t_,w_ in j['_tw_own'] if x_ in _tw_pick(o,pr,nx,{'_toward':{t_}}) for k in [next((k for k,y_ in enumerate(L0_) if y_['node_id']==w_),None)] if k is not None and k!=i0_}
+                                      if len(two_)==2:
+                                          for sdo_ in sorted(two_):add_link(s,oid,rr,kind,sdo_,group_near(m),x_[0],x_[1],None,None,pd,o)
+                                          WARN['own_toward_two_rows'].append((r['id'],n,oid,x_[0],pd[0]))
+                                          continue
                                   sdx_=own_sd_ or (('up' if cu_>cd_ else 'down') if cu_ is not None and cd_ is not None and abs(cu_-cd_)>=.5 else sd_)
                                   _nl_=len(links)
                                   add_link(s,oid,rr,kind,sdx_,group_near(m),x_[0],x_[1],None,None,pd,o)

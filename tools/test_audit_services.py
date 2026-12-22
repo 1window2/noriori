@@ -1,0 +1,126 @@
+# -*- coding: utf-8 -*-
+# tools/audit_services.py 단위 시험. 완성된 DB와 정의의 사본(메모리)을 규칙마다 하나씩 망가뜨려 그 감사가 그 계통을 거는지 본다.
+#   python3 -I tools/test_audit_services.py      (tools/all.sh가 test_check_ids 뒤에 부른다)
+import copy,json,os,sqlite3,sys,unittest
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import audit_services as A
+from common import open_ro
+from lib import AS_OF
+B=os.path.join(A.ROOT,'build')
+def ovr(f):
+    with open(os.path.join(A.ROOT,'data','overrides',f),encoding='utf-8') as h:return json.load(h)
+def mem(name):
+    out=sqlite3.connect(':memory:');src=open_ro(os.path.join(B,name));src.backup(out);src.close();return out
+FILES=('services.json','line_color.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json')
+class Audit(unittest.TestCase):
+    @classmethod
+    def setUpClass(c):
+        c.m0,c.n0=mem('master.sqlite'),mem('names.sqlite');c.o0={f:ovr(f) for f in FILES}
+        with open(os.path.join(A.ROOT,'data','ids.lock'),encoding='utf-8') as h:c.lock=json.load(h)['ids']['service']
+        # 사례로 쓸 계통. ID를 못 박지 않고 꼴로 고른다: 정차역 목록이 있고 판 하나로 지금 다니는 계통, 판이 여럿인 계통
+        q=lambda s:[r[0] for r in c.m0.execute(s)]
+        c.now=q("select service_id from service_edition where valid_to_lo>='9999' and all_stops=0 and valid_from_lo=valid_from_hi and valid_from_lo>'1990' group by service_id having count(*)=1 order by 1")
+        c.now=[i for i in c.now if c.m0.execute('select count(*) from service_edition where service_id=?',(i,)).fetchone()[0]==1 and c.m0.execute('select closed from service where id=?',(i,)).fetchone()[0]==0][0]
+        c.many=q("select service_id from service_edition group by service_id having count(*)>2 and max(all_stops)=0 order by 1")[0]
+        c.coded=q("select service_id from service_color where code is not null and route_id is null and valid_to_hi>='9999' and valid_from_lo=valid_from_hi and valid_from_lo>'1990' order by 1")[0]
+    def run_(s,sql=(),nsql=(),edit=None):
+        m,n=sqlite3.connect(':memory:'),sqlite3.connect(':memory:');s.m0.backup(m);s.n0.backup(n)
+        for q,*a in sql:assert m.execute(q,a).rowcount>0,q
+        for q,*a in nsql:assert n.execute(q,a).rowcount>0,q
+        o=s.o0 if edit is None else copy.deepcopy(s.o0);lock=list(s.lock)
+        if edit:edit(o,lock)
+        got={k:rows for k,_,l,rows in A.run(m,n,o.__getitem__,AS_OF,lock)};m.close();n.close();return got
+    def hit(s,key,who,**kw):
+        got=s.run_(**kw);s.assertIn(who,[r[0] for r in got[key]],(key,{k:len(v) for k,v in got.items() if v}))
+    def row(s,o,i):return next(x for x in o['services.json'] if x['id']==i)
+    def test_clean(s):
+        got=s.run_();s.assertEqual({k:v[:3] for k,v in got.items() if v and k not in A.WARN|A.INFO},{})
+    def test_stop_order(s):
+        a,b=[r[0] for r in s.m0.execute('select seq from service_stop where service_id=? order by seq limit 2 offset 2',(s.now,))]
+        s.hit('K260a',s.now,sql=[('update service_stop set seq=-1 where service_id=? and seq=?',s.now,a),('update service_stop set seq=? where service_id=? and seq=?',a,s.now,b),('update service_stop set seq=? where service_id=? and seq=-1',b,s.now)])
+    def test_stop_not_served(s):
+        n_,r=s.m0.execute('select s.node_id,p.route_id from service_stop s join service_part p on p.service_id=s.service_id and p.edition=s.edition where s.service_id=? order by s.seq limit 1 offset 2',(s.now,)).fetchone()
+        s.hit('K260b',s.now,sql=[('update route_stop set is_stop=0 where node_id=?',n_)])
+    def test_track_closed(s):
+        s.hit('K260c',s.now,sql=[("update edge_life set valid_from_lo='2026-11-01',valid_from_hi='2026-11-01' where edge_id in (select e.edge_id from route_edge e join service_part p on p.route_id=e.route_id where p.service_id=?)",s.now)])
+    def test_part_gap(s):
+        i,k,q=s.m0.execute('select service_id,edition,seq from service_part where seq=1 order by 1 limit 1').fetchone()
+        s.hit('K260d',i,sql=[('update service_part set from_node=to_node where service_id=? and edition=? and seq=?',i,k,q)])
+    def test_end_not_stop(s):
+        s.hit('K260e',s.now,sql=[('delete from service_stop where service_id=? and seq=(select min(seq) from service_stop where service_id=?)',s.now,s.now)])
+    def test_lost_stop(s):
+        # 옮긴 역의 옛 자리가 판의 목록에서 빠지면 건다(中百舌鳥 1970-11-23 이전 앞)
+        s.hit('K260j','s_nankai_koya',sql=[("delete from service_stop where service_id='s_nankai_koya' and node_id='n_nakamozu_nankai_old'",)])
+    def test_loop_flag(s):s.hit('K260h',s.now,sql=[('update service set closed=1 where id=?',s.now)])
+    def test_loop_last_edition(s):
+        # 고리라고 적은 판의 마지막 부분을 지워 두 끝이 달라지게 한다
+        ring={}
+        for i,k in s.m0.execute('select a.service_id,a.edition from service_part a join service_part z on z.service_id=a.service_id and z.edition=a.edition where a.seq=0 and z.seq>0 and z.to_node=a.from_node and z.seq=(select max(seq) from service_part where service_id=a.service_id and edition=a.edition)'):ring.setdefault(i,set()).add(k)
+        i=min(i for i,v in ring.items() if len(v)>1 and max(v)==s.m0.execute('select max(edition) from service_edition where service_id=?',(i,)).fetchone()[0] and s.m0.execute('select closed from service where id=?',(i,)).fetchone()[0])
+        k=max(ring[i]);s.hit('K260h',i,sql=[('delete from service_part where service_id=? and edition=? and seq=(select max(seq) from service_part where service_id=? and edition=?)',i,k,i,k)])
+    def test_moved_site(s):
+        # 옮긴 역의 새 자리를 옮기기 전 판에 적으면 건다(綾瀬 1968-02-01)
+        s.hit('K260l','s_joban',sql=[("update service_stop set node_id='n_ayase' where service_id='s_joban' and node_id='n_ayase_old' and edition=0",)])
+    def test_limits(s):
+        # 시점만 아는 판: 손으로 바꾼 기간, seen을 지운 꼴, 선로보다 앞선 바깥 한계를 건다 (규칙은 tools/service_limits.py)
+        i='s_kanazawa_tram_4'
+        def ed(o,f):f(next(x for x in o['services.json'] if x['id']==i)['editions'][0])
+        s.hit('K261g',i,edit=lambda o,_:ed(o,lambda e:e.update(to='[1962-01-02..1967-02-11]')))
+        s.hit('K261g',i,edit=lambda o,_:ed(o,lambda e:e.pop('seen')))
+        s.hit('K261g','s_toden_2',sql=[("update service_edition set valid_from_lo='1945-12-01' where service_id='s_toden_2' and edition=0",)])
+    def test_one_way(s):
+        # 두 끝을 오가는 판의 한 칸만 한 방향으로 만든다. 끝에서 작은 고리를 돌아 나오는 판(金沢 1系統)은 test_clean이 깨끗함을 본다
+        i='s_kanazawa_tram_4';r='r_kanazawashinai_line_hashibacho_higashi_kanazawa'
+        e,a,b=s.m0.execute('select e.id,e.from_node,e.to_node from route_edge r join edge e on e.id=r.edge_id where r.route_id=? order by r.seq limit 1',(r,)).fetchone();d='1945-12-01'
+        s.hit('K260f',i,sql=[('insert into edge_one_way values(?,?,?,?,?,?,?,?,?,?)',r,e,a,b,d,d,d,'ongoing','9999-12-31','9999-12-31')])
+    def test_overlap_and_gap(s):
+        d=s.m0.execute('select valid_from_lo from service_edition where service_id=? and edition=1',(s.many,)).fetchone()[0]
+        up,down=A.day(d,40),A.day(d,-40);q='update service_edition set valid_to_lo=?,valid_to_hi=? where service_id=? and edition=0'
+        s.hit('K261a',s.many,sql=[(q,up,up,s.many)]);s.hit('K261b',s.many,sql=[(q,down,down,s.many)])
+    def test_life(s):s.hit('K261c',s.now,sql=[("update service set valid_from_lo='1999-01-01',valid_from_hi='1999-01-01' where id=?",s.now)])
+    def test_start_after_as_of(s):
+        d=A.day(AS_OF,20);s.hit('K262a',s.now,sql=[('update service_edition set valid_from_hi=? where service_id=?',d,s.now)])
+    def test_empty_start(s):
+        s.hit('K262c',s.now,sql=[("update service_edition set valid_from_lo='0000-01-01',valid_from_hi='0000-01-01' where service_id=?",s.now)])
+    def test_twin(s):
+        i=s.now;new=i+'_twin'
+        cp=lambda t,c:(f"insert into {t} select {','.join(f'?' if x=='service_id' else x for x in c)} from {t} where service_id=?",new,i)
+        cols=lambda t:[r[1] for r in s.m0.execute(f'pragma table_info({t})')]
+        c=cols('service');sv=(f"insert into service select {','.join('?' if x=='id' else x for x in c)} from service where id=?",new,i)
+        got=s.run_(sql=[sv]+[cp(t,cols(t)) for t in('service_edition','service_part','service_stop')])
+        s.assertIn((i,new),[(r[0],r[1]) for r in got['K263a']]);s.assertIn(new,[r[0] for r in got['K267']]);s.assertIn(new,[r[0] for r in got['K265a']])
+    def test_code(s):
+        d=A.day(AS_OF,20)
+        s.hit('K264b',s.coded,sql=[('update service_color set valid_from_lo=?,valid_from_hi=? where service_id=? and code is not null',d,d,s.coded)])
+        c=[r[1] for r in s.m0.execute('pragma table_info(service_color)')]
+        s.hit('K264a',s.coded,sql=[(f"insert into service_color select {','.join('?' if x=='code' else x for x in c)} from service_color where service_id=? and code is not null",'ZZ',s.coded)])
+    def test_code_contrast(s):
+        s.hit('K264d',s.coded,sql=[('update service_color set hex=?,shape=? where service_id=? and code is not null','FFEE00',json.dumps({'frame':'circle','style':'fill','ink':'FFFFFF'}),s.coded)])
+    def test_names(s):
+        s.hit('K265a',s.now,nsql=[("delete from name where entity_type='service' and entity_id=? and lang='ko'",s.now)])
+        i=next(x['id'] for x in s.o0['services.json'] if '–' in x['ja']);s.hit('K265b',i,nsql=[("update name set text='없는 선 (어디–저기)' where entity_type='service' and entity_id=? and lang='ko'",i)])
+    def test_sources(s):
+        def no_why(o,_):s.row(o,s.now)['editions'][0]['why']=''
+        def no_url(o,_):s.row(o,s.now)['editions'][0]['src']=['어느 회사 연표']
+        def null(o,_):s.row(o,s.now)['editions'][0]['why']+=' from=null'
+        def date(o,_):e=s.row(o,s.now)['editions'][0];e['from']='1999-02-03'
+        def level(o,_):s.row(o,s.now).pop('_level')
+        s.hit('K266a',s.now,edit=no_why);s.hit('K266a',s.now,edit=level);s.hit('K266b',s.now,edit=no_url);s.hit('K266c',s.now,edit=null);s.hit('K266d',s.now,edit=date)
+    def test_line_sources(s):
+        x=next(r for r in s.o0['line_color.json']['rows'] if r.get('code'));k=s.o0['line_color.json']['rows'].index(x)
+        def bare(o,_):o['line_color.json']['rows'][k]['code_src']='들은 말'
+        s.hit('K266e',x['line'],edit=bare);s.hit('K266f',x['line'],edit=bare)
+    def test_lock(s):
+        def gone(o,lock):lock.remove(s.now)
+        s.hit('K267',s.now,edit=gone)
+    def test_revision_day(s):
+        k,v=next(iter(s.o0['source_revisions.json']['rows'].items()))
+        def cite(o,_):e=s.row(o,s.now)['editions'][0];e['src']=[f'https://ja.wikipedia.org/w/index.php?title=x&oldid={k}'];e['from']=f'[..{v["at"]}]'
+        def unknown(o,_):s.row(o,s.now)['editions'][0]['src']=['https://ja.wikipedia.org/w/index.php?title=x&oldid=999999999']
+        def late(o,_):s.row(o,s.now)['editions'][0]['from']=f'[..{A.day(AS_OF,5)}]'
+        s.hit('K268b',s.now,edit=cite);s.hit('K268a',s.now,edit=unknown);s.hit('K268c',s.now,edit=late)
+    def test_unused_exception(s):
+        def extra(o,_):o['service_audit_ok.json']['rows'].append({'check':'K260a','id':s.now,'key':'0','why':'시험'})
+        def bare(o,_):o['service_audit_ok.json']['rows'][0]['why']=''
+        s.hit('K269',s.now,edit=extra);s.assertTrue(s.run_(edit=bare)['K269'])
+if __name__=='__main__':unittest.main(verbosity=0)

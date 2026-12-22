@@ -10,9 +10,9 @@ from compile.c1_overrides import (
     _temp_windows,adj,aliases,archive,attr,denom,dround,edges,err,groups,is_jr,kms,life,lines,load_geo,names,nodes,ops,other,positions,route_edges,
     route_rank,routes,services,stop_gaps,stops,unit_rows,
 )
-# 구획 2(c2_hubs)에서 받는 이름 6개
+# 구획 2(c2_hubs)에서 받는 이름 9개
 from compile.c2_hubs import (
-    HTAB,MOVEDPAIR,_HID_R,hubs,node_stops,ppos,
+    HTAB,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_together,hubs,node_stops,ppos,
 )
 # 구획 3(c3_links)에서 받는 이름 27개
 from compile.c3_links import (
@@ -380,24 +380,54 @@ for n,x in sorted(PLAT.items()):
         elif n in AUTO_PASS and l_ in AUTO_PASS[n]:src_='auto_line_projection'
         _PLROWS.append((n,l_,v_[0],v_[1],src_))
 t('platform_line',['node_id','line_id','lat','lon','source'],_PLROWS)
+# 지도에서 한 역으로 묶는 노드의 뿌리: 같은 역 묶음과 환승 묶음(hub)을 이은 연결 성분.
+# 환승 아님(hub_not) 쌍은 다른 환승으로 정당하게 이어질 때만 한 성분에 남는다: 두 역이 함께 서는 마지막 때까지 이어지는 환승 쌍과 같은 역 묶음만으로 닿아야 한다.
+# 新宿 都営–丸ノ内線은 JR·京王·小田急 新宿이 지금도 둘 다와 환승이라 남고, 阪急–阪神 春日野道는 1968년에 없어진 市電 정류장만 사이에 있어 갈린다.
+# 갈릴 때는 같은 역 묶음을 먼저, 늦게까지 이어진 환승 쌍을 그다음으로 이으며, 막힌 쌍을 한 성분으로 만드는 이음만 버린다
+def _map_roots():
+    hi={}
+    for s_ in stops:
+        if s_['is_stop']:hi[s_['node_id']]=max(hi.get(s_['node_id'],''),lohi(s_['valid_to'])[1] or '9999-12-31')
+    def end(a_,b_):
+        t_=_together(a_,b_)
+        return '' if not t_ else lohi(t_[1])[1] or '9999-12-31'
+    byg=collections.defaultdict(list)
+    for n_ in nodes.values():
+        if n_.get('group'):byg[n_['group']].append(n_['id'])
+    same=[(v[0],m) for v in byg.values() for m in v[1:]]
+    pairs=sorted(((end(*sorted(f_)),)+tuple(sorted(f_)) for f_ in HUBPAIR),key=lambda x:(x[1],x[2]))
+    pairs.sort(key=lambda x:x[0],reverse=True)
+    def union(es,block=()):
+        par={}
+        def f(x):
+            while par.setdefault(x,x)!=x:par[x]=par[par[x]];x=par[x]
+            return x
+        for a_,b_ in es:
+            ra,rb=f(a_),f(b_)
+            if ra==rb or any({f(x_),f(y_)}=={ra,rb} for x_,y_ in block):continue
+            par[ra]=rb
+        return f
+    whole=[(ms[0],m) for h in hubs for ms in [[m for m in h.get('nodes',[]) if m in nodes]] for m in ms[1:]]+same
+    f=union(whole)
+    block=[];kept=[]
+    for x_ in sorted(tuple(sorted(k_)) for k_ in HUBNOT):
+        if x_[0] not in hi or x_[1] not in hi or f(x_[0])!=f(x_[1]):continue
+        t_=min(hi[x_[0]],hi[x_[1]])
+        g=union(same+[(a_,b_) for e_,a_,b_ in pairs if e_>=t_])
+        (kept if g(x_[0])==g(x_[1]) else block).append(x_)
+    print('지도 묶음: 다른 환승으로 이어진 환승 아님 쌍',len(kept),kept,'가른 쌍',len(block),block)
+    if not block:return f
+    bad={f(x_[0]) for x_ in block}
+    g=union(same+[(a_,b_) for _,a_,b_ in pairs],block)
+    # 막힌 쌍이 없는 성분은 뿌리까지 그대로 둔다
+    return lambda x:('cut',g(x)) if f(x) in bad else f(x)
+_MAPROOT=_map_roots()
 def _layout(SUP=None,FORCE=None):
     # SUP: 보완 배치 단위 -> 자리. 승강장 행이 없어 배치 단위가 없던 노드를 아래 보완 단계가 넣는다 (14회차 핫픽스)
     # FORCE: 보완 단위 -> 묶일 원래 단위. 옮긴 역(node_move)의 옛 노드는 새 노드의 승강장 묶음에 그대로 들어간다(묶음 자리·ID는 원래 단위 그대로)
     SUP=SUP or {};FORCE=FORCE or {}
-    # 역 단위: hub와 같은 역 묶음을 이은 연결 성분
-    par={}
-    def f(x):
-        while par.setdefault(x,x)!=x:par[x]=par[par[x]];x=par[x]
-        return x
-    def u(a_,b_):par[f(a_)]=f(b_)
-    for h in hubs:
-        ms=[m for m in h.get('nodes',[]) if m in nodes]
-        for m in ms[1:]:u(ms[0],m)
-    byg=collections.defaultdict(list)
-    for n_ in nodes.values():
-        if n_.get('group'):byg[n_['group']].append(n_['id'])
-    for v in byg.values():
-        for m in v[1:]:u(v[0],m)
+    # 역 단위: hub와 같은 역 묶음을 이은 연결 성분 (환승 아님 쌍은 위 _map_roots 규칙으로 가름)
+    f=_MAPROOT
     # 같은 역 이름끼리만 한 역이다. 이름이 다른 역(東京–大手町 같은 간접 환승)은 따로 그린다 (§7.5)
     jan={}
     for x in names:
@@ -1740,6 +1770,11 @@ for p_ in MOVEDPAIR:
     a_,b_=sorted(p_);_SVMV[_sv_mv(a_)]=_sv_mv(b_)
 def _sv_same(a_,b_):
     return a_!=b_ and (_sv_grp(a_)==_sv_grp(b_) or _sv_mv(a_)==_sv_mv(b_))
+_sv_at={(x_['route_id'],x_['seq']):x_['node_id'] for x_ in stops}
+def _sv_linked(p0_,p1_,lo_,hi_):
+    """앞 부분의 끝 노드에서 뒤 부분의 첫 노드로 곧장 넘어가는 선로 연결 행이 판 기간과 겹치는가"""
+    return any(l_['route_id']==p0_['route'] and l_['kind'] in ('continue','branch') and l_['other_line_id']==routes[p1_['route']]['line']
+               and l_.get('other_node')==p1_['from'] and _sv_at.get((l_['route_id'],l_['seq']))==p0_['to'] and _sv_over(l_['valid_from'],l_['valid_to'],lo_,hi_,False) for l_ in links)
 _sv_ed=[];_sv_part=[];_sv_stop=[]
 for s_ in services:
     for e0_,e1_ in zip(s_['editions'],s_['editions'][1:]):
@@ -1750,17 +1785,27 @@ for s_ in services:
         _sv_ed.append((s_['id'],ei_,f_,to_ or 'ongoing',int(ed_.get('stops') is None and ed_.get('stops_ja') is None)))
         parts_,on_,stops_=_sv_resolve(s_,ei_,ed_)
         for i_,p_ in enumerate(parts_):_sv_part.append((s_['id'],ei_,i_,p_.get('route'),p_.get('from'),p_.get('to')))
-        # 부분이 이어지지 않으면 한 줄로 그릴 수 없다
+        # 부분이 이어지지 않으면 한 줄로 그릴 수 없다. 같은 역 묶음이거나, 판 기간에 두 노드를 잇는 선로 연결 행(이어짐·분기)이 있어야 한다
+        # (伊予鉄 6号線: 城南線 西堀端에서 本町線 本町一丁目으로 곧장 들어간다)
         for p0_,p1_ in zip(parts_,parts_[1:]):
-            if _sv_grp(p0_['to'])!=_sv_grp(p1_['from']):err('service_part_gap',(s_['id'],ed_['valid'],p0_['route'],p0_['to'],p1_['route'],p1_['from']))
+            if _sv_grp(p0_['to'])!=_sv_grp(p1_['from']) and not _sv_linked(p0_,p1_,lohi(f_)[0] or '0000-01-01',lohi(to_ or 'ongoing')[1]):err('service_part_gap',(s_['id'],ed_['valid'],p0_['route'],p0_['to'],p1_['route'],p1_['from']))
+        # 고리는 판의 성질이다(名城線은 2004년까지 한 줄). 정의의 판마다 closed를 적고 두 끝과 맞춘다: 참은 고리로 도는 판, 거짓은 두 끝이 같지만
+        # 갔다가 되돌아오는 판(富山 6系統). 끝나는 역이 떠난 역과 다른 고리, 두 끝이 같은데 어느 쪽인지 적지 않은 판은 빌드를 멈춘다
+        if parts_:
+            ring_=_sv_grp(parts_[0]['from'])==_sv_grp(parts_[-1]['to'])
+            if ed_.get('closed') and not ring_:err('service_loop_open',(s_['id'],ed_['valid'],parts_[0]['from'],parts_[-1]['to']))
+            if ring_ and ed_.get('closed') is None:err('service_loop_unsaid',(s_['id'],ed_['valid'],parts_[0]['from']))
+            if not ring_ and ed_.get('closed') is False:err('service_loop_open',(s_['id'],ed_['valid'],'되돌아오는 판인데 두 끝이 다름'))
         q_=0
         for n_ in stops_ or []:
             if n_ not in on_:
                 if (s_['id'],ei_,n_) not in _svc_split_extra:err('service_stop_off_path',(s_['id'],f_,n_))
                 continue
             _sv_stop.append((s_['id'],ei_,q_,n_));q_+=1
-# service의 기간은 첫 판의 시작부터 마지막 판의 끝까지다. 판별 기간은 service_edition에 있다
-t('service',['id','closed','valid_from','valid_to'],[(s['id'],int(bool(s.get('closed'))),(s['editions'][0].get('valid') or [None])[0] if s['editions'] else None,((s['editions'][-1].get('valid') or [None,None])[1] or 'ongoing') if s['editions'] else 'ongoing') for s in services])
+    # 앱은 두 끝이 같은 판을 service.closed로만 고리와 되돌이로 가린다. 한 계통에 둘이 섞이면 적을 수 없다
+    if len({bool(e_['closed']) for e_ in s_['editions'] if e_.get('closed') is not None})>1:err('service_loop_mixed',(s_['id'],[e_.get('closed') for e_ in s_['editions']]))
+# service의 기간은 첫 판의 시작부터 마지막 판의 끝까지다. 판별 기간은 service_edition에 있다. closed는 고리로 도는 판이 하나라도 있다는 뜻(파생)
+t('service',['id','closed','valid_from','valid_to'],[(s['id'],int(any(e_.get('closed') for e_ in s['editions'])),(s['editions'][0].get('valid') or [None])[0] if s['editions'] else None,((s['editions'][-1].get('valid') or [None,None])[1] or 'ongoing') if s['editions'] else 'ongoing') for s in services])
 # all_stops=1이면 정차역을 적지 않은 판이라 경로의 모든 역에 선다
 t('service_edition',['service_id','edition','valid_from','valid_to','all_stops'],_sv_ed)
 t('service_part',['service_id','edition','seq','route_id','from_node','to_node'],_sv_part)

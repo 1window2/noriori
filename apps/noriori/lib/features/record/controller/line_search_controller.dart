@@ -289,7 +289,7 @@ final stationBadgesProvider =
     for (final id in services)
       if (marks.service(id, day: day) case final row?) badge(id, row),
   ];
-  if (!badges.any((b) => sameNamed[b.id] == key.lineId)) {
+  if (!badges.any((b) => sameNamed.exact[b.id] == key.lineId)) {
     final own = marks.line(key.lineId, day: day);
     if (own != null &&
         (own.code != null || own.color != null) &&

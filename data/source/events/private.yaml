@@ -3867,7 +3867,8 @@
 - {"date": "1928-12-29", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_higashinodakasugaecho_line", "edges": ["n_higashi_nodamachi_9_chome..n_miyakojimaminamidori"], "source": "wikipedia"}
 - {"date": "1926-12-28", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_higashinodakasugaecho_line", "edges": ["n_miyakojimaminamidori..n_miyakojimanakadori"], "source": "wikipedia"}
 - {"date": "1926-04-15", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_higashinodakasugaecho_line", "edges": ["n_miyakojimanakadori..n_miyakojimashakomae"], "source": "wikipedia"}
-- {"date": "1968-12-18", "type": "close", "line": "l_higashinodakasugaecho_line", "edges": ["n_higashi_nodamachi_9_chome..n_miyakojimashakomae"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1968-12-18"}
+- {"date": "1968-12-18", "type": "close", "line": "l_higashinodakasugaecho_line", "edges": ["n_higashi_nodamachi_9_chome..n_miyakojimahondori"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1968-12-18"}
+- {"date": "1969-04-01", "type": "close", "line": "l_higashinodakasugaecho_line", "edges": ["n_miyakojimahondori..n_miyakojimashakomae"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-04-01"}
 - {"date": "1949-10-01", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_kudara_line", "edges": ["n_teradacho_osaka_city..n_hayashijishinkecho"], "source": "wikipedia"}
 - {"date": "1950-07-01", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_kudara_line", "edges": ["n_hayashijishinkecho..n_kudara"], "source": "wikipedia"}
 - {"date": "1968-10-01", "type": "close", "line": "l_kudara_line", "edges": ["n_teradacho_osaka_city..n_kudara"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1968-10-01"}
@@ -4425,7 +4426,8 @@
 - {"date": "1951-XX-XX", "type": "open_stop", "route": "r_meguro_line_toei", "node": "n_kamiosaki", "source": "wikipedia"}
 - {"date": "1921-03-31", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_marunouchi_line_toei", "edges": ["n_marunouchi_1_chome..n_tokyoekimarunouchiminamiguchi"], "source": "wikipedia"}
 - {"date": "1948-05-21", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_marunouchi_line_toei", "edges": ["n_tokyoekimarunouchiminamiguchi..n_tochomae_toei"], "source": "wikipedia"}
-- {"date": "1969-10-26", "type": "close", "line": "l_marunouchi_line_toei", "edges": ["n_marunouchi_1_chome..n_tochomae_toei"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-10-26"}
+- {"date": "1969-02-23", "type": "close", "line": "l_marunouchi_line_toei", "edges": ["n_tokyoekimarunouchikitaguchi..n_tochomae_toei"], "reason": "abolished", "source": "hand", "legal_abolition": "1969-10-26", "last_service": "1969-02-22"}
+- {"date": "1969-10-26", "type": "close", "line": "l_marunouchi_line_toei", "edges": ["n_marunouchi_1_chome..n_tokyoekimarunouchikitaguchi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-10-26"}
 - {"date": "1903-12-29", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_shinjuku_line_toden", "edges": ["n_hanzomon_bancho_line_toei..n_yotsuyamitsuke"], "source": "wikipedia"}
 - {"date": "1903-12-29", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_shinjuku_line_toden", "edges": ["n_yotsuyamitsuke..n_shinjuku_sanchome_toei"], "source": "wikipedia"}
 - {"date": "1949-04-01", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_shinjuku_line_toden", "edges": ["n_shinjuku_sanchome_toei..n_shinjuku_ekimae"], "source": "wikipedia"}

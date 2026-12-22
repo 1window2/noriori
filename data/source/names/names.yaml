@@ -57613,17 +57613,17 @@
 - {"entity_type": "service", "id": "s_keihin_tohoku", "lang": "ja", "text": "京浜東北線", "kana": "けいひんとうほくせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_keihin_tohoku", "lang": "ko", "text": "케이힌토호쿠선", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamanote_loop", "lang": "ja", "text": "山手線", "kana": "やまのてせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_yamanote_loop", "lang": "ko", "text": "야마노테선 일주", "source": "hand"}
+- {"entity_type": "service", "id": "s_yamanote_loop", "lang": "ko", "text": "야마노테선", "source": "hand"}
 - {"entity_type": "service", "id": "s_chuo_rapid", "lang": "ja", "text": "中央線快速", "kana": "ちゅうおうせんかいそく", "source": "hand"}
 - {"entity_type": "service", "id": "s_chuo_rapid", "lang": "ko", "text": "츄오 쾌속선", "source": "hand"}
 - {"entity_type": "service", "id": "s_chuo_sobu_local", "lang": "ja", "text": "中央・総武緩行線", "kana": "ちゅうおう・そうぶかんこうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_chuo_sobu_local", "lang": "ko", "text": "츄오·소부 완행선", "source": "hand"}
+- {"entity_type": "service", "id": "s_chuo_sobu_local", "lang": "ko", "text": "츄오-소부 완행선", "source": "hand"}
 - {"entity_type": "service", "id": "s_saikyo", "lang": "ja", "text": "埼京線", "kana": "さいきょうせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_saikyo", "lang": "ko", "text": "사이쿄선", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokosuka", "lang": "ja", "text": "横須賀線", "kana": "よこすかせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokosuka", "lang": "ko", "text": "요코스카선", "source": "hand"}
 - {"entity_type": "service", "id": "s_joban_rapid", "lang": "ja", "text": "常磐線快速", "kana": "じょうばんせんかいそく", "source": "hand"}
-- {"entity_type": "service", "id": "s_joban_rapid", "lang": "ko", "text": "조반선 쾌속", "source": "hand"}
+- {"entity_type": "service", "id": "s_joban_rapid", "lang": "ko", "text": "조반 쾌속선", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamagata_shinkansen", "lang": "ja", "text": "山形新幹線", "kana": "やまがたしんかんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamagata_shinkansen", "lang": "ko", "text": "야마가타 신칸센", "source": "hand"}
 - {"entity_type": "service", "id": "s_akita_shinkansen", "lang": "ja", "text": "秋田新幹線", "kana": "あきたしんかんせん", "source": "hand"}
@@ -57637,11 +57637,11 @@
 - {"entity_type": "service", "id": "s_sobu_rapid", "lang": "ja", "text": "総武線快速", "kana": "そうぶせんかいそく", "source": "hand"}
 - {"entity_type": "service", "id": "s_sobu_rapid", "lang": "ko", "text": "소부 쾌속선", "source": "hand"}
 - {"entity_type": "service", "id": "s_joban_local", "lang": "ja", "text": "常磐線各駅停車", "kana": "じょうばんせんかくえきていしゃ", "source": "hand"}
-- {"entity_type": "service", "id": "s_joban_local", "lang": "ko", "text": "조반선 각역정차", "source": "hand"}
+- {"entity_type": "service", "id": "s_joban_local", "lang": "ko", "text": "조반 완행선", "source": "hand"}
 - {"entity_type": "service", "id": "s_senseki_tohoku", "lang": "ja", "text": "仙石東北ライン", "kana": "せんせきとうほくらいん", "source": "hand"}
-- {"entity_type": "service", "id": "s_senseki_tohoku", "lang": "ko", "text": "센세키토호쿠 라인", "source": "hand"}
+- {"entity_type": "service", "id": "s_senseki_tohoku", "lang": "ko", "text": "센세키토호쿠라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_sotetsu_jr", "lang": "ja", "text": "相鉄・JR直通線", "kana": "そうてつ・じぇいあーるちょくつうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_sotetsu_jr", "lang": "ko", "text": "소테츠·JR 직통선", "source": "hand"}
+- {"entity_type": "service", "id": "s_sotetsu_jr", "lang": "ko", "text": "소테츠·JR직통선", "source": "hand"}
 - {"entity_type": "service", "id": "s_joban", "lang": "ja", "text": "常磐線", "kana": "じょうばんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_joban", "lang": "ko", "text": "조반선", "source": "hand"}
 - {"entity_type": "service", "id": "s_uchibo", "lang": "ja", "text": "内房線", "kana": "うちぼうせん", "source": "hand"}
@@ -57653,11 +57653,11 @@
 - {"entity_type": "service", "id": "s_mori_mizu_roman", "lang": "ja", "text": "森と水とロマンの鉄道", "kana": "もりとみずとろまんのてつどう", "source": "hand"}
 - {"entity_type": "service", "id": "s_mori_mizu_roman", "lang": "ko", "text": "숲과 물과 로망의 철도", "source": "hand"}
 - {"entity_type": "service", "id": "s_umineko_rail", "lang": "ja", "text": "うみねこレール八戸市内線", "kana": "うみねこれーるはちのへしないせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_umineko_rail", "lang": "ko", "text": "우미네코 레일 하치노헤 시내선", "source": "hand"}
+- {"entity_type": "service", "id": "s_umineko_rail", "lang": "ko", "text": "우미네코레일 하치노헤 시내선", "source": "hand"}
 - {"entity_type": "service", "id": "s_oga_namahage", "lang": "ja", "text": "男鹿なまはげライン", "kana": "おがなまはげらいん", "source": "hand"}
-- {"entity_type": "service", "id": "s_oga_namahage", "lang": "ko", "text": "오가 나마하게 라인", "source": "hand"}
+- {"entity_type": "service", "id": "s_oga_namahage", "lang": "ko", "text": "오가나마하게 라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_fruit_line", "lang": "ja", "text": "フルーツライン", "kana": "ふるーつらいん", "source": "hand"}
-- {"entity_type": "service", "id": "s_fruit_line", "lang": "ko", "text": "프루츠 라인", "source": "hand"}
+- {"entity_type": "service", "id": "s_fruit_line", "lang": "ko", "text": "프루트라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_joetsu_shinkansen", "lang": "ja", "text": "上越新幹線", "kana": "じょうえつしんかんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_joetsu_shinkansen", "lang": "ko", "text": "조에츠 신칸센", "source": "hand"}
 - {"entity_type": "service", "id": "s_hokuriku_shinkansen", "lang": "ja", "text": "北陸新幹線", "kana": "ほくりくしんかんせん", "source": "hand"}
@@ -57676,23 +57676,23 @@
 - {"entity_type": "service", "id": "s_biwako", "lang": "ja", "text": "琵琶湖線", "kana": "びわこせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_biwako", "lang": "ko", "text": "비와코선", "source": "hand"}
 - {"entity_type": "service", "id": "s_osaka_loop", "lang": "ja", "text": "大阪環状線", "kana": "おおさかかんじょうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_osaka_loop", "lang": "ko", "text": "오사카 순환선 일주", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_loop", "lang": "ko", "text": "오사카 순환선", "source": "hand"}
 - {"entity_type": "service", "id": "s_jr_takarazuka", "lang": "ja", "text": "JR宝塚線", "kana": "じぇいあーるたからづかせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_jr_takarazuka", "lang": "ko", "text": "JR 다카라즈카선", "source": "hand"}
+- {"entity_type": "service", "id": "s_jr_takarazuka", "lang": "ko", "text": "JR 타카라즈카선", "source": "hand"}
 - {"entity_type": "service", "id": "s_sagano", "lang": "ja", "text": "嵯峨野線", "kana": "さがのせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_sagano", "lang": "ko", "text": "사가노선", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamatoji", "lang": "ja", "text": "大和路線", "kana": "やまとじせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamatoji", "lang": "ko", "text": "야마토지선", "source": "hand"}
 - {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–近江塩津）", "kana": "こせいせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "고세이선 (교토 직통)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–오미시오츠)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ja", "text": "奈良線（京都–奈良）", "kana": "ならせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ko", "text": "나라선 (나라 직통)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ko", "text": "나라선 (교토–나라)", "source": "hand"}
 - {"entity_type": "service", "id": "s_osaka_higashi_osaka", "lang": "ja", "text": "おおさか東線（大阪–久宝寺）", "kana": "おおさかひがしせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_osaka_higashi_osaka", "lang": "ko", "text": "오사카히가시선 (오사카 직통)", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_higashi_osaka", "lang": "ko", "text": "오사카 히가시선 (오사카–큐호지)", "source": "hand"}
 - {"entity_type": "service", "id": "s_seto_ohashi", "lang": "ja", "text": "瀬戸大橋線", "kana": "せとおおはしせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_seto_ohashi", "lang": "ko", "text": "세토오하시선", "source": "hand"}
+- {"entity_type": "service", "id": "s_seto_ohashi", "lang": "ko", "text": "세토대교선", "source": "hand"}
 - {"entity_type": "service", "id": "s_kinokuni", "lang": "ja", "text": "きのくに線", "kana": "きのくにせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_kinokuni", "lang": "ko", "text": "기노쿠니선", "source": "hand"}
+- {"entity_type": "service", "id": "s_kinokuni", "lang": "ko", "text": "키노쿠니선", "source": "hand"}
 - {"entity_type": "service", "id": "s_hagoromo", "lang": "ja", "text": "羽衣線", "kana": "はごろもせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hagoromo", "lang": "ko", "text": "하고로모선", "source": "hand"}
 - {"entity_type": "service", "id": "s_chuo_west", "lang": "ja", "text": "中央西線", "kana": "ちゅうおうさいせん", "source": "hand"}
@@ -57700,17 +57700,17 @@
 - {"entity_type": "service", "id": "s_fukuhoku_yutaka", "lang": "ja", "text": "福北ゆたか線", "kana": "ふくほくゆたかせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_fukuhoku_yutaka", "lang": "ko", "text": "후쿠호쿠유타카선", "source": "hand"}
 - {"entity_type": "service", "id": "s_wakamatsu", "lang": "ja", "text": "若松線", "kana": "わかまつせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_wakamatsu", "lang": "ko", "text": "와카마쓰선", "source": "hand"}
+- {"entity_type": "service", "id": "s_wakamatsu", "lang": "ko", "text": "와카마츠선", "source": "hand"}
 - {"entity_type": "service", "id": "s_haruda", "lang": "ja", "text": "原田線", "kana": "はるだせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_haruda", "lang": "ko", "text": "하루다선", "source": "hand"}
 - {"entity_type": "service", "id": "s_uminonakamichi", "lang": "ja", "text": "海の中道線", "kana": "うみのなかみちせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_uminonakamichi", "lang": "ko", "text": "우미노나카미치선", "source": "hand"}
 - {"entity_type": "service", "id": "s_ebino_kogen", "lang": "ja", "text": "えびの高原線", "kana": "えびのこうげんせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_ebino_kogen", "lang": "ko", "text": "에비노고겐선", "source": "hand"}
-- {"entity_type": "service", "id": "s_miyazaki_kuko", "lang": "ja", "text": "空港線（宮崎–宮崎空港）", "kana": "くうこうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_miyazaki_kuko", "lang": "ko", "text": "공항선 (미야자키–미야자키 공항)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ebino_kogen", "lang": "ko", "text": "에비노코겐선", "source": "hand"}
+- {"entity_type": "service", "id": "s_miyazaki_kuko", "lang": "ja", "text": "宮崎空港線（宮崎–宮崎空港）", "kana": "みやざきくうこうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_miyazaki_kuko", "lang": "ko", "text": "미야자키 공항선 (미야자키–미야자키 공항)", "source": "hand"}
 - {"entity_type": "service", "id": "s_ai_iyonada", "lang": "ja", "text": "愛ある伊予灘線", "kana": "あいあるいよなだせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_ai_iyonada", "lang": "ko", "text": "아이아루 이요나다선", "source": "hand"}
+- {"entity_type": "service", "id": "s_ai_iyonada", "lang": "ko", "text": "사랑이 있는 이요나다선", "source": "hand"}
 - {"entity_type": "service", "id": "s_hanasaki", "lang": "ja", "text": "花咲線", "kana": "はなさきせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hanasaki", "lang": "ko", "text": "하나사키선", "source": "hand"}
 - {"entity_type": "service", "id": "s_miyamai", "lang": "ja", "text": "宮舞線", "kana": "みやまいせん", "source": "hand"}
@@ -57720,13 +57720,11 @@
 - {"entity_type": "service", "id": "s_hankyu_kyoto", "lang": "ja", "text": "阪急京都線", "kana": "はんきゅうきょうとせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hankyu_kyoto", "lang": "ko", "text": "한큐 교토선", "source": "hand"}
 - {"entity_type": "service", "id": "s_kintetsu_nara", "lang": "ja", "text": "近鉄奈良線", "kana": "きんてつならせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_kintetsu_nara", "lang": "ko", "text": "긴테쓰 나라선", "source": "hand"}
+- {"entity_type": "service", "id": "s_kintetsu_nara", "lang": "ko", "text": "킨테츠 나라선", "source": "hand"}
 - {"entity_type": "service", "id": "s_tobu_skytree", "lang": "ja", "text": "東武スカイツリーライン", "kana": "とうぶすかいつりーらいん", "source": "hand"}
 - {"entity_type": "service", "id": "s_tobu_skytree", "lang": "ko", "text": "도부 스카이트리 라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_tobu_skytree_oshiage", "lang": "ja", "text": "東武スカイツリーライン（押上–東武動物公園）", "kana": "とうぶすかいつりーらいん", "source": "hand"}
-- {"entity_type": "service", "id": "s_tobu_skytree_oshiage", "lang": "ko", "text": "도부 스카이트리 라인 (오시아게 발착)", "source": "hand"}
-- {"entity_type": "service", "id": "s_keihan_main", "lang": "ja", "text": "京阪本線・鴨東線", "kana": "けいはんほんせん・おうとうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_keihan_main", "lang": "ko", "text": "게이한 본선·오토선", "source": "hand"}
+- {"entity_type": "service", "id": "s_tobu_skytree_oshiage", "lang": "ko", "text": "도부 스카이트리 라인 (오시아게–도부도부츠코엔)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_koya", "lang": "ja", "text": "南海高野線", "kana": "なんかいこうやせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_koya", "lang": "ko", "text": "난카이 고야선", "source": "hand"}
 - {"entity_type": "service", "id": "s_shiomibashi", "lang": "ja", "text": "汐見橋線", "kana": "しおみばしせん", "source": "hand"}
@@ -57736,69 +57734,69 @@
 - {"entity_type": "service", "id": "s_tokyu_oimachi", "lang": "ja", "text": "東急大井町線", "kana": "とうきゅうおおいまちせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_tokyu_oimachi", "lang": "ko", "text": "도큐 오이마치선", "source": "hand"}
 - {"entity_type": "service", "id": "s_fukutoshin_wakoshi", "lang": "ja", "text": "東京メトロ副都心線", "kana": "とうきょうめとろふくとしんせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_fukutoshin_wakoshi", "lang": "ko", "text": "도쿄 메트로 후쿠토신선", "source": "hand"}
+- {"entity_type": "service", "id": "s_fukutoshin_wakoshi", "lang": "ko", "text": "도쿄메트로 후쿠토신선", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokohama_blue", "lang": "ja", "text": "ブルーライン", "kana": "ぶるーらいん", "source": "hand"}
-- {"entity_type": "service", "id": "s_yokohama_blue", "lang": "ko", "text": "블루 라인", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_blue", "lang": "ko", "text": "블루라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_seishin_yamate", "lang": "ja", "text": "西神・山手線", "kana": "せいしん・やまてせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_seishin_yamate", "lang": "ko", "text": "세이신·야마테선", "source": "hand"}
 - {"entity_type": "service", "id": "s_meiko", "lang": "ja", "text": "名港線", "kana": "めいこうせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meiko", "lang": "ko", "text": "메이코선", "source": "hand"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線", "kana": "めいじょうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이조선 순환", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선", "source": "hand"}
 - {"entity_type": "service", "id": "s_keio_new", "lang": "ja", "text": "京王新線", "kana": "けいおうしんせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_keio_new", "lang": "ko", "text": "게이오 신선", "source": "hand"}
+- {"entity_type": "service", "id": "s_keio_new", "lang": "ko", "text": "케이오 신선", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_hikone_taga", "lang": "ja", "text": "彦根・多賀大社線", "kana": "ひこね・たがたいしゃせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_ohmi_hikone_taga", "lang": "ko", "text": "히코네·다가타이샤선", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_hikone_taga", "lang": "ko", "text": "히코네·타가타이샤선", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_koto_omiji", "lang": "ja", "text": "湖東近江路線", "kana": "ことうおうみじせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_ohmi_koto_omiji", "lang": "ko", "text": "고토오미지선", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_koto_omiji", "lang": "ko", "text": "코토오미지선", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_minakuchi_gamono", "lang": "ja", "text": "水口・蒲生野線", "kana": "みなくち・がもうのせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_minakuchi_gamono", "lang": "ko", "text": "미나쿠치·가모노선", "source": "hand"}
 - {"entity_type": "service", "id": "s_fujikyu", "lang": "ja", "text": "富士急行線", "kana": "ふじきゅうこうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_fujikyu", "lang": "ko", "text": "후지큐코선", "source": "hand"}
+- {"entity_type": "service", "id": "s_fujikyu", "lang": "ko", "text": "후지급행선", "source": "hand"}
 - {"entity_type": "service", "id": "s_manyosen", "lang": "ja", "text": "万葉線", "kana": "まんようせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_manyosen", "lang": "ko", "text": "만요선", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagasaki_1", "lang": "ja", "text": "長崎電気軌道1号系統", "kana": "ながさきでんききどう1ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_1", "lang": "ko", "text": "나가사키 전기궤도 1호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_1", "lang": "ko", "text": "나가사키 전기궤도 1호계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagasaki_2", "lang": "ja", "text": "長崎電気軌道2号系統", "kana": "ながさきでんききどう2ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_2", "lang": "ko", "text": "나가사키 전기궤도 2호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_2", "lang": "ko", "text": "나가사키 전기궤도 2호계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagasaki_3", "lang": "ja", "text": "長崎電気軌道3号系統", "kana": "ながさきでんききどう3ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_3", "lang": "ko", "text": "나가사키 전기궤도 3호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_3", "lang": "ko", "text": "나가사키 전기궤도 3호계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagasaki_4", "lang": "ja", "text": "長崎電気軌道4号系統", "kana": "ながさきでんききどう4ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_4", "lang": "ko", "text": "나가사키 전기궤도 4호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_4", "lang": "ko", "text": "나가사키 전기궤도 4호계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagasaki_5", "lang": "ja", "text": "長崎電気軌道5号系統", "kana": "ながさきでんききどう5ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_5", "lang": "ko", "text": "나가사키 전기궤도 5호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_5", "lang": "ko", "text": "나가사키 전기궤도 5호계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kumamoto_a", "lang": "ja", "text": "熊本市電A系統", "kana": "くまもとしでんAけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "ko", "text": "구마모토 시전 A계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "ko", "text": "구마모토 시영 전차 A계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kumamoto_a", "lang": "ja", "text": "熊本市電2系統", "kana": "くまもとしでん2けいとう", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
-- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "ko", "text": "구마모토 시전 2계통", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
-- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "en", "text": "Kumamoto Tram Route 2", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
+- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "ko", "text": "구마모토 시영 전차 2계통", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
+- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "en", "text": "Kumamoto City Tram Route 2", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
 - {"entity_type": "service", "id": "s_kumamoto_b", "lang": "ja", "text": "熊本市電B系統", "kana": "くまもとしでんBけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "ko", "text": "구마모토 시전 B계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "ko", "text": "구마모토 시영 전차 B계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kumamoto_b", "lang": "ja", "text": "熊本市電3系統", "kana": "くまもとしでん3けいとう", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
-- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "ko", "text": "구마모토 시전 3계통", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
-- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "en", "text": "Kumamoto Tram Route 3", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
+- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "ko", "text": "구마모토 시영 전차 3계통", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
+- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "en", "text": "Kumamoto City Tram Route 3", "source": "hand", "valid_from": null, "valid_to": "2011-03-01"}
 - {"entity_type": "service", "id": "s_kagoshima_1", "lang": "ja", "text": "鹿児島市電1系統", "kana": "かごしましでん1けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kagoshima_1", "lang": "ko", "text": "가고시마 시전 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kagoshima_1", "lang": "ko", "text": "가고시마 시영 전차 제1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kagoshima_2", "lang": "ja", "text": "鹿児島市電2系統", "kana": "かごしましでん2けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kagoshima_2", "lang": "ko", "text": "가고시마 시전 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kagoshima_2", "lang": "ko", "text": "가고시마 시영 전차 제2계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakodate_2", "lang": "ja", "text": "函館市電2系統", "kana": "はこだてしでん2けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_hakodate_2", "lang": "ko", "text": "하코다테 시전 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_2", "lang": "ko", "text": "하코다테 시영 전차 2계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakodate_5", "lang": "ja", "text": "函館市電5系統", "kana": "はこだてしでん5けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_hakodate_5", "lang": "ko", "text": "하코다테 시전 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_5", "lang": "ko", "text": "하코다테 시영 전차 5계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "ja", "text": "清輝橋線（岡山駅前–清輝橋）", "kana": "せいきばしせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "ko", "text": "세이키바시선 (오카야마역 앞 직통)", "source": "hand"}
+- {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "ko", "text": "세이키바시선 (오카야마에키마에–세이키바시)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "ja", "text": "札幌市電", "kana": "さっぽろしでん", "source": "hand"}
-- {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "ko", "text": "삿포로 시전", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "ko", "text": "삿포로 시영 전차", "source": "hand"}
 - {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "ja", "text": "とさでん交通 桟橋線", "kana": "とさでんこうつう さんばしせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "ko", "text": "토사덴 교통 잔교선", "source": "hand"}
+- {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "ko", "text": "토사덴 교통 산바시선", "source": "hand"}
 - {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "ja", "text": "上越新幹線（越後湯沢–ガーラ湯沢）", "kana": "じょうえつしんかんせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "ko", "text": "조에츠 신칸센(에치고유자와–가라유자와)", "source": "hand"}
+- {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "ko", "text": "조에츠 신칸센 (에치고유자와–갈라유자와)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_rinkan_sunline", "lang": "ja", "text": "りんかんサンライン", "kana": "りんかんさんらいん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_rinkan_sunline", "lang": "ko", "text": "린칸 선 라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_koya_hana", "lang": "ja", "text": "こうや花鉄道", "kana": "こうやはなてつどう", "source": "hand"}
 - {"entity_type": "service", "id": "s_koya_hana", "lang": "ko", "text": "고야 하나 철도", "source": "hand"}
 - {"entity_type": "service", "id": "s_fujikoshi_kamidaki", "lang": "ja", "text": "不二越・上滝線", "kana": "ふじこし・かみだきせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_fujikoshi_kamidaki", "lang": "ko", "text": "후지코시·가미다키선", "source": "hand"}
+- {"entity_type": "service", "id": "s_fujikoshi_kamidaki", "lang": "ko", "text": "후지코시·카미다키선", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_1", "lang": "ja", "text": "富山市内電車1系統", "kana": "とやましないでんしゃ1けいとう", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_1", "lang": "ko", "text": "도야마 시내전차 1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_2", "lang": "ja", "text": "富山市内電車2系統", "kana": "とやましないでんしゃ2けいとう", "source": "hand"}
@@ -57808,33 +57806,33 @@
 - {"entity_type": "service", "id": "s_mekama", "lang": "ja", "text": "東急目蒲線", "kana": "とうきゅうめかません", "source": "hand"}
 - {"entity_type": "service", "id": "s_mekama", "lang": "ko", "text": "도큐 메카마선", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_1", "lang": "ja", "text": "広島電鉄1号線", "kana": "ひろしまでんてつ1ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_1", "lang": "ko", "text": "히로시마 전철 1호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_1", "lang": "ko", "text": "히로시마 전철 제1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_2", "lang": "ja", "text": "広島電鉄2号線", "kana": "ひろしまでんてつ2ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_2", "lang": "ko", "text": "히로시마 전철 2호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_2", "lang": "ko", "text": "히로시마 전철 제2계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_3", "lang": "ja", "text": "広島電鉄3号線", "kana": "ひろしまでんてつ3ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_3", "lang": "ko", "text": "히로시마 전철 3호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_3", "lang": "ko", "text": "히로시마 전철 제3계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_5", "lang": "ja", "text": "広島電鉄5号線", "kana": "ひろしまでんてつ5ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_5", "lang": "ko", "text": "히로시마 전철 5호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_5", "lang": "ko", "text": "히로시마 전철 제5계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_6", "lang": "ja", "text": "広島電鉄6号線", "kana": "ひろしまでんてつ6ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_6", "lang": "ko", "text": "히로시마 전철 6호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_6", "lang": "ko", "text": "히로시마 전철 제6계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_7", "lang": "ja", "text": "広島電鉄7号線", "kana": "ひろしまでんてつ7ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_7", "lang": "ko", "text": "히로시마 전철 7호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_7", "lang": "ko", "text": "히로시마 전철 제7계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_8", "lang": "ja", "text": "広島電鉄8号線", "kana": "ひろしまでんてつ8ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_8", "lang": "ko", "text": "히로시마 전철 8호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_8", "lang": "ko", "text": "히로시마 전철 제8계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_9", "lang": "ja", "text": "広島電鉄9号線", "kana": "ひろしまでんてつ9ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_9", "lang": "ko", "text": "히로시마 전철 9호선", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_9", "lang": "ko", "text": "히로시마 전철 제9계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_loop", "lang": "ja", "text": "広島電鉄循環線", "kana": "ひろしまでんてつじゅんかんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_loop", "lang": "ko", "text": "히로시마 전철 순환선", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "ja", "text": "伊予鉄道1号線（環状線）", "kana": "いよてつどう1ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "ko", "text": "이요 철도 1호선 (순환선)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "ko", "text": "마츠야마 시내선 1호선 (순환선)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "ja", "text": "伊予鉄道2号線（環状線）", "kana": "いよてつどう2ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "ko", "text": "이요 철도 2호선 (순환선)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "ko", "text": "마츠야마 시내선 2호선 (순환선)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "ja", "text": "伊予鉄道3号線（松山市駅線）", "kana": "いよてつどう3ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "ko", "text": "이요 철도 3호선 (마쓰야마시역선)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "ko", "text": "마츠야마 시내선 3호선 (마츠야마시역선)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "ja", "text": "伊予鉄道5号線（JR松山駅前線）", "kana": "いよてつどう5ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "ko", "text": "이요 철도 5호선 (JR 마쓰야마역 앞선)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "ko", "text": "마츠야마 시내선 5호선 (JR 마츠야마역 앞선)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "ja", "text": "伊予鉄道6号線（本町線）", "kana": "いよてつどう6ごうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "ko", "text": "이요 철도 6호선 (혼마치선)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "ko", "text": "마츠야마 시내선 6호선 (혼마치선)", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_1", "lang": "ja", "text": "都電1系統", "kana": "とでん1けいとう", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_1", "lang": "ko", "text": "도덴 1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_2", "lang": "ja", "text": "都電2系統", "kana": "とでん2けいとう", "source": "hand"}
@@ -57918,109 +57916,135 @@
 - {"entity_type": "service", "id": "s_toden_41", "lang": "ja", "text": "都電41系統", "kana": "とでん41けいとう", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_41", "lang": "ko", "text": "도덴 41계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_1", "lang": "ja", "text": "京都市電1号系統", "kana": "きょうとしでん1ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_1", "lang": "ko", "text": "교토 시전 1호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_1", "lang": "ko", "text": "교토 시영 전차 1호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_2", "lang": "ja", "text": "京都市電2号系統", "kana": "きょうとしでん2ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_2", "lang": "ko", "text": "교토 시전 2호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_2", "lang": "ko", "text": "교토 시영 전차 2호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_4", "lang": "ja", "text": "京都市電4号系統", "kana": "きょうとしでん4ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_4", "lang": "ko", "text": "교토 시전 4호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_4", "lang": "ko", "text": "교토 시영 전차 4호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_5", "lang": "ja", "text": "京都市電5号系統", "kana": "きょうとしでん5ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_5", "lang": "ko", "text": "교토 시전 5호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_5", "lang": "ko", "text": "교토 시영 전차 5호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_6", "lang": "ja", "text": "京都市電6号系統", "kana": "きょうとしでん6ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_6", "lang": "ko", "text": "교토 시전 6호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_6", "lang": "ko", "text": "교토 시영 전차 6호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_7", "lang": "ja", "text": "京都市電7号系統", "kana": "きょうとしでん7ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_7", "lang": "ko", "text": "교토 시전 7호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_7", "lang": "ko", "text": "교토 시영 전차 7호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_8", "lang": "ja", "text": "京都市電8号系統", "kana": "きょうとしでん8ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_8", "lang": "ko", "text": "교토 시전 8호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_8", "lang": "ko", "text": "교토 시영 전차 8호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_9", "lang": "ja", "text": "京都市電9号系統", "kana": "きょうとしでん9ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_9", "lang": "ko", "text": "교토 시전 9호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_9", "lang": "ko", "text": "교토 시영 전차 9호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_10", "lang": "ja", "text": "京都市電10号系統", "kana": "きょうとしでん10ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_10", "lang": "ko", "text": "교토 시전 10호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_10", "lang": "ko", "text": "교토 시영 전차 10호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_11", "lang": "ja", "text": "京都市電11号系統", "kana": "きょうとしでん11ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_11", "lang": "ko", "text": "교토 시전 11호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_11", "lang": "ko", "text": "교토 시영 전차 11호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_12", "lang": "ja", "text": "京都市電12号系統", "kana": "きょうとしでん12ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_12", "lang": "ko", "text": "교토 시전 12호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_12", "lang": "ko", "text": "교토 시영 전차 12호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_13", "lang": "ja", "text": "京都市電13号系統", "kana": "きょうとしでん13ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_13", "lang": "ko", "text": "교토 시전 13호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_13", "lang": "ko", "text": "교토 시영 전차 13호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_14", "lang": "ja", "text": "京都市電14号系統", "kana": "きょうとしでん14ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_14", "lang": "ko", "text": "교토 시전 14호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_14", "lang": "ko", "text": "교토 시영 전차 14호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_15", "lang": "ja", "text": "京都市電15号系統", "kana": "きょうとしでん15ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_15", "lang": "ko", "text": "교토 시전 15호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_15", "lang": "ko", "text": "교토 시영 전차 15호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_17", "lang": "ja", "text": "京都市電17号系統", "kana": "きょうとしでん17ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_17", "lang": "ko", "text": "교토 시전 17호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_17", "lang": "ko", "text": "교토 시영 전차 17호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_18", "lang": "ja", "text": "京都市電18号系統", "kana": "きょうとしでん18ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_18", "lang": "ko", "text": "교토 시전 18호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_18", "lang": "ko", "text": "교토 시영 전차 18호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_19", "lang": "ja", "text": "京都市電19号系統", "kana": "きょうとしでん19ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_19", "lang": "ko", "text": "교토 시전 19호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_19", "lang": "ko", "text": "교토 시영 전차 19호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_20", "lang": "ja", "text": "京都市電20号系統", "kana": "きょうとしでん20ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_20", "lang": "ko", "text": "교토 시전 20호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_20", "lang": "ko", "text": "교토 시영 전차 20호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "ja", "text": "京都市電21号系統", "kana": "きょうとしでん21ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "ko", "text": "교토 시전 21호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "ko", "text": "교토 시영 전차 21호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "ja", "text": "京都市電22号系統", "kana": "きょうとしでん22ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "ko", "text": "교토 시전 22호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "ko", "text": "교토 시영 전차 22호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_3", "lang": "ja", "text": "京都市電3号系統", "kana": "きょうとしでん3ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_3", "lang": "ko", "text": "교토 시영 전차 3호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_16", "lang": "ja", "text": "京都市電16号系統", "kana": "きょうとしでん16ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_16", "lang": "ko", "text": "교토 시영 전차 16호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux1", "lang": "ja", "text": "京都市電補一系統", "kana": "きょうとしでんほいちけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux1", "lang": "ko", "text": "교토 시영 전차 보1 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux2", "lang": "ja", "text": "京都市電補二系統", "kana": "きょうとしでんほにけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux2", "lang": "ko", "text": "교토 시영 전차 보2 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux3", "lang": "ja", "text": "京都市電補三系統", "kana": "きょうとしでんほさんけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux3", "lang": "ko", "text": "교토 시영 전차 보3 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux4", "lang": "ja", "text": "京都市電補四系統", "kana": "きょうとしでんほよんけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux4", "lang": "ko", "text": "교토 시영 전차 보4 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux5", "lang": "ja", "text": "京都市電補五系統", "kana": "きょうとしでんほごけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux5", "lang": "ko", "text": "교토 시영 전차 보5 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux6", "lang": "ja", "text": "京都市電補六系統", "kana": "きょうとしでんほろくけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux6", "lang": "ko", "text": "교토 시영 전차 보6 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux7", "lang": "ja", "text": "京都市電補七系統", "kana": "きょうとしでんほななけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux7", "lang": "ko", "text": "교토 시영 전차 보7 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux8", "lang": "ja", "text": "京都市電補八系統", "kana": "きょうとしでんほはちけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux8", "lang": "ko", "text": "교토 시영 전차 보8 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux9", "lang": "ja", "text": "京都市電補九系統", "kana": "きょうとしでんほきゅうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux9", "lang": "ko", "text": "교토 시영 전차 보9 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_2", "lang": "ja", "text": "名古屋市電2号系統", "kana": "なごやしでん2ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_2", "lang": "ko", "text": "나고야 시전 2호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_2", "lang": "ko", "text": "나고야 시영 전차 2호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_3", "lang": "ja", "text": "名古屋市電3号系統", "kana": "なごやしでん3ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_3", "lang": "ko", "text": "나고야 시전 3호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_3", "lang": "ko", "text": "나고야 시영 전차 3호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_11", "lang": "ja", "text": "名古屋市電11号系統", "kana": "なごやしでん11ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_11", "lang": "ko", "text": "나고야 시전 11호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_11", "lang": "ko", "text": "나고야 시영 전차 11호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_12", "lang": "ja", "text": "名古屋市電12号系統", "kana": "なごやしでん12ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_12", "lang": "ko", "text": "나고야 시전 12호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_12", "lang": "ko", "text": "나고야 시영 전차 12호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_13", "lang": "ja", "text": "名古屋市電13号系統", "kana": "なごやしでん13ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_13", "lang": "ko", "text": "나고야 시전 13호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_13", "lang": "ko", "text": "나고야 시영 전차 13호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_18", "lang": "ja", "text": "名古屋市電18号系統", "kana": "なごやしでん18ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_18", "lang": "ko", "text": "나고야 시전 18호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_18", "lang": "ko", "text": "나고야 시영 전차 18호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_20", "lang": "ja", "text": "名古屋市電20号系統", "kana": "なごやしでん20ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_20", "lang": "ko", "text": "나고야 시전 20호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_20", "lang": "ko", "text": "나고야 시영 전차 20호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_21", "lang": "ja", "text": "名古屋市電21号系統", "kana": "なごやしでん21ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_21", "lang": "ko", "text": "나고야 시전 21호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_21", "lang": "ko", "text": "나고야 시영 전차 21호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_22", "lang": "ja", "text": "名古屋市電22号系統", "kana": "なごやしでん22ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_22", "lang": "ko", "text": "나고야 시전 22호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_22", "lang": "ko", "text": "나고야 시영 전차 22호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_30", "lang": "ja", "text": "名古屋市電30号系統", "kana": "なごやしでん30ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_30", "lang": "ko", "text": "나고야 시전 30호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_30", "lang": "ko", "text": "나고야 시영 전차 30호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_33", "lang": "ja", "text": "名古屋市電33号系統", "kana": "なごやしでん33ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_33", "lang": "ko", "text": "나고야 시전 33호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_33", "lang": "ko", "text": "나고야 시영 전차 33호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_34", "lang": "ja", "text": "名古屋市電34号系統", "kana": "なごやしでん34ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_34", "lang": "ko", "text": "나고야 시전 34호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_34", "lang": "ko", "text": "나고야 시영 전차 34호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_35", "lang": "ja", "text": "名古屋市電35号系統", "kana": "なごやしでん35ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_35", "lang": "ko", "text": "나고야 시전 35호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_35", "lang": "ko", "text": "나고야 시영 전차 35호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_51", "lang": "ja", "text": "名古屋市電51号系統", "kana": "なごやしでん51ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_51", "lang": "ko", "text": "나고야 시전 51호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_51", "lang": "ko", "text": "나고야 시영 전차 51호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_60", "lang": "ja", "text": "名古屋市電60号系統", "kana": "なごやしでん60ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_60", "lang": "ko", "text": "나고야 시전 60호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_60", "lang": "ko", "text": "나고야 시영 전차 60호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_61", "lang": "ja", "text": "名古屋市電61号系統", "kana": "なごやしでん61ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_61", "lang": "ko", "text": "나고야 시전 61호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_61", "lang": "ko", "text": "나고야 시영 전차 61호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_63", "lang": "ja", "text": "名古屋市電63号系統", "kana": "なごやしでん63ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_63", "lang": "ko", "text": "나고야 시전 63호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_63", "lang": "ko", "text": "나고야 시영 전차 63호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_70", "lang": "ja", "text": "名古屋市電70号系統", "kana": "なごやしでん70ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_70", "lang": "ko", "text": "나고야 시전 70호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_70", "lang": "ko", "text": "나고야 시영 전차 70호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_80", "lang": "ja", "text": "名古屋市電80号系統", "kana": "なごやしでん80ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_80", "lang": "ko", "text": "나고야 시전 80호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_80", "lang": "ko", "text": "나고야 시영 전차 80호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_81", "lang": "ja", "text": "名古屋市電81号系統", "kana": "なごやしでん81ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_81", "lang": "ko", "text": "나고야 시전 81호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_81", "lang": "ko", "text": "나고야 시영 전차 81호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_82", "lang": "ja", "text": "名古屋市電82号系統", "kana": "なごやしでん82ごうけいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagoya_city_tram_82", "lang": "ko", "text": "나고야 시전 82호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_82", "lang": "ko", "text": "나고야 시영 전차 82호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_tram_1", "lang": "ja", "text": "札幌市電1系統", "kana": "さっぽろしでん1けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_sapporo_tram_1", "lang": "ko", "text": "삿포로 시전 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_1", "lang": "ko", "text": "삿포로 시영 전차 1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_1", "lang": "ja", "text": "西鉄福岡市内線1系統", "kana": "にしてつふくおかしないせん1けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_1", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_1", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_5", "lang": "ja", "text": "西鉄福岡市内線5系統", "kana": "にしてつふくおかしないせん5けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_5", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_5", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 5계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_8", "lang": "ja", "text": "西鉄福岡市内線8系統", "kana": "にしてつふくおかしないせん8けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_8", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_8", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 8계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_10", "lang": "ja", "text": "西鉄福岡市内線10系統", "kana": "にしてつふくおかしないせん10けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_10", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 10계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_10", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 10계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_16", "lang": "ja", "text": "西鉄福岡市内線16系統", "kana": "にしてつふくおかしないせん16けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_16", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 16계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_16", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 16계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_20", "lang": "ja", "text": "西鉄福岡市内線20系統", "kana": "にしてつふくおかしないせん20けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_20", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 20계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_20", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 20계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_25", "lang": "ja", "text": "西鉄福岡市内線25系統", "kana": "にしてつふくおかしないせん25けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_25", "lang": "ko", "text": "니시테쓰 후쿠오카 시내선 25계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_25", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 25계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_15", "lang": "ja", "text": "西鉄福岡市内線15系統", "kana": "にしてつふくおかしないせん15けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_15", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 15계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_loop", "lang": "ja", "text": "西鉄福岡市内線循環系統（貝塚）", "kana": "にしてつふくおかしないせんじゅんかんけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_loop", "lang": "ko", "text": "니시테츠 후쿠오카 시내선 순환 계통 (카이즈카)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakodate_tram_3_old", "lang": "ja", "text": "函館市電3系統", "kana": "はこだてしでん3けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_hakodate_tram_3_old", "lang": "ko", "text": "하코다테 시전 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_3_old", "lang": "ko", "text": "하코다테 시영 전차 3계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kagoshima_tram_3_old", "lang": "ja", "text": "鹿児島市電3系統", "kana": "かごしましでん3けいとう", "source": "hand"}
-- {"entity_type": "service", "id": "s_kagoshima_tram_3_old", "lang": "ko", "text": "가고시마 시전 3계통", "source": "hand"}
-- {"entity_type": "service", "id": "s_ako_okayama_tenwa", "lang": "ja", "text": "赤穂線（岡山–天和）", "kana": "あこうせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_ako_okayama_tenwa", "lang": "ko", "text": "아코선 (오카야마–텐와)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kagoshima_tram_3_old", "lang": "ko", "text": "가고시마 시영 전차 제3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_ako_aioi_okayama", "lang": "ja", "text": "赤穂線（相生–岡山）", "kana": "あこうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_ako_aioi_okayama", "lang": "ko", "text": "아코선 (아이오이–오카야마)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakubi_okayama_yonago", "lang": "ja", "text": "伯備線（岡山–米子）", "kana": "はくびせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakubi_okayama_yonago", "lang": "ko", "text": "하쿠비선 (오카야마–요나고)", "source": "hand"}
 - {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "ja", "text": "因美線（鳥取–津山）", "kana": "いんびせん", "source": "hand"}
@@ -58031,13 +58055,337 @@
 - {"entity_type": "service", "id": "s_geibi_hiroshima_niimi", "lang": "ko", "text": "게이비선 (히로시마–니미)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ja", "text": "呉線（広島–三原）", "kana": "くれせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ko", "text": "쿠레선 (히로시마–미하라)", "source": "hand"}
-- {"entity_type": "service", "id": "s_hitahikosan_kokura_tagawa_gotoji", "lang": "ja", "text": "日田彦山線（小倉–田川後藤寺）", "kana": "ひたひこさんせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_hitahikosan_kokura_tagawa_gotoji", "lang": "ko", "text": "히타히코산선 (고쿠라–타가와고토지)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "ja", "text": "日田彦山線（小倉–添田）", "kana": "ひたひこさんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "ko", "text": "히타히코산선 (고쿠라–소에다)", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "ja", "text": "筑肥線（姪浜–西唐津）", "kana": "ちくひせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "ko", "text": "치쿠히선 (메이노하마–니시카라츠)", "source": "hand"}
 - {"entity_type": "service", "id": "s_yosan_matsuyama_uwajima", "lang": "ja", "text": "予讃線（松山–宇和島）", "kana": "よさんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_yosan_matsuyama_uwajima", "lang": "ko", "text": "요산선 (마츠야마–우와지마)", "source": "hand"}
-- {"entity_type": "service", "id": "s_yodo_wakai_uwajima", "lang": "ja", "text": "予土線（若井–宇和島）", "kana": "よどせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_yodo_wakai_uwajima", "lang": "ko", "text": "요도선 (와카이–우와지마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "ja", "text": "予土線（窪川–宇和島）", "kana": "よどせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "ko", "text": "요도선 (쿠보카와–우와지마)", "source": "hand"}
 - {"entity_type": "service", "id": "s_wadamisaki", "lang": "ja", "text": "和田岬線", "kana": "わだみさきせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_wadamisaki", "lang": "ko", "text": "와다미사키선", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_loop_nonoji", "lang": "ja", "text": "大阪環状線（桜島–西九条）", "kana": "おおさかかんじょうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_loop_nonoji", "lang": "ko", "text": "오사카 순환선 (사쿠라지마–니시쿠조)", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_4", "lang": "ja", "text": "富山市内電車4系統", "kana": "とやましないでんしゃ4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_4", "lang": "ko", "text": "도야마 시내전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_5", "lang": "ja", "text": "富山市内電車5系統", "kana": "とやましないでんしゃ5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_5", "lang": "ko", "text": "도야마 시내전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_6", "lang": "ja", "text": "富山市内電車6系統", "kana": "とやましないでんしゃ6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_6", "lang": "ko", "text": "도야마 시내전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_11", "lang": "ja", "text": "富山市内電車11系統", "kana": "とやましないでんしゃ11けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_11", "lang": "ko", "text": "도야마 시내전차 11계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_12", "lang": "ja", "text": "富山市内電車12系統", "kana": "とやましないでんしゃ12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_12", "lang": "ko", "text": "도야마 시내전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_phoenix_tawaramachi", "lang": "ja", "text": "フェニックス田原町ライン", "kana": "ふぇにっくすたわらまちらいん", "source": "hand"}
+- {"entity_type": "service", "id": "s_phoenix_tawaramachi", "lang": "ko", "text": "피닉스 타와라마치 라인", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_airport_access", "lang": "ja", "text": "仙台空港アクセス線", "kana": "せんだいくうこうあくせすせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_airport_access", "lang": "ko", "text": "센다이 공항 액세스선", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_1", "lang": "ja", "text": "大阪市電1系統", "kana": "おおさかしでん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_1", "lang": "ko", "text": "오사카 시영 전차 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_3", "lang": "ja", "text": "大阪市電3系統", "kana": "おおさかしでん3けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_3", "lang": "ko", "text": "오사카 시영 전차 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_4", "lang": "ja", "text": "大阪市電4系統", "kana": "おおさかしでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_4", "lang": "ko", "text": "오사카 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_5", "lang": "ja", "text": "大阪市電5系統", "kana": "おおさかしでん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_5", "lang": "ko", "text": "오사카 시영 전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_6", "lang": "ja", "text": "大阪市電6系統", "kana": "おおさかしでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_6", "lang": "ko", "text": "오사카 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_7", "lang": "ja", "text": "大阪市電7系統", "kana": "おおさかしでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_7", "lang": "ko", "text": "오사카 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_8", "lang": "ja", "text": "大阪市電8系統", "kana": "おおさかしでん8けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_8", "lang": "ko", "text": "오사카 시영 전차 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_9", "lang": "ja", "text": "大阪市電9系統", "kana": "おおさかしでん9けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_9", "lang": "ko", "text": "오사카 시영 전차 9계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_10", "lang": "ja", "text": "大阪市電10系統", "kana": "おおさかしでん10けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_10", "lang": "ko", "text": "오사카 시영 전차 10계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_11", "lang": "ja", "text": "大阪市電11系統", "kana": "おおさかしでん11けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_11", "lang": "ko", "text": "오사카 시영 전차 11계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_12", "lang": "ja", "text": "大阪市電12系統", "kana": "おおさかしでん12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_12", "lang": "ko", "text": "오사카 시영 전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_13", "lang": "ja", "text": "大阪市電13系統", "kana": "おおさかしでん13けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_13", "lang": "ko", "text": "오사카 시영 전차 13계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_14", "lang": "ja", "text": "大阪市電14系統", "kana": "おおさかしでん14けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_14", "lang": "ko", "text": "오사카 시영 전차 14계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_15", "lang": "ja", "text": "大阪市電15系統", "kana": "おおさかしでん15けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_15", "lang": "ko", "text": "오사카 시영 전차 15계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_16", "lang": "ja", "text": "大阪市電16系統", "kana": "おおさかしでん16けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_16", "lang": "ko", "text": "오사카 시영 전차 16계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_17", "lang": "ja", "text": "大阪市電17系統", "kana": "おおさかしでん17けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_17", "lang": "ko", "text": "오사카 시영 전차 17계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_18", "lang": "ja", "text": "大阪市電18系統", "kana": "おおさかしでん18けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_18", "lang": "ko", "text": "오사카 시영 전차 18계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_19", "lang": "ja", "text": "大阪市電19系統", "kana": "おおさかしでん19けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_19", "lang": "ko", "text": "오사카 시영 전차 19계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_20", "lang": "ja", "text": "大阪市電20系統", "kana": "おおさかしでん20けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_20", "lang": "ko", "text": "오사카 시영 전차 20계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_21", "lang": "ja", "text": "大阪市電21系統", "kana": "おおさかしでん21けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_21", "lang": "ko", "text": "오사카 시영 전차 21계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_22", "lang": "ja", "text": "大阪市電22系統", "kana": "おおさかしでん22けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_22", "lang": "ko", "text": "오사카 시영 전차 22계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_23", "lang": "ja", "text": "大阪市電23系統", "kana": "おおさかしでん23けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_23", "lang": "ko", "text": "오사카 시영 전차 23계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_24", "lang": "ja", "text": "大阪市電24系統", "kana": "おおさかしでん24けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_24", "lang": "ko", "text": "오사카 시영 전차 24계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_27", "lang": "ja", "text": "大阪市電27系統", "kana": "おおさかしでん27けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_27", "lang": "ko", "text": "오사카 시영 전차 27계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_28", "lang": "ja", "text": "大阪市電28系統", "kana": "おおさかしでん28けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_28", "lang": "ko", "text": "오사카 시영 전차 28계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_29", "lang": "ja", "text": "大阪市電29系統", "kana": "おおさかしでん29けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_29", "lang": "ko", "text": "오사카 시영 전차 29계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_30", "lang": "ja", "text": "大阪市電30系統", "kana": "おおさかしでん30けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_30", "lang": "ko", "text": "오사카 시영 전차 30계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_31", "lang": "ja", "text": "大阪市電31系統", "kana": "おおさかしでん31けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_31", "lang": "ko", "text": "오사카 시영 전차 31계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_1", "lang": "ja", "text": "名古屋市電1号系統", "kana": "なごやしでん1ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_1", "lang": "ko", "text": "나고야 시영 전차 1호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_10", "lang": "ja", "text": "名古屋市電10号系統", "kana": "なごやしでん10ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_10", "lang": "ko", "text": "나고야 시영 전차 10호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_31", "lang": "ja", "text": "名古屋市電31号系統", "kana": "なごやしでん31ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_31", "lang": "ko", "text": "나고야 시영 전차 31호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_50", "lang": "ja", "text": "名古屋市電50号系統", "kana": "なごやしでん50ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_50", "lang": "ko", "text": "나고야 시영 전차 50호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_52", "lang": "ja", "text": "名古屋市電52号系統", "kana": "なごやしでん52ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_52", "lang": "ko", "text": "나고야 시영 전차 52호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_62", "lang": "ja", "text": "名古屋市電62号系統", "kana": "なごやしでん62ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_62", "lang": "ko", "text": "나고야 시영 전차 62호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_5", "lang": "ja", "text": "名古屋市電5号系統", "kana": "なごやしでん5ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_5", "lang": "ko", "text": "나고야 시영 전차 5호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_14", "lang": "ja", "text": "名古屋市電14号系統", "kana": "なごやしでん14ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_14", "lang": "ko", "text": "나고야 시영 전차 14호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_32", "lang": "ja", "text": "名古屋市電32号系統", "kana": "なごやしでん32ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_32", "lang": "ko", "text": "나고야 시영 전차 32호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_1", "lang": "ja", "text": "横浜市電1系統", "kana": "よこはましでん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_1", "lang": "ko", "text": "요코하마 시영 전차 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_2", "lang": "ja", "text": "横浜市電2系統", "kana": "よこはましでん2けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_2", "lang": "ko", "text": "요코하마 시영 전차 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_3", "lang": "ja", "text": "横浜市電3系統", "kana": "よこはましでん3けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_3", "lang": "ko", "text": "요코하마 시영 전차 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_4", "lang": "ja", "text": "横浜市電4系統", "kana": "よこはましでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_4", "lang": "ko", "text": "요코하마 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_5", "lang": "ja", "text": "横浜市電5系統", "kana": "よこはましでん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_5", "lang": "ko", "text": "요코하마 시영 전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_6", "lang": "ja", "text": "横浜市電6系統", "kana": "よこはましでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_6", "lang": "ko", "text": "요코하마 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_7", "lang": "ja", "text": "横浜市電7系統", "kana": "よこはましでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_7", "lang": "ko", "text": "요코하마 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_8", "lang": "ja", "text": "横浜市電8系統", "kana": "よこはましでん8けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_8", "lang": "ko", "text": "요코하마 시영 전차 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_9", "lang": "ja", "text": "横浜市電9系統", "kana": "よこはましでん9けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_9", "lang": "ko", "text": "요코하마 시영 전차 9계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_10", "lang": "ja", "text": "横浜市電10系統", "kana": "よこはましでん10けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_10", "lang": "ko", "text": "요코하마 시영 전차 10계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_11", "lang": "ja", "text": "横浜市電11系統", "kana": "よこはましでん11けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_11", "lang": "ko", "text": "요코하마 시영 전차 11계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_12", "lang": "ja", "text": "横浜市電12系統", "kana": "よこはましでん12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_12", "lang": "ko", "text": "요코하마 시영 전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_13", "lang": "ja", "text": "横浜市電13系統", "kana": "よこはましでん13けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_13", "lang": "ko", "text": "요코하마 시영 전차 13계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_1", "lang": "ja", "text": "神戸市電1系統", "kana": "こうべしでん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_1", "lang": "ko", "text": "고베 시영 전차 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_2", "lang": "ja", "text": "神戸市電2系統", "kana": "こうべしでん2けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_2", "lang": "ko", "text": "고베 시영 전차 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_3", "lang": "ja", "text": "神戸市電3系統", "kana": "こうべしでん3けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_3", "lang": "ko", "text": "고베 시영 전차 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_4", "lang": "ja", "text": "神戸市電4系統", "kana": "こうべしでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_4", "lang": "ko", "text": "고베 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_5", "lang": "ja", "text": "神戸市電5系統", "kana": "こうべしでん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_5", "lang": "ko", "text": "고베 시영 전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_6", "lang": "ja", "text": "神戸市電6系統", "kana": "こうべしでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_6", "lang": "ko", "text": "고베 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_7", "lang": "ja", "text": "神戸市電7系統", "kana": "こうべしでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_7", "lang": "ko", "text": "고베 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_8", "lang": "ja", "text": "神戸市電8系統", "kana": "こうべしでん8けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_8", "lang": "ko", "text": "고베 시영 전차 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_9", "lang": "ja", "text": "神戸市電9系統", "kana": "こうべしでん9けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_9", "lang": "ko", "text": "고베 시영 전차 9계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_10", "lang": "ja", "text": "神戸市電10系統", "kana": "こうべしでん10けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_10", "lang": "ko", "text": "고베 시영 전차 10계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_11", "lang": "ja", "text": "神戸市電11系統", "kana": "こうべしでん11けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_11", "lang": "ko", "text": "고베 시영 전차 11계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_12", "lang": "ja", "text": "神戸市電12系統", "kana": "こうべしでん12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_12", "lang": "ko", "text": "고베 시영 전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_13", "lang": "ja", "text": "神戸市電13系統", "kana": "こうべしでん13けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_13", "lang": "ko", "text": "고베 시영 전차 13계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_14", "lang": "ja", "text": "神戸市電14系統", "kana": "こうべしでん14けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_14", "lang": "ko", "text": "고베 시영 전차 14계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_15", "lang": "ja", "text": "神戸市電15系統", "kana": "こうべしでん15けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_15", "lang": "ko", "text": "고베 시영 전차 15계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_2", "lang": "ja", "text": "札幌市電2系統", "kana": "さっぽろしでん2けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_2", "lang": "ko", "text": "삿포로 시영 전차 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_3", "lang": "ja", "text": "札幌市電3系統", "kana": "さっぽろしでん3けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_3", "lang": "ko", "text": "삿포로 시영 전차 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_4", "lang": "ja", "text": "札幌市電4系統", "kana": "さっぽろしでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_4", "lang": "ko", "text": "삿포로 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_5", "lang": "ja", "text": "札幌市電5系統", "kana": "さっぽろしでん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_5", "lang": "ko", "text": "삿포로 시영 전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_6", "lang": "ja", "text": "札幌市電6系統", "kana": "さっぽろしでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_6", "lang": "ko", "text": "삿포로 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_7", "lang": "ja", "text": "札幌市電7系統", "kana": "さっぽろしでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_7", "lang": "ko", "text": "삿포로 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_8", "lang": "ja", "text": "札幌市電8系統", "kana": "さっぽろしでん8けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_8", "lang": "ko", "text": "삿포로 시영 전차 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_12", "lang": "ja", "text": "札幌市電12系統", "kana": "さっぽろしでん12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_12", "lang": "ko", "text": "삿포로 시영 전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_1", "lang": "ja", "text": "仙台市電1系統", "kana": "せんだいしでん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_1", "lang": "ko", "text": "센다이 시영 전차 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_2", "lang": "ja", "text": "仙台市電2系統", "kana": "せんだいしでん2けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_2", "lang": "ko", "text": "센다이 시영 전차 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_3", "lang": "ja", "text": "仙台市電3系統", "kana": "せんだいしでん3けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_3", "lang": "ko", "text": "센다이 시영 전차 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_4", "lang": "ja", "text": "仙台市電4系統", "kana": "せんだいしでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_4", "lang": "ko", "text": "센다이 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_5", "lang": "ja", "text": "仙台市電5系統", "kana": "せんだいしでん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_5", "lang": "ko", "text": "센다이 시영 전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_6", "lang": "ja", "text": "仙台市電6系統", "kana": "せんだいしでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_6", "lang": "ko", "text": "센다이 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_7", "lang": "ja", "text": "仙台市電7系統", "kana": "せんだいしでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_7", "lang": "ko", "text": "센다이 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_8", "lang": "ja", "text": "仙台市電8系統", "kana": "せんだいしでん8けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_8", "lang": "ko", "text": "센다이 시영 전차 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_9", "lang": "ja", "text": "仙台市電9系統", "kana": "せんだいしでん9けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_9", "lang": "ko", "text": "센다이 시영 전차 9계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_10", "lang": "ja", "text": "仙台市電10系統", "kana": "せんだいしでん10けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_10", "lang": "ko", "text": "센다이 시영 전차 10계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_11", "lang": "ja", "text": "仙台市電11系統", "kana": "せんだいしでん11けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_11", "lang": "ko", "text": "센다이 시영 전차 11계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_12", "lang": "ja", "text": "仙台市電12系統", "kana": "せんだいしでん12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_12", "lang": "ko", "text": "센다이 시영 전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_13", "lang": "ja", "text": "仙台市電13系統", "kana": "せんだいしでん13けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_13", "lang": "ko", "text": "센다이 시영 전차 13계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_14", "lang": "ja", "text": "仙台市電14系統", "kana": "せんだいしでん14けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_14", "lang": "ko", "text": "센다이 시영 전차 14계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_15", "lang": "ja", "text": "仙台市電15系統", "kana": "せんだいしでん15けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_15", "lang": "ko", "text": "센다이 시영 전차 15계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_17", "lang": "ja", "text": "仙台市電17系統", "kana": "せんだいしでん17けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_17", "lang": "ko", "text": "센다이 시영 전차 17계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_1_old", "lang": "ja", "text": "函館市電1系統", "kana": "はこだてしでん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_1_old", "lang": "ko", "text": "하코다테 시영 전차 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_4_old", "lang": "ja", "text": "函館市電4系統", "kana": "はこだてしでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_4_old", "lang": "ko", "text": "하코다테 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_8_old", "lang": "ja", "text": "函館市電8系統", "kana": "はこだてしでん8けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_8_old", "lang": "ko", "text": "하코다테 시영 전차 8계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_10_old", "lang": "ja", "text": "函館市電10系統", "kana": "はこだてしでん10けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_10_old", "lang": "ko", "text": "하코다테 시영 전차 10계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_20_old", "lang": "ja", "text": "函館市電20系統", "kana": "はこだてしでん20けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_20_old", "lang": "ko", "text": "하코다테 시영 전차 20계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_6_old", "lang": "ja", "text": "函館市電6系統", "kana": "はこだてしでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_6_old", "lang": "ko", "text": "하코다테 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_7_old", "lang": "ja", "text": "函館市電7系統", "kana": "はこだてしでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_7_old", "lang": "ko", "text": "하코다테 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_9_old", "lang": "ja", "text": "函館市電9系統", "kana": "はこだてしでん9けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_9_old", "lang": "ko", "text": "하코다테 시영 전차 9계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_11_old", "lang": "ja", "text": "函館市電11系統", "kana": "はこだてしでん11けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_11_old", "lang": "ko", "text": "하코다테 시영 전차 11계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_12_old", "lang": "ja", "text": "函館市電12系統", "kana": "はこだてしでん12けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_12_old", "lang": "ko", "text": "하코다테 시영 전차 12계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_1_old", "lang": "ja", "text": "熊本市電1系統", "kana": "くまもとしでん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_1_old", "lang": "ko", "text": "구마모토 시영 전차 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_4_old", "lang": "ja", "text": "熊本市電4系統", "kana": "くまもとしでん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_4_old", "lang": "ko", "text": "구마모토 시영 전차 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_5_old", "lang": "ja", "text": "熊本市電5系統", "kana": "くまもとしでん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_5_old", "lang": "ko", "text": "구마모토 시영 전차 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_6_old", "lang": "ja", "text": "熊本市電6系統", "kana": "くまもとしでん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_6_old", "lang": "ko", "text": "구마모토 시영 전차 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_7_old", "lang": "ja", "text": "熊本市電7系統", "kana": "くまもとしでん7けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_7_old", "lang": "ko", "text": "구마모토 시영 전차 7계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_7_old", "lang": "ja", "text": "長崎電気軌道7号系統", "kana": "ながさきでんききどう7ごうけいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_7_old", "lang": "ko", "text": "나가사키 전기궤도 7호계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_16", "lang": "ja", "text": "横浜市電16系統", "kana": "よこはましでん16けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_16", "lang": "ko", "text": "요코하마 시영 전차 16계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_18", "lang": "ja", "text": "横浜市電18系統", "kana": "よこはましでん18けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_18", "lang": "ko", "text": "요코하마 시영 전차 18계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_23", "lang": "ja", "text": "横浜市電23系統", "kana": "よこはましでん23けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_23", "lang": "ko", "text": "요코하마 시영 전차 23계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_26", "lang": "ja", "text": "横浜市電26系統", "kana": "よこはましでん26けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_26", "lang": "ko", "text": "요코하마 시영 전차 26계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_1", "lang": "ja", "text": "金沢市内線1系統", "kana": "かなざわしないせん1けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_1", "lang": "ko", "text": "카나자와 시내선 1계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_2", "lang": "ja", "text": "金沢市内線2系統", "kana": "かなざわしないせん2けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_2", "lang": "ko", "text": "카나자와 시내선 2계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_3", "lang": "ja", "text": "金沢市内線3系統", "kana": "かなざわしないせん3けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_3", "lang": "ko", "text": "카나자와 시내선 3계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_4", "lang": "ja", "text": "金沢市内線4系統", "kana": "かなざわしないせん4けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_4", "lang": "ko", "text": "카나자와 시내선 4계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_5", "lang": "ja", "text": "金沢市内線5系統", "kana": "かなざわしないせん5けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_5", "lang": "ko", "text": "카나자와 시내선 5계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_6", "lang": "ja", "text": "金沢市内線6系統", "kana": "かなざわしないせん6けいとう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_6", "lang": "ko", "text": "카나자와 시내선 6계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_tsugaru_kaikyo_line", "lang": "ja", "text": "津軽海峡線", "kana": "つがるかいきょうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_tsugaru_kaikyo_line", "lang": "ko", "text": "츠가루카이쿄선", "source": "hand"}
+- {"entity_type": "service", "id": "s_agatsuma_takasaki_omae", "lang": "ja", "text": "吾妻線（高崎–大前）", "kana": "あがつません", "source": "hand"}
+- {"entity_type": "service", "id": "s_agatsuma_takasaki_omae", "lang": "ko", "text": "아가츠마선 (타카사키–오마에)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ryomo_takasaki_oyama", "lang": "ja", "text": "両毛線（高崎–小山）", "kana": "りょうもうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_ryomo_takasaki_oyama", "lang": "ko", "text": "료모선 (타카사키–오야마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_senzan_sendai_yamagata", "lang": "ja", "text": "仙山線（仙台–山形）", "kana": "せんざんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_senzan_sendai_yamagata", "lang": "ko", "text": "센잔선 (센다이–야마가타)", "source": "hand"}
+- {"entity_type": "service", "id": "s_suigun_mito_koriyama", "lang": "ja", "text": "水郡線（水戸–郡山）", "kana": "すいぐんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_suigun_mito_koriyama", "lang": "ko", "text": "스이군선 (미토–코리야마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_gono_higashi_noshiro_hirosaki", "lang": "ja", "text": "五能線（東能代–弘前）", "kana": "ごのうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_gono_higashi_noshiro_hirosaki", "lang": "ko", "text": "고노선 (히가시노시로–히로사키)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kashima_sawara_kashima_jingu", "lang": "ja", "text": "鹿島線（佐原–鹿島神宮）", "kana": "かしません", "source": "hand"}
+- {"entity_type": "service", "id": "s_kashima_sawara_kashima_jingu", "lang": "ko", "text": "카시마선 (사와라–카시마진구)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hachiko_hachioji_takasaki", "lang": "ja", "text": "八高線（八王子–高崎）", "kana": "はちこうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_hachiko_hachioji_takasaki", "lang": "ko", "text": "하치코선 (하치오지–타카사키)", "source": "hand"}
+- {"entity_type": "service", "id": "s_joetsu_takasaki_nagaoka", "lang": "ja", "text": "上越線（高崎–長岡）", "kana": "じょうえつせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_joetsu_takasaki_nagaoka", "lang": "ko", "text": "조에츠선 (타카사키–나가오카)", "source": "hand"}
+- {"entity_type": "service", "id": "s_narita_chiba_choshi", "lang": "ja", "text": "成田線（千葉–銚子）", "kana": "なりたせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_narita_chiba_choshi", "lang": "ko", "text": "나리타선 (치바–쵸시)", "source": "hand"}
+- {"entity_type": "service", "id": "s_shinonoi_shiojiri_nagano", "lang": "ja", "text": "篠ノ井線（塩尻–長野）", "kana": "しののいせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_shinonoi_shiojiri_nagano", "lang": "ko", "text": "시노노이선 (시오지리–나가노)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iiyama_nagano_echigo_kawaguchi", "lang": "ja", "text": "飯山線（長野–越後川口）", "kana": "いいやません", "source": "hand"}
+- {"entity_type": "service", "id": "s_iiyama_nagano_echigo_kawaguchi", "lang": "ko", "text": "이야마선 (나가노–에치고카와구치)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hanawa_morioka_odate", "lang": "ja", "text": "花輪線（盛岡–大館）", "kana": "はなわせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_hanawa_morioka_odate", "lang": "ko", "text": "하나와선 (모리오카–오다테)", "source": "hand"}
+- {"entity_type": "service", "id": "s_karasuyama_utsunomiya_karasuyama", "lang": "ja", "text": "烏山線（宇都宮–烏山）", "kana": "からすやません", "source": "hand"}
+- {"entity_type": "service", "id": "s_karasuyama_utsunomiya_karasuyama", "lang": "ko", "text": "카라스야마선 (우츠노미야–카라스야마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_rikuu_west_shinjo_sakata", "lang": "ja", "text": "陸羽西線（新庄–酒田）", "kana": "りくうさいせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_rikuu_west_shinjo_sakata", "lang": "ko", "text": "리쿠우사이선 (신조–사카타)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kesennuma_kogota_yanaizu", "lang": "ja", "text": "気仙沼線（小牛田–柳津）", "kana": "けせんぬません", "source": "hand"}
+- {"entity_type": "service", "id": "s_kesennuma_kogota_yanaizu", "lang": "ko", "text": "케센누마선 (코고타–야나이즈)", "source": "hand"}
+- {"entity_type": "service", "id": "s_mino_akasaka", "lang": "ja", "text": "美濃赤坂線", "kana": "みのあかさかせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_mino_akasaka", "lang": "ko", "text": "미노아카사카선", "source": "hand"}
+- {"entity_type": "service", "id": "s_gantoku_iwakuni_tokuyama", "lang": "ja", "text": "岩徳線（岩国–徳山）", "kana": "がんとくせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_gantoku_iwakuni_tokuyama", "lang": "ko", "text": "간토쿠선 (이와쿠니–토쿠야마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_onoda_onoda_ube_shinkawa", "lang": "ja", "text": "小野田線（小野田–宇部新川）", "kana": "おのだせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_onoda_onoda_ube_shinkawa", "lang": "ko", "text": "오노다선 (오노다–우베신카와)", "source": "hand"}
+- {"entity_type": "service", "id": "s_fukuen_fukuyama_miyoshi", "lang": "ja", "text": "福塩線（福山–三次）", "kana": "ふくえんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_fukuen_fukuyama_miyoshi", "lang": "ko", "text": "후쿠엔선 (후쿠야마–미요시)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nanao_kanazawa_wakura_onsen", "lang": "ja", "text": "七尾線（金沢–和倉温泉）", "kana": "ななおせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_nanao_kanazawa_wakura_onsen", "lang": "ko", "text": "나나오선 (카나자와–와쿠라온센)", "source": "hand"}
+- {"entity_type": "service", "id": "s_jrw_kuzuryu", "lang": "ja", "text": "九頭竜線", "kana": "くずりゅうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_jrw_kuzuryu", "lang": "ko", "text": "쿠즈류선", "source": "hand"}
+- {"entity_type": "service", "id": "s_jrh_gakuentoshi_sapporo", "lang": "ja", "text": "学園都市線", "kana": "がくえんとしせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_jrh_gakuentoshi_sapporo", "lang": "ko", "text": "가쿠엔토시선", "source": "hand"}
+- {"entity_type": "service", "id": "s_chitose_sapporo_tomakomai", "lang": "ja", "text": "千歳線（札幌–苫小牧）", "kana": "ちとせせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_chitose_sapporo_tomakomai", "lang": "ko", "text": "치토세선 (삿포로–토마코마이)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sekihoku_asahikawa_abashiri", "lang": "ja", "text": "石北線（旭川–網走）", "kana": "せきほくせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_sekihoku_asahikawa_abashiri", "lang": "ko", "text": "세키호쿠선 (아사히카와–아바시리)", "source": "hand"}
+- {"entity_type": "service", "id": "s_senmo_kushiro_abashiri", "lang": "ja", "text": "釧網線（釧路–網走）", "kana": "せんもうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_senmo_kushiro_abashiri", "lang": "ko", "text": "센모선 (쿠시로–아바시리)", "source": "hand"}
+- {"entity_type": "service", "id": "s_misumi_kumamoto_misumi", "lang": "ja", "text": "三角線（熊本–三角）", "kana": "みすみせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_misumi_kumamoto_misumi", "lang": "ko", "text": "미스미선 (구마모토–미스미)", "source": "hand"}
+- {"entity_type": "service", "id": "s_karatsu_saga_nishi_karatsu", "lang": "ja", "text": "唐津線（佐賀–西唐津）", "kana": "からつせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_karatsu_saga_nishi_karatsu", "lang": "ko", "text": "카라츠선 (사가–니시카라츠)", "source": "hand"}
+- {"entity_type": "service", "id": "s_chikuhi_karatsu_imari", "lang": "ja", "text": "筑肥線（唐津–伊万里）", "kana": "ちくひせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_chikuhi_karatsu_imari", "lang": "ko", "text": "치쿠히선 (카라츠–이마리)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sanyo_kokura_shimonoseki", "lang": "ja", "text": "山陽本線（小倉–下関）", "kana": "さんようほんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_sanyo_kokura_shimonoseki", "lang": "ko", "text": "산요 본선 (고쿠라–시모노세키)", "source": "hand"}
+- {"entity_type": "service", "id": "s_tokushima_tokushima_awa_ikeda", "lang": "ja", "text": "徳島線（徳島–阿波池田）", "kana": "とくしません", "source": "hand"}
+- {"entity_type": "service", "id": "s_tokushima_tokushima_awa_ikeda", "lang": "ko", "text": "도쿠시마선 (도쿠시마–아와이케다)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kotoden_nagao", "lang": "ja", "text": "長尾線（高松築港–長尾）", "kana": "ながおせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_kotoden_nagao", "lang": "ko", "text": "코토덴 나가오선 (타카마츠칫코–나가오)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sangi", "lang": "ja", "text": "三岐線（近鉄富田–西藤原）", "kana": "さんぎせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_sangi", "lang": "ko", "text": "산기 철도 산기선 (킨테츠토미다–니시후지와라)", "source": "hand"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–三国港）", "kana": "みくにあわらせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "에치젠 철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand"}
+- {"entity_type": "service", "id": "s_tobu_isesaki_north", "lang": "ja", "text": "伊勢崎線（東武動物公園–伊勢崎）", "kana": "いせさきせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_tobu_isesaki_north", "lang": "ko", "text": "도부 이세사키선 (도부도부츠코엔–이세사키)", "source": "hand"}
+- {"entity_type": "service", "id": "s_shimanto_kuroshio", "lang": "ja", "text": "四万十くろしおライン", "kana": "しまんとくろしおらいん", "source": "hand"}
+- {"entity_type": "service", "id": "s_shimanto_kuroshio", "lang": "ko", "text": "시만토 쿠로시오 라인", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ja", "text": "三河線（知立–猿投）", "kana": "みかわせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ko", "text": "메이테츠 미카와선 (치류–사나게)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ja", "text": "三河線（知立–碧南）", "kana": "みかわせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ko", "text": "메이테츠 미카와선 (치류–헤키난)", "source": "hand"}
+- {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "ja", "text": "大洗鹿島線（水戸–鹿島神宮）", "kana": "おおあらいかしません", "source": "hand"}
+- {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "ko", "text": "카시마 임해철도 오아라이카시마선 (미토–카시마진구)", "source": "hand"}

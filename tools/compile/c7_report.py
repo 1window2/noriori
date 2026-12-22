@@ -60,7 +60,7 @@ print({k:v for k,v in rep.items() if k not in('error_samples','operator_km')})
 # 생성 중 컴파일(보정 행을 얹지 않음, 새 ID 모드는 노드가 내부 키)에서는 보정 행과 번호로 가리키는 사건 행이 맞지 않는다.
 # 이 종류는 마지막 컴파일에서 검사하므로 여기서는 알리기만 한다
 if _nopatch:
-    for k_ in ('transfer_no_from','route_no_path','edge_no_attr','parallel_unjudged','range_unresolved','service_stop_off_path','service_name_missing','service_name_ambiguous','service_route_missing','service_part_gap','hub_pairs_unused','line_period_dead','ext_hint_dead','suspended_short','schema_null','schema_key','schema_ref'):
+    for k_ in ('transfer_no_from','route_no_path','edge_no_attr','parallel_unjudged','range_unresolved','service_stop_off_path','service_name_missing','service_name_ambiguous','service_route_missing','service_part_gap','service_loop_open','service_loop_unsaid','service_loop_mixed','hub_pairs_unused','line_period_dead','ext_hint_dead','suspended_short','schema_null','schema_key','schema_ref'):
         if k_ in ERR:print('생성 중 컴파일: 마지막 컴파일에서 검사',k_,len(ERR.pop(k_)))
 if ERR:
     # 어느 행인지 바로 보이게 종류마다 앞의 몇 개를 적는다

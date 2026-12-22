@@ -553,3 +553,22 @@
 - {"date": "1961-11-01", "type": "transfer", "edges": ["n_nankaiwakayamashi_ekimae..n_kainan_ekimae"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_kainan_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_kainan_line"}}
 - {"date": "1961-11-01", "type": "transfer", "edges": ["n_koemmae..n_kokutetsuwakayama_ekimae"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_shimmachi_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_shimmachi_line"}}
 - {"date": "1961-11-01", "type": "transfer", "edges": ["n_wakauraguchi..n_shinwakaura"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_wakaura_branch_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_wakaura_branch_line"}}
+- {"date": "1919-02-02", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098001", "e_098002", "e_098003", "e_098004", "e_098005", "e_098006", "e_098007"], "source": "wikipedia"}
+- {"date": "1919-07-13", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098008", "e_098009", "e_098010", "e_098019", "e_098020", "e_098021", "e_098022", "e_098026", "e_098027", "e_098028", "e_098029", "e_098011"], "source": "wikipedia"}
+- {"date": "1920-11-20", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098023", "e_098024", "e_098025"], "source": "wikipedia"}
+- {"date": "1921-07-10", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098030", "e_098031", "e_098032", "e_098033"], "source": "wikipedia"}
+- {"date": "1922-07-13", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098012", "e_098013", "e_098014"], "source": "wikipedia"}
+- {"date": "1945-05-17", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098015", "e_098016", "e_098034", "e_098035"], "source": "wikipedia"}
+- {"date": "1945-12-01", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_kanazawashinai_line", "edges": ["e_098017", "e_098018"], "source": "wikipedia"}
+- {"date": "1966-03-01", "type": "close", "line": "l_kanazawashinai_line", "edges": ["e_098017", "e_098018"], "reason": "abolished", "source": "wikipedia"}
+- {"date": "1966-12-26", "type": "close", "line": "l_kanazawashinai_line", "edges": ["e_098011", "e_098012", "e_098013", "e_098014", "e_098015", "e_098016"], "reason": "abolished", "source": "wikipedia"}
+- {"date": "1967-02-11", "type": "close", "line": "l_kanazawashinai_line", "edges": ["e_098001", "e_098002", "e_098003", "e_098004", "e_098005", "e_098006", "e_098007", "e_098008", "e_098009", "e_098010", "e_098019", "e_098020", "e_098021", "e_098022", "e_098023", "e_098024", "e_098025", "e_098026", "e_098027", "e_098028", "e_098029", "e_098030", "e_098031", "e_098032", "e_098033", "e_098034", "e_098035"], "reason": "abolished", "source": "wikipedia"}
+- {"date": "[1950-01-01..1952-02-29]", "type": "open_stop", "route": "r_kanazawashinai_line", "node": "n_yasuecho", "source": "hand"}
+- {"date": "[1950-01-01..1952-02-29]", "type": "open_stop", "route": "r_kanazawashinai_line_korimbo_musashigatsuji", "node": "n_tsutsumicho", "source": "hand"}
+- {"date": "[1950-01-01..1952-02-29]", "type": "open_stop", "route": "r_kanazawashinai_line_korimbo_musashigatsuji", "node": "n_oyamajinjamae", "source": "hand"}
+- {"date": "[1950-01-01..1952-02-29]", "type": "open_stop", "route": "r_kanazawashinai_line_kenrokuenshita_nomachi", "node": "n_saigawa_ohashi", "source": "hand"}
+- {"date": "[1952-02-01..1954-12-31]", "type": "open_stop", "route": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "node": "n_kasugamachi", "source": "hand"}
+- {"date": "[1950-01-01..1959-12-31]", "type": "open_stop", "route": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "node": "n_asanogawa_ohashi", "source": "hand"}
+- {"date": "1949-11-29", "type": "open_stop", "route": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "node": "n_takamichimachi", "source": "hand"}
+- {"date": "1949-11-29", "type": "open_stop", "route": "r_kanazawashinai_line_nomachihirokoji_teramachi", "node": "n_teramachi_2_chome", "source": "hand"}
+- {"date": "1962-08-06", "type": "close_stop", "route": "r_kanazawashinai_line_kenrokuenshita_nomachi", "node": "n_saigawa_ohashi", "source": "wikipedia"}

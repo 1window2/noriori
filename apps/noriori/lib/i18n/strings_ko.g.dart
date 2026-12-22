@@ -2489,6 +2489,9 @@ class Translations$journey$ko {
 	/// ko: '${range}도 함께'
 	String serviceAlso({required Object range}) => '${range}도 함께';
 
+	/// ko: '운행 시기 불확실'
+	String get serviceMaybe => '운행 시기 불확실';
+
 	/// ko: '$range 구간도 함께 $name'
 	String serviceBundled({required Object range, required Object name}) => '${range} 구간도 함께 ${name}';
 
@@ -4282,6 +4285,7 @@ extension on Translations {
 			'journey.serviceNone' => ({required Object line}) => '정하지 않음 · ${line}',
 			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이 구간 ${n}역 통과', ), 
 			'journey.serviceAlso' => ({required Object range}) => '${range}도 함께',
+			'journey.serviceMaybe' => '운행 시기 불확실',
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} 구간도 함께 ${name}',
 			'journey.noneHint' => '경로 미선택 · 경로를 누르면 선택',
 			'journey.noRoute' => '경로 미선택',

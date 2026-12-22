@@ -1495,21 +1495,21 @@
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "en", "text": "Ueno-Tokyo Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_shonan_shinjuku", "lang": "en", "text": "Shonan-Shinjuku Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_keihin_tohoku", "lang": "en", "text": "Keihin-Tohoku Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_yamanote_loop", "lang": "en", "text": "Yamanote Line (loop)", "source": "hand"}
-- {"entity_type": "service", "id": "s_chuo_rapid", "lang": "en", "text": "Chuo Rapid Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_chuo_sobu_local", "lang": "en", "text": "Chuo-Sobu Local Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_yamanote_loop", "lang": "en", "text": "Yamanote Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_chuo_rapid", "lang": "en", "text": "Chuo Line (Rapid)", "source": "hand"}
+- {"entity_type": "service", "id": "s_chuo_sobu_local", "lang": "en", "text": "Chuo-Sobu Line (Local)", "source": "hand"}
 - {"entity_type": "service", "id": "s_saikyo", "lang": "en", "text": "Saikyo Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokosuka", "lang": "en", "text": "Yokosuka Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_joban_rapid", "lang": "en", "text": "Joban Line Rapid", "source": "hand"}
+- {"entity_type": "service", "id": "s_joban_rapid", "lang": "en", "text": "Joban Line (Rapid)", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamagata_shinkansen", "lang": "en", "text": "Yamagata Shinkansen", "source": "hand"}
 - {"entity_type": "service", "id": "s_akita_shinkansen", "lang": "en", "text": "Akita Shinkansen", "source": "hand"}
 - {"entity_type": "service", "id": "s_utsunomiya", "lang": "en", "text": "Utsunomiya Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_takasaki", "lang": "en", "text": "Takasaki Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_tokaido_jre", "lang": "en", "text": "Tokaido Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_sobu_rapid", "lang": "en", "text": "Sobu Rapid Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_joban_local", "lang": "en", "text": "Joban Line Local", "source": "hand"}
-- {"entity_type": "service", "id": "s_senseki_tohoku", "lang": "en", "text": "Senseki-Tohoku Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_sotetsu_jr", "lang": "en", "text": "Sotetsu-JR Link Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_sobu_rapid", "lang": "en", "text": "Sobu Line (Rapid)", "source": "hand"}
+- {"entity_type": "service", "id": "s_joban_local", "lang": "en", "text": "Joban Line (Local)", "source": "hand"}
+- {"entity_type": "service", "id": "s_senseki_tohoku", "lang": "en", "text": "Sensekitohoku Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_sotetsu_jr", "lang": "en", "text": "Sotetsu-JR Direct Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_joban", "lang": "en", "text": "Joban Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_uchibo", "lang": "en", "text": "Uchibo Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_tokyo_adventure", "lang": "en", "text": "Tokyo Adventure Line", "source": "hand"}
@@ -1536,13 +1536,13 @@
 - {"entity_type": "service", "id": "s_kinokuni", "lang": "en", "text": "Kinokuni Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_hagoromo", "lang": "en", "text": "Hagoromo Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_chuo_west", "lang": "en", "text": "Chuo West Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_fukuhoku_yutaka", "lang": "en", "text": "Fukuhoku Yutaka Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_fukuhoku_yutaka", "lang": "en", "text": "Fukuhoku-yutaka Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_wakamatsu", "lang": "en", "text": "Wakamatsu Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_haruda", "lang": "en", "text": "Haruda Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_uminonakamichi", "lang": "en", "text": "Uminonakamichi Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_ebino_kogen", "lang": "en", "text": "Ebino Kogen Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_miyazaki_kuko", "lang": "en", "text": "Airport Line (Miyazaki)", "source": "hand"}
-- {"entity_type": "service", "id": "s_ai_iyonada", "lang": "en", "text": "Ai-aru Iyonada Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_miyazaki_kuko", "lang": "en", "text": "Miyazaki Airport Line (Miyazaki~Miyazaki Airport)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ai_iyonada", "lang": "en", "text": "Aiaru Iyonada Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_hanasaki", "lang": "en", "text": "Hanasaki Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_miyamai", "lang": "en", "text": "Miyamai Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_miyatoyo", "lang": "en", "text": "Miyatoyo Line", "source": "hand"}
@@ -1550,7 +1550,6 @@
 - {"entity_type": "service", "id": "s_kintetsu_nara", "lang": "en", "text": "Kintetsu Nara Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_tobu_skytree", "lang": "en", "text": "Tobu Skytree Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_tobu_skytree_oshiage", "lang": "en", "text": "Tobu Skytree Line (Oshiage~Tobu-Dobutsu-Koen)", "source": "hand"}
-- {"entity_type": "service", "id": "s_keihan_main", "lang": "en", "text": "Keihan Main Line / Oto Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_koya", "lang": "en", "text": "Nankai Koya Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_shiomibashi", "lang": "en", "text": "Shiomibashi Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_tokyu_meguro", "lang": "en", "text": "Tokyu Meguro Line", "source": "hand"}
@@ -1559,24 +1558,24 @@
 - {"entity_type": "service", "id": "s_yokohama_blue", "lang": "en", "text": "Blue Line (Yokohama)", "source": "hand"}
 - {"entity_type": "service", "id": "s_seishin_yamate", "lang": "en", "text": "Seishin-Yamate Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_meiko", "lang": "en", "text": "Meiko Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (loop)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_keio_new", "lang": "en", "text": "Keio New Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_hikone_taga", "lang": "en", "text": "Hikone-Tagataisha Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_koto_omiji", "lang": "en", "text": "Koto Omiji Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_ohmi_minakuchi_gamono", "lang": "en", "text": "Minakuchi-Gamono Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_fujikyu", "lang": "en", "text": "Fujikyuko Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_manyosen", "lang": "en", "text": "Manyo Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_1", "lang": "en", "text": "Nagasaki Tram Route 1", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_2", "lang": "en", "text": "Nagasaki Tram Route 2", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_3", "lang": "en", "text": "Nagasaki Tram Route 3", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_4", "lang": "en", "text": "Nagasaki Tram Route 4", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_5", "lang": "en", "text": "Nagasaki Tram Route 5", "source": "hand"}
-- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "en", "text": "Kumamoto Tram Route A", "source": "hand"}
-- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "en", "text": "Kumamoto Tram Route B", "source": "hand"}
-- {"entity_type": "service", "id": "s_kagoshima_1", "lang": "en", "text": "Kagoshima Tram Route 1", "source": "hand"}
-- {"entity_type": "service", "id": "s_kagoshima_2", "lang": "en", "text": "Kagoshima Tram Route 2", "source": "hand"}
-- {"entity_type": "service", "id": "s_hakodate_2", "lang": "en", "text": "Hakodate Tram Route 2", "source": "hand"}
-- {"entity_type": "service", "id": "s_hakodate_5", "lang": "en", "text": "Hakodate Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_fujikyu", "lang": "en", "text": "Fujikyu Railway Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_manyosen", "lang": "en", "text": "Manyosen Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_1", "lang": "en", "text": "Nagasaki Electric Tramway Line 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_2", "lang": "en", "text": "Nagasaki Electric Tramway Line 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_3", "lang": "en", "text": "Nagasaki Electric Tramway Line 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_4", "lang": "en", "text": "Nagasaki Electric Tramway Line 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_5", "lang": "en", "text": "Nagasaki Electric Tramway Line 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "en", "text": "Kumamoto City Tram A Route", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "en", "text": "Kumamoto City Tram B Route", "source": "hand"}
+- {"entity_type": "service", "id": "s_kagoshima_1", "lang": "en", "text": "Kagoshima City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_kagoshima_2", "lang": "en", "text": "Kagoshima City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_2", "lang": "en", "text": "Hakodate City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_5", "lang": "en", "text": "Hakodate City Tram Route 5", "source": "hand"}
 - {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "en", "text": "Seikibashi Line (Okayama-Ekimae~Seikibashi)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "en", "text": "Sapporo Streetcar", "source": "hand"}
 - {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "en", "text": "Tosaden Kotsu Sambashi Line (Kochi-Ekimae)", "source": "hand"}
@@ -1588,20 +1587,20 @@
 - {"entity_type": "service", "id": "s_toyama_tram_2", "lang": "en", "text": "Toyama City Tram Route 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_3", "lang": "en", "text": "Toyama City Tram Route 3", "source": "hand"}
 - {"entity_type": "service", "id": "s_mekama", "lang": "en", "text": "Tokyu Mekama Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_1", "lang": "en", "text": "Hiroden Route 1", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_2", "lang": "en", "text": "Hiroden Route 2", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_3", "lang": "en", "text": "Hiroden Route 3", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_5", "lang": "en", "text": "Hiroden Route 5", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_6", "lang": "en", "text": "Hiroden Route 6", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_7", "lang": "en", "text": "Hiroden Route 7", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_8", "lang": "en", "text": "Hiroden Route 8", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_9", "lang": "en", "text": "Hiroden Route 9", "source": "hand"}
-- {"entity_type": "service", "id": "s_hiroden_loop", "lang": "en", "text": "Hiroden Loop Route", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_1", "lang": "en", "text": "Hiroden Line 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_2", "lang": "en", "text": "Hiroden Line 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_3", "lang": "en", "text": "Hiroden Line 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_5", "lang": "en", "text": "Hiroden Line 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_6", "lang": "en", "text": "Hiroden Line 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_7", "lang": "en", "text": "Hiroden Line 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_8", "lang": "en", "text": "Hiroden Line 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_9", "lang": "en", "text": "Hiroden Line 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_loop", "lang": "en", "text": "Hiroden Loop Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "en", "text": "Iyotetsu Route 1 (Loop Line)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "en", "text": "Iyotetsu Route 2 (Loop Line)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "en", "text": "Iyotetsu Route 3 (Matsuyama-shi Station Line)", "source": "hand"}
 - {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "en", "text": "Iyotetsu Route 5 (JR Matsuyama Station Line)", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "en", "text": "Iyotetsu Route 6 (Honmachi Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "en", "text": "Iyotetsu Route 6 (Hommachi Line)", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_1", "lang": "en", "text": "Toden Route 1", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_2", "lang": "en", "text": "Toden Route 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_3", "lang": "en", "text": "Toden Route 3", "source": "hand"}
@@ -1663,6 +1662,17 @@
 - {"entity_type": "service", "id": "s_kyoto_city_tram_20", "lang": "en", "text": "Kyoto City Tram Route 20", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "en", "text": "Kyoto City Tram Route 21", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "en", "text": "Kyoto City Tram Route 22", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_3", "lang": "en", "text": "Kyoto City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_16", "lang": "en", "text": "Kyoto City Tram Route 16", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux1", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux2", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux3", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux4", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux5", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux6", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux7", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux8", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_aux9", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 9", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_2", "lang": "en", "text": "Nagoya City Tram Route 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_3", "lang": "en", "text": "Nagoya City Tram Route 3", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_11", "lang": "en", "text": "Nagoya City Tram Route 11", "source": "hand"}
@@ -1685,26 +1695,190 @@
 - {"entity_type": "service", "id": "s_nagoya_city_tram_81", "lang": "en", "text": "Nagoya City Tram Route 81", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagoya_city_tram_82", "lang": "en", "text": "Nagoya City Tram Route 82", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_tram_1", "lang": "en", "text": "Sapporo City Tram Route 1", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_1", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 1", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_5", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 5", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_8", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 8", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_10", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 10", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_16", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 16", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_20", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 20", "source": "hand"}
-- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_25", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 25", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_1", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_5", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_8", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_10", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_16", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 16", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_20", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_25", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 25", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_15", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Route 15", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_loop", "lang": "en", "text": "Nishitetsu Fukuoka City Tram Loop Service (Kaizuka)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakodate_tram_3_old", "lang": "en", "text": "Hakodate City Tram Route 3", "source": "hand"}
 - {"entity_type": "service", "id": "s_kagoshima_tram_3_old", "lang": "en", "text": "Kagoshima City Tram Route 3", "source": "hand"}
-- {"entity_type": "service", "id": "s_ako_okayama_tenwa", "lang": "en", "text": "Akō Line (Okayama~Tenwa)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ako_aioi_okayama", "lang": "en", "text": "Ako Line (Aioi~Okayama)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakubi_okayama_yonago", "lang": "en", "text": "Hakubi Line (Okayama~Yonago)", "source": "hand"}
-- {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "en", "text": "Imbi Line (Tottori~Tsuyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "en", "text": "Inbi Line (Tottori~Tsuyama)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Aki-Kameyama)", "source": "hand"}
 - {"entity_type": "service", "id": "s_geibi_hiroshima_niimi", "lang": "en", "text": "Geibi Line (Hiroshima~Niimi)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "en", "text": "Kure Line (Hiroshima~Mihara)", "source": "hand"}
-- {"entity_type": "service", "id": "s_hitahikosan_kokura_tagawa_gotoji", "lang": "en", "text": "Hitahikosan Line (Kokura~Tagawagotōji)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "en", "text": "Hitahikosan Line (Kokura~Soeda)", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "en", "text": "Chikuhi Line (Meinohama~Nishi-Karatsu)", "source": "hand"}
 - {"entity_type": "service", "id": "s_yosan_matsuyama_uwajima", "lang": "en", "text": "Yosan Line (Matsuyama~Uwajima)", "source": "hand"}
-- {"entity_type": "service", "id": "s_yodo_wakai_uwajima", "lang": "en", "text": "Yodo Line (Wakai~Uwajima)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "en", "text": "Yodo Line (Kubokawa~Uwajima)", "source": "hand"}
 - {"entity_type": "service", "id": "s_wadamisaki", "lang": "en", "text": "Wadamisaki Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_loop_nonoji", "lang": "en", "text": "Osaka Loop Line (Sakurajima~Nishikujo)", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_4", "lang": "en", "text": "Toyama City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_5", "lang": "en", "text": "Toyama City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_6", "lang": "en", "text": "Toyama City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_11", "lang": "en", "text": "Toyama City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_12", "lang": "en", "text": "Toyama City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_phoenix_tawaramachi", "lang": "en", "text": "Phoenix Tawaramachi Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_airport_access", "lang": "en", "text": "Sendai Airport Access Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_1", "lang": "en", "text": "Osaka City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_3", "lang": "en", "text": "Osaka City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_4", "lang": "en", "text": "Osaka City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_5", "lang": "en", "text": "Osaka City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_6", "lang": "en", "text": "Osaka City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_7", "lang": "en", "text": "Osaka City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_8", "lang": "en", "text": "Osaka City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_9", "lang": "en", "text": "Osaka City Tram Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_10", "lang": "en", "text": "Osaka City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_11", "lang": "en", "text": "Osaka City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_12", "lang": "en", "text": "Osaka City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_13", "lang": "en", "text": "Osaka City Tram Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_14", "lang": "en", "text": "Osaka City Tram Route 14", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_15", "lang": "en", "text": "Osaka City Tram Route 15", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_16", "lang": "en", "text": "Osaka City Tram Route 16", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_17", "lang": "en", "text": "Osaka City Tram Route 17", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_18", "lang": "en", "text": "Osaka City Tram Route 18", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_19", "lang": "en", "text": "Osaka City Tram Route 19", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_20", "lang": "en", "text": "Osaka City Tram Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_21", "lang": "en", "text": "Osaka City Tram Route 21", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_22", "lang": "en", "text": "Osaka City Tram Route 22", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_23", "lang": "en", "text": "Osaka City Tram Route 23", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_24", "lang": "en", "text": "Osaka City Tram Route 24", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_27", "lang": "en", "text": "Osaka City Tram Route 27", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_28", "lang": "en", "text": "Osaka City Tram Route 28", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_29", "lang": "en", "text": "Osaka City Tram Route 29", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_30", "lang": "en", "text": "Osaka City Tram Route 30", "source": "hand"}
+- {"entity_type": "service", "id": "s_osaka_city_tram_31", "lang": "en", "text": "Osaka City Tram Route 31", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_1", "lang": "en", "text": "Nagoya City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_10", "lang": "en", "text": "Nagoya City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_31", "lang": "en", "text": "Nagoya City Tram Route 31", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_50", "lang": "en", "text": "Nagoya City Tram Route 50", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_52", "lang": "en", "text": "Nagoya City Tram Route 52", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_62", "lang": "en", "text": "Nagoya City Tram Route 62", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_5", "lang": "en", "text": "Nagoya City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_14", "lang": "en", "text": "Nagoya City Tram Route 14", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_32", "lang": "en", "text": "Nagoya City Tram Route 32", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_1", "lang": "en", "text": "Yokohama City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_2", "lang": "en", "text": "Yokohama City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_3", "lang": "en", "text": "Yokohama City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_4", "lang": "en", "text": "Yokohama City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_5", "lang": "en", "text": "Yokohama City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_6", "lang": "en", "text": "Yokohama City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_7", "lang": "en", "text": "Yokohama City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_8", "lang": "en", "text": "Yokohama City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_9", "lang": "en", "text": "Yokohama City Tram Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_10", "lang": "en", "text": "Yokohama City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_11", "lang": "en", "text": "Yokohama City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_12", "lang": "en", "text": "Yokohama City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_13", "lang": "en", "text": "Yokohama City Tram Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_1", "lang": "en", "text": "Kobe City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_2", "lang": "en", "text": "Kobe City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_3", "lang": "en", "text": "Kobe City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_4", "lang": "en", "text": "Kobe City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_5", "lang": "en", "text": "Kobe City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_6", "lang": "en", "text": "Kobe City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_7", "lang": "en", "text": "Kobe City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_8", "lang": "en", "text": "Kobe City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_9", "lang": "en", "text": "Kobe City Tram Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_10", "lang": "en", "text": "Kobe City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_11", "lang": "en", "text": "Kobe City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_12", "lang": "en", "text": "Kobe City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_13", "lang": "en", "text": "Kobe City Tram Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_14", "lang": "en", "text": "Kobe City Tram Route 14", "source": "hand"}
+- {"entity_type": "service", "id": "s_kobe_city_tram_15", "lang": "en", "text": "Kobe City Tram Route 15", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_2", "lang": "en", "text": "Sapporo City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_3", "lang": "en", "text": "Sapporo City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_4", "lang": "en", "text": "Sapporo City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_5", "lang": "en", "text": "Sapporo City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_6", "lang": "en", "text": "Sapporo City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_7", "lang": "en", "text": "Sapporo City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_8", "lang": "en", "text": "Sapporo City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_12", "lang": "en", "text": "Sapporo City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_1", "lang": "en", "text": "Sendai City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_2", "lang": "en", "text": "Sendai City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_3", "lang": "en", "text": "Sendai City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_4", "lang": "en", "text": "Sendai City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_5", "lang": "en", "text": "Sendai City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_6", "lang": "en", "text": "Sendai City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_7", "lang": "en", "text": "Sendai City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_8", "lang": "en", "text": "Sendai City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_9", "lang": "en", "text": "Sendai City Tram Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_10", "lang": "en", "text": "Sendai City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_11", "lang": "en", "text": "Sendai City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_12", "lang": "en", "text": "Sendai City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_13", "lang": "en", "text": "Sendai City Tram Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_14", "lang": "en", "text": "Sendai City Tram Route 14", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_15", "lang": "en", "text": "Sendai City Tram Route 15", "source": "hand"}
+- {"entity_type": "service", "id": "s_sendai_tram_17", "lang": "en", "text": "Sendai City Tram Route 17", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_1_old", "lang": "en", "text": "Hakodate City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_4_old", "lang": "en", "text": "Hakodate City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_8_old", "lang": "en", "text": "Hakodate City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_10_old", "lang": "en", "text": "Hakodate City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_20_old", "lang": "en", "text": "Hakodate City Tram Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_6_old", "lang": "en", "text": "Hakodate City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_7_old", "lang": "en", "text": "Hakodate City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_9_old", "lang": "en", "text": "Hakodate City Tram Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_11_old", "lang": "en", "text": "Hakodate City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_12_old", "lang": "en", "text": "Hakodate City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_1_old", "lang": "en", "text": "Kumamoto City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_4_old", "lang": "en", "text": "Kumamoto City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_5_old", "lang": "en", "text": "Kumamoto City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_6_old", "lang": "en", "text": "Kumamoto City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_tram_7_old", "lang": "en", "text": "Kumamoto City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_7_old", "lang": "en", "text": "Nagasaki Electric Tramway Line 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_16", "lang": "en", "text": "Yokohama City Tram Route 16", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_18", "lang": "en", "text": "Yokohama City Tram Route 18", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_23", "lang": "en", "text": "Yokohama City Tram Route 23", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_city_tram_26", "lang": "en", "text": "Yokohama City Tram Route 26", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_1", "lang": "en", "text": "Kanazawa City Line Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_2", "lang": "en", "text": "Kanazawa City Line Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_3", "lang": "en", "text": "Kanazawa City Line Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_4", "lang": "en", "text": "Kanazawa City Line Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_5", "lang": "en", "text": "Kanazawa City Line Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kanazawa_tram_6", "lang": "en", "text": "Kanazawa City Line Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_tsugaru_kaikyo_line", "lang": "en", "text": "Tsugaru-Kaikyo Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_agatsuma_takasaki_omae", "lang": "en", "text": "Agatsuma Line (Takasaki~Omae)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ryomo_takasaki_oyama", "lang": "en", "text": "Ryomo Line (Takasaki~Oyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_senzan_sendai_yamagata", "lang": "en", "text": "Senzan Line (Sendai~Yamagata)", "source": "hand"}
+- {"entity_type": "service", "id": "s_suigun_mito_koriyama", "lang": "en", "text": "Suigun Line (Mito~Koriyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_gono_higashi_noshiro_hirosaki", "lang": "en", "text": "Gono Line (Higashi-Noshiro~Hirosaki)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kashima_sawara_kashima_jingu", "lang": "en", "text": "Kashima Line (Sawara~Kashima-Jingu)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hachiko_hachioji_takasaki", "lang": "en", "text": "Hachiko Line (Hachioji~Takasaki)", "source": "hand"}
+- {"entity_type": "service", "id": "s_joetsu_takasaki_nagaoka", "lang": "en", "text": "Joetsu Line (Takasaki~Nagaoka)", "source": "hand"}
+- {"entity_type": "service", "id": "s_narita_chiba_choshi", "lang": "en", "text": "Narita Line (Chiba~Choshi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_shinonoi_shiojiri_nagano", "lang": "en", "text": "Shinonoi Line (Shiojiri~Nagano)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iiyama_nagano_echigo_kawaguchi", "lang": "en", "text": "Iiyama Line (Nagano~Echigo-Kawaguchi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hanawa_morioka_odate", "lang": "en", "text": "Hanawa Line (Morioka~Odate)", "source": "hand"}
+- {"entity_type": "service", "id": "s_karasuyama_utsunomiya_karasuyama", "lang": "en", "text": "Karasuyama Line (Utsunomiya~Karasuyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_rikuu_west_shinjo_sakata", "lang": "en", "text": "Riku-West Line (Shinjo~Sakata)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kesennuma_kogota_yanaizu", "lang": "en", "text": "Kesennuma Line (Kogota~Yanaizu)", "source": "hand"}
+- {"entity_type": "service", "id": "s_mino_akasaka", "lang": "en", "text": "Mino-Akasaka Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_gantoku_iwakuni_tokuyama", "lang": "en", "text": "Gantoku Line (Iwakuni~Tokuyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_onoda_onoda_ube_shinkawa", "lang": "en", "text": "Onoda Line (Onoda~Ube-Shinkawa)", "source": "hand"}
+- {"entity_type": "service", "id": "s_fukuen_fukuyama_miyoshi", "lang": "en", "text": "Fukuen Line (Fukuyama~Miyoshi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nanao_kanazawa_wakura_onsen", "lang": "en", "text": "Nanao Line (Kanazawa~Wakuraonsen)", "source": "hand"}
+- {"entity_type": "service", "id": "s_jrw_kuzuryu", "lang": "en", "text": "Kuzuryu Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_jrh_gakuentoshi_sapporo", "lang": "en", "text": "Gakuen-Toshi Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_chitose_sapporo_tomakomai", "lang": "en", "text": "Chitose Line (Sapporo~Tomakomai)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sekihoku_asahikawa_abashiri", "lang": "en", "text": "Sekihoku Line (Asahikawa~Abashiri)", "source": "hand"}
+- {"entity_type": "service", "id": "s_senmo_kushiro_abashiri", "lang": "en", "text": "Senmo Line (Kushiro~Abashiri)", "source": "hand"}
+- {"entity_type": "service", "id": "s_misumi_kumamoto_misumi", "lang": "en", "text": "Misumi Line (Kumamoto~Misumi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_karatsu_saga_nishi_karatsu", "lang": "en", "text": "Karatsu Line (Saga~Nishi-Karatsu)", "source": "hand"}
+- {"entity_type": "service", "id": "s_chikuhi_karatsu_imari", "lang": "en", "text": "Chikuhi Line (Karatsu~Imari)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sanyo_kokura_shimonoseki", "lang": "en", "text": "San'yo Main Line (Kokura~Shimonoseki)", "source": "hand"}
+- {"entity_type": "service", "id": "s_tokushima_tokushima_awa_ikeda", "lang": "en", "text": "Tokushima Line (Tokushima~Awa-Ikeda)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kotoden_nagao", "lang": "en", "text": "Nagao Line (Takamatsu-Chikko~Nagao)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sangi", "lang": "en", "text": "Sangi Line (Kintetsu-Tomida~Nishi-Fujiwara)", "source": "hand"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "en", "text": "Mikuni Awara Line (Fukui~Mikuniminato)", "source": "hand"}
+- {"entity_type": "service", "id": "s_tobu_isesaki_north", "lang": "en", "text": "Isesaki Line (Tobu-dobutsu-koen~Isesaki)", "source": "hand"}
+- {"entity_type": "service", "id": "s_shimanto_kuroshio", "lang": "en", "text": "Shimanto Kuroshio Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "en", "text": "Mikawa Line (Chiryu~Sanage)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "en", "text": "Mikawa Line (Chiryu~Hekinan)", "source": "hand"}
+- {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "en", "text": "Oarai Kashima Line (Mito~Kashima-Jingu)", "source": "hand"}
 - {"entity_type": "route", "id": "r_hakodate_main_line", "lang": "en", "text": "Hakodate~Asahikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_sunagawa_kami_sunagawa", "lang": "en", "text": "Sunagawa~Kami-Sunagawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_bibai_minami_bibai", "lang": "en", "text": "Bibai~Minami-Bibai", "source": "rule"}

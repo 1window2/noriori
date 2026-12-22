@@ -308,7 +308,8 @@ def _mark(owner_,kind_,x_,base_=None):
         v_[f_]=(val_,s_)
     wide_=v_.get('wide') or (base_ is not None and _colors.given(base_,'wide') and (True,base_.get('wide_src')))
     if not v_ or (set(v_)=={'wide'} and any(sec_)):return None
-    if kind_=='line' and 'color' not in v_:err('line_color_no_hex',(owner_,sec_));return None
+    # 기호는 확인했는데 노선 색을 모르는 노선은 색 없이 둔다(앱은 중립 톤). 색을 지어내지 않는다
+    if kind_=='line' and not {'color','code'}&set(v_):err('line_color_no_hex',(owner_,sec_));return None
     lo_,_,_,hi_=per4(x_.get('valid_from'),x_.get('valid_to') or 'ongoing')
     lines_={_RLINE[r_] for r_ in _SVROUTES.get(owner_,())} if kind_=='service' else {owner_}
     shape_=v_.get('shape')
@@ -318,13 +319,14 @@ def _mark(owner_,kind_,x_,base_=None):
     return (sec_,(x_.get('valid_from'),x_.get('valid_to') or 'ongoing'),_colors.hex_of(v_['color'][0]) if 'color' in v_ else None,
             v_['code'][0] if 'code' in v_ else None,_colors.shape_text(shape_[0]) if shape_ else None,int(bool(wide_)),src_)
 def _no_overlap(kind_,rows_):
-    """같은 대상·구간의 행끼리 기간이 겹치면 오류다. 그날 행이 둘이면 어느 색인지 정할 수 없다"""
+    """같은 대상·구간의 행끼리 기간이 겹치면 오류다. 그날 행이 둘이면 어느 색인지 정할 수 없다.
+    바뀐 날이 범위라 앞 행의 끝과 뒤 행의 시작이 같은 범위를 함께 쓰는 것은 겹침이 아니다(그 사이는 두 행 모두 아마)"""
     by_=collections.defaultdict(list)
     for r_ in rows_:by_[(r_[0],)+r_[1]].append(per4(*r_[2]))
     for k_,ps_ in by_.items():
         ps_.sort()
         for a_,b_ in zip(ps_,ps_[1:]):
-            if b_[0]<a_[3]:err('color_period_overlap',(kind_,k_,a_,b_))
+            if b_[0]<a_[3] and b_[:2]!=a_[2:]:err('color_period_overlap',(kind_,k_,a_,b_))
 _lc=[]
 for x_ in ovr('line_color.json')['rows']:
     if x_.get('line') not in lines:err('line_color_line',x_.get('line'));continue
@@ -344,9 +346,14 @@ for s0_ in ovr('services.json'):
     for x_ in s0_.get('marks') or []:
         m_=_mark(s0_['id'],'service',x_,base_=s0_)
         if m_:_sc.append((s0_['id'],)+m_)
+# 기호를 도입하기 전의 색 행이 계통이 생기기 전이나 끝난 뒤에만 걸치면 쓰일 날이 없다. 정의는 두고 DB에는 넣지 않는다(tools/audit_services.py K264b)
+_svspan={i_:(a_,b_) for i_,a_,b_ in db.execute('select id,valid_from_lo,valid_to_hi from service')}
+def _svlive(r_):
+    lo_,_,_,hi_=per4(*r_[2]);a_,b_=_svspan[r_[0]];return a_<hi_ and lo_<b_
+_scout=[r_[0] for r_ in _sc if not _svlive(r_)];_sc=[r_ for r_ in _sc if _svlive(r_)]
 _no_overlap('service',_sc)
 t('service_color',['service_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','wide','src'],
   [(o_,)+sec_+per_+(h_,c_,s_,w_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_ in _sc])
-print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_color_drop))
+print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이라 뺀 행',len(_scout),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_color_drop))
 _finish_db()
 db.commit();db.close()
