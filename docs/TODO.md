@@ -16,7 +16,7 @@
 
 ## 데이터
 
-- **남은 지적**: [audit9-open.csv](research/audit9-open.csv) 894행(현행 65·옛 829, 그 가운데 「Q 여러 해 범위」 403: 현행 29·옛 374). 공개 자료로 풀지 못해 범위·추정으로 둔 사실이며 동결을 막지 않는다. 영구 검사 `tools/check_open.py`(빌드 단계 `open_list`)가 미등재·없는 ID·풀린 낡은 행을 막는다.
+- **남은 지적**: [audit9-open.csv](research/audit9-open.csv) 837행(현행 57·옛 780, 그 가운데 「Q 여러 해 범위」 306: 현행 19·옛 287). 공개 자료로 풀지 못해 범위·추정으로 둔 사실이며 동결을 막지 않는다. 영구 검사 `tools/check_open.py`(빌드 단계 `open_list`)가 미등재·없는 ID·풀린 낡은 행을 막는다.
 - (선택) 「Q 여러 해 범위」 잔여 조사: 근거가 나오면 하루로 좁히고 행을 지운다. README의 Help wanted로 외부 제보를 받는다.
 - 동결 뒤 데이터를 고치면 `ids.lock`·redirect 규칙(data/README.md 「시드 동결과 ID 잠금」)과 판 올리기를 지킨다.
 
