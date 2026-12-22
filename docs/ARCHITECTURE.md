@@ -1,6 +1,6 @@
 # noriori 아키텍처 v0.13
 
-> 작성일: 2026-11-01 · 갱신: 2026-12-08 · 상태: 작업 중(10회차 머지 ff5c649f 반영, 10-2회차 진행 중). DESIGN과 함께 동결합니다 (DESIGN §17 동결). 기능과 규칙은 [DESIGN.md](DESIGN.md), 구조와 저장 스키마는 이 문서가 기준입니다. 같은 내용을 두 곳에 쓰지 않습니다. 이 문서에서 `DESIGN §x`가 아닌 `§x`는 이 문서의 절입니다(표의 「DESIGN 근거」 칸은 DESIGN의 절). 구현 판정은 감사·회귀 대조·시험이 합니다(2026-11-05까지의 추적표 spec-trace는 git 기록에 있음). 회차 색인과 결정 경위는 [research/README.md](research/README.md)에 있습니다. 변경 이력은 git 기록에 있습니다
+> 작성일: 2026-11-01 · 갱신: 2026-12-23. 데이터의 지금 상태는 [db-status.md](db-status.md)에 있습니다. 기능과 규칙은 [DESIGN.md](DESIGN.md), 구조와 저장 스키마는 이 문서가 기준입니다. 같은 내용을 두 곳에 쓰지 않습니다. 이 문서에서 `DESIGN §x`가 아닌 `§x`는 이 문서의 절입니다(표의 「DESIGN 근거」 칸은 DESIGN의 절). 구현 판정은 감사·회귀 대조·시험이 합니다(2026-11-05까지의 추적표 spec-trace는 git 기록에 있음). 회차 색인과 결정 경위는 [research/README.md](research/README.md)에 있습니다. 변경 이력은 git 기록에 있습니다
 
 ## 0. 요약
 
@@ -148,7 +148,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `/record` | 노선별 목록과 탑승 기록(휴지통 삭제, 실시간 검색·필터·정렬), 여정, 역 방문, 여러 개 선택 삭제 | 하단 탭. (+)는 검색 |
 | `/record/browse/:era/:category`, `.../:operator` | 분류 → 회사 → 노선. 각 줄에 진행률 막대 | 탭 안 (DESIGN §8.0) |
 | `/record/session` | 역 선택기. 시작점은 `recordSessionProvider`에 먼저 넣고 엶. `?back=1`이면 끝낸 뒤 부른 화면으로 돌아감. 운행 계통은 `/service/:id` | 전체 화면 |
-| `/record/:rideId` | 기록 수정, 재해석 답변. 맨 위 구간 카드를 누르면 역 선택기(`RecordSessionScreen(edit:)`)로 출발·도착역과 노선을 다시 고름(「적용」은 저장하지 않고 `DraftReady`를 돌려줌). 선택기는 고치는 기록(`EditRouteSeed.editingRideId`)을 탄 구간·머리 진행률·저장 미리 보기에서 뺌(`riddenEdgesExcludingProvider`·`unitHitsExcludingProvider`). 노선을 찾지 못한 가져오기 기록은 노선 검색(고르기 전용)부터. 한 선택기 줄에 드는 운행 계통 기록은 역 선택기로 고치고(바꾸면 운행 계통을 지움), 여러 노선에 걸친 운행 계통 기록은 계통 입력(`ServiceSessionScreen(edit:)`, 저장된 구간을 다시 골라 열고 「적용」은 운행 계통을 남기는 `DraftReady`)으로 다시 고름. 판에 없는 운행 계통·여러 노선 기록은 잠김. 구간 카드 아래 「기록 나누기」는 전체 화면 `RecordSplitScreen`(§3.4 `splitRide`), 저장하지 않은 고친 것이 있으면 막힘. 고친 것이 있으면 닫기 전에 물음 (DESIGN §2.8 J, §8.2) | `needs_input`, `partial` |
+| `/record/:rideId` | 기록 수정, 재해석 답변. 맨 위 구간 카드를 누르면 역 선택기(`RecordSessionScreen(edit:)`)로 출발·도착역과 노선을 다시 고름(「적용」은 저장하지 않고 `DraftReady`를 돌려줌). 선택기는 고치는 기록(`EditRouteSeed.editingRideId`)을 탄 구간·머리 진행률·저장 미리 보기에서 뺌(`riddenEdgesExcludingProvider`·`unitHitsExcludingProvider`). 노선을 찾지 못한 가져오기 기록은 노선 검색(고르기 전용)부터. 한 선택기 줄에 드는 운행 계통 기록은 역 선택기로 고치고(바꾸면 운행 계통을 지움), 여러 노선에 걸친 운행 계통 기록은 계통 입력(`ServiceSessionScreen(edit:)`, 저장된 구간을 다시 골라 열고 「적용」은 운행 계통을 남기는 `DraftReady`)으로 다시 고름. 판에 없는 운행 계통과, 한 기록 안에 한 선택기 줄에 들지 않는 여러 노선이 든 것(옛 기록·가져온 기록)은 잠김. 구간 카드 아래 「기록 나누기」는 전체 화면 `RecordSplitScreen`(§3.4 `splitRide`), 저장하지 않은 고친 것이 있으면 막힘. 고친 것이 있으면 닫기 전에 물음 (DESIGN §2.8 J, §8.2) | `needs_input`, `partial` |
 | `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 시트, 승하차 안내의 「기록 보기」에서 진입 |
 | `/search` | 노선·운행 계통·역 통합 검색 | 지도·기록에서 진입 |
 | `/journey` | 여러 노선 한 번에 기록 | 전체 화면 |
@@ -216,7 +216,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 
 ### 2.7 디자인 시스템
 
-`app/theme/tokens.dart` 하나에 DESIGN §7.1의 색 토큰을 둡니다. 지도 스타일(`features/map/map_style.dart`, `map_layer_ids.dart`, `map_filters.dart`)도 이 토큰에서 만듭니다. 행 높이는 글자 크기의 함수이고 최소 48dp입니다. 화면 낭독 문구는 각 화면이 `Semantics`로 붙입니다. 문구 규칙을 core 한 곳(`A11yLabel`)에 모으는 일은 미구현입니다.
+`app/theme/tokens.dart` 하나에 DESIGN §7.1의 색 토큰을 둡니다. 지도 스타일(`features/map/map_style.dart`, `map_layer_ids.dart`, `map_filters.dart`)도 이 토큰에서 만듭니다. 행 높이는 글자 크기의 함수이고 최소 48dp입니다. 화면 낭독 문구는 각 화면이 `Semantics`로 붙입니다.
 
 ## 3. 로컬 코어
 
@@ -364,9 +364,9 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 계통 칩 | 본선은 `본선`, 나머지는 `route` 이름(양 끝 역). `alias`는 CSV 변환 전용 |
 | 오늘 | 기기 시간대가 아니라 JST (DESIGN §2.2) |
 | 예정 기록 | 저장 열이 없습니다. `date_input`의 하한이 오늘보다 뒤면 예정(DESIGN §5.5). 탄 기록을 세는 `RecordQueries`의 모든 쿼리는 `required String today`를 받아 한 조건(`_riddenClause`, `ride_id NOT IN (예정 기록)`)으로 빼고 `ride` 표도 지켜봅니다. 앱은 `todayProvider`를 지켜봐 자정이 지나면 다시 구독하므로 그날이 온 예정은 저절로 탄 기록이 됩니다. 지난 예정의 확인은 설정 `planned.ack_through`(백업 대상, 병합은 늦은 날) 하나입니다 |
-| ID 정정 | 1.0.0부터. 1.0.0 전 시험판 사이에는 두지 않음 (DESIGN §2.10, 사용자 결정 2026-12-01) |
+| ID 정정 | 1.0.0부터 redirect로 (DESIGN §2.10, §4.2) |
 | 역 방문 | `visit`은 노드와 `date_input`을 저장하고 묶음과 날짜는 파생. 묶음 ID는 판마다 바뀔 수 있음 |
-| 역 이전 | 노드 기준(선로 위 km가 바뀌면 옛·새 노드 + `data/overrides/moved.json`, 높이만 바뀌면 노드 하나)은 DESIGN §2.2 「역 위치 이동」이 유일한 기준입니다 (사용자 결정, 2026-11-04). 새 판에서 역이 나뉘어 기록의 노드가 그날의 자리와 달라지면 그 기록은 날짜 모름이 됨. 1.0.0 전에는 맞추지 않음 (사용자 결정 2026-12-01) |
+| 역 이전 | 노드 기준(선로 위 km가 바뀌면 옛·새 노드 + `data/overrides/moved.json`, 높이만 바뀌면 노드 하나)은 DESIGN §2.2 「역 위치 이동」이 유일한 기준입니다 (사용자 결정, 2026-11-04). 새 판에서 역이 나뉘어 기록의 노드가 그날의 자리와 달라지면 그 기록은 날짜 모름이 됨. |
 | 범위 날짜 | 문자열이 아니라 (하한, 상한)으로 비교. 영업 기간과 겹치면 탈 수 있음 |
 | edge 번호 | `e_` 번호는 생성 순서라 앞쪽 노선의 edge 수가 바뀌면 뒤가 밀립니다 (2026-11-06: 会津線 옛 선로 3 edge가 国鉄 쪽으로 옮겨 5,142개가 3씩 밀림). 기록 원본은 역 노드라 영향이 없지만, 번호로 edge를 가리키던 `data/overrides/source_patch`(12회차에 `data/source`로 흡수)·`geometry/n05_fill.yaml`은 이전 판과 끝 역으로 대조해 옮겨야 합니다. 옮기지 않으면 km·선형 보정이 다른 edge에 붙습니다 |
 | 이설 기간 | `moved.json`은 정차 기간을 이전일에서 자르기만 하고 넓히지 않습니다. 새 노드에 이전 뒤에 생긴 노선(新潟 1958 이전, 上越新幹線 1982)이 있습니다 |
@@ -475,8 +475,8 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 |---|---|
 | 원본 폴더 | 출처마다 `data/imports/<출처>/` (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). git에 넣지 않습니다. 판, 받은 날, 해시는 `data/sources.lock`. 공개 ID 표는 원천이 아니라 추적 파일 `data/ids/id_map.json` |
 | 값의 출처 | `data/source`의 값마다 `source` 태그를 둡니다 (예: km `noritsubushi`, 좌표 `station_database`·`n02`·`n05`·`wikidata`·`hand`). 이름의 `source`는 근거이고, 나무위키 제목이 있으면 규칙과 같아도 `namuwiki` |
-| 선형 | 출처별 파일 `data/source/geometry/n02.yaml`(N02 2020·2024판, CC BY 4.0), `n02_legacy.yaml`(2005·2008·2015판, 商用可), `n05.yaml`(N05 2024판, 非商用), `osm.yaml`(ODbL 1.0). 조건은 `geometry/LICENSE.md` |
-| 선형 고르기 | edge마다 하나: N02 최신 판부터 → OSM → N05. 폐선의 OSM 경로는 N05와 대조해 받아들이고(`overrides/closed_geometry.json`), 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어지면 N05 (`data/README.md`) |
+| 선형 | 출처별 파일 `data/source/geometry/gsi.yaml`(국토지리원 RailCL, PDL 1.0), `n02.yaml`(N02 2020·2024판, CC BY 4.0), `n02_legacy.yaml`(2005·2008·2015판, 商用可), `n05.yaml`(N05 2024판, 非商用), `osm.yaml`(ODbL 1.0). 조건은 `geometry/LICENSE.md` |
+| 선형 고르기 | edge마다 하나. 현행은 RailCL이 먼저이고 대응이 맞지 않은 칸만 N02 → OSM (2026-12-14). 폐선은 N02 최신 판부터 → OSM → N05. 폐선의 OSM 경로는 N05와 대조해 받아들이고(`overrides/closed_geometry.json`), 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어지면 N05 (`data/README.md`) |
 | 배포 | N02와 N05는 `rail.pmtiles`의 `edge` 레이어에 함께 둡니다. OSM은 `rail-osm.pmtiles`에만 둡니다. `master.sqlite`, `names.sqlite`, 역의 원래 좌표에는 OSM 값을 넣지 않습니다 |
 | 출처 표시 | 앱의 데이터 출처 화면(`/settings/sources`)과 `data/NOTICE.md`에 출처와 파일별 조건 |
 | 끄기 | 출처 목록 하나에서 출처를 끄고 다시 빌드할 수 있어야 합니다. 빠진 값은 다음 출처로 채우고, 없으면 DESIGN §4.1 등급 하향 규칙을 따릅니다 (선형이 없으면 표식, 폐선의 역 목록·순서·km가 확정되지 않으면 열람 전용, 현행 노선은 열람 전용으로 내리지 않고 CI 실패). 출처 목록은 `data/sources.json`이고 `tools/lib.py`의 `source_on()`으로 읽습니다. 필수 출처를 끄면 빌드가 멈추고, 꺼진 출처의 값이 남으면 `verify.py`가 실패합니다 |
@@ -512,7 +512,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 표에 없는 새 항목이 생기면 `gen_source.py`(노드·노선·계통·사업자)나 `gen_extra.py`(열람 전용)가 멈춥니다. 동결 전에는 새 노선을 넣을 때 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 표에 없는 항목을 임시 ID(접두사 + `k` + 열쇠 해시, 열람 전용은 규칙 ID)로 낸 뒤 `tools/new_ids.py`가 영어 이름 ID를 표에 더합니다. 겹치면 회사 약칭, 노선 이름 순으로 붙이고, 그래도 겹치면 멈춥니다. 동결 뒤에는 새 ID도 `data/source`에 손으로(또는 후보를 옮겨) 넣고 `ids.lock`에 잠급니다. 동결 전 개명(`data/source/redirects/id_rename.json`, 옛 `data/overrides/id_rename.json`)은 표에 이미 들어 있고, 그 파일은 감사가 옛 ID를 옮겨 보는 데와 열람 전용 ID 재사용을 막는 데만 씁니다.
 
-**1.0.0 전 시험판(v0.x) 사이에는 ID와 기록을 맞추지 않습니다** (실제 사용자가 없음, 사용자 결정 2026-12-01). 아래는 1.0.0 동결 때부터이고, 12회차 2차 동결(판 `2026-12-16`)부터 적용 중입니다.
+아래는 1.0.0 동결 때부터의 규칙이고, 12회차 2차 동결(판 `2026-12-16`)부터 적용 중입니다.
 
 자연키 원장은 만들지 않습니다. 이름과 좌표 격자가 키이면 정정할 때 원장이 다른 역을 같은 역으로 잇거나 같은 역을 끊는데, 그 오류는 조용히 지나갑니다. 재생성 자체를 없애는 쪽이 단순합니다.
 
@@ -560,8 +560,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
 - 빌드 날짜 고정: `data/overrides/as_of.json`의 `as_of`를 오늘 대신 씁니다.
-- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 목록에 더합니다. 지금 46개:
-  `archive_branch`, `archive_line`, `archive_node_link`, `archive_stop`, `bus_section`, `closed_section`, `denominator_unit`, `edge`, `edge_attr`, `edge_km`, `edge_km_era`, `edge_km_period`, `edge_life`, `edge_one_way`, `edge_pref`, `id_redirect`, `line`, `line_dup`, `line_period`, `map_marker`, `node`, `node_move`, `node_position`, `operator`, `pack_contract`, `pack_meta`, `route`, `route_edge`, `route_link`, `route_link_carryover`, `route_link_reverse`, `route_parallel`, `route_stop`, `route_stop_carryover`, `route_stop_gap`, `route_stop_select`, `route_temp_window`, `season_off`, `season_rule`, `service`, `service_edition`, `service_part`, `service_stop`, `station_group`, `station_platform`, `stop_direction` (+ 보기 `node_public`).
+- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 선언에 더합니다. 지금 목록은 `tools/schema.py`의 표 가운데 `pack=True`인 것입니다.
   `pack_meta`와 `pack_contract`는 팩에 남기고 앱이 읽습니다(위 「팩 계약」). 팩에 넣지 않는 표(`master.sqlite`에만): `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `platform_line`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. 안 읽는 열을 빼는 일은 하지 않았습니다 (DESIGN §14.1).
 - 운행 계통 판과 정차역 (2026-11-08, 스키마 판은 2 그대로): `service_edition`(판 기간, `all_stops`), `service_part.edition`, `service_stop`. 옛 팩을 읽는 길은 스키마 4에서 없앴습니다(표가 빠진 팩은 계약 검사에서 걸림). 별칭(`data/overrides/service_aliases.json`)은 `search`에 노선·운행 계통 항목으로만 넣습니다 (DESIGN §2.7, §14.1).
 - 저장소 정리: `proto/build` 의존 제거, 시나리오 시험은 `tools/appsim.py`.
@@ -732,12 +731,12 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 ### 7.3 1.0.0 동결 점검표
 
-1.0.0부터는 사용자 기록에 저장된 ID와 백업 형식이 계약입니다(v0.x 사이에는 맞추지 않음, §4.2). 아래 4가지가 **모두** 구현되고 시험으로 확인된 뒤에만 DB·ID를 동결합니다. 9회차 점검 A23(2026-12-03)에 1~3이 미구현이었고, 12회차 Track 2 Stage 2B-1에 1~3을 구현했습니다.
+1.0.0부터는 사용자 기록에 저장된 ID와 백업 형식이 계약입니다. 아래 4가지가 **모두** 구현되고 시험으로 확인된 뒤에만 DB·ID를 동결합니다. 9회차 점검 A23(2026-12-03)에 1~3이 미구현이었고, 12회차 Track 2 Stage 2B-1에 1~3을 구현했습니다.
 
 | # | 선행 조건 | 지금 | 끝난 것으로 보는 기준 |
 |---|---|---|---|
 | 1 | `data/ids.lock` + 잠금 검사 | 있음(12회차): `data/ids.lock`, `tools/check_ids.py`(`--lock`·`--accept`), 시험 `tools/test_check_ids.py`, `all.sh`·로컬 CI 단계 | 노드·노선·계통·운행 계통·사업자·열람 전용 ID의 추가 전용 목록과 은퇴 목록을 만들고, `check_ids.py`가 삭제·재사용·지문(노드 1 km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 `all.sh`에서 실패로 잡음 (§4.2 검사 표) |
-| 2 | redirect 읽기 | 있음(12회차): 원본 `data/source/redirects/post_freeze.json` → 팩 표 `id_redirect`(팩 스키마 5) → `NetworkReader` → `Network.resolveId`·`RouteResolver`(사슬, split은 다시 고르기, tombstone은 무효, 저장 원본 불변). 시험 `redirect_test.dart`·`pack_contract_test.dart` | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
+| 2 | redirect 읽기 | 있음(12회차): 원본 `data/source/redirects/post_freeze.json` → 팩 표 `id_redirect`(팩 스키마 5에서 더함) → `NetworkReader` → `Network.resolveId`·`RouteResolver`(사슬, split은 다시 고르기, tombstone은 무효, 저장 원본 불변). 시험 `redirect_test.dart`·`pack_contract_test.dart` | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
 | 3 | 판 사이 재해석 시험 | 있음(12회차): `packages/noriori_store/test/cross_edition_test.dart` (§7 재해석 행) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
 | 4 | manifest 최소 앱 빌드 | 있음(10회차): `manifest.json`·`pack_meta`의 `min_app_build`, 앱은 자기 빌드보다 큰 값의 팩을 고르지 않고 자산 팩으로 돌아감(§3.6, §4.3). 매니페스트 안이라 서명 대상 | 내려받기(P1)에서 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로) |
 

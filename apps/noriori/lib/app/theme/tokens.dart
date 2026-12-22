@@ -13,7 +13,8 @@ final class NoticeTone {
 
 /// 색 토큰 (DESIGN §7.1). 지도 스타일 JSON도 이 값에서 만든다.
 ///
-/// 파랑과 빨강은 탄 구간과 기록 동작에만 쓴다. 녹색은 지도의 JR 탄 구간에만 쓴다. 나머지는 종이와 먹이다.
+/// 파랑과 빨강은 탄 구간과 기록 동작에만 쓴다. 녹색은 JR 구분(지도의 탄 구간·점, 기록 목록의 끝 점)에만 쓴다. 나머지는 종이와 먹이다.
+/// 경로 표시의 노선 식별 색은 토큰이 아니라 팩의 자료다(DESIGN §2.7 식별 색·노선 기호).
 @immutable
 final class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({

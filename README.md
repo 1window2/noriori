@@ -8,7 +8,7 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
 - Rides can be dated. Stations, distances, transfers and through services follow the network as it was on that day, so a ride on a line that has since closed or been renamed is recorded as it was. Transfer stations follow official operator guidance, not shared names alone.
 - Saved rides can be edited: change the departure and arrival stations, swap them with one tap, pick the through service again, or split one ride into several at any station along the route.
 - Upcoming rides can be logged up to 1 year ahead. They show as faded lines on the map, stay out of completion rates, and count as ridden from 0:00 JST on the day of travel.
-- A trip across several lines can be logged in one go. Each change of legal line has a switch for whether you actually changed trains there, and rides saved together are grouped in the ride list in travel order.
+- A trip across several lines can be logged in one go. Wherever staying on the train and changing are both possible, a switch records whether you actually changed there, and rides saved together are grouped in the ride list in travel order.
 - The ride list can be searched by line, station or stations passed through, filtered and sorted; deleted rides can be undone for 5 seconds and are kept for 30 days.
 - The map and line diagrams work offline. Pick a map style; JR (and the former JNR) and other operators are drawn in different colours, and neighbouring countries' land is drawn in a soft contrasting tone.
 - Records stay on your device and are backed up automatically to a folder you choose. No account, no ads.

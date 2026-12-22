@@ -86,7 +86,7 @@ python3 -I tools/status.py
 - 파일 안 `_근거` 사전(`stop_dates`·`renames_hand`·`old_names_fix`, 1,269행)은 10회차 W6-B(2026-12-06)에 `python3 -I tools/override_rows.py --unify`로 곁 파일에 옮겼습니다(근거 자리 하나로). `renames_hand`의 성긴 열쇠(역 단위) 글은 그 역의 행마다 함께 붙고, 맞는 행이 없는 글 21은 `docs/research/override-evidence-archive.json`에 남겼습니다. 그 뒤로 파일 안 `_근거`는 검사가 받지 않습니다(`_stamps.json`의 `inline_ok`).
 - 근거 글은 자료 이름·판·쪽·URL·revid를 적고, 연구 원자료는 「연구 원자료 audit9/provenance」처럼 상대 이름으로만 적습니다(절대 경로는 오류). 머리의 「(낮음)」「(자동 대조)」「(부분)」은 사람이 다시 볼 행이고 「근거 중간 하나」는 railforum 단독 읽기입니다.
 - 근거를 아직 못 찾은 옛 행은 `overrides/provenance/_baseline.json`(파일 → 행 열쇠)에만 남기고 줄여 갑니다. 여기 없는 행이 근거 없이 들어오거나, 목록의 행에 근거가 생겼거나 행이 없어졌는데 목록에 남았거나, 곁 파일에 보정 파일에 없는 열쇠가 있으면 검사가 멈춥니다. `hand_tables.json`은 날짜 표 9개(`LEGAL`·`STOPCLOSE`·`LINEOPEN`·`BRTDAY`·`LAST`·`SVC`·`OPENFIX`·`OPHIST`·`ARCH_CLOSE`)만 봅니다.
-- 쌓임 방지 검사(9회차 규칙 정리, 2026-12-04). 쓰이지 않는 행·겹친 행·사본 칸이 생기면 빌드가 멈춥니다. 예외 목록은 두지 않습니다.
+- 쌓임 방지 검사(9회차 규칙 정리, 2026-12-04). 쓰이지 않는 행·겹친 행·사본 칸이 생기면 빌드가 멈춥니다. 아래 검사에는 예외 목록을 두지 않습니다. 선형·도달성 등 다른 검사의 예외는 표(`geometry_exceptions`·`invariant_exceptions`·`same_stop_confirmed`·`missing_reviewed`)에 까닭과 함께 두고, 쓰이지 않는 행은 오류입니다.
   - `tools/check_override_keys.py`: `kana_evidence.json`의 근거 행은 읽기 행(`kana.json`·`kana_est.json`의 같은 열쇠)이 있어야 합니다. 읽기 행이 옮겨 가거나 없어지면 근거 행은 `docs/research/kana-evidence-archive.json`으로 옮깁니다. `wiki_insert_moves.json`에는 `moved` 칸을 적지 않습니다(이전일의 원천은 `moved.json`의 `date`).
   - `tools/compile.py`: 개업이 아닌 사건에 붙은 `hand_op`(`hand_op_not_open`), 30일 안에 재개해 「운휴 수록 기준」이 통째로 지우는 불통 기간 행(`suspended_short`: 지우거나 `short_ok`에 사유), 이음을 하나도 만들지 못한 `extend.json` 방면 행(`ext_hint_dead`), 원래 이름과 같은 `lines_ja.json`·`lines_en.json` 노선 행(`lines_ja_same`·`lines_en_same`), 노선 수명 밖의 `line_history.json` 기간 행(`line_period_dead`).
   - `tools/audit_db.py` K226: 이름·읽기 손 표(`kana.json`·`kana_est.json`·`old_names.json`·`old_names_kana.json`·`lines_kana.json`·`lines_ko.json`·`operators_ko.json`·`names_ko.json`)의 열쇠는 생성기나 컴파일이 적어도 한 번 찾아야 합니다. 생성기·컴파일이 값을 찾은 열쇠를 `data/candidates/override_read_<도구>.json`에 적고(`tools/rules.py` `Traced`), 생성을 돌린 빌드에서 한 번도 찾지 않은 열쇠를 오류로 셉니다.
@@ -216,7 +216,7 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 
 1. station_database. 같은 이름의 다른 사업자 역과 좌표가 같은 경우가 많습니다. 다른 지방의 같은 이름 역 좌표가 붙은 노드는 묶음 판정 전에 `overrides/hand_tables.json`의 `POSFIX`로 고칩니다. N05로 넣은 옛 폐선의 역은 station_database에 없거나 N05 역 점에서 1.5km 넘게 떨어지면 N05 역 점을 씁니다.
 2. Wikidata, 또는 앞뒤 역에서 km로 보간한 값 (`interpolated`).
-3. 현행 역이 자기 사업자의 N02 승강장 선분에서 300m 넘게 떨어지면 승강장 가운데. 묶음과 환승 판정이 끝난 뒤에 고칩니다. 거리로 판정하는 값이 교정 때문에 흔들리면 안 되기 때문입니다.
+3. 현행 역이 자기 사업자의 N02 승강장 선분에서 300m 넘게(2km 미만) 떨어지면 승강장 가운데. 시드를 만들 때만 돕니다. 묶음과 환승 판정이 끝난 뒤에 고칩니다. 거리로 판정하는 값이 교정 때문에 흔들리면 안 되기 때문입니다.
 4. `overrides/node_fix.json`의 `lat`, `lon`. 원천에 좌표가 없는 신호장, 연락선 분기, 옛 역입니다. `pos_src`에 출처, `pos_note`에 근거를 적습니다. 생성기가 만들지 않고 손으로 넣은 노드(`source/nodes/zz_hand.yaml`)는 node_fix가 닿지 않으므로 같은 노드의 `source/positions/zz_hand.yaml` 행에 좌표·`quality`·`source`를 적습니다(손 판독은 `hand`). node_fix의 `"kana": null`은 다른 이름에서 가져온 틀린 읽기를 지우라는 뜻이고, 그 읽기로 만든 한국어·영어 이름도 지워 일본어 표기 그대로(`ja_as_is`)가 됩니다. node_fix의 `ko`·`en`은 손 값이라 출처가 `hand`이고, 나무위키 문서를 직접 열어 일본어 역명·읽기를 맞춘 제목이면 `ko_source: namuwiki`로 그 출처를 적습니다(DESIGN §9.2, 11회차 묶음 4).
 5. `gen_geometry.py`가 옮긴 값. 보간 좌표와 지금 서지 않는 옛 역은 N02 선로 위 km 지점으로, 역 이전(`overrides/moved.json`)의 옛 역은 이전 전 N02 판의 승강장으로 옮깁니다.
 
