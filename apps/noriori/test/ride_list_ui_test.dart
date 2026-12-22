@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -154,8 +155,9 @@ void main() {
         var deleted = 0;
         await _pump(
           tester,
-          Scaffold(body: RideTile(ride: _a, stationRole: NodeRole.passed, onDelete: () => deleted++)),
+          Scaffold(body: Column(children: [RideCard(ride: _a, stationRole: NodeRole.passed, onTap: () {}, onDelete: () => deleted++)])),
           locale: locale,
+          width: 1200,
         );
         expect(tester.takeException(), isNull);
         // 첫 줄: 승하차는 꽉 찬 점, 지나감은 빈 점
@@ -166,11 +168,14 @@ void main() {
         final title = tester.getRect(_row('신주쿠'));
         expect(dot.left - title.left, lessThan(1));
         // 화면 읽기는 점을 뜻으로 읽는다
-        expect(find.bySemanticsLabel('${t.boarded(name: '신주쿠')}, ${t.passedAt(name: '하라주쿠')}'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp('^${RegExp.escape('${t.boarded(name: '신주쿠')}, ${t.passedAt(name: '하라주쿠')}, 야마노테선 · ')}')),
+          findsOneWidget,
+        );
         // 둘째 줄: 노선 · 거리 · 날짜 · 출처 · 갈아탐 · 역할. 거리는 오른쪽 끝이 아니라 노선 바로 뒤다
         final meta = find.textContaining('야마노테선 · ${t.km(km: '366.0')} · ');
         expect(meta, findsOneWidget);
-        final metaText = tester.widget<Text>(meta).data!;
+        final metaText = tester.widget<Text>(meta).textSpan!.toPlainText();
         expect(metaText, endsWith(' · ${t.sourceNoritsubushi} · ${t.transfers(n: 2)} · ${t.rolePassed}'));
         expect(tester.widget<Text>(meta).maxLines, 1);
         // 휴지통: 48dp, 차분한 색, 「삭제: 출발→도착」
@@ -624,6 +629,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(JourneyChildRow), findsNWidgets(4));
           expect(find.byType(JourneyFoot), findsOneWidget);
+          expect(tester.getSize(find.byType(JourneyFoot)).height, greaterThan(12), reason: '모서리 12dp가 발 안에 다 들어간다');
           expect(_top(child('가')), lessThan(_top(child('나'))));
           expect(_top(child('나')), lessThan(_top(child('다'))));
           expect(_top(child('다')), lessThan(_top(child('라'))));
@@ -662,6 +668,52 @@ void main() {
         if (rides.length == 2 && words.length == 1) expect(find.text(' · '), findsNothing);
       });
     }
+
+    testWidgets('둘째 줄: 다 들어갈 때만 한 줄, 아니면 이름 줄과 km·날짜 줄, 그래도 넘칠 때만 이름을 줄인다', (tester) async {
+      Future<({Rect a, Rect mid, Rect z, Rect fixed, bool cutA, bool cutZ})> look(double width) async {
+        await tester.pumpWidget(MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: const JourneyLinesLine(
+                lines: ['Alpha Main Line', 'x', 'Zulu Branch Line'],
+                middle: 'via 1',
+                fixed: '12.3 km · May 1',
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+          ),
+        ));
+        expect(tester.takeException(), isNull);
+        bool cut(String text) => tester.renderObject<RenderParagraph>(find.descendant(of: find.text(text), matching: find.byType(RichText))).didExceedMaxLines;
+        final fixed = find.textContaining('12.3 km');
+        return (
+          a: tester.getRect(find.text('Alpha Main Line')),
+          mid: tester.getRect(find.textContaining('via 1')),
+          z: tester.getRect(find.text('Zulu Branch Line')),
+          fixed: tester.getRect(fixed),
+          cutA: cut('Alpha Main Line'),
+          cutZ: cut('Zulu Branch Line'),
+        );
+      }
+
+      final wide = await look(1200);
+      expect([wide.cutA, wide.cutZ], [false, false]);
+      expect(wide.fixed.top, wide.a.top);
+      final all = wide.fixed.right;
+      // 한 줄 폭에 조금 모자라면 이름을 줄이지 않고 두 줄로
+      final split = await look(all - 8);
+      expect([split.cutA, split.cutZ], [false, false]);
+      expect(split.fixed.top, greaterThanOrEqualTo(split.a.bottom));
+      expect(split.fixed.left, split.a.left);
+      // 두 줄로도 모자라면 이름만 줄이고, 줄임표 뒤에 빈틈이 없다
+      final tight = await look(split.z.right - 60);
+      expect(tight.cutA || tight.cutZ, isTrue);
+      expect(tight.z.right, lessThanOrEqualTo(split.z.right - 60));
+      expect(tight.mid.left - tight.a.right, lessThan(1));
+      expect(tight.z.left - tight.mid.right, lessThan(1));
+    });
 
     testWidgets('검색이 일부 하위에만 맞으면 저절로 펼치고 맞은 하위를 강조, 접으면 이 검색 동안 접힌 채', (tester) async {
       final handle = tester.ensureSemantics();
@@ -820,6 +872,217 @@ void main() {
       expect((await tester.runAsync(store.allRides))!.every((r) => !r.isDeleted), isTrue);
       await tester.runAsync(db.close);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    /// 하위 줄마다 안내선 조각(위 끝, 아래 끝)과 점의 반지름. 높이는 줄 가운데가 0이다.
+    List<({List<(double, double)> lines, double? dot, double half})> guides(WidgetTester tester) => [
+          for (final row in find.byType(JourneyChildRow).evaluate())
+            () {
+              final at = find.descendant(
+                of: find.byElementPredicate((e) => e == row),
+                matching: find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter.runtimeType}' == '_GuidePainter'),
+              );
+              final size = tester.getSize(at);
+              final canvas = TestRecordingCanvas();
+              tester.widget<CustomPaint>(at).painter!.paint(canvas, size);
+              final half = size.height / 2;
+              final lines = <(double, double)>[];
+              double? dot;
+              for (final call in canvas.invocations) {
+                final args = call.invocation.positionalArguments;
+                if (call.invocation.memberName == #drawLine && (args[0] as Offset).dx == (args[1] as Offset).dx) {
+                  lines.add(((args[0] as Offset).dy - half, (args[1] as Offset).dy - half));
+                }
+                if (call.invocation.memberName == #drawCircle) dot = args[1] as double;
+              }
+              return (lines: lines, dot: dot, half: half);
+            }(),
+        ];
+
+    testWidgets('안내선은 첫 하위의 점에서 마지막 하위의 점까지만 있고, 줄 사이에 틈이 없다. 강조한 줄도 같다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]));
+      void expectRun() {
+        final rows = guides(tester);
+        expect(rows, hasLength(4));
+        // 첫 하위: 점 위에는 아무것도 없다
+        expect(rows.first.lines, [(0, rows.first.half + 1)]);
+        for (final row in rows.sublist(1, 3)) {
+          expect(row.lines, [(-row.half - 1, 0), (0, row.half + 1)]);
+        }
+        expect(rows.last.lines, [(-rows.last.half - 1, 0)]);
+      }
+
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      expectRun();
+      expect(guides(tester).map((row) => row.dot), everyElement(2.5));
+      // 첫 하위만 맞는 검색: 강조해도 점 위에는 선이 없다
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      container.read(rideQueryProvider(RideScope.home).notifier).setText('First Line');
+      await tester.pumpAndSettle();
+      expectRun();
+      expect(guides(tester).map((row) => row.dot), [3.5, 2.5, 2.5, 2.5]);
+    });
+
+    testWidgets('끊긴 자리는 그 사이만 점선이고, 첫 점 위는 그대로 비운다', (tester) async {
+      // 「나」까지 타고 「다」에서 이어진다(가운데 기록이 지워짐)
+      final gap = [bundle[1], bundle[2], bundle[0]];
+      await _pump(tester, _listHome(), overrides: _rides([...gap, _b]));
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      final rows = guides(tester);
+      expect(rows, hasLength(3));
+      expect(rows[0].lines, [(0, rows[0].half)]);
+      final dashes = rows[1].lines.where((line) => line.$2 <= 0).toList();
+      expect(dashes.length, greaterThan(2));
+      expect(dashes.first.$1, -rows[1].half);
+      expect(rows[1].lines.last, (0, rows[1].half + 1));
+      expect(rows[2].lines, [(-rows[2].half - 1, 0)]);
+    });
+
+    /// 카드 조각의 칠: 채운 색들, 테두리(모양·색·굵기)들.
+    ({List<Color> fills, List<(Rect, Color, double)> edges}) paintOf(WidgetTester tester, Finder unit) {
+      final at = find.descendant(
+        of: unit,
+        matching: find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter.runtimeType}' == '_PiecePainter'),
+      );
+      final canvas = TestRecordingCanvas();
+      tester.widget<CustomPaint>(at).painter!.paint(canvas, tester.getSize(at));
+      final fills = <Color>[];
+      final edges = <(Rect, Color, double)>[];
+      for (final call in canvas.invocations.where((call) => call.invocation.memberName == #drawRRect)) {
+        final args = call.invocation.positionalArguments;
+        final paint = args[1] as Paint;
+        paint.style == PaintingStyle.fill ? fills.add(paint.color) : edges.add(((args[0] as RRect).outerRect, paint.color, paint.strokeWidth));
+      }
+      return (fills: fills, edges: edges);
+    }
+
+    for (final brightness in Brightness.values) {
+      testWidgets('일반 줄은 채우지 않은 상자다: 화면 바탕 그대로, 겹친 끝·화살표·연필 없음, 폭·여백·테두리·글 열은 묶음과 같다 (${brightness.name})', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await _pump(tester, _listHome(), overrides: _rides([...bundle, _b, _c]));
+        final single = find.byType(RideCard);
+        expect(single, findsNWidgets(2));
+        final tokens = tester.element(single.first).tokens;
+        final flat = paintOf(tester, single.first);
+        final raised = paintOf(tester, head());
+        expect(flat.fills, isEmpty, reason: '바탕을 칠하지 않는다');
+        expect(raised.fills, everyElement(isSameColorAs(tokens.paper)));
+        expect(flat.edges, hasLength(1), reason: '겹친 카드 끝이 없다');
+        expect(raised.edges, hasLength(2), reason: '묶음만 겹친 끝이 있다');
+        final (flatRect, flatColor, flatWidth) = flat.edges.single;
+        final (raisedRect, raisedColor, raisedWidth) = raised.edges.last;
+        expect((flatRect.left, flatRect.right, flatRect.top), (raisedRect.left, raisedRect.right, raisedRect.top));
+        expect(flatColor, isSameColorAs(raisedColor));
+        expect(flatWidth, raisedWidth);
+        // 줄 안의 물감 층도 투명하다
+        for (final material in tester.widgetList<Material>(find.descendant(of: single.first, matching: find.byType(Material)))) {
+          expect(material.type == MaterialType.transparency || (material.color?.a ?? 0) == 0, isTrue);
+        }
+        expect(find.descendant(of: single, matching: find.byIcon(Icons.expand_more)), findsNothing);
+        expect(find.descendant(of: single, matching: find.byIcon(Icons.edit_outlined)), findsNothing);
+        // 물결이 둥근 상자를 따른다
+        final ink = tester.widget<InkWell>(find.descendant(of: single.first, matching: find.byType(InkWell)).first);
+        expect(ink.borderRadius, BorderRadius.circular(12));
+        // 폭과 글 열, 상자 사이 간격(선 없음)
+        expect(tester.getRect(single.first).width, tester.getRect(head()).width);
+        expect(tester.getTopLeft(_row('시부야')).dx, tester.getTopLeft(_row('가')).dx);
+        expect(find.byType(Divider), findsNothing);
+        final tops = [tester.getRect(head()), tester.getRect(single.first), tester.getRect(single.last)]..sort((a, b) => a.top.compareTo(b.top));
+        expect(tops[1].top - tops[0].bottom, journeyGap);
+        expect(tops[2].top - tops[1].bottom, journeyGap);
+        // 펼친 뒤에도 일반 줄은 그대로다
+        await tester.tap(head());
+        await tester.pumpAndSettle();
+        expect(paintOf(tester, single.first).fills, isEmpty);
+      });
+    }
+
+    for (final locale in AppLocale.values) {
+      for (final scale in const [1.0, maxTextScale]) {
+        testWidgets('일반 줄·하위 줄: 넘칠 때만 거리·날짜를 다음 줄로 내리고 줄이지 않는다 (${locale.languageCode} ×$scale)', (tester) async {
+          const long = RideSummary(
+            rideId: RideId('long'),
+            status: ResolveStatus.ok,
+            lineLabel: 'Tokyo Metro Marunouchi Line Branch',
+            fromLabel: 'Nakano-shimbashi',
+            toLabel: 'Shinjuku-sanchome',
+            lineId: 'l_pv',
+            date: '2024-12-15',
+            dateInput: '2024-12-15',
+            km10: 79,
+            createdAtMs: 40,
+            updatedAtMs: 40,
+            fromAlighted: true,
+            toAlighted: true,
+            transferCount: 2,
+            lineIds: {'l_pv'},
+          );
+          final t = locale.buildSync();
+          final km = t.record.km(km: '7.9');
+          List<RenderParagraph> texts() => [
+                for (final e in find.descendant(of: find.byType(RideCard), matching: find.byType(RichText)).evaluate())
+                  e.renderObject! as RenderParagraph,
+              ];
+          String shown(RenderParagraph p) => p.text.toPlainText().replaceAll('\u00A0', ' ');
+          await _pump(tester, _listHome(), overrides: _rides([long]), locale: locale, width: 320, scale: scale);
+          expect(tester.takeException(), isNull);
+          final rest = texts().singleWhere((p) => shown(p).startsWith('$km · '));
+          expect(rest.didExceedMaxLines, isFalse);
+          expect(shown(rest), endsWith(t.record.transfers(n: 2)));
+          // 도착역도 줄지 않고 다음 줄로 내려간다
+          final ends = texts().singleWhere((p) => shown(p).contains('Shinjuku-sanchome'));
+          expect(ends.didExceedMaxLines, isFalse);
+          expect(shown(ends), contains(' → \n'));
+          // 다 들어가는 폭에서는 전과 같은 한 줄씩이다
+          await _pump(tester, _listHome(), overrides: _rides([long]), locale: locale, width: 1400, scale: scale);
+          expect(texts().map(shown).where((s) => s.contains(km)).single, startsWith('Tokyo Metro Marunouchi Line Branch · $km · '));
+          expect(texts().map(shown).where((s) => s.contains('\n')), isEmpty);
+        });
+      }
+    }
+
+    testWidgets('하위 줄도 넘칠 때만 거리를 다음 줄로 내린다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides(bundle), width: 240, scale: maxTextScale);
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      for (final e in find.descendant(of: find.byType(JourneyChildRow), matching: find.byType(RichText)).evaluate()) {
+        final p = e.renderObject! as RenderParagraph;
+        if (p.text.toPlainText().contains('km')) expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+      }
+    });
+
+    testWidgets('일반 줄은 두 줄 그대로다: 묶음이 세 줄이어도 높이를 맞추지 않는다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), width: 500);
+      expect(find.descendant(of: find.byType(RideCard), matching: find.byType(RichText)).evaluate().where((e) => (e.widget as RichText).text.toPlainText().contains('도요코선')), hasLength(1));
+      expect(tester.getSize(find.byType(RideCard)).height, lessThan(tester.getSize(head()).height));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('일반 줄과 묶음 줄: 휴지통이 한 열, 고르는 동안 체크 상자와 글이 한 열이다', (tester) async {
+      final t = AppLocale.ko.buildSync().record;
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]));
+      double trash(String tip) => tester.getCenter(find.byTooltip(tip)).dx;
+      expect(trash(t.deleteRide(from: '시부야', to: '요코하마')), trash(t.journeyDelete(from: '가', to: '마')));
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      await tester.longPress(child('나'));
+      await tester.pumpAndSettle();
+      final boxes = {for (final box in find.byType(Checkbox).evaluate()) tester.getCenter(find.byElementPredicate((e) => e == box)).dx};
+      expect(boxes, hasLength(1), reason: '머리·하위·일반 줄');
+      final texts = {
+        for (final row in [_row('시부야'), find.descendant(of: head(), matching: _row('가')), child('가'), child('나')]) tester.getTopLeft(row).dx,
+      };
+      expect(texts, hasLength(1));
+      // 체크 상자가 점 자리에 서고 선은 상자 둘레를 비운다
+      final rows = guides(tester);
+      expect(rows.map((row) => row.dot), everyElement(isNull));
+      for (final (a, b) in rows.expand((row) => row.lines)) {
+        expect(a.abs() >= 12 && b.abs() >= 12 && a.sign == b.sign, isTrue, reason: '$a~$b');
+      }
     });
 
     testWidgets('고르기: 머리를 길게 누르면 묶음째, 하위 하나만 고르면 머리는 「일부」, 거리 정렬에서도 묶음이 선다', (tester) async {

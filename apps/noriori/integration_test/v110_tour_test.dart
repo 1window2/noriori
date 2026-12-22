@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show CameraPosition, CameraUpdate, LatLng;
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/map/controller/map_places.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/map/ui/map_legend_sheet.dart';
@@ -25,7 +28,6 @@ import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart';
 import 'package:noriori/features/record/ui/record_list_screen.dart';
-import 'package:noriori/features/record/ui/ride_tile.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori/main.dart' as app;
 import 'package:noriori_core/noriori_core.dart';
@@ -39,7 +41,7 @@ import 'package:noriori_core/noriori_core.dart';
 /// 시험용 기기에서만 돌리고, 사용자 기기 상태는 밖에서 사용자 DB 사본으로 되살린다.
 /// `--dart-define=V110_LANGS=ko,en`처럼 언어를 고를 수 있다(기본 세 언어).
 /// `--dart-define=V110_SCENES=3,4c,9a`처럼 장면을 고를 수 있다(기본 전부). 시험 기록은 장면과 무관하게 늘 넣고 되돌린다.
-/// d1~d12는 1.1.0 후보 표시 장면이다(docs/research/v1.1.0-display-impl.md §4): `V110_SCENES=d3,d4,d5`처럼 고른다.
+/// d1~d15는 1.1.0 후보 표시 장면이다(docs/research/v1.1.0-display-impl.md §4): `V110_SCENES=d3,d4,d5`처럼 고른다.
 const _langsDefine = String.fromEnvironment('V110_LANGS');
 final _langs = _langsDefine.isEmpty ? const ['ko', 'en', 'ja'] : _langsDefine.split(',');
 const _scenesDefine = String.fromEnvironment('V110_SCENES');
@@ -91,21 +93,24 @@ final class _MapDriver {
 
   final WidgetTester tester;
 
-  /// 지도 플랫폼 뷰의 그리기 객체. UiKitView 위젯 아래 잎 위젯이 들고 있다
-  RenderUiKitView get _render => tester
-      .renderObjectList(
-        find.descendant(
-          of: find.byType(UiKitView, skipOffstage: false),
-          matching: find.byWidgetPredicate((_) => true, skipOffstage: false),
-          skipOffstage: false,
-        ),
-      )
-      .whereType<RenderUiKitView>()
-      .first;
+  /// 지도 플랫폼 뷰의 그리기 객체와 뷰 번호. iOS는 [RenderUiKitView], Android는 (혼합 합성 여부와 상관없이) [PlatformViewRenderBox]다
+  (RenderBox, int) get _view {
+    for (final object in tester.renderObjectList(
+      find.descendant(
+        of: find.byType(MapHomeScreen, skipOffstage: false),
+        matching: find.byWidgetPredicate((_) => true, skipOffstage: false),
+        skipOffstage: false,
+      ),
+    )) {
+      if (object is RenderUiKitView) return (object, object.viewController.id);
+      if (object is PlatformViewRenderBox) return (object, object.controller.viewId);
+    }
+    throw StateError('지도 플랫폼 뷰가 없다');
+  }
 
-  String get _channel => 'plugins.flutter.io/maplibre_gl_${_render.viewController.id}';
+  String get _channel => 'plugins.flutter.io/maplibre_gl_${_view.$2}';
 
-  Size get size => _render.size;
+  Size get size => _view.$1.size;
 
   Future<void> move(double lat, double lon, double zoom) async {
     await MethodChannel(_channel).invokeMethod<Object?>('camera#move', <String, Object?>{
@@ -115,8 +120,10 @@ final class _MapDriver {
 
   /// 지도 가운데를 누른 것처럼 지도 플러그인이 받는 「눌림」을 보낸다. 앱이 실제 층 조회로 무엇이 눌렸는지 가린다
   void tapCenter(double lat, double lon) {
+    // Android 플러그인은 화면 자리를 물리 화소로 보낸다
+    final scale = defaultTargetPlatform == TargetPlatform.android ? tester.view.devicePixelRatio : 1.0;
     final data = const StandardMethodCodec().encodeMethodCall(
-      MethodCall('map#onMapClick', <String, Object?>{'x': size.width / 2, 'y': size.height / 2, 'lng': lon, 'lat': lat}),
+      MethodCall('map#onMapClick', <String, Object?>{'x': size.width / 2 * scale, 'y': size.height / 2 * scale, 'lng': lon, 'lat': lat}),
     );
     ui.channelBuffers.push(_channel, data, (_) {});
   }
@@ -229,13 +236,41 @@ void main() {
 
     final first = await save(kokura, shimonoseki, date, alight: [false]);
     await save(meitetsuNagoya, inuyama, daysBefore(1));
-    await save(mixed.from, mixed.to, daysBefore(2));
+    final mixedSaved = await save(mixed.from, mixed.to, daysBefore(2));
     final kokuraMoji = first.after.whereType<Ride>().firstWhere((ride) => ride.legs.first.fromNode.value == kokura);
     _check(
       '小倉→門司 기록 toAlighted=false',
       !kokuraMoji.toAlighted,
       kokuraMoji.legs.map((l) => '${l.fromNode.value}→${l.toNode.value}').join(','),
     );
+    // 목록이 비어 보이지 않게 묶음과 홀로 선 기록을 더 넣는다(4h~4m, `rich`). 가운데 기록 하나에는 메모를 달아 둔다
+    var longGroup = '';
+    // 하위가 셋인 묶음(4l·4m): 가운데를 지우거나 이음매 역으로 찾아도 남는 하위가 있어야 한다
+    final tripleGroup = mixedSaved.after.whereType<Ride>().first.journeyId?.value ?? '';
+    if (_scenes != null && (_scenes!.contains('rich') || _scenes!.any((s) => RegExp('^4[h-o]\$').hasMatch(s)))) {
+      final long = await save('n_yokohama', 'n_omiya', daysBefore(3));
+      longGroup = long.after.whereType<Ride>().first.journeyId?.value ?? '';
+      await save('n_shinjuku', 'n_tokyo', daysBefore(4));
+      await trySave('n_kyoto', 'n_osaka', daysBefore(5));
+      await trySave('n_tokyo', 'n_hakata', daysBefore(6));
+      await trySave('n_shinagawa', 'n_shinjuku', daysBefore(7));
+      await trySave('n_ueno', 'n_chiba', daysBefore(8));
+      await trySave('n_shibuya', 'n_yokohama', daysBefore(9));
+      await trySave('n_omiya', 'n_chiba', daysBefore(10));
+      await trySave('n_ueno', 'n_omiya', daysBefore(11));
+      final noted = long.after.whereType<Ride>().last;
+      made.add(await container.read(sessionProvider).records.apply(Change(before: [noted], after: [
+        noted.edited(
+          dateInput: noted.dateInput,
+          times: noted.times,
+          trainName: noted.trainName,
+          carNo: noted.carNo,
+          note: '창가 자리',
+          fromAlighted: noted.fromAlighted,
+          toAlighted: noted.toAlighted,
+        ),
+      ])));
+    }
     final planDate = DateTime.utc(
       int.parse(today.substring(0, 4)),
       int.parse(today.substring(5, 7)),
@@ -293,6 +328,17 @@ void main() {
       if (expand && byKey('choice-mini').evaluate().isNotEmpty) await tapKey('choice-mini');
     }
 
+    /// 누르고 흐려지는 도중(220 ms의 절반쯤)과 다 바뀐 뒤를 찍는다. 밖에서 찍을 시간이 나게 도중에는 움직임을 40배 늦춘다
+    Future<void> shotFading(Finder target, String name) async {
+      await tester.ensureVisible(target);
+      await _pumpFor(tester, const Duration(milliseconds: 300));
+      timeDilation = 40;
+      await tester.tap(target);
+      await _shot(tester, '${name}_mid', before: const Duration(milliseconds: 3600));
+      timeDilation = 1;
+      await _shot(tester, '${name}_settled');
+    }
+
     Future<void> closeSheet() async {
       if (byKey('choice-done').evaluate().isNotEmpty) {
         await tapKey('choice-done');
@@ -307,6 +353,18 @@ void main() {
       for (var i = 0; i < display.choices.length; i++) {
         final tile = find.descendant(of: byKey('choice-tile-$i'), matching: find.byType(JourneyChoiceTile));
         if (tile.evaluate().isNotEmpty && tester.widget<JourneyChoiceTile>(tile).selected) return i;
+      }
+      return null;
+    }
+
+    /// 1번 후보에서 누르면 후보 밖 조합이 되는 갈래 가운데 엔진 검증을 통과하는(통과하지 못하는) 첫 갈래
+    int? comboBranch(JourneyDisplay display, {required bool passes}) {
+      final query = display.query;
+      for (final b in display.tree.branches) {
+        final tap = display.tree.tap(0, b.id);
+        if (tap is! RouteTapCombo) continue;
+        final check = verifyJourneyCombo(network, query.from, query.to, tap.steps, first: display.first!, date: DateSpan.parse(date));
+        if (check.ok == passes) return b.id;
       }
       return null;
     }
@@ -328,15 +386,22 @@ void main() {
     }
 
     /// 목록의 첫 층 줄: 이어 탄 기록의 묶음 줄이거나 홀로 선 기록 줄
-    final rideUnits = find.byWidgetPredicate((w) => w is JourneyHead || w is RideTile);
+    final rideUnits = find.byWidgetPredicate((w) => w is JourneyHead || w is RideCard);
 
     Future<void> showRides(RideSort sort) async {
       router.go('/record');
       container.read(recordViewProvider.notifier).set(RecordView.rides);
       container.read(rideQueryProvider(RideScope.home).notifier).setSort(sort);
+      // 앞 차례의 줄이 아직 떠 있을 수 있다. 새 차례가 자리 잡은 뒤에 돌려준다(곧 바뀔 줄을 누르면 누름이 끊긴다)
+      await _pumpFor(tester, const Duration(milliseconds: 800));
       await _wait(tester, () => rideUnits.evaluate().isNotEmpty);
     }
 
+    // d4에서 새로 생긴 조합 후보. 화면을 닫으면 사라지므로 d6의 저장 왕복이 쓸 값을 쥐어 둔다
+    ChoiceView? combined;
+
+    // 앞 순회가 중간에 끊겼어도 밝은 화면에서 시작한다
+    await container.read(themeChoiceProvider.notifier).set(ThemeChoice.system);
     for (final lang in _langs) {
       final locale = AppLocale.values.firstWhere((l) => l.languageCode == lang);
       await container.read(languageProvider.notifier).set(locale);
@@ -348,7 +413,7 @@ void main() {
         await openJourney(kokura, shimonoseki);
         final switches = tester.widgetList<Switch>(find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)));
         _check('$lang 1 門司 스위치 켜짐', switches.length == 1 && switches.single.value, '스위치 ${switches.length}개');
-        _check('$lang 1 직통 가능 표시', find.text(t.journey.boundaryThrough).evaluate().isNotEmpty);
+        _check('$lang 1 직통 가능 표시', find.text(noWidow(t.journey.boundaryThrough)).evaluate().isNotEmpty);
         await _shot(tester, '${lang}_01_journey_kokura_shimonoseki');
         await closeJourney();
       }
@@ -369,7 +434,7 @@ void main() {
       if (_want('3')) {
         await openJourney(mixed.from, mixed.to);
         final mixedSwitches = find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)).evaluate().length;
-        _check('$lang 3 섞임', mixedSwitches > 0 && find.text(t.journey.boundaryTransfer).evaluate().isNotEmpty, '스위치 $mixedSwitches개');
+        _check('$lang 3 섞임', mixedSwitches > 0 && [t.journey.boundaryTransfer, t.journey.walkTransfer].any((s) => find.text(s).evaluate().isNotEmpty), '스위치 $mixedSwitches개');
         final doubled = [
           for (final text in tester.widgetList<Text>(find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Text))))
             if (text.data case final data? when RegExp(r'^(.+) → \1$').hasMatch(data)) data,
@@ -421,8 +486,8 @@ void main() {
         await closeJourney();
       }
 
-      // d3~d5. 横浜→大宮 경로 그림: 노드 침범 없음, 갈래 누름(해제·다른 후보·조합 성공·조합 실패)
-      if (_want('d3') || _want('d4') || _want('d5')) {
+      // d3·d4. 横浜→大宮 경로 그림: 노드 침범 없음, 갈래 누름(해제·다른 후보·조합 성공)
+      if (_want('d3') || _want('d4') || _want('d6')) {
         await openJourney(yokohama, omiya);
         final display = await displayOf(yokohama, omiya);
         final tree = display?.tree;
@@ -430,57 +495,113 @@ void main() {
             '갈래 ${tree?.branches.length} 침범 ${tree?.intrusions.length}');
         await openSheet(expand: true);
         await _shot(tester, '${lang}_d3_yokohama_omiya_figure');
-        if (display != null && tree != null && (_want('d4') || _want('d5'))) {
+        if (display != null && tree != null && _want('d3')) {
+          // 다른 후보의 갈래를 눌러 흐려지는 도중과 뒤: 노드 안에 선이 비치지 않아야 한다
+          final other = tree.branches.where((b) => tree.tap(0, b.id) is RouteTapCandidate).firstOrNull;
+          if (other != null) {
+            await shotFading(byKey('figure-hit-${other.id}').first, '${lang}_d3b_fading');
+            await tapKey('choice-tile-0');
+          }
+        }
+        if (display != null && tree != null && (_want('d4') || _want('d6'))) {
           // 지금 경로(1번)의 갈래를 다시 누름 → 해제
           final mine = tree.paths.first.first;
           await tapKey('figure-hit-$mine');
           _check('$lang d4 다시 누르면 해제', byKey('choice-none').evaluate().isNotEmpty);
           await _shot(tester, '${lang}_d4a_cleared');
           await tapKey('choice-tile-0');
-          // 후보 밖 조합: 엔진으로 통과·실패할 갈래를 미리 가린다
-          final first = display.first!;
-          int? pass;
-          int? failBranch;
-          for (final b in tree.branches) {
-            final tap = tree.tap(0, b.id);
-            if (tap is! RouteTapCombo) continue;
-            final check = verifyJourneyCombo(network, yokohama, omiya, tap.steps, first: first, date: DateSpan.parse(date));
-            if (check.journey != null) {
-              pass ??= b.id;
-            } else {
-              failBranch ??= b.id;
-            }
-          }
-          _check('$lang d4 조합 갈래 있음', pass != null || failBranch != null, '통과 $pass 실패 $failBranch');
-          if (pass != null && _want('d4')) {
+          final pass = comboBranch(display, passes: true);
+          _check('$lang d4 조합 갈래 있음', pass != null);
+          if (pass != null) {
             final before = display.choices.length;
             await tapKey('figure-hit-$pass');
             await _wait(tester, () => byKey('choice-pending').evaluate().isEmpty);
             await _pumpFor(tester, const Duration(milliseconds: 800));
             final after = container.read(journeyDisplayProvider(queryOf(yokohama, omiya))).value;
             _check('$lang d4 조합 후보가 끝에 생김', (after?.choices.length ?? 0) == before + 1 && after?.choices.last.combined == true);
+            _check('$lang d4 조합 후보가 골라지고 화면에 보임', after != null && currentOf(after) == after.choices.length - 1);
+            combined = after?.choices.where((c) => c.combined).firstOrNull;
             await _shot(tester, '${lang}_d4b_combo_added');
             await tapKey('choice-tile-0');
-          }
-          if (failBranch != null && _want('d5')) {
-            await tapKey('figure-hit-$failBranch');
-            await _wait(tester, () => byKey('choice-pending').evaluate().isEmpty);
-            await _pumpFor(tester, const Duration(milliseconds: 800));
-            final now = container.read(journeyDisplayProvider(queryOf(yokohama, omiya))).value;
-            final at = now == null ? null : currentOf(now);
-            _check('$lang d5 실패하면 그 갈래를 품은 후보로',
-                at != null && now!.tree.paths[at].contains(failBranch) && byKey('choice-notice').evaluate().isNotEmpty, '후보 $at');
-            await _shot(tester, '${lang}_d5_combo_fallback');
           }
         }
         await closeSheet();
         await closeJourney();
       }
 
+      // d5. 新宿→東京: 우회가 길어 조합이 거절되는 갈래를 누르면 그 갈래를 품은 후보로 가고 함께 바뀐 구간을 알린다
+      if (_want('d5')) {
+        await openJourney(shinjuku, tokyo);
+        final display = await displayOf(shinjuku, tokyo);
+        final branch = display == null ? null : comboBranch(display, passes: false);
+        _check('$lang d5 거절될 조합 갈래 있음', branch != null);
+        if (branch != null) {
+          await openSheet(expand: true);
+          await tapKey('choice-tile-0');
+          await tapKey('figure-hit-$branch');
+          await _wait(tester, () => byKey('choice-pending').evaluate().isEmpty);
+          await _pumpFor(tester, const Duration(milliseconds: 800));
+          final now = container.read(journeyDisplayProvider(queryOf(shinjuku, tokyo))).value;
+          final at = now == null ? null : currentOf(now);
+          _check('$lang d5 실패하면 그 갈래를 품은 후보로',
+              at != null && now!.tree.paths[at].contains(branch) && byKey('choice-notice').evaluate().isNotEmpty, '후보 $at');
+          await _shot(tester, '${lang}_d5_combo_fallback', before: const Duration(milliseconds: 300));
+          await closeSheet();
+        }
+        await closeJourney();
+      }
+
+      // d13. 갈래가 많은 경로 그림: 上野→千葉(秋葉原가 한 노드), 大宮→名古屋(피할 수 없는 교차 하나), 新宿→東京. d14는 어두운 테마(横浜→大宮도),
+      // d15는 320dp 폭·큰 글자
+      Future<void> figures(String scene, List<(String, String, String)> trips, {bool fading = true}) async {
+        for (final (name, from, to) in trips) {
+          await openJourney(from, to);
+          final display = await displayOf(from, to);
+          final tree = display?.tree;
+          await openSheet(expand: true);
+          await _shot(tester, '${lang}_${scene}_${name}_1');
+          final stations = [for (final band in tree?.bands ?? const <List<RouteJunction>>[]) for (final j in band) j.group];
+          _check('$lang $scene $name 한 역 한 노드, 남의 노드 뒤를 지나는 막대 없음',
+              tree != null && stations.toSet().length == stations.length && tree.intrusions.isEmpty, '갈래 ${tree?.branches.length} 교차 ${tree?.crossings.length}');
+          final others = tree?.branches.where((b) => tree.tap(0, b.id) is RouteTapCandidate).toList() ?? const <RouteBranch>[];
+          _check('$lang $scene $name 다른 후보의 갈래', others.isNotEmpty);
+          if (others.isNotEmpty && fading) await shotFading(byKey('figure-hit-${others.first.id}').first, '${lang}_${scene}_${name}_2');
+          for (var i = fading ? 2 : 1; i < (display?.choices.length ?? 0); i++) {
+            await tapKey('choice-tile-$i');
+            await tester.ensureVisible(byKey('choice-figure').first);
+            await _shot(tester, '${lang}_${scene}_${name}_${i + 1}c', before: const Duration(milliseconds: 500));
+          }
+          await closeSheet();
+          await closeJourney();
+        }
+      }
+
+      const figureTrips = [('ueno_chiba', ueno, 'n_chiba'), ('omiya_nagoya', omiya, 'n_nagoya'), ('shinjuku_tokyo', shinjuku, tokyo)];
+      if (_want('d13')) await figures('d13', figureTrips);
+      if (_want('d14')) {
+        await container.read(themeChoiceProvider.notifier).set(ThemeChoice.dark);
+        await _pumpFor(tester, const Duration(seconds: 1));
+        await figures('d14', [...figureTrips, ('yokohama_omiya', yokohama, omiya)]);
+        await container.read(themeChoiceProvider.notifier).set(ThemeChoice.system);
+        await _pumpFor(tester, const Duration(seconds: 1));
+      }
+
+      /// 폭 320dp·큰 글자(시스템 2.0, 앱 상한 1.4)로 [body]를 돈다. 화소는 그대로 두고 배율만 바꾼다
+      Future<void> narrow(Future<void> Function() body) async {
+        tester.view.devicePixelRatio = tester.view.physicalSize.width / 320;
+        tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+        await _pumpFor(tester, const Duration(milliseconds: 800));
+        await body();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        tester.view.resetDevicePixelRatio();
+        await _pumpFor(tester, const Duration(milliseconds: 800));
+      }
+
+      if (_want('d15')) await narrow(() => figures('d15', figureTrips, fading: false));
+
       // d6. 조합 경로를 저장하면 기록 구간이 고른 경로와 칸 단위로 같다(저장 왕복)
       if (_want('d6')) {
-        final display = container.read(journeyDisplayProvider(queryOf(yokohama, omiya))).value;
-        final combo = display?.choices.where((c) => c.combined).firstOrNull;
+        final combo = combined;
         if (combo != null) {
           final change = await commands.save(combo.journey,
               title: 'd6', date: date, alight: [for (final call in combo.calls) call.toggle ? true : call.defaultAlighted]);
@@ -492,7 +613,7 @@ void main() {
           final want = [for (final leg in combo.journey.legs) '${leg.routeId}:${leg.from}>${leg.to}'].join(',');
           _check('$lang d6 조합 저장 왕복', saved == want, '$saved / $want');
         } else {
-          _check('$lang d6 조합 저장 왕복', false, '조합 후보 없음(d4를 함께 돌림)');
+          _check('$lang d6 조합 저장 왕복', false, 'd4에서 조합 후보가 생기지 않음');
         }
       }
 
@@ -524,7 +645,7 @@ void main() {
         await openJourney(tokyo, ueno);
         final display = await displayOf(tokyo, ueno);
         final names = container.read(serviceNamesProvider).value ?? const <String, String>{};
-        final keihin = RegExp('Keihin|京浜東北|게이힌');
+        final keihin = RegExp('Keihin|京浜東北|케이힌');
         final switchesBefore = [
           for (final w in tester.widgetList<Switch>(find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)))) w.value,
         ];
@@ -617,6 +738,144 @@ void main() {
         await _shot(tester, '${lang}_04g_journey_edit_sheet');
         await closeSheet();
         router.pop();
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+      }
+
+      // 4h. 하위 기록 수정: 안쪽 끝과 날짜가 잠긴 화면. 4i. 전체 수정에서 경계를 바꾼 뒤 저장과 되돌리기 알림
+      Finder head(IconData icon) => find.descendant(of: find.byType(JourneyHead).first, matching: find.byIcon(icon));
+      if (_want('4h')) {
+        unawaited(router.push('/record/${kokuraMoji.rideId.value}'));
+        await _wait(tester, () => byKey('edit-journey-open').evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_04h_child_edit');
+        router.pop();
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+      }
+      if (_want('4i')) {
+        await showRides(const RideSort());
+        await tester.tap(head(Icons.edit_outlined));
+        await _wait(tester, () => byKey('journey-edit-save').evaluate().isNotEmpty);
+        await _pumpFor(tester, const Duration(seconds: 1));
+        final toggles = find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch));
+        if (toggles.evaluate().isNotEmpty) {
+          await tester.ensureVisible(toggles.first);
+          await tester.tap(toggles.first);
+          await _shot(tester, '${lang}_04i1_edit_changed');
+          await tester.tap(byKey('journey-edit-save'));
+          await _pumpFor(tester, const Duration(milliseconds: 500));
+          await _shot(tester, '${lang}_04i2_edit_saved_undo', before: const Duration(milliseconds: 300));
+          _check('$lang 4i 저장 알림의 되돌리기', find.byType(SnackBarAction).evaluate().isNotEmpty);
+          await tester.tap(find.byType(SnackBarAction).first);
+          await _pumpFor(tester, const Duration(milliseconds: 800));
+        } else {
+          _check('$lang 4i 경계 스위치', false);
+        }
+      }
+      // 4j. 긴 묶음(横浜→大宮)의 경로를 다른 후보로 바꿔 저장: 메모가 있는 기록이 지워지거나 옮겨지면 먼저 묻는다
+      if (_want('4j') && longGroup.isNotEmpty) {
+        unawaited(router.push('/record/journey/$longGroup'));
+        await _wait(tester, () => byKey('journey-edit-save').evaluate().isNotEmpty);
+        await _pumpFor(tester, const Duration(seconds: 2));
+        await _shot(tester, '${lang}_04j1_edit_long');
+        await openSheet(expand: true);
+        final other = byKey('choice-tile-3').evaluate().isNotEmpty ? 'choice-tile-3' : 'choice-tile-1';
+        if (byKey(other).evaluate().isNotEmpty) await tapKey(other);
+        await _shot(tester, '${lang}_04j2_edit_other_route_sheet');
+        await closeSheet();
+        await _shot(tester, '${lang}_04j3_edit_other_route');
+        await tester.tap(byKey('journey-edit-save'));
+        await _pumpFor(tester, const Duration(seconds: 1));
+        final asked = find.byType(AlertDialog).evaluate().isNotEmpty;
+        _check('$lang 4j 메모가 걸리면 확인 창', asked);
+        await _shot(tester, '${lang}_04j4_edit_confirm');
+        if (asked) {
+          Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+          await _pumpFor(tester, const Duration(milliseconds: 600));
+        }
+        router.go('/record');
+        await _pumpFor(tester, const Duration(milliseconds: 800));
+      }
+      // 4k. 묶음 삭제와 되돌리기 알림. 4l. 가운데 기록만 지워 끊긴 묶음의 「확인 필요」
+      if (_want('4k')) {
+        await showRides(const RideSort());
+        await tester.tap(head(Icons.delete_outline));
+        await _pumpFor(tester, const Duration(milliseconds: 500));
+        await _shot(tester, '${lang}_04k_group_deleted', before: const Duration(milliseconds: 300));
+        await tester.tap(find.byType(SnackBarAction).first);
+        await _pumpFor(tester, const Duration(milliseconds: 800));
+      }
+      if (_want('4l') && tripleGroup.isNotEmpty) {
+        final members = await container.read(journeyMembersProvider(tripleGroup).future);
+        if (members.length >= 3) {
+          final cut = await container.read(recordCommandsProvider).deleteAll([members[1].rideId]);
+          await showRides(const RideSort());
+          await _pumpFor(tester, const Duration(milliseconds: 600));
+          await _shot(tester, '${lang}_04l_group_gap');
+          if (cut != null) await container.read(recordCommandsProvider).undo(cut);
+        } else {
+          _check('$lang 4l 하위 3건 이상', false, '${members.length}건');
+        }
+      }
+      // 4m. 연결 역으로 찾기: 앞뒤 두 기록 모두 강조
+      if (_want('4m') && tripleGroup.isNotEmpty) {
+        final members = await container.read(journeyMembersProvider(tripleGroup).future);
+        await showRides(const RideSort());
+        final query = container.read(rideQueryProvider(RideScope.home).notifier);
+        final joint = members.first.legs.last.toNode.value;
+        query.setText(await container.read(stationNameProvider)(joint) ?? joint);
+        await _wait(tester, () => find.byType(JourneyChildRow).evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_04m_search_joint_station');
+        query.setText('');
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+      }
+
+      // 4n. 섞인 목록: 일반, 펼친 묶음, 일반, 접힌 묶음, 일반(밝음·어두움·고르는 중). 4o. 같은 것을 320dp 폭·큰 글자로
+      if (_want('4n') || _want('4o')) {
+        // 첫 계통에 따라 같은 역의 다른 노드로 저장될 수 있어 역 묶음으로 견준다
+        final groups = container.read(networkProvider).data.nodeGroups;
+        bool same(String? a, String b) => a != null && (groups[a] ?? a) == (groups[b] ?? b);
+        Finder unitOf(String from, String to) => find.byWidgetPredicate((w) => switch (w) {
+              JourneyHead(:final unit) => same(unit.journey.first.fromNode, from) && same(unit.journey.last.toNode, to),
+              RideCard(:final ride) => same(ride.fromNode, from) && same(ride.toNode, to),
+              _ => false,
+            });
+        final list = find.descendant(of: find.byType(RecordListScreen), matching: find.byType(Scrollable)).last;
+        Future<void> place() async {
+          await showRides(const RideSort());
+          final top = unitOf('n_shinagawa', shinjuku);
+          await tester.scrollUntilVisible(top, 120, scrollable: list);
+          await Scrollable.ensureVisible(tester.element(top), alignment: 0.02);
+          await _pumpFor(tester, const Duration(milliseconds: 400));
+          if (find.byType(JourneyChildRow).evaluate().isEmpty) await tester.tap(unitOf(ueno, 'n_chiba'));
+          await _pumpFor(tester, const Duration(milliseconds: 600));
+        }
+
+        if (_want('4n')) {
+          await place();
+          _check('$lang 4n 일반·펼친 묶음·일반·접힌 묶음이 한 화면',
+              find.byType(RideCard).evaluate().length >= 2 && find.byType(JourneyChildRow).evaluate().length >= 2 && find.byType(JourneyHead).evaluate().length >= 2,
+              '일반 ${find.byType(RideCard).evaluate().length} 머리 ${find.byType(JourneyHead).evaluate().length} 하위 ${find.byType(JourneyChildRow).evaluate().length}');
+          await _shot(tester, '${lang}_04n1_mixed_light');
+          await tester.longPress(unitOf('n_shinagawa', shinjuku));
+          await _pumpFor(tester, const Duration(milliseconds: 600));
+          await _shot(tester, '${lang}_04n2_mixed_picking');
+          await tester.tap(find.byIcon(Icons.close).first);
+          await container.read(themeChoiceProvider.notifier).set(ThemeChoice.dark);
+          await _pumpFor(tester, const Duration(seconds: 1));
+          await _shot(tester, '${lang}_04n3_mixed_dark');
+          await container.read(themeChoiceProvider.notifier).set(ThemeChoice.system);
+          await _pumpFor(tester, const Duration(seconds: 1));
+        }
+        if (_want('4o')) {
+          await narrow(() async {
+            await place();
+            await _shot(tester, '${lang}_04o_mixed_320_bigtext');
+          });
+        }
+        if (find.byType(JourneyChildRow).evaluate().isNotEmpty) {
+          await tester.ensureVisible(unitOf(ueno, 'n_chiba'));
+          await tester.tap(unitOf(ueno, 'n_chiba'));
+        }
+        await tester.drag(list, const Offset(0, 4000));
         await _pumpFor(tester, const Duration(milliseconds: 600));
       }
 

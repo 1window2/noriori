@@ -15,7 +15,6 @@ import '../controller/trip_controller.dart';
 import 'journey_rows.dart';
 import 'planned_banner.dart';
 import 'ride_query_bar.dart';
-import 'ride_tile.dart';
 import 'trip_screens.dart';
 import '../../../app/widgets/notice_snack.dart';
 import 'record_layout.dart';
@@ -282,20 +281,18 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
         Expanded(
           child: ListView.builder(
             key: _listKey,
-            padding: EdgeInsets.only(top: items.isNotEmpty && items.first.kind == _Kind.head ? journeyGap : 0, bottom: _bottom),
+            padding: EdgeInsets.only(top: items.isEmpty ? 0 : journeyGap, bottom: _bottom),
             itemCount: items.length,
             itemBuilder: (context, index) {
               final item = items[index];
-              final next = index + 1 < items.length ? items[index + 1].kind : null;
               final row = _row(found, item, picking, index == firstHit ? _firstHit : null);
-              // 구분: 일반 줄끼리는 전폭 구분선, 덩어리(접힌 머리·발)와 그 앞뒤는 선 없이 간격 8dp (§2.2)
-              final after = switch ((item.kind, next)) {
-                (_Kind.single, _Kind.single) => const Divider(height: 1),
-                (_Kind.single, _Kind.head) => const SizedBox(height: journeyGap),
-                (_Kind.head, _) when item.child == 0 && next != null => const SizedBox(height: journeyGap),
-                (_Kind.foot, final _?) => const SizedBox(height: journeyGap),
-                _ => null,
+              // 상자(일반 줄·접힌 묶음·펼친 묶음의 발) 사이는 선 없이 간격 8dp다. 펼친 묶음 안의 조각은 붙는다 (§2.2)
+              final closes = switch (item.kind) {
+                _Kind.single || _Kind.foot => true,
+                _Kind.head => item.child == 0,
+                _Kind.child => false,
               };
+              final after = closes && index + 1 < items.length ? const SizedBox(height: journeyGap) : null;
               final key = switch (item.kind) {
                 _Kind.single => ValueKey(('r', (item.unit as SingleUnit).ride.rideId.value)),
                 _Kind.head => ValueKey(('j', (item.unit as JourneyUnit).key.value)),
@@ -326,34 +323,15 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
     switch (item.kind) {
       case _Kind.single:
         final ride = (item.unit as SingleUnit).ride;
-        // 화면 읽기에 누를 수 있는 줄(버튼)로 읽힌다. 고르기 칸·길게 누르기 동작은 그대로 남긴다 (13회차 재검증)
-        return Semantics(
-          container: true,
-          button: true,
-          child: InkWell(
-            onTap: picking ? () => _flip(ride.rideId) : () => context.push('/record/${ride.rideId.value}'),
-            onLongPress: () => _flip(ride.rideId),
-            child: Row(
-              children: [
-                if (picking)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Checkbox(
-                      value: _picked.contains(ride.rideId),
-                      onChanged: (_) => _flip(ride.rideId),
-                    ),
-                  ),
-                Expanded(
-                  child: RideTile(
-                    ride: ride,
-                    stationRole: found.roles[ride.rideId],
-                    // 고르는 동안에는 줄마다의 휴지통을 숨긴다. 위 줄의 「삭제」가 한꺼번에 지운다
-                    onDelete: picking ? null : () => _delete(ride),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        return RideCard(
+          ride: ride,
+          stationRole: found.roles[ride.rideId],
+          onTap: () => context.push('/record/${ride.rideId.value}'),
+          onLongPress: () => _flip(ride.rideId),
+          // 고르는 동안에는 줄마다의 휴지통을 숨긴다. 위 줄의 「삭제」가 한꺼번에 지운다
+          onDelete: () => _delete(ride),
+          picked: picking ? _picked.contains(ride.rideId) : null,
+          onPick: () => _flip(ride.rideId),
         );
       case _Kind.head:
         final unit = item.unit as JourneyUnit;
