@@ -312,13 +312,15 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       return;
     }
     if (!mounted) return;
-    final change = await commands.deleteAll([for (final ride in members) ride.rideId]);
-    if (!mounted) return;
-    setState(() => _touched = false);
-    navigator.pop();
-    if (change != null) {
-      showUndoSnack(messenger, message: t.journeyDeleted(n: members.length), undoLabel: t.undo, onUndo: () => commands.undo(change));
-    }
+    await guarded(() async {
+      final change = await commands.deleteAll([for (final ride in members) ride.rideId]);
+      if (!mounted) return;
+      setState(() => _touched = false);
+      navigator.pop();
+      if (change != null) {
+        showUndoSnack(messenger, message: t.journeyDeleted(n: members.length), undoLabel: t.undo, onUndo: () => commands.undo(change));
+      }
+    }, failed: context.t.session.saveFailed);
   }
 
   /// 고친 것이 있는데 닫으려 하면 묻는다.

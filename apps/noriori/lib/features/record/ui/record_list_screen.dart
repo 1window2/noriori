@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/confirm_delete.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/lead_trail_row.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -37,7 +38,7 @@ class RecordListScreen extends ConsumerStatefulWidget {
   ConsumerState<RecordListScreen> createState() => _RecordListScreenState();
 }
 
-class _RecordListScreenState extends ConsumerState<RecordListScreen> {
+class _RecordListScreenState extends ConsumerState<RecordListScreen> with GuardedWrite {
   final _picked = <RideId>{};
 
   void _offerUndo(ScaffoldMessengerState messenger, Change change, {String? message}) {
@@ -57,8 +58,10 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
       return;
     }
     if (!mounted) return;
-    final change = await ref.read(recordCommandsProvider).delete(ride.rideId);
-    if (change != null && mounted) _offerUndo(messenger, change);
+    await guarded(() async {
+      final change = await ref.read(recordCommandsProvider).delete(ride.rideId);
+      if (change != null && mounted) _offerUndo(messenger, change);
+    }, failed: t.session.saveFailed);
   }
 
   Future<void> _deletePicked(List<RideListUnit> units) async {
@@ -68,10 +71,12 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
     if (!await confirmDelete(context, title: t.confirmDelete.rides(n: gone.length), lines: [t.deleted.keep(days: restoreDays)])) return;
     if (!mounted) return;
     final gap = _breaksJourney(units, gone);
-    final change = await ref.read(recordCommandsProvider).deleteAll(gone);
-    if (!mounted) return;
-    setState(_picked.clear);
-    if (change != null) _offerUndo(messenger, change, message: gap ? context.t.record.journeyGapDeleted : null);
+    await guarded(() async {
+      final change = await ref.read(recordCommandsProvider).deleteAll(gone);
+      if (!mounted) return;
+      setState(_picked.clear);
+      if (change != null) _offerUndo(messenger, change, message: gap ? context.t.record.journeyGapDeleted : null);
+    }, failed: t.session.saveFailed);
   }
 
   /// 묶음째 지운다. 누른 때의 하위만 지운다 (§5.4).
@@ -87,8 +92,10 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
       return;
     }
     if (!mounted) return;
-    final change = await ref.read(recordCommandsProvider).deleteAll([for (final ride in members) ride.rideId]);
-    if (change != null && mounted) _offerUndo(messenger, change, message: message);
+    await guarded(() async {
+      final change = await ref.read(recordCommandsProvider).deleteAll([for (final ride in members) ride.rideId]);
+      if (change != null && mounted) _offerUndo(messenger, change, message: message);
+    }, failed: t.session.saveFailed);
   }
 
   /// [gone]을 지우면 남은 하위가 끊기는 묶음이 있는가. 그때 되돌리기 알림 문구가 「가운데 기록 삭제」다.

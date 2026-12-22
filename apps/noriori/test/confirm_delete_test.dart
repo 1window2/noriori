@@ -485,6 +485,50 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('지우지 못하면 목록과 전체 수정이 알리고, 고른 것과 화면은 그대로다', (tester) async {
+      await open(tester, '/list', rows: [
+        ride('j1', 'n_shinjuku', 'n_shibuya', journey: 'j1', seq: 0),
+        ride('j2', 'n_shibuya', 'n_yokohama', journey: 'j1', seq: 1),
+        ride('y', 'n_ueno', 'n_tokyo'),
+      ]);
+      await tester.runAsync(() async {
+        for (final event in ['INSERT', 'UPDATE']) {
+          await session.db.customStatement(
+              "CREATE TRIGGER fail_$event BEFORE $event ON ride WHEN NEW.deleted_at IS NOT NULL BEGIN SELECT RAISE(ABORT, 'disk full'); END");
+        }
+      });
+      addTearDown(() async {
+        for (final event in ['INSERT', 'UPDATE']) {
+          await session.db.customStatement('DROP TRIGGER fail_$event');
+        }
+      });
+      Future<void> fails(Finder button) async {
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await settle(tester, 8);
+        await tester.tap(find.byKey(_ok));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.session.saveFailed), findsOneWidget);
+        expect(find.text(t.record.undo), findsNothing);
+        expect(await gone(tester), isEmpty);
+        tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
+        await settle(tester, 5);
+      }
+
+      await fails(find.byTooltip('삭제: 우에노→도쿄'));
+      await fails(find.byTooltip(t.record.journeyDelete(from: '신주쿠', to: '요코하마')));
+      await tester.longPress(find.textContaining('우에노 → '));
+      await settle(tester, 5);
+      await fails(find.widgetWithText(FilledButton, '삭제'));
+      expect(find.text(t.record.picked(count: 1)), findsOneWidget);
+      unawaited(router.push('/record/journey/j1'));
+      await settle(tester);
+      await fails(find.byKey(const ValueKey('journey-edit-delete')));
+      expect(find.byType(JourneyEditScreen), findsOneWidget);
+      await close(tester);
+    });
+
     testWidgets('창이 떠 있는 동안 목록이 바뀌어도 보여 준 것만 지운다', (tester) async {
       await open(tester, '/list', rows: [ride('x', 'n_shinjuku', 'n_shibuya'), ride('y', 'n_ueno', 'n_tokyo')]);
       await tester.tap(find.byTooltip('삭제: 신주쿠→시부야'));
