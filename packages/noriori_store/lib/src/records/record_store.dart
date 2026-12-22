@@ -137,7 +137,8 @@ final class RecordStore {
   /// 거르기(가져옴·운행 계통·구간 수·휴지통 기간)는 [planJourneyFill]이 한다.
   Future<List<FillCandidate>> journeyCandidates() async {
     final rows = await _db.customSelect(
-      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.journey_id, r.journey_seq, '
+      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.trip_id, r.journey_id, r.journey_seq, '
+      'max(r.from_alighted, r.to_alighted) AS alighted, '
       'count(*) AS legs, '
       '(SELECT f.from_node FROM ride_leg f WHERE f.ride_id = r.id ORDER BY f.seq LIMIT 1) AS from_node, '
       '(SELECT t.to_node FROM ride_leg t WHERE t.ride_id = r.id ORDER BY t.seq DESC LIMIT 1) AS to_node '
@@ -153,6 +154,8 @@ final class RecordStore {
           deletedAt: row.readNullable('deleted_at'),
           importSource: row.readNullable('import_source'),
           serviceId: row.readNullable('service_id'),
+          tripId: row.readNullable('trip_id'),
+          alighted: row.read('alighted'),
           legCount: row.read('legs'),
           fromNode: row.read('from_node'),
           toNode: row.read('to_node'),

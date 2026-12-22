@@ -21,3 +21,9 @@ String formatUuid(List<int> bytes) {
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}'
       '-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
+
+/// UUIDv7 [id]를 만든 시각(UTC 밀리초). UUIDv7이 아니면(가져온 행의 UUIDv5 등) null이다.
+int? uuidV7Millis(String id) =>
+    _v7.hasMatch(id) ? int.parse('${id.substring(0, 8)}${id.substring(9, 13)}', radix: 16) : null;
+
+final _v7 = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);

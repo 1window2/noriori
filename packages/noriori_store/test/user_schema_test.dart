@@ -220,8 +220,9 @@ void main() {
       final three = UserDb(openDirect(paths.userDb), version: 3);
       final columns = await three.customSelect("SELECT name FROM pragma_table_info('ride')").get();
       expect(columns.map((row) => row.read<String>('name')), isNot(contains('journey_id')));
-      // 1.0.4의 한 번에 기록: 같은 기기·같은 시각에 노선마다 한 기록
-      for (final (id, from, to) in [('j2', 'n_b', 'n_c'), ('j1', 'n_a', 'n_b'), ('j3', 'n_c', 'n_d')]) {
+      // 1.0.4의 한 번에 기록: 같은 기기·같은 시각에 노선마다 한 기록. ID에도 그 시각이 들어 있다
+      final [j1, j2, j3] = [for (final i in [1, 2, 3]) uuidV7(millis: 5000, randomBytes: List.filled(10, i))];
+      for (final (id, from, to) in [(j2, 'n_b', 'n_c'), (j1, 'n_a', 'n_b'), (j3, 'n_c', 'n_d')]) {
         await three.customStatement(
           "INSERT INTO ride (id, created_at, updated_at, deleted_at, device_id, transfer_nodes, from_alighted, to_alighted, "
           "dataset_version) VALUES ('$id', 5000, 5000, NULL, 'd', '[]', 1, 1, 'e')",
@@ -241,23 +242,23 @@ void main() {
       expect([for (final row in cacheColumns) row.read<String>('name')], contains('shown_line_id'));
       final store = session.records;
       final before = {for (final ride in await store.allRides()) ride.id: ride};
-      expect([for (final id in ['j1', 'j2', 'j3']) (before[id]!.journeyId, before[id]!.journeySeq)], everyElement((null, null)));
+      expect([for (final id in [j1, j2, j3]) (before[id]!.journeyId, before[id]!.journeySeq)], everyElement((null, null)));
       final indexes = await session.db.customSelect("SELECT name FROM pragma_index_list('ride')").get();
       expect(indexes.map((row) => row.read<String>('name')), contains('ride_journey'));
 
       expect(await store.fillOldJourneys((node) => node), 3);
       final after = {for (final ride in await store.allRides()) ride.id: ride};
-      expect([for (final id in ['j1', 'j2', 'j3']) (after[id]!.journeyId, after[id]!.journeySeq)], [
-        (const RideId('j1'), 0),
-        (const RideId('j1'), 1),
-        (const RideId('j1'), 2),
+      expect([for (final id in [j1, j2, j3]) (after[id]!.journeyId, after[id]!.journeySeq)], [
+        (RideId(j1), 0),
+        (RideId(j1), 1),
+        (RideId(j1), 2),
       ]);
-      expect([for (final id in ['j1', 'j2', 'j3']) after[id]!.updatedAt], everyElement(5000), reason: '사용자가 고친 것이 아니다');
+      expect([for (final id in [j1, j2, j3]) after[id]!.updatedAt], everyElement(5000), reason: '사용자가 고친 것이 아니다');
       // 가져온 기록(같은 시각의 r1·r2)은 묶지 않는다
       expect(after['r1']!.journeyId, isNull);
       expect(await store.fillOldJourneys((node) => node), 0, reason: '두 번째는 바꿀 것이 없다');
       final listed = {for (final ride in await RecordQueries(session.db).watchRides().first) ride.rideId.value: ride};
-      expect((listed['j3']!.journeyId, listed['j3']!.journeySeq), (const RideId('j1'), 2));
+      expect((listed[j3]!.journeyId, listed[j3]!.journeySeq), (RideId(j1), 2));
       await session.close();
 
       final fresh = File(p.join(scratch.path, 'fresh.sqlite'));
@@ -631,7 +632,10 @@ void main() {
     });
 
     /// 1.0.4(스키마 3)의 앱이 쓴 파일. 기록에 묶음 칸이 없다. [ids]의 기록은 같은 시각에 역으로 이어진다.
-    String backup3({required int updatedAt, List<String> ids = const ['k1', 'k2', 'k3']}) => jsonEncode({
+    // 한 번에 기록으로 6000에 함께 저장한 기록의 ID
+    String k(int i) => uuidV7(millis: 6000, randomBytes: List.filled(10, i));
+
+    String backup3({required int updatedAt, List<int> ids = const [1, 2, 3]}) => jsonEncode({
           'kind': 'noriori-backup',
           'format': 2,
           'user_version': 3,
@@ -643,7 +647,7 @@ void main() {
             'ride': [
               for (final id in ids)
                 {
-                  'id': id,
+                  'id': k(id),
                   'created_at': 6000,
                   'updated_at': updatedAt,
                   'deleted_at': null,
@@ -666,8 +670,8 @@ void main() {
                       'seq': 0,
                       'line_id': 'l_a',
                       'route_id': 'r_a',
-                      'from_node': 'n_${id.substring(1)}',
-                      'to_node': 'n_${int.parse(id.substring(1)) + 1}',
+                      'from_node': 'n_$id',
+                      'to_node': 'n_${id + 1}',
                       'direction': null,
                       'resolve_as_of': null,
                       'resolve_unknown': false,
@@ -699,20 +703,20 @@ void main() {
       expect(filled, 3);
       Future<List<(String?, int?)>> bundle() async {
         final rides = {for (final ride in await store.allRides()) ride.id: ride};
-        return [for (final id in ['k1', 'k2', 'k3']) (rides[id]!.journeyId?.value, rides[id]!.journeySeq)];
+        return [for (final id in [k(1), k(2), k(3)]) (rides[id]!.journeyId?.value, rides[id]!.journeySeq)];
       }
 
-      expect(await bundle(), [('k1', 0), ('k1', 1), ('k1', 2)]);
+      expect(await bundle(), [(k(1), 0), (k(1), 1), (k(1), 2)]);
       // 더 새 시각의 옛 행 하나가 묶음을 null로 덮는다. 채움이 같은 묶음으로 되돌린다
-      await folder.write('noriori-7001.json', backup3(updatedAt: 6500, ids: ['k2']));
+      await folder.write('noriori-7001.json', backup3(updatedAt: 6500, ids: [2]));
       expect(((await restore.merge('noriori-7001.json')) as RestoreMerged).taken, 1);
       expect(filled, 4);
-      expect(await bundle(), [('k1', 0), ('k1', 1), ('k1', 2)]);
+      expect(await bundle(), [(k(1), 0), (k(1), 1), (k(1), 2)]);
       // 되돌리기도 같은 길로 채운다
       final snapshot = await store.snapshot();
       await db.customStatement('UPDATE ride SET journey_id = NULL, journey_seq = NULL');
       await restore.revertTo(snapshot);
-      expect(await bundle(), [('k1', 0), ('k1', 1), ('k1', 2)]);
+      expect(await bundle(), [(k(1), 0), (k(1), 1), (k(1), 2)]);
     });
 
     test('지금 쓰는 백업에는 photo 표가 없고 다시 읽힌다', () async {

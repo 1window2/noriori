@@ -7,8 +7,21 @@ const _day = 24 * 60 * 60 * 1000;
 const _now = 400 * _day;
 const _t = _now - 10 * _day;
 
+/// 나눈 시각. 조각의 새 ID는 이때 만들어진다.
+const _cut = _t + 60 * 1000;
+
+/// 이름 → 1.0.4가 쓰는 꼴의 ID(만든 때가 든 UUIDv7). 견줄 때는 [_name]으로 이름을 되찾는다.
+final _ids = <String, String>{};
+
+String _id(String name, int millis) =>
+    _ids[name] = uuidV7(millis: millis, randomBytes: [for (final c in name.padRight(10).codeUnits.take(10)) c]);
+
+String _name(String id) => _ids.entries.where((e) => e.value == id).firstOrNull?.key ?? id;
+
+/// 후보 한 행. 만든 시각이 [_t]면 그때 저장한 원래 기록이고, 아니면 나중에([_cut]) 나눈 조각이다. [saved]로 바꾼다.
+/// 여정은 1.0.4의 한 번에 기록처럼 같은 시각에 만든 것이다. [trip]이 null이면 여정이 없다.
 FillCandidate _row(
-  String id,
+  String name,
   String from,
   String to, {
   int at = _t,
@@ -19,20 +32,27 @@ FillCandidate _row(
   String? source,
   String? service,
   int legs = 1,
-}) =>
-    FillCandidate(
-      rideId: id,
-      deviceId: device,
-      createdAt: at,
-      deletedAt: deleted,
-      importSource: source,
-      serviceId: service,
-      legCount: legs,
-      fromNode: from,
-      toNode: to,
-      journeyId: journey,
-      journeySeq: seq,
-    );
+  int? saved,
+  int? trip = _t,
+  bool alighted = true,
+}) {
+  final id = _id(name, saved ?? (at == _t ? _t : _cut));
+  return FillCandidate(
+    rideId: id,
+    deviceId: device,
+    createdAt: at,
+    deletedAt: deleted,
+    importSource: source,
+    serviceId: service,
+    tripId: trip == null ? null : uuidV7(millis: trip, randomBytes: List.filled(10, 9)),
+    alighted: alighted,
+    legCount: legs,
+    fromNode: from,
+    toNode: to,
+    journeyId: journey == null ? null : _ids[journey] ?? journey,
+    journeySeq: seq,
+  );
+}
 
 List<JourneyFill> _plan(List<FillCandidate> rows, {Map<String, String> groups = const {}}) =>
     planJourneyFill(rows, (node) => groups[node] ?? node, now: _now);
@@ -44,26 +64,28 @@ List<FillCandidate> _applied(List<FillCandidate> rows, List<JourneyFill> fills) 
     for (final row in rows)
       switch (by[row.rideId]) {
         null => row,
-        final fill => _row(
-            row.rideId,
-            row.fromNode,
-            row.toNode,
-            at: row.createdAt,
-            device: row.deviceId,
-            deleted: row.deletedAt,
-            journey: fill.journeyId,
-            seq: fill.seq,
-            source: row.importSource,
-            service: row.serviceId,
-            legs: row.legCount,
+        final fill => FillCandidate(
+            rideId: row.rideId,
+            deviceId: row.deviceId,
+            createdAt: row.createdAt,
+            deletedAt: row.deletedAt,
+            importSource: row.importSource,
+            serviceId: row.serviceId,
+            tripId: row.tripId,
+            alighted: row.alighted,
+            legCount: row.legCount,
+            fromNode: row.fromNode,
+            toNode: row.toNode,
+            journeyId: fill.journeyId,
+            journeySeq: fill.seq,
           ),
       },
   ];
 }
 
-/// 기록 ID → (묶음, 차례).
+/// 기록 이름 → (묶음 이름, 차례).
 Map<String, (String, int)> _byRide(List<JourneyFill> fills) => {
-      for (final fill in fills) fill.rideId: (fill.journeyId, fill.seq),
+      for (final fill in fills) _name(fill.rideId): (_name(fill.journeyId), fill.seq),
     };
 
 void main() {
@@ -200,8 +222,8 @@ void main() {
       _row('r2', 'b', 'x'),
       _row('r2b', 'x', 'c', at: _t + 1),
       _row('r3', 'c', 'd'),
-      _row('s1', 'k', 'l', device: 'e', at: _t + 3),
-      _row('s2', 'l', 'm', device: 'e', at: _t + 3),
+      _row('s1', 'k', 'l', device: 'e', at: _t + 3, saved: _t + 3, trip: _t + 3),
+      _row('s2', 'l', 'm', device: 'e', at: _t + 3, saved: _t + 3, trip: _t + 3),
     ];
     final one = _plan(rows);
     final other = _plan(rows.reversed.toList());
@@ -240,5 +262,83 @@ void main() {
       _row('r2b', 'x', 'c', at: _t + 2, journey: 'r1', seq: 1),
     ];
     expect(_byRide(_plan(rows)), {'r2': ('r1', 1), 'r2b': ('r1', 2)});
+  });
+
+  group('나눈 조각과 한 번에 기록을 가른다', () {
+    test('따로 남긴 기록 하나를 두 번 나눈 조각은 같은 시각이 생겨도 묶지 않는다', () {
+      // a-d(T)·d-f(T+1)로 나눈 뒤 a-d를 a-b(T)·b-d(T+1)로 나눴다
+      final rows = [
+        _row('r', 'a', 'b', trip: null),
+        _row('p2', 'b', 'd', at: _t + 1, trip: null, saved: _cut + 60000),
+        _row('p1', 'd', 'f', at: _t + 1, trip: null),
+      ];
+      expect(_plan(rows), isEmpty);
+      // 구간 끄기 두 번: 끈 조각은 휴지통에 있다
+      final off = [
+        _row('r', 'a', 'b', trip: null),
+        _row('x2', 'b', 'c', at: _t + 1, trip: null, saved: _cut + 60000, deleted: _now - 5 * _day),
+        _row('p2', 'c', 'd', at: _t + 2, trip: null, saved: _cut + 60000),
+        _row('x1', 'd', 'e', at: _t + 1, trip: null, deleted: _now - 5 * _day),
+        _row('p1', 'e', 'f', at: _t + 2, trip: null),
+      ];
+      expect(_plan(off), isEmpty);
+    });
+
+    test('노선 하나짜리 한 번에 기록이나 나중에 여정으로 묶은 기록을 두 번 나눠도 묶지 않는다', () {
+      for (final trip in [_t, _t + 5 * 60 * 1000]) {
+        final rows = [
+          _row('r', 'a', 'b', trip: trip),
+          _row('p2', 'b', 'd', at: _t + 1, trip: trip, saved: _cut + 60000),
+          _row('p1', 'd', 'f', at: _t + 1, trip: trip),
+        ];
+        expect(_plan(rows), isEmpty);
+      }
+    });
+
+    test('한 번에 기록의 하위를 두 번 나눈 조각은 모두 그 묶음이다', () {
+      final rows = [
+        _row('r1', 'a', 'b'),
+        _row('r2', 'b', 'x'),
+        _row('q2', 'x', 'y', at: _t + 1, saved: _cut + 60000),
+        _row('q1', 'y', 'c', at: _t + 1),
+        _row('r3', 'c', 'd'),
+      ];
+      final fills = _plan(rows);
+      expect(_byRide(fills), {'r1': ('r1', 0), 'r2': ('r1', 1), 'q2': ('r1', 2), 'q1': ('r1', 3), 'r3': ('r1', 4)});
+      expect(_plan(_applied(rows, fills)), isEmpty);
+      expect(_plan(rows.reversed.toList()).toSet(), fills.toSet());
+    });
+
+    test('앞쪽을 끄면 원래 기록의 만든 시각이 밀려도 함께 저장한 기록으로 안다', () {
+      final rows = [
+        _row('r1', 'a', 'b'),
+        _row('x', 'b', 'y', saved: _cut, deleted: _now - 5 * _day),
+        _row('r2', 'y', 'c', at: _t + 1, saved: _t),
+      ];
+      expect(_byRide(_plan(rows)), {'r1': ('r1', 0), 'x': ('r1', 1), 'r2': ('r1', 2)});
+    });
+
+    test('여정을 풀었거나 옮긴 한 번에 기록도 묶는다', () {
+      for (final trip in [null, _t + _day]) {
+        final rows = [_row('r1', 'a', 'b', trip: trip), _row('r2', 'b', 'c', trip: trip)];
+        expect(_byRide(_plan(rows)), {'r1': ('r1', 0), 'r2': ('r1', 1)}, reason: '$trip');
+      }
+    });
+
+    test('노선 상세에서 한 번에 켠 구간(여정 없음, 양 끝 통과)은 이어져도 묶지 않는다', () {
+      final rows = [
+        _row('s1', 'a', 'b', trip: null, alighted: false),
+        _row('s2', 'b', 'c', trip: null, alighted: false),
+      ];
+      expect(_plan(rows), isEmpty);
+      // 하나만 승하차로 고쳐도 가를 수 없으면 묶지 않는다
+      expect(_plan([rows.first, _row('s2', 'b', 'c', trip: null)]), isEmpty);
+    });
+
+    test('만든 때를 읽을 수 없는 ID는 함께 저장했다는 근거가 없어 묶지 않는다', () {
+      FillCandidate bare(String id, String from, String to) =>
+          FillCandidate(rideId: id, deviceId: 'd', createdAt: _t, legCount: 1, fromNode: from, toNode: to, alighted: true);
+      expect(_plan([bare('r1', 'a', 'b'), bare('r2', 'b', 'c')]), isEmpty);
+    });
   });
 }

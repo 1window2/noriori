@@ -53,13 +53,16 @@ void main() {
 
   String describe(Journey journey) => [for (final leg in journey.legs) '${leg.routeId}:${leg.from}>${leg.to}'].join(' | ');
 
+  /// 앱이 [at]에 만드는 기록 ID. 이름은 화면 글자('a0')이고 값은 만든 때가 든 UUIDv7이다.
+  RideId rideId(String name, int at) => RideId(uuidV7(millis: at, randomBytes: name.padRight(10).codeUnits));
+
   /// 그 길을 저장할 기록. 앱의 저장과 같은 나누기다.
   List<Ride> rides(String id, Journey journey, List<bool> alight, String? date, {int at = 1000000}) {
     final parts = journeyParts(journey.legs, alight, viaSplits: journey.viaSplits);
     return [
       for (final (i, part) in parts.indexed)
         Ride(
-          rideId: RideId('$id$i'),
+          rideId: rideId('$id$i', at),
           datasetVersion: 'v',
           createdAt: at,
           updatedAt: at,
@@ -68,7 +71,7 @@ void main() {
           fromAlighted: part.fromAlighted,
           toAlighted: part.toAlighted,
           transferNodes: [for (final node in part.transferNodes) NodeId(node)],
-          journeyId: RideId('${id}0'),
+          journeyId: rideId('${id}0', at),
           journeySeq: i,
           legs: [
             for (final (seq, leg) in part.legs.indexed)
@@ -233,7 +236,8 @@ void main() {
     }, skip: skip);
 
     test('돌아오는 길을 쓰다 실패하면 가는 길도 남지 않는다', () async {
-      await db.customStatement("CREATE TRIGGER fail_back BEFORE INSERT ON ride WHEN NEW.id = 'b1' BEGIN SELECT RAISE(ABORT, '실패'); END");
+      final last = rideId('b1', 1000000 + wayBackGapMs).value;
+      await db.customStatement("CREATE TRIGGER fail_back BEFORE INSERT ON ride WHEN NEW.id = '$last' BEGIN SELECT RAISE(ABORT, '실패'); END");
       await expectLater(store.apply(roundTrip(today)), throwsA(anything));
       expect(await count('ride'), 0);
       expect(await count('ride_cache'), 0);
@@ -256,7 +260,10 @@ void main() {
       await store.apply(Change(before: change.after, after: bare));
       final fills = planJourneyFill(await store.journeyCandidates(), groupOf, now: 3000000);
       expect({for (final fill in fills) fill.rideId: (fill.journeyId, fill.seq)},
-          {'a0': ('a0', 0), 'a1': ('a0', 1), 'b0': ('b0', 0), 'b1': ('b0', 1)});
+          {
+            for (final (name, at) in [('a', 1000000), ('b', 1000000 + wayBackGapMs)])
+              for (final i in [0, 1]) rideId('$name$i', at).value: (rideId('${name}0', at).value, i),
+          });
     }, skip: skip);
   });
 }

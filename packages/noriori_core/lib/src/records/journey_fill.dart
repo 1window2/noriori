@@ -1,11 +1,13 @@
 import 'retention.dart';
+import 'uuid.dart';
 
 // 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.1.0-design.md §4.2·§11.4, DESIGN §6.1).
 //
-// 1.0.4까지의 「여러 노선 한 번에 기록」은 노선마다 한 기록을 같은 시각(`created_at`)에 저장했다. 묶음 칸이 생긴 뒤
-// 그 기록들을 다시 한 묶음으로 잇는다. 같은 기기에서 ±[fillWindowMs] 안에 만든 기록은 한 번에 기록과 그 나누기 조각
-// 말고는 생기지 않는다. 그 안에서 역이 끊김 없이 이어지는 사슬 하나가 서고, 사슬에 든 시각의 같은 시각 형제가
-// 모두 사슬에 들 때만 묶는다 (같은 글 §13.3).
+// 1.0.4까지의 「여러 노선 한 번에 기록」은 여정 하나와 노선마다 한 기록을 같은 시각에 저장했다. 그 시각은 `created_at`뿐 아니라
+// ID(UUIDv7)에도 들어 있다. 나누기는 `created_at`을 다시 매기지만 ID는 그대로 두고, 새 조각의 ID에는 나눈 시각이 든다. 그래서
+// 함께 저장했는지는 `created_at`이 아니라 **ID의 시각**으로 본다: 기록 하나를 여러 번 나눈 조각은 `created_at`이 겹쳐도 원래
+// 기록이 하나뿐이다. 묶음 칸이 생긴 뒤 함께 저장한 기록들과 그 조각을 다시 한 묶음으로 잇는다. 역이 끊김 없이 이어지는
+// 사슬 하나가 서고, 사슬에 든 시각의 같은 시각 형제가 모두 사슬에 들 때만 묶는다 (같은 글 §13.3). 가를 수 없으면 묶지 않는다.
 
 /// 채움 후보 한 행. 저장소가 `ride`와 첫·끝 구간에서 읽는다.
 final class FillCandidate {
@@ -19,6 +21,8 @@ final class FillCandidate {
     this.deletedAt,
     this.importSource,
     this.serviceId,
+    this.tripId,
+    this.alighted = false,
     this.journeyId,
     this.journeySeq,
   });
@@ -29,6 +33,10 @@ final class FillCandidate {
   final int? deletedAt;
   final String? importSource;
   final String? serviceId;
+  final String? tripId;
+
+  /// 두 끝 가운데 하나라도 승하차다(`from_alighted` 또는 `to_alighted`).
+  final bool alighted;
   final int legCount;
 
   /// 첫 구간의 탄 역과 끝 구간의 내린 역.
@@ -57,8 +65,8 @@ final class JourneyFill {
   String toString() => 'JourneyFill($rideId → $journeyId #$seq)';
 }
 
-/// 같은 묶음을 찾는 시각 창(밀리초). 나누기 조각의 만든 시각은 원래 시각에서 조각 수만큼 벗어난다
-/// (`ride_cut.dart`). 조각 수에 기대지 않는 상수로 둔다.
+/// 같은 묶음을 찾는 시각 창(밀리초). 나누기 조각의 만든 시각은 원래 시각에서 이만큼까지 벗어난다: 1.0.4는 조각 수만큼,
+/// 지금은 `pieceTimes`가 이 폭 안에 매긴다.
 const fillWindowMs = 32;
 
 /// 바꿔 쓸 행만 돌려준다. 같은 자료면 기기와 상관없이 같은 답이다(병합이 수렴한다). 두 번 돌리면 두 번째는 빈 목록이다.
@@ -105,6 +113,7 @@ List<JourneyFill> planJourneyFill(
     rows.sort(_byTime);
   }
   final devices = byDevice.keys.toList()..sort();
+  final together = _savedTogether(rows, pooled, cutoff);
 
   // 한 바퀴의 결과가 다음 바퀴의 씨앗을 바꿀 수 있어 더 바뀌지 않을 때까지 돈다. 바퀴마다 묶이지 않은 기록이 줄거나
   // 차례가 굳으므로 몇 바퀴 안에 멈춘다. 상한은 안전판이다.
@@ -112,7 +121,7 @@ List<JourneyFill> planJourneyFill(
     var changed = false;
     for (final device in devices) {
       final rows = byDevice[device]!;
-      for (final seed in _seeds(rows)) {
+      for (final seed in _seeds(rows, together[device] ?? const {})) {
         if (!seed.must.any((row) => row.journeyId == null)) continue;
         final near = [
           for (final row in rows)
@@ -173,22 +182,46 @@ int _byTime(_Row a, _Row b) {
   return order != 0 ? order : a.source.rideId.compareTo(b.source.rideId);
 }
 
+/// 기기마다, 한 번에 기록으로 함께 저장한 기록들: 저장한 시각 → 기록 ID.
+///
+/// 원래 기록은 ID의 시각이 `created_at`과 같은 기록이다(나누기가 `created_at`을 조각 수만큼 옮길 수 있어 창으로 본다). 조각의 ID는
+/// 나눈 때의 것이라 창 밖이다. 원래 기록 둘 이상의 ID가 같은 시각이면 한 번에 저장한 것이고, 그런 저장은 둘뿐이다.
+///
+/// - 한 번에 기록: 여정도 같은 시각에 만든다. 여정을 풀거나 옮겼으면 남는 근거는 승하차 끝이다(처음에 양 끝이 승하차다)
+/// - 노선 상세에서 구간 여럿을 한 번에 켬: 여정이 없고 양 끝이 통과다. 묶지 않는다
+///
+/// 채움 대상([pooled])이 아닌 원래 기록이 섞였으면(여러 구간으로 고침 등) 반쪽 묶음이 되므로 뺀다.
+Map<String, Map<int, Set<String>>> _savedTogether(List<FillCandidate> rows, Set<String> pooled, int cutoff) {
+  final saves = <String, Map<int, List<FillCandidate>>>{};
+  for (final row in rows) {
+    if (row.deletedAt != null && row.deletedAt! <= cutoff) continue;
+    final at = uuidV7Millis(row.rideId);
+    if (at == null || (row.createdAt - at).abs() > fillWindowMs) continue;
+    ((saves[row.deviceId] ??= {})[at] ??= []).add(row);
+  }
+  bool oneGo(int at, List<FillCandidate> made) =>
+      made.length >= 2 &&
+      made.every((row) => pooled.contains(row.rideId)) &&
+      (made.any((row) => row.tripId != null && uuidV7Millis(row.tripId!) == at) || made.every((row) => row.alighted));
+  return {
+    for (final MapEntry(key: device, value: bySave) in saves.entries)
+      device: {
+        for (final MapEntry(key: at, value: made) in bySave.entries)
+          if (oneGo(at, made)) at: {for (final row in made) row.rideId},
+      },
+  };
+}
+
 /// 씨앗: 반드시 사슬에 들어야 할 기록과 창의 가운데 시각. 시각 오름차순이다. [sameTime]은 첫째 갈래다.
 ///
-/// - 같은 시각에 2건 이상이고 그중 묶이지 않은 기록이 있음(1.0.4의 한 번에 기록)
+/// - 한 번에 기록으로 함께 저장했고([together], [_savedTogether]) 그중 묶이지 않은 기록이 있음
 /// - 묶이지 않은 기록의 창 안에 이미 묶인 기록이 있음(되살린 나누기 조각 하나, 병합이 null로 덮은 행)
-List<({int at, List<_Row> must, bool sameTime})> _seeds(List<_Row> rows) {
+List<({int at, List<_Row> must, bool sameTime})> _seeds(List<_Row> rows, Map<int, Set<String>> together) {
   final seeds = <({int at, List<_Row> must, bool sameTime})>[];
-  for (var i = 0; i < rows.length;) {
-    var j = i;
-    while (j < rows.length && rows[j].source.createdAt == rows[i].source.createdAt) {
-      j++;
-    }
-    final same = rows.sublist(i, j);
-    if (same.length >= 2 && same.any((row) => row.journeyId == null)) {
-      seeds.add((at: rows[i].source.createdAt, must: same, sameTime: true));
-    }
-    i = j;
+  final byId = {for (final row in rows) row.source.rideId: row};
+  for (final MapEntry(key: at, value: ids) in together.entries) {
+    final made = [for (final id in ids) byId[id]!]..sort(_byTime);
+    if (made.any((row) => row.journeyId == null)) seeds.add((at: at, must: made, sameTime: true));
   }
   for (final row in rows) {
     if (row.journeyId != null) continue;
