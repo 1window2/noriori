@@ -4,6 +4,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
 import 'journey_worker.dart';
+import 'record_list_controller.dart' show journeyMembersProvider;
 
 export 'journey_worker.dart' show ChoicesAnswer, JourneyQuery, LinksOf;
 
@@ -527,10 +528,21 @@ RideLeg _rideLegOf(Journey journey, List<({String line, String from, String to})
 
 /// 전체 수정을 여는 값: 묶음 열쇠와 연 때의 살아 있는 하위(묶음 차례) (v1.1.0-journey-list-design §4.1).
 final class JourneyEditSeed {
-  const JourneyEditSeed({required this.key, required this.members});
+  const JourneyEditSeed({required this.key, required this.members, this.labels = const {}});
 
   final String key;
   final List<Ride> members;
+
+  /// 하위 기록 ID → 구간마다의 지금 언어·그날 이름. 저장된 이름표는 적을 때의 언어라 화면에는 이것을 쓴다.
+  final Map<String, List<({String line, String from, String to})>> labels;
+
+  /// [ride]의 첫 노선·출발·도착 이름.
+  ({String line, String from, String to}) namesOf(Ride ride) {
+    final named = labels[ride.rideId.value];
+    return named == null || named.isEmpty
+        ? (line: ride.legs.first.lineLabel, from: ride.legs.first.fromLabel, to: ride.legs.last.toLabel)
+        : (line: named.first.line, from: named.first.from, to: named.last.to);
+  }
 
   /// 모든 하위의 구간을 묶음 차례로 한 줄로 편 것(저장된 경로).
   List<RideLeg> get legs => [for (final ride in members) ...ride.legs];
@@ -544,6 +556,15 @@ final class JourneyEditSeed {
   /// 나누기 조각(같은 차례의 하위 둘 이상)이 들었다. 재구성하면 노선마다 한 건으로 합쳐진다.
   bool get hasPieces => {for (final ride in members) ride.journeySeq}.length < members.length;
 }
+
+/// 전체 수정 화면이 여는 묶음. 하위가 둘 미만이면 null이다.
+final journeyEditSeedProvider = FutureProvider.autoDispose.family<JourneyEditSeed?, String>((ref, key) async {
+  final labelsOf = ref.watch(rideLegLabelsProvider);
+  final members = await ref.watch(journeyMembersProvider(key).future);
+  if (members.length < 2) return null;
+  final labels = await Future.wait([for (final ride in members) labelsOf(ride.legs, ride.dateInput)]);
+  return JourneyEditSeed(key: key, members: members, labels: {for (final (i, ride) in members.indexed) ride.rideId.value: labels[i]});
+});
 
 /// 전체 수정 저장의 결과.
 sealed class JourneyEditOutcome {

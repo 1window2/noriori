@@ -14,7 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
 import '../controller/line_search_controller.dart';
-import '../controller/record_list_controller.dart' show journeyMembersProvider, nodeNamesOnProvider, recordCommandsProvider;
+import '../controller/record_list_controller.dart' show nodeNamesOnProvider, recordCommandsProvider;
 import 'journey_choice_sheet.dart';
 import 'journey_detail.dart';
 import 'line_mark.dart';
@@ -57,10 +57,10 @@ class JourneyScreen extends ConsumerStatefulWidget {
 class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite {
   late _Station? _from = widget.edit == null
       ? widget.initialFrom
-      : (node: widget.edit!.members.first.legs.first.fromNode.value, name: widget.edit!.members.first.legs.first.fromLabel);
+      : (node: widget.edit!.members.first.legs.first.fromNode.value, name: widget.edit!.namesOf(widget.edit!.members.first).from);
   late _Station? _to = widget.edit == null
       ? widget.initialTo
-      : (node: widget.edit!.members.last.legs.last.toNode.value, name: widget.edit!.members.last.legs.last.toLabel);
+      : (node: widget.edit!.members.last.legs.last.toNode.value, name: widget.edit!.namesOf(widget.edit!.members.last).to);
 
   // ── 전체 수정 (§4) ──
 
@@ -158,8 +158,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     _route.useStored();
     setState(() {
         final edit = widget.edit!;
-        _from = (node: edit.members.first.legs.first.fromNode.value, name: edit.members.first.legs.first.fromLabel);
-        _to = (node: edit.members.last.legs.last.toNode.value, name: edit.members.last.legs.last.toLabel);
+        _from = (node: edit.members.first.legs.first.fromNode.value, name: edit.namesOf(edit.members.first).from);
+        _to = (node: edit.members.last.legs.last.toNode.value, name: edit.namesOf(edit.members.last).to);
         _via.clear();
         _viaChange.clear();
         _date = edit.date;
@@ -260,7 +260,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       if (!mounted) return;
       final ok = await showDialog<bool>(
         context: context,
-        builder: (context) => _EditConfirmDialog(lost: lost, moved: moved),
+        builder: (context) => _EditConfirmDialog(edit: widget.edit!, lost: lost, moved: moved),
       );
       if (ok != true || !mounted) return;
       outcome = await run(confirmed: true);
@@ -872,14 +872,12 @@ class _JourneyEditScreenState extends ConsumerState<JourneyEditScreen> {
   @override
   Widget build(BuildContext context) {
     if (_seed case final seed?) return JourneyScreen(edit: seed);
-    final members = ref.watch(journeyMembersProvider(widget.journeyKey));
+    final opened = ref.watch(journeyEditSeedProvider(widget.journeyKey));
     final t = context.t;
-    if (members case AsyncValue(hasValue: true, value: final found?) when found.length >= 2) {
-      return JourneyScreen(edit: _seed = JourneyEditSeed(key: widget.journeyKey, members: found));
-    }
+    if (opened case AsyncValue(hasValue: true, value: final seed?)) return JourneyScreen(edit: _seed = seed);
     return Scaffold(
       appBar: AppBar(title: Text(t.journey.editTitle)),
-      body: switch (members) {
+      body: switch (opened) {
         AsyncValue(hasValue: true) => Center(child: Text(t.editRide.missing)),
         AsyncValue(hasError: true, :final error) => Center(child: Text('$error')),
         _ => const Center(child: CircularProgressIndicator()),
@@ -890,8 +888,9 @@ class _JourneyEditScreenState extends ConsumerState<JourneyEditScreen> {
 
 /// 재구성 저장 전 확인 (§4.5): 지워질 하위 가운데 메모·답이 있는 것과, 메모가 다른 구간으로 옮겨지는 하위.
 class _EditConfirmDialog extends StatelessWidget {
-  const _EditConfirmDialog({required this.lost, required this.moved});
+  const _EditConfirmDialog({required this.edit, required this.lost, required this.moved});
 
+  final JourneyEditSeed edit;
   final List<Ride> lost;
   final List<Ride> moved;
 
@@ -899,8 +898,11 @@ class _EditConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     final text = Theme.of(context).textTheme;
-    String line(Ride ride) =>
-        '${ride.legs.first.lineLabel} · ${t.journey.span(a: ride.legs.first.fromLabel, b: ride.legs.last.toLabel)}';
+    String line(Ride ride) {
+      final names = edit.namesOf(ride);
+      return '${names.line} · ${t.journey.span(a: names.from, b: names.to)}';
+    }
+
     return AlertDialog(
       title: Text(t.journey.editConfirm),
       content: SingleChildScrollView(
