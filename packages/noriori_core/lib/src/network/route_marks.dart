@@ -112,6 +112,41 @@ final class RouteMarks {
   List<RouteMark> serviceOver(String serviceId, {required String routeId, required String from, required String to, String? day}) =>
       _over(_services[serviceId], routeId, from, to, day);
 
+  /// 구간 전체를 덮는 하나의 기호. 노선 [lineId]와 계통 [serviceIds]의 행을 함께 본다. 구간에 걸친 기호가 하나뿐이고 그 기호의
+  /// 행들이 구간의 모든 칸을 덮을 때만 있다. 일부만 덮으면(東京→米原의 CA는 熱海부터) 구간의 기호가 아니다.
+  /// 색은 그 행들의 색이 하나일 때만 준다.
+  ({String code, String? shape, int? color})? badgeOver({
+    String? lineId,
+    Iterable<String> serviceIds = const [],
+    required String routeId,
+    required String from,
+    required String to,
+    String? day,
+  }) {
+    final layers = [
+      if (lineId != null) _cells(_lines[lineId], routeId, from, to, day),
+      for (final id in serviceIds) _cells(_services[id], routeId, from, to, day),
+    ];
+    final codes = {for (final cells in layers) for (final row in cells) ?row?.code};
+    if (codes.length != 1) return null;
+    final code = codes.single;
+    // 한 칸짜리는 구간 전체를 말한다(노선 전체 행)
+    final length = layers.fold(0, (most, cells) => cells.length > most ? cells.length : most);
+    for (var i = 0; i < length; i++) {
+      if (!layers.any((cells) => cells[cells.length == 1 ? 0 : i]?.code == code)) return null;
+    }
+    final rows = [for (final cells in layers) for (final row in cells) if (row?.code == code) row!];
+    final shapes = {for (final row in rows) ?row.shape};
+    final colors = {for (final row in rows) ?row.color};
+    return (code: code, shape: shapes.firstOrNull, color: colors.length == 1 ? colors.single : null);
+  }
+
+  /// 구간 전체를 덮는 운행 계통의 색. 칸마다 색이 다르거나 빈 칸이 있으면 계통 전체 행의 색이다.
+  int? serviceColorOver(String serviceId, {required String routeId, required String from, required String to, String? day}) {
+    final colors = {for (final row in _cells(_services[serviceId], routeId, from, to, day)) row?.color};
+    return (colors.length == 1 ? colors.single : null) ?? service(serviceId, day: day)?.color;
+  }
+
   /// 넓은 계통인가(어느 행이든 표식이 있으면).
   bool wide(String serviceId) => _services[serviceId]?.any((row) => row.wide) ?? false;
 
@@ -171,8 +206,12 @@ final class RouteMarks {
     return best;
   }
 
-  List<RouteMark> _over(List<RouteMark>? rows, String routeId, String from, String to, String? day) {
-    if (rows == null || rows.isEmpty) return const [];
+  List<RouteMark> _over(List<RouteMark>? rows, String routeId, String from, String to, String? day) =>
+      {for (final row in _cells(rows, routeId, from, to, day)) ?row}.toList();
+
+  /// 구간의 칸(이웃한 두 순번)마다 그 칸의 행. 없으면 null이다. 구간 행이 없으면 구간 전체를 말하는 하나만 돌려준다.
+  List<RouteMark?> _cells(List<RouteMark>? rows, String routeId, String from, String to, String? day) {
+    if (rows == null || rows.isEmpty) return const [null];
     final whole = _pick(_whole(rows), day);
     final span = from == to ? null : _span(routeId, from, to);
     final sections = [
@@ -181,8 +220,8 @@ final class RouteMarks {
           if (row.routeId == routeId)
             if (_span(routeId, row.fromNode!, row.toNode!) case final range?) (row: row, lo: range.$1, hi: range.$2),
     ];
-    if (span == null || sections.isEmpty) return [?whole];
-    final out = <RouteMark>[];
+    if (span == null || sections.isEmpty) return [whole];
+    final out = <RouteMark?>[];
     for (var i = span.$1; i < span.$2; i++) {
       // 이 칸(순번 i–i+1)을 덮는 구간 행이 노선 전체 행보다 먼저다. 날짜가 있으면 그날 맞는 구간 행만(없으면 노선 전체 행,
       // 노선 전체 행도 없으면 구간 행의 색만)
@@ -190,8 +229,7 @@ final class RouteMarks {
         for (final s in sections)
           if (s.lo <= i && i + 1 <= s.hi) s.row,
       ];
-      final mark = (day == null ? _pick(covering, null) : _dated(covering, day)) ?? whole ?? _pick(covering, day);
-      if (mark != null && !out.contains(mark)) out.add(mark);
+      out.add((day == null ? _pick(covering, null) : _dated(covering, day)) ?? whole ?? _pick(covering, day));
     }
     return out;
   }

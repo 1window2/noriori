@@ -19,8 +19,9 @@ import 'service_splitter.dart';
 //    계통(東北新幹線 福島→仙台의 秋田新幹線)으로 이름이 바뀌지 않는다. 법적 노선과 이름이 같은 계통(大阪環状線 등)은 그 노선
 //    자체로 본다.
 // 3. 법적 노선(그날 표시 노선). 그날 계통 자료가 없으면 여기로 온다(표식 없음).
-// 색·기호: 보이는 계통이 있으면 그 계통 행, 없으면 그 구간을 덮는 노선 행·계통 행의 기호가 하나로 정해질 때만 배지. 배지가
-// 정해지면 칩·띠 색도 배지 색(사용자 결정 2026-12-22). 아니면 법적 노선 색.
+// 색·기호는 보이는 이름과 같은 것의 것이다: 계통 이름이면 그 계통 행, 법적 노선 이름이면 그 노선 행(이름이 같은 계통은 그 노선으로
+// 봄)만 본다. 구간 전체를 덮는 기호가 하나일 때만 배지이고, 배지가 정해지면 칩·띠 색도 배지 색이다(사용자 결정 2026-12-22).
+// 노선을 덮는 다른 계통의 기호를 노선 이름에 붙이지 않는다(東海道本線에 JS, 東北本線에 JA·JK).
 // 색·기호 자료는 팩 스키마 6의 두 표를 store가 읽어 넘긴 [RouteMarks]다. 계통이 구간을 덮는지는 칸 단위로 본다(계통 판의 부분을
 // 그날 펼친 칸이 구간의 칸을 모두 품음).
 //
@@ -74,6 +75,9 @@ final class LegMark {
     this.code,
     this.shape,
     this.color,
+    this.legalCode,
+    this.legalShape,
+    this.legalColor,
     this.options = const [],
   });
 
@@ -90,12 +94,17 @@ final class LegMark {
   /// 그날 표시 노선(법적 노선 이름·색의 열쇠).
   final String shownLineId;
 
-  /// 정해진 기호·꼴. 하나로 정해지지 않으면 null(칩만).
+  /// 정해진 기호·꼴. 보이는 이름의 것이고, 하나로 정해지지 않으면 null(칩만).
   final String? code;
   final String? shape;
 
   /// 칩·띠 색(0xRRGGBB): 배지 행 색 > 보이는 계통 색 > 법적 노선 색. 없으면 null(중립 색).
   final int? color;
+
+  /// 법적 노선 이름으로 보일 때의 기호·꼴·색. 계통이 갈리는 갈래(경로 그림)가 쓴다.
+  final String? legalCode;
+  final String? legalShape;
+  final int? legalColor;
 
   /// 이 구간에서 고를 수 있는 운행 계통(넓지 않고, 법적 노선과 이름이 같지 않은 계통). ID 차례다.
   final List<String> options;
@@ -218,37 +227,46 @@ List<LegMark> legMarks(
             .shown;
         final lineRows = rows.lineOver(shownLine, routeId: leg.routeId, from: leg.from, to: leg.to, day: at);
         final lineColor = lineRows.length == 1 ? lineRows.single.color : rows.line(shownLine, day: at)?.color;
+        // 법적 노선 자신의 기호: 노선 행과, 이름이 같아 노선 자체로 보는 계통 행
+        final own = rows.badgeOver(
+            lineId: shownLine,
+            serviceIds: [for (final s in covers[j]) if (sameNamed[s] == leg.lineId || sameNamed[s] == shownLine) s],
+            routeId: leg.routeId,
+            from: leg.from,
+            to: leg.to,
+            day: at);
+        final ownColor = own?.color ?? lineColor;
         final service = shown[j];
         if (service != null) {
-          final over = rows.serviceOver(service, routeId: leg.routeId, from: leg.from, to: leg.to, day: at);
-          final row = over.length == 1 ? over.single : null;
+          final badge = rows.badgeOver(serviceIds: [service], routeId: leg.routeId, from: leg.from, to: leg.to, day: at);
           return LegMark(
             run: run[j],
             source: source[j],
             serviceId: service,
             lineId: leg.lineId,
             shownLineId: shownLine,
-            code: row?.code,
-            shape: row?.code == null ? null : row?.shape,
-            color: row?.color ?? (over.isEmpty ? null : over.first.color) ?? lineColor,
+            code: badge?.code,
+            shape: badge?.shape,
+            color: badge?.color ??
+                rows.serviceColorOver(service, routeId: leg.routeId, from: leg.from, to: leg.to, day: at) ??
+                lineColor,
+            legalCode: own?.code,
+            legalShape: own?.shape,
+            legalColor: ownColor,
             options: options[j],
           );
         }
-        // 기호 후보: 이 구간에 걸친 노선 행 ∪ 덮는 넓지 않은 계통 행. 하나로 정해질 때만 배지
-        final candidates = [
-          ...lineRows,
-          for (final s in covers[j]) ...rows.serviceOver(s, routeId: leg.routeId, from: leg.from, to: leg.to, day: at),
-        ];
-        final codes = {for (final row in candidates) ?row.code};
-        final badge = codes.length == 1 ? candidates.firstWhere((row) => row.code == codes.single) : null;
         return LegMark(
           run: run[j],
           source: LegMarkSource.legal,
           lineId: leg.lineId,
           shownLineId: shownLine,
-          code: badge?.code,
-          shape: badge?.shape,
-          color: badge?.color ?? lineColor,
+          code: own?.code,
+          shape: own?.shape,
+          color: ownColor,
+          legalCode: own?.code,
+          legalShape: own?.shape,
+          legalColor: ownColor,
           options: options[j],
         );
       }(),
