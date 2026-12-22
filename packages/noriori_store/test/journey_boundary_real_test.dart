@@ -111,6 +111,19 @@ void main() {
     expect([walk.toggle, walk.defaultAlighted], [false, true]);
   }, skip: skip);
 
+  test('같은 역의 다른 노드끼리 이어진 선로(상대 노드 칸이 빔)는 도보가 아니라 직통(C)이다: 鵜沼 鵜沼連絡線→高山本線(1990), 新藤原 会津鬼怒川線→鬼怒川線', () async {
+    final unuma = find('n_inuyama', 'n_sakahogi', '1990-06-01');
+    expect([for (final leg in unuma.legs) leg.routeId], ['r_inuyama_line', 'r_unuma_connecting_line', 'r_takayama_main_line'], reason: describe(unuma));
+    expect((unuma.legs[1].to, unuma.legs[2].from), ('n_unuma_meitetsu', 'n_unuma'));
+    expect([for (final call in await calls(unuma)) call.kind], everyElement(BoundaryKind.through));
+
+    final fujiwara = find('n_yunishigawa_onsen', 'n_kinugawa_onsen', '2026-12-01');
+    expect([for (final leg in fujiwara.legs) leg.routeId], ['r_aizu_kinugawa_line', 'r_kinugawa_line'], reason: describe(fujiwara));
+    expect(fujiwara.legs.first.to, isNot(fujiwara.legs.last.from));
+    final call = (await calls(fujiwara)).single;
+    expect([call.kind, call.toggle, call.defaultAlighted], [BoundaryKind.through, true, true]);
+  }, skip: skip);
+
   test('湘南新宿ライン: 계통 접점(大崎 山手線→大崎支線)은 운행 계통(S)', () async {
     String line(String route) => network.routes[route]!.lineId;
     final a = JourneyLeg(lineId: line('r_yamanote_line'), routeId: 'r_yamanote_line', from: 'n_tabata_tohoku_main', to: 'n_osaki', meters: 0);

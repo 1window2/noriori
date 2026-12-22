@@ -141,8 +141,10 @@ BoundaryCall judgeBoundary(
       };
   final seqsA = seqsAt(a.routeId, x);
   final seqsB = seqsAt(b.routeId, y);
-  // 같은 노드면 상대 노드가 비어 있어야 하고, 다른 노드면 상대 노드가 건너편이어야 한다
-  bool nodeOk(SelectorLink r, String mine, String theirs) => mine == theirs ? r.otherNode == null : r.otherNode == theirs;
+  // 연결 표의 상대 노드는 다른 이름 역(다른 역 묶음)일 때만 적혀 있다(DESIGN §14.1). 같은 노드면 비어 있어야 하고, 다른 노드면
+  // 상대 노드가 건너편이거나, 비어 있고 두 노드가 같은 역 묶음이어야 한다(鵜沼 鵜沼連絡線→高山本線, 新藤原 会津鬼怒川線→鬼怒川線)
+  bool nodeOk(SelectorLink r, String mine, String theirs) =>
+      mine == theirs ? r.otherNode == null : r.otherNode == theirs || (r.otherNode == null && net.sameStation(mine, theirs));
   // 상대 계통(other_route_id)은 보지 않는다. 같은 노선의 어느 계통으로든 이어지면 된다
   final rowsA = [
     for (final r in linksA)
