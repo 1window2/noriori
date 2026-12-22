@@ -31,8 +31,9 @@ import compile.c1_overrides as _wt_c1_overrides
 import compile.c3_links as _wt_c3_links
 
 # 검사
+_haveattr={a['edge_id'] for a in attr}
 for x,e in edges.items():
-    if not any(a['edge_id']==x for a in attr):err('edge_no_attr',x)
+    if x not in _haveattr:err('edge_no_attr',x)
 sim=collections.defaultdict(list)
 for a in attr:sim[(a['line_id'],a['edge_id'])].append(a)
 for k,v in sim.items():
@@ -193,7 +194,8 @@ _ecls=collections.defaultdict(set)
 for a_ in attr:_ecls[a_['edge_id']].add(a_['denominator_class'])
 _hidg={n_.get('group') for k_,n_ in nodes.items() if adj.get(k_) and all(_ecls.get(e_['id'])=={'hidden'} for e_ in adj[k_])}
 _hidg-={n_.get('group') for k_,n_ in nodes.items() if not (adj.get(k_) and all(_ecls.get(e_['id'])=={'hidden'} for e_ in adj[k_]))}
-_gl=[x for x in groups if x['id'] in {n['group'] for n in nodes.values() if n.get('group')}]
+_usedg={n['group'] for n in nodes.values() if n.get('group')}
+_gl=[x for x in groups if x['id'] in _usedg]
 t('station_group',['id','n'],[(g['id'],i+1) for i,g in enumerate([x for x in _gl if x['id'] not in _hidg]+[x for x in _gl if x['id'] in _hidg])])
 t('node',['id','kind','group_id','pref','export_name'],[(n['id'],n['kind'],n.get('group'),n.get('pref'),n.get('export_name')) for n in nodes.values()])
 t('hub',['id','source','verified'],[(h['id'],json.dumps(h.get('source'),ensure_ascii=False),int(bool(h.get('verified')))) for h in hubs])

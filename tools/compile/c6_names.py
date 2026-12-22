@@ -80,6 +80,7 @@ for s in stops:
             if _p_hi(s.get('valid_to') or 'ongoing')>_p_hi(b_):b_=s.get('valid_to') or 'ongoing'
             _stop_span[k_]=(a_,b_)
 _MARK_NONE=[]
+_nmof0=rows_by((x for x in names if x['entity_type']=='node'),lambda x:x['id'])   # 노드 → 이름 행
 for st_ in ovr('stop_status.json'):
     nd_,kd_,f_,u_=st_['node'],st_['kind'],st_['from'],st_.get('to')
     # 시작을 모르는 표식은 「끝 전에는 그랬다」로 둔다 (날짜 원칙)
@@ -104,7 +105,7 @@ for st_ in ovr('stop_status.json'):
         ol_=routes[ro_]['line']
     sk_=(nd_,ro_) if ro_ else nd_
     out_names_,out_marks_=(_route_marked,_route_stop_mark) if ro_ else (_marked,_stop_mark)
-    mine=[x for x in names if x['entity_type']=='node' and x['id']==nd_]
+    mine=_nmof0.get(nd_,[])
     _m=re.fullmatch(r'(.+?)(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)',st_.get('name') or '')
     _nm0=len(out_marks_)
     own_=_m.group(1) if _m and not any(znorm(_m.group(1))==znorm(re.sub(r'(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅|駅)$','',x['text'])) for x in mine if x['lang']=='ja') else None
@@ -498,11 +499,12 @@ json.dump([dict(node=a,text=b,line=c,valid_from=d,valid_to_old=e,valid_to_new=f,
 # 폐역 뒤에도 그 노드가 다른 것으로 남으면(신호장·분기점: 기본 이름이 信号場 등, 노드 종류, 근거 표에서 폐역 뒤 정체가 있음, 폐역 뒤 시작하는 다른 이름) 기본 이름이 지금 이름이라 늘이지 않는다
 _LASTNM=[]
 _bja={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_nmof=rows_by((x for x in names+_route_marked if x['entity_type']=='node'),lambda x:x['id'])   # 노드 → 이름 행
 for x_,b_ in _NLAST.items():
     if b_>='9999':continue
     if (nodes.get(x_) or {}).get('kind') in ('signal','junction','pref_boundary') or _SIGW.search(_bja.get(x_) or ''):continue
     if any(a_>=b_ and k_!='none' for a_,_,k_ in _IDENT.get(x_,())):continue
-    mine_=[x for x in names+_route_marked if x['entity_type']=='node' and x['id']==x_]
+    mine_=_nmof.get(x_,[])
     if any(x.get('valid_from') and _lo(x['valid_from'])>=b_ for x in mine_):continue
     for x in mine_:
         v_=x.get('valid_to')

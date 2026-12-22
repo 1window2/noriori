@@ -188,13 +188,13 @@ for a_ in attr:_lops[a_['line_id']].add(a_['operator_id'])
 def _ops_of(n):
     """그 역에 서는 노선들의 사업자(모든 시기)"""
     return {o_ for l_ in _nl[n] for o_ in _lops[l_]}
+_stops_at=rows_by(stops,lambda s:s['node_id']);_gaps_at=rows_by(stop_gaps,lambda g:id(g[0]))
 def _sp_segs(x):
     out_=[]
-    for s_ in stops:
-        if s_['node_id']!=x or not s_['is_stop']:continue
+    for s_ in _stops_at.get(x,()):
+        if not s_['is_stop']:continue
         segs_=[(_sp_lo(s_['valid_from']),_sp_hi(s_['valid_to']))]
-        for g_ in stop_gaps:
-            if g_[0] is not s_:continue
+        for g_ in _gaps_at.get(id(s_),()):
             g0_,g1_=_sp_lo(g_[1]),('9999-12-31' if g_[2] in (None,'ongoing') else _sp_lo(g_[2]))
             segs_=[y_ for a_,b_ in segs_ for y_ in ((a_,min(b_,g0_)),(max(a_,g1_),b_)) if y_[0]<y_[1]]
         out_+=segs_

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # noriori 데이터 파이프라인 공용 함수
-import json,os,re,unicodedata,hashlib
+import collections,functools,json,os,re,unicodedata,hashlib
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'data','source')
 IMP=os.path.join(ROOT,'data','imports')
@@ -109,6 +109,7 @@ def _dim(y,m):
     if m==2:return 29 if (y%4==0 and (y%100!=0 or y%400==0)) else 28
     return [31,28,31,30,31,30,31,31,30,31,30,31][m-1]
 _RANGE=re.compile(r'^\[(.*)\.\.(.*)\]$')
+@functools.lru_cache(maxsize=None)
 def lohi(e):
     """EDTF를 (가장 이른 날, 가장 늦은 날)로. None은 (None,None), ongoing은 ('9999-12-31',)*2.
     하루·달·해·10년·100년(1955-04-01, 1955-04-XX, 1955-XX-XX, 195X-XX-XX, 19XX-XX-XX)과
@@ -138,6 +139,12 @@ def lohi(e):
     return (e,e)
 
 MIND='0000-01-01';MAXD='9999-12-31'
+def rows_by(rows,key,into=None):
+    """행을 열쇠별 목록으로 모은다(차례 유지). 같은 표를 열쇠 하나로 거듭 훑지 않게 한다. into가 있으면 거기에 더한다.
+    만든 뒤 names·attr·stops 같은 원래 목록에 행을 더하면 이 색인은 따라오지 않으므로 색인에도 함께 더해야 한다"""
+    into=collections.defaultdict(list) if into is None else into
+    for r in rows:into[key(r)].append(r)
+    return into
 def per4(valid_from,valid_to,base=None):
     """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (docs/research/audit10-schema-design.md §2.1).
     끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31.
