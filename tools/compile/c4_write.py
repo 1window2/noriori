@@ -10,9 +10,9 @@ from compile.c1_overrides import (
     _temp_windows,adj,aliases,archive,attr,denom,dround,edges,err,groups,is_jr,kms,life,lines,load_geo,names,nodes,ops,other,positions,route_edges,
     route_rank,routes,services,stop_gaps,stops,unit_rows,
 )
-# 구획 2(c2_hubs)에서 받는 이름 9개
+# 구획 2(c2_hubs)에서 받는 이름 10개
 from compile.c2_hubs import (
-    HTAB,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_together,hubs,node_stops,ppos,
+    HTAB,HUBLIM,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_together,hubs,node_stops,ppos,
 )
 # 구획 3(c3_links)에서 받는 이름 27개
 from compile.c3_links import (
@@ -947,6 +947,17 @@ links=_tn_out
 # 생성 도중 컴파일(소스 보정을 얹지 않음)에는 보정으로 더한 노드·계통(新線新宿)이 없어 쓰이지 않을 수 있다. 마지막 컴파일에서만 센다
 for n_,x_ in enumerate(_TNOT):
     if n_ not in _tn_used and not _nopatch:err('transfer_not_unused',(x_['route'],x_['node'],x_['other_line']))
+# 기간이나 노선을 좁힌 환승 쌍(c2 HUBLIM): 두 역 사이의 환승 행을 그 기간으로 자르고, 정한 노선이 끼지 않은 행은 뺀다. 자른 뒤 남는 행이 없으면 오류
+_lim_left={f_:0 for f_ in HUBLIM};_lim_out=[]
+for k in links:
+    f_=frozenset((_SN.get((k['route_id'],k['seq'])),k.get('other_node')))
+    x_=HUBLIM.get(f_) if k['kind']=='transfer' else None
+    if not x_:_lim_out.append(k);continue
+    if x_['lines'] and not x_['lines']&{routes[k['route_id']]['line'],k['other_line_id']}:continue
+    for a_,b_ in _ivx([(k['valid_from'],k['valid_to'] or 'ongoing')],[x_['period']]):_lim_out.append(dict(k,valid_from=a_,valid_to=b_));_lim_left[f_]+=1
+links=_lim_out
+for f_,n_ in _lim_left.items():
+    if not n_ and not _nopatch:err('hub_limit_no_link',sorted(f_))
 # 표식은 계통 이음 행에 두지 않고 따로 낸다(route_link_reverse). 이음 행은 표식 없는 판과 같게 합쳐진다 (11회차 S3)
 LREV=[]
 for k in links:

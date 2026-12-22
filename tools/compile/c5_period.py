@@ -8,9 +8,9 @@ import schema
 from compile.c1_overrides import (
     ERA,KMPER,WARN,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
 )
-# 구획 2(c2_hubs)에서 받는 이름 5개
+# 구획 2(c2_hubs)에서 받는 이름 6개
 from compile.c2_hubs import (
-    HUBPAIR,SPLITPAIR,_sp_together,_together,hubs,
+    HUBLIM,HUBPAIR,SPLITPAIR,_sp_together,_together,hubs,
 )
 # 구획 3(c3_links)에서 받는 이름 1개
 from compile.c3_links import (
@@ -85,6 +85,11 @@ _hof={m:h['id'] for h in hubs for m in h['nodes']}
 _hp=[]
 for f_,(why_,src_) in sorted(HUBPAIR.items(),key=lambda kv:sorted(kv[0])):
     a_,b_=sorted(f_);f2_,u2_=_sp_together(a_,b_) if f_ in SPLITPAIR else _together(a_,b_)
+    # 기간을 좁힌 쌍(HUBLIM)은 그 기간만
+    if f_ in HUBLIM:
+        lf_,lu_=HUBLIM[f_]['period']
+        if lohi(lf_)[0]>lohi(f2_)[0]:f2_=lf_
+        if lohi(lu_)[1]<lohi(u2_)[1]:u2_=lu_
     _hp.append((_hof[a_],a_,b_,f2_,u2_,1,json.dumps([why_]+sorted(src_),ensure_ascii=False)))
 t('hub_pair',['hub_id','node_a','node_b','valid_from','valid_to','overlap','basis'],_hp)
 # 물리 선로 연결: 계통 이음(route_link)의 분기·이어짐 행을 역·노선 쌍으로 모은다. 4단계에서 선형 끝점·운행 계통 근거로 바꾼다

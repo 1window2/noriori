@@ -20030,6 +20030,8 @@ null
 {"id": "v110-tr-no-yokkaichi-yokkaichi_kintetsu", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yokkaichi", "b": "n_yokkaichi_kintetsu", "basis": "四日市–四日市: 문서 근거 없음 (2026-12-23)"},
 {"id": "v110-tr-no-yotsuya-yotsuyamitsuke", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yotsuya", "b": "n_yotsuyamitsuke", "basis": "四ツ谷–四谷見附: 문서 근거 없음 (2026-12-23)"},
 {"id": "v110-tr-no-yotsuya_tokyo_metro-yotsuyamitsuke", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yotsuya_tokyo_metro", "b": "n_yotsuyamitsuke", "basis": "四ツ谷–四谷見附: 문서 근거 없음 (2026-12-23)"},
-{"id": "v110-tr-no-yoyogi_hachiman-yoyogi_koen", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yoyogi_hachiman", "b": "n_yoyogi_koen", "basis": "代々木八幡–代々木公園: 공식 안내 없음 (2026-12-23)"}
+{"id": "v110-tr-no-yoyogi_hachiman-yoyogi_koen", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yoyogi_hachiman", "b": "n_yoyogi_koen", "basis": "代々木八幡–代々木公園: 공식 안내 없음 (2026-12-23)"},
+{"id": "v110-tr-tenjin", "round": 15, "cause": "v110-transfer", "kind": "hubperiod", "a": "n_tenjin", "b": "n_tenjin_minami", "basis": "天神–天神南는 개찰 밖 환승 특례가 있던 때만 (2026-12-23)", "from": "2005-02-03", "to": "2023-03-27"},
+{"id": "v110-tr-imaikecho", "round": 15, "cause": "v110-transfer", "kind": "hubperiod", "a": "n_haginochaya", "b": "n_imaikecho", "basis": "萩ノ茶屋–今池町는 天下茶屋–今池町 폐지 뒤만 (2026-12-23)", "from": "1984-11-18", "to": "1993-04-01"}
 ]
 }

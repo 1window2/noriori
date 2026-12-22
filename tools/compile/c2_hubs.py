@@ -126,6 +126,9 @@ for i_,x_ in enumerate(_HOF):
         if not _nopatch:err('hub_official_unknown',x_)
         continue
     HUBOFF[frozenset((x_['node'],x_['with']))]=i_
+# 기간이나 노선을 좁힌 환승 쌍: hub_official·hub_join 행의 from·to(끝은 그날 앞까지)와 lines(그 노선이 한쪽인 환승만).
+# 天神–天神南는 개찰 밖 환승 특례가 있던 때만, 東京–大手町는 東西線만 안내에 있다. 이음 행은 구획 4가, 쌍의 기간은 구획 5가 자른다
+HUBLIM={frozenset((x_['node'],x_['with'])):dict(period=(x_.get('from') or '0000-01-01',x_.get('to') or 'ongoing'),lines=set(x_.get('lines') or ())) for f_ in ('hub_official.json','hub_join.json') for x_ in ovr(f_) if x_.get('from') or x_.get('to') or x_.get('lines')}
 # hub_not: 노드 ID 행 {node, with, why}. 쓰이지 않는 행은 오류
 _HN=ovr('hub_not.json')
 HUBNOT={}

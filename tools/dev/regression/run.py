@@ -25,6 +25,10 @@ for x,l,k,f_,t_ in n.execute('select node_id,line_id,kind,valid_from,valid_to fr
 # 계통 한정 표식(stop_mark_route)도 같은 표식이다 (尼崎港線 尼崎, 2026-11-14)
 for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_mark_route'):MARK[x].append((k,f_,t_))
 HP={frozenset((a,b)) for a,b in m.execute('select node_a,node_b from hub_pair')}
+HPP={frozenset((a,b)):(f_,t_) for a,b,f_,t_ in m.execute('select node_a,node_b,valid_from,valid_to from hub_pair')}
+# 다른 역으로 가는 환승 행: 두 역 → [(두 노선, 시작, 끝)]
+HLK=collections.defaultdict(list)
+for a,b,l1_,l2_,f_,t_ in m.execute("select s.node_id,l.other_node,r.line_id,l.other_line_id,l.valid_from,l.valid_to from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq join route r on r.id=l.route_id where l.kind='transfer' and l.other_node is not null"):HLK[frozenset((a,b))].append(({l1_,l2_},f_,t_))
 ARCH=collections.defaultdict(list)
 ARCHD=collections.defaultdict(list)   # 일본어 이름 → [(계통, 개업, 폐지, km)] (5회차 flag8: 열람 전용 역 날짜 판정)
 for i,rt,a,b,km,op,cl in m.execute('select id,route_id,after_id,before_id,km,valid_from,valid_to from archive_stop'):
@@ -203,6 +207,13 @@ def judge(c):
     if k=='extend':return (c['node'] not in XNEXT.get(c['route'],set())) if c.get('absent') else (c['node'] in EXT.get(c['route'],set()))
     if k=='hub':return frozenset((c['a'],c['b'])) in HP
     if k=='nohub':return frozenset((c['a'],c['b'])) not in HP
+    # 환승 쌍의 기간, 그리고 두 역 사이 환승 행이 모두 그 기간 안
+    if k=='hubperiod':
+        f_=frozenset((c['a'],c['b']));L_=HLK.get(f_,[])
+        return HPP.get(f_)==(c['from'],c['to']) and bool(L_) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
+    # 두 역 사이 환승 행이 모두 정한 노선을 한쪽에 둠
+    if k=='hublines':
+        L_=HLK.get(frozenset((c['a'],c['b'])),[]);return bool(L_) and all(set(c['lines'])&ls_ for ls_,_,_ in L_)
     if k=='nogroup':return not(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']))
     # 12회차(2026-11-18): archname 열람 전용 행(역·노선)의 그 언어 이름 {aid, lang, text}, closeby 그 계통 정차 기간의 폐지 늦은 끝이 그날 이전 {route, node, by}
     if k=='archname':return any(r[0]==c['lang'] and r[1]==c['text'] for r in NM['archive',c['aid']])
