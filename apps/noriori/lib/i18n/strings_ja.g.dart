@@ -1035,6 +1035,14 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録${n}件を保存',
 	);
+	@override String get roundTrip => '往復';
+	@override String roundTripKm({required Object km}) => '往復 ${km} km';
+	@override String get wayBackOneWay => '同じ経路の復路なし・一方通行の区間';
+	@override String wayBackStop({required Object name}) => '同じ経路の復路なし・${name}は片方向のみ停車';
+	@override String get wayBackOther => '同じ経路の復路なし';
+	@override String savedRoundTrip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '往復の記録${n}件を保存',
+	);
 	@override String get boundaryAlight => '降りて乗り換えた';
 	@override String get boundaryThrough => '直通あり';
 	@override String get boundaryPassed => '通過';
@@ -2360,6 +2368,12 @@ extension on TranslationsJa {
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 
+			'journey.roundTrip' => '往復',
+			'journey.roundTripKm' => ({required Object km}) => '往復 ${km} km',
+			'journey.wayBackOneWay' => '同じ経路の復路なし・一方通行の区間',
+			'journey.wayBackStop' => ({required Object name}) => '同じ経路の復路なし・${name}は片方向のみ停車',
+			'journey.wayBackOther' => '同じ経路の復路なし',
+			'journey.savedRoundTrip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '往復の記録${n}件を保存', ), 
 			'journey.boundaryAlight' => '降りて乗り換えた',
 			'journey.boundaryThrough' => '直通あり',
 			'journey.boundaryPassed' => '通過',

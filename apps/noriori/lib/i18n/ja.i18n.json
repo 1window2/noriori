@@ -872,6 +872,14 @@
     "saved": {
       "other": "記録$n件を保存"
     },
+    "roundTrip": "往復",
+    "roundTripKm": "往復 $km km",
+    "wayBackOneWay": "同じ経路の復路なし・一方通行の区間",
+    "wayBackStop": "同じ経路の復路なし・${name}は片方向のみ停車",
+    "wayBackOther": "同じ経路の復路なし",
+    "savedRoundTrip": {
+      "other": "往復の記録$n件を保存"
+    },
     "boundaryAlight": "降りて乗り換えた",
     "boundaryThrough": "直通あり",
     "boundaryPassed": "通過",

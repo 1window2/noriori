@@ -2248,6 +2248,26 @@ class Translations$journey$ko {
 		other: '기록 ${n}건 저장',
 	);
 
+	/// ko: '왕복'
+	String get roundTrip => '왕복';
+
+	/// ko: '왕복 $km km'
+	String roundTripKm({required Object km}) => '왕복 ${km} km';
+
+	/// ko: '같은 길로 돌아올 수 없음 · 한 방향 구간'
+	String get wayBackOneWay => '같은 길로 돌아올 수 없음 · 한 방향 구간';
+
+	/// ko: '같은 길로 돌아올 수 없음 · $name 한 방향 정차'
+	String wayBackStop({required Object name}) => '같은 길로 돌아올 수 없음 · ${name} 한 방향 정차';
+
+	/// ko: '같은 길로 돌아올 수 없음'
+	String get wayBackOther => '같은 길로 돌아올 수 없음';
+
+	/// ko: '(other) {왕복 기록 $n건 저장}'
+	String savedRoundTrip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '왕복 기록 ${n}건 저장',
+	);
+
 	/// ko: '내려서 환승함'
 	String get boundaryAlight => '내려서 환승함';
 
@@ -4145,6 +4165,12 @@ extension on Translations {
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 
+			'journey.roundTrip' => '왕복',
+			'journey.roundTripKm' => ({required Object km}) => '왕복 ${km} km',
+			'journey.wayBackOneWay' => '같은 길로 돌아올 수 없음 · 한 방향 구간',
+			'journey.wayBackStop' => ({required Object name}) => '같은 길로 돌아올 수 없음 · ${name} 한 방향 정차',
+			'journey.wayBackOther' => '같은 길로 돌아올 수 없음',
+			'journey.savedRoundTrip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '왕복 기록 ${n}건 저장', ), 
 			'journey.boundaryAlight' => '내려서 환승함',
 			'journey.boundaryThrough' => '직통 가능',
 			'journey.boundaryPassed' => '통과',

@@ -906,6 +906,15 @@
       "one": "Saved $n ride",
       "other": "Saved $n rides"
     },
+    "roundTrip": "Round trip",
+    "roundTripKm": "Round trip $km km",
+    "wayBackOneWay": "No return on this route · one-way section",
+    "wayBackStop": "No return on this route · $name: one direction only",
+    "wayBackOther": "No return on this route",
+    "savedRoundTrip": {
+      "one": "Saved round trip · $n ride",
+      "other": "Saved round trip · $n rides"
+    },
     "boundaryAlight": "Changed trains",
     "boundaryThrough": "Through service",
     "boundaryPassed": "Passed",

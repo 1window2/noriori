@@ -107,6 +107,20 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 계통 고르기가 이웃을 묶으며 바꾼 경계(사용자가 직접 바꾼 값으로 세지 않음, v1.1.0-candidate-display.md §6.3). 사용자 값이 앞선다.
   final _bound = <_BoundaryKey, bool>{};
 
+  /// 「왕복」. 돌아오는 길도 함께 저장한다. 화면을 열 때마다 꺼져 있고 기억하지 않는다 (DESIGN §6.1).
+  bool _roundTrip = false;
+
+  /// 마지막으로 본 돌아오는 길과 그 열쇠. 같은 경로·날짜·경계·계통이면 다시 펼치지 않는다.
+  ((Journey, String?, String), WayBack)? _wayBackMemo;
+
+  WayBack _wayBack(Journey journey, String? date, List<bool> alight, List<String?> services) {
+    final key = (journey, date, '${alight.join(',')}|${services.join(',')}');
+    if (_wayBackMemo case (final held, final back)? when held == key) return back;
+    final back = planWayBack(ref.read(networkProvider), journey, date: date, alight: alight, services: services);
+    _wayBackMemo = (key, back);
+    return back;
+  }
+
   /// 후보(칸 열)마다 구간별로 고른 표시용 운행 계통. 「정하지 않음」은 null이다.
   final _services = <String, List<String?>>{};
 
@@ -321,7 +335,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     Navigator.of(context).pop();
   }
 
-  Future<void> _save(Journey journey, List<bool> alight, List<String?> services) async {
+  Future<void> _save(Journey journey, List<bool> alight, List<String?> services, {WayBack? back}) async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
@@ -329,15 +343,16 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     // 여정 제목은 첫 구간 출발·끝 구간 도착의 그날 이름이다
     final labels = await ref.read(legLabelsProvider(journey).future);
     final change = await commands.save(journey,
-        title: '${labels.first.from} → ${labels.last.to}', date: _date, alight: alight, services: services);
+        title: '${labels.first.from} → ${labels.last.to}', date: _date, alight: alight, services: services, back: back);
     if (change == null) {
       if (mounted) await showUnridable(context, t.session.unridableSave);
       return;
     }
     if (mounted) router.go('/record');
+    final count = change.after.whereType<Ride>().length;
     showUndoSnack(
       messenger,
-      message: t.journey.saved(n: change.after.whereType<Ride>().length),
+      message: back == null ? t.journey.saved(n: count) : t.journey.savedRoundTrip(n: count),
       undoLabel: t.record.undo,
       onUndo: () => commands.undo(change),
     );
@@ -613,6 +628,11 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         : displaySegments(network, journey!, marks, labels, serviceNames: serviceNames, naming: display?.naming, routeNames: routeNames);
     // 저장하는 계통은 사용자가 고른 것만이다(자동 직통 계통은 표시만)
     final saved = marks == null ? const <String?>[] : [for (final m in marks) m.source == LegMarkSource.picked ? m.serviceId : null];
+    // 「왕복」: 두 역이 같으면 없다. 고른 경로를 똑같이 돌아올 수 없으면 까닭을 보이고 끈다 (DESIGN §6.1)
+    final oneStation = from != null && to != null && network.sameStation(from.node, to.node);
+    final roundTripShown = edit == null && !oneStation;
+    final wayBack = !roundTripShown || journey == null || calls == null ? null : _wayBack(journey, date, alight, saved);
+    if (!roundTripShown || wayBack?.exact == false) _roundTrip = false;
     // 운휴·우회 안내는 질의의 첫 후보 것이다(新幹線 줄기를 1번으로 올려도 같다)
     final detour = switch (direct?.first ?? answer?.choices.first) { Journey(:final detour) => detour, _ => const <String>[] };
     final many = display != null && display.choices.length > 1;
@@ -638,7 +658,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final saveRoute = journey;
     void onSave() => guarded(
           () => edit == null
-              ? _save(saveRoute!, alight, saved)
+              ? _save(saveRoute!, alight, saved, back: _roundTrip ? wayBack : null)
               : _saveEdit(saveRoute!, alight, saved, stored: editStored),
           failed: context.t.session.saveFailed,
         );
@@ -687,7 +707,32 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                 title: Text(t.viaAdd),
                 onTap: _addVia,
               ),
-            _PickRow(label: t.to, value: to?.name, placeholder: t.choose, onTap: () => _pick(false)),
+            _PickRow(
+              label: t.to,
+              value: to?.name,
+              placeholder: t.choose,
+              onTap: () => _pick(false),
+              option: roundTripShown
+                  ? _RoundTripBox(
+                      value: _roundTrip,
+                      onChanged: wayBack?.exact == false ? null : (value) => setState(() => _roundTrip = value),
+                    )
+                  : null,
+            ),
+            if (wayBack != null && !wayBack.exact)
+              Padding(
+                key: const ValueKey('journey-way-back-blocked'),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Builder(builder: (context) {
+                  final reason = _wayBackText(t, wayBack, journey!, labels);
+                  // 짧은 안내라 한국어는 낱말 단위로 접는다(「한 방 / 향」 방지)
+                  return Text(
+                    Localizations.localeOf(context).languageCode == 'ko' ? keepKoreanWords(reason) : noWidow(reason),
+                    semanticsLabel: spoken(reason),
+                    style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                  );
+                }),
+              ),
             _PickRow(
               label: context.t.session.dateTitle,
               value: date == null ? context.t.session.dateUnknown : dateText(context.t, date),
@@ -783,7 +828,19 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 8,
                     children: [
-                      Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        spacing: 12,
+                        children: [
+                          Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
+                          if (_roundTrip)
+                            Text(
+                              t.roundTripKm(km: kmLabelOf(journey.meters * 2, estimated: _estimated(network, journey))),
+                              key: const ValueKey('journey-round-trip-km'),
+                              style: text.titleMedium?.copyWith(color: tokens.textMuted),
+                            ),
+                        ],
+                      ),
                       if (segments != null && segments.length > 1) _HeaderStrip(segments: segments, journey: journey, alight: alight),
                     ],
                   ),
@@ -1042,10 +1099,72 @@ typedef _BoundaryKey = (String x, String y, String routeA, String routeB);
 
 _BoundaryKey _keyOf(JourneyLeg a, JourneyLeg b) => (a.to, b.from, a.routeId, b.routeId);
 
+/// 같은 길로 돌아올 수 없는 까닭. 역 이름은 구간 이름표에서 찾는다.
+String _wayBackText(Translations$journey$ko t, WayBack back, Journey journey, List<({String line, String from, String to})>? labels) {
+  switch (back.block) {
+    case WayBackBlock.oneWay:
+      return t.wayBackOneWay;
+    case WayBackBlock.stopDirection:
+      for (final (i, leg) in journey.legs.indexed) {
+        if (labels == null || i >= labels.length) break;
+        if (leg.from == back.node) return t.wayBackStop(name: labels[i].from);
+        if (leg.to == back.node) return t.wayBackStop(name: labels[i].to);
+      }
+      return t.wayBackOther;
+    case WayBackBlock.other || null:
+      return t.wayBackOther;
+  }
+}
+
+/// 도착 줄의 「왕복」 체크 상자. 글자까지 한 단추이고 줄(역 고르기)을 누르지 않는다. [onChanged]가 null이면 끌 수도 켤 수도 없다.
+class _RoundTripBox extends StatelessWidget {
+  const _RoundTripBox({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+    final text = Theme.of(context).textTheme;
+    // 체크 상자와 글자를 한 칸으로 읽는다
+    return MergeSemantics(
+      child: InkWell(
+        key: const ValueKey('journey-round-trip'),
+        borderRadius: BorderRadius.circular(8),
+        // 막혔을 때도 누름을 여기서 받는다. 비워 두면 줄이 받아 역 고르기가 열린다
+        onTap: () => onChanged?.call(!value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                SizedBox.square(
+                  dimension: 24,
+                  child: Checkbox(value: value, onChanged: onChanged == null ? null : (_) => onChanged(!value)),
+                ),
+                Flexible(
+                  child: Text(
+                    context.t.journey.roundTrip,
+                    style: text.bodyMedium?.copyWith(color: onChanged == null ? context.tokens.textClosed : context.tokens.text),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 고르는 줄 하나(출발역·도착역·날짜). 고른 값은 본문 색, 아직 고르지 않았으면 흐린 「선택」이고 오른쪽에 화살표가 있다.
 /// 세 줄이 같은 꼴이라 어느 것이 눌리는 줄인지 한눈에 보인다
 class _PickRow extends StatelessWidget {
-  const _PickRow({required this.label, required this.value, required this.placeholder, required this.onTap});
+  const _PickRow({required this.label, required this.value, required this.placeholder, required this.onTap, this.option});
 
   final String label;
 
@@ -1054,10 +1173,41 @@ class _PickRow extends StatelessWidget {
   final String placeholder;
   final VoidCallback onTap;
 
+  /// 이름 바로 오른쪽의 단추(도착 줄의 「왕복」). 있으면 역 이름은 남는 폭만 쓰고 모자라면 두 줄이다.
+  final Widget? option;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
+    if (option case final option?) {
+      return ListTile(
+        minVerticalPadding: 4,
+        title: LayoutBuilder(
+          builder: (context, box) => Row(
+            children: [
+              Text(label),
+              const SizedBox(width: 4),
+              // 글자가 아주 넓어도 역 이름 자리를 남긴다. 모자라면 단추 이름이 줄을 바꾼다
+              ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .6), child: option),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  value ?? placeholder,
+                  maxLines: 2,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right, color: tokens.textMuted),
+            ],
+          ),
+        ),
+        onTap: onTap,
+      );
+    }
     return ListTile(
       title: Text(label),
       trailing: Row(

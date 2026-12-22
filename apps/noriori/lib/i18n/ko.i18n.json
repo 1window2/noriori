@@ -872,6 +872,14 @@
     "saved": {
       "other": "기록 $n건 저장"
     },
+    "roundTrip": "왕복",
+    "roundTripKm": "왕복 $km km",
+    "wayBackOneWay": "같은 길로 돌아올 수 없음 · 한 방향 구간",
+    "wayBackStop": "같은 길로 돌아올 수 없음 · $name 한 방향 정차",
+    "wayBackOther": "같은 길로 돌아올 수 없음",
+    "savedRoundTrip": {
+      "other": "왕복 기록 $n건 저장"
+    },
     "boundaryAlight": "내려서 환승함",
     "boundaryThrough": "직통 가능",
     "boundaryPassed": "통과",

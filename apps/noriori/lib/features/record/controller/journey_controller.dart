@@ -183,30 +183,62 @@ final class JourneyCommands {
   ///
   /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(고르지 않았으면 null, 「정하지 않음」 = 법적 노선 그대로).
   /// 기록 구간의 `shownServiceId`로 옮긴다 (v1.1.0-candidate-display.md §6.3).
+  ///
+  /// [back]을 주면 「왕복」이다(DESIGN §6.1): 돌아오는 길을 제 여정과 제 묶음으로 만들어 가는 길과 한 변경으로 쓴다. 손으로 두 번
+  /// 적은 것과 같고, 되돌리기 한 번에 둘 다 없어진다. 가는 길과 똑같이 펼쳐지지 않으면 아무것도 쓰지 않고 [StateError]다.
   Future<Change?> save(
     Journey journey, {
     required String title,
     required String? date,
     required List<bool> alight,
     List<String?> services = const [],
+    WayBack? back,
   }) async {
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
+    final now = _ref.read(nowProvider)();
+    // 가는 길의 만든 시각을 당긴다. 돌아오는 길을 앞날로 밀면 자정 앞에서 등록일이 내일이 된다
+    final out = await _make(journey, title: title, date: date, alight: alight, services: services, at: back == null ? now : now - wayBackGapMs);
+    final home = back == null ? null : await _make(back.journey, date: date, alight: back.alight, services: back.services, at: now);
+    final rides = [...out.rides, ...?home?.rides];
+    final interpreter = RideInterpreter(network);
+    if (rides.any(interpreter.unridable)) return null;
+    if (home != null && wayBackMismatch(network, out.rides, home.rides) != null) {
+      throw StateError('돌아오는 길이 가는 길과 다르다');
+    }
+    return session.records.apply(Change(before: const [], after: [out.trip, ...out.rides, if (home != null) ...[home.trip, ...home.rides]]));
+  }
+
+  /// 경로 하나의 여정과 노선마다의 기록. [title]이 없으면 첫 구간 출발·끝 구간 도착의 이름이다.
+  Future<({Trip trip, List<Ride> rides})> _make(
+    Journey journey, {
+    String? title,
+    required String? date,
+    required List<bool> alight,
+    required List<String?> services,
+    required int at,
+  }) async {
+    final edition = _ref.read(sessionProvider).pack.edition;
     final labels = await _ref.read(legLabelsProvider(journey).future);
     final device = await _ref.read(deviceIdProvider.future);
-    final now = _ref.read(nowProvider)();
-    String id() => newUuid(now);
+    String id() => newUuid(at);
     RideLeg legOf(int seq, JourneyLeg leg, String? service) => _rideLegOf(journey, labels, seq, leg, service);
 
-    final trip = Trip(tripId: TripId(id()), title: title, createdAt: now, updatedAt: now, deviceId: device);
+    final trip = Trip(
+      tripId: TripId(id()),
+      title: title ?? '${labels.first.from} → ${labels.last.to}',
+      createdAt: at,
+      updatedAt: at,
+      deviceId: device,
+    );
     final made = [
       for (final part in journeyParts(journey.legs, alight,
           viaSplits: journey.viaSplits, services: services.any((s) => s != null) ? services : const []))
         Ride(
           rideId: RideId(id()),
-          datasetVersion: session.pack.edition,
-          createdAt: now,
-          updatedAt: now,
+          datasetVersion: edition,
+          createdAt: at,
+          updatedAt: at,
           deviceId: device,
           dateInput: date,
           tripId: trip.tripId,
@@ -217,10 +249,7 @@ final class JourneyCommands {
         ),
     ];
     // 한 번에 기록 묶음은 첫 기록의 ID, 차례는 합친 뒤 기록의 차례다(출발 노선부터, DESIGN §6.1)
-    final rides = [for (final (i, ride) in made.indexed) ride.inJourney(made.first.rideId, i)];
-    final interpreter = RideInterpreter(network);
-    if (rides.any(interpreter.unridable)) return null;
-    return session.records.apply(Change(before: const [], after: [trip, ...rides]));
+    return (trip: trip, rides: [for (final (i, ride) in made.indexed) ride.inJourney(made.first.rideId, i)]);
   }
 
   Future<void> undo(Change change) =>

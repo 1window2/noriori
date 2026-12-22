@@ -1069,6 +1069,15 @@ class _Translations$journey$en implements Translations$journey$ko {
 		one: 'Saved ${n} ride',
 		other: 'Saved ${n} rides',
 	);
+	@override String get roundTrip => 'Round trip';
+	@override String roundTripKm({required Object km}) => 'Round trip ${km} km';
+	@override String get wayBackOneWay => 'No return on this route · one-way section';
+	@override String wayBackStop({required Object name}) => 'No return on this route · ${name}: one direction only';
+	@override String get wayBackOther => 'No return on this route';
+	@override String savedRoundTrip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Saved round trip · ${n} ride',
+		other: 'Saved round trip · ${n} rides',
+	);
 	@override String get boundaryAlight => 'Changed trains';
 	@override String get boundaryThrough => 'Through service';
 	@override String get boundaryPassed => 'Passed';
@@ -2402,6 +2411,12 @@ extension on TranslationsEn {
 			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
+			'journey.roundTrip' => 'Round trip',
+			'journey.roundTripKm' => ({required Object km}) => 'Round trip ${km} km',
+			'journey.wayBackOneWay' => 'No return on this route · one-way section',
+			'journey.wayBackStop' => ({required Object name}) => 'No return on this route · ${name}: one direction only',
+			'journey.wayBackOther' => 'No return on this route',
+			'journey.savedRoundTrip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved round trip · ${n} ride', other: 'Saved round trip · ${n} rides', ), 
 			'journey.boundaryAlight' => 'Changed trains',
 			'journey.boundaryThrough' => 'Through service',
 			'journey.boundaryPassed' => 'Passed',

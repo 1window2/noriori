@@ -47,6 +47,7 @@ export 'src/records/journey_edit.dart';
 export 'src/records/journey_fill.dart';
 export 'src/records/journey_pair.dart';
 export 'src/records/journey_shape.dart';
+export 'src/records/journey_way_back.dart';
 export 'src/records/merge.dart';
 export 'src/records/merge_preview.dart';
 export 'src/records/retention.dart';
