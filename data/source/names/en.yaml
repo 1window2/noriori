@@ -933,7 +933,7 @@
 - {"entity_type": "line", "id": "l_soen_line", "lang": "en", "text": "Soen Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_sonezakitemmabashisuji_line", "lang": "en", "text": "Sonezakitemmabashisuji Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_sotetsu_main_line", "lang": "en", "text": "Sotetsu Main Line", "source": "rule"}
-- {"entity_type": "line", "id": "l_sotetsu_shin_yokohama_line", "lang": "en", "text": "Sotetsu Shin-Yokohama Line", "source": "wikidata"}
+- {"entity_type": "line", "id": "l_sotetsu_shin_yokohama_line", "lang": "en", "text": "Sotetsu Shin-yokohama Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_sotobo_line", "lang": "en", "text": "Sotobo Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_soya_main_line", "lang": "en", "text": "Soya Main Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_sugamo_line", "lang": "en", "text": "Sugamo Line", "source": "rule"}
@@ -1037,7 +1037,7 @@
 - {"entity_type": "line", "id": "l_tokoname_line", "lang": "en", "text": "Tokoname Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_tokushima_line", "lang": "en", "text": "Tokushima Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "en", "text": "Tokyo Monorail Haneda Airport Line", "source": "wikidata"}
-- {"entity_type": "line", "id": "l_tokyu_shin_yokohama_line", "lang": "en", "text": "Tokyu Shin-Yokohama Line", "source": "wikidata"}
+- {"entity_type": "line", "id": "l_tokyu_shin_yokohama_line", "lang": "en", "text": "Tokyu Shin-yokohama Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_tokyu_tamagawa_line", "lang": "en", "text": "Tokyu Tamagawa Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_tomiuchi_line", "lang": "en", "text": "Tomiuchi Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_tomizaka_line", "lang": "en", "text": "Tomizaka Line", "source": "rule"}

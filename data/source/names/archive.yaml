@@ -3725,9 +3725,9 @@
 - {"entity_type": "archive", "id": "a_kumanoji", "lang": "ja", "text": "熊野地", "kana": "くまのじ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kumanoji", "lang": "ko", "text": "쿠마노지", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kumanoji", "lang": "en", "text": "Kumanoji", "source": "rule"}
-- {"entity_type": "archive", "id": "a_nagoya_minato_nagoya_kyujo_seimonmae", "lang": "ja", "text": "名古屋博覧会前", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_nagoya_minato_nagoya_kyujo_seimonmae", "lang": "ko", "text": "名古屋博覧会前", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_nagoya_minato_nagoya_kyujo_seimonmae", "lang": "en", "text": "名古屋博覧会前", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_nagoya_minato_nagoya_kyujo_seimonmae", "lang": "ja", "text": "名古屋博覧会前", "kana": "なごやはくらんかいまえ", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_nagoya_minato_nagoya_kyujo_seimonmae", "lang": "ko", "text": "나고야하쿠란카이마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_nagoya_minato_nagoya_kyujo_seimonmae", "lang": "en", "text": "Nagoya-hakurankai-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tokiwaenshita", "lang": "ja", "text": "常盤園下", "kana": "ときわえんした", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tokiwaenshita", "lang": "ko", "text": "토키와엔시타", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tokiwaenshita", "lang": "en", "text": "Tokiwaenshita", "source": "rule"}

@@ -57362,7 +57362,7 @@
 - {"entity_type": "line", "id": "l_sagamihara_line", "lang": "en", "text": "Keio Tamagawa Branch Line", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "1971-04-01"}
 - {"entity_type": "line", "id": "l_setagaya_line", "lang": "ja", "text": "東急下高井戸線", "kana": "とうきゅうしもたかいどせん", "source": "line_history", "valid_from": "1942-05-01", "valid_to": "1969-05-11"}
 - {"entity_type": "line", "id": "l_setagaya_line", "lang": "ko", "text": "도큐 시모타카이도선", "source": "line_history", "valid_from": "1942-05-01", "valid_to": "1969-05-11"}
-- {"entity_type": "line", "id": "l_setagaya_line", "lang": "en", "text": "Tokyu Shimo-Takaido Line", "source": "line_history", "valid_from": "1942-05-01", "valid_to": "1969-05-11"}
+- {"entity_type": "line", "id": "l_setagaya_line", "lang": "en", "text": "Tokyu Shimo-takaido Line", "source": "line_history", "valid_from": "1942-05-01", "valid_to": "1969-05-11"}
 - {"entity_type": "line", "id": "l_keihanna_line", "lang": "ja", "text": "近鉄東大阪線", "kana": "きんてつひがしおおさかせん", "source": "line_history", "valid_from": "1986-10-01", "valid_to": "2006-03-27"}
 - {"entity_type": "line", "id": "l_keihanna_line", "lang": "ko", "text": "킨테츠 히가시오사카선", "source": "line_history", "valid_from": "1986-10-01", "valid_to": "2006-03-27"}
 - {"entity_type": "line", "id": "l_keihanna_line", "lang": "en", "text": "Kintetsu Higashi-Osaka Line", "source": "line_history", "valid_from": "1986-10-01", "valid_to": "2006-03-27"}

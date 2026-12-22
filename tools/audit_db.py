@@ -3644,6 +3644,21 @@ for t_,i_,j_,k_,e_ in n.execute("""select e.entity_type,e.entity_id,j.text,j.kan
     rows+=[(i_,j_,x_) for x_ in sorted(_enr230.PREFIX_MISS) if tuple(x_.split('|')) not in _known230]
 put('K230 방위·新 머리 판정 표(en_prefix_split.json)에 없어 붙여 둔 규칙 영어 이름(뒤가 지명인지 가려 표에 행을 더할 것)',sorted(set(rows)),40,'warn')
 put('K231 방위·新 머리 판정 표(en_prefix_split.json)에서 어느 규칙 영어 이름도 쓰지 않는 행(지울 것)',[(k_,) for k_ in sorted(_T230) if k_ not in _use230],40)
+# K256 영어 노선 이름에 든 역 이름(하이픈 낱말)의 대문자·소문자가 그 노선을 가진 회사의 공식 역 이름과 다름 (DESIGN §9.1: 東急·相鉄 Shin-yokohama, JR東海 Shin-Yokohama)
+_HY256=re.compile(r"[A-Za-zĀ-ſ']+(?:-[A-Za-zĀ-ſ']+)+")
+_op256=collections.defaultdict(set)
+for l_,o_ in m.execute("select distinct line_id,operator_id from edge_attr where valid_to='ongoing'"):_op256[l_].add(o_)
+_en256={i_:t_ for i_,t_ in n.execute("select entity_id,text from name where entity_type='node' and lang='en' and source='official' and valid_to is null and line_id is null")}
+_st256=collections.defaultdict(lambda:collections.defaultdict(set))
+for i_,l_ in m.execute("select distinct s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id where s.valid_to='ongoing'"):
+    for w_ in _HY256.findall(_en256.get(i_,'')):
+        for o_ in _op256[l_]:_st256[o_][w_.lower()].add(w_)
+rows=[]
+for i_,t_ in n.execute("select entity_id,text from name where entity_type='line' and lang='en'"):
+    for w_ in _HY256.findall(t_):
+        f_=set().union(*[_st256[o_].get(w_.lower(),set()) for o_ in _op256[i_]]) if _op256[i_] else set()
+        if f_ and w_ not in f_:rows.append((i_,t_,sorted(f_)))
+put('K256 영어 노선 이름에 든 역 이름의 대문자·소문자가 그 회사 공식 역 이름과 다름',sorted(rows),30)
 # K234 열람 전용 역(archive_stop)의 km이 놓인 자리 앞뒤 노선 행 km과 거꾸로 감 (10-2회차 D1: 湛井·村山·四日市市·諏訪前·一畑).
 # 앱은 after_id 행 뒤(없으면 before_id 행 앞)에 끼우므로, 그 자리의 앞 행 ≤ 끼운 역들(seq 순) ≤ 뒤 행이어야 한다. 1950 전에 끝난 행은 앱에 안 보여 건너뛴다
 _rs234=collections.defaultdict(list)
