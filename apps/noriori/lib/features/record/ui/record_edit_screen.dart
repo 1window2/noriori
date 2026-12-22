@@ -1034,10 +1034,9 @@ class _RouteCard extends ConsumerWidget {
           to: last?.toNode.value,
           date: span,
         );
-    final lineText = switch (serviceId) {
-      _? => t.record.viaService(name: serviceName ?? (lineNames.firstOrNull ?? '')),
-      null => lineNames.join(' → '),
-    };
+    // 계통 이름을 읽는 동안은 노선 이름이다
+    final shown = shownLineName(service: serviceName, line: lineNames.join(' → '));
+    final lineText = shown.service ? t.record.viaService(name: shown.name) : shown.name;
     final kmText = meters == null ? null : t.record.km(km: kmLabelOf(meters, estimated: estimated));
     final meta = [
       if (lineText.isNotEmpty) lineText,

@@ -884,7 +884,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   if (marks != null && labels != null && i < labels.length)
                     JourneyLegBand(
                       mark: marks[i],
-                      name: '${marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : legalOf(i)}'
+                      name: '${shownLineName(service: serviceNames[marks[i].serviceId] ?? marks[i].serviceId, line: legalOf(i)).name}'
                           '${choiceNoteText(context, notes[i])}',
                       legal: legalOf(i),
                       km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',

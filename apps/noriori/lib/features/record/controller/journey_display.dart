@@ -139,7 +139,10 @@ List<DisplaySegment> displaySegments(
     out.add(DisplaySegment(
       first: i,
       last: k,
-      name: service != null ? (serviceNames[service] ?? service) : (naming?.of(legal, routeNames[legs[i].routeId]) ?? legal),
+      name: shownLineName(
+        service: service == null ? null : serviceNames[service] ?? service,
+        line: naming?.of(legal, routeNames[legs[i].routeId]) ?? legal,
+      ).name,
       mark: mark,
       meters: [for (var j = i; j <= k; j++) legs[j].meters].fold(0, (sum, m) => sum + m),
       key: '${group(legs[i].from)}|${service ?? legs[i].lineId}|${group(legs[k].to)}|'
@@ -630,9 +633,10 @@ final class JourneyDisplay {
       final agreed = service != null && seen.every((m) => m.mark.serviceId == service);
       final piece = FigureRun(
         key: agreed ? 's:$service' : 'l:${run.lineId}:${run.routeId}',
-        name: agreed
-            ? (serviceNames[service] ?? service)
-            : naming.of(head?.line ?? lines[run.lineId] ?? run.lineId, routeNames[run.routeId]),
+        name: shownLineName(
+          service: agreed ? serviceNames[service] ?? service : null,
+          line: naming.of(head?.line ?? lines[run.lineId] ?? run.lineId, routeNames[run.routeId]),
+        ).name,
         color: agreed ? head!.mark.color : head?.mark.legalColor ?? routeMarks.line(run.lineId, day: query.span?.hi)?.color,
         code: agreed ? head!.mark.code : head?.mark.legalCode,
         shape: agreed ? head!.mark.shape : head?.mark.legalShape,

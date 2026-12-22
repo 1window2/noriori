@@ -7,7 +7,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
-import 'journey_rows.dart' show RideCard;
+import 'journey_rows.dart' show RideCard, rideLineText;
 import 'session_date.dart' show plannedLabel;
 
 /// 여정 화면의 기록 한 줄 (DESIGN §8.2 안 B). 탑승 기록 목록은 상자([RideCard])를 쓴다.
@@ -64,10 +64,7 @@ class RideTile extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final source = ride.importSource;
     final meta = [
-      switch (ride.serviceName) {
-        final name? => t.viaService(name: name),
-        null => ride.lineLabel,
-      },
+      rideLineText(context, ride),
       if (km != null) t.km(km: kmLabelOf(km * 100, estimated: estimated)),
       if (raw == null) t.dateUnknown else dateText(context.t, raw),
       if (source != null) source.startsWith('noritsubushi') ? t.sourceNoritsubushi : t.sourceImported,

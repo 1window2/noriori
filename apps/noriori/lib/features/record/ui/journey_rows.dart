@@ -176,6 +176,12 @@ class JourneyFoot extends StatelessWidget {
       const ExcludeSemantics(child: JourneyCard(piece: CardPiece.foot, child: SizedBox(height: _footHeight, width: double.infinity)));
 }
 
+/// 기록 한 줄의 노선 자리: 계통으로 입력한 기록은 「계통 이름 탑승」, 아니면 노선 이름이다.
+String rideLineText(BuildContext context, RideSummary ride) {
+  final shown = shownLineName(service: ride.serviceName, line: ride.lineLabel);
+  return shown.service ? context.t.record.viaService(name: shown.name) : shown.name;
+}
+
 /// 기록 [ride]의 km 글(추정이면 `?`). 없으면 null이다.
 String? rideKmText(BuildContext context, Network network, RideSummary ride) {
   final km = ride.km10;
@@ -427,10 +433,7 @@ class RideCard extends ConsumerWidget {
     final day = raw == null ? null : DateSpan.parse(raw);
     final planned = plannedLabel(context, ride.dateInput, ref.watch(todayProvider));
     final source = ride.importSource;
-    final line = switch (ride.serviceName) {
-      final name? => t.viaService(name: name),
-      null => ride.lineLabel,
-    };
+    final line = rideLineText(context, ride);
     final rest = [
       ?rideKmText(context, network, ride),
       if (raw == null) t.dateUnknown else dateText(context.t, raw),
@@ -723,10 +726,7 @@ class JourneyChildRow extends ConsumerWidget {
         };
     // 날짜는 묶음 날짜와 다를 때만(옛 자료·날짜를 따로 고친 기록)
     final otherDay = !journey.sameDate && raw != journey.dateFrom ? (raw == null ? t.dateUnknown : dateText(context.t, raw)) : null;
-    final line = switch (ride.serviceName) {
-      final name? => t.viaService(name: name),
-      null => ride.lineLabel,
-    };
+    final line = rideLineText(context, ride);
     final rest = [
       ?rideKmText(context, network, ride),
       if (ride.transferCount > 0) t.transfers(n: ride.transferCount),

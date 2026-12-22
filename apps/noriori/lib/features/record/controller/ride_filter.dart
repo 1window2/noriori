@@ -293,7 +293,7 @@ final class RideJourney {
   late final List<String> lines = () {
     final out = <String>[];
     for (final ride in members) {
-      final name = ride.serviceName ?? ride.lineLabel;
+      final name = shownLineName(service: ride.serviceName, line: ride.lineLabel).name;
       if (out.isEmpty || out.last != name) out.add(name);
     }
     return out;
