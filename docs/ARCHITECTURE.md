@@ -240,6 +240,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | 통계 캐시 없음 | SQL은 탄 단위별 최소 `effective_hi`만 주고, 판정은 `scoreTable`(`score/scorer.dart`) 하나가 합니다. 분모 단위는 메모리의 `Network`에 있습니다 (§0.2) |
 | 행 하나의 실패 | 앱이 계산하지 못한 기록은 `ride_cache`에 `error`로 적고 나머지는 계속합니다 |
 | 공간 부족 | 저장 트랜잭션이 통째로 실패합니다. 화면에 알리고 입력 내용을 유지해 다시 저장할 수 있게 합니다. 조용히 빠지는 기록이 없습니다 |
+| 누름으로 하는 쓰기 | 저장·삭제·묶기·풀기·날짜 바꾸기·되살리기와 되돌리기는 모두 `guardWrite`(`GuardedWrite.guarded`, `showUndoSnack`)를 지나 실패를 「저장 실패 · 기록 변경 없음」으로 알립니다. `guarded_writes_test.dart`가 화면 코드를 훑어 지나지 않는 쓰기를 찾습니다 |
 | 삭제 | 삭제 표시(`deleted_at`)입니다. 삭제된 기록의 캐시 행은 지웁니다. 삭제 뒤 30일은 행을 온전히 두고(되살릴 수 있음), 그 뒤에는 내용을 비워 `id`·시각 3개·`device_id`만 남기며, 365일 뒤에는 행을 지웁니다. 비울 때 `updated_at`은 올리지 않습니다. 정리는 시작 뒤 세션에 한 번, 한 트랜잭션으로, 자동 백업을 쓰기 전에 돕니다 (`RecordStore.tidy`, 기간 값은 `core records/retention.dart`, 설계는 docs/research/audit9-tombstone-retention-design.md) |
 | 보관 180일 | 변경 내역(`change_report`), 병합 전 스냅샷, 닫은 격리 사본은 만든(닫은) 뒤 180일에 지웁니다. 세 기간은 한 값입니다(`keepDays`). 변경 내역은 위 정리가 같은 트랜잭션에서 지우고 삭제 표시를 두지 않습니다: 병합이 180일이 지난 변경 내역을 받지 않으므로(`incomingRowWins`) 옛 백업에서 되살아나지 않습니다. 스냅샷과 격리 사본은 시작 뒤 세션에 한 번 지웁니다 (§3.7, 설계는 docs/research/audit9-2-app-retention-design.md) |
 

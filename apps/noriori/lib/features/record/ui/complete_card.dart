@@ -14,6 +14,7 @@ import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'ride_ticket.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 /// 저장한 기록을 알린다: 처음 완주면 축하 카드, 예정 기록이면 안내, 그리고 되돌리기가 달린 승차권.
@@ -31,7 +32,7 @@ Future<void> showSavedRide(
   showRideTicket(
     context,
     ticket,
-    onUndo: () => commands.undo(change),
+    onUndo: () => guardWrite(messenger, () => commands.undo(change)),
   );
 }
 

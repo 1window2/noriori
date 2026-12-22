@@ -12,6 +12,7 @@ import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/confirm_delete.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/features/data/ui/deleted_screen.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/ui/ride_query_bar.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart';
@@ -295,6 +296,8 @@ void main() {
           ),
         ),
         GoRoute(path: '/visits', builder: (context, state) => const Scaffold(body: VisitListView())),
+        GoRoute(path: '/deleted', builder: (context, state) => const DeletedScreen()),
+        GoRoute(path: '/files', builder: (context, state) => const Scaffold(body: SingleChildScrollView(child: ImportedFilesSection()))),
         GoRoute(path: '/trip/:id', builder: (context, state) => TripDetailScreen(tripId: state.pathParameters['id']!)),
         GoRoute(path: '/record/journey/:key', builder: (context, state) => JourneyEditScreen(journeyKey: state.pathParameters['key']!)),
         GoRoute(path: '/record/:id', builder: (context, state) => RecordEditScreen(rideId: state.pathParameters['id']!)),
@@ -485,23 +488,35 @@ void main() {
       await close(tester);
     });
 
+    /// 기록 쓰기를 모두 막는다(디스크 가득 참 등). [allow]로 푼다.
+    Future<void> refuse() async {
+      for (final table in ['ride', 'visit', 'trip']) {
+        for (final event in ['INSERT', 'UPDATE']) {
+          await session.db.customStatement(
+              "CREATE TRIGGER IF NOT EXISTS fail_${table}_$event BEFORE $event ON $table BEGIN SELECT RAISE(ABORT, 'disk full'); END");
+        }
+      }
+    }
+
+    Future<void> allow() async {
+      for (final table in ['ride', 'visit', 'trip']) {
+        for (final event in ['INSERT', 'UPDATE']) {
+          await session.db.customStatement('DROP TRIGGER IF EXISTS fail_${table}_$event');
+        }
+      }
+    }
+
+    tearDown(() async {
+      if (!_skip) await allow();
+    });
+
     testWidgets('지우지 못하면 목록과 전체 수정이 알리고, 고른 것과 화면은 그대로다', (tester) async {
       await open(tester, '/list', rows: [
         ride('j1', 'n_shinjuku', 'n_shibuya', journey: 'j1', seq: 0),
         ride('j2', 'n_shibuya', 'n_yokohama', journey: 'j1', seq: 1),
         ride('y', 'n_ueno', 'n_tokyo'),
       ]);
-      await tester.runAsync(() async {
-        for (final event in ['INSERT', 'UPDATE']) {
-          await session.db.customStatement(
-              "CREATE TRIGGER fail_$event BEFORE $event ON ride WHEN NEW.deleted_at IS NOT NULL BEGIN SELECT RAISE(ABORT, 'disk full'); END");
-        }
-      });
-      addTearDown(() async {
-        for (final event in ['INSERT', 'UPDATE']) {
-          await session.db.customStatement('DROP TRIGGER fail_$event');
-        }
-      });
+      await tester.runAsync(refuse);
       Future<void> fails(Finder button) async {
         await tester.ensureVisible(button);
         await tester.tap(button);
@@ -526,6 +541,101 @@ void main() {
       await settle(tester);
       await fails(find.byKey(const ValueKey('journey-edit-delete')));
       expect(find.byType(JourneyEditScreen), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('여정·역 방문·가져온 파일·휴지통·되돌리기도 쓰지 못하면 알리고 바뀐 것이 없다', (tester) async {
+      const visit = Visit(
+        visitId: VisitId('v'),
+        nodeId: NodeId('n_shinjuku'),
+        nodeExplicit: true,
+        nodeLabel: '신주쿠',
+        dateInput: '2026-05-02',
+        createdAt: 1,
+        updatedAt: 1,
+        deviceId: 'd',
+      );
+      final file = ride('f', 'n_ueno', 'n_tokyo');
+      await open(tester, '/trip/t', rows: [
+        trip,
+        visit,
+        ride('x', 'n_shinjuku', 'n_shibuya', trip: 't'),
+        ride('b', 'n_shibuya', 'n_yokohama').withDeletedAt(_now - 1000),
+        Ride(
+          rideId: file.rideId,
+          legs: file.legs,
+          datasetVersion: 'v',
+          createdAt: 1000,
+          updatedAt: 1000,
+          deviceId: 'd',
+          dateInput: '2026-05-02',
+          fromAlighted: false,
+          toAlighted: false,
+          importSource: 'noritsubushi:a.csv',
+        ),
+      ]);
+      Future<String> all() async {
+        final rows = (await tester.runAsync(session.records.snapshot))!;
+        return [
+          for (final r in rows.rides) (r.id, r.deletedAt, r.tripId?.value, r.fromAlighted, r.updatedAt),
+          for (final r in rows.visits) (r.id, r.deletedAt, r.dateInput),
+          for (final r in rows.trips) (r.id, r.deletedAt, r.title),
+        ].join();
+      }
+
+      Future<void> told(String before) async {
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.session.saveFailed), findsOneWidget);
+        expect(find.text(t.record.undo), findsNothing);
+        expect(await all(), before);
+        tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
+        await settle(tester, 5);
+      }
+
+      Future<void> press(Finder button, {bool asks = false}) async {
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await settle(tester, 8);
+        if (asks) await tester.tap(find.byKey(_ok));
+      }
+
+      final before = await all();
+      await tester.runAsync(refuse);
+      await press(find.widgetWithText(ListTile, t.trip.dissolve));
+      await told(before);
+      await press(find.widgetWithText(ListTile, t.trip.delete), asks: true);
+      await told(before);
+      expect(find.byType(TripDetailScreen), findsOneWidget, reason: '화면은 열린 채다');
+      unawaited(router.push('/visits'));
+      await settle(tester);
+      await press(find.byIcon(Icons.delete_outline), asks: true);
+      await told(before);
+      unawaited(router.push('/deleted'));
+      await settle(tester);
+      await press(find.text(t.deleted.restore));
+      await told(before);
+      unawaited(router.push('/files'));
+      await settle(tester);
+      await press(find.text(t.importing.filesAlight));
+      await told(before);
+      await press(find.text(t.deleted.fileDelete));
+      await tester.tap(find.widgetWithText(FilledButton, t.deleted.fileDeleteConfirm));
+      await told(before);
+
+      // 저장은 됐는데 되돌리지 못한다
+      await tester.runAsync(allow);
+      router.go('/');
+      await settle(tester, 8);
+      unawaited(router.push('/visits'));
+      await settle(tester);
+      await press(find.byIcon(Icons.delete_outline), asks: true);
+      await settle(tester);
+      final deleted = await all();
+      expect(deleted, isNot(before));
+      await tester.runAsync(refuse);
+      await tester.tap(find.text(t.record.undo));
+      await told(deleted);
       await close(tester);
     });
 

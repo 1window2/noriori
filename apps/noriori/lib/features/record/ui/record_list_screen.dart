@@ -19,7 +19,6 @@ import 'journey_rows.dart';
 import 'planned_banner.dart';
 import 'ride_query_bar.dart';
 import 'trip_screens.dart';
-import '../../../app/widgets/notice_snack.dart';
 import 'record_layout.dart';
 
 /// 탑승 기록 목록 (DESIGN §8.2). 줄 끝의 휴지통은 한 번 묻고 지우며 5초 안에 되돌린다(지운 기록은 30일 동안 삭제함에 남는다).
@@ -44,7 +43,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
   void _offerUndo(ScaffoldMessengerState messenger, Change change, {String? message}) {
     final t = context.t.record;
     final commands = ref.read(recordCommandsProvider);
-    showNotice(messenger, message ?? t.deleted, action: SnackBarAction(label: t.undo, onPressed: () => commands.undo(change)));
+    showUndoSnack(messenger, message: message ?? t.deleted, undoLabel: t.undo, onUndo: () => commands.undo(change));
   }
 
   Future<void> _delete(RideSummary ride) async {
@@ -121,15 +120,17 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
     final name = await askTripName(context);
     if (name == null || !mounted) return;
     final commands = ref.read(tripCommandsProvider);
-    final change = await commands.make(name, _picked);
-    if (!mounted) return;
-    setState(_picked.clear);
-    showUndoSnack(
-      messenger,
-      message: t.trip.made,
-      undoLabel: t.record.undo,
-      onUndo: () => commands.undo(change),
-    );
+    await guarded(() async {
+      final change = await commands.make(name, _picked);
+      if (!mounted) return;
+      setState(_picked.clear);
+      showUndoSnack(
+        messenger,
+        message: t.trip.made,
+        undoLabel: t.record.undo,
+        onUndo: () => commands.undo(change),
+      );
+    }, failed: t.session.saveFailed);
   }
 
   void _flip(RideId id) => setState(() {

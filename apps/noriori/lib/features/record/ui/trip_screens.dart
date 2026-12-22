@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/widgets/confirm_delete.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -127,7 +128,9 @@ class TripDetailScreen extends ConsumerWidget {
 
   Future<void> _rename(BuildContext context, WidgetRef ref, TripSummary trip) async {
     final name = await askTripName(context, current: trip.title);
-    if (name != null) await ref.read(tripCommandsProvider).rename(trip.tripId, name);
+    if (name == null || !context.mounted) return;
+    final commands = ref.read(tripCommandsProvider);
+    await guardWrite(ScaffoldMessenger.of(context), () => commands.rename(trip.tripId, name));
   }
 
   Future<void> _end(
@@ -140,7 +143,8 @@ class TripDetailScreen extends ConsumerWidget {
     final router = GoRouter.of(context);
     final t = context.t;
     final commands = ref.read(tripCommandsProvider);
-    final Change? change;
+    Change? change;
+    final bool ok;
     if (withRides) {
       // 보여 준 건수의 기록만 지운다. 창이 떠 있는 동안 들어온 기록은 여정에서 풀려 남는다
       final rides = await commands.ridesOf(trip.tripId);
@@ -152,10 +156,11 @@ class TripDetailScreen extends ConsumerWidget {
         return;
       }
       if (!context.mounted) return;
-      change = await commands.deleteWithRides(trip.tripId, only: rides.toSet());
+      ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()));
     } else {
-      change = await commands.dissolve(trip.tripId);
+      ok = await guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId));
     }
+    if (!ok) return;
     if (context.mounted) router.pop();
     if (change case final done?) {
       showUndoSnack(

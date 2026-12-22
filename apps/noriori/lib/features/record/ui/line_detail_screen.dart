@@ -26,6 +26,7 @@ import 'line_stem.dart';
 import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/notice_snack.dart';
+import '../../../app/widgets/undo_snack.dart';
 
 /// 노선 상세 (DESIGN §3.3, §8.2). 세로 노선도에서 그 자리에서 고친다.
 class LineDetailScreen extends ConsumerStatefulWidget {
@@ -53,16 +54,11 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   void _say(String message, {Change? undo, SnackBarAction? action}) {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
-    showNotice(
-      messenger,
-      message,
-      action: undo == null
-          ? action
-          : SnackBarAction(
-              label: context.t.lineDetail.undo,
-              onPressed: () => commands.undo(undo),
-            ),
-    );
+    if (undo == null) {
+      showNotice(messenger, message, action: action);
+    } else {
+      showUndoSnack(messenger, message: message, undoLabel: context.t.lineDetail.undo, onUndo: () => commands.undo(undo));
+    }
   }
 
   void _report(SectionEdit edit) {

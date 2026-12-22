@@ -7,6 +7,7 @@ import '../../../app/date_text.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/deleted_controller.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 /// 삭제한 기록 (DESIGN §8.2). 5초가 지난 뒤의 복구는 여기서 한다.
@@ -17,14 +18,17 @@ class DeletedScreen extends ConsumerWidget {
     final t = context.t.deleted;
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(deletedCommandsProvider);
-    final (:change, :outside) = await commands.restoreChecked(record);
-    ref.invalidate(deletedRecordsProvider);
-    showUndoSnack(
-      messenger,
-      message: outside ? t.restoredOutside : t.restored,
-      undoLabel: context.mounted ? context.t.record.undo : '',
-      onUndo: () => commands.undo(change),
-    );
+    final undo = context.t.record.undo;
+    await guardWrite(messenger, () async {
+      final (:change, :outside) = await commands.restoreChecked(record);
+      if (context.mounted) ref.invalidate(deletedRecordsProvider);
+      showUndoSnack(
+        messenger,
+        message: outside ? t.restoredOutside : t.restored,
+        undoLabel: undo,
+        onUndo: () => commands.undo(change),
+      );
+    });
   }
 
   @override
@@ -121,8 +125,10 @@ class ImportedFilesSection extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(deletedCommandsProvider);
     final undo = context.t.record.undo;
-    final change = await commands.deleteAll(rides);
-    showNotice(messenger, t.fileDeleted(n: rides.length), action: SnackBarAction(label: undo, onPressed: () => commands.undo(change)));
+    await guardWrite(messenger, () async {
+      final change = await commands.deleteAll(rides);
+      showUndoSnack(messenger, message: t.fileDeleted(n: rides.length), undoLabel: undo, onUndo: () => commands.undo(change));
+    });
   }
 
   /// 파일의 기록을 양 끝 승하차로 바꾼다 (DESIGN §10.2 일괄 바꾸기). 되돌릴 수 있다.
@@ -131,12 +137,14 @@ class ImportedFilesSection extends ConsumerWidget {
     final commands = ref.read(deletedCommandsProvider);
     final t = context.t.importing;
     final undo = context.t.record.undo;
-    final change = await commands.filesAlight(rides);
-    if (change == null) {
-      showNotice(messenger, t.filesAlightNone);
-      return;
-    }
-    showNotice(messenger, t.alightDone(n: change.after.length), action: SnackBarAction(label: undo, onPressed: () => commands.undo(change)));
+    await guardWrite(messenger, () async {
+      final change = await commands.filesAlight(rides);
+      if (change == null) {
+        showNotice(messenger, t.filesAlightNone);
+        return;
+      }
+      showUndoSnack(messenger, message: t.alightDone(n: change.after.length), undoLabel: undo, onUndo: () => commands.undo(change));
+    });
   }
 
   static String _name(Translations$deleted$ko t, String key) =>

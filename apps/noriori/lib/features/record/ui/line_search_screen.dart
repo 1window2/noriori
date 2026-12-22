@@ -80,7 +80,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     final t = context.t;
     final recent = ref.read(recentSearchProvider.notifier);
     final previous = recent.remove(item);
-    showUndoSnack(messenger, message: t.search.recentRemoved, undoLabel: t.record.undo, onUndo: () => recent.restore(previous));
+    showUndoSnack(messenger, message: t.search.recentRemoved, undoLabel: t.record.undo, onUndo: () async => recent.restore(previous));
   }
 
   void _clearRecent() {
@@ -88,7 +88,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     final t = context.t;
     final recent = ref.read(recentSearchProvider.notifier);
     final previous = recent.clearAll();
-    showUndoSnack(messenger, message: t.search.recentCleared, undoLabel: t.record.undo, onUndo: () => recent.restore(previous));
+    showUndoSnack(messenger, message: t.search.recentCleared, undoLabel: t.record.undo, onUndo: () async => recent.restore(previous));
   }
 
   @override

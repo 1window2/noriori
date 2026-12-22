@@ -11,6 +11,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/confirm_delete.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -74,15 +75,13 @@ void showVisitByRide(BuildContext context, {required String station, String? tit
 /// 그때의 화면 상태는 아직 옛것이라 같은 방문을 두 번 남기게 된다. 끝날 때까지 거듭 누름을 무시한다.
 final _visitsInFlight = <String, Completer<void>>{};
 
-Future<void> _guardVisit(String key, Future<void> Function() save) async {
+/// 저장하지 못하면 알린다.
+Future<void> _guardVisit(ScaffoldMessengerState messenger, String key, Future<void> Function() save) async {
   if (_visitsInFlight.containsKey(key)) return;
   final done = _visitsInFlight[key] = Completer<void>();
-  try {
-    await save();
-  } finally {
-    _visitsInFlight.remove(key);
-    done.complete();
-  }
+  await guardWrite(messenger, save);
+  _visitsInFlight.remove(key);
+  done.complete();
 }
 
 /// 되돌릴 수 있는 방문 끄기 하나. 알림이 떠 있는 동안만 산다.
@@ -115,7 +114,7 @@ Future<void> _saveVisits(
   final t = context.t.lineDetail;
   final commands = ref.read(recordCommandsProvider);
   final before = _visitOffs[key];
-  return _guardVisit(key, () async {
+  return _guardVisit(messenger, key, () async {
     final change = await save(commands);
     if (change == null) return;
     if (on) {
@@ -128,7 +127,7 @@ Future<void> _saveVisits(
       messenger,
       message: t.visitRemoved,
       undoLabel: t.undo,
-      onUndo: () => unawaited(_undoVisits(commands, key, off)),
+      onUndo: () => _undoVisits(messenger, commands, key, off),
     );
     unawaited(snack.closed.then((_) {
       if (identical(_visitOffs[key], off)) _visitOffs.remove(key);
@@ -137,11 +136,11 @@ Future<void> _saveVisits(
 }
 
 /// 끈 방문을 되살린다. 같은 역의 저장이 끝나기를 기다린 뒤 한 변경으로 쓴다.
-Future<void> _undoVisits(RecordCommands commands, String key, _VisitOff off) async {
+Future<void> _undoVisits(ScaffoldMessengerState messenger, RecordCommands commands, String key, _VisitOff off) async {
   for (var saving = _visitsInFlight[key]; saving != null; saving = _visitsInFlight[key]) {
     await saving.future;
   }
-  await _guardVisit(key, () => commands.undoVisits(off.change, again: off.again));
+  await _guardVisit(messenger, key, () => commands.undoVisits(off.change, again: off.again));
 }
 
 /// 「이 역을 지난 기록 · n건」 (DESIGN §7.5). 역 시트·노선 시트·노선 고르기 카드가 함께 쓴다.
@@ -856,13 +855,15 @@ class VisitListView extends ConsumerWidget {
       return;
     }
     if (!context.mounted) return;
-    final change = await commands.deleteVisit(visit.visitId);
-    if (change == null) return;
+    Change? change;
+    await guardWrite(messenger, () async => change = await commands.deleteVisit(visit.visitId));
+    final done = change;
+    if (done == null) return;
     showUndoSnack(
       messenger,
       message: t.visitRemoved,
       undoLabel: t.undo,
-      onUndo: () => commands.undo(change),
+      onUndo: () => commands.undo(done),
     );
   }
 
@@ -872,15 +873,18 @@ class VisitListView extends ConsumerWidget {
       context: context,
       builder: (context) => SessionDateDialog(current: visit.dateInput, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
     );
-    if (result == null) return;
-    final change = await commands.setVisitDate(visit.visitId, result.value);
-    if (change == null || !context.mounted) return;
+    if (result == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Change? change;
+    await guardWrite(messenger, () async => change = await commands.setVisitDate(visit.visitId, result.value));
+    final done = change;
+    if (done == null || !context.mounted) return;
     final t = context.t.lineDetail;
     showUndoSnack(
-      ScaffoldMessenger.of(context),
+      messenger,
       message: t.visitDated,
       undoLabel: t.undo,
-      onUndo: () => commands.undo(change),
+      onUndo: () => commands.undo(done),
     );
   }
 
