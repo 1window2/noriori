@@ -1225,8 +1225,9 @@ class _PickRow extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, room) => NoWidowText(
-                    value ?? placeholder,
+                  builder: (context, room) => Text(
+                    value == null ? placeholder : noWidow(value!),
+                    semanticsLabel: value ?? placeholder,
                     maxLines: 2,
                     textAlign: TextAlign.end,
                     overflow: TextOverflow.ellipsis,
