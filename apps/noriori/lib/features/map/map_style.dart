@@ -205,6 +205,17 @@ Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> split
 /// 아무것도 칠하지 않은 탄 점 필터. 스타일의 처음 값이다
 final _emptyMarks = markFilters(const StationPaints(), showClosed: true);
 
+/// 선로 층. 선로가 두 파일(rail·rail-osm)로 나뉘어도 쌓는 차례는 파일이 아니라 뜻을 따른다: 안 탄 폐선 < 미승 현행 < 곧 탈 구간 < 탄 폐선 <
+/// 탄 선. 파일마다 한 벌씩 통째로 쌓으면 rail-osm의 폐선 점선이 rail의 곧 탈 선과 탄 선을 덮는다(高島町–桜木町, 2026-12-22)
+List<Map<String, Object>> _railStack(List<(String, String)> files, AppTokens tokens) {
+  final stacks = [for (final (source, suffix) in files) _railLayers(source, suffix, tokens)];
+  return [
+    for (var level = 0; level < stacks.first.length; level++)
+      for (final stack in stacks) stack[level],
+  ];
+}
+
+/// 파일 하나의 선로 층. 아래에서 위로이고, 두 파일이 같은 차례라야 한다([_railStack])
 List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens tokens) => [
       {
         'id': '$railClosedLayer$suffix',
@@ -981,8 +992,7 @@ String railStyle({
         ],
         ..._walks(tokens),
         if (osmTiles != null) ..._walks(tokens, 'rail-osm', osmSuffix),
-        ..._railLayers('rail', '', tokens),
-        if (osmTiles != null) ..._railLayers('rail-osm', osmSuffix, tokens),
+        ..._railStack([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
         ..._stationDots('rail', '', tokens),

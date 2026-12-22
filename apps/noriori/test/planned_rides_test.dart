@@ -520,6 +520,12 @@ void main() {
           expect(at(plannedOtherLayer), lessThan(at(plannedJrLayer)));
           expect(at(plannedJrLayer), lessThan(ids.indexOf('$stationLayer$suffix')));
         }
+        // 파일을 가로질러도 같다: rail-osm의 안 탄 선(폐선 점선 포함)이 rail의 곧 탈 선·탄 선을 덮지 않는다 (高島町–桜木町)
+        const stack = [railClosedLayer, railLayer, railSoloLayer, plannedOtherLayer, plannedJrLayer, riddenClosedLayer, riddenOtherLayer, riddenJrLayer];
+        expect(
+          [for (final id in ids) if (stack.contains(id.replaceAll(osmSuffix, ''))) id],
+          [for (final id in stack) for (final suffix in ['', osmSuffix]) '$id$suffix'],
+        );
         final jr = layers.firstWhere((l) => l['id'] == plannedJrLayer)['paint']! as Map<String, Object?>;
         expect(jr['line-color'], '#${(tokens.mapLinePlannedJr.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
         final other = layers.firstWhere((l) => l['id'] == plannedOtherLayer)['paint']! as Map<String, Object?>;
