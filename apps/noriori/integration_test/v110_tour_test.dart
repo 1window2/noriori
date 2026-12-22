@@ -247,11 +247,11 @@ void main() {
       !kokuraMoji.toAlighted,
       kokuraMoji.legs.map((l) => '${l.fromNode.value}→${l.toNode.value}').join(','),
     );
-    // 목록이 비어 보이지 않게 묶음과 홀로 선 기록을 더 넣는다(4h~4m, `rich`). 가운데 기록 하나에는 메모를 달아 둔다
+    // 목록이 비어 보이지 않게 묶음과 홀로 선 기록을 더 넣는다(4h~4o, `rich`, 장면을 고르지 않은 전체 순회). 가운데 기록 하나에는 메모를 달아 둔다
     var longGroup = '';
     // 하위가 셋인 묶음(4l·4m): 가운데를 지우거나 이음매 역으로 찾아도 남는 하위가 있어야 한다
     final tripleGroup = mixedSaved.after.whereType<Ride>().first.journeyId?.value ?? '';
-    if (_scenes != null && (_scenes!.contains('rich') || _scenes!.any((s) => RegExp('^4[h-o]\$').hasMatch(s)))) {
+    if (_want('rich') || _scenes!.any((s) => RegExp('^4[h-o]\$').hasMatch(s))) {
       final long = await save('n_yokohama', 'n_omiya', daysBefore(3));
       longGroup = long.after.whereType<Ride>().first.journeyId?.value ?? '';
       await save('n_shinjuku', 'n_tokyo', daysBefore(4));
