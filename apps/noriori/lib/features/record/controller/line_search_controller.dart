@@ -265,12 +265,16 @@ String _withSpan(String name, String? from, String? to) {
   return cjk ? '$name（$from～$to）' : '$name ($from~$to)';
 }
 
-/// 역 줄의 운행 계통 기호 하나(배지 또는 색 칩).
+/// 역 줄의 기호 하나(배지 또는 색 칩). [id]는 운행 계통이나, 법적 노선 자체의 기호면 그 노선이다.
 typedef StationBadge = ({String id, String? code, String? shape, int? color});
 
 /// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (1.1.0 검색 배지 설계). 지금 노선 줄은 오늘 그 역에 서는 계통,
 /// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
 /// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
+///
+/// 법적 노선 이름 그대로 안내하는 노선(京葉線, 新幹線 등)은 운행 계통 행이 없다. 그래서 노선과 이름이 같은 계통이 줄에 없고
+/// 노선 기호가 있거나, 新幹線이거나, 줄에 보일 계통이 하나도 없으면 노선 자체의 기호를 맨 앞에 단다. 같은 기호·색의 계통이 이미
+/// 있으면(青梅線의 직통 열차 JC 등) 겹쳐 달지 않는다.
 final stationBadgesProvider =
     FutureProvider.autoDispose.family<List<StationBadge>, ({String node, String lineId, bool dim})>((ref, key) async {
   final network = ref.watch(networkProvider);
@@ -278,8 +282,20 @@ final stationBadgesProvider =
   final String? day = key.dim ? stationLineLastDay(network, key.node, key.lineId) : ref.watch(todayProvider);
   if (day == null) return const [];
   final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed);
-  return [
+  StationBadge badge(String id, RouteMark row) =>
+      (id: id, code: row.code, shape: row.code == null ? null : row.shape, color: row.color);
+  final badges = [
     for (final id in services)
-      if (marks.service(id, day: day) case final row?) (id: id, code: row.code, shape: row.code == null ? null : row.shape, color: row.color),
+      if (marks.service(id, day: day) case final row?) badge(id, row),
   ];
+  if (!badges.any((b) => sameNamed[b.id] == key.lineId)) {
+    final own = marks.line(key.lineId, day: day);
+    if (own != null &&
+        (own.code != null || own.color != null) &&
+        (own.code != null || network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty) &&
+        !(own.code != null && badges.any((b) => b.code == own.code && b.color == own.color))) {
+      badges.insert(0, badge(key.lineId, own));
+    }
+  }
+  return badges;
 });

@@ -1,0 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
+import 'package:noriori/features/record/controller/line_search_controller.dart';
+import 'package:noriori_core/noriori_core.dart';
+
+// 찾기 역 줄의 기호: 운행 계통과, 이름 그대로 안내하는 법적 노선 자체의 기호 (stationBadgesProvider).
+
+const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+
+/// 2000-04-01에 끝난 기간과 그날부터의 기간.
+const _before = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-04-01', toHi: '2000-04-01');
+const _after = NetPeriod.fromRow(fromLo: '2000-04-01', fromHi: '2000-04-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+
+/// 역 x에 모이는 노선들. 노선마다 끝 역은 제 이름이다. `l_ended`는 2000-04-01에 끝났다.
+const _lines = ['l_code', 'l_twin', 'l_plain', 'l_shin', 'l_none', 'l_same', 'l_unknown', 'l_ended'];
+
+/// 계통마다 달리는 노선.
+const _services = {'s_code': 'l_code', 's_twin': 'l_twin', 's_plain': 'l_plain', 's_shin': 'l_shin', 's_same': 'l_same'};
+
+final _network = Network(NetworkData(
+  routes: [for (final l in _lines) NetRoute(id: 'r_$l', lineId: l, role: 'main', fromNode: 'x', toNode: 'e_$l', closed: l == 'l_ended')],
+  edges: [for (final (i, l) in _lines.indexed) NetEdge(id: 'd_$l', n: i + 1, from: 'x', to: 'e_$l', meters: 1000)],
+  routeEdges: [for (final l in _lines) NetRouteEdge(routeId: 'r_$l', seq: 0, edgeId: 'd_$l')],
+  stops: [
+    for (final l in _lines)
+      for (final (seq, node) in ['x', 'e_$l'].indexed)
+        NetStop(routeId: 'r_$l', seq: seq, node: node, kmCum: null, isStop: true, period: l == 'l_ended' ? _before : _always),
+  ],
+  attrs: [
+    for (final l in _lines)
+      NetAttr(edgeId: 'd_$l', lineId: l, operatorId: 'o', lineageId: 'g_$l', carryoverGroup: 'c_$l', period: l == 'l_ended' ? _before : _always),
+  ],
+  lives: [for (final l in _lines) NetLife(edgeId: 'd_$l', suspended: false, period: l == 'l_ended' ? _before : _always)],
+  units: const [],
+  publicNodes: {'x', for (final l in _lines) 'e_$l'},
+  nodeGroups: const {},
+  shinkansenLines: const {'l_shin'},
+  services: [
+    for (final MapEntry(key: s, value: l) in _services.entries)
+      NetService(id: s, closed: false, editions: [
+        NetServiceEdition(parts: [NetServicePart(routeId: 'r_$l', from: 'x', to: 'e_$l')], period: _always),
+      ]),
+  ],
+));
+
+final _marks = RouteMarks(
+  lines: const [
+    RouteMark(owner: 'l_code', color: 0xC9242F, code: 'JE'),
+    RouteMark(owner: 'l_twin', color: 0x80C241, code: 'JY'),
+    RouteMark(owner: 'l_plain', color: 0x0072BC),
+    RouteMark(owner: 'l_shin', color: 0x008803),
+    RouteMark(owner: 'l_none', color: 0x777777),
+    RouteMark(owner: 'l_same', color: 0xF15A22, code: 'JC'),
+    RouteMark(owner: 'l_ended', color: 0x111111, code: 'OLD', period: _before),
+    RouteMark(owner: 'l_ended', color: 0x222222, code: 'NEW', period: _after),
+  ],
+  services: const [
+    RouteMark(owner: 's_code', color: 0x00B2E5, code: 'JK'),
+    RouteMark(owner: 's_twin', color: 0x80C241, code: 'JY'),
+    RouteMark(owner: 's_plain', color: 0xF68B1E),
+    RouteMark(owner: 's_shin', color: 0xE6007E),
+    RouteMark(owner: 's_same', color: 0xF15A22, code: 'JC'),
+  ],
+);
+
+void main() {
+  Future<List<StationBadge>> badges(String lineId, {bool dim = false}) async {
+    final container = ProviderContainer(overrides: [
+      networkProvider.overrideWithValue(_network),
+      todayProvider.overrideWithValue('2026-12-22'),
+      routeMarksProvider.overrideWith((ref) async => _marks),
+      sameNamedProvider.overrideWith((ref) async => const {'s_twin': 'l_twin'}),
+    ]);
+    addTearDown(container.dispose);
+    final provider = stationBadgesProvider((node: 'x', lineId: lineId, dim: dim));
+    container.listen(provider, (_, _) {});
+    return container.read(provider.future);
+  }
+
+  Future<List<String>> ids(String lineId) async => [for (final b in await badges(lineId)) b.id];
+
+  test('기호가 있는 노선에 이름이 같은 계통이 없으면 노선 자체의 기호가 맨 앞이다', () async {
+    final found = await badges('l_code');
+    expect([for (final b in found) (b.id, b.code)], [('l_code', 'JE'), ('s_code', 'JK')]);
+  });
+
+  test('이름이 같은 계통이 있으면 그 계통만(같은 기호가 두 번 서지 않는다)', () async {
+    expect(await ids('l_twin'), ['s_twin']);
+  });
+
+  test('색만 있는 노선은 다른 계통이 있으면 더하지 않고, 新幹線은 색만 있어도 더한다', () async {
+    expect(await ids('l_plain'), ['s_plain']);
+    expect(await ids('l_shin'), ['l_shin', 's_shin']);
+  });
+
+  test('보일 계통이 없으면 색만 있는 노선도 그 색 칩을 단다. 색 행이 없으면 아무것도 없다', () async {
+    final found = await badges('l_none');
+    expect([for (final b in found) (b.id, b.code, b.color)], [('l_none', null, 0x777777)]);
+    expect(await ids('l_unknown'), isEmpty);
+  });
+
+  test('이름은 달라도 기호와 색이 같은 계통이 있으면 노선 기호를 겹쳐 달지 않는다', () async {
+    expect(await ids('l_same'), ['s_same']);
+  });
+
+  test('흐린 줄(지금 서지 않는 노선)은 마지막으로 다닌 날의 노선 기호다', () async {
+    final found = await badges('l_ended', dim: true);
+    expect([for (final b in found) (b.id, b.code)], [('l_ended', 'OLD')]);
+  });
+}
