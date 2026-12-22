@@ -309,11 +309,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final edges = ref.read(riddenEdgesProvider).value;
     if (painter == null || edges == null) return;
     final year = _year;
+    final years = year == null ? null : ref.read(riddenYearsProvider);
+    // 연도를 막 켜서 아직 읽는 중이면 지금 칠을 그대로 둔다. 다 읽으면 듣는 곳(build)이 다시 부른다
+    if (years != null && !years.hasValue && !years.hasError) return;
+    final solo = ref.read(soloLineProvider);
     final shown = year == null
-        ? ref.read(soloLineProvider)?.ridden ?? edges
+        ? solo?.ridden ?? edges
         : {
-            for (final MapEntry(key: edge, value: first) in (ref.read(riddenYearsProvider).value ?? const <int, int>{}).entries)
-              if (first <= year) edge,
+            for (final MapEntry(key: edge, value: first) in (years?.value ?? const <int, int>{}).entries)
+              if (first <= year && (solo == null || solo.edges.contains(edge))) edge,
           };
     // 지금 지도는 오늘의 회사, 옛 철도망은 그해 마지막 날의 회사로 가린다. 함께 쓰는 선로는 탄 노선으로 가린다
     _tones = riddenEdgeTones(
@@ -513,6 +517,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   void _toggleYear(int thisYear) {
     setState(() => _year = _year == null ? thisYear : null);
+    // 껐다 켠 뒤 끄기 전의 해로 옮겨도 다시 칠하게 한다([_slide])
+    _shownYear = _year;
     unawaited(_repaint());
     if (_year != null) _refitJapanAfterLayout();
   }
@@ -851,6 +857,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     ref.listen(riddenEdgesProvider, (_, next) => _refreshMap(paint: true));
     // 함께 쓰는 선로의 색은 탄 노선을 따른다. 노선을 다 읽으면 다시 칠한다
     ref.listen(riddenEdgeLinesProvider, (_, next) => _refreshMap(paint: true));
+    // 켜져 있을 때만 듣는다. 듣지 않는 스트림은 읽어도 늘 읽는 중이라, 읽기만 하면 어느 해에도 칠하지 못한다
+    if (_year != null) ref.listen(riddenYearsProvider, (_, next) => _refreshMap(paint: true));
+    if (_heat) ref.listen(prefScoresProvider(const BasisCurrent()), (_, next) => _refreshMap());
     // 예정 기록을 더하거나 고치거나 그날이 오면 점선을 바로 다시 그린다
     ref.listen(plannedEdgesProvider, (_, next) => _refreshMap());
     ref.listen(plannedEdgeLinesProvider, (_, next) => _refreshMap());
