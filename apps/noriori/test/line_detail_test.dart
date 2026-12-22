@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/date_text.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/app/file_share.dart';
 import 'package:noriori/features/data/controller/export_controller.dart';
 import 'package:noriori/features/data/controller/news_controller.dart';
@@ -1938,6 +1939,164 @@ void main() {
       final undated = live.singleWhere((r) => r.dateInput == null);
       expect((undated.fromAlighted, undated.toAlighted), (false, false));
     });
+
+    // 노선 기록 삭제 (DESIGN §8.2 삭제 확인, 2026-12-22)
+    Finder shown(String text) => find.byWidgetPredicate((w) => w is Text && spoken(w.data ?? '') == text);
+    const confirm = ValueKey('confirm-delete');
+
+    /// 난부선 안에서만 탄 기록 하나와, 도카이도 본선까지 이어진 기록 하나, 앞날의 기록 하나.
+    List<Ride> three() {
+      Ride withLegs(Ride ride, List<RideLeg> legs) => Ride(
+            rideId: ride.rideId,
+            legs: legs,
+            datasetVersion: ride.datasetVersion,
+            createdAt: ride.createdAt,
+            updatedAt: ride.updatedAt,
+            deviceId: ride.deviceId,
+            dateInput: ride.dateInput,
+          );
+      final through = rig.ride('through', lineId, 3, 0, date: '2024-05-06');
+      final kawasaki = through.legs.single.toNode;
+      return [
+        rig.ride('inside', lineId, 4, 6, date: '2024-05-05'),
+        withLegs(through, [
+          through.legs.single,
+          RideLeg(
+            seq: 1,
+            lineId: const LineId('l_tokaido_main_line'),
+            routeId: const RouteId('r_tokaido_main_line'),
+            fromNode: kawasaki,
+            toNode: const NodeId('n_yokohama'),
+            lineLabel: '도카이도 본선',
+            fromLabel: '가',
+            toLabel: '나',
+          ),
+        ]),
+        rig.ride('later', lineId, 0, 2, date: '2099-01-01'),
+      ];
+    }
+
+    Future<void> openClear(WidgetTester tester, {String item = '이 노선 탑승 기록 모두 지우기'}) async {
+      await tester.tap(find.byType(PopupMenuButton<void>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item));
+      await settle(tester);
+      await tester.pumpAndSettle();
+    }
+
+    Future<Map<String, Ride>> live(WidgetTester tester) async =>
+        {for (final r in (await tester.runAsync(rig.rides))!) if (!r.isDeleted) r.rideId.value: r};
+
+    testWidgets('노선 기록 모두 지우기는 먼저 묻는다: 건수와 이 노선 구간만 잘릴 건수를 밝히고, 취소하면 그대로다', skip: _skip != null, (tester) async {
+      await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: three())));
+      await show(tester);
+      await settle(tester);
+      await openClear(tester);
+      expect(shown('노선 기록 삭제'), findsOneWidget);
+      expect(shown('난부선 · 기록 2건'), findsOneWidget, reason: '예정 기록은 세지 않는다');
+      expect(shown('그중 1건은 이 노선 구간만 삭제, 나머지 유지'), findsOneWidget);
+      expect(shown('삭제 후 30일간 복원 가능'), findsOneWidget);
+      await tester.tap(find.text('취소'));
+      await settle(tester);
+      expect((await live(tester)).keys.toSet(), {'inside', 'through', 'later'});
+      expect(find.textContaining('수정'), findsNothing);
+
+      await openClear(tester);
+      await tester.tap(find.byKey(confirm));
+      await settle(tester);
+      final left = await live(tester);
+      // 통째로 이 노선인 기록은 지워지고, 이어진 기록은 도카이도 본선 구간만 남고, 예정 기록은 그대로다
+      expect(left.containsKey('inside'), isFalse);
+      expect(left['later']!.legs.single.lineId.value, lineId);
+      final rest = [for (final r in left.values) if (r.rideId.value != 'later') r];
+      expect(rest.single.legs.map((leg) => leg.lineId.value), ['l_tokaido_main_line']);
+      expect(find.textContaining('기록 2건 수정'), findsOneWidget);
+      await tester.tap(find.text('되돌리기'));
+      await settle(tester);
+      final back = await live(tester);
+      expect(back.keys.toSet(), {'inside', 'through', 'later'});
+      expect(back['through']!.legs, hasLength(2));
+    });
+
+    testWidgets('노선 기록 창: 잘릴 기록이 없으면 그 줄이 없고, 떠 있는 동안 들어온 기록은 지우지 않는다', skip: _skip != null, (tester) async {
+      await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: [three().first])));
+      await show(tester);
+      await settle(tester);
+      await openClear(tester);
+      expect(shown('난부선 · 기록 1건'), findsOneWidget);
+      expect(find.textContaining('이 노선 구간만'), findsNothing);
+      await tester.runAsync(
+        () => rig.session.records.apply(Change(before: const [], after: [rig.ride('new', lineId, 4, 6, date: '2024-06-01')])),
+      );
+      await tester.tap(find.byKey(confirm));
+      await settle(tester);
+      expect((await live(tester)).keys, ['new']);
+    });
+
+    testWidgets('노선 기록 창: 탄 구간이 없거나 자를 수 없으면 묻지 않는다', skip: _skip != null, (tester) async {
+      await show(tester);
+      await settle(tester);
+      await openClear(tester);
+      expect(find.byKey(confirm), findsNothing);
+
+      // 枇杷島分岐点(역이 아닌 자리)에서 나고야 본선으로 이어진 기록 하나는 이누야마선만 잘라 낼 수 없다
+      RideLeg leg(int seq, String line, String route, String from, String to) => RideLeg(
+            seq: seq,
+            lineId: LineId(line),
+            routeId: RouteId(route),
+            fromNode: NodeId(from),
+            toNode: NodeId(to),
+            lineLabel: '노선',
+            fromLabel: '가',
+            toLabel: '나',
+          );
+      await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: [
+            Ride(
+              rideId: const RideId('branch'),
+              legs: [
+                leg(0, 'l_nagoya_main_line', 'r_nagoya_main_line', 'n_meitetsu_nagoya', 'n_biwajima_junction'),
+                leg(1, 'l_inuyama_line', 'r_inuyama_line', 'n_biwajima_junction', 'n_iwakura_meitetsu'),
+              ],
+              datasetVersion: rig.session.pack.edition,
+              createdAt: 1000,
+              updatedAt: 1000,
+              deviceId: 'd',
+              dateInput: '2024-05-05',
+            ),
+          ])));
+      lineId = 'l_inuyama_line';
+      await tester.pumpWidget(const SizedBox());
+      await show(tester);
+      await settle(tester);
+      await openClear(tester);
+      expect(find.byKey(confirm), findsNothing);
+      expect(find.textContaining('해제 불가'), findsOneWidget);
+      expect((await live(tester)).keys, ['branch']);
+    });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('노선 기록 창은 320dp에서 넘치지 않는다 (${locale.languageCode})', skip: _skip != null, (tester) async {
+        final before = LocaleSettings.currentLocale;
+        LocaleSettings.setLocaleSync(locale);
+        addTearDown(() => LocaleSettings.setLocaleSync(before));
+        await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: three())));
+        tester.platformDispatcher.textScaleFactorTestValue = 1.2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final container = rig.container();
+        addTearDown(container.dispose);
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_app(container, lineId, locale: locale));
+        await tester.runAsync(() => container.read(lineStopNamesProvider(lineId).future));
+        await settle(tester);
+        await openClear(tester, item: locale.translations.lineDetail.clear);
+        expect(shown(locale.translations.confirmDelete.line), findsOneWidget);
+        expect(shown(locale.translations.confirmDelete.lineTrimmed(n: 1)), findsOneWidget);
+        expect(tester.getRect(find.byKey(confirm)).right, lessThanOrEqualTo(320));
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('길게 누른 뒤 끌면 여러 구간을 한 번에 켜고 되돌릴 수 있다', skip: _skip != null, (tester) async {
       final container = await show(tester);

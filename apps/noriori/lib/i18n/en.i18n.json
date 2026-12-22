@@ -806,6 +806,11 @@
     "tripRides": {
       "one": "Also deletes $n ride",
       "other": "Also deletes $n rides"
+    },
+    "line": "Delete rides on this line?",
+    "lineTrimmed": {
+      "one": "$n of them: only the part on this line, the rest stays",
+      "other": "$n of them: only the part on this line, the rest stays"
     }
   },
   "deleted": {

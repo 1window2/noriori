@@ -779,6 +779,10 @@
     "visit": "駅訪問を削除",
     "tripRides": {
       "other": "記録$n件も削除"
+    },
+    "line": "路線の記録を削除",
+    "lineTrimmed": {
+      "other": "うち$n件はこの路線の区間のみ削除、残りは保持"
     }
   },
   "deleted": {

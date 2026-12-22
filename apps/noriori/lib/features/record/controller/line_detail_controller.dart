@@ -60,6 +60,20 @@ final class SectionUntouched extends SectionEdit {
   const SectionUntouched();
 }
 
+/// 구간 끄기가 고칠 것. 저장하지 않고 센 값이다. 노선 전체를 지우기 전에 묻는 창이 쓴다 (DESIGN §8.2 삭제 확인).
+final class SectionOffPreview {
+  const SectionOffPreview({required this.rides, required this.trimmed, this.stopped});
+
+  /// 고칠 기록. [SectionCommands.turnOff]의 `only`에 그대로 넘기면 보여 준 것만 지운다.
+  final Set<RideId> rides;
+
+  /// 그 가운데 끄는 구간만 잘리고 나머지 구간이 남는 기록의 수. 다른 기록은 통째로 지워진다.
+  final int trimmed;
+
+  /// 끌 수 없거나 끌 것이 없으면 그 결과다. 이때는 묻지 않는다.
+  final SectionEdit? stopped;
+}
+
 final sectionCommandsProvider = Provider<SectionCommands>((ref) => SectionCommands(ref));
 
 /// 노선 상세에서 그 자리에서 고치는 명령 (DESIGN §8.2).
@@ -70,18 +84,37 @@ final class SectionCommands {
 
   String _id() => newUuid(_ref.read(nowProvider)());
 
-  /// 덮는 기록을 전부 자른다. 하나라도 막히면 아무것도 고치지 않는다.
-  Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections) async {
+  /// 덮는 기록을 전부 자른다. 하나라도 막히면 아무것도 고치지 않는다. [only]가 있으면 그 기록만 자른다.
+  Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections, {Set<RideId>? only}) async {
+    final (:before, :after, trimmed: _, :stopped) = await _cut(lineId, sections, only: only);
+    if (stopped != null) return stopped;
+    final change = await _ref.read(sessionProvider).records.apply(Change(before: before, after: after));
+    return SectionOff(change, before.length);
+  }
+
+  /// [turnOff]가 무엇을 고칠지 미리 본다.
+  Future<SectionOffPreview> previewOff(String lineId, Iterable<DiagramSection> sections) async {
+    final cut = await _cut(lineId, sections);
+    return SectionOffPreview(rides: {for (final ride in cut.before) ride.rideId}, trimmed: cut.trimmed, stopped: cut.stopped);
+  }
+
+  Future<({List<Ride> before, List<Ride> after, int trimmed, SectionEdit? stopped})> _cut(
+    String lineId,
+    Iterable<DiagramSection> sections, {
+    Set<RideId>? only,
+  }) async {
+    const nothing = (before: <Ride>[], after: <Ride>[], trimmed: 0, stopped: SectionUntouched());
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
     final units = {
       for (final section in sections) ...section.units,
     };
     final ids = await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider), today: _ref.read(todayProvider));
-    if (ids.isEmpty) return const SectionUntouched();
     final rides = [
-      for (final id in ids) ?await session.records.ride(id),
+      for (final id in ids)
+        if (only == null || only.contains(id)) ?await session.records.ride(id),
     ];
+    if (rides.isEmpty) return nothing;
     final interpreter = RideInterpreter(network);
     final nodes = {
       for (final ride in rides)
@@ -89,8 +122,9 @@ final class SectionCommands {
     };
     final names = await _ref.read(packReaderProvider).nodeNames(nodes, lineId: lineId);
     final now = _ref.read(nowProvider)();
-    final before = <UserRecord>[];
-    final after = <UserRecord>[];
+    final before = <Ride>[];
+    final after = <Ride>[];
+    var trimmed = 0;
     for (final ride in rides) {
       final outcome = cutSection(
         ride,
@@ -105,15 +139,15 @@ final class SectionCommands {
         case CutMissed():
           break;
         case CutBlocked(:final reason):
-          return SectionRefused(reason);
+          return (before: const <Ride>[], after: const <Ride>[], trimmed: 0, stopped: SectionRefused(reason));
         case CutDone(before: final old, after: final pieces):
           before.add(old);
           after.addAll(pieces);
+          if (pieces.any((piece) => !piece.isDeleted)) trimmed++;
       }
     }
-    if (before.isEmpty) return const SectionUntouched();
-    final change = await session.records.apply(Change(before: before, after: after));
-    return SectionOff(change, before.length);
+    if (before.isEmpty) return nothing;
+    return (before: before, after: after, trimmed: trimmed, stopped: null);
   }
 
   /// 안 탄 구간을 켠다. 이어진 구간마다 삭제 조각을 되살리거나 날짜 없는 기록을 만든다.

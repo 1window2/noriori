@@ -929,6 +929,11 @@ class _Translations$confirmDelete$en implements Translations$confirmDelete$ko {
 		one: 'Also deletes ${n} ride',
 		other: 'Also deletes ${n} rides',
 	);
+	@override String get line => 'Delete rides on this line?';
+	@override String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} of them: only the part on this line, the rest stays',
+		other: '${n} of them: only the part on this line, the rest stays',
+	);
 }
 
 // Path: deleted
@@ -2367,6 +2372,8 @@ extension on TranslationsEn {
 			'confirmDelete.trip' => 'Delete trip and rides?',
 			'confirmDelete.visit' => 'Delete visit?',
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Also deletes ${n} ride', other: 'Also deletes ${n} rides', ), 
+			'confirmDelete.line' => 'Delete rides on this line?',
+			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} of them: only the part on this line, the rest stays', other: '${n} of them: only the part on this line, the rest stays', ), 
 			'deleted.fileOldest' => 'Earlier imports',
 			'deleted.title' => 'Deleted rides',
 			'deleted.empty' => 'No deleted rides',

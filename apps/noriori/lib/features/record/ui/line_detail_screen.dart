@@ -9,6 +9,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
@@ -97,6 +98,31 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     if (targets.isEmpty) return;
     _report(off ? await commands.turnOff(widget.lineId, targets) : await commands.turnOn(widget.lineId, targets));
   }
+
+  /// 이 노선의 탄 구간을 모두 지운다. 한 번에 가장 많이 지우는 동작이라 먼저 묻는다 (DESIGN §8.2 삭제 확인).
+  /// 다른 노선까지 이어진 기록은 이 노선 구간만 잘리므로 그 건수를 밝힌다. 지울 수 없으면 묻지 않고 까닭만 알린다.
+  Future<void> _clear(LineDiagram diagram, String name) => guarded(() async {
+        final t = context.t;
+        final commands = ref.read(sectionCommandsProvider);
+        final targets = [
+          for (final route in diagram.routes)
+            for (final section in route.sections)
+              if (section.editable && section.ridden) section,
+        ];
+        if (targets.isEmpty) return;
+        final preview = await commands.previewOff(widget.lineId, targets);
+        if (!mounted) return;
+        if (preview.stopped case final stopped?) return _report(stopped);
+        if (!await confirmDelete(context, title: t.confirmDelete.line, lines: [
+          '$name · ${t.trip.rides(n: preview.rides.length)}',
+          if (preview.trimmed > 0) t.confirmDelete.lineTrimmed(n: preview.trimmed),
+          t.deleted.keep(days: restoreDays),
+        ])) {
+          return;
+        }
+        if (!mounted) return;
+        _report(await commands.turnOff(widget.lineId, targets, only: preview.rides));
+      }, failed: context.t.session.saveFailed);
 
   Future<void> _toggleVisit(DiagramStop stop, String name) =>
       guarded(() => _writeVisit(stop, name), failed: context.t.session.saveFailed);
@@ -226,10 +252,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
           PopupMenuButton<void>(
             itemBuilder: (context) => [
               PopupMenuItem(
-                onTap: () => _toggle(
-                  [for (final r in diagram.routes) ...r.sections],
-                  off: true,
-                ),
+                onTap: () => _clear(diagram, book.lines[widget.lineId] ?? widget.lineId),
                 child: Text(t.clear),
               ),
             ],

@@ -902,6 +902,10 @@ class _Translations$confirmDelete$ja implements Translations$confirmDelete$ko {
 	@override String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録${n}件も削除',
 	);
+	@override String get line => '路線の記録を削除';
+	@override String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: 'うち${n}件はこの路線の区間のみ削除、残りは保持',
+	);
 }
 
 // Path: deleted
@@ -2322,6 +2326,8 @@ extension on TranslationsJa {
 			'confirmDelete.trip' => '旅程と記録を削除',
 			'confirmDelete.visit' => '駅訪問を削除',
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件も削除', ), 
+			'confirmDelete.line' => '路線の記録を削除',
+			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'うち${n}件はこの路線の区間のみ削除、残りは保持', ), 
 			'deleted.fileOldest' => '以前に取り込んだ記録',
 			'deleted.title' => '削除した記録',
 			'deleted.empty' => '削除した記録なし',

@@ -1982,6 +1982,14 @@ class Translations$confirmDelete$ko {
 	String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '기록 ${n}건도 삭제',
 	);
+
+	/// ko: '노선 기록 삭제'
+	String get line => '노선 기록 삭제';
+
+	/// ko: '(other) {그중 $n건은 이 노선 구간만 삭제, 나머지 유지}'
+	String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지',
+	);
 }
 
 // Path: deleted
@@ -4131,6 +4139,8 @@ extension on Translations {
 			'confirmDelete.trip' => '여정과 기록 삭제',
 			'confirmDelete.visit' => '역 방문 삭제',
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건도 삭제', ), 
+			'confirmDelete.line' => '노선 기록 삭제',
+			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지', ), 
 			'deleted.fileOldest' => '예전에 가져온 기록',
 			'deleted.title' => '삭제한 기록',
 			'deleted.empty' => '삭제한 기록 없음',
