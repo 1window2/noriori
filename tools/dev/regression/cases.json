@@ -121,9 +121,9 @@
 "kind": "name",
 "node": "n_eba",
 "text": "江波口",
-"valid_to": "[1959-01-01..1962-08-31]",
+"valid_to": "[1954-01-08..1958-10-01]",
 "line": null,
-"basis": "11회차 사용자 결정(2026-12-14): 江波口 끝은 범위 [1959-01-01..1962-08-31](전 기대값 1963-XX-XX)"
+"basis": "2026-12-22: 『私鉄要覧』 1958-10-01 현재(NDL 2455719)에 이미 江波(공식) / 전: 11회차 사용자 결정(2026-12-14): 江波口 끝은 범위 [1959-01-01..1962-08-31](전 기대값 1963-XX-XX)"
 },
 {
 "id": "chugoku_shikoku_1-020",
@@ -17983,7 +17983,7 @@ null
 {"round": 10, "id": "r10-r4-name-yamatocho", "cause": "R4 narrowed", "kind": "name", "node": "n_yamatocho", "text": "富士見通", "valid_to": "1956-XX-XX", "line": null, "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 넓은 범위 개칭 좁힘 富士見通 끝 1956-XX-XX"},
 {"round": 10, "id": "r10-r4-name-higashiishikawa", "cause": "R4 narrowed", "kind": "name", "node": "n_higashiishikawa", "text": "金比羅前", "valid_to": "[1960-XX-XX..1963-XX-XX]", "line": null, "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 넓은 범위 개칭 좁힘 金比羅前 끝 [1960-XX-XX..1963-XX-XX]"},
 {"round": 10, "id": "r10-r4-name-bakurochoiriguchi", "cause": "R4 narrowed", "kind": "name", "node": "n_bakurochoiriguchi", "text": "高等学校前", "valid_to": "[1950-XX-XX..1953-XX-XX]", "line": null, "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 넓은 범위 개칭 좁힘 高等学校前 끝 [1950-XX-XX..1953-XX-XX]"},
-{"round": 10, "id": "r10-r4-name-momozono_nishi_nippon", "cause": "R4 narrowed", "kind": "name", "node": "n_momozono_nishi_nippon", "text": "桃園町", "valid_to": "[1963-XX-XX..1991-XX-XX]", "line": null, "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 넓은 범위 개칭 좁힘 桃園町 끝 [1963-XX-XX..1991-XX-XX]"},
+{"round": 10, "id": "r10-r4-name-momozono_nishi_nippon", "cause": "R4 narrowed", "kind": "name", "node": "n_momozono_nishi_nippon", "text": "桃園町", "valid_to": "[1950-01-01..1953-12-31]", "line": null, "basis": "2026-12-22: 1953년 뒤의 인쇄물과 1968년 회사 노선도가 桃園 / 전: 10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 넓은 범위 개칭 좁힘 桃園町 끝 [1963-XX-XX..1991-XX-XX]"},
 {"round": 10, "id": "r10-r4-name-oji_3_chome", "cause": "R4 narrowed", "kind": "name", "node": "n_oji_3_chome", "text": "尾長橋", "valid_to": "[1950-XX-XX..1953-04-XX]", "line": null, "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 넓은 범위 개칭 좁힘 尾長橋 끝 [1950-XX-XX..1953-04-XX]"},
 {"round": 10, "id": "r10-stop-keirinjo-start-1953", "cause": "r10-keirinjo-open", "kind": "stop", "node": "n_keirinjoiriguchi", "route": "r_ujina_line_hiroden", "valid_from": "[1953-01-01..1960-03-30]", "valid_to": "2002-08-31", "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): 競輪場入口(臨) 시작은 広島競輪場 개장(1953-01) 뒤"},
 {"round": 10, "id": "r10-stopkm-plattomall-20", "cause": "r10-plattomall-km", "kind": "stopkm", "route": "r_fukubu_line", "node": "n_purattomoru", "km": 20.0, "basis": "10회차 조사 4차(2026-12-07, 연구 원자료 audit10/R4_relay·r4apply): ぷらっとモール km 20.0(계획 그림 측정, 추정 표시 유지)"},

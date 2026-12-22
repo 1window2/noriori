@@ -71,14 +71,6 @@
    "EB03_17502025"
   ]
  ],
- "n_aioicho_transportation_bureau_city_of_yokohama": [
-  [
-   "太田町",
-   null,
-   "[1953-XX-XX..1954-XX-XX]",
-   "EB03_14316002"
-  ]
- ],
  "n_aizu_arakai": [
   [
    "荒海",
@@ -479,14 +471,6 @@
    "EB03_22217028"
   ]
  ],
- "n_bunkyokuyakushomae": [
-  [
-   "春日町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15338001"
-  ]
- ],
  "n_bunsui": [
   [
    "地蔵堂",
@@ -757,14 +741,6 @@
    "EB03_13418019"
   ]
  ],
- "n_dozakashita": [
-  [
-   "駒込動坂町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15333010"
-  ]
- ],
  "n_ebino_iino": [
   [
    "飯野",
@@ -797,14 +773,6 @@
    "EB03_22428008"
   ]
  ],
- "n_einodaigakkomae": [
-  [
-   "有畜農業指導所前",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_12413009"
-  ]
- ],
  "n_ekimae_4_chome": [
   [
    "人参町",
@@ -827,14 +795,6 @@
    null,
    "[1962-XX-XX..1963-XX-XX]",
    "EB03_17202025"
-  ]
- ],
- "n_enkobashicho": [
-  [
-   "猿猴橋",
-   null,
-   "[1959-XX-XX..1960-XX-XX]",
-   "EB03_21447002"
   ]
  ],
  "n_fujikawa": [
@@ -899,14 +859,6 @@
    null,
    "[1985-XX-XX..1986-XX-XX]",
    "EB03_17502021"
-  ]
- ],
- "n_fukuokacho": [
-  [
-   "土呂",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_17427022"
   ]
  ],
  "n_funabashikeibajo": [
@@ -981,14 +933,6 @@
    null,
    "[2021-XX-XX..2022-XX-XX]",
    "EB03_11225011"
-  ]
- ],
- "n_gasugaishamae": [
-  [
-   "亀田",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_11336015"
   ]
  ],
  "n_gotsu": [
@@ -1103,14 +1047,6 @@
    "EB03_16221030"
   ]
  ],
- "n_hakubutsukansanjusangendomae": [
-  [
-   "三十三間堂前",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_19319002"
-  ]
- ],
  "n_hakusanmae": [
   [
    "県庁前",
@@ -1213,14 +1149,6 @@
    null,
    "[1990-XX-XX..1991-XX-XX]",
    "EB03_19417031"
-  ]
- ],
- "n_harutakemachi": [
-  [
-   "春竹町本通",
-   null,
-   "[1950-XX-XX..1969-XX-XX]",
-   "EB03_22317005"
   ]
  ],
  "n_hata_alpico_kotsu": [
@@ -1533,14 +1461,6 @@
    "EB03_16506006"
   ]
  ],
- "n_hirokojihonmachi": [
-  [
-   "広小路七丁目",
-   null,
-   "[1951-XX-XX..1952-XX-XX]",
-   "EB03_17308006"
-  ]
- ],
  "n_hirono_golf_jo_mae": [
   [
    "広野新開",
@@ -1597,28 +1517,12 @@
    "EB03_21455001"
   ]
  ],
- "n_hokudaibyoinmae": [
-  [
-   "大学病院前",
-   null,
-   "[1954-XX-XX..1955-XX-XX]",
-   "EB03_11326006"
-  ]
- ],
  "n_hon_hachinohe": [
   [
    "八戸",
    null,
    "[1970-XX-XX..1971-XX-XX]",
    "EB03_12219003"
-  ]
- ],
- "n_honjo_1_chome": [
-  [
-   "厩橋一丁目",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_15361009"
   ]
  ],
  "n_honmachi_1_chome": [
@@ -1721,14 +1625,6 @@
    null,
    "[1987-XX-XX..1988-XX-XX]",
    "EB03_16213027"
-  ]
- ],
- "n_ikenohata_2_chome": [
-  [
-   "池之端七軒町",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_15333003"
   ]
  ],
  "n_ikuta": [
@@ -2073,28 +1969,12 @@
    "EB03_22202096"
   ]
  ],
- "n_kagurazaka_toei": [
-  [
-   "肴町",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_15351003"
-  ]
- ],
  "n_kai_yamato": [
   [
    "初鹿野",
    null,
    "[1992-XX-XX..1993-XX-XX]",
    "EB03_14204045"
-  ]
- ],
- "n_kaihatsukensetsubumae": [
-  [
-   "土木現業所前",
-   null,
-   "[1952-XX-XX..1953-XX-XX]",
-   "EB03_11348002"
   ]
  ],
  "n_kaiomaru": [
@@ -2157,14 +2037,6 @@
    null,
    "[1958-XX-XX..1959-XX-XX]",
    "EB03_12207173"
-  ]
- ],
- "n_kamikyokusei": [
-  [
-   "上公有地",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_11401011"
   ]
  ],
  "n_kamimiyori_shiobara_onsenguchi": [
@@ -2309,14 +2181,6 @@
    "EB03_22402008"
   ]
  ],
- "n_kasuga_2_chome": [
-  [
-   "同心町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15345002"
-  ]
- ],
  "n_kasugaicho": [
   [
    "別田",
@@ -2411,14 +2275,6 @@
    null,
    "[1990-XX-XX..1991-XX-XX]",
    "EB03_13206012"
-  ]
- ],
- "n_kawasaki_ekimae": [
-  [
-   "省線川崎駅前",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_14301002"
   ]
  ],
  "n_kawatabi_onsen": [
@@ -2617,14 +2473,6 @@
    "EB03_14416049"
   ]
  ],
- "n_kiba_2_chome": [
-  [
-   "木場一丁目",
-   null,
-   "[1967-XX-XX..1968-XX-XX]",
-   "EB03_15376007"
-  ]
- ],
  "n_kibogaoka_kokomae": [
   [
    "土手ノ内",
@@ -2777,26 +2625,6 @@
    "EB03_11239039"
   ]
  ],
- "n_kita_gojo_11_chome": [
-  [
-   "北高校通",
-   null,
-   "[1953-XX-XX..1954-XX-XX]",
-   "EB03_11327005"
-  ],
-  [
-   "桑園十一丁目",
-   "[1953-XX-XX..1954-XX-XX]",
-   "[1954-XX-XX..1955-XX-XX]",
-   "EB03_11327005"
-  ],
-  [
-   "陵雲中学校通",
-   "[1954-XX-XX..1955-XX-XX]",
-   "[1967-XX-XX..1968-XX-XX]",
-   "EB03_11327005"
-  ]
- ],
  "n_kita_koshigaya": [
   [
    "武州大沢",
@@ -2941,14 +2769,6 @@
    "EB03_15381003"
   ]
  ],
- "n_kitsukishi": [
-  [
-   "杵築町",
-   null,
-   "[1954-XX-XX..1955-XX-XX]",
-   "EB03_22404005"
-  ]
- ],
  "n_kiyosatocho": [
   [
    "上斜里",
@@ -3091,14 +2911,6 @@
    null,
    "[2014-XX-XX..2015-XX-XX]",
    "EB03_19501018"
-  ]
- ],
- "n_koseibyoinmae": [
-  [
-   "新坂通",
-   null,
-   "[1950-XX-XX..1975-XX-XX]",
-   "EB03_12306002"
   ]
  ],
  "n_koshiengobancho": [
@@ -3683,14 +3495,6 @@
    "EB03_12207171"
   ]
  ],
- "n_misawa_towada_kanko": [
-  [
-   "古間木",
-   null,
-   "[1960-XX-XX..1961-XX-XX]",
-   "EB03_12412001"
-  ]
- ],
  "n_mishima_tamachi": [
   [
    "三島町",
@@ -3705,14 +3509,6 @@
    null,
    "[1949-XX-XX..1950-XX-XX]",
    "EB03_22311004"
-  ]
- ],
- "n_mitoshirocho": [
-  [
-   "千代田区役所前",
-   null,
-   "[1954-XX-XX..1955-XX-XX]",
-   "EB03_15326006"
   ]
  ],
  "n_mitsuya": [
@@ -4027,22 +3823,6 @@
    "EB03_20203011"
   ]
  ],
- "n_nezu_1_chome": [
-  [
-   "根津宮永町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15333004"
-  ]
- ],
- "n_nezu_2_chome": [
-  [
-   "根津八重垣町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15333005"
-  ]
- ],
  "n_nichinan": [
   [
    "吾田",
@@ -4051,60 +3831,12 @@
    "EB03_22238004"
   ]
  ],
- "n_nihonodorikenchomae": [
-  [
-   "県庁前",
-   null,
-   "[1957-XX-XX..1958-XX-XX]",
-   "EB03_14315004"
-  ]
- ],
  "n_nikaho": [
   [
    "羽後平沢",
    null,
    "[1967-XX-XX..1968-XX-XX]",
    "EB03_12233049"
-  ]
- ],
- "n_nikkofurumiya": [
-  [
-   "古宮",
-   null,
-   "[1951-XX-XX..1952-XX-XX]",
-   "EB03_22434007"
-  ]
- ],
- "n_nikkokoshuki": [
-  [
-   "小志生木",
-   null,
-   "[1951-XX-XX..1952-XX-XX]",
-   "EB03_22434005"
-  ]
- ],
- "n_nikkoohira": [
-  [
-   "大平",
-   null,
-   "[1951-XX-XX..1952-XX-XX]",
-   "EB03_22434003"
-  ]
- ],
- "n_nikkoojuki": [
-  [
-   "大志生木",
-   null,
-   "[1951-XX-XX..1952-XX-XX]",
-   "EB03_22434004"
-  ]
- ],
- "n_nikkosaganoseki": [
-  [
-   "佐賀関",
-   null,
-   "[1951-XX-XX..1952-XX-XX]",
-   "EB03_22434009"
   ]
  ],
  "n_ninohe": [
@@ -4347,14 +4079,6 @@
    "EB03_21436012"
   ]
  ],
- "n_nogeodori": [
-  [
-   "緑橋",
-   null,
-   "[1956-XX-XX..1957-XX-XX]",
-   "EB03_14314002"
-  ]
- ],
  "n_nokendai": [
   [
    "谷津坂",
@@ -4425,22 +4149,6 @@
    null,
    "[1950-XX-XX..1974-XX-XX]",
    "EB03_22432009"
-  ]
- ],
- "n_okachimachi_ekimae": [
-  [
-   "御徒町三丁目",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15332011"
-  ]
- ],
- "n_okazaki_ekimae": [
-  [
-   "岡崎新",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_17427018"
   ]
  ],
  "n_okunodo": [
@@ -4585,14 +4293,6 @@
    "EB03_14307015"
   ]
  ],
- "n_otowa_2_chome": [
-  [
-   "音羽三丁目",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_15343002"
-  ]
- ],
  "n_otsuka_2_chome": [
   [
    "大塚窪町",
@@ -4725,14 +4425,6 @@
    null,
    "[1950-XX-XX..1974-XX-XX]",
    "EB03_19452002"
-  ]
- ],
- "n_ryogoku_2_chome": [
-  [
-   "東両国二丁目",
-   null,
-   "[1967-XX-XX..1968-XX-XX]",
-   "EB03_15322008"
   ]
  ],
  "n_ryugasaki": [
@@ -4911,14 +4603,6 @@
    "EB03_11241010"
   ]
  ],
- "n_sarutahikojinjamae": [
-  [
-   "浦田町",
-   null,
-   "[1955-XX-XX..1956-XX-XX]",
-   "EB03_18453010"
-  ]
- ],
  "n_sayamashi": [
   [
    "入間川",
@@ -4941,14 +4625,6 @@
    null,
    "[2020-XX-XX..2021-XX-XX]",
    "EB03_14436002"
-  ]
- ],
- "n_seibukagakumae": [
-  [
-   "若泉",
-   null,
-   "[1959-XX-XX..1960-XX-XX]",
-   "EB03_14423005"
   ]
  ],
  "n_seiho_koukou_mae": [
@@ -5015,14 +4691,6 @@
    "EB03_12231023"
   ]
  ],
- "n_sendagi_3_chome": [
-  [
-   "駒込坂下町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15333008"
-  ]
- ],
  "n_sengen": [
   [
    "碁盤坂",
@@ -5031,28 +4699,12 @@
    "EB03_11221006"
   ]
  ],
- "n_sengoku_1_chome": [
-  [
-   "駕籠町",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_15333013"
-  ]
- ],
  "n_senryugataki": [
   [
    "潜竜",
    null,
    "[1987-XX-XX..1988-XX-XX]",
    "EB03_22509037"
-  ]
- ],
- "n_senzoku_2_chome": [
-  [
-   "千束町",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_15362006"
   ]
  ],
  "n_setaka": [
@@ -5171,20 +4823,6 @@
    "EB03_22431008"
   ]
  ],
- "n_shiminkaikanmae_loop_line_sendai_city": [
-  [
-   "定禅寺通",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_12303009"
-  ],
-  [
-   "公会堂前",
-   "[1950-XX-XX..1951-XX-XX]",
-   "[1951-XX-XX..1975-XX-XX]",
-   "EB03_12303009"
-  ]
- ],
  "n_shimo_kamoo": [
   [
    "赤坂",
@@ -5295,14 +4933,6 @@
    null,
    "[1965-XX-XX..1966-XX-XX]",
    "EB03_15345008"
-  ]
- ],
- "n_shin_sagara": [
-  [
-   "相良新",
-   null,
-   "[1954-XX-XX..1955-XX-XX]",
-   "EB03_17410021"
   ]
  ],
  "n_shin_seto": [
@@ -5497,20 +5127,6 @@
    "EB03_17502036"
   ]
  ],
- "n_shitaya_3_chome": [
-  [
-   "金杉二丁目",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_15365005"
-  ],
-  [
-   "金杉仲通",
-   "[1950-XX-XX..1951-XX-XX]",
-   "[1965-XX-XX..1966-XX-XX]",
-   "EB03_15365005"
-  ]
- ],
  "n_shiyakusho": [
   [
    "桶屋町",
@@ -5673,14 +5289,6 @@
    "EB03_12420002"
   ]
  ],
- "n_sotokanda_3_chome": [
-  [
-   "旅籠町",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15323003"
-  ]
- ],
  "n_st_marys_hospital": [
   [
    "試験場前",
@@ -5695,14 +5303,6 @@
    null,
    "[1985-XX-XX..1986-XX-XX]",
    "EB03_17502015"
-  ]
- ],
- "n_suisankokomae": [
-  [
-   "下神白",
-   null,
-   "[1962-XX-XX..1963-XX-XX]",
-   "EB03_12404002"
   ]
  ],
  "n_sundome_nishi": [
@@ -6071,20 +5671,6 @@
    "EB03_13505002"
   ]
  ],
- "n_tobekeisatsushomae": [
-  [
-   "桜橋",
-   null,
-   "[1950-XX-XX..1951-XX-XX]",
-   "EB03_14312003"
-  ],
-  [
-   "石崎町",
-   "[1950-XX-XX..1951-XX-XX]",
-   "[1965-XX-XX..1966-XX-XX]",
-   "EB03_14312003"
-  ]
- ],
  "n_tobu_dobutsu_koen": [
   [
    "杉戸",
@@ -6229,28 +5815,12 @@
    "EB03_18414015"
   ]
  ],
- "n_tomizakaue": [
-  [
-   "富坂二丁目",
-   null,
-   "[1964-XX-XX..1965-XX-XX]",
-   "EB03_15347003"
-  ]
- ],
  "n_tonda": [
   [
    "富田町",
    null,
    "[1956-XX-XX..1957-XX-XX]",
    "EB03_19422012"
-  ]
- ],
- "n_tosabori_5_chome": [
-  [
-   "江戸堀北通五丁目",
-   null,
-   "[1960-XX-XX..1961-XX-XX]",
-   "EB03_20313002"
   ]
  ],
  "n_towada_minami": [
@@ -6267,22 +5837,6 @@
    null,
    "[1961-XX-XX..1962-XX-XX]",
    "EB03_11222009"
-  ]
- ],
- "n_toyo_5_chome": [
-  [
-   "深川平井町",
-   null,
-   "[1967-XX-XX..1968-XX-XX]",
-   "EB03_15373010"
-  ]
- ],
- "n_toyodaigakumae": [
-  [
-   "曙町",
-   null,
-   "[1966-XX-XX..1967-XX-XX]",
-   "EB03_15339002"
   ]
  ],
  "n_toyohashikoenmae": [
@@ -6347,14 +5901,6 @@
    "EB03_18452015"
   ]
  ],
- "n_tsukiyominomiyamae": [
-  [
-   "中村",
-   null,
-   "[1955-XX-XX..1956-XX-XX]",
-   "EB03_18453009"
-  ]
- ],
  "n_tsukumowan_ogi": [
   [
    "能登小木",
@@ -6409,14 +5955,6 @@
    null,
    "[2000-XX-XX..2001-XX-XX]",
    "EB03_15305001"
-  ]
- ],
- "n_ueno_zoo_west_garden": [
-  [
-   "分園",
-   null,
-   "[2000-XX-XX..2001-XX-XX]",
-   "EB03_15305002"
   ]
  ],
  "n_ujina_4_chome": [
@@ -6653,28 +6191,12 @@
    "EB03_13408027"
   ]
  ],
- "n_yobikomae": [
-  [
-   "西十三丁目",
-   null,
-   "[1960-XX-XX..1961-XX-XX]",
-   "EB03_11327006"
-  ]
- ],
  "n_yokoe": [
   [
    "尖山",
    null,
    "[1964-XX-XX..1965-XX-XX]",
    "EB03_16426010"
-  ]
- ],
- "n_yokohamaekinishiguchi": [
-  [
-   "横浜駅裏口",
-   null,
-   "[1957-XX-XX..1958-XX-XX]",
-   "EB03_14310002"
   ]
  ],
  "n_yokoyama_kobe": [
