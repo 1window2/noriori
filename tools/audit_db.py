@@ -2166,6 +2166,44 @@ for k in LINKS:
     a=routes[k['route_id']]['line_id']
     if G_(k['other_node'])!=G_(k['node']) and (a,k['other_line_id']) not in THP and (a,k['other_line_id']) not in TSP:rows.append((k['route_id'],nn(k['node']),ln(k['other_line_id']),nn(k['other_node']),k['valid_from'],k['valid_to']))
 put('K55 근거 표 없이 다른 노드로 잇는 이어짐·분기',rows,30)
+# K271 노면전차 운행 계통표 행이 말한 방면(x_toward·y_toward)과 선로 연결이 맞는가. 행마다 두 방향이 모두 있어야 하고(가는 쪽만 있으면 돌아오는 열차가 엉뚱한 데로 감),
+# 그 행으로 만든 연결이 행이 말하지 않은 갈래에 걸리면 안 된다(札幌 西4丁目 2系統: 西15丁目 쪽만인데 一条橋 갈래에도 걸려 스위치백으로 보이던 것).
+# 두 노선이 그 역에 함께 서지 않으면(都電 本所吾妻橋: 吾妻橋線은 앞 역 吾妻橋一丁目에서 만남) 그 쌍이 실제로 만나는 역의 연결로 본다
+_RSN=collections.defaultdict(list)
+for r_,q_,n_ in m.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_RSN[r_].append((q_,n_))
+def _way271(r,at,to):
+    """계통 r에서 역 at을 떠나 역 to로 가는 쪽. up은 순번이 작은 쪽, 둘 다 없으면 빈 묶음"""
+    i_=[q for q,n in _RSN[r] if G_(n)==G_(at)]
+    return {'up' if b<a else 'down' for a in i_ for b in (q for q,n in _RSN[r] if n==to) if a!=b}
+_LK271=collections.defaultdict(list)
+for k in LINKS:
+    if k['kind'] in('continue','branch') and k['route_id'] in routes:_LK271[(routes[k['route_id']]['line_id'],k['other_line_id'])].append(k)
+def _fit271(k,at,oat,w,t):
+    """연결 k가 「제 노선의 w 쪽에서 와서 at을 지나 상대 노선의 t 쪽으로」인가"""
+    a,b=routes[k['route_id']]['line_id'],k['other_line_id'];on_=lambda l,x:[q for q in LROUTES.get(l,[]) if _way271(q,*x)]
+    own=_way271(k['route_id'],at,w)
+    if own:
+        if k['kind']=='branch' and k['side'] and k['side'] not in {'down' if x=='up' else 'up' for x in own}:return False
+    elif on_(a,(at,w)):return False
+    rs=[k['other_route_id']] if k['other_route_id'] else LROUTES.get(b,[])
+    go=[q for q in rs if _way271(q,oat,t)]
+    return any(_way271(q,oat,t)&_way271(q,oat,k['next_stop_node']) for q in go) if go else not on_(b,(oat,t))
+_W271=collections.defaultdict(set)
+for x in TSROWS:
+    y_=x.get('y_at') or x['at']
+    _W271[(x['x'],x['y'],x['at'],y_)].add((x['x_toward'],x['y_toward'],x['system']));_W271[(x['y'],x['x'],y_,x['at'])].add((x['y_toward'],x['x_toward'],x['system']))
+rows=[]
+for (a,b,at,oat),ps in _W271.items():
+    stand=lambda l,n:any(G_(z)==G_(n) for q in LROUTES.get(l,[]) for _,z in _RSN[q])
+    if not(stand(a,at) and stand(b,oat)):
+        if not _LK271[(a,b)]:rows.append(('연결 없음',nn(at),ln(a),ln(b),sorted(str(z) for *_,z in ps)))
+        continue
+    ks=[k for k in _LK271[(a,b)] if G_(k['node'])==G_(at)]
+    for w,t,z in sorted(ps,key=str):
+        if not any(_fit271(k,at,oat,w,t) for k in ks):rows.append(('방향 없음',nn(at),ln(a)+' '+nn(w),ln(b)+' '+nn(t),z))
+    for k in ks:
+        if not any(_fit271(k,at,oat,w,t) for w,t,_ in ps):rows.append(('행에 없는 갈래',nn(at),k['route_id'],ln(b)+' '+nn(k['next_stop_node']),k['valid_from'],k['valid_to']))
+put('K271 노면전차 운행 계통표 행의 방면과 선로 연결이 어긋남(방향 없음·행에 없는 갈래)',sorted(rows,key=str),40)
 # K56 연결 기간이 양쪽 계통의 그 역 영업 기간 밖 (3회차 kanto_2-019: 정차 공백·휴지 동안 남은 환승·이어짐)
 def _node_live(line,nodes_):
     """노선 line이 nodes_ 가운데 어느 역에서든 정차하고 그 역에 닿는 칸이 영업한 기간(합집합)"""

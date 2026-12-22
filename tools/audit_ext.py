@@ -2024,6 +2024,8 @@ def _ang196(rid,seq,ol,on_,nx_,vf,vt,orr):
     vo=_gdir(own[0],x)
     for q in ([orr] if orr else line_routes.get(ol,[])):
         L=[s_['node_id'] for s_ in stops[q]]
+        # 두 노선이 한 역의 다른 노드에서 만나면(札幌 西4丁目) 상대 계통이 가진 같은 역의 노드에서 잰다
+        if m_ not in L:m_=next((y for y in L if GRP.get(y) and GRP.get(y)==GRP.get(m_)),m_)
         if m_ not in L or nx_ not in L:continue
         i,j=L.index(m_),L.index(nx_);st_=1 if j>i else -1
         ed=[e for e in _REDGE[q] if m_ in _EN.get(e,()) and _eopen(e,ol,d_)]

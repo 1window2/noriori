@@ -32,6 +32,7 @@ for _x in ovr('tram_systems.json')['rows']:
         _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_a,_b,_x['at'])]
         if not _hit:
             _hit=[dict(line=_a,other=_b,at=_x['at'],source=_x['src'],verified=True,valid=[None,'ongoing'],**{'continue':True})]
+            _hit[0]['_tw_made']=bool(_tw and _ow)
             junctions.append(_hit[0])
         for j in _hit:
             j['verified']=True;j['_ts']=True
@@ -708,6 +709,9 @@ def _tag_thtw(ls_,r,s,j):
     ts_=sorted({'down' if k<i0_ else 'up' for k,x in enumerate(L0_) if x['node_id'] in j['_thtw'] and k!=i0_}) if i0_ is not None else []
     for l_ in ls_:
         if ts_:l_['_thtw_sides']=ts_
+def _heads(rid,at,ts):
+    """계통이 역 at에서 방면 역 ts 가운데 하나로 가는가(그 계통의 at 아닌 자리에 있는가)"""
+    return any(x['node_id'] in ts and x['node_id']!=at for x in by_route[rid])
 def _tw_pick(o,pr,nx,j):
     """방면 역(j['_toward'])이 상대 계통에서 이 역의 위쪽이면 pr, 아래쪽이면 nx. 상대 계통에 없는 역은 그 노선 다른 계통 순서로도 찾지 않는다"""
     L_=by_route[o['route_id']];i_=_SIDX[(o['route_id'],o['seq'])];out=[]
@@ -1098,6 +1102,12 @@ for s in stops:
           cand=[c for c in cand if period(s,c[0]) and _clip(period(s,c[0]),j)]
           # 손 방향 행이 계통을 지정해 따로 떼어 간 상대 계통은 원래 행에서 뺀다(5회차 R3)
           if j.get('_not_routes'):cand=[c for c in cand if c[0]['route_id'] not in j['_not_routes']]
+          # 운행 계통표 행은 두 방면 역(x_toward·y_toward)으로 어느 갈래끼리 이어지는지 말한다. 이 역에서 그 방면으로 가는 계통이 그 노선에 따로 있으면
+          # 그 계통만이고, 표가 말하지 않은 갈래는 잇지 않는다(札幌 西4丁目 2系統: 西15丁目 쪽 一条線만, 一条橋 쪽 갈래는 아님). 두 방향이 같은 규칙을 쓴다
+          if j.get('_tw_made'):
+              if not _heads(r['id'],n,j['_own_toward']) and any(routes[o['route_id']]['line']==r['line'] and period(s,o) and _heads(o['route_id'],n,j['_own_toward']) for o in node_stops.get(n,())):continue
+              hd_=[c for c in cand if _heads(c[0]['route_id'],c[1],j['_toward'])]
+              cand=hd_ or cand
           # 근거 표(THROUGH·손 확인) 없이 묶음의 다른 노드(다른 역)로 선로를 잇지 않는다. 같은 사업자 이웃 역이라고 선로가 이어진 것은 아니다
           # (立久恵線 出雲市–一畑 電鉄出雲市, 3회차 chugoku_shikoku_2-017). 그 쌍은 아래에서 환승이 된다
           # 같은 group(같은 역 묶음)의 다른 노드(사업자마다 나뉜 노드)도 다른 노드다. 다른 노드끼리의 이어짐은 여객 직통 근거(THROUGH·노면전차 계통표)가 있을 때만이고,
