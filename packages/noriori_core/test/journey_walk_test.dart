@@ -17,6 +17,8 @@ Network _net(
   List<NetWalk> walks = const [],
   Map<String, String> groups = const {},
   Set<(String, String)> passOnly = const {},
+  Map<String, String> types = const {},
+  Map<String, NetPeriod> periods = const {},
 }) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -24,16 +26,17 @@ Network _net(
   final attrs = <NetAttr>[];
   final lives = <NetLife>[];
   for (final route in routes) {
+    final period = periods[route.id] ?? _always;
     for (var k = 0; k + 1 < route.nodes.length; k++) {
       final id = '${route.id}_$k';
       edges.add(NetEdge(id: id, n: edges.length + 1, from: route.nodes[k], to: route.nodes[k + 1], meters: route.meters[k]));
       routeEdges.add(NetRouteEdge(routeId: route.id, seq: k, edgeId: id));
-      attrs.add(NetAttr(edgeId: id, lineId: route.line, operatorId: 'o', lineageId: 'lg-${route.line}', carryoverGroup: 'c', period: _always));
-      lives.add(NetLife(edgeId: id, suspended: false, period: _always));
+      attrs.add(NetAttr(edgeId: id, lineId: route.line, operatorId: 'o', lineageId: 'lg-${route.line}', carryoverGroup: 'c', period: period));
+      lives.add(NetLife(edgeId: id, suspended: false, period: period));
     }
     for (final (seq, node) in route.nodes.indexed) {
       stops.add(NetStop(
-          routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: _always));
+          routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: period));
     }
   }
   return Network(NetworkData(
@@ -51,6 +54,7 @@ Network _net(
     publicNodes: {for (final route in routes) ...route.nodes},
     nodeGroups: groups,
     walks: walks,
+    lineTypes: types,
   ));
 }
 
@@ -138,6 +142,60 @@ void main() {
         expect((journey!.legs.first.to, journey.legs[1].from), ('x', 'y'), reason: '$via');
       }
       expect(find(network, 'a', 'z', via: ['y', 'x']), isNull);
+    });
+  });
+
+  group('걷는 길이 첫 후보가 되는 때', () {
+    const walked = ['a-jr-x', 'y-me-z'];
+
+    /// 첫 후보와 목록. 길 하나만 찾는 답, 기본 후보, 목록의 1번이 모두 같은지도 본다.
+    List<String> order(Network network, {List<String> via = const []}) {
+      final all = planJourneyChoices(network, 'a', 'z', date: day, today: _today, via: via).all;
+      final first = find(network, 'a', 'z', via: via)!;
+      expect(all.first.journey.pathKey, first.pathKey);
+      final plain = planJourneyDefault(network, 'a', 'z', date: day, today: _today, via: via).preferred;
+      expect((plain as Journey).pathKey, first.pathKey);
+      return [for (final choice in all) _way(choice.journey).join(' ')];
+    }
+
+    // 걷는 길은 늘 가장 싼 길이다. 지하철은 재래선보다 느려, 싼 길이 늦을 수 있다
+    test('걷지 않는 길보다 추정 시간이 길고 환승이 적지 않으면 뒤로 간다. 목록에는 남는다', () {
+      // 걷기 31분·환승 1번, 곧장 25분·환승 0번
+      final direct = _net([jr, metro, _r('w', 'lw', ['a', 'z'], [21000])], walks: [xy]);
+      expect(order(direct), ['a-w-z', walked.join(' ')]);
+      // 환승 수가 같아도 늦으면 뒤다: 걷기 35분, b에서 갈아타면 32분
+      final same = _net([jr, metro, _r('n', 'ln', ['b', 'z'], [1000])], walks: [xy], types: {'lme': 'subway'});
+      expect(order(same), ['a-jr-b b-n-z', walked.join(' ')]);
+    });
+
+    test('추정 시간이 짧으면 1번이다', () {
+      final network = _net([jr, metro, _r('n', 'ln', ['b', 'z'], [2000])], walks: [xy]);
+      expect(order(network), [walked.join(' '), 'a-jr-b b-n-z']);
+    });
+
+    test('더 늦어도 환승이 적으면 1번이다', () {
+      final slow = _r('me', 'lme', ['y', 'm', 'z'], [5000, 5000]);
+      // 걷기 45분·환승 1번, 걷지 않으면 44분·환승 2번
+      final network = _net([
+        jr,
+        slow,
+        _r('n', 'ln', ['b', 'c'], [1000]),
+        _r('o', 'lo', ['c', 'z'], [2000]),
+      ], walks: [xy], types: {'lme': 'subway'});
+      expect(order(network), [walked.join(' '), 'a-jr-b b-n-c c-o-z']);
+    });
+
+    test('걷지 않으면 길이 없을 때는 늦어도 1번이다. 경유역이 걷는 길에만 있을 때도 같다', () {
+      final network = _net([jr, metro, _r('w', 'lw', ['a', 'z'], [21000])], walks: [xy]);
+      expect(order(network, via: ['m']).first, isNot('a-w-z'));
+      expect(_way(find(network, 'a', 'z', via: ['y'])!), walked);
+    });
+
+    test('없어진 노선으로만 걷지 않고 갈 수 있으면 견주지 않는다', () {
+      final network = _net([jr, metro, _r('w', 'lw', ['a', 'z'], [21000])], walks: [xy], periods: {'w': _from('1950-01-01', '2010-01-01')});
+      final undated = planJourney(network, 'a', 'z', today: _today) as Journey;
+      expect(_way(undated), walked);
+      expect(_way(find(network, 'a', 'z', on: DateSpan.parse('2005-01-01'))!), ['a-w-z']);
     });
   });
 

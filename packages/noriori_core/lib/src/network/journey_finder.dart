@@ -345,6 +345,10 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 환승」이다. 켜면 그 역에서 내리거나
 /// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 환승으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
+/// 가장 싼 길이 다른 역까지 걸어서 갈아타면 걷지 않는 길을 한 번 더 찾는다. 걷는 길은 추정 시간([estimatedMinutes])이 더 짧거나 구조
+/// 환승이 더 적을 때, 또는 같은 날의 망에 걷지 않는 길이 없을 때만 답이다. 기본 후보와 목록의 첫 후보가 모두 이 답이라 판정은 여기
+/// 하나다. 밀린 걷는 길은 다른 후보로 찾는다.
+///
 /// 짜임: 그날 망([_Graph], 날마다 한 번 만들고 기억), 그날 노드 상태([_Rules]), 한 망 찾기([_search])로 나눈다.
 /// 경로 후보([JourneyChoiceRun])는 같은 망·같은 규칙 위에 뺀 칸·비용 종류만 바꿔 찾는다.
 JourneyResult planJourney(
@@ -358,6 +362,16 @@ JourneyResult planJourney(
 }) {
   final ask = _Ask.of(network, via, viaChange);
   final found = _plan(network, from, to, date: date, today: today, ask: ask);
+  if (found is Journey && _walks(network, found)) {
+    final dry = _plan(network, from, to, date: date, today: today, ask: ask.copy(walk: false));
+    // 다른 날의 망에서 찾은 길과는 견주지 않는다(없어진 노선이 오늘 걷는 길을 이기지 않게)
+    if (dry is Journey &&
+        dry.day == found.day &&
+        estimatedMinutes(network, found) >= estimatedMinutes(network, dry) &&
+        rankingTransfers(network, found) >= rankingTransfers(network, dry)) {
+      return dry;
+    }
+  }
   if (found is JourneyMiss && via.isNotEmpty) {
     // 경유 때문에만 길이 없는지: 경유 없이 같은 날짜 사슬로 한 번 더 본다
     if (_plan(network, from, to, date: date, today: today, ask: const _Ask()) is Journey) {
@@ -365,6 +379,14 @@ JourneyResult planJourney(
     }
   }
   return found;
+}
+
+/// 다른 역까지 걸어서 갈아타는 자리가 있다.
+bool _walks(Network network, Journey journey) {
+  for (var i = 1; i < journey.legs.length; i++) {
+    if (!network.sameStation(journey.legs[i - 1].to, journey.legs[i].from)) return true;
+  }
+  return false;
 }
 
 JourneyResult _plan(Network network, String from, String to, {DateSpan? date, required String today, required _Ask ask}) {
@@ -827,6 +849,7 @@ final class _Ask {
     this.viaChange = const [],
     this.cap,
     this.only,
+    this.walk = true,
   });
 
   /// 경유역 원문(노드 ID)을 그 역 묶음의 노드 집합으로 바꾼다.
@@ -837,13 +860,14 @@ final class _Ask {
           viaChange: [for (var i = 0; i < via.length; i++) i < viaChange.length && viaChange[i]],
         );
 
-  _Ask copy({_CostKind? kind, Set<String>? banned, int? cap, Set<String>? only}) => _Ask(
+  _Ask copy({_CostKind? kind, Set<String>? banned, int? cap, Set<String>? only, bool? walk}) => _Ask(
         kind: kind ?? this.kind,
         banned: banned ?? this.banned,
         via: via,
         viaChange: viaChange,
         cap: cap ?? this.cap,
         only: only ?? this.only,
+        walk: walk ?? this.walk,
       );
 
   final _CostKind kind;
@@ -863,6 +887,9 @@ final class _Ask {
   /// 허용 칸: `칸\u0000계통`. 있으면 이 밖의 칸(이관 이음 칸 포함)은 타지 않는다. 사용자가 경로 그림에서 고른 갈래의 조합을
   /// 검증하는 찾기다(조합 칸 열만 허용, v1.1.0-route-tree.md §5.2).
   final Set<String>? only;
+
+  /// 다른 역까지 걸어서 갈아타는 길도 찾는다.
+  final bool walk;
 }
 
 /// [Journey.edges]와 짝인 허용 칸 열쇠.
@@ -1087,6 +1114,7 @@ _Found? _search(
     for (final at in place.here) {
       board(at, 0, changed);
     }
+    if (!ask.walk) continue;
     for (final (place: far, :meters) in place.near) {
       // 걸어 들어간 역이 다음 경유역이면 거기서 타므로 경유를 지난 것이다
       final onward = up(changed, far, changing: true);

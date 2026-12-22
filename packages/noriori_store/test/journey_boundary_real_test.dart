@@ -127,6 +127,22 @@ void main() {
     expect(network.walkMinutes('n_kanazawa', 'n_kanazawa_ekimae'), 0);
   }, skip: skip);
 
+  test('더 늦고 환승도 적지 않은 걷는 길은 1번이 아니다. 더 빠르면 1번이다', () {
+    for (final (from, to, date, walks) in const [
+      ('n_toriimoto', 'n_katata', '1975-06-15', false), // 膳所⇢京阪膳所로 8 km를 줄이고 환승 2번이 는다
+      ('n_kyodo', 'n_ikejiri_ohashi', '2026-12-22', false),
+      ('n_omiya', 'n_chiba', '2026-12-22', false),
+      ('n_kobe', 'n_tanigami_kobe_city', '2026-12-22', true), // 三ノ宮⇢三宮
+    ]) {
+      final all = planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: '2026-12-22').all;
+      final legs = all.first.journey.legs;
+      final walked = [for (var i = 1; i < legs.length; i++) !network.sameStation(legs[i - 1].to, legs[i].from)].contains(true);
+      expect(walked, walks, reason: '$from→$to ${describe(all.first.journey)}');
+      final preferred = planJourneyDefault(network, from, to, date: DateSpan.parse(date), today: '2026-12-22').preferred as Journey;
+      expect(preferred.pathKey, all.first.journey.pathKey, reason: '$from→$to');
+    }
+  }, skip: skip);
+
   test('회사가 환승으로 안내하는 두 역만 걷는다. 가까워도 안내가 없으면 걷지 않는다', () {
     for (final (x, y, guided) in const [
       ('n_gifu', 'n_meitetsu_gifu', true), // 岐阜–名鉄岐阜
