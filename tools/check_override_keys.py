@@ -96,6 +96,13 @@ if _two:
     for x in _two[:20]:print('두 곳에 적힘',*x)
     sys.exit(f'한 값을 두 보정 파일이 줍니다: {len(_two)}')
 print('보정 파일 열쇠 겹침 0')
+# 노선 색의 사실과 회사 색: 갈래·자료·본 날이 없는 색, 색이 2개 이상인 표식에서 고른 회사 색 등은 여기서 멈춘다 (docs/rules/line-colour.md)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import colors
+_cb=colors.color_problems(_ov('color_facts.json'),_ov('company_colors.json'))
+if _cb:
+    for x in _cb[:20]:print('색 사실',*x)
+    sys.exit(f'색 사실의 칸이 틀림: {len(_cb)}')
 # ---- 보정 행의 근거 자리 (9회차 DB-05, 2026-12-03). 새 행이 근거 없이 들어오지 못하게 한다 (data/README.md 「보정 행의 근거 자리」, DESIGN §2.10)
 #   갈래((가) 사실 보정·(나) 규칙·추정·번역 표·(다) 설정)와 행 열쇠·근거 자리는 tools/override_rows.py가 정한다(검사·전수 점검·근거 되찾기 도구가 같은 열쇠를 쓴다, 10회차 AP-3).
 #   근거를 아직 못 찾은 옛 행은 provenance/_baseline.json(파일 → 행 열쇠)에만 남기고 줄여 간다. 새 보정 파일은 override_rows.py의 갈래 표에 먼저 넣는다

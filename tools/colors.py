@@ -78,3 +78,70 @@ def badge_bad(x,kind):
 def hex_of(v):
     """보정 행의 색 → DB의 hex(대문자 RRGGBB)"""
     return v.lstrip('#').upper()
+# ---- 색 사실(data/overrides/color_facts.json)과 회사 색(company_colors.json)의 칸. 뜻과 규칙은 docs/rules/line-colour.md, 셈은 tools/colorpy
+from lib import lohi as _lohi
+WHO=('operator','list','article','picture')        # 말한 이: 회사 자료, 노선 색 목록, 문서의 색 칸, 사진(계통판)
+ABOUT=('stretch','stretch_name','line_name','line','service','shared','uncoloured','not_found','pinned')
+CONFIDENCE=('high','medium','low')
+_FACT=('line','route','from','to','service','name','about','who','color','valid_from','from_basis','valid_to','doc_date','doc_basis','map_colors_others','inside_map','past_map_edge','confidence','note','src','read_on','why','decided_on')
+_NAME=('name','line','route','from','to','valid_from','valid_to','name_from','basis','use','states_name','why','src')
+_COMPANY=('operator','color','valid_from','valid_to','basis','mark_colors','own_file','in_use','note','confidence','src','read_on')
+_DAY=re.compile(r'\d{4}(-\d\d(-\d\d)?)?')
+_HASH=re.compile(r'#[0-9A-F]{6}')
+def _edtf(v):
+    try:return v is None or bool(_lohi(v))
+    except (ValueError,TypeError,AttributeError):return False
+def _filled(x,k):return isinstance(x.get(k),str) and bool(x[k].strip())
+def fact_bad(x):
+    """색 사실 한 줄의 문제들"""
+    a=x.get('about');o=[]
+    if a not in ABOUT:return [f'about {a}']
+    if set(x)-set(_FACT):o.append(f'모르는 칸 {sorted(set(x)-set(_FACT))}')
+    if a not in('not_found','pinned') and x.get('who') not in WHO:o.append(f"who {x.get('who')}")
+    if a not in('not_found','pinned') and x.get('confidence') not in CONFIDENCE:o.append(f"confidence {x.get('confidence')}")
+    if not _filled(x,'src'):o.append('src 없음')
+    if not _DAY.fullmatch(str(x.get('read_on') or '')):o.append('read_on 없음')
+    if a in('not_found','uncoloured'):
+        if a=='not_found' and x.get('color'):o.append('색을 못 찾았다는 줄에 색이 있음')
+    elif not _HASH.fullmatch(str(x.get('color') or '')):o.append(f"색 꼴(#RRGGBB 대문자) {x.get('color')}")
+    if a!='service' and not x.get('line') or a in('service','stretch_name') and not (x.get('service') or x.get('name')):o.append('무엇의 색인지(line·service·name) 없음')
+    if a=='stretch' and not (x.get('route') and x.get('from') and x.get('to')) or bool(x.get('from'))!=bool(x.get('to')) or x.get('from') and not x.get('route'):o.append('구간 칸(route·from·to)이 모자람')
+    if a=='line' and x.get('route'):o.append('노선 전체의 색에 구간이 있음(about은 stretch)')
+    if a=='stretch_name' and not _filled(x,'name'):o.append('구간 이름의 색에 name이 없음')
+    if a=='uncoloured' and not isinstance(x.get('map_colors_others'),bool):o.append('색을 주지 않은 지도가 다른 노선에는 주는지(map_colors_others) 없음')
+    if a=='pinned' and not (_filled(x,'why') and _DAY.fullmatch(str(x.get('decided_on') or ''))):o.append('지정한 색에 까닭(why)이나 정한 날(decided_on)이 없음')
+    if not _edtf(x.get('valid_from')) or not _edtf(x.get('valid_to')):o.append('날짜 꼴(EDTF)')
+    if x.get('valid_from') and not _filled(x,'from_basis'):o.append('색의 시작일로 본 까닭(from_basis) 없음(기호나 계통이 생긴 날은 색의 시작이 아님)')
+    if x.get('doc_date') and (not _DAY.fullmatch(str(x['doc_date'])) or x.get('doc_basis') not in('dated','archive','live')):o.append('문서 날짜(doc_date·doc_basis)')
+    return o
+def name_bad(x):
+    """구간의 공식 이름 한 줄의 문제들"""
+    o=[f'{k} 없음' for k in('name','line','route','from','to','basis','src') if not _filled(x,k)]
+    if set(x)-set(_NAME):o.append(f'모르는 칸 {sorted(set(x)-set(_NAME))}')
+    if not all(_edtf(x.get(k)) for k in('valid_from','valid_to','name_from')):o.append('날짜 꼴(EDTF)')
+    if x.get('use') not in(None,False) or x.get('states_name') not in(None,False):o.append('use·states_name은 false만')
+    return o
+def company_bad(x):
+    """회사 색 한 줄의 문제들. 회사 색은 회사가 글로 밝힌 1개의 색(text)이거나, 회사가 낸 제 표식에 검정·하양·회색을 뺀 색이 정확히 1개(mark)일 때뿐이다"""
+    o=[f'{k} 없음' for k in('operator','color','basis','confidence','src','read_on') if not _filled(x,k)]
+    if set(x)-set(_COMPANY):o.append(f'모르는 칸 {sorted(set(x)-set(_COMPANY))}')
+    if not _HASH.fullmatch(str(x.get('color') or '')):o.append('색 꼴(#RRGGBB 대문자)')
+    if x.get('basis') not in('text','mark'):o.append(f"basis {x.get('basis')}")
+    if x.get('basis')=='mark' and (x.get('mark_colors')!=1 or x.get('own_file') is not True):o.append('표식의 색이 1개가 아니거나 회사가 낸 파일이 아님')
+    if x.get('in_use') not in(None,'unknown','not_shown'):o.append(f"in_use {x.get('in_use')}")
+    if not _edtf(x.get('valid_from')) or not _edtf(x.get('valid_to')):o.append('날짜 꼴(EDTF)')
+    return o
+def color_problems(facts,company):
+    """두 파일 전체의 문제: (어느 줄, 문제)"""
+    key=lambda x:tuple(str(x.get(k)) for k in('line','service','name','route','from','to','about','color','valid_from') if x.get(k))
+    o=[(key(x),b) for x in facts['rows'] for b in fact_bad(x)]+[(key(x),b) for x in facts['names'] for b in name_bad(x)]+[((x.get('operator'),x.get('color')),b) for x in company['rows'] for b in company_bad(x)]
+    known={(x.get('line'),x.get('name')) for x in facts['names']}
+    o+=[(key(x),'names에 없는 구간 이름') for x in facts['rows'] if x.get('about')=='stretch_name' and (x.get('line'),x.get('name')) not in known]
+    seen=set()
+    for x in facts['rows']:
+        k=json.dumps(x,ensure_ascii=False,sort_keys=True)
+        if k in seen:o.append((key(x),'같은 줄이 두 번'))
+        seen.add(k)
+    have={x.get('operator') for x in company['rows']}
+    o+=[((x.get('operator'),),'회사 색이 있는데 찾지 못했다는 줄도 있음') for x in company['not_found'] if x.get('operator') in have]
+    return o
