@@ -48575,6 +48575,9 @@
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "ko", "text": "무츠쿠로사키", "source": "rule", "valid_to": "2000-12-02", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "en", "text": "Mutsu-Kurosaki", "source": "rule", "valid_to": "2000-12-02"}
 - {"entity_type": "node", "id": "n_minmaya", "lang": "ja", "text": "三厩", "source": "hand", "valid_to": "1991-03-16", "kana": "みうまや", "reading_source": "hand:old_names"}
+- {"entity_type": "node", "id": "n_tabata_iida", "lang": "ja", "text": "田畑", "source": "hand", "valid_to": "1959-10-01", "kana": "たはた", "reading_source": "hand:old_names"}
+- {"entity_type": "node", "id": "n_tabata_iida", "lang": "ko", "text": "타하타", "source": "rule", "valid_to": "1959-10-01"}
+- {"entity_type": "node", "id": "n_tabata_iida", "lang": "en", "text": "Tahata", "source": "rule", "valid_to": "1959-10-01"}
 - {"entity_type": "node", "id": "n_minmaya", "lang": "ko", "text": "미우마야", "source": "rule", "valid_to": "1991-03-16", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_minmaya", "lang": "en", "text": "Miumaya", "source": "rule", "valid_to": "1991-03-16"}
 - {"entity_type": "node", "id": "n_tsukioka", "lang": "ja", "text": "天王新田", "source": "wikipedia", "valid_to": "1950-09-01", "kana": "てんのうしんでん", "reading_source": "hand:old_names_kana"}
@@ -57384,9 +57387,6 @@
 - {"entity_type": "line", "id": "l_dreamland_line", "lang": "ja", "text": "ドリーム交通モノレール大船線", "kana": "どりーむこうつうものれーるおおふなせん", "source": "line_history", "valid_from": "1966-05-02", "valid_to": "1967-09-24"}
 - {"entity_type": "line", "id": "l_dreamland_line", "lang": "ko", "text": "드림 교통 모노레일 오후나선", "source": "line_history", "valid_from": "1966-05-02", "valid_to": "1967-09-24"}
 - {"entity_type": "line", "id": "l_dreamland_line", "lang": "en", "text": "Dream Kotsu Monorail Ofuna Line", "source": "line_history", "valid_from": "1966-05-02", "valid_to": "1967-09-24"}
-- {"entity_type": "line", "id": "l_kiryu_line", "lang": "ja", "text": "東武相老線", "kana": "とうぶあいおいせん", "source": "line_history", "valid_to": "[1971-04-01..1972-03-31]"}
-- {"entity_type": "line", "id": "l_kiryu_line", "lang": "ko", "text": "도부 아이오이선", "source": "line_history", "valid_to": "[1971-04-01..1972-03-31]"}
-- {"entity_type": "line", "id": "l_kiryu_line", "lang": "en", "text": "Tobu Aioi Line", "source": "line_history", "valid_to": "[1971-04-01..1972-03-31]"}
 - {"entity_type": "line", "id": "l_katsuyama_eiheiji_line", "lang": "ja", "text": "京福電気鉄道越前本線", "kana": "けいふくでんきてつどうえちぜんほんせん", "source": "line_history", "valid_from": "1942-03-02", "valid_to": "2003-02-01"}
 - {"entity_type": "line", "id": "l_katsuyama_eiheiji_line", "lang": "ko", "text": "케이후쿠 전기철도 에치젠 본선", "source": "line_history", "valid_from": "1942-03-02", "valid_to": "2003-02-01"}
 - {"entity_type": "line", "id": "l_katsuyama_eiheiji_line", "lang": "en", "text": "Keifuku Electric Railroad Echizen Main Line", "source": "line_history", "valid_from": "1942-03-02", "valid_to": "2003-02-01"}
@@ -57552,12 +57552,9 @@
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "竜崎鉄道", "kana": "りゅうがさきてつどう", "source": "line_history", "valid_from": "1900-08-14", "valid_to": "1944-05-13"}
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "류가사키 철도", "source": "line_history", "valid_from": "1900-08-14", "valid_to": "1944-05-13"}
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Ryugasaki Railway", "source": "line_history", "valid_from": "1900-08-14", "valid_to": "1944-05-13"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道龍崎線", "kana": "かしまさんぐうてつどうりゅうがさきせん", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "[1953-04-01..1954-03-31]"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "카시마 산구 철도 류가사키선", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "[1953-04-01..1954-03-31]"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Kashima Sangu Railway Ryugasaki Line", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "[1953-04-01..1954-03-31]"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道竜ヶ崎線", "kana": "かしまさんぐうてつどうりゅうがさきせん", "source": "line_history", "valid_from": "[1953-04-01..1954-03-31]", "valid_to": "1965-06-01"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "카시마 산구 철도 류가사키선", "source": "line_history", "valid_from": "[1953-04-01..1954-03-31]", "valid_to": "1965-06-01"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Kashima Sangu Railway Ryugasaki Line", "source": "line_history", "valid_from": "[1953-04-01..1954-03-31]", "valid_to": "1965-06-01"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道竜ヶ崎線", "kana": "かしまさんぐうてつどうりゅうがさきせん", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "1965-06-01"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "카시마 산구 철도 류가사키선", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "1965-06-01"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Kashima Sangu Railway Ryugasaki Line", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "1965-06-01"}
 - {"entity_type": "line", "id": "l_myokennomori_cable", "lang": "ja", "text": "妙見鋼索鉄道", "kana": "みょうけんこうさくてつどう", "source": "line_history", "valid_from": "1925-08-01", "valid_to": "1944-02-11"}
 - {"entity_type": "line", "id": "l_myokennomori_cable", "lang": "ko", "text": "묘켄 강삭철도", "source": "line_history", "valid_from": "1925-08-01", "valid_to": "1944-02-11"}
 - {"entity_type": "line", "id": "l_myokennomori_cable", "lang": "en", "text": "Myoken Cable Railway", "source": "line_history", "valid_from": "1925-08-01", "valid_to": "1944-02-11"}
@@ -57570,18 +57567,12 @@
 - {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ja", "text": "京急湘南線", "kana": "けいきゅうしょうなんせん", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1962-03-21..1963-03-20]"}
 - {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ko", "text": "케이큐 쇼난선", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1962-03-21..1963-03-20]"}
 - {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "en", "text": "Keikyu Shonan Line", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1962-03-21..1963-03-20]"}
-- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "六甲摩耶鉄道", "kana": "ろっこうまやてつどう", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
-- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ko", "text": "롯코 마야 철도", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
-- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "en", "text": "Rokko Maya Railway", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
-- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "六甲摩耶鉄道摩耶ケーブル線", "kana": "ろっこうまやてつどうまやけーぶるせん", "source": "line_history", "valid_from": "[1989-04-01..1990-03-31]", "valid_to": "2000-04-25"}
-- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ko", "text": "롯코 마야 철도 마야 케이블선", "source": "line_history", "valid_from": "[1989-04-01..1990-03-31]", "valid_to": "2000-04-25"}
-- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "en", "text": "Maya Cable Line", "source": "line_history", "valid_from": "[1989-04-01..1990-03-31]", "valid_to": "2000-04-25"}
-- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ja", "text": "六甲摩耶鉄道", "kana": "ろっこうまやてつどう", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
-- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ko", "text": "롯코 마야 철도", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
-- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "en", "text": "Rokko Maya Railway", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
-- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ja", "text": "六甲摩耶鉄道六甲ケーブル線", "kana": "ろっこうまやてつどうろっこうけーぶるせん", "source": "line_history", "valid_from": "[1989-04-01..1990-03-31]", "valid_to": "2013-10-01"}
-- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ko", "text": "롯코 마야 철도 롯코 케이블선", "source": "line_history", "valid_from": "[1989-04-01..1990-03-31]", "valid_to": "2013-10-01"}
-- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "en", "text": "Rokko Cable Line", "source": "line_history", "valid_from": "[1989-04-01..1990-03-31]", "valid_to": "2013-10-01"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "六甲摩耶鉄道摩耶ケーブル線", "kana": "ろっこうまやてつどうまやけーぶるせん", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "2000-04-25"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ko", "text": "롯코 마야 철도 마야 케이블선", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "2000-04-25"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "en", "text": "Maya Cable Line", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "2000-04-25"}
+- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ja", "text": "六甲摩耶鉄道六甲ケーブル線", "kana": "ろっこうまやてつどうろっこうけーぶるせん", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "2013-10-01"}
+- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ko", "text": "롯코 마야 철도 롯코 케이블선", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "2013-10-01"}
+- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "en", "text": "Rokko Cable Line", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "2013-10-01"}
 - {"entity_type": "line", "id": "l_beppu_rakutenchi_cable_line", "lang": "ja", "text": "別府国際観光", "kana": "べっぷこくさいかんこう", "source": "line_history", "valid_from": "1954-12-20", "valid_to": "[1993-04-01..1994-03-31]"}
 - {"entity_type": "line", "id": "l_beppu_rakutenchi_cable_line", "lang": "ko", "text": "벳푸 국제관광", "source": "line_history", "valid_from": "1954-12-20", "valid_to": "[1993-04-01..1994-03-31]"}
 - {"entity_type": "line", "id": "l_beppu_rakutenchi_cable_line", "lang": "en", "text": "Beppu Kokusai Kanko", "source": "line_history", "valid_from": "1954-12-20", "valid_to": "[1993-04-01..1994-03-31]"}
