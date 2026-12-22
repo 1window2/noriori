@@ -2,7 +2,7 @@
 # compile 구획 3: 선로 연결·노선 단위 보기·시기별 끝 역·연결 행(route_link) 만들기
 import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,way_of,service_turns,passed_turns
 import schema
 # 구획 1(c1_overrides)에서 받는 이름 32개
 from compile.c1_overrides import (
@@ -1685,26 +1685,15 @@ print('끝 이어짐이 대신한 옛 연결',_sup)
 # 기간은 판들의 합집합과 두 행을 고를 수 있고 두 칸이 영업한 날이고, 판이 시점만 아는 범위면 이어짐도 같은 범위다(계통과 같은 뜻이라 아래 ②'에서 빼지 않는다)
 from compile.service_nodes import service_nodes
 _svn=service_nodes(names,aliases,nodes,routes,by_route,lambda *a:None,TODAY)
-_vdir=collections.defaultdict(list);_vhalt=set()
+_vds=collections.defaultdict(list);_vtn=[]
+def _way(rid,a,b):return way_of([y_['node_id'] for y_ in by_route[rid]],a,b,routes[rid].get('closed'))
 for sv_ in services:
     for e_ in sv_['editions']:
-        v_=e_.get('valid') or [None,'ongoing'];pt_=_svn.ends(sv_['id'],dict(e_,valid=v_))
-        for p_,q_ in zip(pt_,pt_[1:]):
-            if not p_ or not q_ or p_[0]==q_[0]:continue
-            for x_,y_ in ((p_,q_),((q_[0],q_[2],q_[1]),(p_[0],p_[2],p_[1]))):
-                _vdir[(*x_,*y_)].append((v_[0],v_[1] or 'ongoing'))
-                if e_.get('stops_ja') is None or any(r_[0]==x_[2] for w_ in e_['stops_ja'] for r_ in _svn.name.get(w_,())):_vhalt.add((*x_,*y_))
-_vds=collections.defaultdict(list);_vdh=set()
-def _way(rid,a,b):
-    """계통 rid의 역 a에서 b 쪽이 행 순서로 아래쪽(1)인가 위쪽(-1)인가. 닫힌 순환은 말할 수 없다(0)"""
-    ks_=[next((k for k,y_ in enumerate(by_route[rid]) if y_['node_id']==x_),None) for x_ in (a,b)]
-    return 0 if None in ks_ or ks_[0]==ks_[1] or routes[rid].get('closed') else 1 if ks_[1]>ks_[0] else -1
-for (rx_,a_,X,ry_,m,b_),iv_ in sorted(_vdir.items()):
-    # 끝나는 계통에서는 들어온 쪽, 지나가는 계통에서는 나가는 쪽
-    in_,st2_=_way(rx_,X,a_),_way(ry_,m,b_)
-    if in_ and st2_:
-        _vds[(rx_,X,in_,ry_,m,st2_)]+=iv_
-        if (rx_,a_,X,ry_,m,b_) in _vhalt:_vdh.add((rx_,X,in_,ry_,m,st2_))
+        v_=e_.get('valid') or [None,'ongoing']
+        def _halts(n_,st_=e_.get('stops_ja')):return st_ is None or any(r_[0]==n_ for w_ in st_ for r_ in _svn.name.get(w_,()))
+        for t_ in service_turns(_svn.ends(sv_['id'],dict(e_,valid=v_)),_halts,_way):
+            _vtn.append(t_);_vds[t_[:6]].append((v_[0],v_[1] or 'ongoing'))
+_vpass=passed_turns(_vtn)
 _xt4=0
 def _to(l_):
     """이어짐 행 l_이 실제로 닿는 상대 계통. 계통을 적지 않은 행(상대 노선에 계통이 여럿)은 그 행을 만든 상대 역 행의 계통이다(新大阪: 東海道本線과 梅田貨物線)"""
@@ -1732,8 +1721,8 @@ for (rid,X,in_,rid2,m,st2_),iv_ in sorted(_vds.items()):
                 n0_=len(links);add_link(h,B_,rid2,'continue',None,group_near_e(X,m),nx2,la2,None,'end_through',pd,o)
                 for l_ in links[n0_:]:
                     l_['_svdir']=True;_xt4+=1;WARN['service_dir'].append((rid,X,rid2,nx2,pd[0],pd[1]))
-                    # 그 방면으로 간 계통이 모두 서지 않고 지나간 역에서는 방향을 바꿀 수 없다. 꺾인 각이 날카로워도 스위치백 표식을 달지 않는다(田端 湘南新宿ライン)
-                    if (rid,X,in_,rid2,m,st2_) not in _vdh:l_['_norev']=True
+                    # 그 방면으로 간 계통이 모두 서지 않고 지나간 역이면 스위치백 표식을 달지 않는다(rules.passed_turns)
+                    if (rid,X,in_,rid2,m,st2_) in _vpass:l_['_norev']=True
         # 지나가는 쪽 화면: 그 방면에서 와서 이 계통으로 갈라짐. 위에서 낸 날의 짝이다(이미 있던 쪽은 스위치백일 수 있어 생성기 판정 그대로 둔다. 여객이 그 역에서 끝나 이어짐으로 적힌 곳(新大阪 梅田貨物線)도 이미 있는 것이다).
         # 같은 노선 안의 갈래는 위 생성기가 지나가는 쪽에도 적은 곳(福井城址大名町)만이다. 나머지는 끝나는 쪽에만 있다
         if A_==B_ and not any(l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['kind']=='branch' and _to(l_)==rid for l_ in links):continue

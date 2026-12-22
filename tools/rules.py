@@ -158,6 +158,23 @@ def turn_limit(type_a,type_b):
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
 # 글자 대응 표와 함수는 lib의 한 벌이다 (10회차 G3-09)
+def way_of(seq,a,b,closed=False):
+    """역 차례 seq에서 a로부터 b가 아래쪽(1)인가 위쪽(-1)인가. 없는 역, 같은 역, 닫힌 순환은 말할 수 없다(0)"""
+    if closed or a not in seq or b not in seq or a==b:return 0
+    return 1 if seq.index(b)>seq.index(a) else -1
+def service_turns(parts,halts,way):
+    """운행 계통의 판 하나가 이웃한 부분 사이에서 노선을 갈아타는 자리. (들어온 노선, 그 노선의 역, 들어온 쪽, 나간 노선, 그 노선의 역, 나간 쪽, 그 역에 서는가)를 두 방향 모두 낸다.
+    parts: (노선 계통, 시작 역, 끝 역) 목록(못 찾은 부분은 None), halts(역): 그 판이 그 역에 서는가, way(계통, 역, 역): 쪽(way_of)"""
+    for p,q in zip(parts,parts[1:]):
+        if not p or not q or p[0]==q[0]:continue
+        for (rx,a,x),(ry,y,b) in ((p,q),((q[0],q[2],q[1]),(p[0],p[2],p[1]))):
+            i_,o_=way(rx,x,a),way(ry,y,b)
+            if i_ and o_:yield rx,x,i_,ry,y,o_,halts(x)
+def passed_turns(turns):
+    """service_turns의 자리 가운데 그리로 간 판이 모두 서지 않고 지나가는 곳. 열차는 서지 않는 역에서 방향을 바꿀 수 없으므로 선형 각이 날카로워도
+    되돌아가는 이음이 아니다(田端 湘南新宿ライン: 田端信号場에서 中里トンネル로 곧게 이어지고 역에는 닿지 않음). 스위치백 표식(compile)과 감사 K68a·K68b·K196·K197이 함께 쓴다"""
+    turns=list(turns);return {t[:6] for t in turns}-{t[:6] for t in turns if t[6]}
+
 from lib import VARIANTS
 import lib as _lib
 def variants(s):

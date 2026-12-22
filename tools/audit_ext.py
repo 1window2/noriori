@@ -3,7 +3,7 @@
 import sqlite3,json,os,re,math,collections,csv,functools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,fuzzy_date,FUZZY_TAIL,dist_m
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m
 from common import open_ro
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
@@ -1070,6 +1070,17 @@ _RSFB=set()
 if os.path.exists(os.path.join(B,'report.json')):
     _RSFB={tuple(x[:3]) for x in json.load(open(os.path.join(B,'report.json'),encoding='utf-8')).get('warnings',{}).get('rside_fallback',[])}
 else:NODATA.append(('build/report.json','K68의 선형 방향 대체 판정(rside_fallback)'))
+# 그 방면으로 간 운행 계통이 모두 서지 않고 지나가는 자리는 되돌아가는 이음이 아니다(rules.passed_turns, 스위치백 표식과 같은 규칙)
+_CLO={r_[0] for r_ in m.execute('select id from route where closed=1')}
+def _wayx(r,a,b):return way_of([s_['node_id'] for s_ in stops[r]],a,b,r in _CLO)
+_SVP=collections.defaultdict(list);_SVS=collections.defaultdict(set)
+for r_ in m.execute('select service_id,edition,route_id,from_node,to_node from service_part order by service_id,edition,seq'):_SVP[tuple(r_[:2])].append(tuple(r_[2:]))
+for r_ in m.execute('select service_id,edition,node_id from service_stop'):_SVS[tuple(r_[:2])]|={r_[2],GRP.get(r_[2]) or r_[2]}
+_SVA={tuple(r_[:2]) for r_ in m.execute('select service_id,edition from service_edition where all_stops=1')}
+_PASS=passed_turns(t_ for k_,p_ in _SVP.items() for t_ in service_turns(p_,lambda n_,k_=k_:k_ in _SVA or bool({n_,GRP.get(n_)}&_SVS[k_]),_wayx))
+def passed(rid,x,own,q,m_,nx_):
+    """계통 rid의 끝 역 x(칸 own으로 들어옴)에서 상대 계통 q의 역 m_을 지나 nx_ 쪽으로 가는 이음이 지나가기만 하는 자리인가"""
+    a_,b_=_EN[own];return (rid,x,_wayx(rid,x,b_ if a_==x else a_),q,m_,_wayx(q,m_,nx_)) in _PASS
 rows1=[];rows2=[]
 for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,valid_from,valid_to,other_route_id from route_link where kind='continue'"):
     rid,seq,ol,on_,nx_,vf,vt,orr=k;x=_SEQN.get((rid,seq))
@@ -1101,7 +1112,7 @@ for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,
         th=turn_limit(LTY.get(A),LTY.get(ol))
         if a1 is None:break
         # 곧은 반대쪽이 그날 궤간이 맞지 않아 생성기가 되돌아가는 쪽으로 이은 곳(大曲 田沢湖線·新庄 陸羽西線 → 奥羽本線, 秋田·山形新幹線 방향 전환)은 판정된 것이다 (9회차 L)
-        if (rid,x,ol) in _RSFB:continue
+        if (rid,x,ol) in _RSFB or passed(rid,x,own[0],q,m_,nx_):continue
         if a1<th and a2 is not None and a2>=th and (A,ol) not in _EXPL:rows1.append((rid,nn(x),ln(ol),nn(nx_),round(a1),round(a2),vf,vt))
         elif a1<th and a2 is None:rows2.append((rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
         break
@@ -2013,14 +2024,14 @@ def _rv196(rid,seq,ol,nx_,vf,vt):
 _RVJ={(x['a'],x['b'],x['at'][0]) for x in _THX if 'reverse' in x}|{(x['b'],x['a'],x['at'][1]) for x in _THX if 'reverse' in x}
 def _ang196(rid,seq,ol,on_,nx_,vf,vt,orr):
     x=_SEQN.get((rid,seq));_p=ivl(vf,vt)
-    if not _p or not x or not nx_ or rid not in routes:return None,None
+    if not _p or not x or not nx_ or rid not in routes:return None,None,False
     d_=AS_OF if vt=='ongoing' else (_p[2] or AS_OF)
     if vt!='ongoing':
         try:d_=(datetime.date.fromisoformat(d_)-datetime.timedelta(days=1)).isoformat()
         except ValueError:pass
     A=routes[rid]['line_id'];m_=on_ or x
     own=[e for e in _REDGE[rid] if x in _EN.get(e,())]
-    if len(own)!=1:return None,None
+    if len(own)!=1:return None,None,False
     vo=_gdir(own[0],x)
     for q in ([orr] if orr else line_routes.get(ol,[])):
         L=[s_['node_id'] for s_ in stops[q]]
@@ -2034,15 +2045,15 @@ def _ang196(rid,seq,ol,on_,nx_,vf,vt,orr):
             f_=[e for e in ed if L[kk] in _EN[e]]
             if f_:en=f_[0];break
         if not en:continue
-        return _ang(vo,_gdir(en,m_)),turn_limit(LTY.get(A),LTY.get(ol))
-    return None,None
+        return _ang(vo,_gdir(en,m_)),turn_limit(LTY.get(A),LTY.get(ol)),passed(rid,x,own[0],q,m_,nx_)
+    return None,None,False
 rows196=[];rows197={}
 for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,valid_from,valid_to,other_route_id from route_link where kind='continue'"):
     rid,seq,ol,on_,nx_,vf,vt,orr=k;rv=1 if _rv196(rid,seq,ol,nx_,vf,vt) else 0
-    a1,th=_ang196(rid,seq,ol,on_,nx_,vf,vt,orr)
+    a1,th,ps_=_ang196(rid,seq,ol,on_,nx_,vf,vt,orr)
     x=_SEQN.get((rid,seq))
-    if rv==1 and (a1 is None or a1>=th):rows196.append((rid,nn(x),ln(ol),nn(nx_) if nx_ else None,None if a1 is None else round(a1),vf,vt))
-    elif rv!=1 and a1 is not None and a1<th and (routes[rid]['line_id'],ol,x) not in _RVJ:rows197.setdefault((rid,x,ol),(rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
+    if rv==1 and (a1 is None or a1>=th or ps_):rows196.append((rid,nn(x),ln(ol),nn(nx_) if nx_ else None,None if a1 is None else round(a1),vf,vt))
+    elif rv!=1 and not ps_ and a1 is not None and a1<th and (routes[rid]['line_id'],ol,x) not in _RVJ:rows197.setdefault((rid,x,ol),(rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
 put('K196 스위치백 표식(route_link_reverse) 끝 역 이어짐의 선형 각이 되돌아가는 각이 아님(옛 역 배선, 확인 목록)',rows196,40,lvl='warn')
 put('K197 되돌아가는 끝 역 이어짐(선형 각 기준 미만)인데 근거 표에 스위치백 직통 판정(THROUGH reverse 칸)이 없음(확인 목록)',sorted(rows197.values()),80,lvl='warn')
 for v in R.values():v.setdefault('lvl','report')
