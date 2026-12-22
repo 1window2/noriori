@@ -52,6 +52,9 @@ bool _want(String id) => _scenes == null || _scenes!.contains(id) || _scenes!.co
 
 var _errors = 0;
 
+/// 어긋난 확인([_check])의 이름. 끝까지 돌아 화면을 다 찍은 뒤 하나라도 있으면 시험이 실패한다.
+final _wrong = <String>[];
+
 Future<void> _pumpFor(WidgetTester tester, Duration span) async {
   final end = DateTime.now().add(span);
   while (DateTime.now().isBefore(end)) {
@@ -81,8 +84,9 @@ Future<void> _shot(WidgetTester tester, String name, {Duration before = const Du
   }
 }
 
-/// 화면에서 확인한 사실을 남긴다. tour.sh가 `SWEEP_` 줄을 그대로 보인다
+/// 화면에서 확인한 사실을 남긴다. tour.sh가 `SWEEP_` 줄을 그대로 보인다. 어긋나도 멈추지 않고 끝에서 한꺼번에 실패한다
 void _check(String name, bool ok, [String detail = '']) {
+  if (!ok) _wrong.add('$name${detail.isEmpty ? '' : ' $detail'}');
   // ignore: avoid_print
   print('SWEEP_CHECK:${ok ? 'OK' : 'NG'}:$name${detail.isEmpty ? '' : ' $detail'}');
 }
@@ -1048,5 +1052,6 @@ void main() {
     await container.read(languageProvider.notifier).set(AppLocale.ko);
     await _pumpFor(tester, const Duration(seconds: 1));
     expect(_errors, 0, reason: '그리기 오류 $_errors건 (SWEEP_EXCEPTION 줄)');
+    expect(_wrong, isEmpty, reason: '어긋난 확인 ${_wrong.length}건 (SWEEP_CHECK:NG 줄)');
   }, timeout: const Timeout(Duration(minutes: 40)));
 }
