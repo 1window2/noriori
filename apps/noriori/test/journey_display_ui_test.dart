@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/app/widgets/name_value_text.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/journey_worker.dart' show ComboAnswer, journeyCalls;
@@ -387,7 +388,9 @@ void main() {
     wait.complete(ChoicesAnswer(list, const [[], []]));
     await tester.pumpAndSettle();
     expect(find.text(AppLocale.ko.buildSync().journey.routeOf(i: 1, n: 2)), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('journey-route-row')), matching: find.textContaining(_book.lines['l2']!)), findsWidgets);
+    // 좁으면 이름을 줄여 그리므로 줄이기 전의 이름으로 본다
+    expect(tester.widget<NameValueText>(find.descendant(of: find.byKey(const ValueKey('journey-route-row')), matching: find.byType(NameValueText))).name,
+        contains(_book.lines['l2']!));
   });
 
   testWidgets('조합이 검증을 통과하지 못하면 그 갈래를 품은 후보로 가고, 함께 바뀐 구간을 알린다(되돌리기 없음)', (tester) async {

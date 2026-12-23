@@ -12,6 +12,7 @@ import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/name_value_text.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -819,8 +820,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
               _ChoiceRow(
                 label: t.route,
                 summary: cleared
-                    ? t.noRoute
-                    : (editStored ? '${t.storedRoute} · ' : '') + _summaryText(context.t, segments, (journey ?? first)!, estimated: _estimated(network, (journey ?? first)!)),
+                    ? (name: t.noRoute, value: '')
+                    : _summaryOf(context.t, segments, (journey ?? first)!,
+                        lead: editStored ? t.storedRoute : null, estimated: _estimated(network, (journey ?? first)!)),
                 count: display != null && listed ? display.choices.length : (editStored && query == null ? 0 : null),
                 index: current,
                 muted: cleared,
@@ -1153,10 +1155,16 @@ String? _routeName(Translations t, List<DisplaySegment>? segments) => segments =
 
 /// 경로 줄의 요약: 고른 후보의 첫 표시 이름(계통을 고르면 계통 이름, 구간이 둘 이상이면 「외 n」)과 km. [estimated]면 km에 `?`를 단다.
 String _summaryText(Translations t, List<DisplaySegment>? segments, Journey journey, {bool estimated = false}) {
+  final (:name, :value) = _summaryOf(t, segments, journey, estimated: estimated);
+  return '$name$value';
+}
+
+/// 요약을 이름과 줄이지 않을 뒤(「외 n · km」)로 나눈 것. [lead]는 이름 앞의 말(「저장된 경로」)이다.
+({String name, String value}) _summaryOf(Translations t, List<DisplaySegment>? segments, Journey journey, {String? lead, bool estimated = false}) {
   final km = '${kmLabelOf(journey.meters, estimated: estimated)} km';
-  if (segments == null || segments.isEmpty) return km;
+  if (segments == null || segments.isEmpty) return lead == null ? (name: km, value: '') : (name: lead, value: ' · $km');
   final more = segments.length > 1 ? ' ${t.journey.linesMore(n: segments.length - 1)}' : '';
-  return '${segments.first.name}$more · $km';
+  return (name: [?lead, segments.first.name].join(' · '), value: '$more · $km');
 }
 
 /// 길이 없을 때의 안내 (v1.1.0 그날 설계 §2.5). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
@@ -1377,7 +1385,9 @@ class _ChoiceRow extends StatelessWidget {
   });
 
   final String label;
-  final String summary;
+
+  /// 노선 이름과 「외 n · km」. 좁으면 이름만 줄인다.
+  final ({String name, String value}) summary;
 
   /// 후보 수. null이면 찾는 중이다.
   final int? count;
@@ -1420,9 +1430,9 @@ class _ChoiceRow extends StatelessWidget {
             if (roomy) ...[
               Text(label),
               Expanded(
-                child: Text(summary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                child: NameValueText(
+                    name: summary.name,
+                    value: summary.value,
                     textAlign: TextAlign.end,
                     style: text.bodyMedium?.copyWith(color: muted ? tokens.textMuted : tokens.text)),
               ),

@@ -11,6 +11,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/marquee_text.dart';
+import '../../../app/widgets/name_value_text.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -491,7 +492,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                       if (widget.editing) {
                         Widget plain(String value) =>
                             Text(value, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: text.bodySmall);
-                        if (cramped || metaOperator == null) return Align(alignment: AlignmentDirectional.centerStart, child: plain(metaText));
+                        if (metaOperator == null) return Align(alignment: AlignmentDirectional.centerStart, child: plain(metaText));
+                        if (cramped) {
+                          return Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: NameValueText(name: metaOperator, value: metaKm, style: text.bodySmall),
+                          );
+                        }
                         return Row(
                           children: [
                             Flexible(child: plain(metaOperator)),

@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/name_value_text.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import 'journey_rows.dart' show RideCard, rideLineText;
@@ -63,14 +64,13 @@ class RideTile extends ConsumerWidget {
     final toColor = toneColor(ride.toLineId ?? ride.lineId);
     final text = Theme.of(context).textTheme;
     final source = ride.importSource;
-    final meta = [
-      rideLineText(context, ride),
-      if (km != null) t.km(km: kmLabelOf(km * 100, estimated: estimated)),
+    // 좁으면 노선 이름을 줄이고 km는 온전히 둔다. 날짜부터는 남는 자리에 적는다
+    final rest = [
       if (raw == null) t.dateUnknown else dateText(context.t, raw),
       if (source != null) source.startsWith('noritsubushi') ? t.sourceNoritsubushi : t.sourceImported,
       if (ride.transferCount > 0) t.transfers(n: ride.transferCount),
       ?_badge(context),
-    ].join(' · ');
+    ];
     // 끝 점·글은 해석한 역할로 그린다(구조상 서지 않는 끝은 통과). 캐시 전이면 깃발이다 (DESIGN §2.8 해석 규칙)
     final from = ride.fromShownAlighted ? t.boarded(name: ride.fromLabel) : t.passedAt(name: ride.fromLabel);
     final to = ride.toShownAlighted ? t.gotOff(name: ride.toLabel) : t.passedAt(name: ride.toLabel);
@@ -113,30 +113,15 @@ class RideTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (planned == null)
-                  Text(
-                    meta,
-                    style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                else
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '$planned · ',
-                          style: TextStyle(color: tokens.linePlanned, fontWeight: FontWeight.w700),
-                        ),
-                        TextSpan(text: meta),
-                      ],
-                    ),
-                    style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                NameValueText(
+                  name: rideLineText(context, ride),
+                  value: km == null ? '' : ' · ${t.km(km: kmLabelOf(km * 100, estimated: estimated))}',
+                  rest: [for (final item in rest) ' · $item'].join(),
+                  lead: planned == null
+                      ? null
+                      : TextSpan(text: '$planned · ', style: TextStyle(color: tokens.linePlanned, fontWeight: FontWeight.w700)),
+                  style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
+                ),
               ],
             ),
           ),
