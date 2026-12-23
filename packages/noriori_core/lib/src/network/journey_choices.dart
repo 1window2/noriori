@@ -161,9 +161,9 @@ JourneyDefault planJourneyDefault(
   List<String> via = const [],
   List<bool> viaChange = const [],
 }) {
-  final first = planJourney(network, from, to, date: date, today: today, via: via, viaChange: viaChange);
+  final (result: first, pushed: _, :trunks) = _planFirst(network, from, to, date: date, today: today, via: via, viaChange: viaChange);
   if (first is! Journey || first.day == null || first.meters < preferMinMeters) return JourneyDefault(first: first);
-  final trunk = _trunkOf(network, from, to, first, date, _Ask.of(network, via, viaChange));
+  final trunk = trunks.containsKey(first) ? trunks[first] : _trunkOf(network, from, to, first, date, _Ask.of(network, via, viaChange));
   return JourneyDefault(first: first, trunk: trunk, promoted: trunk != null && _Pick(network, first).prefers(trunk));
 }
 
@@ -918,6 +918,7 @@ String? _forkNode(Network network, Journey a, Journey b) {
 /// 아닌 것의 수. 앉은 채 지나는 경계는 세지 않는다. 후보 생성·거르기·차례에만 쓰고 화면에 내지 않는다: 화면의 「환승 n회」는
 /// 「내려서 환승함」이 켜진 경계 수라 이 수와 다를 수 있다.
 int rankingTransfers(Network network, Journey journey) {
+  if (_ranked[journey] case (final of, final count) when identical(of, network)) return count;
   var count = 0;
   for (var i = 0; i + 1 < journey.legs.length; i++) {
     final a = journey.legs[i];
@@ -928,8 +929,12 @@ int rankingTransfers(Network network, Journey journey) {
     if (early != null && early.kind != BoundaryKind.walk) continue;
     count++;
   }
+  _ranked[journey] = (network, count);
   return count;
 }
+
+/// 경로마다 세어 둔 [rankingTransfers]. 첫 후보를 고르는 견줌이 같은 길을 여러 번 묻는다.
+final _ranked = Expando<(Network, int)>('ranking transfers');
 
 // ── 후보 요약 ────────────────────────────────────────────────────────────
 
