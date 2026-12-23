@@ -253,6 +253,22 @@ void main() {
       expect(order(network).first, 'a-w-z');
     });
 
+    test('환승이 더 많은 빠른 길이 갈아타는 역에 먼저 닿아도, 환승이 많지 않은 길이 거기서 갈아탈 수 있다', () {
+      // 걷기 73분·환승 2번. 걷지 않고 m에서 q로 갈아타는 길은 둘이다: 47분·환승 3번, 57분·환승 2번
+      final network = _net([
+        _r('jr', 'ljr', ['a', 'x'], [2000]),
+        _r('me', 'lme', ['y', 'v'], [10000]),
+        _r('n', 'ln', ['v', 'z'], [2000]),
+        _r('a1', 'la1', ['a', 'c'], [3000]),
+        _r('a2', 'la2', ['c', 'd'], [3000]),
+        _r('a3', 'la3', ['d', 'm'], [3000]),
+        _r('b1', 'lb1', ['a', 'e'], [13000]),
+        _r('b2', 'lb2', ['e', 'm'], [13000]),
+        _r('q', 'lq', ['m', 'z'], [5000]),
+      ], walks: [xy], types: {'lme': 'tram', 'ln': 'tram'});
+      expect(order(network).first, 'a-b1-e e-b2-m m-q-z');
+    });
+
     test('추정 시간이 짧으면 1번이다', () {
       final network = _net([jr, metro, _r('n', 'ln', ['b', 'z'], [2000])], walks: [xy]);
       expect(order(network), [walked.join(' '), 'a-jr-b b-n-z']);

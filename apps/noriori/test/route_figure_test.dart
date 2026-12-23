@@ -389,7 +389,7 @@ void main() {
     }
   });
 
-  // 고리(千駄木→嵐電天神川), 교차(大宮→名古屋), 갈래 많은 도심, 걸어서 갈아타는 노드와 고리(神戸→門司·西千葉→井野·猿投→木尾)
+  // 고리(内山→いわて沼宮内), 교차(大宮→名古屋), 갈래 많은 도심, 걸어서 갈아타는 노드와 고리(神戸→門司·西千葉→井野·猿投→木尾)
   const trips = [
     ('n_yokohama', 'n_omiya'),
     ('n_shinjuku', 'n_tokyo'),
@@ -402,7 +402,7 @@ void main() {
     ('n_kobe', 'n_moji'),
     ('n_nishi_chiba', 'n_ino_yamaman'),
     ('n_sanage', 'n_konno'),
-    ('n_sendagi', 'n_randentenjingawa'),
+    ('n_uchiyama', 'n_iwate_numakunai'),
   ];
   for (final locale in AppLocale.values) {
     testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 잘리지 않고 거의 모두 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {

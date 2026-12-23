@@ -19,6 +19,7 @@ Network _net(
   List<NetService> services = const [],
   Set<(String, String)> passOnly = const {},
   Set<String> suspended = const {},
+  Map<String, String> types = const {},
 }) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -60,6 +61,7 @@ Network _net(
     nodeGroups: groups,
     services: services,
     shinkansenLines: shinkansen,
+    lineTypes: types,
   ));
 }
 
@@ -126,6 +128,62 @@ void main() {
         expect(journey.cost, joined ? 10000 : 13000, reason: '$from→$to');
         expect(rankingTransfers(network, journey), joined ? 0 : 1, reason: '$from→$to 경계 판정도 같다');
       }
+    });
+  });
+
+  group('운행계통 이음으로 가는 길이 1번이 되는 때', () {
+    // 계통 s가 x·y를 한 열차로 잇는다. 이음에도 3 km를 더하는 비용으로는 k에서 갈아타는 p·q가 더 싸다
+    Network network({List<int> x = const [20000], List<int> y = const [20000], List<int> change = const [19000, 19000], Map<String, String> types = const {}}) => _net([
+          _r('x', 'lx', ['a', 'm'], x),
+          _r('y', 'ly', ['m', 'z'], y),
+          _r('p', 'lp', ['a', 'k'], [change[0]]),
+          _r('q', 'lq', ['k', 'z'], [change[1]]),
+        ], services: [
+          _service('s', [('x', 'a', 'm'), ('y', 'm', 'z')]),
+        ], types: types);
+
+    /// 첫 후보. 기본 후보와 목록의 1번이 같은지도 본다.
+    List<String> top(Network network) {
+      final found = planJourneyDefault(network, 'a', 'z', date: day, today: _today).preferred as Journey;
+      expect(choices(network, 'a', 'z', date: day).preferred!.pathKey, found.pathKey);
+      return _routes(found);
+    }
+
+    test('늦지 않고 환승이 많지 않으며 하나는 나으면 1번이고, 밀린 길은 목록에 남는다', () {
+      expect(top(network()), ['x', 'y']);
+      final all = choices(network(), 'a', 'z', date: day).all;
+      expect([for (final choice in all) _routes(choice.journey).join(' ')], ['x y', 'p q']);
+    });
+
+    test('환승이 적어도 늦으면 그대로다', () {
+      expect(top(network(types: const {'lx': 'subway', 'ly': 'subway'})), ['p', 'q']);
+    });
+
+    test('빨라도 환승이 많으면 그대로다', () {
+      // p·q는 지하철 90분·환승 1번. 이음으로 가는 길은 63분이지만 그 뒤에 두 번 갈아탄다
+      final slow = _net([
+        _r('x', 'lx', ['a', 'm'], [10000]),
+        _r('y', 'ly', ['m', 'c'], [10000]),
+        _r('v', 'lv', ['c', 'd'], [8000]),
+        _r('w', 'lw', ['d', 'z'], [8000]),
+        _r('p', 'lp', ['a', 'k'], [20000]),
+        _r('q', 'lq', ['k', 'z'], [20000]),
+      ], services: [
+        _service('s', [('x', 'a', 'm'), ('y', 'm', 'c')]),
+      ], types: const {'lp': 'subway', 'lq': 'subway'});
+      expect(top(slow), ['p', 'q']);
+    });
+
+    test('같은 역을 두 번 지나면 1번이 되지 않는다', () {
+      final back = _net([
+        _r('x', 'lx', ['a', 'g1', 'h'], [5000, 5000]),
+        _r('y', 'ly', ['h', 'g2', 'z'], [5000, 5000]),
+        _r('p', 'lp', ['a', 'k'], [9500]),
+        _r('q', 'lq', ['k', 'z'], [9500]),
+      ], services: [
+        _service('s', [('x', 'a', 'h'), ('y', 'h', 'z')]),
+      ], groups: {'g1': 'g', 'g2': 'g'}, passOnly: {('x', 'g1')});
+      expect(top(back), ['p', 'q']);
     });
   });
 

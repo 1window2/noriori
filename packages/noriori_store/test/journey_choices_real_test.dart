@@ -103,6 +103,28 @@ void main() {
     }
   }, skip: skip);
 
+  test('한 열차로 가는 길이 늦지 않고 환승이 많지 않으면 1번이다', () {
+    for (final (from, to, transfers) in const [
+      ('n_chiba', 'n_shinjuku', 0), // 総武緩行線. 本八幡에서 都営新宿線으로 갈아타는 길이 1.1 km 짧다
+      ('n_kamakura', 'n_shinjuku', 0), // 湘南新宿ライン
+      ('n_musashi_sakai', 'n_sachiura', 1),
+    ]) {
+      final found = find(from, to);
+      expect(rankingTransfers(network, found.preferred!), transfers, reason: '$from→$to ${describe(found)}');
+      for (final other in all(found)) {
+        expect(
+            estimatedMinutes(network, other) >= estimatedMinutes(network, found.preferred!) || rankingTransfers(network, other) > transfers, isTrue,
+            reason: '$from→$to ${describe(found)}');
+      }
+    }
+  }, skip: skip);
+
+  test('첫 후보를 바꾸는 바람에 新幹線 줄기가 1번에서 밀리면 바꾸지 않는다', () {
+    final found = planJourneyDefault(network, 'n_otsuka_ekimae', 'n_ko_meitetsu', date: day, today: today);
+    expect(found.promoted, isTrue);
+    expect(walks(found.first as Journey), isTrue, reason: '걷지 않는 길로 바꾸면 줄기와 30분 차이가 나지 않는다');
+  }, skip: skip);
+
   test('걷지 않고도 늦지 않고 환승이 많지 않은 후보가 있으면 걷는 길은 1번이 아니다', () {
     for (final (from, to) in const [
       ('n_ayase_tokyo_metro', 'n_haneda_airport_terminal_3_tokyo_monorail'),
