@@ -582,9 +582,9 @@ void main() {
     final kobe = displays.first;
     final walk = kobe.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk);
     // 三ノ宮와 三宮는 한국어 이름이 같아 한 번만, 일본어 이름은 달라 둘 다 적는다
-    expect(walk.title, StopTitle.walk('산노미야', null));
+    expect(walk.title, StopTitle.change(TransferKind.indirect, '산노미야', null));
     final japanese = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_moji')], language: 'ja')))!.single;
-    expect(japanese.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk).title, StopTitle.walk('三ノ宮', '三宮'));
+    expect(japanese.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk).title, StopTitle.change(TransferKind.indirect, '三ノ宮', '三宮'));
     var walked = 0;
     for (final display in displays) {
       for (final junction in display.tree.bands.expand((band) => band).where((j) => j.places.length > 1)) {
@@ -594,7 +594,7 @@ void main() {
           expect(all, contains(name));
           final passes = display.tree.passesAt(junction, display.tree.paths[c]);
           if (passes.length != 1) continue;
-          final cross = !display.network.sameStation(passes.single.from, passes.single.to);
+          final cross = display.network.transferKind(passes.single.from, passes.single.to, null) != TransferKind.direct;
           expect(name.walk, cross);
           if (cross) walked++;
         }
@@ -603,10 +603,12 @@ void main() {
     expect(walked, greaterThan(0));
   });
 
-  testWidgets('같은 역의 다른 노드라도 선로가 이어지면 목록에서 도보로 그리지 않는다(新藤原), 이어지지 않으면 도보다(日暮里)', skip: skip != null, (tester) async {
+  testWidgets('같은 역의 다른 노드라도 선로가 이어지면 목록에서 도보로 그리지 않는다(新藤原), 이어지지 않아도 같은 역이면 걷는 표시가 없는 환승이다(日暮里)', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays(const [('n_yunishigawa_onsen', 'n_kinugawa_onsen'), ('n_edogawa', 'n_kagohara')])))!;
     expect(displays.first.choices.first.stops.single.mark, StopMark.through);
-    expect(displays.last.choices.first.stops.first.mark, StopMark.walk);
+    final nippori = displays.last.choices.first.stops.first;
+    expect((nippori.mark, nippori.transfer, nippori.title.walk), (StopMark.alight, TransferKind.direct, false));
+    expect(displays.last.choices.first.calls.map((c) => c.kind), contains(BoundaryKind.walk));
   });
 
   testWidgets('구간 이름과 기호는 같은 것이다: 법적 노선 이름에는 노선 것만, 계통 이름에는 계통 것만. 고른 계통은 그림·타일 색에도 든다', skip: skip != null, (tester) async {

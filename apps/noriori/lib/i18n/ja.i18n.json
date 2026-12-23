@@ -71,7 +71,6 @@
     "legendClosedRidden": "乗車済の廃線",
     "legendClosedUnridden": "未乗車の廃線",
     "legendClosedUnknown": "位置不明の廃線",
-    "legendWalk": "徒歩連絡",
     "legendHeat": "都道府県の乗車率",
     "chip": {
       "ridden": "乗車のみ",
@@ -883,6 +882,11 @@
     "networkChanges": "路線網の変更",
     "latest": "最新$n件"
   },
+  "transferKind": {
+    "direct": "乗り換え",
+    "indirect": "改札外乗換",
+    "walk": "徒歩連絡"
+  },
   "journey": {
     "title": "複数路線をまとめて記録",
     "hint": "2駅を選ぶと経路を探して旅程として記録",
@@ -905,7 +909,6 @@
     "boundaryAlight": "降りて乗り換えた",
     "boundaryThrough": "直通あり",
     "boundaryPassed": "通過",
-    "boundaryTransfer": "乗り換え",
     "boundaryLoading": "確認中",
     "seamThrough": "$date 移管・以降直通",
     "seamThroughUndated": "移管・以降直通",
@@ -982,7 +985,6 @@
     "candidate": "候補$n",
     "stopBoard": "乗車",
     "stopExit": "降車",
-    "walkTransfer": "徒歩連絡",
     "editTitle": "乗り継ぎ記録を編集",
     "editSave": "保存",
     "storedRoute": "保存した経路",

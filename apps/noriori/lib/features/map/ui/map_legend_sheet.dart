@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:noriori_core/noriori_core.dart' show TransferKind;
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/transfer_word.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -224,7 +226,7 @@ class MapLegend extends StatelessWidget {
             _Group(
               title: t.legendOther,
               rows: [
-                _Row(label: t.legendWalk, swatch: _LineSwatch(color: tokens.walkTransfer, width: 1.5, dash: const [1, 2], round: true)),
+                _Row(label: transferWord(context, TransferKind.indirect), swatch: _LineSwatch(color: tokens.walkTransfer, width: 1.5, dash: const [1, 2], round: true)),
                 if (heat) _Row(label: '${t.legendHeat} 0%–50%+', swatch: _HeatSwatch(color: tokens.lineRidden)),
               ],
               note: year == null ? null : t.yearHint,

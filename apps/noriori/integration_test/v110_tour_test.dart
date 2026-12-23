@@ -438,7 +438,7 @@ void main() {
       if (_want('3')) {
         await openJourney(mixed.from, mixed.to);
         final mixedSwitches = find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)).evaluate().length;
-        _check('$lang 3 섞임', mixedSwitches > 0 && [t.journey.boundaryTransfer, t.journey.walkTransfer].any((s) => find.text(s).evaluate().isNotEmpty), '스위치 $mixedSwitches개');
+        _check('$lang 3 섞임', mixedSwitches > 0 && [t.transferKind.direct, t.transferKind.indirect, t.transferKind.walk].any((s) => find.text(s).evaluate().isNotEmpty), '스위치 $mixedSwitches개');
         final doubled = [
           for (final text in tester.widgetList<Text>(find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Text))))
             if (text.data case final data? when RegExp(r'^(.+) → \1$').hasMatch(data)) data,

@@ -349,7 +349,7 @@ void main() {
         await _pumpLegend(tester, locale: locale, showClosed: true, heat: true, year: 1990);
         expect(tester.takeException(), isNull);
         final t = locale.translations.map;
-        for (final text in [t.legend, t.legendLines, t.legendStations, t.closed, t.legendOther, t.legendRiddenJr, t.legendRiddenOther, t.legendMixed, t.legendWalk]) {
+        for (final text in [t.legend, t.legendLines, t.legendStations, t.closed, t.legendOther, t.legendRiddenJr, t.legendRiddenOther, t.legendMixed, locale.translations.transferKind.indirect]) {
           await tester.scrollUntilVisible(find.text(text), 40, scrollable: find.byType(Scrollable).first);
           expect(find.text(text), findsOneWidget, reason: text);
         }
@@ -368,7 +368,7 @@ void main() {
         final dim = find.ancestor(of: find.text(t.legendClosedRidden), matching: find.byType(Opacity));
         expect(tester.widget<Opacity>(dim.first).opacity, 0.45);
         // 다른 묶음은 흐리지 않다
-        expect(find.ancestor(of: find.text(t.legendWalk), matching: find.byType(Opacity)), findsNothing);
+        expect(find.ancestor(of: find.text(locale.translations.transferKind.indirect), matching: find.byType(Opacity)), findsNothing);
         // 히트맵과 옛 철도망 안내는 그것을 켰을 때만이다
         expect(find.textContaining(t.legendHeat), findsNothing);
         expect(find.text(t.yearHint), findsNothing);

@@ -8,6 +8,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/transfer_word.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/tap_semantics.dart';
@@ -659,14 +660,16 @@ class _FormState extends ConsumerState<_Form> {
     final member = _member;
     final at = _at;
     final shape = member ? rideJourneyShape(_members, stationGroupOf(network), walks: stationWalkOf(network)) : JourneyShape.ok;
-    // 안쪽 끝이 이웃과 다른 노드(걸어서 환승)면 그 끝은 켠 채 잠근다(환승)
-    bool walked(bool toEnd) {
-      if (!member || ride.legs.isEmpty) return false;
+    // 안쪽 끝이 이웃과 다른 노드면 그 끝은 켠 채 잠그고 환승의 갈래를 적는다
+    TransferKind? walked(bool toEnd) {
+      if (!member || ride.legs.isEmpty) return null;
       final neighbor = toEnd ? (at + 1 < _members.length ? _members[at + 1] : null) : (at > 0 ? _members[at - 1] : null);
-      if (neighbor == null || neighbor.legs.isEmpty) return false;
+      if (neighbor == null || neighbor.legs.isEmpty) return null;
       final mine = toEnd ? ride.legs.last.toNode : ride.legs.first.fromNode;
       final theirs = toEnd ? neighbor.legs.first.fromNode : neighbor.legs.last.toNode;
-      return mine != theirs;
+      if (mine == theirs) return null;
+      final day = ride.dateInput == null ? null : network.rideDate(DateSpan.parse(ride.dateInput!));
+      return network.transferKind(network.resolveId(mine.value).id, network.resolveId(theirs.value).id, day);
     }
 
     final walkFrom = walked(false);
@@ -813,18 +816,18 @@ class _FormState extends ConsumerState<_Form> {
                 title: Text(t.fromAlighted),
                 subtitle: !ends.from
                     ? Text(context.t.journey.boundaryPassed)
-                    : (walkFrom ? Text(context.t.journey.boundaryTransfer) : null),
-                value: ends.from && (_fromAlighted || walkFrom),
-                onChanged: ends.from && !walkFrom ? (value) => setState(() => _fromAlighted = value) : null,
+                    : (walkFrom != null ? Text(transferWord(context, walkFrom)) : null),
+                value: ends.from && (_fromAlighted || walkFrom != null),
+                onChanged: ends.from && walkFrom == null ? (value) => setState(() => _fromAlighted = value) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
                 subtitle: !ends.to
                     ? Text(context.t.journey.boundaryPassed)
-                    : (walkTo ? Text(context.t.journey.boundaryTransfer) : null),
-                value: ends.to && (_toAlighted || walkTo),
-                onChanged: ends.to && !walkTo ? (value) => setState(() => _toAlighted = value) : null,
+                    : (walkTo != null ? Text(transferWord(context, walkTo)) : null),
+                value: ends.to && (_toAlighted || walkTo != null),
+                onChanged: ends.to && walkTo == null ? (value) => setState(() => _toAlighted = value) : null,
               ),
               if (stops.isNotEmpty)
                 ExpansionTile(

@@ -6,9 +6,11 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/transfer_word.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart' show TransferKind;
 
 /// 걸어서 갈아타는 자리의 이름: 같은 이름은 한 번만 적고, 잰 폭과 그린 폭이 같다.
 void main() {
@@ -21,26 +23,32 @@ void main() {
   });
 
   test('보이는 두 이름이 같으면 한 번만, 다르면 둘 다 적는다', () {
-    expect(StopTitle.walk('산노미야', '산노미야'), StopTitle.walk('산노미야', null));
-    expect(StopTitle.walk('산노미야', '산노미야').next, isNull);
-    expect(StopTitle.walk('산노미야', '산노미야').walk, isTrue);
-    expect(StopTitle.walk('三ノ宮', '三宮').next, '三宮');
-    expect(StopTitle.walk('산노미야', null), isNot(const StopTitle('산노미야')));
+    expect(StopTitle.change(TransferKind.indirect, '산노미야', '산노미야'), StopTitle.change(TransferKind.indirect, '산노미야', null));
+    expect(StopTitle.change(TransferKind.indirect, '산노미야', '산노미야').next, isNull);
+    expect(StopTitle.change(TransferKind.indirect, '산노미야', '산노미야').walk, isTrue);
+    expect(StopTitle.change(TransferKind.indirect, '三ノ宮', '三宮').next, '三宮');
+    expect(StopTitle.change(TransferKind.indirect, '산노미야', null), isNot(const StopTitle('산노미야')));
     // 장음 기호·붙임표·빈칸·대소문자만 다르면 같은 이름이고, 내리는 역의 이름을 적는다
     for (final (off, on) in const [('Shin-Ōsaka', 'Shin-Osaka'), ('Shin-Nagata', 'Shinnagata'), ('Shinkobe', 'Shin-Kōbe'), ('Shimin Hiroba', 'Shimin-hiroba')]) {
-      expect(StopTitle.walk(off, on), StopTitle.walk(off, null));
-      expect(StopTitle.walk(off, on).name, off);
+      expect(StopTitle.change(TransferKind.indirect, off, on), StopTitle.change(TransferKind.indirect, off, null));
+      expect(StopTitle.change(TransferKind.indirect, off, on).name, off);
     }
     for (final (off, on) in const [('Osaka', 'Umeda'), ('Kobe-Sannomiya', 'Sannomiya'), ('三ノ宮', '三宮')]) {
-      expect(StopTitle.walk(off, on).next, on);
+      expect(StopTitle.change(TransferKind.indirect, off, on).next, on);
     }
+  });
+
+  test('같은 역의 환승은 두 이름이 달라도 걷는 표시 없이 내리는 역의 이름만이다', () {
+    expect(StopTitle.change(TransferKind.direct, '鵜沼', '新鵜沼'), const StopTitle('鵜沼'));
+    expect(const StopTitle('鵜沼').walk, isFalse);
+    expect(StopTitle.change(TransferKind.walk, '岐阜', '名鉄岐阜').walk, isTrue);
   });
 
   final titles = [
     const StopTitle('산노미야'),
-    StopTitle.walk('산노미야', null),
-    StopTitle.walk('三ノ宮', '三宮'),
-    StopTitle.walk('Osaka', 'Umeda (Osaka Metro)'),
+    StopTitle.change(TransferKind.indirect, '산노미야', null),
+    StopTitle.change(TransferKind.indirect, '三ノ宮', '三宮'),
+    StopTitle.change(TransferKind.indirect, 'Osaka', 'Umeda (Osaka Metro)'),
   ];
 
   for (final locale in AppLocale.values) {
@@ -89,21 +97,30 @@ void main() {
     });
   }
 
-  testWidgets('화면 읽기는 이름과 도보 환승을 읽는다', (tester) async {
+  testWidgets('화면 읽기는 이름과 환승의 갈래를 읽는다. 같은 역의 환승은 이름만이다', (tester) async {
     for (final locale in AppLocale.values) {
       LocaleSettings.setLocaleSync(locale);
-      final walk = locale.buildSync().journey.walkTransfer;
+      final words = locale.buildSync().transferKind;
+      expect({words.direct, words.indirect, words.walk}, hasLength(3));
       late BuildContext context;
       await tester.pumpWidget(TranslationProvider(
         child: MaterialApp(home: Builder(builder: (c) {
           context = c;
-          return Column(children: [WalkText(StopTitle.walk('산노미야', '산노미야')), WalkText(StopTitle.walk('三ノ宮', '三宮'), sayWalk: false)]);
+          return Column(children: [
+            WalkText(StopTitle.change(TransferKind.indirect, '산노미야', '산노미야')),
+            WalkText(StopTitle.change(TransferKind.walk, '기후', '메이테쓰기후')),
+            WalkText(StopTitle.change(TransferKind.indirect, '三ノ宮', '三宮'), sayKind: false),
+          ]);
         })),
       ));
-      expect(find.bySemanticsLabel('산노미야, $walk'), findsOneWidget);
+      expect(find.bySemanticsLabel('산노미야, ${words.indirect}'), findsOneWidget);
+      expect(find.bySemanticsLabel('기후 → 메이테쓰기후, ${words.walk}'), findsOneWidget);
       expect(find.bySemanticsLabel('三ノ宮 → 三宮'), findsOneWidget);
       expect(spokenTitle(context, const StopTitle('산노미야')), '산노미야');
+      expect([for (final kind in TransferKind.values) transferWord(context, kind)], [words.direct, words.indirect, words.walk]);
     }
     LocaleSettings.setLocaleSync(AppLocale.ko);
+    final ko = AppLocale.ko.buildSync().transferKind;
+    expect((ko.direct, ko.indirect, ko.walk), ('환승', '간접환승', '도보환승'));
   });
 }

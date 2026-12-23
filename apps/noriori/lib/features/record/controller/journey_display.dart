@@ -44,7 +44,7 @@ enum StopMark {
   /// 내려서 환승이 처음 값이지만 직통 근거(S·C·R)가 있다.
   through,
 
-  /// 다른 역으로 걸어서 환승.
+  /// 다른 역으로 걸어서 환승(간접환승·도보환승).
   walk,
 
   /// 경유역(V)에서 내리지 않음(처음 값 꺼짐). 이름만 흐리게 둔다.
@@ -56,7 +56,7 @@ enum StopMark {
 
 /// 표시 구간 사이 경계.
 final class ChainStop {
-  const ChainStop({required this.node, required this.name, required this.mark, this.walkName, this.via = false});
+  const ChainStop({required this.node, required this.name, required this.mark, this.transfer = TransferKind.direct, this.walkName, this.via = false});
 
   final String node;
   final String name;
@@ -65,8 +65,11 @@ final class ChainStop {
   final String? walkName;
   final StopMark mark;
 
+  /// 환승의 갈래([Network.transferKind]).
+  final TransferKind transfer;
+
   /// 목록에 적는 이름.
-  StopTitle get title => mark == StopMark.walk ? StopTitle.walk(name, walkName) : StopTitle(name);
+  StopTitle get title => mark == StopMark.walk ? StopTitle.change(transfer, name, walkName) : StopTitle(name);
 
   /// 경유역이다(내렸어도 마름모를 단다).
   final bool via;
@@ -171,36 +174,38 @@ List<DisplaySegment> displaySegments(
   return out;
 }
 
-/// 갈아타는 자리에 적는 이름. 걸어서 갈아타면 이름 뒤에 걷는 표시를 그린다. 표시는 글자가 아니라 그림이라 여기에 글자로 넣지 않는다
+/// 갈아타는 자리에 적는 이름. 다른 역까지 걸어서 갈아타면(간접환승·도보환승) 이름 뒤에 걷는 표시를 그린다. 표시는 글자가 아니라 그림이라 여기에 글자로 넣지 않는다
 /// (그리기와 재기는 `walk_text.dart`).
 final class StopTitle {
-  const StopTitle(this.name) : walk = false, next = null;
+  const StopTitle(this.name) : kind = TransferKind.direct, next = null;
 
-  const StopTitle._walk(this.name, this.next) : walk = true;
+  const StopTitle._(this.kind, this.name, this.next);
 
-  /// 걸어서 갈아타는 자리. 화면에 보이는 두 이름이 같으면([sameShownName]) 내리는 역의 이름을 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
+  /// 갈래가 [kind]인 자리. 같은 역이면 이름만이다. 다른 역이고 화면에 보이는 두 이름이 같으면([sameShownName]) 내리는 역의 이름을 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
   /// 적을지는 모든 화면이 여기서만 정한다.
-  factory StopTitle.walk(String name, String? next) => StopTitle._walk(name, next == null || sameShownName(name, next) ? null : next);
+  factory StopTitle.change(TransferKind kind, String name, String? next) =>
+      StopTitle._(kind, name, kind == TransferKind.direct || next == null || sameShownName(name, next) ? null : next);
 
   final String name;
+  final TransferKind kind;
 
   /// 걷는 표시를 그린다.
-  final bool walk;
+  bool get walk => kind != TransferKind.direct;
 
   /// 표시 뒤에 적는, 걸어 간 쪽 이름.
   final String? next;
 
   /// 이름 앞에 [lead]를 붙인 것.
-  StopTitle after(String lead) => walk ? StopTitle.walk('$lead$name', next) : StopTitle('$lead$name');
+  StopTitle after(String lead) => StopTitle.change(kind, '$lead$name', next);
 
   @override
-  bool operator ==(Object other) => other is StopTitle && other.name == name && other.walk == walk && other.next == next;
+  bool operator ==(Object other) => other is StopTitle && other.name == name && other.kind == kind && other.next == next;
 
   @override
-  int get hashCode => Object.hash(name, walk, next);
+  int get hashCode => Object.hash(name, kind, next);
 
   @override
-  String toString() => [name, if (walk) '(walk)', ?next].join(' ');
+  String toString() => [name, if (walk) '(${kind.name})', ?next].join(' ');
 }
 
 /// 화면에 보이는 두 이름이 같은가. 회사마다 달리 적는 장음 기호·붙임표·빈칸·대소문자(Shin-Ōsaka와 Shin-Osaka, Shin-Nagata와 Shinnagata)는
@@ -214,14 +219,9 @@ String _folded(String name) => name
     .replaceAll(RegExp(r'[\s\u2060\u0304\u0302\-\u2010-\u2015]'), '')
     .replaceAllMapped(RegExp('[āīūēōâîûêô]'), (m) => _longVowels[m[0]]!);
 
-/// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. [name]과 [next]는 화면에 보이는 두 이름이다. 이름이 같은 한 역 안의 갈아타기는 걷는
-/// 표시 없이 이름만이다.
-StopTitle stopTitleOf(Network network, String a, String b, {required String name, required String? next}) =>
-    a == b || next == null || (sameShownName(name, next) && network.sameStation(a, b)) ? StopTitle(name) : StopTitle.walk(name, next);
-
-StopTitle _changeName(Network network, Map<String, String> names, String a, String b) => network.sameStation(a, b)
-    ? StopTitle(nameIn(names, a))
-    : stopTitleOf(network, a, b, name: nameIn(names, a), next: nameIn(names, b));
+/// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 갈래는 [day]의 것이다.
+StopTitle _changeName(Network network, Map<String, String> names, String a, String b, DateSpan? day) =>
+    StopTitle.change(network.transferKind(a, b, day), nameIn(names, a), nameIn(names, b));
 
 /// 한 노드에 나란히 적는 역 이름들(「大阪 · 梅田」). 같은 이름은 한 번만 적는다.
 StopTitle _together(List<String> names) {
@@ -234,12 +234,12 @@ StopTitle _together(List<String> names) {
 
 /// 접점의 이름. 갈래 열 [path]가 여기를 지나면 그 경로가 쓰는 역(걸으면 둘 다)이고, 지나지 않으면 여기서 쓰는 역을 모두 적는다. 모든 후보가
 /// 같은 두 역을 같은 쪽으로 걸으면 그 이름이다.
-StopTitle _junctionName(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction, List<int>? path) {
+StopTitle _junctionName(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction, List<int>? path, DateSpan? day) {
   if (junction.places.length < 2) return StopTitle(nameIn(names, junction.node));
   StopTitle? passed(List<int> path) {
     final passes = tree.passesAt(junction, path);
     if (passes.isEmpty) return null;
-    if (passes.length == 1) return _changeName(network, names, passes.single.from, passes.single.to);
+    if (passes.length == 1) return _changeName(network, names, passes.single.from, passes.single.to, day);
     return _together([for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]]);
   }
 
@@ -248,17 +248,16 @@ StopTitle _junctionName(Network network, RouteTree tree, Map<String, String> nam
   return all.length == 1 ? all.single : _together([for (final node in junction.places) nameIn(names, node)]);
 }
 
-Set<StopTitle> _junctionNames(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction) => {
-      _junctionName(network, tree, names, junction, null),
+Set<StopTitle> _junctionNames(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction, DateSpan? day) => {
+      _junctionName(network, tree, names, junction, null, day),
       if (junction.places.length > 1)
-        for (final path in tree.paths) _junctionName(network, tree, names, junction, path),
+        for (final path in tree.paths) _junctionName(network, tree, names, junction, path, day),
     };
 
 /// 경계의 사슬 꼴. 판정은 경로 구간 경계의 처음 값을 그대로 쓴다(목록과 상세 처음 스위치 값이 같게).
-/// [walk]는 두 구간이 다른 노드에서 만나는가다. 판정이 없을 때만 본다: 다른 노드라도 선로가 이어지면(新藤原 会津鬼怒川線→鬼怒川線) 도보가 아니다.
-StopMark stopMarkOf(BoundaryCall? call, {required bool walk}) {
-  if (call == null) return walk ? StopMark.walk : StopMark.alight;
-  if (call.kind == BoundaryKind.walk) return StopMark.walk;
+/// [transfer]는 환승의 갈래다. 판정이 있으면 걸었다는 판정(W)일 때만 본다: 다른 노드라도 선로가 이어지면(新藤原 会津鬼怒川線→鬼怒川線) 도보가 아니다.
+StopMark stopMarkOf(BoundaryCall? call, TransferKind transfer) {
+  if (call == null || call.kind == BoundaryKind.walk) return transfer == TransferKind.direct ? StopMark.alight : StopMark.walk;
   if (call.kind == BoundaryKind.via) return call.defaultAlighted ? StopMark.alight : StopMark.via;
   if (!call.defaultAlighted) return StopMark.stay;
   return call.through ? StopMark.through : StopMark.alight;
@@ -278,14 +277,14 @@ List<ChainStop> chainStops(
       () {
         final b = segments[k].last;
         final call = b < calls.length ? calls[b] : null;
-        final walk = legs[b].to != legs[b + 1].from;
+        final transfer = network.transferKind(legs[b].to, legs[b + 1].from, journey.day);
         final name = b < labels.length ? labels[b].to : legs[b].to;
-        final walkName = walk && b + 1 < labels.length ? labels[b + 1].from : null;
         return ChainStop(
           node: legs[b].to,
           name: name,
-          walkName: stopTitleOf(network, legs[b].to, legs[b + 1].from, name: name, next: walkName).next,
-          mark: stopMarkOf(call, walk: walk),
+          transfer: transfer,
+          walkName: StopTitle.change(transfer, name, b + 1 < labels.length ? labels[b + 1].from : null).next,
+          mark: stopMarkOf(call, transfer),
           via: journey.viaAt(b) != null || call?.kind == BoundaryKind.via,
         );
       }(),
@@ -694,15 +693,17 @@ final class JourneyDisplay {
 
   String nameOf(String node) => nameIn(names, node);
 
-  /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 걸어서 갈아타는 다른 역이면 걷는 표시를 단다.
-  StopTitle changeName(String a, String b) => _changeName(network, names, a, b);
+  /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 다른 역이면 걷는 표시를 단다.
+  StopTitle changeName(String a, String b) => _changeName(network, names, a, b, _day);
+
+  DateSpan? get _day => choices.firstOrNull?.journey.day;
 
   /// 접점 [junction]의 이름([_junctionName]). [current]는 지금 경로다.
-  StopTitle junctionName(RouteJunction junction, int? current) => _junctionName(network, tree, names, junction, pathOf(current));
+  StopTitle junctionName(RouteJunction junction, int? current) => _junctionName(network, tree, names, junction, pathOf(current), _day);
 
   /// [junctionName]이 가질 수 있는 이름 모두. 그림이 이 폭을 비워, 경로를 바꿔도 자리가 그대로다.
   Set<StopTitle> junctionNames(RouteJunction junction) => {
-        ..._junctionNames(network, tree, names, junction),
+        ..._junctionNames(network, tree, names, junction, _day),
         if (storedPath != null) junctionName(junction, storedIndex),
       };
 
@@ -928,7 +929,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
   final tree = draw({
     for (final band in shape.bands)
       for (final junction in band)
-        junction.node: _junctionNames(network, shape, names, junction).map(figureNameLanes).reduce(math.max),
+        junction.node: _junctionNames(network, shape, names, junction, day).map(figureNameLanes).reduce(math.max),
   });
   _tellApart(network, choices, names, book.routes);
   final first = answer.choices.first;

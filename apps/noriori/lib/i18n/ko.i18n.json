@@ -71,7 +71,6 @@
     "legendClosedRidden": "탄 폐선",
     "legendClosedUnridden": "안 탄 폐선",
     "legendClosedUnknown": "위치 미확인 폐선",
-    "legendWalk": "도보 환승",
     "legendHeat": "도도부현 탄 비율",
     "chip": {
       "ridden": "승차만",
@@ -883,6 +882,11 @@
     "networkChanges": "철도망 변경",
     "latest": "최근 $n건"
   },
+  "transferKind": {
+    "direct": "환승",
+    "indirect": "간접환승",
+    "walk": "도보환승"
+  },
   "journey": {
     "title": "여러 노선 한 번에 기록",
     "hint": "출발역과 도착역을 고르면 경로를 찾아 여정으로 기록",
@@ -905,7 +909,6 @@
     "boundaryAlight": "내려서 환승함",
     "boundaryThrough": "직통 가능",
     "boundaryPassed": "통과",
-    "boundaryTransfer": "환승",
     "boundaryLoading": "확인 중",
     "seamThrough": "$date 이관 · 이후 직통",
     "seamThroughUndated": "이관 · 이후 직통",
@@ -982,7 +985,6 @@
     "candidate": "${n}번 후보",
     "stopBoard": "승차",
     "stopExit": "하차",
-    "walkTransfer": "도보 환승",
     "editTitle": "이어 탄 기록 수정",
     "editSave": "저장",
     "storedRoute": "저장된 경로",

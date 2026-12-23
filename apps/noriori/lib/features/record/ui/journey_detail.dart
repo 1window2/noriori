@@ -6,6 +6,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/transfer_word.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
@@ -143,6 +144,7 @@ class JourneyStationRow extends StatelessWidget {
     required this.name,
     required this.role,
     this.call,
+    this.transfer = TransferKind.direct,
     this.loading = false,
     this.value = true,
     this.onChanged,
@@ -153,6 +155,9 @@ class JourneyStationRow extends StatelessWidget {
   final StopTitle name;
   final StationRole role;
   final BoundaryCall? call;
+
+  /// 경계 줄의 환승 갈래([Network.transferKind]).
+  final TransferKind transfer;
 
   /// 판정을 읽는 중.
   final bool loading;
@@ -204,9 +209,9 @@ class JourneyStationRow extends StatelessWidget {
               ? (seamDate == null ? t.seamThroughUndated : t.seamThrough(date: seamDate))
               : (seamDate == null ? t.seamUndated : t.seam(date: seamDate));
         }
-        if (call.kind == BoundaryKind.walk) {
+        if (call.kind == BoundaryKind.walk && transfer != TransferKind.direct) {
           dot = StemDot.walk;
-          side = Text(t.walkTransfer, style: text.bodyMedium?.copyWith(color: tokens.walkTransfer));
+          side = Text(transferWord(context, transfer), style: text.bodyMedium?.copyWith(color: tokens.walkTransfer));
         } else if (call.toggle) {
           dot = value ? StemDot.filled : StemDot.ring;
           // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」
@@ -238,7 +243,7 @@ class JourneyStationRow extends StatelessWidget {
           side = Text(t.boundaryPassed, style: text.bodyMedium?.copyWith(color: tokens.textMuted));
         } else {
           dot = StemDot.filled;
-          side = Text(t.boundaryTransfer, style: text.bodyMedium?.copyWith(color: tokens.textMuted));
+          side = Text(transferWord(context, TransferKind.direct), style: text.bodyMedium?.copyWith(color: tokens.textMuted));
         }
     }
     final passed = dot == StemDot.none;
@@ -276,8 +281,8 @@ class JourneyStationRow extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 WalkText(name,
-                                    // 「도보 환승」은 오른쪽 글이 읽는다
-                                    sayWalk: false,
+                                    // 갈래는 오른쪽 글이 읽는다
+                                    sayKind: false,
                                     color: tokens.walkTransfer,
                                     style: passed
                                         ? text.bodyMedium?.copyWith(color: tokens.textMuted)

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/transfer_word.dart';
 import '../../../app/widgets/text_rules.dart';
-import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 
 /// 걸어서 갈아타는 표시: 점선과 작은 화살촉. 같은 모양의 글자(U+21E2)는 앱 글꼴에 없어 기기마다 다르게 나오거나 깨지므로 직접 그린다.
@@ -90,16 +90,16 @@ double stopTitleWidth(BuildContext context, StopTitle title, TextStyle? style, {
 int stopTitleLines(BuildContext context, StopTitle title, TextStyle? style, double width) =>
     _measure(context, title, style, width, true, (painter) => painter.computeLineMetrics().length);
 
-/// 화면 읽기에 넘기는 이름(「산노미야, 도보 환승」). [sayWalk]가 거짓이면 옆의 글이 도보 환승이라고 읽는 자리다.
-String spokenTitle(BuildContext context, StopTitle title, {bool sayWalk = true}) => [
+/// 화면 읽기에 넘기는 이름(「산노미야, 간접환승」). [sayKind]가 거짓이면 옆의 글이 갈래를 읽는 자리다.
+String spokenTitle(BuildContext context, StopTitle title, {bool sayKind = true}) => [
       [title.name, ?title.next].join(' → '),
-      if (title.walk && sayWalk) context.t.journey.walkTransfer,
+      if (title.walk && sayKind) transferWord(context, title.kind),
     ].join(', ');
 
 /// 갈아타는 자리의 이름. 걷는 표시만 [color]로 그린다. [color]가 null이면 글자색 그대로다.
 class WalkText extends StatelessWidget {
   const WalkText(this.title,
-      {super.key, this.style, this.color, this.maxLines, this.overflow, this.textAlign, this.tall = false, this.sayWalk = true});
+      {super.key, this.style, this.color, this.maxLines, this.overflow, this.textAlign, this.tall = false, this.sayKind = true});
 
   final StopTitle title;
   final TextStyle? style;
@@ -111,8 +111,8 @@ class WalkText extends StatelessWidget {
   /// 두 줄로 나눈다([stopTitleSpan]).
   final bool tall;
 
-  /// 화면 읽기가 도보 환승이라고 읽는다([spokenTitle]).
-  final bool sayWalk;
+  /// 화면 읽기가 환승의 갈래를 읽는다([spokenTitle]).
+  final bool sayKind;
 
   @override
   Widget build(BuildContext context) => Text.rich(
@@ -121,6 +121,6 @@ class WalkText extends StatelessWidget {
         maxLines: maxLines,
         overflow: overflow,
         textAlign: textAlign,
-        semanticsLabel: spokenTitle(context, title, sayWalk: sayWalk),
+        semanticsLabel: spokenTitle(context, title, sayKind: sayKind),
       );
 }

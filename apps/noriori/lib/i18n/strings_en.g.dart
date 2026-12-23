@@ -63,6 +63,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$visits$en visits = _Translations$visits$en._(_root);
 	@override late final _Translations$remaining$en remaining = _Translations$remaining$en._(_root);
 	@override late final _Translations$news$en news = _Translations$news$en._(_root);
+	@override late final _Translations$transferKind$en transferKind = _Translations$transferKind$en._(_root);
 	@override late final _Translations$journey$en journey = _Translations$journey$en._(_root);
 	@override late final _Translations$years$en years = _Translations$years$en._(_root);
 	@override late final _Translations$trip$en trip = _Translations$trip$en._(_root);
@@ -227,7 +228,6 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get legendClosedRidden => 'Closed · ridden';
 	@override String get legendClosedUnridden => 'Closed · not ridden';
 	@override String get legendClosedUnknown => 'Closed · route unknown';
-	@override String get legendWalk => 'Walk transfer';
 	@override String get legendHeat => 'Prefecture ridden share';
 	@override late final _Translations$map$chip$en chip = _Translations$map$chip$en._(_root);
 }
@@ -1086,6 +1086,18 @@ class _Translations$news$en implements Translations$news$ko {
 	@override String latest({required Object n}) => 'Latest ${n}';
 }
 
+// Path: transferKind
+class _Translations$transferKind$en implements Translations$transferKind$ko {
+	_Translations$transferKind$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => 'Transfer';
+	@override String get indirect => 'Transfer outside gates';
+	@override String get walk => 'Walk';
+}
+
 // Path: journey
 class _Translations$journey$en implements Translations$journey$ko {
 	_Translations$journey$en._(this._root);
@@ -1116,7 +1128,6 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get boundaryAlight => 'Transferred';
 	@override String get boundaryThrough => 'Through service';
 	@override String get boundaryPassed => 'Passed';
-	@override String get boundaryTransfer => 'Transfer';
 	@override String get boundaryLoading => 'Checking';
 	@override String seamThrough({required Object date}) => 'Handed over ${date} · through';
 	@override String get seamThroughUndated => 'Handed over · through';
@@ -1198,7 +1209,6 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String candidate({required Object n}) => 'Route ${n}';
 	@override String get stopBoard => 'Board';
 	@override String get stopExit => 'Exit';
-	@override String get walkTransfer => 'Walk';
 	@override String get editTitle => 'Edit connected rides';
 	@override String get editSave => 'Save';
 	@override String get storedRoute => 'Saved route';
@@ -1801,7 +1811,6 @@ extension on TranslationsEn {
 			'map.legendClosedRidden' => 'Closed · ridden',
 			'map.legendClosedUnridden' => 'Closed · not ridden',
 			'map.legendClosedUnknown' => 'Closed · route unknown',
-			'map.legendWalk' => 'Walk transfer',
 			'map.legendHeat' => 'Prefecture ridden share',
 			'map.chip.ridden' => 'Ridden',
 			'map.chip.closed' => 'Closed',
@@ -2250,9 +2259,9 @@ extension on TranslationsEn {
 			'sources.n02.use' => 'Track geometry, station coordinate corrections',
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
+			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			_ => null,
 		} ?? switch (path) {
-			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
@@ -2450,6 +2459,9 @@ extension on TranslationsEn {
 			'news.recordChanges' => 'Record changes',
 			'news.networkChanges' => 'Network updates',
 			'news.latest' => ({required Object n}) => 'Latest ${n}',
+			'transferKind.direct' => 'Transfer',
+			'transferKind.indirect' => 'Transfer outside gates',
+			'transferKind.walk' => 'Walk',
 			'journey.title' => 'Log several lines at once',
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
@@ -2467,7 +2479,6 @@ extension on TranslationsEn {
 			'journey.boundaryAlight' => 'Transferred',
 			'journey.boundaryThrough' => 'Through service',
 			'journey.boundaryPassed' => 'Passed',
-			'journey.boundaryTransfer' => 'Transfer',
 			'journey.boundaryLoading' => 'Checking',
 			'journey.seamThrough' => ({required Object date}) => 'Handed over ${date} · through',
 			'journey.seamThroughUndated' => 'Handed over · through',
@@ -2534,7 +2545,6 @@ extension on TranslationsEn {
 			'journey.candidate' => ({required Object n}) => 'Route ${n}',
 			'journey.stopBoard' => 'Board',
 			'journey.stopExit' => 'Exit',
-			'journey.walkTransfer' => 'Walk',
 			'journey.editTitle' => 'Edit connected rides',
 			'journey.editSave' => 'Save',
 			'journey.storedRoute' => 'Saved route',

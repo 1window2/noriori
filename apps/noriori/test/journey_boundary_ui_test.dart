@@ -26,8 +26,8 @@ import 'package:noriori_store/noriori_store.dart';
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 /// a –r1(l1)– x –r2(l2)– j(분기점) –r3(l3)– y1 ⇢(같은 역 묶음) y2 –r4(l4)– w –r5(l5)– z
-/// 경계: x = C(직통 연결), j = P(통과 고정), y1→y2 = W(도보 환승), w = X(환승 연결뿐)
-Network _network() {
+/// 경계: x = C(직통 연결), j = P(통과 고정), y1→y2 = W(다른 노드), w = X(환승 연결뿐). [transfer]는 y1과 y2의 사이다.
+Network _network([TransferKind transfer = TransferKind.direct]) {
   const chain = [
     ('r1', 'l1', 'a', 'x'),
     ('r2', 'l2', 'x', 'j'),
@@ -53,7 +53,8 @@ Network _network() {
     lives: [for (final e in edges) NetLife(edgeId: e.id, suspended: false, period: _ongoing)],
     units: const [],
     publicNodes: const {'a', 'x', 'j', 'y1', 'y2', 'w', 'z'},
-    nodeGroups: const {'y1': 'g-y', 'y2': 'g-y'},
+    nodeGroups: transfer == TransferKind.direct ? const {'y1': 'g-y', 'y2': 'g-y'} : const {},
+    walks: [if (transfer != TransferKind.direct) NetWalk(from: 'y1', to: 'y2', period: _ongoing, kind: transfer)],
   ));
 }
 
@@ -113,6 +114,7 @@ Future<void> _pump(
   Future<(List<SelectorLink>, List<SelectorLink>)> Function(({String a, String b, bool carry}) key)? links,
   bool settle = true,
   Map<String, String> names = _names,
+  TransferKind transfer = TransferKind.direct,
 }) async {
   LocaleSettings.setLocaleSync(locale);
   addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
@@ -121,7 +123,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     overrides: [
-      networkProvider.overrideWithValue(_network()),
+      networkProvider.overrideWithValue(_network(transfer)),
       nameBookProvider.overrideWithValue(_book),
       todayProvider.overrideWithValue(today),
       legLabelsProvider.overrideWith((ref, journey) async => [
@@ -159,7 +161,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('경계마다 판정대로: 직통 근거는 스위치(처음 켜짐)와 「직통 가능」, 분기점은 「통과」, 도보·환승뿐은 「환승」', (tester) async {
+  testWidgets('경계마다 판정대로: 직통 근거는 스위치(처음 켜짐)와 「직통 가능」, 분기점은 「통과」, 같은 역의 다른 노드·환승뿐은 「환승」', (tester) async {
     await _pump(tester);
     final t = AppLocale.ko.buildSync().journey;
     expect(find.byType(Switch), findsOneWidget);
@@ -167,17 +169,30 @@ void main() {
     expect(find.text(noWidow(t.boundaryAlight)), findsOneWidget);
     expect(find.text(noWidow(t.boundaryThrough)), findsOneWidget);
     expect(find.text(t.boundaryPassed), findsOneWidget);
-    // 환승 고정 하나, 도보 환승은 주황 점선 줄기와 「도보 환승」 (1.1.0 세로 상세)
-    expect(find.text(t.boundaryTransfer), findsOneWidget);
-    expect(find.text(t.walkTransfer), findsOneWidget);
-    // 다른 노드로 갈아탄 경계는 두 역 이름을 걷는 표시로 잇는다
-    expect(_title(StopTitle.walk(_names['y1']!, _names['y2'])), findsOneWidget);
-    expect(find.byType(WalkMark), findsOneWidget);
+    // 환승 고정(w)과 같은 역의 다른 노드(y1→y2)는 둘 다 「환승」이고, 역 하나라 이름 하나에 걷는 표시가 없다
+    expect(find.text(AppLocale.ko.buildSync().transferKind.direct), findsNWidgets(2));
+    expect(_title(StopTitle(_names['y1']!)), findsOneWidget);
+    expect(find.byType(WalkMark), findsNothing);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save)).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('도보 환승(다른 노드)이라도 두 노드 이름이 같으면 역 이름을 한 번만 적는다', (tester) async {
+  for (final kind in const [TransferKind.indirect, TransferKind.walk]) {
+    for (final locale in AppLocale.values) {
+      testWidgets('${locale.languageCode} 다른 역까지 걷는 ${kind.name}: 두 이름을 걷는 표시로 잇고 갈래의 말을 적는다. 320dp·가장 큰 글자에서 넘치지 않는다', (tester) async {
+        await _pump(tester, transfer: kind, locale: locale, width: 320, scale: 1.2);
+        final words = locale.buildSync().transferKind;
+        expect(_title(StopTitle.change(kind, _names['y1']!, _names['y2'])), findsOneWidget);
+        expect(find.byType(WalkMark), findsOneWidget);
+        expect(find.text(words.direct), findsOneWidget);
+        expect(find.text(kind == TransferKind.walk ? words.walk : words.indirect), findsOneWidget);
+        expect(find.text(kind == TransferKind.walk ? words.indirect : words.walk), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('같은 역의 다른 노드로 갈아타고 두 노드 이름이 같으면 역 이름을 한 번만 적는다', (tester) async {
     await _pump(tester, names: {..._names, 'y2': _names['y1']!});
     // 경계 줄은 이름 하나다. 한 역 안이라 걷는 표시도 없다
     expect(find.text(_names['y1']!), findsOneWidget);

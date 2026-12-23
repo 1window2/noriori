@@ -71,7 +71,6 @@
     "legendClosedRidden": "Closed · ridden",
     "legendClosedUnridden": "Closed · not ridden",
     "legendClosedUnknown": "Closed · route unknown",
-    "legendWalk": "Walk transfer",
     "legendHeat": "Prefecture ridden share",
     "chip": {
       "ridden": "Ridden",
@@ -921,6 +920,11 @@
     "networkChanges": "Network updates",
     "latest": "Latest $n"
   },
+  "transferKind": {
+    "direct": "Transfer",
+    "indirect": "Transfer outside gates",
+    "walk": "Walk"
+  },
   "journey": {
     "title": "Log several lines at once",
     "hint": "Pick 2 stations to log the route as a trip",
@@ -945,7 +949,6 @@
     "boundaryAlight": "Transferred",
     "boundaryThrough": "Through service",
     "boundaryPassed": "Passed",
-    "boundaryTransfer": "Transfer",
     "boundaryLoading": "Checking",
     "seamThrough": "Handed over $date · through",
     "seamThroughUndated": "Handed over · through",
@@ -1027,7 +1030,6 @@
     "candidate": "Route $n",
     "stopBoard": "Board",
     "stopExit": "Exit",
-    "walkTransfer": "Walk",
     "editTitle": "Edit connected rides",
     "editSave": "Save",
     "storedRoute": "Saved route",

@@ -66,6 +66,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$visits$ko visits = Translations$visits$ko._(_root);
 	late final Translations$remaining$ko remaining = Translations$remaining$ko._(_root);
 	late final Translations$news$ko news = Translations$news$ko._(_root);
+	late final Translations$transferKind$ko transferKind = Translations$transferKind$ko._(_root);
 	late final Translations$journey$ko journey = Translations$journey$ko._(_root);
 	late final Translations$years$ko years = Translations$years$ko._(_root);
 	late final Translations$trip$ko trip = Translations$trip$ko._(_root);
@@ -356,9 +357,6 @@ class Translations$map$ko {
 
 	/// ko: '위치 미확인 폐선'
 	String get legendClosedUnknown => '위치 미확인 폐선';
-
-	/// ko: '도보 환승'
-	String get legendWalk => '도보 환승';
 
 	/// ko: '도도부현 탄 비율'
 	String get legendHeat => '도도부현 탄 비율';
@@ -2264,6 +2262,24 @@ class Translations$news$ko {
 	String latest({required Object n}) => '최근 ${n}건';
 }
 
+// Path: transferKind
+class Translations$transferKind$ko {
+	Translations$transferKind$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '환승'
+	String get direct => '환승';
+
+	/// ko: '간접환승'
+	String get indirect => '간접환승';
+
+	/// ko: '도보환승'
+	String get walk => '도보환승';
+}
+
 // Path: journey
 class Translations$journey$ko {
 	Translations$journey$ko._(this._root);
@@ -2326,9 +2342,6 @@ class Translations$journey$ko {
 
 	/// ko: '통과'
 	String get boundaryPassed => '통과';
-
-	/// ko: '환승'
-	String get boundaryTransfer => '환승';
 
 	/// ko: '확인 중'
 	String get boundaryLoading => '확인 중';
@@ -2537,9 +2550,6 @@ class Translations$journey$ko {
 
 	/// ko: '하차'
 	String get stopExit => '하차';
-
-	/// ko: '도보 환승'
-	String get walkTransfer => '도보 환승';
 
 	/// ko: '이어 탄 기록 수정'
 	String get editTitle => '이어 탄 기록 수정';
@@ -3567,7 +3577,6 @@ extension on Translations {
 			'map.legendClosedRidden' => '탄 폐선',
 			'map.legendClosedUnridden' => '안 탄 폐선',
 			'map.legendClosedUnknown' => '위치 미확인 폐선',
-			'map.legendWalk' => '도보 환승',
 			'map.legendHeat' => '도도부현 탄 비율',
 			'map.chip.ridden' => '승차만',
 			'map.chip.closed' => '폐선',
@@ -4016,9 +4025,9 @@ extension on Translations {
 			'sources.n02.use' => '선로 모양, 역 좌표 교정',
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
+			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			_ => null,
 		} ?? switch (path) {
-			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
@@ -4216,6 +4225,9 @@ extension on Translations {
 			'news.recordChanges' => '기록 변경',
 			'news.networkChanges' => '철도망 변경',
 			'news.latest' => ({required Object n}) => '최근 ${n}건',
+			'transferKind.direct' => '환승',
+			'transferKind.indirect' => '간접환승',
+			'transferKind.walk' => '도보환승',
 			'journey.title' => '여러 노선 한 번에 기록',
 			'journey.hint' => '출발역과 도착역을 고르면 경로를 찾아 여정으로 기록',
 			'journey.from' => '출발',
@@ -4233,7 +4245,6 @@ extension on Translations {
 			'journey.boundaryAlight' => '내려서 환승함',
 			'journey.boundaryThrough' => '직통 가능',
 			'journey.boundaryPassed' => '통과',
-			'journey.boundaryTransfer' => '환승',
 			'journey.boundaryLoading' => '확인 중',
 			'journey.seamThrough' => ({required Object date}) => '${date} 이관 · 이후 직통',
 			'journey.seamThroughUndated' => '이관 · 이후 직통',
@@ -4300,7 +4311,6 @@ extension on Translations {
 			'journey.candidate' => ({required Object n}) => '${n}번 후보',
 			'journey.stopBoard' => '승차',
 			'journey.stopExit' => '하차',
-			'journey.walkTransfer' => '도보 환승',
 			'journey.editTitle' => '이어 탄 기록 수정',
 			'journey.editSave' => '저장',
 			'journey.storedRoute' => '저장된 경로',

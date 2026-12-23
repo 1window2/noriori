@@ -663,6 +663,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     // 지금 값으로 구간 표시(고른 계통·직통 묶음). 판정을 다 읽은 뒤에만 정한다
     final calls = loading || journey == null ? null : [for (final s in states) s.call!];
     final alight = [for (var i = 0; i < states.length; i++) valueOf(i)];
+    final transfers = [for (var i = 0; i + 1 < legs.length; i++) network.transferKind(legs[i].to, legs[i + 1].from, journey?.day)];
     final picks = journey == null ? const <String?>[] : (_services[journey.pathKey] ?? const <String?>[]);
     final touched = {for (var i = 0; i < keys.length; i++) if (_alight.containsKey(keys[i])) i};
     final marks = calls == null || journey == null
@@ -906,7 +907,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                           key: const ValueKey('journey-counts'),
                           style: text.bodySmall?.copyWith(color: tokens.textMuted),
                         ),
-                        _HeaderStrip(segments: segments, calls: calls!, alight: alight),
+                        _HeaderStrip(segments: segments, calls: calls!, transfers: transfers, alight: alight),
                       ],
                     ],
                   ),
@@ -938,9 +939,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   if (i + 1 < legs.length)
                     JourneyStationRow(
                       key: ValueKey('journey-boundary-$i'),
-                      name: _boundaryName(network, leg, legs[i + 1], labels, i),
+                      name: labels == null || i + 1 >= labels.length ? const StopTitle('') : StopTitle.change(transfers[i], labels[i].to, labels[i + 1].from),
                       role: StationRole.boundary,
                       call: states[i].call,
+                      transfer: transfers[i],
                       loading: states[i].loading,
                       value: valueOf(i),
                       onChanged: (value) => setState(() {
@@ -1112,10 +1114,13 @@ String _countText(Translations$journey$ko t, List<DisplaySegment> segments, List
 
 /// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점). 표시 구간이 하나여도 목록처럼 한 줄로 그린다.
 class _HeaderStrip extends StatelessWidget {
-  const _HeaderStrip({required this.segments, required this.calls, required this.alight});
+  const _HeaderStrip({required this.segments, required this.calls, required this.transfers, required this.alight});
 
   final List<DisplaySegment> segments;
   final List<BoundaryCall> calls;
+
+  /// 경계마다 환승의 갈래.
+  final List<TransferKind> transfers;
   final List<bool> alight;
 
   @override
@@ -1126,7 +1131,7 @@ class _HeaderStrip extends StatelessWidget {
         ],
         cuts: [
           for (final s in segments.take(segments.length - 1))
-            if (calls[s.last].kind == BoundaryKind.walk)
+            if (stopMarkOf(calls[s.last], transfers[s.last]) == StopMark.walk)
               StripCut.walk
             else
               s.last < alight.length && alight[s.last] ? StripCut.alight : StripCut.through,
@@ -1137,12 +1142,6 @@ class _HeaderStrip extends StatelessWidget {
 /// km가 추정인 구간이 있다.
 bool _estimated(Network network, Journey journey) => journey.legs.any(
     (leg) => network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null));
-
-/// 경계 줄 이름(후보 목록과 같은 꼴, [stopTitleOf]).
-StopTitle _boundaryName(Network network, JourneyLeg a, JourneyLeg b, List<({String line, String from, String to})>? labels, int i) {
-  if (labels == null || i + 1 >= labels.length) return const StopTitle('');
-  return stopTitleOf(network, a.to, b.from, name: labels[i].to, next: labels[i + 1].from);
-}
 
 /// 경로의 노선 자리: 첫 표시 이름과, 구간이 둘 이상이면 「외 n」.
 String? _routeName(Translations t, List<DisplaySegment>? segments) => segments == null || segments.isEmpty

@@ -63,6 +63,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$visits$ja visits = _Translations$visits$ja._(_root);
 	@override late final _Translations$remaining$ja remaining = _Translations$remaining$ja._(_root);
 	@override late final _Translations$news$ja news = _Translations$news$ja._(_root);
+	@override late final _Translations$transferKind$ja transferKind = _Translations$transferKind$ja._(_root);
 	@override late final _Translations$journey$ja journey = _Translations$journey$ja._(_root);
 	@override late final _Translations$years$ja years = _Translations$years$ja._(_root);
 	@override late final _Translations$trip$ja trip = _Translations$trip$ja._(_root);
@@ -227,7 +228,6 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get legendClosedRidden => '乗車済の廃線';
 	@override String get legendClosedUnridden => '未乗車の廃線';
 	@override String get legendClosedUnknown => '位置不明の廃線';
-	@override String get legendWalk => '徒歩連絡';
 	@override String get legendHeat => '都道府県の乗車率';
 	@override late final _Translations$map$chip$ja chip = _Translations$map$chip$ja._(_root);
 }
@@ -1048,6 +1048,18 @@ class _Translations$news$ja implements Translations$news$ko {
 	@override String latest({required Object n}) => '最新${n}件';
 }
 
+// Path: transferKind
+class _Translations$transferKind$ja implements Translations$transferKind$ko {
+	_Translations$transferKind$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => '乗り換え';
+	@override String get indirect => '改札外乗換';
+	@override String get walk => '徒歩連絡';
+}
+
 // Path: journey
 class _Translations$journey$ja implements Translations$journey$ko {
 	_Translations$journey$ja._(this._root);
@@ -1076,7 +1088,6 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get boundaryAlight => '降りて乗り換えた';
 	@override String get boundaryThrough => '直通あり';
 	@override String get boundaryPassed => '通過';
-	@override String get boundaryTransfer => '乗り換え';
 	@override String get boundaryLoading => '確認中';
 	@override String seamThrough({required Object date}) => '${date} 移管・以降直通';
 	@override String get seamThroughUndated => '移管・以降直通';
@@ -1153,7 +1164,6 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String candidate({required Object n}) => '候補${n}';
 	@override String get stopBoard => '乗車';
 	@override String get stopExit => '降車';
-	@override String get walkTransfer => '徒歩連絡';
 	@override String get editTitle => '乗り継ぎ記録を編集';
 	@override String get editSave => '保存';
 	@override String get storedRoute => '保存した経路';
@@ -1752,7 +1762,6 @@ extension on TranslationsJa {
 			'map.legendClosedRidden' => '乗車済の廃線',
 			'map.legendClosedUnridden' => '未乗車の廃線',
 			'map.legendClosedUnknown' => '位置不明の廃線',
-			'map.legendWalk' => '徒歩連絡',
 			'map.legendHeat' => '都道府県の乗車率',
 			'map.chip.ridden' => '乗車のみ',
 			'map.chip.closed' => '廃線',
@@ -2201,9 +2210,9 @@ extension on TranslationsJa {
 			'sources.n02.use' => '線路形状、駅座標の補正',
 			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
+			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			_ => null,
 		} ?? switch (path) {
-			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
@@ -2401,6 +2410,9 @@ extension on TranslationsJa {
 			'news.recordChanges' => '記録の変更',
 			'news.networkChanges' => '路線網の変更',
 			'news.latest' => ({required Object n}) => '最新${n}件',
+			'transferKind.direct' => '乗り換え',
+			'transferKind.indirect' => '改札外乗換',
+			'transferKind.walk' => '徒歩連絡',
 			'journey.title' => '複数路線をまとめて記録',
 			'journey.hint' => '2駅を選ぶと経路を探して旅程として記録',
 			'journey.from' => '出発',
@@ -2418,7 +2430,6 @@ extension on TranslationsJa {
 			'journey.boundaryAlight' => '降りて乗り換えた',
 			'journey.boundaryThrough' => '直通あり',
 			'journey.boundaryPassed' => '通過',
-			'journey.boundaryTransfer' => '乗り換え',
 			'journey.boundaryLoading' => '確認中',
 			'journey.seamThrough' => ({required Object date}) => '${date} 移管・以降直通',
 			'journey.seamThroughUndated' => '移管・以降直通',
@@ -2485,7 +2496,6 @@ extension on TranslationsJa {
 			'journey.candidate' => ({required Object n}) => '候補${n}',
 			'journey.stopBoard' => '乗車',
 			'journey.stopExit' => '降車',
-			'journey.walkTransfer' => '徒歩連絡',
 			'journey.editTitle' => '乗り継ぎ記録を編集',
 			'journey.editSave' => '保存',
 			'journey.storedRoute' => '保存した経路',
