@@ -13,6 +13,7 @@ import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tab_title.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
 import 'pref_tile_map.dart';
@@ -211,15 +212,12 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 8),
         Meter(ratio: total.ratio, height: 8),
         const SizedBox(height: 16),
-        Row(
-          spacing: 8,
-          children: [
-            _Kpi(value: '$startedLines', label: t.kpi.lines),
-            _Kpi(value: '$completeLines', label: t.kpi.complete),
-            _Kpi(value: '$stations', label: t.kpi.stations),
-            _Kpi(value: '$startedOperators', label: t.kpi.operators),
-          ],
-        ),
+        KpiTiles([
+          (value: '$startedLines', label: t.kpi.lines),
+          (value: '$completeLines', label: t.kpi.complete),
+          (value: '$stations', label: t.kpi.stations),
+          (value: '$startedOperators', label: t.kpi.operators),
+        ]),
         if (lifetime)
           if (ref.watch(totalKm10Provider).value case final km10? when km10 > 0)
             note(t.totalRidden(km: kmLabel(km10 * 100)), top: 8),
@@ -365,8 +363,35 @@ class _NearlyRow extends StatelessWidget {
   }
 }
 
+/// 숫자 칸 네 개. 한 줄에 나란히 두되, 이름의 낱말이나 수가 칸에 안 들어가면(「Complet/ed」) 두 개씩 두 줄로 둔다.
+class KpiTiles extends StatelessWidget {
+  const KpiTiles(this.tiles, {super.key});
+
+  final List<({String value, String label})> tiles;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        const gap = 8.0;
+        final text = Theme.of(context).textTheme;
+        final inner = (box.maxWidth - gap * (tiles.length - 1)) / tiles.length - _Kpi.inset.horizontal - 2;
+        final fits = tiles.every((tile) =>
+            longestPieceWidth(context, tile.label, text.labelSmall) <= inner && textWidth(context, tile.value, _Kpi.valueStyle(text)) <= inner);
+        final columns = fits ? tiles.length : 2;
+        return Column(
+          spacing: gap,
+          children: [
+            for (var i = 0; i < tiles.length; i += columns)
+              Row(spacing: gap, children: [for (final tile in tiles.skip(i).take(columns)) _Kpi(value: tile.value, label: tile.label)]),
+          ],
+        );
+      });
+}
+
 class _Kpi extends StatelessWidget {
   const _Kpi({required this.value, required this.label});
+
+  static const inset = EdgeInsets.fromLTRB(10, 8, 6, 8);
+  static TextStyle? valueStyle(TextTheme text) => text.titleLarge?.copyWith(fontSize: 19);
 
   final String value;
   final String label;
@@ -377,7 +402,7 @@ class _Kpi extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+        padding: inset,
         decoration: BoxDecoration(
           color: tokens.paper,
           borderRadius: BorderRadius.circular(12),
@@ -386,7 +411,7 @@ class _Kpi extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: text.titleLarge?.copyWith(fontSize: 19)),
+            Text(value, style: valueStyle(text)),
             Text(label, style: text.labelSmall?.copyWith(color: tokens.textMuted)),
           ],
         ),

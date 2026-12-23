@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/app_bar_title.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/features/stats/ui/stats_screen.dart';
+import 'package:noriori/i18n/strings.g.dart';
 
 import 'whole_words.dart';
 
@@ -46,5 +48,22 @@ void main() {
         expect(p.didExceedMaxLines, isFalse, reason: name);
       }
     });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('통계의 숫자 칸 (${locale.languageCode}, $width×$scale)', (tester) async {
+        final kpi = locale.buildSync().stats.kpi;
+        await pump(tester, width, scale, Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: KpiTiles([for (final label in [kpi.lines, kpi.complete, kpi.stations, kpi.operators]) (value: '1,234', label: label)]),
+        ));
+        for (final p in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
+          expect(brokenWord(p), isNull);
+          expect(p.size.width, greaterThanOrEqualTo(p.getMaxIntrinsicWidth(double.infinity) - .5), reason: p.text.toPlainText());
+        }
+        expect(tester.takeException(), isNull);
+        final tops = {for (final e in find.text('1,234').evaluate()) (e.renderObject! as RenderBox).localToGlobal(Offset.zero).dy};
+        if (width == 390 && scale == 1) expect(tops, hasLength(1), reason: '보통 폭은 한 줄 그대로다');
+      });
+    }
   }
 }
