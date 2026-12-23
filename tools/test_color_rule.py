@@ -74,6 +74,12 @@ eq(at(table(xy,[name('X',0,6),name('Y',0,6)]),0),(None,'none'),'이름 둘이 �
 t=table([fact('stretch',BLUE,past_map_edge=True,**part(0,3)),fact('line',RED,who='list',conf='medium')]);eq([at(t,i)[0] for i in (0,5)],[BLUE,BLUE],'지도 끝을 넘어 한 색인 범위까지')
 eq(at(table([dict(fact('pinned',GREEN),why='까닭',decided_on='2026-12-23'),fact('line',RED)]),0),(GREEN,'pinned'),'지정이 모든 단계보다 앞')
 t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.services],[('s_fast',RED)],'색을 적지 않은 계통에는 줄이 없음(달리는 구간의 색)')
+# 찾아보지 않은 노선과 회사: 다니는 노선은 기준일로 가른다. 못 찾았다는 줄이 있으면 찾아본 것이다
+no_facts=dict(rows=[],names=[]);nobody=dict(rows=[],not_found=[]);grey=[('R','n0','n6','0000-01-01','9999-12-31')]
+eq(ct.unsearched(net(),grey,no_facts,nobody,DAY),(['L'],[],['A','B']),'줄이 없는 현행 노선')
+gone=net();gone.life={e:[('1900-01-01','1980-01-01')] for e in gone.life};eq(ct.unsearched(gone,grey,no_facts,nobody,DAY),([],['L'],['A']),'끝난 노선과 그때의 회사')
+eq(ct.unsearched(net(),[],dict(rows=[fact('not_found')]),nobody,DAY),([],[],[]),'못 찾았다는 줄이 있는 노선')
+eq(ct.unsearched(net(),[('R','n0','n6','0000-01-01','1987-04-01')],no_facts,dict(rows=[],not_found=[dict(operator='A')]),DAY)[2],[],'회색이던 때의 회사만')
 # 칸 검사
 bad=lambda x:bool(colors.fact_bad(x));eq([bad(fact('line',RED)),bad(dict(fact('line',RED),src='')),bad(fact('line',RED,valid_from='2000-01-01')),bad(fact('pinned',RED)),bad(fact('uncoloured'))],[False,True,True,True,True],'사실 줄의 칸 검사')
 eq([bool(colors.company_bad(firm('B',RED))),bool(colors.company_bad(dict(firm('B',RED),mark_colors=2))),bool(colors.company_bad(dict(firm('B',RED),own_file=False)))],[False,True,True],'색이 2개인 표식이나 남의 파일은 회사 색이 아님')

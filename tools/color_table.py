@@ -70,6 +70,18 @@ def _merge(parts):
 def _full(parts):
     """빈 때를 메운다: 앞은 처음부터, 뒤는 끝까지, 사이는 앞의 값이 이어진 것으로. 노선이 없던 날을 물어도 가장 가까운 색이 나온다"""
     return [(START if k==0 else p[0],FAR if k+1==len(parts) else parts[k+1][0],p[2]) for k,p in enumerate(parts)]
+def unsearched(net,grey,facts,company,day):
+    """색을 아직 찾아보지 않은 곳: (day에 다니는 노선, 끝난 노선, 회색 구간을 운영했는데 회사 색을 찾아보지 않은 회사).
+    찾아본 노선은 사실 표에 줄이 있다(못 찾았으면 not_found). grey: 회색 결과 줄 (계통, 첫 노드, 끝 노드, 시작, 끝)"""
+    live=collections.defaultdict(bool)
+    for r,cells in net.edge.items():
+        for i in cells:
+            for a,b,_ in net.owned(r,i):live[net.line[r]]|=a<=day<b
+    said={x.get('line') for x in facts['rows']};known={x['operator'] for k in('rows','not_found') for x in company[k]};ops=set()
+    for r,a,b,lo,hi in grey:
+        for i in range(*net.span(r,a,b)):
+            if i in net.edge[r]:ops|={o for f,t,o in net.owned(r,i) if max(f,lo)<min(t,hi)}
+    return sorted(l for l,v in live.items() if v and l not in said),sorted(l for l,v in live.items() if not v and l not in said),sorted(ops-known)
 class Table:
     """결과. hues: (노선, 계통, 첫 노드, 끝 노드, 시작, 끝, 색, 갈래, 시작을 아는가, 자료), services: (계통, 시작, 끝, 색, 시작을 아는가, 자료), own: (노선, 시작, 끝, 색).
     missing 자리를 못 찾은 줄, tied 같은 자리에 색이 둘 남은 것, cells (계통, 칸) → [(시작, 끝, 색, 갈래, 자료 열쇠)] (살아 있는 때만)"""

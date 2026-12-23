@@ -146,9 +146,11 @@ def _colors_md():
     sv_=m.execute("select count(*),sum(code is not null),sum(shape is not null),sum(wide) from service_mark where route_id is null").fetchone()
     em_=dict(m.execute('select show,count(*) from emblem group by 1'))
     out='| 노선 색의 갈래 (오늘, 현행 km) | km | 몫 |\n|---|---|---|\n'+''.join(f'| {KIND[k_]} | {km(by_[k_])} | {100*by_[k_]/t_:.1f}% |\n' for k_ in KIND if by_[k_])
+    un_=color_table.unsearched(net_,m.execute("select route_id,from_node,to_node,valid_from_lo,valid_to_hi from line_hue where kind='none'").fetchall(),ovr('color_facts.json'),ovr('company_colors.json'),AS_OF)
     return out+f"""
 | 항목 | 값 |
 |---|---|
+| 색을 아직 찾아보지 않음 | 노선 {len(un_[0])+len(un_[1])}개 (현행 {len(un_[0])}, 폐선 {len(un_[1])}), 회색 구간을 운영한 회사 {len(un_[2])}곳 |
 | 색 결과 줄: 노선 구간·기간 / 계통의 제 색 / 노선 전체의 색 | {one('select count(*) from line_hue')} / {one('select count(*) from service_hue')} / {one('select count(*) from line_own_hue')} |
 | 노선 기호 행 / 꼴 행 / 구간 행 | {one('select count(*) from line_mark where code is not null')} / {one('select count(*) from line_mark where shape is not null')} / {one('select count(*) from line_mark where route_id is not null')} |
 | 운행 계통 행: 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} (계통 {one('select count(*) from service')}개) |

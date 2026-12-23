@@ -4022,6 +4022,10 @@ _pv280=_em254.vectors();_ec280={i_:_em254.main_color(_pv280[v_]) for i_,x_ in _b
 rows=_tb280.past_symbol([(l_,r_,a_,b_,f_,t_,_by254[e_]['operator'],_ec280[e_],_by254[e_]['confidence']!='low' and not _by254[e_]['src'].startswith('Wikimedia Commons 그림'))
     for l_,r_,a_,b_,f_,t_,e_ in m.execute('select line_id,route_id,from_node,to_node,valid_from_hi,valid_to_lo,emblem from line_mark where emblem is not null') if e_ in _ec280])
 put('K280f 목록이나 문서의 색이 회사 기호의 색을 이김(회사 자료의 노선 색이나, 여러 노선이 같이 쓰는 색이라는 shared 줄을 적을 것)',rows,30)
+# 찾아본 적이 없는 노선은 「못 찾음」이 아니다. 다니는 노선은 모두 찾아보아야 하고(오류), 끝난 노선과 옛 회사는 줄어들기만 하는 기준선으로 센다
+_un280=_ct280.unsearched(_tb280.net,m.execute("select route_id,from_node,to_node,valid_from_lo,valid_to_hi from line_hue where kind='none'").fetchall(),_cf280,_cc280,AS_OF)
+put('K280g 다니는 노선인데 색을 찾아본 기록(color_facts.json의 줄)이 없음',[(l_,ln(l_)) for l_ in _un280[0]],30)
+put('K280h 색을 아직 찾아보지 않은 끝난 노선과, 회색 구간을 운영한 회사(찾아본 뒤에만 not_found를 적을 것)',[(l_,ln(l_)) for l_ in _un280[1]]+[(o_,J('operator',o_)) for o_ in _un280[2]],30,'warn')
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
