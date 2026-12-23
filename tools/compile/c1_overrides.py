@@ -1266,7 +1266,13 @@ for i_,x_ in enumerate(_SPLITP):
         rs_=[y for y in stops if y['route_id']==s['route_id']]
         as_=next((y for y in rs_ if y['node_id']==a_),None)
         if as_ is not None and any(a_ in (edges[e_]['a'],edges[e_]['b']) for e_ in _spe_route.get(s['route_id'],())):
+            own_=(as_['valid_from'],as_['valid_to']) if f"{s['route_id']}|{a_}" in _SDK else None   # 나뉜 기간 앞뒤에 그 계통에 따로 서던 때(stop_dates 행). 岡山 옛 城下 1912~1954
             as_['is_stop']=1;as_['valid_from']=s['valid_from'] if slo_>=flo_ else f_;as_['valid_to']=s['valid_to'] if shi_<=tlo_ else t_
+            if own_:
+                # 맞닿은 두 기간은 하나로 잇는다. 떨어져 있으면 표가 잘못이다
+                if _sp_hi(own_[1])==_sp_hi(as_['valid_from']):as_['valid_from']=own_[0]
+                elif _sp_lo(own_[0])==_sp_lo(as_['valid_to']):as_['valid_to']=own_[1]
+                else:err('split_period_own_stop',(s['route_id'],a_,own_,as_['valid_from'],as_['valid_to']))
             _SPLITP_N['a_stop']+=1;mode_='넣은 칸'
         elif as_ is not None:mode_='계통에 있음';_SPLITP_N['a_in_route']+=1
         else:

@@ -3375,5 +3375,6 @@ null
 "r_takabashi_line|n_chitose_3_chome": [[null, "1944-10-05"], ["1950-04-01", null]],
 "r_tameike_line|n_wakaba_1_chome": [[null, "1944-10-05"], ["1950-04-01", null]],
 "r_azumabashi_line|n_azumabashi_1_chome": ["[1929-09-12..1929-09-24]", null],
-"r_azumabashi_line|n_asakusa_toden": ["[1908-04-12..1929-09-24]", null]
+"r_azumabashi_line|n_asakusa_toden": ["[1908-04-12..1929-09-24]", null],
+"r_higashiyama_main_line|n_kaminocho_bancho": ["1912-05-05", "1954-12-20"]
 }
