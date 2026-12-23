@@ -10,6 +10,7 @@ import 'leg_line.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
+import 'shinkansen_joins.dart';
 
 part 'journey_choices.dart';
 part 'stored_journey.dart';
@@ -598,7 +599,8 @@ final class _Seat {
   final seams = <_Seam>[];
 
   /// 운행계통 이음: 그날 판이 맞는 운행계통의 이웃한 두 부분이 이 노드에서 이 계통과 저 계통을 잇는다 (v1.1.0 경로 후보 설계 §1.2). 타고 온
-  /// 이웃 노드 → 그 열차가 이어 달리는 저 계통의 칸. 두 쪽 모두 계통의 부분이 놓인 쪽([serviceSide])이다.
+  /// 이웃 노드 → 그 열차가 이어 달리는 저 계통의 칸. 두 쪽 모두 계통의 부분이 놓인 쪽([serviceSide])이다. 두 新幹線이 한 줄로 이어지는
+  /// 자리([shinkansenJoinsOn])도 같은 이음이다. 두 노선이 모두 거기서 끝나므로 쪽을 볼 것이 없다.
   final joins = <String, Set<_Hop>>{};
 
   /// 그날 정차 판정의 답([_Rules]). 그날 망의 것이라 찾기끼리 나눠 쓴다.
@@ -835,6 +837,7 @@ _Graph _build(Network network, DateSpan? day) {
     seat.index = i;
   }
   _addServiceJoins(network, day, graph);
+  _addShinkansenJoins(network, day, graph);
   for (final seat in graph.seats) {
     for (final hop in seat.hops) {
       hop.to.place.into.add((from: seat.place, meters: hop.meters, kmh: hop.to.kmh));
@@ -894,6 +897,18 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
     }
     for (final MapEntry(key: (from, node, hop), value: periods) in joins.entries) {
       if (surelyCovered(day, periods)) (from.joins[node] ??= {}).add(hop);
+    }
+  }
+}
+
+/// 그날 두 新幹線이 한 줄로 이어지는 자리([shinkansenJoinsOn])를 이음([_Seat.joins])으로 단다.
+void _addShinkansenJoins(Network network, DateSpan? day, _Graph graph) {
+  for (final (:node, :from, :to) in shinkansenJoinsOn(network, day)) {
+    final onto = [for (final route in network.routesOfLine(to)) ...?graph.seatAt(node, route)?.hops];
+    for (final seat in [for (final route in network.routesOfLine(from)) ?graph.seatAt(node, route)]) {
+      for (final hop in seat.hops) {
+        (seat.joins[hop.to.node] ??= {}).addAll(onto);
+      }
     }
   }
 }
@@ -1313,7 +1328,7 @@ _Found? _search(
       );
     }
     final changed = up(step.layer, place, changing: true);
-    // 운행계통 이음: 그 계통의 열차가 온 쪽에서 왔고 가는 쪽으로 나갈 때만이라, 이음매처럼 뒤 칸까지 함께 탄다. 환승 무게가
+    // 운행계통 이음과 新幹線의 이음: 그 열차가 온 쪽에서 왔고 가는 쪽으로 나갈 때만이라, 이음매처럼 뒤 칸까지 함께 탄다. 환승 무게가
     // 없다
     for (final hop in seat.joins[came!.seat.node] ?? const <_Hop>{}) {
       if (!usable(hop.suspended) || blocked(hop.edge, hop.to)) continue;

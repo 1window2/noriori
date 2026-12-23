@@ -107,6 +107,22 @@ void main() {
       }
     });
 
+    test('두 新幹線이 한 줄로 이어지는 新大阪·博多·新青森은 환승이 아니다. 그 밖의 역은 없다', () {
+      expect({for (final join in shinkansenJoinsOn(network, day)) join.node}, {'n_shin_osaka', 'n_hakata', 'n_shin_aomori'});
+      // 大宮는 1982~1985년에 두 新幹線이 끝났지만 되돌아 나간다. 1995년 지진 때는 新大阪가 끊겼다
+      expect({for (final join in shinkansenJoinsOn(network, DateSpan.parse('1983-06-01'))) join.node}, {'n_shin_osaka'});
+      expect(shinkansenJoinsOn(network, DateSpan.parse('1995-02-01')), isEmpty);
+      for (final (from, to) in const [
+        ('n_tokyo', 'n_hakata'),
+        ('n_hiroshima', 'n_kumamoto'),
+        ('n_sendai_senseki', 'n_shin_hakodate_hokuto'),
+      ]) {
+        final top = find(from, to).preferred!;
+        expect(lines(top).toSet(), hasLength(2), reason: '$from→$to');
+        expect(rankingTransfers(network, top), 0, reason: '$from→$to');
+      }
+    });
+
     test('단축이 30분보다 짧으면 후보로만 남는다', () {
       final slight = planJourneyDefault(network, 'n_kyoto', 'n_wakayama', date: day, today: today);
       expect((slight.first as Journey).meters, greaterThanOrEqualTo(preferMinMeters));
