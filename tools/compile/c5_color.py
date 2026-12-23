@@ -7,6 +7,7 @@ from rules import FLOOR,ovr
 import color_table as _ct
 from compile.c1_overrides import aliases,err,lines,ops
 from compile.c4_write import _finish_db,db,names,t
+from compile.c5_period import _service_marks
 _facts=ovr('color_facts.json');_company=ovr('company_colors.json')
 _services={r_[0] for r_ in db.execute('select id from service')}
 for x_ in _facts['rows']+_facts['names']:
@@ -23,6 +24,12 @@ t('line_hue',['line_id','route_id','from_node','to_node','valid_from','valid_to'
 t('service_hue',['service_id','valid_from','valid_to','hex','start_known','src'],_table.services)
 t('line_own_hue',['line_id','valid_from','valid_to','hex'],_table.own)
 for x_ in _table.unruled():err('color_cell',x_)
+# 계통의 기호: 제 줄, 없으면 제 이름의 기호 (docs/rules/line-colour.md 「제 이름의 제 색」과 같은 규칙)
+_lmarks=db.execute('select line_id,route_id,from_node,to_node,valid_from,valid_to,code,shape,emblem,src from line_mark').fetchall()
+_borrowed=_table.marks_by_name(_lmarks,[x_[:9]+(x_[10],) for x_ in _service_marks])
+t('service_mark',['service_id','route_id','from_node','to_node','valid_from','valid_to','code','shape','emblem','wide','src'],
+  _service_marks+[(s_,None,None,None,f_,u_,c_,h_,e_,0,f'이름 「{n_}」의 기호: '+x_[9]) for s_,f_,u_,c_,h_,e_,n_,x_ in _borrowed])
+print('이름에서 기호를 받은 계통',len({x_[0] for x_ in _borrowed}))
 print('노선 색 결과:',len(_table.hues),'줄',dict(collections.Counter(x_[7] for x_ in _table.hues)),'계통',len(_table.services),'노선 전체 색',len(_table.own))
 _finish_db()
 db.commit();db.close()

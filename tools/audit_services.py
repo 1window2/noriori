@@ -331,6 +331,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         for e in S.redge[r]:whole[l].add(e)
     own=collections.defaultdict(list)
     for r in S.m.execute('select service_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape,wide from service_mark'):own[r[0]].append(tuple(r)[1:])
+    lent={r[0] for r in S.m.execute("select service_id from service_mark where src like '이름 「%'")}      # 제 이름에서 받은 기호는 따로 가진 기호가 아니다
     # 제 색: 계통은 service_hue, 노선은 구간마다의 line_hue(시작, 끝, 색)
     hue=collections.defaultdict(set)
     for q in('select service_id,valid_from_lo,valid_to_hi,hex from service_hue','select line_id,valid_from_lo,valid_to_hi,hex from line_hue where hex is not null'):
@@ -340,7 +341,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         lines={l for e_ in x[4] for l,o,a,b in S.oper[e_] if a<=x[2]<b}
         for l in lines:
             live={e_ for e_ in {e_ for e_,v in S.oper.items() if False} or whole[l] if S.life_on(e_,x[2])=='open' and any(l2==l and a<=x[2]<b for l2,o,a,b in S.oper[e_])}
-            if live and live==set(x[4]) and bare(S.name(x[0]))==bare(S.ja('line',l)) and not any(c[7] for c in own[x[0]]) and x[0] not in hue:R['K263c'].append((x[0],l,x[2]))
+            if live and live==set(x[4]) and bare(S.name(x[0]))==bare(S.ja('line',l)) and not (x[0] not in lent and any(c[7] for c in own[x[0]])) and x[0] not in hue:R['K263c'].append((x[0],l,x[2]))
     # ---- 기호
     lc=collections.defaultdict(list)
     for r in S.m.execute('select line_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape from line_mark'):lc[r[0]].append(tuple(r)[1:])

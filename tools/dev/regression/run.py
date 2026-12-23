@@ -219,6 +219,8 @@ def judge(c):
         L_=HLK.get(frozenset((c['a'],c['b'])),[]);return bool(L_) and all(set(c['lines'])&ls_ for ls_,_,_ in L_)
     # 운행 계통이 그날(day) 달리는 구간 위에 쓰는 제 색(service_hue). hex가 null이면 줄이 없음(달리는 구간의 노선 색)
     if k=='svhue':return [h for h,a_,b_ in m.execute('select hex,valid_from_lo,valid_to_hi from service_hue where service_id=?',(c['service'],)) if a_<=c['day']<b_]==([c['hex']] if c['hex'] else [])
+    # 운행 계통이 그날(day) 전 구간에 다는 기호(service_mark). code가 null이면 줄이 없음
+    if k=='svmark':return [h for h,a_,b_ in m.execute('select code,valid_from_lo,valid_to_hi from service_mark where service_id=? and route_id is null',(c['service'],)) if a_<=c['day']<b_]==([c['code']] if c['code'] else [])
     if k=='nogroup':return not(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']))
     # 12회차(2026-11-18): archname 열람 전용 행(역·노선)의 그 언어 이름 {aid, lang, text}, closeby 그 계통 정차 기간의 폐지 늦은 끝이 그날 이전 {route, node, by}
     if k=='archname':return any(r[0]==c['lang'] and r[1]==c['text'] for r in NM['archive',c['aid']])

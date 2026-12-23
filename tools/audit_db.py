@@ -3974,7 +3974,7 @@ rows+=[(i_,'보정에 없는 기호') for i_ in _db254 if i_ not in _by254]
 put('K254b 팩 emblem 표가 보정·방침과 다름',rows,30)
 rows=[]
 for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')):
-    for r_ in m.execute(f'select {o_},code,emblem,valid_from_hi,valid_to_lo from {t_} where emblem is not null'):
+    for r_ in m.execute(f"select {o_},code,emblem,valid_from_hi,valid_to_lo from {t_} where emblem is not null and src not like '이름 「%'"):    # 이름에서 받은 줄은 K254d
         x_=_by254.get(r_[2])
         if not x_:rows.append((r_[0],r_[2],'모르는 기호'));continue
         us_=[u_ for u_ in x_.get('uses') or [] if r_[0] in u_['of']]
@@ -4068,6 +4068,38 @@ for s_ in sorted({x_[1] for x_ in _nm280 if x_[0]=='service' and _ends280(x_[2])
         name_=set().union(*of_)
         if len({h_ for h_,_ in name_})==1 and all(k_ in('line','pinned') for _,k_ in name_):rows.append((s_,d_,t_,sorted(name_)[0][0],sorted(map(str,see_))))
 put('K280i 양 끝을 이름에 적은 계통이 여러 색으로 보이는데 그 이름의 제 색은 하나',rows,30)
+# K254d 계통의 기호는 제 줄, 없으면 제 이름의 기호다 (docs/rules/line-colour.md 「제 이름의 제 색」과 같은 규칙). 받은 줄이 같은 함수로 다시 셈한 것과 같고,
+# 줄이 없는 계통의 이름을 쓰는 노선·구간·계통이 그날 모든 칸에서 기호 하나를 달고 있지 않다(뒤의 것은 셈을 쓰지 않고 결과 표에서 따로 센다)
+_mq254='select {},route_id,from_node,to_node,valid_from,valid_to,code,shape,emblem,src from {}'
+_lm254=m.execute(_mq254.format('line_id','line_mark')).fetchall();_sm254=m.execute(_mq254.format('service_id','service_mark')).fetchall()
+_got254=[x_ for x_ in _sm254 if x_[9].startswith('이름 「')];_own254=[x_ for x_ in _sm254 if not x_[9].startswith('이름 「')]
+a_={x_[:1]+x_[4:] for x_ in _got254};b_={x_[:6]+(f'이름 「{x_[6]}」의 기호: '+x_[7][9],) for x_ in _tb280.marks_by_name(_lm254,_own254)}
+rows=[(x_[0],J('service',x_[0]),x_[3],x_[1],'DB에만') for x_ in a_-b_]+[(x_[0],J('service',x_[0]),x_[3],x_[1],'셈에만') for x_ in b_-a_]
+_pm254=collections.defaultdict(list)
+for t_,v_ in (('line',_lm254),('service',_own254)):
+    for x_ in v_:_pm254[t_,x_[0]].append((lohi(x_[4])[0] if x_[4] else '0000',lohi(x_[5])[0],x_[1] and {(x_[1],i_) for i_ in range(*_net280.span(*x_[1:4]))},x_[6],x_[8] or x_[7]))
+def _worn254(t_,i_,v_,d_):
+    """그 노선이나 계통이 그날 그 칸들에 단 기호들. 기호 없는 칸은 None"""
+    return {max(((x_[2] is not None,(x_[3],x_[4]) if x_[3] else None) for x_ in _pm254[t_,i_] if x_[0]<=d_<x_[1] and (x_[2] is None or k_ in x_[2])),key=lambda x_:x_[0],default=(0,None))[1] for k_ in v_}
+_has254={x_[0] for x_ in _sm254}
+for s_ in sorted({x_[1] for x_ in _nm280 if x_[0]=='service'}-_has254):
+    for d_ in sorted({max(x_[0],FLOOR) for x_ in _run280[s_]}|{x_[0] for v_ in _pm254.values() for x_ in v_ if x_[0]>=FLOOR}):
+        on_=set().union(*(v_ for lo_,hi_,v_ in _run280[s_] if lo_<=d_<hi_))
+        if not on_:continue
+        t_=_bare280('ja',_text280('service',s_,d_));near_={_net280.line[k_[0]] for k_ in on_};of_=[]
+        live_=lambda v_:{k_ for k_ in v_ if any(f_<=d_<u_ for f_,u_,_ in _tb280.cells.get(k_,()))} or v_
+        for l_ in near_:
+            if _text280('line',l_,d_)==t_ or ('official',l_,t_,None,None) in _nm280:of_.append(_worn254('line',l_,live_(_lc280[l_]),d_))
+        for x_ in _cf280['names']:
+            if x_['name']==t_ and x_['line'] in near_ and x_.get('use') is not False and (lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000')<=d_<(lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'):
+                v_={(x_['route'],i_) for i_ in range(*_net280.span(x_['route'],x_['from'],x_['to']))}
+                if v_&on_:of_.append(_worn254('line',x_['line'],live_(v_),d_))
+        for q_ in {x_[0] for x_ in _own254}-{s_}:
+            v_=set().union(*(w_ for lo_,hi_,w_ in _run280[q_] if lo_<=d_<hi_))
+            if v_&on_ and _bare280('ja',_text280('service',q_,d_))==t_:of_.append(_worn254('service',q_,v_,d_))
+        name_=set().union(*(x_ for x_ in of_ if x_!={None}))
+        if len(name_)==1 and None not in name_:rows.append((s_,J('service',s_),next(iter(name_))[0],d_,'이름의 기호가 하나인데 줄이 없음'));break
+put('K254d 기호 줄이 없는 계통이 제 이름의 기호를 받지 않았거나, 받은 줄이 규칙과 다름',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

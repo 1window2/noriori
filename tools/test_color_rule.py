@@ -90,6 +90,19 @@ eq(hue(table(two,[name('甲線',0,3,valid_from='2005-01-01',valid_to='2010-01-01
 eq(hue(table(two,[name('甲線',0,3)],called=[S('乙線（一–二）',None,'2008-01-01'),S('甲線（一–二）')])),[('s_fast','2008-01-01','ongoing',GREEN)],'계통이 그 이름을 쓰던 날에만')
 eq(hue(table([fact('line',RED),fact('service',BLUE,service='s_all')],called=[S('甲線（一–二）'),('service','s_all','甲線（一–三）',None,None)])),[('s_fast','2000-01-01','ongoing',BLUE)],'같은 이름을 쓰는 다른 계통의 색')
 far=net();far.over['R']=[x for x in far.over['R'] if x[2]=='s_fast'];eq(hue(ct.Table(far,dict(rows=[fact('line',RED),fact('service',BLUE,service='s_all')],names=[]),dict(rows=[]),'1950-01-01',called=[S('甲線（一–二）'),('service','s_all','甲線',None,None)])),[],'같은 이름이라도 함께 달리지 않으면 남의 색')
+# 기호도 같은 규칙이다: 제 줄이 없는 계통은 제 이름의 기호를 받는다
+mk=lambda i,c,*p,**k:(i,)+(p or (None,)*3)+(k.get('f'),k.get('u','ongoing'),c,None,c and 'm_'+c,'자료');K=lambda x,*p:('service','s_all',x)+(p or (None,None))
+def marks(lines,services=(),called=(),names=(),n=None):return [x[:4]+(x[5],) for x in ct.Table(n or net(),dict(rows=[],names=list(names)),dict(rows=[]),'1950-01-01',called=called).marks_by_name(lines,list(services)) if x[0]=='s_fast']
+lone=[S('L線（一–二）'),L('L線')]
+eq(marks([mk('L','X')],called=lone),[('s_fast',None,'ongoing','X','m_X')],'노선의 이름을 쓰는 계통의 기호')
+eq(marks([mk('L','X',f='[2015-01-01..2015-02-01]',u='2018-01-01')],called=lone),[('s_fast','[2015-01-01..2015-02-01]','2018-01-01','X','m_X')],'기간은 받은 줄의 글 그대로')
+eq([marks(v,called=lone) for v in ([mk('L','X'),mk('L',None,'R','n0','n2')],[mk('L','X'),mk('L','Y','R','n0','n2')],[mk('L',None)],[])],[[]]*4,'기호 없는 구간이 있거나 기호가 둘이거나 없음')
+eq(marks([mk('L','X')],[mk('s_fast','Z',u='1990-01-01')],lone),[],'제 줄이 있으면 옛 줄이라도 그것만')
+eq(marks([mk('L','X')],called=[S('乙線（一–二）'),L('L線')]),[],'이름이 다름')
+eq(marks([mk('L','X','R','n0','n3')],called=[S('甲線（一–二）')],names=[name('甲線',0,3,valid_from='2005-01-01',valid_to='2010-01-01')]),[('s_fast','2005-01-01','2010-01-01','X','m_X')],'구간의 이름, 그 이름을 쓰는 날에만')
+eq(marks([],[mk('s_all','X')],[S('甲線（一–二）'),K('甲線（一–三）')])[0][3:],('X','m_X'),'같은 이름을 쓰는 다른 계통의 기호')
+eq(marks([],[mk('s_all','X','R','n0','n3')],[S('甲線（一–二）'),K('甲線（一–三）')]),[],'그 계통의 구간에만 붙은 기호')
+eq(marks([],[mk('s_all','X')],[S('甲線（一–二）'),K('甲線')],n=far),[],'같은 이름이라도 함께 달리지 않으면 남의 기호')
 # 찾아보지 않은 노선과 회사: 다니는 노선은 기준일로 가른다. 못 찾았다는 줄이 있으면 찾아본 것이다
 no_facts=dict(rows=[],names=[]);nobody=dict(rows=[],not_found=[]);grey=[('R','n0','n6','0000-01-01','9999-12-31')]
 eq(ct.unsearched(net(),grey,no_facts,nobody,DAY),(['L'],[],['A','B']),'줄이 없는 현행 노선')

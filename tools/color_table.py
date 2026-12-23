@@ -84,6 +84,39 @@ def _merge(parts):
 def _full(parts):
     """빈 때를 메운다: 앞은 처음부터, 뒤는 끝까지, 사이는 앞의 값이 이어진 것으로. 노선이 없던 날을 물어도 가장 가까운 색이 나온다"""
     return [(START if k==0 else p[0],FAR if k+1==len(parts) else parts[k+1][0],p[2]) for k,p in enumerate(parts)]
+def ends(t):return FAR if t in(None,'ongoing') else lohi(t)[0]
+class Hues:
+    """이름에서 색을 받을 때 보는 것: 칸의 노선 색과 다른 계통의 제 색. 값은 (색, 갈래, 시작을 아는가, 자료 열쇠)"""
+    def __init__(self,table):self.rule=table.rule;self.of=table.cells;self.own=set(self.rule.services);self.full={}
+    def cell(self,k,day):
+        if k not in self.full:self.full[k]=_full(self.of[k])
+        return next(p[2] for p in self.full[k] if p[0]<=day<p[1])
+    def cells(self,v):return v
+    def cuts(self,cells):return set()
+    def days(self,service):return {d for q in self.rule.services[service] for d in(q.lo,q.hi) if d}
+    def service(self,service,day):
+        v=self.rule.of_service(service,day)
+        return [] if not v else [(v[0],'tied',1,('fact',-1))] if v[0]=='tied' else [(v[0],'line',int(v[1].lo is not None),('fact',v[1].id))]
+    def needed(self,v,here,day):return any(self.cell(q,day)[0]!=v[0] for q in here)      # 달리는 구간의 색이 이미 모두 그 색이면 줄이 없다
+class Marks:
+    """이름에서 기호를 받을 때 보는 것: 노선의 기호 줄과 다른 계통의 기호 줄. 값은 ((기호, 꼴, 그림), 갈래, 1, 줄 번호). 기호가 없는 칸의 갈래는 none이다"""
+    def __init__(self,net,lines,services):
+        self.net=net;self.rows=list(lines)+list(services);self.line=collections.defaultdict(list);self.svc=collections.defaultdict(list)
+        for i,x in enumerate(self.rows):
+            span=net.span(x[1],x[2],x[3]) if x[1] else None
+            (self.line if i<len(lines) else self.svc)[x[0]].append((lohi(x[4])[0] if x[4] else START,ends(x[5]),x[1],span,i))
+        self.own=set(self.svc)
+    def _value(self,i):x=self.rows[i];return (tuple(x[6:9]),'line' if x[6] else 'none',1,i)
+    def cell(self,k,day):
+        v=[(q[2] is not None,q[4]) for q in self.line[self.net.line[k[0]]] if q[0]<=day<q[1] and (q[2] is None or q[2]==k[0] and q[3] and q[3][0]<=k[1]<q[3][1])]
+        return self._value(max(v)[1]) if v else ((None,)*3,'none',1,-1)
+    def cells(self,v):return [] if all(x[1]=='none' for x in v) else v      # 기호가 한 칸에도 없으면 이 노선은 그 이름의 기호를 말하지 않는다
+    def cuts(self,cells):return {d for l in {self.net.line[r] for r,_ in cells} for q in self.line[l] for d in q[:2]}
+    def days(self,service):return {d for q in self.svc[service] for d in q[:2]}
+    def service(self,service,day):
+        v=[q for q in self.svc[service] if q[0]<=day<q[1]]
+        return [self._value(q[4]) for q in v]+([((None,)*3,'none',1,-1)] if v and all(q[2] for q in v) else [])
+    def needed(self,v,here,day):return True
 def unsearched(net,grey,facts,company,day):
     """색을 아직 찾아보지 않은 곳: (day에 다니는 노선, 끝난 노선, 회색 구간을 운영했는데 회사 색을 찾아보지 않은 회사).
     찾아본 노선은 사실 표에 줄이 있다(못 찾았으면 not_found). grey: 회색 결과 줄 (계통, 첫 노드, 끝 노드, 시작, 끝)"""
@@ -211,12 +244,26 @@ class Table:
                 if v is None:continue
                 if v[0]=='tied':self.tied.append((s,None,None,None,a)+tuple(v[1]));continue
                 o.append((s,None if a==START else a,'ongoing' if b==FAR else b,v[0],int(v[1].lo is not None),self.rows[v[1].id]['src']))
-        for s in sorted(set(self.net.editions)-set(self.rule.services)):o+=self._by_name(s)
+        hues=Hues(self)
+        for s in sorted(set(self.net.editions)-hues.own):
+            # 자료 줄이 달라도 글이 같으면 한 줄로 잇는다
+            for a,b,v in _merge([(a,b,(h,known,f'이름 「{t}」의 제 색: '+self.source(key))) for a,b,t,(h,_,known,key) in self._by_name(s,hues)]):
+                o.append((s,None if a==self.floor else a,'ongoing' if b==FAR else b)+v)
         return sorted(o,key=lambda x:(x[0],x[1] or ''))
-    def _by_name(self,s):
-        """제 색 줄이 없는 계통이 제 이름(양 끝의 괄호를 뺀 것)의 제 색을 쓰는 때(Rule.of_name). 그 이름의 노선·구간·계통은 이 계통이 실제로 그 위를 달리는 것만 본다:
-        이름만 같은 다른 회사의 색이 넘어오지 않는다. 달리는 구간의 노선 색이 이미 모두 그 색인 때에는 줄이 없다"""
-        net=self.net;rule=self.rule;called=self.called;eds=sorted(net.editions[s]);cells=collections.defaultdict(set)
+    def marks_by_name(self,lines,services):
+        """기호 줄이 없는 계통이 제 이름에서 받는 기호. 색과 같은 규칙이다. lines·services: (대상, 계통, 첫 노드, 끝 노드, 시작, 끝, 기호, 꼴, 그림) →
+        [(운행 계통, 시작, 끝, 기호, 꼴, 그림, 이름, 받은 줄)]. 시작과 끝은 받은 줄에 적힌 글 그대로다"""
+        look=Marks(self.net,lines,services);o=[]
+        for s in sorted(set(self.net.editions)-look.own):
+            first,last=min(x[0] for x in self.net.editions[s]),max(x[1] for x in self.net.editions[s])
+            for a,b,t,(v,_,_,key) in self._by_name(s,look):
+                if a>=last or b<=first:continue      # 계통이 다니기 전이나 끝난 뒤의 기호
+                x=look.rows[key];o.append((s,None if a==self.floor else x[4] if lohi(x[4])[0]==a else a,x[5] if ends(x[5])==b else b)+v+(t,x))
+        return o
+    def _by_name(self,s,look):
+        """제 줄이 없는 계통이 제 이름(양 끝의 괄호를 뺀 것)의 색이나 기호를 쓰는 때(Rule.of_name) → [(시작, 끝, 이름, 값)]. 그 이름의 노선·구간·계통은
+        이 계통이 실제로 그 위를 달리는 것만 본다: 이름만 같은 다른 회사의 것이 넘어오지 않는다. look: 색(Hues) 또는 기호(Marks)"""
+        net=self.net;called=self.called;eds=sorted(net.editions[s]);cells=collections.defaultdict(set)
         for r,v in net.over.items():
             for _,_,x,e,a,b in v:
                 if x==s:cells[e]|={(r,i) for i in range(a,b) if (r,i) in self.cells}
@@ -227,14 +274,12 @@ class Table:
         for t in called.texts('service',s):
             for kind,i in called.having[t]:
                 if kind=='line' and i in near:lenders.append((t,kind,i));days|=called.days(kind,i)
-                elif kind=='service' and i in rule.services:lenders.append((t,kind,i));days|=called.days(kind,i)|{d for q in rule.services[i] for d in(q.lo,q.hi) if d}|{d for x in net.editions[i] for d in x[:2]}
-            for (l,name),v in rule.names.items():
+                elif kind=='service' and i in look.own:lenders.append((t,kind,i));days|=called.days(kind,i)|look.days(i)|{d for x in net.editions[i] for d in x[:2]}
+            for (l,name),v in self.rule.names.items():
                 if name==t and l in near:
                     for x in v:lenders.append((t,'stretch_name',x));days|=set(x[3:])
         if not lenders:return []
-        days|={d for k in run.union(*(of[l] for l in near)) for p in self.cells[k] for d in p[:2]}
-        full={k:_full(self.cells[k]) for k in run.union(*(of[l] for l in near))}
-        at=lambda k,day:next(p[2] for p in full[k] if p[0]<=day<p[1])
+        every=run.union(*(of[l] for l in near));days|={d for k in every for p in self.cells[k] for d in p[:2]}|look.cuts(every)
         def alive(v,day):return [k for k in v if any(p[0]<=day<p[1] for p in self.cells[k])] or v
         days=sorted(d for d in {max(d,self.floor) for d in days} if d<FAR);out=[]
         for k,day in enumerate(days):
@@ -244,15 +289,14 @@ class Table:
             for name,kind,x in lenders:
                 if name!=t:continue
                 if kind=='service':
-                    if called.bears(kind,x,t,day) and any(lo<=day<hi and (r,i) in here for r,v in net.over.items() for lo,hi,o,_,a,b in v if o==x for i in range(a,b)) and (v:=rule.of_service(x,day)):
-                        shown.append((v[0],'tied',1,('fact',-1)) if v[0]=='tied' else (v[0],'line',int(v[1].lo is not None),('fact',v[1].id)))
+                    if called.bears(kind,x,t,day) and any(lo<=day<hi and (r,i) in here for r,v in net.over.items() for lo,hi,o,_,a,b in v if o==x for i in range(a,b)):shown+=look.service(x,day)
                     continue
                 if kind=='line':v=of[x] if called.bears(kind,x,t,day) else ()
-                else:v={(x[0],i) for i in range(x[1],x[2]) if (x[0],i) in full} if x[3]<=day<x[4] else ()
-                if here&set(v):shown+=[at(q,day) for q in alive(v,day)]
-            v=rule.of_name(sorted(set(shown),key=str))
-            out.append((day,days[k+1] if k+1<len(days) else FAR,(v[0],v[2],f'이름 「{t}」의 제 색: '+self.source(v[3])) if v and any(at(q,day)[0]!=v[0] for q in here) else None))
-        return [(s,None if a==self.floor else a,'ongoing' if b==FAR else b)+v for a,b,v in _merge(out) if v]
+                else:v={(x[0],i) for i in range(x[1],x[2]) if (x[0],i) in self.cells} if x[3]<=day<x[4] else ()
+                if here&set(v):shown+=look.cells([look.cell(q,day) for q in alive(v,day)])
+            v=self.rule.of_name(sorted(set(shown),key=str))
+            out.append((day,days[k+1] if k+1<len(days) else FAR,(t,v) if v and look.needed(v,here,day) else None))
+        return [(a,b)+v for a,b,v in _merge(out) if v]
     def _own(self):
         """노선 전체에 준 제 색. 색이 여럿인 노선의 작은 칩이 쓴다. 색이 하나인 노선에는 줄이 없다"""
         many=collections.defaultdict(set);o=[]

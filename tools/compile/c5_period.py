@@ -416,8 +416,8 @@ def _svlive(r_):
     lo_,_,_,hi_=per4(*r_[2]);a_,b_=_svspan[r_[0]];return a_<hi_ and lo_<b_
 _scout=[r_[0] for r_ in _sc if not _svlive(r_)];_sc=[r_ for r_ in _sc if _svlive(r_)]
 _no_overlap('service',_sc)
-t('service_mark',['service_id','route_id','from_node','to_node','valid_from','valid_to','code','shape','emblem','wide','src'],
-  [(o_,)+sec_+per_+(c_,s_,e_,w_,src_) for o_,sec_,per_,c_,s_,e_,w_,src_ in _sc])
+# 표는 c5_color.py가 쓴다: 기호 줄이 없는 계통이 제 이름의 기호를 받는 규칙이 색과 한 곳에 있다
+_service_marks=[(o_,)+sec_+per_+(c_,s_,e_,w_,src_) for o_,sec_,per_,c_,s_,e_,w_,src_ in _sc]
 # ---- 구간 찾는 말 (팩 스키마 7, DESIGN §2.7 「운행 계통」) ----
 # data/overrides/service_aliases.json에서 sections를 가진 행: 노선의 한 구간에 붙은 애칭. 계통이 아니라 찾는 말이라 대상 노선과 구간만 master에 두고 글은 이름 DB가 가진다
 _as=[];_asid={}

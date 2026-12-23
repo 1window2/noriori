@@ -108,7 +108,7 @@ class Rule:
         if len({q.color for q in v})>1:return 'tied',tuple(sorted({q.color for q in v}))
         return (v[0].color,v[0]) if v else None
     def of_name(self,shown):
-        """제 색 줄이 없는 운행 계통이 제 이름에서 받는 색. shown: 그 이름을 쓰는 노선·구간·다른 계통에 그날 나오는 색 전부 [(색, 갈래, 시작을 아는가, 자료 열쇠)].
+        """제 줄이 없는 운행 계통이 제 이름에서 받는 색(기호도 같다). shown: 그 이름을 쓰는 노선·구간·다른 계통에 그날 나오는 것 전부 [(색 또는 기호, 갈래, 시작을 아는가, 자료 열쇠)].
         모두 제 색(OWN)이고 정확히 하나일 때만 그 색이다. 한 구간이라도 색이 다르거나 문서의 색 칸·회사 색·회색이면 None(달리는 구간의 노선 색)"""
         if not shown or len({x[0] for x in shown})>1 or any(x[1] not in OWN for x in shown):return None
         return shown[0][0],'line',min(x[2] for x in shown),min(x[3] for x in shown)
