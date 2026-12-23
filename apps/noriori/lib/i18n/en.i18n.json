@@ -892,6 +892,8 @@
     "near": "Nearby",
     "operators": "By operator",
     "empty": "No sections left",
+    "noneRidden": "No lines ridden",
+    "noneStarted": "No lines in progress",
     "nearDenied": "Location unavailable. Turn it on in Settings",
     "nearNone": "No unridden sections within $km km",
     "nearAway": "$km km away",

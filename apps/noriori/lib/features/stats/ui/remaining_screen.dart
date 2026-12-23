@@ -65,8 +65,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final (message, action, open) = switch (failed) {
       LocationDeniedForever() => (t.nearDenied, t.openSettings, location.openAppSettings),
       LocationServiceOff() => (t.nearOff, t.openLocation, location.openLocationSettings),
-      LocationDenied() => (t.nearDenied, null, null),
-      _ => (t.empty, null, null),
+      _ => (t.nearDenied, null, null),
     };
     return Padding(
       padding: const EdgeInsets.all(32),
@@ -88,6 +87,16 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         ],
       ),
     );
+  }
+
+  /// 0건에서 「남은 구간 없음」은 다 탔다는 말로 읽힌다. 정말 다 탔을 때만 쓴다
+  String _emptyText(RemainingEmpty empty) {
+    final t = context.t.remaining;
+    return switch (empty) {
+      RemainingEmpty.noneRidden => t.noneRidden,
+      RemainingEmpty.allDone => t.empty,
+      RemainingEmpty.noneStarted => t.noneStarted,
+    };
   }
 
   void _showOnMap(String lineId) {
@@ -125,7 +134,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     switch (_view) {
       case _View.shortest:
         final rows = data.byShortest;
-        if (rows.isEmpty) return [center(t.empty)];
+        if (rows.isEmpty) return [center(_emptyText(data.empty))];
         // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다 (14회차)
         final book = ref.read(nameBookProvider);
         return [
@@ -161,7 +170,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
             _tile(nearby.names, section, trailing: t.nearAway(km: km.toStringAsFixed(km < 10 ? 1 : 0))),
         ];
       case _View.operators:
-        if (data.groups.isEmpty) return [center(t.empty)];
+        if (data.groups.isEmpty) return [center(_emptyText(data.empty))];
         final book = ref.read(nameBookProvider);
         return [
           for (final (operator, sections) in data.groups) ...[

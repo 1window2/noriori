@@ -88,6 +88,24 @@ List<RemainingSection> remainingAll(
         if (!line.score.complete) ...known[line.lineId] ?? sectionsOf(line.lineId),
     ];
 
+/// 남은 구간이 하나도 보이지 않는 까닭.
+enum RemainingEmpty {
+  /// 탄 노선이 없다.
+  noneRidden,
+
+  /// 지금 다니는 노선을 모두 다 탔다.
+  allDone,
+
+  /// 탄 노선은 있으나 타다 만 것이 없다(다 탄 노선이나 폐선만 탔다).
+  noneStarted,
+}
+
+/// [hits]는 탄 구간, [tree]는 지금 다니는 노선이다.
+RemainingEmpty remainingEmpty(BrowseTree tree, Map<int, String?> hits) {
+  if (hits.isEmpty) return RemainingEmpty.noneRidden;
+  return tree.mergedLines.every((line) => line.score.complete) ? RemainingEmpty.allDone : RemainingEmpty.noneStarted;
+}
+
 /// 남은 구간 화면이 보는 값. 탄 적 있는 노선만 든다.
 final class RemainingData {
   RemainingData({
@@ -96,6 +114,7 @@ final class RemainingData {
     required this.names,
     this.lines = const [],
     this.strips = const {},
+    this.empty = RemainingEmpty.noneStarted,
   });
 
   /// 탄 적 있는 노선의 남은 구간. 구간의 회사별로 묶었고 그 회사 몫이 조금 남은 노선이 먼저다.
@@ -110,6 +129,9 @@ final class RemainingData {
 
   /// 노선의 위치 띠. 통계 홈의 곧 완주와 같은 띠다.
   final Map<String, LineStrip> strips;
+
+  /// 보일 구간이 없을 때의 까닭.
+  final RemainingEmpty empty;
 
   /// 회사를 가리지 않고 조금 남은 노선부터. 노선마다 한 번이고 그 노선의 구간이 아래에 든다.
   late final List<(BrowseLine, List<RemainingSection>)> byShortest = [
@@ -155,6 +177,7 @@ final remainingProvider = FutureProvider.autoDispose<RemainingData>((ref) async 
     groups: groups,
     byLine: byLine,
     lines: lines,
+    empty: remainingEmpty(tree, await ref.watch(unitHitsProvider.future)),
     strips: {for (final line in lines) line.lineId: lineStrip(network, line)},
     names: await ref.watch(packReaderProvider).nodeNames(ends),
   );

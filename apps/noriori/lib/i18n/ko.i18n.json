@@ -855,6 +855,8 @@
     "near": "가까운 곳",
     "operators": "회사별",
     "empty": "남은 구간 없음",
+    "noneRidden": "탄 노선 없음",
+    "noneStarted": "타는 중인 노선 없음",
     "nearDenied": "위치 사용 불가 · 설정에서 권한 허용 필요",
     "nearNone": "$km km 안에 남은 구간 없음",
     "nearAway": "$km km",

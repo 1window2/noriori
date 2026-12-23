@@ -1012,6 +1012,8 @@ class _Translations$remaining$ja implements Translations$remaining$ko {
 	@override String get near => '近く';
 	@override String get operators => '事業者別';
 	@override String get empty => '未乗区間なし';
+	@override String get noneRidden => '乗った路線なし';
+	@override String get noneStarted => '途中の路線なし';
 	@override String get nearDenied => '位置情報を利用不可・設定で許可が必要';
 	@override String nearNone({required Object km}) => '${km} km以内に未乗区間なし';
 	@override String nearAway({required Object km}) => '${km} km';
@@ -2376,6 +2378,8 @@ extension on TranslationsJa {
 			'remaining.near' => '近く',
 			'remaining.operators' => '事業者別',
 			'remaining.empty' => '未乗区間なし',
+			'remaining.noneRidden' => '乗った路線なし',
+			'remaining.noneStarted' => '途中の路線なし',
 			'remaining.nearDenied' => '位置情報を利用不可・設定で許可が必要',
 			'remaining.nearNone' => ({required Object km}) => '${km} km以内に未乗区間なし',
 			'remaining.nearAway' => ({required Object km}) => '${km} km',

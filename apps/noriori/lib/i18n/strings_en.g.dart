@@ -1049,6 +1049,8 @@ class _Translations$remaining$en implements Translations$remaining$ko {
 	@override String get near => 'Nearby';
 	@override String get operators => 'By operator';
 	@override String get empty => 'No sections left';
+	@override String get noneRidden => 'No lines ridden';
+	@override String get noneStarted => 'No lines in progress';
 	@override String get nearDenied => 'Location unavailable. Turn it on in Settings';
 	@override String nearNone({required Object km}) => 'No unridden sections within ${km} km';
 	@override String nearAway({required Object km}) => '${km} km away';
@@ -2425,6 +2427,8 @@ extension on TranslationsEn {
 			'remaining.near' => 'Nearby',
 			'remaining.operators' => 'By operator',
 			'remaining.empty' => 'No sections left',
+			'remaining.noneRidden' => 'No lines ridden',
+			'remaining.noneStarted' => 'No lines in progress',
 			'remaining.nearDenied' => 'Location unavailable. Turn it on in Settings',
 			'remaining.nearNone' => ({required Object km}) => 'No unridden sections within ${km} km',
 			'remaining.nearAway' => ({required Object km}) => '${km} km away',

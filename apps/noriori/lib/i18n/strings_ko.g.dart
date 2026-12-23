@@ -2183,6 +2183,12 @@ class Translations$remaining$ko {
 	/// ko: '남은 구간 없음'
 	String get empty => '남은 구간 없음';
 
+	/// ko: '탄 노선 없음'
+	String get noneRidden => '탄 노선 없음';
+
+	/// ko: '타는 중인 노선 없음'
+	String get noneStarted => '타는 중인 노선 없음';
+
 	/// ko: '위치 사용 불가 · 설정에서 권한 허용 필요'
 	String get nearDenied => '위치 사용 불가 · 설정에서 권한 허용 필요';
 
@@ -4187,6 +4193,8 @@ extension on Translations {
 			'remaining.near' => '가까운 곳',
 			'remaining.operators' => '회사별',
 			'remaining.empty' => '남은 구간 없음',
+			'remaining.noneRidden' => '탄 노선 없음',
+			'remaining.noneStarted' => '타는 중인 노선 없음',
 			'remaining.nearDenied' => '위치 사용 불가 · 설정에서 권한 허용 필요',
 			'remaining.nearNone' => ({required Object km}) => '${km} km 안에 남은 구간 없음',
 			'remaining.nearAway' => ({required Object km}) => '${km} km',

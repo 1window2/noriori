@@ -855,6 +855,8 @@
     "near": "近く",
     "operators": "事業者別",
     "empty": "未乗区間なし",
+    "noneRidden": "乗った路線なし",
+    "noneStarted": "途中の路線なし",
     "nearDenied": "位置情報を利用不可・設定で許可が必要",
     "nearNone": "$km km以内に未乗区間なし",
     "nearAway": "$km km",
