@@ -71,7 +71,7 @@ M=[
  ('이미 탄 구간은 새 구간이 아님',CORE+'score/ride_preview.dart',"if (unit != null && unit.normal && !hits.containsKey(unit.n)) fresh[unit.n] = unit;","if (unit != null) fresh[unit.n] = unit;"),
  ('현 경계는 나눠 셈',CORE+'score/pref_scores.dart',"den[pref] = (den[pref] ?? 0) + meters;","den[pref] = (den[pref] ?? 0) + unit.meters;"),
  ('곧 완주에 다 탄 노선 없음',CORE+'score/browse_tree.dart',"if (!line.outside && line.score.started && !line.score.complete) line,","if (!line.outside && line.score.started) line,"),
- ('순환 방향은 파일 거리로',CORE+'importing/csv_import.dart',"final ring = route.closed && row.meters != null;","final ring = route.closed && row.meters == null;"),
+ ('순환 방향은 파일 거리로',CORE+'importing/csv_import.dart',"final ring = route.closed && (around || row.meters != null);","final ring = route.closed && (around || row.meters == null);"),
  ('가져온 끝은 통과',CORE+'importing/csv_import.dart',"    fromAlighted: alighted,\n    toAlighted: alighted,\n    importSource","    importSource"),
  ('지운 기록은 저절로 안 살아남',CORE+'importing/csv_import.dart',"true => ImportState.deleted,","true => ImportState.fresh,"),
  ('같은 행은 따로 센다',CORE+'importing/csv_import.dart',"final occurrence = seen[key] = (seen[key] ?? 0) + 1;","final occurrence = seen[key] = 1;"),
