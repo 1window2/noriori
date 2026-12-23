@@ -216,7 +216,7 @@ M=[
  ('가장 빠른 길: 같은 노선의 계통 바꿈은 환승이 아님',CORE+'network/journey_finder.dart',"timed && seated(before, onto) ? 0 : change","change"),
  ('가장 빠른 길: 환승이 더 많은 길이 다른 길의 갈아타기를 가리지 않음',CORE+'network/journey_finder.dart',"left[(step.changes * layers + layer) *","left[layer *"),
  ('가장 빠른 길: 서지 않고 지나는 자리는 환승이 아님',CORE+'network/journey_finder.dart'," || !rules.stands(before) || !rules.stands(onto));",");"),
- ('운행계통의 이음은 그 열차가 다니는 쪽만',CORE+'network/journey_boundary.dart',"  return nodes.length < 2 ? null : nodes.toSet();","  return null;"),
+ ('운행계통의 이음은 그 열차가 다니는 쪽만',CORE+'network/journey_boundary.dart',"nodes.length < 2 ? null : nodes.toSet();","nodes.length < 2 ? null : null;"),
  ('운행계통의 이음: 찾기는 온 쪽을 봄',CORE+'network/journey_finder.dart',"around(from).where((node) => runs(part, node))","around(from)"),
  ('운행계통의 이음: 찾기는 가는 쪽을 봄',CORE+'network/journey_finder.dart',"[for (final hop in onto.hops) if (runs(next, hop.to.node)) hop]","[...onto.hops]"),
  ('같은 역을 두 번 지나는 줄기면 다음 줄기',CORE+'network/journey_choices.dart',"    for (final way in [again.first, again.second].nonNulls) {","    for (final way in const <_Way>[]) {"),

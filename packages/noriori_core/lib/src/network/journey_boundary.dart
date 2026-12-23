@@ -250,9 +250,16 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
 /// 막지 않는다. 경계 판정과 길찾기의 그날 망이 모두 이것으로 쪽을 본다.
 Set<String>? serviceSide(Network net, NetServicePart part, DateSpan? day) {
   if (part.from == part.to) return null;
+  final kept = _partSides[part];
+  if (kept != null && identical(kept.net, net) && kept.day == day) return kept.nodes;
   final nodes = RouteResolver(net).record(part.routeId, part.from, part.to, date: day).nodes;
-  return nodes.length < 2 ? null : nodes.toSet();
+  final side = nodes.length < 2 ? null : nodes.toSet();
+  _partSides[part] = (net: net, day: day, nodes: side);
+  return side;
 }
+
+/// 부분마다 마지막에 펼친 답([_paths]와 같은 까닭).
+final _partSides = Expando<({Network net, DateSpan? day, Set<String>? nodes})>('service sides');
 
 /// 두 끝뿐인 길이 정말 이웃한 두 역인가(펼치지 못해 두 끝만 남은 것과 가름).
 bool _adjacent(Network net, String route, List<String> path, DateSpan? day) =>
@@ -260,9 +267,16 @@ bool _adjacent(Network net, String route, List<String> path, DateSpan? day) =>
 
 /// 구간이 지나는 노드. 펼치지 못하면 두 끝만이다.
 List<String> _path(Network net, JourneyLeg leg, DateSpan? day) {
+  final kept = _paths[leg];
+  if (kept != null && identical(kept.net, net) && kept.day == day) return kept.nodes;
   final nodes = RouteResolver(net).record(leg.routeId, leg.from, leg.to, date: day, direction: leg.direction).nodes;
-  return nodes.length >= 2 ? nodes : [leg.from, leg.to];
+  final path = nodes.length >= 2 ? nodes : [leg.from, leg.to];
+  _paths[leg] = (net: net, day: day, nodes: path);
+  return path;
 }
+
+/// 구간마다 마지막에 펼친 답. 길 하나를 견주고 고르는 동안 같은 구간을 앞뒤 경계에서 여러 번 묻는다.
+final _paths = Expando<({Network net, DateSpan? day, List<String> nodes})>('leg paths');
 
 /// 경계 앞뒤 열차의 계통 순서 방향(`seq_up`·`seq_down`). 정차 판정(한 방향 정차)이 쓴다. 모르면 null이다.
 ({String? arrive, String? depart}) _stopWays(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
