@@ -64,7 +64,10 @@ List<RideSummary> _legSummaries(RideInterpreter interpreter, Ride ride) {
   final legs = ride.legs;
   if (legs.isEmpty) return const [];
   final derived = interpretRideIsolated(interpreter, ride);
-  final found = {for (final leg in derived.legs) leg.seq: leg};
+  // 그날 노선이 바뀌는 구간은 해석이 여럿으로 나뉜다. 구간마다 제 첫 해석을 본다
+  final split = legs.length > 1 && derived.legs.length > legs.length ? interpreter.expansions(ride) : null;
+  LegDerived? found(int i) =>
+      derived.legs.elementAtOrNull(split == null ? i : split.take(i).fold(0, (sum, expansion) => sum + expansion.legs.length));
   return [
     for (final (i, leg) in legs.indexed)
       RideSummary(
@@ -73,8 +76,8 @@ List<RideSummary> _legSummaries(RideInterpreter interpreter, Ride ride) {
         lineLabel: leg.lineLabel,
         fromLabel: legs.first.fromLabel,
         toLabel: legs.last.toLabel,
-        lineId: (found[i]?.lineId ?? leg.lineId).value,
-        shownLineId: found[i]?.shownLineId?.value,
+        lineId: (found(i)?.lineId ?? leg.lineId).value,
+        shownLineId: found(i)?.shownLineId?.value,
         fromNode: i == 0 ? legs.first.fromNode.value : null,
         toNode: i == 0 ? legs.last.toNode.value : null,
         date: derived.date,

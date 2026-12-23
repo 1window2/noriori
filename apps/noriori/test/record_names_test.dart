@@ -66,16 +66,46 @@ void main() {
             dateInput: date,
           );
 
+      RideLeg leg(int seq, String lineId, String routeId, String from, String to) => RideLeg(
+            seq: seq,
+            lineId: LineId(lineId),
+            routeId: RouteId(routeId),
+            fromNode: NodeId(from),
+            toNode: NodeId(to),
+            lineLabel: old,
+            fromLabel: old,
+            toLabel: old,
+          );
+      Ride rideOf(String id, List<RideLeg> legs, {String? date}) => Ride(
+            rideId: RideId(id),
+            legs: legs,
+            dateInput: date,
+            datasetVersion: rig.session.pack.edition,
+            createdAt: 1,
+            updatedAt: 1,
+            deviceId: 'd',
+          );
+
+      final split = [
+        leg(0, 'l_ekimae_line', 'r_ekimae_line', 'n_kochi_ekimae', 'n_harimayabashi'),
+        leg(1, 'l_sambashi_line', 'r_sambashi_line', 'n_harimayabashi', 'n_sambashi_dori_5_chome'),
+      ];
       // 이름이 바뀐 노선을 옛 날짜로 탄 기록도 넣는다
       final renamed = rig.book.lineRows.keys.firstWhere((id) => network.routes.values.any((r) => r.lineId == id));
       final rides = [
         ride('r1', network.routes.values.first.lineId, date: '2024-05-01'),
         ride('r2', renamed),
         ride('r3', renamed, date: '2020-01-01'),
+        // 두 노선에 걸친 한 기록. 내린 역은 끝 구간의 것이다
+        rideOf('split', split, date: '2020-05-05'),
+        // 그날은 다른 노선에 속한 구간. 화면 노선은 会津線이다
+        rideOf('member', [leg(0, 'l_tadami_line', 'r_tadami_line', 'n_aizu_wakamatsu', 'n_aizu_bange')], date: '1960-05-05'),
       ];
+      // 나눈 구간을 따로 탄 기록. 이름을 견줄 답이다
+      final halves = [for (final (i, part) in split.indexed) rideOf('half$i', [leg(0, part.lineId.value, part.routeId.value, part.fromNode.value, part.toNode.value)], date: '2020-05-05')];
       final node = rides.first.legs.first.fromNode.value;
       final visits = [visit('v1', node, date: '2024-05-01'), visit('v2', node), visit('v3', 'n_not_in_this_pack')];
-      await rig.session.records.apply(Change(before: const [], after: [...rides, ...visits]));
+      await rig.session.records.apply(Change(before: const [], after: [...rides, ...halves, ...visits]));
 
       rig.book = await PackReader(rig.session.db, languages: nameLanguages(locale)).nameBook();
       final container = ProviderContainer(overrides: [
@@ -99,13 +129,21 @@ void main() {
       final list = {for (final row in await container.read(rideSummariesProvider.future)) row.rideId.value: row};
 
       ({List<String> lines, String from, String to}) of(String id) =>
-          (lines: [list[id]!.lineLabel], from: list[id]!.fromLabel, to: list[id]!.toLabel);
+          (
+            lines: id == 'split' ? [for (final half in halves) list[half.id]!.lineLabel] : [list[id]!.lineLabel],
+            from: list[id]!.fromLabel,
+            to: list[id]!.toLabel,
+          );
       void same(RecordName? name, String id) {
         expect(name?.lines, of(id).lines);
         expect((name?.from, name?.to), (of(id).from, of(id).to));
         expect([...name!.lines, name.from, name.to], everyElement(isNot(old)));
       }
 
+      expect(of('split').lines.toSet(), hasLength(2));
+      expect(of('split').to, list['half1']!.toLabel);
+      expect(of('split').to, isNot(list['half0']!.toLabel));
+      expect((list['member']!.lineId, list['member']!.shownLineId), ('l_tadami_line', 'l_aizu_line'));
       same((await container.read(duplicateNamesProvider.future))['r1'], 'r1');
       // 역 방문: 그날의 역 이름. 판에 없는 역만 저장된 이름표다
       final shown = {for (final row in await container.read(visitsProvider.future)) row.visitId.value: row.label};
@@ -115,19 +153,39 @@ void main() {
 
       await container.read(deletedCommandsProvider).deleteAll(rides);
       final trash = await rig.session.records.deletedRides();
-      expect(trash, hasLength(3));
+      expect(trash, hasLength(rides.length));
       final names = await container.read(recordNamesProvider)([...trash, ...visits]);
       for (final (i, ride) in trash.indexed) {
         same(names[i], ride.id);
       }
-      expect([for (final name in names.skip(3)) name.from], [shown['v1'], shown['v2'], old]);
+      expect([for (final name in names.skip(rides.length)) name.from], [shown['v1'], shown['v2'], old]);
       container.invalidate(deletedRecordsProvider);
       final deleted = await container.read(deletedNamesProvider.future);
       for (final ride in trash) {
         same(deleted[ride.id], ride.id);
       }
+      // 앞 구간의 그날 노선이 둘이어도 뒤 구간은 제 노선이다. 판에 없는 내린 역은 끝 구간의 저장된 이름표다
+      final (from, to) = (network.routes['r_yamada_line']!.fromNode, network.routes['r_yamada_line']!.toNode);
+      final crossed = rideOf('crossed', [leg(0, 'l_yamada_line', 'r_yamada_line', from, to), split.last], date: '2026-10-01');
+      final away = rideOf('away', [
+        split.first,
+        const RideLeg(
+          seq: 1,
+          lineId: LineId('l_sambashi_line'),
+          routeId: RouteId('r_sambashi_line'),
+          fromNode: NodeId('n_harimayabashi'),
+          toNode: NodeId('n_not_in_this_pack'),
+          lineLabel: old,
+          fromLabel: old,
+          toLabel: '끝 이름표',
+        ),
+      ], date: '2020-05-05');
+      final [crossing, going] = await container.read(recordNamesProvider)([crossed, away]);
+      expect(RideInterpreter(network).ride(crossed).legs, hasLength(3));
+      expect(crossing.lines.last, list['half1']!.lineLabel);
+      expect(going.to, '끝 이름표');
       // 저장된 이름표는 그대로다
-      expect([for (final ride in trash) ride.legs.single.lineLabel], everyElement(old));
+      expect([for (final ride in trash) for (final leg in ride.legs) leg.lineLabel], everyElement(old));
     });
   }
 }
