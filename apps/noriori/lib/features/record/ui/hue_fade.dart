@@ -4,7 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart' show HueSpan;
 
-import 'line_mark.dart' show colorOfHex;
+import '../../../app/theme/tokens.dart';
+import 'line_mark.dart' show colorOfHex, lineEdgeFor;
 
 // 한 구간 안에서 노선 색이 바뀌는 띠 (紀勢本線 가운데 きのくに線, docs/rules/line-colour.md 「화면」). 갈아타지 않고 지나가는 자리라 틈·금·점이 없고
 // 색만 짧게 넘어간다. 후보·상세 머리 띠, 경로 그림의 막대, 미니 그림이 같은 계산을 쓴다.
@@ -16,6 +17,16 @@ typedef HueBand = ({int weight, Color color});
 
 /// 표시 자료의 색 토막을 칠할 토막으로. 색이 없는 토막은 [neutral]이다.
 List<HueBand> hueBands(Iterable<HueSpan> hues, Color neutral) => [for (final h in hues) (weight: h.meters, color: colorOfHex(h.color) ?? neutral)];
+
+/// 테두리를 두를 토막의 테두리 색([lineEdgeFor]). 그런 토막이 없으면 null이고, 다른 토막은 제 색이라 테두리가 보이지 않는다.
+List<HueBand>? hueEdges(List<HueBand> hues, AppTokens tokens) {
+  final edges = [for (final h in hues) lineEdgeFor(h.color, tokens)];
+  if (edges.every((edge) => edge == null)) return null;
+  return [for (final (i, h) in hues.indexed) (weight: h.weight, color: edges[i] ?? h.color)];
+}
+
+/// 테두리의 굵기(칩과 같다).
+const hueEdge = 1.0;
 
 /// 색이 넘어가는 폭.
 const hueFade = 8.0;

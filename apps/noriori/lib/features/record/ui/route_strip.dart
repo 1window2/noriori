@@ -68,9 +68,26 @@ class _StripPainter extends CustomPainter {
     for (var i = 0; i < n; i++) {
       starts.add(x);
       final piece = pieces[i];
-      canvas.drawRect(Rect.fromLTWH(x, 0, widths[i] + (i + 1 < n && cutAt(i) == StripCut.through ? 0.5 : 0), height),
-          // 35%는 까닭이 기록에 없다
-          huePaint(piece.hues, Offset(x, 0), Offset(x + widths[i], 0), alpha: piece.strong ? 1 : 0.35));
+      final box = Rect.fromLTWH(x, 0, widths[i] + (i + 1 < n && cutAt(i) == StripCut.through ? 0.5 : 0), height);
+      // 35%는 까닭이 기록에 없다
+      final alpha = piece.strong ? 1.0 : 0.35;
+      Paint paint(List<HueBand> hues, double alpha) => huePaint(hues, Offset(x, 0), Offset(x + widths[i], 0), alpha: alpha);
+      if (hueEdges(piece.hues, tokens) case final edges?) {
+        // 테두리와 채움이 겹치므로 한 겹으로 그린 뒤 함께 흐린다
+        canvas
+          ..saveLayer(box, Paint()..color = Color.fromRGBO(0, 0, 0, alpha))
+          ..drawRect(box, paint(edges, 1))
+          ..drawRRect(
+              RRect.fromRectAndCorners(box.deflate(hueEdge),
+                  topLeft: Radius.circular(i == 0 ? 2 : 0),
+                  bottomLeft: Radius.circular(i == 0 ? 2 : 0),
+                  topRight: Radius.circular(i == n - 1 ? 2 : 0),
+                  bottomRight: Radius.circular(i == n - 1 ? 2 : 0)),
+              paint(piece.hues, 1))
+          ..restore();
+      } else {
+        canvas.drawRect(box, paint(piece.hues, alpha));
+      }
       x += widths[i];
       if (i + 1 < n && cutAt(i) != StripCut.through) x += gap;
     }

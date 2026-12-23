@@ -351,15 +351,24 @@ class _BarPainter extends CustomPainter {
     final bounds = bar.path.getBounds();
     final whole = Offset.zero & size;
     if (gaps.isNotEmpty) canvas.saveLayer(whole.inflate(20), Paint());
-    if (bar.lead case final lead?) canvas.drawPath(lead, stroke(Paint()..color = hues.last.last.color));
+    if (bar.lead case final lead?) {
+      final color = hues.last.last.color;
+      final edge = lineEdgeFor(color, tokens);
+      canvas.drawPath(lead, stroke(Paint()..color = edge ?? color));
+      if (edge != null) canvas.drawPath(lead, stroke(Paint()..color = color)..strokeWidth = width - 2 * hueEdge);
+    }
     for (final (i, run) in hues.indexed) {
       final top = i == 0 ? bounds.top + inset : bar.cuts[i - 1];
       final bottom = i == hues.length - 1 ? bounds.bottom - (bar.lead == null ? inset : 0) : bar.cuts[i];
+      final edges = hueEdges(run, tokens);
       canvas
         ..save()
         ..clipRect(Rect.fromLTRB(-20, i == 0 ? -20 : bar.cuts[i - 1], size.width + 20, i == hues.length - 1 ? size.height + 20 : bar.cuts[i]))
-        ..drawPath(bar.path, stroke(huePaint(run, Offset(0, top), Offset(0, bottom), fade: 2 * hueFade)))
-        ..restore();
+        ..drawPath(bar.path, stroke(huePaint(edges ?? run, Offset(0, top), Offset(0, bottom), fade: 2 * hueFade)));
+      if (edges != null) {
+        canvas.drawPath(bar.path, stroke(huePaint(run, Offset(0, top), Offset(0, bottom), fade: 2 * hueFade))..strokeWidth = width - 2 * hueEdge);
+      }
+      canvas.restore();
     }
     for (final gap in gaps) {
       canvas
@@ -1310,14 +1319,21 @@ class _MiniPainter extends CustomPainter {
       for (final (i, piece) in list.indexed) {
         final from = i == 0 ? 0.0 : cuts[i - 1];
         final to = i == list.length - 1 ? metric.length : cuts[i];
-        void draw(double a, double b, Color color, StrokeCap cap) => canvas.drawPath(
+        void line(double a, double b, Color color, StrokeCap cap, double width) => canvas.drawPath(
               metric.extractPath(a, b),
               Paint()
                 ..style = PaintingStyle.stroke
-                ..strokeWidth = 2 + 2.5 * lit
+                ..strokeWidth = width
                 ..strokeCap = cap
                 ..color = color.withValues(alpha: lit),
             );
+        void draw(double a, double b, Color color, StrokeCap cap) {
+          final width = 2 + 2.5 * lit;
+          final edge = lineEdgeFor(color, tokens);
+          line(a, b, edge ?? color, cap, width);
+          if (edge != null) line(a, b, color, cap, width - 2 * hueEdge);
+        }
+
         if (piece.hues.length == 1) {
           draw(from, to, piece.hues.single.color, StrokeCap.round);
           continue;

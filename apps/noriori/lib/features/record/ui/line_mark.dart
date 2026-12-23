@@ -46,6 +46,33 @@ Color? edgeFor(Color fill, AppTokens tokens) {
   return tokens.text;
 }
 
+/// 노선을 그리는 선이 바탕과 거의 같다고 보는 색 거리(CIE76). 팩의 노선 색 426개를 어두운 바탕 #232830과 견주면 4개만 14.3 이하이고
+/// (232927 7.1 · 231F20 7.3 · 44403F 13.6 · 003149 14.3) 그다음이 26.3이라, 그 빈 사이의 가운데다. 운행
+/// 계통의 제 색도 15.5(옛 노면전차의 검정 계열)와 22.1 사이가 비어 있어 같은 값으로 갈린다.
+const lineEdgeDistance = 20.0;
+
+/// 노선을 그리는 선(띠·경로 그림·미니 그림)의 테두리. 어두운 화면에서 바탕([AppTokens.paper])과 거의 같은 색에만 두르고 색은 칩과 같다
+/// ([edgeFor]). 다른 짙은 색은 테두리 없이도 잘 보인다(사용자 결정 2026-12-23). 밝은 화면에는 두르지 않는다.
+Color? lineEdgeFor(Color line, AppTokens tokens) =>
+    _luminance(tokens.paper) < 0.5 && labDistance(line, tokens.paper) < lineEdgeDistance ? edgeFor(line, tokens) : null;
+
+/// 두 색의 CIE76 거리(CIELAB, D65).
+double labDistance(Color a, Color b) {
+  (double, double, double) lab(Color c) {
+    double ch(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+    double f(double v) => v > 216 / 24389 ? math.pow(v, 1 / 3).toDouble() : (24389 / 27 * v + 16) / 116;
+    final (r, g, b) = (ch(c.r), ch(c.g), ch(c.b));
+    final x = f((0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047);
+    final y = f(0.2126729 * r + 0.7151522 * g + 0.0721750 * b);
+    final z = f((0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883);
+    return (116 * y - 16, 500 * (x - y), 200 * (y - z));
+  }
+
+  final (l1, a1, b1) = lab(a);
+  final (l2, a2, b2) = lab(b);
+  return math.sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
+}
+
 /// 어두운 화면에서 기호 둘레에 두르는 흰 띠의 폭(기호 높이 절반의 배수). 東京メトロ 지침의 흰 원(팩의 `rim`)과 같은 굵기다.
 const emblemRim = 0.054;
 
