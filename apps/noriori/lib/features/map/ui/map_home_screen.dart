@@ -395,11 +395,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setFilter(map, hubSoloCircleBlockerLayer, solo == null ? noneFilter : hubCircles);
     await _setVisible(map, hubCircleBlockerLayer, solo == null);
     await _setVisible(map, hubSoloCircleBlockerLayer, solo != null);
-    // 일반 지도의 도로·건물과 가림막. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
+    // 일반·지형 지도의 층. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
-      final standard = ref.read(mapStyleChoiceProvider) == MapStyleChoice.standard;
-      for (final id in standardMapLayers) {
-        await _setVisible(map, id, standard);
+      final style = ref.read(mapStyleChoiceProvider);
+      for (final id in [...standardMapLayers, ...terrainMapLayers]) {
+        await _setVisible(map, id, mapLayerShown(id, style));
       }
     }
     await _applySoloLabels(map, solo, showClosed: showClosed, year: year);
@@ -605,8 +605,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await map.addImage(markerImage, plain);
     await map.addImage(markerRiddenImage, red);
     await map.addImage(hubBlockerImage, await hubBlankImage(ratio));
+    final dark = isDarkMapTokens(tokens);
+    for (final length in roadNumberSizes) {
+      final png = await roadNumberPng(length: length, fill: tokens.surface, border: tokens.lineClosedUnridden, ratio: ratio);
+      await map.addImage(roadNumberImage(length, dark: dark), png);
+    }
     // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마별 이름으로 올려 지도 엔진의 옛 테마 그림 캐시와 섞이지 않게 한다
-    for (final image in splitImages(dark: isDarkMapTokens(tokens))) {
+    for (final image in splitImages(dark: dark)) {
       final png = await splitMarkerPng(
         tier: image.tier,
         left: tokens.lineRiddenJr,
@@ -1028,10 +1033,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              // 일반 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
+              // 일반·지형 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
               if (ref.watch(baseTilesProvider) != null)
                 _MapStyleButton(
-                  standard: ref.watch(mapStyleChoiceProvider) == MapStyleChoice.standard,
+                  chosen: ref.watch(mapStyleChoiceProvider) != MapStyleChoice.plain,
                   tooltip: t.mapStyle,
                   onPressed: () => showMapStylePicker(context, ref),
                 ),
@@ -1156,12 +1161,12 @@ class _Floating extends StatelessWidget {
       );
 }
 
-/// 지도 스타일 단추. 전국 보기 단추 위에 같은 크기로 둔다. 일반 지도일 때는 고른 칩처럼 먹색 바탕에 흰 아이콘이다
+/// 지도 스타일 단추. 전국 보기 단추 위에 같은 크기로 둔다. 플레인이 아닐 때는 고른 칩처럼 먹색 바탕에 흰 아이콘이다
 /// (파랑은 탄 구간과 기록 동작에만 쓴다, DESIGN §7.1)
 class _MapStyleButton extends StatelessWidget {
-  const _MapStyleButton({required this.standard, required this.tooltip, required this.onPressed});
+  const _MapStyleButton({required this.chosen, required this.tooltip, required this.onPressed});
 
-  final bool standard;
+  final bool chosen;
   final String tooltip;
   final VoidCallback onPressed;
 
@@ -1169,18 +1174,18 @@ class _MapStyleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return Semantics(
-      selected: standard,
+      selected: chosen,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: standard ? tokens.text : tokens.paper,
+          color: chosen ? tokens.text : tokens.paper,
           borderRadius: BorderRadius.circular(14),
           // 고르지 않은 단추는 전국 보기 단추(_Floating)와 같은 구분선 테다. 먹색 단추는 테가 없다
-          border: standard ? null : Border.all(color: tokens.hairline),
+          border: chosen ? null : Border.all(color: tokens.hairline),
           boxShadow: softShadow,
         ),
         child: IconButton(
           tooltip: tooltip,
-          icon: Icon(standard ? Icons.layers : Icons.layers_outlined, size: 22, color: standard ? tokens.surface : tokens.text),
+          icon: Icon(chosen ? Icons.layers : Icons.layers_outlined, size: 22, color: chosen ? tokens.surface : tokens.text),
           onPressed: onPressed,
         ),
       ),

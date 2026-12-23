@@ -47,7 +47,9 @@
     "mapStylePlain": "Plain",
     "mapStylePlainDesc": "Prefecture borders only",
     "mapStyleStandard": "Standard",
-    "mapStyleStandardDesc": "Roads and buildings",
+    "mapStyleStandardDesc": "Roads, buildings, place names",
+    "mapStyleTerrain": "Terrain",
+    "mapStyleTerrainDesc": "Standard plus mountains, forests, rivers",
     "firstRide": "Log your first ride",
     "firstRideHint": "Pick a line and tap 2 stations",
     "left": "$km km to go",
@@ -636,7 +638,7 @@
     },
     "naturalEarth": {
       "name": "Natural Earth",
-      "use": "Shape of neighbouring land outside Japan (background)",
+      "use": "Shape and borders of neighbouring land outside Japan (background)",
       "terms": "Public domain. Made with Natural Earth"
     },
     "gsi": {
@@ -656,7 +658,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "English names, some station coordinates, line colours (approx.)",
+      "use": "English names, some station and city coordinates, line colours (approx.)",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -674,9 +676,14 @@
       "use": "Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos",
       "terms": "Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md"
     },
+    "terrainTiles": {
+      "name": "Terrain Tiles (Mapzen, AWS Open Data)",
+      "use": "Mountain shading on the terrain map (online)",
+      "terms": "SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA"
+    },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "Lakes, rivers, roads, and buildings on the map (online)",
+      "use": "Lakes, rivers, forests, roads, and buildings on the map (online)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -1122,6 +1129,14 @@
     "lineInfo": "$line line details",
     "stationPickerLabel": "$station · Lines at this station"
   },
+  "countryNames": [
+    "Russia",
+    "South Korea",
+    "North Korea",
+    "China",
+    "Taiwan",
+    "Philippines"
+  ],
   "prefNames": [
     "Hokkaido",
     "Aomori",

@@ -42,6 +42,7 @@ class DataSourcesScreen extends StatelessWidget {
             (t.noritsubushi.name, t.noritsubushi.use, t.noritsubushi.terms, 'https://www.noritsubushi.org/'),
             (t.others.name, t.others.use, t.others.terms, 'https://www.odpt.org/'),
             (t.openFreeMap.name, t.openFreeMap.use, t.openFreeMap.terms, 'https://openfreemap.org/'),
+            (t.terrainTiles.name, t.terrainTiles.use, t.terrainTiles.terms, 'https://registry.opendata.aws/terrain-tiles/'),
             (t.noto.name, t.noto.use, t.noto.terms, 'https://openfontlicense.org/'),
           ])
             Padding(

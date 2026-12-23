@@ -47,7 +47,9 @@
     "mapStylePlain": "プレーン地図",
     "mapStylePlainDesc": "都道府県境のみ",
     "mapStyleStandard": "標準地図",
-    "mapStyleStandardDesc": "道路・建物を表示",
+    "mapStyleStandardDesc": "道路・建物・地名",
+    "mapStyleTerrain": "地形地図",
+    "mapStyleTerrainDesc": "標準地図＋山地・森林・川",
     "firstRide": "最初の乗車を記録",
     "firstRideHint": "路線を選んで2駅をタップ",
     "left": "残り $km km",
@@ -614,7 +616,7 @@
     },
     "naturalEarth": {
       "name": "Natural Earth",
-      "use": "日本の外の周辺の陸地の形（背景）",
+      "use": "日本の外の周辺の陸地の形と国境線（背景）",
       "terms": "パブリックドメイン。Made with Natural Earth"
     },
     "gsi": {
@@ -634,7 +636,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "英語名、一部の駅座標、路線色（近似）",
+      "use": "英語名、一部の駅・市の座標、路線色（近似）",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -652,9 +654,14 @@
       "use": "事業者の公式資料（英語駅名など）、公共交通オープンデータセンター、国立国会図書館・国立公文書館の公開資料、日本郵便の郵便番号データ、駅名標の写真",
       "terms": "事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md"
     },
+    "terrainTiles": {
+      "name": "Terrain Tiles (Mapzen, AWS Open Data)",
+      "use": "地形地図の山の陰影 (オンライン)",
+      "terms": "SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA"
+    },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "地図の湖・川・道路・建物 (オンライン)",
+      "use": "地図の湖・川・森林・道路・建物 (オンライン)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -1074,6 +1081,14 @@
     "lineInfo": "$line 路線詳細",
     "stationPickerLabel": "$station・この駅を通る路線"
   },
+  "countryNames": [
+    "ロシア",
+    "韓国",
+    "北朝鮮",
+    "中国",
+    "台湾",
+    "フィリピン"
+  ],
   "prefNames": [
     "北海道",
     "青森",

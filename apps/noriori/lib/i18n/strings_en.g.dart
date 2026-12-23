@@ -68,6 +68,14 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$years$en years = _Translations$years$en._(_root);
 	@override late final _Translations$trip$en trip = _Translations$trip$en._(_root);
 	@override late final _Translations$mapSheet$en mapSheet = _Translations$mapSheet$en._(_root);
+	@override List<String> get countryNames => [
+		'Russia',
+		'South Korea',
+		'North Korea',
+		'China',
+		'Taiwan',
+		'Philippines',
+	];
 	@override List<String> get prefNames => [
 		'Hokkaido',
 		'Aomori',
@@ -204,7 +212,9 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get mapStylePlain => 'Plain';
 	@override String get mapStylePlainDesc => 'Prefecture borders only';
 	@override String get mapStyleStandard => 'Standard';
-	@override String get mapStyleStandardDesc => 'Roads and buildings';
+	@override String get mapStyleStandardDesc => 'Roads, buildings, place names';
+	@override String get mapStyleTerrain => 'Terrain';
+	@override String get mapStyleTerrainDesc => 'Standard plus mountains, forests, rivers';
 	@override String get firstRide => 'Log your first ride';
 	@override String get firstRideHint => 'Pick a line and tap 2 stations';
 	@override String left({required Object km}) => '${km} km to go';
@@ -774,6 +784,7 @@ class _Translations$sources$en implements Translations$sources$ko {
 	@override late final _Translations$sources$namuwiki$en namuwiki = _Translations$sources$namuwiki$en._(_root);
 	@override late final _Translations$sources$noritsubushi$en noritsubushi = _Translations$sources$noritsubushi$en._(_root);
 	@override late final _Translations$sources$others$en others = _Translations$sources$others$en._(_root);
+	@override late final _Translations$sources$terrainTiles$en terrainTiles = _Translations$sources$terrainTiles$en._(_root);
 	@override late final _Translations$sources$openFreeMap$en openFreeMap = _Translations$sources$openFreeMap$en._(_root);
 	@override late final _Translations$sources$openStreetMap$en openStreetMap = _Translations$sources$openStreetMap$en._(_root);
 	@override late final _Translations$sources$noto$en noto = _Translations$sources$noto$en._(_root);
@@ -1616,7 +1627,7 @@ class _Translations$sources$naturalEarth$en implements Translations$sources$natu
 
 	// Translations
 	@override String get name => 'Natural Earth';
-	@override String get use => 'Shape of neighbouring land outside Japan (background)';
+	@override String get use => 'Shape and borders of neighbouring land outside Japan (background)';
 	@override String get terms => 'Public domain. Made with Natural Earth';
 }
 
@@ -1664,7 +1675,7 @@ class _Translations$sources$wikidata$en implements Translations$sources$wikidata
 
 	// Translations
 	@override String get name => 'Wikidata';
-	@override String get use => 'English names, some station coordinates, line colours (approx.)';
+	@override String get use => 'English names, some station and city coordinates, line colours (approx.)';
 	@override String get terms => 'CC0 1.0';
 }
 
@@ -1704,6 +1715,18 @@ class _Translations$sources$others$en implements Translations$sources$others$ko 
 	@override String get terms => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md';
 }
 
+// Path: sources.terrainTiles
+class _Translations$sources$terrainTiles$en implements Translations$sources$terrainTiles$ko {
+	_Translations$sources$terrainTiles$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Terrain Tiles (Mapzen, AWS Open Data)';
+	@override String get use => 'Mountain shading on the terrain map (online)';
+	@override String get terms => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA';
+}
+
 // Path: sources.openFreeMap
 class _Translations$sources$openFreeMap$en implements Translations$sources$openFreeMap$ko {
 	_Translations$sources$openFreeMap$en._(this._root);
@@ -1712,7 +1735,7 @@ class _Translations$sources$openFreeMap$en implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => 'Lakes, rivers, roads, and buildings on the map (online)';
+	@override String get use => 'Lakes, rivers, forests, roads, and buildings on the map (online)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1787,7 +1810,9 @@ extension on TranslationsEn {
 			'map.mapStylePlain' => 'Plain',
 			'map.mapStylePlainDesc' => 'Prefecture borders only',
 			'map.mapStyleStandard' => 'Standard',
-			'map.mapStyleStandardDesc' => 'Roads and buildings',
+			'map.mapStyleStandardDesc' => 'Roads, buildings, place names',
+			'map.mapStyleTerrain' => 'Terrain',
+			'map.mapStyleTerrainDesc' => 'Standard plus mountains, forests, rivers',
 			'map.firstRide' => 'Log your first ride',
 			'map.firstRideHint' => 'Pick a line and tap 2 stations',
 			'map.left' => ({required Object km}) => '${km} km to go',
@@ -2258,16 +2283,16 @@ extension on TranslationsEn {
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
 			'sources.n02.use' => 'Track geometry, station coordinate corrections',
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
-			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
+			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.naturalEarth.name' => 'Natural Earth',
-			'sources.naturalEarth.use' => 'Shape of neighbouring land outside Japan (background)',
+			'sources.naturalEarth.use' => 'Shape and borders of neighbouring land outside Japan (background)',
 			'sources.naturalEarth.terms' => 'Public domain. Made with Natural Earth',
 			'sources.gsi.name' => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)',
 			'sources.gsi.use' => 'Track shapes of current sections, part of the track shapes around Tabata',
@@ -2279,7 +2304,7 @@ extension on TranslationsEn {
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => 'English names, some station coordinates, line colours (approx.)',
+			'sources.wikidata.use' => 'English names, some station and city coordinates, line colours (approx.)',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => 'Namuwiki',
 			'sources.namuwiki.use' => 'Korean title spellings. Article text is not used',
@@ -2290,8 +2315,11 @@ extension on TranslationsEn {
 			'sources.others.name' => 'Other factual sources',
 			'sources.others.use' => 'Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos',
 			'sources.others.terms' => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md',
+			'sources.terrainTiles.name' => 'Terrain Tiles (Mapzen, AWS Open Data)',
+			'sources.terrainTiles.use' => 'Mountain shading on the terrain map (online)',
+			'sources.terrainTiles.terms' => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => 'Lakes, rivers, roads, and buildings on the map (online)',
+			'sources.openFreeMap.use' => 'Lakes, rivers, forests, roads, and buildings on the map (online)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'Track geometry missing from N02',
@@ -2617,6 +2645,12 @@ extension on TranslationsEn {
 			'mapSheet.closed' => 'Closed line',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} line details',
 			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · Lines at this station',
+			'countryNames.0' => 'Russia',
+			'countryNames.1' => 'South Korea',
+			'countryNames.2' => 'North Korea',
+			'countryNames.3' => 'China',
+			'countryNames.4' => 'Taiwan',
+			'countryNames.5' => 'Philippines',
 			'prefNames.0' => 'Hokkaido',
 			'prefNames.1' => 'Aomori',
 			'prefNames.2' => 'Iwate',

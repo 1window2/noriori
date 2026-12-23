@@ -20,7 +20,7 @@ Future<void> showMapStylePicker(BuildContext context, WidgetRef ref) => showModa
   ),
 );
 
-/// 플레인·일반 두 가지 중 하나를 고르는 시트 내용. 칸은 위아래로 쌓아 좁은 폭과 큰 글자에서도 줄이 넘치지 않는다.
+/// 플레인·일반·지형 세 가지 중 하나를 고르는 시트 내용. 칸은 위아래로 쌓아 좁은 폭과 큰 글자에서도 줄이 넘치지 않는다.
 /// 고른 칸은 먹색(글자색) 테두리와 체크로 표시한다. 파랑은 탄 구간과 기록 동작에만 쓴다 (DESIGN §7.1)
 class MapStylePicker extends StatelessWidget {
   const MapStylePicker({super.key, required this.selected, required this.onSelected});
@@ -46,10 +46,12 @@ class MapStylePicker extends StatelessWidget {
                 title: switch (choice) {
                   MapStyleChoice.plain => t.mapStylePlain,
                   MapStyleChoice.standard => t.mapStyleStandard,
+                  MapStyleChoice.terrain => t.mapStyleTerrain,
                 },
                 description: switch (choice) {
                   MapStyleChoice.plain => t.mapStylePlainDesc,
                   MapStyleChoice.standard => t.mapStyleStandardDesc,
+                  MapStyleChoice.terrain => t.mapStyleTerrainDesc,
                 },
                 selected: choice == selected,
                 onTap: () => onSelected(choice),
@@ -122,7 +124,8 @@ class _Option extends StatelessWidget {
   }
 }
 
-/// 작은 지도 견본. 지도와 같은 토큰으로 그린다: 플레인은 땅과 도도부현 경계, 일반은 거기에 길과 건물을 더한다
+/// 작은 지도 견본. 지도와 같은 토큰으로 그린다: 플레인은 땅과 도도부현 경계, 일반은 거기에 길과 건물을 더한다.
+/// 지형은 작은 칸에서 일반과 바로 갈리게 길 없이 음영 진 능선 둘과 강줄기 하나만 그린다
 class _Swatch extends StatelessWidget {
   const _Swatch({required this.choice});
 
@@ -133,16 +136,38 @@ class _Swatch extends StatelessWidget {
     borderRadius: BorderRadius.circular(9),
     child: SizedBox.square(
       dimension: 40,
-      child: CustomPaint(painter: _SwatchPainter(context.tokens, standard: choice == MapStyleChoice.standard)),
+      child: CustomPaint(painter: _SwatchPainter(context.tokens, choice)),
     ),
   );
 }
 
 class _SwatchPainter extends CustomPainter {
-  const _SwatchPainter(this.tokens, {required this.standard});
+  const _SwatchPainter(this.tokens, this.choice);
 
   final AppTokens tokens;
-  final bool standard;
+  final MapStyleChoice choice;
+
+  /// 능선 하나. 왼쪽 위에서 볕이 들어 오른쪽 비탈이 그늘이다
+  void _ridge(Canvas canvas, Offset peak, double left, double right, double foot) {
+    final low = Offset(peak.dx + (right - left) * 0.06, foot);
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(left, foot)
+          ..lineTo(peak.dx, peak.dy)
+          ..lineTo(low.dx, low.dy)
+          ..close(),
+        Paint()..color = Color.lerp(tokens.mapWood, tokens.mapReliefAccent, 0.3)!,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(peak.dx, peak.dy)
+          ..lineTo(right, foot)
+          ..lineTo(low.dx, low.dy)
+          ..close(),
+        Paint()..color = Color.lerp(tokens.mapWood, tokens.mapReliefShadow, 0.75)!,
+      );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -157,7 +182,21 @@ class _SwatchPainter extends CustomPainter {
         ..close(),
       Paint()..color = tokens.water,
     );
-    if (standard) {
+    if (choice == MapStyleChoice.terrain) {
+      _ridge(canvas, Offset(w * 0.62, h * 0.12), w * 0.28, w * 1.0, h * 0.56);
+      _ridge(canvas, Offset(w * 0.34, h * 0.28), 0, w * 0.74, h * 0.68);
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * 0.5, h * 0.62)
+          ..cubicTo(w * 0.36, h * 0.74, w * 0.66, h * 0.76, w * 0.7, h * 0.86),
+        Paint()
+          ..color = tokens.mapWaterway
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..style = PaintingStyle.stroke,
+      );
+    }
+    if (choice == MapStyleChoice.standard) {
       final building = Paint()..color = tokens.mapBuilding;
       for (final r in [Rect.fromLTWH(w * 0.1, h * 0.12, w * 0.2, h * 0.16), Rect.fromLTWH(w * 0.12, h * 0.6, w * 0.18, h * 0.2)]) {
         canvas.drawRect(r, building);
@@ -174,15 +213,17 @@ class _SwatchPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       canvas.drawLine(Offset(0, h * 0.9), Offset(w * 0.75, 0), express);
     }
-    // 도도부현 경계
-    canvas.drawLine(
-      Offset(w * 0.68, 0),
-      Offset(w * 0.2, h),
-      Paint()
-        ..color = tokens.lineClosedUnridden
-        ..strokeWidth = 1
-        ..style = PaintingStyle.stroke,
-    );
+    // 도도부현 경계. 지형은 능선과 겹쳐 어지러워 뺀다
+    if (choice != MapStyleChoice.terrain) {
+      canvas.drawLine(
+        Offset(w * 0.68, 0),
+        Offset(w * 0.2, h),
+        Paint()
+          ..color = tokens.lineClosedUnridden
+          ..strokeWidth = 1
+          ..style = PaintingStyle.stroke,
+      );
+    }
     canvas.drawRect(
       (Offset.zero & size).deflate(0.5),
       Paint()
@@ -192,5 +233,5 @@ class _SwatchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SwatchPainter old) => old.tokens != tokens || old.standard != standard;
+  bool shouldRepaint(_SwatchPainter old) => old.tokens != tokens || old.choice != choice;
 }

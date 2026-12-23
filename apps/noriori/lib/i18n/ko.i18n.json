@@ -47,7 +47,9 @@
     "mapStylePlain": "플레인 지도",
     "mapStylePlainDesc": "도도부현 경계만",
     "mapStyleStandard": "일반 지도",
-    "mapStyleStandardDesc": "도로·건물 표시",
+    "mapStyleStandardDesc": "도로·건물·지명",
+    "mapStyleTerrain": "지형 지도",
+    "mapStyleTerrainDesc": "일반 지도 + 산지·숲·강",
     "firstRide": "첫 탑승 기록",
     "firstRideHint": "노선 선택 후 역 2개 누르기",
     "left": "$km km 남음",
@@ -614,7 +616,7 @@
     },
     "naturalEarth": {
       "name": "Natural Earth",
-      "use": "일본 밖 주변 땅의 모양 (배경)",
+      "use": "일본 밖 주변 땅의 모양과 국경선 (배경)",
       "terms": "Public Domain. Made with Natural Earth"
     },
     "gsi": {
@@ -634,7 +636,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "영어 이름, 일부 역 좌표, 노선 색(근사)",
+      "use": "영어 이름, 일부 역·시 좌표, 노선 색(근사)",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -652,9 +654,14 @@
       "use": "사업자 공식 자료(영어 역 이름 등), 公共交通オープンデータセンター, 국립국회도서관·국립공문서관 공개 자료, 日本郵便 우편번호 자료, 역명판 사진",
       "terms": "사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md"
     },
+    "terrainTiles": {
+      "name": "Terrain Tiles (Mapzen, AWS Open Data)",
+      "use": "지형 지도의 산 음영 (온라인)",
+      "terms": "SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA"
+    },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "지도의 호수·강·도로·건물 (온라인)",
+      "use": "지도의 호수·강·숲·도로·건물 (온라인)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -1074,6 +1081,14 @@
     "lineInfo": "$line 노선 상세",
     "stationPickerLabel": "$station · 이 역을 지나는 노선"
   },
+  "countryNames": [
+    "러시아",
+    "대한민국",
+    "북한",
+    "중국",
+    "대만",
+    "필리핀"
+  ],
   "prefNames": [
     "홋카이도",
     "아오모리",

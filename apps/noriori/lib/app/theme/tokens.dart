@@ -52,6 +52,13 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.mapRoadExpress,
     required this.mapRoadCasing,
     required this.mapForeignLand,
+    required this.mapForeignLine,
+    required this.mapForeignName,
+    required this.mapWood,
+    required this.mapWaterway,
+    required this.mapReliefShadow,
+    required this.mapReliefHighlight,
+    required this.mapReliefAccent,
   });
 
   static const light = AppTokens(
@@ -89,6 +96,13 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadExpress: Color(0xFFE5D2AA),
     mapRoadCasing: Color(0xFFDDD4C3),
     mapForeignLand: Color(0xFFD3D3D0),
+    mapForeignLine: Color(0xFFB2B4B3),
+    mapForeignName: Color(0xFF858886),
+    mapWood: Color(0xFFE3E7D8),
+    mapWaterway: Color(0xFFB9D3DD),
+    mapReliefShadow: Color(0xFF7D7566),
+    mapReliefHighlight: Color(0xFFFFFEFA),
+    mapReliefAccent: Color(0xFFA89F8E),
   );
 
   static const dark = AppTokens(
@@ -126,6 +140,13 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadExpress: Color(0xFF384150),
     mapRoadCasing: Color(0xFF1A1E25),
     mapForeignLand: Color(0xFF222B33),
+    mapForeignLine: Color(0xFF3B4650),
+    mapForeignName: Color(0xFF6F7B86),
+    mapWood: Color(0xFF18211E),
+    mapWaterway: Color(0xFF1D3646),
+    mapReliefShadow: Color(0xFF07090C),
+    mapReliefHighlight: Color(0xFF6A7685),
+    mapReliefAccent: Color(0xFF1C2128),
   );
 
   final Color land;
@@ -201,9 +222,22 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   /// 고속도로·간선 도로의 테두리.
   final Color mapRoadCasing;
 
-  /// 일본 밖 땅(주변국, 실효 지배 밖 섬 포함) (DESIGN §7.2). 이름·국경선 없이 바다 쪽으로 기운 흐린 땅 색이다.
+  /// 일본 밖 땅(주변국, 실효 지배 밖 섬 포함) (DESIGN §7.2). 바다 쪽으로 기운 흐린 땅 색이다.
   /// 일본 땅([land])보다 바다([water])에 가까워 일본이 늘 먼저 보이고, 바다와는 해안선을 알아볼 만큼만 다르다
   final Color mapForeignLand;
+
+  /// 주변국의 해안선·섬·육상 국경선과 국명 (DESIGN §7.2). 둘 다 주변국 땅과 한 계열이라 일본의 경계·역 이름보다 먼저 보이지 않는다
+  final Color mapForeignLine;
+  final Color mapForeignName;
+
+  /// 지형 지도의 숲과 강줄기 (DESIGN §7.1·§7.2). 숲은 땅에 가까운 회녹색이라 녹색 노선이 묻히지 않고, 강줄기는 가는 선이라 물([water])보다 조금 진하다
+  final Color mapWood;
+  final Color mapWaterway;
+
+  /// 지형 지도의 산 음영: 그늘, 볕, 가파른 곳. 다크는 그늘을 땅보다 조금만 어둡게 두고 밝은 능선으로 입체감을 낸다
+  final Color mapReliefShadow;
+  final Color mapReliefHighlight;
+  final Color mapReliefAccent;
 
   @override
   AppTokens copyWith() => this;

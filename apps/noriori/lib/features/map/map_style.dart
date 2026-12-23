@@ -3,10 +3,14 @@ import 'dart:ui' show Color;
 
 import 'package:noriori_core/noriori_core.dart' show StationMark, StationPaints;
 
+import '../../app/settings_providers.dart' show MapStyleChoice;
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
+import 'foreign_borders.g.dart';
 import 'map_filters.dart';
 import 'map_layer_ids.dart';
+import 'place_labels.g.dart';
+import 'relief_islets.g.dart';
 
 export 'map_filters.dart';
 export 'map_layer_ids.dart';
@@ -879,6 +883,308 @@ Map<String, Object> _road(String id, String roadClass, num minzoom, Color color,
       },
     };
 
+/// 그 지도 스타일에서 보이는 층인가. 플레인 ⊂ 일반 ⊂ 지형으로 쌓인다. 늘 보이는 층은 여기 묻지 않는다
+bool mapLayerShown(String id, MapStyleChoice style) => switch (style) {
+      MapStyleChoice.plain => false,
+      MapStyleChoice.standard => standardMapLayers.contains(id),
+      MapStyleChoice.terrain => standardMapLayers.contains(id) || terrainMapLayers.contains(id),
+    };
+
+/// 산 음영의 세기. 넓게 볼 때(히트맵 z9.5 미만)는 약하게 두어 히트맵과 도도부현 경계가 먼저 보이고, 중간 배율에서 가장 또렷하다가
+/// 도심 배율(z12~15)에서 사라져 건물·도로·선로를 어지럽히지 않는다. 매립지의 고도 잡음도 이 배율에서 드러난다
+const _reliefStrength = ['interpolate', ['linear'], ['zoom'], 4, 0.32, 7, 0.45, 9.5, 0.55, 11, 0.5, 12.5, 0.24, 14, 0.06, 15, 0];
+
+/// 숲의 진하기. 산 음영과 같이 도심 배율에서 옅어진다
+const _woodOpacity = ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, 0.9, 12, 0.9, 14, 0.5, 15.5, 0.25];
+
+/// 땅 바로 위에 까는 지형: 숲, 산 음영, 바다 가림.
+///
+/// 고도 타일에는 바다 밑 지형도 들어 있다. [oceanMinZoom]부터는 온라인 배경의 바다(`water`)가 덮지만 그 아래에서는 바다를 긋지 않으므로
+/// 지형 지도만 저배율 바다 면을 음영 위에 깐다. 이 면은 일반화되어 5px쯤보다 작은 섬(魚釣島 등)을 덮고 해안을 2px쯤 넘으므로,
+/// 그 크기의 섬([reliefIslets])은 땅 색 면으로, 해안은 내장 배경의 땅 가장자리를 따라 그은 가는 땅 색 선으로 되살린다.
+/// 선을 땅 안쪽으로 밀거나(line-offset) 굵게 하면 들쭉날쭉한 해안에서 바다 쪽으로 번져 섬이 부푼다(iOS 실화면에서 플레인과 화소 비교, 2026-12-23)
+List<Map<String, Object>> _terrainGround(AppTokens tokens) => [
+      {
+        'id': woodLayer,
+        'type': 'fill',
+        'source': 'base',
+        'source-layer': 'landcover',
+        'minzoom': 7,
+        'filter': ['==', ['get', 'class'], 'wood'],
+        'layout': {'visibility': 'none'},
+        'paint': {'fill-color': _hex(tokens.mapWood), 'fill-opacity': _woodOpacity, 'fill-antialias': false},
+      },
+      {
+        'id': reliefLayer,
+        'type': 'hillshade',
+        'source': 'dem',
+        'maxzoom': 15,
+        'layout': {'visibility': 'none'},
+        'paint': {
+          'hillshade-illumination-direction': 315,
+          'hillshade-illumination-anchor': 'map',
+          'hillshade-exaggeration': _reliefStrength,
+          'hillshade-shadow-color': _hex(tokens.mapReliefShadow),
+          'hillshade-highlight-color': _hex(tokens.mapReliefHighlight),
+          'hillshade-accent-color': _hex(tokens.mapReliefAccent),
+        },
+      },
+      {
+        'id': reliefSeaLayer,
+        'type': 'fill',
+        'source': 'base',
+        'source-layer': 'water',
+        'maxzoom': oceanMinZoom,
+        'filter': ['==', ['get', 'class'], 'ocean'],
+        'layout': {'visibility': 'none'},
+        'paint': {'fill-color': _hex(tokens.water)},
+      },
+      {
+        'id': reliefIsletLayer,
+        'type': 'fill',
+        'source': _isletSource,
+        'maxzoom': oceanMinZoom,
+        'filter': ['<', ['zoom'], ['get', 'to']],
+        'layout': {'visibility': 'none'},
+        'paint': {'fill-color': _hex(tokens.land)},
+      },
+      {
+        'id': reliefCoastLayer,
+        'type': 'line',
+        'source': 'japan',
+        'source-layer': 'land',
+        'maxzoom': oceanMinZoom,
+        'layout': {'visibility': 'none', 'line-join': 'round'},
+        'paint': {'line-color': _hex(tokens.land), 'line-width': 1.2},
+      },
+    ];
+
+const _isletSource = 'relief-islets';
+
+/// 바다 면이 덮은 작은 섬의 GeoJSON
+final Map<String, Object> _isletGeoJson = {
+  'type': 'FeatureCollection',
+  'features': [
+    for (final islet in reliefIslets)
+      {
+        'type': 'Feature',
+        'geometry': {
+          'type': 'Polygon',
+          'coordinates': [
+            [for (var i = 0; i < islet.ring.length; i += 2) [islet.ring[i], islet.ring[i + 1]]],
+          ],
+        },
+        'properties': {'to': islet.to},
+      },
+  ],
+};
+
+/// 강줄기. 호수·강 면과 바다 아래에 깔아, 면이 있는 넓은 강과 하구에서는 면만 보인다. 땅속 물길은 긋지 않는다
+Map<String, Object> _waterways(AppTokens tokens) => {
+      'id': waterwayLayer,
+      'type': 'line',
+      'source': 'base',
+      'source-layer': 'waterway',
+      'minzoom': 8,
+      'filter': [
+        'all',
+        ['in', ['get', 'class'], ['literal', ['river', 'canal']]],
+        ['!=', ['get', 'brunnel'], 'tunnel'],
+      ],
+      'layout': {'visibility': 'none', 'line-cap': 'round', 'line-join': 'round'},
+      'paint': {
+        'line-color': _hex(tokens.mapWaterway),
+        'line-width': _roadWidth(const [(8, 0.6), (10, 1.0), (13, 1.6), (17, 3.0)]),
+      },
+    };
+
+/// 지명 GeoJSON. 도도부현과 주변 6개국 국명은 앱 번역을, 시는 표의 이름을 지금 언어로 싣는다. 일본 밖 지명은 국명뿐이다
+Map<String, Object> placeLabelsGeoJson() {
+  Map<String, Object> point(double lat, double lon, String name, String kind, int rank) => {
+        'type': 'Feature',
+        'geometry': {
+          'type': 'Point',
+          'coordinates': [lon, lat],
+        },
+        'properties': {'name': name, 'kind': kind, 'rank': rank},
+      };
+  final names = t.prefNames;
+  return {
+    'type': 'FeatureCollection',
+    'features': [
+      for (final (i, (lat, lon)) in prefLabelSpots.indexed) point(lat, lon, names[i], 'pref', i),
+      for (final (i, city) in cityLabels.indexed)
+        point(
+          city.lat,
+          city.lon,
+          switch (LocaleSettings.currentLocale) {
+            AppLocale.ko => city.ko,
+            AppLocale.ja => city.ja,
+            AppLocale.en => city.en,
+          },
+          city.major ? 'major' : 'city',
+          i,
+        ),
+      for (final (i, (lat, lon)) in countryLabelSpots.indexed) point(lat, lon, t.countryNames[i], 'country', i),
+    ],
+  };
+}
+
+/// 도도부현 이름은 z8.3~8.6에서 사라지고 그 사이에 시 이름이 나타난다. 전국이 보이는 배율([prefNameMinZoom] 미만)에서는 지명을 달지 않는다 (DESIGN §7.2)
+const prefNameMinZoom = 5.4;
+const prefNameMaxZoom = 8.6;
+const cityNameMinZoom = 8.3;
+const minorCityNameMinZoom = 9.6;
+
+/// 거리 배율에서는 시 이름을 뺀다. 한 점에만 달린 이름이라 그 둘레를 가리키지 못한다
+const cityNameMaxZoom = 13.5;
+
+Map<String, Object> _placeNames(String id, String kind, (double, double) zooms, double size, AppTokens tokens, {double spacing = 0, double offset = 0.7, double padding = 6}) {
+  final (from, to) = zooms;
+  return {
+    'id': id,
+    'type': 'symbol',
+    'source': placeLabelsSource,
+    'minzoom': from,
+    'maxzoom': to,
+    'filter': ['==', ['get', 'kind'], kind],
+    'layout': {
+      'visibility': 'none',
+      'text-field': ['get', 'name'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': size,
+      'text-letter-spacing': spacing,
+      'text-variable-anchor': ['center', 'bottom', 'top', if (offset > 0) ...['left', 'right']],
+      'text-radial-offset': offset,
+      'text-padding': padding,
+      'symbol-sort-key': ['get', 'rank'],
+    },
+    'paint': {
+      'text-color': _hex(tokens.textMuted),
+      'text-halo-color': _hex(tokens.land),
+      'text-halo-width': 1.4,
+      'text-opacity': ['interpolate', ['linear'], ['zoom'], from, 0, from + 0.3, 0.95, to - 0.3, 0.95, to, 0],
+    },
+  };
+}
+
+/// 국명은 전국이 보이는 배율에서만 보이고 z5.2~6에서 사라진다. 그 사이(z5.4)에 도도부현 이름이 나타난다 (DESIGN §7.2)
+const countryNameMaxZoom = 6.0;
+
+/// 주변국 국명. 영어의 두 낱말은 한반도 폭에 들도록 두 줄로 쓴다
+Map<String, Object> _countryNames(AppTokens tokens) => {
+      'id': countryNameLayer,
+      'type': 'symbol',
+      'source': placeLabelsSource,
+      'maxzoom': countryNameMaxZoom,
+      'filter': ['==', ['get', 'kind'], 'country'],
+      'layout': {
+        'text-field': ['get', 'name'],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': 11,
+        'text-letter-spacing': 0.02,
+        'text-max-width': 5,
+        'text-line-height': 1.1,
+        'text-padding': 2,
+      },
+      'paint': {
+        'text-color': _hex(tokens.mapForeignName),
+        'text-opacity': ['interpolate', ['linear'], ['zoom'], countryNameMaxZoom - 0.8, 1, countryNameMaxZoom, 0],
+      },
+    };
+
+const _foreignBorderSource = 'foreign-borders';
+
+final Map<String, Object> _foreignBorderGeoJson = {
+  'type': 'Feature',
+  'properties': <String, Object>{},
+  'geometry': {
+    'type': 'MultiLineString',
+    'coordinates': [
+      for (final line in foreignBorders) [for (var i = 0; i < line.length; i += 2) [line[i], line[i + 1]]],
+    ],
+  },
+};
+
+/// 주변국 땅의 테두리(해안선·섬)와 육상 국경선. `foreign`은 땅을 하나로 합친 면이라 국경선은 따로 싣는다 (tools/gen_foreign_borders.py)
+List<Map<String, Object>> _foreignLines(AppTokens tokens) {
+  final paint = {
+    'line-color': _hex(tokens.mapForeignLine),
+    'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 6, 0.6, 10, 0.8],
+  };
+  return [
+    {'id': foreignCoastLayer, 'type': 'line', 'source': 'japan', 'source-layer': 'foreign', 'layout': {'line-join': 'round'}, 'paint': paint},
+    {'id': foreignBorderLayer, 'type': 'line', 'source': _foreignBorderSource, 'layout': {'line-join': 'round', 'line-cap': 'round'}, 'paint': paint},
+  ];
+}
+
+/// 도로 번호의 첫 번호. 함께 쓰는 구간은 `E19;19`처럼 세미콜론으로 잇는다
+const _firstRoadNumber = [
+  'let',
+  'cut',
+  ['index-of', ';', ['get', 'ref']],
+  ['case', ['<', ['var', 'cut'], 0], ['get', 'ref'], ['slice', ['get', 'ref'], 0, ['var', 'cut']]],
+];
+
+/// 도로 번호판 한 층. 글자는 면으로 가려지지 않으므로 가림막([outsideMaskLayer])이 외국 번호를 막지 못한다.
+/// 타일에 나라 칸이 없어 [roadNumberArea](일본 땅은 모두 안, 주변국 땅은 모두 밖) 안의 도로만 고른다. 나들목 번호(`junction`)는 뺀다
+Map<String, Object> _roadNumbers(String id, String roadClass, double minzoom, AppTokens tokens) => {
+      'id': id,
+      'type': 'symbol',
+      'source': 'base',
+      'source-layer': 'transportation_name',
+      'minzoom': minzoom,
+      'filter': [
+        'all',
+        ['==', ['geometry-type'], 'LineString'],
+        ['==', ['get', 'class'], roadClass],
+        ['has', 'ref'],
+        ['!=', ['get', 'subclass'], 'junction'],
+        [
+          'within',
+          {
+            'type': 'Polygon',
+            'coordinates': [roadNumberArea],
+          },
+        ],
+      ],
+      'layout': {
+        'visibility': 'none',
+        'symbol-placement': 'line',
+        'symbol-spacing': 320,
+        'text-field': _firstRoadNumber,
+        'text-font': ['Noto Sans Regular'],
+        'text-size': 9,
+        'text-rotation-alignment': 'viewport',
+        'text-pitch-alignment': 'viewport',
+        'text-padding': 8,
+        'icon-image': [
+          'match',
+          ['length', _firstRoadNumber],
+          for (final size in roadNumberSizes.take(roadNumberSizes.length - 1)) ...[size, roadNumberImage(size, dark: isDarkMapTokens(tokens))],
+          roadNumberImage(roadNumberSizes.last, dark: isDarkMapTokens(tokens)),
+        ],
+        'icon-rotation-alignment': 'viewport',
+        'icon-pitch-alignment': 'viewport',
+        'icon-padding': 8,
+      },
+      'paint': {
+        'text-color': _hex(tokens.textMuted),
+        'text-opacity': ['interpolate', ['linear'], ['zoom'], minzoom, 0, minzoom + 0.4, 0.85],
+        'icon-opacity': ['interpolate', ['linear'], ['zoom'], minzoom, 0, minzoom + 0.4, 0.85],
+      },
+    };
+
+/// 일반 지도의 글자([standardLabelLayers]와 같은 차례)
+List<Map<String, Object>> _standardLabels(AppTokens tokens) => [
+      _roadNumbers(trunkNumberLayer, 'trunk', 11.5, tokens),
+      _roadNumbers(motorwayNumberLayer, 'motorway', 10, tokens),
+      _placeNames(cityNameLayer, 'city', (minorCityNameMinZoom, cityNameMaxZoom), 11, tokens),
+      _placeNames(majorCityNameLayer, 'major', (cityNameMinZoom, cityNameMaxZoom), 12, tokens),
+      // 도도부현 이름은 겹쳐도 글자 반만큼만 비킨다. 더 비키면 옆 현에 얹힌다(佐賀가 長崎県에 앉음, iOS 실화면 2026-12-23). 그래도 겹치면 확대할 때까지 뺀다
+      _placeNames(prefNameLayer, 'pref', (prefNameMinZoom, prefNameMaxZoom), 12.5, tokens, spacing: 0.08, offset: 0, padding: 2),
+    ];
+
 /// 일반 지도 층: 건물, 작은 길부터 고속도로까지, 가림막. 물 위·도도부현 경계 아래에 둔다. 옛 철도망(타임 슬라이더)과 상관없이 늘 지금 모습이다
 List<Map<String, Object>> _standardLayers(AppTokens tokens) => [
       {
@@ -914,7 +1220,7 @@ List<Map<String, Object>> _standardLayers(AppTokens tokens) => [
       },
     ];
 
-/// 온라인 배경. 내장 배경 위에 호수와 강을 더하고, 일반 지도면 도로와 건물도 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
+/// 온라인 배경. 내장 배경 위에 호수와 강을 더하고, 일반 지도면 도로·건물·도로 번호, 지형 지도면 숲과 강줄기도 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
 ///
 /// 내장 배경이 없을 때의 대역이 아니다: 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있어
 /// 그때는 쓰지 않고 빈 바탕에 선로만 그린다 (9회차 결정 4-7).
@@ -923,11 +1229,20 @@ const _onlineBase = String.fromEnvironment(
   defaultValue: 'https://tiles.openfreemap.org/planet',
 );
 
+/// 지형 지도의 고도 타일(Terrarium). 다른 층이 다 꺼져 있으면 지도 엔진이 받지 않으므로 지형 지도를 고를 때만 인터넷을 쓴다.
+/// 시험 빌드가 온라인 배경만 닿지 않는 주소로 바꿔도 고도 타일이 따로 나가지 않게, 그때는 같은 주소 아래를 본다
+const _terrainDem = String.fromEnvironment(
+  'NORIORI_TERRAIN_DEM',
+  defaultValue: bool.hasEnvironment('NORIORI_ONLINE_BASE')
+      ? '$_onlineBase/terrarium/{z}/{x}/{y}.png'
+      : 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+);
+
 /// 지도 스타일. 색은 토큰에서만 온다. 온라인 배경이 없어도 선로는 보인다 (ARCHITECTURE §2.6).
 ///
 /// 육지와 도도부현 경계는 내장 배경([baseTiles])에서만 온다. 내장 배경이 없으면 온라인으로 넘어가지 않고
-/// 빈 바탕이다. 일반 지도 층([standardMapLayers])도 내장 배경이 있을 때만 든다: 가림막이 내장 배경에 있다.
-/// 지도 스타일 선택(플레인·일반)은 여기 넘기지 않는다. 바꿀 때 스타일을 다시 싣지 않고 층 보임만 바꾼다
+/// 빈 바탕이다. 일반·지형 지도 층([standardMapLayers]·[terrainMapLayers])도 내장 배경이 있을 때만 든다: 가림막이 내장 배경에 있다.
+/// 지도 스타일 선택(플레인·일반·지형)은 여기 넘기지 않는다. 바꿀 때 스타일을 다시 싣지 않고 층 보임만 바꾼다
 String railStyle({
   required String tiles,
   String? osmTiles,
@@ -954,7 +1269,21 @@ String railStyle({
             'url': 'pmtiles://file://$osmTiles',
             'attribution': '© OpenStreetMap contributors',
           },
-        if (baseTiles != null) 'japan': {'type': 'vector', 'url': 'pmtiles://file://$baseTiles'},
+        if (baseTiles != null) ...{
+          'japan': {'type': 'vector', 'url': 'pmtiles://file://$baseTiles'},
+          'dem': {
+            'type': 'raster-dem',
+            'tiles': [_terrainDem],
+            'encoding': 'terrarium',
+            'tileSize': 256,
+            'maxzoom': 15,
+            'attribution': '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>'
+                ' (Mapzen; SRTM, GMTED2010: U.S. Geological Survey; ETOPO1: NOAA)',
+          },
+          _isletSource: {'type': 'geojson', 'data': _isletGeoJson},
+          placeLabelsSource: {'type': 'geojson', 'data': placeLabelsGeoJson()},
+          _foreignBorderSource: {'type': 'geojson', 'data': _foreignBorderGeoJson},
+        },
         soloLabelsSource: {'type': 'geojson', 'data': emptyGeoJson},
       },
       'layers': [
@@ -972,6 +1301,8 @@ String railStyle({
             'source-layer': 'land',
             'paint': {'fill-color': _hex(tokens.land)},
           },
+          // 지형 지도의 숲·산 음영과 바다 가림. 히트맵과 물은 그 위다 (DESIGN §7.2)
+          ..._terrainGround(tokens),
           // 히트맵은 한 색의 진하기 네 단계다. 확대하면 선로가 보이도록 사라진다 (DESIGN §7.2)
           for (final (level, opacity) in heatLevels.indexed)
             {
@@ -983,6 +1314,7 @@ String railStyle({
               'filter': heatFilter(const {}),
               'paint': {'fill-color': _hex(tokens.lineRidden), 'fill-opacity': opacity},
             },
+          _waterways(tokens),
           // 온라인 배경의 바다(class ocean)는 [oceanMinZoom]부터 긋는다. 그 아래 바다 면은 일반화되어 작은 섬을 덮는다
           // (z6 바다 면이 魚釣島를 덮어 센카쿠가 z8 넘어서야 보임, iOS 실화면 2026-12-20). 바탕이 이미 바다 색이라 빼도 같은 색이다
           {
@@ -1004,7 +1336,7 @@ String railStyle({
           },
           // 일반 지도의 도로·건물과 가림막. 꺼진 채로 넣고 화면이 켠다 (DESIGN §7.2)
           ..._standardLayers(tokens),
-          // 주변국 땅. 불투명이라 온라인 배경의 외국 도로·건물·호수를 덮는다. 테두리(국경선·해안선)는 긋지 않는다
+          // 주변국 땅. 불투명이라 온라인 배경의 외국 도로·건물·호수를 덮는다. 바로 위에 얇은 테두리(해안선·섬)와 육상 국경선을 긋는다
           {
             'id': foreignLandLayer,
             'type': 'fill',
@@ -1012,6 +1344,7 @@ String railStyle({
             'source-layer': 'foreign',
             'paint': {'fill-color': _hex(tokens.mapForeignLand)},
           },
+          ..._foreignLines(tokens),
           {
             'id': 'pref-border',
             'type': 'line',
@@ -1040,6 +1373,10 @@ String railStyle({
         ..._stationDots('rail', '', tokens),
         ..._transfer(tokens),
         if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),
+        // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
+        if (baseTiles != null) _countryNames(tokens),
+        // 지명과 도로 번호. 지도 엔진은 위 층의 글자부터 자리를 잡으므로 역 이름보다 아래에 두면 겹칠 때 늘 역 이름이 남는다
+        if (baseTiles != null) ..._standardLabels(tokens),
         // 위치 미확인 구간은 짧게 사라지는 꼬리만 남긴다 (DESIGN §7.3)
         ..._markers('rail', '', tokens),
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),

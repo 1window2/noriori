@@ -17,6 +17,10 @@ nm=open_ro(os.path.join(BUILD,'names.sqlite'))
 chars=set()
 for lang in ('ja','ko','en'):
     for (x,) in nm.execute("select text from name where entity_type='node' and lang=? and line_id is null",(lang,)):chars.update(map(ord,x))
+# 지도의 지명 이름표(tools/gen_place_labels.py): 시 이름과 앱 번역의 도도부현 이름, 주변국 국명
+with open(os.path.join(ROOT,'data','base','places.csv'),encoding='utf-8') as f:chars.update(map(ord,f.read().replace('\n','')))
+for lang in ('ja','ko','en'):
+    with open(os.path.join(ROOT,'apps','noriori','lib','i18n',lang+'.i18n.json'),encoding='utf-8') as f:_t=json.load(f);chars.update(map(ord,''.join(_t['prefNames']+_t['countryNames'])))
 chars.add(ord(' '))
 # 빌드는 네트워크를 쓰지 않는다. 새 글자 범위가 생기면 --fetch로 받아 data/imports/glyphs에 둔다
 FETCH='--fetch' in sys.argv

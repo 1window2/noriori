@@ -71,6 +71,14 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$years$ko years = Translations$years$ko._(_root);
 	late final Translations$trip$ko trip = Translations$trip$ko._(_root);
 	late final Translations$mapSheet$ko mapSheet = Translations$mapSheet$ko._(_root);
+	List<String> get countryNames => [
+		'러시아',
+		'대한민국',
+		'북한',
+		'중국',
+		'대만',
+		'필리핀',
+	];
 	List<String> get prefNames => [
 		'홋카이도',
 		'아오모리',
@@ -286,8 +294,14 @@ class Translations$map$ko {
 	/// ko: '일반 지도'
 	String get mapStyleStandard => '일반 지도';
 
-	/// ko: '도로·건물 표시'
-	String get mapStyleStandardDesc => '도로·건물 표시';
+	/// ko: '도로·건물·지명'
+	String get mapStyleStandardDesc => '도로·건물·지명';
+
+	/// ko: '지형 지도'
+	String get mapStyleTerrain => '지형 지도';
+
+	/// ko: '일반 지도 + 산지·숲·강'
+	String get mapStyleTerrainDesc => '일반 지도 + 산지·숲·강';
 
 	/// ko: '첫 탑승 기록'
 	String get firstRide => '첫 탑승 기록';
@@ -1646,6 +1660,7 @@ class Translations$sources$ko {
 	late final Translations$sources$namuwiki$ko namuwiki = Translations$sources$namuwiki$ko._(_root);
 	late final Translations$sources$noritsubushi$ko noritsubushi = Translations$sources$noritsubushi$ko._(_root);
 	late final Translations$sources$others$ko others = Translations$sources$others$ko._(_root);
+	late final Translations$sources$terrainTiles$ko terrainTiles = Translations$sources$terrainTiles$ko._(_root);
 	late final Translations$sources$openFreeMap$ko openFreeMap = Translations$sources$openFreeMap$ko._(_root);
 	late final Translations$sources$openStreetMap$ko openStreetMap = Translations$sources$openStreetMap$ko._(_root);
 	late final Translations$sources$noto$ko noto = Translations$sources$noto$ko._(_root);
@@ -3319,8 +3334,8 @@ class Translations$sources$naturalEarth$ko {
 	/// ko: 'Natural Earth'
 	String get name => 'Natural Earth';
 
-	/// ko: '일본 밖 주변 땅의 모양 (배경)'
-	String get use => '일본 밖 주변 땅의 모양 (배경)';
+	/// ko: '일본 밖 주변 땅의 모양과 국경선 (배경)'
+	String get use => '일본 밖 주변 땅의 모양과 국경선 (배경)';
 
 	/// ko: 'Public Domain. Made with Natural Earth'
 	String get terms => 'Public Domain. Made with Natural Earth';
@@ -3391,8 +3406,8 @@ class Translations$sources$wikidata$ko {
 	/// ko: 'Wikidata'
 	String get name => 'Wikidata';
 
-	/// ko: '영어 이름, 일부 역 좌표, 노선 색(근사)'
-	String get use => '영어 이름, 일부 역 좌표, 노선 색(근사)';
+	/// ko: '영어 이름, 일부 역·시 좌표, 노선 색(근사)'
+	String get use => '영어 이름, 일부 역·시 좌표, 노선 색(근사)';
 
 	/// ko: 'CC0 1.0'
 	String get terms => 'CC0 1.0';
@@ -3452,6 +3467,24 @@ class Translations$sources$others$ko {
 	String get terms => '사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md';
 }
 
+// Path: sources.terrainTiles
+class Translations$sources$terrainTiles$ko {
+	Translations$sources$terrainTiles$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: 'Terrain Tiles (Mapzen, AWS Open Data)'
+	String get name => 'Terrain Tiles (Mapzen, AWS Open Data)';
+
+	/// ko: '지형 지도의 산 음영 (온라인)'
+	String get use => '지형 지도의 산 음영 (온라인)';
+
+	/// ko: 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA'
+	String get terms => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA';
+}
+
 // Path: sources.openFreeMap
 class Translations$sources$openFreeMap$ko {
 	Translations$sources$openFreeMap$ko._(this._root);
@@ -3463,8 +3496,8 @@ class Translations$sources$openFreeMap$ko {
 	/// ko: 'OpenFreeMap'
 	String get name => 'OpenFreeMap';
 
-	/// ko: '지도의 호수·강·도로·건물 (온라인)'
-	String get use => '지도의 호수·강·도로·건물 (온라인)';
+	/// ko: '지도의 호수·강·숲·도로·건물 (온라인)'
+	String get use => '지도의 호수·강·숲·도로·건물 (온라인)';
 
 	/// ko: 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap'
 	String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
@@ -3553,7 +3586,9 @@ extension on Translations {
 			'map.mapStylePlain' => '플레인 지도',
 			'map.mapStylePlainDesc' => '도도부현 경계만',
 			'map.mapStyleStandard' => '일반 지도',
-			'map.mapStyleStandardDesc' => '도로·건물 표시',
+			'map.mapStyleStandardDesc' => '도로·건물·지명',
+			'map.mapStyleTerrain' => '지형 지도',
+			'map.mapStyleTerrainDesc' => '일반 지도 + 산지·숲·강',
 			'map.firstRide' => '첫 탑승 기록',
 			'map.firstRideHint' => '노선 선택 후 역 2개 누르기',
 			'map.left' => ({required Object km}) => '${km} km 남음',
@@ -4024,16 +4059,16 @@ extension on Translations {
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
 			'sources.n02.use' => '선로 모양, 역 좌표 교정',
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
-			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
+			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.naturalEarth.name' => 'Natural Earth',
-			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양 (배경)',
+			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양과 국경선 (배경)',
 			'sources.naturalEarth.terms' => 'Public Domain. Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
@@ -4045,7 +4080,7 @@ extension on Translations {
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => '영어 이름, 일부 역 좌표, 노선 색(근사)',
+			'sources.wikidata.use' => '영어 이름, 일부 역·시 좌표, 노선 색(근사)',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => '나무위키',
 			'sources.namuwiki.use' => '한국어 표제어 표기. 본문은 쓰지 않음',
@@ -4056,8 +4091,11 @@ extension on Translations {
 			'sources.others.name' => '그 밖의 사실 근거',
 			'sources.others.use' => '사업자 공식 자료(영어 역 이름 등), 公共交通オープンデータセンター, 국립국회도서관·국립공문서관 공개 자료, 日本郵便 우편번호 자료, 역명판 사진',
 			'sources.others.terms' => '사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md',
+			'sources.terrainTiles.name' => 'Terrain Tiles (Mapzen, AWS Open Data)',
+			'sources.terrainTiles.use' => '지형 지도의 산 음영 (온라인)',
+			'sources.terrainTiles.terms' => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '지도의 호수·강·도로·건물 (온라인)',
+			'sources.openFreeMap.use' => '지도의 호수·강·숲·도로·건물 (온라인)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02에 없는 선로 모양',
@@ -4383,6 +4421,12 @@ extension on Translations {
 			'mapSheet.closed' => '폐선',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} 노선 상세',
 			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · 이 역을 지나는 노선',
+			'countryNames.0' => '러시아',
+			'countryNames.1' => '대한민국',
+			'countryNames.2' => '북한',
+			'countryNames.3' => '중국',
+			'countryNames.4' => '대만',
+			'countryNames.5' => '필리핀',
 			'prefNames.0' => '홋카이도',
 			'prefNames.1' => '아오모리',
 			'prefNames.2' => '이와테',

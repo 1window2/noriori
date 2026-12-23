@@ -9,8 +9,9 @@ Licenses in this repository differ by path.
 | data/ (except as listed below) | CC BY-SA 4.0 (data/LICENSE) |
 | docs/ | CC BY-SA 4.0 (data/LICENSE). Research notes quote short excerpts from Wikipedia (CC BY-SA 4.0) and other sources listed in data/NOTICE.md, each with its source |
 | data/source/geometry/ | Terms of the original sources (data/source/geometry/LICENSE.md) |
-| data/base/*.geojson (except foreign.geojson) | Derived from National Land Numerical Information administrative boundary data; terms of the original source apply |
+| data/base/*.geojson (except foreign.geojson and foreign_border.geojson) | Derived from National Land Numerical Information administrative boundary data; terms of the original source apply |
 | data/base/foreign.geojson | Natural Earth 10m land and minor islands (public domain), plus islands taken from National Land Numerical Information administrative boundary data (terms of the original source apply) |
+| data/base/foreign_border.geojson | Natural Earth 10m land boundaries (public domain) |
 | data/base/glyphs/ | SIL Open Font License 1.1 (data/base/LICENSE-Noto.txt) |
 | data/overrides/osm_manual.json | Open Database License 1.0 |
 | Rows derived from National Land Numerical Information N05 (railway time series): data/source/geometry/n05.yaml, rows with source n05 in data/source/positions/positions.yaml, and the N05 files listed in data/NOTICE.md | MLIT terms of use, non-commercial use only (not CC BY-SA 4.0) |
@@ -23,8 +24,10 @@ The main third-party data in the pack:
 - National Land Numerical Information, MLIT: railway data N02 (2020 and later editions CC BY 4.0, earlier editions MLIT terms of use), railway time series N05 (MLIT terms of use, non-commercial use only), administrative boundaries N03 (MLIT terms of use)
 - GSI optimised vector tiles, railway centre lines (GSI terms of use, Public Data License 1.0)
 - OpenStreetMap (ODbL 1.0, only in rail-osm.pmtiles)
-- Natural Earth (public domain, neighbouring land in base.pmtiles). Made with Natural Earth
-- station_database and Japanese Wikipedia (CC BY-SA 4.0), Wikidata (CC0 1.0; also the approximate colours of lines with no colour in operator documents, snapshot in data/source/colors/wikidata_p465.json)
+- Natural Earth (public domain, neighbouring land in base.pmtiles and the borders between those countries). Made with Natural Earth
+- station_database and Japanese Wikipedia (CC BY-SA 4.0), Wikidata (CC0 1.0; also the coordinates, populations and English names of the city labels in data/base/places.csv, and the approximate colours of lines with no colour in operator documents, snapshot in data/source/colors/wikidata_p465.json)
+The map background is fetched online and is not part of the pack: OpenFreeMap (© OpenMapTiles, data from OpenStreetMap) and, for the terrain map, Terrain Tiles (Mapzen, AWS Open Data).
+SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration.
 Licenses of code dependencies are shown in the app under Settings > Open source licenses.
 
 Pretendard

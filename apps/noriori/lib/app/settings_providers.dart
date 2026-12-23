@@ -83,8 +83,9 @@ class ThemeController extends Notifier<ThemeChoice> {
   }
 }
 
-/// 지도 스타일. 플레인은 땅·물·도도부현 경계와 철도만, 일반은 도로와 건물을 더한다 (DESIGN §7.2). 기본은 플레인이다
-enum MapStyleChoice { plain, standard }
+/// 지도 스타일. 플레인은 땅·물·도도부현 경계와 철도만, 일반은 거기에 도로·건물·지명을, 지형은 일반에 산 음영·숲·강을 더한다 (DESIGN §7.2).
+/// 기본은 플레인이다. 이름이 설정 `map_style`에 그대로 저장되므로 바꾸지 않는다
+enum MapStyleChoice { plain, standard, terrain }
 
 /// 시작할 때 읽은 지도 스타일. 시험에서는 기본값이다.
 final initialMapStyleProvider = Provider<MapStyleChoice>((ref) => MapStyleChoice.plain);

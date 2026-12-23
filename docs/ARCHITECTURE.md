@@ -190,7 +190,10 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | 레이어 | 출처 | 비고 |
 |---|---|---|
 | 기본 배경 (일본 윤곽, 도도부현 경계, 가림막, 주변국 땅) | 데이터 팩의 `base.pmtiles` | `tools/gen_base.sh`가 国土数値情報 N03에서 만듦. 주변국 땅(`foreign`)은 Natural Earth 10m와 N03에서 뺀 섬으로 `tools/gen_base_foreign.py`가 만듦 (DESIGN §7.2) |
-| 온라인 배경 | OpenFreeMap | 내장 배경 위에 호수와 강만 더함. 없어도 지도가 보여야 함. 내장 배경이 없을 때의 대역이 아님: 육지와 경계는 내장 배경에서만 오고(영토 표시), 내장 배경이 없으면 빈 바탕에 선로만 그림 |
+| 산 음영 (지형 지도) | AWS Open Data Terrain Tiles | 지형 지도를 고를 때만 받음. 없으면 음영만 빠짐 (DESIGN §7.2) |
+| 주변국 육상 국경선·국명 자리 | 앱의 `foreign_borders.g.dart` | `tools/gen_foreign_borders.py`가 `data/base/foreign_border.geojson`(Natural Earth 10m 국경선)에서 만듦. 국명은 앱 번역 `countryNames` |
+| 지명 (일반·지형 지도) | 앱의 `place_labels.g.dart` | `tools/gen_place_labels.py`가 `data/base/pref.geojson`과 `places.csv`에서 만듦. 온라인 배경의 지명은 쓰지 않음 |
+| 온라인 배경 | OpenFreeMap | 내장 배경 위에 호수와 강을 더하고, 일반·지형 지도면 도로·건물·숲·강줄기도 더함. 없어도 지도가 보여야 함. 내장 배경이 없을 때의 대역이 아님: 육지와 경계는 내장 배경에서만 오고(영토 표시), 내장 배경이 없으면 빈 바탕에 선로만 그림 |
 | 선로(`edge`), 역(`station`), 표식(`marker`) | `rail.pmtiles` | 판별 파일. `edge` 레이어는 N02 2020·2024판(CC BY 4.0), N02 2005·2008·2015판(商用可), N05 2024판(非商用)을 구간마다 하나씩 씀. 조건은 출처별 파일에 있음 (§4.0) |
 | OSM 선로와 그 선에 맞춘 역 점 (ODbL) | `rail-osm.pmtiles` | N02에 없어 OSM으로 그린 edge. 현행 일부도 여기에만 있음. 형식상 선택 파일이지만 배포하는 모든 팩에 넣음. 라이선스 때문에 파일만 분리. 같은 edge 번호 `n`을 씀 |
 | 탑승 표시 | 필터 식 (아래) | 저장할 때 `ride_edge`에서 갱신 |

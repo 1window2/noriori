@@ -1,4 +1,4 @@
-// 지도 표식 그림(PNG). 위치 미확인 표식의 꼬리와 통합 노드 원 자리 차단 그림을 Canvas로 그린다.
+// 지도 표식 그림(PNG). 위치 미확인 표식의 꼬리, 통합 노드 원 자리 차단 그림, 도로 번호판 바탕을 Canvas로 그린다.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -33,5 +33,26 @@ Future<Uint8List> hubBlankImage(double ratio) async {
   Canvas(recorder);
   final image = await recorder.endRecording().toImage(side, side);
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  return bytes!.buffer.asUint8List();
+}
+
+/// 도로 번호판 바탕. 글자 [length]자가 들어가는 둥근 네모다. 노선 색과 헷갈리지 않게 색 없이 종이색 바탕에 가는 테만 두른다. 기기 배율로 그린다
+Future<Uint8List> roadNumberPng({required int length, required Color fill, required Color border, required double ratio}) async {
+  final width = ((7 + 5.6 * length) * ratio).ceil();
+  final height = (13 * ratio).ceil();
+  final recorder = ui.PictureRecorder();
+  final box = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()).deflate(ratio * .4), Radius.circular(3 * ratio));
+  Canvas(recorder)
+    ..drawRRect(box, Paint()..color = fill)
+    ..drawRRect(
+      box,
+      Paint()
+        ..color = border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ratio * .8,
+    );
+  final image = await recorder.endRecording().toImage(width, height);
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
   return bytes!.buffer.asUint8List();
 }

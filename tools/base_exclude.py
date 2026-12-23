@@ -264,6 +264,12 @@ if __name__=='__main__':
         # 앱의 일본 육지 상자(카메라 보정)도 land와 같은 판이어야 한다 (tools/gen_japan_boxes.py)
         import subprocess
         subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_japan_boxes.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
+        # 지형 지도가 되살리는 작은 섬도 land에서 나온다 (tools/gen_relief_islets.py)
+        subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_relief_islets.py'),'--check'],check=True)
+        # 지명 이름표와 도로 번호 범위도 land·foreign과 맞아야 한다 (tools/gen_place_labels.py)
+        subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_place_labels.py'),'--check'],check=True)
+        # 주변국의 국경선과 국명 자리도 land·foreign과 맞아야 한다 (tools/gen_foreign_borders.py)
+        subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_foreign_borders.py'),'--check'],check=True)
         problems=foreign_problems()
         if problems:raise SystemExit('주변국 땅(foreign.geojson)이 어긋납니다: '+'; '.join(problems[:20])+'. python3 -I tools/gen_base_foreign.py를 돌리거나 점검 목록을 고칩니다')
         print(f'배경 제외 영역 비어 있음, 가림막 점검 통과 (일본 {len(JAPAN_POINTS)}점 열림, 덮을 점 {len(FOREIGN_POINTS)+len(list(area_points()))}개 덮임), '

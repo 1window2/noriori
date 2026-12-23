@@ -68,6 +68,14 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$years$ja years = _Translations$years$ja._(_root);
 	@override late final _Translations$trip$ja trip = _Translations$trip$ja._(_root);
 	@override late final _Translations$mapSheet$ja mapSheet = _Translations$mapSheet$ja._(_root);
+	@override List<String> get countryNames => [
+		'ロシア',
+		'韓国',
+		'北朝鮮',
+		'中国',
+		'台湾',
+		'フィリピン',
+	];
 	@override List<String> get prefNames => [
 		'北海道',
 		'青森',
@@ -204,7 +212,9 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get mapStylePlain => 'プレーン地図';
 	@override String get mapStylePlainDesc => '都道府県境のみ';
 	@override String get mapStyleStandard => '標準地図';
-	@override String get mapStyleStandardDesc => '道路・建物を表示';
+	@override String get mapStyleStandardDesc => '道路・建物・地名';
+	@override String get mapStyleTerrain => '地形地図';
+	@override String get mapStyleTerrainDesc => '標準地図＋山地・森林・川';
 	@override String get firstRide => '最初の乗車を記録';
 	@override String get firstRideHint => '路線を選んで2駅をタップ';
 	@override String left({required Object km}) => '残り ${km} km';
@@ -752,6 +762,7 @@ class _Translations$sources$ja implements Translations$sources$ko {
 	@override late final _Translations$sources$namuwiki$ja namuwiki = _Translations$sources$namuwiki$ja._(_root);
 	@override late final _Translations$sources$noritsubushi$ja noritsubushi = _Translations$sources$noritsubushi$ja._(_root);
 	@override late final _Translations$sources$others$ja others = _Translations$sources$others$ja._(_root);
+	@override late final _Translations$sources$terrainTiles$ja terrainTiles = _Translations$sources$terrainTiles$ja._(_root);
 	@override late final _Translations$sources$openFreeMap$ja openFreeMap = _Translations$sources$openFreeMap$ja._(_root);
 	@override late final _Translations$sources$openStreetMap$ja openStreetMap = _Translations$sources$openStreetMap$ja._(_root);
 	@override late final _Translations$sources$noto$ja noto = _Translations$sources$noto$ja._(_root);
@@ -1567,7 +1578,7 @@ class _Translations$sources$naturalEarth$ja implements Translations$sources$natu
 
 	// Translations
 	@override String get name => 'Natural Earth';
-	@override String get use => '日本の外の周辺の陸地の形（背景）';
+	@override String get use => '日本の外の周辺の陸地の形と国境線（背景）';
 	@override String get terms => 'パブリックドメイン。Made with Natural Earth';
 }
 
@@ -1615,7 +1626,7 @@ class _Translations$sources$wikidata$ja implements Translations$sources$wikidata
 
 	// Translations
 	@override String get name => 'Wikidata';
-	@override String get use => '英語名、一部の駅座標、路線色（近似）';
+	@override String get use => '英語名、一部の駅・市の座標、路線色（近似）';
 	@override String get terms => 'CC0 1.0';
 }
 
@@ -1655,6 +1666,18 @@ class _Translations$sources$others$ja implements Translations$sources$others$ko 
 	@override String get terms => '事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md';
 }
 
+// Path: sources.terrainTiles
+class _Translations$sources$terrainTiles$ja implements Translations$sources$terrainTiles$ko {
+	_Translations$sources$terrainTiles$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Terrain Tiles (Mapzen, AWS Open Data)';
+	@override String get use => '地形地図の山の陰影 (オンライン)';
+	@override String get terms => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA';
+}
+
 // Path: sources.openFreeMap
 class _Translations$sources$openFreeMap$ja implements Translations$sources$openFreeMap$ko {
 	_Translations$sources$openFreeMap$ja._(this._root);
@@ -1663,7 +1686,7 @@ class _Translations$sources$openFreeMap$ja implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => '地図の湖・川・道路・建物 (オンライン)';
+	@override String get use => '地図の湖・川・森林・道路・建物 (オンライン)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1738,7 +1761,9 @@ extension on TranslationsJa {
 			'map.mapStylePlain' => 'プレーン地図',
 			'map.mapStylePlainDesc' => '都道府県境のみ',
 			'map.mapStyleStandard' => '標準地図',
-			'map.mapStyleStandardDesc' => '道路・建物を表示',
+			'map.mapStyleStandardDesc' => '道路・建物・地名',
+			'map.mapStyleTerrain' => '地形地図',
+			'map.mapStyleTerrainDesc' => '標準地図＋山地・森林・川',
 			'map.firstRide' => '最初の乗車を記録',
 			'map.firstRideHint' => '路線を選んで2駅をタップ',
 			'map.left' => ({required Object km}) => '残り ${km} km',
@@ -2209,16 +2234,16 @@ extension on TranslationsJa {
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
 			'sources.n02.use' => '線路形状、駅座標の補正',
 			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
-			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
+			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.naturalEarth.name' => 'Natural Earth',
-			'sources.naturalEarth.use' => '日本の外の周辺の陸地の形（背景）',
+			'sources.naturalEarth.use' => '日本の外の周辺の陸地の形と国境線（背景）',
 			'sources.naturalEarth.terms' => 'パブリックドメイン。Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '現行区間の線路形状、田端信号場付近の線路形状の一部',
@@ -2230,7 +2255,7 @@ extension on TranslationsJa {
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => '英語名、一部の駅座標、路線色（近似）',
+			'sources.wikidata.use' => '英語名、一部の駅・市の座標、路線色（近似）',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => 'ナムウィキ',
 			'sources.namuwiki.use' => '韓国語の見出し表記。本文は不使用',
@@ -2241,8 +2266,11 @@ extension on TranslationsJa {
 			'sources.others.name' => 'その他の事実情報の出典',
 			'sources.others.use' => '事業者の公式資料（英語駅名など）、公共交通オープンデータセンター、国立国会図書館・国立公文書館の公開資料、日本郵便の郵便番号データ、駅名標の写真',
 			'sources.others.terms' => '事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md',
+			'sources.terrainTiles.name' => 'Terrain Tiles (Mapzen, AWS Open Data)',
+			'sources.terrainTiles.use' => '地形地図の山の陰影 (オンライン)',
+			'sources.terrainTiles.terms' => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '地図の湖・川・道路・建物 (オンライン)',
+			'sources.openFreeMap.use' => '地図の湖・川・森林・道路・建物 (オンライン)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02にない線路形状',
@@ -2568,6 +2596,12 @@ extension on TranslationsJa {
 			'mapSheet.closed' => '廃線',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} 路線詳細',
 			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station}・この駅を通る路線',
+			'countryNames.0' => 'ロシア',
+			'countryNames.1' => '韓国',
+			'countryNames.2' => '北朝鮮',
+			'countryNames.3' => '中国',
+			'countryNames.4' => '台湾',
+			'countryNames.5' => 'フィリピン',
 			'prefNames.0' => '北海道',
 			'prefNames.1' => '青森',
 			'prefNames.2' => '岩手',

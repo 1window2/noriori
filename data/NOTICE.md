@@ -26,7 +26,8 @@
 | `source/geometry/gsi_experimental.yaml` (`rail.pmtiles`의 `edge` 레이어, 옛 `source_patch/geometry/tabata_2026-11-24.yaml`) | 田端信号場 일대 山手貨物線·東北貨物線 칸의 선로 모양 | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成 |
 | `source/geometry/gsi.yaml` (`rail.pmtiles`의 `edge` 레이어) | 전국 현행 구간 선로 모양 (국토지리원 최적화 벡터 타일 철도 중심선을 따라 다시 그림) | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。이 선형은 국토지리원이 만든 것이 아니다 |
 | `rail-osm.pmtiles`, `source/geometry/osm.yaml`, `overrides/osm_manual.json` | N02에 없는 선로 모양과 그 선에 맞춘 역 점 | [ODbL 1.0](source/geometry/LICENSE.md). © OpenStreetMap contributors. 역 이름과 연도는 사실 정보로 취급 |
-| `base.pmtiles`의 `foreign` 레이어, `base/foreign.geojson` | 일본 밖 주변 땅(이름·국경선 없는 땅 모양). 실효 지배 밖이라 `land`에서 뺀 섬(北方領土·竹島)도 여기 든다 (`tools/gen_base_foreign.py`) | Natural Earth 10m `land`·`minor_islands`는 Public Domain. 뺀 섬의 모양은 N03(아래 출처 줄)을 가공 |
+| `base.pmtiles`의 `foreign` 레이어, `base/foreign.geojson` | 일본 밖 주변 땅의 모양(나라를 가르지 않은 한 면). 실효 지배 밖이라 `land`에서 뺀 섬(北方領土·竹島)도 여기 든다 (`tools/gen_base_foreign.py`) | Natural Earth 10m `land`·`minor_islands`는 Public Domain. 뺀 섬의 모양은 N03(아래 출처 줄)을 가공 |
+| `base/foreign_border.geojson`, 앱의 `foreign_borders.g.dart` | 주변국 사이의 육상 국경선 (`tools/gen_foreign_borders.py`) | Natural Earth 10m `admin_0_boundary_lines_land`, Public Domain |
 
 ## 출처
 
@@ -36,13 +37,13 @@
 | [国土地理院 ベクトルタイル 鉄道中心線](https://maps.gsi.go.jp/development/vt.html), 일본 국토지리원 | 田端信号場 일대 선로 모양 3칸 | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html) (CC BY 4.0 호환) |
 | [国土地理院最適化ベクトルタイル](https://github.com/gsi-cyberjapan/optimal_bvmap) (optimal_bvmap-v1, z16 `https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf`), 일본 국토지리원 | 전국 현행 구간 선로 모양 (`source/geometry/gsi.yaml`, 2026-12-14 받은 타일 75,988장, 목록 sha256은 `sources.lock`) | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html) (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成 |
 | [国土数値情報 行政区域データ (N03)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html), 일본 국토교통성 | 일본 윤곽과 도도부현 경계 (`base.pmtiles`, `data/base/`), 실효 지배 밖 섬의 모양 (`base.pmtiles`의 `foreign` 레이어), 경계를 넘는 구간의 도도부현별 km (`master.sqlite`의 `edge_pref`) | 「国土数値情報（行政区域データ）」（国土交通省）を加工して作成 |
-| [Natural Earth](https://www.naturalearthdata.com/) 10m Physical `land` (5.1.1)·`minor_islands` (4.1.0) | 일본 밖 주변 땅의 모양 (`base.pmtiles`의 `foreign` 레이어, `data/base/foreign.geojson`. 판은 `sources.lock`) | [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/). Made with Natural Earth |
+| [Natural Earth](https://www.naturalearthdata.com/) 10m Physical `land` (5.1.1)·`minor_islands` (4.1.0), Cultural `admin_0_boundary_lines_land` (5.1.0) | 일본 밖 주변 땅의 모양 (`base.pmtiles`의 `foreign` 레이어, `data/base/foreign.geojson`. 판은 `sources.lock`)과 육상 국경선 (`data/base/foreign_border.geojson`. 판은 파일 안의 sha256) | [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/). Made with Natural Earth |
 | Noto Sans, Noto Sans CJK | 지도 역 이름의 글리프 (`glyph-*.pbf`, 한자·가나·한글 포함) | SIL OFL 1.1 ([전문](base/LICENSE-Noto.txt)) |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | N02에 없는 선로 모양과 그 선에 맞춘 역 점 (`rail-osm.pmtiles`만) | © OpenStreetMap contributors. ODbL 1.0 |
 | [国土数値情報 鉄道時系列データ (N05)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html), 일본 국토교통성 | N02와 OSM에 없는 폐선 구간의 선로 모양 (`source/geometry/n05.yaml`), OSM 폐선 경로의 대조 (`overrides/closed_geometry.json`) | 国土数値情報 이용 조건 (非商用). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成 |
 | [station_database](https://github.com/Seo-4d696b75/station_database), Seo-4d696b75 | 역 목록과 좌표의 시드 | CC BY-SA 4.0 |
 | [일본어 위키백과](https://ja.wikipedia.org/) | 노선도, 분기와 연결, 폐선 구간의 이력과 거리, 역명의 옛 표기와 읽기 | CC BY-SA 4.0 |
-| [Wikidata](https://www.wikidata.org/) | 영어 이름, 일부 역 좌표, 회사 자료와 노선 색 목록에 색이 없는 노선의 색(P465, 근사. 사본 `source/colors/wikidata_p465.json` → `overrides/color_facts.json`의 `who: article` 줄 → `master.sqlite`의 `line_hue`) | CC0 1.0 |
+| [Wikidata](https://www.wikidata.org/) | 영어 이름, 일부 역 좌표, 지도 시 이름표의 좌표·인구·영어 이름(`base/places.csv`, 2026-12-23 받음), 회사 자료와 노선 색 목록에 색이 없는 노선의 색(P465, 근사. 사본 `source/colors/wikidata_p465.json` → `overrides/color_facts.json`의 `who: article` 줄 → `master.sqlite`의 `line_hue`) | CC0 1.0 |
 | [나무위키](https://namu.wiki/) | 한국어 표제어 표기. 문서 본문은 쓰지 않음 | 사이트 라이선스 CC BY-NC-SA 2.0 KR. 표제어 표기는 사실 정보로 취급 |
 | [노리츠부시](https://www.noritsubushi.org/) (乗りつぶし) | 영업거리, 역 순서, 개업일과 폐지일의 뼈대, 일본어 표기 | 사실 정보로 취급. 사이트의 문장과 이미지는 쓰지 않음 |
 | [영어 위키백과](https://en.wikipedia.org/) | 일부 영어 이름의 대조 | CC BY-SA 4.0 |
@@ -56,7 +57,7 @@
 | [日本郵便 郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html) (KEN_ALL) | 지명 읽기의 둘째 근거 | 日本郵便의 이용 조건(자유 이용). 읽기는 사실 정보로 취급 |
 | [Internet Archive](https://archive.org/) | 사라진 공식 페이지의 보존 판 대조 | 사실 정보로 취급 |
 
-배경 지도는 데이터 팩에 들어가지 않습니다. 앱이 [OpenFreeMap](https://openfreemap.org/)에서 받아 그리고, 지도 위 안내 단추에 `OpenFreeMap © OpenMapTiles Data from OpenStreetMap` 표기가 나옵니다.
+배경 지도는 데이터 팩에 들어가지 않습니다. 앱이 [OpenFreeMap](https://openfreemap.org/)에서 받아 그리고, 지도 위 안내 단추에 `OpenFreeMap © OpenMapTiles Data from OpenStreetMap` 표기가 나옵니다. 지형 지도의 산 음영은 [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)(Mapzen, AWS Open Data)에서 받습니다. SRTM·GMTED2010 terrain data courtesy of the U.S. Geological Survey. ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration.
 
 ## 고지
 
