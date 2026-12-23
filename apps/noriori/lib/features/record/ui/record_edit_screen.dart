@@ -440,7 +440,7 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   /// 고치는 중인 구간 [i]의 그날 이름. 아직 못 읽었으면 저장된 이름이다.
-  ({String line, String from, String to}) _legName(int i) => _legNameOf(ref.read(draftLegLabelsProvider((_draftDate, draftLegsKey(_legs)))).value, _legs, i);
+  ({String line, String from, String to}) _legName(int i) => _legNameOf(ref.read(draftLegLabelsProvider((_draftDate, draftLegsKey(_legs)))).value, _legs, _legs[i]);
 
   /// 겹치는 구간의 표시용 운행 계통을 고른다 (v1.1.0-candidate-display.md §6.4). 한 노선 기록(여정·운행 계통 기록 아님)만이다.
   /// 「정하지 않음」이면 법적 노선 그대로다. 기록 노선은 바뀌지 않는다.
@@ -762,7 +762,7 @@ class _FormState extends ConsumerState<_Form> {
                   question.byDirection ? session.chooseDirection : session.chooseRelocation,
                   style: text.titleSmall,
                 ),
-                if (questions.length > 1) Text(_legTitle(_legNameOf(legLabels, _legs, question.leg.seq)), style: text.bodySmall),
+                if (questions.length > 1) Text(_legTitle(_legNameOf(legLabels, _legs, question.leg)), style: text.bodySmall),
                 for (final answer in [...question.answers, const _Answer(unknown: true)])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -942,8 +942,8 @@ class _ShownServiceRows extends ConsumerWidget {
                   style: picked == null ? text.bodyMedium?.copyWith(color: accent) : null),
               subtitle: Text(
                 [
-                  if (rows.length > 1 || legs.length > 1) t.span(a: _legNameOf(labels, legs, i).from, b: _legNameOf(labels, legs, i).to),
-                  if (picked != null) t.recordedAs(line: _legNameOf(labels, legs, i).line) else t.serviceNote,
+                  if (rows.length > 1 || legs.length > 1) t.span(a: _legNameOf(labels, legs, legs[i]).from, b: _legNameOf(labels, legs, legs[i]).to),
+                  if (picked != null) t.recordedAs(line: _legNameOf(labels, legs, legs[i]).line) else t.serviceNote,
                 ].join(' · '),
                 style: text.bodySmall?.copyWith(color: tokens.textMuted),
               ),
@@ -1204,11 +1204,12 @@ String _legKey(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg
 /// `노선 · 출발 → 도착`.
 String _legTitle(({String line, String from, String to}) name) => '${name.line} · ${name.from} → ${name.to}';
 
-/// 구간 [i]의 이름: 읽은 그날 이름 [labels], 아직 없으면 저장된 이름표.
-({String line, String from, String to}) _legNameOf(List<({String line, String from, String to})>? labels, List<RideLeg> legs, int i) =>
-    labels != null && i < labels.length
-        ? labels[i]
-        : (line: legs[i].shownLine, from: legs[i].shownFrom, to: legs[i].shownTo);
+/// 구간 [leg]의 이름: 읽은 그날 이름 [labels]([legs]와 같은 차례), 아직 없으면 저장된 이름표. 구간은 번호(`seq`)로 찾는다. 번호가 0부터
+/// 이어지지 않는 기록이 있어 목록의 자리로 쓰지 않는다.
+({String line, String from, String to}) _legNameOf(List<({String line, String from, String to})>? labels, List<RideLeg> legs, RideLeg leg) {
+  final i = legs.indexWhere((x) => x.seq == leg.seq);
+  return (i < 0 ? null : labels?.elementAtOrNull(i)) ?? (line: leg.shownLine, from: leg.shownFrom, to: leg.shownTo);
+}
 
 /// 경로 질문의 답 하나.
 final class _Answer {

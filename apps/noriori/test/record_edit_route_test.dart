@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/record/controller/journey_controller.dart' show draftLegLabelsProvider;
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_types.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
@@ -91,6 +92,7 @@ Widget _app(
   double scale = 1,
   Future<({String? from, String? to})> Function(DraftEndsKey key)? ends,
   List<Ride>? members,
+  List<({String line, String from, String to})>? labels,
 }) {
   final router = GoRouter(
     initialLocation: '/edit',
@@ -114,6 +116,7 @@ Widget _app(
       // 지나는 역 이름은 판에서 읽는다. 판이 없는 시험이라 비운다
       draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
       if (members != null) journeyMembersProvider(members.first.journeyId!.value).overrideWith((ref) async => members),
+      if (labels != null) draftLegLabelsProvider.overrideWith((ref, key) async => labels),
       if (ends != null) draftEndNamesProvider.overrideWith((ref, key) => ends(key)),
     ],
     child: TranslationProvider(
@@ -318,6 +321,25 @@ void main() {
     // 여러 노선은 「A → B」로 적는다
     expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('경로를 물을 구간이 여럿이면 구간 번호가 0부터 이어지지 않아도 제 이름으로 묻는다', (tester) async {
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final ride = _ride([_leg(3, 'm', 'z', 'p', 'q', fromLabel: '피', toLabel: '큐'), _leg(7, 'm', 'z', 'q', 'r', fromLabel: '큐', toLabel: '아르')], date: '2020-05-05');
+    // 이름을 읽기 전에는 저장된 이름표, 읽은 뒤에는 같은 차례의 이름이다
+    for (final (labels, wanted) in const [
+      (null, ['노선 m · 피 → 큐', '노선 m · 큐 → 아르']),
+      ([(line: '순환선', from: '새 피', to: '새 큐'), (line: '순환선', from: '새 큐', to: '새 아르')], ['순환선 · 새 피 → 새 큐', '순환선 · 새 큐 → 새 아르']),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(ride, labels: labels));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(AppLocale.ko.buildSync().session.chooseDirection, skipOffstage: false), findsNWidgets(2));
+      for (final name in wanted) {
+        expect(find.text(name, skipOffstage: false), findsOneWidget);
+      }
+    }
   });
 
   group('이어 탄 기록의 하위 (v1.1.0-journey-list-design §5)', () {
