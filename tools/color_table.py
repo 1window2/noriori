@@ -152,6 +152,26 @@ class Table:
             kind='tied' if r is None else next((v[2][1] for v in self.cells[r,net.span(r,a,b)[0]] if v[0]<=day<v[1]),None)
             if kind in('none','company','tied'):bad.append((l,r,a,b,day,'같은 자리에 색이 둘 남음',c))
         return bad
+    def past_symbol(self,marks):
+        """목록이나 문서의 색이 회사 자료의 기호 색을 이긴 곳. marks: (노선, 계통, 첫 노드, 끝 노드, 시작, 끝, 회사, 색 또는 None, 회사 자료인가)
+        기호의 색은 회사 자료에서 왔고, 무채색이 아니고, 그 회사의 기호 있는 노선 모두가 같이 쓰는 색이 아닐 때 노선의 제 색이다.
+        여러 노선이 같이 쓰는 색이라고 적은 회사 자료 줄(shared)이 있으면 그 색은 묻지 않는다"""
+        by=collections.defaultdict(lambda:collections.defaultdict(set));out=collections.defaultdict(list)
+        for l,_,_,_,_,_,o,h,_ in marks:by[o][h].add(l)
+        cells=collections.defaultdict(list)
+        for (q,i),v in self.cells.items():cells[self.net.line[q]].append((q,i,v))
+        shared={(x.get('line'),x['color'][1:]) for x in self.rows if x['about']=='shared' and x.get('who')=='operator' and x.get('color')}
+        for l,r,a,b,lo,hi,o,h,own in marks:
+            every=set().union(*by[o].values())
+            if not own or not h or len(every)>1 and by[o][h]==every or (l,h) in shared:continue
+            for q,i,v in cells[l]:
+                if r and q!=r or a and not((s:=self.net.span(r,a,b)) and s[0]<=i<s[1]):continue
+                for f,t,(c,_,_,(kind,k)) in v:
+                    if kind!='fact' or c==h or self.rows[k]['who']=='operator':continue
+                    # 목록이 적은 옛 색이 끝난 때가 한 해로만 알려지면 그해 첫날까지만 본다
+                    end=min(t,hi,lohi(self.rows[k]['valid_to'])[0] if self.rows[k].get('valid_to') else FAR)
+                    if max(f,lo)<end:out[l,h,c,self.rows[k]['who']].append((max(f,lo),end))
+        return [k+(min(v)[0],max(e for _,e in v)) for k,v in sorted(out.items())]
     def _sayable(self,r,a,b):
         if self.net.span(r,self.net.node[r][a],self.net.node[r][b])==(a,b) or b-a==1:return [(a,b)]
         m=(a+b)//2;return self._sayable(r,a,m)+self._sayable(r,m,b)

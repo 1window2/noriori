@@ -82,5 +82,16 @@ eq([colors.stray({'line':'l_a',k:'#112233'}) for k in ('code','color','color_src
 sec=dict(route='r_a',to='n_b',no_code=True,no_code_src='노선도 (high)');sec['from']='n_a';mbad=lambda x:any(b for *_,b in colors.check(x,'line'))
 eq([mbad(sec),mbad(dict(sec,code='A',code_src='노선도 (high)')),mbad(dict(sec,no_code_src='')),mbad(dict(no_code=True,no_code_src='노선도 (high)'))],[False,True,True,True],'기호를 쓰지 않는 구간')
 guide=dict(sec,badge=True);eq([bool(colors.badge_bad(x,k)) for x,k in ((guide,'line'),(dict(guide,badge_src='애칭 줄'),'line'),(dict(guide,code='S'),'line'),(dict(guide,code='S'),'service'))],[True,False,False,True],'안내 구간')
+# 회사 자료의 기호 색을 목록이나 문서의 색이 이기면 걸린다. 무채색, 회사 자료가 아닌 그림, 모든 노선이 같이 쓰는 색, shared 줄이 있는 색은 아니다
+mark=lambda l='L',h=BLUE,own=True,f='2010-01-01',t_='9999-12-31':(l,None,None,None,f,t_,'B',h,own)
+listed=[fact('line',RED,who='list')];hit=[('L',BLUE,RED,'list','2010-01-01','9999-12-31')];past=lambda rows,marks:table(rows).past_symbol(marks)
+eq(past(listed,[mark()]),hit,'노선이 하나인 회사의 기호');eq(past(listed,[mark(),mark('M',GREEN)]),hit,'노선마다 색이 다른 기호')
+eq([past(listed,[mark(),mark('M')]),past(listed,[mark(h=None)]),past(listed,[mark(own=False)]),past(listed,[mark(h=RED)])],[[],[],[],[]],'같이 쓰는 색, 무채색, 회사 자료가 아닌 그림, 같은 색')
+eq([past(listed+[fact('shared',BLUE)],[mark(),mark('M'),mark('N',GREEN)]),past(listed+[fact('line',GREEN)],[mark()])],[[],[]],'shared 줄이나 회사 자료의 노선 색이 있으면 묻지 않음')
+eq(past([fact('line',RED,who='list',valid_to='2016-XX-XX')],[mark(f='2016-03-26')]),[],'끝난 해만 아는 옛 색은 그해에 기호와 겹쳐도 아님')
+eq([colors.neutral(x) for x in ('231F20','FFFFFF','8A8A90','2C554A')],[True,True,True,False],'무채색')
+import emblems
+svg=lambda s:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';box=lambda n,c:f'<rect x="0" y="0" width="{n}" height="{n}" fill="#{c}"/>'
+eq([emblems.main_color(svg(box(100,'FFFFFF')+box(80,BLUE)+box(20,RED))),emblems.main_color(svg(box(90,'231F20')))],[BLUE,None],'그림에서 가장 넓은 색')
 for x in FAILED:print('[실패]',*x)
 print('노선 색 규칙 시험: 실패',len(FAILED));sys.exit(1 if FAILED else 0)

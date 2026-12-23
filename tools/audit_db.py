@@ -4013,6 +4013,11 @@ put('K280c 회사 색이 있는데 회색',rows_n,30)
 put('K280d 노선 색의 줄이 비거나 겹치거나, 같은 자리에 색이 둘 남아 뒤 단계도 정하지 못함',_tb280.unruled(),30)
 rows=[(f_,x_) for f_ in ('color_rule.py','color_table.py') for x_ in re.findall(r"[lrns]_[a-z0-9]+_[a-z0-9_]+(?=['\"])|['\"]#?[0-9A-F]{6}['\"]",open(os.path.join(ROOT,'tools',f_),encoding='utf-8').read())]
 put('K280e 색을 셈하는 코드에 노선 ID나 색 값이 있음(예외는 사실 줄로 적을 것)',rows,30)
+# 기호 그림의 색은 그림 파일에서 읽는다(손으로 적은 색 칸은 없다). 확실도가 낮거나 운영사 자료가 아닌 그림은 회사 자료로 치지 않는다
+_pv280=_em254.vectors();_ec280={i_:_em254.main_color(_pv280[v_]) for i_,x_ in _by254.items() if (v_:=_em254.effective(x_,_pl254)['vector']) in _pv280}
+rows=_tb280.past_symbol([(l_,r_,a_,b_,f_,t_,_by254[e_]['operator'],_ec280[e_],_by254[e_]['confidence']!='low' and not _by254[e_]['src'].startswith('Wikimedia Commons 그림'))
+    for l_,r_,a_,b_,f_,t_,e_ in m.execute('select line_id,route_id,from_node,to_node,valid_from_hi,valid_to_lo,emblem from line_mark where emblem is not null') if e_ in _ec280])
+put('K280f 목록이나 문서의 색이 회사 기호의 색을 이김(회사 자료의 노선 색이나, 여러 노선이 같이 쓰는 색이라는 shared 줄을 적을 것)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

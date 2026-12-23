@@ -12,6 +12,8 @@
 #   python3 -I tools/emblems.py --write   생성 파일을 다시 쓴다
 #   python3 -I tools/emblems.py --all <파일>   저장소의 모든 벡터를 묶어 쓴다(시험이 윤곽 밖을 볼 때)
 import math,collections,hashlib,json,os,re,struct,sys,xml.etree.ElementTree as ET
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from colors import neutral
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROWS=os.path.join(ROOT,'data','overrides','emblems.json')
 POLICY=os.path.join(ROOT,'data','overrides','badge_policy.json')
@@ -112,6 +114,14 @@ def parse_svg(text):
     walk(root,None)
     if not ops:raise ValueError('빈 그림')
     return w,h,ops
+def main_color(text):
+    """그림에서 가장 넓은 색(RRGGBB). 검정·하양·회색뿐이면 None. 감사 K280f가 노선 색과 맞대는 데 쓴다"""
+    area={}
+    for o in parse_svg(text)[2]:
+        p=[v for _,v in o['path']];x=[a for v in p for a in v[::2]];y=[a for v in p for a in v[1::2]];w,h=max(x)-min(x),max(y)-min(y)
+        for c,a in ((o['fill'],w*h),(o['stroke'],2*(w+h)*o['width'])):
+            if c is not None and not neutral('%06X'%c):area[c]=area.get(c,0)+a
+    return '%06X'%max(area,key=lambda c:(area[c],c)) if area else None
 def _uv(n):
     out=bytearray()
     while True:

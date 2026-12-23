@@ -27,6 +27,9 @@ FF6347 FF69B4 FF7F50 FF8C00 FFA07A FFA500 FFB6C1 FFC0CB FFD700 FFDAB9 FFDEAD FFE
 FFF0F5 FFF5EE FFF8DC FFFACD FFFAF0 FFFAFA FFFF00 FFFFE0 FFFFF0 FFFFFF'''.split())
 # 값마다 근거가 따로 달린 표. 여기서 온 값은 색 이름과 같아도 그 값이다
 CITED_TABLES=('日本の鉄道ラインカラー一覧',)
+def neutral(h):
+    """검정·하양·회색인가: 세 성분의 차이가 24 이하"""
+    v=[int(h[i:i+2],16) for i in (0,2,4)];return max(v)-min(v)<=24
 def unpublished(src):
     """회사가 낸 자료도, 값마다 근거가 달린 표도 아닌가(위키백과·위키데이터의 값). 이런 값만 감사 K272가 근거의 힘을 본다"""
     return bool(re.search(r'wikidata|wikipedia|jawiki|위키백과|oldid',src)) and not any(t in src for t in CITED_TABLES)
