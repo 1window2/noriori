@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -124,6 +125,89 @@ void main() {
     expect(found.promoted, isTrue);
     expect(walks(found.first as Journey), isTrue, reason: '걷지 않는 길로 바꾸면 줄기와 30분 차이가 나지 않는다');
   }, skip: skip);
+
+  /// 지난 역 묶음의 차례. 한 구간 안에서 옛 자리와 새 자리를 지난 것은 하나다.
+  List<String> stations(Journey journey) {
+    final out = <String>[];
+    for (final (i, leg) in journey.legs.indexed) {
+      final inLeg = <String, String>{};
+      void add(String node) {
+        final group = network.data.nodeGroups[node] ?? node;
+        final before = inLeg[group];
+        inLeg[group] = node;
+        if ((before == null || before == node) && (out.isEmpty || out.last != group)) out.add(group);
+      }
+
+      var at = leg.from;
+      add(at);
+      for (final id in journey.edges[i]) {
+        final edge = network.edges[id]!;
+        at = edge.from == at ? edge.to : edge.from;
+        add(at);
+      }
+    }
+    return out;
+  }
+
+  /// 어느 두 역이든 지키는 것: 기본 후보는 목록의 1번이고, 후보는 같은 역을 두 번 지나지 않고, 저장하면 서로 다른 기록이다.
+  JourneyChoices sound(String from, String to) {
+    final found = find(from, to);
+    final reason = '$from→$to\n${describe(found)}';
+    if (found.all.isEmpty) return found;
+    expect((planJourneyDefault(network, from, to, date: day, today: today).preferred as Journey).pathKey, found.preferred!.pathKey, reason: reason);
+    for (final journey in all(found)) {
+      expect(stations(journey).toSet(), hasLength(stations(journey).length), reason: reason);
+    }
+    expect(all(found).map((journey) => journey.savedKey).toSet(), hasLength(found.all.length), reason: reason);
+    return found;
+  }
+
+  test('1번은 같은 역을 두 번 지나지 않고, 저장하면 같은 기록이 되는 후보는 하나다', () {
+    for (final (from, to) in const [
+      // 大阪과 福島 사이를 되짚던 길
+      ('n_takarazuka_hankyu', 'n_tsuruhashi'),
+      ('n_nagahoribashi', 'n_flower_town'),
+      ('n_jujo_kintetsu', 'n_shoji_osaka_metro'),
+      ('n_suzurandai', 'n_kitahama_osaka_metro'),
+      ('n_atawa', 'n_nagata_kobe_city'),
+      // 佐古를 지나 徳島까지, 北宇和島를 지나 宇和島까지 갔다 오던 길
+      ('n_nishi_oe', 'n_yakuriguchi'),
+      ('n_awa_ikeda', 'n_ikenotani'),
+      ('n_ekawasaki', 'n_iyo_yoshida'),
+      ('n_tosa_showa', 'n_iyo_yoshida'),
+    ]) {
+      sound(from, to);
+    }
+  }, skip: skip);
+
+  test('아무 두 역이나: 가까운 역끼리 300쌍', () {
+    final at = {
+      for (final walk in network.data.walks) ...{walk.from, walk.to},
+      for (final route in network.routes.keys)
+        for (final stop in network.stops(route))
+          if (network.stopsOn(route, stop.node, day)) stop.node,
+    }.where((node) => network.routesAt(node).any((route) => network.stopsOn(route, node, day))).toList()
+      ..sort();
+    final random = Random(20261223);
+    var seen = 0;
+    while (seen < 300) {
+      // 한 역에서 칸을 따라 아무렇게나 걸어 닿는 역이 상대다. 좌표 없이 가까운 쌍을 고른다
+      final from = at[random.nextInt(at.length)];
+      var to = from;
+      for (var hop = random.nextInt(60); hop >= 0; hop--) {
+        final next = [
+          for (final node in network.stationNodes(to))
+            for (final route in network.routesAt(node))
+              for (final hop in network.hops(route))
+                if (hop.a == node) hop.b else if (hop.b == node) hop.a,
+        ];
+        if (next.isNotEmpty) to = next[random.nextInt(next.length)];
+      }
+      if (network.sameStation(from, to) || !at.contains(to)) continue;
+      seen++;
+      sound(from, to);
+    }
+  }, skip: skip, timeout: const Timeout(Duration(minutes: 3)));
 
   test('걷지 않고도 늦지 않고 환승이 많지 않은 후보가 있으면 걷는 길은 1번이 아니다', () {
     for (final (from, to) in const [

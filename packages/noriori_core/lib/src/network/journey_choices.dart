@@ -276,7 +276,7 @@ final class JourneyChoiceRun {
     Journey? find(_Ask ask) => search(ask)?.journey;
 
     final budget = choiceBudget(_viaCount);
-    final alt = find(_ask.copy(kind: _CostKind.alt));
+    final alt = _once(network, _ask.copy(kind: _CostKind.alt), search);
     yield null;
     final trunk = pick.trunkOf(_ask, search);
     yield null;
@@ -591,7 +591,7 @@ final class _Pick {
     final wanted = ask.copy(kind: trunkKind, cap: trunkCap);
     final trunk = _once(network, wanted, search);
     if (trunk == null || !_walks(network, trunk) || !prefers(trunk)) return trunk;
-    final dry = _dryInstead(network, trunk, wanted, (ask) => _once(network, ask, search));
+    final dry = _dryInstead(network, trunk, wanted, search);
     if (dry == null || !prefers(dry)) return trunk;
     pushed.add(trunk);
     return dry;

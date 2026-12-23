@@ -274,6 +274,37 @@ void main() {
       expect(order(network).first, 'a-b1-e e-b2-m m-q-z');
     });
 
+    test('같은 역을 두 번 지나는 길에는 1번을 내주지 않는다. 그다음으로 빠른 길이 걷는 길보다 늦지 않으면 그 길이다', () {
+      // 걷기 35분·환승 1번. 분기점 k까지 갔다 h로 되돌아오는 길은 앉은 채라 가장 빠르다(h에서 갈아타면 그보다 9분 늦음)
+      Network network(int last) => _net([
+            jr,
+            _r('me', 'lme', ['y', 'm', 'z'], [2500, 2500]),
+            _r('w', 'lw', ['a', 'z'], [20800]),
+            _r('p', 'lp', ['a', 'h'], [10000]),
+            _r('q', 'lp', ['h', 'k'], [500]),
+            _r('r', 'lr', ['k', 'h', 'z'], [500, last]),
+          ], walks: [xy], types: {'lw': 'subway', 'lme': 'subway'}, passOnly: {('q', 'k'), ('r', 'k')});
+      expect(order(network(8000)).first, 'a-p-h h-r-z');
+      final kept = order(network(12000));
+      expect(kept.first, walked.join(' '));
+      expect(kept, everyElement(isNot(contains('h-q-k'))));
+    });
+
+    test('지도가 한 환승역으로 그리는 두 역에서 갈아타는 길은 걷는 길이 아니라 1번을 내주지 않는다', () {
+      final direct = [jr, metro, _r('w', 'lw', ['a', 'z'], [21000])];
+      expect(order(_net(direct, walks: [xy])).first, 'a-w-z');
+      const hubs = {'x': 'h', 'y': 'h'};
+      expect(order(_net(direct, walks: [xy], hubs: hubs)).first, walked.join(' '));
+      // 가장 싼 길은 u⇢v를 걸어 39분, 한 환승역에서 갈아타는 길은 31분이다
+      final network = _net([
+        jr,
+        metro,
+        _r('u', 'lu', ['a', 'u'], [10000]),
+        _r('v', 'lv', ['v', 'z'], [4900]),
+      ], walks: [xy, const NetWalk(from: 'u', to: 'v', meters: 170, period: _always)], hubs: hubs, types: {'lu': 'subway'});
+      expect(order(network), [walked.join(' '), 'a-u-u v-v-z']);
+    });
+
     test('추정 시간이 짧으면 1번이다', () {
       final network = _net([jr, metro, _r('n', 'ln', ['b', 'z'], [2000])], walks: [xy]);
       expect(order(network), [walked.join(' '), 'a-jr-b b-n-z']);
@@ -323,6 +354,17 @@ void main() {
     test('그것 없이 갈 수 있으면 아무리 늦어도 1번이 아니고 목록에 남는다. 간접환승이면 1번이다', () {
       expect(order(_net([jr, metro, slow], walks: [ticketed], types: {'lw': 'subway'})), ['a-w-z', walked]);
       expect(order(_net([jr, metro, slow], walks: [xy], types: {'lw': 'subway'})).first, walked);
+    });
+
+    test('그것 없이 가는 길이 같은 역을 두 번 지나는 것뿐이면 1번 그대로다', () {
+      // r은 h에서 서지 않아, p로 k까지 갔다가 h를 다시 지난다
+      final network = _net([
+        jr,
+        metro,
+        _r('p', 'lp', ['a', 'h', 'k'], [10000, 1000]),
+        _r('r', 'lr', ['k', 'h2', 'z'], [1000, 10000]),
+      ], walks: [ticketed], groups: const {'h': 'g', 'h2': 'g'}, passOnly: {('r', 'h2')});
+      expect(order(network), [walked]);
     });
 
     test('그것 없이는 길이 없으면 1번이다. 다른 길이 그날 없을 때도 같다', () {

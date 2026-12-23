@@ -351,7 +351,8 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 환승」이다. 켜면 그 역에서 내리거나
 /// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 환승으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
-/// 가장 싼 길보다 추정 시간([estimatedMinutes])도 구조 환승도 나쁘지 않은 길([_asGood])을 두 곳에서 더 찾는다. 밀린 길은 다른 후보로 고를 길에 넣는다([_planFirst]).
+/// 가장 싼 길보다 추정 시간([estimatedMinutes])도 구조 환승도 나쁘지 않은 길([_asGood])을 두 곳에서 더 찾는다. 바꿀 때는 모두 한 문([_Lead.offer])을
+/// 지나므로 같은 역을 두 번 지나는 길은 1번이 되지 않는다. 밀린 길은 다른 후보로 고를 길에 넣는다([_planFirst]).
 /// - 다른 역까지 걸어서 갈아타면 걷지 않는 길([_dryInstead])
 /// - 환승이 남아 있으면 운행계통 이음에 환승 무게를 두지 않은 가장 싼 길. 둘 가운데 하나는 더 나아야 한다. 이음은 타고 가는 한 열차라 경계마다
 ///   3 km를 더하면 짧은 환승 길이 직통을 밀어낸다(千葉→新宿)
@@ -391,86 +392,107 @@ _First _planFirst(
   final any = _settle(network, from, to, date: date, today: today, ask: ask);
   if (any.result case final Journey first when _walksUnjoined(network, first)) {
     final joined = _settle(network, from, to, date: date, today: today, ask: ask.copy(walk: _joinedWalks));
-    if (joined.result case final Journey other when other.day == first.day) {
-      return (result: other, pushed: [...joined.pushed, first, ...any.pushed]);
+    if (joined.result case final Journey other) {
+      final lead = _Lead(network, first)..offer(other);
+      final taken = identical(lead.now, other);
+      return (result: lead.now, pushed: [if (taken) ...joined.pushed, ...lead.pushed, ...any.pushed]);
     }
   }
   return any;
 }
 
+/// 1번 자리. 1번을 바꾸는 길은 어느 규칙에서 왔든 [offer]로만 든다. 그래서 1번이 될 수 있는지는 여기 한 곳에서 본다.
+final class _Lead {
+  _Lead(this.network, this.now);
+
+  final Network network;
+
+  /// 지금 1번.
+  Journey now;
+
+  /// 1번 자리를 내준 길들.
+  final pushed = <Journey>[];
+
+  /// [other]를 1번으로 올린다. 1번이 될 수 없는 길이면 그대로 둔다: 다른 날의 망에서 찾았거나(없어진 노선이 오늘 걷는 길을 이기지 않게) 같은
+  /// 역을 두 번 지난다. [unless]는 자리마다의 까닭이다.
+  void offer(Journey other, {bool Function(Journey other)? unless}) {
+    if (other.day != now.day || _revisits(network, other) || (unless?.call(other) ?? false)) return;
+    pushed.add(now);
+    now = other;
+  }
+}
+
 /// [ask]가 걷게 한 쌍만으로 정한 첫 후보.
 _First _settle(Network network, String from, String to, {DateSpan? date, required String today, required _Ask ask}) {
   final met = _Met();
-  final pushed = <Journey>[];
   final found = _plan(network, from, to, date: date, today: today, ask: ask.copy(met: met));
   if (found is Journey) {
-    Journey? search(_Ask ask) {
-      final other = _plan(network, from, to, date: date, today: today, ask: ask);
-      // 다른 날의 망에서 찾은 길과는 견주지 않는다(없어진 노선이 오늘 걷는 길을 이기지 않게)
-      return other is Journey && other.day == found.day ? other : null;
+    _Found? search(_Ask ask) => _searchLike(network, from, to, found, date, ask);
+    final lead = _Lead(network, found);
+    if (_revisits(network, found)) {
+      if (_once(network, ask, search) case final once?) lead.offer(once);
     }
 
-    var first = found;
-    void take(Journey other) {
-      final trunk = _trunkOf(network, from, to, first, date, ask);
-      final kept = trunk != null && _Pick(network, first).prefers(trunk) && !_Pick(network, other).prefers(trunk);
-      if (kept) return;
-      pushed.add(first);
-      first = other;
-    }
+    // 新幹線 줄기가 1번이 될 것인데 새 길이 그것을 막으면 바꾸지 않는다
+    void take(Journey other) => lead.offer(other, unless: (other) {
+          final trunk = _trunkOf(network, from, to, lead.now, date, ask);
+          return trunk != null && _Pick(network, lead.now).prefers(trunk) && !_Pick(network, other).prefers(trunk);
+        });
 
-    if (_walks(network, found)) {
-      if (_dryInstead(network, found, ask, search) case final dry?) take(dry);
+    if (_walks(network, lead.now)) {
+      if (_dryInstead(network, lead.now, ask, search) case final dry?) take(dry);
     }
     // 이음을 한 번도 만나지 않았으면 이음의 무게를 빼도 가장 싼 길이 같다
-    if (met.join && rankingTransfers(network, first) > 0) {
-      final through = search(ask.copy(kind: _CostKind.alt));
-      if (through != null && _asGood(network, through, first) && !_asGood(network, first, through) && !_revisits(network, through)) {
+    if (met.join && rankingTransfers(network, lead.now) > 0) {
+      final through = _once(network, ask.copy(kind: _CostKind.alt), search);
+      if (through != null && _asGood(network, through, lead.now) && !_asGood(network, lead.now, through)) {
         take((_walks(network, through) ? _dryInstead(network, through, ask, search) : null) ?? through);
       }
     }
-    return (result: first, pushed: pushed);
+    return (result: lead.now, pushed: lead.pushed);
   }
   if (found is JourneyMiss && ask.via.isNotEmpty) {
     // 경유 때문에만 길이 없는지: 경유 없이 같은 날짜 사슬로 한 번 더 본다
     if (_plan(network, from, to, date: date, today: today, ask: const _Ask()) is Journey) {
       final miss = JourneyMiss(from: found.from, to: found.to, suspendedLines: found.suspendedLines, via: true);
-      return (result: miss, pushed: pushed);
+      return (result: miss, pushed: const []);
     }
   }
-  return (result: found, pushed: pushed);
+  return (result: found, pushed: const []);
 }
 
-/// 걷는 길 [walk]가 1번을 내줄, 걷지 않는 길: 추정 시간이 늦지 않고 구조 환승이 많지 않다. [ask]의 비용으로 가장 싼 길이 그러면 그
-/// 길, 아니면 환승이 [walk]보다 많지 않은 가장 빠른 길이다. 없으면 null이다.
-Journey? _dryInstead(Network network, Journey walk, _Ask ask, Journey? Function(_Ask ask) search) {
-  final minutes = estimatedMinutes(network, walk);
-  final within = (transfers: rankingTransfers(network, walk), meters: (minutes * railKmh * 1000 / 60).ceil());
+/// 걷는 길 [walk]가 1번을 내줄, 걷지 않는 길: 추정 시간이 늦지 않고 구조 환승이 많지 않으며 같은 역을 두 번 지나지 않는다. [ask]의 비용으로
+/// 가장 싼 길이 그러면 그 길, 아니면 환승이 [walk]보다 많지 않은 가장 빠른 길이다. 없으면 null이다.
+Journey? _dryInstead(Network network, Journey walk, _Ask ask, _Found? Function(_Ask ask) search) {
+  final within = _within(network, walk);
   for (final kind in [ask.kind, _CostKind.timed]) {
-    final dry = search(ask.copy(walk: const {}, kind: kind, within: within));
+    final dry = _once(network, ask.copy(walk: const {TransferKind.direct}, kind: kind, within: within), search);
     if (dry != null && _asGood(network, dry, walk)) return dry;
   }
   return null;
 }
 
-/// [a]가 [b]보다 추정 시간이 늦지 않고 구조 환승이 많지 않다. 첫 후보를 다른 길로 바꿀지는 모두 이것으로 본다.
+/// [a]가 [b]보다 추정 시간이 늦지 않고 구조 환승이 많지 않다. 이렇지 않은 길로는 첫 후보를 바꾸지 않는다.
 bool _asGood(Network network, Journey a, Journey b) =>
     estimatedMinutes(network, a) <= estimatedMinutes(network, b) && rankingTransfers(network, a) <= rankingTransfers(network, b);
 
-/// 다른 역까지 걸어서 갈아타는 자리가 있다.
-bool _walks(Network network, Journey journey) {
-  for (var i = 1; i < journey.legs.length; i++) {
-    if (!network.sameStation(journey.legs[i - 1].to, journey.legs[i].from)) return true;
-  }
-  return false;
-}
+/// [journey]보다 늦지 않고 환승이 많지 않은 길의 상한.
+_Within _within(Network network, Journey journey) => (
+      transfers: rankingTransfers(network, journey),
+      meters: (estimatedMinutes(network, journey) * railKmh * 1000 / 60).ceil(),
+    );
+
+/// 다른 역까지 걸어서 갈아타는 자리가 있다. 지도가 한 환승역으로 그리는 두 역은 걷는 것이 아니다.
+bool _walks(Network network, Journey journey) => _transfersOf(network, journey).any((kind) => kind != TransferKind.direct);
 
 /// 도보환승([TransferKind.walk])으로 갈아타는 자리가 있다.
-bool _walksUnjoined(Network network, Journey journey) {
+bool _walksUnjoined(Network network, Journey journey) => _transfersOf(network, journey).contains(TransferKind.walk);
+
+/// 구간 사이마다의 환승 갈래([Network.transferKind]). 길찾기는 자료의 쌍만 걸으므로 갈래가 늘 있다.
+Iterable<TransferKind> _transfersOf(Network network, Journey journey) sync* {
   for (var i = 1; i < journey.legs.length; i++) {
-    if (network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, journey.day) == TransferKind.walk) return true;
+    yield network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, journey.day)!;
   }
-  return false;
 }
 
 /// 운임이 이어지거나 회사가 환승으로 안내하는 걷기([_Ask.walk]).
@@ -492,21 +514,33 @@ JourneyResult _plan(Network network, String from, String to, {DateSpan? date, re
   return all?.journey ?? const JourneyMiss();
 }
 
-/// 날짜가 있는 찾기 (N4). 운휴 칸까지 넣어 먼저 찾고, 그 길이 운휴 칸을 지나지 않으면 그대로 답이다(운휴를 뺀 망은 부분 망이라
-/// 같은 길이 가장 짧다). 지나면 운휴를 뺀 망에서 다시 찾아, 길이 돌아가면 우회로, 없으면 운휴로 안내한다.
+/// 1번 후보 [first]를 찾은 망에서 다른 조건 [ask]로 다시 찾는다. 다른 날의 망은 보지 않는다.
+_Found? _searchLike(Network network, String from, String to, Journey first, DateSpan? date, _Ask ask) {
+  final day = first.day;
+  if (day != null && first.dated) return _searchDated(network, from, to, day, date, ask).found;
+  return _search(network, from, to, day, date, dated: false, allowSuspended: day != null, ask: ask);
+}
+
+/// 날짜가 있는 찾기. 길이 없으면 까닭을 적는다.
 JourneyResult _planDated(Network network, String from, String to, DateSpan day, DateSpan? date, _Ask ask) {
-  final around = _search(network, from, to, day, date, dated: true, allowSuspended: true, ask: ask);
-  if (around != null && around.suspended == 0) return around.journey;
-  final found = around == null ? null : _search(network, from, to, day, date, dated: true, ask: ask);
-  if (found != null) {
-    if (found.weighted <= around!.weighted) return found.journey;
-    return found.journey.withDetour(_suspendedLines(network, around.journey, day));
-  }
+  final (:found, :around) = _searchDated(network, from, to, day, date, ask);
+  if (found != null) return found.journey;
   return JourneyMiss(
     from: _missAt(network, from, day),
     to: _missAt(network, to, day),
     suspendedLines: around == null ? const [] : _suspendedLines(network, around.journey, day),
   );
+}
+
+/// 날짜가 있는 찾기 (N4). 운휴 칸까지 넣어 먼저 찾고, 그 길이 운휴 칸을 지나지 않으면 그대로 답이다(운휴를 뺀 망은 부분 망이라
+/// 같은 길이 가장 짧다). 지나면 운휴를 뺀 망에서 다시 찾고, 길이 돌아가면 우회로 적는다. around는 운휴 칸까지 넣은 길이다.
+({_Found? found, _Found? around}) _searchDated(Network network, String from, String to, DateSpan day, DateSpan? date, _Ask ask) {
+  final around = _search(network, from, to, day, date, dated: true, allowSuspended: true, ask: ask);
+  if (around == null || around.suspended == 0) return (found: around, around: around);
+  final found = _search(network, from, to, day, date, dated: true, ask: ask);
+  if (found == null || found.weighted <= around.weighted) return (found: found, around: around);
+  final journey = found.journey.withDetour(_suspendedLines(network, around.journey, day));
+  return (found: (journey: journey, weighted: found.weighted, real: found.real, suspended: found.suspended), around: around);
 }
 
 extension on Journey {
