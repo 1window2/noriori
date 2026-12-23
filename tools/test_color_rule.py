@@ -77,6 +77,11 @@ t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.servi
 # 칸 검사
 bad=lambda x:bool(colors.fact_bad(x));eq([bad(fact('line',RED)),bad(dict(fact('line',RED),src='')),bad(fact('line',RED,valid_from='2000-01-01')),bad(fact('pinned',RED)),bad(fact('uncoloured'))],[False,True,True,True,True],'사실 줄의 칸 검사')
 eq([bool(colors.company_bad(firm('B',RED))),bool(colors.company_bad(dict(firm('B',RED),mark_colors=2))),bool(colors.company_bad(dict(firm('B',RED),own_file=False)))],[False,True,True],'색이 2개인 표식이나 남의 파일은 회사 색이 아님')
+# 빈 표나 칸이 빈 줄은 걸린다
+_f=dict(rows=[fact('line',RED)],names=[name('X',0,1)]);_c=dict(rows=[firm('B',RED)],not_found=[dict(operator='A',why='까닭',read_on='2026-12-23')])
+eq(colors.color_problems(_f,_c),[],'온전한 색 표')
+for d,k in ((_f,'rows'),(_f,'names'),(_c,'rows'),(_c,'not_found')):e={**d,k:[]};eq(bool(colors.color_problems(*((e,_c) if d is _f else (_f,e)))),True,'빈 표 '+k)
+for k in ('operator','why','read_on'):eq(bool(colors.color_problems(_f,{**_c,'not_found':[dict(_c['not_found'][0],**{k:''})]})),True,'찾지 못한 회사 줄의 빈 칸 '+k)
 # 기호 행에는 색이 없다: 색 칸이 다시 생기면 컴파일이 멈춘다(tools/colors.py STRAY). 기호를 쓰지 않는 구간과 기호 없는 안내 구간에는 근거가 있어야 한다
 eq([colors.stray({'line':'l_a',k:'#112233'}) for k in ('code','color','color_src','color_unused','own_color')],[[],['color'],['color_src'],['color_unused'],['own_color']],'기호 행의 색 칸')
 sec=dict(route='r_a',to='n_b',no_code=True,no_code_src='노선도 (high)');sec['from']='n_a';mbad=lambda x:any(b for *_,b in colors.check(x,'line'))

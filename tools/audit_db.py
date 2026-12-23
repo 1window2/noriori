@@ -3972,7 +3972,10 @@ for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')):
         if x_['code']!=r_[1] or not us_:rows.append((r_[0],r_[2],'이 대상·글자의 기호가 아님'));continue
         a_=min(lohi(u_['from'])[1] for u_ in us_);b_=max(lohi(u_.get('to') or 'ongoing')[0] for u_ in us_)
         if r_[3]<a_ or r_[4]>b_:rows.append((r_[0],r_[2],f'그림이 쓰이기 전이나 뒤의 줄 {r_[3]}~{r_[4]} (그림 {a_}~{b_})'))
-put('K254c 노선·계통 줄의 기호 그림이 모르는 것이거나 그 대상의 것이 아니거나 쓰이던 기간 밖',rows,30)
+# 거꾸로: 쓰는 곳으로 적은 대상마다 그 그림이 붙은 줄이 있다(줄이나 그림 칸이 통째로 비어도 위의 검사는 지나간다)
+_got254={(r_[0],r_[1]) for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')) for r_ in m.execute(f'select {o_},emblem from {t_} where emblem is not null')}
+rows+=[(o_,x_['id'],'쓰는 곳으로 적었는데 그림이 붙은 줄이 없음') for x_ in _rw254 for u_ in x_.get('uses') or [] for o_ in u_['of'] if (o_,x_['id']) not in _got254]
+put('K254c 노선·계통 줄의 기호 그림이 모르는 것이거나 그 대상의 것이 아니거나 쓰이던 기간 밖, 또는 쓰는 대상에 붙지 않음',rows,30)
 # K280 노선 색의 결과 (docs/rules/line-colour.md). 색은 사실(color_facts.json)과 회사 색(company_colors.json)에서 규칙대로 셈한 값뿐이다. 같은 함수(tools/color_table.py)로 다시 셈해 DB와 맞추고(a),
 # 셈을 믿지 않고 줄마다 그날 유효한 자료가 있는지(b), 회사 색이 있는데 회색인지(c), 빈틈·겹침이나 정하지 못한 두 색이 있는지(d), 규칙 코드에 노선 ID나 색 값이 있는지(e) 따로 본다
 import color_table as _ct280

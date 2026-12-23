@@ -140,6 +140,9 @@ def color_problems(facts,company):
     """두 파일 전체의 문제: (어느 줄, 문제)"""
     key=lambda x:tuple(str(x.get(k)) for k in('line','service','name','route','from','to','about','color','valid_from') if x.get(k))
     o=[(key(x),b) for x in facts['rows'] for b in fact_bad(x)]+[(key(x),b) for x in facts['names'] for b in name_bad(x)]+[((x.get('operator'),x.get('color')),b) for x in company['rows'] for b in company_bad(x)]
+    # 빈 표는 오류다: 모든 노선이 회색이나 회사 색이 되어도 결과끼리는 맞는다
+    o+=[(('color_facts.json' if d is facts else 'company_colors.json',),k+'가 비어 있음') for d,k in ((facts,'rows'),(facts,'names'),(company,'rows'),(company,'not_found')) if not d.get(k)]
+    o+=[((x.get('operator'),),'찾지 못한 회사 줄에는 operator·why·read_on') for x in company['not_found'] if not (_filled(x,'operator') and _filled(x,'why') and _DAY.fullmatch(str(x.get('read_on') or '')))]
     known={(x.get('line'),x.get('name')) for x in facts['names']}
     o+=[(key(x),'names에 없는 구간 이름') for x in facts['rows'] if x.get('about')=='stretch_name' and (x.get('line'),x.get('name')) not in known]
     seen=set()
