@@ -1,6 +1,6 @@
 {
 "설명": "공개·기록 ID 잠금 (ARCHITECTURE §4.2, §7.3 #1, DESIGN §2.10). 시드 동결 때 data/ids/id_map.json·data/source/redirects로 만들었다. ids: 종류별 추가 전용 목록(노드·노선·계통·운행 계통·사업자·열람 전용). retired: 은퇴 ID → by(id_map: 동결 전 생성기 은퇴, id_rename:rename·merge: 동결 전 개명·합침, redirect:redirect·split·tombstone: 동결 뒤 data/source/redirects/post_freeze.json), to(옮겨 간 ID). 은퇴 ID는 다시 쓰지 않는다. edges: edge 번호(범위로 접음), edge_retired: 은퇴 edge 번호(재사용 금지), edge_insert: 끼운 칸 번호 → 그 행(data/overrides/edge_insert.json new_edge). fingerprints: 노드 좌표·일본어 이름, 계통의 노선, 노선·운행 계통·사업자·열람 전용의 일본어 이름. 1 km 이동·이름 전면 변경·계통의 노선 변경은 tools/check_ids.py가 막고 사람이 확인하면 --accept. 손으로 고치지 않는다: python3 -I tools/check_ids.py --lock / --accept <ID>",
-"edition": "2026-12-23.14",
+"edition": "2026-12-24.1",
 "ids": {
 "archive": [
 "a_abe_railway",
@@ -19873,6 +19873,7 @@
 "s_keio_new",
 "s_kesennuma_kogota_yanaizu",
 "s_kinokuni",
+"s_kintetsu_nara_tsuruhashi_nara",
 "s_kisei_wakayama_wakayamashi",
 "s_kishin_himeji_tsuyama",
 "s_kishin_tsuyama_niimi",
@@ -19944,6 +19945,7 @@
 "s_meitetsu_mikawa_chiryu_hekinan",
 "s_meitetsu_mikawa_chiryu_sanage",
 "s_meitetsu_toyota_toyotashi_akaike",
+"s_meitetsu_tsushima_jingumae_yatomi",
 "s_mino_akasaka",
 "s_misumi_kumamoto_misumi",
 "s_mito_mito_oyama",
@@ -40499,6 +40501,7 @@
 "s_keio_new": {"name_ja": "京王新線"},
 "s_kesennuma_kogota_yanaizu": {"name_ja": "気仙沼線（小牛田–柳津）"},
 "s_kinokuni": {"name_ja": "きのくに線"},
+"s_kintetsu_nara_tsuruhashi_nara": {"name_ja": "奈良線（鶴橋–近鉄奈良）"},
 "s_kisei_wakayama_wakayamashi": {"name_ja": "紀勢本線（和歌山–和歌山市）"},
 "s_kishin_himeji_tsuyama": {"name_ja": "姫新線（姫路–津山）"},
 "s_kishin_tsuyama_niimi": {"name_ja": "姫新線（津山–新見）"},
@@ -40570,6 +40573,7 @@
 "s_meitetsu_mikawa_chiryu_hekinan": {"name_ja": "三河線（知立–碧南）"},
 "s_meitetsu_mikawa_chiryu_sanage": {"name_ja": "三河線（知立–猿投）"},
 "s_meitetsu_toyota_toyotashi_akaike": {"name_ja": "豊田線（豊田市–赤池）"},
+"s_meitetsu_tsushima_jingumae_yatomi": {"name_ja": "津島線（神宮前–弥富）"},
 "s_mino_akasaka": {"name_ja": "美濃赤坂線"},
 "s_misumi_kumamoto_misumi": {"name_ja": "三角線（熊本–三角）"},
 "s_mito_mito_oyama": {"name_ja": "水戸線（小山–水戸）"},
