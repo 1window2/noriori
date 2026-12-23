@@ -504,6 +504,46 @@ void main() {
     });
   }
 
+  testWidgets('막대 왼쪽에서 줄이 바뀐 이름도 기호가 글 바로 앞에 선다', skip: skip != null, (tester) async {
+    final display = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_esaka_osaka_metro')], language: 'en')))!.single;
+    tester.view.physicalSize = const Size(292, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var wrapped = 0;
+    for (var current = 0; current < display.choices.length; current++) {
+      await tester.pumpWidget(TranslationProvider(
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: Material(child: SingleChildScrollView(child: RouteFigure(display: display, current: current, onBranch: (_) {}))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(RouteFigure));
+      final geo = FigureGeometry.build(context, display, current, 292);
+      final origin = tester.getTopLeft(find.byKey(const ValueKey('figure-label-0')));
+      for (final id in display.pathOf(current)!) {
+        for (final label in geo.labels[id]!) {
+          final run = label.run;
+          if (run == null || !label.left) continue;
+          final name = find.descendant(of: find.byKey(ValueKey('figure-label-$id')), matching: find.text(noWidow(run.name)));
+          for (final element in name.evaluate()) {
+            final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: find.byWidget(element.widget), matching: find.byType(RichText)));
+            final top = paragraph.localToGlobal(Offset.zero) - origin;
+            if ((top.dy - label.rect.top).abs() > 4) continue;
+            final lines = paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: noWidow(run.name).length));
+            final first = lines.map((box) => box.left).reduce(math.min);
+            // 가장 긴 줄은 글 칸의 왼쪽 끝에서 시작하고, 기호의 자리도 그 앞이다(한 줄 이름의 잰 폭에는 2까지의 여유가 있다)
+            expect(first, lessThan(1.5), reason: run.name);
+            final gap = LineMark.gapBeside(context, run.emblem, 5);
+            expect(label.ink.first.right + gap, moreOrLessEquals(top.dx, epsilon: 2.1), reason: run.name);
+            if (paragraph.size.height > 30) wrapped++;
+          }
+        }
+      }
+    }
+    expect(wrapped, greaterThan(0));
+  });
+
   testWidgets('노선 이름과 갈아타는 역이 똑같은 후보는 그 후보만 서는 역이나 계통 이름으로 갈린다', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays(language: 'ja', const [
           ('n_tokyo', 'n_tsurumi'), // 品鶴線 쪽

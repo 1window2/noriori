@@ -94,7 +94,7 @@ TextSpan japaneseTextSpan(String text, {TextStyle? style, Locale? locale}) {
 }
 
 class NoWidowText extends StatelessWidget {
-  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.japanese = false});
+  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.japanese = false});
 
   /// 일본어 글이다. 글머리의 전각 여는 괄호를 반각 폭으로 그린다([japaneseTextSpan])
   final bool japanese;
@@ -108,6 +108,9 @@ class NoWidowText extends StatelessWidget {
   final TextOverflow? overflow;
   final bool? softWrap;
 
+  /// 줄이 바뀐 글의 폭을 무엇으로 잡는가. 주지 않으면 쓸 수 있는 폭 전체다.
+  final TextWidthBasis? textWidthBasis;
+
   @override
   Widget build(BuildContext context) {
     final shown = noWidow(text);
@@ -120,6 +123,7 @@ class NoWidowText extends StatelessWidget {
         maxLines: maxLines,
         overflow: overflow,
         softWrap: softWrap,
+        textWidthBasis: textWidthBasis,
         semanticsLabel: spoken(shown),
       );
     }
@@ -131,6 +135,7 @@ class NoWidowText extends StatelessWidget {
       maxLines: maxLines,
       overflow: overflow,
       softWrap: softWrap,
+      textWidthBasis: textWidthBasis,
       semanticsLabel: spoken(shown),
     );
   }
@@ -200,6 +205,20 @@ int textLines(BuildContext context, String text, TextStyle? style, double width)
   final lines = painter.computeLineMetrics().length;
   painter.dispose();
   return lines < 1 ? 1 : lines;
+}
+
+/// 화면과 같은 글꼴·배율로 [width] 안에 접었을 때 가장 긴 줄의 폭
+double longestLineWidth(BuildContext context, String text, TextStyle? style, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    textWidthBasis: TextWidthBasis.longestLine,
+  )..layout(maxWidth: width);
+  final longest = painter.width;
+  painter.dispose();
+  return longest;
 }
 
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭

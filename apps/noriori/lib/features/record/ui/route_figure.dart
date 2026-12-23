@@ -230,7 +230,11 @@ class RouteFigure extends StatelessWidget {
             ),
             if (lit) ...[
               SizedBox(width: LineMark.gapBeside(context, run.emblem, _markGap)),
-              Flexible(child: NoWidowText(run.name, textAlign: end, style: figureNameStyle(context))),
+              // 막대 왼쪽에서 줄이 바뀐 이름은 가장 긴 줄만큼만 차지한다. 그래야 기호가 글 바로 앞에 선다
+              Flexible(
+                child: NoWidowText(run.name,
+                    textAlign: end, style: figureNameStyle(context), textWidthBasis: label.left ? TextWidthBasis.longestLine : null),
+              ),
             ],
           ],
         ),
@@ -863,7 +867,14 @@ final class FigureGeometry {
     List<Rect> inkOf(FigureRun run, double x, double top, {required bool left, bool lit = false, double width = 0, double? height, bool km = true}) {
       final w = LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem);
       final h = run.code == null ? LineMark.chip : markH;
-      final whole = lit ? math.min(width, markW(run) + nameW(run.name)) : w;
+      final room = width - markW(run);
+      final whole = !lit
+          ? w
+          : nameW(run.name) <= room
+              ? markW(run) + nameW(run.name)
+              : left
+                  ? markW(run) + longestLineWidth(context, noWidow(run.name), figureNameStyle(context), room)
+                  : width;
       final from = left ? x - whole : x;
       final names = lit ? height! - runH + lineH : lineH;
       final small = smallW('${kmLabel(run.meters)} km');
