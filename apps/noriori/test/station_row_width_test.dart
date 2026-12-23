@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -41,7 +42,7 @@ void main() {
             ),
             home: Scaffold(
               body: JourneyStationRow(
-                name: '品川',
+                name: const StopTitle('品川'),
                 role: StationRole.boundary,
                 call: const BoundaryCall(BoundaryKind.through),
                 onChanged: (_) {},

@@ -913,7 +913,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                 ),
                 // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
                 JourneyStationRow(
-                  name: labels?.first.from ?? '',
+                  name: StopTitle(labels?.first.from ?? ''),
                   role: StationRole.board,
                   forks: forks.atRow[0]?.length ?? 0,
                   onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
@@ -951,7 +951,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                       onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
                     ),
                 ],
-                JourneyStationRow(name: labels?.last.to ?? '', role: StationRole.exit),
+                JourneyStationRow(name: StopTitle(labels?.last.to ?? ''), role: StationRole.exit),
                 const SizedBox(height: 24),
               ],
               if (edit != null)
@@ -1138,14 +1138,10 @@ class _HeaderStrip extends StatelessWidget {
 bool _estimated(Network network, Journey journey) => journey.legs.any(
     (leg) => network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null));
 
-/// 경계 줄 이름. 다른 노드라도 이름이 같으면(같은 역의 다른 회사·다른 승강장 노드) 한 번만 적는다. 걸어서 갈아타는 다른 역이면 두 역이다
-/// (후보 목록과 같은 꼴).
-String _boundaryName(Network network, JourneyLeg a, JourneyLeg b, List<({String line, String from, String to})>? labels, int i) {
-  if (labels == null || i + 1 >= labels.length) return '';
-  final x = labels[i].to;
-  final y = labels[i + 1].from;
-  final walk = walkNameOf(network, a.to, b.from, name: x, walk: y);
-  return walk == null ? x : '$x $walkArrow $walk';
+/// 경계 줄 이름(후보 목록과 같은 꼴, [stopTitleOf]).
+StopTitle _boundaryName(Network network, JourneyLeg a, JourneyLeg b, List<({String line, String from, String to})>? labels, int i) {
+  if (labels == null || i + 1 >= labels.length) return const StopTitle('');
+  return stopTitleOf(network, a.to, b.from, name: labels[i].to, next: labels[i + 1].from);
 }
 
 /// 경로의 노선 자리: 첫 표시 이름과, 구간이 둘 이상이면 「외 n」.

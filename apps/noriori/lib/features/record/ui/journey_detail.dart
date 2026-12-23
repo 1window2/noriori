@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/journey_display.dart';
 import 'line_mark.dart';
 import 'walk_text.dart';
 
@@ -149,7 +150,7 @@ class JourneyStationRow extends StatelessWidget {
     this.onFork,
   });
 
-  final String name;
+  final StopTitle name;
   final StationRole role;
   final BoundaryCall? call;
 
@@ -275,6 +276,8 @@ class JourneyStationRow extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 WalkText(name,
+                                    // 「도보 환승」은 오른쪽 글이 읽는다
+                                    sayWalk: false,
                                     color: tokens.walkTransfer,
                                     style: passed
                                         ? text.bodyMedium?.copyWith(color: tokens.textMuted)

@@ -478,7 +478,7 @@ void main() {
             final lit = display.pathOf(current) ?? const <int>[];
             final labels = [for (final id in lit) for (final label in geo.labels[id]!) (id: id, label: label)];
             for (final (:id, :label) in labels) {
-              final name = label.run?.name ?? label.stop!;
+              final name = label.run?.name ?? '${label.stop!}';
               expect(label.rect.left, greaterThanOrEqualTo(-.5), reason: '$why $name');
               expect(label.rect.right, lessThanOrEqualTo(geo.width + .5), reason: '$why $name');
               for (final other in labels) {
@@ -541,7 +541,7 @@ void main() {
     final kobe = displays.first;
     final walk = kobe.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk);
     // 三ノ宮와 三宮는 한국어 이름이 같다. 그래도 둘 다 적는다
-    expect((walk.name, walk.walkName), ('산노미야', '산노미야'));
+    expect(walk.title, const StopTitle.walk('산노미야', '산노미야'));
     var walked = 0;
     for (final display in displays) {
       for (final junction in display.tree.bands.expand((band) => band).where((j) => j.places.length > 1)) {
@@ -552,7 +552,7 @@ void main() {
           final passes = display.tree.passesAt(junction, display.tree.paths[c]);
           if (passes.length != 1) continue;
           final cross = !display.network.sameStation(passes.single.from, passes.single.to);
-          expect(name.contains(walkArrow), cross);
+          expect(name.walk, cross);
           if (cross) walked++;
         }
       }

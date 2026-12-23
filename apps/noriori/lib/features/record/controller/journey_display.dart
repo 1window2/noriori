@@ -65,6 +65,9 @@ final class ChainStop {
   final String? walkName;
   final StopMark mark;
 
+  /// 목록에 적는 이름.
+  StopTitle get title => mark == StopMark.walk ? StopTitle.walk(name, walkName) : StopTitle(name);
+
   /// 경유역이다(내렸어도 마름모를 단다).
   final bool via;
 }
@@ -168,34 +171,61 @@ List<DisplaySegment> displaySegments(
   return out;
 }
 
-/// 노드 [a]에서 내려 [b]에서 다시 타는 경계에 적을 둘째 이름. 같은 역이면 이름이 다를 때만 적고, 걸어서 갈아타는 다른 역이면 이름이 같아도
-/// 적는다(「산노미야 ⇢ 산노미야」). 적지 않으면 null이다.
-String? walkNameOf(Network network, String a, String b, {required String? name, required String? walk}) =>
-    a == b || walk == null || (walk == name && network.sameStation(a, b)) ? null : walk;
+/// 갈아타는 자리에 적는 이름. 걸어서 갈아타면 이름 뒤에 걷는 표시를 그린다. 표시는 글자가 아니라 그림이라 여기에 글자로 넣지 않는다
+/// (그리기와 재기는 `walk_text.dart`).
+final class StopTitle {
+  const StopTitle(this.name) : walk = false, next = null;
 
-/// 걸어서 갈아타는 표시. 후보 목록·경로 그림·상세가 함께 쓴다.
-const walkArrow = '⇢';
+  /// 걸어서 갈아타는 자리.
+  const StopTitle.walk(this.name, this.next) : walk = true;
 
-String _changeName(Network network, Map<String, String> names, String a, String b) =>
-    network.sameStation(a, b) ? nameIn(names, a) : '${nameIn(names, a)} $walkArrow ${nameIn(names, b)}';
+  final String name;
+
+  /// 걷는 표시를 그린다.
+  final bool walk;
+
+  /// 표시 뒤에 적는, 걸어 간 쪽 이름.
+  final String? next;
+
+  /// 이름 앞에 [lead]를 붙인 것.
+  StopTitle after(String lead) => walk ? StopTitle.walk('$lead$name', next) : StopTitle('$lead$name');
+
+  @override
+  bool operator ==(Object other) => other is StopTitle && other.name == name && other.walk == walk && other.next == next;
+
+  @override
+  int get hashCode => Object.hash(name, walk, next);
+
+  @override
+  String toString() => [name, if (walk) '(walk)', ?next].join(' ');
+}
+
+/// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. [name]과 [next]는 화면에 보이는 두 이름이다. 이름이 같은 한 역 안의 갈아타기는 걷는
+/// 표시 없이 이름만이다.
+StopTitle stopTitleOf(Network network, String a, String b, {required String name, required String? next}) =>
+    a == b || next == null || (next == name && network.sameStation(a, b)) ? StopTitle(name) : StopTitle.walk(name, next);
+
+StopTitle _changeName(Network network, Map<String, String> names, String a, String b) => network.sameStation(a, b)
+    ? StopTitle(nameIn(names, a))
+    : stopTitleOf(network, a, b, name: nameIn(names, a), next: nameIn(names, b));
 
 /// 접점의 이름. 갈래 열 [path]가 여기를 지나면 그 경로가 쓰는 역(걸으면 둘 다)이고, 지나지 않으면 여기서 쓰는 역을 모두 적는다. 모든 후보가
 /// 같은 두 역을 같은 쪽으로 걸으면 그 이름이다.
-String _junctionName(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction, List<int>? path) {
-  if (junction.places.length < 2) return nameIn(names, junction.node);
-  String? passed(List<int> path) {
+StopTitle _junctionName(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction, List<int>? path) {
+  if (junction.places.length < 2) return StopTitle(nameIn(names, junction.node));
+  StopTitle? passed(List<int> path) {
     final passes = tree.passesAt(junction, path);
     if (passes.isEmpty) return null;
     if (passes.length == 1) return _changeName(network, names, passes.single.from, passes.single.to);
-    return {for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]}.join(' · ');
+    return StopTitle({for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]}.join(' · '));
   }
 
   if (path != null && passed(path) != null) return passed(path)!;
   final all = {for (final path in tree.paths) ?passed(path)};
-  return all.length == 1 ? all.single : {for (final node in junction.places) nameIn(names, node)}.join(' · ');
+  return all.length == 1 ? all.single : StopTitle({for (final node in junction.places) nameIn(names, node)}.join(' · '));
 }
 
-Set<String> _junctionNames(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction) => {
+Set<StopTitle> _junctionNames(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction) => {
       _junctionName(network, tree, names, junction, null),
       if (junction.places.length > 1)
         for (final path in tree.paths) _junctionName(network, tree, names, junction, path),
@@ -231,7 +261,7 @@ List<ChainStop> chainStops(
         return ChainStop(
           node: legs[b].to,
           name: name,
-          walkName: walkNameOf(network, legs[b].to, legs[b + 1].from, name: name, walk: walkName),
+          walkName: stopTitleOf(network, legs[b].to, legs[b + 1].from, name: name, next: walkName).next,
           mark: stopMarkOf(call, walk: walk),
           via: journey.viaAt(b) != null || call?.kind == BoundaryKind.via,
         );
@@ -324,8 +354,14 @@ Iterable<({String lineId, String name})> seenLines(List<LegMark> marks, List<({S
 
 /// 노드 이름이 다 들어가는 캡슐 폭(레인 단위, [figureLaneWidth] 기준). 글자 배율은 레인 폭과 함께 커져 상쇄된다. 배치가 자리를
 /// 비우는 데만 쓰고, 그릴 폭은 화면이 다시 잰다.
-double figureNameLanes(String name) =>
-    (28 + name.runes.fold(0.0, (sum, rune) => sum + (rune >= 0x1100 ? 14.2 : 8.2))) / figureLaneWidth;
+double figureNameLanes(StopTitle title) =>
+    (28 +
+        // 걷는 표시와 그 앞 빈칸은 전각 한 글자 반쯤이다
+        (title.walk ? 22.4 : 0) +
+        [title.name, if (title.next case final next?) ' $next']
+            .expand((text) => text.runes)
+            .fold(0.0, (sum, rune) => sum + (rune >= 0x1100 ? 14.2 : 8.2))) /
+    figureLaneWidth;
 
 /// 그림 칸의 레인 폭(글자 배율 1). 390 dp 폭 폰에서 후보 5개 그림(레인 5개)이 옆으로 넘기지 않고 들어가는 폭이다.
 const figureLaneWidth = 70.0;
@@ -635,14 +671,14 @@ final class JourneyDisplay {
 
   String nameOf(String node) => nameIn(names, node);
 
-  /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 걸어서 갈아타는 다른 역이면 둘 다 적는다.
-  String changeName(String a, String b) => _changeName(network, names, a, b);
+  /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 걸어서 갈아타는 다른 역이면 걷는 표시를 단다.
+  StopTitle changeName(String a, String b) => _changeName(network, names, a, b);
 
   /// 접점 [junction]의 이름([_junctionName]). [current]는 지금 경로다.
-  String junctionName(RouteJunction junction, int? current) => _junctionName(network, tree, names, junction, pathOf(current));
+  StopTitle junctionName(RouteJunction junction, int? current) => _junctionName(network, tree, names, junction, pathOf(current));
 
   /// [junctionName]이 가질 수 있는 이름 모두. 그림이 이 폭을 비워, 경로를 바꿔도 자리가 그대로다.
-  Set<String> junctionNames(RouteJunction junction) => {
+  Set<StopTitle> junctionNames(RouteJunction junction) => {
         ..._junctionNames(network, tree, names, junction),
         if (storedPath != null) junctionName(junction, storedIndex),
       };

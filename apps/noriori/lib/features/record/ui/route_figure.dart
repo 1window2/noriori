@@ -161,7 +161,7 @@ class RouteFigure extends StatelessWidget {
               continue;
             }
             final tall = geo.tall.contains((b, j));
-            final title = _titleOf(context, junction, display.junctionName(junction, current), tall: tall);
+            final title = _titleOf(context, junction, display.junctionName(junction, current));
             // 흐릴 때는 테두리·글자 색만 바탕 쪽으로 섞는다(바탕은 늘 불투명해 선이 비치지 않는다)
             final ink = lit ? tokens.text : Color.lerp(tokens.paper, tokens.text, figureNodeDim)!;
             children.add(Positioned.fromRect(
@@ -191,7 +191,7 @@ class RouteFigure extends StatelessWidget {
                       fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600,
                       color: junction.via ? tokens.paper : ink,
                     ),
-                    child: WalkText(title, color: junction.via ? null : Color.lerp(tokens.paper, tokens.walkTransfer, lit ? 1 : figureNodeDim)),
+                    child: WalkText(title, tall: tall, color: junction.via ? null : Color.lerp(tokens.paper, tokens.walkTransfer, lit ? 1 : figureNodeDim)),
                   ),
                 ),
               ),
@@ -286,11 +286,9 @@ class _SidewaysState extends State<_Sideways> {
       );
 }
 
-/// 역 캡슐에 적는 글. [tall]이면 두 줄로 나눈다: 걸어서 갈아타는 두 역이면 화살표 뒤에서 끊는다.
-String _titleOf(BuildContext context, RouteJunction junction, String name, {bool tall = false}) {
-  final title = junction.via ? '${context.t.journey.via} · $name' : name;
-  return !tall ? title : (title.contains('$walkArrow ') ? title.replaceFirst('$walkArrow ', '$walkArrow\n') : noWidow(title));
-}
+/// 역 캡슐에 적는 글.
+StopTitle _titleOf(BuildContext context, RouteJunction junction, StopTitle name) =>
+    junction.via ? name.after('${context.t.journey.via} · ') : name;
 
 /// 낱말 단위로 끊는 글(한글·가나·한자가 없음).
 final _spaced = RegExp(r'^[^\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7A3]*$');
@@ -408,7 +406,7 @@ final class FigureLabel {
 
   /// 색이 없을 때의 중립 톤.
   final int tone;
-  final String? stop;
+  final StopTitle? stop;
 
   /// 실제로 차지하는 자리: 기호, 이름(진한 갈래만), 거리의 차례. 갈아탐 역은 이름 하나다.
   final List<Rect> ink;
@@ -507,11 +505,13 @@ final class FigureGeometry {
         }();
 
     // 갈래 안에서 갈아타는 자리의 이름(타는 차례로 읽는다)
-    String stopAt(RouteBranch b, List<FigureRun> stack, int i) =>
+    StopTitle stopAt(RouteBranch b, List<FigureRun> stack, int i) =>
         b.up || b.loop ? display.changeName(stack[i].to, stack[i - 1].from) : display.changeName(stack[i - 1].to, stack[i].from);
     final measured = <(String, bool), double>{};
     double nameW(String value) => measured[(value, true)] ??= textWidth(context, value, figureNameStyle(context)).ceilToDouble() + 1;
     double smallW(String value) => measured[(value, false)] ??= textWidth(context, value, text.bodySmall).ceilToDouble() + 1;
+    final changes = <StopTitle, double>{};
+    double changeW(StopTitle title) => changes[title] ??= stopTitleWidth(context, title, text.bodySmall).ceilToDouble() + 1;
     final marked = <FigureRun, double>{};
     double markW(FigureRun run) => marked[run] ??= LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem) + LineMark.gapBeside(context, run.emblem, _markGap);
 
@@ -519,7 +519,7 @@ final class FigureGeometry {
     double wordW(String name) => [for (final word in _words(name)) nameW(word)].fold(0.0, math.max);
     double smallest(RouteBranch b, List<FigureRun> stack) => [
           for (final run in stack) smallW('${kmLabel(run.meters)} km'),
-          for (var i = 1; i < stack.length; i++) smallW(stopAt(b, stack, i)),
+          for (var i = 1; i < stack.length; i++) changeW(stopAt(b, stack, i)),
         ].fold(0.0, math.max);
 
     // 진한 갈래의 이름표. 같은 줄에 진한 막대가 둘 이상이면(되돌아가는 경로) 서는 쪽을 함께 정하고, 마주 보면 사이를 나눠 쓴다.
@@ -622,16 +622,15 @@ final class FigureGeometry {
 
     final style = text.labelLarge;
     // 그리는 굵기로 잰다(얇게 재면 자리가 있어도 이름이 줄어든다)
-    final titled = <(RouteJunction, String, bool), double>{};
-    double titleW(RouteJunction junction, String name, {required bool tall}) => titled[(junction, name, tall)] ??= () {
+    final titled = <(RouteJunction, StopTitle, bool), double>{};
+    double titleW(RouteJunction junction, StopTitle name, {required bool tall}) => titled[(junction, name, tall)] ??= () {
           final weighted = style?.copyWith(fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600);
-          final title = _titleOf(context, junction, name, tall: tall);
-          final parts = title.split('\n');
-          final full = parts.map((part) => textWidth(context, part, weighted)).reduce(math.max);
-          if (!tall || parts.length > 1) return full;
+          final title = _titleOf(context, junction, name);
+          final full = stopTitleWidth(context, title, weighted, tall: tall);
+          if (!tall || title.next != null) return full;
           // 낱말보다 좁으면 낱말 가운데서 끊긴다
-          var width = [full / 2, for (final word in _words(name)) textWidth(context, word, weighted)].reduce(math.max);
-          while (width < full && textLines(context, title, weighted, width) > 2) {
+          var width = [full / 2, for (final word in _words(name.name)) textWidth(context, word, weighted)].reduce(math.max);
+          while (width < full && stopTitleLines(context, title, weighted, width) > 2) {
             width += 6;
           }
           return math.min(width, full);
@@ -867,7 +866,7 @@ final class FigureGeometry {
     }
 
     Rect stopInk(RouteBranch b, List<FigureRun> stack, int i, double x, double top, bool left) {
-      final w = smallW(stopAt(b, stack, i));
+      final w = changeW(stopAt(b, stack, i));
       return Rect.fromLTWH(left ? x - w : x, top, w, tickH);
     }
 

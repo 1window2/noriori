@@ -12,6 +12,7 @@ import '../controller/journey_display.dart';
 import 'hue_fade.dart';
 import 'line_mark.dart';
 import 'route_strip.dart';
+import 'walk_text.dart';
 
 // 후보 타일 (docs/research/v1.1.0-candidate-list.md §3): 띠 + km, 「환승역 사슬」 제목, 부제.
 // - 사슬: `▌노선 › ●환승역 › ▌노선`. 말줄임·「n개 더」가 없고, 줄은 덩어리(노선 낱말·역 이름) 사이에서만 바뀐다.
@@ -128,9 +129,7 @@ class _ChainBuilder {
     final stop = choice.stops[k];
     final style = _stopStyle(k);
     final dot = scaler.scale(11);
-    final walk = stop.mark == StopMark.walk;
-    final label = walk ? '${stop.name} $walkArrow${stop.walkName == null ? '' : ' ${stop.walkName}'}' : stop.name;
-    final w = dot + 3 + _textWidth(label, style) + _textWidth(tail, _sepStyle);
+    final w = dot + 3 + stopTitleWidth(context, stop.title, style) + _textWidth(tail, _sepStyle);
     return ChainUnit(
       w,
       Row(mainAxisSize: MainAxisSize.min, children: [
@@ -138,12 +137,7 @@ class _ChainBuilder {
         const SizedBox(width: 3),
         Flexible(
           child: Text.rich(TextSpan(children: [
-            if (walk) ...[
-              TextSpan(text: stop.name, style: style),
-              TextSpan(text: ' $walkArrow', style: style.copyWith(color: tokens.walkTransfer)),
-              if (stop.walkName != null) TextSpan(text: ' ${stop.walkName}', style: style),
-            ] else
-              TextSpan(text: label, style: style),
+            stopTitleSpan(stop.title, style: style, color: tokens.walkTransfer),
             if (tail.isNotEmpty) TextSpan(text: tail, style: _sepStyle),
           ])),
         ),
@@ -375,7 +369,7 @@ class JourneyChoiceTile extends StatelessWidget {
     final names = [
       for (final (k, segment) in choice.segments.indexed) ...[
         '${segment.name}${choiceNoteText(context, choice.notes[k])}',
-        if (k < choice.stops.length) choice.stops[k].name,
+        if (k < choice.stops.length) spokenTitle(context, choice.stops[k].title),
       ],
     ].join(', ');
     return LayoutBuilder(builder: (context, box) {

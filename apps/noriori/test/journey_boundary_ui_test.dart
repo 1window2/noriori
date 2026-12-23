@@ -16,6 +16,7 @@ import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
 import 'package:noriori/features/record/ui/ride_tile.dart' show EndDot;
 import 'package:noriori/features/record/ui/session_date.dart';
+import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -97,6 +98,9 @@ const _book = NameBook(
   operators: {},
 );
 
+/// 역 줄의 이름.
+Finder _title(StopTitle title) => find.byWidgetPredicate((widget) => widget is WalkText && widget.title == title);
+
 Future<void> _pump(
   WidgetTester tester, {
   AppLocale locale = AppLocale.ko,
@@ -166,17 +170,18 @@ void main() {
     // 환승 고정 하나, 도보 환승은 주황 점선 줄기와 「도보 환승」 (1.1.0 세로 상세)
     expect(find.text(t.boundaryTransfer), findsOneWidget);
     expect(find.text(t.walkTransfer), findsOneWidget);
-    // 다른 노드로 갈아탄 경계는 두 역 이름을 잇는다
-    expect(find.text('${_names['y1']} ⇢ ${_names['y2']}'), findsOneWidget);
+    // 다른 노드로 갈아탄 경계는 두 역 이름을 걷는 표시로 잇는다
+    expect(_title(StopTitle.walk(_names['y1']!, _names['y2'])), findsOneWidget);
+    expect(find.byType(WalkMark), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save)).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('도보 환승(다른 노드)이라도 두 노드 이름이 같으면 역 이름을 한 번만 적는다', (tester) async {
     await _pump(tester, names: {..._names, 'y2': _names['y1']!});
-    // 경계 줄은 이름 하나, 「이름 → 같은 이름」은 없다 (구간 줄의 「앞 → 뒤」는 따로다)
+    // 경계 줄은 이름 하나다. 한 역 안이라 걷는 표시도 없다
     expect(find.text(_names['y1']!), findsOneWidget);
-    expect(find.text('${_names['y1']} ⇢ ${_names['y1']}'), findsNothing);
+    expect(find.byType(WalkMark), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
