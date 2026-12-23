@@ -10,7 +10,7 @@ import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
 
-/// 걸어서 갈아타는 자리의 이름: 잰 폭과 그린 폭이 같다.
+/// 걸어서 갈아타는 자리의 이름: 같은 이름은 한 번만 적고, 잰 폭과 그린 폭이 같다.
 void main() {
   setUpAll(() async {
     final fonts = FontLoader(appFontFamily);
@@ -18,6 +18,14 @@ void main() {
       fonts.addFont(Future.value(File('assets/fonts/Pretendard-$weight.otf').readAsBytesSync().buffer.asByteData()));
     }
     await fonts.load();
+  });
+
+  test('보이는 두 이름이 같으면 한 번만, 다르면 둘 다 적는다', () {
+    expect(const StopTitle.walk('산노미야', '산노미야'), const StopTitle.walk('산노미야', null));
+    expect(const StopTitle.walk('산노미야', '산노미야').next, isNull);
+    expect(const StopTitle.walk('산노미야', '산노미야').walk, isTrue);
+    expect(const StopTitle.walk('三ノ宮', '三宮').next, '三宮');
+    expect(const StopTitle.walk('산노미야', null), isNot(const StopTitle('산노미야')));
   });
 
   const titles = [
@@ -81,7 +89,7 @@ void main() {
       await tester.pumpWidget(TranslationProvider(
         child: MaterialApp(home: Builder(builder: (c) {
           context = c;
-          return const Column(children: [WalkText(StopTitle.walk('산노미야', null)), WalkText(StopTitle.walk('三ノ宮', '三宮'), sayWalk: false)]);
+          return const Column(children: [WalkText(StopTitle.walk('산노미야', '산노미야')), WalkText(StopTitle.walk('三ノ宮', '三宮'), sayWalk: false)]);
         })),
       ));
       expect(find.bySemanticsLabel('산노미야, $walk'), findsOneWidget);

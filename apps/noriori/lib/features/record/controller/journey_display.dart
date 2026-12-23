@@ -176,8 +176,9 @@ List<DisplaySegment> displaySegments(
 final class StopTitle {
   const StopTitle(this.name) : walk = false, next = null;
 
-  /// 걸어서 갈아타는 자리.
-  const StopTitle.walk(this.name, this.next) : walk = true;
+  /// 걸어서 갈아타는 자리. 화면에 보이는 두 이름이 같으면 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
+  /// 적을지는 모든 화면이 여기서만 정한다.
+  const StopTitle.walk(this.name, String? next) : walk = true, next = next == name ? null : next;
 
   final String name;
 

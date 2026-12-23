@@ -536,12 +536,14 @@ void main() {
     expect(displays[1].choices[1].notes[0]?.via, isFalse);
   });
 
-  testWidgets('다른 역까지 걸어서 갈아타면 목록·그림에 두 역 이름을 모두 적고, 고른 경로가 쓰는 역으로 노드 이름이 바뀐다', skip: skip != null, (tester) async {
+  testWidgets('다른 역까지 걸어서 갈아타면 목록·그림에 걷는 표시를 달고(보이는 이름이 같으면 한 번만), 고른 경로가 쓰는 역으로 노드 이름이 바뀐다', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_moji'), ('n_nishi_chiba', 'n_ino_yamaman')])))!;
     final kobe = displays.first;
     final walk = kobe.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk);
-    // 三ノ宮와 三宮는 한국어 이름이 같다. 그래도 둘 다 적는다
-    expect(walk.title, const StopTitle.walk('산노미야', '산노미야'));
+    // 三ノ宮와 三宮는 한국어 이름이 같아 한 번만, 일본어 이름은 달라 둘 다 적는다
+    expect(walk.title, const StopTitle.walk('산노미야', null));
+    final japanese = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_moji')], language: 'ja')))!.single;
+    expect(japanese.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk).title, const StopTitle.walk('三ノ宮', '三宮'));
     var walked = 0;
     for (final display in displays) {
       for (final junction in display.tree.bands.expand((band) => band).where((j) => j.places.length > 1)) {
