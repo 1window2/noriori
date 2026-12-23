@@ -98,6 +98,25 @@ void main() {
     }
   }, skip: skip);
 
+  test('계통의 이음은 그 열차가 다니는 쪽에서 올 때만이다: 東神奈川의 横浜線, 塩尻의 中央本線', () async {
+    for (final (from, to, kind) in [
+      ('n_shin_koyasu', 'n_machida_yokohama', BoundaryKind.unknown),
+      ('n_machida_yokohama', 'n_shin_koyasu', BoundaryKind.unknown),
+      ('n_okaya', 'n_matsumoto', BoundaryKind.service),
+      ('n_matsumoto', 'n_okaya', BoundaryKind.service),
+      ('n_nakatsugawa', 'n_matsumoto', BoundaryKind.through),
+    ]) {
+      final journey = find(from, to, '2026-12-01');
+      expect(journey.legs, hasLength(2), reason: describe(journey));
+      final call = (await calls(journey)).single;
+      if (kind == BoundaryKind.unknown) {
+        expect(call.byService, Sure.no, reason: '$from → $to $call');
+      } else {
+        expect(call.kind, kind, reason: '$from → $to');
+      }
+    }
+  }, skip: skip);
+
   test('塩尻: 中央本線(名古屋 쪽)→篠ノ井線은 직통(C)', () async {
     final journey = find('n_nakatsugawa', 'n_matsumoto', '2026-12-01');
     expect([for (final leg in journey.legs) leg.lineId], ['l_chuo_main_line', 'l_shinonoi_line'], reason: describe(journey));
