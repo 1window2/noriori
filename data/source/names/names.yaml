@@ -57707,9 +57707,6 @@
 - {"entity_type": "service", "id": "s_nankai_koya", "lang": "ko", "text": "난카이 고야선", "source": "hand"}
 - {"entity_type": "service", "id": "s_shiomibashi", "lang": "ja", "text": "高野線（汐見橋–岸里玉出）", "kana": "こうやせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_shiomibashi", "lang": "ko", "text": "난카이 고야선 (시오미바시–키시노사토타마데)", "source": "hand"}
-- {"entity_type": "service", "id": "s_shiomibashi", "lang": "ja", "text": "高野線（汐見橋–岸ノ里）", "kana": "こうやせん", "source": "hand", "valid_from": "1985-06-16", "valid_to": "1993-04-18"}
-- {"entity_type": "service", "id": "s_shiomibashi", "lang": "ko", "text": "난카이 고야선 (시오미바시–키시노사토)", "source": "hand", "valid_from": "1985-06-16", "valid_to": "1993-04-18"}
-- {"entity_type": "service", "id": "s_shiomibashi", "lang": "en", "text": "Koya Line (Shiomibashi~Kishinosato)", "source": "hand", "valid_from": "1985-06-16", "valid_to": "1993-04-18"}
 - {"entity_type": "service", "id": "s_tokyu_meguro", "lang": "ja", "text": "東急目黒線", "kana": "とうきゅうめぐろせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_tokyu_meguro", "lang": "ko", "text": "도큐 메구로선", "source": "hand"}
 - {"entity_type": "service", "id": "s_tokyu_oimachi", "lang": "ja", "text": "東急大井町線", "kana": "とうきゅうおおいまちせん", "source": "hand"}
