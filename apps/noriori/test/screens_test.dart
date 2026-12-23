@@ -315,7 +315,8 @@ void main() {
       expect(style['glyphs'], 'file:///x/glyph-{range}.pbf');
       final layers = (style['layers']! as List<Object?>).cast<Map<String, Object?>>();
       expect((layers.first['paint']! as Map<String, Object?>)['background-color'], '#0f1f2b');
-      expect(layers[1]['id'], 'japan-land');
+      // 바로 뒤는 꺼진 채로 드는 지형 지도의 바다 바탕이다
+      expect([layers[1]['id'], layers[2]['id']], [terrainGroundLayer, 'japan-land']);
       expect(layers.firstWhere((l) => l['id'] == 'pref-border')['source'], 'japan');
     });
 

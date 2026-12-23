@@ -897,7 +897,52 @@ const _reliefStrength = ['interpolate', ['linear'], ['zoom'], 4, 0.32, 7, 0.45, 
 /// 숲의 진하기. 산 음영과 같이 도심 배율에서 옅어진다
 const _woodOpacity = ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, 0.9, 12, 0.9, 14, 0.5, 15.5, 0.25];
 
-/// 땅 바로 위에 까는 지형: 숲, 산 음영, 바다 가림.
+/// 고도 색의 진하기. 산 음영과 같이 도심 배율에서 사라진다
+const _heightOpacity = ['interpolate', ['linear'], ['zoom'], 9.5, 0.85, 12, 0.6, 14, 0.15, 15, 0];
+
+/// 해발(m)마다의 고도 색. 평야(60m 아래)와 바다 밑은 비워 땅 색이 그대로 보인다
+List<Object> _heightColor(AppTokens tokens) => [
+      'interpolate',
+      ['linear'],
+      ['elevation'],
+      60,
+      _clear(tokens.mapHeightLow),
+      250,
+      _hex(tokens.mapHeightLow),
+      900,
+      _hex(tokens.mapHeightMid),
+      1700,
+      _hex(tokens.mapHeightHigh),
+      2600,
+      _hex(tokens.mapHeightPeak),
+    ];
+
+/// 같은 색의 투명한 끝. 검은 투명색과 섞이면 산기슭이 탁해진다
+String _clear(Color c) => 'rgba(${(c.r * 255).round()}, ${(c.g * 255).round()}, ${(c.b * 255).round()}, 0)';
+
+/// 지형 지도의 물 색 한 층. 덧칠하는 층과 출처·배율·고르는 조건이 같다
+Map<String, Object> _terrainWater(String id, Map<String, Object> under, AppTokens tokens) => {
+      ...under,
+      'id': id,
+      'layout': {'visibility': 'none'},
+      'paint': {'fill-color': _hex(tokens.mapTerrainWater)},
+    };
+
+/// [layers]의 물 층마다 바로 위에 지형 지도의 물 색을 끼운다
+List<Map<String, Object>> _withTerrainWater(List<Map<String, Object>> layers, AppTokens tokens) => [
+      for (final layer in layers) ...[
+        layer,
+        if (_terrainWaterOver[layer['id']] case final id?) _terrainWater(id, layer, tokens),
+      ],
+    ];
+
+const _terrainWaterOver = {
+  inlandWaterLayer: terrainInlandWaterLayer,
+  'water': terrainWaterLayer,
+  outsideMaskLayer: terrainMaskLayer,
+};
+
+/// 땅 바로 위에 까는 지형: 숲, 고도 색, 산 음영, 바다 가림.
 ///
 /// 고도 타일에는 바다 밑 지형도 들어 있다. [oceanMinZoom]부터는 온라인 배경의 바다(`water`)가 덮지만 그 아래에서는 바다를 긋지 않으므로
 /// 지형 지도만 저배율 바다 면을 음영 위에 깐다. 이 면은 일반화되어 5px쯤보다 작은 섬(魚釣島 등)을 덮고 해안을 2px쯤 넘으므로,
@@ -913,6 +958,14 @@ List<Map<String, Object>> _terrainGround(AppTokens tokens) => [
         'filter': ['==', ['get', 'class'], 'wood'],
         'layout': {'visibility': 'none'},
         'paint': {'fill-color': _hex(tokens.mapWood), 'fill-opacity': _woodOpacity, 'fill-antialias': false},
+      },
+      {
+        'id': heightLayer,
+        'type': 'color-relief',
+        'source': 'dem',
+        'maxzoom': 15,
+        'layout': {'visibility': 'none'},
+        'paint': {'color-relief-color': _heightColor(tokens), 'color-relief-opacity': _heightOpacity},
       },
       {
         'id': reliefLayer,
@@ -937,7 +990,7 @@ List<Map<String, Object>> _terrainGround(AppTokens tokens) => [
         'maxzoom': oceanMinZoom,
         'filter': ['==', ['get', 'class'], 'ocean'],
         'layout': {'visibility': 'none'},
-        'paint': {'fill-color': _hex(tokens.water)},
+        'paint': {'fill-color': _hex(tokens.mapTerrainWater)},
       },
       {
         'id': reliefIsletLayer,
@@ -1294,6 +1347,13 @@ String railStyle({
         },
         // 내장 배경이 먼저 깔리고 온라인 배경은 그 위에 호수와 강을 더한다 (DESIGN §13)
         if (baseTiles != null) ...[
+          // 지형 지도의 바다 바탕. 인터넷이 없어도 가림막과 같은 하늘색이다
+          {
+            'id': terrainGroundLayer,
+            'type': 'background',
+            'layout': {'visibility': 'none'},
+            'paint': {'background-color': _hex(tokens.mapTerrainWater)},
+          },
           {
             'id': 'japan-land',
             'type': 'fill',
@@ -1315,27 +1375,29 @@ String railStyle({
               'paint': {'fill-color': _hex(tokens.lineRidden), 'fill-opacity': opacity},
             },
           _waterways(tokens),
-          // 온라인 배경의 바다(class ocean)는 [oceanMinZoom]부터 긋는다. 그 아래 바다 면은 일반화되어 작은 섬을 덮는다
-          // (z6 바다 면이 魚釣島를 덮어 센카쿠가 z8 넘어서야 보임, iOS 실화면 2026-12-20). 바탕이 이미 바다 색이라 빼도 같은 색이다
-          {
-            'id': inlandWaterLayer,
-            'type': 'fill',
-            'source': 'base',
-            'source-layer': 'water',
-            'maxzoom': oceanMinZoom,
-            'filter': ['!=', ['get', 'class'], 'ocean'],
-            'paint': {'fill-color': _hex(tokens.water)},
-          },
-          {
-            'id': 'water',
-            'type': 'fill',
-            'source': 'base',
-            'source-layer': 'water',
-            'minzoom': oceanMinZoom,
-            'paint': {'fill-color': _hex(tokens.water)},
-          },
-          // 일반 지도의 도로·건물과 가림막. 꺼진 채로 넣고 화면이 켠다 (DESIGN §7.2)
-          ..._standardLayers(tokens),
+          ..._withTerrainWater([
+            // 온라인 배경의 바다(class ocean)는 [oceanMinZoom]부터 긋는다. 그 아래 바다 면은 일반화되어 작은 섬을 덮는다
+            // (z6 바다 면이 魚釣島를 덮어 센카쿠가 z8 넘어서야 보임, iOS 실화면 2026-12-20). 바탕이 이미 바다 색이라 빼도 같은 색이다
+            {
+              'id': inlandWaterLayer,
+              'type': 'fill',
+              'source': 'base',
+              'source-layer': 'water',
+              'maxzoom': oceanMinZoom,
+              'filter': ['!=', ['get', 'class'], 'ocean'],
+              'paint': {'fill-color': _hex(tokens.water)},
+            },
+            {
+              'id': 'water',
+              'type': 'fill',
+              'source': 'base',
+              'source-layer': 'water',
+              'minzoom': oceanMinZoom,
+              'paint': {'fill-color': _hex(tokens.water)},
+            },
+            // 일반 지도의 도로·건물과 가림막. 꺼진 채로 넣고 화면이 켠다 (DESIGN §7.2)
+            ..._standardLayers(tokens),
+          ], tokens),
           // 주변국 땅. 불투명이라 온라인 배경의 외국 도로·건물·호수를 덮는다. 바로 위에 얇은 테두리(해안선·섬)와 육상 국경선을 긋는다
           {
             'id': foreignLandLayer,

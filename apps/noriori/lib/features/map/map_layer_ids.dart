@@ -155,6 +155,9 @@ const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, cityNameLaye
 
 /// 지형 지도의 숲과 산 음영. 일본 땅 바로 위, 히트맵과 물 아래다
 const woodLayer = 'terrain-wood';
+
+/// 고도 색(낮은 산 초록 → 높은 산 갈색). 온라인 배경의 숲은 z7부터라, 그보다 넓게 볼 때 산지를 초록으로 만드는 것은 이 층뿐이다
+const heightLayer = 'terrain-height';
 const reliefLayer = 'terrain-relief';
 
 /// [oceanMinZoom] 아래에서 바다 밑 지형의 음영을 덮는 바다 면과, 그 면이 덮은 작은 섬·살짝 넘어온 해안을 땅 색으로 되살리는 면과 선 (DESIGN §7.2)
@@ -163,11 +166,29 @@ const reliefIsletLayer = 'terrain-islet';
 const reliefCoastLayer = 'terrain-coast';
 const waterwayLayer = 'terrain-waterway';
 
+/// 지형 지도의 물 색. 바탕·저배율 호수와 강·물·가림막의 바로 위에 같은 모양으로 하늘색을 덧칠한다. 층 보임만 바꾸므로 스타일을 다시 싣지 않는다
+const terrainGroundLayer = 'terrain-ground';
+const terrainInlandWaterLayer = 'terrain-water-inland';
+const terrainWaterLayer = 'terrain-water';
+const terrainMaskLayer = 'terrain-outside';
+
 /// 일반 지도가 플레인에 더하는 층. 스타일에는 늘 꺼진 채로 들어 있고 화면이 보임만 바꾼다. 스타일을 다시 싣지 않아 깜빡이지 않는다
 const standardMapLayers = [...standardGroundLayers, ...standardLabelLayers];
 
 /// 지형 지도가 일반 지도에 더하는 층. 일반 지도 층과 같이 꺼진 채로 든다
-const terrainMapLayers = [woodLayer, reliefLayer, reliefSeaLayer, reliefIsletLayer, reliefCoastLayer, waterwayLayer];
+const terrainMapLayers = [
+  terrainGroundLayer,
+  woodLayer,
+  heightLayer,
+  reliefLayer,
+  reliefSeaLayer,
+  reliefIsletLayer,
+  reliefCoastLayer,
+  waterwayLayer,
+  terrainInlandWaterLayer,
+  terrainWaterLayer,
+  terrainMaskLayer,
+];
 
 /// 도로 번호판 그림. 글자 수(1~4, 넘으면 4)마다 폭이 다르고, 테마마다 이름을 갈라 옛 테마 그림을 다시 쓰지 않게 한다
 const roadNumberSizes = [1, 2, 3, 4];

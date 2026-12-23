@@ -130,7 +130,7 @@ void main() {
         expect(outside, lessThan(border));
         expect(border, lessThan(rail));
         // 건물·도로·가림막은 한데 모여 물 바로 뒤에 들고, 그 뒤 주변국 땅과 그 선이 경계 바로 앞에 든다
-        expect(ids.sublist(water + 1, border), [...standardGroundLayers, foreignLandLayer, foreignCoastLayer, foreignBorderLayer]);
+        expect(ids.sublist(water + 1, border), [terrainWaterLayer, ...standardGroundLayers, terrainMaskLayer, foreignLandLayer, foreignCoastLayer, foreignBorderLayer]);
         // 철도·역·표식은 모두 가림막 위다
         for (final (i, layer) in layers.indexed) {
           final source = layer['source'];
@@ -149,7 +149,8 @@ void main() {
         for (final id in [...standardGroundLayers, ...terrainMapLayers]) {
           expect(ids.indexOf(id), lessThan(foreign), reason: id);
         }
-        expect(ids.indexOf(outsideMaskLayer), foreign - 1);
+        // 가림막 바로 뒤에는 같은 모양의 지형 지도 물 색만 든다
+        expect(ids.sublist(foreign - 2, foreign), [outsideMaskLayer, terrainMaskLayer]);
         expect(ids.sublist(foreign, foreign + 4), [foreignLandLayer, foreignCoastLayer, foreignBorderLayer, 'pref-border']);
         expect(ids.indexOf('japan-land'), lessThan(foreign));
         // 지도 스타일과 상관없이 보인다: 스타일이 켜고 끄는 층이 아니고, 꺼진 채로 들지 않는다
@@ -214,7 +215,7 @@ void main() {
         expect(oceanMinZoom, 8.0);
         // 일본 땅 위·바다 바로 앞, 둘 다 온라인 배경의 water 층을 바다 색으로 칠한다
         expect(ids.indexOf('japan-land'), lessThan(ids.indexOf(inlandWaterLayer)));
-        expect(ids.indexOf(inlandWaterLayer), ids.indexOf('water') - 1);
+        expect(ids.sublist(ids.indexOf(inlandWaterLayer), ids.indexOf('water') + 1), [inlandWaterLayer, terrainInlandWaterLayer, 'water']);
         for (final layer in [inland, water]) {
           expect([layer['source'], layer['source-layer'], layer['type']], ['base', 'water', 'fill']);
           expect(layer['paint'], {'fill-color': _hex(tokens.water)});
@@ -313,10 +314,11 @@ void main() {
           expect(ids.where((i) => i == id), hasLength(1));
           expect((layer(layers, id)['layout']! as Map)['visibility'], 'none', reason: id);
         }
-        // 땅 < 숲 < 음영 < 바다 가림 < 작은 섬·해안 되살리기 < 히트맵 < 강줄기 < 호수·강 < 바다
+        // 땅 < 숲 < 고도 색 < 음영 < 바다 가림 < 작은 섬·해안 되살리기 < 히트맵 < 강줄기 < 호수·강 < 바다
         final land = ids.indexOf('japan-land');
         expect(ids.sublist(land + 1, ids.indexOf('water') + 1), [
           woodLayer,
+          heightLayer,
           reliefLayer,
           reliefSeaLayer,
           reliefIsletLayer,
@@ -324,13 +326,25 @@ void main() {
           for (var i = 0; i < heatLevels.length; i++) '$heatLayer$i',
           waterwayLayer,
           inlandWaterLayer,
+          terrainInlandWaterLayer,
           'water',
         ]);
+        // 지형 지도의 물 색은 덧칠하는 층 바로 위에 같은 모양으로 든다. 하나라도 빠지면 바다에 두 가지 색이 보인다
+        expect(ids.indexOf(terrainGroundLayer), land - 1);
+        expect(layer(layers, terrainGroundLayer)['paint'], {'background-color': _hex(tokens.mapTerrainWater)});
+        for (final (under, over) in [(inlandWaterLayer, terrainInlandWaterLayer), ('water', terrainWaterLayer), (outsideMaskLayer, terrainMaskLayer)]) {
+          expect(ids.indexOf(over), ids.indexOf(under) + 1);
+          final a = layer(layers, under), b = layer(layers, over);
+          for (final key in ['type', 'source', 'source-layer', 'minzoom', 'maxzoom', 'filter']) {
+            expect(b[key], a[key], reason: '$over $key');
+          }
+          expect(b['paint'], {'fill-color': _hex(tokens.mapTerrainWater)});
+        }
         // 저배율은 바다 면만 골라 바다 색으로 덮고, 온라인 바다가 그려지는 배율(water)에서 이어받아 빈 배율이 없다
         final sea = layer(layers, reliefSeaLayer);
         expect([sea['source'], sea['source-layer'], sea['maxzoom'], sea.containsKey('minzoom')], ['base', 'water', oceanMinZoom, false]);
         expect(sea['filter'], ['==', ['get', 'class'], 'ocean']);
-        expect(sea['paint'], {'fill-color': _hex(tokens.water)});
+        expect(sea['paint'], {'fill-color': _hex(tokens.mapTerrainWater)});
         expect(layer(layers, 'water')['minzoom'], sea['maxzoom']);
         // 바다 면이 통째로 덮은 작은 섬은 땅 색 면으로 되살린다. 魚釣島도 든다
         final islet = layer(layers, reliefIsletLayer);
@@ -368,6 +382,16 @@ void main() {
         }
         expect(at(strength, 13), lessThan(at(strength, 9.5) / 2));
         expect(at(strength, 15), 0);
+        // 고도 색은 평야와 바다 밑을 비우고(해발 60m까지 투명) 도심 배율에서 사라진다
+        final height = layer(layers, heightLayer);
+        expect([height['type'], height['source']], ['color-relief', 'dem']);
+        final heightPaint = height['paint']! as Map;
+        expect(at(heightPaint['color-relief-opacity'], 13), lessThan(at(heightPaint['color-relief-opacity'], 9.5) / 2));
+        expect(at(heightPaint['color-relief-opacity'], 15), 0);
+        final ramp = heightPaint['color-relief-color'] as List;
+        expect(ramp.take(3), ['interpolate', ['linear'], ['elevation']]);
+        expect(ramp[3], greaterThan(0));
+        expect(ramp[4], endsWith(', 0)'));
         final wood = layer(layers, woodLayer);
         expect([wood['source-layer'], wood['filter']], ['landcover', ['==', ['get', 'class'], 'wood']]);
         final opacity = (wood['paint']! as Map)['fill-opacity'];
@@ -511,15 +535,28 @@ void main() {
       expect(dem['attribution'], allOf(contains('Terrain Tiles'), contains('U.S. Geological Survey'), contains('NOAA')));
     });
 
-    test('지형 색: 숲은 땅에 가깝고 녹색 노선과 멀다. 다크의 능선은 땅보다 밝다', () {
+    test('지형 색: 숲과 낮은 산은 초록, 높은 산과 그늘은 갈색, 물은 하늘색이고 노선이 묻히지 않는다. 다크의 능선은 땅보다 밝다', () {
       double contrast(Color a, Color b) {
         final (x, y) = (a.computeLuminance(), b.computeLuminance());
         return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
       }
 
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
-        expect(contrast(tokens.mapWood, tokens.land), lessThan(1.2));
-        expect(contrast(tokens.mapWood, tokens.lineRiddenJr), greaterThan(3));
+        // 숲은 평야와 갈릴 만큼 초록이되 땅보다 튀지 않는다 (사용자 의견 2026-12-24)
+        expect(contrast(tokens.mapWood, tokens.land), lessThan(1.35));
+        for (final green in [tokens.mapWood, tokens.mapHeightLow, tokens.mapHeightMid]) {
+          expect(green.g, greaterThan(math.max(green.r, green.b)));
+          for (final ridden in [tokens.lineRiddenJr, tokens.lineRidden, tokens.lineUnridden]) {
+            expect(contrast(green, ridden), greaterThan(2.2), reason: '$green $ridden');
+          }
+        }
+        for (final brown in [tokens.mapHeightHigh, tokens.mapHeightPeak, tokens.mapReliefShadow]) {
+          expect(brown.r > brown.g && brown.g > brown.b, isTrue);
+        }
+        for (final blue in [tokens.mapTerrainWater, tokens.mapWaterway]) {
+          expect(blue.b > blue.g && blue.g > blue.r, isTrue);
+          expect(contrast(blue, tokens.lineRidden), greaterThan(2.2));
+        }
         expect(contrast(tokens.mapWaterway, tokens.land), lessThan(contrast(tokens.lineUnridden, tokens.land)));
       }
       expect(AppTokens.dark.mapReliefHighlight.computeLuminance(), greaterThan(AppTokens.dark.land.computeLuminance()));

@@ -180,7 +180,7 @@ class _SwatchPainter extends CustomPainter {
         ..quadraticBezierTo(w * 0.7, h * 0.7, w * 0.62, h)
         ..lineTo(w, h)
         ..close(),
-      Paint()..color = tokens.water,
+      Paint()..color = choice == MapStyleChoice.terrain ? tokens.mapTerrainWater : tokens.water,
     );
     if (choice == MapStyleChoice.terrain) {
       _ridge(canvas, Offset(w * 0.62, h * 0.12), w * 0.28, w * 1.0, h * 0.56);
