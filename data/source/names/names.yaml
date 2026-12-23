@@ -58339,6 +58339,8 @@
 - {"entity_type": "service", "id": "s_senmo_kushiro_abashiri", "lang": "ko", "text": "센모선 (쿠시로–아바시리)", "source": "hand"}
 - {"entity_type": "service", "id": "s_misumi_kumamoto_misumi", "lang": "ja", "text": "三角線（熊本–三角）", "kana": "みすみせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_misumi_kumamoto_misumi", "lang": "ko", "text": "미스미선 (구마모토–미스미)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sasaguri_hakata_keisen", "lang": "ja", "text": "篠栗線（博多–桂川）", "kana": "ささぐりせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_sasaguri_hakata_keisen", "lang": "ko", "text": "사사구리선 (하카타–케이센)", "source": "hand"}
 - {"entity_type": "service", "id": "s_karatsu_saga_nishi_karatsu", "lang": "ja", "text": "唐津線（佐賀–西唐津）", "kana": "からつせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_karatsu_saga_nishi_karatsu", "lang": "ko", "text": "카라츠선 (사가–니시카라츠)", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_karatsu_imari", "lang": "ja", "text": "筑肥線（唐津–伊万里）", "kana": "ちくひせん", "source": "hand"}

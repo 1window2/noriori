@@ -1576,11 +1576,11 @@
 - {"entity_type": "service", "id": "s_hiroden_8", "lang": "en", "text": "Hiroden Line 8", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_9", "lang": "en", "text": "Hiroden Line 9", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_loop", "lang": "en", "text": "Hiroden Loop Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "en", "text": "Iyotetsu Route 1 (Loop Line)", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "en", "text": "Iyotetsu Route 2 (Loop Line)", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "en", "text": "Iyotetsu Route 3 (Matsuyama-shi Station Line)", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "en", "text": "Iyotetsu Route 5 (JR Matsuyama Station Line)", "source": "hand"}
-- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "en", "text": "Iyotetsu Route 6 (Hommachi Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "en", "text": "Iyotetsu Line 1 (Loop Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "en", "text": "Iyotetsu Line 2 (Loop Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "en", "text": "Iyotetsu Line 3 (Matsuyama-shi Station Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "en", "text": "Iyotetsu Line 5 (JR Matsuyama Station Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "en", "text": "Iyotetsu Line 6 (Hommachi Line)", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_1", "lang": "en", "text": "Toden Route 1", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_2", "lang": "en", "text": "Toden Route 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_toden_3", "lang": "en", "text": "Toden Route 3", "source": "hand"}
@@ -1845,6 +1845,7 @@
 - {"entity_type": "service", "id": "s_sekihoku_asahikawa_abashiri", "lang": "en", "text": "Sekihoku Line (Asahikawa~Abashiri)", "source": "hand"}
 - {"entity_type": "service", "id": "s_senmo_kushiro_abashiri", "lang": "en", "text": "Senmo Line (Kushiro~Abashiri)", "source": "hand"}
 - {"entity_type": "service", "id": "s_misumi_kumamoto_misumi", "lang": "en", "text": "Misumi Line (Kumamoto~Misumi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sasaguri_hakata_keisen", "lang": "en", "text": "Sasaguri Line (Hakata~Keisen)", "source": "hand"}
 - {"entity_type": "service", "id": "s_karatsu_saga_nishi_karatsu", "lang": "en", "text": "Karatsu Line (Saga~Nishi-Karatsu)", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_karatsu_imari", "lang": "en", "text": "Chikuhi Line (Karatsu~Imari)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sanyo_kokura_shimonoseki", "lang": "en", "text": "San'yo Main Line (Kokura~Shimonoseki)", "source": "hand"}
