@@ -13,7 +13,8 @@
 #   python3 -I tools/emblems.py --all <파일>   저장소의 모든 벡터를 묶어 쓴다(시험이 윤곽 밖을 볼 때)
 import math,collections,hashlib,json,os,re,struct,sys,xml.etree.ElementTree as ET
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from colors import neutral
+from colors import CONFIDENCE,neutral
+from lib import lohi
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROWS=os.path.join(ROOT,'data','overrides','emblems.json')
 POLICY=os.path.join(ROOT,'data','overrides','badge_policy.json')
@@ -23,7 +24,7 @@ CREDITS=os.path.join(ART,'credits.txt')
 NOTICE=os.path.join(ROOT,'NOTICE')
 SHOW=('common_badge','vector','official')     # 낮은 것부터
 LAYOUT=('printed','derived','number_removed','numbered','commons','numberless','sample_00')
-KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','note','uses','variants','variant'}
+KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','evidence_only','note','uses','variants','variant'}
 VARIANT_KEYS={'name','vector','aspect','layout','src','min_dp','credit','rim'}
 # 표시 기본값. 운영사 값은 badge_policy.json, 기호 값은 emblems.json이 이긴다. 치수는 기호 높이에 대한 배수, min_dp는 기호 높이(dp)
 DEFAULT={'clear':0.0,'min_dp':16}
@@ -278,6 +279,9 @@ def shape_faults(text):
         if tiny>SHAPE['자잘한 조각']:bad.append((g,'자잘한 조각',tiny))
         if wave>SHAPE['물결']*max(1,len(cs)):bad.append((g,'물결',wave))
     return bad
+def _day(v):
+    try:return isinstance(v,str) and bool(lohi(v))
+    except (ValueError,TypeError,AttributeError):return False
 CREDIT=('title','page','author','licence','licence_url','changes')
 LICENCES=('CC BY-SA 4.0','CC BY-SA 3.0','CC BY-SA 2.0','CC BY 4.0','CC BY 3.0','CC0','Public domain')
 def credit_faults(c):
@@ -287,6 +291,25 @@ def credit_faults(c):
     if set(c)-set(CREDIT):bad.append(f'credit의 모르는 칸 {sorted(set(c)-set(CREDIT))}')
     if c.get('licence') not in LICENCES:bad.append(f'credit의 licence {c.get("licence")}')
     return bad
+# 근거 글이 이렇게 시작하면 운영사 자료(또는 이미 근거를 본 우리 배지)에서 그린 것이다. 그 밖의 시작은 모두 남의 그림으로 보아 credit을 요구한다
+OWN=re.compile(r'공식|운영사 자료 |다른 운영사의 노선도 |번호 든 배지|번호 01')
+# 근거 글이 드는 남의 사진·그림: 공개 그림 모음, 사진, 역명판(사진으로 본 것), 주소 없이 적은 그림 파일 이름
+THIRD=re.compile(r'wikimedia|commons|flickr|사진|역명판|역명표|/wiki/File:|\.(?:jpe?g|png|svg|gif)\b',re.I)
+def third(x):
+    s=f"{x.get('src') or ''} {x.get('edge') or ''}"
+    return bool(THIRD.search(re.sub(r'https?://(?!\S*(?:wikimedia|flickr))\S+','',s)))
+def uncredited(r):
+    """만든이 표기가 빠진 곳 [까닭]. 행과 꼴마다 본다(꼴에 credit이 없으면 행의 것). evidence_only는 남의 그림을 색이나 꼴을 확인하는 데만 보고 본뜨지 않았다는 까닭 글"""
+    bad=[];only=r.get('evidence_only');bare=[]
+    for x in [r]+(r.get('variants') or []):
+        if x.get('credit',r.get('credit')):continue
+        n=x['name']+': ' if x is not r and x.get('name') else ''
+        if not OWN.match(str(x.get('src') or '')):bad.append(n+'운영사 자료가 아닌 그림을 본떴는데 만든이 표기(credit)가 없음')
+        elif third(x):bare.append(n)
+    if 'evidence_only' in r:
+        if not (isinstance(only,str) and only.strip()):bad.append('evidence_only는 본뜨지 않고 확인에만 썼다는 까닭 글(credit이 아님)')
+        elif not bare:bad.append('credit이 필요한 남의 그림을 들지 않는데 evidence_only가 있음')
+    return bad if only else bad+[n+'근거가 남의 사진·그림을 드는데 만든이 표기(credit)도 확인에만 썼다는 표시(evidence_only)도 없음' for n in bare]
 def problems(rows,pol,svgs=None):
     """행·파일의 문제 [(기호 ID, 까닭)]. 컴파일·감사·--check가 모두 이것을 본다. 하나라도 있으면 빌드가 멈춘다"""
     bad=[];seen=set();used={}
@@ -297,6 +320,8 @@ def problems(rows,pol,svgs=None):
         if 'clear' in x and not (num(x['clear']) and 0<=x['clear']<=1):bad.append((i,'clear는 0~1'))
         if 'rim' in x and x is not pol.get(i) and x['rim']!=0:bad.append((i,'행의 rim은 0만(끄기). 폭은 운영사 방침에'))
         if 'min_dp' in x and not (num(x['min_dp']) and 8<=x['min_dp']<=40):bad.append((i,'min_dp는 8~40'))
+    for x,w in ((rows,'기호 행이 하나도 없음'),(pol,'운영사 방침이 하나도 없음')):
+        if not x:bad.append(('emblems',w))
     for o,p in pol.items():
         style(o,p)
         if 'rim' in p and not (num(p['rim']) and 0<=p['rim']<=0.1):bad.append((o,'rim은 0~0.1'))
@@ -312,7 +337,8 @@ def problems(rows,pol,svgs=None):
         if set(r)-KEYS:bad.append((i,f'모르는 칸 {sorted(set(r)-KEYS)}'))
         if r.get('show') not in SHOW:bad.append((i,f'show {r.get("show")}'));continue
         if not (isinstance(r.get('src'),str) and r['src'].strip()):bad.append((i,'근거(src) 없음'))
-        if not r.get('code'):bad.append((i,'code 없음'))
+        if not r.get('code') or not r.get('operator'):bad.append((i,'code나 operator 없음'));continue
+        if r.get('confidence') not in CONFIDENCE:bad.append((i,f'confidence {r.get("confidence")}'))
         if 'edge' in r and not (isinstance(r['edge'],str) and r['edge'].strip()):bad.append((i,'edge는 흰 바깥의 출처 글'))
         if 'shape' in r and not (isinstance(r['shape'],str) and r['shape'].strip()):bad.append((i,'shape는 윤곽 점검의 예외로 두는 까닭'))
         for x in r.get('variants') or []:
@@ -357,8 +383,10 @@ def problems(rows,pol,svgs=None):
             if l and l*v['min_dp']<LEGIBLE:bad.append((i,f'글자 높이가 min_dp {v["min_dp"]}에서 {l*v["min_dp"]:.1f}dp: {math.ceil(LEGIBLE/l)} 이상으로'))
         for x in [full]+(full.get('variants') or []):
             if x.get('credit') is not None:bad+=[(i,w) for w in credit_faults(x['credit'])]
+        bad+=[(i,w) for w in uncredited(full)]
         for u in r.get('uses') or []:
             if not u.get('of') or not u.get('from'):bad.append((i,'uses에는 of·from'));continue
+            if not all(u.get(k) is None or _day(u[k]) for k in ('from','to')):bad.append((i,f'uses의 날짜 꼴 {u.get("from")}~{u.get("to")}'))
             if any(x>as_of for k in ('from','to') for x in re.findall(r'\d{4}-\d\d-\d\d',str(u.get(k) or ''))):bad.append((i,f'uses에 기준일({as_of}) 뒤의 날: 그 뒤에 본 것은 기준일로 적고 본 날은 src에'))
             for s in u.get('except') or []:
                 if not all(str(s.get(k) or '').strip() for k in ('route','from','to','why')):bad.append((i,'except(그림이 붙지 않는 구간)에는 route·from·to·why'))
@@ -369,6 +397,8 @@ def problems(rows,pol,svgs=None):
         for f in fs:
             n=os.path.relpath(os.path.join(d,f),os.path.join(ART,'official')).replace(os.sep,'/')
             if n not in files and f!='README.txt':bad.append((n,'행이 없는 운영사 파일'))
+    # 행이 지워지면 그 그림만 남는다
+    if len(rows)>1:bad+=[(n,'행이 없는 벡터') for n in sorted(set(svgs)-{v for r in rows for v in [r.get('vector'),r.get('numbered')]+[x.get('vector') for x in r.get('variants') or []]})]
     return bad
 
 # ---- 만든이 표기

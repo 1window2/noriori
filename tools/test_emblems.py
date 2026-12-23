@@ -19,6 +19,34 @@ class Credit(unittest.TestCase):
                     if v is None:del r['credit'][k]
                     else:r['credit'][k]=v
                     self.assertTrue(self.faults(r),(licence,k,v))
+    def ids(self,rows):
+        of=lambda r:[r.get('vector'),r.get('numbered')]+[x['vector'] for x in r.get('variants') or []]
+        return {i for i,w in E.problems(rows,self.pol,{n:self.svgs[n] for r in rows for n in of(r) if n}) if 'credit' in w}
+    def test_removed_credit(self):
+        """만든이 표기를 하나라도 지우면 그 기호가 걸리고, 모두 지우면 모두 걸린다"""
+        have=[r['id'] for r in self.rows if r.get('credit')];self.assertGreater(len(have),50)
+        for i in have:
+            for gone in (True,False):
+                r=copy.deepcopy(next(r for r in self.rows if r['id']==i))
+                if gone:del r['credit']
+                else:r['credit']=None
+                self.assertEqual(self.ids([r]),{i})
+        rows=copy.deepcopy(self.rows)
+        for r in rows:r.pop('credit',None)
+        self.assertEqual(self.ids(rows),set(have))
+    def test_evidence_only(self):
+        """확인에만 쓴 그림이라는 표시: 지우거나 비우면 걸리고, 남의 그림을 들지 않는 행이나 본뜬 그림에는 쓸 수 없다"""
+        marked=[r for r in self.rows if 'evidence_only' in r];self.assertTrue(marked)
+        for row in marked:
+            self.assertEqual(self.ids([row]),set())
+            for v in (None,'',' ',True):
+                r=copy.deepcopy(row)
+                if v is None:del r['evidence_only']
+                else:r['evidence_only']=v
+                self.assertEqual(self.ids([r]),{row['id']},v)
+        traced=copy.deepcopy(self.one('CC BY-SA'));traced['evidence_only']='까닭';self.assertTrue(self.ids([traced]))
+        del traced['credit'];self.assertTrue(self.ids([traced]))
+        plain=copy.deepcopy(next(r for r in self.rows if not r.get('credit') and not E.third(r) and not r.get('variants')));plain['evidence_only']='까닭';self.assertTrue(self.ids([plain]))
     def test_unknown_licence(self):
         r=copy.deepcopy(self.one('CC BY-SA'));r['credit']['licence']='CC BY-NC 4.0';self.assertTrue(self.faults(r))
     def test_same_text(self):
@@ -40,4 +68,20 @@ class Credit(unittest.TestCase):
         self.assertNotIn(E.SUPPLIED,E.credits(bare));self.assertIn(E.SUPPLIED,E.credits(full))
         self.assertNotIn(E.OFFICIAL_ROW,E.notice(base,bare));self.assertEqual(E.notice(base,full).count(E.OFFICIAL_ROW),1)
         self.assertEqual(E.notice(E.notice(base,full),bare),E.notice(base,bare))
+class Damage(unittest.TestCase):
+    """비거나 망가진 입력이 조용히 지나가지 않는다"""
+    @classmethod
+    def setUpClass(c):c.rows,c.pol,c.svgs=E.load(),E.policy(),E.vectors()
+    def bad(self,rows=None,pol=None,svgs=None):return E.problems(self.rows if rows is None else rows,self.pol if pol is None else pol,self.svgs if svgs is None else svgs)
+    def test_empty(self):
+        self.assertTrue(self.bad(rows=[]));self.assertTrue(self.bad(pol={}));self.assertTrue(self.bad(svgs={}))
+    def test_lost_row(self):
+        gone=next(r for r in self.rows if r.get('vector'));self.assertIn(gone['vector'],[i for i,_ in self.bad(rows=[r for r in self.rows if r is not gone])])
+    def test_cells(self):
+        for k,v in (('operator',None),('code',None),('confidence',None),('confidence','sure')):
+            r=copy.deepcopy(self.rows[0]);r.pop(k)
+            if v:r[k]=v
+            self.assertIn(r['id'],[i for i,_ in self.bad(rows=[r])],k)
+        for k in ('from','to'):
+            r=copy.deepcopy(next(r for r in self.rows if r.get('uses')));r['uses'][0][k]='언젠가';self.assertTrue([w for i,w in self.bad(rows=[r]) if i==r['id']],k)
 if __name__=='__main__':unittest.main()
