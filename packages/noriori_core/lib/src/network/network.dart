@@ -23,7 +23,7 @@ enum Usable {
 }
 
 /// 다른 역까지 걷는 빠르기. 부동산 광고 규약(不動産の表示に関する公正競争規約 施行規則)의 「道路距離80メートルにつき1分間」, 1분 미만은 올림과 같다.
-/// 거리는 두 역 좌표의 직선거리다. 도는 길과 개찰구·계단은 환승 한 번의 시간에 든다.
+/// 거리는 두 역 좌표의 직선거리다. 도는 길과 개찰구·계단은 환승 한 번의 시간에 든다. 도보환승은 이것으로 재지 않고 자료에 적힌 시간을 쓴다.
 const walkMetersPerMinute = 80;
 
 /// 계통 안의 구간 하나. 순번은 역 순번과 다를 수 있어 그래프로 다룬다 (ARCHITECTURE §3.5).
@@ -504,8 +504,12 @@ final class Network {
     return (open.isEmpty ? rows : open).any((row) => row.kind == TransferKind.indirect) ? TransferKind.indirect : TransferKind.walk;
   }
 
-  /// 걷는 쌍([walkable])의 걷는 시간(분). 걷는 쌍이 아니면 null이다. 거리를 모르는 쌍은 0이라 환승 한 번만 센다.
-  int? walkMinutes(String a, String b) => switch (_walks[a]?[b]) { null => null, final rows => ((rows.first.meters ?? 0) / walkMetersPerMinute).ceil() };
+  /// 걷는 쌍([walkable])의 걷는 시간(분). 걷는 쌍이 아니면 null이다. 자료에 적힌 시간(도보환승)이 있으면 그 값이고, 없으면 거리에서 잰다.
+  /// 거리를 모르는 쌍은 0이라 환승 한 번만 센다.
+  int? walkMinutes(String a, String b) => switch (_walks[a]?[b]) {
+        null => null,
+        final rows => rows.map((row) => row.minutes).nonNulls.firstOrNull ?? ((rows.first.meters ?? 0) / walkMetersPerMinute).ceil(),
+      };
 
   /// [node]에서 그날 걸어서 갈아탈 수 있는 다른 역 묶음의 노드. ID 차례다.
   List<String> walksFrom(String node, DateSpan? day) => [

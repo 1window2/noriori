@@ -4,9 +4,9 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
 from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,join_operator
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 21개
+# 구획 1(c1_overrides)에서 받는 이름 22개
 from compile.c1_overrides import (
-    ERA,KMPER,WARN,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
+    ERA,KMPER,WARN,_nopatch,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
 )
 # 구획 2(c2_hubs)에서 받는 이름 6개
 from compile.c2_hubs import (
@@ -92,6 +92,33 @@ for f_,(why_,src_) in sorted(HUBPAIR.items(),key=lambda kv:sorted(kv[0])):
         if lohi(lu_)[1]<lohi(u2_)[1]:u2_=lu_
     _hp.append((_hof[a_],a_,b_,f2_,u2_,1,json.dumps([why_]+sorted(src_),ensure_ascii=False)))
 t('hub_pair',['hub_id','node_a','node_b','valid_from','valid_to','overlap','basis'],_hp)
+# 도보환승 쌍(data/overrides/walk_pair.json): 정기권·특별한 표만 인정하는 두 역 (DESIGN §6.1 「환승의 세 갈래」). 두 역이 함께 서던 기간에서 행의 from·to로 자른다.
+# 환승 쌍이거나 같은 역이면 멈춘다: ① 같은 쌍이 겹치는 때에 hub_pair에도 있음 ② 같은 역 묶음이거나 지도가 한 역으로 그림(station_platform의 같은 hub_id).
+# hub_pair의 hub_id로 재지 않는다. 그것은 이어진 쌍을 모두 묶은 덩어리라 大江橋와 京阪 淀屋橋가 Osaka Metro 淀屋橋를 거쳐 하나다
+_mapst=collections.defaultdict(set)
+for h_,n_ in db.execute('select hub_id,node_id from station_platform'):_mapst[n_].add(h_)
+_hpd=collections.defaultdict(list)
+for _,a_,b_,f_,u_,_,_ in _hp:_hpd[frozenset((a_,b_))].append((f_,u_))
+_wp=[]
+for x in ovr('walk_pair.json'):
+    a_,b_=sorted((x['node'],x['with']));k_=(a_,b_)
+    if a_ not in nodes or b_ not in nodes:
+        if not _nopatch:err('walk_pair_unknown',k_)
+        continue
+    if not all((x.get(c_) or '').strip() for c_ in ('ticket','words','why')) or 'http' not in x['why']:err('walk_pair_no_source',k_);continue
+    # 걷는 시간은 지도 서비스의 도보 경로에서 옮긴 값이다. 없으면 멈추고 어림하지 않는다
+    if not all(type(x.get(c_)) is int and x[c_]>0 for c_ in ('minutes','meters')) or 'http' not in (x.get('walk_src') or ''):err('walk_pair_no_minutes',k_);continue
+    tg_=_together(a_,b_)
+    if not tg_:err('walk_pair_never_together',k_);continue
+    f_,u_=tg_
+    if x.get('from') and lohi(x['from'])[0]>lohi(f_)[0]:f_=x['from']
+    if x.get('to') and lohi(x['to'])[1]<lohi(u_)[1]:u_=x['to']
+    if lohi(f_)[0]>=lohi(u_)[1]:err('walk_pair_empty',k_);continue
+    if nodes[a_].get('group')==nodes[b_].get('group') or _mapst[a_]&_mapst[b_]:err('walk_pair_same_station',k_)
+    if any(lohi(p_)[0]<lohi(u_)[1] and lohi(f_)[0]<lohi(q_)[1] for p_,q_ in _hpd[frozenset(k_)]):err('walk_pair_is_transfer',k_)
+    if any(a_==p_[0] and b_==p_[1] and lohi(p_[4])[0]<lohi(u_)[1] and lohi(f_)[0]<lohi(p_[5])[1] for p_ in _wp):err('walk_pair_twice',k_)
+    _wp.append((a_,b_,x['minutes'],x['meters'],f_,u_,x['ticket']+' 「'+x['words']+'」 ('+x['why']+') 걷는 시간: '+x['walk_src']))
+t('walk_pair',['node_a','node_b','minutes','m','valid_from','valid_to','source'],sorted(_wp))
 # 물리 선로 연결: 계통 이음(route_link)의 분기·이어짐 행을 역·노선 쌍으로 모은다. 4단계에서 선형 끝점·운행 계통 근거로 바꾼다
 _node_at={(s_['route_id'],s_['seq']):s_['node_id'] for s_ in stops}
 _tl={}

@@ -300,6 +300,35 @@ void main() {
     expect(suma((await withPair(TransferKind.indirect)).preferred!), isTrue);
   }, skip: skip);
 
+  test('아주 긴 도보환승은 다른 길이 더 빠른 동안 후보에 없고, 新富士⇢富士는 1번이 아닌 후보로 나온다', () {
+    bool long(Journey journey) => [
+          for (var i = 1; i < journey.legs.length; i++)
+            network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, day) == TransferKind.walk &&
+                network.walkMinutes(journey.legs[i - 1].to, journey.legs[i].from)! >= 45,
+        ].contains(true);
+    expect(network.walkMinutes('n_gifu_hashima', 'n_gifu'), greaterThanOrEqualTo(45));
+    expect(network.walkMinutes('n_shin_nagata', 'n_shin_kobe'), greaterThanOrEqualTo(45));
+    for (final (from, to) in const [
+      ('n_nagoya', 'n_gifu'),
+      ('n_nagoya', 'n_gifu_hashima'),
+      ('n_shin_osaka', 'n_gifu'),
+      ('n_kyoto', 'n_mino_ota'),
+      ('n_shin_kobe', 'n_kobe'),
+      ('n_shin_kobe', 'n_shin_nagata'),
+      ('n_okayama', 'n_hyogo'),
+      ('n_himeji', 'n_shin_nagata'),
+    ]) {
+      final found = find(from, to);
+      expect(all(found).any(long), isFalse, reason: '$from→$to ${describe(found)}');
+    }
+    final fuji = find('n_tokyo', 'n_fujinomiya');
+    bool walked(Journey journey) =>
+        {for (final leg in journey.legs) ...[leg.from, leg.to]}.containsAll({'n_shin_fuji_tokaido_shinkansen', 'n_fuji'}) &&
+        walks(journey);
+    expect(walked(fuji.preferred!), isFalse, reason: describe(fuji));
+    expect(all(fuji).any(walked), isTrue, reason: describe(fuji));
+  }, skip: skip);
+
   test('新宿→東京: 丸ノ内線이 첫 후보, 山手→中央→東北(中央快速) 후보', () {
     final found = find('n_shinjuku', 'n_tokyo');
     expect(lines(first(found)), ['l_marunouchi_line'], reason: describe(found));

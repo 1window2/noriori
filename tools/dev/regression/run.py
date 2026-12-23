@@ -25,6 +25,7 @@ for x,l,k,f_,t_ in n.execute('select node_id,line_id,kind,valid_from,valid_to fr
 # 계통 한정 표식(stop_mark_route)도 같은 표식이다 (尼崎港線 尼崎, 2026-11-14)
 for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_mark_route'):MARK[x].append((k,f_,t_))
 HP={frozenset((a,b)) for a,b in m.execute('select node_a,node_b from hub_pair')}
+WKP={frozenset(r_) for r_ in m.execute('select node_a,node_b from walk_pair')}
 HPP={frozenset((a,b)):(f_,t_) for a,b,f_,t_ in m.execute('select node_a,node_b,valid_from,valid_to from hub_pair')}
 # 다른 역으로 가는 환승 행: 두 역 → [(두 노선, 시작, 끝)]
 HLK=collections.defaultdict(list)
@@ -207,6 +208,8 @@ def judge(c):
     if k=='extend':return (c['node'] not in XNEXT.get(c['route'],set())) if c.get('absent') else (c['node'] in EXT.get(c['route'],set()))
     if k=='hub':return frozenset((c['a'],c['b'])) in HP
     if k=='nohub':return frozenset((c['a'],c['b'])) not in HP
+    # 도보환승 쌍이고 환승 쌍이 아님
+    if k=='walkpair':return frozenset((c['a'],c['b'])) in WKP and frozenset((c['a'],c['b'])) not in HP
     # 환승 쌍의 기간, 그리고 두 역 사이 환승 행이 모두 그 기간 안
     if k=='hubperiod':
         f_=frozenset((c['a'],c['b']));L_=HLK.get(f_,[])

@@ -2,7 +2,7 @@
 // 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.
 
 /// 이 앱이 읽는 팩 스키마 판.
-const packSchemaVersion = 8;
+const packSchemaVersion = 9;
 
 /// master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.
 const packMasterTables = <String, List<String>>{
@@ -60,6 +60,7 @@ const packMasterTables = <String, List<String>>{
   'station_group': ['id', 'n'],
   'station_platform': ['hub_id', 'cluster_id', 'node_id', 'line_id', 'lat', 'lon'],
   'stop_direction': ['route_id', 'node_id', 'direction', 'label', 'use', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
+  'walk_pair': ['node_a', 'node_b', 'minutes', 'm', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'source'],
 };
 
 /// names.sqlite의 표 → 앱이 읽는 열.
@@ -129,6 +130,7 @@ const packMasterDdl = <String>[
   'CREATE TABLE map_marker (id INTEGER PRIMARY KEY, anchor_node TEXT NOT NULL, bearing REAL NOT NULL, line_id TEXT NOT NULL, to_node TEXT NOT NULL, km REAL NOT NULL, abolished TEXT NOT NULL, abolished_lo TEXT NOT NULL, abolished_hi TEXT NOT NULL, edges TEXT NOT NULL)',
   'CREATE TABLE edge_pref (edge_id TEXT NOT NULL, pref TEXT NOT NULL, km REAL NOT NULL, approx INTEGER NOT NULL, PRIMARY KEY (edge_id, pref))',
   'CREATE TABLE node_move (old_node TEXT NOT NULL, new_node TEXT NOT NULL, moved_on TEXT NOT NULL, moved_on_lo TEXT NOT NULL, moved_on_hi TEXT NOT NULL, PRIMARY KEY (old_node, new_node))',
+  'CREATE TABLE walk_pair (node_a TEXT NOT NULL, node_b TEXT NOT NULL, minutes INTEGER NOT NULL, m INTEGER NOT NULL, valid_from TEXT NOT NULL, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, source TEXT NOT NULL)',
   'CREATE TABLE pack_meta (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
   'CREATE TABLE id_redirect (old_id TEXT NOT NULL, kind TEXT NOT NULL, mode TEXT NOT NULL, new_id TEXT)',
   'CREATE INDEX ix_id_redirect_old_id_ ON id_redirect(old_id)',

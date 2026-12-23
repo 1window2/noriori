@@ -391,7 +391,7 @@ enum TransferKind {
 
 /// 이름이 다른 두 역의 연결 한 행과 그 기간. 어느 쪽 노선에 적혔든 한 쌍이고, 두 방향 모두 읽는다([Network.walkable]).
 final class NetWalk {
-  const NetWalk({required this.from, required this.to, required this.period, this.meters, this.track = false, this.kind = TransferKind.indirect});
+  const NetWalk({required this.from, required this.to, required this.period, this.meters, this.minutes, this.track = false, this.kind = TransferKind.indirect});
 
   final String from;
   final String to;
@@ -399,6 +399,9 @@ final class NetWalk {
 
   /// 두 역 좌표의 직선거리(m). 좌표가 없는 역이 끼면 null이다. 쌍은 회사 안내로 정하므로 거리를 몰라도 걷는다.
   final int? meters;
+
+  /// 자료에 적힌 걷는 시간(분). 도보환승(`walk_pair`)만 가지고, 있으면 [meters]로 어림하지 않는다([Network.walkMinutes]).
+  final int? minutes;
 
   /// 걷는 환승이 아니라 선로가 이어진 기간이다(`route_link` continue·branch, 1990년 鵜沼–新鵜沼). 그동안은 걷지 않고 그 선로를 탄다.
   final bool track;

@@ -100,10 +100,10 @@ for s in stops:
     by_route[s['route_id']].append(s)
     if s['is_stop']:node_stops[s['node_id']].append(s)
 for v in by_route.values():v.sort(key=lambda s:s['seq'])
-# 환승 쌍 (재설계 통합 int_identity 규칙, redesign §2 결정 6). 후보는 환승 묶음 안의 쌍과 나눈 노드–원 노드 묶음의 쌍이다.
-# ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고 ③ hub_not 행이 아니며 ④ 근거가 하나 있을 때만 환승이다.
-# 근거: 같은 group, 나뉜 역·이전한 역의 두 자리, 공식 환승 표(hub_official), 손 표(hub_join·hub_pairs). 표의 행은 저마다 근거 글이 있다.
-# 이름·거리·역 문서 乗換 칸·위키 노선도만으로는 근거가 아니다(2026-12-21, 2026-12-23). 살펴보고 뺀 쌍은 docs/research/transfer-pairs-out.csv에 있다.
+# 환승 쌍. 무엇이 환승인가는 DESIGN §6.1 「환승의 세 갈래」 한 곳에 있다. 여기서는 그 뜻으로 고른 표의 행을 쌍으로 만들 뿐이다.
+# 후보는 환승 묶음 안의 쌍과 나눈 노드–원 노드 묶음의 쌍이다. ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고(가지면 그
+# 갈아타기는 한 역 안에서 이미 이어짐: 紙屋町–本通) ③ hub_not 행이 아니며 ④ 근거가 하나 있을 때만 쌍이다. 근거: 같은 group, 나뉜 역·이전한 역의 두 자리, 공식 환승 표(hub_official),
+# 손 표(hub_join·hub_pairs). 정기권 등만 인정하는 쌍(도보환승)은 walk_pair.json이고 c5_period가 따로 싣는다. 살펴보고 뺀 쌍은 docs/research/transfer-pairs-out.csv에 있다.
 # hub는 채택 쌍의 연결 성분으로 다시 만들고 쌍이 없는 노드는 hub에서 뺀다
 import unicodedata
 HTAB={k_:v_.get('값',v_) for k_,v_ in ovr('hand_tables.json')['tables'].items()}

@@ -67,6 +67,9 @@ _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['w
 _jn,_js={frozenset((x['node'],x['with'])) for x in _ov('hub_not.json')},{frozenset((x['node'],x['from'])) for x in _ov('hub_split.json')}
 _jo=[frozenset((x['node'],x['with'])) for x in _ov('hub_official.json')]
 _two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj|set(_jo))&_jn)|(_jj&_js)|(set(_jo)&(_jp|_jj)),key=sorted)]
+# 도보환승 쌍은 환승 표에 없어야 하고(컴파일은 겹치는 때만 본다) 한 쌍의 행은 기간마다 하나다
+_jw=[(frozenset((x['node'],x['with'])),x.get('from')) for x in _ov('walk_pair.json')]
+_two+=[('도보환승이 환승 표에도 있음',sorted(x),'') for x,_ in _jw if x in _jp|_jj|set(_jo)]+[('도보환승 같은 쌍 두 번',sorted(x),f_ or '') for x,f_ in sorted({x for x in _jw if _jw.count(x)>1},key=str)]
 _two+=[('공식 환승 표 같은 쌍 두 번',sorted(x),'') for x in sorted({x for x in _jo if _jo.count(x)>1},key=sorted)]
 # 역 이전 사실은 wiki_insert_moves.json(옛 자리 노드를 끼우는 행의 new_node)과 moved.json(old·new·date) 두 곳에 걸쳐 있다. 한쪽만 고치면 옛 자리 노드와 이전 쌍이 어긋난다.
 # new_node가 있는 끼우기 행은 moved.json에 같은 쌍이 있어야 하고, 이전 쌍이 아니면 not_moved에 사유를 적는다 (9회차 B2-10).

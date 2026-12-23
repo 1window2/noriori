@@ -150,6 +150,16 @@ void main() {
       expect(estimatedMinutes(network, journey), 15 / railKmh * 60 + transferMinutes);
     });
 
+    test('자료에 걷는 시간이 있으면 두 방향 모두 그 값이고 거리로 재지 않는다. 없으면 거리에서 잰다', () {
+      const pair = NetWalk(from: 'x', to: 'y', meters: 170, minutes: 47, period: _always, kind: TransferKind.walk);
+      final network = _net([jr, metro], walks: [pair]);
+      expect([network.walkMinutes('x', 'y'), network.walkMinutes('y', 'x')], [47, 47]);
+      for (final (from, to) in const [('a', 'z'), ('z', 'a')]) {
+        expect(estimatedMinutes(network, find(network, from, to)!), 15 / railKmh * 60 + transferMinutes + 47);
+      }
+      expect(_net([jr, metro], walks: [xy]).walkMinutes('y', 'x'), 3);
+    });
+
     test('두 역의 선로가 이어진 동안은 걷지 않는다', () {
       final network = _net([jr, metro], walks: [xy, NetWalk(from: 'x', to: 'y', meters: 170, period: _from('2005-01-01', '2010-01-01'), track: true)]);
       expect(find(network, 'a', 'z', on: DateSpan.parse('2007-01-01')), isNull);

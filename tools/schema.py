@@ -8,7 +8,7 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=8
+PACK_SCHEMA=9
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
 MIN_APP_BUILD=13
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
@@ -122,6 +122,8 @@ T('edge_pref','master','edge_id:T!>edge pref:T! km:R! approx:I!',pack=True,pk=('
 T('edge_shape','master','edge_id:T*>edge polyline:T!')
 T('coverage','master','line_id:T*>line grade:T! routes:T!')
 T('node_move','master','old_node:T!>node new_node:T!>node moved_on:D!',pack=True,pk=('old_node','new_node'))
+# 정기권·특별한 표만 인정하는 걷는 쌍 (DESIGN §6.1 「환승의 세 갈래」의 도보환승). 한 번에 기록만 읽는다. route_link·hub_pair에는 넣지 않는다
+T('walk_pair','master','node_a:T!>node node_b:T!>node minutes:I! m:I! valid_from:T! valid_to:T! source:T!',pack=True,period=True)
 T('station_split','master','node_a:T!>node node_b:T!>node valid_from:T valid_to:T! edge_id:T>edge source:T!',period=True,pk=('node_a','node_b'))
 T('pack_meta','master','key:T* value:T!',pack=True)
 # 동결 뒤 은퇴한 공개·기록 ID의 redirect (DESIGN §2.10, ARCHITECTURE §7.3 #2, tools/redirects.py). split은 옛 ID마다 대상 행이 여럿, tombstone은 new_id NULL.

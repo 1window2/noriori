@@ -56,7 +56,8 @@ python3 -I tools/status.py
 | 파일 | 단계 | 내용 |
 |---|---|---|
 | `edge_dates.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
-| `hub_official.json`, `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍(행마다 근거, `from`·`to`·`lines`로 기간과 노선을 좁힘)과 같은 역 묶음의 판정. 뺀 쌍은 `docs/research/transfer-pairs-out.csv` |
+| `hub_official.json`, `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍(행마다 근거, `from`·`to`·`lines`로 기간과 노선을 좁힘, `conf`가 `중간`이면 위키백과·정류장 이름·검색 발췌처럼 회사 자료가 아닌 근거 하나뿐)과 같은 역 묶음의 판정. 싣지 않은 쌍은 `docs/research/transfer-pairs-out.csv`(판정 `아님`·`모름`·`겹침`) |
+| `walk_pair.json` | 컴파일 | 도보환승 쌍: 정기권이나 정해진 표만 인정하는 두 역. `ticket`(표·규칙과 쓸 수 있는 사람), `words`(적힌 문구), `why`(주소와 본 날), `minutes`·`meters`·`walk_src`(지도 서비스의 도보 경로 시간·거리와 그 주소·본 날, 없으면 컴파일이 멈춤), 있으면 `from`·`to`. 뜻은 DESIGN §6.1 「환승의 세 갈래」 |
 | `junction_side.json`, `extend.json`, `tram_systems.json`, `parallel_runs.json`, `bus_through.json` | 컴파일 | 분기 방향, 끝 이어짐 방면, 노면전차 계통표, 병주 판정, 버스 구간 |
 | `km_confirmed.json`, `km_era.json`, `km_era_hand.json`, `km_era_period.json` | 컴파일 | 확정 km(「?」를 뗌), 노선별 시대 km(생성 표·손 행), 기간 km |
 | `kana_fix.json`, `archive_lines.json`, `archive_node.json`, `service_aliases.json`, `noritsubushi_map.json` | 컴파일 | 읽기 고침(계통 읽기는 컴파일이 끝 노드 읽기를 이어 만들고, 이름 토막이나 읽기가 그와 다른 계통만 route 행으로 둠), 열람 전용 노선, 열람 전용 역과 기존 노드 잇기, 찾기 별칭(노선·운행 계통, 노선 한 구간의 애칭은 `sections`, 같은 대상의 다른 표기는 `alias_of`), 노리츠부시 대응표 |

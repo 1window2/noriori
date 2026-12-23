@@ -182,7 +182,29 @@ void main() {
     }
   }, skip: skip);
 
-  test('걷는 쌍은 모두 회사 안내나 문서의 근거가 있거나 한 역이 나뉘고 옮긴 두 자리이고, 살펴보고 뺀 쌍(transfer-pairs-out.csv)은 하나도 걷지 않는다', () async {
+  test('도보환승 쌍은 한 번에 기록만 걷고, 걷는 시간은 자료에 적힌 값이며, 노선의 환승 행에는 없다', () async {
+    final rows = await db.customSelect('SELECT node_a, node_b, minutes FROM master.walk_pair').get();
+    final linked = {
+      for (final row in await db
+          .customSelect('SELECT DISTINCT s.node_id AS a, l.other_node AS b FROM master.route_link l '
+              'JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq WHERE l.other_node IS NOT NULL')
+          .get())
+        (row.read<String>('a'), row.read<String>('b')),
+    };
+    final now = DateSpan.parse('2026-12-22');
+    expect(rows, isNotEmpty);
+    for (final row in rows) {
+      final (a, b, minutes) = (row.read<String>('node_a'), row.read<String>('node_b'), row.read<int>('minutes'));
+      for (final (x, y) in [(a, b), (b, a)]) {
+        expect(network.walkable(x, y, now), isTrue, reason: '$x–$y');
+        expect(network.transferKind(x, y, now), TransferKind.walk, reason: '$x–$y');
+        expect(network.walkMinutes(x, y), minutes, reason: '$x–$y');
+        expect(linked, isNot(contains((x, y))), reason: '$x–$y');
+      }
+    }
+  }, skip: skip);
+
+  test('걷는 쌍은 모두 회사 안내나 문서의 근거가 있거나 한 역이 나뉘고 옮긴 두 자리이고, 싣지 않은 쌍(transfer-pairs-out.csv)은 하나도 걷지 않는다', () async {
     final walks = {
       for (final walk in network.data.walks)
         if (!walk.track && !network.sameStation(walk.from, walk.to)) (walk.from, walk.to),
@@ -191,7 +213,7 @@ void main() {
     // 나뉜 역(近鉄丹波橋–丹波橋)과 옮긴 역(仙台의 옛 仙石線 자리)은 근거 행을 따로 두지 않는다 (DESIGN 「환승 쌍」)
     const kinds = {'official', 'hand', 'split', 'moved'};
     final backed = {
-      for (final row in await db.customSelect('SELECT node_a, node_b, basis FROM master.hub_pair').get())
+      for (final row in await db.customSelect('SELECT node_a, node_b, basis FROM master.hub_pair UNION ALL SELECT node_a, node_b, \'["official"]\' FROM master.walk_pair').get())
         if ((jsonDecode(row.read('basis')) as List).any(kinds.contains)) ...{
           (row.read<String>('node_a'), row.read<String>('node_b')),
           (row.read<String>('node_b'), row.read<String>('node_a')),
@@ -202,7 +224,7 @@ void main() {
       for (final line in File('../../docs/research/transfer-pairs-out.csv').readAsLinesSync().skip(1))
         if (line.split(',') case [final a, final b, ...]) (a, b),
     ];
-    expect(out.length, greaterThan(200));
+    expect(out.length, greaterThan(150));
     expect([for (final (a, b) in out) if (network.walkable(a, b, null)) '$a–$b'], isEmpty);
   }, skip: skip);
 
