@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// 한국어 조사 「으로/로」를 붙인다. 받침이 없거나 ㄹ 받침이면 「로」, 한글로 끝나지 않으면 「(으)로」
@@ -234,4 +236,14 @@ double textWidth(BuildContext context, String text, TextStyle? style) {
   final width = painter.width;
   painter.dispose();
   return width;
+}
+
+/// [text]에서 줄을 바꾸면 안 되는 가장 긴 조각의 폭. 조각은 빈칸과 붙임표에서 갈린 낱말이다([noWidow]로 묶은 자리는 갈리지 않는다).
+/// 한글·가나·한자가 든 글은 통째로 한 조각이고, [letters]를 주면 그 글자 수까지만 센다(긴 역 이름은 글자 사이에서 접어도 된다)
+double longestPieceWidth(BuildContext context, String text, TextStyle? style, {int? letters}) {
+  if (_cjk.hasMatch(text)) {
+    final runes = text.runes;
+    return textWidth(context, letters == null || runes.length <= letters ? text : String.fromCharCodes(runes.take(letters)), style);
+  }
+  return text.split(RegExp(r'[ \n]+|(?<=[-‐–](?!\u2060))')).map((word) => textWidth(context, word, style)).fold(0.0, math.max);
 }

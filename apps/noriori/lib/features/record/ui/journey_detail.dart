@@ -7,6 +7,7 @@ import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/transfer_word.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
@@ -178,17 +179,26 @@ class JourneyStationRow extends StatelessWidget {
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
     final nameStyle = text.bodyLarge?.copyWith(fontWeight: FontWeight.w700);
     final width = MediaQuery.sizeOf(context).width;
+    final room = width - stemWidth - 16;
     var sideMax = width * .5;
+    // 오른쪽 말을 낱말 가운데서 끊지 않고 그리는 데 드는 폭(스위치 포함)
+    var sideNeed = 0.0;
+    final sideStyle = text.bodyMedium?.copyWith(color: tokens.textMuted);
+    Widget sideWord(String word) {
+      sideNeed = textWidth(context, word, sideStyle).ceilToDouble();
+      return Text(word, style: sideStyle);
+    }
+
     StemDot dot;
     Widget? side;
     String? note;
     switch (role) {
       case StationRole.board:
         dot = StemDot.filled;
-        side = Text(t.stopBoard, style: text.bodyMedium?.copyWith(color: tokens.textMuted));
+        side = sideWord(t.stopBoard);
       case StationRole.exit:
         dot = StemDot.filled;
-        side = Text(t.stopExit, style: text.bodyMedium?.copyWith(color: tokens.textMuted));
+        side = sideWord(t.stopExit);
       case StationRole.boundary:
         final call = this.call;
         if (loading || call == null) {
@@ -215,9 +225,10 @@ class JourneyStationRow extends StatelessWidget {
           final word = transferWord(context, transfer);
           final style = text.bodyMedium?.copyWith(color: tokens.walkTransfer);
           side = NoWidowText(word, textAlign: TextAlign.end, style: style);
+          sideNeed = longestPieceWidth(context, noWidow(word), style).ceilToDouble();
           // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
-          final room = width - stemWidth - 8 - 16 - stopTitleWidth(context, name, nameStyle).ceilToDouble() - 1;
-          if (textWidth(context, word, style) > room) sideMax = math.min(sideMax, math.max(width * .36, room));
+          final beside = room - 8 - stopTitleWidth(context, name, nameStyle).ceilToDouble() - 1;
+          if (textWidth(context, word, style) > beside) sideMax = math.min(sideMax, math.max(width * .36, beside));
         } else if (call.toggle) {
           dot = value ? StemDot.filled : StemDot.ring;
           // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」
@@ -227,6 +238,7 @@ class JourneyStationRow extends StatelessWidget {
           // 이름표가 한 줄에 다 들어가면 절반을 조금 넘어도 준다(끝 글자만 다음 줄로 떨어지지 않게)
           final need = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : textWidth(context, state, small)).ceilToDouble() + 68;
           if (need <= width * .6) sideMax = math.max(sideMax, need);
+          sideNeed = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : longestPieceWidth(context, noWidow(state), small)).ceilToDouble() + 68;
           side = Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
@@ -246,17 +258,25 @@ class JourneyStationRow extends StatelessWidget {
           );
         } else if (call.kind == BoundaryKind.passed) {
           dot = StemDot.none;
-          side = Text(t.boundaryPassed, style: text.bodyMedium?.copyWith(color: tokens.textMuted));
+          side = sideWord(t.boundaryPassed);
         } else {
           dot = StemDot.filled;
-          side = Text(transferWord(context, TransferKind.direct), style: text.bodyMedium?.copyWith(color: tokens.textMuted));
+          side = sideWord(transferWord(context, TransferKind.direct));
         }
     }
     final passed = dot == StemDot.none;
-    // 역 이름 칸은 칩이 다 들어갈 폭을 남긴다. 모자라면 오른쪽 스위치 이름이 줄을 바꾼다(스위치와 두 글자가 들어갈 폭은 지킨다)
-    if (forks > 0 && onFork != null) {
-      sideMax = math.min(sideMax, math.max(width * .3, width - stemWidth - 8 - 16 - OtherRoutesChip.widthOf(context, forks)));
-    }
+    final chip = forks > 0 && onFork != null ? OtherRoutesChip(count: forks, onTap: onFork!) : null;
+    // 폭 나누기: 오른쪽 말은 낱말이 끊기지 않을 폭을 늘 받고(스위치 이름표는 한 줄) 남는 폭이 역 이름 칸이다. 그 칸에 칩이 안 들어가면 칩이,
+    // 이름의 낱말(붙여 쓰는 글은 다섯 글자)이 안 들어가면 오른쪽 말이 아랫줄로 내려간다
+    final chipBelow = chip != null && room - 8 - OtherRoutesChip.widthOf(context, forks) < sideNeed;
+    if (chip != null && !chipBelow) sideMax = math.min(sideMax, math.max(width * .3, room - 8 - OtherRoutesChip.widthOf(context, forks)));
+    // 줄 전체보다 긴 낱말은 다른 제목처럼 글자를 줄인다
+    final shownStyle = fitLongWord(context, name.name, passed ? sideStyle : nameStyle, room);
+    final piece = [name.name, ?name.next].map((part) => longestPieceWidth(context, part, shownStyle, letters: 5)).reduce(math.max).ceilToDouble();
+    final left = room - 8 - piece;
+    final sideBelow = left < sideNeed;
+    sideMax = sideBelow ? room : math.max(sideNeed, math.min(sideMax, left));
+    final sideBox = ConstrainedBox(constraints: BoxConstraints(maxWidth: sideMax), child: side);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,39 +292,42 @@ class JourneyStationRow extends StatelessWidget {
               constraints: BoxConstraints(minHeight: passed ? 36 : 48),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, 4, 16, 4),
-                child: Row(
-                  spacing: 8,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          MergeSemantics(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                WalkText(name,
-                                    // 갈래는 오른쪽 글이 읽는다
-                                    sayKind: false,
-                                    color: tokens.walkTransfer,
-                                    style: passed
-                                        ? text.bodyMedium?.copyWith(color: tokens.textMuted)
-                                        : nameStyle),
-                                if (note != null) Text(note, style: small),
-                              ],
-                            ),
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              MergeSemantics(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    WalkText(name,
+                                        // 갈래는 오른쪽 글이 읽는다
+                                        sayKind: false,
+                                        color: tokens.walkTransfer,
+                                        style: shownStyle),
+                                    if (note != null) Text(note, style: small),
+                                  ],
+                                ),
+                              ),
+                              if (!chipBelow) ?chip,
+                            ],
                           ),
-                          if (forks > 0 && onFork != null) OtherRoutesChip(count: forks, onTap: onFork!),
-                        ],
-                      ),
+                        ),
+                        if (!sideBelow) sideBox,
+                      ],
                     ),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: sideMax),
-                      child: side,
-                    ),
+                    if (chipBelow) Align(alignment: Alignment.centerLeft, child: chip),
+                    if (sideBelow) Align(alignment: Alignment.centerRight, child: sideBox),
                   ],
                 ),
               ),
