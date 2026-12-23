@@ -26,7 +26,7 @@ def net(tram=False):
         q('insert into service_edition values (?,0,?,?,?)',(s,'2000-01-01',E,every));q('insert into service_part values (?,0,0,?,?,?)',(s,'R','n0','n6'))
     for n in ('n0','n3','n6'):q('insert into service_stop values (?,0,?)',('s_fast',n))
     return ct.Net(d)
-def table(rows,names=(),company=(),tram=False):return ct.Table(net(tram),dict(rows=rows,names=list(names)),dict(rows=list(company)),'1950-01-01')
+def table(rows,names=(),company=(),tram=False,called=()):return ct.Table(net(tram),dict(rows=rows,names=list(names)),dict(rows=list(company)),'1950-01-01',called=called)
 def at(t,i,day=DAY):
     got=[(h,k) for _,r,a,b,f,u,h,k,*_ in t.hues if t.net.span(r,a,b)[0]<=i<t.net.span(r,a,b)[1] and (f or '0000')<=day<('9999-12-31' if u=='ongoing' else u)]
     return got[0] if len(got)==1 else got
@@ -74,6 +74,22 @@ eq(at(table(xy,[name('X',0,6),name('Y',0,6)]),0),(None,'none'),'이름 둘이 �
 t=table([fact('stretch',BLUE,past_map_edge=True,**part(0,3)),fact('line',RED,who='list',conf='medium')]);eq([at(t,i)[0] for i in (0,5)],[BLUE,BLUE],'지도 끝을 넘어 한 색인 범위까지')
 eq(at(table([dict(fact('pinned',GREEN),why='까닭',decided_on='2026-12-23'),fact('line',RED)]),0),(GREEN,'pinned'),'지정이 모든 단계보다 앞')
 t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.services],[('s_fast',RED)],'색을 적지 않은 계통에는 줄이 없음(달리는 구간의 색)')
+# 제 색 줄이 없는 계통은 양 끝의 괄호를 뺀 제 이름의 제 색을 전 구간에 쓴다. 이름은 노선, 구간, 다른 계통의 것이고 그 위를 실제로 달려야 한다
+S,L=lambda x,*p:('service','s_fast',x)+(p or (None,None)),lambda x,*p:('line','L',x)+(p or (None,None));hue=lambda t:[(x[0],x[1],x[2],x[3]) for x in t.services if x[0]=='s_fast']
+two=[fact('stretch_name',GREEN,name='甲線',**part(0,3)),fact('line',RED)];gap=[fact('stretch_name',GREEN,name='甲線',**part(0,3))]
+eq(hue(table(two,[name('甲線',0,3)],called=[S('甲線（一–二）')])),[('s_fast',None,'ongoing',GREEN)],'구간의 이름을 쓰는 계통')
+eq(hue(table(two,[name('甲線',0,3)],called=[S('甲線')])),[('s_fast',None,'ongoing',GREEN)],'괄호가 없는 이름도 같음')
+eq([hue(table(two,[name('甲線',0,3)],called=[S(x)])) for x in ('乙線（一–二）','甲線（本町線）')],[[],[]],'이름이 다르거나 괄호가 양 끝이 아님')
+eq(hue(table(two,[name('甲線',0,3),name('甲線',3,6)],called=[S('甲線（一–二）')])),[],'이름의 구간마다 색이 다르면 그대로')
+eq([hue(table(gap,[name('甲線',0,4)],company=c,called=[S('甲線（一–二）')])) for c in ((),[firm('A',GOLD),firm('B',GOLD)])],[[],[]],'한 구간이라도 회색이나 회사 색이면 그대로')
+eq([hue(table(r,[name('甲線',0,3)],called=[S('L線（一–二）'),L('会社L線')]+o)) for r,o in ((gap+[fact('line',GREEN)],[('official','L','L線',None,None)]),(two,[('official','L','L線',None,None)]))],[[],[]],'회사 이름을 뗀 정식 이름: 이미 그 색, 두 색')
+eq(hue(table([fact('line',RED)],called=[S('L線（一–二）'),L('L線')])),[],'이미 모두 그 색이면 줄이 없음')
+eq(hue(table(two+[fact('service',BLUE,service='s_fast',valid_to='1960-01-01')],[name('甲線',0,3)],called=[S('甲線（一–二）')])),[('s_fast',None,'1960-01-01',BLUE)],'제 색 줄이 있으면 옛 줄이라도 그것만')
+eq(hue(table([fact('line',RED,who='article',conf='low'),fact('service',BLUE,service='s_all')],[name('乙線',0,3)],called=[S('乙線（一–二）')])),[],'문서의 색 칸은 다른 노선 위까지 가져가지 않음')
+eq(hue(table(two,[name('甲線',0,3,valid_from='2005-01-01',valid_to='2010-01-01')],called=[S('甲線（一–二）')])),[('s_fast','2005-01-01','2010-01-01',GREEN)],'그 이름을 쓰는 날에만')
+eq(hue(table(two,[name('甲線',0,3)],called=[S('乙線（一–二）',None,'2008-01-01'),S('甲線（一–二）')])),[('s_fast','2008-01-01','ongoing',GREEN)],'계통이 그 이름을 쓰던 날에만')
+eq(hue(table([fact('line',RED),fact('service',BLUE,service='s_all')],called=[S('甲線（一–二）'),('service','s_all','甲線（一–三）',None,None)])),[('s_fast','2000-01-01','ongoing',BLUE)],'같은 이름을 쓰는 다른 계통의 색')
+far=net();far.over['R']=[x for x in far.over['R'] if x[2]=='s_fast'];eq(hue(ct.Table(far,dict(rows=[fact('line',RED),fact('service',BLUE,service='s_all')],names=[]),dict(rows=[]),'1950-01-01',called=[S('甲線（一–二）'),('service','s_all','甲線',None,None)])),[],'같은 이름이라도 함께 달리지 않으면 남의 색')
 # 찾아보지 않은 노선과 회사: 다니는 노선은 기준일로 가른다. 못 찾았다는 줄이 있으면 찾아본 것이다
 no_facts=dict(rows=[],names=[]);nobody=dict(rows=[],not_found=[]);grey=[('R','n0','n6','0000-01-01','9999-12-31')]
 eq(ct.unsearched(net(),grey,no_facts,nobody,DAY),(['L'],[],['A','B']),'줄이 없는 현행 노선')

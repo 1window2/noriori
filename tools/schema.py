@@ -143,7 +143,7 @@ T('line_mark','master','line_id:T!>line route_id:T>route from_node:T>node to_nod
 T('service_mark','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! code:T shape:T emblem:T>emblem wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
 # 노선 색의 결과 (docs/rules/line-colour.md, 셈 tools/color_table.py). line_hue는 노선에 속한 모든 칸과 날짜를 빈틈과 겹침 없이 덮는다: 회색도 hex가 NULL인 한 줄이고,
 # 줄이 없는 자리는 빌드 오류다. kind는 line(제 색)·article(문서의 색 칸)·single_service(모든 역에 서는 하나뿐인 계통)·company·none·pinned, start_known 0은 「시작 모름」.
-# service_hue는 계통의 제 색이다. 없는 계통은 달리는 구간의 line_hue를 쓴다. line_own_hue는 색이 여럿인 노선에서 노선 전체에 준 제 색(작은 칩)이다
+# service_hue는 계통의 제 색이나 제 이름에서 받은 색이다. 없는 계통은 달리는 구간의 line_hue를 쓴다. line_own_hue는 색이 여럿인 노선에서 노선 전체에 준 제 색(작은 칩)이다
 T('line_hue','master','line_id:T!>line route_id:T!>route from_node:T!>node to_node:T!>node valid_from:T valid_to:T! hex:T kind:T!- start_known:I!- src:T!-',pack=True,period=True,pk=('route_id','from_node','to_node','valid_from_lo'))
 T('service_hue','master','service_id:T!>service valid_from:T valid_to:T! hex:T! start_known:I!- src:T!-',pack=True,period=True,pk=('service_id','valid_from_lo'))
 T('line_own_hue','master','line_id:T!>line valid_from:T valid_to:T! hex:T!',pack=True,period=True,pk=('line_id','valid_from_lo'))

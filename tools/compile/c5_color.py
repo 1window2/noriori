@@ -5,8 +5,8 @@ import collections
 from lib import source_on
 from rules import FLOOR,ovr
 import color_table as _ct
-from compile.c1_overrides import err,lines,ops
-from compile.c4_write import _finish_db,db,t
+from compile.c1_overrides import aliases,err,lines,ops
+from compile.c4_write import _finish_db,db,names,t
 _facts=ovr('color_facts.json');_company=ovr('company_colors.json')
 _services={r_[0] for r_ in db.execute('select id from service')}
 for x_ in _facts['rows']+_facts['names']:
@@ -15,7 +15,9 @@ for x_ in _facts['rows']+_facts['names']:
     if x_.get('service') and x_['service'] not in _services:err('color_fact_service',(x_['service'],x_.get('line'),x_.get('color')))
 for x_ in _company['rows']+_company['not_found']:
     if x_['operator'] not in ops:err('color_company_operator',x_['operator'])
-_table=_ct.Table(_ct.Net(db),_facts,_company,FLOOR,lambda src_:'wikidata' in src_.lower() and not source_on('wikidata'))
+_table=_ct.Table(_ct.Net(db),_facts,_company,FLOOR,lambda src_:'wikidata' in src_.lower() and not source_on('wikidata'),
+    [(x_['entity_type'],x_['id'],x_['text'],x_.get('valid_from'),x_.get('valid_to')) for x_ in names if x_['lang']=='ja' and x_['entity_type'] in('line','service') and not x_.get('line')]
+    +[('official',x_['id'],x_['text'],None,None) for x_ in aliases if x_['entity_type']=='line' and x_['lang']=='ja' and x_.get('kind')=='official'])
 for k_,x_ in _table.missing:err('color_fact_place',(k_,x_.get('line'),x_.get('route'),x_.get('from'),x_.get('to')))
 t('line_hue',['line_id','route_id','from_node','to_node','valid_from','valid_to','hex','kind','start_known','src'],_table.hues)
 t('service_hue',['service_id','valid_from','valid_to','hex','start_known','src'],_table.services)

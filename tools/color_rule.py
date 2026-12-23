@@ -6,6 +6,7 @@ import collections
 from colors import CONFIDENCE
 RANK={'operator':0,'list':1}                     # 말한 이의 차례. 그 밖(문서, 사진)은 맨 뒤
 SCOPE={'stretch':0,'stretch_name':1,'line_name':1,'line':2}
+OWN=('line','pinned')                            # 다른 노선 위까지 가져갈 수 있는 제 색(1·2단계). 문서의 색 칸은 그 노선 안에서만 쓴다
 NONE='none'                                      # 회사가 이 자리에 색을 주지 않음
 FAR='9999-12-31'
 Fact=collections.namedtuple('Fact','id about who rank confidence color line route lo hi first last service name doc edge op')
@@ -106,6 +107,11 @@ class Rule:
         if len({q.color for q in v})>1:v=[q for q in v if q.confidence=='high'] or v
         if len({q.color for q in v})>1:return 'tied',tuple(sorted({q.color for q in v}))
         return (v[0].color,v[0]) if v else None
+    def of_name(self,shown):
+        """제 색 줄이 없는 운행 계통이 제 이름에서 받는 색. shown: 그 이름을 쓰는 노선·구간·다른 계통에 그날 나오는 색 전부 [(색, 갈래, 시작을 아는가, 자료 열쇠)].
+        모두 제 색(OWN)이고 정확히 하나일 때만 그 색이다. 한 구간이라도 색이 다르거나 문서의 색 칸·회사 색·회색이면 None(달리는 구간의 노선 색)"""
+        if not shown or len({x[0] for x in shown})>1 or any(x[1] not in OWN for x in shown):return None
+        return shown[0][0],'line',min(x[2] for x in shown),min(x[3] for x in shown)
     def whole(self,line,day):
         """노선 전체에 준 제 색(1·2단계). 없거나 둘이 남으면 None"""
         v=[q for q in self.facts.get(line,()) if q.about=='line' and q.color and q.rank<2 and q.confidence!='low' and (q.hi is None or day<q.hi) and (q.lo is None or q.lo<=day)]

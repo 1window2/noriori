@@ -3990,7 +3990,9 @@ put('K254c 노선·계통 줄의 기호 그림이 모르는 것이거나 그 대
 import color_table as _ct280
 from lib import source_on as _on280
 _cf280=OVR('color_facts.json');_cc280=OVR('company_colors.json');_off280=lambda s_:'wikidata' in s_.lower() and not _on280('wikidata')
-_tb280=_ct280.Table(_ct280.Net(m),_cf280,_cc280,FLOOR,_off280)
+_nm280=n.execute("select entity_type,entity_id,text,valid_from,valid_to from name where lang='ja' and entity_type in('line','service') and line_id is null").fetchall()
+_nm280+=n.execute("select 'official',entity_id,text,null,null from alias where entity_type='line' and lang='ja' and kind='official'").fetchall()
+_tb280=_ct280.Table(_ct280.Net(m),_cf280,_cc280,FLOOR,_off280,_nm280)
 _hq280='select line_id,route_id,from_node,to_node,valid_from,valid_to,hex,kind,start_known,src from line_hue'
 rows=[]
 for q_,w_ in ((_hq280,_tb280.hues),('select service_id,valid_from,valid_to,hex,start_known,src from service_hue',_tb280.services),('select line_id,valid_from,valid_to,hex from line_own_hue',_tb280.own)):
@@ -4019,8 +4021,15 @@ for (r_,h_,k_),v_ in sorted(_live280.items(),key=str):
                 if k_=='company' and not any(c_==h_ for c_ in cs_):rows.append((l_,r_,h_,o_,x_,y_,'그날의 회사 색이 아님'))
                 if k_=='none' and cs_:rows_n.append((l_,r_,o_,x_,y_,cs_))
     elif not any(s_<b_ and a_<e_ for s_,e_ in _ok280.get((l_,h_),()) for _,a_,b_ in v_):rows.append((l_,r_,h_,k_,'그날 유효한 사실 줄이 없음'))
+# 계통의 색은 제 줄에서 오거나, 줄이 없으면 괄호를 뺀 제 이름을 쓰는 노선·구간·다른 계통의 줄에서 온다
+from service_ends import bare as _bare280,has_ends as _ends280
+_named280=collections.defaultdict(set);_said280={x_.get('service') for x_ in _cf280['rows']}
+for t_,i_,x_,_,_ in _nm280:_named280[_bare280('ja',x_) if t_=='service' else x_].add(i_)
+for x_ in _cf280['rows']:
+    if x_.get('name') and x_.get('line'):_named280[x_['name']].add(x_['line'])
 for s_,a_,b_,h_ in m.execute('select service_id,valid_from_lo,valid_to_hi,hex from service_hue'):
-    if not any(x_<b_ and a_<y_ for x_,y_ in _ok280.get((s_,h_),())):rows.append((s_,h_,'그날 유효한 사실 줄이 없음'))
+    of_=[s_] if s_ in _said280 else {i_ for t_,q_,x_,_,_ in _nm280 if q_==s_ for i_ in _named280[_bare280('ja',x_)]}
+    if not any(x_<b_ and a_<y_ for i_ in of_ for x_,y_ in _ok280.get((i_,h_),())):rows.append((s_,h_,'그날 유효한 사실 줄이 없음'))
 put('K280b 노선·계통의 색을 받치는 그날의 사실이나 회사 색 줄이 없음',rows,30)
 put('K280c 회사 색이 있는데 회색',rows_n,30)
 put('K280d 노선 색의 줄이 비거나 겹치거나, 같은 자리에 색이 둘 남아 뒤 단계도 정하지 못함',_tb280.unruled(),30)
@@ -4035,6 +4044,30 @@ put('K280f 목록이나 문서의 색이 회사 기호의 색을 이김(회사 �
 _un280=_ct280.unsearched(_tb280.net,m.execute("select route_id,from_node,to_node,valid_from_lo,valid_to_hi from line_hue where kind='none'").fetchall(),_cf280,_cc280,AS_OF)
 put('K280g 다니는 노선인데 색을 찾아본 기록(color_facts.json의 줄)이 없음',[(l_,ln(l_)) for l_ in _un280[0]],30)
 put('K280h 색을 아직 찾아보지 않은 끝난 노선과, 회색 구간을 운영한 회사(찾아본 뒤에만 not_found를 적을 것)',[(l_,ln(l_)) for l_ in _un280[1]]+[(o_,J('operator',o_)) for o_ in _un280[2]],30,'warn')
+# 양 끝을 이름에 적은 계통이, 제 이름에는 색이 정확히 하나인데 그날 여러 색으로 보임. 셈(color_table)을 쓰지 않고 결과 표와 살아 있는 칸에서 따로 센다
+_net280=_tb280.net;_run280=collections.defaultdict(list);_sh280=collections.defaultdict(list);_lc280=collections.defaultdict(set);rows=[]
+for r_,v_ in _net280.over.items():
+    for lo_,hi_,s_,_,a_,b_ in v_:_run280[s_].append((lo_,hi_,{(r_,i_) for i_ in range(a_,b_)}))
+for s_,a_,b_,h_ in m.execute('select service_id,valid_from_lo,valid_to_hi,hex from service_hue'):_sh280[s_].append((a_,b_,h_))
+for k_ in _tb280.cells:_lc280[_net280.line[k_[0]]].add(k_)
+def _text280(t_,i_,d_):
+    v_=[x_ for x_ in _nm280 if x_[:2]==(t_,i_)];q_=[x_ for x_ in v_ if (x_[3] or x_[4]) and (lohi(x_[3])[0] if x_[3] else '0000')<=d_<(lohi(x_[4])[1] if x_[4] else '9999-12-31')]
+    return next((x_[2] for x_ in q_ or [x_ for x_ in v_ if not x_[3] and not x_[4]]),'')
+def _drawn280(v_,d_):return {(q_[0],q_[1]) for k_ in v_ for f_,t_,q_ in _tb280.cells.get(k_,()) if f_<=d_<t_}
+for s_ in sorted({x_[1] for x_ in _nm280 if x_[0]=='service' and _ends280(x_[2])}):
+    days_={max(x_,FLOOR) for lo_,_,v_ in _run280[s_] for x_ in [lo_]+[f_ for k_ in v_ for f_,_,_ in _tb280.cells.get(k_,())]}|{x_ for v_ in _sh280[s_] for x_ in v_[:2]}
+    for d_ in sorted(days_):
+        on_=set().union(*(v_ for lo_,hi_,v_ in _run280[s_] if lo_<=d_<hi_));own_={h_ for a_,b_,h_ in _sh280[s_] if a_<=d_<b_}
+        see_=own_ or {h_ for h_,_ in _drawn280(on_,d_)};t_=_bare280('ja',_text280('service',s_,d_))
+        if len(see_)<2:continue
+        near_={_net280.line[k_[0]] for k_ in on_};of_=[_drawn280(_lc280[l_],d_) for l_ in near_ if _text280('line',l_,d_)==t_ or ('official',l_,t_,None,None) in _nm280]
+        for x_ in _cf280['names']:
+            if x_['name']==t_ and x_['line'] in near_ and x_.get('use') is not False and (lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000')<=d_<(lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'):
+                of_.append(_drawn280({(x_['route'],i_) for i_ in range(*_net280.span(x_['route'],x_['from'],x_['to']))},d_))
+        of_+=[{(h_,'line')} for q_,v_ in _sh280.items() if q_!=s_ and _bare280('ja',_text280('service',q_,d_))==t_ and any(lo_<=d_<hi_ and w_&on_ for lo_,hi_,w_ in _run280[q_]) for a_,b_,h_ in v_ if a_<=d_<b_]
+        name_=set().union(*of_)
+        if len({h_ for h_,_ in name_})==1 and all(k_ in('line','pinned') for _,k_ in name_):rows.append((s_,d_,t_,sorted(name_)[0][0],sorted(map(str,see_))))
+put('K280i 양 끝을 이름에 적은 계통이 여러 색으로 보이는데 그 이름의 제 색은 하나',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
