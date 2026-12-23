@@ -320,7 +320,7 @@ def judge(c):
     # 찾기(11회차 D1·D4·D6): {node, text}. 그 글자로 찾으면 그 노드가 나오는가(names.sqlite search, 앱 searchQuery와 같은 접기: 소문자·가타카나→히라가나·빈칸·가운뎃점 뺌, 한 글자 토큰)
     # 운행 계통(11회차 F3): {service, text}. 그 글자로 찾으면 그 운행 계통이 나오는가(さいきょう → 埼京線)
     if k=='search':
-        f_=' '.join(ch for ch in ''.join(chr(ord(x)-0x60) if 0x30A1<=ord(x)<=0x30F6 else x for x in c['text'].lower()) if not ch.isspace() and ch not in '・·')
+        f_=' '.join(ch for ch in ''.join(chr(ord(x)-0x60) if 0x30A1<=ord(x)<=0x30F6 else chr(ord(x)-0xFEE0) if 0xFF10<=ord(x)<=0xFF19 or 0xFF41<=ord(x)<=0xFF5A else x for x in c['text'].lower()) if not ch.isspace() and ch not in '・·')
         t_,i_=('service',c['service']) if c.get('service') else ('line',c['line']) if c.get('line') else ('node',c['node'])
         return any(r_[0]==i_ for r_ in n.execute("select entity_id from search where search match ? and entity_type=?",('"'+f_.replace('"','""')+'"',t_)))
     # 같은 노선 칸 끝 틈(11회차 D7): {node, e1: [a, b], e2: [a, b], m?}. 두 끝 노드로 고른 두 칸의 배포 선형(edge_shape) 끝 가운데 그 노드 쪽 끝 사이가 m(기본 1.5) m 안인가.
