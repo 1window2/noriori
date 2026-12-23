@@ -12,6 +12,8 @@ import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import 'whole_words.dart';
+
 /// 상세의 역 줄: 「다른 경로 n」 칩과 「내려서 환승함」 스위치가 한 줄에 있어도 칩 글이 작아지거나 접히지 않는다.
 void main() {
   setUpAll(() async {
@@ -123,7 +125,7 @@ void main() {
               ));
               expect(tester.takeException(), isNull, reason: why);
               for (final p in tester.renderObjectList<RenderParagraph>(find.descendant(of: find.byType(JourneyStationRow), matching: find.byType(RichText)))) {
-                expect(_brokenWord(p), isNull, reason: why);
+                expect(brokenWord(p), isNull, reason: why);
                 expect(p.didExceedMaxLines, isFalse, reason: why);
               }
               if (find.byType(Switch).evaluate().isNotEmpty) {
@@ -137,16 +139,4 @@ void main() {
       });
     }
   }
-}
-
-/// 로마자 낱말 가운데서 줄이 바뀐 곳. 없으면 null
-String? _brokenWord(RenderParagraph p) {
-  final plain = p.text.toPlainText();
-  final letter = RegExp(r"[\p{Script=Latin}']", unicode: true);
-  double topOf(int i) => p.getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1)).first.top;
-  for (var i = 1; i < plain.length; i++) {
-    if (!letter.hasMatch(plain[i - 1]) || !letter.hasMatch(plain[i])) continue;
-    if ((topOf(i) - topOf(i - 1)).abs() > 1) return '${plain.substring(0, i)}|${plain.substring(i)}';
-  }
-  return null;
 }

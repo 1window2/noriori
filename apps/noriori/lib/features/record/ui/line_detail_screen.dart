@@ -206,7 +206,10 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
-    final title = noWidow(nameIn(book.lines, widget.lineId));
+    // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
+    final titleRoom = MediaQuery.sizeOf(context).width - 56 - 16 * 2 - 48 * 2;
+    final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge;
+    final title = noWidowWithin(context, nameIn(book.lines, widget.lineId), titleStyle, titleRoom);
     // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다
     final LineDiagram diagram;
     switch (diagramValue) {
@@ -228,9 +231,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     );
     final lo = _dragFrom == null ? null : (_dragFrom! < (_dragTo ?? _dragFrom!) ? _dragFrom : _dragTo);
     final hi = _dragFrom == null ? null : (_dragFrom! < (_dragTo ?? _dragFrom!) ? _dragTo ?? _dragFrom : _dragFrom);
-    // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
-    final titleFit = fitAppBarTitle(context, title, Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge,
-        MediaQuery.sizeOf(context).width - 56 - 16 * 2 - 48 * 2,
+    final titleFit = fitAppBarTitle(context, title, titleStyle, titleRoom,
         // 노선 쪽은 회사 이름까지 붙은 영어 이름(「Tenryu Hamanako Railroad Tenryu Hamanako Line」)이 큰 글자에서 세 줄에도 안 들어가 네 줄까지 접는다 (기기 순회 2026-11-26)
         maxLines: 4);
     return Scaffold(

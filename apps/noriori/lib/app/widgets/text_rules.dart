@@ -238,6 +238,13 @@ double textWidth(BuildContext context, String text, TextStyle? style) {
   return width;
 }
 
+/// [width]에 여러 줄로 접을 글의 [noWidow]. 영어의 마지막 두 낱말은 묶은 덩어리가 [width]보다 넓으면 묶지 않는다
+/// (묶으면 「Yamanote Lin/e」처럼 낱말 가운데서 끊긴다)
+String noWidowWithin(BuildContext context, String text, TextStyle? style, double width) {
+  final bound = noWidow(text);
+  return !_cjk.hasMatch(text) && longestPieceWidth(context, bound, style) > width ? text : bound;
+}
+
 /// [text]에서 줄을 바꾸면 안 되는 가장 긴 조각의 폭. 조각은 빈칸과 붙임표에서 갈린 낱말이다([noWidow]로 묶은 자리는 갈리지 않는다).
 /// 한글·가나·한자가 든 글은 통째로 한 조각이고, [letters]를 주면 그 글자 수까지만 센다(긴 역 이름은 글자 사이에서 접어도 된다)
 double longestPieceWidth(BuildContext context, String text, TextStyle? style, {int? letters}) {
