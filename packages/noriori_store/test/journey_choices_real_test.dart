@@ -54,6 +54,11 @@ void main() {
                   seam: journey.seamAt(i)),
       ];
 
+  /// 다른 역까지 걸어서 갈아타는 길인가.
+  bool walks(Journey journey) => [
+        for (var i = 1; i < journey.legs.length; i++) !network.sameStation(journey.legs[i - 1].to, journey.legs[i].from),
+      ].contains(true);
+
   /// 찾기의 비용이 센 환승 수. 같은 노선의 계통 바꿈이 없는 길이면 구조 환승 수와 같아야 한다.
   int charged(Journey journey) =>
       (journey.cost - [for (final edges in journey.edges) for (final edge in edges) network.edges[edge]!.meters].fold(0, (s, m) => s + m)) ~/ 3000;
@@ -77,6 +82,58 @@ void main() {
           if (journey.legs[i].lineId == journey.legs[i - 1].lineId) i,
       ].length;
       expect(charged(journey), inInclusiveRange(counted, counted + sameLine), reason: '$from→$to ${routes(journey)}');
+    }
+  }, skip: skip);
+
+  test('JR難波: 今宮으로 되돌아오지 않는 新幹線 줄기가 1번이다', () {
+    for (final (from, to, date) in [
+      ('n_jr_namba', 'n_tokyo', day),
+      ('n_tokyo', 'n_jr_namba', day),
+      ('n_jr_namba', 'n_hakata', day),
+      ('n_jr_namba', 'n_hamamatsu', null),
+      ('n_hongo_sanchome_toei', 'n_jr_namba', null),
+    ]) {
+      final found = planJourneyDefault(network, from, to, date: date, today: today);
+      expect(found.promoted, isTrue, reason: '$from→$to');
+      final trunk = found.trunk!;
+      expect(estimatedMinutes(network, trunk), lessThan(260), reason: '$from→$to ${routes(trunk)}');
+      final edges = [for (final part in trunk.edges) ...part];
+      expect([for (final edge in edges) if ({network.edges[edge]!.from, network.edges[edge]!.to}.contains('n_imamiya')) edge], hasLength(lessThanOrEqualTo(2)),
+          reason: '$from→$to ${routes(trunk)}');
+    }
+  }, skip: skip);
+
+  test('걷지 않고도 늦지 않고 환승이 많지 않은 후보가 있으면 걷는 길은 1번이 아니다', () {
+    for (final (from, to) in const [
+      ('n_ayase_tokyo_metro', 'n_haneda_airport_terminal_3_tokyo_monorail'),
+      ('n_nippori_keisei', 'n_inage'), // 秋葉原에서 総武線으로 갈아타므로 걷는 길보다 빠르지 않다
+      ('n_shin_kawasaki', 'n_shibasaki'),
+      ('n_sakura_shukugawa', 'n_kii_hosokawa'),
+      ('n_yashio', 'n_kumanomae'),
+      ('n_shinozaki', 'n_oppama'),
+      ('n_ishiyagawa', 'n_uenoshiba'),
+      ('n_kobe', 'n_tanigami_kobe_city'),
+    ]) {
+      final found = find(from, to);
+      final top = found.preferred!;
+      expect(top.pathKey, (planJourneyDefault(network, from, to, date: day, today: today).preferred as Journey).pathKey);
+      if (!walks(top)) continue;
+      for (final other in all(found).where((other) => !walks(other))) {
+        expect(
+            estimatedMinutes(network, other) > estimatedMinutes(network, top) ||
+                rankingTransfers(network, other) > rankingTransfers(network, top),
+            isTrue,
+            reason: '$from→$to ${describe(found)}');
+      }
+    }
+    for (final (from, to, walked) in const [
+      ('n_ayase_tokyo_metro', 'n_haneda_airport_terminal_3_tokyo_monorail', false),
+      ('n_shin_kawasaki', 'n_shibasaki', false),
+      ('n_ninokuchi', 'n_deyashiki', false), // 大和八木 분기점은 서지 않고 지난다
+      ('n_umahori', 'n_furuichi_kintetsu', false), // 환승이 더 많은 빠른 길이 같은 역을 먼저 지난다
+      ('n_shimo_shinjo', 'n_osakajokoen', true), // 扇町⇢天満
+    ]) {
+      expect(walks(find(from, to).preferred!), walked, reason: '$from→$to');
     }
   }, skip: skip);
 

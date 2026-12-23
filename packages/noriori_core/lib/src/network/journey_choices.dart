@@ -150,7 +150,7 @@ final class JourneyDefault {
 ///
 /// 거리·新幹線 비중·환승 수는 따로 보지 않는다. 돌아가는 거리와 환승·승차 시간은 추정에 들어 있다.
 ///
-/// 찾기는 [planJourney] 한 번 + (조건 1을 넘고 그날 망일 때만) 줄기 찾기 한 번이다. [JourneyChoiceRun]이 같은 찾기·판정을
+/// 찾기는 [planJourney] 한 번 + (조건 1을 넘고 그날 망일 때만) 줄기 찾기([_Pick.trunkOf]) 한 번이다. [JourneyChoiceRun]이 같은 찾기·판정을
 /// 쓰므로 목록의 1번과 같다.
 JourneyDefault planJourneyDefault(
   Network network,
@@ -163,14 +163,18 @@ JourneyDefault planJourneyDefault(
 }) {
   final first = planJourney(network, from, to, date: date, today: today, via: via, viaChange: viaChange);
   if (first is! Journey || first.day == null || first.meters < preferMinMeters) return JourneyDefault(first: first);
-  final pick = _Pick(network, first);
-  final trunk = _search(network, from, to, first.day, date,
-          dated: first.dated,
-          allowSuspended: !first.dated,
-          ask: _Ask.of(network, via, viaChange).copy(kind: pick.trunkKind, cap: pick.trunkCap))
-      ?.journey;
-  return JourneyDefault(first: first, trunk: trunk, promoted: trunk != null && pick.prefers(trunk));
+  final trunk = _trunkOf(network, from, to, first, date, _Ask.of(network, via, viaChange));
+  return JourneyDefault(first: first, trunk: trunk, promoted: trunk != null && _Pick(network, first).prefers(trunk));
 }
+
+/// 첫 후보가 [first]일 때 1번으로 올려 볼 新幹線 줄기([_Pick.trunkOf]). 올릴 수 없는 거리면 찾지 않는다(null).
+Journey? _trunkOf(Network network, String from, String to, Journey first, DateSpan? date, _Ask ask) =>
+    first.day == null || first.meters < preferMinMeters
+        ? null
+        : _Pick(network, first).trunkOf(
+            ask,
+            (ask) => _search(network, from, to, first.day, date, dated: first.dated, allowSuspended: !first.dated, ask: ask),
+          );
 
 /// 추정 시간(분). 구간 거리 ÷ 종별 속도 + 구조 환승 × [transferMinutes] + 다른 역까지 걷는 시간([Network.walkMinutes]) + 新幹線 승차 묶음 ×
 /// [shinkansenBoardMinutes]. 기본 후보 비교 문턱에 쓴다.
@@ -258,15 +262,17 @@ final class JourneyChoiceRun {
     // 날짜가 있으면 다른 후보는 운휴를 뺀 망만 본다. 날짜 모름(①·①½)은 첫 후보처럼 운휴도 지난다 (H5)
     final allow = !first.dated;
     final pick = _Pick(network, first);
-    Journey? find(_Ask ask) {
+    _Found? search(_Ask ask) {
       searches++;
-      return _search(network, from, to, day, date, dated: first.dated, allowSuspended: allow, ask: ask)?.journey;
+      return _search(network, from, to, day, date, dated: first.dated, allowSuspended: allow, ask: ask);
     }
+
+    Journey? find(_Ask ask) => search(ask)?.journey;
 
     final budget = choiceBudget(_viaCount);
     final alt = find(_ask.copy(kind: _CostKind.alt));
     yield null;
-    final trunk = find(_ask.copy(kind: pick.trunkKind, cap: pick.trunkCap));
+    final trunk = pick.trunkOf(_ask, search);
     yield null;
     final found = <Journey>[];
     final queue = <(Journey, Set<String>)>[];
@@ -563,6 +569,15 @@ final class _Pick {
   /// 줄기 뿌리 찾기의 종류. 올릴 수 없는 거리면 줄기는 다른 후보를 넓히는 씨앗일 뿐이라 新幹線을 가장 많이 타는 길 그대로 둔다.
   _CostKind get trunkKind => first.meters < preferMinMeters ? _CostKind.trunk : _CostKind.timedTrunk;
 
+  /// 줄기 뿌리: 같은 역을 두 번 지나지 않는 가장 싼 줄기. 걸어서 갈아타는 줄기가 1번이 될 것이면 첫 후보처럼 걷지 않는 길에 내준다([_dryInstead]).
+  Journey? trunkOf(_Ask ask, _Found? Function(_Ask ask) search) {
+    final wanted = ask.copy(kind: trunkKind, cap: trunkCap);
+    final trunk = _once(network, wanted, search);
+    if (trunk == null || !_walks(network, trunk) || !prefers(trunk)) return trunk;
+    final dry = _dryInstead(network, trunk, wanted, (ask) => _once(network, ask, search));
+    return dry != null && prefers(dry) ? dry : trunk;
+  }
+
   final _transfers = <String, int>{};
 
   static int _capOf(int c0) {
@@ -794,16 +809,46 @@ final class _OneRide {
   }
 }
 
-/// 역 묶음을 두 번 지나는가. 잇닿은 같은 묶음은 하나로 보고, 경유역 바로 앞뒤 되짚기(A→경유→A)는 세지 않는다. 한 구간 안에서
-/// 옛 자리와 새 자리를 지난 것도 하나다([_OneRide]).
-bool _revisits(Network network, Journey journey) {
+/// 같은 역을 두 번 지나지 않는 가장 싼 길. 가장 싼 길이 역 G에 두 번 들어가면, 두 번 지나지 않는 길은 그 두 칸 가운데 많아야 하나로 G에
+/// 들어가므로 한쪽씩 뺀 두 찾기에 다음 길이 있다. 비용 차례로 [_onceSearches]번까지 찾고, 그래도 없으면 null이다.
+Journey? _once(Network network, _Ask ask, _Found? Function(_Ask ask) search) {
+  final open = <(_Found, Set<_Way>)>[];
+  void add(Set<_Way> without) {
+    if (search(ask.copy(bannedWays: without)) case final found?) open.add((found, without));
+  }
+
+  add(const {});
+  for (var searches = 1; open.isNotEmpty;) {
+    open.sort((x, y) => x.$1.weighted != y.$1.weighted ? x.$1.weighted - y.$1.weighted : x.$1.real - y.$1.real);
+    final (found, without) = open.removeAt(0);
+    final again = _revisit(network, found.journey);
+    if (again == null) return found.journey;
+    for (final way in [again.first, again.second].nonNulls) {
+      if (searches++ < _onceSearches) add({...without, way});
+    }
+  }
+  return null;
+}
+
+/// 다시 찾기의 상한([_once]).
+const _onceSearches = 9;
+
+bool _revisits(Network network, Journey journey) => _revisit(network, journey) != null;
+
+/// 역 묶음을 두 번 지나면 그 역에 처음 들어간 칸과 다시 들어간 칸(걸어 들어가거나 출발역이면 null), 아니면 null이다. 잇닿은 같은 묶음은
+/// 하나로 보고, 경유역 바로 앞뒤 되짚기(A→경유→A)는 세지 않는다. 한 구간 안에서 옛 자리와 새 자리를 지난 것도 하나다([_OneRide]).
+({_Way? first, _Way? second})? _revisit(Network network, Journey journey) {
   final groups = <String>[];
+  final ways = <_Way?>[];
   final vias = <int>[];
   for (final (i, nodes) in _legNodes(network, journey).indexed) {
     final ride = _OneRide(network, journey.legs[i].routeId, journey.day);
-    for (final node in nodes) {
+    for (final (k, node) in nodes.indexed) {
       final group = _group(network, node);
-      if (!ride.again(group, node) && (groups.isEmpty || groups.last != group)) groups.add(group);
+      if (!ride.again(group, node) && (groups.isEmpty || groups.last != group)) {
+        groups.add(group);
+        ways.add(k == 0 ? null : (edge: journey.edges[i][k - 1], to: node));
+      }
     }
     if (journey.viaAt(i) != null) vias.add(groups.length - 1);
   }
@@ -813,12 +858,13 @@ bool _revisits(Network network, Journey journey) {
       mirrored.add(ahead);
     }
   }
-  final seen = <String>{};
+  final seen = <String, int>{};
   for (final (i, group) in groups.indexed) {
     if (mirrored.contains(i)) continue;
-    if (!seen.add(group)) return true;
+    if (seen[group] case final before?) return (first: ways[before], second: ways[i]);
+    seen[group] = i;
   }
-  return false;
+  return null;
 }
 
 /// [a]가 [b]와 갈리는 곳의 노드: [a]가 [b]에 없는 칸만으로 지나는 노드 가운데 차례 가운데 것. 없으면 [b]가 지나지 않는

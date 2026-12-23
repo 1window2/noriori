@@ -168,6 +168,44 @@ void main() {
       expect(order(same), ['a-jr-b b-n-z', walked.join(' ')]);
     });
 
+    test('걷지 않는 가장 싼 길이 늦어도, 그보다 비싼 다른 길이 걷는 길만큼 빠르면 그 길이 1번이다. 같은 노선의 계통 바꿈은 환승이 아니다', () {
+      // 걷기 31분·환승 1번. 걷지 않는 가장 싼 길은 지하철 44분, 한 노선의 두 계통은 29분
+      final network = _net([
+        jr,
+        metro,
+        _r('w', 'lw', ['a', 'z'], [22000]),
+        _r('p', 'lp', ['a', 'c'], [12500]),
+        _r('q', 'lp', ['c', 'z'], [12000]),
+      ], walks: [xy], types: {'lw': 'subway'});
+      expect(order(network).first, 'a-p-c c-q-z');
+    });
+
+    test('서지 않는 분기점에서 갈리는 길은 그 자리의 환승을 세지 않고 견준다', () {
+      // 걷기 31분·환승 1번. 걷지 않는 길은 분기점 c·d를 지나는 한 열차라 29분·환승 0번이다
+      final network = _net([
+        jr,
+        metro,
+        _r('w', 'lw', ['a', 'z'], [22000]),
+        _r('p', 'lp', ['a', 'c'], [8500]),
+        _r('q', 'lq', ['c', 'd'], [8000]),
+        _r('r', 'lr', ['d', 'z'], [8000]),
+      ], walks: [xy], types: {'lw': 'subway'}, passOnly: {('p', 'c'), ('q', 'c'), ('q', 'd'), ('r', 'd')});
+      expect(order(network).first, 'a-p-c c-q-d d-r-z');
+    });
+
+    test('가장 빠른 길의 환승이 더 많으면, 환승이 많지 않은 길 가운데 가장 빠른 길과 견준다', () {
+      // 걷기 45분·환승 1번. 걷지 않으면 38분·환승 2번, 40분·환승 0번
+      final network = _net([
+        jr,
+        metro,
+        _r('n', 'ln', ['a', 'c'], [5000]),
+        _r('o', 'lo', ['c', 'd'], [5000]),
+        _r('t', 'lt', ['d', 'z'], [5000]),
+        _r('w', 'lw', ['a', 'z'], [33000]),
+      ], walks: [xy], types: {'lme': 'tram'});
+      expect(order(network).first, 'a-w-z');
+    });
+
     test('추정 시간이 짧으면 1번이다', () {
       final network = _net([jr, metro, _r('n', 'ln', ['b', 'z'], [2000])], walks: [xy]);
       expect(order(network), [walked.join(' '), 'a-jr-b b-n-z']);

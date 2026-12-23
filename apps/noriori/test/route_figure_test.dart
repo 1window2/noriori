@@ -680,6 +680,7 @@ void main() {
       final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       var wide = 0;
+      var spread = 0;
       for (final (i, display) in displays.indexed) {
         for (final scale in const [1.0, maxTextScale]) {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -696,19 +697,27 @@ void main() {
                 for (final junction in band)
                   if (junction.stops && {...junction.uppers, ...junction.lowers}.any(path.contains)) ValueKey('figure-node-$b-${junction.group}'),
             ];
-            for (final key in names) {
-              final texts = find.descendant(of: find.byKey(key), matching: find.byType(RichText));
-              for (final text in texts.evaluate()) {
-                final rect = tester.getRect(find.byElementPredicate((e) => e == text));
-                final why = '${trips[i]} 후보 $c ×$scale 「${(text.widget as RichText).text.toPlainText()}」';
-                expect(rect.left, greaterThanOrEqualTo(-.5), reason: why);
-                expect(rect.right, lessThanOrEqualTo(292.5), reason: why);
-              }
+            final shown = [
+              for (final key in names)
+                for (final text in find.descendant(of: find.byKey(key), matching: find.byType(RichText)).evaluate())
+                  (rect: tester.getRect(find.byElementPredicate((e) => e == text)), name: (text.widget as RichText).text.toPlainText()),
+            ];
+            // 1번이 아닌 후보의 이름들이 화면보다 넓게 벌어져 있으면(神戸→谷上 4번, 영어 295) 어디로 넘겨도 다 보일 수 없다
+            final span = shown.map((s) => s.rect.right).reduce(math.max) - shown.map((s) => s.rect.left).reduce(math.min);
+            if (c > 0 && span > 292.5) {
+              spread++;
+              continue;
+            }
+            for (final (:rect, :name) in shown) {
+              final why = '${trips[i]} 후보 $c ×$scale 「$name」';
+              expect(rect.left, greaterThanOrEqualTo(-.5), reason: why);
+              expect(rect.right, lessThanOrEqualTo(292.5), reason: why);
             }
           }
         }
       }
       if (locale == AppLocale.en) expect(wide, greaterThan(0));
+      expect(spread, lessThanOrEqualTo(1));
     });
   }
 

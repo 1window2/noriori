@@ -129,6 +129,30 @@ void main() {
     });
   });
 
+  group('같은 역을 두 번 지나는 줄기', () {
+    // 재래선 a→z 300 km. 新幹線은 s에서 타고, s로 가는 가까운 길은 역 g를 지나쳐 h까지 갔다 되돌아온다
+    Network network({required bool other}) => _net([
+          _r('lc', 'lc', ['a', 'z'], [300000]),
+          _r('r1', 'l1', ['a', 'g1', 'h'], [5000, 5000]),
+          _r('r2', 'l2', ['h', 'g2', 's'], [5000, 1000]),
+          if (other) _r('r3', 'l3', ['a', 's'], [30000]),
+          _r('sh', 'lsh', ['s', 'z'], [290000]),
+        ], shinkansen: {'lsh'}, groups: {'g1': 'g', 'g2': 'g'}, passOnly: {('r1', 'g1')});
+
+    test('되돌아오지 않는 다음 줄기를 찾아 1번으로 올린다. 목록과 기본 후보가 같다', () {
+      final found = planJourneyDefault(network(other: true), 'a', 'z', date: day, today: _today);
+      expect(found.promoted, isTrue);
+      expect(_routes(found.trunk!), ['r3', 'sh']);
+      expect(choices(network(other: true), 'a', 'z', date: day).preferred!.pathKey, found.trunk!.pathKey);
+    });
+
+    test('新幹線까지 되돌아오지 않는 길이 없으면 올리지 않는다', () {
+      final found = planJourneyDefault(network(other: false), 'a', 'z', date: day, today: _today);
+      expect(_routes(found.trunk!), ['lc']);
+      expect(found.promoted, isFalse);
+    });
+  });
+
   group('칸 빼기·거르기 (§1.1·§1.4)', () {
     // 첫 후보 r1(a→c) + r2(c→d). r3은 c→d만 조금 다른 근소한 변형, r4는 a→c를 아주 다르게 간다
     Network spread() => _net([

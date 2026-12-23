@@ -151,7 +151,7 @@ void main() {
       ('n_toriimoto', 'n_katata', '1975-06-15', false), // 膳所⇢京阪膳所로 8 km를 줄이고 환승 2번이 는다
       ('n_kyodo', 'n_ikejiri_ohashi', '2026-12-22', false),
       ('n_omiya', 'n_chiba', '2026-12-22', false),
-      ('n_kobe', 'n_tanigami_kobe_city', '2026-12-22', true), // 三ノ宮⇢三宮
+      ('n_shimo_shinjo', 'n_osakajokoen', '2026-12-22', true), // 扇町⇢天満
     ]) {
       final all = planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: '2026-12-22').all;
       final legs = all.first.journey.legs;
