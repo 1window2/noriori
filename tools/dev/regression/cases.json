@@ -15650,11 +15650,11 @@ null
 "round": 3,
 "cause": "S1",
 "kind": "stop",
-"basis": "한 역이 나중에 둘로 나뉘면 나뉘기 전 기간은 한 노드(사용자 결정 2026-11-16, split_period.json, 11회차 S1)",
+"basis": "한 역이 나중에 둘로 나뉘면 나뉘기 전 기간은 한 노드(사용자 결정 2026-11-16, split_period.json, 11회차 S1) / 앞의 1912-05-05~1954-12-20도 옛 城下로 이 노선에 섬: 위키 東山本線 年表 「5月5日：岡山駅前 - 城下間が開業」, railforum 정류장 일람 (2026-12-24)",
 "route": "r_higashiyama_main_line",
 "node": "n_kaminocho_bancho",
 "valid_to": "1968-06-01",
-"valid_from": "1954-12-20"
+"valid_from": "1912-05-05"
 },
 {
 "id": "r11-split-shiroshita-b",
@@ -20111,6 +20111,21 @@ null
 {"id": "v110-svmark-kusatsu_kyoto", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_kusatsu_kyoto_tsuge", "day": "2026-11-20", "code": "C", "basis": "草津線（京都–柘植）은 제 이름 草津線의 기호 C를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-23)"},
 {"id": "v110-svmark-meitetsu_inuyama_nagoya", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_meitetsu_inuyama_nagoya_shin_unuma", "day": "2026-11-20", "code": "IY", "basis": "犬山線（名鉄名古屋–新鵜沼）은 제 이름 犬山線의 기호 IY를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-23)"},
 {"id": "v110-svmark-hanwa_branch", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_hagoromo", "day": "2026-11-20", "code": null, "basis": "阪和線의 R은 天王寺–和歌山에만 있어 鳳–東羽衣 계통은 받지 않음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-23)"},
-{"id": "v110-celhue-minatomachi", "round": 15, "cause": "v110-line-colour", "kind": "celhue", "route": "r_kansai_main_line", "day": "1989-01-01", "hex": "21B270", "basis": "大和路線의 색은 이름에 준 것이라 1988-03-13~1989-12-28의 끝 湊町까지 초록 (color_facts.json, 2026-12-23)", "from": "n_jr_namba", "to": "n_minatomachi"}
+{"id": "v110-celhue-minatomachi", "round": 15, "cause": "v110-line-colour", "kind": "celhue", "route": "r_kansai_main_line", "day": "1989-01-01", "hex": "21B270", "basis": "大和路線의 색은 이름에 준 것이라 1988-03-13~1989-12-28의 끝 湊町까지 초록 (color_facts.json, 2026-12-23)", "from": "n_jr_namba", "to": "n_minatomachi"},
+{"id": "v110-svc4-yamatoji_noda", "round": 15, "cause": "v110-service-stops", "kind": "svcstop", "service": "s_yamatoji_osaka", "day": "2026-11-20", "node": "n_noda", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 区間快速이 野田에 섬(회사 열차 시각표 201621)"},
+{"id": "v110-svc4-yamatoji_ashiharabashi", "round": 15, "cause": "v110-service-stops", "kind": "svcstop", "service": "s_yamatoji_osaka", "day": "2026-11-20", "node": "n_ashiharabashi", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 区間快速이 芦原橋에 섬(회사 열차 시각표 201621)"},
+{"id": "v110-svc4-echizen_2002", "round": 15, "cause": "v110-service-stops", "kind": "svcend", "service": "s_echizen_mikuni", "day": "2002-06-01", "node": "n_mikuni_minato", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 2001~2003년 운휴 동안에도 三国芦原線의 판은 三国港까지 하나"},
+{"id": "v110-svc4-nagoya51_1960", "round": 15, "cause": "v110-service-stops", "kind": "svcend", "service": "s_nagoya_city_tram_51", "day": "1960-06-01", "node": "n_nishiinaei", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 伊勢湾台風 운휴 동안에도 51号系統의 판은 西稲永까지"},
+{"id": "v110-svc4-nagoya52_1960", "round": 15, "cause": "v110-service-stops", "kind": "svcend", "service": "s_nagoya_city_tram_52", "day": "1960-06-01", "node": "n_nishiinaei", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 伊勢湾台風 운휴 동안에도 52号系統의 판은 西稲永까지"},
+{"id": "v110-svc4-nagoya70_1960", "round": 15, "cause": "v110-service-stops", "kind": "svcend", "service": "s_nagoya_city_tram_70", "day": "1960-06-01", "node": "n_tsukiji_guchi_nagoya_tram", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 伊勢湾台風 운휴 동안에도 70号系統의 판은 築地口까지"},
+{"id": "v110-svc4-kintetsu_nara", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kintetsu_nara_tsuruhashi_nara", "text": "奈良線（鶴橋", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 회사 역 시각표가 鶴橋·今里의 열차를 奈良線으로 실음(docs/rules/service-name.md 2나)"},
+{"id": "v110-svc4-tsushima", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_meitetsu_tsushima_jingumae_yatomi", "text": "津島線（神宮前", "basis": "운행 계통 넷째 독립 점검(2026-12-24): 회사 시각표 제목이 神宮前부터 弥富까지 津島線으로 실음(docs/rules/service-name.md 2나)"},
+{"id": "v110-svhue-kintetsu_nara", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_kintetsu_nara_tsuruhashi_nara", "day": "2026-11-20", "hex": "C22047", "basis": "奈良線（鶴橋–近鉄奈良）은 大阪線 위에서도 奈良線의 빨강 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"},
+{"id": "v110-svhue-tsushima", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_meitetsu_tsushima_jingumae_yatomi", "day": "2026-11-20", "hex": "F1471D", "basis": "津島線（神宮前–弥富）은 名古屋本線과 尾西線 위에서도 津島線의 색 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"},
+{"id": "v110-svmark-kintetsu_nara", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_kintetsu_nara_tsuruhashi_nara", "day": "2026-11-20", "code": "A", "basis": "奈良線（鶴橋–近鉄奈良）은 제 이름 奈良線의 기호 A를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"},
+{"id": "v110-svmark-tsushima", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_meitetsu_tsushima_jingumae_yatomi", "day": "2026-11-20", "code": "TB", "basis": "津島線（神宮前–弥富）은 제 이름 津島線의 기호 TB를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"},
+{"id": "v110-svmark-echizen_mikuni", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_echizen_mikuni", "day": "2026-11-20", "code": "E", "basis": "三国芦原線（福井–三国港）은 제 이름 三国芦原線의 기호 E를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"},
+{"id": "v110-svmark-sangi", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_sangi", "day": "2026-11-20", "code": "S", "basis": "三岐線（近鉄富田–西藤原）은 제 이름 三岐線의 기호 S를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"},
+{"id": "v110-svmark-skytree_oshiage", "round": 15, "cause": "v110-line-colour", "kind": "svmark", "service": "s_tobu_skytree_oshiage", "day": "2026-11-20", "code": "TS", "basis": "東武スカイツリーライン（押上–東武動物公園）은 제 이름의 기호 TS를 받음 (rules/line-colour.md 「제 이름의 제 색」, 2026-12-24)"}
 ]
 }
