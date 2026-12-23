@@ -138,6 +138,12 @@ void main() {
   }, skip: skip);
 
   test('걷는 쌍과 시간은 자료의 환승 행과 역 좌표에서 온다: 三ノ宮–三宮 1분', () {
+    // 환승의 갈래: 다른 역 쌍은 간접환승, 같은 역(池袋)과 지도가 한 환승역으로 그리는 두 역(大阪梅田 阪急–阪神)은 환승
+    final now = DateSpan.parse('2026-12-22');
+    expect(network.transferKind('n_sannomiya', 'n_sannomiya_kobe_city', now), TransferKind.indirect);
+    expect(network.sameStation('n_osaka_umeda_hankyu', 'n_osaka_umeda_hanshin'), isFalse);
+    expect(network.transferKind('n_osaka_umeda_hankyu', 'n_osaka_umeda_hanshin', now), TransferKind.direct);
+    expect(network.transferKind('n_ikebukuro', 'n_ikebukuro_tokyo_metro', now), TransferKind.direct);
     expect(network.walkable('n_sannomiya', 'n_sannomiya_kobe_city', DateSpan.parse('2026-12-22')), isTrue);
     expect(network.walkMinutes('n_sannomiya', 'n_sannomiya_kobe_city'), 1);
     expect(network.walkMinutes('n_sannomiya', 'n_tokyo'), isNull);

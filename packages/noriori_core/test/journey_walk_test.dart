@@ -16,6 +16,7 @@ Network _net(
   List<_Line> routes, {
   List<NetWalk> walks = const [],
   Map<String, String> groups = const {},
+  Map<String, String> hubs = const {},
   Set<(String, String)> passOnly = const {},
   Map<String, String> types = const {},
   Map<String, NetPeriod> periods = const {},
@@ -54,6 +55,7 @@ Network _net(
     publicNodes: {for (final route in routes) ...route.nodes},
     nodeGroups: groups,
     walks: walks,
+    hubs: hubs,
     lineTypes: types,
   ));
 }
@@ -69,6 +71,51 @@ void main() {
 
   Journey? find(Network network, String from, String to, {DateSpan? on, List<String> via = const []}) =>
       switch (planJourney(network, from, to, date: on ?? day, today: _today, via: via)) { final Journey j => j, _ => null };
+
+  group('환승의 세 갈래', () {
+    NetWalk pair(TransferKind kind, NetPeriod period, {bool track = false}) =>
+        NetWalk(from: 'x', to: 'y', meters: 170, period: period, kind: kind, track: track);
+
+    test('같은 역은 환승, 다른 역은 쌍의 갈래이고 두 방향이 같다. 적지 않은 갈래는 간접환승이다', () {
+      final same = _net([jr, metro], groups: const {'x': 'g', 'y': 'g'});
+      expect(same.transferKind('x', 'y', day), TransferKind.direct);
+      expect(same.transferKind('x', 'x', day), TransferKind.direct);
+      for (final (walk, kind) in [(xy, TransferKind.indirect), (pair(TransferKind.walk, _always), TransferKind.walk)]) {
+        final network = _net([jr, metro], walks: [walk]);
+        expect(network.transferKind('x', 'y', day), kind);
+        expect(network.transferKind('y', 'x', day), kind);
+        expect(network.transferKind('x', 'y', null), kind);
+      }
+    });
+
+    test('지도가 한 환승역으로 그리는 두 역은 쌍이 있어도 환승이다', () {
+      final network = _net([jr, metro], walks: [xy], hubs: const {'x': 'h', 'y': 'h', 'a': 'other'});
+      expect(network.transferKind('x', 'y', day), TransferKind.direct);
+      expect(network.transferKind('x', 'a', day), isNot(TransferKind.direct));
+    });
+
+    test('갈래는 그날 것이다. 그날 쌍이 없으면 다른 날의 갈래, 쌍이 아예 없으면 도보환승이다', () {
+      final network = _net([jr, metro], walks: [
+        pair(TransferKind.indirect, _from('2000-01-01', '2010-01-01')),
+        pair(TransferKind.walk, _from('2010-01-01', '2020-01-01')),
+      ]);
+      expect(network.transferKind('x', 'y', DateSpan.parse('2005-06-01')), TransferKind.indirect);
+      expect(network.transferKind('x', 'y', DateSpan.parse('2015-06-01')), TransferKind.walk);
+      expect(network.transferKind('x', 'y', day), TransferKind.indirect);
+      expect(_net([jr, metro]).transferKind('x', 'y', day), TransferKind.walk);
+      expect(_net([jr, metro], walks: [pair(TransferKind.indirect, _always, track: true)]).transferKind('x', 'y', day), TransferKind.walk);
+    });
+
+    test('도보환승 쌍도 한 번에 기록이 똑같이 걷는다. 길·환승 수·경계 판정이 간접환승과 같다', () {
+      final indirect = _net([jr, metro], walks: [xy]);
+      final walk = _net([jr, metro], walks: [pair(TransferKind.walk, xy.period)]);
+      final journey = find(walk, 'a', 'z')!;
+      expect(_way(journey), _way(find(indirect, 'a', 'z')!));
+      expect(rankingTransfers(walk, journey), 1);
+      expect(judgeBoundaryEarly(walk, journey.legs[0], journey.legs[1], day: day)?.kind, BoundaryKind.walk);
+      expect(walk.walkable('x', 'y', day), isTrue);
+    });
+  });
 
   group('찾기', () {
     test('자료의 쌍이 있으면 걸어서 갈아타고, 없으면 길이 없다. 걷는 사이는 km가 늘지 않고 환승 한 번이다', () {

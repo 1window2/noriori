@@ -295,6 +295,7 @@ final class NetworkData {
     this.carryoverStops = const {},
     this.redirects = const [],
     this.walks = const [],
+    this.hubs = const {},
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -367,11 +368,30 @@ final class NetworkData {
   /// 역 묶음이 다른 두 역을 걸어서 갈아타는 쌍(`route_link` transfer의 상대 역, 三ノ宮–三宮)과, 같은 쌍의 선로가 이어진 기간. 한 쌍이
   /// 여러 행일 수 있다.
   final List<NetWalk> walks;
+
+  /// 노드 → 지도에서 그 노드를 작은 노드로 두는 환승역(`station_platform`). 배치가 없는 노드는 없다.
+  final Map<String, String> hubs;
+}
+
+/// 환승의 세 갈래. 정의는 DESIGN §6.1 「환승의 세 갈래」이고 정하는 곳은 [Network.transferKind] 하나다.
+enum TransferKind {
+  /// 환승: 같은 역에서 갈아탄다(다른 회사·다른 노선이어도).
+  direct,
+
+  /// 간접환승: 다른 역까지 걷고, 운임이 이어지거나 회사가 환승으로 안내한다. 지도에 잇는다.
+  indirect,
+
+  /// 도보환승: 다른 역까지 걷고, 정기권이나 특별한 표만 인정한다. 한 번에 기록에만 쓴다.
+  walk;
+
+  /// 팩에 적힌 값. 모르는 값은 오류다.
+  static TransferKind parse(String wire) =>
+      values.firstWhere((kind) => kind.name == wire, orElse: () => throw FormatException('transfer kind: $wire'));
 }
 
 /// 이름이 다른 두 역의 연결 한 행과 그 기간. 어느 쪽 노선에 적혔든 한 쌍이고, 두 방향 모두 읽는다([Network.walkable]).
 final class NetWalk {
-  const NetWalk({required this.from, required this.to, required this.period, this.meters, this.track = false});
+  const NetWalk({required this.from, required this.to, required this.period, this.meters, this.track = false, this.kind = TransferKind.indirect});
 
   final String from;
   final String to;
@@ -382,6 +402,9 @@ final class NetWalk {
 
   /// 걷는 환승이 아니라 선로가 이어진 기간이다(`route_link` continue·branch, 1990년 鵜沼–新鵜沼). 그동안은 걷지 않고 그 선로를 탄다.
   final bool track;
+
+  /// 이 기간의 갈래. [TransferKind.direct]는 자료에 적지 않는다(같은 역은 쌍이 아니다).
+  final TransferKind kind;
 }
 
 /// redirect 종류 (DESIGN §2.10 「redirect 규칙」).

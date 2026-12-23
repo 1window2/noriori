@@ -223,11 +223,11 @@ final class NetworkReader {
           row.read<String>('id'): row.read<int>('n'),
       },
       // 걸어서 갈아타는 다른 이름 역 쌍과, 그 두 역의 선로가 이어진 기간. 상대 역은 이름이 다를 때만 적혀 있다 (DESIGN §14.1).
-      // 자료에는 환승으로 인정한 쌍만 있다. 노선 화면·지도의 환승 표시와 같은 행이다
+      // route_link에는 환승으로 인정한 쌍만 있어 갈래가 늘 간접환승이다. 노선 화면·지도의 환승 표시와 같은 행이다
       walks: [
         for (final row in await _rows('''
           SELECT DISTINCT s.node_id AS a, l.other_node AS b, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi,
-            l.kind != 'transfer' AS track, p.lat AS lat_a, p.lon AS lon_a, q.lat AS lat_b, q.lon AS lon_b
+            l.kind != 'transfer' AS track, 'indirect' AS transfer_kind, p.lat AS lat_a, p.lon AS lon_a, q.lat AS lat_b, q.lon AS lon_b
           FROM master.route_link l JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
             LEFT JOIN master.node_position p ON p.node_id = s.node_id LEFT JOIN master.node_position q ON q.node_id = l.other_node
           WHERE l.other_node IS NOT NULL AND l.other_node != ''
@@ -243,8 +243,13 @@ final class NetworkReader {
               _ => null,
             },
             track: row.read<int>('track') == 1,
+            kind: TransferKind.parse(row.read('transfer_kind')),
           ),
       ],
+      hubs: {
+        for (final row in await _rows('SELECT DISTINCT node_id, hub_id FROM master.station_platform'))
+          row.read<String>('node_id'): row.read<String>('hub_id'),
+      },
       operators: [
         for (final row in operators)
           NetOperator(id: row.read('id'), category: row.read('category')),
