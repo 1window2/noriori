@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/record_names.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../platform/channel_file_pick.dart';
@@ -432,3 +433,19 @@ class ImportController extends Notifier<ImportStep> {
     });
   }
 }
+
+/// 확인 화면이 「기존: …」에 보이는 기록들의 지금 언어 이름. 열쇠는 기록 ID다. 언어를 바꾸면 다시 구한다.
+final duplicateNamesProvider = FutureProvider.autoDispose<Map<String, RecordName>>((ref) async {
+  final ids = ref.watch(importControllerProvider.select((step) => step is! ImportReady
+      ? ''
+      : ({for (final row in step.plan.rows) for (final ride in row.duplicates.take(3)) ride.rideId.value}.toList()..sort()).join('\n')));
+  if (ids.isEmpty) return const {};
+  final wanted = ids.split('\n').toSet();
+  final naming = ref.watch(recordNamesProvider);
+  final rides = [
+    for (final ride in await ref.watch(sessionProvider).records.allRides())
+      if (wanted.contains(ride.rideId.value)) ride,
+  ];
+  final names = await naming(rides);
+  return {for (final (i, ride) in rides.indexed) ride.rideId.value: names[i]};
+});

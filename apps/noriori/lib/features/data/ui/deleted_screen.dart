@@ -37,6 +37,7 @@ class DeletedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.deleted;
     final records = ref.watch(deletedRecordsProvider);
+    final names = ref.watch(deletedNamesProvider);
     return Scaffold(
       appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (records) {
@@ -57,6 +58,8 @@ class DeletedScreen extends ConsumerWidget {
               ),
             ),
           ),
+        // 저장된 이름이 스친 뒤 지금 언어로 바뀌지 않게 이름을 기다린다. 이름을 못 읽으면 저장된 이름이다
+        AsyncValue(hasValue: true) when names.isLoading && !names.hasValue => const Center(child: CircularProgressIndicator()),
         // 맨 위 한 줄은 되살릴 수 있는 기간이다. 기간이 지난 기록은 이 목록에 없다 (ARCHITECTURE §3.4)
         AsyncValue(hasValue: true, value: final list?) => ListView.separated(
             itemCount: list.length + 1,
@@ -69,16 +72,17 @@ class DeletedScreen extends ConsumerWidget {
                 );
               }
               final record = list[index - 1];
+              final name = names.value?[record.id];
               final (title, parts) = switch (record) {
                 Ride(:final legs, :final dateInput) => (
-                    legs.isEmpty ? '' : legs.first.shownLine,
+                    legs.isEmpty ? '' : name?.lines.first ?? legs.first.shownLine,
                     [
-                      if (legs.isNotEmpty) '${legs.first.shownFrom} → ${legs.last.shownTo}',
+                      if (legs.isNotEmpty) '${name?.from ?? legs.first.shownFrom} → ${name?.to ?? legs.last.shownTo}',
                       if (dateInput != null) dateText(context.t, dateInput),
                     ],
                   ),
                 Visit(:final nodeId, :final nodeLabel, :final dateInput) => (
-                    savedName(nodeLabel, nodeId.value),
+                    name?.from ?? savedName(nodeLabel, nodeId.value),
                     [context.t.record.view.visits, if (dateInput != null) dateText(context.t, dateInput)],
                   ),
                 _ => ('', const <String>[]),

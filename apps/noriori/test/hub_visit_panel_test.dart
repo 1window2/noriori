@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/hub_visit_controller.dart';
@@ -221,6 +222,7 @@ void main() {
       nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
       scoreTableProvider(const BasisCurrent()).overrideWithValue(const AsyncValue.loading()),
       recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+      visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
       recordCommandsProvider.overrideWithValue(commands),
       deviceIdProvider.overrideWith((ref) async => 'd'),
       stationNameProvider.overrideWithValue((node) async => '역 $node'),

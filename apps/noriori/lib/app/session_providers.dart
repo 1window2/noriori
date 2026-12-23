@@ -9,6 +9,7 @@ import 'package:noriori_store/noriori_store.dart';
 import '../i18n/strings.g.dart';
 import 'new_uuid.dart';
 import 'settings_providers.dart';
+import 'record_names.dart';
 import 'shown_name.dart';
 
 export 'new_uuid.dart';
@@ -246,10 +247,15 @@ final scoreTableExcludingProvider = Provider.autoDispose.family<AsyncValue<Score
       ),
 );
 
-/// 역 방문 목록.
-final visitsProvider = StreamProvider<List<VisitSummary>>(
-  (ref) => ref.watch(recordQueriesProvider).watchVisits(today: ref.watch(todayProvider)),
-);
+/// 역 방문 목록. 이름은 그날 역 이름의 지금 언어다(기록 목록과 같다).
+final visitsProvider = StreamProvider<List<VisitSummary>>((ref) {
+  final naming = ref.watch(visitNamesProvider);
+  return ref.watch(recordQueriesProvider).watchVisits(today: ref.watch(todayProvider)).asyncMap((visits) async {
+    String? day(VisitSummary visit) => visit.date == null ? null : DateSpan.parse(visit.date!).lo;
+    final names = await naming([for (final visit in visits) (node: visit.node, label: visit.label, date: day(visit))]);
+    return [for (final (i, visit) in visits.indexed) visit.named(names[i])];
+  });
+});
 
 /// 완주에서 빠진 기록의 합계 (DESIGN §2.8). `partial`은 남은 구간만 센다.
 ///

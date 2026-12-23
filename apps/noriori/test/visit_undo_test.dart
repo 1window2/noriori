@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
@@ -181,6 +182,7 @@ Future<_Rig> _start(
         scoreTableProvider(const BasisCurrent()).overrideWithValue(const AsyncValue.loading()),
         heldBadgesProvider.overrideWithValue(const AsyncValue.loading()),
         recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+        visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
         recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
         deviceIdProvider.overrideWith((ref) async => 'd'),
         stationNameProvider.overrideWithValue((node) async => '역 $node'),

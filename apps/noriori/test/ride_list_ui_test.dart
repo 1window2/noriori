@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori/app/date_text.dart';
+import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
@@ -367,6 +368,7 @@ void main() {
       await tester.runAsync(() => commands.addVisit(node: 'n', label: '신주쿠', deviceId: 'd', id: 'v1'));
       await _pump(tester, const Scaffold(body: VisitListView()), overrides: [
         recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+        visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
         recordCommandsProvider.overrideWithValue(commands),
       ]);
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -1238,6 +1240,7 @@ void main() {
             networkProvider.overrideWithValue(_network),
             nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
             recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+            visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
             recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
             deviceIdProvider.overrideWith((ref) async => 'd'),
             rideRolesAtStationProvider('n_shibuya').overrideWith((ref) => Stream.value(const {})),

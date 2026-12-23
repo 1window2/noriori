@@ -218,6 +218,10 @@ final class VisitSummary {
   final String? date;
   final String? note;
 
+  /// 이름만 바꾼 값. 저장된 이름표는 그대로다.
+  VisitSummary named(String label) =>
+      VisitSummary(visitId: visitId, node: node, label: label, dateInput: dateInput, date: date, note: note, tone: tone);
+
   /// 환승역의 한 갈래만 가 본 방문. null이면 역 전체 방문이다.
   final RailTone? tone;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/record_names.dart';
 import '../../../app/session_providers.dart';
 
 /// 삭제 표시된 기록과 역 방문. 최근에 지운 것이 위다.
@@ -9,6 +10,13 @@ final deletedRecordsProvider = FutureProvider.autoDispose<List<UserRecord>>((ref
   final records = ref.watch(sessionProvider).records;
   final all = <UserRecord>[...await records.deletedRides(), ...await records.deletedVisits()];
   return all..sort((a, b) => (b.deletedAt ?? 0).compareTo(a.deletedAt ?? 0));
+});
+
+/// 삭제한 기록의 지금 언어 이름. 열쇠는 기록 ID다.
+final deletedNamesProvider = FutureProvider.autoDispose<Map<String, RecordName>>((ref) async {
+  final records = await ref.watch(deletedRecordsProvider.future);
+  final names = await ref.watch(recordNamesProvider)(records);
+  return {for (final (i, record) in records.indexed) record.id: names[i]};
 });
 
 /// 가져온 파일별 기록. 키는 `출처:파일 이름`이고 파일 이름을 적기 전 기록은 출처뿐이다.

@@ -6,7 +6,7 @@ import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import 'journey_worker.dart';
-import 'record_list_controller.dart' show journeyMembersProvider;
+import 'record_list_controller.dart' show DraftStopsKey, draftLegsOf, journeyMembersProvider;
 
 export 'journey_worker.dart' show ChoicesAnswer, JourneyQuery, LinksOf;
 
@@ -605,6 +605,10 @@ final rideLegLabelsProvider =
     return _shownLabels(asks, await reader.legLabels(asks, day: network.rideDayOf(date)));
   };
 });
+
+/// 고치는 중인 구간마다의 그날 이름(지금 언어). 구간이나 탑승일을 바꾸면 다시 구한다.
+final draftLegLabelsProvider = FutureProvider.autoDispose.family<List<({String line, String from, String to})>, DraftStopsKey>(
+    (ref, key) => ref.watch(rideLegLabelsProvider)(draftLegsOf(key.$2), key.$1));
 
 /// [date]에는 걸어서 갈아탈 수 없는 두 역 사이를 걷는 경로인가. 날짜를 바꿀 때만 본다: 고를 때 있던 쌍은 자료가 고쳐져도 그대로 둔다.
 bool _walkClosed(Network network, Journey journey, String? date) {

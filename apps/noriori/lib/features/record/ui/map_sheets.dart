@@ -850,7 +850,7 @@ class VisitListView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
     if (!await confirmDelete(context, title: context.t.confirmDelete.visit, lines: [
-      '${savedName(visit.label, visit.node)} · ${_visitDate(context, visit)}',
+      '${visit.label} · ${_visitDate(context, visit)}',
       context.t.deleted.keep(days: restoreDays),
     ])) {
       return;
@@ -907,10 +907,10 @@ class VisitListView extends ConsumerWidget {
               key: ValueKey(visit.visitId),
               contentPadding: const EdgeInsets.only(left: 16, right: 4),
               title: switch (visit.tone) {
-                null => Text(savedName(visit.label, visit.node)),
+                null => Text(visit.label),
                 final tone => Row(
                     children: [
-                      Flexible(child: Text(savedName(visit.label, visit.node), overflow: TextOverflow.ellipsis)),
+                      Flexible(child: Text(visit.label, overflow: TextOverflow.ellipsis)),
                       const SizedBox(width: 8),
                       _ToneTag(tone: tone),
                     ],
@@ -919,7 +919,7 @@ class VisitListView extends ConsumerWidget {
               onTap: () => _editDate(context, ref, visit),
               subtitle: Text(_visitDate(context, visit)),
               trailing: IconButton(
-                tooltip: context.t.record.visitDelete(name: savedName(visit.label, visit.node)),
+                tooltip: context.t.record.visitDelete(name: visit.label),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(Icons.delete_outline, color: context.tokens.textMuted),
                 onPressed: () => _delete(context, ref, visit),

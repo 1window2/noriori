@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
@@ -222,6 +223,7 @@ void main() {
         networkProvider.overrideWithValue(network),
         todayProvider.overrideWithValue('2026-12-19'),
         recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+        visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
       ],
     );
     addTearDown(container.dispose);

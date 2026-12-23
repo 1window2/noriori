@@ -890,7 +890,10 @@ void main() {
     expect((strange.preview.unseenDevices, strange.preview.added, strange.asksFirst), (1, 1, false));
     expect((await backup.offerContents(foreign, foreign: false)).preview.unseenDevices, 0);
     final changed = offer.rows.first;
-    final names = await reader.nodeNames([picked[0].nodes.first, picked[0].nodes.last, middle], lineId: picked[0].line);
+    // 기록 목록과 같은 규칙이다: 날짜 모름이면 그 구간을 탈 수 있던 마지막 날의 이름이다
+    Future<Map<String, String>> namesOf(String to) => reader.nodeNames([picked[0].nodes.first, to],
+        lineId: picked[0].line, date: RideInterpreter(network).ride(ride('keep', 0, to: to)).effectiveHi);
+    final names = {...await namesOf(middle), ...await namesOf(picked[0].nodes.last)};
     expect(changed.title, book.lines[picked[0].line], reason: '저장된 글자가 아니라 판의 노선 이름이다');
     expect(changed.span, '${names[picked[0].nodes.first]} → ${names[picked[0].nodes.last]}');
     final to = changed.changes.firstWhere((change) => change.field == DiffField.to);

@@ -14,7 +14,7 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
-import '../controller/journey_controller.dart' show rideLegLabelsProvider;
+import '../controller/journey_controller.dart' show draftLegLabelsProvider, rideLegLabelsProvider;
 import '../controller/journey_display.dart' show routeMarksProvider, sameNamedProvider, serviceNamesProvider;
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
@@ -438,6 +438,9 @@ class _FormState extends ConsumerState<_Form> {
     ];
   }
 
+  /// 고치는 중인 구간 [i]의 그날 이름. 아직 못 읽었으면 저장된 이름이다.
+  ({String line, String from, String to}) _legName(int i) => _legNameOf(ref.read(draftLegLabelsProvider((_draftDate, draftLegsKey(_legs)))).value, _legs, i);
+
   /// 겹치는 구간의 표시용 운행 계통을 고른다 (v1.1.0-candidate-display.md §6.4). 한 노선 기록(여정·운행 계통 기록 아님)만이다.
   /// 「정하지 않음」이면 법적 노선 그대로다. 기록 노선은 바뀌지 않는다.
   Future<void> _pickShown(int i) async {
@@ -455,6 +458,7 @@ class _FormState extends ConsumerState<_Form> {
     final names = await ref.read(nodeNamesOnProvider)({for (final o in options) ...[o.first, o.last]}, date: journey.day?.hi);
     if (!mounted) return;
     final leg = _legs[i];
+    final legName = _legName(i);
     final at = journey.day?.hi;
     final rows = <ServiceRow>[
       for (final o in options)
@@ -478,8 +482,8 @@ class _FormState extends ConsumerState<_Form> {
       context: context,
       isScrollControlled: true,
       builder: (context) => ServicePickSheet(
-        title: t.span(a: leg.shownFrom, b: leg.shownTo),
-        legal: leg.shownLine,
+        title: t.span(a: legName.from, b: legName.to),
+        legal: legName.line,
         current: leg.shownServiceId,
         rows: rows,
       ),
@@ -638,6 +642,8 @@ class _FormState extends ConsumerState<_Form> {
     final draftDate = _draftDate;
     final draft = _draft;
     final questions = _questionsOf(_build(draftDate, answered: false));
+    // 물음이 둘 이상이면 어느 구간인지 그날 이름으로 적는다
+    final legLabels = questions.length > 1 ? ref.watch(draftLegLabelsProvider((draftDate, draftLegsKey(_legs)))).value : null;
     final session = context.t.session;
     final changed = _legsChanged;
     final stops = ref.watch(draftStopsProvider((draft.dateInput, draftLegsKey(draft.legs)))).value ?? _lastStops;
@@ -753,7 +759,7 @@ class _FormState extends ConsumerState<_Form> {
                   question.byDirection ? session.chooseDirection : session.chooseRelocation,
                   style: text.titleSmall,
                 ),
-                if (questions.length > 1) Text(_legTitle(question.leg), style: text.bodySmall),
+                if (questions.length > 1) Text(_legTitle(_legNameOf(legLabels, _legs, question.leg.seq)), style: text.bodySmall),
                 for (final answer in [...question.answers, const _Answer(unknown: true)])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -901,6 +907,7 @@ class _ShownServiceRows extends ConsumerWidget {
     if (marks == null || sameNamed == null || legs.isEmpty) return const SizedBox.shrink();
     final network = ref.watch(networkProvider);
     final names = ref.watch(serviceNamesProvider).value ?? const <String, String>{};
+    final labels = ref.watch(draftLegLabelsProvider((date, draftLegsKey(legs)))).value;
     final journey = _shownJourney(legs, date);
     final List<LegMark> shown;
     try {
@@ -932,8 +939,8 @@ class _ShownServiceRows extends ConsumerWidget {
                   style: picked == null ? text.bodyMedium?.copyWith(color: accent) : null),
               subtitle: Text(
                 [
-                  if (rows.length > 1 || legs.length > 1) t.span(a: legs[i].shownFrom, b: legs[i].shownTo),
-                  if (picked != null) t.recordedAs(line: legs[i].shownLine) else t.serviceNote,
+                  if (rows.length > 1 || legs.length > 1) t.span(a: _legNameOf(labels, legs, i).from, b: _legNameOf(labels, legs, i).to),
+                  if (picked != null) t.recordedAs(line: _legNameOf(labels, legs, i).line) else t.serviceNote,
                 ].join(' · '),
                 style: text.bodySmall?.copyWith(color: tokens.textMuted),
               ),
@@ -1192,7 +1199,13 @@ class _RouteCard extends ConsumerWidget {
 String _legKey(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}';
 
 /// `노선 · 출발 → 도착`.
-String _legTitle(RideLeg leg) => '${leg.shownLine} · ${leg.shownFrom} → ${leg.shownTo}';
+String _legTitle(({String line, String from, String to}) name) => '${name.line} · ${name.from} → ${name.to}';
+
+/// 구간 [i]의 이름: 읽은 그날 이름 [labels], 아직 없으면 저장된 이름표.
+({String line, String from, String to}) _legNameOf(List<({String line, String from, String to})>? labels, List<RideLeg> legs, int i) =>
+    labels != null && i < labels.length
+        ? labels[i]
+        : (line: legs[i].shownLine, from: legs[i].shownFrom, to: legs[i].shownTo);
 
 /// 경로 질문의 답 하나.
 final class _Answer {

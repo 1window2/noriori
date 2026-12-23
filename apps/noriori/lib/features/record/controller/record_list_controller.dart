@@ -43,7 +43,8 @@ String draftLegsKey(List<RideLeg> legs) => [
         ].join(_field),
     ].join(_leg);
 
-List<RideLeg> _legsOf(String key) => [
+/// [draftLegsKey]를 구간으로 되돌린 것. 이름은 없다.
+List<RideLeg> draftLegsOf(String key) => [
       if (key.isNotEmpty)
         for (final (seq, raw) in key.split(_leg).indexed)
           switch (raw.split(_field)) {
@@ -68,7 +69,7 @@ List<RideLeg> _legsOf(String key) => [
 final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
   final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);
-  final draft = Ride.draft(legs: _legsOf(legsKey), dateInput: dateInput);
+  final draft = Ride.draft(legs: draftLegsOf(legsKey), dateInput: dateInput);
   final nodes = [
     for (final expansion in RideInterpreter(network).expansions(draft))
       for (final node in expansion.nodes)

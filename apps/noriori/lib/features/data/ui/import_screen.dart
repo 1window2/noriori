@@ -396,13 +396,18 @@ class _RowTile extends ConsumerWidget {
     final controller = ref.read(importControllerProvider.notifier);
     final csv = row.row;
     final noDate = context.t.data.preview.noDate;
+    final names = row.duplicates.isEmpty ? null : ref.watch(duplicateNamesProvider).value;
     final title = '${csv.line} ${csv.from} → ${csv.to}';
     final result = row.result;
     final details = <Widget>[
       Text(csv.dateInput ?? noDate, style: small),
       for (final dup in row.duplicates.take(3))
         Text(
-          t.duplicateOf(what: '${dup.dateInput ?? noDate} ${dup.lineLabel} ${dup.fromLabel} → ${dup.toLabel}'),
+          t.duplicateOf(what: switch (names?[dup.rideId.value]) {
+            // 판에 없거나 아직 읽는 중이면 저장된 이름이다
+            null => '${dup.dateInput ?? noDate} ${dup.lineLabel} ${dup.fromLabel} → ${dup.toLabel}',
+            final name => '${dup.dateInput ?? noDate} ${name.lines.join('・')} ${name.from} → ${name.to}',
+          }),
           style: small,
         ),
       if (row.manual)

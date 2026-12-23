@@ -616,6 +616,7 @@ void main() {
       addTearDown(tester.view.reset);
       LocaleSettings.setLocaleSync(locale);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      String dayOf(String id) => '2024-0${locale.index + 1}-0${'abc'.indexOf(id) + 1}';
       final now = DateTime.now().millisecondsSinceEpoch;
       Ride ride(String id, String from, String to, {String? group, int? seq, int? deletedAt}) => Ride(
             rideId: RideId('outside-${locale.languageCode}-$id'),
@@ -631,6 +632,8 @@ void main() {
                 toLabel: '도착 $id',
               ),
             ],
+            // 목록은 지금 판의 이름을 보이므로 줄은 날짜로 가른다
+            dateInput: dayOf(id),
             datasetVersion: 'e',
             createdAt: now,
             updatedAt: now,
@@ -652,8 +655,8 @@ void main() {
         addTearDown(container.dispose);
         // 목록은 실제 시간에서 먼저 읽어 둔다. 시험의 가짜 시간에서 시작한 DB 읽기는 끝나지 않는다
         await tester.runAsync(() {
-          container.listen(deletedRecordsProvider, (_, _) {});
-          return container.read(deletedRecordsProvider.future);
+          container.listen(deletedNamesProvider, (_, _) {});
+          return container.read(deletedNamesProvider.future);
         });
         await tester.pumpWidget(TranslationProvider(
           child: UncontrolledProviderScope(
@@ -673,7 +676,7 @@ void main() {
           ),
         ));
         await _frames(tester);
-        final row = find.ancestor(of: find.text('노선 ${index == 1 ? 'b' : 'c'} ${locale.languageCode}'), matching: find.byType(ListTile));
+        final row = find.ancestor(of: find.textContaining(dateText(locale.buildSync(), dayOf(index == 1 ? 'b' : 'c'))), matching: find.byType(ListTile));
         await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
         await tester.tap(find.descendant(of: row, matching: find.text(t.restore)));
         for (var i = 0; i < 20 && find.byType(SnackBar).evaluate().isEmpty; i++) {
