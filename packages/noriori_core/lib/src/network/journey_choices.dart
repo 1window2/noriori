@@ -659,6 +659,21 @@ final class _Pick {
           for (final edge in edges) network.edges[edge]!.meters,
       ].fold(0, (sum, meters) => sum + meters);
 
+  /// 이미 고른 후보들이 보여 주지 않은 칸·노선을 지난다. 형제에만 묻는다: 형제는 같은 역들에서 갈아타므로 새 칸이 없으면 다른 길이 아니다. 형제가 아닌 길은
+  /// 보인 칸만 지나도 갈아타는 자리가 달라 다른 길이다(新宿→東京의 市ケ谷에서 中央線).
+  bool _shows(Journey journey, List<JourneyChoice> kept) {
+    Iterable<(String, String)> ways(Journey journey) sync* {
+      for (final (i, leg) in journey.legs.indexed) {
+        for (final edge in journey.edges[i]) {
+          yield (edge, leg.lineId);
+        }
+      }
+    }
+
+    final shown = {for (final choice in kept) ...ways(choice.journey)};
+    return !ways(journey).every(shown.contains);
+  }
+
   /// 이미 고른 후보 어느 것과도 근소한 변형이 아니다.
   bool _diverse(Journey journey, List<JourneyChoice> kept) {
     final total = _edgeMeters(journey);
@@ -696,12 +711,14 @@ final class _Pick {
       if (has(journey)) continue;
       final base = kept.indexWhere((choice) => _siblings(network, choice.journey, journey));
       if (base >= 0) {
+        // 바꾼 新幹線 칸을 다른 후보가 이미 보이면 같은 우회를 한 번 더 적는 것이라 자리를 주지 않는다
+        if (!_shows(journey, kept)) continue;
         // 형제는 기준 후보당 하나: 新幹線 거리가 가장 큰 것을 기준 바로 뒤에
         final key = kept[base].journey.pathKey;
         if (withSibling.contains(key)) continue;
         final all = [
           for (final other in sorted)
-            if (!has(other) && _siblings(network, kept[base].journey, other)) other,
+            if (!has(other) && _shows(other, kept) && _siblings(network, kept[base].journey, other)) other,
         ]..sort((x, y) => _shinkansenMeters(y) - _shinkansenMeters(x));
         if (all.first.pathKey != journey.pathKey) continue;
         withSibling.add(key);

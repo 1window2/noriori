@@ -131,6 +131,19 @@ void main() {
     });
   });
 
+  group('新幹線과 재래선이 나란하고 m에서 z까지 더 짧은 길이 있을 때', () {
+    final network = _net([
+      _r('p', 'lp', ['a', 'm', 'z'], [100000, 100000]),
+      _r('sh', 'lsh', ['a', 'm', 'z'], [100000, 100000]),
+      _r('q', 'lq', ['m', 'k', 'z'], [50000, 40000]),
+    ], shinkansen: {'lsh'});
+
+    test('같은 우회는 한 번만 자리를 받는다: 앞 구간을 新幹線으로 바꾸는 것은 다른 후보가 이미 보인다', () {
+      final all = choices(network, 'a', 'z', date: day).all;
+      expect([for (final choice in all) _routes(choice.journey)], [['sh'], ['p', 'q'], ['p']]);
+    });
+  });
+
   test('저장하면 같은 기록이 되는 길은 한 후보다', () {
     // 계통 s의 열차는 m을 지나 끝 역 c까지 갔다가 돌아 나온다. 구간은 a→m, m→z 둘뿐이라 m에서 갈아탄 길과 같게 저장된다
     final network = _net([

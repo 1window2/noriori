@@ -239,6 +239,7 @@ M=[
  ('추정 시간이 같은 길로는 1번을 바꾸지 않음',CORE+'network/journey_finder.dart',"    estimatedMinutes(network, a) < estimatedMinutes(network, b);","    estimatedMinutes(network, a) <= estimatedMinutes(network, b);"),
  ('더 먼 길로는 1번을 바꾸지 않음',CORE+'network/journey_finder.dart',", real: true)",")"),
  ('나란한 新幹線은 100 km·30분 규칙만 올림',CORE+'network/journey_finder.dart',"shinkansen: _ridesShinkansen(network, lead.now)","shinkansen: true"),
+ ('이미 보인 新幹線 칸으로 바꾼 형제는 자리를 받지 않음',CORE+'network/journey_choices.dart',"        if (!_shows(journey, kept)) continue;\n",""),
  ('걷는 환승에는 걷는 시간이 붙음',CORE+'network/journey_finder.dart',"int _walkMeters(int minutes) => minutes * railKmh * 1000 ~/ 60;","int _walkMeters(int minutes) => 0;"),
  ('묶음 모양: 끊김이 짝 어긋남보다 먼저',CORE+'records/journey_shape.dart',"  return gap ?? emptied ?? mismatch ?? JourneyShape.ok;","  return mismatch ?? gap ?? emptied ?? JourneyShape.ok;"),
  ('전체 수정 짝: 노선 열이 같아야',CORE+'records/journey_edit.dart',"      if (a.lines[k] != b.lines[k]) return null;\n",""),

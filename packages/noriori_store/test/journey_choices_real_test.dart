@@ -201,6 +201,12 @@ void main() {
     }
   }, skip: skip);
 
+  test('같은 우회를 新幹線으로 바꾸기만 한 후보는 그 新幹線을 다른 후보가 이미 보이면 자리를 받지 않는다', () {
+    // 이어지는 市電의 갈림이 달라도 新八代–熊本의 新幹線과 재래선은 후보 하나씩이 보인다
+    final found = find('n_shin_yatsushiro', 'n_doshokubutsueniriguchi');
+    expect(all(found).where((journey) => lines(journey).contains('l_kyushu_shinkansen')), hasLength(1), reason: describe(found));
+  }, skip: skip);
+
   test('추정 시간이 같은 길로는 1번을 바꾸지 않는다: 三毛門→居能의 西小倉와 옛 小倉', () {
     final found = planJourneyDefault(network, 'n_mikekado', 'n_ino_onoda', today: today).preferred as Journey;
     expect(found.legs.first.to, 'n_nishi_kokura');
