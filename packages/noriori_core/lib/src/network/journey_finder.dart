@@ -348,7 +348,7 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 환승」이다. 켜면 그 역에서 내리거나
 /// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 환승으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
-/// 가장 싼 길보다 추정 시간([estimatedMinutes])도 구조 환승도 나쁘지 않은 길([_asGood])을 두 곳에서 더 찾는다. 밀린 길은 다른 후보로 찾는다.
+/// 가장 싼 길보다 추정 시간([estimatedMinutes])도 구조 환승도 나쁘지 않은 길([_asGood])을 두 곳에서 더 찾는다. 밀린 길은 다른 후보로 고를 길에 넣는다([_planFirst]).
 /// - 다른 역까지 걸어서 갈아타면 걷지 않는 길([_dryInstead])
 /// - 환승이 남아 있으면 운행계통 이음에 환승 무게를 두지 않은 가장 싼 길. 둘 가운데 하나는 더 나아야 한다. 이음은 타고 가는 한 열차라 경계마다
 ///   3 km를 더하면 짧은 환승 길이 직통을 밀어낸다(千葉→新宿)
@@ -366,9 +366,24 @@ JourneyResult planJourney(
   required String today,
   List<String> via = const [],
   List<bool> viaChange = const [],
+}) =>
+    _planFirst(network, from, to, date: date, today: today, via: via, viaChange: viaChange).result;
+
+/// [planJourney]의 답과, 더 나은 길에 첫 자리를 내준 길들. 목록([JourneyChoiceRun])은 밀린 길을 다시 찾아 주기를 기다리지 않고 받아 쓴다.
+typedef _First = ({JourneyResult result, List<Journey> pushed});
+
+_First _planFirst(
+  Network network,
+  String from,
+  String to, {
+  DateSpan? date,
+  required String today,
+  List<String> via = const [],
+  List<bool> viaChange = const [],
 }) {
   final ask = _Ask.of(network, via, viaChange);
   final met = _Met();
+  final pushed = <Journey>[];
   final found = _plan(network, from, to, date: date, today: today, ask: ask.copy(met: met));
   if (found is Journey) {
     Journey? search(_Ask ask) {
@@ -381,7 +396,9 @@ JourneyResult planJourney(
     void take(Journey other) {
       final trunk = _trunkOf(network, from, to, first, date, ask);
       final kept = trunk != null && _Pick(network, first).prefers(trunk) && !_Pick(network, other).prefers(trunk);
-      if (!kept) first = other;
+      if (kept) return;
+      pushed.add(first);
+      first = other;
     }
 
     if (_walks(network, found)) {
@@ -394,15 +411,16 @@ JourneyResult planJourney(
         take((_walks(network, through) ? _dryInstead(network, through, ask, search) : null) ?? through);
       }
     }
-    return first;
+    return (result: first, pushed: pushed);
   }
   if (found is JourneyMiss && via.isNotEmpty) {
     // 경유 때문에만 길이 없는지: 경유 없이 같은 날짜 사슬로 한 번 더 본다
     if (_plan(network, from, to, date: date, today: today, ask: const _Ask()) is Journey) {
-      return JourneyMiss(from: found.from, to: found.to, suspendedLines: found.suspendedLines, via: true);
+      final miss = JourneyMiss(from: found.from, to: found.to, suspendedLines: found.suspendedLines, via: true);
+      return (result: miss, pushed: pushed);
     }
   }
-  return found;
+  return (result: found, pushed: pushed);
 }
 
 /// 걷는 길 [walk]가 1번을 내줄, 걷지 않는 길: 추정 시간이 늦지 않고 구조 환승이 많지 않다. [ask]의 비용으로 가장 싼 길이 그러면 그

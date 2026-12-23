@@ -207,16 +207,19 @@ int _kmhOf(Network network, String lineId) {
 /// 단계형 후보 찾기. [step]마다 찾기 하나를 돈다. 작업 isolate가 step 사이에 세대 번호로 취소를 본다 (설계 §1.8·§3.5).
 final class JourneyChoiceRun {
   JourneyChoiceRun(
-    this.network,
-    this.from,
-    this.to, {
-    this.date,
-    required this.today,
+    Network network,
+    String from,
+    String to, {
+    DateSpan? date,
+    required String today,
     List<String> via = const [],
     List<bool> viaChange = const [],
-  })  : _ask = _Ask.of(network, via, viaChange),
-        _viaCount = via.length,
-        first = planJourney(network, from, to, date: date, today: today, via: via, viaChange: viaChange) {
+  }) : this._(network, from, to, date, today, _Ask.of(network, via, viaChange), via.length,
+            _planFirst(network, from, to, date: date, today: today, via: via, viaChange: viaChange));
+
+  JourneyChoiceRun._(this.network, this.from, this.to, this.date, this.today, this._ask, this._viaCount, _First plan)
+      : first = plan.result,
+        _pushed = plan.pushed {
     _steps = _run().iterator;
   }
 
@@ -230,6 +233,9 @@ final class JourneyChoiceRun {
 
   /// 첫 후보. [planJourney]와 같다.
   final JourneyResult first;
+
+  /// [first]에 첫 자리를 내준 길들.
+  final List<Journey> _pushed;
 
   late final Iterator<void> _steps;
   JourneyChoices? _result;
@@ -297,7 +303,8 @@ final class JourneyChoiceRun {
         found.add(next);
       }
     }
-    _result = pick.choose(alt, trunk, found);
+    // 첫 자리를 내준 길은 환승·거리 상한으로 빼지 않는다: 그 상한은 바뀐 첫 후보에서 잰 것이다
+    _result = pick.choose(alt, trunk, [...found, ...[..._pushed, ...pick.pushed].where((journey) => !_revisits(network, journey))]);
   }
 }
 
@@ -575,8 +582,13 @@ final class _Pick {
     final trunk = _once(network, wanted, search);
     if (trunk == null || !_walks(network, trunk) || !prefers(trunk)) return trunk;
     final dry = _dryInstead(network, trunk, wanted, (ask) => _once(network, ask, search));
-    return dry != null && prefers(dry) ? dry : trunk;
+    if (dry == null || !prefers(dry)) return trunk;
+    pushed.add(trunk);
+    return dry;
   }
+
+  /// 1번이 될 것이었는데 더 나은 줄기에 자리를 내준 줄기들.
+  final pushed = <Journey>[];
 
   final _transfers = <String, int>{};
 

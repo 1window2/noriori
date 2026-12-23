@@ -155,6 +155,18 @@ void main() {
       expect([for (final choice in all) _routes(choice.journey).join(' ')], ['x y', 'p q']);
     });
 
+    test('밀린 길은 환승이 바뀐 1번보다 훨씬 많아도 목록에 남는다', () {
+      final many = _net([
+        _r('x', 'lx', ['a', 'm'], [20000]),
+        _r('y', 'ly', ['m', 'z'], [20000]),
+        for (final (k, (from, to)) in const [('a', 'b'), ('b', 'c'), ('c', 'd'), ('d', 'e'), ('e', 'z')].indexed) _r('p$k', 'lp$k', [from, to], [6000]),
+      ], services: [
+        _service('s', [('x', 'a', 'm'), ('y', 'm', 'z')]),
+      ]);
+      expect(top(many), ['x', 'y']);
+      expect([for (final choice in choices(many, 'a', 'z', date: day).all) _routes(choice.journey).join(' ')], ['x y', 'p0 p1 p2 p3 p4']);
+    });
+
     test('환승이 적어도 늦으면 그대로다', () {
       expect(top(network(types: const {'lx': 'subway', 'ly': 'subway'})), ['p', 'q']);
     });
