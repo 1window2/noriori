@@ -142,6 +142,10 @@ class Audit(unittest.TestCase):
         def cut(o,_):
             for e in s.row(o,i)['editions']:e['why']=e['why'].replace(A.EARLIER,'')
         i=next(x['id'] for x in s.o0['services.json'] if A.EARLIER in (x['editions'][0].get('why') or ''));s.hit('K261h',i,edit=cut)
+        # 뒤에 정류장이 옮겨졌거나 시점 하나만 아는 판이어도 앞 끝이 선로가 열린 날이면 건다
+        for i in('s_nagasaki_3','s_toden_14'):
+            def cut(o,_,i=i):e=s.row(o,i)['editions'][0];e['why']=e['why'].replace(A.EARLIER,'')
+            s.hit('K261h',i,edit=cut)
     def test_same_edition_twice(s):
         i=s.many;q=[]
         for t,c in (('service_part','seq,route_id,from_node,to_node'),('service_stop','seq,node_id')):
@@ -162,7 +166,13 @@ class Audit(unittest.TestCase):
         s.hit('K277b','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['lists'][0]['items'].append('없는線'))
         s.hit('K277b','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['why'].pop('総武線'))
         s.hit('K277c','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['off'].pop('l_akabane_line'))
-        s.hit('K277d','o_jr_west',edit=lambda o,_:at(o,'o_jr_west')['lists'][0]['items'].append('可部線(あき亀山～尾道)'))
+        def item(w):
+            def f(o,_):l=at(o,'o_jr_west')['lists'][0];l['items'].append(w);l['pages'][w]='https://example.jp/1'
+            return f
+        # 끝이 여럿인 제목(／, ・)도 끝마다 보고, 역 이름으로 읽지 못하는 끝도 건다
+        for w in('可部線(あき亀山～尾道)','可部線(広島／尾道～あき亀山)','可部線(広島・尾道～あき亀山)','可部線(広島～없는역)'):s.hit('K277d','o_jr_west',edit=item(w))
+        s.assertNotIn('o_jr_west',[r[0] for r in s.run_(edit=item('可部線(横川／広島～あき亀山)'))['K277d']])
+        s.hit('K277a','o_jr_west',edit=lambda o,_:at(o,'o_jr_west')['lists'][0]['pages'].popitem())
     def test_uncovered(s):
         # 번호 계통 하나를 지우면 그 계통만 지나던 선로가 빈 기간으로 나온다
         n=len(s.run_()['K278'])
@@ -217,6 +227,8 @@ class Audit(unittest.TestCase):
         def cite(o,_):e=s.row(o,s.now)['editions'][0];e['src']=[f'https://ja.wikipedia.org/w/index.php?title=x&oldid={k}'];e['from']=f'[..{v["at"]}]'
         def unknown(o,_):s.row(o,s.now)['editions'][0]['src']=['https://ja.wikipedia.org/w/index.php?title=x&oldid=999999999']
         def late(o,_):s.row(o,s.now)['editions'][0]['from']=f'[..{A.day(AS_OF,5)}]'
+        def by(o,_):cite(o,_);s.row(o,s.now)['editions'][0]['why']+=f' {v["at"]}판의 표에 있음'
+        s.assertNotIn(s.now,[r[0] for r in s.run_(edit=by)['K268b']])
         s.hit('K268b',s.now,edit=cite);s.hit('K268a',s.now,edit=unknown);s.hit('K268c',s.now,edit=late)
     def test_section_words(s):
         # 구간 애칭이 이름 표·별칭 표·master의 글 열에 남으면 건다. 띄어쓰기만 다르거나 다른 글에 섞여 있어도 건다

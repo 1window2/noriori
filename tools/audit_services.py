@@ -291,9 +291,10 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                 if w and rt and w[1]<e['th']:R['K261g'].append((i,str(k),'끝의 바깥 한계가 선로보다 뒤',e['th'],w[1]))
             # 시작을 범위로만 알고 그 앞 끝이 경로의 마지막 칸이나 끝 정류장이 열린 날뿐이면, 그 번호는 그 앞에 더 짧게 다녔을 수 있다. 모른다고 적는다
             e=es[0]
-            if NUMBERED.search(src[i]['ja'] if i in src else '') and 0 not in calc and e['parts'] and FLOOR<e['fl']<e['fh']:
-                lo,hi=sorted((e['fh'],day(e['tl'],-1)));w=window(S,e['parts'],e['stops'],lo,hi)
-                if w and w[0]==e['fl'] and EARLIER not in why(i,e):R['K261h'].append((i,'0','시작의 앞 끝이 선로가 열린 날뿐인데 그 앞의 경로를 모른다는 말이 없음',e['fl'],e['fh']))
+            if NUMBERED.search(src[i]['ja'] if i in src else '') and e['parts'] and FLOOR<e['fl']<e['fh']:
+                # 다닌 것이 확실한 첫날에서 선로를 거슬러 본다(뒤의 운휴나 정류장 이전은 상관없다). 정류장이 열린 날과, 까닭 글이 「…까지 열린·들어간 날」이라고 적은 것도 같다
+                w=window(S,e['parts'],e['stops'],e['fh'],e['fh']);born={v[0] for (r,_),vs in S.halt.items() if r in {p[0] for p in e['parts']} for v in vs}|({w[0]} if w else set())
+                if (e['fl'] in born or re.search('앞 끝은 [^.,]*(까지|쪽)[^.,]*(열린|들어간|시작한)',why(i,e))) and EARLIER not in why(i,e):R['K261h'].append((i,'0','시작의 앞 끝이 선로가 열린 날뿐인데 그 앞의 경로를 모른다는 말이 없음',e['fl'],e['fh']))
         for a_,b_ in zip(es,es[1:]):
             if (a_['tl'],a_['th'])==(b_['fl'],b_['fh']) and a_['parts']==b_['parts'] and a_['stops']==b_['stops']:R['K261i'].append((i,str(b_['k']),'앞 판과 경로와 정차역이 같음(1개의 판으로 둘 것)',b_['fl']))
         # 시작이 비면 기록 기준일 앞부터 다닌 것이다. 모르는 시작은 범위([..D])로 적는다
@@ -456,7 +457,8 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             if revs is not None and o not in revs:R['K268a'].append((i,k,'고친 날을 적지 않은 문서 판(source_revisions.json)',o))
         ds={revs[o]['at'] for o in ids if revs and o in revs}
         for v in bounds(f)+bounds(t):
-            if v in ds or day(v,1) in ds:R['K268b'].append((i,k,'문서를 고친 날을 근거로 삼음',v))
+            # 범위의 뒤 끝이고 까닭이 「…판의 표」라고 적었으면 그날까지는 그렇게 적혀 있었다는 뜻이라 맞다
+            if (v in ds or day(v,1) in ds) and not (f'{v}판' in s_ and any(re.fullmatch(r'\[.*\.\.'+v+r'\]',str(z)) for z in(f,t))):R['K268b'].append((i,k,'문서를 고친 날을 근거로 삼음',v))
             if v>S.as_of:R['K268c'].append((i,k,'기준일 뒤의 날',v))
     if lock is not None:
         for i in sorted(set(ed)^set(lock)):R['K267'].append((i,'','ids.lock과 다름'))
@@ -533,7 +535,8 @@ def uncovered(S):
             a,b=max(e['fl'],FLOOR),min(e['th'],day(S.as_of,1))
             for p in e['parts']:
                 # 덮는 것은 어느 계통이든 되고(広電 循環線), 볼 노선만 번호 계통이 정한다
-                if NUMBERED.search(x['ja']):l=S.line_of[p[0]];f=max(e['fh'],FLOOR);o=span.get(l,(END,''));span[l]=(min(o[0],f),max(o[1],b))
+                # 이름이 정식 노선의 이름인 것(2나, 千葉都市モノレール2号線)은 번호로 부르는 계통이 아니다
+                if NUMBERED.search(x['ja']) and (x.get('naming') or {}).get('step')!='2나':l=S.line_of[p[0]];f=max(e['fh'],FLOOR);o=span.get(l,(END,''));span[l]=(min(o[0],f),max(o[1],b))
                 for d in [a]+[z for z in S.days(e) if a<z<b]+[e['fh']]:
                     for c in (S.walk(p,d,False) or ((),))[0]:use[c].append((a,b))
     for r in sorted(S.redge):
@@ -665,7 +668,7 @@ def naming(S,aliases):
     return R
 def listed(S,data,aliases):
     """K277 회사의 노선 목록(data/overrides/operator_lists.json)의 완결. 기준일에 다니는 노선을 가진 회사마다 행이 있고(a), 목록의 항목은 모두 그 회사의 정식 노선이나 운행 계통이나 검색어로 풀리거나
-    까닭이 있고(b), 노선은 모두 어느 항목으로 풀리거나 목록에 없는 까닭이 있고(c), 항목의 처음 역과 끝 역은 그 이름의 노선·계통 위에 있거나 까닭이 있어야 한다(d: 이웃 노선까지 가는 이름을 빠뜨린 것).
+    까닭이 있고(b), 노선은 모두 어느 항목으로 풀리거나 목록에 없는 까닭이 있고(c), 항목의 처음 역과 끝 역은 그 이름의 노선·계통 위에 있거나 까닭이 있어야 한다(d: 이웃 노선까지 가는 이름을 빠뜨린 것. 끝이 여럿이면 모두 보고, 역으로 읽지 못한 끝도 알림).
     웹을 다시 읽지는 않는다. 본 날과 항목은 데이터가 갖는다"""
     from lib import lohi
     R=collections.defaultdict(list)
@@ -676,6 +679,7 @@ def listed(S,data,aliases):
     own=collections.defaultdict(lambda:collections.defaultdict(set));whole=collections.defaultdict(set);said_=collections.defaultdict(set)
     for (k_,q,g_),v in list(S.names.items()):
         if k_=='node' and g_=='ja':said_[S.st(q)]|={N(n_) for n_,_,a,b in v if a<=S.as_of<b}
+    known=set().union(*said_.values())
     hidden={l for l, in S.m.execute("select id from line where rule_class='hidden'")}
     for e in S.life:
         if S.life_on(e,S.as_of):
@@ -739,6 +743,7 @@ def listed(S,data,aliases):
                 if got:return got
             return split(b)
         for z in x.get('lists') or ():
+            if z.get('pages') is not None and (set(z['pages'])!={i if isinstance(i,str) else i[0] for i in z.get('items') or ()} or not all(re.match('https?://',str(u)) for u in z['pages'].values())):R['K277a'].append((o,'pages','항목마다의 주소가 항목과 맞지 않음',z.get('src')))
             for f in('kind','list','src','items'):
                 if not z.get(f):R['K277a'].append((o,f,'목록의 빈 칸',z.get('src')))
             if not re.fullmatch(r'https?://[^\s/]+\.[^\s/]+(/\S*)?',str(z.get('src'))):R['K277a'].append((o,'src','공개 주소가 아님',z.get('src')))
@@ -747,8 +752,12 @@ def listed(S,data,aliases):
             cut_[0]=not any('本線' in (i if isinstance(i,str) else i[0]) for i in z.get('items') or ())
             for i in z.get('items') or ():
                 w,ends=(i,()) if isinstance(i,str) else (i[0],i[1:])
-                m_=isinstance(i,str) and re.search(r'[\[(]([^\[\]()~/・,線]+)~([^\[\]()~/・,線]+?)間?[\])]$',N(i))
-                if m_:ends=m_.groups()
+                span_=(re.findall(r'[\[(]([^\[\]()]*~[^\[\]()]*)[\])]',N(re.sub(r'\s+[-–－]\s+','~',i))) or [''])[-1] if isinstance(i,str) else ''
+                blind=[]
+                if span_:
+                    # 끝이 여럿인 제목(「大阪/JR難波~加茂」, 「宇部新川~小野田・長門本山」)은 적힌 역을 모두 본다. 역 이름으로 읽히지 않는 글은 건너뛰지 않고 알린다
+                    read_=[y for q in re.sub('全線|間$','',span_).split('~') for y in ([q] if q in known else re.split('[/・,、]',q))]
+                    ends=[y for y in read_ if y in known];blind=[y for y in read_ if y not in known]
                 g=set([as_[w]] if isinstance(as_.get(w),str) else as_.get(w) or ()) or solve(w)
                 used|={('as',w)} if w in as_ else set();used|={('why',w)} if why.get(w) else set()
                 if [y for y in g if y not in lines and y not in mine]:R['K277b'].append((o,w,'as가 가리키는 노선·계통이 그 회사에 없음',sorted(g)));continue
@@ -760,6 +769,7 @@ def listed(S,data,aliases):
                     on={n_ for y in g for e in (whole.get(y) or ran.get(y) or ()) for q in S.ends[e] for n_ in said_[S.st(q)]}
                     lost=[n_ for n_ in ends if N(n_) not in on]
                     if lost and not why.get(w):R['K277d'].append((o,w,'항목의 끝 역이 그 이름의 노선·계통 위에 없음',lost))
+                if blind and not why.get(w):R['K277d'].append((o,w,'항목의 끝을 역 이름으로 읽지 못함',blind))
         for l in sorted(lines):
             if l in hit:continue
             if off.get(l):used.add(('off',l))

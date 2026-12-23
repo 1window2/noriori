@@ -20074,6 +20074,9 @@ null
 {"id": "v110-svc2-iyo-line", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_iyotetsu_1", "text": "伊予鉄1号線", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 약칭으로도 번호 계통이 찾힘"},
 {"id": "v110-svc2-hiroden", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_hiroden_1", "text": "広電1号線", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 약칭으로도 번호 계통이 찾힘"},
 {"id": "v110-svc2-nagasaki", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_nagasaki_1", "text": "長崎電軌1号系統", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 약칭으로도 번호 계통이 찾힘"},
-{"id": "v110-svc2-jk", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_keihin_tohoku", "text": "게이힌도호쿠선", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 한국어 다른 표기로도 계통이 찾힘"}
+{"id": "v110-svc2-jk", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_keihin_tohoku", "text": "게이힌도호쿠선", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 한국어 다른 표기로도 계통이 찾힘"},
+{"id": "v110-svc3-zenkaku", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_hiroden_1", "text": "広電１号線", "basis": "운행 계통 셋째 독립 점검(2026-12-23): 전각 숫자로 쳐도 계통이 찾힘"},
+{"id": "v110-svc3-kusatsu", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kusatsu_kyoto_tsuge", "text": "草津線（京都–柘植）", "basis": "운행 계통 셋째 독립 점검(2026-12-23): 회사 시각표 제목이 京都까지 실음"},
+{"id": "v110-svc3-yamatoji", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_yamatoji_osaka", "text": "大和路線（加茂–大阪）", "basis": "운행 계통 셋째 독립 점검(2026-12-23): 회사 시각표 제목의 두 끝 가운데 하나"}
 ]
 }

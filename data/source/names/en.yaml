@@ -1521,7 +1521,9 @@
 - {"entity_type": "service", "id": "s_osaka_loop", "lang": "en", "text": "Osaka Loop Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_jr_takarazuka", "lang": "en", "text": "JR Takarazuka Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_sagano", "lang": "en", "text": "Sagano Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_yamatoji", "lang": "en", "text": "Yamatoji Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_yamatoji", "lang": "en", "text": "Yamatoji Line (Kamo~JR-Namba)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yamatoji_osaka", "lang": "en", "text": "Yamatoji Line (Kamo~Ōsaka)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kusatsu_kyoto_tsuge", "lang": "en", "text": "Kusatsu Line (Kyōto~Tsuge)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "en", "text": "Kosei Line (Kyōto~Tsuruga)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nara_line_nara", "lang": "en", "text": "Nara Line (Kyōto~Nara)", "source": "hand"}
 - {"entity_type": "service", "id": "s_osaka_higashi_osaka", "lang": "en", "text": "Osaka Higashi Line", "source": "hand"}
@@ -1691,7 +1693,7 @@
 - {"entity_type": "service", "id": "s_hakubi_okayama_yonago", "lang": "en", "text": "Hakubi Line (Okayama~Yonago)", "source": "hand"}
 - {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "en", "text": "Inbi Line (Tottori~Tsuyama)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Aki-Kameyama)", "source": "hand"}
-- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "en", "text": "Kure Line (Hiroshima~Mihara)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "en", "text": "Kure Line (Hiroshima~Itozaki)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "en", "text": "Hitahikosan Line (Kokura~Soeda)", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "en", "text": "Chikuhi Line (Meinohama~Nishi-Karatsu)", "source": "hand"}
 - {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "en", "text": "Yodo Line (Wakai~Uwajima)", "source": "hand"}
@@ -1872,6 +1874,7 @@
 - {"entity_type": "service", "id": "s_kansai_kameyama_kamo", "lang": "en", "text": "Kansai Main Line (Kameyama~Kamo)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kisei_wakayama_wakayamashi", "lang": "en", "text": "Kisei Main Line (Wakayama~Wakayamashi)", "source": "hand"}
 - {"entity_type": "service", "id": "s_ao_shinkaichi_ao", "lang": "en", "text": "Ao Line (Shinkaichi~Ao)", "source": "hand"}
+- {"entity_type": "service", "id": "s_chiba_monorail_2", "lang": "en", "text": "Chiba Urban Monorail Line 2 (Chibaminato~Chishirodai)", "source": "hand"}
 - {"entity_type": "service", "id": "s_koen_toshi_woody_town_chuo_sanda", "lang": "en", "text": "Koen-Toshi Line (Woody Town Chuo~Sanda)", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamagata_line", "lang": "en", "text": "Ou Main Line (Fukushima~Shinjo)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hanasaki", "lang": "en", "text": "Nemuro Main Line (Kushiro~Nemuro)", "source": "hand"}
