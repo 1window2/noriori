@@ -275,8 +275,6 @@ final class JourneyChoiceRun {
       return _search(network, from, to, day, date, dated: first.dated, allowSuspended: allow, ask: ask);
     }
 
-    Journey? find(_Ask ask) => search(ask)?.journey;
-
     final budget = choiceBudget(_viaCount);
     final alt = _once(network, _ask.copy(kind: _CostKind.alt), search);
     yield null;
@@ -291,22 +289,41 @@ final class JourneyChoiceRun {
       queue.add((root, const {}));
     }
     final tried = <String>{};
-    while (queue.isNotEmpty && searches < budget) {
-      queue.sort((x, y) => _byCost(x.$1, y.$1));
-      final (journey, banned) = queue.removeAt(0);
-      for (final leg in _runsOf(network, journey)) {
-        if (searches >= budget) break;
-        final more = {...banned, ...leg.edges};
-        if (!tried.add((more.toList()..sort()).join(','))) continue;
-        final next = find(_ask.copy(kind: _CostKind.alt, banned: more));
-        yield null;
-        if (next == null || !pick.sane(next)) continue;
-        queue.add((next, more));
-        found.add(next);
+    // 이미 찾은 길을 되가져온 찾기 수
+    var again = 0;
+    Iterable<void> widen(int most) sync* {
+      while (queue.isNotEmpty && searches < most) {
+        queue.sort((x, y) => _byCost(x.$1, y.$1));
+        final item = queue.first;
+        for (final leg in _runsOf(network, item.$1)) {
+          final banned = {...item.$2, ...leg.edges};
+          final key = (banned.toList()..sort()).join(',');
+          if (tried.contains(key)) continue;
+          if (searches >= most) return;
+          tried.add(key);
+          final next = search(_ask.copy(kind: _CostKind.alt, banned: banned))?.journey;
+          yield null;
+          if (next == null || !pick.sane(next)) continue;
+          if (found.any((way) => way.pathKey == next.pathKey)) again++;
+          queue.add((next, banned));
+          found.add(next);
+        }
+        queue.remove(item);
       }
     }
+
     // 첫 자리를 내준 길은 환승·거리 상한으로 빼지 않는다: 그 상한은 바뀐 첫 후보에서 잰 것이다
-    _result = pick.choose(alt, trunk, [...found, ...[..._pushed, ...pick.pushed].where((journey) => !_revisits(network, journey))]);
+    final pushed = [..._pushed, ...pick.pushed].where((journey) => !_revisits(network, journey));
+    yield* widen(budget);
+    final one = [...found, ...pushed];
+    var result = pick.choose(alt, trunk, [one]);
+    // 자리가 남으면 아는 길만 되가져온 찾기만큼 더 찾는다. 앞에서 든 후보는 밀려나지 않는다
+    if (result.all.length < choiceLimit) {
+      final before = found.length;
+      yield* widen(searches + again);
+      if (found.length > before) result = pick.choose(alt, trunk, [one, found.sublist(before)]);
+    }
+    _result = result;
   }
 }
 
@@ -687,7 +704,8 @@ final class _Pick {
     return true;
   }
 
-  JourneyChoices choose(Journey? alt, Journey? trunk, List<Journey> found) {
+  /// [rounds]는 찾은 차례의 묶음들이다. 앞 묶음의 길이 먼저 자리를 받고, 묶음 안에서는 싼 길이 먼저다.
+  JourneyChoices choose(Journey? alt, Journey? trunk, List<List<Journey>> rounds) {
     final kept = <JourneyChoice>[JourneyChoice(first, ChoiceSlot.first)];
     // 지나는 칸이 같거나, 칸이 달라도 저장하면 같은 기록이 되는 길은 한 후보다
     bool has(Journey journey) =>
@@ -697,8 +715,8 @@ final class _Pick {
     // 기본 후보 고르기: 줄기를 1번으로 올리면 늘 목록에 있고, 「갈림 역」 거르기에서도 빼지 않는다(화면 isolate의 기본 후보와 같아야 한다)
     final promote = trunk != null && prefers(trunk) ? trunk.pathKey : null;
     if (trunk != null && !has(trunk) && (promote != null || trunkSlot(trunk))) kept.add(JourneyChoice(trunk, ChoiceSlot.trunk));
-    final sorted = [...found]..sort(_byCost);
-    final fewer = [...sorted]..sort((x, y) {
+    final sorted = [for (final found in rounds) ...[...found]..sort(_byCost)];
+    final fewer = [...rounds.first]..sort((x, y) {
         final by = transfersOf(x) - transfersOf(y);
         return by != 0 ? by : _byCost(x, y);
       });

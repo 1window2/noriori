@@ -207,6 +207,14 @@ void main() {
     expect(all(found).where((journey) => lines(journey).contains('l_kyushu_shinkansen')), hasLength(1), reason: describe(found));
   }, skip: skip);
 
+  test('목록에 자리가 남으면 아는 길만 되가져온 찾기만큼 더 찾는다: 牛久→北初富의 北総線', () {
+    final found = find('n_ushiku', 'n_kita_hatsutomi');
+    expect(all(found).map(lines), contains(contains('l_hokuso_line')), reason: describe(found));
+    // 더 찾은 길이 싸도 이미 든 길을 밀어내지 않는다: 豊野→袋倉의 飯山線·上越線
+    final kept = find('n_toyono_iiyama', 'n_fukurogura');
+    expect(all(kept).map(lines), contains(equals(['l_iiyama_line', 'l_joetsu_line', 'l_agatsuma_line'])), reason: describe(kept));
+  }, skip: skip);
+
   test('추정 시간이 같은 길로는 1번을 바꾸지 않는다: 三毛門→居能의 西小倉와 옛 小倉', () {
     final found = planJourneyDefault(network, 'n_mikekado', 'n_ino_onoda', today: today).preferred as Journey;
     expect(found.legs.first.to, 'n_nishi_kokura');
