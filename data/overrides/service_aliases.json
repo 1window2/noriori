@@ -2012,5 +2012,88 @@
   "service": "s_kagoshima_tram_3_old",
   "why": "나무위키가 쓰는 한국어 표기. 찾기에만 둠. 보이는 꼴은 docs/rules/service-name.md.",
   "src": []
+ },
+ "Iyotetsu Route 1": {
+  "service": "s_iyotetsu_1",
+  "why": "앞 판까지 쓰던 영어 표기. 号線은 Line으로 적음(docs/rules/service-name.md). 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=伊予鉄道&oldid=112207597"
+  ]
+ },
+ "Iyotetsu Route 2": {
+  "service": "s_iyotetsu_2",
+  "why": "앞 판까지 쓰던 영어 표기. 号線은 Line으로 적음(docs/rules/service-name.md). 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=伊予鉄道&oldid=112207597"
+  ]
+ },
+ "Iyotetsu Route 3": {
+  "service": "s_iyotetsu_3",
+  "why": "앞 판까지 쓰던 영어 표기. 号線은 Line으로 적음(docs/rules/service-name.md). 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=伊予鉄道&oldid=112207597"
+  ]
+ },
+ "Iyotetsu Route 5": {
+  "service": "s_iyotetsu_5",
+  "why": "앞 판까지 쓰던 영어 표기. 号線은 Line으로 적음(docs/rules/service-name.md). 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=伊予鉄道&oldid=112207597"
+  ]
+ },
+ "Iyotetsu Route 6": {
+  "service": "s_iyotetsu_6",
+  "why": "앞 판까지 쓰던 영어 표기. 号線은 Line으로 적음(docs/rules/service-name.md). 찾기에만 남김.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=伊予鉄道&oldid=112207597"
+  ]
+ },
+ "Aライン": {
+  "service": "s_kumamoto_a",
+  "ko": "A라인",
+  "why": "熊本市電 A系統의 통칭.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565"
+  ]
+ },
+ "Bライン": {
+  "service": "s_kumamoto_b",
+  "ko": "B라인",
+  "why": "熊本市電 B系統의 통칭.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565"
+  ]
+ },
+ "ポートラム": {
+  "line_id": "l_toyamako_line_toyama_chiho",
+  "ko": "포트램",
+  "why": "富山港線을 다니는 차량(0600形)의 애칭이고 노선을 부를 때도 씀. 찾기에만 둠.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=富山港線&oldid=111998115"
+  ],
+  "through": "2나 아님: 富山港線의 열차가 이어 다니는 구간은 富山市内電車 4·5·6系統이 맡음"
+ },
+ "セントラム": {
+  "service": "s_toyama_tram_3",
+  "ko": "센트램",
+  "why": "環状線(3系統)을 위해 들인 차량(9000形)의 애칭이고 계통을 부를 때도 씀. 찾기에만 둠.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=富山地方鉄道富山軌道線&oldid=111714160"
+  ]
+ },
+ "주오선": {
+  "line_id": "l_chuo_main_line",
+  "why": "외래어 표기법으로 적은 한국어 꼴. 보이는 이름은 나무위키 표제를 따르고(docs/rules/service-name.md) 이 꼴은 찾기에만 둠.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=中央線快速&oldid=111482985"
+  ],
+  "through": "구간마다 다른 계통(中央線快速, 中央本線의 구간 항목)이 있음"
+ },
+ "게이힌도호쿠선": {
+  "service": "s_keihin_tohoku",
+  "why": "외래어 표기법으로 적은 한국어 꼴. 보이는 이름은 나무위키 표제를 따르고(docs/rules/service-name.md) 이 꼴은 찾기에만 둠.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=京浜東北線&oldid=111688556"
+  ]
  }
 }

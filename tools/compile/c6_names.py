@@ -882,6 +882,23 @@ for x in names:
 # 운행 계통의 한국어 이름 「…시영 전차」는 줄여 부르는 「…시전」으로도 찾는다
 for x in names:
     if x['entity_type']=='service' and x['lang']=='ko' and '시영 전차' in x['text']:sadd('service',x['id'],x['text'].replace('시영 전차','시전'))
+# 줄여 부르는 회사 이름(広島電鉄 → 広電)으로도 찾는다. 이름이 그 회사 이름으로 시작하는 노선과 운행 계통 모두에 거는 규칙이다 (data/overrides/company_short_names.json)
+for r_ in ovr('company_short_names.json')['rows']:
+    hit_=False
+    for x in names:
+        if x['entity_type'] not in('line','service') or x['lang']!='ja' or not x['text'].startswith(r_['name']):continue
+        hit_=True
+        for t_,k_,*o_ in r_['short']:
+            if o_ and x['entity_type'] not in o_:continue   # 노면전차만 부르는 이름(松山市内線)은 그 회사의 다른 철도 노선에 걸지 않는다
+            sadd(x['entity_type'],x['id'],t_+x['text'][len(r_['name']):])
+            if (x.get('kana') or '').startswith(r_['kana']):sadd(x['entity_type'],x['id'],k_+x['kana'][len(r_['kana']):])
+    if not hit_:err('company_short_name',(r_['name'],'그 이름으로 시작하는 노선·계통이 없음'))
+# 노선 기호의 글자(JK)로도 찾는다. 1글자는 너무 흔해 넣지 않는다
+for f_,k_,et_ in(('services.json','id','service'),('line_mark.json','line','line')):
+    v_=ovr(f_)
+    for x in v_['rows'] if isinstance(v_,dict) else v_:
+        for c_ in [x]+list(x.get('marks') or []):
+            if len(str(c_.get('code') or ''))>1:sadd(et_,x[k_],c_['code'])
 # 버스 구간의 통칭(ゆとりーとライン)으로 찾으면 그 버스가 이어지는 기록 노선이 나온다
 for b_ in BUS:
     for t_ in b_.get('search',[]):sadd('line',routes[b_['route']]['line'],t_);_nick('line',routes[b_['route']]['line'],t_)
