@@ -1,6 +1,6 @@
 {
 "설명": "공개·기록 ID 잠금 (ARCHITECTURE §4.2, §7.3 #1, DESIGN §2.10). 시드 동결 때 data/ids/id_map.json·data/source/redirects로 만들었다. ids: 종류별 추가 전용 목록(노드·노선·계통·운행 계통·사업자·열람 전용). retired: 은퇴 ID → by(id_map: 동결 전 생성기 은퇴, id_rename:rename·merge: 동결 전 개명·합침, redirect:redirect·split·tombstone: 동결 뒤 data/source/redirects/post_freeze.json), to(옮겨 간 ID). 은퇴 ID는 다시 쓰지 않는다. edges: edge 번호(범위로 접음), edge_retired: 은퇴 edge 번호(재사용 금지), edge_insert: 끼운 칸 번호 → 그 행(data/overrides/edge_insert.json new_edge). fingerprints: 노드 좌표·일본어 이름, 계통의 노선, 노선·운행 계통·사업자·열람 전용의 일본어 이름. 1 km 이동·이름 전면 변경·계통의 노선 변경은 tools/check_ids.py가 막고 사람이 확인하면 --accept. 손으로 고치지 않는다: python3 -I tools/check_ids.py --lock / --accept <ID>",
-"edition": "2026-12-23.13",
+"edition": "2026-12-23.14",
 "ids": {
 "archive": [
 "a_abe_railway",
