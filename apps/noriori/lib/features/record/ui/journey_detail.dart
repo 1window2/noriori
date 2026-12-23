@@ -176,6 +176,7 @@ class JourneyStationRow extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
+    final nameStyle = text.bodyLarge?.copyWith(fontWeight: FontWeight.w600);
     final width = MediaQuery.sizeOf(context).width;
     var sideMax = width * .5;
     StemDot dot;
@@ -211,7 +212,12 @@ class JourneyStationRow extends StatelessWidget {
         }
         if (call.kind == BoundaryKind.walk && transfer != TransferKind.direct) {
           dot = StemDot.walk;
-          side = Text(transferWord(context, transfer), style: text.bodyMedium?.copyWith(color: tokens.walkTransfer));
+          final word = transferWord(context, transfer);
+          final style = text.bodyMedium?.copyWith(color: tokens.walkTransfer);
+          side = NoWidowText(word, textAlign: TextAlign.end, style: style);
+          // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
+          final room = width - stemWidth - 8 - 16 - stopTitleWidth(context, name, nameStyle).ceilToDouble() - 1;
+          if (textWidth(context, word, style) > room) sideMax = math.min(sideMax, math.max(width * .36, room));
         } else if (call.toggle) {
           dot = value ? StemDot.filled : StemDot.ring;
           // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」
@@ -286,7 +292,7 @@ class JourneyStationRow extends StatelessWidget {
                                     color: tokens.walkTransfer,
                                     style: passed
                                         ? text.bodyMedium?.copyWith(color: tokens.textMuted)
-                                        : text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                                        : nameStyle),
                                 if (note != null) Text(note, style: small),
                               ],
                             ),

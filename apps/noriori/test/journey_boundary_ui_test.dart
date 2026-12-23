@@ -185,8 +185,8 @@ void main() {
         expect(_title(StopTitle.change(kind, _names['y1']!, _names['y2'])), findsOneWidget);
         expect(find.byType(WalkMark), findsOneWidget);
         expect(find.text(words.direct), findsOneWidget);
-        expect(find.text(kind == TransferKind.walk ? words.walk : words.indirect), findsOneWidget);
-        expect(find.text(kind == TransferKind.walk ? words.indirect : words.walk), findsNothing);
+        expect(find.text(noWidow(kind == TransferKind.walk ? words.walk : words.indirect)), findsOneWidget);
+        expect(find.text(noWidow(kind == TransferKind.walk ? words.indirect : words.walk)), findsNothing);
         expect(tester.takeException(), isNull);
       });
     }

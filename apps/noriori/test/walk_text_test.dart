@@ -8,9 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/transfer_word.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
+import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
-import 'package:noriori_core/noriori_core.dart' show TransferKind;
+import 'package:noriori_core/noriori_core.dart' show BoundaryCall, BoundaryKind, TransferKind;
 
 /// 걸어서 갈아타는 자리의 이름: 같은 이름은 한 번만 적고, 잰 폭과 그린 폭이 같다.
 void main() {
@@ -96,6 +97,32 @@ void main() {
       }
     });
   }
+
+  testWidgets('이름과 갈래의 말이 한 줄에 다 들어가지 않으면 말이 줄을 바꾸고, 걷는 표시는 이름과 같은 줄에 남는다', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (locale, name) in const [(AppLocale.ko, '산노미야'), (AppLocale.en, 'Sannomiya'), (AppLocale.ja, '三ノ宮')]) {
+      LocaleSettings.setLocaleSync(locale);
+      final title = StopTitle.change(TransferKind.indirect, name, null);
+      await tester.pumpWidget(TranslationProvider(
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          locale: locale.flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Scaffold(
+            body: Column(children: [
+              JourneyStationRow(name: title, role: StationRole.boundary, call: const BoundaryCall(BoundaryKind.walk), transfer: title.kind),
+            ]),
+          ),
+        ),
+      ));
+      expect(tester.getCenter(find.byType(WalkMark)).dy, moreOrLessEquals(tester.getCenter(find.byType(WalkText)).dy, epsilon: 3), reason: name);
+      expect(tester.takeException(), isNull);
+    }
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+  });
 
   testWidgets('화면 읽기는 이름과 환승의 갈래를 읽는다. 같은 역의 환승은 이름만이다', (tester) async {
     for (final locale in AppLocale.values) {
