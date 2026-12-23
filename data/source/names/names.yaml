@@ -58434,6 +58434,9 @@
 - {"entity_type": "service", "id": "s_sekisho_chitose_shintoku", "lang": "ko", "text": "세키쇼선 (치토세–신토쿠)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "ja", "text": "日豊本線（小倉–鹿児島中央）", "kana": "にっぽうほんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "ko", "text": "닛포 본선 (고쿠라–가고시마츄오)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "ja", "text": "日豊本線（小倉–西鹿児島）", "kana": "にっぽうほんせん", "source": "hand", "valid_from": "[..2000-06-04]", "valid_to": "2004-03-13"}
+- {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "ko", "text": "닛포 본선 (고쿠라–니시카고시마)", "source": "hand", "valid_from": "[..2000-06-04]", "valid_to": "2004-03-13"}
+- {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "en", "text": "Nippo Main Line (Kokura~Nishi-Kagoshima)", "source": "hand", "valid_from": "[..2000-06-04]", "valid_to": "2004-03-13"}
 - {"entity_type": "service", "id": "s_nichinan_miyazaki_shibushi", "lang": "ja", "text": "日南線（宮崎–志布志）", "kana": "にちなんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nichinan_miyazaki_shibushi", "lang": "ko", "text": "니치난선 (미야자키–시부시)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kada_wakayamashi_kada", "lang": "ja", "text": "加太線（和歌山市–加太）", "kana": "かだせん", "source": "hand"}
@@ -58454,3 +58457,5 @@
 - {"entity_type": "service", "id": "s_meitetsu_tsushima_jingumae_yatomi", "lang": "ko", "text": "메이테츠 츠시마선 (진구마에–야토미)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（鶴橋–近鉄奈良）", "kana": "ならせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (츠루하시–킨테츠나라)", "source": "hand"}
+- {"entity_type": "service", "id": "s_keisei_main_ueno_higashi_narita", "lang": "ja", "text": "京成本線（京成上野–東成田）", "kana": "けいせいほんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_keisei_main_ueno_higashi_narita", "lang": "ko", "text": "케이세이 본선 (케이세이우에노–히가시나리타)", "source": "hand"}

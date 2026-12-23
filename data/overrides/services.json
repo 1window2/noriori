@@ -8149,7 +8149,7 @@
   "kana_source": "jawiki「大和路線」revid 111021091: 大和路線（やまとじせん）",
   "editions": [
    {
-    "from": "[1988-03-13..2025-04-08]",
+    "from": "[1988-03-13..2024-02-26]",
     "to": "ongoing",
     "parts": [
      [
@@ -8186,13 +8186,14 @@
      "福島",
      "大阪"
     ],
-    "why": "회사의 구간 시각표 제목이 「大和路線（関西本線）(大阪／ＪＲ難波～加茂)」이라 大阪이 이 이름의 끝 가운데 하나임. 大和路快速과 区間快速이 하루 20편 넘게 大阪環状線의 西九条 쪽을 거쳐 大阪까지 감. 大阪駅 시각표는 이 열차를 大阪環状線의 항목에 실음. 정차역은 그 두 열차가 서는 역(今宮·芦原橋·野田는 区間快速만: 회사의 열차 시각표 201621 「区間快速」이 大阪 福島 野田 西九条 弁天町 大正 芦原橋 今宮 新今宮에 섬). 시작 [1988-03-13..2025-04-08]: 앞 끝은 大和路線이라는 이름을 쓰기 시작한 날, 뒤 끝은 이 제목의 시각표가 보관된 날. 정확한 날은 모름.",
+    "why": "회사의 구간 시각표 제목이 「大和路線（関西本線）(大阪／ＪＲ難波～加茂)」이라 大阪이 이 이름의 끝 가운데 하나임. 大和路快速과 区間快速이 하루 20편 넘게 大阪環状線의 西九条 쪽을 거쳐 大阪까지 감. 大阪駅 시각표는 이 열차를 大阪環状線의 항목에 실음. 정차역은 그 두 열차가 서는 역(今宮·芦原橋·野田는 区間快速만: 회사의 열차 시각표 201621 「区間快速」이 大阪 福島 野田 西九条 弁天町 大正 芦原橋 今宮 新今宮에 섬). 시작 [1988-03-13..2024-02-26]: 앞 끝은 大和路線이라는 이름을 쓰기 시작한 날, 뒤 끝은 이 제목의 시각표(「2024年2月26日 大和路線（関西本線）(加茂～ＪＲ難波／大阪) 下り」)가 보관된 날. 정확한 날은 모름.",
     "src": [
      "https://timetable.jr-odekake.net/line-timetable/2298",
      "https://timetable.jr-odekake.net/line-timetable/2299",
      "https://timetable.jr-odekake.net/train-timetable/201621?date=20261223",
      "https://web.archive.org/web/20250408181013/https://timetable.jr-odekake.net/line-timetable/2298",
-     "https://ja.wikipedia.org/w/index.php?title=大和路線&oldid=111021091"
+     "https://ja.wikipedia.org/w/index.php?title=大和路線&oldid=111021091",
+     "https://web.archive.org/web/20240226081835/https://timetable.jr-odekake.net/line-timetable/2299"
     ]
    }
   ],
@@ -8210,7 +8211,7 @@
    "read": "2026-12-23"
   },
   "_unverified": [
-   "시작 [1988-03-13..2025-04-08] 가운데 정확한 날 모름"
+   "시작 [1988-03-13..2024-02-26] 가운데 정확한 날 모름"
   ]
  },
  {
@@ -11868,11 +11869,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "1号系統",
+   "printed": "１号系統",
    "src": [
     "https://www.naga-den.com/pages/9/"
    ],
-   "read": "2026-12-22",
+   "read": "2026-12-24",
    "prefix": "長崎電気軌道"
   }
  },
@@ -11934,11 +11935,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "3号系統",
+   "printed": "３号系統",
    "src": [
     "https://www.naga-den.com/pages/9/"
    ],
-   "read": "2026-12-22",
+   "read": "2026-12-24",
    "prefix": "長崎電気軌道"
   }
  },
@@ -12037,11 +12038,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "5号系統",
+   "printed": "５号系統",
    "src": [
     "https://www.naga-den.com/pages/9/"
    ],
-   "read": "2026-12-22",
+   "read": "2026-12-24",
    "prefix": "長崎電気軌道"
   }
  },
@@ -21830,7 +21831,7 @@
       "r_toko_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (名古屋駅前–笹島町–六反小学校前–水主町–上前津–鶴舞公園–高辻–堀田駅前). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 [1952-04-01..1956-08-31]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 이 경로를 보인 마지막 자료 다음 날, 뒤 끝은 다음 판이나 자료의 날, 또는 경로의 선로가 닫힌 날. 근거 수준 medium.",
+    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (名古屋駅前–笹島町–六反小学校前–水主町–上前津–鶴舞公園–高辻–堀田駅前). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 [1952-04-01..1956-08-31]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 이 경로를 보인 마지막 자료 다음 날, 뒤 끝은 다음 판이나 자료의 날, 또는 경로의 선로가 닫힌 날. 이 경로의 일부(名古屋駅前–高辻)만 다닌 36号系統은 넣지 않음: 市営三十年史의 1951년 표에만 상시 계통으로 있고, 같은 쪽 「以降の資料でこれらの系統が常時系統として記載されているものは見つかっていない」라 다닌 기간을 정할 자료가 없음. 근거 수준 medium.",
     "src": [
      "https://note.com/mogref/n/ne4e51f36591b"
     ]
@@ -22400,11 +22401,11 @@
      [
       "循環東線",
       "市立大学病院",
-      "瑞穂通一丁目",
+      "瑞穂区役所",
       "r_junkanhigashi_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (名古屋駅前–笹島町–六反小学校前–水主町–上前津–鶴舞公園–高辻–滝子–市立大学病院–瑞穂通一丁目). 시작 [1952-04-01..1956-08-31]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 번호제가 시작된 날이나 경로의 선로가 모두 열린 날, 앞 자료 다음 날 가운데 늦은 날, 뒤 끝은 이 경로를 보인 가장 이른 자료의 날. 끝 [1959-11-01..1961-04-01]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 이 경로를 보인 마지막 자료 다음 날, 뒤 끝은 다음 판이나 자료의 날, 또는 경로의 선로가 닫힌 날. 근거 수준 medium.",
+    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (名古屋駅前–笹島町–六反小学校前–水主町–上前津–鶴舞公園–高辻–滝子–市立大学病院–瑞穂通三丁目). 시작 [1952-04-01..1956-08-31]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 번호제가 시작된 날이나 경로의 선로가 모두 열린 날, 앞 자료 다음 날 가운데 늦은 날, 뒤 끝은 이 경로를 보인 가장 이른 자료의 날. 끝 [1959-11-01..1961-04-01]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 이 경로를 보인 마지막 자료 다음 날, 뒤 끝은 다음 판이나 자료의 날, 또는 경로의 선로가 닫힌 날. 끝은 瑞穂通三丁目(1965-12-01부터 瑞穂区役所): 같은 쪽 1956년 설명 「35系統 瑞穂通三丁目まで延長」, 1961년 설명 「35系統 新瑞橋まで延長」. 근거 수준 medium.",
     "src": [
      "https://note.com/mogref/n/nd411ad49dbf0"
     ]
@@ -28158,6 +28159,12 @@
     "to": "[1952-04-01..1954-07-01]",
     "parts": [
      [
+      "熱田線",
+      "沢上町",
+      "金山橋",
+      "r_atsuta_line"
+     ],
+     [
       "八熊東線東西連絡線",
       "金山橋",
       "池内町",
@@ -28194,9 +28201,10 @@
       "r_kasadera_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (金山橋–池内町–高辻–滝子–市立大学病院–新瑞橋–笠寺西門前). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 [1952-04-01..1954-07-01]: 1952년 계통표가 이 경로를 보인 마지막 자료이고, 뒤 날은 金山橋–池内町 선로가 닫힌 날. 근거 수준 medium.",
+    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (沢上町–金山橋–池内町–高辻–滝子–市立大学病院–新瑞橋–笠寺西門前). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 [1952-04-01..1954-07-01]: 1952년 계통표가 이 경로를 보인 마지막 자료이고, 뒤 날은 金山橋–池内町 선로가 닫힌 날. 처음 역은 沢上町: 東郊線 문서 1952년 3월 목록 「31号系統：沢上町 - 金山橋 -〔高辻 - 滝子〕- 桜山町 - 新瑞橋 - 笠寺西門前」, 1951년과 1952년 계통도의 31도 沢上町에 있음. 근거 수준 medium.",
     "src": [
-     "https://note.com/mogref/n/ne4e51f36591b"
+     "https://note.com/mogref/n/ne4e51f36591b",
+     "https://ja.wikipedia.org/w/index.php?title=名古屋市電東郊線&oldid=108442363"
     ]
    },
    {
@@ -28665,14 +28673,16 @@
      [
       "循環東線",
       "今池",
-      "瑞穂通一丁目",
+      "瑞穂区役所",
       "r_junkanhigashi_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (名古屋駅前–笹島町–栄–今池–大久手–瑞穂通一丁目). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 1963-04-22: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「62系統 起点を名古屋駅前から大門通に変更(4.22)」. 근거 수준 medium.",
+    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (名古屋駅前–笹島町–栄–今池–大久手–瑞穂通三丁目). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 1963-04-22: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「62系統 起点を名古屋駅前から大門通に変更(4.22)」. 끝은 瑞穂通三丁目(1965-12-01부터 瑞穂区役所): 栄町線 문서 1952년 3월 목록 「62号系統：名古屋駅前 -〔笹島町 - 栄町 - 東新町 - 車道〕- 今池 - 大久手 - 桜山町 - 瑞穂通三丁目」, 名古屋市電 문서 1961년 12월 표 「名古屋駅前 瑞穂通三」. 근거 수준 medium.",
     "src": [
      "https://note.com/mogref/n/ne4e51f36591b",
-     "https://note.com/mogref/n/nd411ad49dbf0"
+     "https://note.com/mogref/n/nd411ad49dbf0",
+     "https://ja.wikipedia.org/w/index.php?title=名古屋市電栄町線&oldid=108442282",
+     "https://ja.wikipedia.org/w/index.php?title=名古屋市電&oldid=106345723"
     ]
    },
    {
@@ -28700,14 +28710,15 @@
      [
       "循環東線",
       "今池",
-      "瑞穂通一丁目",
+      "瑞穂区役所",
       "r_junkanhigashi_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (大門通–笹島町–栄–今池–大久手–瑞穂通一丁目). 시작 1963-04-22: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「62系統 起点を名古屋駅前から大門通に変更(4.22)」. 끝 1967-02-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「18・62・82系統廃止、60系統の起点を名古屋駅前から矢田町四丁目に変更、22系統 平田町経由に変」. 근거 수준 high.",
+    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (大門通–笹島町–栄–今池–大久手–瑞穂通三丁目). 시작 1963-04-22: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「62系統 起点を名古屋駅前から大門通に変更(4.22)」. 끝 1967-02-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「18・62・82系統廃止、60系統の起点を名古屋駅前から矢田町四丁目に変更、22系統 平田町経由に変」. 끝은 瑞穂通三丁目(1965-12-01부터 瑞穂区役所): 栄町線 문서 「大門通 - 瑞穂通三丁目間の62号系統が廃止される」(『名古屋市電（中）』 10쪽). 근거 수준 high.",
     "src": [
      "https://note.com/mogref/n/nd411ad49dbf0",
-     "https://web.archive.org/web/20211021043339/http://www42.tok2.com/home/c11190/nagoyashidenkeitou.htm"
+     "https://web.archive.org/web/20211021043339/http://www42.tok2.com/home/c11190/nagoyashidenkeitou.htm",
+     "https://ja.wikipedia.org/w/index.php?title=名古屋市電栄町線&oldid=108442282"
     ]
    }
   ],
@@ -28940,7 +28951,7 @@
       "r_toko_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (上飯田–大曽根–赤塚–清水口–東片端–東新町–鶴舞公園–高辻–堀田駅前). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 [1960-04-01..1961-04-01]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 이 경로를 보인 마지막 자료 다음 날, 뒤 끝은 다음 판이나 자료의 날, 또는 경로의 선로가 닫힌 날. 근거 수준 medium.",
+    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (上飯田–大曽根–赤塚–清水口–東片端–東新町–鶴舞公園–高辻–堀田駅前). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 [1960-04-01..1961-04-01]: 정확한 날 모름(적은 자료를 찾지 못함). 앞 끝은 이 경로를 보인 마지막 자료 다음 날, 뒤 끝은 다음 판이나 자료의 날, 또는 경로의 선로가 닫힌 날. 이 경로의 일부(上飯田–高辻)만 다닌 37号系統은 넣지 않음: 市営三十年史의 1951년 표에만 상시 계통으로 있고, 같은 쪽 「以降の資料でこれらの系統が常時系統として記載されているものは見つかっていない」라 다닌 기간을 정할 자료가 없음. 근거 수준 medium.",
     "src": [
      "https://note.com/mogref/n/ne4e51f36591b"
     ]
@@ -35747,7 +35758,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-11-26]",
+    "from": "[..2000-12-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -35763,12 +35774,13 @@
       "r_ou_main_line"
      ]
     ],
-    "why": "공식 南東北路線図(2023-02-01)가 仙山線 색 띠를 山形까지 그림, 공식 노선 목록에도 山形. 전 열차 山形 직통. 법적 끝은 羽前千歳. 2002-11-26 보관된 공식 역 안내 목록이 이 노선에 仙台·山形 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "공식 南東北路線図(2023-02-01)가 仙山線 색 띠를 山形까지 그림, 공식 노선 목록에도 山形. 전 열차 山形 직통. 법적 끝은 羽前千歳. 2000-12-05 보관된 공식 역 안내 목록의 제목이 「仙山線駅名一覧 運行区間 仙台～山形」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260905115342/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=37=1=%E4%BB%99%E5%B1%B1%E7%B7%9A&SearchCategoryCd=6",
      "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf",
      "https://ja.wikipedia.org/w/index.php?title=仙山線&oldid=111463606",
-     "https://web.archive.org/web/20021126041754/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=37&EnsenKu=1&PRVREC=0&PPRVREC=0"
+     "https://web.archive.org/web/20021126041754/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=37&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://web.archive.org/web/20001205032900/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=37&EnsenKu=1"
     ]
    }
   ],
@@ -35799,7 +35811,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-09-06]",
+    "from": "[..2000-06-02]",
     "to": "ongoing",
     "parts": [
      [
@@ -35815,12 +35827,13 @@
       "r_tohoku_main_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 郡山을 넣음. 安積永盛 되돌이 열차 없음. 법적 끝은 安積永盛. 지선 上菅谷–常陸太田는 법적 노선 그대로. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 水戸·郡山 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 郡山을 넣음. 安積永盛 되돌이 열차 없음. 법적 끝은 安積永盛. 지선 上菅谷–常陸太田는 법적 노선 그대로. 2000-06-02 보관된 공식 역 안내의 水郡線 목록(41역)이 郡山에서 끝남. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260721130133/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=36=1=%E6%B0%B4%E9%83%A1%E7%B7%9A(1)&SearchCategoryCd=7",
      "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf",
      "https://ja.wikipedia.org/w/index.php?title=水郡線&oldid=111454451",
-     "https://web.archive.org/web/20020906074946/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=36&EnsenKu=1&PRVREC=0&PPRVREC=0"
+     "https://web.archive.org/web/20020906074946/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=36&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://web.archive.org/web/20000602233839/http://www2.jreast.co.jp:80/estation/EStatin_.asp?CURRENT=40&EnsenCD=36&EnsenKu=1"
     ]
    }
   ],
@@ -35851,7 +35864,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-06-12]",
+    "from": "[..2001-07-15]",
     "to": "ongoing",
     "parts": [
      [
@@ -35867,11 +35880,12 @@
       "r_ou_main_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 弘前을 넣음. 川部 쪽 전 열차가 弘前 직통. 법적 끝은 川部. 2002-06-12 보관된 공식 역 안내 목록이 이 노선에 東能代·弘前 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 弘前을 넣음. 川部 쪽 전 열차가 弘前 직통. 법적 끝은 川部. 2001-07-15 보관된 공식 역 안내 목록의 제목이 「五能線駅名一覧 運行区間 東能代～弘前」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260721131355/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=28=1=%E4%BA%94%E8%83%BD%E7%B7%9A&SearchCategoryCd=7",
      "https://ja.wikipedia.org/w/index.php?title=五能線&oldid=111904549",
-     "https://web.archive.org/web/20020612181340/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=28&EnsenKu=1&PRVREC=0&PPRVREC=0"
+     "https://web.archive.org/web/20020612181340/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=28&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://web.archive.org/web/20010715164327/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=20&EnsenCD=28&EnsenKu=1"
     ]
    }
   ],
@@ -35902,7 +35916,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-06-28]",
+    "from": "[..2001-07-10]",
     "to": "ongoing",
     "parts": [
      [
@@ -35918,12 +35932,13 @@
       "r_kashima_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 佐原을 넣음. 전 열차 佐原 직통. 법적 기점은 香取. 2004-06-28 보관된 공식 시각표 佐原駅 목록에 「鹿島線 鹿島神宮方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. JR 열차는 「いずれも普通列車で鹿島神宮駅まで運行される」(鹿島線 문서 運行形態)라 동쪽 끝은 鹿島神宮. 회사 노선 시각표의 제목도 「鹿島線 佐原－鹿島神宮」.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 佐原을 넣음. 전 열차 佐原 직통. 법적 기점은 香取. 2001-07-10 보관된 공식 역 안내 목록의 제목이 「鹿島線駅名一覧 運行区間 佐原～鹿島サッカースタジアム」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. JR 열차는 「いずれも普通列車で鹿島神宮駅まで運行される」(鹿島線 문서 運行形態)라 동쪽 끝은 鹿島神宮. 회사 노선 시각표의 제목도 「鹿島線 佐原－鹿島神宮」.",
     "src": [
      "https://web.archive.org/web/20260716203721/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=18=1=%E9%B9%BF%E5%B3%B6%E7%B7%9A&SearchCategoryCd=7",
      "https://ja.wikipedia.org/w/index.php?title=鹿島線&oldid=112134700",
      "https://web.archive.org/web/20040628050149/http://www.jreast-timetable.jp:80/timetable/list0764.html",
-     "https://timetables.jreast.co.jp/2701/timetable-v/214d1.html"
+     "https://timetables.jreast.co.jp/2701/timetable-v/214d1.html",
+     "https://web.archive.org/web/20010710145827/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=18&EnsenKu=1"
     ]
    }
   ],
@@ -35955,7 +35970,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-09-06]",
+    "from": "[..2000-10-31]",
     "to": "ongoing",
     "parts": [
      [
@@ -35971,11 +35986,12 @@
       "r_takasaki_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 高崎를 넣음. 위키 「高崎駅を実質的な起終点」. 법적 끝은 倉賀野. 운행은 高麗川에서 남북으로 나뉨. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 八王子·高崎 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 高崎를 넣음. 위키 「高崎駅を実質的な起終点」. 법적 끝은 倉賀野. 운행은 高麗川에서 남북으로 나뉨. 2000-10-31 보관된 공식 역 안내 목록의 제목이 「八高線駅名一覧 運行区間 八王子～高崎」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260721041448/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=57=1=%E5%85%AB%E9%AB%98%E7%B7%9A&SearchCategoryCd=1",
      "https://ja.wikipedia.org/w/index.php?title=八高線&oldid=112232079",
-     "https://web.archive.org/web/20020906074558/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=57&EnsenKu=1&PRVREC=0&PPRVREC=0"
+     "https://web.archive.org/web/20020906074558/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=57&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://web.archive.org/web/20001031063408/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=57&EnsenKu=1"
     ]
    }
   ],
@@ -36006,7 +36022,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-09-06]",
+    "from": "[..2001-01-10]",
     "to": "ongoing",
     "parts": [
      [
@@ -36022,11 +36038,12 @@
       "r_shinetsu_main_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 長岡을 넣음. 宮内 시종착 열차 없음. 법적 끝은 宮内. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 高崎·長岡 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 長岡을 넣음. 宮内 시종착 열차 없음. 법적 끝은 宮内. 2001-01-10 보관된 공식 역 안내 목록의 제목이 「上越線駅名一覧 運行区間 高崎～長岡」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260721125210/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=32=1=%E4%B8%8A%E8%B6%8A%E7%B7%9A&SearchCategoryCd=7",
      "https://ja.wikipedia.org/w/index.php?title=上越線&oldid=112134382",
-     "https://web.archive.org/web/20020906074854/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=32&EnsenKu=1&PRVREC=0&PPRVREC=0"
+     "https://web.archive.org/web/20020906074854/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=32&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://web.archive.org/web/20010110044700/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=32&EnsenKu=1"
     ]
    }
   ],
@@ -37234,7 +37251,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-10-27]",
+    "from": "[..2001-12-23]",
     "to": "ongoing",
     "parts": [
      [
@@ -37250,11 +37267,12 @@
       "r_karatsu_line"
      ]
     ],
-    "why": "공식 시각표의 唐津線 목록이 佐賀부터. 전 열차 佐賀 발착. 법적 기점은 久保田. 2004-10-27 보관된 공식 노선별 역 시각표 목록이 이 노선에 佐賀 역까지 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "공식 시각표의 唐津線 목록이 佐賀부터. 전 열차 佐賀 발착. 법적 기점은 久保田. 2001-12-23 보관된 공식 역별 시각표의 역 목록이 佐賀를 「長崎本線・唐津線」의 역으로 실음(같은 날의 노선별 목록은 久保田까지). 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://www.jrkyushu-timetable.jp/jr-k_time/r_karatu.html",
      "https://ja.wikipedia.org/w/index.php?title=唐津線&oldid=110998636",
-     "https://web.archive.org/web/20041027004203/http://www.jrkyushu-timetable.jp/jr-k_time/r_karatu.html"
+     "https://web.archive.org/web/20041027004203/http://www.jrkyushu-timetable.jp/jr-k_time/r_karatu.html",
+     "https://web.archive.org/web/20011223210314/http://www.jrkyushu.co.jp:80/time/aiueo/sa.html"
     ]
    }
   ],
@@ -37453,7 +37471,7 @@
   "kana_source": "jawiki「高松琴平電気鉄道長尾線」revid 111617801 첫 문장. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1994-06-26..2005-10-31]",
+    "from": "[1994-06-26..2005-03-08]",
     "to": "ongoing",
     "parts": [
      [
@@ -37469,12 +37487,13 @@
       "r_nagao_line"
      ]
     ],
-    "why": "공식 노선도가 長尾線(초록)을 高松築港부터 그림(琴平線 노랑과 나란히). 법적 노선은 瓦町–長尾. 직통 시작은 「1994-06-26 高松築港への直通運転が開始」임. 이 날은 회사 연혁으로도 확인. 시작 [1994-06-26..2005-10-31]: 앞 끝은 高松築港 직통을 시작한 날, 뒤 끝은 회사 시각표 쪽이 高松築港을 長尾線의 역으로 실은 보관본의 날.",
+    "why": "공식 노선도가 長尾線(초록)을 高松築港부터 그림(琴平線 노랑과 나란히). 법적 노선은 瓦町–長尾. 직통 시작은 「1994-06-26 高松築港への直通運転が開始」임. 이 날은 회사 연혁으로도 확인. 시작 [1994-06-26..2005-03-08]: 앞 끝은 高松築港 직통을 시작한 날, 뒤 끝은 회사의 「長尾線 下り」 시각표가 高松築港부터 실은 보관본의 날.",
     "src": [
      "https://www.kotoden.co.jp/publichtm/kotoden/time/image/009.jpg (2026-12-22 열람, 공식 노선도)",
      "https://ja.wikipedia.org/w/index.php?title=高松琴平電気鉄道長尾線&oldid=111617801",
      "https://www.kotoden.co.jp/publichtm/kotoden/100th/about/index.html",
-     "https://web.archive.org/web/20051031012702/http://www.kotoden.co.jp:80/publichtm/kotoden/time/"
+     "https://web.archive.org/web/20051031012702/http://www.kotoden.co.jp:80/publichtm/kotoden/time/",
+     "https://web.archive.org/web/20050308205326/http://www.kotoden.co.jp/publichtm/d-jikoku/nagao-kudari.htm"
     ]
    }
   ],
@@ -37482,7 +37501,7 @@
   "_level": "high",
   "_unverified": [
    "역 번호 기호와 공식 en 표기",
-   "시작 [1994-06-26..2005-10-31] 가운데 정확한 날 모름"
+   "시작 [1994-06-26..2005-03-08] 가운데 정확한 날 모름"
   ],
   "ko_source": "나무위키 「타카마츠코토히라 전기철도 나가오선」 https://namu.wiki/w/%ED%83%80%EC%B9%B4%EB%A7%88%EC%B8%A0%EC%BD%94%ED%86%A0%ED%9E%88%EB%9D%BC%20%EC%A0%84%EA%B8%B0%EC%B2%A0%EB%8F%84%20%EB%82%98%EA%B0%80%EC%98%A4%EC%84%A0 (2026-12-22 열람) 의 줄임꼴. 우리 노선·운영사 이름과 같은 코토덴을 씀",
   "naming": {
@@ -37858,7 +37877,7 @@
   "kana_source": "DB 노선 읽기: 中村線 なかむらせん, 宿毛線 すくもせん",
   "editions": [
    {
-    "from": "[2005-11-01..2025-04-21]",
+    "from": "[2005-11-01..2020-08-12]",
     "to": "ongoing",
     "parts": [
      [
@@ -37874,10 +37893,11 @@
       "r_sukumo_line"
      ]
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「시각표·안내·역 쪽 모두 「中村・宿毛線」 1항목, JR四国 노선도 TK 中村・宿毛線」). 보통열차는 각역 정차. 2025-04-21 보관된 회사 시각표 쪽의 제목이 「中村・宿毛線」. 앞 끝은 宿毛 사고 뒤 다시 열려 이 구간이 지금까지 이어진 2005-11-01. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「시각표·안내·역 쪽 모두 「中村・宿毛線」 1항목, JR四国 노선도 TK 中村・宿毛線」). 보통열차는 각역 정차. 2020-08-12 보관된 회사 영어 시각표 쪽의 제목이 「Timetable for Nakamura-Sukumo line」이고 같은 쪽에 「中村・宿毛線」. 앞 끝은 宿毛 사고 뒤 다시 열려 이 구간이 지금까지 이어진 2005-11-01. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20250421141702/https://www.tosakuro.com/schedules-and-stations",
-     "https://www.tosakuro.com/schedules-and-stations"
+     "https://www.tosakuro.com/schedules-and-stations",
+     "https://web.archive.org/web/20200812033359/https://www.tosakuro.com/timetableroute-en"
     ]
    }
   ],
@@ -38952,7 +38972,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2002-12-01..2013-10-07]",
+    "from": "[2002-12-01..2010-12-19]",
     "to": "ongoing",
     "parts": [
      [
@@ -38968,18 +38988,19 @@
       "r_chiba_urban_monorail_line_2"
      ]
     ],
-    "why": "정식 2号線은 千葉–千城台이나 회사 시각표의 「2号線」이 千葉みなと부터 싣고 열차가 1号線 千葉みなと–千葉를 이어 다님. 시작 [2002-12-01..2013-10-07]: 앞 끝은 1999-03-24부터 끊겼던 직통을 다시 시작한 날(2号線 문서), 뒤 끝은 회사 시각표의 「2号線」이 千葉みなと부터 싣는 보관본의 날. 1995-08-01~1999-03-24에도 직통이 있었으나 그때의 안내를 찾지 못해 정식 노선으로만 둠.",
+    "why": "정식 2号線은 千葉–千城台이나 회사 시각표의 「2号線」이 千葉みなと부터 싣고 열차가 1号線 千葉みなと–千葉를 이어 다님. 시작 [2002-12-01..2010-12-19]: 앞 끝은 1999-03-24부터 끊겼던 직통을 다시 시작한 날(2号線 문서), 뒤 끝은 회사의 역별 시각표 목록(2010-12-04 수정)의 「２号線」이 千葉みなと부터 싣는 보관본의 날. 1995-08-01~1999-03-24에도 직통이 있었으나 그때의 안내를 찾지 못해 정식 노선으로만 둠.",
     "src": [
      "https://chiba-monorail.co.jp/index.php/info-timetable/time-table20260314/",
      "https://web.archive.org/web/20131007002541/http://chiba-monorail.co.jp:80/index.php/info-timetable/time-table/",
-     "https://ja.wikipedia.org/w/index.php?title=千葉都市モノレール2号線&oldid=112125653"
+     "https://ja.wikipedia.org/w/index.php?title=千葉都市モノレール2号線&oldid=112125653",
+     "https://web.archive.org/web/20101219091300/http://www.chiba-monorail.co.jp:80/1_take/line-time.html"
     ]
    }
   ],
   "operator": "千葉都市モノレール",
   "_level": "high",
   "_unverified": [
-   "시작 [2002-12-01..2013-10-07] 가운데 정확한 날 모름"
+   "시작 [2002-12-01..2010-12-19] 가운데 정확한 날 모름"
   ],
   "naming": {
    "step": "2나",
@@ -39004,7 +39025,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1996-03-28..2026-04-15]",
+    "from": "[1996-03-28..2004-11-13]",
     "to": "ongoing",
     "parts": [
      [
@@ -39020,11 +39041,12 @@
       "r_sanda_line"
      ]
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「公園都市線（ウッディタウン中央ゆき・三田ゆき）」). 보통열차는 각역 정차. 2026-04-15 보관된 회사 시각표 목록에 「公園都市線（ウッディタウン中央ゆき・三田ゆき）」. 앞 끝은 ウッディタウン中央이 열린 1996-03-28. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「公園都市線（ウッディタウン中央ゆき・三田ゆき）」). 보통열차는 각역 정차. 2004-11-13 보관된 회사 시각표 목록이 ウッディタウン中央 발착을 「公園都市線は下り三田方面」으로 따로 실음. 앞 끝은 ウッディタウン中央이 열린 1996-03-28. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260414181038/https://www.shintetsu.co.jp/railway/schedule/",
      "https://www.shintetsu.co.jp/railway/schedule/",
-     "https://www.shintetsu.co.jp/railway/timetbl/table/250315/hei_kou.pdf"
+     "https://www.shintetsu.co.jp/railway/timetbl/table/250315/hei_kou.pdf",
+     "https://web.archive.org/web/20041113170539/http://www.shintetsu.co.jp/tetsudou/daiya/time_table/index.html"
     ]
    }
   ],
@@ -39383,7 +39405,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-09-06]",
+    "from": "[..2000-01-16]",
     "to": "ongoing",
     "parts": [
      [
@@ -39399,12 +39421,13 @@
       "r_aterazawa_line"
      ]
     ],
-    "why": "JR東日本 역 시각표 山形駅 목록에 「左沢線」이 있고 회사 노선 목록이 이 노선에 山形을 넣음. 모든 열차가 山形까지 다님. 법적 기점은 北山形. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 山形 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 역 시각표 山形駅 목록에 「左沢線」이 있고 회사 노선 목록이 이 노선에 山形을 넣음. 모든 열차가 山形까지 다님. 법적 기점은 北山形. 2000-01-16 보관된 공식 역 안내의 左沢線 목록(12역)이 山形부터임. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://timetables.jreast.co.jp/timetable/list1600.html",
      "https://web.archive.org/web/20260721134202/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=3=1=%E5%B7%A6%E6%B2%A2%E7%B7%9A&SearchCategoryCd=7",
      "https://web.archive.org/web/20020906075233/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=3&EnsenKu=1&PRVREC=0&PPRVREC=0",
-     "https://ja.wikipedia.org/w/index.php?title=左沢線&oldid=111532459"
+     "https://ja.wikipedia.org/w/index.php?title=左沢線&oldid=111532459",
+     "https://web.archive.org/web/20000116233303/http://www2.jreast.co.jp:80/estation/EStatin_.asp?CURRENT=-1&EnsenCD=3&EnsenKu=1"
     ]
    }
   ],
@@ -39512,7 +39535,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-06-19]",
+    "from": "[..2000-01-26]",
     "to": "ongoing",
     "parts": [
      [
@@ -39528,12 +39551,13 @@
       "r_joban_line"
      ]
     ],
-    "why": "JR東日本 역 시각표 水戸駅 목록에 「水戸線」이 있고 회사 노선 목록이 이 노선에 赤塚·水戸를 넣음. 열차 일부가 水戸까지 이어 다님. 법적 끝은 友部. 2004-06-19 보관된 공식 시각표 水戸駅 목록에 「水戸線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 역 시각표 水戸駅 목록에 「水戸線」이 있고 회사 노선 목록이 이 노선에 赤塚·水戸를 넣음. 열차 일부가 水戸까지 이어 다님. 법적 끝은 友部. 2000-01-26 보관된 공식 역 안내의 水戸線 목록(20역)이 小山에서 水戸까지임. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://timetables.jreast.co.jp/timetable/list1471.html",
      "https://web.archive.org/web/20260818230648/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=62=1=%E6%B0%B4%E6%88%B8%E7%B7%9A&SearchCategoryCd=4",
      "https://web.archive.org/web/20040619000351/http://www.jreast-timetable.jp/timetable/list1471.html",
-     "https://ja.wikipedia.org/w/index.php?title=水戸線&oldid=111741973"
+     "https://ja.wikipedia.org/w/index.php?title=水戸線&oldid=111741973",
+     "https://web.archive.org/web/20000126080609/http://www2.jreast.co.jp:80/estation/EStatin_.asp?CURRENT=-1&EnsenCD=62&EnsenKu=1"
     ]
    }
   ],
@@ -39614,7 +39638,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-09-06]",
+    "from": "[..2001-07-10]",
     "to": "ongoing",
     "parts": [
      [
@@ -39630,12 +39654,13 @@
       "r_itsukaichi_line"
      ]
     ],
-    "why": "JR東日本 노선 목록이 이 노선에 立川–拝島 사이의 역을 넣음. 열차 일부가 立川까지 이어 다님. 법적 기점은 拝島. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 立川부터 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 노선 목록이 이 노선에 立川–拝島 사이의 역을 넣음. 열차 일부가 立川까지 이어 다님. 법적 기점은 拝島. 2001-07-10 보관된 공식 역 안내 목록의 제목이 「五日市線駅名一覧 運行区間 立川～武蔵五日市」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260818230536/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=6=1=%E4%BA%94%E6%97%A5%E5%B8%82%E7%B7%9A&SearchCategoryCd=1",
      "https://timetables.jreast.co.jp/timetable/list0958.html",
      "https://web.archive.org/web/20020906075120/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=6&EnsenKu=1&PRVREC=0&PPRVREC=0",
-     "https://ja.wikipedia.org/w/index.php?title=五日市線&oldid=111995998"
+     "https://ja.wikipedia.org/w/index.php?title=五日市線&oldid=111995998",
+     "https://web.archive.org/web/20010710152809/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=6&EnsenKu=1"
     ]
    }
   ],
@@ -39723,7 +39748,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-06-27]",
+    "from": "2000-12-02",
     "to": "ongoing",
     "parts": [
      [
@@ -39745,19 +39770,19 @@
       "r_keiyo_line"
      ]
     ],
-    "why": "JR東日本 노선 목록이 이 노선에 京葉線의 南船橋·新習志野·海浜幕張까지 넣고, 南船橋駅 목록에 「武蔵野線」이 있음. 두 갈래(東京, 海浜幕張)라 계통도 둘. 법적 끝은 西船橋. 2004-06-27 보관된 공식 시각표 南船橋駅 목록에 「武蔵野線 西船橋・府中本町方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 노선 목록이 이 노선에 京葉線의 南船橋·新習志野·海浜幕張까지 넣고, 南船橋駅 목록에 「武蔵野線」이 있음. 두 갈래(東京, 海浜幕張)라 계통도 둘. 법적 끝은 西船橋. 시작 2000-12-02: 회사 보도자료(2000-09-22) 「武蔵野線から京葉線「海浜幕張駅」へ新たに直通運転を開始！」, 「南船橋行き列車を「海浜幕張」まで延長運転」, 「2000年12月2日（土）にダイヤ改正を実施します」. 그 앞에는 南船橋까지 이어 다녔으나 그때의 안내에서 이 이름으로 실은 첫날을 찾지 못해 정식 노선으로만 둠.",
     "src": [
      "https://web.archive.org/web/20260721050318/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=63=1=%E6%AD%A6%E8%94%B5%E9%87%8E%E7%B7%9A&SearchCategoryCd=4",
      "https://timetables.jreast.co.jp/timetable/list1500.html",
      "https://web.archive.org/web/20040627015540/http://www.jreast-timetable.jp/timetable/list1500.html",
-     "https://ja.wikipedia.org/w/index.php?title=武蔵野線&oldid=111740883"
+     "https://ja.wikipedia.org/w/index.php?title=武蔵野線&oldid=111740883",
+     "https://web.archive.org/web/20141209112829/http://www.jreast.co.jp/press/2000_1/20000906/zairai_01.html",
+     "https://web.archive.org/web/20141209113416/http://www.jreast.co.jp/press/2000_1/20000906/index.html"
     ]
    }
   ],
   "_level": "high",
   "_unverified": [
-   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
-   "2004년의 목록은 南船橋까지만 보임(끝 海浜幕張은 지금 목록)",
    "많은 열차가 南船橋에서 돌아감"
   ],
   "naming": {
@@ -39783,7 +39808,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-06-12]",
+    "from": "[..2001-07-10]",
     "to": "ongoing",
     "parts": [
      [
@@ -39799,12 +39824,13 @@
       "r_shinetsu_main_line"
      ]
     ],
-    "why": "JR東日本 노선 목록이 이 노선에 新潟까지 넣음. 열차 일부가 新潟까지 이어 다님. 법적 끝은 新津. 2002-06-12 보관된 공식 역 안내 목록도 이 노선에 亀田·越後石山·新潟까지 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 노선 목록이 이 노선에 新潟까지 넣음. 열차 일부가 新潟까지 이어 다님. 법적 끝은 新津. 2001-07-10 보관된 공식 역 안내 목록의 제목이 「磐越西線駅名一覧 運行区間 郡山～新潟」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260716191844/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=60=1=%E7%A3%90%E8%B6%8A%E8%A5%BF%E7%B7%9A&SearchCategoryCd=7",
      "https://web.archive.org/web/20020612181630/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=60&EnsenKu=1&PRVREC=0&PPRVREC=0",
      "https://timetables.jreast.co.jp/timetable/list1137.html",
-     "https://ja.wikipedia.org/w/index.php?title=磐越西線&oldid=112233554"
+     "https://ja.wikipedia.org/w/index.php?title=磐越西線&oldid=112233554",
+     "https://web.archive.org/web/20010710153128/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=60&EnsenKu=1"
     ]
    }
   ],
@@ -39995,7 +40021,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-10-27]",
+    "from": "[..2000-06-04]",
     "to": "ongoing",
     "parts": [
      [
@@ -40011,13 +40037,14 @@
       "r_kagoshima_main_line_sendai_kagoshima"
      ]
     ],
-    "why": "JR九州 노선별 역 시각표 목록의 日豊本線이 鹿児島中央까지이고 鹿児島中央駅 목록에 「日豊本線」이 있음. 보통열차가 鹿児島中央까지 이어 다님. 법적 끝은 鹿児島. 2004-10-27 보관된 같은 목록도 鹿児島中央까지. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR九州 노선별 역 시각표 목록의 日豊本線이 鹿児島中央까지이고 鹿児島中央駅 목록에 「日豊本線」이 있음. 보통열차가 鹿児島中央까지 이어 다님. 법적 끝은 鹿児島. 2000-06-04 보관된 공식 노선별 역 목록 「日豊本線」도 西鹿児島(지금 鹿児島中央)까지. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://www.jrkyushu-timetable.jp/jr-k_time/r_nippou.html",
      "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=29007",
      "https://web.archive.org/web/20041027031555/http://www.jrkyushu-timetable.jp:80/jr-k_time/r_nippou.html",
      "https://web.archive.org/web/20041112215935/http://www.jrkyushu-timetable.jp:80/cgi-bin/jr-k_time/tt_dep.cgi?c=29007",
-     "https://ja.wikipedia.org/w/index.php?title=日豊本線&oldid=112252201"
+     "https://ja.wikipedia.org/w/index.php?title=日豊本線&oldid=112252201",
+     "https://web.archive.org/web/20000604113200/http://www.jrkyushu.co.jp:80/time/station/line/nippou.html"
     ]
    }
   ],
@@ -40054,7 +40081,17 @@
     "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=29007"
    ],
    "read": "2026-12-23"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "日豊本線（小倉–西鹿児島）",
+    "ko": "닛포 본선 (고쿠라–니시카고시마)",
+    "en": "Nippo Main Line (Kokura–Nishi-Kagoshima)",
+    "from": "[..2000-06-04]",
+    "to": "2004-03-13",
+    "kana": "にっぽうほんせん"
+   }
+  ]
  },
  {
   "id": "s_nichinan_miyazaki_shibushi",
@@ -40117,7 +40154,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2026-04-24]",
+    "from": "[..2009-05-02]",
     "to": "ongoing",
     "parts": [
      [
@@ -40133,11 +40170,12 @@
       "r_kada_line"
      ]
     ],
-    "why": "회사 누리집의 노선별 역 목록 「加太線」이 和歌山市·紀ノ川부터. 모든 열차가 和歌山市까지 다님. 법적 기점은 紀ノ川. 2026-04-24 보관된 같은 목록도 和歌山市부터(2026-03-02의 것에는 이 목록이 없음). 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사 누리집의 노선별 역 목록 「加太線」이 和歌山市·紀ノ川부터. 모든 열차가 和歌山市까지 다님. 법적 기점은 紀ノ川. 2009-05-02 보관된 회사 역 시각표의 「路線名：加太線」도 和歌山市부터. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://www.nankai.co.jp/traffic/railmap.html",
      "https://web.archive.org/web/20260424120844/https://www.nankai.co.jp/traffic/railmap.html",
-     "https://ja.wikipedia.org/w/index.php?title=南海加太線&oldid=110697328"
+     "https://ja.wikipedia.org/w/index.php?title=南海加太線&oldid=110697328",
+     "https://web.archive.org/web/20090502170758/http://www.nankai.co.jp/traffic/jikoku/kada.html"
     ]
    }
   ],
@@ -40169,7 +40207,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1987-07-25..2019-04-27]",
+    "from": "[1987-07-25..2011-03-22]",
     "to": "ongoing",
     "parts": [
      [
@@ -40185,11 +40223,12 @@
       "r_nishikigawa_seiryu_line"
      ]
     ],
-    "why": "회사 시각표의 제목이 「清流線 下り時刻表 【岩国→錦町】」이고 岩国–川西를 따로 적지 않음. 모든 열차가 岩国까지 다님. 법적 기점은 川西. 시작 [1987-07-25..2019-04-27]: 앞 끝은 회사가 노선을 넘겨받은 날, 뒤 끝은 같은 시각표가 보관된 날. 정확한 날은 모름.",
+    "why": "회사 시각표의 제목이 「清流線 下り時刻表 【岩国→錦町】」이고 岩国–川西를 따로 적지 않음. 모든 열차가 岩国까지 다님. 법적 기점은 川西. 시작 [1987-07-25..2011-03-22]: 앞 끝은 회사가 노선을 넘겨받은 날, 뒤 끝은 회사 시각표 「錦川清流線 下り時刻表（岩国→錦町）」가 보관된 날. 정확한 날은 모름.",
     "src": [
      "https://nishikigawa.com/time-table/",
      "https://web.archive.org/web/20190427201331/http://nishikigawa.com:80/time-table/",
-     "https://ja.wikipedia.org/w/index.php?title=錦川鉄道錦川清流線&oldid=108908369"
+     "https://ja.wikipedia.org/w/index.php?title=錦川鉄道錦川清流線&oldid=108908369",
+     "https://web.archive.org/web/20110322154611/http://nishikigawa.com/timetable.php"
     ]
    }
   ],
@@ -40278,7 +40317,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1970-07-01..2026-07-04]",
+    "from": "[1970-07-01..2002-04-15]",
     "to": "ongoing",
     "parts": [
      [
@@ -40294,11 +40333,12 @@
       "r_tateyama_line"
      ]
     ],
-    "why": "회사 노선별 시각표의 제목이 「立山線下り（電鉄富山→五百石→岩峅寺→立山）」. 거의 모든 열차가 電鉄富山 발착. 법적 기점은 寺田. 시작 [1970-07-01..2026-07-04]: 앞 끝은 立山이 지금 이름이 된 날, 뒤 끝은 이 시각표 쪽이 보관된 날. 정확한 날은 모름.",
+    "why": "회사 노선별 시각표의 제목이 「立山線下り（電鉄富山→五百石→岩峅寺→立山）」. 거의 모든 열차가 電鉄富山 발착. 법적 기점은 寺田. 시작 [1970-07-01..2002-04-15]: 앞 끝은 立山이 지금 이름이 된 날, 뒤 끝은 같은 제목의 시각표가 보관된 날. 정확한 날은 모름.",
     "src": [
      "https://www.chitetsu.co.jp/?page_id=1264&mode=3&daycriterion=1&code=4",
      "https://web.archive.org/web/20260704025814/https://www.chitetsu.co.jp/?page_id=1264&mode=3&daycriterion=1&code=4",
-     "https://ja.wikipedia.org/w/index.php?title=富山地方鉄道立山線&oldid=110229035"
+     "https://ja.wikipedia.org/w/index.php?title=富山地方鉄道立山線&oldid=110229035",
+     "https://web.archive.org/web/20020415005827/http://www.chitetsu.co.jp/train/timetable/senbetu/tateyamasen_dn_f.html"
     ]
    }
   ],
@@ -40580,6 +40620,59 @@
    "src": [
     "https://eki.kintetsu.co.jp/norikae/T5?USR=PC&slCode=350-3&d=1&dw=0",
     "https://eki.kintetsu.co.jp/norikae/T5?USR=PC&slCode=350-4&d=1&dw=0"
+   ],
+   "read": "2026-12-24"
+  }
+ },
+ {
+  "id": "s_keisei_main_ueno_higashi_narita",
+  "ja": "京成本線（京成上野–東成田）",
+  "ko": "케이세이 본선 (케이세이우에노–히가시나리타)",
+  "en": "Keisei Main Line (Keisei-Ueno–Higashi-Narita)",
+  "kana": "けいせいほんせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[1991-03-19..2019-11-04]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "京成本線",
+      "京成上野",
+      "京成成田",
+      "r_keisei_main_line"
+     ],
+     [
+      "東成田線",
+      "京成成田",
+      "東成田",
+      "r_higashi_narita_line"
+     ]
+    ],
+    "why": "정식 京成本線은 京成上野–成田空港이나 회사 시각표의 노선 목록이 東成田를 「京成本線」의 역으로 싣고 東成田線이라는 항목이 없으며, 東成田駅 시각표의 제목도 「京成本線」임. 열차가 東成田線 위를 이어 다니고 京成上野까지 가는 보통열차도 있음(평일 6:11 등). 노선·역 안내의 역 목록 제목은 「京成本線・東成田線・成田スカイアクセス線」으로 이름 3개를 나란히 적은 것이라 근거로 쓰지 않음. 정식 노선의 끝 成田空港까지는 노선 자체로 보임. 시작 [1991-03-19..2019-11-04]: 앞 끝은 成田空港이 새 역으로 옮겨 이 구간이 東成田線이 된 날, 뒤 끝은 東成田駅 시각표의 제목이 「京成本線」인 가장 이른 보관본의 날. 정확한 날은 모름. 각역 정차.",
+    "src": [
+     "https://keisei.ekitan.com/search/timetable",
+     "https://keisei.ekitan.com/search/timetable/station/254-40/d1?dw=0",
+     "https://web.archive.org/web/20191104155049/http://keisei.ekitan.com/norikae/pc/T5?uid=32748&dir=3&path=2019110421503731&USR=PC&pFlg=1&dw=0&slCode=254-40&d=1",
+     "https://ja.wikipedia.org/w/index.php?title=京成東成田線&oldid=111310004"
+    ]
+   }
+  ],
+  "operator": "京成電鉄",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "회사 시각표의 노선 목록과 역 시각표의 노선 제목",
+   "printed": "京成本線",
+   "src": [
+    "https://keisei.ekitan.com/search/timetable",
+    "https://keisei.ekitan.com/search/timetable/station/254-40/d1?dw=0"
    ],
    "read": "2026-12-24"
   }
