@@ -54,6 +54,32 @@ void main() {
                   seam: journey.seamAt(i)),
       ];
 
+  /// 찾기의 비용이 센 환승 수. 같은 노선의 계통 바꿈이 없는 길이면 구조 환승 수와 같아야 한다.
+  int charged(Journey journey) =>
+      (journey.cost - [for (final edges in journey.edges) for (final edge in edges) network.edges[edge]!.meters].fold(0, (s, m) => s + m)) ~/ 3000;
+
+  test('운행계통의 이음은 그 열차가 다니는 쪽에서만 환승이 아니다: 찾기의 비용과 경계 판정이 같다', () {
+    for (final (from, to, transfers) in const [
+      ('n_kawasaki', 'n_machida_yokohama', 1), // 東神奈川: 横浜線은 横浜 쪽으로만 간다
+      ('n_hodogaya', 'n_sakuragicho', 1), // 横浜: 根岸線은 東神奈川 쪽으로만 간다
+      ('n_shinagawa', 'n_nishi_oi', null), // 大崎를 돌지 않는다
+      ('n_harajuku', 'n_sendagaya', 1), // 代々木: 緩行線은 新宿 쪽으로만 간다
+      ('n_toro_tohoku_main', 'n_miyahara', 1), // 大宮: 高崎線은 上野 쪽으로만 간다. 小山에서 熊谷로 갈 때 지나는 자리다
+      ('n_higashi_kanagawa', 'n_sakuragicho', 0),
+      ('n_yokohama', 'n_oguchi', 0),
+      ('n_kamakura', 'n_omiya', 0),
+    ]) {
+      final journey = first(find(from, to));
+      final counted = rankingTransfers(network, journey);
+      if (transfers != null) expect(counted, transfers, reason: '$from→$to ${routes(journey)}');
+      final sameLine = [
+        for (var i = 1; i < journey.legs.length; i++)
+          if (journey.legs[i].lineId == journey.legs[i - 1].lineId) i,
+      ].length;
+      expect(charged(journey), inInclusiveRange(counted, counted + sameLine), reason: '$from→$to ${routes(journey)}');
+    }
+  }, skip: skip);
+
   test('新宿→東京: 丸ノ内線이 첫 후보, 山手→中央→東北(中央快速) 후보', () {
     final found = find('n_shinjuku', 'n_tokyo');
     expect(lines(first(found)), ['l_marunouchi_line'], reason: describe(found));

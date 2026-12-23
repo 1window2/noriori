@@ -207,16 +207,16 @@ BoundaryKind judgeTrack(
 }
 
 /// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 본다. 그날 다녔는지 확실한 계통이 있으면 확실, 범위 날짜에 걸친 판뿐이면 아마다.
-/// 구간이 계통의 부분이 놓인 쪽에서 들어오고 나가야 한다: 横浜線 열차는 横浜 쪽으로만 이어 다녀, 川崎에서 東神奈川로 온 사람은 갈아탄다.
+/// 구간이 계통의 부분이 놓인 쪽([serviceSide])에서 들어오고 나가야 한다.
 Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
   var best = Sure.no;
   late final beforeA = _path(net, a, day);
   late final afterB = _path(net, b, day);
   bool covers(NetServicePart part, List<String> path, String next) {
-    // 고리 부분은 어느 쪽으로도 돈다. 그날 펼치지 못한 구간·부분은 쪽을 말하지 못하므로 막지 않는다
-    if (part.from == part.to || path.length <= 2 && !_adjacent(net, part.routeId, path, day)) return true;
-    final nodes = RouteResolver(net).record(part.routeId, part.from, part.to, date: day).nodes;
-    return nodes.length < 2 || nodes.contains(next);
+    // 그날 펼치지 못한 구간은 쪽을 말하지 못하므로 막지 않는다
+    if (path.length <= 2 && !_adjacent(net, part.routeId, path, day)) return true;
+    final side = serviceSide(net, part, day);
+    return side == null || side.contains(next);
   }
 
   for (final service in net.data.services) {
@@ -243,6 +243,15 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     best = Sure.maybe;
   }
   return best;
+}
+
+/// 운행 계통의 부분 [part]가 그날 지나는 노드. 그 계통의 열차는 부분의 끝에서 이 안의 이웃 노드 쪽으로만 다닌다: 横浜線 열차는 東神奈川에서
+/// 横浜 쪽으로만 이어 다녀, 川崎에서 東神奈川로 온 사람은 갈아탄다. 고리 부분이거나 그날 펼치지 못하면 쪽을 말하지 못해 null이고, 어느 쪽도
+/// 막지 않는다. 경계 판정과 길찾기의 그날 망이 모두 이것으로 쪽을 본다.
+Set<String>? serviceSide(Network net, NetServicePart part, DateSpan? day) {
+  if (part.from == part.to) return null;
+  final nodes = RouteResolver(net).record(part.routeId, part.from, part.to, date: day).nodes;
+  return nodes.length < 2 ? null : nodes.toSet();
 }
 
 /// 두 끝뿐인 길이 정말 이웃한 두 역인가(펼치지 못해 두 끝만 남은 것과 가름).

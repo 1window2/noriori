@@ -103,6 +103,32 @@ void main() {
     });
   });
 
+  group('운행계통 이음의 쪽', () {
+    // 계통 s는 a→m→z다. m에서 c 쪽, w 쪽으로는 그 계통의 열차가 없다
+    final network = _net([
+      _r('x', 'lx', ['a', 'm', 'c'], [5000, 5000]),
+      _r('y', 'ly', ['w', 'm', 'z'], [5000, 5000]),
+    ], services: [
+      _service('s', [('x', 'a', 'm'), ('y', 'm', 'z')]),
+    ]);
+    Journey go(String from, String to) => findJourney(network, from, to, date: day, today: _today)!;
+
+    test('계통이 놓인 쪽에서 와서 놓인 쪽으로 나갈 때만 환승이 아니다. 두 방향이 같다', () {
+      for (final (from, to, joined) in const [
+        ('a', 'z', true),
+        ('z', 'a', true),
+        ('c', 'z', false),
+        ('z', 'c', false),
+        ('a', 'w', false),
+        ('w', 'a', false),
+      ]) {
+        final journey = go(from, to);
+        expect(journey.cost, joined ? 10000 : 13000, reason: '$from→$to');
+        expect(rankingTransfers(network, journey), joined ? 0 : 1, reason: '$from→$to 경계 판정도 같다');
+      }
+    });
+  });
+
   group('칸 빼기·거르기 (§1.1·§1.4)', () {
     // 첫 후보 r1(a→c) + r2(c→d). r3은 c→d만 조금 다른 근소한 변형, r4는 a→c를 아주 다르게 간다
     Network spread() => _net([
