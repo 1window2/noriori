@@ -221,6 +221,10 @@ def judge(c):
     if k=='svhue':return [h for h,a_,b_ in m.execute('select hex,valid_from_lo,valid_to_hi from service_hue where service_id=?',(c['service'],)) if a_<=c['day']<b_]==([c['hex']] if c['hex'] else [])
     # 운행 계통이 그날(day) 전 구간에 다는 기호(service_mark). code가 null이면 줄이 없음
     if k=='svmark':return [h for h,a_,b_ in m.execute('select code,valid_from_lo,valid_to_hi from service_mark where service_id=? and route_id is null',(c['service'],)) if a_<=c['day']<b_]==([c['code']] if c['code'] else [])
+    # 계통의 이웃한 두 노드 사이가 그날(day) 받는 노선 색(line_hue)
+    if k=='celhue':
+        q_=dict(m.execute('select node_id,seq from route_stop where route_id=?',(c['route'],)));i_=sorted((q_[c['from']],q_[c['to']]))
+        return {h for a_,b_,f_,u_,h in m.execute('select from_node,to_node,valid_from_lo,valid_to_hi,hex from line_hue where route_id=?',(c['route'],)) if f_<=c['day']<u_ and min(q_[a_],q_[b_])<=i_[0] and i_[1]<=max(q_[a_],q_[b_])}=={c['hex']}
     if k=='nogroup':return not(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']))
     # 12회차(2026-11-18): archname 열람 전용 행(역·노선)의 그 언어 이름 {aid, lang, text}, closeby 그 계통 정차 기간의 폐지 늦은 끝이 그날 이전 {route, node, by}
     if k=='archname':return any(r[0]==c['lang'] and r[1]==c['text'] for r in NM['archive',c['aid']])
