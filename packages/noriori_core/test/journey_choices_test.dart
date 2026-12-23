@@ -157,6 +157,15 @@ void main() {
     expect(all.single.journey.edges, [['x_0'], ['y_1']]);
   });
 
+  test('한 계통 안에서 다른 칸으로 가도 저장하는 구간이 같으면 한 후보다', () {
+    // 계통 r은 b에서 z로 바로 가는 칸과 k를 도는 칸을 다 가진다. 기록은 「r b→z」 하나다
+    final network = _net([
+      _r('p', 'lp', ['a', 'b'], [10000]),
+      _r('r', 'lr', ['x', 'b', 'z', 'k', 'b'], [5000, 10000, 6000, 6000]),
+    ]);
+    expect([for (final choice in choices(network, 'a', 'z', date: day).all) choice.journey.edges], [[['p_0'], ['r_1']]]);
+  });
+
   test('운행계통 이음으로 가장 싼 길도 같은 역을 두 번 지나면 후보가 아니다', () {
     // 한 열차가 x, y, w를 이어 m을 두 번 지난다. m에서 갈아타면 3 km, 그 열차를 타고 c를 돌면 2 km다
     final network = _net([
