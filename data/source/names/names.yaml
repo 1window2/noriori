@@ -51029,9 +51029,9 @@
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "ja", "text": "荒手車庫前", "source": "wikipedia", "valid_from": "1971-10-XX", "valid_to": "1979-11-01", "kana": "あらてしゃこまえ", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "ko", "text": "아라테샤코마에", "source": "rule", "valid_from": "1971-10-XX", "valid_to": "1979-11-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "en", "text": "Arate-shako-mae", "source": "rule", "valid_from": "1971-10-XX", "valid_to": "1979-11-01"}
-- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ja", "text": "井ノ口", "source": "hand", "valid_to": "[1965-03-07..2026-11-20]", "kana": "いのくち", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ko", "text": "이노쿠치", "source": "rule", "valid_to": "[1965-03-07..2026-11-20]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "en", "text": "Inokuchi", "source": "rule", "valid_to": "[1965-03-07..2026-11-20]"}
+- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ja", "text": "井ノ口", "source": "hand", "valid_to": "[1965-03-07..1998-09-01]", "kana": "いのくち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ko", "text": "이노쿠치", "source": "rule", "valid_to": "[1965-03-07..1998-09-01]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "en", "text": "Inokuchi", "source": "rule", "valid_to": "[1965-03-07..1998-09-01]"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ja", "text": "鈴峯女専前", "source": "hand", "valid_to": "[1950-04-01..1950-06-01]", "kana": "すずがみねじょせんまえ", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ko", "text": "스즈가미네조센마에", "source": "rule", "valid_to": "[1950-04-01..1950-06-01]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "en", "text": "Suzugaminejosen-mae", "source": "rule", "valid_to": "[1950-04-01..1950-06-01]"}

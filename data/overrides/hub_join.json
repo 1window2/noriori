@@ -358,6 +358,13 @@
 
 {
 "node": "n_onoe",
+"with": "n_onoenomatsu_old",
+"group": false,
+"conf": "중간",
+"why": "尾上(高砂線)–尾上の松(山陽電気鉄道本線의 1965-07-23까지의 자리). 근거: 『兵庫県治一斑』 第28回 播丹鉄道 尾上 「兵庫姫路電車尾上の松驛に接續」 https://dl.ndl.go.jp/pid/1452435/1/126 (그림을 직접 봄) ; 『大阪府年鑑』 1957~1959년 세 판의 山陽電鉄 接続駅 「尾上、高砂北口(旅客)」(검색 발췌) https://dl.ndl.go.jp/pid/2987537 https://dl.ndl.go.jp/pid/3002657 https://dl.ndl.go.jp/pid/2987538 ; 『山陽電気鉄道65年史』 「国有鉄道との連絡運輸のうち、兵庫駅、尾上駅、高砂北口駅経由となるもの」(검색 발췌) https://dl.ndl.go.jp/pid/11950543 . 옮긴 뒤의 자리도 환승(尾上–尾上の松 행) (환승 쌍 대조 2026-12-24)"
+},
+{
+"node": "n_onoe",
 "with": "n_onoenomatsu",
 "group": false,
 "conf": "중간",
