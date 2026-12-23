@@ -180,15 +180,17 @@ Journey? _trunkOf(Network network, String from, String to, Journey first, DateSp
 /// [shinkansenBoardMinutes]. 기본 후보 비교 문턱에 쓴다.
 double estimatedMinutes(Network network, Journey journey) {
   final shinkansen = network.data.shinkansenLines;
-  var minutes = 0.0;
+  // 속도마다 거리를 모아 한 번에 나눈다: 같은 거리를 같은 속도로 가는 두 길은 구간이 어떻게 나뉘어도 값이 똑같다
+  final metersAt = SplayTreeMap<int, int>();
   var boards = 0;
   var walked = 0;
   for (final (i, leg) in journey.legs.indexed) {
     final fast = shinkansen.contains(leg.lineId);
     if (i > 0) walked += network.walkMinutes(journey.legs[i - 1].to, leg.from) ?? 0;
     if (fast && (i == 0 || !shinkansen.contains(journey.legs[i - 1].lineId))) boards++;
-    minutes += leg.meters / 1000 / _kmhOf(network, leg.lineId) * 60;
+    metersAt.update(_kmhOf(network, leg.lineId), (meters) => meters + leg.meters, ifAbsent: () => leg.meters);
   }
+  final minutes = metersAt.entries.fold(0.0, (sum, at) => sum + at.value / 1000 / at.key * 60);
   return minutes + rankingTransfers(network, journey) * transferMinutes + walked + boards * shinkansenBoardMinutes;
 }
 

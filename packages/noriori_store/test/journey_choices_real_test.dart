@@ -162,6 +162,16 @@ void main() {
     return found;
   }
 
+  /// 환승도 거리도 나을 것 없이 늦기만 한 1번. 타지 않던 新幹線을 타는 후보는 100 km·30분 규칙이 따로 본다.
+  bool beaten(JourneyChoices found) => all(found).skip(1).any((other) {
+        final top = found.preferred!;
+        bool fast(Journey journey) => journey.legs.any((leg) => network.data.shinkansenLines.contains(leg.lineId));
+        return other.meters <= top.meters &&
+            rankingTransfers(network, other) <= rankingTransfers(network, top) &&
+            estimatedMinutes(network, other) < estimatedMinutes(network, top) &&
+            (fast(top) || !fast(other));
+      });
+
   test('1번은 같은 역을 두 번 지나지 않고, 저장하면 같은 기록이 되는 후보는 하나다', () {
     for (final (from, to) in const [
       // 大阪과 福島 사이를 되짚던 길
@@ -178,6 +188,22 @@ void main() {
     ]) {
       sound(from, to);
     }
+  }, skip: skip);
+
+  test('환승도 거리도 나을 것 없이 늦기만 한 길은 1번이 아니다', () {
+    for (final (from, to) in const [
+      ('n_kikukawa', 'n_nishi_nippori'), // 岩本町⇢秋葉原
+      ('n_omijingumae', 'n_nijo'), // 京阪大津京⇢大津京
+      ('n_asahimachi_3_chome', 'n_nunoshida'), // 旭駅前通⇢旭
+      ('n_nijo', 'n_uneno'), // 川西池田⇢川西能勢口
+    ]) {
+      expect(beaten(sound(from, to)), isFalse, reason: '$from→$to');
+    }
+  }, skip: skip);
+
+  test('추정 시간이 같은 길로는 1번을 바꾸지 않는다: 三毛門→居能의 西小倉와 옛 小倉', () {
+    final found = planJourneyDefault(network, 'n_mikekado', 'n_ino_onoda', today: today).preferred as Journey;
+    expect(found.legs.first.to, 'n_nishi_kokura');
   }, skip: skip);
 
   test('아무 두 역이나: 가까운 역끼리 300쌍', () {
@@ -205,7 +231,7 @@ void main() {
       }
       if (network.sameStation(from, to) || !at.contains(to)) continue;
       seen++;
-      sound(from, to);
+      expect(beaten(sound(from, to)), isFalse, reason: '$from→$to');
     }
   }, skip: skip, timeout: const Timeout(Duration(minutes: 3)));
 

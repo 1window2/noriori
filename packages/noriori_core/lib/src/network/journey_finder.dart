@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
@@ -351,11 +353,13 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 환승」이다. 켜면 그 역에서 내리거나
 /// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 환승으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
-/// 가장 싼 길보다 추정 시간([estimatedMinutes])도 구조 환승도 나쁘지 않은 길([_asGood])을 두 곳에서 더 찾는다. 바꿀 때는 모두 한 문([_Lead.offer])을
+/// 가장 싼 길보다 추정 시간([estimatedMinutes])도 구조 환승도 나쁘지 않은 길([_asGood])을 세 곳에서 더 찾는다. 바꿀 때는 모두 한 문([_Lead.offer])을
 /// 지나므로 같은 역을 두 번 지나는 길은 1번이 되지 않는다. 밀린 길은 다른 후보로 고를 길에 넣는다([_planFirst]).
 /// - 다른 역까지 걸어서 갈아타면 걷지 않는 길([_dryInstead])
 /// - 환승이 남아 있으면 운행계통 이음에 환승 무게를 두지 않은 가장 싼 길. 둘 가운데 하나는 더 나아야 한다. 이음은 타고 가는 한 열차라 경계마다
 ///   3 km를 더하면 짧은 환승 길이 직통을 밀어낸다(千葉→新宿)
+/// - 거리도 환승도 못하지 않으면서 더 빠른 길(菊川→西日暮里는 岩本町에서 秋葉原까지 걷는 길). 환승 한 번을 3 km로 치는 비용은 환승의
+///   시간보다 가벼워, 이런 길을 두고 갈아타기 많은 길을 고를 때가 있다. 新幹線을 새로 타는 길은 아래의 줄기 규칙만 올린다
 ///
 /// 도보환승([TransferKind.walk])이 든 길은 그날 그것 없이 갈 수 있으면 1번이 아니다. 정기권이나 특별한 표로만 이어지는 두 역이라 대개는 운임을 다시
 /// 낸다. 시간과 환승 수를 견주지 않고, 그 쌍이 없는 것처럼 찾은 답이 1번이다. 간접환승만 든 길은 위의 견줌을 그대로 따른다.
@@ -449,6 +453,14 @@ _First _settle(Network network, String from, String to, {DateSpan? date, require
         take((_walks(network, through) ? _dryInstead(network, through, ask, search) : null) ?? through);
       }
     }
+    // 구조 환승도 거리도 나을 것 없이 늦기만 한 길은 1번에 서지 않는다. 新幹線을 새로 타는 길은 여기서 보지 않는다: 거리와 단축을 보는 줄기
+    // 규칙([_Pick.prefers])만 1번으로 올린다
+    final beating = ask.copy(
+        kind: _CostKind.timed, within: _within(network, lead.now, real: true), shinkansen: _ridesShinkansen(network, lead.now));
+    final beats = _once(network, beating, search);
+    if (beats != null && _beats(network, beats, lead.now)) {
+      take((_walks(network, beats) ? _dryInstead(network, beats, ask, search) : null) ?? beats);
+    }
     return (result: lead.now, pushed: lead.pushed);
   }
   if (found is JourneyMiss && ask.via.isNotEmpty) {
@@ -476,11 +488,21 @@ Journey? _dryInstead(Network network, Journey walk, _Ask ask, _Found? Function(_
 bool _asGood(Network network, Journey a, Journey b) =>
     estimatedMinutes(network, a) <= estimatedMinutes(network, b) && rankingTransfers(network, a) <= rankingTransfers(network, b);
 
-/// [journey]보다 늦지 않고 환승이 많지 않은 길의 상한.
-_Within _within(Network network, Journey journey) => (
+/// [a]가 구조 환승·거리에서 [b]에 지지 않고 추정 시간이 짧다. 찾기의 무게는 앉은 채 지나는 이음매처럼 추정 시간과 다르게 세는
+/// 자리가 있어, 상한 안에서 찾은 길도 다시 본다.
+bool _beats(Network network, Journey a, Journey b) =>
+    a.meters <= b.meters &&
+    rankingTransfers(network, a) <= rankingTransfers(network, b) &&
+    estimatedMinutes(network, a) < estimatedMinutes(network, b);
+
+/// [journey]보다 늦지 않고 환승이 많지 않은 길의 상한. [real]이면 더 멀지도 않다.
+_Within _within(Network network, Journey journey, {bool real = false}) => (
       transfers: rankingTransfers(network, journey),
       meters: (estimatedMinutes(network, journey) * railKmh * 1000 / 60).ceil(),
+      real: real ? journey.meters : null,
     );
+
+bool _ridesShinkansen(Network network, Journey journey) => journey.legs.any((leg) => network.data.shinkansenLines.contains(leg.lineId));
 
 /// 다른 역까지 걸어서 갈아타는 자리가 있다. 지도가 한 환승역으로 그리는 두 역은 걷는 것이 아니다.
 bool _walks(Network network, Journey journey) => _transfersOf(network, journey).any((kind) => kind != TransferKind.direct);
@@ -987,8 +1009,8 @@ enum _CostKind {
   timed,
 }
 
-/// 구조 환승과, 추정 시간을 바꾼 재래선 거리.
-typedef _Within = ({int transfers, int meters});
+/// 구조 환승, 추정 시간을 바꾼 재래선 거리, 실제 거리(없으면 보지 않음).
+typedef _Within = ({int transfers, int meters, int? real});
 
 /// 칸 하나를 [to] 노드 쪽으로 지나는 것.
 typedef _Way = ({String edge, String to});
@@ -1004,6 +1026,7 @@ final class _Ask {
     this.cap,
     this.only,
     this.walk = const {..._joinedWalks, TransferKind.walk},
+    this.shinkansen = true,
     this.within,
     this.met,
   });
@@ -1016,7 +1039,7 @@ final class _Ask {
           viaChange: [for (var i = 0; i < via.length; i++) i < viaChange.length && viaChange[i]],
         );
 
-  _Ask copy({_CostKind? kind, Set<String>? banned, Set<_Way>? bannedWays, int? cap, Set<String>? only, Set<TransferKind>? walk, _Within? within, _Met? met}) => _Ask(
+  _Ask copy({_CostKind? kind, Set<String>? banned, Set<_Way>? bannedWays, int? cap, Set<String>? only, Set<TransferKind>? walk, bool? shinkansen, _Within? within, _Met? met}) => _Ask(
         kind: kind ?? this.kind,
         banned: banned ?? this.banned,
         bannedWays: bannedWays ?? this.bannedWays,
@@ -1025,6 +1048,7 @@ final class _Ask {
         cap: cap ?? this.cap,
         only: only ?? this.only,
         walk: walk ?? this.walk,
+        shinkansen: shinkansen ?? this.shinkansen,
         within: within ?? this.within,
         met: met,
       );
@@ -1052,6 +1076,9 @@ final class _Ask {
 
   /// 다른 역까지 걸어서 갈아탈 수 있는 쌍의 갈래. 비면 걷지 않는다.
   final Set<TransferKind> walk;
+
+  /// 新幹線 칸을 탄다.
+  final bool shinkansen;
 
   /// [_CostKind.timed]의 상한. 넘는 길은 찾지 않는다.
   final _Within? within;
@@ -1110,7 +1137,7 @@ _Found? _search(
   final banned = ask.banned;
   final bannedWays = ask.bannedWays;
   bool blocked(String edge, _Seat to) =>
-      banned.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
+      (!ask.shinkansen && shink(to)) || banned.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
   final via = ask.via;
   final viaChange = ask.viaChange;
   final cap = kind == _CostKind.trunk ? ask.cap : null;
@@ -1168,7 +1195,7 @@ _Found? _search(
       // 新幹線 줄기 뿌리는 상한을 넘는 라벨을 만들지 않는다. 같은 상태를 상한 안의 다음 라벨이 차지한다 (H1)
       if (cap != null && tally.alt > cap) return;
       final changes = within != null && change ? step.changes + 1 : step.changes;
-      if (within != null && (changes > within.transfers || tally.weighted > within.meters)) return;
+      if (within != null && (changes > within.transfers || tally.weighted > within.meters || tally.real > (within.real ?? tally.real))) return;
       final at = state(to, fresh, layer, changes);
       final cost = _costOf(kind, tally);
       if (!_better(cost, best[at])) return;

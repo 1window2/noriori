@@ -322,6 +322,42 @@ void main() {
       expect(order(network), [walked.join(' '), 'a-jr-b b-n-c c-o-z']);
     });
 
+    group('싸지만 환승도 거리도 못하고 늦은 길은 1번이 아니다', () {
+      // 가장 싼 길은 15 km·환승 2번·38분이다. 환승 한 번을 3 km로 쳐서, 걷기 5분(4.2 km)이 드는 길보다 싸다
+      final cheap = [
+        _r('p', 'lp', ['a', 'c'], [5000]),
+        _r('q', 'lq', ['c', 'd'], [5000]),
+        _r('r', 'lr', ['d', 'z'], [5000]),
+      ];
+      const kept = 'a-p-c c-q-d d-r-z';
+      Network against(int near, int far, {int walk = 400}) => _net([
+            ...cheap,
+            _r('jr', 'ljr', ['a', 'x'], [near]),
+            _r('me', 'lme', ['y', 'z'], [far]),
+          ], walks: [NetWalk(from: 'x', to: 'y', meters: walk, period: _always)]);
+
+      test('더 멀지 않고 환승이 많지 않은 길이 빠르면 얼마나 빠르든 그 길이 1번이고, 밀린 길은 목록에 남는다', () {
+        // 14 km·환승 1번·31.8분, 15 km·환승 1번·37분
+        expect(order(against(5000, 9000)), [walked.join(' '), kept]);
+        expect(order(against(6000, 9000, walk: 720)), [walked.join(' '), kept]);
+      });
+
+      test('추정 시간이 같거나 더 먼 길로는 바꾸지 않는다', () {
+        // 15 km·38분, 15.5 km·32.6분
+        expect(order(against(6000, 9000, walk: 800)).first, kept);
+        expect(order(against(6500, 9000, walk: 320)).first, kept);
+      });
+
+      test('100 km가 안 되면 나란한 新幹線이 빨라도 1번은 그대로다', () {
+        final network = _net([
+          _r('p', 'lp', ['a', 'c'], [5000]),
+          _r('q', 'lq', ['c', 'z'], [60000]),
+          _r('sh', 'lsh', ['c', 'z'], [60000]),
+        ], shinkansen: {'lsh'});
+        expect(order(network).first, 'a-p-c c-q-z');
+      });
+    });
+
     test('걷지 않으면 길이 없을 때는 늦어도 1번이다. 경유역이 걷는 길에만 있을 때도 같다', () {
       final network = _net([jr, metro, _r('w', 'lw', ['a', 'z'], [21000])], walks: [xy]);
       expect(order(network, via: ['m']).first, isNot('a-w-z'));
