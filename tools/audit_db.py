@@ -4012,7 +4012,7 @@ for s_,a_,b_,h_ in m.execute('select service_id,valid_from_lo,valid_to_hi,hex fr
 put('K280b 노선·계통의 색을 받치는 그날의 사실이나 회사 색 줄이 없음',rows,30)
 put('K280c 회사 색이 있는데 회색',rows_n,30)
 put('K280d 노선 색의 줄이 비거나 겹치거나, 같은 자리에 색이 둘 남아 뒤 단계도 정하지 못함',_tb280.unruled(),30)
-rows=[(f_,x_) for f_ in ('color_rule.py','color_table.py') for x_ in re.findall(r"[lrns]_[a-z0-9]+_[a-z0-9_]+(?=['\"])|['\"]#?[0-9A-F]{6}['\"]",open(os.path.join(ROOT,'tools',f_),encoding='utf-8').read())]
+rows=[(f_,x_) for f_ in _c251.CODE for x_ in _c251.literals(open(os.path.join(ROOT,'tools',f_),encoding='utf-8').read())]
 put('K280e 색을 셈하는 코드에 노선 ID나 색 값이 있음(예외는 사실 줄로 적을 것)',rows,30)
 # 기호 그림의 색은 그림 파일에서 읽는다(손으로 적은 색 칸은 없다). 확실도가 낮거나 운영사 자료가 아닌 그림은 회사 자료로 치지 않는다
 _pv280=_em254.vectors();_ec280={i_:_em254.main_color(_pv280[v_]) for i_,x_ in _by254.items() if (v_:=_em254.effective(x_,_pl254)['vector']) in _pv280}

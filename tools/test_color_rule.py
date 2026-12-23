@@ -90,6 +90,11 @@ eq([past(listed,[mark(),mark('M')]),past(listed,[mark(h=None)]),past(listed,[mar
 eq([past(listed+[fact('shared',BLUE)],[mark(),mark('M'),mark('N',GREEN)]),past(listed+[fact('line',GREEN)],[mark()])],[[],[]],'shared 줄이나 회사 자료의 노선 색이 있으면 묻지 않음')
 eq(past([fact('line',RED,who='list',valid_to='2016-XX-XX')],[mark(f='2016-03-26')]),[],'끝난 해만 아는 옛 색은 그해에 기호와 겹쳐도 아님')
 eq([colors.neutral(x) for x in ('231F20','FFFFFF','8A8A90','2C554A')],[True,True,True,False],'무채색')
+# 색을 셈하는 코드에 적힌 ID와 색 값(감사 K280e)
+for x in ("'n_tokyo'",'"l_yamanote"',"'l_tokaido_main_line'",'r_a','s_x1',"o_jr_east","'#e60012'","'#E60012'","'e60012'",'"E60012"','#e60012',"'#fff'",'0xe60012','0xFFE60012'):eq(len(colors.literals(f'if q=={x}:pass')),1,'코드에 적힌 ID나 색 '+x)
+for x in ("q.color.lstrip('#')","'line_name'","f'{r_[0]}'","'9999-12-31'","'operator'",'_own_days','last_operator(r,i)'):eq(colors.literals(x),[],'ID도 색도 아닌 글 '+x)
+HERE=os.path.dirname(os.path.abspath(__file__))
+for f in colors.CODE:eq(colors.literals(open(os.path.join(HERE,f),encoding='utf-8').read()),[],f'{f}에 적힌 ID나 색')
 import emblems
 svg=lambda s:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';box=lambda n,c:f'<rect x="0" y="0" width="{n}" height="{n}" fill="#{c}"/>'
 eq([emblems.main_color(svg(box(100,'FFFFFF')+box(80,BLUE)+box(20,RED))),emblems.main_color(svg(box(90,'231F20')))],[BLUE,None],'그림에서 가장 넓은 색')

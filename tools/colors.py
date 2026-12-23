@@ -27,6 +27,12 @@ FF6347 FF69B4 FF7F50 FF8C00 FFA07A FFA500 FFB6C1 FFC0CB FFD700 FFDAB9 FFDEAD FFE
 FFF0F5 FFF5EE FFF8DC FFFACD FFFAF0 FFFAFA FFFF00 FFFFE0 FFFFF0 FFFFFF'''.split())
 # 값마다 근거가 따로 달린 표. 여기서 온 값은 색 이름과 같아도 그 값이다
 CITED_TABLES=('日本の鉄道ラインカラー一覧',)
+# 색을 셈하는 코드(감사 K280e): 노선·역·계통·회사를 하나하나 가리키는 ID나 색 값이 있으면 안 된다. 예외는 사실 줄로 적는다
+CODE=('color_rule.py','color_table.py','compile/c5_color.py')
+_LITERAL=re.compile(r"""\b[lrnso]_[a-z0-9]\w*|\#[0-9a-f]{6}\b|(?<=['"])(?:[0-9a-f]{6}|\#[0-9a-f]{3})(?=['"])|\b0x(?:[0-9a-f]{2})?[0-9a-f]{6}\b""",re.I)
+def literals(code):
+    """코드 글에 적힌 ID와 색 값. 대소문자를 가리지 않는다"""
+    return _LITERAL.findall(code)
 def neutral(h):
     """검정·하양·회색인가: 세 성분의 차이가 24 이하"""
     v=[int(h[i:i+2],16) for i in (0,2,4)];return max(v)-min(v)<=24
