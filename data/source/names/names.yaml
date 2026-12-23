@@ -58356,10 +58356,7 @@
 - {"entity_type": "service", "id": "s_sangi", "lang": "ko", "text": "산기 철도 산기선 (킨테츠토미다–니시후지와라)", "source": "hand"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–三国港）", "kana": "みくにあわらせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "에치젠 철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand"}
-- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "케이후쿠 전기철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand", "valid_from": null, "valid_to": "2001-06-25"}
-- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–西長田）", "kana": "みくにあわらせん", "source": "hand", "valid_from": "2003-07-20", "valid_to": "2003-08-10"}
-- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "에치젠 철도 미쿠니아와라선 (후쿠이–니시나가타)", "source": "hand", "valid_from": "2003-07-20", "valid_to": "2003-08-10"}
-- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "en", "text": "Mikuni Awara Line (Fukui~Nishinagata)", "source": "hand", "valid_from": "2003-07-20", "valid_to": "2003-08-10"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "케이후쿠 전기철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand", "valid_from": null, "valid_to": "2003-02-01"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ja", "text": "三河線（知立–猿投）", "kana": "みかわせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ko", "text": "메이테츠 미카와선 (치류–사나게)", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ja", "text": "三河線（知立–西中金）", "kana": "みかわせん", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "2004-04-01"}
@@ -58453,3 +58450,7 @@
 - {"entity_type": "service", "id": "s_meitetsu_inuyama_nagoya_shin_unuma", "lang": "ko", "text": "메이테츠 이누야마선 (메이테츠나고야–신우누마)", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_kakamigahara_gifu_inuyama", "lang": "ja", "text": "各務原線（名鉄岐阜–犬山）", "kana": "かかみがはらせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_kakamigahara_gifu_inuyama", "lang": "ko", "text": "메이테츠 카카미가하라선 (메이테츠기후–이누야마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_tsushima_jingumae_yatomi", "lang": "ja", "text": "津島線（神宮前–弥富）", "kana": "つしません", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_tsushima_jingumae_yatomi", "lang": "ko", "text": "메이테츠 츠시마선 (진구마에–야토미)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（鶴橋–近鉄奈良）", "kana": "ならせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (츠루하시–킨테츠나라)", "source": "hand"}

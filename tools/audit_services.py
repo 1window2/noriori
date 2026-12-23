@@ -516,7 +516,7 @@ def open_notes(us):
 NUMBERED=re.compile(r'([0-9A-Z甲乙]|[一二三四五六七八九])(号系統|系統|号線)(（|$)')
 EARLIER='이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름'
 def said_days(e):
-    """판의 까닭 글이 「시작 날:」「끝 날:」로 적은 값과 그 뒤에 옮긴 글의 날이 판의 값과 맞는가. 끝난 날은 자료가 마지막 날(전날)로 적기도 한다. 어긋난 (칸, 글)을 낸다"""
+    """판의 까닭 글이 「시작 날:」「끝 날:」로 적은 값과 그 뒤에 옮긴 글의 날이 판의 값과 맞는가. 끝난 날은 자료가 마지막 날(전날)로 적기도 한다. 거리(「5.3km」)는 날이 아니다. 어긋난 (칸, 글)을 낸다"""
     w=e.get('why') or '';day_=r'(\[[^\]]*\]|\d{4}-\d\d-\d\d)';out=[]
     for l,f in(('시작','from'),('끝','to')):
         for h in re.finditer(r'(?:^|[ .])'+l+' '+day_+':',w):
@@ -524,7 +524,7 @@ def said_days(e):
             if h[1][0]=='[':continue
             seg=re.split(r'(?:시작|끝) '+day_+':|근거 수준',w[h.end():])[0];ok={tuple(map(int,x.split('-')[1:])) for x in(h[1],day(h[1],-1))}
             for q in re.findall('「([^」]*)」',seg):
-                got={(int(a),int(b)) for a,b in re.findall(r'(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])',q)+re.findall(r'(\d{1,2})月(\d{1,2})日',q)}
+                got={(int(a),int(b)) for a,b in re.findall(r'(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.]|\s*km)',q)+re.findall(r'(\d{1,2})月(\d{1,2})日',q)}
                 if got and not got&ok:out.append((f,f'{h[1]}의 근거로 옮긴 글에 그 날이 없음: {q[:60]}'))
     return out
 def uncovered(S):

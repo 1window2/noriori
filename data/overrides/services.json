@@ -8178,16 +8178,19 @@
      "天王寺",
      "新今宮",
      "今宮",
+     "芦原橋",
      "大正",
      "弁天町",
      "西九条",
+     "野田",
      "福島",
      "大阪"
     ],
-    "why": "회사의 구간 시각표 제목이 「大和路線（関西本線）(大阪／ＪＲ難波～加茂)」이라 大阪이 이 이름의 끝 가운데 하나임. 大和路快速과 区間快速이 하루 20편 넘게 大阪環状線의 西九条 쪽을 거쳐 大阪까지 감. 大阪駅 시각표는 이 열차를 大阪環状線의 항목에 실음. 정차역은 그 두 열차가 서는 역(今宮는 区間快速만). 시작 [1988-03-13..2025-04-08]: 앞 끝은 大和路線이라는 이름을 쓰기 시작한 날, 뒤 끝은 이 제목의 시각표가 보관된 날. 정확한 날은 모름.",
+    "why": "회사의 구간 시각표 제목이 「大和路線（関西本線）(大阪／ＪＲ難波～加茂)」이라 大阪이 이 이름의 끝 가운데 하나임. 大和路快速과 区間快速이 하루 20편 넘게 大阪環状線의 西九条 쪽을 거쳐 大阪까지 감. 大阪駅 시각표는 이 열차를 大阪環状線의 항목에 실음. 정차역은 그 두 열차가 서는 역(今宮·芦原橋·野田는 区間快速만: 회사의 열차 시각표 201621 「区間快速」이 大阪 福島 野田 西九条 弁天町 大正 芦原橋 今宮 新今宮에 섬). 시작 [1988-03-13..2025-04-08]: 앞 끝은 大和路線이라는 이름을 쓰기 시작한 날, 뒤 끝은 이 제목의 시각표가 보관된 날. 정확한 날은 모름.",
     "src": [
      "https://timetable.jr-odekake.net/line-timetable/2298",
      "https://timetable.jr-odekake.net/line-timetable/2299",
+     "https://timetable.jr-odekake.net/train-timetable/201621?date=20261223",
      "https://web.archive.org/web/20250408181013/https://timetable.jr-odekake.net/line-timetable/2298",
      "https://ja.wikipedia.org/w/index.php?title=大和路線&oldid=111021091"
     ]
@@ -8414,7 +8417,7 @@
     "why": "JR西日本 역 시각표 敦賀駅 목록에 「湖西線 近江塩津・近江今津・京都方面」이 있음. 열차가 京都–敦賀를 이어 다님. 법적 구간은 山科–近江塩津. 2006-10-21 신쾌속·쾌속의 운행 구간이 敦賀까지 늘어 湖西線 전 구간을 이어 다님(위키 연표). 항목 이름은 그 앞부터 같고 구간만 바뀐 날이라 이날로 판을 나눔. 회사의 敦賀駅 시각표 목록에 2005-02-05에는 湖西線이 없고 2009-03-27에는 「湖西線 近江今津・京都方面」이 있어 이날과 맞음. 각역 정차.",
     "src": [
      "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541413",
-     "https://web.archive.org/web/20250915152753/https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541413",
+     "https://web.archive.org/web/20251108041435/https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541413&EN=%91%E5%8D%E3",
      "https://web.archive.org/web/20050205074556/http://www.jr-odekake.net:80/eki/timetable.php?id=0541413",
      "https://web.archive.org/web/20090327092317/http://www.jr-odekake.net:80/eki/timetable.php?id=0541413",
      "https://ja.wikipedia.org/w/index.php?title=湖西線&oldid=111985107"
@@ -9992,11 +9995,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "京都線・駅",
+   "printed": "京都線停車駅のご案内",
    "src": [
     "https://www.hankyu.co.jp/station/rosen/index.html"
    ],
-   "read": "2026-12-22",
+   "read": "2026-12-24",
    "prefix": "阪急"
   }
  },
@@ -10137,9 +10140,6 @@
     ]
    }
   ],
-  "code": "TS",
-  "code_src": "https://www.tobu.co.jp/file/pdf/017af1e69f2ac63a8b2dea3d14de7a49/120209_1.pdf (web.archive.org 사본) 東武鉄道 2012-02-09 「伊勢崎線 浅草・押上 ⇔ 東武動物公園間に路線愛称名を導入」 별지 「ＴＳ･･･伊勢崎線 浅草・押上～東武動物公園間（東武スカイツリーライン）、亀戸線、大師線」 (high) (기호 시작 2012-03-17, 좁게 읽음)",
-  "valid_from": "2012-03-17",
   "operator": "東武鉄道",
   "_level": "high",
   "_unverified": [
@@ -10157,7 +10157,8 @@
     "https://www.tobu.co.jp/railway/guide/line/isesaki_line.html"
    ],
    "read": "2026-12-23"
-  }
+  },
+  "note": "기호 TS와 그 꼴은 제 이름에서 받음(docs/rules/line-colour.md 「제 이름의 제 색」)"
  },
  {
   "id": "s_nankai_koya",
@@ -11049,11 +11050,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "副都心線/F (和光市 F01–渋谷 F16)",
+   "printed": "副都心線/F",
    "src": [
     "https://web.archive.org/web/20261011042302/https://www.tokyometro.jp/station/line_fukutoshin/index.html"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "東京メトロ"
   }
  },
@@ -11636,14 +11637,15 @@
   "naming": {
    "step": "2가",
    "kind": [
-    2
+    1
    ],
-   "list": "운행 정보 노선 목록",
-   "printed": "富士急行線 全線（大月～河口湖）",
+   "list": "노선·역 안내",
+   "printed": "富士急行線 駅一覧",
    "src": [
+    "https://www.fujikyu-railway.jp/station/",
     "https://www.fujikyu-railway.jp/"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-24"
   }
  },
  {
@@ -13163,12 +13165,12 @@
    "kind": [
     1
    ],
-   "list": "역·시각표 노선 목록",
-   "printed": "1系統(…)",
+   "list": "첫 쪽의 노선 이름",
+   "printed": "1系統(南富山駅前～富山駅)",
    "src": [
     "https://www.chitetsu.co.jp/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "富山市内電車"
   },
   "note": "富山駅 정류장은 2015-03-14~2020-03-20 남북 접속선 남쪽 끝의 막다른 정류장이었고, 2020-03-21 富山港線과 이어진 뒤에도 2系統 등은 富山駅에서 折り返し(위키 운행 형태 「富山駅でそれぞれが入れ替わる」) → parts의 「들어갔다 되돌아 나옴」 꼴 유지가 맞다고 봄(근거 medium) / 앞 수집의 code 「C」(정류장 번호 기호)는 계통 번호로 바꿈"
@@ -13307,12 +13309,12 @@
    "kind": [
     1
    ],
-   "list": "역·시각표 노선 목록",
-   "printed": "2系統(…)",
+   "list": "첫 쪽의 노선 이름",
+   "printed": "2系統(南富山駅前～富山大学前)",
    "src": [
     "https://www.chitetsu.co.jp/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "富山市内電車"
   },
   "note": "富山駅 정류장은 2015-03-14~2020-03-20 남북 접속선 남쪽 끝의 막다른 정류장이었고, 2020-03-21 富山港線과 이어진 뒤에도 2系統 등은 富山駅에서 折り返し(위키 운행 형태 「富山駅でそれぞれが入れ替わる」) → parts의 「들어갔다 되돌아 나옴」 꼴 유지가 맞다고 봄(근거 medium) / 앞 수집의 code 「C」(정류장 번호 기호)는 계통 번호로 바꿈 / 지금의 색·기호는 지금 계통의 것이라 옛 판에는 쓰지 않음"
@@ -13558,12 +13560,12 @@
    "kind": [
     1
    ],
-   "list": "역·시각표 노선 목록",
-   "printed": "3系統(…)",
+   "list": "첫 쪽의 노선 이름",
+   "printed": "3系統(環状線)",
    "src": [
     "https://www.chitetsu.co.jp/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "富山市内電車"
   },
   "note": "富山駅 정류장은 2015-03-14~2020-03-20 남북 접속선 남쪽 끝의 막다른 정류장이었고, 2020-03-21 富山港線과 이어진 뒤에도 2系統 등은 富山駅에서 折り返し(위키 운행 형태 「富山駅でそれぞれが入れ替わる」) → parts의 「들어갔다 되돌아 나옴」 꼴 유지가 맞다고 봄(근거 medium) / 앞 수집의 code 「C」(정류장 번호 기호)는 계통 번호로 바꿈 / 지금의 색·기호는 지금 계통의 것이라 옛 판에는 쓰지 않음"
@@ -22603,98 +22605,6 @@
    },
    {
     "from": "1956-09-15",
-    "to": "1959-09-27",
-    "parts": [
-     [
-      "藤成線",
-      "市立大学病院",
-      "滝子",
-      "r_fujinari_line"
-     ],
-     [
-      "東郊線",
-      "滝子",
-      "高辻",
-      "r_toko_line_takatsuji_takiko"
-     ],
-     [
-      "八熊東線",
-      "高辻",
-      "八熊通",
-      "r_yagumahigashi_line"
-     ],
-     [
-      "下江川線",
-      "八熊通",
-      "日比野",
-      "r_shimoegawa_line"
-     ],
-     [
-      "野立築地口線",
-      "日比野",
-      "築地口",
-      "r_nodatetsukijiguchi_line"
-     ],
-     [
-      "築地線",
-      "築地口",
-      "稲永町",
-      "r_tsukiji_line_nagoya_city"
-     ],
-     [
-      "築地線支線",
-      "稲永町",
-      "西稲永",
-      "r_tsukijisen_branch_line"
-     ]
-    ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (市立大学病院–滝子–高辻–池内町–沢上町–八熊通–日比野–築地口–稲永町–西稲永). 시작 1956-09-15: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 鳥居西通〜稲葉地町(7.15)と稲永町〜西稲永(9.15)が開業 — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1959-09-27: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 9.26に伊勢湾台風が襲来し — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 medium.",
-    "src": [
-     "https://note.com/mogref/n/nd411ad49dbf0"
-    ]
-   },
-   {
-    "from": "1959-09-27",
-    "to": "1961-04-01",
-    "parts": [
-     [
-      "藤成線",
-      "市立大学病院",
-      "滝子",
-      "r_fujinari_line"
-     ],
-     [
-      "東郊線",
-      "滝子",
-      "高辻",
-      "r_toko_line_takatsuji_takiko"
-     ],
-     [
-      "八熊東線",
-      "高辻",
-      "八熊通",
-      "r_yagumahigashi_line"
-     ],
-     [
-      "下江川線",
-      "八熊通",
-      "日比野",
-      "r_shimoegawa_line"
-     ],
-     [
-      "野立築地口線",
-      "日比野",
-      "築地口",
-      "r_nodatetsukijiguchi_line"
-     ]
-    ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (市立大学病院–滝子–高辻–池内町–沢上町–八熊通–日比野–築地口). 시작 1959-09-27: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 9.26に伊勢湾台風が襲来し — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1961-04-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1961(S36) 築地口〜弁天裏・稲永町〜西稲永再開(4.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 medium.",
-    "src": [
-     "https://note.com/mogref/n/nd411ad49dbf0"
-    ]
-   },
-   {
-    "from": "1961-04-01",
     "to": "1969-02-20",
     "parts": [
      [
@@ -22740,7 +22650,7 @@
       "r_tsukijisen_branch_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (市立大学病院–滝子–高辻–池内町–沢上町–八熊通–日比野–築地口–稲永町–西稲永). 시작 1961-04-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1961(S36) 築地口〜弁天裏・稲永町〜西稲永再開(4.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1969-02-20: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「51系統の起点を西稲永から熱田駅前に変更(2.20), 地下鉄1号線 名古屋〜中村公園・星ヶ丘〜藤ヶ」. 근거 수준 high.",
+    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (市立大学病院–滝子–高辻–池内町–沢上町–八熊通–日比野–築地口–稲永町–西稲永). 시작 1956-09-15: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 鳥居西通〜稲葉地町(7.15)と稲永町〜西稲永(9.15)が開業 — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1969-02-20: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「51系統の起点を西稲永から熱田駅前に変更(2.20), 地下鉄1号線 名古屋〜中村公園・星ヶ丘〜藤ヶ」. 伊勢湾台風으로 築地口–弁天裏와 稲永町–西稲永이 1959-09-27~1961-04-01에 쉬는 동안의 계통도는 짧은 경로를 그리나, 선로가 다시 열린 운휴라 판을 나누지 않음(운휴의 날과 까닭은 선로의 기간이 가짐, docs/rules/service-name.md). 근거 수준 medium.",
     "src": [
      "https://note.com/mogref/n/nd411ad49dbf0",
      "https://web.archive.org/web/20211021043339/http://www42.tok2.com/home/c11190/nagoyashidenkeitou.htm"
@@ -23186,51 +23096,6 @@
   "editions": [
    {
     "from": "1951-04-10",
-    "to": "1959-09-27",
-    "parts": [
-     [
-      "下之一色線",
-      "尾頭橋",
-      "下之一色",
-      "r_shimonoishiki_line"
-     ],
-     [
-      "築地線",
-      "下之一色",
-      "築地口",
-      "r_tsukiji_line_nagoya_city"
-     ]
-    ],
-    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (尾頭橋–下之一色–弁天裏–稲永町–築地口). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 1959-09-27: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 9.26に伊勢湾台風が襲来し — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 medium.",
-    "src": [
-     "https://note.com/mogref/n/ne4e51f36591b",
-     "https://note.com/mogref/n/nd411ad49dbf0"
-    ]
-   },
-   {
-    "from": "1959-09-27",
-    "to": "1961-04-01",
-    "parts": [
-     [
-      "下之一色線",
-      "尾頭橋",
-      "下之一色",
-      "r_shimonoishiki_line"
-     ],
-     [
-      "築地線",
-      "下之一色",
-      "弁天裏",
-      "r_tsukiji_line_nagoya_city"
-     ]
-    ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (尾頭橋–下之一色–弁天裏). 시작 1959-09-27: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 9.26に伊勢湾台風が襲来し — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1961-04-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1961(S36) 築地口〜弁天裏・稲永町〜西稲永再開(4.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 medium.",
-    "src": [
-     "https://note.com/mogref/n/nd411ad49dbf0"
-    ]
-   },
-   {
-    "from": "1961-04-01",
     "to": "1969-02-20",
     "parts": [
      [
@@ -23246,8 +23111,9 @@
       "r_tsukiji_line_nagoya_city"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (尾頭橋–下之一色–弁天裏–稲永町–築地口). 시작 1961-04-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1961(S36) 築地口〜弁天裏・稲永町〜西稲永再開(4.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1969-02-20: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「50・52・70系統廃止、20系統の起点を名古屋港から西稲永に、51系統の起点を西稲永から熱田駅前に」. 근거 수준 high.",
+    "why": "경로: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전)  (尾頭橋–下之一色–弁天裏–稲永町–築地口). 시작 1951-04-10: 「名古屋市電系統図の52年(2)」 그해 계통도 설명(市営三十年史 출전): 이날 운행 계통의 기본이 정해지고 번호를 새로 매김. 끝 1969-02-20: 「名古屋市電系統図の52年(3)」 그해 계통도 설명 「50・52・70系統廃止、20系統の起点を名古屋港から西稲永に、51系統の起点を西稲永から熱田駅前に」. 伊勢湾台風으로 築地口–弁天裏와 稲永町–西稲永이 1959-09-27~1961-04-01에 쉬는 동안의 계통도는 짧은 경로를 그리나, 선로가 다시 열린 운휴라 판을 나누지 않음(운휴의 날과 까닭은 선로의 기간이 가짐, docs/rules/service-name.md). 근거 수준 medium.",
     "src": [
+     "https://note.com/mogref/n/ne4e51f36591b",
      "https://note.com/mogref/n/nd411ad49dbf0",
      "https://web.archive.org/web/20211021043339/http://www42.tok2.com/home/c11190/nagoyashidenkeitou.htm"
     ]
@@ -24554,14 +24420,14 @@
    }
   ],
   "code": "Y",
-  "code_src": "広島 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06) 그림(items/140708_01_linesign.jpg) 「Y 呉線 Kure Line (Yellow)」; 2022-03-12 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_hiroshima.pdf; 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング) (기호 시작 2015-03-14, 좁게 읽음) / 広–三原은 2016-03-26부터 기호를 씀(駅ナンバリング 문서)",
+  "code_src": "회사 노선도 https://web.archive.org/web/20170220232757/http://www.jr-odekake.net/eki/pdf/cnh.pdf (2016年3月26日作成)가 広島–海田市–広–三原을 「Y 呉線」으로 그림; 広島 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06) 그림(items/140708_01_linesign.jpg) 「Y 呉線 Kure Line (Yellow)」; 2022-03-12 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_hiroshima.pdf; 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング)  三原은 Y31, 糸崎에는 Y 번호 없음 (기호 시작 2016-03-26, 좁게 읽음; 広島–広은 marks의 2015-03-14부터)",
   "shape": {
    "frame": "square",
    "style": "fill",
    "ink": "FFFFFF"
   },
   "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자",
-  "valid_from": "2015-03-14",
+  "valid_from": "2016-03-26",
   "_level": "medium",
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
@@ -24589,6 +24455,49 @@
     "from": "[..2002-12-26]",
     "to": "[2003-02-13..2003-10-01]",
     "kana": "くれせん"
+   }
+  ],
+  "marks": [
+   {
+    "route": "r_sanyo_main_line",
+    "from": "n_hiroshima",
+    "to": "n_kaitaichi",
+    "valid_from": "2015-03-14",
+    "valid_to": "2016-03-26",
+    "code": "Y",
+    "code_src": "회사 노선도 https://web.archive.org/web/20160326145210/http://www.jr-odekake.net/eki/pdf/cnh.pdf (2015年3月14日作成)가 「Y 呉線」을 広島–広에만 그림; https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「広駅 - 三原駅間は2016年3月のダイヤ改正から路線記号の対象に追加された」 (high; 기호 시작 2015-03-14)",
+    "shape": {
+     "frame": "square",
+     "style": "fill",
+     "ink": "FFFFFF"
+    },
+    "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자",
+    "why": "2016-03-26 전에는 広島–広에만 기호가 있음"
+   },
+   {
+    "route": "r_kure_line",
+    "from": "n_kaitaichi",
+    "to": "n_hiro",
+    "valid_from": "2015-03-14",
+    "valid_to": "2016-03-26",
+    "code": "Y",
+    "code_src": "회사 노선도 https://web.archive.org/web/20160326145210/http://www.jr-odekake.net/eki/pdf/cnh.pdf (2015年3月14日作成)가 「Y 呉線」을 広島–広에만 그림; https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「広駅 - 三原駅間は2016年3月のダイヤ改正から路線記号の対象に追加された」 (high; 기호 시작 2015-03-14)",
+    "shape": {
+     "frame": "square",
+     "style": "fill",
+     "ink": "FFFFFF"
+    },
+    "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자",
+    "why": "2016-03-26 전에는 広島–広에만 기호가 있음"
+   },
+   {
+    "route": "r_sanyo_main_line",
+    "from": "n_mihara",
+    "to": "n_itozaki",
+    "valid_from": "2016-03-26",
+    "why": "Y의 구간은 広島–三原",
+    "no_code": true,
+    "no_code_src": "広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재): 三原은 G16·Y31·X20이고 糸崎는 G17·X19뿐이라 三原–糸崎에는 Y가 없음 (high)"
    }
   ]
  },
@@ -25086,12 +24995,12 @@
    "kind": [
     1
    ],
-   "list": "역·시각표 노선 목록",
-   "printed": "4系統(…)",
+   "list": "첫 쪽의 노선 이름",
+   "printed": "4系統(岩瀬浜～南富山駅前)",
    "src": [
     "https://www.chitetsu.co.jp/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "富山市内電車"
   },
   "note": "富山駅 정류장은 2015-03-14~2020-03-20 남북 접속선 남쪽 끝의 막다른 정류장이었고, 2020-03-21 富山港線과 이어진 뒤에도 2系統 등은 富山駅에서 折り返し(위키 운행 형태 「富山駅でそれぞれが入れ替わる」) → parts의 「들어갔다 되돌아 나옴」 꼴 유지가 맞다고 봄(근거 medium) / 앞 수집의 code 「C」(정류장 번호 기호)는 계통 번호로 바꿈 / 지금의 색·기호는 지금 계통의 것이라 옛 판에는 쓰지 않음"
@@ -25203,12 +25112,12 @@
    "kind": [
     1
    ],
-   "list": "역·시각표 노선 목록",
-   "printed": "5系統(…)",
+   "list": "첫 쪽의 노선 이름",
+   "printed": "5系統(岩瀬浜～富山大学前)",
    "src": [
     "https://www.chitetsu.co.jp/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "富山市内電車"
   },
   "note": "富山駅 정류장은 2015-03-14~2020-03-20 남북 접속선 남쪽 끝의 막다른 정류장이었고, 2020-03-21 富山港線과 이어진 뒤에도 2系統 등은 富山駅에서 折り返し(위키 운행 형태 「富山駅でそれぞれが入れ替わる」) → parts의 「들어갔다 되돌아 나옴」 꼴 유지가 맞다고 봄(근거 medium) / 앞 수집의 code 「C」(정류장 번호 기호)는 계통 번호로 바꿈 / 지금의 색·기호는 지금 계통의 것이라 옛 판에는 쓰지 않음"
@@ -25488,12 +25397,12 @@
    "kind": [
     1
    ],
-   "list": "역·시각표 노선 목록",
-   "printed": "6系統(…)",
+   "list": "첫 쪽의 노선 이름",
+   "printed": "6系統(岩瀬浜～環状線)",
    "src": [
     "https://www.chitetsu.co.jp/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "富山市内電車"
   },
   "note": "富山駅 정류장은 2015-03-14~2020-03-20 남북 접속선 남쪽 끝의 막다른 정류장이었고, 2020-03-21 富山港線과 이어진 뒤에도 2系統 등은 富山駅에서 折り返し(위키 운행 형태 「富山駅でそれぞれが入れ替わる」) → parts의 「들어갔다 되돌아 나옴」 꼴 유지가 맞다고 봄(근거 medium) / 앞 수집의 code 「C」(정류장 번호 기호)는 계통 번호로 바꿈 / 지금의 색·기호는 지금 계통의 것이라 옛 판에는 쓰지 않음"
@@ -28616,98 +28525,6 @@
    },
    {
     "from": "[1956-09-15..1957-08-31]",
-    "to": "1959-09-27",
-    "parts": [
-     [
-      "大津町線",
-      "大津橋",
-      "栄",
-      "r_otsumachi_line"
-     ],
-     [
-      "熱田線",
-      "栄",
-      "沢上町",
-      "r_atsuta_line"
-     ],
-     [
-      "八熊東線",
-      "沢上町",
-      "八熊通",
-      "r_yagumahigashi_line"
-     ],
-     [
-      "下江川線",
-      "八熊通",
-      "日比野",
-      "r_shimoegawa_line"
-     ],
-     [
-      "野立築地口線",
-      "日比野",
-      "築地口",
-      "r_nodatetsukijiguchi_line"
-     ],
-     [
-      "築地線",
-      "築地口",
-      "稲永町",
-      "r_tsukiji_line_nagoya_city"
-     ],
-     [
-      "築地線支線",
-      "稲永町",
-      "西稲永",
-      "r_tsukijisen_branch_line"
-     ]
-    ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (大津橋–栄–金山橋–沢上町–八熊通–日比野–築地口–稲永町–西稲永). 시작 [1956-09-15..1957-08-31]: 西稲永이 열린 1956-09-15부터 그 경로를 보인 1957년 8월 계통도까지. 끝 1959-09-27: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 9.26に伊勢湾台風が襲来し — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 medium.",
-    "src": [
-     "https://note.com/mogref/n/nd411ad49dbf0"
-    ]
-   },
-   {
-    "from": "1959-09-27",
-    "to": "1961-04-01",
-    "parts": [
-     [
-      "大津町線",
-      "大津橋",
-      "栄",
-      "r_otsumachi_line"
-     ],
-     [
-      "熱田線",
-      "栄",
-      "沢上町",
-      "r_atsuta_line"
-     ],
-     [
-      "八熊東線",
-      "沢上町",
-      "八熊通",
-      "r_yagumahigashi_line"
-     ],
-     [
-      "下江川線",
-      "八熊通",
-      "日比野",
-      "r_shimoegawa_line"
-     ],
-     [
-      "野立築地口線",
-      "日比野",
-      "築地口",
-      "r_nodatetsukijiguchi_line"
-     ]
-    ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (大津橋–栄–金山橋–沢上町–八熊通–日比野–築地口). 시작 1959-09-27: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 9.26に伊勢湾台風が襲来し — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1961-04-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1961(S36) 築地口〜弁天裏・稲永町〜西稲永再開(4.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 medium.",
-    "src": [
-     "https://note.com/mogref/n/nd411ad49dbf0"
-    ]
-   },
-   {
-    "from": "1961-04-01",
     "to": "1968-02-01",
     "parts": [
      [
@@ -28753,7 +28570,7 @@
       "r_tsukijisen_branch_line"
      ]
     ],
-    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (大津橋–栄–金山橋–沢上町–八熊通–日比野–築地口–稲永町–西稲永). 시작 1961-04-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1961(S36) 築地口〜弁天裏・稲永町〜西稲永再開(4.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 끝 1968-02-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1968(S43) 大津橋〜栄〜金山橋廃止、22系統廃止(2.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 근거 수준 high.",
+    "why": "경로: 「名古屋市電系統図の52年(3)」 그해 계통도 설명  (大津橋–栄–金山橋–沢上町–八熊通–日比野–築地口–稲永町–西稲永). 시작 [1956-09-15..1957-08-31]: 西稲永이 열린 1956-09-15부터 그 경로를 보인 1957년 8월 계통도까지. 끝 1968-02-01: 「名古屋市電系統図の52年(3)」 그해 계통도 설명: 1968(S43) 大津橋〜栄〜金山橋廃止、22系統廃止(2.1) — 앞뒤 해의 계통도에서 이 계통의 경로가 달라짐. 伊勢湾台風으로 築地口–弁天裏와 稲永町–西稲永이 1959-09-27~1961-04-01에 쉬는 동안의 계통도는 짧은 경로를 그리나, 선로가 다시 열린 운휴라 판을 나누지 않음(운휴의 날과 까닭은 선로의 기간이 가짐, docs/rules/service-name.md). 근거 수준 medium.",
     "src": [
      "https://note.com/mogref/n/nd411ad49dbf0",
      "https://web.archive.org/web/20211021043339/http://www42.tok2.com/home/c11190/nagoyashidenkeitou.htm"
@@ -34881,7 +34698,7 @@
       "r_suizenji_line"
      ]
     ],
-    "why": "경로: 熊本市電100年のあゆみ (熊本市交通局, 2025, PDF)  (上熊本駅前–藤崎宮前–水道町–水前寺公園). 시작 1954-10-01: 熊本市交通局 『熊本市電100年のあゆみ』 「水道町～水前寺の系統が新設され」. 그때의 번호는 적혀 있지 않고 나중의 4号系統과 같은 경로. 끝 [1954-10-02..1960-11-30]: 정확한 날 모름. 뒤 끝은 이 경로를 그린 1960년 가을 계통도이고 그때는 体育館前까지. 근거 수준 medium.",
+    "why": "경로: 熊本市電100年のあゆみ (熊本市交通局, 2025, PDF)  (上熊本駅前–藤崎宮前–水道町–水前寺公園). 시작 1954-10-01: 熊本市交通局 『熊本市電100年のあゆみ』 「上熊本駅前~広町~水道町~水前寺5.3kmの系統が新設され」. 그때의 번호는 적혀 있지 않고 나중의 4号系統과 같은 경로. 끝 [1954-10-02..1960-11-30]: 정확한 날 모름. 뒤 끝은 이 경로를 그린 1960년 가을 계통도이고 그때는 体育館前까지. 근거 수준 medium.",
     "src": [
      "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221"
     ]
@@ -37518,7 +37335,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2018-09-30]",
+    "from": "[..2019-08-04]",
     "to": "ongoing",
     "parts": [
      [
@@ -37534,9 +37351,10 @@
       "r_sanyo_main_line"
      ]
     ],
-    "why": "공식 역 번호가 小倉 JA51–門司 JA52–下関 JA53으로 鹿児島本線과 따로 매겨져 「JA 山陽本線」으로 그려짐. JR九州 법적 구간은 門司–下関.",
+    "why": "공식 역 번호가 小倉 JA51–門司 JA52–下関 JA53으로 鹿児島本線과 따로 매겨져 「JA 山陽本線」으로 그려짐. JR九州 법적 구간은 門司–下関. 시작 [..2019-08-04]: 뒤 끝은 小倉 JA51–下関 JA53을 그린 회사 역 번호 노선도(「2018年 9月 現在」)가 보관된 날이라 같은 자료를 쓰는 筑肥線（姪浜–西唐津）과 같음. 앞 끝은 번호를 넣기 전에도 이 이름으로 안내했는지 몰라 비움.",
     "src": [
      "『JR九州 駅ナンバリング路線図』(九州旅客鉄道, 2022-09) https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
+     "https://web.archive.org/web/20190804222936/https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
      "https://ja.wikipedia.org/w/index.php?title=山陽本線&oldid=111054473"
     ]
    }
@@ -37673,12 +37491,12 @@
     1
    ],
    "list": "역 시각표의 노선 제목",
-   "printed": "長尾線時刻表【高松築港…】",
+   "printed": "長尾線時刻表【高松築港 方面】",
    "src": [
     "https://www.kotoden.co.jp/publichtm/kotoden/new/2022/timetable20230318/img/nagao20230318.pdf",
     "https://www.kotoden.co.jp/publichtm/kotoden/time/"
    ],
-   "read": "2026-12-23"
+   "read": "2026-12-24"
   }
  },
  {
@@ -37720,9 +37538,6 @@
    "1970-06-25~1985-03-13(富田 발착 병행기)의 안내 범위",
    "확인 못 함: ko는 나무위키 제목(403 차단) 대신 DB 노선 이름의 기존 표기를 따름"
   ],
-  "code": "S",
-  "code_src": "공식 사보 https://sangirail.co.jp/files/ecotrans/eco030-3.pdf (2024-06月末 기준: 「三岐線は「S」北勢線は「H」に分類」) ; https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 [2024-06-01..2024-06-30] 가운데 하루)",
-  "valid_from": "[2024-06-01..2024-06-30]",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37734,7 +37549,8 @@
     "https://www.sangirail.co.jp/sjikoku/"
    ],
    "read": "2026-12-23"
-  }
+  },
+  "note": "기호 S와 그 꼴은 제 이름에서 받음(docs/rules/line-colour.md 「제 이름의 제 색」)"
  },
  {
   "id": "s_echizen_mikuni",
@@ -37746,51 +37562,6 @@
   "editions": [
    {
     "from": null,
-    "to": "2001-06-25",
-    "parts": [
-     [
-      "勝山永平寺線",
-      "福井",
-      "福井口",
-      "r_katsuyama_eiheiji_line"
-     ],
-     [
-      "三国芦原線",
-      "福井口",
-      "三国港",
-      "r_mikuni_awara_line"
-     ]
-    ],
-    "why": "京福電気鉄道 시절의 三国芦原線. 越前本線 福井–福井口에 들어가 福井 발착(三国芦原線 문서 歴史 「福井駅 - 福井口駅間に乗り入れ開始」, 1928), 1944-10-11부터 三国港까지라 기록 기준일 앞부터 이 구간. 끝 2001-06-25: 2001-06-24 사고로 그날 전 구간 운행을 멈춤(마지막 운행 다음 날). 근거 수준 medium.",
-    "src": [
-     "https://ja.wikipedia.org/w/index.php?title=えちぜん鉄道三国芦原線&oldid=111905216"
-    ]
-   },
-   {
-    "from": "2003-07-20",
-    "to": "2003-08-10",
-    "parts": [
-     [
-      "勝山永平寺線",
-      "福井",
-      "福井口",
-      "r_katsuyama_eiheiji_line"
-     ],
-     [
-      "三国芦原線",
-      "福井口",
-      "西長田ゆりの里",
-      "r_mikuni_awara_line"
-     ]
-    ],
-    "why": "문서 歴史: 2003-07-20 福井口–西長田 운행 재개, 2003-08-10 西長田–三国港 재개. 같은 2003-07-20에 福井–永平寺口도 다시 열려(勝山永平寺線 문서) 福井 발착으로 이음. 福井까지 이어 달렸다고 바로 적은 문장은 없음. 근거 수준 medium.",
-    "src": [
-     "https://ja.wikipedia.org/w/index.php?title=えちぜん鉄道三国芦原線&oldid=111905216",
-     "https://ja.wikipedia.org/w/index.php?title=えちぜん鉄道勝山永平寺線&oldid=111905230"
-    ]
-   },
-   {
-    "from": "2003-08-10",
     "to": "ongoing",
     "parts": [
      [
@@ -37806,11 +37577,12 @@
       "r_mikuni_awara_line"
      ]
     ],
-    "why": "공식 시각표 제목이 「三国芦原線（福井→あわら湯のまち→三国港）」. 법적 노선은 福井口–三国港. 역 목록은 E1~E3(福井–福井口)을 두 노선 위에 공통으로 적음. 시작일은 えちぜん鉄道가 三国港까지 전 구간 운행을 되살린 날이고, 앞선 부분 운행(2003-07-20~)과 京福 시절은 앞 판.",
+    "why": "京福電気鉄道 시절부터 越前本線 福井–福井口에 들어가 福井 발착(三国芦原線 문서 歴史 「福井駅 - 福井口駅間に乗り入れ開始」, 1928), 1944-10-11부터 三国港까지라 기록 기준일 앞부터 이 구간. 지금도 공식 시각표 제목이 「三国芦原線（福井→あわら湯のまち→三国港）」이고 역 목록은 E1~E3(福井–福井口)을 두 노선 위에 공통으로 적음. 법적 노선은 福井口–三国港. 2001-06-25~2003-07-20(西長田–三国港은 2003-08-10까지)은 운휴이고, 운휴의 날과 까닭은 선로의 기간이 가지므로 판을 나누지 않음(docs/rules/service-name.md). 2003년에 되살릴 때 福井–永平寺口도 같은 날 열려 福井 발착을 이음.",
     "src": [
      "https://www.echizen-tetudo.co.jp/_uploads/data/diagram_202604.pdf (2026-04-01 개정 시각표)",
      "https://www.echizen-tetudo.co.jp/ (역 목록)",
-     "https://ja.wikipedia.org/w/index.php?title=えちぜん鉄道三国芦原線&oldid=111905216"
+     "https://ja.wikipedia.org/w/index.php?title=えちぜん鉄道三国芦原線&oldid=111905216",
+     "https://ja.wikipedia.org/w/index.php?title=えちぜん鉄道勝山永平寺線&oldid=111905230"
     ]
    }
   ],
@@ -37821,9 +37593,6 @@
    "이 범위를 안내 이름으로 쓰기 시작한 날(2026년 시각표로 현행만 확인)",
    "확인 못 함: ko는 나무위키 제목(403 차단) 대신 DB 노선 이름의 기존 표기를 따름"
   ],
-  "code": "E",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2017-03-25)",
-  "valid_from": "2017-03-25",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37842,18 +37611,11 @@
     "ko": "케이후쿠 전기철도 미쿠니아와라선 (후쿠이–미쿠니미나토)",
     "en": "Mikuni Awara Line (Fukui–Mikuniminato)",
     "from": null,
-    "to": "2001-06-25",
-    "kana": "みくにあわらせん"
-   },
-   {
-    "ja": "三国芦原線（福井–西長田）",
-    "ko": "에치젠 철도 미쿠니아와라선 (후쿠이–니시나가타)",
-    "en": "Mikuni Awara Line (Fukui–Nishinagata)",
-    "from": "2003-07-20",
-    "to": "2003-08-10",
+    "to": "2003-02-01",
     "kana": "みくにあわらせん"
    }
-  ]
+  ],
+  "note": "기호 E와 그 꼴은 제 이름 三国芦原線에서 받음(docs/rules/line-colour.md 「제 이름의 제 색」)"
  },
  {
   "id": "s_meitetsu_mikawa_chiryu_sanage",
@@ -39208,7 +38970,7 @@
     ],
     "why": "정식 2号線은 千葉–千城台이나 회사 시각표의 「2号線」이 千葉みなと부터 싣고 열차가 1号線 千葉みなと–千葉를 이어 다님. 시작 [2002-12-01..2013-10-07]: 앞 끝은 1999-03-24부터 끊겼던 직통을 다시 시작한 날(2号線 문서), 뒤 끝은 회사 시각표의 「2号線」이 千葉みなと부터 싣는 보관본의 날. 1995-08-01~1999-03-24에도 직통이 있었으나 그때의 안내를 찾지 못해 정식 노선으로만 둠.",
     "src": [
-     "https://chiba-monorail.co.jp/index.php/info-timetable/time-table/time-table20260314/",
+     "https://chiba-monorail.co.jp/index.php/info-timetable/time-table20260314/",
      "https://web.archive.org/web/20131007002541/http://chiba-monorail.co.jp:80/index.php/info-timetable/time-table/",
      "https://ja.wikipedia.org/w/index.php?title=千葉都市モノレール2号線&oldid=112125653"
     ]
@@ -39227,9 +38989,9 @@
    "list": "역별 시각표의 노선 제목",
    "printed": "2号線",
    "src": [
-    "https://chiba-monorail.co.jp/index.php/info-timetable/time-table/time-table20260314/"
+    "https://chiba-monorail.co.jp/index.php/info-timetable/time-table20260314/"
    ],
-   "read": "2026-12-23",
+   "read": "2026-12-24",
    "prefix": "千葉都市モノレール"
   }
  },
@@ -40500,11 +40262,11 @@
     1
    ],
    "list": "회사 시각표의 제목",
-   "printed": "ほくほく線時刻表",
+   "printed": "時刻表｜ほくほく線",
    "src": [
     "https://www.hokuhoku.co.jp/jikoku.html"
    ],
-   "read": "2026-12-23"
+   "read": "2026-12-24"
   }
  },
  {
@@ -40709,6 +40471,117 @@
     "https://www.meitetsu.co.jp/train/station_info/line15/index.html"
    ],
    "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_meitetsu_tsushima_jingumae_yatomi",
+  "ja": "津島線（神宮前–弥富）",
+  "ko": "메이테츠 츠시마선 (진구마에–야토미)",
+  "en": "Tsushima Line (Jingū-mae–Yatomi)",
+  "kana": "つしません",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2021-09-30]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "名古屋本線",
+      "神宮前",
+      "須ヶ口",
+      "r_nagoya_main_line"
+     ],
+     [
+      "津島線",
+      "須ヶ口",
+      "津島",
+      "r_tsushima_line"
+     ],
+     [
+      "尾西線",
+      "津島",
+      "弥富",
+      "r_bisai_line"
+     ]
+    ],
+    "why": "정식 津島線은 須ヶ口–津島이나 회사의 노선별 시각표 제목이 「津島線（神宮前→津島→弥富）」이고 구간을 다른 노선 이름으로 가르지 않음. 열차가 名古屋本線과 尾西線을 이어 다님. 시작 [..2021-09-30]: 같은 제목의 시각표(2021-10-30 개정)가 보관된 날. 그 앞은 모름. 각역 정차.",
+    "src": [
+     "https://www.meitetsu.co.jp/train/timetable/__icsFiles/afieldfile/2026/02/25/20260314_TB_W1.pdf",
+     "https://www.meitetsu.co.jp/train/timetable/index.html",
+     "https://web.archive.org/web/20210930175240/https://www.meitetsu.co.jp/train/timetable/index.html",
+     "https://web.archive.org/web/20210930175512/https://www.meitetsu.co.jp/train/timetable/__icsFiles/afieldfile/2021/09/30/20211030_TB_W1.pdf"
+    ]
+   }
+  ],
+  "operator": "名古屋鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "노선별 시각표의 제목",
+   "printed": "津島線（神宮前→津島→弥富）",
+   "src": [
+    "https://www.meitetsu.co.jp/train/timetable/__icsFiles/afieldfile/2026/02/25/20260314_TB_W1.pdf",
+    "https://www.meitetsu.co.jp/train/timetable/index.html"
+   ],
+   "read": "2026-12-24"
+  }
+ },
+ {
+  "id": "s_kintetsu_nara_tsuruhashi_nara",
+  "ja": "奈良線（鶴橋–近鉄奈良）",
+  "ko": "킨테츠 나라선 (츠루하시–킨테츠나라)",
+  "en": "Nara Line (Tsuruhashi–Kintetsu-Nara)",
+  "kana": "ならせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2020-02-27]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "大阪線",
+      "鶴橋",
+      "布施",
+      "r_osaka_line"
+     ],
+     [
+      "奈良線",
+      "布施",
+      "近鉄奈良",
+      "r_nara_line_kintetsu"
+     ]
+    ],
+    "why": "정식 奈良線은 布施–近鉄奈良이나 회사 역 시각표가 정식 大阪線의 鶴橋와 今里에서 近鉄奈良 쪽 열차를 「奈良線」으로 싣고 大阪線과 가름. 열차가 大阪線 鶴橋–布施 위를 이어 다님. 大阪上本町의 제목은 「難波・奈良線（地下ホーム）」으로 이름 2개라 끝으로 보지 않음. 시작 [..2020-02-27]: 같은 제목이 있는 가장 이른 보관본의 날. 그 앞은 모름. 각역 정차.",
+    "src": [
+     "https://eki.kintetsu.co.jp/norikae/T5?USR=PC&slCode=350-3&d=1&dw=0",
+     "https://eki.kintetsu.co.jp/norikae/T5?USR=PC&slCode=350-4&d=1&dw=0",
+     "https://web.archive.org/web/20200227221045/https://eki.kintetsu.co.jp/norikae/T5?uid=58259&dir=0&path=20200228790624&USR=PC&dw=0&slCode=350-3&d=1"
+    ]
+   }
+  ],
+  "operator": "近畿日本鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 시각표의 노선 제목",
+   "printed": "奈良線",
+   "src": [
+    "https://eki.kintetsu.co.jp/norikae/T5?USR=PC&slCode=350-3&d=1&dw=0",
+    "https://eki.kintetsu.co.jp/norikae/T5?USR=PC&slCode=350-4&d=1&dw=0"
+   ],
+   "read": "2026-12-24"
   }
  }
 ]

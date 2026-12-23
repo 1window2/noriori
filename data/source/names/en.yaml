@@ -1897,6 +1897,8 @@
 - {"entity_type": "service", "id": "s_meitetsu_toyota_toyotashi_akaike", "lang": "en", "text": "Toyota Line (Toyotashi~Akaike)", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_inuyama_nagoya_shin_unuma", "lang": "en", "text": "Inuyama Line (Meitetsu Nagoya~Shin Unuma)", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_kakamigahara_gifu_inuyama", "lang": "en", "text": "Kakamigahara Line (Meitetsu Gifu~Inuyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_tsushima_jingumae_yatomi", "lang": "en", "text": "Tsushima Line (Jingū-mae~Yatomi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "en", "text": "Nara Line (Tsuruhashi~Kintetsu-Nara)", "source": "hand"}
 - {"entity_type": "route", "id": "r_hakodate_main_line", "lang": "en", "text": "Hakodate~Asahikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_sunagawa_kami_sunagawa", "lang": "en", "text": "Sunagawa~Kami-Sunagawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_bibai_minami_bibai", "lang": "en", "text": "Bibai~Minami-Bibai", "source": "rule"}
