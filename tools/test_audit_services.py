@@ -173,6 +173,15 @@ class Audit(unittest.TestCase):
         def gone(o,lock):o['services.json'][:]=[x for x in o['services.json'] if x['id']!='s_aterazawa_yamagata_aterazawa'];lock.remove('s_aterazawa_yamagata_aterazawa')
         s.hit('K273i','l_aterazawa_line',edit=gone)
         s.hit('K273i','l_koumi_line',edit=lambda o,_:o['service_aliases.json']['八ヶ岳高原線'].pop('through'))
+    def test_files_opened(s):
+        # 이름이 바뀌거나 지워진 손 파일을 여는 도구가 남지 않는다. 빌드에서 돌지 않는 도구는 멈춰도 드러나지 않는다
+        T=os.path.join(A.ROOT,'tools');seen=[]
+        for d,_,fs in os.walk(T):
+            for f in fs:
+                if not f.endswith('.py'):continue
+                with open(os.path.join(d,f),encoding='utf-8') as h:src=h.read()
+                seen+=[(f,x) for x in re.findall(r"\b(?:ovr|OVR|J)\('([\w/]+\.json)'\)",src)]
+        s.assertGreater(len(seen),100);s.assertEqual([x for x in seen if not os.path.exists(os.path.join(A.ROOT,'data','overrides',x[1]))],[])
     def test_open_rows(s):
         # 하나를 풀고 다른 하나가 새로 생기면 건수가 같아도 기준선이 알아챈다
         import baseline,contextlib,io,tempfile

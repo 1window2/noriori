@@ -75,6 +75,8 @@ check check_geometry python3 -I tools/check_geometry.py
 # 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)
 check check_ids python3 -I tools/check_ids.py
 check test_check_ids python3 -I tools/test_check_ids.py
+# 계통 이름의 양 끝을 만드는 도구가 돌고, 정의에 적힌 이름이 그 셈과 같은가(견주기만 함)
+check service_ends python3 -I tools/service_ends.py
 # 운행 계통 감사(K260~K269)가 정말 걸리는지: 완성 DB의 사본을 규칙마다 하나씩 망가뜨려 본다
 # 노선 색 규칙(docs/rules/line-colour.md)의 단계마다 지어낸 노선으로 본다
 check test_color_rule python3 -I tools/test_color_rule.py

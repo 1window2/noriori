@@ -66,7 +66,7 @@ def main():
     from lib import AS_OF
     R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));P=os.path.join(R,'data','overrides')
     J=lambda f:json.load(open(os.path.join(P,f),encoding='utf-8'));D=J('services.json')
-    S=Services(open_ro(os.path.join(R,'build','master.sqlite')),open_ro(os.path.join(R,'build','names.sqlite')),D,J('line_color.json')['rows'],J('moved.json'),AS_OF);n=0
+    S=Services(open_ro(os.path.join(R,'build','master.sqlite')),open_ro(os.path.join(R,'build','names.sqlite')),D,J('line_mark.json')['rows'],J('moved.json'),AS_OF);n=0
     for x in D:
         if not has_ends(x['ja']):continue
         for f,a,b in differs(S,x['id'],x):
