@@ -478,6 +478,12 @@ def judge(c):
         return (c['service'],ed,c['node']) not in SVST and any(x[0]==c['service'] and x[1]==ed for x in SVST)
     # svcend: 그 판의 경로 토막이 이 역에서 시작하거나 끝남(정차 행이 없는 전 역 정차 계통의 끝 역·되돌이 역)
     if k=='svcend':return (c['service'],edition_on(c['service'],c['day']),c['node']) in SVEND
+    # svcspan: 그날(day)의 판의 시작·끝이 적은 글(valid_from, valid_to) 그대로다. 선로가 열린 날이나 자신 없는 날이 정확한 날로 되돌아가는 것을 잡는다. none이면 그날 다니는 판이 없어야 한다
+    if k=='svcspan':
+        ed=edition_on(c['service'],c['day'])
+        if c.get('none'):return ed is None and bool(SVED.get(c['service']))
+        r_=m.execute('select valid_from,valid_to from service_edition where service_id=? and edition=?',(c['service'],ed)).fetchone() if ed is not None else None
+        return bool(r_) and all(c.get(f_,v_)==v_ for f_,v_ in zip(('valid_from','valid_to'),r_))
     # svcgone: 뺀 운행 계통. 표에 없고, 공개됐던 ID라 묘비 행이 있다
     if k=='svcgone':return not m.execute('select 1 from service where id=?',(c['service'],)).fetchone() and bool(m.execute("select 1 from id_redirect where old_id=? and mode='tombstone'",(c['service'],)).fetchone())
     if k=='archorder':
