@@ -101,7 +101,8 @@ Future<_Rig> _open() async {
       network = Network(await NetworkReader(db).read());
       return RideInterpreter(network!);
     },
-    now: () => DateTime.now().millisecondsSinceEpoch,
+    // 저장 시각은 기록 저장소가 이 시계로 다시 찍는다. 벽시계면 탑승일이 지난 날부터 「예정으로 적은 기록」이 아니게 된다
+    now: () => _savedAt,
   ).run();
   return _Rig((outcome as StartReady).session, network!);
 }
