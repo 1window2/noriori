@@ -1120,7 +1120,7 @@ class _HeaderStrip extends StatelessWidget {
   final List<BoundaryCall> calls;
 
   /// 경계마다 환승의 갈래.
-  final List<TransferKind> transfers;
+  final List<TransferKind?> transfers;
   final List<bool> alight;
 
   @override

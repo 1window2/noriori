@@ -735,7 +735,7 @@ _Graph _build(Network network, DateSpan? day) {
           if (places[node] case final far?) (
               place: far,
               meters: _walkMeters(network.walkMinutes(place.node, node)!),
-              kind: network.transferKind(place.node, node, day),
+              kind: network.transferKind(place.node, node, day)!,
             ),
       ];
   }

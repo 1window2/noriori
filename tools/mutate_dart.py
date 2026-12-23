@@ -231,6 +231,7 @@ M=[
  ('운행계통의 이음: 찾기는 온 쪽을 봄',CORE+'network/journey_finder.dart',"around(from).where((node) => runs(part, node))","around(from)"),
  ('운행계통의 이음: 찾기는 가는 쪽을 봄',CORE+'network/journey_finder.dart',"[for (final hop in onto.hops) if (runs(next, hop.to.node)) hop]","[...onto.hops]"),
  ('같은 역을 두 번 지나는 줄기면 다음 줄기',CORE+'network/journey_choices.dart',"    for (final way in [again.first, again.second].nonNulls) {","    for (final way in const <_Way>[]) {"),
+ ('쌍이 아닌 두 역은 환승이 아님',CORE+'network/network.dart',"    if (rows.isEmpty) return null;\n",""),
  ('걷는 환승에는 걷는 시간이 붙음',CORE+'network/journey_finder.dart',"int _walkMeters(int minutes) => minutes * railKmh * 1000 ~/ 60;","int _walkMeters(int minutes) => 0;"),
  ('묶음 모양: 끊김이 짝 어긋남보다 먼저',CORE+'records/journey_shape.dart',"  return gap ?? emptied ?? mismatch ?? JourneyShape.ok;","  return mismatch ?? gap ?? emptied ?? JourneyShape.ok;"),
  ('전체 수정 짝: 노선 열이 같아야',CORE+'records/journey_edit.dart',"      if (a.lines[k] != b.lines[k]) return null;\n",""),

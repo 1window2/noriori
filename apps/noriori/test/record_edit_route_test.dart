@@ -396,6 +396,20 @@ void main() {
       }
     });
 
+    testWidgets('가운데 기록을 지운 자리는 환승이 아니다: 환승의 갈래를 적지 않고 승하차를 잠그지 않는다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[0], members: [members[0], members[2]]));
+      await tester.pumpAndSettle();
+      final words = t.transferKind;
+      for (final word in [words.direct, words.indirect, words.walk]) {
+        expect(find.text(word), findsNothing);
+      }
+      expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, t.editRide.toAlighted)).onChanged, isNotNull);
+    });
+
     // 선택기의 결과를 흉내 낸다. 선택기 자체는 실제 판으로 flows_test가 본다
     Future<void> pick(WidgetTester tester, List<RideLeg> legs, {String? date = '2020-05-01'}) async {
       final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);

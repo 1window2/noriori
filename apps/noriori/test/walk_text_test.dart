@@ -137,12 +137,14 @@ void main() {
             WalkText(StopTitle.change(TransferKind.indirect, '산노미야', '산노미야')),
             WalkText(StopTitle.change(TransferKind.walk, '기후', '메이테쓰기후')),
             WalkText(StopTitle.change(TransferKind.indirect, '三ノ宮', '三宮'), sayKind: false),
+            WalkText(StopTitle.change(null, '나고야', '오사카')),
           ]);
         })),
       ));
       expect(find.bySemanticsLabel('산노미야, ${words.indirect}'), findsOneWidget);
       expect(find.bySemanticsLabel('기후 → 메이테쓰기후, ${words.walk}'), findsOneWidget);
       expect(find.bySemanticsLabel('三ノ宮 → 三宮'), findsOneWidget);
+      expect(find.bySemanticsLabel('나고야 → 오사카'), findsOneWidget, reason: '이어지지 않는 두 역은 갈래가 없다');
       expect(spokenTitle(context, const StopTitle('산노미야')), '산노미야');
       expect([for (final kind in TransferKind.values) transferWord(context, kind)], [words.direct, words.indirect, words.walk]);
     }

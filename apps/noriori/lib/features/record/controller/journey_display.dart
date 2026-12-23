@@ -65,8 +65,8 @@ final class ChainStop {
   final String? walkName;
   final StopMark mark;
 
-  /// 환승의 갈래([Network.transferKind]).
-  final TransferKind transfer;
+  /// 환승의 갈래([Network.transferKind]). 이어지지 않는 두 역이면 null이다.
+  final TransferKind? transfer;
 
   /// 목록에 적는 이름.
   StopTitle get title => mark == StopMark.walk ? StopTitle.change(transfer, name, walkName) : StopTitle(name);
@@ -183,11 +183,13 @@ final class StopTitle {
 
   /// 갈래가 [kind]인 자리. 같은 역이면 이름만이다. 다른 역이고 화면에 보이는 두 이름이 같으면([sameShownName]) 내리는 역의 이름을 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
   /// 적을지는 모든 화면이 여기서만 정한다.
-  factory StopTitle.change(TransferKind kind, String name, String? next) =>
+  factory StopTitle.change(TransferKind? kind, String name, String? next) =>
       StopTitle._(kind, name, kind == TransferKind.direct || next == null || sameShownName(name, next) ? null : next);
 
   final String name;
-  final TransferKind kind;
+
+  /// 환승의 갈래. 이어지지 않는 두 역(가운데 기록을 지운 여정)이면 null이고, 두 이름만 적는다.
+  final TransferKind? kind;
 
   /// 걷는 표시를 그린다.
   bool get walk => kind != TransferKind.direct;
@@ -205,7 +207,7 @@ final class StopTitle {
   int get hashCode => Object.hash(name, kind, next);
 
   @override
-  String toString() => [name, if (walk) '(${kind.name})', ?next].join(' ');
+  String toString() => [name, if (walk) '(${kind?.name})', ?next].join(' ');
 }
 
 /// 화면에 보이는 두 이름이 같은가. 회사마다 달리 적는 장음 기호·붙임표·빈칸·대소문자(Shin-Ōsaka와 Shin-Osaka, Shin-Nagata와 Shinnagata)는
@@ -256,7 +258,7 @@ Set<StopTitle> _junctionNames(Network network, RouteTree tree, Map<String, Strin
 
 /// 경계의 사슬 꼴. 판정은 경로 구간 경계의 처음 값을 그대로 쓴다(목록과 상세 처음 스위치 값이 같게).
 /// [transfer]는 환승의 갈래다. 판정이 있으면 걸었다는 판정(W)일 때만 본다: 다른 노드라도 선로가 이어지면(新藤原 会津鬼怒川線→鬼怒川線) 도보가 아니다.
-StopMark stopMarkOf(BoundaryCall? call, TransferKind transfer) {
+StopMark stopMarkOf(BoundaryCall? call, TransferKind? transfer) {
   if (call == null || call.kind == BoundaryKind.walk) return transfer == TransferKind.direct ? StopMark.alight : StopMark.walk;
   if (call.kind == BoundaryKind.via) return call.defaultAlighted ? StopMark.alight : StopMark.via;
   if (!call.defaultAlighted) return StopMark.stay;

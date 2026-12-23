@@ -157,8 +157,8 @@ class JourneyStationRow extends StatelessWidget {
   final StationRole role;
   final BoundaryCall? call;
 
-  /// 경계 줄의 환승 갈래([Network.transferKind]).
-  final TransferKind transfer;
+  /// 경계 줄의 환승 갈래([Network.transferKind]). null이면 이어지지 않는 두 역이라 말을 적지 않는다.
+  final TransferKind? transfer;
 
   /// 판정을 읽는 중.
   final bool loading;
@@ -222,7 +222,9 @@ class JourneyStationRow extends StatelessWidget {
         }
         if (call.kind == BoundaryKind.walk && transfer != TransferKind.direct) {
           dot = StemDot.walk;
-          final word = transferWord(context, transfer);
+          final kind = transfer;
+          if (kind == null) break;
+          final word = transferWord(context, kind);
           final style = text.bodyMedium?.copyWith(color: tokens.walkTransfer);
           side = NoWidowText(word, textAlign: TextAlign.end, style: style);
           sideNeed = longestPieceWidth(context, noWidow(word), style).ceilToDouble();

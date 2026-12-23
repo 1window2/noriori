@@ -93,7 +93,7 @@ int stopTitleLines(BuildContext context, StopTitle title, TextStyle? style, doub
 /// 화면 읽기에 넘기는 이름(「산노미야, 간접환승」). [sayKind]가 거짓이면 옆의 글이 갈래를 읽는 자리다.
 String spokenTitle(BuildContext context, StopTitle title, {bool sayKind = true}) => [
       [title.name, ?title.next].join(' → '),
-      if (title.walk && sayKind) transferWord(context, title.kind),
+      if (title.kind case final kind? when title.walk && sayKind) transferWord(context, kind),
     ].join(', ');
 
 /// 갈아타는 자리의 이름. 걷는 표시만 [color]로 그린다. [color]가 null이면 글자색 그대로다.

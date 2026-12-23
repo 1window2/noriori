@@ -660,7 +660,7 @@ class _FormState extends ConsumerState<_Form> {
     final member = _member;
     final at = _at;
     final shape = member ? rideJourneyShape(_members, stationGroupOf(network), walks: stationWalkOf(network)) : JourneyShape.ok;
-    // 안쪽 끝이 이웃과 다른 노드면 그 끝은 켠 채 잠그고 환승의 갈래를 적는다
+    // 안쪽 끝이 이웃과 다른 노드면 그 끝은 켠 채 잠그고 환승의 갈래를 적는다. 이어지지 않는 두 역이면 환승이 아니라 잠그지 않는다
     TransferKind? walked(bool toEnd) {
       if (!member || ride.legs.isEmpty) return null;
       final neighbor = toEnd ? (at + 1 < _members.length ? _members[at + 1] : null) : (at > 0 ? _members[at - 1] : null);

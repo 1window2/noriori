@@ -98,7 +98,7 @@ void main() {
       expect(network.transferKind('x', 'a', day), isNot(TransferKind.direct));
     });
 
-    test('갈래는 그날 것이다. 그날 쌍이 없으면 다른 날의 갈래, 쌍이 아예 없으면 도보환승이다', () {
+    test('갈래는 그날 것이다. 그날 쌍이 없으면 다른 날의 갈래, 쌍이 아예 없으면 환승이 아니다', () {
       final network = _net([jr, metro], walks: [
         pair(TransferKind.indirect, _from('2000-01-01', '2010-01-01')),
         pair(TransferKind.walk, _from('2010-01-01', '2020-01-01')),
@@ -106,8 +106,9 @@ void main() {
       expect(network.transferKind('x', 'y', DateSpan.parse('2005-06-01')), TransferKind.indirect);
       expect(network.transferKind('x', 'y', DateSpan.parse('2015-06-01')), TransferKind.walk);
       expect(network.transferKind('x', 'y', day), TransferKind.indirect);
-      expect(_net([jr, metro]).transferKind('x', 'y', day), TransferKind.walk);
-      expect(_net([jr, metro], walks: [pair(TransferKind.indirect, _always, track: true)]).transferKind('x', 'y', day), TransferKind.walk);
+      expect(_net([jr, metro]).transferKind('x', 'y', day), isNull);
+      expect(_net([jr, metro], walks: [pair(TransferKind.indirect, _always, track: true)]).transferKind('x', 'y', day), isNull,
+          reason: '선로만 이어졌던 두 역은 쌍이 아니다');
     });
 
     test('도보환승 쌍도 한 번에 기록이 똑같이 걷는다. 길·환승 수·경계 판정이 간접환승과 같다', () {

@@ -493,11 +493,13 @@ final class Network {
   /// [a]에서 내려 [b]에서 다시 타는 환승의 갈래. 앱의 모든 화면이 이 답만 쓴다 (DESIGN §6.1 「환승의 세 갈래」).
   ///
   /// 같은 역이거나 지도가 한 환승역으로 그리는 두 역(大阪梅田 阪急–阪神)은 환승이고, 나머지는 그날 쌍의 갈래다. 그날 두 갈래가 다 있으면 간접환승이다.
-  /// 그날 쌍이 없으면 다른 날의 갈래를 쓴다(저장된 기록은 기간을 보지 않는다). 쌍이 아예 없으면 환승으로 인정한 근거가 없으므로 도보환승이다.
-  TransferKind transferKind(String a, String b, DateSpan? day) {
+  /// 그날 쌍이 없으면 다른 날의 갈래를 쓴다(저장된 기록은 기간을 보지 않는다). 쌍이 아예 없으면 환승이 아니므로 null이다(가운데 기록을
+  /// 지운 여정의 두 끝, 선로만 이어졌던 두 역).
+  TransferKind? transferKind(String a, String b, DateSpan? day) {
     if (sameStation(a, b)) return TransferKind.direct;
     if (data.hubs[a] case final hub? when hub == data.hubs[b]) return TransferKind.direct;
     final rows = [...?_walks[a]?[b]?.where((row) => !row.track)];
+    if (rows.isEmpty) return null;
     final open = day == null ? rows : [for (final row in rows) if (stateOfPeriod(day, row.period).possible) row];
     return (open.isEmpty ? rows : open).any((row) => row.kind == TransferKind.indirect) ? TransferKind.indirect : TransferKind.walk;
   }
