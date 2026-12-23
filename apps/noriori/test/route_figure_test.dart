@@ -541,9 +541,9 @@ void main() {
     final kobe = displays.first;
     final walk = kobe.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk);
     // 三ノ宮와 三宮는 한국어 이름이 같아 한 번만, 일본어 이름은 달라 둘 다 적는다
-    expect(walk.title, const StopTitle.walk('산노미야', null));
+    expect(walk.title, StopTitle.walk('산노미야', null));
     final japanese = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_moji')], language: 'ja')))!.single;
-    expect(japanese.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk).title, const StopTitle.walk('三ノ宮', '三宮'));
+    expect(japanese.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk).title, StopTitle.walk('三ノ宮', '三宮'));
     var walked = 0;
     for (final display in displays) {
       for (final junction in display.tree.bands.expand((band) => band).where((j) => j.places.length > 1)) {

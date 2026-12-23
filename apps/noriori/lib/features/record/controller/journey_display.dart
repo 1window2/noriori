@@ -176,9 +176,11 @@ List<DisplaySegment> displaySegments(
 final class StopTitle {
   const StopTitle(this.name) : walk = false, next = null;
 
-  /// 걸어서 갈아타는 자리. 화면에 보이는 두 이름이 같으면 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
+  const StopTitle._walk(this.name, this.next) : walk = true;
+
+  /// 걸어서 갈아타는 자리. 화면에 보이는 두 이름이 같으면([sameShownName]) 내리는 역의 이름을 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
   /// 적을지는 모든 화면이 여기서만 정한다.
-  const StopTitle.walk(this.name, String? next) : walk = true, next = next == name ? null : next;
+  factory StopTitle.walk(String name, String? next) => StopTitle._walk(name, next == null || sameShownName(name, next) ? null : next);
 
   final String name;
 
@@ -201,14 +203,34 @@ final class StopTitle {
   String toString() => [name, if (walk) '(walk)', ?next].join(' ');
 }
 
+/// 화면에 보이는 두 이름이 같은가. 회사마다 달리 적는 장음 기호·붙임표·빈칸·대소문자(Shin-Ōsaka와 Shin-Osaka, Shin-Nagata와 Shinnagata)는
+/// 다른 이름으로 보지 않는다.
+bool sameShownName(String a, String b) => a == b || _folded(a) == _folded(b);
+
+const _longVowels = {'ā': 'a', 'ī': 'i', 'ū': 'u', 'ē': 'e', 'ō': 'o', 'â': 'a', 'î': 'i', 'û': 'u', 'ê': 'e', 'ô': 'o'};
+
+String _folded(String name) => name
+    .toLowerCase()
+    .replaceAll(RegExp(r'[\s\u2060\u0304\u0302\-\u2010-\u2015]'), '')
+    .replaceAllMapped(RegExp('[āīūēōâîûêô]'), (m) => _longVowels[m[0]]!);
+
 /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. [name]과 [next]는 화면에 보이는 두 이름이다. 이름이 같은 한 역 안의 갈아타기는 걷는
 /// 표시 없이 이름만이다.
 StopTitle stopTitleOf(Network network, String a, String b, {required String name, required String? next}) =>
-    a == b || next == null || (next == name && network.sameStation(a, b)) ? StopTitle(name) : StopTitle.walk(name, next);
+    a == b || next == null || (sameShownName(name, next) && network.sameStation(a, b)) ? StopTitle(name) : StopTitle.walk(name, next);
 
 StopTitle _changeName(Network network, Map<String, String> names, String a, String b) => network.sameStation(a, b)
     ? StopTitle(nameIn(names, a))
     : stopTitleOf(network, a, b, name: nameIn(names, a), next: nameIn(names, b));
+
+/// 한 노드에 나란히 적는 역 이름들(「大阪 · 梅田」). 같은 이름은 한 번만 적는다.
+StopTitle _together(List<String> names) {
+  final out = <String>[];
+  for (final name in names) {
+    if (!out.any((other) => sameShownName(other, name))) out.add(name);
+  }
+  return StopTitle(out.join(' · '));
+}
 
 /// 접점의 이름. 갈래 열 [path]가 여기를 지나면 그 경로가 쓰는 역(걸으면 둘 다)이고, 지나지 않으면 여기서 쓰는 역을 모두 적는다. 모든 후보가
 /// 같은 두 역을 같은 쪽으로 걸으면 그 이름이다.
@@ -218,12 +240,12 @@ StopTitle _junctionName(Network network, RouteTree tree, Map<String, String> nam
     final passes = tree.passesAt(junction, path);
     if (passes.isEmpty) return null;
     if (passes.length == 1) return _changeName(network, names, passes.single.from, passes.single.to);
-    return StopTitle({for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]}.join(' · '));
+    return _together([for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]]);
   }
 
   if (path != null && passed(path) != null) return passed(path)!;
   final all = {for (final path in tree.paths) ?passed(path)};
-  return all.length == 1 ? all.single : StopTitle({for (final node in junction.places) nameIn(names, node)}.join(' · '));
+  return all.length == 1 ? all.single : _together([for (final node in junction.places) nameIn(names, node)]);
 }
 
 Set<StopTitle> _junctionNames(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction) => {

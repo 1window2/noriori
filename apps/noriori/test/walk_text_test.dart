@@ -21,15 +21,23 @@ void main() {
   });
 
   test('보이는 두 이름이 같으면 한 번만, 다르면 둘 다 적는다', () {
-    expect(const StopTitle.walk('산노미야', '산노미야'), const StopTitle.walk('산노미야', null));
-    expect(const StopTitle.walk('산노미야', '산노미야').next, isNull);
-    expect(const StopTitle.walk('산노미야', '산노미야').walk, isTrue);
-    expect(const StopTitle.walk('三ノ宮', '三宮').next, '三宮');
-    expect(const StopTitle.walk('산노미야', null), isNot(const StopTitle('산노미야')));
+    expect(StopTitle.walk('산노미야', '산노미야'), StopTitle.walk('산노미야', null));
+    expect(StopTitle.walk('산노미야', '산노미야').next, isNull);
+    expect(StopTitle.walk('산노미야', '산노미야').walk, isTrue);
+    expect(StopTitle.walk('三ノ宮', '三宮').next, '三宮');
+    expect(StopTitle.walk('산노미야', null), isNot(const StopTitle('산노미야')));
+    // 장음 기호·붙임표·빈칸·대소문자만 다르면 같은 이름이고, 내리는 역의 이름을 적는다
+    for (final (off, on) in const [('Shin-Ōsaka', 'Shin-Osaka'), ('Shin-Nagata', 'Shinnagata'), ('Shinkobe', 'Shin-Kōbe'), ('Shimin Hiroba', 'Shimin-hiroba')]) {
+      expect(StopTitle.walk(off, on), StopTitle.walk(off, null));
+      expect(StopTitle.walk(off, on).name, off);
+    }
+    for (final (off, on) in const [('Osaka', 'Umeda'), ('Kobe-Sannomiya', 'Sannomiya'), ('三ノ宮', '三宮')]) {
+      expect(StopTitle.walk(off, on).next, on);
+    }
   });
 
-  const titles = [
-    StopTitle('산노미야'),
+  final titles = [
+    const StopTitle('산노미야'),
     StopTitle.walk('산노미야', null),
     StopTitle.walk('三ノ宮', '三宮'),
     StopTitle.walk('Osaka', 'Umeda (Osaka Metro)'),
@@ -89,7 +97,7 @@ void main() {
       await tester.pumpWidget(TranslationProvider(
         child: MaterialApp(home: Builder(builder: (c) {
           context = c;
-          return const Column(children: [WalkText(StopTitle.walk('산노미야', '산노미야')), WalkText(StopTitle.walk('三ノ宮', '三宮'), sayWalk: false)]);
+          return Column(children: [WalkText(StopTitle.walk('산노미야', '산노미야')), WalkText(StopTitle.walk('三ノ宮', '三宮'), sayWalk: false)]);
         })),
       ));
       expect(find.bySemanticsLabel('산노미야, $walk'), findsOneWidget);
