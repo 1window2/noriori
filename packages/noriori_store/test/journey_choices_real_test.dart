@@ -101,7 +101,8 @@ void main() {
   test('東京→金沢: 동률 키로 東北→上越→北陸新幹線이 첫 후보, 형제 하나', () {
     final found = find('n_tokyo', 'n_kanazawa');
     expect(lines(first(found)), ['l_tohoku_shinkansen', 'l_joetsu_shinkansen', 'l_hokuriku_shinkansen'], reason: describe(found));
-    expect([for (final choice in found.others) if (choice.slot == ChoiceSlot.sibling) choice], hasLength(1), reason: describe(found));
+    // 형제는 제 짝 바로 뒤에 선다. 뒤쪽의 재래선 후보(ほくほく線 직통)도 제 형제를 하나 가질 수 있어 첫 후보의 것만 센다
+    expect(found.others.takeWhile((choice) => choice.slot == ChoiceSlot.sibling), hasLength(1), reason: describe(found));
   }, skip: skip);
 
   test('新幹線 줄기: 東京→博多·広島, 名古屋→大阪, 大阪→博多, 東京→新大阪', () {
@@ -157,8 +158,8 @@ void main() {
     expect(RideInterpreter(network).expansions(ride).single.edges, long.edges.single);
   }, skip: skip);
 
-  test('新船橋→大貫, 南与野→田端: 화면에서 같은 두 후보가 갈림 역으로 갈려 둘 다 남는다', () {
-    for (final (from, to) in [('n_shin_funabashi', 'n_onuki'), ('n_minami_yono', 'n_tabata_tohoku_main')]) {
+  test('船橋→大貫, 南与野→田端: 화면에서 같은 두 후보가 갈림 역으로 갈려 둘 다 남는다', () {
+    for (final (from, to) in [('n_funabashi', 'n_onuki'), ('n_minami_yono', 'n_tabata_tohoku_main')]) {
       final found = find(from, to);
       expect(found.viaLabels, isNotEmpty, reason: '$from → $to\n${describe(found)}');
     }
