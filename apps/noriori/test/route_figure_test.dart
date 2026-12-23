@@ -273,8 +273,8 @@ Future<void> _realFont(WidgetTester tester) => tester.runAsync(() async {
       await fonts.load();
     });
 
-/// 실제 판의 표시 자료.
-Future<List<JourneyDisplay>> _packDisplays(List<(String, String)> trips, {String language = 'ko'}) async {
+/// 실제 판의 표시 자료. [random]이면 길이 있는 무작위 여정을 그만큼 더한다(늘 같은 여정).
+Future<List<JourneyDisplay>> _packDisplays(List<(String, String)> trips, {String language = 'ko', int random = 0}) async {
   final db = UserDb(openDirect(File(':memory:'),
       pack: PackDatabases(master: File('assets/pack/master.sqlite').absolute.path, names: File('assets/pack/names.sqlite').absolute.path)));
   addTearDown(db.close);
@@ -292,8 +292,16 @@ Future<List<JourneyDisplay>> _packDisplays(List<(String, String)> trips, {String
     serviceNamesProvider.overrideWith((ref) async => serviceNames),
   ]);
   addTearDown(container.dispose);
+  final all = [...trips];
+  final dice = math.Random(7);
+  final nodes = network.data.publicNodes.toList()..sort();
+  while (all.length < trips.length + random) {
+    final (a, b) = (nodes[dice.nextInt(nodes.length)], nodes[dice.nextInt(nodes.length)]);
+    final day = DateSpan.parse('2026-12-22');
+    if (a != b && planJourneyDefault(network, a, b, today: '2026-12-22', date: day).preferred is Journey) all.add((a, b));
+  }
   final out = <JourneyDisplay>[];
-  for (final (from, to) in trips) {
+  for (final (from, to) in all) {
     final provider = journeyDisplayProvider(JourneyQuery(from: from, to: to, date: '2026-12-22'));
     container.listen(provider, (_, _) {});
     final display = await container.read(provider.future);
@@ -746,6 +754,67 @@ void main() {
     await tester.pumpWidget(tester.widget(find.byType(TranslationProvider)));
     await tester.pumpAndSettle();
     expect(offset(), dragged);
+  });
+
+  // 갈아타는 곳이 많은 갈래가 짧은 선에 서면 고리 자리의 위아래 끝이 어긋나 그리다 멈췄다. 그러면 그 뒤에 그리는 것이 모두 밀린다
+  // (飯田橋→周防佐山 등 앞의 셋). 무작위 여정은 다른 그림에서 같은 일이 없는지 본다
+  testWidgets('실제 여정의 미니 그림·펼친 그림은 후보를 바꾸는 동안에도 끝까지 그려진다', skip: skip != null, (tester) async {
+    await _realFont(tester);
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final displays = (await tester.runAsync(() => _packDisplays(
+        const [('n_iidabashi_toden', 'n_suo_sayama'), ('n_chikuni', 'n_nakama'), ('n_akagi_tobu', 'n_gotomachi')], random: 24)))!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final failed = <String>[];
+    for (final (width, scale) in const [(320.0, maxTextScale), (390.0, 1.0)]) {
+      tester.view.physicalSize = Size(width, 9000);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final display in displays) {
+        for (final current in [null, for (final choice in display.choices) choice.index]) {
+          await tester.pumpWidget(TranslationProvider(
+            child: MaterialApp(
+              theme: appTheme(Brightness.light),
+              home: Material(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: SingleChildScrollView(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      FigureEntry(display: display, current: current, onTap: () {}),
+                      RouteFigure(display: display, current: current, onBranch: (_) {}),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ));
+          for (final ms in [100, 400]) {
+            await tester.pump(Duration(milliseconds: ms));
+          }
+          if (tester.takeException() case final problem?) {
+            failed.add('${display.choices.first.labels.first.from}→${display.choices.first.labels.last.to} $current $width×$scale: $problem');
+          }
+        }
+      }
+    }
+    expect(failed, isEmpty);
+  });
+
+  test('미니 그림의 고리는 선이 아무리 짧고 묶음이 많아도 차례대로 떨어져 선다', () {
+    final dice = math.Random(1);
+    for (var n = 1; n <= 40; n++) {
+      for (var k = 0; k < 50; k++) {
+        final length = 0.01 + dice.nextDouble() * 400;
+        final meters = [for (var i = 0; i < n; i++) dice.nextBool() ? dice.nextInt(300) : dice.nextInt(300000)];
+        final cuts = miniCuts(length, meters);
+        expect(cuts, hasLength(n - 1));
+        final apart = math.min(9.0, length / (n + 1));
+        final ends = [0.0, ...cuts, length];
+        for (var i = 0; i + 1 < ends.length; i++) {
+          expect(ends[i + 1] - ends[i], greaterThan(n == 1 ? 0 : apart - 1e-9), reason: '$length $meters');
+        }
+      }
+    }
   });
 
   test('노선 이름: 짧은 이름을 쓰고, 같은 이름의 다른 노선이 한 화면에 함께 있을 때만 계통을 덧붙인다', () {

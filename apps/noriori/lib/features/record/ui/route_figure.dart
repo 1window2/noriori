@@ -1232,6 +1232,28 @@ class _MiniRouteMapState extends State<MiniRouteMap> with SingleTickerProviderSt
   }
 }
 
+/// 미니 그림에서 길이 [length]의 선을 묶음마다 [meters]에 비례해 나누는 자리. 묶음 사이 고리는 선 위에 서고, 양 끝 노드와 서로에게서
+/// 떨어진다(짧은 묶음도 보이게).
+///
+/// 고리마다 떼는 거리를 먼저 주고 남은 길이(slack) 안에서만 자리를 옮긴다. 앞 고리가 옮긴 만큼이 다음 고리의 아래 끝이고 위 끝은 늘
+/// slack이라, 고리가 아무리 많고 선이 짧아도 아래 끝이 위 끝을 넘지 않는다.
+@visibleForTesting
+List<double> miniCuts(double length, List<int> meters) {
+  final total = math.max(1, meters.fold(0, (sum, m) => sum + m));
+  final apart = math.min(9.0, length / (meters.length + 1));
+  final slack = length - apart * meters.length;
+  final cuts = <double>[];
+  var moved = 0.0;
+  var sum = 0;
+  for (final (i, m) in meters.take(meters.length - 1).indexed) {
+    sum += m;
+    final least = apart * (i + 1);
+    moved = (length * sum / total - least).clamp(moved, slack);
+    cuts.add(least + moved);
+  }
+  return cuts;
+}
+
 class _MiniPainter extends CustomPainter {
   _MiniPainter({required this.tree, required this.pieces, required this.from, required this.to, required this.t, required this.tokens});
 
@@ -1318,15 +1340,7 @@ class _MiniPainter extends CustomPainter {
       if (lit <= 0.001) continue;
       final metric = paths[b.id]!.computeMetrics().first;
       final list = pieces[b.id];
-      final total = math.max(1, list.fold(0, (sum, p) => sum + p.meters));
-      // 묶음 사이 고리는 선 위에 서고, 양 끝 노드와 서로에게서 떨어진다(짧은 묶음도 보이게)
-      final apart = math.min(9.0, metric.length / (list.length + 1));
-      final cuts = <double>[];
-      var sum = 0;
-      for (final (i, piece) in list.take(list.length - 1).indexed) {
-        sum += piece.meters;
-        cuts.add((metric.length * sum / total).clamp((cuts.lastOrNull ?? 0) + apart, metric.length - apart * (list.length - 1 - i)));
-      }
+      final cuts = miniCuts(metric.length, [for (final piece in list) piece.meters]);
       for (final (i, piece) in list.indexed) {
         final from = i == 0 ? 0.0 : cuts[i - 1];
         final to = i == list.length - 1 ? metric.length : cuts[i];
