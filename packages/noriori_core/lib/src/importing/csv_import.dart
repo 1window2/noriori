@@ -112,6 +112,9 @@ final class RowMatched extends RowResult {
   final String? serviceId;
 }
 
+/// 파일의 거리와 맞는다고 보는 차이.
+const _nearMeters = 100;
+
 /// 맞출 수 있는 길 하나. 회사 → 적힌 그대로의 역 이름 → 그날의 노선 → 그 자리에 서던 역 → 그날 있던 길 → 파일의 거리 → 이름 그대로의 계통 → 거리 차의 순서로 고른다.
 final class _Way {
   const _Way(
@@ -149,17 +152,28 @@ final class _Way {
   final int rank;
 
   /// 거리가 0.1 km 안으로 맞는다. 営業キロ의 반올림 차이다.
-  bool get near => gap <= 100;
+  bool get near => gap <= _nearMeters;
 
-  static int compare(_Way a, _Way b) {
-    int flag(bool x, bool y) => (x ? 1 : 0) - (y ? 1 : 0);
-    final sameEnds = a.match.fromNode == b.match.fromNode && a.match.toNode == b.match.toNode;
-    final distance = [flag(!a.near, !b.near), if (!a.near && !b.near) a.gap - b.gap];
+  static int flag(bool x, bool y) => (x ? 1 : 0) - (y ? 1 : 0);
+
+  /// 거리보다 먼저 보는 것들의 차례. 0이면 거리로 가른다.
+  static int fit(_Way a, _Way b) {
     for (final order in [
       a.company - b.company,
       flag(a.loose, b.loose),
       flag(a.foreign, b.foreign),
       if (!a.gone && !b.gone) flag(a.moved, b.moved),
+    ]) {
+      if (order != 0) return order;
+    }
+    return 0;
+  }
+
+  static int compare(_Way a, _Way b) {
+    final sameEnds = a.match.fromNode == b.match.fromNode && a.match.toNode == b.match.toNode;
+    final distance = [flag(!a.near, !b.near), if (!a.near && !b.near) a.gap - b.gap];
+    for (final order in [
+      fit(a, b),
       if (sameEnds) ...distance,
       flag(a.lost, b.lost),
       ...distance,
@@ -341,49 +355,81 @@ final class CsvMatcher {
   RowMatched? _joined(CsvRide row, List<String> routes) {
     // 구간마다의 거리는 파일에 없다. 합으로만 견준다
     final part = CsvRide(company: row.company, line: row.line, from: row.from, to: row.to, meters: null, dateInput: row.dateInput, comment: null, raw: row.raw);
-    RowMatched? leg(String route, String from, String to, bool loose) {
+    // 거리로만 갈리는 길(고리의 두 방향, 이설 전후 선로)은 모두 내어, 두 구간의 합을 파일의 거리와 견준다
+    List<_Way> legs(String route, String from, String to, bool loose) {
+      final ways = [
+        for (final way in _ways(route, from, to, part, 0, loose: loose, around: row.meters != null))
+          if (way.match.fromNode == from) way,
+      ];
       _Way? best;
-      for (final way in _ways(route, from, to, part, 0, loose: loose)) {
-        if (way.match.fromNode != from) continue;
+      for (final way in ways) {
         if (best == null || _Way.compare(way, best) < 0) best = way;
       }
-      return best == null || best.lost ? null : best.match;
+      if (best == null || best.lost) return const [];
+      return [
+        best,
+        if (row.meters != null)
+          for (final way in ways)
+            if (!identical(way, best) && !way.lost && _Way.fit(way, best) == 0) way,
+      ].where((way) => way.match.legs.isEmpty).toList();
     }
 
+    int gapOf((_Way, _Way) pair) => _gap(pair.$1.match.meters + pair.$2.match.meters, row.meters);
+    // 차례는 [_Way.compare]와 같다: 0.1 km 안으로 맞는 것, 지금 있는 길, 거리 차
+    bool nearer((_Way, _Way) a, (_Way, _Way) b) {
+      int off((_Way, _Way) pair) => gapOf(pair) <= _nearMeters ? 0 : gapOf(pair);
+      int gone((_Way, _Way) pair) => (pair.$1.gone ? 1 : 0) + (pair.$2.gone ? 1 : 0);
+      for (final order in [off(a) - off(b), gone(a) - gone(b), gapOf(a) - gapOf(b)]) {
+        if (order != 0) return order < 0;
+      }
+      return false;
+    }
+
+    bool ring(String route, String from, String to) => network.routes[route]!.closed && _oneWay(route, from, to);
     RowMatched? found;
-    for (final a in routes) {
-      final near = {for (final stop in network.stops(a)) stop.node};
-      for (final b in routes.where((b) => b != a)) {
-        final meet = near.intersection({for (final stop in network.stops(b)) stop.node});
-        for (final (from, x) in _nodesOn(a, row.from)) {
-          for (final (to, y) in _nodesOn(b, row.to)) {
-            for (final via in meet.difference({from, to})) {
-              final first = leg(a, from, via, x);
-              final second = leg(b, via, to, y);
-              if (first == null || second == null || first.legs.isNotEmpty || second.legs.isNotEmpty) continue;
-              final meters = first.meters + second.meters;
-              if (found != null && _gap(meters, row.meters) >= _gap(found.meters, row.meters)) continue;
-              found = RowMatched(
-                lineId: first.lineId,
-                routeId: a,
-                fromNode: from,
-                toNode: to,
-                meters: meters,
-                legs: [
-                  for (final (seq, half) in [first, second].indexed)
-                    RideLeg(
-                      seq: seq,
-                      lineId: LineId(half.lineId),
-                      routeId: RouteId(half.routeId),
-                      fromNode: NodeId(half.fromNode),
-                      toNode: NodeId(half.toNode),
-                      direction: half.direction,
-                      lineLabel: half.lineId,
-                      fromLabel: half.fromNode,
-                      toLabel: half.toNode,
-                    ),
-                ],
-              );
+    // 노리츠부시 행에는 방향이 없다. 한 방향으로만 도는 고리(中埠頭→神戸空港 5.6 km)는 뒤집은 쪽이 파일의 거리에 더 가까우면 그쪽이다([_ways]와 같다)
+    for (final (start, end, back) in [(row.from, row.to, false), if (row.meters != null) (row.to, row.from, true)]) {
+      for (final a in routes) {
+        final near = {for (final stop in network.stops(a)) stop.node};
+        for (final b in routes.where((b) => b != a)) {
+          final meet = near.intersection({for (final stop in network.stops(b)) stop.node});
+          for (final (from, x) in _nodesOn(a, start)) {
+            for (final (to, y) in _nodesOn(b, end)) {
+              for (final via in meet.difference({from, to})) {
+                if (back && !ring(a, from, via) && !ring(b, via, to)) continue;
+                (_Way, _Way)? pair;
+                for (final head in legs(a, from, via, x)) {
+                  for (final tail in legs(b, via, to, y)) {
+                    if (pair == null || nearer((head, tail), pair)) pair = (head, tail);
+                  }
+                }
+                if (pair == null) continue;
+                final (first, second) = (pair.$1.match, pair.$2.match);
+                final meters = first.meters + second.meters;
+                if (found != null && _gap(meters, row.meters) >= _gap(found.meters, row.meters)) continue;
+                found = RowMatched(
+                  lineId: first.lineId,
+                  routeId: a,
+                  fromNode: from,
+                  toNode: to,
+                  meters: meters,
+                  legs: [
+                    for (final (seq, half) in [first, second].indexed)
+                      RideLeg(
+                        seq: seq,
+                        lineId: LineId(half.lineId),
+                        routeId: RouteId(half.routeId),
+                        fromNode: NodeId(half.fromNode),
+                        toNode: NodeId(half.toNode),
+                        direction: half.direction,
+                        resolveAsOf: half.asOf,
+                        lineLabel: half.lineId,
+                        fromLabel: half.fromNode,
+                        toLabel: half.toNode,
+                      ),
+                  ],
+                );
+              }
             }
           }
         }
@@ -431,14 +477,18 @@ final class CsvMatcher {
   ///
   /// 노리츠부시 행에는 방향이 없다(탄 구간만 뜻함). 한 방향 운행·정차 때문에 그 방향으로 못 가면 뒤집어 받고,
   /// 한 방향 계통에서는 뒤집은 쪽도 후보로 둔다 (DESIGN §8 한 방향 운행·한 방향 정차).
-  Iterable<_Way> _ways(String routeId, String from, String to, CsvRide row, int rank, {required bool loose}) sync* {
-    yield* _waysOf(routeId, from, to, row, rank, loose: loose);
-    final oneWay = network.hasOneWay(routeId) ||
-        network.data.stopDirections.any((x) => x.routeId == routeId && (x.node == from || x.node == to));
-    if (oneWay && from != to) yield* _waysOf(routeId, to, from, row, rank, loose: loose);
+  ///
+  /// [around]면 파일의 거리가 없어도 고리의 두 방향을 모두 낸다.
+  Iterable<_Way> _ways(String routeId, String from, String to, CsvRide row, int rank, {required bool loose, bool around = false}) sync* {
+    yield* _waysOf(routeId, from, to, row, rank, loose: loose, around: around);
+    if (from != to && _oneWay(routeId, from, to)) yield* _waysOf(routeId, to, from, row, rank, loose: loose, around: around);
   }
 
-  Iterable<_Way> _waysOf(String routeId, String from, String to, CsvRide row, int rank, {required bool loose}) sync* {
+  /// 한 방향으로만 달리거나, 두 역 가운데 한 방향으로만 서는 역이 있는 계통인가.
+  bool _oneWay(String routeId, String from, String to) =>
+      network.hasOneWay(routeId) || network.data.stopDirections.any((x) => x.routeId == routeId && (x.node == from || x.node == to));
+
+  Iterable<_Way> _waysOf(String routeId, String from, String to, CsvRide row, int rank, {required bool loose, required bool around}) sync* {
     final route = network.routes[routeId]!;
     final date = row.dateInput == null ? null : DateSpan.parse(row.dateInput!);
     Expansion record(String a, String b, {String? direction, DateSpan? asOf}) =>
@@ -493,7 +543,7 @@ final class CsvMatcher {
     }
 
     final ways = <_Way?>[];
-    final ring = route.closed && row.meters != null;
+    final ring = route.closed && (around || row.meters != null);
     if (ring) {
       // 순환 계통은 방향을 안 주면 짧은 쪽이라 긴 쪽으로 탄 행이 틀린다
       for (final direction in const [seqUp, seqDown]) {

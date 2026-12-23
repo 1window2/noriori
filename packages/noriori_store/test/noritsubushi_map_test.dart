@@ -59,6 +59,19 @@ void main() {
     expect([for (final leg in legs(found)) leg.$1], ['l_ekimae_line', 'l_sambashi_line']);
   }, skip: skip);
 
+  test('고리를 지나 다른 계통으로 가는 행의 방향은 파일의 거리에 가까운 쪽이고 기록에 남는다 (中埠頭→神戸空港)', () {
+    for (final (km, direction) in [('5.6', 'seq_down'), ('6.8', 'seq_up')]) {
+      for (final date in ['2020-05-05', '0000-00-00']) {
+        final found = match('神戸新交通', '神戸新交通ポートアイランド線', '中埠頭', '神戸空港', km, date);
+        expect(found.meters, (double.parse(km) * 1000).round());
+        // 고리는 三宮에서 한 방향으로만 돈다. 그날 거꾸로 갈 수 없으면 뒤집은 기록이다
+        final back = found.fromNode == 'n_kobe_airport';
+        expect(back, km == '5.6' && date == '2020-05-05');
+        expect([for (final leg in found.legs) leg.direction], back ? [null, 'seq_up'] : [direction, null]);
+      }
+    }
+  }, skip: skip);
+
   test('東武 半蔵門線直通 押上→曳舟은 伊勢崎線 押上 계통이다', () {
     final found = match('東武鉄道', '半蔵門線直通', '押上', '曳舟', '2.4', '2020-01-01');
     expect((found.lineId, found.routeId), ('l_isesaki_line', 'r_isesaki_line_oshiage_hikifune'));

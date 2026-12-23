@@ -137,8 +137,85 @@ String idOf(String key) => key;
 
 CsvRide one(String row) => parseNoritsubushiCsv(csv([row])).rides.single;
 
+/// 이름 하나가 두 계통을 가리키는 노선 둘: 고리 x-y-z와 z-w, 이설 구간 p-q와 q-r.
+Network twoRoutes() {
+  const edges = [
+    ('xy', 'x', 'y', 100, 'loop', 'o', ongoing),
+    ('yz', 'y', 'z', 200, 'loop', 'o', ongoing),
+    ('zx', 'z', 'x', 1400, 'loop', 'o', ongoing),
+    ('zw', 'z', 'w', 500, 'out', 'o', ongoing),
+    ('old', 'p', 'q', 1000, 'moved', 'm', before2000),
+    ('new', 'p', 'q', 1300, 'moved', 'm', after2000),
+    ('qr', 'q', 'r', 700, 'rest', 'm', ongoing),
+  ];
+  return Network(NetworkData(
+    routes: [
+      route('loop', 'o', 'main', 'x', 'x', closed: true),
+      route('out', 'o', 'branch', 'z', 'w'),
+      route('moved', 'm', 'main', 'p', 'q'),
+      route('rest', 'm', 'branch', 'q', 'r'),
+    ],
+    edges: [for (final (i, e) in edges.indexed) NetEdge(id: e.$1, n: i + 1, from: e.$2, to: e.$3, meters: e.$4)],
+    routeEdges: [
+      for (final (i, e) in edges.indexed) NetRouteEdge(routeId: e.$5, seq: edges.take(i).where((x) => x.$5 == e.$5).length, edgeId: e.$1),
+    ],
+    stops: [
+      for (final (id, nodes) in const [('loop', 'xyzx'), ('out', 'zw'), ('moved', 'pq'), ('rest', 'qr')])
+        for (var i = 0; i < nodes.length; i++) stop(id, i, nodes[i]),
+    ],
+    attrs: [for (final e in edges) attr(e.$1, e.$6, period: e.$7)],
+    lives: [for (final e in edges) life(e.$1, period: e.$7)],
+    units: const [],
+    publicNodes: const {'p', 'q', 'r', 'w', 'x', 'y', 'z'},
+    nodeGroups: const {},
+  ));
+}
+
 void main() {
   final matcher = CsvMatcher(sample(), names);
+
+  group('두 계통으로 나뉘는 행', () {
+    final net = twoRoutes();
+    final two = CsvMatcher(
+      net,
+      const ImportNames(
+        routes: {},
+        lines: {'環状線': {'o'}, '移設線': {'m'}},
+        nodes: {'わい': {'y'}, 'だぶ': {'w'}, 'ぴー': {'p'}, 'あーる': {'r'}},
+      ),
+    );
+    (int, List<(String, String?, String?)>) legs(String row) {
+      final item = one(row);
+      final found = two.match(item) as RowMatched;
+      final ride = importedRide(
+        ImportRow(row: item, result: found, rideId: const RideId('i'), state: ImportState.fresh),
+        edition: 'e', now: 0, deviceId: 'd', lineLabel: '', fromLabel: '', toLabel: '',
+      );
+      // 저장한 기록을 다시 펼쳐도 고른 길 그대로다
+      final again = RideInterpreter(net).ride(ride);
+      expect((again.status, again.km10), (ResolveStatus.ok, km10(found.meters)), reason: row);
+      return (found.meters, [for (final leg in ride.legs) (leg.routeId.value, leg.direction, leg.resolveAsOf)]);
+    }
+
+    test('고리의 방향은 파일의 거리에 가까운 쪽이다', () {
+      final (near, up) = legs('会社,環状線,わい,だぶ,0.7,2020-01-01');
+      expect(near, 700);
+      expect(up, [('loop', 'seq_up', null), ('out', null, null)]);
+      final (far, down) = legs('会社,環状線,わい,だぶ,2.0,2020-01-01');
+      expect(far, 2000);
+      expect(down, [('loop', 'seq_down', null), ('out', null, null)]);
+      expect(legs('会社,環状線,だぶ,わい,2.0,0000-00-00').$1, 2000);
+    });
+
+    test('이설 전후 선로는 파일의 거리로 고르고, 그 선로를 가리키는 날을 기록에 남긴다', () {
+      final (now, after) = legs('会社,移設線,ぴー,あーる,2.0,0000-00-00');
+      final (old, before) = legs('会社,移設線,ぴー,あーる,1.7,0000-00-00');
+      expect((now, old), (2000, 1700));
+      expect(before.first.$3, isNotNull);
+      expect(before.first.$3, isNot(after.first.$3));
+      expect(legs('会社,移設線,ぴー,あーる,2.0,1999-05-05').$1, 1700);
+    });
+  });
 
   test('역 이름의 표식·옛 이름·묶음을 규칙으로 읽는다 (DESIGN §10.2)', () {
     Set<String> keys(String name) => importStationKeys(name).toSet();
