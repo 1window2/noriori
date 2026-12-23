@@ -558,7 +558,7 @@ void main() {
           ('n_tokyo', 'n_tsurumi'), // 品鶴線 쪽
           ('n_osaka', 'n_shin_osaka'), // 사이에 역이 없는 梅田貨物線
           ('n_edogawa', 'n_kagohara'), // 尾久·埼京線 쪽
-          ('n_amagasaki', 'n_tennoji'), // 고리의 두 방향
+          ('n_ikebukuro', 'n_shinagawa'), // 고리의 두 방향(山手線)
           ('n_yokohama', 'n_omiya'), // 갈리는 후보뿐이면 붙이지 않는다
         ])))!;
     late BuildContext context;
