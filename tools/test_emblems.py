@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # tools/emblems.py 단위 시험. 만든이 표기(credit)의 칸을 하나씩 빼면 점검이 그 기호를 걸고, 표기가 NOTICE와 앱 라이선스 글에 같은 말로 들어가는지 본다.
 #   python3 -I tools/test_emblems.py      (tools/all.sh가 emblems.py --check 뒤에 부른다)
-import copy,os,sys,unittest
+import copy,os,re,sys,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import emblems as E
 class Credit(unittest.TestCase):
@@ -77,6 +77,12 @@ class Damage(unittest.TestCase):
         self.assertTrue(self.bad(rows=[]));self.assertTrue(self.bad(pol={}));self.assertTrue(self.bad(svgs={}))
     def test_lost_row(self):
         gone=next(r for r in self.rows if r.get('vector'));self.assertIn(gone['vector'],[i for i,_ in self.bad(rows=[r for r in self.rows if r is not gone])])
+    def test_drawing(self):
+        """비었거나 잘렸거나 한 색뿐이거나 글자가 없는 그림"""
+        r=next(r for r in self.rows if r['show']=='vector' and r.get('vector') and not r.get('variants'));n=r['vector'];s=self.svgs[n]
+        self.assertEqual([w for i,w in self.bad(rows=[r]) if i in (r['id'],n)],[])
+        for t in ('',s[:len(s)//2],re.sub(r'<(path|rect)[^>]*/>','',s),re.sub(r'#[0-9A-Fa-f]{6}','#FFFFFF',s),re.sub(r'<g id="letter">.*?</g>','',s,flags=re.S)):
+            self.assertTrue([w for i,w in self.bad(rows=[r],svgs={n:t}) if i in (r['id'],n)],t[:80])
     def test_cells(self):
         for k,v in (('operator',None),('code',None),('confidence',None),('confidence','sure')):
             r=copy.deepcopy(self.rows[0]);r.pop(k)

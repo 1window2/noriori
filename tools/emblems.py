@@ -328,8 +328,11 @@ def problems(rows,pol,svgs=None):
         if p.get('emblem') not in (None,)+SHOW:bad.append((o,f'방침의 emblem {p["emblem"]}'))
     files=set();drawn=set()
     for n,s in svgs.items():
-        try:parse_svg(s);drawn.add(n)
+        try:
+            if len({c for o in parse_svg(s)[2] for c in (o['fill'],o['stroke']) if c is not None})<2:raise ValueError('색이 하나뿐이라 글자나 표식이 보이지 않음')
+            drawn.add(n)
         except (ValueError,KeyError,TypeError,ET.ParseError) as e:bad.append((n,f'그림을 읽을 수 없음: {e}'))
+    svgs={n:s for n,s in svgs.items() if n in drawn}
     for r in rows:
         i=r.get('id')
         if not i or i in seen:bad.append((i,'ID 없음 또는 겹침'));continue
@@ -380,6 +383,7 @@ def problems(rows,pol,svgs=None):
             if r.get('shape') and not f:bad.append((i,'윤곽 점검에 걸리지 않는데 예외(shape)가 있음'))
         if v['show']!='common_badge' and r.get('vector') in drawn:
             l=letter_height(svgs[r['vector']])
+            if l is None:bad.append((i,f'글자 묶음(letter·number)이 없음 {r["vector"]}'))
             if l and l*v['min_dp']<LEGIBLE:bad.append((i,f'글자 높이가 min_dp {v["min_dp"]}에서 {l*v["min_dp"]:.1f}dp: {math.ceil(LEGIBLE/l)} 이상으로'))
         for x in [full]+(full.get('variants') or []):
             if x.get('credit') is not None:bad+=[(i,w) for w in credit_faults(x['credit'])]
