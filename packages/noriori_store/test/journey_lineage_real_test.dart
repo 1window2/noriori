@@ -128,8 +128,8 @@ void main() {
       });
     });
 
-    test('長野→新潟 오늘: 直江津 이음매 2015-03-14(新幹線으로 上越妙高까지가 3 km 짧다)', () {
-      final journey = find('n_nagano', 'n_niigata', today);
+    test('長野→柏崎 오늘: 直江津 이음매 2015-03-14', () {
+      final journey = find('n_nagano', 'n_kashiwazaki', today);
       final at = journey.legs.indexWhere((leg) => leg.to == 'n_naoetsu');
       expect(journey.seamAt(at), const SeamInfo('2015-03-14'));
     });

@@ -53,6 +53,8 @@ Network _network() {
     units: const [],
     publicNodes: const {'a', 'm', 'q', 'z'},
     nodeGroups: const {},
+    // 다른 후보는 환승이 없다. 느린 노선이라 환승 1번인 첫 후보보다 일반화 시간이 길다(8 km 16분 대 4 km 4.8분 + 환승 10분)
+    lineTypes: const {'l3': 'subway'},
   ));
 }
 

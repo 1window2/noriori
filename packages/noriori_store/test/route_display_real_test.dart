@@ -56,7 +56,7 @@ void main() {
     RouteMark(owner: 's_joban', wide: true),
   ]);
 
-  group('新幹線 승격 (문턱 100 km)', () {
+  group('新幹線이 1번이 되는 때', () {
     test('東京→博多: 1번이 新幹線 줄기(東海道·山陽新幹線), 첫 후보는 2번', () {
       final found = find('n_tokyo', 'n_hakata');
       expect(found.promoted, isTrue);
@@ -76,8 +76,6 @@ void main() {
         ('n_kyoto', 'n_gifu', 'l_tokaido_shinkansen'),
         // 新潟을 大宮으로 돌아가는 길: 거리는 첫 후보의 2배에 가깝다
         ('n_sendai_senseki', 'n_niigata', 'l_joetsu_shinkansen'),
-        // 信越本線은 松井田의 옛 자리와 새 자리를 잇달아 지난다
-        ('n_yokokawa', 'n_shiroishi_zao', 'l_tohoku_shinkansen'),
       ]) {
         final found = find(from, to);
         expect(found.promoted, isTrue, reason: '$from→$to');
@@ -88,11 +86,28 @@ void main() {
       }
     });
 
-    test('100 km 미만이거나 단축이 30분보다 짧으면 그대로', () {
-      // 東京→小田原은 83.9 km라 추정으로 30분 넘게 빨라도 재래선이 1번이다
-      final near = find('n_tokyo', 'n_odawara').first as Journey;
-      expect(near.meters, lessThan(preferMinMeters));
-      expect(planJourneyDefault(network, 'n_tokyo', 'n_odawara', date: day, today: today).promoted, isFalse);
+    test('新幹線 없이 갈 길이 없으면 견주지 않고 新幹線 길이 1번이다', () {
+      // 白石蔵王는 新幹線만 선다. 信越本線은 松井田의 옛 자리와 새 자리를 잇달아 지난다
+      final found = find('n_yokokawa', 'n_shiroishi_zao');
+      expect(found.promoted, isFalse);
+      expect(lines(found.preferred!), contains('l_tohoku_shinkansen'));
+    });
+
+    test('100 km 미만이어도 환승이 늘지 않고 30분 이상 빠르면 新幹線이 1번이다', () {
+      for (final (from, to, line) in const [
+        ('n_tokyo', 'n_odawara', 'l_tokaido_shinkansen'),
+        ('n_hakata', 'n_kokura', 'l_sanyo_shinkansen'),
+        ('n_fukushima_ou_main', 'n_sendai_senseki', 'l_tohoku_shinkansen'),
+        ('n_kyoto', 'n_shin_osaka', 'l_tokaido_shinkansen'),
+      ]) {
+        final found = find(from, to);
+        expect((found.first as Journey).meters, lessThan(preferMinMeters), reason: '$from→$to');
+        expect(lines(found.preferred!), [line], reason: '$from→$to');
+        expect(found.all[1].journey, found.first, reason: '재래선은 2번');
+      }
+    });
+
+    test('단축이 30분보다 짧으면 후보로만 남는다', () {
       final slight = planJourneyDefault(network, 'n_kyoto', 'n_wakayama', date: day, today: today);
       expect((slight.first as Journey).meters, greaterThanOrEqualTo(preferMinMeters));
       expect(shinkansenMeters(slight.trunk!), greaterThan(0));
@@ -100,14 +115,14 @@ void main() {
       expect(slight.promoted, isFalse);
     });
 
-    test('新宿→東京·東京→大宮(도심·100 km 미만)은 그대로', () {
-      for (final (from, to) in [('n_shinjuku', 'n_tokyo'), ('n_tokyo', 'n_omiya'), ('n_hakata', 'n_kokura')]) {
+    test('가까워서 30분을 줄이지 못하는 東京→大宮, 新幹線이 필요 없는 新宿→東京은 재래선이 1번이다', () {
+      for (final (from, to, line) in const [('n_tokyo', 'n_omiya', 'l_tohoku_main_line'), ('n_shinjuku', 'n_tokyo', 'l_chuo_main_line')]) {
         final found = find(from, to);
         expect(found.promoted, isFalse, reason: '$from→$to');
-        expect(found.preferred!.pathKey, (found.first as Journey).pathKey);
-        expect(planJourneyDefault(network, from, to, date: day, today: today).trunk, isNull);
+        expect(lines(found.preferred!), contains(line), reason: '$from→$to');
       }
-      expect(lines(find('n_shinjuku', 'n_tokyo').preferred!), ['l_marunouchi_line']);
+      expect(find('n_tokyo', 'n_omiya').all.map((choice) => lines(choice.journey)), contains(equals(['l_tohoku_shinkansen'])));
+      expect(planJourneyDefault(network, 'n_shinjuku', 'n_tokyo', date: day, today: today).trunk, isNull);
     });
   }, skip: skip);
 
@@ -144,18 +159,18 @@ void main() {
     });
 
     test('진한 막대는 고른 경로와 정확히 같다: 한 역은 한 노드, 막대는 그 노드에서 시작해 끝나고, 남의 노드를 지나지 않는다', () {
-      // 고리(内山→いわて沼宮内), 피할 수 없는 교차(上野→千葉·大宮→名古屋·赤羽→水戸), 걸어서 갈아타는 역이 든 그림(赤羽→水戸)
+      // 고리(三毛門→居能), 피할 수 없는 교차(大宮→名古屋·赤羽→水戸), 걸어서 갈아타는 역이 든 그림(赤羽→水戸)
       // 赤羽→水戸: 水戸線 열차가 水戸까지 이어 다녀 新幹線으로 小山에 가는 후보가 든다. 日暮里→小山과 南浦和→新松戸는 위에서 아래로 그리면 한 번 만난다
       const trips = {
         ('n_yokohama', 'n_omiya'): 0,
         ('n_shinjuku', 'n_tokyo'): 0,
-        ('n_ueno', 'n_chiba'): 1,
+        ('n_ueno', 'n_chiba'): 0,
         ('n_omiya', 'n_chiba'): 0,
         ('n_akabane', 'n_funabashi'): 0,
         ('n_tokyo', 'n_hakata'): 0,
         ('n_akabane', 'n_mito'): 1,
         ('n_omiya', 'n_nagoya'): 1,
-        ('n_uchiyama', 'n_iwate_numakunai'): 0,
+        ('n_mikekado', 'n_ino_onoda'): 0,
       };
       var loops = 0;
       for (final MapEntry(key: (from, to), value: crossed) in trips.entries) {

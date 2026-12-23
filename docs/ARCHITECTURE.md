@@ -297,7 +297,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `prefScores` | 탄 단위 → 도도부현별 완주율. 경계 구간은 `edge_pref`로 나눔 | §8.0 |
 | `percentLabel`, `kmLabel`, `countLabel`, `dateLabel` | 값 → 화면 글자. 표기 규칙은 한 곳에만 | §8.0 |
 | `findJourney` | 출발, 도착, 날짜 → 여러 노선 경로 | §6 |
-| `planJourneyDefault`, `planJourneyChoices` (`journey_choices.dart`) | 출발, 도착, 날짜 → 기본 후보(첫 후보가 100 km 이상이고 新幹線 줄기가 추정으로 30분 이상 빠르면 줄기를 1번으로 올림)·후보 목록 | §6 |
+| `planJourneyDefault`, `planJourneyChoices` (`journey_choices.dart`) | 출발, 도착, 날짜 → 기본 후보(일반화 시간 G가 가장 작은 길. 新幹線은 30분 이상 작아야 함, DESIGN §6.1 「1번 고르기」)·후보 목록 | §6 |
 | `verifyJourneyCombo` (`journey_choices.dart`) | 경로 그림에서 이은 칸 열 → 검증한 경로 또는 실패 사유(`ComboFailure`). 저장 해석으로 다시 펼친 칸이 같아야 통과 | §6, 구현 설계 `v1.1.0-display-impl.md` §1 |
 | `storedJourney` (`stored_journey.dart`) | 저장된 구간 열, 날짜 → 경로(`Journey`). 조합 검증 없이 되살리고, 저장 → 되살림의 칸 열(`pathKey`)이 같음 | §6.1 |
 | `planJourneyEdit` (`records/journey_edit.dart`) | 옛 하위와 새 조각(노선 열·칸·두 끝) → 차례를 지키는 최대 점수 짝, 지울 하위, 메모가 옮겨지는 조각 | §6.1 |

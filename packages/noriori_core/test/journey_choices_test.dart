@@ -179,7 +179,7 @@ void main() {
   });
 
   group('운행계통 이음으로 가는 길이 1번이 되는 때', () {
-    // 계통 s가 x·y를 한 열차로 잇는다. 이음에도 3 km를 더하는 비용으로는 k에서 갈아타는 p·q가 더 싸다
+    // 계통 s가 x·y를 한 열차로 잇는다. 이음을 환승으로 세면 k에서 갈아타는 p·q가 G가 더 작다
     Network network({List<int> x = const [20000], List<int> y = const [20000], List<int> change = const [19000, 19000], Map<String, String> types = const {}}) => _net([
           _r('x', 'lx', ['a', 'm'], x),
           _r('y', 'ly', ['m', 'z'], y),
@@ -196,13 +196,13 @@ void main() {
       return _routes(found);
     }
 
-    test('늦지 않고 환승이 많지 않으며 하나는 나으면 1번이고, 밀린 길은 목록에 남는다', () {
+    test('타는 시간이 길어도 환승이 적어 G가 작으면 1번이고, 다른 길은 목록에 남는다', () {
       expect(top(network()), ['x', 'y']);
       final all = choices(network(), 'a', 'z', date: day).all;
       expect([for (final choice in all) _routes(choice.journey).join(' ')], ['x y', 'p q']);
     });
 
-    test('밀린 길은 환승이 바뀐 1번보다 훨씬 많아도 목록에 남는다', () {
+    test('1번보다 환승이 훨씬 많은 길은 목록에 없다', () {
       final many = _net([
         _r('x', 'lx', ['a', 'm'], [20000]),
         _r('y', 'ly', ['m', 'z'], [20000]),
@@ -211,15 +211,15 @@ void main() {
         _service('s', [('x', 'a', 'm'), ('y', 'm', 'z')]),
       ]);
       expect(top(many), ['x', 'y']);
-      expect([for (final choice in choices(many, 'a', 'z', date: day).all) _routes(choice.journey).join(' ')], ['x y', 'p0 p1 p2 p3 p4']);
+      expect([for (final choice in choices(many, 'a', 'z', date: day).all) _routes(choice.journey).join(' ')], ['x y']);
     });
 
-    test('환승이 적어도 늦으면 그대로다', () {
+    test('환승이 적어도 G가 크면 1번이 아니다', () {
       expect(top(network(types: const {'lx': 'subway', 'ly': 'subway'})), ['p', 'q']);
     });
 
-    test('빨라도 환승이 많으면 그대로다', () {
-      // p·q는 지하철 90분·환승 1번. 이음으로 가는 길은 63분이지만 그 뒤에 두 번 갈아탄다
+    test('환승이 많아도 G가 작으면 1번이다', () {
+      // p·q는 지하철로 90분·환승 1번. 이음으로 가는 길은 그 뒤에 두 번 갈아타도 63분이다
       final slow = _net([
         _r('x', 'lx', ['a', 'm'], [10000]),
         _r('y', 'ly', ['m', 'c'], [10000]),
@@ -230,7 +230,7 @@ void main() {
       ], services: [
         _service('s', [('x', 'a', 'm'), ('y', 'm', 'c')]),
       ], types: const {'lp': 'subway', 'lq': 'subway'});
-      expect(top(slow), ['p', 'q']);
+      expect(top(slow), ['x', 'y', 'v', 'w']);
     });
 
     test('같은 역을 두 번 지나면 1번이 되지 않는다', () {
@@ -265,8 +265,9 @@ void main() {
 
     test('新幹線까지 되돌아오지 않는 길이 없으면 올리지 않는다', () {
       final found = planJourneyDefault(network(other: false), 'a', 'z', date: day, today: _today);
-      expect(_routes(found.trunk!), ['lc']);
+      expect(found.trunk, isNull);
       expect(found.promoted, isFalse);
+      expect(_routes(found.preferred as Journey), ['lc']);
     });
   });
 
@@ -315,10 +316,11 @@ void main() {
 
   group('新幹線 줄기·형제 (§1.2·§1.4)', () {
     test('新幹線 칸 무게 0의 길이 거리 상한을 넘으면 버리고, 상한 안의 新幹線 길을 줄기 자리에 둔다', () {
+      // 新幹線 없는 길이 24분으로 가장 빨라, 新幹線 길(27분, 60분)은 줄기 찾기만 낸다
       final network = _net([
         _r('r1', 'l1', ['a', 'b', 'd'], [10000, 10000]),
         _r('sh1', 'S1', ['a', 'c'], [15000]),
-        _r('r2', 'l2', ['c', 'd'], [5000]),
+        _r('r2', 'l2', ['c', 'd'], [10000]),
         _r('sh2', 'S2', ['a', 'e', 'd'], [100000, 100000]),
       ], shinkansen: {
         'S1',

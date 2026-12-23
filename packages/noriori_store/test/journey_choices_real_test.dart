@@ -120,10 +120,10 @@ void main() {
     }
   }, skip: skip);
 
-  test('첫 후보를 바꾸는 바람에 新幹線 줄기가 1번에서 밀리면 바꾸지 않는다', () {
+  test('大塚駅前→国府: 新幹線 없는 길은 걷는 길이고, 그보다 30분 넘게 빠른 新幹線 길이 1번이다', () {
     final found = planJourneyDefault(network, 'n_otsuka_ekimae', 'n_ko_meitetsu', date: day, today: today);
     expect(found.promoted, isTrue);
-    expect(walks(found.first as Journey), isTrue, reason: '걷지 않는 길로 바꾸면 줄기와 30분 차이가 나지 않는다');
+    expect(walks(found.first as Journey), isTrue);
   }, skip: skip);
 
   /// 지난 역 묶음의 차례. 한 구간 안에서 옛 자리와 새 자리를 지난 것은 하나다.
@@ -162,7 +162,7 @@ void main() {
     return found;
   }
 
-  /// 환승도 거리도 나을 것 없이 늦기만 한 1번. 타지 않던 新幹線을 타는 후보는 100 km·30분 규칙이 따로 본다.
+  /// 환승도 거리도 나을 것 없이 늦기만 한 1번. 타지 않던 新幹線을 타는 후보는 新幹線 규칙이 따로 본다.
   bool beaten(JourneyChoices found) => all(found).skip(1).any((other) {
         final top = found.preferred!;
         bool fast(Journey journey) => journey.legs.any((leg) => network.data.shinkansenLines.contains(leg.lineId));
@@ -171,6 +171,23 @@ void main() {
             estimatedMinutes(network, other) < estimatedMinutes(network, top) &&
             (fast(top) || !fast(other));
       });
+
+  test('경유가 있는 먼 길도 같은 역을 두 번 지나지 않는 길이 있으면 1번은 그 길이다: 1988년 西銀座→三郷→小倉台→安塚', () {
+    // G의 차례로 다시 찾기는 상한까지 되돌아오는 길만 낸다. 거리의 차례로 찾으면 있다
+    const via = ['n_misato_musashino', 'n_oguradai'];
+    final top = planJourneyDefault(network, 'n_ginza', 'n_yasuzuka', date: DateSpan.parse('1988-10-10'), today: today, via: via).preferred as Journey;
+    final passed = stations(top);
+    // 경유역에서 되짚는 칸은 경유에 들렀다 오는 것이다
+    final mirrored = <int>{};
+    for (final node in via) {
+      final at = passed.indexOf(network.data.nodeGroups[node]!);
+      for (var k = 1; k <= at && at + k < passed.length && passed[at - k] == passed[at + k]; k++) {
+        mirrored.add(at + k);
+      }
+    }
+    final once = [for (final (i, station) in passed.indexed) if (!mirrored.contains(i)) station];
+    expect(once.toSet(), hasLength(once.length), reason: '$passed');
+  }, skip: skip);
 
   test('1번은 같은 역을 두 번 지나지 않고, 저장하면 같은 기록이 되는 후보는 하나다', () {
     for (final (from, to) in const [
@@ -215,8 +232,8 @@ void main() {
     expect(all(kept).map(lines), contains(equals(['l_iiyama_line', 'l_joetsu_line', 'l_agatsuma_line'])), reason: describe(kept));
   }, skip: skip);
 
-  test('추정 시간이 같은 길로는 1번을 바꾸지 않는다: 三毛門→居能의 西小倉와 옛 小倉', () {
-    final found = planJourneyDefault(network, 'n_mikekado', 'n_ino_onoda', today: today).preferred as Journey;
+  test('날짜를 모르면 옛 小倉를 서지 않고 지난 것으로 보지 않는다: 三毛門→居能는 西小倉에서 갈아탄다', () {
+    final found = planJourneyDefault(network, 'n_mikekado', 'n_ino_onoda', today: today).first as Journey;
     expect(found.legs.first.to, 'n_nishi_kokura');
   }, skip: skip);
 
@@ -249,7 +266,7 @@ void main() {
     }
   }, skip: skip, timeout: const Timeout(Duration(minutes: 3)));
 
-  test('걷지 않고도 늦지 않고 환승이 많지 않은 후보가 있으면 걷는 길은 1번이 아니다', () {
+  test('걷는 길은 G가 가장 작을 때만 1번이다', () {
     for (final (from, to) in const [
       ('n_ayase_tokyo_metro', 'n_haneda_airport_terminal_3_tokyo_monorail'),
       ('n_nippori_keisei', 'n_inage'), // 秋葉原에서 総武線으로 갈아타므로 걷는 길보다 빠르지 않다
@@ -265,18 +282,14 @@ void main() {
       expect(top.pathKey, (planJourneyDefault(network, from, to, date: day, today: today).preferred as Journey).pathKey);
       if (!walks(top)) continue;
       for (final other in all(found).where((other) => !walks(other))) {
-        expect(
-            estimatedMinutes(network, other) > estimatedMinutes(network, top) ||
-                rankingTransfers(network, other) > rankingTransfers(network, top),
-            isTrue,
-            reason: '$from→$to ${describe(found)}');
+        expect(estimatedMinutes(network, other), greaterThan(estimatedMinutes(network, top)), reason: '$from→$to ${describe(found)}');
       }
     }
     for (final (from, to, walked) in const [
       ('n_ayase_tokyo_metro', 'n_haneda_airport_terminal_3_tokyo_monorail', false),
       ('n_shin_kawasaki', 'n_shibasaki', false),
       ('n_ninokuchi', 'n_deyashiki', false), // 大和八木 분기점은 서지 않고 지난다
-      ('n_umahori', 'n_furuichi_kintetsu', false), // 환승이 더 많은 빠른 길이 같은 역을 먼저 지난다
+      ('n_umahori', 'n_furuichi_kintetsu', true), // 天王寺⇢大阪阿部野橋. 걷지 않는 길은 타는 시간이 짧지만 환승이 1번 많다
       ('n_shimo_shinjo', 'n_osakajokoen', true), // 扇町⇢天満
     ]) {
       expect(walks(find(from, to).preferred!), walked, reason: '$from→$to');
@@ -329,17 +342,17 @@ void main() {
     expect(all(fuji).any(walked), isTrue, reason: describe(fuji));
   }, skip: skip);
 
-  test('新宿→東京: 丸ノ内線이 첫 후보, 山手→中央→東北(中央快速) 후보', () {
+  test('新宿→東京: 山手→中央→東北(中央快速)이 첫 후보, 丸ノ内線 후보', () {
     final found = find('n_shinjuku', 'n_tokyo');
-    expect(lines(first(found)), ['l_marunouchi_line'], reason: describe(found));
-    expect(all(found).map(lines), contains(equals(['l_yamanote_line', 'l_chuo_main_line', 'l_tohoku_main_line'])), reason: describe(found));
+    expect(lines(first(found)), ['l_yamanote_line', 'l_chuo_main_line', 'l_tohoku_main_line'], reason: describe(found));
+    expect(all(found).map(lines), contains(equals(['l_marunouchi_line'])), reason: describe(found));
   }, skip: skip);
 
-  test('渋谷→上野: 銀座線이 첫 후보, 山手線(田端) 후보', () {
+  test('渋谷→上野: 山手線(田端)이 첫 후보, 銀座線 후보', () {
     final found = find('n_shibuya', 'n_ueno');
-    expect(lines(first(found)), ['l_ginza_line'], reason: describe(found));
-    expect(all(found).any((journey) => journey.legs.first.routeId == 'r_yamanote_line' && journey.legs.first.to == 'n_tabata_tohoku_main'),
-        isTrue, reason: describe(found));
+    final top = first(found).legs.first;
+    expect((top.routeId, top.to), ('r_yamanote_line', 'n_tabata_tohoku_main'), reason: describe(found));
+    expect(all(found).map(lines), contains(equals(['l_ginza_line'])), reason: describe(found));
   }, skip: skip);
 
   test('横浜→大宮: 東海道→東北가 첫 후보, 品鶴·大崎 경유 후보, 市営3号線 新横浜 줄기는 없음', () {
@@ -373,11 +386,11 @@ void main() {
     expect(routes(first(find('n_osaka_umeda_hankyu', 'n_kyoto_kawaramachi'))), ['r_takarazuka_main_line', 'r_kyoto_main_line']);
   }, skip: skip);
 
-  test('東京→金沢: 동률 키로 東北→上越→北陸新幹線이 첫 후보, 형제 하나', () {
+  test('東京→金沢: 東北→上越→北陸新幹線이 1번, 新幹線 없는 길이 2번', () {
     final found = find('n_tokyo', 'n_kanazawa');
-    expect(lines(first(found)), ['l_tohoku_shinkansen', 'l_joetsu_shinkansen', 'l_hokuriku_shinkansen'], reason: describe(found));
-    // 형제는 제 짝 바로 뒤에 선다. 뒤쪽의 재래선 후보(ほくほく線 직통)도 제 형제를 하나 가질 수 있어 첫 후보의 것만 센다
-    expect(found.others.takeWhile((choice) => choice.slot == ChoiceSlot.sibling), hasLength(1), reason: describe(found));
+    expect(lines(found.preferred!), ['l_tohoku_shinkansen', 'l_joetsu_shinkansen', 'l_hokuriku_shinkansen'], reason: describe(found));
+    expect(all(found).elementAt(1), first(found));
+    expect(lines(first(found)).where(network.data.shinkansenLines.contains), isEmpty, reason: describe(found));
   }, skip: skip);
 
   test('新幹線 줄기: 東京→博多·広島, 名古屋→大阪, 大阪→博多, 東京→新大阪', () {

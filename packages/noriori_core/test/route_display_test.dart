@@ -182,14 +182,14 @@ void _expectDrawn(RouteTree tree, {String? reason}) {
 void main() {
   final day = DateSpan.parse(_today);
 
-  group('新幹線 승격 (v1.1.0-service-display.md §1.3, 문턱 100 km)', () {
+  group('新幹線이 1번이 되는 때 (DESIGN §6.1)', () {
     // 재래선 a→z(가운데 m)과 新幹線 a→z. 新幹線이 조금 길어 첫 후보는 재래선이다
     Network straight(int rail, int fast) => _net([
           _r('rc', 'lc', ['a', 'm', 'z'], [rail ~/ 2, rail - rail ~/ 2]),
           _r('rs', 'ls', ['a', 'z'], [fast]),
         ], shinkansen: {'ls'});
 
-    test('100 km 이상이고 추정으로 30분 이상 빠르면 新幹線 줄기가 1번, 첫 후보는 2번', () {
+    test('G가 30분 이상 작으면 新幹線 길이 1번, 新幹線 없는 길은 2번', () {
       final network = straight(300000, 310000);
       final picked = planJourneyDefault(network, 'a', 'z', date: day, today: _today);
       expect(_routes(picked.first as Journey), ['rc']);
@@ -202,16 +202,6 @@ void main() {
       expect(list.preferred, picked.preferred, reason: '화면 isolate의 기본 후보와 작업 isolate 목록 1번이 같다');
     });
 
-    test('문턱 경계: 첫 후보 99.999 km는 그대로, 100 km는 승격', () {
-      for (final (rail, promoted) in [(99999, false), (100000, true)]) {
-        final network = straight(rail, rail + 5000);
-        final picked = planJourneyDefault(network, 'a', 'z', date: day, today: _today);
-        expect(picked.promoted, promoted, reason: '$rail m');
-        expect(planJourneyChoices(network, 'a', 'z', date: day, today: _today).promoted, promoted);
-        if (!promoted) expect(picked.trunk, isNull, reason: '100 km 미만이면 줄기를 찾지 않는다');
-      }
-    });
-
     // 줄기: 新幹線 a→k + 재래선 k→z. 첫 후보: 재래선 a→z
     Network bent(int rail, int fast, int rest) => _net([
           _r('rc', 'lc', ['a', 'm', 'z'], [rail ~/ 2, rail - rail ~/ 2]),
@@ -219,13 +209,59 @@ void main() {
           _r('rk', 'lk', ['k', 'z'], [rest]),
         ], shinkansen: {'ls'});
 
-    test('시간 문턱: 추정으로 30분 짧으면 올리고, 29.4분이면 후보로만 남는다', () {
-      // 줄기: 新幹線 60 km 18분 + 승차 15분 + 환승 10분 + 재래선 60 km 72분 = 115분
-      for (final (rail, minutes, promoted) in [(120334, 144.4, false), (120834, 145.0, true)]) {
+    test('新幹線 없는 길이 100 km 미만이면 환승이 늘지 않을 때만 1번이다', () {
+      for (final (network, promoted, why) in [
+        (straight(99999, 105000), true, '환승이 그대로다(東京→小田原)'),
+        (bent(99999, 60000, 20000), false, '환승이 1번 는다'),
+        (bent(100000, 60000, 20000), true, '100 km부터는 환승이 늘어도 된다'),
+      ]) {
+        final picked = planJourneyDefault(network, 'a', 'z', date: day, today: _today);
+        expect(estimatedMinutes(network, picked.first as Journey) - estimatedMinutes(network, picked.trunk!), greaterThan(60), reason: why);
+        expect(picked.promoted, promoted, reason: why);
+        final list = planJourneyChoices(network, 'a', 'z', date: day, today: _today);
+        expect(list.preferred!.pathKey, (picked.preferred as Journey).pathKey, reason: why);
+        expect([for (final choice in list.all) choice.journey.pathKey], containsAll([(picked.first as Journey).pathKey, picked.trunk!.pathKey]), reason: why);
+      }
+    });
+
+    test('가장 빠른 新幹線 길이 환승을 늘리면, 늘리지 않는 新幹線 길 가운데 30분 이상 빠른 것이 1번이다', () {
+      // 新幹線 없는 길은 90 km·환승 2번·128분이다. 新幹線은 m에서 탄다. m까지 9 km·환승 2번이면 65분, 26 km·환승 1번이면 75분이다.
+      // 환승이 많은 길이 m에 먼저 닿아도 환승이 적은 길을 가리지 않는다
+      final network = _net([
+        for (final (k, (from, to)) in const [('a', 'p'), ('p', 'q'), ('q', 'z')].indexed) _r('w$k', 'lw$k', [from, to], [30000]),
+        for (final (k, (from, to)) in const [('a', 'c'), ('c', 'd'), ('d', 'm')].indexed) _r('a$k', 'la$k', [from, to], [3000]),
+        for (final (k, (from, to)) in const [('a', 'e'), ('e', 'm')].indexed) _r('b$k', 'lb$k', [from, to], [13000]),
+        _r('s', 'ls', ['m', 'z'], [80000]),
+      ], shinkansen: {'ls'});
+      final picked = planJourneyDefault(network, 'a', 'z', date: day, today: _today);
+      expect(_routes(picked.first as Journey), ['w0', 'w1', 'w2']);
+      expect(picked.promoted, isTrue);
+      expect(_routes(picked.trunk!), ['b0', 'b1', 's']);
+      final list = planJourneyChoices(network, 'a', 'z', date: day, today: _today);
+      expect(_routes(list.preferred!), ['b0', 'b1', 's']);
+      expect([for (final choice in list.all) _routes(choice.journey)], contains(equals(['a0', 'a1', 'a2', 's'])), reason: '자리를 내준 길은 목록에 남는다');
+    });
+
+    test('서지 않는 자리는 날짜를 알 때만 환승이 아니다: 찾기의 무게와 G가 같다', () {
+      // k에는 2000년까지 섰다. p→q는 12분, k에서 갈아탄 것으로 세면 22분이고 곧장 가는 w는 18분이다
+      const until = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+      final network = _net([
+        _r('p', 'lp', ['a', 'k'], [5000]),
+        _r('q', 'lq', ['k', 'z'], [5000]),
+        _r('w', 'lw', ['a', 'z'], [15000]),
+      ], stopPeriods: {('p', 'k'): until, ('q', 'k'): until});
+      for (final (date, routes) in [(day, ['p', 'q']), (null, ['w'])]) {
+        expect(_routes(planJourneyDefault(network, 'a', 'z', date: date, today: _today).preferred as Journey), routes, reason: '$date');
+      }
+    });
+
+    test('시간 문턱: G가 30분 작으면 1번이고, 29.4분이면 후보로만 남는다', () {
+      // 新幹線 길: 新幹線 60 km 18분 + 환승 10분 + 재래선 60 km 72분 = 100분
+      for (final (rail, minutes, promoted) in [(107834, 129.4, false), (108334, 130.0, true)]) {
         final network = bent(rail, 60000, 60000);
         final picked = planJourneyDefault(network, 'a', 'z', date: day, today: _today);
         expect(estimatedMinutes(network, picked.first as Journey), closeTo(minutes, 0.01));
-        expect(estimatedMinutes(network, picked.trunk!), closeTo(115, 0.01));
+        expect(estimatedMinutes(network, picked.trunk!), closeTo(100, 0.01));
         expect(picked.promoted, promoted, reason: '$minutes분');
         final list = planJourneyChoices(network, 'a', 'z', date: day, today: _today);
         expect(list.promoted, promoted);
