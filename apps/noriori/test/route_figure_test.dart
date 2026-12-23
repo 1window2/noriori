@@ -817,6 +817,49 @@ void main() {
     }
   });
 
+  testWidgets('펼친 그림의 화면 읽기: 갈래마다 한 자리이고 두 끝 역·노선·거리를 읽으며, 실행하면 갈래를 누른 것과 같다', (tester) async {
+    final handle = tester.ensureSemantics();
+    final display = (await tester.runAsync(_display))!;
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final tapped = <int>[];
+    await tester.pumpWidget(TranslationProvider(
+      child: MaterialApp(
+        theme: appTheme(Brightness.light),
+        home: Material(child: SingleChildScrollView(child: RouteFigure(display: display, current: 0, onBranch: tapped.add))),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final read = <SemanticsNode>[];
+    void walk(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.label.isNotEmpty || data.hasAction(SemanticsAction.tap)) read.add(node);
+      node.visitChildren((child) {
+        walk(child);
+        return true;
+      });
+    }
+
+    walk(tester.getSemantics(find.byType(Material).first));
+    final branches = display.tree.branches;
+    expect(read, hasLength(branches.length));
+    final on = display.pathOf(0)!.toSet();
+    for (final branch in branches) {
+      final data = tester.getSemantics(find.byKey(ValueKey('figure-hit-${branch.id}'))).getSemanticsData();
+      final runs = display.runsOf(branch.id, current: 0);
+      expect(data.label, stringContainsInOrder([
+        display.nameOf(runs.first.from),
+        display.nameOf(runs.last.to),
+        for (final run in runs) run.name,
+        ' km',
+      ]));
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      expect(data.flagsCollection.isSelected == ui.Tristate.isTrue, on.contains(branch.id));
+      tester.semantics.tap(find.semantics.byLabel(data.label));
+      expect(tapped.last, branch.id);
+    }
+    handle.dispose();
+  });
+
   test('노선 이름: 짧은 이름을 쓰고, 같은 이름의 다른 노선이 한 화면에 함께 있을 때만 계통을 덧붙인다', () {
     final alone = LineNaming(const [(lineId: 'l1', name: '도호쿠 본선'), (lineId: 'l1', name: '도호쿠 본선'), (lineId: 'l2', name: '조반선')]);
     expect(alone.of('도호쿠 본선', '도쿄~아오모리'), '도호쿠 본선');

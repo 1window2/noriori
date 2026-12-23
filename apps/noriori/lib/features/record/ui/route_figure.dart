@@ -119,7 +119,7 @@ class RouteFigure extends StatelessWidget {
                         duration: figureFade,
                         curve: Curves.easeOut,
                         opacity: label.hidden ? 0 : 1,
-                        child: _label(context, geo, label, i, on.contains(branch.id)),
+                        child: ExcludeSemantics(child: _label(context, geo, label, i, on.contains(branch.id))),
                       ),
                     ),
                 ]),
@@ -127,20 +127,25 @@ class RouteFigure extends StatelessWidget {
             ),
           ));
         }
-        // 3) 갈래 누름 자리: 줄마다 옆 막대까지. 첫 줄(이름표가 서는 줄)의 열쇠가 갈래의 열쇠다
+        // 3) 갈래 누름 자리: 줄마다 옆 막대까지. 첫 줄(이름표가 서는 줄)의 열쇠가 갈래의 열쇠다.
+        // 화면 읽기는 갈래마다 첫 줄 하나만 읽는다. 갈래를 이어 새 경로를 만드는 일은 아래 목록에 없어 그림을 통째로 가리지 않는다
         for (final branch in tree.branches) {
+          void tap() => onBranch(branch.id);
           for (final (i, rect) in geo.hits[branch.id]!.indexed) {
+            final area = GestureDetector(
+              key: ValueKey(i == 0 ? 'figure-hit-${branch.id}' : 'figure-hit-${branch.id}-$i'),
+              behavior: HitTestBehavior.opaque,
+              onTap: tap,
+            );
             children.add(Positioned.fromRect(
               rect: rect,
-              child: GestureDetector(
-                key: ValueKey(i == 0 ? 'figure-hit-${branch.id}' : 'figure-hit-${branch.id}-$i'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onBranch(branch.id),
-              ),
+              child: i == 0
+                  ? TapSemantics(label: _spokenBranch(context, branch.id), selected: on.contains(branch.id), onTap: tap, child: area)
+                  : ExcludeSemantics(child: area),
             ));
           }
         }
-        // 4) 노드: 맨 위 층. 누름을 먹고 아무것도 고르지 않는다
+        // 4) 노드: 맨 위 층. 누름을 먹고 아무것도 고르지 않는다. 이름은 갈래의 읽는 글에 든다
         for (final (b, band) in tree.bands.indexed) {
           for (final (j, junction) in band.indexed) {
             final rect = geo.nodes[(b, j)]!;
@@ -168,6 +173,7 @@ class RouteFigure extends StatelessWidget {
               rect: rect,
               child: GestureDetector(
                 key: ValueKey('figure-node-$b-${junction.group}'),
+                excludeFromSemantics: true,
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
                 child: AnimatedContainer(
@@ -191,7 +197,9 @@ class RouteFigure extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: junction.via ? tokens.paper : ink,
                     ),
-                    child: WalkText(title, tall: tall, color: junction.via ? null : Color.lerp(tokens.paper, tokens.walkTransfer, lit ? 1 : figureNodeDim)),
+                    child: ExcludeSemantics(
+                      child: WalkText(title, tall: tall, color: junction.via ? null : Color.lerp(tokens.paper, tokens.walkTransfer, lit ? 1 : figureNodeDim)),
+                    ),
                   ),
                 ),
               ),
@@ -203,6 +211,20 @@ class RouteFigure extends StatelessWidget {
             ? _Sideways(view: box.maxWidth, current: current, start: geo.start, child: figure)
             : figure;
       });
+
+  /// 갈래 하나를 읽는 글: 두 끝 역, 타는 차례의 노선과 그 사이 갈아타는 역, 거리.
+  String _spokenBranch(BuildContext context, int branch) {
+    final runs = display.runsOf(branch, current: current);
+    if (runs.isEmpty) return context.t.journey.figure;
+    return [
+      context.t.journey.span(a: display.nameOf(runs.first.from), b: display.nameOf(runs.last.to)),
+      for (final (i, run) in runs.indexed) ...[
+        if (i > 0) spokenTitle(context, display.changeName(runs[i - 1].to, run.from)),
+        run.name,
+      ],
+      '${kmLabel(runs.fold(0, (sum, run) => sum + run.meters))} km',
+    ].join(', ');
+  }
 
   Widget _label(BuildContext context, FigureGeometry geo, FigureLabel label, int i, bool lit) {
     final tokens = context.tokens;
