@@ -697,7 +697,7 @@ class _ToneToggle extends StatelessWidget {
           fontSize: 13,
           height: 1.2,
           color: on ? tokens.text : tokens.textMuted,
-          fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+          fontWeight: on ? FontWeight.w700 : FontWeight.w400,
         );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(10),

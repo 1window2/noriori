@@ -440,7 +440,7 @@ void main() {
             expect(stations.toSet().length, stations.length, reason: why);
             for (final MapEntry(key: (b, j), value: rect) in geo.nodes.entries) {
               final junction = tree.bands[b][j];
-              final style = Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: junction.end ? FontWeight.w700 : FontWeight.w600);
+              final style = Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700);
               if (junction.stops) {
                 // 한 줄로 들어가지 않는 이름은 두 줄이다
                 final name = display.nameOf(junction.node);

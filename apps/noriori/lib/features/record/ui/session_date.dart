@@ -256,7 +256,7 @@ class PlannedPill extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
       ),
     );
   }

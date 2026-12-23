@@ -65,11 +65,11 @@ class _ChainBuilder {
   TextStyle _lineStyle(int k) {
     final base = text.bodyMedium!.copyWith(color: tokens.text);
     if (!second) return base;
-    return choice.diff.contains(k) ? base.copyWith(fontWeight: FontWeight.w600) : base.copyWith(color: tokens.textMuted);
+    return choice.diff.contains(k) ? base.copyWith(fontWeight: FontWeight.w700) : base.copyWith(color: tokens.textMuted);
   }
 
   TextStyle _stopStyle(int k) {
-    final base = text.bodyMedium!.copyWith(fontWeight: FontWeight.w600, color: tokens.text);
+    final base = text.bodyMedium!.copyWith(fontWeight: FontWeight.w700, color: tokens.text);
     final stop = choice.stops[k];
     if (stop.mark == StopMark.via) return base.copyWith(fontWeight: FontWeight.w400, color: tokens.textMuted);
     // 2번부터: 앞뒤 구간이 모두 1번과 같으면 흐리게, 갈림·합류 역은 그대로
@@ -409,7 +409,7 @@ class JourneyChoiceTile extends StatelessWidget {
                         spacing: 6,
                         children: [
                           if (choice.combined)
-                            Text(t.comboTitle, style: text.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w600)),
+                            Text(t.comboTitle, style: text.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w700)),
                           Row(
                             spacing: 10,
                             children: [

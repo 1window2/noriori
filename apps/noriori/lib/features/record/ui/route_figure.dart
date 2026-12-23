@@ -188,7 +188,7 @@ class RouteFigure extends StatelessWidget {
                     textAlign: tall ? TextAlign.center : null,
                     overflow: TextOverflow.ellipsis,
                     style: (text.labelLarge ?? const TextStyle()).copyWith(
-                      fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: junction.via ? tokens.paper : ink,
                     ),
                     child: WalkText(title, tall: tall, color: junction.via ? null : Color.lerp(tokens.paper, tokens.walkTransfer, lit ? 1 : figureNodeDim)),
@@ -302,7 +302,7 @@ List<String> _words(String name) =>
     _spaced.hasMatch(name) ? [for (final word in noWidow(name).split(RegExp('(?<=[ -])'))) word.trimRight()] : const [];
 
 /// 진한 갈래 이름의 글꼴.
-TextStyle? figureNameStyle(BuildContext context) => Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+TextStyle? figureNameStyle(BuildContext context) => Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
 
 /// 기호와 이름 사이.
 const _markGap = 5.0;
@@ -637,7 +637,7 @@ final class FigureGeometry {
     // 그리는 굵기로 잰다(얇게 재면 자리가 있어도 이름이 줄어든다)
     final titled = <(RouteJunction, StopTitle, bool), double>{};
     double titleW(RouteJunction junction, StopTitle name, {required bool tall}) => titled[(junction, name, tall)] ??= () {
-          final weighted = style?.copyWith(fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600);
+          final weighted = style?.copyWith(fontWeight: FontWeight.w700);
           final title = _titleOf(context, junction, name);
           final full = stopTitleWidth(context, title, weighted, tall: tall);
           if (!tall || title.next != null) return full;

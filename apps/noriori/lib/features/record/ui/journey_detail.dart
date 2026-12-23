@@ -176,7 +176,7 @@ class JourneyStationRow extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
-    final nameStyle = text.bodyLarge?.copyWith(fontWeight: FontWeight.w600);
+    final nameStyle = text.bodyLarge?.copyWith(fontWeight: FontWeight.w700);
     final width = MediaQuery.sizeOf(context).width;
     var sideMax = width * .5;
     StemDot dot;

@@ -79,7 +79,7 @@ void main() {
 
       for (final scale in const [1.0, maxTextScale]) {
         for (final size in const [12.0, 14.0, 16.0]) {
-          final style = TextStyle(fontSize: size, fontWeight: FontWeight.w600);
+          final style = TextStyle(fontSize: size, fontWeight: FontWeight.w700);
           final plain = (await pump(titles.first, style, scale)).size.height;
           for (final title in titles) {
             for (final tall in const [false, true]) {

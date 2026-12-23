@@ -415,7 +415,7 @@ class MoreMark extends StatelessWidget {
   static double widthOf(BuildContext context, {required int count, double size = lineMarkSize}) {
     final side = lineMarkHeight(context, size);
     final painter = TextPainter(
-      text: TextSpan(text: '+$count', style: TextStyle(fontFamily: appFontFamily, fontSize: side * 0.5, height: 1, fontWeight: FontWeight.w600)),
+      text: TextSpan(text: '+$count', style: TextStyle(fontFamily: appFontFamily, fontSize: side * 0.5, height: 1, fontWeight: FontWeight.w700)),
       textDirection: TextDirection.ltr,
       locale: Localizations.maybeLocaleOf(context),
     )..layout();
@@ -441,7 +441,7 @@ class MoreMark extends StatelessWidget {
       child: Text(
         '+$count',
         textScaler: TextScaler.noScaling,
-        style: TextStyle(fontFamily: appFontFamily, fontSize: side * 0.5, height: 1, fontWeight: FontWeight.w600, color: tokens.textMuted),
+        style: TextStyle(fontFamily: appFontFamily, fontSize: side * 0.5, height: 1, fontWeight: FontWeight.w700, color: tokens.textMuted),
       ),
     );
   }

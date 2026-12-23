@@ -493,7 +493,7 @@ class NoticeCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 2,
                   children: [
-                    Text(notice.title, style: text.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                    Text(notice.title, style: text.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w700)),
                     if (notice.detail != null) Text(notice.detail!, style: text.bodySmall?.copyWith(color: ink)),
                   ],
                 ),
