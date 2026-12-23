@@ -20,6 +20,8 @@ Network _net(
   Set<(String, String)> passOnly = const {},
   Map<String, String> types = const {},
   Map<String, NetPeriod> periods = const {},
+  Set<String> shinkansen = const {},
+  List<NetService> services = const [],
 }) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -57,6 +59,8 @@ Network _net(
     walks: walks,
     hubs: hubs,
     lineTypes: types,
+    shinkansenLines: shinkansen,
+    services: services,
   ));
 }
 
@@ -297,6 +301,76 @@ void main() {
       final undated = planJourney(network, 'a', 'z', today: _today) as Journey;
       expect(_way(undated), walked);
       expect(_way(find(network, 'a', 'z', on: DateSpan.parse('2005-01-01'))!), ['a-w-z']);
+    });
+  });
+
+  group('도보환승이 든 길', () {
+    const walked = 'a-jr-x y-me-z';
+    const ticketed = NetWalk(from: 'x', to: 'y', meters: 170, period: _always, kind: TransferKind.walk);
+
+    /// 첫 후보와 목록. 기본 후보와 목록의 1번이 같은지도 본다.
+    List<String> order(Network network, {DateSpan? on, List<String> via = const []}) {
+      final all = planJourneyChoices(network, 'a', 'z', date: on ?? day, today: _today, via: via).all;
+      final plain = planJourneyDefault(network, 'a', 'z', date: on ?? day, today: _today, via: via).preferred as Journey;
+      expect(all.first.journey.pathKey, plain.pathKey);
+      return [for (final choice in all) _way(choice.journey).join(' ')];
+    }
+
+    // 걷기 15 km·31분, 다른 길 60 km·지하철 120분. 시간도 거리도 환승 수도 걷는 길이 낫거나 비슷하다
+    final slow = _r('w', 'lw', ['a', 'z'], [60000]);
+
+    test('그것 없이 갈 수 있으면 아무리 늦어도 1번이 아니고 목록에 남는다. 간접환승이면 1번이다', () {
+      expect(order(_net([jr, metro, slow], walks: [ticketed], types: {'lw': 'subway'})), ['a-w-z', walked]);
+      expect(order(_net([jr, metro, slow], walks: [xy], types: {'lw': 'subway'})).first, walked);
+    });
+
+    test('그것 없이는 길이 없으면 1번이다. 다른 길이 그날 없을 때도 같다', () {
+      expect(order(_net([jr, metro], walks: [ticketed])), [walked]);
+      expect(order(_net([jr, metro, slow], walks: [ticketed], periods: {'w': _from('1950-01-01', '2010-01-01')})), [walked]);
+    });
+
+    test('날짜를 모르면 오늘 망에서만 견준다. 없어진 노선으로 가는 길에 1번을 내주지 않는다', () {
+      final network = _net([jr, metro, slow], walks: [ticketed], periods: {'w': _from('1950-01-01', '2010-01-01')});
+      expect(_way(planJourney(network, 'a', 'z', today: _today) as Journey), walked.split(' '));
+    });
+
+    test('환승이 훨씬 많아도 목록에 남는다', () {
+      // 이음으로 가는 길이 이음의 무게를 빼면 가장 싸다. 걷는 길은 환승 4번이라 다시 찾아도 환승 상한에 걸린다
+      final many = _net([
+        jr,
+        _r('u', 'lu', ['a', 'k'], [14000]),
+        _r('v', 'lv', ['k', 'z'], [14000]),
+        for (final (k, (from, to)) in const [('y', 'c'), ('c', 'd'), ('d', 'e'), ('e', 'z')].indexed) _r('p$k', 'lp$k', [from, to], [1000]),
+      ], walks: [ticketed], types: {'lu': 'tram', 'lv': 'tram'}, services: [
+        const NetService(id: 's', closed: false, editions: [
+          NetServiceEdition(parts: [NetServicePart(routeId: 'u', from: 'a', to: 'k'), NetServicePart(routeId: 'v', from: 'k', to: 'z')]),
+        ]),
+      ]);
+      expect(order(many), ['a-u-k k-v-z', 'a-jr-x y-p0-c c-p1-d d-p2-e e-p3-z']);
+    });
+
+    test('같은 쌍이 그날 간접환승이면 간접환승으로 본다', () {
+      final turned = _net([jr, metro, slow], walks: [
+        NetWalk(from: 'x', to: 'y', meters: 170, period: _from('1950-01-01', '2000-01-01'), kind: TransferKind.walk),
+        xy,
+      ], types: {'lw': 'subway'});
+      expect(order(turned).first, walked);
+      expect(order(turned, on: DateSpan.parse('1990-06-01')).first, 'a-w-z');
+    });
+
+    test('도보환승으로 타는 新幹線 줄기는 1번으로 올리지 않는다. 그것 없이 타는 줄기가 있으면 그 줄기를 올린다', () {
+      // 재래선 300 km. 新幹線은 y에서 탄다: a→x(60 km)에서 걷거나 r로 돌아(100 km) 간다
+      Network network({required bool round}) => _net([
+            _r('lc', 'lc', ['a', 'z'], [300000]),
+            _r('jr', 'ljr', ['a', 'x'], [60000]),
+            if (round) _r('r', 'lr', ['a', 'y'], [100000]),
+            _r('sh', 'lsh', ['y', 'z'], [240000]),
+          ], walks: [ticketed], shinkansen: {'lsh'});
+      const trunk = 'a-jr-x y-sh-z';
+      expect(order(network(round: false)), ['a-lc-z', trunk]);
+      final all = order(network(round: true));
+      expect(all.first, 'a-r-y y-sh-z');
+      expect(all, containsAll(['a-lc-z', trunk]));
     });
   });
 

@@ -353,6 +353,9 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// - 환승이 남아 있으면 운행계통 이음에 환승 무게를 두지 않은 가장 싼 길. 둘 가운데 하나는 더 나아야 한다. 이음은 타고 가는 한 열차라 경계마다
 ///   3 km를 더하면 짧은 환승 길이 직통을 밀어낸다(千葉→新宿)
 ///
+/// 도보환승([TransferKind.walk])이 든 길은 그날 그것 없이 갈 수 있으면 1번이 아니다. 정기권이나 특별한 표로만 이어지는 두 역이라 대개는 운임을 다시
+/// 낸다. 시간과 환승 수를 견주지 않고, 그 쌍이 없는 것처럼 찾은 답이 1번이다. 간접환승만 든 길은 위의 견줌을 그대로 따른다.
+///
 /// 다만 新幹線 줄기가 앞의 길을 밀고 1번이 될 것인데([_Pick.prefers]) 새 길로 바꾸면 되지 못하면 바꾸지 않는다. 그때 1번은 앞의 길이 아니라
 /// 줄기다. 기본 후보와 목록의 첫 후보가 모두 이 답이라 판정은 여기 하나다.
 ///
@@ -382,6 +385,18 @@ _First _planFirst(
   List<bool> viaChange = const [],
 }) {
   final ask = _Ask.of(network, via, viaChange);
+  final any = _settle(network, from, to, date: date, today: today, ask: ask);
+  if (any.result case final Journey first when _walksUnjoined(network, first)) {
+    final joined = _settle(network, from, to, date: date, today: today, ask: ask.copy(walk: _joinedWalks));
+    if (joined.result case final Journey other when other.day == first.day) {
+      return (result: other, pushed: [...joined.pushed, first, ...any.pushed]);
+    }
+  }
+  return any;
+}
+
+/// [ask]가 걷게 한 쌍만으로 정한 첫 후보.
+_First _settle(Network network, String from, String to, {DateSpan? date, required String today, required _Ask ask}) {
   final met = _Met();
   final pushed = <Journey>[];
   final found = _plan(network, from, to, date: date, today: today, ask: ask.copy(met: met));
@@ -413,7 +428,7 @@ _First _planFirst(
     }
     return (result: first, pushed: pushed);
   }
-  if (found is JourneyMiss && via.isNotEmpty) {
+  if (found is JourneyMiss && ask.via.isNotEmpty) {
     // 경유 때문에만 길이 없는지: 경유 없이 같은 날짜 사슬로 한 번 더 본다
     if (_plan(network, from, to, date: date, today: today, ask: const _Ask()) is Journey) {
       final miss = JourneyMiss(from: found.from, to: found.to, suspendedLines: found.suspendedLines, via: true);
@@ -429,7 +444,7 @@ Journey? _dryInstead(Network network, Journey walk, _Ask ask, Journey? Function(
   final minutes = estimatedMinutes(network, walk);
   final within = (transfers: rankingTransfers(network, walk), meters: (minutes * railKmh * 1000 / 60).ceil());
   for (final kind in [ask.kind, _CostKind.timed]) {
-    final dry = search(ask.copy(walk: false, kind: kind, within: within));
+    final dry = search(ask.copy(walk: const {}, kind: kind, within: within));
     if (dry != null && _asGood(network, dry, walk)) return dry;
   }
   return null;
@@ -446,6 +461,17 @@ bool _walks(Network network, Journey journey) {
   }
   return false;
 }
+
+/// 도보환승([TransferKind.walk])으로 갈아타는 자리가 있다.
+bool _walksUnjoined(Network network, Journey journey) {
+  for (var i = 1; i < journey.legs.length; i++) {
+    if (network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, journey.day) == TransferKind.walk) return true;
+  }
+  return false;
+}
+
+/// 운임이 이어지거나 회사가 환승으로 안내하는 걷기([_Ask.walk]).
+const _joinedWalks = {TransferKind.direct, TransferKind.indirect};
 
 JourneyResult _plan(Network network, String from, String to, {DateSpan? date, required String today, required _Ask ask}) {
   final day = network.rideDate(date);
@@ -597,7 +623,7 @@ final class _Place {
   late final List<_Place> here;
 
   /// 그날 걸어서 갈아탈 수 있는 다른 역의 노드([Network.walksFrom])와 걷는 무게.
-  late final List<({_Place place, int meters})> near;
+  late final List<({_Place place, int meters, TransferKind kind})> near;
 }
 
 /// 그날 망. 그날 노선 자신이 가진 칸으로 지나는 계통의 자리와, 자리마다 다음 칸·이관 이음 칸이다.
@@ -706,7 +732,11 @@ _Graph _build(Network network, DateSpan? day) {
       ..here = [for (final node in network.stationNodes(place.node)) ?places[node]]
       ..near = [
         for (final node in network.walksFrom(place.node, day))
-          if (places[node] case final far?) (place: far, meters: _walkMeters(network.walkMinutes(place.node, node)!)),
+          if (places[node] case final far?) (
+              place: far,
+              meters: _walkMeters(network.walkMinutes(place.node, node)!),
+              kind: network.transferKind(place.node, node, day),
+            ),
       ];
   }
   return graph;
@@ -936,7 +966,7 @@ final class _Ask {
     this.viaChange = const [],
     this.cap,
     this.only,
-    this.walk = true,
+    this.walk = const {..._joinedWalks, TransferKind.walk},
     this.within,
     this.met,
   });
@@ -949,7 +979,7 @@ final class _Ask {
           viaChange: [for (var i = 0; i < via.length; i++) i < viaChange.length && viaChange[i]],
         );
 
-  _Ask copy({_CostKind? kind, Set<String>? banned, Set<_Way>? bannedWays, int? cap, Set<String>? only, bool? walk, _Within? within, _Met? met}) => _Ask(
+  _Ask copy({_CostKind? kind, Set<String>? banned, Set<_Way>? bannedWays, int? cap, Set<String>? only, Set<TransferKind>? walk, _Within? within, _Met? met}) => _Ask(
         kind: kind ?? this.kind,
         banned: banned ?? this.banned,
         bannedWays: bannedWays ?? this.bannedWays,
@@ -983,8 +1013,8 @@ final class _Ask {
   /// 검증하는 찾기다(조합 칸 열만 허용, v1.1.0-route-tree.md §5.2).
   final Set<String>? only;
 
-  /// 다른 역까지 걸어서 갈아타는 길도 찾는다.
-  final bool walk;
+  /// 다른 역까지 걸어서 갈아탈 수 있는 쌍의 갈래. 비면 걷지 않는다.
+  final Set<TransferKind> walk;
 
   /// [_CostKind.timed]의 상한. 넘는 길은 찾지 않는다.
   final _Within? within;
@@ -1052,7 +1082,7 @@ _Found? _search(
   final starts = station(from);
   final goal = station(to).toSet();
   // 출발역·도착역에서 걸어갈 수 있는 역. 거기로 갈아타러 돌아가면 처음부터 걸었을 길이다(神戸三宮→元町→三ノ宮⇢三宮)
-  Set<_Place> around(Iterable<_Place> places) => {for (final place in places) for (final far in place.near) far.place};
+  Set<_Place> around(Iterable<_Place> places) => {for (final place in places) for (final far in place.near) if (ask.walk.contains(far.kind)) far.place};
   final nearStart = around(starts);
   final nearGoal = around(goal);
   // 상태 번호: (구조 환승 수, 경유 층, 자리, 막 탔는지). 환승 수는 상한이 있는 찾기만 가른다
@@ -1272,8 +1302,8 @@ _Found? _search(
     for (final at in place.here) {
       board(at, 0, changed);
     }
-    if (!ask.walk) continue;
-    for (final (place: far, :meters) in place.near) {
+    for (final (place: far, :meters, :kind) in place.near) {
+      if (!ask.walk.contains(kind)) continue;
       // 걸어 들어간 역이 다음 경유역이면 거기서 타므로 경유를 지난 것이다
       final onward = up(changed, far, changing: true);
       // 도착역으로 걸어 들어가지 않는다: 걷기만 한 구간은 기록할 것이 없고, 막 탄 자리로 남아 그 노선으로 오는 길까지 막는다

@@ -159,6 +159,23 @@ void main() {
     }
   }, skip: skip);
 
+  test('도보환승으로 인정한 쌍이 생겨도 그것 없이 갈 수 있으면 1번은 그대로이고, 그 길은 목록에 든다', () async {
+    const always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+    Future<JourneyChoices> withPair(TransferKind kind) async {
+      final data = await NetworkReader(db).read();
+      data.walks.add(NetWalk(from: 'n_suma', to: 'n_sanyo_suma', meters: 200, period: always, kind: kind));
+      return planJourneyChoices(Network(data), 'n_takatori', 'n_sanyo_shioya', date: day, today: today);
+    }
+
+    bool suma(Journey journey) => {for (final leg in journey.legs) ...[leg.from, leg.to]}.containsAll({'n_suma', 'n_sanyo_suma'});
+    final now = find('n_takatori', 'n_sanyo_shioya');
+    expect(all(now).any(suma), isFalse, reason: '지금 자료에는 없는 쌍이다');
+    final paid = await withPair(TransferKind.walk);
+    expect(paid.preferred!.pathKey, now.preferred!.pathKey, reason: describe(paid));
+    expect(all(paid).skip(1).any(suma), isTrue, reason: describe(paid));
+    expect(suma((await withPair(TransferKind.indirect)).preferred!), isTrue);
+  }, skip: skip);
+
   test('新宿→東京: 丸ノ内線이 첫 후보, 山手→中央→東北(中央快速) 후보', () {
     final found = find('n_shinjuku', 'n_tokyo');
     expect(lines(first(found)), ['l_marunouchi_line'], reason: describe(found));

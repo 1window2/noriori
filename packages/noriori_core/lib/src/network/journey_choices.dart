@@ -577,7 +577,17 @@ final class _Pick {
   _CostKind get trunkKind => first.meters < preferMinMeters ? _CostKind.trunk : _CostKind.timedTrunk;
 
   /// 줄기 뿌리: 같은 역을 두 번 지나지 않는 가장 싼 줄기. 걸어서 갈아타는 줄기가 1번이 될 것이면 첫 후보처럼 걷지 않는 길에 내준다([_dryInstead]).
+  /// 도보환승이 든 줄기는 1번이 될 수 없으므로([prefers]) 그것 없이 1번이 될 줄기가 있으면 그 줄기다.
   Journey? trunkOf(_Ask ask, _Found? Function(_Ask ask) search) {
+    final any = _bestTrunk(ask, search);
+    if (any == null || !_walksUnjoined(network, any) || _walksUnjoined(network, first)) return any;
+    final joined = _bestTrunk(ask.copy(walk: _joinedWalks), search);
+    if (joined == null || !prefers(joined)) return any;
+    pushed.add(any);
+    return joined;
+  }
+
+  Journey? _bestTrunk(_Ask ask, _Found? Function(_Ask ask) search) {
     final wanted = ask.copy(kind: trunkKind, cap: trunkCap);
     final trunk = _once(network, wanted, search);
     if (trunk == null || !_walks(network, trunk) || !prefers(trunk)) return trunk;
@@ -616,6 +626,7 @@ final class _Pick {
   bool prefers(Journey trunk) {
     if (first.meters < preferMinMeters || trunk.pathKey == first.pathKey) return false;
     if (_shinkansenMeters(trunk) == 0 || _revisits(network, trunk)) return false;
+    if (_walksUnjoined(network, trunk) && !_walksUnjoined(network, first)) return false;
     return estimatedMinutes(network, first) - estimatedMinutes(network, trunk) >= preferMinutes;
   }
 
