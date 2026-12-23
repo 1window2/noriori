@@ -187,6 +187,9 @@ class Audit(unittest.TestCase):
         import baseline,contextlib,io,tempfile
         from audit_services import unverified
         s.assertEqual(sorted(unverified(['시작일','en: 회사가 쓰는 영어 꼴을 찾지 못함','라인 컬러 hex'])),['날','색·기호','이름'])
+        # 같은 계통에 같은 종류의 모름을 하나 더 적거나 다른 모름으로 바꿔도 행 열쇠가 달라진다
+        key=lambda *u:{k for k,_ in A.open_notes(u)}
+        s.assertEqual(len(key('시작일')|key('끝난 날')),2);s.assertGreater(key('시작일','끝난 날'),key('시작일'))
         old=baseline.PATH
         with tempfile.TemporaryDirectory() as d,contextlib.redirect_stdout(io.StringIO()):
             try:

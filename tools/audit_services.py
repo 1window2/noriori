@@ -2,7 +2,7 @@
 # 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276~K278). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
-import bisect,collections,datetime,json,os,re,sys,unicodedata
+import hashlib,bisect,collections,datetime,json,os,re,sys,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import colors as _colors
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -381,7 +381,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         # JR 노선을 지나지 않는 계통은 회사를 적는다
         ops_=[S.opname.get(o,o) for e in ed[i] for x in S.edges(e,S.sure(e)[0]) or () for l,o,a_,b_ in S.oper[x] if a_<=S.sure(e)[0]<b_]
         if s_ and not s_.get('operator') and ops_ and not any(re.match('JR|日本国有鉄道|.*旅客鉄道$',o) for o in ops_):R['K265a'].append((i,'operator','회사가 비었음',ops_[0]))
-        for k_,u_ in unverified(s_.get('_unverified')).items():R['K265d'].append((i,k_,u_[0][:60]))
+        R['K265d']+=[(i,k_,u_[:60]) for k_,u_ in open_notes(s_.get('_unverified'))]
         for l in('ko','en'):tri[l,t[l]].add(t['ja'])
         tri['ja',t['ja']].add((t['ko'],t['en']))
         # 괄호 안의 양 끝은 판의 끝 역과 역 이름에서 셈한 글이어야 한다(규칙은 tools/service_ends.py 머리글). 팩의 이름과 정의의 이름이 같은지도 본다
@@ -501,12 +501,15 @@ def directions(S):
                     done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
     return R
 def unverified(us):
-    """확인 못 했다는 표시를 종류(이름·색·기호·날·그 밖)로 가른다. 기준선이 계통과 종류로 행을 들고 있어, 다 푼 계통의 자리에 새 모름이 들어와도 드러난다"""
+    """확인 못 했다는 표시를 종류(이름·색·기호·날·그 밖)로 가른다. 기준선의 행 열쇠에 쓴다(open_notes)"""
     out={}
     for u in us or ():
         k='이름' if re.search(r'나무위키|\bko\b|\ben\b|영어|영문|호칭|안내 이름|이름은|표기\(|애칭',u) else '색·기호' if re.search(r'색|hex|기호|배지|code|그림',u) else '날' if re.search(r'날|시작|끝|폐지|기간|도입|첫|시대|년',u) else '그 밖'
         out.setdefault(k,[]).append(u)
     return out
+def open_notes(us):
+    """확인 못 했다는 글마다 (행 열쇠, 글). 열쇠는 「종류 글의 지문」이라, 같은 계통의 같은 종류에 모름을 더하거나 다른 모름으로 바꿔도 기준선에 없던 행이 된다"""
+    return [(k+' '+hashlib.sha1(u.encode()).hexdigest()[:8],u) for k,v in unverified(us).items() for u in dict.fromkeys(v)]
 NUMBERED=re.compile(r'([0-9A-Z甲乙]|[一二三四五六七八九])(号系統|系統|号線)(（|$)')
 EARLIER='이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름'
 def said_days(e):
