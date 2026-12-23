@@ -1510,10 +1510,12 @@ for a_,b_ in OVR('hub_pairs.json'):
     if not any(cowork(p,q) for p in A_ for q in B_):continue
     if not any(frozenset((p,q)) in HP for p in A_ for q in B_):rows.append(('hub_pairs',a_,b_))
 put('K06b hub_join·hub_pairs·hub_official 행이 환승 쌍이 안 됨',rows,30)
-# K275 환승 쌍의 근거 (2026-12-23 사용자 결정: 사업자 공식 안내, 지난 쌍은 문서). 같은 역 묶음·나뉜 역·이전한 역의 두 자리가 아닌 쌍은 표에 근거 글이 있는 행이 있어야 하고,
-# 살펴보고 뺀 쌍(docs/research/transfer-pairs-out.csv)은 환승 쌍에도 표에도 없어야 한다
+# K275 환승 쌍의 근거 (DESIGN §6.1 「환승의 세 갈래」). 같은 역 묶음·나뉜 역·이전한 역의 두 자리가 아닌 쌍은 표에 근거 글이 있는 행이 있어야 하고,
+# 싣지 않은 쌍(docs/research/transfer-pairs-out.csv)은 환승 쌍에도 도보환승 쌍에도 표에도 없어야 하며, 판정은 아님·모름·겹침 가운데 하나다. 도보환승 쌍은 환승 쌍이 아니어야 한다
 import csv as _csv275
-HOUT={frozenset((r_['node_a'],r_['node_b'])):r_['까닭'] for r_ in _csv275.DictReader(open(os.path.join(ROOT,'docs','research','transfer-pairs-out.csv'),encoding='utf-8'))}
+_out275=list(_csv275.DictReader(open(os.path.join(ROOT,'docs','research','transfer-pairs-out.csv'),encoding='utf-8')))
+HOUT={frozenset((r_['node_a'],r_['node_b'])):r_['까닭'] for r_ in _out275}
+WP275={frozenset(r_) for r_ in m.execute('select node_a,node_b from walk_pair')}
 _hpv=OVR('provenance/hub_pairs.json')
 _hrow={frozenset((x_['node'],x_['with'])):x_.get('why') for f_ in('hub_official.json','hub_join.json') for x_ in OVR(f_)}
 _hrow.update({frozenset(p_):_hpv.get('|'.join(p_)) for p_ in OVR('hub_pairs.json')})
@@ -1527,9 +1529,16 @@ for f_,v_ in HP.items():
 for f_,w_ in HOUT.items():
     a_,b_=sorted(f_)
     if f_ in HP:rows.append(('뺀 쌍이 남음',nn(a_),nn(b_),a_,b_))
-    if f_ in _hrow:rows.append(('뺀 쌍이 표에 있음',nn(a_),nn(b_),a_,b_))
+    if f_ in _hrow or f_ in WP275:rows.append(('뺀 쌍이 표에 있음',nn(a_),nn(b_),a_,b_))
     if not w_.strip():rows.append(('뺀 까닭 없음',nn(a_),nn(b_),a_,b_))
     if a_ not in GRP or b_ not in GRP:rows.append(('없는 역',a_,b_))
+# 회사 자료가 아닌 근거 하나뿐인 행(위키백과, 정류장 이름, 검색 발췌)은 그렇다고 적혀 있어야 한다(conf 중간)
+_weak275=lambda w_:re.search('위키백과|wikipedia|이름 붙임|정류장 이름|검색 발췌|이름 원칙',w_) and not re.search(r'역 안내|공식 안내|https?://(?!ja\.wikipedia)',w_)
+rows+=[('낮은 근거인데 conf가 없음',nn(x_['node']),nn(x_['with']),x_['node'],x_['with']) for f_ in('hub_official.json','hub_join.json') for x_ in OVR(f_) if not x_.get('group') and (_weak275(x_['why']) and x_.get('conf')!='중간' or x_.get('conf','중간')!='중간')]
+rows+=[('판정이 없음',nn(r_['node_a']),nn(r_['node_b']),r_['판정']) for r_ in _out275 if r_['판정'] not in ('아님','모름','겹침')]
+rows+=[('도보환승이 환승이기도 함',nn(a_),nn(b_),a_,b_) for a_,b_ in map(sorted,WP275&set(HP))]
+# 도보환승의 걷는 시간은 지도 서비스에서 옮긴 값이다. 길이 직선거리보다 짧거나 빠르기가 분속 50~100 m 밖이면 잘못 옮긴 것이다
+rows+=[('걷는 시간·거리가 맞지 않음',nn(a_),nn(b_),a_,b_,mi_,m_) for a_,b_,mi_,m_ in m.execute('select node_a,node_b,minutes,m from walk_pair') if not mi_ or not m_ or not 50<=m_/mi_<=100 and abs(m_/80-mi_)>1 or a_ in pos and b_ in pos and m_<hav(pos[a_],pos[b_])*1000*.7]
 put('K275 환승 쌍에 근거 행이 없음, 또는 뺀 쌍이 남음',rows,30)
 HM=collections.defaultdict(set)
 for h_,x in m.execute('select hub_id,node_id from hub_member'):HM[h_].add(x)
@@ -1555,7 +1564,7 @@ for i in PUB:
         for j in near:
             if strip_old(bj(j)) in(mt.group(1),mt.group(1)+'駅') and NLINES[i]!=NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and cowork(i,j):rows.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
     for j in near:
-        if j<i and hav(pos[i],pos[j])<=.2 and NLINES[i]!=NLINES[j] and not NLINES[i]&NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and frozenset((i,j)) not in MOVED and cowork(i,j):rows2.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
+        if j<i and hav(pos[i],pos[j])<=.2 and NLINES[i]!=NLINES[j] and not NLINES[i]&NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and frozenset((i,j)) not in WP275 and frozenset((i,j)) not in MOVED and cowork(i,j):rows2.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
 put('K06d 「X駅前」 정류장이 500m 안 X역과 환승 쌍 없음',rows,30,lvl='warn')
 put('K06e 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음',sorted(rows2,key=lambda x:x[4]),40,lvl='warn')
 rows=[]

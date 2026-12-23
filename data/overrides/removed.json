@@ -912,7 +912,7 @@
  "hub:hub_sanyo_suma": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
  "hub:hub_seikan_tunnel_museum": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
  "hub:hub_shimoiida": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
- "hub:hub_shin_sapporo": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
+ "hub:hub_shinjuku_sanchome_toei": "東京メトロ 안내의 新宿三丁目–新宿 환승(2026-12-23)으로 新宿의 묶음 hub_seibu_shinjuku에 합쳐짐. 쌍은 그대로 있음(hub_official.json)",
  "hub:hub_shin_uwagoromo": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
  "hub:hub_shinjuku_2_chome": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
  "hub:hub_shintomicho": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",

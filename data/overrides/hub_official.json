@@ -87,12 +87,12 @@
 {
 "node": "n_keio_tama_center",
 "with": "n_tama_center",
-"why": "多摩モノレール 多摩センター를 京王·小田急가 相互乗換駅으로 안내(역 문서) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
+"why": "多摩モノレール 「連絡定期券（2社線目）が購入できる提携会社 … 京王電鉄（多摩センター・高幡不動駅乗換）」 (https://www.tama-monorail.co.jp/ticket/pass/) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_odakyu_tama_center",
 "with": "n_tama_center",
-"why": "多摩モノレール 多摩センター를 京王·小田急가 相互乗換駅으로 안내(역 문서) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
+"why": "小田急 小田急多摩センター 역 안내 「他社線の乗り換え 京王相模原線 多摩都市モノレール線」 (https://www.odakyu.jp/station/odakyu_tama_center/) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_chikatetsu_narimasu",
@@ -117,421 +117,505 @@
 {
 "node": "n_akihabara",
 "with": "n_akihabaraekihigashiguchi",
+"conf": "중간",
 "why": "정류장 이름「秋葉原駅東口」이 가리키는 역「秋葉原」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_akihabara_tokyo_metro",
 "with": "n_akihabaraekihigashiguchi",
+"conf": "중간",
 "why": "정류장 이름「秋葉原駅東口」이 가리키는 역「秋葉原」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_asahikawa",
 "with": "n_asahikawa_ekimae",
+"conf": "중간",
 "why": "정류장 이름「旭川駅前」이 가리키는 역「旭川」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ashiya",
 "with": "n_ashiya_ekimae",
+"conf": "중간",
 "why": "정류장 이름「芦屋駅前」이 가리키는 역「芦屋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_chikusa",
 "with": "n_chikusa_ekimae",
+"conf": "중간",
 "why": "정류장 이름「千種駅前」이 가리키는 역「千種」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_chikusa_ekimae",
 "with": "n_chikusa_nagoya_city",
+"conf": "중간",
 "why": "정류장 이름「千種駅前」이 가리키는 역「千種」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_edamitsu",
 "with": "n_edamitsu_ekimae",
+"conf": "중간",
 "why": "정류장 이름「枝光駅前」이 가리키는 역「枝光」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_hakata",
 "with": "n_hakata_ekimae",
+"conf": "중간",
 "why": "정류장 이름「博多駅前」이 가리키는 역「博多」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_higashi_beppu",
 "with": "n_higashi_beppu_ekimae",
+"conf": "중간",
 "why": "정류장 이름「東別府駅前」이 가리키는 역「東別府」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_higashi_kanagawa",
 "with": "n_higashi_kanagawa_ekimae",
+"conf": "중간",
 "why": "정류장 이름「東神奈川駅前」이 가리키는 역「東神奈川」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_higashi_okazaki",
 "with": "n_higashi_okazaki_ekimae",
+"conf": "중간",
 "why": "정류장 이름「東岡崎駅前」이 가리키는 역「東岡崎」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_horita_ekimae",
 "with": "n_horita_meitetsu",
+"conf": "중간",
 "why": "정류장 이름「堀田駅前」이 가리키는 역「堀田」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ikebukuro",
 "with": "n_ikebukuro_ekimae",
+"conf": "중간",
 "why": "정류장 이름「池袋駅前」이 가리키는 역「池袋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ikebukuro_ekimae",
 "with": "n_ikebukuro_seibu",
+"conf": "중간",
 "why": "정류장 이름「池袋駅前」이 가리키는 역「池袋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ikebukuro_ekimae",
 "with": "n_ikebukuro_tobu",
+"conf": "중간",
 "why": "정류장 이름「池袋駅前」이 가리키는 역「池袋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ikebukuro_ekimae",
 "with": "n_ikebukuro_tokyo_metro",
+"conf": "중간",
 "why": "정류장 이름「池袋駅前」이 가리키는 역「池袋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ishiyama",
 "with": "n_keihan_ishiyama_old",
+"conf": "중간",
 "why": "정류장 이름「石山駅前」이 가리키는 역「石山」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_jono",
 "with": "n_jono_ekimae",
+"conf": "중간",
 "why": "정류장 이름「城野駅前」이 가리키는 역「城野」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kanda_chuo_main",
 "with": "n_kanda_ekimae",
+"conf": "중간",
 "why": "정류장 이름「神田駅前」이 가리키는 역「神田」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kanda_ekimae",
 "with": "n_kanda_tokyo_metro",
+"conf": "중간",
 "why": "정류장 이름「神田駅前」이 가리키는 역「神田」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kasadera",
 "with": "n_kasadera_ekimae",
+"conf": "중간",
 "why": "정류장 이름「笠寺駅前」이 가리키는 역「笠寺」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kawasaki",
 "with": "n_kawasaki_ekimae",
+"conf": "중간",
 "why": "정류장 이름「川崎駅前」이 가리키는 역「川崎」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kawashiri",
 "with": "n_kawashiri_ekimae",
+"conf": "중간",
 "why": "정류장 이름「川尻駅前」이 가리키는 역「川尻」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kinshicho_ekimae",
 "with": "n_kinshicho_ekimae_sarue_line",
+"conf": "중간",
 "why": "같은 사업자 같은 정류장 이름「錦糸町駅前」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kintetsu_nagoya",
 "with": "n_nagoya_ekimae",
+"conf": "중간",
 "why": "정류장 이름「名古屋駅前」이 가리키는 역「近鉄名古屋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kita_senju",
 "with": "n_kita_senju_ekimae",
+"conf": "중간",
 "why": "정류장 이름「北千住駅前」이 가리키는 역「北千住」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kita_senju_ekimae",
 "with": "n_kita_senju_tobu",
+"conf": "중간",
 "why": "정류장 이름「北千住駅前」이 가리키는 역「北千住」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kita_senju_ekimae",
 "with": "n_kita_senju_tokyo_metro",
+"conf": "중간",
 "why": "정류장 이름「北千住駅前」이 가리키는 역「北千住」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kokura",
 "with": "n_kokura_ekimae",
+"conf": "중간",
 "why": "정류장 이름「小倉駅前」이 가리키는 역「小倉」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kokura_old",
 "with": "n_muromachi",
+"conf": "중간",
 "why": "정류장 이름「小倉駅前」이 가리키는 역「小倉」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kure",
 "with": "n_kure_ekimae",
+"conf": "중간",
 "why": "정류장 이름「呉駅前」이 가리키는 역「呉」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kyoto",
 "with": "n_kyoto_ekimae",
+"conf": "중간",
 "why": "정류장 이름「京都駅前」이 가리키는 역「京都」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kyoto",
 "with": "n_kyoto_ekimae_horikawa_line",
+"conf": "중간",
 "why": "정류장 이름「京都駅前」이 가리키는 역「京都」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kyoto",
 "with": "n_kyotoekihachijoguchi",
+"conf": "중간",
 "why": "정류장 이름「京都駅八条口」이 가리키는 역「京都」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kyoto_ekimae",
 "with": "n_kyoto_kintetsu",
+"conf": "중간",
 "why": "정류장 이름「京都駅前」이 가리키는 역「京都」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kyoto_ekimae_horikawa_line",
 "with": "n_kyoto_kintetsu",
+"conf": "중간",
 "why": "정류장 이름「京都駅前」이 가리키는 역「京都」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kyoto_kintetsu",
 "with": "n_kyotoekihachijoguchi",
+"conf": "중간",
 "why": "정류장 이름「京都駅八条口」이 가리키는 역「京都」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_meitetsu_nagoya",
 "with": "n_nagoya_ekimae",
+"conf": "중간",
 "why": "정류장 이름「名古屋駅前」이 가리키는 역「名鉄名古屋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_nagoya",
 "with": "n_nagoya_ekimae",
+"conf": "중간",
 "why": "정류장 이름「名古屋駅前」이 가리키는 역「名古屋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_nagoya_ekimae",
 "with": "n_nagoya_nagoya_city",
+"conf": "중간",
 "why": "정류장 이름「名古屋駅前」이 가리키는 역「名古屋」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_namba_ekimae",
 "with": "n_namba_nankai",
+"conf": "중간",
 "why": "정류장 이름「難波駅前」이 가리키는 역「難波」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_negishi_ekimae",
 "with": "n_negishi_negishi",
+"conf": "중간",
 "why": "정류장 이름「根岸駅前」이 가리키는 역「根岸」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_nishinomiya",
 "with": "n_nishinomiya_ekimae",
+"conf": "중간",
 "why": "정류장 이름「西宮駅前」이 가리키는 역「西宮」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_okachimachi",
 "with": "n_okachimachi_ekimae",
+"conf": "중간",
 "why": "정류장 이름「御徒町駅前」이 가리키는 역「御徒町」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_omuta",
 "with": "n_omuta_ekimae",
+"conf": "중간",
 "why": "정류장 이름「大牟田駅前」이 가리키는 역「大牟田」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_omuta_ekimae",
 "with": "n_omuta_nishi_nippon",
+"conf": "중간",
 "why": "정류장 이름「大牟田駅前」이 가리키는 역「大牟田」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_osaka",
 "with": "n_osaka_ekimae",
+"conf": "중간",
 "why": "정류장 이름「大阪駅前」이 가리키는 역「大阪」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_oshiage_ekimae",
 "with": "n_oshiage_keisei",
+"conf": "중간",
 "why": "정류장 이름「押上駅前」이 가리키는 역「押上」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_oshiage_ekimae",
 "with": "n_oshiage_toei",
+"conf": "중간",
 "why": "정류장 이름「押上駅前」이 가리키는 역「押上」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_sakuragicho",
 "with": "n_sakuragicho_ekimae",
+"conf": "중간",
 "why": "정류장 이름「桜木町駅前」이 가리키는 역「桜木町」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_sakuragicho_ekimae",
 "with": "n_sakuragicho_tokyu_railways",
+"conf": "중간",
 "why": "정류장 이름「桜木町駅前」이 가리키는 역「桜木町」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_sakurajima_ekimae",
 "with": "n_sakurajima_old_first",
+"conf": "중간",
 "why": "정류장 이름「桜島駅前」이 가리키는 역「桜島」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_sapporo",
 "with": "n_sapporo_ekimae",
+"conf": "중간",
 "why": "정류장 이름「札幌駅前」이 가리키는 역「札幌」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shibuya_ekimae",
 "with": "n_shibuya_tamagawa_line",
+"conf": "중간",
 "why": "정류장 이름「渋谷駅前」이 가리키는 역「渋谷」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shimizu",
 "with": "n_shimizu_ekimae",
+"conf": "중간",
 "why": "정류장 이름「清水駅前」이 가리키는 역「清水」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shin_kotoni",
 "with": "n_shin_kotoni_ekimae",
+"conf": "중간",
 "why": "정류장 이름「新琴似駅前」이 가리키는 역「新琴似」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinagawa",
 "with": "n_shinagawa_ekimae",
+"conf": "중간",
 "why": "정류장 이름「品川駅前」이 가리키는 역「品川」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinagawa_ekimae",
 "with": "n_shinagawa_keikyu",
+"conf": "중간",
 "why": "정류장 이름「品川駅前」이 가리키는 역「品川」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku",
 "with": "n_shinjuku_ekimae",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku",
 "with": "n_shinjuku_ekimae_koenji_line",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku_ekimae",
 "with": "n_shinjuku_ekimae_koenji_line",
+"conf": "중간",
 "why": "같은 사업자 같은 정류장 이름「新宿駅前」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku_ekimae",
 "with": "n_shinjuku_keio",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku_ekimae",
 "with": "n_shinjuku_odakyu",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku_ekimae_koenji_line",
 "with": "n_shinjuku_keio",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku_ekimae_koenji_line",
 "with": "n_shinjuku_odakyu",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_shinjuku_ekimae_koenji_line",
 "with": "n_shinjuku_tokyo_metro",
+"conf": "중간",
 "why": "정류장 이름「新宿駅前」이 가리키는 역「新宿」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_sumiyoshi_ekimae",
 "with": "n_sumiyoshi_tokaido_main",
+"conf": "중간",
 "why": "정류장 이름「住吉駅前」이 가리키는 역「住吉」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_tennoji_ekimae",
 "with": "n_tennoji_nankai",
+"conf": "중간",
 "why": "정류장 이름「天王寺駅前」이 가리키는 역「天王寺」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_tokyo",
 "with": "n_tokyoekiyaesuguchi",
+"conf": "중간",
 "why": "정류장 이름「東京駅八重洲口」이 가리키는 역「東京」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ueno",
 "with": "n_ueno_ekimae",
+"conf": "중간",
 "why": "정류장 이름「上野駅前」이 가리키는 역「上野」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ueno",
 "with": "n_uenoekiminamiguchi",
+"conf": "중간",
 "why": "정류장 이름「上野駅南口」이 가리키는 역「上野」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ueno_ekimae",
 "with": "n_ueno_tokyo_metro",
+"conf": "중간",
 "why": "정류장 이름「上野駅前」이 가리키는 역「上野」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_ueno_tokyo_metro",
 "with": "n_uenoekiminamiguchi",
+"conf": "중간",
 "why": "정류장 이름「上野駅南口」이 가리키는 역「上野」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_utazu_ekimae",
 "with": "n_utazu_yosan",
+"conf": "중간",
 "why": "정류장 이름「宇多津駅前」이 가리키는 역「宇多津」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yahata",
 "with": "n_yahata_ekimae",
+"conf": "중간",
 "why": "정류장 이름「八幡駅前」이 가리키는 역「八幡」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama",
 "with": "n_yokohama_ekimae",
+"conf": "중간",
 "why": "정류장 이름「横浜駅前」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama",
 "with": "n_yokohamaekinishiguchi",
+"conf": "중간",
 "why": "정류장 이름「横浜駅西口」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama_ekimae",
 "with": "n_yokohama_keikyu",
+"conf": "중간",
 "why": "정류장 이름「横浜駅前」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama_ekimae",
 "with": "n_yokohama_sotetsu",
+"conf": "중간",
 "why": "정류장 이름「横浜駅前」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama_ekimae",
 "with": "n_yokohama_tokyu_railways",
+"conf": "중간",
 "why": "정류장 이름「横浜駅前」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama_keikyu",
 "with": "n_yokohamaekinishiguchi",
+"conf": "중간",
 "why": "정류장 이름「横浜駅西口」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama_sotetsu",
 "with": "n_yokohamaekinishiguchi",
+"conf": "중간",
 "why": "정류장 이름「横浜駅西口」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_yokohama_tokyu_railways",
 "with": "n_yokohamaekinishiguchi",
+"conf": "중간",
 "why": "정류장 이름「横浜駅西口」이 가리키는 역「横浜」 (옛 노면 정류장, 사업자가 그 역 앞 정류장으로 이름 붙임) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
 "node": "n_kintetsujiyamada_ekimae",
 "with": "n_ujiyamada",
+"conf": "중간",
 "why": "정류장 이름「近鉄宇治山田駅前」이 가리키는 近鉄 역「宇治山田」 (옛 노면 정류장) (같은 이름 자동 규칙 폐지 때 하나씩 대조, 2026-12-21)"
 },
 {
@@ -552,21 +636,25 @@
 {
 "node": "n_abenobashi",
 "with": "n_tennoji",
+"conf": "중간",
 "why": "南海 天王寺支線·上町線, 近鉄 南大阪線などの他社線と接続していた(天王寺 역 앞 정류장) (위키백과 「大阪市電天王寺阿倍野線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_abenobashi",
 "with": "n_tennoji_nankai",
+"conf": "중간",
 "why": "南海 天王寺支線·上町線, 近鉄 南大阪線などの他社線と接続していた(天王寺 역 앞 정류장) (위키백과 「大阪市電天王寺阿倍野線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_abenobashi",
 "with": "n_tennoji_osaka_metro",
+"conf": "중간",
 "why": "南海 天王寺支線·上町線, 近鉄 南大阪線などの他社線と接続していた(天王寺 역 앞 정류장) (위키백과 「大阪市電天王寺阿倍野線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_aga_ekimae",
 "with": "n_akiaga",
+"conf": "중간",
 "why": "接続路線：阿賀駅前 - 呉線（安芸阿賀駅） (위키백과 「呉市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -602,6 +690,7 @@
 {
 "node": "n_akihabara",
 "with": "n_akihabaraekinishiguchi",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(秋葉原–秋葉原駅西口). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -612,6 +701,7 @@
 {
 "node": "n_akihabara_tokyo_metro",
 "with": "n_akihabaraekinishiguchi",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(秋葉原–秋葉原駅西口). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -627,6 +717,7 @@
 {
 "node": "n_akita",
 "with": "n_akita_ekimae",
+"conf": "중간",
 "why": "접속 목록: 秋田駅：秋田市電 - 1966年1月1日休止、同年3月31日廃止 (위키백과 「羽越本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -647,6 +738,7 @@
 {
 "node": "n_asahi_dosan",
 "with": "n_asahi_ekimae_dori",
+"conf": "중간",
 "why": "역앞 정류장 이름 원칙 (정류장 이름 旭駅前通) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -657,26 +749,31 @@
 {
 "node": "n_asakura",
 "with": "n_asakura_ekimae",
+"conf": "중간",
 "why": "역앞 정류장 이름 원칙 (정류장 이름 朝倉駅前) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_asakusabashi",
 "with": "n_asakusabashi_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(浅草橋–浅草橋駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_asakusabashi_ekimae",
 "with": "n_asakusabashi_toei",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(浅草橋駅前–浅草橋). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ashihara",
 "with": "n_awara_yunomachi",
+"conf": "중간",
 "why": "접속 목록: 芦原駅（現：あわら湯のまち駅）：三国線 - 1972年（昭和47年）3月1日廃止。 (위키백과 「えちぜん鉄道三国芦原線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ashiharabashi_osaka_city",
 "with": "n_ashiharacho",
+"conf": "중간",
 "why": "표: 芦原橋駅 南海電気鉄道：高野線（芦原町駅） (위키백과 「大阪市電阪堺線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -687,16 +784,19 @@
 {
 "node": "n_asunarou_yokkaichi_old",
 "with": "n_kintetsu_yokkaichi",
+"conf": "중간",
 "why": "표: 近鉄四日市駅 접속 四日市あすなろう鉄道(옛 近畿日本内部線) (위키백과 「近鉄名古屋線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_atsuta",
 "with": "n_atsuta_ekimae",
+"conf": "중간",
 "why": "접속 목록: 熱田駅前 / ** 熱田駅：国鉄東海道本線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_atsutajingumae",
 "with": "n_jingu_mae",
+"conf": "중간",
 "why": "접속 목록: 熱田神宮前 / ** 神宮前駅：名鉄名古屋本線、常滑線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -712,6 +812,7 @@
 {
 "node": "n_awazu_ir_ishikawa",
 "with": "n_shinawazu",
+"conf": "중간",
 "why": "접속 목록: 粟津駅：北陸鉄道粟津線…新粟津駅 (위키백과 「北陸本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -727,17 +828,19 @@
 {
 "node": "n_befu_sanyo",
 "with": "n_befuguchi",
+"conf": "중간",
 "why": "접속 목록: 別府口駅：山陽電気鉄道本線（別府駅） (위키백과 「別府鉄道野口線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_beppu",
 "with": "n_beppu_ekimae",
+"conf": "중간",
 "why": "접속 목록: 別府駅前停留場・北浜停留場：日豊本線（別府駅） (위키백과 「大分交通別大線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_cable_yase",
 "with": "n_yase_hieizanguchi",
-"why": "八瀬比叡山口駅からは、ケーブルカー…で比叡山頂へ (https://eizandensha.co.jp/guide/station/) (환승 쌍 대조 2026-12-23)"
+"why": "叡山電車 안내 「八瀬比叡山口駅からケーブルのりかえケーブル比叡駅下車すぐ」 (https://eizandensha.co.jp/wp-content/uploads/sites/8/2017/03/3ea1ed0ccb872b9cd94d11dfb3ca2fe5.pdf ; 역 안내 https://eizandensha.co.jp/guide/station/) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_chiba",
@@ -752,7 +855,7 @@
 {
 "node": "n_chihaya",
 "with": "n_nishitetsuchihaya",
-"why": "千早駅で乗り換えて博多方面へ (https://www.city.fukuoka.lg.jp/higashiku/k-shinko/annai-oshirase/documents/250319_nishitetsu_subway.pdf) (환승 쌍 대조 2026-12-23)"
+"why": "福岡市·西日本鉄道 노선 안내(2025-03-15)가 西鉄千早에 「ＪＲ線のりかえ（北九州･博多方面）」, 「千早駅で乗り換えて博多方面へアクセス」 (https://www.city.fukuoka.lg.jp/higashiku/k-shinko/annai-oshirase/documents/250319_nishitetsu_subway.pdf) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_chikatetsu_akatsuka",
@@ -762,11 +865,13 @@
 {
 "node": "n_chitetsusasazu",
 "with": "n_sasazu",
+"conf": "중간",
 "why": "접속 목록: 笹津駅：富山地方鉄道笹津線（地鉄笹津駅） (위키백과 「高山本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_choshiguchi",
 "with": "n_shinchoshiguchi",
+"conf": "중간",
 "why": "国鉄銚子口駅の駅前に位置していた (위키백과 「新銚子口駅」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -787,16 +892,19 @@
 {
 "node": "n_date",
 "with": "n_date_ekimae",
+"conf": "중간",
 "why": "접속 목록: 伊達駅前：東北本線（伊達駅） (위키백과 「福島交通飯坂東線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_dentetsu_hyogo",
 "with": "n_hyogo_ekimae",
+"conf": "중간",
 "why": "표: 兵庫駅前 国鉄兵庫駅, 山陽電気鉄道本線：電鉄兵庫駅 (위키백과 「神戸市電栄町本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_dentetsu_izumoshi",
 "with": "n_izumoshi_ichibata",
+"conf": "중간",
 "why": "접속 목록: 電鉄出雲市駅（出雲市駅）： / ** 一畑電気鉄道立久恵線 - 1965年（昭和40年）2月18日廃止。 (위키백과 「一畑電車北松江線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -812,16 +920,19 @@
 {
 "node": "n_dentetsu_toyama_old",
 "with": "n_dentetsu_toyama_station_esta_mae",
+"conf": "중간",
 "why": "옛 자리의 같은 역. 지금 地鉄이 같은 환승을 안내 (위키백과 「富山地方鉄道本線·地鉄 乗り換えのご案内」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_dentetsu_toyama_old",
 "with": "n_toyama",
+"conf": "중간",
 "why": "옛 자리의 같은 역. 지금 地鉄이 같은 환승을 안내 (위키백과 「富山地方鉄道本線·地鉄 乗り換えのご案内」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_dentetsuoya",
 "with": "n_oya_shinano",
+"conf": "중간",
 "why": "접속 목록: 大屋駅：上田丸子電鉄丸子線（1969年〈昭和44年〉4月16日廃止） (위키백과 「信越本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -842,6 +953,7 @@
 {
 "node": "n_dobutsuen_mae_osaka_city",
 "with": "n_shin_imamiya_ekimae",
+"conf": "중간",
 "why": "표: 動物園前에 南海 阪堺線 (위키백과 「大阪市電霞町玉造線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -867,16 +979,19 @@
 {
 "node": "n_ebisu",
 "with": "n_ebisu_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(恵比寿–恵比寿駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ebisu_ekimae",
 "with": "n_ebisu_tokyo_metro",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(恵比寿駅前–恵比寿). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_eidemmae",
 "with": "n_mototanaka",
+"conf": "중간",
 "why": "叡電(元田中)을 가리키는 정류장 이름. 이름에 역 이름은 없음 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -902,36 +1017,43 @@
 {
 "node": "n_fujieda",
 "with": "n_shin_fujieda",
+"conf": "중간",
 "why": "접속 목록: 新藤枝駅：国鉄東海道本線（藤枝駅） (위키백과 「静岡鉄道駿遠線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_fujikoshi",
 "with": "n_fujikoshi_ekimae",
+"conf": "중간",
 "why": "접속 목록: 不二越駅前停留場：不二越線（不二越駅） (위키백과 「富山地方鉄道富山軌道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_fukadacho",
 "with": "n_shimizu_meitetsu",
+"conf": "중간",
 "why": "접속 목록: 深田町 / ** 清水駅：名鉄瀬戸線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_fukubuguchi",
 "with": "n_takefu_shin",
+"conf": "중간",
 "why": "접속 목록: 武生新駅：福井鉄道南越線（福武口駅）- 1981年（昭和56年）廃止 (위키백과 「福井鉄道福武線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_fukuroi",
 "with": "n_shin_fukuroi",
+"conf": "중간",
 "why": "접속 목록: 新袋井：国鉄東海道本線（袋井駅）・静岡鉄道駿遠線（社袋井駅） (위키백과 「静岡鉄道秋葉線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_fukushima_ekimae",
 "with": "n_fukushima_fukushima_transportation",
+"conf": "중간",
 "why": "접속 목록: 福島駅：福島交通飯坂東線（福島駅前） (위키백과 「福島交通飯坂線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_fukushima_ekimae",
 "with": "n_fukushima_ou_main",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(福島駅前–福島). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -952,6 +1074,7 @@
 {
 "node": "n_fushiki",
 "with": "n_fushikiko",
+"conf": "중간",
 "why": "역 정보 乗換 칸: 国鉄伏木駅（氷見線） (위키백과 「伏木港停留場」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -962,6 +1085,7 @@
 {
 "node": "n_gifu",
 "with": "n_gifu_ekimae",
+"conf": "중간",
 "why": "접속 목록: 岐阜駅：名鉄岐阜市内線（岐阜駅前駅） (위키백과 「高山本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -987,31 +1111,37 @@
 {
 "node": "n_gion_shijo",
 "with": "n_shijokeihammae",
+"conf": "중간",
 "why": "京阪(四条)을 가리키는 정류장 이름. 이름에 역 이름은 없음 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_gionmachi",
 "with": "n_hakata_old",
+"conf": "중간",
 "why": "정류장의 그때 이름 「博多駅前」(1964-07-01까지)이 가리키는 역 「博多」(옛 자리) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_goryokaku",
 "with": "n_goryokaku_ekimae",
+"conf": "중간",
 "why": "접속 목록: 五稜郭駅：函館市電…五稜郭駅前停留場 - 1978年（昭和53年）11月1日廃止 (위키백과 「函館本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_goshogawara",
 "with": "n_tsugaru_goshogawara",
+"conf": "중간",
 "why": "五所川原: 橋上連絡通路로 이어짐 (https://www.ecomo-rakuraku.jp/ja/station/) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_gotanda",
 "with": "n_gotanda_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(五反田–五反田駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_gotanda_ekimae",
 "with": "n_gotanda_tokyu_railways",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(五反田駅前–五反田). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1022,6 +1152,7 @@
 {
 "node": "n_hachinohe",
 "with": "n_shiriuchi_nambu",
+"conf": "중간",
 "why": "접속 목록: 尻内駅（現・八戸駅）：南部… 1968年5月17日休止、1969年4月1日廃止 (위키백과 「八戸線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1052,11 +1183,12 @@
 {
 "node": "n_harajuku",
 "with": "n_meiji_jingumae",
-"why": "接続交通機関: 東京メトロ千代田線明治神宮前駅·副都心線 (JR東日本 駅情報 原宿(검색 발췌 1건, 본문은 차단)) (환승 쌍 대조 2026-12-23)"
+"why": "JR東日本 「JR線と連絡会社線との乗り換え駅」(2020-03-14 현재): 「原宿・明治神宮前」 (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_haranomachi_ekimae",
 "with": "n_rikuzen_haranomachi",
+"conf": "중간",
 "why": "原の町에서 仙石線과 갈아탐 (위키백과 「仙台市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1122,6 +1254,7 @@
 {
 "node": "n_higashi_kanagawa",
 "with": "n_higashikanagawaekinishiguchi",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(東神奈川–東神奈川駅西口). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1132,6 +1265,7 @@
 {
 "node": "n_higashi_okayama",
 "with": "n_saida_ryobi",
+"conf": "중간",
 "why": "접속 목록: 東岡山駅：西大寺鉄道 (위키백과 「山陽本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1162,6 +1296,7 @@
 {
 "node": "n_higashikobe",
 "with": "n_wakinohamacho",
+"conf": "중간",
 "why": "東神戸에서 神戸市電 東部国道線과 連絡(神戸市電の電停名は脇浜町) (위키백과 「阪神国道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1192,6 +1327,7 @@
 {
 "node": "n_hirodenitsukaichi_old",
 "with": "n_itsukaichi",
+"conf": "중간",
 "why": "표: 広電五日市 접속 山陽本線（五日市駅） (위키백과 「広島電鉄宮島線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1202,12 +1338,13 @@
 {
 "node": "n_hitachi_ota",
 "with": "n_johoku_ota",
+"conf": "중간",
 "why": "접속 목록: 常陸太田駅：日立電鉄線（常北太田駅） - 2005年4月1日廃止 (위키백과 「水郡線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_hitoyoshi",
 "with": "n_hitoyoshi_onsen",
-"why": "人吉에서 くま川鉄道가 이어지게 그림 (JR九州 路線図) (환승 쌍 대조 2026-12-23)"
+"why": "JR肥薩線復興アクションプラン(県·市町村·JR九州)의 열차 시각표가 人吉에서 「くま川鉄道 人吉発・下り方面への乗り継ぎ 人吉温泉」 (https://www.mlit.go.jp/tetudo/content/001874807.pdf). JR九州 노선도도 人吉에서 くま川鉄道가 이어지게 그림 (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_hokutetsu_kanazawa",
@@ -1222,6 +1359,7 @@
 {
 "node": "n_honmachi_seto",
 "with": "n_nagoyajo_nagoya_tram",
+"conf": "중간",
 "why": "접속 목록: 名古屋城 / ** 本町駅：名鉄瀬戸線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1247,21 +1385,25 @@
 {
 "node": "n_hyogo",
 "with": "n_hyogo_ekimae",
+"conf": "중간",
 "why": "접속 목록: 兵庫駅： / ** 神戸市電 (위키백과 「JR神戸線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_iburihashi",
 "with": "n_shin_iburihashi",
+"conf": "중간",
 "why": "접속 목록: 動橋駅： / ** 北陸鉄道山代線…新動橋駅 (위키백과 「北陸本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_iburihashi_katayamazu",
 "with": "n_shin_iburihashi",
+"conf": "중간",
 "why": "접속 목록: 動橋駅： / ** 北陸鉄道山代線…新動橋駅 (위키백과 「北陸本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_idogaya",
 "with": "n_idogaya_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(井土ヶ谷–井土ヶ谷駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1272,11 +1414,13 @@
 {
 "node": "n_imaike",
 "with": "n_imaikecho",
+"conf": "중간",
 "why": "접속 목록: 今池停留場： / **南海電気鉄道天王寺支線（今池町駅） - 1993年3月31日まで (위키백과 「阪堺電気軌道阪堺線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_imaike_hankai",
 "with": "n_imaikecho",
+"conf": "중간",
 "why": "접속 목록: 今池停留場： / **南海電気鉄道天王寺支線（今池町駅） - 1993年3月31日まで (위키백과 「阪堺電気軌道阪堺線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1287,16 +1431,19 @@
 {
 "node": "n_ino_dosan",
 "with": "n_ino_ekimae",
+"conf": "중간",
 "why": "역앞 정류장 이름 원칙 (정류장 이름 伊野駅前) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_iseshi",
 "with": "n_iseshi_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(伊勢市–伊勢市駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_iseshi_ekimae",
 "with": "n_iseshi_kintetsu",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(伊勢市駅前–伊勢市). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1312,6 +1459,7 @@
 {
 "node": "n_jotobashi",
 "with": "n_yakuin_nishi_nippon",
+"conf": "중간",
 "why": "접속 목록: 城東橋：西鉄大牟田線薬院駅 (위키백과 「西鉄福岡市内線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1347,36 +1495,43 @@
 {
 "node": "n_kainan",
 "with": "n_kainan_ekimae",
+"conf": "중간",
 "why": "접속 목록: 海南駅： / ** 南海和歌山軌道線 - 1971年1月9日まで (위키백과 「紀勢本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kamegawa",
 "with": "n_kamegawa_ekimae",
+"conf": "중간",
 "why": "접속 목록: 亀川駅前停留場：日豊本線（亀川駅） (위키백과 「大分交通別大線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kameido",
 "with": "n_kameido_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(亀戸–亀戸駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kameido_ekimae",
 "with": "n_kameido_tobu",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(亀戸駅前–亀戸). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kami_kumamoto",
 "with": "n_kami_kumamoto_ekimae",
+"conf": "중간",
 "why": "접속 목록: 上熊本駅： / ** 熊本電鉄熊本市内軌道線→熊本市電坪井線 - 1970年5月1日廃止 (위키백과 「鹿児島本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kami_kumamoto_ekimae",
 "with": "n_kami_kumamoto_kumamoto",
+"conf": "중간",
 "why": "접속 목록: 上熊本駅： / ** 熊本電鉄熊本市内軌道線→熊本市電坪井線 - 1970年5月1日廃止 (위키백과 「鹿児島本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kami_kumamoto_ekimae",
 "with": "n_kami_kumamoto_kumamoto_city",
+"conf": "중간",
 "why": "접속 목록: 上熊本駅： / ** 熊本電鉄熊本市内軌道線→熊本市電坪井線 - 1970年5月1日廃止 (위키백과 「鹿児島本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1392,6 +1547,7 @@
 {
 "node": "n_kanazawa",
 "with": "n_nakabashi",
+"conf": "중간",
 "why": "접속 목록: 金沢駅： / ** 北陸鉄道金石線…中橋駅 (위키백과 「北陸本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1403,11 +1559,6 @@
 "node": "n_karasuma",
 "with": "n_shijo",
 "why": "烏丸 안내: 京都市営地下鉄 烏丸線 (https://www.hankyu.co.jp/station/) (환승 쌍 대조 2026-12-23)"
-},
-{
-"node": "n_kashiwara",
-"with": "n_katashimo",
-"why": "柏原 안내: 私鉄 近畿日本鉄道株式会社 (https://eki.jr-odekake.net/transfer?id=0620822) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kasuga_toei",
@@ -1422,12 +1573,13 @@
 {
 "node": "n_kawanishi_ikeda",
 "with": "n_kawanishi_kokutetsumae",
+"conf": "중간",
 "why": "접속 목록: 川西池田駅：能勢電鉄妙見線（川西国鉄前駅）- 1981年12月20日廃止。 (위키백과 「福知山線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kawanishi_ikeda",
 "with": "n_kawanishi_noseguchi_hankyu",
-"why": "川西池田 안내: バス 私鉄 阪急電鉄株式会社 私鉄 能勢電鉄株式会社 (https://eki.jr-odekake.net/transfer?id=0610304) (환승 쌍 대조 2026-12-23)"
+"why": "川西池田 안내: 私鉄 阪急電鉄株式会社 私鉄 能勢電鉄株式会社 (https://eki.jr-odekake.net/transfer?id=0610304). 두 회사의 가장 가까운 지금 역이 川西能勢口(花屋敷는 1961년에 끝남) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_kawanishi_ikeda",
@@ -1517,11 +1669,13 @@
 {
 "node": "n_kinshicho",
 "with": "n_kinshicho_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(錦糸町–錦糸町駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kinshicho",
 "with": "n_kinshicho_ekimae_sarue_line",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(錦糸町–錦糸町駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1562,6 +1716,7 @@
 {
 "node": "n_kita_sendai",
 "with": "n_kita_sendai_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(北仙台–北仙台駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1587,6 +1742,7 @@
 {
 "node": "n_kobe",
 "with": "n_kobe_ekimae",
+"conf": "중간",
 "why": "접속 목록: 神戸駅：神戸市電 ⇒ 神戸駅前停留場 (위키백과 「JR神戸線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1632,6 +1788,7 @@
 {
 "node": "n_kobe_sannomiya_hanshin",
 "with": "n_sannomiya_ekimae",
+"conf": "중간",
 "why": "표: 三宮駅前 阪神電気本線：三宮駅 (위키백과 「神戸市電東部国道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1652,16 +1809,19 @@
 {
 "node": "n_kobe_sannomiya_hanshin",
 "with": "n_sannomiyahanshimmae",
+"conf": "중간",
 "why": "過去の接続路線: 三宮駅：神戸市電（三宮阪神前） (위키백과 「阪神本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kochi_dosan",
 "with": "n_kochi_ekimae",
+"conf": "중간",
 "why": "정류장 이름이 가리키는 역. 노선도에 JR高知駅 (とさでん交通 路線図) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kofu",
 "with": "n_kofu_ekimae",
+"conf": "중간",
 "why": "접속 목록: 甲府駅：山梨交通電車線（甲府駅前駅） - 1962年7月1日廃止 (위키백과 「中央本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1672,16 +1832,19 @@
 {
 "node": "n_kokutetsu_ekimae",
 "with": "n_nikko",
+"conf": "중간",
 "why": "접속 목록: 国鉄駅前：国鉄日光線（日光駅） (위키백과 「東武日光軌道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kokutetsuwakayama_ekimae",
 "with": "n_wakayama",
+"conf": "중간",
 "why": "접속 목록: 和歌山駅：南海和歌山軌道線 - 1971年3月31日まで (위키백과 「阪和線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kokutetsuwakayama_ekimae",
 "with": "n_wakayama_wakayama",
+"conf": "중간",
 "why": "접속 목록: 和歌山駅：南海和歌山軌道線 - 1971年3月31日まで (위키백과 「和歌山電鐵貴志川線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1692,6 +1855,7 @@
 {
 "node": "n_komagome",
 "with": "n_komagome_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(駒込–駒込駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1712,21 +1876,25 @@
 {
 "node": "n_kotoden_kotohira",
 "with": "n_kotohira_dosan",
+"conf": "중간",
 "why": "JR琴平駅へも徒歩で移動できます (https://www.kotoden.co.jp/publichtm/kotoden/station/all_stations/k21.html) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kotoden_shido",
 "with": "n_shido",
+"conf": "중간",
 "why": "JR志度駅には、徒歩で移動できます (https://www.kotoden.co.jp/publichtm/kotoden/station/all_stations/s15.html) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kozaki",
 "with": "n_nikkokozaki",
+"conf": "중간",
 "why": "접속 목록: 幸崎駅：日本鉱業佐賀関鉄道…日鉱幸崎駅 - 1963年（昭和38年）5月15日廃止 (위키백과 「日豊本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_kujokintetsumae",
 "with": "n_toji",
+"conf": "중간",
 "why": "近鉄(東寺)을 가리키는 정류장 이름. 이름에 역 이름은 없음 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1737,6 +1905,7 @@
 {
 "node": "n_kurama",
 "with": "n_sanmon",
+"conf": "중간",
 "why": "鞍馬駅에서 ケーブル로 가는 길 안내 (京阪 沿線 안내 鞍馬寺(검색 발췌 1건)) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1752,6 +1921,7 @@
 {
 "node": "n_kuroi_shinetsu_main",
 "with": "n_shin_kuroi",
+"conf": "중간",
 "why": "접속 목록: 黒井駅：頸城鉄道線（新黒井駅）（1968年〈昭和43年〉10月1日廃止） (위키백과 「信越本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1767,6 +1937,7 @@
 {
 "node": "n_kuwana",
 "with": "n_nishi_kuwana_old",
+"conf": "중간",
 "why": "西桑名駅 - 近鉄桑名駅乗り換えによる…連絡定期券が発売されていた (위키백과 「三岐鉄道北勢線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1777,6 +1948,7 @@
 {
 "node": "n_kuwana_kintetsu",
 "with": "n_nishi_kuwana_old",
+"conf": "중간",
 "why": "西桑名駅 - 近鉄桑名駅乗り換えによる…連絡定期券が発売されていた (위키백과 「三岐鉄道北勢線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1787,6 +1959,7 @@
 {
 "node": "n_kuwana_yoro",
 "with": "n_nishi_kuwana_old",
+"conf": "중간",
 "why": "西桑名駅 - 近鉄桑名駅乗り換えによる…連絡定期券が発売されていた (위키백과 「三岐鉄道北勢線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1802,6 +1975,7 @@
 {
 "node": "n_kyushu_railway_history_museum",
 "with": "n_mojiko",
+"conf": "중간",
 "why": "門司港駅の改札を右側に出たところ (https://www.retro-line.net/stations/) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1817,6 +1991,7 @@
 {
 "node": "n_maihama",
 "with": "n_resort_gateway",
+"conf": "중간",
 "why": "JR舞浜駅から…リゾートゲートウェイ・ステーション (東京ディズニーリゾート 공식 안내(검색 발췌 1건)) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1827,26 +2002,30 @@
 {
 "node": "n_matsumoto",
 "with": "n_matsumoto_ekimae",
+"conf": "중간",
 "why": "접속 목록: 松本駅：松本電気鉄道浅間線 （松本駅前駅）- 1964年4月1日廃止 (위키백과 「篠ノ井線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_matsumoto_alpico_kotsu",
 "with": "n_matsumoto_ekimae",
+"conf": "중간",
 "why": "접속 목록: 松本駅：松本電気鉄道浅間線 （松本駅前駅）- 1964年4月1日廃止 (위키백과 「篠ノ井線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_matsuyama_city_iyotetsu_gunchu",
 "with": "n_matsuyama_city_iyotetsu_hanazono",
-"why": "伊予鉄 노선도가 두 역을 한 역으로 그림 (https://www.iyotetsu.co.jp/railbus/timetable/map/railway.pdf) (환승 쌍 대조 2026-12-23)"
+"why": "伊予鉄 노선도가 郊外線(高浜·横河原·郡中)과 市内線을 한 역 「松山市駅」으로 그림 (https://www.iyotetsu.co.jp/railbus/timetable/map/railway.pdf) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_meguro",
 "with": "n_meguro_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(目黒–目黒駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_meguro_ekimae",
 "with": "n_meguro_tokyu_railways",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(目黒駅前–目黒). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1872,11 +2051,13 @@
 {
 "node": "n_midoriguchi",
 "with": "n_seno",
+"conf": "중간",
 "why": "접속 목록: 瀬野駅：スカイレールサービス広島短距離交通瀬野線 (위키백과 「山陽本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_minami_kagoshima",
 "with": "n_minami_kagoshima_ekimae",
+"conf": "중간",
 "why": "역앞 정류장 이름 원칙 (정류장 이름 南鹿児島駅前. 鹿児島市電谷山線 표 접속 칸 九州旅客鉄道) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1887,11 +2068,13 @@
 {
 "node": "n_minami_kumamoto",
 "with": "n_minami_kumamoto_ekimae",
+"conf": "중간",
 "why": "표: 南熊本駅前停留場 日本国有鉄道：豊肥本線 ⇒ 南熊本駅 (위키백과 「熊本市電春竹線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_minami_kumamoto_ekimae",
 "with": "n_minami_kumamoto_yuen",
+"conf": "중간",
 "why": "접속 목록: 南熊本駅前停留場：熊延鉄道（1964年3月限りで廃止） (위키백과 「熊本市電春竹線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1902,6 +2085,7 @@
 {
 "node": "n_minami_toyama",
 "with": "n_minami_toyama_ekimae",
+"conf": "중간",
 "why": "한 회사의 철도역과 시내선 종점 (정류장 이름 南富山駅前(같은 회사 富山地方鉄道)) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1912,6 +2096,7 @@
 {
 "node": "n_minamimizuochi",
 "with": "n_mizuochi_old",
+"conf": "중간",
 "why": "접속 목록: 水落駅：福井鉄道鯖浦線 - 1973年（昭和48年）廃止 (위키백과 「福井鉄道福武線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1922,6 +2107,7 @@
 {
 "node": "n_minatomachi",
 "with": "n_minatomachi_ekimae",
+"conf": "중간",
 "why": "표: 湊町駅前 日本国有鉄道：関西本線…湊町駅 (위키백과 「大阪市電15系統」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1937,12 +2123,13 @@
 {
 "node": "n_mito",
 "with": "n_mito_ekimae",
+"conf": "중간",
 "why": "접속 목록: 水戸駅： / ** 茨城交通水浜線 - 1966年6月1日廃止 (위키백과 「常磐線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_mitsukoshimae",
 "with": "n_shin_nihombashi",
-"why": "のりかえ鉄道会社 JR東日本 (東京メトロ 三越前 역 안내(검색 발췌 1건, 본문은 차단)) (환승 쌍 대조 2026-12-23)"
+"why": "JR東日本 「JR線と連絡会社線との乗り換え駅」(2020-03-14 현재): 「新日本橋・三越前」. 東京メトロ 三越前 역 안내(검색 발췌 1건)도 「のりかえ鉄道会社 JR東日本」 (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_miyauchi_hiroden",
@@ -1952,31 +2139,36 @@
 {
 "node": "n_mizonokuchi",
 "with": "n_musashi_mizonokuchi",
-"why": "東急 「他社線との乗り継ぎ」 쪽은 막혀 직접 못 엶(검색 발췌 1건 그대로). JR東海 연락운수 별표가 「溝の口・中央林間間 / 武蔵溝ノ口」로 두 역을 함께 적음 (https://railway.jr-central.co.jp/ticket-rule/carriage/_pdf/07-02.pdf) (환승 쌍 대조 2026-12-23)"
+"why": "JR東海 旅客連絡運輸規則 별표: 東急電鉄線의 접속역 「南武線 溝の口」 (https://railway.jr-central.co.jp/ticket-rule/carriage/_pdf/07-02.pdf) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_moji",
 "with": "n_moji_ekimae",
+"conf": "중간",
 "why": "접속 목록: 門司駅： / ** 西鉄北九州線 - 1985年10月19日廃止 (위키백과 「鹿児島本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_momodani",
 "with": "n_momodani_ekimae",
+"conf": "중간",
 "why": "표: 桃谷駅前 日本国有鉄道：城東線 (위키백과 「大阪市電8系統」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_naebo_ekimae",
 "with": "n_naebo_old",
+"conf": "중간",
 "why": "접속 목록: 苗穂駅： / ** 札幌市電（苗穂線） - 1971年10月1日廃止 (위키백과 「函館本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_nagamachi",
 "with": "n_nagamachi_ekimae",
+"conf": "중간",
 "why": "접속 목록: 長町駅： / ** 仙台市交通局（仙台市電） (위키백과 「東北本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_nagamachi_ekimae",
 "with": "n_nagamachi_sennan",
+"conf": "중간",
 "why": "접속 목록: 長町駅： / ** 仙台市交通局（仙台市電） (위키백과 「東北本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -1997,6 +2189,7 @@
 {
 "node": "n_naka_okazaki",
 "with": "n_okazakikoen_mae_old",
+"conf": "중간",
 "why": "中岡崎（岡崎公園前駅に隣接）. 지금 자리의 같은 환승은 名鉄이 안내 (위키백과 「愛知環状鉄道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2032,16 +2225,19 @@
 {
 "node": "n_nankaiwakayamashi_ekimae",
 "with": "n_wakayamashi",
+"conf": "중간",
 "why": "표: 南海和歌山市駅前 日本国有鉄道：紀勢本線（和歌山市駅） (위키백과 「南海和歌山軌道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_nankaiwakayamashi_ekimae",
 "with": "n_wakayamashi_nankai",
+"conf": "중간",
 "why": "접속 목록: 和歌山市駅： / ** 南海和歌山軌道線 - 1971年3月31日まで (위키백과 「南海本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_nijo",
 "with": "n_nijo_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(二条–二条駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2082,6 +2278,7 @@
 {
 "node": "n_nishioji",
 "with": "n_nishioji_ekimae",
+"conf": "중간",
 "why": "접속 목록: 西大路駅：京都市電西大路線（西大路駅前駅） - 1978年10月1日廃止 (위키백과 「JR京都線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2092,6 +2289,7 @@
 {
 "node": "n_nishitetsu_fukuoka_old",
 "with": "n_tenjin",
+"conf": "중간",
 "why": "西鉄福岡（天神）駅は福岡市地下鉄空港線の天神駅…と接続 (위키백과 「西鉄天神大牟田線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2102,6 +2300,7 @@
 {
 "node": "n_nishiube",
 "with": "n_ube",
+"conf": "중간",
 "why": "접속 목록: 宇部駅：船木鉄道 (위키백과 「山陽本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2117,32 +2316,37 @@
 {
 "node": "n_noda_tram",
 "with": "n_nodahanshin",
+"conf": "중간",
 "why": "野田駅：阪神北大阪線(野田阪神와 같은 역 앞) (위키백과 「阪神本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_noda_tram",
 "with": "n_nodahanshindenshamae",
+"conf": "중간",
 "why": "접속 목록: 野田駅：阪神北大阪線・阪神国道線・大阪市電（野田阪神電車前） (위키백과 「阪神本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_nomachi_ekimae",
 "with": "n_nomachi_hokuriku",
+"conf": "중간",
 "why": "정류장 이름 「野町駅前」이 가리키는 역 「野町」 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_nomineagari",
 "with": "n_shin_terai",
+"conf": "중간",
 "why": "접속 목록: 寺井駅（現在の能美根上駅）：北陸鉄道能美線…新寺井駅 (위키백과 「北陸本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_numazu",
 "with": "n_numazu_ekimae",
+"conf": "중간",
 "why": "접속 목록: 沼津駅前停留場：国鉄東海道本線・御殿場線（沼津駅） (위키백과 「伊豆箱根鉄道軌道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ochanomizu",
 "with": "n_shin_ochanomizu",
-"why": "接続交通機関에 東京メトロ千代田線 新御茶ノ水 (JR東日本 駅情報 御茶ノ水(검색 발췌 1건, 본문은 차단)) (환승 쌍 대조 2026-12-23)"
+"why": "JR東日本 「JR線と連絡会社線との乗り換え駅」(2020-03-14 현재): 「御茶ノ水・新御茶ノ水」 (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_odori",
@@ -2162,11 +2366,13 @@
 {
 "node": "n_ogikubo",
 "with": "n_ogikubo_ekimae",
+"conf": "중간",
 "why": "1956년 荻窪駅前電停が中央線荻窪駅北口側に移設 (정류장 이름·pedia.3rd-in.co.jp 都電杉並線(검색 발췌 1건)) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ogikubo_ekimae",
 "with": "n_ogikubo_tokyo_metro",
+"conf": "중간",
 "why": "1956년 荻窪駅前電停が中央線荻窪駅北口側に移設 (정류장 이름·pedia.3rd-in.co.jp 都電杉並線(검색 발췌 1건)) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2182,6 +2388,7 @@
 {
 "node": "n_oita",
 "with": "n_oita_ekimae",
+"conf": "중간",
 "why": "접속 목록: 大分駅前停留場：日豊本線・久大本線・豊肥本線（大分駅） (위키백과 「大分交通別大線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2197,7 +2404,7 @@
 {
 "node": "n_oji_kansai_main",
 "with": "n_shin_oji",
-"why": "王寺 안내: バス 私鉄 近畿日本鉄道株式会社 (https://eki.jr-odekake.net/transfer?id=0620820) (환승 쌍 대조 2026-12-23)"
+"why": "新王寺 안내: 乗り換え 生駒線 王寺駅 JR大和路線・和歌山線 (https://www.kintetsu.co.jp/station/). 王寺 안내: 私鉄 近畿日本鉄道株式会社 (https://eki.jr-odekake.net/transfer?id=0620820) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_oji_kintetsu",
@@ -2212,16 +2419,19 @@
 {
 "node": "n_okazaki",
 "with": "n_okazaki_ekimae",
+"conf": "중간",
 "why": "접속 목록: 岡崎駅前電停：国鉄東海道本線（岡崎駅） - 戦前は西尾鉄道西尾線も接続。 (위키백과 「名鉄岡崎市内線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_okozu",
 "with": "n_teradomari",
+"conf": "중간",
 "why": "접속 목록: 寺泊駅（旧大河津駅）：越後交通長岡線 - 1975年4月1日廃止 (위키백과 「越後線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_okutsugaru_imabetsu",
 "with": "n_tsugaru_futamata",
+"conf": "중간",
 "why": "津軽二股駅が新幹線奥津軽いまべつ駅への連絡駅となった (위키백과 「津軽線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2257,6 +2467,7 @@
 {
 "node": "n_osaka_ekimae",
 "with": "n_osaka_umeda_hanshin",
+"conf": "중간",
 "why": "표: 大阪駅前 접속 칸에 日本国有鉄道, 阪神電気鉄道：本線 (위키백과 「大阪市電南北線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2282,16 +2493,19 @@
 {
 "node": "n_ozone",
 "with": "n_yadacho_4_chome",
+"conf": "중간",
 "why": "접속 목록: 東大曽根、矢田町四丁目 / ** 大曽根駅：国鉄中央本線、名鉄瀬戸線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ozone_meitetsu",
 "with": "n_yadacho_4_chome",
+"conf": "중간",
 "why": "접속 목록: 東大曽根、矢田町四丁目 / ** 大曽根駅：国鉄中央本線、名鉄瀬戸線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_ozone_nagoya_city",
 "with": "n_yadacho_4_chome",
+"conf": "중간",
 "why": "접속 목록: 東大曽根、矢田町四丁目 / ** 大曽根駅：国鉄中央本線、名鉄瀬戸線 (위키백과 「名古屋市電」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2312,6 +2526,7 @@
 {
 "node": "n_ryogoku",
 "with": "n_ryogoku_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(両国–両国駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2332,6 +2547,7 @@
 {
 "node": "n_sakaide",
 "with": "n_sakaide_ekimae",
+"conf": "중간",
 "why": "접속 목록: 坂出駅：国鉄予讃本線（坂出駅）・琴平参宮電鉄坂出線（坂出駅前駅） (위키백과 「琴平急行電鉄線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2352,12 +2568,13 @@
 {
 "node": "n_sannomiya",
 "with": "n_sannomiya_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(三ノ宮–三宮駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_sannomiya",
 "with": "n_sannomiya_hanadokeimae",
-"why": "三ノ宮 안내: モノレール・新交通システム バス 私鉄 阪急電鉄株式会社 私鉄 阪神電気鉄道株式会社 私鉄 神戸高速鉄道株式会社 地下鉄 神戸市 (https://eki.jr-odekake.net/transfer?id=0610143) (환승 쌍 대조 2026-12-23)"
+"why": "三ノ宮 환승 안내에 「地下鉄 神戸市」 (https://eki.jr-odekake.net/transfer?id=0610143), JR西日本·神戸市 발표(2025-02-13)의 접속역이 「三宮（西神・山手線）、三宮・花時計前（海岸線） ／ 三ノ宮」 (https://www.westjr.co.jp/press/article/items/250213_00_press_kobesubway_icoca_1.pdf) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_sannomiya",
@@ -2377,6 +2594,7 @@
 {
 "node": "n_sannomiya",
 "with": "n_sannomiyahankyumae",
+"conf": "중간",
 "why": "접속 목록: 三ノ宮駅：神戸市電 ⇒ 三宮阪急前停留場 (위키백과 「JR神戸線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2402,6 +2620,7 @@
 {
 "node": "n_sapporo",
 "with": "n_sapporo_sapporo_city",
+"conf": "중간",
 "why": "From JR Sapporo Station: Take subway (JR北海道 e-AccessMap) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2427,11 +2646,13 @@
 {
 "node": "n_sendai_ekimae",
 "with": "n_sendai_senseki",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(仙台駅前–仙台). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_sendai_ekimae",
 "with": "n_sendai_senseki_underground",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(仙台駅前–仙台). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2452,31 +2673,37 @@
 {
 "node": "n_shatakefu",
 "with": "n_takefu",
+"conf": "중간",
 "why": "접속 목록: 武生駅：福井鉄道南越線…社武生駅 (위키백과 「北陸本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_shibukawa",
 "with": "n_shibukawa_ekimae",
+"conf": "중간",
 "why": "접속 목록: 渋川駅（渋川駅前）： / **東武伊香保軌道線〔東武伊香保線・路面電車〕 (위키백과 「上越線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_shibuya",
 "with": "n_shibuya_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(渋谷–渋谷駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_shibuya_ekimae",
 "with": "n_shibuya_keio",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(渋谷駅前–渋谷). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_shibuya_ekimae",
 "with": "n_shibuya_tokyo_metro",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(渋谷駅前–渋谷). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_shibuya_ekimae",
 "with": "n_shibuya_tokyu_railways",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(渋谷駅前–渋谷). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2502,6 +2729,7 @@
 {
 "node": "n_shin_tajimi",
 "with": "n_tajimi",
+"conf": "중간",
 "why": "접속 목록: 多治見駅：東濃鉄道笠原線（新多治見駅）- 1978年11月1日廃止 (위키백과 「太多線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2552,6 +2780,7 @@
 {
 "node": "n_shinjuku_ekimae",
 "with": "n_shinjuku_tokyo_metro",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(新宿駅前–新宿). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2592,21 +2821,25 @@
 {
 "node": "n_shizuoka",
 "with": "n_shizuoka_ekimae",
+"conf": "중간",
 "why": "접속 목록: 静岡駅前停留場：国鉄東海道本線（静岡駅） (위키백과 「静岡鉄道静岡市内線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_soen",
 "with": "n_soen_ekimae",
+"conf": "중간",
 "why": "접속 목록: 桑園駅 / ** 札幌市電（桑園線）…桑園駅前停留場 - 1960年6月1日廃止 (위키백과 「札沼線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_sugamo",
 "with": "n_sugamo_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(巣鴨–巣鴨駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_sumiyoshi_koen",
 "with": "n_sumiyoshitaisha",
+"conf": "중간",
 "why": "접속 목록: 住吉大社駅：阪堺電気軌道上町線（住吉公園停留場） - 2016年1月30日まで (위키백과 「南海本線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2627,21 +2860,25 @@
 {
 "node": "n_taikenkodo",
 "with": "n_tappikaitei",
+"conf": "중간",
 "why": "접속 목록: 体験坑道駅：北海道旅客鉄道（JR北海道）海峡線竜飛海底駅（2014年3月14日限りで廃止） (위키백과 「青函トンネル記念館青函トンネル竜飛斜坑線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takadanobaba",
 "with": "n_takadanobaba_ekimae",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(高田馬場–高田馬場駅前). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takadanobaba_ekimae",
 "with": "n_takadanobaba_seibu",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(高田馬場駅前–高田馬場). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takadanobaba_ekimae",
 "with": "n_takadanobaba_tokyo_metro",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(高田馬場駅前–高田馬場). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2652,36 +2889,43 @@
 {
 "node": "n_takamatsu_chikko",
 "with": "n_takamatsu_kotoku",
+"conf": "중간",
 "why": "徒歩圏内には…JR高松駅 (https://www.kotoden.co.jp/publichtm/kotoden/station/all_stations/k00n00.html) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takamatsu_chikko",
 "with": "n_takamatsu_kotoku_old",
+"conf": "중간",
 "why": "표: 高松築港 JR 高松駅：徒歩連絡 (위키백과 「高松琴平電気鉄道琴平線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takamatsu_chikko_old",
 "with": "n_takamatsu_kotoku",
+"conf": "중간",
 "why": "표: 高松築港 JR 高松駅：徒歩連絡 (위키백과 「高松琴平電気鉄道琴平線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takasaki",
 "with": "n_takasaki_ekimae",
+"conf": "중간",
 "why": "접속 목록: 高崎駅：東武伊香保軌道線（高崎線）（高崎駅前） - 1953年7月1日廃止 (위키백과 「高崎線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_takasaki_ekimae",
 "with": "n_takasaki_joshin",
+"conf": "중간",
 "why": "접속 목록: 高崎駅：東武伊香保軌道線（高崎線）（高崎駅前） - 1953年7月1日廃止 (위키백과 「高崎線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_teradacho",
 "with": "n_teradacho_ekimae",
+"conf": "중간",
 "why": "표: 寺田町駅前 日本国有鉄道：城東線 (위키백과 「大阪市電7系統」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_tobu_ekimae",
 "with": "n_tobu_nikko",
+"conf": "중간",
 "why": "접속 목록: 東武駅前：東武日光線（東武日光駅） (위키백과 「東武日光軌道線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2692,11 +2936,13 @@
 {
 "node": "n_tokyo",
 "with": "n_tokyoekimarunouchiminamiguchi",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(東京–東京駅丸ノ内南口). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_tokyo_tokyo_metro",
 "with": "n_tokyoekimarunouchiminamiguchi",
+"conf": "중간",
 "why": "사업자가 그 역 앞 정류장으로 이름 붙임(東京–東京駅丸ノ内南口). 이름 원칙은 표본 대조로 확인 (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2717,11 +2963,13 @@
 {
 "node": "n_tsumori",
 "with": "n_tsurumibashidori",
+"conf": "중간",
 "why": "표: 鶴見橋通 南海電気鉄道：高野線（津守駅） (위키백과 「大阪市電阪堺線」) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_tsurumai",
 "with": "n_tsurumakoen",
+"conf": "중간",
 "why": "접속 목록: 国鉄線 / ** 鶴舞公園停留場 - 中央本線鶴舞駅（公園口）： 1937年 - 1972年 (위키백과 「名古屋市電公園線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2737,16 +2985,18 @@
 {
 "node": "n_urakami",
 "with": "n_urakami_ekimae",
+"conf": "중간",
 "why": "정류장 이름·영문 Urakami Station (長崎電気軌道 電車路線案内図) (환승 쌍 대조 2026-12-23)"
 },
 {
 "node": "n_utsunomiya",
 "with": "n_utsunomiya_station_east",
-"why": "「ライトラインのりば」の看板, 정류장까지 가는 길 안내 (https://media.jreast.co.jp/articles/412) (환승 쌍 대조 2026-12-23)"
+"why": "JR東日本 안내 「JR宇都宮駅から宇都宮ライトレールへの乗り換え」, 정류장 宇都宮駅東口까지 가는 길 (https://media.jreast.co.jp/articles/412) (환승 쌍 재대조 2026-12-23)"
 },
 {
 "node": "n_yoshizuka",
 "with": "n_yoshizuka_ekimae",
+"conf": "중간",
 "why": "접속 목록: 吉塚駅前：国鉄吉塚駅 (위키백과 「西鉄福岡市内線」) (환승 쌍 대조 2026-12-23)"
 },
 {
@@ -2763,5 +3013,53 @@
 "node": "n_otai",
 "with": "n_kami_otai_nagoya_city",
 "why": "東海交通事業 城北線 小田井 안내: 「乗り換え案内 名鉄犬山線・名古屋市営地下鉄鶴舞線上小田井駅（約450m）」 (https://www.tkj-i.co.jp/johoku-line/timetable/) (환승 쌍 대조 2026-12-23)"
+},
+{
+"node": "n_shin_sapporo",
+"with": "n_shin_sapporo_sapporo_city",
+"why": "JR 新札幌 개찰 옆 입간판(사진, 직접 봄): 「地下鉄 東西線 →」 (https://commons.wikimedia.org/wiki/File:Shin-Sapporo_Station_Gates_2021-09-06.jpg) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_keisei_ueno",
+"with": "n_ueno_okachimachi",
+"why": "京成上野 역 안 안내판(사진): 「銀座線 日比谷線 都営大江戸線 (화살표)」 (https://wadattsu261.com/?p=216610) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_naka_okachimachi",
+"with": "n_okachimachi",
+"why": "JR 御徒町 北口 개찰 앞 안내판(사진), 바닥 안내 「日比谷線」+화살표(사진): 「この改札から銀座線 日比谷線 大江戸線はご乗車できません / 大江戸線 上野御徒町駅・日比谷線 仲御徒町駅・銀座線 上野広小路駅 (화살표)」 (https://commons.wikimedia.org/wiki/File:JR_Okachimachi_Station_North_Gates.jpg) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_okachimachi",
+"with": "n_ueno_hirokoji",
+"why": "JR 御徒町 北口 개찰 앞 안내판(사진): 「この改札から銀座線 日比谷線 大江戸線はご乗車できません / 大江戸線 上野御徒町駅・日比谷線 仲御徒町駅・銀座線 上野広小路駅 (화살표)」 (https://commons.wikimedia.org/wiki/File:JR_Okachimachi_Station_North_Gates.jpg) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_shinjuku",
+"with": "n_shinjuku_sanchome_tokyo_metro",
+"from": "2008-06-14",
+"lines": [
+"l_fukutoshin_line"
+],
+"why": "JR 新宿 南改札 안쪽 안내판(사진, 직접 봄): 「← 東南口 (F) 副都心線（新宿三丁目駅）」 (https://wadattsu261.com/content/shinjuku-jryamanote-chuoslow-metrofukutoshinline-transfer-information/) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_ginza",
+"with": "n_yurakucho",
+"lines": [
+"l_marunouchi_line",
+"l_ginza_line"
+],
+"why": "JR 有楽町 승강장 안내판(사진): 「銀座口 (M)丸ノ内線 (G)銀座線 / 日比谷口 (H)日比谷線 (화살표)」 (https://wadattsu261.com/content/hibiya-toeimitaline-yurakucho-jrline-transfer-information/) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_enoshima",
+"with": "n_katase_enoshima",
+"why": "江ノ島電鉄 江ノ島駅 역 안내: 「乗換案内 電車 湘南モノレール湘南江の島駅 小田急片瀬江ノ島駅 ※片瀬江ノ島駅への乗換は徒歩10分程度かかります。」 (https://www.enoden.co.jp/train/station/enoshima/) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_susukino_sapporo_city",
+"with": "n_tanukikoji",
+"why": "札幌市交通事業振興公社 路面電車旅客営業規則 第20条·別表3: 「別表３乗継ぎする駅等の指定」 (https://www.stsp.or.jp/wp-content/uploads/2024/11/eigyokisoku202412.pdf) (환승 쌍 재대조 2026-12-23)"
 }
 ]

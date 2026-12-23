@@ -86,11 +86,6 @@
 "why": "c4:hub_hosui_susukino: 옛 市電 松竹座前(~1971)의 같은 노선 이웃 すすきの가 이 정류장. 市電끼리"
 },
 {
-"node": "n_susukino_sapporo_city",
-"with": "n_tanukikoji",
-"why": "c4:hub_hosui_susukino(+분리 뒤 지하철 쪽): 168 m. 地下鉄 すすきの의 市電 환승은 すすきの 정류장"
-},
-{
 "node": "n_hosui_susukino",
 "with": "n_susukino_sapporo_city",
 "why": "기존 이름 행 [\"すすきの\",\"豊水すすきの\"]을 노드 행으로 바꿈: 南北線 すすきの–東豊線 豊水すすきの는 환승 아님. 市電 すすきの(n_susukino_sapporo_tsc)는 豊水すすきの駅 乗換 「乗継指定停留場」이라 남김 (c4:hub_hosui_susukino 근거)"
