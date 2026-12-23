@@ -26,6 +26,21 @@ void main() {
     expect(marks.line('l')?.emblem, own, reason: '날짜 모름은 지금');
   });
 
+  test('기호가 같은 행들의 그림이 서로 다르거나 하나라도 없으면 그림이 없다', () {
+    LineEmblem? shown(LineEmblem? service) {
+      final badge = RouteMarks(
+        lines: const [RouteMark(owner: 'l', code: 'L', emblem: own)],
+        services: [RouteMark(owner: 's', code: 'L', emblem: service)],
+      ).badgeOver(lineId: 'l', serviceIds: const ['s'], routeId: 'r', from: 'a', to: 'b');
+      expect(badge?.code, 'L');
+      return badge?.emblem;
+    }
+
+    expect(shown(own), own);
+    expect(shown(theirs), isNull, reason: '다른 그림');
+    expect(shown(null), isNull, reason: '그림이 없는 행');
+  });
+
   group('구간의 이름과 그림', () {
     const always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
     final network = Network(const NetworkData(

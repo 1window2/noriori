@@ -256,6 +256,17 @@ void main() {
       expect([for (final m in shown) m.serviceId], ['t', 't']);
       expect([for (final m in shown) m.options], everyElement(['s', 't']));
     });
+
+    test('노선과 이름이 같은 계통도 그날 다닌 것이 확실할 때만 노선을 대신한다: 확실하지 않으면 기호도 자동 이름도 바뀌지 않는다', () {
+      const same = SameNames(exact: {'s': 'l1'});
+      final named = _network([
+        _service('s', [(_ranged, const [('r1', 'a', 'j')])]),
+        _service('t', [(_always, const [('r1', 'a', 'j')])]),
+      ]);
+      LegMark shown(DateSpan day) => legMarks(named, ride(day, [a]), const [], marks: marks, sameNamed: same).single;
+      expect((shown(sureDay).serviceId, shown(sureDay).code), (null, 'S'));
+      expect((shown(maybeDay).serviceId, shown(maybeDay).code), (null, null));
+    });
   });
 
   group('경계', () {

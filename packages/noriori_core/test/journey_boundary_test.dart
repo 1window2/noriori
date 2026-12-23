@@ -230,6 +230,15 @@ void main() {
     });
   });
 
+  test('통과 고정은 두 구간이 같은 노드에서 만날 때만: 같은 역의 다른 노드면 서지 않는 날이어도 통과가 아니다', () {
+    // r1의 x는 그날 정차 공백이고, r3의 y는 x와 같은 역 묶음의 다른 노드다
+    final net = _network(xGaps: const [_ongoing]);
+    final a = _leg('l1', 'r1', 'a', 'x');
+    expect(judgeBoundaryEarly(net, a, _leg('l2', 'r2', 'x', 'r'), day: day)?.kind, BoundaryKind.passed);
+    expect(judgeBoundaryEarly(net, a, _leg('l3', 'r3', 'y', 'z'), day: day), isNull);
+    expect(judge(net, a, _leg('l3', 'r3', 'y', 'z')).kind, isNot(BoundaryKind.passed));
+  });
+
   group('정차 방향 이름(설계 §11.1)', () {
     // x는 계통 순서가 커지는 열차(seq_up)만 선다. 연결의 분기 자리 이름(down)을 그대로 넘기면 늘 막혀 통과가 된다
     final oneWay = [const NetStopDirection(routeId: 'r1', node: 'x', direction: seqUp, period: _ongoing)];

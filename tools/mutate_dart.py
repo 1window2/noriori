@@ -5,6 +5,8 @@ import os,subprocess,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE='packages/noriori_core/lib/src/'
 STORE='packages/noriori_store/lib/src/'
+# 바꾼 코드도 컴파일되어야 한다. 컴파일이 안 되면 시험이 잡은 것이 아닌데 「잡음」으로 나온다. 널 검사를 지우거나 `|| true`를 붙이면 그 뒤의 널 아님 판단이
+# 사라져 컴파일이 깨지므로, 널 검사는 남기고 늘 참인 조건(`node.isNotEmpty` 등)을 붙인다
 M=[
  ('updated_at 단조 증가',CORE+'records/change.dart',"  if (previous == null || now > previous) return now;\n  return previous + 1;","  return now;"),
  ('되돌린 새 행은 삭제 표시',CORE+'records/change.dart',"byId[row.id] ?? row.withDeletedAt(now)","byId[row.id] ?? row"),
@@ -98,7 +100,7 @@ M=[
  ('유효 범위가 비면 날짜 모름',CORE+'network/ride_interpreter.dart',"    if (dated != null && !_fits(ride, dated, expansions)) dated = null;\n",""),
  ('leg 경계는 통과',CORE+'network/ride_interpreter.dart',"final alighted = ((first && ride.fromAlighted) ||","final alighted = ((at == path.length - 1 || first && ride.fromAlighted) ||"),
  ('구조상 서지 않는 끝은 통과',CORE+'network/ride_interpreter.dart',") &&\n            _endOk(expansion, route, node);",");"),
- ('경계 정차는 방향을 봄',CORE+'network/network.dart',"    if (direction == null || departing == null) return true;\n","    return true;\n"),
+ ('경계 정차는 방향을 봄',CORE+'network/network.dart',"    if (direction == null || departing == null) return true;\n","    if (direction == null || departing == null || node.isNotEmpty) return true;\n"),
  ('통과 고정은 같은 노드만',CORE+'network/journey_boundary.dart',"  if (x == y) {\n    final (:arrive, :depart)","  if (true) {\n    final (:arrive, :depart)"),
  ('경계 기본값은 켜짐',CORE+'network/journey_boundary.dart',"    if (kind == BoundaryKind.via) return viaChange;\n    return true;\n","    if (kind == BoundaryKind.via) return viaChange;\n    return !through;\n"),
  ('경유 경계 처음 값은 여기서 환승',CORE+'network/journey_boundary.dart',"    if (kind == BoundaryKind.via) return viaChange;\n","    if (kind == BoundaryKind.via) return true;\n"),
@@ -180,10 +182,10 @@ M=[
  ('노선 이름에는 그 노선의 기호 그림',CORE+'network/leg_marks.dart',"          emblem: own?.emblem,\n",""),
  ('계통 이름에는 그 계통의 기호 그림',CORE+'network/leg_marks.dart',"            emblem: badge?.emblem,\n",""),
  ('기호 그림은 구간의 행들이 같은 그림일 때만',CORE+'network/route_marks.dart',"emblem: emblems.length == 1 ? emblems.single : null","emblem: emblems.nonNulls.firstOrNull"),
- ('노선 기호의 구간 행이 노선 전체 행보다 먼저',CORE+'network/route_marks.dart',"    if (span == null || sections.isEmpty) return [whole];","    return [whole];"),
+ ('노선 기호의 구간 행이 노선 전체 행보다 먼저',CORE+'network/route_marks.dart',"    if (span == null || sections.isEmpty) return [whole];","    if (span == null || sections.length >= 0) return [whole];"),
  ('계통은 타고 내리는 역에 서야 함',CORE+'network/leg_marks.dart',"      if ((boardFree || cover.halts(edition, legs[lo].from)) &&\n          (alightFree || cover.halts(edition, legs[hi].to)) &&\n          [","      if (["),
  ('계속 탄 경계는 지나기만 해도 됨',CORE+'network/leg_marks.dart',"  final alightFree = hi + 1 < legs.length && !alightAt(hi);","  const alightFree = false;"),
- ('자동 이름도 두 끝에 서야 함',CORE+'network/leg_marks.dart',"    common!.removeWhere((s) => !s.startsWith('\\u0000') && !surelyCovered(on, _boards(network, journey, cover, s, (lo, hi), alightAt)));\n",""),
+ ('자동 이름도 두 끝에 서야 함',CORE+'network/leg_marks.dart',"    common!.removeWhere((s) => !s.startsWith('\\u0000') && !surelyCovered(on, _boards(network, journey, cover, s, (lo, hi), alightAt)));\n","    common!;\n"),
  ('정차역 목록이 없으면 덮음만으로',CORE+'network/leg_marks.dart',"      edition.stops == null || edition.halts(node) || network.stationNodes(node).any(edition.halts);","      edition.stops != null && (edition.halts(node) || network.stationNodes(node).any(edition.halts));"),
  ('불확실한 계통은 배지·이름에 쓰지 않음',CORE+'network/leg_marks.dart',"if (surelyCovered(on, cover.periods(s, legs[i].routeId, legEdges[i]))) s","s"),
  ('불확실한 계통은 고를 거리에 그 사실을 적음',CORE+'network/leg_marks.dart',"final maybe = !surelyCovered(on, periods);","const maybe = false;"),
@@ -191,7 +193,7 @@ M=[
  ('운행 시기 불확실: 경로의 선로가 바뀌기 전은 적음',CORE+'network/leg_marks.dart',"later(later(_jrStart, cover.settledFrom(edition)), day.lo)","later(_jrStart, day.lo)"),
  ('운행 시기 불확실: 시작의 하한이 있으면 적음',CORE+'network/leg_marks.dart',"        edition.period.startUnknown &&\n        !edition.period.ended &&","        !edition.period.ended &&"),
  ('운행 시기 불확실: 끝난 판은 적음',CORE+'network/leg_marks.dart',"        !edition.period.ended &&\n        periods","        periods"),
- ('법적 노선을 되풀이하는 계통은 고를 거리에서 뺌',CORE+'network/leg_marks.dart',"  if (line == null) return false;\n  final (lo, hi) = reach;","  if (line != '') return false;\n  final (lo, hi) = reach;"),
+ ('법적 노선을 되풀이하는 계통은 고를 거리에서 뺌',CORE+'network/leg_marks.dart',"  if (line == null) return false;\n  final (lo, hi) = reach;","  if (line == null || line.isNotEmpty) return false;\n  final (lo, hi) = reach;"),
  ('다른 노선으로 이어지는 되풀이 계통은 남김',CORE+'network/leg_marks.dart',"  if ([for (var i = lo; i <= hi; i++) journey.legs[i].lineId].any((id) => id != line)) return false;\n",""),
  ('제 기호가 있는 되풀이 계통은 남김',CORE+'network/leg_marks.dart',"  if (own.any((row) => row.code != null && !legal.any((l) => l.code == row.code))) return false;\n",""),
  ('제 색이 있는 되풀이 계통은 남김',CORE+'network/leg_marks.dart',"day).any((stretch) => stretch.color == hue);","day).any((_) => true);"),
@@ -236,7 +238,7 @@ M=[
  ('같은 역을 두 번 지나는 줄기면 다음 줄기',CORE+'network/journey_choices.dart',"    for (final way in [again.first, again.second].nonNulls) {","    for (final way in const <_Way>[]) {"),
  ('쌍이 아닌 두 역은 환승이 아님',CORE+'network/network.dart',"    if (rows.isEmpty) return null;\n",""),
  ('저장하면 같은 기록이 되는 길은 한 후보',CORE+'network/journey_choices.dart'," || choice.journey.savedKey == journey.savedKey",""),
- ('이음을 도는 길도 같은 역을 두 번 지나지 않음',CORE+'network/journey_choices.dart',"final alt = _once(network, _ask.copy(kind: _CostKind.alt), search);","final alt = find(_ask.copy(kind: _CostKind.alt));"),
+ ('이음을 도는 길도 같은 역을 두 번 지나지 않음',CORE+'network/journey_choices.dart',"final alt = _once(network, _ask.copy(kind: _CostKind.alt), search);","final alt = search(_ask.copy(kind: _CostKind.alt))?.journey;"),
  ('이미 보인 新幹線 칸으로 바꾼 형제는 자리를 받지 않음',CORE+'network/journey_choices.dart',"        if (!_shows(journey, kept)) continue;\n",""),
  ('남긴 찾기로 자리를 채움',CORE+'network/journey_choices.dart',"if (result.all.length < choiceLimit) {","if (false) {"),
  ('더 찾은 길은 이미 든 후보를 밀어내지 않음',CORE+'network/journey_choices.dart',"[one, found.sublist(before)]","[[...one, ...found.sublist(before)]]"),
