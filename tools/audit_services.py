@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276~K278). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
-import collections,datetime,json,os,re,sys,unicodedata
+import bisect,collections,datetime,json,os,re,sys,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import colors as _colors
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,7 +65,7 @@ class Services:
         for t,i,l,x,k,a,b in [tuple(r) for r in n.execute("select entity_type,entity_id,lang,text,kana,valid_from_lo,valid_to_hi from name where entity_type in ('service','line','node')")]:s.names[t,i,l].append((x,k,a,b))
         s.oper=collections.defaultdict(list)
         for e,l,o,a,b in q('select edge_id,line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr'):s.oper[e].append((l,o,a,b))
-        s._w={}
+        s._w={};s._cut={}
         s.opname={i:t for i,t in n.execute("select entity_id,text from name where entity_type='operator' and lang='ja'")}
     def ja(s,t,i):
         v=s.names.get((t,i,'ja'));return v[0][0] if v else i
@@ -78,9 +78,13 @@ class Services:
                 if sure:return st
                 got='maybe'
         return got
+    def epoch(s,r,d):
+        """그 계통의 칸 기간과 한 방향 기간이 바뀌는 날들 사이에서 그날의 차례. 같은 차례의 날은 펼친 결과가 같다"""
+        if r not in s._cut:s._cut[r]=sorted({z for e in s.redge[r] for v in s.life[e] for z in v[:4]}|{z for e in s.redge[r] for v in s.oneway.get((r,e),()) for z in v[2:4]})
+        return bisect.bisect_right(s._cut[r],d)
     def walk(s,part,d,strict=True,ways=False):
         """부분을 그날 살아 있는 칸으로 펼친 (칸 차례, 노드 차례). 길이 없으면 None. ways면 한 방향 칸을 지킨다"""
-        r,a,b=part;key=(r,a,b,d,strict,ways)
+        r,a,b=part;key=(r,a,b,s.epoch(r,d),strict,ways)
         if key in s._w:return s._w[key]
         adj=collections.defaultdict(list)
         for e in s.redge[r]:
@@ -143,7 +147,8 @@ class Services:
         for r,_,_ in e['parts']:
             for x in s.redge[r]:
                 for p in s.life[x]:cut|={y for y in p[:4] if a<y<b}
-            for y in s._hd.setdefault(r,{z for (rr,_),v in s.halt.items() if rr==r for w in v for z in w}) if hasattr(s,'_hd') else ():
+            if hasattr(s,'_hd') and r not in s._hd:s._hd[r]={z for (rr,_),v in s.halt.items() if rr==r for w in v for z in w}
+            for y in s._hd[r] if hasattr(s,'_hd') else ():
                 if a<y<b:cut.add(y)
         return sorted(cut)
     def edges(s,e,d,strict=False):
@@ -284,6 +289,13 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                 w=window(S,e['parts'],e['stops'],lo,hi) if rf and e['fl']>'0001' or rt else None
                 if w and rf and '0001'<e['fl']<w[0]:R['K261g'].append((i,str(k),'시작의 바깥 한계가 선로보다 앞',e['fl'],w[0]))
                 if w and rt and w[1]<e['th']:R['K261g'].append((i,str(k),'끝의 바깥 한계가 선로보다 뒤',e['th'],w[1]))
+            # 시작을 범위로만 알고 그 앞 끝이 경로의 마지막 칸이나 끝 정류장이 열린 날뿐이면, 그 번호는 그 앞에 더 짧게 다녔을 수 있다. 모른다고 적는다
+            e=es[0]
+            if NUMBERED.search(src[i]['ja'] if i in src else '') and 0 not in calc and e['parts'] and FLOOR<e['fl']<e['fh']:
+                lo,hi=sorted((e['fh'],day(e['tl'],-1)));w=window(S,e['parts'],e['stops'],lo,hi)
+                if w and w[0]==e['fl'] and EARLIER not in why(i,e):R['K261h'].append((i,'0','시작의 앞 끝이 선로가 열린 날뿐인데 그 앞의 경로를 모른다는 말이 없음',e['fl'],e['fh']))
+        for a_,b_ in zip(es,es[1:]):
+            if (a_['tl'],a_['th'])==(b_['fl'],b_['fh']) and a_['parts']==b_['parts'] and a_['stops']==b_['stops']:R['K261i'].append((i,str(b_['k']),'앞 판과 경로와 정차역이 같음(1개의 판으로 둘 것)',b_['fl']))
         # 시작이 비면 기록 기준일 앞부터 다닌 것이다. 모르는 시작은 범위([..D])로 적는다
         if es and es[0]['fl']<'0001' and es[0]['fh']<'0001' and '기록 기준일 앞부터' not in why(i,es[0]):R['K262c'].append((i,'','시작이 비었는데 기준일 앞부터 다녔다는 근거가 없음'))
         # ---- 지금
@@ -399,6 +411,11 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                 s_=str(c.get(f+'_src') or '')
                 if not s_:R['K266a'].append((i,f+'_src','근거 없음'))
                 elif not level(s_):R['K266a'].append((i,f+'_src','근거 수준 없음',s_[:60]))
+        have={str(e.get(f)) for e in x['editions'] for f in('from','to')}|{str(c.get(f)) for c in [x]+list(x.get('marks') or []) for f in('valid_from','valid_to')}
+        for u in x.get('_unverified') or []:
+            if '넣지 않은 판' in u:continue
+            for v in re.findall(r'\[[\dX.\-]*\.\.[\dX.\-]*\]',u):
+                if v not in have:R['K266h'].append((i,v,'모른다고 적은 범위가 판이나 기호의 기간에 없음(고친 뒤 옛 글이 남음)',u[:60]))
         for e in x['editions']:
             k=str(e.get('from'))
             if not (e.get('why') or '').strip():R['K266a'].append((i,k+'/why','판의 까닭 없음'))
@@ -406,6 +423,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             for s_ in e.get('src') or []:
                 if not URL.search(s_):R['K266b'].append((i,k,'찾아갈 수 없는 근거',s_[:80]))
             w=e.get('why') or ''
+            for k_,m_ in said_days(e):R['K266g'].append((i,k+'/'+k_,m_))
             if re.search(r'=null\b',w):R['K266c'].append((i,k,'까닭 글이 시작이 비었다는데 값이 있음',w[:60]))
             if re.search(r'순환 계통\(|고리 계통|한 바퀴를 도는',w) and not e.get('closed'):R['K266c'].append((i,k,'까닭 글은 고리라는데 고리가 아님',w[:60]))
             for f in('from','to'):
@@ -468,10 +486,13 @@ def directions(S):
         return {1 if q>p else -1 for p in a for q in b if p!=q}
     for i,es in S.ed.items():
         for e in es:
-            a,b=S.sure(e);d=a if a<b else e['fh'] if e['fh']<END else e['tl']
+            a,b=S.sure(e);first=[a]+[x for x in S.days(e) if x>a] if a<b else [e['fh'] if e['fh']<END else e['tl']]
             for p,q in zip(e['parts'],e['parts'][1:]):
                 for x,y in ((p,q),((q[0],q[2],q[1]),(p[0],p[2],p[1]))):
                     if S.st(x[2])!=S.st(y[1]) or not one(x[0],x[2]) or one(y[0],y[1]):continue
+                    # 두 부분 가운데 하나가 운휴인 날에는 열차가 그 역을 지나지 않는다. 판 내내 운휴였으면 볼 날이 없다(常磐線 駒ヶ嶺–浜吉田 옛 선로 2015-03-14~2016-12-10)
+                    d=next((d for d in first if not any(S.life_on(c,d)=='suspended' for z in(x,y) for c in (S.walk(z,d,False) or ((),))[0])),None)
+                    if d is None:continue
                     if not any(f<=d<t for f,_,_,t in S.halt.get((x[0],x[2]),())):continue
                     w=S.walk(y,d,False)
                     if not w or len(w[1])<2:continue
@@ -486,14 +507,55 @@ def unverified(us):
         k='이름' if re.search(r'나무위키|\bko\b|\ben\b|영어|영문|호칭|안내 이름|이름은|표기\(|애칭',u) else '색·기호' if re.search(r'색|hex|기호|배지|code|그림',u) else '날' if re.search(r'날|시작|끝|폐지|기간|도입|첫|시대|년',u) else '그 밖'
         out.setdefault(k,[]).append(u)
     return out
+NUMBERED=re.compile(r'([0-9A-Z甲乙]|[一二三四五六七八九])(号系統|系統|号線)(（|$)')
+EARLIER='이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름'
+def said_days(e):
+    """판의 까닭 글이 「시작 날:」「끝 날:」로 적은 값과 그 뒤에 옮긴 글의 날이 판의 값과 맞는가. 끝난 날은 자료가 마지막 날(전날)로 적기도 한다. 어긋난 (칸, 글)을 낸다"""
+    w=e.get('why') or '';day_=r'(\[[^\]]*\]|\d{4}-\d\d-\d\d)';out=[]
+    for l,f in(('시작','from'),('끝','to')):
+        for h in re.finditer(r'(?:^|[ .])'+l+' '+day_+':',w):
+            if h[1]!=str(e.get(f)):out.append((f,f'글 {h[1]}, 값 {e.get(f)}'));continue
+            if h[1][0]=='[':continue
+            seg=re.split(r'(?:시작|끝) '+day_+':|근거 수준',w[h.end():])[0];ok={tuple(map(int,x.split('-')[1:])) for x in(h[1],day(h[1],-1))}
+            for q in re.findall('「([^」]*)」',seg):
+                got={(int(a),int(b)) for a,b in re.findall(r'(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])',q)+re.findall(r'(\d{1,2})月(\d{1,2})日',q)}
+                if got and not got&ok:out.append((f,f'{h[1]}의 근거로 옮긴 글에 그 날이 없음: {q[:60]}'))
+    return out
+def uncovered(S):
+    """K278 번호로 부르는 계통의 도시에서, 그 계통들이 지나는 노선의 선로가 열려 있었는데 어느 계통의 판도 덮지 않는 기간. 빠진 번호나 짧게 적은 판을 찾는 목록이다.
+    기간은 그 노선을 지난 가장 이른 판의 확실한 첫날부터 가장 늦은 판의 끝까지만 본다. 행은 (노선, 계통|칸|처음) 하나씩이고 기준선이 행으로 견준다"""
+    R={'K278':[]};use=collections.defaultdict(list);span={}
+    for x in S.src:
+        for e in S.ed.get(x['id'],()):
+            a,b=max(e['fl'],FLOOR),min(e['th'],day(S.as_of,1))
+            for p in e['parts']:
+                # 덮는 것은 어느 계통이든 되고(広電 循環線), 볼 노선만 번호 계통이 정한다
+                if NUMBERED.search(x['ja']):l=S.line_of[p[0]];f=max(e['fh'],FLOOR);o=span.get(l,(END,''));span[l]=(min(o[0],f),max(o[1],b))
+                for d in [a]+[z for z in S.days(e) if a<z<b]+[e['fh']]:
+                    for c in (S.walk(p,d,False) or ((),))[0]:use[c].append((a,b))
+    for r in sorted(S.redge):
+        l=S.line_of[r]
+        if l not in span:continue
+        for c in S.redge[r]:
+            for f,_,_,t,st in S.life[c]:
+                if st!='open':continue
+                f,t=max(f,span[l][0]),min(t,span[l][1]);at=f
+                for a,b in sorted(set(use.get(c,())))+[(t,t)]:
+                    if a>at and at<t:
+                        z=min(a,t);x,y=S.ends[c]
+                        if (datetime.date.fromisoformat(z)-datetime.date.fromisoformat(at)).days>1:R['K278'].append((l,f'{r}|{c}|{at}',S.ja('node',x)+'–'+S.ja('node',y),at,z))
+                    at=max(at,b)
+    return R
 def tram_form(w):
     """번호나 글자로 부르는 계통 이름의 한국어·영어 꼴(docs/rules/service-name.md). 일본어의 끝말이 정한다. 어긋난 (언어, 글)을 낸다"""
-    h=re.search(r'(補?)([一二三四五六七八九]|\d+|[A-Z])(号系統|系統|号線)(?:（(.)）)?$',w.get('ja') or '')
+    h=re.search(r'(補?)([一二三四五六七八九]|\d+|[A-Z])(号系統|系統|号線)(?:（([^（）]+)）)?$',w.get('ja') or '')
     if not h:return []
     n='一二三四五六七八九'.find(h[2])+1 or h[2];k=h[3]
-    ko=(' 보' if h[1] else ' ')+str(n)+{'系統':'계통','号系統':'호 계통','号線':'호선'}[k]+({'甲':' (갑)','乙':' (을)'}[h[4]] if h[4] else '')
-    en=(' Auxiliary' if h[1] else '')+(' Line ' if k=='号線' else ' Route ')+str(n)+({'甲':' (A)','乙':' (B)'}[h[4]] if h[4] else '')
-    return [(l,w.get(l)) for l,e in (('ko',ko),('en',en)) if not (w.get(l) or '').endswith(e) or re.search(r'제\d',w.get(l) or '')]
+    # 甲·乙은 정한 글자로 옮기고, 다른 괄호 말은 세 언어 모두에 하나씩 있는지만 본다(글자는 회사가 쓰는 이름이라 규칙으로 만들지 않음)
+    free=h[4] and h[4] not in '甲乙';cut=lambda v:re.sub(r' \([^()]+\)$','',v or '')
+    ko=(' 보' if h[1] else ' ')+str(n)+{'系統':'계통','号系統':'호 계통','号線':'호선'}[k]+({'甲':' (갑)','乙':' (을)'}[h[4]] if h[4] and not free else '')
+    en=(' Auxiliary' if h[1] else '')+(' Line ' if k=='号線' else ' Route ')+str(n)+({'甲':' (A)','乙':' (B)'}[h[4]] if h[4] and not free else '')
+    return [(l,w.get(l)) for l,e in (('ko',ko),('en',en)) if not (cut(w.get(l)) if free else w.get(l) or '').endswith(e) or free and cut(w.get(l))==(w.get(l) or '') or re.search(r'제\d',w.get(l) or '')]
 def sections(m,n,aliases):
     """구간 찾는 말(service_aliases.json의 sections 행, DESIGN §2.7)의 감사 K270. 애칭은 찾기에만 쓰는 글이라 화면에 보일 수 있는 자리 어디에도 있으면 안 된다"""
     R=collections.defaultdict(list);texts=collections.defaultdict(set);main={}
@@ -553,6 +615,7 @@ def naming(S,aliases):
         for f in('src','name_src','plain_src'):
             for u in (g.get(f) if isinstance(g.get(f),list) else [g[f]] if g.get(f) else []):
                 if not re.fullmatch(r'https?://[^\s/]+\.[^\s/]+(/\S*)?',str(u)):R['K273a'].append((i,f,'공개 주소가 아님',u))
+        if re.search('[가-힣]',g.get('printed') or ''):R['K273a'].append((i,'printed','회사가 적은 글자 그대로가 아님(우리 설명이 섞임)',g['printed']))
         if step not in('2가','2나','3'):R['K273a'].append((i,'step','단계가 아님',step));continue
         if any(k not in(1,2,3) for k in g.get('kind') or ()):R['K273a'].append((i,'kind','근거 종류가 아님',g['kind']))
         b=bare(x['ja']);own=b
@@ -597,6 +660,111 @@ def naming(S,aliases):
         for l in sorted(x for x in ls if x):
             if l in on_ and not v.get('through') and not any(same(b,legal.get(l,'')) for b in named):R['K273i'].append((l,t,'애칭을 검색어로 두었는데 2나(이어 다니고 회사가 전체를 그 이름으로 부름)를 물어본 결과가 없음',legal.get(l)))
     return R
+def listed(S,data,aliases):
+    """K277 회사의 노선 목록(data/overrides/operator_lists.json)의 완결. 기준일에 다니는 노선을 가진 회사마다 행이 있고(a), 목록의 항목은 모두 그 회사의 정식 노선이나 운행 계통이나 검색어로 풀리거나
+    까닭이 있고(b), 노선은 모두 어느 항목으로 풀리거나 목록에 없는 까닭이 있고(c), 항목의 처음 역과 끝 역은 그 이름의 노선·계통 위에 있거나 까닭이 있어야 한다(d: 이웃 노선까지 가는 이름을 빠뜨린 것).
+    웹을 다시 읽지는 않는다. 본 날과 항목은 데이터가 갖는다"""
+    from lib import lohi
+    R=collections.defaultdict(list)
+    N=lambda x:re.sub(r'\s','',unicodedata.normalize('NFKC',x or '')).replace('〜','~').replace('～','~').replace('–','~').replace('ケ','ヶ').replace('･','・')
+    # 「本線」을 「線」으로 줄인 항목은 그 목록 전체가 그렇게 줄여 쓸 때만 같은 이름이다(JR東日本의 総武線은 総武本線이 아님)
+    cut_=[True];main_=lambda v:{v,v[:-2]+'線'} if v.endswith('本線') and cut_[0] else {v}
+    # 이름의 노선 전체(다른 회사 구간까지)와, 같은 역으로 묶인 노드들의 그날 이름
+    own=collections.defaultdict(lambda:collections.defaultdict(set));whole=collections.defaultdict(set);said_=collections.defaultdict(set)
+    for (k_,q,g_),v in list(S.names.items()):
+        if k_=='node' and g_=='ja':said_[S.st(q)]|={N(n_) for n_,_,a,b in v if a<=S.as_of<b}
+    hidden={l for l, in S.m.execute("select id from line where rule_class='hidden'")}
+    for e in S.life:
+        if S.life_on(e,S.as_of):
+            for l,o,a,b in S.oper[e]:
+                if a<=S.as_of<b and o and l not in hidden:own[o][l].add(e);whole[l].add(e)
+    run={};ran={}
+    for x in S.src:
+        e=(S.ed.get(x['id']) or [None])[-1]
+        if e and e['tl']>=END:run[x['id']]=N(re.sub(r'（[^（）]*）$','',x['ja']));ran[x['id']]=set(S.edges(e,S.as_of) or ())
+    lname={l:N(S.ja('line',l)) for v in own.values() for l in v}
+    tail=lambda w,full:len(w)>1 and any(f==w or f.endswith(w) for f in main_(full))
+    words=collections.defaultdict(set);byja=collections.defaultdict(set)
+    for l,v in lname.items():byja[v].add(l)
+    for t,v in aliases.items():
+        if not isinstance(v,dict) or v.get('alias_of'):continue
+        words[N(t)]|={s_['line_id'] for s_ in v['sections']} if v.get('sections') else {v['service']} if v.get('service') else set(v.get('line_ids') or ()) or ({S.line_of[v['route']]} if v.get('route') in S.line_of else {v['line_id']} if v.get('line_id') else byja.get(N(v.get('line'))) or {v.get('line')})
+    rows={x['operator']:x for x in data}
+    for o in sorted(set(own)^set(rows)):R['K277a'].append((o,'','기준일에 다니는 노선이 있는 회사인데 목록 행이 없음' if o in own else '기준일에 다니는 노선이 없는 회사의 행'))
+    for o,x in sorted(rows.items()):
+        if o not in own:continue
+        lines=own[o];mine={s for s,es in ran.items() if any(es&k for k in lines.values())};as_=x.get('as') or {};why=x.get('why') or {};off=x.get('off') or {};hit=set();used=set()
+        if not re.fullmatch(r'\d{4}-\d\d-\d\d',str(x.get('read') or '')):R['K277a'].append((o,'read','목록을 본 날이 없음'))
+        shut=x.get('unread') or x.get('unprinted')
+        if x.get('unprinted') and not all(re.match('https?://',u) for u in x['unprinted']):R['K277a'].append((o,'unprinted','본 쪽의 주소가 아님'))
+        if not x.get('lists') and not shut:R['K277a'].append((o,'lists','읽은 목록도 읽지 못한 까닭도 없음'))
+        opn=N(S.opname.get(o) or '')
+        def find(w):
+            """글 하나가 가리키는 노선·계통"""
+            w=N(w);g={l for l in lines if tail(w,lname[l])}|{s for s in mine if tail(w,run[s])}
+            g|={z for z in words.get(w,()) if z in lines or z in mine}
+            for z in words:
+                if len(w)>3 and z.endswith(w):g|={y for y in words[z] if y in lines or y in mine}
+            return g
+        def bare(w):
+            """꾸밈말을 뗀 이름: 묶음표 속 구간·행선지, 방면, 上り·下り, 「시각표」, 뒤에 붙은 번호, 「市営地下鉄」"""
+            w=re.sub(r'「[^」]*」|【[^】]*】|\[[^\]]*\]','',N(w));w=re.sub(r'^[●〇○]|^市営地下鉄|:.*$|・駅$','',w)
+            return re.sub(r'(?<=線)([^線()]*方面|の?列車時刻|[^線()]*時刻表|上り|下り|\d+)$','',re.sub(r'(上り|下り)\([^()]*\)','',w))
+        def split(w):
+            w=re.sub(r'\([^()]*\)','',N(w));ps=w.split('・');end_=next((z for z in('新幹線','ライン','線') if w.endswith(z)),'')
+            gs=[find(p if p.endswith(('線','ライン')) else p+end_) for p in ps]
+            return set().union(*gs) if len(ps)>1 and all(gs) else set()
+        def solve(w):
+            w=N(w)
+            if bare(w)!=w:
+                got=solve(bare(w))
+                if got:return got
+            if '/' in w:
+                # 같은 노선을 두 번 적은 항목(상·하행, 기호)이라 모두 같은 곳으로 풀려야 한다
+                gs=[solve(p) for p in re.sub(r'\([^()]*\)','',w).split('/') if not re.fullmatch('[A-Z]{1,2}',p)]
+                if gs and all(gs) and set.intersection(*gs):return set().union(*gs)
+            if len(lines)==1 and w==opn:return set(lines)
+            got=find(w)
+            if got:return got
+            b=re.sub(r'\([^()]*[~/][^()]*\)$','',w)
+            if b!=w:
+                got=solve(b)
+                if got:return got
+            m_=re.fullmatch(r'(.+?)\(([^()]*)\)',b)
+            if m_:
+                got=find(m_[1])|find(m_[2])
+                if got:return got
+            return split(b)
+        for z in x.get('lists') or ():
+            for f in('kind','list','src','items'):
+                if not z.get(f):R['K277a'].append((o,f,'목록의 빈 칸',z.get('src')))
+            if not re.fullmatch(r'https?://[^\s/]+\.[^\s/]+(/\S*)?',str(z.get('src'))):R['K277a'].append((o,'src','공개 주소가 아님',z.get('src')))
+            m_=re.match(r'https://web\.archive\.org/web/(\d{4})(\d\d)(\d\d)\d{6}/(.+)$',str(z.get('src')))
+            if m_ and (z.get('orig'),z.get('copied'))!=(m_[4],'-'.join(m_.groups()[:3])):R['K277a'].append((o,'orig','사본의 원래 주소나 뜬 날이 사본 주소와 다름',z.get('src')))
+            cut_[0]=not any('本線' in (i if isinstance(i,str) else i[0]) for i in z.get('items') or ())
+            for i in z.get('items') or ():
+                w,ends=(i,()) if isinstance(i,str) else (i[0],i[1:])
+                m_=isinstance(i,str) and re.search(r'[\[(]([^\[\]()~/・,線]+)~([^\[\]()~/・,線]+?)間?[\])]$',N(i))
+                if m_:ends=m_.groups()
+                g=set([as_[w]] if isinstance(as_.get(w),str) else as_.get(w) or ()) or solve(w)
+                used|={('as',w)} if w in as_ else set();used|={('why',w)} if why.get(w) else set()
+                if [y for y in g if y not in lines and y not in mine]:R['K277b'].append((o,w,'as가 가리키는 노선·계통이 그 회사에 없음',sorted(g)));continue
+                hit|={y for y in g if y in lines}
+                if not hit&g and '・' in w:hit|={y for y in split(w) if y in lines}   # 두 노선을 이은 이름의 계통이면 그 두 노선도 목록에 있는 것이다
+                if not g:
+                    if not why.get(w):R['K277b'].append((o,w,'노선도 계통도 검색어도 아닌 항목인데 까닭이 없음',z.get('src')))
+                elif ends:
+                    on={n_ for y in g for e in (whole.get(y) or ran.get(y) or ()) for q in S.ends[e] for n_ in said_[S.st(q)]}
+                    lost=[n_ for n_ in ends if N(n_) not in on]
+                    if lost and not why.get(w):R['K277d'].append((o,w,'항목의 끝 역이 그 이름의 노선·계통 위에 없음',lost))
+        for l in sorted(lines):
+            if l in hit:continue
+            if off.get(l):used.add(('off',l))
+            elif not shut:R['K277c'].append((o,l,'회사의 목록에 없는 노선인데 까닭이 없음',lname[l]))
+        for f,v in(('as',as_),('why',why),('off',off)):
+            for w in v:
+                if (f,w) not in used:R['K277a'].append((o,f+' '+w,'쓰이지 않는 행'))
+    return R
 TITLES=collections.OrderedDict([
  ('K260a','운행 계통 판의 정차역이 2곳 미만이거나 차례가 선로와 다름'),
  ('K260b','운행 계통 판의 정차역이 판 기간의 어느 날 서지 않음(판을 나눌 것)'),
@@ -613,6 +781,7 @@ TITLES=collections.OrderedDict([
  ('K261d','선로 일부만 폐지된 날 계통이 끝남(남은 구간의 판이나 끝난 근거가 필요)'),
  ('K261e','확실한 날이 하루도 없는 끝난 판'),('K261f','확실한 날이 하루뿐인 끝난 판'),
  ('K261g','계통 판의 바깥 한계가 선로에서 셈한 값과 다름(시점만 아는 계통은 seen으로 적고 tools/service_limits.py가 채움)'),
+ ('K261h','번호 계통의 시작을 선로가 열린 날로만 좁혔는데 그 앞의 경로를 모른다는 말이 없음'),('K261i','이어진 두 판의 경로와 정차역이 같음'),
  ('K262a','다니는 계통의 시작이 기준일 뒤'),('K262b','다니는 계통에 기준일에 열려 있지 않은 구간이 있음'),
  ('K262c','시작이 빈 계통이 기록 기준일 앞부터 다닌 근거가 없음(모르는 시작은 [..D]로)'),
  ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·제 색이 따로 없이 법적 노선 전체와 같은 계통'),
@@ -620,6 +789,7 @@ TITLES=collections.OrderedDict([
  ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 양 끝이 판의 끝 역·역 이름에서 셈한 것과 다르거나 팩의 이름이 정의와 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
  ('K265g','번호나 글자로 부르는 계통 이름의 한국어·영어 꼴이 규칙과 다름(docs/rules/service-name.md)'),
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),
+ ('K266g','판의 까닭 글에 적은 시작·끝이나 옮긴 글의 날이 판의 값과 다름'),('K266h','모른다고 적은 범위가 지금 값에 없음'),
  ('K266e','노선 기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
  ('K267','운행 계통 ID나 판이 잠금·정의와 다름'),
  ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
@@ -627,15 +797,17 @@ TITLES=collections.OrderedDict([
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
  ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),('K273i','애칭을 검색어로만 둔 노선에 2나를 물어본 결과(through)나 정식 이름의 계통이 없음'),
  ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
+ ('K277a','회사의 노선 목록 행이 없거나 비었거나 쓰이지 않음(data/overrides/operator_lists.json)'),('K277b','회사 목록의 항목이 노선·계통·검색어도 아니고 까닭도 없음'),('K277c','회사 목록에 없는 노선인데 까닭이 없음'),('K277d','회사 목록의 항목이 그 이름의 노선·계통보다 멀리 감'),
+ ('K278','번호 계통의 도시에서 열린 선로를 어느 계통의 판도 덮지 않음(기준선 tools/dev/audit_warn_baseline.json이 행으로 견줌)'),
  ('K276','노선 전체의 기호 행이 근거 없이 가지까지 덮음(가지의 구간 행이나 같은 기호라는 근거가 필요)'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
 ])
-WARN={'K265d'};INFO={'K260i'}
+WARN={'K265d','K278'};INFO={'K260i'}
 def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_mark.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));used=set();out=[]
+    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

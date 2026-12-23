@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # tools/audit_services.py 단위 시험. 완성된 DB와 정의의 사본(메모리)을 규칙마다 하나씩 망가뜨려 그 감사가 그 계통을 거는지 본다.
 #   python3 -I tools/test_audit_services.py      (tools/all.sh가 test_check_ids 뒤에 부른다)
-import copy,json,os,sqlite3,sys,unittest
+import copy,json,os,re,sqlite3,sys,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import audit_services as A
 from common import open_ro
@@ -11,7 +11,7 @@ def ovr(f):
     with open(os.path.join(A.ROOT,'data','overrides',f),encoding='utf-8') as h:return json.load(h)
 def mem(name):
     out=sqlite3.connect(':memory:');src=open_ro(os.path.join(B,name));src.backup(out);src.close();return out
-FILES=('services.json','line_mark.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json','service_aliases.json')
+FILES=('services.json','line_mark.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json','service_aliases.json','operator_lists.json')
 class Audit(unittest.TestCase):
     @classmethod
     def setUpClass(c):
@@ -135,6 +135,39 @@ class Audit(unittest.TestCase):
             s.assertEqual(tram_form(dict(ja=ja,ko=ko,en=en)),[],ja)
         s.hit('K265g','s_kagoshima_1',edit=lambda o,_:s.row(o,'s_kagoshima_1').update(ko='가고시마 시영 전차 제1계통'))
         s.hit('K265g','s_kumamoto_a',edit=lambda o,_:s.row(o,'s_kumamoto_a').update(en='Kumamoto City Tram A Route'))
+        # 끝 괄호가 2자 이상이어도 끝말을 본다(伊予鉄道1号線（環状線）). 한 언어에만 괄호가 있어도 건다
+        s.hit('K265g','s_iyotetsu_1',edit=lambda o,_:s.row(o,'s_iyotetsu_1').update(en='Iyotetsu Route 1 (Loop Line)'))
+        s.assertEqual([l for l,_ in tram_form(dict(ja='伊予鉄道1号線（環状線）',ko='이요 철도 1호선',en='Iyotetsu Line 1 (Loop Line)'))],['ko'])
+    def test_earlier_path(s):
+        def cut(o,_):
+            for e in s.row(o,i)['editions']:e['why']=e['why'].replace(A.EARLIER,'')
+        i=next(x['id'] for x in s.o0['services.json'] if A.EARLIER in (x['editions'][0].get('why') or ''));s.hit('K261h',i,edit=cut)
+    def test_same_edition_twice(s):
+        i=s.many;q=[]
+        for t,c in (('service_part','seq,route_id,from_node,to_node'),('service_stop','seq,node_id')):
+            q+=[(f'delete from {t} where service_id=? and edition=1',i),(f'insert into {t}(service_id,edition,{c}) select service_id,1,{c} from {t} where service_id=? and edition=0',i)]
+        s.hit('K261i',i,sql=q)
+    def test_reason_text(s):
+        x=next(x for x in s.o0['services.json'] for e in x['editions'] if re.search(r'시작 \d{4}-\d\d-\d\d:',e.get('why') or ''));i=x['id']
+        def day(o,_):
+            for e in s.row(o,i)['editions']:e['why']=re.sub(r'시작 \d{4}-\d\d-\d\d:','시작 1901-01-01:',e['why'])
+        s.hit('K266g',i,edit=day)
+        s.hit('K266h',i,edit=lambda o,_:s.row(o,i).setdefault('_unverified',[]).append('시작일 [1901-01-01..1902-01-01]'))
+    def test_operator_lists(s):
+        # 회사의 노선 목록: 행이 빠진 회사, 풀리지 않는 항목, 목록에 없는 노선, 계통보다 멀리 가는 항목, 쓰이지 않는 까닭
+        def at(o,i):return next(x for x in o['operator_lists.json']['rows'] if x['operator']==i)
+        s.hit('K277a','o_jr_east',edit=lambda o,_:o['operator_lists.json']['rows'].remove(at(o,'o_jr_east')))
+        s.hit('K277a','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['why'].update({'없는線':'시험'}))
+        s.hit('K277a','o_tokyo_metro',edit=lambda o,_:at(o,'o_tokyo_metro')['lists'][0].update(copied='2026-01-01'))
+        s.hit('K277b','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['lists'][0]['items'].append('없는線'))
+        s.hit('K277b','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['why'].pop('総武線'))
+        s.hit('K277c','o_jr_east',edit=lambda o,_:at(o,'o_jr_east')['off'].pop('l_akabane_line'))
+        s.hit('K277d','o_jr_west',edit=lambda o,_:at(o,'o_jr_west')['lists'][0]['items'].append('可部線(あき亀山～尾道)'))
+    def test_uncovered(s):
+        # 번호 계통 하나를 지우면 그 계통만 지나던 선로가 빈 기간으로 나온다
+        n=len(s.run_()['K278'])
+        def gone(o,lock):o['services.json'][:]=[x for x in o['services.json'] if x['id']!='s_toden_6'];lock.remove('s_toden_6')
+        s.assertGreater(len(s.run_(edit=gone)['K278']),n)
     def test_ask_again(s):
         # 정식 이름의 계통을 지우고 애칭만 검색어로 남기면 2나를 다시 묻는다. 물어본 결과를 적은 노선은 묻지 않는다
         def gone(o,lock):o['services.json'][:]=[x for x in o['services.json'] if x['id']!='s_aterazawa_yamagata_aterazawa'];lock.remove('s_aterazawa_yamagata_aterazawa')
@@ -201,7 +234,7 @@ class Audit(unittest.TestCase):
         def ja(i,f):
             def g(o,_):x=s.row(o,i);x['ja']=f(x['ja'])
             return g
-        rows=[('K273a',n3,cut(n3,'read')),('K273a',n3,put(n3,'kind',[4])),('K273b',n3,put(n3,'printed','다른 노선')),('K273c',n3,cut(n3,'through')),('K273c',n3,cut(n3,'other')),('K273c',n3,ja(n3,lambda v:v.split('（')[0])),
+        rows=[('K273a',n3,cut(n3,'read')),('K273a',n3,put(n3,'kind',[4])),('K273a',n3,put(n3,'printed','어느 線')),('K273b',n3,put(n3,'printed','다른 노선')),('K273c',n3,cut(n3,'through')),('K273c',n3,cut(n3,'other')),('K273c',n3,ja(n3,lambda v:v.split('（')[0])),
               ('K273e',n3,ja(n3,lambda v:v.split('（')[0])),('K273d',n2,ja(n2,lambda v:'없는線（A–B）')),('K273e','s_takasaki',cut('s_takasaki','plain')),('K273g','s_shimanto_kuroshio',cut('s_shimanto_kuroshio','one_entry'))]
         def word(o,_):o['service_aliases.json'][s.row(o,n3)['ja']]={'service':n3}
         def lone(o,_):x=s.row(o,'s_wadamisaki');x['ja']='和田岬線';x['naming']['step']='2가'

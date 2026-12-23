@@ -20069,6 +20069,11 @@ null
 {"id": "v110-svc-n-yodo", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_yodo_kubokawa_uwajima", "text": "予土線（若井", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「予土線（若井…」 계통이 찾힘(docs/rules/service-name.md)"},
 {"id": "v110-svc-n-kosei", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kosei_kyoto", "text": "湖西線（京都–敦賀", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「湖西線（京都–敦賀…」 계통이 찾힘(docs/rules/service-name.md)"},
 {"id": "v110-svc-n-22a", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kyoto_city_tram_22a", "text": "京都市電22号系統（甲", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「京都市電22号系統（甲…」 계통이 찾힘(docs/rules/service-name.md)"},
-{"id": "v110-svc-n-22b", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kyoto_city_tram_22b", "text": "京都市電22号系統（乙", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「京都市電22号系統（乙…」 계통이 찾힘(docs/rules/service-name.md)"}
+{"id": "v110-svc-n-22b", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kyoto_city_tram_22b", "text": "京都市電22号系統（乙", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「京都市電22号系統（乙…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc2-sasaguri", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_sasaguri_hakata_keisen", "text": "篠栗線（博多", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 시각표 색인이 博多부터 篠栗線으로 실음(docs/rules/service-name.md 2나)"},
+{"id": "v110-svc2-iyo-line", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_iyotetsu_1", "text": "伊予鉄1号線", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 약칭으로도 번호 계통이 찾힘"},
+{"id": "v110-svc2-hiroden", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_hiroden_1", "text": "広電1号線", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 약칭으로도 번호 계통이 찾힘"},
+{"id": "v110-svc2-nagasaki", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_nagasaki_1", "text": "長崎電軌1号系統", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 회사 약칭으로도 번호 계통이 찾힘"},
+{"id": "v110-svc2-jk", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_keihin_tohoku", "text": "게이힌도호쿠선", "basis": "운행 계통 둘째 독립 점검(2026-12-23): 한국어 다른 표기로도 계통이 찾힘"}
 ]
 }
