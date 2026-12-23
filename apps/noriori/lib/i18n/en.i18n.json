@@ -923,7 +923,7 @@
   "transferKind": {
     "direct": "Transfer",
     "indirect": "Transfer outside gates",
-    "walk": "Walk"
+    "walk": "Walk transfer"
   },
   "journey": {
     "title": "Log several lines at once",

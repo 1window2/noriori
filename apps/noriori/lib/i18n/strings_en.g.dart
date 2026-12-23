@@ -1095,7 +1095,7 @@ class _Translations$transferKind$en implements Translations$transferKind$ko {
 	// Translations
 	@override String get direct => 'Transfer';
 	@override String get indirect => 'Transfer outside gates';
-	@override String get walk => 'Walk';
+	@override String get walk => 'Walk transfer';
 }
 
 // Path: journey
@@ -2461,7 +2461,7 @@ extension on TranslationsEn {
 			'news.latest' => ({required Object n}) => 'Latest ${n}',
 			'transferKind.direct' => 'Transfer',
 			'transferKind.indirect' => 'Transfer outside gates',
-			'transferKind.walk' => 'Walk',
+			'transferKind.walk' => 'Walk transfer',
 			'journey.title' => 'Log several lines at once',
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
