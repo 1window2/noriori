@@ -10,7 +10,7 @@ import '../../../app/theme/tokens.dart';
 import 'emblem_art.dart';
 
 // 경로 표시의 노선 기호 배지·색 칩 (docs/research/v1.1.0-route-display-design.md §5.4·§6.6, DESIGN §7.1 둘째 예외).
-// 기호는 운영사 파일 → 직접 그린 벡터 → 공통 글자 배지 차례이고, 어느 것인지는 팩의 값([LineEmblem])이 정한다 (v1.1.0-line-emblems.md).
+// 기호는 운영사 파일 → 원본의 윤곽을 옮긴 벡터 → 공통 글자 배지 차례이고, 어느 것인지는 팩의 값([LineEmblem])이 정한다 (v1.1.0-line-emblems.md).
 // 노선 색은 경로 표시(후보 띠·타일·경로 그림·상세 구간 칩·배지·찾기 줄 배지)에만 쓴다.
 
 /// 경로 중립 두 톤(라이트·다크). 색이 없는 구간을 번갈아 칠한다. 둘 다 카드와 3:1을 넘는다 (설계 §6.6).

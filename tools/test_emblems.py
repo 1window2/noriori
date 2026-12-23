@@ -50,17 +50,27 @@ class Credit(unittest.TestCase):
     def test_unknown_licence(self):
         r=copy.deepcopy(self.one('CC BY-SA'));r['credit']['licence']='CC BY-NC 4.0';self.assertTrue(self.faults(r))
     def test_same_text(self):
-        """NOTICE와 앱 글에 같은 줄이 있고, CC BY-SA를 본뜬 그림은 모든 꼴이 같은 라이선스로 적힌다"""
+        """NOTICE와 앱 글에 같은 줄이 있고, CC BY·BY-SA를 본뜬 그림은 모든 꼴이 같은 라이선스로 적힌다"""
         notice=open(E.NOTICE,encoding='utf-8').read();app=open(E.CREDITS,encoding='utf-8').read();lines=E.credit_lines(self.rows)
         self.assertGreater(len(lines),50)
         for l in lines:self.assertIn('- '+l+'\n',notice);self.assertIn(l+'\n',app)
         for r in self.rows:
             c=r.get('credit')
-            if not c or not c['licence'].startswith('CC BY-SA'):continue
+            if not c or not c['licence'].startswith('CC BY'):continue
             names={r.get('vector'),r.get('numbered')}|{v['vector'] for v in r.get('variants') or [] if 'credit' not in v}
             for n in names-{None}:
                 own=[l for l in lines if n+'.svg' in l.split(': based on ')[0].split(', ')]
                 self.assertEqual(len(own),1,n);self.assertTrue(own[0].endswith(f'This drawing: {c["licence"]}.'),n)
+    def test_origin(self):
+        """만든 방법의 수가 NOTICE·앱 글·문서에서 같고, 기호의 꼴에 Apache-2.0을 붙인 줄이 없다"""
+        n={k:sum(E.made(r)==k for r in self.rows) for k,_ in E.MADE};self.assertEqual(sum(n.values()),len(self.rows))
+        text=E.origin(self.rows)
+        for p in (E.NOTICE,E.CREDITS):
+            t=open(p,encoding='utf-8').read();self.assertIn(text,t);self.assertIn(E.LICENCE,t);self.assertNotIn('This drawing: Apache',t)
+        doc=open(os.path.join(E.ROOT,'docs','research','v1.1.0-line-emblems.md'),encoding='utf-8').read()
+        cells=[int(x) for x in re.findall(r'^\| (?:공식 벡터|공식 래스터|역명판 사진|공개 그림)[^|]*\| (\d+) \|',doc,re.M)]
+        self.assertEqual(cells,[n[k] for k in ('vector','raster','photo','commons')])
+        r=copy.deepcopy(self.rows[0]);r['src']='출처를 말하지 않는 글';self.assertTrue([w for i,w in E.problems([r],self.pol,self.svgs) if '윤곽의 출처' in w])
     def test_supplied_files(self):
         """운영사 파일을 실으면 그 문장과 경로 줄이 생기고, 없으면 없다"""
         base=open(E.NOTICE,encoding='utf-8').read();bare=[{k:v for k,v in r.items() if k!='official'} for r in self.rows]

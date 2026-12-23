@@ -3,9 +3,9 @@
 # 원본은 data/overrides/emblems.json(기호마다 한 행)과 앱 자산 폴더 apps/noriori/assets/emblems/다.
 #   official/<운영사>/<기호>.jpg   운영사가 내주는 파일. 바이트를 바꾸지 않는다(sha256이 행의 값과 같아야 한다). JPG에는 투명이 없으므로 행의 circle
 #                                  [가운데 x, 가운데 y, 반지름](파일의 화소)대로 앱이 그릴 때 기호의 바깥 원으로 오린다
-#   vector/<운영사>/<기호>.svg     직접 그린 벡터(기호의 윤곽 밖에는 아무것도 그리지 않는다. 흰색이 바깥과 맞닿으면 그 출처를 행의 edge에 적는다). 앱에는 아래 한 파일로 묶어 넣는다. 쓰지 않는 것도 남긴다
+#   vector/<운영사>/<기호>.svg     원본의 윤곽을 옮긴 벡터(만든 방법은 emblem 문서 2.2. 기호의 윤곽 밖에는 아무것도 그리지 않는다. 흰색이 바깥과 맞닿으면 그 출처를 행의 edge에 적는다). 앱에는 아래 한 파일로 묶어 넣는다. 쓰지 않는 것도 남긴다
 #   vectors.bin                    vector/의 모든 그림을 묶은 이진 파일(이 도구가 쓴다. 앱이 읽는 것은 이것뿐이다)
-#   credits.txt                    사진·그림에서 잰 벡터의 만든이·라이선스·출처·바꾼 점(앱 「오픈소스 라이선스」와 NOTICE. 이 도구가 쓴다)
+#   credits.txt                    벡터를 만든 방법과 수, 사진·공개 그림의 만든이·라이선스·출처·바꾼 점(앱 「오픈소스 라이선스」와 NOTICE. 이 도구가 쓴다)
 # 보이는 갈래(show): official 운영사 파일 → vector 벡터 → common_badge 공통 글자 배지. 기호마다 행의 show 한 칸으로 바꾸고,
 # 운영사 통째로는 data/overrides/badge_policy.json의 emblem(그 운영사에서 허용하는 가장 높은 갈래)으로 낮춘다. 코드는 고치지 않는다.
 #   python3 -I tools/emblems.py --check   생성 파일 3개가 원본과 같은지, 행·파일이 규칙에 맞는지 본다(다르면 실패)
@@ -310,6 +310,11 @@ def uncredited(r):
         if not (isinstance(only,str) and only.strip()):bad.append('evidence_only는 본뜨지 않고 확인에만 썼다는 까닭 글(credit이 아님)')
         elif not bare:bad.append('credit이 필요한 남의 그림을 들지 않는데 evidence_only가 있음')
     return bad if only else bad+[n+'근거가 남의 사진·그림을 드는데 만든이 표기(credit)도 확인에만 썼다는 표시(evidence_only)도 없음' for n in bare]
+# 윤곽을 어디서 옮겼는가: 행의 근거 글이 시작하는 말. 갈래마다의 수를 NOTICE와 앱의 글에 적는다
+MADE=(('vector',('공식 벡터',)),('raster',('공식 그림(래스터)','공식 보도자료 그림')),('photo',('역명표 사진','꼴은 ')),('commons',('Wikimedia Commons 그림',)))
+def made(r):
+    """vector 공식 벡터의 윤곽 좌표, raster 공식 래스터 그림, photo 역명판 사진, commons 공개 그림. 모르면 None"""
+    return next((k for k,v in MADE if str(r.get('src') or '').startswith(v)),None)
 def problems(rows,pol,svgs=None):
     """행·파일의 문제 [(기호 ID, 까닭)]. 컴파일·감사·--check가 모두 이것을 본다. 하나라도 있으면 빌드가 멈춘다"""
     bad=[];seen=set();used={}
@@ -340,6 +345,7 @@ def problems(rows,pol,svgs=None):
         if set(r)-KEYS:bad.append((i,f'모르는 칸 {sorted(set(r)-KEYS)}'))
         if r.get('show') not in SHOW:bad.append((i,f'show {r.get("show")}'));continue
         if not (isinstance(r.get('src'),str) and r['src'].strip()):bad.append((i,'근거(src) 없음'))
+        elif not made(r):bad.append((i,'근거(src)가 윤곽의 출처(MADE의 말)로 시작하지 않음'))
         if not r.get('code') or not r.get('operator'):bad.append((i,'code나 operator 없음'));continue
         if r.get('confidence') not in CONFIDENCE:bad.append((i,f'confidence {r.get("confidence")}'))
         if 'edge' in r and not (isinstance(r['edge'],str) and r['edge'].strip()):bad.append((i,'edge는 흰 바깥의 출처 글'))
@@ -417,21 +423,31 @@ def _credited(rows):
                 if n not in g:g.append(n)
     return [(dict(zip(CREDIT,k)),sorted(v)) for k,v in by.items()]
 def credit_lines(rows):
-    """자료 하나에 한 줄. NOTICE와 앱 라이선스 화면이 같은 글을 쓴다. CC BY-SA를 본뜬 그림은 같은 라이선스로만 준다"""
+    """자료 하나에 한 줄. NOTICE와 앱 라이선스 화면이 같은 글을 쓴다. CC BY·BY-SA 자료를 본뜬 그림은 그 라이선스 그대로다"""
     out=[]
     for c,names in _credited(rows):
-        own=c['licence'] if c['licence'].startswith('CC BY-SA') else 'Apache-2.0'
+        own=f' This drawing: {c["licence"]}.' if c['licence'].startswith('CC BY') else ''
         url=f' ({c["licence_url"]})' if c['licence_url'] else ''
-        out.append(f'{", ".join(n+".svg" for n in names)}: based on "{c["title"]}" by {c["author"]}, {c["licence"]}{url}, {c["page"]}. Changes: {c["changes"]}. This drawing: {own}.')
+        out.append(f'{", ".join(n+".svg" for n in names)}: based on "{c["title"]}" by {c["author"]}, {c["licence"]}{url}, {c["page"]}. Changes: {c["changes"]}.{own}')
     return out
-TRADEMARK=('Line symbols and line codes belong to their respective railway operators. They are used only to identify the lines.\n'
+TRADEMARK=('Line symbols, their shapes and line codes belong to their respective railway operators. They are used only to identify the lines.\n'
            'This app is not affiliated with, sponsored by, or endorsed by any operator.')
-LICENCE='Vector drawings: Apache-2.0, except those listed below as based on CC BY-SA pictures, which are licensed only under the listed licence. No licence is given for the symbols themselves, which belong to their owners.'
+LICENCE=('No licence for the symbols or their shapes is given here. The Apache License 2.0 covers only what this project added: the file structure, the layout and the code. '
+         'Drawings based on CC BY or CC BY-SA pictures stay under the licence listed for each of them.')
+def origin(rows):
+    """벡터를 만든 방법(영어). 수는 행에서 센다. 자세한 설명은 docs/research/v1.1.0-line-emblems.md 2.2 한 곳에 있다"""
+    n=collections.Counter(made(r) for r in rows)
+    return (f'The vector drawings of the {len(rows)} symbols are not original designs. Their outlines come from: '
+            f'vector files published by railway operators, {n["vector"]} symbols (the outline coordinates were measured in the file and written into SVG files of this project); '
+            f'raster pictures published by the operators, {n["raster"]} symbols (redrawn); photographs of station signs, {n["photo"]} symbols (redrawn, credited below); '
+            f'pictures on Wikimedia Commons, {n["commons"]} symbols (redrawn, credited below). '
+            'Versions without a station number, or with the number 01, were laid out by this project from those outlines.'
+            +('' if supplied(rows) else ' No file supplied by an operator is included as it is.'))
 SUPPLIED='Tokyo Metro line symbols are the files supplied by Tokyo Metro, unchanged. The app draws the circle of the symbol only, without the square ground of the picture.'
 def supplied(rows):return any(r.get('official') for r in rows)
 def credits(rows):
     """앱의 라이선스 화면에 싣는 글(영어). 원 자료 이름과 만든이는 원문 그대로"""
-    out=[TRADEMARK,'']+([SUPPLIED,''] if supplied(rows) else [])+[LICENCE,'','File names are those in apps/noriori/assets/emblems/vector/ of the source repository.','']
+    out=[TRADEMARK,'']+([SUPPLIED,''] if supplied(rows) else [])+[origin(rows),'',LICENCE,'','File names are those in apps/noriori/assets/emblems/vector/ of the source repository.','']
     for l in credit_lines(rows):out+=[l,'']
     return '\n'.join(out).rstrip()+'\n'
 MARK=('<!-- line symbol credits: generated by tools/emblems.py -->','<!-- end of line symbol credits -->')
@@ -442,7 +458,7 @@ def notice(text,rows):
     a,b=MARK;text=text.replace(OFFICIAL_ROW,'')
     if text.count(a)!=1 or text.count(b)!=1 or text.count(PATH_ROW)!=1:raise SystemExit('emblems: NOTICE에 표식이나 경로 줄이 없습니다')
     if supplied(rows):text=text.replace(PATH_ROW,OFFICIAL_ROW+PATH_ROW)
-    body='\n'.join('- '+l for l in credit_lines(rows))
+    body='\n'.join([TRADEMARK,origin(rows),LICENCE,'Pictures by other people used for the drawings:']+['- '+l for l in credit_lines(rows)])
     return text[:text.index(a)+len(a)]+'\n'+body+'\n'+text[text.index(b):]
 def outputs(rows):
     return {BIN:pack_vectors(shipped(rows,policy(),vectors())),CREDITS:credits(rows).encode(),NOTICE:notice(open(NOTICE,encoding='utf-8').read(),rows).encode()}
