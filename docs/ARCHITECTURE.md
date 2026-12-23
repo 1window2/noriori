@@ -1,6 +1,6 @@
 # noriori 아키텍처 v0.13
 
-> 작성일: 2026-11-01 · 갱신: 2026-12-23. 데이터의 지금 상태는 [db-status.md](db-status.md)에 있습니다. 기능과 규칙은 [DESIGN.md](DESIGN.md), 구조와 저장 스키마는 이 문서가 기준입니다. 같은 내용을 두 곳에 쓰지 않습니다. 이 문서에서 `DESIGN §x`가 아닌 `§x`는 이 문서의 절입니다(표의 「DESIGN 근거」 칸은 DESIGN의 절). 구현 판정은 감사·회귀 대조·시험이 합니다(2026-11-05까지의 추적표 spec-trace는 git 기록에 있음). 회차 색인과 결정 경위는 [research/README.md](research/README.md)에 있습니다. 변경 이력은 git 기록에 있습니다
+> 작성일: 2026-11-01 · 갱신: 2026-12-24. 데이터의 지금 상태는 [db-status.md](db-status.md)에 있습니다. 기능과 규칙은 [DESIGN.md](DESIGN.md), 구조와 저장 스키마는 이 문서가 기준입니다. 같은 내용을 두 곳에 쓰지 않습니다. 이 문서에서 `DESIGN §x`가 아닌 `§x`는 이 문서의 절입니다(표의 「DESIGN 근거」 칸은 DESIGN의 절). 구현 판정은 감사·회귀 대조·시험이 합니다(2026-11-05까지의 추적표 spec-trace는 git 기록에 있음). 회차 색인과 결정 경위는 [research/README.md](research/README.md)에 있습니다. 변경 이력은 git 기록에 있습니다
 
 ## 0. 요약
 
@@ -189,12 +189,13 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 
 | 레이어 | 출처 | 비고 |
 |---|---|---|
-| 기본 배경 (일본 윤곽, 도도부현 경계, 가림막, 주변국 땅) | 데이터 팩의 `base.pmtiles` | `tools/gen_base.sh`가 国土数値情報 N03에서 만듦. 주변국 땅(`foreign`)은 Natural Earth 10m와 N03에서 뺀 섬으로 `tools/gen_base_foreign.py`가 만듦 (DESIGN §7.2) |
-| 산 음영 (지형 지도) | AWS Open Data Terrain Tiles | 지형 지도를 고를 때만 받음. 없으면 음영만 빠짐 (DESIGN §7.2) |
+| 기본 배경 (일본 땅, 도도부현 경계, 가림막, 주변국 땅) | 데이터 팩의 `base.pmtiles` | `tools/gen_base.sh`가 国土数値情報 N03에서 만듦. 주변국 땅(`foreign`)은 Natural Earth 10m와 N03에서 뺀 섬으로 `tools/gen_base_foreign.py`가 만듦 (DESIGN §7.2) |
+| 산 음영·고도 색 (지형 지도) | AWS Open Data Terrain Tiles | 지형 지도를 고를 때만 받음. 없으면 음영과 고도 색만 빠짐 (DESIGN §7.2) |
+| 저배율 바다가 덮는 작은 섬 (지형 지도) | 앱의 `relief_islets.g.dart` | `tools/gen_relief_islets.py`가 `data/base/land.geojson`에서 만듦 (DESIGN §7.2 「바다」) |
 | 주변국 육상 국경선·국명 자리 | 앱의 `foreign_borders.g.dart` | `tools/gen_foreign_borders.py`가 `data/base/foreign_border.geojson`(Natural Earth 10m 국경선)에서 만듦. 국명은 앱 번역 `countryNames` |
 | 지명 (일반·지형 지도) | 앱의 `place_labels.g.dart` | `tools/gen_place_labels.py`가 `data/base/pref.geojson`과 `places.csv`에서 만듦. 온라인 배경의 지명은 쓰지 않음 |
-| 온라인 배경 | OpenFreeMap | 내장 배경 위에 호수와 강을 더하고, 일반·지형 지도면 도로·건물·숲·강줄기도 더함. 없어도 지도가 보여야 함. 내장 배경이 없을 때의 대역이 아님: 육지와 경계는 내장 배경에서만 오고(영토 표시), 내장 배경이 없으면 빈 바탕에 선로만 그림 |
-| 선로(`edge`), 역(`station`), 표식(`marker`) | `rail.pmtiles` | 판별 파일. `edge` 레이어는 N02 2020·2024판(CC BY 4.0), N02 2005·2008·2015판(商用可), N05 2024판(非商用)을 구간마다 하나씩 씀. 조건은 출처별 파일에 있음 (§4.0) |
+| 온라인 배경 | OpenFreeMap | 내장 배경 위에 호수와 강을 더하고, 일반·지형 지도면 도로·건물·도로 번호를, 지형 지도면 숲·강줄기도 더함. 없어도 지도가 보여야 함. 내장 배경이 없을 때의 대역이 아님: 육지와 경계는 내장 배경에서만 오고(영토 표시), 내장 배경이 없으면 빈 바탕에 선로만 그림 |
+| 선로(`edge`), 역(`station`), 표식(`marker`) | `rail.pmtiles` | 판별 파일. `edge` 레이어는 국토지리원 RailCL(PDL 1.0, 현행 대부분), N02 2020·2024판(CC BY 4.0), N02 2005·2008·2015판(商用可), N05 2024판(非商用), 손으로 확인한 선형을 구간마다 하나씩 씀. 조건은 출처별 파일에 있음 (§4.0) |
 | OSM 선로와 그 선에 맞춘 역 점 (ODbL) | `rail-osm.pmtiles` | N02에 없어 OSM으로 그린 edge. 현행 일부도 여기에만 있음. 형식상 선택 파일이지만 배포하는 모든 팩에 넣음. 라이선스 때문에 파일만 분리. 같은 edge 번호 `n`을 씀 |
 | 탑승 표시 | 필터 식 (아래) | 저장할 때 `ride_edge`에서 갱신 |
 | 위치 미확인 표식 | 빌드가 만든 `map_marker` 행 | 선이 없는 폐지 구간에만 (DESIGN §7.3). 수는 `docs/db-status.md` |
@@ -213,7 +214,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 **역 표시**
 - 지도 점은 **역 묶음 단위**입니다 (DESIGN §2.8 B). 역 점은 현행이든 폐선이든 같은 규칙으로 선 위에 둡니다. OSM 선 위에 놓인 점은 `rail-osm.pmtiles`에만 넣습니다. 타일의 역 피처에 묶음 번호 `g`, 폐역 여부, 시작·끝 연도, `ko`·`ja`·`en` 이름을 넣습니다.
 - 3상태(미방문, 통과, 발로 밟음)는 core의 `stationMarks`가 묶음별로 계산하고 지도는 선과 같은 방식으로 칠합니다.
-- 글자는 `['get', lang]`로 고릅니다. 역 이름에 쓰는 글자의 글리프만 추려 앱에 넣습니다 (`tools/gen_glyphs.py`, 1,941자 1.5MB). 지도 엔진은 한글도 글리프 파일을 요청하고, 범위 파일 하나가 없으면 그 타일의 이름을 통째로 그리지 않습니다. 그래서 쓰는 범위는 전부 만듭니다.
+- 글자는 `['get', lang]`로 고릅니다. 역 이름에 쓰는 글자의 글리프만 추려 앱에 넣습니다 (`tools/gen_glyphs.py`, 2,154자 1.7MB). 지도 엔진은 한글도 글리프 파일을 요청하고, 범위 파일 하나가 없으면 그 타일의 이름을 통째로 그리지 않습니다. 그래서 쓰는 범위는 전부 만듭니다.
 
 **위치 미확인 표식**(DESIGN §7.3)의 기준 역과 방향은 빌드가 `(anchor_node, bearing)`로 만듭니다. 앱이 계산하지 않습니다.
 
@@ -477,11 +478,11 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 | 규칙 | 내용 |
 |---|---|
-| 원본 폴더 | 출처마다 `data/imports/<출처>/` (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). git에 넣지 않습니다. 판, 받은 날, 해시는 `data/sources.lock`. 공개 ID 표는 원천이 아니라 추적 파일 `data/ids/id_map.json` |
+| 원본 폴더 | 출처마다 `data/imports/<출처>/` (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `gsi`, `naturalearth`, `glyphs`). git에 넣지 않습니다. 판, 받은 날, 해시는 `data/sources.lock`. 공개 ID 표는 원천이 아니라 추적 파일 `data/ids/id_map.json` |
 | 값의 출처 | `data/source`의 값마다 `source` 태그를 둡니다 (예: km `noritsubushi`, 좌표 `station_database`·`n02`·`n05`·`wikidata`·`hand`). 이름의 `source`는 근거이고, 나무위키 제목이 있으면 규칙과 같아도 `namuwiki` |
 | 선형 | 출처별 파일 `data/source/geometry/gsi.yaml`(국토지리원 RailCL, PDL 1.0), `n02.yaml`(N02 2020·2024판, CC BY 4.0), `n02_legacy.yaml`(2005·2008·2015판, 商用可), `n05.yaml`(N05 2024판, 非商用), `osm.yaml`(ODbL 1.0). 조건은 `geometry/LICENSE.md` |
 | 선형 고르기 | edge마다 하나. 현행은 RailCL이 먼저이고 대응이 맞지 않은 칸만 N02 → OSM (2026-12-14). 폐선은 N02 최신 판부터 → OSM → N05. 폐선의 OSM 경로는 N05와 대조해 받아들이고(`overrides/closed_geometry.json`), 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어지면 N05 (`data/README.md`) |
-| 배포 | N02와 N05는 `rail.pmtiles`의 `edge` 레이어에 함께 둡니다. OSM은 `rail-osm.pmtiles`에만 둡니다. `master.sqlite`, `names.sqlite`, 역의 원래 좌표에는 OSM 값을 넣지 않습니다 |
+| 배포 | RailCL, N02, N05, 손으로 확인한 선형은 `rail.pmtiles`의 `edge` 레이어에 함께 둡니다. OSM은 `rail-osm.pmtiles`에만 둡니다. `master.sqlite`, `names.sqlite`, 역의 원래 좌표에는 OSM 값을 넣지 않습니다 |
 | 출처 표시 | 앱의 데이터 출처 화면(`/settings/sources`)과 `data/NOTICE.md`에 출처와 파일별 조건 |
 | 끄기 | 출처 목록 하나에서 출처를 끄고 다시 빌드할 수 있어야 합니다. 빠진 값은 다음 출처로 채우고, 없으면 DESIGN §4.1 등급 하향 규칙을 따릅니다 (선형이 없으면 표식, 폐선의 역 목록·순서·km가 확정되지 않으면 열람 전용, 현행 노선은 열람 전용으로 내리지 않고 CI 실패). 출처 목록은 `data/sources.json`이고 `tools/lib.py`의 `source_on()`으로 읽습니다. 필수 출처를 끄면 빌드가 멈추고, 꺼진 출처의 값이 남으면 `verify.py`가 실패합니다 |
 
@@ -559,7 +560,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 최소 앱 빌드: `manifest.json`과 `pack_meta`의 `min_app_build`(지금 13, `tools/schema.py` `MIN_APP_BUILD`). 앱 빌드가 이보다 낮으면 그 팩을 고르지 않고(`choosePack`), 붙인 뒤의 계약 검사도 같은 값을 다시 봅니다.
 - 불변식의 Dart판: `packages/noriori_store/test/invariants_real_test.dart`가 실제 팩과 앱의 코드(`RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`)로 도달성(저장 흐름, 그날 날짜), 그날 서는 역과 이름, 기간 km(팩의 `edge_km_period` 행과 대조), 계통을 넘는 펼치기와 이설 구간의 답을 봅니다. 빌드의 `tools/invariants.py`는 파이썬으로 다시 짠 길(appsim)이라 앱 코드의 회귀를 보지 못합니다.
 - appsim과 앱의 규칙 짝(10회차 사용자 결정 6): 앱에만 있던 규칙 셋을 `tools/appsim.py`에 옮겼습니다. ① 계통을 넘는 펼치기(`expand_routes`·`expand_cross` ↔ `RouteResolver.acrossRoutes`·`_expandCross`): 날짜 모름은 지금 있는 칸(끝나지 않은 수명 행)으로 먼저 찾고 없을 때만 모든 시대의 칸, 그날 길이 없을 때(`no-path-on-date`)만 날짜 모름으로 내림 ② 그날 이름(`App.name` ↔ `pickNameRow`): 기간 행은 시작의 가장 이른 날부터 `name_end_day`(↔ `nameEndDay`) 전날까지, 같은 단계는 먼저 시작한 행, 날짜 모름에서는 끝나지 않은 노선 고유 기간 행만 ③ 계절 운행(`off_season_on` ↔ `Network.offSeasonOn`): 비시즌 행이 만들어진 범위(기준 시점 해의 다음 해 말) 뒤는 보통 운행 달. 대조표(`tools/core_fixture.py`)는 거리를 그날 km(`edge_km_period`, 앱 `Network._meters`와 같은 고르기)로 적고, `core_parity_test.dart`가 기간 km를 켠 선로망으로 견줍니다.
-- 개업 사건의 사업자(10회차 결정 3-8a): 노선 단위 규칙(뒤에 오는 가장 이른 이관의 `from`)을 첫 어림으로 두고, 사건 재생 중 개업이 연 칸을 처음 넘기는 이관을 만나면 그 `from`으로 소급합니다(`tools/compile.py` `_retro_open`, 빌드 경고 `open_operator_retro`). 구간만 넘긴 이관(大阪メトロ中央線·南港ポートタウン線 2005, 北総線 1988)을 위해 두던 손 행 9개를 지웠습니다(`docs/research/removed-override-rows.md` 10회차 W5).
+- 개업 사건의 사업자(10회차 결정 3-8a): 노선 단위 규칙(뒤에 오는 가장 이른 이관의 `from`)을 첫 어림으로 두고, 사건 재생 중 개업이 연 칸을 처음 넘기는 이관을 만나면 그 `from`으로 소급합니다(`tools/compile/c1_overrides.py` `_retro_open`, 빌드 경고 `open_operator_retro`). 구간만 넘긴 이관(大阪メトロ中央線·南港ポートタウン線 2005, 北総線 1988)을 위해 두던 손 행 9개를 지웠습니다(`docs/research/removed-override-rows.md` 10회차 W5).
 - 불통은 보정 쪽에서는 불통 기간 표(`data/overrides/suspended.json`, ID 열쇠) 하나입니다(10회차 결정 3-8b). `official_lines.json` `susp`·`n05_fix.json` `suspend`의 69행을 옮겼고(`docs/research/audit10-w5-suspension-rows.md`), 생성기는 원천 표(노리츠부시) 노선 행의 불통만 사건으로 냅니다. 감사 I075는 표의 모든 행이 선로 수명에 들어갔는지 봅니다.
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
@@ -602,7 +603,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 **건수 기준선** (`tools/baseline.py`, `tools/dev/audit_warn_baseline.json`). K265d(운행 계통의 확인 못 한 표시)는 건수와 함께 행(계통 ID와 종류: 이름·색·기호·날·그 밖)도 적어, 하나를 풀고 다른 하나가 생겨도 드러납니다. K278(번호 계통이 덮지 않는 선로의 기간)도 행으로 견줍니다. 「지금은 받아들인 건수」를 갈래 셋으로 적어 두고 어느 항목이든 늘면 엄격 빌드가 멈춥니다: `audit_db` 경고, `audit_ext` 경고·보고(로컬 원자료가 있을 때), `verify` 어긋남 수(현행 역 이름 차이, 위키 km 어긋난 쌍 등 10항목. 원천이 없는 체크아웃은 잴 수 있는 것만). 늘어난 것이 맞는 변화면 까닭을 확인하고 `NORIORI_AUDIT_REBASE=1`로 그 도구를 돌려 그 갈래만 다시 적습니다. 감사 항목의 열쇠는 제목 머리의 짧은 번호(`K01a`, `X43b`, `I036`, `E12`)이고 회귀 사례의 `checks`와 기준선이 이 번호를 씁니다. 번호는 `audit_db.py`와 `audit_ext.py`를 통틀어 하나입니다.
 
-**변이 시험** (`python3 -I tools/mutate_dart.py`). 규칙 91개를 하나씩 깨뜨려 core·store 시험이 실패하는지 봅니다. 규칙마다 시험 전체를 돌려 약 20분이 걸리므로 CI에는 원본 문자열 대조(`--check`)만 넣고 본 실행은 로컬에서 합니다. 고치지 않은 코드에서 시험이 실패하면 돌지 않습니다.
+**변이 시험** (`python3 -I tools/mutate_dart.py`). 규칙 243개를 하나씩 깨뜨려 core·store 시험이 실패하는지 봅니다(지금 수는 `--check`가 알림). 규칙마다 시험 전체를 돌려 오래 걸리므로(91개이던 때 약 20분) CI에는 원본 문자열 대조(`--check`)만 넣고 본 실행은 로컬에서 합니다. 고치지 않은 코드에서 시험이 실패하면 돌지 않습니다.
 
 **판 릴리스 절차** (로컬. 앱 릴리스는 태그를 올리면 `Release`가 IPA·정식 서명 APK·데이터 팩·매니페스트 서명·소스를 올립니다)
 1. 내용이 바뀌면 `data/overrides/as_of.json`의 `edition`을 올립니다 (§4.5). 태그 때 `Release`가 직전 태그와 비교해 다시 확인합니다.
@@ -627,7 +628,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | `min_app_build` | 정수. 이 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호. 앱 빌드가 이보다 낮으면 그 팩을 쓰지 않습니다 (`pack_meta`에도 같은 값) |
 | `files` | 파일마다 `sha256`, `size` |
 | 필수 파일 | `master.sqlite`(배포판은 `pack-master.sqlite`를 이 이름으로), `names.sqlite`, `rail.pmtiles`, `manifest.json` |
-| 선택 파일 | `rail-osm.pmtiles`, `base.pmtiles`, `glyph-*.pbf`. 형식상 선택이지만 배포하는 모든 팩(앱 자산, Releases)에 넣습니다. `rail-osm.pmtiles`가 빠지면 현행 5구간의 선이 사라집니다 |
+| 선택 파일 | `rail-osm.pmtiles`, `base.pmtiles`, `glyph-*.pbf`. 형식상 선택이지만 배포하는 모든 팩(앱 자산, Releases)에 넣습니다. `rail-osm.pmtiles`가 빠지면 OSM으로 그리는 구간(현행 일부와 폐선, 수는 [db-status.md](db-status.md))의 선이 사라집니다 |
 
 **앱 서명은 2026-11-03에 정했습니다.** 서명이 다른 APK로 갈아타려면 앱을 지워야 하고, 앱을 지우면 기록이 사라집니다. 앱 ID는 `app.noriori`입니다 (확정).
 - 정식 서명 키 원본은 개발자 로컬 보관소에 두고, 같은 키스토어를 GitHub Environment `release`의 비밀값(`ANDROID_KEYSTORE_B64`·`ANDROID_STORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD`)에 넣습니다(2026-12-21). `Release`의 `android` 잡은 비밀값 없이 서명 없는 APK를 만들고(`NORIORI_UNSIGNED_RELEASE=1`, Flutter가 `build/app/outputs/flutter-apk/app-release.apk`로 복사), `publish` 잡이 Gradle·Flutter 없이 `zipalign -p 4`·`apksigner sign`·`apksigner verify`만 돌려 서명합니다. CI의 `Android` 워크플로는 디버그 서명만 합니다. 로컬 `key.properties` 빌드는 수동 대안입니다.
@@ -774,7 +775,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 공개·기록 ID는 영어 이름, 내부 ID만 번호. 구별되지 않으면 `_old`, 그래도 겹치면 지역 이름 | 사용자 결정 (2026-11-03·11-04). 내부 ID는 사용자 기록에 저장하지 않음 (§4.2) | 없음 |
 | 출처는 모듈로 나누고 하나씩 끌 수 있게 | 사용자 결정 (2026-11-04). 문제 제기가 오면 그 출처만 빼고 다시 빌드 (§4.0) | 없음 |
 | N05 선형은 `rail.pmtiles`에 함께 | 사용자 결정 (2026-11-04). 별도 타일 파일로 나누지 않고, 출처별 파일(`n05.yaml`)을 빼고 다시 빌드하면 빠지게 함 | 문제 제기가 올 때 |
-| CI 워크플로는 6개(`CI`가 `Data`·`Flutter`·`Android`·`iOS`를 부르고 태그마다 `Release`), 판 릴리스 검사와 판 번호 검사는 로컬 | 사용자 결정 (2026-11-04) (§4.4) | 사용자가 정함 |
+| CI 워크플로는 6개(`CI`가 `Data`·`Flutter`·`Android`·`iOS`를 부르고 태그마다 `Release`), 판 릴리스 검사와 판 번호 검사는 로컬(판 번호는 태그 때 `Release`가 한 번 더 봄) | 사용자 결정 (2026-11-04) (§4.4) | 사용자가 정함 |
 | 쓰기 DB 하나, 원본과 캐시를 한 트랜잭션에 | 두 파일을 맞추는 절차가 통째로 없어짐 | 캐시가 파일을 지나치게 키울 때 |
 | 재계산은 시작할 때만, 한 트랜잭션 | 전체 재해석이 짧음 (§0.2). 배경 빌드와 경쟁이 없음 | 실기기에서 첫 화면이 몇 초 넘게 막힐 때 |
 | 활성 판을 저장하지 않음 | 폴더에서 계산하므로 상태가 어긋날 수 없음 | 없음 |

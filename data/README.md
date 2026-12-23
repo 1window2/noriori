@@ -73,7 +73,7 @@ python3 -I tools/status.py
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
-| `service_audit_ok.json`, `source_revisions.json` | 검사 | 운행 계통 감사(`tools/audit_services.py`, K260~K270, K272)가 걸어도 값이 맞는 행과 그 까닭, 계통·기호 근거로 쓴 위키 판(oldid)의 편집 시각. 편집 시각을 시작·끝 날짜로 쓴 행을 감사가 찾는다 |
+| `service_audit_ok.json`, `source_revisions.json` | 검사 | 운행 계통 감사(`tools/audit_services.py`, K260~K270, K272~K274, K276~K278)가 걸어도 값이 맞는 행과 그 까닭, 계통·기호 근거로 쓴 위키 판(oldid)의 편집 시각. 편집 시각을 시작·끝 날짜로 쓴 행을 감사가 찾는다 |
 | `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 펼친 행은 시드 동결 때 `source/`에 흡수됨), 읽기의 근거 기록(읽기 행이 있는 열쇠만. 읽기 행이 없어진 근거는 `docs/research/kana-evidence-archive.json`) |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
 | `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글), 곁 근거를 적을 때의 행 값 지문 `_stamps.json`, 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
@@ -208,7 +208,7 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 | `hand` | 사람이 정한 값 (`overrides/`, 생성기 안의 표) |
 | `a+b` | 두 출처에 걸친 값. km의 `noritsubushi+wikipedia`는 표의 km를 위키 km 비율로 나눈 끼워 넣은 역 구간 |
 
-`geometry/n02.yaml`은 N02 2020·2024판(CC BY 4.0), `geometry/n02_legacy.yaml`은 2005·2008·2015판(商用可 조건), `geometry/n05.yaml`은 N05 2024판(国土数値情報 이용 조건, 비상업), `geometry/osm.yaml`은 OpenStreetMap(ODbL 1.0)입니다. 조건이 달라 파일을 나눴고 조건은 `geometry/LICENSE.md`에 있습니다. `osm.yaml`은 `master.sqlite`, `rail.pmtiles`에 넣지 않고 `rail-osm.pmtiles`로만 만듭니다. 역의 원래 좌표에도 쓰지 않습니다. 이 선에 맞춘 역 점은 `rail-osm.pmtiles`에만 있습니다.
+`geometry/gsi.yaml`은 국토지리원 최적화 벡터 타일의 철도 중심선 RailCL(PDL 1.0. 현행 구간 대부분과 선로가 남은 폐선 구간), `geometry/n02.yaml`은 N02 2020·2024판(CC BY 4.0), `geometry/n02_legacy.yaml`은 2005·2008·2015판(商用可 조건), `geometry/n05.yaml`은 N05 2024판(国土数値情報 이용 조건, 비상업), `geometry/osm.yaml`은 OpenStreetMap(ODbL 1.0)입니다. 손으로 뽑거나 확인한 행은 `geometry/gsi_experimental.yaml`(국토지리원 벡터 타일)과 `geometry/hand.yaml`에 있습니다. 조건이 달라 파일을 나눴고 조건은 `geometry/LICENSE.md`에 있습니다. `osm.yaml`은 `master.sqlite`, `rail.pmtiles`에 넣지 않고 `rail-osm.pmtiles`로만 만듭니다. 역의 원래 좌표에도 쓰지 않습니다. 이 선에 맞춘 역 점은 `rail-osm.pmtiles`에만 있습니다.
 
 폐선 구간은 OSM 폐선 조각이 경로의 절반을 넘고 끊긴 길이가 짧아야 선형을 붙입니다. 이 규칙으로 떨어진 구간 중 `overrides/closed_geometry.json`에 있는 것은 그 원천의 경로를 받아들입니다. 이 파일은 `tools/dev/n05_closed.py`가 国土数値情報 鉄道時系列(N05)과 대조해 만듭니다. 같은 노선의 N05 선형에서 경로 점의 90% 이상이 100m 안, 가장 먼 점도 150m 안이어야 합니다. 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어진 폐선 구간은 N05 선형을 씁니다 (`geometry/n05.yaml`). 같은 이름 노선의 조각 중 폐지 직전 기간의 것만 씁니다. N05는 사업자가 바뀔 때도 기간을 끊어 지금 선로의 옛 기록이 폐선처럼 보이기 때문입니다.
 
@@ -224,7 +224,7 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 4. `overrides/node_fix.json`의 `lat`, `lon`. 원천에 좌표가 없는 신호장, 연락선 분기, 옛 역입니다. `pos_src`에 출처, `pos_note`에 근거를 적습니다. 생성기가 만들지 않고 손으로 넣은 노드(`source/nodes/zz_hand.yaml`)는 node_fix가 닿지 않으므로 같은 노드의 `source/positions/zz_hand.yaml` 행에 좌표·`quality`·`source`를 적습니다(손 판독은 `hand`). node_fix의 `"kana": null`은 다른 이름에서 가져온 틀린 읽기를 지우라는 뜻이고, 그 읽기로 만든 한국어·영어 이름도 지워 일본어 표기 그대로(`ja_as_is`)가 됩니다. node_fix의 `ko`·`en`은 손 값이라 출처가 `hand`이고, 나무위키 문서를 직접 열어 일본어 역명·읽기를 맞춘 제목이면 `ko_source: namuwiki`로 그 출처를 적습니다(DESIGN §9.2, 11회차 묶음 4).
 5. `gen_geometry.py`가 옮긴 값. 보간 좌표와 지금 서지 않는 옛 역은 N02 선로 위 km 지점으로, 역 이전(`overrides/moved.json`)의 옛 역은 이전 전 N02 판의 승강장으로 옮깁니다.
 
-공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 표는 추적 파일 `ids/id_map.json`이고, 열쇠(내부 키)는 원천 개체의 변하지 않는 열쇠입니다: 노드는 묶음 대표 열쇠(`s<station_database 번호>:<계열>`, `x<계열>:<원천 표 이름>` 등), 노선은 `<계열>|<노선 이름>`, 계통은 `<노선 열쇠>|main` 또는 `|<첫 부품 번호>`, 사업자는 `o_<회사 코드>`, 열람 전용(`archive`)은 생성기의 원천 열쇠(`a_`+해시). 읽기는 열쇠에 들지 않아 읽기를 고쳐도 ID가 바뀌지 않습니다. 지금 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 다시 주지 않습니다. 새 노선을 넣어 표에 없는 항목이 생기면 `gen_source.py`(열람 전용은 `gen_extra.py`)가 멈춥니다. 그때는 `NORIORI_SEED_FORCE=1 NORIORI_NEW_IDS=1 bash tools/all.sh`로 임시 ID를 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `ids/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 판 사이 ID 잠금은 아래 「ID 잠금과 redirect」입니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.
+공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 표는 추적 파일 `ids/id_map.json`이고, 열쇠(내부 키)는 원천 개체의 변하지 않는 열쇠입니다: 노드는 묶음 대표 열쇠(`s<station_database 번호>:<계열>`, `x<계열>:<원천 표 이름>` 등), 노선은 `<계열>|<노선 이름>`, 계통은 `<노선 열쇠>|main` 또는 `|<첫 부품 번호>`, 사업자는 `o_<회사 코드>`, 열람 전용(`archive`)은 생성기의 원천 열쇠(`a_`+해시). 읽기는 열쇠에 들지 않아 읽기를 고쳐도 ID가 바뀌지 않습니다. 지금 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 다시 주지 않습니다. 새 노선을 넣어 표에 없는 항목이 생기면 `gen_source.py`(열람 전용은 `gen_extra.py`)가 멈춥니다. 그때는 `NORIORI_SEED_FORCE=1 NORIORI_NEW_IDS=1 bash tools/all.sh`로 임시 ID를 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `ids/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 판 사이 ID 잠금은 위 「시드 동결과 ID 잠금」과 「redirect」입니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.
 
 ## About the data (English)
 
