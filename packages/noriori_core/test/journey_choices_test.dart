@@ -131,6 +131,19 @@ void main() {
     });
   });
 
+  test('저장하면 같은 기록이 되는 길은 한 후보다', () {
+    // 계통 s의 열차는 m을 지나 끝 역 c까지 갔다가 돌아 나온다. 구간은 a→m, m→z 둘뿐이라 m에서 갈아탄 길과 같게 저장된다
+    final network = _net([
+      _r('x', 'lx', ['a', 'm'], [20000]),
+      _r('y', 'ly', ['c', 'm', 'z'], [1000, 20000]),
+    ], services: [
+      _service('s', [('x', 'a', 'm'), ('y', 'm', 'c')]),
+    ]);
+    final all = choices(network, 'a', 'z', date: day).all;
+    expect([for (final choice in all) choice.journey.savedKey], ['x a m ,y m z ']);
+    expect(all.single.journey.edges, [['x_0'], ['y_1']]);
+  });
+
   group('운행계통 이음으로 가는 길이 1번이 되는 때', () {
     // 계통 s가 x·y를 한 열차로 잇는다. 이음에도 3 km를 더하는 비용으로는 k에서 갈아타는 p·q가 더 싸다
     Network network({List<int> x = const [20000], List<int> y = const [20000], List<int> change = const [19000, 19000], Map<String, String> types = const {}}) => _net([

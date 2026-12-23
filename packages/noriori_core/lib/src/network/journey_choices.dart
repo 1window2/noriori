@@ -672,7 +672,9 @@ final class _Pick {
 
   JourneyChoices choose(Journey? alt, Journey? trunk, List<Journey> found) {
     final kept = <JourneyChoice>[JourneyChoice(first, ChoiceSlot.first)];
-    bool has(Journey journey) => kept.any((choice) => choice.journey.pathKey == journey.pathKey);
+    // 지나는 칸이 같거나, 칸이 달라도 저장하면 같은 기록이 되는 길은 한 후보다
+    bool has(Journey journey) =>
+        kept.any((choice) => choice.journey.pathKey == journey.pathKey || choice.journey.savedKey == journey.savedKey);
     // 자리 보장(근소한 변형 거르기 없음): alt, 新幹線 줄기, 환승이 더 적은 길
     if (alt != null && !has(alt)) kept.add(JourneyChoice(alt, ChoiceSlot.alt));
     // 기본 후보 고르기: 줄기를 1번으로 올리면 늘 목록에 있고, 「갈림 역」 거르기에서도 빼지 않는다(화면 isolate의 기본 후보와 같아야 한다)

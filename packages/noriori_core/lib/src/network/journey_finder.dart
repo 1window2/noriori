@@ -160,6 +160,9 @@ final class Journey extends JourneyResult {
       for (final edge in i < edges.length ? edges[i] : const <String>[]) '$edge/${leg.lineId}',
   ].join(',');
 
+  /// 저장되는 구간 열(계통·두 끝·방향). 기록은 칸을 적지 않으므로 이것이 같은 두 경로는 저장하면 같은 기록이다.
+  String get savedKey => [for (final leg in legs) '${leg.routeId} ${leg.from} ${leg.to} ${leg.direction ?? ''}'].join(',');
+
   /// 같은 구간·같은 날이면 같은 경로다. 화면이 경로를 열쇠로 경계 판정을 기억한다.
   @override
   bool operator ==(Object other) {
