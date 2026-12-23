@@ -68,6 +68,8 @@ String? _foldRune(int rune) {
   var code = rune;
   // 제어 문자(NUL 등)는 이름에 없고, FTS 구 안에 들면 검색어가 끊긴다
   if (code < 0x20 || code == 0x7F) return null;
+  // 일본어 자판의 전각 숫자·로마자(「１号線」, 「ＪＲ難波」)는 반각과 같은 글자다
+  if (code >= 0xFF10 && code <= 0xFF19 || code >= 0xFF41 && code <= 0xFF5A) code -= 0xFEE0;
   if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;
   if (code == 0x3095) code = 0x304B;
   if (code == 0x3096) code = 0x3051;

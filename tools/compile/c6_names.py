@@ -699,6 +699,7 @@ def fold(t):
     for c in t.lower():
         o=ord(c)
         if o<0x20 or o==0x7F:continue  # 앱 foldSearchText와 같게 제어 문자는 뺀다
+        if 0xFF10<=o<=0xFF19 or 0xFF41<=o<=0xFF5A:o-=0xFEE0  # 전각 숫자·로마자 → 반각 (앱과 같음)
         if 0x30A1<=o<=0x30F6:o-=0x60
         if o==0x3095:o=0x304B    # ゕ → か
         elif o==0x3096:o=0x3051  # ゖ → け

@@ -107,4 +107,21 @@ void main() {
       }
     }, skip: skip);
   }
+
+  // 회사와 승객이 줄여 부르는 이름, 전각 숫자. 색인 표가 아니라 앱의 찾기로 본다(색인에 있어도 이름과 맞지 않으면 결과에서 빠진다)
+  for (final (word, kind, id) in [
+    ('広電1号線', 'service', 's_hiroden_1'),
+    ('広電１号線', 'service', 's_hiroden_1'),
+    ('伊予鉄1号線', 'service', 's_iyotetsu_1'),
+    ('松山市内線', 'service', 's_iyotetsu_1'),
+    ('長崎電軌', 'service', 's_nagasaki_1'),
+    ('都営浅草線', 'line', 'l_asakusa_line'),
+    ('函館線', 'line', 'l_hakodate_main_line'),
+    ('日豊線', 'line', 'l_nippo_main_line'),
+  ]) {
+    test('「$word」로 찾으면 $id가 나온다', () async {
+      final hits = await reader.search(word);
+      expect([for (final hit in hits) (hit.kind, hit.id)], contains((kind, id)));
+    }, skip: skip);
+  }
 }

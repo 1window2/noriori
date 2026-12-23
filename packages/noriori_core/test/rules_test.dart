@@ -65,6 +65,8 @@ void main() {
     test('가나를 히라가나로 맞추고 한 글자씩 나눈다', () {
       expect(searchQuery('シンジュク'), '"し ん じ ゅ く"');
       expect(foldSearchText('霞ヶ関'), foldSearchText('霞ケ関'));
+      expect(foldSearchText('広電１号線'), foldSearchText('広電1号線'));
+      expect(foldSearchText('ＪＲ難波'), foldSearchText('JR難波'));
       expect(searchQuery('中央・快速'), '"中 央 快 速"');
     });
 
