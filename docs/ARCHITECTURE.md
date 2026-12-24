@@ -527,7 +527,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 **시드 동결** (공개 준비 첫 단계, 12회차 Track 2 Stage 2B-1에 끝냄)
 1. ID 정리(열람 전용 해시 ID, 환승 묶음 해시 ID, `_b` 꼬리)는 2026-11-04에 끝났습니다.
-2. `gen_source.py`의 마지막 결과를 `data/source`로 확정했습니다. 이후 ID는 이 파일에 고정되고 빌드가 새로 매기지 않습니다. 무엇을 동결했는지는 `data/source/.generated.json`(`gen_stamp.py --freeze`)에 있고, `gen_stamp.py --check`가 옛 보정 층이 되살아나지 않았는지 봅니다.
+2. `gen_source.py`의 마지막 결과를 `data/source`로 확정했습니다. 이후 ID는 이 파일에 고정되고 빌드가 새로 매기지 않습니다. 무엇을 동결했는지는 `data/source/.generated.json`(`gen_stamp.py --freeze`)에 있고, `gen_stamp.py --check`가 옛 보정 층이 되살아나지 않았는지, 생성기만 읽는 보정 표가 바뀌지 않았는지 봅니다.
 3. 생성 결과를 고치던 보정 층(`data/overrides/source_patch/`의 add·replace·drop, `data/overrides/events_fix.json`의 사건 고침)을 `data/source`에 흡수했습니다. 더한 행은 모듈마다 `zz_hand.yaml`, 선형은 출처·라이선스별 파일, 행마다의 원래 파일·작업·근거는 `data/source/provenance/hand_rows.json`입니다. 사건의 손 사업자는 `hand_op`, 노선 소속 범위는 `scope_line` 칸입니다. 흡수 전후 `master.sqlite`·`names.sqlite`가 표마다 같았습니다. 컴파일 단계 보정 표(`data/overrides`의 나머지)는 그대로 컴파일이 읽습니다.
 4. `gen_source.py`는 이후 `data/candidates/seed_diff.json`에 차이만 제안합니다(덮어쓰기는 `NORIORI_SEED_FORCE=1`). `all.sh` 기본은 생성 없이 컴파일·검증입니다. `data/ids/id_map.json`은 `ids.lock`의 은퇴 목록 근거가 됩니다.
 5. `data/ids.lock`을 만들었습니다(`tools/check_ids.py --lock`, 결정적 JSON). 노드, 노선, 계통, 운행 계통, 사업자, 열람 전용 ID의 추가 전용 목록과 은퇴 목록, 지문, edge 번호 범위·버린 번호, `edge_insert`의 고정 번호(`new_edge`)입니다. 역 묶음, 환승 묶음, 내부 ID는 사용자 기록에 저장하지 않으므로 ID 목록에 넣지 않습니다.
@@ -610,7 +610,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 **생성 없이 도는 빌드가 보는 것** (10회차). CI와 로컬 CI는 원천 스냅샷이 없어 생성 단계를 돌리지 못하고 저장소의 `data/source`를 컴파일합니다. 그 틈은 지문 둘이 막습니다.
 - `data/sources.lock`: 원천 스냅샷의 sha256. `all.sh`가 생성 앞에서 `lock_sources.py --check`로 대조해, 바뀌었거나 사라졌거나 새로 생긴 스냅샷이 있으면 멈춥니다. 일부러 새로 받았으면 `python3 -I tools/lock_sources.py`로 잠금을 먼저 고쳐 적습니다. 생성 도구가 만드는 파일(`made_by`)은 달라도 알리기만 합니다.
-- `data/source/.generated.json`(`tools/gen_stamp.py`): 생성 단계 끝에 `data/source` 전 파일의 지문과 생성 입력(생성 도구와 그 도구가 불러오는 모듈, `sources.lock`, `sources.json`, `data/overrides`)의 지문을 적습니다. 시드 동결(12회차) 뒤에는 `gen_stamp.py --freeze`가 적은 동결 표식이라 지문을 견주지 않고, `--check`는 옛 보정 층(`source_patch/`·`events_fix.json`·`overrides/id_rename.json`)이 다시 생겼거나 `data/ids.lock`이 없을 때 멈춥니다.
+- `data/source/.generated.json`(`tools/gen_stamp.py`): 생성 단계 끝에 `data/source` 전 파일의 지문과 생성 입력(생성 도구와 그 도구가 불러오는 모듈, `sources.lock`, `sources.json`, `data/overrides`)의 지문을 적습니다. 시드 동결(12회차) 뒤에는 `gen_stamp.py --freeze`가 적은 동결 표식이라 지문을 견주지 않고, `--check`는 옛 보정 층(`source_patch/`·`events_fix.json`·`overrides/id_rename.json`)이 다시 생겼거나 `data/ids.lock`이 없을 때 멈춥니다. 생성기만 읽는 보정 표의 지문(`generator_only`)이 달라도 멈춥니다. 동결 뒤에는 그 표를 고쳐도 결과가 바뀌지 않기 때문이며, `data/source`와 함께 맞춘 뒤 `--seal`로 지문을 새로 적습니다.
 
 **보정 행 적용 확인** (10회차 DB-13). 컴파일 단계에서 읽는 보정 가운데 행이 가리키는 역·노선·계통이 없으면 소리 없이 넘어가던 4종은 생성 중 컴파일이 아니면 오류다: `junction_side_dead`(junction_side.json의 역·노선 쌍), `moved_dead`(moved.json의 옛·새 노드), `node_identity_dead`(node_identity.json의 노드), `extend_dead`(extend.json의 계통). 손으로 고르는 개발 도구 둘은 점검 모드가 있다: `tools/dev/platforms.py --period`(승강장 점의 N05 기간이 그 노드의 정차 기간과 안 겹치는 행, `--write`면 그 행만 같은 N05 노선·사업자의 겹치는 기간 점으로. 전수 재생성은 손 행을 덮어 쓰지 않음, AF-A5), `tools/dev/kanji_readings.py --check`(한자 읽기 표가 지금 이름에서 다시 배운 표와 같은지, N13).
 

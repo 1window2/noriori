@@ -131,7 +131,7 @@ python3 -I tools/status.py
 - 흡수: 옛 `overrides/source_patch/<모듈>/*.yaml`(add·replace·drop)과 `overrides/events_fix.json`(사건 match·set·add)을 `source/`에 넣었습니다. 바꾼 행은 제자리에서 고쳤고, 더한 행은 모듈마다 `zz_hand.yaml`(이름 순으로 맨 뒤라 행 순서가 흡수 전과 같음)에, 선형은 출처·라이선스별 파일(`geometry/hand.yaml`·`gsi_experimental.yaml`·`n05.yaml`·`osm.yaml` 등)에 넣었습니다. 흡수 전후 `build/master.sqlite`·`names.sqlite`는 표마다 같았습니다. 행마다 원래 파일·작업·근거는 `source/provenance/hand_rows.json`에 있습니다.
 - 사건 행의 손 칸: `hand_op: true`는 사람이 사업자를 정한 개업 사건(사업자 규칙·소급이 바꾸지 않음), `scope_line`은 노선 소속을 바꾼 사건의 원래 노선(범위를 그 노선의 선로로 찾음)입니다.
 - `python3 -I tools/gen_source.py`는 기본으로 다시 만든 시드와 지금 `source/`의 차이만 `candidates/seed_diff.json`에 적습니다. 받을 행은 사람이 `source/`에 옮기고 근거를 `source/provenance/`에 적습니다. `NORIORI_SEED_FORCE=1`일 때만 생성기가 `source/`를 덮어씁니다(다른 생성기도 같음).
-- `tools/gen_stamp.py --check`: 동결 판에 옛 보정 층(`source_patch/`·`events_fix.json`·`overrides/id_rename.json`)이 되살아나거나 `ids.lock`이 없으면 멈춥니다.
+- `tools/gen_stamp.py --check`: 동결 판에 옛 보정 층(`source_patch/`·`events_fix.json`·`overrides/id_rename.json`)이 되살아나거나 `ids.lock`이 없으면 멈춥니다. 생성기만 읽는 보정 표(위 표의 「생성」 가운데 `gen_stamp.py`의 `GENONLY`)를 고쳐도 멈춥니다: 고쳐도 결과가 바뀌지 않으므로 값은 `data/source`에 적고, 표도 맞췄으면 `--seal`로 지문을 새로 적습니다.
 
 `ids.lock`은 판 사이 공개 ID 잠금입니다(결정적 JSON, `tools/check_ids.py --lock`이 씀). 종류별 ID(node·line·route·service·operator·archive), 다시 주지 않는 `retired`(`ids/id_map.json`의 retired와 redirect된 ID), 지문(노드는 좌표·일본어 이름, 계통은 노선, 나머지는 일본어 이름), 구간 번호 범위·버린 구간 번호, `overrides/edge_insert.json`의 고정 구간 번호(`new_edge`)를 담습니다. `tools/check_ids.py`(빌드·CI 단계 `check_ids`, 시험 `tools/test_check_ids.py`)는 다음이면 멈춥니다.
 

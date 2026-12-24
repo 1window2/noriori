@@ -3,6 +3,20 @@
   "edition": "2026-12-04.32",
   "note": "시드 동결: data/source와 data/ids.lock이 원본. 생성기는 후보 차이만 제안(data/candidates/seed_diff.json)"
  },
+ "generator_only": {
+  "archive_fix.json": "4d21d3b2950cacc1f39e75171051d4ee327f7d24531452c2a932053bba720666",
+  "closed_geometry.json": "d94a7e51f82d0abc3771a908e02a9b143ef3c15b27d42dd996142408d84d0339",
+  "km_fix.json": "29451e0973c88ba67c2288eb62780c50bbbfe89546d4797697f31443174b014a",
+  "line_fix.json": "c9c629184ce8c434b39c21cca090b0c23f9a3e5b840a32dd948c9d2aaf709cd7",
+  "n05_fix.json": "832dc1ba6748f84fa0871f9436045a87c9705c1135d274f260b6c78cbce70bc5",
+  "old_hand.json": "b3f8a8c8a32fecdfdbebef79534fb1db4f344ff0877e675c31c72418f5facfdd",
+  "old_history.json": "0d2b162abe8d9287e36afe2998e98d6340c8e9a1c82a57316ea70eb34fcf0dd9",
+  "osm_manual.json": "cdfc9c026a6e4b31ce4b552eaadd15bb6e2289641d8b5fa52c74eea393ddd6d8",
+  "wiki_insert.json": "34622f1925e0b7517d24fd6e37e8323f620e6bb9b6de5d161f3adcb45170370e",
+  "wiki_insert_moves.json": "80a6b7ee24d1a076b9a01cc76841cedaa6acea6e1c34314f7f74030d900d1f05",
+  "wiki_insert_stations.json": "f1d9cc5d865ee35ce6fe8b12a0f049cfa1241640e2b22790fb291aedfbd09051",
+  "wikidata_labels.json": "054ac2ca6e75f383c31cb032888d1b7ea86f9501a228589c9557611e8867c801"
+ },
  "last_generation": {
   "inputs": {
    "overrides": "237ced0d110dbb5b4f471f4bbd4a66ae0fd44b51b953decb094fda707e0773c1",

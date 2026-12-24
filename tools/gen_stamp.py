@@ -11,6 +11,8 @@
 # 시드 동결 (ARCHITECTURE §4.2 2~4단계): python3 -I tools/gen_stamp.py --freeze 가 마지막 생성 지문을 last_generation으로 남기고 frozen을 적는다.
 #   동결 뒤 data/source는 사람이 고치는 원본이라 생성물 지문과 견주지 않는다. --check는 흡수한 보정 층(data/overrides/source_patch, events_fix.json,
 #   id_rename.json)이 되살아나지 않았는지와 ID 잠금(data/ids.lock)이 있는지만 본다. 시드를 다시 만들면(NORIORI_SEED_FORCE=1 → --write) 동결 표시가 지워진다
+#   생성기만 읽는 보정 표(GENONLY)는 고쳐도 결과가 바뀌지 않는다. --check가 .generated.json의 generator_only 지문과 견주어 다르면 멈춘다:
+#   바뀌어야 할 값은 data/source에 적고, 표도 함께 맞췄으면 python3 -I tools/gen_stamp.py --seal 로 지문을 새로 적는다
 import ast,hashlib,json,os,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
@@ -18,6 +20,9 @@ from common import file_sha256 as sha
 SRC=os.path.join(ROOT,'data','source');OUT=os.path.join(SRC,'.generated.json');T=os.path.join(ROOT,'tools')
 # 생성 단계가 돌리는 도구 (tools/all.sh의 생성 구획과 같아야 한다: --check가 all.sh를 읽어 대조한다)
 GEN=('n02_stations.py','gen_renames.py','gen_old.py','gen_n05.py','gen_source.py','gen_wiki.py','gen_extra.py','remap_edges.py','lock_sources.py','compile.py','gen_en_names.py','gen_geometry.py')
+# 생성기만 읽는 보정 표. 컴파일이 읽기 시작하면 여기서 뺀다(--check가 tools/compile/을 보고 멈춘다)
+GENONLY=('archive_fix.json','closed_geometry.json','km_fix.json','line_fix.json','n05_fix.json','old_hand.json','old_history.json','osm_manual.json','wiki_insert.json','wiki_insert_moves.json','wiki_insert_stations.json','wikidata_labels.json')
+def genonly():return {f:sha(os.path.join(ROOT,'data','overrides',f)) for f in GENONLY}
 def tree(base,skip=()):
     """폴더의 (상대 경로 → 지문). 점으로 시작하는 파일과 skip 폴더는 뺀다"""
     out={}
@@ -59,6 +64,12 @@ def main(a):
         last=old.get('last_generation') or {k:old[k] for k in ('source','source_files','inputs') if k in old}
         with open(OUT,'w',encoding='utf-8') as o:json.dump(dict(frozen=dict(edition=ed,note='시드 동결: data/source와 data/ids.lock이 원본. 생성기는 후보 차이만 제안(data/candidates/seed_diff.json)'),last_generation=last),o,ensure_ascii=False,indent=1,sort_keys=True);o.write('\n')
         print('시드 동결을 적음: 판',ed);return 0
+    if '--seal' in a:
+        old=json.load(open(OUT,encoding='utf-8'))
+        if not old.get('frozen'):raise SystemExit('--seal은 시드 동결 판에만 씁니다')
+        old['generator_only']=genonly()
+        with open(OUT,'w',encoding='utf-8') as o:json.dump(old,o,ensure_ascii=False,indent=1,sort_keys=True);o.write('\n')
+        print('생성기만 읽는 보정 표의 지문을 적음',len(GENONLY));return 0
     if os.path.exists(OUT) and '--write' not in a:
         old=json.load(open(OUT,encoding='utf-8'))
         if old.get('frozen'):
@@ -66,7 +77,12 @@ def main(a):
             if back:raise SystemExit(f'시드 동결 뒤에 흡수한 보정 층이 다시 생겼습니다: {back}. 손 보정은 data/source를 직접 고칩니다(근거는 data/source/provenance/hand_rows.json에 행을 더함)')
             if '--strict-inputs' in a:raise SystemExit('--strict-inputs는 시드 동결 판에 쓰지 않습니다: data/source를 사람이 고치므로 「생성부터 돌린 판」이라는 뜻이 없습니다')
             if not os.path.exists(os.path.join(ROOT,'data','ids.lock')):raise SystemExit('시드 동결 판인데 data/ids.lock이 없습니다 (python3 -I tools/check_ids.py --lock)')
-            print('시드 동결 판',old['frozen']['edition'],'이후: data/source는 사람이 고치는 원본(생성물 지문과 견주지 않음), 흡수한 보정 층 없음, data/ids.lock 있음');return 0
+            code=''.join(open(os.path.join(T,'compile',f),encoding='utf-8').read() for f in sorted(os.listdir(os.path.join(T,'compile'))) if f.endswith('.py'))
+            both=[f for f in GENONLY if f"'{f}'" in code]
+            if both:raise SystemExit(f'생성기만 읽는 표(GENONLY)를 컴파일이 읽습니다: {both}')
+            ch=[f for f,h in genonly().items() if (old.get('generator_only') or {}).get(f)!=h]
+            if ch:raise SystemExit(f'생성기만 읽는 보정 표를 고쳤습니다: {ch}. 시드 동결 뒤에는 이 표를 고쳐도 결과가 바뀌지 않습니다. 값은 data/source에 적고, 표도 맞춘 것이면 python3 -I tools/gen_stamp.py --seal')
+            print('시드 동결 판',old['frozen']['edition'],'이후: data/source는 사람이 고치는 원본(생성물 지문과 견주지 않음), 흡수한 보정 층 없음, 생성기만 읽는 표 그대로, data/ids.lock 있음');return 0
     n=now()
     if '--write' in a:
         with open(OUT,'w',encoding='utf-8') as o:json.dump(n,o,ensure_ascii=False,indent=1,sort_keys=True);o.write('\n')
