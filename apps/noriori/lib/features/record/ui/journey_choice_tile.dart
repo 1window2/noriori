@@ -165,9 +165,10 @@ class _ChainBuilder {
     while (k < n) {
       final end = fold[k];
       if (end != null) {
-        out.add(_same(end - k, end < n ? arrow : ''));
+        final stay = end < n && choice.stops[end - 1].mark == StopMark.stay;
+        out.add(_same(end - k, end == n ? '' : (stay ? ' · ' : arrow)));
         k = end;
-        if (k < n) out.add(_stop(k - 1, arrow));
+        if (k < n && !stay) out.add(_stop(k - 1, arrow));
         continue;
       }
       final last = k == n - 1;
@@ -292,12 +293,10 @@ class _StopDotPainter extends CustomPainter {
   bool shouldRepaint(_StopDotPainter old) => old.stop != stop;
 }
 
-/// 후보의 띠 조각(표시 구간 단위, 경계는 처음 값).
+/// 후보의 띠 조각(표시 구간 단위, 경계는 처음 값). 색이 없는 구간의 톤은 사슬의 기호·색 눈금처럼 구간 차례로 정한다.
 ({List<StripPiece> pieces, List<StripCut> cuts}) choiceStrip(BuildContext context, ChoiceView choice) {
-  var neutral = 0;
   final pieces = [
-    for (final segment in choice.segments)
-      StripPiece(hueBands(segment.hues, routeNeutral(context, segment.hues.any((h) => h.color == null) ? neutral++ : neutral))),
+    for (final (k, segment) in choice.segments.indexed) StripPiece(hueBands(segment.hues, routeNeutral(context, k))),
   ];
   final cuts = [
     for (final stop in choice.stops)
@@ -359,7 +358,7 @@ class JourneyChoiceTile extends StatelessWidget {
     final names = [
       for (final (k, segment) in choice.segments.indexed) ...[
         '${segment.name}${choiceNoteText(context, choice.notes[k])}',
-        if (k < choice.stops.length) spokenTitle(context, choice.stops[k].title),
+        if (k < choice.stops.length && choice.stops[k].mark != StopMark.stay) spokenTitle(context, choice.stops[k].title),
       ],
     ].join(', ');
     return LayoutBuilder(builder: (context, box) {

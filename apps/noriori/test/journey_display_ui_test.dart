@@ -19,6 +19,7 @@ import 'package:noriori/features/record/controller/record_list_controller.dart' 
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
+import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/session_date.dart';
 import 'package:noriori/features/record/ui/route_figure.dart';
 import 'package:noriori/features/record/ui/route_strip.dart';
@@ -248,6 +249,33 @@ List<(String, FontWeight?, Color?)> _chainSpans(WidgetTester tester, Finder tile
   }
   return out;
 }
+
+/// 여섯 구간 가운데 앞 넷이 1번과 같은 2번 후보. 경계 [i]의 꼴은 [markOf], 구간의 색은 [colorOf]다.
+ChoiceView _sixLines(_Setup setup, StopMark Function(int i) markOf, {int? Function(int i)? colorOf}) => ChoiceView(
+      index: 1,
+      journey: setup.second,
+      calls: const [],
+      labels: const [],
+      marks: const [],
+      segments: [
+        for (var i = 0; i < 6; i++)
+          DisplaySegment(
+            first: i,
+            last: i,
+            name: 'Line $i',
+            mark: LegMark(run: i, source: LegMarkSource.legal, lineId: 'l$i', shownLineId: 'l$i'),
+            meters: 1,
+            hues: [(meters: 1, color: colorOf?.call(i))],
+            key: '$i',
+          ),
+      ],
+      stops: [for (var i = 0; i < 5; i++) ChainStop(node: 'n$i', name: 'Stop $i', mark: markOf(i), via: markOf(i) == StopMark.via)],
+      combined: false,
+      estimated: false,
+      steps: const [],
+    )
+      ..diff = {4, 5}
+      ..same = {0: 4};
 
 void main() {
   testWidgets('시트는 처음에 접힘(미니 띠): 「펼치기」로 그림이 펼쳐지고, 접힘에서 타일을 누르면 고르고 닫힌다', (tester) async {
@@ -910,32 +938,7 @@ void main() {
 
   testWidgets('내리지 않는 경유역은 보통 굵기로 흐리다. 「1번과 같음」 알약은 사슬이 네 줄을 넘을 때만 쓴다', (tester) async {
     final setup = await _setup();
-    // 여섯 구간 가운데 앞 넷이 1번과 같다
-    final choice = ChoiceView(
-      index: 1,
-      journey: setup.second,
-      calls: const [],
-      labels: const [],
-      marks: const [],
-      segments: [
-        for (var i = 0; i < 6; i++)
-          DisplaySegment(
-            first: i,
-            last: i,
-            name: 'Line $i',
-            mark: LegMark(run: i, source: LegMarkSource.legal, lineId: 'l$i', shownLineId: 'l$i'),
-            meters: 1,
-            hues: const [(meters: 1, color: null)],
-            key: '$i',
-          ),
-      ],
-      stops: [for (var i = 0; i < 5; i++) ChainStop(node: 'n$i', name: 'Stop $i', mark: i == 4 ? StopMark.via : StopMark.alight, via: i == 4)],
-      combined: false,
-      estimated: false,
-      steps: const [],
-    )
-      ..diff = {4, 5}
-      ..same = {0: 4};
+    final choice = _sixLines(setup, (i) => i == 4 ? StopMark.via : StopMark.alight);
     late BuildContext context;
     await tester.pumpWidget(TranslationProvider(
       child: MaterialApp(
@@ -952,6 +955,39 @@ void main() {
     expect(spans['Stop 0'], (FontWeight.w700, tokens.text));
     expect(pickChainForm(context, choice, 1000), ChainForm.full);
     expect(pickChainForm(context, choice, 280), ChainForm.relative);
+  });
+
+  testWidgets('접은 「1번과 같음」 뒤에 앉은 채 이어지는 역은 이름을 적지 않는다', (tester) async {
+    final setup = await _setup();
+    for (final (mark, shown) in [(StopMark.stay, false), (StopMark.alight, true)]) {
+      final choice = _sixLines(setup, (i) => i == 3 ? mark : StopMark.alight);
+      await tester.pumpWidget(TranslationProvider(
+        child: MaterialApp(theme: appTheme(Brightness.light), home: Material(child: ChainView(choice: choice, form: ChainForm.relative))),
+      ));
+      final words = [for (final (text, _, _) in _chainSpans(tester, find.byType(Material))) text];
+      expect(words.contains('Stop 3'), shown, reason: '$words');
+      expect(words, contains('Stop 4'));
+    }
+  });
+
+  testWidgets('색이 없는 구간의 띠 조각과 색 칩은 같은 톤이다', (tester) async {
+    final setup = await _setup();
+    final choice = _sixLines(setup, (_) => StopMark.alight, colorOf: (i) => i == 1 ? 0x00AA55 : null);
+    late BuildContext context;
+    await tester.pumpWidget(TranslationProvider(
+      child: MaterialApp(
+        theme: appTheme(Brightness.light),
+        home: Material(child: Builder(builder: (c) {
+          context = c;
+          return ChainView(choice: choice, form: ChainForm.full);
+        })),
+      ),
+    ));
+    final chips = [
+      for (final chip in tester.widgetList<Container>(find.descendant(of: find.byType(LineMark), matching: find.byType(Container))))
+        (chip.decoration! as BoxDecoration).color,
+    ];
+    expect([for (final piece in choiceStrip(context, choice).pieces) piece.hues.single.color], chips);
   });
 
   testWidgets('구간 띠: 계통 이름이 기록 노선 이름과 같으면 「기록 노선」을 되풀이하지 않는다', (tester) async {
