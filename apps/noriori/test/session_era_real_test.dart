@@ -80,6 +80,24 @@ void main() {
       expect(state().coversBelow(seq('n_nishinomiyanajio')), isFalse);
     });
 
+    test('본선 계통만 폐지되고 나머지가 다니는 노선은 오늘 날짜로 연다', () async {
+      final changed = <String>[];
+      for (final line in {for (final route in rig.network.routes.values) route.lineId}) {
+        bool runs(String route) => SelectorBuilder(rig.network).build(route, DateSpan.parse('2026-12-21')).any((row) => row.selectable);
+        final routes = rig.network.routesOfLine(line);
+        if (runs(rig.network.mainRouteOf(line)) || !routes.any(runs)) continue;
+        changed.add(line);
+        await open(line, dated: true);
+        expect(state().dateInput, '2026-12-21', reason: line);
+        // 오늘 화면의 줄기는 다니는 계통이라 바로 고를 수 있다
+        expect(rows(), isNotEmpty, reason: line);
+      }
+      expect(changed, contains('l_chikuhi_line'));
+      // 폐지된 계통을 골라 열면 날짜 모름이다
+      await container.read(recordSessionProvider.notifier).open(lineId: 'l_chikuhi_line', routeId: 'r_chikuhi_line_nijinomatsubara_yamamoto');
+      expect(state().dateInput, isNull);
+    });
+
     test('모든 노선에서 저장할 구간을 다시 읽으면 미리 보기와 같은 칸이고 확인 필요가 되지 않는다', () async {
       final bad = <String>[];
       var tried = 0, asked = 0;
