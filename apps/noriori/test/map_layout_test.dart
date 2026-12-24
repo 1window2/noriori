@@ -150,11 +150,12 @@ Future<void> _pump(
 
 /// 표식 그림을 다 올리고 처음 칠하기까지 끝낸다. 그림은 엔진이 실제 시간에 굽는다
 Future<void> _untilPainted(WidgetTester tester, FakeMap map) async {
-  for (var i = 0; i < 200 && map.filters[riddenOtherLayer] == null; i++) {
+  // 탄 선은 표식 그림보다 먼저 온다. 그림을 다 올린 뒤에 보내는 역 층까지 기다린다
+  for (var i = 0; i < 200 && map.filters[stationLayer] == null; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await tester.pump(const Duration(milliseconds: 30));
   }
-  expect(map.filters, contains(riddenOtherLayer));
+  expect(map.filters, contains(stationLayer));
   await _settle(tester);
 }
 
@@ -397,6 +398,34 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       });
     }
+
+    testWidgets('폐선 표시를 끈 앱은 처음 스타일부터 폐선이 없다', (tester) async {
+      useFakeMap();
+      final container = _container();
+      container.read(displayOptionsProvider.notifier).reload(const DisplayOptions(showClosed: false));
+      await _pump(tester, container, size: const Size(390, 844));
+      final style = fakeMaps.single.created['styleString'] as String;
+      for (final id in [railClosedLayer, riddenClosedLayer, stationClosedLayer]) {
+        expect((layer(style, id)['layout'] as Map)['visibility'], 'none', reason: id);
+      }
+      expect((layer(style, railLayer)['layout'] as Map?)?['visibility'], isNot('none'));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('탄 선은 표식 그림을 기다리지 않고 칠한다', (tester) async {
+      useFakeMap();
+      await _pump(tester, _container(), size: const Size(390, 844));
+      final map = fakeMaps.single;
+      map.styleLoaded();
+      // 그림을 만드는 일은 실제 시간이 있어야 끝난다. 화면만 넘기면 그림은 아직 없다
+      await _settle(tester);
+      expect(map.filters, contains(riddenOtherLayer));
+      expect(map.filters, isNot(contains(stationLayer)));
+      await _untilPainted(tester, map);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
 
     testWidgets('지도 스타일을 바꿀 때는 스타일을 다시 싣지 않고, 테마를 바꿀 때는 보낸 필터를 옮겨 싣는다', (tester) async {
       useFakeMap();

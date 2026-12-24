@@ -349,13 +349,18 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   RiddenEdgeTones _tones = const RiddenEdgeTones();
 
   Future<void> _repaint() async {
+    if (await _paintLines()) await _applyLayers();
+  }
+
+  /// 탄 선만 칠한다. 아직 칠할 수 없으면 거짓이다
+  Future<bool> _paintLines() async {
     final painter = _painter;
     final edges = ref.read(riddenEdgesProvider).value;
-    if (painter == null || edges == null) return;
+    if (painter == null || edges == null) return false;
     final year = _year;
     final years = year == null ? null : ref.read(riddenYearsProvider);
     // 연도를 막 켜서 아직 읽는 중이면 지금 칠을 그대로 둔다. 다 읽으면 듣는 곳(build)이 다시 부른다
-    if (years != null && !years.hasValue && !years.hasError) return;
+    if (years != null && !years.hasValue && !years.hasError) return false;
     final solo = ref.read(soloLineProvider);
     final shown = year == null
         ? solo?.ridden ?? edges
@@ -371,7 +376,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       riddenLines: ref.read(riddenEdgeLinesProvider).value ?? const {},
     );
     await painter.paint(_tones);
-    await _applyLayers();
+    return true;
   }
 
   /// 칠하기 뒤에 언제나 돈다. 저장으로 다시 칠해도 끈 층이 되살아나면 안 된다.
@@ -687,11 +692,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       tokens: tokens,
       visible: {
         for (final id in [...standardMapLayers, ...terrainMapLayers]) id: mapLayerShown(id, choice),
+        // 폐선을 끄고 켠 앱도 첫 그림부터 폐선이 없다
+        if (!ref.read(displayOptionsProvider).showClosed)
+          for (final suffix in _suffixes)
+            for (final layer in _closedLayers) '$layer$suffix': false,
         ..._sent.shown,
       },
       filters: _sent.filters,
     );
   }
+
+  /// 폐선 표시를 끄면 함께 꺼지는 층
+  static final _closedLayers = [
+    railClosedLayer,
+    riddenClosedLayer,
+    rideBlockerLayer(riddenClosedLayer),
+    stationClosedLayer,
+    stationClosedNameLayer,
+  ];
 
   /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
   AppTokens? _styleTokens;
@@ -1095,6 +1113,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                 final solo = ref.read(soloLineProvider);
                 unawaited(_send(() => solo == null ? _fitJapan() : _fitLine(solo)));
               }
+              // 탄 선은 그림이 필요 없어 먼저 칠한다. 표식 그림을 다 올릴 때까지 안 탄 지도로 비치지 않는다
+              unawaited(_send(_paintLines));
               // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
               unawaited(_send(() => _addMarkerImages(map)).then((_) {
                 if (_open(map)) _refreshMap(paint: true);
