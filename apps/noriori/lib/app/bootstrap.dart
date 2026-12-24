@@ -76,6 +76,7 @@ Future<AppStart> startApp({bool restoring = false}) async {
         // 다음 시작의 첫 화면을 이 언어로 띄운다. 거울 파일이 DB와 어긋났으면(백업 복원 등) 여기서 맞춘다
         syncLanguageMirror(support, language),
       ).wait;
+      await syncThemeMirror(support, theme);
       final network = Network(data);
       world = PackWorld(
         network: network,
@@ -96,36 +97,54 @@ Future<AppStart> startApp({bool restoring = false}) async {
   return AppStart(outcome, world);
 }
 
-/// 저장한 언어의 거울 파일 이름. 앱 지원 폴더에 언어 코드 한 줄만 둔다
+/// 저장한 언어·테마의 거울 파일 이름. 앱 지원 폴더에 값 한 줄씩만 둔다
 const _languageMirror = 'language';
+const _themeMirror = 'theme';
 
 /// 언어 거울 파일을 읽는다. 없거나 못 읽거나 모르는 언어면 null이다. `main`이 [runApp] 전에 읽어 시작 화면부터 그 언어로 띄운다
 Future<AppLocale?> readLanguageMirror([Directory? support]) async {
-  try {
-    final folder = support ?? await getApplicationSupportDirectory();
-    final file = File('${folder.path}/$_languageMirror');
-    if (!await file.exists()) return null;
-    final code = (await file.readAsString()).trim();
-    return AppLocale.values.where((value) => value.languageCode == code).firstOrNull;
-  } on Object catch (error) {
-    logFailure('언어 거울 파일을 읽지 못함', error);
-    return null;
-  }
+  final code = await _readMirror(_languageMirror, support);
+  return AppLocale.values.where((value) => value.languageCode == code).firstOrNull;
 }
 
 /// 언어를 고를 때 거울 파일에 쓴다. 못 써도 언어 설정(DB)은 그대로라 다음 시작의 첫 화면만 기기 언어로 뜬다
-Future<void> writeLanguageMirror(AppLocale language, [Directory? support]) async {
-  try {
-    final folder = support ?? await getApplicationSupportDirectory();
-    await File('${folder.path}/$_languageMirror').writeAsString(language.languageCode, flush: true);
-  } on Object catch (error) {
-    logFailure('언어 거울 파일을 쓰지 못함', error);
-  }
-}
+Future<void> writeLanguageMirror(AppLocale language, [Directory? support]) => _writeMirror(_languageMirror, language.languageCode, support);
 
 /// 거울 파일이 [language]와 다르면 맞춘다.
 Future<void> syncLanguageMirror(Directory support, AppLocale language) async {
   if (await readLanguageMirror(support) != language) await writeLanguageMirror(language, support);
+}
+
+/// 테마 거울 파일. 언어와 같은 까닭이다: DB를 열기 전의 시작 화면이 고른 테마와 달리 밝게 번쩍이지 않는다
+Future<ThemeChoice?> readThemeMirror([Directory? support]) async {
+  final name = await _readMirror(_themeMirror, support);
+  return ThemeChoice.values.where((value) => value.name == name).firstOrNull;
+}
+
+Future<void> writeThemeMirror(ThemeChoice theme, [Directory? support]) => _writeMirror(_themeMirror, theme.name, support);
+
+Future<void> syncThemeMirror(Directory support, ThemeChoice theme) async {
+  if (await readThemeMirror(support) != theme) await writeThemeMirror(theme, support);
+}
+
+Future<String?> _readMirror(String name, Directory? support) async {
+  try {
+    final folder = support ?? await getApplicationSupportDirectory();
+    final file = File('${folder.path}/$name');
+    return await file.exists() ? (await file.readAsString()).trim() : null;
+  } on Object catch (error) {
+    logFailure('거울 파일을 읽지 못함 ($name)', error);
+    return null;
+  }
+}
+
+Future<void> _writeMirror(String name, String value, Directory? support) async {
+  try {
+    final folder = support ?? await getApplicationSupportDirectory();
+    await File('${folder.path}/$name').writeAsString(value, flush: true);
+  } on Object catch (error) {
+    logFailure('거울 파일을 쓰지 못함 ($name)', error);
+  }
 }
 
 /// 시작이 멈춘 화면의 기록 파일 내보내기 (ARCHITECTURE §3.6 S9). 세션 없이 `user.sqlite`(+`-wal`)의 사본을 읽어 백업 JSON을

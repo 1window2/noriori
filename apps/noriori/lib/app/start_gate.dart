@@ -23,9 +23,18 @@ import 'widgets/notice_snack.dart';
 
 /// 시작 결과가 나온 뒤에야 앱 본체를 만든다. 그래서 본체는 항상 고른 팩이 있는 상태다.
 class StartGate extends StatefulWidget {
-  const StartGate({super.key, required this.start, this.share = const OsFileShare(), this.rescue = rescueApp});
+  const StartGate({
+    super.key,
+    required this.start,
+    this.theme = ThemeChoice.system,
+    this.share = const OsFileShare(),
+    this.rescue = rescueApp,
+  });
 
   final Future<AppStart> Function({bool restoring}) start;
+
+  /// 저장된 테마(거울 파일). 세션이 열리기 전의 화면이 이것을 따른다.
+  final ThemeChoice theme;
 
   /// 막힌 시작 화면의 기록 파일 내보내기가 쓰는 공유. 시험이 바꿔 끼운다.
   final FileShare share;
@@ -43,11 +52,29 @@ class _StartGateState extends State<StartGate> {
   /// 복원 전용 화면을 닫기 전이다.
   bool _restoring = false;
 
+  /// 시작 화면(준비하는 중·막힘)의 테마. 앱 본체에서 고친 것도 따라간다: 새 데이터를 적용하며 다시 시작할 때 이 화면이 또 뜬다.
+  late ThemeChoice _theme = widget.theme;
+
+  /// 복원 전용 화면을 닫을 때의 값. 복원하며 들어온 설정이 담긴다. 다시 시작하면 비운다.
+  PackWorld? _restored;
+
   /// 화면이 듣기 전에 끝난 실패가 「처리 안 된 오류」로 새지 않게 한다. 결과는 [FutureBuilder]가 받는다.
-  Future<AppStart> _run({bool restoring = false}) => widget.start(restoring: restoring)..ignore();
+  Future<AppStart> _run({bool restoring = false}) => widget.start(restoring: restoring).then((start) {
+        if (start.world case final world?) _theme = world.theme;
+        return start;
+      })
+        ..ignore();
+
+  Future<void> _themePicked(ThemeChoice theme) {
+    _theme = theme;
+    return writeThemeMirror(theme);
+  }
+
+  Widget _bare(Widget child) => _Bare(themeMode: _theme.mode, child: child);
 
   void _again({bool restoring = false}) => setState(() {
         _restoring = restoring;
+        _restored = null;
         _start = _run(restoring: restoring);
       });
 
@@ -88,9 +115,9 @@ class _StartGateState extends State<StartGate> {
   Widget build(BuildContext context) => FutureBuilder(
         future: _start,
         builder: (context, snapshot) => switch (snapshot) {
-          AsyncSnapshot(connectionState: ConnectionState.waiting) => const _Bare(child: _Splash()),
-          AsyncSnapshot(hasError: true, :final error) => _Bare(
-              child: BlockedStartScreen.retry(
+          AsyncSnapshot(connectionState: ConnectionState.waiting) => _bare(const _Splash()),
+          AsyncSnapshot(hasError: true, :final error) => _bare(
+              BlockedStartScreen.retry(
                 reason: '$error',
                 code: startCode(null),
                 onAction: _again,
@@ -102,34 +129,41 @@ class _StartGateState extends State<StartGate> {
                 ? _RestoreApp(
                     session: session,
                     world: world,
-                    onFinish: () => setState(() {
+                    onTheme: _themePicked,
+                    onFinish: (world) => setState(() {
                       session.closeQuarantine();
                       _restoring = false;
+                      _restored = world;
                     }),
                   )
-                : _SessionApp(session: session, world: world, onRestart: () => _restart(session)),
+                : _SessionApp(
+                    session: session,
+                    world: _restored ?? world,
+                    onTheme: _themePicked,
+                    onRestart: () => _restart(session),
+                  ),
           AsyncSnapshot(data: AppStart(outcome: StartNeedsAppUpdate())) =>
-            _Bare(child: BlockedStartScreen.update(onRescue: () => _rescue(noSpace: false))),
-          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage, noSpace: true))) => _Bare(
-              child: BlockedStartScreen.noSpace(
+            _bare(BlockedStartScreen.update(onRescue: () => _rescue(noSpace: false))),
+          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage, noSpace: true))) => _bare(
+              BlockedStartScreen.noSpace(
                 reason: reason,
                 code: startCode(stage),
                 onAction: _again,
                 onRescue: () => _rescue(noSpace: true),
               ),
             ),
-          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage))) => _Bare(
-              child: BlockedStartScreen.retry(
+          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage))) => _bare(
+              BlockedStartScreen.retry(
                 reason: reason,
                 code: startCode(stage),
                 onAction: _again,
                 onRescue: () => _rescue(noSpace: false),
               ),
             ),
-          AsyncSnapshot(data: AppStart(outcome: StartRestoreOnly())) => _Bare(
-              child: BlockedStartScreen.restoreOnly(onAction: () => _again(restoring: true)),
+          AsyncSnapshot(data: AppStart(outcome: StartRestoreOnly())) => _bare(
+              BlockedStartScreen.restoreOnly(onAction: () => _again(restoring: true)),
             ),
-          _ => const _Bare(child: _Splash()),
+          _ => _bare(const _Splash()),
         },
       );
 }
@@ -146,13 +180,20 @@ String startCode(StartStage? stage) => switch (stage) {
       StartStage.unclassified || null => 'S9',
     };
 
-List<Override> _overrides(AppSession session, PackWorld world, {void Function()? restart}) => [
+List<Override> _overrides(
+  AppSession session,
+  PackWorld world, {
+  required Future<void> Function(ThemeChoice theme) onTheme,
+  void Function()? restart,
+}) =>
+    [
       if (restart != null) restartProvider.overrideWithValue(restart),
       sessionProvider.overrideWithValue(session),
       networkProvider.overrideWithValue(world.network),
       initialNameBooksProvider.overrideWithValue(world.books),
       initialLanguageProvider.overrideWithValue(world.language),
       languageMirrorProvider.overrideWithValue(writeLanguageMirror),
+      themeMirrorProvider.overrideWithValue(onTheme),
       editionProvider.overrideWithValue(session.pack.edition),
       railTilesProvider.overrideWithValue(session.pack.railTiles),
       osmTilesProvider.overrideWithValue(session.pack.osmRailTiles),
@@ -169,22 +210,43 @@ List<Override> _overrides(AppSession session, PackWorld world, {void Function()?
 
 /// 복원 전용 화면. 닫기 전에는 탭이 없어 빈 DB로 넘어가지 않는다.
 class _RestoreApp extends StatelessWidget {
-  const _RestoreApp({required this.session, required this.world, required this.onFinish});
+  const _RestoreApp({required this.session, required this.world, required this.onTheme, required this.onFinish});
 
   final AppSession session;
   final PackWorld world;
-  final VoidCallback onFinish;
+  final Future<void> Function(ThemeChoice theme) onTheme;
+
+  /// 닫는다. 복원하며 바뀐 설정을 담은 값을 넘겨 앱 본체가 그대로 연다.
+  final ValueChanged<PackWorld> onFinish;
 
   @override
   Widget build(BuildContext context) => ProviderScope(
-        overrides: _overrides(session, world),
-        child: _Bare(child: RestoreScreen(onFinish: onFinish)),
+        overrides: _overrides(session, world, onTheme: onTheme),
+        child: Consumer(
+          builder: (context, ref, _) => _Bare(
+            themeMode: ref.watch(themeChoiceProvider).mode,
+            child: RestoreScreen(
+              onFinish: () => onFinish(
+                PackWorld(
+                  network: world.network,
+                  books: ref.read(nameBooksProvider),
+                  language: ref.read(languageProvider),
+                  options: ref.read(displayOptionsProvider),
+                  theme: ref.read(themeChoiceProvider),
+                  mapStyle: ref.read(mapStyleChoiceProvider),
+                ),
+              ),
+            ),
+          ),
+        ),
       );
 }
 
+/// 세션 앱 밖의 화면(준비하는 중·막힘·복원 전용)을 띄우는 앱. 테마와 시스템 막대 색은 앱 본체와 같다.
 class _Bare extends StatelessWidget {
-  const _Bare({required this.child});
+  const _Bare({required this.themeMode, required this.child});
 
+  final ThemeMode themeMode;
   final Widget child;
 
   @override
@@ -192,10 +254,11 @@ class _Bare extends StatelessWidget {
         title: context.t.app.name,
         theme: appTheme(Brightness.light),
         darkTheme: appTheme(Brightness.dark),
+        themeMode: themeMode,
         locale: TranslationProvider.of(context).flutterLocale,
         supportedLocales: AppLocaleUtils.supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        builder: (context, child) => withTextScaleCap(context, child ?? const SizedBox.shrink()),
+        builder: withOverlayStyle,
         navigatorObservers: [NoticeCloser()],
         home: child,
       );
@@ -221,10 +284,11 @@ class _Splash extends StatelessWidget {
 
 /// 한 세션의 앱. 팩과 생명주기를 여기서 묶는다.
 class _SessionApp extends StatefulWidget {
-  const _SessionApp({required this.session, required this.world, required this.onRestart});
+  const _SessionApp({required this.session, required this.world, required this.onTheme, required this.onRestart});
 
   final AppSession session;
   final PackWorld world;
+  final Future<void> Function(ThemeChoice theme) onTheme;
 
   /// 받은 데이터를 지금 적용한다.
   final void Function() onRestart;
@@ -246,7 +310,7 @@ class _SessionAppState extends State<_SessionApp> {
   Widget build(BuildContext context) {
     final session = widget.session;
     return ProviderScope(
-      overrides: _overrides(session, widget.world, restart: widget.onRestart),
+      overrides: _overrides(session, widget.world, onTheme: widget.onTheme, restart: widget.onRestart),
       child: _Lifecycle(
         router: _router,
         child: Consumer(
@@ -265,6 +329,17 @@ class _SessionAppState extends State<_SessionApp> {
       ),
     );
   }
+}
+
+/// 백그라운드로 갈 때 할 일의 차례. 앞의 실패가 뒤의 백업을 막지 않는다
+@visibleForTesting
+Future<void> pauseSession({required Future<void> Function() checkpoint, required Future<void> Function() backup}) async {
+  try {
+    await checkpoint();
+  } on Object catch (error) {
+    logFailure('체크포인트 실패', error);
+  }
+  await backup();
 }
 
 /// 앱이 백그라운드로 갈 때 체크포인트와 자동 백업을 한다. 돌아올 때 날짜를 다시 세는 일은 [DayOnResume]이 한다.
@@ -297,10 +372,11 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
     );
   }
 
-  Future<void> _paused() async {
-    await ref.read(sessionProvider).checkpoint();
-    await ref.read(backupControllerProvider.notifier).run();
-  }
+  /// 체크포인트가 실패해도(잠김·공간 부족) 자동 백업은 돈다. 못 옮긴 `-wal`은 다음 체크포인트가 옮긴다
+  Future<void> _paused() => pauseSession(
+        checkpoint: ref.read(sessionProvider).checkpoint,
+        backup: ref.read(backupControllerProvider.notifier).run,
+      );
 
   @override
   void dispose() {

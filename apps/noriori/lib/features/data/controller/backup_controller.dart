@@ -249,10 +249,12 @@ class BackupController extends Notifier<BackupState> {
   Future<void> deleteSnapshot(SnapshotEntry entry) => _shelf.delete(entry);
 
   /// 확인을 받은 병합(되돌리기)을 한다. 직전 기록을 스냅샷으로 남기지 못하면 하지 않는다.
-  /// 끝나면 자동 백업이 다시 돌아 안내를 지운다.
+  /// 함께 들어온 설정(언어·테마·표시)은 그 자리에서 적용한다. 끝나면 자동 백업이 다시 돌아 안내를 지운다.
   Future<RestoreOutcome> commit(MergeOffer offer) async {
     final restore = _restore;
     final outcome = offer.revert ? await restore.revertTo(offer.contents) : await restore.mergeContents(offer.contents);
+    // 설정을 못 읽어도 합친 결과는 그대로 알린다. 다음 시작이 다시 읽는다
+    await reloadSettings(ref).then<void>((_) {}, onError: (Object error) => logFailure('복원한 설정 적용 실패', error));
     await run();
     return outcome;
   }

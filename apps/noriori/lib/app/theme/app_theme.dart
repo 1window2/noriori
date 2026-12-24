@@ -19,12 +19,17 @@ void registerFontLicense() => LicenseRegistry.addLicense(() async* {
 /// 숫자 열은 자리를 맞춘다. 큰 대표 수치에는 쓰지 않는다.
 const tabularFigures = [FontFeature.tabularFigures()];
 
-/// 상단바는 앱 바탕이 비치게 둔다. 값이 없는 화면에서 Android는 회색 띠를 남긴다.
-SystemUiOverlayStyle overlayStyle(Brightness brightness) => SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarBrightness: brightness,
-      statusBarIconBrightness: brightness == Brightness.light ? Brightness.dark : Brightness.light,
-    );
+/// 상단바와 아래 내비게이션 막대는 앱 바탕이 비치게 둔다. 값이 없는 화면에서 Android는 위에 회색 띠, 아래에 검은 띠(14 이하)를 남긴다.
+SystemUiOverlayStyle overlayStyle(Brightness brightness) {
+  final icons = brightness == Brightness.light ? Brightness.dark : Brightness.light;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: brightness,
+    statusBarIconBrightness: icons,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons,
+  );
+}
 
 /// 시스템 글자 크기(일반·접근성 단계)를 따르되 이 배율을 넘지 않는다. 화면은 기본 크기를 중심으로 짜고, 이보다 큰 글자만을 위한
 /// 배치는 따로 두지 않는다 (사용자 결정 2026-12-22, 1.4에서 낮춤). 넘침 시험은 이 값으로 본다.
@@ -141,7 +146,8 @@ ThemeData appTheme(Brightness brightness) {
       trackOutlineColor: _switchOff(t.textClosed),
     ),
     dialogTheme: DialogThemeData(backgroundColor: t.paper),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: t.paper),
+    // 손잡이를 둔 시트는 지도 첫 화면의 이어서 타기 시트와 같은 손잡이다
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: t.paper, dragHandleColor: t.track, dragHandleSize: const Size(36, 4)),
     listTileTheme: ListTileThemeData(
       titleTextStyle: text.titleMedium,
       subtitleTextStyle: text.bodySmall,
