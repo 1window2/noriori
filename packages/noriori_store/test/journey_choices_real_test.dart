@@ -232,6 +232,27 @@ void main() {
     expect(all(kept).map(lines), contains(equals(['l_iiyama_line', 'l_joetsu_line', 'l_agatsuma_line'])), reason: describe(kept));
   }, skip: skip);
 
+  test('한 노선만 타는 길에서 가운데로 갈라졌다 돌아오는 더 짧은 길: 松山–宇和島의 内子 경유', () {
+    for (final (from, to, coast, inland) in const [
+      ('n_matsuyama', 'n_uwajima', 103200, 96900),
+      ('n_uwajima', 'n_matsuyama', 103200, 96900),
+      ('n_matsuyama', 'n_iyo_ozu', 55100, 48800),
+      ('n_mukaibara', 'n_uwajima', 89100, 82800),
+    ]) {
+      final found = find(from, to);
+      expect(all(found).map((journey) => journey.meters), [coast, inland], reason: '$from→$to ${describe(found)}');
+      expect(routes(found.all.last.journey), contains('r_uchiko_line'), reason: '$from→$to');
+    }
+  }, skip: skip);
+
+  test('더 긴 길은 그렇게 찾아 더하지 않는다: 広電 市内線', () {
+    // 갈림목이 많지만 첫 후보보다 짧은 길이 없는 쌍
+    for (final (from, to) in const [('n_funairimachi', 'n_hakushima_hiroden'), ('n_hiroshima_hiroden', 'n_kateisaibanshomae'), ('n_teramachi', 'n_shukkeienmae')]) {
+      final found = find(from, to);
+      expect(found.others, isEmpty, reason: '$from→$to ${describe(found)}');
+    }
+  }, skip: skip);
+
   test('날짜를 모르면 옛 小倉를 서지 않고 지난 것으로 보지 않는다: 三毛門→居能는 西小倉에서 갈아탄다', () {
     final found = planJourneyDefault(network, 'n_mikekado', 'n_ino_onoda', today: today).first as Journey;
     expect(found.legs.first.to, 'n_nishi_kokura');

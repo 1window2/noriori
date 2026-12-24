@@ -305,6 +305,20 @@ final class JourneyChoiceRun {
       yield* widen(searches + again);
       if (found.length > before) result = pick.choose(alt, trunk, [one, found.sublist(before)]);
     }
+    // 구간을 통째로 빼면 앞뒤의 함께 쓰는 선로까지 빠져, 가운데에서 갈라졌다 같은 노선으로 돌아오는 길을 찾지 못한다(松山→宇和島의 内子).
+    // 후보가 첫 후보 하나뿐이면 갈림목 사이 토막만 하나씩 빼 본다. 찾기 수 상한은 그대로이고, 걷는 거리까지 쳐서 첫 후보보다 짧은
+    // 길만 더한다. 긴 길까지 받으면 노면전차처럼 갈림목이 많은 곳에서 돌아가는 길이 목록에 쏟아진다
+    if (result.all.length == 1) {
+      final shorter = <Journey>[];
+      for (final section in _sectionsOf(network, first)) {
+        if (searches >= budget) break;
+        if (!tried.add((section.toList()..sort()).join(','))) continue;
+        final next = search(_ask.copy(kind: _CostKind.alt, cap: pick.cap, banned: section))?.journey;
+        yield null;
+        if (next != null && _metersWithWalks(network, next) < _metersWithWalks(network, first) && pick.sane(next)) shorter.add(next);
+      }
+      if (shorter.isNotEmpty) result = pick.choose(alt, trunk, [one, shorter]);
+    }
     _result = result;
   }
 }
@@ -553,6 +567,44 @@ List<({String route, Set<String> edges, int meters})> _runsOf(Network network, J
   }
   runs.sort((x, y) => x.meters != y.meters ? y.meters - x.meters : x.route.compareTo(y.route));
   return runs;
+}
+
+/// 탄 거리에 다른 역까지 걷는 거리([Network.walkMinutes])를 더한 것.
+int _metersWithWalks(Network network, Journey journey) => [
+      journey.meters,
+      for (var i = 1; i < journey.legs.length; i++)
+        (network.walkMinutes(journey.legs[i - 1].to, journey.legs[i].from) ?? 0) * walkMetersPerMinute,
+    ].fold(0, (sum, meters) => sum + meters);
+
+/// 길의 구간을 갈림목마다 나눈 토막의 칸들. 거리 내림차순, 같으면 지나는 차례다. 갈림목은 그날 이 길이 지나지 않는 칸으로 나가거나 들어올 수
+/// 있는 역, 다른 역으로 걸어서 갈아탈 수 있는 역이다.
+List<Set<String>> _sectionsOf(Network network, Journey journey) {
+  final graph = _graphOf(network, journey.day);
+  final own = {for (final edges in journey.edges) ...edges};
+  final nodes = _legNodes(network, journey);
+  final passed = {for (final leg in nodes) ...leg};
+  bool forks(String node) => network.stationNodes(node).any((n) {
+        final place = graph.places[n];
+        if (place == null) return false;
+        return place.near.isNotEmpty ||
+            place.boards.any((seat) => seat.hops.any((hop) => !own.contains(hop.edge))) ||
+            place.into.any((way) => !passed.contains(way.from.node));
+      });
+  final out = <({Set<String> edges, int meters, int at})>[];
+  for (final (i, edges) in journey.edges.indexed) {
+    var section = <String>{};
+    var meters = 0;
+    for (final (k, edge) in edges.indexed) {
+      section.add(edge);
+      meters += network.edges[edge]!.meters;
+      if (k + 1 < edges.length && !forks(nodes[i][k + 1])) continue;
+      out.add((edges: section, meters: meters, at: out.length));
+      section = {};
+      meters = 0;
+    }
+  }
+  out.sort((x, y) => x.meters != y.meters ? y.meters - x.meters : x.at - y.at);
+  return [for (final section in out) section.edges];
 }
 
 /// 첫 후보를 기준으로 한 거르기·고르기.

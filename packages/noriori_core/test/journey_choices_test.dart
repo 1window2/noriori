@@ -20,6 +20,7 @@ Network _net(
   Set<(String, String)> passOnly = const {},
   Set<String> suspended = const {},
   Map<String, String> types = const {},
+  List<NetWalk> walks = const [],
 }) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -62,6 +63,7 @@ Network _net(
     services: services,
     shinkansenLines: shinkansen,
     lineTypes: types,
+    walks: walks,
   ));
 }
 
@@ -298,6 +300,66 @@ void main() {
         ['r7'],
       ]);
       expect(others(choices(network(const {'b2': 'B', 'b3': 'B'}), 'a', 'd', date: day)), isEmpty);
+    });
+
+    group('한 노선만 타는 길에서 가운데가 갈라졌다 같은 노선으로 돌아오는 길', () {
+      // r1은 a→p→x→q→z이고, 다른 계통이 p에서 갈라져 q로 돌아온다. a–p·q–z는 함께 쓴다. 환승이 둘이라 짧아도 가장 싼 길은 아니다
+      Network forked(int meters, {Set<String> suspended = const {}}) => _net([
+            _r('r1', 'l1', ['a', 'p', 'x', 'q', 'z'], [10000, 10000, 10000, 10000]),
+            _r('r2', 'l2', ['p', 'y', 'q'], [meters, meters]),
+          ], suspended: suspended);
+
+      test('첫 후보보다 짧으면 두 방향 모두 후보다', () {
+        for (final (from, to) in const [('a', 'z'), ('z', 'a'), ('a', 'q'), ('p', 'z')]) {
+          final found = choices(forked(8000), from, to, date: day);
+          expect(_routes(found.first as Journey), ['r1'], reason: '$from→$to');
+          expect(others(found), [
+            [if (from != 'p') 'r1', 'r2', if (to != 'q') 'r1'],
+          ], reason: '$from→$to');
+          expect(found.others.single.journey.meters, (found.first as Journey).meters - 4000);
+        }
+      });
+
+      test('첫 후보보다 길거나 같으면 후보가 아니다', () {
+        for (final meters in const [10000, 10500, 12000]) {
+          expect(others(choices(forked(meters), 'a', 'z', date: day)), isEmpty, reason: '$meters');
+        }
+      });
+
+      test('걷는 거리까지 쳐서 짧아야 한다', () {
+        // 옆 노선이 4 km 짧다. 양 끝에서 걷는 거리(1분 80 m)가 그보다 길면 짧은 길이 아니다
+        Network beside(int minutes) => _net([
+              _r('r1', 'l1', ['a', 'p', 'x', 'q', 'z'], [10000, 10000, 10000, 10000]),
+              _r('r2', 'l2', ['p2', 'y', 'q2'], [8000, 8000]),
+            ], walks: [
+              for (final (from, to) in const [('p', 'p2'), ('q', 'q2')]) NetWalk(from: from, to: to, period: _always, minutes: minutes),
+            ]);
+        expect(others(choices(beside(1), 'a', 'z', date: day)), [
+          ['r1', 'r2', 'r1'],
+        ]);
+        // 거리 상한이 아니라 걷는 거리가 막는지 보려고 상한 안의 가장 짧은 차이로 잰다
+        final near = _net([
+          _r('r1', 'l1', ['a', 'p', 'x', 'q', 'z'], [10000, 10000, 10000, 10000]),
+          _r('r2', 'l2', ['p2', 'y', 'q2'], [9950, 9950]),
+        ], walks: [
+          for (final (from, to) in const [('p', 'p2'), ('q', 'q2')]) NetWalk(from: from, to: to, period: _always, minutes: 1),
+        ]);
+        expect(others(choices(near, 'a', 'z', date: day)), isEmpty);
+      });
+
+      test('그날 운휴인 길은 후보가 아니고, 찾기 수는 상한을 넘지 않는다', () {
+        expect(others(choices(forked(8000, suspended: const {'r2'}), 'a', 'z', date: day)), isEmpty);
+        // 갈림목이 상한보다 많은 노선: 역마다 막다른 지선이 있다
+        final nodes = ['a', for (var i = 0; i < 40; i++) 'n$i', 'z'];
+        final many = _net([
+          _r('r1', 'l1', nodes, [for (var i = 0; i + 1 < nodes.length; i++) 1000]),
+          for (var i = 0; i < 40; i++) _r('b$i', 'lb$i', ['n$i', 'e$i'], [500]),
+        ]);
+        final run = JourneyChoiceRun(many, 'a', 'z', date: day, today: _today);
+        while (run.step()) {}
+        expect(run.result.others, isEmpty);
+        expect(run.searches, choiceBudget(0));
+      });
     });
 
     test('같은 입력이면 늘 같은 후보다. 계통을 다른 차례로 넣은 망에서도 같다', () {
