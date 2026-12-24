@@ -572,9 +572,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 마지막으로 전국 보기에 맞춘 카메라. 그 뒤 손으로 옮겼는지 가린다
   CameraPosition? _japanCamera;
 
-  /// 지도가 아직 마지막 전국 보기 자리에 그대로인가. 손으로 밀거나 당겼으면 아니다
-  bool _atJapan() {
-    final fitted = _japanCamera;
+  /// 지도가 아직 프로그램이 맞춘 자리 [fitted]에 그대로인가. 손으로 밀거나 당겼으면 아니다
+  bool _stillAt(CameraPosition? fitted) {
     final now = _map?.cameraPosition;
     if (fitted == null || now == null) return false;
     return (now.target.latitude - fitted.target.latitude).abs() < 0.01 &&
@@ -585,7 +584,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 연도·도도부현 판을 켜면 칩 묶음이 길어진다. 전국 보기 그대로면 판이 그려진 뒤 그 아래로 다시 맞춰 北海道가 판에 가리지 않게 한다.
   /// 손으로 옮긴 지도는 그대로 둔다 (14회차)
   void _refitJapanAfterLayout() {
-    if (!_atJapan()) return;
+    if (!_stillAt(_japanCamera)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_send(_fitJapan));
     });
@@ -742,6 +741,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Size? _mapSize;
   Size? _fitSize;
 
+  /// 단독 보기를 맞춘 자리와 그때까지 손이 닿은 횟수. 그 뒤 손으로 옮긴 지도는 크기가 바뀌어도 다시 맞추지 않는다
+  CameraPosition? _lineCamera;
+  int _lineTouches = 0;
+
   /// 검색창·칩·판 묶음 아래 끝(지도 위쪽에서 잰 높이). 아직 그려지지 않았으면 안전 여백과 고정 높이로 어림한다
   double _overlayBottom() => switch (_overlayKey.currentContext?.findRenderObject()) {
         RenderMapOverlay(hasSize: true, attached: true, :final contentBottom) => contentBottom,
@@ -759,6 +762,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted) return;
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     _fitSize = size;
+    _lineTouches = _touches;
     final camera = fitCamera(
       south: box.south,
       west: box.west,
@@ -777,7 +781,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       // 단독 보기의 이름표는 [soloStationLabelMinZoom]부터 보인다 (10-2회차 A2)
       marksMinZoom: soloStationLabelMinZoom,
     );
-    await _moveTo(camera, size);
+    _lineCamera = await _moveTo(camera, size);
   }
 
   /// 역 점과 그 아래 이름표가 차지하는 화면 포인트 폭. 이름표는 지도 꼴(map_style.dart)과 같이 11pt 글자를 점 아래 가운데에 두고,
@@ -808,21 +812,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 구한 가운데·배율로 옮긴 뒤, 실제로 보이는 폭을 재어 배율 차이를 한 번 바로잡는다.
   /// iOS는 배율을 고도로 바꿔 옮기는데, 그 변환이 지도 뷰 크기에 따라 0.2배율쯤 크게 나와 끝 역이 화면 가장자리에 붙었다 (기기 순회 2026-11-26 御黒門線)
-  /// 마지막으로 옮긴 카메라를 돌려준다(지도가 없으면 null)
+  /// 마지막으로 옮긴 카메라를 돌려준다. 지도가 없거나 그사이 다른 이동이 시작됐으면 null이다
   Future<CameraPosition?> _moveTo(({double lat, double lon, double zoom}) camera, Size size) async {
     final map = _map;
     if (map == null) return null;
+    final turn = ++_moveTurn;
+    bool latest() => _open(map) && turn == _moveTurn;
     final target = LatLng(camera.lat, camera.lon);
     var moved = CameraPosition(target: target, zoom: camera.zoom);
     _programMove();
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꾼다. 새 가운데로 바꾸는 newCameraPosition을 쓴다
     await map.moveCamera(CameraUpdate.newCameraPosition(moved));
-    if (!_open(map)) return null;
+    if (!latest()) return null;
     try {
       final seen = await map.getVisibleRegion();
       final width = seen.northeast.longitude - seen.southwest.longitude;
       final want = size.width / (512 * math.pow(2, camera.zoom)) * 360;
-      if (width <= 0 || !_open(map)) return moved;
+      if (!latest()) return null;
+      if (width <= 0) return moved;
       final off = math.log(want / width) / math.ln2;
       if (off.abs() < 0.02) return moved;
       moved = CameraPosition(target: target, zoom: camera.zoom - off);
@@ -832,9 +839,14 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       // 배율 바로잡기는 덤이다. 지도가 닫혔거나 보이는 범위를 못 읽으면 첫 이동만으로 둔다
       if (_open(map)) logFailure('지도 배율 바로잡기 실패', error);
     }
+    if (!latest()) return null;
     _programMove();
     return moved;
   }
+
+  /// 프로그램이 카메라를 옮긴 차례. 뒤에 시작한 이동이 있으면 앞 이동의 마무리(배율 바로잡기·끊긴 이동 잇기)는 하지 않는다.
+  /// 하면 역 찾기 이동 중에 누른 「전국 보기」가 그 역으로 되돌아간다
+  int _moveTurn = 0;
 
   /// 이 때까지 멈춘 카메라는 프로그램이 옮긴 것이다(전국 보기·단독 보기·역 찾기·이동 범위 보정). 손으로 옮긴 것만 보정한다
   DateTime _quietUntil = DateTime.fromMillisecondsSinceEpoch(0);
@@ -894,13 +906,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Future<void> _animateTo(CameraPosition to, Duration duration) async {
     final map = _map;
     if (map == null) return;
+    final turn = ++_moveTurn;
+    bool latest() => _open(map) && turn == _moveTurn;
     _programMove(duration);
     final touched = _touches;
     await map.animateCamera(CameraUpdate.newCameraPosition(to), duration: duration);
-    if (!_open(map)) return;
+    if (!latest()) return;
     try {
       final now = await map.queryCameraPosition();
-      if (!_open(map) || now == null || _touches != touched) return;
+      if (!latest() || now == null || _touches != touched) return;
       // 목표 배율에서 4포인트·배율 0.05 넘게 어긋나면 끊긴 것이다
       final slack = 4 / (512 * math.pow(2, to.zoom)) * 360;
       final off = (now.target.latitude - to.target.latitude).abs() > slack ||
@@ -1011,9 +1025,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       final limits = _limitsFor(size);
       if (size != _mapSize) {
         _mapSize = size;
-        // 단독 보기를 맞춘 뒤 지도 크기가 바뀌었으면(화면 전환 중에 맞춘 경우) 새 크기로 다시 맞춘다
+        // 단독 보기를 맞춘 뒤 지도 크기가 바뀌었으면(화면 전환 중에 맞춘 경우) 새 크기로 다시 맞춘다.
+        // 손으로 옮긴 지도는 그대로 둔다: 검색을 열면 키보드가 지도 높이를 줄였다 늘인다
         final solo = ref.read(soloLineProvider);
-        if (solo != null && _fittedLine != null && _fitSize != null && _fitSize != size) {
+        final untouched = _touches == _lineTouches || _stillAt(_lineCamera);
+        if (solo != null && _fittedLine != null && _fitSize != null && _fitSize != size && untouched) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) unawaited(_send(() => _fitLine(solo)));
           });
@@ -1075,7 +1091,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                 unawaited(_send(() => _focusNode(pending)));
               } else if (!_fitted) {
                 _fitted = true;
-                unawaited(_send(_fitJapan));
+                // 스타일을 읽는 사이에 켠 단독 보기는 전국 보기가 덮지 않는다
+                final solo = ref.read(soloLineProvider);
+                unawaited(_send(() => solo == null ? _fitJapan() : _fitLine(solo)));
               }
               // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
               unawaited(_send(() => _addMarkerImages(map)).then((_) {
