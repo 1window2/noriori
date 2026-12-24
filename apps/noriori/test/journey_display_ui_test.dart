@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -675,9 +676,12 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       if (tap != null) {
+        await tester.scrollUntilVisible(find.byKey(ValueKey('service-option-$tap')), 60, scrollable: find.byType(Scrollable).last);
+        await tester.pumpAndSettle();
+        // 줄이 화면보다 높을 수 있어 라디오를 누른다
         await tester.ensureVisible(find.byKey(ValueKey('service-option-$tap')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(ValueKey('service-option-$tap')));
+        await tester.tapAt(tester.getTopLeft(find.byKey(ValueKey('service-option-$tap'))) + const Offset(28, 16));
         await tester.pumpAndSettle();
       }
       return result;
@@ -691,6 +695,28 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('service-option-none')));
       await tester.pumpAndSettle();
       expect(find.text(t.serviceTitle), findsNothing);
+    });
+
+    testWidgets('화면 읽기: 고름 단추마다 계통 이름과 범위를 읽고, 「정하지 않음」도 이름이 있다. 실행하면 고른다', (tester) async {
+      final handle = tester.ensureSemantics();
+      final t = AppLocale.ko.buildSync().journey;
+      await pumpSheet(tester);
+      final span = t.span(a: _names['a']!, b: _names['z']!);
+      final want = {
+        'none': t.serviceNone(line: _book.lines['l4']!),
+        's0': 'Very Long Through Service Name 0, $span, ${t.servicePasses(n: 3)}',
+        's2': 'Very Long Through Service Name 2, $span, ${t.servicePasses(n: 5)}',
+      };
+      for (final MapEntry(key: id, value: label) in want.entries) {
+        final data = tester.getSemantics(find.byKey(ValueKey('service-option-$id'))).getSemanticsData();
+        expect(data.label, label);
+        expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+        expect(data.flagsCollection.isSelected == Tristate.isTrue, id == 's2', reason: id);
+      }
+      tester.semantics.tap(find.semantics.byLabel(want['s0']!));
+      await tester.pumpAndSettle();
+      expect(find.text(t.serviceTitle), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('계통을 고르면 그 ID', (tester) async {
@@ -772,6 +798,35 @@ void main() {
     expect(spans['Stop 0'], (FontWeight.w700, tokens.text));
     expect(pickChainForm(context, choice, 1000), ChainForm.full);
     expect(pickChainForm(context, choice, 280), ChainForm.relative);
+  });
+
+  testWidgets('구간 띠: 계통 이름이 기록 노선 이름과 같으면 「기록 노선」을 되풀이하지 않는다', (tester) async {
+    final t = AppLocale.ko.buildSync().journey;
+    Future<void> pump(LegMarkSource source, String name, {String note = ''}) => tester.pumpWidget(TranslationProvider(
+          child: MaterialApp(
+            theme: appTheme(Brightness.light),
+            home: Scaffold(
+              body: JourneyLegBand(
+                mark: LegMark(run: 0, source: source, lineId: 'l1', shownLineId: 'l1', serviceId: 's1'),
+                name: name,
+                note: note,
+                legal: '메구로선',
+                km: '6.5 km',
+              ),
+            ),
+          ),
+        ));
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    for (final source in [LegMarkSource.auto, LegMarkSource.picked]) {
+      for (final note in ['', ' (덴엔쵸후 경유)']) {
+        await pump(source, '메구로선', note: note);
+        expect(find.textContaining('메구로선$note', findRichText: true), findsOneWidget);
+        expect(find.textContaining(t.recordedAs(line: '')), findsNothing, reason: '$source');
+        expect(find.textContaining(t.autoService), findsNothing, reason: '$source');
+      }
+      await pump(source, '토요코선');
+      expect(find.textContaining(t.recordedAs(line: '메구로선')), findsOneWidget, reason: '$source');
+    }
   });
 
   test('사슬 줄 수: 덩어리 사이에서만 줄을 바꾸고, 줄보다 긴 덩어리는 안에서 바꾼다', () {

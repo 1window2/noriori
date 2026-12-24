@@ -937,6 +937,9 @@ class _ShownServiceRows extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               enabled: onTap != null,
               onTap: onTap == null ? null : () => onTap!(i),
+              // 색 칩은 기호보다 좁다. 기호 칸의 최소 폭을 두면 칩일 때만 글과 멀어진다
+              minLeadingWidth: 0,
+              horizontalTitleGap: LineMark.gapBeside(context, mark.emblem, 12),
               leading: LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
               title: Text(picked == null ? '${t.pickService} · ${t.servicesCount(n: mark.options.length)}' : nameIn(names, picked),
                   style: picked == null ? text.bodyMedium?.copyWith(color: accent) : null),

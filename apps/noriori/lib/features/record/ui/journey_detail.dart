@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/transfer_word.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
@@ -17,7 +18,7 @@ import 'walk_text.dart';
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (docs/research/v1.1.0-route-display-design.md §4, candidate-list §3.6,
 // candidate-display §6). 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
 // - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
-// - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km. 계통 이름이면 아래 작은 글 「기록 노선 …」.
+// - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
 // - 겹치는 구간(고를 계통이 있음)만 구간 줄 전체가 누름 자리다(「운행 계통 고르기 · 계통 n ›」).
 // - 경계 스위치 이름표는 「내려서 환승함」 고정, 아래 작은 줄만 상태를 보인다: 켜짐이면 「직통 가능」(근거 있을 때), 꺼짐이면
 //   「같은 열차로 직통」 (v1.1.0-candidate-display.md §9-3: 이름표를 상태마다 바꾸면 꺼진 「내리지 않음」이 이중 부정으로 읽힘).
@@ -349,6 +350,7 @@ class JourneyLegBand extends StatelessWidget {
     required this.name,
     required this.legal,
     required this.km,
+    this.note = '',
     this.options = 0,
     this.onPick,
     this.forks = 0,
@@ -359,6 +361,9 @@ class JourneyLegBand extends StatelessWidget {
 
   /// 보이는 이름(계통 이름 또는 법적 노선 이름).
   final String name;
+
+  /// 이름 뒤의 가르는 말(「(무사시코스기 경유)」).
+  final String note;
 
   /// 법적 노선의 그날 이름(「기록 노선」).
   final String legal;
@@ -379,7 +384,8 @@ class JourneyLegBand extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final accent = Theme.of(context).colorScheme.primary;
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
-    final service = mark.serviceId != null;
+    // 계통 이름이 기록 노선 이름과 같으면 같은 말을 되풀이하지 않는다
+    final service = mark.serviceId != null && !sameShownName(name, legal);
     final recorded = switch (mark.source) {
       LegMarkSource.auto => '${t.autoService} · ${t.recordedAs(line: legal)}',
       LegMarkSource.picked => t.recordedAs(line: legal),
@@ -406,12 +412,12 @@ class JourneyLegBand extends StatelessWidget {
                   children: [
                     MergeSemantics(
                       child: Row(
-                        spacing: 8,
+                        spacing: LineMark.gapBeside(context, mark.emblem, 8),
                         children: [
                           LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
                           Flexible(
                             child: Text.rich(TextSpan(children: [
-                              TextSpan(text: name, style: text.bodyMedium?.copyWith(color: tokens.text)),
+                              TextSpan(text: '$name$note', style: text.bodyMedium?.copyWith(color: tokens.text)),
                               TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
                             ])),
                           ),
@@ -471,15 +477,17 @@ class ServicePickSheet extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final small = text.bodySmall?.copyWith(color: tokens.textMuted);
-    Widget row(String value, Widget mark, String label, List<String> notes) {
+    Widget row(String value, Widget mark, String label, List<String> notes, {LineEmblem? emblem}) {
       final on = (current ?? '') == value;
-      return Semantics(
+      void pick() => Navigator.pop(context, value);
+      return TapSemantics(
+        label: [label, ...notes].join(', '),
         selected: on,
-        button: true,
         inMutuallyExclusiveGroup: true,
+        onTap: pick,
         child: InkWell(
           key: ValueKey('service-option-${value.isEmpty ? 'none' : value}'),
-          onTap: () => Navigator.pop(context, value),
+          onTap: pick,
           child: Container(
             color: on ? tokens.lineRidden.withValues(alpha: 0.06) : null,
             padding: const EdgeInsets.fromLTRB(16, 10, 20, 10),
@@ -493,7 +501,7 @@ class ServicePickSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      MergeSemantics(child: Row(spacing: 8, children: [mark, Flexible(child: Text(label, style: text.bodyLarge))])),
+                      Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: Text(label, style: text.bodyLarge))]),
                       for (final note in notes) Text(note, style: small),
                     ],
                   ),
@@ -529,6 +537,7 @@ class ServicePickSheet extends StatelessWidget {
                       LineMark(code: r.code, shape: r.shape, emblem: r.emblem, color: r.color),
                       r.name,
                       [r.span, if (r.passes > 0) t.servicePasses(n: r.passes), if (r.also != null) t.serviceAlso(range: r.also!)],
+                      emblem: r.emblem,
                     ),
                 ],
               ),
