@@ -16,12 +16,15 @@ import '../map_style.dart';
 /// 범례 단추가 보이는가. 시트가 지도의 반 이상을 덮으면 숨긴다
 bool legendButtonVisible({required double sheetHeight, required double mapHeight}) => sheetHeight < mapHeight * 0.5;
 
-/// 지도 범례 시트를 연다 (DESIGN §7.2). 다른 시트처럼 끌기 손잡이는 없고 화면 높이의 7할까지다.
+/// 지도 범례 시트를 연다 (DESIGN §7.2). 화면 높이의 7할까지다.
+/// 내용이 길어 안에서 굴러가므로 끌기가 시트로 가지 않는다. 손잡이와 고정된 제목을 두어 그곳을 끌어 닫는다. 화면 읽기에서는 손잡이를 눌러 닫는다
 Future<void> showMapLegend(BuildContext context, {required bool showClosed, required bool heat, int? year, bool planned = false}) =>
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.tokens.paper,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
+      showDragHandle: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
       builder: (_) => MapLegend(showClosed: showClosed, heat: heat, year: year, planned: planned),
     );
@@ -185,54 +188,66 @@ class MapLegend extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(header: true, child: Text(t.legend, style: text.titleMedium)),
-            _Group(
-              title: t.legendLines,
-              rows: [
-                _Row(label: t.legendRiddenJr, swatch: _LineSwatch(color: tokens.lineRiddenJr, width: 3.2)),
-                _Row(label: t.legendRiddenOther, swatch: _LineSwatch(color: tokens.lineRidden, width: 3.2)),
-                if (planned)
-                  _Row(
-                    label: context.t.planned.legend,
-                    swatch: _PlannedSwatch(left: tokens.mapLinePlannedJr, right: tokens.mapLinePlanned, width: plannedWidths[2].toDouble()),
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Semantics(header: true, child: Text(t.legend, style: text.titleMedium)),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Group(
+                    title: t.legendLines,
+                    rows: [
+                      _Row(label: t.legendRiddenJr, swatch: _LineSwatch(color: tokens.lineRiddenJr, width: 3.2)),
+                      _Row(label: t.legendRiddenOther, swatch: _LineSwatch(color: tokens.lineRidden, width: 3.2)),
+                      if (planned)
+                        _Row(
+                          label: context.t.planned.legend,
+                          swatch: _PlannedSwatch(left: tokens.mapLinePlannedJr, right: tokens.mapLinePlanned, width: plannedWidths[2].toDouble()),
+                        ),
+                      _Row(label: t.legendUnridden, swatch: _LineSwatch(color: tokens.lineUnridden, width: 1.4)),
+                    ],
                   ),
-                _Row(label: t.legendUnridden, swatch: _LineSwatch(color: tokens.lineUnridden, width: 1.4)),
-              ],
+                  _Group(
+                    title: t.legendStations,
+                    rows: [
+                      _Row(label: t.legendPassed, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.surface, radius: 5, stroke: 1.5)),
+                      _Row(label: t.legendStepped, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.lineRidden, radius: 5, stroke: 1.5)),
+                      _Row(label: t.legendTransfer, swatch: _DotSwatch(color: tokens.lineUnridden, center: tokens.surface, radius: 7, stroke: 2)),
+                      _Row(label: t.legendMixed, swatch: _SplitSwatch(left: tokens.lineRiddenJr, right: tokens.lineRidden, radius: 5, stroke: 1.5)),
+                    ],
+                  ),
+                  _Group(
+                    title: context.t.map.closed,
+                    off: showClosed ? null : t.legendOff,
+                    rows: [
+                      _Row(label: t.legendClosedRidden, swatch: _LineSwatch(color: tokens.lineClosedRidden, width: 3.2 * 0.8)),
+                      _Row(label: t.legendClosedUnridden, swatch: _LineSwatch(color: tokens.lineClosedUnridden, width: 1.6, dash: const [3, 2])),
+                      _Row(label: t.legendClosedUnknown, swatch: _TailSwatch(color: tokens.lineClosedUnridden)),
+                    ],
+                  ),
+                  _Group(
+                    title: t.legendOther,
+                    rows: [
+                      _Row(label: transferWord(context, TransferKind.indirect), swatch: _LineSwatch(color: tokens.walkTransfer, width: 1.5, dash: const [1, 2], round: true)),
+                      if (heat) _Row(label: '${t.legendHeat} 0%–50%+', swatch: _HeatSwatch(color: tokens.lineRidden)),
+                    ],
+                    note: year == null ? null : t.yearHint,
+                  ),
+                ],
+              ),
             ),
-            _Group(
-              title: t.legendStations,
-              rows: [
-                _Row(label: t.legendPassed, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.surface, radius: 5, stroke: 1.5)),
-                _Row(label: t.legendStepped, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.lineRidden, radius: 5, stroke: 1.5)),
-                _Row(label: t.legendTransfer, swatch: _DotSwatch(color: tokens.lineUnridden, center: tokens.surface, radius: 7, stroke: 2)),
-                _Row(label: t.legendMixed, swatch: _SplitSwatch(left: tokens.lineRiddenJr, right: tokens.lineRidden, radius: 5, stroke: 1.5)),
-              ],
-            ),
-            _Group(
-              title: context.t.map.closed,
-              off: showClosed ? null : t.legendOff,
-              rows: [
-                _Row(label: t.legendClosedRidden, swatch: _LineSwatch(color: tokens.lineClosedRidden, width: 3.2 * 0.8)),
-                _Row(label: t.legendClosedUnridden, swatch: _LineSwatch(color: tokens.lineClosedUnridden, width: 1.6, dash: const [3, 2])),
-                _Row(label: t.legendClosedUnknown, swatch: _TailSwatch(color: tokens.lineClosedUnridden)),
-              ],
-            ),
-            _Group(
-              title: t.legendOther,
-              rows: [
-                _Row(label: transferWord(context, TransferKind.indirect), swatch: _LineSwatch(color: tokens.walkTransfer, width: 1.5, dash: const [1, 2], round: true)),
-                if (heat) _Row(label: '${t.legendHeat} 0%–50%+', swatch: _HeatSwatch(color: tokens.lineRidden)),
-              ],
-              note: year == null ? null : t.yearHint,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

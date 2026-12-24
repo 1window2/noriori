@@ -375,7 +375,7 @@ void main() {
       });
     }
 
-    testWidgets('범례 단추: 44dp 누름 자리, 32dp 둥근 판, 구분선 테, 읽는 이름은 「범례」이고 누르면 끌기 손잡이 없는 시트가 열린다', (tester) async {
+    testWidgets('범례 단추: 44dp 누름 자리, 32dp 둥근 판, 구분선 테, 읽는 이름은 「범례」이고 누르면 끌기 손잡이가 있는 시트가 열린다', (tester) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
@@ -405,7 +405,7 @@ void main() {
       await tester.tap(find.byType(MapLegendButton));
       await tester.pumpAndSettle();
       expect(find.byType(MapLegend), findsOneWidget);
-      expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isNot(true));
+      expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isTrue);
       semantics.dispose();
     });
 
