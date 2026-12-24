@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/lead_trail_row.dart';
+import '../../../app/widgets/summary_actions.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/ride_query_controller.dart';
 
@@ -100,28 +103,42 @@ class _RideSearchBarState extends ConsumerState<RideSearchBar> {
 }
 
 /// 팝업 아래의 [초기화] … [취소] [확인]. 초기화는 팝업 안의 선택만 기본값으로 되돌린다.
-/// 좁은 폭·큰 글자에서 한 줄에 들지 않으면 [취소] [확인]이 줄을 바꾼다(넘치지 않는다).
+/// 셋은 한 줄이다. 줄에 들지 않을 만큼 좁으면 [취소] [확인]만 다음 줄 끝으로 내려간다(넘치지 않는다).
 List<Widget> _dialogActions(BuildContext context, {required VoidCallback onReset, required VoidCallback onApply}) {
   final t = context.t.record;
   return [
-    TextButton(onPressed: onReset, child: Text(t.reset)),
-    Wrap(
-      alignment: WrapAlignment.end,
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-        FilledButton(onPressed: onApply, child: Text(t.apply)),
-      ],
+    LeadTrailRow(
+      lead: TextButton(style: SummaryActions.compactText, onPressed: onReset, child: Text(t.reset)),
+      trail: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 4,
+        children: [
+          TextButton(style: SummaryActions.compactText, onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
+          FilledButton(style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: onApply, child: Text(t.apply)),
+        ],
+      ),
     ),
   ];
 }
 
-/// 좁은 화면에서도 체크 줄과 단추가 들어가게 팝업 바깥 여백을 줄인다.
-const _dialogInset = EdgeInsets.symmetric(horizontal: 24, vertical: 24);
+/// 좁은 화면에서도 체크 줄과 단추가 들어가게 팝업의 바깥 여백과 단추 줄의 안쪽 여백을 줄인다.
+const _dialogInset = EdgeInsets.symmetric(horizontal: 16, vertical: 24);
+const _actionsPadding = EdgeInsets.fromLTRB(16, 0, 16, 24);
+
+/// 팝업 본문의 좌우 여백.
+const _bodyInset = 24.0;
+
+/// 방향 단추 둘을 나란히 놓을 수 있는가. 안 되면 위아래로 쌓는다(「Descen / ding」처럼 낱말 가운데서 끊기지 않게).
+/// 팝업은 본문의 제 폭을 재므로 그 안에서 폭을 물을 수 없어([LayoutBuilder]) 화면 폭에서 여백을 뺀 가장 넓은 폭으로 본다.
+bool _sideBySide(BuildContext context, List<String> labels) {
+  final room = MediaQuery.sizeOf(context).width - _dialogInset.horizontal - _bodyInset * 2;
+  final style = Theme.of(context).textTheme.labelLarge;
+  // 체크 아이콘과 그 간격(18+8), 단추 안쪽 여백(12×2), 테두리
+  return labels.every((label) => textWidth(context, label, style) + 26 + 24 + 4 <= room / labels.length);
+}
 
 Widget _sectionHead(BuildContext context, String label) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+      padding: const EdgeInsets.fromLTRB(_bodyInset, 12, _bodyInset, 4),
       child: Semantics(
         header: true,
         child: Text(label, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.tokens.textMuted)),
@@ -138,7 +155,7 @@ Future<RideFilter?> showRideFilterDialog(BuildContext context, RideFilter curren
             final t = context.t.record;
             Widget check(String label, bool value, RideFilter Function(bool on) next) => CheckboxListTile(
                   dense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: _bodyInset),
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(label),
                   value: value,
@@ -169,7 +186,7 @@ Future<RideFilter?> showRideFilterDialog(BuildContext context, RideFilter curren
                   check(context.t.planned.badge, draft.planned, (on) => draft.copyWith(planned: on)),
                 ],
               ),
-              actionsAlignment: MainAxisAlignment.spaceBetween,
+              actionsPadding: _actionsPadding,
               actions: _dialogActions(
                 context,
                 onReset: () => setState(() => draft = const RideFilter()),
@@ -206,7 +223,7 @@ Future<RideSort?> showRideSortDialog(BuildContext context, RideSort current) => 
                 children: [
                   _sectionHead(context, t.sortOrder),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: _bodyInset, vertical: 4),
                     child: SegmentedButton<bool>(
                       style: SegmentedButton.styleFrom(
                         selectedBackgroundColor: context.tokens.lineRidden.withValues(alpha: .2),
@@ -216,6 +233,7 @@ Future<RideSort?> showRideSortDialog(BuildContext context, RideSort current) => 
                         ButtonSegment(value: true, label: Text(t.descending)),
                         ButtonSegment(value: false, label: Text(t.ascending)),
                       ],
+                      direction: _sideBySide(context, [t.descending, t.ascending]) ? Axis.horizontal : Axis.vertical,
                       selected: {draft.descending},
                       onSelectionChanged: (picked) => setState(() => draft = draft.copyWith(descending: picked.single)),
                     ),
@@ -230,7 +248,7 @@ Future<RideSort?> showRideSortDialog(BuildContext context, RideSort current) => 
                         for (final MapEntry(:key, value: label) in keys.entries)
                           RadioListTile<RideSortKey>(
                             dense: true,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: _bodyInset),
                             value: key,
                             title: Text(label),
                           ),
@@ -239,7 +257,7 @@ Future<RideSort?> showRideSortDialog(BuildContext context, RideSort current) => 
                   ),
                 ],
               ),
-              actionsAlignment: MainAxisAlignment.spaceBetween,
+              actionsPadding: _actionsPadding,
               actions: _dialogActions(
                 context,
                 onReset: () => setState(() => draft = const RideSort()),

@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/app_bar_title.dart';
@@ -14,13 +11,7 @@ import 'whole_words.dart';
 
 /// 좁은 폭·큰 글자에서도 낱말 가운데서 줄이 바뀌지 않는다
 void main() {
-  setUpAll(() async {
-    final fonts = FontLoader(appFontFamily);
-    for (final weight in const ['Regular', 'Medium', 'Bold']) {
-      fonts.addFont(File('assets/fonts/Pretendard-$weight.otf').readAsBytes().then(ByteData.sublistView));
-    }
-    await fonts.load();
-  });
+  setUpAll(loadAppFont);
 
   Future<void> pump(WidgetTester tester, double width, double scale, Widget child) async {
     tester.view.physicalSize = Size(width, 640);

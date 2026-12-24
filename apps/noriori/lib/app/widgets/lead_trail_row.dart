@@ -53,9 +53,11 @@ class _RenderLeadTrail extends RenderBox
     if (child.parentData is! _LeadTrailData) child.parentData = _LeadTrailData();
   }
 
+  /// 끝 묶음을 한 줄로 놓았을 때의 폭. [Wrap]의 제 폭(intrinsic)은 단추 사이 간격을 빼고 세어 그만큼 모자라므로 놓아 본 폭으로 잰다
+  double get _trailWidth => _trail.getDryLayout(const BoxConstraints()).width;
+
   /// 한 줄에 드는가. 앞 묶음의 제 폭(줄 바꿈 없이, [_minLead]까지만)과 끝 묶음의 제 폭을 더해 본다.
-  bool _oneLine(double width) =>
-      math.min(_minLead, _lead.getMaxIntrinsicWidth(double.infinity)) + _trail.getMaxIntrinsicWidth(double.infinity) <= width;
+  bool _oneLine(double width) => math.min(_minLead, _lead.getMaxIntrinsicWidth(double.infinity)) + _trailWidth <= width;
 
   @override
   double computeMinIntrinsicWidth(double height) =>
@@ -63,7 +65,7 @@ class _RenderLeadTrail extends RenderBox
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      _lead.getMaxIntrinsicWidth(height) + _trail.getMaxIntrinsicWidth(height);
+      _lead.getMaxIntrinsicWidth(height) + _trailWidth;
 
   @override
   double computeMinIntrinsicHeight(double width) => _heightFor(width, (box, w) => box.getMinIntrinsicHeight(w));
@@ -73,7 +75,7 @@ class _RenderLeadTrail extends RenderBox
 
   double _heightFor(double width, double Function(RenderBox box, double width) height) {
     if (_oneLine(width)) {
-      final trailWidth = _trail.getMaxIntrinsicWidth(double.infinity);
+      final trailWidth = _trailWidth;
       return math.max(height(_lead, width - trailWidth), height(_trail, trailWidth));
     }
     return height(_lead, width) + height(_trail, width);

@@ -41,6 +41,10 @@ Widget withTextScaleCap(BuildContext context, Widget child) {
   return MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: maxTextScale)), child: child);
 }
 
+/// 글 단추·테두리 단추·꽉 찬 단추의 가장 작은 크기. 기본값은 글 단추 40에 꽉 찬 단추만 여백이 커서 한 줄의 「취소」와 「저장」 높이가
+/// 달랐다. 셋이 같은 값을 쓰고, 글자를 키워도(상한 [maxTextScale]) 한 줄 글은 이 높이를 넘지 않는다
+const buttonMinSize = Size(64, 44);
+
 /// 화면마다 AppBar가 있지는 않다. 앱 전체에 한 번 깐다.
 Widget withOverlayStyle(BuildContext context, Widget? child) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayStyle(Theme.of(context).brightness),
@@ -136,9 +140,12 @@ ThemeData appTheme(Brightness brightness) {
         disabledBackgroundColor: t.track,
         disabledForegroundColor: t.textClosed,
         textStyle: text.labelLarge,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        minimumSize: buttonMinSize,
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: buttonMinSize)),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: buttonMinSize)),
     // 꺼진 스위치의 테와 손잡이는 구분선 색(outline)이 아니라 흐린 글자색이다. 구분선 색은 종이 바탕에 묻혀 스위치가 없는 듯 보였다.
     // 막힌 스위치와 켜진 스위치는 기본 규칙(null) 그대로다
     switchTheme: SwitchThemeData(

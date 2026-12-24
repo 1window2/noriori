@@ -57,7 +57,11 @@ class _NameDialogState extends State<_NameDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.session.cancel)),
-        FilledButton(onPressed: _done, child: Text(t.save)),
+        // 이름이 비었거나 빈칸뿐이면 저장할 것이 없다. 켜 두면 눌러도 아무 일이 없었다
+        ValueListenableBuilder(
+          valueListenable: _field,
+          builder: (context, value, _) => FilledButton(onPressed: value.text.trim().isEmpty ? null : _done, child: Text(t.save)),
+        ),
       ],
     );
   }
