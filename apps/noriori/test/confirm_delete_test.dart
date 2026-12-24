@@ -280,7 +280,7 @@ void main() {
       }
     }
 
-    Future<void> open(WidgetTester tester, String path, {List<Object> rows = const []}) async {
+    Future<void> open(WidgetTester tester, String path, {List<Object> rows = const [], Future<String>? device}) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);
       tester.view.physicalSize = const Size(390, 1800);
       tester.view.devicePixelRatio = 1;
@@ -311,6 +311,7 @@ void main() {
           todayProvider.overrideWithValue(_today),
           nowProvider.overrideWithValue(() => _now),
           journeyWorkerProvider.overrideWith((ref) async => null),
+          if (device != null) deviceIdProvider.overrideWith((ref) => device),
         ],
         child: _app(router),
       ));
@@ -470,6 +471,26 @@ void main() {
       await settle(tester);
       expect(await gone(tester), isEmpty);
       await close(tester);
+    });
+
+    testWidgets('여정으로 묶는 저장이 도는 동안 더 고른 기록은 그 여정에 들지 않는다', (tester) async {
+      final device = Completer<String>();
+      await open(tester, '/list', rows: [ride('x', 'n_shinjuku', 'n_shibuya'), ride('y', 'n_ueno', 'n_tokyo')], device: device.future);
+      await tester.longPress(find.textContaining('신주쿠 → '));
+      await settle(tester, 5);
+      await tester.tap(find.widgetWithText(FilledButton, t.trip.make));
+      await settle(tester, 8);
+      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '봄 여행');
+      await settle(tester, 2);
+      await tester.tap(find.widgetWithText(FilledButton, t.trip.save));
+      await settle(tester, 8);
+      await tester.tap(find.textContaining('우에노 → '));
+      device.complete('d');
+      await settle(tester);
+      final rides = (await tester.runAsync(session.records.snapshot))!.rides;
+      final bundled = {for (final row in rides) if (row.tripId != null) row.rideId.value};
+      await close(tester);
+      expect(bundled, {'x'});
     });
 
     testWidgets('기록 수정과 전체 수정의 삭제 단추', (tester) async {

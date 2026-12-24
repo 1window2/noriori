@@ -123,8 +123,10 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
     final name = await askTripName(context);
     if (name == null || !mounted) return;
     final commands = ref.read(tripCommandsProvider);
+    // 저장이 도는 동안 더 고르거나 풀어도 누른 때 고른 것만 묶는다
+    final ids = {..._picked};
     await guarded(() async {
-      final change = await commands.make(name, _picked);
+      final change = await commands.make(name, ids);
       if (!mounted) return;
       setState(_picked.clear);
       showUndoSnack(
