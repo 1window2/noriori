@@ -139,7 +139,6 @@ List<DisplaySegment> displaySegments(
   Map<String, String> routeNames = const {},
 }) {
   final legs = journey.legs;
-  String group(String node) => network.data.nodeGroups[node] ?? node;
   bool joined(int b) {
     final a = marks[b];
     final c = marks[b + 1];
@@ -167,7 +166,7 @@ List<DisplaySegment> displaySegments(
       mark: mark,
       meters: [for (var j = i; j <= k; j++) legs[j].meters].fold(0, (sum, m) => sum + m),
       hues: joinHues([for (var j = i; j <= k; j++) ...marks[j].stretches.hues]),
-      key: '${group(legs[i].from)}|${service ?? legs[i].lineId}|${group(legs[k].to)}|'
+      key: '${network.groupOf(legs[i].from)}|${service ?? legs[i].lineId}|${network.groupOf(legs[k].to)}|'
           '${[for (var j = i; j <= k && j < journey.edges.length; j++) ...journey.edges[j]].join(',')}',
     ));
     i = k + 1;
@@ -346,7 +345,6 @@ List<(int, int)> _lcs(List<String> a, List<String> b) {
 typedef RouteStepKey = ({String key, String from, int leg});
 
 List<RouteStepKey> routeStepKeys(Network network, Journey journey) {
-  String group(String node) => network.data.nodeGroups[node] ?? node;
   final out = <RouteStepKey>[];
   for (final (i, leg) in journey.legs.indexed) {
     var at = leg.from;
@@ -354,7 +352,7 @@ List<RouteStepKey> routeStepKeys(Network network, Journey journey) {
       final edge = network.edges[id];
       if (edge == null) continue;
       final next = edge.from == at ? edge.to : edge.from;
-      out.add((key: '${group(at)}>${group(next)}@${leg.lineId}', from: at, leg: i));
+      out.add((key: '${network.groupOf(at)}>${network.groupOf(next)}@${leg.lineId}', from: at, leg: i));
       at = next;
     }
   }
@@ -442,7 +440,6 @@ typedef ChoiceNote = ({String name, bool via, int leg});
 /// 2. 뒤 후보에 그런 역이 없으면 앞 후보에 붙인다.
 /// 3. 어느 쪽에도 없으면(大阪→新大阪의 東海道本線과 梅田貨物線) 계통이 다른 첫 구간에 계통 이름.
 void _tellApart(Network network, List<ChoiceView> choices, Map<String, String> names, Map<String, String> routeNames) {
-  String group(String node) => network.data.nodeGroups[node] ?? node;
   for (final choice in choices) {
     choice.notes = const {};
   }
@@ -455,14 +452,14 @@ void _tellApart(Network network, List<ChoiceView> choices, Map<String, String> n
       final passed = {
         for (final twin in twins)
           if (!identical(twin, choice))
-            for (final step in twin.steps) group(step.from),
+            for (final step in twin.steps) network.groupOf(step.from),
       };
-      final ends = {group(choice.journey.legs.first.from), group(choice.journey.legs.last.to)};
+      final ends = {network.groupOf(choice.journey.legs.first.from), network.groupOf(choice.journey.legs.last.to)};
       for (final (k, segment) in choice.segments.indexed) {
         final own = [
           for (final step in choice.steps)
             if (step.leg >= segment.first && step.leg <= segment.last)
-              if (!passed.contains(group(step.from)) && !ends.contains(group(step.from)) && names.containsKey(step.from))
+              if (!passed.contains(network.groupOf(step.from)) && !ends.contains(network.groupOf(step.from)) && names.containsKey(step.from))
                 if (network.stopsOn(choice.journey.legs[step.leg].routeId, step.from, choice.journey.day)) step,
         ];
         if (own.isEmpty) continue;
