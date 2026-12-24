@@ -20,10 +20,10 @@ final sessionProvider = Provider<AppSession>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
 
-/// 기기 ID. 처음 쓸 때 만들고 복원으로 옮기지 않는다.
 /// 앱을 새 세션으로 다시 연다(받은 데이터 「지금 적용」). 시작 문이 바꿔 끼운다.
 final restartProvider = Provider<void Function()>((ref) => () {});
 
+/// 기기 ID. 처음 쓸 때 만들고 복원으로 옮기지 않는다.
 final deviceIdProvider = FutureProvider<String>((ref) {
   final session = ref.watch(sessionProvider);
   return SettingStore(session.db).readOrCreate(
@@ -56,6 +56,8 @@ class NameBooks extends Notifier<Map<AppLocale, NameBook>> {
   Future<void> ensure(AppLocale locale) async {
     if (state.containsKey(locale)) return;
     final book = await PackReader(ref.read(sessionProvider).db, languages: nameLanguages(locale)).nameBook();
+    // 읽는 사이에 세션이 닫혔다(받은 데이터 「지금 적용」)
+    if (!ref.mounted) return;
     state = {...state, locale: book};
   }
 }
@@ -192,9 +194,9 @@ base class PlannedAck extends Notifier<String?> {
   @override
   String? build() {
     final db = ref.watch(sessionProvider).db;
-    // 설정 표는 세션을 열 때 이미 있다. 첫 그림은 null이고 읽으면 바로 바뀐다
+    // 설정 표는 세션을 열 때 이미 있다. 첫 그림은 null이고 읽으면 바로 바뀐다. 읽는 사이에 확인했으면 그 날이 새 값이다
     SettingStore(db).read(plannedAckSetting).then((value) {
-      if (ref.mounted && value != null && value != state) state = value;
+      if (ref.mounted && state == null && value != null) state = value;
     });
     return null;
   }
