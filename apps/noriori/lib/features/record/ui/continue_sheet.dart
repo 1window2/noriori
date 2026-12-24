@@ -122,7 +122,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         final known = _head != null && _cards != null;
         final rest = ((known ? collapsed : continueSheetHeight) / box.maxHeight).clamp(0.05, _full);
         if (known) _report(collapsed);
-        // 펼친 높이는 목록 내용(머리 + 건수 × 줄 높이)까지다. 내용보다 높이 펼쳐 빈 화면이 생기던 것 (13회차 실기기)
+        // 펼친 높이는 목록 내용(머리 + 건수 × 줄 높이)까지다. 더 높이면 아래에 빈 화면이 생긴다
         final tile = _tile;
         final content = tile == null || _head == null ? null : _head! + rows.length * tile;
         final full = content == null ? _full : (content / box.maxHeight).clamp(rest, _full);

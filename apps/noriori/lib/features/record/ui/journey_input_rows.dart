@@ -161,7 +161,7 @@ class JourneyViaRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 4, 8, 4),
       child: LayoutBuilder(builder: (context, box) {
-        // 이름과 스위치가 한 줄에 들지 않으면 스위치만 다음 줄로 내린다. 이름은 늘 「경유 n」과 같은 줄이다(이름만 위로 올라가 보이던 것).
+        // 이름과 스위치가 한 줄에 들지 않으면 스위치만 다음 줄로 내린다. 이름은 늘 「경유 n」과 같은 줄이다.
         // 스위치 60, 닫기 단추 48, 사이 8·8·8·4
         final room = box.maxWidth - textWidth(context, label, text.bodyLarge) - textWidth(context, t.viaChange, noteStyle) - 60 - 48 - 28 - 2;
         final one = textWidth(context, name, nameStyle) <= room;

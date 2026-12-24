@@ -582,7 +582,7 @@ String? _badge(BuildContext context, ResolveStatus status) {
 }
 
 /// 묶음 줄의 둘째 줄 (v1.1.0-journey-list-design.md §2.1). 노선 열(`A · n개 노선 경유 · Z`)과 고정부(거리·날짜·상태)가 하나도 줄지 않고 다 들어갈 때만 한 줄이고,
-/// 아니면 두 줄(노선 열 / 고정부)이다. 두 줄에서도 노선 열이 넘칠 때만 양쪽 노선 이름을 말줄임하고 가운데 글은 지킨다. 고정부는 줄이지 않는다.
+/// 아니면 두 줄(노선 열 / 고정부)이다. 두 줄에서도 노선 열이 넘칠 때만 양쪽 노선 이름을 말줄임하고 가운데 글은 지킨다. 고정부는 줄이지 않고 넘치면 줄을 바꾼다.
 class JourneyLinesLine extends StatelessWidget {
   const JourneyLinesLine({
     super.key,
