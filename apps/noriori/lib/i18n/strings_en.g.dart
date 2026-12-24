@@ -685,12 +685,6 @@ class _Translations$importing$en implements Translations$importing$ko {
 	@override String get fresh => 'New rides';
 	@override String rows({required Object count}) => '${count}';
 	@override String get distance => 'Total distance';
-	@override String get existing => 'Already in your rides';
-	@override String get deleted => 'Also restore deleted rides';
-	@override String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${count} row with no matching line',
-		other: '${count} rows with no matching line',
-	);
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${count} row unreadable',
 		other: '${count} rows unreadable',
@@ -2244,9 +2238,6 @@ extension on TranslationsEn {
 			'importing.fresh' => 'New rides',
 			'importing.rows' => ({required Object count}) => '${count}',
 			'importing.distance' => 'Total distance',
-			'importing.existing' => 'Already in your rides',
-			'importing.deleted' => 'Also restore deleted rides',
-			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row with no matching line', other: '${count} rows with no matching line', ), 
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row unreadable', other: '${count} rows unreadable', ), 
 			'importing.brokenHint' => 'Malformed, not imported',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row differs in distance', other: '${count} rows differ in distance', ), 
@@ -2299,11 +2290,11 @@ extension on TranslationsEn {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.noDate' => 'Date unknown',
 			'ticket.allTime' => 'All time',
 			'ticket.close' => 'Close',
+			_ => null,
+		} ?? switch (path) {
 			'sources.title' => 'Data sources',
 			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',

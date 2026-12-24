@@ -197,7 +197,7 @@ void main() {
     expect(t.tabs.map, 'Map');
     expect(t.session.stops(n: 1), '1 station');
     expect(t.session.stops(n: 2), '2 stations');
-    expect(t.importing.missed(n: 1, count: '1'), '1 row with no matching line');
+    expect(t.importing.broken(n: 1, count: '1'), '1 row unreadable');
     expect(dateText(t, '2026-11-02'), 'Nov 2, 2026');
     expect(dateText(t, '2026-11-XX'), 'Nov 2026');
     LocaleSettings.setLocaleSync(AppLocale.ja);

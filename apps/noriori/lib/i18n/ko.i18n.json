@@ -531,11 +531,6 @@
     "fresh": "새 기록",
     "rows": "$count건",
     "distance": "기록 거리 합계",
-    "existing": "이미 있는 기록",
-    "deleted": "삭제했던 기록도 다시 넣기",
-    "missed": {
-      "other": "노선을 찾지 못한 행 $count건"
-    },
     "broken": {
       "other": "읽지 못한 행 $count건"
     },

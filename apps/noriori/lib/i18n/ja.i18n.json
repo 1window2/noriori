@@ -531,11 +531,6 @@
     "fresh": "新しい記録",
     "rows": "$count件",
     "distance": "記録距離の合計",
-    "existing": "すでにある記録",
-    "deleted": "削除した記録も再度取り込む",
-    "missed": {
-      "other": "一致しなかった行 $count件"
-    },
     "broken": {
       "other": "読み込めなかった行 $count件"
     },

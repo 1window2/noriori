@@ -547,12 +547,6 @@
     "fresh": "New rides",
     "rows": "$count",
     "distance": "Total distance",
-    "existing": "Already in your rides",
-    "deleted": "Also restore deleted rides",
-    "missed": {
-      "one": "$count row with no matching line",
-      "other": "$count rows with no matching line"
-    },
     "broken": {
       "one": "$count row unreadable",
       "other": "$count rows unreadable"

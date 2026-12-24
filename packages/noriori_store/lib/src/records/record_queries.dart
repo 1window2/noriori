@@ -141,7 +141,7 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<int>('edge')});
   }
 
-  /// 예정 기록(「곧 탈 구간」)이 지날 구간. 지도의 점선이 쓴다. 탄 구간과 겹치는 것은 화면이 뺀다.
+  /// 예정 기록(「곧 탈 구간」)이 지날 구간. 지도의 옅은 선이 쓴다. 탄 구간과 겹치는 것은 화면이 뺀다.
   Stream<Set<int>> watchPlannedEdges({required String today}) => _db.customSelect(
         'SELECT DISTINCT edge FROM ride_edge WHERE ride_id IN ($_plannedIds)',
         variables: [d.Variable.withString(today)],
@@ -155,7 +155,7 @@ final class RecordQueries {
     return _edgeLines(ridden.sql, ridden.vars);
   }
 
-  /// 예정 구간마다 그 구간을 지날 기록의 노선. 점선의 JR·그 밖 색을 가린다.
+  /// 예정 구간마다 그 구간을 지날 기록의 노선. 옅은 선의 JR·그 밖 색을 가린다.
   Stream<Map<int, Set<String>>> watchPlannedEdgeLines({required String today}) =>
       _edgeLines('e.ride_id IN ($_plannedIds)', [d.Variable.withString(today)]);
 

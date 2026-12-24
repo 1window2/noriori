@@ -16,7 +16,4 @@ Future<void> runJourneyFill(RecordStore records, Network network) async {
 }
 
 /// 채움이 잇는 역 묶음. 옛 ID는 이 판의 ID로 옮긴 뒤 환승역 묶음을 찾고, 묶음이 없으면 그 역 하나다.
-String journeyGroupOf(Network network, String node) {
-  final id = network.resolveId(node).id;
-  return network.data.nodeGroups[id] ?? id;
-}
+String journeyGroupOf(Network network, String node) => network.groupOf(network.resolveId(node).id);

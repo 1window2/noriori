@@ -669,11 +669,6 @@ class _Translations$importing$ja implements Translations$importing$ko {
 	@override String get fresh => '新しい記録';
 	@override String rows({required Object count}) => '${count}件';
 	@override String get distance => '記録距離の合計';
-	@override String get existing => 'すでにある記録';
-	@override String get deleted => '削除した記録も再度取り込む';
-	@override String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '一致しなかった行 ${count}件',
-	);
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '読み込めなかった行 ${count}件',
 	);
@@ -2194,9 +2189,6 @@ extension on TranslationsJa {
 			'importing.fresh' => '新しい記録',
 			'importing.rows' => ({required Object count}) => '${count}件',
 			'importing.distance' => '記録距離の合計',
-			'importing.existing' => 'すでにある記録',
-			'importing.deleted' => '削除した記録も再度取り込む',
-			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '一致しなかった行 ${count}件', ), 
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '読み込めなかった行 ${count}件', ), 
 			'importing.brokenHint' => '形式エラーのため対象外',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '距離が異なる行 ${count}件', ), 
@@ -2249,11 +2241,11 @@ extension on TranslationsJa {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.noDate' => '日付不明',
 			'ticket.allTime' => '歴代',
 			'ticket.close' => '閉じる',
+			_ => null,
+		} ?? switch (path) {
 			'sources.title' => 'データの出典',
 			'sources.intro' => '名称・距離・日付などの事実情報を複数の出典から収集。norioriのデータはCC BY-SA 4.0。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',

@@ -1463,17 +1463,6 @@ class Translations$importing$ko {
 	/// ko: '기록 거리 합계'
 	String get distance => '기록 거리 합계';
 
-	/// ko: '이미 있는 기록'
-	String get existing => '이미 있는 기록';
-
-	/// ko: '삭제했던 기록도 다시 넣기'
-	String get deleted => '삭제했던 기록도 다시 넣기';
-
-	/// ko: '(other) {노선을 찾지 못한 행 $count건}'
-	String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '노선을 찾지 못한 행 ${count}건',
-	);
-
 	/// ko: '(other) {읽지 못한 행 $count건}'
 	String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '읽지 못한 행 ${count}건',
@@ -4045,9 +4034,6 @@ extension on Translations {
 			'importing.fresh' => '새 기록',
 			'importing.rows' => ({required Object count}) => '${count}건',
 			'importing.distance' => '기록 거리 합계',
-			'importing.existing' => '이미 있는 기록',
-			'importing.deleted' => '삭제했던 기록도 다시 넣기',
-			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선을 찾지 못한 행 ${count}건', ), 
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '읽지 못한 행 ${count}건', ), 
 			'importing.brokenHint' => '형식 오류로 제외',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '거리가 다른 행 ${count}건', ), 
@@ -4100,11 +4086,11 @@ extension on Translations {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.noDate' => '날짜 모름',
 			'ticket.allTime' => '역대',
 			'ticket.close' => '닫기',
+			_ => null,
+		} ?? switch (path) {
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
