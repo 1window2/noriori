@@ -334,7 +334,7 @@ class _Steps extends StatelessWidget {
             if (at > 0) Text('›', style: theme.textTheme.titleMedium),
             // 지금 단계는 옅은 바탕의 진한 글, 지난 단계는 누를 수 있는 파란 글, 남은 단계는 흐린 글이다. 지금 단계도 누를 것은 없어
             // 꺼진 단추지만 꺼진 색(회색)으로 두면 남은 단계와 가려지지 않는다
-            Semantics(
+            MergeSemantics(child: Semantics(
               selected: value == step,
               child: TextButton(
                 style: value == step
@@ -346,7 +346,7 @@ class _Steps extends StatelessWidget {
                   style: TextStyle(fontWeight: value == step ? FontWeight.bold : FontWeight.normal),
                 ),
               ),
-            ),
+            )),
           ],
         ],
       ),

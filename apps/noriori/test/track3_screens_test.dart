@@ -386,6 +386,11 @@ void main() {
       expect(ground(t.stepLine), AppTokens.light.lineRiddenSoft);
       expect(ink(t.stepLine), AppTokens.light.text);
       expect(ground(t.stepFrom), isNull);
+      // 화면 읽기는 「골라짐」을 단계 이름과 한 자리에서 읽는다
+      final semantics = tester.ensureSemantics();
+      expect(tester.getSemantics(find.text(t.stepLine)), isSemantics(label: t.stepLine, isSelected: true, isButton: true));
+      expect(tester.getSemantics(find.text(t.stepFrom)), isSemantics(label: t.stepFrom, isSelected: false, isButton: true));
+      semantics.dispose();
       // 다른 찾기와 같이 장음 기호가 있든 없든 같다
       for (final query in const ['tohoku', 'Tōhoku']) {
         await tester.enterText(find.byType(TextField), query);
