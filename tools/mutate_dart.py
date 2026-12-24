@@ -178,7 +178,7 @@ M=[
  ('역 배지는 그 역에 서는 계통만',CORE+'network/station_services.dart',"        if (!stop.halts) continue;\n",""),
  ('역 배지에서 넓은 계통 뺌',CORE+'network/station_services.dart',"      if (!rows.wide(id)) (id: id,","      if (true) (id: id,"),
  ('역 배지는 노선과 이름이 같은 계통 먼저',CORE+'network/station_services.dart',"    if (a.twin != b.twin) return a.twin ? -1 : 1;\n",""),
- ('흐린 역 줄은 마지막으로 선 날',CORE+'network/station_services.dart',"  return dayBefore(latest!);","  return latest;"),
+ ('흐린 역 줄은 마지막으로 선 날',CORE+'network/station_services.dart',"  return dayBefore(latest);","  return latest;"),
  ('노선 이름에는 그 노선의 기호 그림',CORE+'network/leg_marks.dart',"          emblem: own?.emblem,\n",""),
  ('계통 이름에는 그 계통의 기호 그림',CORE+'network/leg_marks.dart',"            emblem: badge?.emblem,\n",""),
  ('기호 그림은 구간의 행들이 같은 그림일 때만',CORE+'network/route_marks.dart',"emblem: emblems.length == 1 ? emblems.single : null","emblem: emblems.nonNulls.firstOrNull"),

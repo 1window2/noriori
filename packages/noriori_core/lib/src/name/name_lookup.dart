@@ -82,14 +82,14 @@ String? _foldRune(int rune) {
 ///
 /// 색인 검색과 같은 정규화([foldSearchText])로 견준다. 대소문자, 히라가나·가타카나, 쵸/초를 같게 보고
 /// 빈칸과 가운뎃점은 무시한다. 일본어판에서 가나로 치면 읽기로 한자 이름을 찾는다.
+/// 색인은 장음 기호를 뺀 별칭을 따로 갖지만 여기에는 이름뿐이라 장음 기호를 떼고 견준다(anjo → Anjō).
 bool matchesStationQuery(String query, Iterable<String?> names) {
-  final want = foldSearchText(query);
+  final want = _foldWithoutMacrons(query);
   if (want.isEmpty) return true;
-  for (final name in names) {
-    if (name != null && foldSearchText(name).contains(want)) return true;
-  }
-  return false;
+  return names.nonNulls.any((name) => _foldWithoutMacrons(name).contains(want));
 }
+
+String _foldWithoutMacrons(String text) => [for (final char in foldSearchText(text).split(' ')) _macron[char] ?? char].join(' ');
 
 const _koFold = {0xCD78: 0xCD08, 0xC8E0: 0xC870, 0xC96C: 0xC8FC, 0xCE04: 0xCD94, 0xCC60: 0xCC28, 0xC7C8: 0xC790}; // 쵸초 죠조 쥬주 츄추 챠차 쟈자
 

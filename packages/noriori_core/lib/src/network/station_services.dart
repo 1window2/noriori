@@ -104,17 +104,10 @@ final class _StationIndex {
 
 /// 역 [node]에서 법적 노선 [lineId]가 마지막으로 그 역에 선 날. 그 역 묶음의 그 노선 계통 정차 행과, 그 역에 닿는 그 노선 소속 칸
 /// 가운데 끝이 가장 늦은 것의 전날이다(끝이 범위면 확실한 쪽, 늦은 시작 `toLo`). 아직 다니면(끝이 열림) null이다.
+/// 정차 기간이 열려 있어도 재개가 정해지지 않은 공백(大沢 2024-12~) 중이면 그 공백이 시작될 때가 끝이다.
 String? stationLineLastDay(Network network, String node, String lineId) {
   String? latest;
   var open = false;
-  void take(NetPeriod period) {
-    if (!period.ended) {
-      open = true;
-      return;
-    }
-    if (latest == null || period.toLo.compareTo(latest!) > 0) latest = period.toLo;
-  }
-
   for (final n in network.stationNodes(node)) {
     for (final route in network.routesAt(n)) {
       if (network.routes[route]?.lineId != lineId) continue;
@@ -124,10 +117,11 @@ String? stationLineLastDay(Network network, String node, String lineId) {
       String? stopEnd;
       var stopOpen = false;
       for (final stop in stops) {
-        if (!stop.period.ended) {
+        final end = stop.period.ended ? stop.period.toLo : openStopGap(null, stop)?.fromLo;
+        if (end == null) {
           stopOpen = true;
-        } else if (stopEnd == null || stop.period.toLo.compareTo(stopEnd) > 0) {
-          stopEnd = stop.period.toLo;
+        } else if (stopEnd == null || end.compareTo(stopEnd) > 0) {
+          stopEnd = end;
         }
       }
       String? edgeEnd;
@@ -149,9 +143,9 @@ String? stationLineLastDay(Network network, String node, String lineId) {
         continue;
       }
       ends.sort();
-      take(NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: NetPeriod.minDate, toLo: ends.first, toHi: ends.first));
+      if (latest == null || ends.first.compareTo(latest) > 0) latest = ends.first;
     }
   }
   if (open || latest == null) return null;
-  return dayBefore(latest!);
+  return dayBefore(latest);
 }

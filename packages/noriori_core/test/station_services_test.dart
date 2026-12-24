@@ -8,15 +8,18 @@ const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', t
 /// 2000-04-01부터 c–d 칸과 d 정차가 끝난(l1이 d에서 끊긴) 기간.
 const _cut = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-04-01', toHi: '2000-04-01');
 
-NetStop _stop(String routeId, int seq, String node, {NetPeriod period = _ongoing}) =>
-    NetStop(routeId: routeId, seq: seq, node: node, kmCum: null, isStop: true, period: period);
+/// 2010-12-01부터 재개가 정해지지 않은 정차 공백.
+const _openGap = NetPeriod.fromRow(fromLo: '2010-12-01', fromHi: '2010-12-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+
+NetStop _stop(String routeId, int seq, String node, {NetPeriod period = _ongoing, List<NetPeriod> gaps = const []}) =>
+    NetStop(routeId: routeId, seq: seq, node: node, kmCum: null, isStop: true, period: period, gaps: gaps);
 
 NetAttr _attr(String edge, String line, {NetPeriod period = _ongoing}) =>
     NetAttr(edgeId: edge, lineId: line, operatorId: 'o', lineageId: 'lg-$line', carryoverGroup: 'c-$line', period: period);
 
 /// 노선 l1(a-b-c-d)과 l2(d-e-f). 계통 s는 1985년 판이 a~d에서 a·c·d, 1986년 판이 a~f에서 a·c·f에 선다.
 /// 계통 loc은 l1 a~d 모든 역에 선다.
-Network _network({bool cut = false}) => Network(NetworkData(
+Network _network({bool cut = false, bool gap = false}) => Network(NetworkData(
       routes: const [
         NetRoute(id: 'r1', lineId: 'l1', role: 'main', fromNode: 'a', toNode: 'd', closed: false),
         NetRoute(id: 'r2', lineId: 'l2', role: 'main', fromNode: 'd', toNode: 'f', closed: false),
@@ -38,7 +41,7 @@ Network _network({bool cut = false}) => Network(NetworkData(
       stops: [
         _stop('r1', 0, 'a'),
         _stop('r1', 1, 'b'),
-        _stop('r1', 2, 'c'),
+        _stop('r1', 2, 'c', gaps: [if (gap) _openGap]),
         _stop('r1', 3, 'd', period: cut ? _cut : _ongoing),
         _stop('r2', 0, 'd'),
         _stop('r2', 1, 'e'),
@@ -119,5 +122,7 @@ void main() {
     expect(stationLineLastDay(_network(), 'd', 'l1'), isNull);
     // 그 노선이 서지 않는 역
     expect(stationLineLastDay(cut, 'e', 'l1'), isNull);
+    // 재개가 정해지지 않은 정차 공백 중이면 공백이 시작되기 전날이다 (大沢 2024-12~)
+    expect(stationLineLastDay(_network(gap: true), 'c', 'l1'), '2010-11-30');
   });
 }
