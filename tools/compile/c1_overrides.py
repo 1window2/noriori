@@ -1481,10 +1481,10 @@ for rid,r in routes.items():
             # 앞뒤 역은 좌표가 있는 가장 가까운 정차역이다(좌표 없는 임시역 ぷらっとモール 너머로 잰다, 10회차 W6)
             i_=ord_.index(cur)
             pv_=next((n_ for n_ in reversed(ord_[:i_]) if _ppos0.get(n_)),None);nx_=next((n_ for n_ in ord_[i_+1:] if _ppos0.get(n_)),None)
-            def _v(a_,c_):
+            def _leave(a_,c_):
                 p_,q_=_ppos0.get(a_),_ppos0.get(c_)
                 return ((q_['lon']-p_['lon'])*math.cos(math.radians(p_['lat'])),q_['lat']-p_['lat']) if p_ and q_ and c_ else None
-            vb_,vp_,vn_=_v(cur,b_),_v(cur,pv_),_v(cur,nx_)
+            vb_,vp_,vn_=_leave(cur,b_),_leave(cur,pv_),_leave(cur,nx_)
             if vb_ and vp_ and vn_:
                 cs_=lambda u,w:(u[0]*w[0]+u[1]*w[1])/((math.hypot(*u)*math.hypot(*w)) or 1)
                 sd_='up' if cs_(vb_,vp_)>cs_(vb_,vn_) else 'down'

@@ -340,6 +340,16 @@ par=[];disc=[];kmbad=[];mono=[];seqgap=[];closedbad=[];dup=[]
 AT=collections.defaultdict(list)
 for e,v in attr.items():
     for a in v:AT[a['line_id'],e].append(a)
+def root(p,x):
+    """묶음 사전 p에서 x의 뿌리 노드(union-find)"""
+    p.setdefault(x,x)
+    while p[x]!=x:p[x]=p[p[x]];x=p[x]
+    return x
+def joined(es):
+    """칸 es로 이어진 노드 묶음"""
+    p={}
+    for e in es:p[root(p,E[e][0])]=root(p,E[e][1])
+    return p
 # 노선 시대 km(국철 계통의 3섹 전환 전 km, compile K22)와 옛 선로 칸(이설로 닫힌 칸·끝난 옛 경로 계통 전용 칸)
 ERA0={(l,e):k for e,l,k in m.execute('select edge_id,line_id,km from edge_km_era')}
 _RO0=dict(m.execute('select id,route_only from edge').fetchall())
@@ -363,15 +373,11 @@ for rid,ed in redge.items():
         for d in days:
             live=[e for e in ed if any((a['valid_from_lo'] or '0000')<=d<(a['valid_to_hi'] or '9999') for a in AT[l,e])]
             deg=collections.Counter();p={}
-            def f(x):
-                p.setdefault(x,x)
-                while p[x]!=x:p[x]=p[p[x]];x=p[x]
-                return x
             cyc=False
             for e in live:
                 a,b=E[e];deg[a]+=1;deg[b]+=1
-                if f(a)==f(b):cyc=True
-                p[f(a)]=f(b)
+                if root(p,a)==root(p,b):cyc=True
+                p[root(p,a)]=root(p,b)
             br=[k for k,c in deg.items() if c>2]
             if br or cyc:par.append((rid,d,'고리' if cyc else '갈래',[nn(x) for x in br][:3]));break
     simple=len(ed)==len(nodes)-1 and all(len(g[x])<=2 for x in nodes)
@@ -585,33 +591,19 @@ for d in snaps:
         for a in v:
             if (a['valid_from_hi'] or '0000')<=d and a['valid_to_hi']>d:by[a['line_id']].append(e)
     for l,es in by.items():
-        p={}
-        def f(x):
-            p.setdefault(x,x)
-            while p[x]!=x:
-                p[x]=p[p[x]];x=p[x]
-            return x
-        for e in es:p[f(E[e][0])]=f(E[e][1])
-        frag[l][d]=len({f(x) for x in list(p)})
+        p=joined(es)
+        frag[l][d]=len({root(p,x) for x in list(p)})
 allp=collections.defaultdict(dict)
 for e,v in attr.items():
     for a in v:allp[a['line_id']][e]=1
-def comps(es):
-    p={}
-    def f(x):
-        p.setdefault(x,x)
-        while p[x]!=x:p[x]=p[p[x]];x=p[x]
-        return x
-    for e in es:p[f(E[e][0])]=f(E[e][1])
-    return f,p
 # 공식 노선 구성이 처음부터 두 조각인 노선 (data/overrides/invariant_exceptions.json split_today, 사유 필수)
 SPLIT_OK={x['line']:x['why'] for x in OVR('invariant_exceptions.json')['split_today']}
 rows=[]
 for l,v in frag.items():
     if v.get(TODAY,1)<=1 or l in SPLIT_OK:continue
-    f,_=comps(list(allp[l]))
+    p=joined(allp[l])
     live=[e for e in allp[l] if any((a['valid_from_hi'] or '0000')<=TODAY<a['valid_to_hi'] for a in attr[e] if a['line_id']==l)]
-    if len({f(E[e][0]) for e in live})>1:rows.append((ln(l),v,'한 번도 이어진 적 없는 조각'))
+    if len({root(p,E[e][0]) for e in live})>1:rows.append((ln(l),v,'한 번도 이어진 적 없는 조각'))
 put('I079 오늘 영업 구간이 끊긴 노선',rows,40)
 # 오늘 조각이 하나뿐인 노선의 split_today 예외는 쓰이지 않는 행이다(원인이 고쳐짐). 남겨 두면 새로 끊긴 것을 가린다 (9회차 B2-08)
 put('I080 쓰이지 않는 예외 행(invariant_exceptions.json split_today)',[l for l in sorted(SPLIT_OK) if frag.get(l,{}).get(TODAY,1)<=1],20)

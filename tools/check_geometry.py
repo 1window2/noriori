@@ -293,7 +293,7 @@ if os.path.exists(_tf[0]):
             if not nx_:break
             k_,jj_=nx_[0];used_.add(k_);pts_+=list(pcs_[k_] if jj_==0 else pcs_[k_][::-1])[1:]
         return pts_
-    def _needle(pts_):
+    def _backrun(pts_):
         """선 pts_의 첫 점 E가 바늘 끝인가: (지나친 길이, 벌어짐, 꺾인 각) 또는 None"""
         if not pts_ or len(pts_)<3:return None
         kx_=math.cos(math.radians(pts_[0][1]))*111320;ky_=110570
@@ -316,7 +316,7 @@ if os.path.exists(_tf[0]):
     for e_ in sorted(TILE_END):
         if e_ in _ZERO or e_ not in _ME:continue
         for k_,n_ in enumerate(_ME[e_]):
-            r_=_needle(_chain(_MN[e_],tuple(TILE_END[e_][k_])))
+            r_=_backrun(_chain(_MN[e_],tuple(TILE_END[e_][k_])))
             if not r_ or r_[2]<=TB_ANG or r_[1]<=TB_OFF or r_[0]<=3.0:continue
             TILE_BACK[f'{n_}|{e_}']=list(r_)
             if r_[0]>TB_RUN:F['tile_back'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e_]} 끝이 {r_[0]:.1f} m 지나쳤다 {r_[1]:.1f} m 벌어져 {r_[2]:.0f}° 되돌아옴"))

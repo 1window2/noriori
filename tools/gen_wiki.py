@@ -474,9 +474,9 @@ for lid_,l in lines.items():
         # 환산한다. 행은 빼지 않는다(열람 전용 ID는 이름 읽기로 정해져 한 행이 빠지면 같은 이름 다른 행 ID가 바뀐다). 화물 아이콘·다른 계통 사이·
         # 같은 역 사이·위키 km 범위 밖은 km를 비우고 보고서(wiki_archive_kari.json)에 남겨 removed·archive_fix로 판정한다
         nm0=(NYD.get('name') if NYD else None) or re.sub(r'(仮|臨時)$','',m.group(1))
-        def _out(why):ARCH_OUT.append((l['name_ja'],nm0,ja.get(prevn),ja.get(nxt),why))
+        def _arch_drop(why):ARCH_OUT.append((l['name_ja'],nm0,ja.get(prevn),ja.get(nxt),why))
         nxt=next((posd[q] for q in sorted(posd) if q>i),None)
-        if not any(re.search(r'BHF|HST',x) for x in icons) or re.search(r'[（(]貨[)）]',r['t']):_out('화물 아이콘')
+        if not any(re.search(r'BHF|HST',x) for x in icons) or re.search(r'[（(]貨[)）]',r['t']):_arch_drop('화물 아이콘')
         pq=next((q for q in range(i-1,-1,-1) if q in posd),None);nq=next((q for q in range(i+1,len(flat)) if q in posd),None)
         ak=lambda q:float(flat[q]['k']) if q is not None and re.match(r'^[\d.]+$',flat[q]['k'] or '') else None
         RS_=sorted(r_by_line[lid_],key=lambda q:q.get('role')!='main')
@@ -495,7 +495,7 @@ for lid_,l in lines.items():
             P_=rpath[c_[0]];K_=rkm(c_[0]);ka,kb=ak(c_[1]),ak(c_[2]);k0_=None
             if kw is not None and ka is not None and kb is not None and ka!=kb:
                 if not min(ka,kb)<=kw<=max(ka,kb):
-                    if not skip_:_out(f'km {kw} 범위 밖')
+                    if not skip_:_arch_drop(f'km {kw} 범위 밖')
                 elif K_ and pv_ in K_ and nv_ in K_:k0_=dround(K_[pv_]+(kw-ka)/(kb-ka)*(K_[nv_]-K_[pv_]))
             elif kw is not None and K_ and pv_ in K_ and nv_ in K_ and (ka is None)!=(kb is None):
                 # 앞뒤 한쪽 역 행에 위키 km가 없으면(小野田線 雀田) 아는 쪽 역에서 위키 km와 계통 km가 같은 축(0.5 km 안)이고
@@ -507,7 +507,7 @@ for lid_,l in lines.items():
             pick_=(c_[0],)+((pv_,nv_) if P_.index(pv_)<P_.index(nv_) else (nv_,pv_));km_=k0_
         if pick_:rid_,aft,bef=pick_
         elif prevn and nxt:
-            _out('앞뒤 역이 한 계통에 없음' if prevn!=nxt else '앞뒤가 같은 역');rid_,aft,bef=mainr,prevn,nxt
+            _arch_drop('앞뒤 역이 한 계통에 없음' if prevn!=nxt else '앞뒤가 같은 역');rid_,aft,bef=mainr,prevn,nxt
         else:
             # 노선도 맨 앞·맨 뒤 역 너머: 한쪽 역만 안다. 위키 진행 방향이 계통과 반대면 앞뒤를 바꾸고, km는 그 역의 위키 km와 계통 km가 같은 축일 때만 쓴다
             nb_=prevn or nxt

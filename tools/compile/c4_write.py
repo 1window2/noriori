@@ -1261,7 +1261,7 @@ for rid,d in _rs.items():
         lo_u=u['lo'] or '0000-01-01';hi_u=u['hi'] or '9999-12-31'
         paths_=_ppaths(u['p'],lo_u,hi_u)
         def _has(ps_,x_,y_):return {x_,y_}<=set(ps_) or {_grp(x_),_grp(y_)}<={_grp(n_) for n_ in ps_}
-        def _rows(prow,ps,loop,a0_,b0_,own_):
+        def _seg_rows(prow,ps,loop,a0_,b0_,own_):
             """경로 ps가 이 계통 a0_~b0_를 함께 달릴 때 기간별 (시작, 끝, (들어오는 다음 역·끝 역), (나가는 다음 역·끝 역))"""
             na,nb=node[a0_],node[b0_]
             # 사업자별로 노드가 나뉜 공용 선로는 상대 계통에서 같은 역 묶음(group)의 노드로 찾는다 (K09)
@@ -1293,11 +1293,11 @@ for rid,d in _rs.items():
         out_=[]
         if cand:
             prow,ps,loop,_,own_=cand[0]
-            segs_=_rows(prow,ps,loop,u['a'],u['b'],own_)
+            segs_=_seg_rows(prow,ps,loop,u['a'],u['b'],own_)
             # 상대 계통이 그 역에서 끝나도 같은 노선의 다른 계통으로 이어지면 거기서 합류하거나 끝나는 것이 아니다(目蒲線 田園調布 → 奥沢, 2000년까지)
             for x_ in cand[1:]:
                 if not x_[3] or prow not in x_[4]:continue
-                more_=_rows(x_[0],x_[1],x_[2],u['a'],u['b'],x_[4])
+                more_=_seg_rows(x_[0],x_[1],x_[2],u['a'],u['b'],x_[4])
                 if len(segs_)==1 and (segs_[0][2][0][0] is None or segs_[0][2][1][0] is None):
                     segs_=[[d0_,d1_,tuple(segs_[0][2][k_] if segs_[0][2][k_][0] else v_[k_] for k_ in (0,1))] for d0_,d1_,v_ in more_]
             out_.append((prow,u['a'],u['b'],segs_,ps))
@@ -1311,7 +1311,7 @@ for rid,d in _rs.items():
             a2_,b2_=idx_[0],idx_[-1]
             if (a2_,b2_)==(u['a'],u['b']) and (not x_[3] or out_[0][0]):continue
             if idx_!=[x for x in st if a2_<=x<=b2_]:continue
-            sg_=_rows(x_[0],x_[1],x_[2],a2_,b2_,x_[4])
+            sg_=_seg_rows(x_[0],x_[1],x_[2],a2_,b2_,x_[4])
             nx_={_grp(v_[k_][0]) for _,_,v_ in sg_ for k_ in (0,1) if v_[k_][0] and _grp(v_[k_][0]) not in inrun_}
             if not nx_-known_:continue
             # 토막의 안쪽 끝에서 나가는 것만 그 줄이다. 병주 토막의 바깥 끝은 이미 첫 토막이 그린다
