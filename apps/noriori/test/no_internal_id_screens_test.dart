@@ -6,6 +6,7 @@ import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/data/ui/deleted_screen.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
+import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/controller/service_session_controller.dart';
@@ -59,6 +60,17 @@ void main() {
   tearDownAll(() async {
     RealPack.now = usual;
     if (noPack == null) await rig.close();
+  });
+
+  test('이름이 없는 판에서 찾은 운행 계통의 두 끝은 이름 없음이다', skip: noPack, () async {
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final container = rig.container();
+    addTearDown(container.dispose);
+    final sources = container.read(searchRowSourcesProvider);
+    final hits = await sources.reader.searchHitsFor([for (final service in rig.network.data.services) ('service', service.id)]);
+    final texts = [for (final row in await searchRowsFor(sources, hits)) ...[row.title, row.subtitle]];
+    expect(texts.where((text) => text.contains('null')), isEmpty);
+    expect(texts.where((text) => text.contains('–${t.common.unnamed}')), isNotEmpty, reason: '이름이 없는 끝 역을 실제로 지났다');
   });
 
   for (final locale in AppLocale.values) {

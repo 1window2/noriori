@@ -353,7 +353,7 @@ String relocationSpan(List<RelocationOption> options, RelocationOption option) {
 String relocationLabel(BuildContext context, List<RelocationOption> options, RelocationOption option) {
   final t = context.t.session;
   final km = kmLabel(option.meters);
-  if (options.length != 2) return t.relocationOption(date: option.asOf, km: km);
+  if (options.length != 2) return t.relocationOption(date: handDate(option.asOf), km: km);
   final isOld = option.asOf.compareTo(options.first.asOf == option.asOf ? options.last.asOf : options.first.asOf) < 0;
   return isOld ? t.relocationOld(km: km) : t.relocationNew(km: km);
 }

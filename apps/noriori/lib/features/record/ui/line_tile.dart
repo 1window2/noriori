@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/line_strip_bar.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 
@@ -33,7 +34,23 @@ class LineTile extends ConsumerWidget {
             den: kmLabel(score.denMeters),
           )
         : '${kmLabel(score.denMeters)} km';
-    return InkWell(
+    // 한 줄이 한 버튼이다. 완주율 줄(ProgressTile)처럼 빗금을 말로 풀어 읽는다
+    final label = [
+      title,
+      if (score.started)
+        context.t.stats.spokenRidden(num: kmLabel(score.numMeters), den: kmLabel(score.denMeters))
+      else
+        context.t.stats.spokenTotal(den: kmLabel(score.denMeters)),
+      percentLabel(score),
+      if (unmapped) context.t.mapSheet.unmapped,
+      ?row.startName,
+      ?row.endName,
+    ].join(', ');
+    return TapSemantics(
+      container: true,
+      label: label,
+      onTap: onTap,
+      child: InkWell(
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -110,6 +127,7 @@ class LineTile extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

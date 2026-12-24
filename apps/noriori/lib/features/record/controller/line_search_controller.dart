@@ -194,7 +194,7 @@ Future<List<SearchRow>> searchRowsFor(
         // 고리는 처음과 끝이 같아 구간을 적지 않는다
         final span = switch (service(hit.id)) {
           final item? when item.parts.isNotEmpty && !item.closed =>
-            (ends[item.parts.first.from], ends[item.parts.last.to]),
+            (nameIn(ends, item.parts.first.from), nameIn(ends, item.parts.last.to)),
           _ => null,
         };
         // 이름이 공식 노선과 같은 운행 계통(高崎線, 常磐線 등)은 범위를 붙여 노선과 구분한다
@@ -285,7 +285,7 @@ String _withReason(String subtitle, SearchHit hit, String title, SearchMatcher? 
 }
 
 /// 운행 계통 이름에 범위를 붙인다. 일본어 이름은 「高崎線（東京～高崎）」, 그 밖은 `Takasaki Line (Tokyo~Takasaki)`이다.
-String _withSpan(String name, String? from, String? to) {
+String _withSpan(String name, String from, String to) {
   final cjk = RegExp(r'[\u3040-\u30ff\u4e00-\u9fff]').hasMatch(name);
   return cjk ? '$name（$from～$to）' : '$name ($from~$to)';
 }

@@ -129,4 +129,21 @@ void main() {
     await pump(maxLaps);
     expect(more().onPressed, isNull, reason: '조용히 잘리지 않고 단추가 꺼진다');
   });
+
+  testWidgets('이설이 여러 번이면 시점을 아래 기간과 같은 날짜 꼴로 적는다', (tester) async {
+    const options = [
+      RelocationOption(asOf: '1950-01-01', meters: 1000, until: '1968-08-05'),
+      RelocationOption(asOf: '1968-08-05', meters: 1100, until: '1980-10-01'),
+      RelocationOption(asOf: '1980-10-01', meters: 1200),
+    ];
+    late String label;
+    await tester.pumpWidget(TranslationProvider(
+      child: Builder(builder: (context) {
+        label = relocationLabel(context, options, options[1]);
+        return const SizedBox();
+      }),
+    ));
+    expect(relocationSpan(options, options[1]), '1968.8.5~1980.10.1');
+    expect(label, contains('1968.8.5'));
+  });
 }
