@@ -812,6 +812,94 @@ void main() {
     });
   }
 
+  for (final locale in AppLocale.values) {
+    testWidgets('화면보다 넓은 그림은 고른 경로의 막대·고리·역 캡슐이 잘리지 않는 자리에서 연다 (${locale.languageCode})', skip: skip != null, (tester) async {
+      await _realFont(tester);
+      const trips = [('n_kobe', 'n_tanigami_kobe_city'), ('n_omiya', 'n_nagoya'), ('n_shin_kobe', 'n_demachiyanagi')];
+      final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final cut = <double, List<String>>{1.0: [], maxTextScale: []};
+      var seen = 0;
+      for (final (i, display) in displays.indexed) {
+        for (final width in const [292.0, 340.0]) {
+          for (final scale in const [1.0, maxTextScale]) {
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            final current = await _pump(tester, display, Brightness.light, width: width);
+            final context = tester.element(find.byType(RouteFigure));
+            for (var c = 0; c < display.choices.length; c++) {
+              current.value = c;
+              await tester.pumpAndSettle();
+              final geo = FigureGeometry.build(context, display, c, width);
+              final from = geo.start ?? 0;
+              final path = display.pathOf(c)!;
+              final shapes = [
+                for (final id in path) geo.bars[id]!.path.getBounds().inflate(5.5),
+                for (final (b, band) in display.tree.bands.indexed)
+                  for (final (j, junction) in band.indexed)
+                    if (junction.stops && {...junction.uppers, ...junction.lowers}.any(path.contains))
+                      if (geo.nodes[(b, j)]! case final box when box.width <= width) box,
+              ];
+              final span = shapes.reduce((a, b) => a.expandToInclude(b));
+              // 경로 자체가 화면보다 넓으면 어디서 열어도 다 보일 수 없다
+              if (span.width > width) continue;
+              seen++;
+              if (span.left < from - .5 || span.right > from + width + .5) cut[scale]!.add('${trips[i]} $width 후보 $c: $span / $from');
+            }
+          }
+        }
+      }
+      expect(seen, greaterThan(10));
+      expect(cut[1.0], isEmpty);
+      // 가장 큰 글자의 한 그림은 캡슐 끝 6을 살리면 노선 이름이 세 줄이 된다(ja 神戸→谷上 4번). 이름의 두 줄이 먼저다
+      expect(cut[maxTextScale], hasLength(lessThanOrEqualTo(1)));
+    });
+  }
+
+  testWidgets('갈래는 막대 좌우 20까지 눌리고, 이웃 갈래를 침범하지 않으며, 갈래 안의 갈아타는 고리는 눌러도 반응하지 않는다', skip: skip != null, (tester) async {
+    await _realFont(tester);
+    final displays = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_tanigami_kobe_city'), ('n_omiya', 'n_nagoya')])))!;
+    var rings = 0;
+    for (final display in displays) {
+      final tapped = <int>[];
+      await tester.pumpWidget(TranslationProvider(
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: Material(child: SingleChildScrollView(child: SizedBox(width: 352, child: RouteFigure(display: display, current: 0, onBranch: tapped.add)))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), display, 0, 352);
+      for (final branch in display.tree.branches) {
+        if (branch.bundle != null || branch.loop) continue;
+        final x = geo.bars[branch.id]!.cutX;
+        final rect = geo.hits[branch.id]!.first;
+        final near = [
+          for (final other in display.tree.branches)
+            if (other.id != branch.id && other.top < branch.top + 1 && branch.top + 1 <= other.bottom && !other.loop) geo.bars[other.id]!.cutX,
+        ].where((o) => (o - x).abs() < 40);
+        for (final other in display.tree.branches) {
+          if (other.id == branch.id || other.top != branch.top || other.loop) continue;
+          final o = geo.bars[other.id]!.cutX;
+          expect(rect.left < o + 11 && o - 11 < rect.right, isFalse, reason: '갈래 ${branch.id}가 ${other.id}의 막대를 덮음');
+        }
+        if (near.isEmpty) {
+          expect(rect.left, lessThanOrEqualTo(math.max(0, x - 20)), reason: '갈래 ${branch.id}');
+          expect(rect.right, greaterThanOrEqualTo(x + 20), reason: '갈래 ${branch.id}');
+        }
+      }
+      for (final branch in display.tree.branches) {
+        for (var i = 0; i < geo.bars[branch.id]!.cuts.length; i++) {
+          rings++;
+          await tester.ensureVisible(find.byKey(ValueKey('figure-ring-${branch.id}-$i')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(ValueKey('figure-ring-${branch.id}-$i')));
+          expect(tapped, isEmpty, reason: '갈래 ${branch.id} 고리 $i');
+        }
+      }
+    }
+    expect(rings, greaterThan(0));
+  });
+
   testWidgets('손으로 넘긴 자리는 고른 경로가 그대로면 건드리지 않고, 경로를 바꾸면 그 경로의 자리로 옮긴다', skip: skip != null, (tester) async {
     await _realFont(tester);
     final display = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_tanigami_kobe_city')], language: 'en')))!.single;

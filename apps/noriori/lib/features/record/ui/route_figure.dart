@@ -146,6 +146,20 @@ class RouteFigure extends StatelessWidget {
             ));
           }
         }
+        // 갈래 안의 갈아타는 고리도 역이다. 누름을 먹고 갈래를 고르지 않는다
+        for (final branch in tree.branches) {
+          for (final (i, y) in geo.bars[branch.id]!.cuts.indexed) {
+            children.add(Positioned.fromRect(
+              rect: Rect.fromCenter(center: Offset(geo.bars[branch.id]!.cutX, y), width: geo.tickH, height: geo.tickH),
+              child: GestureDetector(
+                key: ValueKey('figure-ring-${branch.id}-$i'),
+                excludeFromSemantics: true,
+                behavior: HitTestBehavior.opaque,
+                onTap: () {},
+              ),
+            ));
+          }
+        }
         // 4) 노드: 맨 위 층. 누름을 먹고 아무것도 고르지 않는다. 이름은 갈래의 읽는 글에 든다
         for (final (b, band) in tree.bands.indexed) {
           for (final (j, junction) in band.indexed) {
@@ -475,6 +489,15 @@ const _broken = 10000.0;
 const _unseen = 1000.0;
 const _tall = 300.0;
 
+/// 처음 화면에서 끝이 잘리는 역 캡슐이나 막대 하나. 이름이 보이는 자리들 가운데서 고를 때만 보고, 그림의 크기에는 넣지 않는다.
+const _cut = 15.0;
+
+/// 막대가 화면 끝에서 떨어지는 거리. 갈아타는 고리(반지름 5.5)와 진한 막대가 잘리지 않는다.
+const _edgeRoom = 8.0;
+
+/// 갈래를 누르는 자리가 막대 좌우로 뻗는 거리.
+const _hitSide = 20.0;
+
 /// 갈래 이름표의 모양: 서는 쪽, 폭, 칸마다의 높이.
 typedef _Plan = ({bool left, double width, List<double> heights});
 
@@ -632,6 +655,8 @@ final class FigureGeometry {
             final floor = [48.0 * s, smallest(b, stacks[i]), for (final run in stacks[i]) markW(run) + wordW(run.name)].reduce(math.max);
             // 잰 폭에는 1의 여유가 들어 있다
             if (room < floor - 1) cost += _unseen + floor - room;
+            // 막대가 화면 밖이면 이름표는 막대 쪽 끝부터 잘린다
+            if (left(i) ? leftOf(b) > from + maxWidth : rightOf(b) < from) cost += _unseen;
             // 그림 밖이나 다른 진한 막대 위로 나간 이름은 넘겨 보아도 읽을 수 없다
             if (whole < floor - 1) cost += _broken;
             final most = math.min(needs[i], math.max(floor, math.min(room, maxWidth - 8)));
@@ -778,8 +803,25 @@ final class FigureGeometry {
             var stop = (bars.reduce(math.min) - 4).clamp(0.0, last);
             if (from > stop) (from, stop) = (0, last);
             var least = double.infinity;
+            var nicest = double.infinity;
+            // 잘리지 않아야 하는 것: 역 캡슐과 막대(굽어 들어가는 자리까지). 화면보다 넓은 것은 어디서나 잘리므로 세지 않는다
+            final lanes = [
+              for (final id in path)
+                for (final lane in [...tree.branches[id].rowX, ...tree.branches[id].bandX]) barX(tree.branches[id], lane),
+            ];
+            final whole = [
+              for (final (at: _, :box, half: _) in named) box,
+              (lanes.reduce(math.min) - _edgeRoom, lanes.reduce(math.max) + _edgeRoom),
+            ].where((box) => box.$2 - box.$1 <= maxWidth).toList();
+            // 16씩 옮겨 보고, 캡슐과 막대의 끝이 화면 끝에 딱 맞는 자리도 본다
+            final spots = {
+              for (var x = from; x < stop; x += 16) x,
+              stop,
+              for (final (left, right) in whole)
+                for (final x in [left, right - maxWidth]) if (from < x && x < stop) x,
+            }.toList()..sort();
             var unseen = const <(int, int)>[];
-            for (;; from = math.min(from + 16, stop)) {
+            for (from in spots) {
               var (plan, own) = litPlans(c, path, from);
               final hidden = <(int, int)>[];
               for (final (:at, box: (left, right), :half) in named) {
@@ -790,13 +832,19 @@ final class FigureGeometry {
                   hidden.add(at);
                 }
               }
-              if (own < least) {
+              // 이름이 보여도 캡슐이나 막대가 잘리는 자리는 뒤로 미룬다
+              var look = own;
+              for (final (left, right) in whole) {
+                final over = math.max(from - left, right - from - maxWidth);
+                if (over > 0.5) look += _cut + math.min(over, _cut);
+              }
+              if (look < nicest) {
+                nicest = look;
                 least = own;
                 unseen = hidden;
                 now.plans[c] = plan;
                 now.starts[c] = from;
               }
-              if (from >= stop) break;
             }
             cost += least;
             cut.addAll(unseen);
@@ -1151,8 +1199,15 @@ final class FigureGeometry {
                 if (other.id != b.id && (b.bundle == null || other.bundle != b.bundle))
                   for (final x in rowBars(other, r)) if (x > own.last) x,
             ].fold(double.infinity, math.min);
-            final left = own.first - b.bundleIndex * 9 - 16;
-            final right = math.max(own.last + 12, math.min(own.last - b.bundleIndex * 9 + laneW - 20, next - 16));
+            final before = [
+              for (final other in tree.branches)
+                if (other.id != b.id && (b.bundle == null || other.bundle != b.bundle))
+                  for (final x in rowBars(other, r)) if (x < own.first) x,
+            ].fold(double.negativeInfinity, math.max);
+            final first = own.first - b.bundleIndex * 9;
+            // 양쪽 모두 20까지. 옆 막대가 그보다 가까우면 그 막대의 12 앞에서 멈춘다
+            final left = math.max(0.0, math.min(first - 12, math.max(first - _hitSide, before + 12)));
+            final right = math.max(own.last + 12, math.min(own.last - b.bundleIndex * 9 + laneW - _hitSide, next - _hitSide));
             return b.bundle != null && r == b.top + 1
                 ? Rect.fromLTRB(left, at - 4, right, at - 4 + block[b.id]!)
                 : Rect.fromLTRB(left, rowTop[r], right, rowTop[r] + rowH[r]);
