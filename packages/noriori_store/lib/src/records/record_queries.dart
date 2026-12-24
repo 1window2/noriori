@@ -498,6 +498,7 @@ final class RecordQueries {
   }
 
   /// [at] 뒤에 바뀐 기록 가운데 가장 먼저 바뀐 것의 시각. 없으면 null이고, [at]이 null이면 모든 기록에서 찾는다. 백업이 오래됐는지 여기서부터 잰다.
+  /// 기록에는 마지막으로 고친 시각만 남으므로, 백업되지 않은 기록을 또 고치면 그 기록은 다시 고친 때부터 센다.
   Stream<int?> watchFirstChangeAfter(int? at) => _db.customSelect(
         'SELECT min(at) AS at FROM ('
         'SELECT min(updated_at) AS at FROM ride WHERE updated_at > ?1 '

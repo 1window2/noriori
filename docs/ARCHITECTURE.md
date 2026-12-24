@@ -165,7 +165,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `/service/:id` | 운행 계통 입력. 한 줄 노선도와 공식 노선별 분해 | 검색에서 진입 |
 | `/settings/deleted` | 삭제한 기록 복원 | 데이터 화면에서 진입 |
 
-모든 라우트는 `app/router.dart`의 `screenRoute`로 등록해 `MaterialPage`로 띄웁니다. 그러지 않으면 화면 전환과 iOS 가장자리 뒤로 가기가 사라집니다(`screen_transition_test`). 탭끼리는 전환 없이 바꿉니다.
+모든 라우트는 `app/router.dart`의 `screenRoute`로 등록해 `MaterialPage`로 띄웁니다. 그러지 않으면 화면 전환과 iOS 가장자리 뒤로 가기가 사라집니다(`screen_transition_test`). 탭끼리는 전환 없이 바꿉니다. 앱이 뒤로 가기를 맡는지는 `reportBackOwner`가 지금 탭 안쪽까지 보고 Android에 알립니다.
 
 ### 2.4 상태 관리
 
