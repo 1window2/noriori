@@ -72,6 +72,48 @@ void main() {
     expect((journey.legs.single.from, journey.legs.single.to), ('q', 'p'));
   });
 
+  // 1988년 전의 東京→掛川, 지금의 駒込→上中里의 꼴: 빠른 계통이 도착역을 서지 않고 지난다
+  test('도착역을 서지 않고 지나는 빠른 계통이 있어도 그 역에 서는 계통으로 도착한다', () {
+    NetStop stop(String route, int seq, String node, {bool stops = true}) =>
+        NetStop(routeId: route, seq: seq, node: node, kmCum: null, isStop: stops, period: _ongoing);
+    final network = Network(
+      NetworkData(
+        routes: const [
+          NetRoute(id: 'slow', lineId: 'ls', role: 'main', fromNode: 'a', toNode: 'd', closed: false),
+          NetRoute(id: 'fast', lineId: 'lf', role: 'main', fromNode: 'a', toNode: 'd', closed: false),
+        ],
+        edges: const [
+          NetEdge(id: 's1', n: 1, from: 'a', to: 'm', meters: 50000),
+          NetEdge(id: 's2', n: 2, from: 'm', to: 'b', meters: 10000),
+          NetEdge(id: 's3', n: 5, from: 'b', to: 'd', meters: 50000),
+          NetEdge(id: 'f1', n: 3, from: 'a', to: 'b', meters: 45000),
+          NetEdge(id: 'f2', n: 4, from: 'b', to: 'd', meters: 45000),
+        ],
+        routeEdges: const [
+          NetRouteEdge(routeId: 'slow', seq: 0, edgeId: 's1'),
+          NetRouteEdge(routeId: 'slow', seq: 1, edgeId: 's2'),
+          NetRouteEdge(routeId: 'slow', seq: 2, edgeId: 's3'),
+          NetRouteEdge(routeId: 'fast', seq: 0, edgeId: 'f1'),
+          NetRouteEdge(routeId: 'fast', seq: 1, edgeId: 'f2'),
+        ],
+        stops: [
+          stop('slow', 0, 'a'), stop('slow', 1, 'm'), stop('slow', 2, 'b'), stop('slow', 3, 'd'),
+          stop('fast', 0, 'a'), stop('fast', 1, 'b', stops: false), stop('fast', 2, 'd'),
+        ],
+        attrs: [_attr('s1', 'ls'), _attr('s2', 'ls'), _attr('s3', 'ls'), _attr('f1', 'lf'), _attr('f2', 'lf')],
+        lives: [for (final e in const ['s1', 's2', 's3', 'f1', 'f2']) NetLife(edgeId: e, suspended: false, period: _ongoing)],
+        units: const [],
+        publicNodes: const {'a', 'm', 'b', 'd'},
+        nodeGroups: const {},
+      ),
+    );
+    final journey = findJourney(network, 'a', 'b', date: day('2010-05-05'), today: '2026-12-04');
+    expect(routes(journey), ['slow']);
+    expect((journey!.meters, journey.day), (60000, day('2010-05-05')));
+    // 지나치는 열차가 가는 곳은 그대로 그 열차다
+    expect(routes(findJourney(network, 'a', 'd', date: day('2010-05-05'), today: '2026-12-04')), ['fast']);
+  });
+
   test('한 방향이 풀린 날에는 짧은 길로 간다', () {
     final journey = findJourney(_network(), 'q', 'p', date: day('2010-05-05'), today: '2026-12-04');
     expect(routes(journey), ['one']);

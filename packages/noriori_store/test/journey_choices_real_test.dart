@@ -86,6 +86,14 @@ void main() {
     }
   }, skip: skip);
 
+  test('도착역을 지나치는 노선이 있어도 그 역에 서는 노선으로 간다: 駒込→上中里, 개업 전 新幹線이 지나던 掛川, 東海道本線 品川', () {
+    Journey on(String from, String to, String date) =>
+        planJourneyDefault(network, from, to, date: DateSpan.parse(date), today: today).preferred as Journey;
+    expect(lines(on('n_komagome', 'n_kami_nakazato', '2026-12-21')), ['l_yamanote_line', 'l_tohoku_main_line']);
+    expect(lines(on('n_tokyo', 'n_kakegawa', '1987-06-01')), ['l_tokaido_shinkansen', 'l_tokaido_main_line']);
+    expect(lines(on('n_tokyo', 'n_shinagawa', '1987-06-01')), ['l_tokaido_main_line']);
+  });
+
   test('JR難波: 今宮으로 되돌아오지 않는 新幹線 줄기가 1번이다', () {
     for (final (from, to, date) in [
       ('n_jr_namba', 'n_tokyo', day),

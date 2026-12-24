@@ -1410,15 +1410,18 @@ _Found? _search(
       }
     }
 
-    // 같은 역의 다른 계통으로 갈아탄다
-    for (final at in place.here) {
-      board(at, 0, changed);
+    // 같은 역의 다른 계통으로 갈아탄다. 도착역에서는 갈아타지 않는다: 그 역에 서지 않고 지나는 열차(急行, 개업 전의 新幹線)에서 무게 없이
+    // 갈아탄 자리가 막 탄 자리로 남아, 그 노선으로 제대로 오는 길까지 막는다
+    if (changed < via.length || !goal.contains(place)) {
+      for (final at in place.here) {
+        board(at, 0, changed);
+      }
     }
     for (final (place: far, :meters, :kind) in place.near) {
       if (!ask.walk.contains(kind)) continue;
       // 걸어 들어간 역이 다음 경유역이면 거기서 타므로 경유를 지난 것이다
       final onward = up(changed, far, changing: true);
-      // 도착역으로 걸어 들어가지 않는다: 걷기만 한 구간은 기록할 것이 없고, 막 탄 자리로 남아 그 노선으로 오는 길까지 막는다
+      // 도착역으로 걸어 들어가지도 않는다: 걷기만 한 구간은 기록할 것이 없고, 위와 같은 까닭으로 제대로 오는 길을 막는다
       if (onward == via.length && (goal.contains(far) || nearGoal.contains(place))) continue;
       if (layer == 0 && nearStart.contains(far)) continue;
       board(far, meters, onward);
