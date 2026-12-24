@@ -130,7 +130,12 @@ void main() {
       if (skip == null) await db.close();
     });
 
-    test('모든 애칭·다른 표기는 그 법적 노선을 찾고, 어떤 결과에도 애칭이 글로 실리지 않는다', () async {
+    // 회사의 노선 목록이 한때 그 말을 따로 한 항목으로 실었으면, 그 기간의 끝난 계통만 그 이름을 쓴다(docs/rules/service-name.md 2가, 감사 K270a)
+    const pastEntries = {'s_hanasaki_line', 's_ohmi_hikone_taga_line', 's_ohmi_koto_omiji_line', 's_ohmi_minakuchi_gamono_line'};
+
+    test('모든 애칭·다른 표기는 그 법적 노선을 찾고, 그 이름이 항목이던 끝난 계통 밖의 어떤 결과에도 애칭이 글로 실리지 않는다', () async {
+      final ended = {for (final row in await db.customSelect('SELECT id FROM master.service WHERE valid_to <> \'ongoing\'').get()) row.read<String>('id')};
+      expect(ended, containsAll(pastEntries));
       final words = <String, Set<String>>{};
       for (final row in await db.customSelect("SELECT entity_id, text FROM names.alias WHERE entity_type = 'alias_section'").get()) {
         (words[row.read<String>('text')] ??= {}).add(row.read('entity_id'));
@@ -147,6 +152,7 @@ void main() {
         expect(found, containsAll({for (final id in ids) ...lines[id]!}), reason: word);
         expect({for (final hit in hits) hit.kind}, isNot(contains('alias_section')), reason: word);
         for (final hit in hits) {
+          if (hit.kind == 'service' && pastEntries.contains(hit.id)) continue;
           expect(words.keys, isNot(contains(hit.matchedText)), reason: '$word → ${hit.id}');
           expect(words.keys, isNot(contains(hit.name())), reason: '$word → ${hit.id}');
         }

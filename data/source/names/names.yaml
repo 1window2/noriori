@@ -57721,6 +57721,15 @@
 - {"entity_type": "service", "id": "s_meiko", "lang": "ko", "text": "메이코선", "source": "hand"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線", "kana": "めいじょうせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線（大曽根–名古屋港）", "kana": "めいじょうせん", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (오조네–나고야코)", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Ozone~Nagoyako)", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線（砂田橋–名古屋港）", "kana": "めいじょうせん", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (스나다바시–나고야코)", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Sunadabashi~Nagoyako)", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線（名古屋大学–名古屋港）", "kana": "めいじょうせん", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (나고야다이가쿠–나고야코)", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Nagoya Daigaku~Nagoyako)", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
 - {"entity_type": "service", "id": "s_keio_new", "lang": "ja", "text": "京王新線", "kana": "けいおうしんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_keio_new", "lang": "ko", "text": "케이오 신선", "source": "hand"}
 - {"entity_type": "service", "id": "s_fujikyu", "lang": "ja", "text": "富士急行線", "kana": "ふじきゅうこうせん", "source": "hand"}
@@ -58017,9 +58026,12 @@
 - {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "ko", "text": "인비선 (돗토리–츠야마)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–あき亀山）", "kana": "かべせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–아키카메야마)", "source": "hand"}
-- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–可部）", "kana": "かべせん", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2017-03-04"}
-- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–카베)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2017-03-04"}
-- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Kabe)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2017-03-04"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–三段峡）", "kana": "かべせん", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2003-12-01"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–산단쿄)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2003-12-01"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Sandankyo)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2003-12-01"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–可部）", "kana": "かべせん", "source": "hand", "valid_from": "2003-12-01", "valid_to": "2017-03-04"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–카베)", "source": "hand", "valid_from": "2003-12-01", "valid_to": "2017-03-04"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Kabe)", "source": "hand", "valid_from": "2003-12-01", "valid_to": "2017-03-04"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ja", "text": "呉線（広島–糸崎）", "kana": "くれせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ko", "text": "쿠레선 (히로시마–이토자키)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ja", "text": "呉線（広島–三原）", "kana": "くれせん", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "[2003-02-13..2003-10-01]"}
@@ -58356,17 +58368,8 @@
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "케이후쿠 전기철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand", "valid_from": null, "valid_to": "2003-02-01"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ja", "text": "三河線（知立–猿投）", "kana": "みかわせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ko", "text": "메이테츠 미카와선 (치류–사나게)", "source": "hand"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ja", "text": "三河線（知立–西中金）", "kana": "みかわせん", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "2004-04-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ko", "text": "메이테츠 미카와선 (치류–니시나카가네)", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "2004-04-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "en", "text": "Mikawa Line (Chiryū~Nishi Nakagane)", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "2004-04-01"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ja", "text": "三河線（知立–碧南）", "kana": "みかわせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ko", "text": "메이테츠 미카와선 (치류–헤키난)", "source": "hand"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ja", "text": "三河線（知立–三河吉田）", "kana": "みかわせん", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "1960-11-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ko", "text": "메이테츠 미카와선 (치류–미카와요시다)", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "1960-11-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "en", "text": "Mikawa Line (Chiryū~Mikawa-Yoshida)", "source": "hand", "valid_from": "[1959-04-01..1959-12-31]", "valid_to": "1960-11-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ja", "text": "三河線（知立–吉良吉田）", "kana": "みかわせん", "source": "hand", "valid_from": "1960-11-01", "valid_to": "2004-04-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "ko", "text": "메이테츠 미카와선 (치류–키라요시다)", "source": "hand", "valid_from": "1960-11-01", "valid_to": "2004-04-01"}
-- {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "en", "text": "Mikawa Line (Chiryū~Kira Yoshida)", "source": "hand", "valid_from": "1960-11-01", "valid_to": "2004-04-01"}
 - {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "ja", "text": "大洗鹿島線（水戸–鹿島神宮）", "kana": "おおあらいかしません", "source": "hand"}
 - {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "ko", "text": "카시마 임해철도 오아라이카시마선 (미토–카시마진구)", "source": "hand"}
 - {"entity_type": "service", "id": "s_shimanto_kuroshio", "lang": "ja", "text": "中村・宿毛線", "kana": "なかむら・すくもせん", "source": "hand"}
@@ -58456,3 +58459,24 @@
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (츠루하시–킨테츠나라)", "source": "hand"}
 - {"entity_type": "service", "id": "s_keisei_main_ueno_higashi_narita", "lang": "ja", "text": "京成本線（京成上野–東成田）", "kana": "けいせいほんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_keisei_main_ueno_higashi_narita", "lang": "ko", "text": "케이세이 본선 (케이세이우에노–히가시나리타)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yurakucho_new", "lang": "ja", "text": "有楽町線（新線）", "kana": "ゆうらくちょうせんしんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_yurakucho_new", "lang": "ko", "text": "유라쿠초선 (신선)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_ozone_aratamabashi", "lang": "ja", "text": "名城線（名古屋大学–新瑞橋）", "kana": "めいじょうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_ozone_aratamabashi", "lang": "ko", "text": "메이죠선 (나고야다이가쿠–아라타마바시)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_ozone_aratamabashi", "lang": "ja", "text": "名城線（砂田橋–新瑞橋）", "kana": "めいじょうせん", "source": "hand", "valid_from": "[2000-01-19..2003-01-06]", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_ozone_aratamabashi", "lang": "ko", "text": "메이죠선 (스나다바시–아라타마바시)", "source": "hand", "valid_from": "[2000-01-19..2003-01-06]", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_ozone_aratamabashi", "lang": "en", "text": "Meijo Line (Sunada-bashi~Aratama-bashi)", "source": "hand", "valid_from": "[2000-01-19..2003-01-06]", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_hakodate_oshamambe_asahikawa", "lang": "ja", "text": "函館本線（長万部–旭川）", "kana": "はこだてほんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_oshamambe_asahikawa", "lang": "ko", "text": "하코다테 본선 (오샤만베–아사히카와)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hanasaki_line", "lang": "ja", "text": "花咲線", "kana": "はなさきせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_hanasaki_line", "lang": "ko", "text": "하나사키선", "source": "hand"}
+- {"entity_type": "service", "id": "s_nemuro_takikawa_kushiro", "lang": "ja", "text": "根室本線（滝川–釧路）", "kana": "ねむろほんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_nemuro_takikawa_kushiro", "lang": "ko", "text": "네무로 본선 (타키카와–쿠시로)", "source": "hand"}
+- {"entity_type": "service", "id": "s_esashi_hakodate_kikonai", "lang": "ja", "text": "江差線（函館–木古内）", "kana": "えさしせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_esashi_hakodate_kikonai", "lang": "ko", "text": "에사시선 (하코다테–키코나이)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_hikone_taga_line", "lang": "ja", "text": "彦根・多賀大社線", "kana": "ひこね・たがたいしゃせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_hikone_taga_line", "lang": "ko", "text": "히코네·타가타이샤선", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_koto_omiji_line", "lang": "ja", "text": "湖東近江路線", "kana": "ことうおうみじせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_koto_omiji_line", "lang": "ko", "text": "코토오미지선", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_minakuchi_gamono_line", "lang": "ja", "text": "水口・蒲生野線", "kana": "みなくち・がもうのせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_minakuchi_gamono_line", "lang": "ko", "text": "미나쿠치·가모노선", "source": "hand"}

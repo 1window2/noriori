@@ -60,19 +60,19 @@
 "old": "s_ohmi_hikone_taga",
 "kind": "service",
 "mode": "tombstone",
-"why": "彦根・多賀大社線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_hikone_taga"
+"why": "彦根・多賀大社線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_hikone_taga. 회사 목록에 이 애칭만 있던 2013~2022년의 계통은 새 ID s_ohmi_hikone_taga_line(판 2026-12-25.1)"
 },
 {
 "old": "s_ohmi_koto_omiji",
 "kind": "service",
 "mode": "tombstone",
-"why": "湖東近江路線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_koto_omiji"
+"why": "湖東近江路線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_koto_omiji. 회사 목록에 이 애칭만 있던 2013~2022년의 계통은 새 ID s_ohmi_koto_omiji_line(판 2026-12-25.1)"
 },
 {
 "old": "s_ohmi_minakuchi_gamono",
 "kind": "service",
 "mode": "tombstone",
-"why": "水口・蒲生野線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_minakuchi_gamono"
+"why": "水口・蒲生野線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_minakuchi_gamono. 회사 목록에 이 애칭만 있던 2013~2022년의 계통은 새 ID s_ohmi_minakuchi_gamono_line(판 2026-12-25.1)"
 },
 {
 "old": "s_koya_hana",

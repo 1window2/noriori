@@ -1900,6 +1900,15 @@
 - {"entity_type": "service", "id": "s_meitetsu_tsushima_jingumae_yatomi", "lang": "en", "text": "Tsushima Line (Jingū-mae~Yatomi)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "en", "text": "Nara Line (Tsuruhashi~Kintetsu-Nara)", "source": "hand"}
 - {"entity_type": "service", "id": "s_keisei_main_ueno_higashi_narita", "lang": "en", "text": "Keisei Main Line (Keisei-Ueno~Higashi-Narita)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yurakucho_new", "lang": "en", "text": "Yurakucho Line (New Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meijo_ozone_aratamabashi", "lang": "en", "text": "Meijo Line (Nagoya Daigaku~Aratama-bashi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_oshamambe_asahikawa", "lang": "en", "text": "Hakodate Main Line (Oshamambe~Asahikawa)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hanasaki_line", "lang": "en", "text": "Hanasaki Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_nemuro_takikawa_kushiro", "lang": "en", "text": "Nemuro Main Line (Takikawa~Kushiro)", "source": "hand"}
+- {"entity_type": "service", "id": "s_esashi_hakodate_kikonai", "lang": "en", "text": "Esashi Line (Hakodate~Kikonai)", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_hikone_taga_line", "lang": "en", "text": "Hikone-Tagataisha Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_koto_omiji_line", "lang": "en", "text": "Koto Omiji Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_ohmi_minakuchi_gamono_line", "lang": "en", "text": "Minakuchi-Gamono Line", "source": "hand"}
 - {"entity_type": "route", "id": "r_hakodate_main_line", "lang": "en", "text": "Hakodate~Asahikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_sunagawa_kami_sunagawa", "lang": "en", "text": "Sunagawa~Kami-Sunagawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_bibai_minami_bibai", "lang": "en", "text": "Bibai~Minami-Bibai", "source": "rule"}

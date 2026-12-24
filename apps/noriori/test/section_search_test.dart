@@ -22,6 +22,7 @@ import 'package:noriori_store/noriori_store.dart';
 import 'shown_text.dart';
 
 // 노선 한 구간의 애칭(구간 찾는 말, DESIGN §2.7 「운행 계통」)으로 찾기: 법적 노선이 나오고 둘째 줄이 그 구간이며, 애칭은 어디에도 보이지 않는다.
+// 회사의 노선 목록이 한때 따로 한 항목으로 실은 말(花咲線)만 그 기간의 끝난 계통 줄에 보이고, 노선 줄에는 그래도 보이지 않는다(docs/rules/service-name.md 2가).
 // 앱 팩으로 돈다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
@@ -112,7 +113,10 @@ void main() {
           final lines = [for (final row in rows) if (row.kind == 'line') (row.title, row.subtitle)];
           expect(lines, want);
           expect([for (final row in rows) if (row.kind == 'line') (row.routeId, row.serviceId, row.fromNode)], everyElement((null, null, null)), reason: '노선 전체를 연다');
+          final past = [for (final row in rows) if (row.serviceId == 's_hanasaki_line') row];
+          expect(past, hasLength(const {'하나사키', 'Hanasaki', '花咲'}.contains(text) ? 1 : 0));
           for (final row in rows) {
+            if (past.contains(row)) continue;
             for (final nickname in nicknames) {
               expect('${row.title} ${row.subtitle}', isNot(contains(nickname)));
             }

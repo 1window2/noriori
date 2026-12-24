@@ -122,6 +122,8 @@ class Audit(unittest.TestCase):
         s.hit('K264b',s.coded,sql=[('update service_mark set valid_from_lo=?,valid_from_hi=? where service_id=? and code is not null',d,d,s.coded)])
         c=[r[1] for r in s.m0.execute('pragma table_info(service_mark)')]
         s.hit('K264a',s.coded,sql=[(f"insert into service_mark select {','.join('?' if x=='code' else x for x in c)} from service_mark where service_id=? and code is not null",'ZZ',s.coded)])
+    def test_code_start(s):
+        s.hit('K264e',s.coded,sql=[('update service_mark set valid_from=null where service_id=? and code is not null',s.coded)])
     def test_code_contrast(s):
         s.hit('K264d',s.coded,sql=[('update service_mark set shape=? where service_id=? and code is not null',json.dumps({'frame':'circle','style':'fill','ink':'FFFFFF','fill':'FFEE00'}),s.coded)])
         # 바탕을 적지 않은 꼴은 셈한 노선 색을 바탕으로 본다
@@ -245,6 +247,10 @@ class Audit(unittest.TestCase):
         s.hit('K270a',i,nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ko'",f"노선 ({v['ko'].replace(' ','')})",line)])
         s.hit('K270a',i,nsql=[("update alias set entity_type='line' where entity_id=?",i)])
         s.hit('K270a',i,sql=[('update line_period set name_ja=? where rowid=(select min(rowid) from line_period)',word)])
+        # 그 애칭이 이름이던 끝난 계통은 걸지 않지만, 그 계통이 지금도 다니는 꼴이거나 노선이 같은 글을 쓰면 건다
+        past,v2=next((k,x) for k,x in s.o0['service_aliases.json'].items() if isinstance(x,dict) and x.get('sections') and s.n0.execute("select 1 from name where entity_type='service' and text=?",(k,)).fetchone())
+        s.hit('K270a',v2['id'],sql=[("update service set valid_to_lo='9999-12-31' where id=?",s.n0.execute("select entity_id from name where entity_type='service' and text=?",(past,)).fetchone()[0])])
+        s.hit('K270a',v2['id'],nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ja'",past,v2['sections'][0]['line_id'])])
         def bare(o,_):o['service_aliases.json'][word].pop('kana')
         def other(o,_):o['service_aliases.json'][word]['sections'][0]['line_id']='l_yamanote_line'
         s.hit('K270b',i,edit=bare);s.hit('K270c',i,edit=other);s.hit('K270c',i,nsql=[("delete from search where entity_id=?",i)])

@@ -363,6 +363,9 @@ def _marks(S,own,hue,R):
                     for h in [fill.upper()] if fill else sorted({h for a,b,h in hue[i] if a<c[6] and c[3]<b}):
                         ink=h if sh.get('ink')=='line' else sh.get('ink');paper=h if style=='fill' else 'FFFFFF'
                         if ink and re.fullmatch('[0-9A-Fa-f]{6}',str(ink)) and contrast(str(ink),paper)<1.5:R['K264d'].append((i,c[7],ink,paper,round(contrast(str(ink),paper),2)))
+    # 시작을 모르는 계통(판의 시작이 빈 것)이 아니면 기호의 시작도 적는다. 비우면 처음부터 그 기호였다는 뜻이 된다
+    for i,c in S.m.execute('select service_id,code from service_mark where code is not null and valid_from is null order by 1,2'):
+        if (S.svc[i][1] or '0000')[:4]>'0001':R['K264e'].append((i,c))
     # 노선 전체의 기호 행은 같은 때 그 노선의 가지(본선과 다른 선로)까지 덮는다. 운영사 노선도는 가지를 기호 없이 그리기도 하므로(阪和線 東羽衣), 가지마다 제 구간 행이 있거나 같은 기호라는 근거(예외 행)가 있어야 한다
     kin=collections.defaultdict(list)
     for r,l in S.line_of.items():kin[l].append(r)
@@ -601,6 +604,8 @@ def sections(m,n,aliases):
     q=lambda x:'"'+x.replace('"','""')+'"'
     flat=lambda x:re.sub(r'\s','',x);want={flat(t):(t,sorted(i)[0]) for t,i in texts.items()}
     pat=re.compile('|'.join(re.escape(x) for x in sorted(want,key=len,reverse=True))) if want else None
+    over={('service',i) for i, in m.execute("select id from service where valid_to_lo<'9999'")};past=collections.defaultdict(set)
+    for k,i,x in n.execute('select entity_type,entity_id,text from name'):past[x].add((k,i))
     for db,what in((m,'master'),(n,'names')):
         for (t,) in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and name not like 'search%' order by 1").fetchall():
             for c in db.execute(f'pragma table_info({q(t)})').fetchall():
@@ -610,6 +615,8 @@ def sections(m,n,aliases):
                 cond=" and entity_type<>'alias_section' and kind<>'noritsubushi'" if what=='names' and t=='alias' else ''
                 for (x,) in db.execute(f'select distinct {q(c[1])} from {q(t)} where typeof({q(c[1])})=\'text\'{cond}'):
                     h=pat and re.search(pat,flat(x))
+                    # 그 애칭이 회사 목록에 따로 한 항목이던 때의 끝난 계통(花咲線, 近江鉄道의 線区愛称)은 그 계통의 이름이다. 다른 개체가 같은 글을 쓰면 건다
+                    if h and h[0]==flat(x) and t=='name' and c[1]=='text' and past[x] and past[x]<=over:continue
                     if h:R['K270a'].append((want[h[0]][1],f'{what}.{t}.{c[1]}','애칭이 화면에 보일 수 있는 글에 남음',x))
     for i,l,x in n.execute("select entity_id,lang,text from name where entity_type='alias_section'"):R['K270a'].append((i,l,'구간 찾는 말에 이름 행이 있음',x))
     got=collections.defaultdict(set)
@@ -818,7 +825,7 @@ TITLES=collections.OrderedDict([
  ('K262a','다니는 계통의 시작이 기준일 뒤'),('K262b','다니는 계통에 기준일에 열려 있지 않은 구간이 있음'),
  ('K262c','시작이 빈 계통이 기록 기준일 앞부터 다닌 근거가 없음(모르는 시작은 [..D]로)'),
  ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·제 색이 따로 없이 법적 노선 전체와 같은 계통'),
- ('K264a','같은 날 기호가 둘'),('K264b','기호 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264d','기호 글자와 바탕이 구별되지 않음'),
+ ('K264a','같은 날 기호가 둘'),('K264b','기호 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264d','기호 글자와 바탕이 구별되지 않음'),('K264e','계통 기호의 시작이 비어 있음'),
  ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 양 끝이 판의 끝 역·역 이름에서 셈한 것과 다르거나 팩의 이름이 정의와 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
  ('K265g','번호나 글자로 부르는 계통 이름의 한국어·영어 꼴이 규칙과 다름(docs/rules/service-name.md)'),
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),

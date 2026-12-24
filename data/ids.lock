@@ -1,6 +1,6 @@
 {
 "설명": "공개·기록 ID 잠금 (ARCHITECTURE §4.2, §7.3 #1, DESIGN §2.10). 시드 동결 때 data/ids/id_map.json·data/source/redirects로 만들었다. ids: 종류별 추가 전용 목록(노드·노선·계통·운행 계통·사업자·열람 전용). retired: 은퇴 ID → by(id_map: 동결 전 생성기 은퇴, id_rename:rename·merge: 동결 전 개명·합침, redirect:redirect·split·tombstone: 동결 뒤 data/source/redirects/post_freeze.json), to(옮겨 간 ID). 은퇴 ID는 다시 쓰지 않는다. edges: edge 번호(범위로 접음), edge_retired: 은퇴 edge 번호(재사용 금지), edge_insert: 끼운 칸 번호 → 그 행(data/overrides/edge_insert.json new_edge). fingerprints: 노드 좌표·일본어 이름, 계통의 노선, 노선·운행 계통·사업자·열람 전용의 일본어 이름. 1 km 이동·이름 전면 변경·계통의 노선 변경은 tools/check_ids.py가 막고 사람이 확인하면 --accept. 손으로 고치지 않는다: python3 -I tools/check_ids.py --lock / --accept <ID>",
-"edition": "2026-12-24.3",
+"edition": "2026-12-25.1",
 "ids": {
 "archive": [
 "a_abe_railway",
@@ -19792,6 +19792,7 @@
 "s_chuo_sobu_local",
 "s_chuo_tachikawa_matsumoto",
 "s_echizen_mikuni",
+"s_esashi_hakodate_kikonai",
 "s_fujikoshi_kamidaki",
 "s_fujikyu",
 "s_fukuen_fuchu_miyoshi",
@@ -19807,6 +19808,7 @@
 "s_hakodate_2",
 "s_hakodate_5",
 "s_hakodate_hakodate_oshamambe",
+"s_hakodate_oshamambe_asahikawa",
 "s_hakodate_tram_10_old",
 "s_hakodate_tram_11_old",
 "s_hakodate_tram_12_old",
@@ -19820,6 +19822,7 @@
 "s_hakodate_tram_9_old",
 "s_hakubi_okayama_yonago",
 "s_hanasaki",
+"s_hanasaki_line",
 "s_hanawa_morioka_odate",
 "s_hankyu_kyoto",
 "s_haruda",
@@ -19940,6 +19943,7 @@
 "s_kyoto_city_tram_aux9",
 "s_manyosen",
 "s_meijo_loop",
+"s_meijo_ozone_aratamabashi",
 "s_meiko",
 "s_meitetsu_inuyama_nagoya_shin_unuma",
 "s_meitetsu_kakamigahara_gifu_inuyama",
@@ -19997,6 +20001,7 @@
 "s_nara_line_nara",
 "s_narita_chiba_choshi",
 "s_nemuro_takikawa_furano",
+"s_nemuro_takikawa_kushiro",
 "s_nichinan_miyazaki_shibushi",
 "s_nippo_kokura_kagoshima_chuo",
 "s_nishikigawa_iwakuni_nishikicho",
@@ -20011,6 +20016,9 @@
 "s_nishitetsu_fukuoka_tram_loop",
 "s_oarai_kashima_mito_kashima_jingu",
 "s_oga_akita_oga",
+"s_ohmi_hikone_taga_line",
+"s_ohmi_koto_omiji_line",
+"s_ohmi_minakuchi_gamono_line",
 "s_okayama_seikibashi",
 "s_onoda_onoda_ube_shinkawa",
 "s_osaka_city_tram_1",
@@ -20183,7 +20191,8 @@
 "s_yokohama_city_tram_8",
 "s_yokohama_city_tram_9",
 "s_yokohama_yokohama_hachioji",
-"s_yokosuka"
+"s_yokosuka",
+"s_yurakucho_new"
 ]
 },
 "retired": {
@@ -40421,6 +40430,7 @@
 "s_chuo_sobu_local": {"name_ja": "中央・総武緩行線"},
 "s_chuo_tachikawa_matsumoto": {"name_ja": "中央本線（立川–松本）"},
 "s_echizen_mikuni": {"name_ja": "三国芦原線（福井–三国港）"},
+"s_esashi_hakodate_kikonai": {"name_ja": "江差線（函館–木古内）"},
 "s_fujikoshi_kamidaki": {"name_ja": "不二越・上滝線"},
 "s_fujikyu": {"name_ja": "富士急行線"},
 "s_fukuen_fuchu_miyoshi": {"name_ja": "福塩線（府中–三次）"},
@@ -40436,6 +40446,7 @@
 "s_hakodate_2": {"name_ja": "函館市電2系統"},
 "s_hakodate_5": {"name_ja": "函館市電5系統"},
 "s_hakodate_hakodate_oshamambe": {"name_ja": "函館本線（函館–長万部）"},
+"s_hakodate_oshamambe_asahikawa": {"name_ja": "函館本線（長万部–旭川）"},
 "s_hakodate_tram_10_old": {"name_ja": "函館市電10系統"},
 "s_hakodate_tram_11_old": {"name_ja": "函館市電11系統"},
 "s_hakodate_tram_12_old": {"name_ja": "函館市電12系統"},
@@ -40449,6 +40460,7 @@
 "s_hakodate_tram_9_old": {"name_ja": "函館市電9系統"},
 "s_hakubi_okayama_yonago": {"name_ja": "伯備線（岡山–米子）"},
 "s_hanasaki": {"name_ja": "根室本線（釧路–根室）"},
+"s_hanasaki_line": {"name_ja": "花咲線"},
 "s_hanawa_morioka_odate": {"name_ja": "花輪線（盛岡–大館）"},
 "s_hankyu_kyoto": {"name_ja": "阪急京都線"},
 "s_haruda": {"name_ja": "原田線"},
@@ -40569,6 +40581,7 @@
 "s_kyoto_city_tram_aux9": {"name_ja": "京都市電補九系統"},
 "s_manyosen": {"name_ja": "万葉線"},
 "s_meijo_loop": {"name_ja": "名城線"},
+"s_meijo_ozone_aratamabashi": {"name_ja": "名城線（名古屋大学–新瑞橋）"},
 "s_meiko": {"name_ja": "名港線"},
 "s_meitetsu_inuyama_nagoya_shin_unuma": {"name_ja": "犬山線（名鉄名古屋–新鵜沼）"},
 "s_meitetsu_kakamigahara_gifu_inuyama": {"name_ja": "各務原線（名鉄岐阜–犬山）"},
@@ -40626,6 +40639,7 @@
 "s_nara_line_nara": {"name_ja": "奈良線（京都–奈良）"},
 "s_narita_chiba_choshi": {"name_ja": "成田線（千葉–銚子）"},
 "s_nemuro_takikawa_furano": {"name_ja": "根室本線（滝川–富良野）"},
+"s_nemuro_takikawa_kushiro": {"name_ja": "根室本線（滝川–釧路）"},
 "s_nichinan_miyazaki_shibushi": {"name_ja": "日南線（宮崎–志布志）"},
 "s_nippo_kokura_kagoshima_chuo": {"name_ja": "日豊本線（小倉–鹿児島中央）"},
 "s_nishikigawa_iwakuni_nishikicho": {"name_ja": "錦川清流線（岩国–錦町）"},
@@ -40640,6 +40654,9 @@
 "s_nishitetsu_fukuoka_tram_loop": {"name_ja": "西鉄福岡市内線（貝塚–循環線）"},
 "s_oarai_kashima_mito_kashima_jingu": {"name_ja": "大洗鹿島線（水戸–鹿島神宮）"},
 "s_oga_akita_oga": {"name_ja": "男鹿線（秋田–男鹿）"},
+"s_ohmi_hikone_taga_line": {"name_ja": "彦根・多賀大社線"},
+"s_ohmi_koto_omiji_line": {"name_ja": "湖東近江路線"},
+"s_ohmi_minakuchi_gamono_line": {"name_ja": "水口・蒲生野線"},
 "s_okayama_seikibashi": {"name_ja": "清輝橋線（岡山駅前–清輝橋）"},
 "s_onoda_onoda_ube_shinkawa": {"name_ja": "小野田線（小野田–宇部新川）"},
 "s_osaka_city_tram_1": {"name_ja": "大阪市電1系統"},
@@ -40812,7 +40829,8 @@
 "s_yokohama_city_tram_8": {"name_ja": "横浜市電8系統"},
 "s_yokohama_city_tram_9": {"name_ja": "横浜市電9系統"},
 "s_yokohama_yokohama_hachioji": {"name_ja": "横浜線（横浜–八王子）"},
-"s_yokosuka": {"name_ja": "横須賀線"}
+"s_yokosuka": {"name_ja": "横須賀線"},
+"s_yurakucho_new": {"name_ja": "有楽町線（新線）"}
 }
 }
 }

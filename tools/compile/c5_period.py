@@ -389,16 +389,22 @@ for x_ in ovr('line_mark.json')['rows']:
 _no_overlap('line',_lc)
 t('line_mark',['line_id','route_id','from_node','to_node','valid_from','valid_to','code','shape','emblem','badge','src'],
   [(o_,)+sec_+per_+(c_,s_,e_,b_,src_) for o_,sec_,per_,c_,s_,e_,w_,src_,b_ in _lc])
+def _named_start(s_,m_):
+    """이름의 번호가 곧 기호인 계통(函館市電2系統의 2, 広島電鉄1号線의 1)은 기호의 시작이 첫 판의 시작이다: 판의 시작을 그 번호를 적은 자료로 정했다.
+    시작을 적지 않은 줄에만 쓴다. 이름에 없는 기호는 시작을 적어야 한다(감사 K264e)"""
+    if not m_ or m_[1][0] or not m_[2] or not re.search(r'(?<!\d)'+re.escape(m_[2])+r'(?:系統|号線|号系統)',s_['ja']):return m_
+    f_=min((e_.get('from') for e_ in s_['editions']),key=lambda v_:lohi(v_)[0] or '0000' if v_ else '0000')
+    return (m_[0],(f_,m_[1][1]))+m_[2:-1]+(m_[-1]+' | 시작: 이름의 번호라 계통의 첫 판부터',) if f_ else m_
 _sc=[];_svid={r_[0] for r_ in db.execute('select id from service')}
 for s0_ in ovr('services.json'):
     # 정의에는 있는데 컴파일한 계통(data/source/services)에 없으면 기호가 소리 없이 빠진다. 계통부터 시드에 넣는다
     if s0_['id'] not in _svid:
         if any(_colors.given(x_,f_) for x_ in [s0_]+list(s0_.get('marks') or []) for f_ in _colors.FIELDS):err('mark_service_unknown',s0_['id'])
         continue
-    m_=_mark(s0_['id'],'service',s0_)
+    m_=_named_start(s0_,_mark(s0_['id'],'service',s0_))
     if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
     for x_ in s0_.get('marks') or []:
-        m_=_mark(s0_['id'],'service',x_,base_=s0_)
+        m_=_named_start(s0_,_mark(s0_['id'],'service',x_,base_=s0_))
         if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
 # 기호 행이 계통이 생기기 전이나 끝난 뒤에만 걸치면 쓰일 날이 없다. 정의는 두고 DB에는 넣지 않는다(tools/audit_services.py K264b)
 _svspan={i_:(a_,b_) for i_,a_,b_ in db.execute('select id,valid_from_lo,valid_to_hi from service')}
