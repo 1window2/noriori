@@ -10,6 +10,7 @@ import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
 import 'journey_choice_tile.dart';
 import 'route_figure.dart';
+import 'route_mini_map.dart';
 
 // 후보 시트 (1.1.0 후보 표시, docs/research/v1.1.0-candidate-display.md §2·§3·§4).
 // - 접힘(처음): 머리에 경로 그림 미니 띠. 타일을 누르면 고르고 닫는다.

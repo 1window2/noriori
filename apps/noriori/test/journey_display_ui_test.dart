@@ -21,7 +21,7 @@ import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/session_date.dart';
-import 'package:noriori/features/record/ui/route_figure.dart';
+import 'package:noriori/features/record/ui/route_mini_map.dart';
 import 'package:noriori/features/record/ui/route_strip.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';

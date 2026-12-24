@@ -18,6 +18,7 @@ import 'package:noriori/features/record/controller/record_list_controller.dart' 
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/route_figure.dart';
+import 'package:noriori/features/record/ui/route_mini_map.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';

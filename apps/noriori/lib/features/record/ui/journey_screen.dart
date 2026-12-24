@@ -12,8 +12,6 @@ import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
-import '../../../app/widgets/long_word.dart';
-import '../../../app/widgets/name_value_text.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -21,16 +19,17 @@ import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
 import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
-import '../controller/line_search_controller.dart';
 import '../controller/record_list_controller.dart' show nodeNamesOnProvider, recordCommandsProvider;
 import '../controller/record_session_controller.dart' show RideTicketData;
 import 'complete_card.dart';
 import 'journey_choice_sheet.dart';
 import 'journey_choice_tile.dart';
 import 'journey_detail.dart';
+import 'journey_input_rows.dart';
+import 'journey_station_picker.dart';
 import 'hue_fade.dart';
 import 'line_mark.dart';
-import 'route_figure.dart';
+import 'route_mini_map.dart';
 import 'route_strip.dart';
 import 'session_date.dart';
 
@@ -231,7 +230,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   Future<_Station?> _ask() => showDialog<_Station>(
         context: context,
         useSafeArea: false,
-        builder: (context) => _StationPicker(date: _date),
+        builder: (context) => JourneyStationPicker(date: _date),
       );
 
   Future<void> _pick(bool start) async {
@@ -841,9 +840,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                   child: NoWidowText(t.hint, style: text.bodySmall),
                 ),
-              _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
+              JourneyPickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
               for (final (i, via) in _via.indexed)
-                _ViaRow(
+                JourneyViaRow(
                   label: _via.length > 1 ? t.viaN(n: i + 1) : t.via,
                   name: via.name,
                   change: _viaChange[i],
@@ -864,13 +863,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   title: Text(t.viaAdd),
                   onTap: _addVia,
                 ),
-              _PickRow(
+              JourneyPickRow(
                 label: t.to,
                 value: to?.name,
                 placeholder: t.choose,
                 onTap: () => _pick(false),
                 option: roundTripShown
-                    ? _RoundTripBox(
+                    ? JourneyRoundTripBox(
                         value: _roundTrip,
                         onChanged: wayBack?.exact == false ? null : (value) => setState(() => _roundTrip = value),
                       )
@@ -890,7 +889,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     );
                   }),
                 ),
-              _PickRow(
+              JourneyPickRow(
                 label: context.t.session.dateTitle,
                 value: date == null ? context.t.session.dateUnknown : rideDateText(context, date, today),
                 placeholder: context.t.session.dateUnknown,
@@ -918,7 +917,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
                     child: Text(t.detour(lines: lineNames(detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
                   ),
-                _ChoiceRow(
+                JourneyChoiceRow(
                   label: t.route,
                   summary: cleared
                       ? (name: t.noRoute, value: '')
@@ -1308,407 +1307,4 @@ String _wayBackText(Translations$journey$ko t, WayBack back, Journey journey, Li
     case WayBackBlock.other || null:
       return t.wayBackOther;
   }
-}
-
-/// 도착 줄의 「왕복」 체크 상자. 글자까지 한 단추이고 줄(역 고르기)을 누르지 않는다. [onChanged]가 null이면 끌 수도 켤 수도 없다.
-class _RoundTripBox extends StatelessWidget {
-  const _RoundTripBox({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    final text = Theme.of(context).textTheme;
-    // 체크 상자와 글자를 한 칸으로 읽는다
-    return MergeSemantics(
-      child: InkWell(
-        key: const ValueKey('journey-round-trip'),
-        borderRadius: BorderRadius.circular(8),
-        // 막혔을 때도 누름을 여기서 받는다. 비워 두면 줄이 받아 역 고르기가 열린다
-        onTap: () => onChanged?.call(!value),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                SizedBox.square(
-                  dimension: 24,
-                  child: Checkbox(value: value, onChanged: onChanged == null ? null : (_) => onChanged(!value)),
-                ),
-                Flexible(
-                  child: Text(
-                    context.t.journey.roundTrip,
-                    style: text.bodyMedium?.copyWith(color: onChanged == null ? context.tokens.textClosed : context.tokens.text),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 고르는 줄 하나(출발역·도착역·날짜). 고른 값은 본문 색, 아직 고르지 않았으면 흐린 「선택」이고 오른쪽에 화살표가 있다.
-/// 세 줄이 같은 꼴이라 어느 것이 눌리는 줄인지 한눈에 보인다
-class _PickRow extends StatelessWidget {
-  const _PickRow({required this.label, required this.value, required this.placeholder, required this.onTap, this.option});
-
-  final String label;
-
-  /// 고른 값. null이면 아직 고르지 않았다
-  final String? value;
-  final String placeholder;
-  final VoidCallback onTap;
-
-  /// 이름 바로 오른쪽의 단추(도착 줄의 「왕복」). 있으면 역 이름은 남는 폭만 쓰고 모자라면 두 줄이다.
-  final Widget? option;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    if (option case final option?) {
-      return ListTile(
-        minVerticalPadding: 4,
-        title: LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              Text(label),
-              const SizedBox(width: 4),
-              // 글자가 아주 넓어도 역 이름 자리를 남긴다. 모자라면 단추 이름이 줄을 바꾼다
-              ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .6), child: option),
-              const SizedBox(width: 4),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, room) => Text(
-                    value == null ? placeholder : noWidow(value!),
-                    semanticsLabel: value ?? placeholder,
-                    maxLines: 2,
-                    textAlign: TextAlign.end,
-                    overflow: TextOverflow.ellipsis,
-                    // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다(「Shimonosek/i」)
-                    style: fitLongWord(context, value ?? placeholder,
-                        text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text), room.maxWidth),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right, color: tokens.textMuted),
-            ],
-          ),
-        ),
-        onTap: onTap,
-      );
-    }
-    return ListTile(
-      title: Text(label),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          // 긴 역 이름이 줄 이름을 밀어내지 않게 줄 폭의 절반까지만 쓴다
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .5),
-            child: Text(
-              value ?? placeholder,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text),
-            ),
-          ),
-          Icon(Icons.chevron_right, color: tokens.textMuted),
-        ],
-      ),
-      onTap: onTap,
-    );
-  }
-}
-
-/// 경유 줄 (경로 후보 설계 §3.1). 역 이름(폭 40%까지), 「여기서 환승」 작은 스위치, 빼기 단추. 큰 글자·좁은 폭에서는 스위치와
-/// 그 이름이 다음 줄로 내려간다.
-class _ViaRow extends StatelessWidget {
-  const _ViaRow({required this.label, required this.name, required this.change, required this.onChange, required this.onRemove});
-
-  final String label;
-  final String name;
-  final bool change;
-  final ValueChanged<bool> onChange;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.journey;
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final nameStyle = text.bodyMedium?.copyWith(color: tokens.text);
-    final noteStyle = text.labelSmall?.copyWith(color: tokens.textMuted);
-    final shown = Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: nameStyle);
-    final toggle = MergeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          Flexible(child: Text(t.viaChange, style: noteStyle)),
-          Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
-        ],
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 8, 4),
-      child: LayoutBuilder(builder: (context, box) {
-        // 이름과 스위치가 한 줄에 들지 않으면 스위치만 다음 줄로 내린다. 이름은 늘 「경유 n」과 같은 줄이다(이름만 위로 올라가 보이던 것).
-        // 스위치 60, 닫기 단추 48, 사이 8·8·8·4
-        final room = box.maxWidth - textWidth(context, label, text.bodyLarge) - textWidth(context, t.viaChange, noteStyle) - 60 - 48 - 28 - 2;
-        final one = textWidth(context, name, nameStyle) <= room;
-        final head = Row(
-          spacing: 8,
-          children: [
-            Text(label, style: text.bodyLarge),
-            Expanded(child: shown),
-            if (one) toggle,
-            IconButton(icon: const Icon(Icons.close), tooltip: t.viaRemove, onPressed: onRemove),
-          ],
-        );
-        if (one) return head;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [head, Padding(padding: const EdgeInsetsDirectional.only(end: 56), child: toggle)],
-        );
-      }),
-    );
-  }
-}
-
-/// 경로 줄 (경로 후보 설계 §3.1). 경로가 있으면 처음부터 있고, 찾는 동안·찾은 뒤 높이가 같다.
-/// 찾는 중이면 오른쪽에 작은 진행 표시이고 누를 수 없다. 찾지 못하고 실패하면 「다시 시도」다. 다 찾으면 「i/n ›」이고, 후보가 하나면 화살표·누름이 없다(처음 쓰는 사용자 단순화).
-/// 선택 해제면 요약이 흐린 「경로 미선택」이고 번호 없이 화살표만 있다.
-class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({
-    required this.label,
-    required this.summary,
-    required this.count,
-    required this.index,
-    required this.onTap,
-    this.muted = false,
-    this.failed = false,
-  });
-
-  final String label;
-
-  /// 노선 이름과 「외 n · km」. 좁으면 이름만 줄인다.
-  final ({String name, String value}) summary;
-
-  /// 후보 수. null이면 찾는 중이다.
-  final int? count;
-
-  /// 고른 후보 번호. null이면 선택 해제다.
-  final int? index;
-  final VoidCallback? onTap;
-  final bool muted;
-
-  /// 다른 후보를 읽지 못했다. 오른쪽이 「다시 시도」이고 [onTap]이 다시 찾는다.
-  final bool failed;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.journey;
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final count = this.count;
-    final index = this.index;
-    final end = failed
-        ? Text(context.t.start.retry, semanticsLabel: '${context.t.app.loadFailed}, ${context.t.start.retry}', style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.primary))
-        : count == null
-        ? Semantics(
-            label: t.routesLoading,
-            child: const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-          )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 4,
-            children: [
-              if (count > 1 && index != null) Text(t.routeOf(i: index + 1, n: count), style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
-              if (onTap != null) Icon(Icons.chevron_right, color: tokens.textMuted),
-            ],
-          );
-    // 끝의 「i/n ›」도 제목 줄 안에 둔다. 이름표가 폭의 절반을 넘는 큰 글자에서는 요약을 빼고 이름표가 줄을 바꾼다
-    // (요약은 아래 상세에 그대로 있다)
-    return ListTile(
-      key: const ValueKey('journey-route-row'),
-      contentPadding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
-      title: LayoutBuilder(builder: (context, box) {
-        final roomy = textWidth(context, label, DefaultTextStyle.of(context).style) < box.maxWidth / 2;
-        return Row(
-          spacing: 12,
-          children: [
-            if (roomy) ...[
-              Text(label),
-              Expanded(
-                child: NameValueText(
-                    name: summary.name,
-                    value: summary.value,
-                    textAlign: TextAlign.end,
-                    style: text.bodyMedium?.copyWith(color: muted ? tokens.textMuted : tokens.text)),
-              ),
-            ] else
-              Expanded(child: Text(label)),
-            end,
-          ],
-        );
-      }),
-      onTap: onTap,
-    );
-  }
-}
-
-/// 한 번에 기록의 역 고르기 (v1.1.0 그날 설계 §5.3·§13). 역 묶음(같은 역)당 한 줄이고, 부제는 판정일에 그 역에 서는 노선을
-/// 노선 표 차례로 「 · 」로 잇는다(두 줄을 넘으면 「외 n」). 서는 노선이 없고 운휴만 있으면 그 노선과 「운휴」·「휴무」,
-/// 둘 다 없으면 흐리게 목록 아래로 내리고 「그날 정차 없음」을 붙인다. 흐린 줄도 고를 수 있다(길찾기가 까닭을 안내).
-///
-/// 판정일은 하루·범위 날짜면 그 날, 날짜 모름이면 오늘, 기준일 이전 원문이면 기준일이다.
-class _StationPicker extends ConsumerStatefulWidget {
-  const _StationPicker({required this.date});
-
-  /// 한 번에 기록 화면의 탑승일 원문. null이면 날짜 모름이다.
-  final String? date;
-
-  @override
-  ConsumerState<_StationPicker> createState() => _StationPickerState();
-}
-
-class _StationPickerState extends ConsumerState<_StationPicker> {
-  String _text = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.journey;
-    final tokens = context.tokens;
-    final value = _text.trim();
-    final found = value.isEmpty ? null : ref.watch(lineSearchProvider(value));
-    final rows = found?.value ?? const <SearchRow>[];
-    final network = ref.watch(networkProvider);
-    final raw = widget.date;
-    final dated = raw == null ? null : network.rideDate(DateSpan.parse(raw));
-    final day = dated ?? DateSpan.parse(raw == null ? ref.watch(todayProvider) : network.floorDate);
-    final book = ref.watch(nameBookOnProvider(dated?.hi));
-    final session = context.t.session.state;
-    final idle = dated == null ? t.stationIdleNow : (dated.isDay ? t.stationIdleDay : t.stationIdlePeriod);
-    // 같은 역이 회사·승강장마다 따로 있어도 한 줄이다. 이름만 같은 다른 역은 노선으로 구분한다
-    final groups = network.data.nodeGroups;
-    final seen = <String>{};
-    final standing = <({String node, String name, List<String> lines, String? tail, bool dim})>[];
-    final idleRows = <({String node, String name, List<String> lines, String? tail, bool dim})>[];
-    for (final row in rows) {
-      final node = row.fromNode;
-      if (node == null || !seen.add(groups[node] ?? node)) continue;
-      final lines = stationLinesOn(network, node, day);
-      String name(StationLine line) => nameIn(book.lines, line.lineId);
-      final stops = [for (final line in lines) if (line.kind == StationLineKind.stops) name(line)];
-      final suspended = [for (final line in lines) if (line.kind == StationLineKind.suspended) line];
-      if (stops.isNotEmpty) {
-        standing.add((node: node, name: row.title, lines: stops, tail: null, dim: false));
-      } else if (suspended.isNotEmpty) {
-        final off = suspended.every((line) => line.offSeason);
-        standing.add((
-          node: node,
-          name: row.title,
-          lines: [for (final line in suspended) name(line)],
-          tail: off ? session.offSeason : session.suspended,
-          dim: false,
-        ));
-      } else {
-        idleRows.add((node: node, name: row.title, lines: [for (final line in lines) name(line)], tail: idle, dim: true));
-      }
-    }
-    final stations = [...standing, ...idleRows];
-    // Dialog.fullscreen은 키보드 높이만큼 안쪽으로 줄어 iOS 키보드의 둥근 모서리 뒤로 어두운 막이 비친다. Scaffold만 두면 바탕이 끝까지 깔린다
-    return Scaffold(
-      appBar: AppBar(
-        title: TextField(
-          autofocus: true,
-          autocorrect: false,
-          // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
-          decoration: InputDecoration(hintText: t.stationHint, border: InputBorder.none),
-          onChanged: (value) => setState(() => _text = value),
-        ),
-      ),
-      body: switch (found) {
-        AsyncValue(hasValue: false, hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(lineSearchProvider(value))),
-        AsyncValue(hasValue: true) when stations.isEmpty => Center(
-            child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Text(context.t.search.none, textAlign: TextAlign.center)),
-          ),
-        _ => ListView.builder(
-            itemCount: stations.length,
-            itemBuilder: (context, index) {
-              final station = stations[index];
-              final color = station.dim ? tokens.textClosed : null;
-              return ListTile(
-                title: Text(station.name, style: TextStyle(color: color)),
-                subtitle: LineNamesText(
-                  names: station.lines,
-                  tail: station.tail,
-                  more: (n) => t.linesMore(n: n),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color ?? tokens.textMuted),
-                ),
-                onTap: () => Navigator.pop(context, (node: station.node, name: station.name)),
-              );
-            },
-          ),
-      },
-    );
-  }
-}
-
-/// 노선 이름들을 「 · 」로 잇고 [maxLines]줄을 넘으면 뒤를 「외 n」으로 줄인다. [tail]은 줄이지 않고 끝에 붙인다.
-@visibleForTesting
-class LineNamesText extends StatelessWidget {
-  const LineNamesText({super.key, required this.names, required this.more, this.tail, this.style, this.maxLines = 2});
-
-  final List<String> names;
-  final String? tail;
-  final String Function(int n) more;
-  final TextStyle? style;
-  final int maxLines;
-
-  static const separator = ' · ';
-
-  /// [count]개를 보이고 나머지를 줄인 글.
-  String _text(int count) => [
-        ...names.take(count),
-        if (count < names.length) more(names.length - count),
-        ?tail,
-      ].join(separator);
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
-        final scaler = MediaQuery.textScalerOf(context);
-        final direction = Directionality.of(context);
-        bool fits(String text) {
-          final painter = TextPainter(
-            text: TextSpan(text: text, style: drawnStyle(context, style ?? DefaultTextStyle.of(context).style)),
-            textDirection: direction,
-            textScaler: scaler,
-            // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다
-            locale: Localizations.maybeLocaleOf(context),
-            maxLines: maxLines,
-          )..layout(maxWidth: constraints.maxWidth);
-          final over = painter.didExceedMaxLines;
-          painter.dispose();
-          return !over;
-        }
-
-        var count = names.length;
-        // 다 들어가지 않으면 「외 n」을 붙이고 들어갈 때까지 줄인다. 하나도 못 넣으면 하나에 말줄임이다
-        while (count > 1 && !fits(_text(count))) {
-          count--;
-        }
-        return Text(_text(count), style: style, maxLines: maxLines, overflow: TextOverflow.ellipsis);
-      });
 }
