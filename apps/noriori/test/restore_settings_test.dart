@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +67,38 @@ void main() {
     expect(container.read(themeChoiceProvider), ThemeChoice.dark);
     expect(container.read(displayOptionsProvider).showClosed, isFalse);
   }, skip: noPack);
+
+  testWidgets('격리 사본을 닫지 못해도(공간 부족) 복원 전용 화면을 나가 앱을 쓴다', (tester) async {
+    useFakeMap();
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final rig = (await tester.runAsync(RealPack.open))!;
+    addTearDown(rig.close);
+    // 닫은 사본을 옮길 폴더 자리에 파일이 있어 폴더를 만들지 못한다
+    File('${rig.dir.path}/quarantine/closed').createSync(recursive: true);
+    expect(rig.session.closeQuarantine, throwsA(isA<FileSystemException>()));
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: StartGate(
+          start: ({bool restoring = false}) async => restoring
+              ? AppStart(StartReady(rig.session), PackWorld(network: rig.network, books: {AppLocale.ko: rig.book}))
+              : const AppStart(StartRestoreOnly([]), null),
+        ),
+      ),
+    );
+    await tester.pump();
+    final ko = AppLocale.ko.buildSync();
+    await tester.tap(find.text(ko.start.restoreAction));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text(ko.data.finish));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(RestoreScreen), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  }, skip: noPack != null);
 
   testWidgets('복원 전용 화면에서 들어온 설정을 앱 본체가 이어받는다', (tester) async {
     useFakeMap();

@@ -93,6 +93,19 @@ class _StartGateState extends State<StartGate> {
     if (mounted) _again();
   }
 
+  /// 복원 전용 화면을 닫고 앱 본체를 연다. 격리 사본을 닫지 못해도(공간 부족) 막지 않는다: 남은 사본은 다음 시작이 다시 묻는다.
+  void _restoredWith(AppSession session, PackWorld world) {
+    try {
+      session.closeQuarantine();
+    } on Object catch (error) {
+      logFailure('격리 사본 닫기 실패', error);
+    }
+    setState(() {
+      _restoring = false;
+      _restored = world;
+    });
+  }
+
   /// 기록 파일을 만들어 공유한다. 화면은 결과에 맞는 알림을 띄운다.
   Future<RescueShown> _rescue({required bool noSpace}) async {
     final file = await widget.rescue(noSpace: noSpace);
@@ -130,11 +143,7 @@ class _StartGateState extends State<StartGate> {
                     session: session,
                     world: world,
                     onTheme: _themePicked,
-                    onFinish: (world) => setState(() {
-                      session.closeQuarantine();
-                      _restoring = false;
-                      _restored = world;
-                    }),
+                    onFinish: (world) => _restoredWith(session, world),
                   )
                 : _SessionApp(
                     session: session,
