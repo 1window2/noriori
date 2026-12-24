@@ -295,6 +295,23 @@ void main() {
       expect([for (final m in shown) m.source], everyElement(LegMarkSource.auto));
     });
 
+    test('선로 한 곳이 쉬던 날에도 다니던 구간은 그 계통으로 부른다: 1995-03-20 大阪→尼崎의 JR神戸線, 2020-10-20 鹿児島市電', () {
+      Set<String> options(String line, String route, String from, String to, String day) => {
+            for (final o in serviceOptions(
+                network, Journey([JourneyLeg(lineId: line, routeId: route, from: from, to: to, meters: 1)], day: DateSpan.parse(day), dated: true), const [],
+                leg: 0, alighted: const [], marks: wide))
+              o.serviceId,
+          };
+      for (final day in ['1994-03-20', '1995-03-20', '1996-03-20']) {
+        expect(options('l_tokaido_main_line', 'r_tokaido_main_line', 'n_osaka', 'n_amagasaki', day), contains('s_jr_kobe'), reason: day);
+      }
+      for (final day in ['2019-10-20', '2020-10-20', '2022-10-20']) {
+        final journey = planJourney(network, 'n_tenmonkandori', 'n_korimoto', date: DateSpan.parse(day), today: today) as Journey;
+        final found = {for (final o in serviceOptions(network, journey, const [], leg: 0, alighted: const [], marks: wide)) o.serviceId};
+        expect(found, containsAll(['s_kagoshima_1', 's_kagoshima_2']), reason: day);
+      }
+    });
+
     test('정차역 목록 없는 계통 판 수(덮음으로 대신 판정)', () {
       final count = servicesWithoutStops(network);
       // 자료 보강의 크기를 적어 둔다. 늘어나면 정차 조건이 덜 걸러 낸다

@@ -725,23 +725,16 @@ final class _Cover {
 
   late final Map<String, NetService> _byId = {for (final s in network.data.services) s.id: s};
 
-  /// 판이 덮는 `계통\u0000칸`.
-  Set<String> _edgesOf(NetServiceEdition edition) => _edges.putIfAbsent(edition, () {
-        final resolver = RouteResolver(network);
-        final out = <String>{};
-        for (final part in edition.parts) {
-          final loop = network.routes[part.routeId]?.closed == true && part.from == part.to ? seqUp : null;
-          var e = resolver.expand(part.routeId, part.from, part.to, date: day, direction: loop);
-          if (e.edges.isEmpty && day == null) {
-            final last = edition.period.ended ? DateSpan.parse(dayBefore(edition.period.toHi)) : DateSpan.parse('9999-12-30');
-            e = resolver.expand(part.routeId, part.from, part.to, date: last, direction: loop);
-          }
-          for (final edge in e.edges) {
-            out.add('${part.routeId}\u0000$edge');
-          }
-        }
-        return out;
-      });
+  /// 판이 그날 덮는 `계통\u0000칸`. 부분의 한 곳이 그날 쉬어 끝에서 끝까지 이어지지 않아도([ServiceSplitter.expandPart]) 다니던 칸은 덮는다:
+  /// 1995-03-20의 東海道本線은 神戸 쪽이 끊겼어도 大阪–尼崎에는 JR神戸線이 다녔다. 쉬는 칸은 덮지 않는다.
+  Set<String> _edgesOf(NetServiceEdition edition) => _edges.putIfAbsent(
+        edition,
+        () => {
+          for (final part in edition.parts)
+            for (final edge in _splitter.expandPart(part, day, edition).edges)
+              if (network.edgeUsable(part.routeId, edge, day).ridable) '${part.routeId}\u0000$edge',
+        },
+      );
 
   /// 판이 구간(계통 [routeId], 칸 [edges])을 통째로 덮는가.
   bool coveredBy(NetServiceEdition edition, String routeId, List<String> edges) {

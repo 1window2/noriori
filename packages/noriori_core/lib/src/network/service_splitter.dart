@@ -82,13 +82,13 @@ final class ServiceSplitter {
   NetServiceEdition? layout(NetService service, DateSpan? date) =>
       edition(service, date) ?? (service.editions.isEmpty ? null : service.editions.last);
 
-  /// 날짜를 모르면 경로를 날짜 없이 펼친다. 이설 구간이 있어 길을 못 고르면(嵯峨野線) 그 판의 마지막 날로 펼쳐 행을 그린다.
+  /// 판 [edition]의 부분 [part]를 끝에서 끝까지 편 길. 날짜를 모르면 경로를 날짜 없이 펼친다. 이설 구간이 있어 길을 못 고르면(嵯峨野線) 그 판의 마지막 날로 펼쳐 행을 그린다.
   /// 끝나지 않은 판은 지금 선형이다. 저장하는 기록의 날짜는 그대로 모름이다.
-  Expansion _expansion(NetServicePart part, DateSpan? date, NetServiceEdition edition) {
+  Expansion expandPart(NetServicePart part, DateSpan? date, NetServiceEdition edition) {
     final first = _resolver.expand(part.routeId, part.from, part.to, date: date, direction: _laps(part));
     if (first.nodes.isNotEmpty) return first;
     // 그날 부분 안에 운휴 구간이 있으면(2011~2020년 常磐線) 그날 길로는 끝에서 끝까지 이어지지 않는다. 부분을 통째로 비우면 운휴와 상관없는
-    // 역까지 사라지므로 운휴를 뺀 길로 행을 그린다. 고른 구간이 그날 다녔는지는 기록을 풀 때 따로 본다
+    // 역까지 사라지므로 운휴를 뺀 길로 편다. 그 길의 칸이 그날 다녔는지는 쓰는 쪽이 따로 본다
     if (date != null) {
       final whole = _resolver.expand(part.routeId, part.from, part.to, direction: _laps(part));
       if (whole.nodes.isNotEmpty) return whole;
@@ -114,7 +114,7 @@ final class ServiceSplitter {
     final stops = <ServiceStop>[];
     var meters = 0;
     for (final (index, part) in chosen.parts.indexed) {
-      final expansion = _expansion(part, date, chosen);
+      final expansion = expandPart(part, date, chosen);
       for (final (at, node) in expansion.nodes.indexed) {
         if (at > 0 && at <= expansion.edges.length) {
           meters += network.metersOf([expansion.edges[at - 1]], lineId: network.routes[part.routeId]!.lineId, date: date);

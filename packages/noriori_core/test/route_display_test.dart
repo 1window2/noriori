@@ -14,7 +14,7 @@ typedef _Line = ({String id, String line, List<String> nodes, List<int> meters})
 
 _Line _r(String id, String line, List<String> nodes, List<int> meters) => (id: id, line: line, nodes: nodes, meters: meters);
 
-/// 계통마다 칸을 따로 만드는 시험 망. [passOnly]는 서지 않고 지나는 (계통, 노드), [suspended]는 운휴 중인 계통,
+/// 계통마다 칸을 따로 만드는 시험 망. [passOnly]는 서지 않고 지나는 (계통, 노드), [suspended]는 운휴 중인 계통이나 칸(`<계통>_<순번>`),
 /// [stopPeriods]는 그 역에 서던 기간이다.
 Network _net(
   List<_Line> routes, {
@@ -37,7 +37,7 @@ Network _net(
       edges.add(NetEdge(id: id, n: edges.length + 1, from: route.nodes[k], to: route.nodes[k + 1], meters: route.meters[k]));
       routeEdges.add(NetRouteEdge(routeId: route.id, seq: k, edgeId: id));
       attrs.add(NetAttr(edgeId: id, lineId: route.line, operatorId: 'o', lineageId: 'lg-${route.line}', carryoverGroup: 'c', period: _always));
-      lives.add(NetLife(edgeId: id, suspended: suspended.contains(route.id), period: _always));
+      lives.add(NetLife(edgeId: id, suspended: suspended.contains(route.id) || suspended.contains(id), period: _always));
     }
     for (final (seq, node) in route.nodes.indexed) {
       stops.add(NetStop(
@@ -1001,6 +1001,26 @@ void main() {
       ));
       final journey = planJourney(loop, 'k', 't', date: day, today: _today) as Journey;
       expect(legMarks(loop, journey, const []).single.options, ['ring']);
+    });
+
+    test('계통의 한 칸이 쉬는 날에도 다니던 구간은 그 계통이 덮고, 쉬는 칸이 든 구간은 덮지 않는다', () {
+      Network net(Set<String> suspended) => _net([
+            _r('ra', 'la', ['a', 'b'], [1000]),
+            _r('rb', 'lb', ['b', 'c', 'd', 'e'], [1000, 1000, 1000]),
+          ], services: [
+            _service('through', [('ra', 'a', 'b'), ('rb', 'b', 'e')]),
+          ], suspended: suspended);
+      for (final suspended in [const <String>{}, const {'rb_2'}]) {
+        final network = net(suspended);
+        final journey = planJourney(network, 'a', 'c', date: day, today: _today) as Journey;
+        final shown = legMarks(network, journey, _early(network, journey));
+        expect([for (final m in shown) m.serviceId], ['through', 'through'], reason: '$suspended');
+        expect(serviceOptions(network, journey, _early(network, journey), leg: 1, alighted: const [true]).single.reachFrom, 0);
+      }
+      final network = net(const {'rb_2'});
+      const over = JourneyLeg(lineId: 'lb', routeId: 'rb', from: 'b', to: 'e', meters: 3000);
+      final across = Journey(const [over], day: day, dated: true, edges: const [['rb_0', 'rb_1', 'rb_2']]);
+      expect(legMarks(network, across, const []).single.options, isEmpty);
     });
 
     test('서지 않는 역 수(정차 차이)', () {
