@@ -770,9 +770,8 @@ class _FormState extends ConsumerState<_Form> {
                 ),
                 if (questions.length > 1) Text(_legTitle(_legNameOf(legLabels, _legs, question.leg)), style: text.bodySmall),
                 for (final answer in [...question.answers, const _Answer(unknown: true)])
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(switch (answer) {
+                  () {
+                    final label = switch (answer) {
                       _Answer(unknown: true) => session.dontKnow,
                       _Answer(:final asOf?) => relocationLabel(
                           context,
@@ -780,10 +779,23 @@ class _FormState extends ConsumerState<_Form> {
                           question.options.firstWhere((option) => option.asOf == asOf),
                         ),
                       _ => session.directionKm(km: kmLabel(answer.meters ?? 0)),
-                    }),
-                    trailing: _chosen(question.leg, answer, draftDate) ? const Icon(Icons.check) : null,
-                    onTap: () => setState(() => _answers[_legKey(question.leg)] = answer),
-                  ),
+                    };
+                    final chosen = _chosen(question.leg, answer, draftDate);
+                    void choose() => setState(() => _answers[_legKey(question.leg)] = answer);
+                    // 고른 답은 체크 표시뿐 아니라 「선택됨」으로도 읽힌다
+                    return TapSemantics(
+                      container: true,
+                      label: label,
+                      selected: chosen,
+                      onTap: choose,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(label),
+                        trailing: chosen ? const Icon(Icons.check) : null,
+                        onTap: choose,
+                      ),
+                    );
+                  }(),
                 const SizedBox(height: 8),
               ],
               // 날짜는 숫자·붙임표만 친다. 한글 자판 대신 숫자 자판을 띄운다

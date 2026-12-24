@@ -342,6 +342,22 @@ void main() {
     }
   });
 
+  testWidgets('고른 경로 답은 체크 표시뿐 아니라 선택됨으로도 읽힌다', (tester) async {
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final t = AppLocale.ko.buildSync();
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app(_ride([_leg(0, 'm', 'z', 'p', 'q')], date: '2020-05-05')));
+    await tester.pumpAndSettle();
+    final unknown = find.widgetWithText(ListTile, t.session.dontKnow);
+    bool selected() => tester.getSemantics(find.bySemanticsLabel(t.session.dontKnow)).getSemanticsData().flagsCollection.isSelected.toBoolOrNull() ?? false;
+    await tester.ensureVisible(unknown);
+    expect(selected(), isFalse);
+    await tester.tap(unknown);
+    await tester.pumpAndSettle();
+    expect(selected(), isTrue);
+    handle.dispose();
+  });
+
   group('이어 탄 기록의 하위 (v1.1.0-journey-list-design §5)', () {
     Ride member(int seq, String line, String route, String from, String to, {String? date = '2020-05-01'}) => Ride(
           rideId: RideId('m$seq'),
