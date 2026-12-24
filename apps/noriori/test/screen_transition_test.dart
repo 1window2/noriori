@@ -26,7 +26,11 @@ Future<GoRouter> _mount(WidgetTester tester, {Widget map = const Text('지도 �
           yearlyStatsProvider.overrideWithValue(const []),
           rideDaysProvider.overrideWithValue(const AsyncData(<RideDay>[])),
         ],
-        child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router),
+        child: MaterialApp.router(
+          theme: appTheme(Brightness.light),
+          routerConfig: router,
+          onNavigationNotification: (notification) => reportBackOwner(router, notification),
+        ),
       ),
     ),
   );
@@ -55,6 +59,16 @@ Future<bool> _back(WidgetTester tester) async {
   return left;
 }
 
+/// 앱이 뒤로를 맡는다고 운영체제에 알린 값을 듣는다
+void _listenHandles(WidgetTester tester, void Function(bool value) onValue) {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'SystemNavigator.setFrameworkHandlesBack') onValue(call.arguments as bool);
+    return null;
+  });
+  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+}
+
 String _path(GoRouter router) => router.routerDelegate.currentConfiguration.last.matchedLocation;
 
 /// 누르면 그 탭 안에 시트를 연다
@@ -66,6 +80,29 @@ class _Opener extends StatelessWidget {
         child: TextButton(
           onPressed: () => showModalBottomSheet<void>(context: context, builder: (_) => const SizedBox(height: 120, child: Text('시트'))),
           child: const Text('시트 열기'),
+        ),
+      );
+}
+
+/// 이어서 타기 목록처럼 뒤로를 막고 스스로 접는다
+class _Expander extends StatefulWidget {
+  const _Expander();
+
+  @override
+  State<_Expander> createState() => _ExpanderState();
+}
+
+class _ExpanderState extends State<_Expander> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: !_open,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) setState(() => _open = false);
+        },
+        child: Center(
+          child: TextButton(onPressed: () => setState(() => _open = true), child: Text(_open ? '펼침' : '목록 펼치기')),
         ),
       );
 }
@@ -123,7 +160,6 @@ void main() {
     await tester.pump();
     expect(find.text('2026-11-02'), findsOneWidget);
     expect(find.text('지도 자리'), findsNothing);
-  
   });
 
   group('Android 뒤로', () {
@@ -153,12 +189,7 @@ void main() {
 
     testWidgets('앱이 뒤로를 맡는지를 운영체제에 바르게 알린다 (예측 뒤로)', (tester) async {
       bool? handles;
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'SystemNavigator.setFrameworkHandlesBack') handles = call.arguments as bool;
-        return null;
-      });
-      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      _listenHandles(tester, (value) => handles = value);
       final router = await _mount(tester);
       await tester.tap(find.text('통계'));
       await tester.pumpAndSettle();
@@ -179,6 +210,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(handles, isFalse, reason: '지도 탭에서는 운영체제가 홈으로 보낸다');
     });
+
+    for (final (name, map, open) in [
+      ('시트', const _Opener(), '시트 열기'),
+      ('펼친 목록', const _Expander(), '목록 펼치기'),
+    ]) {
+      testWidgets('지도 탭의 $name: 다른 화면·다른 탭에 다녀와도 앱이 뒤로를 맡는다', (tester) async {
+        bool? handles;
+        _listenHandles(tester, (value) => handles = value);
+        final router = await _mount(tester, map: map);
+        await tester.tap(find.text(open));
+        await tester.pumpAndSettle();
+        expect(handles, isTrue);
+        unawaited(router.push<void>('/settings/sources'));
+        await tester.pumpAndSettle();
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(handles, isTrue, reason: '탭 위의 화면을 닫은 뒤');
+        router.go('/stats');
+        await tester.pumpAndSettle();
+        expect(handles, isTrue);
+        expect(await _back(tester), isFalse);
+        expect(_path(router), '/map');
+        _listenHandles(tester, (value) => handles = value);
+        router.go('/stats');
+        await tester.pumpAndSettle();
+        router.go('/map');
+        await tester.pumpAndSettle();
+        expect(handles, isTrue, reason: '다른 탭에서 돌아온 뒤');
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(handles, isFalse, reason: '닫은 뒤에는 운영체제가 맡는다');
+      });
+    }
 
     testWidgets('지도 탭에서 연 시트는 앱을 나가지 않고 시트만 닫는다', (tester) async {
       await _mount(tester, map: const _Opener());

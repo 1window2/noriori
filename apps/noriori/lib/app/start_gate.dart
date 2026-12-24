@@ -333,6 +333,7 @@ class _SessionAppState extends State<_SessionApp> {
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             builder: withOverlayStyle,
             routerConfig: _router,
+            onNavigationNotification: (notification) => reportBackOwner(_router, notification),
           ),
         ),
       ),

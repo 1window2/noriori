@@ -1,4 +1,7 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart' show BrowseEra, stationLines, tappedLines;
@@ -51,6 +54,32 @@ GoRouter buildRouter({
   // 승차권은 화면 경로가 바뀌면 닫는다. 화면 읽기를 써서 스스로 닫히지 않는 표가 다른 화면에 남지 않게 (DESIGN §8.0)
   watchRideTicketRoutes(router);
   return router;
+}
+
+/// 앱이 뒤로를 맡는지를 운영체제에 알린다 (Android 예측 뒤로). `MaterialApp.router`의 `onNavigationNotification`에 건다.
+///
+/// 탭 위의 화면을 닫거나 탭을 옮기면 바깥 내비게이터는 제 화면만 보고 「맡지 않는다」고 알린다. 그때 지도 탭 안에 시트나 펼친
+/// 이어서 타기 목록이 남아 있으면 다음 뒤로가 그것을 닫지 않고 앱을 나갔다. 그래서 지금 탭의 안쪽 내비게이터까지 본다
+bool reportBackOwner(GoRouter router, NavigationNotification notification) {
+  final state = WidgetsBinding.instance.lifecycleState;
+  if (state != null && state != AppLifecycleState.detached) {
+    unawaited(SystemNavigator.setFrameworkHandlesBack(notification.canHandlePop || _tabHandlesBack(router)));
+  }
+  return true;
+}
+
+/// 지금 탭의 안쪽 내비게이터가 뒤로를 받는가: 쌓인 화면·시트가 있거나 맨 위 화면이 뒤로를 막고 스스로 닫는다
+bool _tabHandlesBack(GoRouter router) {
+  final top = router.routerDelegate.currentConfiguration.matches.lastOrNull;
+  final navigator = top is ShellRouteMatch ? top.navigatorKey.currentState : null;
+  if (navigator == null) return false;
+  Route<Object?>? route;
+  // 닫지 않고 맨 위 경로만 얻는다
+  navigator.popUntil((current) {
+    route = current;
+    return true;
+  });
+  return navigator.canPop() || route?.popDisposition == RoutePopDisposition.doNotPop;
 }
 
 /// 화면 한 장의 경로. 앱의 모든 경로는 이것(과 셸의 [screenPage])으로 만든다.
