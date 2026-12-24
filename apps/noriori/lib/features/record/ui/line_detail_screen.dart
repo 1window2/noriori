@@ -552,7 +552,8 @@ class _ScoreRow extends StatelessWidget {
                   color: tokens.lineRiddenSoft,
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: Text(badge!, style: text.labelSmall),
+                // 옅은 파랑 바탕에 흐린 글자는 꺼진 단추처럼 보이고 대비도 모자란다
+                child: Text(badge!, style: text.labelSmall?.copyWith(color: tokens.text)),
               ),
           ],
         ),
