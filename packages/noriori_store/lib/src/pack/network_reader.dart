@@ -9,10 +9,7 @@ import 'pack_meta.dart';
 /// 표와 열은 팩 계약(`pack_contract.g.dart`)대로 있다고 보고 읽는다. 있는지 묻지 않는다: 계약에 어긋난 팩은
 /// 붙인 직후의 계약 검사([checkPackContract])에서 걸러진다.
 final class NetworkReader {
-  const NetworkReader(this._db, {this.periodKm = true});
-
-  /// 기간 km를 읽는가. 빌드의 시뮬레이터(appsim)처럼 지금·노선 시대 km만 쓰려면 끈다
-  final bool periodKm;
+  const NetworkReader(this._db);
 
   final UserDb _db;
 
@@ -103,21 +100,20 @@ final class NetworkReader {
     // 営業キロ가 바뀐 구간(지금 km와 다른 행이 있는 칸)의 기간 km 전부 (DESIGN §2.8 C).
     // 기간 순으로 읽는다: 경계가 범위라 두 행이 함께 걸리는 날은 앞 기간의 값이다 (Network._meters)
     final kmPeriods = [
-      if (periodKm)
-        for (final row in await _rows(
-          'SELECT edge_id, line_id, $periodColumns, m FROM master.edge_km_period '
-          'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
-          'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id '
-          'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT coalesce(r.m, k.m)) $byPeriodOrder',
-        ))
-          NetKmPeriod(
-            edgeId: row.read('edge_id'),
-            lineId: _text(row.readNullable('line_id')),
-            period: periodOfRow(row),
-            meters: row.read('m'),
-          ),
+      for (final row in await _rows(
+        'SELECT edge_id, line_id, $periodColumns, m FROM master.edge_km_period '
+        'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
+        'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id '
+        'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT coalesce(r.m, k.m)) $byPeriodOrder',
+      ))
+        NetKmPeriod(
+          edgeId: row.read('edge_id'),
+          lineId: _text(row.readNullable('line_id')),
+          period: periodOfRow(row),
+          meters: row.read('m'),
+        ),
     ];
-    // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다 (PackReader.carryoverStops와 같다)
+    // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다
     final carryoverStops = <String, Map<int, NetPeriod>>{};
     for (final row in await _rows('SELECT route_id, seq, $periodColumns FROM master.route_stop_carryover $byPeriodOrder')) {
       (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = periodOfRow(row);

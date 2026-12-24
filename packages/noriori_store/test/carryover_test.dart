@@ -40,7 +40,7 @@ void main() {
   }, skip: skip);
 
   test('三陸 リアス線의 織笠(국철·JR 시대 역)은 승계 켬에만 정차역이고 그 시기 날짜에만 고른다', () async {
-    final stops = await reader.carryoverStops('r_rias_line');
+    final stops = network.data.carryoverStops['r_rias_line'] ?? const {};
     final builder = SelectorBuilder(network);
     final offRows = builder.build('r_rias_line', DateSpan.parse('2000-06-15'));
     expect(offRows.map((row) => row.node), isNot(contains('n_orikasa')));

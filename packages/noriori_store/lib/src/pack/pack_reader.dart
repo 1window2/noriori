@@ -564,12 +564,7 @@ final class PackReader {
     final floor = await _floor();
     return {
       for (final id in list)
-        id: ?langs
-            .map((lang) =>
-                pickName(routed[id]?[lang] ?? const [], lineId: lineId, date: date, floor: floor) ??
-                pickName(grouped[id]?[lang] ?? const [], lineId: lineId, date: date, floor: floor))
-            .nonNulls
-            .firstOrNull,
+        id: ?_pick(grouped[id], langs, routed: routed[id], lineId: lineId, date: date, floor: floor),
     };
   }
 
@@ -590,12 +585,7 @@ final class PackReader {
     }
     final floor = await _floor();
     String? node(LegAsk ask, String id) =>
-        languages
-            .map((lang) =>
-                pickName(routed[ask.routeId]?[id]?[lang] ?? const [], lineId: ask.id, date: ask.day ?? day, floor: floor) ??
-                pickName(nodes[id]?[lang] ?? const [], lineId: ask.id, date: ask.day ?? day, floor: floor))
-            .nonNulls
-            .firstOrNull;
+        _pick(nodes[id], languages, routed: routed[ask.routeId]?[id], lineId: ask.id, date: ask.day ?? day, floor: floor);
     return [
       for (final ask in asks)
         () {
@@ -619,10 +609,7 @@ final class PackReader {
       for (final ask in asks)
         {
           for (final id in ask.ids.toSet())
-            id: ?languages
-                .map((lang) => pickName(grouped[id]?[lang] ?? const [], lineId: ask.lineId, date: ask.date, floor: floor))
-                .nonNulls
-                .firstOrNull,
+            id: ?_pick(grouped[id], languages, lineId: ask.lineId, date: ask.date, floor: floor),
         },
     ];
   }
@@ -703,12 +690,7 @@ final class PackReader {
       "WHERE entity_type = 'node' AND route_id = ? AND entity_id IN (${sqlMarks(ids.length)}) $byPeriodOrder",
       variables: [Variable.withString(routeId), for (final id in ids) Variable.withString(id)],
     ).get();
-    final grouped = <String, Map<String, List<NameRow>>>{};
-    for (final row in rows) {
-      final byLanguage = grouped[row.read<String>('entity_id')] ??= {};
-      (byLanguage[row.read<String>('lang')] ??= []).add(_nameRow(row));
-    }
-    return grouped;
+    return _grouped(rows);
   }
 
   /// 그 노선에서 仮乗降場·臨時駅인 채로 정차가 끝났는데 날짜 모름 이름에 표시가 없는 역 → `kari`·`rinji`. 날짜 모름 화면의 작은 표식이다.
@@ -820,15 +802,19 @@ final class PackReader {
     ];
   }
 
+  /// 언어 차례로 처음 있는 이름. 한 언어 안에서는 계통 한정 이름([routed])이 먼저다.
   String? _pick(
     Map<String, List<NameRow>>? byLanguage,
     List<String> languages, {
+    Map<String, List<NameRow>>? routed,
     String? lineId,
     String? date,
     required String floor,
   }) =>
       languages
-          .map((lang) => pickName(byLanguage?[lang] ?? const [], lineId: lineId, date: date, floor: floor))
+          .map((lang) =>
+              pickName(routed?[lang] ?? const [], lineId: lineId, date: date, floor: floor) ??
+              pickName(byLanguage?[lang] ?? const [], lineId: lineId, date: date, floor: floor))
           .nonNulls
           .firstOrNull;
 
@@ -840,6 +826,11 @@ final class PackReader {
       'WHERE entity_type = ? AND entity_id IN ($marks) $byPeriodOrder',
       variables: [Variable.withString(type), for (final id in ids) Variable.withString(id)],
     ).get();
+    return _grouped(rows);
+  }
+
+  /// 이름 행을 ID·언어별로 모은다. 행의 차례는 그대로다.
+  Map<String, Map<String, List<NameRow>>> _grouped(List<QueryRow> rows) {
     final grouped = <String, Map<String, List<NameRow>>>{};
     for (final row in rows) {
       final byLanguage = grouped[row.read<String>('entity_id')] ??= {};
@@ -923,8 +914,8 @@ final class PackReader {
     // 색인 글로는 맞음새(낱말 끝에서 깨끗하게 맞았는가)를 알 수 없어 가장 좋은 값(0)으로 둔다. 그래야 아래 끊기가 이름 행의 순위를 앞지르지 않는다
     final order = [for (final candidate in candidates) (first(candidate.indexed), 0, candidate.size, candidate.i, candidate)]
       ..sort(_byRank);
-    final ranked = <(int, int, int, int, SearchHit)>[];
-    final sections = <(int, int, int, int, SearchHit)>[];
+    final ranked = <_Ranked>[];
+    final sections = <_Ranked>[];
     (int, int, SearchHit)? score(({List<String> indexed, String kind, String id, int size, int i}) candidate, _SearchRead read) {
       final key = (candidate.kind, candidate.id);
       (int, int, SearchHit)? by(SearchMatcher by) => _scoreHit(
@@ -962,48 +953,63 @@ final class PackReader {
       if (_byRank(ranked[limit - 1], order[done]) < 0) break;
     }
     if (sections.isNotEmpty) {
-      // 구간 찾는 말 → 그 법적 노선. 노선이 제 이름·별칭으로 맞았는지는 아직 읽지 않은 후보까지 본다
-      final targets = await _sectionTargets({for (final (_, _, _, _, hit) in sections) hit.id});
-      final lineIds = {for (final list in targets.values) for (final target in list) target.lineId};
-      final own = {for (final (rank, _, _, _, hit) in ranked) if (hit.kind == 'line') hit.id: rank};
-      final read = await _searchRows([for (final id in lineIds) ('line', id)]);
       final indexed = {for (final candidate in candidates) if (candidate.kind == 'line') candidate.id: candidate};
-      for (final id in lineIds) {
-        if (own.containsKey(id)) continue;
-        final found = score(indexed[id] ?? (i: 0, kind: 'line', id: id, size: 0, indexed: const []), read);
-        if (found != null) own[id] = found.$1;
-      }
-      sections.sort(_byRank);
-      final taken = <String>{};
-      for (final (rank, fit, size, i, section) in sections) {
-        for (final (seq, target) in (targets[section.id] ?? const <_SectionTarget>[]).indexed) {
-          final line = target.lineId;
-          // 첫소리를 바꾼 꼴로만 맞은 이름은 검색어 그대로 맞은 애칭보다 뒤다
-          final mine = own[line];
-          if (mine != null && (mine < _initialRank(0) || rank >= _initialRank(0))) continue;
-          if (!taken.add(line)) continue;
-          ranked
-            ..removeWhere((item) => item.$5.kind == 'line' && item.$5.id == line)
-            ..add((
-              rank,
-              fit,
-              size,
-              i + seq,
-              SearchHit(
-                kind: 'line',
-                id: line,
-                match: SearchMatchKind.alias,
-                names: read.rows[('line', line)] ?? const {},
-                floor: floor,
-                languages: languages,
-                section: (from: target.from, to: target.to),
-              ),
-            ));
-        }
-      }
-      ranked.sort(_byRank);
+      await _mergeSections(
+        ranked,
+        sections,
+        rankOf: (id, read) => score(indexed[id] ?? (i: 0, kind: 'line', id: id, size: 0, indexed: const []), read)?.$1,
+        floor: floor,
+      );
     }
     return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
+  }
+
+  /// 구간 찾는 말로 맞은 줄([sections])을 그 법적 노선의 줄로 바꿔 [ranked]에 넣는다. 노선이 제 이름·별칭으로 더 잘 맞았으면 그대로 둔다.
+  /// [rankOf]는 읽은 이름으로 매긴 노선의 순위이고, 맞지 않으면 null이다.
+  Future<void> _mergeSections(
+    List<_Ranked> ranked,
+    List<_Ranked> sections, {
+    required int? Function(String lineId, _SearchRead read) rankOf,
+    required String floor,
+  }) async {
+    // 구간 찾는 말 → 그 법적 노선. 노선이 제 이름·별칭으로 맞았는지는 아직 읽지 않은 후보까지 본다
+    final targets = await _sectionTargets({for (final (_, _, _, _, hit) in sections) hit.id});
+    final lineIds = {for (final list in targets.values) for (final target in list) target.lineId};
+    final own = {for (final (rank, _, _, _, hit) in ranked) if (hit.kind == 'line') hit.id: rank};
+    final read = await _searchRows([for (final id in lineIds) ('line', id)]);
+    for (final id in lineIds) {
+      if (own.containsKey(id)) continue;
+      if (rankOf(id, read) case final rank?) own[id] = rank;
+    }
+    sections.sort(_byRank);
+    final taken = <String>{};
+    for (final (rank, fit, size, i, section) in sections) {
+      for (final (seq, target) in (targets[section.id] ?? const <_SectionTarget>[]).indexed) {
+        final line = target.lineId;
+        // 첫소리를 바꾼 꼴로만 맞은 이름은 검색어 그대로 맞은 애칭보다 뒤다
+        final mine = own[line];
+        if (mine != null && (mine < _initialRank(0) || rank >= _initialRank(0))) continue;
+        if (!taken.add(line)) continue;
+        ranked
+          ..removeWhere((item) => item.$5.kind == 'line' && item.$5.id == line)
+          ..add((
+            rank,
+            fit,
+            size,
+            i + seq,
+            SearchHit(
+              kind: 'line',
+              id: line,
+              match: SearchMatchKind.alias,
+              names: read.rows[('line', line)] ?? const {},
+              floor: floor,
+              languages: languages,
+              section: (from: target.from, to: target.to),
+            ),
+          ));
+      }
+    }
+    ranked.sort(_byRank);
   }
 
   /// 구간 찾는 말 하나가 가질 수 있는 대상 노선의 자리 수(찾기 순위의 차례 칸).
@@ -1396,16 +1402,6 @@ final class PackReader {
     };
   }
 
-  /// 승계 켬일 때 그 계통에서 정차역으로 보이는 국철 시대 폐역. 계통 순번 → 정차 기간 (DESIGN §2.9 E)
-  /// 한 순번에 기간 행이 둘이면 뒤 기간의 것이다
-  Future<Map<int, NetPeriod>> carryoverStops(String routeId) async {
-    final rows = await _db.customSelect(
-      'SELECT seq, $periodColumns FROM master.route_stop_carryover WHERE route_id = ? $byPeriodOrder',
-      variables: [Variable.withString(routeId)],
-    ).get();
-    return {for (final row in rows) row.read<int>('seq'): periodOfRow(row)};
-  }
-
   /// 그 계통의 병주 토막 (DESIGN §8.1). 계통을 따라가는 순서이고, 같은 자리에서 시작하는 토막은 팩에 든 차례다
   /// (상대 노선끼리 모여 있다. 화면의 병주 줄이 이 차례로 놓인다).
   Future<List<ParallelRun>> routeParallels(String routeId) async {
@@ -1556,6 +1552,9 @@ final class PackReader {
     return hi == DateSpan.maxDate ? '?' : yearLabel(row.read('valid_to_lo'), hi);
   }
 }
+
+/// 순위를 매긴 결과: 순위, 맞음새, 길이, 색인 차례. 앞의 넷이 [PackReader._byRank]의 차례다.
+typedef _Ranked = (int, int, int, int, SearchHit);
 
 /// 찾기 후보의 이름 행·별칭 행·기본 이름 행 ([PackReader._searchRows]).
 typedef _SearchRead = ({

@@ -100,12 +100,11 @@ void main() {
 
   test('전국: 노선 상세의 역 폐지 해는 기록 화면(선택기 행)과 같다 (10-2회차 D4)', () async {
     final builder = SelectorBuilder(network);
-    final reader = PackReader(db);
     var checked = 0;
     for (final line in {for (final r in network.routes.values) r.lineId}) {
       for (final route in lineDiagram(network, line, hits: const {}, today: today).routes) {
         final rows = {
-          for (final row in builder.build(route.routeId, null, carryoverStops: await reader.carryoverStops(route.routeId))) row.node: row.closeYear,
+          for (final row in builder.build(route.routeId, null, carryoverStops: network.data.carryoverStops[route.routeId] ?? const {})) row.node: row.closeYear,
         };
         for (final stop in route.stops) {
           if (!rows.containsKey(stop.node)) continue;

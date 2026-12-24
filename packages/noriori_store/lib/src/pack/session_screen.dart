@@ -69,7 +69,7 @@ final class SessionScreenBuilder {
         linksRead[(route, carryover)] ??= reader.routeLinks(route, carryover: carryover);
     for (final r in LineStitcher.routesFor(network, lineId)) {
       final links = await linksOf(r, carryover: options.carryover);
-      final carryoverStops = options.carryover ? await reader.carryoverStops(r) : const <int, NetPeriod>{};
+      final carryoverStops = options.carryover ? network.data.carryoverStops[r] ?? const <int, NetPeriod>{} : const <int, NetPeriod>{};
       final handLinks = {for (final other in builder.handRoutes(r)) other: await linksOf(other)};
       for (final d in {date, today, null}) {
         // 이관 구간 안은 이어받은 노선의 그날 역·환승·분기로 채운다 (DESIGN §8.0.1 B안)

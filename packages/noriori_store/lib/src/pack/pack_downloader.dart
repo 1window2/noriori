@@ -136,15 +136,12 @@ typedef PackFetch = Future<Stream<List<int>>> Function(Uri url);
 
 /// 받을 곳에서 허용하지 않는 주소, 크기 상한 초과 등.
 final class PackFetchException implements Exception {
-  const PackFetchException(this.message, {this.statusCode, this.tooLarge = false});
+  const PackFetchException(this.message, {this.statusCode});
 
   final String message;
 
   /// HTTP 상태. 응답을 받지 못했으면 null.
   final int? statusCode;
-
-  /// 크기 상한을 넘었다.
-  final bool tooLarge;
 
   @override
   String toString() => 'PackFetchException: $message';
@@ -440,7 +437,7 @@ class PackDownloader {
     final builder = BytesBuilder(copy: false);
     await for (final chunk in (await fetch(url)).timeout(idleLimit)) {
       builder.add(chunk);
-      if (builder.length > limit) throw PackFetchException('크기 상한($limit) 초과: $url', tooLarge: true);
+      if (builder.length > limit) throw PackFetchException('크기 상한($limit) 초과: $url');
     }
     return builder.takeBytes();
   }

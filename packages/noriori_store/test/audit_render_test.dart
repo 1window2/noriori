@@ -81,7 +81,7 @@ void main() {
             routeId,
             date,
             links: await reader.routeLinks(routeId, carryover: options.carryover),
-            carryoverStops: options.carryover ? await reader.carryoverStops(routeId) : const {},
+            carryoverStops: options.carryover ? network.data.carryoverStops[routeId] ?? const {} : const {},
           ),
           date,
           links: {for (final other in builder.handRoutes(routeId)) other: await reader.routeLinks(other)},
