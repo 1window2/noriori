@@ -289,15 +289,10 @@ class ImportController extends Notifier<ImportStep> {
   }
 
   /// 고른 행만 넣는다. 전체가 변경 하나라 도중에 죽으면 없던 일이고 한 번에 되돌릴 수 있다.
-  /// [restoreDeleted]를 주면 지운 기록 구역의 고르기를 그 값으로 바꾼다.
-  Future<void> confirm({bool? restoreDeleted}) {
-    var ready = state;
+  Future<void> confirm() {
+    final ready = state;
     if (ready is! ImportReady) return Future.value();
-    if (restoreDeleted != null) {
-      ready = ready.copyWith(selection: ready.selection.setGroup(ready.plan, ImportGroup.deleted, restoreDeleted));
-    }
-    final picked = ready;
-    return _guard(() => _save(picked));
+    return _guard(() => _save(ready));
   }
 
   Future<void> _save(ImportReady ready) async {
@@ -328,8 +323,9 @@ class ImportController extends Notifier<ImportStep> {
         remade.add(row);
       }
     }
+    final made = [...rows, ...remade];
     final rides = await _rides(
-      [...rows, ...remade],
+      made,
       edition: session.pack.edition,
       now: now,
       deviceId: deviceId,
@@ -337,7 +333,7 @@ class ImportController extends Notifier<ImportStep> {
       alighted: ready.alighted,
     );
     final change = await session.records.apply(Change(before: deleted, after: [...rides, ...unmarked]));
-    state = ImportDone(change, undated: rows.where((row) => row.undated).length);
+    state = ImportDone(change, undated: made.where((row) => row.undated).length);
   }
 
   /// 행마다 기록을 만든다. 역 이름은 모든 행의 물음을 모아 한 번에 읽는다: 행마다 읽으면 행 수만큼

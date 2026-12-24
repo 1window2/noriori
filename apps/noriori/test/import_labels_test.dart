@@ -111,7 +111,7 @@ void main() {
     );
     addTearDown(container.dispose);
     final sub = container.listen(importControllerProvider, (_, _) {});
-    await container.read(importControllerProvider.notifier).confirm(restoreDeleted: false);
+    await container.read(importControllerProvider.notifier).confirm();
     expect(container.read(importControllerProvider), isA<ImportDone>());
     sub.close();
 

@@ -166,7 +166,7 @@ void main() {
           {for (final ride in await session.records.allRides()) ride.rideId.value: ride.deletedAt != null},
           idOf: uuidV5,
         );
-    Future<void> confirm(ImportPlan plan, {required bool restoreDeleted}) async {
+    Future<ImportDone> confirm(ImportPlan plan, {required bool restoreDeleted}) async {
       final container = ProviderContainer(
         overrides: [
           sessionProvider.overrideWithValue(session),
@@ -179,9 +179,12 @@ void main() {
       );
       addTearDown(container.dispose);
       final sub = container.listen(importControllerProvider, (_, _) {});
-      await container.read(importControllerProvider.notifier).confirm(restoreDeleted: restoreDeleted);
-      expect(container.read(importControllerProvider), isA<ImportDone>());
+      final importing = container.read(importControllerProvider.notifier)..setGroup(ImportGroup.deleted, restoreDeleted);
+      await importing.confirm();
+      final done = container.read(importControllerProvider);
+      expect(done, isA<ImportDone>());
       sub.close();
+      return done as ImportDone;
     }
 
     await confirm(await plan(), restoreDeleted: false);
@@ -229,5 +232,20 @@ void main() {
     expect(kept.note, '내가 고친 메모', reason: '기간 안의 기록은 삭제 표시만 푼다');
     final cache = await session.db.select(session.db.rideCacheTable).get();
     expect({for (final row in cache) row.rideId}, {long.rideId.value, recent.rideId.value});
+
+    // 기준일보다 이른 날짜의 행은 파일에서 다시 만들어도 「날짜 모름으로 넣은 행」 건수에 든다
+    final undated = parseNoritsubushiCsv(csv.replaceAll('2015', '1940'));
+    Future<ImportPlan> undatedPlan() async => planImport(
+          undated,
+          CsvMatcher(network, importNames),
+          {for (final ride in await session.records.allRides()) ride.rideId.value: ride.deletedAt != null},
+          idOf: uuidV5,
+        );
+    final fresh = await confirm(await undatedPlan(), restoreDeleted: false);
+    expect(fresh.undated, 2);
+    final added = fresh.change.after.cast<Ride>();
+    await session.records.apply(Change(before: added, after: [for (final ride in added) ride.withDeletedAt(clock - 40 * _day)]));
+    expect((await session.records.tidy()).emptied, 2);
+    expect((await confirm(await undatedPlan(), restoreDeleted: true)).undated, 2);
   }, skip: _skip);
 }
