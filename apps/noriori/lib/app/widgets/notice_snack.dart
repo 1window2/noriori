@@ -21,6 +21,8 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
   Duration? duration,
   bool noWidow = false,
 }) {
+  // 알림이 뜬 채로 치운 자리(제 알림 자리를 가진 화면)는 닫혔다는 소식이 오지 않는다
+  _noticed.removeWhere((messenger, _) => !messenger.mounted);
   _closeOn(messenger);
   final shown = messenger.showSnackBar(
     SnackBar(
@@ -39,6 +41,10 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
 
 /// 알림이 떠 있는 자리들. 역 선택기처럼 제 자리([ScaffoldMessenger])를 따로 가진 화면도 있다.
 final _noticed = <ScaffoldMessengerState, ScaffoldFeatureController<SnackBar, SnackBarClosedReason>>{};
+
+/// 알림을 적어 둔 자리의 수. 시험용이다
+@visibleForTesting
+int get noticedPlaces => _noticed.length;
 
 void _closeOn(ScaffoldMessengerState messenger) => messenger
   ..clearSnackBars()

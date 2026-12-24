@@ -130,6 +130,17 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('제 알림 자리를 가진 화면이 알림이 뜬 채 닫히면 다음 알림 때 그 자리를 잊는다', (tester) async {
+    Widget place(Key key) => MaterialApp(key: key, home: const Scaffold(body: Text('자리')));
+    for (var i = 0; i < 3; i++) {
+      await tester.pumpWidget(place(ValueKey(i)));
+      showNotice(ScaffoldMessenger.of(tester.element(find.text('자리'))), '알림 $i');
+      await tester.pump();
+      expect(noticedPlaces, 1);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('작은 메뉴는 알림을 걷지 않는다', (tester) async {
     await _start(tester);
     await tester.tap(find.text('알림'));
