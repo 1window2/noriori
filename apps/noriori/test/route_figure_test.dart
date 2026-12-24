@@ -27,7 +27,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
-/// a–b는 l1·l2, b–z는 l3·l4이고, l5·l6은 g에서 갈아타며 b를 거치지 않는다(고르면 b가 닿지 않는 노드로 흐려진다).
+/// a–b는 l1·l2, b–z는 l3·l4이고, l5·l6은 g에서 갈아타며 b를 거치지 않는다(고르면 b가 닿지 않는 노드로 흐려진다). l7은 갈아타지 않는다.
 const _routes = [
   ('r1', 'l1', ['a', 'c', 'b'], [2000, 2000]),
   ('r2', 'l2', ['a', 'd', 'b'], [2500, 2500]),
@@ -35,10 +35,11 @@ const _routes = [
   ('r4', 'l4', ['b', 'f', 'z'], [3000, 3000]),
   ('r5', 'l5', ['a', 'h', 'g'], [2500, 2500]),
   ('r6', 'l6', ['g', 'i', 'z'], [2500, 2500]),
+  ('r7', 'l7', ['a', 'k', 'z'], [2200, 2200]),
 ];
 
 /// 바탕·글자와 헷갈리지 않는 짙은 노선 색.
-const _colors = {'l1': 0xE60012, 'l2': 0x00A0E9, 'l3': 0x00A650, 'l4': 0xF39800, 'l5': 0x9B26B6, 'l6': 0xE4007F};
+const _colors = {'l1': 0xE60012, 'l2': 0x00A0E9, 'l3': 0x00A650, 'l4': 0xF39800, 'l5': 0x9B26B6, 'l6': 0xE4007F, 'l7': 0x0068B7};
 
 final _hues = LineHues(
   lines: [for (final (id, line, nodes, _) in _routes) LineHue(lineId: line, routeId: id, from: nodes.first, to: nodes.last, color: _colors[line])],
@@ -78,9 +79,10 @@ Network _network() {
   ));
 }
 
-Journey _pair(Journey like, int x, int y) => Journey(
+/// [_routes]의 [x]와 [y]를 이어 탄 경로. [y]가 null이면 [x] 하나다.
+Journey _pair(Journey like, int x, int? y) => Journey(
       [
-        for (final i in [x, y])
+        for (final i in [x, ?y])
           JourneyLeg(
             lineId: _routes[i].$2,
             routeId: _routes[i].$1,
@@ -92,15 +94,16 @@ Journey _pair(Journey like, int x, int y) => Journey(
       day: like.day,
       dated: like.dated,
       edges: [
-        for (final i in [x, y]) [for (var k = 0; k + 1 < _routes[i].$3.length; k++) '${_routes[i].$1}_$k'],
+        for (final i in [x, ?y]) [for (var k = 0; k + 1 < _routes[i].$3.length; k++) '${_routes[i].$1}_$k'],
       ],
     );
 
 /// 손으로 만든 선로망의 표시 자료. [via]면 b가 경유역이다.
-Future<JourneyDisplay> _display({List<String> via = const []}) async {
+/// [pairs]는 후보마다 타는 두 노선([_routes]의 차례), [names]는 「Station x」 대신 쓸 역 이름이다.
+Future<JourneyDisplay> _display({List<String> via = const [], List<(int, int?)>? pairs, Map<String, String> names = const {}}) async {
   final network = _network();
   final first = planJourney(network, 'a', 'z', today: '2026-12-22') as Journey;
-  final journeys = [_pair(first, 0, 2), _pair(first, 1, 2), _pair(first, 0, 3), if (via.isEmpty) _pair(first, 4, 5)];
+  final journeys = [for (final (x, y) in pairs ?? <(int, int?)>[(0, 2), (1, 2), (0, 3), if (via.isEmpty) (4, 5)]) _pair(first, x, y)];
   final calls = [for (final j in journeys) await journeyCalls(network, (route, carry) async => const <SelectorLink>[], j)];
   final container = ProviderContainer(overrides: [
     networkProvider.overrideWithValue(network),
@@ -114,13 +117,34 @@ Future<JourneyDisplay> _display({List<String> via = const []}) async {
     routeMarksProvider.overrideWith((ref) async => RouteMarks(hues: _hues)),
     sameNamedProvider.overrideWith((ref) async => SameNames.none),
     serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
-    nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: 'Station $n'}),
+    nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: names[n] ?? 'Station $n'}),
   ]);
   addTearDown(container.dispose);
   final provider = journeyDisplayProvider(JourneyQuery(from: 'a', to: 'z', via: via));
   container.listen(provider, (_, _) {});
   final display = await container.read(provider.future);
   return display!;
+}
+
+/// 흐린 갈래의 보이는 갈아탐 역 이름이 다른 이름표나 다른 갈래의 고리와 겹치는 것들. [lit]은 고른 경로의 갈래다.
+List<String> _nameClashes(FigureGeometry geo, List<int> lit) {
+  final shown = [
+    for (final MapEntry(key: id, value: labels) in geo.labels.entries)
+      for (final label in labels)
+        if (!label.hidden) (id: id, label: label),
+  ];
+  return [
+    for (final (:id, :label) in shown)
+      if (label.stop != null && !lit.contains(id)) ...[
+        for (final other in shown)
+          if (!identical(other.label, label) && other.label.ink.any((ink) => ink.deflate(.1).overlaps(label.rect)))
+            '${label.stop!.name} ${label.rect} ↔ ${other.label.run?.name ?? other.label.stop!.name}',
+        for (final MapEntry(key: other, value: bar) in geo.bars.entries)
+          if (other != id)
+            for (final y in bar.cuts)
+              if (Rect.fromCircle(center: Offset(bar.cutX, y), radius: 5.5).overlaps(label.rect)) '${label.stop!.name} ${label.rect} ↔ 갈래 $other의 고리',
+      ],
+  ];
 }
 
 final _paint = GlobalKey();
@@ -388,6 +412,45 @@ void main() {
     expect(hidden(), 0);
   });
 
+  testWidgets('나란한 두 흐린 갈래의 갈아탐 역 이름은 서로, 또 옆 고리와 겹치지 않는다: 왼쪽 갈래의 이름이 제 고리 왼쪽으로 비킨다', (tester) async {
+    await _realFont(tester);
+    final display = (await tester.runAsync(() => _display(pairs: const [(6, null), (0, 2), (4, 5)], names: const {'b': 'Long transfer station', 'g': 'Station g'})))!;
+    final current = await _pump(tester, display, Brightness.light);
+    var moved = 0;
+    for (final c in [null, for (var i = 0; i < display.choices.length; i++) i]) {
+      current.value = c;
+      await tester.pumpAndSettle();
+      final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), display, c, 352);
+      final lit = display.pathOf(c) ?? const <int>[];
+      expect(_nameClashes(geo, lit), isEmpty, reason: '$c');
+      final names = [
+        for (final MapEntry(key: id, value: labels) in geo.labels.entries)
+          if (!lit.contains(id))
+            for (final label in labels)
+              if (label.stop != null) (id: id, label: label),
+      ];
+      for (final (:id, :label) in names) {
+        expect(label.rect.left, greaterThanOrEqualTo(0));
+        // 제 고리 바로 옆이다
+        final x = geo.bars[id]!.cutX;
+        expect(label.left ? x - label.rect.right : label.rect.left - x, inInclusiveRange(5.5, 10), reason: '$c ${label.stop!.name}');
+        if (label.left && !label.hidden) moved++;
+      }
+      // 고르지 않으면 두 이름이 다 보이고, 오른쪽 자리에 그대로 두었다면 겹쳤을 이름이다
+      if (c == null) {
+        expect(names.map((n) => n.label.hidden), everyElement(isFalse));
+        final [a, b] = [...names]..sort((p, q) => geo.bars[p.id]!.cutX.compareTo(geo.bars[q.id]!.cutX));
+        final (from, to) = (geo.bars[a.id]!.cutX, geo.bars[b.id]!.cutX);
+        expect([a.label.left, b.label.left], [true, false]);
+        expect(from + a.label.rect.width, greaterThan(to));
+        // 화면에 그린 글자도 겹치지 않는다
+        Rect drawn(int id, String name) => tester.getRect(find.descendant(of: find.byKey(ValueKey('figure-label-$id')), matching: find.text(name, findRichText: true)).first);
+        expect(drawn(a.id, a.label.stop!.name).overlaps(drawn(b.id, b.label.stop!.name)), isFalse);
+      }
+    }
+    expect(moved, greaterThan(0));
+  });
+
   final skip = File('assets/pack/master.sqlite').existsSync() ? null : '팩이 없다';
   testWidgets('실제 판의 갈래 많은 그림에서도 노드 안에 노선 색이 비치지 않는다', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays(const [('n_yokohama', 'n_omiya'), ('n_shinjuku', 'n_tokyo')])))!;
@@ -398,6 +461,7 @@ void main() {
   });
 
   // 고리(内山→いわて沼宮内), 교차(大宮→名古屋), 갈래 많은 도심, 걸어서 갈아타는 노드와 고리(神戸→門司·西千葉→井野·猿投→木尾)
+  // 갈아탐 역 이름이 옆 갈래의 이름·고리로 뻗는 그림(京都→新大阪)
   const trips = [
     ('n_yokohama', 'n_omiya'),
     ('n_shinjuku', 'n_tokyo'),
@@ -411,6 +475,7 @@ void main() {
     ('n_nishi_chiba', 'n_ino_yamaman'),
     ('n_sanage', 'n_konno'),
     ('n_uchiyama', 'n_iwate_numakunai'),
+    ('n_kyoto', 'n_shin_osaka'),
   ];
   for (final locale in AppLocale.values) {
     testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 잘리지 않고 거의 모두 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {
@@ -483,6 +548,8 @@ void main() {
                 expect(other.inflate(figureMarkRoom / 2 * scale - 0.1).overlaps(mark), isFalse, reason: '$why ${label.run!.name} 기호 $mark ↔ $other');
               }
             }
+            // 흐린 갈래의 갈아탐 역 이름은 진한 이름표, 다른 흐린 이름표, 다른 갈래의 고리와 겹치지 않는다
+            expect(_nameClashes(geo, onPath), isEmpty, reason: why);
             // 고른 경로의 이름표
             final lit = display.pathOf(current) ?? const <int>[];
             final labels = [for (final id in lit) for (final label in geo.labels[id]!) (id: id, label: label)];

@@ -24,7 +24,8 @@ import 'walk_text.dart';
 //   어느 후보를 골라도 같게 미리 잡아, 고를 때 그림 높이가 흔들리지 않는다.
 // - 흐린 갈래의 선은 진한 갈래의 이름표 뒤로 지난다(바탕 가림 없음, 사용자 지적 2026-12-22). 기호는 다른 이름·기호와 닿지 않는다:
 //   흐린 갈래의 기호는 제 막대를 따라 빈자리로 옮긴다. 어느 후보를 골라도 비는 자리가 있으면 거기라, 고를 때 흐린 기호가 옮겨 다니지
-//   않는다. 자리가 없으면 거리를 빼고 기호만, 그래도 없으면 감춘다.
+//   않는다. 자리가 없으면 거리를 빼고 기호만, 그래도 없으면 감춘다. 흐린 갈래의 갈아탐 역 이름은 제 고리 오른쪽에 서고, 다른 흐린 역
+//   이름이나 다른 갈래의 고리와 닿으면 왼쪽에 선다. 거기도 막히면 감춘다.
 // - 갈래 둘레(레인 폭 전체)를 넉넉히 누를 수 있다.
 // - 가로 미니 그림: 같은 배치를 눕힌 띠. 시트 머리·상세 경로 줄 아래의 입구다.
 
@@ -329,6 +330,10 @@ TextStyle? figureNameStyle(BuildContext context) => Theme.of(context).textTheme.
 /// 기호와 이름 사이.
 const _markGap = 5.0;
 
+/// 갈래 안 환승 고리의 반지름(바탕까지)과 테두리의 굵기.
+const _ringRadius = 5.5;
+const _ringLine = 2.0;
+
 /// 막대와 이름표 사이.
 const _labelGap = 7.0;
 
@@ -413,13 +418,13 @@ class _BarPainter extends CustomPainter {
     for (final y in bar.cuts) {
       final at = Offset(bar.cutX, y);
       canvas
-        ..drawCircle(at, 5.5, Paint()..color = tokens.paper)
+        ..drawCircle(at, _ringRadius, Paint()..color = tokens.paper)
         ..drawCircle(
             at,
-            4.5,
+            _ringRadius - _ringLine / 2,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 2
+              ..strokeWidth = _ringLine
               ..color = tokens.text);
     }
   }
@@ -936,24 +941,62 @@ final class FigureGeometry {
     final bold = {for (final c in choices) c: boldInk(c)};
     final now = current == null ? const <_Taken>[] : bold[current] ?? boldInk(current);
     final on = display.pathOf(current)?.toSet() ?? const <int>{};
-    // 갈아탐 역의 이름은 제 고리 옆에 있어야 하므로 움직이지 않는다: 묶음 사이마다의 높이
     List<double> topsOf(RouteBranch b, List<FigureRun> stack) => [for (var i = 0; i < stack.length; i++) labelTop[b.id]! + i * (runH + tickH)];
-    List<Rect> stopsOf(RouteBranch b, List<FigureRun> stack) => [
-          for (final (i, top) in topsOf(b, stack).indexed)
-            if (i > 0) stopInk(b, stack, i, rightOf(b), top - tickH, false),
-        ];
+    // 갈래 안 고리의 자리: 도는 갈래는 돌아오는 막대에 선다. 높이는 묶음 사이 역 이름 줄의 가운데
+    double cutX(RouteBranch b) => barX(b, b.loop ? b.rowX.last : b.rowX.first);
+    List<double> cutsOf(RouteBranch b, List<FigureRun> stack) {
+      final heights = plan(b, stack, current).heights;
+      var top = labelTop[b.id]!;
+      return [
+        for (var i = 1; i < stack.length; i++) (top += heights[i - 1] + tickH) - tickH / 2,
+      ];
+    }
+
     // 기호와 다른 것 사이는 [room], 글자끼리는 2만큼 뗀다
     bool clear(_Taken own, Iterable<_Taken> others, double room) =>
         others.every((other) => !other.$1.inflate((own.$2 || other.$2 ? room : 2) - 0.01).overlaps(own.$1));
     bool free(List<Rect> ink, Iterable<_Taken> others, double room) => _marked(ink).every((own) => clear(own, others, room));
 
-    // 흐린 이름표가 이미 차지한 자리. 움직이지 않는 역 이름이 먼저다
-    final taken = <(int, _Taken)>[
+    // 흐린 갈래의 갈아탐 역 이름(갈래마다 위에서 아래). 제 고리 옆에 있어야 하므로 고리의 오른쪽 아니면 왼쪽이다. 진한 이름표에 가리면
+    // 감추고, 다른 갈래의 고리나 먼저 놓은 흐린 이름과 닿으면 왼쪽, 거기도 막히면(그림 밖, 진한 막대 위 포함) 감춘다. 이름은 오른쪽 이웃
+    // 쪽으로 뻗으므로 오른쪽 막대의 이름부터 놓는다. 그래야 왼쪽 막대의 이름이 비켜설 자리가 남는다
+    final rings = [
       for (final b in tree.branches)
-        if (!on.contains(b.id))
-          for (final ink in stopsOf(b, stackOf(b, current)))
-            if (clear((ink, false), now, figureMarkRoom / 2 * s)) (b.id, (ink, false)),
+        for (final y in cutsOf(b, stackOf(b, current)))
+          (b.id, (Rect.fromCircle(center: Offset(cutX(b), y), radius: _ringRadius), false)),
     ];
+    final stops = <int, List<({Rect ink, bool left, bool hidden})>>{};
+    // 흐린 이름표가 이미 차지한 자리. 역 이름이 먼저다
+    final taken = <(int, _Taken)>[];
+    for (final b in [
+      for (final b in tree.branches)
+        if (!on.contains(b.id)) b,
+    ]..sort((a, b) => switch (rightOf(b).compareTo(rightOf(a))) { 0 => a.id.compareTo(b.id), final order => order })) {
+      final stack = stackOf(b, current);
+      final others = [for (final (id, ink) in rings) if (id != b.id) ink];
+      final litBars = [for (final other in tree.branches) if (on.contains(other.id)) ...rowBars(other, b.top + 1)];
+      stops[b.id] = [
+        for (final (i, top) in topsOf(b, stack).indexed)
+          if (i > 0)
+            () {
+              final right = stopInk(b, stack, i, rightOf(b), top - tickH, false);
+              final other = stopInk(b, stack, i, leftOf(b), top - tickH, true);
+              // 위아래 줄과는 줄 간격대로 붙어도 되고, 옆으로는 뗀다
+              bool apart(Rect ink, List<_Taken> bold) {
+                final line = (Rect.fromLTRB(ink.left, ink.top + 2, ink.right, ink.bottom - 2), false);
+                return [others, [for (final (_, name) in taken) name], bold].every((list) => clear(line, list, figureMarkRoom / 2 * s));
+              }
+
+              final hidden = (ink: right, left: false, hidden: true);
+              if (!clear((right, false), now, figureMarkRoom / 2 * s)) return hidden;
+              final left = !apart(right, const []);
+              if (left && (other.left < 2 || litBars.any((x) => other.left - 5 < x && x < other.right) || !apart(other, now))) return hidden;
+              final ink = left ? other : right;
+              taken.add((b.id, (ink, false)));
+              return (ink: ink, left: left, hidden: false);
+            }(),
+      ];
+    }
 
     // 흐린 갈래의 이름표. 계통 묶음마다 제 색이 칠해진 막대 구간 안에서 원래 자리에 가까운 곳부터 막대의 오른쪽과 왼쪽을 본다. 먼저 이
     // 갈래가 흐려지는 모든 후보의 진한 이름표를 피하는 자리(고를 때 움직이지 않음), 없으면 지금 고른 후보의 것만 피하는 자리다
@@ -965,15 +1008,14 @@ final class FigureGeometry {
       final tops = topsOf(b, stack);
       // 색이 바뀌는 곳은 갈아탐 역의 고리라, 묶음의 색은 역 이름 줄의 가운데 가까이까지 이어진다
       final ring = tickH / 2 - 5 * s;
-      final stops = stopsOf(b, stack);
       final others = [for (final (id, ink) in taken) if (id != b.id) ink];
       final mine = [for (final (id, ink) in taken) if (id == b.id) ink.$1];
       final placed = <_Taken>[];
       final out = <FigureLabel>[];
       for (final (i, run) in stack.indexed) {
         if (i > 0) {
-          final ink = stops[i - 1];
-          out.add(FigureLabel(rect: ink, left: false, stop: stopAt(b, stack, i), ink: [ink], hidden: !clear((ink, false), now, figureMarkRoom / 2 * s)));
+          final (:ink, :left, :hidden) = stops[b.id]![i - 1];
+          out.add(FigureLabel(rect: ink, left: left, stop: stopAt(b, stack, i), ink: [ink], hidden: hidden));
         }
         final last = i == stack.length - 1;
         // (줄, 위, 아래): 이 묶음의 색이 칠해진 구간. 마지막 묶음은 아래 줄까지 이어진다
@@ -1049,12 +1091,11 @@ final class FigureGeometry {
       final at = labelTop[b.id]!;
       final x = shape.left ? leftOf(b) - shape.width : rightOf(b);
       final edge = shape.left ? leftOf(b) : rightOf(b);
-      final cuts = <double>[];
+      final cuts = cutsOf(b, stack);
       final rows = <FigureLabel>[];
       var top = at;
       for (final (i, run) in stack.indexed) {
         if (i > 0) {
-          cuts.add(top + tickH / 2);
           rows.add(FigureLabel(rect: Rect.fromLTWH(x, top, shape.width, tickH), left: shape.left, stop: stopAt(b, stack, i), ink: [stopInk(b, stack, i, edge, top, shape.left)]));
           top += tickH;
         }
@@ -1082,7 +1123,7 @@ final class FigureGeometry {
             ..moveTo(back, centerOf(b.top))
             ..lineTo(back, turn),
           cuts: cuts,
-          cutX: back,
+          cutX: cutX(b),
         );
       } else {
         path.moveTo(barX(b, b.bandX.first), centerOf(b.top));
@@ -1098,7 +1139,7 @@ final class FigureGeometry {
           if (above[r] > 0) _bend(path, Offset(row, y1), Offset(after, bandTop[r]));
         }
         path.lineTo(barX(b, b.bandX.last), centerOf(b.bottom));
-        geo.bars[b.id] = FigureBarShape(path: path, cuts: cuts, cutX: barX(b, b.rowX.first));
+        geo.bars[b.id] = FigureBarShape(path: path, cuts: cuts, cutX: cutX(b));
       }
       // 누름 자리: 줄마다 레인 폭, 옆 막대 앞까지. 묶음의 첫 줄은 제 이름표 높이만
       geo.hits[b.id] = [
