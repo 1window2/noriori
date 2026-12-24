@@ -458,15 +458,16 @@ void main() {
           return RescueShown.exported;
         }
 
-        for (final screen in [
-          BlockedStartScreen.retry(reason: 'x', code: 'S9', onAction: () {}, onRescue: rescue),
-          BlockedStartScreen.noSpace(reason: 'ENOSPC', code: 'S3', onAction: () {}, onRescue: rescue),
-          BlockedStartScreen.update(onRescue: rescue),
+        for (final (screen, hint) in [
+          (BlockedStartScreen.retry(reason: 'x', code: 'S9', onAction: () {}, onRescue: rescue), start.rescueHint),
+          // 공간이 모자라면 새 파일을 만들지 못하고 원본을 그대로 넘긴다
+          (BlockedStartScreen.noSpace(reason: 'ENOSPC', code: 'S3', onAction: () {}, onRescue: rescue), start.rescueOriginalHint),
+          (BlockedStartScreen.update(onRescue: rescue), start.rescueHint),
         ]) {
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(_plainApp(_scaled(screen)));
           await tester.pumpAndSettle();
-          expect(findShown(start.rescueHint), findsOneWidget);
+          expect(findShown(hint), findsOneWidget);
           await tester.tap(find.text(start.rescue));
           await tester.pumpAndSettle();
           expect(find.text(start.rescued), findsOneWidget);
@@ -546,7 +547,7 @@ void main() {
       await tester.tap(find.text('기록 파일 내보내기'));
       await tester.pumpAndSettle();
       expect(share.files.single, original);
-      expect(findShown('백업 형식으로 읽지 못해 원본 파일로 내보냄'), findsOneWidget);
+      expect(findShown('기록 파일 원본 내보냄'), findsOneWidget);
     });
   });
 

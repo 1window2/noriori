@@ -81,7 +81,7 @@ class BlockedStartScreen extends StatelessWidget {
               if (_kind == _Blocked.retry) Text(start.retryHint, style: text.bodyMedium),
               if (action != null && onAction != null)
                 FilledButton(onPressed: onAction, child: Text(action)),
-              if (onRescue case final rescue?) _RescueButton(rescue: rescue),
+              if (onRescue case final rescue?) _RescueButton(rescue: rescue, original: _kind == _Blocked.noSpace),
               if (reason != null || code != null) _Details(code: code, reason: reason),
             ],
           ),
@@ -93,9 +93,12 @@ class BlockedStartScreen extends StatelessWidget {
 
 /// 「기록 파일 내보내기」와 한 줄 설명. 도는 동안 단추를 끄고 돌림 표시를 둔다. 결과는 아래 알림으로 알린다.
 class _RescueButton extends StatefulWidget {
-  const _RescueButton({required this.rescue});
+  const _RescueButton({required this.rescue, required this.original});
 
   final Future<RescueShown> Function() rescue;
+
+  /// 공간이 모자라 백업 파일을 만들지 못하고 원본(본체와 덧파일)을 그대로 넘긴다. 설명과 결과 글이 다르다
+  final bool original;
 
   @override
   State<_RescueButton> createState() => _RescueButtonState();
@@ -112,7 +115,7 @@ class _RescueButtonState extends State<_RescueButton> {
     try {
       message = switch (await widget.rescue()) {
         RescueShown.exported => start.rescued,
-        RescueShown.raw => start.rescuedRaw,
+        RescueShown.raw => widget.original ? start.rescuedOriginal : start.rescuedRaw,
         RescueShown.none => start.rescueNone,
       };
     } on Object {
@@ -138,7 +141,7 @@ class _RescueButtonState extends State<_RescueButton> {
               : const Icon(Icons.ios_share),
           label: Text(start.rescue),
         ),
-        NoticeText(start.rescueHint, style: text.bodySmall),
+        NoticeText(widget.original ? start.rescueOriginalHint : start.rescueHint, style: text.bodySmall),
       ],
     );
   }
