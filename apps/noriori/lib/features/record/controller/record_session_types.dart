@@ -1,4 +1,6 @@
 // 기록 입력 선택기의 값과 저장·적용 판정의 결과. record_session_controller.dart가 다시 내보낸다.
+import 'dart:math';
+
 import 'package:noriori_core/noriori_core.dart';
 
 final class StopPick {
@@ -49,6 +51,62 @@ final class PickedPath {
       below: below,
     );
   }
+}
+
+/// 보이는 줄과 다음 줄 사이를 이미 탔는가. 숨은 역을 지나면 사이의 칸을 다 타야 한다.
+///
+/// 같은 노선을 이어 그린 줄의 순번은 새로 매긴 번호다. 그 번호로 한 계통의 칸을 찾으면 이은 역 수만큼 밀린 칸의 색이 나왔다.
+/// 줄마다 원래 계통과 순번([origin])으로 찾고, 거꾸로 이은 계통도 그대로 찾는다. 두 계통이 만나는 칸은 두 역이 다 있는 계통에서 찾는다.
+/// [routeId]는 [origin]에 없는 줄의 계통이다.
+List<bool> riddenGaps(Network network, String routeId, List<SelectorRow> rows, Map<int, StitchOrigin> origin, Set<int> ridden) {
+  final covered = <String, List<bool>>{};
+  List<bool> coverOf(String route) => covered[route] ??= () {
+        final out = List.filled(network.stops(route).length, false);
+        for (final span in network.hopSpans(route)) {
+          if (span.edges.any((edge) => ridden.contains(network.edges[edge]!.n))) out.fillRange(span.lo, span.hi, true);
+        }
+        return out;
+      }();
+
+  /// [route]에서 두 순번 사이의 칸을 모두 탔는가. 사이에 칸이 없으면 null이다
+  bool? between(String route, int a, int b) {
+    final stops = network.stops(route);
+    final cover = coverOf(route);
+    final inside = [
+      for (var at = 0; at + 1 < stops.length; at++)
+        if (stops[at].seq >= min(a, b) && stops[at].seq < max(a, b)) cover[at],
+    ];
+    return inside.isEmpty ? null : !inside.contains(false);
+  }
+
+  StitchOrigin of(SelectorRow row) => origin[row.seq] ?? (routeId: routeId, seq: row.seq);
+  final used = {for (final row in rows) of(row).routeId};
+
+  /// 두 역이 다 있는 계통에서 본다. 같은 역이 두 번 나오면 가장 가까운 자리끼리다
+  bool? joined(String route, SelectorRow p, SelectorRow q) {
+    final stops = network.stops(route);
+    ({int a, int b})? near;
+    for (final x in stops) {
+      if (x.node != p.node) continue;
+      for (final y in stops) {
+        if (y.node != q.node || x.seq == y.seq) continue;
+        if (near == null || (x.seq - y.seq).abs() < (near.a - near.b).abs()) near = (a: x.seq, b: y.seq);
+      }
+    }
+    return near == null ? null : between(route, near.a, near.b);
+  }
+
+  bool gap(SelectorRow p, SelectorRow q) {
+    final a = of(p), b = of(q);
+    if (a.routeId == b.routeId) return between(a.routeId, a.seq, b.seq) ?? false;
+    // 이은 자리: 뒤 줄의 계통, 앞 줄의 계통, 이 줄에 쓴 다른 계통 차례로 본다(칸의 영업 상태를 찾는 차례와 같다)
+    for (final route in {b.routeId, a.routeId, ...used}) {
+      if (joined(route, p, q) case final found?) return found;
+    }
+    return false;
+  }
+
+  return [for (var i = 0; i + 1 < rows.length; i++) gap(rows[i], rows[i + 1])];
 }
 
 sealed class SaveOutcome {

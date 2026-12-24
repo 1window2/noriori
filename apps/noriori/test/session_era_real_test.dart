@@ -98,6 +98,40 @@ void main() {
       expect(state().dateInput, isNull);
     });
 
+    test('이어 그린 줄마다 탄 칸을 원래 계통의 칸에서 찾는다', () async {
+      // 노선마다 이은 줄의 한 칸만 탔을 때 그 칸만 칠해진다. 거꾸로 이은 계통과 두 계통이 만나는 칸도 같다
+      var gaps = 0, joints = 0, flipped = 0;
+      final bad = <String>[];
+      for (final line in {for (final route in rig.network.routes.values) route.lineId}) {
+        if (rig.network.routesOfLine(line).length < 2) continue;
+        await open(line, dated: false);
+        final shown = state().visible;
+        final origin = state().origin;
+        if ({for (final row in shown) origin[row.seq]?.routeId}.length < 2) continue;
+        for (var at = 0; at + 1 < shown.length; at++) {
+          final a = origin[shown[at].seq]!, b = origin[shown[at + 1].seq]!;
+          final edges = {
+            for (final route in {a.routeId, b.routeId}) ...rig.network.edgesBetween(route, shown[at].node, shown[at + 1].node),
+          };
+          if (edges.isEmpty) continue;
+          gaps++;
+          if (a.routeId != b.routeId) joints++;
+          if (a.routeId == b.routeId && a.seq > b.seq) flipped++;
+          final painted = riddenGaps(rig.network, state().mainRoute!, shown, origin, {for (final edge in edges) rig.network.edges[edge]!.n});
+          if (!painted[at]) bad.add('$line ${shown[at].node}–${shown[at + 1].node}: 탄 칸이 안 칠해짐');
+          final extra = [for (final (i, on) in painted.indexed) if (on && i != at) i];
+          // 같은 두 역 사이를 두 번 지나는 순환만 두 칸이다
+          for (final i in extra) {
+            if ({shown[i].node, shown[i + 1].node}.containsAll({shown[at].node, shown[at + 1].node})) continue;
+            bad.add('$line ${shown[at].node}–${shown[at + 1].node}: ${shown[i].node}–${shown[i + 1].node}도 칠해짐');
+          }
+        }
+      }
+      printOnFailure(bad.take(40).join('\n'));
+      expect(bad, isEmpty);
+      expect((gaps > 100, joints > 10, flipped > 0), (true, true, true), reason: '$gaps $joints $flipped');
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
     test('모든 노선에서 저장할 구간을 다시 읽으면 미리 보기와 같은 칸이고 확인 필요가 되지 않는다', () async {
       final bad = <String>[];
       var tried = 0, asked = 0;

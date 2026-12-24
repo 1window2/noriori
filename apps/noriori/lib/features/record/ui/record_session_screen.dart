@@ -285,10 +285,10 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   (Network, String, List<SelectorRow>, Set<int>)? _gapsKey;
   List<bool> _gaps = const [];
 
-  List<bool> _gapsOf(Network network, String routeId, List<SelectorRow> rows, Set<int> ridden) {
+  List<bool> _gapsOf(Network network, String routeId, List<SelectorRow> rows, Map<int, StitchOrigin> origin, Set<int> ridden) {
     final key = _gapsKey;
     if (key == null || !identical(key.$1, network) || key.$2 != routeId || !identical(key.$3, rows) || !identical(key.$4, ridden)) {
-      _gaps = SelectorBuilder(network).riddenBetween(routeId, rows, ridden);
+      _gaps = riddenGaps(network, routeId, rows, origin, ridden);
       _gapsKey = (network, routeId, rows, ridden);
     }
     return _gaps;
@@ -318,7 +318,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         const <int>{};
     // 고른 계통이 줄에 없으면(폐지 구간을 숨겨 다른 계통이 본선이 된 때) 실제로 그린 계통의 칸을 본다
     final routeId = chosen;
-    final gaps = routeId == null ? const <bool>[] : _gapsOf(network, routeId, state.visible, ridden);
+    final gaps = routeId == null ? const <bool>[] : _gapsOf(network, routeId, state.visible, state.origin, ridden);
     final raw = state.dateInput;
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다. 칩이 바로 그렇게 보여 준다 (DESIGN §4.6)
     final known = raw != null && state.date != null;
