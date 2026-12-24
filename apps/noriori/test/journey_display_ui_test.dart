@@ -132,6 +132,7 @@ Future<void> _pump(
   bool settle = true,
   Future<Map<String, String>> Function(Iterable<String> nodes)? namesOf,
   Future<ChoicesAnswer?>? choices,
+  ChoicesAnswer? Function(List<List<BoundaryCall>> calls)? choicesOf,
   Future<void>? labelsReady,
   JourneyEditSeed? edit,
   List<({String node, String name})> via = const [],
@@ -159,7 +160,7 @@ Future<void> _pump(
       boundaryLinksProvider.overrideWith((ref, key) async => (const <SelectorLink>[], const <SelectorLink>[])),
       journeyWorkerProvider.overrideWith((ref) async => null),
       journeyLinksProvider.overrideWithValue((route, carry) async => const <SelectorLink>[]),
-      journeyChoicesProvider.overrideWith((ref, query) async => choices != null ? await choices : ChoicesAnswer(
+      journeyChoicesProvider.overrideWith((ref, query) async => choices != null ? await choices : choicesOf != null ? choicesOf(calls!) : ChoicesAnswer(
             JourneyChoices(first: setup.first, others: [
               if (!single) ...[JourneyChoice(setup.second, ChoiceSlot.alt), JourneyChoice(setup.third, ChoiceSlot.sibling)],
             ]),
@@ -388,6 +389,92 @@ void main() {
     expect(tile.top, greaterThanOrEqualTo(0));
     expect(tile.top, lessThan(640 - 40), reason: '새 후보가 화면 안에 있다');
   });
+
+  testWidgets('조합을 확인하는 동안 시트를 닫고 날짜를 바꾸면, 늦게 온 답이 새 날짜의 고른 경로와 알림을 바꾸지 않는다', (tester) async {
+    final setup = await _setup();
+    final wait = Completer<ComboAnswer?>();
+    await _pump(tester, setup, overrides: [comboVerifierProvider.overrideWithValue((query, steps, first) => wait.future)]);
+    final t = AppLocale.ko.buildSync();
+    await _openExpanded(tester);
+    await tester.tap(find.byKey(const ValueKey('choice-tile-1')));
+    await tester.pumpAndSettle();
+    final l4 = _branchOf(setup.network, [setup.first, setup.second, setup.third], 'l4');
+    await tester.tap(find.byKey(ValueKey('figure-hit-$l4')));
+    await tester.pump(const Duration(milliseconds: 300));
+    // 진행 표시가 돌고 있어 pumpAndSettle을 쓰지 않는다
+    Navigator.of(tester.element(find.byKey(const ValueKey('choice-pending')))).pop();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.tap(find.text(t.session.dateTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.session.dateUnknown).last);
+    await tester.pumpAndSettle();
+    expect(find.text(t.journey.routeOf(i: 2, n: 3)), findsOneWidget);
+    // 통과하지 못한 답이라 옛 질의에서는 l4를 품은 3번으로 가려 했다
+    wait.complete(null);
+    await tester.pumpAndSettle();
+    expect(find.text(t.journey.routeOf(i: 2, n: 3)), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('journey-route-row')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('choice-notice')), findsNothing);
+  });
+
+  testWidgets('시트를 닫은 사이에 온 알림은 다시 열면 보이고 6초 뒤 사라진다', (tester) async {
+    final setup = await _setup();
+    final combo = _pair(setup.first, 1, 3);
+    final comboCalls = await _calls(setup.network, combo);
+    final wait = Completer<ComboAnswer?>();
+    await _pump(tester, setup, overrides: [comboVerifierProvider.overrideWithValue((query, steps, first) => wait.future)]);
+    await _openExpanded(tester);
+    await tester.tap(find.byKey(const ValueKey('choice-tile-1')));
+    await tester.pumpAndSettle();
+    final l4 = _branchOf(setup.network, [setup.first, setup.second, setup.third], 'l4');
+    await tester.tap(find.byKey(ValueKey('figure-hit-$l4')));
+    await tester.pump(const Duration(milliseconds: 300));
+    Navigator.of(tester.element(find.byKey(const ValueKey('choice-pending')))).pop();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    wait.complete(ComboAnswer(ComboCheck.ok(combo), comboCalls));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('journey-route-row')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('choice-notice')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('choice-notice')), findsNothing);
+  });
+
+  for (final locale in AppLocale.values) {
+    testWidgets('후보를 읽지 못하면 찾는 중으로 남지 않고 다시 시도할 수 있다 (${locale.languageCode})', (tester) async {
+      final setup = await _setup();
+      final t = locale.buildSync();
+      // 경유가 없으면 첫 경로는 보이고 경로 줄만 실패다. 경유가 있으면 첫 경로도 없다
+      for (final via in [
+        const <({String node, String name})>[],
+        [(node: 'b', name: _names['b']!)],
+      ]) {
+        var broken = true;
+        await _pump(tester, setup, locale: locale, width: 320, scale: maxTextScale, via: via, settle: false,
+            choicesOf: (calls) => broken
+                ? null
+                : ChoicesAnswer(JourneyChoices(first: setup.first, others: [JourneyChoice(setup.second, ChoiceSlot.alt)]), calls.take(2).toList()));
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+        final retry = find.text(t.start.retry);
+        expect(retry, findsOneWidget);
+        expect(find.byKey(const ValueKey('journey-save')), via.isEmpty ? findsOneWidget : findsNothing);
+        broken = false;
+        await tester.tap(retry);
+        await tester.pumpAndSettle();
+        expect(retry, findsNothing);
+        expect(find.text(t.journey.routeOf(i: 1, n: 2)), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  }
 
   testWidgets('화면을 연 첫 경로가 목록 1번이다: 목록이 오기 전에도 승격된 新幹線을 보이고 우회 안내는 첫 후보 기준이다', (tester) async {
     NetEdge edge(String id, int n, int meters) => NetEdge(id: id, n: n, from: 'a', to: 'z', meters: meters);

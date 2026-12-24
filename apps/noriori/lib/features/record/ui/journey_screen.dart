@@ -489,6 +489,17 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }, stored: _route.stored ? _storedShown : null);
   }
 
+  /// 후보를 다시 찾고 표시를 다시 읽는다.
+  void _retry(JourneyQuery query) {
+    ref
+      ..invalidate(routeMarksProvider)
+      ..invalidate(sameNamedProvider)
+      ..invalidate(serviceNamesProvider)
+      ..invalidate(legLabelsProvider)
+      ..invalidate(journeyChoicesProvider(query))
+      ..invalidate(journeyDisplayProvider(query));
+  }
+
   /// 경로 그림의 갈래를 눌렀다 (v1.1.0-candidate-display.md §3·§5).
   Future<void> _tapBranch(JourneyQuery query, JourneyDisplay display, int branch) async {
     if (_route.pending) return;
@@ -511,7 +522,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         if (first == null) return;
         _route.setPending(true);
         final answer = await ref.read(comboVerifierProvider)(query, steps, first);
-        if (!mounted) return;
+        // 기다리는 동안 시트를 닫고 역·날짜를 바꿨으면 앞 질의의 답이다
+        if (!mounted || query != _shown) return;
         final journey = answer?.check.journey;
         if (answer != null && journey != null) {
           ref.read(journeyCombosProvider(query).notifier).add((journey: journey, calls: answer.calls));
@@ -524,7 +536,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
           } on Object {
             grown = null;
           }
-          if (!mounted) return;
+          if (!mounted || query != _shown) return;
           _route.setPending(false);
           if (grown == null || grown.indexOf(journey) < 0) return;
           _route.choose(journey.pathKey, reveal: true);
@@ -661,7 +673,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     // 경유가 없으면 기본 후보(목록 1번)는 UI isolate에서 바로 찾는다. 경유가 있으면 기본 후보도 작업 isolate에서 온다
     final direct = query == null || query.via.isNotEmpty ? null : ref.watch(journeyProvider((from: query.from, to: query.to, date: date)));
     final answer = query == null ? null : ref.watch(journeyChoicesProvider(query)).value;
-    final read = query == null ? null : ref.watch(journeyDisplayProvider(query)).value;
+    final reading = query == null ? null : ref.watch(journeyDisplayProvider(query));
+    final read = reading?.value;
+    // 읽기에 실패했거나 작업 isolate가 찾다가 실패했다(null). 찾는 중 표시로 남기지 않는다
+    final failed = reading != null && read == null && (reading.hasError || (reading.hasValue && !reading.isLoading));
     final result = direct?.preferred ?? answer?.choices.preferred ?? answer?.choices.first;
     final first = result is Journey ? result : null;
     final listed = read != null && read.choices.isNotEmpty;
@@ -883,7 +898,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
               ),
               LastTrainDayNote(dateInput: date, padding: const EdgeInsets.fromLTRB(24, 0, 24, 8)),
               const Divider(height: 1),
-              if (query != null && result == null)
+              if (failed && result == null)
+                LoadError(reading.error, onRetry: () => _retry(query!))
+              else if (query != null && result == null)
                 // 경유가 있어 첫 후보도 작업 isolate에서 오는 동안
                 Padding(
                   padding: const EdgeInsets.all(24),
@@ -910,7 +927,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   count: display != null && listed ? display.choices.length : (editStored && query == null ? 0 : null),
                   index: current,
                   muted: cleared,
-                  onTap: many || (edit != null && listed) ? () => _openChoices(query!) : null,
+                  failed: failed,
+                  onTap: failed
+                      ? () => _retry(query!)
+                      : (many || (edit != null && listed) ? () => _openChoices(query!) : null),
                 ),
                 if (refused)
                   Padding(
@@ -1467,7 +1487,7 @@ class _ViaRow extends StatelessWidget {
 }
 
 /// 경로 줄 (경로 후보 설계 §3.1). 경로가 있으면 처음부터 있고, 찾는 동안·찾은 뒤 높이가 같다.
-/// 찾는 중이면 오른쪽에 작은 진행 표시이고 누를 수 없다. 다 찾으면 「i/n ›」이고, 후보가 하나면 화살표·누름이 없다(처음 쓰는 사용자 단순화).
+/// 찾는 중이면 오른쪽에 작은 진행 표시이고 누를 수 없다. 찾지 못하고 실패하면 「다시 시도」다. 다 찾으면 「i/n ›」이고, 후보가 하나면 화살표·누름이 없다(처음 쓰는 사용자 단순화).
 /// 선택 해제면 요약이 흐린 「경로 미선택」이고 번호 없이 화살표만 있다.
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
@@ -1477,6 +1497,7 @@ class _ChoiceRow extends StatelessWidget {
     required this.index,
     required this.onTap,
     this.muted = false,
+    this.failed = false,
   });
 
   final String label;
@@ -1492,6 +1513,9 @@ class _ChoiceRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool muted;
 
+  /// 다른 후보를 읽지 못했다. 오른쪽이 「다시 시도」이고 [onTap]이 다시 찾는다.
+  final bool failed;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.journey;
@@ -1499,7 +1523,9 @@ class _ChoiceRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final count = this.count;
     final index = this.index;
-    final end = count == null
+    final end = failed
+        ? Text(context.t.start.retry, semanticsLabel: '${context.t.app.loadFailed}, ${context.t.start.retry}', style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.primary))
+        : count == null
         ? Semantics(
             label: t.routesLoading,
             child: const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),

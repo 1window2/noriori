@@ -190,6 +190,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
   void initState() {
     super.initState();
     pick.addListener(_changed);
+    _timeNotice();
     // 「다른 경로」에서 열었으면 강조한 첫 후보를 보인다
     if (pick.highlight.isNotEmpty) _revealSoon(pick.highlight.reduce((a, b) => a < b ? a : b));
   }
@@ -200,18 +201,20 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
       _seen = pick.reveal;
       _wantReveal = true;
     }
-    // 알림은 6초 뒤 저절로 사라진다(수의 까닭은 기록에 없다)
-    if (!identical(pick.notice, _timed)) {
-      _timed = pick.notice;
-      _timer?.cancel();
-      if (_timed != null) {
-        final shown = _timed;
-        _timer = Timer(const Duration(seconds: 6), () {
-          if (identical(pick.notice, shown)) pick.show(null);
-        });
-      }
-    }
+    _timeNotice();
     setState(() {});
+  }
+
+  /// 알림은 6초 뒤 저절로 사라진다(수의 까닭은 기록에 없다). 시트가 닫힌 사이에 온 알림은 다시 연 때부터 센다.
+  void _timeNotice() {
+    final shown = pick.notice;
+    if (identical(shown, _timed)) return;
+    _timed = shown;
+    _timer?.cancel();
+    if (shown == null) return;
+    _timer = Timer(const Duration(seconds: 6), () {
+      if (identical(pick.notice, shown)) pick.show(null);
+    });
   }
 
   /// 후보 타일이 목록에 보이게 한다(목록 위쪽, 아래쪽 알림에 가리지 않게). [unlessLow]면 그림과 목록을 함께 넘기는 낮은 화면에서는
