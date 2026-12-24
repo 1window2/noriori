@@ -127,14 +127,23 @@ void main() {
       expect(packFolders(), ['2026-11-02']);
     });
 
-    test('복사 도중 죽으면 임시 폴더만 남고 다음 시작이 처음부터 한다', () async {
+    test('복사 도중 실패하면 임시 폴더를 바로 지우고 다음 시작이 처음부터 한다', () async {
       assets.failOn = 'rail.pmtiles';
       // 한 번 판 폴더를 비우고 다시 고르지만 같은 자리에서 또 죽는다: 팩 단계(S3)의 재시도 화면이다
       expect(await cold().run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.noSpace, 'noSpace', isFalse));
-      expect(packFolders().single, startsWith('.tmp-'));
+      expect(packFolders(), isEmpty);
       assets.failOn = null;
       await ready();
       expect(packFolders(), ['2026-11-02']);
+    });
+
+    test('복사 도중 앱이 죽어 남은 임시 폴더는 다음 시작이 지운다', () async {
+      final temp = Directory(p.join(paths.datasets.path, '.tmp-2026-11-02'))..createSync(recursive: true);
+      File(p.join(temp.path, 'master.sqlite')).writeAsBytesSync([1, 2, 3]);
+      File(p.join(temp.path, 'old.pmtiles')).writeAsBytesSync([4, 5, 6]);
+      final session = await ready();
+      expect(packFolders(), ['2026-11-02']);
+      expect(File(session.pack.file('old.pmtiles')).existsSync(), isFalse, reason: '옛 임시 파일이 새 판에 섞이지 않는다');
     });
 
     test('자산의 해시가 다르면 쓰지 않는다', () async {
@@ -154,6 +163,7 @@ void main() {
         connect: openDirect,
       );
       expect(await start.run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.reason, 'reason', contains('해시')));
+      expect(packFolders(), isEmpty);
     });
 
     test('더 새 앱을 요구하는 폴더 판은 고르지 않는다', () async {
