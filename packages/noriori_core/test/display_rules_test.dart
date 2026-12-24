@@ -13,7 +13,6 @@ SelectorRow row(
   String? savedAs,
   String? handedTo,
   String? handedOn,
-  String? closedOn,
   bool handedEnded = false,
 }) =>
     SelectorRow(
@@ -29,7 +28,6 @@ SelectorRow row(
       savedAs: savedAs,
       handedTo: handedTo,
       handedOn: handedOn,
-      closedOn: closedOn ?? handedOn,
       handedEnded: handedEnded,
     );
 
@@ -1241,7 +1239,7 @@ void main() {
           brackets([
             row(1, 'a'),
             hand(2, 'l_x', '2010-12-04'),
-            row(3, 'old', closeYear: '1968', closedOn: '1968-07-21', state: StopState.unknown),
+            row(3, 'old', closeYear: '1968', state: StopState.unknown),
             hand(4, 'l_x', '2010-12-04'),
           ], undated: undated),
           [(NoticeKind.hand, 'a', 'n4', 'l_x')],

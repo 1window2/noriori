@@ -295,7 +295,7 @@ void main() {
         for (final row in open) {
           stops++;
           // 정차 기간이 그날을 덮는다
-          final stop = network.picks(routeId).firstWhere((s) => s.seq == row.seq);
+          final stop = network.stops(routeId).firstWhere((s) => s.seq == row.seq);
           if (!stateOfPeriod(date, stop.period).possible) bad.add('$routeId $date ${row.node}: 열린 역인데 정차 기간 밖이다');
           // 그날 탈 수 있는 칸이 그 역에 닿는다(임시 운행만 있는 계통은 운행일에만)
           if (!(around[row.node] ?? const <String>[]).any((edge) => network.edgeUsable(routeId, edge, date).ridable)) {

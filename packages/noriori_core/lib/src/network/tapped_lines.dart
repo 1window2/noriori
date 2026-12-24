@@ -55,10 +55,6 @@ List<TappedLine> tappedLines(Network network, Iterable<int> tiles, {required Str
     if (!lines.contains(attr.lineId) || openHere.contains(attr.lineId)) continue;
     if (stateOfPeriod(day, attr.period) == PeriodState.yes) openElsewhere.add(attr.lineId);
   }
-  final rank = {
-    for (final (index, line) in network.data.lineOrder.indexed)
-      if (lines.contains(line)) line: index,
-  };
   final rows = [
     for (final line in lines)
       TappedLine(
@@ -70,12 +66,10 @@ List<TappedLine> tappedLines(Network network, Iterable<int> tiles, {required Str
                 : TappedLineKind.closed,
       ),
   ];
-  final seen = lines.toList();
-  int order(TappedLine row) => rank[row.lineId] ?? network.data.lineOrder.length + seen.indexOf(row.lineId);
   return rows
     ..sort((a, b) {
       final kind = a.kind.index.compareTo(b.kind.index);
-      return kind != 0 ? kind : order(a).compareTo(order(b));
+      return kind != 0 ? kind : network.lineRankOf(a.lineId).compareTo(network.lineRankOf(b.lineId));
     });
 }
 
@@ -99,8 +93,8 @@ List<TappedLine> stationLines(
   final wanted = only.isEmpty ? served : served.intersection(only);
   final day = DateSpan.parse(today);
   final best = <String, TappedLineKind>{};
-  for (final group in {for (final node in at) network.data.nodeGroups[node] ?? node}) {
-    final node = at.firstWhere((n) => (network.data.nodeGroups[n] ?? n) == group);
+  for (final group in at.map(network.groupOf).toSet()) {
+    final node = at.firstWhere((n) => network.groupOf(n) == group);
     for (final line in stationLinesOn(network, node, day)) {
       if (!wanted.contains(line.lineId)) continue;
       final kind = switch (line.kind) {

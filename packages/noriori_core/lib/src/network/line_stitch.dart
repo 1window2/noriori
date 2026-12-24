@@ -344,11 +344,6 @@ final class _Stitch {
     for (final MapEntry(key: r, value: p) in pieces.entries)
       if (p.until != null) r: p.until!.substring(0, 4),
   };
-  late final Map<String, String> _untilDay = {
-    for (final m in s.network.data.members)
-      if (m.memberOf == lineId && m.fromNode == null && m.until != null)
-        for (final r in s.network.routesOfLine(m.lineId)) r: m.until!,
-  };
   final _memberCache = <(String, RouteRows), RouteRows?>{};
   RouteRows? _member(String r, RouteRows? rr) {
     final until = _until[r];
@@ -362,7 +357,7 @@ final class _Stitch {
         routeId: r,
         rows: [
           for (final k in keep)
-            if (rr.rows[k].closeYear case final c? when !piece && c.compareTo(until) > 0) rr.rows[k].copy(closeYearAs: until, closedOnAs: _untilDay[r]) else rr.rows[k],
+            if (rr.rows[k].closeYear case final c? when !piece && c.compareTo(until) > 0) rr.rows[k].copy(closeYearAs: until) else rr.rows[k],
         ],
         openGaps: gaps(rr.openGaps),
         sectionGaps: gaps(rr.sectionGaps),
@@ -378,9 +373,9 @@ final class _Stitch {
   bool free(String r) =>
       !used.contains(r) && !exclude.contains(r) && !s.claimed.contains(r) && !s.extra.contains(r) && lineRoutes.contains(r) && rows(r) != null;
 
-  bool openOn(String r, RouteRows? rr) => rr != null && rr.rows.any(_open);
+  bool openOn(RouteRows? rr) => rr != null && rr.rows.any(_open);
 
-  bool liveToday(String r) => openOn(r, todays(r));
+  bool liveToday(String r) => openOn(todays(r));
 
   /// 길을 고를 때 보는 그날 상태. 날짜 모름은 가장 최신 상태(오늘)로 고른다. 그리는 행은 날짜 모름 그대로다 (DESIGN §8.3)
   bool openThen(_R x) {
@@ -491,7 +486,7 @@ final class _Stitch {
         final r2nodes = {for (final x in rows(r2)!.rows) x.node};
         final jn = r3rows.firstWhere((x) => r2nodes.contains(x.node), orElse: () => r3rows.first).node;
         if (jn != lastNode) continue;
-        if (closed && openOn(r3, date == null ? todays(r3) : rows(r3))) continue;
+        if (closed && openOn(date == null ? todays(r3) : rows(r3))) continue;
         used.add(r3);
         return [
           for (final x in walk(r3, jn))
@@ -1225,7 +1220,7 @@ final class _Stitch {
     if (list.isEmpty) return list;
     // 날짜 모름은 이 노선 자신의 계통만 원점이 된다. 줄 머리에 붙은 다른 노선 계통의 기점(桟橋線의 駅前線 高知駅前)을 0으로 잡으면
     // 이 노선 km가 그 노선 길이만큼 밀렸다(桟橋線 0.0–2.4가 3.2로 끝남, 10-2회차 D2). 날짜가 있으면 그날 다니는 계통이다
-    bool liveRoute(String r) => date == null ? net.routes[r]!.lineId == lineId : openOn(r, rows(r));
+    bool liveRoute(String r) => date == null ? net.routes[r]!.lineId == lineId : openOn(rows(r));
     // km 원점은 그날 다니는 계통의 기점(km 0) 행이다. 계통 km는 그 계통 기점에서 잰 값이라, 줄 머리에 붙은 다른 계통 조각의 중간 km
     // (福知山線 1965 尼崎港線 尼崎港 4.6, 塚口에서 잼)로 잡으면 본선 km가 통째로 밀린다. 기점 행이 없을 때만 맨 위 공식 km 행이다
     var o = list.indexWhere((x) => _official(x.route, x.node)?.km == 0 && liveRoute(x.route));
@@ -1246,12 +1241,9 @@ final class _Stitch {
     final n = list.length;
     final km = List<double?>.filled(n, null);
     final est = List<bool>.filled(n, false);
-    // 이관 띠: 칸 g의 띠 = 위 역의 띠, 없으면 아래 역의 띠 (DisplayRules._bracketize와 같다)
+    // 이관 띠: 칸 g의 띠 = 위 역의 띠, 없으면 아래 역의 띠
     final shown = net.lineOnDate(mainRoute, date);
-    (String, String)? band(SelectorRow r) => switch (DisplayRules.bandOf(r, undated: date == null, date: date)) {
-          (final to, _) when to == shown => null,
-          final b => b,
-        };
+    (String, String)? band(SelectorRow r) => DisplayRules.shownBandOf(r, shownLineId: shown, undated: date == null, date: date);
     final owner = <int, String>{};
     final starts = <int>{};
     var g = 0;
@@ -1304,7 +1296,7 @@ final class _Stitch {
       final through = list[last].node == x.node ? null : _through([for (var j = last; j <= k; j++) list[j].node], x.route);
       var from = last;
       var d = through == null ? null : _distOn(through, list[last].node, x.node);
-      if (d == null && prev >= 0) {
+      if (d == null) {
         from = prev;
         d = list[prev].node == x.node ? null : _dist(list[prev], x);
       }

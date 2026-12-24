@@ -76,7 +76,6 @@ final class Network {
       (_routeHops[row.routeId] ??= []).add(RouteHop(row.seq, row.edgeId, edge.from, edge.to));
     }
     for (final stop in data.stops) {
-      (_picks[stop.routeId] ??= []).add(stop);
       (_stops[stop.routeId] ??= []).add(stop);
       (_stopRoutes[stop.node] ??= {}).add(stop.routeId);
       if (stop.isStop && data.publicNodes.contains(stop.node)) _shown.add(stop.node);
@@ -386,7 +385,6 @@ final class Network {
   late final Set<String> _nodes = {for (final edge in edges.values) ...[edge.from, edge.to]};
   final Map<String, List<String>> _lineRoutes = {};
   final Map<String, List<RouteHop>> _routeHops = {};
-  final Map<String, List<NetStop>> _picks = {};
   final Map<String, List<NetStop>> _stops = {};
   final Map<String, Set<String>> _stopRoutes = {};
   final Set<String> _shown = {};
@@ -397,7 +395,10 @@ final class Network {
 
   List<RouteHop> hops(String routeId) => _routeHops[routeId] ?? const [];
   List<NetStop> stops(String routeId) => _stops[routeId] ?? const [];
-  List<NetStop> picks(String routeId) => _picks[routeId] ?? const [];
+
+  /// [stops]와 같다. 앱의 시험이 이 이름으로 부른다.
+  List<NetStop> picks(String routeId) => stops(routeId);
+
   List<String> routesOfLine(String lineId) => _lineRoutes[lineId] ?? const [];
 
   /// 노선의 계통을 본선부터 늘어놓는다. 노선도와 가로 띠가 이 순서로 잇는다.
@@ -434,16 +435,10 @@ final class Network {
   /// 그 역에 서는 계통 전체. 묶음의 다른 node에 서는 계통도 같은 역이다 (DESIGN §2.8 B).
   /// 순서는 노선 표를 따른다. ID는 이름이라 순서에 뜻이 없다.
   List<String> routesAtStation(String node) {
-    final group = data.nodeGroups[node];
-    final rank = _lineRank;
-    final routes = {
-      ...routesAt(node),
-      if (group != null)
-        for (final other in _groupNodes[group]!) ...routesAt(other),
-    }.toList();
-    return routes
+    final found = {for (final other in stationNodes(node)) ...routesAt(other)}.toList();
+    return found
       ..sort((a, b) {
-        final line = rank[this.routes[a]!.lineId]!.compareTo(rank[this.routes[b]!.lineId]!);
+        final line = lineRankOf(routes[a]!.lineId).compareTo(lineRankOf(routes[b]!.lineId));
         return line != 0 ? line : a.compareTo(b);
       });
   }
@@ -473,6 +468,9 @@ final class Network {
     }
     return nodes;
   }();
+
+  /// 그 역의 묶음 ID. 묶음이 없는 역은 자기 ID다.
+  String groupOf(String node) => data.nodeGroups[node] ?? node;
 
   /// 같은 역인가. 묶음이 있으면 묶음으로 본다 (DESIGN §2.8 B).
   bool sameStation(String a, String b) {
@@ -545,9 +543,9 @@ final class Network {
   bool kmEstimatedOn(String? lineId, String? node, {DateSpan? date}) {
     if (lineId == null || node == null || !_estimated.contains('$lineId|$node')) return false;
     return date == null ||
-        !routes.values.where((r) => r.lineId == lineId).any((r) {
-          final at = stops(r.id).indexWhere((stop) => stop.node == node);
-          return at >= 0 && datedStops(r.id, date).contains(at);
+        !routesOfLine(lineId).any((route) {
+          final at = stops(route).indexWhere((stop) => stop.node == node);
+          return at >= 0 && datedStops(route, date).contains(at);
         });
   }
 
@@ -863,9 +861,6 @@ final class Network {
   /// 날짜를 모르면 정차 행이 아예 없을 때다. 분기점·옛 선형 이음처럼 앉은 채 지나는 자리다 (v1.1.0 그날 설계 §2.2).
   bool passesOn(String route, String node, DateSpan? day) => !stops(route).any(
       (stop) => stop.node == node && stop.isStop && (day == null || stateOfPeriod(day, stop.period).possible));
-
-  /// [route]가 그날 [node]에 정차 행이 있는데 서지 않는다(정차 공백 등). 그 자리에서는 갈아타지 않는다.
-  bool idleOn(String route, String node, DateSpan? day) => !stopsOn(route, node, day) && !passesOn(route, node, day);
 
   /// 구간 수명에서 나온 날짜들. 이설의 선택지를 만들 때 쓴다.
   Iterable<String> lifeDates(String routeId) sync* {

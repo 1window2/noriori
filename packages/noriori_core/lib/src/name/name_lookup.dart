@@ -164,16 +164,13 @@ const _mountTails = ['s a n', 'z a n', 'y a m a', 'd a k e', 't a k e'];
 
 /// 검색어가 이름 하나에 맞은 꼴 ([SearchMatcher]).
 final class SearchTextMatch {
-  const SearchTextMatch({required this.exact, required this.prefix, required this.wordStart, this.clean = true});
+  const SearchTextMatch({required this.exact, required this.prefix, this.clean = true});
 
   /// 이름 전체가 검색어다(이름 쪽 문장 부호는 빼고 본다).
   final bool exact;
 
   /// 이름 첫머리부터 맞는다.
   final bool prefix;
-
-  /// 맞은 자리 앞이 로마자 글자가 아니다(첫머리, 빈칸, 붙임표, 괄호, 한자 뒤 등). 로마자 검색어는 이 자리에서만 맞는다.
-  final bool wordStart;
 
   /// 맞은 자리가 낱말 끝에서 끝나고(이름 끝, 빈칸, 부호, 다음 글자가 낱말 첫머리) 그 사이에서 건너뛴 부호가 없다.
   /// 같은 순위 안에서 깨끗하게 맞은 이름이 먼저다: 「Tokaido」는 Tokaido Main Line이 Tokai-dori보다 앞이다 (14회차).
@@ -278,7 +275,6 @@ final class SearchMatcher {
         final found = SearchTextMatch(
           exact: exact,
           prefix: prefix,
-          wordStart: units[start].boundary,
           clean: ends && skipped == 0,
         );
         if (best == null || found.rank < best.rank || (found.rank == best.rank && found.fit < best.fit)) best = found;

@@ -120,6 +120,10 @@ final class LineDiagram {
 
   /// 전 구간이 분모 밖인 노선은 자기 km로 진행률을 보여 준다 (DESIGN §3.1).
   final Score selfScore;
+
+  /// 노선을 대표하는 계통: 진행률에 드는 구간이 있는 첫 계통, 없으면 첫 계통이다. 띠와 단독 보기의 양 끝 역이 이 계통의 끝이다.
+  RouteDiagram? get leading =>
+      routes.where((route) => route.sections.any((section) => section.counted)).firstOrNull ?? routes.firstOrNull;
 }
 
 /// [hits]는 탄 단위다. 본선이 먼저고 나머지는 팩의 순서다.
@@ -152,7 +156,7 @@ LineDiagram lineDiagram(
       var counted = false;
       var normal = false;
       // 이설된 칸은 지금 선로로 판단한다. 옛 선로만 탔으면 지금 선로는 안 탄 것이다
-      final live = cell.where((edge) => !const {LifeState.closed, LifeState.before}.contains(network.lifeOn(edge, day)));
+      final live = cell.where((edge) => !const {LifeState.closed, LifeState.before}.contains(network.lifeOn(edge, day))).toList();
       for (final edge in cell) {
         final unit = network.unitOf(lineId, edge, carryover: carryover);
         if (unit == null) continue;
@@ -309,15 +313,14 @@ String _endYear(Network network, String lineId, List<String> cell) {
   bool archived(NetStop stop) => !showArchive && stop.period.ended && endsBeforeFloor(stop.period.toHi, floor: network.floorDate);
   bool public(NetStop stop) => network.isShown(stop.node) || (carried.containsKey(stop.seq) && network.data.publicNodes.contains(stop.node));
   bool shown(NetStop stop) => !archived(stop) && ((public(stop) && stop.isStop) || ends.contains(stop.node));
-  final all = own.where(shown).length < 2 ? [for (final stop in network.picks(routeId)) withCarry(stop)] : own;
   final closeYear = SelectorBuilder(network).closeYears(routeId);
   final stops = <DiagramStop>[];
   final cells = <List<String>>[];
   final cellOf = <String, int>{};
   var pending = <String>[];
-  for (final (at, stop) in all.indexed) {
+  for (final (at, stop) in own.indexed) {
     if (at > 0) {
-      for (final edge in network.edgesBetween(routeId, all[at - 1].node, stop.node)) {
+      for (final edge in network.edgesBetween(routeId, own[at - 1].node, stop.node)) {
         if (!pending.contains(edge)) pending.add(edge);
       }
     }
@@ -386,8 +389,7 @@ LineStrip diagramStrip(LineDiagram diagram) {
       at = next;
     }
   }
-  final main = diagram.routes.where((route) => route.sections.any((section) => section.counted)).firstOrNull ??
-      diagram.routes.firstOrNull;
+  final main = diagram.leading;
   return LineStrip(
     totalMeters: at,
     segments: segments,
@@ -452,8 +454,7 @@ SoloLine soloLine(
       }
     }
   }
-  final main = diagram.routes.where((route) => route.sections.any((section) => section.counted)).firstOrNull ??
-      diagram.routes.firstOrNull;
+  final main = diagram.leading;
   final endNodes = <String>{};
   if (main != null && main.stops.isNotEmpty) {
     final active = [for (final stop in main.stops) if (!stop.gone) stop];

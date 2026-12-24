@@ -121,10 +121,7 @@ int compareJourneyMembers(Ride a, Ride b) {
 }
 
 /// 역 묶음 판정. 저장된 노드 ID를 이 판의 ID로 옮겨 읽는다.
-String Function(String node) stationGroupOf(Network network) => (node) {
-      final id = network.resolveId(node).id;
-      return network.data.nodeGroups[id] ?? id;
-    };
+String Function(String node) stationGroupOf(Network network) => (node) => network.groupOf(network.resolveId(node).id);
 
 /// 두 역(저장된 노드 ID)을 걸어서 갈아탈 수 있는가.
 typedef StationWalk = bool Function(String x, String y);

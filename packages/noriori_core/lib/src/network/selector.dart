@@ -157,7 +157,6 @@ final class SelectorRow {
     this.reopenDate,
     this.handedTo,
     this.handedOn,
-    this.closedOn,
     this.handedOnly = false,
     this.beforeFloor = false,
     this.handedEnded = false,
@@ -230,9 +229,6 @@ final class SelectorRow {
   /// 그날 서던 역은 나중에 폐역됐어도 그린다 (DESIGN §8.1, 사용자 결정 2026-12-01)
   bool capsuled({required bool dated}) => (selectable || viewOnly) && (dated || closeYear == null || handedTo != null);
 
-  /// 이 노선의 정차가 끝난 날(범위면 이른 끝). 이관 전에 폐역됐는지 가린다.
-  final String? closedOn;
-
   /// 이 노선은 서지 않고 이어받은 노선만 서는 역이다(이관 뒤 새 역 しきぶ). 이 계통에는 숨은 노드로 있다.
   /// 날짜 모름에서 이 역을 고르면 이어받은 노선 계통을 넘어 저장한다
   final bool handedOnly;
@@ -257,7 +253,6 @@ final class SelectorRow {
     bool? kmEstimated,
     bool clearClose = false,
     String? closeYearAs,
-    String? closedOnAs,
     String? openYearAs,
     List<SelectorLink>? links,
     List<SelectorLink>? goneLinks,
@@ -286,7 +281,6 @@ final class SelectorRow {
         reopenDate: reopenDate,
         handedTo: handedTo,
         handedOn: handedOn,
-        closedOn: clearClose ? null : (closedOnAs ?? closedOn),
         handedOnly: handedOnly,
         beforeFloor: beforeFloor,
         handedEnded: handedEnded,
@@ -336,7 +330,7 @@ final class SelectorBuilder {
     final hiddenAfter = <int, List<String>>{};
     final hiddenAbove = <String>[];
     void hide(String node) => rows.isEmpty ? hiddenAbove.add(node) : (hiddenAfter[rows.length - 1] ??= []).add(node);
-    final picks = network.picks(routeId);
+    final picks = network.stops(routeId);
     final ends = {if (picks.isNotEmpty) picks.first.seq, if (picks.isNotEmpty) picks.last.seq};
     for (final pick in picks) {
       // 승계 켬이면 이관 전에 폐역된 역도 그 시기 정차역으로 본다 (DESIGN §2.8 E). 고를 수 있는지는 날짜가 정한다
@@ -431,7 +425,6 @@ final class SelectorBuilder {
         reopenDate: day == null || state != StopState.closed ? null : stopGapOn(day, stop)?.toLo,
         handedTo: handedTo,
         handedOn: handedTo == null ? null : ended,
-        closedOn: ended,
         beforeFloor: endsBeforeFloor(stop.period.toHi, floor: network.floorDate),
         handedEnded: handedTo != null && !_servedLater(route.lineId, stop.node, around),
       ));
@@ -624,7 +617,7 @@ final class SelectorBuilder {
     for (final MapEntry(key: other, value: list) in links.entries) {
       final otherLine = network.routes[other]?.lineId;
       if (otherLine == null) continue;
-      final nodeOf = {for (final stop in network.picks(other)) stop.seq: stop.node};
+      final nodeOf = {for (final stop in network.stops(other)) stop.seq: stop.node};
       for (final link in list) {
         final node = nodeOf[link.seq];
         if (node != null) ((byLine[otherLine] ??= {})[node] ??= []).add(link);
@@ -706,34 +699,29 @@ final class SelectorBuilder {
     };
   }
 
-  /// 같은 사슬의 다른 노선이 지금도 이 역에 서는가.
-  bool _servedLater(String line, String node, List<String> around) {
+  /// [around]의 칸을 [line]과 같은 사슬로 가진 다른 노선들.
+  Set<String> _laterLines(String line, List<String> around) {
     final lineages = {
       for (final edge in around)
         for (final attr in network.attrsOf(edge, line)) attr.lineageId,
     };
-    final later = {
+    return {
       for (final edge in around)
         for (final attr in network.attrsOfEdge(edge))
           if (attr.lineId != line && lineages.contains(attr.lineageId)) attr.lineId,
     };
-    return later.any((other) => network.routesOfLine(other).any((routeId) =>
+  }
+
+  /// 같은 사슬의 다른 노선이 지금도 이 역에 서는가.
+  bool _servedLater(String line, String node, List<String> around) {
+    return _laterLines(line, around).any((other) => network.routesOfLine(other).any((routeId) =>
         network.stops(routeId).any((stop) => stop.isStop && stop.node == node && !stop.period.ended)));
   }
 
   /// 같은 사슬의 뒤 노선들에서 그 역이 마지막으로 끝난 해. 뒤 노선 어디서든 아직 서면 null이다
   String? _laterCloseYear(String line, String node, List<String> around) {
-    final lineages = {
-      for (final edge in around)
-        for (final attr in network.attrsOf(edge, line)) attr.lineageId,
-    };
-    final later = {
-      for (final edge in around)
-        for (final attr in network.attrsOfEdge(edge))
-          if (attr.lineId != line && lineages.contains(attr.lineageId)) attr.lineId,
-    };
     NetPeriod? last;
-    for (final other in later) {
+    for (final other in _laterLines(line, around)) {
       for (final routeId in network.routesOfLine(other)) {
         for (final stop in network.stops(routeId)) {
           if (!stop.isStop || stop.node != node) continue;
@@ -823,47 +811,56 @@ final class SelectorBuilder {
   List<SectionEnd> sectionEnds(String routeId, List<SelectorRow> rows, DateSpan today, {DateSpan? date}) {
     final lineId = network.routes[routeId]!.lineId;
     final stops = network.stops(routeId);
-    return [
-      for (var i = 0; i + 1 < rows.length; i++)
-        () {
-          final edges = <String>{
-            for (final span in network.hopSpans(routeId))
-              if (stops[span.lo].seq >= rows[i].seq && stops[span.lo].seq < rows[i + 1].seq && stops[span.hi].seq <= rows[i + 1].seq) ...span.edges,
-          };
-          // 그 화면 날짜의 상태다. 날짜를 고르면 그날 운휴인지, 폐지는 그날까지 끝난 수명만 본다(운휴 뒤 재개한 칸이 그날 「폐지」로 보이지 않게).
-          // 날짜 모름은 오늘 상태와 마지막 끝이다
-          final suspended = edges.any((edge) => network.lifeOn(edge, date ?? today) == LifeState.suspended);
-          // 계절 운행: 날짜를 고른 화면은 그 구간의 칸이 모두 그날 비시즌일 때, 날짜 모름은 오늘 폐지·운휴가 아닌 계절 노선 구간이면 언제나 표시한다
-          // (사용자 결정 2026-11-25: 지금 폐지된 것이 아니면 날짜 모름이어도 계절 운행이라고 보인다)
-          final rule = network.seasonRuleOf(lineId, routeId: routeId);
-          bool liveToday(String edge) => switch (network.lifeOn(edge, today)) { LifeState.open || LifeState.offSeason || LifeState.maybeOpen => true, _ => false };
-          final season = rule != null &&
-                  edges.isNotEmpty &&
-                  (date != null ? edges.every((edge) => network.lifeOn(edge, date) == LifeState.offSeason) : edges.every(liveToday))
-              ? '${rule.fromMonth}-${rule.toMonth}'
-              : null;
-          // 칸마다 가장 늦은 끝 가운데 가장 늦은 것
-          final end = network.sectionEnd(edges, lineId, until: date);
-          String? opens;
-          // 개업 전: 그날 칸이 아직 없거나, 칸은 있어도 이 노선이 아직 그 칸을 쓰기 전이다(井原鉄道 総社–清音 1999~, のと鉄道 七尾–和倉温泉 1991~)
-          bool lineBefore(String edge) {
-            final attrs = network.attrsOf(edge, lineId);
-            return attrs.isNotEmpty && attrs.every((a) => a.period.fromLo.compareTo(date!.lo) > 0);
-          }
-          if (date != null && edges.isNotEmpty && edges.every((edge) => network.lifeOn(edge, date) == LifeState.before || lineBefore(edge))) {
-            String? first, firstHi;
-            for (final edge in edges) {
-              for (final period in [...network.livesOf(edge).map((l) => l.period), ...network.attrsOf(edge, lineId).map((a) => a.period)]) {
-                final from = period.fromLo;
-                if (from.compareTo(date.lo) <= 0) continue;
-                if (first == null || from.compareTo(first) < 0) (first, firstHi) = (from, period.fromHi);
-              }
-            }
-            if (first != null) opens = yearLabel(first, firstHi ?? first);
-          }
-          return SectionEnd(year: end == null ? null : yearLabel(end.toLo, end.toHi), suspended: suspended, opens: opens, season: season);
-        }(),
-    ];
+    final out = <SectionEnd>[];
+    for (var i = 0; i + 1 < rows.length; i++) {
+      final edges = <String>{
+        for (final span in network.hopSpans(routeId))
+          if (stops[span.lo].seq >= rows[i].seq && stops[span.lo].seq < rows[i + 1].seq && stops[span.hi].seq <= rows[i + 1].seq) ...span.edges,
+      };
+      // 칸마다 가장 늦은 끝 가운데 가장 늦은 것
+      final end = network.sectionEnd(edges, lineId, until: date);
+      out.add(SectionEnd(
+        year: end == null ? null : yearLabel(end.toLo, end.toHi),
+        // 그 화면 날짜의 상태다. 날짜를 고르면 그날 운휴인지, 폐지는 그날까지 끝난 수명만 본다(운휴 뒤 재개한 칸이 그날 「폐지」로 보이지 않게).
+        // 날짜 모름은 오늘 상태와 마지막 끝이다
+        suspended: edges.any((edge) => network.lifeOn(edge, date ?? today) == LifeState.suspended),
+        opens: date == null ? null : _opensAfter(lineId, edges, date),
+        season: _seasonOf(lineId, routeId, edges, today: today, date: date),
+      ));
+    }
+    return out;
+  }
+
+  /// 계절 운행 구간의 운행 달(`4-11`). 날짜를 고른 화면은 그 구간의 칸이 모두 그날 비시즌일 때, 날짜 모름은 오늘 폐지·운휴가 아닌 계절 노선
+  /// 구간이면 언제나 낸다 (사용자 결정 2026-11-25: 지금 폐지된 것이 아니면 날짜 모름이어도 계절 운행이라고 보인다)
+  String? _seasonOf(String lineId, String routeId, Set<String> edges, {required DateSpan today, required DateSpan? date}) {
+    final rule = network.seasonRuleOf(lineId, routeId: routeId);
+    if (rule == null || edges.isEmpty) return null;
+    final seasonal = edges.every((edge) => switch (network.lifeOn(edge, date ?? today)) {
+          LifeState.offSeason => true,
+          LifeState.open || LifeState.maybeOpen => date == null,
+          _ => false,
+        });
+    return seasonal ? '${rule.fromMonth}-${rule.toMonth}' : null;
+  }
+
+  /// 그날 아직 개업 전인 구간의 개업 해. 칸이 아직 없거나, 칸은 있어도 이 노선이 아직 그 칸을 쓰기 전이다
+  /// (井原鉄道 総社–清音 1999~, のと鉄道 七尾–和倉温泉 1991~).
+  String? _opensAfter(String lineId, Set<String> edges, DateSpan date) {
+    bool lineBefore(String edge) {
+      final attrs = network.attrsOf(edge, lineId);
+      return attrs.isNotEmpty && attrs.every((a) => a.period.fromLo.compareTo(date.lo) > 0);
+    }
+
+    if (edges.isEmpty || !edges.every((edge) => network.lifeOn(edge, date) == LifeState.before || lineBefore(edge))) return null;
+    NetPeriod? first;
+    for (final edge in edges) {
+      for (final period in [...network.livesOf(edge).map((l) => l.period), ...network.attrsOf(edge, lineId).map((a) => a.period)]) {
+        if (period.fromLo.compareTo(date.lo) <= 0) continue;
+        if (first == null || period.fromLo.compareTo(first.fromLo) < 0) first = period;
+      }
+    }
+    return first == null ? null : yearLabel(first.fromLo, first.fromHi);
   }
 
   /// 행과 다음 행 사이를 이미 탔는가. 숨은 역을 지나면 사이의 구간을 다 타야 한다.
@@ -875,13 +872,12 @@ final class SelectorBuilder {
       );
 
   /// 계통 순서의 이웃 역 사이마다 [ok]한 칸이 덮는지 본다. 중간 노드를 건너뛰어 잇는 칸은 그 사이를 모두 덮는다
-  /// 사이에 이 계통의 역이 없는 칸(확장 행 사이)은 [empty]가 정하고, 없으면 끊긴 칸이다
+  /// 사이에 이 계통의 역이 없는 칸(확장 행 사이)은 끊긴 칸이다
   List<bool> _between(
     String routeId,
     List<SelectorRow> rows,
     bool Function(List<String> edges) ok, {
-    bool? last,
-    bool Function(SelectorRow a, SelectorRow b)? empty,
+    required bool? last,
   }) {
     final stops = network.stops(routeId);
     final covered = List.filled(stops.length, false);
@@ -898,7 +894,7 @@ final class SelectorBuilder {
             for (var at = 0; at + 1 < stops.length; at++)
               if (stops[at].seq >= rows[i].seq && stops[at].seq < rows[i + 1].seq) covered[at],
           ];
-          if (inside.isEmpty) return empty?.call(rows[i], rows[i + 1]) ?? false;
+          if (inside.isEmpty) return false;
           return inside.every((open) => open);
         }(),
       if (last != null && rows.isNotEmpty) last,
