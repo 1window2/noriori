@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/name_value_text.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -681,7 +682,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             : (cleared ? null : first));
     // 기억한 선택이 첫 후보가 아니면 목록이 올 때까지 저장하지 않는다(고른 적 없는 길이 저장되지 않게, 설계 §3.1)
     final waiting = !editStored && !listed && _route.chosen != null && _route.chosen != first?.pathKey;
-    final labels = journey == null ? null : ref.watch(legLabelsProvider(journey)).value;
+    final named = journey == null ? null : ref.watch(legLabelsProvider(journey));
+    final labels = named?.value;
     // 운휴·우회 안내의 노선 이름은 입력한 날 이름이다
     final dayBook = ref.watch(nameBookOnProvider(date == null ? null : DateSpan.parse(date).hi));
     String lineNames(List<String> lines) => lines.map((line) => nameIn(dayBook.lines, line)).join(' · ');
@@ -754,7 +756,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final forks = many && current != null ? display.forksOf(current) : ForkMarks.none;
     void openForks(Set<int> others) => _openChoices(query!, expand: true, highlight: others);
     final blocked = cleared || _route.pending;
-    final canSave = journey != null && !writing && !loading && !waiting && !blocked && calls != null;
+    // 역·노선 이름이 비어 있는 동안은 무엇을 저장하는지 보이지 않아 막는다(이름을 읽지 못했으면 저장이 그 까닭을 알린다)
+    final unnamed = named != null && !named.hasValue && !named.hasError;
+    final canSave = journey != null && !writing && !loading && !waiting && !blocked && !unnamed && calls != null;
     final settled = calls == null || labels == null || waiting ? null : (
       lines: [
         for (final (i, label) in labels.indexed)
@@ -1124,8 +1128,8 @@ class _JourneyEditScreenState extends ConsumerState<JourneyEditScreen> {
     return Scaffold(
       appBar: AppBar(title: AppBarTitle(t.journey.editTitle)),
       body: switch (opened) {
-        AsyncValue(hasValue: true) => Center(child: Text(t.editRide.missing)),
-        AsyncValue(hasError: true, :final error) => Center(child: Text('$error')),
+        AsyncValue(hasValue: true) => LoadError.missing(t.editRide.missing),
+        AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(journeyEditSeedProvider(widget.journeyKey))),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );
@@ -1550,7 +1554,8 @@ class _StationPickerState extends ConsumerState<_StationPicker> {
     final t = context.t.journey;
     final tokens = context.tokens;
     final value = _text.trim();
-    final rows = value.isEmpty ? const <SearchRow>[] : ref.watch(lineSearchProvider(value)).value ?? const <SearchRow>[];
+    final found = value.isEmpty ? null : ref.watch(lineSearchProvider(value));
+    final rows = found?.value ?? const <SearchRow>[];
     final network = ref.watch(networkProvider);
     final raw = widget.date;
     final dated = raw == null ? null : network.rideDate(DateSpan.parse(raw));
@@ -1586,35 +1591,40 @@ class _StationPickerState extends ConsumerState<_StationPicker> {
       }
     }
     final stations = [...standing, ...idleRows];
-    return Dialog.fullscreen(
-      child: Scaffold(
-        appBar: AppBar(
-          title: TextField(
-            autofocus: true,
-            autocorrect: false,
-            // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
-            decoration: InputDecoration(hintText: t.stationHint, border: InputBorder.none),
-            onChanged: (value) => setState(() => _text = value),
-          ),
-        ),
-        body: ListView.builder(
-          itemCount: stations.length,
-          itemBuilder: (context, index) {
-            final station = stations[index];
-            final color = station.dim ? tokens.textClosed : null;
-            return ListTile(
-              title: Text(station.name, style: TextStyle(color: color)),
-              subtitle: LineNamesText(
-                names: station.lines,
-                tail: station.tail,
-                more: (n) => t.linesMore(n: n),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color ?? tokens.textMuted),
-              ),
-              onTap: () => Navigator.pop(context, (node: station.node, name: station.name)),
-            );
-          },
+    // Dialog.fullscreen은 키보드 높이만큼 안쪽으로 줄어 iOS 키보드의 둥근 모서리 뒤로 어두운 막이 비친다. Scaffold만 두면 바탕이 끝까지 깔린다
+    return Scaffold(
+      appBar: AppBar(
+        title: TextField(
+          autofocus: true,
+          autocorrect: false,
+          // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
+          decoration: InputDecoration(hintText: t.stationHint, border: InputBorder.none),
+          onChanged: (value) => setState(() => _text = value),
         ),
       ),
+      body: switch (found) {
+        AsyncValue(hasValue: false, hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(lineSearchProvider(value))),
+        AsyncValue(hasValue: true) when stations.isEmpty => Center(
+            child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Text(context.t.search.none, textAlign: TextAlign.center)),
+          ),
+        _ => ListView.builder(
+            itemCount: stations.length,
+            itemBuilder: (context, index) {
+              final station = stations[index];
+              final color = station.dim ? tokens.textClosed : null;
+              return ListTile(
+                title: Text(station.name, style: TextStyle(color: color)),
+                subtitle: LineNamesText(
+                  names: station.lines,
+                  tail: station.tail,
+                  more: (n) => t.linesMore(n: n),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color ?? tokens.textMuted),
+                ),
+                onTap: () => Navigator.pop(context, (node: station.node, name: station.name)),
+              );
+            },
+          ),
+      },
     );
   }
 }

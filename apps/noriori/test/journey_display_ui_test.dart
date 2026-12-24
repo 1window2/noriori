@@ -132,6 +132,7 @@ Future<void> _pump(
   bool settle = true,
   Future<Map<String, String>> Function(Iterable<String> nodes)? namesOf,
   Future<ChoicesAnswer?>? choices,
+  Future<void>? labelsReady,
   JourneyEditSeed? edit,
   List<({String node, String name})> via = const [],
   List<Override> overrides = const [],
@@ -149,9 +150,12 @@ Future<void> _pump(
       networkProvider.overrideWithValue(network),
       nameBookProvider.overrideWithValue(_book),
       todayProvider.overrideWithValue('2026-12-21'),
-      legLabelsProvider.overrideWith((ref, journey) async => [
-            for (final leg in journey.legs) (line: _book.lines[leg.lineId]!, from: _names[leg.from]!, to: _names[leg.to]!),
-          ]),
+      legLabelsProvider.overrideWith((ref, journey) async {
+        if (labelsReady != null) await labelsReady;
+        return [
+          for (final leg in journey.legs) (line: _book.lines[leg.lineId]!, from: _names[leg.from]!, to: _names[leg.to]!),
+        ];
+      }),
       boundaryLinksProvider.overrideWith((ref, key) async => (const <SelectorLink>[], const <SelectorLink>[])),
       journeyWorkerProvider.overrideWith((ref) async => null),
       journeyLinksProvider.overrideWithValue((route, carry) async => const <SelectorLink>[]),
@@ -496,6 +500,51 @@ void main() {
     expect(find.text('F station'), findsOneWidget);
     expect(find.text(_names['e']!), findsNothing);
   });
+
+  testWidgets('역·노선 이름을 읽는 동안은 저장할 수 없고, 읽으면 풀린다', (tester) async {
+    final setup = await _setup();
+    final names = Completer<void>();
+    await _pump(tester, setup, settle: false, labelsReady: names.future);
+    expect(find.byType(JourneyStationRow), findsWidgets, reason: '경로는 이미 나왔다');
+    expect(_saveButton(tester).onPressed, isNull);
+    names.complete();
+    await tester.pumpAndSettle();
+    expect(_saveButton(tester).onPressed, isNotNull);
+  });
+
+  for (final locale in AppLocale.values) {
+    for (final size in const [Size(320, 568), Size(844, 390), Size(390, 240)]) {
+      testWidgets('역 고르기: 맞는 역이 없으면 「검색 결과 없음」, 바탕은 키보드 뒤까지 깔린다 (${locale.languageCode} ${size.width.toInt()}×${size.height.toInt()})', (tester) async {
+        final setup = await _setup();
+        final answer = Completer<List<SearchRow>>();
+        await _pump(tester, setup, locale: locale, scale: maxTextScale, overrides: [
+          lineSearchProvider.overrideWith((ref, text) => answer.future),
+        ]);
+        final t = locale.buildSync();
+        await tester.tap(find.text(t.journey.viaAdd));
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = size;
+        tester.view.viewInsets = FakeViewPadding(bottom: size.height / 2);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+        final none = find.text(t.search.none);
+        expect(none, findsNothing, reason: '아직 찾지 않았다');
+        final field = find.widgetWithText(TextField, t.journey.stationHint);
+        await tester.enterText(field, 'qq');
+        await tester.pump();
+        expect(none, findsNothing, reason: '찾는 중이다');
+        answer.complete(const []);
+        await tester.pumpAndSettle();
+        expect(none, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        final page = find.ancestor(of: field, matching: find.byType(Scaffold)).first;
+        expect(tester.getRect(page), Offset.zero & size);
+        await tester.enterText(field, '');
+        await tester.pumpAndSettle();
+        expect(none, findsNothing);
+      });
+    }
+  }
 
   testWidgets('후보가 하나면 화살표·그림 입구·다른 경로 칩이 없다(처음 쓰는 사용자 단순화)', (tester) async {
     final setup = await _setup();
