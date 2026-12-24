@@ -9,6 +9,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/text_rules.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/import_controller.dart';
 
@@ -153,7 +154,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
 
   List<Widget> _lines(BuildContext context, CsvMatcher matcher, CsvRide row, String Function(String) routeName, Network network) {
     final t = context.t.importing;
-    final query = foldSearchText(_query.trim());
+    final query = _query.trim();
     final candidates = matcher.routeCandidates(row);
     final List<String> shown;
     if (query.isEmpty) {
@@ -161,7 +162,8 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
     } else {
       final hits = [
         for (final id in network.routes.keys)
-          if (foldSearchText(routeName(id)).contains(query)) id,
+          // 다른 찾기와 같이 장음 기호(Ō)·가나·대소문자를 같게 본다
+          if (matchesStationQuery(query, [routeName(id)])) id,
       ];
       // 후보가 앞이다
       shown = [...candidates.where(hits.contains), ...hits.where((id) => !candidates.contains(id))];
@@ -330,11 +332,19 @@ class _Steps extends StatelessWidget {
         children: [
           for (final (at, value) in _Step.values.indexed) ...[
             if (at > 0) Text('›', style: theme.textTheme.titleMedium),
-            TextButton(
-              onPressed: value.index < step.index ? () => onTap(value) : null,
-              child: Text(
-                labels[at],
-                style: TextStyle(fontWeight: value == step ? FontWeight.bold : FontWeight.normal),
+            // 지금 단계는 옅은 바탕의 진한 글, 지난 단계는 누를 수 있는 파란 글, 남은 단계는 흐린 글이다. 지금 단계도 누를 것은 없어
+            // 꺼진 단추지만 꺼진 색(회색)으로 두면 남은 단계와 가려지지 않는다
+            Semantics(
+              selected: value == step,
+              child: TextButton(
+                style: value == step
+                    ? TextButton.styleFrom(disabledForegroundColor: context.tokens.text, disabledBackgroundColor: context.tokens.lineRiddenSoft)
+                    : null,
+                onPressed: value.index < step.index ? () => onTap(value) : null,
+                child: Text(
+                  labels[at],
+                  style: TextStyle(fontWeight: value == step ? FontWeight.bold : FontWeight.normal),
+                ),
               ),
             ),
           ],

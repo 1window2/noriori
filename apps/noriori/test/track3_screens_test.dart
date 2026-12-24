@@ -13,6 +13,7 @@ import 'package:noriori/app/file_share.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/start_gate.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/data/controller/import_controller.dart';
 import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/features/data/ui/import_screen.dart';
@@ -366,6 +367,40 @@ void main() {
       expect(_readyOf(tester).manual, isEmpty);
       expect(_readyOf(tester).plan.rows[1].result, isA<RowMissed>());
       expect(findShown('직접 선택'), findsNothing);
+    });
+
+    testWidgets('노선 찾기는 장음 기호를 치지 않아도 찾고, 지금 단계만 바탕을 채운 진한 글이다', (tester) async {
+      _narrow(tester, width: 800, height: 2400);
+      const book = NameBook(lines: {'l': 'Tōhoku Main Line'}, routes: {}, operators: {});
+      await tester.pumpWidget(_routerApp([
+        for (final item in _importOverrides(ImportReady('a.csv', _plan()))) item,
+        nameBookProvider.overrideWithValue(book),
+      ]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('謎線 X駅 → Y駅'));
+      await tester.pumpAndSettle();
+      final t = AppLocale.ko.buildSync().importing;
+      TextButton step(String label) => tester.widget<TextButton>(find.widgetWithText(TextButton, label));
+      Color? ground(String label) => step(label).style?.backgroundColor?.resolve({WidgetState.disabled});
+      Color? ink(String label) => step(label).style?.foregroundColor?.resolve({WidgetState.disabled});
+      expect(ground(t.stepLine), AppTokens.light.lineRiddenSoft);
+      expect(ink(t.stepLine), AppTokens.light.text);
+      expect(ground(t.stepFrom), isNull);
+      // 다른 찾기와 같이 장음 기호가 있든 없든 같다
+      for (final query in const ['tohoku', 'Tōhoku']) {
+        await tester.enterText(find.byType(TextField), query);
+        await tester.pumpAndSettle();
+        expect(findWithShown(ListTile, 'Tōhoku Main Line'), findsOneWidget, reason: query);
+      }
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(findShown(t.noLines), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'tohoku');
+      await tester.pumpAndSettle();
+      await tester.tap(findWithShown(ListTile, 'Tōhoku Main Line'));
+      await tester.pumpAndSettle();
+      expect(ground('Tōhoku Main Line'), isNull, reason: '지난 단계는 고른 이름을 보이는 누를 수 있는 글이다');
+      expect(ground(t.stepFrom), AppTokens.light.lineRiddenSoft);
     });
 
     testWidgets('날짜가 있는 행도 「모든 시기 역 보기」로 그날 없던 역을 고를 수 있다', (tester) async {
