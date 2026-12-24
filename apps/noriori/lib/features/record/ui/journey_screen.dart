@@ -814,6 +814,21 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
               : _saveEdit(saveRoute!, alight, saved, stored: editStored),
           failed: context.t.session.saveFailed,
         );
+    // 경로 줄과 상세를 보인다
+    final routed = (first != null || editStored) && (journey != null || cleared);
+    final resetButton = TextButton.icon(
+      key: const ValueKey('journey-edit-reset'),
+      onPressed: _resetStored,
+      icon: const Icon(Icons.undo, size: 18),
+      label: Text(t.storedRestore),
+    );
+    // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다
+    final deleteButton = TextButton(
+      key: const ValueKey('journey-edit-delete'),
+      style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+      onPressed: writing ? null : _deleteEdit,
+      child: Text(t.editDelete),
+    );
     return PopScope(
       canPop: edit == null || !_touched,
       onPopInvokedWithResult: (didPop, _) {
@@ -910,7 +925,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     ),
                   ),
                 ),
-              if ((first != null || editStored) && (journey != null || cleared)) ...[
+              if (routed) ...[
                 // 운휴·우회 안내는 질의 단위로 한 번이다
                 if (!editStored && detour.isNotEmpty)
                   Padding(
@@ -957,12 +972,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         for (final note in editNotes)
                           Text(note, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
                         if (_touched)
-                          TextButton.icon(
-                            key: const ValueKey('journey-edit-reset'),
-                            onPressed: _resetStored,
-                            icon: const Icon(Icons.undo, size: 18),
-                            label: Text(t.storedRestore),
-                          ),
+                          resetButton,
                       ],
                     ),
                   ),
@@ -1061,21 +1071,18 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                 if (edit != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다
-                      child: TextButton(
-                        key: const ValueKey('journey-edit-delete'),
-                        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                        onPressed: writing ? null : _deleteEdit,
-                        child: Text(t.editDelete),
-                      ),
-                    ),
+                    child: Align(alignment: Alignment.centerLeft, child: deleteButton),
                   ),
               ] else if (result case final JourneyMiss miss)
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Center(child: Text(_missText(context.t, miss, lineNames), textAlign: TextAlign.center)),
+                ),
+              // 고친 역·날짜로 길이 없어도 저장된 경로로 돌아가거나 지울 수 있다
+              if (edit != null && !routed)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Wrap(spacing: 8, children: [if (_touched) resetButton, deleteButton]),
                 ),
             ],
           ),

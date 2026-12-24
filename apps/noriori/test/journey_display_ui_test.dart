@@ -1326,6 +1326,28 @@ void main() {
       }
     }
 
+    for (final locale in AppLocale.values) {
+      testWidgets('고친 역으로 길이 없어도 저장된 경로로 돌아가거나 지울 수 있다 (${locale.languageCode})', (tester) async {
+        final setup = await _setup();
+        await _pump(tester, setup, edit: seedOf(plain()), locale: locale, width: 320, height: 568, scale: maxTextScale, overrides: [
+          lineSearchProvider.overrideWith((ref, text) async => const [SearchRow(title: 'Nowhere', subtitle: '', lineId: 'l4', fromNode: 'q')]),
+        ]);
+        await tester.tap(find.text(locale.buildSync().journey.to));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'q');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nowhere'));
+        await tester.pumpAndSettle();
+        expect(find.text(locale.buildSync().journey.noStopTo), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('journey-edit-delete')), findsOneWidget);
+        await tester.tap(reset);
+        await tester.pumpAndSettle();
+        expect(find.text('Nowhere'), findsNothing);
+        expect(saveOf(tester), isNotNull);
+      });
+    }
+
     testWidgets('경계를 바꾸면 고친 것이다: 닫을 때 묻고, 「저장된 경로로」가 경계까지 되돌린다', (tester) async {
       final setup = await _setup();
       await _pump(tester, setup, edit: seedOf(plain()));
