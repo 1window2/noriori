@@ -268,6 +268,28 @@ final class NetworkReader {
             period: periodOfRow(row),
           ),
       ],
+      lineLinks: [
+        for (final row in await _rows('''
+          SELECT DISTINCT l.route_id, s.node_id AS node, l.side, l.next_stop_node AS next_stop, 0 AS reverse,
+            l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link l JOIN master.route r ON r.id = l.route_id AND r.line_id = l.other_line_id
+            JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+          WHERE l.kind IN ('branch', 'continue') AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
+          UNION
+          SELECT l.route_id, s.node_id, NULL, l.next_stop_node, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link_reverse l JOIN master.route r ON r.id = l.route_id AND r.line_id = l.other_line_id
+            JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+        '''))
+          NetLineLink(
+            routeId: row.read('route_id'),
+            node: row.read('node'),
+            side: row.readNullable('side'),
+            nextStop: row.readNullable('next_stop'),
+            reverse: row.read<int>('reverse') == 1,
+            period: periodOfRow(row),
+          ),
+      ],
       hubs: {
         for (final row in await _rows('SELECT DISTINCT node_id, hub_id FROM master.station_platform'))
           row.read<String>('node_id'): row.read<String>('hub_id'),

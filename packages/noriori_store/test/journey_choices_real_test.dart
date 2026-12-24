@@ -60,7 +60,7 @@ void main() {
         for (var i = 1; i < journey.legs.length; i++) !network.sameStation(journey.legs[i - 1].to, journey.legs[i].from),
       ].contains(true);
 
-  /// 찾기의 비용이 센 환승 수. 같은 노선의 계통 바꿈이 없는 길이면 구조 환승 수와 같아야 한다.
+  /// 찾기의 비용이 센 환승 수. 이어 달리는 같은 노선의 계통 바꿈이 없는 길이면 구조 환승 수와 같아야 한다.
   int charged(Journey journey) =>
       (journey.cost - [for (final edges in journey.edges) for (final edge in edges) network.edges[edge]!.meters].fold(0, (s, m) => s + m)) ~/ 3000;
 
@@ -83,6 +83,41 @@ void main() {
           if (journey.legs[i].lineId == journey.legs[i - 1].lineId) i,
       ].length;
       expect(charged(journey), inInclusiveRange(counted, counted + sameLine), reason: '$from→$to ${routes(journey)}');
+    }
+  }, skip: skip);
+
+  test('같은 노선의 갈래 사이를 되돌아가는 길은 환승이라 1번이 아니다', () {
+    // 노선 이름만 보면 大崎→西大井→品川→大森(10.4 km)은 東海道本線 하나다. 大崎支線과 品鶴線은 西大井에서, 品鶴線과 본선은 品川에서 서로 등진다
+    for (final (from, to, meters) in const [
+      ('n_osaki', 'n_omori_tokaido_main', 3900),
+      ('n_omori_tokaido_main', 'n_osaki', 3900),
+      ('n_meguro', 'n_kamata', 11700),
+      ('n_kamata', 'n_meguro', 11700),
+      ('n_wadamisaki', 'n_shin_nagata', 3300), // 兵庫에서 和田岬支線은 神戸 쪽으로만 이어진다
+      ('n_minami_urawa', 'n_toda_koen', 7000), // 赤羽
+      ('n_hazawa_yokohama_kokudai', 'n_odawara', 59300), // 鶴見
+    ]) {
+      final found = find(from, to);
+      expect(found.preferred!.meters, meters, reason: '$from→$to ${describe(found)}');
+      expect([for (var i = 0; i + 1 < found.preferred!.legs.length; i++) journeyTurnsAt(network, found.preferred!, i)], everyElement(isFalse));
+    }
+    // 어느 쌍의 후보에도 東海道本線의 갈래를 등지고 도는 길이 1번으로 없다
+    for (final (from, to) in const [('n_shinjuku', 'n_kamata'), ('n_kamata', 'n_shinjuku'), ('n_ebisu_tokyo_metro', 'n_takanawa_gateway')]) {
+      expect(routes(find(from, to).preferred!), isNot(contains('r_osaki_branch_line')), reason: '$from→$to');
+    }
+  }, skip: skip);
+
+  test('갈래로 곧장 이어 달리는 길은 환승이 아니고, 등지고 도는 길은 그 자리마다 환승 1번이다', () {
+    for (final (from, to, transfers) in const [
+      ('n_osaki', 'n_musashi_kosugi', 0), // 西大井
+      ('n_tokyo', 'n_nishi_oi', 0), // 品川
+      ('n_shiojiri', 'n_tatsuno_chuo_main', 0),
+      ('n_wadamisaki', 'n_kobe', 0),
+      ('n_kawasaki', 'n_hatchonawate', 1), // 尻手에서 돌아선다
+      ('n_gala_yuzawa', 'n_ishiuchi', 1), // 越後湯沢: 연결 행이 없는 갈래
+    ]) {
+      final top = first(find(from, to));
+      expect(rankingTransfers(network, top), transfers, reason: '$from→$to ${routes(top)}');
     }
   }, skip: skip);
 

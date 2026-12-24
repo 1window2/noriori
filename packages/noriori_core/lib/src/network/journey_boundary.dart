@@ -203,6 +203,66 @@ BoundaryKind judgeTrack(
   return BoundaryKind.unknown;
 }
 
+/// 같은 노선의 계통 [a]를 [before]에서 와서 [node]에서 계통 [b]로 바꿔 [after] 쪽으로 나갈 때, 이어 달리지 못하고 방향을 바꾸거나 이어지지 않는 갈래로
+/// 옮겨 타야 하는가. 노선 이름이 같다고 한 열차가 다니는 것은 아니다: 大崎支線으로 西大井에 온 열차는 武蔵小杉 쪽으로만 간다. 이 자리는 환승이다.
+///
+/// 근거는 두 계통의 연결 행([NetLineLink])이다. 행의 분기 자리와 다음 정차역이 지나는 쪽과 맞으면 이어 달리는 것이고, 맞는 행이 없거나 그 행이 진행 방향을
+/// 바꾸는 것(`reverse`)이면 갈아타야 한다. 연결 행이 하나도 없으면 두 계통이 모두 그날 거기서 끝날 때만 이어 달린다: 선로를 옮긴 자리(中央本線 田立)는
+/// 본선이 끊긴 곳에서 옛 선로가 이어받고, 어느 한쪽이 지나가면 갈래다(越後湯沢 ガーラ湯沢支線). 방향을 바꿔 이어 다니는 열차는 운행 계통 표가 따로 말한다
+/// (부르는 쪽이 먼저 본다).
+bool turnsOnLine(Network net, {required String a, required String before, required String node, required String b, required String after, required DateSpan? day}) {
+  final (:up, :down) = _waysAt(net, a: a, before: before, x: node, b: b, y: node, after: after, day: day);
+  final leaving = up == null ? null : (up ? 'down' : 'up');
+  final entering = down == null ? null : (down ? 'up' : 'down');
+  late final ahead = _beyond(net, b, node, after);
+  late final behind = _beyond(net, a, node, before);
+  var known = false;
+  var joined = false;
+  for (final (route, side, reach) in [(a, leaving, () => ahead), (b, entering, () => behind)]) {
+    for (final link in net.lineLinksAt(route, node)) {
+      if (!_possible(day, link.period)) continue;
+      known = true;
+      if (link.side != null && side != null && link.side != side) continue;
+      if (link.nextStop != null && !reach().contains(link.nextStop)) continue;
+      if (link.reverse) return true;
+      joined = true;
+    }
+  }
+  return known ? !joined : _passes(net, a, node, before, day) || _passes(net, b, node, after, day);
+}
+
+/// 계통 [route]가 그날 [node]에서 [neighbour] 말고 다른 쪽으로도 이어지는가.
+bool _passes(Network net, String route, String node, String neighbour, DateSpan? day) => net.hops(route).any((hop) =>
+    (hop.a == node || hop.b == node) &&
+    hop.a != neighbour &&
+    hop.b != neighbour &&
+    net.edgeOwned(route, hop.edge, day, passSuspended: true).ridable);
+
+/// 계통 [route]에서 [node]를 떠나 [next] 쪽으로 가면 닿는 노드. 기간은 보지 않는다.
+Set<String> _beyond(Network net, String route, String node, String next) {
+  final seen = {next};
+  final queue = [next];
+  for (var at = 0; at < queue.length; at++) {
+    for (final hop in net.hops(route)) {
+      final other = hop.a == queue[at] ? hop.b : (hop.b == queue[at] ? hop.a : null);
+      if (other != null && other != node && seen.add(other)) queue.add(other);
+    }
+  }
+  return seen;
+}
+
+/// 경로 [journey]의 경계 [index]에서 같은 노선의 계통이 바뀌는데 이어 달리지 못하는가([turnsOnLine]). 운행 계통 표가 두 구간을 한 열차로 적으면 아니다.
+bool journeyTurnsAt(Network net, Journey journey, int index) {
+  final a = journey.legs[index];
+  final b = journey.legs[index + 1];
+  if (a.lineId != b.lineId || a.routeId == b.routeId || a.to != b.from) return false;
+  if (journey.viaAt(index) != null || journey.seamAt(index) != null) return false;
+  final before = _path(net, a, journey.day);
+  final after = _path(net, b, journey.day);
+  return turnsOnLine(net, a: a.routeId, before: before[before.length - 2], node: a.to, b: b.routeId, after: after[1], day: journey.day) &&
+      _inService(net, a, b, journey.day) != Sure.yes;
+}
+
 /// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 본다. 그날 다녔는지 확실한 계통이 있으면 확실, 범위 날짜에 걸친 판뿐이면 아마다.
 /// 구간이 계통의 부분이 놓인 쪽([serviceSide])에서 들어오고 나가야 한다.
 Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
@@ -290,14 +350,19 @@ final _paths = Expando<({Network net, DateSpan? day, List<String> nodes})>('leg 
 ///
 /// 고리 계통(같은 노드가 두 번 나옴, 닫힌 고리의 이음매)에서는 경계 노드의 순번이 둘이다. 바로 앞·뒤 이웃 노드의
 /// 순번에 가까운 쪽을 경계 순번으로 고른다. 첫 행만 읽으면 방향이 뒤집힌다.
-({bool? up, bool? down}) _ups(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day, List<String> pathA, List<String> pathB) {
-  final sx = net.seqAt(a.routeId, a.to, day, near: net.seqAt(a.routeId, pathA[pathA.length - 2], day));
-  final sy = net.seqAt(b.routeId, b.from, day, near: net.seqAt(b.routeId, pathB[1], day));
-  final before = sx == null ? null : net.seqAt(a.routeId, pathA[pathA.length - 2], day, near: sx);
-  final after = sy == null ? null : net.seqAt(b.routeId, pathB[1], day, near: sy);
+({bool? up, bool? down}) _ups(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day, List<String> pathA, List<String> pathB) =>
+    _waysAt(net, a: a.routeId, before: pathA[pathA.length - 2], x: a.to, b: b.routeId, y: b.from, after: pathB[1], day: day);
+
+/// [_ups]를 경계의 이웃 노드만으로 본 것: 계통 [a]가 [before]에서 [x]로 들어오고 계통 [b]가 [y]에서 [after]로 떠난다.
+({bool? up, bool? down}) _waysAt(Network net,
+    {required String a, required String before, required String x, required String b, required String y, required String after, required DateSpan? day}) {
+  final sx = net.seqAt(a, x, day, near: net.seqAt(a, before, day));
+  final sy = net.seqAt(b, y, day, near: net.seqAt(b, after, day));
+  final from = sx == null ? null : net.seqAt(a, before, day, near: sx);
+  final to = sy == null ? null : net.seqAt(b, after, day, near: sy);
   return (
-    up: sx == null || before == null ? null : before < sx,
-    down: sy == null || after == null ? null : after > sy,
+    up: sx == null || from == null ? null : from < sx,
+    down: sy == null || to == null ? null : to > sy,
   );
 }
 

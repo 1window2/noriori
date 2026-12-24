@@ -298,6 +298,7 @@ final class NetworkData {
     this.redirects = const [],
     this.walks = const [],
     this.trackLinks = const [],
+    this.lineLinks = const [],
     this.hubs = const {},
     this.floorDate = defaultFloorDate,
     this.asOf,
@@ -375,6 +376,10 @@ final class NetworkData {
   /// 두 노선의 선로가 한 역에서 이어지는 기간(`route_link` continue, `route_link_reverse`). 新幹線의 직통([shinkansenJoinsOn])을 본다.
   final List<NetTrackLink> trackLinks;
 
+  /// 같은 노선의 두 계통이 한 역에서 이어지는 기간과 쪽(`route_link` branch·continue, `route_link_reverse`). 계통이 바뀌는 자리에서 방향을
+  /// 바꾸는지([turnsOnLine]) 본다.
+  final List<NetLineLink> lineLinks;
+
   /// 노드 → 지도에서 그 노드를 작은 노드로 두는 환승역(`station_platform`). 배치가 없는 노드는 없다.
   final Map<String, String> hubs;
 }
@@ -388,6 +393,24 @@ final class NetTrackLink {
   final String otherLine;
 
   /// 이어지지만 그 역에서 진행 방향을 바꾼다(`route_link_reverse`). 같은 연결의 continue 행에 덧붙는 행이다.
+  final bool reverse;
+  final NetPeriod period;
+}
+
+/// 같은 노선 안의 선로 연결 한 행: [routeId]의 [node]에서 같은 노선의 다른 계통으로 이어진다.
+final class NetLineLink {
+  const NetLineLink({required this.routeId, required this.node, this.side, this.nextStop, this.reverse = false, required this.period});
+
+  final String routeId;
+  final String node;
+
+  /// 그 계통에서 분기가 놓인 쪽(`up`·`down`, 순번이 커지는 쪽이 `down`). 계통의 끝에서 이어지면 null이다.
+  final String? side;
+
+  /// 상대 계통으로 들어가 처음 서는 역.
+  final String? nextStop;
+
+  /// 이어지지만 그 역에서 진행 방향을 바꾼다(`route_link_reverse`). 같은 연결의 행에 덧붙는 행이다.
   final bool reverse;
   final NetPeriod period;
 }

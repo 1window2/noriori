@@ -352,6 +352,20 @@ void main() {
     });
   }
 
+  testWidgets('같은 노선이라도 방향을 바꾸는 역에서는 표시 구간을 나누고 환승으로 센다: 川崎→八丁畷의 尻手', (tester) async {
+    final display = (await tester.runAsync(() => _packDisplays(const [('n_kawasaki', 'n_hatchonawate'), ('n_osaki', 'n_musashi_kosugi')])))!;
+    final turned = display.first.choices.first;
+    expect([for (final leg in turned.journey.legs) leg.lineId], ['l_nambu_line', 'l_nambu_line']);
+    expect(turned.segments, hasLength(2));
+    expect(turned.stops.single.node, 'n_shitte');
+    expect(turned.stops.single.mark, isIn([StopMark.alight, StopMark.through]));
+    expect(shownTransfersOf(turned.segments, [for (final call in turned.calls) call.defaultAlighted]), 1);
+    // 이어 달리는 자리(西大井)는 나누지 않는다
+    final straight = display.last.choices.first;
+    expect([for (final leg in straight.journey.legs) leg.routeId], ['r_osaki_branch_line', 'r_tokaido_main_line_shinagawa_tsurumi']);
+    expect(straight.segments, hasLength(1));
+  });
+
   testWidgets('흐린 노드는 테두리·글자만 흐리고 바탕은 불투명한 시트 바탕색이다', (tester) async {
     final display = (await tester.runAsync(_display))!;
     final current = await _pump(tester, display, Brightness.light);
@@ -624,7 +638,7 @@ void main() {
     final displays = (await tester.runAsync(() => _packDisplays(language: 'ja', const [
           ('n_tokyo', 'n_tsurumi'), // 品鶴線 쪽
           ('n_osaka', 'n_shin_osaka'), // 사이에 역이 없는 梅田貨物線
-          ('n_edogawa', 'n_kagohara'), // 尾久·埼京線 쪽
+          ('n_akabane', 'n_keisei_sekiya'), // 尾久 쪽
           ('n_ikebukuro', 'n_shinagawa'), // 고리의 두 방향(山手線)
           ('n_yokohama', 'n_omiya'), // 갈리는 후보뿐이면 붙이지 않는다
         ])))!;

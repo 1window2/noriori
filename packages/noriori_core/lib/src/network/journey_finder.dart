@@ -608,6 +608,10 @@ final class _Seat {
   /// 자리([shinkansenJoinsOn])도 같은 이음이다. 두 노선이 모두 거기서 끝나므로 쪽을 볼 것이 없다.
   final joins = <String, Set<_Hop>>{};
 
+  /// 같은 노선의 다른 계통으로 이어 달리는 자리: 타고 온 이웃 노드 → 방향을 바꾸지 않고 나가는 저 계통의 칸([turnsOnLine]의 반대). G로 찾을 때만
+  /// 환승 무게가 없다.
+  final sameLine = <String, List<_Hop>>{};
+
   /// 그날 정차 판정의 답([_Rules]). 그날 망의 것이라 찾기끼리 나눠 쓴다.
   bool? stands;
   bool? idle;
@@ -842,6 +846,7 @@ _Graph _build(Network network, DateSpan? day) {
   for (final (i, seat) in graph.seats.indexed) {
     seat.index = i;
   }
+  _addLineJoins(network, day, graph);
   _addServiceJoins(network, day, graph);
   _addShinkansenJoins(network, day, graph);
   for (final seat in graph.seats) {
@@ -868,6 +873,31 @@ _Graph _build(Network network, DateSpan? day) {
   return graph;
 }
 
+/// 같은 노선의 두 계통이 만나는 노드에서 이어 달리는 칸([_Seat.sameLine])을 단다.
+void _addLineJoins(Network network, DateSpan? day, _Graph graph) {
+  for (final place in graph.places.values) {
+    if (place.boards.length < 2) continue;
+    for (final from in place.boards) {
+      final line = network.routes[from.routeId]!.lineId;
+      for (final onto in place.boards) {
+        if (identical(onto, from) || network.routes[onto.routeId]!.lineId != line) continue;
+        for (final before in _around(network, from)) {
+          for (final hop in onto.hops) {
+            if (turnsOnLine(network, a: from.routeId, before: before, node: place.node, b: onto.routeId, after: hop.to.node, day: day)) continue;
+            (from.sameLine[before] ??= []).add(hop);
+          }
+        }
+      }
+    }
+  }
+}
+
+/// 계통에서 [seat]의 이웃 노드.
+Set<String> _around(Network network, _Seat seat) => {
+      for (final hop in network.hops(seat.routeId))
+        if (hop.a == seat.node) hop.b else if (hop.b == seat.node) hop.a,
+    };
+
 /// 그날 운행계통 이음([_Seat.joins])을 단다. 그날 다녔는지 확실한 것만 센다(범위 날짜에 걸친 판은 후보 차례를 바꾸지 않는다). 모든 날의
 /// 망(null)이면 확실히 다닌 날이 있는 판이다.
 void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
@@ -875,10 +905,6 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
   Set<String>? sideOf(NetServicePart part) =>
       sides.putIfAbsent((part.routeId, part.from, part.to), () => serviceSide(network, part, day));
   bool runs(NetServicePart part, String node) => sideOf(part)?.contains(node) ?? true;
-  Iterable<String> around(_Seat seat) => [
-        for (final hop in network.hops(seat.routeId))
-          if (hop.a == seat.node) hop.b else if (hop.b == seat.node) hop.a,
-      ];
   for (final service in network.data.services) {
     final joins = <(_Seat, String, _Hop), List<NetPeriod>>{};
     for (final edition in service.editions) {
@@ -893,7 +919,7 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
         if (a == null || b == null) continue;
         for (final (from, part, onto, next) in [(a, p, b, q), (b, q, a, p)]) {
           final hops = [for (final hop in onto.hops) if (runs(next, hop.to.node)) hop];
-          for (final node in around(from).where((node) => runs(part, node))) {
+          for (final node in _around(network, from).where((node) => runs(part, node))) {
             for (final hop in hops) {
               (joins[(from, node, hop)] ??= []).add(edition.period);
             }
@@ -1071,7 +1097,7 @@ enum _CostKind {
   /// 新幹線 줄기 뿌리: 新幹線 칸 무게 0, 동률은 실제 거리. 라벨마다 `C_alt`를 들고 상한을 넘으면 버린다.
   trunk,
 
-  /// G([estimatedMinutes])가 가장 작은 길: G를 재래선 거리로 바꾼 무게다. 같은 노선의 계통 바꿈, 서지 않는 자리, 운행계통 이음은 환승이 아니다.
+  /// G([estimatedMinutes])가 가장 작은 길: G를 재래선 거리로 바꾼 무게다. 같은 노선의 계통을 이어 달리는 것, 서지 않는 자리, 운행계통 이음은 환승이 아니다.
   /// [_Ask.within]이 있으면 그 안에서, 구조 환승 수마다 따로 찾는다. 빠르지만 환승이 많은 길이 다른 길을 가리지 않는다.
   timed,
 }
@@ -1176,12 +1202,13 @@ _Found? _search(
   final kind = ask.kind;
   final timed = kind == _CostKind.timed;
   final change = timed ? _timedTransferMeters : _transferMeters;
-  // 같은 노드에서 같은 노선의 다른 계통으로 바꾸거나 서지 않고 지나가는 것(통과 고정)은 구조 환승이 아니다([rankingTransfers]). 날짜 모름이면
-  // 경계 판정([judgeBoundaryEarly])처럼 어느 날에도 서지 않은 자리만 통과로 본다
+  // 같은 노드에서 서지 않고 다른 노선으로 지나가는 것(통과 고정)은 구조 환승이 아니다([rankingTransfers]). 날짜 모름이면 경계 판정([judgeBoundaryEarly])처럼
+  // 어느 날에도 서지 않은 자리만 통과로 본다. 같은 노선의 다른 계통은 나가는 쪽까지 보아야 하므로 아래에서 다음 칸과 함께 탄다([_Seat.sameLine])
   bool passes(_Seat seat) => dated ? !rules.stands(seat) : !network.stopsOn(seat.routeId, seat.node, null);
   bool seated(_Seat before, _Seat onto) =>
       identical(before.place, onto.place) &&
-      (network.routes[before.routeId]!.lineId == network.routes[onto.routeId]!.lineId || passes(before) || passes(onto));
+      network.routes[before.routeId]!.lineId != network.routes[onto.routeId]!.lineId &&
+      (passes(before) || passes(onto));
   int changing(_Seat before, _Seat onto) => timed && seated(before, onto) ? 0 : change;
   final within = timed ? ask.within : null;
   final banned = ask.banned;
@@ -1333,21 +1360,33 @@ _Found? _search(
       );
     }
     final changed = up(step.layer, place, changing: true);
-    // 운행계통 이음과 新幹線의 이음: 그 열차가 온 쪽에서 왔고 가는 쪽으로 나갈 때만이라, 이음매처럼 뒤 칸까지 함께 탄다. 환승 무게가
-    // 없다
-    for (final hop in seat.joins[came!.seat.node] ?? const <_Hop>{}) {
-      if (!usable(hop.suspended) || blocked(hop.edge, hop.to)) continue;
-      if (only != null && !only.contains(_onlyKey(hop.edge, hop.to.routeId))) continue;
+    // 앞 계통에서 뒤 계통의 칸 [hop]까지 이어 달린다
+    void runOn(_Hop hop, {required bool counted}) {
+      if (!usable(hop.suspended) || blocked(hop.edge, hop.to)) return;
+      if (only != null && !only.contains(_onlyKey(hop.edge, hop.to.routeId))) return;
       final onto = graph.seatAt(place.node, hop.to.routeId);
-      if (onto == null || !rules.canChange(seat, onto)) continue;
+      if (onto == null || !rules.canChange(seat, onto)) return;
+      final rode = ride(hop.to, hop.meters, hop.stale, hop.shink);
       go(
         hop.to,
-        ride(hop.to, hop.meters, hop.stale, hop.shink),
+        counted ? (weighted: rode.weighted, real: rode.real, stale: rode.stale, shink: rode.shink, alt: rode.alt + _transferMeters) : rode,
         hop.suspended,
         up(changed, hop.to.place, changing: false),
         onto: changed,
         edge: hop.edge,
       );
+    }
+
+    // 운행계통 이음과 新幹線의 이음: 그 열차가 온 쪽에서 왔고 가는 쪽으로 나갈 때만이라, 이음매처럼 뒤 칸까지 함께 탄다. 환승 무게가
+    // 없다
+    for (final hop in seat.joins[came!.seat.node] ?? const <_Hop>{}) {
+      runOn(hop, counted: false);
+    }
+    // 같은 노선의 계통 바꿈: 방향을 바꾸지 않고 나갈 때만 G의 환승이 아니다. 다른 후보를 넓혀 찾는 비용(`C_alt`)은 늘 갈아타기로 친다
+    if (timed) {
+      for (final hop in seat.sameLine[came.seat.node] ?? const <_Hop>[]) {
+        runOn(hop, counted: true);
+      }
     }
     // 경유역에서 「여기서 환승」이면 같은 계통을 그 역에서 다시 탈 수 있다(途中下車). 경유 노드에서만이고,
     // 한 방향 정차가 그 방향 승하차를 막지 않아야 한다(V 판정의 통과 고정과 같은 규칙, 설계 §10-2)

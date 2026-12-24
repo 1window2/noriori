@@ -127,7 +127,8 @@ final class DisplaySegment {
 int shownTransfersOf(List<DisplaySegment> segments, List<bool> alight) =>
     segments.take(segments.length - 1).where((s) => s.last < alight.length && alight[s.last]).length;
 
-/// 표시 구간으로 묶는다. 계통이 정해진 구간은 같은 run끼리, 법적 노선 구간은 같은 노선을 이어 탄 것끼리 묶는다.
+/// 표시 구간으로 묶는다. 계통이 정해진 구간은 같은 run끼리, 법적 노선 구간은 같은 노선을 이어 탄 것끼리 묶는다. 같은 노선이라도 방향을 바꾸는 자리
+/// ([journeyTurnsAt])는 갈아타는 역이라 나눈다. 합치면 되돌아가는 길이 「노선 1 · 환승 없음」으로 보인다.
 List<DisplaySegment> displaySegments(
   Network network,
   Journey journey,
@@ -143,7 +144,7 @@ List<DisplaySegment> displaySegments(
     final a = marks[b];
     final c = marks[b + 1];
     if (a.serviceId != null || c.serviceId != null) return a.serviceId != null && a.serviceId == c.serviceId && a.run == c.run;
-    return legs[b].lineId == legs[b + 1].lineId && legs[b].to == legs[b + 1].from;
+    return legs[b].lineId == legs[b + 1].lineId && legs[b].to == legs[b + 1].from && !journeyTurnsAt(network, journey, b);
   }
 
   final out = <DisplaySegment>[];

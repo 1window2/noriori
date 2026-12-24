@@ -396,6 +396,17 @@ final class Network {
   List<RouteHop> hops(String routeId) => _routeHops[routeId] ?? const [];
   List<NetStop> stops(String routeId) => _stops[routeId] ?? const [];
 
+  late final Map<(String, String), List<NetLineLink>> _lineLinks = () {
+    final out = <(String, String), List<NetLineLink>>{};
+    for (final link in data.lineLinks) {
+      (out[(link.routeId, link.node)] ??= []).add(link);
+    }
+    return out;
+  }();
+
+  /// [routeId]의 [node]에서 같은 노선의 다른 계통으로 이어지는 연결.
+  List<NetLineLink> lineLinksAt(String routeId, String node) => _lineLinks[(routeId, node)] ?? const [];
+
   List<String> routesOfLine(String lineId) => _lineRoutes[lineId] ?? const [];
 
   /// 노선의 계통을 본선부터 늘어놓는다. 노선도와 가로 띠가 이 순서로 잇는다.

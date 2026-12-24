@@ -936,7 +936,7 @@ String? _forkNode(Network network, Journey a, Journey b) {
   return pool.isEmpty ? null : pool[pool.length ~/ 2];
 }
 
-/// 순위에 쓰는 환승 수 T (설계 §1.5의 구조 환승): 경계 가운데 같은 노선 계통 바꿈(같은 노드)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
+/// 순위에 쓰는 환승 수 T (설계 §1.5의 구조 환승): 경계 가운데 같은 노선의 계통을 이어 달림([journeyTurnsAt]이 아님)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
 /// 아닌 것의 수. 두 新幹線이 한 줄로 이어지는 자리([shinkansenJoinsOn])도 아니다. 앉은 채 지나는 경계는 세지 않는다. 후보 생성·거르기·차례에만 쓰고 화면에 내지 않는다: 화면의 「환승 n회」는
 /// 「내려서 환승함」이 켜진 경계 수라 이 수와 다를 수 있다.
 int rankingTransfers(Network network, Journey journey) {
@@ -946,7 +946,10 @@ int rankingTransfers(Network network, Journey journey) {
     final a = journey.legs[i];
     final b = journey.legs[i + 1];
     if (journey.viaAt(i) != null || journey.seamAt(i) != null) continue;
-    if (a.to == b.from && a.lineId == b.lineId) continue;
+    if (a.to == b.from && a.lineId == b.lineId) {
+      if (journeyTurnsAt(network, journey, i)) count++;
+      continue;
+    }
     final early = judgeBoundaryEarly(network, a, b, day: journey.day, dated: journey.dated);
     if (early != null && early.kind != BoundaryKind.walk) continue;
     if (a.to == b.from && shinkansenJoinsOn(network, journey.day).contains((node: a.to, from: a.lineId, to: b.lineId))) continue;
