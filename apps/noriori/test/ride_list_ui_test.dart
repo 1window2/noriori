@@ -1106,6 +1106,40 @@ void main() {
       }
     }
 
+    testWidgets('예정 묶음은 머리도 하위도 끝 점이 점선 색의 빈 점이다', (tester) async {
+      final future = [part('j1', 0, 'A', '가', '나', date: '2024-06-01'), part('j2', 1, 'B', '나', '다', date: '2024-06-01')];
+      for (final (today, planned) in [('2024-05-20', true), ('2024-06-02', false)]) {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, _listHome(), overrides: [..._rides(future), todayProvider.overrideWithValue(today)]);
+        await tester.tap(head());
+        await tester.pumpAndSettle();
+        final tokens = tester.element(head()).tokens;
+        final dots = tester.widgetList<EndDot>(find.byType(EndDot)).toList();
+        expect(dots, hasLength(6));
+        for (final dot in dots) {
+          expect(dot.filled, !planned, reason: today);
+          expect(dot.color, planned ? tokens.linePlannedJr : tokens.lineRiddenJr, reason: today);
+        }
+      }
+    });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('묶음 머리의 거리·날짜·상태는 두 줄을 넘어도 잘리지 않는다 (${locale.languageCode})', (tester) async {
+        final t = locale.buildSync().record;
+        // 날짜가 달라 범위로 적고, 「나」와 「다」가 이어지지 않아 확인이 필요하다
+        await _pump(tester, _listHome(), overrides: _rides([
+          part('j1', 0, 'First Line', '가', '나', date: '2024-05-31'),
+          part('j2', 1, 'Third Line', '다', '라', date: '2025-06-01'),
+        ]), locale: locale, width: 320, scale: maxTextScale);
+        expect(tester.takeException(), isNull);
+        final fixed = [
+          for (final e in find.descendant(of: head(), matching: find.byType(RichText)).evaluate()) e.renderObject! as RenderParagraph,
+        ].singleWhere((p) => p.text.toPlainText().contains('km'));
+        expect(fixed.text.toPlainText(), endsWith(t.journeyCheck));
+        expect(fixed.didExceedMaxLines, isFalse);
+      });
+    }
+
     testWidgets('하위 줄도 넘칠 때만 거리를 다음 줄로 내린다', (tester) async {
       await _pump(tester, _listHome(), overrides: _rides(bundle), width: 240, scale: maxTextScale);
       await tester.tap(head());

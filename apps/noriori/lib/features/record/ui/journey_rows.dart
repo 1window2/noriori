@@ -674,7 +674,7 @@ class JourneyLinesLine extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             names(box.maxWidth),
-            Text(fixed, style: fixedStyle, maxLines: 2),
+            Text(fixed, style: fixedStyle),
           ],
         );
       });
@@ -719,11 +719,9 @@ class JourneyChildRow extends ConsumerWidget {
     final last = index == journey.members.length - 1;
     final raw = ride.shownDate;
     final day = raw == null ? null : DateSpan.parse(raw);
-    Color? toneColor(String? lineId) => switch (lineEndTone(network, lineId, date: day)) {
-          RailTone.jr => tokens.lineRiddenJr,
-          RailTone.other => tokens.lineRiddenOther,
-          null => null,
-        };
+    // 「예정 · D-n」은 머리가 말한다. 끝 점은 머리·일반 줄처럼 점선 색의 빈 점이다 (DESIGN §5.5)
+    final planned = isPlannedInput(ride.dateInput, ref.watch(todayProvider));
+    Color? tone(String? lineId) => _toneColor(context, network, lineId, day, planned: planned);
     // 날짜는 묶음 날짜와 다를 때만(옛 자료·날짜를 따로 고친 기록)
     final otherDay = !journey.sameDate && raw != journey.dateFrom ? (raw == null ? t.dateUnknown : dateText(context.t, raw)) : null;
     final line = rideLineText(context, ride);
@@ -787,8 +785,8 @@ class JourneyChildRow extends ConsumerWidget {
                         spacing: 2,
                         children: [
                           _EndsLine(
-                            from: (name: ride.fromLabel, filled: ride.fromShownAlighted, color: toneColor(ride.lineId)),
-                            to: (name: ride.toLabel, filled: ride.toShownAlighted, color: toneColor(ride.toLineId ?? ride.lineId)),
+                            from: (name: ride.fromLabel, filled: !planned && ride.fromShownAlighted, color: tone(ride.lineId)),
+                            to: (name: ride.toLabel, filled: !planned && ride.toShownAlighted, color: tone(ride.toLineId ?? ride.lineId)),
                             style: text.titleSmall,
                           ),
                           _RideMeta(line: line, rest: rest, otherDay: otherDay),
