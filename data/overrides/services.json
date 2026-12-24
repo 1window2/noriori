@@ -35810,7 +35810,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2001-11-11..2004-06-19]",
+    "from": "[..2004-06-19]",
     "to": "2014-10-01",
     "parts": [
      [
@@ -35838,12 +35838,11 @@
       "r_agatsuma_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 高崎·高崎問屋町·新前橋·渋川을 넣음. 법적 吾妻線은 渋川–大前, 渋川 시종착 열차 없음(전 열차가 上越線 新前橋·高崎까지). 2004-06-19 보관된 공식 시각표 高崎駅 목록에 「吾妻線 長野原草津口・大前方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 2014-10-01 새 선으로 옮기기 전 岩島–長野原草津口은 옛 선로. 앞 끝은 노선 목록이 「吾妻線 運行区間 渋川～大前」로 정식 노선만 싣던 마지막 보관본(2001-11-10)의 다음 날.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 高崎·高崎問屋町·新前橋·渋川을 넣음. 법적 吾妻線은 渋川–大前, 渋川 시종착 열차 없음(전 열차가 上越線 新前橋·高崎까지). 2004-06-19 보관된 공식 시각표 高崎駅 목록에 「吾妻線 長野原草津口・大前方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 2014-10-01 새 선으로 옮기기 전 岩島–長野原草津口은 옛 선로.",
     "src": [
      "https://web.archive.org/web/20260716201649/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=1=1=%E5%90%BE%E5%A6%BB%E7%B7%9A&SearchCategoryCd=7",
      "https://ja.wikipedia.org/w/index.php?title=吾妻線&oldid=112165351",
-     "https://web.archive.org/web/20040619014646/http://www.jreast-timetable.jp:80/timetable/list0934.html",
-     "https://web.archive.org/web/20011110011547/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=1&EnsenKu=1"
+     "https://web.archive.org/web/20040619014646/http://www.jreast-timetable.jp:80/timetable/list0934.html"
     ]
    },
    {
@@ -36324,7 +36323,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2001-07-11..2004-05-05]",
+    "from": "[..2004-05-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -36340,12 +36339,11 @@
       "r_shinetsu_main_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 今井·川中島·長野을 넣음. 篠ノ井 시종착 열차 없음. 법적 끝은 篠ノ井. 2004-05-05 보관된 공식 시각표 長野駅 목록에 「信越本線・篠ノ井線 篠ノ井方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 앞 끝은 노선 목록이 「篠ノ井線 篠ノ井～塩尻」로 정식 노선만 싣던 마지막 보관본(2001-07-10)의 다음 날.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 今井·川中島·長野을 넣음. 篠ノ井 시종착 열차 없음. 법적 끝은 篠ノ井. 2004-05-05 보관된 공식 시각표 長野駅 목록에 「信越本線・篠ノ井線 篠ノ井方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260511094147/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=31=1=%E7%AF%A0%E3%83%8E%E4%BA%95%E7%B7%9A&SearchCategoryCd=1",
      "https://ja.wikipedia.org/w/index.php?title=篠ノ井線&oldid=111744851",
-     "https://web.archive.org/web/20040505212605/http://www.jreast-timetable.jp:80/timetable/list1105.html",
-     "https://web.archive.org/web/20010710161229/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=31&EnsenKu=1"
+     "https://web.archive.org/web/20040505212605/http://www.jreast-timetable.jp:80/timetable/list1105.html"
     ]
    }
   ],
@@ -36580,7 +36578,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2000-11-01..2004-06-25]",
+    "from": "[..2004-06-25]",
     "to": "2026-01-16",
     "parts": [
      [
@@ -36596,14 +36594,13 @@
       "r_uetsu_main_line"
      ]
     ],
-    "why": "공식 南東北路線図가 陸羽西線 색 띠를 酒田까지 그리고 공식 목록에도 酒田. 법적 끝은 余目. 2004-06-25 보관된 공식 시각표 酒田駅 목록에 「陸羽西線 新庄方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 2022-05-14부터 新庄酒田道路 터널 공사로 전 구간 운휴(陸羽西線 문서 歴史. 운휴는 선로의 기간이 가짐). 끝 2026-01-16: 다시 다니면서 羽前前波와 高屋를 지나치게 되어 판을 나눔. 근거 수준 medium. 앞 끝은 노선 목록이 「陸羽西線 新庄～余目」로 정식 노선만 싣던 마지막 보관본(2000-10-31)의 다음 날.",
+    "why": "공식 南東北路線図가 陸羽西線 색 띠를 酒田까지 그리고 공식 목록에도 酒田. 법적 끝은 余目. 2004-06-25 보관된 공식 시각표 酒田駅 목록에 「陸羽西線 新庄方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 2022-05-14부터 新庄酒田道路 터널 공사로 전 구간 운휴(陸羽西線 문서 歴史. 운휴는 선로의 기간이 가짐). 끝 2026-01-16: 다시 다니면서 羽前前波와 高屋를 지나치게 되어 판을 나눔. 근거 수준 medium.",
     "src": [
      "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf",
      "https://web.archive.org/web/20260716203027/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=70=1=%E9%99%B8%E7%BE%BD%E8%A5%BF%E7%B7%9A&SearchCategoryCd=7",
      "https://ja.wikipedia.org/w/index.php?title=陸羽西線&oldid=111838687",
      "https://web.archive.org/web/20040625095059/http://www.jreast-timetable.jp:80/timetable/list0728.html",
-     "https://news.railway-pressnet.com/archives/81076",
-     "https://web.archive.org/web/20001031060311/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=70&EnsenKu=1"
+     "https://news.railway-pressnet.com/archives/81076"
     ]
    },
    {
@@ -40006,7 +40003,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2002-03-01..2004-05-05]",
+    "from": "[..2004-05-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -40022,12 +40019,11 @@
       "r_yokohama_line"
      ]
     ],
-    "why": "JR東日本 역 시각표 横浜駅 목록에 「横浜線」이 있음. 열차 일부가 根岸線 桜木町까지 가지만 桜木町駅 목록은 「京浜東北線・根岸線」뿐이라 끝은 横浜. 법적 기점은 東神奈川. 2004-05-05 보관된 공식 시각표 横浜駅 목록에 「横浜線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 앞 끝은 노선 목록이 「横浜線 東神奈川～八王子」로 정식 노선만 싣던 마지막 보관본(2002-02-28)의 다음 날.",
+    "why": "JR東日本 역 시각표 横浜駅 목록에 「横浜線」이 있음. 열차 일부가 根岸線 桜木町까지 가지만 桜木町駅 목록은 「京浜東北線・根岸線」뿐이라 끝은 横浜. 법적 기점은 東神奈川. 2004-05-05 보관된 공식 시각표 横浜駅 목록에 「横浜線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://timetables.jreast.co.jp/timetable/list1638.html",
      "https://web.archive.org/web/20040505212749/http://www.jreast-timetable.jp/timetable/list1638.html",
-     "https://ja.wikipedia.org/w/index.php?title=横浜線&oldid=111730805",
-     "https://web.archive.org/web/20020228181002/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=68&EnsenKu=1"
+     "https://ja.wikipedia.org/w/index.php?title=横浜線&oldid=111730805"
     ]
    }
   ],
@@ -40109,7 +40105,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2001-11-11..2004-04-21]",
+    "from": "[..2004-04-21]",
     "to": "ongoing",
     "parts": [
      [
@@ -40131,13 +40127,12 @@
       "r_keiyo_line"
      ]
     ],
-    "why": "JR東日本 노선 목록이 이 노선에 京葉線의 市川塩浜–東京까지 넣고, 두 갈래(東京, 海浜幕張)라 계통도 둘. 열차가 京葉線으로 이어 다님. 법적 끝은 西船橋. 2004-04-21 보관된 공식 시각표 東京駅 목록에 「京葉線・武蔵野線 海浜幕張・蘇我・府中本町方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 앞 끝은 노선 목록이 「武蔵野線 府中本町～南船橋 駅数25」로 東京 쪽을 싣지 않던 마지막 보관본(2001-11-10)의 다음 날.",
+    "why": "JR東日本 노선 목록이 이 노선에 京葉線의 市川塩浜–東京까지 넣고, 두 갈래(東京, 海浜幕張)라 계통도 둘. 열차가 京葉線으로 이어 다님. 법적 끝은 西船橋. 2004-04-21 보관된 공식 시각표 東京駅 목록에 「京葉線・武蔵野線 海浜幕張・蘇我・府中本町方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260721050318/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=63=1=%E6%AD%A6%E8%94%B5%E9%87%8E%E7%B7%9A&SearchCategoryCd=4",
      "https://timetables.jreast.co.jp/timetable/list1039.html",
      "https://web.archive.org/web/20040421032617/http://www.jreast-timetable.jp/timetable/list1039.html",
-     "https://ja.wikipedia.org/w/index.php?title=武蔵野線&oldid=111740883",
-     "https://web.archive.org/web/20011110012001/http://www2.jreast.co.jp:80/estation/EStatin_.asp?selecttype=ENSEN&CURRENT=-1&EnsenCD=63&EnsenKu=1"
+     "https://ja.wikipedia.org/w/index.php?title=武蔵野線&oldid=111740883"
     ]
    }
   ],
@@ -41112,7 +41107,7 @@
   "editions": [
    {
     "from": "2013-03-16",
-    "to": "[2022-06-22..2022-06-30]",
+    "to": "[2022-06-23..2022-06-30]",
     "parts": [
      [
       "本線",
@@ -41127,7 +41122,7 @@
       "r_taga_line"
      ]
     ],
-    "why": "2가. 회사 역 목록의 항목이 이 이름을 포함한 線区愛称 4개뿐이고 本線이라는 항목은 없었음. 전체 시각표(2017-03-04, 2018-03-17 개정)도 노선 자리에 애칭 4개만 적고 本線은 적지 않음. 각역 정차. 시작 2013-03-16: 회사 알림 「3月16日より使用開始」. 끝 [2022-06-22..2022-06-30]: 앞 끝은 이 이름을 실은 역 목록의 마지막 보관본의 날, 뒤 끝은 목록이 本線, 八日市線, 多賀線으로 바뀐 것을 본 날. 시각표는 2020-03-14 개정부터 정식 이름으로 돌아갔으나 역 목록과 애칭 알림은 2022-06-22까지 그대로여서 목록을 따름.",
+    "why": "2가. 회사 역 목록의 항목이 이 이름을 포함한 線区愛称 4개뿐이고 本線이라는 항목은 없었음. 전체 시각표(2017-03-04, 2018-03-17 개정)도 노선 자리에 애칭 4개만 적고 本線은 적지 않음. 각역 정차. 시작 2013-03-16: 회사 알림 「3月16日より使用開始」. 끝 [2022-06-23..2022-06-30]: 앞 끝은 이 이름을 실은 역 목록의 마지막 보관본(2022-06-22)의 다음 날, 뒤 끝은 목록이 本線, 八日市線, 多賀線으로 바뀐 것을 본 날. 시각표는 2020-03-14 개정부터 정식 이름으로 돌아갔으나 역 목록과 애칭 알림은 2022-06-22까지 그대로여서 목록을 따름.",
     "src": [
      "https://web.archive.org/web/20130527172018/http://www.ohmitetudo.co.jp:80/railway/info/2013/naming/index.html",
      "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/station/index.html",
@@ -41154,7 +41149,7 @@
   "editions": [
    {
     "from": "2013-03-16",
-    "to": "[2022-06-22..2022-06-30]",
+    "to": "[2022-06-23..2022-06-30]",
     "parts": [
      [
       "本線",
@@ -41163,7 +41158,7 @@
       "r_ohmi_main_line"
      ]
     ],
-    "why": "2가. 회사 역 목록의 항목이 이 이름을 포함한 線区愛称 4개뿐이고 本線이라는 항목은 없었음. 전체 시각표(2017-03-04, 2018-03-17 개정)도 노선 자리에 애칭 4개만 적고 本線은 적지 않음. 각역 정차. 시작 2013-03-16: 회사 알림 「3月16日より使用開始」. 끝 [2022-06-22..2022-06-30]: 앞 끝은 이 이름을 실은 역 목록의 마지막 보관본의 날, 뒤 끝은 목록이 本線, 八日市線, 多賀線으로 바뀐 것을 본 날. 시각표는 2020-03-14 개정부터 정식 이름으로 돌아갔으나 역 목록과 애칭 알림은 2022-06-22까지 그대로여서 목록을 따름.",
+    "why": "2가. 회사 역 목록의 항목이 이 이름을 포함한 線区愛称 4개뿐이고 本線이라는 항목은 없었음. 전체 시각표(2017-03-04, 2018-03-17 개정)도 노선 자리에 애칭 4개만 적고 本線은 적지 않음. 각역 정차. 시작 2013-03-16: 회사 알림 「3月16日より使用開始」. 끝 [2022-06-23..2022-06-30]: 앞 끝은 이 이름을 실은 역 목록의 마지막 보관본(2022-06-22)의 다음 날, 뒤 끝은 목록이 本線, 八日市線, 多賀線으로 바뀐 것을 본 날. 시각표는 2020-03-14 개정부터 정식 이름으로 돌아갔으나 역 목록과 애칭 알림은 2022-06-22까지 그대로여서 목록을 따름.",
     "src": [
      "https://web.archive.org/web/20130527172018/http://www.ohmitetudo.co.jp:80/railway/info/2013/naming/index.html",
      "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/station/index.html",
@@ -41190,7 +41185,7 @@
   "editions": [
    {
     "from": "2013-03-16",
-    "to": "[2022-06-22..2022-06-30]",
+    "to": "[2022-06-23..2022-06-30]",
     "parts": [
      [
       "本線",
@@ -41199,7 +41194,7 @@
       "r_ohmi_main_line"
      ]
     ],
-    "why": "2가. 회사 역 목록의 항목이 이 이름을 포함한 線区愛称 4개뿐이고 本線이라는 항목은 없었음. 전체 시각표(2017-03-04, 2018-03-17 개정)도 노선 자리에 애칭 4개만 적고 本線은 적지 않음. 각역 정차. 시작 2013-03-16: 회사 알림 「3月16日より使用開始」. 끝 [2022-06-22..2022-06-30]: 앞 끝은 이 이름을 실은 역 목록의 마지막 보관본의 날, 뒤 끝은 목록이 本線, 八日市線, 多賀線으로 바뀐 것을 본 날. 시각표는 2020-03-14 개정부터 정식 이름으로 돌아갔으나 역 목록과 애칭 알림은 2022-06-22까지 그대로여서 목록을 따름.",
+    "why": "2가. 회사 역 목록의 항목이 이 이름을 포함한 線区愛称 4개뿐이고 本線이라는 항목은 없었음. 전체 시각표(2017-03-04, 2018-03-17 개정)도 노선 자리에 애칭 4개만 적고 本線은 적지 않음. 각역 정차. 시작 2013-03-16: 회사 알림 「3月16日より使用開始」. 끝 [2022-06-23..2022-06-30]: 앞 끝은 이 이름을 실은 역 목록의 마지막 보관본(2022-06-22)의 다음 날, 뒤 끝은 목록이 本線, 八日市線, 多賀線으로 바뀐 것을 본 날. 시각표는 2020-03-14 개정부터 정식 이름으로 돌아갔으나 역 목록과 애칭 알림은 2022-06-22까지 그대로여서 목록을 따름.",
     "src": [
      "https://web.archive.org/web/20130527172018/http://www.ohmitetudo.co.jp:80/railway/info/2013/naming/index.html",
      "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/station/index.html",
