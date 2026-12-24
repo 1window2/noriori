@@ -58,7 +58,7 @@ final class StitchFold {
   final String period;
   final int count;
 
-  /// 날짜 모름인데 품은 구간이 폐지돼 함께 죽었다 (고를 수 없다).
+  /// 날짜 모름인데 품은 본선 칸이 오늘 폐지됐다. 고를 수 있는지는 바꾸지 않는다: 그것은 역 행이 정한다 (DESIGN §8.3 그림).
   final bool dead;
 
   /// 역 하나뿐이라 접지 않고 꺾여 나간 선 위에 바로 보인다 (「]」).
@@ -1138,7 +1138,6 @@ final class _Stitch {
         frame: frame,
         anchor: seqOf[kmMain[anchorIdx]]!,
         up: f.up,
-        // 날짜 모름에서 고를 수 있는지는 역 행이 정한다(1950 뒤 여객 정차). 폐지된 본선 칸 안의 접힌 줄도 폐지된 본선 역과 같다 (2026-11-23)
         rows: pk,
         rejoin: rejoinIdx < 0 ? null : mainRows.rows[rejoinIdx].seq,
         period: f.period,
@@ -1149,7 +1148,7 @@ final class _Stitch {
     return StitchedLine(main: mainRows, folds: out, origin: origin, used: used, foreignKm: foreign);
   }
 
-  /// 날짜 모름에서 접힌 줄을 품은 본선 칸이 오늘 폐지됐는가(흐리게 그린다. 고를 수 있는지는 바꾸지 않는다)
+  /// 날짜 모름에서 접힌 줄을 품은 본선 칸이 오늘 폐지됐는가 ([StitchFold.dead])
   bool _deadIn(RouteRows main, int anchorIdx, bool up) {
     final k = up ? anchorIdx - 1 : anchorIdx;
     if (k < 0 || k >= main.sectionGaps.length) return false;

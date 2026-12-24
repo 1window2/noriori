@@ -107,7 +107,7 @@ final class NameBook {
   final Map<String, Map<String, List<NameRow>>> lineRows;
 
   /// 노선 전체가 다른 노선에 속했던 기간(`line_period` kind=member, 구간 노드 없음). 그 기간에는 이 노선 이름이 없었다
-  /// (駅前線 1969~2006 = 桟橋線, 赤羽線 ~1972 = 山手線, DESIGN §8.3 9번).
+  /// (駅前線 1969~2006 = 桟橋線, 赤羽線 ~1972 = 山手線, DESIGN §8.3 노선 소속).
   final List<({String line, String memberOf, NetPeriod period})> members;
   final List<String> languages;
 

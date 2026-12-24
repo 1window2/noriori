@@ -1672,7 +1672,7 @@ void main() {
     });
 
     testWidgets('자기 역이 없는 한 방향 계통은 칩이 없고, 본선 열에서는 다른 선로로 거꾸로 갈 수 있다', skip: _skip != null, (tester) async {
-      // 函館本線 藤城線(七飯→大沼 내려가는 열차만)은 따로 된 역이 없어 칩을 만들지 않는다(DESIGN §8.3 규칙 4). 大沼→七飯은 仁山 경유 본선이다
+      // 函館本線 藤城線(七飯→大沼 내려가는 열차만)은 따로 된 역이 없어 칩을 만들지 않는다(DESIGN §8.3 「따로 된 역이 없는 계통」). 大沼→七飯은 仁山 경유 본선이다
       final (container, at) = await open(tester, 'l_hakodate_main_line', 'r_hakodate_main_line');
       final session = container.read(recordSessionProvider.notifier);
       session.tap(at('n_onuma'));
