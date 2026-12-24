@@ -216,6 +216,23 @@ bool _selected(WidgetTester tester, int i) => tester
     .widget<JourneyChoiceTile>(find.descendant(of: find.byKey(ValueKey('choice-tile-$i')), matching: find.byType(JourneyChoiceTile)))
     .selected;
 
+/// 저장하면 메모가 사라지거나 옮겨진다고 되묻는 명령.
+class _AskingCommands extends JourneyCommands {
+  const _AskingCommands(super._ref, this.rides);
+
+  final List<Ride> rides;
+
+  @override
+  Future<JourneyEditOutcome> saveEdit(JourneyEditSeed seed, Journey journey,
+          {required bool stored,
+          required String? date,
+          required bool dateTouched,
+          required List<bool> alight,
+          List<String?> services = const [],
+          bool confirmed = false}) async =>
+      JourneyEditConfirm(lost: rides, moved: rides);
+}
+
 FilledButton _saveButton(WidgetTester tester) => tester.widget<FilledButton>(find.byKey(const ValueKey('journey-save')));
 
 /// [tile] 안 사슬의 글 토막마다의 (글, 굵기, 색). 구분자는 뺀다.
@@ -1141,6 +1158,49 @@ void main() {
         expect(lost, findsNothing);
         expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue, reason: '다시 이을 수 있으면 돌아온다');
       });
+    }
+
+    for (final locale in AppLocale.values) {
+      for (final size in const [Size(844, 390), Size(390, 360), Size(320, 568), Size(320, 240)]) {
+        testWidgets('낮은 화면에서 전체 수정과 그 확인 창이 넘치지 않고, 옆 노치에 글이 가리지 않는다 (${locale.languageCode} ${size.width.toInt()}×${size.height.toInt()})', (tester) async {
+          final setup = await _setup();
+          // 옆 노치는 가로로 눕혔을 때만 있다
+          final notch = size.width > size.height && size.width > 320 ? 47.0 : 0.0;
+          tester.view.padding = FakeViewPadding(left: notch, right: notch);
+          tester.view.viewPadding = FakeViewPadding(left: notch, right: notch);
+          await _pump(tester, setup,
+              edit: seedOf(plain()),
+              locale: locale,
+              width: size.width,
+              height: size.height,
+              scale: maxTextScale,
+              overrides: [journeyCommandsProvider.overrideWith((ref) => _AskingCommands(ref, plain()))]);
+          final t = locale.buildSync();
+          final page = find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Scrollable)).first;
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('journey-counts')), 60, scrollable: page);
+          expect(tester.getTopLeft(find.byKey(const ValueKey('journey-counts'))).dx, greaterThanOrEqualTo(notch + 24));
+          await tester.scrollUntilVisible(find.byType(Switch), 60, scrollable: page);
+          await tester.ensureVisible(find.byType(Switch));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(Switch));
+          await tester.pumpAndSettle();
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('journey-edit-delete')), 60, scrollable: page);
+          expect(tester.takeException(), isNull);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(find.text(t.editRide.discardTitle), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.text(t.editRide.keepEditing));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('journey-edit-save')));
+          await tester.pumpAndSettle();
+          expect(find.text(t.journey.editConfirm), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.text(t.editRide.keepEditing));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
 
     testWidgets('경계를 바꾸면 고친 것이다: 닫을 때 묻고, 「저장된 경로로」가 경계까지 되돌린다', (tester) async {

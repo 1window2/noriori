@@ -236,7 +236,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
 
   Future<void> _pick(bool start) async {
     final picked = await _ask();
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     final network = ref.read(networkProvider);
     setState(() {
       _leaveStored();
@@ -360,6 +360,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(t.discardTitle),
         content: Text(t.discardBody),
         actions: [
@@ -382,6 +383,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final router = GoRouter.of(context);
     final t = context.t;
     final commands = ref.read(journeyCommandsProvider);
+    // 쓰는 동안 화면이 닫혀도 되돌리기를 띄울 수 있게 기다리기 전에 정한다
+    final daysLeft = plannedDaysLeft(_date, ref.read(todayProvider));
     // 여정 제목은 첫 구간 출발·끝 구간 도착의 그날 이름이다
     final labels = await ref.read(legLabelsProvider(journey).future);
     final change = await commands.save(journey,
@@ -392,7 +395,6 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
     final rides = change.after.whereType<Ride>().toList();
     // 앞날이면 노선 선택기와 같이 「예정 추가」와 곧 탈 승차권이다. 되돌리기는 승차권에 있다 (DESIGN §5.5)
-    final daysLeft = plannedDaysLeft(_date, ref.read(todayProvider));
     if (daysLeft != null && mounted) {
       final ticket = _plannedTicket(journey, rides, name: name ?? nameOr(labels.first.line, journey.legs.first.lineId), labels: labels, daysLeft: daysLeft, roundTrip: back != null);
       await showSavedRide(context, messenger, ticket, change, ref.read(recordCommandsProvider));
@@ -811,246 +813,251 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             ],
           ],
         ),
-        body: ListView(
-          children: [
-            if (edit == null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: NoWidowText(t.hint, style: text.bodySmall),
-              ),
-            _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
-            for (final (i, via) in _via.indexed)
-              _ViaRow(
-                label: _via.length > 1 ? t.viaN(n: i + 1) : t.via,
-                name: via.name,
-                change: _viaChange[i],
-                onChange: (value) => setState(() {
-                  _leaveStored();
-                  _viaChange[i] = value;
-                }),
-                onRemove: () => setState(() {
-                  _leaveStored();
-                  _via.removeAt(i);
-                  _viaChange.removeAt(i);
-                }),
-              ),
-            if (from != null && to != null && _via.length < maxVia)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                leading: const Icon(Icons.add),
-                title: Text(t.viaAdd),
-                onTap: _addVia,
-              ),
-            _PickRow(
-              label: t.to,
-              value: to?.name,
-              placeholder: t.choose,
-              onTap: () => _pick(false),
-              option: roundTripShown
-                  ? _RoundTripBox(
-                      value: _roundTrip,
-                      onChanged: wayBack?.exact == false ? null : (value) => setState(() => _roundTrip = value),
-                    )
-                  : null,
-            ),
-            if (wayBack != null && !wayBack.exact)
-              Padding(
-                key: const ValueKey('journey-way-back-blocked'),
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Builder(builder: (context) {
-                  final reason = _wayBackText(t, wayBack, journey!, labels);
-                  // 짧은 안내라 한국어는 낱말 단위로 접는다(「한 방 / 향」 방지)
-                  return Text(
-                    Localizations.localeOf(context).languageCode == 'ko' ? keepKoreanWords(reason) : noWidow(reason),
-                    semanticsLabel: spoken(reason),
-                    style: text.bodySmall?.copyWith(color: tokens.textMuted),
-                  );
-                }),
-              ),
-            _PickRow(
-              label: context.t.session.dateTitle,
-              value: date == null ? context.t.session.dateUnknown : rideDateText(context, date, today),
-              placeholder: context.t.session.dateUnknown,
-              onTap: _editDate,
-            ),
-            LastTrainDayNote(dateInput: date, padding: const EdgeInsets.fromLTRB(24, 0, 24, 8)),
-            const Divider(height: 1),
-            if (query != null && result == null)
-              // 경유가 있어 첫 후보도 작업 isolate에서 오는 동안
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: Semantics(
-                    label: t.routesLoading,
-                    child: const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-                  ),
-                ),
-              ),
-            if ((first != null || editStored) && (journey != null || cleared)) ...[
-              // 운휴·우회 안내는 질의 단위로 한 번이다
-              if (!editStored && detour.isNotEmpty)
+        // 가로로 눕히면 노치가 옆에 온다. 목록은 아래 여백만 스스로 둔다
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: ListView(
+            children: [
+              if (edit == null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                  child: Text(t.detour(lines: lineNames(detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                  child: NoWidowText(t.hint, style: text.bodySmall),
                 ),
-              _ChoiceRow(
-                label: t.route,
-                summary: cleared
-                    ? (name: t.noRoute, value: '')
-                    : _summaryOf(context.t, segments, (journey ?? first)!,
-                        lead: editStored ? t.storedRoute : null, estimated: _estimated(network, (journey ?? first)!)),
-                count: display != null && listed ? display.choices.length : (editStored && query == null ? 0 : null),
-                index: current,
-                muted: cleared,
-                onTap: many || (edit != null && listed) ? () => _openChoices(query!) : null,
+              _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
+              for (final (i, via) in _via.indexed)
+                _ViaRow(
+                  label: _via.length > 1 ? t.viaN(n: i + 1) : t.via,
+                  name: via.name,
+                  change: _viaChange[i],
+                  onChange: (value) => setState(() {
+                    _leaveStored();
+                    _viaChange[i] = value;
+                  }),
+                  onRemove: () => setState(() {
+                    _leaveStored();
+                    _via.removeAt(i);
+                    _viaChange.removeAt(i);
+                  }),
+                ),
+              if (from != null && to != null && _via.length < maxVia)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  leading: const Icon(Icons.add),
+                  title: Text(t.viaAdd),
+                  onTap: _addVia,
+                ),
+              _PickRow(
+                label: t.to,
+                value: to?.name,
+                placeholder: t.choose,
+                onTap: () => _pick(false),
+                option: roundTripShown
+                    ? _RoundTripBox(
+                        value: _roundTrip,
+                        onChanged: wayBack?.exact == false ? null : (value) => setState(() => _roundTrip = value),
+                      )
+                    : null,
               ),
-              if (refused)
+              if (wayBack != null && !wayBack.exact)
                 Padding(
-                  key: const ValueKey('journey-edit-refused'),
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Theme.of(context).colorScheme.error),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(context.t.editRide.unridableHere,
-                          style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
-                    ),
-                  ),
+                  key: const ValueKey('journey-way-back-blocked'),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                  child: Builder(builder: (context) {
+                    final reason = _wayBackText(t, wayBack, journey!, labels);
+                    // 짧은 안내라 한국어는 낱말 단위로 접는다(「한 방 / 향」 방지)
+                    return Text(
+                      Localizations.localeOf(context).languageCode == 'ko' ? keepKoreanWords(reason) : noWidow(reason),
+                      semanticsLabel: spoken(reason),
+                      style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                    );
+                  }),
                 ),
-              if (edit != null && (editNotes.isNotEmpty || _touched))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      for (final note in editNotes)
-                        Text(note, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
-                      if (_touched)
-                        TextButton.icon(
-                          key: const ValueKey('journey-edit-reset'),
-                          onPressed: _resetStored,
-                          icon: const Icon(Icons.undo, size: 18),
-                          label: Text(t.storedRestore),
-                        ),
-                    ],
-                  ),
-                ),
-              if (figure)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: FigureEntry(
-                    key: const ValueKey('journey-figure-entry'),
-                    display: display,
-                    current: _route.figureIn(display),
-                    names: false,
-                    onTap: () => _openChoices(query!, expand: true),
-                  ),
-                ),
+              _PickRow(
+                label: context.t.session.dateTitle,
+                value: date == null ? context.t.session.dateUnknown : rideDateText(context, date, today),
+                placeholder: context.t.session.dateUnknown,
+                onTap: _editDate,
+              ),
+              LastTrainDayNote(dateInput: date, padding: const EdgeInsets.fromLTRB(24, 0, 24, 8)),
               const Divider(height: 1),
-              if (cleared)
+              if (query != null && result == null)
+                // 경유가 있어 첫 후보도 작업 isolate에서 오는 동안
                 Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
-                )
-              else if (journey != null) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.end,
-                        spacing: 12,
-                        children: [
-                          Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
-                          if (_roundTrip)
-                            Text(
-                              t.roundTripKm(km: kmLabelOf(journey.meters * 2, estimated: _estimated(network, journey))),
-                              key: const ValueKey('journey-round-trip-km'),
-                              style: text.titleMedium?.copyWith(color: tokens.textMuted),
-                            ),
-                        ],
+                  child: Center(
+                    child: Semantics(
+                      label: t.routesLoading,
+                      child: const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                    ),
+                  ),
+                ),
+              if ((first != null || editStored) && (journey != null || cleared)) ...[
+                // 운휴·우회 안내는 질의 단위로 한 번이다
+                if (!editStored && detour.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                    child: Text(t.detour(lines: lineNames(detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                  ),
+                _ChoiceRow(
+                  label: t.route,
+                  summary: cleared
+                      ? (name: t.noRoute, value: '')
+                      : _summaryOf(context.t, segments, (journey ?? first)!,
+                          lead: editStored ? t.storedRoute : null, estimated: _estimated(network, (journey ?? first)!)),
+                  count: display != null && listed ? display.choices.length : (editStored && query == null ? 0 : null),
+                  index: current,
+                  muted: cleared,
+                  onTap: many || (edit != null && listed) ? () => _openChoices(query!) : null,
+                ),
+                if (refused)
+                  Padding(
+                    key: const ValueKey('journey-edit-refused'),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Theme.of(context).colorScheme.error),
                       ),
-                      if (segments != null) ...[
-                        Text(
-                          _countText(t, segments, alight),
-                          key: const ValueKey('journey-counts'),
-                          style: text.bodySmall?.copyWith(color: tokens.textMuted),
-                        ),
-                        _HeaderStrip(segments: segments, calls: calls!, transfers: transfers, alight: alight),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(context.t.editRide.unridableHere,
+                            style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
+                      ),
+                    ),
+                  ),
+                if (edit != null && (editNotes.isNotEmpty || _touched))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        for (final note in editNotes)
+                          Text(note, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
+                        if (_touched)
+                          TextButton.icon(
+                            key: const ValueKey('journey-edit-reset'),
+                            onPressed: _resetStored,
+                            icon: const Icon(Icons.undo, size: 18),
+                            label: Text(t.storedRestore),
+                          ),
                       ],
-                    ],
-                  ),
-                ),
-                // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
-                JourneyStationRow(
-                  name: StopTitle(labels?.first.from ?? ''),
-                  role: StationRole.board,
-                  forks: forks.atRow[0]?.length ?? 0,
-                  onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
-                ),
-                for (final (i, leg) in legs.indexed) ...[
-                  if (marks != null && labels != null && i < labels.length)
-                    JourneyLegBand(
-                      mark: marks[i],
-                      name: shownLineName(service: serviceNames[marks[i].serviceId], line: legalOf(i)).name,
-                      note: choiceNoteText(context, notes[i]),
-                      legal: legalOf(i),
-                      km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
-                      options: marks[i].options.length,
-                      onPick: marks[i].pickable && !_route.pending
-                          ? () => _openService(journey, i, calls!, alight, picks, touched, labels)
-                          : null,
-                      forks: forks.atLeg[i]?.length ?? 0,
-                      onFork: forks.atLeg[i] == null ? null : () => openForks(forks.atLeg[i]!),
-                    )
-                  else
-                    const SizedBox(height: 30),
-                  if (i + 1 < legs.length)
-                    JourneyStationRow(
-                      key: ValueKey('journey-boundary-$i'),
-                      name: labels == null || i + 1 >= labels.length ? const StopTitle('') : StopTitle.change(transfers[i], labels[i].to, labels[i + 1].from),
-                      role: StationRole.boundary,
-                      call: states[i].call,
-                      transfer: transfers[i],
-                      loading: states[i].loading,
-                      value: valueOf(i),
-                      onChanged: (value) => setState(() {
-                        _alight[keys[i]] = value;
-                        _touched = true;
-                      }),
-                      forks: forks.atRow[i + 1]?.length ?? 0,
-                      onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
                     ),
+                  ),
+                if (figure)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: FigureEntry(
+                      key: const ValueKey('journey-figure-entry'),
+                      display: display,
+                      current: _route.figureIn(display),
+                      names: false,
+                      onTap: () => _openChoices(query!, expand: true),
+                    ),
+                  ),
+                const Divider(height: 1),
+                if (cleared)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
+                  )
+                else if (journey != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          spacing: 12,
+                          children: [
+                            Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
+                            if (_roundTrip)
+                              Text(
+                                t.roundTripKm(km: kmLabelOf(journey.meters * 2, estimated: _estimated(network, journey))),
+                                key: const ValueKey('journey-round-trip-km'),
+                                style: text.titleMedium?.copyWith(color: tokens.textMuted),
+                              ),
+                          ],
+                        ),
+                        if (segments != null) ...[
+                          Text(
+                            _countText(t, segments, alight),
+                            key: const ValueKey('journey-counts'),
+                            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                          ),
+                          _HeaderStrip(segments: segments, calls: calls!, transfers: transfers, alight: alight),
+                        ],
+                      ],
+                    ),
+                  ),
+                  // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
+                  JourneyStationRow(
+                    name: StopTitle(labels?.first.from ?? ''),
+                    role: StationRole.board,
+                    forks: forks.atRow[0]?.length ?? 0,
+                    onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
+                  ),
+                  for (final (i, leg) in legs.indexed) ...[
+                    if (marks != null && labels != null && i < labels.length)
+                      JourneyLegBand(
+                        mark: marks[i],
+                        name: shownLineName(service: serviceNames[marks[i].serviceId], line: legalOf(i)).name,
+                        note: choiceNoteText(context, notes[i]),
+                        legal: legalOf(i),
+                        km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
+                        options: marks[i].options.length,
+                        onPick: marks[i].pickable && !_route.pending
+                            ? () => _openService(journey, i, calls!, alight, picks, touched, labels)
+                            : null,
+                        forks: forks.atLeg[i]?.length ?? 0,
+                        onFork: forks.atLeg[i] == null ? null : () => openForks(forks.atLeg[i]!),
+                      )
+                    else
+                      const SizedBox(height: 30),
+                    if (i + 1 < legs.length)
+                      JourneyStationRow(
+                        key: ValueKey('journey-boundary-$i'),
+                        name: labels == null || i + 1 >= labels.length ? const StopTitle('') : StopTitle.change(transfers[i], labels[i].to, labels[i + 1].from),
+                        role: StationRole.boundary,
+                        call: states[i].call,
+                        transfer: transfers[i],
+                        loading: states[i].loading,
+                        value: valueOf(i),
+                        onChanged: (value) => setState(() {
+                          _alight[keys[i]] = value;
+                          _touched = true;
+                        }),
+                        forks: forks.atRow[i + 1]?.length ?? 0,
+                        onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
+                      ),
+                  ],
+                  JourneyStationRow(name: StopTitle(labels?.last.to ?? ''), role: StationRole.exit),
+                  const SizedBox(height: 24),
                 ],
-                JourneyStationRow(name: StopTitle(labels?.last.to ?? ''), role: StationRole.exit),
-                const SizedBox(height: 24),
-              ],
-              if (edit != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다
-                    child: TextButton(
-                      key: const ValueKey('journey-edit-delete'),
-                      style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                      onPressed: writing ? null : _deleteEdit,
-                      child: Text(t.editDelete),
+                if (edit != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다
+                      child: TextButton(
+                        key: const ValueKey('journey-edit-delete'),
+                        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                        onPressed: writing ? null : _deleteEdit,
+                        child: Text(t.editDelete),
+                      ),
                     ),
                   ),
+              ] else if (result case final JourneyMiss miss)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(child: Text(_missText(context.t, miss, lineNames), textAlign: TextAlign.center)),
                 ),
-            ] else if (result case final JourneyMiss miss)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Center(child: Text(_missText(context.t, miss, lineNames), textAlign: TextAlign.center)),
-              ),
-          ],
+            ],
+          ),
         ),
         // 「기록하기」는 붙박이. 막힌 까닭(선택 해제·조합 확인 중)을 단추 위에 적는다
         bottomNavigationBar: edit != null
@@ -1154,24 +1161,23 @@ class _EditConfirmDialog extends StatelessWidget {
     }
 
     return AlertDialog(
+      scrollable: true,
       title: Text(t.journey.editConfirm),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            if (lost.isNotEmpty) ...[
-              Text(t.journey.memoLoss(n: lost.length), style: text.titleSmall),
-              for (final ride in lost) Text(line(ride), style: text.bodySmall),
-            ],
-            if (moved.isNotEmpty) ...[
-              if (lost.isNotEmpty) const SizedBox(height: 8),
-              Text(t.journey.memoMoved, style: text.titleSmall),
-              for (final ride in moved) Text(line(ride), style: text.bodySmall),
-            ],
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          if (lost.isNotEmpty) ...[
+            Text(t.journey.memoLoss(n: lost.length), style: text.titleSmall),
+            for (final ride in lost) Text(line(ride), style: text.bodySmall),
           ],
-        ),
+          if (moved.isNotEmpty) ...[
+            if (lost.isNotEmpty) const SizedBox(height: 8),
+            Text(t.journey.memoMoved, style: text.titleSmall),
+            for (final ride in moved) Text(line(ride), style: text.bodySmall),
+          ],
+        ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.editRide.keepEditing)),

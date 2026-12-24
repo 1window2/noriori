@@ -119,7 +119,7 @@ final journeyChoicesProvider = FutureProvider.autoDispose.family<ChoicesAnswer?,
 final journeyCommandsProvider = Provider<JourneyCommands>(JourneyCommands.new);
 
 /// 노선마다 한 건씩 저장하고 여정 하나와 한 번에 기록 묶음 하나로 묶는다 (DESIGN §6.1).
-final class JourneyCommands {
+class JourneyCommands {
   const JourneyCommands(this._ref);
 
   final Ref _ref;
