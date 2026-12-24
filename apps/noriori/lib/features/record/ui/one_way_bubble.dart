@@ -30,7 +30,11 @@ abstract final class OneWayBubble {
     _entry = null;
   }
 
-  /// [detail]이 없으면 제목 한 줄이다. [anchorX]가 있으면 꼬리가 화면의 그 x를 가리킨다(끝 역 스위치백 표식, 11회차 S3)
+  /// 카드가 차지할 것으로 보는 높이. 두 줄 제목·두 줄 설명·단추까지다.
+  static const _room = 140.0;
+
+  /// [detail]이 없으면 제목 한 줄이다. [over]가 있으면 [context]가 아니라 그 상자의 위에 띄운다: 저장 줄의 단추가 띄운 말풍선은
+  /// 저장 줄의 「출발 → 도착」을 덮지 않고 줄 바로 위에 뜬다. [anchorX]가 있으면 꼬리가 화면의 그 x를 가리킨다(끝 역 스위치백 표식, 11회차 S3)
   static void show(
     BuildContext context, {
     required String title,
@@ -38,6 +42,7 @@ abstract final class OneWayBubble {
     required String? action,
     required VoidCallback onAction,
     double? anchorX,
+    BuildContext? over,
   }) {
     dismiss();
     final box = context.findRenderObject() as RenderBox?;
@@ -46,12 +51,22 @@ abstract final class OneWayBubble {
     final route = ModalRoute.of(context);
     final media = MediaQuery.of(context);
     final origin = box.localToGlobal(Offset.zero);
-    // 화면 아래쪽 역이면 위에 띄운다. 기록 막대에 가리지 않게
-    final above = origin.dy + box.size.height > media.size.height * 0.6;
+    final overBox = over?.findRenderObject() as RenderBox?;
+    final topEdge = overBox == null || !overBox.attached ? origin.dy + 4 : overBox.localToGlobal(Offset.zero).dy;
+    final bottomEdge = origin.dy + box.size.height;
+    // 역 줄이면 목록 안에서만 자리를 찾는다. 목록 아래는 저장 줄이다
+    final list = Scrollable.maybeOf(context)?.context.findRenderObject() as RenderBox?;
+    final listTop = list == null || !list.attached ? media.padding.top : list.localToGlobal(Offset.zero).dy;
+    final listBottom = list == null || !list.attached ? media.size.height : listTop + list.size.height;
+    final room = media.textScaler.scale(_room);
+    // 화면 아래쪽 역이거나 아래에 자리가 모자라면 위에 띄운다. 저장 줄을 가리지 않게
+    final above = overBox != null ||
+        bottomEdge > media.size.height * 0.6 ||
+        (listBottom - bottomEdge < room && topEdge - listTop > listBottom - bottomEdge);
     // 폭은 280이되 화면이 그보다 좁으면(분할 화면, 화면 확대) 양옆 8씩 남기고 줄인다
     final width = fitWithin(280, 0, media.size.width - 16);
     const tipX = 22.0;
-    final left = fitWithin(anchorX == null ? SelectorRuler.textX - 18 : anchorX - tipX - 7, 8, media.size.width - width - 8);
+    final left = fitWithin(anchorX == null ? origin.dx + SelectorRuler.textX - 18 : anchorX - tipX - 7, 8, media.size.width - width - 8);
     // 왼쪽 끝에 붙어 밀린 말풍선도 꼬리는 가리키는 자리에 둔다
     final tipLeft = anchorX == null ? fitWithin(tipX, 0, width - 24) : fitWithin(anchorX - 7 - left, 10, width - 24);
     _entry = OverlayEntry(
@@ -120,8 +135,8 @@ abstract final class OneWayBubble {
         );
         return Positioned(
           left: left,
-          top: above ? null : origin.dy + box.size.height - 4,
-          bottom: above ? media.size.height - origin.dy - 4 : null,
+          top: above ? null : bottomEdge - 4,
+          bottom: above ? media.size.height - topEdge : null,
           // 말풍선 밖 어디를 눌러도 닫는다. 누른 자리의 동작(다른 역 고르기 등)은 그대로 간다 (사용자 지적 2026-11-16)
           child: TapRegion(
             onTapOutside: (_) => dismiss(),

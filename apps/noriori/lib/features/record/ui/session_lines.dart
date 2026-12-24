@@ -1184,7 +1184,8 @@ SideColumn sideColumnOf(
 (Object, SideColumn)? _lockedSide;
 
 /// 한 방향 운행·정차 때문에 받지 않았거나 돌아가는 길로 받았으면 [context]의 자리(누른 역, 저장 줄의 맞바꾸기 단추) 옆에 말풍선을 띄운다 (DESIGN §8).
-void explainOneWay(BuildContext context, WidgetRef ref, OneWayNote? note) {
+/// [over]는 말풍선이 덮지 말아야 할 상자다(저장 줄). 그 위에 뜨고 꼬리는 [context]의 가운데를 가리킨다.
+void explainOneWay(BuildContext context, WidgetRef ref, OneWayNote? note, {BuildContext? over}) {
   if (note == null || !context.mounted) return;
   final t = context.t.session;
   final state = ref.read(recordSessionProvider);
@@ -1205,12 +1206,15 @@ void explainOneWay(BuildContext context, WidgetRef ref, OneWayNote? note) {
     OneWayKind.section => (t.sectionTitle, t.sectionDetail),
     OneWayKind.around => (t.aroundTitle, t.aroundDetail(km: kmLabel(note.meters ?? 0))),
   };
+  final box = over == null ? null : context.findRenderObject() as RenderBox?;
   OneWayBubble.show(
     context,
+    over: over,
+    anchorX: box == null || !box.attached ? null : box.localToGlobal(box.size.center(Offset.zero)).dx,
     title: title,
     detail: detail,
     action: note.canReverse ? t.reverse : null,
-    onAction: () => explainOneWay(context, ref, ref.read(recordSessionProvider.notifier).reverse(note)),
+    onAction: () => explainOneWay(context, ref, ref.read(recordSessionProvider.notifier).reverse(note), over: over),
   );
 }
 

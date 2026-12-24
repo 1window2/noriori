@@ -1182,7 +1182,7 @@ void main() {
       expect(seeded.dateInput, ride.dateInput);
       expect(seeded.editPristine, isTrue);
       // 다시 고르기 안내는 저장 줄의 한 줄뿐이다(위아래에 두 번 뜨지 않는다)
-      expect(find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == t.session.repick), findsOneWidget);
+      expect(find.byWidgetPredicate((widget) => widget is NoticeText && widget.text == t.session.repick), findsOneWidget);
       // 노선 상세로 나가는 단추 대신 노선 변경 단추다
       expect(find.byIcon(Icons.info_outline), findsNothing);
       expect(find.byTooltip(t.editRide.changeLine), findsOneWidget);

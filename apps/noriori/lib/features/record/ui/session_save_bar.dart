@@ -252,12 +252,13 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
               if (state.isLap) LapCounter(laps: state.laps, onChanged: controller.setLaps),
               SummaryActions(
                 actionSpacing: 4,
+                minSummary: summaryRoom(context, picked: to != null),
                 summary: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         NoWidowText(title, style: text.labelLarge),
-                        if (from != null && to == null) NoWidowText(t.pickTo, style: text.bodySmall),
+                        if (from != null && to == null) NoticeText(t.pickTo, style: text.bodySmall),
                         if (state.split.isNotEmpty)
                           NoWidowText(
                             [
@@ -267,19 +268,19 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                             style: text.bodySmall,
                           ),
                         if (detail != null) NoWidowText(detail, style: text.bodySmall),
-                        if (to != null) NoWidowText(t.repick, style: text.bodySmall),
-                        if (unsure) NoWidowText(t.maybeHint, style: text.bodySmall),
+                        if (to != null) NoticeText(t.repick, style: text.bodySmall),
+                        if (unsure) NoticeText(t.maybeHint, style: text.bodySmall),
                       ],
                     ),
                 actions: [
                   // 출발·도착 맞바꾸기. 새 기록과 기록 수정에서 같다. 받지 않으면(한 방향 운행·정차) 단추 옆에 말풍선으로 까닭을 알린다
                   if (state.canSwap)
                     Builder(
-                      builder: (context) => IconButton(
+                      builder: (button) => IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: t.swapEndpoints,
                         icon: const Icon(Icons.swap_horiz),
-                        onPressed: writing ? null : () => explainOneWay(context, ref, controller.swap()),
+                        onPressed: writing ? null : () => explainOneWay(button, ref, controller.swap(), over: context),
                       ),
                     ),
                   if (from != null)
@@ -306,6 +307,10 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     );
   }
 }
+
+/// 저장 줄의 요약에 남겨 둘 폭. 두 역을 고르면 요약이 길어(구간·역 수·오르는 완주율·안내) 단추를 다음 줄로 내려 넓게 쓴다.
+/// 단추 셋 옆의 좁은 칸에서는 보통 폭의 전화에서도 글이 5~6줄로 접혔다
+double summaryRoom(BuildContext context, {required bool picked}) => MediaQuery.textScalerOf(context).scale(picked ? 200 : 60);
 
 /// 한 바퀴 기록의 바퀴 수. 하나 아래로는 줄지 않고 한도([maxLaps]) 위로는 늘지 않는다.
 class LapCounter extends StatelessWidget {
