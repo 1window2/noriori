@@ -11,10 +11,21 @@ import '../../../i18n/strings.g.dart';
 
 /// 날짜는 큰 줄 대신 제목 옆의 칩이다.
 class SessionDateChip extends StatelessWidget {
-  const SessionDateChip({super.key, required this.label, required this.onTap});
+  const SessionDateChip({super.key, required this.label, this.shown, required this.onTap});
 
+  /// 화면 읽기가 읽는 온전한 글.
   final String label;
+
+  /// 좁아서 줄인 글(「예정 · 」을 뺀 날짜). 없으면 [label]을 그대로 보인다.
+  final String? shown;
   final VoidCallback onTap;
+
+  /// [label]을 적은 칩의 폭. 머리글이 제목 자리를 잴 때 쓴다. 아래 칩의 여백·화살표·테두리와 같은 값이다
+  static double widthOf(BuildContext context, String label) =>
+      textWidth(context, label, Theme.of(context).textTheme.labelMedium).ceilToDouble() + 12 + 8 + 2 + 16 + 2;
+
+  /// 칩 곁에 남아야 하는 제목 폭. 노선 이름의 앞 서너 글자를 읽을 수 있다(머리글의 회사 이름 칸도 72다). 이보다 좁으면 흐르는 이름이 한 글자도 안 보이거나 반 글자만 보였다
+  static double minTitle(BuildContext context) => MediaQuery.textScalerOf(context).scale(72);
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +48,7 @@ class SessionDateChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 2,
               children: [
-                Text(label, style: text.labelMedium?.copyWith(color: tokens.text)),
+                Text(shown ?? label, maxLines: 1, softWrap: false, style: text.labelMedium?.copyWith(color: tokens.text)),
                 Icon(Icons.expand_more, size: 16, color: tokens.textMuted),
               ],
             ),
@@ -64,7 +75,11 @@ class SessionDateDialog extends StatefulWidget {
     required this.today,
     required this.firstYear,
     this.allowFuture = false,
+    this.visit = false,
   });
+
+  /// 역 방문의 날짜다. 제목이 「방문일」이고 탑승 기록에만 맞는 안내(직통·환승)는 보이지 않는다.
+  final bool visit;
 
   final String? current;
   final String today;
@@ -159,9 +174,9 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   Widget build(BuildContext context) {
     final t = context.t.session;
     return AlertDialog(
-      title: Text(t.dateTitle),
-      content: SingleChildScrollView(
-        child: Column(
+      title: Text(widget.visit ? t.visitDateTitle : t.dateTitle),
+      scrollable: true,
+      content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
@@ -189,7 +204,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                   spacing: 8,
                   children: [
                     PlannedPill(label: context.t.planned.badge),
-                    Expanded(child: Text(context.t.planned.dateNote, style: Theme.of(context).textTheme.bodySmall)),
+                    Expanded(child: NoticeText(context.t.planned.dateNote, style: Theme.of(context).textTheme.bodySmall)),
                   ],
                 ),
               )
@@ -198,16 +213,15 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(context.t.planned.exactDay, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  child: NoticeText(context.t.planned.exactDay, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 ),
               ),
             // 날짜 모름 화면의 기준을 알린다: 역은 모든 시기, 연결(직통·환승)은 마지막 상태 (사용자 결정 2026-11-19)
-            Align(
+            if (!widget.visit) Align(
               alignment: Alignment.centerLeft,
-              child: Text(t.dateUnknownHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              child: NoticeText(t.dateUnknownHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
           ],
-        ),
       ),
       actions: [
         TextButton(
@@ -295,7 +309,7 @@ class LastTrainDayNote extends ConsumerWidget {
     if (dateInput == null || dateInput != shown || shown == ref.watch(todayProvider)) return const SizedBox.shrink();
     return Padding(
       padding: padding,
-      child: Text(
+      child: NoticeText(
         context.t.session.lastTrainDay,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.tokens.textMuted),
       ),

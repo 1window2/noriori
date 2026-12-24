@@ -25,6 +25,7 @@ import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import 'record_layout.dart';
 
 /// 시트를 닫고 그 노선의 역 선택기를 연다.
@@ -265,7 +266,7 @@ class StationSheet extends ConsumerWidget {
           SwitchListTile(
             key: keep,
             title: Text(t.visited),
-            subtitle: Text(t.visitedHint),
+            subtitle: NoticeText(t.visitedHint),
             value: visits.isNotEmpty || alighted,
             onChanged: (_) {
               if (visits.isNotEmpty || !alighted) return unawaited(_toggleVisit(context, ref, visits));
@@ -311,7 +312,8 @@ class MarkerSheet extends ConsumerWidget {
     final network = ref.watch(networkProvider);
     final estimated = network.kmEstimatedBetween(marker.lineId, marker.anchorNode, marker.toNode);
     return SafeArea(
-      child: Padding(
+      // 가로 화면에서는 시트가 낮아 내용이 다 안 들어간다. 단추까지 굴려 닿게 한다
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -319,11 +321,11 @@ class MarkerSheet extends ConsumerWidget {
           spacing: 8,
           children: [
             Text(t.beyond, style: text.titleLarge),
-            Text(
+            NoWidowText(
               [
                 line,
                 '${names[marker.anchorNode] ?? ''}–${names[marker.toNode] ?? ''}',
-                '${marker.km.toStringAsFixed(1)}${estimated ? '?' : ''} km',
+                '${marker.km.toStringAsFixed(1)}${estimated ? '?' : ''}\u00a0km',
                 if (year != null) closedNote(context, year),
                 t.unlocated,
                 if (facts != null && facts.$2 > 0) t.rideCount(count: facts.$2),
@@ -373,7 +375,7 @@ class LineSheet extends ConsumerWidget {
               title: Text(nameIn(book.lines, lineId)),
               subtitle: scores?[lineId] == null
                   ? null
-                  : Text(
+                  : NoWidowText(
                       '${kmLabel(scores![lineId]!.numMeters)} / '
                       '${kmLabel(scores[lineId]!.denMeters)} km · ${percentLabel(scores[lineId]!)}',
                     ),
@@ -615,7 +617,7 @@ class HubVisitPanel extends ConsumerWidget {
           const Divider(height: 1),
           SwitchListTile(
             title: Text(t.visited),
-            subtitle: Text(t.visitedHint),
+            subtitle: NoticeText(t.visitedHint),
             value: state.anyOn,
             activeTrackColor: tone == null ? null : colorOf(tone),
             onChanged: (_) {
@@ -641,7 +643,7 @@ class HubVisitPanel extends ConsumerWidget {
             children: [
               Text(t.visited, style: text.titleSmall?.copyWith(color: tokens.text)),
               const SizedBox(height: 2),
-              Text(t.visitedHint, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+              NoticeText(t.visitedHint, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -817,7 +819,7 @@ final class _PickerLayout extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final size = constraints.biggest;
-    final width = (size.width - _margin * 2).clamp(0.0, _maxWidth).toDouble();
+    final width = (size.width - padding.horizontal - _margin * 2).clamp(0.0, _maxWidth).toDouble();
     final height = math.max(0.0, size.height - padding.vertical - notice - _margin * 2);
     return BoxConstraints(minWidth: math.min(_minWidth, width), maxWidth: width, maxHeight: height);
   }
@@ -825,7 +827,7 @@ final class _PickerLayout extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final left = (at.dx - childSize.width / 2)
-        .clamp(_margin, math.max(_margin, size.width - childSize.width - _margin))
+        .clamp(padding.left + _margin, math.max(padding.left + _margin, size.width - padding.right - childSize.width - _margin))
         .toDouble();
     final top = padding.top + _margin;
     final bottom = size.height - padding.bottom - _margin - childSize.height;
@@ -873,7 +875,7 @@ class VisitListView extends ConsumerWidget {
     final commands = ref.read(recordCommandsProvider);
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: visit.dateInput, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
+      builder: (context) => SessionDateDialog(current: visit.dateInput, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), visit: true),
     );
     if (result == null || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
