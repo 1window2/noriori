@@ -112,7 +112,8 @@ F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id 
 # 지도 타일에 현행 칸이 빠짐없이 제 길이로 들어갔나 (11회차 1차 전수 점검 D2: 컴파일이 분기점을 끼워 나눈 칸 13개가 rail.pmtiles에 없고 원래 칸이 나누기 전 길이로 그려졌다).
 # 컴파일한 DB의 현행 칸(edge_attr 영업 중, 운휴 포함) 가운데 0 km 칸(나뉜 역 같은 km 점)을 뺀 모든 칸 번호 n이 rail.pmtiles나 rail-osm.pmtiles의 z14 edge 층에 있어야 한다(tile).
 # 배포 선형(edge_shape, OSM 제외)이 있는 칸은 z14 타일에서 잰 길이가 그 선형 길이와 맞아야 한다(tile_len): 선 끝을 역 점까지 잇는 몫(한쪽 0.35 km)과 단순화를 넘게 다르면 다른 선형이 그려진 것이다.
-# 타일이 없으면(tippecanoe 없음) 재지 않고 알린다
+# 타일이 없으면(tippecanoe 없음) 재지 않고 알린다. 그때는 타일 검사에만 쓰는 예외도 쓰이지 않은 것으로 세지 않는다
+TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover'}
 TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
 TILE_RATIO=.05
 TILES={}
@@ -649,7 +650,7 @@ for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','tra
         if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue
         fails.append((c,t,s))
 for i,x in enumerate(exc):
-    if i not in used:bad.append(f"쓰이지 않는 예외: {x.get('edge') or x.get('node')} {x.get('checks')}")
+    if i not in used and (os.path.exists(_tf[0]) or not set(x.get('checks') or ())<=TILE_CHECKS):bad.append(f"쓰이지 않는 예외: {x.get('edge') or x.get('node')} {x.get('checks')}")
 # 폐선은 재기만 한다
 closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)

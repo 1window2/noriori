@@ -2336,7 +2336,7 @@ def sweep2(A, R):
     miss = {}
     for lang in ("ja", "ko", "en"):
         miss[lang] = A.db.execute("SELECT count(*) FROM node_public p WHERE NOT EXISTS (SELECT 1 FROM nm.name n WHERE n.entity_type='node' AND n.entity_id=p.id AND n.lang=? AND n.line_id IS NULL)", (lang,)).fetchone()[0]
-    l = A.db.execute("SELECT count(*) FROM line p WHERE (SELECT count(DISTINCT lang) FROM nm.name n WHERE n.entity_type='line' AND n.entity_id=p.id)<2").fetchone()[0]
+    l = A.db.execute("SELECT count(*) FROM line p WHERE (SELECT count(DISTINCT lang) FROM nm.name n WHERE n.entity_type='line' AND n.entity_id=p.id AND n.line_id IS NULL)<3").fetchone()[0]
     R.add("S19", "공개 노드·노선 이름 언어별 빠짐", "0", f"node {miss}, line {l}", not any(miss.values()) and l == 0)
     # S20 숨은 분기의 부모 화면 표시
     miss, have = [], 0

@@ -46,7 +46,11 @@ def main():
     # 이름: 실체가 남아 있는데 이름 행이 사라진 것
     keep={f'{e}|{i}' for e,i,*_ in (x.split('|',3) for x in new['name'])}
     nl=[x for x in sorted(set(old['name'])-set(new['name'])) if '|'.join(x.split('|')[:2]) in keep]
-    print('이름 행 바뀜·빠짐',len(nl),nl[:6])
+    # 글자가 바뀐 것은 보통 일이라 알리기만 한다. 어떤 언어의 이름이 통째로 사라진 실체는 실패다
+    has=lambda rows:{tuple(x.split('|',3)[:3]) for x in rows}
+    ll=['|'.join(x) for x in sorted(has(old['name'])-has(new['name'])) if '|'.join(x[:2]) in keep]
+    bad+=len(ll)
+    print('이름 행 바뀜·빠짐',len(nl),nl[:6],'한 언어의 이름이 모두 사라짐',len(ll),ll[:8])
     print('사유 없이 빠진 것',bad)
     # 사유표(removed.json)의 만료: 다시 생긴 실체나 기준판에 애초 없던 것의 행. 남겨 두면 그 실체가 정말 사라져도 조용히 넘어간다
     stale=[]
