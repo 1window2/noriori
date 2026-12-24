@@ -28,6 +28,13 @@ import 'fake_map.dart';
 
 // 지도 첫 화면의 단추·판은 화면이 낮거나 좁아도 서로 겹치지 않고 모두 누를 수 있다. 지도를 닫거나 새로 만들어도 던지지 않는다
 
+final class _Language extends LanguageController {
+  void show(AppLocale locale) {
+    LocaleSettings.setLocaleSync(locale);
+    state = locale;
+  }
+}
+
 const _network = NetworkData(routes: [], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {});
 
 List<LineRow> _rows(int count) => [
@@ -59,6 +66,8 @@ ProviderContainer _container({MapStyleChoice style = MapStyleChoice.plain}) {
     stationMarksProvider.overrideWithValue(const StationMarks()),
     stationHubsProvider.overrideWith((ref) async => const <String, String>{}),
     mapMarkersProvider.overrideWith((ref) async => const []),
+    prefScoresProvider(const BasisCurrent()).overrideWithValue(const {13: Score(numMeters: 9, denMeters: 10, numUnits: 1, denUnits: 2)}),
+    languageProvider.overrideWith(_Language.new),
     plannedSummaryProvider.overrideWith((ref) => const Stream.empty()),
     backupNoticeProvider.overrideWithValue(BackupNotice.noFolder),
     continueRowsProvider.overrideWith((ref) async => _rows(4)),
@@ -145,6 +154,11 @@ Future<void> _untilPainted(WidgetTester tester, FakeMap map) async {
     await tester.pump(const Duration(milliseconds: 30));
   }
   expect(map.filters, contains(riddenOtherLayer));
+  await _settle(tester);
+}
+
+/// 24ms로 묶은 갱신까지 다 보내게 한다
+Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 30));
   }
@@ -401,6 +415,23 @@ void main() {
       final style = map.updates.lastWhere((update) => update.containsKey('styleString'))['styleString'] as String;
       expect(layer(style, riddenOtherLayer)['filter'], map.filters[riddenOtherLayer]);
       expect((layer(style, terrainGroundLayer)['layout'] as Map)['visibility'], 'visible');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('언어를 바꾸면 역 이름과 지명이 그 언어인 스타일로 다시 싣는다', (tester) async {
+      useFakeMap();
+      final container = _container();
+      await _pump(tester, container, size: const Size(390, 844));
+      final map = fakeMaps.single;
+      expect(jsonEncode(layer(map.created['styleString'] as String, stationNameLayer)), contains('["get","ko"]'));
+      (container.read(languageProvider.notifier) as _Language).show(AppLocale.en);
+      await tester.pump();
+      final style = map.updates.lastWhere((update) => update.containsKey('styleString'))['styleString'] as String;
+      for (final id in [stationNameLayer, stationClosedNameLayer, hubNameLayer]) {
+        expect(jsonEncode(layer(style, id)), allOf(contains('["get","en"]'), isNot(contains('["get","ko"]'))), reason: id);
+      }
+      expect(style, contains(AppLocale.en.buildSync().prefNames.first));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
     });

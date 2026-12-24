@@ -665,9 +665,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Object? _styleKey;
   String _style = '';
 
-  /// 지도에 줄 스타일. 파일과 테마가 그대로면 앞의 것을 그대로 준다.
+  /// 지도에 줄 스타일. 파일·테마·언어가 그대로면 앞의 것을 그대로 준다. 역 이름과 지명이 고른 언어 하나라 언어도 든다.
   ///
-  /// 층을 처음부터 지금 보이는 대로 담는다. 고른 지도 스타일로 시작하고, 테마를 바꿀 때는 마지막으로 보낸 필터(탄 선 등)를 옮긴다.
+  /// 층을 처음부터 지금 보이는 대로 담는다. 고른 지도 스타일로 시작하고, 테마·언어를 바꿀 때는 마지막으로 보낸 필터(탄 선 등)를 옮긴다.
   /// 다 올라온 뒤에야 보내면 그동안 플레인 지도와 안 탄 선으로 비쳤다. 다시 보내는 일은 [onStyleLoadedCallback]이 그대로 한다
   String _styleFor(AppTokens tokens) {
     final key = (
@@ -676,6 +676,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       ref.watch(baseTilesProvider),
       ref.watch(glyphsProvider),
       tokens,
+      ref.watch(languageProvider),
     );
     if (key == _styleKey) return _style;
     _styleKey = key;
