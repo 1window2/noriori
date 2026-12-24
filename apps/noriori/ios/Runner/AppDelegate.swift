@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
   private var backupFolder: BackupFolderChannel?
   private var filePick: FilePickChannel?
   private var storage: StorageChannel?
+  private var mapLabels: MapLabelsChannel?
 
   override func application(
     _ application: UIApplication,
@@ -20,6 +21,36 @@ import UniformTypeIdentifiers
     backupFolder = BackupFolderChannel(messenger: engineBridge.applicationRegistrar.messenger())
     filePick = FilePickChannel(messenger: engineBridge.applicationRegistrar.messenger())
     storage = StorageChannel(messenger: engineBridge.applicationRegistrar.messenger())
+    mapLabels = MapLabelsChannel(messenger: engineBridge.applicationRegistrar.messenger())
+  }
+}
+
+/// 지도 엔진이 다는 화면 읽기 이름(지도·나침반·출처)을 앱 언어로 바꾼다. 엔진은 기기 언어로만 단다.
+/// 지도 플러그인이 뷰를 내주지 않아 창에서 찾는다. 못 찾으면 엔진의 이름이 그대로 남는다
+final class MapLabelsChannel: NSObject {
+  private let channel: FlutterMethodChannel
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "app.noriori/map_labels", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "set" else { return result(FlutterMethodNotImplemented) }
+      let labels = call.arguments as? [String: String] ?? [:]
+      let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+      for map in windows.flatMap({ Self.maps(in: $0) }) {
+        map.accessibilityLabel = labels["map"]
+        for (part, label) in [("compassView", labels["compass"]), ("attributionButton", labels["about"])]
+        where map.responds(to: NSSelectorFromString(part)) {
+          (map.value(forKey: part) as? UIView)?.accessibilityLabel = label
+        }
+      }
+      result(nil)
+    }
+  }
+
+  private static func maps(in view: UIView) -> [UIView] {
+    if let type = NSClassFromString("MLNMapView"), view.isKind(of: type) { return [view] }
+    return view.subviews.flatMap { maps(in: $0) }
   }
 }
 

@@ -224,6 +224,8 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get yearHint => 'その年までの乗車区間のみ色表示';
 	@override String get heat => '都道府県';
 	@override String get legend => '凡例';
+	@override String get compass => '方位磁針';
+	@override String get about => '地図の出典情報';
 	@override String get legendLines => '路線';
 	@override String get legendStations => '駅';
 	@override String get legendOther => 'その他';
@@ -1777,6 +1779,8 @@ extension on TranslationsJa {
 			'map.yearHint' => 'その年までの乗車区間のみ色表示',
 			'map.heat' => '都道府県',
 			'map.legend' => '凡例',
+			'map.compass' => '方位磁針',
+			'map.about' => '地図の出典情報',
 			'map.legendLines' => '路線',
 			'map.legendStations' => '駅',
 			'map.legendOther' => 'その他',
@@ -2236,10 +2240,10 @@ extension on TranslationsJa {
 			'sources.title' => 'データの出典',
 			'sources.intro' => '名称・距離・日付などの事実情報を複数の出典から収集。norioriのデータはCC BY-SA 4.0。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
-			'sources.n02.use' => '線路形状、駅座標の補正',
-			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n02.use' => '線路形状、駅座標の補正',
+			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',

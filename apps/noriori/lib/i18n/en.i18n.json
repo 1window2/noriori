@@ -59,6 +59,8 @@
     "yearHint": "Only sections ridden by that year",
     "heat": "Prefectures",
     "legend": "Legend",
+    "compass": "Compass",
+    "about": "About this map",
     "legendLines": "Lines",
     "legendStations": "Stations",
     "legendOther": "Other",

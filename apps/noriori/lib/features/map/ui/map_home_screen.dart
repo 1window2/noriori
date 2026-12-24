@@ -646,6 +646,21 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     return _mapRatio = ratio;
   }
 
+  /// iOS의 지도 엔진은 지도·나침반·출처(i)의 화면 읽기 이름을 기기 언어로 단다. 앱에서 고른 언어의 이름으로 바꾼다.
+  /// Android 엔진의 이름은 기기 언어를 따르는 채로 둔다
+  static const _labels = MethodChannel('app.noriori/map_labels');
+  AppLocale? _labelled;
+
+  Future<void> _sendLabels() async {
+    if (!mounted || Theme.of(context).platform != TargetPlatform.iOS) return;
+    final t = context.t;
+    try {
+      await _labels.invokeMethod<void>('set', {'map': t.tabs.map, 'compass': t.map.compass, 'about': t.map.about});
+    } on Object catch (error) {
+      logFailure('지도 화면 읽기 이름 실패', error);
+    }
+  }
+
   Object? _styleKey;
   String _style = '';
 
@@ -987,6 +1002,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final showClosed = ref.watch(displayOptionsProvider).showClosed;
     final tokens = context.tokens;
     final ratio = _ratioOf(context);
+    final language = ref.watch(languageProvider);
+    if (language != _labelled) {
+      _labelled = language;
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_sendLabels()));
+    }
     final score = ref.watch(scoreTableProvider(const BasisCurrent())).value?.total;
     final t = context.t.map;
     final sheet = widget.sheet;
@@ -1049,6 +1069,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
               _sent.clear();
               _soloLabelsKey = null;
+              unawaited(_sendLabels());
               _painter = _FilterPaint((line, suffix, filter) => _setRideFilter(map, line, suffix, filter), _suffixes);
               // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
               final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);

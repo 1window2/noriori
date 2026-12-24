@@ -59,6 +59,8 @@
     "yearHint": "その年までの乗車区間のみ色表示",
     "heat": "都道府県",
     "legend": "凡例",
+    "compass": "方位磁針",
+    "about": "地図の出典情報",
     "legendLines": "路線",
     "legendStations": "駅",
     "legendOther": "その他",

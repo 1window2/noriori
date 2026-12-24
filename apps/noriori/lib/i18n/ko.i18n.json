@@ -59,6 +59,8 @@
     "yearHint": "그해까지 탄 구간만 색 표시",
     "heat": "도도부현",
     "legend": "범례",
+    "compass": "나침반",
+    "about": "지도 출처 정보",
     "legendLines": "노선",
     "legendStations": "역",
     "legendOther": "그 밖",

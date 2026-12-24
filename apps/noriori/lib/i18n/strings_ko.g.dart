@@ -330,6 +330,12 @@ class Translations$map$ko {
 	/// ko: '범례'
 	String get legend => '범례';
 
+	/// ko: '나침반'
+	String get compass => '나침반';
+
+	/// ko: '지도 출처 정보'
+	String get about => '지도 출처 정보';
+
 	/// ko: '노선'
 	String get legendLines => '노선';
 
@@ -3610,6 +3616,8 @@ extension on Translations {
 			'map.yearHint' => '그해까지 탄 구간만 색 표시',
 			'map.heat' => '도도부현',
 			'map.legend' => '범례',
+			'map.compass' => '나침반',
+			'map.about' => '지도 출처 정보',
 			'map.legendLines' => '노선',
 			'map.legendStations' => '역',
 			'map.legendOther' => '그 밖',
@@ -4069,10 +4077,10 @@ extension on Translations {
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
-			'sources.n02.use' => '선로 모양, 역 좌표 교정',
-			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n02.use' => '선로 모양, 역 좌표 교정',
+			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',

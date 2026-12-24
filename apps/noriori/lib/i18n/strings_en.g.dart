@@ -224,6 +224,8 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get yearHint => 'Only sections ridden by that year';
 	@override String get heat => 'Prefectures';
 	@override String get legend => 'Legend';
+	@override String get compass => 'Compass';
+	@override String get about => 'About this map';
 	@override String get legendLines => 'Lines';
 	@override String get legendStations => 'Stations';
 	@override String get legendOther => 'Other';
@@ -1826,6 +1828,8 @@ extension on TranslationsEn {
 			'map.yearHint' => 'Only sections ridden by that year',
 			'map.heat' => 'Prefectures',
 			'map.legend' => 'Legend',
+			'map.compass' => 'Compass',
+			'map.about' => 'About this map',
 			'map.legendLines' => 'Lines',
 			'map.legendStations' => 'Stations',
 			'map.legendOther' => 'Other',
@@ -2285,10 +2289,10 @@ extension on TranslationsEn {
 			'sources.title' => 'Data sources',
 			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
-			'sources.n02.use' => 'Track geometry, station coordinate corrections',
-			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n02.use' => 'Track geometry, station coordinate corrections',
+			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
