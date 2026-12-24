@@ -32,6 +32,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori/main.dart' as app;
 import 'package:noriori_core/noriori_core.dart';
 
+import '../test/shown_text.dart';
+
 /// v1.1.0 기능을 세 언어로 차례로 띄워 찍는다 (docs/research/v1.1.0-design.md §10 회귀·화면).
 ///
 /// 한 번에 기록 경계 줄, 기록 목록의 이어 탄 기록 묶음(접힘·펼침·검색 펼침·전체 수정, 탑승일자 내림·오름, 거리), 기록 수정의 끝 역 스위치, 지도의 곧 탈 구간(축소·확대·어두움),
@@ -417,7 +419,7 @@ void main() {
         await openJourney(kokura, shimonoseki);
         final switches = tester.widgetList<Switch>(find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)));
         _check('$lang 1 門司 스위치 켜짐', switches.length == 1 && switches.single.value, '스위치 ${switches.length}개');
-        _check('$lang 1 직통 가능 표시', find.text(noWidow(t.journey.boundaryThrough)).evaluate().isNotEmpty);
+        _check('$lang 1 직통 가능 표시', findShown(t.journey.boundaryThrough).evaluate().isNotEmpty);
         await _shot(tester, '${lang}_01_journey_kokura_shimonoseki');
         await closeJourney();
       }
@@ -427,7 +429,7 @@ void main() {
         await openJourney(meitetsuNagoya, inuyama);
         _check(
           '$lang 2 통과 고정',
-          find.text(t.journey.boundaryPassed).evaluate().isNotEmpty &&
+          findShown(t.journey.boundaryPassed).evaluate().isNotEmpty &&
               find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)).evaluate().isEmpty,
         );
         await _shot(tester, '${lang}_02_journey_meitetsu_inuyama');
@@ -438,10 +440,10 @@ void main() {
       if (_want('3')) {
         await openJourney(mixed.from, mixed.to);
         final mixedSwitches = find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Switch)).evaluate().length;
-        _check('$lang 3 섞임', mixedSwitches > 0 && [t.transferKind.direct, t.transferKind.indirect, t.transferKind.walk].any((s) => find.text(s).evaluate().isNotEmpty), '스위치 $mixedSwitches개');
+        _check('$lang 3 섞임', mixedSwitches > 0 && [t.transferKind.direct, t.transferKind.indirect, t.transferKind.walk].any((s) => findShown(s).evaluate().isNotEmpty), '스위치 $mixedSwitches개');
         final doubled = [
           for (final text in tester.widgetList<Text>(find.descendant(of: find.byType(JourneyScreen), matching: find.byType(Text))))
-            if (text.data case final data? when RegExp(r'^(.+) → \1$').hasMatch(data)) data,
+            if (spoken(text.data ?? '') case final shown when RegExp(r'^(.+) → \1$').hasMatch(shown)) shown,
         ];
         _check('$lang 3 같은 이름 두 번 없음', doubled.isEmpty, doubled.join(' / '));
         await _shot(tester, '${lang}_03_journey_mixed');
@@ -821,7 +823,7 @@ void main() {
           final cut = await container.read(recordCommandsProvider).deleteAll([members[1].rideId]);
           await showRides(const RideSort());
           await _pumpFor(tester, const Duration(milliseconds: 600));
-          _check('$lang 4l 스스로 지운 자리는 확인 필요가 아님', find.textContaining(t.record.journeyCheck).evaluate().isEmpty);
+          _check('$lang 4l 스스로 지운 자리는 확인 필요가 아님', findShownContaining(t.record.journeyCheck).evaluate().isEmpty);
           await _shot(tester, '${lang}_04l_group_gap');
           if (cut != null) await container.read(recordCommandsProvider).undo(cut);
         } else {
@@ -968,7 +970,7 @@ void main() {
       if (_want('8')) {
         await tester.tap(find.byType(MapLegendButton));
         await _wait(tester, () => find.byType(MapLegend).evaluate().isNotEmpty);
-        _check('$lang 8 범례 곧 탈 구간', find.textContaining(t.planned.legend).evaluate().isNotEmpty);
+        _check('$lang 8 범례 곧 탈 구간', findShownContaining(t.planned.legend).evaluate().isNotEmpty);
         await _shot(tester, '${lang}_08_legend');
         await closePopups();
       }
@@ -1031,7 +1033,7 @@ void main() {
         final opened = find.byType(BottomSheet).evaluate().isNotEmpty || find.byType(LinePicker).evaluate().isNotEmpty;
         final midosuji = container.read(nameBookProvider).lines['l_midosuji_line'] ?? '御堂筋';
         _check('$lang 10 中津 시트 열림', opened);
-        _check('$lang 10 御堂筋線 없음', find.textContaining(midosuji).evaluate().isEmpty, '찾은 이름 $midosuji');
+        _check('$lang 10 御堂筋線 없음', findShownContaining(midosuji).evaluate().isEmpty, '찾은 이름 $midosuji');
         await _shot(tester, '${lang}_10_nakatsu_hankyu');
         await closePopups();
       }
