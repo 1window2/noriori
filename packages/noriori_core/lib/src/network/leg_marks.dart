@@ -449,13 +449,13 @@ bool _repeatsLine(Network network, Journey journey, SameNames names, RouteMarks 
 }
 
 /// 구간 [leg]의 고른 묶음(같은 계통, 사이 경계가 이음이고 지금 직통)을 푼 상태: 구간마다 고른 계통, 경계마다 지금의 「내려서 환승」, 바뀐 경계.
-/// 그 사이 경계 가운데 사용자가 직접 바꾸지 않은 것([touched] 밖)은 처음 값으로 돌아간다.
+/// 그 사이 경계 가운데 사용자가 직접 바꾸지 않은 것([touched] 밖)은 묶기 전 값([resting])으로 돌아간다.
 ///
 /// 계통을 바꿔 고르면 먼저 이렇게 풀고 묶는다([pickLegService]). 고를 거리([serviceOptions])도 푼 상태에서 재야 시트에 적은 범위와
 /// 고른 뒤의 범위가 같고, 고른 뒤 서지 않는 역이 될 계통을 권하지 않는다.
 ({List<String?> picks, List<bool> alighted, Map<int, bool?> boundaries}) _released(
-    int count, List<BoundaryCall> calls, int leg, List<String?> picks, List<bool> alighted, Set<int> touched) {
-  bool byDefault(int b) => b < calls.length && calls[b].defaultAlighted;
+    int count, List<BoundaryCall> calls, int leg, List<String?> picks, List<bool> alighted, Set<int> touched, List<bool>? resting) {
+  bool byDefault(int b) => resting != null && b < resting.length ? resting[b] : b < calls.length && calls[b].defaultAlighted;
   final out = [for (var i = 0; i < count; i++) i < picks.length ? picks[i] : null];
   final now = [for (var b = 0; b < count - 1; b++) b < alighted.length ? alighted[b] : byDefault(b)];
   final boundaries = <int, bool?>{};
@@ -480,7 +480,9 @@ bool _repeatsLine(Network network, Journey journey, SameNames names, RouteMarks 
   return (picks: out, alighted: now, boundaries: boundaries);
 }
 
-/// 구간 [leg]에서 고를 수 있는 계통과 그 범위. 이미 고른 묶음은 풀고 센다([_released]). 차례: 이웃 구간까지 이어짐(넓은 범위 먼저) → 서지 않는 역 적음 → 계통 ID.
+/// 구간 [leg]에서 고를 수 있는 계통과 그 범위. 이미 고른 묶음은 풀고 센다([_released]). 지금 고른 계통이 푼 상태에서 맞지 않으면
+/// 지금 상태로 재어 넣는다: 고른 것이 시트에 없으면 풀 수도 없다. [resting]은 고른 계통이 없을 때의 경계 값(저장된 기록의 값 등)이고
+/// 없으면 처음 값이다. 차례: 이웃 구간까지 이어짐(넓은 범위 먼저) → 서지 않는 역 적음 → 계통 ID.
 /// 같은 순위의 이름 차례는 화면이 이름으로 안정 정렬한다.
 List<ServiceOption> serviceOptions(
   Network network,
@@ -489,6 +491,7 @@ List<ServiceOption> serviceOptions(
   required int leg,
   List<String?> picks = const [],
   required List<bool> alighted,
+  List<bool>? resting,
   Set<int> touched = const {},
   DateSpan? day,
   RouteMarks? marks,
@@ -500,17 +503,22 @@ List<ServiceOption> serviceOptions(
   final mine = journey.legs[leg];
   final hues = (marks ?? RouteMarks.empty).hues;
   final lineHue = chipHue(_stretchesOf(network, hues, mine, edges, on?.hi).hues, hues.whole(mine.lineId, day: on?.hi));
-  final free = _released(journey.legs.length, calls, leg, picks, alighted, touched);
-  bool alightAt(int b) => free.alighted[b];
+  final free = _released(journey.legs.length, calls, leg, picks, alighted, touched, resting);
+  final held = leg < picks.length ? picks[leg] : null;
+  ((int, int), List<NetPeriod>)? fitted(String s, List<String?> picks, List<bool> alighted) {
+    bool alightAt(int b) => b < alighted.length ? alighted[b] : b < calls.length && calls[b].defaultAlighted;
+    final reach = _fit(network, journey, cover, s, leg, _reach(network, journey, calls, cover, s, leg, picks, alighted, touched), alightAt);
+    return reach == null ? null : (reach, _boards(network, journey, cover, s, reach, alightAt));
+  }
+
   final options = [
     for (final s in cover.covering(mine.routeId, edges, marks ?? RouteMarks.empty))
       if (sameNamed.exact[s] != mine.lineId)
-        if (_fit(network, journey, cover, s, leg, _reach(network, journey, calls, cover, s, leg, free.picks, free.alighted, touched), alightAt)
-            case final reach? when !_repeatsLine(network, journey, sameNamed, marks ?? RouteMarks.empty, s, leg, reach, on?.hi))
+        if (fitted(s, free.picks, free.alighted) ?? (s == held ? fitted(s, picks, alighted) : null)
+            case (final reach, final periods)? when !_repeatsLine(network, journey, sameNamed, marks ?? RouteMarks.empty, s, leg, reach, on?.hi))
         () {
           final (lo, hi) = reach;
           final stops = cover.stops(s, mine.routeId, edges);
-          final periods = _boards(network, journey, cover, s, reach, alightAt);
           final maybe = !surelyCovered(on, periods);
           return ServiceOption(
             serviceId: s,
@@ -550,7 +558,8 @@ final class ServicePick {
 
 /// 구간 [leg]의 계통을 [serviceId]로 고른다(null이면 「정하지 않음」). (v1.1.0-candidate-display.md §6.3: 이웃 묶기는 자동 + 알림)
 ///
-/// - 먼저 그 구간이 든 고른 계통 묶음을 푼다([_released]). 「정하지 않음」은 여기서 끝난다.
+/// - 먼저 그 구간이 든 고른 계통 묶음을 푼다([_released]). 「정하지 않음」은 여기서 끝난다. 지금 고른 계통을 다시 고르는데 푼 상태에서
+///   맞지 않으면 그대로 둔다.
 /// - 계통을 고르면 그 구간에 두고, 앞뒤로 다음이 모두 맞는 동안 이웃 구간도 같은 계통으로 묶고 경계를 직통으로 바꾼다:
 ///   경계가 운행 계통 이음(S)·경유 쪼갬(V)이거나 계통이 지날 수 있는 이음([BoundaryCall.joinable]), 사용자가 그 경계의 「내려서 환승」을 직접 켜지 않음, 이웃에 고른 계통이 없음,
 ///   그 계통이 이웃 구간을 덮음.
@@ -562,17 +571,19 @@ ServicePick pickLegService(
   required String? serviceId,
   List<String?> picks = const [],
   required List<bool> alighted,
+  List<bool>? resting,
   Set<int> touched = const {},
   DateSpan? day,
 }) {
   final on = day ?? journey.day;
   final cover = _Cover.of(network, on);
-  final (picks: out, alighted: now, :boundaries) = _released(journey.legs.length, calls, leg, picks, alighted, touched);
+  final (picks: out, alighted: now, :boundaries) = _released(journey.legs.length, calls, leg, picks, alighted, touched, resting);
   if (serviceId == null) return ServicePick(picks: out, boundaries: boundaries, also: const []);
   out[leg] = serviceId;
-  final (lo, hi) = _fit(network, journey, cover, serviceId, leg, _reach(network, journey, calls, cover, serviceId, leg, out, now, touched),
-          (b) => now[b]) ??
-      (leg, leg);
+  final reach = _fit(network, journey, cover, serviceId, leg, _reach(network, journey, calls, cover, serviceId, leg, out, now, touched),
+      (b) => now[b]);
+  if (reach == null && leg < picks.length && picks[leg] == serviceId) return ServicePick(picks: picks, boundaries: const {}, also: const []);
+  final (lo, hi) = reach ?? (leg, leg);
   for (var i = lo; i <= hi; i++) {
     out[i] = serviceId;
   }

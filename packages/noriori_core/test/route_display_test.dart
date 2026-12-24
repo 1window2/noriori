@@ -877,6 +877,39 @@ void main() {
         final shown = legMarks(other, through, joints, picks: again.picks, alighted: after).first;
         expect((shown.source, shown.serviceId), (LegMarkSource.picked, option.serviceId));
       }
+
+      // 직통으로 저장된 기록은 풀어도 저장된 값이다. near는 k를 지나가기만 하므로 고를 수 있고, 고른 뒤에도 남는다
+      final stored = serviceOptions(other, through, joints, leg: 0, picks: held.picks, alighted: const [false], resting: const [false]);
+      expect([for (final o in stored) o.serviceId], ['wide', 'near']);
+      final near = pickLegService(other, through, joints,
+          leg: 0, serviceId: 'near', picks: held.picks, alighted: const [false], resting: const [false]);
+      expect(near.picks, ['near', null]);
+      expect(near.boundaries, {0: null});
+      expect(legMarks(other, through, joints, picks: near.picks, alighted: const [false]).first.serviceId, 'near');
+    });
+
+    test('지금 고른 계통은 푼 상태에서 맞지 않아도 시트에 남아 풀 수 있고, 다시 골라도 그대로다', () {
+      // x는 s·m에만 선다. 셋째 구간을 y로 고른 동안 s~m을 x로 묶고 y를 풀면, x는 t까지 넓혀 재어 맞지 않는다
+      final network = _net([
+        _r('ra', 'la', ['s', 'k'], [1000]),
+        _r('rb', 'lb', ['k', 'm'], [1000]),
+        _r('rc', 'lc', ['m', 't'], [1000]),
+      ], services: [
+        _service('x', [('ra', 's', 'k'), ('rb', 'k', 'm'), ('rc', 'm', 't')], stops: {'s', 'm'}),
+        _service('y', [('rc', 'm', 't')]),
+      ]);
+      final journey = planJourney(network, 's', 't', date: day, today: _today) as Journey;
+      final calls = _early(network, journey);
+      const picks = ['x', 'x', null], alighted = [false, true];
+      expect(legMarks(network, journey, calls, picks: picks, alighted: alighted).first.serviceId, 'x');
+      final sheet = serviceOptions(network, journey, calls, leg: 0, picks: picks, alighted: alighted);
+      expect([for (final o in sheet) (o.serviceId, o.reachFrom)], [('x', 0)]);
+      final again = pickLegService(network, journey, calls, leg: 0, serviceId: 'x', picks: picks, alighted: alighted);
+      expect(again.picks, picks);
+      expect(again.boundaries, isEmpty);
+      final none = pickLegService(network, journey, calls, leg: 0, serviceId: null, picks: picks, alighted: alighted);
+      expect(none.picks, [null, null, null]);
+      expect(none.boundaries, {0: null});
     });
 
     group('기호는 구간 전체를 덮을 때만', () {

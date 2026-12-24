@@ -436,11 +436,11 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (picked == viaPickResult) await _addVia(replace: _via.length >= maxVia);
   }
 
-  /// 경계 [i]의 「내려서 환승」: 사용자 값 > 계통 고르기가 묶은 값 > 저장된 값 > 처음 값.
-  bool _alightOf(List<JourneyLeg> legs, int i, BoundaryCall call) {
+  /// 경계 [i]의 「내려서 환승」: 사용자 값 > 계통 고르기가 묶은 값([bound]일 때) > 저장된 값 > 처음 값.
+  bool _alightOf(List<JourneyLeg> legs, int i, BoundaryCall call, {bool bound = true}) {
     if (!call.toggle) return call.defaultAlighted;
     final key = _keyOf(legs[i], legs[i + 1]);
-    return _alight[key] ?? _bound[key] ?? _storedAlight[key] ?? call.defaultAlighted;
+    return _alight[key] ?? (bound ? _bound[key] : null) ?? _storedAlight[key] ?? call.defaultAlighted;
   }
 
   /// 고른 계통·경계 값과 저장된 경로를 반영한 표시. 목록·그림·미니 그림이 상세와 같은 이름·기호·색을 쓴다.
@@ -524,8 +524,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final sameNamed = ref.read(sameNamedProvider).value ?? SameNames.none;
     final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
     final day = journey.day;
+    // 계통이 묶은 값([_bound])을 뺀 경계 값. 저장된 기록이면 저장된 값으로 돌아간다
+    final resting = [for (final (i, call) in calls.indexed) _alightOf(journey.legs, i, call, bound: false)];
     final options = serviceOptions(network, journey, calls,
-        leg: leg, picks: picks, alighted: alight, touched: touched, day: day, marks: marks, sameNamed: sameNamed);
+        leg: leg, picks: picks, alighted: alight, resting: resting, touched: touched, day: day, marks: marks, sameNamed: sameNamed);
     if (options.isEmpty) return;
     final nodes = {for (final o in options) ...[o.first, o.last]};
     final names = await ref.read(nodeNamesOnProvider)(nodes, date: day?.hi);
@@ -565,7 +567,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (chosen == null || !mounted) return;
     final service = chosen.isEmpty ? null : chosen;
     final result = pickLegService(network, journey, calls,
-        leg: leg, serviceId: service, picks: picks, alighted: alight, touched: touched, day: day);
+        leg: leg, serviceId: service, picks: picks, alighted: alight, resting: resting, touched: touched, day: day);
     final legs = journey.legs;
     setState(() {
       _touched = true;
