@@ -720,22 +720,22 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   bool _passes(StopPick pick) => state.visible.any((row) => row.seq == pick.seq && (row.passing || row.noBoarding));
 
   /// 판정용 기록. 이름은 비워 둔다.
-  Ride _draft(Expansion result, StopPick from, StopPick to, String? direction) => Ride.draft(
+  Ride _draft(Expansion result, StopPick from, StopPick to, String? direction) {
+    final across = _recordAcross(from, to);
+    return Ride.draft(
         dateInput: state.dateInput,
         fromAlighted: !_passes(from),
         toAlighted: !_passes(to),
-        legs: _isAcross(from, to)
+        legs: across != null
             ? [
-                for (final (seq, leg) in result.legs.indexed)
+                for (final (seq, leg) in across.legs.indexed)
                   RideLeg(
                     seq: seq,
                     lineId: LineId(leg.lineId),
                     routeId: RouteId(leg.routeId),
-                    fromNode: NodeId(leg.from!),
-                    toNode: NodeId(leg.to!),
-                    direction: _network.routes[leg.routeId]!.closed
-                        ? _resolver.record(leg.routeId, leg.from!, leg.to!).direction
-                        : null,
+                    fromNode: NodeId(leg.from),
+                    toNode: NodeId(leg.to),
+                    direction: leg.direction,
                     lineLabel: '',
                     fromLabel: '',
                     toLabel: '',
@@ -756,6 +756,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
                 ),
               ],
       );
+  }
 
   /// 앞선 새로 읽기가 늦게 끝나 다른 노선의 줄을 덮지 않게 한다.
   int _generation = 0;
@@ -888,7 +889,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       foreignKm: stitched.foreignKm,
       path: state.preview == null || state.preview!.nodes.isEmpty
           ? null
-          : PickedPath.of(visible, state.preview!.nodes, all: rows),
+          : _pathOf(state.preview!, visible, rows, stitched.origin, chip),
     );
     return true;
   }
@@ -1053,13 +1054,25 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           to: to,
           preview: preview,
           ridePreview: preview == null ? null : _preview(preview),
-          path: preview == null || preview.nodes.isEmpty ? null : PickedPath.of(state.visible, preview.nodes, all: state.rows),
+          path: preview == null || preview.nodes.isEmpty ? null : _pathOf(preview, state.visible, state.rows, state.origin, state.routeId!),
           direction: direction,
           ways: ways,
           split: _split(preview),
           laps: laps,
           reachable: to == null ? _reachableFrom(from) : null,
         );
+  }
+
+  /// 펼친 결과가 지나는 줄. 한 줄로 그린 계통 안에서 옛 역을 사이에 두고 이어진 칸(井川線 アプトいちしろ–大加島–長島ダム)도 그 사이를 칠한다.
+  /// 닫힌 계통은 빼놓는다: 끝과 처음을 잇는 칸 사이의 줄은 끼인 역이 아니라 반대쪽으로 도는 길이다
+  PickedPath _pathOf(Expansion preview, List<SelectorRow> visible, List<SelectorRow> rows, Map<int, StitchOrigin> origin, String route) {
+    final hops = <({String a, String b, String route})>{
+      for (final leg in preview.legs)
+        if (!_network.routes[leg.routeId]!.closed)
+          for (final id in leg.edges)
+            if (_network.edges[id] case final edge?) ...[(a: edge.from, b: edge.to, route: leg.routeId), (a: edge.to, b: edge.from, route: leg.routeId)],
+    };
+    return PickedPath.of(visible, preview.nodes, all: rows, leaps: (a, b, row) => hops.contains((a: a, b: b, route: origin[row.seq]?.routeId ?? route)));
   }
 
   /// 출발역 [from]에서 갈 수 있는 역 줄. [tap]과 같은 판정이다: 펼친 결과가 한 방향 운행·정차로 막히면 갈 수 없다.
@@ -1125,9 +1138,6 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   bool _handAcross(StopPick from, StopPick to) =>
       state.date == null && state.rows.any((row) => row.handedOnly && (row.seq == from.seq || row.seq == to.seq));
 
-  /// 계통을 넘어 구간마다 나눠 저장하는가.
-  bool _isAcross(StopPick from, StopPick to) => from.seq == _carried || _handAcross(from, to) || _stitchedRoutes(from, to) != null;
-
   /// 고른 두 행 사이가 같은 노선의 여러 계통을 이은 줄이면 그 계통들 (DESIGN §8.3). 한 계통 안이면 null.
   /// 접힌 줄 안의 역은 붙는 본선 역 자리로 보고 그 선형 계통을 더한다
   List<String>? _stitchedRoutes(StopPick from, StopPick to) {
@@ -1167,15 +1177,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     String? asOf,
     bool resolveUnknown = false,
   }) {
-    if (from.seq == _carried) return _resolver.across(state.lineId!, from.node, to.node, date: _date);
-    // 같은 노선의 여러 계통을 이은 줄이면 계통마다 나눠 저장한다 (DESIGN §8.3, §2.8 F)
-    if (_stitchedRoutes(from, to) case final routes?) return _resolver.acrossRoutes(routes, from.node, to.node, date: _date);
-    final route = _pickRoute(from, to);
-    if (_handAcross(from, to)) {
-      return _resolver.acrossRoutes([route, ...SelectorBuilder(_network).handRoutes(route)], from.node, to.node, date: _date);
-    }
+    if (_recordAcross(from, to, asOf: asOf, resolveUnknown: resolveUnknown) case final across?) return across.whole;
     return _resolver.record(
-      route,
+      _pickRoute(from, to),
       from.node,
       to.node,
       date: _date,
@@ -1183,6 +1187,81 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       direction: direction ?? (isLoop && from.node == to.node ? _lapDirection(from.node) : null),
       asOf: asOf == null ? null : DateSpan.parse(asOf),
       resolveUnknown: resolveUnknown,
+    );
+  }
+
+  /// 계통을 넘어 고른 구간의 펼친 결과([whole])와 저장할 구간들([legs]). 한 계통 안이면 null이다.
+  ///
+  /// 계통을 넘는 펼치기는 가장 짧은 길 하나만 고르고, 이설로 선로가 둘인 칸이 있어도 묻지 않는다. 그 결과를 그대로 믿으면 미리 보기는
+  /// 오르는데 저장한 기록은 「확인 필요」가 된다. 그래서 구간마다 저장한 기록을 다시 읽을 때와 같은 판정([RideInterpreter.expansions])을
+  /// 하고, 묻는 구간이 있으면 전체도 묻는다. 답([asOf]·[resolveUnknown])은 묻는 구간에만 넣는다.
+  /// 구간마다 선로 시기가 다르면 답한 때에 있던 선로다.
+  ({Expansion whole, List<_AcrossLeg> legs})? _recordAcross(StopPick from, StopPick to, {String? asOf, bool resolveUnknown = false}) {
+    final Iterable<String> routes;
+    if (from.seq == _carried) {
+      routes = _network.routesOfLine(state.lineId!);
+    } else if (_stitchedRoutes(from, to) case final stitched?) {
+      // 같은 노선의 여러 계통을 이은 줄이면 계통마다 나눠 저장한다 (DESIGN §8.3, §2.8 F)
+      routes = stitched;
+    } else if (_handAcross(from, to)) {
+      final route = _pickRoute(from, to);
+      routes = [route, ...SelectorBuilder(_network).handRoutes(route)];
+    } else {
+      return null;
+    }
+    final date = _date;
+    final found = _resolver.acrossRoutes(routes.toList(), from.node, to.node, date: date);
+    if (!found.saved) return (whole: found, legs: const []);
+    final parts = <Expansion>[];
+    final legs = <_AcrossLeg>[];
+    for (final leg in found.legs) {
+      Expansion read({String? direction, String? at, bool unknown = false}) => _resolver.record(
+            leg.routeId,
+            leg.from!,
+            leg.to!,
+            date: date,
+            direction: direction,
+            asOf: at == null ? null : DateSpan.parse(at),
+            resolveUnknown: unknown,
+            askDirection: true,
+          );
+      var part = read();
+      String? direction, at;
+      var unknown = false;
+      if (part.reason == ExpandReason.ambiguousPath) {
+        // 찾은 길과 같은 칸을 지나는 쪽이다. 닫힌 계통은 판이 바뀌어도 탄 쪽이 남아야 한다
+        for (final way in const [seqUp, seqDown]) {
+          final turned = read(direction: way);
+          if (turned.edges.toSet().containsAll(leg.edges)) (direction, part) = (way, turned);
+        }
+      }
+      if (part.reason == ExpandReason.relocatedParallel) {
+        if (asOf != null && part.options.isNotEmpty) {
+          final options = part.options;
+          at = options.lastWhere((option) => option.asOf.compareTo(asOf) <= 0, orElse: () => options.first).asOf;
+          part = read(direction: direction, at: at);
+        } else if (resolveUnknown) {
+          unknown = true;
+          part = read(direction: direction, unknown: true);
+        }
+      }
+      if (!part.saved) return (whole: part.copyWith(demoted: found.demoted), legs: const []);
+      if (_network.routes[leg.routeId]!.closed) direction ??= part.direction;
+      parts.add(part);
+      legs.add((lineId: leg.lineId, routeId: leg.routeId, from: leg.from!, to: leg.to!, direction: direction, asOf: at, unknown: unknown));
+    }
+    return (
+      whole: Expansion(
+        status: parts.any((part) => part.status == ResolveStatus.partial) ? ResolveStatus.partial : ResolveStatus.ok,
+        edges: [for (final part in parts) ...part.edges],
+        // 두 구간이 만나는 역은 한 번만 적는다
+        nodes: [for (final (at, part) in parts.indexed) ...part.nodes.skip(at == 0 ? 0 : 1)],
+        legs: [for (final part in parts) ...part.legs],
+        meters: parts.fold<int>(0, (sum, part) => sum + (part.meters ?? 0)),
+        date: found.date,
+        demoted: found.demoted,
+      ),
+      legs: legs,
     );
   }
 
@@ -1197,28 +1276,27 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   String _labelLine(Expansion result, String route) => legLineOf(_network, result, state.routeId ?? route, state.date).shown;
 
   /// 계통마다 한 구간으로 나눈다 (DESIGN §2.8 F).
-  Future<List<RideLeg>> _acrossLegs(Expansion result) async {
+  Future<List<RideLeg>> _acrossLegs(List<_AcrossLeg> legs) async {
     // 상태는 DB를 다녀오기 전에 읽는다. 다녀온 뒤의 상태는 다른 노선일 수 있다
     final book = ref.read(nameBookOnProvider(state.day));
-    final date = _date;
     final lineId = state.lineId;
     final shown = shownLine;
-    final names = await ref.read(packReaderProvider).nodeNames(result.nodes, date: state.day);
+    final names = await ref.read(packReaderProvider).nodeNames({for (final leg in legs) ...[leg.from, leg.to]}, date: state.day);
     return [
-      for (final (seq, leg) in result.legs.indexed)
+      for (final (seq, leg) in legs.indexed)
         RideLeg(
           seq: seq,
           lineId: LineId(leg.lineId),
           routeId: RouteId(leg.routeId),
-          fromNode: NodeId(leg.from!),
-          toNode: NodeId(leg.to!),
-          direction: _network.routes[leg.routeId]!.closed
-              ? _resolver.record(leg.routeId, leg.from!, leg.to!, date: date).direction
-              : null,
+          fromNode: NodeId(leg.from),
+          toNode: NodeId(leg.to),
+          direction: leg.direction,
+          resolveAsOf: leg.asOf,
+          resolveUnknown: leg.unknown,
           // 이어받은 노선 구간은 그 노선 이름이다
           lineLabel: nameOr(book.lines[leg.lineId == lineId ? shown : leg.lineId], leg.lineId),
-          fromLabel: nameOr(names[leg.from], leg.from!),
-          toLabel: nameOr(names[leg.to], leg.to!),
+          fromLabel: nameOr(names[leg.from], leg.from),
+          toLabel: nameOr(names[leg.to], leg.to),
         ),
     ];
   }
@@ -1287,8 +1365,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final toAlighted = !_passes(to);
     final expected = _preview(result);
     // 계통을 넘는 구간은 역 이름을 읽으러 DB를 다녀온다. 읽기 전의 상태 읽기는 여기서(부르는 순간) 끝난다
-    final legsRead = _isAcross(from, to)
-        ? _acrossLegs(result)
+    final across = _recordAcross(from, to, asOf: asOf, resolveUnknown: resolveUnknown);
+    final legsRead = across != null
+        ? _acrossLegs(across.legs)
         : Future.value([
             for (var lap = 0; lap < laps; lap++)
               RideLeg(
@@ -1377,6 +1456,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     );
   }
 }
+
+/// 계통을 넘어 고른 구간에서 한 계통 몫. 저장하는 구간 하나다.
+typedef _AcrossLeg = ({String lineId, String routeId, String from, String to, String? direction, String? asOf, bool unknown});
 
 /// 한 방향 운행·정차 때문에 화면이 알릴 것 (DESIGN §8 한 방향 운행·한 방향 정차).
 final class OneWayNote {

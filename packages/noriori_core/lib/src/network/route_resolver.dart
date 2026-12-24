@@ -420,7 +420,14 @@ final class RouteResolver {
 
   /// 그 두 역 사이의 선형들. 선형마다 처음 있던 날과 그날의 거리다.
   List<RelocationOption> relocationOptions(String routeId, String a, String b) {
-    final dates = network.lifeDates(routeId).toSet().toList()..sort();
+    // 칸이 끝난 날도 본다. 뒤를 잇는 선로가 바로 서지 않았거나 새 선로도 없어진 길이 언제까지였는지 안다 (新京成線 옛 新津田沼)
+    final dates = {
+      ...network.lifeDates(routeId),
+      for (final hop in network.hops(routeId))
+        for (final row in network.livesOf(hop.edge))
+          if (row.period.toLo.compareTo(DateSpan.maxDate) < 0) row.period.toLo,
+    }.toList()
+      ..sort();
     final seen = <String, RelocationOption>{};
     final until = <String, String?>{};
     String? current;

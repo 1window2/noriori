@@ -85,4 +85,21 @@ void main() {
     final x = across('a', 'zz', '1975-06-01');
     expect((x.status, x.reason), (ResolveStatus.invalid, ExpandReason.noPathEver));
   });
+
+  test('이설 선택지는 길이 끝난 날까지다. 새 선로가 뒤에 섰거나 새 선로도 없어졌으면 그 길의 끝이다', () {
+    // 옛 선로 ~1954, 새 선로 1961~1968
+    final spans = {'old': period('1950-01-01', '1954-01-01'), 'new': period('1961-01-01', '1968-01-01')};
+    final moved = RouteResolver(Network(NetworkData(
+      routes: const [NetRoute(id: 'r', lineId: 'l', role: 'branch', fromNode: 'a', toNode: 'b', closed: false)],
+      edges: const [NetEdge(id: 'old', n: 1, from: 'a', to: 'b', meters: 1200), NetEdge(id: 'new', n: 2, from: 'a', to: 'b', meters: 1100)],
+      routeEdges: const [NetRouteEdge(routeId: 'r', seq: 1, edgeId: 'new'), NetRouteEdge(routeId: 'r', seq: 2, edgeId: 'old')],
+      stops: [for (final (i, node) in ['a', 'b'].indexed) NetStop(routeId: 'r', seq: i, node: node, kmCum: i * 1.0, isStop: true, period: period('1950-01-01'))],
+      attrs: [for (final MapEntry(:key, :value) in spans.entries) NetAttr(edgeId: key, lineId: 'l', operatorId: 'o', lineageId: 'x', carryoverGroup: 'x', period: value)],
+      lives: [for (final MapEntry(:key, :value) in spans.entries) NetLife(edgeId: key, suspended: false, period: value)],
+      units: const [],
+      publicNodes: const {'a', 'b'},
+      nodeGroups: const {},
+    )));
+    expect([for (final option in moved.relocationOptions('r', 'a', 'b')) (option.meters, option.until)], [(1200, '1954-01-01'), (1100, '1968-01-01')]);
+  });
 }

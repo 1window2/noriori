@@ -18,17 +18,29 @@ final class PickedPath {
   final Set<int> below;
 
   /// [rows]는 줄기에 서는 줄이다. 접힌 줄 안의 줄까지 지나는 줄로 보려면 [all]을 준다.
-  factory PickedPath.of(List<SelectorRow> rows, List<String> nodes, {List<SelectorRow>? all}) {
+  ///
+  /// 경로가 지나지 않는 옛 역이 두 역 사이에 끼면 이웃한 줄끼리는 이어지지 않는다. 그 사이의 모든 줄에 [leaps]가 참이면
+  /// (그 줄의 계통이 두 역을 한 칸으로 잇는다) 끼인 줄 아래까지 경로에 넣는다.
+  factory PickedPath.of(List<SelectorRow> rows, List<String> nodes, {List<SelectorRow>? all, bool Function(String a, String b, SelectorRow row)? leaps}) {
     String pair(String a, String b) => a.compareTo(b) < 0 ? '$a\u0000$b' : '$b\u0000$a';
     final shown = {for (final row in rows) row.node};
     final walked = nodes.where(shown.contains).toList();
     final joined = {
       for (var i = 0; i + 1 < walked.length; i++) pair(walked[i], walked[i + 1]),
     };
-    final below = <int>{
-      for (var i = 0; i + 1 < rows.length; i++)
-        if (joined.contains(pair(rows[i].node, rows[i + 1].node))) rows[i].seq,
-    };
+    final on = walked.toSet();
+    final below = <int>{};
+    for (var i = 0; i + 1 < rows.length; i++) {
+      if (!on.contains(rows[i].node)) continue;
+      var next = i + 1;
+      while (next < rows.length && !on.contains(rows[next].node)) {
+        next++;
+      }
+      if (next == rows.length || !joined.contains(pair(rows[i].node, rows[next].node))) continue;
+      final skipped = rows.sublist(i + 1, next);
+      if (skipped.isNotEmpty && (leaps == null || !skipped.every((row) => leaps(rows[i].node, rows[next].node, row)))) continue;
+      below.addAll([for (var at = i; at < next; at++) rows[at].seq]);
+    }
     return PickedPath(
       stops: {
         for (final row in all ?? rows)

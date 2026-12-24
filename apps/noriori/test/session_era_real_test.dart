@@ -1,0 +1,128 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/features/record/controller/record_session_controller.dart';
+import 'package:noriori/features/record/ui/session_save_bar.dart' show relocationSpan;
+import 'package:noriori_core/noriori_core.dart';
+
+import 'real_pack_rig.dart';
+
+/// 실제 판의 노선 화면에서 고른 구간의 미리 보기와 저장한 기록의 판정이 같은가.
+void main() {
+  late RealPack rig;
+  late ProviderContainer container;
+
+  Future<RecordSessionController> open(String line, {required bool dated}) async {
+    container = rig.container();
+    addTearDown(container.dispose);
+    container.listen(recordSessionProvider, (_, _) {});
+    final session = container.read(recordSessionProvider.notifier);
+    await session.open(lineId: line, dateUnknown: !dated);
+    return session;
+  }
+
+  RecordSessionState state() => container.read(recordSessionProvider);
+
+  /// 고를 수 있는 모든 줄. 접힌 줄의 역도 든다.
+  List<SelectorRow> rows() => [
+        for (final row in [...state().visible, for (final line in state().lines) if (line is FoldLine) ...line.fold.rows.rows])
+          if (row.selectable) row,
+      ];
+
+  void pick(RecordSessionController session, String from, String to) {
+    session.clearPicks();
+    final open = rows();
+    session.tap(open.firstWhere((row) => row.node == from));
+    session.tap(open.firstWhere((row) => row.node == to));
+  }
+
+  group('실제 판', skip: noPack, () {
+    setUpAll(() async => rig = await RealPack.open());
+    tearDownAll(() => rig.close());
+
+    test('이어 그린 옛 자리 줄에서 선로가 둘이던 칸을 고르면 시기를 묻고, 답을 기록에 남긴다', () async {
+      final session = await open('l_matsudo_line', dated: false);
+      pick(session, 'n_maebara', 'n_shin_tsudanuma_old');
+      // 묻기 전에는 어느 선로인지 몰라 완주율을 보이지 않는다
+      expect(state().ridePreview, isNull);
+      final asked = await session.draft();
+      expect(asked, isA<DraftAskRelocation>());
+      final options = (asked as DraftAskRelocation).options;
+      expect([for (final option in options) relocationSpan(options, option)], ['~1953.11.1', '1961.8.23~1968.5.14']);
+      for (final (option, meters) in [(options.first, 1200), (options.last, 1100)]) {
+        final ready = await session.draft(asOf: option.asOf) as DraftReady;
+        expect(ready.meters, meters);
+        expect(ready.legs.single.resolveAsOf, option.asOf);
+        expect(ready.expected!.newMeters, meters);
+        final read = RideInterpreter(rig.network).expansions(Ride.draft(legs: ready.legs, dateInput: null));
+        expect((read.single.status, read.single.meters), (ResolveStatus.ok, meters));
+      }
+      final unknown = await session.draft(resolveUnknown: true) as DraftReady;
+      expect(unknown.legs.single.resolveUnknown, isTrue);
+    });
+
+    test('날짜 모름에서 지나지 않는 옛 역이 사이에 끼어도 고른 구간이 끊기지 않고 칠해진다', () async {
+      final session = await open('l_ikawa_line', dated: false);
+      pick(session, 'n_okuizumi', 'n_okuoikojo');
+      int seq(String node) => state().visible.firstWhere((row) => row.node == node).seq;
+      for (var at = seq('n_okuizumi'); at < seq('n_okuoikojo'); at++) {
+        expect(state().coversBelow(at), isTrue, reason: '$at');
+      }
+      expect(state().coversBelow(seq('n_okuoikojo')), isFalse);
+      // 옛 역은 지나지 않았다
+      expect(state().isPicked(seq('n_okashima')), isFalse);
+    });
+
+    test('접힌 옛 선로로 고른 구간은 곁의 새 선로를 칠하지 않는다', () async {
+      final session = await open('l_fukuchiyama_line', dated: false);
+      pick(session, 'n_namaze', 'n_takedao_fukuchiyama');
+      int seq(String node) => state().visible.firstWhere((row) => row.node == node).seq;
+      expect(state().coversBelow(seq('n_namaze')), isFalse);
+      expect(state().coversBelow(seq('n_nishinomiyanajio')), isFalse);
+    });
+
+    test('모든 노선에서 저장할 구간을 다시 읽으면 미리 보기와 같은 칸이고 확인 필요가 되지 않는다', () async {
+      final bad = <String>[];
+      var tried = 0, asked = 0;
+      for (final line in {for (final route in rig.network.routes.values) route.lineId}) {
+        if (rig.network.routesOfLine(line).length < 2) continue;
+        for (final dated in [false, true]) {
+          final session = await open(line, dated: dated);
+          // 이어 그린 계통마다 양 끝 역
+          final ends = <String, List<String>>{};
+          for (final row in rows()) {
+            (ends[state().origin[row.seq]?.routeId ?? ''] ??= []).add(row.node);
+          }
+          final nodes = {for (final list in ends.values) ...[list.first, list.last]}.toList();
+          for (final a in nodes) {
+            for (final b in nodes) {
+              if (a == b) continue;
+              pick(session, a, b);
+              if (state().to == null) continue;
+              tried++;
+              var draft = await session.draft();
+              if (draft case DraftAskRelocation(:final options)) {
+                asked++;
+                draft = await session.draft(asOf: options.first.asOf);
+              }
+              if (draft is DraftAskDirection) draft = await session.draft(direction: seqUp);
+              // 끊긴 노선의 두 끝은 오늘 탈 수 없다
+              if (dated && draft is DraftUnridable) continue;
+              if (draft is! DraftReady) {
+                bad.add('$line $a→$b $dated: ${draft is DraftFailed ? draft.reason : draft.runtimeType}');
+                continue;
+              }
+              final read = RideInterpreter(rig.network).expansions(Ride.draft(legs: draft.legs, dateInput: draft.dateInput));
+              if (read.any((part) => part.status != ResolveStatus.ok)) bad.add('$line $a→$b $dated: ${[for (final part in read) part.reason]}');
+              final shown = state().preview!;
+              if (shown.saved && read.expand((part) => part.edges).join(' ') != shown.edges.join(' ')) bad.add('$line $a→$b $dated: 다른 칸');
+            }
+          }
+        }
+      }
+      printOnFailure(bad.take(60).join('\n'));
+      expect(bad, isEmpty);
+      expect(tried, greaterThan(1000));
+      expect(asked, greaterThan(0));
+    }, timeout: const Timeout(Duration(minutes: 5)));
+  });
+}
