@@ -589,8 +589,8 @@ void main() {
     expect(state.covers(0), isTrue);
     expect(state.passes('n_kanda_chuo_main'), isTrue);
     expect(state.passes('n_takao'), isFalse);
-    expect(find.textContaining('1.3km'), findsOneWidget);
-    expect(find.textContaining('8.3km'), findsOneWidget);
+    expect(findShownContaining('1.3 km'), findsOneWidget);
+    expect(findShownContaining('8.3 km'), findsOneWidget);
     await tester.tap(find.text('기록하기'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
     await _frames(tester, 10);
@@ -833,7 +833,7 @@ void main() {
     await tester.tap(find.text('열기'));
     await tester.pumpAndSettle();
     expect(find.text('쇼난 모노레일'), findsOneWidget);
-    expect(find.textContaining('6.6 km'), findsOneWidget);
+    expect(findShownContaining('6.6 km'), findsOneWidget);
     await tester.runAsync(() async {
       await tester.tap(find.text('공유하기'));
       await tester.pump();
@@ -2106,7 +2106,7 @@ void main() {
       await tester.tap(find.text('취소'));
       await settle(tester);
       expect((await live(tester)).keys.toSet(), {'inside', 'through', 'later'});
-      expect(find.textContaining('수정'), findsNothing);
+      expect(find.textContaining('삭제됨'), findsNothing);
 
       await openClear(tester);
       await tester.tap(find.byKey(confirm));
@@ -2117,12 +2117,68 @@ void main() {
       expect(left['later']!.legs.single.lineId.value, lineId);
       final rest = [for (final r in left.values) if (r.rideId.value != 'later') r];
       expect(rest.single.legs.map((leg) => leg.lineId.value), ['l_tokaido_main_line']);
-      expect(find.textContaining('기록 2건 수정'), findsOneWidget);
+      expect(find.textContaining('기록 2건 삭제됨'), findsOneWidget, reason: '확인 창의 건수와 같다');
       await tester.tap(find.text('되돌리기'));
       await settle(tester);
       final back = await live(tester);
       expect(back.keys.toSet(), {'inside', 'through', 'later'});
       expect(back['through']!.legs, hasLength(2));
+    });
+
+    testWidgets('노선 기록 모두 지우기는 확인 필요 기록도 지운다: 창의 건수·지운 기록·알림이 같고, 다른 노선까지 이어진 확인 필요 기록은 그대로다', skip: _skip != null, (tester) async {
+      // 이 노선에 없는 역까지 탔다고 적혀 구간을 칠하지 못하는 기록
+      Ride lost(String id, {bool through = false, String date = '2024-05-07'}) {
+        final base = rig.ride(id, lineId, 3, 0, date: date);
+        final first = base.legs.single;
+        RideLeg leg(int seq, String line, String route, NodeId from, String to) => RideLeg(
+              seq: seq,
+              lineId: LineId(line),
+              routeId: RouteId(route),
+              fromNode: from,
+              toNode: NodeId(to),
+              lineLabel: '노선',
+              fromLabel: '가',
+              toLabel: '나',
+            );
+        return Ride(
+          rideId: base.rideId,
+          legs: [
+            leg(0, lineId, first.routeId.value, first.fromNode, 'n_yokohama'),
+            if (through) leg(1, 'l_tokaido_main_line', 'r_tokaido_main_line', const NodeId('n_yokohama'), 'n_tachikawa'),
+          ],
+          datasetVersion: base.datasetVersion,
+          createdAt: 1000,
+          updatedAt: 1000,
+          deviceId: 'd',
+          dateInput: date,
+        );
+      }
+
+      // 칠한 구간이 하나도 없어도 지울 수 있다
+      await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: [lost('alone')])));
+      await show(tester);
+      await settle(tester);
+      await openClear(tester);
+      expect(shown('난부선 · 기록 1건'), findsOneWidget);
+      await tester.tap(find.byKey(confirm));
+      await settle(tester);
+      expect(await live(tester), isEmpty);
+      expect(find.textContaining('기록 1건 삭제됨'), findsOneWidget);
+
+      await tester.runAsync(() => rig.session.records.apply(Change(
+            before: const [],
+            after: [three().first, lost('check'), lost('through check', through: true), lost('later check', date: '2099-01-01')],
+          )));
+      await settle(tester);
+      await openClear(tester);
+      expect(shown('난부선 · 기록 2건'), findsOneWidget);
+      await tester.tap(find.byKey(confirm));
+      await settle(tester);
+      expect((await live(tester)).keys.toSet(), {'through check', 'later check'});
+      expect(find.textContaining('기록 2건 삭제됨'), findsOneWidget);
+      await tester.tap(find.text('되돌리기').last);
+      await settle(tester);
+      expect((await live(tester)).keys.toSet(), {'inside', 'check', 'through check', 'later check'});
     });
 
     testWidgets('노선 기록 창: 잘릴 기록이 없으면 그 줄이 없고, 떠 있는 동안 들어온 기록은 지우지 않는다', skip: _skip != null, (tester) async {
@@ -2300,8 +2356,8 @@ void main() {
       // 이름은 줄바꿈 규칙(noWidow)의 이음표가 들어 있어 빼고 본다
       String plain(String? text) => (text ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
       expect(find.byWidgetPredicate((w) => w is Text && plain(w.data).contains('와타라세 계곡선 →')), findsOneWidget);
-      expect(find.textContaining('/ 44.1 km'), findsNothing);
-      expect(find.textContaining('/ 7.0 km'), findsWidgets);
+      expect(findShownContaining('/ 44.1 km'), findsNothing);
+      expect(findShownContaining('/ 7.0 km'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 

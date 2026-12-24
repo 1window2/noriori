@@ -86,16 +86,17 @@ final class SectionCommands {
   String _id() => newUuid(_ref.read(nowProvider)());
 
   /// 덮는 기록을 전부 자른다. 하나라도 막히면 아무것도 고치지 않는다. [only]가 있으면 그 기록만 자른다.
-  Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections, {Set<RideId>? only}) async {
-    final (:before, :after, :cut, trimmed: _, :stopped) = await _cut(lineId, sections, only: only);
+  /// [whole]이면 노선 전체 삭제다: 이 노선에서만 탔지만 어느 구간도 칠하지 못한 기록(확인 필요 등)도 지운다.
+  Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections, {Set<RideId>? only, bool whole = false}) async {
+    final (:before, :after, :cut, trimmed: _, :stopped) = await _cut(lineId, sections, only: only, whole: whole);
     if (stopped != null) return stopped;
     final change = await _ref.read(sessionProvider).records.apply(Change(before: before, after: after));
     return SectionOff(change, cut.length);
   }
 
   /// [turnOff]가 무엇을 고칠지 미리 본다.
-  Future<SectionOffPreview> previewOff(String lineId, Iterable<DiagramSection> sections) async {
-    final cut = await _cut(lineId, sections);
+  Future<SectionOffPreview> previewOff(String lineId, Iterable<DiagramSection> sections, {bool whole = false}) async {
+    final cut = await _cut(lineId, sections, whole: whole);
     return SectionOffPreview(rides: cut.cut, trimmed: cut.trimmed, stopped: cut.stopped);
   }
 
@@ -104,6 +105,7 @@ final class SectionCommands {
     String lineId,
     Iterable<DiagramSection> sections, {
     Set<RideId>? only,
+    bool whole = false,
   }) async {
     const nothing = (before: <Ride>[], after: <Ride>[], cut: <RideId>{}, trimmed: 0, stopped: SectionUntouched());
     final session = _ref.read(sessionProvider);
@@ -111,12 +113,12 @@ final class SectionCommands {
     final units = {
       for (final section in sections) ...section.units,
     };
-    final ids = await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider), today: _ref.read(todayProvider));
+    final ids = units.isEmpty ? const <RideId>{} : await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider), today: _ref.read(todayProvider));
     final rides = [
       for (final id in ids)
         if (only == null || only.contains(id)) ?await session.records.ride(id),
     ];
-    if (rides.isEmpty) return nothing;
+    if (rides.isEmpty && !whole) return nothing;
     final interpreter = RideInterpreter(network);
     final nodes = {
       for (final ride in rides)
@@ -164,6 +166,19 @@ final class SectionCommands {
             after[row.before.rideId] = row.after;
           }
           if (pieces.any((piece) => !piece.isDeleted)) trimmed++;
+      }
+    }
+    if (whole) {
+      // 확인 필요 기록은 구간을 칠하지 않아 위에서 잡히지 않는다. 「이 노선의 기록」에는 세므로 두면 다 지웠는데도 목록에 남는다.
+      // 다른 노선까지 이어진 기록은 잘라 낼 자리를 몰라 그대로 둔다
+      final today = _ref.read(todayProvider);
+      for (final id in await _ref.read(recordQueriesProvider).watchRideIdsForLine(lineId).first) {
+        if (cut.contains(id) || (only != null && !only.contains(id))) continue;
+        final was = await session.records.ride(id);
+        if (was == null || was.isDeleted || isPlannedInput(was.dateInput, today) || was.legs.any((leg) => leg.lineId.value != lineId)) continue;
+        cut.add(id);
+        before.putIfAbsent(id, () => was);
+        after[id] = was.withDeletedAt(now) as Ride;
       }
     }
     if (cut.isEmpty) return nothing;

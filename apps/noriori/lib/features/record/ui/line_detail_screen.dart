@@ -62,12 +62,13 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     }
   }
 
-  void _report(SectionEdit edit) {
+  /// [cleared]는 노선 전체 삭제다. 잘린 기록도 이 노선에서는 지워졌으므로 확인 창의 건수와 같은 「n건 삭제됨」이다
+  void _report(SectionEdit edit, {bool cleared = false}) {
     if (!mounted) return;
     final t = context.t.lineDetail;
     switch (edit) {
       case SectionOff(:final change, :final rides):
-        _say(t.turnedOff(n: rides), undo: change);
+        _say(cleared ? context.t.record.deletedCount(n: rides) : t.turnedOff(n: rides), undo: change);
       case SectionOn(:final change, :final restored):
         _say(restored ? t.restored : t.turnedOn, undo: change);
       case SectionRefused(reason: CutBlock.hiddenNode):
@@ -106,8 +107,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
             for (final section in route.sections)
               if (section.editable && section.ridden) section,
         ];
-        if (targets.isEmpty) return;
-        final preview = await commands.previewOff(widget.lineId, targets);
+        final preview = await commands.previewOff(widget.lineId, targets, whole: true);
         if (!mounted) return;
         if (preview.stopped case final stopped?) return _report(stopped);
         if (!await confirmDelete(context, title: t.confirmDelete.line, lines: [
@@ -118,7 +118,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
           return;
         }
         if (!mounted) return;
-        _report(await commands.turnOff(widget.lineId, targets, only: preview.rides));
+        _report(await commands.turnOff(widget.lineId, targets, only: preview.rides, whole: true), cleared: true);
       }, failed: context.t.session.saveFailed);
 
   Future<void> _toggleVisit(DiagramStop stop, String name) =>
@@ -257,7 +257,11 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
           ),
         ],
       ),
-      body: GestureDetector(
+      // 가로 화면에서 노치 쪽 옆을 비운다
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: GestureDetector(
         onLongPressStart: (details) {
           final at = _sectionAt(details.globalPosition);
           if (at == null) return;
@@ -318,6 +322,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 32)),
           ],
+        ),
         ),
       ),
     );
@@ -431,7 +436,8 @@ class _Header extends ConsumerWidget {
             child: FilledButton(onPressed: onRecord, child: Text(t.record)),
           ),
           ]) inset(child),
-          if (rideCount > 0) _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
+          // 기록이 없어도 자리를 지킨다. 첫 구간을 누를 때 줄이 생기면 아래 노선도가 통째로 밀려 다음에 누를 자리가 어긋난다
+          _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [
@@ -460,7 +466,7 @@ class _Header extends ConsumerWidget {
   }
 }
 
-/// 「이 노선의 기록 · n건 ›」. 이 노선을 지난 기록이 있을 때만 단다. 누르면 그 기록만 모은 목록으로 간다 (DESIGN §8.2)
+/// 「이 노선의 기록 · n건 ›」. 누르면 이 노선을 지난 기록만 모은 목록으로 간다. 기록이 없으면 0건이고 누를 수 없다 (DESIGN §8.2)
 class _LineRidesLink extends ConsumerWidget {
   const _LineRidesLink({required this.lineId, required this.count, this.planned = 0});
 
@@ -475,6 +481,7 @@ class _LineRidesLink extends ConsumerWidget {
     final name = nameIn(ref.watch(nameBookProvider).lines, lineId);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      enabled: count + planned > 0,
       title: Text([
         context.t.record.lineRides(n: count),
         if (planned > 0) context.t.planned.plus(n: planned),
@@ -541,7 +548,7 @@ class _ScoreRow extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(label, style: text.labelLarge),
-            Text(
+            NoWidowText(
               '${t.km(num: kmLabel(score.numMeters), den: kmLabel(score.denMeters))}  ${percentLabel(score)}',
               style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures),
             ),
