@@ -300,8 +300,8 @@ names + aliases ─────────▶  names.sqlite (표시 이름·별
 
 | 어디서 | 무엇을 |
 |---|---|
-| CI (`Data` 워크플로) | `data/source/`를 컴파일해 아래 검사 중 원천 스냅샷(`data/imports/`) 없이 되는 것을 돌림 |
-| 로컬 (판을 낼 때) | 같은 컴파일에 더해 원천과의 대조(`audit_ext`: 거리·순서·이름의 출처 값)와 판 릴리스 검사(회귀, `appsim`, `invariants`, 판 번호)를 돌림 (ARCHITECTURE §4.4) |
+| CI (`Data` 워크플로), 로컬 | `data/source/`를 컴파일해 아래 검사와 감사(`audit_db`)·회귀·`appsim`·`invariants`를 돌림 (ARCHITECTURE §4.4 「검사 단계」) |
+| 로컬 (`data/imports/`가 있을 때) | 위에 더해 원천과의 대조(`audit_ext`: 거리·순서·이름의 출처 값, `verify.py`의 station_database 이름 대조)와 기준판과의 실체 대조(`entity_diff`) |
 
 | 분류 | 검사 |
 |---|---|
@@ -403,7 +403,7 @@ names + aliases ─────────▶  names.sqlite (표시 이름·별
 **운행 계통 (services 모듈) — 입력 편의용**
 노리츠부시의 "路線名で検索"은 공식 노선이 아닌 통칭·운행 계통(예: `中央快速線 東京～高尾`)으로 입력하게 하고, 저장할 때 위 표처럼 공식 노선 구간으로 쪼갭니다. 같은 구조를 둡니다.
 ```yaml
-# services/services.yaml (tools/gen_source.py가 data/overrides/services.json에서 만듦)
+# services/services.yaml (정의는 data/overrides/services.json. 고치면 이 파일도 같이 고친다: 시드 동결 뒤 생성기는 후보만 냄)
 id: s_chuo_rapid
 closed: false                # 순환 운전이면 true (야마노테선 일주)
 editions:                    # 시기별 판. 기간이 겹치지 않음
@@ -691,7 +691,7 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 - 손 보정은 스크립트 안의 표가 아니라 파일(`data/overrides/`, 역·노선·칸을 더하는 것은 `data/source/`)에 둡니다. 스크립트 안에 있던 표 33개(`NOCONT`·`RENAME`·`POSFIX` 등)는 `data/overrides/hand_tables.json`에 표마다 설명과 함께 옮겼습니다 (2026-11-04).
 - 빌드는 `tools/`의 스크립트로 고정하고 의존성을 잠급니다. 데이터 단계는 네트워크를 쓰지 않습니다 (§2.6).
 - 원본은 모두 출처별 폴더에 있습니다 (2026-11-04). 공개 ID 표는 출처가 아니라 추적 파일 `data/ids/id_map.json`입니다 (10회차 W4).
-- **보정 행의 근거 자리** (9회차 2026-12-03): 사실을 고치는 보정 파일은 행마다 근거를 둡니다. 행이 사전 꼴이면 행 안 칸(`why`·`source` 등), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `data/overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)이고, `kana_evidence.json`·값이 곧 사유인 파일도 같은 자리로 봅니다(파일 안 `_근거` 사전은 10회차 W6-B에 곁 파일로 옮겨 자리가 하나다). 규칙·추정·번역으로 만든 표(`kana_est`·`lines_ja`·`lines_en`·`lines_ko`·`operators_ko`·`names_ko`·`line_fix`·`kanji_readings`·`wikidata_labels`)는 파일 머리 설명(값 사전은 `data/README.md`의 머리 설명 표)에 만든 규칙·도구·기준 문서를 적고, 설정·열쇠 파일(`as_of`·`edge_keys`)은 근거를 두지 않습니다. 근거 글은 자료 이름·판·쪽·URL·revid로 적고 절대 경로는 쓰지 않으며, 연구 원자료는 상대 이름으로만 가리킵니다. 9회차에 근거 없던 사실 보정 2,342행을 로컬 원자료·조사 기록과 다시 대조해 맞은 것만 넣었고(「(낮음)」「(자동 대조)」「(부분)」 표시는 사람이 다시 볼 행), 못 찾은 행은 `provenance/_baseline.json`에만 남겨 줄여 갑니다. `tools/check_override_keys.py`가 근거 없는 새 행, 낡은 기준 목록, 곁 파일의 떠도는 열쇠, 절대 경로, 머리 설명 없는 표를 막습니다. 컴파일·생성은 `provenance/`를 읽지 않아 빌드 결과는 바뀌지 않습니다 (`data/README.md` 「보정 행의 근거 자리」).
+- **보정 행의 근거 자리** (9회차 2026-12-03): 사실을 고치는 보정 파일은 행마다 근거를 둡니다. 행이 사전 꼴이면 행 안 칸(`why`·`source` 등), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `data/overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)이고, `kana_evidence.json`·값이 곧 사유인 파일도 같은 자리로 봅니다(파일 안 `_근거` 사전은 10회차 W6-B에 곁 파일로 옮겨 자리가 하나다). 규칙·추정·번역으로 만든 표(`kana_est`·`lines_ja`·`lines_en`·`lines_ko`·`operators_ko`·`names_ko`·`line_fix`·`kanji_readings`·`wikidata_labels`·`source_revisions`)는 파일 머리 설명(값 사전은 `data/README.md`의 머리 설명 표)에 만든 규칙·도구·기준 문서를 적고, 설정·열쇠 파일(`as_of`·`edge_keys`)은 근거를 두지 않습니다. 근거 글은 자료 이름·판·쪽·URL·revid로 적고 절대 경로는 쓰지 않으며, 연구 원자료는 상대 이름으로만 가리킵니다. 9회차에 근거 없던 사실 보정 2,342행을 로컬 원자료·조사 기록과 다시 대조해 맞은 것만 넣었고(「(낮음)」「(자동 대조)」「(부분)」 표시는 사람이 다시 볼 행), 못 찾은 행은 `provenance/_baseline.json`에만 남겨 줄여 갑니다. `tools/check_override_keys.py`가 근거 없는 새 행, 낡은 기준 목록, 곁 파일의 떠도는 열쇠, 절대 경로, 머리 설명 없는 표를 막습니다. 컴파일·생성은 `provenance/`를 읽지 않아 빌드 결과는 바뀌지 않습니다 (`data/README.md` 「보정 행의 근거 자리」).
 
 **출처 모듈화** (사용자 결정, 2026-11-04): 문제가 생긴 출처를 하나씩 뺄 수 있게 나눕니다. 국토교통성 등에서 문제 제기가 오면 사용자가 알려 주고, 그 출처를 끕니다.
 | 항목 | 규칙 |
@@ -699,7 +699,7 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 | 원본 | 출처마다 `data/imports/<출처>/` 폴더 하나 |
 | 값 | 값마다 출처 태그 (`source`). 좌표, km, 날짜, 이름, 선형 모두 |
 | 선형 | 출처별 파일 `data/source/geometry/<출처>.yaml` (§2.11) |
-| 끄기 | 출처 목록 한 곳에서 끄고 다시 빌드하면 그 출처의 값이 빠짐. 출처 목록은 `data/sources.json`. 필수 출처(노리츠부시, station_database, 위키백과)를 끄면 빌드가 멈춤. 꺼진 출처의 값이 남으면 `verify.py`가 실패 |
+| 끄기 | 출처 목록은 `data/sources.json`. 필수 출처(노리츠부시, station_database, 위키백과)를 끄면 빌드가 멈춤. 다른 출처를 끄면 그 값을 `data/source/`에서 지우거나 다른 출처의 값으로 바꿀 때까지 `verify.py`가 실패 (ARCHITECTURE §4.0) |
 | 빠진 값 | 다음 출처로 채우고, 없으면 §4.1 등급 하향 규칙 (폐선은 지도 표시 → 기록 가능 → 열람 전용, 현행 노선은 열람 전용으로 내리지 않고 뼈대 값이 비면 CI 실패) |
 
 **뼈대 데이터의 역할**. 모든 출처를 서로 대조해 맞는 값만 씁니다 (사용자 결정, 2026-11-04, §2.6 교차 검증).
@@ -1838,7 +1838,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 - 빌린 바탕의 방위·新 머리(東西南北新) 하이픈은 다른 역의 공식 꼴이 아니라 판정 표(`en_prefix_split.json`)대로 한다(南砂町三丁目 Minamisunamachi 3-chome, 2026-12-07 보충 결정 ①을 빌리기에도). 그 밖의 낱말 경계(大和八木駅前 Yamato-Yagi-ekimae)와 글자·장음 기호는 공식 그대로다. 공식 역 이름(한 낱말 꼴)으로 시작하는 규칙 이름은 그 줄기의 장음 기호를 따른다(桑園駅通 Sōen'ekidori, `en_rules.stem_macron`). 노선 전용 이름 행의 일본어·읽기가 기본 이름과 같으면 영어도 기본 행의 것(공식)이다 (10-2회차 F6·F7, 2026-12-08)
 - 하이픈 뒤 글자의 대문자·소문자는 회사마다 그 회사 공식 역 이름 꼴을 따른다(JR東海 Shin-Yokohama, 東急·相鉄 Shin-yokohama). 노선 이름에 역 이름이 들어 있으면 그 노선을 가진 회사의 공식 역 이름과 같은 꼴이다(Tokyu Shin-yokohama Line). 다르면 감사 K256이 센다.
 - 공식도 일본어 위키 정보칸도 아닌 사람 값(옛 이름의 영어 위키 표기 + 현행 공식 꼴 등)은 `en_fix.json` node의 「노드|일본어 이름」 열쇠로 둡니다. 출처는 hand입니다(大阪ドーム前千代崎 Osaka Dome-mae Chiyozaki, 10회차 AN-4). 같은 열쇠가 `en_jawiki.json`에도 있으면 보정 열쇠 검사가 멈춥니다.
-- 한자 읽기 표(`data/overrides/kanji_readings.json`, 장음 경계 찾기)가 없으면 생성이 멈춥니다. 표는 이름에서 배운 것이라 `python3 -I tools/dev/kanji_readings.py --check`로 지금 이름에서 다시 배운 표와 같은지 봅니다(릴리스 전 대조, 10회차 N13).
+- 한자 읽기 표(`data/overrides/kanji_readings.json`, 장음 경계 찾기)가 없으면 생성이 멈춥니다. 표는 이름에서 배운 것이라 `python3 -I tools/dev/kanji_readings.py --check`로 지금 이름에서 다시 배운 표와 같은지 봅니다(손으로 돌리는 대조이고 빌드는 부르지 않음, 10회차 N13).
 
 노선은 `線` → `Line`, `本線` → `Main Line`, `支線` → `Branch Line`, `新幹線` → `Shinkansen`, `鉄道` → `Railway`로 옮기고 나머지는 읽기대로 적습니다. 노리츠부시 읽기 앞에 붙은 회사 이름은 일본어 이름에 없는 글자이므로 뗍니다. `ん`은 b, p, m 앞에서 `m`, 모음 앞에서 `n'`입니다. 계통은 양 끝 역의 영어 이름을 `~`로 잇습니다. 노선·사업자·계통·운행 계통의 영어 이름은 `tools/gen_en_names.py`가 `data/source/names/en.yaml`에 만듭니다. 역의 영어 이름은 시드(`tools/gen_source.py`)가 `data/source/names/names.yaml`에 둡니다. 앱 문구는 영어로 번역합니다.
 
