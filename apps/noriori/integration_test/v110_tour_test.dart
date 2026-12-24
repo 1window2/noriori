@@ -450,7 +450,7 @@ void main() {
 
       // d. 1.1.0 후보 표시 (docs/research/v1.1.0-display-impl.md §4). d6·d10·d11(저장 왕복·백업·스키마 5)은 아래 저장 대조와
       // store 시험이 맡는다
-      const tokyo = 'n_tokyo', hakata = 'n_hakata', shinjuku = 'n_shinjuku', yokohama = 'n_yokohama', omiya = 'n_omiya';
+      const tokyo = 'n_tokyo', hakata = 'n_hakata', shinjuku = 'n_shinjuku', shibuya = 'n_shibuya', yokohama = 'n_yokohama', omiya = 'n_omiya';
       const sendai = 'n_sendai_senseki', morioka = 'n_morioka', ueno = 'n_ueno';
 
       // d1. 東京→博多: 1번이 新幹線 줄기(첫 후보는 2번)
@@ -533,10 +533,10 @@ void main() {
         await closeJourney();
       }
 
-      // d5. 新宿→東京: 우회가 길어 조합이 거절되는 갈래를 누르면 그 갈래를 품은 후보로 가고 함께 바뀐 구간을 알린다
+      // d5. 渋谷→横浜: 우회가 길어 조합이 거절되는 갈래를 누르면 그 갈래를 품은 후보로 가고 함께 바뀐 구간을 알린다
       if (_want('d5')) {
-        await openJourney(shinjuku, tokyo);
-        final display = await displayOf(shinjuku, tokyo);
+        await openJourney(shibuya, yokohama);
+        final display = await displayOf(shibuya, yokohama);
         final branch = display == null ? null : comboBranch(display, passes: false);
         _check('$lang d5 거절될 조합 갈래 있음', branch != null);
         if (branch != null) {
@@ -545,7 +545,7 @@ void main() {
           await tapKey('figure-hit-$branch');
           await _wait(tester, () => byKey('choice-pending').evaluate().isEmpty);
           await _pumpFor(tester, const Duration(milliseconds: 800));
-          final now = container.read(journeyDisplayProvider(queryOf(shinjuku, tokyo))).value;
+          final now = container.read(journeyDisplayProvider(queryOf(shibuya, yokohama))).value;
           final at = now == null ? null : currentOf(now);
           _check('$lang d5 실패하면 그 갈래를 품은 후보로',
               at != null && now!.tree.paths[at].contains(branch) && byKey('choice-notice').evaluate().isNotEmpty, '후보 $at');
