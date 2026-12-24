@@ -774,10 +774,10 @@ void main() {
       expect(listed.whereType<Visit>().map((v) => v.visitId), isNot(contains(stale.visitId)));
       expect(listed.whereType<Ride>().map((r) => r.rideId), containsAll([a.rideId, b.rideId]));
       final commands = container.read(deletedCommandsProvider);
-      await commands.restore((await records.ride(a.rideId))!);
+      await commands.restoreChecked((await records.ride(a.rideId))!);
       expect((await records.trip(trip.tripId))!.isDeleted, isFalse, reason: '여정 없이 살아나면 묶음이 사라진다');
       expect((await records.ride(a.rideId))!.isDeleted, isFalse);
-      await commands.restore((await records.visit(visit.visitId))!);
+      await commands.restoreChecked((await records.visit(visit.visitId))!);
       expect((await records.visit(visit.visitId))!.isDeleted, isFalse);
       // 여정을 오래전에 지워 이름이 비워졌으면 기록만 여정 없이 되살린다
       final old = DateTime.now().millisecondsSinceEpoch - (restoreDays + 5) * 24 * 60 * 60 * 1000;
@@ -786,7 +786,7 @@ void main() {
       await records.apply(Change(before: const [], after: [lost, c]));
       expect((await records.tidy()).emptied, greaterThanOrEqualTo(1));
       expect((await records.trip(lost.tripId))!.title, isEmpty);
-      await commands.restore((await records.ride(const RideId('gone-c')))!);
+      await commands.restoreChecked((await records.ride(const RideId('gone-c')))!);
       final back = (await records.ride(const RideId('gone-c')))!;
       expect(back.isDeleted, isFalse);
       expect(back.tripId, isNull);

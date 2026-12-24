@@ -39,17 +39,13 @@ final class DeletedCommands {
 
   final Ref _ref;
 
-  /// 여정째 지운 기록이면 여정도 함께 되살린다. 여정 없이 살아나면 묶음이 사라진다.
+  /// 삭제한 기록이나 역 방문 하나를 되살린다. [outside]는 이어 탄 기록 묶음 밖으로 되살렸는가다 (v1.1.0-journey-list-design §7.3·W3).
   ///
-  /// 여정을 먼저 지워 되살릴 기간([restoreDays]일)이 지났거나 삭제 표시까지 지워졌으면 이름이 남아 있지
-  /// 않다. 그때는 기록만 여정 없이 되살린다.
-  Future<Change> restore(UserRecord record) async => (await restoreChecked(record)).change;
-
-  /// [restore]와 같고, 이어 탄 기록 묶음 밖으로 되살렸는지([outside])도 준다 (v1.1.0-journey-list-design §7.3·W3).
+  /// 이어 탄 기록의 하위는 지금 살아 있는 구성원에 넣었을 때의 묶음 모양을 미리 본다. 이 기록 때문에 겹침(전체 수정으로 다시 짠
+  /// 묶음에 옛 하위가 돌아옴 등)이 생기면 묶음 밖 기록으로 되살리고, 끊김을 메우거나 그대로면 묶음에 넣는다.
   ///
-  /// 이어 탄 기록의 하위를 되살릴 때, 그 순간 살아 있는 구성원에 이 기록을 넣은 묶음 모양을 미리 본다. 이 기록 때문에 겹침
-  /// (전체 수정으로 다시 짠 묶음에 옛 하위가 돌아옴 등)이 생기면 묶음 칸을 비워 묶음 밖 기록으로 되살린다. 끊김을 메우거나
-  /// 그대로면 묶음에 넣는다. 여정 처리는 그 뒤 같은 규칙이다.
+  /// 여정째 지운 기록이면 여정도 함께 되살린다. 여정의 되살릴 기간([restoreDays]일)이 지났거나 삭제 표시까지 지워졌으면
+  /// 이름이 남아 있지 않으므로 기록만 여정 없이 되살린다.
   Future<({Change change, bool outside})> restoreChecked(UserRecord record) async {
     final records = _ref.read(sessionProvider).records;
     final now = _ref.read(nowProvider)();
