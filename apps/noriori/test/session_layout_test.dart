@@ -401,13 +401,18 @@ void main() {
       await line(tester, locale, nambu(), shape, 1, date: '2024-05-05', pick: true);
       final bar = find.byType(SessionSaveBar);
       final save = tester.getRect(find.descendant(of: bar, matching: find.byType(FilledButton)));
-      for (final element in find.descendant(of: bar, matching: find.byType(NoWidowText)).evaluate()) {
+      // 요약의 모든 글(안내 줄도)을 잰다. 단추의 글만 뺀다
+      final texts = find.descendant(of: bar, matching: find.byType(Text)).evaluate().where(
+            (element) => element.findAncestorWidgetOfExactType<FilledButton>() == null && element.findAncestorWidgetOfExactType<TextButton>() == null,
+          );
+      expect(texts, isNotEmpty);
+      for (final element in texts) {
         final box = element.renderObject! as RenderBox;
-        final widget = element.widget as NoWidowText;
-        final rows = (box.size.height / (tester.widget<Text>(find.descendant(of: find.byWidget(widget), matching: find.byType(Text))).style!.fontSize! * 1.6)).ceil();
-        expect(rows, lessThanOrEqualTo(2), reason: widget.text);
+        final widget = element.widget as Text;
+        final size = (widget.style?.fontSize ?? DefaultTextStyle.of(element).style.fontSize)!;
+        expect((box.size.height / (size * 1.6)).ceil(), lessThanOrEqualTo(2), reason: widget.data);
         // 단추는 요약 옆이 아니라 아래에 있다
-        expect(box.localToGlobal(Offset.zero).dy, lessThan(save.top), reason: widget.text);
+        expect(box.localToGlobal(Offset.zero).dy, lessThan(save.top), reason: widget.data);
       }
     });
 
@@ -464,6 +469,27 @@ void main() {
       expect([for (final text in tester.widgetList<Text>(find.descendant(of: find.byType(ListTile), matching: find.byType(Text)))) text.data], contains(t.record.lineRides(n: 1)));
       expect(tester.getTopLeft(rows.first), before);
       await _wipe(tester);
+    });
+
+    testWidgets('완주하는 마지막 구간을 눌러도 노선도가 밀리지 않는다 ($code)', skip: noPack != null, (tester) async {
+      for (final line in const ['l_ome_line', 'l_hakushin_line']) {
+        final container = await _show(tester, locale, () => LineDetailScreen(lineId: line), shape: (width: 320, height: 4000, landscape: false));
+        final badge = find.text(t.lineDetail.completeCurrent).hitTestable();
+        expect(badge, findsNothing);
+        final rows = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionRow');
+        List<DiagramSection> sections() => container.read(lineDiagramProvider(line)).value!.routes.first.sections;
+        final commands = container.read(sectionCommandsProvider);
+        await tester.runAsync(() => commands.turnOn(line, [for (final s in sections().skip(1)) if (!s.ridden) s]));
+        await _settle(tester);
+        final before = tester.getTopLeft(rows.first);
+        await tester.tap(rows.first);
+        await _settle(tester);
+        expect(sections().every((s) => s.ridden), isTrue);
+        expect(badge, findsWidgets, reason: line);
+        expect(tester.getTopLeft(rows.first), before, reason: line);
+        await _wipe(tester);
+        await _close(tester);
+      }
     });
 
     testWidgets('기록 나누기: 끊는 자리를 골라도 역 줄이 밀리지 않고, 고르기 전 단추는 개수 없이 꺼져 있다 ($code)', skip: noPack != null, (tester) async {

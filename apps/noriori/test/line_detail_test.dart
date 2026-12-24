@@ -2187,7 +2187,7 @@ void main() {
       await settle(tester);
       await openClear(tester);
       expect(shown('난부선 · 기록 1건'), findsOneWidget);
-      expect(find.textContaining('이 노선 구간만'), findsNothing);
+      expect(findShownContaining('이 노선 구간만'), findsNothing);
       await tester.runAsync(
         () => rig.session.records.apply(Change(before: const [], after: [rig.ride('new', lineId, 4, 6, date: '2024-06-01')])),
       );

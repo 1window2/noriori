@@ -536,7 +536,7 @@ class _ScoreRow extends StatelessWidget {
   final String label;
   final Score score;
 
-  /// 완주 배지 글자. 없으면 배지를 보이지 않는다.
+  /// 완주 배지 글자. 있으면 완주하기 전에도 배지 자리를 비워 둔다. 마지막 구간을 누를 때 배지가 줄을 늘려 노선도가 밀리지 않게 한다.
   final String? badge;
 
   /// 전에 얻은 배지라 100%가 아니어도 보인다.
@@ -561,15 +561,21 @@ class _ScoreRow extends StatelessWidget {
               '${t.km(num: kmLabel(score.numMeters), den: kmLabel(score.denMeters))}  ${percentLabel(score)}',
               style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures),
             ),
-            if (badge != null && (score.complete || held))
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: tokens.lineRiddenSoft,
-                  borderRadius: BorderRadius.circular(999),
+            if (badge case final badge?)
+              Visibility(
+                visible: score.complete || held,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: tokens.lineRiddenSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  // 옅은 파랑 바탕에 흐린 글자는 꺼진 단추처럼 보이고 대비도 모자란다
+                  child: Text(badge, style: text.labelSmall?.copyWith(color: tokens.text)),
                 ),
-                // 옅은 파랑 바탕에 흐린 글자는 꺼진 단추처럼 보이고 대비도 모자란다
-                child: Text(badge!, style: text.labelSmall?.copyWith(color: tokens.text)),
               ),
           ],
         ),
