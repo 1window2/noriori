@@ -181,9 +181,20 @@ final class RecordQueries {
               RideChangeReport(
                 edition: row.read('edition'),
                 createdAt: row.read('created_at'),
-                changes: decodeRideChanges(row.read('body')),
+                changes: _changesOf(row.read('body')),
               ),
           ]);
+
+  /// 백업에서 온 내역의 본문은 글자인지만 보고 받았다. 꼴이 어긋난 한 줄이 목록 전체를 막지 않게 빈 내역으로 본다.
+  static List<RideChange> _changesOf(String body) {
+    try {
+      return decodeRideChanges(body);
+    } on FormatException {
+      return const [];
+    } on TypeError {
+      return const [];
+    }
+  }
 
   // 기록의 해. 유효 날짜 범위(`effective_lo`~`effective_hi`)의 두 끝이 같은 해일 때만 안다.
   // 연대만 아는 기록도 폐지일이 범위를 한 해로 좁히면 든다. 날짜 모름은 하한이 없어 빠진다.

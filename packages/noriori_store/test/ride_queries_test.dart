@@ -120,6 +120,17 @@ void main() {
   Future<void> put(List<UserRecord> rows) =>
       store.apply(Change(before: const [], after: rows));
 
+  test('변경 내역 하나의 본문이 꼴에 어긋나도 나머지 내역은 보인다', () async {
+    final body = encodeRideChanges(const [RideChange(lineId: 'l_a', label: '가', before: 10, after: 20)]);
+    await put([
+      for (final (i, text) in ['{}', '[1]', '[{}]', '아님', body].indexed)
+        ChangeNote(noteId: 'n$i', edition: 'e$i', body: text, createdAt: 100 + i, updatedAt: 0, deviceId: 'd'),
+    ]);
+    final reports = await queries.watchChangeReports().first;
+    expect(reports.map((report) => report.edition), ['e4', 'e3', 'e2', 'e1', 'e0']);
+    expect(reports.map((report) => report.changes.length), [1, 0, 0, 0, 0]);
+  });
+
   test('기록 목록에 시각·가져온 출처·승하차·갈아탄 수·지난 노선이 실린다', () async {
     clock = 5000;
     await put([

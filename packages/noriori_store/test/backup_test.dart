@@ -382,6 +382,32 @@ void main() {
     });
   });
 
+  group('파일 폴더의 쓰기', () {
+    late Directory place;
+    late LocalBackupFolder local;
+    List<String> files() => [for (final entry in place.listSync()) entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty)]..sort();
+
+    setUp(() {
+      place = Directory('${scratch.path}/local')..createSync();
+      local = LocalBackupFolder(place);
+    });
+
+    test('쓰지 못하면 임시 파일을 남기지 않는다', () async {
+      // 같은 이름의 폴더가 있어 이름 바꾸기가 실패한다
+      Directory('${place.path}/noriori-1-premerge.json').createSync();
+      await expectLater(local.write('noriori-1-premerge.json', '내용'), throwsA(isA<FileSystemException>()));
+      expect(files(), ['noriori-1-premerge.json']);
+    });
+
+    test('도중에 죽어 남은 임시 파일은 다음 쓰기가 지우고, 우리 것이 아닌 파일은 그대로 둔다', () async {
+      File('${place.path}/noriori-1-premerge.json.tmp').writeAsStringSync('반쯤');
+      File('${place.path}/other.json.tmp').writeAsStringSync('남의 것');
+      await local.write('noriori-2-premerge.json', '내용');
+      expect(files(), ['noriori-2-premerge.json', 'other.json.tmp']);
+      expect(await local.read('noriori-2-premerge.json'), '내용');
+    });
+  });
+
   group('병합 직전 스냅샷', () {
     const day = 24 * 60 * 60 * 1000;
 
