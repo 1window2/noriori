@@ -425,11 +425,14 @@
   "line": "近江鉄道八日市線",
   "line_id": "l_yokaichi_line",
   "ko": "만요 아카네선",
-  "why": "近江鉄道 八日市線 八日市–近江八幡 전체의 애칭(2013-03-16 本線 애칭과 함께로 보이나 八日市線 문서엔 날짜 없음). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
+  "why": "近江鉄道 八日市線 八日市–近江八幡 전체의 애칭(2013-03-16 本線과 多賀線의 애칭 3개와 함께 쓰기 시작). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
-   "https://ja.wikipedia.org/w/index.php?title=近江鉄道八日市線&oldid=108616013"
+   "https://ja.wikipedia.org/w/index.php?title=近江鉄道八日市線&oldid=108616013",
+   "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/notice/nickname/index.html",
+   "https://web.archive.org/web/20130527172018/http://www.ohmitetudo.co.jp:80/railway/info/2013/naming/index.html"
   ],
-  "through": "2나 아님: 近江鉄道 역 목록이 八日市線과 本線을 따로 실음(2026-12-23 봄)"
+  "through": "2나 아님: 近江鉄道 역 목록이 八日市線과 本線을 따로 실음(2026-12-23 봄)",
+  "since": "2013-03-16"
  },
  "南海線": {
   "line_id": "l_nankai_main_line",
@@ -1445,10 +1448,12 @@
   "kana": "はなさきせん",
   "kana_source": "jawiki「根室本線」revid 111795994: 「花咲線」（はなさきせん）",
   "since": "1991-07-01",
-  "why": "根室本線 釧路–根室의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 운행 정보는 「根室線（花咲線）」, Yahoo!路線情報의 열차 줄은 「根室本線」.",
+  "why": "根室本線 釧路–根室의 애칭. 회사 운행 정보가 2023년부터 「根室線 (花咲線) [釧路～根室間]」으로 괄호 안에만 적으므로 그 뒤로는 구간 찾는 말. 2023-01-01까지는 「花咲線 釧路～根室間」이 따로 한 항목이라 운행 계통(s_hanasaki_line)으로도 있음.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=根室本線&oldid=110395326",
-   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ根室本線 根室行」"
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ根室本線 根室行」",
+   "https://web.archive.org/web/20230607194850/https://www3.jrhokkaido.co.jp/webunkou/data/master/kukan_master.json?38759",
+   "https://web.archive.org/web/20230101072828/https://www3.jrhokkaido.co.jp/webunkou/"
   ]
  },
  "彦根・多賀大社線": {
@@ -1472,11 +1477,13 @@
   "kana": "ひこね・たがたいしゃせん",
   "kana_source": "jawiki「彦根・多賀大社線」revid 79368406: 彦根・多賀大社線（ひこね・たがたいしゃせん）",
   "since": "2013-03-16",
-  "why": "本線 米原–高宮 + 多賀線 高宮–多賀大社前의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 목록은 本線·多賀線, Yahoo!路線情報의 열차 줄은 「近江鉄道本線」.",
+  "why": "本線 米原–高宮 + 多賀線 高宮–多賀大社前의 애칭. 회사 역 목록이 2022-06-30부터 本線, 八日市線, 多賀線으로 적으므로 그 뒤로는 구간 찾는 말. 2013-03-16부터 그때까지는 목록의 항목이 이 애칭 4개뿐이라 운행 계통(s_ohmi_hikone_taga_line)으로도 있음.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
    "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
-   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 多賀大社前行」"
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 多賀大社前行」",
+   "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/station/index.html",
+   "https://web.archive.org/web/20220630092845/https://www.ohmitetudo.co.jp/railway/ride/station/"
   ],
   "through": "2나 아님: 近江鉄道 역 목록이 本線과 多賀線을 따로 실음(2026-12-23 봄)"
  },
@@ -1495,11 +1502,13 @@
   "kana": "ことうおうみじせん",
   "kana_source": "jawiki「近江鉄道本線」revid 111771648 애칭 「湖東近江路線」(읽기 표기 없음): 湖東（ことう）近江路（おうみじ）線. 近江（おうみ）는 kana_fix operator:o_ohmi_railway おうみてつどう",
   "since": "2013-03-16",
-  "why": "本線 高宮–八日市의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 목록은 本線, Yahoo!路線情報의 열차 줄은 「近江鉄道本線」.",
+  "why": "本線 高宮–八日市의 애칭. 회사 역 목록이 2022-06-30부터 本線, 八日市線, 多賀線으로 적으므로 그 뒤로는 구간 찾는 말. 2013-03-16부터 그때까지는 목록의 항목이 이 애칭 4개뿐이라 운행 계통(s_ohmi_koto_omiji_line)으로도 있음.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
    "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
-   "https://transit.yahoo.co.jp/search/result?from=高宮&to=八日市 (2026-12-22 열람) 「近江鉄道本線」"
+   "https://transit.yahoo.co.jp/search/result?from=高宮&to=八日市 (2026-12-22 열람) 「近江鉄道本線」",
+   "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/station/index.html",
+   "https://web.archive.org/web/20220630092845/https://www.ohmitetudo.co.jp/railway/ride/station/"
   ]
  },
  "水口・蒲生野線": {
@@ -1517,11 +1526,13 @@
   "kana": "みなくち・がもうのせん",
   "kana_source": "jawiki「近江鉄道本線」revid 111771648 애칭 「水口・蒲生野線」(읽기 표기 없음): 水口（みなくち）・蒲生野（がもうの）線",
   "since": "2013-03-16",
-  "why": "本線 八日市–貴生川의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 목록은 本線, Yahoo!路線情報의 열차 줄은 「近江鉄道本線」.",
+  "why": "本線 八日市–貴生川의 애칭. 회사 역 목록이 2022-06-30부터 本線, 八日市線, 多賀線으로 적으므로 그 뒤로는 구간 찾는 말. 2013-03-16부터 그때까지는 목록의 항목이 이 애칭 4개뿐이라 운행 계통(s_ohmi_minakuchi_gamono_line)으로도 있음.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
    "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
-   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 貴生川行」"
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 貴生川行」",
+   "https://web.archive.org/web/20160404132746/http://www.ohmitetudo.co.jp/railway/station/index.html",
+   "https://web.archive.org/web/20220630092845/https://www.ohmitetudo.co.jp/railway/ride/station/"
   ]
  },
  "こうや花鉄道": {
@@ -2094,6 +2105,36 @@
   "why": "외래어 표기법으로 적은 한국어 꼴. 보이는 이름은 나무위키 표제를 따르고(docs/rules/service-name.md) 이 꼴은 찾기에만 둠.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=京浜東北線&oldid=111688556"
+  ]
+ },
+ "ほっとスパ・ライン": {
+  "line": "野岩鉄道会津鬼怒川線",
+  "line_id": "l_aizu_kinugawa_line",
+  "ko": "핫 스파 라인",
+  "since": "2006-03-18",
+  "why": "会津鬼怒川線 전체의 애칭(2006-03-18). 회사 연혁 「会津鬼怒川線に愛称「ほっとスパ・ライン」付加。」. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
+  "src": [
+   "https://www.yagan.co.jp/company/"
+  ],
+  "through": "2나 아님: 野岩鉄道 노선·역 안내가 会津鬼怒川線만 실음(2026-12-23 봄)"
+ },
+ "北九州銀行レトロライン": {
+  "line": "平成筑豊鉄道門司港レトロ観光線",
+  "line_id": "l_mojiko_retro_scenic_line",
+  "ko": "키타큐슈 은행 레트로 라인",
+  "since": "2011-11-03",
+  "why": "門司港レトロ観光線 전체의 애칭(명명권. 2011-11-03부터이고 그 앞은 やまぎんレトロライン). 회사 누리집 「トロッコ列車「北九州銀行レトロライン」の公式サイト。平成筑豊鉄道門司港レトロ観光線。」. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
+  "src": [
+   "https://www.retro-line.net/"
+  ]
+ },
+ "白山ジオパークライン": {
+  "line": "北陸鉄道石川線",
+  "line_id": "l_ishikawa_line",
+  "ko": "하쿠산 지오파크 라인",
+  "why": "石川線 전체의 애칭. 회사 누리집 「石川線（白山ジオパークライン）新造車両」. 쓰기 시작한 날은 모름. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
+  "src": [
+   "https://web.archive.org/web/20261127044510/https://www.hokutetsu.co.jp/"
   ]
  }
 }
