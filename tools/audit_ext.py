@@ -1764,9 +1764,9 @@ for t,rs in _cur.items():
         own=[o for o in rs if o[0]!=r[0] and o[3]!='auto:name_key' and o[2]==r[2] and o[0] in _pos5 and r[0] in _pos5 and _d105(_pos5[o[0]],_pos5[r[0]])<1]
         if far and not own:K105.append((r[0],t,r[2],sorted(far)[:3]))
 put('K105 노드 읽기가 이름 열쇠 손 표로 다른 곳 같은 이름 역과 공유',K105,60,lvl='err')
-# ---- K106 지금 운영 중인 역(여는 계통에 오늘도 정차)에 읽기가 없음 (13회차 2026-11-19 사용자 지시: 「모든 현재 운영 중인 역은 읽기가 있어야 한다」) ----
+# ---- K106 지금 운영 중인 역(어느 계통에든 오늘도 정차)에 읽기가 없음 (13회차 2026-11-19 사용자 지시: 「모든 현재 운영 중인 역은 읽기가 있어야 한다」) ----
 K106=[]
-for r in m.execute("select distinct s.node_id from route_stop s join route r on r.id=s.route_id where s.is_stop=1 and s.valid_to='ongoing' and (r.closed is null or r.closed=0)"):
+for r in m.execute("select distinct s.node_id from route_stop s where s.is_stop=1 and s.valid_to='ongoing'"):
     t=n.execute("select text,kana from name where entity_type='node' and lang='ja' and entity_id=? and valid_from is null and valid_to is null",(r[0],)).fetchone()
     if not t or not t[1]:K106.append((r[0],t[0] if t else None))
 put('K106 지금 운영 중인 역에 읽기 없음',K106,60,lvl='err')
@@ -1896,7 +1896,7 @@ rows=[]
 for x in NB:
     if x['g'] not in('jr','pr','tm'):continue
     st=[(nz(re.sub(r'^\(臨\)','',l.strip('*').strip('[]'))),float(k)) for l,k in x['s']]
-    cnt_=collections.Counter(r_ for nm_,_ in st for r_ in _byname179.get(nm_,()))
+    cnt_=collections.Counter(r_ for nm_,_ in st for r_ in sorted(_byname179.get(nm_,())))   # 동점이면 늘 같은 계통
     if not cnt_:continue
     rid_,c_=cnt_.most_common(1)[0]
     if c_<max(3,len(st)//2):continue

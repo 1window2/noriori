@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # tools/audit_services.py 단위 시험. 완성된 DB와 정의의 사본(메모리)을 규칙마다 하나씩 망가뜨려 그 감사가 그 계통을 거는지 본다.
 #   python3 -I tools/test_audit_services.py      (tools/all.sh가 test_check_ids 뒤에 부른다)
-import copy,json,os,re,sqlite3,sys,unittest
+import copy,datetime,json,os,re,sqlite3,sys,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import audit_services as A
 from common import open_ro
@@ -96,6 +96,10 @@ class Audit(unittest.TestCase):
         # 두 끝을 오가는 판의 한 칸만 한 방향으로 만든다. 끝에서 작은 고리를 돌아 나오는 판(金沢 1系統)은 test_clean이 깨끗함을 본다
         i='s_kanazawa_tram_4';r='r_kanazawashinai_line_hashibacho_higashi_kanazawa'
         e,a,b=s.m0.execute('select e.id,e.from_node,e.to_node from route_edge r join edge e on e.id=r.edge_id where r.route_id=? order by r.seq limit 1',(r,)).fetchone();d='1945-12-01'
+        s.hit('K260f',i,sql=[('insert into edge_one_way values(?,?,?,?,?,?,?,?,?,?)',r,e,a,b,d,d,d,'ongoing','9999-12-31','9999-12-31')])
+        # 판의 한가운데서 한 방향이 되어도 건다. 그날 선로에 다른 변화가 없어도 토막을 나눠 본다
+        f,t=s.m0.execute('select valid_from_hi,valid_to_lo from service_edition where service_id=? and edition=0',(i,)).fetchone();n=lambda x:datetime.date.fromisoformat(max(x,A.FLOOR)).toordinal()
+        d=datetime.date.fromordinal((n(f)+n(t))//2).isoformat()
         s.hit('K260f',i,sql=[('insert into edge_one_way values(?,?,?,?,?,?,?,?,?,?)',r,e,a,b,d,d,d,'ongoing','9999-12-31','9999-12-31')])
     def test_overlap_and_gap(s):
         d=s.m0.execute('select valid_from_lo from service_edition where service_id=? and edition=1',(s.many,)).fetchone()[0]
@@ -217,7 +221,7 @@ class Audit(unittest.TestCase):
         s.hit('K266a',s.now,edit=no_why);s.hit('K266a',s.now,edit=level);s.hit('K266b',s.now,edit=no_url);s.hit('K266c',s.now,edit=null);s.hit('K266d',s.now,edit=date)
     def test_line_sources(s):
         x=next(r for r in s.o0['line_mark.json']['rows'] if r.get('code'));k=s.o0['line_mark.json']['rows'].index(x)
-        def bare(o,_):o['line_mark.json']['rows'][k]['code_src']='들은 말'
+        def bare(o,_):o['line_mark.json']['rows'][k]['code_src']='들은 말 (Yellow, follow)'   # 낱말 안의 low는 수준이 아니다
         s.hit('K266e',x['line'],edit=bare);s.hit('K266f',x['line'],edit=bare)
     def test_lock(s):
         def gone(o,lock):lock.remove(s.now)
@@ -230,6 +234,10 @@ class Audit(unittest.TestCase):
         def by(o,_):cite(o,_);s.row(o,s.now)['editions'][0]['why']+=f' {v["at"]}판의 표에 있음'
         s.assertNotIn(s.now,[r[0] for r in s.run_(edit=by)['K268b']])
         s.hit('K268b',s.now,edit=cite);s.hit('K268a',s.now,edit=unknown);s.hit('K268c',s.now,edit=late)
+        # 구간·시기별 기호 행(marks)의 날도 본다
+        i=next(x['id'] for x in s.o0['services.json'] if x.get('marks'))
+        def mark(o,_):s.row(o,i)['marks'][0].update(valid_from=v['at'],code_src=f'https://ja.wikipedia.org/w/index.php?title=x&oldid={k} (medium)')
+        s.hit('K268b',i,edit=mark)
     def test_section_words(s):
         # 구간 애칭이 이름 표·별칭 표·master의 글 열에 남으면 건다. 띄어쓰기만 다르거나 다른 글에 섞여 있어도 건다
         word,v=next((k,x) for k,x in s.o0['service_aliases.json'].items() if isinstance(x,dict) and x.get('sections'));i=v['id'];line=v['sections'][0]['line_id']
@@ -248,6 +256,7 @@ class Audit(unittest.TestCase):
         i=s.m0.execute('select service_id from service_hue order by 1').fetchone()[0]
         put=lambda src:[('update service_hue set hex=?,src=? where service_id=?','008000',src,i)]
         s.hit('K272',i,sql=put('위키백과 oldid 1 (medium)'))
+        s.hit('K272',i,sql=[('update service_hue set hex=?,src=? where service_id=?','FF00FF','위키백과 oldid 1 (medium)',i)])
         for src in('https://example.co.jp/map.pdf (high)','https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=1 (medium)'):s.assertEqual(s.run_(sql=put(src))['K272'],[])
     def test_naming(s):
         # 이름 규칙 K273(docs/rules/service-name.md). 단계마다 지금 다니는 계통 하나를 골라 기록이나 이름을 하나씩 망가뜨린다

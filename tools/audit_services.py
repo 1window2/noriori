@@ -13,9 +13,10 @@ EVEN='（[^（）]*[–～][^（）]*）$'
 def day(s,k):
     if s<'0001-01-02' or s>='9999':return s
     return (datetime.date.fromisoformat(s)+datetime.timedelta(days=k)).isoformat()
+LV=re.compile(r'(?<![A-Za-z])(high|medium|low)(?![A-Za-z])')   # yellow·follow 안의 low를 수준으로 읽지 않는다
 def level(s):
     """근거 글의 수준. 적혀 있으면 그것, 없으면 출처의 종류로 정한다: 사업자·관청의 공식 자료 high, 위키백과 medium, 위키데이터 low (audit_db K266)"""
-    s=str(s or '');m=re.search(r'high|medium|low',s)
+    s=str(s or '');m=LV.search(s)
     if m:return m[0]
     if re.search(r'공식|보도자료|プレスリリース|(?<!wiki)(?<!wikipedia)\.(co|or|go|lg|ne)\.jp|railway|subway|metro|city\.',s):return 'high'
     if re.search(r'wikidata',s,re.I):return 'low'
@@ -147,6 +148,7 @@ class Services:
         for r,_,_ in e['parts']:
             for x in s.redge[r]:
                 for p in s.life[x]:cut|={y for y in p[:4] if a<y<b}
+                for p in s.oneway.get((r,x),()):cut|={y for y in p[2:4] if a<y<b}
             if hasattr(s,'_hd') and r not in s._hd:s._hd[r]={z for (rr,_),v in s.halt.items() if rr==r for w in v for z in w}
             for y in s._hd[r] if hasattr(s,'_hd') else ():
                 if a<y<b:cut.add(y)
@@ -397,7 +399,6 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         if len(v)>1:
             ids=sorted(i for i in ed if S.name(i,l)==t);R['K265c'].append((ids[0],l,t,ids[1:4]))
     # ---- 근거
-    LV=re.compile(r'high|medium|low')
     URL=re.compile(r'https?://|『[^』]+』')
     memo={}
     def struct(i):
@@ -450,7 +451,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     def bounds(v):
         v=str(v or '');z=re.findall(r'\d{4}-\d\d-\d\d',v);return z
     rows=[(x['id'],str(e.get('from')),e.get('from'),e.get('to'),' '.join(e.get('src') or [])+' '+str(e.get('why') or '')) for x in S.src for e in x['editions']]
-    rows+=[(x['id'],'기호',x.get('valid_from'),x.get('valid_to'),str(x.get('code_src'))) for x in S.src]
+    rows+=[(x['id'],'기호',c.get('valid_from'),c.get('valid_to'),str(c.get('code_src'))) for x in S.src for c in [x]+list(x.get('marks') or [])]
     rows+=[(x['line'],'|'.join(str(x.get(q) or '') for q in('code','route','from')),x.get('valid_from'),x.get('valid_to'),str(x.get('code_src'))) for x in S.marks]
     for i,k,f,t,s_ in rows:
         ids=set(re.findall(r'(?:oldid|revid)[=: ]*(\d{6,})',s_))

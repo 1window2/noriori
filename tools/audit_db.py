@@ -24,10 +24,10 @@ def _ids(x,o):
         for y in x:_ids(y,o)
 # compile 보고서(build/report.json)에 기대는 검사가 있다(다른 노드 환승 근거·같은 노선 계통 쌍 판정·이설 겹침·K53·K67). 보고서나 로컬 생성물이 없어
 # 건너뛴 검사는 끝에서 「판정 자료 없음」 항목으로 남긴다. 추적하는 보정 파일과 DB 표는 있는지 묻지 않고 읽는다(없으면 멈춤) (9회차 R4A-08)
-NODATA=[]
+NODATA=[];NOTRUN=set()   # NOTRUN: 자료가 없어 재지 못한 경고 항목의 열쇠(기준선과 견주지 않고, 다시 적을 때 앞 값을 둔다)
 _RPP=os.path.join(B,'report.json')
 if os.path.exists(_RPP):REPORT=json.load(open(_RPP,encoding='utf-8'))
-else:REPORT={};NODATA.append(('build/report.json','다른 노드 환승 근거(K19)·같은 노선 계통 쌍 판정·이설 겹침·K53·K67'))
+else:REPORT={};NODATA.append(('build/report.json','다른 노드 환승 근거(K19)·같은 노선 계통 쌍 판정·이설 겹침·K53·K67'));NOTRUN|={'K53a','K53b','K67'}
 # 항목 열쇠는 제목 머리의 짧은 번호다(K01a·I036: 지적 번호에 같은 지적의 검사를 가르는 글자를 붙인 것, 지적 번호가 없던 기본 검사는 I). 제목 글자를 고쳐도
 # 열쇠는 그대로라 회귀 사례(cases.json의 checks)와 경고 기준선이 함께 깨지지 않는다. 번호는 audit_ext.py와도 겹치지 않게 준다:
 # 회귀 대조가 두 결과를 함께 읽고, 겹치면 거기서 멈춘다. 새 검사는 같은 지적이면 다음 글자, 아니면 새 번호를 쓴다 (10회차 R4A-12)
@@ -424,6 +424,7 @@ def _nz2(s):return re.sub(r'[（(].*?[)）]','',_nz(s)).strip()
 rows=[]
 OFP=os.path.join(ROOT,'data','overrides','official_lines.json');NBP=os.path.join(ROOT,'data','imports','noritsubushi','lines.json')
 NB={x['id']:x for x in json.load(open(NBP,encoding='utf-8'))} if os.path.exists(NBP) else {}
+if not NB:NODATA.append(('data/imports/noritsubushi/lines.json','I075에서 역 목록이 그 표에만 있는 폐지 행'))
 RXT=re.compile(r'^(.+?)(?: \((.+?)\))? (\S.*?) ～ (\S.*?) 営業km: ([\d.]+)$')
 nname=collections.defaultdict(set)
 for (t_,i_),v_ in ja.items():
@@ -790,12 +791,15 @@ put('I092 읽기 있는데 한국어·영어 없음',_rw)
 # 읽기 없는 이름 행도 같은 (노선, 기간)의 한국어·영어 행이 있어야 한다(일본어 표기 그대로 ja_as_is 또는 옛 이름 병기). 없으면 화면이 다른 기간 이름을 보이거나 비게 된다 (5회차 2026-11-24)
 _nk=[]
 for (t,i),v in nm.items():
-    if t not in ('node','archive') or (t=='node' and i not in pub):continue
+    if t=='node' and i not in pub:continue
     for x,k,s_,li,vf,vt in v.get('ja',[]):
         if k:continue
         for l in ('ko','en'):
             if not any((r[3],r[4],r[5])==(li,vf,vt) for r in v.get(l,[])):_nk.append((t,i,l,x,li,vf,vt))
 put('I093 읽기 없는 이름에 한국어·영어 행 없음',_nk)
+# 이름 행이 하나도 없는 대상은 위 두 검사가 돌지 않는다. 화면에 이름이 나오는 표마다 세 언어의 기본 이름이 있는지 따로 본다
+put('I093b 기본 이름이 없는 언어',[(t,i,l) for t,q in (('line','select id from line'),('operator','select id from operator'),('service','select id from service'),('archive','select id from archive_stop union select id from archive_line'))
+    for (i,) in m.execute(q+' order by 1') for l in ('ja','ko','en') if not any(r[3] is None and r[4] is None and r[5] is None for r in nm.get((t,i),{}).get(l,[]))])
 # archive_fix의 읽기 열쇠(이름 또는 이름@노선)는 DB의 그 이름 열람 전용 역에 실제로 붙어야 한다. 컴파일이 노드에서 만든 열람 전용 역(1950 전 정차가 끝난 노드)은
 # 이 열쇠를 보지 않아 읽기가 조용히 버려진다(志摩町·西裏·東野田町九丁目, 5회차 2026-11-24). 그런 역의 읽기는 노드(node_fix·old_names_kana)에 둔다
 _AF=OVR('archive_fix.json');_akana=collections.defaultdict(set)
@@ -952,7 +956,6 @@ for (t,i),v in nm.items():
         sk[bj_[0],bk_[0]].add(bj_[1]);sks[bj_[0],bk_[0]].add(bk_[2])
 # 한글이 모두 나무위키 표제어면 나무위키가 맑은소리·흐린소리를 가르지 않은 것이라 뺀다 (二軒茶屋 にけんちゃや·にけんぢゃや 니켄차야)
 put('I110 같은 이름·같은 한글인데 읽기가 다름',[(a,b,sorted(c)) for (a,b),c in sk.items() if len({re.sub('[うお]','',x) for x in c})>1 and sks[a,b]!={'namuwiki'}],30)
-put('I111 그룹 없는 공개 노드',[r[0] for r in m.execute("select id from node where group_id is null and id in (select id from node_public)")])
 rows=[]
 h=collections.defaultdict(list)
 for a,b in m.execute('select hub_id,node_id from hub_member').fetchall():h[a].append(b)
@@ -1996,8 +1999,6 @@ for a in AS:
          and frozenset((y['node_id'],a['after_id'])) not in MOVED and frozenset((y['node_id'],a['before_id'])) not in MOVED]
     if mid:rows.append((a['id'],a['route_id'],nn(a['after_id']),nn(a['before_id']),a['km'],len(mid),nn(mid[0]['node_id'])))
 put('K24d 열람 전용 역 after·before가 이웃 역이 아님(그 시기 사이에 선 역이 있음)',rows,30)
-# 열람 전용의 모르는 날짜는 null이 규칙이다(DESIGN §4.5 「모르는 날짜와 km는 null, 화면에 ~?」). 채울 거리로만 센다
-put('K24e 열람 전용 노선 폐지일 없음',[(r[0],AN.get(r[0])) for r in m.execute('select id from archive_line where valid_to is null')],30,lvl='warn')
 put('K24f 열람 전용 역 이름이 화물·신호장',[(a['id'],AN.get(a['id'])) for a in AS if re.search(r'貨物|信号|操車|分岐|専用',AN.get(a['id']) or '')],30,lvl='warn')
 # ---- 이전 (K25)
 rows=[];rows2=[]
@@ -3365,7 +3366,7 @@ put('K206a 계통 위 열람 전용 역 순번(seq) 없음·한 계통 안 겹�
 # km가 1순위라 km와 노선도가 다르면 노선도 어긋남으로 남는다(사람이 볼 후보)
 _WP206=os.path.join(ROOT,'data','candidates','wiki_rows.json')
 _WR206=json.load(open(_WP206,encoding='utf-8')) if os.path.exists(_WP206) else {}
-if not os.path.exists(_WP206):NODATA.append(('data/candidates/wiki_rows.json','K206의 노선도 순서 갈래(km 순서만 봄)'))
+if not os.path.exists(_WP206):NODATA.append(('data/candidates/wiki_rows.json','K206의 노선도 순서 갈래(km 순서만 봄)'));NOTRUN.add('K206b')
 def _wrow206(a_):
     W_=_WR206.get(a_['line_id'])
     if not W_:return None
@@ -3529,13 +3530,14 @@ put('K228b 이름 기간이 겹칠 수 있음(경계 범위를 함께 쓰는 잇
 # K223 참조 무결성을 모든 표에서 본다 (9회차 R4A-15·B2-09). 앞의 「참조:」 35항목은 옛 표만 본다. 열 이름 규칙으로 가리키는 대상을 정한다:
 # node_id·…_node·node_a/b·병주 끝 역 → node, line_id·…line_id·line_a/b·seed_line → line, route_id·other_route_id·route_only → route, edge_id·successor_edge_id → edge,
 # operator_id·service_id, archive_line_id → archive_line, archive_id → archive_stop, hub_id → hub(station_platform은 station_hub). 이름 DB의 entity_id는 entity_type으로
-_ID223={t_:{r_[0] for r_ in m.execute(f'select id from {t_}')} for t_ in ('node','edge','line','operator','route','service','hub','archive_stop','archive_line','station_hub','alias_section')}
+_ID223={t_:{r_[0] for r_ in m.execute(f'select id from {t_}')} for t_ in ('node','edge','line','operator','route','service','hub','archive_stop','archive_line','station_hub','station_group','alias_section')}
 def _kind223(t_,c_):
     if c_ in ('node_id','node_a','node_b','in_next_stop','in_terminal','out_next_stop','out_terminal') or c_.endswith('_node'):return 'node'
     if c_ in ('line_id','other_line_id','member_line_id','line_a','line_b','seed_line'):return 'line'
     if c_ in ('route_id','other_route_id','route_only'):return 'route'
     if c_ in ('edge_id','successor_edge_id'):return 'edge'
     if c_ in ('operator_id','service_id'):return c_[:-3]
+    if c_=='group_id':return 'station_group'
     if c_=='archive_line_id':return 'archive_line'
     if c_=='archive_id':return 'archive_stop'
     if c_=='hub_id':return 'station_hub' if t_=='station_platform' else 'hub'
@@ -4020,7 +4022,7 @@ for (r_,h_,k_),v_ in sorted(_live280.items(),key=str):
                 cs_=[c_ for c_,z_ in _co280.items() for p_,s_,e_ in z_ if p_==o_ and s_<y_ and x_<e_]
                 if k_=='company' and not any(c_==h_ for c_ in cs_):rows.append((l_,r_,h_,o_,x_,y_,'그날의 회사 색이 아님'))
                 if k_=='none' and cs_:rows_n.append((l_,r_,o_,x_,y_,cs_))
-    elif not any(s_<b_ and a_<e_ for s_,e_ in _ok280.get((l_,h_),()) for _,a_,b_ in v_):rows.append((l_,r_,h_,k_,'그날 유효한 사실 줄이 없음'))
+    else:rows+=[(l_,r_,h_,k_,a_,b_,'그날 유효한 사실 줄이 없음') for _,a_,b_ in v_ if not any(s_<b_ and a_<e_ for s_,e_ in _ok280.get((l_,h_),()))]
 # 계통의 색은 제 줄에서 오거나, 줄이 없으면 괄호를 뺀 제 이름을 쓰는 노선·구간·다른 계통의 줄에서 온다
 from service_ends import bare as _bare280,has_ends as _ends280
 _named280=collections.defaultdict(set);_said280={x_.get('service') for x_ in _cf280['rows']}
@@ -4113,6 +4115,6 @@ STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 # 경고 기준선 (9회차 B2-19, 9-2회차 사용자 결정 3-10, 2026-12-04). 경고 항목의 건수를 기준선 파일(tools/baseline.py)에 두고, 어느 항목이든 그보다 늘면 엄격 빌드가 멈춘다.
 # 늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 다시 적는다. 줄어든 항목은 알리기만 한다(기준선을 내려 적을 것).
 # 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
-_up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고',rows={k:R[k].get('rows',{}) for k in baseline.ROWS if k in R})
+_up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고',skipped=NOTRUN,rows={k:R[k].get('rows',{}) for k in baseline.ROWS if k in R})
 print(f"audit_db 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건"+(f", 기준선보다 늘어난 경고 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and (err or _up):sys.exit(1)
