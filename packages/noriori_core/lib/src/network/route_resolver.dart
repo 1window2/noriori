@@ -425,7 +425,7 @@ final class RouteResolver {
       ...network.lifeDates(routeId),
       for (final hop in network.hops(routeId))
         for (final row in network.livesOf(hop.edge))
-          if (row.period.toLo.compareTo(DateSpan.maxDate) < 0) row.period.toLo,
+          if (row.period.toLo != DateSpan.maxDate) row.period.toLo,
     }.toList()
       ..sort();
     final seen = <String, RelocationOption>{};
