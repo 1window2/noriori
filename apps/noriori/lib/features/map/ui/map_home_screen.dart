@@ -1339,7 +1339,7 @@ class MapTopScrim extends StatelessWidget {
 }
 
 /// 히트맵 범례. 칠하는 단계와 같은 옅기로 그린다.
-/// 옅은 단계도 판(paper) 위에서 보이게 칸을 키우고 가는 테를 두른다 (14회차)
+/// 옅은 단계도 판(paper) 위에서 보이게 칸을 키우고 가는 테를 두른다 (14회차). 화면 읽기는 무엇의 %인지와 함께 한 번에 읽는다
 class MapHeatLegend extends StatelessWidget {
   const MapHeatLegend({super.key});
 
@@ -1352,25 +1352,30 @@ class MapHeatLegend extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: _Floating(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 3,
-            children: [
-              Text('0%', style: Theme.of(context).textTheme.labelSmall),
-              for (final opacity in heatLevels)
-                SizedBox.fromSize(
-                  size: swatch,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tokens.lineRidden.withValues(alpha: opacity),
-                      border: Border.all(color: tokens.hairline, width: 0.5),
+        child: MergeSemantics(
+          child: Semantics(
+            label: context.t.map.legendHeat,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 3,
+                children: [
+                  Text('0%', style: Theme.of(context).textTheme.labelSmall),
+                  for (final opacity in heatLevels)
+                    SizedBox.fromSize(
+                      size: swatch,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: tokens.lineRidden.withValues(alpha: opacity),
+                          border: Border.all(color: tokens.hairline, width: 0.5),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              Text('50%+', style: Theme.of(context).textTheme.labelSmall),
-            ],
+                  Text('50%+', style: Theme.of(context).textTheme.labelSmall),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -1409,6 +1414,7 @@ class _YearPanel extends StatelessWidget {
                         min: first.toDouble(),
                         max: last.toDouble(),
                         divisions: last - first,
+                        semanticFormatterCallback: (value) => context.t.stats.yearLabel(year: value.round()),
                         onChanged: (value) => onChanged(value.round()),
                       ),
                     ),
