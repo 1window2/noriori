@@ -47,11 +47,18 @@ final class SessionScreenBuilder {
   final PackReader reader;
   final DisplayRules rules;
 
+  /// 그날 화면의 줄기가 되는 계통. 본선 계통이 보기 설정으로 한 줄도 안 남으면(폐선을 숨긴 筑肥線: 본선 계통이 博多까지 가던 옛 선형) 행이 남은
+  /// 첫 계통이다. 임시 운행만 있는 계통은 줄기가 되지 않는다.
+  String _mainOn(String lineId, Set<String> tempRoutes, bool Function(String route) hasRows) {
+    final main = network.mainRouteOf(lineId);
+    if (hasRows(main)) return main;
+    return network.routesOfLineMainFirst(lineId).firstWhere((r) => !tempRoutes.contains(r) && hasRows(r), orElse: () => main);
+  }
+
   /// [routeId]는 고른 칩이다. 그날 따로 보일 계통이 아니면 본선 화면이다. [date]는 정규화한 탑승일이고 null이면 날짜 모름이다.
   Future<SessionScreen> build(String lineId, {String? routeId, DateSpan? date, required DisplayOptions options}) async {
     final builder = SelectorBuilder(network);
     final today = DateSpan.parse(rules.today);
-    final mainRoute = network.mainRouteOf(lineId);
     final tempRoutes = await reader.tempRouteIds();
     // 같은 노선의 계통마다 그날·오늘·날짜 모름 행을 만들고 그날의 한 줄로 잇는다 (DESIGN §8.3)
     final screens = <(String, String?), RouteRows>{};
@@ -83,6 +90,7 @@ final class SessionScreenBuilder {
         );
       }
     }
+    final mainRoute = _mainOn(lineId, tempRoutes, (r) => screens[(r, date?.raw)]?.rows.isNotEmpty ?? false);
     final stitcher = LineStitcher(network,
         today: today, screen: (r, d) => screens[(r, d?.raw)], extra: {for (final r in tempRoutes) if (r != mainRoute) r});
     final mainLine = stitcher.stitch(lineId, mainRoute, date);

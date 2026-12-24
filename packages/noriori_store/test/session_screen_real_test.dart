@@ -61,6 +61,23 @@ void main() {
         unorderedEquals(['한신 고베 고속선 › 산요 전기철도 본선', '한큐 고베 고속선 › 산요 전기철도 본선']));
   }, skip: skip);
 
+  test('폐선을 숨겨도 다니는 노선은 빈 화면이 되지 않는다: 본선 계통이 폐지된 筑肥線, 폐지된 계통에 이을 행이 없는 날', () async {
+    const hidden = DisplayOptions(showClosed: false);
+    final chikuhi = await screens.build('l_chikuhi_line', date: DateSpan.parse(today), options: hidden);
+    expect(chikuhi.mainRoute, 'r_chikuhi_line_meinohama_karatsu');
+    expect([chikuhi.visible.first.node, chikuhi.visible.last.node], ['n_meinohama', 'n_karatsu']);
+    expect(chikuhi.chips, ['r_chikuhi_line_yamamoto_imari']);
+    // 폐선을 보이면 그대로 본선 계통이다
+    expect((await screens.build('l_chikuhi_line', date: DateSpan.parse(today), options: const DisplayOptions())).mainRoute, 'r_chikuhi_line');
+    for (final (line, raw) in [('l_kikuchi_line', '2005-06-15'), ('l_shinetsu_main_line', '1950-06-15'), ('l_chikuhi_line', '1983-06-15')]) {
+      final main = await screens.build(line, date: DateSpan.parse(raw), options: hidden);
+      expect(main.visible, isNotEmpty, reason: '$line $raw');
+      for (final chip in main.chips) {
+        await screens.build(line, routeId: chip, date: DateSpan.parse(raw), options: hidden);
+      }
+    }
+  }, skip: skip);
+
   test('나리타 공항의 케이세이·JR은 종점이다', () async {
     expect(await ends('l_narita_line', today, 'n_narita_airport_terminal_1'), everyElement(endsWith('종점')));
     expect(await ends('l_keisei_main_line', today, 'n_narita_airport_terminal_1_keisei'), everyElement(endsWith('종점')));

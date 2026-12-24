@@ -486,6 +486,8 @@ final class _Stitch {
         final r3 = r2Of(l);
         if (r3 == null) continue;
         final r3rows = rows(r3)!.rows;
+        // 보기 설정(폐선·폐역 숨김)으로 그날 행이 하나도 없는 계통은 이을 것이 없다
+        if (r3rows.isEmpty) continue;
         final r2nodes = {for (final x in rows(r2)!.rows) x.node};
         final jn = r3rows.firstWhere((x) => r2nodes.contains(x.node), orElse: () => r3rows.first).node;
         if (jn != lastNode) continue;
