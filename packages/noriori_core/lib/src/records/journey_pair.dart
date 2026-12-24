@@ -27,6 +27,33 @@ final class JourneyPart {
   final List<String> transferNodes;
   final bool fromAlighted;
   final bool toAlighted;
+
+  /// 저장할 기록과 같은 모양의 판정용 기록. 이름표와 판 이름은 비어 있어 저장하지 않는다. [createdAt]은 날짜 없는 기록의 이름 날에 쓰인다.
+  Ride draft({required String? dateInput, int createdAt = 0}) => Ride(
+        rideId: const RideId('draft'),
+        datasetVersion: '',
+        createdAt: createdAt,
+        updatedAt: createdAt,
+        deviceId: '',
+        dateInput: dateInput,
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
+        transferNodes: [for (final node in transferNodes) NodeId(node)],
+        legs: [
+          for (final (seq, leg) in legs.indexed)
+            RideLeg(
+              seq: seq,
+              lineId: LineId(leg.lineId),
+              routeId: RouteId(leg.routeId),
+              fromNode: NodeId(leg.from),
+              toNode: NodeId(leg.to),
+              direction: leg.direction,
+              lineLabel: '',
+              fromLabel: '',
+              toLabel: '',
+            ),
+        ],
+      );
 }
 
 /// 경로의 구간을 기록으로 나눈다. 이어진(같은 노드에서 맞닿은) 같은 노선 구간은 한 기록의 여러 구간으로 합치고,
@@ -180,31 +207,7 @@ List<String?> journeyNameDays(Network network, Journey journey, {required int cr
   final interpreter = RideInterpreter(network);
   final out = <String?>[];
   for (final part in journeyParts(journey.legs, List.filled(journey.legs.length - 1, true), viaSplits: journey.viaSplits)) {
-    final ride = Ride(
-      rideId: const RideId('journey'),
-      datasetVersion: '',
-      createdAt: createdAt,
-      updatedAt: createdAt,
-      deviceId: '',
-      dateInput: date,
-      fromAlighted: part.fromAlighted,
-      toAlighted: part.toAlighted,
-      transferNodes: [for (final node in part.transferNodes) NodeId(node)],
-      legs: [
-        for (final (seq, leg) in part.legs.indexed)
-          RideLeg(
-            seq: seq,
-            lineId: LineId(leg.lineId),
-            routeId: RouteId(leg.routeId),
-            fromNode: NodeId(leg.from),
-            toNode: NodeId(leg.to),
-            direction: leg.direction,
-            lineLabel: '',
-            fromLabel: '',
-            toLabel: '',
-          ),
-      ],
-    );
+    final ride = part.draft(dateInput: date, createdAt: createdAt);
     final derived = interpreter.ride(ride);
     final day = derived.effectiveHi ?? (journey.dated ? journey.day?.hi : null);
     out.addAll(List.filled(part.legs.length, day));

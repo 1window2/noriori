@@ -355,19 +355,8 @@ final class RecordStore {
           drop,
         );
         if (dropped > 0) {
-          const gone = '(SELECT id FROM ride WHERE deleted_at <= ?)';
-          // 지우는 차례는 쓰는 차례의 거꾸로다: 구간 → 기록 → 여정. 구간은 외래 키(CASCADE)로도 지워지지만
-          // 보는 화면에 알리려고 따로 지운다. 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다
-          await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegTable});
-          await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideCacheTable});
-          await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegCacheTable});
-          await _db.customUpdate('DELETE FROM ride_edge WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideEdgeTable});
-          await _db.customUpdate('DELETE FROM ride_node WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideNodeTable});
-          await _db.customUpdate(
-            'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
-            variables: [drop],
-            updates: {_db.visitCacheTable},
-          );
+          // 지우는 차례는 쓰는 차례의 거꾸로다: 구간 → 기록 → 여정
+          await _dropDerived(drop);
           await _db.customUpdate('DELETE FROM ride WHERE deleted_at <= ?', variables: [drop], updates: {_db.rideTable});
           await _db.customUpdate('DELETE FROM visit WHERE deleted_at <= ?', variables: [drop], updates: {_db.visitTable});
           // 지운 여정을 가리키던 기록은 외래 키가 묶음을 푼다(SET NULL)
@@ -385,17 +374,7 @@ final class RecordStore {
           empty,
         );
         if (emptied > 0) {
-          const old = '(SELECT id FROM ride WHERE deleted_at <= ?)';
-          await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $old', variables: [empty], updates: {_db.rideLegTable});
-          await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $old', variables: [empty], updates: {_db.rideCacheTable});
-          await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $old', variables: [empty], updates: {_db.rideLegCacheTable});
-          await _db.customUpdate('DELETE FROM ride_edge WHERE ride_id IN $old', variables: [empty], updates: {_db.rideEdgeTable});
-          await _db.customUpdate('DELETE FROM ride_node WHERE ride_id IN $old', variables: [empty], updates: {_db.rideNodeTable});
-          await _db.customUpdate(
-            'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
-            variables: [empty],
-            updates: {_db.visitCacheTable},
-          );
+          await _dropDerived(empty);
           await _db.customUpdate(
             'UPDATE ride SET trip_id = NULL, date_input = NULL, times = NULL, train_name = NULL, car_no = NULL, '
             "note = NULL, service_id = NULL, transfer_nodes = '[]', from_alighted = 0, to_alighted = 0, "
@@ -418,6 +397,29 @@ final class RecordStore {
         }
         return TidyReport(emptied: emptied, dropped: dropped, notes: notes);
       });
+
+  /// [cutoff]까지 지운 기록·방문의 구간과 캐시를 지운다. 구간은 외래 키(CASCADE)로도 지워지지만 보는 화면에 알리려고 따로 지운다.
+  /// 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다.
+  Future<void> _dropDerived(Variable<int> cutoff) async {
+    for (final table in <TableInfo<Table, Object?>>[
+      _db.rideLegTable,
+      _db.rideCacheTable,
+      _db.rideLegCacheTable,
+      _db.rideEdgeTable,
+      _db.rideNodeTable,
+    ]) {
+      await _db.customUpdate(
+        'DELETE FROM ${table.actualTableName} WHERE ride_id IN (SELECT id FROM ride WHERE deleted_at <= ?)',
+        variables: [cutoff],
+        updates: {table},
+      );
+    }
+    await _db.customUpdate(
+      'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
+      variables: [cutoff],
+      updates: {_db.visitCacheTable},
+    );
+  }
 
   // 아직 비우지 않은 삭제 표시를 가리는 조건. 비운 행은 이 칸들이 모두 빈 값이다.
   static const _rideHasContent = "(dataset_version <> '' OR trip_id IS NOT NULL OR date_input IS NOT NULL "

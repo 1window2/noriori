@@ -85,11 +85,7 @@ final class UserDbFile {
       for (var i = 1; FileSystemEntity.typeSync(p.join(_closed.path, name)) != FileSystemEntityType.notFound; i++) {
         name = '$base-$i';
       }
-      if (name == base) {
-        entry.renameSync(p.join(_closed.path, p.basename(entry.path)));
-      } else {
-        entry.renameSync(p.join(_closed.path, name));
-      }
+      entry.renameSync(p.join(_closed.path, name));
       File(p.join(_closed.path, '$name$_closedMark')).writeAsStringSync('$now', flush: true);
     }
   }

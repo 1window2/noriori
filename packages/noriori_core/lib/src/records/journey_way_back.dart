@@ -1,5 +1,4 @@
 import '../date/date_span.dart';
-import '../ids.dart';
 import '../network/journey_boundary.dart';
 import '../network/journey_finder.dart';
 import '../network/leg_marks.dart';
@@ -199,30 +198,5 @@ String? _refusedEnd(Network network, RideLeg leg, String? date) {
 
 /// 저장할 기록과 같은 모양의 판정용 기록들.
 List<Ride> _drafts(Journey journey, List<bool> alight, String? date) => [
-      for (final part in journeyParts(journey.legs, alight, viaSplits: journey.viaSplits))
-        Ride(
-          rideId: const RideId('draft'),
-          datasetVersion: '',
-          createdAt: 0,
-          updatedAt: 0,
-          deviceId: '',
-          dateInput: date,
-          fromAlighted: part.fromAlighted,
-          toAlighted: part.toAlighted,
-          transferNodes: [for (final node in part.transferNodes) NodeId(node)],
-          legs: [
-            for (final (seq, leg) in part.legs.indexed)
-              RideLeg(
-                seq: seq,
-                lineId: LineId(leg.lineId),
-                routeId: RouteId(leg.routeId),
-                fromNode: NodeId(leg.from),
-                toNode: NodeId(leg.to),
-                direction: leg.direction,
-                lineLabel: '',
-                fromLabel: '',
-                toLabel: '',
-              ),
-          ],
-        ),
+      for (final part in journeyParts(journey.legs, alight, viaSplits: journey.viaSplits)) part.draft(dateInput: date),
     ];

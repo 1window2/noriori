@@ -7,19 +7,13 @@ import 'retention.dart';
 // 병합 미리보기와 되돌리기 (docs/research/audit9-2-app-retention-design.md §3.1, §3.2).
 // 병합과 같은 판정([incomingRowWins])으로 들어올 행을 고르고, 그 행들이 지금 기록을 어떻게 바꾸는지 나눈다.
 
-/// 병합이나 되돌리기가 기록 한 건에 하는 일.
+/// 병합이나 되돌리기가 이미 있는 기록 한 건에 하는 일. 새로 들어오거나 되살아나는 기록은 건수만 센다([MergePreview]).
 enum MergeEffect {
-  /// 로컬에 없던 기록이 들어온다.
-  added,
-
   /// 살아 있는 기록의 내용이 달라진다.
   changed,
 
   /// 살아 있는 기록이 삭제 표시로 바뀐다.
   deleted,
-
-  /// 삭제 표시였던 기록이 되살아난다.
-  revived,
 }
 
 /// 「바뀜」에서 달라지는 칸. [other]는 나머지 칸(메모·열차 이름 등)만 다를 때다.
@@ -36,7 +30,6 @@ final class RecordDiff {
     this.km10After,
   });
 
-  /// [MergeEffect.changed]나 [MergeEffect.deleted]다.
   final MergeEffect effect;
 
   /// 지금 로컬의 행.

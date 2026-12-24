@@ -154,6 +154,15 @@ final class _Way {
   /// 거리가 0.1 km 안으로 맞는다. 営業キロ의 반올림 차이다.
   bool get near => gap <= _nearMeters;
 
+  /// [compare]로 가장 앞서는 길. 같으면 먼저 나온 길이다.
+  static _Way? best(Iterable<_Way> ways) {
+    _Way? best;
+    for (final way in ways) {
+      if (best == null || compare(way, best) < 0) best = way;
+    }
+    return best;
+  }
+
   static int flag(bool x, bool y) => (x ? 1 : 0) - (y ? 1 : 0);
 
   /// 거리보다 먼저 보는 것들의 차례. 0이면 거리로 가른다.
@@ -209,10 +218,7 @@ final class CsvMatcher {
         for (final (from, a) in _nodesOn(route, row.from))
           for (final (to, b) in _nodesOn(route, row.to)) ..._ways(route, from, to, row, rank, loose: a || b),
     ];
-    _Way? best;
-    for (final way in ways) {
-      if (best == null || _Way.compare(way, best) < 0) best = way;
-    }
+    final best = _Way.best(ways);
     if (best != null) return best.match;
     final service = _service(row);
     if (service != null) return service;
@@ -282,11 +288,7 @@ final class CsvMatcher {
     if (!network.routes.containsKey(routeId) || from == to && !network.routes[routeId]!.closed) {
       return const RowMissed(MissReason.path);
     }
-    _Way? best;
-    for (final way in _ways(routeId, from, to, row, 0, loose: false)) {
-      if (best == null || _Way.compare(way, best) < 0) best = way;
-    }
-    return best?.match ?? const RowMissed(MissReason.path);
+    return _Way.best(_ways(routeId, from, to, row, 0, loose: false))?.match ?? const RowMissed(MissReason.path);
   }
 
   /// 그 이름이 그 계통에서 가리키는 역들. 먼저 맞는 꼴에서 멈춘다. 계통 한정 역 대응은 그 계통에서 그대로 받는다
@@ -361,10 +363,7 @@ final class CsvMatcher {
         for (final way in _ways(route, from, to, part, 0, loose: loose, around: row.meters != null))
           if (way.match.fromNode == from) way,
       ];
-      _Way? best;
-      for (final way in ways) {
-        if (best == null || _Way.compare(way, best) < 0) best = way;
-      }
+      final best = _Way.best(ways);
       if (best == null || best.lost) return const [];
       return [
         best,

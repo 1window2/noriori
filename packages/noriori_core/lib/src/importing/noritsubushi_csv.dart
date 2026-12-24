@@ -3,9 +3,10 @@ import 'dart:convert';
 import '../date/date_rules.dart';
 import 'cp932.dart';
 
-const _columns = ['会社名', '路線名', '乗車開始駅', '乗車終了駅', '乗車キロ', '乗車日'];
-const _commentColumn = 'コメント';
-const _noDate = '0000-00-00';
+/// 노리츠부시 CSV의 칸 이름, 있을 수도 있는 코멘트 칸, 날짜 모름 표식. 가져오기와 내보내기가 같은 것을 쓴다.
+const noritsubushiColumns = ['会社名', '路線名', '乗車開始駅', '乗車終了駅', '乗車キロ', '乗車日'];
+const noritsubushiComment = 'コメント';
+const noritsubushiNoDate = '0000-00-00';
 
 /// 노리츠부시 CSV 한 행 (DESIGN §10.1).
 final class CsvRide {
@@ -62,12 +63,12 @@ CsvFile parseNoritsubushiCsv(String text) {
   final records = _records(text);
   if (records.isEmpty) throw const FormatException('빈 파일이다');
   final header = records.first.fields;
-  if (header.length < _columns.length ||
-      !Iterable<int>.generate(_columns.length).every((i) => header[i] == _columns[i])) {
+  if (header.length < noritsubushiColumns.length ||
+      !Iterable<int>.generate(noritsubushiColumns.length).every((i) => header[i] == noritsubushiColumns[i])) {
     throw const FormatException('노리츠부시 CSV가 아니다');
   }
-  final hasComment = header.length > _columns.length && header[_columns.length] == _commentColumn;
-  final width = _columns.length + (hasComment ? 1 : 0);
+  final hasComment = header.length > noritsubushiColumns.length && header[noritsubushiColumns.length] == noritsubushiComment;
+  final width = noritsubushiColumns.length + (hasComment ? 1 : 0);
   final rides = <CsvRide>[];
   final broken = <String>[];
   for (final record in records.skip(1)) {
@@ -86,11 +87,11 @@ CsvRide? _ride(_Record record) {
   if (fields.take(4).any((field) => field.trim().isEmpty)) return null;
   final String? date;
   try {
-    date = fields[5].trim() == _noDate ? null : parseDateInput(fields[5]);
+    date = fields[5].trim() == noritsubushiNoDate ? null : parseDateInput(fields[5]);
   } on FormatException {
     return null;
   }
-  final comment = fields.length > _columns.length ? fields[_columns.length].trim() : '';
+  final comment = fields.length > noritsubushiColumns.length ? fields[noritsubushiColumns.length].trim() : '';
   return CsvRide(
     company: fields[0].trim(),
     line: fields[1].trim(),

@@ -15,10 +15,6 @@ import 'cp932.dart';
 import 'csv_import.dart';
 import 'noritsubushi_csv.dart';
 
-const _compatColumns = ['会社名', '路線名', '乗車開始駅', '乗車終了駅', '乗車キロ', '乗車日'];
-const _commentColumn = 'コメント';
-const _noDate = '0000-00-00';
-
 /// 전체판에는 수정 시각이 없다. 수정 내용의 복원은 JSON이 맡으므로 어떤 백업에도 진다 (DESIGN §10.2).
 const _beforeAnyBackup = 0;
 const _fullColumns = [
@@ -217,7 +213,7 @@ final class CsvExporter {
     final raw = ride.importRaw;
     if (raw == null || !(ride.importSource ?? '').startsWith(importSourceNoritsubushi)) return null;
     final fields = csvRows(raw).firstOrNull;
-    if (fields == null || fields.length < _compatColumns.length || fields.take(4).any((field) => field.trim().isEmpty)) return null;
+    if (fields == null || fields.length < noritsubushiColumns.length || fields.take(4).any((field) => field.trim().isEmpty)) return null;
     final km = double.tryParse(fields[4].trim());
     return (
       company: fields[0].trim(),
@@ -297,15 +293,13 @@ final class CsvExporter {
     final cells = _rawCells(ride);
     for (final leg in ride.legs) {
       final expansion = _expand(ride, leg);
-      final day = !expansion.demoted && span != null && span.isDay ? raw! : _noDate;
+      final day = !expansion.demoted && span != null && span.isDay ? raw! : noritsubushiNoDate;
       if (!expansion.saved || expansion.edges.isEmpty) {
         // 가져온 기록은 파일의 한 행이다. 펼치지 못한 구간이 있으면 구간으로 나누지 않고 그 행을 그대로 적는다
         if (cells != null) {
-          final plain = span != null && span.isDay ? raw! : _noDate;
-          final kept = plain == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
-          final comment = [?ride.note, ?kept].join(' ');
+          final plain = span != null && span.isDay ? raw! : noritsubushiNoDate;
           return [
-            CompatRow(company: cells.company, line: cells.line, from: cells.from, to: cells.to, meters: cells.meters, date: plain, comment: comment.isEmpty ? null : comment),
+            CompatRow(company: cells.company, line: cells.line, from: cells.from, to: cells.to, meters: cells.meters, date: plain, comment: _comment(ride, plain)),
           ];
         }
         pieces.add(_Piece('', leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, 0, day, const [], leg.fromLabel, leg.toLabel));
@@ -355,21 +349,24 @@ final class CsvExporter {
     };
     return [
       for (final piece in out)
-        () {
-          // 연도만 아는 날짜는 코멘트 끝에 원래 값을 덧붙인다
-          final kept = piece.day == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
-          final comment = [?ride.note, ?kept].join(' ');
-          return CompatRow(
-            company: names.operators[piece.company] ?? piece.company,
-            line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to, label: labels[(piece.line, piece.route)] ?? ''),
-            from: _station(piece.route, piece.from, piece.fromLabel, lineId: piece.line, edges: piece.edges),
-            to: _station(piece.lastRoute, piece.to, piece.toLabel, lineId: piece.line, edges: piece.edges),
-            meters: piece.meters,
-            date: piece.day,
-            comment: comment.isEmpty ? null : comment,
-          );
-        }(),
+        CompatRow(
+          company: names.operators[piece.company] ?? piece.company,
+          line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to, label: labels[(piece.line, piece.route)] ?? ''),
+          from: _station(piece.route, piece.from, piece.fromLabel, lineId: piece.line, edges: piece.edges),
+          to: _station(piece.lastRoute, piece.to, piece.toLabel, lineId: piece.line, edges: piece.edges),
+          meters: piece.meters,
+          date: piece.day,
+          comment: _comment(ride, piece.day),
+        ),
     ];
+  }
+
+  /// 코멘트 칸. 연도만 아는 날짜처럼 날짜 칸([day])에 적지 못한 날짜는 메모 끝에 원래 값을 덧붙인다.
+  static String? _comment(Ride ride, String day) {
+    final raw = ride.dateInput;
+    final kept = day == noritsubushiNoDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
+    final comment = [?ride.note, ?kept].join(' ');
+    return comment.isEmpty ? null : comment;
   }
 
   /// 노리츠부시는 들어온 행을 모두 탄 기록으로 센다. [today]를 주면 그 뒤의 예정 기록(「곧 탈 구간」)은 적지 않는다.
@@ -380,7 +377,7 @@ final class CsvExporter {
         if (!ride.isDeleted && (today == null || !isPlannedInput(ride.dateInput, today))) ...rows(ride),
     ];
     final comments = all.any((row) => row.comment != null);
-    final out = StringBuffer(_line([..._compatColumns, if (comments) _commentColumn]));
+    final out = StringBuffer(_line([...noritsubushiColumns, if (comments) noritsubushiComment]));
     for (final row in all) {
       out.write(
         _line([
@@ -399,13 +396,13 @@ final class CsvExporter {
 
   /// 전체판은 leg마다 한 행이고 방문은 `type=visit` 행이다.
   String full(BackupContents contents) {
-    final out = StringBuffer(_line([..._compatColumns, _commentColumn, ..._fullColumns]));
+    final out = StringBuffer(_line([...noritsubushiColumns, noritsubushiComment, ..._fullColumns]));
     for (final ride in contents.rides) {
       if (ride.isDeleted) continue;
       for (final leg in ride.legs) {
         final expansion = _expand(ride, leg);
         final raw = ride.dateInput;
-        final day = !expansion.demoted && raw != null && DateSpan.parse(raw).isDay ? raw : _noDate;
+        final day = !expansion.demoted && raw != null && DateSpan.parse(raw).isDay ? raw : noritsubushiNoDate;
         final edge = expansion.edges.firstOrNull;
         final company = edge == null
             ? ''
@@ -463,7 +460,7 @@ final class CsvExporter {
           _text(_node(visit.nodeId.value, visit.nodeLabel)),
           '',
           '',
-          raw != null && DateSpan.parse(raw).isDay ? raw : _noDate,
+          raw != null && DateSpan.parse(raw).isDay ? raw : noritsubushiNoDate,
           _text(visit.note),
           visit.visitId.value,
           0,
@@ -552,7 +549,7 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
           updatedAt: _beforeAnyBackup,
           deviceId: deviceId,
           dateInput: fileDate(cell(row, 'date_input')),
-          note: cell(row, _commentColumn),
+          note: cell(row, noritsubushiComment),
         ),
       );
       continue;
@@ -614,7 +611,7 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
             updatedAt: _beforeAnyBackup,
             deviceId: deviceId,
             dateInput: fileDate(cell(row, 'date_input')),
-            note: cell(row, _commentColumn),
+            note: cell(row, noritsubushiComment),
             serviceId: service == null ? null : ServiceId(service),
             transferNodes: [
               if (transfers != null)

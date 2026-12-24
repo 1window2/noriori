@@ -2,6 +2,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../db/user_db.dart';
 import '../records/record_store.dart';
+import 'backup_access.dart';
 import 'backup_folder.dart';
 import 'premerge_snapshot.dart';
 
@@ -92,49 +93,28 @@ final class BackupRestore {
     final found = <BackupCandidate>[];
     for (final name in await folder.names()) {
       if (isPremergeBackup(name)) continue;
-      final text = await _read(name);
+      final text = await folder.readOrNull(name);
       if (isOurBackup(name, text)) found.add(_inspect(name, text));
     }
     found.sort((a, b) => (b.exportedAt ?? 0).compareTo(a.exportedAt ?? 0));
     return found;
   }
 
-  Future<String?> _read(String name) async {
-    try {
-      return await folder.read(name);
-    } on Object {
-      return null;
-    }
-  }
-
   BackupCandidate _inspect(String name, String? text) => _open(name, text).$1;
 
   /// 파일의 상태와, 고를 수 있으면 그 내용.
   (BackupCandidate, BackupContents?) _open(String name, String? text) {
-    if (text == null) return (BackupCandidate(name: name, state: CandidateState.unreadable), null);
-    try {
-      final header = BackupFile.decodeHeader(text);
-      if (restorePath(header: header, appVersion: appUserVersion) == RestorePath.refuse) {
-        return (BackupCandidate(name: name, state: CandidateState.tooNew, exportedAt: header.exportedAt), null);
-      }
-      final file = BackupFile.decode(text, upgradeTo: appUserVersion, steps: steps);
-      return (
-        BackupCandidate(
-          name: name,
-          state: CandidateState.ready,
-          exportedAt: header.exportedAt,
-          rowCount: file.contents.rowCount,
-        ),
-        file.contents,
-      );
-    } on Object {
-      return (BackupCandidate(name: name, state: CandidateState.unreadable), null);
-    }
+    final (:header, :file) = openBackup(text, appUserVersion: appUserVersion, steps: steps);
+    final state = file != null ? CandidateState.ready : (header != null ? CandidateState.tooNew : CandidateState.unreadable);
+    return (
+      BackupCandidate(name: name, state: state, exportedAt: header?.exportedAt, rowCount: file?.contents.rowCount),
+      file?.contents,
+    );
   }
 
   /// 폴더의 파일에서 병합할 내용을 꺼낸다. 아무것도 쓰지 않는다. 미리보기가 쓴다.
   Future<({CandidateState state, BackupContents? contents})> read(String name) async =>
-      readText(name, await _read(name));
+      readText(name, await folder.readOrNull(name));
 
   /// 폴더 밖에서 고른 파일도 같다. 고를 수 없는 파일이면 내용이 null이다.
   ({CandidateState state, BackupContents? contents}) readText(String name, String? text) {
@@ -144,7 +124,7 @@ final class BackupRestore {
   }
 
   /// 전체가 한 트랜잭션이다. 도중에 죽으면 없던 일이고 다시 해도 결과가 같다.
-  Future<RestoreOutcome> merge(String name) async => mergeText(name, await _read(name));
+  Future<RestoreOutcome> merge(String name) async => mergeText(name, await folder.readOrNull(name));
 
   /// 공유로 받은 파일처럼 폴더 밖에서 고른 백업도 같은 길로 합친다.
   Future<RestoreOutcome> mergeText(String name, String? text) async {

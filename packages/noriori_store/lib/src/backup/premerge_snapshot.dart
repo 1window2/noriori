@@ -2,6 +2,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../db/user_db.dart';
 import '../records/record_store.dart';
+import 'backup_access.dart';
 import 'backup_folder.dart';
 
 /// 병합 전 스냅샷 한 줄. 복원 화면의 「병합 전 기록」 묶음이 보여 주고, 되돌리기가 읽는다.
@@ -89,13 +90,8 @@ final class PremergeSnapshot {
         header: BackupHeader(userVersion: appUserVersion, edition: edition, appBuild: appBuild, exportedAt: at),
         contents: local,
       ).encode();
-      await folder.write(name, text);
-      // 자동 백업과 같이 다시 읽어 같을 때만 쓴 것으로 친다. 잘린 파일은 남기지 않는다
-      if (await folder.read(name) == text) {
-        return SnapshotKept(SnapshotEntry(folder: folder, name: name, takenAt: at, rowCount: local.rowCount));
-      }
-      await folder.delete(name);
-      return const SnapshotFailed();
+      if (!await folder.writeVerified(name, text)) return const SnapshotFailed();
+      return SnapshotKept(SnapshotEntry(folder: folder, name: name, takenAt: at, rowCount: local.rowCount));
     } on Object {
       return const SnapshotFailed();
     }
@@ -154,15 +150,6 @@ final class PremergeShelf {
     }
   }
 
-  Future<BackupContents?> _contents(BackupFolder place, String name) async {
-    try {
-      final text = await place.read(name);
-      if (text == null) return null;
-      final header = BackupFile.decodeHeader(text);
-      if (restorePath(header: header, appVersion: appUserVersion) == RestorePath.refuse) return null;
-      return BackupFile.decode(text, upgradeTo: appUserVersion, steps: steps).contents;
-    } on Object {
-      return null;
-    }
-  }
+  Future<BackupContents?> _contents(BackupFolder place, String name) async =>
+      openBackup(await place.readOrNull(name), appUserVersion: appUserVersion, steps: steps).file?.contents;
 }

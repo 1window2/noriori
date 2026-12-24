@@ -362,7 +362,7 @@ final class NetworkData {
   final List<NetKmPeriod> kmPeriods;
 
   /// 승계 켬일 때 계통에서 정차역으로 보이는 국철 시대 폐역 (`route_stop_carryover`, DESIGN §2.9 E). 계통 → 순번 → 정차 기간.
-  /// 기록 화면(PackReader.carryoverStops)과 노선 상세(lineDiagram)가 같은 행을 쓴다 (10-2회차 D4)
+  /// 기록 화면(SessionScreenBuilder)과 노선 상세(lineDiagram)가 이 행을 함께 쓴다 (10-2회차 D4)
   final Map<String, Map<int, NetPeriod>> carryoverStops;
 
   /// 동결 뒤 은퇴한 공개·기록 ID의 redirect (`id_redirect`, DESIGN §2.10). 기록을 해석할 때만 적용하고 저장된 원본은 고치지 않는다.
