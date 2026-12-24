@@ -366,6 +366,30 @@ void main() {
     expect(straight.segments, hasLength(1));
   });
 
+  testWidgets('미니 그림: 고른 경로를 풀면 처음부터 고르지 않은 그림과 같다', (tester) async {
+    final display = (await tester.runAsync(_display))!;
+    Future<List<int>> shot(List<int?> steps) async {
+      final key = GlobalKey();
+      for (final current in steps) {
+        await tester.pumpWidget(MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: Center(child: RepaintBoundary(key: key, child: MiniRouteMap(display: display, current: current, names: false))),
+        ));
+        await tester.pumpAndSettle();
+      }
+      final image = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+      final bytes = await image.toByteData();
+      image.dispose();
+      return bytes!.buffer.asUint8List();
+    }
+
+    await tester.runAsync(() async {
+      final fresh = await shot([null]);
+      expect(await shot([0]), isNot(fresh));
+      expect(await shot([0, null]), fresh);
+    });
+  });
+
   testWidgets('흐린 노드는 테두리·글자만 흐리고 바탕은 불투명한 시트 바탕색이다', (tester) async {
     final display = (await tester.runAsync(_display))!;
     final current = await _pump(tester, display, Brightness.light);

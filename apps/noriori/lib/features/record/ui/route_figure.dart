@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
@@ -1386,6 +1387,9 @@ class _MiniPainter extends CustomPainter {
 
   double _weight(List<int>? path, int branch) => path != null && path.contains(branch) ? 1 : 0;
 
+  /// 고른 것이 없는 정도(1이면 모두 같은 회색).
+  double get _none => lerpDouble(from == null ? 1 : 0, to == null ? 1 : 0, t)!;
+
   double _lit(int branch) => _weight(from, branch) + (_weight(to, branch) - _weight(from, branch)) * t;
 
   @override
@@ -1437,7 +1441,7 @@ class _MiniPainter extends CustomPainter {
       }
       paths[b.id] = path;
     }
-    final none = to == null && from == null;
+    final none = _none;
     // 1) 흐린 회색 바탕(고른 것이 없으면 모두 보통 회색)
     for (final b in tree.branches) {
       final lit = _lit(b.id);
@@ -1446,9 +1450,9 @@ class _MiniPainter extends CustomPainter {
         paths[b.id]!,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = none ? 2.6 : 2
+          ..strokeWidth = 2 + 0.6 * none
           ..strokeCap = StrokeCap.round
-          ..color = tokens.textMuted.withValues(alpha: (none ? 0.8 : 0.4) * (1 - lit)),
+          ..color = tokens.textMuted.withValues(alpha: (0.4 + 0.4 * none) * (1 - lit)),
       );
     }
     // 2) 지금 경로: 계통 묶음마다 노선 색, km 비례로 선의 길이를 나눈다
@@ -1508,9 +1512,9 @@ class _MiniPainter extends CustomPainter {
       for (final junction in band) {
         if (!junction.stops) continue;
         final c = Offset(bx(b), jy(junction));
-        final lit = junction.end || junction.via || none
+        final lit = junction.end || junction.via
             ? 1.0
-            : {...junction.uppers, ...junction.lowers}.map(_lit).fold(0.0, math.max) * 0.65 + 0.35;
+            : {...junction.uppers, ...junction.lowers}.map(_lit).fold(none, math.max) * 0.65 + 0.35;
         // 고리 테두리 밑으로 선이 비치지 않게 불투명한 섞은 색을 쓴다
         final ink = Color.lerp(tokens.paper, tokens.text, lit)!;
         if (junction.end) {
