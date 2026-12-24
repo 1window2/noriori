@@ -897,7 +897,7 @@
   },
   "transferKind": {
     "direct": "乗り換え",
-    "indirect": "改札外乗換",
+    "indirect": "駅間乗換",
     "walk": "徒歩連絡"
   },
   "journey": {

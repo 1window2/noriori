@@ -935,7 +935,7 @@
   },
   "transferKind": {
     "direct": "Transfer",
-    "indirect": "Transfer outside gates",
+    "indirect": "Cross-station transfer",
     "walk": "Walk transfer"
   },
   "journey": {

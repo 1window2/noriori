@@ -1073,7 +1073,7 @@ class _Translations$transferKind$ja implements Translations$transferKind$ko {
 
 	// Translations
 	@override String get direct => '乗り換え';
-	@override String get indirect => '改札外乗換';
+	@override String get indirect => '駅間乗換';
 	@override String get walk => '徒歩連絡';
 }
 
@@ -2455,7 +2455,7 @@ extension on TranslationsJa {
 			'news.networkChanges' => '路線網の変更',
 			'news.latest' => ({required Object n}) => '最新${n}件',
 			'transferKind.direct' => '乗り換え',
-			'transferKind.indirect' => '改札外乗換',
+			'transferKind.indirect' => '駅間乗換',
 			'transferKind.walk' => '徒歩連絡',
 			'journey.title' => '複数路線をまとめて記録',
 			'journey.hint' => '2駅を選ぶと経路を探して旅程として記録',
