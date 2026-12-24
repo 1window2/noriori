@@ -361,6 +361,9 @@ class _PhotoState extends State<_Photo> {
   ui.Image? _image;
   var _failed = false;
 
+  /// 지금 기다리는 읽기의 차례. 크기나 흰 원이 바뀐 뒤에 늦게 온 앞 그림을 버린다.
+  var _turn = 0;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -377,13 +380,14 @@ class _PhotoState extends State<_Photo> {
   double get _drawn => widget.side * (1 + widget.rim);
 
   void _load() {
+    final turn = ++_turn;
     final asset = widget.asset;
     final pixels = (_drawn * MediaQuery.devicePixelRatioOf(context)).round();
     _image = EmblemPhotos.instance.ready(asset, pixels, widget.circle, widget.rim);
     _failed = false;
     if (_image != null) return;
     EmblemPhotos.instance.load(asset, pixels, widget.circle, widget.rim).then((image) {
-      if (!mounted || asset != widget.asset) return;
+      if (!mounted || turn != _turn) return;
       setState(() {
         _image = image;
         _failed = image == null;

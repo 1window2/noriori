@@ -310,6 +310,41 @@ void main() {
     }
   });
 
+  testWidgets('크기가 바뀐 뒤에 늦게 온 앞 크기의 그림은 쓰지 않는다', (tester) async {
+    await load(tester);
+    // 앱에 실은 운영사 파일이 없어도 돌게 시험용 그림을 준다
+    final file = (await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawCircle(const Offset(50, 50), 50, Paint()..color = const Color(0xFFFF0000));
+      final image = await recorder.endRecording().toImage(100, 100);
+      return (await image.toByteData(format: ui.ImageByteFormat.png))!;
+    }))!;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMessageHandler('flutter/assets', (_) async => file);
+    addTearDown(() => messenger.setMockMessageHandler('flutter/assets', null));
+    const circle = (x: 50.0, y: 50.0, radius: 50.0);
+    const emblem = LineEmblem(id: 'late', show: EmblemShow.official, official: 'late.png', vector: null, aspect: 1, circle: circle, rim: 0, clear: 0, minSize: 16);
+    final ratio = tester.view.devicePixelRatio;
+    Future<void> show(double size) => tester.pumpWidget(MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: Center(child: LineMark(code: 'H', emblem: emblem, size: size)),
+        ));
+    // 뒤 크기는 이미 만들어 두어 바로 쓰고, 앞 크기는 그 뒤에 온다
+    await tester.runAsync(() => EmblemPhotos.instance.load('assets/emblems/official/late.png', (31 * ratio).round(), circle));
+    await show(47);
+    await show(31);
+    expect(tester.widget<RawImage>(photo()).image!.width, (31 * ratio).round());
+    // 화면이 부른 읽기는 시험의 시계에 묶여 있어 기다리지 않고 시계를 돌려 본다
+    ui.Image? late() => EmblemPhotos.instance.ready('assets/emblems/official/late.png', (47 * ratio).round(), circle);
+    for (var i = 0; i < 100 && late() == null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump();
+    }
+    expect(late(), isNotNull);
+    await tester.pump();
+    expect(tester.widget<RawImage>(photo()).image!.width, (31 * ratio).round());
+  });
+
   testWidgets('둘레 흰 원(rim)은 자료 값으로 켜고, 폭은 고리 반지름의 배수이며 그 밖은 투명하다', (tester) async {
     const side = 200;
     final rim = (policy['o_tokyo_metro']!['rim'] as num).toDouble();
