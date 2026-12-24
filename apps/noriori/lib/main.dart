@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app/bootstrap.dart';
+import 'app/phone_portrait.dart';
 import 'app/session_providers.dart';
 import 'app/start_gate.dart';
 import 'app/theme/app_theme.dart';
@@ -41,5 +42,5 @@ Future<void> main() async {
   );
   // 릴리스에서 빌드 실패 자리는 빨간 화면·예외 글 대신 조용한 대체 화면이다. 개발 중에는 Flutter 기본 화면 그대로다
   if (kReleaseMode) ErrorWidget.builder = (details) => const WidgetErrorFallback();
-  runApp(TranslationProvider(child: StartGate(start: startApp, theme: theme)));
+  runApp(TranslationProvider(child: PhonePortrait(child: StartGate(start: startApp, theme: theme))));
 }

@@ -15,8 +15,10 @@
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove"/>
+        <!-- 폰은 세로뿐이다. 태블릿·펼친 접이식은 앱이 켜지며 푼다 (lib/app/phone_portrait.dart) -->
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
