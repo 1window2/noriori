@@ -507,6 +507,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('필터 초기화는 검색 칸의 글자도 지운다', (tester) async {
+      await _pump(tester, _listHome(), overrides: [..._rides([_a, _b]), rideSearchIndexProvider.overrideWith((ref) async => const RideSearchIndex())]);
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '없는역');
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      container.read(rideQueryProvider(RideScope.home).notifier).setFilter(const RideFilter(jr: false));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('필터 초기화'));
+      await tester.pumpAndSettle();
+      expect(_row('신주쿠'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty, reason: '모두 보이는데 검색어가 남아 있으면 안 된다');
+    });
+
     testWidgets('정렬 팝업: 거리 오름차순은 거리 없는 기록을 맨 아래에 두고, 초기화는 탑승일자 내림차순이다', (tester) async {
       await _pump(tester, _listHome(), overrides: _rides(const [_a, _b, _c]));
       final accent = Theme.of(tester.element(find.byType(RecordListScreen))).colorScheme.primary;

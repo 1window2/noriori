@@ -79,6 +79,10 @@ class _RideSearchBarState extends ConsumerState<RideSearchBar> {
   Widget build(BuildContext context) {
     final t = context.t.record;
     final query = ref.read(rideQueryProvider(widget.scope).notifier);
+    // 「필터 초기화」는 검색 줄을 열어 둔 채 검색어를 지운다. 칸의 글자도 따라 지운다
+    ref.listen(rideQueryProvider(widget.scope).select((query) => query.text), (_, text) {
+      if (text != _controller.text) _controller.text = text;
+    });
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: TextField(
