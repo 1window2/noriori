@@ -92,15 +92,18 @@ void main() {
     expect({for (final m in after) (m.serviceId, m.run)}, hasLength(1));
   }, skip: skip);
 
-  test('都電 1系統: 자료가 확실한 날(1967-12-09)은 전과 같고, 그 앞 범위(1960)는 고를 거리다', () {
-    final part = service('s_toden_1').editions.single.parts.first;
+  test('都電 2系統: 자료가 확실한 날(1967-12-09)은 전과 같고, 그 앞 범위(1960)는 고를 거리다. 1系統은 1948년 계통도로 1960년도 확실하다', () {
+    final part = service('s_toden_2').editions.single.parts.first;
     Journey on(String date) => Journey([
           JourneyLeg(lineId: network.routes[part.routeId]!.lineId, routeId: part.routeId, from: part.from, to: part.to, meters: 0),
         ], day: DateSpan.parse(date), dated: true, edges: const []);
     ServiceOption option(String date) =>
-        serviceOptions(network, on(date), const [], leg: 0, alighted: const []).firstWhere((o) => o.serviceId == 's_toden_1');
+        serviceOptions(network, on(date), const [], leg: 0, alighted: const []).firstWhere((o) => o.serviceId == 's_toden_2');
     expect(option('1967-12-09').maybe, isFalse);
     expect(option('1960-05-01').maybe, isTrue);
+    expect(ServiceSplitter(network).edition(service('s_toden_2'), DateSpan.parse('1967-12-10')), isNull);
+    final first = service('s_toden_1').editions.single;
+    expect(surelyCovered(DateSpan.parse('1960-05-01'), [first.period]), isTrue);
     expect(ServiceSplitter(network).edition(service('s_toden_1'), DateSpan.parse('1967-12-10')), isNull);
   }, skip: skip);
 
