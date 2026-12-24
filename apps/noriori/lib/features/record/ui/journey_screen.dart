@@ -87,6 +87,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 저장된 경로의 경계 값(기록 사이는 앞 기록 도착 또는 뒤 기록 출발, 기록 안은 환승한 역). 사용자 값이 앞선다.
   final _storedAlight = <_BoundaryKey, bool>{};
 
+  /// 날짜를 고쳐 달라진 경로의 경계로 옮겨 온 값(사용자가 바꾼 것이 아닌 것). 「저장된 경로로」 돌리면 비운다.
+  final _carriedAlight = <_BoundaryKey, bool>{};
+
   /// 연 때의 묶음 모양(§7.2). 겹치면(overlap) 한 줄로 펼 수 없어 저장된 경로를 쓰지 않고, 후보를 고를 때까지 저장을 막는다.
   late final JourneyShape _shape =
       widget.edit == null
@@ -205,6 +208,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         _date = edit.date;
         _dateTouched = false;
         _alight.clear();
+        _carriedAlight.clear();
         _bound.clear();
         // 저장된 계통은 그릴 때 다시 읽는다
         _services.clear();
@@ -470,7 +474,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   bool _alightOf(List<JourneyLeg> legs, int i, BoundaryCall call, {bool bound = true}) {
     if (!call.toggle) return call.defaultAlighted;
     final key = _keyOf(legs[i], legs[i + 1]);
-    return _alight[key] ?? (bound ? _bound[key] : null) ?? _storedAlight[key] ?? call.defaultAlighted;
+    return _alight[key] ?? (bound ? _bound[key] : null) ?? _storedAlight[key] ?? _carriedAlight[key] ?? call.defaultAlighted;
   }
 
   /// 고른 계통·경계 값과 저장된 경로를 반영한 표시. 목록·그림·미니 그림이 상세와 같은 이름·기호·색을 쓴다.
@@ -479,7 +483,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     return display.applied({
       for (final choice in display.choices)
         if (_services[choice.journey.pathKey] ?? const <String?>[] case final picks
-            when picks.any((s) => s != null) || _alight.isNotEmpty || _bound.isNotEmpty || _storedAlight.isNotEmpty)
+            when picks.any((s) => s != null) || _alight.isNotEmpty || _bound.isNotEmpty || _storedAlight.isNotEmpty || _carriedAlight.isNotEmpty)
           choice.journey.pathKey: legMarks(network, choice.journey, choice.calls,
               alighted: [for (final (i, call) in choice.calls.indexed) _alightOf(choice.journey.legs, i, call)],
               picks: picks,
@@ -724,7 +728,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       for (final (i, station) in stations.indexed) {
         final mark = before.marks[station];
         if (mark == null || states[i].call?.toggle != true) continue;
-        (mark.user ? _alight : _storedAlight).putIfAbsent(keys[i], () => mark.value);
+        (mark.user ? _alight : _carriedAlight).putIfAbsent(keys[i], () => mark.value);
       }
     }
     bool valueOf(int i) {
