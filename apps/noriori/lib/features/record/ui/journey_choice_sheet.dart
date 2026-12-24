@@ -14,11 +14,21 @@ import 'route_figure.dart';
 // 후보 시트 (1.1.0 후보 표시, docs/research/v1.1.0-candidate-display.md §2·§3·§4).
 // - 접힘(처음): 머리에 경로 그림 미니 띠. 타일을 누르면 고르고 닫는다.
 // - 펼침: 위 = 세로 그림 칸(화면 높이 42%까지, 자체 스크롤), 아래 = 목록. 타일·갈래 누름은 고르기만 하고 「완료」로 닫는다.
+// - 낮은 화면(가로, 나눈 화면): 그림 아래에 타일 하나가 들 자리가 없으면 제목 아래를 모두 한 목록으로 넘긴다. 그래서 어느 높이에서도
+//   넘치지 않는다. 그림은 줄이지 않고 제 높이대로 두며, 갈래를 눌러도 목록으로 옮겨 가지 않는다(보던 그림이 화면 밖으로 나가지 않게).
 // - 목록을 누르면 그림이, 그림 갈래를 누르면 목록이 따라 바뀐다(220 ms). 지금 경로의 갈래를 다시 누르면 선택 해제(저장 막힘).
 // - 후보 밖 조합을 검증하는 동안은 목록·그림·완료·경유역 추가를 막는다. 결과는 시트 아래 떠 있는 알림(되돌리기 단추 없음).
 
 /// 시트가 경유역 고르기로 가라고 돌려주는 값.
 const viaPickResult = '\u0000via';
+
+/// 그림·미니 띠 말고 목록 위에 붙박이는 것(제목·경유역 줄과 여백)의 높이와, 목록에 남길 타일 하나의 높이. 뒤는 글자 배율 1이다.
+const _headHeight = 120.0;
+const _tileRoom = 96.0;
+
+/// 접힌 미니 띠와, 펼친 그림 칸 머리의 높이(글자 배율 1).
+const _miniHeight = 120.0;
+const _panelHead = 44.0;
 
 /// 떠 있는 알림 한 줄(+ 함께 바뀐 구간).
 final class RouteNotice {
@@ -166,6 +176,9 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
 
   /// 고른 후보를 보이라는 요청이 남았다. 새로 붙은 조합 후보는 목록이 다시 온 뒤에야 자리가 생긴다.
   bool _wantReveal = false;
+
+  /// 제목 아래를 모두 한 목록으로 넘기는 낮은 화면이다. 그릴 때마다 고친다.
+  bool _low = false;
   RouteNotice? _timed;
   Timer? _timer;
 
@@ -201,9 +214,11 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
     setState(() {});
   }
 
-  /// 후보 타일이 목록에 보이게 한다(목록 위쪽, 아래쪽 알림에 가리지 않게).
-  void _revealSoon(int i) {
+  /// 후보 타일이 목록에 보이게 한다(목록 위쪽, 아래쪽 알림에 가리지 않게). [unlessLow]면 그림과 목록을 함께 넘기는 낮은 화면에서는
+  /// 그대로 둔다.
+  void _revealSoon(int i, {bool unlessLow = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || (unlessLow && _low)) return;
       final ctx = _keyOf(i).currentContext;
       if (ctx == null || !ctx.mounted) return;
       await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 250), alignment: 0.05);
@@ -234,7 +249,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
     final shown = pick.figureIn(display);
     if (_wantReveal && current != null && display.choices[current].journey.pathKey == pick.chosen) {
       _wantReveal = false;
-      _revealSoon(current);
+      _revealSoon(current, unlessLow: true);
     }
     final expanded = pick.expanded;
     final many = display.choices.length > 1 && display.tree.branches.isNotEmpty;
@@ -279,6 +294,9 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
             ),
       ],
     );
+    // 390×844 화면에서 그림 아래에 타일 2~3개가 보이는 높이다
+    final figureRoom = height * 0.42;
+    const figurePadding = EdgeInsets.fromLTRB(4, 8, 4, 12);
     Widget? status;
     if (pending) {
       status = Row(
@@ -302,7 +320,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
         ],
       );
     }
-    final panel = DecoratedBox(
+    Widget panel({required bool low}) => DecoratedBox(
       key: const ValueKey('choice-figure'),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: tokens.hairline)),
       child: Column(
@@ -336,15 +354,13 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
             ),
           ),
           Divider(height: 1, color: tokens.hairline),
-          ConstrainedBox(
-            // 390×844 화면에서 그림 아래에 타일 2~3개가 보이는 높이다
-            constraints: BoxConstraints(maxHeight: height * 0.42),
-            child: SingleChildScrollView(
-              key: const ValueKey('choice-figure-scroll'),
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
-              child: figure,
+          if (low)
+            Padding(padding: figurePadding, child: figure)
+          else
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: figureRoom),
+              child: SingleChildScrollView(key: const ValueKey('choice-figure-scroll'), padding: figurePadding, child: figure),
             ),
-          ),
         ],
       ),
     );
@@ -356,79 +372,89 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
       onTap: () => pick.setExpanded(true),
     );
     final notice = pick.notice;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    // 머리: 제목 + 완료(고르기만 하는 상태에서만)
+    final head = Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 12, 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(
+          children: [
+            Expanded(child: Text(t.routesTitle, style: text.titleMedium)),
+            if (stay)
+              TextButton(
+                key: const ValueKey('choice-done'),
+                onPressed: pending ? null : () => Navigator.pop(context),
+                child: Text(t.done),
+              ),
+          ],
+        ),
+      ),
+    );
+    // 경유역 유도(작게, 목록·그림 위)
+    final via = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const ValueKey('choice-via'),
+          onPressed: pending ? null : () => Navigator.pop(context, viaPickResult),
+          icon: Icon(widget.viaFull ? Icons.edit_location_alt_outlined : Icons.add_location_alt_outlined, size: 18),
+          label: Text(widget.viaFull ? t.viaFull : t.viaHint, style: text.bodySmall?.copyWith(color: pending ? null : accent)),
+        ),
+      ),
+    );
+    final list = AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: pending ? 0.5 : 1,
+      child: IgnorePointer(ignoring: pending, child: tiles),
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height * 0.92),
       child: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 머리: 제목 + 완료(고르기만 하는 상태에서만)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 12, 0),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(t.routesTitle, style: text.titleMedium)),
-                        if (stay)
-                          TextButton(
-                            key: const ValueKey('choice-done'),
-                            onPressed: pending ? null : () => Navigator.pop(context),
-                            child: Text(t.done),
-                          ),
-                      ],
-                    ),
-                  ),
+        child: LayoutBuilder(builder: (context, box) {
+          final drawn = !many ? 0.0 : (expanded ? _panelHead * scale + figureRoom : _miniHeight * scale);
+          final low = _low = box.maxHeight < _headHeight + drawn + _tileRoom * scale;
+          final above = [
+            via,
+            if (many)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: AnimatedSize(
+                  // 화면을 돌리거나 나누면 앞 높이에서 이어 줄이지 않는다. 줄어드는 동안 새 높이를 넘친다
+                  key: ValueKey(box.maxHeight),
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.topCenter,
+                  child: expanded ? panel(low: low) : mini,
                 ),
-                // 경유역 유도(작게, 목록·그림 위)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const ValueKey('choice-via'),
-                      onPressed: pending ? null : () => Navigator.pop(context, viaPickResult),
-                      icon: Icon(widget.viaFull ? Icons.edit_location_alt_outlined : Icons.add_location_alt_outlined, size: 18),
-                      label: Text(widget.viaFull ? t.viaFull : t.viaHint, style: text.bodySmall?.copyWith(color: pending ? null : accent)),
+              ),
+            if (status != null) Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: status),
+            Divider(height: 1, color: tokens.hairline),
+          ];
+          return Stack(
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  head,
+                  if (!low) ...above,
+                  Flexible(
+                    // 화면 밖의 타일도 만들어 둔다. 그래야 강조한 타일로 옮겨 갈 수 있다
+                    child: SingleChildScrollView(
+                      key: ValueKey(low ? 'choice-all' : 'choice-list'),
+                      padding: EdgeInsets.only(bottom: notice == null ? 8 : 96),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (low) ...above, list]),
                     ),
                   ),
-                ),
-                if (many)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                    child: AnimatedSize(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOut,
-                      alignment: Alignment.topCenter,
-                      child: expanded ? panel : mini,
-                    ),
-                  ),
-                if (status != null) Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: status),
-                Divider(height: 1, color: tokens.hairline),
-                Flexible(
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: pending ? 0.5 : 1,
-                    child: IgnorePointer(
-                      ignoring: pending,
-                      child: ListView(
-                        key: const ValueKey('choice-list'),
-                        shrinkWrap: true,
-                        padding: EdgeInsets.only(bottom: notice == null ? 8 : 96),
-                        children: [tiles],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (notice != null)
-              Positioned(left: 12, right: 12, bottom: 12, child: NoticeCard(notice: notice, onClose: () => pick.show(null))),
-          ],
-        ),
+                ],
+              ),
+              if (notice != null)
+                Positioned(left: 12, right: 12, bottom: 12, child: NoticeCard(notice: notice, onClose: () => pick.show(null))),
+            ],
+          );
+        }),
       ),
     );
   }

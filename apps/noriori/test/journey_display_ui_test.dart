@@ -198,6 +198,10 @@ int _branchOf(Network network, List<Journey> journeys, String line) {
 }
 
 Future<void> _openExpanded(WidgetTester tester) async {
+  // 낮은 화면에서는 입구가 아래에 있어 아직 만들어지지 않았다
+  await tester.scrollUntilVisible(find.byKey(const ValueKey('journey-figure-entry')), 60, scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(find.byKey(const ValueKey('journey-figure-entry')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('journey-figure-entry')));
   await tester.pumpAndSettle();
 }
@@ -545,11 +549,83 @@ void main() {
     });
   }
 
+  /// 가로로 돌린 폰, 작은 폰, 나눈 화면, 아주 낮은 화면.
+  const low = [Size(844, 390), Size(320, 568), Size(390, 360), Size(320, 240)];
+
+  for (final locale in AppLocale.values) {
+    testWidgets('낮은 화면·가장 큰 글자: 펼친 그림의 시트가 어느 높이에서도 넘치지 않고, 끝의 타일까지 넘겨 고른다 (${locale.languageCode})', (tester) async {
+      final setup = await _setup();
+      for (final size in low) {
+        await _pump(tester, setup, locale: locale, width: size.width, height: size.height, scale: maxTextScale, overrides: [
+          comboVerifierProvider.overrideWithValue((query, steps, first) async => const ComboAnswer(ComboCheck.failed(ComboFailure.undated), [])),
+        ]);
+        expect(tester.takeException(), isNull, reason: '$size 화면');
+        await _openExpanded(tester);
+        expect(find.byKey(const ValueKey('choice-figure')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$size 펼친 시트');
+        // 끝 타일을 고르고, 후보 밖 조합의 알림까지 띄운다
+        await tester.ensureVisible(find.byKey(const ValueKey('choice-tile-1')));
+        await tester.pumpAndSettle();
+        // 타일이 화면보다 높을 수 있어 라디오를 누른다
+        await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey('choice-tile-1'))) + const Offset(28, 20));
+        await tester.pumpAndSettle();
+        expect(_selected(tester, 1), isTrue, reason: '$size');
+        final l4 = find.byKey(ValueKey('figure-hit-${_branchOf(setup.network, [setup.first, setup.second, setup.third], 'l4')}'));
+        await tester.ensureVisible(l4);
+        await tester.pumpAndSettle();
+        await tester.tap(l4);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('choice-notice')), findsOneWidget, reason: '$size');
+        expect(tester.takeException(), isNull, reason: '$size 알림');
+        await tester.tap(find.byKey(const ValueKey('choice-notice-close')));
+        await tester.pumpAndSettle();
+        // 같은 갈래를 다시 누르면 선택이 풀리고 안내 줄이 는다
+        await tester.ensureVisible(l4);
+        await tester.pumpAndSettle();
+        await tester.tap(l4);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('choice-none')), findsOneWidget, reason: '$size');
+        expect(tester.takeException(), isNull, reason: '$size 선택 해제');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  }
+
+  testWidgets('펼친 시트를 세로에서 가로로 돌리는 첫 틀부터 넘치지 않는다', (tester) async {
+    final setup = await _setup();
+    await _pump(tester, setup, width: 390, height: 844);
+    await _openExpanded(tester);
+    expect(find.byKey(const ValueKey('choice-figure-scroll')), findsOneWidget, reason: '세로에서는 그림 칸이 붙박이다');
+    for (final size in const [Size(844, 390), Size(390, 844), Size(390, 640), Size(390, 844)]) {
+      tester.view.physicalSize = size;
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(tester.takeException(), isNull, reason: '$size $i번째 틀');
+      }
+      expect(find.byKey(const ValueKey('choice-figure-scroll')), size.height > 400 ? findsOneWidget : findsNothing);
+    }
+  });
+
+  testWidgets('낮은 화면에서 갈래를 누르면 보던 그림이 그대로 있다', (tester) async {
+    final setup = await _setup();
+    await _pump(tester, setup, width: 844, height: 390);
+    await _openExpanded(tester);
+    final hit = find.byKey(ValueKey('figure-hit-${_branchOf(setup.network, [setup.first, setup.second, setup.third], 'l2')}'));
+    await tester.ensureVisible(hit);
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(hit);
+    await tester.tap(hit);
+    await tester.pumpAndSettle();
+    expect(_selected(tester, 1), isTrue);
+    expect(tester.getTopLeft(hit), before);
+  });
+
   group('운행 계통 고르기 시트', () {
-    Future<String?> pumpSheet(WidgetTester tester, {AppLocale locale = AppLocale.ko, double width = 360, double scale = 1.0, String? tap}) async {
+    Future<String?> pumpSheet(WidgetTester tester,
+        {AppLocale locale = AppLocale.ko, double width = 360, double height = 900, double scale = 1.0, String? tap}) async {
       LocaleSettings.setLocaleSync(locale);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
-      tester.view.physicalSize = Size(width, 900);
+      tester.view.physicalSize = Size(width, height);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       String? result = 'unset';
@@ -625,6 +701,11 @@ void main() {
       testWidgets('320폭·가장 큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
         await pumpSheet(tester, locale: locale, width: 320, scale: maxTextScale);
         expect(tester.takeException(), isNull);
+        for (final size in low) {
+          await tester.pumpWidget(const SizedBox());
+          expect(await pumpSheet(tester, locale: locale, width: size.width, height: size.height, scale: maxTextScale, tap: 's5'), 's5');
+          expect(tester.takeException(), isNull, reason: '$size');
+        }
       });
     }
   });
