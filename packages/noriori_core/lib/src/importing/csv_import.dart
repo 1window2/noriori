@@ -326,7 +326,7 @@ final class CsvMatcher {
       final froms = {for (final (node, _) in _pickNodes(row.from, nodes)) node};
       final tos = {for (final (node, _) in _pickNodes(row.to, nodes)) node};
       for (final from in stops.where((stop) => froms.contains(stop.node))) {
-        for (final to in stops.where((stop) => tos.contains(stop.node) && stop.index != from.index)) {
+        for (final to in stops.where((stop) => tos.contains(stop.node) && (loops || stop.index != from.index))) {
           for (final up in splitter.turns(service, stops, date)) {
             final legs = splitter.legs(service, stops, from, to, date: date, lineName: (line) => line, nodeName: (node) => node, up: up);
             if (legs == null || legs.isEmpty) continue;
@@ -440,6 +440,8 @@ final class CsvMatcher {
 
   int _loopMeters(List<ServiceStop> stops, ServiceStop from, ServiceStop to, bool up) {
     final round = stops.last.meters;
+    // 같은 역으로 돌아오면 한 바퀴다. 한 역이 정차 목록에 두 번 있어도 그 사이 거리가 아니다
+    if (from.node == to.node) return round;
     // Dart의 %는 음수를 돌려주지 않는다
     final ahead = (to.meters - from.meters) % (round == 0 ? 1 : round);
     return up ? ahead : round - ahead;

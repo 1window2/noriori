@@ -54,6 +54,14 @@ void main() {
     expect([for (final leg in legs(found)) leg.$1], ['l_ichijo_line', 'l_yamahana_nishi_line', 'l_yamahana_line']);
   }, skip: skip);
 
+  test('고리 계통을 한 바퀴 돌아 같은 역에서 내린 행도 맞고, 거리는 한 바퀴다', () {
+    for (final (station, km) in [('西4丁目', '8.9'), ('すすきの', '8.9'), ('西4丁目', '')]) {
+      final found = match('札幌市交通事業振興公社', '1条線・山鼻線・山鼻西線・都心線', station, station, km, '2020-01-01');
+      expect(found.meters, 8900, reason: '$station $km');
+      expect({for (final leg in legs(found)) leg.$1}, {'l_ichijo_line', 'l_yamahana_nishi_line', 'l_yamahana_line', 'l_toshin_line'}, reason: station);
+    }
+  }, skip: skip);
+
   test('桟橋線 高知駅前→桟橋通五丁目은 駅前線과 桟橋線이다', () {
     final found = match('とさでん交通', '桟橋線', '高知駅前', '桟橋通五丁目', '3.2', '2020-01-01');
     expect([for (final leg in legs(found)) leg.$1], ['l_ekimae_line', 'l_sambashi_line']);

@@ -111,13 +111,17 @@ int? _meters(String text) {
 /// 표 계산 앱이 수식으로 읽는 첫 글자. 내보낼 때 이런 글 앞에 `'`를 붙이고 읽을 때 뗀다(보안 점검 2026-12-03)
 const _formulaStart = '=+-@\t\r';
 
-/// 글 칸이 수식으로 풀리지 않게 한다. 수는 그대로 둔다.
-String guardCsvCell(String text) =>
-    text.isNotEmpty && _formulaStart.contains(text[0]) && double.tryParse(text) == null ? "'$text" : text;
+/// 글 칸이 수식으로 풀리지 않게 한다. 수는 그대로 둔다. 본디 `'`와 수식 글자로 시작하는 글에도 하나를 더 붙여, 뗐을 때 그 글로 돌아온다.
+String guardCsvCell(String text) => _quotedFormula(text) && double.tryParse(text) == null ? "'$text" : text;
 
 /// [guardCsvCell]이 붙인 `'` 하나를 뗀다.
-String unguardCsvCell(String text) =>
-    text.length > 1 && text[0] == "'" && _formulaStart.contains(text[1]) ? text.substring(1) : text;
+String unguardCsvCell(String text) => text.startsWith("'") && _quotedFormula(text) ? text.substring(1) : text;
+
+/// 앞의 `'`들(없어도 된다) 다음 글자가 수식의 첫 글자인가.
+bool _quotedFormula(String text) {
+  final at = text.indexOf(RegExp("[^']"));
+  return at >= 0 && _formulaStart.contains(text[at]);
+}
 
 final class _Record {
   const _Record(this.fields, this.raw, {this.open = false});

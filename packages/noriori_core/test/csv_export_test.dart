@@ -203,6 +203,10 @@ void main() {
       expect(guardCsvCell('-1.5'), '-1.5');
       expect(guardCsvCell('메모'), '메모');
       expect(unguardCsvCell("'70s"), "'70s");
+      // 본디 따옴표로 시작하던 글도 그대로 돌아온다
+      for (final note in ["'-5도", "''=1", "'", "''"]) {
+        expect(unguardCsvCell(guardCsvCell(note)), note);
+      }
     });
 
     test('CP932로 쓰고 한글이 있으면 알린 뒤 UTF-8로 쓴다', () {
@@ -375,6 +379,25 @@ void main() {
       expect(() => parseFullCsv('${lines.first}\n${row()}\n${row()}\n', deviceId: 'me'), throwsFormatException);
       expect(() => parseFullCsv('${lines.first}\n${row(route: '')}\n', deviceId: 'me'), throwsFormatException);
       expect(() => parseFullCsv('${lines.first}\n${row(date: '[2015-01-01..2016-01-01]')}\n', deviceId: 'me'), throwsFormatException);
+    });
+
+    test('표 계산 앱이 다시 저장해 참·거짓이 대문자가 된 파일도 같은 뜻으로 읽는다', () {
+      final text = exporter.full(BackupContents(trips: const [], rides: [ride(date: '2015-XX-XX')], visits: const []));
+      final lines = const LineSplitter().convert(text);
+      final header = lines.first.split(',');
+      (bool, bool, bool) read(String unknown, String from, String to) {
+        final cells = lines[1].split(',');
+        cells[header.indexOf('resolve_unknown')] = unknown;
+        cells[header.indexOf('from_alighted')] = from;
+        cells[header.indexOf('to_alighted')] = to;
+        final got = parseFullCsv('${lines.first}\n${cells.join(',')}\n', deviceId: 'me').rides.single;
+        return (got.legs.single.resolveUnknown, got.fromAlighted, got.toAlighted);
+      }
+
+      expect(read('true', 'false', 'false'), (true, false, false));
+      expect(read('TRUE', 'FALSE', 'FALSE'), (true, false, false));
+      expect(read('FALSE', 'TRUE', 'TRUE'), (false, true, true));
+      expect(read('', '', ''), (false, true, true));
     });
 
     // 9회차 4차 점검 R4B-11

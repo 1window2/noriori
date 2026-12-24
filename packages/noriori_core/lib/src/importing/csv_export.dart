@@ -525,6 +525,13 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
     return row[index];
   }
 
+  // 표 계산 앱은 다시 저장할 때 true·false를 TRUE·FALSE로 바꾼다. 모르는 글은 칸이 빈 것과 같다
+  bool flag(List<String> row, String name, {required bool orElse}) => switch (cell(row, name)?.trim().toLowerCase()) {
+        'true' => true,
+        'false' => false,
+        _ => orElse,
+      };
+
   final legs = <String, List<(List<String>, RideLeg)>>{};
   final visits = <Visit>[];
   for (final (index, row) in rows.indexed.skip(1)) {
@@ -573,7 +580,7 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
         toNode: NodeId(cell(row, 'to_node') ?? ''),
         direction: direction,
         resolveAsOf: asOf,
-        resolveUnknown: cell(row, 'resolve_unknown') == 'true',
+        resolveUnknown: flag(row, 'resolve_unknown', orElse: false),
         lineLabel: cell(row, '路線名') ?? '',
         fromLabel: cell(row, '乗車開始駅') ?? '',
         toLabel: cell(row, '乗車終了駅') ?? '',
@@ -613,8 +620,8 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
               if (transfers != null)
                 for (final node in transfers.split('|')) NodeId(node),
             ],
-            fromAlighted: cell(row, 'from_alighted') != 'false',
-            toAlighted: cell(row, 'to_alighted') != 'false',
+            fromAlighted: flag(row, 'from_alighted', orElse: true),
+            toAlighted: flag(row, 'to_alighted', orElse: true),
           );
         }(),
     ],
