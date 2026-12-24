@@ -1295,13 +1295,16 @@ const _terrainDem = String.fromEnvironment(
 ///
 /// 육지와 도도부현 경계는 내장 배경([baseTiles])에서만 온다. 내장 배경이 없으면 온라인으로 넘어가지 않고
 /// 빈 바탕이다. 일반·지형 지도 층([standardMapLayers]·[terrainMapLayers])도 내장 배경이 있을 때만 든다: 가림막이 내장 배경에 있다.
-/// 지도 스타일 선택(플레인·일반·지형)은 여기 넘기지 않는다. 바꿀 때 스타일을 다시 싣지 않고 층 보임만 바꾼다
+/// 지도 스타일 선택(플레인·일반·지형)을 바꿀 때는 이 스타일을 다시 싣지 않고 층 보임만 바꾼다. [visible]·[filters]는 어차피 새로 실을 때
+/// (앱을 켬, 테마를 바꿈) 첫 그림부터 지금 상태로 보이게 하는 처음 값이다([startLayers])
 String railStyle({
   required String tiles,
   String? osmTiles,
   String? baseTiles,
   String? glyphs,
   required AppTokens tokens,
+  Map<String, bool> visible = const {},
+  Map<String, Object?> filters = const {},
 }) =>
     jsonEncode({
       'version': 8,
@@ -1339,7 +1342,7 @@ String railStyle({
         },
         soloLabelsSource: {'type': 'geojson', 'data': emptyGeoJson},
       },
-      'layers': [
+      'layers': startLayers(visible: visible, filters: filters, [
         {
           'id': 'land',
           'type': 'background',
@@ -1447,5 +1450,27 @@ String railStyle({
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
         ..._hubNames(tokens),
         ..._soloLabelLayers(tokens),
-      ],
+      ]),
     });
+
+/// [layers]의 보임과 필터를 처음부터 [visible]·[filters]대로 둔다.
+///
+/// 글자·그림(symbol) 층은 건드리지 않는다. 쓰는 그림(표식·도로 번호판·반반 점)은 스타일이 올라온 뒤에 넣는데, 그림 없이 먼저
+/// 배치한 타일은 그림을 넣어도 다시 배치하지 않아 빠진 채 남는다. 그림을 넣은 뒤 화면이 켠다
+List<Map<String, Object>> startLayers(
+  List<Map<String, Object>> layers, {
+  required Map<String, bool> visible,
+  required Map<String, Object?> filters,
+}) =>
+    [
+      for (final layer in layers)
+        if (layer['type'] == 'symbol')
+          layer
+        else
+          {
+            ...layer,
+            'filter': ?filters[layer['id']],
+            if (visible[layer['id']] case final on?)
+              'layout': {...?(layer['layout'] as Map<String, Object>?), 'visibility': on ? 'visible' : 'none'},
+          },
+    ];

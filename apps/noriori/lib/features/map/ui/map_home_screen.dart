@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -115,6 +116,11 @@ Future<(String layer, T feature)?> firstTransferHit<T>(Future<List<T>> Function(
   return null;
 }
 
+/// 보내던 지도가 닫혔다. 이어지던 갱신을 그 자리에서 멈추게 한다
+final class _MapClosed implements Exception {
+  const _MapClosed();
+}
+
 /// 지도 홈. 지도가 주인공이고 점수는 작은 캡슐이다.
 class MapHomeScreen extends ConsumerStatefulWidget {
   const MapHomeScreen({
@@ -155,7 +161,27 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    // 이어지던 지도 갱신이 닫힌 지도에 더 보내지 않게 놓는다 ([_open])
+    _map = null;
+    _painter = null;
     super.dispose();
+  }
+
+  /// [map]이 아직 이 화면의 지도인가. 지도가 닫히거나(화면을 떠남) 새로 만들어지면([_mapRatio]) 앞 지도에 보내던 것은 여기서 멈춘다.
+  /// 닫힌 지도의 채널에 보내면 MissingPluginException이 난다
+  bool _open(MapLibreMapController map) => mounted && identical(_map, map);
+
+  void _checkOpen(MapLibreMapController map) {
+    if (!_open(map)) throw const _MapClosed();
+  }
+
+  /// 지도에 보내는 일을 돌린다. 보내는 중에 지도가 닫힌 것은 실패가 아니고, 그 밖의 실패는 남기기만 한다
+  Future<void> _send(Future<void> Function() work) async {
+    try {
+      await work();
+    } on Object catch (error) {
+      if (mounted && error is! _MapClosed) logFailure('지도 갱신 실패', error);
+    }
   }
 
   bool _refreshing = false;
@@ -187,6 +213,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         width: reach * scale * 2,
         height: reach * scale * 2,
       );
+      _checkOpen(map);
       return (await map.queryRenderedFeaturesInRect(box, layers, null)).cast<Object?>();
     }
 
@@ -275,12 +302,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         final paint = _wantPaint;
         _refreshing = false;
         _wantPaint = false;
-        await (paint ? _repaint() : _applyLayers());
+        // 스타일을 다시 싣는 동안처럼 플랫폼 호출이 던질 수 있다. 여기서 풀지 않으면 그 뒤의 갱신이
+        // 모두 맨 위에서 돌아가 앱을 다시 켤 때까지 지도가 멈춘다. 못 보낸 값은 다음 갱신이 다시 보낸다
+        await _send(paint ? _repaint : _applyLayers);
       }
-    } on Object catch (error) {
-      // 스타일을 다시 싣는 동안처럼 플랫폼 호출이 던질 수 있다. 여기서 풀지 않으면 그 뒤의 갱신이
-      // 모두 맨 위에서 돌아가 앱을 다시 켤 때까지 지도가 멈춘다. 못 보낸 값은 다음 갱신이 다시 보낸다
-      logFailure('지도 갱신 실패', error);
     } finally {
       _flushing = false;
     }
@@ -289,8 +314,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 층마다 마지막으로 보낸 값. 달라진 필터와 보임만 보낸다.
   final _sent = LayerMemo();
 
-  Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) =>
-      _sent.filter(layer, filter, () => map.setFilter(layer, filter));
+  Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) async {
+    _checkOpen(map);
+    await _sent.filter(layer, filter, () => map.setFilter(layer, filter));
+    _checkOpen(map);
+  }
 
   /// 승차 선의 필터. 폐역 이름이 비킬 자리([rideBlockerLayer])도 같은 선을 고른다
   Future<void> _setRideFilter(MapLibreMapController map, String line, String suffix, Object filter) async {
@@ -298,8 +326,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setFilter(map, '${rideBlockerLayer(line)}$suffix', filter);
   }
 
-  Future<void> _setVisible(MapLibreMapController map, String layer, bool on) =>
-      _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
+  Future<void> _setVisible(MapLibreMapController map, String layer, bool on) async {
+    _checkOpen(map);
+    await _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
+    _checkOpen(map);
+  }
 
   /// 마지막으로 칠한 탄 구간의 갈래. 탄 점의 색이 이것을 따른다 (DESIGN §5.3)
   RiddenEdgeTones _tones = const RiddenEdgeTones();
@@ -330,6 +361,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _applyLayers();
   }
 
+  void _repaintNow() => unawaited(_send(_repaint));
+
   /// 칠하기 뒤에 언제나 돈다. 저장으로 다시 칠해도 끈 층이 되살아나면 안 된다.
   Future<void> _applyLayers() async {
     final map = _map;
@@ -337,6 +370,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final solo = ref.read(soloLineProvider);
     final ridden = solo?.groups ?? (_onlyRidden ? _riddenGroups() : null);
     final hubs = solo == null && _onlyRidden ? await _riddenHubs() : null;
+    _checkOpen(map);
     final year = _year;
     // 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
     final showClosed = year != null || ref.read(displayOptionsProvider).showClosed;
@@ -471,6 +505,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         try {
           await map.setGeoJsonSource(soloLabelsSource, emptyGeoJson);
         } catch (e) {
+          _checkOpen(map);
           logFailure('단독 이름표 소스 실패', e);
         }
       }
@@ -491,6 +526,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         await map.setGeoJsonSource(soloLabelsSource, geojson);
         _soloLabelsKey = key;
       } catch (e) {
+        _checkOpen(map);
         logFailure('단독 이름표 소스 실패', e);
       }
     }
@@ -519,7 +555,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     setState(() => _year = _year == null ? thisYear : null);
     // 껐다 켠 뒤 끄기 전의 해로 옮겨도 다시 칠하게 한다([_slide])
     _shownYear = _year;
-    unawaited(_repaint());
+    _repaintNow();
     if (_year != null) _refitJapanAfterLayout();
   }
 
@@ -541,7 +577,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   void _refitJapanAfterLayout() {
     if (!_atJapan()) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_fitJapan());
+      if (mounted) unawaited(_send(_fitJapan));
     });
   }
 
@@ -550,9 +586,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     setState(() => _year = year);
     if (_painting) return;
     _painting = true;
-    while (_shownYear != _year) {
+    while (mounted && _shownYear != _year) {
       _shownYear = _year;
-      await _repaint();
+      await _send(_repaint);
     }
     _painting = false;
   }
@@ -568,6 +604,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 탄 역이 든 환승역.
   Future<Set<String>> _riddenHubs() async {
     final hubs = await ref.read(stationHubsProvider.future);
+    if (!mounted) throw const _MapClosed();
     return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?hubs[node]};
   }
 
@@ -591,24 +628,80 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     }
   }
 
+  /// 지도를 새로 만들 때 처음 볼 자리. 처음은 일본 한가운데이고, 그 뒤로는 마지막으로 보던 자리다
+  CameraPosition _camera = const CameraPosition(target: LatLng(36.5, 137.5), zoom: 4.2);
+
+  /// 지금 지도를 만든 화면 밀도
+  double? _mapRatio;
+
+  /// 밀도가 달라졌으면 앞 지도에 매인 것을 놓는다. 새 지도의 스타일이 올라오면 처음처럼 모두 다시 보낸다
+  double _ratioOf(BuildContext context) {
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    if (_mapRatio != null && _mapRatio != ratio) {
+      _map = null;
+      _painter = null;
+      _styleKey = null;
+      _soloLabelsKey = null;
+    }
+    return _mapRatio = ratio;
+  }
+
+  Object? _styleKey;
+  String _style = '';
+
+  /// 지도에 줄 스타일. 파일과 테마가 그대로면 앞의 것을 그대로 준다.
+  ///
+  /// 층을 처음부터 지금 보이는 대로 담는다. 고른 지도 스타일로 시작하고, 테마를 바꿀 때는 마지막으로 보낸 필터(탄 선 등)를 옮긴다.
+  /// 다 올라온 뒤에야 보내면 그동안 플레인 지도와 안 탄 선으로 비쳤다. 다시 보내는 일은 [onStyleLoadedCallback]이 그대로 한다
+  String _styleFor(AppTokens tokens) {
+    final key = (
+      ref.watch(railTilesProvider),
+      ref.watch(osmTilesProvider),
+      ref.watch(baseTilesProvider),
+      ref.watch(glyphsProvider),
+      tokens,
+    );
+    if (key == _styleKey) return _style;
+    _styleKey = key;
+    _styleTokens = tokens;
+    // 지켜보지 않는다. 지도 스타일을 바꿀 때는 층 보임만 바꾸고 스타일은 다시 싣지 않는다 (DESIGN §7.2)
+    final choice = ref.read(mapStyleChoiceProvider);
+    return _style = railStyle(
+      tiles: key.$1,
+      osmTiles: key.$2,
+      baseTiles: key.$3,
+      glyphs: key.$4,
+      tokens: tokens,
+      visible: {
+        for (final id in [...standardMapLayers, ...terrainMapLayers]) id: mapLayerShown(id, choice),
+        ..._sent.shown,
+      },
+      filters: _sent.filters,
+    );
+  }
+
   /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
   AppTokens? _styleTokens;
 
-  Future<void> _addMarkerImages() async {
-    final map = _map;
-    if (map == null) return;
+  Future<void> _addMarkerImages(MapLibreMapController map) async {
+    Future<void> add(String name, Uint8List png) async {
+      _checkOpen(map);
+      await map.addImage(name, png);
+      _checkOpen(map);
+    }
+
     final tokens = _styleTokens ?? context.tokens;
     // 반반 표식은 기기 배율로 그린다. 지도 라이브러리가 그림을 화면 배율로 읽어 바탕 원과 같은 dp가 된다
     final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
     final plain = await markerTailImage(tokens.lineClosedUnridden);
     final red = await markerTailImage(tokens.lineClosedRidden);
-    await map.addImage(markerImage, plain);
-    await map.addImage(markerRiddenImage, red);
-    await map.addImage(hubBlockerImage, await hubBlankImage(ratio));
+    await add(markerImage, plain);
+    await add(markerRiddenImage, red);
+    await add(hubBlockerImage, await hubBlankImage(ratio));
     final dark = isDarkMapTokens(tokens);
     for (final length in roadNumberSizes) {
       final png = await roadNumberPng(length: length, fill: tokens.surface, border: tokens.lineClosedUnridden, ratio: ratio);
-      await map.addImage(roadNumberImage(length, dark: dark), png);
+      await add(roadNumberImage(length, dark: dark), png);
     }
     // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마별 이름으로 올려 지도 엔진의 옛 테마 그림 캐시와 섞이지 않게 한다
     for (final image in splitImages(dark: dark)) {
@@ -621,7 +714,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         rightSolid: image.rightSolid,
         pixelRatio: ratio,
       );
-      await map.addImage(image.name, png);
+      await add(image.name, png);
     }
   }
 
@@ -712,11 +805,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     _programMove();
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꾼다. 새 가운데로 바꾸는 newCameraPosition을 쓴다
     await map.moveCamera(CameraUpdate.newCameraPosition(moved));
+    if (!_open(map)) return null;
     try {
       final seen = await map.getVisibleRegion();
       final width = seen.northeast.longitude - seen.southwest.longitude;
       final want = size.width / (512 * math.pow(2, camera.zoom)) * 360;
-      if (width <= 0 || !mounted) return moved;
+      if (width <= 0 || !_open(map)) return moved;
       final off = math.log(want / width) / math.ln2;
       if (off.abs() < 0.02) return moved;
       moved = CameraPosition(target: target, zoom: camera.zoom - off);
@@ -724,7 +818,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await map.moveCamera(CameraUpdate.newCameraPosition(moved));
     } on Object catch (error) {
       // 배율 바로잡기는 덤이다. 지도가 닫혔거나 보이는 범위를 못 읽으면 첫 이동만으로 둔다
-      logFailure('지도 배율 바로잡기 실패', error);
+      if (_open(map)) logFailure('지도 배율 바로잡기 실패', error);
     }
     _programMove();
     return moved;
@@ -780,7 +874,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       boxes: japanLandBoxes,
     );
     if (to == null) return;
-    unawaited(_animateTo(CameraPosition(target: LatLng(to.lat, to.lon), zoom: camera.zoom), const Duration(milliseconds: 250)));
+    unawaited(_send(() => _animateTo(CameraPosition(target: LatLng(to.lat, to.lon), zoom: camera.zoom), const Duration(milliseconds: 250))));
   }
 
   /// 프로그램이 카메라를 애니메이션으로 옮긴다. 다 옮긴 뒤 실제 자리를 물어 목표와 다르면(애니메이션이 중간에 끊김) 목표로 바로 옮긴다.
@@ -791,10 +885,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     _programMove(duration);
     final touched = _touches;
     await map.animateCamera(CameraUpdate.newCameraPosition(to), duration: duration);
-    if (!mounted || _map != map) return;
+    if (!_open(map)) return;
     try {
       final now = await map.queryCameraPosition();
-      if (!mounted || _map != map || now == null || _touches != touched) return;
+      if (!_open(map) || now == null || _touches != touched) return;
       // 목표 배율에서 4포인트·배율 0.05 넘게 어긋나면 끊긴 것이다
       final slack = 4 / (512 * math.pow(2, to.zoom)) * 360;
       final off = (now.target.latitude - to.target.latitude).abs() > slack ||
@@ -806,7 +900,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       }
     } on Object catch (error) {
       // 자리 확인은 덤이다. 지도가 닫혔으면 처음 애니메이션만으로 둔다
-      logFailure('지도 이동 확인 실패', error);
+      if (_open(map)) logFailure('지도 이동 확인 실패', error);
     }
     _programMove();
   }
@@ -854,7 +948,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   void _toggle(void Function() change) {
     setState(change);
-    unawaited(_repaint());
+    _repaintNow();
   }
 
   @override
@@ -876,10 +970,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     ref.listen(mapStyleChoiceProvider, (_, next) => _refreshMap());
     ref.listen(mapMarkersProvider, (_, next) => _refreshMap());
     ref.listen(mapFocusProvider, (_, next) {
-      if (next != null) unawaited(_focusNode(next.node));
+      if (next != null) unawaited(_send(() => _focusNode(next.node)));
     });
     ref.listen(soloLineProvider, (before, next) {
-      unawaited(_repaint());
+      _repaintNow();
       // 단독 보기의 노선이 바뀔 때마다 맞춘다. 기록으로 탄 구간만 바뀐 때는 그대로 둔다
       // (켜져 있는 채로 다른 노선으로 바꾸면 앞 노선 자리에 남던 것, 7회차 화면 시험 2026-11-14)
       final lineId = ref.read(soloLineIdProvider);
@@ -887,11 +981,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         _fittedLine = null;
       } else if (lineId != _fittedLine) {
         _fittedLine = lineId;
-        unawaited(_fitLine(next));
+        unawaited(_send(() => _fitLine(next)));
       }
     });
     final showClosed = ref.watch(displayOptionsProvider).showClosed;
     final tokens = context.tokens;
+    final ratio = _ratioOf(context);
     final score = ref.watch(scoreTableProvider(const BasisCurrent())).value?.total;
     final t = context.t.map;
     final sheet = widget.sheet;
@@ -904,7 +999,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         final solo = ref.read(soloLineProvider);
         if (solo != null && _fittedLine != null && _fitSize != null && _fitSize != size) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) unawaited(_fitLine(solo));
+            if (mounted) unawaited(_send(() => _fitLine(solo)));
           });
         }
       }
@@ -916,17 +1011,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         Listener(
           onPointerDown: (_) => _touches++,
           child: MapLibreMap(
-            styleString: () {
-              _styleTokens = tokens;
-              return railStyle(
-                tiles: ref.watch(railTilesProvider),
-                osmTiles: ref.watch(osmTilesProvider),
-                baseTiles: ref.watch(baseTilesProvider),
-                glyphs: ref.watch(glyphsProvider),
-                tokens: tokens,
-              );
-            }(),
-            initialCameraPosition: const CameraPosition(target: LatLng(36.5, 137.5), zoom: 4.2),
+            // 화면 밀도가 켜 둔 채 바뀌면(Android 화면 크기 설정, 접이식의 다른 화면) 새로 만든다. 지도 엔진은 만들 때의 밀도로
+            // 글자·선·출처(i) 자리를 정해 두어, 그대로 두면 옛 크기로 남고 (i)가 시트 밑에 깔렸다
+            key: ValueKey(ratio),
+            styleString: _styleFor(tokens),
+            initialCameraPosition: _camera,
             // 이동 범위와 최소 배율 (DESIGN §7.2). 일본이 화면에서 사라질 만큼 멀리 밀거나 줄이지 못한다
             minMaxZoomPreference: MinMaxZoomPreference(limits.minZoom, 17.5),
             cameraTargetBounds: CameraTargetBounds(LatLngBounds(
@@ -942,8 +1031,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             attributionButtonColor: tokens.textMuted,
             trackCameraPosition: true,
             onMapCreated: (map) => _map = map,
-            onMapClick: (point, _) => unawaited(_tapped(point)),
+            onMapClick: (point, _) => unawaited(_send(() => _tapped(point))),
+            // 쓰지 않는 핀·선 주석 층은 만들지 않는다
+            annotationOrder: const [],
             onCameraIdle: () {
+              _camera = _map?.cameraPosition ?? _camera;
               final zoom = _map?.cameraPosition?.zoom;
               if (zoom != null && (zoom < heatMaxZoom) != _heatInView) {
                 setState(() => _heatInView = zoom < heatMaxZoom);
@@ -951,21 +1043,26 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               _nudgeIntoJapan();
             },
             onStyleLoadedCallback: () {
+              // 스타일을 읽는 사이에 지도가 닫혔으면 할 일이 없다
+              final map = _map;
+              if (map == null || !mounted) return;
               // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
               _sent.clear();
-              final map = _map!;
+              _soloLabelsKey = null;
               _painter = _FilterPaint((line, suffix, filter) => _setRideFilter(map, line, suffix, filter), _suffixes);
               // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
               final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
               _pendingFocus = null;
               if (pending != null) {
-                unawaited(_focusNode(pending));
+                unawaited(_send(() => _focusNode(pending)));
               } else if (!_fitted) {
                 _fitted = true;
-                unawaited(_fitJapan());
+                unawaited(_send(_fitJapan));
               }
               // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
-              unawaited(_addMarkerImages().then((_) => _refreshMap(paint: true)));
+              unawaited(_send(() => _addMarkerImages(map)).then((_) {
+                if (_open(map)) _refreshMap(paint: true);
+              }));
             },
           ),
         ),
