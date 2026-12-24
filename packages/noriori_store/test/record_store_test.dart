@@ -42,6 +42,23 @@ void main() {
       expect(await db.select(db.rideEdgeTable).get(), hasLength(2));
     });
 
+    test('백업되지 않은 기록 가운데 가장 먼저 바뀐 시각: 백업 전의 것과 나중에 바뀐 것은 보지 않는다', () async {
+      final queries = RecordQueries(db);
+      expect(await queries.watchFirstChangeAfter(null).first, isNull);
+      for (final (id, at) in const [('a', 1000), ('b', 5000), ('c', 9000)]) {
+        clock = at;
+        await store.apply(insert(sampleRide(id)));
+      }
+      expect(await queries.watchFirstChangeAfter(null).first, 1000);
+      expect(await queries.watchFirstChangeAfter(1000).first, 5000);
+      expect(await queries.watchFirstChangeAfter(9000).first, isNull);
+      // 지운 것도 바뀐 기록이다
+      clock = 12000;
+      final kept = (await store.ride(const RideId('a')))!;
+      await store.apply(Change(before: [kept], after: [kept.withDeletedAt(clock)]));
+      expect(await queries.watchFirstChangeAfter(9000).first, 12000);
+    });
+
     test('구간을 줄이면 옛 구간과 캐시가 남지 않는다', () async {
       await store.apply(insert(sampleRide('r', legs: 3)));
       await store.apply(insert(sampleRide('r', legs: 1)));

@@ -28,14 +28,16 @@ bool osBackupTooLarge(int bytes) => bytes > osBackupNoticeBytes;
 /// 이 기간이 지나도록 바뀐 기록이 백업되지 않으면 알린다.
 const staleBackupMillis = 7 * 24 * 60 * 60 * 1000;
 
+/// [lastChangeAt]은 마지막으로 바뀐 기록의 시각(기록이 없으면 null)이고, [unsavedSince]는 아직 백업되지 않은 기록 가운데 가장 먼저 바뀐 것의 시각이다.
+/// 마지막 백업이 얼마나 오래됐는지가 아니라 이 시각부터 잰다: 한 달 전에 백업한 뒤 방금 처음 고친 것은 아직 오래되지 않았다.
 BackupNotice? backupNotice({
   required bool hasFolder,
   required bool granted,
   required bool failed,
   required bool unreadable,
   required bool needsMerge,
-  required int? lastBackupAt,
   required int? lastChangeAt,
+  required int? unsavedSince,
   required int now,
 }) {
   if (needsMerge) return BackupNotice.needsMerge;
@@ -44,8 +46,6 @@ BackupNotice? backupNotice({
   if (unreadable) return BackupNotice.unreadable;
   if (lastChangeAt == null) return null;
   if (!hasFolder) return BackupNotice.noFolder;
-  final last = lastBackupAt;
-  final behind = last == null || lastChangeAt > last;
-  if (behind && now - (last ?? lastChangeAt) > staleBackupMillis) return BackupNotice.stale;
+  if (unsavedSince != null && now - unsavedSince > staleBackupMillis) return BackupNotice.stale;
   return null;
 }

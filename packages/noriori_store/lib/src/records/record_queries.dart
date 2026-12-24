@@ -497,7 +497,17 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<int>('unit')});
   }
 
-  /// 마지막으로 바뀐 시각. 백업이 오래됐는지 판단한다.
+  /// [at] 뒤에 바뀐 기록 가운데 가장 먼저 바뀐 것의 시각. 없으면 null이고, [at]이 null이면 모든 기록에서 찾는다. 백업이 오래됐는지 여기서부터 잰다.
+  Stream<int?> watchFirstChangeAfter(int? at) => _db.customSelect(
+        'SELECT min(at) AS at FROM ('
+        'SELECT min(updated_at) AS at FROM ride WHERE updated_at > ?1 '
+        'UNION ALL SELECT min(updated_at) FROM visit WHERE updated_at > ?1 '
+        'UNION ALL SELECT min(updated_at) FROM trip WHERE updated_at > ?1)',
+        variables: [d.Variable.withInt(at ?? -1)],
+        readsFrom: {_db.rideTable, _db.visitTable, _db.tripTable},
+      ).watchSingle().map((row) => row.readNullable<int>('at'));
+
+  /// 마지막으로 바뀐 시각.
   Stream<int?> watchLastChange() => _db.customSelect(
         'SELECT max(at) AS at FROM ('
         'SELECT max(updated_at) AS at FROM ride '

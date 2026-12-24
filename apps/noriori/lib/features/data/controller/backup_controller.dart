@@ -67,6 +67,11 @@ final backupFolderProvider = Provider<ChannelBackupFolder>((ref) => const Channe
 final backupControllerProvider =
     NotifierProvider<BackupController, BackupState>(BackupController.new);
 
+/// 마지막 백업 뒤에 바뀐 기록 가운데 가장 먼저 바뀐 것의 시각.
+final _unsavedSinceProvider = StreamProvider.autoDispose.family<int?, int?>(
+  (ref, lastAt) => ref.watch(recordQueriesProvider).watchFirstChangeAfter(lastAt),
+);
+
 /// 지도 홈에 띄울 안내. 판단은 core가 한다.
 final backupNoticeProvider = Provider<BackupNotice?>((ref) {
   final state = ref.watch(backupControllerProvider);
@@ -77,8 +82,8 @@ final backupNoticeProvider = Provider<BackupNotice?>((ref) {
     failed: state.failed,
     unreadable: state.unreadable.isNotEmpty,
     needsMerge: state.needsMerge.isNotEmpty,
-    lastBackupAt: state.lastAt,
     lastChangeAt: ref.watch(lastChangeProvider).value,
+    unsavedSince: ref.watch(_unsavedSinceProvider(state.lastAt)).value,
     now: ref.read(nowProvider)(),
   );
 });

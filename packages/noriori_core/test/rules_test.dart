@@ -235,8 +235,8 @@ void main() {
       bool failed = false,
       bool unreadable = false,
       bool needsMerge = false,
-      int? lastBackupAt = 1000,
       int? lastChangeAt = 1000,
+      int? unsavedSince,
       int now = 2000,
     }) =>
         backupNotice(
@@ -245,8 +245,8 @@ void main() {
           failed: failed,
           unreadable: unreadable,
           needsMerge: needsMerge,
-          lastBackupAt: lastBackupAt,
           lastChangeAt: lastChangeAt,
+          unsavedSince: unsavedSince,
           now: now,
         );
 
@@ -269,12 +269,14 @@ void main() {
     });
 
     test('바뀐 것이 없으면 오래돼도 알리지 않는다', () {
-      expect(notice(lastChangeAt: 500, now: 30 * day), isNull);
+      expect(notice(now: 30 * day), isNull);
     });
 
     test('바뀐 기록이 일주일 넘게 백업되지 않으면 알린다', () {
-      expect(notice(lastChangeAt: 2000, now: 8 * day), BackupNotice.stale);
-      expect(notice(lastChangeAt: 2000, now: day), isNull);
+      expect(notice(unsavedSince: 2000, now: 8 * day), BackupNotice.stale);
+      expect(notice(unsavedSince: 2000, now: day), isNull);
+      // 그 뒤로 계속 고쳐 마지막 변경이 방금이어도 처음 바뀐 때부터 잰다
+      expect(notice(unsavedSince: 2000, lastChangeAt: 8 * day, now: 8 * day), BackupNotice.stale);
     });
   });
 
