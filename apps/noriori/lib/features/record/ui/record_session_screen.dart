@@ -471,7 +471,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         if (await confirmLeave(context, ref)) await controller.jumpBack();
       },
       // 이 화면의 알림(고를 수 없는 역의 이유 등)은 이 화면에만 띄운다. 화면을 닫으면 함께 사라져 앞 화면에 남지 않는다 (13회차 실기기).
-      // 저장 뒤 알림은 승차권(맨 위 오버레이)이라 화면을 닫아도 남는다
+      // 저장 뒤의 승차권은 맨 위 오버레이이고 예정 안내는 앞 화면의 알림 자리라 화면을 닫아도 남는다
       child: ScaffoldMessenger(
       child: Scaffold(
         appBar: AppBar(

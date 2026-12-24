@@ -7,15 +7,14 @@ class _BranchTile extends ConsumerWidget {
   final BranchLine line;
   final TrunkPiece? trunk;
 
-  void _say(ScaffoldMessengerState messenger, String message) => showNotice(messenger, message, noWidow: true);
-
   Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
     final t = context.t.session;
     final messenger = ScaffoldMessenger.of(context);
     final session = ref.read(recordSessionProvider.notifier);
     final link = line.item.link;
     if (line.archive != null || !session.canOpen(link.otherLineId)) {
-      return _say(messenger, t.archiveLine(name: name));
+      showNotice(messenger, t.archiveLine(name: name), noWidow: true);
+      return;
     }
     if (await confirmLeave(context, ref)) await session.jumpTo(link, line.at);
   }
@@ -279,9 +278,8 @@ class _EndTile extends ConsumerWidget {
                         style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
-                  // 폭이 모자라면 방면 역·노선 이름을 말줄임하고 끝난 해는 끝까지 보인다 (실화면 2026-11-19)
-                  // 끝난 해는 끝까지 보이고, 모자라면 방면 역부터, 그다음 노선 이름을 말줄임한다.
-                  // 끝 글자는 줄 폭의 60%까지만 차지해 아주 좁거나 글자가 클 때도 넘치지 않는다 (실화면 2026-11-19)
+                  // 폭이 모자라면 방면 역부터, 그다음 노선 이름을 말줄임하고 끝난 해는 끝까지 보인다.
+                  // 끝난 해는 줄 폭의 60%까지만 차지해 아주 좁거나 글자가 클 때도 넘치지 않는다 (실화면 2026-11-19)
                   LayoutBuilder(
                     builder: (context, box) => Row(
                       spacing: 10,
@@ -423,7 +421,7 @@ class _NoticeTile extends ConsumerWidget {
 
   final NoticeLine line;
 
-  /// 상자 왼쪽으로 지나가는 줄기 ([TrunkStyle.noticePiece])
+  /// 상자 왼쪽으로 지나가는 줄기 ([TrunkStyle.notice])
   final TrunkPiece? piece;
   final TrunkStyle trunk;
 

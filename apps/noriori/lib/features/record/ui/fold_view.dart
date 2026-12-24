@@ -2,13 +2,11 @@ import 'dart:collection';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
-import '../../../app/theme/tokens.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../app/theme/app_theme.dart';
+import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -122,7 +120,7 @@ FoldLayout layoutFolds(
 
   final entered = <FoldLine>{};
   // 돌아오는 선형: 본선 줄 사이에 끼울 자리를 먼저 정한다
-  final inserts = LinkedHashMap<SelectorLine, List<SelectorLine>>.identity();
+  final woven = Set<SelectorLine>.identity();
   final before = LinkedHashMap<SelectorLine, List<SelectorLine>>.identity();
   for (final line in lines) {
     if (line is! FoldLine) continue;
@@ -176,7 +174,7 @@ FoldLayout layoutFolds(
         ctx[l] = c(l, main.gap(target.index - 1), DisplayRules.lanesInto(target));
       }
     }
-    inserts[line] = const [];
+    woven.add(line);
   }
   // 섞는 줄은 그 본선 역에 딸린 위쪽 분기·끝 이어짐 줄 앞에 넣는다. 역과 그 역의 줄 사이에 끼면 분기 어깨가 끊긴다
   final firstOf = LinkedHashMap<SelectorLine, SelectorLine>.identity();
@@ -199,7 +197,7 @@ FoldLayout layoutFolds(
     if (firstOf[line] case final stop?) out.addAll(before[stop]!);
     if (line is FoldLine) {
       // 아래로 붙으면 머리 아래로, 위로 붙으면 머리 위로 편다. 머리는 붙는 역의 같은 쪽 분기 줄 바로 바깥이다 (DESIGN §8.3)
-      final shownInner = !inserts.containsKey(line) && (line.fold.single || debugOpenAllFolds || open.contains(foldKey(line)));
+      final shownInner = !woven.contains(line) && (line.fold.single || debugOpenAllFolds || open.contains(foldKey(line)));
       if (line.fold.up && shownInner) out.addAll(line.lines);
       headAt[line] = out.length;
       if (!line.fold.single) out.add(line); // 머리
@@ -307,7 +305,7 @@ class FoldTrunk extends TrunkStyle {
 
   /// 접힌 선형 안 상자는 그 선형의 칸이고, 맨 위가 붙는 역이면 머리 쪽 칸이다 (DESIGN §8.3)
   @override
-  TrunkPiece? noticePiece(NoticeLine line, {SelectorLine? prev}) {
+  TrunkPiece? notice(NoticeLine line, {SelectorLine? prev}) {
     final at = (fold.fold.frame ?? fold.fold.rows).rows.indexWhere((row) => row.seq == line.top.seq);
     return at < 0 ? null : gap(at);
   }
