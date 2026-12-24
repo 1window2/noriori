@@ -7,6 +7,7 @@ import '../../../app/date_text.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
@@ -100,7 +101,7 @@ class TripListView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
-              children: [Text(t.empty), Text(t.emptyHint, textAlign: TextAlign.center, style: text.bodySmall)],
+              children: [Text(t.empty), NoticeText(t.emptyHint, textAlign: TextAlign.center, style: text.bodySmall)],
             ),
           ),
         ),
@@ -112,8 +113,8 @@ class TripListView extends ConsumerWidget {
             final trip = list[index];
             return ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(trip.title),
-              subtitle: Text(_meta(context, trip)),
+              title: NoWidowText(trip.title),
+              subtitle: NoWidowText(_meta(context, trip)),
               onTap: () => context.push('/trip/${trip.tripId.value}'),
             );
           },
@@ -205,7 +206,7 @@ class TripDetailScreen extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
-            child: Text(_meta(context, trip), style: text.bodyMedium),
+            child: NoWidowText(_meta(context, trip), style: text.bodyMedium),
           ),
           const Divider(height: 1),
           for (final ride in rides) ...[
@@ -222,7 +223,7 @@ class TripDetailScreen extends ConsumerWidget {
           ListTile(title: Text(t.rename), onTap: () => _rename(context, ref, trip)),
           ListTile(
             title: Text(t.dissolve),
-            subtitle: Text(t.dissolveHint),
+            subtitle: NoticeText(t.dissolveHint),
             onTap: () => _end(context, ref, trip, withRides: false),
           ),
           ListTile(

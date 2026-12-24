@@ -24,7 +24,7 @@ String keepTogether(String text) => text.replaceAll(' ', '\u00A0').split('').joi
 /// 한국어 안내 문단을 낱말 단위로만 줄바꿈한다(「기기 식별자」가 「기 / 기」로 갈리지 않게, 시뮬레이터 화면 점검 S10 2026-12-16).
 /// 낱말 안 글자 사이에 폭 없는 이음표(U+2060)를 넣고, 낱말 앞 가운뎃점 「·」은 앞 낱말에 붙여 줄머리에 오지 않게 한다.
 /// 한국어 글에만 쓴다(빈칸이 없는 일본어는 한 덩어리가 된다). 짧은 낱말로 된 안내 문단에만 쓴다
-String keepKoreanWords(String text) => text
+String keepKoreanWords(String text) => _bindLatin(text)
       .split(' ')
       .map((word) => word.runes.map(String.fromCharCode).join('\u2060'))
       .join(' ')
@@ -45,6 +45,14 @@ final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
 /// 영어 수와 단위(「12.3 km」「3 stops」). 사이 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
 final _latinUnit = RegExp(r'(\d)[ \u00A0]+(km|stops?)\b');
 
+/// 영어 날짜(「Dec 18, 2026」「Dec 2026」). 달·날·해 사이의 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
+final _latinDate = RegExp(r'\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?:(\d{1,2},) )?(\d{4})\b');
+
+/// 수와 단위, 영어 날짜 안의 빈칸을 묶는다
+String _bindLatin(String text) => text
+    .replaceAllMapped(_latinUnit, (m) => '${m[1]}\u00A0${m[2]}')
+    .replaceAllMapped(_latinDate, (m) => [m[1], ?m[2], m[3]].join('\u00A0'));
+
 /// 「1-chome」「2- chome」. 붙임표 뒤에서 줄이 바뀌지 않게 한다
 final _chome = RegExp(r'(\d)-[ \u00A0]*(chome)\b', caseSensitive: false);
 
@@ -58,14 +66,13 @@ const _latinTailMax = 14;
 
 /// 여러 줄로 접힐 수 있는 화면 글. 마지막 줄에 한 글자(영어는 한 낱말)만 남지 않게 한다(「도쿄메트로 치요다/선」「신하마마츠(구) 3/역」, 10회차 화면 순회 F4 2026-12-07).
 /// 한국어·일본어는 줄 안에서 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16). 바꾸는 것은 다음뿐이다:
-/// 일본어 줄머리 금칙([kinsoku], 가운뎃점 「·」 포함), 수와 단위(「3역」「3駅」「3 km」「3 stops」「1-chome」「0% → 40%」)를 붙이기,
+/// 일본어 줄머리 금칙([kinsoku], 가운뎃점 「·」 포함), 수와 단위(「3역」「3駅」「3 km」「3 stops」「1-chome」「0% → 40%」)와 영어 날짜(「Dec 18, 2026」)를 붙이기,
 /// 문단마다 마지막 두 글자와 그 뒤 닫는 괄호·부호를 붙이기(한글·가나·한자 없는 문단은 마지막 두 낱말 사이 빈칸을 묶기, 둘이 짧을 때만).
 /// 붙이는 자리에는 폭 없는 이음표(U+2060)를 넣고 사이 빈칸은 줄 안 바뀌는 빈칸으로 바꾼다. 글 폭은 그대로다.
 /// 화면에 그리는 글에만 쓰고, 읽기 글(spoken)·비교 열쇠에는 원래 글을 쓴다
 String noWidow(String text) {
-  final bound = kinsoku(text)
+  final bound = kinsoku(_bindLatin(text))
       .replaceAll(_counter, '\u2060')
-      .replaceAllMapped(_latinUnit, (m) => '${m[1]}\u00A0${m[2]}')
       .replaceAllMapped(_chome, (m) => '${m[1]}-\u2060${m[2]}')
       .replaceAllMapped(_arrowPair, (m) => '${m[1]}${_glue(m[2]!)}→${_glue(m[3]!)}');
   return bound.split('\n').map((line) => _cjk.hasMatch(line) ? _bindTail(line) : _bindLastWord(line)).join('\n');
@@ -141,6 +148,34 @@ class NoWidowText extends StatelessWidget {
       semanticsLabel: spoken(shown),
     );
   }
+}
+
+/// 짧은 안내 글(설명 줄·창의 본문·빈 화면의 말). 한국어는 낱말 단위로([keepKoreanWords]), 그 밖은 끝줄에 한 글자만 남지 않게
+/// ([noWidow]) 접는다(「휴지통에 30일 보 / 관」·「나중에 수정한 쪽 유 / 지」 방지). 이름처럼 글자가 차는 대로 끊는 글에는 [NoWidowText]를 쓴다.
+/// 화면 읽기에는 묶음 표식이 없는 원래 글을 넘긴다.
+class NoticeText extends StatelessWidget {
+  const NoticeText(this.text, {super.key, this.style, this.textAlign});
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        Localizations.maybeLocaleOf(context)?.languageCode == 'ko' ? keepKoreanWords(text) : noWidow(text),
+        style: style,
+        textAlign: textAlign,
+        semanticsLabel: spoken(text),
+      );
+}
+
+/// [width] 안에 [maxLines]줄까지 접는 짧은 이름(수집 칸처럼 좁은 자리). 한국어 이름의 모든 낱말이 한 줄에 들고 줄 수도 넘지 않으면 낱말
+/// 단위로 접고(「미나미아소 철도 타 / 카모리선」 방지), 아니면 [noWidow]다
+String nameWithin(BuildContext context, String name, TextStyle? style, double width, {required int maxLines}) {
+  if (Localizations.maybeLocaleOf(context)?.languageCode != 'ko' || !name.contains(' ')) return noWidow(name);
+  if (name.split(' ').any((word) => textWidth(context, word, style) > width)) return noWidow(name);
+  final words = keepKoreanWords(name);
+  return textLines(context, words, style, width) <= maxLines ? words : noWidow(name);
 }
 
 /// 사이 빈칸은 줄 안 바뀌는 빈칸으로, 빈칸이 없으면 폭 없는 이음표로

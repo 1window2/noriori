@@ -23,6 +23,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
 import 'wait_until.dart';
 
 // 12회차 Track 3: CSV 확인 화면의 구역·수동 선택, 시작 예외의 기록 내보내기, 데이터 내려받기 화면.
@@ -297,7 +298,7 @@ void main() {
       expect(find.text('3건 가져오기'), findsOneWidget);
       expect(_readyOf(tester).selection.picked, {0, 1, 2});
       // 지운 기록 구역은 접혀 있다. 펼치면 행이 보인다
-      expect(find.text('試験線 A駅 → C駅'), findsNothing);
+      expect(findShown('試験線 A駅 → C駅'), findsNothing);
       await tester.tap(find.textContaining('삭제했던 기록'));
       await tester.pumpAndSettle();
       expect(find.text('試験線 A駅 → C駅'), findsOneWidget);
@@ -339,18 +340,18 @@ void main() {
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '이 구간으로')).onPressed, isNull);
       await tester.enterText(find.byType(TextField), '試験');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, '試験線'));
+      await tester.tap(findWithShown(ListTile, '試験線'));
       await tester.pumpAndSettle();
       // 같은 역끼리는 갈 수 없다: 단추가 꺼진다
       await tester.tap(find.text('a'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('a').last);
       await tester.pumpAndSettle();
-      expect(find.text('이 노선으로 갈 수 없는 구간'), findsOneWidget);
+      expect(findShown('이 노선으로 갈 수 없는 구간'), findsOneWidget);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '이 구간으로')).onPressed, isNull);
       await tester.tap(find.text('c'));
       await tester.pumpAndSettle();
-      expect(find.text('a → c · 3.0 km'), findsOneWidget);
+      expect(findShown('a → c · 3.0 km'), findsOneWidget);
       await tester.tap(find.text('이 구간으로'));
       await tester.pumpAndSettle();
       expect(find.byType(ManualMatchScreen), findsNothing);
@@ -364,7 +365,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_readyOf(tester).manual, isEmpty);
       expect(_readyOf(tester).plan.rows[1].result, isA<RowMissed>());
-      expect(find.text('직접 선택'), findsNothing);
+      expect(findShown('직접 선택'), findsNothing);
     });
 
     testWidgets('날짜가 있는 행도 「모든 시기 역 보기」로 그날 없던 역을 고를 수 있다', (tester) async {
@@ -401,7 +402,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '試験線');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, '試験線'));
+      await tester.tap(findWithShown(ListTile, '試験線'));
       await tester.pumpAndSettle();
       expect(find.text('c'), findsNothing);
       await tester.tap(find.text('모든 시기 역 보기'));
@@ -437,10 +438,10 @@ void main() {
         }
 
         // 화면 밖에 미리 그려 둔 줄도 찾는다(skipOffstage: false)
-        await tapShown(find.widgetWithText(ListTile, '試験線', skipOffstage: false));
+        await tapShown(findWithShown(ListTile, '試験線', skipOffstage: false));
         await tapShown(find.widgetWithText(ListTile, 'a', skipOffstage: false));
         await tapShown(find.widgetWithText(ListTile, 'c', skipOffstage: false));
-        expect(find.textContaining('3.0 km'), findsWidgets);
+        expect(findShownContaining('3.0 km'), findsWidgets);
       });
     }
   });
@@ -465,7 +466,7 @@ void main() {
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(_plainApp(_scaled(screen)));
           await tester.pumpAndSettle();
-          expect(find.text(start.rescueHint), findsOneWidget);
+          expect(findShown(start.rescueHint), findsOneWidget);
           await tester.tap(find.text(start.rescue));
           await tester.pumpAndSettle();
           expect(find.text(start.rescued), findsOneWidget);
@@ -486,7 +487,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text(start.rescue));
         await tester.pumpAndSettle();
-        expect(find.text(message), findsOneWidget);
+        expect(findShown(message), findsOneWidget);
       }
       final gate = Completer<RescueShown>();
       await tester.pumpWidget(const SizedBox());
@@ -545,7 +546,7 @@ void main() {
       await tester.tap(find.text('기록 파일 내보내기'));
       await tester.pumpAndSettle();
       expect(share.files.single, original);
-      expect(find.text('백업 형식으로 읽지 못해 원본 파일로 내보냄'), findsOneWidget);
+      expect(findShown('백업 형식으로 읽지 못해 원본 파일로 내보냄'), findsOneWidget);
     });
   });
 
@@ -597,7 +598,7 @@ void main() {
       await waitUntil(tester, () => downloader.finished);
       await tester.pumpAndSettle();
       expect(downloader.aborted, isTrue);
-      expect(find.text('내려받기 취소함'), findsOneWidget);
+      expect(findShown('내려받기 취소함'), findsOneWidget);
       expect(find.text('다시 시도'), findsOneWidget);
     });
 
@@ -614,7 +615,7 @@ void main() {
         await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: answer))));
         await tester.tap(find.text('새 데이터 확인'));
         await tester.pumpAndSettle();
-        expect(find.text(message), findsOneWidget);
+        expect(findShown(message), findsOneWidget);
       });
     }
 
@@ -626,8 +627,8 @@ void main() {
         await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: const PackNoRelease()))));
         await tester.tap(find.text(t.check));
         await tester.pumpAndSettle();
-        expect(find.text(t.noRelease), findsOneWidget);
-        expect(find.text(t.checkFailed), findsNothing);
+        expect(findShown(t.noRelease), findsOneWidget);
+        expect(findShown(t.checkFailed), findsNothing);
         expect(find.byIcon(Icons.info_outline), findsOneWidget);
         expect(find.text(t.details), findsNothing);
         // 공개 판이 없는 것은 실패가 아니라 버튼도 「다시 시도」가 아닌 「다시 확인」이고, 누르면 다시 확인한다
@@ -635,7 +636,7 @@ void main() {
         expect(find.text(t.retry), findsNothing);
         await tester.tap(find.widgetWithText(OutlinedButton, t.recheck));
         await tester.pumpAndSettle();
-        expect(find.text(t.noRelease), findsOneWidget);
+        expect(findShown(t.noRelease), findsOneWidget);
       });
     }
 
@@ -647,8 +648,8 @@ void main() {
       await tester.runAsync(() => tester.tap(find.text('내려받기')));
       await waitUntil(tester, () => downloader.finished);
       await tester.pumpAndSettle();
-      expect(find.text('내려받기 실패 · 사용 중인 데이터는 그대로'), findsOneWidget);
-      expect(find.textContaining('해시'), findsNothing);
+      expect(findShown('내려받기 실패 · 사용 중인 데이터는 그대로'), findsOneWidget);
+      expect(findShownContaining('해시'), findsNothing);
       await tester.tap(find.text('자세히'));
       await tester.pumpAndSettle();
       expect(find.textContaining('해시가 다르다'), findsOneWidget);

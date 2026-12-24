@@ -453,7 +453,7 @@ class _Header extends ConsumerWidget {
               },
             ),
           ],
-          inset(Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
+          inset(NoticeText(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
         ],
       ),
     );

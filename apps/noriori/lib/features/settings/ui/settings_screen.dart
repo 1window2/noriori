@@ -8,6 +8,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tab_title.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 앱 버전 줄.
@@ -99,14 +100,14 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ])
               SwitchListTile(
-                title: Text(label),
-                subtitle: hint == null ? null : Text(hint),
+                title: NoticeText(label),
+                subtitle: hint == null ? null : NoticeText(hint),
                 value: value,
                 onChanged: change,
               ),
             SwitchListTile(
-              title: Text(context.t.settings.carryover),
-              subtitle: Text(context.t.settings.carryoverHint),
+              title: NoticeText(context.t.settings.carryover),
+              subtitle: NoticeText(context.t.settings.carryoverHint),
               value: ref.watch(carryoverProvider),
               onChanged: (next) => ref.read(displayOptionsProvider.notifier).update(carryover: next),
             ),

@@ -65,11 +65,7 @@ class DataSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(backupControllerProvider);
-    final controller = ref.read(backupControllerProvider.notifier);
     final t = context.t.data;
-    // 한국어판 안내 문단은 낱말 가운데서 줄이 바뀌지 않게 한다. 화면 읽기에는 이음표(U+2060)가 없는 원래 글을 준다(semanticsLabel)
-    final korean = TranslationProvider.of(context).locale == AppLocale.ko;
-    String notice(String text) => korean ? keepKoreanWords(text) : text;
     final folder = state.folder;
     final last = state.lastAt;
     // 내보내는 동안에는 세 단추를 끄고 누른 것에 돌림 표시를 둔다 (「지금 백업」과 같은 꼴)
@@ -82,25 +78,25 @@ class DataSettingsScreen extends ConsumerWidget {
         children: [
           ListTile(
             title: Text(t.folder),
-            subtitle: Text(t.folderHint),
+            subtitle: NoticeText(t.folderHint),
             trailing: Text(folder == null ? t.folderNone : folder.name),
             onTap: () => _pick(context, ref),
           ),
           ListTile(
             title: Text(t.lastBackup),
-            subtitle: state.failed ? Text(t.lastFailed) : null,
+            subtitle: state.failed ? NoticeText(t.lastFailed) : null,
             trailing: Text(last == null ? t.never : formatTime(last)),
           ),
           // 기록 파일이 커서 Android 클라우드 백업에 들어가지 않을 수 있다 (ARCHITECTURE §3.7)
           if (ref.watch(osBackupLargeProvider).value ?? false)
-            ListTile(leading: const Icon(Icons.info_outline), title: Text(t.osBackupLarge)),
+            ListTile(leading: const Icon(Icons.info_outline), title: NoticeText(t.osBackupLarge)),
           ListTile(
             title: Text(t.backupNow),
             enabled: folder != null && folder.granted && !state.running,
             trailing: state.running
                 ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator())
                 : null,
-            onTap: controller.run,
+            onTap: ref.read(backupControllerProvider.notifier).run,
           ),
           // 다른 화면으로 가는 줄만 꺾쇠를 단다. 내보내기·지금 백업은 그 자리에서 일한다 (14회차)
           NavTile(
@@ -110,7 +106,7 @@ class DataSettingsScreen extends ConsumerWidget {
           ),
           ListTile(
             title: Text(t.exportBackup),
-            subtitle: Text(t.exportBackupHint),
+            subtitle: NoticeText(t.exportBackupHint),
             enabled: exporting == null,
             trailing: spinner(_backupFile),
             onTap: () => _share(context, ref, () => ref.read(exportCommandsProvider).exportBackup()),
@@ -120,8 +116,8 @@ class DataSettingsScreen extends ConsumerWidget {
             (ExportKind.full, t.exportFull, t.exportFullHint),
           ])
             ListTile(
-              title: Text(title),
-              subtitle: Text(hint),
+              title: NoWidowText(title),
+              subtitle: NoticeText(hint),
               enabled: exporting == null,
               trailing: spinner(kind),
               onTap: () => _export(context, ref, kind),
@@ -134,9 +130,9 @@ class DataSettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 4,
               children: [
-                Text(notice(t.exportBackupContains), semanticsLabel: t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
+                NoticeText(t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
                 // 남에게 보낼 파일은 기기 식별자·가져온 파일 이름이 없는 전체 CSV를 권한다 (보안 점검 S10)
-                Text(notice(t.exportShareHint), semanticsLabel: t.exportShareHint, style: Theme.of(context).textTheme.bodySmall),
+                NoticeText(t.exportShareHint, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

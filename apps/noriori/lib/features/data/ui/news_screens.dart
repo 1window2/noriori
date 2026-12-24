@@ -8,6 +8,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/news_controller.dart';
 
@@ -94,12 +95,12 @@ class _NewsDialog extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          for (final change in data.changes.take(4)) Text(_changed(context, ref, change), style: text.bodyMedium),
+          for (final change in data.changes.take(4)) NoWidowText(_changed(context, ref, change), style: text.bodyMedium),
           for (final item in items)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_describe(context, ref, item, data), style: text.bodyMedium),
+                NoWidowText(_describe(context, ref, item, data), style: text.bodyMedium),
                 Text(dateText(context.t, item.date), style: text.bodySmall),
               ],
             ),
@@ -146,14 +147,14 @@ class NewsHistoryScreen extends ConsumerWidget {
               // 기록 변경이 없으면 갈래째 숨긴다
               if (data.changes.isNotEmpty) ...[
                 head(t.recordChanges, t.keep(days: keepDays)),
-                ...rows([for (final change in data.changes) ListTile(title: Text(_changed(context, ref, change)))]),
+                ...rows([for (final change in data.changes) ListTile(title: NoWidowText(_changed(context, ref, change)))]),
                 const SizedBox(height: 8),
               ],
               head(t.networkChanges, data.capped ? t.latest(n: newsHistoryLimit) : null),
               ...rows([
                 for (final item in data.items)
                   ListTile(
-                    title: Text(_describe(context, ref, item, data)),
+                    title: NoWidowText(_describe(context, ref, item, data)),
                     subtitle: Text(dateText(context.t, item.date)),
                   ),
               ]),

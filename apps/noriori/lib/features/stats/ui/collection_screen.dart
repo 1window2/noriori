@@ -8,9 +8,11 @@ import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/collection_controller.dart';
 
@@ -134,13 +136,13 @@ class _ClosedList extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     return switch (ref.watch(closedRidesProvider)) {
       AsyncValue(hasValue: true, value: (final rides, _)?) when rides.isEmpty =>
-        Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(t.closedEmpty, textAlign: TextAlign.center))),
+        Center(child: Padding(padding: const EdgeInsets.all(32), child: NoticeText(t.closedEmpty, textAlign: TextAlign.center))),
       AsyncValue(hasValue: true, value: (final rides, final names)?) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Text(
+              child: NoWidowText(
                 t.closedTotal(
                   n: rides.length,
                   km: kmLabel(rides.fold(0, (sum, ride) => sum + ride.meters)),
@@ -151,8 +153,8 @@ class _ClosedList extends ConsumerWidget {
             for (final ride in rides)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text(nameIn(book.lines, ride.lineId)),
-                subtitle: Text(
+                title: NoWidowText(nameIn(book.lines, ride.lineId)),
+                subtitle: NoWidowText(
                   [
                     '${nameIn(names, ride.from)} – ${nameIn(names, ride.to)}',
                     // 해를 모르면 「?년 폐지」가 아니라 모른다고 적는다. 연대만 알면 `196?` 그대로다
@@ -211,13 +213,17 @@ class _Cell extends StatelessWidget {
             spacing: 4,
             children: [
               Flexible(
-                child: Text(
-                  name,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(fontWeight: done ? FontWeight.w700 : FontWeight.w500),
-                ),
+                child: LayoutBuilder(builder: (context, box) {
+                  // 좁은 칸이라 낱말 가운데서 끊긴 이름이 눈에 띈다. 긴 로마자 낱말은 줄이고, 한국어는 낱말이 다 들어가면 낱말 단위로 접는다
+                  final style = fitLongWord(context, name, text.bodySmall?.copyWith(fontWeight: done ? FontWeight.w700 : FontWeight.w500), box.maxWidth);
+                  return Text(
+                    nameWithin(context, name, style, box.maxWidth, maxLines: 3),
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  );
+                }),
               ),
               if (!done)
                 Text(percentLabel(score), style: text.labelSmall?.copyWith(color: tokens.textMuted)),

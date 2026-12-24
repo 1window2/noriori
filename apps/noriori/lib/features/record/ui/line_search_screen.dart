@@ -144,7 +144,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
                 ListTile(
                   leading: const Icon(Icons.alt_route),
                   title: Text(context.t.journey.title),
-                  subtitle: Text(context.t.journey.hint),
+                  subtitle: NoticeText(context.t.journey.hint),
                   onTap: () {
                     _clear.currentState?.cancel();
                     context.push('/journey');
@@ -336,6 +336,6 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(padding: const EdgeInsets.all(24), child: Text(text)),
+        child: Padding(padding: const EdgeInsets.all(24), child: NoticeText(text, textAlign: TextAlign.center)),
       );
 }

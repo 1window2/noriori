@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
 
@@ -135,7 +136,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(t.undated),
-            subtitle: Text(t.undatedHint),
+            subtitle: NoticeText(t.undatedHint),
             trailing: Text(t.rides(n: undatedRides(rides))),
           ),
         ],

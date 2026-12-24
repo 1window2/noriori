@@ -8,6 +8,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/active_tab.dart';
 import '../../../app/widgets/line_strip_bar.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
@@ -135,6 +136,7 @@ class _EntryRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(label, style: text.titleSmall)),
+              const SizedBox(width: 8),
               Text(value, style: text.bodySmall),
               const Icon(Icons.chevron_right, size: 20),
             ],
@@ -192,14 +194,14 @@ class _Body extends StatelessWidget {
     final startedOperators = data.byOperator.values.where((s) => s.started).length;
     Widget note(String label, {double top = 4}) => Padding(
           padding: EdgeInsets.only(top: top),
-          child: Text(label, style: text.bodySmall),
+          child: NoWidowText(label, style: text.bodySmall),
         );
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
       children: [
         _BigPercent(percent: percentLabel(total)),
         const SizedBox(height: 4),
-        Text(
+        NoWidowText(
           [
             t.rodeOf(num: kmLabel(total.numMeters), den: kmLabel(total.denMeters)),
             if (month > 0) t.month(km: kmLabel(month)),
@@ -235,7 +237,7 @@ class _Body extends StatelessWidget {
           ),
         // 폐선만 탔어도 기록은 있다. 수집과 연도별로 가는 입구를 숨기지 않는다
         if (hits.isEmpty)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: Text(t.empty))),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: NoticeText(t.empty, textAlign: TextAlign.center))),
         // 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 같은 자리에 둔다. 배지·가 본 역 수는 기간 없는 누적 값이다 (14회차)
         if (hits.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -349,7 +351,7 @@ class _NearlyRow extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
               ),
               Text(
                 context.t.stats.left(km: kmLabel(line.score.remainingMeters)),

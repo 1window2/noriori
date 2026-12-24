@@ -13,6 +13,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 삭제한 기록의 보존 규칙이 화면과 가져오기에서 지켜지는지 본다
 // (docs/research/audit9-tombstone-retention-design.md).
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
@@ -81,9 +83,9 @@ void main() {
       const ride = Ride(rideId: RideId('r'), legs: [_leg], datasetVersion: 'e', createdAt: 1, updatedAt: 2, deletedAt: 3, deviceId: 'd');
       await tester.pumpWidget(screen(const [ride]));
       await tester.pumpAndSettle();
-      expect(find.text(t.keep(days: restoreDays)), findsOneWidget);
+      expect(findShown(t.keep(days: restoreDays)), findsOneWidget);
       expect(t.keep(days: restoreDays), contains('30'));
-      expect(find.text('시험선'), findsOneWidget);
+      expect(findShown('시험선'), findsOneWidget);
       expect(find.text(t.restore), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -91,7 +93,7 @@ void main() {
       await tester.pumpWidget(screen(const []));
       await tester.pumpAndSettle();
       expect(find.text(t.empty), findsOneWidget);
-      expect(find.text(t.keep(days: restoreDays)), findsOneWidget);
+      expect(findShown(t.keep(days: restoreDays)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

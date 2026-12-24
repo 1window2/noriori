@@ -36,6 +36,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import 'shown_id.dart';
+import 'shown_text.dart';
 import 'wait_until.dart';
 
 // 실제 판으로 구간 끄기와 노선 상세를 돈다. 팩은 tools/sync_pack.sh로 넣는다.
@@ -676,14 +677,14 @@ void main() {
           ),
         ));
         await _frames(tester);
-        final row = find.ancestor(of: find.textContaining(dateText(locale.buildSync(), dayOf(index == 1 ? 'b' : 'c'))), matching: find.byType(ListTile));
+        final row = find.ancestor(of: findShownContaining(dateText(locale.buildSync(), dayOf(index == 1 ? 'b' : 'c'))), matching: find.byType(ListTile));
         await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
         await tester.tap(find.descendant(of: row, matching: find.text(t.restore)));
         for (var i = 0; i < 20 && find.byType(SnackBar).evaluate().isEmpty; i++) {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
           await _frames(tester, 3);
         }
-        expect(find.text(message), findsOneWidget);
+        expect(findShown(message), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       }

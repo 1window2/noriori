@@ -15,6 +15,8 @@ import 'package:noriori/features/record/controller/recent_search_controller.dart
 import 'package:noriori/features/record/ui/line_search_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 
+import 'shown_text.dart';
+
 /// 검색 화면의 최근 검색: 연 결과만 남고, 맨 위로 올라가고, 10개까지이며, 지우기는 5초 되돌리기가 있다.
 final class _FakeSource implements RecentSearchSource {
   _FakeSource(this.pack, [this.raw]);
@@ -274,7 +276,7 @@ void main() {
         final (container, source, router) = await pump(tester, locale);
         final t = locale.buildSync();
         expect(find.text(t.journey.title), findsOneWidget);
-        expect(find.text(t.search.prompt), findsOneWidget);
+        expect(findShown(t.search.prompt), findsOneWidget);
         expect(find.text(t.search.recent), findsNothing);
 
         // 지도 단추는 최근 검색에 남기지 않는다
@@ -286,7 +288,7 @@ void main() {
         expect(source.raw, isNull);
         router.go('/search');
         await tester.pumpAndSettle();
-        expect(find.text(t.search.prompt), findsOneWidget);
+        expect(findShown(t.search.prompt), findsOneWidget);
 
         // 여러 노선 한 번에 기록도 남기지 않는다
         await tester.tap(find.text(t.journey.title));
@@ -300,7 +302,7 @@ void main() {
         await openFromResults(tester, router, 'Service Two');
         await openFromResults(tester, router, 'Service One');
         expect(source.savedIds, ['s1', 's2']);
-        expect(find.text(t.search.prompt), findsNothing);
+        expect(findShown(t.search.prompt), findsNothing);
         expect(find.text(t.search.recent), findsOneWidget);
         // 시계는 머리줄 왼쪽에 하나뿐이다
         expect(find.byIcon(Icons.history), findsOneWidget);
@@ -333,7 +335,7 @@ void main() {
         expect(source.savedIds, ['s1', 's2'], reason: '한 번으로는 지우지 않는다');
         await tester.tap(find.text(t.search.clearRecentConfirm));
         await tester.pumpAndSettle();
-        expect(find.text(t.search.prompt), findsOneWidget);
+        expect(findShown(t.search.prompt), findsOneWidget);
         expect(find.text(t.search.recent), findsNothing);
         expect(find.text(t.search.recentCleared), findsOneWidget);
         expect(source.savedIds, isEmpty);

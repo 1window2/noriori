@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 14회차 Batch B: 남은 구간(곧 완주 노선 머리·위치 설정 단추), 가 본 역(승하차·방문 나눔), 설정 제목 줄.
 // 세 언어, 좁은 폭(320), 가장 큰 글자로 본다.
 
@@ -32,6 +35,8 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
         child: MaterialApp(
           theme: appTheme(Brightness.light),
           locale: Locale(locale.languageCode),
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
             child: child!,
@@ -136,10 +141,10 @@ void main() {
       ]);
       expect(tester.takeException(), isNull);
       expect(find.text(t.visits.title), findsOneWidget);
-      final breakdown = find.text(t.visits.breakdown(a: 4, b: 2));
+      final breakdown = findShown(t.visits.breakdown(a: 4, b: 2));
       expect(breakdown, findsOneWidget);
       // 나눔 줄은 현행·폐역 줄 바로 위다
-      final split = find.textContaining(t.visits.split(open: 5, closed: 1));
+      final split = findShownContaining(t.visits.split(open: 5, closed: 1));
       expect(tester.getTopLeft(breakdown).dy, lessThan(tester.getTopLeft(split).dy));
       if (code == 'ko') expect(t.visits.breakdown(a: 4, b: 2), '승하차 4 · 방문 2');
       if (code == 'en') expect(t.visits.title, 'Been there');
@@ -151,21 +156,21 @@ void main() {
       await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(_FakeLocation(const LocationDenied())));
       expect(tester.takeException(), isNull);
       // 노선마다 머리 하나, 위치 띠 하나
-      expect(find.text('엠선'), findsOneWidget);
-      expect(find.text('엔선'), findsOneWidget);
+      expect(findShown('엠선'), findsOneWidget);
+      expect(findShown('엔선'), findsOneWidget);
       expect(find.byType(LineStripBar), findsNWidgets(2));
       expect(find.text(t.stats.left(km: kmLabel(5000))), findsOneWidget);
       expect(find.text(t.stats.left(km: kmLabel(3000))), findsOneWidget);
       // 남은 거리가 짧은 노선이 먼저고, 구간은 그 머리 아래에 들여 있다
-      final n = tester.getTopLeft(find.text('엔선'));
-      final m = tester.getTopLeft(find.text('엠선'));
-      final xy = tester.getTopLeft(find.text('X역 – Y역'));
-      final bc = tester.getTopLeft(find.text('B역 – C역'));
+      final n = tester.getTopLeft(findShown('엔선'));
+      final m = tester.getTopLeft(findShown('엠선'));
+      final xy = tester.getTopLeft(findShown('X역 – Y역'));
+      final bc = tester.getTopLeft(findShown('B역 – C역'));
       expect(n.dy, lessThan(xy.dy));
       expect(xy.dy, lessThan(m.dy));
       expect(m.dy, lessThan(bc.dy));
       expect(xy.dx, greaterThan(n.dx));
-      expect(find.text('C역 – D역'), findsOneWidget);
+      expect(findShown('C역 – D역'), findsOneWidget);
     });
 
     for (final (result, label, opened) in [
@@ -190,7 +195,7 @@ void main() {
       final t = locale.buildSync();
       await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(_FakeLocation(const LocationDenied())));
       await _openNear(tester, t);
-      expect(find.text(t.remaining.nearDenied), findsOneWidget);
+      expect(findShown(t.remaining.nearDenied), findsOneWidget);
       expect(find.byType(OutlinedButton), findsNothing);
     });
 
@@ -206,7 +211,7 @@ void main() {
       expect(find.descendant(of: title, matching: find.text(t.tabs.settings)), findsOneWidget);
       // 제목 글은 화면 여백 선(pageGutter)에서 시작한다
       expect(tester.getTopLeft(find.text(t.tabs.settings)).dx, pageGutter);
-      expect(find.text(t.settings.showClosedHint), findsOneWidget);
+      expect(findShown(t.settings.showClosedHint), findsOneWidget);
       // 다른 화면으로 가는 줄은 꺾쇠가 있는 NavTile이다
       await tester.scrollUntilVisible(find.text(t.settings.data), 120, scrollable: find.byType(Scrollable).first);
       expect(find.widgetWithText(NavTile, t.settings.data), findsOneWidget);

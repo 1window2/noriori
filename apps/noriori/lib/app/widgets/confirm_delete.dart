@@ -21,9 +21,6 @@ Future<bool> confirmDelete(BuildContext context, {required String title, require
       builder: (context) {
         final theme = Theme.of(context);
         final t = context.t.record;
-        final korean = Localizations.localeOf(context).languageCode == 'ko';
-        // 한국어는 낱말 단위로, 그 밖은 끝 두 글자를 묶어 접는다(「2건 / 도 삭제」·「削 / 除」 방지)
-        Widget wrapped(String line) => Text(korean ? keepKoreanWords(line) : noWidow(line), semanticsLabel: spoken(line));
         // 같은 프레임에 두 번 눌리면 둘째 닫기가 아래 화면을 닫는다. 이 창이 맨 위일 때만 닫는다
         void close(bool answer) {
           if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.pop(context, answer);
@@ -31,12 +28,12 @@ Future<bool> confirmDelete(BuildContext context, {required String title, require
 
         return AlertDialog(
           scrollable: true,
-          title: wrapped(title),
+          title: NoticeText(title),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
-            children: [for (final line in lines) wrapped(line)],
+            children: [for (final line in lines) NoticeText(line)],
           ),
           actions: [
             TextButton(onPressed: () => close(false), child: Text(t.cancel)),

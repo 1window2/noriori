@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'text_rules.dart';
+
 /// 화면 단위 좌우 여백. 목록 줄(테마의 ListTile contentPadding)과 같은 선이다 (14회차).
 /// 모달 대화 상자는 따로 둔다.
 const double pageGutter = 24.0;
@@ -21,7 +23,7 @@ class NavTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
         title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle!),
+        subtitle: subtitle == null ? null : NoticeText(subtitle!),
         enabled: enabled,
         trailing: value == null
             ? const Icon(Icons.chevron_right)

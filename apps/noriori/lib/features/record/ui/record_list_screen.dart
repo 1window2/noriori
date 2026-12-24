@@ -10,6 +10,7 @@ import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/lead_trail_row.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
@@ -215,10 +216,13 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
     final picking = _picked.isNotEmpty;
     final body = switch (result) {
       AsyncValue(hasValue: true, value: final found?) when found.total == 0 => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [Text(t.empty), if (widget.scope == RideScope.home) Text(t.emptyHint)],
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [Text(t.empty), if (widget.scope == RideScope.home) NoticeText(t.emptyHint, textAlign: TextAlign.center)],
+            ),
           ),
         ),
       AsyncValue(hasValue: true, value: final found?) when found.rides.isEmpty => Center(
@@ -418,7 +422,7 @@ class FilteredRidesScreen extends ConsumerWidget {
     final name = title ?? ref.watch(rideScopeTitleProvider(scope)).value ?? '';
     return Scaffold(
       appBar: AppBar(
-        title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+        title: NoWidowText(name, maxLines: 2, overflow: TextOverflow.ellipsis),
         actions: [RideQueryActions(scope: scope), const SizedBox(width: 4)],
       ),
       body: SafeArea(top: false, child: RecordListScreen(scope: scope)),

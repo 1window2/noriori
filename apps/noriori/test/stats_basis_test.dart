@@ -9,6 +9,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart' show NameBook;
 
+import 'shown_text.dart';
+
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 /// 노선 l(e1 1 km, e2 3 km). 역 a·b·c는 저마다 한 역 묶음이다.
@@ -101,9 +103,9 @@ void main() {
 
   testWidgets('현행 기준은 이번 달·누적 탑승 거리·방문을 보이고 지나간 역은 전체다', (tester) async {
     await _pump(tester);
-    expect(find.textContaining('이번 달 +1.5 km'), findsOneWidget);
-    expect(find.textContaining('누적 탑승 거리 12.3 km'), findsOneWidget);
-    expect(find.textContaining('타고 내렸거나 들른 역 2곳'), findsOneWidget);
+    expect(findShownContaining('이번 달 +1.5 km'), findsOneWidget);
+    expect(findShownContaining('누적 탑승 거리 12.3 km'), findsOneWidget);
+    expect(findShownContaining('타고 내렸거나 들른 역 2곳'), findsOneWidget);
     expect(_stations(tester), '3');
   });
 
@@ -111,25 +113,25 @@ void main() {
     await _pump(tester);
     await tester.tap(find.text('폐선 포함'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('이번 달 +1.5 km'), findsOneWidget);
-    expect(find.textContaining('누적 탑승 거리 12.3 km'), findsOneWidget);
-    expect(find.textContaining('타고 내렸거나 들른 역 2곳'), findsOneWidget);
+    expect(findShownContaining('이번 달 +1.5 km'), findsOneWidget);
+    expect(findShownContaining('누적 탑승 거리 12.3 km'), findsOneWidget);
+    expect(findShownContaining('타고 내렸거나 들른 역 2곳'), findsOneWidget);
     expect(_stations(tester), '3');
   });
 
   testWidgets('연도 기준은 올해를 골라도 누적 값을 숨기고 지나간 역은 그해 말까지다', (tester) async {
     await _pump(tester);
     await _pickYear(tester, 2026);
-    expect(find.textContaining('이번 달'), findsNothing);
-    expect(find.textContaining('누적 탑승 거리'), findsNothing);
-    expect(find.textContaining('타고 내렸거나 들른 역'), findsNothing);
+    expect(findShownContaining('이번 달'), findsNothing);
+    expect(findShownContaining('누적 탑승 거리'), findsNothing);
+    expect(findShownContaining('타고 내렸거나 들른 역'), findsNothing);
     expect(_stations(tester), '3');
 
     await tester.tap(find.text('2026'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('2024년'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('누적 탑승 거리'), findsNothing);
+    expect(findShownContaining('누적 탑승 거리'), findsNothing);
     expect(_stations(tester), '2');
   });
 

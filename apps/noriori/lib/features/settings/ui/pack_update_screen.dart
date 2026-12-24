@@ -6,6 +6,7 @@ import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/pack_update_controller.dart';
 
@@ -37,7 +38,7 @@ class PackUpdateScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(pageGutter, 0, pageGutter, 8),
-            child: Text(t.hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: NoticeText(t.hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
           const Divider(height: 1),
           Padding(
@@ -97,7 +98,7 @@ class _Body extends ConsumerWidget {
         ]),
       PackReady(:final edition) => column([
           Text(t.installed(edition: edition), style: text.titleMedium),
-          Text(t.installedHint, style: text.bodyMedium),
+          NoticeText(t.installedHint, style: text.bodyMedium),
           FilledButton(onPressed: ref.read(restartProvider), child: Text(t.apply)),
         ]),
       PackStopped(:final reason, :final detail, :final bytes) => column([
@@ -107,7 +108,7 @@ class _Body extends ConsumerWidget {
             children: [
               Icon(const {PackStopReason.cancelled, PackStopReason.noRelease}.contains(reason) ? Icons.info_outline : Icons.error_outline),
               Expanded(
-                child: Text(
+                child: NoticeText(
                   switch (reason) {
                     PackStopReason.signature => t.refusedSignature,
                     PackStopReason.format => t.refusedFormat,

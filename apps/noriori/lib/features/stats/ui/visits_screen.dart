@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/visits_controller.dart';
 
@@ -30,8 +31,8 @@ class VisitsScreen extends ConsumerWidget {
                   children: [
                     Text(t.count(n: data.total), style: text.headlineMedium),
                     // 승하차와 역 방문은 겹치지 않게 나눈다: 둘의 합이 위의 수다 (14회차)
-                    Text(t.breakdown(a: data.boarded, b: data.visitedOnly), style: text.bodySmall),
-                    Text(
+                    NoWidowText(t.breakdown(a: data.boarded, b: data.visitedOnly), style: text.bodySmall),
+                    NoWidowText(
                       [
                         t.split(open: data.total - data.closed, closed: data.closed),
                         t.prefs(n: data.byPref.length),
@@ -51,7 +52,7 @@ class VisitsScreen extends ConsumerWidget {
               if (data.unknown > 0)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
-                  title: Text(t.unknown(n: data.unknown), style: text.bodySmall),
+                  title: NoWidowText(t.unknown(n: data.unknown), style: text.bodySmall),
                 ),
             ],
           ),

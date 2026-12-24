@@ -9,6 +9,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
@@ -76,7 +77,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(t.activityHint, style: text.bodySmall),
+            child: NoticeText(t.activityHint, style: text.bodySmall),
           ),
           if (picked != null) ...[
             const SizedBox(height: 8),
@@ -91,8 +92,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               if (ride.onExactDay && ride.date == picked)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  title: Text('${ride.fromLabel} → ${ride.toLabel}'),
-                  subtitle: Text(ride.lineLabel),
+                  title: LongWordText('${ride.fromLabel} → ${ride.toLabel}'),
+                  subtitle: NoWidowText(ride.lineLabel),
                   trailing: switch (ride.km10) {
                     null => null,
                     // 탄 역이나 내린 역의 km가 추정값이면 숫자 뒤에 `?`를 붙인다(54.1? km, DESIGN §4.5)

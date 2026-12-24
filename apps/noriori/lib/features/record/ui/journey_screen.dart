@@ -1171,7 +1171,7 @@ class _EditConfirmDialog extends StatelessWidget {
         spacing: 4,
         children: [
           if (lost.isNotEmpty) ...[
-            Text(t.journey.memoLoss(n: lost.length), style: text.titleSmall),
+            NoticeText(t.journey.memoLoss(n: lost.length), style: text.titleSmall),
             for (final ride in lost) Text(line(ride), style: text.bodySmall),
           ],
           if (moved.isNotEmpty) ...[
@@ -1427,38 +1427,41 @@ class _ViaRow extends StatelessWidget {
     final t = context.t.journey;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 8, 4),
+    final nameStyle = text.bodyMedium?.copyWith(color: tokens.text);
+    final noteStyle = text.labelSmall?.copyWith(color: tokens.textMuted);
+    final shown = Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: nameStyle);
+    final toggle = MergeSemantics(
       child: Row(
-        spacing: 8,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
         children: [
-          Text(label, style: text.bodyLarge),
-          Expanded(
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .4),
-                  child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium?.copyWith(color: tokens.text)),
-                ),
-                MergeSemantics(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 4,
-                    children: [
-                      Flexible(child: Text(t.viaChange, style: text.labelSmall?.copyWith(color: tokens.textMuted))),
-                      Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(icon: const Icon(Icons.close), tooltip: t.viaRemove, onPressed: onRemove),
+          Flexible(child: Text(t.viaChange, style: noteStyle)),
+          Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
         ],
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 4, 8, 4),
+      child: LayoutBuilder(builder: (context, box) {
+        // 이름과 스위치가 한 줄에 들지 않으면 스위치만 다음 줄로 내린다. 이름은 늘 「경유 n」과 같은 줄이다(이름만 위로 올라가 보이던 것).
+        // 스위치 60, 닫기 단추 48, 사이 8·8·8·4
+        final room = box.maxWidth - textWidth(context, label, text.bodyLarge) - textWidth(context, t.viaChange, noteStyle) - 60 - 48 - 28 - 2;
+        final one = textWidth(context, name, nameStyle) <= room;
+        final head = Row(
+          spacing: 8,
+          children: [
+            Text(label, style: text.bodyLarge),
+            Expanded(child: shown),
+            if (one) toggle,
+            IconButton(icon: const Icon(Icons.close), tooltip: t.viaRemove, onPressed: onRemove),
+          ],
+        );
+        if (one) return head;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [head, Padding(padding: const EdgeInsetsDirectional.only(end: 56), child: toggle)],
+        );
+      }),
     );
   }
 }

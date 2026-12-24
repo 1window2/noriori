@@ -10,10 +10,12 @@ import '../../../app/widgets/marquee_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart' show DraftFailed, DraftReady, DraftUnridable;
@@ -264,7 +266,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                       ),
                     SummaryActions(
                       actionSpacing: 4,
-                      summary: Text(
+                      summary: NoWidowText(
                             switch ((state.from, state.to, state.meters)) {
                               (null, _, _) => session.pickFrom,
                               (final from?, null, _) => session.leaving(name: state.nameOf(from.node)),
@@ -384,18 +386,24 @@ class _StopRow extends StatelessWidget {
             children: [
               const SizedBox(width: lineStemColumn - 10),
               Expanded(
-                child: Text.rich(
+                // 긴 로마자 역 이름은 낱말 가운데서 끊지 않게 줄인다. 역 선택기·노선 상세의 역 줄과 같다 (fitLongWord)
+                child: LayoutBuilder(builder: (context, box) => Text.rich(
                   TextSpan(children: [
                     TextSpan(text: name),
                     // 역 선택기와 같이 일본어 이름(다른 언어판)·읽기(일본어판)를 이름 뒤에 작게 단다
                     if (aside case final note?)
                       StationAside.span(note, text.bodySmall?.copyWith(color: open ? tokens.textMuted : tokens.textClosed, fontWeight: FontWeight.w400)),
                   ]),
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: end ? FontWeight.w700 : FontWeight.w500,
-                    color: open ? tokens.text : tokens.textClosed,
+                  style: fitLongWord(
+                    context,
+                    name,
+                    text.titleMedium?.copyWith(
+                      fontWeight: end ? FontWeight.w700 : FontWeight.w500,
+                      color: open ? tokens.text : tokens.textClosed,
+                    ),
+                    box.maxWidth,
                   ),
-                ),
+                )),
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 16),

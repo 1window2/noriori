@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/nav_tile.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/controller/import_controller.dart';
@@ -25,6 +27,8 @@ import 'package:noriori/features/stats/ui/years_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_text.dart';
 
 // 병합 미리보기·되돌리기·격리 복구·보관 기간의 화면 (docs/research/audit9-2-app-retention-design.md §6).
 // 세 언어, 좁은 폭(320), 가장 큰 글자로 넘침까지 본다.
@@ -201,6 +205,8 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
         child: MaterialApp(
           theme: appTheme(Brightness.light),
           locale: Locale(locale.languageCode),
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
             child: child!,
@@ -265,19 +271,19 @@ void main() {
       }
       expect(find.text('1'), findsOneWidget);
       expect(find.text(p.deleted), findsOneWidget);
-      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(findShown('도카이도 본선 · 산요 본선'), findsOneWidget);
       expect(find.textContaining('도쿄 → 신오사카'), findsOneWidget);
-      expect(find.text(p.change(field: p.line, before: '도카이도 본선', after: '도카이도 신칸센')), findsOneWidget);
-      expect(find.text(p.change(field: p.from, before: '도쿄', after: '시나가와')), findsOneWidget);
+      expect(findShown(p.change(field: p.line, before: '도카이도 본선', after: '도카이도 신칸센')), findsOneWidget);
+      expect(findShown(p.change(field: p.from, before: '도쿄', after: '시나가와')), findsOneWidget);
       // 날짜가 없어지면 「날짜 모름」으로 적는다
-      expect(find.textContaining('→ ${p.noDate}'), findsOneWidget);
+      expect(findShownContaining('→ ${p.noDate}'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 목록을 내리면 나머지 줄이 나온다: 역 방문의 역, 여정의 이름, 지워지는 기록
-      await tester.scrollUntilVisible(find.text('소야 본선'), 120, scrollable: find.byType(Scrollable).last);
-      expect(find.text(p.change(field: p.station, before: '왓카나이', after: '미나미왓카나이')), findsOneWidget);
-      expect(find.text(p.other), findsOneWidget);
-      expect(find.text(p.change(field: p.name, before: '간사이 여행', after: '긴키 여행')), findsOneWidget);
+      await tester.scrollUntilVisible(findShown('소야 본선'), 120, scrollable: find.byType(Scrollable).last);
+      expect(findShown(p.change(field: p.station, before: '왓카나이', after: '미나미왓카나이')), findsOneWidget);
+      expect(findShown(p.other), findsOneWidget);
+      expect(findShown(p.change(field: p.name, before: '간사이 여행', after: '긴키 여행')), findsOneWidget);
       expect(find.textContaining('아사히카와 → 왓카나이'), findsOneWidget);
       // 지워지는 기록의 줄에도 「삭제」라고 적는다 (건수 칸과 합쳐 2번)
       expect(find.text(p.deleted), findsNWidgets(2));
@@ -347,10 +353,10 @@ void main() {
       // 바뀌는 기록이 있는 파일: 확인 창의 건수 아래에 한 줄
       await _tap(tester, find.text(t.data.fileRows(n: 7)).first);
       expect(find.text(p.title), findsOneWidget);
-      expect(find.text(p.unseenDevice), findsOneWidget);
+      expect(findShown(p.unseenDevice), findsOneWidget);
       expect(tester.takeException(), isNull);
       // 알림 줄이 목록과 단추를 밀어내지 않는다
-      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(findShown('도카이도 본선 · 산요 본선'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, p.merge).hitTestable(), findsOneWidget);
       await tester.tap(find.widgetWithText(OutlinedButton, p.cancel));
       await tester.pumpAndSettle();
@@ -377,7 +383,7 @@ void main() {
       await tester.tap(find.text('열기'));
       await tester.pumpAndSettle();
       expect(find.text(p.title), findsOneWidget);
-      expect(find.text(p.unseenDevice), findsNothing);
+      expect(findShown(p.unseenDevice), findsNothing);
     });
 
     // 14회차: 다른 화면으로 가는 줄(복원·가져오기)만 꺾쇠를 달고, 그 자리에서 일하는 줄(지금 백업·내보내기)은 달지 않는다
@@ -391,7 +397,7 @@ void main() {
       ]);
       expect(tester.takeException(), isNull);
       Future<Finder> row(String title) async {
-        final text = find.text(title);
+        final text = findShown(title);
         await tester.scrollUntilVisible(text, 120, scrollable: find.byType(Scrollable).first);
         return find.ancestor(of: text, matching: find.byType(ListTile)).first;
       }
@@ -407,7 +413,7 @@ void main() {
       ]) {
         final tile = await row(title);
         expect(find.descendant(of: tile, matching: find.byIcon(Icons.chevron_right)), opens ? findsOneWidget : findsNothing, reason: title);
-        if (opens) expect(find.ancestor(of: find.text(title), matching: find.byType(NavTile)), findsOneWidget, reason: title);
+        if (opens) expect(find.ancestor(of: findShown(title), matching: find.byType(NavTile)), findsOneWidget, reason: title);
       }
     });
 
@@ -431,7 +437,8 @@ void main() {
         expect(shown, contains('기\u2060기 식\u2060별\u2060자'));
         expect(shown, contains('메\u2060모\u00A0· '));
       } else {
-        expect(shown, t.data.exportBackupContains);
+        // 일본어는 줄머리 금칙과 끝 글자만 묶는다
+        expect(shown, noWidow(t.data.exportBackupContains));
       }
       // 화면 읽기(VoiceOver·TalkBack)는 이음표 없는 원래 글을 읽는다
       for (final text in [t.data.exportBackupContains, t.data.exportShareHint]) {
@@ -440,7 +447,7 @@ void main() {
         expect(w.semanticsLabel, isNot(contains('\u2060')));
       }
       // 내보내기 세 줄 바로 아래다
-      final export = find.text(t.data.exportFull);
+      final export = findShown(t.data.exportFull);
       expect(tester.getTopLeft(notice).dy, greaterThan(tester.getTopLeft(export).dy));
       // 왼쪽 선이 위아래 ListTile 글과 같다
       expect(tester.getTopLeft(notice).dx, tester.getTopLeft(export).dx);
@@ -457,7 +464,7 @@ void main() {
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
       await tester.scrollUntilVisible(find.text(t.data.snapshots), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.text(t.data.snapshotsHint(days: keepDays)), findsOneWidget);
+      expect(findShown(t.data.snapshotsHint(days: keepDays)), findsOneWidget);
       await tester.scrollUntilVisible(find.text(t.data.fileUnreadable), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(t.data.fileRows(n: 12)), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -467,7 +474,7 @@ void main() {
 
       await _tap(tester, find.widgetWithText(TextButton, t.data.snapshotRevert).first);
       expect(find.text(p.revertTitle), findsOneWidget);
-      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(findShown('도카이도 본선 · 산요 본선'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.widgetWithText(FilledButton, p.revert));
       await tester.pumpAndSettle();
@@ -494,7 +501,7 @@ void main() {
         MergePreviewDialog(offer: _offer(revert: true, preview: const MergePreview(), rows: const [])),
         const [],
       );
-      expect(find.text(p.none), findsOneWidget);
+      expect(findShown(p.none), findsOneWidget);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, p.revert)).onPressed, isNull);
       expect(tester.takeException(), isNull);
     });
@@ -560,7 +567,7 @@ void main() {
         [backupControllerProvider.overrideWith(() => fake), closedCopiesProvider.overrideWithValue(copies)],
       );
       expect(find.text(t.data.closedCopies), findsOneWidget);
-      expect(find.text(t.data.closedCopiesHint(days: keepDays)), findsOneWidget);
+      expect(findShown(t.data.closedCopiesHint(days: keepDays)), findsOneWidget);
       expect(find.text('user.sqlite, user.sqlite-wal'), findsOneWidget);
       expect(find.widgetWithText(TextButton, t.data.salvageShort), findsNWidgets(2));
       expect(tester.takeException(), isNull);
@@ -620,7 +627,7 @@ void main() {
         ),
       ]);
       await _tap(tester, find.widgetWithText(FilledButton, t.data.preview.merge));
-      expect(find.text(t.data.unsaved), findsOneWidget);
+      expect(findShown(t.data.unsaved), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -659,9 +666,9 @@ void main() {
         newsHistoryProvider.overrideWith((ref) async => const NewsData(items: [], names: {})),
       ]);
       expect(find.text(t.news.recordChanges), findsNothing);
-      expect(find.text(t.news.keep(days: keepDays)), findsNothing);
+      expect(findShown(t.news.keep(days: keepDays)), findsNothing);
       expect(find.text(t.news.networkChanges), findsOneWidget);
-      expect(find.text(t.news.latest(n: newsHistoryLimit)), findsNothing);
+      expect(findShown(t.news.latest(n: newsHistoryLimit)), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -720,11 +727,11 @@ void main() {
         closedRidesProvider.overrideWith((ref) async => (rides, const {'a': '가', 'b': '나', 'c': '다', 'd': '라'})),
       ]);
       await _tap(tester, find.text(t.collection.closed));
-      expect(find.textContaining(t.collection.closedUnknown), findsOneWidget);
-      final unknown = tester.widget<Text>(find.textContaining(t.collection.closedUnknown));
+      expect(findShownContaining(t.collection.closedUnknown), findsOneWidget);
+      final unknown = tester.widget<Text>(findShownContaining(t.collection.closedUnknown));
       expect(unknown.data, isNot(contains('?')), reason: '「?년 폐지」라고 적지 않는다');
-      expect(find.textContaining(t.collection.closedYear(year: '196?')), findsOneWidget, reason: '연대만 알면 그대로다');
-      expect(find.textContaining(t.collection.closedYear(year: '2017')), findsOneWidget);
+      expect(findShownContaining(t.collection.closedYear(year: '196?')), findsOneWidget, reason: '연대만 알면 그대로다');
+      expect(findShownContaining(t.collection.closedYear(year: '2017')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -6,6 +6,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/date_text.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/deleted_controller.dart';
@@ -49,7 +50,7 @@ class DeletedScreen extends ConsumerWidget {
                 spacing: 8,
                 children: [
                   Text(t.empty),
-                  Text(
+                  NoticeText(
                     t.keep(days: restoreDays),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall,
@@ -88,8 +89,8 @@ class DeletedScreen extends ConsumerWidget {
                 _ => ('', const <String>[]),
               };
               return ListTile(
-                title: Text(title),
-                subtitle: Text(parts.join(' · ')),
+                title: NoWidowText(title),
+                subtitle: NoWidowText(parts.join(' · ')),
                 trailing: TextButton(
                   onPressed: () => _restore(context, ref, record),
                   child: Text(t.restore),
@@ -113,7 +114,7 @@ class ImportedFilesSection extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.fileDeleteTitle(n: rides.length)),
-        content: Text(t.fileDeleteBody(file: file, days: restoreDays)),
+        content: NoticeText(t.fileDeleteBody(file: file, days: restoreDays)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.fileDeleteCancel)),
           FilledButton(

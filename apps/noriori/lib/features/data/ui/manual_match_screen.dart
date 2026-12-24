@@ -8,6 +8,7 @@ import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/import_controller.dart';
 
@@ -74,7 +75,6 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           _to = null;
         }
       });
-
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +193,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(query.isEmpty ? t.searchHint : t.noLines, textAlign: TextAlign.center),
+            child: NoticeText(query.isEmpty ? t.searchHint : t.noLines, textAlign: TextAlign.center),
           ),
         )
       else
@@ -202,7 +202,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           itemBuilder: (context, at) {
             final id = shown[at];
             return ListTile(
-              title: Text(routeName(id)),
+              title: NoWidowText(routeName(id)),
               trailing: const Icon(Icons.chevron_right),
               selected: id == _routeId,
               onTap: () => _pickRoute(id),
@@ -233,7 +233,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
       SliverToBoxAdapter(
         child: SwitchListTile(
           title: Text(t.allEras),
-          subtitle: Text(t.allErasHint),
+          subtitle: NoticeText(t.allErasHint),
           value: wide,
           onChanged: dated.length < 2 ? null : (value) => setState(() => _allEras = value),
         ),
@@ -245,7 +245,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           final node = stop.node;
           final chosen = node == _from || node == _to;
           return ListTile(
-            title: Text(nameIn(names, node)),
+            title: NoWidowText(nameIn(names, node)),
             subtitle: stop.kmCum == null ? null : Text('${stop.kmCum!.toStringAsFixed(1)} km'),
             trailing: chosen ? const Icon(Icons.check) : null,
             selected: chosen,
@@ -371,14 +371,14 @@ class _Bar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  Text(summary, style: theme.textTheme.bodyLarge),
+                  NoWidowText(summary, style: theme.textTheme.bodyLarge),
                   if (blocked != null)
                     Row(
                       spacing: 6,
                       children: [
                         Icon(Icons.block, size: 18, color: theme.colorScheme.error),
                         Expanded(
-                            child: Text(blocked!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
+                            child: NoticeText(blocked!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
                       ],
                     ),
                   FilledButton(onPressed: onConfirm, child: Text(context.t.importing.manualConfirm)),

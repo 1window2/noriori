@@ -6,6 +6,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 날짜는 큰 줄 대신 제목 옆의 칩이다.
@@ -309,7 +310,7 @@ Future<void> showUnridable(BuildContext context, String body) {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(t.unridableTitle),
-      content: Text(body),
+      content: NoticeText(body),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(t.unridableOk)),
       ],

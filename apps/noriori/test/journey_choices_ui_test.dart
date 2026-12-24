@@ -168,9 +168,13 @@ void main() {
     testWidgets('320폭·가장 큰 글자에서 후보 줄·시트·경유 줄·V 경계 줄이 넘치지 않는다 (${locale.languageCode})', (tester) async {
       await _pump(tester, locale: locale, width: 320, scale: maxTextScale, via: [(node: 'q', name: _names['q']!)]);
       expect(tester.takeException(), isNull);
+      // 스위치가 다음 줄로 내려가도 역 이름은 「경유」와 같은 줄에 남는다
+      final t = locale.buildSync().journey;
+      final name = tester.getRect(find.text(_names['q']!).first);
+      expect(name.center.dy, closeTo(tester.getCenter(find.text(t.via).first).dy, 1));
+      expect(tester.getTopLeft(find.byType(Switch).first).dy, greaterThan(name.bottom));
       await tester.pumpWidget(const SizedBox());
       await _pump(tester, locale: locale, width: 320, scale: maxTextScale);
-      final t = locale.buildSync().journey;
       await tester.tap(find.text(t.routeOf(i: 1, n: 2)));
       await tester.pumpAndSettle();
       expect(find.byType(JourneyChoiceTile), findsNWidgets(2));

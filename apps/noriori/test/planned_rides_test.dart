@@ -26,6 +26,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 「곧 탈 구간」(DESIGN §5.5): 앞날의 탑승 기록. 날짜만으로 예정을 정하고, 탄 기록의 집계·배지·활동에 새지 않으며,
 // 그날 0시(JST)가 되면 저절로 탄 기록이 되고 한 번만 확인을 묻는다.
 
@@ -407,8 +409,8 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.textContaining(t.planned.tripKm(ridden: '12.0', planned: '5.5')), findsOneWidget);
-        expect(find.textContaining(t.record.km(km: '3.0')), findsOneWidget);
+        expect(findShownContaining(t.planned.tripKm(ridden: '12.0', planned: '5.5')), findsOneWidget);
+        expect(findShownContaining(t.record.km(km: '3.0')), findsOneWidget);
       });
     }
 

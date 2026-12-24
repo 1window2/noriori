@@ -8,7 +8,9 @@ import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/remaining_controller.dart';
 import '../../../app/log.dart';
@@ -72,7 +74,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
       child: Column(
         spacing: 12,
         children: [
-          Text(message, textAlign: TextAlign.center),
+          NoticeText(message, textAlign: TextAlign.center),
           if (action != null && open != null)
             OutlinedButton(
               onPressed: () async {
@@ -108,8 +110,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final book = ref.read(nameBookProvider);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      title: Text(nameIn(book.lines, section.lineId)),
-      subtitle: Text('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
+      title: LongWordText(nameIn(book.lines, section.lineId)),
+      subtitle: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
       trailing: Text(trailing ?? '${kmLabel(section.meters)} km'),
       onTap: () => _showOnMap(section.lineId),
     );
@@ -119,7 +121,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   Widget _sectionTile(Map<String, String> names, RemainingSection section) => ListTile(
         contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: 24),
         dense: true,
-        title: Text('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
+        title: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
         trailing: Text('${kmLabel(section.meters)} km'),
         onTap: () => _showOnMap(section.lineId),
       );
@@ -129,7 +131,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final text = Theme.of(context).textTheme;
     Widget center(String message) => Padding(
           padding: const EdgeInsets.all(32),
-          child: Center(child: Text(message, textAlign: TextAlign.center)),
+          child: Center(child: NoticeText(message, textAlign: TextAlign.center)),
         );
     switch (_view) {
       case _View.shortest:
@@ -245,7 +247,7 @@ class _LineHead extends StatelessWidget {
               spacing: 8,
               children: [
                 Expanded(
-                  child: Text(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                  child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
                 ),
                 Text(context.t.stats.left(km: kmLabel(line.score.remainingMeters)), style: text.labelMedium),
               ],

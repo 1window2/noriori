@@ -27,6 +27,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 탑승 기록 목록: 휴지통 삭제, 안 B 두 줄, 필터·정렬 팝업, 실시간 검색, 노선·역 기준 목록 (DESIGN §8.2).
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
@@ -210,7 +212,7 @@ void main() {
       expect(find.textContaining(' · 가져옴'), findsOneWidget);
       // 직접 기록은 출처를 적지 않고, onDelete가 없으면 휴지통도 없다
       expect(find.textContaining('도요코선 · 24.2 km · '), findsOneWidget);
-      expect(find.textContaining('노리츠부시'), findsNothing);
+      expect(findShownContaining('노리츠부시'), findsNothing);
       expect(find.byIcon(Icons.delete_outline), findsNothing);
     });
     testWidgets('끝 역 점은 그 끝 노선의 갈래 색: JR 초록·JR 외 파랑, 직통은 끝마다, 노선을 모르면 기본 파랑', (tester) async {
@@ -449,7 +451,7 @@ void main() {
       expect(find.text('조건에 맞는 기록 없음'), findsOneWidget);
       await tester.tap(find.text('필터 초기화'));
       await tester.pumpAndSettle();
-      expect(find.text('조건에 맞는 기록 없음'), findsNothing);
+      expect(findShown('조건에 맞는 기록 없음'), findsNothing);
       expect(find.byIcon(Icons.filter_alt_outlined), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -1202,7 +1204,7 @@ void main() {
 
       unawaited(router.push(ridesLocation(lineId: 'l_pv', title: '도요코선')));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, '도요코선'), findsOneWidget);
+      expect(findWithShown(AppBar, '도요코선'), findsOneWidget);
       expect(find.byType(RideQueryActions), findsOneWidget);
       expect(_row('시부야'), findsOneWidget);
       expect(_row('신주쿠'), findsNothing);
@@ -1212,7 +1214,7 @@ void main() {
 
       unawaited(router.push(ridesLocation(station: 'n_shibuya', title: '시부야')));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, '시부야'), findsOneWidget);
+      expect(findWithShown(AppBar, '시부야'), findsOneWidget);
       expect(_row('신주쿠'), findsOneWidget);
       expect(_row('시부야'), findsOneWidget);
       expect(_row('도쿄'), findsNothing);
@@ -1437,7 +1439,7 @@ void main() {
       // 선로를 눌러 연 카드에는 없다. 카드 폭은 노선 목록이 정하고 타일이 넓히지 않는다
       await tester.tap(find.text('선로 카드'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('이 역을 지난 기록'), findsNothing);
+      expect(findShownContaining('이 역을 지난 기록'), findsNothing);
       final plain = tester.getSize(find.byType(IntrinsicWidth)).width;
       Navigator.of(tester.element(find.byType(LinePicker))).pop();
       await tester.pumpAndSettle();
@@ -1446,7 +1448,7 @@ void main() {
       await tester.tap(find.text('빈 카드'));
       await tester.pumpAndSettle();
       expect(find.byType(StationRidesTile), findsOneWidget);
-      expect(find.textContaining('이 역을 지난 기록'), findsNothing);
+      expect(findShownContaining('이 역을 지난 기록'), findsNothing);
       Navigator.of(tester.element(find.byType(LinePicker))).pop();
       await tester.pumpAndSettle();
 

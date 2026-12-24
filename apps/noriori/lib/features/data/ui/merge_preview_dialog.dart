@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -156,7 +157,7 @@ class MergePreviewDialog extends StatelessWidget {
                   spacing: 8,
                   children: [
                     Icon(Icons.info_outline, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    Expanded(child: Text(t.unseenDevice, style: text.bodyMedium)),
+                    Expanded(child: NoticeText(t.unseenDevice, style: text.bodyMedium)),
                   ],
                 ),
               ),
@@ -164,7 +165,7 @@ class MergePreviewDialog extends StatelessWidget {
             Expanded(
               child: offer.rows.isEmpty
                   ? (idle
-                      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(t.none)))
+                      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: NoticeText(t.none)))
                       : const SizedBox.shrink())
                   : ListView.separated(
                       itemCount: offer.rows.length,
@@ -236,13 +237,13 @@ class _PreviewTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,
         children: [
-          Text(row.title, style: text.titleSmall),
-          Text(facts.join(' · '), style: text.bodySmall),
+          NoWidowText(row.title, style: text.titleSmall),
+          NoWidowText(facts.join(' · '), style: text.bodySmall),
           if (row.effect == MergeEffect.deleted)
             Text(t.deleted, style: text.bodyMedium?.copyWith(color: theme.colorScheme.error))
           else
             for (final change in row.changes)
-              Text(
+              NoWidowText(
                 change.field == DiffField.other
                     ? label(change.field)
                     : t.change(
@@ -293,7 +294,7 @@ Future<bool> confirmDeleteForever(BuildContext context, String name) async {
     builder: (context) => AlertDialog(
       scrollable: true,
       title: Text(t.deleteTitle),
-      content: Text(t.deleteBody(name: name)),
+      content: NoticeText(t.deleteBody(name: name)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.preview.cancel)),
         FilledButton(
@@ -327,7 +328,7 @@ class KeptHeader extends StatelessWidget {
         spacing: 2,
         children: [
           Text(title, style: text.titleSmall),
-          Text(hint, style: text.bodySmall),
+          NoticeText(hint, style: text.bodySmall),
         ],
       ),
     );

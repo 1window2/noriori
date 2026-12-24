@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../app/widgets/notice_snack.dart';
 
@@ -137,7 +138,7 @@ class _RescueButtonState extends State<_RescueButton> {
               : const Icon(Icons.ios_share),
           label: Text(start.rescue),
         ),
-        Text(start.rescueHint, style: text.bodySmall),
+        NoticeText(start.rescueHint, style: text.bodySmall),
       ],
     );
   }

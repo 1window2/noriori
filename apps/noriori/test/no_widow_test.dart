@@ -51,6 +51,12 @@ void main() {
     expect(noWidow('Shinagawa to Yokohama 22.0 km total'), contains('22.0\u00A0km'));
     expect(noWidow('Pick 3 stops more on this line'), contains('3\u00A0stops'));
     expect(noWidow('1 stop left on this long line'), contains('1\u00A0stop'));
+    // 영어 날짜는 「Dec / 18, 2026」로 갈리지 않는다. 보통 글의 달 이름은 그대로다
+    expect(noWidow('Ridden Dec 18, 2026 on the Chuo Line'), contains('Dec\u00A018,\u00A02026'));
+    expect(noWidow('Since May 2026 on this line only'), contains('May\u00A02026'));
+    expect(noWidow('You May ride 3 trains on this line'), contains('You May ride'));
+    // 한국어 안내 글의 거리도 묶는다
+    expect(keepKoreanWords('남은 3 km 확인'), contains('3\u2060\u00A0\u2060k\u2060m'));
     expect(noWidow('Ginza 4-chome crossing station'), contains('4-\u2060chome'));
     expect(noWidow('Ginza 4- chome crossing station'), contains('4-\u2060chome'));
     expect(noWidow('Progress 0% → 40% after this ride'), contains('0%\u00A0→\u00A040%'));

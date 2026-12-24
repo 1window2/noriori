@@ -7,6 +7,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart' show backupControllerProvider;
 import '../controller/import_controller.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import 'manual_match_screen.dart';
 import 'merge_preview_dialog.dart';
 
@@ -51,7 +52,7 @@ class _Pick extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 20,
           children: [
-            Text(message, style: Theme.of(context).textTheme.bodyLarge),
+            NoticeText(message, style: Theme.of(context).textTheme.bodyLarge),
             FilledButton(
               onPressed: ref.read(importControllerProvider.notifier).choose,
               child: Text(context.t.importing.choose),
@@ -86,7 +87,7 @@ class _FullReview extends ConsumerWidget {
         spacing: 20,
         children: [
           Text(fileName, style: Theme.of(context).textTheme.titleMedium),
-          Text(t.fullHint(count: rows)),
+          NoticeText(t.fullHint(count: rows)),
           Text(previewCounts(context.t, offer.preview)),
           FilledButton(
             onPressed: offer.preview.total == 0 ? null : () => _confirm(context, ref),
@@ -193,7 +194,7 @@ class _Review extends ConsumerWidget {
                       child: ExcludeSemantics(
                         child: SwitchListTile(
                           title: Text(t.alighted),
-                          subtitle: Text(t.alightedHint),
+                          subtitle: NoticeText(t.alightedHint),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                           value: ready.alighted,
                           onChanged: controller.setAlighted,
@@ -340,7 +341,7 @@ class _GroupSectionState extends ConsumerState<_GroupSection> {
                                   ],
                                 ),
                               ),
-                              Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                              NoticeText(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                             ],
                           ),
                         ),
@@ -522,7 +523,7 @@ class _Problems extends StatelessWidget {
       childrenPadding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       title: Text(title),
-      subtitle: Text(hint, style: small),
+      subtitle: NoticeText(hint, style: small),
       children: [for (final row in rows) Text(row, style: small)],
     );
   }
@@ -546,7 +547,7 @@ class _Finished extends ConsumerWidget {
         spacing: 12,
         children: [
           Text(t.done(n: count, count: countLabel(count)), style: Theme.of(context).textTheme.titleLarge),
-          if (undated > 0) Text(t.undated(n: undated, count: countLabel(undated))),
+          if (undated > 0) NoticeText(t.undated(n: undated, count: countLabel(undated))),
           const SizedBox(height: 8),
           FilledButton(onPressed: () => context.pop(), child: Text(t.close)),
           OutlinedButton(
