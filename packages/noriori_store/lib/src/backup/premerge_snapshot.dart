@@ -7,7 +7,7 @@ import 'backup_folder.dart';
 
 /// 병합 전 스냅샷 한 줄. 복원 화면의 「병합 전 기록」 묶음이 보여 주고, 되돌리기가 읽는다.
 final class SnapshotEntry {
-  const SnapshotEntry({required this.folder, required this.name, required this.takenAt, this.rowCount});
+  const SnapshotEntry({required this.folder, required this.name, required this.takenAt, this.rideCount});
 
   /// 스냅샷이 있는 자리. 고른 백업 폴더이거나 앱 안 폴더다.
   final BackupFolder folder;
@@ -16,8 +16,8 @@ final class SnapshotEntry {
   /// 만든 시각. 이름에 적혀 있다.
   final int takenAt;
 
-  /// 든 행 수. 지금 읽을 수 없으면 null이다.
-  final int? rowCount;
+  /// 살아 있는 탑승 기록 수. 지금 읽을 수 없으면 null이다.
+  final int? rideCount;
 }
 
 /// 스냅샷을 남기려던 결과. 병합과 되돌리기는 [SnapshotFailed]면 하지 않는다.
@@ -91,7 +91,7 @@ final class PremergeSnapshot {
         contents: local,
       ).encode();
       if (!await folder.writeVerified(name, text)) return const SnapshotFailed();
-      return SnapshotKept(SnapshotEntry(folder: folder, name: name, takenAt: at, rowCount: local.rowCount));
+      return SnapshotKept(SnapshotEntry(folder: folder, name: name, takenAt: at, rideCount: local.rideCount));
     } on Object {
       return const SnapshotFailed();
     }
@@ -114,7 +114,7 @@ final class PremergeShelf {
         final at = premergeTakenAt(name);
         if (at == null) continue;
         final contents = await _contents(place, name);
-        found.add(SnapshotEntry(folder: place, name: name, takenAt: at, rowCount: contents?.rowCount));
+        found.add(SnapshotEntry(folder: place, name: name, takenAt: at, rideCount: contents?.rideCount));
       }
     }
     return found..sort((a, b) => b.takenAt.compareTo(a.takenAt));

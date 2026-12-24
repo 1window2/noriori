@@ -291,7 +291,7 @@ void main() {
       final ready = list.where((c) => c.state == CandidateState.ready).toList();
       expect(ready, hasLength(2));
       expect(ready.first.exportedAt, greaterThan(ready.last.exportedAt!));
-      expect(ready.first.rowCount, 2);
+      expect(ready.first.rideCount, 1);
       expect(list.where((c) => c.state == CandidateState.tooNew).single.name, 'noriori-9.json');
       expect(list.where((c) => c.state == CandidateState.unreadable).single.name, 'noriori-8.json');
       expect(list.map((c) => c.name), isNot(contains('photos.json')));
@@ -465,7 +465,7 @@ void main() {
       expect((await device.store.ride(const RideId('r')))!.isDeleted, isTrue);
       expect(outcome.premerge, 'noriori-${clock.value}-premerge.json');
       expect(outcome.snapshot!.takenAt, clock.value);
-      expect(outcome.snapshot!.rowCount, 1);
+      expect(outcome.snapshot!.rideCount, 1);
       expect(await snapshots(), [outcome.premerge]);
       final kept = BackupFile.decode((await folder.read(outcome.premerge!))!);
       expect(kept.header.exportedAt, clock.value);
@@ -533,7 +533,7 @@ void main() {
       expect(await inApp(device).names(), [merged.premerge]);
       // 나중에 폴더를 골라도 앱 안의 스냅샷이 목록에 남는다
       final entry = (await shelfOn(device).entries()).single;
-      expect((entry.name, entry.takenAt, entry.rowCount), (merged.premerge, clock.value, 1));
+      expect((entry.name, entry.takenAt, entry.rideCount), (merged.premerge, clock.value, 1));
       expect((await shelfOn(device).read(entry))!.rides.single.note, '내 기록');
     });
 
@@ -576,7 +576,7 @@ void main() {
       folder.placeholders.add(outcome.premerge!);
       await device.save(sampleVisit('tick', note: 'x'));
       expect((await backup(device)).unreadable, isEmpty);
-      expect((await shelfOn(device).entries()).single.rowCount, isNull);
+      expect((await shelfOn(device).entries()).single.rideCount, isNull);
       expect(await shelfOn(device).read(entries.single), isNull);
     });
 

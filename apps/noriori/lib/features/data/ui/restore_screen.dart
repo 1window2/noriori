@@ -169,9 +169,9 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
             for (final entry in _snapshots)
               KeptTile(
                 title: formatTime(entry.takenAt),
-                subtitle: entry.rowCount == null ? t.fileUnreadable : t.fileRows(n: entry.rowCount!),
+                subtitle: entry.rideCount == null ? t.fileUnreadable : t.fileRows(n: entry.rideCount!),
                 actions: [
-                  (t.snapshotRevert, _busy || entry.rowCount == null ? null : () => _revert(entry)),
+                  (t.snapshotRevert, _busy || entry.rideCount == null ? null : () => _revert(entry)),
                   (t.delete, _busy ? null : () => _deleteSnapshot(entry)),
                 ],
               ),
@@ -203,7 +203,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
   String _describe(BuildContext context, BackupCandidate file) {
     final t = context.t.data;
     return switch (file.state) {
-      CandidateState.ready => t.fileRows(n: file.rowCount ?? 0),
+      CandidateState.ready => t.fileRows(n: file.rideCount ?? 0),
       CandidateState.tooNew => t.fileTooNew,
       CandidateState.unreadable => t.fileUnreadable,
     };

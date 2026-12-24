@@ -622,7 +622,7 @@ void main() {
       // 실제 버전과 실제 단계
       final restore = BackupRestore(folder: folder, records: store);
       final candidate = (await restore.candidates()).single;
-      expect([candidate.state, candidate.rowCount], [CandidateState.ready, 3]);
+      expect([candidate.state, candidate.rideCount], [CandidateState.ready, 2]);
       final outcome = await restore.merge('noriori-500.json');
       expect((outcome as RestoreMerged).taken, 3);
       expect((await store.ride(const RideId('r1')))!.tripId, 't');

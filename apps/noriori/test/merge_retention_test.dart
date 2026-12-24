@@ -51,7 +51,7 @@ final _place = LocalBackupFolder(Directory('없는-폴더'));
 const _at = 1764838800000;
 
 SnapshotEntry _entry(int at, {int? rows = 12}) =>
-    SnapshotEntry(folder: _place, name: premergeName(at), takenAt: at, rowCount: rows);
+    SnapshotEntry(folder: _place, name: premergeName(at), takenAt: at, rideCount: rows);
 
 MergeOffer _offer({bool revert = false, MergePreview? preview, List<PreviewRow>? rows}) => MergeOffer(
       contents: _nothing,
@@ -111,7 +111,7 @@ final class _FakeBackup extends BackupController {
   @override
   Future<List<BackupCandidate>> candidates() async => [
         for (final name in offers.keys)
-          BackupCandidate(name: name, state: CandidateState.ready, exportedAt: _at - 1000, rowCount: 7),
+          BackupCandidate(name: name, state: CandidateState.ready, exportedAt: _at - 1000, rideCount: 7),
       ];
 
   @override
@@ -916,7 +916,7 @@ void main() {
     // 되돌리기: 스냅샷 목록에서 골라 미리보기를 보고 되돌린다
     clock += 1000;
     final entry = (await backup.snapshots()).single;
-    expect((entry.name, entry.rowCount), (merged.premerge, 2));
+    expect((entry.name, entry.rideCount), (merged.premerge, 2));
     final revert = (await backup.offerRevert(entry))!;
     expect(revert.revert, isTrue);
     expect((revert.preview.added, revert.preview.changed, revert.preview.deleted, revert.preview.revived), (0, 1, 1, 1));

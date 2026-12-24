@@ -44,6 +44,28 @@ const fullRide = Ride(
 );
 
 void main() {
+  test('복원 목록의 건수는 살아 있는 탑승 기록만 센다', () {
+    Ride ride(String id, {int? deletedAt}) => Ride(
+          rideId: RideId(id),
+          createdAt: 1,
+          updatedAt: 2,
+          deletedAt: deletedAt,
+          deviceId: 'd',
+          datasetVersion: 'e',
+          legs: fullRide.legs,
+        );
+    final contents = BackupContents(
+      trips: const [Trip(tripId: TripId('t'), title: '여정', createdAt: 1, updatedAt: 2, deviceId: 'd')],
+      rides: [ride('a'), ride('b'), ride('c', deletedAt: 9)],
+      visits: const [
+        Visit(visitId: VisitId('v'), nodeId: NodeId('n_a'), nodeLabel: 'A', nodeExplicit: false, createdAt: 1, updatedAt: 2, deviceId: 'd'),
+      ],
+    );
+    expect((contents.rideCount, contents.rowCount), (2, 5));
+    // 파일에는 건수를 적지 않는다. 옛 파일도 읽은 내용에서 센다
+    expect(BackupFile.decode(BackupFile(header: header, contents: contents).encode()).contents.rideCount, 2);
+  });
+
   test('기록의 모든 열이 왕복한다', () {
     const file = BackupFile(
       header: header,

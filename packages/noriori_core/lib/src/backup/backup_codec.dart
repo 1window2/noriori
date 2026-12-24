@@ -37,6 +37,10 @@ final class BackupContents {
 
   int get rowCount => trips.length + rides.length + visits.length + changeNotes.length;
 
+  /// 살아 있는 탑승 기록 수. 복원 목록이 「기록 n건」으로 보여 준다. 삭제한 기록과 여정·방문은 세지 않는다.
+  /// 머리말에는 건수가 없어 옛 파일도 내용에서 센다
+  int get rideCount => rides.where((ride) => !ride.isDeleted).length;
+
   /// 같은 원본인가. 행 순서는 보지 않는다. 바뀐 것이 없으면 자동 백업을 쓰지 않는 근거다.
   bool sameAs(BackupContents other) => _canonical == other._canonical;
 

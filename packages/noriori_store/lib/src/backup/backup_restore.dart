@@ -22,13 +22,15 @@ final class BackupCandidate {
     required this.name,
     required this.state,
     this.exportedAt,
-    this.rowCount,
+    this.rideCount,
   });
 
   final String name;
   final CandidateState state;
   final int? exportedAt;
-  final int? rowCount;
+
+  /// 살아 있는 탑승 기록 수. 고를 수 없는 파일이면 null이다.
+  final int? rideCount;
 }
 
 sealed class RestoreOutcome {
@@ -107,7 +109,7 @@ final class BackupRestore {
     final (:header, :file) = openBackup(text, appUserVersion: appUserVersion, steps: steps);
     final state = file != null ? CandidateState.ready : (header != null ? CandidateState.tooNew : CandidateState.unreadable);
     return (
-      BackupCandidate(name: name, state: state, exportedAt: header?.exportedAt, rowCount: file?.contents.rowCount),
+      BackupCandidate(name: name, state: state, exportedAt: header?.exportedAt, rideCount: file?.contents.rideCount),
       file?.contents,
     );
   }
