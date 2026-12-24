@@ -841,6 +841,44 @@ void main() {
       expect({for (final m in split) m.run}.length, 2);
     });
 
+    test('고른 묶음이 있어도 시트는 푼 상태에서 잰다: 적은 범위가 고른 뒤의 범위와 같고, 고르면 사라질 계통을 권하지 않는다', () {
+      final network = tokyo();
+      final journey = planJourney(network, 's', 't', date: day, today: _today) as Journey;
+      final calls = _early(network, journey);
+      final bound = pickLegService(network, journey, calls, leg: 2, serviceId: 'c', alighted: const [true, true]);
+      List<(String, int, int)> sheet(List<String?> picks, List<bool> alighted, {Set<int> touched = const {}}) => [
+            for (final o in serviceOptions(network, journey, calls, leg: 2, picks: picks, alighted: alighted, touched: touched, marks: marks))
+              (o.serviceId, o.reachFrom, o.reachTo),
+          ];
+      expect(sheet(bound.picks, const [false, false]), sheet(const [], const [true, true]));
+      expect(sheet(bound.picks, const [false, false]).first, ('c', 0, 2));
+      // 사용자가 직접 직통으로 둔 경계는 풀어도 직통이다
+      expect(sheet(bound.picks, const [false, false], touched: const {0, 1}).first, ('c', 0, 2));
+
+      // near는 k에 서지 않는다. wide로 묶어 k를 지나가게 둔 상태에서 near를 고르면 k에서 내리게 된다
+      final other = _net([
+        _r('ra', 'la', ['s', 'k'], [1000]),
+        _r('rb', 'lb', ['k', 't'], [1000]),
+      ], services: [
+        _service('wide', [('ra', 's', 'k'), ('rb', 'k', 't')]),
+        _service('near', [('ra', 's', 'k')], stops: {'s'}),
+      ]);
+      final through = planJourney(other, 's', 't', date: day, today: _today) as Journey;
+      final joints = _early(other, through);
+      final held = pickLegService(other, through, joints, leg: 0, serviceId: 'wide', alighted: const [true]);
+      expect(held.boundaries, {0: false});
+      final options = serviceOptions(other, through, joints, leg: 0, picks: held.picks, alighted: const [false]);
+      expect([for (final o in options) o.serviceId], ['wide']);
+      for (final option in options) {
+        final again = pickLegService(other, through, joints,
+            leg: 0, serviceId: option.serviceId, picks: held.picks, alighted: const [false]);
+        final after = [true];
+        again.boundaries.forEach((b, value) => after[b] = value ?? joints[b].defaultAlighted);
+        final shown = legMarks(other, through, joints, picks: again.picks, alighted: after).first;
+        expect((shown.source, shown.serviceId), (LegMarkSource.picked, option.serviceId));
+      }
+    });
+
     group('기호는 구간 전체를 덮을 때만', () {
       // 東海道本線(東京–熱海–米原)의 CA는 熱海부터, 山陽本線(岩国–下関–門司)의 JA는 下関부터인 꼴. o–p–q–r–s 한 계통
       final network = _net([
