@@ -800,7 +800,6 @@ final class SelectorBuilder {
         final usable = network.edgeUsable(routeId, edge, day);
         return usable.ridable || (offSeasonOpen && usable == Usable.offSeason);
       }),
-      last: null,
     );
   }
 
@@ -863,22 +862,13 @@ final class SelectorBuilder {
     return first == null ? null : yearLabel(first.fromLo, first.fromHi);
   }
 
-  /// 행과 다음 행 사이를 이미 탔는가. 숨은 역을 지나면 사이의 구간을 다 타야 한다.
-  List<bool> riddenBetween(String routeId, List<SelectorRow> rows, Set<int> ridden) => _between(
-        routeId,
-        rows,
-        (edges) => edges.any((edge) => ridden.contains(network.edges[edge]!.n)),
-        last: false,
-      );
-
   /// 계통 순서의 이웃 역 사이마다 [ok]한 칸이 덮는지 본다. 중간 노드를 건너뛰어 잇는 칸은 그 사이를 모두 덮는다
   /// 사이에 이 계통의 역이 없는 칸(확장 행 사이)은 끊긴 칸이다
   List<bool> _between(
     String routeId,
     List<SelectorRow> rows,
-    bool Function(List<String> edges) ok, {
-    required bool? last,
-  }) {
+    bool Function(List<String> edges) ok,
+  ) {
     final stops = network.stops(routeId);
     final covered = List.filled(stops.length, false);
     for (final span in network.hopSpans(routeId)) {
@@ -897,7 +887,6 @@ final class SelectorBuilder {
           if (inside.isEmpty) return false;
           return inside.every((open) => open);
         }(),
-      if (last != null && rows.isNotEmpty) last,
     ];
   }
 

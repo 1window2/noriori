@@ -266,16 +266,6 @@ void main() {
     });
   });
 
-  group('행 사이', () {
-    test('숨은 역을 지나도 사이를 다 타야 탄 것이다', () {
-      final builder = SelectorBuilder(stripNetwork);
-      final rows = builder.build('r', null);
-      expect(rows.map((r) => r.node), ['a', 'b', 'd', 'e']);
-      expect(builder.riddenBetween('r', rows, const {1, 3, 4}), [true, false, true, false]);
-      expect(builder.riddenBetween('r', rows, const {1, 2, 3}), [true, true, false, false]);
-    });
-  });
-
   group('저장 미리 보기', () {
     Expansion expand(String a, String b) => RouteResolver(stripNetwork).expand('r', a, b);
 

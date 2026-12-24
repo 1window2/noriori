@@ -93,9 +93,28 @@ void main() {
         expect(rows(), isNotEmpty, reason: line);
       }
       expect(changed, contains('l_chikuhi_line'));
-      // 폐지된 계통을 골라 열면 날짜 모름이다
-      await container.read(recordSessionProvider.notifier).open(lineId: 'l_chikuhi_line', routeId: 'r_chikuhi_line_nijinomatsubara_yamamoto');
-      expect(state().dateInput, isNull);
+      // 폐지된 계통을 골라 열면 날짜 모름이다. 노선 상세에서 폐지된 본선 계통을 보다 여는 것도 같다
+      for (final route in ['r_chikuhi_line_nijinomatsubara_yamamoto', rig.network.mainRouteOf('l_chikuhi_line')]) {
+        await container.read(recordSessionProvider.notifier).open(lineId: 'l_chikuhi_line', routeId: route);
+        expect(state().dateInput, isNull, reason: route);
+        expect(state().visible.where((row) => row.selectable).length, greaterThan(1), reason: route);
+      }
+    });
+
+    test('숨은 역을 지나는 줄 사이는 사이의 칸을 다 타야 탄 것이다', () {
+      final network = rig.network;
+      const route = 'r_nambu_line';
+      final all = SelectorBuilder(network).build(route, null);
+      final stops = network.stops(route);
+      final shown = [all.first, all[2]];
+      final inside = [
+        for (final span in network.hopSpans(route))
+          if (stops[span.lo].seq >= shown.first.seq && stops[span.hi].seq <= shown.last.seq) span,
+      ];
+      expect(inside.length, greaterThan(1));
+      final ridden = {for (final span in inside) for (final edge in span.edges) network.edges[edge]!.n};
+      expect(riddenGaps(network, route, shown, const {}, ridden).first, isTrue);
+      expect(riddenGaps(network, route, shown, const {}, ridden.difference({for (final edge in inside.last.edges) network.edges[edge]!.n})).first, isFalse);
     });
 
     test('이어 그린 줄마다 탄 칸을 원래 계통의 칸에서 찾는다', () async {

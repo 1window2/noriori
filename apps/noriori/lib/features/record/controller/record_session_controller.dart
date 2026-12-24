@@ -374,8 +374,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 노선을 연다. 기본 날짜는 현행 노선이면 오늘, 폐선이면 날짜 모름이다.
   ///
-  /// 본선 계통으로 열면 노선 전체를 본다: 본선 계통만 폐지되고 나머지가 다니는 노선(筑肥線 博多–姪浜)도 현행 노선이다.
-  /// 그날 화면의 본선은 남은 계통이 맡는다. 다른 계통을 골라 열면 그 계통이 오늘 다니는지만 본다.
+  /// 노선으로 열면 노선 전체를 본다: 본선 계통만 폐지되고 나머지가 다니는 노선(筑肥線 博多–姪浜)도 현행 노선이다.
+  /// 그날 화면의 본선은 남은 계통이 맡는다. 계통([routeId])을 골라 열면 그 계통이 오늘 다니는지만 본다.
   /// 일부만 폐지된 노선을 폐선 목록에서 열면 [dateUnknown]이다. 오늘이면 그 구간을 고를 수 없다.
   Future<void> open({
     required String lineId,
@@ -384,15 +384,14 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     String? focusNode,
     bool dateUnknown = false,
   }) async {
-    final main = _mainRoute(lineId);
-    final route = routeId ?? main;
+    final route = routeId ?? _mainRoute(lineId);
     // 기본 탑승일은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
     final today = ref.read(rideDefaultDateProvider);
     _trail.clear();
     _hearEditHits(null);
     final builder = SelectorBuilder(_network);
     final day = DateSpan.parse(today);
-    final current = (route == main ? _network.routesOfLineMainFirst(lineId) : [route]).any((id) => builder.build(id, day).any((row) => row.selectable));
+    final current = (routeId == null ? _network.routesOfLineMainFirst(lineId) : [routeId]).any((id) => builder.build(id, day).any((row) => row.selectable));
     state = RecordSessionState(
       floorDate: _network.floorDate,
       lineId: lineId,
