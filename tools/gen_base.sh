@@ -26,3 +26,6 @@ python3 -I tools/gen_base_outside.py
 python3 -I tools/gen_base_foreign.py "$ms"
 # 앱 카메라 보정의 일본 육지 상자 (tools/gen_japan_boxes.py)
 python3 -I tools/gen_japan_boxes.py
+# land의 지문과 pref에서 셈하는 나머지 앱 파일. 다시 만들지 않으면 gen_tiles가 멈춘다
+python3 -I tools/gen_relief_islets.py
+python3 -I tools/gen_place_labels.py

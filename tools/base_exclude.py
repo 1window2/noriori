@@ -4,7 +4,9 @@
 # 철도 데이터에는 이 지역의 역·선로가 없다. 배경의 땅·경계·도도부현 면만 고친다.
 #   python3 -I tools/base_exclude.py           data/base의 land·border·pref.geojson에서 뺀다 (gen_base.sh 뒤)
 #   python3 -I tools/base_exclude.py --check   남은 조각이 있거나 가림막(outside.geojson)·주변국 땅(foreign.geojson)이 어긋나면 멈춘다 (gen_tiles)
-import hashlib,json,math,os,sys
+import json,math,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from common import file_sha256
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 BASE=os.path.join(ROOT,'data','base')
 FILES=('land.geojson','border.geojson','pref.geojson')
@@ -132,6 +134,7 @@ def foreign_problems():
     props=fts[0]['properties']
     if set(props)!=set(FOREIGN_META):out.append(f'foreign.geojson 속성이 지문 {FOREIGN_META}과 다릅니다: {sorted(props)}')
     if props.get('land_sha256')!=land_sha():out.append('land.geojson이 바뀌었는데 foreign.geojson을 다시 만들지 않았습니다')
+    if props.get('outside_sha256')!=file_sha256(os.path.join(BASE,'outside.geojson')):out.append('outside.geojson이 바뀌었는데 foreign.geojson을 다시 만들지 않았습니다')
     F=PolyIndex(fts[0]['geometry']['coordinates']);L=PolyIndex(load_polys('land.geojson'))
     out+=[f'foreign에 없음: {n}' for n,x,y in FOREIGN_ONLY if not F.hits(x,y)]
     out+=[f'land에 남음: {n}' for n,x,y in FOREIGN_ONLY if L.hits(x,y)]
@@ -165,7 +168,7 @@ def area_points():
         for x,y in ((a,b),(c,b),(a,d),(c,d),((a+c)/2,(b+d)/2)):yield name,x,y
 
 def land_sha():
-    return hashlib.sha256(open(os.path.join(BASE,'land.geojson'),'rb').read()).hexdigest()
+    return file_sha256(os.path.join(BASE,'land.geojson'))
 
 def _in_ring(ring,x,y):
     hit=False

@@ -723,7 +723,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 단계 | 항목 |
 |---|---|
 | 뼈대 끝 | CI 워크플로 첫 실행, iOS 실기기에서 폴더 책갈피와 백그라운드 쓰기 (사용자 기기 필요) |
-| 데이터 선행 | §4.3의 남은 일, 판 사이 재해석 도구 (`tools/repro/mkpacks.py`가 시작점, §7.3) |
+| 데이터 선행 | §4.3의 남은 일, 판 사이 재해석 시험(`packages/noriori_store/test/cross_edition_test.dart`, §7.3) |
 | 백업 | `setting`·`change_report`를 백업에 포함. `setting`의 `device_id`는 복원으로 옮기지 않음 |
 | core | 완주율 표시는 내림 (99.5%가 100%로 보이지 않게), 조각 셋 이상, 이설일 경계의 대표 날짜, 재해석에서 방향 없는 닫힌 계통은 `needs_input`, 전체판 CSV의 `resolve_unknown`·`node_explicit`, UUIDv5 입력 열 명시 |
 

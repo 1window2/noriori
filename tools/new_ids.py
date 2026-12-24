@@ -20,13 +20,15 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+','_',s).strip('_')
 EN={};JA={}
 for r in load('names'):
-    if r.get('line_id') or r.get('valid_from'):continue
+    if r.get('line') or r.get('valid_from'):continue
     if r['lang']=='en':EN.setdefault((r['entity_type'],r['id']),r['text'])
     if r['lang']=='ja':JA.setdefault((r['entity_type'],r['id']),r['text'])
 def short(s):
     for _ in range(2):s=re.sub(r'_(company|corporation|electric_railway|electric_railroad|railway|railroad|electric_tramway|tramway|kotsu|transportation|bus|smelting_and_refining|kaihatsu|denki_tetsudo)$','',s)
     return s
-taken={v for m_ in M.values() if isinstance(m_,dict) for v in m_.values()}|set(M['retired'])
+# 이미 쓴 ID: 공개 ID 표와 ID 잠금(동결 뒤 손으로 더한 실체와 은퇴한 ID는 잠금에만 있다)
+with open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8') as f:LK=json.load(f)
+taken={v for m_ in M.values() if isinstance(m_,dict) for v in m_.values()}|set(M['retired'])|{i for v in LK['ids'].values() for i in v}|set(LK['retired'])
 lines={l['id']:l for l in load('lines')}
 ops={o['id']:o for o in load('operators')}
 routes={r['id']:r for r in load('routes')}

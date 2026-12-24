@@ -3,8 +3,8 @@
 # 앱은 낮은 배율(z8 미만)에서 손을 뗐을 때 화면에 일본 땅이 하나도 없으면 가장 가까운 상자 쪽으로 살짝 되돌린다.
 # 육지 다각형을 그대로 넣으면 수만 꼭짓점이라, 큰 섬은 1도 칸으로 잘라 칸마다 경계 상자를 두고 작은 섬은 0.5도 칸마다 묶은 상자로 줄인다.
 #   python3 -I tools/gen_japan_boxes.py           apps/noriori/lib/features/map/japan_land_boxes.g.dart를 다시 쓴다 (land.geojson을 바꾼 뒤, gen_base.sh 끝)
-#   python3 -I tools/gen_japan_boxes.py --check   land.geojson 지문이 파일 머리와 다르면 멈춘다 (tools/base_exclude.py --check가 부른다)
-import math,os,re,sys
+#   python3 -I tools/gen_japan_boxes.py --check   파일이 land.geojson에서 다시 만든 것과 다르면 멈춘다 (tools/base_exclude.py --check가 부른다)
+import math,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base_exclude import load_polys,land_sha,ring_area
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
@@ -67,9 +67,9 @@ def render(bs):
 if __name__=='__main__':
     if '--check' in sys.argv:
         if not os.path.exists(OUT):raise SystemExit('japan_land_boxes.g.dart가 없습니다. python3 -I tools/gen_japan_boxes.py를 돌리세요')
-        m=re.search(r'land_sha256: ([0-9a-f]{64})',open(OUT,encoding='utf-8').read())
-        if not m or m.group(1)!=land_sha():raise SystemExit('land.geojson이 바뀌었는데 일본 육지 상자를 다시 만들지 않았습니다. python3 -I tools/gen_japan_boxes.py를 돌리세요')
-        print('일본 육지 상자 지문 일치');sys.exit(0)
+        with open(OUT,encoding='utf-8') as f:
+            if f.read()!=render(boxes()):raise SystemExit('japan_land_boxes.g.dart가 land.geojson에서 다시 만든 것과 다릅니다. python3 -I tools/gen_japan_boxes.py를 돌리세요')
+        print('일본 육지 상자 일치');sys.exit(0)
     bs=boxes()
     text=render(bs)
     open(OUT,'w',encoding='utf-8').write(text)

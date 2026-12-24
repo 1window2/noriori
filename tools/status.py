@@ -36,6 +36,7 @@ for name,f in STAGE:
     ks=[o for o in okm if f(o)]
     rows.append((name,len(ks),sum(okm[o] for o in ks)))
 L=collections.Counter()
+TYPE={'rail':'일반 철도','tram':'노면전차','subway':'지하철','monorail':'모노레일','agt':'신교통','guideway_bus':'가이드웨이 버스','maglev':'자기부상','cable':'강삭','trolley':'트롤리','bus':'버스'}
 for t,c in m.execute('select type,count(*) from line group by 1'):L[t]=c
 closed=one("select count(*) from line l where not exists(select 1 from edge_attr a where a.line_id=l.id and a.valid_to='ongoing')")
 est=n.execute("select count(*) from name where lang='ko' and source='estimated'").fetchone()[0]
@@ -82,7 +83,7 @@ out=f"""# noriori DB 현황
 for a,b,c in rows:out+=f'| {a} | {b} | {km(c)} |\n'
 out+=f"""| **합계** | {sum(r[1] for r in rows)} | **{km(sum(r[2] for r in rows))}** |
 
-노선 종류: 일반 철도 {L['rail']}, 노면전차 {L['tram']}, 모노레일 {L['monorail']}, 신교통 {L['agt']}, 강삭 {L['cable']}, 트롤리 {L['trolley']}.
+노선 종류: {', '.join(f'{TYPE.get(t,t)} {L[t]}' for t in [*TYPE,*sorted(set(L)-set(TYPE))] if L[t])}.
 
 ## 분모
 
