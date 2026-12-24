@@ -12,6 +12,7 @@
 | 9회차 | a1825e96 | 2047c0a8 | [audit9-folded-override-rows-2026-12-04.json](audit9-folded-override-rows-2026-12-04.json)(규칙으로 접은 행), [kana-evidence-archive.json](kana-evidence-archive.json), [regression-cases-archive.json](regression-cases-archive.json) |
 | 9-2회차 | d5c90f01 | a1825e96 | — |
 | 10회차 | ff5c649f | d5c90f01 | [kana-evidence-archive.json](kana-evidence-archive.json)(옮긴 근거 행 195) |
+| 판 2026-12-25.1 | 이 색인에 행을 더한 커밋 | 27244df1 | [transfer-pairs-out.csv](transfer-pairs-out.csv)(옮긴 환승 판정 88쌍) |
 
 ## 묶음
 
@@ -44,6 +45,11 @@
 | 10회차 W6-B | `renames_n05.json` | 429 | 같은 (노드, 옛 이름)의 손 개칭이 이기던 N05 행 | 0 |
 | 10회차 F2 | `n05_fix.json` 4·`renames_n05.json`(넓은 범위 12노드와 地鉄ビル前·下関駅前)·`old_names_kana.json` 1·`kana_est.json` 1 | — | 사실과 맞지 않는 옛 이름·개칭(長府駅前, 長田四丁目, 下関駅前 등)과 넓은 범위 N05 개칭 행(손 행이 범위를 좁힘), 쓰이지 않던 이름 열쇠 추정 읽기(天神下) | 이름 행 바뀜 |
 | 읽기 근거 보정 2026-12-23 | `kana_est.json` | 4 | 한자로 추정했고 근거를 찾지 못한 읽기(柳ヶ坪·富士保前·二十二線·二十七線). 근거가 없으면 일본어 표기 그대로 둠 | 4곳 읽기·한국어·영어 이름 바뀜 |
+| 판 2026-12-25.1 | `hub_not.json` | 88(옮김) | 막는 환승 후보가 없는 행. 판정은 `transfer-pairs-out.csv`에 남김. 후보가 되기만 하고 막지 않은 행도 쓰이지 않는 행으로 세게 검사를 고침 | 0 |
+| 판 2026-12-25.1 | 개업 사건 `hand_op`(`data/source/events`) | 11 | 사업자 규칙이 낼 값과 같은 손 칸(컴파일 오류 `hand_op_same`) | 0 |
+| 판 2026-12-25.1 | `en_jawiki.json` | 5 | 규칙 이름과 같거나 공식 표기에 밀려 이름을 바꾸지 않는 위키 표기 행(감사 I100b) | 0 |
+| 판 2026-12-25.1 | `archive_fix.json` 읽기 열쇠 | 4 | 읽기를 바꾸지 않는 열쇠(刈谷新, 宮地嶽 2, 諏訪. 감사 I094) | 0 |
+| 판 2026-12-25.1 | `hand_tables.json` `JUNCTION_NOT` | 3 | 한 방향 판정이 반대 방향도 막게 되어 겹친 거울 행 | 0 |
 
 ## 지우지 않은 것
 
