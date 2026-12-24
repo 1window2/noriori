@@ -463,9 +463,11 @@ SoloLine soloLine(
   final shinkansen = data.shinkansenLines;
   final hubWeights = <String, int>{};
   for (final node in openNodes) {
+    // [NetRoute.closed]는 폐선이 아니라 고리 계통이라는 뜻이다. 현행은 끝나지 않은 정차 행으로 본다
     final lines = {
-      for (final r in network.routesAtStation(node))
-        if (!network.routes[r]!.closed) network.routes[r]!.lineId,
+      for (final n in network.stationNodes(node))
+        for (final r in network.routesAt(n))
+          if (network.stops(r).any((stop) => stop.node == n && stop.isStop && !stop.period.ended)) network.routes[r]!.lineId,
     };
     var weight = 0;
     for (final line in lines) {

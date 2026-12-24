@@ -70,6 +70,15 @@ void main() {
     }
   }, skip: skip);
 
+  test('단독 보기의 주요 역 가중치는 지금 서는 노선만 세고, 고리 계통도 노선이다', () {
+    Map<String, int> weights(String line) =>
+        soloLine(network, lineDiagram(network, line, hits: const {}, today: today), hits: const {}).hubWeights;
+    // 黒松内에서 갈라지던 寿都鉄道는 없어졌다
+    expect(weights('l_hakodate_main_line').containsKey('n_kuromatsunai'), isFalse);
+    // 蔵前는 浅草線과 大江戸線(고리 계통)이다
+    expect(weights('l_asakusa_line')['n_kuramae'], 2);
+  }, skip: skip);
+
   test('옛 선형의 km는 본선의 붙는 역 km에 맞춘다. 본선과 밖으로·너머로 뻗는 지선은 그대로다 (10-2회차 D2)', () {
     final senseki = lineDiagram(network, 'l_senseki_line', hits: const {}, today: today);
     // 仙台(地下)–仙台(旧): 계통 0.0–0.4 → 본선 仙台(旧) 0.9에 붙는다

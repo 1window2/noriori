@@ -21,6 +21,8 @@ final class NetRoute {
   final String role;
   final String fromNode;
   final String toNode;
+
+  /// 고리로 닫힌 계통(大江戸線, ポートアイランド線)이다. 폐선이라는 뜻이 아니다.
   final bool closed;
 }
 
