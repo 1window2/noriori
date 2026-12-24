@@ -1,4 +1,3 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
 import 'journey_boundary.dart';
@@ -213,11 +212,12 @@ List<LegMark> legMarks(
     for (var i = 0; i < legs.length; i++)
       [
         for (final s in covers[i])
-          if (sameNamed.exact[s] != legs[i].lineId &&
-              !_repeatsLine(network, journey, sameNamed, rows, s, i, _reachOf(network, journey, joins, cover, s, i, picks), at) &&
-              (_boards(network, journey, cover, s, _reachOf(network, journey, joins, cover, s, i, picks), alightAt).isNotEmpty ||
-                  _boards(network, journey, cover, s, (i, i), alightAt).isNotEmpty))
-            s,
+          if (sameNamed.exact[s] != legs[i].lineId)
+            if (_reachOf(network, journey, joins, cover, s, i, picks)
+                case final reach
+                when !_repeatsLine(network, journey, sameNamed, rows, s, i, reach, at) &&
+                    _fit(network, journey, cover, s, i, reach, alightAt) != null)
+              s,
       ]..sort(),
   ];
   // 고른 계통: 그 계통이 그 구간을 덮고, 그 구간이 든 고른 묶음의 두 끝에 설 때만 산다(판이 바뀌어 없어진 계통은 고르지 않은 것)
@@ -594,29 +594,15 @@ ServicePick pickLegService(
 /// 계통 [service]를 구간 [leg]에서 고르면 이웃으로 묶일 범위(양 끝 포함).
 (int, int) _reach(Network network, Journey journey, List<BoundaryCall> calls, _Cover cover, String service, int leg,
     List<String?> picks, List<bool> alighted, Set<int> touched) {
-  final legs = journey.legs;
   bool joins(int b) =>
       b < calls.length &&
       calls[b].joinable &&
       !(touched.contains(b) && b < alighted.length && alighted[b]);
-  bool free(int i) => i >= picks.length || picks[i] == null || i == leg;
-  // 한 판이 묶음의 구간을 모두 덮는 동안만 넓힌다
-  bool covered(int from, int to) => cover.editions(service).any((edition) => [
-        for (var i = from; i <= to; i++) i,
-      ].every((i) => cover.coveredBy(edition, legs[i].routeId, _edgesOf(network, journey, i))));
-  var lo = leg;
-  var hi = leg;
-  while (lo > 0 && joins(lo - 1) && free(lo - 1) && covered(lo - 1, hi)) {
-    lo--;
-  }
-  while (hi + 1 < legs.length && joins(hi) && free(hi + 1) && covered(lo, hi + 1)) {
-    hi++;
-  }
-  return (lo, hi);
+  return _reachOf(network, journey, joins, cover, service, leg, picks);
 }
 
-/// [legMarks]가 구간 [leg]의 고를 거리를 셀 때의 묶일 범위. 사용자가 직접 켠 경계를 모르므로 이음([BoundaryCall.joinable]) 전부를 넘는다
-/// ([serviceOptions]는 [_reach]로 사용자가 켠 경계에서 멈춘다).
+/// [joins]가 참인 경계만 넘을 때 묶일 범위. [serviceOptions]는 [_reach]로 사용자가 켠 경계에서 멈추고, [legMarks]는 사용자가 직접 켠 경계를
+/// 모르므로 이음([BoundaryCall.joinable]) 전부를 넘는다.
 (int, int) _reachOf(
     Network network, Journey journey, bool Function(int b) joins, _Cover cover, String service, int leg, List<String?> picks) {
   final legs = journey.legs;
@@ -753,15 +739,10 @@ final class _Cover {
 
   /// 판의 경로가 지금 꼴이 된 날: 지금 지나는 칸 가운데 가장 늦게 열린 칸의 첫날(범위면 가장 늦은 날). 운휴는 선로의 변화로 보지 않는다.
   String settledFrom(NetServiceEdition edition) => _settled[edition] ??= () {
-        final resolver = RouteResolver(network);
-        final last = DateSpan.parse(edition.period.ended ? dayBefore(edition.period.toHi) : '9999-12-30');
+        final last = ServiceSplitter.lastDay(edition);
         var out = NetPeriod.minDate;
         for (final part in edition.parts) {
-          final loop = network.routes[part.routeId]?.closed == true && part.from == part.to ? seqUp : null;
-          var edges = resolver.expand(part.routeId, part.from, part.to, date: last, direction: loop).edges;
-          // 그날 쉬는 구간이 있으면 날짜 없이 편다
-          if (edges.isEmpty) edges = resolver.expand(part.routeId, part.from, part.to, direction: loop).edges;
-          for (final edge in edges) {
+          for (final edge in _splitter.expandPart(part, last, edition).edges) {
             NetPeriod? open;
             for (final life in network.livesOf(edge)) {
               if (open == null || !follows(open, life.period).possible) out = later(out, life.period.fromHi);

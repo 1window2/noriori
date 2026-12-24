@@ -131,7 +131,7 @@ void main() {
     expect(splitter.edition(service, DateSpan.parse('1958-01-01')), same(service.editions.first));
     expect(splitter.edition(service, DateSpan.parse('1963-01-01')), same(service.editions.last));
     expect(splitter.possible(service, DateSpan.parse('1963-01-01')), hasLength(2));
-    expect(splitter.usable(service, DateSpan.parse('1949-01-01')), isFalse);
+    expect(splitter.edition(service, DateSpan.parse('1949-01-01')), isNull);
   });
 
   group('「운행 시기 불확실」을 적는 날', () {

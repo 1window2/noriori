@@ -53,9 +53,6 @@ final class ServiceSplitter {
   final Network network;
   final RouteResolver _resolver;
 
-  /// 그날 없는 운행 계통은 고르지 못한다.
-  bool usable(NetService service, DateSpan? date) => edition(service, date) != null;
-
   /// 그날의 판. 그날이 확실한 판이 먼저이고, 없으면 그날일 수 있는(범위 날짜에 걸친) 판 중 가장 늦은 판이다. 날짜를 모르면 마지막(지금)
   /// 판이고, 그날 판이 없으면 null이다. 확실한지는 [possible]의 기간을 [surelyCovered]로 묻는다. 사람이 계통을 직접 골랐을 때만 확실하지 않은 판을 쓴다.
   NetServiceEdition? edition(NetService service, DateSpan? date) {
@@ -93,10 +90,11 @@ final class ServiceSplitter {
       final whole = _resolver.expand(part.routeId, part.from, part.to, direction: _laps(part));
       if (whole.nodes.isNotEmpty) return whole;
     }
-    return _resolver.expand(part.routeId, part.from, part.to, date: _lastDay(edition), direction: _laps(part));
+    return _resolver.expand(part.routeId, part.from, part.to, date: lastDay(edition), direction: _laps(part));
   }
 
-  static DateSpan _lastDay(NetServiceEdition edition) {
+  /// 판의 마지막 날. 끝나지 않은 판은 지금 선형을 고를 가장 늦은 날이다.
+  static DateSpan lastDay(NetServiceEdition edition) {
     if (!edition.period.ended) return DateSpan.parse('9999-12-30');
     return DateSpan.parse(dayBefore(edition.period.toHi));
   }

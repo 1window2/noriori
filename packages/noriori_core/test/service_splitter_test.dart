@@ -125,7 +125,7 @@ void main() {
 
     test('어느 판에도 없는 날짜는 고르지 못하고 화면은 마지막 판을 그린다', () {
       expect(splitter.edition(service, day('1980-01-01')), isNull);
-      expect(splitter.usable(service, day('1980-01-01')), isFalse);
+      expect(splitter.edition(service, day('1980-01-01')), isNull);
       expect(splitter.openOn(service, day('1980-01-01')), isEmpty);
       expect(splitter.layout(service, day('1980-01-01')), same(service.editions.last));
     });

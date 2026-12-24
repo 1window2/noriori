@@ -101,7 +101,7 @@ void main() {
         serviceOptions(network, on(date), const [], leg: 0, alighted: const []).firstWhere((o) => o.serviceId == 's_toden_1');
     expect(option('1967-12-09').maybe, isFalse);
     expect(option('1960-05-01').maybe, isTrue);
-    expect(ServiceSplitter(network).usable(service('s_toden_1'), DateSpan.parse('1967-12-10')), isFalse);
+    expect(ServiceSplitter(network).edition(service('s_toden_1'), DateSpan.parse('1967-12-10')), isNull);
   }, skip: skip);
 
   test('전수: 확실하지 않은 날에는 어느 판도 저절로 이름 붙거나 배지로 나오지 않는다', () {

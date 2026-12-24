@@ -80,9 +80,6 @@ final class BoundaryCall {
     return true;
   }
 
-  /// 같은 판정에 이음매만 붙인다.
-  BoundaryCall withSeam(SeamInfo? seam) => seam == this.seam ? this : BoundaryCall(kind, seam: seam, viaChange: viaChange, service: _service);
-
   @override
   bool operator ==(Object other) =>
       other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.byService == byService;

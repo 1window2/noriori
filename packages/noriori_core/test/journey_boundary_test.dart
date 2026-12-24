@@ -118,7 +118,7 @@ void main() {
           linksA: [_link(1, 'continue', 'l2', side: 'down', next: 'q')], linksB: const [], day: day, seam: seam);
       expect([through.toggle, through.through, through.defaultAlighted], [true, true, false]);
       expect(through.seam, seam);
-      expect(through, isNot(through.withSeam(null)), reason: '이음매도 같음에 든다');
+      expect(through, isNot(BoundaryCall(through.kind, viaChange: through.viaChange, service: through.byService)), reason: '이음매도 같음에 든다');
       final early = judgeBoundaryEarly(_network(), _leg('l1', 'r1', 'a', 'x'), _leg('l2', 'r2', 'x', 'r'), day: day, seam: seam);
       expect(early?.seam, early == null ? null : seam);
       // 환승 고정(X)·통과(P)는 이음매가 있어도 자동이다
