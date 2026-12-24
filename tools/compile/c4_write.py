@@ -628,7 +628,7 @@ t('route_edge',['route_id','seq','edge_id'],[(rid,i,e['id']) for rid,S in route_
 EST={(x['route'],SPLIT.get((routes.get(x['route'],{}).get('line'),x['node']),x['node'])) for x in load('stops')}
 # 칸에 끼운 분기점(edge_insert)의 km는 선형 투영 비율이라 추정이다
 EST|={(s_['route_id'],s_['node_id']) for s_ in stops if s_['node_id'] in EI_EST}
-# 근거 조사로 km를 확정한 역은 추정 표시를 뗀다. 그 km에 맞춘 구간 길이는 source_patch/km/research_r5.yaml (tools/dev/apply_km_research.py)
+# 근거 조사로 km를 확정한 역은 추정 표시를 뗀다. 그 km에 맞춘 구간 길이는 data/source/km에 있다
 _KMC=os.path.join(ROOT,'data','overrides','km_confirmed.json')
 if ovr('km_confirmed.json') is not None:   # 추적하는 보정 파일: 없으면 여기서 멈춘다 (9회차 B2-06)
     _KMCR=json.load(open(_KMC,encoding='utf-8'));_skm=collections.defaultdict(list)

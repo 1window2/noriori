@@ -127,9 +127,9 @@ CHECKED={x['node']:(x['lon'],x['lat']) for x in _lib._rows(os.path.join(ROOT,'da
 dup=collections.Counter((x['lon'],x['lat']) for x in SRC_POS.values() if x.get('lon') is not None)
 current={n for (n,) in db.execute("SELECT DISTINCT node_id FROM route_stop WHERE is_stop=1 AND valid_to='ongoing'")}
 # 대상은 원본(data/source/geometry)에 선형이 없는 edge다. 빌드는 이 도구의 결과를 이미 담고 있을 수 있다
-SRC_GEO={g['edge'] for g in _lib._rows(os.path.join(_lib.SRC,'geometry'))+_lib._rows(os.path.join(ROOT,'data','overrides','source_patch','geometry'))}
+SRC_GEO={g['edge'] for g in _lib._rows(os.path.join(_lib.SRC,'geometry'))}
 q="""SELECT e.id,e.from_node,e.to_node,k.km FROM edge e JOIN edge_km k ON k.edge_id=e.id ORDER BY e.id"""
-# 사람이 좌표를 고친 역에 닿는 원본 선형은 끝이 옛 좌표에 남아 선이 끊긴다. 끝이 80m 넘게 떨어지면 다시 찾는다 (source_patch로 바꿈)
+# 사람이 좌표를 고친 역에 닿는 원본 선형은 끝이 옛 좌표에 남아 선이 끊긴다. 끝이 80m 넘게 떨어지면 다시 찾는다 (후보로 적고 사람이 data/source/geometry에 옮긴다)
 _G={g['edge']:g['coords'] for g in _lib._rows(os.path.join(_lib.SRC,'geometry')) if g.get('source')!='osm'}
 REFIT=set()
 for e_,a_,b_ in db.execute("SELECT id,from_node,to_node FROM edge"):
@@ -233,11 +233,12 @@ if '--write' in sys.argv:
         for r in rows:
             if r['edge'] not in REFIT:o.write('- '+json.dumps({k:r[k] for k in ('edge','source','coords','n05','how','L','km','snap')},ensure_ascii=False)+'\n')
     print('썼음',OUT,len([r for r in rows if r['edge'] not in REFIT]))
-    RF=os.path.join(ROOT,'data','overrides','source_patch','geometry','n05_refit.yaml')
+    RF=os.path.join(ROOT,'data','candidates','n05_refit.yaml')   # 원본 선형을 바꾸는 행. data/source/geometry에는 사람이 보고 옮긴다
+    os.makedirs(os.path.dirname(RF),exist_ok=True)
     with open(RF,'w',encoding='utf-8') as o:
         o.write('# 사람이 좌표를 고친 옛 역(data/overrides/positions/research_29.yaml)에 닿는 원본 선형을 N05로 다시 맞춘 것. tools/dev/n05_fill.py가 씀\n')
         for r in rows:
-            if r['edge'] in REFIT:o.write('- '+json.dumps(dict(patch='replace',edge=r['edge'],source='N05-24',coords=r['coords']),ensure_ascii=False)+'\n')
+            if r['edge'] in REFIT:o.write('- '+json.dumps(dict(edge=r['edge'],source='N05-24',coords=r['coords']),ensure_ascii=False)+'\n')
     print('썼음',RF,len([r for r in rows if r['edge'] in REFIT]),'다시 맞출 대상',sorted(REFIT))
     POS=os.path.join(ROOT,'data','overrides','positions','n05_fill.yaml')
     os.makedirs(os.path.dirname(POS),exist_ok=True)

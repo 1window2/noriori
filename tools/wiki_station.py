@@ -4,6 +4,7 @@
 import sys,os,re,json,time,urllib.parse,urllib.request,urllib.error
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from common import wiki_pages
 UA={'User-Agent':'noriori-data/0.1 (personal open-source rail record app; low rate)'}
 API='https://ja.wikipedia.org/w/api.php'
 OUT=os.path.join(IMP,'wiki','station.json')
@@ -97,10 +98,8 @@ def fetch(titles,full=True):
             d=get({**q,**cont})
             if not d:break
             qq=d.get('query',{})
-            nm={x['to']:x['from'] for x in qq.get('normalized',[])}
-            rd={x['to']:x['from'] for x in qq.get('redirects',[])}
-            for p in qq.get('pages',[]):
-                t=p.get('title','');o=rd.get(t,t);o=nm.get(o,o)
+            for o,p in wiki_pages(qq,b):
+                t=p.get('title','')
                 if p.get('missing'):D[o]=dict(missing=True);continue
                 revs=p.get('revisions')
                 if not revs:continue

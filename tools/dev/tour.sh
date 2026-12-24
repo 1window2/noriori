@@ -8,19 +8,24 @@ set -euo pipefail
 device=$1 platform=$2 out=$3
 shift 3
 mkdir -p "$out"
+out=$(cd "$out" && pwd)
 cd "$(dirname "$0")/../../apps/noriori"
-flutter test "${TOUR_TEST:-integration_test/tour_test.dart}" -d "$device" "$@" 2>&1 | tee "${TOUR_LOG:-/dev/null}" | while IFS= read -r line; do
+flutter test "${TOUR_TEST:-integration_test/tour_test.dart}" -d "$device" "$@" 2>&1 | tee "${TOUR_LOG:-/dev/null}" | {
+missed=0
+while IFS= read -r line; do
   case "$line" in
     *TOUR_SHOT:*)
       name=${line##*TOUR_SHOT:}
       name=${name//[^A-Za-z0-9_]/_}
       if [ "$platform" = ios ]; then
-        xcrun simctl io "$device" screenshot --type=png "$out/$name.png" >/dev/null 2>&1 || true
+        xcrun simctl io "$device" screenshot --type=png "$out/$name.png" >/dev/null 2>&1 || rm -f "$out/$name.png"
       else
-        adb -s "$device" exec-out screencap -p > "$out/$name.png" 2>/dev/null || true
+        adb -s "$device" exec-out screencap -p > "$out/$name.png" 2>/dev/null || rm -f "$out/$name.png"
       fi
-      echo "찍음 $name"
+      if [ -s "$out/$name.png" ]; then echo "찍음 $name"; else echo "[실패] 못 찍음 $name"; missed=1; fi
       ;;
     *"All tests passed"*|*"Some tests failed"*|*EXCEPTION*|*Error*|*SWEEP_*) echo "$line" ;;
   esac
 done
+exit "$missed"
+}

@@ -11,9 +11,12 @@ import re
 import sqlite3
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common import open_ro  # noqa: E402
+
 
 def rows(build, db, sql):
-    c = sqlite3.connect(os.path.join(build, db + '.sqlite'))
+    c = open_ro(os.path.join(build, db + '.sqlite'))
     try:
         return set(c.execute(sql).fetchall())
     finally:
@@ -55,12 +58,18 @@ def main():
     if '--show' in sys.argv:
         args.remove(str(show))
     old, new = args[0], args[1]
+    # 길을 잘못 적으면 견줄 것이 없어 「변화 0」으로 보인다
+    gone = [p for b in (old, new) for p in (os.path.join(b, 'master.sqlite'), os.path.join(b, 'names.sqlite')) if not os.path.isfile(p)]
+    if gone:
+        sys.exit(f'빌드 결과가 없습니다: {gone}')
     total = 0
+    skipped = []
     for label, db, sql in TABLES:
         try:
             a, b = rows(old, db, sql), rows(new, db, sql)
         except sqlite3.OperationalError as e:
             print(f'{label}: 건너뜀 ({e})')
+            skipped.append(label)
             continue
         gone, added = sorted(a - b, key=str), sorted(b - a, key=str)
         total += len(gone) + len(added)
@@ -84,7 +93,7 @@ def main():
         for k, v in sorted(changed.items()):
             total += len(v)
             print(f'화면 {k}: 바뀐 계통 {len(v)}', v[:show])
-    print(f'합계 변화 {total}')
+    print(f'합계 변화 {total}' + (f', 견주지 못한 표 {len(skipped)}: {skipped}' if skipped else ''))
 
 
 if __name__ == '__main__':

@@ -5,7 +5,6 @@
 import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob,bisect
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-seed_guard('gen_geometry.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 Z=os.path.join(IMP,'n02')
 
 def read_shp(z,shp,dbf,enc):
@@ -631,8 +630,11 @@ def onpath(o,p,cum):
         dd=111.0*math.hypot(ax+t*ex,ay+t*ey)
         if dd<best[0]:best=(dd,cum[i_]+t*(cum[i_+1]-cum[i_]))
     return best
+# tools/dev/n05_closed.py와 geo_qa.py가 이 파일의 앞부분(찾기 함수)을 그대로 실행해 쓴다. 자르는 표식은 아래 「rows={};…」 줄과 「# 1. 믿을 수 없는」 줄이고,
+# 두 도구는 data/source를 쓰지 않으므로 동결 확인은 그 뒤에 둔다
 rows={};meta={};st=collections.Counter()
 # 1. 믿을 수 없는 노드가 낀 구간은 양쪽의 믿을 수 있는 노드 사이를 한 번에 찾아 km 비율로 자른다
+seed_guard('gen_geometry.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 done_chain=set();CHAINFAIL=[]
 # 역 이전 옛 자리가 두 노선에 걸치면(調布·古市·小倉) 노선마다 따로 자른다(8회차 2026-12-02)
 _MVO={mv['old'] for mv in MOVED}

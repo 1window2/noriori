@@ -132,6 +132,9 @@ def fuzzy_date(text,y=None,mo=None,d=None):
     月日不明 = 그 해, 날짜가 없거나 해까지 모른다는 글(時期不詳·年月日不明) = None. 꼬리말이 없으면 적힌 날짜 그대로다"""
     text=text or '';norm=unicodedata.normalize('NFKC',text)
     if y is None:
+        # 「1970年代」는 그 10년 어느 해다. 1970년으로 읽지 않는다
+        m=re.search(r'(\d{3})0年代',norm)
+        if m:return m.group(1)+'X-XX-XX'
         m=_FZD.search(norm)
         if not m:return None
         y,mo,d=m.groups()

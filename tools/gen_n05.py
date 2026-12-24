@@ -93,7 +93,9 @@ def groups():
     out=[]
     for ix in G.values():
         recs=[R[i] for i in ix]
-        ends=[r['ye'] for r in recs if r['ye'] and r['ye']<9999]
+        # 끝 해의 999는 「끝 해를 모름」이다. 끝 해를 하나도 모르는 묶음은 언제 닫혔는지 정할 수 없어 알리기만 한다
+        ends=[r['ye'] for r in recs if r['ye'] and 999<r['ye']<9999]
+        if not ends and any(r['ye']==999 for r in recs):print('N05 끝 해를 모르는 노선(손 대조 필요)',sorted({(r['line'],r['op']) for r in recs}))
         if not ends or max(ends)+1<1950:continue
         alive=any(r['ye'] and r['ye']>=9999 for r in recs)
         names=sorted({(r['line'],r['op']) for r in recs})
@@ -545,7 +547,7 @@ def estimate_km(f,x):
     # 위키 표기와 N05 점 이름이 다른 역 (n05_stop: 위키 이름 -> N05 이름)
     al=f.get('n05_stop') or {};sk=lambda a:sn(al.get(a,a))
     segs=[];pts={}
-    for line,op in {tuple(n) for n in x['names']}:
+    for line,op in x['names']:
         sg,sp=ov.load(line,op);segs+=sg
         for nm,pt in sp.items():pts.setdefault(sn(nm),pt)
     for i,(a,k) in enumerate(st if segs else []):

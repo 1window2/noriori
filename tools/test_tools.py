@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 # 파이프라인 도구가 함께 쓰는 함수의 시험. 자료를 읽고 고치는 함수가 틀린 입력을 말없이 지나치지 않는지 지어낸 자료로 본다
 #   python3 -I tools/test_tools.py
-import os,sys,tempfile,unittest
+import json,os,shutil,subprocess,sys,tempfile,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import lib
+import common,lib,rules
 class Rows(unittest.TestCase):
     """lib._rows: data/source의 행 읽기"""
     def read(self,text):
@@ -24,4 +24,32 @@ class PairEdges(unittest.TestCase):
     def test_plain(self):self.assertEqual(self.ids('n_a|n_b'),('n_a|n_b',['e1','e2']))
     def test_split_id_takes_only_the_moved_line(self):self.assertEqual(self.ids('n_new|n_b'),('n_a|n_b',['e2']))
     def test_unknown(self):self.assertEqual(self.ids('n_a|n_c'),('n_a|n_c',[]))
+class FuzzyDate(unittest.TestCase):
+    """rules.fuzzy_date: 모호한 날짜 머리말"""
+    def test_decade_is_not_its_first_year(self):
+        self.assertEqual(rules.fuzzy_date('1970年代'),'197X-XX-XX');self.assertEqual(rules.fuzzy_date('1970年'),'1970-XX-XX')
+class WikiPages(unittest.TestCase):
+    """common.wiki_pages: 넘겨주기와 그 대상을 한 묶음에 물은 답"""
+    def test_title_and_its_redirect_in_one_batch(self):
+        q={'normalized':[{'from':'a駅 ','to':'a駅'}],'redirects':[{'from':'옛駅','to':'지금駅'},{'from':'더 옛駅','to':'지금駅'}],'pages':[{'title':'지금駅','n':1},{'title':'a駅','n':2}]}
+        got={t:p['n'] for t,p in common.wiki_pages(q,['지금駅','옛駅','더 옛駅','a駅 ','없음駅'])}
+        self.assertEqual(got,{'지금駅':1,'옛駅':1,'더 옛駅':1,'a駅 ':2})
+    def test_redirect_loop_ends(self):
+        self.assertEqual(common.wiki_pages({'redirects':[{'from':'a','to':'b'},{'from':'b','to':'a'}]},['a']),[])
+class RemapEdges(unittest.TestCase):
+    """remap_edges.py: 둘로 나눈 새 번호가 다른 칸의 옛 번호와 같아도 한 번만 옮긴다"""
+    def test_split_number_is_not_remapped_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            def put(f,x):
+                p=os.path.join(d,f);os.makedirs(os.path.dirname(p),exist_ok=True)
+                with open(p,'w',encoding='utf-8') as o:o.write(x if isinstance(x,str) else json.dumps(x,ensure_ascii=False))
+            ov='data/overrides/'
+            shutil.copytree(lib.ROOT+'/tools',d+'/tools',ignore=lambda p,n:[x for x in n if not x.endswith('.py')])
+            with open(os.path.join(lib.ROOT,'data','sources.json'),encoding='utf-8') as f:put('data/sources.json',f.read())
+            put(ov+'as_of.json',{'as_of':'2026-01-01','edition':'t'});put(ov+'hand_tables.json',{'tables':{}});put(ov+'edge_insert.json',{'rows':[]})
+            put('data/source/provenance/hand_rows.json',{'rows':[]})
+            put(ov+'km.json',{'list':['e_000100','e_000101']});put(ov+'edge_keys.json',{'e_000100':'l_x|n_a|n_c','e_000101':'l_x|n_c|n_d'})
+            put('data/source/edges/a.yaml',''.join('- '+json.dumps(dict(id=i,seed_line='l_x',a=a,b=b))+'\n' for i,a,b in(('e_000101','n_a','n_b'),('e_000102','n_b','n_c'),('e_000103','n_c','n_d'))))
+            subprocess.run([sys.executable,'-I',os.path.join(d,'tools','remap_edges.py')],check=True,stdout=subprocess.PIPE,env=dict(os.environ,NORIORI_SEED_FORCE='1'))
+            with open(os.path.join(d,ov,'km.json'),encoding='utf-8') as f:self.assertEqual(json.load(f)['list'],['e_000101','e_000102','e_000103'])
 if __name__=='__main__':unittest.main(verbosity=0)

@@ -43,7 +43,7 @@ for e,t,l,f,u,src in N.execute("select entity_id,text,line_id,valid_from,valid_t
     if src=='n05':continue
     names[e].append((t,l,f,u))
     by_name[norm(re.sub(r'（[^）]*）$','',t))].add(e)
-line_ja={e:t for e,t in N.execute("select entity_id,text from name where entity_type='line' and lang='ja' and valid_from is null and line_id is null")}
+line_ja={e:t for e,t in N.execute("select entity_id,text from name where entity_type='line' and lang='ja' and valid_from is null and valid_to is null and line_id is null")}
 node_lines=collections.defaultdict(set)
 for n,l in M.execute('select distinct rs.node_id,r.line_id from route_stop rs join route r on r.id=rs.route_id where rs.is_stop=1'):node_lines[n].add(l)
 moved_old={o for (o,) in M.execute('select old_node from node_move')}|{n for (n,) in M.execute('select new_node from node_move')}
@@ -70,7 +70,7 @@ def match(recs):
     cand=[(min(km(pos[n],r['pt']) for r in recs),n) for w in want for n in by_name.get(w,()) if n in pos and n in pub]
     cand=sorted({c for c in cand if c[0]<=1.0})
     if not cand:return None,'none'
-    fit=[c for c in cand if any(lname(line_ja.get(l,''))==x or x in lname(line_ja.get(l,'')) for l in node_lines[c[1]] for x in lines)]
+    fit=[c for c in cand if any(x and x in lname(line_ja.get(l,'')) for l in node_lines[c[1]] for x in lines)]
     pick=(fit or cand)
     q='line' if fit else 'name'
     if len(pick)>1 and pick[1][0]-pick[0][0]<0.05:q+='_close'

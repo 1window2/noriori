@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # 읽기가 없는 역·노선·회사의 읽기를 일본어 위키백과 첫 문장에서 가져온다. 20건씩 묶어 저속 조회
 import sys,re,json,time,os,urllib.parse,urllib.request,urllib.error
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from common import wiki_pages
 IN,OUT=sys.argv[1:3]
 UA={'User-Agent':'noriori-data/0.1 (personal open-source rail record app; low rate)'}
 API='https://ja.wikipedia.org/w/api.php?format=json&formatversion=2&action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&exlimit=20&titles='
@@ -23,14 +25,9 @@ for i in range(0,len(L),20):
     b=L[i:i+20]
     d=get(API+urllib.parse.quote('|'.join(b)))
     if not d:continue
-    q=d['query'];nm={}
-    for x in q.get('normalized',[]):nm[x['to']]=x['from']
-    rd={}
-    for x in q.get('redirects',[]):rd[x['to']]=x['from']
-    for p in q['pages']:
+    for o,p in wiki_pages(d['query'],b):
         t=p.get('title','');s=p.get('extract') or ''
         if not s:continue
-        o=rd.get(t,t);o=nm.get(o,o)
         k=titles.get(o)
         if k is None or k in done:continue
         m=RX.search(s[:200])

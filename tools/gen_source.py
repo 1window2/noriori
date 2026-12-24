@@ -700,6 +700,9 @@ for p in parts:
     if p.family!='jr' and oid(p.c) not in ops and p.c!='x':
         ops[oid(p.c)]=dict(id=oid(p.c),name_ja=p.cn,category=N05CAT.get(p.cn) or category(p.c));OPSRC[oid(p.c)]=p.s['op']
 PREF_JR={1:1,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:2,11:2,12:2,13:2,14:2,15:2,16:4,17:4,18:4,19:2,20:2,21:3,22:3,23:3,24:3,25:4,26:4,27:4,28:4,29:4,30:4,31:4,32:4,33:4,34:4,35:4,36:5,37:5,38:5,39:5,40:6,41:6,42:6,43:6,44:6,45:6,46:6,47:6}
+def _most(c):
+    """가장 많은 것. 수가 같으면 열쇠가 앞선 것(집합을 도는 순서에 기대지 않는다)"""
+    return min(c.items(),key=lambda t:(-t[1],t[0]))[0]
 def jr_of(p):
     if p.g=='jr':return JRCO[int(p.c)]
     if p.g=='jrx':return JRCO[jrx_co(p)]
@@ -710,14 +713,14 @@ def jr_of(p):
                 if x in('1','2','3','4','5','6'):c[int(x)]+=1
             if not o.sd['comp']&{'1','2','3','4','5','6'} and o.sd['prefecture'].isdigit():
                 c[PREF_JR.get(int(o.sd['prefecture']),2)]+=.5
-    return JRCO[c.most_common(1)[0][0]] if c else 'o_jr_east'
+    return JRCO[_most(c)] if c else 'o_jr_east'
 def jrx_co(p):
     c=collections.Counter()
     for o in p.st:
         if o.sd:
             for x in o.sd['comp']:
                 if x in('1','2','3','4','5','6'):c[int(x)]+=1
-    return c.most_common(1)[0][0] if c else 2
+    return _most(c) if c else 2
 kana_line={}
 for l in SL:
     if l['name_kana'] not in('','NULL'):
@@ -1805,7 +1808,7 @@ RNH=ovr('renames_hand.json')
 RN05={k:[r[:3] for r in v] for k,v in ovr('renames_n05.json').items()}
 OLDFIX=ovr('old_names_fix.json')
 OLDNAMES=OLDNAMES0
-# 일본어 위키에 적힌 옛 역 이름의 읽기 (tools/old_name_kana.py). 한국어·영어 옛 이름을 이 읽기로 만든다
+# 일본어 위키에 적힌 옛 역 이름의 읽기 (data/overrides/old_names_kana.json). 한국어·영어 옛 이름을 이 읽기로 만든다
 OLDKANA=OLDKANA0
 # N05 손 대조 표(n05_fix.json)의 개칭 행 {name, kana, now}에 적힌 옛 이름 읽기. 위키 역 표에서 옮긴 읽기라 같은 표의 역 읽기(auto:n05_line)와 같은 근거다.
 # 옛 이름 행에 넘기지 않아 山王筋(→山王) 등 9곳이 읽기 없이 남았다 (5회차 신뢰도 전수 R1 2026-11-24). 같은 (옛 이름, 지금 이름)에 읽기가 갈리면 쓰지 않는다
@@ -1902,9 +1905,8 @@ for x_,n_ in nodes.items():
 _SSE=collections.defaultdict(list)
 for st_ in ovr('stop_status.json'):
     if st_.get('to') and re.match(r'^\d{4}-\d\d-\d\d$',st_['to']):_SSE[st_['node']].append(st_['to'])
-# 손 사건(시드 동결 때 data/source/events/zz_hand.yaml로 흡수한 옛 events_fix.json)의 이관으로 생기는 노선(弘南 黒石線)과 불통 기간 표의 노선도 노선 칸에 쓸 수 있다
-_EFP=[os.path.join(ROOT,'data','source','events','zz_hand.yaml'),os.path.join(ROOT,'data','overrides','suspended.json')]
-EF_LINES={l_ for f_ in _EFP if os.path.exists(f_) for l_ in re.findall(r'"line": "(l_[a-z0-9_]+)"',open(f_,encoding='utf-8').read())}
+# 생성기가 내지 않고 사람이 data/source에 더한 노선(弘南 黒石線)도 노선 칸에 쓸 수 있다. 다시 만들 때 지워지는 data/source가 아니라 ID 잠금에서 읽는다
+with open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8') as f_:EF_LINES=set(json.load(f_)['ids']['line'])
 rn_stat=collections.Counter()
 # 노드별로 사람이 읽기를 확인한 옛 이름 표기(old_names_kana·old_names의 「노드|이름」 열쇠)
 _OLDK_BY_NODE=collections.defaultdict(list)
@@ -2486,7 +2488,13 @@ if _svbad:raise SystemExit(f'운행 계통 정의 오류(노선 이름): {_svbad
 import lib as _libw
 SEED_OUT=None if SEED_FORCE else os.path.join(CAND,'seed')
 if SEED_OUT:SRC=_libw.SRC=SEED_OUT
-if os.path.isdir(SRC):shutil.rmtree(SRC)
+# 생성기가 쓰지 않는 폴더(출처 기록·ID 이력·색 원자료)는 다시 만들 수 없으므로 두고 나머지만 비운다
+KEEP={'provenance','redirects','colors'}
+for x_ in sorted(os.listdir(SRC)) if os.path.isdir(SRC) else ():
+    p_=os.path.join(SRC,x_)
+    if x_ in KEEP:continue
+    if os.path.isdir(p_):shutil.rmtree(p_)
+    else:os.remove(p_)
 fam=lambda x:'jr' if x=='jr' else 'private'
 dump('operators/operators.yaml',[{k:v for k,v in o.items()} for o in ops.values()],'사업자')
 for f in('jr','private'):

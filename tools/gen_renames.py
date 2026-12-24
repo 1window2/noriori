@@ -11,7 +11,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import fuzzy_date,FUZZY_TAIL,FUZZY_WORD,date_key
 W=json.load(open(os.path.join(IMP,'wiki','station.json'),encoding='utf-8'))
-D=r'(\d{4})年(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?'
+D=r'(\d{4})年(?!代)(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?'
 # 仮乗降場·臨時駅의 「仮」「臨時」는 이름이 아니라 표식이다(旭野仮乗降場 → 旭野). 이름에 남기면 표식을 다시 붙여 「旭野仮仮乗降場」이 된다 (2회차 종합 K14·K26)
 SUF=r'(?:仮乗降場|臨時乗降場|仮停車場|臨時停車場|臨時駅|仮駅|駅|停留場|電停|停留所|乗降場)'
 # 가운뎃점은 이름 안에서만 받는다(愛・地球博記念公園, 逗子・葉山). 이름 첫 글자로는 받지 않아 「A・B駅間」의 나열을 이름으로 읽지 않는다
