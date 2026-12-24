@@ -11,6 +11,7 @@ import '../../../app/widgets/text_rules.dart';
 import 'manual_match_screen.dart';
 import 'merge_preview_dialog.dart';
 
+import '../../../app/log.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
@@ -109,12 +110,17 @@ class _Merged extends ConsumerWidget {
   Future<void> _undo(BuildContext context, WidgetRef ref, SnapshotEntry entry) async {
     final messenger = ScaffoldMessenger.of(context);
     final unreadable = context.t.data.fileUnreadable;
-    final offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
+    MergeOffer? offer;
+    try {
+      offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
+    } on Object catch (error) {
+      logFailure('스냅샷 읽기 실패', error);
+    }
     if (offer == null) {
       showNotice(messenger, unreadable);
       return;
     }
-    if (!context.mounted || !await confirmMerge(context, offer)) return;
+    if (!context.mounted || !await confirmMerge(context, offer) || !context.mounted) return;
     await ref.read(importControllerProvider.notifier).revertFull(offer);
   }
 

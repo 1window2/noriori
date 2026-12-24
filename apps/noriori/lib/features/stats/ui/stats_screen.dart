@@ -57,7 +57,7 @@ class StatsScreen extends StatelessWidget {
         ),
       ),
     );
-    if (picked != null) ref.read(_basisProvider.notifier).set(BasisYear(picked));
+    if (picked != null && context.mounted) ref.read(_basisProvider.notifier).set(BasisYear(picked));
   }
 
   // 숨은 탭(다른 탭을 보는 중, 위에 다른 화면)이면 기록이 바뀌어도 다시 구하지 않는다 (ActiveTabBuilder, 13회차)

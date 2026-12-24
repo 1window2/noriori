@@ -48,8 +48,9 @@ class _NewsGateState extends ConsumerState<NewsGate> {
       barrierDismissible: false,
       builder: (context) => _NewsDialog(data: data),
     );
+    if (!mounted) return;
     await markNewsSeen(ref);
-    ref.invalidate(unseenNewsProvider);
+    if (mounted) ref.invalidate(unseenNewsProvider);
   }
 
   @override
