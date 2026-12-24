@@ -330,7 +330,7 @@ void main() {
     );
     final state = container.read(recordSessionProvider);
     expect(state.lineId, yamanote);
-    final nodes = rig.world.network.routesOfLine(yamanote).expand(rig.world.network.picks).map((stop) => stop.node).toSet();
+    final nodes = rig.world.network.routesOfLine(yamanote).expand(rig.world.network.stops).map((stop) => stop.node).toSet();
     expect(state.rows.every((row) => nodes.contains(row.node)), isTrue);
   });
 

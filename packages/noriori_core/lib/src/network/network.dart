@@ -396,9 +396,6 @@ final class Network {
   List<RouteHop> hops(String routeId) => _routeHops[routeId] ?? const [];
   List<NetStop> stops(String routeId) => _stops[routeId] ?? const [];
 
-  /// [stops]와 같다. 앱의 시험이 이 이름으로 부른다.
-  List<NetStop> picks(String routeId) => stops(routeId);
-
   List<String> routesOfLine(String lineId) => _lineRoutes[lineId] ?? const [];
 
   /// 노선의 계통을 본선부터 늘어놓는다. 노선도와 가로 띠가 이 순서로 잇는다.
