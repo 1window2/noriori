@@ -199,4 +199,10 @@ void main() {
       expect(result.meters, 3000);
     });
   });
+
+  test('이관 전 날짜에 이어받은 노선을 열면 그날 앞 노선이 서던 역은 앞 노선으로 저장되고 고를 수 있다', () {
+    final rows = SelectorBuilder(_network).build('r_3s', DateSpan.parse('2020-01-01'));
+    final c = rows.firstWhere((row) => row.node == 'c');
+    expect((c.savedAs, c.state, c.selectable), ('jr', StopState.open, true));
+  });
 }
