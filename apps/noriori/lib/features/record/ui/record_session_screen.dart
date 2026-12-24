@@ -21,6 +21,7 @@ import 'fold_view.dart';
 import 'line_search_screen.dart';
 import 'one_way_bubble.dart';
 import 'route_label.dart';
+import 'session_body.dart';
 import 'session_date.dart';
 import 'session_lines.dart';
 import 'session_painters.dart';
@@ -240,6 +241,9 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     LimitWatch.hit('역으로 옮기기: $_revealSteps번 안에 줄 $target을 그리지 못함');
   }
 
+  /// 두 줄 머리글의 작은 단추 하나의 폭.
+  static const _stackButtons = 40.0;
+
   /// 옮기기가 다가가는 횟수의 한도. 닿으면 [LimitWatch]에 남는다.
   static const _revealSteps = 12;
 
@@ -402,6 +406,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     }
 
     final chipLabel = unsure ? '$dateChip ?' : dateChip;
+    // 예정 날짜의 칩이 제목 자리를 다 차지하면 「예정」을 뺀 날짜만 보인다. 예정은 저장 단추(「예정 저장」)도 알린다
+    final chipDay = known && raw != today ? '${dateText(context.t, raw)}${unsure ? ' ?' : ''}' : chipLabel;
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? text.titleLarge;
     // km 글은 숫자와 단위를 붙여 둔다. 회사·km 줄이 두 줄로 접힐 때 「1.7」과 「km」가 갈리던 것 (기기 순회 2026-11-27)
     final kmText = lineScore == null || !lineScore.started
@@ -413,8 +419,15 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
           ).replaceAll(' ', '\u00a0');
     // 머리글은 줄을 바꾸지 않는다. 넘치는 노선 이름·회사 줄은 흘려 보인다(MarqueeText).
     // 큰 글자에서는 오른쪽 단추 둘을 위로 올리고 그 아래에 날짜 칩을 둔다.
-    // 보통·작은 글자는 늘 한 줄이다. 칩을 머리글 아래 줄로 내리거나 제목을 두 줄로 접던 것은 없앴다 (사용자 결정 2026-12-02)
+    // 보통·작은 글자는 한 줄이다. 칩을 머리글 아래 줄로 내리거나 제목을 두 줄로 접던 것은 없앴다 (사용자 결정 2026-12-02).
+    // 폭 320처럼 좁아 칩 곁의 제목을 읽을 수 없을 때만 큰 글자와 같은 두 줄 머리글이다
     final big = scaler.scale(1) > 1.0;
+    final minTitle = SessionDateChip.minTitle(context);
+    // 뒤로 단추를 뺀 머리글 폭. 가로 화면의 노치 여백은 머리글이 스스로 비운다
+    final headRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight;
+    double besideRow(String label) => headRoom - 8 - SessionDateChip.widthOf(context, label) - kMinInteractiveDimension * 2 - 4;
+    double besideStack(String label) => headRoom - 8 - 4 - math.max(SessionDateChip.widthOf(context, label), _stackButtons * 2);
+    final cramped = !big && besideRow(chipDay) < minTitle;
     final title = book.lines[shownLine] ?? '';
     // 노선 이름 칸이 빈 시기는 제목이 사업자 이름이다. 회사 줄에 같은 이름을 되풀이하지 않고 거리만 적는다 (A안 2026-12-02)
     final metaText = controller.operatorName.isEmpty || title == controller.operatorName ? kmText : t.meta(operator: controller.operatorName, km: kmText);
@@ -423,8 +436,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final metaKm = metaOperator == null ? kmText : '${t.meta(operator: '', km: '')}$kmText';
     // 머리글 제목 자리의 글은 머리글 기본 글꼴(titleTextStyle) 위에 bodySmall을 덧입힌 꼴이라 같은 꼴로 잰다. 글꼴 대체로 생기는 몇 px 차이는 여유로 둔다
     final metaStyle = titleStyle?.merge(text.bodySmall) ?? text.bodySmall;
-    // 큰 글자에서만 제목과 회사 줄을 잰다. 폭과 높이를 한 번에 재어 두 번 배치하지 않는다
-    final measured = big && query == null;
+    // 두 줄 머리글에서만 제목과 회사 줄을 잰다. 폭과 높이를 한 번에 재어 두 번 배치하지 않는다
+    final measured = (big || cramped) && query == null;
     final titleSize = measured ? sizeOf(title, titleStyle) : Size.zero;
     final metaSize = measured ? sizeOf(metaText, metaStyle) : Size.zero;
     // 큰 글자에서는 늘 두 줄 머리글이다(단추 둘 위, 날짜 칩 아래). 제목 폭에 따라 노선마다 한 줄·두 줄을 오가면 칩 자리가 화면마다 달랐다 (10-2회차 B1)
@@ -434,7 +447,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final toolbarHeight = !measured
         ? null
         : [kToolbarHeight, titleSize.height + metaSize.height + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
-    final dateChipWidget = SessionDateChip(label: chipLabel, onTap: () => _editDate(controller, raw));
+    final chipFits = (stack ? besideStack(chipLabel) : besideRow(chipLabel)) >= minTitle;
+    final dateChipWidget = SessionDateChip(label: chipLabel, shown: chipFits ? null : chipDay, onTap: () => _editDate(controller, raw));
     return PopScope(
       // 분기로 넘어왔으면 뒤로 가기는 직전 노선이다
       canPop: state.depth == 0,
@@ -527,7 +541,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             if (!stack && query == null) ...[const SizedBox(width: 8), dateChipWidget],
             if (stack)
               Padding(
-                padding: const EdgeInsets.only(right: 4),
+                padding: const EdgeInsets.only(left: 8, right: 4),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -582,8 +596,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             ],
           ],
         ),
-        body: Column(
-          children: [
+        body: SessionBody(
+          chrome: [
             const _DisplayBar(),
             // 새 기록의 기본 탑승일이 막차 기준 전날이면 한 줄로 알린다. 기록 수정은 저장된 날짜라 알리지 않는다 (DESIGN §8.0)
             if (!widget.editing) LastTrainDayNote(dateInput: raw, padding: const EdgeInsets.fromLTRB(24, 8, 24, 0)),
@@ -604,7 +618,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             if (widget.editing && state.editReselect)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                child: NoWidowText(
+                child: NoticeText(
                   context.t.editRide.reselectTo,
                   style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
                 ),
@@ -614,11 +628,17 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             else if (stuck)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                child: NoWidowText(t.nonePickable, style: text.bodySmall),
+                child: NoticeText(t.nonePickable, style: text.bodySmall),
               ),
-            Expanded(
-              // 긴 노선은 손잡이를 끌어 이동한다. 도쿄에서 오사카까지 약 9,000dp다 (DESIGN §8 역 찾기)
-              child: FoldView(
+          ],
+          // 긴 노선은 손잡이를 끌어 이동한다. 도쿄에서 오사카까지 약 9,000dp다 (DESIGN §8 역 찾기)
+          list: searching && found.isEmpty
+              // 맞는 역이 없으면 빈 목록 대신 그렇다고 적는다
+              ? Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(padding: const EdgeInsets.all(24), child: Text(context.t.search.none, style: text.bodyMedium?.copyWith(color: tokens.textMuted))),
+                )
+              : FoldView(
                 layout: layout,
                 child: Scrollbar(
                 controller: _lines,
@@ -651,9 +671,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                   },
                 ),
               ),
-              ),
-            ),
-          ],
+          ),
         ),
         // 저장 줄은 몸통이 아니라 아래 막대 자리에 둔다. 몸통에 두면 안내(SnackBar)가 그 위를 덮어 「기록하기」가 가려졌다 (기기 순회 2026-11-26).
         // 아래 막대 자리면 안내는 그 위에 뜬다
@@ -774,7 +792,7 @@ class _TempNotice extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: NoWidowText(
+            child: NoticeText(
               t.tempNotice,
               textAlign: TextAlign.center,
               style: text.bodySmall?.copyWith(color: tokens.textMuted),

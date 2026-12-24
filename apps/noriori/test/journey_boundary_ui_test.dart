@@ -21,6 +21,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 한 번에 기록의 경계 줄과 기본 탑승일 (DESIGN §6.1·§8.0, v1.1.0 설계 §3.4·§5·§12.1).
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
@@ -168,7 +170,7 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(find.text(noWidow(t.boundaryAlight)), findsOneWidget);
     expect(find.text(noWidow(t.boundaryThrough)), findsOneWidget);
-    expect(find.text(t.boundaryPassed), findsOneWidget);
+    expect(findShown(t.boundaryPassed), findsOneWidget);
     // 환승 고정(w)과 같은 역의 다른 노드(y1→y2)는 둘 다 「환승」이고, 역 하나라 이름 하나에 걷는 표시가 없다
     expect(find.text(AppLocale.ko.buildSync().transferKind.direct), findsNWidgets(2));
     expect(_title(StopTitle(_names['y1']!)), findsOneWidget);
@@ -204,7 +206,7 @@ void main() {
     final pending = Completer<(List<SelectorLink>, List<SelectorLink>)>();
     await _pump(tester, links: (key) => pending.future, settle: false);
     final t = AppLocale.ko.buildSync().journey;
-    expect(find.text(t.boundaryPassed), findsOneWidget);
+    expect(findShown(t.boundaryPassed), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(t.boundaryLoading)), findsNWidgets(3));
     expect(find.byType(Switch), findsNothing);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save)).onPressed, isNull);
@@ -220,7 +222,7 @@ void main() {
     // x·y1→y2·w 셋이 U다(도보도 연결이 없어 판정할 수 없다). 분기점은 연결 없이 통과다
     expect(find.byType(Switch), findsNWidgets(3));
     expect(find.text(noWidow(t.boundaryThrough)), findsNothing);
-    expect(find.text(t.boundaryPassed), findsOneWidget);
+    expect(findShown(t.boundaryPassed), findsOneWidget);
   });
 
   testWidgets('끈 스위치는 날짜를 바꿔 경로가 다시 나와도 같은 경계면 그대로다', (tester) async {
@@ -377,7 +379,7 @@ void main() {
     final to = tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, t.editRide.toAlighted));
     expect([from.value, from.onChanged != null], [true, true]);
     expect([to.value, to.onChanged != null], [false, false]);
-    expect(find.descendant(of: find.widgetWithText(SwitchListTile, t.editRide.toAlighted), matching: find.text(t.journey.boundaryPassed)), findsOneWidget);
+    expect(find.descendant(of: find.widgetWithText(SwitchListTile, t.editRide.toAlighted), matching: findShown(t.journey.boundaryPassed)), findsOneWidget);
     // 구간 카드의 끝 점도 통과(빈 점)다
     expect([for (final dot in tester.widgetList<EndDot>(find.byType(EndDot))) dot.filled], [true, false]);
     expect(tester.takeException(), isNull);
@@ -441,13 +443,13 @@ void main() {
 
         await open(before);
         expect(find.text(dateText(t, '2026-12-20')), findsOneWidget);
-        expect(find.text(t.session.lastTrainDay), findsOneWidget);
+        expect(findShown(t.session.lastTrainDay), findsOneWidget);
         expect(tester.takeException(), isNull);
         // 앞 화면의 상태가 남지 않게 한 번 비운다
         await tester.pumpWidget(const SizedBox.shrink());
         await open(at);
         expect(find.text(dateText(t, '2026-12-21')), findsOneWidget);
-        expect(find.text(t.session.lastTrainDay), findsNothing);
+        expect(findShown(t.session.lastTrainDay), findsNothing);
       });
     }
 
@@ -459,7 +461,7 @@ void main() {
         ),
       ));
       await tester.pump();
-      expect(find.text(AppLocale.ko.buildSync().session.lastTrainDay), findsNothing);
+      expect(findShown(AppLocale.ko.buildSync().session.lastTrainDay), findsNothing);
     });
   });
 }

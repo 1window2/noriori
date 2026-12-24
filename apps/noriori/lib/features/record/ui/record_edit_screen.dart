@@ -12,6 +12,7 @@ import '../../../app/transfer_word.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
@@ -702,7 +703,8 @@ class _FormState extends ConsumerState<_Form> {
           ],
         ),
         // 끌거나 빈 곳을 누르면 키보드를 내린다. iOS 키보드에 가린 목록 끝 삭제에 닿게 한다 (13회차 재검증)
-        body: GestureDetector(
+        // 가로 화면에서 노치 쪽 옆을 비운다
+        body: SafeArea(top: false, bottom: false, child: GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView(
@@ -816,7 +818,7 @@ class _FormState extends ConsumerState<_Form> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.fromAlighted),
                 subtitle: !ends.from
-                    ? Text(context.t.journey.boundaryPassed)
+                    ? NoticeText(context.t.journey.boundaryPassed)
                     : (walkFrom != null ? Text(transferWord(context, walkFrom)) : null),
                 value: ends.from && (_fromAlighted || walkFrom != null),
                 onChanged: ends.from && walkFrom == null ? (value) => setState(() => _fromAlighted = value) : null,
@@ -825,7 +827,7 @@ class _FormState extends ConsumerState<_Form> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
                 subtitle: !ends.to
-                    ? Text(context.t.journey.boundaryPassed)
+                    ? NoticeText(context.t.journey.boundaryPassed)
                     : (walkTo != null ? Text(transferWord(context, walkTo)) : null),
                 value: ends.to && (_toAlighted || walkTo != null),
                 onChanged: ends.to && walkTo == null ? (value) => setState(() => _toAlighted = value) : null,
@@ -836,7 +838,7 @@ class _FormState extends ConsumerState<_Form> {
                   key: const PageStorageKey('transfers'),
                   tilePadding: EdgeInsets.zero,
                   title: Text(t.transfers),
-                  subtitle: Text(t.transfersHint),
+                  subtitle: NoticeText(t.transfersHint),
                   children: [
                     for (final MapEntry(:key, :value) in stops.entries)
                       CheckboxListTile(
@@ -869,7 +871,7 @@ class _FormState extends ConsumerState<_Form> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -1117,7 +1119,7 @@ class _RouteCard extends ConsumerWidget {
         ),
         if (meta.isNotEmpty)
           ExcludeSemantics(
-            child: Text(meta, style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
+            child: NoWidowText(meta, style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
           ),
         if (unknown || changed || plannedText != null)
           Wrap(

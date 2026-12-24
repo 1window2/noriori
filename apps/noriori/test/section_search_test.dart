@@ -19,6 +19,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 노선 한 구간의 애칭(구간 찾는 말, DESIGN §2.7 「운행 계통」)으로 찾기: 법적 노선이 나오고 둘째 줄이 그 구간이며, 애칭은 어디에도 보이지 않는다.
 // 앱 팩으로 돈다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
@@ -266,7 +268,7 @@ void main() {
         addTearDown(made.dispose);
         await tester.pumpWidget(app(made, AppLocale.ko, RecordEditScreen(rideId: item.rideId.value)));
         await settle(tester);
-        expect(find.textContaining(want), findsWidgets, reason: item.rideId.value);
+        expect(findShownContaining(want), findsWidgets, reason: item.rideId.value);
         expect(find.textContaining('s_'), findsNothing);
         for (final nickname in nicknames) {
           expect(find.textContaining(nickname), findsNothing);
