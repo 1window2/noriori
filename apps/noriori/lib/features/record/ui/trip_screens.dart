@@ -128,24 +128,31 @@ class TripListView extends ConsumerWidget {
 }
 
 /// 여정 하나. 묶인 기록과 이름 바꾸기, 풀기.
-class TripDetailScreen extends ConsumerWidget {
+class TripDetailScreen extends ConsumerStatefulWidget {
   const TripDetailScreen({super.key, required this.tripId});
 
   final String tripId;
 
-  Future<void> _rename(BuildContext context, WidgetRef ref, TripSummary trip) async {
+  @override
+  ConsumerState<TripDetailScreen> createState() => _TripDetailScreenState();
+}
+
+class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
+  /// 여정을 풀거나 지우는 중이거나 끝나서 화면이 닫히는 중이다. 한 번만 돌고 한 번만 닫는다
+  bool _ending = false;
+
+  /// 마지막으로 그린 여정과 기록. 닫히는 동안 「여정 없음」이 비치지 않게 이것을 그대로 둔다
+  (TripSummary, List<RideSummary>)? _shown;
+
+  Future<void> _rename(TripSummary trip) async {
     final name = await askTripName(context, current: trip.title);
-    if (name == null || !context.mounted) return;
+    if (name == null || !mounted) return;
     final commands = ref.read(tripCommandsProvider);
     await guardWrite(ScaffoldMessenger.of(context), () => commands.rename(trip.tripId, name));
   }
 
-  Future<void> _end(
-    BuildContext context,
-    WidgetRef ref,
-    TripSummary trip, {
-    required bool withRides,
-  }) async {
+  Future<void> _end(TripSummary trip, {required bool withRides}) async {
+    if (_ending) return;
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
@@ -155,20 +162,25 @@ class TripDetailScreen extends ConsumerWidget {
     if (withRides) {
       // 보여 준 건수의 기록만 지운다. 창이 떠 있는 동안 들어온 기록은 여정에서 풀려 남는다
       final rides = await commands.ridesOf(trip.tripId);
-      if (!context.mounted) return;
+      if (!mounted) return;
       if (!await confirmDelete(context, title: t.confirmDelete.trip, lines: [
         '${trip.title} · ${t.confirmDelete.tripRides(n: rides.length)}',
         t.deleted.keep(days: restoreDays),
       ])) {
         return;
       }
-      if (!context.mounted) return;
+      if (!mounted) return;
+      _ending = true;
       ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()));
     } else {
+      _ending = true;
       ok = await guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId));
     }
-    if (!ok) return;
-    if (context.mounted) router.pop();
+    if (!ok) {
+      _ending = false;
+      return;
+    }
+    if (mounted) router.pop();
     if (change case final done?) {
       showUndoSnack(
         messenger,
@@ -180,28 +192,25 @@ class TripDetailScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.t.trip;
     final text = Theme.of(context).textTheme;
     final TripSummary trip;
+    final last = _ending ? _shown : null;
     switch (ref.watch(tripListProvider)) {
       case AsyncValue(hasValue: true, value: final trips?):
-        final found = trips.where((item) => item.tripId.value == tripId).firstOrNull;
-        if (found == null) return Scaffold(appBar: AppBar(), body: LoadError.missing(t.missing));
-        trip = found;
+        final found = trips.where((item) => item.tripId.value == widget.tripId).firstOrNull;
+        if (found == null && last == null) return Scaffold(appBar: AppBar(), body: LoadError.missing(t.missing));
+        trip = found ?? last!.$1;
       case AsyncValue(hasError: true, :final error):
         return Scaffold(appBar: AppBar(), body: LoadError(error, onRetry: () => ref.invalidate(tripListProvider)));
       default:
         return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
     }
     // 오래된 기록부터. 한 번에 기록 묶음 안은 출발 노선부터 세운다(괄호는 그리지 않는다, DESIGN §6.1)
-    final rides = orderJourneys(
-      (ref.watch(rideListProvider).value ?? const <RideSummary>[])
-          .where((ride) => ride.tripId?.value == tripId)
-          .toList()
-          .reversed
-          .toList(),
-    );
+    final list = ref.watch(rideListProvider).value ?? const <RideSummary>[];
+    final rides = last?.$2 ?? orderJourneys(list.where((ride) => ride.tripId?.value == widget.tripId).toList().reversed.toList());
+    _shown = (trip, rides);
     return Scaffold(
       appBar: AppBar(title: Text(trip.title)),
       body: ListView(
@@ -222,15 +231,15 @@ class TripDetailScreen extends ConsumerWidget {
             ),
             const Divider(height: 1),
           ],
-          ListTile(title: Text(t.rename), onTap: () => _rename(context, ref, trip)),
+          ListTile(title: Text(t.rename), onTap: () => _rename(trip)),
           ListTile(
             title: Text(t.dissolve),
             subtitle: NoticeText(t.dissolveHint),
-            onTap: () => _end(context, ref, trip, withRides: false),
+            onTap: () => _end(trip, withRides: false),
           ),
           ListTile(
             title: Text(t.delete),
-            onTap: () => _end(context, ref, trip, withRides: true),
+            onTap: () => _end(trip, withRides: true),
           ),
         ],
       ),

@@ -451,6 +451,27 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('여정 풀기를 잇달아 눌러도 화면은 하나만 닫히고 되돌리기가 듣는다. 닫히는 동안 「여정 없음」이 비치지 않는다', (tester) async {
+      await open(tester, '/list', rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
+      unawaited(router.push('/trip/t'));
+      await settle(tester);
+      final row = find.widgetWithText(ListTile, t.trip.dissolve);
+      await tester.tap(row);
+      await tester.tap(row);
+      for (var i = 0; i < 30; i++) {
+        await settle(tester, 1);
+        expect(_shown(t.trip.missing), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TripDetailScreen), findsNothing);
+      expect(find.byType(RecordListScreen), findsOneWidget, reason: '아래 화면까지 닫지 않는다');
+      expect(await gone(tester), {'t'});
+      await tester.tap(find.text(t.record.undo));
+      await settle(tester);
+      expect(await gone(tester), isEmpty);
+      await close(tester);
+    });
+
     testWidgets('기록 수정과 전체 수정의 삭제 단추', (tester) async {
       await open(tester, '/record/x', rows: [
         ride('x', 'n_shinjuku', 'n_shibuya'),
