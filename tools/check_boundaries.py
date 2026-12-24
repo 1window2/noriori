@@ -4,7 +4,7 @@
 #   기능끼리 직접 import하지 않고, 화면은 저장소를 모른다
 #   화면과 라우터는 저장소 객체를 내주는 provider도 직접 쓰지 않는다. controller가 감싼 값만 본다
 #   팩의 `node` 표는 pack_export_names.dart만 읽는다. 나머지는 `node_public`이다 (docs/research/audit10-schema-design.md §3.2)
-#   기간 판정은 core의 date/period.dart에만 둔다. 그 밖의 `compareTo`는 아래 허용 목록의 개수까지만이다 (같은 글 §2.3)
+#   기간 판정은 core의 date/period.dart에만 둔다. core와 store의 팩 읽기(CMP_DIRS)에서 그 밖의 `compareTo`는 아래 허용 목록의 개수와 꼭 같아야 한다 (같은 글 §2.3)
 #   기준일 상수(defaultFloorDate)는 시험 기본값이다. 앱 코드는 팩이 정한 값을 쓴다
 import os,re,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

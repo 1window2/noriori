@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 선형과 역 점을 rail.pmtiles로, OSM 선형과 그 선에 맞춘 역 점을 rail-osm.pmtiles로 묶고 manifest.json을 만든다. tippecanoe 필요
+# 선형과 역 점을 rail.pmtiles로, OSM 선형과 그 선에 맞춘 역 점을 rail-osm.pmtiles로 묶고, 기본 배경 base.pmtiles·글리프·앱에 넣는 master 사본(pack-master.sqlite)·manifest.json을 만든다. tippecanoe 필요
 import sys,os,json,sqlite3,subprocess,collections,math,shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *

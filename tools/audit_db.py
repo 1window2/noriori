@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-# 완성된 DB를 설계 규칙으로 다시 검사한다. compile.py의 검사를 재사용하지 않고 SQLite만 읽는다
+# 완성된 DB를 설계 규칙으로 다시 검사한다. compile.py는 부르지 않고, 두 SQLite를 보정 표·data/source·ids.lock·컴파일 보고서와 맞춰 본다.
+# 색·영어 이름·스키마처럼 규칙이 하나뿐인 셈은 컴파일과 같은 모듈(color_table·en_rules·rules·schema)을 빌린다
 # 결과: build/audit.json. 항목마다 건수와 표본
 import sqlite3,json,os,re,math,collections,datetime,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,12 +23,12 @@ def _ids(x,o):
         for y in x.values():_ids(y,o)
     elif isinstance(x,(tuple,list,set,frozenset,sqlite3.Row)):
         for y in x:_ids(y,o)
-# compile 보고서(build/report.json)에 기대는 검사가 있다(다른 노드 환승 근거·같은 노선 계통 쌍 판정·이설 겹침·K53·K67). 보고서나 로컬 생성물이 없어
+# compile 보고서(build/report.json)에 기대는 검사가 있다(다른 노드 환승 근거 K01b·같은 노선 계통 쌍 K01h·이설 겹침 K19a·K53·K67). 보고서나 로컬 생성물이 없어
 # 건너뛴 검사는 끝에서 「판정 자료 없음」 항목으로 남긴다. 추적하는 보정 파일과 DB 표는 있는지 묻지 않고 읽는다(없으면 멈춤) (9회차 R4A-08)
 NODATA=[];NOTRUN=set()   # NOTRUN: 자료가 없어 재지 못한 경고 항목의 열쇠(기준선과 견주지 않고, 다시 적을 때 앞 값을 둔다)
 _RPP=os.path.join(B,'report.json')
 if os.path.exists(_RPP):REPORT=json.load(open(_RPP,encoding='utf-8'))
-else:REPORT={};NODATA.append(('build/report.json','다른 노드 환승 근거(K19)·같은 노선 계통 쌍 판정·이설 겹침·K53·K67'));NOTRUN|={'K53a','K53b','K67'}
+else:REPORT={};NODATA.append(('build/report.json','다른 노드 환승 근거(K01b)·같은 노선 계통 쌍(K01h)·이설 겹침(K19a)·K53·K67'));NOTRUN|={'K53a','K53b','K67'}
 # 항목 열쇠는 제목 머리의 짧은 번호다(K01a·I036: 지적 번호에 같은 지적의 검사를 가르는 글자를 붙인 것, 지적 번호가 없던 기본 검사는 I). 제목 글자를 고쳐도
 # 열쇠는 그대로라 회귀 사례(cases.json의 checks)와 경고 기준선이 함께 깨지지 않는다. 번호는 audit_ext.py와도 겹치지 않게 준다:
 # 회귀 대조가 두 결과를 함께 읽고, 겹치면 거기서 멈춘다. 새 검사는 같은 지적이면 다음 글자, 아니면 새 번호를 쓴다 (10회차 R4A-12)
@@ -214,7 +215,7 @@ D={(r['basis'],r['carryover']):(r['km'],r['unit_count']) for r in m.execute("sel
 got=dict(current=calc('lineage_id',TODAY),on=calc('lineage_id'),off=calc('carryover_group'))
 rows=[]
 # 9회차 S: 단위 km = 그 단위 마지막 행(끝이 가장 늦은 행) 노선의 시대 km, 없으면 칸 km(compile 단위 규칙). 승계 끔 국철·JR 단위만이 아니라
-# 한 승계 단위 안에서 사업자 시기별로 km가 다른 칸(弘南 黒石線)도 같은 규칙이다. 검사 제목은 회귀 호환을 위해 그대로 두고 뜻을 넓힌다(시대 km가 마지막 행 규칙 밖에 있음)
+# 한 승계 단위 안에서 사업자 시기별로 km가 다른 칸(弘南 黒石線)도 같은 규칙이다. 제목보다 뜻이 넓다: 단위의 km는 그 단위 마지막 노선의 시대 km와 같아야 한다
 _ERAK={(l,e):k for e,l,k in m.execute('select edge_id,line_id,km from edge_km_era')}
 for (c,uk),v in unitkm.items():
     g,e=uk.rsplit(':',1)
@@ -2723,7 +2724,7 @@ put('K08c 같은 사업자·같은 옛 이름·100m 안 노드 둘이 다른 gro
 # ==== 9회차 L (연결·계통 생성기, K70–K79) ====
 # K70 근거 표 직통(THROUGH)의 at 노드가 그 기간 그 노선 계통의 정차역이 아님(鳥羽 志摩線 1929–1970은 n_toba_kintetsu_old, 9회차 L-9).
 # 기간은 범위 날짜를 lo/hi로 겹침 판정한다(住吉 [1913..1985]·石巻 [1990..2016] 같은 범위 시작)
-# 노드 나누기(node_split.json move_lines)로 그 노선 정차가 새 노드로 옮겨 간 곳은 새 노드로 본다(後免町 安芸線 → n_gomenmachi_aki_line. compile도 같은 대응으로 잇는다)
+# 노드 나누기(node_split.json move_lines)로 그 노선 정차가 새 노드로 옮겨 간 곳은 새 노드로 본다(後免町 安芸線 → n_gomenmachi_aki_line)
 _NSPL={(l_,x_['node']):x_['new_id'] for x_ in OVR('node_split.json') if isinstance(x_,dict) and x_.get('new_id') for l_ in x_.get('move_lines',[])}
 rows=[]
 for x in _TH:
@@ -2825,7 +2826,7 @@ for k in _XLK:
 put('K122 연결 비대칭: 이쪽은 이어짐·분기인데 상대 노선 쪽은 같은 때 환승만(확인 목록)',rows,30)
 put('K123 한쪽에만 있는 연결: 상대 노선 쪽에 같은 때 이 노선으로의 연결이 없음(확인 목록)',rows2,30,lvl='warn')
 # K124 다른 노드끼리 이어짐·분기인데 other_node를 비우고 근거 표(THROUGH·노면전차 계통표)도 없음. 상대는 그때 이 노드가 아니라 같은 group의 다른 노드에 섬.
-# 다른 노드끼리의 이어짐은 여객 직통 근거가 있을 때만 인정한다(사용자 확인 2026-11-16 鳥羽, 화물만 직통이면 환승). K55는 other_node가 있는 행만 본다
+# 다른 노드끼리의 이어짐은 여객 직통 근거가 있을 때만 인정한다(사용자 확인 2026-11-16 鳥羽, 화물만 직통이면 환승). K55는 역 묶음이 다른 노드만 본다
 rows=[]
 for k in _XLK:
     if k['kind'] not in _XTR or k['other_node'] or k['at_edge']:continue
@@ -2835,7 +2836,7 @@ for k in _XLK:
     if not mates or (k['_line'],ol_) in THP or (k['_line'],ol_) in TSP:continue
     rows.append((k['route_id'],nn(x_),k['kind'],ln(ol_),nn(mates[0]),mates[0],k['valid_from'],k['valid_to']))
 put('K124 다른 노드끼리 이어짐·분기인데 근거 표 없음(other_node 비움, 여객 직통 근거 확인 목록)',rows,40)
-# K121·K122·K124·K125는 9회차 L 생성기 고침(연결 근거 대칭·다른 노드 이어짐 여객 근거·궤간 방면 대체 등)으로 0이 되어 오류(err)로 올림. 제목은 회귀 사례가 쓰므로 그대로 둠
+# K121·K122·K124·K125는 9회차 L 생성기 고침(연결 근거 대칭·다른 노드 이어짐 여객 근거·궤간 방면 대체 등)으로 0이 되어 오류(err)로 올림. 제목의 「확인 목록」은 경고이던 때의 말이다
 # K125 같은 역 줄·같은 상대 노선의 분기 방향(side)이 기간마다 다르고 한쪽은 비어 있음(비면 아래로 그려 위·아래 두 줄이 됨). 선로가 바뀐 근거가 없으면 같은 방향이어야 한다
 rows=[]
 for (rid_,sq_,ol_),ks_ in _XROW.items():
@@ -3606,7 +3607,7 @@ put('K227 일본어 이름에는 없는 가운뎃점이 한국어 노선 이름�
 _ss219=collections.defaultdict(list)
 for r_ in m.execute('select route_id,seq,node_id,valid_from_hi,valid_to_lo,style from route_stop_select'):_ss219[r_[0],r_[1],r_[2]].append(tuple(r_)[3:])   # 확실히 겹칠 때만: 범위 날짜가 맞닿은 두 행은 겹침이 아니다
 put('K219d route_stop_select 한 행 자리에 기간이 겹치는 서로 다른 표시(확인 목록)',[(k_[0],k_[2],a_,b_) for k_,L_ in sorted(_ss219.items()) for i_,a_ in enumerate(L_) for b_ in L_[i_+1:] if a_[0]<b_[1] and b_[0]<a_[1] and a_[2]!=b_[2]],20,lvl='warn')
-# K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음 (DB-13). 적용 여부는 컴파일이 파일마다 본다(…_unused·…_unknown). 여기서는 값이 통째로 ID 꼴인 글자만 본다
+# K220 보정 파일이 가리키는 ID(보정 폴더 바로 아래 JSON의 n_·l_·r_·o_·s_)가 원본에도 DB에도 없음. 동결 전에 개명한 옛 ID도 잡는다 (DB-13). 적용 여부는 컴파일이 파일마다 본다(…_unused·…_unknown). 여기서는 값이 통째로 ID 꼴인 글자만 본다
 import glob as _glob
 from lib import load as _load220
 _ok220=set()
@@ -3634,7 +3635,7 @@ for p_ in sorted(_glob.glob(os.path.join(_OVD,'*.json'))):
     if f_ in ('removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
     o_=set();_walk220(json.load(open(p_,encoding='utf-8')),o_)
     rows+=[(f_,i_) for i_ in sorted(o_-_ok220)]
-put('K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음',rows,40)
+put('K220 보정 파일이 가리키는 ID가 원본에도 DB에도 없음',rows,40)
 # K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음 (DB-07). K170은 출처가 ja_as_is인 행만 봐서 손으로 적은 행(node_fix의 黒田分岐 「黒田 분기점」)과
 # 그 노드 이름으로 만든 계통 이름(「宮古 분기점~黒田 분기점」)을 지나쳤다. 계통 이름은 「～」로 나눈 토막마다, 같은 일본어 이름의 노드에 읽기가 있는데 그 토막에 한자·가나가 남았는지 본다
 _cjk213=re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
@@ -3921,7 +3922,7 @@ put('K251a 노선 기호의 꼴이 어휘 밖',rows,30)
 put('K251b 같은 노선·계통·구간의 기호 행끼리 기간이 겹침',rows_p,30)
 put('K251c 기호·꼴 칸에 근거 없음(또는 칸 값이 규칙 밖, tools/colors.py)',rows_s,30)
 put('K251d 노선 기호 꼴을 막은 운영사(badge_policy.json)의 노선·계통 행에 꼴이 남음',rows_b,30)
-# K260~K269 운행 계통·노선 기호의 무결성(판의 선로·정차역·기간, 겹치는 계통, 기호·색, 이름, 근거, 잠금). 규칙과 예외는 tools/audit_services.py와 service_audit_ok.json
+# K260~K270·K272~K274·K276~K278 운행 계통·노선 기호의 무결성(판의 선로·정차역·기간, 겹치는 계통, 기호·색, 이름, 근거, 잠금). 규칙과 예외는 tools/audit_services.py와 service_audit_ok.json
 import audit_services as _asv
 from lib import AS_OF as _asof260
 _lock260=json.load(open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8'))['ids']['service']

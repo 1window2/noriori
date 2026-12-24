@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Mapbox Vector Tile(2.1) 읽기. 외부 모듈 없이 protobuf를 직접 푼다. 국토지리원 최적화 벡터 타일(optimal_bvmap)의 선 레이어를 읽는 데 쓴다
+# Mapbox Vector Tile(2.1) 읽기. 외부 모듈 없이 protobuf를 직접 푼다. 국토지리원 최적화 벡터 타일(optimal_bvmap)의 선 레이어와, 선형 검사(check_geometry)가 우리 타일의 선·점 레이어를 읽는 데 쓴다
 # 좌표는 타일 안 정수 좌표(0..extent)다. 타일 버퍼(extent 밖으로 나간 부분)는 clip_line으로 타일 경계에서 정확히 자른다
 import gzip,struct,math
 

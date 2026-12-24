@@ -60,8 +60,7 @@ for _x in ovr('suspended.json')['rows']:
 # 노선 단위로는 그 구간과 상관없는 앞 개업에까지 걸린다. 그래서 아래 사건 재생에서 개업 사건이 연 칸을 처음 넘기는 이관을 만나면, 그 이관의 from 사업자를
 # 그 개업 사건의 사업자로 소급한다(결정 3-8a, 10회차 W5. 칸 범위는 재생 중의 member 범위라 컴파일과 같다). 끝내 어떤 이관도 넘기지 않은 개업(이관 전에 닫힌 칸)은 노선 단위 값 그대로다.
 # 예외는 손으로 사업자를 정한 사건(hand_op, 옛 events_fix.json의 사업자 행)이다(손 값이 이긴다): 뒤에 이관이 없는 노선, 이관 전에 닫혀 노선 단위 값이 틀리는 칸.
-# 손 행의 사업자가 규칙이 낸 값(소급 값, 없으면 노선 단위 값, 그것도 없으면 원본 값)과 같으면 쓰이지 않는 행이라 재생 뒤에 멈춘다(쌓임 방지, 예외 목록 없음).
-# 생성 중 컴파일에서는 사업자가 아직 없는 경우를 건너뛴다
+# 규칙이 낸 값과 같은 hand_op 사건은 시드 동결 뒤로 가려내지 않는다(남은 행은 docs/TODO.md). 생성 중 컴파일에서는 사업자가 아직 없는 경우를 건너뛴다
 def _day0(d_):
     """사건 날짜의 가장 이른 날(없으면 맨 앞)"""
     return lohi(d_)[0] or '0000-00-00'
@@ -571,7 +570,7 @@ def life_close(eid,date,ev):
             else:r['overlap']=ov_
 # 개업 사업자의 소급(위 「개업 사건의 사업자 규칙」): _OEV는 개업 사건이 만든 집계 행 → 그 사건, _OEVA는 사건 → 그 사건이 만든 집계 행.
 # 이관이 칸 x를 넘길 때 그 칸의 from 노선 행이 아직 어떤 이관도 만나지 않은 개업 사건의 것이면 그 사건이 정해진다(_OEVSET):
-# from 사업자와 다르면 그 사건과 사건이 만든 집계 행 전부의 사업자를 from으로 바꾼다. 손 행·손으로 더한 개업은 바꾸지 않고 규칙 값만 남긴다(쓰임 판정)
+# from 사업자와 다르면 그 사건과 사건이 만든 집계 행 전부의 사업자를 from으로 바꾼다. 손 행·손으로 더한 개업은 바꾸지 않고 규칙 값만 남긴다
 _OEV={};_OEVA=collections.defaultdict(list);_OEVSET={};_RETRO=[]
 def _retro_open(x,fr,d):
     for a in [a for a in active[x] if a['line_id']==fr['line']]:
@@ -1169,7 +1168,7 @@ for x_ in ovr('stop_suspended.json'):
     if not hit_:err('stop_suspended',x_);continue
     for s in hit_:stop_gaps.append((s,x_['from'],'ongoing'));_nss+=1
 print('재개 미정 역 정차 운휴',_nss)
-# 해마다 며칠만 여는 임시역(臨時駅): 임시역 표식(stop_status rinji·kari) 기간이 여러 토막이면 토막 사이는 서지 않는 때다. 정차 행 하나를 표식 사이 공백(route_stop_gap)으로 가른다.
+# 해마다 며칠만 여는 임시역(臨時駅): 임시역 표식(stop_status rinji) 기간이 여러 토막이면 토막 사이는 서지 않는 때다. 정차 행 하나를 표식 사이 공백(route_stop_gap)으로 가른다.
 # 표식이 하나뿐이거나 표식 뒤에 정식 역이 된 경우(표식 밖도 서는 때)는 그대로 둔다 (一ノ堰六地蔵尊 2009~2013 해마다 8/23~8/24, 3회차 tohoku_1-002·tohoku_1-030(2), 8회차 W1b)
 _TMK=collections.defaultdict(list)
 for x_ in ovr('stop_status.json'):

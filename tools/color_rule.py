@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 노선 색을 셈하는 규칙 하나. 뜻과 까닭은 docs/rules/line-colour.md에만 적는다. 이 파일은 표를 읽거나 쓰지 않는 순수 함수이고,
-# 노선 이름, ID, 색 값이 하나도 없다(감사 K280e가 본다). 부르는 곳: tools/compile/c5_color.py
+# 노선 이름, ID, 색 값이 하나도 없다(감사 K280e가 본다). 부르는 곳: tools/color_table.py(컴파일 c5_color와 감사 K280이 그 함수를 쓴다)
 #   칸: 한 계통(route)의 이웃한 두 순번 i–i+1. 색은 칸과 날짜마다 정한다
 import collections
 from colors import CONFIDENCE

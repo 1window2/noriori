@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # 새로 들어온 항목의 공개 ID를 영어 이름으로 매겨 data/ids/id_map.json(추적 파일)에 더한다 (ARCHITECTURE §4.2)
-# 순서: NORIORI_NEW_IDS=1 bash tools/all.sh (표에 없는 내부 키는 임시 ID로 냄) -> python3 -I tools/new_ids.py -> bash tools/all.sh
+# 시드를 통째로 다시 만들 때만 쓴다. 동결 뒤의 새 항목은 data/source에 ID와 함께 적고 check_ids.py --lock으로 잠근다
+# 순서: NORIORI_SEED_FORCE=1 NORIORI_NEW_IDS=1 bash tools/all.sh (표에 없는 내부 키는 임시 ID로 냄) -> python3 -I tools/new_ids.py -> bash tools/all.sh
 # 표의 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)라 읽기를 고쳐도 공개 ID는 그대로다 (10회차 결정 3-1)
 # 규칙: 접두사 뒤에 영어 이름. 겹치면 회사 약칭, 그다음 노선 이름을 붙인다. 그래도 겹치면 멈추고 손으로 정한다. 숫자·해시·_b 꼬리는 쓰지 않는다
 import sys,os,re,json,collections,unicodedata

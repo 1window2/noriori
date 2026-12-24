@@ -4,7 +4,7 @@
 #   in_db: 노리츠부시 표나 옛 폐선 표에 이미 있음 / ok: 기록 가능으로 넣음 / archive: 열람 전용 / out: 수록 대상 아님 (§4.1) / tram: 옛 노면전차망 (다음 단계) / current: 현행 노선의 일부
 # 역 목록·순서는 위키 노선도·역 일람과 N05 역이 맞아야 하고, 영업km는 위키 값을 N05 역 사이 직선거리로 검사한다
 # 구간의 폐지·개업 해는 N05 역의 기간으로 정하고, 위키 연혁 줄에서 그 해·그 구간의 날짜를 찾는다. 없으면 해만 쓴다
-# 결과: data/imports/n05/lines.json (노리츠부시 표 모양, gen_source가 읽음), data/candidates/n05_report.json
+# 결과: data/imports/n05/lines.json (노리츠부시 표 모양, gen_source가 읽음), data/candidates/n05_report.json, n05_alias.json(gen_geometry가 읽는 옛 이름)
 import sys,os,re,json,gzip,hashlib,collections,math,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *

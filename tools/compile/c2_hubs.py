@@ -96,7 +96,7 @@ for s in stops:
     if s['is_stop']:node_stops[s['node_id']].append(s)
 for v in by_route.values():v.sort(key=lambda s:s['seq'])
 # 환승 쌍. 무엇이 환승인가는 DESIGN §6.1 「환승의 세 갈래」 한 곳에 있다. 여기서는 그 뜻으로 고른 표의 행을 쌍으로 만들 뿐이다.
-# 후보는 환승 묶음 안의 쌍과 나눈 노드–원 노드 묶음의 쌍이다. ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고(가지면 그
+# 후보는 환승 묶음 안의 쌍, 같은 역 묶음의 쌍, 나눈·옮긴 역의 두 자리, 환승 표의 행, 500 m 안에서 함께 선 역의 쌍이다. ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고(가지면 그
 # 갈아타기는 한 역 안에서 이미 이어짐: 紙屋町–本通) ③ hub_not 행이 아니며 ④ 근거가 하나 있을 때만 쌍이다. 근거: 같은 group, 나뉜 역·이전한 역의 두 자리, 공식 환승 표(hub_official),
 # 손 표(hub_join·hub_pairs). 정기권 등만 인정하는 쌍(도보환승)은 walk_pair.json이고 c5_period가 따로 싣는다. 살펴보고 뺀 쌍은 docs/research/transfer-pairs-out.csv에 있다.
 # hub는 채택 쌍의 연결 성분으로 다시 만들고 쌍이 없는 노드는 hub에서 뺀다
@@ -123,7 +123,7 @@ for i_,x_ in enumerate(_HOF):
 # 기간이나 노선을 좁힌 환승 쌍: hub_official·hub_join 행의 from·to(끝은 그날 앞까지)와 lines(그 노선이 한쪽인 환승만).
 # 天神–天神南는 개찰 밖 환승 특례가 있던 때만, 東京–大手町는 東西線만 안내에 있다. 이음 행은 구획 4가, 쌍의 기간은 구획 5가 자른다
 HUBLIM={frozenset((x_['node'],x_['with'])):dict(period=(x_.get('from') or '0000-01-01',x_.get('to') or 'ongoing'),lines=set(x_.get('lines') or ())) for f_ in ('hub_official.json','hub_join.json') for x_ in ovr(f_) if x_.get('from') or x_.get('to') or x_.get('lines')}
-# hub_not: 노드 ID 행 {node, with, why}. 쓰이지 않는 행은 오류
+# hub_not: 노드 ID 행 {node, with, why}. 후보에 한 번도 오르지 않은 쌍의 행은 오류다. 후보이기만 하면 그 행이 없어도 쌍이 되지 않았을 때도 쓰인 것으로 센다(남은 일은 docs/TODO.md)
 _HN=ovr('hub_not.json')
 HUBNOT={}
 for i_,x_ in enumerate(_HN):
@@ -144,7 +144,7 @@ def _xn(t):
     for a_,b_ in (('ヶ','ケ'),('ヵ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('澤','沢'),('濱','浜')):t=t.replace(a_,b_)
     return re.sub(r'[（(].*$','',t)
 # 「電鉄」은 같은 이름 국철 역과 구별하려고 붙인 머리다(山陽 電鉄亀山–播但線 亀山, 위키 山陽電気鉄道本線 rev111474989 1991 개칭 주 「『電鉄』を外したのは…それらの駅と区別する必要がなくなった」). 다른 회사 머리처럼 떼고 같은 이름을 본다.
-# 거리(500 m)·함께 선 기간·hub_not 조건은 그대로다(電鉄飾磨–飾磨 920 m, 電鉄高砂–高砂 hub_not) (4회차 kinki_1-05, 11회차 S2)
+# 이 비교로 환승 쌍을 만들지는 않는다. 다른 노드로 이어지는 행(c3_links)이 보여 줄 상대 역을 고를 때만 쓴다 (4회차 kinki_1-05, 11회차 S2)
 # 회사 이름 머리는 hand_tables STATION_HEAD 하나에 적는다
 _CO=re.compile('^('+'|'.join(sorted(HTAB['STATION_HEAD'],key=lambda x:(-len(x),x)))+')')
 # 정류장 이름 꼬리: X駅前·X前·X駅東口, 회사 이름이 붙은 X阪神電車前·X阪急前 (野田阪神電車前–野田, 2회차 종합 K06)

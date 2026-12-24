@@ -1427,8 +1427,7 @@ def scenarios(A, R):
     R.add("B2", "東横線→みなとみらい線 직통 (2 leg)", "渋谷→横浜 24.2 + 横浜→元町・中華街 4.1 = 28.3, 横浜 hub로 이어짐", f"{x['km']}+{y['km']}={round(x['km'] + y['km'], 1)}, hub {hub}, 東横線 화면 links={[l['kind'] for l in link]}",
           approx(x["km"], 24.2) and approx(y["km"], 4.1) and hub == 1 and link)
     cont = [l for l in link if l["kind"] == "continue"]
-    R.add("B2b", "東横線 끝 역 '끝에서 이어짐' (§8.1, §2.9 예시)", "continue 행 (みなとみらい線 또는 副都心線)", f"continue {len(cont)}행 (transfer로만 표시)", None,
-          "기록은 가능. 표시만 환승 캡슐로 나옴. 아래 전수 점검 참고")
+    R.add("B2b", "東横線 끝 역 '끝에서 이어짐' (§8.1, §2.9 예시)", "continue 행 (みなとみらい線 또는 副都心線)", f"continue {len(cont)}행", None)
     x = A.expand(r1, "n_yokohama_tokyu_railways", N(r1, "桜木町"), "2003-06-01")
     y = A.record(r1, "n_yokohama_tokyu_railways", N(r1, "桜木町"), "2010-06-01")
     z = [q for q in A.picker(r2, "2003-06-01") if q["selectable"]]
@@ -1509,7 +1508,7 @@ def scenarios(A, R):
           approx(n["km"], 55.4) and "l_yamada_line" in o["line_km"] and on["den_units"] == 15 and off["den_units"] == 30)
     st = A.record("r_yamada_line", "n_miyako", "n_kamaishi", "2018-01-01")
     R.add("C6b", "山田線 宮古→釜石 2018 (2011~2019 불통)", "그날 운휴 → 날짜 모름으로 저장", f"status={st['status']} saved_date={st['saved_date']} demoted={st['demoted']}",
-          st["demoted"], "edge_life에 2011-03-12~2019-03-23 suspended 행이 없음. 아래 재해 불통 표 참고")
+          st["demoted"], "불통 기간은 edge_life의 suspended 행. 아래 재해 불통 표 참고")
     p18 = {q["node"]: q for q in A.picker("r_yamada_line", "2018-01-01")}
     p20 = {q["node"]: q for q in A.picker(r, "2020-06-01")}
     R.add("C7", "織笠 이전: 山田線 시절 역과 リアス線 역이 다른 노드", "山田線=n_orikasa(宮古 기점 28.7km), リアス=n_orikasa_sanriku, 전체 km 불변 55.4",
@@ -1578,7 +1577,7 @@ def scenarios(A, R):
     R.add("E1", "三江線 江津→三次", "2017 108.1km 날짜 유지, 2019 날짜 모름 저장, 2018-03-31 유지, 04-01 모름", f"{x['km']} {x['saved_date']} / {y['km']} {y['saved_date']} / {l1['saved_date']} / {l2['saved_date']}",
           approx(x["km"], 108.1) and x["saved_date"] and y["saved_date"] is None and y["status"] == "ok" and l1["saved_date"] and l2["saved_date"] is None)
     p = A.picker(r, "2019-06-01")
-    # 野井仮乗降場(1972~1973 수해 때)까지 36역
+    # 36역과 野井仮乗降場(1972~1973 수해 때)
     R.add("E1b", "三江線 2019 역 선택기", "37역 모두 회색(이미 폐지), 날짜 모름이면 37역 선택", f"선택 {sum(q['selectable'] for q in p)} 상태 {collections.Counter(q['state'] for q in p)} / 모름 {sum(q['selectable'] for q in A.picker(r, None))}",
           sum(q["selectable"] for q in p) == 0 and sum(q["selectable"] for q in A.picker(r, None)) == 37)
     ride = dict(date=None, edges=A.ride_of(y)["edges"], created=T)
@@ -1867,7 +1866,7 @@ def scenarios(A, R):
     ko = A.name("n_kamono", ln, "1980-06-01", "ko")
     R.add("M1b", "같은 역의 한국어 노선 고유 이름", "加茂野口 → 카모노구치 계열", ko, ko != "카모노", "ja는 옛 이름인데 ko는 현행 이름을 복사")
     nm = A.name("n_saga_arashiyama", "l_sanin_main_line", "1980-06-01")
-    R.add("M2", "山陰本線 嵯峨嵐山 1980 (1994 개명)", "嵯峨", nm, nm == "嵯峨", "name.valid_from/valid_to가 전 행 NULL. '날짜' 단계가 동작하지 않음")
+    R.add("M2", "山陰本線 嵯峨嵐山 1980 (1994 개명)", "嵯峨", nm, nm == "嵯峨")
     z = A.db.execute("SELECT count(*) FROM nm.name WHERE valid_from IS NOT NULL OR valid_to IS NOT NULL").fetchone()[0]
     R.add("M3", "날짜 붙은 이름 행", "개명 역마다 1행 이상", f"{z}행", z > 0)
     nm = A.name("n_naganohara_kusatsuguchi", "l_naganohara_line"), A.name("n_naganohara_kusatsuguchi", "l_agatsuma_line")
@@ -2152,7 +2151,7 @@ def sweep(A, R):
     R.add("S12", "continue 행이 끝 역이나 지금 소속 구간의 끝에 있는가 (§2.9 표 1행)", "표시 결정표: 중간 역의 continue는 분기로 그림. 1행 이하", f"{len(rows)}행 중 {ends}", len(rows) - ends <= 1, "중간 역의 continue는 표시 결정표에 맞는 행이 없음")
     # S13 junction 기간
     z = A.db.execute("SELECT count(*), sum(valid_from IS NULL), sum(valid_to='ongoing') FROM junction").fetchone()
-    R.add("S13", "junction 기간", "그날 유효한 행을 고를 수 있어야 함", f"{z[0]}행 모두 valid_from NULL·valid_to ongoing={z[2]}", None, "1985년 화면에도 나중에 생긴 분기가 그대로 나옴")
+    R.add("S13", "junction 기간", "그날 유효한 행을 고를 수 있어야 함", f"{z[0]}행 가운데 valid_from NULL {z[1]}·valid_to ongoing {z[2]}", None)
     p = [l for row in A.picker("r_sekihoku_main_line", "1975-06-15") for l in row["links"] if l["kind"] == "branch"][:3]
     fut = 0
     first = {}
@@ -2162,7 +2161,7 @@ def sweep(A, R):
     for r in A.db.execute("SELECT * FROM route_link WHERE kind='branch'"):
         if first.get(r["other_line_id"], "0000") > "1990-01-01" and (edtf_range(r["valid_from"])[0] or "0000") < first[r["other_line_id"]]:
             fut += 1
-    R.add("S13c", "1980년대 화면에 나중에 생긴 노선의 분기가 나오는가", "그날 없던 노선은 표시 규칙을 따름", f"분기 행 중 상대 노선 개업이 1990 이후인 {fut}행이 valid_from NULL이라 그대로 통과", fut == 0, "상대 노선의 edge_attr 기간으로 앱이 거를 수 있음")
+    R.add("S13c", "1980년대 화면에 나중에 생긴 노선의 분기가 나오는가", "그날 없던 노선은 표시 규칙을 따름", f"분기 행 중 상대 노선 개업이 1990 이후인 {fut}행이 개업 전부터 유효", fut == 0, "상대 노선의 edge_attr 기간으로 앱이 거를 수 있음")
     br = A.db.execute("SELECT count(*), sum(other_route_id IS NULL), sum(valid_from IS NULL) FROM route_link WHERE kind='branch'").fetchone()
     R.add("S13b", "route_link 분기 행", "계통까지 지정(other_route_id)", f"{br[0]}행 중 other_route_id NULL {br[1]}, valid_from NULL {br[2]}", None, "line의 main 계통으로 대체 가능")
     # S14 재해 운휴 복구 사례
@@ -2194,7 +2193,7 @@ def sweep(A, R):
     # 운휴 중이면 suspended, 재개 없이 폐지·이설로 끝났으면 운휴 시작으로 소급해 closed다(日高本線·石巻線 옛 女川·仙石線 옛 선로·津軽線 中小国–三厩, 결정 122)
     caught = sum(1 for v in res.values() if isinstance(v, dict) and (v.get("suspended") or v.get("closed")) and not v.get("open"))
     R.add("S14", "재해 불통 13건이 edge_life에 있는가", "전 구간 suspended, 폐지·이설로 끝난 곳은 소급 closed", f"{caught}/13 잡힘. {res}", caught == len(known),
-          "suspended 행은 폐지로 끝난 구간(SVC 표 7개 노선)에만 있음. 복구됐거나 아직 불통인 구간은 없음")
+          "복구된 구간과 아직 불통인 구간은 suspended, 재개 없이 끝난 구간은 운휴 시작에 closed")
     # S15 archive 연결
     bad = total15 = 0
     for r in A.db.execute("SELECT * FROM archive_stop"):

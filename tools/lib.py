@@ -20,7 +20,7 @@ HT={k:v['값'] for k,v in json.load(open(os.path.join(ROOT,'data','overrides','h
 # 판 번호. 앱은 같은 판이면 받아 둔 팩을 그대로 쓰므로, 값이 바뀌면 반드시 올린다
 EDITION=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))['edition']
 
-# 이름 대조용 글자 대응 한 벌: 이체자·구자체·작은 가나. 이름을 견주는 정규화(znorm, rules.variants, 생성기·감사의 대조 함수)는 모두 이 표로 글자를 맞춘다.
+# 이름 대조용 글자 대응 한 벌: 이체자·구자체·작은 가나. 이름을 견주는 정규화(znorm, rules.variants, 생성기·감사의 대조 함수)는 이 표로 글자를 맞춘다(후보만 내는 n05_history.norm은 따로).
 # 방향에는 뜻이 없다(두 이름이 같은 표를 지나면 같은 글자가 된다). 표가 여러 벌이면 한쪽만 맞추는 글자가 생긴다(gen_n05 sn의 ヵ → カ, 10회차 G3-09)
 VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('塚','塚'),('槇','槙'),('渕','淵'),('澤','沢'),('濱','浜'),('瀧','滝'),('條','条'),('龍','竜'),('驛','駅'),('國','国'),('會','会'),('櫻','桜'),('廣','広'),('德','徳'),('諌','諫'),('萠','萌'))
 # 한 노선·한 사업자 안에서 견줄 때만(no=True) 같게 보는 글자. 서로 다른 곳의 역 이름을 견주는 znorm에 넣으면 다른 역이 묶이거나(丸の内·丸ノ内, 日の出·日ノ出)
@@ -196,8 +196,8 @@ def _rows(d):
                 # 시드 동결 뒤에는 사람이 이 파일을 고친다. 들여쓰기나 빈칸이 틀린 행을 말없이 건너뛰지 않는다
                 elif l.strip() and not l.startswith('#'):raise SystemExit(f'{f}:{n}: 읽을 수 없는 줄: {l[:80].rstrip()!r}')
     return r
-# 생성(gen_*)이 놓친 값을 원천에서 다시 찾아 둔 보정. data/source는 재생성 때 비워지므로 overrides에 둔다.
-# 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 빠진다 (DESIGN §2.10)
+# 생성(gen_*)이 놓친 값을 원천에서 다시 찾아 둔 보정. 시드 동결 뒤로 data/source가 원본이라 새 행은 거기에 적는다.
+# 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 여기 행만 빠지고 data/source의 값은 남아 verify.py가 멈춘다 (DESIGN §2.10)
 _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source',{'n05':'n05'})}
 # 시드 동결(ARCHITECTURE §4.2 3단계) 전에는 컴파일이 data/overrides/source_patch/<모듈>의 보정 행(add·replace·drop)을 원본에 얹었다.
 # 동결 때 그 행을 모두 data/source에 흡수했다(더한 행은 모듈의 zz_hand.yaml, 고친 행은 제자리, 근거는 data/source/provenance/hand_rows.json).

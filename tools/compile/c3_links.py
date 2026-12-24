@@ -769,7 +769,7 @@ def _alt_cont(s,r,mp,oid,m,o,pd,ys_own,xs,own_fn,rr,group_near):
 def sharp_c(a,b):
     """이어짐으로 보는 가장 작은 선형 각 (rules.turn_limit: 노면전차끼리 30°, 그 밖 75°)"""
     return turn_limit(lines[a].get('type'),lines[b].get('type'))
-# JUNCTION_NOT의 계통 한정 행(route): 그 계통에서만 그 노선(other)·계통(other_route)과 선로가 이어지지 않는다(尾久 경유 계통 赤羽→埼京線). 노선 단위 행은 gen_wiki가 건다
+# JUNCTION_NOT의 계통 한정 행(route): 그 계통에서만 그 노선(other)·계통(other_route)과 선로가 이어지지 않는다(尾久 경유 계통 赤羽→埼京線). 노선 단위 행은 생성기(gen_wiki)만 읽으므로 시드 동결 뒤에는 data/source/junctions를 고친다
 _JNR=[x_ for x_ in HTAB.get('JUNCTION_NOT',[]) if x_.get('route')]
 _JNR_USED=set()
 def _jnot_route(rid,n,oid,orr):

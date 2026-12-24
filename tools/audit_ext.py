@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 완성된 DB를 원자료와 전수 대조한다. 파이프라인의 판정 코드는 쓰지 않는다(노선도 HTML 해석 tools/wparse.py와 data/source 읽기만 빌린다). 결과: build/audit_ext.json
+# 완성된 DB를 원자료와 전수 대조한다. 파이프라인의 판정 코드는 쓰지 않는다. 빌리는 것은 노선도 HTML 해석(tools/wparse.py), data/source 읽기, 뜻이 하나뿐인 규칙(tools/rules.py의 꺾임 한도·방향·모호한 날짜·글자 대응)이다. 결과: build/audit_ext.json
 import sqlite3,json,os,re,math,collections,csv,functools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))

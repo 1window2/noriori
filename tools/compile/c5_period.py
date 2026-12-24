@@ -22,7 +22,7 @@ from compile.c4_write import (
 )
 
 # ---- 재설계 1단계 표 (docs/redesign.md §2.1) ----
-# 지금 값에서 옮겨 온 첫 판이고 근거는 다음 단계(N05 후보, 선로 연결, 정차 기간)에서 바꾼다. 앱은 아직 읽지 않는다
+# 앱은 pack_meta·line_period·edge_km_period·walk_pair·id_redirect를 읽는다. hub_pair·route_stop_period·track_link·line_gauge는 팩에 넣지 않는다
 t('pack_meta',['key','value'],schema.pack_meta(EDITION,AS_OF,FLOOR))
 # 동결 뒤 redirect (data/source/redirects/post_freeze.json → 팩 표 id_redirect). 규칙 검사는 다 쓴 DB로 컴파일 끝(c7_report)에서 한다
 import redirects as _redirects
@@ -281,7 +281,7 @@ names[:]=[x for x in names if not(x['entity_type']=='operator' and x['id'] in _o
 aliases[:]=[x for x in aliases if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
 print('쓰이지 않아 내지 않는 사업자',len(_op_unused),_op_unused)
 # 노선(또는 구간)의 궤간·선로 방식 기간 (data/overrides/line_gauge.json을 gen_source가 노선 행의 gauge로 넘김, 2회차 종합 W0·K02·K04).
-# 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 연결 판정에는 아직 쓰지 않는다
+# 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 선로가 이어질 수 있는지(c3_links)도 이 표의 원본으로 본다
 _GSYS={'rail','tram','third_rail','agt','monorail','linear','maglev','cable','rubber_guided','guideway_bus','trolley','bus'}
 _lg=[]
 for l in lines.values():

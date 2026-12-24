@@ -83,7 +83,7 @@ def badge_bad(x,kind):
     if v is not True:return 'badge는 true만'
     if kind!='line' or not (x.get('route') and x.get('from') and x.get('to')):return 'badge는 노선의 구간 행만'
     return None if given(x,'code') or str(x.get('badge_src') or '').strip() else '기호 없는 안내 구간에 badge_src 없음'
-# ---- 색 사실(data/overrides/color_facts.json)과 회사 색(company_colors.json)의 칸. 뜻과 규칙은 docs/rules/line-colour.md, 셈은 tools/colorpy
+# ---- 색 사실(data/overrides/color_facts.json)과 회사 색(company_colors.json)의 칸. 뜻과 규칙은 docs/rules/line-colour.md, 셈은 tools/color_rule.py(규칙)와 tools/color_table.py(결과 표)
 from lib import lohi as _lohi
 WHO=('operator','list','article','picture')        # 말한 이: 회사 자료, 노선 색 목록, 문서의 색 칸, 사진(계통판)
 ABOUT=('stretch','stretch_name','line_name','line','service','shared','uncoloured','not_found','pinned')

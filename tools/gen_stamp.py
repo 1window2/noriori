@@ -4,7 +4,7 @@
 #   source  data/source 전 파일의 지문. 다르면 생성 뒤에 data/source를 손으로 고쳤거나 일부만 커밋한 것이다 → 실패
 #   inputs  생성 단계가 돌리는 도구와 그 도구가 불러오는 tools 모듈, data/sources.lock, data/sources.json, data/overrides(근거 글 provenance 제외)의 지문.
 #           다르면 생성 뒤에 생성기나 보정이 바뀐 것이다. 컴파일만 읽는 보정을 고친 빌드(NORIORI_SKIP_GEN)도 여기에 걸리므로 알리기만 하고,
-#           --strict-inputs(릴리스 앞)일 때만 실패한다: 릴리스는 생성부터 돌린 판이어야 한다
+#           --strict-inputs일 때만 실패한다. 동결한 시드에는 입력 지문을 견줄 것이 없어 이 값도 뜻이 없다
 #   python3 -I tools/gen_stamp.py --write            생성 단계 끝에서 (tools/all.sh)
 #   python3 -I tools/gen_stamp.py --check [--strict-inputs]
 # 지문 파일이 아직 없으면(처음 생성을 돌리기 전) --check는 알리기만 한다. 추적하는 파일이라 한 번 커밋된 뒤 사라지면 diff에 보인다

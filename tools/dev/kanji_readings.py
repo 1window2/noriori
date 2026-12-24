@@ -1,6 +1,6 @@
 """data/overrides/kanji_readings.json을 다시 만든다: 역 이름(노드·열람 전용)의 일본어·읽기 쌍에서 배운 한자별 읽기 표.
 tools/en_segment.py가 장음처럼 보이는 낱말 경계를 찾을 때 쓴다.
-usage: python3 -I tools/dev/kanji_readings.py [build/names.sqlite]
+usage: python3 -I tools/dev/kanji_readings.py [--check] [build/names.sqlite]   (--check는 쓰지 않고 지금 표와 견준다)
 
 배우는 법: 한 글자 이름의 읽기를 씨앗으로 두고, 모든 이름을 가장 그럴듯하게 나눠 한자별 읽기를 세는 일을 네 번 되풀이한다.
 safe는 장음과 헷갈릴 수 없는 자리(이름 첫머리, 앞 글자가 お단·う단이 아닌 자리)에서 본 횟수다."""
