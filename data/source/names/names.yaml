@@ -58026,17 +58026,17 @@
 - {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "ko", "text": "인비선 (돗토리–츠야마)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–あき亀山）", "kana": "かべせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–아키카메야마)", "source": "hand"}
-- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–三段峡）", "kana": "かべせん", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2003-12-01"}
-- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–산단쿄)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2003-12-01"}
-- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Sandankyo)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "2003-12-01"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–三段峡）", "kana": "かべせん", "source": "hand", "valid_from": "[..2001-04-27]", "valid_to": "2003-12-01"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–산단쿄)", "source": "hand", "valid_from": "[..2001-04-27]", "valid_to": "2003-12-01"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Sandankyo)", "source": "hand", "valid_from": "[..2001-04-27]", "valid_to": "2003-12-01"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ja", "text": "可部線（広島–可部）", "kana": "かべせん", "source": "hand", "valid_from": "2003-12-01", "valid_to": "2017-03-04"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "ko", "text": "카베선 (히로시마–카베)", "source": "hand", "valid_from": "2003-12-01", "valid_to": "2017-03-04"}
 - {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Kabe)", "source": "hand", "valid_from": "2003-12-01", "valid_to": "2017-03-04"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ja", "text": "呉線（広島–糸崎）", "kana": "くれせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ko", "text": "쿠레선 (히로시마–이토자키)", "source": "hand"}
-- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ja", "text": "呉線（広島–三原）", "kana": "くれせん", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "[2003-02-13..2003-10-01]"}
-- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ko", "text": "쿠레선 (히로시마–미하라)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "[2003-02-13..2003-10-01]"}
-- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "en", "text": "Kure Line (Hiroshima~Mihara)", "source": "hand", "valid_from": "[..2002-12-26]", "valid_to": "[2003-02-13..2003-10-01]"}
+- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ja", "text": "呉線（広島–三原）", "kana": "くれせん", "source": "hand", "valid_from": "[..2001-04-27]", "valid_to": "[2003-02-13..2003-10-01]"}
+- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "ko", "text": "쿠레선 (히로시마–미하라)", "source": "hand", "valid_from": "[..2001-04-27]", "valid_to": "[2003-02-13..2003-10-01]"}
+- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "en", "text": "Kure Line (Hiroshima~Mihara)", "source": "hand", "valid_from": "[..2001-04-27]", "valid_to": "[2003-02-13..2003-10-01]"}
 - {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "ja", "text": "日田彦山線（小倉–添田）", "kana": "ひたひこさんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "ko", "text": "히타히코산선 (고쿠라–소에다)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "ja", "text": "日田彦山線（小倉–日田）", "kana": "ひたひこさんせん", "source": "hand", "valid_from": "[1960-04-01..2004-10-28]", "valid_to": "2017-07-06"}

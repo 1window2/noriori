@@ -982,8 +982,8 @@ void main() {
     }
 
     // 小倉–下関 계통을 확인한 날(2018-09-30) 앞이라 계통이 아니라 선로 근거(C)다
-    test('小倉→下関(2010): 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
-      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('2010-06-01'), today: '2026-11-02')!;
+    test('小倉→下関(2003): 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
+      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('2003-06-01'), today: '2026-11-02')!;
       expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line']);
       final container = rig.container();
       addTearDown(container.dispose);
@@ -991,7 +991,7 @@ void main() {
       final state = await boundary(container, journey, 0);
       expect(state.call?.kind, BoundaryKind.through);
       expect([state.call!.toggle, state.call!.defaultAlighted, state.call!.through], [true, true, true]);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '2010-06-01', alight: [false]);
+      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '2003-06-01', alight: [false]);
       final rides = change!.after.whereType<Ride>().toList();
       expect(rides, hasLength(2));
       expect([rides[0].fromAlighted, rides[0].toAlighted, rides[1].fromAlighted, rides[1].toAlighted], [true, false, false, true]);

@@ -58,9 +58,9 @@ void main() {
 
   String describe(Journey journey) => [for (final leg in journey.legs) '${leg.routeId}:${leg.from}>${leg.to}'].join(' | ');
 
-  // 지금은 공식 안내가 小倉–下関을 山陽本線 한 계통으로 적어 S다. 그 안내를 확인한 날(2018-09-30) 앞은 계통이 아마라 선로 판정(C) 그대로다
-  test('小倉→下関(2010): 門司에서 鹿児島本線→山陽本線은 직통 근거(C)라 토글, 처음 켜짐, 「직통 가능」', () async {
-    final journey = find('n_kokura', 'n_shimonoseki', '2010-06-01');
+  // 지금은 공식 안내가 小倉–下関을 山陽本線 한 계통으로 적어 S다. 그 안내를 확인한 날(2004-10-30) 앞은 계통이 아마라 선로 판정(C) 그대로다
+  test('小倉→下関(2003): 門司에서 鹿児島本線→山陽本線은 직통 근거(C)라 토글, 처음 켜짐, 「직통 가능」', () async {
+    final journey = find('n_kokura', 'n_shimonoseki', '2003-06-01');
     expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line'], reason: describe(journey));
     expect(journey.legs.first.to, 'n_moji');
     final call = (await calls(journey)).single;
@@ -69,8 +69,10 @@ void main() {
     expect(call.defaultAlighted, isTrue);
     expect(call.through, isTrue);
     expect(call.byService, Sure.maybe);
-    final now = (await calls(find('n_kokura', 'n_shimonoseki', '2026-12-01'))).single;
-    expect((now.kind, now.byService, now.toggle, now.defaultAlighted), (BoundaryKind.service, Sure.yes, true, true));
+    for (final day in ['2004-10-30', '2010-06-01', '2026-12-01']) {
+      final sure = (await calls(find('n_kokura', 'n_shimonoseki', day))).single;
+      expect((sure.kind, sure.byService, sure.toggle, sure.defaultAlighted), (BoundaryKind.service, Sure.yes, true, true), reason: day);
+    }
   }, skip: skip);
 
   test('名鉄 名古屋本線→犬山線: 枇杷島分岐점은 같은 노드에서 내릴 수 없어 통과 고정(P)', () async {

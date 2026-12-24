@@ -11930,7 +11930,7 @@
   "kana_source": "jawiki「長崎電気軌道1号系統」revid 108079199 첫 문장 「1号系統」（1ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "editions": [
    {
-    "from": "[1968-06-17..2002-01-02]",
+    "from": "[1968-06-17..2001-04-14]",
     "to": "ongoing",
     "parts": [
      [
@@ -11946,10 +11946,11 @@
       "r_nagasaki_tram_main_line"
      ]
     ],
-    "why": "赤迫–住吉–長崎駅前–新地中華街–浜町アーケード–崇福寺. 赤迫支線+本線. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 앞 끝은 崇福寺(옛 正覚寺下)까지 선로가 열린 1968-06-17, 뒤 끝은 이 번호를 적은 공식 시각표가 보관된 날. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
+    "why": "赤迫–住吉–長崎駅前–新地中華街–浜町アーケード–崇福寺. 赤迫支線+本線. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 앞 끝은 崇福寺(옛 正覚寺下)까지 선로가 열린 1968-06-17, 뒤 끝은 2001-04-14(일본 시각)에 보관된 자료의 날: 회사 전차 노선도의 계통표에 「1 赤迫-(西浜町)-正覚寺下 7.3km」가(正覚寺下는 지금의 崇福寺) 있음. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805",
-     "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html"
+     "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html",
+     "https://web.archive.org/web/20010413223751/http://www.naga-den.com:80/rosen/rosenzu/rosenzu.html"
     ]
    }
   ],
@@ -11984,7 +11985,7 @@
   "kana_source": "jawiki「長崎電気軌道3号系統」revid 108079209 첫 문장 「3号系統」（3ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう. 3号系統 문서 첫 문장은 「3けいとう」라 다른 系統 문서 꼴(ごうけいとう)을 따름",
   "editions": [
    {
-    "from": "[1960-05-08..2002-01-02]",
+    "from": "[1960-05-08..2001-04-14]",
     "to": "ongoing",
     "parts": [
      [
@@ -12012,10 +12013,11 @@
       "r_hotarujaya_branch_line"
      ]
     ],
-    "why": "赤迫–長崎駅前–桜町–市役所–蛍茶屋. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 앞 끝은 赤迫까지 선로가 열린 1960-05-08, 뒤 끝은 이 번호를 적은 공식 시각표가 보관된 날. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
+    "why": "赤迫–長崎駅前–桜町–市役所–蛍茶屋. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 앞 끝은 赤迫까지 선로가 열린 1960-05-08, 뒤 끝은 2001-04-14(일본 시각)에 보관된 자료의 날: 회사 전차 노선도의 계통표에 「3 赤迫-(桜町)-蛍茶屋 7.4km」가 있음. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805",
-     "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html"
+     "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html",
+     "https://web.archive.org/web/20010413223751/http://www.naga-den.com:80/rosen/rosenzu/rosenzu.html"
     ]
    }
   ],
@@ -12092,7 +12094,7 @@
   "kana_source": "jawiki「長崎電気軌道5号系統」revid 105257196 첫 문장 「5号系統」（5ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "editions": [
    {
-    "from": "[..2002-01-02]",
+    "from": "[..2001-04-14]",
     "to": "ongoing",
     "parts": [
      [
@@ -12114,10 +12116,11 @@
       "r_oura_branch_line"
      ]
     ],
-    "why": "蛍茶屋–市役所–浜町アーケード–新地中華街–石橋. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "蛍茶屋–市役所–浜町アーケード–新地中華街–石橋. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 시작일은 모름. 뒤 끝은 2001-04-14(일본 시각)에 보관된 자료의 날: 회사 전차 노선도의 계통표에 「5 石橋-(西浜町)-蛍茶屋 3.5km」가 있음.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805",
-     "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html"
+     "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html",
+     "https://web.archive.org/web/20010413223751/http://www.naga-den.com:80/rosen/rosenzu/rosenzu.html"
     ]
    }
   ],
@@ -12262,7 +12265,7 @@
   "editions": [
    {
     "from": "[1945-05-24..1960-11-30]",
-    "to": "[1968-04-01..2005-12-18]",
+    "to": "[1968-04-01..2004-09-07]",
     "parts": [
      [
       "上熊本線",
@@ -12289,14 +12292,15 @@
       "r_kengun_line"
      ]
     ],
-    "why": "경로: 熊本市電100年のあゆみ (熊本市交通局, 2025, PDF)  (上熊本–段山町–辛島町–水道町–水前寺公園–市立体育館前). 시작 [1945-05-24..1960-11-30]: 번호를 쓰기 시작한 해를 적은 자료가 없음. 앞 끝은 끝 정류장 市立体育館前이 열린 1945-05-24, 정확한 날 모름. 뒤 끝은 이 경로를 그린 1960년 가을 계통도. 끝 [1968-04-01..2005-12-18]: 健軍町까지 늘어난 날을 적은 공개 자료가 없음. 1968년도 표에는 体育館前까지, 위키백과 熊本市交通局 2005-12-18판의 표에는 健軍町까지. 근거 수준 high.",
+    "why": "경로: 熊本市電100年のあゆみ (熊本市交通局, 2025, PDF)  (上熊本–段山町–辛島町–水道町–水前寺公園–市立体育館前). 시작 [1945-05-24..1960-11-30]: 번호를 쓰기 시작한 해를 적은 자료가 없음. 앞 끝은 끝 정류장 市立体育館前이 열린 1945-05-24, 정확한 날 모름. 뒤 끝은 이 경로를 그린 1960년 가을 계통도. 끝 [1968-04-01..2004-09-07]: 健軍町까지 늘어난 날을 적은 공개 자료가 없음. 1968년도 표에는 体育館前까지, 2004-09-07(일본 시각) 보관된 교통국 노선 안내에는 「3号線 上熊本駅前～健軍町」. 근거 수준 high.",
     "src": [
      "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221",
-     "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=3888072"
+     "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=3888072",
+     "https://web.archive.org/web/20040907112627/http://www.kotsu-kumamoto.jp:80/Content/asp/train/rosen.asp?PageID=5"
     ]
    },
    {
-    "from": "[1968-04-01..2005-12-18]",
+    "from": "[1968-04-01..2004-09-07]",
     "to": "ongoing",
     "parts": [
      [
@@ -12324,12 +12328,13 @@
       "r_kengun_line"
      ]
     ],
-    "why": "B系統(통칭 Bライン, 2011-03-01까지는 3系統). 전 정류장 정차. 시작 [1968-04-01..2005-12-18]: 1968년도 표에는 体育館前까지, 위키백과 熊本市交通局 2005-12-18판의 표에는 上熊本–健軍町. 정확한 날은 모름. 2011-03-01은 이름을 「3系統」에서 「B系統」으로 바꾸고 색을 정한 날이고 경로가 바뀐 날이 아님.",
+    "why": "B系統(통칭 Bライン, 2011-03-01까지는 3系統). 전 정류장 정차. 시작 [1968-04-01..2004-09-07]: 1968년도 표에는 体育館前까지, 2004-09-07(일본 시각) 보관된 교통국 노선 안내에는 「3号線 上熊本駅前～健軍町」. 정확한 날은 모름. 2011-03-01은 이름을 「3系統」에서 「B系統」으로 바꾸고 색을 정한 날이고 경로가 바뀐 날이 아님.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565",
      "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=3888072",
      "https://ja.wikipedia.org/w/index.php?title=熊本市電&oldid=19537326",
-     "https://ja.wikipedia.org/w/index.php?title=熊本市電&oldid=32223314"
+     "https://ja.wikipedia.org/w/index.php?title=熊本市電&oldid=32223314",
+     "https://web.archive.org/web/20040907112627/http://www.kotsu-kumamoto.jp:80/Content/asp/train/rosen.asp?PageID=5"
     ]
    }
   ],
@@ -12351,7 +12356,7 @@
   "_unverified": [
    "라인 컬러 hex",
    "시작 [1945-05-24..1960-11-30] 가운데 정확한 날 모름",
-   "끝 [1968-04-01..2005-12-18] 가운데 정확한 날 모름"
+   "끝 [1968-04-01..2004-09-07] 가운데 정확한 날 모름"
   ],
   "ko_source": "나무위키 「구마모토 시영 전차」 https://namu.wiki/w/%EA%B5%AC%EB%A7%88%EB%AA%A8%ED%86%A0%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)",
   "naming": {
@@ -12896,7 +12901,7 @@
   "kana_source": "jawiki「岡山電気軌道清輝橋線」revid 112137065: 清輝橋線（せいきばしせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "editions": [
    {
-    "from": "[..2017-05-31]",
+    "from": "[..2007-03-20]",
     "to": "ongoing",
     "parts": [
      [
@@ -12912,11 +12917,12 @@
       "r_seikibashi_line"
      ]
     ],
-    "why": "법적 清輝橋線은 柳川–清輝橋, 모든 전차가 岡山駅前 직통이고 정류장 번호도 岡山駅前=S01. 2027년 봄 岡山駅 東口広場 乗り入れ(100m 연장) 예정. 2017년 5월 붙인 정류장 번호가 岡山駅前을 S01로 매김. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "법적 清輝橋線은 柳川–清輝橋, 모든 전차가 岡山駅前 직통이고 정류장 번호도 岡山駅前=S01. 2027년 봄 岡山駅 東口広場 乗り入れ(100m 연장) 예정. 2017년 5월 붙인 정류장 번호가 岡山駅前을 S01로 매김. 시작일은 모름. 뒤 끝은 2007-03-20(일본 시각)에 보관된 자료의 날: 회사 운임표에 岡山駅前에서 시작하는 「清輝橋線」 표가 따로 있음.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道清輝橋線&oldid=108028214",
      "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道東山本線&oldid=111632129",
-     "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692"
+     "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692",
+     "https://web.archive.org/web/20070319212816/http://www.okayama-kido.co.jp:80/tramway/rosen/untin/untin.htm"
     ]
    }
   ],
@@ -14140,7 +14146,7 @@
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
   "editions": [
    {
-    "from": "[1954-01-07..2003-06-21]",
+    "from": "[1954-01-07..1999-10-09]",
     "to": "2025-08-03",
     "parts": [
      [
@@ -14162,12 +14168,13 @@
       "r_eba_line"
      ]
     ],
-    "why": "駅前大橋ルート 개업 전: 広島駅–(본선, 猿猴橋町 경유)–土橋–(江波線)–江波. 2016-01-04 보관된 공식 계통표에 같은 번호·구간. 앞 끝은 江波 종점 선로가 열린 1954-01-07, 뒤 끝은 6번 아이콘을 쓴 공식 갈아타기 안내가 보관된 날. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
+    "why": "駅前大橋ルート 개업 전: 広島駅–(본선, 猿猴橋町 경유)–土橋–(江波線)–江波. 2016-01-04 보관된 공식 계통표에 같은 번호·구간. 앞 끝은 江波 종점 선로가 열린 1954-01-07, 뒤 끝은 1999-10-09(일본 시각)에 보관된 자료의 날: 회사 노선 안내에 「６番 広島駅～江波線」이 있음. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=広島電鉄&oldid=112135139",
      "https://web.archive.org/web/20160104173707/http://www.hiroden.co.jp:80/train/route-guide/route-all.html",
      "https://web.archive.org/web/20030621192332/http://www.hiroden.co.jp:80/trans/rosen/densha/change/change.htm",
-     "https://web.archive.org/web/20060208201951/http://www.hiroden.co.jp/trans/rosen/densha/gazou/d_rout600.gif"
+     "https://web.archive.org/web/20060208201951/http://www.hiroden.co.jp/trans/rosen/densha/gazou/d_rout600.gif",
+     "https://web.archive.org/web/19991009071959/http://www.hiroden.co.jp:80/trans/rosen/densha/den_l/d_stop/6eba.htm"
     ]
    },
    {
@@ -14372,7 +14379,7 @@
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
   "editions": [
    {
-    "from": "[1954-01-07..2003-06-21]",
+    "from": "[1954-01-07..2000-03-03]",
     "to": "ongoing",
     "parts": [
      [
@@ -14394,13 +14401,14 @@
       "r_eba_line"
      ]
     ],
-    "why": "공식 「8号線 横川駅～土橋～江波」. 세 법적 노선에 걸침. 2016-01-04 보관된 공식 계통표에 같은 번호·구간. 앞 끝은 江波 종점 선로가 열린 1954-01-07, 뒤 끝은 8번 아이콘을 쓴 공식 갈아타기 안내가 보관된 날. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
+    "why": "공식 「8号線 横川駅～土橋～江波」. 세 법적 노선에 걸침. 2016-01-04 보관된 공식 계통표에 같은 번호·구간. 앞 끝은 江波 종점 선로가 열린 1954-01-07, 뒤 끝은 2000-03-03(일본 시각)에 보관된 자료의 날: 회사 노선 안내에 「８番 横川～江波線」이 있음. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
     "src": [
      "https://www.hiroden.co.jp/train/route-guide/route-all.html",
      "https://ja.wikipedia.org/w/index.php?title=広島電鉄&oldid=112135139",
      "https://web.archive.org/web/20160104173707/http://www.hiroden.co.jp:80/train/route-guide/route-all.html",
      "https://web.archive.org/web/20030621192332/http://www.hiroden.co.jp:80/trans/rosen/densha/change/change.htm",
-     "https://web.archive.org/web/20060208201951/http://www.hiroden.co.jp/trans/rosen/densha/gazou/d_rout600.gif"
+     "https://web.archive.org/web/20060208201951/http://www.hiroden.co.jp/trans/rosen/densha/gazou/d_rout600.gif",
+     "https://web.archive.org/web/20000303015019/http://www.hiroden.co.jp:80/trans/rosen/densha/den_l/d_stop/8yokoeba.htm"
     ]
    }
   ],
@@ -14450,7 +14458,7 @@
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
   "editions": [
    {
-    "from": "[1952-06-10..2006-02-08]",
+    "from": "[1952-06-10..1999-10-09]",
     "to": "ongoing",
     "parts": [
      [
@@ -14460,12 +14468,13 @@
       "r_hakushima_line"
      ]
     ],
-    "why": "공식 「9号線 八丁堀～白島」(白島線 전체와 같은 범위지만 안내는 계통 번호 9). 평일 2왕복·휴일 1왕복의 江波–土橋–八丁堀 연장편은 범위에 넣지 않음(위키는 「江波 - 八丁堀 - 白島」를 9号線으로 안내한다고 적었으나 공식 계통표는 八丁堀～白島). 2013-02-15부터 일부 편이 江波線까지 직통(위키). 2013-02-15 江波線 직통 편이 생긴 기록(연혁). 앞 끝은 白島線이 지금 자리로 다시 놓인 1952-06-10, 뒤 끝은 白島에 9번을 적은 공식 노선도가 보관된 날. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
+    "why": "공식 「9号線 八丁堀～白島」(白島線 전체와 같은 범위지만 안내는 계통 번호 9). 평일 2왕복·휴일 1왕복의 江波–土橋–八丁堀 연장편은 범위에 넣지 않음(위키는 「江波 - 八丁堀 - 白島」를 9号線으로 안내한다고 적었으나 공식 계통표는 八丁堀～白島). 2013-02-15부터 일부 편이 江波線까지 직통(위키). 2013-02-15 江波線 직통 편이 생긴 기록(연혁). 앞 끝은 白島線이 지금 자리로 다시 놓인 1952-06-10, 뒤 끝은 1999-10-09(일본 시각)에 보관된 자료의 날: 회사 노선 안내에 「９番 白島線」(八丁堀～白島)이 있음. 정확한 날은 모름. 이 번호가 그 앞에 더 짧은 경로로 다녔는지는 모름.",
     "src": [
      "https://www.hiroden.co.jp/train/route-guide/route-all.html",
      "https://ja.wikipedia.org/w/index.php?title=広島電鉄&oldid=112135139",
      "https://web.archive.org/web/20160104173707/http://www.hiroden.co.jp:80/train/route-guide/route-all.html",
-     "https://web.archive.org/web/20060208201951/http://www.hiroden.co.jp/trans/rosen/densha/gazou/d_rout600.gif"
+     "https://web.archive.org/web/20060208201951/http://www.hiroden.co.jp/trans/rosen/densha/gazou/d_rout600.gif",
+     "https://web.archive.org/web/19991009105453/http://www.hiroden.co.jp:80/trans/rosen/densha/den_l/d_stop/9hakusim.htm"
     ]
    }
   ],
@@ -24179,7 +24188,7 @@
   "kana_source": "팩 names.sqlite 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2003-06-25]",
+    "from": "[..2001-01-24]",
     "to": "2005-10-01",
     "parts": [
      [
@@ -24235,10 +24244,11 @@
      "東山公園",
      "米子"
     ],
-    "why": "岡山駅 시각표의 노선 제목 「伯備線」이 「倉敷・新見・米子方面」을 실음. 공식 伯備線은 倉敷–伯耆大山이고 열차는 岡山·米子 발착. 布原에는 芸備線 열차만 섬. 시작 [..2003-06-25]: 역 시각표의 보관본에 이 이름이 있는 가장 이른 날(岡山駅). 그 앞은 모름. 기호를 넣은 날은 이름이나 구간이 바뀐 날이 아님. 끝 2005-10-01: 北長瀬가 열려 판을 나눔.",
+    "why": "岡山駅 시각표의 노선 제목 「伯備線」이 「倉敷・新見・米子方面」을 실음. 공식 伯備線은 倉敷–伯耆大山이고 열차는 岡山·米子 발착. 布原에는 芸備線 열차만 섬. 시작 [..2001-01-24]: 뒤 끝은 2001-01-24(일본 시각)에 보관된 자료의 날: 岡山駅 시각표에 「伯備線 備中高梁・新見・米子方面」이 있음. 그 앞은 모름. 기호를 넣은 날은 이름이나 구간이 바뀐 날이 아님. 끝 2005-10-01: 北長瀬가 열려 판을 나눔.",
     "src": [
      "https://web.archive.org/web/20030625135511/http://www.jr-odekake.net:80/eki/timetable.php?id=0650608",
-     "https://ja.wikipedia.org/w/index.php?title=布原駅&oldid=112141644"
+     "https://ja.wikipedia.org/w/index.php?title=布原駅&oldid=112141644",
+     "https://web.archive.org/web/20010123231000/http://www.jr-odekake.net:80/eki-site/okayama/timetable.html"
     ]
    },
    {
@@ -24352,7 +24362,7 @@
   "kana_source": "팩 names.sqlite 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2016-03-26]",
+    "from": "[..2002-06-13]",
     "to": "ongoing",
     "parts": [
      [
@@ -24368,13 +24378,14 @@
       "r_kishin_line"
      ]
     ],
-    "why": "기호 B 「因美線」. 공식 因美線은 鳥取–東津山, 열차는 津山 발착이라 姫新線 東津山–津山을 더함(보도자료 그림도 津山까지). 기호와 관계없이 전부터 津山까지 직통. 뒤 끝은 因美線을 津山까지 그린 공식 노선도의 작성일. 그 앞의 날은 모름.",
+    "why": "기호 B 「因美線」. 공식 因美線은 鳥取–東津山, 열차는 津山 발착이라 姫新線 東津山–津山을 더함(보도자료 그림도 津山까지). 기호와 관계없이 전부터 津山까지 직통. 뒤 끝은 2002-06-13(일본 시각)에 보관된 자료의 날: 鳥取駅 시각표(2002-03-23 개정)에 「因美線 郡家・津山方面」이 있고, 2005-12-24 보관된 운행 정보 목록에는 「因美線(津山～鳥取)」이 있음. 그 앞의 날은 모름.",
     "src": [
      "https://www.westjr.co.jp/press/article/2016/02/page_8251.html",
      "https://www.westjr.co.jp/press/article/items/160204_00_line.jpg",
      "https://www.jr-odekake.net/station/pdf/san.pdf",
      "https://web.archive.org/web/20160411194510/http://www.jr-odekake.net:80/eki/pdf/oka.pdf",
-     "https://ja.wikipedia.org/w/index.php?title=因美線&oldid=112201296"
+     "https://ja.wikipedia.org/w/index.php?title=因美線&oldid=112201296",
+     "https://web.archive.org/web/20020612163326/http://www.jr-odekake.net:80/eki-site/time_06/TOTTORI310301.htm"
     ]
    }
   ],
@@ -24414,7 +24425,7 @@
   "kana_source": "팩 names.sqlite 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-12-26]",
+    "from": "[..2001-04-27]",
     "to": "2003-12-01",
     "parts": [
      [
@@ -24436,12 +24447,13 @@
       "r_kabe_line_kabe_sandankyo"
      ]
     ],
-    "why": "広島駅 시각표의 노선 제목 「可部線」이 「緑井・可部方面」을 실음. 공식 可部線은 横川 기점이고 열차는 広島 발착. 可部駅은 「可部線 加計・三段峡方面」, 三段峡駅은 「可部線 加計・可部方面」으로 같은 이름을 나누지 않고 실으므로, 可部에서 디젤차로 갈아타도 1개의 계통. 시작 [..2002-12-26]: 역 시각표의 보관본에 이 이름이 있는 가장 이른 날(広島駅). 그 앞은 모름. 끝 2003-12-01: 可部–三段峡 폐지.",
+    "why": "広島駅 시각표의 노선 제목 「可部線」이 「緑井・可部方面」을 실음. 공식 可部線은 横川 기점이고 열차는 広島 발착. 可部駅은 「可部線 加計・三段峡方面」, 三段峡駅은 「可部線 加計・可部方面」으로 같은 이름을 나누지 않고 실으므로, 可部에서 디젤차로 갈아타도 1개의 계통. 시작 [..2001-04-27]: 뒤 끝은 2001-04-27(일본 시각)에 보관된 자료의 날: 広島駅 시각표에 「可部線 可部・加計方面」이 있음. 그 앞은 모름. 끝 2003-12-01: 可部–三段峡 폐지.",
     "src": [
      "https://web.archive.org/web/20021226063817/http://www.jr-odekake.net:80/eki/timetable.php?id=0800613",
      "https://web.archive.org/web/20021123143021/http://www.jr-odekake.net:80/eki/timetable.php?id=0801710",
      "https://web.archive.org/web/20030408162434/http://www.jr-odekake.net:80/eki/timetable.php?id=0801731",
-     "https://ja.wikipedia.org/w/index.php?title=可部線&oldid=110987296"
+     "https://ja.wikipedia.org/w/index.php?title=可部線&oldid=110987296",
+     "https://web.archive.org/web/20010427101621/http://www.jr-odekake.net:80/eki-site/hiroshima/timetable.html"
     ]
    },
    {
@@ -24524,7 +24536,7 @@
     "ja": "可部線（広島–三段峡）",
     "ko": "카베선 (히로시마–산단쿄)",
     "en": "Kabe Line (Hiroshima–Sandankyo)",
-    "from": "[..2002-12-26]",
+    "from": "[..2001-04-27]",
     "to": "2003-12-01",
     "kana": "かべせん"
    },
@@ -24547,7 +24559,7 @@
   "kana_source": "팩 names.sqlite 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2002-12-26]",
+    "from": "[..2001-04-27]",
     "to": "[2003-02-13..2003-10-01]",
     "parts": [
      [
@@ -24563,11 +24575,12 @@
       "r_kure_line"
      ]
     ],
-    "why": "広島駅 시각표의 노선 제목 「呉線」이 「呉・竹原方面」을 실음. 공식 呉線은 海田市–三原이고 열차는 広島 발착. 시작 [..2002-12-26]: 역 시각표의 보관본에 이 이름이 있는 가장 이른 날(広島駅). 그 앞은 모름. 기호를 넣은 날은 이름이나 구간이 바뀐 날이 아님. 끝 [2003-02-13..2003-10-01]: 糸崎駅 시각표의 노선 목록에 2003-02-13 보관본까지 呉線이 없고, 2003-10-01 개정판부터 있음(2004-03-13 보관본에 그 개정판이 남음).",
+    "why": "広島駅 시각표의 노선 제목 「呉線」이 「呉・竹原方面」을 실음. 공식 呉線은 海田市–三原이고 열차는 広島 발착. 시작 [..2001-04-27]: 뒤 끝은 2001-04-27(일본 시각)에 보관된 자료의 날: 広島駅 시각표에 「呉線 呉・広方面」이 있음. 그 앞은 모름. 기호를 넣은 날은 이름이나 구간이 바뀐 날이 아님. 끝 [2003-02-13..2003-10-01]: 糸崎駅 시각표의 노선 목록에 2003-02-13 보관본까지 呉線이 없고, 2003-10-01 개정판부터 있음(2004-03-13 보관본에 그 개정판이 남음).",
     "src": [
      "https://web.archive.org/web/20021226063817/http://www.jr-odekake.net:80/eki/timetable.php?id=0800613",
      "https://web.archive.org/web/20030213025538/http://www.jr-odekake.net:80/eki/timetable.php?id=0650624",
-     "https://web.archive.org/web/20040313021152/http://www.jr-odekake.net:80/eki/timetable.php?id=0650624"
+     "https://web.archive.org/web/20040313021152/http://www.jr-odekake.net:80/eki/timetable.php?id=0650624",
+     "https://web.archive.org/web/20010427101621/http://www.jr-odekake.net:80/eki-site/hiroshima/timetable.html"
     ]
    },
    {
@@ -24637,7 +24650,7 @@
     "ja": "呉線（広島–三原）",
     "ko": "쿠레선 (히로시마–미하라)",
     "en": "Kure Line (Hiroshima–Mihara)",
-    "from": "[..2002-12-26]",
+    "from": "[..2001-04-27]",
     "to": "[2003-02-13..2003-10-01]",
     "kana": "くれせん"
    }
@@ -35810,7 +35823,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-06-19]",
+    "from": "[..2004-05-31]",
     "to": "2014-10-01",
     "parts": [
      [
@@ -35838,11 +35851,12 @@
       "r_agatsuma_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 高崎·高崎問屋町·新前橋·渋川을 넣음. 법적 吾妻線은 渋川–大前, 渋川 시종착 열차 없음(전 열차가 上越線 新前橋·高崎까지). 2004-06-19 보관된 공식 시각표 高崎駅 목록에 「吾妻線 長野原草津口・大前方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 2014-10-01 새 선으로 옮기기 전 岩島–長野原草津口은 옛 선로.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 高崎·高崎問屋町·新前橋·渋川을 넣음. 법적 吾妻線은 渋川–大前, 渋川 시종착 열차 없음(전 열차가 上越線 新前橋·高崎까지). 2004-06-19 보관된 공식 시각표 高崎駅 목록에 「吾妻線 長野原草津口・大前方面」. 시작일은 모름. 뒤 끝은 2004-05-31(일본 시각)에 보관된 자료의 날: 新前橋駅 시각표에 「吾妻線 長野原草津口・大前方面」이 있음. 2014-10-01 새 선으로 옮기기 전 岩島–長野原草津口은 옛 선로.",
     "src": [
      "https://web.archive.org/web/20260716201649/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=1=1=%E5%90%BE%E5%A6%BB%E7%B7%9A&SearchCategoryCd=7",
      "https://ja.wikipedia.org/w/index.php?title=吾妻線&oldid=112165351",
-     "https://web.archive.org/web/20040619014646/http://www.jreast-timetable.jp:80/timetable/list0934.html"
+     "https://web.archive.org/web/20040619014646/http://www.jreast-timetable.jp:80/timetable/list0934.html",
+     "https://web.archive.org/web/20040530185800/http://www.jreast-timetable.jp:80/timetable/list0881.html"
     ]
    },
    {
@@ -36757,7 +36771,7 @@
   "kana_source": "https://ja.wikipedia.org/w/index.php?title=美濃赤坂線&oldid=111357132",
   "editions": [
    {
-    "from": "[..2020-02-14]",
+    "from": "[..2019-05-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -36767,12 +36781,13 @@
       "r_tokaido_main_line_ogaki_mino_akasaka"
      ]
     ],
-    "why": "JR東海 공식 재래선 운행 정보가 東海道線과 따로 「美濃赤坂線 / Mino-Akasaka Line」을 한 줄로 실음. DB 계통 하나와 범위가 같아 계통 별칭(利府線 꼴)으로도 처리 가능. 2020-02-14 보관된 공식 휴대용 시각표(2019년 3월판)의 제목이 「美濃赤坂線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東海 공식 재래선 운행 정보가 東海道線과 따로 「美濃赤坂線 / Mino-Akasaka Line」을 한 줄로 실음. DB 계통 하나와 범위가 같아 계통 별칭(利府線 꼴)으로도 처리 가능. 2020-02-14 보관된 공식 휴대용 시각표(2019년 3월판)의 제목이 「美濃赤坂線」. 시작일은 모름. 뒤 끝은 2019-05-05(일본 시각)에 보관된 자료의 날: 회사 운행 정보의 노선 자료에 「美濃赤坂線」이 따로 한 줄로 있음.",
     "src": [
      "https://traininfo.jr-central.co.jp/zairaisen/data/hp_senku_master_ja.json",
      "https://traininfo.jr-central.co.jp/zairaisen/data/hp_senku_master_en.json",
      "https://ja.wikipedia.org/w/index.php?title=美濃赤坂線&oldid=111357132",
-     "https://web.archive.org/web/20200214190654/https://railway.jr-central.co.jp/time-schedule/srch/_pdf/data/201903/mobile_Mino-akasaka.pdf"
+     "https://web.archive.org/web/20200214190654/https://railway.jr-central.co.jp/time-schedule/srch/_pdf/data/201903/mobile_Mino-akasaka.pdf",
+     "https://web.archive.org/web/20190505112259/https://traininfo.jr-central.co.jp/zairaisen/data/hp_senku_master_ja.json"
     ]
    }
   ],
@@ -36907,7 +36922,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1991-09-01..2003-06-01]",
+    "from": "[1991-09-01..2001-06-29]",
     "to": "2015-03-14",
     "parts": [
      [
@@ -36923,12 +36938,13 @@
       "r_nanao_line"
      ]
     ],
-    "why": "2015-03-14 전: 金沢–津幡은 JR 北陸本線. 보관된 공식 시각표(2003-06-01 개정판) 東金沢駅에 「七尾線」. 앞 끝은 和倉温泉이 JR 七尾線의 끝이 된 1991-09-01. 정확한 날은 모름.",
+    "why": "2015-03-14 전: 金沢–津幡은 JR 北陸本線. 보관된 공식 시각표(2003-06-01 개정판) 東金沢駅에 「七尾線」. 앞 끝은 和倉温泉이 JR 七尾線의 끝이 된 1991-09-01. 뒤 끝은 2001-06-29(일본 시각)에 보관된 자료의 날: 金沢駅 시각표에 「七尾線 羽咋・和倉温泉方面」이 있음. 정확한 날은 모름.",
     "src": [
      "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541449",
      "https://ja.wikipedia.org/w/index.php?title=七尾線&oldid=112223494",
      "https://web.archive.org/web/20030707010628/http://www.jr-odekake.net:80/eki/timetable.php?id=0541450",
-     "https://www.westjr.co.jp/company/info/issue/data/pdf/data2018_25.pdf"
+     "https://www.westjr.co.jp/company/info/issue/data/pdf/data2018_25.pdf",
+     "https://web.archive.org/web/20010628181950/http://www.jr-odekake.net:80/eki-site/kanazawa/timetable.html"
     ]
    },
    {
@@ -37388,7 +37404,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1968-05-25..2004-10-28]",
+    "from": "[1968-05-25..2004-09-04]",
     "to": "ongoing",
     "parts": [
      [
@@ -37404,12 +37420,13 @@
       "r_sasaguri_line"
      ]
     ],
-    "why": "공식 시각표의 篠栗線 목록이 博多부터 桂川까지 12역을 싣고, 博多역 시각표가 열차를 「篠栗線 長者原・桂川・直方・折尾方面」으로 적음. 법적 기점은 吉塚. 2004-10-28 보관된 같은 목록에도 博多가 있음. 시작 [1968-05-25..2004-10-28]: 앞 끝은 篠栗–桂川가 열린 날, 뒤 끝은 이 구간을 보인 가장 이른 목록의 날. 정확한 날은 모름. 같은 열차를 회사 노선도는 福北ゆたか線으로도 적어, 桂川 너머까지는 그 계통이 맡음(docs/rules/service-name.md).",
+    "why": "공식 시각표의 篠栗線 목록이 博多부터 桂川까지 12역을 싣고, 博多역 시각표가 열차를 「篠栗線 長者原・桂川・直方・折尾方面」으로 적음. 법적 기점은 吉塚. 2004-10-28 보관된 같은 목록에도 博多가 있음. 시작 [1968-05-25..2004-09-04]: 앞 끝은 篠栗–桂川가 열린 날, 뒤 끝은 2004-09-04(일본 시각)에 보관된 자료의 날: 博多駅 시각표에 「篠栗線 長者原・桂川・直方・折尾方面」이 있음. 정확한 날은 모름. 같은 열차를 회사 노선도는 福北ゆたか線으로도 적어, 桂川 너머까지는 그 계통이 맡음(docs/rules/service-name.md).",
     "src": [
      "https://www.jrkyushu-timetable.jp/jr-k_time/r_sasaguri.html",
      "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=28283",
      "https://web.archive.org/web/20041028083224/http://www.jrkyushu-timetable.jp:80/jr-k_time/r_sasaguri.html",
-     "https://ja.wikipedia.org/w/index.php?title=篠栗線&oldid=110196809"
+     "https://ja.wikipedia.org/w/index.php?title=篠栗線&oldid=110196809",
+     "https://web.archive.org/web/20040904080812/http://www.jrkyushu-timetable.jp:80/cgi-bin/jr-k_time/tt_dep.cgi?c=28283"
     ]
    }
   ],
@@ -37541,7 +37558,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2019-08-04]",
+    "from": "[..2004-10-30]",
     "to": "ongoing",
     "parts": [
      [
@@ -37557,11 +37574,12 @@
       "r_sanyo_main_line"
      ]
     ],
-    "why": "공식 역 번호가 小倉 JA51–門司 JA52–下関 JA53으로 鹿児島本線과 따로 매겨져 「JA 山陽本線」으로 그려짐. JR九州 법적 구간은 門司–下関. 시작 [..2019-08-04]: 뒤 끝은 小倉 JA51–下関 JA53을 그린 회사 역 번호 노선도(「2018年 9月 現在」)가 보관된 날이라 같은 자료를 쓰는 筑肥線（姪浜–西唐津）과 같음. 앞 끝은 번호를 넣기 전에도 이 이름으로 안내했는지 몰라 비움.",
+    "why": "공식 역 번호가 小倉 JA51–門司 JA52–下関 JA53으로 鹿児島本線과 따로 매겨져 「JA 山陽本線」으로 그려짐. JR九州 법적 구간은 門司–下関. 시작 [..2004-10-30]: 뒤 끝은 2004-10-30(일본 시각)에 보관된 자료의 날: 小倉駅 시각표에 「山陽本線 門司・下関方面」이 있음(번호를 넣기 전에도 이 이름으로 안내함). 앞 끝은 번호를 넣기 전에도 이 이름으로 안내했는지 몰라 비움.",
     "src": [
      "『JR九州 駅ナンバリング路線図』(九州旅客鉄道, 2022-09) https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
      "https://web.archive.org/web/20190804222936/https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
-     "https://ja.wikipedia.org/w/index.php?title=山陽本線&oldid=111054473"
+     "https://ja.wikipedia.org/w/index.php?title=山陽本線&oldid=111054473",
+     "https://web.archive.org/web/20041030114548/http://www.jrkyushu-timetable.jp:80/cgi-bin/jr-k_time/tt_dep.cgi?c=28155"
     ]
    }
   ],
@@ -38379,7 +38397,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2026-01-22]",
+    "from": "[..2025-09-10]",
     "to": "ongoing",
     "parts": [
      [
@@ -38389,11 +38407,12 @@
       "r_fukuen_line"
      ]
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「福塩線(福山～府中)」). 보통열차는 각역 정차. 2026-01-22 보관된 회사 구간 시각표의 제목이 「福塩線(福山～府中)」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「福塩線(福山～府中)」). 보통열차는 각역 정차. 2026-01-22 보관된 회사 구간 시각표의 제목이 「福塩線(福山～府中)」. 시작일은 모름. 뒤 끝은 2025-09-10(일본 시각)에 보관된 자료의 날: 회사 구간 시각표(2025-08-31분)의 제목에 「福塩線(福山～府中)」이 있음.",
     "src": [
      "https://web.archive.org/web/20260122044717/https://timetable.jr-odekake.net/line-timetable/2419",
      "https://timetable.jr-odekake.net/line-timetable/2419",
-     "https://timetable.jr-odekake.net/line-timetable/2420"
+     "https://timetable.jr-odekake.net/line-timetable/2420",
+     "https://web.archive.org/web/20250910103856/https://timetable.jr-odekake.net/line-timetable/2419?min=&index=&dep_node=&arv_node=&year=2025&month=8&day=31&hour="
     ]
    }
   ],
@@ -38920,7 +38939,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2020-02-23]",
+    "from": "[..2005-12-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -38930,12 +38949,13 @@
       "r_kansai_main_line"
      ]
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「関西本線(亀山～加茂)」). 보통열차는 각역 정차. 2020-02-23 보관된 회사 열차 위치 목록에 「関西線 加茂～亀山」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「関西本線(亀山～加茂)」). 보통열차는 각역 정차. 2020-02-23 보관된 회사 열차 위치 목록에 「関西線 加茂～亀山」. 시작일은 모름. 뒤 끝은 2005-12-05(일본 시각)에 보관된 자료의 날: 회사 운행 정보의 노선 목록에 「大和路線(加茂～ＪＲ難波)」과 따로 「関西線(亀山～加茂)」이 있음.",
     "src": [
      "https://web.archive.org/web/20200223132720/https://www.train-guide.westjr.co.jp/api/v3/area_kinki_master.json",
      "https://timetable.jr-odekake.net/line-timetable/2328",
      "https://timetable.jr-odekake.net/line-timetable/2329",
-     "https://timetable.jr-odekake.net/line-timetable/2299"
+     "https://timetable.jr-odekake.net/line-timetable/2299",
+     "https://web.archive.org/web/20051205014010/http://trafficinfo.westjr.co.jp:80/kinki.html"
     ]
    }
   ],
@@ -38985,7 +39005,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2025-09-22]",
+    "from": "[..2005-12-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -38995,12 +39015,13 @@
       "r_kisei_main_line"
      ]
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「紀勢本線(和歌山～和歌山市)」). 보통열차는 각역 정차. 같은 주소의 쪽이 2025-09-22에 있었다는 것은 보관소 목록으로만 확인(그 사본은 열리지 않음), 적힌 글자는 2026-12-23에 읽음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「紀勢本線(和歌山～和歌山市)」). 보통열차는 각역 정차. 같은 주소의 쪽이 2025-09-22에 있었다는 것은 보관소 목록으로만 확인(그 사본은 열리지 않음), 적힌 글자는 2026-12-23에 읽음. 시작일은 모름. 뒤 끝은 2005-12-05(일본 시각)에 보관된 자료의 날: 회사 운행 정보의 노선 목록에 「きのくに線(和歌山～新宮)」과 따로 「紀勢線(和歌山～和歌山市)」이 있음.",
     "src": [
      "https://web.archive.org/web/20250921234301/https://timetable.jr-odekake.net/line-timetable/2316",
      "https://timetable.jr-odekake.net/line-timetable/2313",
      "https://timetable.jr-odekake.net/line-timetable/2316",
-     "https://timetable.jr-odekake.net/line-timetable/2314"
+     "https://timetable.jr-odekake.net/line-timetable/2314",
+     "https://web.archive.org/web/20051205014010/http://trafficinfo.westjr.co.jp:80/kinki.html"
     ]
    }
   ],
