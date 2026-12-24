@@ -117,6 +117,8 @@ File _merged(List<File> files, Directory temp) {
     }
   } on s3.SqliteException {
     // 손상된 사본은 살리기가 읽은 데까지 읽는다
+  } on FormatException {
+    // 오류의 글이 UTF-8이 아닌 손상도 같다
   }
   return main;
 }

@@ -89,7 +89,7 @@ M=[
  ('-wal을 본체보다 먼저 옮김',STORE+'startup/user_db_file.dart',"sidecars = ['-wal', '-shm', '']","sidecars = ['', '-wal', '-shm']"),
  ('데이터 페이지 손상을 찾음',STORE+'startup/user_db_file.dart',"      if (verdict != 'ok') return const UserDbCorrupt();\n",""),
  ('세션 중 손상은 격리',STORE+'startup/cold_start.dart',"      if (_isCorrupt(e)) {","      if (false) {"),
- ('드리프트가 싼 오류를 푼다',STORE+'startup/cold_start.dart',"error is DriftRemoteException ? error.remoteCause : error","error"),
+ ('드리프트가 싼 오류를 푼다',STORE+'startup/cold_start.dart',"        DriftRemoteException(:final remoteCause) => _cause(remoteCause),\n",""),
  ('앞선 형식은 거부',CORE+'backup/backup_envelope.dart',"  if (header.format > BackupHeader.currentFormat) return RestorePath.refuse;\n",""),
  ('앞선 형식은 해석 안 함',CORE+'backup/backup_codec.dart',"    if (header.format > BackupHeader.currentFormat) {","    if (false) {"),
  ('다른 앱 파일은 없는 파일',STORE+'backup/auto_backup.dart',"      if (!isOurBackup(other, text)) continue;\n",""),

@@ -129,10 +129,12 @@ final class UserDbFile {
   /// 손상은 SQLite가 그렇다고 답할 때만이다. 권한이나 공간 문제로 기록을 격리하면 안 된다.
   ///
   /// 읽기 전용으로 연다. 쓰기로 열면 손상된 파일을 닫으면서 SQLite가 `-wal`을 지운다.
+  /// 롤백 저널이 남아 있을 때만 먼저 되돌린다([_rollBackJournal]).
   UserDbProbe probe() {
     if (!file.existsSync()) return const UserDbAbsent();
     s3.Database? db;
     try {
+      _rollBackJournal();
       db = s3.sqlite3.open(file.path, mode: s3.OpenMode.readOnly);
       final version = db.select('PRAGMA user_version').single.values.first! as int;
       db.select('SELECT count(*) FROM sqlite_master');
@@ -146,10 +148,25 @@ final class UserDbFile {
         return const UserDbCorrupt();
       }
       return UserDbUnavailable(e.message);
+    } on FormatException {
+      // SQLite의 답에 UTF-8이 아닌 글자가 섞였다(망가진 스키마의 표 이름 등). 권한·공간 오류의 글은 늘 ASCII다
+      return const UserDbCorrupt();
     } on FileSystemException catch (e) {
       return UserDbUnavailable(e.message);
     } finally {
       db?.close();
+    }
+  }
+
+  /// 첫 생성이 WAL로 바뀌기 전에 죽으면 롤백 저널(`-journal`)이 남는다. 읽기 전용 연결은 저널을 되돌리지 못해 시작마다
+  /// 같은 오류가 나므로, 저널이 있을 때만 쓰기로 한 번 열어 SQLite가 되돌리게 한다. WAL로 쓰는 파일에는 저널이 생기지 않는다.
+  void _rollBackJournal() {
+    if (!File('${file.path}-journal').existsSync()) return;
+    final db = s3.sqlite3.open(file.path, mode: s3.OpenMode.readWrite);
+    try {
+      db.select('SELECT count(*) FROM sqlite_master');
+    } finally {
+      db.close();
     }
   }
 
