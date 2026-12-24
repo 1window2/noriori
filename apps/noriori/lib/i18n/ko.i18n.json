@@ -31,7 +31,9 @@
     "errorCode": "코드 $code",
     "rescue": "기록 파일 내보내기",
     "rescueHint": "지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능",
+    "rescueOriginalHint": "지금 기록 파일의 원본을 그대로 공유",
     "rescued": "기록 파일 내보냄",
+    "rescuedOriginal": "기록 파일 원본 내보냄",
     "rescuedRaw": "백업 형식으로 읽지 못해 원본 파일로 내보냄",
     "rescueNone": "내보낼 기록 파일 없음",
     "rescueFailed": "기록 파일 내보내기 실패"
@@ -98,6 +100,9 @@
       "error": "계산 실패"
     },
     "deleted": "기록 삭제됨",
+    "deletedCount": {
+      "other": "기록 $n건 삭제됨"
+    },
     "undo": "되돌리기",
     "delete": "삭제",
     "km": "$km km",
@@ -433,6 +438,8 @@
     "never": "없음",
     "lastFailed": "마지막 백업 실패",
     "backupNow": "지금 백업",
+    "backupDone": "백업 완료",
+    "backupCurrent": "새로 백업할 내용 없음",
     "restore": "복원",
     "restoreHint": "백업 파일을 현재 기록에 병합. 같은 기록은 나중에 수정한 쪽 유지",
     "noFiles": "백업 파일 없음",
@@ -1001,7 +1008,7 @@
     "datesDiffer": "기록마다 날짜 다름 · 날짜를 고치면 하나로 맞춤",
     "serviceCleared": "그날 없는 운행 계통 · 정하지 않음으로 변경",
     "memoLoss": {
-      "other": "메모가 있는 기록 $n건 삭제 · 휴지통에 30일 보관"
+      "other": "메모가 있는 기록 $n건 삭제 · 「삭제한 기록」에 30일 보관"
     },
     "memoMoved": "메모가 옮겨지는 기록",
     "editConfirm": "저장 전 확인",

@@ -31,7 +31,9 @@
     "errorCode": "コード $code",
     "rescue": "記録ファイルを書き出す",
     "rescueHint": "現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能",
+    "rescueOriginalHint": "現在の記録ファイルの原本をそのまま共有",
     "rescued": "記録ファイルを書き出し済",
+    "rescuedOriginal": "記録ファイルの原本を書き出し済",
     "rescuedRaw": "バックアップ形式で読めず元のファイルで書き出し",
     "rescueNone": "書き出す記録ファイルなし",
     "rescueFailed": "記録ファイルの書き出し失敗"
@@ -98,6 +100,9 @@
       "error": "計算失敗"
     },
     "deleted": "記録を削除済",
+    "deletedCount": {
+      "other": "記録$n件を削除済"
+    },
     "undo": "元に戻す",
     "delete": "削除",
     "km": "$km km",
@@ -433,6 +438,8 @@
     "never": "なし",
     "lastFailed": "前回のバックアップ失敗",
     "backupNow": "今すぐバックアップ",
+    "backupDone": "バックアップ完了",
+    "backupCurrent": "新しくバックアップする内容なし",
     "restore": "復元",
     "restoreHint": "バックアップファイルを現在の記録に統合。同じ記録は後に編集した方を保持",
     "noFiles": "バックアップファイルなし",
@@ -1001,7 +1008,7 @@
     "datesDiffer": "記録ごとに日付が異なる・日付を直すと統一",
     "serviceCleared": "その日に無い運転系統・未指定に変更",
     "memoLoss": {
-      "other": "メモのある記録$n件を削除・ゴミ箱に30日保管"
+      "other": "メモのある記録$n件を削除・「削除した記録」に30日保管"
     },
     "memoMoved": "メモが移る記録",
     "editConfirm": "保存前の確認",

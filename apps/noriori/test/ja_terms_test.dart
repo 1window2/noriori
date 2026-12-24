@@ -29,4 +29,18 @@ void main() {
       expect(lines.any((line) => line.contains(term)), isTrue, reason: '$language에 「$term」이 없음: 시험이 헛돈다');
     }
   });
+
+  test('지운 기록을 두는 곳과 확인할 기록은 언어마다 한 말로 쓴다', () {
+    final unified = {
+      'ko': (RegExp('휴지통'), '삭제한 기록'),
+      'en': (RegExp(r'\btrash\b|\brecycle\b|needs review', caseSensitive: false), 'Deleted rides'),
+      'ja': (RegExp('ゴミ箱|ごみ箱'), '削除した記録'),
+    };
+    for (final MapEntry(key: language, value: (other, term)) in unified.entries) {
+      final lines = File('lib/i18n/$language.i18n.json').readAsLinesSync();
+      expect([for (final line in lines) if (other.hasMatch(line)) line.trim()], isEmpty, reason: '$language: 「$term」으로 쓴다');
+      expect(lines.any((line) => line.contains(term)), isTrue, reason: '$language에 「$term」이 없음: 시험이 헛돈다');
+    }
+    expect(File('lib/i18n/en.i18n.json').readAsStringSync(), contains('Needs check'));
+  });
 }

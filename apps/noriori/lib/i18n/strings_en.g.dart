@@ -189,7 +189,9 @@ class _Translations$start$en implements Translations$start$ko {
 	@override String errorCode({required Object code}) => 'Code ${code}';
 	@override String get rescue => 'Export ride file';
 	@override String get rescueHint => 'Shares your rides as one file to restore on another device or after reinstalling';
+	@override String get rescueOriginalHint => 'Shares the original ride files as they are';
 	@override String get rescued => 'Ride file exported';
+	@override String get rescuedOriginal => 'Original ride files exported';
 	@override String get rescuedRaw => 'Couldn\'t read it as a backup. Exported the original file';
 	@override String get rescueNone => 'No ride file to export';
 	@override String get rescueFailed => 'Couldn\'t export the ride file';
@@ -258,6 +260,10 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String get dateUnknown => 'Date unknown';
 	@override late final _Translations$record$status$en status = _Translations$record$status$en._(_root);
 	@override String get deleted => 'Ride deleted';
+	@override String deletedCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride deleted',
+		other: '${n} rides deleted',
+	);
 	@override String get undo => 'Undo';
 	@override String get delete => 'Delete';
 	@override String km({required Object km}) => '${km} km';
@@ -329,7 +335,7 @@ class _Translations$record$en implements Translations$record$ko {
 		other: 'via ${n} lines',
 	);
 	@override String journeyMatched({required Object k, required Object n}) => '${k}/${n} legs';
-	@override String get journeyCheck => 'Needs review';
+	@override String get journeyCheck => 'Needs check';
 	@override String journeyEdit({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}';
 	@override String journeyDelete({required Object from, required Object to}) => 'Delete connected rides: ${from}→${to}';
 	@override String journeyDeleted({required Object n}) => '${n} connected rides deleted';
@@ -377,8 +383,8 @@ class _Translations$stats$en implements Translations$stats$ko {
 		other: '${n} sections undetermined',
 	);
 	@override String review({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} ride needs review · ${km} km',
-		other: '${n} rides need review · ${km} km',
+		one: 'Needs check: ${n} ride · ${km} km',
+		other: 'Needs check: ${n} rides · ${km} km',
 	);
 	@override String badges({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} badge',
@@ -605,6 +611,8 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get never => 'Never';
 	@override String get lastFailed => 'Last backup failed';
 	@override String get backupNow => 'Back up now';
+	@override String get backupDone => 'Backed up';
+	@override String get backupCurrent => 'Nothing new to back up';
 	@override String get restore => 'Restore';
 	@override String get restoreHint => 'Merges a backup into your rides. For duplicates, the latest edit is kept';
 	@override String get noFiles => 'No backup files';
@@ -1229,15 +1237,15 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get datesDiffer => 'Dates differ · editing sets one date';
 	@override String get serviceCleared => 'Service not running that day · cleared';
 	@override String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} ride with notes will be deleted · kept in trash 30 days',
-		other: '${n} rides with notes will be deleted · kept in trash 30 days',
+		one: '${n} ride with notes will be deleted · kept in Deleted rides for 30 days',
+		other: '${n} rides with notes will be deleted · kept in Deleted rides for 30 days',
 	);
 	@override String get memoMoved => 'Notes move to a changed ride';
 	@override String get editConfirm => 'Before saving';
 	@override String get editDelete => 'Delete connected rides';
 	@override String get editSaved => 'Connected rides updated';
 	@override String get editStale => 'Rides changed meanwhile · reopen to edit';
-	@override String get overlapHint => 'Needs review · pick a route to tidy up';
+	@override String get overlapHint => 'Needs check · pick a route to tidy up';
 	@override String dateLines({required Object from, required Object to}) => 'Lines changed: ${from} → ${to}';
 	@override String dateLinesNow({required Object lines}) => 'Lines changed: ${lines}';
 	@override String dateTransferLost({required Object stations}) => 'Transfer mark removed: ${stations}';
@@ -1455,9 +1463,9 @@ class _Translations$record$status$en implements Translations$record$status$ko {
 
 	// Translations
 	@override String get partial => 'Partially confirmed';
-	@override String get needsInput => 'Needs review';
-	@override String get unknownRef => 'Needs review';
-	@override String get invalid => 'Needs review';
+	@override String get needsInput => 'Needs check';
+	@override String get unknownRef => 'Needs check';
+	@override String get invalid => 'Needs check';
 	@override String get error => 'Couldn\'t calculate';
 }
 
@@ -1802,7 +1810,9 @@ extension on TranslationsEn {
 			'start.errorCode' => ({required Object code}) => 'Code ${code}',
 			'start.rescue' => 'Export ride file',
 			'start.rescueHint' => 'Shares your rides as one file to restore on another device or after reinstalling',
+			'start.rescueOriginalHint' => 'Shares the original ride files as they are',
 			'start.rescued' => 'Ride file exported',
+			'start.rescuedOriginal' => 'Original ride files exported',
 			'start.rescuedRaw' => 'Couldn\'t read it as a backup. Exported the original file',
 			'start.rescueNone' => 'No ride file to export',
 			'start.rescueFailed' => 'Couldn\'t export the ride file',
@@ -1856,11 +1866,12 @@ extension on TranslationsEn {
 			'record.add' => 'Add ride',
 			'record.dateUnknown' => 'Date unknown',
 			'record.status.partial' => 'Partially confirmed',
-			'record.status.needsInput' => 'Needs review',
-			'record.status.unknownRef' => 'Needs review',
-			'record.status.invalid' => 'Needs review',
+			'record.status.needsInput' => 'Needs check',
+			'record.status.unknownRef' => 'Needs check',
+			'record.status.invalid' => 'Needs check',
 			'record.status.error' => 'Couldn\'t calculate',
 			'record.deleted' => 'Ride deleted',
+			'record.deletedCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride deleted', other: '${n} rides deleted', ), 
 			'record.undo' => 'Undo',
 			'record.delete' => 'Delete',
 			'record.km' => ({required Object km}) => '${km} km',
@@ -1937,7 +1948,7 @@ extension on TranslationsEn {
 			'record.visitDelete' => ({required Object name}) => 'Delete: ${name}',
 			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'via ${n} line', other: 'via ${n} lines', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} legs',
-			'record.journeyCheck' => 'Needs review',
+			'record.journeyCheck' => 'Needs check',
 			'record.journeyEdit' => ({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}',
 			'record.journeyDelete' => ({required Object from, required Object to}) => 'Delete connected rides: ${from}→${to}',
 			'record.journeyDeleted' => ({required Object n}) => '${n} connected rides deleted',
@@ -1972,7 +1983,7 @@ extension on TranslationsEn {
 			'stats.visited' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} station visited', other: '${n} stations visited', ), 
 			'stats.decade' => ({required Object year}) => '${year}s',
 			'stats.undecided' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} section undetermined', other: '${n} sections undetermined', ), 
-			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride needs review · ${km} km', other: '${n} rides need review · ${km} km', ), 
+			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Needs check: ${n} ride · ${km} km', other: 'Needs check: ${n} rides · ${km} km', ), 
 			'stats.badges' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} badge', other: '${n} badges', ), 
 			'stats.visitedClosed' => ({required Object n}) => '${n} closed',
 			'stats.spokenRidden' => ({required Object num, required Object den}) => '${num} of ${den} km',
@@ -2150,6 +2161,8 @@ extension on TranslationsEn {
 			'data.never' => 'Never',
 			'data.lastFailed' => 'Last backup failed',
 			'data.backupNow' => 'Back up now',
+			'data.backupDone' => 'Backed up',
+			'data.backupCurrent' => 'Nothing new to back up',
 			'data.restore' => 'Restore',
 			'data.restoreHint' => 'Merges a backup into your rides. For duplicates, the latest edit is kept',
 			'data.noFiles' => 'No backup files',
@@ -2284,13 +2297,13 @@ extension on TranslationsEn {
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.allTime' => 'All time',
 			'ticket.close' => 'Close',
 			'sources.title' => 'Data sources',
 			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
-			_ => null,
-		} ?? switch (path) {
 			'sources.n02.use' => 'Track geometry, station coordinate corrections',
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
@@ -2587,13 +2600,13 @@ extension on TranslationsEn {
 			'journey.storedRestore' => 'Back to saved route',
 			'journey.datesDiffer' => 'Dates differ · editing sets one date',
 			'journey.serviceCleared' => 'Service not running that day · cleared',
-			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride with notes will be deleted · kept in trash 30 days', other: '${n} rides with notes will be deleted · kept in trash 30 days', ), 
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride with notes will be deleted · kept in Deleted rides for 30 days', other: '${n} rides with notes will be deleted · kept in Deleted rides for 30 days', ), 
 			'journey.memoMoved' => 'Notes move to a changed ride',
 			'journey.editConfirm' => 'Before saving',
 			'journey.editDelete' => 'Delete connected rides',
 			'journey.editSaved' => 'Connected rides updated',
 			'journey.editStale' => 'Rides changed meanwhile · reopen to edit',
-			'journey.overlapHint' => 'Needs review · pick a route to tidy up',
+			'journey.overlapHint' => 'Needs check · pick a route to tidy up',
 			'journey.dateLines' => ({required Object from, required Object to}) => 'Lines changed: ${from} → ${to}',
 			'journey.dateLinesNow' => ({required Object lines}) => 'Lines changed: ${lines}',
 			'journey.dateTransferLost' => ({required Object stations}) => 'Transfer mark removed: ${stations}',

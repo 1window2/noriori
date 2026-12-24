@@ -189,7 +189,9 @@ class _Translations$start$ja implements Translations$start$ko {
 	@override String errorCode({required Object code}) => 'コード ${code}';
 	@override String get rescue => '記録ファイルを書き出す';
 	@override String get rescueHint => '現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能';
+	@override String get rescueOriginalHint => '現在の記録ファイルの原本をそのまま共有';
 	@override String get rescued => '記録ファイルを書き出し済';
+	@override String get rescuedOriginal => '記録ファイルの原本を書き出し済';
 	@override String get rescuedRaw => 'バックアップ形式で読めず元のファイルで書き出し';
 	@override String get rescueNone => '書き出す記録ファイルなし';
 	@override String get rescueFailed => '記録ファイルの書き出し失敗';
@@ -258,6 +260,9 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String get dateUnknown => '日付不明';
 	@override late final _Translations$record$status$ja status = _Translations$record$status$ja._(_root);
 	@override String get deleted => '記録を削除済';
+	@override String deletedCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録${n}件を削除済',
+	);
 	@override String get undo => '元に戻す';
 	@override String get delete => '削除';
 	@override String km({required Object km}) => '${km} km';
@@ -593,6 +598,8 @@ class _Translations$data$ja implements Translations$data$ko {
 	@override String get never => 'なし';
 	@override String get lastFailed => '前回のバックアップ失敗';
 	@override String get backupNow => '今すぐバックアップ';
+	@override String get backupDone => 'バックアップ完了';
+	@override String get backupCurrent => '新しくバックアップする内容なし';
 	@override String get restore => '復元';
 	@override String get restoreHint => 'バックアップファイルを現在の記録に統合。同じ記録は後に編集した方を保持';
 	@override String get noFiles => 'バックアップファイルなし';
@@ -1184,7 +1191,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get datesDiffer => '記録ごとに日付が異なる・日付を直すと統一';
 	@override String get serviceCleared => 'その日に無い運転系統・未指定に変更';
 	@override String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: 'メモのある記録${n}件を削除・ゴミ箱に30日保管',
+		other: 'メモのある記録${n}件を削除・「削除した記録」に30日保管',
 	);
 	@override String get memoMoved => 'メモが移る記録';
 	@override String get editConfirm => '保存前の確認';
@@ -1753,7 +1760,9 @@ extension on TranslationsJa {
 			'start.errorCode' => ({required Object code}) => 'コード ${code}',
 			'start.rescue' => '記録ファイルを書き出す',
 			'start.rescueHint' => '現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能',
+			'start.rescueOriginalHint' => '現在の記録ファイルの原本をそのまま共有',
 			'start.rescued' => '記録ファイルを書き出し済',
+			'start.rescuedOriginal' => '記録ファイルの原本を書き出し済',
 			'start.rescuedRaw' => 'バックアップ形式で読めず元のファイルで書き出し',
 			'start.rescueNone' => '書き出す記録ファイルなし',
 			'start.rescueFailed' => '記録ファイルの書き出し失敗',
@@ -1812,6 +1821,7 @@ extension on TranslationsJa {
 			'record.status.invalid' => '要確認',
 			'record.status.error' => '計算失敗',
 			'record.deleted' => '記録を削除済',
+			'record.deletedCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除済', ), 
 			'record.undo' => '元に戻す',
 			'record.delete' => '削除',
 			'record.km' => ({required Object km}) => '${km} km',
@@ -2101,6 +2111,8 @@ extension on TranslationsJa {
 			'data.never' => 'なし',
 			'data.lastFailed' => '前回のバックアップ失敗',
 			'data.backupNow' => '今すぐバックアップ',
+			'data.backupDone' => 'バックアップ完了',
+			'data.backupCurrent' => '新しくバックアップする内容なし',
 			'data.restore' => '復元',
 			'data.restoreHint' => 'バックアップファイルを現在の記録に統合。同じ記録は後に編集した方を保持',
 			'data.noFiles' => 'バックアップファイルなし',
@@ -2235,13 +2247,13 @@ extension on TranslationsJa {
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
 			'ticket.noDate' => '日付不明',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.allTime' => '歴代',
 			'ticket.close' => '閉じる',
 			'sources.title' => 'データの出典',
 			'sources.intro' => '名称・距離・日付などの事実情報を複数の出典から収集。norioriのデータはCC BY-SA 4.0。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
-			_ => null,
-		} ?? switch (path) {
 			'sources.n02.use' => '線路形状、駅座標の補正',
 			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
@@ -2538,7 +2550,7 @@ extension on TranslationsJa {
 			'journey.storedRestore' => '保存した経路に戻す',
 			'journey.datesDiffer' => '記録ごとに日付が異なる・日付を直すと統一',
 			'journey.serviceCleared' => 'その日に無い運転系統・未指定に変更',
-			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'メモのある記録${n}件を削除・ゴミ箱に30日保管', ), 
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'メモのある記録${n}件を削除・「削除した記録」に30日保管', ), 
 			'journey.memoMoved' => 'メモが移る記録',
 			'journey.editConfirm' => '保存前の確認',
 			'journey.editDelete' => '乗り継ぎ記録を削除',

@@ -243,8 +243,14 @@ class Translations$start$ko {
 	/// ko: '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능'
 	String get rescueHint => '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능';
 
+	/// ko: '지금 기록 파일의 원본을 그대로 공유'
+	String get rescueOriginalHint => '지금 기록 파일의 원본을 그대로 공유';
+
 	/// ko: '기록 파일 내보냄'
 	String get rescued => '기록 파일 내보냄';
+
+	/// ko: '기록 파일 원본 내보냄'
+	String get rescuedOriginal => '기록 파일 원본 내보냄';
 
 	/// ko: '백업 형식으로 읽지 못해 원본 파일로 내보냄'
 	String get rescuedRaw => '백업 형식으로 읽지 못해 원본 파일로 내보냄';
@@ -411,6 +417,11 @@ class Translations$record$ko {
 
 	/// ko: '기록 삭제됨'
 	String get deleted => '기록 삭제됨';
+
+	/// ko: '(other) {기록 $n건 삭제됨}'
+	String deletedCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건 삭제됨',
+	);
 
 	/// ko: '되돌리기'
 	String get undo => '되돌리기';
@@ -1270,6 +1281,12 @@ class Translations$data$ko {
 
 	/// ko: '지금 백업'
 	String get backupNow => '지금 백업';
+
+	/// ko: '백업 완료'
+	String get backupDone => '백업 완료';
+
+	/// ko: '새로 백업할 내용 없음'
+	String get backupCurrent => '새로 백업할 내용 없음';
 
 	/// ko: '복원'
 	String get restore => '복원';
@@ -2590,9 +2607,9 @@ class Translations$journey$ko {
 	/// ko: '그날 없는 운행 계통 · 정하지 않음으로 변경'
 	String get serviceCleared => '그날 없는 운행 계통 · 정하지 않음으로 변경';
 
-	/// ko: '(other) {메모가 있는 기록 $n건 삭제 · 휴지통에 30일 보관}'
+	/// ko: '(other) {메모가 있는 기록 $n건 삭제 · 「삭제한 기록」에 30일 보관}'
 	String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '메모가 있는 기록 ${n}건 삭제 · 휴지통에 30일 보관',
+		other: '메모가 있는 기록 ${n}건 삭제 · 「삭제한 기록」에 30일 보관',
 	);
 
 	/// ko: '메모가 옮겨지는 기록'
@@ -3590,7 +3607,9 @@ extension on Translations {
 			'start.errorCode' => ({required Object code}) => '코드 ${code}',
 			'start.rescue' => '기록 파일 내보내기',
 			'start.rescueHint' => '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능',
+			'start.rescueOriginalHint' => '지금 기록 파일의 원본을 그대로 공유',
 			'start.rescued' => '기록 파일 내보냄',
+			'start.rescuedOriginal' => '기록 파일 원본 내보냄',
 			'start.rescuedRaw' => '백업 형식으로 읽지 못해 원본 파일로 내보냄',
 			'start.rescueNone' => '내보낼 기록 파일 없음',
 			'start.rescueFailed' => '기록 파일 내보내기 실패',
@@ -3649,6 +3668,7 @@ extension on Translations {
 			'record.status.invalid' => '확인 필요',
 			'record.status.error' => '계산 실패',
 			'record.deleted' => '기록 삭제됨',
+			'record.deletedCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제됨', ), 
 			'record.undo' => '되돌리기',
 			'record.delete' => '삭제',
 			'record.km' => ({required Object km}) => '${km} km',
@@ -3938,6 +3958,8 @@ extension on Translations {
 			'data.never' => '없음',
 			'data.lastFailed' => '마지막 백업 실패',
 			'data.backupNow' => '지금 백업',
+			'data.backupDone' => '백업 완료',
+			'data.backupCurrent' => '새로 백업할 내용 없음',
 			'data.restore' => '복원',
 			'data.restoreHint' => '백업 파일을 현재 기록에 병합. 같은 기록은 나중에 수정한 쪽 유지',
 			'data.noFiles' => '백업 파일 없음',
@@ -4072,13 +4094,13 @@ extension on Translations {
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
 			'ticket.noDate' => '날짜 모름',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.allTime' => '역대',
 			'ticket.close' => '닫기',
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
-			_ => null,
-		} ?? switch (path) {
 			'sources.n02.use' => '선로 모양, 역 좌표 교정',
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
@@ -4375,7 +4397,7 @@ extension on Translations {
 			'journey.storedRestore' => '저장된 경로로',
 			'journey.datesDiffer' => '기록마다 날짜 다름 · 날짜를 고치면 하나로 맞춤',
 			'journey.serviceCleared' => '그날 없는 운행 계통 · 정하지 않음으로 변경',
-			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '메모가 있는 기록 ${n}건 삭제 · 휴지통에 30일 보관', ), 
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '메모가 있는 기록 ${n}건 삭제 · 「삭제한 기록」에 30일 보관', ), 
 			'journey.memoMoved' => '메모가 옮겨지는 기록',
 			'journey.editConfirm' => '저장 전 확인',
 			'journey.editDelete' => '이어 탄 기록 삭제',
