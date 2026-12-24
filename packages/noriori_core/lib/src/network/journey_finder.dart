@@ -368,8 +368,10 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 환승」이다. 켜면 그 역에서 내리거나
 /// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 환승으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
-/// 잣대는 일반화 시간 G([estimatedMinutes]) 하나다. 같은 역을 두 번 지나지 않으면서 G가 가장 작은 길을 찾는다. 新幹線을 타는 길은 新幹線 없는 길보다
-/// 뚜렷이 나을 때만([_worthShinkansen]) 1번이고, 그때도 이 함수의 답은 新幹線 없는 길이다. 1번은 [planJourneyDefault]가 낸다.
+/// 잣대는 일반화 시간 G([estimatedMinutes])다. G가 가장 작은 길을 찾고, 그 길이 같은 역을 두 번 지나면 두 번 지나지 않는 다음 길을 정한 수
+/// ([_onceSearches])까지 찾는다. 그 안에 없으면 거리의 차례로 한 번 더 찾고, 그래도 없으면 같은 역을 두 번 지나는 처음 길이 답이다.
+/// 新幹線을 타는 길은 新幹線 없는 길보다 뚜렷이 나을 때만([_worthShinkansen]) 1번이고, 그때도 이 함수의 답은 新幹線 없는 길이다. 1번은
+/// [planJourneyDefault]가 낸다.
 ///
 /// 도보환승([TransferKind.walk])이 든 길은 그날 그것 없이 갈 수 있으면 1번이 아니다. 정기권이나 특별한 표로만 이어지는 두 역이라 대개는 운임을 다시
 /// 낸다. G를 견주지 않고, 그 쌍이 없는 것처럼 찾은 답이 1번이다. 간접환승만 든 길은 G로만 견준다.
@@ -578,7 +580,7 @@ typedef _Seam = ({_Seat to, String edge, int meters, int stale, int shink, int s
 /// 그날 망의 한 자리: 노드에서 그 계통에 타고 있다. 찾기는 상태를 글자 열쇠가 아니라 [index]로 가린다. 한 찾기가 자리를 만 번 넘게
 /// 보므로 열쇠를 이어 붙이고 되찾는 일이 찾기 시간의 대부분이었다.
 final class _Seat {
-  _Seat(this.place, this.routeId, this.rank, this.kmh);
+  _Seat(this.place, this.routeId, this.rank, this.kmh, {required this.shinkansen});
 
   final _Place place;
   final String routeId;
@@ -588,6 +590,9 @@ final class _Seat {
 
   /// G의 종별 속도([_kmhOf]).
   final int kmh;
+
+  /// 新幹線 노선의 자리([NetworkData.shinkansenLines]).
+  final bool shinkansen;
 
   /// (노선 표 자리, 계통, 노드) 차례의 번호. 비교 키다.
   late final int index;
@@ -801,7 +806,8 @@ _Graph _build(Network network, DateSpan? day) {
   final byRoute = <String, Map<String, _Seat>>{};
   _Seat seatOf(String route, String node) => (byRoute[route] ??= {}).putIfAbsent(node, () {
         final line = network.routes[route]!.lineId;
-        return _Seat(places[node] ??= _Place(node), route, network.lineRankOf(line), _kmhOf(network, line));
+        return _Seat(places[node] ??= _Place(node), route, network.lineRankOf(line), _kmhOf(network, line),
+            shinkansen: shinkansen.contains(line));
       });
 
   for (final route in network.routes.keys) {
@@ -1032,8 +1038,8 @@ final class _Rules {
 
 // ── 한 망 찾기 ───────────────────────────────────────────────────────────
 
-/// 다른 후보를 넓혀 찾을 때 갈아타기 한 번을 이만큼의 거리로 친다. 1번은 G로 찾으므로 이 값을 보지 않는다. 시험을 맞추려고 바꾸지
-/// 않는다(DESIGN §6.1).
+/// 다른 후보를 넓혀 찾을 때 갈아타기 한 번을 이만큼의 거리로 친다. 1번은 G로 찾으므로 보통 이 값을 보지 않지만, G의 차례로 같은 역을 두 번
+/// 지나지 않는 길을 못 찾아 거리의 차례로 다시 찾을 때([_settle])는 1번도 이 값으로 정해진다. 시험을 맞추려고 바꾸지 않는다(DESIGN §6.1).
 const _transferMeters = 3000;
 
 /// 다른 역까지 [minutes]분 걷는 환승에 더하는 거리. 걷는 시간([Network.walkMinutes])을 재래선 거리로 바꾼 값이다. G로 찾을 때는
@@ -1170,7 +1176,6 @@ _Found? _search(
   final kind = ask.kind;
   final timed = kind == _CostKind.timed;
   final change = timed ? _timedTransferMeters : _transferMeters;
-  bool shink(_Seat seat) => seat.kmh == shinkansenKmh;
   // 같은 노드에서 같은 노선의 다른 계통으로 바꾸거나 서지 않고 지나가는 것(통과 고정)은 구조 환승이 아니다([rankingTransfers]). 날짜 모름이면
   // 경계 판정([judgeBoundaryEarly])처럼 어느 날에도 서지 않은 자리만 통과로 본다
   bool passes(_Seat seat) => dated ? !rules.stands(seat) : !network.stopsOn(seat.routeId, seat.node, null);
@@ -1182,7 +1187,7 @@ _Found? _search(
   final banned = ask.banned;
   final bannedWays = ask.bannedWays;
   bool blocked(String edge, _Seat to) =>
-      (!ask.shinkansen && shink(to)) || banned.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
+      (!ask.shinkansen && to.shinkansen) || banned.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
   final via = ask.via;
   final viaChange = ask.viaChange;
   final cap = kind == _CostKind.trunk || kind == _CostKind.alt ? ask.cap : null;

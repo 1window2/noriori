@@ -438,7 +438,7 @@ void main() {
       expect(journey.cost, 6000);
       final call = judgeBoundaryEarly(network, journey.legs[0], journey.legs[1], day: day, via: journey.viaAt(0))!;
       expect(call.kind, BoundaryKind.via);
-      expect((call.toggle, call.through, call.defaultAlighted), (true, false, viaSplitDefault));
+      expect((call.toggle, call.through, call.defaultAlighted), (true, false, false));
       final glued = journeyParts(journey.legs, [false], viaSplits: journey.viaSplits).single;
       expect([for (final leg in glued.legs) (leg.from, leg.to, leg.meters)], [('a', 'd', 6000)]);
       final split = journeyParts(journey.legs, [true], viaSplits: journey.viaSplits).single;

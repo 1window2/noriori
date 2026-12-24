@@ -33,9 +33,6 @@ const capMax = 100000;
 /// 新幹線 줄기 자리: 新幹線 거리가 전체의 이 비율 이상이어야 한다. 수의 까닭은 기록에 없다.
 const trunkShare = 0.5;
 
-/// V 경계(경유역이 한 계통 구간 가운데) 「내림」의 처음 값. 사용자 결정 2026-12-21.
-const viaSplitDefault = false;
-
 // ── 新幹線 규칙 (v1.1.0-service-display.md §1.3, 사용자 결정 2026-12-22) ──
 
 /// 新幹線 없는 길의 실제 거리가 이보다 짧으면 新幹線 길은 환승이 늘지 않을 때만 1번이다(사용자 결정: 100 km).
@@ -299,7 +296,8 @@ final class JourneyChoiceRun {
     yield* widen(budget);
     final one = [...found, ...pushed];
     var result = pick.choose(alt, trunk, [one]);
-    // 자리가 남으면 아는 길만 되가져온 찾기만큼 더 찾는다. 앞에서 든 후보는 밀려나지 않는다
+    // 자리가 남으면 아는 길만 되가져온 찾기만큼 더 찾는다. 앞에서 찾은 길이 자리를 먼저 받는다. 다만 新幹線 거리가 더 긴 형제가 새로 나오면
+    // 형제 자리가 바뀌고, 화면에서 새 길과 가를 수 없는 길은 싼 쪽만 남는다
     if (result.all.length < choiceLimit) {
       final before = found.length;
       yield* widen(searches + again);
@@ -642,13 +640,11 @@ final class _Pick {
     return half > capMeters ? half : capMeters;
   }
 
-  /// 新幹線 줄기 자리: 新幹線 거리 비중, 구조 환승 ≤ 첫 후보 + 1, 역 묶음 두 번 없음, 줄기 상한 안, 환승 ≤ max(첫 후보 + 1, 3).
+  /// 新幹線 줄기 자리: 新幹線 거리 비중, 구조 환승 ≤ 첫 후보 + 1, 역 묶음 두 번 없음, 줄기 상한 안.
   bool trunkSlot(Journey trunk) {
     if (_shinkansenMeters(trunk) < _edgeMeters(trunk) * trunkShare) return false;
     if (transfersOf(trunk) > t0 + 1) return false;
-    if (_revisits(network, trunk) || trunk.cost > trunkCap) return false;
-    final most = t0 + 1 > 3 ? t0 + 1 : 3;
-    return transfersOf(trunk) <= most;
+    return !_revisits(network, trunk) && trunk.cost <= trunkCap;
   }
 
   int transfersOf(Journey journey) => _transfers.putIfAbsent(journey.pathKey, () => rankingTransfers(network, journey));
