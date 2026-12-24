@@ -10,7 +10,7 @@ import 'package:noriori/app/widgets/pills.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
 import 'package:noriori/features/data/ui/backup_notice_bar.dart';
 import 'package:noriori/features/map/map_style.dart';
-import 'package:noriori/features/map/ui/map_home_screen.dart';
+import 'package:noriori/features/map/ui/map_home_panels.dart';
 import 'package:noriori/i18n/strings.g.dart';
 
 /// 지도 첫 화면 위에 뜨는 것들(상태 표시줄 띠, 필터 칩 이름, 도도부현 범례) (14회차)
@@ -82,7 +82,7 @@ void main() {
 
   group('필터 칩', () {
     test('지도 칩은 짧은 이름(map.chip.*)을 쓰고 범례 시트는 긴 이름 그대로다', () {
-      final source = File('lib/features/map/ui/map_home_screen.dart').readAsStringSync();
+      final source = File('lib/features/map/ui/map_home_panels.dart').readAsStringSync();
       for (final key in ['ridden', 'closed', 'names', 'heat', 'year']) {
         expect(source, contains('label: t.chip.$key,'), reason: key);
       }

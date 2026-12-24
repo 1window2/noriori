@@ -14,6 +14,7 @@ import 'package:noriori/app/widgets/pills.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
 import 'package:noriori/features/data/ui/backup_notice_bar.dart';
 import 'package:noriori/features/map/map_style.dart';
+import 'package:noriori/features/map/ui/map_home_panels.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/map/ui/map_legend_sheet.dart';
 import 'package:noriori/features/map/ui/map_overlay.dart';
