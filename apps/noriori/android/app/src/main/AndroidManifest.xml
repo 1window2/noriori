@@ -8,6 +8,7 @@
         android:label="noriori"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules">
         <!-- `가까운 곳`은 한 번만 묻는다. 백그라운드 위치 서비스는 쓰지 않는다 -->

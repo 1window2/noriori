@@ -151,6 +151,35 @@ void main() {
       expect(_path(router), '/settings');
     });
 
+    testWidgets('앱이 뒤로를 맡는지를 운영체제에 바르게 알린다 (예측 뒤로)', (tester) async {
+      bool? handles;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemNavigator.setFrameworkHandlesBack') handles = call.arguments as bool;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final router = await _mount(tester);
+      await tester.tap(find.text('통계'));
+      await tester.pumpAndSettle();
+      expect(handles, isTrue, reason: '다른 탭은 지도 탭으로 돌아가야 해 앱이 맡는다');
+      unawaited(router.push<void>('/stats/years'));
+      await tester.pumpAndSettle();
+      expect(handles, isTrue);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(handles, isTrue, reason: '탭 안의 화면을 닫은 뒤에도 앱이 맡는다');
+      unawaited(router.push<void>('/settings/sources'));
+      await tester.pumpAndSettle();
+      expect(handles, isTrue);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(handles, isTrue, reason: '탭 위의 화면을 닫은 뒤에도 앱이 맡는다');
+      await tester.tap(find.text('지도'));
+      await tester.pumpAndSettle();
+      expect(handles, isFalse, reason: '지도 탭에서는 운영체제가 홈으로 보낸다');
+    });
+
     testWidgets('지도 탭에서 연 시트는 앱을 나가지 않고 시트만 닫는다', (tester) async {
       await _mount(tester, map: const _Opener());
       await tester.tap(find.text('시트 열기'));
