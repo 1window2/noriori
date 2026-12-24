@@ -186,8 +186,11 @@ def _rows(d):
     if not os.path.isdir(d):return r
     for f in sorted(os.listdir(d)):
         if not f.endswith('.yaml'):continue
-        for l in open(os.path.join(d,f),encoding='utf-8'):
-            if l.startswith('- '):r.append(json.loads(l[2:]))
+        with open(os.path.join(d,f),encoding='utf-8') as fp:
+            for n,l in enumerate(fp,1):
+                if l.startswith('- '):r.append(json.loads(l[2:]))
+                # 시드 동결 뒤에는 사람이 이 파일을 고친다. 들여쓰기나 빈칸이 틀린 행을 말없이 건너뛰지 않는다
+                elif l.strip() and not l.startswith('#'):raise SystemExit(f'{f}:{n}: 읽을 수 없는 줄: {l[:80].rstrip()!r}')
     return r
 # 생성(gen_*)이 놓친 값을 원천에서 다시 찾아 둔 보정. data/source는 재생성 때 비워지므로 overrides에 둔다.
 # 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 빠진다 (DESIGN §2.10)
@@ -233,6 +236,17 @@ def node_canon(n,line=_ANYLINE):
     v=node_split_src().get(n)
     if v is None or (line is not _ANYLINE and line not in v[1]):return n
     return v[0]
+def pair_edges(edges,key):
+    """두 노드로 적은 열쇠(A|B)가 가리키는 칸. 손 표는 최종 DB의 ID로 적으므로, 뒤에서 나뉘는 노드(node_split.json)의 새 ID로 적은 열쇠는
+    원 노드로 되돌려 찾고 새 노드로 옮겨 갈 노선의 칸을 앞세운다 (9회차: 浅草 都電–吾妻橋一丁目). (찾은 열쇠, 칸 목록)을 돌려준다"""
+    def at(k):
+        x=set(k.split('|'))
+        return [e for e in edges.values() if {e['a'],e['b']}==x]
+    es=at(key);sp=node_split_src();new=[n for n in key.split('|') if n in sp]
+    if es or not new:return key,es
+    key='|'.join(node_canon(n) for n in key.split('|'));es=at(key)
+    mv=set().union(*(sp[n][1] for n in new))
+    return key,[e for e in es if e.get('seed_line') in mv] or es
 def load_geo():
     """master.sqlite, rail.pmtiles에 넣는 선형. OSM 선형은 ODbL이라 빠진다 (설계 §2.11)"""
     return [g for g in load('geometry') if g.get('source')!='osm']

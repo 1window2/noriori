@@ -23,7 +23,10 @@ groups=load('groups')
 edges={e['id']:e for e in load('edges')}
 kms={k['edge']:k['km'] for k in load('km')}
 events=load('events')
-_nopatch=bool(os.environ.get('NORIORI_GEN') or os.environ.get('NORIORI_NEW_IDS'))
+# 시드를 다시 만드는 중(NORIORI_GEN)이거나 새 공개 ID를 매기는 중이면 아직 없는 노드·노선을 가리키는 손 행의 검사를 건너뛴다.
+# 동결 뒤의 보통 빌드에서 검사를 끄면 안 되므로 새 ID 변수는 시드를 강제로 다시 만들 때만 듣는다
+_nopatch=bool(os.environ.get('NORIORI_GEN')) or (os.environ.get('NORIORI_NEW_IDS')=='1' and SEED_FORCE)
+if os.environ.get('NORIORI_NEW_IDS') and not _nopatch:print('NORIORI_NEW_IDS는 NORIORI_SEED_FORCE=1과 함께일 때만 듣습니다. 검사를 모두 켜고 컴파일합니다')
 # 사건 보정(옛 data/overrides/events_fix.json)은 시드 동결 때 data/source/events에 흡수했다(더한 사건은 zz_hand.yaml, 고친 사건은 제자리,
 # 근거는 data/source/provenance/hand_rows.json). 흡수 전 컴파일이 보정 행에서 읽던 두 가지는 사건 행의 칸으로 옮겼다:
 #   hand_op     사람이 사업자를 정한 개업 사건. 아래 「개업 사건의 사업자 규칙」과 소급이 바꾸지 않는다(손 값이 이긴다)
@@ -161,7 +164,7 @@ for _x in ovr('junction_side.json'):
     _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_x['line'],_x['other'],_x['at']) and ('valid' not in _x or list(j.get('valid') or [None,'ongoing'])==_x['valid'])]
     if 'valid' in _x and not _hit:
         # 생성 도중 컴파일(NORIORI_GEN)에는 근거 표 행이 아직 없을 수 있다
-        if not (os.environ.get('NORIORI_GEN') or os.environ.get('NORIORI_NEW_IDS')):raise SystemExit(f"junction_side: 기간이 맞는 연결 행이 없습니다 {_x['line']} {_x['other']} {_x['at']} {_x['valid']}")
+        if not _nopatch:raise SystemExit(f"junction_side: 기간이 맞는 연결 행이 없습니다 {_x['line']} {_x['other']} {_x['at']} {_x['valid']}")
         continue
     # 위키에 분기 기록이 없는 연결은 사람이 확인한 값으로 만든다
     if not _hit:
@@ -510,9 +513,8 @@ _cache={}
 # 지나 옛 선로 칸에 운휴 행이 없던 것, 10회차 조사 4차 I075). 운휴·재개 범위는 그날 이미 시작한 칸으로만 찾는다
 _EDLATE={}
 for k_,v_ in ovr('edge_dates.json').items():
-    x_=set(k_.split('|'))
-    for e_ in edges.values():
-        if {e_['a'],e_['b']}==x_ and not e_.get('alt') and not e_.get('route_only'):_EDLATE[e_['id']]=v_
+    for e_ in pair_edges(edges,k_)[1]:
+        if not e_.get('alt') and not e_.get('route_only'):_EDLATE[e_['id']]=v_
 def resolve(ev,specs,line,mode):
     out=[]
     for sp in specs:
@@ -1116,7 +1118,6 @@ stop_gaps=[]
 _SDK=ovr('stop_dates.json')
 # 나눈 노드(node_split)는 이 뒤에 생긴다. 새 ID로 적은 계통 행은 아직 원 노드인 그 계통 정차에 건다.
 # 안 그러면 조용히 버려진다 (二条城前 1953-07-15·烏丸御池 1954-06-01, 2026-12-01 규칙 점검)
-_SPNEW=node_split_src()
 def _sd_route(s,rid_,nd_):
     """stop_dates 계통 행이 이 정차 행에 걸리는가. 옛 선형 계통(route old, 2번안 2026-11-23)은 자기 행이 없으면 2번안 전 계통(같은 노선) 행을 쓴다 (仙石線 東名（旧）)"""
     if not rid_ or s['route_id']==rid_:return True
@@ -1320,12 +1321,7 @@ for s in stops:
         s['is_stop']=0;s['valid_from']=s['valid_to']
 # 구간 시작일. 여객 영업이 늦게 시작했거나 끝 역과 함께 열린 구간
 for k_,v_ in ovr('edge_dates.json').items():
-    x_=set(k_.split('|'))
-    es=[e for e in edges.values() if {e['a'],e['b']}==x_]
-    # 손 표는 최종 DB의 ID로 적는다. 뒤에서 나뉘는 노드(node_split.json)의 새 ID는 여기서는 나누기 전 노드다(옮길 노선의 칸만. 9회차: 浅草 都電–吾妻橋一丁目)
-    if not es and any(n_ in _SPNEW for n_ in x_):
-        k_='|'.join(node_canon(n_) for n_ in k_.split('|'));x_=set(k_.split('|'))
-        es=[e for e in edges.values() if {e['a'],e['b']}==x_ and e.get('line') in set().union(*[_SPNEW[n_][1] for n_ in _SPNEW if _SPNEW[n_][0] in x_])] or [e for e in edges.values() if {e['a'],e['b']}==x_]
+    k_,es=pair_edges(edges,k_)
     # 옛 선로(지선 계통·alt)가 같은 두 역을 바로 이으면 본선 쪽이다
     if len(es)>1:es=[e for e in es if not e.get('alt') and not e.get('route_only')]
     # 사이에 역이 새로 끼어들었으면(옛 자리 細倉, 新地中華街–メディカルセンター의 새 정류장) 두 역 사이 세 칸까지의 길에 같은 날을 준다
@@ -1470,7 +1466,7 @@ for rid,r in routes.items():
         def _cov_(o_,f_,u_):
             return bool(o_) and o_['is_stop'] and _p_lo(o_['valid_from'])<=_p_lo(f_) and _p_hi(o_['valid_to'])>=_p_hi(u_) and not any(g_[0] is o_ and _p_lo(g_[1])<_p_hi(u_) and _p_lo(f_)<_p_hi(g_[2]) for g_ in stop_gaps)
         ok_=bool(m_) and m_['is_stop']
-        for y_ in gone:
+        for y_ in sorted(gone):
             ys_=_sb[rid].get(y_)
             if not ok_ or not ys_ or not ys_['is_stop']:continue
             for z_ in sp_:
@@ -1481,7 +1477,7 @@ for rid,r in routes.items():
             for e in cut:g[e['a']].append(e);g[e['b']].append(e)
             continue
         if m_.pop('_merge',None):_sb[rid][cur].update(m_)
-        for y_ in gone:
+        for y_ in sorted(gone):   # 쉼 행이 더해지는 차례가 빌드마다 같게
             if y_ in _sb[rid]:_absorb(q0_,_sb[rid][y_])
         _TRIM.append((rid,x,cur,len(cut)))
         route_edges[rid]=[e for e in route_edges[rid] if e not in cut]

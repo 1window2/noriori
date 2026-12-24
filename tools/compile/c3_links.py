@@ -5,7 +5,7 @@ from lib import *
 from rules import FLOOR,ovr,dist_m,SYSCLS,turn_limit,way_of,service_turns,passed_turns
 # 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
-    SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_pos,_reindex,adj,aliases,attr,cur,edges,err,junctions,life,lines,load_geo,
+    SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_p_hi,_p_lo,_pos,_reindex,adj,aliases,attr,cur,edges,err,junctions,life,lines,load_geo,
     names,nodes,other,route_edges,route_rank,routes,services,stop_gaps,stops,
 )
 # 구획 2(c2_hubs)에서 받는 이름
@@ -39,14 +39,17 @@ for _x in ovr('tram_systems.json')['rows']:
 # 근거 표 THROUGH의 상대 쪽 노드(at[1])와 방면(a_toward·b_toward: 그 쪽 열차가 상대 노선에서 향하는 역). 상대 노드가 다르면 그 노드에서만 잇는다(京王 新宿–都営 新宿(新線新宿))
 # 여객 직통 기간만 적은 행(passenger_only)·스위치백 직통 행(reverse)은 그 기간의 근거 행에만 방면을 건다. 기간 밖 같은 쌍의 자동 행(선로 연결)은 선형 방면 그대로다.
 # reverse 행이면 그 기간 끝 역 이어짐이 진행 방향을 바꿔 상대 노선으로 들어가는 것이라 표식(route_link.reverse)을 건다 (11회차 S3)
-_THR=ovr('hand_tables.json')['tables']['THROUGH']['값']
+# 근거 행의 역은 원 노드로 적혀 있을 수 있다. 연결 행은 나눈 노드(node_split)를 가리키므로 노선마다 나눈 ID로 읽는다
+_THR=[dict(x_,at=[SPLIT.get((x_[s_],n_),n_) for s_,n_ in zip('ab',x_['at'])]) for x_ in HTAB['THROUGH']]
 # 같은 역·같은 노선 쌍에 근거 행이 여럿이면(金谷 1969– 静岡 쪽만, 1973– 静岡·浜松 쪽) 방면은 그 근거 행 기간의 연결 행에만 건다 (4회차 chubu_2-001)
 _THRP={(_x['a'],_x['b'],_x['at'][0],_x.get('from'),_x.get('to') or 'ongoing') for _x in _THR}|{(_x['b'],_x['a'],_x['at'][1],_x.get('from'),_x.get('to') or 'ongoing') for _x in _THR}
 for _x in _THR:
     _po=bool(_x.get('passenger_only'));_pv=[_x.get('from'),_x.get('to') or 'ongoing'];_rv=_x.get('reverse')
     for _a,_b,_n,_m,_tw,_sd in ((_x['a'],_x['b'],_x['at'][0],_x['at'][1],_x.get('a_toward'),'a'),(_x['b'],_x['a'],_x['at'][1],_x['at'][0],_x.get('b_toward'),'b')):
+        _hit=False
         for j in junctions:
             if (j['line'],j['other'],j.get('at'))!=(_a,_b,_n):continue
+            _hit=True
             _jv=list(j.get('valid') or [None,'ongoing'])
             if _jv!=_pv and (_a,_b,_n,_jv[0],_jv[1]) in _THRP:continue
             _own=bool(j.get('verified')) and _jv==_pv
@@ -57,9 +60,19 @@ for _x in _THR:
             if _own and _rv is False:j['_noreverse']=True
             if _m!=_n:j['_other_at']=_m
             for t_ in ([_tw] if isinstance(_tw,str) else (_tw or [])):j.setdefault('_toward',set()).add(t_)
+        # 연결 행은 data/source/junctions에 있다. 손 표에 근거만 더하고 연결 행을 더하지 않으면 아무 일도 일어나지 않으므로 오류로 알린다
+        if not _hit and not _nopatch:err('through_no_junction',(_a,_b,_n,*_pv))
 # 선로 연결 판정은 (역, 노선 쌍)마다 하나다: 근거 행이 한쪽(A→B)에만 있으면 상대 쪽(B→A) 행을 같은 기간으로 만든다. 상대 노선이 그 노드에 설 때만이다(다른 노드는 THROUGH가 양쪽을 다 갖는다).
 # 방향은 생성기가 선형으로 정한다 (拝島·春日部·市ケ谷·鴫野 X자 교차 분기를 한쪽만 그리던 것, 9회차 L / X K122)
-_JNP=[x_ for x_ in ovr('hand_tables.json')['tables']['JUNCTION_NOT']['값'] if not x_.get('route') and x_.get('line') and x_.get('other')]
+_JNP=[x_ for x_ in HTAB['JUNCTION_NOT'] if not x_.get('route') and x_.get('line') and x_.get('other')]
+# 선로가 없다는 판정과 살아 있는 연결 행이 겹치면 오류다(연결 행은 data/source/junctions에서 지운다). 같은 곳의 THROUGH 행이 그 기간의 직통을 말하면 그 근거가 앞선다
+if not _nopatch:
+    _thp={(a_,b_,n_) for x_ in _THR for a_,b_,n_ in ((x_['a'],x_['b'],x_['at'][0]),(x_['b'],x_['a'],x_['at'][1]))}
+    for x_ in _JNP:
+        for j in junctions:
+            if {j['line'],j['other']}!={x_['line'],x_['other']} or x_.get('at') not in (None,j.get('at')) or (j['line'],j['other'],j.get('at')) in _thp:continue
+            _f,_t=j.get('valid') or (None,'ongoing')
+            if _p_lo(max(_f,x_.get('from'),key=_p_lo))<_p_hi(min(_t or 'ongoing',x_.get('to') or 'ongoing',key=_p_hi)):err('junction_not_live',(j['line'],j['other'],j.get('at'),_f,_t))
 def _jnot_pair(a,b,at):return any({x_['line'],x_['other']}=={a,b} and x_.get('at') in (None,at) for x_ in _JNP)
 _jkey={(j['line'],j['other'],j.get('at')) for j in junctions}
 _lstop=collections.defaultdict(set)
@@ -501,7 +514,7 @@ for j in list(junctions):
 # 시작 방향(역에서 300 m, 짧은 칸은 칸 길이의 45%까지)으로 잰다. 이웃 역이 멀거나 노선이 역을 나가 크게 굽으면 좌표 각도가 반대로 나온다
 # (日生線 山下, 鈴鹿線 伊勢若松, 鳴門線 池谷, 吉都線 都城, 和歌山線 王寺, 信楽線 貴生川). 배포 선형(OSM 뺌)이 없는 칸은 이웃 노드 좌표로 잰다
 # 근거 표 THROUGH가 방향(*_side)을 적은 행
-_THSIDE={(x_['a'],x_['b'],x_['at'][0]) for x_ in HTAB.get('THROUGH',[]) if x_.get('a_side')}|{(x_['b'],x_['a'],x_['at'][1]) for x_ in HTAB.get('THROUGH',[]) if x_.get('b_side')}
+_THSIDE={(x_['a'],x_['b'],x_['at'][0]) for x_ in _THR if x_.get('a_side')}|{(x_['b'],x_['a'],x_['at'][1]) for x_ in _THR if x_.get('b_side')}
 _GEOC={g['edge']:g['coords'] for g in load_geo()}
 _EPAIR=collections.defaultdict(list)
 for _eid,_e in edges.items():_EPAIR[frozenset((_e['a'],_e['b']))].append(_eid)
