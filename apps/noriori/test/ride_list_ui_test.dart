@@ -13,6 +13,7 @@ import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/nav_tile.dart';
 import 'package:noriori/app/widgets/tab_title.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart' show MapFeature;
 import 'package:noriori/features/record/controller/record_list_controller.dart';
@@ -360,7 +361,57 @@ void main() {
       final trash = find.byTooltip('삭제: 신주쿠');
       expect(trash, findsOneWidget);
       expect(tester.getSize(trash).height, greaterThanOrEqualTo(48));
+      // 글은 다른 목록과 같은 왼쪽 선, 휴지통 그림의 오른쪽 끝도 같은 여백이다
+      expect(tester.getTopLeft(find.text('신주쿠')).dx, pageGutter);
+      expect(tester.getTopRight(find.descendant(of: trash, matching: find.byType(Icon))).dx, 360 - pageGutter);
     });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('여럿을 골라 지우면 몇 건을 지웠는지 알린다 (${locale.languageCode})', (tester) async {
+        final dir = Directory.systemTemp.createTempSync('ride-bulk');
+        final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+        final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
+        const leg = RideLeg(
+          seq: 0,
+          lineId: LineId('l_jr'),
+          routeId: RouteId('r'),
+          fromNode: NodeId('n1'),
+          toNode: NodeId('n2'),
+          lineLabel: '야마노테선',
+          fromLabel: '가',
+          toLabel: '나',
+        );
+        await tester.runAsync(() => store.apply(Change(before: const [], after: [
+              for (final id in const ['a', 'b'])
+                Ride(rideId: RideId(id), legs: const [leg], datasetVersion: 'e', createdAt: 1, updatedAt: 1, deviceId: 'd'),
+            ])));
+        await _pump(
+          tester,
+          _listHome(),
+          overrides: [
+            ..._rides(const [_a, _b]),
+            recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
+          ],
+          locale: locale,
+        );
+        final t = locale.buildSync().record;
+        await tester.longPress(_row('신주쿠'));
+        await tester.pumpAndSettle();
+        await tester.tap(_row('시부야'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, t.delete));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('confirm-delete')));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 750));
+        expect(findShown(t.deletedCount(n: 2)), findsOneWidget);
+        expect(t.deletedCount(n: 2), contains('2'));
+        await tester.pumpAndSettle(const Duration(seconds: 6));
+        await tester.runAsync(db.close);
+        dir.deleteSync(recursive: true);
+      });
+    }
 
     testWidgets('역 방문 목록의 휴지통 삭제는 5초 되돌리기를 띄운다', (tester) async {
       final dir = Directory.systemTemp.createTempSync('visit-trash');

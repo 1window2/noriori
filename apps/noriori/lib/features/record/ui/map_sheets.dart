@@ -22,6 +22,7 @@ import '../controller/record_session_controller.dart';
 import '../controller/ride_query_controller.dart' show rideRolesAtStationProvider, ridesLocation;
 import 'session_date.dart';
 import 'session_lines.dart' show closedNote;
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import 'record_layout.dart';
@@ -905,7 +906,8 @@ class VisitListView extends ConsumerWidget {
             // 밀어서 지우기 대신 줄 끝의 휴지통(48dp)이다. 탑승 기록 목록과 같다 (DESIGN §8.2)
             return ListTile(
               key: ValueKey(visit.visitId),
-              contentPadding: const EdgeInsets.only(left: 16, right: 4),
+              // 다른 세 목록과 같은 선이다. 오른쪽은 아이콘 단추의 안쪽 여백(12)만큼 덜 띄워 아이콘 끝이 맞는다
+              contentPadding: const EdgeInsets.only(left: pageGutter, right: pageGutter - 12),
               title: switch (visit.tone) {
                 null => Text(visit.label),
                 final tone => Row(

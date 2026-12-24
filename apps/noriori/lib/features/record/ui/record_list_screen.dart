@@ -75,7 +75,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
       final change = await ref.read(recordCommandsProvider).deleteAll(gone);
       if (!mounted) return;
       setState(_picked.clear);
-      if (change != null) _offerUndo(messenger, change, message: gap ? context.t.record.journeyGapDeleted : null);
+      if (change != null) _offerUndo(messenger, change, message: gap ? t.record.journeyGapDeleted : t.record.deletedCount(n: gone.length));
     }, failed: t.session.saveFailed);
   }
 
