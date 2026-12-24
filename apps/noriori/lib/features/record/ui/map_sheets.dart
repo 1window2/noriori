@@ -28,7 +28,7 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import 'record_layout.dart';
 
-/// 시트를 닫고 그 노선의 역 선택기를 연다.
+/// 시트를 닫고 그 노선의 역 선택기를 연다. 줄을 읽지 못하면 열지 않고 알린다.
 Future<void> _record(
   BuildContext context,
   WidgetRef ref, {
@@ -38,14 +38,16 @@ Future<void> _record(
   bool dateUnknown = false,
 }) async {
   final router = GoRouter.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final failed = context.t.app.loadFailed;
+  final session = ref.read(recordSessionProvider.notifier);
   Navigator.pop(context);
-  await ref.read(recordSessionProvider.notifier).open(
-        lineId: lineId,
-        routeId: routeId,
-        fromNode: fromNode,
-        dateUnknown: dateUnknown,
-      );
-  await router.push('/record/session?back=1');
+  final opened = await guardWrite(
+    messenger,
+    () => session.open(lineId: lineId, routeId: routeId, fromNode: fromNode, dateUnknown: dateUnknown),
+    failed: failed,
+  );
+  if (opened) await router.push('/record/session?back=1');
 }
 
 /// 시트를 닫고 노선 상세로 간다.

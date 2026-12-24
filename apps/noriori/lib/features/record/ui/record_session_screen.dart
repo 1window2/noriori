@@ -10,6 +10,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/marquee_text.dart';
 import '../../../app/widgets/name_value_text.dart';
 import '../../../app/widgets/pills.dart';
@@ -99,7 +100,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         if (!mounted) return;
         final controller = ref.read(recordSessionProvider.notifier);
         final line = widget.editLine;
-        unawaited(line == null
+        unawaited(_openEdit(() => line == null
             ? controller.openForEdit(seed)
             : controller.openLineForEdit(
                 lineId: line.lineId,
@@ -107,7 +108,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                 fromNode: line.fromNode,
                 dateInput: seed.dateInput,
                 editingRideId: seed.editingRideId,
-              ));
+              )));
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -115,6 +116,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       final focus = ref.read(recordSessionProvider).focus;
       if (focus != null) _take(focus);
     });
+  }
+
+  /// 기록 수정에서 노선을 연다. 줄을 읽지 못하면 빈 화면에 머물지 않고 닫으며, 앞 화면에 알린다.
+  Future<void> _openEdit(Future<void> Function() open) async {
+    // 이 State의 context는 이 화면의 알림 자리보다 위다
+    final opened = await guardWrite(ScaffoldMessenger.of(context), open, failed: context.t.app.loadFailed);
+    if (!opened && mounted) Navigator.of(context).pop();
   }
 
   /// 옮기라는 요청을 받는다. 요청은 받는 대로 비워 같은 줄을 다시 청해도 다시 옮긴다.
@@ -267,12 +275,12 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       MaterialPageRoute(builder: (context) => LineSearchScreen(onPick: (row) => Navigator.pop(context, row))),
     );
     if (row == null || !mounted) return;
-    await controller.openLineForEdit(
-      lineId: row.lineId,
-      routeId: row.routeId,
-      fromNode: row.fromNode,
-      dateInput: ref.read(recordSessionProvider).dateInput,
-    );
+    await _openEdit(() => controller.openLineForEdit(
+          lineId: row.lineId,
+          routeId: row.routeId,
+          fromNode: row.fromNode,
+          dateInput: ref.read(recordSessionProvider).dateInput,
+        ));
   }
 
   Future<void> _editDate(RecordSessionController controller, String? current) async {

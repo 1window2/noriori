@@ -157,6 +157,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   Future<void> _record(String routeId) => guarded(() async {
         final router = GoRouter.of(context);
         await ref.read(recordSessionProvider.notifier).open(lineId: widget.lineId, routeId: routeId);
+        // 줄을 읽는 사이 떠났으면 다른 화면 위에 띄우지 않는다
+        if (!mounted) return;
         unawaited(router.push('/record/session?back=1'));
       }, failed: context.t.session.saveFailed);
 
@@ -184,13 +186,18 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     }
   }
 
-  Future<void> _dragEnded(RouteDiagram route) async {
-    final from = _dragFrom;
-    final to = _dragTo ?? from;
+  void _dragCleared() {
+    if (_dragFrom == null) return;
     setState(() {
       _dragFrom = null;
       _dragTo = null;
     });
+  }
+
+  Future<void> _dragEnded(RouteDiagram route) async {
+    final from = _dragFrom;
+    final to = _dragTo ?? from;
+    _dragCleared();
     if (from == null || to == null) return;
     final lo = from < to ? from : to;
     final hi = from < to ? to : from;
@@ -272,6 +279,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         },
         onLongPressMoveUpdate: (details) => _dragMoved(details.globalPosition),
         onLongPressEnd: (_) => _dragEnded(route),
+        // 전화나 알림 창이 누르기를 끊었다. 고르던 구간을 풀고 아무것도 바꾸지 않는다
+        onLongPressCancel: _dragCleared,
         child: CustomScrollView(
           controller: _scroll,
           slivers: [

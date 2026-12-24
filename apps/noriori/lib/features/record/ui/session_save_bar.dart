@@ -133,7 +133,8 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     switch (outcome) {
       case SaveDone(:final change, :final ticket):
         final commands = ref.read(recordCommandsProvider);
-        await showSavedRide(context, messenger, ticket, change, commands);
+        // 저장하면 이 화면이 닫힌다. 화면의 알림 자리 대신 내비게이터 위의 자리에 알린다
+        await showSavedRide(context, ScaffoldMessenger.of(Navigator.of(context).context), ticket, change, commands);
         if (!mounted) return;
         if (widget.returnBack) {
           router.pop();

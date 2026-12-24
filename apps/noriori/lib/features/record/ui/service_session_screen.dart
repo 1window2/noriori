@@ -53,15 +53,21 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   @override
   void initState() {
     super.initState();
-    Future.microtask(() async {
-      // 이 판에 없는 운행 계통이면(낡은 링크) 빈 화면에 머물지 않고 돌아간다
+    Future.microtask(_open);
+  }
+
+  /// 이 판에 없는 운행 계통이거나(낡은 링크) 읽지 못하면 빈 화면에 머물지 않고 돌아간다. 읽지 못한 것은 앞 화면에 알린다.
+  Future<void> _open() async {
+    if (!mounted) return;
+    var found = false;
+    await guardWrite(super.noticeMessenger, () async {
       final controller = ref.read(serviceSessionProvider.notifier);
-      final found = await switch (widget.edit) {
+      found = await switch (widget.edit) {
         final seed? => controller.openForEdit(widget.serviceId, seed),
         null => controller.open(widget.serviceId),
       };
-      if (!found && mounted) context.pop();
-    });
+    }, failed: context.t.app.loadFailed);
+    if (!found && mounted) context.pop();
   }
 
   Future<void> _editDate(String? current) async {
@@ -99,15 +105,16 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final router = GoRouter.of(context);
     final commands = ref.read(recordCommandsProvider);
     final outcome = await ref.read(serviceSessionProvider.notifier).save();
+    if (!mounted) return;
     if (outcome is ServiceUnridable) {
-      if (mounted) await showUnridable(context, context.t.session.unridableSave);
+      await showUnridable(context, context.t.session.unridableSave);
       return;
     }
     if (outcome is! ServiceSaved) {
       showNotice(messenger, t.failed);
       return;
     }
-    await showSavedRide(context, messenger, outcome.ticket, outcome.change, commands);
+    await showSavedRide(context, super.noticeMessenger, outcome.ticket, outcome.change, commands);
     if (!mounted) return;
     router.pop();
   }

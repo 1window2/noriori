@@ -19,7 +19,8 @@ import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/text_rules.dart';
 
 /// 저장한 기록을 알린다: 처음 완주면 축하 카드, 예정 기록이면 안내, 그리고 되돌리기가 달린 승차권.
-/// 축하 카드를 닫는 사이 화면이 사라지면 그 뒤는 띄우지 않는다. 노선 선택기와 운행 계통 입력의 저장이 같이 쓴다.
+/// 축하 카드를 닫는 사이 화면이 사라지면 그 뒤는 띄우지 않는다. 새 기록을 저장하는 화면들이 같이 쓴다.
+/// [messenger]는 저장한 화면이 닫혀도 남는 알림 자리다: 예정 안내와 되돌리기 실패가 화면이 닫힌 뒤에 보인다.
 Future<void> showSavedRide(
   BuildContext context,
   ScaffoldMessengerState messenger,
