@@ -25,17 +25,26 @@ final class NewsData {
 }
 
 /// 역 이름은 그 사건 날의 이름이다. 폐역은 마지막 날 이름, 개업은 그날 이름이다.
-/// 지금 이름을 쓰면 신호장으로 격하된 역이 「산기아사케 신호장역 폐역」으로 나왔다 (2026-11-21)
+/// 지금 이름을 쓰면 신호장으로 격하된 역이 「산기아사케 신호장역 폐역」으로 나온다.
 Future<NewsData> _named(Ref ref, List<NewsItem> items, List<RideChange> changes, {bool capped = false}) async {
   final reader = ref.watch(packReaderProvider);
-  final names = <String, String>{};
+  // 역마다 첫 소식이 이름을 정한다. 그날 이름이 없으면 지금 이름이다
+  final firsts = <String, NewsItem>{};
   for (final item in items) {
-    final node = item.node;
-    if (node == null || names.containsKey(node)) continue;
-    final day = item.kind == NewsKind.stationClosed && DateTime.tryParse(item.date) != null ? dayBefore(item.date) : item.date;
-    final got = await reader.nodeNames([node], lineId: item.lineId, date: day);
-    names[node] = nameOr(got[node] ?? (await reader.nodeNames([node]))[node], node);
+    if (item.node case final node?) firsts.putIfAbsent(node, () => item);
   }
+  final answers = await reader.nodeNamesFor([
+    for (final MapEntry(key: node, value: item) in firsts.entries)
+      (
+        ids: [node],
+        lineId: item.lineId,
+        date: item.kind == NewsKind.stationClosed && DateTime.tryParse(item.date) != null ? dayBefore(item.date) : item.date,
+      ),
+    (ids: firsts.keys, lineId: null, date: null),
+  ]);
+  final names = {
+    for (final (i, node) in firsts.keys.indexed) node: nameOr(answers[i][node] ?? answers.last[node], node),
+  };
   return NewsData(items: items, changes: changes, names: names, capped: capped);
 }
 
