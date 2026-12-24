@@ -364,13 +364,15 @@ List<LegStretch> _stretchesOf(Network network, LineHues hues, JourneyLeg leg, Li
   // 저장 기록에서 펼친 칸은 계통 차례일 수 있다. 타는 차례로 맞춘다
   final first = network.edges[edges.first]!;
   final ordered = first.from == leg.from || first.to == leg.from ? edges : edges.reversed.toList();
-  final seqs = {for (final hop in network.hops(leg.routeId)) hop.edge: hop.seq};
+  final hops = {for (final hop in network.hops(leg.routeId)) hop.edge: hop};
   final out = <LegStretch>[];
   var at = leg.from;
   for (final id in ordered) {
     final edge = network.edges[id]!;
     final next = edge.from == at ? edge.to : edge.from;
-    final color = switch (seqs[id]) { final seq? => hues.cell(leg.routeId, seq, day: day), null => null };
+    final hop = hops[id];
+    final seq = hop == null ? null : hues.seqOf(leg.routeId, hop);
+    final color = seq == null ? null : hues.cell(leg.routeId, seq, day: day);
     if (out.isNotEmpty && out.last.color == color) {
       final prev = out.removeLast();
       out.add(LegStretch(from: prev.from, to: next, edges: [...prev.edges, id], meters: prev.meters + edge.meters, color: color));

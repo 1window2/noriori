@@ -20,6 +20,13 @@ void main() {
   final rows = <String, List<({int lo, int hi, String from, String to, int? color})>>{};
   final seqs = <String, Map<String, Set<int>>>{};
 
+  /// 계통 [route]에서 두 노드의 순번 범위. 고리에서 노드가 두 번 서면 가까운 쪽이다.
+  (int, int) spanOf(String route, String a, String b) => ([
+        for (final x in seqs[route]![a]!)
+          for (final y in seqs[route]![b]!) x < y ? (x, y) : (y, x),
+      ]..sort((x, y) => (x.$2 - x.$1).compareTo(y.$2 - y.$1)))
+          .first;
+
   setUpAll(() async {
     if (skip != null) return;
     db = await attachPack((master: master.absolute.path, names: names.absolute.path));
@@ -30,14 +37,10 @@ void main() {
     }
     for (final row in await db.customSelect('SELECT route_id, from_node, to_node, valid_from_lo, valid_to_hi, hex FROM master.line_hue').get()) {
       final route = row.read<String>('route_id');
-      // 고리에서 노드가 두 번 서면 가까운 쪽이다
-      final spans = [
-        for (final a in seqs[route]![row.read<String>('from_node')]!)
-          for (final b in seqs[route]![row.read<String>('to_node')]!) a < b ? (a, b) : (b, a),
-      ]..sort((x, y) => (x.$2 - x.$1).compareTo(y.$2 - y.$1));
+      final (lo, hi) = spanOf(route, row.read('from_node'), row.read('to_node'));
       (rows[route] ??= []).add((
-        lo: spans.first.$1,
-        hi: spans.first.$2,
+        lo: lo,
+        hi: hi,
         from: row.read('valid_from_lo'),
         to: row.read('valid_to_hi'),
         color: switch (row.read<String?>('hex')) { final hex? => int.parse(hex, radix: 16), null => null },
@@ -47,6 +50,23 @@ void main() {
 
   tearDownAll(() async {
     if (skip == null) await db.close();
+  });
+
+  // 옛 선형의 칸이 뒤에 붙은 계통은 칸의 순번이 하나씩 밀린다. 그것으로 색을 읽으면 색이 바뀌는 역이 한 칸 어긋난다
+  test('색이 바뀌는 역 바로 옆의 칸과 역도 제 색이다: 中央本線 塩尻, 筑肥線 大入', () {
+    const kiso = 0x327198; // 塩尻–名古屋
+    const airport = 0x8C2B99; // 姪浜–大入
+    const karatsu = 0x8F3E97; // 大入–唐津
+    int? leg(String line, String route, String from, String to) => legMarks(
+          network,
+          Journey([JourneyLeg(lineId: line, routeId: route, from: from, to: to, meters: 1)], day: DateSpan.parse('2026-12-24'), dated: true),
+          const [],
+          marks: marks,
+        ).single.legalStretches.single.color;
+    expect(leg('l_chuo_main_line', 'r_chuo_main_line', 'n_shiojiri', 'n_kiso_fukushima'), kiso);
+    expect(leg('l_chikuhi_line', 'r_chikuhi_line_meinohama_karatsu', 'n_fukuyoshi', 'n_dainyu'), karatsu);
+    expect(leg('l_chikuhi_line', 'r_chikuhi_line_meinohama_karatsu', 'n_fukaehama', 'n_dainyu'), airport);
+    expect(stationHue(network, marks.hues, 'l_chuo_main_line', ['n_seba']), kiso);
   });
 
   test('모든 계통의 모든 칸에서 화면의 색이 결과 표의 색이고, 줄은 늘 하나다', () {
@@ -60,12 +80,12 @@ void main() {
       for (final route in network.data.routes) {
         for (final hop in hops[route.id] ?? const <NetRouteEdge>[]) {
           final edge = network.edges[hop.edgeId]!;
+          // 칸의 순번(route_edge.seq)은 역의 순번과 따로다. 칸의 자리는 두 끝 역이 정한다
+          final (seq, _) = spanOf(route.id, edge.from, edge.to);
           final at = [
             for (final row in rows[route.id] ?? const <({int lo, int hi, String from, String to, int? color})>[])
-              if (row.lo <= hop.seq && hop.seq < row.hi && row.from.compareTo(day) <= 0 && day.compareTo(row.to) < 0) row.color,
+              if (row.lo <= seq && seq < row.hi && row.from.compareTo(day) <= 0 && day.compareTo(row.to) < 0) row.color,
           ];
-          // 뒤에 역이 없는 칸은 역 둘로 가리킬 수 없어 표에 없다
-          if (at.isEmpty && !(seqs[route.id]!.values.any((s) => s.contains(hop.seq + 1)))) continue;
           final leg = JourneyLeg(lineId: route.lineId, routeId: route.id, from: edge.from, to: edge.to, meters: edge.meters);
           final journey = Journey([leg], day: DateSpan.parse(day), dated: true, edges: [[hop.edgeId]]);
           final shown = legMarks(network, journey, const [], marks: marks).single;

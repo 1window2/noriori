@@ -86,6 +86,44 @@ void main() {
     expect(at('l_none', 'a'), isNull);
   });
 
+  // 칸의 순번은 역의 순번과 따로다. 옛 선형의 칸이 뒤에 붙은 계통(中央本線 塩尻–洗馬, 筑肥線 姪浜–唐津)은 그 뒤의 칸이 하나씩 밀린다
+  test('칸의 순번이 역의 순번과 어긋난 계통도 두 끝 역의 자리로 색을 읽는다', () {
+    final hues = LineHues(seqs: const {
+      'r': {'a': [0], 'b': [1], 'c': [2], 'd': [3]},
+    }, lines: const [
+      LineHue(lineId: 'l', routeId: 'r', from: 'a', to: 'c', color: 1),
+      LineHue(lineId: 'l', routeId: 'r', from: 'c', to: 'd', color: 2),
+    ]);
+    const edges = [
+      NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1000),
+      NetEdge(id: 'bc', n: 2, from: 'b', to: 'c', meters: 1000),
+      NetEdge(id: 'cd', n: 3, from: 'c', to: 'd', meters: 1000),
+    ];
+    final network = Network(NetworkData(
+      routes: const [NetRoute(id: 'r', lineId: 'l', role: 'main', fromNode: 'a', toNode: 'd', closed: false)],
+      edges: edges,
+      routeEdges: const [
+        NetRouteEdge(routeId: 'r', seq: 0, edgeId: 'ab'),
+        NetRouteEdge(routeId: 'r', seq: 1, edgeId: 'cd'),
+        NetRouteEdge(routeId: 'r', seq: 2, edgeId: 'bc'),
+      ],
+      stops: const [],
+      attrs: const [],
+      lives: [for (final edge in edges) NetLife(edgeId: edge.id, suspended: false, period: NetPeriod.always)],
+      units: const [],
+      publicNodes: const {},
+      nodeGroups: const {},
+    ));
+    expect(stationHue(network, hues, 'l', ['b']), 1);
+    expect(stationHue(network, hues, 'l', ['d']), 2);
+    expect(stationHue(network, hues, 'l', ['c']), 1, reason: '색이 여럿이면 역의 차례로 첫 칸');
+    expect(stationHue(network, hues, 'l', ['c'], section: (routeId: 'r', from: 'c', to: 'd')), 2);
+    const leg = JourneyLeg(lineId: 'l', routeId: 'r', from: 'a', to: 'd', meters: 3000);
+    const journey = Journey([leg], edges: [['ab', 'bc', 'cd']]);
+    final mark = legMarks(network, journey, const [], marks: RouteMarks(hues: hues)).single;
+    expect([for (final s in mark.stretches) (s.from, s.to, s.color)], [('a', 'c', 1), ('c', 'd', 2)]);
+  });
+
   test('이웃한 같은 색을 잇고, 칩은 하나면 그 색·여럿이면 전체의 색', () {
     expect(joinHues(const [(meters: 1, color: 1), (meters: 2, color: 1), (meters: 3, color: null), (meters: 4, color: null), (meters: 5, color: 1)]),
         [(meters: 3, color: 1), (meters: 7, color: null), (meters: 5, color: 1)]);

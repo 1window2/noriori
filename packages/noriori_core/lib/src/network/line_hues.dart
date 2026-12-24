@@ -87,28 +87,35 @@ final class LineHues {
   /// 노선 전체에 준 제 색. 색이 여럿인 노선에만 있다.
   int? whole(String lineId, {String? day}) => _own(_wholes[lineId], day);
 
-  /// 계통 [routeId]의 [seq]번째 칸의 노선 색. 칸은 순번으로 가리킨다: 옛 역 자리를 건너뛰는 칸(中央本線 塩尻–洗馬)은 두 끝의 순번이 이웃하지 않는다.
+  /// 칸 [hop]의 자리: 두 끝 역의 순번 가운데 앞의 것. 칸 자신의 순번([RouteHop.seq])은 역의 순번과 따로 매긴 것이라 쓰지 않는다
+  /// (옛 선형의 칸은 뒤에 붙어, 中央本線은 塩尻부터 하나씩 밀린다).
+  int? seqOf(String routeId, RouteHop hop) => spanOf(seqs, routeId, hop.a, hop.b)?.$1;
+
+  /// 계통 [routeId]에서 역 순번 [seq]부터의 칸([seqOf])의 노선 색. 옛 역 자리를 건너뛰는 칸(中央本線 塩尻–洗馬)은 두 끝의 순번이 이웃하지 않는다.
   int? cell(String routeId, int seq, {String? day}) =>
       _rows[routeId]?.where((row) => row.lo <= seq && seq < row.hi && _on(row.period, day)).firstOrNull?.color;
 }
 
 /// 역 [nodes]에서 노선 [lineId]의 칩 색. 그날 역에 닿은 칸의 색이 하나면 그 색, 여럿이면 노선 전체의 제 색, 없으면 첫 칸의 색이다.
-/// [section]을 주면 그 구간 안의 칸만 본다.
+/// 칸의 차례는 계통 안 역의 차례다. [section]을 주면 그 구간 안의 칸만 본다.
 int? stationHue(Network network, LineHues hues, String lineId, Iterable<String> nodes,
     {String? day, ({String routeId, String from, String to})? section}) {
   final at = nodes.toSet();
   final within = section == null ? null : spanOf(hues.seqs, section.routeId, section.from, section.to);
   final touching = [
     for (final route in section == null ? network.routesOfLine(lineId) : [section.routeId])
-      for (final hop in network.hops(route))
-        if (at.contains(hop.a) || at.contains(hop.b))
-          if (within == null || (within.$1 <= hop.seq && hop.seq < within.$2)) (route: route, hop: hop),
+      ...[
+        for (final hop in network.hops(route))
+          if (at.contains(hop.a) || at.contains(hop.b))
+            if (hues.seqOf(route, hop) case final seq?)
+              if (within == null || (within.$1 <= seq && seq < within.$2)) (route: route, edge: hop.edge, seq: seq),
+      ]..sort((a, b) => a.seq - b.seq),
   ];
   final alive = [
     for (final t in touching)
-      if (network.livesOf(t.hop.edge).any((life) => LineHues._on(life.period, day))) t,
+      if (network.livesOf(t.edge).any((life) => LineHues._on(life.period, day))) t,
   ];
-  final colors = {for (final t in alive.isEmpty ? touching : alive) hues.cell(t.route, t.hop.seq, day: day)};
+  final colors = {for (final t in alive.isEmpty ? touching : alive) hues.cell(t.route, t.seq, day: day)};
   return chipHue([for (final color in colors) (meters: 1, color: color)], hues.whole(lineId, day: day));
 }
 

@@ -209,7 +209,7 @@ M=[
  ('노선 색: 칩은 여럿이면 노선 전체의 색',CORE+'network/line_hues.dart',"spans.single.color : whole ?? spans.firstOrNull?.color","spans.single.color : spans.firstOrNull?.color"),
  ('노선 색: 토막은 타는 차례',CORE+'network/leg_marks.dart',"first.to == leg.from ? edges : edges.reversed.toList();","first.to == leg.from ? edges : edges;"),
  ('노선 색: 역의 칩은 그날 살아 있는 칸만',CORE+'network/line_hues.dart',"in alive.isEmpty ? touching : alive)","in touching)"),
- ('노선 색: 역의 칩은 준 구간 안의 칸만',CORE+'network/line_hues.dart',"if (within == null || (within.$1 <= hop.seq && hop.seq < within.$2))","if (true)"),
+ ('노선 색: 역의 칩은 준 구간 안의 칸만',CORE+'network/line_hues.dart',"if (within == null || (within.$1 <= seq && seq < within.$2))","if (true)"),
  ('노선 색: 고리에서 두 역 사이는 짧은 쪽',CORE+'network/line_hues.dart',"hi - lo < best.$2 - best.$1","hi - lo > best.$2 - best.$1"),
  ('경로 그림: 갈래와 캡슐은 닿지 않는 캡슐 앞에서 비킴',CORE+'network/route_figure_layout.dart',"(a >= 0 && b >= 0 ? figureCapsuleGap : figureNodeGap)","-9"),
  ('경로 그림: 갈아타는 역도 한 번만 그림',CORE+'network/route_tree.dart',"      if (drawn[g]! > 1) again =","      if (drawn[g]! > 99) again ="),
