@@ -293,6 +293,7 @@
       "other": "+$n駅"
     },
     "dateTitle": "乗車日",
+    "visitDateTitle": "訪問日",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "日付不明",
     "dateUnknownHint": "日付不明・駅は全期間、直通・乗換は最後の状態",
@@ -741,6 +742,7 @@
     "apply": {
       "other": "$n件に分割"
     },
+    "applyNone": "分割",
     "done": {
       "other": "記録を$n件に分割"
     },

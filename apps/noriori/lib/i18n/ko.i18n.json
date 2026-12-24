@@ -293,6 +293,7 @@
       "other": "+$n역"
     },
     "dateTitle": "탑승일",
+    "visitDateTitle": "방문일",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "날짜 모름",
     "dateUnknownHint": "날짜 모름 · 역은 모든 시기, 직통·환승은 마지막 상태",
@@ -741,6 +742,7 @@
     "apply": {
       "other": "$n개로 나누기"
     },
+    "applyNone": "나누기",
     "done": {
       "other": "기록 $n개로 나눔"
     },

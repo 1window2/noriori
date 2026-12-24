@@ -454,6 +454,7 @@ class _Translations$session$ja implements Translations$session$ko {
 		other: '+${n}駅',
 	);
 	@override String get dateTitle => '乗車日';
+	@override String get visitDateTitle => '訪問日';
 	@override String get dateHint => '2015, 2015-03, 2015-03-14, 198X';
 	@override String get dateUnknown => '日付不明';
 	@override String get dateUnknownHint => '日付不明・駅は全期間、直通・乗換は最後の状態';
@@ -847,6 +848,7 @@ class _Translations$split$ja implements Translations$split$ko {
 	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}件に分割',
 	);
+	@override String get applyNone => '分割';
 	@override String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録を${n}件に分割',
 	);
@@ -1974,6 +1976,7 @@ extension on TranslationsJa {
 			'session.foldStops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}駅', ), 
 			'session.away' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '+${n}駅', ), 
 			'session.dateTitle' => '乗車日',
+			'session.visitDateTitle' => '訪問日',
 			'session.dateHint' => '2015, 2015-03, 2015-03-14, 198X',
 			'session.dateUnknown' => '日付不明',
 			'session.dateUnknownHint' => '日付不明・駅は全期間、直通・乗換は最後の状態',
@@ -2246,9 +2249,9 @@ extension on TranslationsJa {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
-			'ticket.noDate' => '日付不明',
 			_ => null,
 		} ?? switch (path) {
+			'ticket.noDate' => '日付不明',
 			'ticket.allTime' => '歴代',
 			'ticket.close' => '閉じる',
 			'sources.title' => 'データの出典',
@@ -2346,6 +2349,7 @@ extension on TranslationsJa {
 			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '分岐点${n}か所を除外', ), 
 			'split.alightAtCuts' => '分割駅で降車',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件に分割', ), 
+			'split.applyNone' => '分割',
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録を${n}件に分割', ), 
 			'split.occurrence' => ({required Object n}) => '${n}回目',
 			'split.cutHere' => 'ここで分割',

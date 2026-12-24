@@ -877,6 +877,9 @@ class Translations$session$ko {
 	/// ko: '탑승일'
 	String get dateTitle => '탑승일';
 
+	/// ko: '방문일'
+	String get visitDateTitle => '방문일';
+
 	/// ko: '2015, 2015-03, 2015-03-14, 198X'
 	String get dateHint => '2015, 2015-03, 2015-03-14, 198X';
 
@@ -1855,6 +1858,9 @@ class Translations$split$ko {
 	String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '${n}개로 나누기',
 	);
+
+	/// ko: '나누기'
+	String get applyNone => '나누기';
 
 	/// ko: '(other) {기록 $n개로 나눔}'
 	String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -3821,6 +3827,7 @@ extension on Translations {
 			'session.foldStops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}역', ), 
 			'session.away' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '+${n}역', ), 
 			'session.dateTitle' => '탑승일',
+			'session.visitDateTitle' => '방문일',
 			'session.dateHint' => '2015, 2015-03, 2015-03-14, 198X',
 			'session.dateUnknown' => '날짜 모름',
 			'session.dateUnknownHint' => '날짜 모름 · 역은 모든 시기, 직통·환승은 마지막 상태',
@@ -4093,9 +4100,9 @@ extension on Translations {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
-			'ticket.noDate' => '날짜 모름',
 			_ => null,
 		} ?? switch (path) {
+			'ticket.noDate' => '날짜 모름',
 			'ticket.allTime' => '역대',
 			'ticket.close' => '닫기',
 			'sources.title' => '데이터 출처',
@@ -4193,6 +4200,7 @@ extension on Translations {
 			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '분기점 ${n}곳 제외', ), 
 			'split.alightAtCuts' => '나눈 역에서 내림',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개로 나누기', ), 
+			'split.applyNone' => '나누기',
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}개로 나눔', ), 
 			'split.occurrence' => ({required Object n}) => '${n}번째',
 			'split.cutHere' => '여기서 나누기',

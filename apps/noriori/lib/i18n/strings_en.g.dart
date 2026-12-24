@@ -465,6 +465,7 @@ class _Translations$session$en implements Translations$session$ko {
 		other: '+${n} stops',
 	);
 	@override String get dateTitle => 'Ride date';
+	@override String get visitDateTitle => 'Visit date';
 	@override String get dateHint => '2015, 2015-03, 2015-03-14, 198X';
 	@override String get dateUnknown => 'No date';
 	@override String get dateUnknownHint => 'Date unknown: stations from all eras, connections as they last were';
@@ -873,6 +874,7 @@ class _Translations$split$en implements Translations$split$ko {
 		one: 'Split into ${n}',
 		other: 'Split into ${n}',
 	);
+	@override String get applyNone => 'Split';
 	@override String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Split into ${n} ride',
 		other: 'Split into ${n} rides',
@@ -2024,6 +2026,7 @@ extension on TranslationsEn {
 			'session.foldStops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} stop', other: '${n} stops', ), 
 			'session.away' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '+${n} stop', other: '+${n} stops', ), 
 			'session.dateTitle' => 'Ride date',
+			'session.visitDateTitle' => 'Visit date',
 			'session.dateHint' => '2015, 2015-03, 2015-03-14, 198X',
 			'session.dateUnknown' => 'No date',
 			'session.dateUnknownHint' => 'Date unknown: stations from all eras, connections as they last were',
@@ -2296,9 +2299,9 @@ extension on TranslationsEn {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
-			'ticket.noDate' => 'Date unknown',
 			_ => null,
 		} ?? switch (path) {
+			'ticket.noDate' => 'Date unknown',
 			'ticket.allTime' => 'All time',
 			'ticket.close' => 'Close',
 			'sources.title' => 'Data sources',
@@ -2396,6 +2399,7 @@ extension on TranslationsEn {
 			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} junction excluded', other: '${n} junctions excluded', ), 
 			'split.alightAtCuts' => 'Got off at split stations',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n}', other: 'Split into ${n}', ), 
+			'split.applyNone' => 'Split',
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n} ride', other: 'Split into ${n} rides', ), 
 			'split.occurrence' => ({required Object n}) => 'visit ${n}',
 			'split.cutHere' => 'Split here',

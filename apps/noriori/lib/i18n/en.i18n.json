@@ -304,6 +304,7 @@
       "other": "+$n stops"
     },
     "dateTitle": "Ride date",
+    "visitDateTitle": "Visit date",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "No date",
     "dateUnknownHint": "Date unknown: stations from all eras, connections as they last were",
@@ -767,6 +768,7 @@
       "one": "Split into $n",
       "other": "Split into $n"
     },
+    "applyNone": "Split",
     "done": {
       "one": "Split into $n ride",
       "other": "Split into $n rides"
