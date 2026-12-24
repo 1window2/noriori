@@ -98,7 +98,9 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   late final _field = TextEditingController(
     text: dateFieldText(widget.current),
   );
-  String? _error;
+
+  /// 받지 않은 글([text])과 그 까닭([why]). 글을 고치면 지운다.
+  ({String text, String why})? _refused;
 
   String? get _horizon => widget.allowFuture ? futureHorizon(widget.today) : null;
 
@@ -123,7 +125,12 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
 
   void _watch() {
     final planned = _plannedNow();
-    if (planned != _planned) setState(() => _planned = planned);
+    final edited = _refused != null && _refused!.text != _field.text;
+    if (planned == _planned && !edited) return;
+    setState(() {
+      _planned = planned;
+      if (edited) _refused = null;
+    });
   }
 
   String _refusal() => rideDateRefusal(context, _field.text, today: widget.today, allowFuture: widget.allowFuture);
@@ -134,12 +141,12 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
       final value = parseRideInput(_field.text, today: widget.today, horizon: _horizon);
       // 달력의 첫 해보다 이른 날짜는 받지 않는다. 달력(showDatePicker)은 막는데 글로 적으면 통과해 날짜 모름으로 조용히 바뀌었다 (10-2회차 Q5)
       if (value != null && int.parse(DateSpan.parse(value).lo.substring(0, 4)) < widget.firstYear) {
-        setState(() => _error = t.dateTooEarly(year: widget.firstYear));
+        setState(() => _refused = (text: _field.text, why: t.dateTooEarly(year: widget.firstYear)));
         return;
       }
       Navigator.pop(context, DateAnswer(value));
     } on FormatException {
-      setState(() => _error = _refusal());
+      setState(() => _refused = (text: _field.text, why: _refusal()));
     }
   }
 
@@ -183,7 +190,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
               controller: _field,
               decoration: InputDecoration(
                 hintText: t.dateHint,
-                errorText: _error,
+                errorText: _refused?.why,
               ),
             ),
             // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08). 좁은 폭·큰 글자에서는 줄을 바꾼다

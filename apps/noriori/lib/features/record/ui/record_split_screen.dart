@@ -45,9 +45,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
   ({Set<int> cuts, bool alight, SplitPreview preview})? _previewCache;
 
   /// 탑승일(범위면 첫날). 날짜를 모르면 null.
-  String? get _day {
-    return _network.rideDayOf(widget.ride.dateInput);
-  }
+  String? get _day => _network.rideDayOf(widget.ride.dateInput);
 
   /// 탑승일의 역 이름. 읽기 전에는 저장된 이름표나 빈 글이다.
   String _nameOf(Map<String, String> names, String node) {
@@ -162,7 +160,10 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
       for (final stop in stops) _Row(node: stop.node, meters: stop.meters, stop: stop),
       _Row(node: last.toNode.value, meters: _candidates.meters, end: true),
     ];
-    return Scaffold(
+    // 나누는 사이에는 뒤로 가기를 받지 않는다. 끝나면 스스로 닫히므로 그사이 닫으면 아래의 기록 수정까지 닫힌다
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
       appBar: AppBar(title: AppBarTitle(t.title)),
       body: SessionBody(
         chrome: [
@@ -270,6 +271,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

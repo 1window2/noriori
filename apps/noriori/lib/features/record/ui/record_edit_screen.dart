@@ -90,6 +90,8 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 고친 구간이 운행 계통 입력에서 왔다. 저장해도 운행 계통을 지우지 않는다.
   bool _keepService = false;
+
+  /// 읽을 수 없는 날짜로 저장을 눌렀다. 까닭은 칸의 글이 날짜로 읽히지 않는 동안만 보인다.
   bool _badDate = false;
   bool _saving = false;
 
@@ -593,7 +595,7 @@ class _FormState extends ConsumerState<_Form> {
       change = await commands.delete(widget.ride.rideId);
     } on Object catch (error) {
       logFailure('삭제 실패', error);
-      showNotice(messenger, context.t.editRide.failed);
+      showNotice(messenger, all.editRide.failed);
       if (mounted) setState(() => _saving = false);
       return;
     }
@@ -690,9 +692,10 @@ class _FormState extends ConsumerState<_Form> {
         );
     // 저장은 앱 바 오른쪽에 둔다. 목록 끝에 두면 메모를 쓰는 동안 키보드에 가려 닿지 않았다 (13회차)
     return PopScope(
-      canPop: _leaving || !_dirty,
+      // 저장·삭제가 도는 사이에는 뒤로 가기를 받지 않는다. 끝나면 화면이 스스로 닫히므로, 그사이 닫거나 물으면 아래 화면이나 물음 창이 대신 닫힌다
+      canPop: _leaving || (!_saving && !dirty),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmDiscard();
+        if (!didPop && !_saving) _confirmDiscard();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -802,7 +805,7 @@ class _FormState extends ConsumerState<_Form> {
                 field(
                   _date,
                   t.date,
-                  error: _badDate ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
+                  error: _badDate && !_parsed.valid ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
                   keyboard: TextInputType.datetime,
                   hint: session.dateHint,
                   suffix: IconButton(

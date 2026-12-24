@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -95,6 +96,13 @@ final class _Rig {
   final UserDb db;
   var clock = 5000;
 
+  /// 기록 DB를 잡아 둔다. 돌려준 것을 끝낼 때까지 다른 읽기와 쓰기가 기다린다(쓰기가 도는 사이를 만든다).
+  Completer<void> hold() {
+    final held = Completer<void>();
+    unawaited(db.transaction(() => held.future));
+    return held;
+  }
+
   Future<List<Ride>> live() async => [for (final ride in await store.allRides()) if (!ride.isDeleted) ride];
 }
 
@@ -110,7 +118,7 @@ Future<_Rig> _open(WidgetTester tester, Ride ride) async {
   return rig;
 }
 
-Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, double scale = 1}) {
+Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, double scale = 1, int Function()? clock}) {
   final router = GoRouter(
     initialLocation: '/edit',
     routes: [
@@ -130,7 +138,7 @@ Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, do
       rideProvider.overrideWith((ref, id) => rig.store.ride(RideId(id))),
       draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
       rideNodeNamesProvider.overrideWith((ref, ride) async => _names),
-      recordCommandsProvider.overrideWithValue(RecordCommands(rig.store, () => rig.clock)),
+      recordCommandsProvider.overrideWithValue(RecordCommands(rig.store, clock ?? () => rig.clock)),
     ],
     child: TranslationProvider(
       child: MediaQuery(
@@ -316,6 +324,86 @@ void main() {
     await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: ride)));
     await _settle(tester);
     expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, t.split.alightAtCuts)).value, isFalse);
+  });
+
+  group('쓰기가 도는 사이', () {
+    testWidgets('나누는 사이의 뒤로 가기는 나누기가 끝난 뒤 한 번만 닫는다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.split));
+      await _settle(tester);
+      await tester.tap(find.text('나역'));
+      await _settle(tester, 5);
+      final held = rig.hold();
+      await tester.tap(find.widgetWithText(FilledButton, t.split.apply(n: 2)));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.byType(RecordSplitScreen), findsOneWidget);
+      held.complete();
+      await _settle(tester, 60);
+      expect(find.byType(RecordSplitScreen), findsNothing);
+      expect(find.text('처음'), findsOneWidget, reason: '기록 수정까지 닫히고 그 아래 화면은 남는다');
+      expect((await tester.runAsync(rig.live))!, hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('저장하는 사이의 뒤로 가기는 버릴지 묻지 않고, 저장이 끝나면 닫힌다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+      await _settle(tester);
+      await tester.enterText(find.widgetWithText(TextField, t.editRide.note), '고친 메모');
+      await _settle(tester, 5);
+      final held = rig.hold();
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text(t.editRide.discardTitle), findsNothing);
+      held.complete();
+      await _settle(tester, 60);
+      expect(find.byType(RecordEditScreen), findsNothing);
+      expect((await tester.runAsync(rig.live))!.single.note, '고친 메모');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('삭제하는 사이의 뒤로 가기는 받지 않고, 실패하면 화면에 남아 알린다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1'), clock: () => throw StateError('실패')));
+      await _settle(tester);
+      await tester.ensureVisible(find.text(t.editRide.delete));
+      await tester.tap(find.text(t.editRide.delete));
+      await _settle(tester);
+      final held = rig.hold();
+      await tester.tap(find.byKey(const ValueKey('confirm-delete')));
+      await _settle(tester);
+      await tester.binding.handlePopRoute();
+      await _settle(tester, 60);
+      held.complete();
+      await _settle(tester);
+      expect(find.byType(RecordEditScreen), findsOneWidget);
+      expect(find.text(t.editRide.failed), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('잘못 적은 탑승일을 고치면 오류 글이 바로 사라진다', (tester) async {
+    _phone(tester);
+    final rig = await _open(tester, _ride());
+    await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+    await _settle(tester);
+    final date = find.widgetWithText(TextField, t.editRide.date);
+    await tester.enterText(date, '2020-13');
+    await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+    await _settle(tester, 5);
+    expect(find.text(t.session.dateBad), findsOneWidget);
+    await tester.enterText(date, '2020-12');
+    await _settle(tester, 5);
+    expect(find.text(t.session.dateBad), findsNothing);
   });
 
   for (final locale in AppLocale.values) {

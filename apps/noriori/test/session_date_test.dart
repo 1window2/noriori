@@ -30,4 +30,18 @@ void main() {
     expect(find.byType(SessionDateDialog), findsNothing);
     expect(got?.value, '2026-11-08');
   });
+
+  testWidgets('받지 않은 날짜를 고쳐 적으면 오류 글이 사라진다', (tester) async {
+    await LocaleSettings.setLocale(AppLocale.ko);
+    await tester.pumpWidget(TranslationProvider(
+      child: const MaterialApp(home: Scaffold(body: SessionDateDialog(current: null, today: '2026-11-08', firstYear: 1950))),
+    ));
+    await tester.enterText(find.byType(TextField), '1900');
+    await tester.tap(find.text(t.session.apply));
+    await tester.pump();
+    expect(find.text(t.session.dateTooEarly(year: 1950)), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '1985');
+    await tester.pumpAndSettle();
+    expect(find.text(t.session.dateTooEarly(year: 1950)), findsNothing);
+  });
 }
