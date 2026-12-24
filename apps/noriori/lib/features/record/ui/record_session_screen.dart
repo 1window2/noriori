@@ -316,7 +316,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final editingRide = widget.edit?.editingRideId ?? state.editingRideId;
     final ridden = (editingRide == null ? ref.watch(riddenEdgesProvider) : ref.watch(riddenEdgesExcludingProvider(editingRide))).value ??
         const <int>{};
-    final routeId = state.routeId;
+    // 고른 계통이 줄에 없으면(폐지 구간을 숨겨 다른 계통이 본선이 된 때) 실제로 그린 계통의 칸을 본다
+    final routeId = chosen;
     final gaps = routeId == null ? const <bool>[] : _gapsOf(network, routeId, state.visible, ridden);
     final raw = state.dateInput;
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다. 칩이 바로 그렇게 보여 준다 (DESIGN §4.6)
