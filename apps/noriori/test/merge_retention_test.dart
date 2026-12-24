@@ -816,6 +816,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('소식 창: 다 싣지 못한 기록 변경도 「그 밖에 n건」에 센다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const NewsGate(child: Scaffold()), [
+        nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
+        unseenNewsProvider.overrideWith(
+          (ref) async => NewsData(items: const [], names: const {}, changes: [for (var i = 0; i < 9; i++) RideChange(lineId: 'l$i', label: 'L$i', before: 10, after: 12)]),
+        ),
+      ]);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text(t.news.more(n: 5)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('연도별 그래프는 12년이 넘으면 가로로 밀어 모든 해를 본다. 처음에는 최근 해다 ($code)', (tester) async {
       final stats = [for (var year = 1998; year <= 2026; year++) YearStat(year: year, km10: year - 1990, rides: 1, newMeters: 100)];
       await _pump(tester, locale, const YearsScreen(), [

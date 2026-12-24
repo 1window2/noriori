@@ -85,8 +85,9 @@ class _NewsDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.news;
+    final changes = data.changes.take(4).toList();
     final items = data.items.take(6).toList();
-    final more = data.items.length - items.length;
+    final more = data.changes.length - changes.length + data.items.length - items.length;
     final text = Theme.of(context).textTheme;
     return AlertDialog(
       scrollable: true,
@@ -96,7 +97,7 @@ class _NewsDialog extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          for (final change in data.changes.take(4)) NoWidowText(_changed(context, ref, change), style: text.bodyMedium),
+          for (final change in changes) NoWidowText(_changed(context, ref, change), style: text.bodyMedium),
           for (final item in items)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
