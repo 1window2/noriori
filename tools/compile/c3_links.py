@@ -10,7 +10,7 @@ from compile.c1_overrides import (
 )
 # 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
-    HTAB,HUBNOT,HUBPAIR,HUBX_ID,MOVEPART,_HID_R,_far,_ops_of,by_route,hub_not,hubmem,hubn,node_stops,ppos,same_station_name,
+    HTAB,HUBNOT,HUBPAIR,HUBX_ID,MOVEPART,_HID_R,_far,_ops_of,by_route,hub_not,hub_not_hit,hubmem,hubn,node_stops,ppos,same_station_name,
 )
 
 # (노드 나누기·합치기를 마친 뒤에 붙인다: 나눈 노드(都電 赤羽橋 등)를 가리키는 행이 있다)
@@ -776,6 +776,8 @@ def _jnot_route(rid,n,oid,orr):
     for i_,x_ in enumerate(_JNR):
         if x_['route']==rid and x_['at']==n and ((x_.get('other_route') and x_['other_route']==orr) or (not x_.get('other_route') and x_.get('other')==oid)):
             _JNR_USED.add(i_);return True
+        # 선로가 없는 것은 두 방향이 같다: 상대 계통 화면에서 이 행의 계통으로도 잇지 않는다(大宮 東北本線 본선 → 埼京線 쪽 지선 분기가 남던 것)
+        if x_['route']==orr and x_['at']==n and (x_['other_route']==rid if x_.get('other_route') else x_.get('other')==routes[rid]['line']):return True
     return False
 # 노선별 칸(edge ID)의 소속 기간. 같은 두 역 사이를 다른 선로로 잇는 옛 선형·새 선형은 다른 칸이다
 _lspanE=collections.defaultdict(lambda:collections.defaultdict(list))
@@ -796,8 +798,11 @@ def _all_own(orid,own_ids,day,own_pairs=frozenset()):
 # 환승은 같은 노드·같은 group·채택한 환승 쌍(위 HUBPAIR)만이다 (spec route_link transfer 근원)
 def linked(a,b):
     if a==b:return True
-    if hub_not(a,b):return False
     if frozenset((a,b)) in HUBPAIR:return True
+    if hub_not(a,b):
+        # 같은 역 묶음이라 이어졌을 쌍을 막은 행이다
+        if nodes[a].get('group')==nodes[b].get('group'):hub_not_hit(a,b)
+        return False
     # 같은 group이어도 400 m 넘게 떨어진 다른 사업자 노드는 채택 쌍일 때만 (K07)
     return nodes[a].get('group')==nodes[b].get('group') and (not _far(a,b) or bool(_ops_of(a)&_ops_of(b)))
 # ── 계통 끝 노드 행 (5번 결정 2026-11-19, 입력 단계 재구성 2026-11-20) ──
@@ -1052,7 +1057,9 @@ for s in stops:
     for h in sorted(hubmem.get(n,())):near|={m for m in hubn[h] if linked(n,m)}
     # 역 이전 쌍의 다른 쪽 노드. 같은 노선은 아래에서 빠지고, 기간이 겹치는 다른 노선만 환승이 된다
     # 환승 아님 표(hub_not)로 푼 이전 쌍(旗ヶ岡–旗の台 1951-03~05, 交点에 연락역 없음)은 잇지 않는다
-    near|={m for m in MOVEPART.get(n,()) if frozenset((n,m)) not in HUBNOT}
+    for m in MOVEPART.get(n,()):
+        if hub_not(n,m):hub_not_hit(n,m)
+        else:near.add(m)
     near=sorted(near,key=lambda x:(x!=n,x))
     def group_near(m):return m if m!=n and nodes[m].get('group')!=nodes[n].get('group') else None
     J=list(jx.get((r['line'],n),[]))

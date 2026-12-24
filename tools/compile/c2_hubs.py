@@ -123,7 +123,8 @@ for i_,x_ in enumerate(_HOF):
 # 기간이나 노선을 좁힌 환승 쌍: hub_official·hub_join 행의 from·to(끝은 그날 앞까지)와 lines(그 노선이 한쪽인 환승만).
 # 天神–天神南는 개찰 밖 환승 특례가 있던 때만, 東京–大手町는 東西線만 안내에 있다. 이음 행은 구획 4가, 쌍의 기간은 구획 5가 자른다
 HUBLIM={frozenset((x_['node'],x_['with'])):dict(period=(x_.get('from') or '0000-01-01',x_.get('to') or 'ongoing'),lines=set(x_.get('lines') or ())) for f_ in ('hub_official.json','hub_join.json') for x_ in ovr(f_) if x_.get('from') or x_.get('to') or x_.get('lines')}
-# hub_not: 노드 ID 행 {node, with, why}. 후보에 한 번도 오르지 않은 쌍의 행은 오류다. 후보이기만 하면 그 행이 없어도 쌍이 되지 않았을 때도 쓰인 것으로 센다(남은 일은 docs/TODO.md)
+# hub_not: 노드 ID 행 {node, with, why}. 그 행이 없으면 결과가 달라지는 행만 둔다: 근거가 있는데 막은 쌍, 같은 역 묶음에서 가른 쌍, 이전 쌍의 이음에서 뺀 쌍(c3), 지도 묶음을 가른 쌍(c4).
+# 어디에서도 막은 것이 없는 행은 오류다(c4가 끝에 센다). 자동 규칙이 없어 표에 없는 쌍은 어차피 환승이 아니다
 _HN=ovr('hub_not.json')
 HUBNOT={}
 for i_,x_ in enumerate(_HN):
@@ -132,13 +133,14 @@ for i_,x_ in enumerate(_HN):
         continue
     HUBNOT[frozenset((x_['node'],x_['with']))]=i_
 _hn_used=set()
-def hub_not(a,b):
+def hub_not(a,b):return frozenset((a,b)) in HUBNOT
+def hub_not_hit(a,b):
+    """환승 아님 행이 실제로 무엇을 막은 것으로 적는다"""
     i_=HUBNOT.get(frozenset((a,b)))
-    if i_ is None:return False
-    _hn_used.add(i_);return True
+    if i_ is not None:_hn_used.add(i_)
 # 같은 역 묶음 규칙(③ 환승 아님 표)으로 가른 쌍은 그 행이 쓰인 것이다
 for _g,_a,_b,_w in GROUP_SPLIT:
-    if _w=='hub_not':hub_not(_a,_b)
+    if _w=='hub_not':hub_not_hit(_a,_b)
 def _xn(t):
     t=unicodedata.normalize('NFKC',t or '')
     for a_,b_ in (('ヶ','ケ'),('ヵ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('澤','沢'),('濱','浜')):t=t.replace(a_,b_)
@@ -232,13 +234,18 @@ def _sp_together(a,b):
     return (best_[0],'ongoing' if best_[1]=='9999-12-31' else best_[1])
 def hub_rule(a,b):
     """채택 근거. 환승이 아니면 None"""
+    w_=_hub_rule0(a,b)
+    if w_ and hub_not(a,b):hub_not_hit(a,b);return None
+    return w_
+def _hub_rule0(a,b):
+    """환승 아님 표를 보기 전의 채택 근거"""
     f_=frozenset((a,b))
-    if f_ in SPLITPAIR:return None if hub_not(a,b) or not _sp_together(a,b) else 'split'
+    if f_ in SPLITPAIR:return 'split' if _sp_together(a,b) else None
     if f_ in MOVEDPAIR:
         # 그 시절 두 노드에 서로 다른 노선이 함께 섰을 때만
-        if hub_not(a,b) or not _together(a,b) or not any(_ov2(x,y) for x in _sspan[a] for y in _sspan[b] if routes[x['route_id']]['line']!=routes[y['route_id']]['line']):return None
+        if not _together(a,b) or not any(_ov2(x,y) for x in _sspan[a] for y in _sspan[b] if routes[x['route_id']]['line']!=routes[y['route_id']]['line']):return None
         return 'moved'
-    if not _together(a,b) or f_ in _adjp or _nl[a]&_nl[b] or hub_not(a,b):return None
+    if not _together(a,b) or f_ in _adjp or _nl[a]&_nl[b]:return None
     # 같은 group은 같은 역이다. 다만 400 m 넘게 떨어진 다른 사업자 노드는 이름만 같은 다른 역일 수 있어(都電 両国–JR 両国 537 m) 다른 근거를 본다 (K07).
     # 거리는 두 좌표가 모두 정밀할 때만 근거다. 대략 좌표(노면전차 정류장의 N05 근사)의 거리로는 같은 역 묶음을 깨지 않는다 (2회차 종합 K06: 赤羽·大曽根·丹波橋)
     # 두 역이 다 다른 이전 쌍의 옛 자리이고 사업자가 다르면(京急 (初代)羽田空港–모노레일 옛 羽田, 둘 다 지금 天空橋 묶음) 옮기기 전 묶음이 같을 때만 같은 역이다
@@ -298,12 +305,6 @@ for f_,i_ in HUBOFF.items():
 for x in ovr('hub_join.json'):
     if x.get('group') or _nopatch or x['node'] not in nodes or x['with'] not in nodes:continue
     if frozenset((x['node'],x['with'])) not in HUBPAIR and nodes[x['node']].get('group')!=nodes[x['with']].get('group'):err('hub_join_unused',(x['node'],x['with']))
-# 같은 group 쌍도 hub_not이면 환승으로 잇지 않는다 (linked). 쓰였는지 보려고 group 쌍도 한 번 본다
-for f_ in list(HUBNOT):
-    a_,b_=sorted(f_)
-    if nodes[a_].get('group')==nodes[b_].get('group'):hub_not(a_,b_)
-for i_,x_ in enumerate(_HN):
-    if i_ not in _hn_used and frozenset((x_['node'],x_['with'])) in HUBNOT:err('hub_not_unused',x_)
 # hub = 채택 쌍의 연결 성분. ID는 겹치는 옛 hub ID를 되도록 그대로 쓴다
 _par={}
 def _hf(x):

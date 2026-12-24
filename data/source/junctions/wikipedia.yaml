@@ -567,7 +567,7 @@
 - {"line": "l_aizu_line", "other": "l_aizu_kinugawa_line", "at": "n_aizukogen_ozeguchi_aizu", "source": "wikipedia:111306867", "verified": false, "valid": [null, "1987-07-16"], "continue": true}
 - {"line": "l_aizu_line_aizu", "other": "l_tadami_line", "at": "n_nishi_wakamatsu", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tohoku_main_line", "other": "l_akabane_line", "at": "n_akabane", "source": "derived", "verified": false, "valid": [null, "1985-09-30"], "continue": true, "track_valid": [null, "1985-09-30"]}
-- {"line": "l_tohoku_main_line", "other": "l_akabane_line", "at": "n_akabane", "source": "https://ja.wikipedia.org/w/index.php?oldid=111442920", "verified": true, "valid": ["1985-09-30", "ongoing"], "continue": true}
+- {"line": "l_tohoku_main_line", "other": "l_akabane_line", "at": "n_akabane", "source": "https://ja.wikipedia.org/w/index.php?oldid=111442920", "verified": true, "valid": ["1985-09-30", "ongoing"], "continue": true, "own_route": "r_tohoku_main_line_akabane_omiya"}
 - {"line": "l_akabane_line", "other": "l_yamanote_line", "at": "n_ikebukuro", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_akabane_line_toei", "other": "l_arakawa_line", "at": "n_oji_ekimae", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "continue": true}
 - {"line": "l_arakawa_line", "other": "l_akabane_line_toei", "at": "n_oji_ekimae", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "side": "up"}
@@ -1295,7 +1295,7 @@
 - {"line": "l_kagoshima_main_line", "other": "l_katsuta_line", "at": "n_yoshizuka", "source": "derived", "verified": false, "valid": [null, "1985-04-01"], "side": "up"}
 - {"line": "l_kawagoe_line", "other": "l_tohoku_main_line", "at": "n_omiya", "source": "derived", "verified": false, "valid": [null, "1985-09-30"], "continue": true}
 - {"line": "l_tohoku_main_line", "other": "l_kawagoe_line", "at": "n_omiya", "source": "derived", "verified": false, "valid": [null, "1985-09-30"], "continue": true, "track_valid": [null, "1985-09-30"]}
-- {"line": "l_tohoku_main_line", "other": "l_kawagoe_line", "at": "n_omiya", "source": "https://ja.wikipedia.org/w/index.php?oldid=111443331; https://ja.wikipedia.org/w/index.php?oldid=111442920", "verified": true, "valid": ["1985-09-30", "ongoing"], "continue": true}
+- {"line": "l_tohoku_main_line", "other": "l_kawagoe_line", "at": "n_omiya", "source": "https://ja.wikipedia.org/w/index.php?oldid=111443331; https://ja.wikipedia.org/w/index.php?oldid=111442920", "verified": true, "valid": ["1985-09-30", "ongoing"], "continue": true, "own_route": "r_tohoku_main_line_akabane_omiya"}
 - {"line": "l_kawamata_line", "other": "l_tohoku_main_line", "at": "n_matsukawa", "source": "derived", "verified": false, "valid": [null, "1972-05-14"], "continue": true}
 - {"line": "l_kawashiri_line", "other": "l_trunk_line", "at": "n_kawaramachi_kumamoto_city", "source": "derived", "verified": false, "valid": [null, "1965-02-21"], "continue": true}
 - {"line": "l_trunk_line", "other": "l_kawashiri_line", "at": "n_kawaramachi_kumamoto_city", "source": "derived", "verified": false, "valid": [null, "1965-02-21"], "side": "up"}

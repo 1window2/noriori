@@ -12,7 +12,7 @@ from compile.c1_overrides import (
 )
 # 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
-    HTAB,HUBLIM,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_together,hubs,node_stops,ppos,
+    HTAB,HUBLIM,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_HN,_hn_used,_together,hub_not_hit,hubs,node_stops,ppos,
 )
 # 구획 3(c3_links)에서 받는 이름
 from compile.c3_links import (
@@ -408,12 +408,16 @@ def _map_roots():
         g=union(same+[(a_,b_) for e_,a_,b_ in pairs if e_>=t_])
         (kept if g(x_[0])==g(x_[1]) else block).append(x_)
     print('지도 묶음: 다른 환승으로 이어진 환승 아님 쌍',len(kept),kept,'가른 쌍',len(block),block)
+    for x_ in block:hub_not_hit(*x_)
     if not block:return f
     bad={f(x_[0]) for x_ in block}
     g=union(same+[(a_,b_) for _,a_,b_ in pairs],block)
     # 막힌 쌍이 없는 성분은 뿌리까지 그대로 둔다
     return lambda x:('cut',g(x)) if f(x) in bad else f(x)
 _MAPROOT=_map_roots()
+# 환승 아님 행이 구획 2~4 어디에서도 막은 것이 없으면 쓰이지 않는 행이다
+for f_,i_ in HUBNOT.items():
+    if i_ not in _hn_used and not _nopatch:err('hub_not_unused',_HN[i_])
 def _layout(SUP=None,FORCE=None):
     # SUP: 보완 배치 단위 -> 자리. 승강장 행이 없어 배치 단위가 없던 노드를 아래 보완 단계가 넣는다 (14회차 핫픽스)
     # FORCE: 보완 단위 -> 묶일 원래 단위. 옮긴 역(node_move)의 옛 노드는 새 노드의 승강장 묶음에 그대로 들어간다(묶음 자리·ID는 원래 단위 그대로)
@@ -1119,6 +1123,13 @@ for v_ in _lg.values():
             if _xd(l_['valid_to'])>_xd(cur_['valid_to']):cur_['valid_to']=l_['valid_to']
             _lgd.add(id(l_));_lgn+=1
         else:cur_=l_
+# 날짜를 범위로 아는 행이 정확한 날짜의 같은 행 안에 통째로 들어가면 하나로 본다. 근거 표가 방면마다 시작을 달리 적으면(太宰府線 西鉄二日市: 福岡 쪽은 범위, 大牟田 쪽은 하루)
+# 지나가는 노선 쪽에서는 같은 분기가 두 행이 되었다
+for v_ in _lg.values():
+    ex_=[l_ for l_ in v_ if id(l_) not in _lgd and _DX.fullmatch(l_['valid_from'] or '') and _DX.fullmatch(_xd(l_['valid_to']) or '')]
+    for l_ in v_:
+        if id(l_) in _lgd or any(l_ is x_ for x_ in ex_):continue
+        if any(x_['valid_from']<=(lohi(l_['valid_from'])[0] or '0000') and (_xd(l_['valid_to']) if l_['valid_to']=='ongoing' else lohi(l_['valid_to'])[1])<=_xd(x_['valid_to']) for x_ in ex_):_lgd.add(id(l_));_lgn+=1
 links[:]=[l_ for l_ in links if id(l_) not in _lgd]
 print('겹친 이음 행 합침',_lgn)
 # 기록하지 않는 버스 구간을 직통처럼 늘 보이는 끝 이어짐으로 둔다 (data/overrides/bus_through.json). 계통이 없는 표시용 노선이라 앱은 넘어가지 않는다

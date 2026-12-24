@@ -2170,6 +2170,29 @@ put('K55 근거 표 없이 다른 노드로 잇는 이어짐·분기',rows,30)
 _RSN=collections.defaultdict(list)
 for r_,q_,n_ in m.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_RSN[r_].append((q_,n_))
 def _way271(r,at,to):
+# K55b 역 묶음이 같아도 노드가 다르면(사업자마다 나뉜 역) 다른 노드다. 이음의 기간을 근거 표(THROUGH), 끝 이어짐 방면 자료(extend.json), 노면전차 계통표의 기간이
+# 다 덮어야 한다(鹿島サッカースタジアム 鹿島線–鹿島臨港線·大洗鹿島線 1978–1994는 extend.json). 정류장마다 노선이 여럿인 방면 역은 그 역에 서는 모든 노선으로 읽는다
+_lo55=lambda v:(lohi(v)[0] or '0000') if v else '0000'
+_hi55=lambda v:'9999' if v in (None,ON) else (lohi(v)[1] or v)
+_EV55=collections.defaultdict(list)
+for x in _TH+TSROWS:
+    a_,b_=(x['a'],x['b']) if 'a' in x else (x['x'],x['y'])
+    for k_ in ((a_,b_),(b_,a_)):_EV55[k_].append((_lo55(x.get('from')),_hi55(x.get('to'))))
+_L55=collections.defaultdict(set)
+for rid_,v_ in rstop.items():
+    for x_ in v_:_L55[x_['node_id']].add(routes[rid_]['line_id'])
+for rid_,v_ in OVR('extend.json').items():
+    if rid_ not in routes:continue
+    for g_ in (v_ if isinstance(v_,list) else [v_]):
+        for y_ in g_.get('start',[])+g_.get('end',[]):
+            for b_ in _L55.get(y_,()):
+                for k_ in ((routes[rid_]['line_id'],b_),(b_,routes[rid_]['line_id'])):_EV55[k_].append((_lo55(g_.get('from')),_hi55(g_.get('to'))))
+rows=[]
+for k in LINKS:
+    if k['kind'] not in('continue','branch') or not k['other_node'] or k['route_id'] not in routes or k['other_node']==k['node'] or G_(k['other_node'])!=G_(k['node']):continue
+    a=routes[k['route_id']]['line_id'];f_,t_=max(_lo55(k['valid_from']),BASE),(lohi(k['valid_to'])[0] or '9999') if k['valid_to'] not in (None,ON) else '9999'
+    if f_<t_ and ivs_minus([(f_,t_)],ivs_union(_EV55.get((a,k['other_line_id']),[]))):rows.append((k['route_id'],nn(k['node']),ln(k['other_line_id']),k['other_node'],k['valid_from'],k['valid_to']))
+put('K55b 같은 역 묶음의 다른 노드로 잇는 이어짐·분기에 그 기간의 근거(THROUGH·extend·노면전차 계통표) 없음',rows,30)
     """계통 r에서 역 at을 떠나 역 to로 가는 쪽. up은 순번이 작은 쪽, 둘 다 없으면 빈 묶음"""
     i_=[q for q,n in _RSN[r] if G_(n)==G_(at)]
     return {'up' if b<a else 'down' for a in i_ for b in (q for q,n in _RSN[r] if n==to) if a!=b}
