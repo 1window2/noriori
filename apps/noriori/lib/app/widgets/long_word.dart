@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'text_rules.dart';
@@ -14,20 +16,10 @@ TextStyle? fitLongWord(
   if (style == null || !RegExp('[A-Za-z]{6,}').hasMatch(name) || width <= 0) {
     return style;
   }
-  final scaler = MediaQuery.textScalerOf(context);
-  var longest = 0.0;
-  for (final word in name.split(RegExp(r'[\s\-‐–]+'))) {
-    if (word.length < 6) continue;
-    final painter = TextPainter(
-      text: TextSpan(text: word, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-      locale: Localizations.maybeLocaleOf(context),
-      maxLines: 1,
-    )..layout();
-    if (painter.width > longest) longest = painter.width;
-    painter.dispose();
-  }
+  final longest = [
+    for (final word in name.split(RegExp(r'[\s\-‐–]+')))
+      if (word.length >= 6) textWidth(context, word, style),
+  ].fold(0.0, math.max);
   if (longest <= width) return style;
   final size = style.fontSize ?? 14;
   final factor = (width / longest).clamp(0.6, 1.0);
