@@ -9,7 +9,7 @@ from common import decode_polyline,open_ro
 m=open_ro(os.path.join(B,'master.sqlite'));n=open_ro(os.path.join(B,'names.sqlite'))
 m.row_factory=sqlite3.Row
 from lib import AS_OF,lohi,rows_by,znorm as znorm_
-from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,NEAR,junction_not,covers
+from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,hav,NEAR,junction_not,covers,ivs_union,ivs_minus
 TODAY=AS_OF;BASE=FLOOR;ON='ongoing'
 R=collections.OrderedDict()
 # 항목 단계: err(결함. NORIORI_AUDIT_STRICT=1이면 하나라도 있을 때 실패)·warn(사람이 볼 후보)·info(정보, 건수 0)
@@ -56,7 +56,6 @@ def nn(i):return J('node',i)
 def ln(i):return J('line',i)
 def nx(s):return datetime.date.fromisoformat(s)+datetime.timedelta(days=1)
 def real(s):return bool(s) and bool(re.fullmatch(r'\d{4}-\d\d-\d\d',s))
-def lo(s,l):return l or s
 # ---- 참조 무결성
 ID={t:{r[0] for r in m.execute(f'select id from {t}')} for t in('node','edge','line','operator','route','service')}
 def ref(q,t,k):
@@ -119,7 +118,7 @@ for e,v in LR.items():
     x=dict(v[-1]);x['valid_from']=v[0]['valid_from'];x['valid_from_lo']=v[0]['valid_from_lo'];life[e]=x
 attr=collections.defaultdict(list)
 for r in m.execute('select * from edge_attr'):attr[r['edge_id']].append(dict(r))
-ov=[];gap=[];nolin=[]
+ov=[];nolin=[]
 for e,rows in attr.items():
     by=collections.defaultdict(list)
     for a in rows:
@@ -856,8 +855,6 @@ put('I100 en 규칙 출처(rule) 행에 공식 이름에 없는 장음 낱말',[
 put('I101 계통 ko·en 이름 없음',[(i,l,J('route',i)) for (t,i),v in nm.items() if t=='route' for l in ('ko','en') if l not in v])
 put('I102 en 빈 값',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if not x.strip()])
 pos={r['node_id']:(r['lat'],r['lon'],r['quality']) for r in m.execute('select * from node_position') if r['lat'] is not None}
-def hav(a,b):
-    return dist_m(a[0],a[1],b[0],b[1])/1000
 # 같은 한자 다른 읽기: 같은 표기의 다른 지명은 흔하다(桂川 かつらがわ·けいせん, 山崎 やまさき·やまざき). 그래서 같은 노드 안이거나
 # 8km 안의 노드끼리만 본다. 가까워도 실제로 읽기가 다른 역은 뺀다
 # 확인한 쌍은 invariant_exceptions.json reading_near에 노드 쌍으로 적는다(이름으로 빼면 전국의 같은 이름 역이 다 빠진다). 쓰이지 않는 행은 오류다
@@ -1219,7 +1216,7 @@ def vang(x,p,q):
 def rule_judged(x,A,ra,B,rb):
     # 기록 하한(1950) 뒤의 궤간만 본다 (新袋井 秋葉線 1926 改軌)
     lo_=max(RSIV[ra,x][0],RSIV[rb,x][0],BASE);hi_=min(RSIV[ra,x][3],RSIV[rb,x][3])
-    ga_,gb_=(gauge_on(A,lo_,hi_,x),gauge_on(B,lo_,hi_,x)) if GAUGE else (set(),set())
+    ga_,gb_=gauge_on(A,lo_,hi_,x),gauge_on(B,lo_,hi_,x)
     if ga_ and gb_ and not gfit(ga_,gb_):return True
     # 같은 이웃 노드로 들어오면(같은 칸으로 함께 끝남, 高松（旧）) 각은 0°다
     angs=[0 if p_==q_ else vang(x,p_,q_) for p_ in r_nb(ra,x) for q_ in r_nb(rb,x)];angs=[a_ for a_ in angs if a_ is not None]
@@ -1307,7 +1304,7 @@ for j in JN:
     if sysc(a)!=sysc(b):rows.append(('방식',ln(a),ln(b),j['node_id'],sysc(a),sysc(b)))
     else:
         p=ivl(j['valid_from'],j['valid_to'])
-        ga_,gb_=(gauge_on(a,p[0],p[3],j['node_id']),gauge_on(b,p[0],p[3],j['node_id'])) if p and GAUGE else (set(),set())
+        ga_,gb_=(gauge_on(a,p[0],p[3],j['node_id']),gauge_on(b,p[0],p[3],j['node_id'])) if p else (set(),set())
         if ga_ and gb_ and not gfit(ga_,gb_):rows.append(('궤간',ln(a),ln(b),j['node_id'],sorted(ga_,key=str),sorted(gb_,key=str)))
 put('K02a 근거 없는 분기·이어짐의 두 노선 궤간·방식이 다름',rows,30)
 rows=[]
@@ -1404,15 +1401,13 @@ for rid,ed in redge.items():
             if any(z['node_id'] in jn_ and (not z['is_stop'] or dlo(z['valid_from'])>dlo(y.get('valid_from'))) for z in rstop[rid]):continue
             rows.append((rid,nn(x),x,y['valid_to']))
 put('K03e 옛 경로 계통이 합류점 너머 현행 역까지 이어짐',rows,30)
-if GAUGE:
-    rows=[]
-    for j in JN:
-        p=ivl(j['valid_from'],j['valid_to'])
-        if not p:continue
-        ga,gb=gauge_on(j['line_id'],p[0],p[3],j['node_id']),gauge_on(j['other_line_id'],p[0],p[3],j['node_id'])
-        if ga and gb and not gfit(ga,gb) and not(j['source'] or '').startswith('http'):rows.append((ln(j['line_id']),ln(j['other_line_id']),j['node_id'],sorted(ga,key=str),sorted(gb,key=str),j['valid_from'],j['valid_to']))
-    put('K04a 연결 기간에 두 노선 궤간이 다름(改軌·분단)',rows,30)
-else:info('K04b 정보: 궤간 표 없음(data/overrides/line_gauge.json이 생기면 改軌 검사를 켬)',[],lvl='info')
+rows=[]
+for j in JN:
+    p=ivl(j['valid_from'],j['valid_to'])
+    if not p:continue
+    ga,gb=gauge_on(j['line_id'],p[0],p[3],j['node_id']),gauge_on(j['other_line_id'],p[0],p[3],j['node_id'])
+    if ga and gb and not gfit(ga,gb) and not(j['source'] or '').startswith('http'):rows.append((ln(j['line_id']),ln(j['other_line_id']),j['node_id'],sorted(ga,key=str),sorted(gb,key=str),j['valid_from'],j['valid_to']))
+put('K04a 연결 기간에 두 노선 궤간이 다름(改軌·분단)',rows,30)
 rows=[]
 for k in LINKS:
     if k['kind']=='branch' and not k['next_stop_node']:rows.append((k['route_id'],k['seq'],ln(k['other_line_id']),k['valid_from'],k['valid_to']))
@@ -2133,31 +2128,13 @@ _DAY1=datetime.timedelta(days=1)
 def _d(s):
     try:return datetime.date.fromisoformat(s)
     except Exception:return None
-def _ivs_union(iv):
-    out=[]
-    for a,b in sorted(iv):
-        if a>=b:continue
-        if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
-        else:out.append((a,b))
-    return out
-def _ivs_minus(A,B):
-    """A 기간들에서 B(합집합)를 뺀 토막들"""
-    out=[]
-    for a,b in A:
-        cur=a
-        for c,d in B:
-            if d<=cur or c>=b:continue
-            if c>cur:out.append((cur,c))
-            cur=max(cur,d)
-        if cur<b:out.append((cur,b))
-    return out
 def _open_iv(e,line=None):
     """칸 e가 영업(open)한 기간들(가능한 쪽: 시작 lo, 끝 hi). line이면 그 노선 소속 기간과 겹친 것만"""
     iv=[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for r in LR.get(e,[]) if r['status']=='open']
     if line:
-        mem=_ivs_union([((a['valid_from_lo'] or '0000-01-01'),(a['valid_to_hi'] or '9999-12-31') if a['valid_to']!=ON else '9999-12-31') for a in attr.get(e,[]) if a['line_id']==line])
+        mem=ivs_union([((a['valid_from_lo'] or '0000-01-01'),(a['valid_to_hi'] or '9999-12-31') if a['valid_to']!=ON else '9999-12-31') for a in attr.get(e,[]) if a['line_id']==line])
         iv=[(max(a,c),min(b,d)) for a,b in iv for c,d in mem if max(a,c)<min(b,d)]
-    return _ivs_union(iv)
+    return ivs_union(iv)
 def _sure(p):
     """정차·연결 기간의 확실한 부분 [시작 hi, 끝 lo)"""
     return (p[1] or '0000-01-01',p[2] or '9999-12-31') if p else None
@@ -2167,7 +2144,7 @@ def _route_open_at(rid,x):
     # 같은 두 노드 사이에 시기가 다른 칸이 여럿일 수 있다(松戸線 前原–新津田沼（旧） 1947–1953·1961–1968). RPAIR는 쌍마다 칸 하나라 계통 칸 전부를 본다
     es=[e for e in redge.get(rid,()) if e in E and x in E[e]]
     if not es or not all(LR.get(e) for e in es):return None
-    return _ivs_union([iv for e in es for iv in _open_iv(e,routes[rid]['line_id'])])
+    return ivs_union([iv for e in es for iv in _open_iv(e,routes[rid]['line_id'])])
 # K54 닿을 수 없는 정차: 정차 기간 토막(1950 뒤 확실한 부분) 내내 그 역에 닿는 그 계통 칸이 하나도 영업하지 않음 (3회차 chugoku_shikoku_2-023, 三江線 野井).
 # 노선 휴지 동안 휴지 구간 역은 정차로 둔다(DB 관례: 휴지는 칸 상태). 그래서 휴지와 겹친 일부 날이 아니라 토막 전체가 닿을 수 없는 정차만 결함이다
 rows=[]
@@ -2180,7 +2157,7 @@ for rid,s in rstop.items():
             a,b=_sure(p)
             a=max(a,BASE);b=min(b,TODAY)
             if a>=b:continue
-            un=_ivs_minus([(a,b)],op)
+            un=ivs_minus([(a,b)],op)
             if un==[(a,b)]:rows.append((rid,nn(x),x,a,b))
 put('K54 닿을 수 없는 정차(정차 토막 내내 그 역에 닿는 계통 칸이 모두 휴지·폐지)',sorted(set(rows)),40)
 # K55 근거 표 없이 다른 노드로 잇는 이어짐·분기 (3회차 chugoku_shikoku_2-024 立久恵線 出雲市)
@@ -2247,9 +2224,9 @@ def _node_live(line,nodes_):
             if SELIV.get((q,x)):sp=(sp or [])+SELIV[q,x]
             if not sp:continue
             op=_route_open_at(q,x)
-            st=_ivs_union([((p[0] or '0000-01-01'),(p[3] or '9999-12-31')) for p in sp if p])
+            st=ivs_union([((p[0] or '0000-01-01'),(p[3] or '9999-12-31')) for p in sp if p])
             iv+=st if op is None else [(max(a,c),min(b,d)) for a,b in st for c,d in op if max(a,c)<min(b,d)]
-    return _ivs_union(iv)
+    return ivs_union(iv)
 _EP_ROW={}
 for rid_,v_ in rstop.items():
     for z_ in v_:
@@ -2267,7 +2244,7 @@ for k in LINKS:
     own=_node_live(routes[k['route_id']]['line_id'],[k['node']])
     on_=k['other_node'] or k['node'];kk=(k['other_line_id'],G_(on_))
     if kk not in _nlc:_nlc[kk]=_node_live(k['other_line_id'],sorted(GMEM[G_(on_)]|{on_}))
-    un=[(c,d) for c,d in _ivs_minus([(a,b)],[(max(x[0],y[0]),min(x[1],y[1])) for x in own for y in _nlc[kk] if max(x[0],y[0])<min(x[1],y[1])]) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
+    un=[(c,d) for c,d in ivs_minus([(a,b)],[(max(x[0],y[0]),min(x[1],y[1])) for x in own for y in _nlc[kk] if max(x[0],y[0])<min(x[1],y[1])]) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
     if un:rows.append((k['route_id'],nn(k['node']),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],un[0]))
 put('K56 연결 기간이 양쪽 계통의 그 역 영업 기간(정차·칸 영업) 밖',rows,30)
 def _rep(k):
@@ -2324,20 +2301,19 @@ for k in LINKS:
 put('K57 이어짐 다음 역이 상대 계통 접속 노드의 바로 옆 정차역이 아님(확인 목록)',rows,30,lvl='warn')
 # K58 이어짐·분기의 두 선로가 그 방면 칸에서 궤간·방식이 다름(칸 단위, 3회차 tohoku_2-005 大曲·新庄·越後湯沢)
 rows=[]
-if GAUGE:
-    for k in LINKS:
-        if k['kind'] not in('continue','branch') or not k['next_stop_node'] or not k['node'] or k['route_id'] not in routes:continue
-        p=_sure(ivl(k['valid_from'],k['valid_to']))
-        if not p or p[0]>=p[1]:continue
-        lo_,hi_=max(p[0],BASE),p[1]
-        if lo_>=hi_:continue
-        A=routes[k['route_id']]['line_id'];x=k['node']
-        # 같은 노선 계통끼리의 이음(본 계통 ↔ 옛 선형 계통)은 앱이 한 줄로 이어 그린다(§8.3). 궤간 행이 본선 계통 순서로만 적혀 옛 선형 칸은 노선 전체 행으로 읽힌다
-        if k['other_line_id']==A:continue
-        nb=[(b_ if a_==x else a_) for f,e in RPAIR.get(k['route_id'],{}).items() if x in f for a_,b_ in [E[e]]]
-        ga=set().union(*[gauge_on(A,lo_,hi_,y) for y in nb]) if nb else gauge_on(A,lo_,hi_,x)
-        gb=gauge_on(k['other_line_id'],lo_,hi_,k['next_stop_node'])
-        if ga and gb and not gfit(ga,gb):rows.append((k['route_id'],nn(x),k['kind'],ln(k['other_line_id']),nn(k['next_stop_node']),k['valid_from'],k['valid_to'],sorted(ga,key=str),sorted(gb,key=str)))
+for k in LINKS:
+    if k['kind'] not in('continue','branch') or not k['next_stop_node'] or not k['node'] or k['route_id'] not in routes:continue
+    p=_sure(ivl(k['valid_from'],k['valid_to']))
+    if not p or p[0]>=p[1]:continue
+    lo_,hi_=max(p[0],BASE),p[1]
+    if lo_>=hi_:continue
+    A=routes[k['route_id']]['line_id'];x=k['node']
+    # 같은 노선 계통끼리의 이음(본 계통 ↔ 옛 선형 계통)은 앱이 한 줄로 이어 그린다(§8.3). 궤간 행이 본선 계통 순서로만 적혀 옛 선형 칸은 노선 전체 행으로 읽힌다
+    if k['other_line_id']==A:continue
+    nb=[(b_ if a_==x else a_) for f,e in RPAIR.get(k['route_id'],{}).items() if x in f for a_,b_ in [E[e]]]
+    ga=set().union(*[gauge_on(A,lo_,hi_,y) for y in nb]) if nb else gauge_on(A,lo_,hi_,x)
+    gb=gauge_on(k['other_line_id'],lo_,hi_,k['next_stop_node'])
+    if ga and gb and not gfit(ga,gb):rows.append((k['route_id'],nn(x),k['kind'],ln(k['other_line_id']),nn(k['next_stop_node']),k['valid_from'],k['valid_to'],sorted(ga,key=str),sorted(gb,key=str)))
 put('K58 이어짐·분기 방면 칸의 두 노선 궤간·방식이 다름',rows,30)
 # compile과 다른 점: 대표 날은 끝 전날이고 칸 영업(edge_life open)만 세며 꺾인 각을 보지 않는다. 그래서 되돌아가는 갈래가 남는 확인 목록이다
 # K61 끝 역이 노선 줄기 끝이 아님: 그날 상대 노선 칸이 끝 역에서 둘 넘게 영업 중(옛 경로·갈래 계통에서 잘림, 3회차 hokkaido_1-015 (1))
@@ -2394,11 +2370,11 @@ def _K63_OLD(rid,u,v):
         for a_,b_ in zip(ns[i:j],ns[i+1:j+1]):
             es2=[e2 for e2 in redge.get(q,()) if e2 in E and set(E[e2])=={a_,b_}]
             if not es2 or not all(LR.get(e2) for e2 in es2):iv=[];break
-            o2=_ivs_union([x for e2 in es2 for x in _open_iv(e2,r_['line_id'])]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in es2 for r in LR[e2] if r['status']=='suspended'])
+            o2=ivs_union([x for e2 in es2 for x in _open_iv(e2,r_['line_id'])]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in es2 for r in LR[e2] if r['status']=='suspended'])
             iv=[(max(a,c),min(b,d)) for a,b in iv for c,d in o2 if max(a,c)<min(b,d)]
             if not iv:break
         out+=iv
-    return _ivs_union(out)
+    return ivs_union(out)
 # K63 계통 연속성: 이웃 두 정차역이 함께 서는 날에 그 사이 계통 칸이 영업하지 않음(병주 칸도 없음, 3회차 kinki_2-019 西野田線)
 rows=[]
 for rid,s in rstop.items():
@@ -2407,17 +2383,17 @@ for rid,s in rstop.items():
         if e not in E:continue
         u,v=E[e]
         if not SPR.get((rid,u)) or not SPR.get((rid,v)):continue
-        both=_ivs_union([(max(_sure(p)[0],_sure(q)[0]),min(_sure(p)[1],_sure(q)[1])) for p in SPR[(rid,u)] for q in SPR[(rid,v)]])
+        both=ivs_union([(max(_sure(p)[0],_sure(q)[0]),min(_sure(p)[1],_sure(q)[1])) for p in SPR[(rid,u)] for q in SPR[(rid,v)]])
         both=[(max(a,BASE),min(b,TODAY)) for a,b in both if max(a,BASE)<min(b,TODAY)]
         if not both:continue
         par_=[e2 for e2 in EINC[u]&EINC[v]]
         # 운휴 기간은 뺀다: 운휴 중에는 정차 행이 이어지고 칸만 운휴인 것이 규칙이라(DESIGN §17) 어긋남이 아니다. 칸이 아예 없는 날만 남긴다 (9회차 B2-02: 1,593건 가운데 운휴 아닌 것만)
-        op=_ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in par_ for r in LR.get(e2,[]) if r['status']=='suspended']) if all(LR.get(e2) for e2 in par_) else None
+        op=ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in par_ for r in LR.get(e2,[]) if r['status']=='suspended']) if all(LR.get(e2) for e2 in par_) else None
         if op is None:continue
-        un=[(c,d) for c,d in _ivs_minus(both,op) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
+        un=[(c,d) for c,d in ivs_minus(both,op) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
         # 같은 노선의 옛 선형 계통이 그날 두 역을 이으면 연속이다(새 선로로 바뀐 구간, 사용자 결정 2026-12-06·9회차 결정 2-8 (가), 根室本線 落合–新得 옛 狩勝 선형).
         # 그 계통의 두 역 사이 칸이 칸마다 그날 영업(운휴 포함)이어야 한다. 다른 노선·다른 두 역 사이를 지나는 길은 보지 않는다
-        if un:un=_ivs_minus(un,_K63_OLD(rid,u,v))
+        if un:un=ivs_minus(un,_K63_OLD(rid,u,v))
         un=[(c,d) for c,d in un if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
         if un:rows.append((rid,nn(u),nn(v),e,un[0]))
 put('K63 이웃 두 정차역이 함께 서는 날에 그 사이 칸이 없음(운휴 제외, 병주 칸 없음, 확인 목록)',rows,60,lvl='warn')
@@ -2839,12 +2815,12 @@ for k in _XLK:
     if s_[0]>=s_[1]:continue
     a_=k['node'];o_=k['other_node'] or a_
     back=[b for b in _XIX.get((k['other_line_id'],k['_line']),[]) if G_(b['node']) in (G_(o_),G_(a_)) or G_(b['other_node'] or b['node'])==G_(a_)]
-    tr=_ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind'] in _XTR])
-    tf=_ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind']=='transfer'])
-    bad=[(c,d) for c,d in _ivs_minus([s_],tr) if any(c<y and x<d for x,y in tf) and _xdays(c,d)>=2]
+    tr=ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind'] in _XTR])
+    tf=ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind']=='transfer'])
+    bad=[(c,d) for c,d in ivs_minus([s_],tr) if any(c<y and x<d for x,y in tf) and _xdays(c,d)>=2]
     if bad:rows.append((k['route_id'],nn(a_),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],'상대 쪽 환승만',bad[0]))
     # K123 한쪽에만 연결: 상대 노선 쪽에 이 노선으로의 연결이 같은 때 하나도 없음 (표시용 버스 노선은 계통이 없어 뺀다)
-    miss=[(c,d) for c,d in _ivs_minus([s_],_ivs_union(tr+tf)) if _xdays(c,d)>=2]
+    miss=[(c,d) for c,d in ivs_minus([s_],ivs_union(tr+tf)) if _xdays(c,d)>=2]
     if miss and k['other_line_id'] not in BUSL and LROUTES.get(k['other_line_id']):rows2.append((k['route_id'],nn(a_),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],miss[0]))
 for k in _XLK:
     if k['kind']!='transfer' or k['at_edge'] or k['_line']==k['other_line_id'] or k['other_line_id'] in BUSL or not LROUTES.get(k['other_line_id']):continue
@@ -2852,7 +2828,7 @@ for k in _XLK:
     if s_[0]>=s_[1]:continue
     a_=k['node'];o_=k['other_node'] or a_
     back=[b for b in _XIX.get((k['other_line_id'],k['_line']),[]) if G_(b['node']) in (G_(o_),G_(a_)) or G_(b['other_node'] or b['node'])==G_(a_)]
-    miss=[(c,d) for c,d in _ivs_minus([s_],_ivs_union([(b['_p'][0],b['_p'][3]) for b in back])) if _xdays(c,d)>=2]
+    miss=[(c,d) for c,d in ivs_minus([s_],ivs_union([(b['_p'][0],b['_p'][3]) for b in back])) if _xdays(c,d)>=2]
     if miss:rows2.append((k['route_id'],nn(a_),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],miss[0]))
 put('K122 연결 비대칭: 이쪽은 이어짐·분기인데 상대 노선 쪽은 같은 때 환승만(확인 목록)',rows,30)
 put('K123 한쪽에만 있는 연결: 상대 노선 쪽에 같은 때 이 노선으로의 연결이 없음(확인 목록)',rows2,30,lvl='warn')
@@ -3093,9 +3069,8 @@ put('K175 다른 노드 THROUGH 기간·근거 글 확인 목록(꼬리표뿐·�
 # (다) 앞 역–뒤 역 사이에 이 계통 정차가 셋 넘게 낌
 _k176src=collections.defaultdict(set)
 _AN176={i:x for i,x in n.execute("select entity_id,text from name where entity_type='archive' and lang='ja' and line_id is null and valid_from is null and valid_to is null")}
-_acols={r_[1] for r_ in m.execute('pragma table_info(archive_stop)')}
 for r_ in m.execute('select * from archive_stop'):
-    r_=dict(r_);_k176src[(_AN176.get(r_['id']),r_.get('source') if 'source' in _acols else None)].add(r_['line_id'])
+    r_=dict(r_);_k176src[(_AN176.get(r_['id']),r_['source'])].add(r_['line_id'])
 rows=[('여러 노선',k_[0],sorted(ln(l_) for l_ in v_)) for k_,v_ in _k176src.items() if k_[0] and len(v_)>1]
 for i_,rt_,a_,b_ in m.execute('select id,route_id,after_id,before_id from archive_stop where route_id is not null'):
     st_=[z_['node_id'] for z_ in allstop.get(rt_,[]) if z_['is_stop']]
@@ -4007,7 +3982,6 @@ for x_ in _cf280['rows']:
 _co280=collections.defaultdict(list)
 for x_ in _cc280['rows']:
     if x_.get('in_use')!='not_shown':_co280[x_['color'][1:]].append((x_['operator'],lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000-01-01',lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'))
-_has280={(o_,c_):v_ for c_,v_ in _co280.items() for o_,*_ in v_}
 rows=[];rows_n=[]
 _live280=collections.defaultdict(list)
 for (r_,i_),v_ in _tb280.cells.items():

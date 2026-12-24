@@ -10,7 +10,7 @@
 # 만든 면은 tools/base_exclude.py의 점(도시·다리·AREAS 모서리)으로 스스로 점검하고, land.geojson의 지문을 적어 둔다(--check가 대조)
 import json,math,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from base_exclude import AREAS,JAPAN_POINTS,FOREIGN_POINTS,area_points,land_sha
+from base_exclude import AREAS,JAPAN_POINTS,FOREIGN_POINTS,area_points,land_sha,ring_area
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 BASE=os.path.join(ROOT,'data','base')
 OUT=os.path.join(BASE,'outside.geojson')
@@ -220,10 +220,7 @@ def simplify(ring,lock):
         chain=[pts[k%len(pts)] for k in range(a,b+1)]
         out.extend(dp(chain,TOL)[:-1])
     # 아주 작은 고리는 줄이다 뒤집히거나 선이 될 수 있다. 그때는 꺾인 점을 그대로 둔다
-    return out if len(out)>=4 and area(out)>0 else pts
-
-def area(ring):
-    return sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(ring,ring[1:]+ring[:1]))/2
+    return out if len(out)>=4 and ring_area(out)>0 else pts
 
 def crossings(rings):
     """줄인 고리의 선분끼리 엇갈리는지 본다 (같은 고리 이웃 선분은 뺀다)"""

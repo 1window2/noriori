@@ -7,10 +7,6 @@ seed_guard('gen_wiki.py')   # 시드 동결 뒤에는 data/source를 다시 쓰�
 from rules import FLOOR,ovr,dist_m,turn_limit,fuzzy_date
 import wparse as w
 import conn
-from decimal import Decimal,ROUND_HALF_UP
-def dround(x,n=1):
-    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
-    return None if x is None else float(Decimal(repr(round(x,6))).quantize(Decimal(1).scaleb(-n),rounding=ROUND_HALF_UP))
 
 # 컴파일 단계 보정 행(data/overrides/source_patch)의 노선·계통·노드·칸을 생성 중에도 얹는다(lib._patch gen). 연결 행은 컴파일이 보정을 얹은
 # 계통 끝을 기준으로 맞아야 한다(京津線 계통 시작 京津三条, 安城支線 등)

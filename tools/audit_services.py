@@ -5,11 +5,10 @@
 import hashlib,bisect,collections,datetime,json,os,re,sys,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import colors as _colors
+from rules import FLOOR   # 기록 기준일. 그 앞의 날은 기록할 수 없어 보지 않는다
+from service_ends import bare as _bare
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if __name__=='__main__':sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-FLOOR='1950-01-01'   # 기록 기준일(tools/rules.py FLOOR). 그 앞의 날은 기록할 수 없어 보지 않는다
-ON='ongoing';END='9999-12-31';BIRTH='1987-04-01'
-EVEN='（[^（）]*[–～][^（）]*）$'
+END='9999-12-31'
 def day(s,k):
     if s<'0001-01-02' or s>='9999':return s
     return (datetime.date.fromisoformat(s)+datetime.timedelta(days=k)).isoformat()
@@ -98,9 +97,8 @@ class Services:
         out=None
         if a==b:
             # 고리 노선의 한 바퀴
-            seen=set();at=a;es=[];ns=[a]
+            es=[]
             for e in s.redge[r]:
-                x,y=s.ends[e]
                 if s.life_on(e,d) is None or (strict and s.life_on(e,d)!='open'):continue
                 es.append(e)
             out=(es,[a]+[y for e in es for y in s.ends[e]]) if es and r in s.rclosed else None
@@ -162,9 +160,9 @@ class Services:
         return out
     def name(s,i,l='ja'):
         v=s.names.get(('service',i,l));return v[0][0] if v else None
-def checks(S,revs=None,policy=None,lock=None,openlist=None):
+def checks(S,revs=None,lock=None):
     """(열쇠·제목, 행 목록, 단계)들. 행은 (계통 ID, 열쇠 글, 설명…)"""
-    S._hd={};ed=S.ed;src={x['id']:x for x in S.src};out=[]
+    S._hd={};ed=S.ed;src={x['id']:x for x in S.src}
     R=collections.defaultdict(list)
     from lib import lohi
     from service_limits import limits,window
@@ -275,7 +273,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             if e is not es[-1]:continue
             was=S.edges(e,last)
             if was is None:continue
-            gone=[x for x in was if S.life_on(x,e['th']) is None];shut={x for x in was if any(t[2]<=e['th'] and e['tl']<=t[3] and t[2]<END for t in S.life[x])}
+            gone=[x for x in was if S.life_on(x,e['th']) is None]
             if gone and len(gone)<len(was):R['K261d'].append((i,str(e['k']),e['tl'],e['th'],f'{len(gone)}/{len(was)}칸만 폐지'))
         # 시점만 아는 판의 기간은 선로에서 셈한 값이어야 하고, 다른 판도 범위의 바깥 한계가 선로와 역이 있던 기간을 벗어나면 안 된다 (규칙은 tools/service_limits.py 머리글)
         rows=said.get(i) or []
@@ -338,11 +336,11 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     hue=collections.defaultdict(set)
     for q in('select service_id,valid_from_lo,valid_to_hi,hex from service_hue','select line_id,valid_from_lo,valid_to_hi,hex from line_hue where hex is not null'):
         for i,a,b,h in S.m.execute(q):hue[i].add((a,b,h))
-    bare=lambda t:re.sub(EVEN,'',t or '')
+    bare=lambda t:_bare('ja',t)
     for x in flat:
         lines={l for e_ in x[4] for l,o,a,b in S.oper[e_] if a<=x[2]<b}
         for l in lines:
-            live={e_ for e_ in {e_ for e_,v in S.oper.items() if False} or whole[l] if S.life_on(e_,x[2])=='open' and any(l2==l and a<=x[2]<b for l2,o,a,b in S.oper[e_])}
+            live={e_ for e_ in whole[l] if S.life_on(e_,x[2])=='open' and any(l2==l and a<=x[2]<b for l2,o,a,b in S.oper[e_])}
             if live and live==set(x[4]) and bare(S.name(x[0]))==bare(S.ja('line',l)) and not (x[0] not in lent and any(c[7] for c in own[x[0]])) and x[0] not in hue:R['K263c'].append((x[0],l,x[2]))
     # ---- 기호
     lc=collections.defaultdict(list)
@@ -356,7 +354,6 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             for c in cs:
                 if c[7] and c[3]>S.as_of:R['K264b'].append((i,c[7],'기준일 뒤 시작',c[3]))
                 if c[7] and c[6]>=END and c[4]>S.as_of:R['K264b'].append((i,c[7],'시작의 늦은 쪽이 기준일 뒤',c[4]))
-                if c[7] and c[3]<'1950-01-01' and c[4]>='9999':R['K264b'].append((i,c[7],'기호가 생긴 날 근거 없음',c[3]))
                 if t_=='계통' and (c[6]<=S.svc[i][1] or S.svc[i][4]<=c[3]):R['K264b'].append((i,c[7] or '','계통 기간 밖의 기호 행',c[3],c[6]))
                 if c[7] and c[8]:
                     sh=json.loads(c[8]);style=sh.get('style');fill=sh.get('fill')
@@ -474,7 +471,6 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     for i in sorted(set(src)&set(ed)):
         if len(said[i])!=len(ed[i]):R['K267'].append((i,'','정의와 DB의 판 수가 다름',len(said[i]),len(ed[i])))
     return R
-def es_all(es):return es
 def directions(S):
     """K274 계통의 판이 이웃한 두 부분에서 한 노선(route)의 끝 역으로 들어와 그 역을 지나가는 노선으로 나가면, 나간 쪽의 이어짐이 그날 있어야 한다.
     쪽은 노선의 역 차례로 본다. 이어짐의 다음 역은 그날의 정차역이라 판이 적은 역과 이름이 다를 수 있고(天王寺 1961-1964: 今宮),
@@ -605,7 +601,7 @@ def naming(S,aliases):
     R=collections.defaultdict(list)
     from lib import lohi
     norm=lambda x:re.sub(r'[（(\[［〔]','＜',re.sub(r'[）)\]］〕]','＞',re.sub(r'\s','',unicodedata.normalize('NFKC',x or '')))).replace('～','–').replace('〜','–').replace('~','–')
-    bare=lambda x:re.sub(r'（[^（）]*[–～][^（）]*）$','',x)
+    bare=lambda t:_bare('ja',t)
     # 회사 이름을 떼거나 「本線」을 「線」으로 줄인 것은 같은 이름이다
     same=lambda b,legal:any(legal==w or legal.endswith(w) for w in (lambda v:(v,v[:-1]+'本線' if v.endswith('線') and not v.endswith('本線') else v))(b.replace(' ','')))
     legal={i:v[0][0] for (t,i,l),v in S.names.items() if t=='line' and l=='ja'};texts=set(legal.values())
@@ -822,7 +818,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_mark.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
+    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # noriori 데이터 파이프라인 공용 함수
 import collections,functools,json,os,re,unicodedata,hashlib
+from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'data','source')
 IMP=os.path.join(ROOT,'data','imports')
@@ -58,6 +59,9 @@ def _r():
     for x in t.split():ROMA[x[0]]=x[1:]
     for a,b in (('きゃ','kya'),('きゅ','kyu'),('きょ','kyo'),('しゃ','sha'),('しゅ','shu'),('しょ','sho'),('ちゃ','cha'),('ちゅ','chu'),('ちょ','cho'),('にゃ','nya'),('にゅ','nyu'),('にょ','nyo'),('ひゃ','hya'),('ひゅ','hyu'),('ひょ','hyo'),('みゃ','mya'),('みゅ','myu'),('みょ','myo'),('りゃ','rya'),('りゅ','ryu'),('りょ','ryo'),('ぎゃ','gya'),('ぎゅ','gyu'),('ぎょ','gyo'),('じゃ','ja'),('じゅ','ju'),('じょ','jo'),('ぢゃ','ja'),('ぢゅ','ju'),('ぢょ','jo'),('びゃ','bya'),('びゅ','byu'),('びょ','byo'),('ぴゃ','pya'),('ぴゅ','pyu'),('ぴょ','pyo'),('ふぁ','fa'),('ふぃ','fi'),('ふぇ','fe'),('ふぉ','fo'),('てぃ','ti'),('でぃ','di'),('うぃ','wi'),('うぇ','we'),('うぉ','wo'),('しぇ','she'),('じぇ','je'),('ちぇ','che')):ROMA[a]=b
 _r()
+def dround(x,n=1):
+    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
+    return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
 def kata2hira(k):
     return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in k)
 # 역 문서·Wikidata 읽기에 붙어 오는 역 꼬리 읽기(〇〇えき, 〇〇ていりゅうじょう). 이름 열쇠 읽기는 꼬리 없는 이름의 읽기다

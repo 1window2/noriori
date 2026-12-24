@@ -102,7 +102,6 @@ for v in by_route.values():v.sort(key=lambda s:s['seq'])
 # hub는 채택 쌍의 연결 성분으로 다시 만들고 쌍이 없는 노드는 hub에서 뺀다
 import unicodedata
 HTAB={k_:v_.get('값',v_) for k_,v_ in ovr('hand_tables.json')['tables'].items()}
-JA={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('valid_to') and not x.get('valid_from') and not x.get('line')}
 # 손 환승 쌍 (data/overrides/hub_pairs.json). 노드 ID 쌍이고 늘 후보다. 채택 쌍이 안 되는 행은 오류 (2회차 종합 K06)
 _HPX=ovr('hub_pairs.json')
 HUBX_ID={}
@@ -231,7 +230,7 @@ def _sp_together(a,b):
             if lo_<hi_ and (not best_ or lo_>best_[0]):best_=(lo_,hi_)
     if not best_:return None
     return (best_[0],'ongoing' if best_[1]=='9999-12-31' else best_[1])
-def hub_rule(a,b,src):
+def hub_rule(a,b):
     """채택 근거. 환승이 아니면 None"""
     f_=frozenset((a,b))
     if f_ in SPLITPAIR:return None if hub_not(a,b) or not _sp_together(a,b) else 'split'
@@ -283,7 +282,7 @@ for (gy_,gx_),v_ in _grid.items():
                     if a_<b_ and _dm(a_,b_)<=NEAR['name']:_cand.setdefault(frozenset((a_,b_)),set())
 HUBPAIR={}
 for f_,src_ in sorted(_cand.items(),key=lambda kv:sorted(kv[0])):
-    a_,b_=sorted(f_);why_=hub_rule(a_,b_,src_)
+    a_,b_=sorted(f_);why_=hub_rule(a_,b_)
     # 이전일을 달까지만 아는 옛·새 자리(古市 1969-10)는 함께 선 기간의 시작과 끝이 같은 글이라 함께 선 날이 없다 (8회차 2026-12-02)
     if why_ and f_ in MOVEDPAIR:
         tg_=_together(a_,b_)

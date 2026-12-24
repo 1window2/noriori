@@ -3,17 +3,12 @@
 # 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다 (docs/research/audit10-plan.md W8)
 import os,json,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,Traced,line_display,proj_frac,split_coords,edge_insert_id,insert_point
-
+from rules import FLOOR,ovr,dist_m,ended_before_floor,ivs_union,ivs_minus,Traced,line_display,proj_frac,split_coords,edge_insert_id,insert_point
 
 TODAY=AS_OF
 ERR=collections.defaultdict(list)
 WARN=collections.defaultdict(list)
 def err(k,v):ERR[k].append(v)
-from decimal import Decimal,ROUND_HALF_UP
-def dround(x,n=1):
-    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
-    return None if x is None else float(Decimal(repr(round(x,6))).quantize(Decimal(1).scaleb(-n),rounding=ROUND_HALF_UP))
 
 ops={o['id']:o for o in load('operators')}
 lines={l['id']:l for l in load('lines')}
@@ -31,23 +26,22 @@ if os.environ.get('NORIORI_NEW_IDS') and not _nopatch:print('NORIORI_NEW_IDS는 
 # 근거는 data/source/provenance/hand_rows.json). 흡수 전 컴파일이 보정 행에서 읽던 두 가지는 사건 행의 칸으로 옮겼다:
 #   hand_op     사람이 사업자를 정한 개업 사건. 아래 「개업 사건의 사업자 규칙」과 소급이 바꾸지 않는다(손 값이 이긴다)
 #   scope_line  노선 소속을 바꾼 사건의 원래 노선. 범위를 원래 노선의 선로(seed)로 찾는다(徳島線 佃–阿波池田 1914 개통을 徳島本線으로)
-# _EFOP: 손으로 사업자를 정한 개업 사건(id). 생성 중 컴파일에서 건너뛸 노선(_skipl)은 이제 없다
+# _EFOP: 손으로 사업자를 정한 개업 사건(id).
 _EFOP={id(e) for e in events if e.get('hand_op')}
 for _e in events:
     if _e.get('hand_op') and _e.get('type')!='open':err('hand_op_not_open',(_e.get('line'),_e.get('date'),_e.get('type')))
-_skipl=set()
 # ---- 불통 기간 표 (data/overrides/suspended.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D3)
 # 행 하나가 불통 한 기간(line, edges, from, to)이고 여기서 suspend 사건과 (to가 있으면) resume 사건으로 펼친다. 전에는 같은 사실을 events_fix.json의
 # suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)과, 원천 표의 이름으로 적어 생성기가 펼치던 옛 suspended.json 두 곳에 적었다.
 # 재개가 다른 노선 이름으로 일어나면(운휴 중 이관: 山田線 → リアス線, 牟岐線 → 阿佐東線, 広電 循環線) resume_line. 원천 표(노리츠부시)의 노선 행에 딸린 불통만
 # 생성기가 그 노선 행과 함께 사건으로 낸다. 보정 파일의 노선 행에 딸려 있던 불통(official_lines.json susp 33, n05_fix.json suspend 36)도 이 표로 옮겼다(결정 3-8b, 10회차).
-# 생성 중 컴파일에서는 사건 보정과 같은 범위(없는 노선, _skipl)를 건너뛴다. 이미 있는 사건을 다시 내는 행은 멈춘다(원본이 그 불통을 갖게 됐으니 행을 지움)
+# 생성 중 컴파일에서는 사건 보정과 같은 범위(없는 노선)를 건너뛴다. 이미 있는 사건을 다시 내는 행은 멈춘다(원본이 그 불통을 갖게 됐으니 행을 지움)
 # (노선, 날짜, 종류) → 사건. 같은 사건이 이미 있는지 볼 때 사건 전부를 훑지 않는다
 _evkey=lambda ev:(ev.get('line'),str(ev.get('date')),ev.get('type'))
 _evat=rows_by(events,_evkey)
 for _x in ovr('suspended.json')['rows']:
     _ls={_x['line'],_x.get('resume_line')}-{None}
-    if _nopatch and (_ls-set(lines) or _ls&_skipl):continue
+    if _nopatch and (_ls-set(lines)):continue
     _b=dict(edges=list(_x['edges']),source=_x.get('source','hand'),**({'route':_x['route']} if _x.get('route') else {}))
     _evs=[dict(date=_x['from'],type='suspend',line=_x['line'],**_b)]+([dict(date=_x['to'],type='resume',line=_x.get('resume_line') or _x['line'],**_b)] if _x.get('to') else [])
     if _x.get('short_ok'):_evs[0]['short_ok']=_x['short_ok']
@@ -67,7 +61,7 @@ for _x in ovr('suspended.json')['rows']:
 # 그 개업 사건의 사업자로 소급한다(결정 3-8a, 10회차 W5. 칸 범위는 재생 중의 member 범위라 컴파일과 같다). 끝내 어떤 이관도 넘기지 않은 개업(이관 전에 닫힌 칸)은 노선 단위 값 그대로다.
 # 예외는 손으로 사업자를 정한 사건(hand_op, 옛 events_fix.json의 사업자 행)이다(손 값이 이긴다): 뒤에 이관이 없는 노선, 이관 전에 닫혀 노선 단위 값이 틀리는 칸.
 # 손 행의 사업자가 규칙이 낸 값(소급 값, 없으면 노선 단위 값, 그것도 없으면 원본 값)과 같으면 쓰이지 않는 행이라 재생 뒤에 멈춘다(쌓임 방지, 예외 목록 없음).
-# 생성 중 컴파일에서는 사건 보정과 같은 범위(_skipl, 사업자가 아직 없는 경우)를 건너뛰고 쓰임 판정은 마지막 컴파일에서만 한다
+# 생성 중 컴파일에서는 사업자가 아직 없는 경우를 건너뛴다
 def _day0(d_):
     """사건 날짜의 가장 이른 날(없으면 맨 앞)"""
     return lohi(d_)[0] or '0000-00-00'
@@ -83,7 +77,7 @@ for _e in events:
         _m=min(t_[0] for t_ in _c);_o={t_[1] for t_ in _c if t_[0]==_m}
         if len(_o)==1:_p=next(iter(_o))
         else:WARN['open_operator_ambiguous'].append((_e.get('line'),_e.get('date'),sorted(_o)))
-    if _nopatch and (_e.get('line') in _skipl or _p not in ops):_p=None
+    if _nopatch and _p not in ops:_p=None
     if _p and _p!=_e.get('operator'):_e['operator']=_p;_opr+=1
 print('개업 사건의 사업자를 다음 이관의 from으로',_opr)
 positions=load('positions')
@@ -189,9 +183,9 @@ for _x in ovr('junction_side.json'):
         if _x.get('toward'):j.setdefault('_toward',set()).update(_x['toward'])
         if _x.get('own_toward'):j.setdefault('_own_toward',set()).update(_x['own_toward'])
 services=load('services')
-# 운행 계통은 판(editions)마다 기간·경로·정차역을 둔다. 판 없는 옛 꼴(parts·valid)은 정차역 없는(모든 역) 판 하나로 읽는다
+# 운행 계통은 판(editions)마다 기간·경로·정차역을 둔다
 for _s in services:
-    if 'editions' not in _s:_s['editions']=[dict(valid=_s.pop('valid',None) or [None,'ongoing'],parts=_s.pop('parts',[]))]
+    if not _s.get('editions'):err('service_no_edition',_s['id'])
 # 노드를 나눌 때 옮긴 부분과 옮기지 않은 부분에 함께 걸려 둘 다 남긴 정차역. 경로에 없는 쪽은 조용히 뺀다
 _svc_split_extra=set()
 def _rows_plat():
@@ -991,7 +985,7 @@ for x_ in ovr('km_era_period.json'):
 def route_km_of(line):
     """그 노선 계통의 칸 km. 노선 시대 km(ERA)가 있으면 그 값이다 (닫힌 국철 계통 丸森線·中村線, 2회차 종합 K22)"""
     return lambda e:ERA.get((line,e['id']),kms.get(e['id'],0))
-_MOVED_NEW0={mv['old']:mv['new'] for mv in ovr('moved.json')}
+_MOVED_NEW={mv['old']:mv['new'] for mv in ovr('moved.json')}
 _SPA=collections.defaultdict(list)
 for a_ in attr:_SPA[a_['edge_id']].append((lohi(a_['valid_from'])[0] or '0000',(lohi(a_['valid_to'])[1] or '9999-12-31') if a_['valid_to'] not in (None,'ongoing') else '9999-12-31'))
 SPUR_RANK=[]
@@ -1001,9 +995,9 @@ def _spur_rank(r,dist,g,kmr):
     기점에서 재면(dist) 새 역 뒤로 나오므로 그 쪽이 뒤(기점 반대)면 앞으로 옮긴다 (塩尻 中央西線 옛 자리 211.7 km: 새 역 211.8, 1983 みどり湖 쪽 칸 개업 전, 11회차)"""
     for x_,es_ in g.items():
         # 계통 끝인 옛 자리(高松（旧）·篠ノ井線 塩尻（旧）)는 기점 너머 음수 km 규칙(아래 lead)이 맡는다
-        if len(es_)!=1 or x_ not in _MOVED_NEW0 or x_ not in dist or x_ in (r['from'],r['to']):continue
+        if len(es_)!=1 or x_ not in _MOVED_NEW or x_ not in dist or x_ in (r['from'],r['to']):continue
         e_=es_[0];n_=other(e_,x_)
-        if n_!=_MOVED_NEW0[x_] or n_ in (r['from'],r['to']) or n_ not in dist:continue
+        if n_!=_MOVED_NEW[x_] or n_ in (r['from'],r['to']) or n_ not in dist:continue
         sp_=_SPA.get(e_['id'],())
         if not sp_:continue
         f_=min(a for a,_ in sp_);u_=max(b for _,b in sp_)
@@ -1041,7 +1035,6 @@ for r in routes.values():
 
 print('막다른 옛 자리 칸 새 역 앞으로',SPUR_RANK)
 print('옛 선로 비율 배치',len(ALT_SCALED),sorted(ALT_SCALED.items())[:40])
-def fin(x):return x if x not in (None,) else None
 def _stop_bounds(fromv,tov,vals):
     """날짜 없는 개업·폐지 사건으로 정차 시작·끝을 모르면 NULL 대신 근거 범위로 둔다 (날짜 원칙).
     끝은 시작 이후, 그 역에 닿는 선로가 끝나기 전(선로가 영업 중이면 판 기준일 전)이다. 시작은 그 선로가 생긴 뒤, 끝 전이다"""
@@ -1052,7 +1045,6 @@ def _stop_bounds(fromv,tov,vals):
         lo_=min(((lohi(a['valid_from'])[0] or '0000-01-01'),a['valid_from']) for a in vals)[1] if vals else None
         fromv=f"[{_edge(lo_,0)}..{AS_OF if tov=='ongoing' else _edge(tov,1)}]"
     return fromv,tov
-_MOVED_NEW={mv['old']:mv['new'] for mv in ovr('moved.json')}
 stops=[]
 _RBL0=collections.defaultdict(list)
 for _r0 in routes.values():_RBL0[_r0['line']].append(_r0['id'])
@@ -1090,9 +1082,6 @@ for r in routes.values():
             for _t in ('open_stop','close_stop'):
                 if not any(e['type']==_t for e in evs):evs=evs+[e for e in _oe if e['type']==_t]
         fromv=None;tov='ongoing'
-        for e in adj[n]:
-            for a in attrs.get(e['id'],[]):
-                pass
         ope=[e for e in evs if e['type']=='open_stop'];cle=[e for e in evs if e['type']=='close_stop']
         if cle and n in _RELOC_SPAN and cle[-1].get('date') and lohi(cle[-1]['date'])[0]==_RELOC_SPAN[n][0]:cle=[]
         vals=[a for e in adj[n] if e in elist for a in attrs.get(e['id'],[])]
@@ -1512,25 +1501,8 @@ print('합류점에서 끝낸 옛 경로·지선 계통',_TRIM)
 # 계통의 정차 기간 가운데 그 계통 칸이 그날 그 역에 하나도 닿지 않는(칸 수명이 영업·운휴가 아닌) 기간은, 같은 노선의 다른 계통이 그날 그 역에 서고
 # 그 계통 칸이 그날 닿으면 그쪽 정차다. 이 계통에서는 그 기간을 서지 않은 때(route_stop_gap)로 둔다 (사용자 결정 2026-12-06, 9회차 결정 2-8 (가)).
 # 새 선로로 바뀐 구간(函館本線 納内–伊納 등)의 양 끝 역은 본 계통의 다른 칸이 그날도 닿아 본 계통에 남는다. 그 사이는 옛 선형 계통이 잇는다(감사 K63)
-def _ivs_union(iv):
-    out=[]
-    for a,b in sorted(iv):
-        if a>=b:continue
-        if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
-        else:out.append((a,b))
-    return out
-def _ivs_minus(A,B):
-    out=[]
-    for a,b in A:
-        cur=a
-        for c,d in _ivs_union(B):
-            if d<=cur or c>=b:continue
-            if c>cur:out.append((cur,c))
-            cur=max(cur,d)
-        if cur<b:out.append((cur,b))
-    return out
 def _reach_iv(rid_,n_):
-    return _ivs_union([(_p_lo(r_['valid_from']),_p_hi(r_['valid_to'])) for e in route_edges.get(rid_,[]) if n_ in (e['a'],e['b']) for r_ in _life_by[e['id']] if r_['status'] in ('open','suspended')])
+    return ivs_union([(_p_lo(r_['valid_from']),_p_hi(r_['valid_to'])) for e in route_edges.get(rid_,[]) if n_ in (e['a'],e['b']) for r_ in _life_by[e['id']] if r_['status'] in ('open','suspended')])
 _stop_rows=collections.defaultdict(list)
 for s in stops:
     if s['is_stop']:_stop_rows[(routes[s['route_id']]['line'],s['node_id'])].append(s)
@@ -1539,14 +1511,14 @@ for s in stops:
     if not s['is_stop']:continue
     rid_=s['route_id'];n_=s['node_id']
     if not route_edges.get(rid_):continue
-    off_=_ivs_minus([(_p_lo(s['valid_from']),_p_hi(s['valid_to']))],_reach_iv(rid_,n_))
+    off_=ivs_minus([(_p_lo(s['valid_from']),_p_hi(s['valid_to']))],_reach_iv(rid_,n_))
     if not off_:continue
     cov_=[]
     for o_ in _stop_rows[(routes[rid_]['line'],n_)]:
         if o_ is s or o_['route_id']==rid_:continue
-        on_=_ivs_minus([(_p_lo(o_['valid_from']),_p_hi(o_['valid_to']))],[(_p_lo(g_[1]),_p_hi(g_[2])) for g_ in stop_gaps if g_[0] is o_])
+        on_=ivs_minus([(_p_lo(o_['valid_from']),_p_hi(o_['valid_to']))],[(_p_lo(g_[1]),_p_hi(g_[2])) for g_ in stop_gaps if g_[0] is o_])
         cov_+=[(max(a_,c_,e_),min(b_,d_,f_)) for a_,b_ in off_ for c_,d_ in on_ for e_,f_ in _reach_iv(o_['route_id'],n_) if max(a_,c_,e_)<min(b_,d_,f_)]
-    for a_,b_ in _ivs_union(cov_):
+    for a_,b_ in ivs_union(cov_):
         if any(g_[0] is s and _p_lo(g_[1])<=a_ and b_<=_p_hi(g_[2]) for g_ in stop_gaps):continue
         # 정차 기간 끝에 닿은 토막은 정차 행의 날짜 값(범위·끝 없음) 그대로 적는다
         a_=s['valid_from'] if a_<=_p_lo(s['valid_from']) else a_;b_=(s['valid_to'] or 'ongoing') if b_>=_p_hi(s['valid_to']) else b_
@@ -1702,7 +1674,6 @@ import en_rules as _enrE
 _EN_OFF=_enrE.load_official()
 _OLDFIX=ovr('old_names_fix.json')
 _RNH=ovr('renames_hand.json')
-_rn5_=os.path.join(ROOT,'data','overrides','renames_n05.json')
 _RN05=ovr('renames_n05.json')
 for x_ in ovr('node_split.json'):
     n_,new_=x_['node'],x_['new_id'];mv_=set(x_['move_lines'])
@@ -1843,8 +1814,6 @@ print('나눈 노드',len(SPLIT_OF))
 # 손 개칭의 노선 전용 행(4번째 원소) 가운데 노선이 컴파일 단계에서 생기는 것(사건 보정 이관으로 만드는 弘南 黒石線)은 생성기가 못 넣는다. 같은 글자·같은 노선 행이 없으면 여기서 더한다 (2회차 회귀 tohoku_1-015, 2026-11-13)
 _late=0
 _LATE_KANA=Traced({k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')})
-import en_rules as _enr0
-_EN_OFF=_enr0.load_official()
 _jaof=rows_by((y for y in names if y['entity_type']=='node' and y['lang']=='ja'),lambda y:y['id'])   # 노드 → 일본어 이름 행
 for nd_,rows_ in _RNH.items():
     if nd_.startswith('_') or nd_ not in nodes or not isinstance(rows_,list):continue
@@ -1996,7 +1965,6 @@ print('기준일 전에 끝난 정차를 열람 전용으로',len(_PRE50),'공�
 # 끝 역이 km를 모르는 仮乗降場·臨時駅이면(小松島港: 小松島駅 구내, 공식 営業キロ는 中田–小松島 1.9 km) 그 끝 칸은 분모 밖이다.
 # DESIGN §4.5 「끝 역이면 이웃 역 자리」의 뜻(분모 불변)과 불변식(0.05 km 미만 칸 0개)을 함께 지킨다 (2회차 종합 U18)
 _EST0={(x['route'],SPLIT.get((routes.get(x['route'],{}).get('line'),x['node']),x['node'])) for x in load('stops')}
-_ssp0=os.path.join(ROOT,'data','overrides','stop_status.json')
 _TEMPN={x['node'] for x in ovr('stop_status.json')}
 _endx=[]
 for rid_,L_ in _bys.items():
@@ -2015,7 +1983,7 @@ print('km 모르는 仮·臨 끝 역 칸을 분모 밖으로',_endx)
 # 날짜 모름 기록은 그 칸에도 크레딧을 주므로(불변식 2: 크레딧은 분모 단위 안) 단위가 없는 hidden이 아니라 extra로 둔다 (大阪市電 西野田線 1932 비영업선화, 2회차 종합 K35)
 _pre1950=[]
 for a_ in attr:
-    if a_['denominator_class']=='normal' and a_['valid_to'] not in (None,'ongoing') and (lohi(a_['valid_to'])[1] or '9999')<=FLOOR:
+    if a_['denominator_class']=='normal' and ended_before_floor(a_['valid_to']):
         a_['denominator_class']='extra';_pre1950.append((a_['edge_id'],a_['line_id'],a_['valid_to']))
 print('기준일 전에 끝난 영업 행을 분모 밖으로',len(_pre1950),_pre1950[:10])
 # 분모

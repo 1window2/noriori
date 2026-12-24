@@ -8,7 +8,7 @@
 #   지금 지배하는 경계를 그은 자료다. 받은 판의 sha256은 foreign_border.geojson의 속성에 적는다
 import json,math,os,struct,sys,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from base_exclude import BASE,in_rings,load_polys,outside_holes
+from base_exclude import BASE,in_rings,load_polys,outside_holes,simplify_line
 from common import file_sha256 as sha
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 GEO=os.path.join(BASE,'foreign_border.geojson')
@@ -22,15 +22,6 @@ CITY=('Macau','Hong Kong S.A.R.')
 # 전국이 보이는 배율의 화면(동경 121~150도 안팎)에 드는 땅이다. 러시아는 연해주 가운데(전국 보기에서 위쪽 칩에 가리지 않는 곳), 중국은 둥베이, 필리핀은 루손섬 북부.
 # 대한민국·북한은 섬을 뺀 육지의 한가운데다(글자가 해안에 걸리지 않는 자리)
 COUNTRIES=[('RU',45.9,135.7),('KR',36.45,127.95),('KP',40.0,126.8),('CN',45.6,126.6),('TW',23.75,120.95),('PH',17.1,121.3)]
-
-def simplify(a):
-    # Douglas–Peucker
-    if len(a)<3:return a
-    (x0,y0),(x1,y1)=a[0],a[-1];dx,dy=x1-x0,y1-y0;l=math.hypot(dx,dy);best=(0,0)
-    for i,(x,y) in enumerate(a[1:-1],1):
-        d=abs((x-x0)*dy-(y-y0)*dx)/l if l else math.hypot(x-x0,y-y0)
-        if d>best[0]:best=(d,i)
-    return simplify(a[:best[1]+1])[:-1]+simplify(a[best[1]:]) if best[0]>EPS else [a[0],a[-1]]
 
 def join(parts):
     # 끝이 맞닿은 조각을 한 줄로 잇는다. 원본은 한 국경을 수십 조각으로 나눠 둔다
@@ -65,7 +56,7 @@ def build(path):
         lines=[]
         for p in join(parts):
             q=[]
-            for x,y in simplify(p):
+            for x,y in simplify_line(p,EPS):
                 v=[round(x,3),round(y,3)]
                 if not q or q[-1]!=v:q.append(v)
             if len(q)>1:lines.append(q)

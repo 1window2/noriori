@@ -12,6 +12,7 @@
 - 숫자·로마자가 든 이름은 나누지 않는다(정렬할 수 없다)
 """
 import json,math,os,re,unicodedata
+from lib import kata2hira
 
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _T=None
@@ -20,7 +21,7 @@ KANA_EQ={'ヶ':('か','が','け'),'ケ':('か','が','け'),'ノ':('の',),'の
 _NOSTART='ゃゅょぁぃぅぇぉっんー'
 
 def _hira(s):
-    return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in unicodedata.normalize('NFKC',s))
+    return kata2hira(unicodedata.normalize('NFKC',s))
 
 def table():
     global _T

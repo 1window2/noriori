@@ -6,23 +6,16 @@
 #   python3 -I tools/gen_relief_islets.py --check   다시 만든 글이 파일과 다르면 멈춘다 (tools/base_exclude.py --check가 부른다)
 import math,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from base_exclude import load_polys,land_sha,ring_area
+from base_exclude import load_polys,land_sha,ring_area,simplify_line
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','apps','noriori','lib','features','map','relief_islets.g.dart')
 # (넓이 km² 이하, 되살리는 배율의 끝(미만), 줄이는 간격 도)
 STEPS=((6,8,.0012),(32,7,.003),(100,6,.005))
 SMALLEST=.2   # 이보다 작은 섬은 z8 바로 아래에서도 2px 안팎이라 땅 가장자리 선(terrain-coast)만으로 찬다
 
 def simplify(pts,eps):
-    # Douglas–Peucker. 고리는 가장 먼 두 점에서 갈라 줄인다
-    def cut(a):
-        if len(a)<3:return a
-        (x0,y0),(x1,y1)=a[0],a[-1];dx,dy=x1-x0,y1-y0;l=math.hypot(dx,dy);best=(0,0)
-        for i,(x,y) in enumerate(a[1:-1],1):
-            d=abs((x-x0)*dy-(y-y0)*dx)/l if l else math.hypot(x-x0,y-y0)
-            if d>best[0]:best=(d,i)
-        return cut(a[:best[1]+1])[:-1]+cut(a[best[1]:]) if best[0]>eps else [a[0],a[-1]]
+    # 고리는 가장 먼 두 점에서 갈라 줄인다
     far=max(range(len(pts)),key=lambda i:math.hypot(pts[i][0]-pts[0][0],pts[i][1]-pts[0][1]))
-    return cut(pts[:far+1])[:-1]+cut(pts[far:])
+    return simplify_line(pts[:far+1],eps)[:-1]+simplify_line(pts[far:],eps)
 
 def islets():
     out=[]

@@ -6,6 +6,7 @@ import sys,os,urllib.request
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from common import open_ro
+from mvt import varint
 CACHE=os.path.join(ROOT,'data','imports','glyphs')
 OUT=os.path.join(ROOT,'data','base','glyphs')
 URL='https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/{}.pbf'
@@ -29,11 +30,6 @@ def fetch(name):
         with urllib.request.urlopen(req,timeout=30) as r:raw=r.read()
         with open(p,'wb') as f:f.write(raw)
     return open(p,'rb').read()
-def varint(b,i):
-    v=s=0
-    while True:
-        c=b[i];i+=1;v|=(c&127)<<s;s+=7
-        if c<128:return v,i
 def put(v):
     o=bytearray()
     while True:

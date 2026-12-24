@@ -10,10 +10,6 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import lib as _lib
 from rules import FLOOR,dist_m,plane
-from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
-def dround(x,n=1):
-    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
-    return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
 import wparse as w
 CUT=FLOOR
 WIKI=os.path.join(IMP,'wiki')

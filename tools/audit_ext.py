@@ -3,7 +3,7 @@
 import sqlite3,json,os,re,math,collections,csv,functools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m,hav
 from common import open_ro
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
@@ -175,9 +175,6 @@ if f:
         p=ft['properties'];g=ft['geometry']['coordinates']
         c=g[len(g)//2] if isinstance(g[0],list) else g
         pts[nz(p.get('N02_005',''))].append((c[1],c[0],p.get('N02_003',''),p.get('N02_004','')))
-def hav(a,b):
-    """두 (위도, 경도) 사이 거리(km)"""
-    return dist_m(a[0],a[1],b[0],b[1])/1000
 far=[];ok=0;none=0
 for r in m.execute("select p.node_id,p.lat,p.lon,p.quality,p.source from node_position p where p.lat is not null and p.node_id in (select node_id from route_stop where is_stop=1 and valid_to='ongoing')"):
     nmz=names(r['node_id']);c=[]

@@ -192,6 +192,9 @@ def dist_m(lat1,lon1,lat2,lon2):
     p1,l1,p2,l2=map(math.radians,(lat1,lon1,lat2,lon2))
     h=math.sin((p2-p1)/2)**2+math.cos(p1)*math.cos(p2)*math.sin((l2-l1)/2)**2
     return 6371000*2*math.asin(math.sqrt(h))
+def hav(a,b):
+    """두 (위도, 경도) 사이 거리(km)"""
+    return dist_m(a[0],a[1],b[0],b[1])/1000
 # 위도 1도의 길이(m). dist_m과 같은 지구 반지름
 M_PER_DEG=6371000*math.pi/180
 def plane(lat):
@@ -266,3 +269,22 @@ def covers(spans,f,t):
         if a>cur:break
         cur=max(cur,b)
     return cur>=t
+def ivs_union(iv):
+    """기간 [a, b)들의 합집합. 겹치거나 맞닿은 것은 하나로, 빈 것은 버린다"""
+    out=[]
+    for a,b in sorted(iv):
+        if a>=b:continue
+        if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
+        else:out.append((a,b))
+    return out
+def ivs_minus(A,B):
+    """A 기간들에서 B(합집합)를 뺀 토막들"""
+    out=[]
+    for a,b in A:
+        cur=a
+        for c,d in ivs_union(B):
+            if d<=cur or c>=b:continue
+            if c>cur:out.append((cur,c))
+            cur=max(cur,d)
+        if cur<b:out.append((cur,b))
+    return out

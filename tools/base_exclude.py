@@ -180,6 +180,15 @@ def ring_area(ring):
     """넓이(부호 있음). 반시계면 양수"""
     return sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(ring,ring[1:]+ring[:1]))/2
 
+def simplify_line(a,eps):
+    """Douglas–Peucker. 두 끝을 잇는 선에서 eps보다 먼 점만 남긴다"""
+    if len(a)<3:return a
+    (x0,y0),(x1,y1)=a[0],a[-1];dx,dy=x1-x0,y1-y0;l=math.hypot(dx,dy);best=(0,0)
+    for i,(x,y) in enumerate(a[1:-1],1):
+        d=abs((x-x0)*dy-(y-y0)*dx)/l if l else math.hypot(x-x0,y-y0)
+        if d>best[0]:best=(d,i)
+    return simplify_line(a[:best[1]+1],eps)[:-1]+simplify_line(a[best[1]:],eps) if best[0]>eps else [a[0],a[-1]]
+
 def in_rings(rings,x,y):
     """짝홀 규칙. 다각형 하나의 고리들(바깥과 구멍)이나 서로 겹치지 않는 고리 묶음에 쓴다"""
     return sum(_in_ring(r,x,y) for r in rings)%2==1

@@ -1899,7 +1899,6 @@ for a in archive:
         if len(c_)==1:a[k_]=c_[0];_amoved+=1
 print('열람 전용 역 앞뒤를 그 계통 같은 이름 노드로',_amoved)
 # 행은 data/overrides/archive_node.json(열람 전용 역 ID → 노드, 잠긴 ID라 출처(위키·N05·손 행)와 상관없이 같은 꼴)
-_ANJ=os.path.join(ROOT,'data','overrides','archive_node.json')
 _AN=ovr('archive_node.json')['rows']
 _asid={a['id'] for a in archive if a.get('kind')=='stop'}
 for k_ in _AN:
@@ -1987,7 +1986,6 @@ for g in GEO_ALL.values():
     _touch[e['a']].append(((c[min(3,len(c)-1)][1],c[min(3,len(c)-1)][0]),(c[0][1],c[0][0])))
     _touch[e['b']].append(((c[max(-4,-len(c))][1],c[max(-4,-len(c))][0]),(c[-1][1],c[-1][0])))
 marker_rows=[]
-closed_lines=set()
 for line,items in sorted(_runs.items()):
     # 이어진 구간끼리 묶는다
     left=list(items)

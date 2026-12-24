@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # 선형과 역 점을 rail.pmtiles로, OSM 선형과 그 선에 맞춘 역 점을 rail-osm.pmtiles로 묶고 manifest.json을 만든다. tippecanoe 필요
-import sys,os,json,sqlite3,hashlib,subprocess,collections,math,shutil
+import sys,os,json,sqlite3,subprocess,collections,math,shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from common import file_sha256
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
@@ -713,13 +714,8 @@ if sorted(db.execute('select table_name,column_name,type,required from pack_cont
 if dict(db.execute('select key,value from pack_meta')).get('schema_version')!=str(schema.PACK_SCHEMA):_bad.append(('pack_meta의 스키마 판이 선언과 다름',))
 if _bad:raise SystemExit(f'팩이 스키마 선언(tools/schema.py)과 다릅니다: {_bad}')
 db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp);os.remove(tmp2)
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
-files={x:dict(sha256=sha(os.path.join(BUILD,x)),size=os.path.getsize(os.path.join(BUILD,x))) for x in ('names.sqlite','rail.pmtiles','rail-osm.pmtiles','base.pmtiles',*GLYPHS) if os.path.exists(os.path.join(BUILD,x))}
-files['master.sqlite']=dict(sha256=sha(PACK),size=os.path.getsize(PACK))
+files={x:dict(sha256=file_sha256(os.path.join(BUILD,x)),size=os.path.getsize(os.path.join(BUILD,x))) for x in ('names.sqlite','rail.pmtiles','rail-osm.pmtiles','base.pmtiles',*GLYPHS) if os.path.exists(os.path.join(BUILD,x))}
+files['master.sqlite']=dict(sha256=file_sha256(PACK),size=os.path.getsize(PACK))
 man=dict(edition=EDITION,schema_version=schema.PACK_SCHEMA,min_app_build=schema.MIN_APP_BUILD,files=files)
 json.dump(man,open(os.path.join(BUILD,'manifest.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 매니페스트가 새로 쓰였으니 옛 서명은 맞지 않는다. 판을 낼 때 tools/sign_manifest.py로 다시 서명한다
