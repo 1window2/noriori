@@ -1529,7 +1529,7 @@ Journey? _journeyOf(
         ViaSplit(
           boundary,
           change: change,
-          glue: _glues(network, resolver, legs[boundary], legs[boundary + 1], legEdges[boundary], legEdges[boundary + 1], on),
+          glue: _glues(resolver, legs[boundary], legs[boundary + 1], legEdges[boundary], legEdges[boundary + 1], on),
         ),
     ],
     cost: arrived.tally.alt,
@@ -1558,7 +1558,7 @@ bool _sameEdges(List<String> a, List<String> b) {
 
 /// 경유 쪼갬의 두 구간을 「내림」을 끄면 한 구간으로 붙일 수 있는가 (설계 §2.4·§10-1). 같은 계통·같은 방향이고, 붙인 구간을 다시
 /// 펼친 칸이 두 구간 칸의 이음과 같아야 한다. 되짚기·고리 긴 쪽처럼 맞지 않으면 붙이지 않는다.
-bool _glues(Network network, RouteResolver resolver, JourneyLeg a, JourneyLeg b, List<String> edgesA, List<String> edgesB, DateSpan? on) {
+bool _glues(RouteResolver resolver, JourneyLeg a, JourneyLeg b, List<String> edgesA, List<String> edgesB, DateSpan? on) {
   if (a.routeId != b.routeId || a.direction != b.direction || a.from == b.to) return false;
   final walked = resolver.record(a.routeId, a.from, b.to, date: on, direction: a.direction);
   return walked.saved && _sameEdges(walked.edges, [...edgesA, ...edgesB]);

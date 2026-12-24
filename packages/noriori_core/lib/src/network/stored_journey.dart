@@ -44,7 +44,7 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date, bool s
     }
     found.add(seam);
     if (a.routeId == c.routeId && a.to == c.from && a.direction == c.direction) {
-      splits.add(ViaSplit(b, change: false, glue: _glues(network, resolver, a, c, edges[b], edges[b + 1], day)));
+      splits.add(ViaSplit(b, change: false, glue: _glues(resolver, a, c, edges[b], edges[b + 1], day)));
     }
   }
   return Journey(

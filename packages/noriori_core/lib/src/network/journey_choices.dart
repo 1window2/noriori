@@ -189,10 +189,10 @@ final class JourneyChoiceRun {
     required String today,
     List<String> via = const [],
     List<bool> viaChange = const [],
-  }) : this._(network, from, to, date, today, _Ask.of(network, via, viaChange), via.length,
+  }) : this._(network, from, to, date, _Ask.of(network, via, viaChange), via.length,
             _planFirst(network, from, to, date: date, today: today, via: via, viaChange: viaChange));
 
-  JourneyChoiceRun._(this.network, this.from, this.to, this.date, this.today, this._ask, this._viaCount, _First plan)
+  JourneyChoiceRun._(this.network, this.from, this.to, this.date, this._ask, this._viaCount, _First plan)
       : first = plan.result,
         _fast = plan.fast,
         _promoted = plan.promoted,
@@ -204,7 +204,6 @@ final class JourneyChoiceRun {
   final String from;
   final String to;
   final DateSpan? date;
-  final String today;
   final _Ask _ask;
   final int _viaCount;
 
@@ -439,7 +438,7 @@ ComboCheck verifyJourneyCombo(
   final resolver = RouteResolver(network);
   for (final (i, leg) in found.legs.indexed) {
     final walked = resolver.record(leg.routeId, leg.from, leg.to, date: date, direction: leg.direction);
-    if (!walked.saved || !_sameList(walked.edges, found.edges[i])) return ComboCheck.failed(ComboFailure.unsaved, leg.from);
+    if (!walked.saved || !_sameEdges(walked.edges, found.edges[i])) return ComboCheck.failed(ComboFailure.unsaved, leg.from);
   }
   return ComboCheck.ok(found);
 }
@@ -457,19 +456,11 @@ Journey? planJourneyCombo(
 }) =>
     verifyJourneyCombo(network, from, to, steps, first: first, date: date, via: via, viaChange: viaChange).journey;
 
-bool _sameList(List<String> a, List<String> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
-
 typedef _ComboWalk = ({ComboFailure? failure, String? at, List<String> groups, List<({String node, String onto, String before, String after})> turns});
 
 /// 칸 열을 출발부터 걸어 본다: 이어지지 않으면 [ComboFailure.gap], 아니면 지난 역 묶음 차례와 계통이 바뀌는 자리.
 _ComboWalk _walkCombo(Network network, String from, String to, List<ComboStep> steps, DateSpan day) {
-  String group(String node) => _group(network, node);
+  String group(String node) => network.groupOf(node);
   var at = from;
   final walk = <String>[group(from)];
   _OneRide? ride;
@@ -520,7 +511,7 @@ ComboCheck? _comboShape(Network network, List<String> walk, List<String> via) {
   }
   var cursor = 0;
   for (final node in via) {
-    final i = walk.indexOf(_group(network, node), cursor);
+    final i = walk.indexOf(network.groupOf(node), cursor);
     if (i < 0) return ComboCheck.failed(ComboFailure.via, node);
     cursor = i;
   }
@@ -763,8 +754,8 @@ final class _Pick {
   Map<String, String> _split(List<JourneyChoice> kept, {String? keep}) {
     final labels = <String, String>{};
     String keyOf(Journey journey) => [
-          for (final leg in _merged(network, journey))
-            '${_group(network, leg.from)}|${leg.lineId}|${leg.routes.join('+')}|${_group(network, leg.to)}',
+          for (final leg in _merged(journey))
+            '${network.groupOf(leg.from)}|${leg.lineId}|${leg.routes.join('+')}|${network.groupOf(leg.to)}',
         ].join('>');
     final groups = <String, List<JourneyChoice>>{};
     for (final choice in kept) {
@@ -781,7 +772,7 @@ final class _Pick {
           final la = _forkNode(network, a.journey, b.journey);
           final lb = _forkNode(network, b.journey, a.journey);
           // 한쪽에만 갈림 역이 있으면 그것으로 갈린다. 둘 다 없거나 같은 역이면 화면에서 가를 수 없다
-          if ((la == null && lb == null) || (la != null && lb != null && _group(network, la) == _group(network, lb))) {
+          if ((la == null && lb == null) || (la != null && lb != null && network.groupOf(la) == network.groupOf(lb))) {
             // 첫 후보와 1번으로 올린 줄기는 늘 남긴다. 그 밖은 싼 쪽
             bool held(JourneyChoice c) => c.slot == ChoiceSlot.first || c.journey.pathKey == keep;
             final drop = held(a) || (!held(b) && _byCost(a.journey, b.journey) <= 0) ? b : a;
@@ -798,10 +789,8 @@ final class _Pick {
   }
 }
 
-String _group(Network network, String node) => network.data.nodeGroups[node] ?? node;
-
 /// 같은 노선을 이어 탄(같은 노드에서 맞닿은) 구간을 합친 노선 열.
-List<({String lineId, String from, String to, List<String> routes, List<int> legs})> _merged(Network network, Journey journey) {
+List<({String lineId, String from, String to, List<String> routes, List<int> legs})> _merged(Journey journey) {
   final out = <({String lineId, String from, String to, List<String> routes, List<int> legs})>[];
   for (final (i, leg) in journey.legs.indexed) {
     if (out.isNotEmpty && out.last.lineId == leg.lineId && out.last.to == leg.from) {
@@ -822,13 +811,13 @@ List<({String lineId, String from, String to, List<String> routes, List<int> leg
 
 /// 형제: 합친 구간 끝 역 묶음 열이 같고, 노선이 다른 구간은 모두 「한쪽 新幹線, 다른 쪽 재래선」이다.
 bool _siblings(Network network, Journey a, Journey b) {
-  final x = _merged(network, a);
-  final y = _merged(network, b);
+  final x = _merged(a);
+  final y = _merged(b);
   if (x.length != y.length) return false;
   final shinkansen = network.data.shinkansenLines;
   var differ = 0;
   for (var i = 0; i < x.length; i++) {
-    if (_group(network, x[i].from) != _group(network, y[i].from) || _group(network, x[i].to) != _group(network, y[i].to)) {
+    if (network.groupOf(x[i].from) != network.groupOf(y[i].from) || network.groupOf(x[i].to) != network.groupOf(y[i].to)) {
       return false;
     }
     if (x[i].lineId == y[i].lineId) continue;
@@ -904,7 +893,7 @@ bool _revisits(Network network, Journey journey) => _revisit(network, journey) !
   for (final (i, nodes) in _legNodes(network, journey).indexed) {
     final ride = _OneRide(network, journey.legs[i].routeId, journey.day);
     for (final (k, node) in nodes.indexed) {
-      final group = _group(network, node);
+      final group = network.groupOf(node);
       if (!ride.again(group, node) && (groups.isEmpty || groups.last != group)) {
         groups.add(group);
         ways.add(k == 0 ? null : (edge: journey.edges[i][k - 1], to: node));
@@ -931,7 +920,7 @@ bool _revisits(Network network, Journey journey) => _revisit(network, journey) !
 /// 노드 가운데 가운데 것, 그것도 없으면 null이다.
 String? _forkNode(Network network, Journey a, Journey b) {
   final theirs = {for (final edges in b.edges) ...edges};
-  final theirNodes = {for (final nodes in _legNodes(network, b)) ...nodes.map((node) => _group(network, node))};
+  final theirNodes = {for (final nodes in _legNodes(network, b)) ...nodes.map((node) => network.groupOf(node))};
   final inner = <String>[];
   final outside = <String>[];
   for (final (i, nodes) in _legNodes(network, a).indexed) {
@@ -940,7 +929,7 @@ String? _forkNode(Network network, Journey a, Journey b) {
       if (!theirs.contains(edges[k - 1]) && !theirs.contains(edges[k])) inner.add(nodes[k]);
     }
     for (final node in nodes) {
-      if (!theirNodes.contains(_group(network, node))) outside.add(node);
+      if (!theirNodes.contains(network.groupOf(node))) outside.add(node);
     }
   }
   final pool = inner.isNotEmpty ? inner : outside;
@@ -1051,7 +1040,7 @@ JourneySummary summarize(Network network, Journey journey, {required List<Bounda
   final day = journey.dated ? journey.day : null;
   final resolver = RouteResolver(network);
   final shinkansen = network.data.shinkansenLines;
-  final merged = _merged(network, journey);
+  final merged = _merged(journey);
   final legs = [
     for (final run in merged)
       () {
@@ -1110,7 +1099,7 @@ List<JourneySummary> summarizeChoices(Network network, List<Journey> journeys, L
       summarize(network, journey, calls: calls[i], viaLabel: viaLabels[journey.pathKey]),
   ];
   String keyOf(JourneySummary summary) => [
-        for (final leg in summary.legs) '${_group(network, leg.from)}|${leg.lineId}|${_group(network, leg.to)}',
+        for (final leg in summary.legs) '${network.groupOf(leg.from)}|${leg.lineId}|${network.groupOf(leg.to)}',
       ].join('>');
   final keys = [for (final summary in plain) keyOf(summary)];
   return [

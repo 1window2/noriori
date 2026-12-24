@@ -57,7 +57,6 @@ typedef _Walked = ({List<_Hop> hops, List<Expansion> expansions});
 /// 기록을 칸 줄로 펼친다. 펼칠 수 없으면 그 까닭이 둘째 값이다.
 (_Walked?, CutOutcome?) _walk(
   Ride ride,
-  Network network,
   RideInterpreter interpreter, {
   required bool Function(ExpandedLeg leg, String edge) off,
 }) {
@@ -106,7 +105,7 @@ CutOutcome cutSection(
   List<Ride> kin = const [],
 }) {
   final interpreter = RideInterpreter(network);
-  final (walked, failed) = _walk(ride, network, interpreter, off: (leg, edge) {
+  final (walked, failed) = _walk(ride, interpreter, off: (leg, edge) {
     final unit = network.unitOf(leg.lineId, edge, carryover: carryover);
     return unit != null && offUnits.contains(unit.n);
   });
@@ -193,7 +192,7 @@ final class SplitCandidates {
 /// 기록을 나눌 수 있는 역 (ARCHITECTURE §3.4 `splitRide`). 끝 역과 표시하지 않는 노드는 빠진다.
 SplitCandidates splittableStops(Ride ride, Network network) {
   final interpreter = RideInterpreter(network);
-  final (walked, _) = _walk(ride, network, interpreter, off: (_, _) => false);
+  final (walked, _) = _walk(ride, interpreter, off: (_, _) => false);
   if (walked == null) return const SplitCandidates();
   final hops = walked.hops;
   final expansions = walked.expansions;
@@ -254,7 +253,7 @@ CutOutcome splitRide(
   String Function(String lineId)? lineNameOf,
 }) {
   final interpreter = RideInterpreter(network);
-  final (walked, failed) = _walk(ride, network, interpreter, off: (_, _) => false);
+  final (walked, failed) = _walk(ride, interpreter, off: (_, _) => false);
   if (walked == null) return failed!;
   final hops = walked.hops;
   final cuts = [for (final at in cutAt) if (at > 0 && at < hops.length) at]..sort();

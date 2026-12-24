@@ -443,7 +443,7 @@ void main() {
         path(network, ['x1_0', 'x1_1']),
       ];
       final tree = buildRouteTree(network, journeys, from: 'a', to: 'z', day: day);
-      expect(tree.candidateCount, 4);
+      expect(tree.paths, hasLength(4));
       expect(tree.branches.length, 5);
       String name(int b) => tree.branches[b].steps.first.routeId;
       int id(String route) => tree.branches.firstWhere((b) => b.steps.first.routeId == route).id;

@@ -57,7 +57,7 @@ final class RouteStep {
 
 /// 경로의 걸음 열(구간 차례로 칸을 따라 걷는다).
 List<RouteStep> routeStepsOf(Network network, Journey journey) {
-  String group(String node) => network.data.nodeGroups[node] ?? node;
+  final group = network.groupOf;
   final out = <RouteStep>[];
   for (final (i, leg) in journey.legs.indexed) {
     var at = leg.from;
@@ -91,14 +91,16 @@ final class RouteRun {
   final int meters;
 }
 
+/// 갈래의 앞뒤에서 출발과 도착을 가리키는 번호.
+const _startMark = -1;
+const _endMark = -2;
+
 /// 갈래 하나.
 final class RouteBranch {
   RouteBranch._(
     this.id,
     this.steps,
     this.candidates, {
-    required this.preds,
-    required this.succs,
     required this.section,
     required this.top,
     required this.bottom,
@@ -114,13 +116,6 @@ final class RouteBranch {
 
   /// 이 갈래를 지나는 후보(목록 차례 번호).
   final Set<int> candidates;
-
-  /// 앞뒤 갈래. [startMark]는 출발, [endMark]는 도착이다.
-  final Set<int> preds;
-  final Set<int> succs;
-
-  static const startMark = -1;
-  static const endMark = -2;
 
   /// 경유 구간 번호(앞에 지난 경유 수).
   final int section;
@@ -281,8 +276,6 @@ final class RouteTree {
                   (band: b, junction: j, branch: branch.id),
       ];
 
-  int get candidateCount => paths.length;
-
   /// 갈래 열 [path]가 접점 [junction]을 지날 때마다의 내린 노드와 다시 탄 노드. 지나지 않으면 비어 있고, 출발·도착이면 두 노드가 같다.
   /// 떠난 자리로 돌아오는 고리가 있으면 둘이다.
   List<({String from, String to})> passesAt(RouteJunction junction, List<int> path) => [
@@ -415,7 +408,7 @@ RouteTree buildRouteTree(
   Map<String, double> nodeWidths = const {},
 }) {
   if (journeys.isEmpty) return RouteTree.empty;
-  String group(String node) => network.data.nodeGroups[node] ?? node;
+  final group = network.groupOf;
   final viaGroups = [for (final v in via) group(v)];
   const start = '^', finish = r'$';
   final seqs = [for (final journey in journeys) routeStepsOf(network, journey)];
@@ -541,14 +534,14 @@ RouteTree buildRouteTree(
   for (var b = 0; b < n; b++) {
     for (final p in pred[chains[b].first]!) {
       if (p == start) {
-        preds[b].add(RouteBranch.startMark);
+        preds[b].add(_startMark);
       } else if (branchOf[p] != b) {
         preds[b].add(branchOf[p]!);
       }
     }
     for (final s in succ[chains[b].last]!) {
       if (s == finish) {
-        succs[b].add(RouteBranch.endMark);
+        succs[b].add(_endMark);
       } else if (branchOf[s] != b) {
         succs[b].add(branchOf[s]!);
       }
@@ -598,8 +591,8 @@ RouteTree buildRouteTree(
   }
 
   for (var b = 0; b < n; b++) {
-    if (preds[b].contains(RouteBranch.startMark)) join(2 * b, startPort);
-    if (succs[b].contains(RouteBranch.endMark)) join(2 * b + 1, endPort);
+    if (preds[b].contains(_startMark)) join(2 * b, startPort);
+    if (succs[b].contains(_endMark)) join(2 * b + 1, endPort);
     for (final s in succs[b]) {
       if (s >= 0) join(2 * b + 1, 2 * s);
     }
@@ -762,51 +755,13 @@ RouteTree buildRouteTree(
   final placed = placeRouteFigure(candidates: journeys.length, knots: knotsNow(), bars: barsNow(), paths: paths);
   final rows = knots[endKnot].band;
 
-  // 갈래 그래프의 출발→도착 경로(조합)
-  final combos = <List<int>>[];
-  final been = <int>{startKnot};
-  // 갈아타는 두 노드: 같은 역이거나 그날 걸어서 갈아탈 수 있다
-  bool meets(int here, int next) {
-    final a = nodeAt(2 * here + 1), b = nodeAt(2 * next);
-    return network.sameStation(a, b) || network.walkable(a, b, day);
-  }
-  void walk(int here, List<int> path) {
-    if (combos.length >= routeComboLimit) return;
-    // 노드에서는 그날 서는 갈래가 그 노드에서 서며 떠나는 어느 갈래로도 이어진다(지나온 노드로는 돌아가지 않음). 그 밖은 실제 후보가
-    // 이은 갈래만
-    final knot = here < 0 ? null : knots[tailOf(here)];
-    final next = here < 0
-        ? [for (var b = 0; b < n; b++) if (preds[b].contains(RouteBranch.startMark)) b]
-        : {
-            ...succs[here],
-            if (knot!.stops && (knot.via || knot.end || halts[2 * here + 1]))
-              for (final y in knot.leaves)
-                if ((knot.via || knot.end || halts[2 * y]) && !been.contains(tailOf(y)) && meets(here, y)) y,
-          }.toList()
-      ..sort();
-    for (final y in next) {
-      if (y == RouteBranch.endMark) {
-        combos.add(List.unmodifiable(path));
-        continue;
-      }
-      if (path.contains(y)) continue;
-      final fresh = been.add(tailOf(y));
-      path.add(y);
-      walk(y, path);
-      path.removeLast();
-      if (fresh) been.remove(tailOf(y));
-    }
-  }
-
-  walk(RouteBranch.startMark, []);
+  final combos = _combosOf(network, day, preds: preds, succs: succs, knots: knots, knotOf: knotOf, halts: halts, nodeAt: nodeAt);
   final branches = [
     for (var b = 0; b < n; b++)
       RouteBranch._(
         b,
         List.unmodifiable([for (final k in chains[b]) stepOf[k]!]),
         Set.unmodifiable(cands[b]),
-        preds: Set.unmodifiable(preds[b]),
-        succs: Set.unmodifiable(succs[b]),
         section: section[b],
         top: math.min(knots[headOf(b)].band, knots[tailOf(b)].band),
         bottom: math.max(knots[headOf(b)].band, knots[tailOf(b)].band),
@@ -845,6 +800,58 @@ RouteTree buildRouteTree(
     List.unmodifiable(combos),
     List.unmodifiable(placed.crossings),
   );
+}
+
+/// 갈래 그래프의 출발→도착 경로(조합). [preds]·[succs]는 갈래마다의 앞뒤 갈래, [knotOf]·[halts]·[nodeAt]은 접점 번호(갈래 b의 처음 2b, 끝 2b + 1,
+/// 출발 2n)로 읽는 노드·그날 서는지·역이다.
+List<List<int>> _combosOf(
+  Network network,
+  DateSpan? day, {
+  required List<Set<int>> preds,
+  required List<Set<int>> succs,
+  required List<_Knot> knots,
+  required List<int> knotOf,
+  required List<bool> halts,
+  required String Function(int port) nodeAt,
+}) {
+  int tailOf(int b) => knotOf[2 * b + 1];
+  final combos = <List<int>>[];
+  final been = <int>{knotOf[2 * preds.length]};
+  // 갈아타는 두 노드: 같은 역이거나 그날 걸어서 갈아탈 수 있다
+  bool meets(int here, int next) {
+    final a = nodeAt(2 * here + 1), b = nodeAt(2 * next);
+    return network.sameStation(a, b) || network.walkable(a, b, day);
+  }
+  void walk(int here, List<int> path) {
+    if (combos.length >= routeComboLimit) return;
+    // 노드에서는 그날 서는 갈래가 그 노드에서 서며 떠나는 어느 갈래로도 이어진다(지나온 노드로는 돌아가지 않음). 그 밖은 실제 후보가
+    // 이은 갈래만
+    final knot = here < 0 ? null : knots[tailOf(here)];
+    final next = here < 0
+        ? [for (var b = 0; b < preds.length; b++) if (preds[b].contains(_startMark)) b]
+        : {
+            ...succs[here],
+            if (knot!.stops && (knot.via || knot.end || halts[2 * here + 1]))
+              for (final y in knot.leaves)
+                if ((knot.via || knot.end || halts[2 * y]) && !been.contains(tailOf(y)) && meets(here, y)) y,
+          }.toList()
+      ..sort();
+    for (final y in next) {
+      if (y == _endMark) {
+        combos.add(List.unmodifiable(path));
+        continue;
+      }
+      if (path.contains(y)) continue;
+      final fresh = been.add(tailOf(y));
+      path.add(y);
+      walk(y, path);
+      path.removeLast();
+      if (fresh) been.remove(tailOf(y));
+    }
+  }
+
+  walk(_startMark, []);
+  return combos;
 }
 
 /// 접점을 모으는 동안의 자료.
