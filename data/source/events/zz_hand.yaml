@@ -449,7 +449,7 @@
 - {"date": "1973-04-01", "type": "transfer", "edges": ["n_juso..n_kyoto_kawaramachi"], "source": "wikipedia", "from": {"operator": "o_keihanshin_kyuko_electric_railway", "line": "l_kyoto_main_line"}, "to": {"operator": "o_hankyu_corporation", "line": "l_kyoto_main_line"}}
 - {"date": "1973-04-01", "type": "transfer", "edges": ["n_kita_senri..n_tenjimbashisuji_6_chome_hankyu"], "source": "wikipedia", "from": {"operator": "o_keihanshin_kyuko_electric_railway", "line": "l_senri_line"}, "to": {"operator": "o_hankyu_corporation", "line": "l_senri_line"}}
 - {"date": "1973-04-01", "type": "transfer", "edges": ["n_arashiyama_hankyu..n_katsura"], "source": "wikipedia", "from": {"operator": "o_keihanshin_kyuko_electric_railway", "line": "l_arashiyama_line"}, "to": {"operator": "o_hankyu_corporation", "line": "l_arashiyama_line"}}
-- {"date": "1968-04-07", "type": "open", "operator": "o_kobe_rapid_transit_railway", "line": "l_kobe_kosoku_line_hankyu", "edges": ["n_kosoku_kobe_hankyu..n_nishidai_hankyu"], "class": "extra", "source": "hand", "hand_op": true}
+- {"date": "1968-04-07", "type": "open", "operator": "o_kobe_rapid_transit_railway", "line": "l_kobe_kosoku_line_hankyu", "edges": ["n_kosoku_kobe_hankyu..n_nishidai_hankyu"], "class": "extra", "source": "hand"}
 - {"date": "1988-04-01", "type": "transfer", "edges": ["n_kobe_sannomiya_hankyu..n_kosoku_kobe_hankyu"], "source": "hand", "from": {"operator": "o_kobe_rapid_transit_railway", "line": "l_kobe_kosoku_line_hankyu"}, "to": {"operator": "o_hankyu_corporation", "line": "l_kobe_kosoku_line_hankyu"}}
 - {"date": "1988-04-01", "type": "transfer", "edges": ["n_kosoku_kobe_hankyu..n_nishidai_hankyu"], "source": "hand", "class": "normal", "from": {"operator": "o_kobe_rapid_transit_railway", "line": "l_kobe_kosoku_line_hankyu"}, "to": {"operator": "o_hankyu_corporation", "line": "l_kobe_kosoku_line_hankyu"}}
 - {"date": "1988-04-01", "type": "transfer", "edges": ["n_motomachi_hanshin..n_nishidai_hanshin"], "source": "hand", "from": {"operator": "o_kobe_rapid_transit_railway", "line": "l_kobe_kosoku_line_hanshin"}, "to": {"operator": "o_hanshin_electric_railway", "line": "l_kobe_kosoku_line_hanshin"}}
@@ -498,7 +498,7 @@
 - {"date": "2027-04-01", "type": "planned_close", "line": "l_kururi_line", "edges": ["n_kururi..n_kazusa_kameyama"], "source": "hand"}
 - {"date": "2027-04-01", "type": "planned_close", "line": "l_tsugaru_line", "edges": ["n_naka_oguni..n_minmaya"], "source": "hand"}
 - {"date": "2029-04-01", "type": "planned_close", "line": "l_hiromi_line", "edges": ["n_shin_kani..n_mitake_meitetsu"], "source": "hand"}
-- {"date": "1914-06-11", "type": "open", "operator": "o_keio_teito_electric_railway", "line": "l_keio_line", "edges": ["e_006847"], "source": "wikipedia", "hand_op": true}
+- {"date": "1914-06-11", "type": "open", "operator": "o_keio_teito_electric_railway", "line": "l_keio_line", "edges": ["e_006847"], "source": "wikipedia"}
 - {"date": "1962-07-12", "type": "transfer", "edges": ["n_iizaka_onsen..n_iizaka_onsen_old"], "source": "wikipedia", "from": {"operator": "o_fukushima_electric_railway", "line": "l_iizaka_line"}, "to": {"operator": "o_fukushima_transportation", "line": "l_iizaka_line"}}
 - {"date": "2022-08-04", "type": "close", "line": "l_tsugaru_line", "edges": ["n_kanita..n_naka_oguni"], "reason": "no_regular_service", "last_service": "2022-08-03", "source": "hand"}
 - {"date": "1978-12-25", "type": "close", "line": "l_shihoro_line", "edges": ["n_nukabira..n_tokachi_mitsumata"], "reason": "no_regular_service", "last_service": "1978-12-24", "legal_abolition": "1987-03-23", "source": "hand"}
@@ -512,13 +512,13 @@
 - {"date": "1964-02-01", "type": "transfer", "edges": ["n_toba_kintetsu_old..n_kashikojima"], "source": "wikipedia", "from": {"operator": "o_mie_kotsu", "line": "l_shima_line"}, "to": {"operator": "o_mie_electric_railway", "line": "l_shima_line"}}
 - {"date": "1965-04-01", "type": "transfer", "edges": ["n_toba_kintetsu_old..n_kashikojima"], "source": "wikipedia", "from": {"operator": "o_mie_electric_railway", "line": "l_shima_line"}, "to": {"operator": "o_kintetsu_railway", "line": "l_shima_line"}}
 - {"date": "1951-12-15", "type": "transfer", "edges": ["e_002472"], "from": {"operator": "o_japanese_national_railways", "line": "l_shinetsu_main_line"}, "to": {"operator": "o_japanese_national_railways", "line": "l_echigo_line"}, "source": "hand"}
-- {"date": "1969-07-01", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_osaka_metro_chuo_line", "edges": ["n_hommachi_old..n_hommachi"], "source": "hand", "hand_op": true}
+- {"date": "1969-07-01", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_osaka_metro_chuo_line", "edges": ["n_hommachi_old..n_hommachi"], "source": "hand"}
 - {"date": "2005-10-16", "type": "open", "operator": "o_kashima_rinkai_railway", "line": "l_kashima_rinko_line", "edges": ["n_kashima_soccer_stadium_kashima_rinkai..n_kamisu"], "class": "extra", "source": "hand", "hand_op": true}
 - {"date": "2005-10-17", "type": "close", "line": "l_kashima_rinko_line", "edges": ["n_kashima_soccer_stadium_kashima_rinkai..n_kamisu"], "reason": "no_regular_service", "last_service": "2005-10-16", "source": "hand"}
 - {"date": "[1920-12-22..1920-12-23]", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_nagasaki_tram_main_line", "edges": ["n_sembacho..n_nishihamanomachi"], "source": "ndl_ichiran", "hand_op": true}
 - {"date": "1926-03-04", "type": "open", "operator": "o_kobe_city_transportation_bureau", "line": "l_suma_line", "edges": ["n_ohashi_kobe_city..n_ohashi_9_chome"], "source": "ndl_ichiran+tokei", "hand_op": true}
 - {"date": "1919-06-01", "type": "open", "operator": "o_seibu_railway", "line": "l_tamagawa_line", "edges": ["n_shiraitodai..n_kyoteijo_mae"], "source": "hand", "hand_op": true}
-- {"date": "1913-10-11", "type": "open", "operator": "o_keio_teito_electric_railway", "line": "l_keio_line", "edges": ["e_006848"], "source": "hand", "hand_op": true}
+- {"date": "1913-10-11", "type": "open", "operator": "o_keio_teito_electric_railway", "line": "l_keio_line", "edges": ["e_006848"], "source": "hand"}
 - {"date": "1914-01-12", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_ishiyama_sakamoto_line", "edges": ["n_keihan_ishiyama_old..n_keihan_ishiyama"], "source": "hand", "hand_op": true}
 - {"date": "1927-06-10", "type": "open", "operator": "o_oigawa_railway", "line": "l_oigawa_main_line", "edges": ["n_gokaku..n_kadode"], "source": "hand", "hand_op": true}
 - {"date": "1930-09-23", "type": "open", "operator": "o_oigawa_railway", "line": "l_oigawa_main_line", "edges": ["n_jina..n_shiogo"], "source": "hand", "hand_op": true}
@@ -527,21 +527,21 @@
 - {"date": "1991-06-12", "type": "open", "operator": "o_chiba_urban_monorail", "line": "l_chiba_urban_monorail_line_2", "edges": ["n_chiba_chiba_urban_monorail_old..n_chiba_koen"], "source": "ndl", "hand_op": true}
 - {"date": "1955-07-15", "type": "open", "operator": "o_kintetsu_railway", "line": "l_nagoya_line", "edges": ["n_takadahonzan..n_shiratsuka"], "source": "wikipedia", "hand_op": true}
 - {"date": "1997-10-12", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_keishin_line", "edges": ["n_misasagi_keihan..n_keihan_yamashina"], "source": "wikipedia", "hand_op": true}
-- {"date": "1963-12-01", "type": "open", "operator": "o_japanese_national_railways", "line": "l_kagoshima_main_line", "edges": ["n_yoshizuka..n_takeshita"], "source": "wikipedia", "hand_op": true}
-- {"date": "1963-04-28", "type": "open", "operator": "o_japanese_national_railways", "line": "l_sotobo_line", "edges": ["n_chiba..n_hon_chiba"], "source": "ndl", "hand_op": true}
-- {"date": "1967-09-29", "type": "open", "operator": "o_japanese_national_railways", "line": "l_tohoku_main_line", "edges": ["n_kuriyagawa..n_shibutami"], "source": "ndl", "hand_op": true}
+- {"date": "1963-12-01", "type": "open", "operator": "o_japanese_national_railways", "line": "l_kagoshima_main_line", "edges": ["n_yoshizuka..n_takeshita"], "source": "wikipedia"}
+- {"date": "1963-04-28", "type": "open", "operator": "o_japanese_national_railways", "line": "l_sotobo_line", "edges": ["n_chiba..n_hon_chiba"], "source": "ndl"}
+- {"date": "1967-09-29", "type": "open", "operator": "o_japanese_national_railways", "line": "l_tohoku_main_line", "edges": ["n_kuriyagawa..n_shibutami"], "source": "ndl"}
 - {"date": "1984-11-01", "type": "close", "line": "l_kuroishi_line", "edges": ["n_maedayashiki..n_kuroishi"], "reason": "abolished", "source": "wikipedia"}
 - {"date": "[1987-08-01..1987-12-31]", "type": "close", "line": "l_shimotsui_line", "edges": ["n_kojima_shimotsui_old..n_kojima_shimotsui"], "reason": "relocated", "source": "hand"}
 - {"date": "1951-04-01", "type": "open", "operator": "o_hiroshima_electric_railway", "line": "l_ujina_line_hiroden", "edges": ["n_motoujinaguchi..n_hiroshimako_old"], "source": "wikipedia", "hand_op": true}
 - {"date": "1960-12-25", "type": "close", "line": "l_yakuri_cable", "edges": ["n_yakuri_tozan_guchi..n_yakuri_sanjo"], "source": "wikipedia"}
-- {"date": "1964-12-28", "type": "open", "operator": "o_yakuri_cable", "line": "l_yakuri_cable", "continues": "l_yakuri_cable", "edges": ["n_yakuri_tozan_guchi..n_yakuri_sanjo"], "source": "wikipedia", "hand_op": true}
-- {"date": "1937-10-01", "type": "open", "operator": "o_toyama_chiho_railway", "line": "l_tateyama_line", "edges": ["n_hongu..n_awasuno"], "source": "hand", "hand_op": true}
+- {"date": "1964-12-28", "type": "open", "operator": "o_yakuri_cable", "line": "l_yakuri_cable", "continues": "l_yakuri_cable", "edges": ["n_yakuri_tozan_guchi..n_yakuri_sanjo"], "source": "wikipedia"}
+- {"date": "1937-10-01", "type": "open", "operator": "o_toyama_chiho_railway", "line": "l_tateyama_line", "edges": ["n_hongu..n_awasuno"], "source": "hand"}
 - {"date": "1954-04-01", "type": "transfer", "edges": ["n_arimineguchi..n_awasuno"], "source": "hand", "section_only": true, "from": {"operator": "o_toyama_chiho_railway", "line": "l_tateyama_line"}, "to": {"operator": "o_tateyama_kaihatsu_railway", "line": "l_tateyama_line"}}
 - {"date": "1962-04-01", "type": "transfer", "edges": ["n_arimineguchi..n_tateyama_toyama_chiho"], "source": "hand", "section_only": true, "from": {"operator": "o_tateyama_kaihatsu_railway", "line": "l_tateyama_line"}, "to": {"operator": "o_toyama_chiho_railway", "line": "l_tateyama_line"}}
 - {"date": "1962-07-18", "type": "transfer", "edges": ["n_tsukuda_dosan..n_awa_ikeda"], "from": {"operator": "o_japanese_national_railways", "line": "l_tokushima_line"}, "to": {"operator": "o_japanese_national_railways", "line": "l_dosan_line"}, "source": "hand"}
 - {"date": "1935-11-28", "type": "transfer", "edges": ["n_awa_ikeda..n_minawa"], "from": {"operator": "o_japanese_national_railways", "line": "l_tokushima_line"}, "to": {"operator": "o_japanese_national_railways", "line": "l_dosan_line"}, "source": "hand"}
 - {"date": "1944-02-11", "type": "close", "line": "l_mount_tsukuba_cable_car", "edges": ["n_miyawaki..n_tsukubasancho"], "source": "hand", "reason": "abolished"}
-- {"date": "1954-11-02", "type": "open", "line": "l_mount_tsukuba_cable_car", "edges": ["n_miyawaki..n_tsukubasancho"], "source": "hand", "operator": "o_tsukubasan_cable_railway", "continues": "l_mount_tsukuba_cable_car", "hand_op": true}
+- {"date": "1954-11-02", "type": "open", "line": "l_mount_tsukuba_cable_car", "edges": ["n_miyawaki..n_tsukubasancho"], "source": "hand", "operator": "o_tsukubasan_cable_railway", "continues": "l_mount_tsukuba_cable_car"}
 - {"date": "[1944-01-11..1944-02-05]", "type": "close", "line": "l_oyama_cable_line", "edges": ["n_oyama_cable..n_afurijinja"], "source": "hand", "reason": "abolished"}
 - {"date": "1965-07-11", "type": "open", "line": "l_oyama_cable_line", "edges": ["n_oyama_cable..n_afurijinja"], "source": "hand", "operator": "o_oyama_kanko_electric_railway", "continues": "l_oyama_cable_line", "hand_op": true}
 - {"date": "1944-02-11", "type": "close", "line": "l_amanohashidate_cable_car", "edges": ["n_fuchu_tango_kairiku_kotsu..n_kasamatsu_tango_kairiku_kotsu"], "source": "hand", "reason": "abolished"}
@@ -549,7 +549,7 @@
 - {"date": "1944-02-11", "type": "close", "line": "l_iwashimizu_hachimangu_sando_cable", "edges": ["n_cable_hachimangu_guchi..n_cable_hachimangu_sanjo"], "source": "hand", "reason": "abolished"}
 - {"date": "1955-12-03", "type": "open", "line": "l_iwashimizu_hachimangu_sando_cable", "edges": ["n_cable_hachimangu_guchi..n_cable_hachimangu_sanjo"], "source": "hand", "operator": "o_keihan_electric_railway", "continues": "l_iwashimizu_hachimangu_sando_cable", "hand_op": true}
 - {"date": "1944-02-11", "type": "close", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "source": "hand", "reason": "abolished"}
-- {"date": "1960-04-22", "type": "open", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "source": "hand", "operator": "o_nose_electric_tramway", "continues": "l_myokennomori_cable", "hand_op": true}
+- {"date": "1960-04-22", "type": "open", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "source": "hand", "operator": "o_nose_electric_tramway", "continues": "l_myokennomori_cable"}
 - {"date": "1961-11-01", "type": "transfer", "edges": ["n_nankaiwakayamashi_ekimae..n_kainan_ekimae"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_kainan_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_kainan_line"}}
 - {"date": "1961-11-01", "type": "transfer", "edges": ["n_koemmae..n_kokutetsuwakayama_ekimae"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_shimmachi_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_shimmachi_line"}}
 - {"date": "1961-11-01", "type": "transfer", "edges": ["n_wakauraguchi..n_shinwakaura"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_wakaura_branch_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_wakaura_branch_line"}}

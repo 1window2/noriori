@@ -60,16 +60,16 @@ for _x in ovr('suspended.json')['rows']:
 # 노선 단위로는 그 구간과 상관없는 앞 개업에까지 걸린다. 그래서 아래 사건 재생에서 개업 사건이 연 칸을 처음 넘기는 이관을 만나면, 그 이관의 from 사업자를
 # 그 개업 사건의 사업자로 소급한다(결정 3-8a, 10회차 W5. 칸 범위는 재생 중의 member 범위라 컴파일과 같다). 끝내 어떤 이관도 넘기지 않은 개업(이관 전에 닫힌 칸)은 노선 단위 값 그대로다.
 # 예외는 손으로 사업자를 정한 사건(hand_op, 옛 events_fix.json의 사업자 행)이다(손 값이 이긴다): 뒤에 이관이 없는 노선, 이관 전에 닫혀 노선 단위 값이 틀리는 칸.
-# 규칙이 낸 값과 같은 hand_op 사건은 시드 동결 뒤로 가려내지 않는다(남은 행은 docs/TODO.md). 생성 중 컴파일에서는 사업자가 아직 없는 경우를 건너뛴다
+# 규칙(소급까지)이 낼 값과 같은 hand_op 사건은 표시가 필요 없어 오류다(사건 재생 뒤 hand_op_same). 생성 중 컴파일에서는 사업자가 아직 없는 경우를 건너뛴다
 def _day0(d_):
     """사건 날짜의 가장 이른 날(없으면 맨 앞)"""
     return lohi(d_)[0] or '0000-00-00'
 _TRF=collections.defaultdict(list)
 for _e in events:
     if _e['type']=='transfer' and (_e.get('from') or {}).get('line') and _e['from'].get('operator'):_TRF[_e['from']['line']].append((_day0(_e.get('date')),_e['from']['operator']))
-_opr=0
+_opr=0;_EFOP_RULE={}
 for _e in events:
-    if _e['type']!='open' or id(_e) in _EFOP:continue
+    if _e['type']!='open':continue
     _c=[t_ for t_ in _TRF.get(_e.get('line'),()) if t_[0]>_day0(_e.get('date'))]
     _p=None
     if _c:
@@ -77,6 +77,8 @@ for _e in events:
         if len(_o)==1:_p=next(iter(_o))
         else:WARN['open_operator_ambiguous'].append((_e.get('line'),_e.get('date'),sorted(_o)))
     if _nopatch and _p not in ops:_p=None
+    if id(_e) in _EFOP:
+        _EFOP_RULE[id(_e)]=(_e,_p);continue
     if _p and _p!=_e.get('operator'):_e['operator']=_p;_opr+=1
 print('개업 사건의 사업자를 다음 이관의 from으로',_opr)
 positions=load('positions')
@@ -661,6 +663,10 @@ for ev in events:
     else:err('unknown_event',t)
 WARN['open_operator_retro']=_RETRO
 print('개업 사건의 사업자를 칸을 처음 넘기는 이관의 from으로 소급',len(_RETRO))
+# 손으로 정한 사업자가 규칙(소급이 있으면 소급)이 낼 값과 같으면 hand_op을 지운다. 뒤에 이관이 없는 노선은 규칙 값이 없어 그대로 둔다
+if not _nopatch:
+    for _i,(_e,_p) in _EFOP_RULE.items():
+        if (_OEVSET.get(_i) or _p)==_e.get('operator'):err('hand_op_same',(_e.get('line'),_e.get('date'),_e.get('operator')))
 # 같은 노선 안에서 사업자만 바뀌는 이관(사명 변경·합병: 京阪神急行電鉄→阪急電鉄 1973, 三重交通→三重電気鉄道→近鉄)은 그날 그 노선을 옛 사업자로 영업하던 칸 전부에 미친다.
 # 표의 구간 범위가 뒤에 닫힌 끝 칸(今津–今津（旧）, 西桑名（旧）–西桑名)을 빠뜨려 옛 사업자로 남은 행을 그날에서 갈라 새 사업자로 잇는다.
 # 그날 그 노선의 옛 사업자 이관이 모두 한 사업자로 갈 때만 (국철→JR 여러 회사처럼 갈래가 나뉘면 손대지 않음) (3회차 kinki_1-15·kinki_1-19, 8회차 W1b)
