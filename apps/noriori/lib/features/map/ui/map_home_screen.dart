@@ -21,6 +21,7 @@ import '../fit_camera.dart';
 import '../japan_land_boxes.g.dart';
 import '../map_style.dart';
 import 'map_legend_sheet.dart';
+import 'map_overlay.dart';
 import 'map_style_picker.dart';
 import 'marker_images.dart';
 import 'split_marker.dart';
@@ -736,20 +737,18 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 마지막으로 화면을 맞춘 단독 보기 노선.
   String? _fittedLine;
 
-  /// 지도 위 검색창·칩 묶음. 단독 보기를 맞출 때 그 아래부터 쓴다
+  /// 지도 위 단추·판의 배치. 단독 보기를 맞출 때 위쪽 묶음 아래부터 쓴다
   final _overlayKey = GlobalKey();
 
   /// 지금 지도 크기와, 단독 보기를 맞출 때의 지도 크기. 다르면 다시 맞춘다
   Size? _mapSize;
   Size? _fitSize;
 
-  /// 검색창·칩 묶음 아래 끝(지도 위쪽에서 잰 높이). 아직 그려지지 않았으면 안전 여백과 고정 높이로 어림한다
-  double _overlayBottom() {
-    final box = _overlayKey.currentContext?.findRenderObject() as RenderBox?;
-    final stack = context.findRenderObject() as RenderBox?;
-    if (box == null || stack == null || !box.hasSize || !box.attached) return MediaQuery.paddingOf(context).top + 160;
-    return box.localToGlobal(Offset(0, box.size.height), ancestor: stack).dy;
-  }
+  /// 검색창·칩·판 묶음 아래 끝(지도 위쪽에서 잰 높이). 아직 그려지지 않았으면 안전 여백과 고정 높이로 어림한다
+  double _overlayBottom() => switch (_overlayKey.currentContext?.findRenderObject()) {
+        RenderMapOverlay(hasSize: true, attached: true, :final contentBottom) => contentBottom,
+        _ => MediaQuery.paddingOf(context).top + 160,
+      };
 
   /// 단독 보기를 켜면 그 노선에 맞춘다. 위쪽은 검색창·칩·단독 칩 아래, 아래쪽은 시트와 전국 보기 단추 위다.
   /// 고정 여백(위 160)은 큰 글자에서 칩 묶음보다 작아 끝 역이 단독 칩 밑에 숨었고, 지도가 다 자리 잡기 전에 맞추면
@@ -1008,7 +1007,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_sendLabels()));
     }
     final score = ref.watch(scoreTableProvider(const BasisCurrent())).value?.total;
-    final t = context.t.map;
     final sheet = widget.sheet;
     return LayoutBuilder(builder: (context, constraints) {
       final size = constraints.biggest;
@@ -1088,103 +1086,103 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           ),
         ),
         const MapTopScrim(),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            // 묶음 높이를 잴 수 있게 위에 붙인다. Stack(expand)에 그대로 두면 Column이 화면 높이를 다 차지해 아래 끝이 화면 끝으로 잡혔다
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-              key: _overlayKey,
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SearchBar(label: t.search, score: score),
-                _MapFilterChips(
-                  onlyRidden: _onlyRidden,
-                  showClosed: showClosed,
-                  showNames: _showNames,
-                  heatChip: ref.watch(baseTilesProvider) != null,
-                  heat: _heat,
-                  year: _year != null,
-                  onRidden: () => _toggle(() => _onlyRidden = !_onlyRidden),
-                  onClosed: () => ref
-                      .read(displayOptionsProvider.notifier)
-                      .update(showClosed: !showClosed),
-                  onNames: () => _toggle(() => _showNames = !_showNames),
-                  onHeat: () {
-                    _toggle(() => _heat = !_heat);
-                    if (_heat) _refitJapanAfterLayout();
-                  },
-                  onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
-                ),
-                if (ref.watch(soloLineIdProvider) case final solo?)
-                  FilterPill(
-                    label: nameIn(ref.watch(nameBookProvider).lines, solo),
-                    tail: '· ${t.soloOff}',
-                    selected: true,
-                    elevated: true,
-                    onTap: () => ref.read(soloLineIdProvider.notifier).set(null),
-                  ),
-                if (_heat && _heatInView) const MapHeatLegend(),
-                if (_year case final year?)
-                  _YearPanel(
-                    year: year,
-                    first: ref.watch(floorYearProvider),
-                    last: int.parse(ref.watch(todayProvider).substring(0, 4)),
-                    onChanged: _slide,
-                  ),
-                ?widget.notice,
-              ],
-            ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          right: 14,
-          bottom: widget.sheetHeight + 14,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              // 일반·지형 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
-              if (ref.watch(baseTilesProvider) != null)
-                _MapStyleButton(
-                  chosen: ref.watch(mapStyleChoiceProvider) != MapStyleChoice.plain,
-                  tooltip: t.mapStyle,
-                  onPressed: () => showMapStylePicker(context, ref),
-                ),
-              _Floating(
-                child: IconButton(
-                  tooltip: t.wholeJapan,
-                  icon: Icon(Icons.zoom_out_map, size: 22, color: tokens.text),
-                  onPressed: _fitJapan,
-                ),
-              ),
-            ],
-          ),
-        ),
-        // 범례 단추. 왼쪽 아래 지도 출처(i) 바로 위에 크기와 세로 축을 맞춘다([MapInfoMark]). 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
-        Positioned(
-          left: 0,
-          bottom: widget.sheetHeight + MapLegendButton.bottomOf(Theme.of(context).platform),
-          child: MapLegendAnchor(
-            visible: legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight),
-            showClosed: showClosed,
-            heat: _heat,
-            year: _year,
-          ),
-        ),
+        _overlay(constraints, score: score, showClosed: showClosed),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다
         ?sheet,
       ],
     );
     });
   }
+
+  /// 지도 위의 검색창·칩·판·단추 ([MapOverlay])
+  Widget _overlay(BoxConstraints constraints, {required Score? score, required bool showClosed}) {
+    final t = context.t.map;
+    final tokens = context.tokens;
+    final padding = MediaQuery.paddingOf(context);
+    final platform = Theme.of(context).platform;
+    final bar = [
+      _SearchBar(label: t.search, score: score),
+      _MapFilterChips(
+        onlyRidden: _onlyRidden,
+        showClosed: showClosed,
+        showNames: _showNames,
+        heatChip: ref.watch(baseTilesProvider) != null,
+        heat: _heat,
+        year: _year != null,
+        onRidden: () => _toggle(() => _onlyRidden = !_onlyRidden),
+        onClosed: () => ref.read(displayOptionsProvider.notifier).update(showClosed: !showClosed),
+        onNames: () => _toggle(() => _showNames = !_showNames),
+        onHeat: () {
+          _toggle(() => _heat = !_heat);
+          if (_heat) _refitJapanAfterLayout();
+        },
+        onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
+      ),
+    ];
+    final cards = [
+      if (ref.watch(soloLineIdProvider) case final solo?)
+        FilterPill(
+          label: nameIn(ref.watch(nameBookProvider).lines, solo),
+          tail: '· ${t.soloOff}',
+          selected: true,
+          elevated: true,
+          onTap: () => ref.read(soloLineIdProvider.notifier).set(null),
+        ),
+      if (_heat && _heatInView) const MapHeatLegend(),
+      if (_year case final year?)
+        _YearPanel(
+          year: year,
+          first: ref.watch(floorYearProvider),
+          last: int.parse(ref.watch(todayProvider).substring(0, 4)),
+          onChanged: _slide,
+        ),
+      ?widget.notice,
+    ];
+    final short = constraints.maxHeight - widget.sheetHeight - padding.top < MapOverlay.shortHeight;
+    final legendVisible = legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight);
+    return MapOverlay(
+      key: _overlayKey,
+      sheetHeight: widget.sheetHeight,
+      padding: padding,
+      legendBottom: MapLegendButton.bottomOf(platform),
+      // iOS의 지도 엔진은 출처(i)를 안전 여백만큼 안으로 들여 그린다. 범례 단추도 같은 축에 둔다
+      legendLeft: platform == TargetPlatform.iOS ? padding.left : 0,
+      legendVisible: legendVisible,
+      bar: _OverlayColumn(children: [...bar, if (short) ...cards]),
+      cards: _OverlayColumn(children: short ? const [] : cards),
+      // 일반·지형 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
+      style: ref.watch(baseTilesProvider) == null
+          ? null
+          : _MapStyleButton(
+              chosen: ref.watch(mapStyleChoiceProvider) != MapStyleChoice.plain,
+              tooltip: t.mapStyle,
+              onPressed: () => showMapStylePicker(context, ref),
+            ),
+      whole: _Floating(
+        child: IconButton(
+          tooltip: t.wholeJapan,
+          icon: Icon(Icons.zoom_out_map, size: 22, color: tokens.text),
+          onPressed: () => unawaited(_send(_fitJapan)),
+        ),
+      ),
+      // 범례 단추. 왼쪽 아래 지도 출처(i) 바로 위에 크기와 세로 축을 맞춘다([MapInfoMark]). 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
+      legend: MapLegendAnchor(visible: legendVisible, showClosed: showClosed, heat: _heat, year: _year),
+    );
+  }
+}
+
+/// 지도 위 판 묶음. 자리가 모자랄 때만 굴러간다. 판이 없는 빈 곳의 손길은 지도로 그대로 지나간다
+class _OverlayColumn extends StatelessWidget {
+  const _OverlayColumn({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        primary: false,
+        hitTestBehavior: HitTestBehavior.deferToChild,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      );
 }
 
 /// 지도 위의 필터 칩 묶음: 승차만·폐선·역 이름·도도부현(내장 배경이 있을 때만, [heatChip])·연도 (DESIGN §7.2).
