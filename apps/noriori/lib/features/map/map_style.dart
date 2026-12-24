@@ -3,15 +3,24 @@ import 'dart:ui' show Color;
 
 import 'package:noriori_core/noriori_core.dart' show StationMark, StationPaints;
 
-import '../../app/settings_providers.dart' show MapStyleChoice;
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
-import 'foreign_borders.g.dart';
+import 'map_base_layers.dart';
 import 'map_filters.dart';
 import 'map_layer_ids.dart';
-import 'place_labels.g.dart';
-import 'relief_islets.g.dart';
 
+export 'map_base_layers.dart'
+    show
+        cityNameMaxZoom,
+        cityNameMinZoom,
+        countryNameMaxZoom,
+        isDarkMapTokens,
+        mapLayerShown,
+        minorCityNameMinZoom,
+        oceanMinZoom,
+        placeLabelsGeoJson,
+        prefNameMaxZoom,
+        prefNameMinZoom;
 export 'map_filters.dart';
 export 'map_layer_ids.dart';
 
@@ -32,9 +41,6 @@ const soloStationLabelMinZoom = 5.0;
 
 /// 벡터 타일에 모든 역(일반·환승)이 실리기 시작하는 배율. 단독 보기 GeoJSON은 여기 미만에서만, 타일 단독 층은 여기 이상에서 보인다.
 const soloTileMinZoom = 10.0;
-
-String _hex(Color color) =>
-    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// 선 굵기. 미승은 얇게, 탄 선은 굵게 해서 탄 구간이 지도에서 먼저 보이게 한다.
 /// 탄 폐선은 탄 선의 0.8배이고, 안 탄 폐선은 따로 둔다([_closedUnridden]).
@@ -189,9 +195,6 @@ const stationSplitTiers = (small: (radius: 3.0, stroke: 1.5), large: (radius: 5.
 /// 큰 그림으로 바꾸는 배율. 그림 고르기(`icon-image`)는 타일 배율(정수)에서 정해지므로 정수에 둔다.
 const splitTierZoom = 12.0;
 
-/// 어두운 테마 토큰인가. 반반 표식 그림 이름에 테마 꼬리를 붙여 테마를 바꿀 때 지도 엔진이 옛 테마 그림을 다시 쓰지 않게 한다
-bool isDarkMapTokens(AppTokens tokens) => tokens.land.computeLuminance() < 0.5;
-
 /// 반반 표식 그림의 이름. [kind]는 `hub`·`station`이다. 테마마다 이름을 갈라 스타일 전환 시 스프라이트 캐시 충돌을 막는다
 String splitImage(String kind, String code, {required bool large, bool dark = false}) =>
     'split-$kind-${large ? 'l' : 's'}-$code-${dark ? 'd' : 'l'}';
@@ -235,7 +238,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'filter': railFilter(closed: true),
         'layout': {'line-cap': 'butt', 'line-join': 'round'},
         'paint': {
-          'line-color': _hex(tokens.lineClosedUnridden),
+          'line-color': hexColor(tokens.lineClosedUnridden),
           'line-width': _width(_closedUnridden),
           'line-dasharray': const [3, 2],
         },
@@ -248,7 +251,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'filter': railFilter(closed: false),
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
-          'line-color': _hex(tokens.lineUnridden),
+          'line-color': hexColor(tokens.lineUnridden),
           'line-width': _width(_unridden),
         },
       },
@@ -260,7 +263,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'filter': const ['==', ['get', 'n'], -1],
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
-          'line-color': _hex(tokens.lineUnridden),
+          'line-color': hexColor(tokens.lineUnridden),
           'line-width': _width(_soloUnridden),
         },
       },
@@ -274,7 +277,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'filter': plannedFilter(const {}),
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
-            'line-color': _hex(color),
+            'line-color': hexColor(color),
             'line-width': _width(plannedWidths),
           },
         },
@@ -286,7 +289,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'filter': riddenFilter(const {}, closed: true),
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
-          'line-color': _hex(tokens.lineClosedRidden),
+          'line-color': hexColor(tokens.lineClosedRidden),
           'line-width': _width(_ridden, scale: 0.8),
         },
       },
@@ -300,7 +303,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'filter': riddenFilter(const {}, closed: false),
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
-            'line-color': _hex(color),
+            'line-color': hexColor(color),
             'line-width': _width(_ridden),
           },
         },
@@ -324,8 +327,8 @@ List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens t
               14,
               4,
             ],
-            'circle-color': _hex(tokens.surface),
-            'circle-stroke-color': _hex(tokens.lineUnridden),
+            'circle-color': hexColor(tokens.surface),
+            'circle-stroke-color': hexColor(tokens.lineUnridden),
             'circle-stroke-width': 1,
             'circle-opacity': _stationFade,
             'circle-stroke-opacity': _stationFade,
@@ -340,8 +343,8 @@ List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens t
           'filter': stationFilter(closed: true),
           'paint': {
             'circle-radius': 3,
-            'circle-color': _hex(tokens.surface),
-            'circle-stroke-color': _hex(tokens.lineClosedUnridden),
+            'circle-color': hexColor(tokens.surface),
+            'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
             'circle-stroke-width': 1,
             'circle-opacity': _closedStationFade,
             'circle-stroke-opacity': _closedStationFade,
@@ -381,8 +384,8 @@ List<Map<String, Object>> _markCircles({
             'filter': _emptyMarks[markLayer(base, state, tone)]!,
             'paint': {
               'circle-radius': radius,
-              'circle-color': _hex(state == StationMark.stepped ? _toneColor(tone, tokens) : tokens.surface),
-              'circle-stroke-color': _hex(_toneColor(tone, tokens)),
+              'circle-color': hexColor(state == StationMark.stepped ? _toneColor(tone, tokens) : tokens.surface),
+              'circle-stroke-color': hexColor(_toneColor(tone, tokens)),
               'circle-stroke-width': stroke,
               if (opacity != null) ...{'circle-opacity': opacity, 'circle-stroke-opacity': opacity},
             },
@@ -548,8 +551,8 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
             'text-color': [
               'case',
               ['==', ['get', 'closed'], 1],
-              _hex(tokens.lineClosedUnridden),
-              _hex(tokens.text),
+              hexColor(tokens.lineClosedUnridden),
+              hexColor(tokens.text),
             ],
             'text-opacity': [
               'case',
@@ -557,7 +560,7 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
               0.75,
               1,
             ],
-            'text-halo-color': _hex(tokens.land),
+            'text-halo-color': hexColor(tokens.land),
             'text-halo-width': 1.2,
           },
         };
@@ -575,7 +578,7 @@ List<Map<String, Object>> _spokes(AppTokens tokens) => [
           'minzoom': platformMinZoom,
           'layout': {'line-cap': 'round'},
           'paint': {
-            'line-color': _hex(color),
+            'line-color': hexColor(color),
             'line-width': width,
             'line-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
           },
@@ -593,7 +596,7 @@ List<Map<String, Object>> _walks(AppTokens tokens, [String source = 'rail', Stri
         'minzoom': 11,
         'layout': {'line-cap': 'round'},
         'paint': {
-          'line-color': _hex(tokens.walkTransfer),
+          'line-color': hexColor(tokens.walkTransfer),
           'line-width': 1.5,
           'line-dasharray': const [1, 2],
           'line-opacity': ['case', ['==', ['get', 'closed'], 1], 0.35, 0.9],
@@ -611,12 +614,12 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'paint': {
           // 환승역의 승강장 점은 보통 역 점보다 작고, 통합 노드는 크다 (목업 C, 사용자 결정 2026-11-07)
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
-          'circle-color': _hex(tokens.surface),
+          'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
             'case',
             ['==', ['get', 'closed'], 1],
-            _hex(tokens.lineClosedUnridden),
-            _hex(tokens.lineUnridden),
+            hexColor(tokens.lineClosedUnridden),
+            hexColor(tokens.lineUnridden),
           ],
           'circle-stroke-width': 1,
           'circle-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
@@ -641,12 +644,12 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'source-layer': 'hubnode',
         'paint': {
           'circle-radius': _hubRadius(2.8, hubNodeMaxRadius),
-          'circle-color': _hex(tokens.surface),
+          'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
             'case',
             ['==', ['get', 'closed'], 1],
-            _hex(tokens.lineClosedUnridden),
-            _hex(tokens.lineUnridden),
+            hexColor(tokens.lineClosedUnridden),
+            hexColor(tokens.lineUnridden),
           ],
           // 일반 역 점 크기(`one` 1)면 테도 일반 역 점과 같다
           'circle-stroke-width': _ifOne(1, hubNodeStroke),
@@ -753,11 +756,11 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
           'text-color': [
             'case',
             ['==', ['get', 'closed'], 1],
-            _hex(tokens.lineClosedUnridden),
-            _hex(tokens.text),
+            hexColor(tokens.lineClosedUnridden),
+            hexColor(tokens.text),
           ],
           'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
-          'text-halo-color': _hex(tokens.land),
+          'text-halo-color': hexColor(tokens.land),
           'text-halo-width': 1.2,
         },
       };
@@ -795,12 +798,12 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
         'layout': {'visibility': 'none'},
         'paint': {
           'circle-radius': 3.0,
-          'circle-color': _hex(tokens.surface),
+          'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
             'case',
             ['==', ['get', 'closed'], 1],
-            _hex(tokens.lineClosedUnridden),
-            _hex(tokens.lineUnridden),
+            hexColor(tokens.lineClosedUnridden),
+            hexColor(tokens.lineUnridden),
           ],
           'circle-stroke-width': 1.2,
         },
@@ -824,8 +827,8 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
           'text-color': [
             'case',
             ['==', ['get', 'closed'], 1],
-            _hex(tokens.lineClosedUnridden),
-            _hex(tokens.text),
+            hexColor(tokens.lineClosedUnridden),
+            hexColor(tokens.text),
           ],
           'text-opacity': [
             'case',
@@ -833,470 +836,18 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
             0.75,
             1,
           ],
-          'text-halo-color': _hex(tokens.land),
+          'text-halo-color': hexColor(tokens.land),
           'text-halo-width': 1.2,
         },
       },
     ];
-
-/// 온라인 배경(OpenMapTiles `water`)의 바다 면을 긋기 시작하는 배율. 그 아래 바다 면은 일반화되어 魚釣島(4.3km²) 같은 작은 섬을 덮는다.
-/// 바탕(`land` 배경)이 이미 바다 색이라, 그 아래는 호수·강만 긋는 [inlandWaterLayer]가 대신한다 (DESIGN §7.2)
-const oceanMinZoom = 8.0;
-
-/// 도로 굵기. 철도선(미승 [_unridden], 탑승 [_ridden])보다 옅은 종이색이라 굵어도 선로를 누르지 않는다.
-/// 처음 보이는 배율에서 가늘게 시작해 거리 배율(z17.5)에서 길 폭이 된다
-List<Object> _roadWidth(List<(num, num)> stops) => [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      for (final (zoom, width) in stops) ...[zoom, width],
-    ];
-
-/// 처음 보이는 배율에서 0.5만큼 서서히 나타난다. 터널은 흐리게 둔다
-List<Object> _roadOpacity(num minzoom, {num normal = 0.9}) => [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      minzoom,
-      0,
-      minzoom + 0.5,
-      ['case', ['==', ['get', 'brunnel'], 'tunnel'], 0.45, normal],
-    ];
-
-/// 도로 한 층. 철도(rail·transit)·삭도·뱃길·경주로·길(path·track)은 고르지 않는다: class를 하나씩 적어 고른다 (DESIGN §7.2 #1)
-Map<String, Object> _road(String id, String roadClass, num minzoom, Color color, List<(num, num)> widths, {num opacity = 0.9}) => {
-      'id': id,
-      'type': 'line',
-      'source': 'base',
-      'source-layer': 'transportation',
-      'minzoom': minzoom,
-      'filter': [
-        'all',
-        ['==', ['geometry-type'], 'LineString'],
-        ['==', ['get', 'class'], roadClass],
-      ],
-      'layout': {'visibility': 'none', 'line-cap': 'round', 'line-join': 'round'},
-      'paint': {
-        'line-color': _hex(color),
-        'line-width': _roadWidth(widths),
-        'line-opacity': _roadOpacity(minzoom, normal: opacity),
-      },
-    };
-
-/// 그 지도 스타일에서 보이는 층인가. 플레인 ⊂ 일반 ⊂ 지형으로 쌓인다. 늘 보이는 층은 여기 묻지 않는다
-bool mapLayerShown(String id, MapStyleChoice style) => switch (style) {
-      MapStyleChoice.plain => false,
-      MapStyleChoice.standard => standardMapLayers.contains(id),
-      MapStyleChoice.terrain => standardMapLayers.contains(id) || terrainMapLayers.contains(id),
-    };
-
-/// 산 음영의 세기. 넓게 볼 때(히트맵 z9.5 미만)는 약하게 두어 히트맵과 도도부현 경계가 먼저 보이고, 중간 배율에서 가장 또렷하다가
-/// 도심 배율(z12~15)에서 사라져 건물·도로·선로를 어지럽히지 않는다. 매립지의 고도 잡음도 이 배율에서 드러난다
-const _reliefStrength = ['interpolate', ['linear'], ['zoom'], 4, 0.32, 7, 0.45, 9.5, 0.55, 11, 0.5, 12.5, 0.24, 14, 0.06, 15, 0];
-
-/// 숲의 진하기. 산 음영과 같이 도심 배율에서 옅어진다
-const _woodOpacity = ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, 0.9, 12, 0.9, 14, 0.5, 15.5, 0.25];
-
-/// 고도 색의 진하기. 산 음영과 같이 도심 배율에서 사라진다
-const _heightOpacity = ['interpolate', ['linear'], ['zoom'], 9.5, 0.85, 12, 0.6, 14, 0.15, 15, 0];
-
-/// 해발(m)마다의 고도 색. 평야(60m 아래)와 바다 밑은 비워 땅 색이 그대로 보인다
-List<Object> _heightColor(AppTokens tokens) => [
-      'interpolate',
-      ['linear'],
-      ['elevation'],
-      60,
-      _clear(tokens.mapHeightLow),
-      250,
-      _hex(tokens.mapHeightLow),
-      900,
-      _hex(tokens.mapHeightMid),
-      1700,
-      _hex(tokens.mapHeightHigh),
-      2600,
-      _hex(tokens.mapHeightPeak),
-    ];
-
-/// 같은 색의 투명한 끝. 검은 투명색과 섞이면 산기슭이 탁해진다
-String _clear(Color c) => 'rgba(${(c.r * 255).round()}, ${(c.g * 255).round()}, ${(c.b * 255).round()}, 0)';
-
-/// 지형 지도의 물 색 한 층. 덧칠하는 층과 출처·배율·고르는 조건이 같다
-Map<String, Object> _terrainWater(String id, Map<String, Object> under, AppTokens tokens) => {
-      ...under,
-      'id': id,
-      'layout': {'visibility': 'none'},
-      'paint': {'fill-color': _hex(tokens.mapTerrainWater)},
-    };
-
-/// [layers]의 물 층마다 바로 위에 지형 지도의 물 색을 끼운다
-List<Map<String, Object>> _withTerrainWater(List<Map<String, Object>> layers, AppTokens tokens) => [
-      for (final layer in layers) ...[
-        layer,
-        if (_terrainWaterOver[layer['id']] case final id?) _terrainWater(id, layer, tokens),
-      ],
-    ];
-
-const _terrainWaterOver = {
-  inlandWaterLayer: terrainInlandWaterLayer,
-  'water': terrainWaterLayer,
-  outsideMaskLayer: terrainMaskLayer,
-};
-
-/// 땅 바로 위에 까는 지형: 숲, 고도 색, 산 음영, 바다 가림.
-///
-/// 고도 타일에는 바다 밑 지형도 들어 있다. [oceanMinZoom]부터는 온라인 배경의 바다(`water`)가 덮지만 그 아래에서는 바다를 긋지 않으므로
-/// 지형 지도만 저배율 바다 면을 음영 위에 깐다. 이 면은 일반화되어 5px쯤보다 작은 섬(魚釣島 등)을 덮고 해안을 2px쯤 넘으므로,
-/// 그 크기의 섬([reliefIslets])은 땅 색 면으로, 해안은 내장 배경의 땅 가장자리를 따라 그은 가는 땅 색 선으로 되살린다.
-/// 선을 땅 안쪽으로 밀거나(line-offset) 굵게 하면 들쭉날쭉한 해안에서 바다 쪽으로 번져 섬이 부푼다(iOS 실화면에서 플레인과 화소 비교, 2026-12-23)
-List<Map<String, Object>> _terrainGround(AppTokens tokens) => [
-      {
-        'id': woodLayer,
-        'type': 'fill',
-        'source': 'base',
-        'source-layer': 'landcover',
-        'minzoom': 7,
-        'filter': ['==', ['get', 'class'], 'wood'],
-        'layout': {'visibility': 'none'},
-        'paint': {'fill-color': _hex(tokens.mapWood), 'fill-opacity': _woodOpacity, 'fill-antialias': false},
-      },
-      {
-        'id': heightLayer,
-        'type': 'color-relief',
-        'source': 'dem',
-        'maxzoom': 15,
-        'layout': {'visibility': 'none'},
-        'paint': {'color-relief-color': _heightColor(tokens), 'color-relief-opacity': _heightOpacity},
-      },
-      {
-        'id': reliefLayer,
-        'type': 'hillshade',
-        'source': 'dem',
-        'maxzoom': 15,
-        'layout': {'visibility': 'none'},
-        'paint': {
-          'hillshade-illumination-direction': 315,
-          'hillshade-illumination-anchor': 'map',
-          'hillshade-exaggeration': _reliefStrength,
-          'hillshade-shadow-color': _hex(tokens.mapReliefShadow),
-          'hillshade-highlight-color': _hex(tokens.mapReliefHighlight),
-          'hillshade-accent-color': _hex(tokens.mapReliefAccent),
-        },
-      },
-      {
-        'id': reliefSeaLayer,
-        'type': 'fill',
-        'source': 'base',
-        'source-layer': 'water',
-        'maxzoom': oceanMinZoom,
-        'filter': ['==', ['get', 'class'], 'ocean'],
-        'layout': {'visibility': 'none'},
-        'paint': {'fill-color': _hex(tokens.mapTerrainWater)},
-      },
-      {
-        'id': reliefIsletLayer,
-        'type': 'fill',
-        'source': _isletSource,
-        'maxzoom': oceanMinZoom,
-        'filter': ['<', ['zoom'], ['get', 'to']],
-        'layout': {'visibility': 'none'},
-        'paint': {'fill-color': _hex(tokens.land)},
-      },
-      {
-        'id': reliefCoastLayer,
-        'type': 'line',
-        'source': 'japan',
-        'source-layer': 'land',
-        'maxzoom': oceanMinZoom,
-        'layout': {'visibility': 'none', 'line-join': 'round'},
-        'paint': {'line-color': _hex(tokens.land), 'line-width': 1.2},
-      },
-    ];
-
-const _isletSource = 'relief-islets';
-
-/// 바다 면이 덮은 작은 섬의 GeoJSON
-final Map<String, Object> _isletGeoJson = {
-  'type': 'FeatureCollection',
-  'features': [
-    for (final islet in reliefIslets)
-      {
-        'type': 'Feature',
-        'geometry': {
-          'type': 'Polygon',
-          'coordinates': [
-            [for (var i = 0; i < islet.ring.length; i += 2) [islet.ring[i], islet.ring[i + 1]]],
-          ],
-        },
-        'properties': {'to': islet.to},
-      },
-  ],
-};
-
-/// 강줄기. 호수·강 면과 바다 아래에 깔아, 면이 있는 넓은 강과 하구에서는 면만 보인다. 땅속 물길은 긋지 않는다
-Map<String, Object> _waterways(AppTokens tokens) => {
-      'id': waterwayLayer,
-      'type': 'line',
-      'source': 'base',
-      'source-layer': 'waterway',
-      'minzoom': 8,
-      'filter': [
-        'all',
-        ['in', ['get', 'class'], ['literal', ['river', 'canal']]],
-        ['!=', ['get', 'brunnel'], 'tunnel'],
-      ],
-      'layout': {'visibility': 'none', 'line-cap': 'round', 'line-join': 'round'},
-      'paint': {
-        'line-color': _hex(tokens.mapWaterway),
-        'line-width': _roadWidth(const [(8, 0.6), (10, 1.0), (13, 1.6), (17, 3.0)]),
-      },
-    };
-
-/// 지명 GeoJSON. 도도부현과 주변 6개국 국명은 앱 번역을, 시는 표의 이름을 지금 언어로 싣는다. 일본 밖 지명은 국명뿐이다
-Map<String, Object> placeLabelsGeoJson() {
-  Map<String, Object> point(double lat, double lon, String name, String kind, int rank) => {
-        'type': 'Feature',
-        'geometry': {
-          'type': 'Point',
-          'coordinates': [lon, lat],
-        },
-        'properties': {'name': name, 'kind': kind, 'rank': rank},
-      };
-  final names = t.prefNames;
-  return {
-    'type': 'FeatureCollection',
-    'features': [
-      for (final (i, (lat, lon)) in prefLabelSpots.indexed) point(lat, lon, names[i], 'pref', i),
-      for (final (i, city) in cityLabels.indexed)
-        point(
-          city.lat,
-          city.lon,
-          switch (LocaleSettings.currentLocale) {
-            AppLocale.ko => city.ko,
-            AppLocale.ja => city.ja,
-            AppLocale.en => city.en,
-          },
-          city.major ? 'major' : 'city',
-          i,
-        ),
-      for (final (i, (lat, lon)) in countryLabelSpots.indexed) point(lat, lon, t.countryNames[i], 'country', i),
-    ],
-  };
-}
-
-/// 도도부현 이름은 z8.3~8.6에서 사라지고 그 사이에 시 이름이 나타난다. 전국이 보이는 배율([prefNameMinZoom] 미만)에서는 지명을 달지 않는다 (DESIGN §7.2)
-const prefNameMinZoom = 5.4;
-const prefNameMaxZoom = 8.6;
-const cityNameMinZoom = 8.3;
-const minorCityNameMinZoom = 9.6;
-
-/// 거리 배율에서는 시 이름을 뺀다. 한 점에만 달린 이름이라 그 둘레를 가리키지 못한다
-const cityNameMaxZoom = 13.5;
-
-Map<String, Object> _placeNames(String id, String kind, (double, double) zooms, double size, AppTokens tokens, {double spacing = 0, double offset = 0.7, double padding = 6}) {
-  final (from, to) = zooms;
-  return {
-    'id': id,
-    'type': 'symbol',
-    'source': placeLabelsSource,
-    'minzoom': from,
-    'maxzoom': to,
-    'filter': ['==', ['get', 'kind'], kind],
-    'layout': {
-      'visibility': 'none',
-      'text-field': ['get', 'name'],
-      'text-font': ['Noto Sans Regular'],
-      'text-size': size,
-      'text-letter-spacing': spacing,
-      'text-variable-anchor': ['center', 'bottom', 'top', if (offset > 0) ...['left', 'right']],
-      'text-radial-offset': offset,
-      'text-padding': padding,
-      'symbol-sort-key': ['get', 'rank'],
-    },
-    'paint': {
-      'text-color': _hex(tokens.textMuted),
-      'text-halo-color': _hex(tokens.land),
-      'text-halo-width': 1.4,
-      'text-opacity': ['interpolate', ['linear'], ['zoom'], from, 0, from + 0.3, 0.95, to - 0.3, 0.95, to, 0],
-    },
-  };
-}
-
-/// 국명은 전국이 보이는 배율에서만 보이고 z5.2~6에서 사라진다. 그 사이(z5.4)에 도도부현 이름이 나타난다 (DESIGN §7.2)
-const countryNameMaxZoom = 6.0;
-
-/// 주변국 국명. 영어의 두 낱말은 한반도 폭에 들도록 두 줄로 쓴다
-Map<String, Object> _countryNames(AppTokens tokens) => {
-      'id': countryNameLayer,
-      'type': 'symbol',
-      'source': placeLabelsSource,
-      'maxzoom': countryNameMaxZoom,
-      'filter': ['==', ['get', 'kind'], 'country'],
-      'layout': {
-        'text-field': ['get', 'name'],
-        'text-font': ['Noto Sans Regular'],
-        'text-size': 11,
-        'text-letter-spacing': 0.02,
-        'text-max-width': 5,
-        'text-line-height': 1.1,
-        'text-padding': 2,
-      },
-      'paint': {
-        'text-color': _hex(tokens.mapForeignName),
-        'text-opacity': ['interpolate', ['linear'], ['zoom'], countryNameMaxZoom - 0.8, 1, countryNameMaxZoom, 0],
-      },
-    };
-
-const _foreignBorderSource = 'foreign-borders';
-
-final Map<String, Object> _foreignBorderGeoJson = {
-  'type': 'Feature',
-  'properties': <String, Object>{},
-  'geometry': {
-    'type': 'MultiLineString',
-    'coordinates': [
-      for (final line in foreignBorders) [for (var i = 0; i < line.length; i += 2) [line[i], line[i + 1]]],
-    ],
-  },
-};
-
-/// 주변국 땅의 테두리(해안선·섬)와 육상 국경선. `foreign`은 땅을 하나로 합친 면이라 국경선은 따로 싣는다 (tools/gen_foreign_borders.py)
-List<Map<String, Object>> _foreignLines(AppTokens tokens) {
-  final paint = {
-    'line-color': _hex(tokens.mapForeignLine),
-    'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 6, 0.6, 10, 0.8],
-  };
-  return [
-    {'id': foreignCoastLayer, 'type': 'line', 'source': 'japan', 'source-layer': 'foreign', 'layout': {'line-join': 'round'}, 'paint': paint},
-    {'id': foreignBorderLayer, 'type': 'line', 'source': _foreignBorderSource, 'layout': {'line-join': 'round', 'line-cap': 'round'}, 'paint': paint},
-  ];
-}
-
-/// 도로 번호의 첫 번호. 함께 쓰는 구간은 `E19;19`처럼 세미콜론으로 잇는다
-const _firstRoadNumber = [
-  'let',
-  'cut',
-  ['index-of', ';', ['get', 'ref']],
-  ['case', ['<', ['var', 'cut'], 0], ['get', 'ref'], ['slice', ['get', 'ref'], 0, ['var', 'cut']]],
-];
-
-/// 도로 번호판 한 층. 글자는 면으로 가려지지 않으므로 가림막([outsideMaskLayer])이 외국 번호를 막지 못한다.
-/// 타일에 나라 칸이 없어 [roadNumberArea](일본 땅은 모두 안, 주변국 땅은 모두 밖) 안의 도로만 고른다. 나들목 번호(`junction`)는 뺀다
-Map<String, Object> _roadNumbers(String id, String roadClass, double minzoom, AppTokens tokens) => {
-      'id': id,
-      'type': 'symbol',
-      'source': 'base',
-      'source-layer': 'transportation_name',
-      'minzoom': minzoom,
-      'filter': [
-        'all',
-        ['==', ['geometry-type'], 'LineString'],
-        ['==', ['get', 'class'], roadClass],
-        ['has', 'ref'],
-        ['!=', ['get', 'subclass'], 'junction'],
-        [
-          'within',
-          {
-            'type': 'Polygon',
-            'coordinates': [roadNumberArea],
-          },
-        ],
-      ],
-      'layout': {
-        'visibility': 'none',
-        'symbol-placement': 'line',
-        'symbol-spacing': 320,
-        'text-field': _firstRoadNumber,
-        'text-font': ['Noto Sans Regular'],
-        'text-size': 9,
-        'text-rotation-alignment': 'viewport',
-        'text-pitch-alignment': 'viewport',
-        'text-padding': 8,
-        'icon-image': [
-          'match',
-          ['length', _firstRoadNumber],
-          for (final size in roadNumberSizes.take(roadNumberSizes.length - 1)) ...[size, roadNumberImage(size, dark: isDarkMapTokens(tokens))],
-          roadNumberImage(roadNumberSizes.last, dark: isDarkMapTokens(tokens)),
-        ],
-        'icon-rotation-alignment': 'viewport',
-        'icon-pitch-alignment': 'viewport',
-        'icon-padding': 8,
-      },
-      'paint': {
-        'text-color': _hex(tokens.textMuted),
-        'text-opacity': ['interpolate', ['linear'], ['zoom'], minzoom, 0, minzoom + 0.4, 0.85],
-        'icon-opacity': ['interpolate', ['linear'], ['zoom'], minzoom, 0, minzoom + 0.4, 0.85],
-      },
-    };
-
-/// 일반 지도의 글자([standardLabelLayers]와 같은 차례)
-List<Map<String, Object>> _standardLabels(AppTokens tokens) => [
-      _roadNumbers(trunkNumberLayer, 'trunk', 11.5, tokens),
-      _roadNumbers(motorwayNumberLayer, 'motorway', 10, tokens),
-      _placeNames(cityNameLayer, 'city', (minorCityNameMinZoom, cityNameMaxZoom), 11, tokens),
-      _placeNames(majorCityNameLayer, 'major', (cityNameMinZoom, cityNameMaxZoom), 12, tokens),
-      // 도도부현 이름은 겹쳐도 글자 반만큼만 비킨다. 더 비키면 옆 현에 얹힌다(佐賀가 長崎県에 앉음, iOS 실화면 2026-12-23). 그래도 겹치면 확대할 때까지 뺀다
-      _placeNames(prefNameLayer, 'pref', (prefNameMinZoom, prefNameMaxZoom), 12.5, tokens, spacing: 0.08, offset: 0, padding: 2),
-    ];
-
-/// 일반 지도 층: 건물, 작은 길부터 고속도로까지, 가림막. 물 위·도도부현 경계 아래에 둔다. 옛 철도망(타임 슬라이더)과 상관없이 늘 지금 모습이다
-List<Map<String, Object>> _standardLayers(AppTokens tokens) => [
-      {
-        'id': 'base-building',
-        'type': 'fill',
-        'source': 'base',
-        'source-layer': 'building',
-        'minzoom': 13,
-        'layout': {'visibility': 'none'},
-        'paint': {
-          'fill-color': _hex(tokens.mapBuilding),
-          'fill-outline-color': _hex(tokens.mapBuildingOutline),
-          'fill-opacity': const ['interpolate', ['linear'], ['zoom'], 13, 0, 14, 0.85],
-        },
-      },
-      _road('base-road-service', 'service', 14.5, tokens.mapRoadMinor, const [(14.5, 0.3), (15, 0.6), (17.5, 2.6)]),
-      _road('base-road-minor', 'minor', 13, tokens.mapRoadMinor, const [(13, 0.4), (14, 0.8), (15, 1.6), (17.5, 4.2)]),
-      _road('base-road-tertiary', 'tertiary', 11.5, tokens.mapRoadMinor, const [(11.5, 0.4), (13, 1.0), (15, 2.4), (17.5, 5.2)]),
-      _road('base-road-secondary', 'secondary', 10.5, tokens.mapRoadMajor, const [(10.5, 0.4), (12, 0.9), (15, 2.8), (17.5, 6.0)]),
-      _road('base-road-primary', 'primary', 9.5, tokens.mapRoadMajor, const [(9.5, 0.4), (11, 0.9), (13, 1.8), (15, 3.2), (17.5, 6.6)]),
-      // 테두리는 간선 위에서만 조금 보인다. 고속도로는 z9, 자동차 전용도로는 z10부터
-      _road('base-road-trunk-casing', 'trunk', 10, tokens.mapRoadCasing, const [(10, 1.6), (13, 3.2), (15, 5.0), (17.5, 8.8)], opacity: 0.8),
-      _road('base-road-motorway-casing', 'motorway', 9, tokens.mapRoadCasing, const [(9, 1.4), (10, 2.0), (13, 3.6), (15, 5.4), (17.5, 9.8)], opacity: 0.8),
-      _road('base-road-trunk', 'trunk', 8, tokens.mapRoadExpress, const [(8, 0.4), (10, 1.0), (13, 2.2), (15, 3.6), (17.5, 7.0)]),
-      _road('base-road-motorway', 'motorway', 7, tokens.mapRoadExpress, const [(7, 0.5), (10, 1.2), (13, 2.4), (15, 4.0), (17.5, 8.0)]),
-      {
-        'id': outsideMaskLayer,
-        'type': 'fill',
-        'source': 'japan',
-        'source-layer': 'outside',
-        'layout': {'visibility': 'none'},
-        'paint': {'fill-color': _hex(tokens.water)},
-      },
-    ];
-
-/// 온라인 배경. 내장 배경 위에 호수와 강을 더하고, 일반 지도면 도로·건물·도로 번호, 지형 지도면 숲과 강줄기도 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
-///
-/// 내장 배경이 없을 때의 대역이 아니다: 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있어
-/// 그때는 쓰지 않고 빈 바탕에 선로만 그린다 (9회차 결정 4-7).
-const _onlineBase = String.fromEnvironment(
-  'NORIORI_ONLINE_BASE',
-  defaultValue: 'https://tiles.openfreemap.org/planet',
-);
-
-/// 지형 지도의 고도 타일(Terrarium). 다른 층이 다 꺼져 있으면 지도 엔진이 받지 않으므로 지형 지도를 고를 때만 인터넷을 쓴다.
-/// 시험 빌드가 온라인 배경만 닿지 않는 주소로 바꿔도 고도 타일이 따로 나가지 않게, 그때는 같은 주소 아래를 본다
-const _terrainDem = String.fromEnvironment(
-  'NORIORI_TERRAIN_DEM',
-  defaultValue: bool.hasEnvironment('NORIORI_ONLINE_BASE')
-      ? '$_onlineBase/terrarium/{z}/{x}/{y}.png'
-      : 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
-);
 
 /// 지도 스타일. 색은 토큰에서만 온다. 온라인 배경이 없어도 선로는 보인다 (ARCHITECTURE §2.6).
 ///
 /// 육지와 도도부현 경계는 내장 배경([baseTiles])에서만 온다. 내장 배경이 없으면 온라인으로 넘어가지 않고
 /// 빈 바탕이다. 일반·지형 지도 층([standardMapLayers]·[terrainMapLayers])도 내장 배경이 있을 때만 든다: 가림막이 내장 배경에 있다.
 /// 지도 스타일 선택(플레인·일반·지형)을 바꿀 때는 이 스타일을 다시 싣지 않고 층 보임만 바꾼다. [visible]·[filters]는 어차피 새로 실을 때
-/// (앱을 켬, 테마를 바꿈) 첫 그림부터 지금 상태로 보이게 하는 처음 값이다([startLayers])
+/// (앱을 켬, 테마나 앱 언어를 바꿈) 첫 그림부터 지금 상태로 보이게 하는 처음 값이다([startLayers])
 String railStyle({
   required String tiles,
   String? osmTiles,
@@ -1312,7 +863,7 @@ String railStyle({
           ? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
           : 'file://$glyphs',
       'sources': {
-        if (baseTiles != null) 'base': {'type': 'vector', 'url': _onlineBase},
+        if (baseTiles != null) 'base': {'type': 'vector', 'url': onlineBase},
         // 선형 출처 표시(data/source/geometry/LICENSE.md). OSM 선형은 rail-osm에만 있다
         'rail': {
           'type': 'vector',
@@ -1329,16 +880,16 @@ String railStyle({
           'japan': {'type': 'vector', 'url': 'pmtiles://file://$baseTiles'},
           'dem': {
             'type': 'raster-dem',
-            'tiles': [_terrainDem],
+            'tiles': [terrainDem],
             'encoding': 'terrarium',
             'tileSize': 256,
             'maxzoom': 15,
             'attribution': '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>'
                 ' (Mapzen; SRTM, GMTED2010: U.S. Geological Survey; ETOPO1: NOAA)',
           },
-          _isletSource: {'type': 'geojson', 'data': _isletGeoJson},
+          isletSource: {'type': 'geojson', 'data': isletGeoJson},
           placeLabelsSource: {'type': 'geojson', 'data': placeLabelsGeoJson()},
-          _foreignBorderSource: {'type': 'geojson', 'data': _foreignBorderGeoJson},
+          foreignBorderSource: {'type': 'geojson', 'data': foreignBorderGeoJson},
         },
         soloLabelsSource: {'type': 'geojson', 'data': emptyGeoJson},
       },
@@ -1346,7 +897,7 @@ String railStyle({
         {
           'id': 'land',
           'type': 'background',
-          'paint': {'background-color': _hex(baseTiles == null ? tokens.land : tokens.water)},
+          'paint': {'background-color': hexColor(baseTiles == null ? tokens.land : tokens.water)},
         },
         // 내장 배경이 먼저 깔리고 온라인 배경은 그 위에 호수와 강을 더한다 (DESIGN §13)
         if (baseTiles != null) ...[
@@ -1355,17 +906,17 @@ String railStyle({
             'id': terrainGroundLayer,
             'type': 'background',
             'layout': {'visibility': 'none'},
-            'paint': {'background-color': _hex(tokens.mapTerrainWater)},
+            'paint': {'background-color': hexColor(tokens.mapTerrainWater)},
           },
           {
             'id': 'japan-land',
             'type': 'fill',
             'source': 'japan',
             'source-layer': 'land',
-            'paint': {'fill-color': _hex(tokens.land)},
+            'paint': {'fill-color': hexColor(tokens.land)},
           },
           // 지형 지도의 숲·산 음영과 바다 가림. 히트맵과 물은 그 위다 (DESIGN §7.2)
-          ..._terrainGround(tokens),
+          ...terrainGround(tokens),
           // 히트맵은 한 색의 진하기 네 단계다. 확대하면 선로가 보이도록 사라진다 (DESIGN §7.2)
           for (final (level, opacity) in heatLevels.indexed)
             {
@@ -1375,10 +926,10 @@ String railStyle({
               'source-layer': 'pref',
               'maxzoom': heatMaxZoom,
               'filter': heatFilter(const {}),
-              'paint': {'fill-color': _hex(tokens.lineRidden), 'fill-opacity': opacity},
+              'paint': {'fill-color': hexColor(tokens.lineRidden), 'fill-opacity': opacity},
             },
-          _waterways(tokens),
-          ..._withTerrainWater([
+          waterways(tokens),
+          ...withTerrainWater([
             // 온라인 배경의 바다(class ocean)는 [oceanMinZoom]부터 긋는다. 그 아래 바다 면은 일반화되어 작은 섬을 덮는다
             // (z6 바다 면이 魚釣島를 덮어 센카쿠가 z8 넘어서야 보임, iOS 실화면 2026-12-20). 바탕이 이미 바다 색이라 빼도 같은 색이다
             {
@@ -1388,7 +939,7 @@ String railStyle({
               'source-layer': 'water',
               'maxzoom': oceanMinZoom,
               'filter': ['!=', ['get', 'class'], 'ocean'],
-              'paint': {'fill-color': _hex(tokens.water)},
+              'paint': {'fill-color': hexColor(tokens.water)},
             },
             {
               'id': 'water',
@@ -1396,10 +947,10 @@ String railStyle({
               'source': 'base',
               'source-layer': 'water',
               'minzoom': oceanMinZoom,
-              'paint': {'fill-color': _hex(tokens.water)},
+              'paint': {'fill-color': hexColor(tokens.water)},
             },
             // 일반 지도의 도로·건물과 가림막. 꺼진 채로 넣고 화면이 켠다 (DESIGN §7.2)
-            ..._standardLayers(tokens),
+            ...standardLayers(tokens),
           ], tokens),
           // 주변국 땅. 불투명이라 온라인 배경의 외국 도로·건물·호수를 덮는다. 바로 위에 얇은 테두리(해안선·섬)와 육상 국경선을 긋는다
           {
@@ -1407,16 +958,16 @@ String railStyle({
             'type': 'fill',
             'source': 'japan',
             'source-layer': 'foreign',
-            'paint': {'fill-color': _hex(tokens.mapForeignLand)},
+            'paint': {'fill-color': hexColor(tokens.mapForeignLand)},
           },
-          ..._foreignLines(tokens),
+          ...foreignLines(tokens),
           {
             'id': 'pref-border',
             'type': 'line',
             'source': 'japan',
             'source-layer': 'border',
             'paint': {
-              'line-color': _hex(tokens.lineClosedUnridden),
+              'line-color': hexColor(tokens.lineClosedUnridden),
               'line-width': 0.6,
               'line-opacity': [
                 'interpolate',
@@ -1439,9 +990,9 @@ String railStyle({
         ..._transfer(tokens),
         if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
-        if (baseTiles != null) _countryNames(tokens),
+        if (baseTiles != null) countryNames(tokens),
         // 지명과 도로 번호. 지도 엔진은 위 층의 글자부터 자리를 잡으므로 역 이름보다 아래에 두면 겹칠 때 늘 역 이름이 남는다
-        if (baseTiles != null) ..._standardLabels(tokens),
+        if (baseTiles != null) ...standardLabels(tokens),
         // 위치 미확인 구간은 짧게 사라지는 꼬리만 남긴다 (DESIGN §7.3)
         ..._markers('rail', '', tokens),
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),
