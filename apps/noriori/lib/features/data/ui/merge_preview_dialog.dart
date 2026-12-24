@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
@@ -38,13 +39,17 @@ Future<bool> confirmMerge(BuildContext context, MergeOffer offer) async =>
 /// 살아 있는 기록이 바뀌거나 지워질 때와 되돌리기는 먼저 묻는다. 새로 들어오거나 되살아나는 것뿐이면
 /// 묻지 않고 합친다. 결과에는 건수를 적고, 되돌릴 스냅샷이 있으면 「되돌리기」를 단다.
 /// 병합했으면 true다. [lead]는 결과 앞에 붙일 말이다(살린 기록 n건).
-Future<bool> mergeWithPreview(BuildContext context, WidgetRef ref, MergeOffer offer, {String? lead}) async {
+///
+/// 「되돌리기」는 부른 화면이 닫힌 뒤에도 듣는다(알림은 화면을 넘어가도 남는다). 되돌리고 나면 [onReverted]를 부른다.
+Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String? lead, VoidCallback? onReverted}) async {
   final messenger = ScaffoldMessenger.of(context);
+  final root = Navigator.of(context, rootNavigator: true);
+  final backup = _backupOf(context);
   final t = context.t;
   if (offer.asksFirst && !await confirmMerge(context, offer)) return false;
   final RestoreOutcome outcome;
   try {
-    outcome = await ref.read(backupControllerProvider.notifier).commit(offer);
+    outcome = await backup.commit(offer);
   } on Object catch (error) {
     logFailure('병합 실패', error); // 한 트랜잭션이라 기록은 그대로다
     showNotice(messenger, t.data.refused);
@@ -73,8 +78,8 @@ Future<bool> mergeWithPreview(BuildContext context, WidgetRef ref, MergeOffer of
             ? null
             : SnackBarAction(
                 label: t.data.preview.revert,
-                onPressed: () {
-                  if (context.mounted) revertWithPreview(context, ref, snapshot);
+                onPressed: () async {
+                  if (root.mounted && await revertWithPreview(root.context, snapshot, onReverted: onReverted)) onReverted?.call();
                 },
               ),
       );
@@ -82,13 +87,17 @@ Future<bool> mergeWithPreview(BuildContext context, WidgetRef ref, MergeOffer of
   }
 }
 
+/// 화면이 닫힌 뒤에도 부르므로 화면의 ref를 쓰지 않는다.
+BackupController _backupOf(BuildContext context) =>
+    ProviderScope.containerOf(context, listen: false).read(backupControllerProvider.notifier);
+
 /// 스냅샷으로 되돌린다. 되돌리면 달라지는 기록을 먼저 보여 준다.
-Future<bool> revertWithPreview(BuildContext context, WidgetRef ref, SnapshotEntry entry) async {
+Future<bool> revertWithPreview(BuildContext context, SnapshotEntry entry, {VoidCallback? onReverted}) async {
   final messenger = ScaffoldMessenger.of(context);
   final unreadable = context.t.data.fileUnreadable;
   final MergeOffer? offer;
   try {
-    offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
+    offer = await _backupOf(context).offerRevert(entry);
   } on Object catch (error) {
     logFailure('스냅샷 읽기 실패', error);
     showNotice(messenger, unreadable);
@@ -99,7 +108,7 @@ Future<bool> revertWithPreview(BuildContext context, WidgetRef ref, SnapshotEntr
     return false;
   }
   if (!context.mounted) return false;
-  return mergeWithPreview(context, ref, offer);
+  return mergeWithPreview(context, offer, onReverted: onReverted);
 }
 
 /// 달라지는 기록의 확인 창. 맨 위에 건수 넷, 아래에 「바뀜·삭제됨」 기록을 한 줄씩 적는다.
@@ -121,7 +130,7 @@ class MergePreviewDialog extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(offer.revert ? t.revertTitle : t.title),
+          title: AppBarTitle(offer.revert ? t.revertTitle : t.title),
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -261,12 +270,12 @@ class _PreviewTile extends StatelessWidget {
 
 /// 격리 사본에서 읽을 수 있는 기록을 꺼내 병합한다 (docs/research/audit9-2-app-retention-design.md §3.3).
 /// 결과에 살린 기록 수와 끝까지 읽지 못한 표를 적는다. 원본 파일은 건드리지 않는다.
-Future<bool> salvageWithPreview(BuildContext context, WidgetRef ref, List<QuarantineCopy> copies) async {
+Future<bool> salvageWithPreview(BuildContext context, List<QuarantineCopy> copies, {VoidCallback? onReverted}) async {
   final messenger = ScaffoldMessenger.of(context);
   final t = context.t.data;
   final ({Salvaged salvaged, MergeOffer offer}) got;
   try {
-    got = await ref.read(backupControllerProvider.notifier).offerSalvage(copies);
+    got = await _backupOf(context).offerSalvage(copies);
   } on Object catch (error) {
     logFailure('살리기 실패', error);
     showNotice(messenger, t.salvageNone);
@@ -282,7 +291,7 @@ Future<bool> salvageWithPreview(BuildContext context, WidgetRef ref, List<Quaran
     return false;
   }
   if (!context.mounted) return false;
-  return mergeWithPreview(context, ref, got.offer, lead: [t.salvaged(n: live), ?unreadable].join(' · '));
+  return mergeWithPreview(context, got.offer, lead: [t.salvaged(n: live), ?unreadable].join(' · '), onReverted: onReverted);
 }
 
 /// 되돌릴 수 없는 삭제의 확인. [name]은 지울 것(시각)이다.

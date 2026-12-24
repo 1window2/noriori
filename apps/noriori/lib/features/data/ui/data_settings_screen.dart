@@ -9,6 +9,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
 import '../controller/export_controller.dart';
 import 'deleted_screen.dart';
+import 'folder_tile.dart';
 import 'format.dart';
 import 'merge_preview_dialog.dart';
 import '../../../app/log.dart';
@@ -25,9 +26,13 @@ class DataSettingsScreen extends ConsumerWidget {
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t.data;
-    final picked = await ref.read(backupControllerProvider.notifier).pick();
-    if (picked != null && picked.insideApp) {
-      showNotice(messenger, t.insideApp);
+    try {
+      final picked = await ref.read(backupControllerProvider.notifier).pick();
+      if (picked != null && picked.insideApp) showNotice(messenger, t.insideApp);
+    } on Object catch (error) {
+      // 기기가 고른 폴더의 권한을 내주지 않았다
+      logFailure('백업 폴더 고르기 실패', error);
+      showNotice(messenger, t.notice.folderLost);
     }
   }
 
@@ -98,12 +103,7 @@ class DataSettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         children: [
-          ListTile(
-            title: Text(t.folder),
-            subtitle: NoticeText(t.folderHint),
-            trailing: Text(folder == null ? t.folderNone : folder.name),
-            onTap: () => _pick(context, ref),
-          ),
+          BackupFolderTile(folder: folder, subtitle: NoticeText(t.folderHint), onTap: () => _pick(context, ref)),
           ListTile(
             title: Text(t.lastBackup),
             subtitle: state.failed ? NoticeText(t.lastFailed) : null,
@@ -235,7 +235,7 @@ class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
               title: name,
               subtitle: copy.files.map((f) => f.uri.pathSegments.last).join(', '),
               actions: [
-                (t.salvageShort, _busy ? null : () => _work(() => salvageWithPreview(context, ref, [copy]))),
+                (t.salvageShort, _busy ? null : () => _work(() => salvageWithPreview(context, [copy]))),
                 (t.exportShort, _busy || !writable ? null : () => _export(copy)),
                 (t.delete, _busy ? null : () => _delete(copy, name)),
               ],

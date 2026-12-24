@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,7 +97,18 @@ MergeOffer _offer({bool revert = false, MergePreview? preview, List<PreviewRow>?
 
 /// 폴더와 세션 없이 화면만 본다. 부른 것을 적어 둔다.
 final class _FakeBackup extends BackupController {
-  _FakeBackup({this.offers = const {}, this.entries = const [], this.revert, this.salvaged, this.outcome, this.after});
+  _FakeBackup({this.offers = const {}, this.entries = const [], this.revert, this.salvaged, this.outcome, this.after, this.folder = '백업', this.deviceFails = false});
+
+  final String folder;
+
+  /// 기기가 폴더 고르기와 파일 쓰기를 거절한다
+  final bool deviceFails;
+
+  @override
+  Future<FolderPick?> pick() async => deviceFails ? throw PlatformException(code: 'bookmark') : null;
+
+  @override
+  Future<int> exportQuarantined() async => deviceFails ? throw PlatformException(code: 'write') : 0;
 
   /// 「지금 백업」을 누른 뒤의 상태
   final BackupState? after;
@@ -113,7 +125,7 @@ final class _FakeBackup extends BackupController {
   final salvagedFrom = <String>[];
 
   @override
-  BackupState build() => const BackupState(folder: FolderStatus(name: '백업', granted: true));
+  BackupState build() => BackupState(folder: FolderStatus(name: folder, granted: true));
 
   @override
   Future<void> run() async => state = after ?? state;
@@ -344,6 +356,104 @@ void main() {
       expect(fake.committed.last.revert, isTrue);
       expect(find.text('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('결과 알림의 되돌리기: 복원 화면을 닫은 뒤에도 묻고 되돌린다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final p = t.data.preview;
+      final fake = _FakeBackup(
+        offers: {'plain.json': _offer(preview: const MergePreview(added: 5), rows: const [])},
+        revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
+      );
+      await _pump(
+        tester,
+        locale,
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const RestoreScreen())),
+              child: const Text('열기'),
+            ),
+          ),
+        ),
+        [backupControllerProvider.overrideWith(() => fake)],
+      );
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text(t.data.fileRows(n: 7)));
+      Navigator.of(tester.element(find.byType(RestoreScreen))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(RestoreScreen), findsNothing);
+      await tester.tap(find.widgetWithText(SnackBarAction, p.revert));
+      await tester.pumpAndSettle();
+      expect(find.text(p.revertTitle), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, p.revert));
+      await tester.pumpAndSettle();
+      expect(fake.committed.last.revert, isTrue);
+      expect(find.text('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('결과 알림에서 되돌리면 복원 화면의 병합 전 기록 목록도 새로 읽는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final p = t.data.preview;
+      final fake = _FakeBackup(
+        offers: {'plain.json': _offer(preview: const MergePreview(added: 5), rows: const [])},
+        revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
+      );
+      await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
+      await _tap(tester, find.text(t.data.fileRows(n: 7)));
+      // 되돌리기 직전의 기록도 병합 전 기록으로 남는다
+      fake.entries = [_entry(_at, rows: 31)];
+      await tester.tap(find.widgetWithText(SnackBarAction, p.revert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, p.revert));
+      await tester.pumpAndSettle();
+      expect(find.text(t.data.fileRows(n: 31), skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('긴 백업 폴더 이름도 넘치지 않고 제목이 보인다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      for (final screen in [const DataSettingsScreen(), const RestoreScreen()]) {
+        await _pump(tester, locale, screen, [
+          backupControllerProvider.overrideWith(() => _FakeBackup(folder: 'Documents/Train rides backup 2026 noriori')),
+          osBackupLargeProvider.overrideWith((ref) async => false),
+          closedCopiesProvider.overrideWithValue(const []),
+          importedFilesProvider.overrideWith((ref) async => const {}),
+        ]);
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.text(t.data.folder)).width, greaterThan(60));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('기기가 폴더 고르기를 거절하면 두 화면 모두 다시 고르라고 알린다. 내보내기 실패는 내보내기 실패다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      for (final screen in [const DataSettingsScreen(), RestoreScreen(onFinish: () {})]) {
+        await _pump(tester, locale, screen, [
+          backupControllerProvider.overrideWith(() => _FakeBackup(deviceFails: true)),
+          osBackupLargeProvider.overrideWith((ref) async => false),
+          closedCopiesProvider.overrideWithValue(const []),
+          importedFilesProvider.overrideWith((ref) async => const {}),
+        ]);
+        await _tap(tester, find.text(t.data.folder));
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.data.notice.folderLost), findsOneWidget);
+        if (screen is RestoreScreen) {
+          await _tap(tester, find.text(t.data.exportQuarantined));
+          expect(find.text(t.data.exportFailed), findsOneWidget);
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('확인 창의 제목은 잘리지 않는다 ($code)', (tester) async {
+      final p = locale.buildSync().data.preview;
+      for (final revert in [false, true]) {
+        await _pump(tester, locale, MergePreviewDialog(offer: _offer(revert: revert)), const []);
+        final title = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(revert ? p.revertTitle : p.title), matching: find.byType(RichText)));
+        expect(title.didExceedMaxLines, isFalse);
+      }
     });
 
     testWidgets('처음 보는 기기의 파일: 미리보기 창과 결과에 한 줄로 알린다 ($code)', (tester) async {
