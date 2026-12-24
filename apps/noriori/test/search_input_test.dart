@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -44,6 +47,37 @@ void main() {
     final config = args[1] as Map;
     expect(config['enableSuggestions'], isTrue);
     expect((config['inputType'] as Map)['name'], isNot('TextInputType.visiblePassword'));
+  });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('글을 쳐도 안내 글과 같은 높이에 있다 (지우기 단추가 생겨도 위로 튀지 않는다)', (tester) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [lineSearchProvider.overrideWith((ref, text) async => const [])],
+        child: TranslationProvider(child: MaterialApp(theme: appTheme(Brightness.light), home: const LineSearchScreen())),
+      ));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      final hint = tester.getCenter(find.text(field.decoration!.hintText!)).dy;
+      await tester.enterText(find.byType(TextField), '西堀端');
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.close), findsOneWidget);
+      expect(tester.getCenter(find.byType(EditableText)).dy, closeTo(hint, 0.6));
+    }, variant: TargetPlatformVariant({platform}));
+  }
+
+  test('지우기 단추가 생겼다 사라지는 테 없는 입력란은 모두 글을 가운데에 둔다', () {
+    var found = 0;
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final source = file.readAsStringSync();
+      for (final match in RegExp(r'TextField\(').allMatches(source)) {
+        final end = source.indexOf('onChanged:', match.end);
+        final body = source.substring(match.start, end < 0 ? source.length : end);
+        if (!body.contains('InputBorder.none') || !body.contains('suffixIcon:')) continue;
+        found++;
+        expect(body, contains('textAlignVertical: TextAlignVertical.center'), reason: file.path);
+      }
+    }
+    expect(found, greaterThanOrEqualTo(2));
   });
 
   testWidgets('가나를 조합해 한자로 바꿔도 글자가 남고 검색된다', (tester) async {
