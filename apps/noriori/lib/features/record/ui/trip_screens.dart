@@ -49,6 +49,8 @@ class _NameDialogState extends State<_NameDialog> {
   Widget build(BuildContext context) {
     final t = context.t.trip;
     return AlertDialog(
+      // 낮은 화면에 자판까지 올라오면 제목과 입력 칸이 밀린다. 단추는 늘 보인다
+      scrollable: true,
       title: Text(t.nameTitle),
       content: TextField(
         controller: _field,

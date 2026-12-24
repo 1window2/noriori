@@ -15,10 +15,10 @@ import 'whole_words.dart';
 void main() {
   setUpAll(loadAppFont);
 
-  Future<void> pump(WidgetTester tester, Widget home, {AppLocale locale = AppLocale.ko, double width = 390, double scale = 1}) async {
+  Future<void> pump(WidgetTester tester, Widget home, {AppLocale locale = AppLocale.ko, double width = 390, double height = 900, double scale = 1}) async {
     LocaleSettings.setLocaleSync(locale);
     addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
-    tester.view.physicalSize = Size(width, 900);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(TranslationProvider(
@@ -33,9 +33,9 @@ void main() {
     ));
   }
 
-  Future<void> open(WidgetTester tester, void Function(BuildContext context) show, {required AppLocale locale, double width = 390, double scale = 1}) async {
+  Future<void> open(WidgetTester tester, void Function(BuildContext context) show, {required AppLocale locale, double width = 390, double height = 900, double scale = 1}) async {
     await pump(tester, Builder(builder: (context) => TextButton(onPressed: () => show(context), child: const Text('open'))),
-        locale: locale, width: width, scale: scale);
+        locale: locale, width: width, height: height, scale: scale);
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
   }
@@ -99,6 +99,13 @@ void main() {
       await tester.pump();
       expect(on(), isTrue);
       expectOneRow(tester, [find.widgetWithText(TextButton, t.session.cancel), save]);
+    });
+
+    testWidgets('낮은 화면에서 자판이 올라와도 여정 이름 팝업이 넘치지 않고 저장이 보인다 (${locale.languageCode})', (tester) async {
+      tester.view.viewInsets = const FakeViewPadding(bottom: 216);
+      await open(tester, askTripName, locale: locale, width: 320, height: 390, scale: maxTextScale);
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(FilledButton, t.trip.save).hitTestable(), findsOneWidget);
     });
   }
 
