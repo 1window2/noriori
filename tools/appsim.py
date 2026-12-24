@@ -303,9 +303,8 @@ class App:
             self._one_way[(r["route_id"], r["edge_id"])].append(dict(r))
             self._one_way_routes.add(r["route_id"])
         self._stop_direction = collections.defaultdict(list)
-        if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='stop_direction'").fetchone():
-            for r in self.db.execute("SELECT * FROM stop_direction"):
-                self._stop_direction[(r["route_id"], r["node_id"])].append(dict(r))
+        for r in self.db.execute("SELECT * FROM stop_direction"):
+            self._stop_direction[(r["route_id"], r["node_id"])].append(dict(r))
         self.public = {r[0] for r in self.db.execute("SELECT id FROM node_public")}
         self.node_kind = {r[0]: r[1] for r in self.db.execute("SELECT id,kind FROM node")}
         self.units = {}
@@ -565,7 +564,6 @@ class App:
             else:
                 state, sel = "no_edge", False
             # 승하차 불가 끝 노드: 서지 않는 노드거나 그날 서지 않는 계통 끝 역. 그날 지나는 칸이 있으면 고를 수 있다 (앱 SelectorBuilder와 같다, junction-nodes-rule)
-            ends = (self._picks[route_id][0]["seq"], self._picks[route_id][-1]["seq"]) if self._picks[route_id] else ()
             stops_on = (st in ("yes", "maybe") and not self.in_stop_gap(d, s)) if d is not None else (s["valid_to"] == "ongoing")
             # 날짜 모름: 닿는 칸 가운데 수명이 끝나지 않고 운휴가 아닌 행이 있는가 (앱 selector _ridable. 전에는 기준일의 edge_usable이라 비시즌·소속까지 봤다, 9회차 R4A-03)
             ridable = any(x in ("ok", "maybe") for x in line_states) if d is not None else any(
@@ -978,9 +976,7 @@ class App:
 
     # ------------ 운행 계통 -------------
     def service_parts(self, service_id, d=None):
-        """그날 판의 부분. 앱처럼 그날이 확실한 판이 먼저, 없으면 날짜와 겹치는 판 중 마지막, 날짜 모름이면 마지막 판이다. 판 표가 없는 옛 판은 부분 전부다."""
-        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name='service_edition'").fetchone():
-            return self.db.execute("SELECT * FROM service_part WHERE service_id=? ORDER BY seq", (service_id,)).fetchall()
+        """그날 판의 부분. 앱처럼 그날이 확실한 판이 먼저, 없으면 날짜와 겹치는 판 중 마지막, 날짜 모름이면 마지막 판이다."""
         eds = self.db.execute("SELECT * FROM service_edition WHERE service_id=? ORDER BY edition", (service_id,)).fetchall()
         pick = eds[-1]["edition"] if eds else 0
         if d is not None:
@@ -1126,31 +1122,6 @@ class App:
             return dict(x, demoted=date is not None and d is None)
         return dict(self.expand_cross(a, b, None, routes), demoted=True)
 
-    def expand_any(self, route_id, a, b, date=None):
-        """선택기에서 고른 두 역을 펼친다. 확장 행(extend_to)은 없앴으므로(§2.7, 2026-11-19) 지금은 늘 그 계통의 expand다.
-        아래 갈래는 옛 확장 행의 흔적이고 ext가 비어 타지 않는다."""
-        ext = set([])
-        if a not in ext and b not in ext:
-            return self.expand(route_id, a, b, date)
-        here = {n for _, _, x, y in self.route_edges(route_id) for n in (x, y)}
-        parents = []
-        for n in {a, b} & ext:
-            for rid, st in self._stops.items():
-                if rid != route_id and any(s["node_id"] == n for s in st) and here & {s["node_id"] for s in st}:
-                    parents.append(rid)
-        if parents:
-            x = self.expand_cross(a, b, date, [route_id] + parents)
-            if x["status"] == "ok":
-                return x
-        # 부모 계통이 숨은 끝을 지나지 않는 연결선: 연장 역까지는 거리 없이 계통 안의 구간만 펼친다 (§2.7)
-        stops = self._stops[route_id]
-        pick = {s["node_id"]: s["seq"] for s in self._picks[route_id]}
-        def anchor(n):
-            if n not in ext or any(s["node_id"] == n for s in stops):
-                return n
-            return stops[0]["node_id"] if pick[n] < stops[0]["seq"] else stops[-1]["node_id"]
-        return self.expand(route_id, anchor(a), anchor(b), date)
-
     # ------------ 3. 완주 계산 -------------
     def unit_of(self, line_id, edge, carryover):
         """기록한 (노선, edge) → 단위 키. 승계 끔의 '탑승일 단위'는 line_id가 이미 탑승일 기준."""
@@ -1231,7 +1202,7 @@ class App:
             if c != carryover or u["class"] != cls:
                 continue
             f_lo = edtf_range(u["valid_from"])[0]
-            t_lo, t_hi = edtf_range(u["valid_to"])
+            t_hi = edtf_range(u["valid_to"])[1]
             if basis == "alltime":
                 out[k] = u
             elif basis == "current":
@@ -1304,7 +1275,7 @@ class App:
             if row["state"] not in ("before_open", "closed"):
                 continue
             for e in adj[row["node"]]:
-                attr, st = self.attr_on(e, line, d)
+                attr, _ = self.attr_on(e, line, d)
                 if attr is None or attr["line_id"] == line:
                     continue
                 for rid in self.line_routes[attr["line_id"]]:
@@ -1328,9 +1299,8 @@ class App:
 
 # ============================================================ 시나리오 ====
 class Report:
-    def __init__(self, only=None):
+    def __init__(self):
         self.rows = []
-        self.only = only
 
     def add(self, sid, title, expected, actual, ok, note=""):
         verdict = "NOTE" if ok is None else ("PASS" if ok else "FAIL")
@@ -1838,7 +1808,6 @@ def scenarios(A, R):
         t = A.db.execute("SELECT km,unit_count FROM denominator WHERE scope='all' AND basis=? AND carryover=?", (b, c)).fetchone()
         u = A.denom_units(b, c)
         R.add(f"K-{b}-{c}", f"{b}/{c} 분모 표 = denominator_unit 합", f"{t[0]}km {t[1]}단위", f"{round(sum(v['km'] for v in u.values()), 1)}km {len(u)}단위", approx(round(sum(v["km"] for v in u.values()), 1), t[0]) and len(u) == t[1])
-    rows = A.db.execute("SELECT carryover,basis,count(*) FROM denominator WHERE scope='all' GROUP BY 1").fetchall()
     c = A.db.execute("SELECT count(*) FROM denominator WHERE carryover='off' AND basis<>'alltime'").fetchone()[0]
     R.add("K-off", "승계 끔의 현행·연도 분모 행 (§2.8 E 두 방식 미리 계산)", "denominator에 off 행 존재", f"off 행은 alltime 1개뿐, 현행·연도 off 행 {c}개", None, "denominator_unit에서 합산하면 됨. 우회 가능")
     y70 = [k for k, v in A.denom_units("1970", "on").items() if edtf_range(v["valid_from"])[0] is None]
@@ -2029,7 +1998,7 @@ def sweep(A, R):
         p, q = rnd.sample(rows, 2)
         if p["node"] == q["node"]:
             continue
-        x = A.expand_any(rid, p["node"], q["node"], d)
+        x = A.expand(rid, p["node"], q["node"], d)
         stat[x["status"] + (":" + x.get("reason", "") if x.get("reason") else "")] += 1
         if x["status"] == "ok" and d is not None and not A.routes[rid]["closed"]:
             if p["km_on_date"] is not None and q["km_on_date"] is not None and abs(abs(p["km_on_date"] - q["km_on_date"]) - x["km"]) > 0.11:
@@ -2044,12 +2013,11 @@ def sweep(A, R):
     # S5 운행 계통
     # 판마다 부분이 이어지고 각 부분이 날짜 없이 펼쳐지는가. 그날의 운휴(肥薩線 등)는 정의의 끊김이 아니다
     res = {}
-    has_ed = A.db.execute("SELECT 1 FROM sqlite_master WHERE name='service_edition'").fetchone()
     for (sid,) in A.db.execute("SELECT id FROM service").fetchall():
-        rows = A.db.execute("SELECT * FROM service_part WHERE service_id=? ORDER BY " + ("edition, seq" if has_ed else "seq"), (sid,)).fetchall()
+        rows = A.db.execute("SELECT * FROM service_part WHERE service_id=? ORDER BY edition, seq", (sid,)).fetchall()
         gaps, prev = [], None
         for p in rows:
-            ed = p["edition"] if has_ed else 0
+            ed = p["edition"]
             # 같은 역 묶음(group)의 다른 노드나 선로 연결로 넘어가도 이어진다 (compile _sv_grp·_sv_linked와 같음, 長崎 住吉·伊予鉄 6号線)
             if prev is not None and prev[0] == ed and not A.part_joined(prev[1], p):
                 gaps.append((ed, prev[1]["to_node"], p["from_node"]))
@@ -2155,10 +2123,6 @@ def sweep(A, R):
             continue
         st = A._stops[r["route_id"]]
         seqs = [s["seq"] for s in st]
-        # 계통 끝 너머 확장 행에 단 끝 이어짐(吾妻橋線 本所吾妻橋, 9회차 L)은 계통 끝 바깥이라 끝 이음이다
-        if not any(s["seq"] == r["seq"] for s in st) and any(s["seq"] == r["seq"] and 0 for s in A._picks[r["route_id"]]):
-            ends += 1
-            continue
         node = next(s["node_id"] for s in st if s["seq"] == r["seq"])
         ln = A.routes[r["route_id"]]["line_id"]
         gone = [e for _, e, x, y in A.route_edges(r["route_id"]) if node in (x, y) and A.attr_on(e, ln, T, follow_lineage=False)[0] is None]

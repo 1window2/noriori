@@ -37,7 +37,6 @@ class Table:
         self.names=[c.name for c in self.cols]
         for k in self.pk+tuple(x for ix in self.index for x in ix.split(',')):
             if k not in self.names:raise SystemExit(f'schema: 키·색인의 열이 선언에 없습니다 {name} {k}')
-    def col(self,n):return next(c for c in self.cols if c.name==n)
     def pack_cols(self):
         """팩에 복사하는 열. master 팩은 앱이 읽는 열만 넣는다. 키·색인 열은 읽지 않아도 남긴다. names.sqlite는 통째로 가므로 모든 열이다"""
         keep=set(self.pk)|{x for ix in self.index for x in ix.split(',')}

@@ -1130,7 +1130,7 @@ for eid in sorted(GSI_PATCH):
 # 보정 행 선형은 컴파일이 그대로 얹으므로 옮기지 않고 그 끝을 모을 자리로 삼는다. OSM·N05 보정 행은 쓰지 않는다(ODbL·계열 분리).
 # 土合(上越線 상하행선이 따로 놓인 구간)·アプトいちしろ(アプト式 구간 시작)도 노선 하나를 선 하나로 그리는 지도라 칸 끝(역)에서 잇는다. 두 칸이 서로 다른 선로를 따라가 끝이 벌어진 것이다
 import lib as _lib
-_PE={e_['id']:e_ for e_ in load('edges',gen=True)}
+_PE={e_['id']:e_ for e_ in load('edges')}
 _ANC={}
 for x_ in _lib._rows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
     e_=x_.get('edge')

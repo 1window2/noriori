@@ -276,8 +276,7 @@ for p in parts:
         # 같은 이름 부품이 여럿이면(東北本線) 앞뒤 역이 있는 부품 하나에만 넣는다
         if x.get('hold'):continue   # 넣기 전에 판정이 더 필요한 행(사유는 행에)
         if x.get('old'):
-            # hold: 넣기 전에 판정이 더 필요한 행(사유는 행에)
-            if not x.get('hold') and not x.get('_done') and old_site(p,x):x['_done']=True;placed_old+=1
+            if not x.get('_done') and old_site(p,x):x['_done']=True;placed_old+=1
             continue
         nm=znorm(x['name'])
         # 이미 그 부품에 있는 역도 「쓰인 행」이다(원본 표나 다른 보정이 먼저 넣음)
@@ -468,7 +467,6 @@ for p in parts:
 def sectionish(p):
     return p.paren is None or re.search(r'[-～~]',p.paren) is not None
 # ---- 승계(국철·JR 폐선 → 타사 현행 노선)
-HAND_NO_TRANSFER=set()   # (폐선 부품 id, 현행 부품 id) 오판 제외
 trans=[]
 cur_pr=[p for p in parts if p.g=='pr' or (p.g=='tm' and p.c!='9')]
 # 손 표 FORCE_PAIR의 앞 노선이 N05·폐선 표의 옛 노선 부품(g old)이면 그 짝만 승계로 본다. 사업자별로 나뉜 공용 선로(2회차 종합 U03)를
@@ -481,7 +479,6 @@ for p in parts:
     names=[o.mnm for o in p.st if not getattr(o,'old',False)]
     S=set(names)
     for q in cur_pr:
-        if (p.id,q.id) in HAND_NO_TRANSFER:continue
         # 옛 노선 부품은 손 표 짝만(이름 겹침 규칙으로 다른 노선을 잡지 않게)
         if old_ and (p.name,q.name) not in FORCE_PAIR:continue
         T={o.mnm for o in q.st}
@@ -492,7 +489,6 @@ for p in parts:
             mono=all(a<b for a,b in zip(ix,ix[1:])) or all(a>b for a,b in zip(ix,ix[1:]))
             if mono:trans.append((p,q,sh))
 print('승계 후보',len(trans))
-shared_keys=collections.defaultdict(set)   # q.id -> 공유 구간 노드 쌍
 def ghost(o,km):
     c=P();c.__dict__.update(o.__dict__);c.km=dround(km);c.ghost=True;c.closed=False;return c
 SUCC=set()
@@ -508,7 +504,6 @@ for p,q,sh in trans:
     SUCC.add(q.id)
     for n in sh:union(pm[n].key,qm[n].key)
     fw=q.st.index(qm[sh[0]])<q.st.index(qm[sh[-1]])
-    newp=[];newq=[]
     i0=p.st.index(pm[sh[0]]);i1=p.st.index(pm[sh[-1]])
     head=p.st[:i0];tail=p.st[i1+1:]
     M=[(pm[sh[0]],qm[sh[0]])]
@@ -721,7 +716,7 @@ kana_line={}
 for l in SL:
     if l['name_kana'] not in('','NULL'):
         kana_line.setdefault(znorm(conn.clean(l['name'])),l['name_kana'])
-linesout={};lid={};hub_line={};LSRC={}
+linesout={};lid={};LSRC={}
 TRAMCO=set(HT['TRAMCO'])
 TRAMLN={tuple(x) for x in HT['TRAMLN']}
 TRAMCO_CLOSED=set(HT['TRAMCO_CLOSED'])
@@ -1150,7 +1145,6 @@ _f=os.path.join(CAND,'wiki_years.json')
 if os.path.exists(_f):
     for k,v in json.load(open(_f,encoding='utf-8')).items():
         if v[1]:WY[k]=v[1]+'-XX-XX'
-events=collections.defaultdict(list)
 JR_DAY='1987-04-01'
 # SAME_NODE로 합친 역은 계통에 한 이름만 남는다. 다른 표의 구간 행이 다른 이름(島原外港)을 써도 찾게 한다
 SAME_ALIAS={}
@@ -1259,7 +1253,6 @@ for lk,ps,ch in line_rel:
                 pos=[i for i,(s,q) in enumerate(c.seq) if q is part]
                 for i in pos:
                     if i>0:pop[i-1]=co
-                if pos and pos[0]==0 and False:pass
                 for a,b,d in spans(c,part,part.open):
                     for i in range(a,b):opened[i]=d;opened_s[i]='hand' if d in part.hand_open else part.s['open']
                 for a,b,d in spans(c,part,part.close):
@@ -1609,13 +1602,13 @@ def namekey_ok(k_,nm_,cns_,pt_,kana_,id_=None):
     return any(m['pt'] and pt_ and dist(m['pt'],pt_)<5 and kata2hira(m['kana']).replace(' ','')==kata2hira(kana_).replace(' ','') for m in _NMOWN.get(nm_,[]))
 # 확인 없이 받은 Wikidata 읽기(이 단계에 점이 없는 노드·좌표 없는 항목)는 좌표가 정해진 뒤 다시 본다. 좌표 보정 파일(data/overrides/positions)까지 반영한
 # 이 역 점에서 같은 이름 항목이 모두 5 km 밖이면 다른 곳의 역 읽기를 빌린 것이라 비운다 (손으로 넣은 西鉄 甘木線 高島, 2026-11-18)
-from lib import _FILL as _FILL0,_rows as _rows0
-_k0,_t0,_s0=_FILL0['positions']
-_POS0={x[_k0]:(x['lat'],x['lon']) for x in _rows0(os.path.join(ROOT,'data','overrides','positions')) if source_on(_s0.get(x.get(_t0),x.get(_t0))) and x.get('lat') is not None}
+from lib import _FILL,_rows
+_k,_t,_s=_FILL['positions']
+POSOV={x[_k]:(x['lat'],x['lon']) for x in _rows(os.path.join(ROOT,'data','overrides','positions')) if source_on(_s.get(x.get(_t),x.get(_t))) and x.get('lat') is not None}
 WDU_DROP=[]
 for n in nodes.values():
     if not n.get('_wdu'):continue
-    p_=_POS0.get(n['id']) or n['pt']
+    p_=POSOV.get(n['id']) or n['pt']
     near_=[x for x in WD.get(n['_wdu'],[]) if x.get('kana') and x.get('pt')]
     if p_ and near_ and not any(dist(p_,x['pt'])<5 for x in near_):WDU_DROP.append((n['id'],n['name'],n['kana']));n['kana']=None
     # 좌표 없는 Wikidata 항목의 읽기는 어느 역 것인지 모른다. 같은 이름 다른 노드가 5 km 밖에 있으면 그 역 항목일 수 있어 쓰지 않는다 (13회차 2026-11-19)
@@ -1746,7 +1739,6 @@ for n in nodes.values():
             add('node',n['id'],'en',''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='rule',line=lid[lk_],_lab=lab)
 NLN=json.load(open(os.path.join(IMP,'namuwiki','names_lines.json'),encoding='utf-8')) if source_on('namuwiki') else {}
 LINEKO=Traced({tuple(k.split('|')):v for k,v in ovr('lines_ko.json').items()})
-opko={k:v['short_ko'] for k,v in ops.items() if v.get('short_ko')}
 for i,l in linesout.items():
     if l.get('kana'):l['kana']=re.sub('^じぇ[いえ]あーる','',l['kana'])
     add('line',i,'ja',l['name_ja'],kana=l.get('kana'),source=LSRC[i])
@@ -2561,9 +2553,6 @@ def pref_gap(pt,pf):
     return best
 pref_fix=[]
 # 좌표 보정 파일(data/overrides/positions)이 컴파일 때 덮어쓰는 노드는 그 좌표로 본다 (前橋線 前橋駅前은 여기서 熊本 역 좌표였음)
-from lib import _FILL,_rows
-_k,_t,_s=_FILL['positions']
-POSOV={x[_k]:(x['lat'],x['lon']) for x in _rows(os.path.join(ROOT,'data','overrides','positions')) if source_on(_s.get(x.get(_t),x.get(_t))) and x.get('lat') is not None}
 for n in nodes.values():
     p_=POSOV.get(n['id']) or n['pt']
     if not p_:continue

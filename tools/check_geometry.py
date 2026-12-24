@@ -102,7 +102,7 @@ for n in sorted(adj):
             same=edges[e1]['seed_line']==edges[e2]['seed_line']
             bp=isplat(e1,n) and isplat(e2,n)
             if (same and g_>GAP_LINE) or g_>(PLAT if bp else GAP_ANY):F['gap'].append((n,f"{ja.get(n,n)} {name(e1)} / {name(e2)} 간격 {g_:.3f}km"))
-    if n in pos and es and (n in stop or len(es)>=1):
+    if n in pos and es:
         t=min(dline(pos[n],geo[e]['coords']) for e in es)
         if t>(PLAT if any(isplat(e,n) for e in es) else TRACK):F['track'].append((n,f"{ja.get(n,n)} 자기 선로까지 {t:.2f}km"))
 # OSM 선형은 ODbL이라 master.sqlite에 들어가면 안 된다 (설계 §2.11)
@@ -496,14 +496,12 @@ if os.path.exists(_tf[0]):
         if len(tn_)>1:F['station_rep'].append((g_,f"역 묶음 {g_} z14 역 점이 {len(tn_)}개: {', '.join(sorted(tn_))}"))
     # 간접환승 선 끝 (11회차 핫픽스). walk 선(rail.pmtiles·rail-osm.pmtiles)의 두 끝은 그 역의 지도 표식 위에 있어야 한다: 환승역 배치(sh_)면 z14 hubnode 점,
     # 아니면 그 역 묶음의 z14 station 점. 5 m 넘게 떨어지면 실패다(walk_end). OSM 선 위 역 점에 닿는 선이 rail.pmtiles에 있으면 OSM 좌표가 섞인 것이라 실패다(ODbL)
-    _WG=collections.defaultdict(list)
-    for n_,g_ in m.execute('select id,group_id from node_public'):_WG[g_].append(n_)
     def _mark(k_,sc_=''):
         # 폐선 섞인 환승역은 선과 같은 sc의 통합 노드에 닿아야 한다. sc 없는 선(끝난 선)은 폐선을 켠 화면의 통합 노드(sc='a')다. 섞이지 않은 끝은 sc 없는 한 벌이다
         for s_ in ((sc_,'') if sc_ else ('','a')):
             if (k_,s_) in TILE_HUB:return TILE_HUB[(k_,s_)]
         # 숨긴 역 점(sh=1)은 지도에 보이지 않으므로 간접환승 선 끝 표식이 될 수 없다 (14회차 핫픽스: 숨긴 역 점에 닿던 선 44개)
-        for n_ in sorted(_WG.get(k_,())):
+        for n_ in sorted(_GM.get(k_,())):
             if n_ in TILE_ST and n_ not in TILE_STSH:return (tuple(TILE_ST[n_][:2]),TILE_STF[n_])
         return None
     for (a_,b_,fn_,wsc_),es_ in sorted(TILE_WALK.items()):
@@ -552,17 +550,15 @@ if os.path.exists(_tf[0]):
             ns_=_GM.get(_NG.get(ns_),[ns_])
         for n_ in ns_:
             if n_:_DOTN[n_].append((pt_,not cl_ and sc_!='a',sc_!='o'))
-    _EN=dict(m.execute('select id,n from edge'))
     _LIVE=collections.defaultdict(set)   # (노드, 노선) -> 그 노드에 닿는 그 노선 지금 칸
-    _EE={e_:(a_,b_) for e_,a_,b_ in m.execute('select id,from_node,to_node from edge')}
     for e_,l_ in m.execute("select distinct edge_id,line_id from edge_attr where valid_to='ongoing'"):
-        for n_ in set(_EE.get(e_,())):_LIVE[(n_,l_)].add(e_)
+        for n_ in set(_ME.get(e_,())):_LIVE[(n_,l_)].add(e_)
     _SL=sorted({(n_,l_) for n_,l_ in m.execute("select s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id where s.is_stop=1 and s.valid_to='ongoing'")})
     for n_,l_ in _SL:
         es_=sorted(_LIVE.get((n_,l_),()))
         # 그 역에서 끝나는 노선(지금 칸 하나)도 거리는 남긴다(회귀 대조 owndot이 읽음). 실패로 세는 것은 지나가는 노선만이다
         if n_ not in _MP or not es_:continue
-        pcs_=[pc_ for e_ in es_ for pc_ in TPC.get(_EN.get(e_),()) if len(pc_)>1]
+        pcs_=[pc_ for e_ in es_ for pc_ in TPC.get(_MN.get(e_),()) if len(pc_)>1]
         if not pcs_:continue
         best_=[None,None]
         for pt_,off_,on_ in _DOTN.get(n_,()):
@@ -644,7 +640,6 @@ for i,x in enumerate(exc):
 fails=[]
 tot=collections.Counter()
 for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover'):
-    seen=set()
     for t,s in F[c]:
         tot[c]+=1
         if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue

@@ -30,7 +30,6 @@ def short(s):
 with open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8') as f:LK=json.load(f)
 taken={v for m_ in M.values() if isinstance(m_,dict) for v in m_.values()}|set(M['retired'])|{i for v in LK['ids'].values() for i in v}|set(LK['retired'])
 lines={l['id']:l for l in load('lines')}
-ops={o['id']:o for o in load('operators')}
 routes={r['id']:r for r in load('routes')}
 # 노드가 지나는 노선
 nl=collections.defaultdict(set)

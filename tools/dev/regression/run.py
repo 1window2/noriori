@@ -24,7 +24,6 @@ MARK=collections.defaultdict(list)
 for x,l,k,f_,t_ in n.execute('select node_id,line_id,kind,valid_from,valid_to from stop_mark'):MARK[x].append((k,f_,t_))
 # 계통 한정 표식(stop_mark_route)도 같은 표식이다 (尼崎港線 尼崎, 2026-11-14)
 for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_mark_route'):MARK[x].append((k,f_,t_))
-HP={frozenset((a,b)) for a,b in m.execute('select node_a,node_b from hub_pair')}
 WKP={frozenset(r_) for r_ in m.execute('select node_a,node_b from walk_pair')}
 HPP={frozenset((a,b)):(f_,t_) for a,b,f_,t_ in m.execute('select node_a,node_b,valid_from,valid_to from hub_pair')}
 # 다른 역으로 가는 환승 행: 두 역 → [(두 노선, 시작, 끝)]
@@ -72,10 +71,9 @@ for r_ in m.execute('select l.route_id,s.node_id,l.other_line_id,l.other_route_i
 # 옛 확장 행의 역(Y)은 그 사이에 있으면 닿는 것이다. 상대 계통을 적지 않은 이어짐은 그 노선 계통 가운데 두 노드를 함께 둔 계통으로 본다
 RROWS=collections.defaultdict(list)
 for r_,n_ in m.execute('select route_id,node_id from route_stop order by route_id,seq'):RROWS[r_].append(n_)
-RLN={r_:l_ for r_,l_ in m.execute('select id,line_id from route')}
 RFT={r_:(a_,b_) for r_,a_,b_ in m.execute('select id,from_node,to_node from route')}
 _RBYL=collections.defaultdict(list)
-for r_,l_ in RLN.items():_RBYL[l_].append(r_)
+for r_,l_ in RLINE.items():_RBYL[l_].append(r_)
 _SEQ2={(r_,q_):n_ for r_,q_,n_ in m.execute('select route_id,seq,node_id from route_stop')}
 def _ovl(a,b):
     """두 기간(시작, 끝)이 겹치는가 (EDTF 범위는 넓게)"""
@@ -209,10 +207,10 @@ def judge(c):
     # 계통 끝 확장 역: absent면 extend_to에 없어야 한다
     # 옛 확장 목록은 「끝 너머 바로 다음 역」이었다. 새 모델에서 「없어야 함」은 끝 이어짐의 다음 역이 그 역이 아님, 「있어야 함」은 끝 이어짐으로 그 역에 닿음이다(5번 결정 재구성)
     if k=='extend':return (c['node'] not in XNEXT.get(c['route'],set())) if c.get('absent') else (c['node'] in EXT.get(c['route'],set()))
-    if k=='hub':return frozenset((c['a'],c['b'])) in HP
-    if k=='nohub':return frozenset((c['a'],c['b'])) not in HP
+    if k=='hub':return frozenset((c['a'],c['b'])) in HPP
+    if k=='nohub':return frozenset((c['a'],c['b'])) not in HPP
     # 도보환승 쌍이고 환승 쌍이 아님
-    if k=='walkpair':return frozenset((c['a'],c['b'])) in WKP and frozenset((c['a'],c['b'])) not in HP
+    if k=='walkpair':return frozenset((c['a'],c['b'])) in WKP and frozenset((c['a'],c['b'])) not in HPP
     # 환승 쌍의 기간, 그리고 두 역 사이 환승 행이 모두 그 기간 안
     if k=='hubperiod':
         f_=frozenset((c['a'],c['b']));L_=HLK.get(f_,[])
@@ -541,8 +539,8 @@ SVEND={tuple(r_) for r_ in m.execute('select service_id,edition,from_node from s
 # 사례가 가리키는 ID가 이 판에도 옛 ID(id_redirect)에도 없으면 판정이 늘 통과하거나 늘 실패한다. 노드를 나누거나 합칠 때 사례도 옮겼는지 본다.
 # 지운 노드를 보는 absent와 옛 묶음에서 빠진 열람 전용 ID를 적은 normal 사례는 뺀다
 _IDS=set(NODES)|{r[0] for t_ in('line','route','operator','edge','hub','archive_stop','archive_line','service') for r in m.execute(f'select id from {t_}')}
-# id_redirect 표는 아직 컴파일이 내지 않는다(1.0.0 동결 점검표, ARCHITECTURE §7.3). 생기면 옛 ID 사례를 통과시킨다
-_RED={r[0] for r in m.execute('select old_id from id_redirect')} if m.execute("select 1 from sqlite_master where name='id_redirect'").fetchone() else set()
+# 옛 ID(id_redirect)를 가리키는 사례는 통과시킨다
+_RED={r[0] for r in m.execute('select old_id from id_redirect')}
 _IDP=re.compile(r'^(?:n|l|r|o|e|a|s)_[0-9a-z_]+$')
 def _strs(x):
     if isinstance(x,str):yield x

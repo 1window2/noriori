@@ -66,7 +66,6 @@ for v in ST.values():v.sort(key=lambda r:(r['rep'],r['ye']))
 def match(recs):
     """역 ID → DB 노드. 기록의 이름 가운데 하나를 가진 노드 중 1 km 안의 것, 여럿이면 노선 이름이 맞는 것, 그래도 여럿이면 가까운 것"""
     want={norm(r['name']) for r in recs};lines={lname(r['line']) for r in recs}
-    last=recs[-1]['pt']
     cand=[(min(km(pos[n],r['pt']) for r in recs),n) for w in want for n in by_name.get(w,()) if n in pos and n in pub]
     cand=sorted({c for c in cand if c[0]<=1.0})
     if not cand:return None,'none'

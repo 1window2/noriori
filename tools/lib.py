@@ -201,8 +201,8 @@ def _rows(d):
 _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source',{'n05':'n05'})}
 # 시드 동결(ARCHITECTURE §4.2 3단계) 전에는 컴파일이 data/overrides/source_patch/<모듈>의 보정 행(add·replace·drop)을 원본에 얹었다.
 # 동결 때 그 행을 모두 data/source에 흡수했다(더한 행은 모듈의 zz_hand.yaml, 고친 행은 제자리, 근거는 data/source/provenance/hand_rows.json).
-# 이제 data/source가 원본이고 사람이 직접 고친다. gen은 옛 호출과 맞추려 남긴 인자이고 뜻이 없다
-def load(mod,gen=False):
+# 이제 data/source가 원본이고 사람이 직접 고친다.
+def load(mod):
     """모듈 폴더의 모든 .yaml을 항목 목록으로 읽는다. 선형·좌표는 overrides의 보정을 더한다"""
     r=_rows(os.path.join(SRC,mod))
     if mod in _FILL:

@@ -87,7 +87,7 @@ def hist(c):
         t=re.sub(r"'''?",'',clean(l)).strip('* ')
         if HK.search(t):o.append(t[:140])
     return o[:40]
-def fetch(titles,full=True):
+def fetch(titles):
     """titles를 40개씩 전문으로 읽어 D[요청 제목]에 넣는다"""
     titles=[t for t in titles if t not in D]
     for i in range(0,len(titles),40):

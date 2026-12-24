@@ -10,10 +10,10 @@ import conn
 
 # 컴파일 단계 보정 행(data/overrides/source_patch)의 노선·계통·노드·칸을 생성 중에도 얹는다(lib._patch gen). 연결 행은 컴파일이 보정을 얹은
 # 계통 끝을 기준으로 맞아야 한다(京津線 계통 시작 京津三条, 安城支線 등)
-lines={l['id']:l for l in load('lines',gen=True)}
-routes=[r for r in load('routes',gen=True) if r['line'] in lines]
-nodes={n['id']:n for n in load('nodes',gen=True)}
-_src_edges=load('edges',gen=True)
+lines={l['id']:l for l in load('lines')}
+routes=[r for r in load('routes') if r['line'] in lines]
+nodes={n['id']:n for n in load('nodes')}
+_src_edges=load('edges')
 names=load('names')
 # 노드의 대표 이름은 지금 이름(노선·기간 한정 아닌 행)이다. 이름 표의 첫 행을 쓰면 행 순서(직전 빌드 결과)에 따라 옛 이름이 대표가 되어
 # 같은 이름 두 노드(京津線 浜大津·びわ湖浜大津) 맞춤이 빌드마다 뒤집혔다 (5회차 2026-11-23)
@@ -72,7 +72,7 @@ rpath={r['id']:lpath(r['line'],r['from'],r['to'],[v for v in r.get('via') or () 
 # 칸 km는 칸 ID로 읽는다. 노드 쌍으로 읽으면 같은 두 역 사이 옛·새 선로 칸이 먼저 읽힌 칸의 km를 함께 쓴다.
 # 보정 행(source_patch km)도 칸·계통과 같이 생성 중에 얹는다: 보정이 나눈 칸(知立連絡線)의 km가 없으면 계통 km 축이 끊긴다 (10회차 B2-12·G3-12)
 _ekm={};_eid={e['id']:e for e in edges}
-for k_ in load('km',gen=True):
+for k_ in load('km'):
     e_=_eid.get(k_['edge'])
     if e_ and isinstance(k_.get('km'),(int,float)):_ekm.setdefault(e_['id'],k_['km'])
 _rkm={};_rid={r['id']:r for r in routes}
@@ -210,7 +210,7 @@ def noyear_dates(wt,name):
         # 표 행은 있으나 날짜가 없다 → 年表로 넘어간다
         break
     # ② 年表·廃駅 목록의 글머리 행
-    yr=None;mo_=None;found=[];heads_={};head_in=''
+    yr=None;found=[];heads_={};head_in=''
     for ln in wt.split('\n'):
         if not ln.startswith('*'):continue
         c=_nyclean(ln)
@@ -273,7 +273,7 @@ NYH=ovr('archive_fix.json').get('_noyear',{});NYH_USED=set()
 junc=[];arch=[];stat=collections.Counter();seen=set();ARCH_OUT=[];KARI=[];NOYEAR=[]
 # 노선별 노선도 행 위치: 지금 역 행(노드)과 역 꼴 행(이름). gen_extra가 같은 자리 열람 전용 역의 순서(wiki_row)를 정할 때 쓴다(손 행 _add 포함)
 WROWS={}
-years={};kmcheck=[];unmatched=[];archnames=[];ins=[];kmrows={}
+years={};unmatched=[];ins=[];kmrows={}
 STICON=re.compile(r'(BHF|HST|BST)')
 NOT=re.compile(r'専用|貨物|（社）|\(社\)|工場|車両|基地|信号|操車|車庫|機関区|運転所|検車|電留線|留置|発電|鉱|炭|森林|軌道|索道|ロープウェイ')
 ST=re.compile(r'^([^\s／：・（(]+?)(?:臨時乗降場|仮乗降場|仮停車場|仮停留場|臨時駅|駅|停留場|停車場|乗降場)(?:\s*[（(].*?[)）])?(?:\s+(\d{4})?\s*[-–−~～]\s*(\d{4})?)?')
@@ -366,7 +366,7 @@ for lid_,l in lines.items():
     if len(pos)<2:stat['few_pos']+=1;continue
     # 역 행의 연도·km, 없는 옛 역
     prevn=None;mainr=r_by_line[lid_][0]['id'] if r_by_line[lid_] else None
-    posd=dict(pos);km_diff=[]
+    posd=dict(pos)
     # 위키 진행 방향이 본선 계통과 반대인가 (아래 분기 방향에도 쓴다)
     _mr=r_by_line[lid_][0] if r_by_line[lid_] else None
     _fa=[i for i,n in pos if _mr and n==_mr['from']];_fb=[i for i,n in pos if _mr and n==_mr['to']]

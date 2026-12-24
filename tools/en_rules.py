@@ -9,6 +9,7 @@ import json,os,re,unicodedata
 from lib import HT,ROMA,ROOT,kata2hira,romaji
 # 외래어 표는 한국어 표기와 한 표다 (ko.LOANWORDS)
 from ko import LOANWORDS
+import en_segment
 
 def load_fix():
     return json.load(open(os.path.join(ROOT,'data','overrides','en_fix.json'),encoding='utf-8'))
@@ -54,7 +55,7 @@ def norm_official(s):
 
 # 훈독 낱말의 첫 글자. 長音처럼 보여도 앞 글자와 다른 낱말이라 줄이면 안 된다 (丸ノ内, 松浦, 箕面)
 BOTH_READ=('箕面',)
-WORD_START={'内':'うち','浦':'うら','裏':'うら','牛':'うし','魚':'うお','海':'うみ','兎':'うさぎ','畝':'うね','上':'うえ','尾':'お','箕面':'お'}
+WORD_START=dict(en_segment.KNOWN_START,箕面='お')
 # 宇는 う 한 글자라 앞이 う 줄이면 구별되지 않는다 (陸中宇部, 由宇)
 AFTER_O='おこそとのほもよろごぞどぼぽょ'
 # 한 낱말로 읽는 말. 앞 표의 한자가 있어도 장음이다
@@ -90,17 +91,13 @@ def contract(kana,ja=None):
     h=kata2hira(unicodedata.normalize('NFKC',kana))
     # 같은 한자 자리 안이어도 두 음절을 모두 읽는 熟字訓(箕面 みの|お, Minoo)은 위 WORD_START 손 규칙으로 읽는다
     if ja and not any(w in ja for w in ONE_WORD+BOTH_READ):
-        import en_segment
         r=en_segment.contract(h,plainja(ja))
         if r is not None:return r
-    k=mark_words(h,ja)
-    k=re.sub('([おこそとのほもよろごぞどぼぽょ])[うお]',r'\1',k)
-    return re.sub('([うくすつぬふむゆるぐずづぶぷゅ])う',r'\1',k).replace('|','')
+    return en_segment._within(mark_words(h,ja)).replace('|','')
 
 def contract_drops(kana,ja=None):
     """contract(kana, ja)가 지우는 읽기 글자의 자리(kata2hira(NFKC(kana)) 기준). 한국어 장음 판정(ko.conv)이 영어 규칙과 같은 자리만 줄이게 한다:
     장음은 같은 한자 안에서만(横|岡 요코오카, 泉尾|梅 이즈오우메), 熟字訓(ONE_WORD 青梅 오메·神海 코미)과 알려진 읽기 표는 영어와 같음 (10회차 F2 N08, 11회차 묶음 3)"""
-    import en_segment
     h=kata2hira(unicodedata.normalize('NFKC',kana))
     if ja and not any(w in ja for w in ONE_WORD+BOTH_READ):
         r=en_segment.contract_drops(h,plainja(ja))
@@ -111,8 +108,8 @@ def contract_drops(kana,ja=None):
     for c in k:
         pos.append(None if c=='|' else i)
         if c!='|':i+=1
-    k1,p1,g1=en_segment._sub_drops(k,pos,re.compile('([おこそとのほもよろごぞどぼぽょ])[うお]'))
-    _,_,g2=en_segment._sub_drops(k1,p1,re.compile('([うくすつぬふむゆるぐずづぶぷゅ])う'))
+    k1,p1,g1=en_segment._sub_drops(k,pos,en_segment.LONG1)
+    _,_,g2=en_segment._sub_drops(k1,p1,en_segment.LONG2)
     return {x for x in g1|g2 if x is not None}
 
 def hepburn(kana,ja=None):
@@ -350,7 +347,7 @@ def _loan_tail(tj,tk,known):
             if t2:return '-'+se+t2,''
     made=fix_station(tj,tk,'',known) if len(tj)>=2 else None
     return '',made or place(tj,tk,known)
-def katakana(ja,kana,known,text=None):
+def katakana(ja,kana,known):
     """외래어 낱말을 영어로 바꾸고 나머지는 읽기대로 적는다. 이름 속 외래어 덩이마다 낱말 여럿을 함께 옮긴다(レジャーセンター Leisure Center,
     総合グランド宮城野中学校前 Sogo Ground Miyagino-chugakko-mae). 마지막 외래어 뒤 토막은 역 이름 규칙에 맡긴다 (10-2회차 C1: 전에는 가장 긴 낱말 하나만,
     그리고 라벨에 읽기 로마자가 없으면 넘겨 뒤 규칙(-mae)이 읽기 로마자로 덮었다: 古賀ゴルフ場前 Kogagorufujo-mae)"""
@@ -390,7 +387,7 @@ def fix_station(ja,kana,text,known,keep=()):
     if chome(ja,kana,known) and text in keep:return None
     co=company_head(ja,kana,text,known,keep)
     if co:return co
-    return chome(ja,kana,known) or ekimae(ja,kana,known) or ekiguchi(ja,kana,known) or terminal(ja,kana,known) or katakana(ja,kana,known,text) or mae(ja,kana,known) or eki(ja,kana,known)
+    return chome(ja,kana,known) or ekimae(ja,kana,known) or ekiguchi(ja,kana,known) or terminal(ja,kana,known) or katakana(ja,kana,known) or mae(ja,kana,known) or eki(ja,kana,known)
 
 # 회사 이름 머리 역 이름(近畿日本郡山·近畿日本丹波橋). 1946·1966 공식 역 일람이 모두 회사 머리 뒤에 하이픈을 둔다(1946 Kinki-nippon-Kōriyama, 1966 KINKI NIPPON-TOMITA·
 # KINKINIP/PON-KŌRI/YAMA, 12회차 B1 추격: 1966판 근畿日本 12역 쪽 그림 확인). 규칙 이름은 1966 꼴 「Kinkinippon-」+나머지 역 이름 규칙이다. 머리 자체를 다른 역 이름
@@ -565,14 +562,13 @@ def fix_nodes(names):
     # 공식이 없으면 같은 노드의 노선 아닌 행 가운데 일본어·읽기가 같은 공식 행의 영어를 쓴다
     _jrow={(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')):x for x in names if x['entity_type']=='node' and x['lang']=='ja'}
     # 빌려 오는 것은 공식뿐이다. 손 값·위키 로마자(옛 이름 행의 Ugoayukawa)는 규칙 꼴(Ugo-Ayukawa)과 근거 다툼이 있어 옮기지 않는다
-    _rank={'official':0}
     _same={}
     for x in names:
-        if x['entity_type']!='node' or x['lang']!='en' or x.get('line') or x.get('source') not in _rank:continue
+        if x['entity_type']!='node' or x['lang']!='en' or x.get('line') or x.get('source')!='official':continue
         j_=_jrow.get((x['id'],None,x.get('valid_from'),x.get('valid_to')))
         if not j_:continue
         k_=(x['id'],plainja(j_['text']),plainkana(j_.get('kana')))
-        if k_ not in _same or _rank[x['source']]<_rank[_same[k_]['source']]:_same[k_]=x
+        _same.setdefault(k_,x)
     for x in names:
         if x['entity_type']!='node' or x['lang']!='en' or x.get('source')=='official':continue
         if not x.get('line') and not x.get('valid_from'):continue

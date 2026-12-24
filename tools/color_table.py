@@ -6,7 +6,6 @@ from color_rule import Place,Rule,every_stop,FAR
 from lib import lohi
 from service_ends import bare
 START='0000-01-01'
-KINDS=('line','article','single_service','company','none','pinned')
 class Called:
     """노선과 운행 계통의 일본어 이름. rows: (종류, ID, 글, 시작, 끝). 기간 없는 행은 기간 있는 행이 덮지 않는 날의 이름이다.
     종류 official은 회사 이름을 앞에 붙여 보이는 노선(名鉄犬山線)의 정식 이름(犬山線)이고, 날짜와 상관없이 그 노선의 이름이다"""

@@ -142,7 +142,7 @@ def on_date(A):
                 rows=picks(A,rid,d);ok=False
                 for p,q in zip(rows,rows[1:]):
                     if p['node']==q['node']:continue
-                    x=A.expand_any(rid,p['node'],q['node'],appsim.normalize_date(d))
+                    x=A.expand(rid,p['node'],q['node'],appsim.normalize_date(d))
                     if x['status']=='ok' and (l,e) in A.ride_of(x,d)['edges']:ok=True;break
                 if ok:ds.remove(d);break
             else:
@@ -281,10 +281,9 @@ def km_collapse(A):
     """추정 km 역이 이웃 역의 km를 그대로 받으면 0 km 칸이 되고, 좌표 보간도 이웃 좌표를 복사한다 (추정 km 조사 2026-11-09: 若宮·浅間線 등 17역).
     0.05 km 미만 칸과, 같은 계통에서 이웃한 정차역 둘이 같은 km에 서는 일이 없어야 한다. 같은 역 묶음(옛 자리·나눈 노드)은 뺀다"""
     # 나뉜 역(station_split)의 같은 km 점 칸은 0 km가 맞다 (나뉘기 전 그 노선의 한 역 자리, 11회차 S1)
-    _ss=A.db.execute("select 1 from sqlite_master where type='table' and name='station_split'").fetchone()
-    zero=A.db.execute("select k.edge_id,e.from_node,e.to_node from edge_km k join edge e on e.id=k.edge_id where k.km<0.05"+(" and k.edge_id not in (select edge_id from station_split where edge_id is not null)" if _ss else "")).fetchall()
+    zero=A.db.execute("select k.edge_id,e.from_node,e.to_node from edge_km k join edge e on e.id=k.edge_id where k.km<0.05 and k.edge_id not in (select edge_id from station_split where edge_id is not null)").fetchall()
     grp={n:g for n,g in A.db.execute("select id,group_id from node")}
-    moved={frozenset(x) for x in A.db.execute("select old_node,new_node from node_move")}|({frozenset(x) for x in A.db.execute("select node_a,node_b from station_split")} if _ss else set())
+    moved={frozenset(x) for x in A.db.execute("select old_node,new_node from node_move")}|{frozenset(x) for x in A.db.execute("select node_a,node_b from station_split")}
     same=[]
     for rid,st in A._stops.items():
         S=[x for x in st if x['is_stop'] and x['km_cum'] is not None]

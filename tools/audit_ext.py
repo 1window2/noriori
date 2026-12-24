@@ -348,11 +348,10 @@ put('E19 표 구간을 계통에서 못 찾음',nf,40)
 print(counts('E17','E18','E19'),okc)
 # ---- 9. 위키 캐시·N05와 원인별 대조 (2회차 종합 K01·K11·K12·K18·K23·K25·K26·K28·K29·K36, 묶음 B5)
 # data/imports의 로컬 캐시만 읽는다(외부 요청 없음). 위키 노선도 행은 HTML 표 해석기(tools/wparse.py)로 읽는다. 판정 규칙은 여기서 따로 둔다
-import gzip,hashlib,datetime,sys
-sys.path.insert(0,os.path.join(ROOT,'tools'))
+import gzip,hashlib,datetime
 import wparse as wp
-from lib import load,lohi,AS_OF
-ON='ongoing';BASE=FLOOR
+from lib import load,AS_OF
+BASE=FLOOR
 ALLJA=collections.defaultdict(list)   # 노드의 모든 일본어 이름 행(옛·노선 전용 포함)
 for i,x,li,vf,vt in n.execute("select entity_id,text,line_id,valid_from,valid_to from name where entity_type='node' and lang='ja'"):ALLJA[i].append((x,li,vf,vt))
 OLDT=collections.defaultdict(set)
