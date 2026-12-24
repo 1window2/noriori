@@ -481,6 +481,7 @@ class _FormState extends ConsumerState<_Form> {
     ];
     final chosen = await showModalBottomSheet<String>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
       builder: (context) => ServicePickSheet(
         title: t.span(a: legName.from, b: legName.to),

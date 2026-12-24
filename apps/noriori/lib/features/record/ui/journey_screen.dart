@@ -448,6 +448,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     _route.highlight = highlight;
     final picked = await showModalBottomSheet<String>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
       builder: (context) => JourneyChoiceSheet(
         query: query,
@@ -605,6 +606,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     ];
     final chosen = await showModalBottomSheet<String>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
       builder: (context) => ServicePickSheet(
         title: t.span(a: labels[leg].from, b: labels[leg].to),

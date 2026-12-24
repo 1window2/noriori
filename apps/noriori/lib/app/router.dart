@@ -182,6 +182,7 @@ class _Map extends ConsumerWidget {
       if (!context.mounted) return;
       await showModalBottomSheet<void>(
         context: context,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         isScrollControlled: true,
         builder: (context) => StationSheet(node: node, name: nameOr(name, node)),
       );
@@ -195,6 +196,7 @@ class _Map extends ConsumerWidget {
       if (found == null || !context.mounted) return;
       await showModalBottomSheet<void>(
         context: context,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         isScrollControlled: true,
         builder: (context) => MarkerSheet(marker: found),
       );
@@ -227,6 +229,7 @@ class _Map extends ConsumerWidget {
     }
     await showModalBottomSheet<void>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
       builder: (context) => LineSheet(
         lineIds: [for (final line in lines) line.lineId],

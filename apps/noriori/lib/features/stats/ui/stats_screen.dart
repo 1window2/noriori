@@ -38,6 +38,7 @@ class StatsScreen extends StatelessWidget {
     final first = ref.read(floorYearProvider);
     final picked = await showModalBottomSheet<int>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,

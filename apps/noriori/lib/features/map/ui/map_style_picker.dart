@@ -11,6 +11,7 @@ import '../../../i18n/strings.g.dart';
 Future<void> showMapStylePicker(BuildContext context, WidgetRef ref) => showModalBottomSheet<void>(
   context: context,
   backgroundColor: context.tokens.paper,
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
   builder: (sheet) => MapStylePicker(
     selected: ref.read(mapStyleChoiceProvider),
     onSelected: (choice) {
