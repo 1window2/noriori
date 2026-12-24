@@ -6,6 +6,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/date_text.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -98,6 +99,7 @@ class DeletedScreen extends ConsumerWidget {
               );
             },
           ),
+        AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(deletedRecordsProvider)),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

@@ -213,7 +213,11 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           Expanded(
             child: switch (ref.watch(remainingProvider)) {
               AsyncValue(hasValue: true, value: final data?) => ListView(children: _rows(data)),
-              AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(remainingProvider)),
+              AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () {
+                  // 탄 단위를 읽다 실패했으면 그것부터 다시 읽는다
+                  ref.invalidate(unitHitsProvider);
+                  ref.invalidate(remainingProvider);
+                }),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),

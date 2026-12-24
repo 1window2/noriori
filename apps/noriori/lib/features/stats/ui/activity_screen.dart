@@ -9,6 +9,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/pills.dart';
@@ -32,7 +33,17 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final text = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
     final thisYear = int.parse(today.substring(0, 4));
-    final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
+    final loaded = ref.watch(rideDaysProvider);
+    final rides = loaded.value;
+    // 읽는 중이나 실패를 「기록 없음」으로 보이지 않는다
+    if (rides == null) {
+      return Scaffold(
+        appBar: AppBar(title: AppBarTitle(t.activity)),
+        body: loaded.hasError
+            ? LoadError(loaded.error, onRetry: () => ref.invalidate(rideSummariesProvider))
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
     final years = {
       for (final ride in rides)
         if (ride.exact) int.parse(ride.date!.substring(0, 4)),

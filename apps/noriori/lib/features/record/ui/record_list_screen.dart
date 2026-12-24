@@ -207,6 +207,13 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
     Scrollable.ensureVisible(target, alignment: .3, duration: const Duration(milliseconds: 200));
   }
 
+  /// 다시 읽는다. 노선·역 자리는 그 자리의 기록 번호도 따로 읽으므로 함께 다시 읽는다.
+  void _retry() {
+    ref.invalidate(rideListProvider);
+    if (widget.scope.lineId case final lineId?) ref.invalidate(rideIdsForLineProvider(lineId));
+    if (widget.scope.station case final station?) ref.invalidate(rideRolesAtStationProvider(station));
+  }
+
   /// 셸의 「+」 단추가 있는 기록 탭 첫 화면만 마지막 줄 아래를 띄운다.
   double get _bottom => _picked.isNotEmpty ? 16 : (widget.scope == RideScope.home ? fabClearance : 24);
 
@@ -242,7 +249,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
           ),
         ),
       AsyncValue(hasValue: true, value: final found?) => _list(found, picking),
-      AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(rideListProvider)),
+      AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: _retry),
       _ => const Center(child: CircularProgressIndicator()),
     };
     return Column(

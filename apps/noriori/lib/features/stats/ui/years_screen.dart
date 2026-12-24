@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -48,7 +49,17 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
   Widget build(BuildContext context) {
     final t = context.t.years;
     final text = Theme.of(context).textTheme;
-    final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
+    final loaded = ref.watch(rideDaysProvider);
+    final rides = loaded.value;
+    // 읽는 중이나 실패를 「기록 없음」으로 보이지 않는다
+    if (rides == null) {
+      return Scaffold(
+        appBar: AppBar(title: AppBarTitle(t.title)),
+        body: loaded.hasError
+            ? LoadError(loaded.error, onRetry: () => ref.invalidate(rideSummariesProvider))
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
     // 막대나 알약을 누를 때마다 다시 구하지 않는다
     final stats = ref.watch(yearlyStatsProvider);
     final current = stats.isEmpty
