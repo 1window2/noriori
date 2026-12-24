@@ -208,6 +208,19 @@ bool _selected(WidgetTester tester, int i) => tester
 
 FilledButton _saveButton(WidgetTester tester) => tester.widget<FilledButton>(find.byKey(const ValueKey('journey-save')));
 
+/// [tile] 안 사슬의 글 토막마다의 (글, 굵기, 색). 구분자는 뺀다.
+List<(String, FontWeight?, Color?)> _chainSpans(WidgetTester tester, Finder tile) {
+  final out = <(String, FontWeight?, Color?)>[];
+  final chain = find.descendant(of: tile, matching: find.byType(ChainView));
+  for (final rich in tester.widgetList<RichText>(find.descendant(of: chain, matching: find.byType(RichText)))) {
+    rich.text.visitChildren((span) {
+      if (span is TextSpan && span.text != null && span.text!.trim() != '›') out.add((span.text!.trim(), span.style?.fontWeight, span.style?.color));
+      return true;
+    });
+  }
+  return out;
+}
+
 void main() {
   testWidgets('시트는 처음에 접힘(미니 띠): 「펼치기」로 그림이 펼쳐지고, 접힘에서 타일을 누르면 고르고 닫힌다', (tester) async {
     final setup = await _setup();
@@ -614,6 +627,70 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  testWidgets('후보 타일은 모두 같은 꼴이다: 노선은 보통 굵기, 갈아타는 역은 굵게, 색은 글자색 하나. 1번과 같은 구간도 다르지 않다', (tester) async {
+    final setup = await _setup();
+    // 시험 글꼴은 넓어 좁은 폭에서는 이름이 색 눈금으로 줄어든다
+    await _pump(tester, setup, width: 1200);
+    await tester.tap(find.byKey(const ValueKey('journey-route-row')));
+    await tester.pumpAndSettle();
+    final tokens = tester.element(find.byType(ChainView).first).tokens;
+    for (var i = 0; i < 3; i++) {
+      final all = _chainSpans(tester, find.byKey(ValueKey('choice-tile-$i')));
+      final stops = all.where((s) => s.$1 == _names['b']);
+      final lines = all.where((s) => s.$1 != _names['b']);
+      expect(stops, hasLength(1), reason: '$i번 후보');
+      expect(lines, isNotEmpty);
+      expect([for (final s in stops) (s.$2, s.$3)], [(FontWeight.w700, tokens.text)], reason: '$i번 후보의 환승역');
+      expect({for (final s in lines) (s.$2, s.$3)}, {(FontWeight.w400, tokens.text)}, reason: '$i번 후보의 노선');
+    }
+  });
+
+  testWidgets('내리지 않는 경유역은 보통 굵기로 흐리다. 「1번과 같음」 알약은 사슬이 네 줄을 넘을 때만 쓴다', (tester) async {
+    final setup = await _setup();
+    // 여섯 구간 가운데 앞 넷이 1번과 같다
+    final choice = ChoiceView(
+      index: 1,
+      journey: setup.second,
+      calls: const [],
+      labels: const [],
+      marks: const [],
+      segments: [
+        for (var i = 0; i < 6; i++)
+          DisplaySegment(
+            first: i,
+            last: i,
+            name: 'Line $i',
+            mark: LegMark(run: i, source: LegMarkSource.legal, lineId: 'l$i', shownLineId: 'l$i'),
+            meters: 1,
+            hues: const [(meters: 1, color: null)],
+            key: '$i',
+          ),
+      ],
+      stops: [for (var i = 0; i < 5; i++) ChainStop(node: 'n$i', name: 'Stop $i', mark: i == 4 ? StopMark.via : StopMark.alight, via: i == 4)],
+      combined: false,
+      estimated: false,
+      steps: const [],
+    )
+      ..diff = {4, 5}
+      ..same = {0: 4};
+    late BuildContext context;
+    await tester.pumpWidget(TranslationProvider(
+      child: MaterialApp(
+        theme: appTheme(Brightness.light),
+        home: Material(child: Builder(builder: (c) {
+          context = c;
+          return ChainView(choice: choice, form: ChainForm.full);
+        })),
+      ),
+    ));
+    final tokens = context.tokens;
+    final spans = {for (final (text, weight, color) in _chainSpans(tester, find.byType(Material))) text: (weight, color)};
+    expect(spans['Stop 4'], (FontWeight.w400, tokens.textMuted));
+    expect(spans['Stop 0'], (FontWeight.w700, tokens.text));
+    expect(pickChainForm(context, choice, 1000), ChainForm.full);
+    expect(pickChainForm(context, choice, 280), ChainForm.relative);
   });
 
   test('사슬 줄 수: 덩어리 사이에서만 줄을 바꾸고, 줄보다 긴 덩어리는 안에서 바꾼다', () {

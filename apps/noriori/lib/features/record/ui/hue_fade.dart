@@ -63,15 +63,15 @@ List<({double at, Color color})> hueStops(List<HueBand> hues, double length, {do
 }
 
 /// [from]에서 [to]로 가는 띠의 칠. 토막이 하나면 단색이다.
-Paint huePaint(List<HueBand> hues, Offset from, Offset to, {double alpha = 1, double fade = hueFade, double floor = hueFloor}) {
+Paint huePaint(List<HueBand> hues, Offset from, Offset to, {double fade = hueFade, double floor = hueFloor}) {
   final length = (to - from).distance;
-  if (hues.length == 1 || length <= 0) return Paint()..color = hues.first.color.withValues(alpha: alpha);
+  if (hues.length == 1 || length <= 0) return Paint()..color = hues.first.color;
   final stops = hueStops(hues, length, fade: fade, floor: floor);
   return Paint()
     ..shader = ui.Gradient.linear(
       from,
       to,
-      [for (final s in stops) s.color.withValues(alpha: alpha)],
+      [for (final s in stops) s.color],
       [for (final s in stops) (s.at / length).clamp(0.0, 1.0)],
     );
 }

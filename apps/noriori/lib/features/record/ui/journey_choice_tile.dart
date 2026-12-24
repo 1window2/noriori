@@ -16,9 +16,9 @@ import 'walk_text.dart';
 
 // 후보 타일 (docs/research/v1.1.0-candidate-list.md §3): 띠 + km, 「환승역 사슬」 제목, 부제.
 // - 사슬: `▌노선 › ●환승역 › ▌노선`. 말줄임·「n개 더」가 없고, 줄은 덩어리(노선 낱말·역 이름) 사이에서만 바뀐다.
-// - 2번부터: 1번과 같은 구간 묶음(2구간 이상)은 「1번과 같음 · 노선 n」 알약으로 접고, 1번과 다른 구간은 굵기로만 가른다(밑줄 없음,
-//   사용자 지적 2026-12-22).
-// - 4줄을 넘으면 1번 대비, 그래도 넘치고 압축이 2줄 이상 아끼면 노선 이름 대신 색 눈금(「노선 이름 보기」로 그 자리에서 펼침).
+// - 모든 후보의 띠와 글이 같은 꼴이다: 노선은 보통 굵기, 갈아타는 역은 굵게. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).
+// - 4줄을 넘을 때만 줄인다: 2번부터 1번과 같은 구간 묶음(2구간 이상)을 「1번과 같음 · 노선 n」 알약으로 접고, 그래도 넘치고 압축이 2줄
+//   이상 아끼면 노선 이름 대신 색 눈금(「노선 이름 보기」로 그 자리에서 펼침).
 
 /// 사슬의 꼴: 전체 / 1번 대비(같은 묶음 접음) / 압축(노선 이름 대신 색 눈금).
 enum ChainForm { full, relative, compact }
@@ -55,34 +55,25 @@ class _ChainBuilder {
   late final TextTheme text = Theme.of(context).textTheme;
   late final TextScaler scaler = MediaQuery.textScalerOf(context);
   late final Translations t = context.t;
-  late final bool second = choice.index > 0;
   late final bool cjk = Localizations.localeOf(context).languageCode == 'ja';
 
   double _textWidth(String s, TextStyle style) => s.isEmpty ? 0 : textWidth(context, s, style);
 
   TextStyle get _sepStyle => text.bodyMedium!.copyWith(color: tokens.textMuted);
 
-  TextStyle _lineStyle(int k) {
-    final base = text.bodyMedium!.copyWith(color: tokens.text);
-    if (!second) return base;
-    return choice.diff.contains(k) ? base.copyWith(fontWeight: FontWeight.w700) : base.copyWith(color: tokens.textMuted);
-  }
+  TextStyle get _lineStyle => text.bodyMedium!.copyWith(fontWeight: FontWeight.w400, color: tokens.text);
 
-  TextStyle _stopStyle(int k) {
-    final base = text.bodyMedium!.copyWith(fontWeight: FontWeight.w700, color: tokens.text);
-    final stop = choice.stops[k];
-    if (stop.mark == StopMark.via) return base.copyWith(fontWeight: FontWeight.w400, color: tokens.textMuted);
-    // 2번부터: 앞뒤 구간이 모두 1번과 같으면 흐리게, 갈림·합류 역은 그대로
-    if (second && !choice.diff.contains(k) && !choice.diff.contains(k + 1)) return base.copyWith(color: tokens.textMuted);
-    return base;
-  }
+  /// 갈아타는 역은 굵게, 내리지 않는 경유역은 흐리게.
+  TextStyle _stopStyle(ChainStop stop) => stop.mark == StopMark.via
+      ? text.bodyMedium!.copyWith(fontWeight: FontWeight.w400, color: tokens.textMuted)
+      : text.bodyMedium!.copyWith(fontWeight: FontWeight.w700, color: tokens.text);
 
   /// 노선 한 구간: 첫 낱말에 배지(또는 색 칩), 끝 낱말에 뒤 구분자. 일본어는 한 덩어리.
   List<ChainUnit> _line(int k, String tail) {
     final segment = choice.segments[k];
     final name = '${segment.name}${choiceNoteText(context, choice.notes[k])}';
     final words = cjk ? [name] : name.split(' ');
-    final style = _lineStyle(k);
+    final style = _lineStyle;
     final mark = segment.mark;
     final beside = LineMark.gapBeside(context, mark.emblem, 4);
     final markW = LineMark.widthOf(context, code: mark.code, shape: mark.shape, emblem: mark.emblem) + beside;
@@ -127,7 +118,7 @@ class _ChainBuilder {
 
   ChainUnit _stop(int k, String tail) {
     final stop = choice.stops[k];
-    final style = _stopStyle(k);
+    final style = _stopStyle(stop);
     final dot = scaler.scale(11);
     final w = dot + 3 + stopTitleWidth(context, stop.title, style) + _textWidth(tail, _sepStyle);
     return ChainUnit(
@@ -182,7 +173,7 @@ class _ChainBuilder {
       final last = k == n - 1;
       final stop = last || k >= choice.stops.length ? null : choice.stops[k];
       final stay = stop != null && stop.mark == StopMark.stay;
-      final keep = !compact || (second && choice.diff.contains(k)) || choice.notes.containsKey(k);
+      final keep = !compact || (choice.index > 0 && choice.diff.contains(k)) || choice.notes.containsKey(k);
       final tail = last ? '' : (stay ? ' · ' : (compact && !keep ? '' : gap));
       if (keep) {
         // 앞 구분자와 기호 사이. 줄의 첫 덩어리가 되면 필요 없는 자리라 앞 덩어리의 끝에 둔다
@@ -301,13 +292,12 @@ class _StopDotPainter extends CustomPainter {
   bool shouldRepaint(_StopDotPainter old) => old.stop != stop;
 }
 
-/// 후보의 띠 조각(표시 구간 단위, 경계는 처음 값). [emphasis]면 1번과 같은 구간을 흐린다.
-({List<StripPiece> pieces, List<StripCut> cuts}) choiceStrip(BuildContext context, ChoiceView choice, {bool emphasis = false}) {
+/// 후보의 띠 조각(표시 구간 단위, 경계는 처음 값).
+({List<StripPiece> pieces, List<StripCut> cuts}) choiceStrip(BuildContext context, ChoiceView choice) {
   var neutral = 0;
   final pieces = [
-    for (final (k, segment) in choice.segments.indexed)
-      StripPiece(hueBands(segment.hues, routeNeutral(context, segment.hues.any((h) => h.color == null) ? neutral++ : neutral)),
-          strong: !emphasis || choice.diff.contains(k)),
+    for (final segment in choice.segments)
+      StripPiece(hueBands(segment.hues, routeNeutral(context, segment.hues.any((h) => h.color == null) ? neutral++ : neutral))),
   ];
   final cuts = [
     for (final stop in choice.stops)
@@ -365,7 +355,7 @@ class JourneyChoiceTile extends StatelessWidget {
       if (choice.shownTransfers == 0) t.changesNone else t.changes(n: choice.shownTransfers),
       if (choice.throughs > 0) t.throughCount(n: choice.throughs),
     ].join(' · ');
-    final shape = choiceStrip(context, choice, emphasis: second);
+    final shape = choiceStrip(context, choice);
     final names = [
       for (final (k, segment) in choice.segments.indexed) ...[
         '${segment.name}${choiceNoteText(context, choice.notes[k])}',

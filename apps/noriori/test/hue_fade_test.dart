@@ -116,13 +116,12 @@ void main() {
     expect(_count(row, _paper), inInclusiveRange(2, 3));
   });
 
-  testWidgets('흐린 조각도 색이 넘어가고, 여러 토막이 좁은 조각에 들어가도 그려진다', (tester) async {
+  testWidgets('여러 색 토막이 좁은 조각에 들어가도 제 색으로 그려진다', (tester) async {
     final row = await _row(tester, const [
-      StripPiece(_kisei, strong: false),
+      StripPiece(_kisei),
       StripPiece([(weight: 3000000, color: _grey)]),
     ], const [StripCut.alight], width: 60);
     expect(tester.takeException(), isNull);
-    expect(_count(row, _orange), 0);
     expect(_count(row, _grey), greaterThan(30));
   });
 }

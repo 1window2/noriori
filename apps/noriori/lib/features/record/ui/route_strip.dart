@@ -10,20 +10,17 @@ import 'line_mark.dart';
 // 경로 띠 (docs/research/v1.1.0-route-display-design.md §2.2). 후보 타일·상세 머리가 쓴다. 장식이라 누름·읽기가 없다.
 // - 구간 폭은 자기 km 비례(최소 6dp). 내림 = 3dp 틈, 내리지 않음 = 1dp 금(높이 가운데 절반), 도보 = 틈 + 주황 점.
 // - 한 조각 안에서 노선 색이 바뀌면(紀勢本線 가운데 きのくに線) 틈도 금도 없이 색만 넘어간다(hue_fade.dart).
-// - 차이 강조(후보 2번부터)는 1번과 같은 구간을 35%로 흐리게만 한다. 밑줄은 긋지 않는다(사용자 지적 2026-12-22: 밑줄이 가독성을 해침).
+// - 어느 후보든 제 색 그대로다. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).
 
 enum StripCut { alight, through, walk }
 
 final class StripPiece {
-  const StripPiece(this.hues, {this.strong = true});
+  const StripPiece(this.hues);
 
   /// 색 토막(타는 차례, 하나 이상).
   final List<HueBand> hues;
 
   int get meters => hues.fold(0, (sum, hue) => sum + hue.weight);
-
-  /// false면 흐리게(35%).
-  final bool strong;
 }
 
 class RouteStrip extends StatelessWidget {
@@ -69,24 +66,19 @@ class _StripPainter extends CustomPainter {
       starts.add(x);
       final piece = pieces[i];
       final box = Rect.fromLTWH(x, 0, widths[i] + (i + 1 < n && cutAt(i) == StripCut.through ? 0.5 : 0), height);
-      // 35%는 까닭이 기록에 없다
-      final alpha = piece.strong ? 1.0 : 0.35;
-      Paint paint(List<HueBand> hues, double alpha) => huePaint(hues, Offset(x, 0), Offset(x + widths[i], 0), alpha: alpha);
+      Paint paint(List<HueBand> hues) => huePaint(hues, Offset(x, 0), Offset(x + widths[i], 0));
       if (hueEdges(piece.hues, tokens) case final edges?) {
-        // 테두리와 채움이 겹치므로 한 겹으로 그린 뒤 함께 흐린다
         canvas
-          ..saveLayer(box, Paint()..color = Color.fromRGBO(0, 0, 0, alpha))
-          ..drawRect(box, paint(edges, 1))
+          ..drawRect(box, paint(edges))
           ..drawRRect(
               RRect.fromRectAndCorners(box.deflate(hueEdge),
                   topLeft: Radius.circular(i == 0 ? 2 : 0),
                   bottomLeft: Radius.circular(i == 0 ? 2 : 0),
                   topRight: Radius.circular(i == n - 1 ? 2 : 0),
                   bottomRight: Radius.circular(i == n - 1 ? 2 : 0)),
-              paint(piece.hues, 1))
-          ..restore();
+              paint(piece.hues));
       } else {
-        canvas.drawRect(box, paint(piece.hues, alpha));
+        canvas.drawRect(box, paint(piece.hues));
       }
       x += widths[i];
       if (i + 1 < n && cutAt(i) != StripCut.through) x += gap;
