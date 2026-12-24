@@ -41,7 +41,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
       _view = _View.near;
       _failed = null;
     });
-    if (_here != null) return;
+    // 찾는 동안 또 누르면 앞의 것을 기다린다
+    if (_here != null || _locating) return;
     setState(() => _locating = true);
     LocationResult result = const LocationDenied();
     try {

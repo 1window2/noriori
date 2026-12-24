@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,6 +91,23 @@ RemainingData _remaining() {
   );
 }
 
+/// 부를 때마다 답을 기다리게 한다.
+final class _SlowLocation implements LocationSource {
+  final asked = <Completer<LocationResult>>[];
+
+  @override
+  Future<LocationResult> current() {
+    asked.add(Completer());
+    return asked.last.future;
+  }
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+}
+
 List<Override> _remainingOverrides(LocationSource location) => [
       remainingProvider.overrideWith((ref) async => _remaining()),
       nameBookProvider.overrideWithValue(const NameBook(lines: {'m': '엠선', 'n': '엔선'}, routes: {}, operators: {})),
@@ -129,6 +148,21 @@ void main() {
     final visits = VisitsData(total: marks.stepped.length, closed: 0, byPref: const [], boarded: boarded);
     expect((visits.boarded, visits.visitedOnly, visits.total), (2, 1, 3));
     expect(visits.boarded + visits.visitedOnly, visits.total);
+  });
+
+  testWidgets('가까운 곳: 위치를 찾는 동안 또 눌러도 한 번만 묻는다', (tester) async {
+    final location = _SlowLocation();
+    await _pump(tester, AppLocale.ko, const RemainingScreen(), _remainingOverrides(location));
+    final near = find.text(AppLocale.ko.buildSync().remaining.near);
+    await tester.ensureVisible(near);
+    await tester.tap(near);
+    await tester.pump();
+    await tester.tap(near);
+    await tester.pump();
+    expect(location.asked, hasLength(1));
+    location.asked.single.complete(const LocationDenied());
+    await tester.pumpAndSettle();
+    expect(findShown(AppLocale.ko.buildSync().remaining.nearDenied), findsOneWidget);
   });
 
   for (final locale in AppLocale.values) {
