@@ -155,6 +155,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 히트맵이 보이는 배율인가. 범례가 따라간다.
   bool _heatInView = true;
+
+  /// 지도에 히트맵이 남아 있을 수 있는가. 끈 뒤 다 지우고, 새 스타일(앞 필터를 옮겨 싣는다)이면 다시 참이다
   bool _heatPainted = false;
 
   Timer? _refreshTimer;
@@ -191,8 +193,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 타임 슬라이더의 해. 켜지 않았으면 null이다.
   int? _year;
-  int? _shownYear;
-  bool _painting = false;
 
   /// 테마가 바뀌어도 보던 자리를 지키도록 처음 한 번만 맞춘다.
   bool _fitted = false;
@@ -287,12 +287,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         if (ref.read(osmTilesProvider) != null) osmSuffix,
       ];
 
-  /// 저장 한 번이 스트림 여럿을 깨운다. 플랫폼 호출이 몰리지 않게 한 번으로 묶는다.
-  void _refreshMap({bool paint = false}) {
+  /// 지도에 보내는 칠하기·층 갱신은 모두 [_flushMap] 하나를 지난다. 둘이 겹쳐 돌면 뒤에 시작한 것이 [LayerMemo]에서
+  /// 「이미 보낸 값」을 건너뛰어 먼저 끝나고, 앞의 것이 남은 층을 옛 상태로 덮는다(칩을 빠르게 껐다 켤 때).
+  void _askRefresh({required bool paint}) {
     _wantPaint = _wantPaint || paint;
     _refreshing = true;
     _refreshTimer?.cancel();
+  }
+
+  /// 저장 한 번이 스트림 여럿을 깨운다. 플랫폼 호출이 몰리지 않게 한 번으로 묶는다.
+  void _refreshMap({bool paint = false}) {
+    _askRefresh(paint: paint);
     _refreshTimer = Timer(const Duration(milliseconds: 24), () => unawaited(_flushMap()));
+  }
+
+  /// 누름에 바로 답한다. 보내는 중이면 그것이 끝난 뒤 마지막 상태로 한 번 더 돈다(연도를 끌 때 중간 해는 건너뛴다).
+  void _repaintNow() {
+    _askRefresh(paint: true);
+    unawaited(_flushMap());
   }
 
   Future<void> _flushMap() async {
@@ -361,8 +373,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await painter.paint(_tones);
     await _applyLayers();
   }
-
-  void _repaintNow() => unawaited(_send(_repaint));
 
   /// 칠하기 뒤에 언제나 돈다. 저장으로 다시 칠해도 끈 층이 되살아나면 안 된다.
   Future<void> _applyLayers() async {
@@ -540,7 +550,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (ref.read(baseTilesProvider) == null) return;
     // 꺼진 채로 있으면 고칠 것이 없다. 저장마다 필터 네 개를 보내지 않는다
     if (!_heat && !_heatPainted) return;
-    _heatPainted = _heat;
+    _heatPainted = true;
     final levels = List.generate(heatLevels.length, (_) => <int>{});
     if (_heat) {
       for (final MapEntry(key: pref, value: score) in ref.read(prefScoresProvider(const BasisCurrent())).entries) {
@@ -550,12 +560,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     for (final (level, prefs) in levels.indexed) {
       await _setFilter(map, '$heatLayer$level', heatFilter(prefs));
     }
+    _heatPainted = _heat;
   }
 
   void _toggleYear(int thisYear) {
     setState(() => _year = _year == null ? thisYear : null);
-    // 껐다 켠 뒤 끄기 전의 해로 옮겨도 다시 칠하게 한다([_slide])
-    _shownYear = _year;
     _repaintNow();
     if (_year != null) _refitJapanAfterLayout();
   }
@@ -580,18 +589,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_send(_fitJapan));
     });
-  }
-
-  /// 끌 때마다 칠하면 밀린다. 그리는 중이면 마지막 해만 남겼다가 이어서 칠한다.
-  Future<void> _slide(int year) async {
-    setState(() => _year = year);
-    if (_painting) return;
-    _painting = true;
-    while (mounted && _shownYear != _year) {
-      _shownYear = _year;
-      await _send(_repaint);
-    }
-    _painting = false;
   }
 
   Set<int> _riddenGroups() {
@@ -1068,6 +1065,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
               _sent.clear();
               _soloLabelsKey = null;
+              _heatPainted = true;
               unawaited(_sendLabels());
               _painter = _FilterPaint((line, suffix, filter) => _setRideFilter(map, line, suffix, filter), _suffixes);
               // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
@@ -1135,7 +1133,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           year: year,
           first: ref.watch(floorYearProvider),
           last: int.parse(ref.watch(todayProvider).substring(0, 4)),
-          onChanged: _slide,
+          onChanged: (year) => _toggle(() => _year = year),
         ),
       ?widget.notice,
     ];

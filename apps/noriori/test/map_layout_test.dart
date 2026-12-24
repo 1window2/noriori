@@ -454,6 +454,93 @@ void main() {
     });
   });
 
+  group('칩을 누른 뒤의 층', () {
+    Finder pill(String label) => find.widgetWithText(FilterPill, label);
+
+    testWidgets('「승차만」을 빠르게 켰다 꺼도 켜기 전 모습으로 돌아온다', (tester) async {
+      useFakeMap();
+      await _pump(tester, _container(), size: const Size(390, 844));
+      final map = fakeMaps.single;
+      map.styleLoaded();
+      await _untilPainted(tester, map);
+      final before = (jsonEncode(map.filters), {...map.visible});
+      final chip = pill(AppLocale.ko.buildSync().map.chip.ridden);
+      final gate = map.filterGate = Completer<void>();
+      await tester.tap(chip);
+      await tester.pump();
+      await tester.tap(chip);
+      await tester.pump();
+      map.filterGate = null;
+      gate.complete();
+      await _settle(tester);
+      expect(jsonEncode(map.filters), before.$1);
+      expect(map.visible, before.$2);
+      // 한 번만 누르면 바뀐다
+      await tester.tap(chip);
+      await _settle(tester);
+      expect(jsonEncode(map.filters), isNot(before.$1));
+      expect(map.visible[railLayer], isFalse);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('히트맵을 켠 채 테마가 바뀌고 새 스타일을 읽는 사이에 꺼도 히트맵이 남지 않는다', (tester) async {
+      useFakeMap();
+      final container = _container();
+      await _pump(tester, container, size: const Size(390, 844));
+      final map = fakeMaps.single;
+      map.styleLoaded();
+      await _untilPainted(tester, map);
+      final chip = pill(AppLocale.ko.buildSync().map.chip.heat);
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await _settle(tester);
+      final painted = jsonEncode(map.filters['${heatLayer}3']);
+      expect(painted, isNot(jsonEncode(heatFilter(const {}))));
+
+      await _pump(tester, container, size: const Size(390, 844), brightness: Brightness.dark);
+      await tester.tap(chip);
+      await _settle(tester);
+      // 새 스타일은 켰을 때의 필터를 담은 채로 올라온다
+      final style = map.updates.lastWhere((update) => update.containsKey('styleString'))['styleString'] as String;
+      final layers = ((jsonDecode(style) as Map<String, dynamic>)['layers'] as List<dynamic>).cast<Map<String, dynamic>>();
+      map.filters
+        ..clear()
+        ..addAll({for (final layer in layers) layer['id'] as String: layer['filter']});
+      expect(jsonEncode(map.filters['${heatLayer}3']), painted);
+      final images = map.images.length;
+      map.images.clear();
+      map.styleLoaded();
+      for (var i = 0; i < 200 && map.images.length < images; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      await _settle(tester);
+      expect(jsonEncode(map.filters['${heatLayer}3']), jsonEncode(heatFilter(const {})));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('화면 읽기: 연도 막대는 해로, 히트맵 범례는 무엇의 %인지와 함께 읽는다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      useFakeMap();
+      await _pump(tester, _container(), size: const Size(390, 844));
+      final t = AppLocale.ko.buildSync();
+      for (final label in [t.map.chip.heat, t.map.chip.year]) {
+        await tester.ensureVisible(pill(label));
+        await tester.pumpAndSettle();
+        await tester.tap(pill(label));
+        await tester.pumpAndSettle();
+      }
+      expect(find.semantics.byValue('2026년'), findsOne);
+      expect(tester.getSemantics(find.text('50%+')).label, '${t.map.legendHeat}\n0%\n50%+');
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  });
+
   group('범례 시트', () {
     for (final locale in AppLocale.values) {
       testWidgets('${locale.languageCode}: 낮은 화면에서도 넘치지 않고, 제목이나 손잡이를 끌어 닫는다', (tester) async {

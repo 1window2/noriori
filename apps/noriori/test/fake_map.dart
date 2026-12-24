@@ -43,6 +43,18 @@ final class FakeMap extends MapLibrePlatform {
   /// 다음 [addImage]가 이것이 끝날 때까지 기다린다
   Completer<void>? imageGate;
 
+  /// 다음 [setFilter]가 이것이 끝날 때까지 기다린다. 느린 지도 엔진이다
+  Completer<void>? filterGate;
+
+  /// 다음 [animateCamera]가 이것이 끝날 때까지 기다린다. 움직이는 중이다
+  Completer<void>? animateGate;
+
+  /// 다음 [getVisibleRegion]이 이것이 끝날 때까지 기다린다
+  Completer<void>? regionGate;
+
+  /// [queryCameraPosition]이 돌려주는 실제 자리
+  CameraPosition? camera;
+
   bool _shown = false;
 
   /// 스타일이 다 올라왔다고 알린다
@@ -91,17 +103,22 @@ final class FakeMap extends MapLibrePlatform {
   }
 
   @override
-  Future<bool?> animateCamera(CameraUpdate cameraUpdate, {Duration? duration}) => moveCamera(cameraUpdate);
+  Future<bool?> animateCamera(CameraUpdate cameraUpdate, {Duration? duration}) async {
+    final moved = moveCamera(cameraUpdate);
+    if (animateGate case final gate?) await gate.future;
+    return moved;
+  }
 
   @override
   Future<CameraPosition?> queryCameraPosition() async {
     await _call();
-    return null;
+    return camera;
   }
 
   @override
   Future<LatLngBounds> getVisibleRegion() async {
     await _call();
+    if (regionGate case final gate?) await gate.future;
     return LatLngBounds(southwest: const LatLng(30, 128), northeast: const LatLng(46, 146));
   }
 
@@ -116,6 +133,7 @@ final class FakeMap extends MapLibrePlatform {
   @override
   Future<void> setFilter(String layerId, dynamic filter) async {
     await _call();
+    if (filterGate case final gate?) await gate.future;
     filters[layerId] = filter;
   }
 
