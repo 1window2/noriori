@@ -2,7 +2,7 @@
 # 회귀 대조: 전수 대조 지적 사례표(cases.json)를 빌드 결과와 맞춰 아직 남은 사례를 센다 (2회차 종합 K34)
 # 쓰는 법: python3 -I tools/dev/regression/run.py [build 폴더]. 검사 사례는 build/audit.json·audit_ext.json을 읽으므로 감사 도구 뒤에 돌린다
 # 결과: build/regression.json. 마지막 줄이 합계다. NORIORI_AUDIT_STRICT=1이면 남은 사례가 하나라도 있을 때 실패한다
-import sys,os,json,re,sqlite3,collections,math
+import sys,os,json,re,sqlite3,collections,functools,math
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
@@ -150,6 +150,17 @@ def de(a,x):
 RULE_OK={'K02c':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02). '
          '근거 칸 없는 이어짐(derived) 경고는 확인 목록이라 그것만으로는 결함이 아니다. '
          '국지 선로가 없는 끝 이어짐·입체 교차로 생긴 가짜 연결은 이 사유가 아니라 결정 D7·D8(2026-11-24)대로 근거로 판정하거나 환승으로 둔다'}
+@functools.lru_cache(None)
+def _doc(name):
+    """빌드 폴더의 점검 결과 JSON. 사례마다 다시 읽지 않는다. 없으면 빈 사전(판정 자료 없음)"""
+    p=os.path.join(B,name)
+    if not os.path.exists(p):return {}
+    with open(p,encoding='utf-8') as fp:return json.load(fp)
+_PAIR=collections.defaultdict(list)
+for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_PAIR[frozenset((a_,b_))].append(e_)
+def _between(a,b):
+    """두 노드를 잇는 칸"""
+    return _PAIR.get(frozenset((a,b)),[])
 def judge(c):
     """True=고쳐짐, False=남음, None=판정할 자료 없음, 문자열=규칙상 정상 사유"""
     k=c['kind']
@@ -354,8 +365,7 @@ def judge(c):
     # 지도 타일 선 끝(11회차 1차 동결 재계산 F1): {node, a, b, m?}. 그 두 노드 사이 현행 칸의 그 노드 쪽 z14 끝이 제 배포 선형(edge_shape) 끝에서 m(기본 2) m 안인가.
     # 옛 자리 노드가 지금 역 점으로 묶여 그 노드 쪽이 아닌 끝을 잇던 칸은 선 끝이 역 점까지 갔다 되돌아왔다(岡田 87 m). 결과(check_geometry.json의 tile_end)가 없으면 판정 자료 없음
     if k=='tileend':
-        p_=os.path.join(B,'check_geometry.json')
-        TE_=json.load(open(p_,encoding='utf-8')).get('tile_end') if os.path.exists(p_) else None
+        TE_=_doc('check_geometry.json').get('tile_end')
         if not TE_:return None
         ok_=[]
         for e_,a_,b_,s_ in m.execute('select e.id,e.from_node,e.to_node,s.polyline from edge e join edge_shape s on s.edge_id=e.id'):
@@ -367,16 +377,14 @@ def judge(c):
     # 지도 타일 선 끝 바늘(11회차 독립 전수 점검 G1): {node, a, b, m?}. 그 두 노드 사이 현행 칸의 그 노드 쪽 z14 끝에서 선이 m(기본 25) m 넘게 지나쳤다
     # 120도 넘게 꺾여 되돌아오는 바늘이 없는가. 선형 검사 결과(check_geometry.json의 tile_back·tile_end)를 읽는다. 결과가 없으면 판정 자료 없음
     if k=='tileback':
-        p_=os.path.join(B,'check_geometry.json')
-        CG_=json.load(open(p_,encoding='utf-8')) if os.path.exists(p_) else {}
+        CG_=_doc('check_geometry.json')
         if not CG_.get('tile_end') or 'tile_back' not in CG_:return None
-        es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']} and e_ in CG_['tile_end']]
+        es_=[e_ for e_ in _between(c['a'],c['b']) if e_ in CG_['tile_end']]
         return bool(es_) and all((CG_['tile_back'].get(f"{c['node']}|{e_}") or [0])[0]<=c.get('m',25.0) for e_ in es_)
     # 지도 역 묶음 대표 점(11회차 독립 전수 점검 I1): {group, node, ja, m?}. z14 station 층에서 그 묶음 점의 대표 노드가 node이고 일본어 이름표가 ja이며,
     # 점이 그 노드 좌표에서 m(기본 50) m 안인가. 선형 검사 결과(check_geometry.json의 tile_station)를 읽는다. 결과가 없으면 판정 자료 없음
     if k=='tilestation':
-        p_=os.path.join(B,'check_geometry.json')
-        TS_=json.load(open(p_,encoding='utf-8')).get('tile_station') if os.path.exists(p_) else None
+        TS_=_doc('check_geometry.json').get('tile_station')
         if not TS_:return None
         r_=TS_.get(c['group']);q_=POS.get(c['node'])
         if not r_ or not q_ or r_[0]!=c['node'] or r_[3]!=c['ja']:return False
@@ -384,41 +392,37 @@ def judge(c):
     # 간접환승 선 끝(11회차 핫픽스): {a, b, m?}. z14 walk 선(rail.pmtiles·rail-osm.pmtiles) a–b의 두 끝이 그 역 지도 표식(hubnode 또는 역 묶음 점)에서 m(기본 5) m 안인가.
     # 선형 검사 결과(check_geometry.json의 walk_end)를 읽는다. 결과가 없으면 판정 자료 없음
     if k=='walkend':
-        p_=os.path.join(B,'check_geometry.json')
-        WE_=json.load(open(p_,encoding='utf-8')).get('walk_end') if os.path.exists(p_) else None
+        WE_=_doc('check_geometry.json').get('walk_end')
         if not WE_:return None
         v_=WE_.get(f"{c['a']}|{c['b']}")
         return v_ is not None and v_<=c.get('m',5.0)
     # 선 끝 L자 이음(11회차 핫픽스): {node, a, b, m?}. 그 두 노드 사이 칸의 그 노드 쪽 끝을 갈고리 다듬기로 자른 뒤 역 점까지 이은 길이가 m(기본 30) m 안인가(다듬지 않았으면 통과).
     # 지도 점검(build/map_audit.json의 hook_trimmed)을 읽는다. 지도 점검이 없으면 판정 자료 없음
     if k=='hookoff':
-        p_=os.path.join(B,'map_audit.json')
-        if not os.path.exists(p_):return None
-        es_={e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']}}
+        MA_=_doc('map_audit.json')
+        if not MA_:return None
+        es_=set(_between(c['a'],c['b']))
         if not es_:return False
-        return all(x_['offset_m']<=c.get('m',30.0) for x_ in json.load(open(p_,encoding='utf-8'))['hook_trimmed'] if x_['edge'] in es_ and x_['node']==c['node'])
+        return all(x_['offset_m']<=c.get('m',30.0) for x_ in MA_['hook_trimmed'] if x_['edge'] in es_ and x_['node']==c['node'])
     if k=='tilegap':
-        p_=os.path.join(B,'check_geometry.json')
-        TG_=json.load(open(p_,encoding='utf-8')).get('tile_gap') if os.path.exists(p_) else None
+        TG_=_doc('check_geometry.json').get('tile_gap')
         if not TG_:return None
-        def _es(ab_):return [e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={ab_[0],ab_[1]}]
+        def _es(ab_):return _between(*ab_)
         g_=[TG_[f"{c['node']}|{x_}|{y_}"] for x_ in _es(c['e1']) for y_ in _es(c['e2']) if f"{c['node']}|{x_}|{y_}" in TG_]
         return bool(g_) and min(g_)<=c.get('m',1.0)
     # 지도 타일 길이(11회차 D2): {a, b, km}. 그 두 노드 사이 현행 칸 하나가 z14 타일(rail.pmtiles·rail-osm.pmtiles)에 있고 잰 길이가 km ±0.15 안인가.
     # 컴파일이 분기점을 끼워 나눈 칸이 타일에서 빠지거나 원래 칸이 나누기 전 길이로 그려지면 어긋난다. 선형 검사 결과(check_geometry.json의 tile_km)가 없으면 판정 자료 없음
     if k=='tilelen':
-        p_=os.path.join(B,'check_geometry.json')
-        TK_=json.load(open(p_,encoding='utf-8')).get('tile_km') if os.path.exists(p_) else None
+        TK_=_doc('check_geometry.json').get('tile_km')
         if not TK_:return None
-        es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']}]
+        es_=_between(c['a'],c['b'])
         # 같은 두 끝의 칸이 여럿일 수 있다(옛 선로 칸, 연락선을 합친 칸). 현행 칸 하나가 그 길이로 있으면 된다
         return any(e_ in TK_ and abs(TK_[e_]-c['km'])<=.15 for e_ in es_)
     if k=='mapclean':
-        p_=os.path.join(B,'map_audit.json')
-        if not os.path.exists(p_):return None
-        MA_=json.load(open(p_,encoding='utf-8'))
+        MA_=_doc('map_audit.json')
+        if not MA_:return None
         if c.get('a'):
-            es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']}]
+            es_=_between(c['a'],c['b'])
             sk_={(x['edge'],x['node']) for x in MA_.get('join_osm_skipped',[])};od_=set(MA_.get('osm_drawn',[]))
             return bool(es_) and all(n_ not in od_ or (e_,n_) in sk_ for e_ in es_ for n_ in (c['a'],c['b']))
         return MA_.get('platform_on',{}).get(f"{c['node']}|{c.get('line') or ''}") in ('line','off')
@@ -508,8 +512,7 @@ def judge(c):
     # shsplit: {a, b} 두 노드가 모두 환승역 배치(station_platform)에 들고 서로 다른 배치다(神戸三宮–三宮처럼 이름이 다른 역 묶음은 따로).
     # nosh: {node} 그 노드는 환승역 배치에 들지 않는다(松田: extra 노선만 서는 노드는 보완하지 않음)
     if k=='owndot':
-        p_=os.path.join(B,'check_geometry.json')
-        OD_=json.load(open(p_,encoding='utf-8')).get('own_dot') if os.path.exists(p_) else None
+        OD_=_doc('check_geometry.json').get('own_dot')
         if not OD_:return None
         v_=OD_.get(f"{c['node']}|{c['line']}")
         return v_ is not None and all(0<=x_<=c.get('m',50.0) for x_ in v_)

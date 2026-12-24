@@ -5,6 +5,7 @@
 import hashlib,bisect,collections,datetime,json,os,re,sys,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import colors as _colors
+from lib import lohi
 from rules import FLOOR   # 기록 기준일. 그 앞의 날은 기록할 수 없어 보지 않는다
 from service_ends import bare as _bare
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -160,14 +161,10 @@ class Services:
         return out
     def name(s,i,l='ja'):
         v=s.names.get(('service',i,l));return v[0][0] if v else None
-def checks(S,revs=None,lock=None):
-    """(열쇠·제목, 행 목록, 단계)들. 행은 (계통 ID, 열쇠 글, 설명…)"""
-    S._hd={};ed=S.ed;src={x['id']:x for x in S.src}
-    R=collections.defaultdict(list)
-    from lib import lohi
+def _editions(S,src,said,R):
+    """K260·K261·K262·K265e 판마다의 선로·정차역·고리와 판 사이의 기간"""
     from service_limits import limits,window
-    from service_ends import has_ends,differs as end_diff
-    said={i:sorted(x['editions'],key=lambda e:lohi(e.get('from'))[0] or '') for i,x in src.items()}
+    ed=S.ed
     def why(i,e):
         v=said.get(i) or [];return str(v[e['k']].get('why') or '') if e['k']<len(v) else ''
     for i,es in ed.items():
@@ -305,7 +302,19 @@ def checks(S,revs=None,lock=None):
             if e['fh']>S.as_of:R['K262a'].append((i,str(e['k']),e['fl'],e['fh']))
             w=S.edges(e,S.as_of,True)
             if w is None:R['K262b'].append((i,str(e['k']),'기준일에 다니지 않는 구간'))
-    # ---- 겹치는 계통
+def _own_marks(S):
+    """(계통의 기호 행, 이름에서 기호를 받은 계통, 제 색의 기간). 겹침과 기호를 보는 두 검사가 함께 쓴다"""
+    own=collections.defaultdict(list)
+    for r in S.m.execute('select service_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape,wide from service_mark'):own[r[0]].append(tuple(r)[1:])
+    lent={r[0] for r in S.m.execute("select service_id from service_mark where src like '이름 「%'")}      # 제 이름에서 받은 기호는 따로 가진 기호가 아니다
+    # 제 색: 계통은 service_hue, 노선은 구간마다의 line_hue(시작, 끝, 색)
+    hue=collections.defaultdict(set)
+    for q in('select service_id,valid_from_lo,valid_to_hi,hex from service_hue','select line_id,valid_from_lo,valid_to_hi,hex from line_hue where hex is not null'):
+        for i,a,b,h in S.m.execute(q):hue[i].add((a,b,h))
+    return own,lent,hue
+def _overlaps(S,own,lent,hue,R):
+    """K263 같은 때 같은 선로를 다니는 두 계통, 노선과 똑같은 계통"""
+    ed=S.ed
     flat=[]
     for i,es in ed.items():
         for e in es:
@@ -329,20 +338,14 @@ def checks(S,revs=None,lock=None):
     whole=collections.defaultdict(set)
     for r,l in S.line_of.items():
         for e in S.redge[r]:whole[l].add(e)
-    own=collections.defaultdict(list)
-    for r in S.m.execute('select service_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape,wide from service_mark'):own[r[0]].append(tuple(r)[1:])
-    lent={r[0] for r in S.m.execute("select service_id from service_mark where src like '이름 「%'")}      # 제 이름에서 받은 기호는 따로 가진 기호가 아니다
-    # 제 색: 계통은 service_hue, 노선은 구간마다의 line_hue(시작, 끝, 색)
-    hue=collections.defaultdict(set)
-    for q in('select service_id,valid_from_lo,valid_to_hi,hex from service_hue','select line_id,valid_from_lo,valid_to_hi,hex from line_hue where hex is not null'):
-        for i,a,b,h in S.m.execute(q):hue[i].add((a,b,h))
     bare=lambda t:_bare('ja',t)
     for x in flat:
         lines={l for e_ in x[4] for l,o,a,b in S.oper[e_] if a<=x[2]<b}
         for l in lines:
             live={e_ for e_ in whole[l] if S.life_on(e_,x[2])=='open' and any(l2==l and a<=x[2]<b for l2,o,a,b in S.oper[e_])}
             if live and live==set(x[4]) and bare(S.name(x[0]))==bare(S.ja('line',l)) and not (x[0] not in lent and any(c[7] for c in own[x[0]])) and x[0] not in hue:R['K263c'].append((x[0],l,x[2]))
-    # ---- 기호
+def _marks(S,own,hue,R):
+    """K264·K276 노선 기호"""
     lc=collections.defaultdict(list)
     for r in S.m.execute('select line_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape from line_mark'):lc[r[0]].append(tuple(r)[1:])
     for t_,rows in (('계통',own),('노선',lc)):
@@ -372,7 +375,10 @@ def checks(S,revs=None,lock=None):
                 live=[(max(a,c[4]),min(b,c[5])) for e in alone for l2,o,a,b in S.oper[e] if l2==l and max(a,c[4])<min(b,c[5])]
                 if not live or any(d[0]==r and d[3]<=min(a for a,_ in live) and d[6]>=max(b for _,b in live) for d in cs):continue
                 R['K276'].append((l,r,c[7],min(a for a,_ in live),max(b for _,b in live)))
-    # ---- 이름
+def _names(S,src,R):
+    """K265 이름·읽기·회사"""
+    from service_ends import has_ends,differs as end_diff
+    ed=S.ed
     tri=collections.defaultdict(set)
     for i in ed:
         t={l:S.name(i,l) for l in('ja','ko','en')};s_=src.get(i,{})
@@ -395,7 +401,9 @@ def checks(S,revs=None,lock=None):
     for (l,t),v in tri.items():
         if len(v)>1:
             ids=sorted(i for i in ed if S.name(i,l)==t);R['K265c'].append((ids[0],l,t,ids[1:4]))
-    # ---- 근거
+def _evidence(S,revs,R):
+    """K266 정의의 근거와 까닭 글, K272 색의 근거"""
+    ed=S.ed
     URL=re.compile(r'https?://|『[^』]+』')
     memo={}
     def struct(i):
@@ -444,7 +452,8 @@ def checks(S,revs=None,lock=None):
             s_=str(x.get(f+'_src') or '');k='|'.join(str(x.get(q) or '') for q in('route','from','valid_from'))+'/'+f
             if not level(s_):R['K266e'].append((x['line'],k,'노선 행 근거에 수준 없음',s_[:60]))
             if f=='code' and not URL.search(s_) and not re.search(r'wikidata|oldid|revid',s_):R['K266f'].append((x['line'],k,'찾아갈 수 없는 근거',s_[:80]))
-    # ---- 문서가 고쳐진 날·읽은 날을 확실한 날로 쓴 행
+def _edit_days(S,revs,R):
+    """K268 문서가 고쳐진 날·읽은 날을 확실한 날로 쓴 행"""
     def bounds(v):
         v=str(v or '');z=re.findall(r'\d{4}-\d\d-\d\d',v);return z
     rows=[(x['id'],str(e.get('from')),e.get('from'),e.get('to'),' '.join(e.get('src') or [])+' '+str(e.get('why') or '')) for x in S.src for e in x['editions']]
@@ -459,6 +468,9 @@ def checks(S,revs=None,lock=None):
             # 범위의 뒤 끝이고 까닭이 「…판의 표」라고 적었으면 그날까지는 그렇게 적혀 있었다는 뜻이라 맞다
             if (v in ds or day(v,1) in ds) and not (f'{v}판' in s_ and any(re.fullmatch(r'\[.*\.\.'+v+r'\]',str(z)) for z in(f,t))):R['K268b'].append((i,k,'문서를 고친 날을 근거로 삼음',v))
             if v>S.as_of:R['K268c'].append((i,k,'기준일 뒤의 날',v))
+def _locked(S,src,said,lock,R):
+    """K267 정의·DB·ids.lock의 계통이 같은가"""
+    ed=S.ed
     if lock is not None:
         for i in sorted(set(ed)^set(lock)):R['K267'].append((i,'','ids.lock과 다름'))
     for i in ed:
@@ -470,6 +482,18 @@ def checks(S,revs=None,lock=None):
     # 정의를 고치고 원본(services.yaml)을 다시 만들지 않으면 판이 어긋난다
     for i in sorted(set(src)&set(ed)):
         if len(said[i])!=len(ed[i]):R['K267'].append((i,'','정의와 DB의 판 수가 다름',len(said[i]),len(ed[i])))
+def checks(S,revs=None,lock=None):
+    """(열쇠·제목, 행 목록, 단계)들. 행은 (계통 ID, 열쇠 글, 설명…)"""
+    S._hd={};src={x['id']:x for x in S.src}
+    said={i:sorted(x['editions'],key=lambda e:lohi(e.get('from'))[0] or '') for i,x in src.items()}
+    R=collections.defaultdict(list);own,lent,hue=_own_marks(S)
+    _editions(S,src,said,R)
+    _overlaps(S,own,lent,hue,R)
+    _marks(S,own,hue,R)
+    _names(S,src,R)
+    _evidence(S,revs,R)
+    _edit_days(S,revs,R)
+    _locked(S,src,said,lock,R)
     return R
 def directions(S):
     """K274 계통의 판이 이웃한 두 부분에서 한 노선(route)의 끝 역으로 들어와 그 역을 지나가는 노선으로 나가면, 나간 쪽의 이어짐이 그날 있어야 한다.
@@ -599,7 +623,6 @@ def sections(m,n,aliases):
 def naming(S,aliases):
     """운행 계통의 수록과 이름(docs/rules/service-name.md)의 감사 K273. 지금 다니는 계통마다 정의의 naming 칸(회사 목록에 적힌 항목)이 있고 규칙과 맞아야 한다"""
     R=collections.defaultdict(list)
-    from lib import lohi
     norm=lambda x:re.sub(r'[（(\[［〔]','＜',re.sub(r'[）)\]］〕]','＞',re.sub(r'\s','',unicodedata.normalize('NFKC',x or '')))).replace('～','–').replace('〜','–').replace('~','–')
     bare=lambda t:_bare('ja',t)
     # 회사 이름을 떼거나 「本線」을 「線」으로 줄인 것은 같은 이름이다
@@ -668,7 +691,6 @@ def listed(S,data,aliases):
     """K277 회사의 노선 목록(data/overrides/operator_lists.json)의 완결. 기준일에 다니는 노선을 가진 회사마다 행이 있고(a), 목록의 항목은 모두 그 회사의 정식 노선이나 운행 계통이나 검색어로 풀리거나
     까닭이 있고(b), 노선은 모두 어느 항목으로 풀리거나 목록에 없는 까닭이 있고(c), 항목의 처음 역과 끝 역은 그 이름의 노선·계통 위에 있거나 까닭이 있어야 한다(d: 이웃 노선까지 가는 이름을 빠뜨린 것. 끝이 여럿이면 모두 보고, 역으로 읽지 못한 끝도 알림).
     웹을 다시 읽지는 않는다. 본 날과 항목은 데이터가 갖는다"""
-    from lib import lohi
     R=collections.defaultdict(list)
     N=lambda x:re.sub(r'\s','',unicodedata.normalize('NFKC',x or '')).replace('〜','~').replace('～','~').replace('–','~').replace('ケ','ヶ').replace('･','・')
     # 「本線」을 「線」으로 줄인 항목은 그 목록 전체가 그렇게 줄여 쓸 때만 같은 이름이다(JR東日本의 総武線은 総武本線이 아님)
