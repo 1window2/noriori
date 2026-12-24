@@ -19,6 +19,7 @@ import 'package:noriori/features/record/controller/record_list_controller.dart' 
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
+import 'package:noriori/features/record/ui/session_date.dart';
 import 'package:noriori/features/record/ui/route_figure.dart';
 import 'package:noriori/features/record/ui/route_strip.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -1047,6 +1048,51 @@ void main() {
       expect(find.text(t.datesDiffer), findsOneWidget);
       expect(find.text(t.serviceCleared), findsOneWidget);
     });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('고친 날짜에 갈아탄 역이 없으면 환승 표시가 풀린다고 알리고, 보이는 값 그대로 저장할 수 있다 (${locale.languageCode})', (tester) async {
+        final setup = await _setup();
+        final data = setup.network.data;
+        const opened = NetPeriod.fromRow(fromLo: '2020-01-01', fromHi: '2020-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+        final network = Network(NetworkData(
+          routes: data.routes,
+          edges: data.edges,
+          routeEdges: data.routeEdges,
+          stops: [
+            for (final s in data.stops)
+              s.node == 'b' ? NetStop(routeId: s.routeId, seq: s.seq, node: s.node, kmCum: null, isStop: true, period: opened) : s,
+          ],
+          attrs: data.attrs,
+          lives: data.lives,
+          units: const [],
+          publicNodes: data.publicNodes,
+          nodeGroups: data.nodeGroups,
+        ));
+        await _pump(tester, (network: network, first: setup.first, second: setup.second, third: setup.third),
+            edit: seedOf(plain()), locale: locale, width: 320, scale: maxTextScale);
+        final t = locale.buildSync();
+        final lost = find.text(t.journey.dateTransferLost(stations: _names['b']!));
+        Future<void> dateTo(String date) async {
+          await tester.ensureVisible(find.text(t.session.dateTitle));
+          await tester.tap(find.text(t.session.dateTitle));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.descendant(of: find.byType(SessionDateDialog), matching: find.byType(TextField)), date);
+          await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
+          await tester.pumpAndSettle();
+        }
+
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+        await dateTo('2019-05-05');
+        expect(lost, findsOneWidget);
+        expect(find.byType(Switch), findsNothing);
+        expect(find.byKey(const ValueKey('journey-edit-refused')), findsNothing, reason: '저장하는 값으로 본다');
+        expect(saveOf(tester), isNotNull);
+        expect(tester.takeException(), isNull);
+        await dateTo('2021-05-05');
+        expect(lost, findsNothing);
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue, reason: '다시 이을 수 있으면 돌아온다');
+      });
+    }
 
     testWidgets('경계를 바꾸면 고친 것이다: 닫을 때 묻고, 「저장된 경로로」가 경계까지 되돌린다', (tester) async {
       final setup = await _setup();

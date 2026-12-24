@@ -1236,6 +1236,10 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get editSaved => 'Connected rides updated';
 	@override String get editStale => 'Rides changed meanwhile · reopen to edit';
 	@override String get overlapHint => 'Needs review · pick a route to tidy up';
+	@override String dateLines({required Object from, required Object to}) => 'Lines changed: ${from} → ${to}';
+	@override String dateLinesNow({required Object lines}) => 'Lines changed: ${lines}';
+	@override String dateTransferLost({required Object stations}) => 'Transfer mark removed: ${stations}';
+	@override String dateTransferForced({required Object stations}) => 'Transfer required: ${stations}';
 	@override String get splitMerged => 'Split rides merge into one per line';
 	@override String get gapNote => 'Gap in the route · pick a route to connect';
 	@override String get pairNote => 'Boarding differs between rides · saving matches them';
@@ -2586,6 +2590,10 @@ extension on TranslationsEn {
 			'journey.editSaved' => 'Connected rides updated',
 			'journey.editStale' => 'Rides changed meanwhile · reopen to edit',
 			'journey.overlapHint' => 'Needs review · pick a route to tidy up',
+			'journey.dateLines' => ({required Object from, required Object to}) => 'Lines changed: ${from} → ${to}',
+			'journey.dateLinesNow' => ({required Object lines}) => 'Lines changed: ${lines}',
+			'journey.dateTransferLost' => ({required Object stations}) => 'Transfer mark removed: ${stations}',
+			'journey.dateTransferForced' => ({required Object stations}) => 'Transfer required: ${stations}',
 			'journey.splitMerged' => 'Split rides merge into one per line',
 			'journey.gapNote' => 'Gap in the route · pick a route to connect',
 			'journey.pairNote' => 'Boarding differs between rides · saving matches them',

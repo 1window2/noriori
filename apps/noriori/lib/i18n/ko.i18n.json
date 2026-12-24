@@ -1007,6 +1007,10 @@
     "editSaved": "이어 탄 기록 수정됨",
     "editStale": "그사이 바뀐 기록 · 다시 열어 수정",
     "overlapHint": "확인 필요 · 경로를 고르면 정리",
+    "dateLines": "노선 변경: $from → $to",
+    "dateLinesNow": "노선 변경: $lines",
+    "dateTransferLost": "환승 표시 해제: $stations",
+    "dateTransferForced": "환승 필요: $stations",
     "splitMerged": "나눈 기록은 노선마다 한 건으로 합쳐짐",
     "gapNote": "끊긴 구간 · 다른 경로를 고르면 이어짐",
     "pairNote": "승하차가 기록마다 다름 · 저장하면 하나로 맞춤"

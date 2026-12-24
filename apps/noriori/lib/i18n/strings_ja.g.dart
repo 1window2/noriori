@@ -1190,6 +1190,10 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get editSaved => '乗り継ぎ記録を更新';
 	@override String get editStale => '途中で変わった記録・開き直して編集';
 	@override String get overlapHint => '要確認・経路を選ぶと整理';
+	@override String dateLines({required Object from, required Object to}) => '路線変更：${from} → ${to}';
+	@override String dateLinesNow({required Object lines}) => '路線変更：${lines}';
+	@override String dateTransferLost({required Object stations}) => '乗り換え解除：${stations}';
+	@override String dateTransferForced({required Object stations}) => '乗り換えが必要：${stations}';
 	@override String get splitMerged => '分割した記録は路線ごとに1件にまとまる';
 	@override String get gapNote => '途切れた区間・経路を選ぶとつながる';
 	@override String get pairNote => '乗降が記録ごとに異なる・保存すると統一';
@@ -2537,6 +2541,10 @@ extension on TranslationsJa {
 			'journey.editSaved' => '乗り継ぎ記録を更新',
 			'journey.editStale' => '途中で変わった記録・開き直して編集',
 			'journey.overlapHint' => '要確認・経路を選ぶと整理',
+			'journey.dateLines' => ({required Object from, required Object to}) => '路線変更：${from} → ${to}',
+			'journey.dateLinesNow' => ({required Object lines}) => '路線変更：${lines}',
+			'journey.dateTransferLost' => ({required Object stations}) => '乗り換え解除：${stations}',
+			'journey.dateTransferForced' => ({required Object stations}) => '乗り換えが必要：${stations}',
 			'journey.splitMerged' => '分割した記録は路線ごとに1件にまとまる',
 			'journey.gapNote' => '途切れた区間・経路を選ぶとつながる',
 			'journey.pairNote' => '乗降が記録ごとに異なる・保存すると統一',

@@ -2607,6 +2607,18 @@ class Translations$journey$ko {
 	/// ko: '확인 필요 · 경로를 고르면 정리'
 	String get overlapHint => '확인 필요 · 경로를 고르면 정리';
 
+	/// ko: '노선 변경: $from → $to'
+	String dateLines({required Object from, required Object to}) => '노선 변경: ${from} → ${to}';
+
+	/// ko: '노선 변경: $lines'
+	String dateLinesNow({required Object lines}) => '노선 변경: ${lines}';
+
+	/// ko: '환승 표시 해제: $stations'
+	String dateTransferLost({required Object stations}) => '환승 표시 해제: ${stations}';
+
+	/// ko: '환승 필요: $stations'
+	String dateTransferForced({required Object stations}) => '환승 필요: ${stations}';
+
 	/// ko: '나눈 기록은 노선마다 한 건으로 합쳐짐'
 	String get splitMerged => '나눈 기록은 노선마다 한 건으로 합쳐짐';
 
@@ -4362,6 +4374,10 @@ extension on Translations {
 			'journey.editSaved' => '이어 탄 기록 수정됨',
 			'journey.editStale' => '그사이 바뀐 기록 · 다시 열어 수정',
 			'journey.overlapHint' => '확인 필요 · 경로를 고르면 정리',
+			'journey.dateLines' => ({required Object from, required Object to}) => '노선 변경: ${from} → ${to}',
+			'journey.dateLinesNow' => ({required Object lines}) => '노선 변경: ${lines}',
+			'journey.dateTransferLost' => ({required Object stations}) => '환승 표시 해제: ${stations}',
+			'journey.dateTransferForced' => ({required Object stations}) => '환승 필요: ${stations}',
 			'journey.splitMerged' => '나눈 기록은 노선마다 한 건으로 합쳐짐',
 			'journey.gapNote' => '끊긴 구간 · 다른 경로를 고르면 이어짐',
 			'journey.pairNote' => '승하차가 기록마다 다름 · 저장하면 하나로 맞춤',

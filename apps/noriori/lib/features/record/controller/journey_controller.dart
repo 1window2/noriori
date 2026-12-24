@@ -5,6 +5,7 @@ import 'package:noriori_store/noriori_store.dart';
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
+import 'edit_route_rules.dart';
 import 'journey_worker.dart';
 import 'record_list_controller.dart' show DraftStopsKey, draftLegsOf, journeyMembersProvider;
 
@@ -239,9 +240,7 @@ final class JourneyCommands {
     if (dateTouched && _walkClosed(network, journey, date)) return const JourneyEditUnridable();
     if (stored) {
       final relabel = _ref.read(rideLegLabelsProvider);
-      final groupOf = stationGroupOf(network);
-      // 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니다. 화면의 경계 값(걸어서 환승)을 받지 않고 저장된 승하차 그대로 둔다
-      bool emptied(int m) => emptiedBetween(members[m], members[m + 1], groupOf, walks: stationWalkOf(network));
+      final ends = editedEnds(network, members, alight);
       final before = <Ride>[];
       final after = <Ride>[];
       var k = 0;
@@ -257,8 +256,7 @@ final class JourneyCommands {
           for (final MapEntry(key: node, value: b) in legBounds.entries)
             if (b < alight.length && alight[b]) NodeId(node),
         ];
-        final fromAlighted = m == 0 || emptied(m - 1) ? ride.fromAlighted : (base - 1 < alight.length ? alight[base - 1] : ride.fromAlighted);
-        final toAlighted = m == members.length - 1 || emptied(m) ? ride.toAlighted : (k - 1 < alight.length ? alight[k - 1] : ride.toAlighted);
+        final (from: fromAlighted, to: toAlighted) = ends[m];
         final dateInput = dateTouched ? date : ride.dateInput;
         var changed = ride.edited(
           dateInput: dateInput,
@@ -272,6 +270,8 @@ final class JourneyCommands {
         );
         var legs = [for (final (j, leg) in changed.legs.indexed) leg.withShownService(serviceAt(base + j))];
         if (dateTouched && dateInput != ride.dateInput) {
+          // 화면이 보인 그날 계통으로 적는다. 옛 계통으로 남기면 다시 열 때 환승한 역이 통과로 읽힌다
+          legs = legsOnDate(network, legs, dateInput);
           final labels = await relabel(legs, dateInput);
           legs = [
             for (final (j, leg) in legs.indexed)
@@ -441,16 +441,40 @@ final class JourneyCommands {
   }
 }
 
-/// 탑승일만 [date]로 바꾼 기록(날짜가 바뀌면 경로 답은 지워진다). 그날 탈 수 있는지 볼 때 쓴다.
-Ride rideOnDate(Ride ride, String? date) => ride.edited(
-      dateInput: date,
-      times: ride.times,
-      trainName: ride.trainName,
-      carNo: ride.carNo,
-      note: ride.note,
-      fromAlighted: ride.fromAlighted,
-      toAlighted: ride.toAlighted,
-    );
+/// 저장된 경로를 그대로 저장할 때 하위마다의 두 끝 승하차. 기록 사이 경계는 화면의 값([alight], 구간 경계 차례)을 앞 기록 도착과 뒤 기록
+/// 출발에 똑같이 쓴다. 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니라 화면의 값(걸어서 환승)을 받지 않고 저장된 승하차 그대로 둔다.
+List<({bool from, bool to})> editedEnds(Network network, List<Ride> members, List<bool> alight) {
+  final groupOf = stationGroupOf(network);
+  final walks = stationWalkOf(network);
+  final out = [for (final ride in members) (from: ride.fromAlighted, to: ride.toAlighted)];
+  var k = -1;
+  for (var m = 0; m + 1 < members.length; m++) {
+    k += members[m].legs.length;
+    if (k >= alight.length || emptiedBetween(members[m], members[m + 1], groupOf, walks: walks)) continue;
+    out[m] = (from: out[m].from, to: alight[k]);
+    out[m + 1] = (from: alight[k], to: out[m + 1].to);
+  }
+  return out;
+}
+
+/// 탑승일을 [date]로 바꾼 기록(날짜가 바뀌면 경로 답은 지워진다). [network]를 주면 구간도 그날 계통이 된다([legsOnDate]).
+/// 그날 탈 수 있는지 볼 때 쓴다.
+///
+/// [ends]는 저장할 승하차([editedEnds])이고, 없으면 저장된 값이다.
+Ride rideOnDate(Ride ride, String? date, {Network? network, ({bool from, bool to})? ends}) {
+  Ride on(Ride from, {List<RideLeg>? legs}) => from.edited(
+        dateInput: date,
+        times: ride.times,
+        trainName: ride.trainName,
+        carNo: ride.carNo,
+        note: ride.note,
+        fromAlighted: ends?.from ?? ride.fromAlighted,
+        toAlighted: ends?.to ?? ride.toAlighted,
+        legs: legs,
+      );
+  final moved = on(ride);
+  return network == null ? moved : on(moved, legs: legsOnDate(network, moved.legs, date));
+}
 
 /// 짝 없는 새 조각의 여정: 뒤쪽 첫 짝의 여정.
 TripId? _nextTrip(List<int?> matchOf, List<Ride> members, int from) {

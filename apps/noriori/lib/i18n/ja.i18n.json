@@ -1007,6 +1007,10 @@
     "editSaved": "乗り継ぎ記録を更新",
     "editStale": "途中で変わった記録・開き直して編集",
     "overlapHint": "要確認・経路を選ぶと整理",
+    "dateLines": "路線変更：$from → $to",
+    "dateLinesNow": "路線変更：$lines",
+    "dateTransferLost": "乗り換え解除：$stations",
+    "dateTransferForced": "乗り換えが必要：$stations",
     "splitMerged": "分割した記録は路線ごとに1件にまとまる",
     "gapNote": "途切れた区間・経路を選ぶとつながる",
     "pairNote": "乗降が記録ごとに異なる・保存すると統一"
