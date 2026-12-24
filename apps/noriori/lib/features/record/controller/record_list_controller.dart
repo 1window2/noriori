@@ -288,13 +288,8 @@ final class RecordCommands {
       return _records.apply(Change(before: [before], after: [after]));
     }
     final siblings = await _records.ridesInJourney(journey);
-    String groupOf(String node) {
-      final id = network.resolveId(node).id;
-      return network.data.nodeGroups[id] ?? id;
-    }
-
     // 같은 이웃이 두 끝에 모두 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 끝 변경을 모아 하나로 만든다
-    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: groupOf, now: _now());
+    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: stationGroupOf(network), now: _now());
     return _records.apply(Change(
       before: [before, for (final (old, _) in pairs) old],
       after: [after, for (final (_, changed) in pairs) changed],

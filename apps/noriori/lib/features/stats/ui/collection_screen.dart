@@ -38,7 +38,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     // 배지는 현행 완주만이고 한 번 얻으면 남는다 (DESIGN §3.3)
     final held = ref.watch(heldBadgesProvider).value ?? const <String>{};
     final nodes = ref.watch(riddenNodesProvider).value ?? const <String>{};
-    final stations = {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length;
+    final stations = nodes.map(network.groupOf).toSet().length;
     final cells = switch (_group) {
       _Group.lines => [
           for (final item in collectionItems(current.byLine, held: {for (final key in current.byLine.keys) if (held.contains(lineBadge(key))) key}))

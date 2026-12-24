@@ -170,7 +170,7 @@ class _Body extends StatelessWidget {
     final visited = lifetime ? stepped.length : 0;
     final visitedClosed = stepped.difference(network.openGroups).length;
     // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다 (14회차)
-    final lifetimeStations = {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length;
+    final lifetimeStations = nodes.map(network.groupOf).toSet().length;
     // 연도 기준의 지나간 역은 완주율 분자와 같이 그해 말까지 끝난 기록의 역만 센다 (DESIGN §5.4)
     final stations = lifetime
         ? lifetimeStations
