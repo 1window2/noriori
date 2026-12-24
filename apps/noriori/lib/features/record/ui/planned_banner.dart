@@ -37,7 +37,7 @@ class PlannedBanner extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               NoWidowText(t.bannerTitle(n: pending.length), style: text.labelLarge?.copyWith(color: tone.title)),
-              NoWidowText(t.bannerBody, style: text.bodySmall?.copyWith(color: tone.body)),
+              NoticeText(t.bannerBody, style: text.bodySmall?.copyWith(color: tone.body)),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(

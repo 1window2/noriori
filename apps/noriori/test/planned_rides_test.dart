@@ -277,12 +277,12 @@ void main() {
           final t = locale.buildSync();
           await open(tester, future: true, locale: locale, width: size.width, scale: size.scale);
           final field = find.byType(TextField);
-          expect(find.text(t.planned.exactDay), findsOneWidget);
+          expect(findShown(t.planned.exactDay), findsOneWidget);
           await tester.enterText(field, '2027-01');
           await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
           await tester.pumpAndSettle();
           // 칸 아래의 오류와 한 줄 안내가 같은 글이다
-          expect(find.text(t.planned.exactDay), findsNWidgets(2));
+          expect(findShown(t.planned.exactDay), findsNWidgets(2));
           await tester.enterText(field, '2027-12-22');
           await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
           await tester.pumpAndSettle();
@@ -290,7 +290,7 @@ void main() {
           await tester.enterText(field, '2026-12-24');
           await tester.pump();
           expect(find.text(t.planned.badge), findsOneWidget);
-          expect(find.text(t.planned.dateNote), findsOneWidget);
+          expect(findShown(t.planned.dateNote), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
           await tester.pumpAndSettle();
@@ -302,7 +302,7 @@ void main() {
     testWidgets('역 방문은 앞날을 받지 않는다', (tester) async {
       final t = AppLocale.ko.buildSync();
       await open(tester, future: false);
-      expect(find.text(t.planned.exactDay), findsNothing);
+      expect(findShown(t.planned.exactDay), findsNothing);
       await tester.enterText(find.byType(TextField), '2026-12-24');
       await tester.pump();
       expect(find.text(t.planned.badge), findsNothing);
@@ -431,7 +431,7 @@ void main() {
         await _pump(tester, RideTicket(data: data, onUndo: () {}), locale: locale, width: 320, scale: maxTextScale);
         expect(tester.takeException(), isNull);
         expect(find.text('${t.planned.ticket} · ${t.planned.daysLeft(n: 3)}'), findsOneWidget);
-        expect(find.text(t.planned.newKm(km: '17.0')), findsOneWidget);
+        expect(findShown(t.planned.newKm(km: '17.0')), findsOneWidget);
         expect(find.text(t.ticket.plannedStamp), findsOneWidget);
         expect(find.text(t.ticket.completeStamp), findsNothing);
       });

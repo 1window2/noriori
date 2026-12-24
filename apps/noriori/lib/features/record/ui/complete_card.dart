@@ -16,6 +16,7 @@ import 'ride_ticket.dart';
 import '../../../app/log.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/notice_snack.dart';
+import '../../../app/widgets/text_rules.dart';
 
 /// 저장한 기록을 알린다: 처음 완주면 축하 카드, 예정 기록이면 안내, 그리고 되돌리기가 달린 승차권.
 /// 축하 카드를 닫는 사이 화면이 사라지면 그 뒤는 띄우지 않는다. 노선 선택기와 운행 계통 입력의 저장이 같이 쓴다.
@@ -101,7 +102,7 @@ class _CompleteCardState extends ConsumerState<_CompleteCard> {
                     RideStamp(label: t.ticket.completeStamp, date: raw),
                     const SizedBox(height: 4),
                     Text(data.lineName, textAlign: TextAlign.center, style: text.titleLarge),
-                    Text(
+                    NoWidowText(
                       [
                         '${kmLabel(total)} km',
                         if (raw != null) dateText(t, raw),

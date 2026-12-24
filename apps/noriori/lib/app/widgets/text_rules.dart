@@ -42,8 +42,8 @@ final _cjk = RegExp(r'[\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u340
 final _counter = RegExp(r'(?<=\d)(?=[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3])');
 final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
-/// 영어 수와 단위(「12.3 km」「3 stops」). 사이 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
-final _latinUnit = RegExp(r'(\d)[ \u00A0]+(km|stops?)\b');
+/// 영어 수와 단위(「12.3 km」「3 stops」, 추정 거리 「12.3? km」). 사이 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
+final _latinUnit = RegExp(r'(\d\??)[ \u00A0]+(km|stops?)\b');
 
 /// 영어 날짜(「Dec 18, 2026」「Dec 2026」). 달·날·해 사이의 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
 final _latinDate = RegExp(r'\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?:(\d{1,2},) )?(\d{4})\b');

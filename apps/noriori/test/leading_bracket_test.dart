@@ -102,7 +102,7 @@ void main() {
         ),
       ));
       final leaves = _leaves(_rich(tester, '→ 香取'));
-      expect(leaves.map((l) => l.$1).join(), '$from → 香取');
+      expect(spoken(leaves.map((l) => l.$1).join()), '$from → 香取');
       expect(leaves.first.$2.contains(_halt), halted, reason: from);
       expect(leaves.skip(1).any((l) => l.$2.contains(_halt)), isFalse, reason: '$from: 글머리 한 글자만');
     }
