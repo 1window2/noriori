@@ -8,13 +8,14 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/pills.dart';
-import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
 import 'package:noriori/features/record/ui/record_split_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_text.dart';
 
 // 기록 나누기 (DESIGN §8.2): 기록 수정의 진입 단추와 저장 전 막기, 전체 화면의 끊는 자리 고르기·칩·내림 스위치·미리 보기,
 // 한 변경으로 쓰기와 되돌리기, 좁은 폭·큰 글자. 판 없이 작은 선로망과 진짜 기록 저장소로 본다.
@@ -160,9 +161,6 @@ void _phone(WidgetTester tester, {double width = 390}) {
   addTearDown(tester.view.reset);
 }
 
-/// 줄 끝 외톨이 글자를 막는 글([NoWidowText])은 글을 바꿔 그려 find.text로 찾지 못한다
-Finder _noWidow(String text) => find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == text);
-
 void main() {
   final t = AppLocale.ko.buildSync();
 
@@ -197,7 +195,7 @@ void main() {
       await _settle(tester, 5);
       await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
       await _settle(tester, 10);
-      expect(find.text(t.planned.exactDay), findsOneWidget);
+      expect(findShown(t.planned.exactDay), findsOneWidget);
       await tester.enterText(date, '2028-01-05');
       await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
       await _settle(tester, 10);
@@ -248,14 +246,14 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, t.editRide.split));
     await _settle(tester);
     expect(find.byType(RecordSplitScreen), findsOneWidget);
-    expect(_noWidow(t.split.pickHint), findsOneWidget);
-    expect(_noWidow(t.split.copied), findsOneWidget);
-    final apply = find.widgetWithText(FilledButton, t.split.apply(n: 1));
+    expect(findShown(t.split.pickHint), findsOneWidget);
+    expect(findShown(t.split.copied), findsOneWidget);
+    final apply = find.widgetWithText(FilledButton, t.split.applyNone);
     expect(tester.widget<FilledButton>(apply).onPressed, isNull);
     // 끝 역은 끊는 자리가 아니다
     await tester.tap(find.text('가역').last);
     await _settle(tester, 5);
-    expect(_noWidow(t.split.pickHint), findsOneWidget);
+    expect(findShown(t.split.pickHint), findsOneWidget);
     await tester.tap(find.text('나역'));
     await tester.tap(find.text('라역'));
     await _settle(tester, 5);
