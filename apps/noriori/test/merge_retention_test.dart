@@ -96,7 +96,10 @@ MergeOffer _offer({bool revert = false, MergePreview? preview, List<PreviewRow>?
 
 /// 폴더와 세션 없이 화면만 본다. 부른 것을 적어 둔다.
 final class _FakeBackup extends BackupController {
-  _FakeBackup({this.offers = const {}, this.entries = const [], this.revert, this.salvaged, this.outcome});
+  _FakeBackup({this.offers = const {}, this.entries = const [], this.revert, this.salvaged, this.outcome, this.after});
+
+  /// 「지금 백업」을 누른 뒤의 상태
+  final BackupState? after;
 
   final Map<String, MergeOffer> offers;
   List<SnapshotEntry> entries;
@@ -111,6 +114,9 @@ final class _FakeBackup extends BackupController {
 
   @override
   BackupState build() => const BackupState(folder: FolderStatus(name: '백업', granted: true));
+
+  @override
+  Future<void> run() async => state = after ?? state;
 
   @override
   Future<List<BackupCandidate>> candidates() async => [
@@ -414,6 +420,34 @@ void main() {
         final tile = await row(title);
         expect(find.descendant(of: tile, matching: find.byIcon(Icons.chevron_right)), opens ? findsOneWidget : findsNothing, reason: title);
         if (opens) expect(find.ancestor(of: findShown(title), matching: find.byType(NavTile)), findsOneWidget, reason: title);
+      }
+    });
+
+    // 바뀐 기록이 없으면 새 파일을 쓰지 않아 화면에 달라지는 것이 없다. 눌렀으면 늘 결과를 알린다
+    testWidgets('데이터 설정: 「지금 백업」은 끝나면 늘 결과를 알린다 ($code)', (tester) async {
+      final t = locale.buildSync().data;
+      const folder = FolderStatus(name: '백업', granted: true);
+      for (final (after, message) in [
+        (const BackupState(folder: folder, lastAt: _at - 1000), t.backupCurrent),
+        (const BackupState(folder: folder, lastAt: _at), t.backupDone),
+        (const BackupState(folder: folder, lastAt: _at - 1000, needsMerge: ['a.json']), t.notice.needsMerge),
+        (const BackupState(folder: folder, lastAt: _at - 1000, failed: true), t.lastFailed),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, locale, const Scaffold(body: DataSettingsScreen()), [
+          backupControllerProvider.overrideWith(() => _FakeBackup(after: after)),
+          nowProvider.overrideWithValue(() => _at),
+          osBackupLargeProvider.overrideWith((ref) async => false),
+          closedCopiesProvider.overrideWithValue(const []),
+          importedFilesProvider.overrideWith((ref) async => const {}),
+        ]);
+        final button = findShown(t.backupNow);
+        await tester.scrollUntilVisible(button, 120, scrollable: find.byType(Scrollable).first);
+        await tester.tap(button);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 750));
+        expect(find.descendant(of: find.byType(SnackBar), matching: findShown(message)), findsOneWidget, reason: message);
+        expect(tester.takeException(), isNull);
       }
     });
 

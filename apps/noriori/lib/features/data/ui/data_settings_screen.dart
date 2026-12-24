@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/session_providers.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -28,6 +29,27 @@ class DataSettingsScreen extends ConsumerWidget {
     if (picked != null && picked.insideApp) {
       showNotice(messenger, t.insideApp);
     }
+  }
+
+  /// 눌러서 하는 백업은 결과를 늘 알린다. 바뀐 기록이 없으면 새 파일을 쓰지 않아 화면에 달라지는 것이 없다.
+  Future<void> _backup(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final t = context.t.data;
+    final started = ref.read(nowProvider)();
+    final container = ProviderScope.containerOf(context, listen: false);
+    await container.read(backupControllerProvider.notifier).run();
+    final BackupState(:failed, :lastAt, :needsMerge) = container.read(backupControllerProvider);
+    showNotice(
+      messenger,
+      switch (failed) {
+        true => t.lastFailed,
+        // 이 기기에 없는 기록이 폴더에 있으면 그것이 먼저다
+        false when needsMerge.isNotEmpty => t.notice.needsMerge,
+        // 마지막 백업 시각은 새 파일을 썼을 때만 지금으로 온다
+        false when lastAt != null && lastAt >= started => t.backupDone,
+        false => t.backupCurrent,
+      },
+    );
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref, ExportKind kind) async {
@@ -96,7 +118,7 @@ class DataSettingsScreen extends ConsumerWidget {
             trailing: state.running
                 ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator())
                 : null,
-            onTap: ref.read(backupControllerProvider.notifier).run,
+            onTap: () => _backup(context, ref),
           ),
           // 다른 화면으로 가는 줄만 꺾쇠를 단다. 내보내기·지금 백업은 그 자리에서 일한다 (14회차)
           NavTile(
@@ -188,7 +210,7 @@ class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
   }
 
   Future<void> _delete(QuarantineCopy copy, String name) => _work(() async {
-        if (!await confirmDeleteForever(context, name)) return;
+        if (!await confirmDeleteForever(context, name) || !mounted) return;
         ref.read(backupControllerProvider.notifier).deleteClosedCopy(copy);
       });
 
