@@ -142,12 +142,19 @@ class BackupController extends Notifier<BackupState> {
     final picked = await folders.pick();
     if (picked == null || picked.insideApp) return picked;
     state = state.copyWith(folder: await folders.status());
-    await run();
+    await _runAfresh();
     return picked;
   }
 
   /// 겹쳐 돌지 않는다. 앱이 백그라운드로 갈 때와 사용자가 누를 때 부른다.
   Future<void> run() => _running ??= _run().whenComplete(() => _running = null);
+
+  /// 도는 백업이 있으면 끝나기를 기다렸다가 새로 돈다. 도는 것은 앞 폴더나 합치기 전 기록을 보고 시작했다
+  /// (폴더 고르는 창이 뜨면 Android는 앱을 백그라운드로 보내 백업이 돈다).
+  Future<void> _runAfresh() async {
+    await _running;
+    await run();
+  }
 
   Future<void> _run() async {
     final folder = state.folder;
@@ -179,7 +186,8 @@ class BackupController extends Notifier<BackupState> {
         needsMerge: report.needsMerge,
         running: false,
       );
-    } on Object {
+    } on Object catch (error) {
+      logFailure('백업 실패', error);
       // 먼저 상태를 푼다. 기록까지 실패하면 `지금 백업`이 꺼진 채로 남는다
       state = state.copyWith(failed: true, running: false);
       try {
@@ -255,7 +263,7 @@ class BackupController extends Notifier<BackupState> {
     final outcome = offer.revert ? await restore.revertTo(offer.contents) : await restore.mergeContents(offer.contents);
     // 설정을 못 읽어도 합친 결과는 그대로 알린다. 다음 시작이 다시 읽는다
     await reloadSettings(ref).then<void>((_) {}, onError: (Object error) => logFailure('복원한 설정 적용 실패', error));
-    await run();
+    await _runAfresh();
     return outcome;
   }
 
