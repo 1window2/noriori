@@ -116,8 +116,9 @@ _PD=os.path.join(ROOT,'data','overrides','provenance')
 _base={k:set(v) for k,v in json.load(open(os.path.join(_PD,'_baseline.json'),encoding='utf-8')).items() if k!='_'}
 # 기준 목록의 딸린 갈래: 읽는 코드가 없는 칸('_unread_fields'). source_patch 갈래는 시드 동결 때 행과 함께 data/source에 흡수했다
 _base_uf=_base.pop('_unread_fields',set())
-# 절대 경로(URL 안의 /home/ 은 빼고)와 구간 번호. 곁 파일의 구간 번호는 remap_edges.py가 보정으로 읽어 번호를 옮기므로 본 파일에 없는 번호를 적지 않는다
-_abs=re.compile(r'(?:(?<![\w.\-/:~])|(?<=file://))/(?:Users|Volumes|private|home)/')
+# 절대 경로(무늬는 check_pii.py와 하나)와 구간 번호. 곁 파일의 구간 번호는 remap_edges.py가 보정으로 읽어 번호를 옮기므로 본 파일에 없는 번호를 적지 않는다
+from check_pii import PATHS
+_abs=re.compile(PATHS)
 _eno=re.compile(r'(?<![A-Za-z0-9_])e_\d{6}(?!\d)')
 _m=re.search(r'\*\*머리 설명\*\*.*?\n\n(.*?)\n\n',open(os.path.join(ROOT,'data','README.md'),encoding='utf-8').read(),re.S)
 _heads=dict(re.findall(r'^\| `([A-Za-z0-9_]+\.json)` \| (.+) \|$',_m.group(1) if _m else '',re.M))

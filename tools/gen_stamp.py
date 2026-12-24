@@ -27,9 +27,9 @@ def tree(base,skip=()):
             if not f.startswith('.'):out[os.path.relpath(os.path.join(d,f),base).replace(os.sep,'/')]=sha(os.path.join(d,f))
     return out
 def fold(d):return hashlib.sha256(json.dumps(sorted(d.items())).encode()).hexdigest()
-def closure():
-    """생성 도구와 그 도구가 불러오는 tools 안 모듈(다시 그 모듈이 불러오는 것까지)"""
-    seen=set();todo=list(GEN)
+def closure(tools=GEN):
+    """도구들과 그 도구가 불러오는 tools 안 모듈(다시 그 모듈이 불러오는 것까지)"""
+    seen=set();todo=list(tools)
     while todo:
         f=todo.pop()
         if f in seen or not os.path.exists(os.path.join(T,f)):continue
@@ -64,6 +64,7 @@ def main(a):
         if old.get('frozen'):
             back=[p for p in (os.path.join('data','overrides','source_patch'),os.path.join('data','overrides','events_fix.json'),os.path.join('data','overrides','id_rename.json')) if os.path.exists(os.path.join(ROOT,p))]
             if back:raise SystemExit(f'시드 동결 뒤에 흡수한 보정 층이 다시 생겼습니다: {back}. 손 보정은 data/source를 직접 고칩니다(근거는 data/source/provenance/hand_rows.json에 행을 더함)')
+            if '--strict-inputs' in a:raise SystemExit('--strict-inputs는 시드 동결 판에 쓰지 않습니다: data/source를 사람이 고치므로 「생성부터 돌린 판」이라는 뜻이 없습니다')
             if not os.path.exists(os.path.join(ROOT,'data','ids.lock')):raise SystemExit('시드 동결 판인데 data/ids.lock이 없습니다 (python3 -I tools/check_ids.py --lock)')
             print('시드 동결 판',old['frozen']['edition'],'이후: data/source는 사람이 고치는 원본(생성물 지문과 견주지 않음), 흡수한 보정 층 없음, data/ids.lock 있음');return 0
     n=now()
@@ -73,7 +74,7 @@ def main(a):
     if not os.path.exists(OUT):
         print('생성물 지문(data/source/.generated.json)이 아직 없습니다. data/imports가 있는 곳에서 tools/all.sh를 생성부터 돌리면 생깁니다');return 0
     old=json.load(open(OUT,encoding='utf-8'))
-    if old['source']!=n['source']:raise SystemExit(f"data/source가 생성물 지문과 다릅니다(생성 뒤에 손으로 고쳤거나 일부만 커밋함): 적힌 {old['source'][:12]} / 지금 {n['source'][:12]}. 원본은 생성기와 source_patch로만 바꿉니다")
+    if old['source']!=n['source']:raise SystemExit(f"data/source가 생성물 지문과 다릅니다(생성 뒤에 손으로 고쳤거나 일부만 커밋함): 적힌 {old['source'][:12]} / 지금 {n['source'][:12]}. 동결 전 판의 원본은 생성기로만 바꿉니다")
     diff=[k for k in n['inputs'] if old['inputs'].get(k)!=n['inputs'][k]]
     if diff:
         tl=sorted(f for f in set(old.get('tools',{}))|set(n['tools']) if old.get('tools',{}).get(f)!=n['tools'].get(f))

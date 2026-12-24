@@ -70,6 +70,8 @@ check() {
   if "$@" > "build/logs/$name.log" 2>&1; then tail -1 "build/logs/$name.log" | cut -c1-300
   else echo "[실패] $name: $(tail -1 "build/logs/$name.log" | cut -c1-300)"; FAILED+=("$name"); fi
 }
+# 커밋 신원·개인 정보·판 번호 관문이 정말 걸리는가
+check test_checks python3 -I tools/test_checks.py
 check verify python3 -I tools/verify.py
 check check_geometry python3 -I tools/check_geometry.py
 # 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)
@@ -77,9 +79,9 @@ check check_ids python3 -I tools/check_ids.py
 check test_check_ids python3 -I tools/test_check_ids.py
 # 계통 이름의 양 끝을 만드는 도구가 돌고, 정의에 적힌 이름이 그 셈과 같은가(견주기만 함)
 check service_ends python3 -I tools/service_ends.py
-# 운행 계통 감사(K260~K269)가 정말 걸리는지: 완성 DB의 사본을 규칙마다 하나씩 망가뜨려 본다
 # 노선 색 규칙(docs/rules/line-colour.md)의 단계마다 지어낸 노선으로 본다
 check test_color_rule python3 -I tools/test_color_rule.py
+# 운행 계통 감사(tools/audit_services.py)가 정말 걸리는지: 완성 DB의 사본을 규칙마다 하나씩 망가뜨려 본다
 check test_audit_services python3 -I tools/test_audit_services.py
 # AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가
 check test_altstore_source python3 -I tools/test_altstore_source.py
