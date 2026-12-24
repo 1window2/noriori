@@ -807,7 +807,8 @@ for k_,v_ in _AF.items():
     if k_.startswith('_') or not isinstance(v_,dict) or not v_.get('kana'):continue
     nm_,_,ln_=k_.partition('@')
     same_=list(_aname.get(nm_,()))
-    if not same_:continue
+    # 그 이름의 열람 전용 역이 DB에 없으면 아무것도 고치지 않는 행이다(刈谷新·宮地嶽·諏訪: 노드로 옮겨 간 역)
+    if not same_:rows.append((k_,v_['kana'],'그 이름의 열람 전용 역 없음'));continue
     # 그 이름 열람 전용 역이 하나면 노선이 바뀌었어도(이관 뒤 北陸本線→あいの風) 그 역이다
     if not any(kk==v_['kana'] and (not ln_ or ll==ln_ or len(same_)==1) for kk,ll in _akana.get(nm_,())):rows.append((k_,v_['kana'],sorted(_akana.get(nm_,()))[:3]))
 put('I094 archive_fix 읽기 열쇠가 DB 열람 전용 역에 반영되지 않음',rows,30)
@@ -829,8 +830,9 @@ _MACRON=str.maketrans('','','āīūēōĀĪŪĒŌ')
 put('I099 en에 비ASCII',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if shown('en',x,s) is not None and not shown('en',x,s).replace('·','').translate(_MACRON).isascii() and not _kj_ok(shown('en',x,s))])
 # 장음 기호는 공식 이름에만 둔다. 규칙 출처(rule) 행의 장음 기호는 공식 이름에 있는 낱말(빌린 줄기)일 때만 된다: 빌린 줄기는 공식 표기를 따른다
 # (9회차 A05·N02, 9-2회차 사용자 결정 3-6, 2026-12-04). 공식 이름 어디에도 없는 장음 낱말이 규칙 행에 있으면 오류다
+# 공식은 출처가 official인 행만이다. 위키 로마자·손 값까지 공식으로 치면 거기서 빌린 장음이 드러나지 않는다
 _mtok=lambda s_:[w_ for w_ in re.split(r'[\s\-~()·,./]+',s_) if w_ and w_!=w_.translate(_MACRON)]
-_MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if not (s or '').startswith('rule') for w_ in _mtok(x)}
+_MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if s=='official' for w_ in _mtok(x)}
 # 방위·新 머리를 붙인 이름(北公園前 Kitakōen-mae)은 머리 뒤 낱말이 빌린 줄기다: 머리를 뗀 나머지가 공식 낱말이면 된다 (10회차 N06, 사용자 결정 2026-12-07)
 _MHEAD=('higashi','nishi','minami','kita','shin',"shin'",'shim')
 # 공식 이름으로 시작하는 규칙 이름(桑園駅通 Sōen'ekidori, 公園下 Kōenshita)은 앞 토막이 빌린 줄기다: 줄기가 공식 낱말이고 뒤 토막에 장음 기호가 없으면 된다
@@ -844,6 +846,10 @@ def _stem_ok(w_):
     return False
 _mok=lambda w_:w_ in _MOFF or any(w_.startswith(h_) and w_[len(h_):] in _MOFF for h_ in _MHEAD) or _stem_ok(w_)
 put('I100 en 규칙 출처(rule) 행에 공식 이름에 없는 장음 낱말',[(t,i,x,s) for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if (s or '').startswith('rule') and any(not _mok(w_.lower()) for w_ in _mtok(x))],20)
+# 일본어 위키 로마자 표(en_jawiki)의 행은 어느 이름 행에서든 쓰여야 한다. 공식이 있거나 규칙 꼴로 바뀌어 쓰이지 않는 행은 지운다
+from en_rules import load_jawiki
+_jwu={(i,x) for (t,i),v in nm.items() if t=='node' for x,k,s,*_ in v.get('en',[]) if s=='wikipedia'}
+put('I100b en_jawiki 행이 어느 영어 이름에도 쓰이지 않음',[(k_,v_['en']) for k_,v_ in load_jawiki().items() if not any(i==k_.split('|')[0] and x.startswith(v_['en']) for i,x in _jwu)],20)
 # 계통 이름도 화면에 나온다(PackReader.nameBook). 없으면 한국어·영어 화면에 일본어 계통 이름이 나온다 (끝 역이 신호장·분기점인 계통)
 put('I101 계통 ko·en 이름 없음',[(i,l,J('route',i)) for (t,i),v in nm.items() if t=='route' for l in ('ko','en') if l not in v])
 put('I102 en 빈 값',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if not x.strip()])
@@ -2164,12 +2170,6 @@ for k in LINKS:
     a=routes[k['route_id']]['line_id']
     if G_(k['other_node'])!=G_(k['node']) and (a,k['other_line_id']) not in THP and (a,k['other_line_id']) not in TSP:rows.append((k['route_id'],nn(k['node']),ln(k['other_line_id']),nn(k['other_node']),k['valid_from'],k['valid_to']))
 put('K55 근거 표 없이 다른 노드로 잇는 이어짐·분기',rows,30)
-# K271 노면전차 운행 계통표 행이 말한 방면(x_toward·y_toward)과 선로 연결이 맞는가. 행마다 두 방향이 모두 있어야 하고(가는 쪽만 있으면 돌아오는 열차가 엉뚱한 데로 감),
-# 그 행으로 만든 연결이 행이 말하지 않은 갈래에 걸리면 안 된다(札幌 西4丁目 2系統: 西15丁目 쪽만인데 一条橋 갈래에도 걸려 스위치백으로 보이던 것).
-# 두 노선이 그 역에 함께 서지 않으면(都電 本所吾妻橋: 吾妻橋線은 앞 역 吾妻橋一丁目에서 만남) 그 쌍이 실제로 만나는 역의 연결로 본다
-_RSN=collections.defaultdict(list)
-for r_,q_,n_ in m.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_RSN[r_].append((q_,n_))
-def _way271(r,at,to):
 # K55b 역 묶음이 같아도 노드가 다르면(사업자마다 나뉜 역) 다른 노드다. 이음의 기간을 근거 표(THROUGH), 끝 이어짐 방면 자료(extend.json), 노면전차 계통표의 기간이
 # 다 덮어야 한다(鹿島サッカースタジアム 鹿島線–鹿島臨港線·大洗鹿島線 1978–1994는 extend.json). 정류장마다 노선이 여럿인 방면 역은 그 역에 서는 모든 노선으로 읽는다
 _lo55=lambda v:(lohi(v)[0] or '0000') if v else '0000'
@@ -2193,6 +2193,12 @@ for k in LINKS:
     a=routes[k['route_id']]['line_id'];f_,t_=max(_lo55(k['valid_from']),BASE),(lohi(k['valid_to'])[0] or '9999') if k['valid_to'] not in (None,ON) else '9999'
     if f_<t_ and ivs_minus([(f_,t_)],ivs_union(_EV55.get((a,k['other_line_id']),[]))):rows.append((k['route_id'],nn(k['node']),ln(k['other_line_id']),k['other_node'],k['valid_from'],k['valid_to']))
 put('K55b 같은 역 묶음의 다른 노드로 잇는 이어짐·분기에 그 기간의 근거(THROUGH·extend·노면전차 계통표) 없음',rows,30)
+# K271 노면전차 운행 계통표 행이 말한 방면(x_toward·y_toward)과 선로 연결이 맞는가. 행마다 두 방향이 모두 있어야 하고(가는 쪽만 있으면 돌아오는 열차가 엉뚱한 데로 감),
+# 그 행으로 만든 연결이 행이 말하지 않은 갈래에 걸리면 안 된다(札幌 西4丁目 2系統: 西15丁目 쪽만인데 一条橋 갈래에도 걸려 스위치백으로 보이던 것).
+# 두 노선이 그 역에 함께 서지 않으면(都電 本所吾妻橋: 吾妻橋線은 앞 역 吾妻橋一丁目에서 만남) 그 쌍이 실제로 만나는 역의 연결로 본다
+_RSN=collections.defaultdict(list)
+for r_,q_,n_ in m.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_RSN[r_].append((q_,n_))
+def _way271(r,at,to):
     """계통 r에서 역 at을 떠나 역 to로 가는 쪽. up은 순번이 작은 쪽, 둘 다 없으면 빈 묶음"""
     i_=[q for q,n in _RSN[r] if G_(n)==G_(at)]
     return {'up' if b<a else 'down' for a in i_ for b in (q for q,n in _RSN[r] if n==to) if a!=b}

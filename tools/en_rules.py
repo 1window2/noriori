@@ -258,13 +258,18 @@ def number(text):
 CHOME=re.compile(r'^(.*?)(\d+|[一二三四五六七八九十]+)丁目$')
 # 二十·三十丁目은 「にじっ·にじゅっ·さんじゅっ」이다. 십의 자리(に·さん) 뒤 じっ·じゅっ을 받지 않아 西二十丁目이 Nishini 20-chome였다 (5회차 2026-11-24)
 CHOME_READ=re.compile('(?:(?:に|さん)?(?:じっ|じゅっ)|(?:(?:に|さん)?じゅう)?(?:いっ|に|さん|よん|ご|ろく|なな|はっ|きゅう)?)ちょうめ$')
+CHOME_ALT={4:'し',7:'しち',9:'く'}
 EKIMAE=re.compile(r'^(JR)?(.*?)駅前(大通|通)?$')
 TERMINAL=re.compile(r'^(.*)空港第(\d)(?:・第(\d))?ターミナル$')
 
 def chome(ja,kana,known):
     m=CHOME.match(ja)
     # 지명 없이 丁目만인 정류장은 앞에 띄어 쓰지 않는다 (旭川電気軌道 一丁目)
-    return m and f"{place(m.group(1),CHOME_READ.sub('',kana),known)} {number(m.group(2))}-chome".lstrip()
+    if not m:return m
+    # 四·七·九를 し·しち·く로 읽는 이름은 위 꼴이 숫자를 떼지 못한다(松島四丁目 まつしま|し|ちょうめ가 Matsushimashi 4-chome이던 것). 그 숫자일 때만 뗀다
+    r=CHOME_READ.sub('',kana);n=number(m.group(2));alt=CHOME_ALT.get(n%10)
+    if alt and r+'ちょうめ'==kana and len(r)>len(alt) and r.endswith(alt):r=r[:-len(alt)]
+    return f"{place(m.group(1),r,known)} {n}-chome".lstrip()
 
 def ekimae(ja,kana,known):
     m=EKIMAE.match(ja)

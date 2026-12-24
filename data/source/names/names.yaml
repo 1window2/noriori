@@ -51143,7 +51143,7 @@
 - {"entity_type": "node", "id": "n_kumommyo", "lang": "en", "text": "Idogawa", "source": "rule", "valid_to": "1951-03-01"}
 - {"entity_type": "node", "id": "n_matsushima_2_chome", "lang": "ja", "text": "松島四丁目", "source": "wikipedia", "valid_to": "1971-08-20", "kana": "まつしましちょうめ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_matsushima_2_chome", "lang": "ko", "text": "마츠시마시초메", "source": "rule", "valid_to": "1971-08-20", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_matsushima_2_chome", "lang": "en", "text": "Matsushimashi 4-chome", "source": "rule", "valid_to": "1971-08-20"}
+- {"entity_type": "node", "id": "n_matsushima_2_chome", "lang": "en", "text": "Matsushima 4-chome", "source": "rule", "valid_to": "1971-08-20"}
 - {"entity_type": "node", "id": "n_kotoden_yashima", "lang": "ja", "text": "屋島登山口", "source": "hand", "valid_from": "1929-04-21", "valid_to": "1950-04-16", "kana": "やしまとざんぐち", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_kotoden_yashima", "lang": "ko", "text": "야시마토잔구치", "source": "rule", "valid_from": "1929-04-21", "valid_to": "1950-04-16", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kotoden_yashima", "lang": "en", "text": "Yashimatozanguchi", "source": "rule", "valid_from": "1929-04-21", "valid_to": "1950-04-16"}

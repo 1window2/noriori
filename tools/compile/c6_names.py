@@ -520,7 +520,7 @@ print('읽기 없는 이름의 빠진 한국어·영어를 일본어 표기로',
 # 「노드|그 일본어 이름」 공식 영어는 컴파일 때 붙는 보정 행(source_patch)에도 앞선다. 생성 단계(en_rules.fix_nodes)는 보정 행을 못 보아
 # 蛍茶屋支線 浜町アーケード(2018~, 노선 한정 기간 행)가 규칙 꼴 「Hamanomachiakedo」로 남았다 (10-2회차 D1)
 import en_rules as _enrO
-_OFF6=_enrO.load_official()
+_OFF6=_enrO.load_official();_JAW6=_enrO.load_jawiki()
 _jx6={(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')):x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja'}
 for x in names:
     if x['entity_type']!='node' or x['lang']!='en' or x.get('source')=='official':continue
@@ -528,13 +528,17 @@ for x in names:
     if not j_:continue
     # 꼬리 표식 이름(〇〇仮停車場·〇〇乗降場 등 _MARK_TAILS)은 공식 키가 이름만일 수 있어 꼬리를 뗀 이름으로도 찾는다. 앞의 두 찾기가 먼저다
     tl_=_mark_tail(j_)
-    v_=_OFF6.get(x['id']+'|'+j_) or _OFF6.get(x['id']+'|'+_enrO.plainja(j_)) or (tl_ and _OFF6.get(x['id']+'|'+j_[:-len(tl_)]))
+    # 보정 열쇠의 (臨)은 반각 괄호다. DB의 표식은 전각이라 맞춰 찾는다(玄武洞 1912~1918 공식 Gembudo가 걸리지 않던 것)
+    jh_=j_.replace('（臨）','(臨)');s6_='official'
+    v_=next((_OFF6[k_] for k_ in (x['id']+'|'+j_,x['id']+'|'+jh_,x['id']+'|'+_enrO.plainja(j_)) if k_ in _OFF6),None) or (tl_ and _OFF6.get(x['id']+'|'+j_[:-len(tl_)]))
+    # 공식이 없으면 일본어 위키 정보칸 로마자가 규칙보다 앞선다(DESIGN §9.1 ②). 표식 붙은 이름은 그 이름 열쇠가 있을 때만
+    if not v_ and jh_!=j_ and x.get('source')=='rule' and x['id']+'|'+jh_ in _JAW6:v_=_JAW6[x['id']+'|'+jh_];s6_='wikipedia'
     if not v_:continue
     # 표식 붙은 이름((臨)玄武洞·〇〇仮乗降場·〇〇仮停車場)의 공식 값은 이름만이다. 영어 표식(seasonal·temp.)은 MARK 규칙대로 붙인다
     mk_='rinji' if j_.startswith(('（臨）','(臨)')) else 'kari' if tl_ is not None else None
     t_=v_['en']
     if mk_ and not t_.endswith(MARK[mk_]['en'].format('').strip()):t_=MARK[mk_]['en'].format(t_)
-    x['text']=t_;x['source']='official'
+    x['text']=t_;x['source']=s6_
 # 노드 열쇠(지금 이름) 공식 영어도 기본 이름 행(노선 한정·기간 없음)에 컴파일 때 건다. 생성 단계(en_rules.fix_nodes)는 시드 동결 뒤 돌지 않아,
 # 동결 때 흡수한 손 행(zz_hand.yaml의 新宿 京王新線)이나 동결 뒤 더한 공식 행(温泉前（旧）)이 규칙 출처로 남았다 (12회차 2차 동결 독립 감사 F2).
 # 옛 표식 （旧）은 아래 표식 규칙이 다시 단다. 공식 행에 ja가 있으면 지금 일본어 이름(표식 뗀 꼴)과 같을 때만 건다
