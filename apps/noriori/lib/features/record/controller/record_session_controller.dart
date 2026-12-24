@@ -389,6 +389,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     // 기본 탑승일은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
     final today = ref.read(rideDefaultDateProvider);
     _trail.clear();
+    _hearEditHits(null);
     final builder = SelectorBuilder(_network);
     final day = DateSpan.parse(today);
     final current = (route == main ? _network.routesOfLineMainFirst(lineId) : [route]).any((id) => builder.build(id, day).any((row) => row.selectable));
@@ -425,8 +426,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       dateInput: seed.dateInput,
       editingRideId: seed.editingRideId,
     );
-    await _loadEditHits();
-    if (!await _refresh()) return;
+    if (!await _loadEditHits() || !await _refresh()) return;
     // 칩이 없는 계통(본선 줄에 이어 그린 계통)이면 화면은 본선 줄이다
     final main = state.mainRoute;
     if (main != null && state.routeId != main && !state.chips.contains(state.routeId)) state = state.copyWith(routeId: main);
@@ -470,22 +470,34 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       dateInput: dateInput,
       editingRideId: editingRideId ?? state.editingRideId,
     );
-    await _loadEditHits();
-    if (!await _refresh()) return;
+    if (!await _loadEditHits() || !await _refresh()) return;
     _pickNode(fromNode);
   }
 
-  /// 고치는 기록을 뺀 탄 단위를 읽어 둔다. 미리 보기가 고르는 순간 이 값을 쓴다.
-  /// 선택기가 살아 있는 동안 듣고 있어 다시 읽지 않는다. 읽지 못하면 빈 값으로 센다(미리 보기만 틀린다).
-  Future<void> _loadEditHits() async {
+  /// 고치는 기록을 뺀 탄 단위의 듣기. 미리 보기가 고르는 순간 쓰므로 고치는 동안 값을 놓지 않는다.
+  ProviderSubscription<AsyncValue<Map<int, String?>>>? _editHits;
+
+  /// 고치는 기록이 [id]로 바뀌었다. 앞 기록의 듣기는 놓는다. 새 기록이면 null이다.
+  void _hearEditHits(RideId? id) {
+    final before = _editHits;
+    _editHits = id == null ? null : ref.listen(unitHitsExcludingProvider(id), (_, _) {});
+    before?.close();
+  }
+
+  /// 고치는 기록을 뺀 탄 단위를 읽어 둔다. 읽지 못하면 빈 값으로 센다(미리 보기만 틀린다).
+  /// 읽는 동안도 전환 중([busy])이다. 그사이 다른 전환이 시작됐으면 거짓이고 부른 쪽은 멈춘다.
+  Future<bool> _loadEditHits() async {
+    final generation = ++_generation;
     final id = state.editingRideId;
-    if (id == null) return;
-    ref.listen(unitHitsExcludingProvider(id), (_, _) {});
-    try {
-      await ref.read(unitHitsExcludingProvider(id).future);
-    } on Object {
-      // 미리 보기만 쓰는 값이다
+    _hearEditHits(id);
+    if (id != null) {
+      try {
+        await ref.read(unitHitsExcludingProvider(id).future);
+      } on Object {
+        // 미리 보기만 쓰는 값이다
+      }
     }
+    return generation == _generation;
   }
 
   /// 탄 단위. 기록 수정이면 고치는 기록을 뺀 값이다.
@@ -1446,7 +1458,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       ticket: RideTicketData(
         lineName: ride.legs.first.lineLabel,
         fromName: ride.legs.first.fromLabel,
-        toName: ride.legs.first.toLabel,
+        // 계통을 넘은 기록은 구간이 여럿이다. 도착역은 마지막 구간의 것이다(바퀴 수로 나뉜 구간은 모두 같다)
+        toName: ride.legs.last.toLabel,
         // 기준일보다 이른 날짜는 설명 없이 날짜 모름이다 (DESIGN §4.6)
         dateInput: ready.demoted ? null : ready.dateInput,
         meters: ready.meters,

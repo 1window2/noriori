@@ -101,7 +101,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         final line = widget.editLine;
         unawaited(line == null
             ? controller.openForEdit(seed)
-            : controller.openLineForEdit(lineId: line.lineId, routeId: line.routeId, fromNode: line.fromNode, dateInput: seed.dateInput));
+            : controller.openLineForEdit(
+                lineId: line.lineId,
+                routeId: line.routeId,
+                fromNode: line.fromNode,
+                dateInput: seed.dateInput,
+                editingRideId: seed.editingRideId,
+              ));
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
