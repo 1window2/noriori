@@ -407,7 +407,19 @@ class PackDownloader {
       await stream.listen(null).cancel();
       return '크기 상한($limit) 초과';
     }
-    final out = await file.open(mode: FileMode.writeOnly);
+    // 듣기 전의 StreamIterator.cancel은 응답을 놓아 주지 않는다. 파일을 여는 사이에 실패하거나 취소하면 여기서 버린다
+    final RandomAccessFile out;
+    try {
+      out = await file.open(mode: FileMode.writeOnly);
+    } on Object {
+      await stream.listen(null).cancel();
+      rethrow;
+    }
+    if (_aborted) {
+      await stream.listen(null).cancel();
+      await out.close();
+      return '취소';
+    }
     final chunks = _chunks = StreamIterator(stream.timeout(idleLimit));
     var size = 0;
     try {

@@ -443,6 +443,29 @@ void main() {
       expect(folders(), isEmpty);
     });
 
+    test('파일을 열지 못하거나 여는 사이에 취소해도 받던 응답을 놓아 준다', () async {
+      await publish();
+      for (final cancel in [false, true]) {
+        final dropped = Completer<void>();
+        final reply = StreamController<List<int>>(onCancel: dropped.complete);
+        late PackDownloader pack;
+        pack = downloader(via: (url) async {
+          if (!url.path.endsWith('.zip')) return fetch(url);
+          if (cancel) {
+            Timer.run(pack.abort);
+          } else {
+            Directory(p.join(datasets.path, '.tmp-2027-01-01')).deleteSync(recursive: true);
+          }
+          return reply.stream;
+        });
+        final offer = await pack.check(currentEdition: '2026-11-02') as PackAvailable;
+        final got = await pack.download(offer).timeout(const Duration(seconds: 5));
+        expect(got, cancel ? isA<PackCancelled>() : isA<PackDownloadFailed>());
+        await dropped.future.timeout(const Duration(seconds: 5));
+        expect(folders(), isEmpty);
+      }
+    });
+
     test('받은 것을 쓰지 못하면 끝없이 기다리지 않고 실패한다', () async {
       await publish();
       final (pack, offer) = await offered(via: (url) async {
