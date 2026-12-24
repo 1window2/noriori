@@ -10,7 +10,7 @@ typedef RemainingGroups = ({
   List<BrowseLine> lines,
 });
 
-/// 노선마다 구간 → 지금 그 구간을 가진 회사. 두 회사가 나눠 가진 노선의 남은 구간을 회사 경계에서 끊는다 (14회차)
+/// 노선마다 구간 → 지금 그 구간을 가진 회사. 두 회사가 나눠 가진 노선의 남은 구간을 회사 경계에서 끊는다
 Map<String, Map<String, String>> edgeOwners(BrowseTree tree) {
   final out = <String, Map<String, String>>{};
   for (final category in tree.categories) {
@@ -27,9 +27,9 @@ Map<String, Map<String, String>> edgeOwners(BrowseTree tree) {
 }
 
 /// 탄 적 있는 노선(시작했고 아직 다 타지 않은 노선)의 남은 구간만 구한다. 조금 남은 노선이 먼저다.
-/// 안 탄 노선은 [sectionsOf]를 부르지 않는다: 수백 개 노선의 노선도를 화면에 들어올 때마다 만들지 않는다 (13회차).
+/// 안 탄 노선은 [sectionsOf]를 부르지 않는다: 수백 개 노선의 노선도를 화면에 들어올 때마다 만들지 않는다.
 /// 두 회사가 나눠 가진 노선도 노선 전체로 한 번만 구하고, 회사별은 구간의 회사([RemainingSection.operatorId])로 나눈다.
-/// 회사마다 노선을 다시 펼치면 같은 구간이 두 번 나왔다 (14회차)
+/// 회사마다 노선을 다시 펼치면 같은 구간이 두 번 나온다
 RemainingGroups remainingGroups(BrowseTree tree, List<RemainingSection> Function(String lineId) sectionsOf) {
   final lines = [
     for (final line in tree.mergedLines)
@@ -120,7 +120,7 @@ final class RemainingData {
   /// 탄 적 있는 노선의 남은 구간. 구간의 회사별로 묶었고 그 회사 몫이 조금 남은 노선이 먼저다.
   final List<(String, List<RemainingSection>)> groups;
 
-  /// 노선별 남은 구간. 노선마다 한 번만 구했다. `가까운 곳`이 다시 만들지 않게 넘긴다.
+  /// 노선별 남은 구간. 노선마다 한 번만 구하고, `가까운 곳`이 다시 만들지 않게 넘긴다.
   final Map<String, List<RemainingSection>> byLine;
   final Map<String, String> names;
 

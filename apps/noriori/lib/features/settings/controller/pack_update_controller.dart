@@ -101,7 +101,7 @@ class PackUpdateController extends Notifier<PackStep> {
     if (state is PackChecking || state is PackDownloading || state is PackVerifying) return;
     state = const PackChecking();
     final alive = ref.keepAlive();
-    // read로 꺼내면 autoDispose가 다음 틀에 내려받기를 버려 HttpClient를 닫는다(「Bad state: Client is closed」, 13회차 실기기).
+    // read로 꺼내면 autoDispose가 다음 틀에 내려받기를 버려 HttpClient를 닫는다(「Bad state: Client is closed」).
     // 일이 끝날 때까지 구독을 쥐고 있다가 finally에서 놓아 fetcher.close가 그때 불리게 한다
     final sub = ref.listen(packDownloaderProvider, (_, _) {});
     try {

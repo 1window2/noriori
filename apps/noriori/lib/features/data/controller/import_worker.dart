@@ -3,7 +3,7 @@ import 'dart:isolate';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart' show uuidV5;
 
-// 가져오기의 무거운 계산을 작업 격리에서 돌린다 (9회차 점검 A10). 행마다 경로를 맞추는 일은 행 수에
+// 가져오기의 무거운 계산을 작업 격리에서 돌린다. 행마다 경로를 맞추는 일은 행 수에
 // 비례하고, UI 격리에서 돌면 그동안 진행 표시가 멈춘다. core는 순수 Dart라 그대로 옮겨진다.
 //
 // 모두 최상위 함수다. 컨트롤러의 메서드 안에서 클로저를 만들면 `ref`까지 딸려 가 보낼 수 없다.

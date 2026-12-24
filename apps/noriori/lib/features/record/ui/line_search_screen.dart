@@ -111,14 +111,14 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
           autofocus: true,
           autocorrect: false,
           // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
-          // 글을 치면 지우기 단추가 생겨 칸이 높아진다. 위 정렬(기본)이면 글이 그만큼 위로 튀었다
+          // 글을 치면 지우기 단추가 생겨 칸이 높아진다. 위 정렬(기본)이면 글이 그만큼 위로 튄다
           textAlignVertical: TextAlignVertical.center,
           decoration: InputDecoration(
             hintText: t.hint,
             border: InputBorder.none,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(vertical: 8),
-            // 적은 글을 한 번에 지운다 (10-2회차 B6)
+            // 적은 글을 한 번에 지운다
             suffixIcon: _text.isEmpty
                 ? null
                 : IconButton(

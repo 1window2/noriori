@@ -235,7 +235,7 @@ class BackupController extends Notifier<BackupState> {
 
   /// 전체판 CSV나 격리 사본에서 읽은 내용을 병합하면 달라지는 것.
   ///
-  /// [foreign]이면 처음 보는 기기의 기록이 들어오는지도 본다 (보안 점검 S06). 백업 파일은 남에게 받은 것일 수 있다.
+  /// [foreign]이면 처음 보는 기기의 기록이 들어오는지도 본다. 백업 파일은 남에게 받은 것일 수 있다.
   /// 이 기기의 격리 사본에서 살린 기록은 옛 기기 ID를 달고 있어도 남의 것이 아니라 보지 않는다.
   Future<MergeOffer> offerContents(BackupContents contents, {bool foreign = true}) async {
     final own = foreign ? await ref.read(deviceIdProvider.future) : null;

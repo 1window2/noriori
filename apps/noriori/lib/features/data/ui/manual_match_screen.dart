@@ -365,7 +365,7 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // 목록과 막대의 경계는 그림자만으로는 흐리다. 위에 1px 선을 긋는다(시뮬레이터 화면 점검 2026-12-16)
+    // 목록과 막대의 경계는 그림자만으로는 흐리다. 위에 1px 선을 긋는다
     return Material(
       elevation: 3,
       child: Column(

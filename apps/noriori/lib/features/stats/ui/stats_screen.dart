@@ -60,7 +60,7 @@ class StatsScreen extends StatelessWidget {
     if (picked != null && context.mounted) ref.read(_basisProvider.notifier).set(BasisYear(picked));
   }
 
-  // 숨은 탭(다른 탭을 보는 중, 위에 다른 화면)이면 기록이 바뀌어도 다시 구하지 않는다 (ActiveTabBuilder, 13회차)
+  // 숨은 탭(다른 탭을 보는 중, 위에 다른 화면)이면 기록이 바뀌어도 다시 구하지 않는다 (ActiveTabBuilder)
   @override
   Widget build(BuildContext context) => ActiveTabBuilder(builder: _build);
 
@@ -124,7 +124,7 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    // 화면 읽기에 누를 수 있는 줄(버튼)로 이름과 값을 한 번에 읽힌다 (13회차 재검증)
+    // 화면 읽기에 누를 수 있는 줄(버튼)로 이름과 값을 한 번에 읽힌다
     return TapSemantics(
       container: true,
       label: value.isEmpty ? label : '$label, $value',
@@ -165,13 +165,13 @@ class _Body extends StatelessWidget {
     final nodes = ref.watch(riddenNodesProvider).value ?? const <String>{};
     final total = data.total;
     // 기간이 없는 누적 값(이번 달, 누적 탑승 거리, 방문)은 현행·역대에서 보이고 연도 기준에서만 숨긴다.
-    // 올해를 골라도 연도 기준이면 숨긴다: 연도 화면의 숫자는 모두 그해 말까지의 기록이다 (13회차)
+    // 올해를 골라도 연도 기준이면 숨긴다: 연도 화면의 숫자는 모두 그해 말까지의 기록이다
     final lifetime = basis is! BasisYear;
     // 방문 역 수는 역 방문과 승하차역의 합이다. 완주율과 별도 지표다 (DESIGN §5.2)
     final stepped = ref.watch(stationMarksProvider).stepped;
     final visited = lifetime ? stepped.length : 0;
     final visitedClosed = stepped.difference(network.openGroups).length;
-    // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다 (14회차)
+    // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다
     final lifetimeStations = nodes.map(network.groupOf).toSet().length;
     // 연도 기준의 지나간 역은 완주율 분자와 같이 그해 말까지 끝난 기록의 역만 센다 (DESIGN §5.4)
     final stations = lifetime
@@ -180,7 +180,7 @@ class _Body extends StatelessWidget {
             ref.watch(riddenNodeHisProvider).value ?? const <String, String?>{},
             network.data.nodeGroups,
             basis,
-            // 그해 분모에 들고 그해 말까지 탄 구간의 역만 센다(폐지 지선 분기역이 살아 있어도 탄 구간이 없으면 제외, 13회차 재검증)
+            // 그해 분모에 들고 그해 말까지 탄 구간의 역만 센다(폐지 지선 분기역이 살아 있어도 탄 구간이 없으면 제외)
             yearNodes: switch (basis) {
               BasisYear(:final year) => yearRiddenNodes(network.data, hits, year),
               _ => null,
@@ -238,7 +238,7 @@ class _Body extends StatelessWidget {
         // 폐선만 탔어도 기록은 있다. 수집과 연도별로 가는 입구를 숨기지 않는다
         if (hits.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: NoticeText(t.empty, textAlign: TextAlign.center))),
-        // 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 같은 자리에 둔다. 배지·가 본 역 수는 기간 없는 누적 값이다 (14회차)
+        // 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 같은 자리에 둔다. 배지·가 본 역 수는 기간 없는 누적 값이다
         if (hits.isNotEmpty) ...[
           const SizedBox(height: 12),
           _EntryRow(

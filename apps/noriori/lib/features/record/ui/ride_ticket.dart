@@ -115,7 +115,7 @@ class _TicketDropState extends State<_TicketDrop> with SingleTickerProviderState
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    // 화면 읽기·스위치 제어를 쓰면 5초 안에 「되돌리기」를 찾아 누르기 어렵다. 스스로 닫지 않는다(9회차 점검 A20)
+    // 화면 읽기·스위치 제어를 쓰면 5초 안에 「되돌리기」를 찾아 누르기 어렵다. 스스로 닫지 않는다
     if (!MediaQuery.accessibleNavigationOf(context)) _timer = Timer(const Duration(seconds: 5), _leave);
   }
 
@@ -216,7 +216,7 @@ class RideTicket extends StatelessWidget {
                           style: text.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
                         ),
                       Text(data.lineName, style: text.labelMedium),
-                      // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다 (13회차)
+                      // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다
                       // 좁은 폭에서는 줄을 접는다. 한 줄 말줄임이면 영어 이름에서 도착역을 읽을 수 없었다
                       LayoutBuilder(
                         builder: (context, box) => NoWidowText(

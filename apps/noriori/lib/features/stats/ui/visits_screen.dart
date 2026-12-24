@@ -30,7 +30,7 @@ class VisitsScreen extends ConsumerWidget {
                   spacing: 2,
                   children: [
                     Text(t.count(n: data.total), style: text.headlineMedium),
-                    // 승하차와 역 방문은 겹치지 않게 나눈다: 둘의 합이 위의 수다 (14회차)
+                    // 승하차와 역 방문은 겹치지 않게 나눈다: 둘의 합이 위의 수다
                     NoWidowText(t.breakdown(a: data.boarded, b: data.visitedOnly), style: text.bodySmall),
                     NoWidowText(
                       [

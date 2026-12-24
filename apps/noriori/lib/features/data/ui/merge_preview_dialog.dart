@@ -157,7 +157,7 @@ class MergePreviewDialog extends StatelessWidget {
                 ],
               ),
             ),
-            // 처음 보는 기기에서 만든 기록이 들어온다. 남에게 받은 파일일 수 있다 (보안 점검 S06)
+            // 처음 보는 기기에서 만든 기록이 들어온다. 남에게 받은 파일일 수 있다
             if (preview.unseenDevices > 0)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

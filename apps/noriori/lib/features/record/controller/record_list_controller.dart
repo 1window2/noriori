@@ -95,7 +95,7 @@ DraftEndsKey draftEndsKey(String? dateInput, RideLeg first, RideLeg last) => (
     );
 
 /// 고치는 중인 기록의 두 끝 역의 지금 언어·그날 이름. 기록 수정의 구간 카드가 쓴다.
-/// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 언어를 바꾸면 카드만 옛 언어로 남았다(v1.0.4 시뮬레이터 시험 2026-12-21).
+/// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 그대로 쓰면 언어를 바꾼 뒤 카드만 옛 언어로 남는다.
 /// 이름이 없는 역은 null이라 저장된 이름표를 쓰게 둔다.
 final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, String? to}), DraftEndsKey>((ref, key) async {
   final network = ref.watch(networkProvider);

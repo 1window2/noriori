@@ -51,7 +51,7 @@ final continueRowsProvider = FutureProvider<List<LineRow>>((ref) async {
   final recents = ref.watch(recentLinesProvider);
   final tree = trees.value;
   final recent = recents.value;
-  // 읽는 동안은 빈 목록이 아니라 읽는 중이다. 빈 목록으로 끝내면 기록이 있어도 「첫 탑승 기록」 안내가 잠깐 비쳤다 (13회차).
+  // 읽는 동안은 빈 목록이 아니라 읽는 중이다. 빈 목록으로 끝내면 기록이 있어도 「첫 탑승 기록」 안내가 잠깐 비친다.
   // 위 값이 오면 다시 만들어지므로 이 미래는 버려진다
   for (final value in [trees, recents]) {
     if (value case AsyncValue(hasValue: false, hasError: true, :final error, :final stackTrace?)) {
@@ -59,7 +59,7 @@ final continueRowsProvider = FutureProvider<List<LineRow>>((ref) async {
     }
   }
   if (tree == null || recent == null) return Completer<List<LineRow>>().future;
-  // 두 회사가 나눠 가진 노선은 노선 전체로 본다. 회사 몫만 보이면 %·남은 km·위치 띠가 노선 상세와 어긋난다 (14회차)
+  // 두 회사가 나눠 가진 노선은 노선 전체로 본다. 회사 몫만 보이면 %·남은 km·위치 띠가 노선 상세와 어긋난다
   final byLine = {
     for (final line in tree.mergedLines)
       if (line.score.started && !line.score.complete) line.lineId: line,

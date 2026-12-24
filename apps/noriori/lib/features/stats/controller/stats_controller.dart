@@ -4,7 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/session_providers.dart';
 
 // 통계 화면이 그리는 값. 화면의 build 안에서 구하면 화면이 다시 그려질 때마다(다른 값이 도착할 때, 알약·막대를 누를 때)
-// 전 구간을 다시 훑는다. 여기 두면 입력(기록·판·오늘)이 바뀔 때만 다시 구한다 (9회차 4차 점검 R4B-14).
+// 전 구간을 다시 훑는다. 여기 두면 입력(기록·판·오늘)이 바뀔 때만 다시 구한다.
 
 /// 이번 달 새로 탄 거리 (통계 탭 머리).
 final monthNewMetersProvider = Provider.autoDispose<int>((ref) {

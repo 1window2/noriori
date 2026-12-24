@@ -29,7 +29,7 @@ class SettingsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 기록·통계와 같은 제목 줄 (14회차)
+            // 기록·통계와 같은 제목 줄
             TabTitle(context.t.tabs.settings),
             Expanded(child: _list(context, ref)),
           ],

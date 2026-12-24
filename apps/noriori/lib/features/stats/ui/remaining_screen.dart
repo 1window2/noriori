@@ -138,7 +138,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
       case _View.shortest:
         final rows = data.byShortest;
         if (rows.isEmpty) return [center(_emptyText(data.empty))];
-        // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다 (14회차)
+        // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다
         final book = ref.read(nameBookProvider);
         return [
           for (final (line, sections) in rows) ...[
@@ -156,7 +156,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         if (_locating) return loading;
         final here = _here;
         if (here == null) return [_locationFailed(_failed)];
-        // 모든 노선의 남은 구간과 역 좌표는 위치를 얻은 뒤에만 읽는다 (13회차)
+        // 모든 노선의 남은 구간과 역 좌표는 위치를 얻은 뒤에만 읽는다
         final NearbyData nearby;
         switch (ref.watch(remainingNearbyProvider)) {
           case AsyncValue(hasValue: true, value: final value?):

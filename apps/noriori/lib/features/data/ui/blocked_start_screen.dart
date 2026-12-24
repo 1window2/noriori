@@ -21,8 +21,7 @@ enum RescueShown {
 
 /// 앱 본체로 들어갈 수 없을 때의 화면. 어떤 경우에도 기록을 지우는 길을 두지 않는다.
 ///
-/// 예외 원문은 번역되지 않은 개발 문구라 본문에 두지 않는다. 짧은 분류 코드와 함께 「자세히」 안에 접어 둔다
-/// (9회차 점검 B06).
+/// 예외 원문은 번역되지 않은 개발 문구라 본문에 두지 않는다. 짧은 분류 코드와 함께 「자세히」 안에 접어 둔다.
 class BlockedStartScreen extends StatelessWidget {
   const BlockedStartScreen.update({super.key, this.onRescue})
       : _kind = _Blocked.update,

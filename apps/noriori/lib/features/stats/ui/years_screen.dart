@@ -159,7 +159,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
 class _Bar extends StatelessWidget {
   const _Bar({required this.label, required this.stat, required this.ratio, required this.selected, required this.onTap});
 
-  /// 읽는 글. 해와 그 해의 값이다. 막대 높이만으로는 값을 알 수 없다 (9회차 4차 점검 R4B-17)
+  /// 읽는 글. 해와 그 해의 값이다. 막대 높이만으로는 값을 알 수 없다
   final String label;
   final YearStat stat;
   final double ratio;

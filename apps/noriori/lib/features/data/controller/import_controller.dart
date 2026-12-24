@@ -337,7 +337,7 @@ class ImportController extends Notifier<ImportStep> {
   }
 
   /// 행마다 기록을 만든다. 역 이름은 모든 행의 물음을 모아 한 번에 읽는다: 행마다 읽으면 행 수만큼
-  /// DB 격리를 오간 뒤에야 저장이 시작된다 (9회차 앱 2차 점검 B08).
+  /// DB 격리를 오간 뒤에야 저장이 시작된다.
   Future<List<Ride>> _rides(
     List<ImportRow> rows, {
     required String edition,
@@ -359,7 +359,7 @@ class ImportController extends Notifier<ImportStep> {
     }
     final answers = (await ref.read(packReaderProvider).nodeNamesFor(asks)).iterator;
     Map<String, String> next() => (answers..moveNext()).current;
-    // 노선 이름표는 역 이름과 같이 그날의 이름이다. 직접 저장한 기록과 같다 (DESIGN §8, 9회차 4차 점검 R4B-12).
+    // 노선 이름표는 역 이름과 같이 그날의 이름이다. 직접 저장한 기록과 같다 (DESIGN §8).
     // 그날 이름표는 날짜마다 한 번만 만든다
     final today = ref.read(nameBookProvider);
     final books = {null as String?: today};

@@ -165,7 +165,7 @@ class _YearGridState extends State<_YearGrid> {
     final tokens = context.tokens;
     final t = context.t;
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.textMuted);
-    // 달 이름 줄은 글자 배율을 따라 높아진다. 18로 못 박으면 큰 글자에서 첫 요일 줄과 겹친다 (9회차 4차 점검 R4B-09)
+    // 달 이름 줄은 글자 배율을 따라 높아진다. 18로 못 박으면 큰 글자에서 첫 요일 줄과 겹친다
     final labelHeight = math.max(
       _labelHeight,
       MediaQuery.textScalerOf(context).scale((labelStyle?.fontSize ?? 11) * (labelStyle?.height ?? 1.3)) + 2,
@@ -181,7 +181,7 @@ class _YearGridState extends State<_YearGrid> {
     final lead = first.weekday % 7;
     int week(int offset) => (lead + offset) ~/ 7;
     final weeks = week(count - 1) + 1;
-    // 왼쪽 요일 열(월·수·금). 가장 넓은 글자에 맞춘 폭이고 옆으로 넘겨도 제자리에 있다 (14회차)
+    // 왼쪽 요일 열(월·수·금). 가장 넓은 글자에 맞춘 폭이고 옆으로 넘겨도 제자리에 있다
     final weekdays = t.years.weekHead;
     final dayColumn = weekdays.map((label) => textWidth(context, label, labelStyle)).fold(0.0, math.max) +
         6;
@@ -237,7 +237,7 @@ class _YearGridState extends State<_YearGrid> {
                         Positioned(
                           top: 0,
                           left: week(DateTime.utc(widget.year, month).difference(first).inDays) * step,
-                          // 달 머리는 짧은 이름이다. 날짜 글의 달 이름(t.date.months)은 그대로 둔다 (14회차)
+                          // 달 머리는 짧은 이름이다. 날짜 글의 달 이름(t.date.months)은 그대로 둔다
                           child: Text(t.years.monthHead[month - 1], style: labelStyle),
                         ),
                       // 날짜 글자는 칸마다 한 번만 만든다
@@ -249,7 +249,7 @@ class _YearGridState extends State<_YearGrid> {
                           height: cell,
                           child: _Day(
                             key: ValueKey('day-$day'),
-                            // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다 (9회차 4차 점검 R4B-17)
+                            // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다
                             label: switch (widget.days[day]) {
                               null => day,
                               final ridden => '$day, ${t.years.rides(n: ridden.rides)} · ${kmLabel(ridden.km10 * 100)} km',

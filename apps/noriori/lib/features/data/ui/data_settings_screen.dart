@@ -120,7 +120,7 @@ class DataSettingsScreen extends ConsumerWidget {
                 : null,
             onTap: () => _backup(context, ref),
           ),
-          // 다른 화면으로 가는 줄만 꺾쇠를 단다. 내보내기·지금 백업은 그 자리에서 일한다 (14회차)
+          // 다른 화면으로 가는 줄만 꺾쇠를 단다. 내보내기·지금 백업은 그 자리에서 일한다
           NavTile(
             title: t.restore,
             subtitle: t.restoreHint,
@@ -144,7 +144,7 @@ class DataSettingsScreen extends ConsumerWidget {
               trailing: spinner(kind),
               onTap: () => _export(context, ref, kind),
             ),
-          // 내보낸 백업 파일을 남에게 보낼 수 있다. 무엇이 들어 있는지 적어 둔다 (보안 점검 S10).
+          // 내보낸 백업 파일을 남에게 보낼 수 있다. 무엇이 들어 있는지 적어 둔다.
           // 왼쪽 선은 위아래 ListTile 글과 맞춘다(테마의 contentPadding)
           Padding(
             padding: _tileTextPadding(context).copyWith(top: 4, bottom: 12),
@@ -153,7 +153,7 @@ class DataSettingsScreen extends ConsumerWidget {
               spacing: 4,
               children: [
                 NoticeText(t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
-                // 남에게 보낼 파일은 기기 식별자·가져온 파일 이름이 없는 전체 CSV를 권한다 (보안 점검 S10)
+                // 남에게 보낼 파일은 기기 식별자·가져온 파일 이름이 없는 전체 CSV를 권한다
                 NoticeText(t.exportShareHint, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),

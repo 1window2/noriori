@@ -110,7 +110,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                 ? Center(child: Text(t.empty))
                 : LayoutBuilder(
                     builder: (context, box) {
-                      // 칸은 정사각이되, 큰 글자에서는 이름 3줄과 퍼센트가 들어갈 만큼 높인다. 못 박으면 셋째 줄이 잘린다 (9회차 4차 점검 R4B-09)
+                      // 칸은 정사각이되, 큰 글자에서는 이름 3줄과 퍼센트가 들어갈 만큼 높인다. 못 박으면 셋째 줄이 잘린다
                       final text = Theme.of(context).textTheme;
                       final scaler = MediaQuery.textScalerOf(context);
                       double lineOf(TextStyle? style, double size) => scaler.scale((style?.fontSize ?? size) * (style?.height ?? 1.3));
@@ -201,7 +201,7 @@ class _Cell extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final done = complete ?? score.complete;
-    // 완주한 칸은 퍼센트 글이 없고 테두리만 달라진다. 읽는 글에는 상태를 적는다 (9회차 4차 점검 R4B-17)
+    // 완주한 칸은 퍼센트 글이 없고 테두리만 달라진다. 읽는 글에는 상태를 적는다
     final spoken = '$name, ${done ? context.t.stats.kpi.complete : percentLabel(score)}';
     final tap = onTap;
     final cell = Material(
@@ -240,7 +240,7 @@ class _Cell extends StatelessWidget {
         ),
       ),
     );
-    // 다 타지 않은 칸은 맨 아래에 다른 화면과 같은 진행 막대를 가늘게 깐다 (14회차)
+    // 다 타지 않은 칸은 맨 아래에 다른 화면과 같은 진행 막대를 가늘게 깐다
     final body = done
         ? cell
         : Stack(

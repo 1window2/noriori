@@ -114,7 +114,7 @@ class _NewsDialog extends ConsumerWidget {
   }
 }
 
-/// 설정의 변경 내역. 기록 변경과 철도망 변경을 두 갈래로 나눈다 (14회차).
+/// 설정의 변경 내역. 기록 변경과 철도망 변경을 두 갈래로 나눈다.
 /// 보관 기간(최근 [keepDays]일)은 기록 변경에만 해당한다. 철도망 변경은 데이터에서 다시 만들므로 기간이 없고 건수만 자른다.
 class NewsHistoryScreen extends ConsumerWidget {
   const NewsHistoryScreen({super.key});
