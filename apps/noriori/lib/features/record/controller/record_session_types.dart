@@ -298,3 +298,89 @@ final class EditRouteSeed {
   /// 한 바퀴 기록의 바퀴 수.
   final int laps;
 }
+
+/// 한 방향 운행·정차 때문에 화면이 알릴 것 (DESIGN §8 한 방향 운행·한 방향 정차).
+final class OneWayNote {
+  const OneWayNote.stop({
+    required String this.node,
+    required this.label,
+    required this.down,
+    required this.from,
+    required this.to,
+    this.alight = false,
+    this.canReverse = true,
+  })  : kind = OneWayKind.stop,
+        meters = null;
+  const OneWayNote.section({required this.down, required this.from, required this.to, this.canReverse = true})
+      : kind = OneWayKind.section,
+        alight = false,
+        node = null,
+        label = null,
+        meters = null;
+  const OneWayNote.around({required int this.meters, required this.down, required this.from, required this.to})
+      : kind = OneWayKind.around,
+        alight = false,
+        canReverse = true,
+        node = null,
+        label = null;
+
+  const OneWayNote._copy({
+    required this.kind,
+    required this.node,
+    required this.label,
+    required this.down,
+    required this.alight,
+    required this.canReverse,
+    required this.meters,
+    required this.from,
+    required this.to,
+  });
+
+  /// `방향 바꾸기`가 없는 같은 알림. 맞바꾸기를 받지 않았을 때 쓴다: 고른 것이 이미 그 반대다.
+  OneWayNote get withoutReverse => OneWayNote._copy(
+        kind: kind,
+        node: node,
+        label: label,
+        down: down,
+        alight: alight,
+        canReverse: false,
+        meters: meters,
+        from: from,
+        to: to,
+      );
+
+  final OneWayKind kind;
+
+  /// 한 방향 열차만 서는 역.
+  final String? node;
+
+  /// 상·하행 이름(`down`·`up`). 없으면 한 방향이라고만 적는다.
+  final String? label;
+
+  /// 탈 수 있는 방향이 목록 아래쪽인가.
+  final bool down;
+
+  /// 하차전용 역(仮降車場)을 출발역으로 골랐다.
+  final bool alight;
+
+  /// `방향 바꾸기`로 풀 수 있는가. 하차전용 역을 첫 탭으로 고른 때와, 출발역을 다른 계통에서 넘겨받아 이 계통에 줄이 없을 때는 아니다.
+  final bool canReverse;
+
+  /// 순환에서 돌아가는 길로 센 거리.
+  final int? meters;
+
+  /// 사용자가 고른 출발과 도착. `방향 바꾸기`가 뒤집는다.
+  final StopPick from;
+  final StopPick to;
+}
+
+enum OneWayKind {
+  /// 한 방향 열차만 서는 역을 반대 방향으로 골랐다. 받지 않는다.
+  stop,
+
+  /// 한 방향으로만 다니는 구간을 거꾸로 골랐다. 받지 않는다.
+  section,
+
+  /// 한 방향으로만 도는 순환에서 거꾸로 골라 돌아가는 길로 받았다.
+  around,
+}

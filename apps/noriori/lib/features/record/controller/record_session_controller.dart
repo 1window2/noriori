@@ -6,8 +6,8 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
-import 'record_session_types.dart';
 import '../../../app/shown_name.dart';
+import 'record_session_types.dart';
 
 export 'record_session_types.dart';
 
@@ -79,10 +79,10 @@ final class RecordSessionState {
   final StopPick? from;
   final StopPick? to;
 
-  /// 그 계통의 모든 역 줄.
+  /// 그 계통의 모든 역 줄. 접힌 줄 안의 역 줄도 본선 줄 뒤에 든다.
   final List<SelectorRow> rows;
 
-  /// 체크박스를 거친 역 줄. 줄기 칸의 번호가 이 순서다.
+  /// 표시 설정을 거친 본선 역 줄(접힌 줄 안은 빠진다). 줄기 칸의 번호가 이 순서다.
   final List<SelectorRow> visible;
 
   /// 화면에 그리는 줄 (DESIGN §8.1).
@@ -517,13 +517,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       pickLap();
       return state.to != null;
     }
-    final candidates = <SelectorRow>[
+    final candidates = [
       for (final row in state.rows)
         if (row.node == node && row.selectable && row.seq != from.seq) row,
-      for (final line in state.lines)
-        if (line is FoldLine)
-          for (final row in line.fold.rows.rows)
-            if (row.node == node && row.selectable && row.seq != from.seq) row,
     ];
     for (final row in candidates) {
       tap(row);
@@ -637,10 +633,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   /// [node]로 옮길 줄. 보이는 본선 줄이 먼저이고, 없으면 접힌 선형 안의 줄(화면이 그 선형을 편다), 그다음 같은 역 묶음의 다른 노드다.
   /// 고를 수 있는 줄만 찾지 않는다(그날 폐역인 갈림 역도 그 자리로 옮긴다). 어디에도 없으면(그 역을 숨겼다) 옮기지 않는다
   int? _rowOf(String node) {
-    final group = _network.data.nodeGroups[node];
-    bool same(String other) => other == node;
-    bool grouped(String other) => group != null && _network.data.nodeGroups[other] == group;
-    for (final test in [same, grouped]) {
+    for (final test in <bool Function(String other)>[(other) => other == node, (other) => _network.sameStation(other, node)]) {
       for (final row in state.visible) {
         if (test(row.node)) return row.seq;
       }
@@ -1001,15 +994,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     return note?.withoutReverse;
   }
 
-  /// 지금 줄(접힌 줄 포함)에서 고른 역의 줄.
-  SelectorRow? _rowAt(StopPick pick) {
-    bool same(SelectorRow row) => row.seq == pick.seq && row.node == pick.node;
-    return state.rows.where(same).firstOrNull ??
-        [
-          for (final line in state.lines)
-            if (line is FoldLine) ...line.fold.rows.rows.where(same),
-        ].firstOrNull;
-  }
+  /// 지금 줄에서 고른 역의 줄.
+  SelectorRow? _rowAt(StopPick pick) =>
+      state.rows.where((row) => row.seq == pick.seq && row.node == pick.node).firstOrNull;
 
   /// [from]에서 [to]로 다시 고른다. 순환에서 [way]로 탔으면 반대쪽으로 돌고, 한 바퀴면 [laps]를 지킨다.
   OneWayNote? _repick(SelectorRow from, SelectorRow to, {required String? way, required int laps}) {
@@ -1102,14 +1089,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     };
     final directional = state.stopDirections.isNotEmpty || routes.any(network.isDirectional);
     if (!directional) return null;
-    final rows = <int, SelectorRow>{
-      for (final row in state.rows) row.seq: row,
-      for (final line in state.lines)
-        if (line is FoldLine)
-          for (final row in line.fold.rows.rows) row.seq: row,
-    };
     return {
-      for (final row in rows.values)
+      for (final row in state.rows)
         if (row.selectable && row.seq != from.seq)
           if (_record(from, StopPick(row.seq, row.node)).reason case final reason
               when reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection)
@@ -1476,92 +1457,6 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
 /// 계통을 넘어 고른 구간에서 한 계통 몫. 저장하는 구간 하나다.
 typedef _AcrossLeg = ({String lineId, String routeId, String from, String to, String? direction, String? asOf, bool unknown});
-
-/// 한 방향 운행·정차 때문에 화면이 알릴 것 (DESIGN §8 한 방향 운행·한 방향 정차).
-final class OneWayNote {
-  const OneWayNote.stop({
-    required String this.node,
-    required this.label,
-    required this.down,
-    required this.from,
-    required this.to,
-    this.alight = false,
-    this.canReverse = true,
-  })  : kind = OneWayKind.stop,
-        meters = null;
-  const OneWayNote.section({required this.down, required this.from, required this.to, this.canReverse = true})
-      : kind = OneWayKind.section,
-        alight = false,
-        node = null,
-        label = null,
-        meters = null;
-  const OneWayNote.around({required int this.meters, required this.down, required this.from, required this.to})
-      : kind = OneWayKind.around,
-        alight = false,
-        canReverse = true,
-        node = null,
-        label = null;
-
-  const OneWayNote._copy({
-    required this.kind,
-    required this.node,
-    required this.label,
-    required this.down,
-    required this.alight,
-    required this.canReverse,
-    required this.meters,
-    required this.from,
-    required this.to,
-  });
-
-  /// `방향 바꾸기`가 없는 같은 알림. 맞바꾸기를 받지 않았을 때 쓴다: 고른 것이 이미 그 반대다.
-  OneWayNote get withoutReverse => OneWayNote._copy(
-        kind: kind,
-        node: node,
-        label: label,
-        down: down,
-        alight: alight,
-        canReverse: false,
-        meters: meters,
-        from: from,
-        to: to,
-      );
-
-  final OneWayKind kind;
-
-  /// 한 방향 열차만 서는 역.
-  final String? node;
-
-  /// 상·하행 이름(`down`·`up`). 없으면 한 방향이라고만 적는다.
-  final String? label;
-
-  /// 탈 수 있는 방향이 목록 아래쪽인가.
-  final bool down;
-
-  /// 하차전용 역(仮降車場)을 출발역으로 골랐다.
-  final bool alight;
-
-  /// `방향 바꾸기`로 풀 수 있는가. 하차전용 역을 첫 탭으로 고른 때와, 출발역을 다른 계통에서 넘겨받아 이 계통에 줄이 없을 때는 아니다.
-  final bool canReverse;
-
-  /// 순환에서 돌아가는 길로 센 거리.
-  final int? meters;
-
-  /// 사용자가 고른 출발과 도착. `방향 바꾸기`가 뒤집는다.
-  final StopPick from;
-  final StopPick to;
-}
-
-enum OneWayKind {
-  /// 한 방향 열차만 서는 역을 반대 방향으로 골랐다. 받지 않는다.
-  stop,
-
-  /// 한 방향으로만 다니는 구간을 거꾸로 골랐다. 받지 않는다.
-  section,
-
-  /// 한 방향으로만 도는 순환에서 거꾸로 골라 돌아가는 길로 받았다.
-  around,
-}
 
 /// 그날([day]) 서지 않고 그 뒤에 여는 역의 노드 → 여는 날. 아직 열지 않은 역([StopState.beforeOpen])은 연 날,
 /// 정차 공백에 든 역(폐역 모양에 다시 서는 해)은 다시 서는 날이다. 이 역들은 여는 날의 이름으로 적는다.

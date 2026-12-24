@@ -268,10 +268,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         };
     final want = edgesOf(stored);
     if (want.isEmpty) return;
-    final groups = _network.data.nodeGroups;
-    String group(String node) => groups[node] ?? node;
     bool near(ServiceStop stop, NodeId node) =>
-        group(stop.node) == group(node.value) || (stop.onward != null && group(stop.onward!) == group(node.value));
+        [stop.node, ?stop.onward].any((at) => _network.sameStation(at, node.value));
     final froms = [for (final stop in state.stops) if (near(stop, stored.first.fromNode)) stop];
     final tos = [for (final stop in state.stops) if (near(stop, stored.last.toNode)) stop];
     final closed = _loops;
@@ -506,7 +504,6 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   ServiceSessionState _with(
     ServiceSessionState base, {
-    Set<String>? open,
     ServiceStop? from,
     ServiceStop? to,
     bool? up,
@@ -526,7 +523,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         edition: base.edition,
         all: base.all,
         stops: base.stops,
-        open: open ?? base.open,
+        open: base.open,
         names: base.names,
         japanese: base.japanese,
         readings: base.readings,

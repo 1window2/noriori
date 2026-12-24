@@ -101,9 +101,9 @@ final class _PackRecentSource implements RecentSearchSource {
   Future<Map<RecentSearchKey, SearchRow>> resolve(List<RecentSearchKey> keys) async {
     final hits = await _sources.reader.searchHitsFor([for (final key in keys) (key.kind, key.id)]);
     final rows = await searchRowsFor(_sources, hits);
+    final keyed = [for (final row in rows) (RecentSearchKey.of(row), row)];
     final found = <RecentSearchKey, SearchRow>{};
     for (final key in keys) {
-      final keyed = [for (final row in rows) (RecentSearchKey.of(row), row)];
       final exact = keyed.where((item) => item.$1 == key).firstOrNull;
       final near = exact ?? keyed.where((item) => item.$1 != null && item.$1!.sameLine(key)).firstOrNull;
       if (near != null) found[key] = near.$2;
