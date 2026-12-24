@@ -1,35 +1,25 @@
 # -*- coding: utf-8 -*-
 # compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge
-import sys,os,json,sqlite3,collections,heapq,re,math
+import json,collections,re
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,join_operator
+from rules import FLOOR,ovr,join_operator
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 22개
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     ERA,KMPER,WARN,_nopatch,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
 )
-# 구획 2(c2_hubs)에서 받는 이름 6개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
     HUBLIM,HUBPAIR,SPLITPAIR,_sp_together,_together,hubs,
 )
-# 구획 3(c3_links)에서 받는 이름 1개
+# 구획 3(c3_links)에서 받는 이름
 from compile.c3_links import (
     junctions,
 )
-# 구획 4(c4_write)에서 받는 이름 7개
+# 구획 4(c4_write)에서 받는 이름
 from compile.c4_write import (
     _ATTR_OF,_jvalid,by_route,db,links,names,t,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('a_', 'b_', 'f_', 'g', 'hi_', 'k_', 'l_', 'lo_', 'rs_', 'src_', 't_', 'to_', 'u_', 'v_', 'vf_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('a_', 'b_', 'f2_', 'f_', 'src_', 'v_'))
-import compile.c3_links as _from_c3_links
-_take_bound(_from_c3_links,globals(),('a_', 'b_', 'f_', 'hi_', 'k_', 'l_', 'lo_', 't_', 'u_', 'v_'))
-import compile.c4_write as _from_c4_write
-_take_bound(_from_c4_write,globals(),('a_', 'b_', 'f_', 'g', 'k_', 'l_', 't_', 'to_', 'u_', 'v_', 'vf_'))
 
 # ---- 재설계 1단계 표 (docs/redesign.md §2.1) ----
 # 지금 값에서 옮겨 온 첫 판이고 근거는 다음 단계(N05 후보, 선로 연결, 정차 기간)에서 바꾼다. 앱은 아직 읽지 않는다

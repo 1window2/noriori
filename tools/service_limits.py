@@ -67,7 +67,6 @@ def limits(S,sid,eds):
     return out
 def order(eds):return sorted(eds,key=lambda e:lohi(e.get('from'))[0] or lohi(e.get('seen'))[0] or '')
 def main():
-    import sqlite3
     from audit_services import Services,ROOT
     from common import open_ro
     P=os.path.join(ROOT,'data','overrides','services.json');o=lambda f:json.load(open(os.path.join(ROOT,'data','overrides',f),encoding='utf-8'))

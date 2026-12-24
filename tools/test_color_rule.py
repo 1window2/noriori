@@ -2,7 +2,7 @@
 # 노선 색 규칙(docs/rules/line-colour.md, tools/color_rule.py·color_table.py)의 시험. 지어낸 노선 하나로 단계마다 본다. DB는 읽지 않는다
 import sqlite3,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import color_rule as cr,color_table as ct,colors
+import color_table as ct,colors
 DAY='2020-01-01';FAILED=[]
 def eq(got,want,what):
     if got!=want:FAILED.append((what,got,want))

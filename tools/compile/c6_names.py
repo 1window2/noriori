@@ -1,33 +1,21 @@
 # -*- coding: utf-8 -*-
 # compile 구획 6: 이름 행 정리(仮乗降場·臨時駅 기간 이름, 계통 이름 채움, 끝난 노선 이름), names.sqlite 쓰기와 검색 색인
-import sys,os,json,sqlite3,collections,heapq,re,math
+import os,json,sqlite3,collections,re
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+from rules import ovr,STOP_TAIL
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 20개
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     PREFIX_KANA,WARN,_IDENT,_LATE_KANA,_SIGW,_al,_dt0,_edge,_enrE,_lo,_nopatch,_p_hi,aliases,attr,err,lines,nodes,routes,services,stops,
 )
-# 구획 2(c2_hubs)에서 받는 이름 1개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
     _nl,
 )
-# 구획 4(c4_write)에서 받는 이름 16개
+# 구획 4(c4_write)에서 받는 이름
 from compile.c4_write import (
     BUS,ENDPT,VIEWN,_NFIRST,_NLAST,_NLASTHI,_finish_db,_rl,archive,by_route,check_dates,mp,names,np_,pub,t,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('_m', '_p', 'a_', 'b_', 'base_', 'c_', 'f_', 'hi_', 'j_', 'k_', 'l_', 'ln_', 'lo_', 'mine', 'mine_', 'nd_', 'p_', 'r_', 'ro_', 's_', 'src_', 'st_', 't_', 'u_', 'v_', 'x', 'x_', 'y_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('a_', 'b_', 'f2_', 'f_', 'p_', 's_', 'src_', 'v_', 'x', 'x_'))
-import compile.c3_links as _from_c3_links
-_take_bound(_from_c3_links,globals(),('_m', '_side', 'a_', 'b_', 'c_', 'f_', 'hi_', 'j_', 'k_', 'l_', 'lo_', 'p_', 'r_', 's_', 'st_', 't_', 'u_', 'v_', 'x', 'x_', 'y_'))
-import compile.c4_write as _from_c4_write
-_take_bound(_from_c4_write,globals(),('a_', 'b_', 'c_', 'f_', 'j_', 'ja_', 'k_', 'ka', 'l_', 'lang_', 'ol_', 'own_', 'p_', 'pj_', 'r_', 's_', 'st_', 't_', 'u_', 'v_', 'x', 'x_', 'y_'))
-import compile.c5_period as _from_c5_period
-_take_bound(_from_c5_period,globals(),('a_', 'b_', 'cuts', 'f2_', 'f_', 'hi_', 'k_', 'l_', 'lo_', 'p_', 's_', 'src_', 't_', 'u2_', 'u_', 'v_', 'x'))
 import compile.c1_overrides as _wt_c1_overrides
 import compile.c4_write as _wt_c4_write
 

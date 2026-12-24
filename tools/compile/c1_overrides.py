@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 # compile 구획 1: data/source와 보정 표를 읽고, 사건을 재생해 영업 행(attr)·정차(stops)·노드 나누기와 분모 단위까지 만든다
 # 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다 (docs/research/audit10-plan.md W8)
-import sys,os,json,sqlite3,collections,heapq,re,math
+import os,json,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,proj_frac,split_coords,edge_insert_id,insert_point
-import schema
+from rules import FLOOR,ovr,dist_m,Traced,line_display,proj_frac,split_coords,edge_insert_id,insert_point
 
 
 TODAY=AS_OF

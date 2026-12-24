@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 # compile 구획 2: 같은 역 묶음 나누기, 환승 쌍 판정(hub_rule), hub 다시 만들기
-import sys,os,json,sqlite3,collections,heapq,re,math
+import collections,re
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
-import schema
-# 구획 1(c1_overrides)에서 받는 이름 23개
+from rules import ovr,dist_m,NEAR
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     SPLIT_OF,WARN,_GRP_PRE,_MVPAIRS,_SPLITP,_d2,_dt0,_mvto,_nopatch,_pos,_sp_hi,_sp_lo,attr,err,groups,hubs,lines,names,nodes,positions,routes,
     stop_gaps,stops,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('a_', 'b_', 'i_', 'm', 'n', 'p_', 'prev_', 's_', 'x_'))
 
 # 같은 역 묶음(group) = 같은 역 (DESIGN §2.8 B, S2 판정). 생성기·이전 쌍·이름이 묶었어도 아래 쌍은 서로 다른 역이라 묶음을 가른다 (3회차 전수 점검 kanto_3-03·kanto_3-04·kyushu_2-04·kyushu_1-016·tohoku_1-008, 8회차 W1b):
 #  ① 같은 계통에서 같은 날 둘 다 정차(京浜逗子–逗子海岸, 北馬場–南馬場, 初代 桜町–小川町→桜町). 두 옛 역이 한 새 역으로 합쳐진 이전 쌍이 옛 두 역을 잇던 꼴

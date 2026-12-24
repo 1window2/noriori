@@ -175,7 +175,6 @@ def passed_turns(turns):
     되돌아가는 이음이 아니다(田端 湘南新宿ライン: 田端信号場에서 中里トンネル로 곧게 이어지고 역에는 닿지 않음). 스위치백 표식(compile)과 감사 K68a·K68b·K196·K197이 함께 쓴다"""
     turns=list(turns);return {t[:6] for t in turns}-{t[:6] for t in turns if t[6]}
 
-from lib import VARIANTS
 import lib as _lib
 def variants(s):
     """표기 차이만 있는 글자를 하나로. 감사의 대조는 한 노선·한 역 안이라 「の」·「ノ」도 같게 본다 (lib.variants no=True)"""

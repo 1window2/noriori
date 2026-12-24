@@ -2,7 +2,6 @@
 # 컴파일한 master DB와 색 사실(data/overrides/color_facts.json·company_colors.json)에서 노선 색 결과 표를 셈한다. 규칙은 docs/rules/line-colour.md, 판정은 tools/color_rule.py.
 # 컴파일(tools/compile/c5_color.py)이 이 결과를 쓰고, 감사 K280이 같은 함수로 다시 셈해 맞춘다. 여기에도 노선 ID나 색 값은 없다
 import bisect,collections
-from colors import CONFIDENCE
 from color_rule import Place,Rule,every_stop,FAR
 from lib import lohi
 from service_ends import bare

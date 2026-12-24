@@ -1,24 +1,17 @@
 # -*- coding: utf-8 -*-
 # compile 구획 3: 선로 연결·노선 단위 보기·시기별 끝 역·연결 행(route_link) 만들기
-import sys,os,json,sqlite3,collections,heapq,re,math
+import collections,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,way_of,service_turns,passed_turns
-import schema
-# 구획 1(c1_overrides)에서 받는 이름 32개
+from rules import FLOOR,ovr,dist_m,SYSCLS,turn_limit,way_of,service_turns,passed_turns
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_pos,_reindex,adj,aliases,attr,cur,edges,err,junctions,life,lines,load_geo,
     names,nodes,other,route_edges,route_rank,routes,services,stop_gaps,stops,
 )
-# 구획 2(c2_hubs)에서 받는 이름 15개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
     HTAB,HUBNOT,HUBPAIR,HUBX_ID,MOVEPART,_HID_R,_far,_ops_of,by_route,hub_not,hubmem,hubn,node_stops,ppos,same_station_name,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('L_', '_b', '_c', '_f', '_g', '_h', '_hit', '_k', '_m', '_rv', '_t', '_x', 'a_', 'b_', 'base', 'c_', 'cov_', 'd0_', 'd_', 'e', 'e_', 'ends_', 'f_', 'g_', 'h', 'h_', 'hi_', 'i_', 'j', 'k_', 'l_', 'lo_', 'm', 'mn', 'n', 'n_', 'nx_', 'nxt_', 'o', 'o_', 'ok_', 'ord_', 'p0_', 'p_', 'q', 'q_', 'r', 'rid2_', 's_', 'same_', 'sd_', 'side_', 'sp_', 'st_', 't_', 'u_', 'v_', 'w_', 'x', 'x_', 'y_', 'ys_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('L_', '_a', '_b', '_g', 'a_', 'b_', 'f_', 'gx_', 'h', 'i_', 'm', 'n', 'n_', 'p_', 's_', 'v_', 'w_', 'x', 'x_'))
 
 # (노드 나누기·합치기를 마친 뒤에 붙인다: 나눈 노드(都電 赤羽橋 등)를 가리키는 행이 있다)
 # 노면전차 운행 계통표(data/overrides/tram_systems.json, 3회차 kanto_1-007·tohoku_1-007): 계통이 노선 경계를 넘는 곳은 선로가 이어져 있다.

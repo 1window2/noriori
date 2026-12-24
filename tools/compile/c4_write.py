@@ -1,32 +1,24 @@
 # -*- coding: utf-8 -*-
 # compile 구획 4: 검사, master.sqlite에 표 쓰기(t·check_dates·_finish_db), 배치·정차·연결·병주·열람 전용·분모 표
-import sys,os,json,sqlite3,collections,heapq,re,math
+import os,json,sqlite3,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+from rules import FLOOR,ovr
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 47개
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     EI_EST,_EI_GEO,ERA,NOOP,SPLIT,SPLITP_EDGE,TODAY,WARN,_IDENT,_SPLITP,_SPLITP_GEO,_edge,_eln,_lo,_n,_nopatch,_rows_plat,_sign_days,_sp_hi,_svc_split_extra,
     _temp_windows,adj,aliases,archive,attr,denom,dround,edges,err,groups,is_jr,kms,life,lines,load_geo,names,nodes,ops,other,positions,route_edges,
     route_rank,routes,services,stop_gaps,stops,unit_rows,
 )
-# 구획 2(c2_hubs)에서 받는 이름 10개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
     HTAB,HUBLIM,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_together,hubs,node_stops,ppos,
 )
-# 구획 3(c3_links)에서 받는 이름 27개
+# 구획 3(c3_links)에서 받는 이름
 from compile.c3_links import (
     _END,_ENDIV,_attach_end,_ENDROW,_RBL,_SIDX,_THR,_clip_iv,_dtm,_edge_iv,_hull,_iv_sub,_ivu,_ivx,_maybe_period,_minus,_nat,_rep_day,_rev_ang,_rspan,junctions,
     links,neighbors,rdir,sharp_c,track_ok,ucos,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('L_', '_b', '_l', '_ln', '_x', 'a', 'a_', 'b', 'b0_', 'b_', 'c', 'c_', 'cur_', 'cuts_', 'd0_', 'd_', 'e', 'e_', 'ed_', 'ei_', 'eid_', 'el_', 'es_', 'f0_', 'f_', 'first', 'g_', 'h_', 'hit_', 'i', 'i_', 'j', 'j_', 'k', 'k_', 'km', 'l', 'l_', 'lg_', 'line_', 'ls_', 'm_', 'n', 'n_', 'nb_', 'nx_', 'o_', 'on_', 'p', 'p0_', 'p_', 'per_', 'prev_', 'q', 'q_', 'r_', 'rid_', 'rr_', 'run', 's', 's_', 'same_', 'sd_', 'seq', 'side', 'sl_', 'sp_', 'ss_', 'st_', 't_', 'to_', 'u', 'u_', 'v_', 'vf_', 'w_', 'x', 'x_', 'y', 'y_', 'z_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('L_', '_a', '_b', 'a_', 'b_', 'f_', 'i_', 'n', 'n_', 'p_', 'prev_', 'rid_', 's', 's_', 'v_', 'w_', 'x', 'x_'))
-import compile.c3_links as _from_c3_links
-_take_bound(_from_c3_links,globals(),('L_', 'X', 'Y', '_a', '_b', '_n', '_rows', '_tw', '_x', 'a2_', 'a_', 'b_', 'c_', 'cand', 'd0_', 'd1_', 'd_', 'e', 'e_', 'f_', 'g_', 'h_', 'i_', 'iv_', 'j', 'j_', 'k_', 'ks_', 'l_', 'la', 'n', 'n_', 'nx', 'nx_', 'o_', 'p0_', 'p1_', 'p_', 'q', 'q_', 'r_', 'rid_', 's', 's_', 'same_', 'sd_', 'segs_', 'sel_', 'sp_', 'st_', 't_', 'u_', 'v_', 'w', 'w_', 'x', 'x_', 'y_'))
 import compile.c1_overrides as _wt_c1_overrides
 import compile.c3_links as _wt_c3_links
 
