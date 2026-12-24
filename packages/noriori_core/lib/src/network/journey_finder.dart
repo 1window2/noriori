@@ -246,7 +246,7 @@ final class JourneyMiss extends JourneyResult {
 /// - [alt]: 운행계통 이음을 환승으로 세지 않는 비용(`C_alt`)
 typedef _Tally = ({int weighted, int real, int stale, int shink, int alt});
 
-/// 힙의 한 상태. 비교 키는 (비용 네 칸, 노선 표 자리, 계통, 노드, 막 탄 상태, 경유 층)의 전순서다 (그날 설계 §2.4,
+/// 힙의 한 상태. 비교 키는 (비용 네 칸, 노선 표 자리, 계통, 노드, 막 탄 상태, 경유 층, 환승 수, 온 쪽)의 전순서다 (그날 설계 §2.4,
 /// 경로 후보 설계 §1.2). 가운데 셋은 [_Seat.index]의 차례다.
 final class _Step {
   _Step(
@@ -271,7 +271,7 @@ final class _Step {
   final int suspended;
   final _Seat seat;
 
-  /// 상태 번호(자리·막 탔는지·경유 층).
+  /// 상태 번호(자리·막 탔는지 또는 온 쪽·경유 층·환승 수).
   final int at;
 
   /// 이 노드에서 막 탔다(그 계통으로 아직 달리지 않음). 막 탄 상태에서는 다시 갈아타지 않는다:
@@ -305,7 +305,8 @@ final class _Step {
     if (seat.index != other.seat.index) return seat.index - other.seat.index;
     if (fresh != other.fresh) return fresh ? 1 : -1;
     if (layer != other.layer) return layer - other.layer;
-    return changes - other.changes;
+    if (changes != other.changes) return changes - other.changes;
+    return at - other.at;
   }
 }
 
@@ -597,6 +598,12 @@ final class _Seat {
   /// (노선 표 자리, 계통, 노드) 차례의 번호. 비교 키다.
   late final int index;
 
+  /// 이 자리로 타고 올 수 있는 앞 노드 → 0부터의 번호. 환승 무게 없이 이어 달리는 자리([joins]·[sameLine])는 온 쪽에 달렸다.
+  final arrivals = <String, int>{};
+
+  /// 찾기 상태 번호의 처음. 막 탄 상태 하나와 [arrivals]마다 하나를 쓴다.
+  late final int slot;
+
   /// 그 방향으로 갈 수 있는 칸.
   final hops = <_Hop>[];
 
@@ -653,6 +660,9 @@ final class _Graph {
   final Map<String, Map<String, _Seat>> _byRoute;
 
   _Seat? seatAt(String node, String route) => _byRoute[route]?[node];
+
+  /// 찾기 상태의 수([_Seat.slot]).
+  int slots = 0;
 
   final _remaining = <_Remaining>[];
 
@@ -851,11 +861,17 @@ _Graph _build(Network network, DateSpan? day) {
   _addShinkansenJoins(network, day, graph);
   for (final seat in graph.seats) {
     for (final hop in seat.hops) {
+      hop.to.arrivals.putIfAbsent(seat.node, () => hop.to.arrivals.length);
       hop.to.place.into.add((from: seat.place, meters: hop.meters, kmh: hop.to.kmh));
     }
     for (final seam in seat.seams) {
+      seam.to.arrivals.putIfAbsent(seat.node, () => seam.to.arrivals.length);
       seam.to.place.into.add((from: seat.place, meters: seam.meters, kmh: seam.to.kmh));
     }
+  }
+  for (final seat in graph.seats) {
+    seat.slot = graph.slots;
+    graph.slots += 1 + seat.arrivals.length;
   }
   for (final (i, place) in places.values.toList().indexed) {
     place
@@ -1235,10 +1251,12 @@ _Found? _search(
   Set<_Place> around(Iterable<_Place> places) => {for (final place in places) for (final far in place.near) if (ask.walk.contains(far.kind)) far.place};
   final nearStart = around(starts);
   final nearGoal = around(goal);
-  // 상태 번호: (구조 환승 수, 경유 층, 자리, 막 탔는지). 환승 수는 상한이 있는 찾기만 가른다
-  final span = graph.seats.length * 2;
+  // 상태 번호: (구조 환승 수, 경유 층, 자리, 막 탔는지 또는 온 쪽). 환승 수는 상한이 있는 찾기만 가른다. 온 쪽은 G로 찾을 때만 가른다: 이어 달릴
+  // 수 있는 쪽으로 온 길을, 반대쪽에서 더 싸게 와 거기서 돌아서야 하는 길이 지우지 않는다(大崎→松戸의 日暮里)
+  final span = graph.slots;
   final layers = via.length + 1;
-  int state(_Seat seat, bool fresh, int layer, int changes) => (changes * layers + layer) * span + seat.index * 2 + (fresh ? 1 : 0);
+  int state(_Seat seat, int layer, int changes, {String? from}) =>
+      (changes * layers + layer) * span + seat.slot + (from == null ? 0 : 1 + (timed ? seat.arrivals[from]! : 0));
   bool usable(int suspended) => allowSuspended || suspended == 0;
   // 경유 층 오름: 지금 층의 경유 묶음에 들었고, 「여기서 환승」이면 갈아탈(내릴) 때만 오른다
   int up(int layer, _Place place, {required bool changing}) {
@@ -1258,7 +1276,7 @@ _Found? _search(
     final layer = up(0, place, changing: true);
     for (final seat in place.boards) {
       if (!seat.hops.any((hop) => usable(hop.suspended)) || !rules.stands(seat)) continue;
-      final at = state(seat, true, layer, 0);
+      final at = state(seat, layer, 0);
       final tally = (weighted: 0, real: 0, stale: 0, shink: 0, alt: 0);
       heap.add(best[at] = _Step(_costOf(kind, tally), tally, 0, seat, at: at, fresh: true, layer: layer, changes: 0));
     }
@@ -1278,7 +1296,7 @@ _Found? _search(
     void go(_Seat to, _Tally tally, int suspended, int layer, {int? onto, SeamInfo? seam, String? edge, bool fresh = false, bool change = false}) {
       final changes = within != null && change ? step.changes + 1 : step.changes;
       if ((within != null && changes > within.transfers) || !reaches(to.place, tally)) return;
-      final at = state(to, fresh, layer, changes);
+      final at = state(to, layer, changes, from: fresh ? null : seat.node);
       final held = best[at]?.cost;
       if (held != null && held.$1 < tally.weighted) return;
       final cost = _costOf(kind, tally);
@@ -1289,7 +1307,7 @@ _Found? _search(
       }
       // 탄 자리로 같은 계통을 타고 되돌아오지 않는다. 되돌아온 구간은 길이 0이라 빠지고, 그날 서지 않는 자리에서
       // 갈아탄 것처럼 보이게 된다(1960 佃: 土讃線으로 나갔다 돌아와 徳島線)
-      if (!fresh && (best[at + 1]?.taken ?? false)) return;
+      if (!fresh && (best[state(to, layer, changes)]?.taken ?? false)) return;
       // 다른 계통으로 갈아타면 비용에서 이긴 자리만 정차를 본다
       if (fresh && !identical(to, seat) && !rules.canChange(seat, to)) return;
       heap.add(best[at] = _Step(cost, tally, step.suspended + suspended, to,
@@ -1429,7 +1447,7 @@ _Found? _search(
         final weighted = t.weighted + changing(seat, to) + (timed ? far * walkWeight : far);
         // 이미 더 싸게 탄 자리다
         if (within == null) {
-          final held = best[state(to, true, onward, 0)]?.cost;
+          final held = best[state(to, onward, 0)]?.cost;
           if (held != null && held.$1 < weighted) continue;
         }
         go(

@@ -115,9 +115,20 @@ void main() {
       ('n_wadamisaki', 'n_kobe', 0),
       ('n_kawasaki', 'n_hatchonawate', 1), // 尻手에서 돌아선다
       ('n_gala_yuzawa', 'n_ishiuchi', 1), // 越後湯沢: 연결 행이 없는 갈래
+      ('n_tomakomai', 'n_new_chitose_airport', 1), // 南千歳: 이웃 美々는 신호장이라 그날 정차 행이 없다
+      ('n_kobe_airport', 'n_minami_koen', 1), // 市民広場: 고리의 반대쪽
+      ('n_hasuda', 'n_musashi_urawa', 1), // 大宮: 埼京線은 川越線으로만 이어진다
     ]) {
       final top = first(find(from, to));
       expect(rankingTransfers(network, top), transfers, reason: '$from→$to ${routes(top)}');
+    }
+  }, skip: skip);
+
+  test('어느 쪽으로 가도 G가 같은 길이 1번이다: 싸게 돌아 들어온 길이 이어 달리는 길을 가리지 않는다', () {
+    for (final (from, to) in const [('n_osaki', 'n_matsudo'), ('n_osaki', 'n_minami_senju'), ('n_koto', 'n_nagato_motoyama')]) {
+      final there = estimatedMinutes(network, first(find(from, to)));
+      expect(there, closeTo(estimatedMinutes(network, first(find(to, from))), 0.01), reason: '$from→$to');
+      expect([for (final choice in find(from, to).all) estimatedMinutes(network, choice.journey)], everyElement(greaterThanOrEqualTo(there - 0.01)), reason: '$from→$to');
     }
   }, skip: skip);
 

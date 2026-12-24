@@ -404,7 +404,7 @@ final class Network {
     return out;
   }();
 
-  /// [routeId]의 [node]에서 같은 노선의 다른 계통으로 이어지는 연결.
+  /// [routeId]의 [node]에 적힌 연결([NetLineLink]).
   List<NetLineLink> lineLinksAt(String routeId, String node) => _lineLinks[(routeId, node)] ?? const [];
 
   List<String> routesOfLine(String lineId) => _lineRoutes[lineId] ?? const [];

@@ -397,9 +397,10 @@ final class NetTrackLink {
   final NetPeriod period;
 }
 
-/// 같은 노선 안의 선로 연결 한 행: [routeId]의 [node]에서 같은 노선의 다른 계통으로 이어진다.
+/// 같은 노선의 다른 계통으로 이어 달리는지 보는 선로 연결 한 행: [routeId]의 [node]에서 같은 노선의 다른 계통으로 이어지거나([sameLine]), 계통이 거기서
+/// 끝나고 다른 노선으로 이어진다.
 final class NetLineLink {
-  const NetLineLink({required this.routeId, required this.node, this.side, this.nextStop, this.reverse = false, required this.period});
+  const NetLineLink({required this.routeId, required this.node, this.side, this.nextStop, this.reverse = false, this.sameLine = true, required this.period});
 
   final String routeId;
   final String node;
@@ -412,6 +413,9 @@ final class NetLineLink {
 
   /// 이어지지만 그 역에서 진행 방향을 바꾼다(`route_link_reverse`). 같은 연결의 행에 덧붙는 행이다.
   final bool reverse;
+
+  /// 상대가 같은 노선의 계통이다.
+  final bool sameLine;
   final NetPeriod period;
 }
 

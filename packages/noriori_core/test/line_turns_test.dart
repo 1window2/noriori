@@ -15,15 +15,15 @@ typedef _Route = ({String id, String line, List<String> nodes, List<int> meters}
 _Route _r(String id, String line, List<String> nodes, List<int> meters) => (id: id, line: line, nodes: nodes, meters: meters);
 
 /// 같은 노선 안의 연결: [route]가 [node]에서 [next] 쪽 계통으로 이어진다.
-NetLineLink _link(String route, String node, String next, {String? side, bool reverse = false, NetPeriod? period}) =>
-    NetLineLink(routeId: route, node: node, nextStop: next, side: side, reverse: reverse, period: period ?? _always);
+NetLineLink _link(String route, String node, String next, {String? side, bool reverse = false, bool sameLine = true, NetPeriod? period}) =>
+    NetLineLink(routeId: route, node: node, nextStop: next, side: side, reverse: reverse, sameLine: sameLine, period: period ?? _always);
 
 NetService _service(String id, List<(String, String, String)> parts) => NetService(id: id, closed: false, editions: [
       NetServiceEdition(period: _always, parts: [for (final (route, from, to) in parts) NetServicePart(routeId: route, from: from, to: to)]),
     ]);
 
 Network _net(List<_Route> routes,
-    {List<NetLineLink> links = const [], List<NetService> services = const [], Map<String, NetPeriod> periods = const {}, Set<(String, String)> passOnly = const {}}) {
+    {List<NetLineLink> links = const [], List<NetService> services = const [], Map<String, NetPeriod> periods = const {}, Set<(String, String)> passOnly = const {}, Map<(String, String), NetPeriod> stops = const {}}) {
   final edges = [
     for (final route in routes)
       for (var k = 0; k + 1 < route.nodes.length; k++) (id: '${route.id}_$k', route: route, seq: k),
@@ -42,7 +42,7 @@ Network _net(List<_Route> routes,
     stops: [
       for (final route in routes)
         for (final (seq, node) in route.nodes.indexed)
-          NetStop(routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: _always),
+          NetStop(routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: stops[(route.id, node)] ?? _always),
     ],
     attrs: [
       for (final e in edges)
@@ -143,6 +143,54 @@ void main() {
     int on(String day) => rankingTransfers(late, planJourneyDefault(late, 't', 'm', date: DateSpan.parse(day), today: _today).preferred as Journey);
     expect(on('1985-06-01'), 0);
     expect(on('1995-06-01'), 1);
+  });
+
+  test('이웃 역의 정차 행이 끝나도(신호장) 온 쪽을 알아 돌아선 것을 가린다', () {
+    // 苫小牧→新千歳空港: o가 신호장이 된 뒤에도 열차는 지나간다
+    final signal = _net([main, branch], links: links, stops: {('main', 'o'): _from('1900-01-01', '2017-03-04')});
+    expect(turns(signal, 'main', 'o', 's', 'branch', 'n'), isTrue);
+    expect(turns(signal, 'branch', 'n', 's', 'main', 'o'), isTrue);
+    expect(turns(signal, 'main', 't', 's', 'branch', 'n'), isFalse);
+  });
+
+  test('고리는 돌아서 닿는 역이 아니라 그쪽으로 처음 서는 역을 본다', () {
+    // ポートライナー: e─c로 들어온 본선이 c에서 고리 c─d─j─g─h─c를 돌고 j에서 공항 지선 a가 갈라진다. 지선의 열차는 d 쪽으로만 간다
+    final ring = _net([
+      _r('main', 'l', ['e', 'c', 'd', 'j', 'g', 'h', 'c'], [1000, 1000, 1000, 1000, 1000, 1000]),
+      _r('air', 'l', ['j', 'a'], [2000]),
+    ], links: [
+      _link('main', 'j', 'a', side: 'down'),
+      _link('air', 'j', 'd'),
+    ]);
+    expect(turns(ring, 'air', 'a', 'j', 'main', 'd'), isFalse);
+    expect(turns(ring, 'air', 'a', 'j', 'main', 'g'), isTrue);
+    expect(turns(ring, 'main', 'g', 'j', 'air', 'a'), isTrue);
+  });
+
+  test('거기서 끝나는 계통이 다른 노선으로만 이어지면 본선의 분기 행이 있어도 환승이다', () {
+    // 大宮: 埼京線(branch)은 川越線으로 이어지고 東北本線(main)에는 분기 행만 있다
+    final saikyo = [_link('main', 's', 'n', side: 'down'), _link('branch', 's', 'z', sameLine: false)];
+    expect(turns(_net([main, branch], links: saikyo), 'main', 't', 's', 'branch', 'n'), isTrue);
+    // 다른 노선으로 이어진 것이 다른 때의 일이면 그때의 직통을 지우지 않는다(目蒲線 田園調布)
+    final later = [
+      _link('main', 's', 'n', side: 'down', period: _from('1900-01-01', '2000-08-06')),
+      _link('branch', 's', 'z', sameLine: false, period: _from('2000-08-06')),
+    ];
+    expect(turnsOnLine(_net([main, branch], links: later), a: 'main', before: 't', node: 's', b: 'branch', after: 'n', day: null), isFalse);
+  });
+
+  test('반대쪽에서 더 싸게 온 길이 이어 달릴 수 있는 쪽에서 온 길을 지우지 않는다', () {
+    // s까지 t 쪽으로 오는 길이 k 쪽으로 오는 길보다 조금 멀지만, 지선 m으로 이어 달리는 것은 t 쪽이다(大崎→松戸의 日暮里)
+    final fork = _net([
+      main,
+      _r('branch', 'l', ['s', 'm'], [4000]),
+      _r('west', 'lw', ['a', 't'], [4000]),
+      _r('east', 'le', ['a', 'o'], [3000]),
+    ], links: [_link('main', 's', 'm', side: 'down'), _link('branch', 's', 't')]);
+    final there = plan(fork, 'a', 'm');
+    expect(way(there), ['a-west-t', 't-main-s', 's-branch-m']);
+    expect(rankingTransfers(fork, there), 1);
+    expect(way(plan(fork, 'm', 'a')), ['m-branch-s', 's-main-t', 't-west-a']);
   });
 
   test('연결이 적혀 있지 않으면 두 계통이 모두 거기서 끝날 때만 이어 달린다', () {

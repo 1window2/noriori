@@ -270,16 +270,17 @@ final class NetworkReader {
       ],
       lineLinks: [
         for (final row in await _rows('''
-          SELECT DISTINCT l.route_id, s.node_id AS node, l.side, l.next_stop_node AS next_stop, 0 AS reverse,
+          SELECT DISTINCT l.route_id, s.node_id AS node, l.side, l.next_stop_node AS next_stop, 0 AS reverse, r.line_id = l.other_line_id AS same_line,
             l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
-          FROM master.route_link l JOIN master.route r ON r.id = l.route_id AND r.line_id = l.other_line_id
+          FROM master.route_link l JOIN master.route r ON r.id = l.route_id
             JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
-          WHERE l.kind IN ('branch', 'continue') AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
+          WHERE (l.kind = 'continue' OR l.kind = 'branch' AND r.line_id = l.other_line_id) AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
+            AND r.line_id IN (SELECT line_id FROM master.route GROUP BY line_id HAVING count(*) > 1)
           UNION
-          SELECT l.route_id, s.node_id, NULL, l.next_stop_node, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          SELECT l.route_id, s.node_id, NULL, l.next_stop_node, 1, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
           FROM master.route_link_reverse l JOIN master.route r ON r.id = l.route_id AND r.line_id = l.other_line_id
             JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
-          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
         '''))
           NetLineLink(
             routeId: row.read('route_id'),
@@ -287,6 +288,7 @@ final class NetworkReader {
             side: row.readNullable('side'),
             nextStop: row.readNullable('next_stop'),
             reverse: row.read<int>('reverse') == 1,
+            sameLine: row.read<int>('same_line') == 1,
             period: periodOfRow(row),
           ),
       ],
