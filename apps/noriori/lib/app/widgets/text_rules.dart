@@ -78,9 +78,6 @@ String noWidow(String text) {
   return bound.split('\n').map((line) => _cjk.hasMatch(line) ? _bindTail(line) : _bindLastWord(line)).join('\n');
 }
 
-/// [noWidow]로 묶어 그리는 글. 화면 읽기에는 이음표(U+2060)·줄 안 바뀌는 빈칸을 거른 글([spoken])을 넘긴다.
-/// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
-/// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
 /// 일본어 글머리에 오는 전각 여는 괄호·따옴표
 const _openers = '（「『【〔〈《［｛“‘〘〖';
 
@@ -102,6 +99,9 @@ TextSpan japaneseTextSpan(String text, {TextStyle? style, Locale? locale}) {
   );
 }
 
+/// [noWidow]로 묶어 그리는 글. 화면 읽기에는 이음표(U+2060)·줄 안 바뀌는 빈칸을 거른 글([spoken])을 넘긴다.
+/// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
+/// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
 class NoWidowText extends StatelessWidget {
   const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.japanese = false});
 

@@ -446,7 +446,7 @@ class _SplitSwatch extends CustomPainter {
   bool shouldRepaint(_SplitSwatch old) => old.left != left || old.right != right || old.radius != radius || old.stroke != stroke;
 }
 
-/// 위치 미확인 폐선의 꼬리 견본. 지도의 꼬리(map_home_screen의 _tail)를 눕혀 그린다: 끝으로 갈수록 사라지는 점선 셋이다 (DESIGN §7.3)
+/// 위치 미확인 폐선의 꼬리 견본. 지도의 꼬리(marker_images.dart의 `markerTailImage`)를 눕혀 그린다: 끝으로 갈수록 사라지는 점선 셋이다 (DESIGN §7.3)
 class _TailSwatch extends CustomPainter {
   const _TailSwatch({required this.color});
 
