@@ -135,6 +135,24 @@ class Audit(unittest.TestCase):
         # 괄호 안을 손으로 적은 꼴(대소문자·붙임표), 앞 판의 이름이 빠진 꼴
         s.hit('K265b','s_kosei_kyoto',edit=lambda o,_:s.row(o,'s_kosei_kyoto').update(en='Kosei Line (Kyoto–Omi-shiotsu)'))
         s.hit('K265b','s_kure_hiroshima_mihara',edit=lambda o,_:s.row(o,'s_kure_hiroshima_mihara').pop('name_history'))
+    def test_old_ends(s):
+        # 지금 이름에 양 끝이 없는 계통(고리가 된 名城線)도 옛 이름의 양 끝은 역 이름 그대로여야 한다. 세 언어를 하나씩 망가뜨린다
+        import service_ends as E
+        x=next(x for x in s.o0['services.json'] if not E.has_ends(x['ja']) and any(E.has_ends(h['ja']) for h in x.get('name_history') or []));i=x['id'];k=next(k for k,h in enumerate(x['name_history']) if E.has_ends(h['ja']))
+        for l in E.FORM:
+            def bad(o,_,l=l):h=s.row(o,i)['name_history'][k];h[l]=E.FORM[l].format(E.bare(l,h[l]),'어디','저기')
+            with s.subTest(l=l):s.assertIn((i,f'name_history/{k}/{l}'),[r[:2] for r in s.run_(edit=bad)['K265b']])
+        # 역의 이름이 바뀌면 옛 이름도 따라 걸린다
+        end=max(s.m0.execute('select edition,seq,to_node from service_part where service_id=? and edition<(select max(edition) from service_edition where service_id=?)',(i,i)))[2]
+        s.hit('K265b',i,nsql=[("update name set text='없는역' where entity_type='node' and entity_id=? and lang='ko'",end)])
+    def test_ends_without_sure_day(s):
+        # 시작의 뒤 끝이 끝난 날과 같아 확실히 다닌 날이 없는 판([A..X]~X)도 이름을 센다. 옛 이름 행이 없으면 걸고, 있으면 걸지 않는다
+        import service_ends as E
+        x=next(x for x in s.o0['services.json'] if E.has_ends(x['ja']) and len(x['editions'])>1 and len(x.get('name_history') or [])==1 and x['editions'][0]['from'] and re.fullmatch(r'\d{4}-\d\d-\d\d',str(x['editions'][0]['to'])) and all(x['editions'][0][f]==x['name_history'][0][f] for f in('from','to')));i=x['id']
+        e=x['editions'][0];open_=f"[{e['from'].strip('[]').split('..')[0]}..{e['to']}]"
+        def named(o,_):r=s.row(o,i);r['editions'][0]['from']=r['name_history'][0]['from']=open_
+        def unnamed(o,_):named(o,_);s.row(o,i).pop('name_history')
+        s.assertNotIn(i,[r[0] for r in s.run_(edit=named)['K265b']]);s.assertIn((i,'name_history'),[r[:2] for r in s.run_(edit=unnamed)['K265b']])
     def test_tram_form(s):
         from audit_services import tram_form
         for ja,ko,en in(('京都市電22号系統（甲）','교토 시영 전차 22호 계통 (갑)','Kyoto City Tram Route 22 (A)'),('京都市電補七系統','교토 시영 전차 보7계통','Kyoto City Tram Auxiliary Route 7'),('広島電鉄9号線','히로시마 전철 9호선','Hiroden Line 9'),('都電12系統','도덴 12계통','Toden Route 12')):

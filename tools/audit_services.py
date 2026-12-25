@@ -380,7 +380,7 @@ def _marks(S,own,hue,R):
                 R['K276'].append((l,r,c[7],min(a for a,_ in live),max(b for _,b in live)))
 def _names(S,src,R):
     """K265 이름·읽기·회사"""
-    from service_ends import has_ends,differs as end_diff
+    from service_ends import differs as end_diff
     ed=S.ed
     tri=collections.defaultdict(set)
     for i in ed:
@@ -395,7 +395,8 @@ def _names(S,src,R):
         for l in('ko','en'):tri[l,t[l]].add(t['ja'])
         tri['ja',t['ja']].add((t['ko'],t['en']))
         # 괄호 안의 양 끝은 판의 끝 역과 역 이름에서 셈한 글이어야 한다(규칙은 tools/service_ends.py 머리글). 팩의 이름과 정의의 이름이 같은지도 본다
-        if s_ and has_ends(t['ja'] or s_.get('ja')):
+        # 지금 이름에 괄호가 없는 계통(고리가 된 名城線)도 옛 이름의 양 끝은 본다
+        if s_:
             for f,x,y in end_diff(S,i,s_):R['K265b'].append((i,f,x,y))
         for l in t:
             if s_ and s_.get(l) and (t[l] or '').replace('~','–')!=s_[l]:R['K265b'].append((i,l+'/pack',t[l],s_[l]))
