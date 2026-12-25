@@ -11364,7 +11364,7 @@
       "r_meijo_meiko_line"
      ]
     ],
-    "why": "1971-12-20 大曽根–市役所 개업(2号線 전 구간). 名城線 = 2号線 大曽根–栄–金山–名古屋港 전체. 1974-03-30 개업한 4号線 金山–新瑞橋 쪽 갈래는 다른 계통(s_meijo_ozone_aratamabashi). 그날부터 같은 이름이 둘이라 이름에 양 끝을 붙임. 각역 정차.",
+    "why": "1971-12-20 大曽根–市役所 개업(2号線 전 구간). 名城線 = 2号線 大曽根–栄–金山–名古屋港 전체. 1974-03-30부터는 그날 열린 4号線의 정식 이름도 名城線이라 이름에 양 끝을 붙임. 新瑞橋 쪽 갈래는 회사가 「名城線」으로 실은 것이 확인되는 2000-01-19 뒤만 다른 계통(s_meijo_ozone_aratamabashi)으로 둠. 각역 정차.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=名古屋市営地下鉄名城線&oldid=111699519"
     ]
@@ -11500,7 +11500,7 @@
   "name_history": [
    {
     "ja": "名城線（大曽根–名古屋港）",
-    "ko": "메이죠선 (오조네–나고야코)",
+    "ko": "메이죠선 (오조네–나고야항)",
     "en": "Meijo Line (Ozone–Nagoyako)",
     "from": "1974-03-30",
     "to": "2000-01-19",
@@ -11508,15 +11508,15 @@
    },
    {
     "ja": "名城線（砂田橋–名古屋港）",
-    "ko": "메이죠선 (스나다바시–나고야코)",
-    "en": "Meijo Line (Sunadabashi–Nagoyako)",
+    "ko": "메이죠선 (스나다바시–나고야항)",
+    "en": "Meijo Line (Sunada-bashi–Nagoyako)",
     "from": "2000-01-19",
     "to": "2003-12-13",
     "kana": "めいじょうせん"
    },
    {
     "ja": "名城線（名古屋大学–名古屋港）",
-    "ko": "메이죠선 (나고야다이가쿠–나고야코)",
+    "ko": "메이죠선 (나고야다이가쿠–나고야항)",
     "en": "Meijo Line (Nagoya Daigaku–Nagoyako)",
     "from": "2003-12-13",
     "to": "2004-10-06",
@@ -11532,29 +11532,6 @@
   "kana": "めいじょうせん",
   "kana_source": "jawiki「名古屋市営地下鉄名城線」revid 111699519: 名城線（めいじょうせん）. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
-   {
-    "from": "[1974-03-30..2000-01-19]",
-    "to": "2000-01-19",
-    "parts": [
-     [
-      "名城線・名港線 (2号線)",
-      "大曽根",
-      "金山",
-      "r_meijo_meiko_line"
-     ],
-     [
-      "名城線 (4号線)",
-      "金山",
-      "新瑞橋",
-      "r_meijo_line"
-     ]
-    ],
-    "why": "2나. 名古屋市交通局 노선도가 2号線과 4号線을 「地下鉄名城線」 한 이름으로 싣고 金山에서 名古屋港 쪽과 新瑞橋 쪽으로 갈라 그림. 갈래마다 1개의 계통. 이 이름의 자료는 2001년 것부터라 그 앞에 다닌 것은 확인 못 함(시작 모름). 앞 끝은 金山–新瑞橋이 열린 날. 끝 2000-01-19: 大曽根–砂田橋이 열려 끝이 늘어남. 각역 정차.",
-    "src": [
-     "https://web.archive.org/web/20030106094226/http://www.kotsu.city.nagoya.jp:80/information/mediadata/8_huroku/img/rosenzu.gif",
-     "https://ja.wikipedia.org/w/index.php?title=名古屋市営地下鉄名城線&oldid=111699519"
-    ]
-   },
    {
     "from": "[2000-01-19..2001-02-28]",
     "to": "2003-12-13",
@@ -11578,9 +11555,9 @@
       "r_meijo_line"
      ]
     ],
-    "why": "2나. 2003-01-06 보관된 名古屋市交通局 노선도의 기호표에 「地下鉄名城線」, 두 갈래를 한 색으로 그림. 이어 다닌 것: 名城線 문서 「環状化以前の日中は金山駅 - 栄駅 - 大曽根駅間では新瑞橋方面の系統と名港線直通系統が重なって4分間隔」. 회사가 적은 간격도 大曽根–金山 4분, 金山 남쪽의 두 갈래가 8분씩. 시작 [2000-01-19..2001-02-28]: 앞 끝은 大曽根–砂田橋이 열린 날, 뒤 끝은 2001-02-28(일본 시각)에 보관된 자료의 날: 회사의 「地下鉄駅一覧表」가 砂田橋부터 金山을 거쳐 新瑞橋까지를 「名城線」 1개의 항목으로 실음. 같은 무렵의 시각표와 노선도(2000-01-09판)는 「名城線・４号線」으로 묶어 적음. 각역 정차.",
+    "why": "2나. 2003-04-03(일본 시각)에 보관된 名古屋市交通局 노선도의 기호표에 「地下鉄名城線」, 두 갈래를 한 색으로 그림. 이어 다닌 것: 名城線 문서 「環状化以前の日中は金山駅 - 栄駅 - 大曽根駅間では新瑞橋方面の系統と名港線直通系統が重なって4分間隔」. 회사가 적은 간격도 大曽根–金山 4분, 金山 남쪽의 두 갈래가 8분씩. 시작 [2000-01-19..2001-02-28]: 앞 끝은 大曽根–砂田橋이 열린 날, 뒤 끝은 2001-02-28(일본 시각)에 보관된 자료의 날: 회사의 「地下鉄駅一覧表」가 砂田橋부터 金山을 거쳐 新瑞橋까지를 「名城線」 1개의 항목으로 실음. 같은 무렵의 시각표와 노선도(2000-01-09판)는 「名城線・４号線」으로 묶어 적음. 그 앞(4号線 金山–新瑞橋이 열린 1974-03-30부터)은 이 갈래를 「名城線」으로 실은 회사의 안내를 찾지 못해 판을 두지 않고 정식 노선으로만 보임(docs/rules/service-name.md). 각역 정차.",
     "src": [
-     "https://web.archive.org/web/20030106094226/http://www.kotsu.city.nagoya.jp:80/information/mediadata/8_huroku/img/rosenzu.gif",
+     "https://web.archive.org/web/20030403042620/http://www.kotsu.city.nagoya.jp:80/information/mediadata/8_huroku/img/rosenzu.gif",
      "https://web.archive.org/web/20030106094226/http://www.kotsu.city.nagoya.jp:80/information/mediadata/8_huroku/8_2_eigyourosen.html",
      "https://web.archive.org/web/20020601152556/http://www.kotsu.city.nagoya.jp:80/jigyou/subwayjigyo00/sub-aramashi.htm",
      "https://ja.wikipedia.org/w/index.php?title=名古屋市営地下鉄名城線&oldid=111699519",
@@ -11612,7 +11589,7 @@
     ],
     "why": "2003-12-13 4号線 砂田橋–名古屋大学 개업으로 끝이 늘어남. 끝 2004-10-06: 名古屋大学–新瑞橋이 열려 고리로 다님(s_meijo_loop). 각역 정차.",
     "src": [
-     "https://web.archive.org/web/20030106094226/http://www.kotsu.city.nagoya.jp:80/information/mediadata/8_huroku/img/rosenzu.gif",
+     "https://web.archive.org/web/20030403042620/http://www.kotsu.city.nagoya.jp:80/information/mediadata/8_huroku/img/rosenzu.gif",
      "https://ja.wikipedia.org/w/index.php?title=名古屋市営地下鉄名城線&oldid=111699519"
     ]
    }
@@ -11622,7 +11599,7 @@
   "_unverified": [
    "「名城線」으로 두 갈래를 함께 싣기 시작한 날을 모름(시작은 범위로 적음)"
   ],
-  "note": "ID는 처음 판의 끝 역(大曽根)을 따름. 역 찾기 쪽은 「名城線･４号線」으로 두 이름을 나란히 적음.",
+  "note": "ID는 뺀 옛 판의 끝 역(大曽根)을 따름(2000-01-19 앞의 판은 회사 안내가 없어 판 2026-12-25.3에서 뺌). 역 찾기 쪽은 「名城線･４号線」으로 두 이름을 나란히 적음.",
   "name_history": [
    {
     "ja": "名城線（砂田橋–新瑞橋）",

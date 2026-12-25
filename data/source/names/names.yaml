@@ -57722,13 +57722,13 @@
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線", "kana": "めいじょうせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선", "source": "hand"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線（大曽根–名古屋港）", "kana": "めいじょうせん", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
-- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (오조네–나고야코)", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (오조네–나고야항)", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Ozone~Nagoyako)", "source": "hand", "valid_from": "1974-03-30", "valid_to": "2000-01-19"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線（砂田橋–名古屋港）", "kana": "めいじょうせん", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
-- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (스나다바시–나고야코)", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
-- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Sunadabashi~Nagoyako)", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (스나다바시–나고야항)", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Sunada-bashi~Nagoyako)", "source": "hand", "valid_from": "2000-01-19", "valid_to": "2003-12-13"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "ja", "text": "名城線（名古屋大学–名古屋港）", "kana": "めいじょうせん", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
-- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (나고야다이가쿠–나고야코)", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
+- {"entity_type": "service", "id": "s_meijo_loop", "lang": "ko", "text": "메이죠선 (나고야다이가쿠–나고야항)", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
 - {"entity_type": "service", "id": "s_meijo_loop", "lang": "en", "text": "Meijo Line (Nagoya Daigaku~Nagoyako)", "source": "hand", "valid_from": "2003-12-13", "valid_to": "2004-10-06"}
 - {"entity_type": "service", "id": "s_keio_new", "lang": "ja", "text": "京王新線", "kana": "けいおうしんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_keio_new", "lang": "ko", "text": "케이오 신선", "source": "hand"}
