@@ -233,6 +233,8 @@ def judge(c):
     if k=='svhue':return [h for h,a_,b_ in m.execute('select hex,valid_from_lo,valid_to_hi from service_hue where service_id=?',(c['service'],)) if a_<=c['day']<b_]==([c['hex']] if c['hex'] else [])
     # 운행 계통이 그날(day) 전 구간에 다는 기호(service_mark). code가 null이면 줄이 없음
     if k=='svmark':return [h for h,a_,b_ in m.execute('select code,valid_from_lo,valid_to_hi from service_mark where service_id=? and route_id is null',(c['service'],)) if a_<=c['day']<b_]==([c['code']] if c['code'] else [])
+    # lnmark: 노선(line)의 기호(code) 행 가운데 시작이 적은 글(valid_from) 그대로인 행이 있다. 회사 자료로 좁힌 시작이 넓은 범위로 되돌아가는 것을 잡는다
+    if k=='lnmark':return bool(m.execute('select 1 from line_mark where line_id=? and code=? and valid_from=?',(c['line'],c['code'],c['valid_from'])).fetchone())
     # 계통의 이웃한 두 노드 사이가 그날(day) 받는 노선 색(line_hue)
     if k=='celhue':
         q_=dict(m.execute('select node_id,seq from route_stop where route_id=?',(c['route'],)));i_=sorted((q_[c['from']],q_[c['to']]))
