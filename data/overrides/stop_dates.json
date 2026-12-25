@@ -3376,5 +3376,7 @@ null
 "r_tameike_line|n_wakaba_1_chome": [[null, "1944-10-05"], ["1950-04-01", null]],
 "r_azumabashi_line|n_azumabashi_1_chome": ["[1929-09-12..1929-09-24]", null],
 "r_azumabashi_line|n_asakusa_toden": ["[1908-04-12..1929-09-24]", null],
-"r_higashiyama_main_line|n_kaminocho_bancho": ["1912-05-05", "1954-12-20"]
+"r_higashiyama_main_line|n_kaminocho_bancho": ["1912-05-05", "1954-12-20"],
+"r_uemachi_line|n_nakamichi_hankai": ["[1950-01-01..1956-09-01]", "[1966-03-02..1978-06-30]"],
+"r_hosshoji_electric_railway_line|n_munakatajinjamae": ["1924-07-08", "[1952-01-01..1958-12-31]"]
 }
