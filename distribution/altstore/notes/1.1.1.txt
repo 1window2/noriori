@@ -1,0 +1,9 @@
+A hotfix for the crash when opening the ride list in 1.1.0.
+
+FIXED
+• The app no longer crashes when you open the Rides tab, on iPhone and Android
+• "Rides through this station" and "Rides on this line" open the ride list again
+
+Your rides were not affected, and there is nothing to restore.
+
+Data edition 2026-12-25.3
