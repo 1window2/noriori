@@ -1,18 +1,19 @@
 # 지운 보정 행 색인
 
-보정 행이 끝없이 쌓이지 않게 회차마다 읽는 곳이 없는 행, 빌드가 이미 내는 값과 같은 행, 규칙으로 낼 수 있는 사례 행, 사실과 맞지 않는 행을 지웠다. 묶음마다 규칙 한 줄과 건수만 적는다. 지운 행의 원문(값과 근거 글)은 「지운 커밋」의 부모 커밋에 있는 `data/overrides/<파일>`에 그대로 있다(예: `git show 2047c0a8:data/overrides/suspended.json`). 묶음마다 전체 빌드로 전 표를 대조했고, 아래 「DB」 칸이 그 결과다.
+보정 행이 끝없이 쌓이지 않게 회차마다 읽는 곳이 없는 행, 빌드가 이미 내는 값과 같은 행, 규칙으로 낼 수 있는 사례 행, 사실과 맞지 않는 행을 지웠다. 묶음마다 규칙 한 줄과 건수만 적는다. 지운 행의 원문(값과 근거 글)은 「지운 커밋」의 부모 커밋에 있는 `data/overrides/<파일>`에 그대로 있다(예: `git show 2047c0a8:data/overrides/suspended.json`). 커밋으로 열 수 없는 판은 아래 표에 원문이 있는 곳을 적는다. 묶음마다 전체 빌드로 전 표를 대조했고, 아래 「DB」 칸이 그 결과다.
 
 2026-12-08 저장소 정리(사용자 결정 2026-12-07)로 묶음별 기록 문서(audit9·audit10 removed-override-rows, audit10-w5-removed-operator-rows)와 원문 JSON 3개를 이 색인 하나로 줄였다. 그 원문은 10회차 머지 ff5c649f의 `docs/research/`에 있다.
 
 ## 지운 커밋과 원문 위치
 
-| 회차 | 지운 커밋 | 원문이 있는 커밋 | 원문 파일 |
+| 회차 | 지운 커밋 | 원문이 있는 곳 | 원문 파일 |
 |---|---|---|---|
 | 8회차 규칙 전수 점검 | 2047c0a8 | 0026ef9b | `git show v1.0.4:docs/research/audit8-removed-override-rows-2026-12-02.json` |
 | 9회차 | a1825e96 | 2047c0a8 | `git show v1.0.4:docs/research/audit9-folded-override-rows-2026-12-04.json`(규칙으로 접은 행), [kana-evidence-archive.json](kana-evidence-archive.json), [regression-cases-archive.json](regression-cases-archive.json) |
 | 9-2회차 | d5c90f01 | a1825e96 | — |
 | 10회차 | ff5c649f | d5c90f01 | [kana-evidence-archive.json](kana-evidence-archive.json)(옮긴 근거 행 195) |
-| 판 2026-12-25.1 | 이 색인에 행을 더한 커밋 | 27244df1 | [transfer-pairs-out.csv](transfer-pairs-out.csv)(옮긴 환승 판정 88쌍) |
+| 읽기 근거 보정 2026-12-23 | `v1.1.0` 머지 | 태그 `v1.0.4` | — |
+| 판 2026-12-25.1 | `v1.1.0` 머지 | 연구 원자료(지운 행 111개와 지우기 앞의 원문 파일) | [transfer-pairs-out.csv](transfer-pairs-out.csv)(옮긴 환승 판정 88쌍) |
 
 ## 묶음
 
