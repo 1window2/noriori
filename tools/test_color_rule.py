@@ -73,6 +73,11 @@ eq(at(table(xy,[name('X',0,6),name('Y',0,6)]),0),(None,'none'),'이름 둘이 �
 # 지도 끝, 지정, 계통
 t=table([fact('stretch',BLUE,past_map_edge=True,**part(0,3)),fact('line',RED,who='list',conf='medium')]);eq([at(t,i)[0] for i in (0,5)],[BLUE,BLUE],'지도 끝을 넘어 한 색인 범위까지')
 eq(at(table([dict(fact('pinned',GREEN),why='까닭',decided_on='2026-12-23'),fact('line',RED)]),0),(GREEN,'pinned'),'지정이 모든 단계보다 앞')
+lone=dict(fact('service',RED,service='s_fast'),map_colors_others=False);pick=lambda *v:[(x[1],x[2],x[3]) for x in table(v).services]
+eq(pick(lone),[(None,'ongoing',RED)],'노선 하나만 그린 그림이라도 다른 자료가 없으면 그 색')
+eq(pick(lone,fact('service',GREEN,service='s_fast',map_colors_others=True)),[(None,'ongoing',GREEN)],'노선 하나만 그린 그림의 색은 다른 노선까지 칠한 지도의 색을 이기지 못함')
+eq(pick(lone,fact('service',GREEN,service='s_fast',valid_to='2000-01-01'),fact('service',BLUE,service='s_fast')),[(None,'2000-01-01',GREEN),('2000-01-01','ongoing',BLUE)],'색이 바뀐 뒤에도 그림의 색은 끼어들지 않음')
+eq(at(table([dict(fact('line',RED),map_colors_others=False),fact('line',GREEN)]),0),(GREEN,'line'),'노선의 색에도 같은 규칙')
 t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.services],[('s_fast',RED)],'색을 적지 않은 계통에는 줄이 없음(달리는 구간의 색)')
 # 제 색 줄이 없는 계통은 양 끝의 괄호를 뺀 제 이름의 제 색을 전 구간에 쓴다. 이름은 노선, 구간, 다른 계통의 것이고 그 위를 실제로 달려야 한다
 S,L=lambda x,*p:('service','s_fast',x)+(p or (None,None)),lambda x,*p:('line','L',x)+(p or (None,None));hue=lambda t:[(x[0],x[1],x[2],x[3]) for x in t.services if x[0]=='s_fast']

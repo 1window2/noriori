@@ -9,10 +9,13 @@ SCOPE={'stretch':0,'stretch_name':1,'line_name':1,'line':2}
 OWN=('line','pinned')                            # 다른 노선 위까지 가져갈 수 있는 제 색(1·2단계). 문서의 색 칸은 그 노선 안에서만 쓴다
 NONE='none'                                      # 회사가 이 자리에 색을 주지 않음
 FAR='9999-12-31'
-Fact=collections.namedtuple('Fact','id about who rank confidence color line route lo hi first last service name doc edge op')
+Fact=collections.namedtuple('Fact','id about who rank confidence color line route lo hi first last service name doc edge op alone')
 def silent(x):
     """아무것도 말하지 않는 줄: 지도 구역 밖이거나, 다른 노선에도 색을 주지 않는 지도의 회색"""
     return x['about']=='not_found' or x.get('inside_map') is False or x['about']=='uncoloured' and not x.get('map_colors_others')
+def shown(v):
+    """노선 하나만 그린 그림의 색(alone)은, 같은 자리에 다른 노선까지 칠한 자료나 기호, 역 안내의 색이 있으면 쓰지 않는다"""
+    return [q for q in v if not q.alone] or v
 class Place:
     """규칙이 묻는 것만 모은 자리 정보. span(계통, 노드, 노드) → (첫 칸, 끝 칸+1) 또는 None, cells(계통) → 칸의 목록, last_operator(계통, 칸)"""
     def __init__(self,span,cells,last_operator):self.span=span;self.cells=cells;self.last_operator=last_operator
@@ -30,7 +33,7 @@ class Rule:
                 if not s:self.missing.append(('fact',i));continue
                 first,last=s
             f=Fact(i,x['about'],x['who'],RANK.get(x['who'],2),x.get('confidence'),(x.get('color') or '').lstrip('#').upper() or None,x.get('line'),x.get('route'),
-                   at(x.get('valid_from'),0),at(x.get('valid_to'),1),first,last,x.get('service'),x.get('name'),x.get('doc_date') or '',bool(x.get('past_map_edge')),None)
+                   at(x.get('valid_from'),0),at(x.get('valid_to'),1),first,last,x.get('service'),x.get('name'),x.get('doc_date') or '',bool(x.get('past_map_edge')),None,x.get('map_colors_others') is False)
             if f.line:self.facts[f.line].append(f)
             if f.service and f.color and f.about!='pinned':self.services[f.service].append(f)
         for i,x in enumerate(names):
@@ -90,6 +93,7 @@ class Rule:
         tied=None
         for k in sorted(groups):
             v=groups[k]
+            if len(v)>1:v={c:q for c,q in v.items() if q in shown(list(v.values()))}
             if len(v)>1:
                 v={c:q for c,q in v.items() if q.confidence=='high'} or v
                 # 서로 다른 이름 둘은 새 문서와 옛 문서의 사이가 아니라서 날짜로 고르지 않는다
@@ -102,7 +106,7 @@ class Rule:
     def of_service(self,service,day):
         """운행 계통의 제 색 → (색, 사실 줄) 또는 None. 없으면 달리는 구간의 노선 색이다"""
         v=[q for q in self.services.get(service,()) if (q.hi is None or day<q.hi) and (q.lo is None or q.lo<=day)]
-        v=[q for q in v if q.hi] or v
+        v=shown(v);v=[q for q in v if q.hi] or v
         v=[q for q in v if q.rank==min(z.rank for z in v)]
         if len({q.color for q in v})>1:v=[q for q in v if q.confidence=='high'] or v
         if len({q.color for q in v})>1:return 'tied',tuple(sorted({q.color for q in v}))
