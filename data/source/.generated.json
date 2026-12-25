@@ -4,7 +4,7 @@
   "note": "시드 동결: data/source와 data/ids.lock이 원본. 생성기는 후보 차이만 제안(data/candidates/seed_diff.json)"
  },
  "generator_only": {
-  "archive_fix.json": "4d21d3b2950cacc1f39e75171051d4ee327f7d24531452c2a932053bba720666",
+  "archive_fix.json": "70f9f97e8768fcd3957b76597a164bf42d87ba3a3576b29c49bbf00c6c43b95e",
   "closed_geometry.json": "d94a7e51f82d0abc3771a908e02a9b143ef3c15b27d42dd996142408d84d0339",
   "km_fix.json": "29451e0973c88ba67c2288eb62780c50bbbfe89546d4797697f31443174b014a",
   "line_fix.json": "c9c629184ce8c434b39c21cca090b0c23f9a3e5b840a32dd948c9d2aaf709cd7",
