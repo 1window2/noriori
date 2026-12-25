@@ -180,6 +180,10 @@ final class RideTextHits {
   bool nodeMatches(String? node, String label) => matcher.matches(label) || (node != null && nodes.contains(node));
 
   /// 기록 [ride]의 도착 역(또는 [toEnd]가 거짓이면 출발 역)이 검색어에 맞는가.
+  ///
+  /// 인라인을 막는 것은 Dart 3.13 AOT 컴파일러 오류(LICM, dart-lang/sdk#63413) 때문이다. [arrangeRides]에 인라인되면 `_index` 읽기가
+  /// null 검사 앞으로 옮겨져, 검색어가 비었을 때 릴리스 앱이 죽는다. Dart 3.14(Flutter 3.50) 이상으로 올린 뒤 뺀다.
+  @pragma('vm:never-inline')
   bool endMatches(RideSummary ride, {required bool toEnd}) {
     final at = _index.nodes[ride.rideId];
     return toEnd

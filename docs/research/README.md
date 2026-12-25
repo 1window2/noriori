@@ -4,7 +4,7 @@
 
 - **회차 색인**: 아래 표. 회차마다 날짜·머지 커밋·판·범위만 적는다. 회차 문서의 원문(마무리 글, 결정 목록, 할 일 표)은 git 기록에 있다.
 - **주제별 결정**: [decisions/](decisions/)에 주제마다 지금 결정 하나씩(규칙 한 줄, 결정 날짜, 처음 정한 회차, 근거 포인터)만 둔다. 뒤 결정이 대신한 앞 결정은 「대신함」 한 줄로만 남긴다.
-- **지금 남은 목록**: [audit9-open.csv](audit9-open.csv)(1~10-2회차 지적을 모은 하나, 이름은 그대로 둠). 출시 뒤 판(`v1.0.1`~`v1.0.4`, `v1.1.0`)의 요약은 [docs/TODO.md](../TODO.md) 「현황」에 있다. 할 일의 입구도 [docs/TODO.md](../TODO.md).
+- **지금 남은 목록**: [audit9-open.csv](audit9-open.csv)(1~10-2회차 지적을 모은 하나, 이름은 그대로 둠). 출시 뒤 판(`v1.0.1`~`v1.0.4`, `v1.1.0`~`v1.1.1`)의 요약은 [docs/TODO.md](../TODO.md) 「현황」에 있다. 할 일의 입구도 [docs/TODO.md](../TODO.md).
 - **`v1.1.0` 설계 글**: 둘만 둔다. [v1.1.0-line-emblems.md](v1.1.0-line-emblems.md)는 노선 기호의 자료 규칙이고, [v1.1.0-walk-transfer-design.md](v1.1.0-walk-transfer-design.md)는 아직 다 만들지 않은 도보환승의 설계다. 나머지 설계의 지금 규칙은 DESIGN과 [rules/](../rules/)에 있다.
 - **지운 보정 행**: [removed-override-rows.md](removed-override-rows.md)(묶음마다 규칙 한 줄, 커밋, 건수).
 - **원자료**: 조사 원자료(행마다 해 본 경로, 받은 그림·스니펫, 판독 기록)는 저장소 밖 연구 원자료에 있다. 회차별 폴더는 「연구 원자료 audit<n>/」(1회차 audit1, 4회차 audit4r, 9-2회차 audit9-2, 10-2회차 audit10-2)이고, 3차 조사·근거 탐색은 `r3/`·`r4_evidence/`다(읽는 법은 [evidence-2026-11/README.md](evidence-2026-11/README.md)).
