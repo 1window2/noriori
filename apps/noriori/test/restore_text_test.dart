@@ -127,6 +127,44 @@ void main() {
     addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
   });
 
+  Finder inNotice(Finder finder) => find.descendant(of: find.byType(SnackBar), matching: finder);
+
+  for (final from in AppLocale.values) {
+    for (final into in AppLocale.values) {
+      final way = '${from.languageCode} → ${into.languageCode}';
+
+      testWidgets('복원이 언어를 바꾸면 결과 알림은 바뀐 언어다 ($way)', (tester) async {
+        final (before, after) = (from.buildSync(), into.buildSync());
+        final snapshot = SnapshotEntry(folder: LocalBackupFolder(Directory('없는-폴더')), name: premergeName(1), takenAt: 1, rideCount: 1);
+        await _pump(tester, from, const RestoreScreen(), _Backup(into: into, outcome: RestoreMerged(6, snapshot: snapshot)));
+        await tester.tap(findShown(before.data.fileRows(n: 7)));
+        await tester.pumpAndSettle();
+        final p = after.data.preview;
+        expect(inNotice(findShown('${p.added} 5 · ${p.revived} 1')), findsOneWidget);
+        expect(find.widgetWithText(SnackBarAction, p.revert), findsOneWidget);
+        expect(inNotice(find.byType(Text)), findsNWidgets(2), reason: '앞 언어의 글이 섞이지 않는다');
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('살린 기록의 결과 알림도 앞에 붙는 말까지 바뀐 언어다 ($way)', (tester) async {
+        final (before, after) = (from.buildSync(), into.buildSync());
+        await _pump(tester, from, const RestoreScreen(onFinish: _stay), _Backup(into: into));
+        await tester.tap(findShown(before.data.salvage));
+        await tester.pumpAndSettle();
+        final d = after.data;
+        expect(inNotice(findShown([d.salvaged(n: 2), d.salvageUnreadable, '${d.preview.added} 2'].join(' · '))), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('합치지 못한 알림도 그때의 언어다', (tester) async {
+    await _pump(tester, AppLocale.en, const RestoreScreen(), _Backup(into: AppLocale.ko, outcome: const RestoreUnsaved()));
+    await tester.tap(findShown(AppLocale.en.buildSync().data.fileRows(n: 7)));
+    await tester.pumpAndSettle();
+    expect(inNotice(findShown(AppLocale.ko.buildSync().data.unsaved)), findsOneWidget);
+  });
+
   group('한국어 안내는 낱말 가운데서 줄이 바뀌지 않는다', () {
     void whole(WidgetTester tester, String at) {
       for (final p in paragraphs(tester)) {

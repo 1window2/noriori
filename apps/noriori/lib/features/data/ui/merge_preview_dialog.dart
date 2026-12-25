@@ -38,23 +38,24 @@ Future<bool> confirmMerge(BuildContext context, MergeOffer offer) async =>
 ///
 /// 살아 있는 기록이 바뀌거나 지워질 때와 되돌리기는 먼저 묻는다. 새로 들어오거나 되살아나는 것뿐이면
 /// 묻지 않고 합친다. 결과에는 건수를 적고, 되돌릴 스냅샷이 있으면 「되돌리기」를 단다.
-/// 병합했으면 true다. [lead]는 결과 앞에 붙일 말이다(살린 기록 n건).
+/// 병합했으면 true다. [lead]는 결과 앞에 붙일 말이다(살린 기록 n건). 합치면서 언어 설정이 들어오면 화면이 그 언어로 바뀌므로, 결과의 말은 모두
+/// 합친 뒤의 언어([_textsNow])로 짓는다.
 ///
 /// 「되돌리기」는 부른 화면이 닫힌 뒤에도 듣는다(알림은 화면을 넘어가도 남는다). 되돌리고 나면 [onReverted]를 부른다.
-Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String? lead, VoidCallback? onReverted}) async {
+Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String Function(Translations t)? lead, VoidCallback? onReverted}) async {
   final messenger = ScaffoldMessenger.of(context);
   final root = Navigator.of(context, rootNavigator: true);
   final backup = _backupOf(context);
-  final t = context.t;
   if (offer.asksFirst && !await confirmMerge(context, offer)) return false;
   final RestoreOutcome outcome;
   try {
     outcome = await backup.commit(offer);
   } on Object catch (error) {
     logFailure('병합 실패', error); // 한 트랜잭션이라 기록은 그대로다
-    showNotice(messenger, t.data.refused);
+    showNotice(messenger, _textsNow.data.refused);
     return false;
   }
+  final t = _textsNow;
   switch (outcome) {
     case RestoreUnsaved():
       showNotice(messenger, t.data.unsaved);
@@ -64,7 +65,7 @@ Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String? l
       return false;
     case RestoreMerged(:final snapshot):
       final text = [
-        ?lead,
+        ?lead?.call(t),
         if (offer.revert) t.data.reverted,
         previewCounts(t, offer.preview),
         // 묻지 않고 합친 병합(새로 들어온 것뿐)도 처음 보는 기기의 파일이었으면 결과에 적는다. 옆의 「되돌리기」로 물린다
@@ -86,6 +87,9 @@ Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String? l
       return true;
   }
 }
+
+/// 지금 앱 언어의 말. 설정을 다시 읽은 직후에는 화면이 아직 새로 그려지지 않아 `context.t`가 앞 언어일 수 있고, 부른 화면이 이미 닫혔을 수도 있다.
+Translations get _textsNow => LocaleSettings.currentLocale.translations;
 
 /// 화면이 닫힌 뒤에도 부르므로 화면의 ref를 쓰지 않는다.
 BackupController _backupOf(BuildContext context) =>
@@ -272,26 +276,31 @@ class _PreviewTile extends StatelessWidget {
 /// 결과에 살린 기록 수와 끝까지 읽지 못한 표를 적는다. 원본 파일은 건드리지 않는다.
 Future<bool> salvageWithPreview(BuildContext context, List<QuarantineCopy> copies, {VoidCallback? onReverted}) async {
   final messenger = ScaffoldMessenger.of(context);
-  final t = context.t.data;
+  final t = context.t;
   final ({Salvaged salvaged, MergeOffer offer}) got;
   try {
     got = await _backupOf(context).offerSalvage(copies);
   } on Object catch (error) {
     logFailure('살리기 실패', error);
-    showNotice(messenger, t.salvageNone);
+    showNotice(messenger, t.data.salvageNone);
     return false;
   }
   final salvaged = got.salvaged;
   final contents = salvaged.contents;
   final live = [...contents.rides, ...contents.visits, ...contents.trips].where((row) => !row.isDeleted).length;
-  final unreadable = salvaged.unreadable.isEmpty ? null : t.salvageUnreadable;
+  String? unreadable(Translations t) => salvaged.unreadable.isEmpty ? null : t.data.salvageUnreadable;
   if (contents.rowCount == 0) {
-    final why = salvaged.tooNew ? t.fileTooNew : t.salvageNone;
-    showNotice(messenger, [why, ?unreadable].join(' · '));
+    final why = salvaged.tooNew ? t.data.fileTooNew : t.data.salvageNone;
+    showNotice(messenger, [why, ?unreadable(t)].join(' · '));
     return false;
   }
   if (!context.mounted) return false;
-  return mergeWithPreview(context, got.offer, lead: [t.salvaged(n: live), ?unreadable].join(' · '), onReverted: onReverted);
+  return mergeWithPreview(
+    context,
+    got.offer,
+    lead: (t) => [t.data.salvaged(n: live), ?unreadable(t)].join(' · '),
+    onReverted: onReverted,
+  );
 }
 
 /// 되돌릴 수 없는 삭제의 확인. [name]은 지울 것(시각)이다.
