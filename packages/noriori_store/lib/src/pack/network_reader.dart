@@ -249,21 +249,22 @@ final class NetworkReader {
       ],
       trackLinks: [
         for (final row in await _rows('''
-          SELECT DISTINCT r.line_id AS line, s.node_id AS node, l.other_line_id AS other_line, 0 AS reverse,
+          SELECT DISTINCT r.line_id AS line, s.node_id AS node, l.other_line_id AS other_line, l.kind = 'branch' AS fork, 0 AS reverse,
             l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
           FROM master.route_link l JOIN master.route r ON r.id = l.route_id
             JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
-          WHERE l.kind = 'continue' AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
+          WHERE l.kind IN ('continue', 'branch') AND r.line_id != l.other_line_id AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
           UNION
-          SELECT r.line_id, s.node_id, l.other_line_id, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          SELECT r.line_id, s.node_id, l.other_line_id, 0, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
           FROM master.route_link_reverse l JOIN master.route r ON r.id = l.route_id
             JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
-          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8
+          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9
         '''))
           NetTrackLink(
             line: row.read('line'),
             node: row.read('node'),
             otherLine: row.read('other_line'),
+            fork: row.read<int>('fork') == 1,
             reverse: row.read<int>('reverse') == 1,
             period: periodOfRow(row),
           ),

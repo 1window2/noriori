@@ -529,11 +529,16 @@ ComboCheck _diagnoseCombo(Network network, List<ComboStep> steps, _ComboWalk wal
     }
   }
   // 엔진의 갈아타기 규칙과 같다: 다른 노드로 걸어 갈아타면 두 끝 모두 그날 서야 하고, 같은 노드(분기점에서 노선이 바뀌는 직통 등)면
-  // 둘 다 그날 그 노드를 지나거나 서야 한다(정차 공백이 아님)
+  // 둘 다 그날 그 노드를 지나거나 서야 한다(정차 공백이 아님). 하나라도 서지 않으면 다른 노선으로 넘어갈 선로가 있어야 한다
   for (final turn in turns) {
     bool ok(String route, String node) =>
         network.stopsOn(route, node, day) || (turn.node == turn.onto && network.passesOn(route, node, day));
-    if (!ok(turn.before, turn.node) || !ok(turn.after, turn.onto)) return ComboCheck.failed(ComboFailure.noStop, turn.node);
+    bool passes(String route, String node) => !network.stopsOn(route, node, dated ? day : null);
+    final apart = turn.node == turn.onto &&
+        network.routes[turn.before]!.lineId != network.routes[turn.after]!.lineId &&
+        (passes(turn.before, turn.node) || passes(turn.after, turn.node)) &&
+        !runsAcross(network, a: turn.before, b: turn.after, node: turn.node, day: day, dated: dated);
+    if (apart || !ok(turn.before, turn.node) || !ok(turn.after, turn.onto)) return ComboCheck.failed(ComboFailure.noStop, turn.node);
   }
   return const ComboCheck.failed(ComboFailure.engine);
 }

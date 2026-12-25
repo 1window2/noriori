@@ -407,6 +407,17 @@ final class Network {
   /// [routeId]의 [node]에 적힌 연결([NetLineLink]).
   List<NetLineLink> lineLinksAt(String routeId, String node) => _lineLinks[(routeId, node)] ?? const [];
 
+  late final Map<String, List<NetTrackLink>> _trackLinks = () {
+    final out = <String, List<NetTrackLink>>{};
+    for (final link in data.trackLinks) {
+      (out[link.node] ??= []).add(link);
+    }
+    return out;
+  }();
+
+  /// [node]에서 두 노선의 선로가 이어지는 행([NetTrackLink]).
+  List<NetTrackLink> trackLinksAt(String node) => _trackLinks[node] ?? const [];
+
   List<String> routesOfLine(String lineId) => _lineRoutes[lineId] ?? const [];
 
   /// 노선의 계통을 본선부터 늘어놓는다. 노선도와 가로 띠가 이 순서로 잇는다.

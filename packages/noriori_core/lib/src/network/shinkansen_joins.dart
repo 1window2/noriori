@@ -42,6 +42,7 @@ Set<ShinkansenJoin> _joinsOn(Network network, DateSpan day) {
   final through = <ShinkansenJoin, List<NetPeriod>>{};
   final turned = <ShinkansenJoin>{};
   for (final link in network.data.trackLinks) {
+    if (link.fork) continue;
     if (!shinkansen.contains(link.line) || !shinkansen.contains(link.otherLine)) continue;
     if (!stateOfPeriod(day, link.period).possible) continue;
     for (final join in [

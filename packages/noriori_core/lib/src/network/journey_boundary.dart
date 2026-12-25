@@ -239,6 +239,36 @@ bool turnsOnLine(Network net, {required String a, required String before, requir
   return !joined.any((period) => !elsewhere.any((other) => overlap(period, other).possible));
 }
 
+/// 노선이 다른 두 계통 [a]·[b]가 함께 지나고 적어도 하나는 서지 않는 [node]에서, 열차가 한 계통에서 다른 계통으로 넘어갈 선로가 있는가. 서지 않는 자리는 갈아탈 수
+/// 없으므로, 넘어갈 선로가 없으면 그 자리에서 두 노선은 이어지지 않는다. 노드를 함께 쓴다는 것은 역이 같다는 말이지 선로가 이어졌다는 말이 아니다.
+///
+/// 두 노선의 선로 연결 행([NetTrackLink])이 그날 있으면 넘어간다. 행이 없을 때는 이렇게 본다.
+/// - 한쪽만 서면 못 넘어간다. 그 역은 한쪽 노선의 역이고, 다른 노선은 역을 열기 전에 옆이나 위아래를 지날 뿐이다(1994~2008년 千川·要町의 有楽町線과 新線, 2003년 전
+///   品川의 新幹線).
+/// - 둘 다 서지 않으면 선로의 꼴로 본다. 한 계통이 거기서 끝나거나(분기점), 두 계통이 한쪽 이웃만 함께 쓰면(調布의 옛 자리) 선로가 갈라지는 자리다. 두 계통이 모두
+///   양쪽으로 지나가면서 이웃을 하나도 함께 쓰지 않으면 엇갈려 지나고(역을 열기 전의 長者原), 둘 다 함께 쓰면 나란히 지난다.
+///
+/// [dated]의 뜻은 [judgeBoundaryEarly]와 같다.
+bool runsAcross(Network net, {required String a, required String b, required String node, required DateSpan? day, bool dated = true}) {
+  final lineA = net.routes[a]!.lineId;
+  final lineB = net.routes[b]!.lineId;
+  if (net.trackLinksAt(node).any((link) =>
+      ((link.line == lineA && link.otherLine == lineB) || (link.line == lineB && link.otherLine == lineA)) && _possible(day, link.period))) {
+    return true;
+  }
+  final stopDay = dated ? day : null;
+  if (net.stopsOn(a, node, stopDay) || net.stopsOn(b, node, stopDay)) return false;
+  final besideA = _besides(net, a, node, day);
+  final besideB = _besides(net, b, node, day);
+  return besideA.length < 2 || besideB.length < 2 || besideA.intersection(besideB).length == 1;
+}
+
+/// 계통 [route]의 열차가 그날 [node]에서 갈 수 있는 이웃 노드.
+Set<String> _besides(Network net, String route, String node, DateSpan? day) => {
+      for (final hop in net.hops(route))
+        if ((hop.a == node || hop.b == node) && net.edgeOwned(route, hop.edge, day, passSuspended: true).ridable) hop.a == node ? hop.b : hop.a,
+    };
+
 /// 계통 [route]가 그날 [node]에서 [neighbour] 말고 다른 쪽으로도 이어지는가.
 bool _passes(Network net, String route, String node, String neighbour, DateSpan? day) => net.hops(route).any((hop) =>
     (hop.a == node || hop.b == node) &&

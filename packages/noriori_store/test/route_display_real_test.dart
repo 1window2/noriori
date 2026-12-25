@@ -175,7 +175,7 @@ void main() {
     });
 
     test('진한 막대는 고른 경로와 정확히 같다: 한 역은 한 노드, 막대는 그 노드에서 시작해 끝나고, 남의 노드를 지나지 않는다', () {
-      // 고리(三毛門→居能), 피할 수 없는 교차(大宮→名古屋·赤羽→水戸), 걸어서 갈아타는 역이 든 그림(赤羽→水戸)
+      // 고리(新静岡→新大阪: 草薙로 나가 東海道本線으로 静岡에 돌아온다), 피할 수 없는 교차(大宮→名古屋·赤羽→水戸), 걸어서 갈아타는 역이 든 그림(赤羽→水戸)
       // 赤羽→水戸: 水戸線 열차가 水戸까지 이어 다녀 新幹線으로 小山에 가는 후보가 든다. 日暮里→小山과 南浦和→新松戸는 위에서 아래로 그리면 한 번 만난다
       const trips = {
         ('n_yokohama', 'n_omiya'): 0,
@@ -187,6 +187,7 @@ void main() {
         ('n_akabane', 'n_mito'): 1,
         ('n_omiya', 'n_nagoya'): 1,
         ('n_mikekado', 'n_ino_onoda'): 0,
+        ('n_shin_shizuoka', 'n_shin_osaka'): 0,
       };
       var loops = 0;
       for (final MapEntry(key: (from, to), value: crossed) in trips.entries) {

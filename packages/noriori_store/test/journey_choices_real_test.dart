@@ -563,4 +563,59 @@ void main() {
       expect(run.searches, lessThanOrEqualTo(choiceBudget(3)));
     }
   }, skip: skip);
+
+  group('서지 않고 지나는 자리에서는 이어진 선로로만 넘어간다', () {
+    JourneyChoices on(String date, String from, String to) => planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: today);
+
+    /// 서지 않고 지나며 다른 노선으로 넘어간 자리와 두 노선.
+    Set<String> hops(JourneyChoices found) => {
+          for (final journey in all(found))
+            for (var i = 0; i + 1 < journey.legs.length; i++)
+              if (judgeBoundaryEarly(network, journey.legs[i], journey.legs[i + 1], day: journey.day, dated: journey.dated)?.kind ==
+                  BoundaryKind.passed)
+                journey.legs[i].to,
+        };
+
+    test('2006년 小竹向原↔池袋: 新線과 有楽町線을 千川·要町에서 섞지 않는다', () {
+      for (final (from, to) in const [
+        ('n_kotake_mukaihara_tokyo_metro', 'n_ikebukuro_tokyo_metro'),
+        ('n_ikebukuro_tokyo_metro', 'n_kotake_mukaihara_tokyo_metro'),
+      ]) {
+        final found = on('2006-05-01', from, to);
+        expect([for (final journey in all(found).take(2)) (routes(journey).join('>'), journey.meters)],
+            [('r_fukutoshin_line', 3000), ('r_yurakucho_line', 3200)], reason: describe(found));
+        expect(hops(found), isEmpty, reason: describe(found));
+      }
+    }, skip: skip);
+
+    test('新幹線이 서지 않는 역에서 재래선으로 뛰어내리지 않는다', () {
+      for (final (date, from, to, at) in const [
+        ('1980-05-01', 'n_tokyo', 'n_kikukawa', 'n_kakegawa'),
+        ('1995-05-01', 'n_shin_yokohama', 'n_osaki', 'n_shinagawa'),
+        ('1980-05-01', 'n_nagoya', 'n_anjo', 'n_mikawa_anjo'),
+      ]) {
+        final found = on(date, from, to);
+        expect(all(found), isNotEmpty);
+        expect(hops(found), isNot(contains(at)), reason: '$date $from→$to\n${describe(found)}');
+      }
+    }, skip: skip);
+
+    test('노선 연결 표의 분기도 선로 연결로 읽고, 이어짐과 가린다: 拝島 青梅線–八高線', () {
+      final links = [
+        for (final link in network.trackLinksAt('n_haijima'))
+          if ({link.line, link.otherLine}.containsAll(const {'l_ome_line', 'l_hachiko_line'})) link,
+      ];
+      expect(links, isNotEmpty);
+      expect(links.every((link) => link.fork), isTrue);
+      expect(network.data.trackLinks.where((link) => !link.fork), isNotEmpty);
+    }, skip: skip);
+
+    test('선로가 이어진 분기점은 그대로 앉아서 지난다: 名古屋→上小田井', () {
+      for (final date in const ['1980-05-01', today]) {
+        final journey = first(on(date, 'n_meitetsu_nagoya', 'n_kami_otai_meitetsu'));
+        expect(routes(journey), ['r_nagoya_main_line', 'r_inuyama_line']);
+        expect(rankingTransfers(network, journey), 0);
+      }
+    }, skip: skip);
+  });
 }

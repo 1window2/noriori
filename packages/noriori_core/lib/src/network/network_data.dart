@@ -373,7 +373,8 @@ final class NetworkData {
   /// 여러 행일 수 있다.
   final List<NetWalk> walks;
 
-  /// 두 노선의 선로가 한 역에서 이어지는 기간(`route_link` continue, `route_link_reverse`). 新幹線의 직통([shinkansenJoinsOn])을 본다.
+  /// 두 노선의 선로가 한 역에서 이어지는 기간(`route_link` continue·branch, `route_link_reverse`). 新幹線의 직통([shinkansenJoinsOn])과, 서지 않고
+  /// 지나는 자리에서 다른 노선으로 넘어갈 선로가 있는지([runsAcross]) 본다.
   final List<NetTrackLink> trackLinks;
 
   /// 같은 노선의 두 계통이 한 역에서 이어지는 기간과 쪽(`route_link` branch·continue, `route_link_reverse`). 계통이 바뀌는 자리에서 방향을
@@ -386,11 +387,14 @@ final class NetworkData {
 
 /// 두 노선의 선로 연결 한 행: [node]에서 [line]의 선로가 [otherLine]의 선로로 이어진다.
 final class NetTrackLink {
-  const NetTrackLink({required this.line, required this.node, required this.otherLine, this.reverse = false, required this.period});
+  const NetTrackLink({required this.line, required this.node, required this.otherLine, this.fork = false, this.reverse = false, required this.period});
 
   final String line;
   final String node;
   final String otherLine;
+
+  /// [line]은 지나가고 [otherLine]이 갈라지는 연결이다(`route_link` branch).
+  final bool fork;
 
   /// 이어지지만 그 역에서 진행 방향을 바꾼다(`route_link_reverse`). 같은 연결의 continue 행에 덧붙는 행이다.
   final bool reverse;

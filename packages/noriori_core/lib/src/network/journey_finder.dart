@@ -623,6 +623,9 @@ final class _Seat {
   bool? stands;
   bool? idle;
 
+  /// 같은 노드의 다른 노선 자리로 서지 않고 넘어갈 선로가 있는가([runsAcross]). 날짜를 아는 찾기와 모르는 찾기의 답이 다르다.
+  final across = <(_Seat, bool), bool>{};
+
   String get node => place.node;
 }
 
@@ -1060,6 +1063,10 @@ final class _Rules {
   /// 다른 노드로 걸어 갈아타면 두 끝 모두 서야 하고, 같은 노드면 둘 다 정차 공백이 아니어야 한다.
   bool canChange(_Seat a, _Seat b) => !identical(a.place, b.place) ? stands(a) && stands(b) : !idle(a) && !idle(b);
 
+  /// 같은 노드에서 다른 노선의 [b]로 서지 않고 넘어갈 선로가 있다([runsAcross]).
+  bool crosses(_Seat a, _Seat b, {required bool dated}) =>
+      a.across[(b, dated)] ??= runsAcross(network, a: a.routeId, b: b.routeId, node: a.node, day: day, dated: dated);
+
   /// [previous]에서 와서 이 자리에 서서 내릴 수 있다: 그날 서고, 한 방향 정차가 그 방향의 내림을 막지 않는다.
   /// 경유에서 같은 계통을 다시 탈 때 본다. 경계 판정의 통과 고정과 같은 규칙이다 (경로 후보 설계 §10-2).
   bool arrives(_Seat seat, String? previous) =>
@@ -1219,7 +1226,7 @@ _Found? _search(
   final timed = kind == _CostKind.timed;
   final change = timed ? _timedTransferMeters : _transferMeters;
   // 같은 노드에서 서지 않고 다른 노선으로 지나가는 것(통과 고정)은 구조 환승이 아니다([rankingTransfers]). 날짜 모름이면 경계 판정([judgeBoundaryEarly])처럼
-  // 어느 날에도 서지 않은 자리만 통과로 본다. 같은 노선의 다른 계통은 나가는 쪽까지 보아야 하므로 아래에서 다음 칸과 함께 탄다([_Seat.sameLine])
+  // 어느 날에도 서지 않은 자리만 통과로 본다. 넘어갈 선로가 있을 때만 지나간다(아래 go). 같은 노선의 다른 계통은 나가는 쪽까지 보아야 하므로 아래에서 다음 칸과 함께 탄다([_Seat.sameLine])
   bool passes(_Seat seat) => dated ? !rules.stands(seat) : !network.stopsOn(seat.routeId, seat.node, null);
   bool seated(_Seat before, _Seat onto) =>
       identical(before.place, onto.place) &&
@@ -1310,6 +1317,8 @@ _Found? _search(
       if (!fresh && (best[state(to, layer, changes)]?.taken ?? false)) return;
       // 다른 계통으로 갈아타면 비용에서 이긴 자리만 정차를 본다
       if (fresh && !identical(to, seat) && !rules.canChange(seat, to)) return;
+      // 서지 않는 자리에서는 갈아타지 못하고, 선로가 이어져 있을 때만 앉은 채 넘어간다
+      if (fresh && seated(seat, to) && !rules.crosses(seat, to, dated: dated)) return;
       heap.add(best[at] = _Step(cost, tally, step.suspended + suspended, to,
           at: at, fresh: fresh, layer: layer, changes: changes, edge: edge, before: step, onto: onto, seam: seam));
     }
@@ -1436,14 +1445,12 @@ _Found? _search(
       first = b.route;
     }
     if (!many && !before.any((b) => b.route == seat.routeId) && rules.stands(seat)) before.add((route: seat.routeId, alt: t.alt));
-    // G로 찾을 때는 앞 계통에 따라 무게가 없는 갈아타기가 있어, 먼저 내린 계통이 대신하지 못한다
-    bool cheaper(_Seat to) => timed && changing(seat, to) == 0;
-    if (many && !timed) continue;
+    // 서지 않고 넘어가는 자리는 앞 계통의 선로에 달려 있어, 먼저 내린 계통이 대신하지 못한다
     void board(_Place at, int far, int onward) {
       for (final to in at.boards) {
         // 먼저 내린 계통이 하나면 그 계통으로 갈아타는 것만 남는다
         if (to.routeId == seat.routeId) continue;
-        if ((many || (first != null && to.routeId != first)) && !cheaper(to)) continue;
+        if ((many || (first != null && to.routeId != first)) && !seated(seat, to)) continue;
         final weighted = t.weighted + changing(seat, to) + (timed ? far * walkWeight : far);
         // 이미 더 싸게 탄 자리다
         if (within == null) {
