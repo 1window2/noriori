@@ -86,7 +86,7 @@ void main() {
     expect(nodes(splitter.halts(service, DateSpan.parse('1985-12-01'))), ['a', 'c']);
     expect(nodes(splitter.stops(service, DateSpan.parse('1985-12-01'))), ['a', 'b', 'c']);
     expect(nodes(splitter.halts(service, DateSpan.parse('1990-01-01'))), ['a', 'b', 'c', 'd']);
-    expect(splitter.usable(service, DateSpan.parse('1980-01-01')), isFalse);
+    expect(splitter.edition(service, DateSpan.parse('1980-01-01')), isNull);
   });
 
   test('기준일과 기준 시점은 팩이 적어 둔 값이다', () async {

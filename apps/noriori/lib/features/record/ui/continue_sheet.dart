@@ -7,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -121,7 +123,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         final known = _head != null && _cards != null;
         final rest = ((known ? collapsed : continueSheetHeight) / box.maxHeight).clamp(0.05, _full);
         if (known) _report(collapsed);
-        // 펼친 높이는 목록 내용(머리 + 건수 × 줄 높이)까지다. 내용보다 높이 펼쳐 빈 화면이 생기던 것 (13회차 실기기)
+        // 펼친 높이는 목록 내용(머리 + 건수 × 줄 높이)까지다. 더 높이면 아래에 빈 화면이 생긴다
         final tile = _tile;
         final content = tile == null || _head == null ? null : _head! + rows.length * tile;
         final full = content == null ? _full : (content / box.maxHeight).clamp(rest, _full);
@@ -173,7 +175,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         spacing: 2,
         children: [
           Text(t.firstRide, style: text.titleMedium),
-          Text(t.firstRideHint, style: text.bodySmall),
+          NoticeText(t.firstRideHint, style: text.bodySmall),
         ],
       ),
     );
@@ -251,7 +253,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
             for (final row in rows)
               _LineCard(
                 row: row,
-                name: book.lines[row.line.lineId] ?? row.line.lineId,
+                name: nameIn(book.lines, row.line.lineId),
                 onTap: () => _go(row.line.lineId),
               ),
           ],
@@ -266,7 +268,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
     final book = ref.watch(nameBookProvider);
     LineTile tile(LineRow row) => LineTile(
           row: row,
-          title: book.lines[row.line.lineId] ?? row.line.lineId,
+          title: nameIn(book.lines, row.line.lineId),
           onTap: () => _go(row.line.lineId),
         );
     return _panel(

@@ -45,6 +45,11 @@ class RideTable extends Table with RecordColumns {
   TextColumn get datasetVersion => text()();
   TextColumn get importSource => text().nullable()();
   TextColumn get importRaw => text().nullable()();
+
+  /// 여러 노선 한 번에 기록의 묶음(그때 만든 첫 기록의 ID)과 그 안 차례 (스키마 4). 따로 남긴 기록은 NULL이다.
+  /// 인덱스는 다른 원본 인덱스처럼 열 때 만든다(`recordIndexesAt`).
+  TextColumn get journeyId => text().nullable()();
+  IntColumn get journeySeq => integer().nullable()();
 }
 
 @DataClassName('RideLegRow')
@@ -65,6 +70,9 @@ class RideLegTable extends Table {
   TextColumn get lineLabel => text()();
   TextColumn get fromLabel => text()();
   TextColumn get toLabel => text()();
+
+  /// 표시용 운행 계통(사용자가 겹치는 구간에서 고른 계통, 스키마 6). 해석·집계는 보지 않는다. 고르지 않았으면 NULL이다.
+  TextColumn get shownServiceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {rideId, seq};
@@ -155,6 +163,10 @@ class RideLegCacheTable extends Table {
   TextColumn get lineId => text()();
   TextColumn get routeId => text()();
   IntColumn get km10 => integer()();
+
+  /// 화면 노선. 그날 구간 한정 소속(只見線 会津若松–会津坂下 1971년 전 = 会津線)이면 그 소속 노선이고, 같으면 NULL이다.
+  /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, ARCHITECTURE §3.8).
+  TextColumn get shownLineId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {rideId, seq};

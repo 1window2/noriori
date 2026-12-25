@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 바탕색과 같다 (lib/app/theme/tokens.dart의 surface) -->
+    <color name="launch_background">#FF1C2027</color>
+</resources>

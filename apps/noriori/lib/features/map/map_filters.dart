@@ -60,7 +60,7 @@ List<Object> transferFilter({required bool showClosed, int? year, Set<String>? s
           ],
     ];
 
-/// 「곧 탈 구간」 점선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
+/// 「곧 탈 구간」 흐린 실선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
 List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : _matchInts('n', edges);
 
 /// 지도에 그릴 예정 구간과 그 갈래 (DESIGN §5.5).
@@ -113,10 +113,12 @@ List<Object> markerFilter(Set<int> ids) =>
 const _closedNameZoom = ['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]];
 
 /// 역 이름. 폐선을 끄면 폐역 이름도 함께 지운다.
+/// [closed]를 주면 폐역 이름([stationClosedNameLayer])만, 또는 지금 역 이름([stationNameLayer])만 남긴다.
 /// [solo]면(노선 단독 보기의 [stationSoloNameLayer]) 일반역 z12·폐역 z13 문턱 없이 층의 [soloStationLabelMinZoom]부터 단다 (10-2회차 A2)
-List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int? year, bool solo = false}) => [
+List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int? year, bool solo = false, bool? closed}) => [
       'all',
       ['!', ['has', 'sh']],
+      if (closed != null) ['==', ['get', 'closed'], if (closed) 1 else 0],
       if (year != null) ...yearFilter(year),
       if (!solo) _closedNameZoom,
       if (!solo) ['any', ['==', ['get', 'closed'], 1], ['==', ['get', 'hub'], 1], ['>=', ['zoom'], 12]],

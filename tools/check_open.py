@@ -4,7 +4,7 @@
 (1) 1950년 뒤 여러 해 범위: DESIGN §5.4대로 근거로 좁힌 범위가 한 해 안이거나 1950년 전에 끝나면 확정이고, 여러 해에 걸친 범위는 근거를 더 찾을 항목이다.
     DB의 모든 기간 칸(X_lo<>X_hi, X_hi>=1950-01-01, 두 끝의 해가 다름)을 개체별로 모아, 그 개체가 목록 id 칸에 없으면 실패다.
     다른 표에서 옮겨 온 기간(파생 표: 직통·이음, 분모 단위, 칸 속성 등)은 같은 범위 값이 근원 표 어딘가에 있으면 근원 개체의 행이 덮는다.
-(2) 목록 id 칸의 개체 ID(n_·e_·l_·r_·a_·hub_)는 지금 DB에 있어야 한다.
+(2) 목록 id 칸의 개체 ID(n_·e_·l_·r_·a_·s_·hub_)는 지금 DB에 있어야 한다.
 (3) id 칸에 개체가 있고 db_now에 범위([..])가 적힌 행은 그 범위가 지금도 그 개체(노드면 닿는 칸 포함)의 DB 값에 있어야 한다. 없으면 이미 풀렸거나 값이 바뀐 낡은 행이다.
     「Q 여러 해 범위」 행(id my:<개체>)은 db_now가 지금 DB에서 만든 요약과 같아야 한다.
 (4) 사람이 옛 이름이 아니라고 뺀 값(data/overrides/old_names_fix.json의 null)은 DB name 표에 없어야 한다.
@@ -21,23 +21,23 @@ m=sqlite3.connect(f"file:{os.path.join(BUILD,'master.sqlite')}?mode=ro",uri=True
 n=sqlite3.connect(f"file:{os.path.join(BUILD,'names.sqlite')}?mode=ro",uri=True)
 FLOOR='1950-01-01'
 # 표 → 개체 칸. 표가 새로 생기면 여기에 없어 실패한다(빠뜨리지 않게)
-ENT={'name':'entity_id','name_route':'entity_id','stop_mark':'node_id','stop_mark_route':'node_id','route_stop':'node_id','route_stop_period':'node_id',
+ENT={'line_mark':'line_id','service_mark':'service_id','name':'entity_id','name_route':'entity_id','stop_mark':'node_id','stop_mark_route':'node_id','route_stop':'node_id','route_stop_period':'node_id',
      'route_stop_select':'node_id','route_stop_gap':'node_id','route_stop_carryover':'node_id','junction':'node_id','edge_life':'edge_id','edge_km_period':'edge_id',
      'edge_attr':'edge_id','edge_one_way':'edge_id','season_off':'edge_id','line_period':'line_id','line_gauge':'line_id','line_dup':'node_id','archive_stop':'id',
      'archive_line':'id','archive_node_link':'archive_id','route_link':'route_id','route_link_reverse':'route_id','route_link_carryover':'route_id',
-     'route_parallel':'route_id','route_temp_window':'route_id','track_link':'at_node','hub_pair':'hub_id','station_split':'node_a','stop_direction':'node_id',
+     'route_parallel':'route_id','route_temp_window':'route_id','track_link':'at_node','hub_pair':'hub_id','walk_pair':'node_a','station_split':'node_a','stop_direction':'node_id',
      'service':'id','service_edition':'service_id','denominator_unit':'edge_id','route':'id','closed_section':'line_id','map_marker':'id','node_move':'old_node',
-     'bus_section':'line_id'}
+     'bus_section':'line_id','line_hue':'line_id','service_hue':'service_id','line_own_hue':'line_id'}
 # 다른 표의 기간을 옮겨 적은 파생 표
 DERIVED={'route_link','route_link_reverse','route_link_carryover','route_parallel','route_stop_select','route_stop_gap','route_stop_carryover','denominator_unit',
-         'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair'}
-TL={'name':'이름','route_stop':'정차','route_stop_period':'정차 기간','junction':'분기','edge_life':'구간','edge_km_period':'km 기간','line_period':'노선 기간',
+         'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair','walk_pair','line_hue','service_hue','line_own_hue'}
+TL={'line_mark':'노선 기호','service_mark':'계통 기호','name':'이름','route_stop':'정차','route_stop_period':'정차 기간','junction':'분기','edge_life':'구간','edge_km_period':'km 기간','line_period':'노선 기간',
     'line_gauge':'궤간','archive_stop':'열람 전용 역','archive_line':'열람 전용 노선','track_link':'선로 연결','stop_direction':'편방향 정차','season_off':'계절 운휴',
     'node_move':'이설','station_split':'나뉜 역','service':'계통','service_edition':'계통 판','route_temp_window':'임시 영업','edge_one_way':'한 방향','line_dup':'겹친 노선',
     'bus_section':'대행 버스','route':'계통','route_link':'직통·이음','route_link_reverse':'직통·이음(역방향)','route_link_carryover':'직통·이음(이관)',
     'route_parallel':'병주','route_stop_select':'정차 선택','route_stop_gap':'정차 틈','route_stop_carryover':'정차(이관)','denominator_unit':'분모 단위',
     'edge_attr':'칸 속성','closed_section':'폐지 구간','map_marker':'지도 표식','stop_mark':'정차 표시','stop_mark_route':'정차 표시','name_route':'계통별 이름',
-    'archive_node_link':'열람 전용 이음','hub_pair':'환승 짝'}
+    'archive_node_link':'열람 전용 이음','hub_pair':'환승 짝','walk_pair':'도보환승 짝','line_hue':'노선 색','service_hue':'계통 색','line_own_hue':'노선 전체 색'}
 CL={'valid_from':'시작','valid_to':'끝','last_service':'마지막 운행','legal_abolition':'법적 폐지','closed_from':'폐지','abolished':'폐지','moved_on':'이설일'}
 MY=collections.defaultdict(dict)   # 개체 → {(표, 칸, 값, 이름 글자): 파생인가}
 ALLV=collections.defaultdict(set)  # 개체 → 모든 기간 값(낡은 행 판정)
@@ -73,7 +73,7 @@ def needs(e):
 U=set()
 for t in ('node','edge','line','route','archive_stop','archive_line','operator','hub','service'):U|={r[0] for r in m.execute(f'select id from {t}')}
 U|={r[0] for r in n.execute('select distinct entity_id from name')}
-IDRE=re.compile(r'(?<![A-Za-z0-9_])(?![a-z0-9_]*\.json)(?:hub|[nelra])_[a-z0-9_]+')
+IDRE=re.compile(r'(?<![A-Za-z0-9_])(?![a-z0-9_]*\.json)(?:hub|[nelras])_[a-z0-9_]+')
 def ids_of(s):return IDRE.findall(s or '')
 # 요약(Q 행)
 JA={(t,i):x for t,i,x in n.execute("select entity_type,entity_id,text from name where lang='ja' and valid_from is null and valid_to is null and line_id is null")}
@@ -83,8 +83,9 @@ CUR_NODE={r[0] for r in m.execute("select node_id from route_stop where valid_to
 CUR_EDGE={r[0] for r in m.execute("select edge_id from edge_life where valid_to='ongoing'")}
 CUR_LINE={r[0] for r in m.execute("select distinct line_id from edge_attr where valid_to='ongoing'")}
 CUR_ROUTE={r[0] for r in m.execute("select distinct route_id from route_stop where valid_to='ongoing'")}
+CUR_SERVICE={r[0] for r in m.execute("select distinct service_id from service_edition where valid_to='ongoing'")}
 def label(e):
-    for t in ('node','line','archive','hub','operator'):
+    for t in ('node','line','archive','hub','operator','service'):
         if (t,e) in JA:return JA[(t,e)]
     if e.startswith('e_'):
         r=m.execute('select from_node,to_node from edge where id=?',(e,)).fetchone()
@@ -99,6 +100,7 @@ def lines_of(e):
     elif e.startswith('e_'):ls=[r[0] for r in m.execute('select seed_line from edge where id=?',(e,))]
     elif e.startswith('l_'):ls=[e]
     elif e.startswith('r_'):ls=[RLINE.get(e)]
+    elif e.startswith('s_'):ls=[RLINE.get(r) for (r,) in m.execute('select distinct route_id from service_part where service_id=? order by route_id',(e,))]
     elif e.startswith('a_'):ls=[r[0] for r in m.execute('select line_id from archive_stop where id=? union all select line_id from archive_line where id=?',(e,e))]
     else:ls=[]
     out=[]
@@ -106,7 +108,7 @@ def lines_of(e):
         if l and LNAME.get(l,l) not in out:out.append(LNAME.get(l,l))
     return '·'.join(out[:3])+(' 외' if len(out)>3 else '')
 def scope(e):
-    return '현행' if e in CUR_NODE or e in CUR_EDGE or e in CUR_LINE or e in CUR_ROUTE else '옛'
+    return '현행' if e in CUR_NODE or e in CUR_EDGE or e in CUR_LINE or e in CUR_ROUTE or e in CUR_SERVICE else '옛'
 def summary(e):
     seen=[]
     for (t,p,v,txt),der in sorted(MY[e].items(),key=lambda x:(x[1],x[0][0],x[0][1],x[0][2],x[0][3] or '')):
@@ -118,7 +120,13 @@ def summary(e):
     return '; '.join(seen)
 NEED_TXT=('여러 해 범위를 한 해 안으로 좁힐 근거(DESIGN §5.4: 한 해 안이거나 1950년 전에 끝나면 확정, 여러 해 범위는 근거를 더 찾을 항목). '
           '12회차 2차 동결 독립 점검 1회차 FINDING #1(2026-12-16) 전수 대조에서 목록에 없던 개체로 더함(tools/check_open.py). 지금 근거(DB source 칸):')
+# 운행 계통의 근거는 DB가 아니라 계통 표(data/overrides/services.json)에 있다
+SVC_SRC={r_['id']:[x_ for y_ in r_['editions'] for x_ in (y_.get('src') or [])] for r_ in json.load(open(os.path.join(ROOT,'data','overrides','services.json'),encoding='utf-8'))}
+SVC_TXT='여러 해 범위를 한 해 안으로 좁힐 근거: 이 계통이 다니기 시작한 날과 없어진 날. 운행을 확인한 해 앞뒤로 구간 개업·폐지일까지만 좁혀져 있다. 지금 근거(data/overrides/services.json):'
 def src_of(e):
+    if e.startswith('s_'):
+        s=list(dict.fromkeys(SVC_SRC.get(e,())))
+        return ' '+' · '.join(s[:4]) if s else ' 없음'
     s=sorted({r[0] for r in n.execute("select distinct source from name where entity_id=? and lang='ja' and (valid_from like '[%' or valid_to like '[%')",(e,)) if r[0]})
     if not s:s=sorted({r[0] for r in m.execute("select source from archive_stop where id=? union select source from archive_line where id=? union select source from junction where node_id=? union select source from track_link where at_node=? union select source from edge_km_period where edge_id=? union select source from line_period where line_id=?",(e,)*6) if r[0]})
     return ' '+' · '.join(s[:4]) if s else ' 없음'
@@ -130,7 +138,7 @@ def hint(e):
     return out
 def qrow(e):
     return {'bundle':'Q 여러 해 범위','scope':scope(e),'id':'my:'+e,'target':f'{label(e)} 날짜 범위','line':lines_of(e),'db_now':summary(e),'candidate':'',
-            'need':NEED_TXT+src_of(e)+hint(e)}
+            'need':(SVC_TXT if e.startswith('s_') else NEED_TXT)+src_of(e)+hint(e)}
 # 목록 읽기
 raw=open(OPEN,encoding='utf-8-sig',newline='').read()
 R=list(csv.DictReader(io.StringIO(raw)))

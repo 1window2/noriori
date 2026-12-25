@@ -105,7 +105,7 @@ final class Expansion {
     return left < 0 ? 0 : left;
   }
 
-  Expansion copyWith({bool? demoted, List<int>? distances, List<String>? nodes}) => Expansion(
+  Expansion copyWith({bool? demoted, bool? around, List<int>? distances, List<String>? nodes}) => Expansion(
         status: status,
         edges: edges,
         nodes: nodes ?? this.nodes,
@@ -117,7 +117,7 @@ final class Expansion {
         options: options,
         distances: distances ?? this.distances,
         demoted: demoted ?? this.demoted,
-        around: around,
+        around: around ?? this.around,
         candidates: candidates,
       );
 }
@@ -277,10 +277,12 @@ final class RouteResolver {
         );
       }
     }
-    // 한 방향 순환에서 운행 반대 방향을 골랐으면 길이 하나만 남아도 받지 않는다 (DESIGN §8 한 방향 운행)
+    // 한 방향 순환에서 운행 반대 방향을 골랐으면 길이 하나만 남아도 받지 않는다 (DESIGN §8 한 방향 운행).
+    // 방향은 고리를 도는 쪽이라, 고리에 들지 않고 줄기만 지나는 길(ポートアイランド線 三宮–中公園)은 적힌 방향과 견주지 않는다
     if (route.closed &&
         (direction == seqUp || direction == seqDown) &&
         network.hasOneWay(routeId) &&
+        _onRing(routeId, groups[keys.first]!.first) &&
         _direction(routeId, groups[keys.first]!.first) != direction) {
       return Expansion(status: ResolveStatus.invalid, date: day, reason: ExpandReason.oneWay);
     }
@@ -312,16 +314,7 @@ final class RouteResolver {
       final free = _simplePaths(a, b, usable);
       final shortest = free.isEmpty ? null : free.map((p) => network.metersOf(p.map((h) => h.edge), date: day)).reduce((x, y) => x < y ? x : y);
       if (shortest != null && shortest < network.metersOf(result.edges, date: day)) {
-        return Expansion(
-          status: result.status,
-          edges: result.edges,
-          nodes: result.nodes,
-          legs: result.legs,
-          meters: result.meters,
-          date: result.date,
-          direction: result.direction,
-          around: true,
-        );
+        return result.copyWith(around: true);
       }
     }
     return result;
@@ -427,7 +420,14 @@ final class RouteResolver {
 
   /// 그 두 역 사이의 선형들. 선형마다 처음 있던 날과 그날의 거리다.
   List<RelocationOption> relocationOptions(String routeId, String a, String b) {
-    final dates = network.lifeDates(routeId).toSet().toList()..sort();
+    // 칸이 끝난 날도 본다. 뒤를 잇는 선로가 바로 서지 않았거나 새 선로도 없어진 길이 언제까지였는지 안다 (新京成線 옛 新津田沼)
+    final dates = {
+      ...network.lifeDates(routeId),
+      for (final hop in network.hops(routeId))
+        for (final row in network.livesOf(hop.edge))
+          if (row.period.toLo != DateSpan.maxDate) row.period.toLo,
+    }.toList()
+      ..sort();
     final seen = <String, RelocationOption>{};
     final until = <String, String?>{};
     String? current;
@@ -476,6 +476,16 @@ final class RouteResolver {
     return lo.compareTo(hi) < 0;
   }
 
+  /// 노드마다 이웃 노드와 그 칸(넣은 차례). 같은 길이의 길은 이 차례로 갈린다.
+  static Map<String, List<(String, String)>> _adjacency(List<_Link> links) {
+    final graph = <String, List<(String, String)>>{};
+    for (final link in links) {
+      (graph[link.a] ??= []).add((link.b, link.edge));
+      (graph[link.b] ??= []).add((link.a, link.edge));
+    }
+    return graph;
+  }
+
   /// 무향 다중 그래프에서 a→b 단순 경로.
   List<List<_Hop>> _simplePaths(
     String a,
@@ -483,11 +493,7 @@ final class RouteResolver {
     List<_Link> links, {
     bool Function(String edge, String from, String to)? pass,
   }) {
-    final graph = <String, List<(String, String)>>{};
-    for (final link in links) {
-      (graph[link.a] ??= []).add((link.b, link.edge));
-      (graph[link.b] ??= []).add((link.a, link.edge));
-    }
+    final graph = _adjacency(links);
     final results = <List<_Hop>>[];
     final seen = <String>{a};
     final path = <_Hop>[];
@@ -522,11 +528,7 @@ final class RouteResolver {
     List<_Link> links, {
     bool Function(String edge, String from, String to)? pass,
   }) {
-    final graph = <String, List<(String, String)>>{};
-    for (final link in links) {
-      (graph[link.a] ??= []).add((link.b, link.edge));
-      (graph[link.b] ??= []).add((link.a, link.edge));
-    }
+    final graph = _adjacency(links);
     if (a == b || !graph.containsKey(a) || !graph.containsKey(b)) return null;
     final best = <String, int>{a: 0};
     final back = <String, _Hop>{};
@@ -553,6 +555,12 @@ final class RouteResolver {
       path.add(back[at]!);
     }
     return path.reversed.toList();
+  }
+
+  /// 길이 닫힌 계통의 고리를 한 칸이라도 지나는가. 올가미의 줄기만 지나면 false다.
+  bool _onRing(String routeId, List<_Hop> path) {
+    final ring = ringNodes(routeId);
+    return path.any((h) => ring.contains(h.from) && ring.contains(h.to));
   }
 
   /// 올가미는 고리 위의 첫 구간으로 판정한다.

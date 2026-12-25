@@ -66,7 +66,13 @@ void main() {
   }
 
 
-  PackDownloader downloader({int appBuild = 1, List<String>? keys, Future<int?> Function()? free, PackFetch? via}) =>
+  PackDownloader downloader({
+    int appBuild = 1,
+    List<String>? keys,
+    Future<int?> Function()? free,
+    PackFetch? via,
+    Duration idle = packIdleLimit,
+  }) =>
       PackDownloader(
         support: support,
         datasets: datasets,
@@ -75,11 +81,12 @@ void main() {
         source: _source,
         publicKeys: keys ?? [key],
         freeBytes: free,
+        idleLimit: idle,
       );
 
   /// 확인까지 마친 받기 제안.
-  Future<(PackDownloader, PackAvailable)> offered({PackFetch? via}) async {
-    final pack = downloader(via: via);
+  Future<(PackDownloader, PackAvailable)> offered({PackFetch? via, Duration idle = packIdleLimit}) async {
+    final pack = downloader(via: via, idle: idle);
     return (pack, await pack.check(currentEdition: '2026-11-02') as PackAvailable);
   }
 
@@ -179,6 +186,19 @@ void main() {
       await publish();
       served['$_source.sig'] = List.filled(signatureByteLimit + 1, 65);
       expect(await downloader().check(currentEdition: '2026-11-02'), isA<PackCheckFailed>());
+    });
+
+    test('연결만 되고 말이 없는 곳은 기다리는 시간이 지나면 실패다', () async {
+      final silent = StreamController<List<int>>();
+      addTearDown(silent.close);
+      final pack = downloader(via: (_) async => silent.stream, idle: const Duration(milliseconds: 20));
+      expect(await pack.check(currentEdition: '2026-11-02').timeout(const Duration(seconds: 5)), isA<PackCheckFailed>());
+      // 응답 머리말도 같다
+      final client = _SilentClient();
+      final fetcher = HttpPackFetcher(allowedHosts: {'example.test'}, client: client, replyLimit: const Duration(milliseconds: 20));
+      final got = await downloader(via: fetcher.open).check(currentEdition: '2026-11-02').timeout(const Duration(seconds: 5));
+      expect(got, isA<PackCheckFailed>().having((f) => f.reason, 'reason', contains('응답이 없다')));
+      expect(client.request.aborted, isTrue);
     });
 
     test('HTTPS가 아니거나 허용하지 않은 호스트는 받지 않는다', () {
@@ -388,6 +408,74 @@ void main() {
       expect(folders(), ['2026-11-02']);
     });
 
+    test('응답을 기다리는 중에 취소해도 바로 멈추고, 늦게 온 응답은 버린다', () async {
+      await publish();
+      final reply = Completer<Stream<List<int>>>();
+      final asked = Completer<void>();
+      final (pack, offer) = await offered(via: (url) {
+        if (!url.path.endsWith('.zip')) return fetch(url);
+        asked.complete();
+        return reply.future;
+      });
+      final running = pack.download(offer);
+      await asked.future;
+      pack.abort();
+      expect(await running.timeout(const Duration(seconds: 5)), isA<PackCancelled>());
+      expect(folders(), isEmpty);
+      final dropped = Completer<void>();
+      final late = StreamController<List<int>>(onCancel: dropped.complete);
+      reply.complete(late.stream);
+      await dropped.future.timeout(const Duration(seconds: 5));
+      // 같은 내려받기로 다시 받을 수 있다
+      final again = downloader();
+      expect(await again.download(offer), isA<PackInstalled>());
+    });
+
+    test('받다가 말이 없어지면 기다리는 시간이 지나 실패하고 받던 것을 지운다', () async {
+      await publish();
+      final stalled = StreamController<List<int>>()..add([1, 2, 3]);
+      addTearDown(stalled.close);
+      final (pack, offer) = await offered(
+        via: (url) async => url.path.endsWith('.zip') ? stalled.stream : fetch(url),
+        idle: const Duration(milliseconds: 20),
+      );
+      expect(await pack.download(offer).timeout(const Duration(seconds: 5)), isA<PackDownloadFailed>());
+      expect(folders(), isEmpty);
+    });
+
+    test('파일을 열지 못하거나 여는 사이에 취소해도 받던 응답을 놓아 준다', () async {
+      await publish();
+      for (final cancel in [false, true]) {
+        final dropped = Completer<void>();
+        final reply = StreamController<List<int>>(onCancel: dropped.complete);
+        late PackDownloader pack;
+        pack = downloader(via: (url) async {
+          if (!url.path.endsWith('.zip')) return fetch(url);
+          if (cancel) {
+            Timer.run(pack.abort);
+          } else {
+            Directory(p.join(datasets.path, '.tmp-2027-01-01')).deleteSync(recursive: true);
+          }
+          return reply.stream;
+        });
+        final offer = await pack.check(currentEdition: '2026-11-02') as PackAvailable;
+        final got = await pack.download(offer).timeout(const Duration(seconds: 5));
+        expect(got, cancel ? isA<PackCancelled>() : isA<PackDownloadFailed>());
+        await dropped.future.timeout(const Duration(seconds: 5));
+        expect(folders(), isEmpty);
+      }
+    });
+
+    test('받은 것을 쓰지 못하면 끝없이 기다리지 않고 실패한다', () async {
+      await publish();
+      final (pack, offer) = await offered(via: (url) async {
+        if (url.path.endsWith('.zip')) Directory(p.join(datasets.path, '.tmp-2027-01-01')).deleteSync(recursive: true);
+        return fetch(url);
+      });
+      expect(await pack.download(offer).timeout(const Duration(seconds: 5)), isA<PackDownloadFailed>());
+      expect(folders(), isEmpty);
+    });
+
     test('푸는 중에 취소하면 받던 것을 지운다', () async {
       final big = {...files, 'master.sqlite': Uint8List.fromList(List.generate(2 * 1024 * 1024, (i) => i * 7 % 251))};
       await publish(content: big);
@@ -410,6 +498,30 @@ void main() {
       expect(folders(), ['2027-01-01']);
     });
   });
+}
+
+/// 연결은 되지만 응답을 주지 않는 곳.
+final class _SilentClient implements HttpClient {
+  final request = _SilentRequest();
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => request;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+final class _SilentRequest implements HttpClientRequest {
+  bool aborted = false;
+
+  @override
+  Future<HttpClientResponse> close() => Completer<HttpClientResponse>().future;
+
+  @override
+  void abort([Object? exception, StackTrace? stackTrace]) => aborted = true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 /// [zip]의 엔트리 [name]의 중앙 디렉터리 레코드를 한 번 더 적은 묶음.

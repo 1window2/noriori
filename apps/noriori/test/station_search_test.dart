@@ -59,7 +59,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 8,
+    appBuild: 13,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
@@ -79,11 +79,11 @@ Future<void> _frames(WidgetTester tester, [int count = 20]) async {
   }
 }
 
-/// 좁은 폭(360)·큰 글자(1.4배)로 세션 화면을 띄운다. 이 화면의 전수 점검(flows_test)과 같은 크기다.
+/// 좁은 폭(360)·가장 큰 글자로 세션 화면을 띄운다. 이 화면의 전수 점검(flows_test)과 같은 크기다.
 Future<ProviderContainer> _screen(WidgetTester tester, _Rig rig, AppLocale locale, String lineId, {double width = 360, String? service, bool dateUnknown = true}) async {
   tester.view.physicalSize = Size(width, 740);
   tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+  tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   LocaleSettings.setLocaleSync(locale);

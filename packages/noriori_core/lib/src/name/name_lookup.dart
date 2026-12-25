@@ -68,6 +68,8 @@ String? _foldRune(int rune) {
   var code = rune;
   // 제어 문자(NUL 등)는 이름에 없고, FTS 구 안에 들면 검색어가 끊긴다
   if (code < 0x20 || code == 0x7F) return null;
+  // 일본어 자판의 전각 숫자·로마자(「１号線」, 「ＪＲ難波」)는 반각과 같은 글자다
+  if (code >= 0xFF10 && code <= 0xFF19 || code >= 0xFF41 && code <= 0xFF5A) code -= 0xFEE0;
   if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;
   if (code == 0x3095) code = 0x304B;
   if (code == 0x3096) code = 0x3051;
@@ -80,14 +82,14 @@ String? _foldRune(int rune) {
 ///
 /// 색인 검색과 같은 정규화([foldSearchText])로 견준다. 대소문자, 히라가나·가타카나, 쵸/초를 같게 보고
 /// 빈칸과 가운뎃점은 무시한다. 일본어판에서 가나로 치면 읽기로 한자 이름을 찾는다.
+/// 색인은 장음 기호를 뺀 별칭을 따로 갖지만 여기에는 이름뿐이라 장음 기호를 떼고 견준다(anjo → Anjō).
 bool matchesStationQuery(String query, Iterable<String?> names) {
-  final want = foldSearchText(query);
+  final want = _foldWithoutMacrons(query);
   if (want.isEmpty) return true;
-  for (final name in names) {
-    if (name != null && foldSearchText(name).contains(want)) return true;
-  }
-  return false;
+  return names.nonNulls.any((name) => _foldWithoutMacrons(name).contains(want));
 }
+
+String _foldWithoutMacrons(String text) => [for (final char in foldSearchText(text).split(' ')) _macron[char] ?? char].join(' ');
 
 const _koFold = {0xCD78: 0xCD08, 0xC8E0: 0xC870, 0xC96C: 0xC8FC, 0xCE04: 0xCD94, 0xCC60: 0xCC28, 0xC7C8: 0xC790}; // 쵸초 죠조 쥬주 츄추 챠차 쟈자
 
@@ -162,16 +164,13 @@ const _mountTails = ['s a n', 'z a n', 'y a m a', 'd a k e', 't a k e'];
 
 /// 검색어가 이름 하나에 맞은 꼴 ([SearchMatcher]).
 final class SearchTextMatch {
-  const SearchTextMatch({required this.exact, required this.prefix, required this.wordStart, this.clean = true});
+  const SearchTextMatch({required this.exact, required this.prefix, this.clean = true});
 
   /// 이름 전체가 검색어다(이름 쪽 문장 부호는 빼고 본다).
   final bool exact;
 
   /// 이름 첫머리부터 맞는다.
   final bool prefix;
-
-  /// 맞은 자리 앞이 로마자 글자가 아니다(첫머리, 빈칸, 붙임표, 괄호, 한자 뒤 등). 로마자 검색어는 이 자리에서만 맞는다.
-  final bool wordStart;
 
   /// 맞은 자리가 낱말 끝에서 끝나고(이름 끝, 빈칸, 부호, 다음 글자가 낱말 첫머리) 그 사이에서 건너뛴 부호가 없다.
   /// 같은 순위 안에서 깨끗하게 맞은 이름이 먼저다: 「Tokaido」는 Tokaido Main Line이 Tokai-dori보다 앞이다 (14회차).
@@ -276,7 +275,6 @@ final class SearchMatcher {
         final found = SearchTextMatch(
           exact: exact,
           prefix: prefix,
-          wordStart: units[start].boundary,
           clean: ends && skipped == 0,
         );
         if (best == null || found.rank < best.rank || (found.rank == best.rank && found.fit < best.fit)) best = found;

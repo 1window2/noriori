@@ -1,0 +1,1144 @@
+part of 'journey_finder.dart';
+
+// 한 번에 기록의 경로 후보 (DESIGN §6.1). 첫 후보([planJourney]) 위에, 같은 그날 망·같은 규칙으로
+// 비용 종류(alt·trunk)와 뺀 칸만 바꿔 찾은 다른 길을 고른다. 문턱·상수는 이 파일 맨 위 한 곳에만 둔다.
+
+/// 후보 수 상한(첫 후보·형제 포함).
+const choiceLimit = 5;
+
+/// 경유역 수 상한. 경유 3곳이면 후보를 다시 찾는 데 400~480 ms가 들고, 더 넣으면 길이 하나로 굳는다.
+const maxVia = 3;
+
+/// 다른 후보를 찾을 때 찾기 수 상한(뿌리 두 번 포함). 경유가 많을수록 찾기 한 번이 무거워 줄인다.
+/// 경유 3곳 장거리에서 16·12·8번이 983·725·459 ms였다. 16을 8로 줄이면 표본 가운데 東京>名古屋>新大阪에서 후보 1개,
+/// 東京>長野>金沢>京都>博多에서 2개를 잃는다.
+int choiceBudget(int viaCount) => switch (viaCount) {
+      0 => 16,
+      1 => 12,
+      _ => 8,
+    };
+
+/// 근소한 변형: 이미 고른 후보와 겹치지 않는 자기 거리가 이 비율보다 작으면 버린다. 수의 까닭은 기록에 없다.
+const nearMinShare = 0.10;
+
+/// 근소한 변형: 겹치지 않는 자기 거리가 이 거리보다 짧고 [nearOwnShare]보다 작으면 버린다. 수의 까닭은 기록에 없다.
+const nearOwnMeters = 3000;
+const nearOwnShare = 0.25;
+
+/// 거리 상한: 첫 후보 `C_alt`에 min(max([capMeters], `C_alt` × [capShare]), [capMax])를 더한 값. 수의 까닭은 기록에 없다.
+const capMeters = 6000;
+const capShare = 0.5;
+const capMax = 100000;
+
+/// 新幹線 줄기 자리: 新幹線 거리가 전체의 이 비율 이상이어야 한다. 수의 까닭은 기록에 없다.
+const trunkShare = 0.5;
+
+// ── 新幹線 규칙 (DESIGN §6.1 「1번 고르기」, 사용자 결정 2026-12-22) ──
+
+/// 新幹線 없는 길의 실제 거리가 이보다 짧으면 新幹線 길은 환승이 늘지 않을 때만 1번이다(사용자 결정: 100 km).
+const preferMinMeters = 100000;
+
+/// 新幹線 길은 新幹線 없는 길보다 G가 이만큼(분) 이상 작아야 1번이다. 단축 비율과 돌아가는 거리는 보지 않는다. 비율(40%)을 두면 横浜→福島처럼
+/// 끝을 재래선으로 가는 길이 100분을 줄이고도 2번에 남고, 거리 상한을 두면 仙台→新潟(大宮 경유)처럼 돌아가도 빠른 길이 빠진다.
+const preferMinutes = 30;
+
+/// 1번으로 올리지 않는 新幹線 줄기의 거리 상한(뿌리 찾기와 줄기 자리): 첫 후보 `C_alt`에 max([capMeters], `C_alt` × 이 비율)을 더한다.
+/// 다른 후보의 상한([capMax] 머리)과 달리 머리가 없다. 장거리에서 東京·大阪를 돌아가는 新幹線 줄기도 후보가 된다. 머리를 두면
+/// 장거리 59쌍 가운데 15쌍에 줄기 후보가 없었다.
+const trunkCapShare = 0.5;
+
+/// G의 종별 속도(km/h). 시각표가 없어 두 길의 큰 차이만 보는 근사다. 출처가 있는 값이 아니다.
+const shinkansenKmh = 200;
+const railKmh = 50;
+const transitKmh = 30;
+const tramKmh = 15;
+const cableKmh = 10;
+const otherKmh = 20;
+
+/// 일반화 시간 G에서 구조 환승 한 번과 다른 역까지 걷는 1분의 무게(분). 国土交通省 「鉄道プロジェクトの評価手法マニュアル」 2026년판 139쪽. 환승의 10분은
+/// 걸리는 시간이 아니라 갈아타기를 꺼리는 정도다.
+const transferMinutes = 10;
+const walkWeight = 2;
+
+/// 후보가 목록에 든 까닭.
+enum ChoiceSlot {
+  /// 첫 후보(기본 길).
+  first,
+
+  /// 운행계통 이음을 환승으로 세지 않는 기준의 가장 짧은 길.
+  alt,
+
+  /// 新幹線 밖에서 탄 거리가 가장 적은 길(新幹線 줄기).
+  trunk,
+
+  /// 환승이 첫 후보보다 적은 길 가운데 가장 나은 것.
+  minT,
+
+  /// 같은 역 사이를 新幹線과 재래선이 나란히 잇는 다른 판.
+  sibling,
+
+  /// 그 밖의 서로 다른 길.
+  plain,
+}
+
+/// 후보 하나.
+final class JourneyChoice {
+  const JourneyChoice(this.journey, this.slot);
+
+  final Journey journey;
+  final ChoiceSlot slot;
+}
+
+/// 질의 하나의 후보들.
+final class JourneyChoices {
+  const JourneyChoices({required this.first, this.others = const [], this.viaLabels = const {}, this.promoted = false});
+
+  /// 첫 후보 또는 길이 없는 까닭.
+  final JourneyResult first;
+
+  /// 다른 후보. 목록 차례다. [promoted]면 맨 앞이 1번으로 올린 新幹線 줄기다.
+  final List<JourneyChoice> others;
+
+  /// 화면에서 같아 보이는 후보를 가를 「갈림 역」 노드. 열쇠는 [Journey.pathKey]다.
+  final Map<String, String> viaLabels;
+
+  /// 新幹線 줄기를 1번(기본 후보)으로 올렸다 ([planJourneyDefault]와 같은 판정). 첫 후보는 2번이 된다.
+  final bool promoted;
+
+  /// 목록 차례의 모든 후보: 기본 후보가 맨 앞이다. 올리지 않았으면 첫 후보, 올렸으면 新幹線 줄기 다음에 첫 후보다.
+  /// 길이 없으면 비어 있다.
+  List<JourneyChoice> get all => [
+        if (promoted && others.isNotEmpty) others.first,
+        if (first case final Journey journey) JourneyChoice(journey, ChoiceSlot.first),
+        ...(promoted ? others.skip(1) : others),
+      ];
+
+  /// 기본 후보(목록 1번). 길이 없으면 null이다.
+  Journey? get preferred {
+    final list = all;
+    return list.isEmpty ? null : list.first.journey;
+  }
+}
+
+/// 기본 후보 고르기의 결과 (DESIGN §6.1). 화면 isolate가 첫 후보를 바로 보일 때와 작업 isolate의 목록이 같은 답을 내게
+/// 둘 다 이 판정을 쓴다.
+final class JourneyDefault {
+  const JourneyDefault({required this.first, this.trunk, this.promoted = false});
+
+  /// 첫 후보([planJourney]와 같음). 新幹線 길이 G로 이겼으면 新幹線 없는 길이다.
+  final JourneyResult first;
+
+  /// 첫 후보보다 G가 작은 新幹線 길. 없으면 null이다.
+  final Journey? trunk;
+
+  /// [trunk]가 1번이다.
+  final bool promoted;
+
+  /// 기본 후보: 올렸으면 新幹線 길, 아니면 첫 후보(또는 길이 없는 까닭).
+  JourneyResult get preferred => promoted ? trunk! : first;
+}
+
+/// 기본 후보를 고른다. G가 가장 작은 길이 1번이고, 그것이 新幹線을 타면 新幹線 없는 길과 견주는 규칙([_worthShinkansen])을 지나야 한다.
+/// [JourneyChoiceRun]이 같은 판정([_planFirst])을 쓰므로 목록의 1번과 같다.
+JourneyDefault planJourneyDefault(
+  Network network,
+  String from,
+  String to, {
+  DateSpan? date,
+  required String today,
+  List<String> via = const [],
+  List<bool> viaChange = const [],
+}) {
+  final plan = _planFirst(network, from, to, date: date, today: today, via: via, viaChange: viaChange);
+  return JourneyDefault(first: plan.result, trunk: plan.fast, promoted: plan.promoted);
+}
+
+/// 일반화 시간 G(분): 타는 시간(구간 거리 ÷ 종별 속도) + 구조 환승 × [transferMinutes] + 다른 역까지 걷는 시간([Network.walkMinutes]) × [walkWeight].
+/// 같은 역 안에서 걷는 시간과 요금은 자료가 없어 넣지 않는다.
+double estimatedMinutes(Network network, Journey journey) {
+  // 속도마다 거리를 모아 한 번에 나눈다: 같은 거리를 같은 속도로 가는 두 길은 구간이 어떻게 나뉘어도 값이 똑같다
+  final metersAt = SplayTreeMap<int, int>();
+  var walked = 0;
+  for (final (i, leg) in journey.legs.indexed) {
+    if (i > 0) walked += network.walkMinutes(journey.legs[i - 1].to, leg.from) ?? 0;
+    metersAt.update(_kmhOf(network, leg.lineId), (meters) => meters + leg.meters, ifAbsent: () => leg.meters);
+  }
+  final minutes = metersAt.entries.fold(0.0, (sum, at) => sum + at.value / 1000 / at.key * 60);
+  return minutes + rankingTransfers(network, journey) * transferMinutes + walked * walkWeight;
+}
+
+/// 노선 종별 속도. 종별을 모르는 노선(손으로 만든 선로망)은 재래선으로 본다.
+int _kmhOf(Network network, String lineId) {
+  if (network.data.shinkansenLines.contains(lineId)) return shinkansenKmh;
+  return switch (network.data.lineTypes[lineId]) {
+    null || 'rail' => railKmh,
+    'subway' || 'monorail' || 'agt' || 'guideway_bus' || 'maglev' => transitKmh,
+    'tram' || 'trolley' => tramKmh,
+    'cable' => cableKmh,
+    _ => otherKmh,
+  };
+}
+
+/// 단계형 후보 찾기. [step]마다 찾기 하나를 돈다. 작업 isolate가 step 사이에 세대 번호로 취소를 본다 (DESIGN §6.1).
+final class JourneyChoiceRun {
+  JourneyChoiceRun(
+    Network network,
+    String from,
+    String to, {
+    DateSpan? date,
+    required String today,
+    List<String> via = const [],
+    List<bool> viaChange = const [],
+  }) : this._(network, from, to, date, _Ask.of(network, via, viaChange), via.length,
+            _planFirst(network, from, to, date: date, today: today, via: via, viaChange: viaChange));
+
+  JourneyChoiceRun._(this.network, this.from, this.to, this.date, this._ask, this._viaCount, _First plan)
+      : first = plan.result,
+        _fast = plan.fast,
+        _promoted = plan.promoted,
+        _pushed = plan.pushed {
+    _steps = _run().iterator;
+  }
+
+  final Network network;
+  final String from;
+  final String to;
+  final DateSpan? date;
+  final _Ask _ask;
+  final int _viaCount;
+
+  /// 첫 후보. [planJourney]와 같다.
+  final JourneyResult first;
+
+  /// 첫 후보보다 G가 작은 新幹線 길과, 그것이 1번인지.
+  final Journey? _fast;
+  final bool _promoted;
+
+  /// 1번 자리를 내준 길들.
+  final List<Journey> _pushed;
+
+  late final Iterator<void> _steps;
+  JourneyChoices? _result;
+
+  /// 다른 후보를 찾는 데 쓴 찾기 수.
+  int searches = 0;
+
+  /// 찾기 하나를 돈다. 더 할 것이 없으면(끝났으면) false다.
+  bool step() {
+    if (_result != null) return false;
+    _steps.moveNext();
+    return _result == null;
+  }
+
+  /// 끝까지 돈 뒤의 후보.
+  JourneyChoices get result {
+    final result = _result;
+    if (result == null) throw StateError('후보 찾기가 끝나지 않았다');
+    return result;
+  }
+
+  Iterable<void> _run() sync* {
+    final first = this.first;
+    // 길이 없거나 모든 날의 망(②)으로 넓혀 찾았으면 다른 후보는 없다
+    if (first is! Journey || first.day == null) {
+      _result = JourneyChoices(first: first);
+      return;
+    }
+    final day = first.day;
+    // 날짜가 있으면 다른 후보는 운휴를 뺀 망만 본다. 날짜 모름(①·①½)은 첫 후보처럼 운휴도 지난다 (H5)
+    final allow = !first.dated;
+    final pick = _Pick(network, first, lead: _promoted ? _fast : null);
+    _Found? search(_Ask ask) {
+      searches++;
+      return _search(network, from, to, day, date, dated: first.dated, allowSuspended: allow, ask: ask);
+    }
+
+    final budget = choiceBudget(_viaCount);
+    final alt = _once(network, _ask.copy(kind: _CostKind.alt), search);
+    yield null;
+    final trunk = _fast ?? _once(network, _ask.copy(kind: _CostKind.trunk, cap: pick.trunkCap), search);
+    yield null;
+    final found = <Journey>[];
+    final queue = <(Journey, Set<String>)>[];
+    final queued = <String>{};
+    for (final root in [alt, trunk]) {
+      if (root == null || !pick.sane(root) || !queued.add(root.pathKey)) continue;
+      found.add(root);
+      queue.add((root, const {}));
+    }
+    final tried = <String>{};
+    // 이미 찾은 길을 되가져온 찾기 수
+    var again = 0;
+    Iterable<void> widen(int most) sync* {
+      while (queue.isNotEmpty && searches < most) {
+        queue.sort((x, y) => _byCost(x.$1, y.$1));
+        final item = queue.first;
+        for (final leg in _runsOf(network, item.$1)) {
+          final banned = {...item.$2, ...leg.edges};
+          final key = (banned.toList()..sort()).join(',');
+          if (tried.contains(key)) continue;
+          if (searches >= most) return;
+          tried.add(key);
+          final next = search(_ask.copy(kind: _CostKind.alt, banned: banned))?.journey;
+          yield null;
+          if (next == null || !pick.sane(next)) continue;
+          if (found.any((way) => way.pathKey == next.pathKey)) again++;
+          queue.add((next, banned));
+          found.add(next);
+        }
+        queue.remove(item);
+      }
+    }
+
+    // 첫 자리를 내준 길은 환승·거리 상한으로 빼지 않는다: 그 상한은 바뀐 첫 후보에서 잰 것이다
+    final pushed = _pushed.where((journey) => !_revisits(network, journey));
+    yield* widen(budget);
+    final one = [...found, ...pushed];
+    var result = pick.choose(alt, trunk, [one]);
+    // 자리가 남으면 아는 길만 되가져온 찾기만큼 더 찾는다. 앞에서 찾은 길이 자리를 먼저 받는다. 다만 新幹線 거리가 더 긴 형제가 새로 나오면
+    // 형제 자리가 바뀌고, 화면에서 새 길과 가를 수 없는 길은 싼 쪽만 남는다
+    if (result.all.length < choiceLimit) {
+      final before = found.length;
+      yield* widen(searches + again);
+      if (found.length > before) result = pick.choose(alt, trunk, [one, found.sublist(before)]);
+    }
+    // 구간을 통째로 빼면 앞뒤의 함께 쓰는 선로까지 빠져, 가운데에서 갈라졌다 같은 노선으로 돌아오는 길을 찾지 못한다(松山→宇和島의 内子).
+    // 후보가 첫 후보 하나뿐이면 갈림목 사이 토막만 하나씩 빼 본다. 찾기 수 상한은 그대로이고, 걷는 거리까지 쳐서 첫 후보보다 짧은
+    // 길만 더한다. 긴 길까지 받으면 노면전차처럼 갈림목이 많은 곳에서 돌아가는 길이 목록에 쏟아진다
+    if (result.all.length == 1) {
+      final shorter = <Journey>[];
+      for (final section in _sectionsOf(network, first)) {
+        if (searches >= budget) break;
+        if (!tried.add((section.toList()..sort()).join(','))) continue;
+        final next = search(_ask.copy(kind: _CostKind.alt, cap: pick.cap, banned: section))?.journey;
+        yield null;
+        if (next != null && _metersWithWalks(network, next) < _metersWithWalks(network, first) && pick.sane(next)) shorter.add(next);
+      }
+      if (shorter.isNotEmpty) result = pick.choose(alt, trunk, [one, shorter]);
+    }
+    _result = result;
+  }
+}
+
+/// 후보를 끝까지 찾는다. 시험·스윕용이다.
+JourneyChoices planJourneyChoices(
+  Network network,
+  String from,
+  String to, {
+  DateSpan? date,
+  required String today,
+  List<String> via = const [],
+  List<bool> viaChange = const [],
+}) {
+  final run = JourneyChoiceRun(network, from, to, date: date, today: today, via: via, viaChange: viaChange);
+  while (run.step()) {}
+  return run.result;
+}
+
+/// 조합 경로의 한 걸음: 칸 [edge]를 계통 [routeId]로 지난다. 경로 그림의 갈래가 이 열을 든다.
+typedef ComboStep = ({String edge, String routeId});
+
+/// 경로의 칸 열(구간 차례, 구간 안 칸 차례).
+List<ComboStep> journeySteps(Journey journey) => [
+      for (final (i, leg) in journey.legs.indexed)
+        for (final edge in i < journey.edges.length ? journey.edges[i] : const <String>[]) (edge: edge, routeId: leg.routeId),
+    ];
+
+/// 조합 경로 검증이 실패한 사유 (DESIGN §6.1 「경로 그림」). 화면 동작은 사유와 무관하게 같고(누른 갈래를
+/// 품은 후보로 감), 사유는 안내 문구와 회귀 집계에 쓴다.
+enum ComboFailure {
+  /// 첫 후보에 날이 없음(모든 날의 망).
+  undated,
+
+  /// 칸 열이 출발→도착으로 이어지지 않음.
+  gap,
+
+  /// 그날 없는(폐지·개업 전·운휴) 칸.
+  closed,
+
+  /// 갈아타는 역에 그날 서지 않는 계통.
+  noStop,
+
+  /// 같은 역 묶음을 두 번 지남.
+  revisit,
+
+  /// 경유역을 지나지 않거나 차례가 다름.
+  via,
+
+  /// 엔진이 다른 칸 차례로만 길을 냄.
+  rerouted,
+
+  /// 첫 후보 기준 우회 상한 밖.
+  detour,
+
+  /// 저장해 다시 펼치면 다른 칸(왕복 불일치).
+  unsaved,
+
+  /// 진단을 모두 통과했는데 찾기가 실패(이음매 등 엔진 규칙).
+  engine,
+}
+
+/// 조합 경로 검증 결과. [journey]가 있으면 통과, 없으면 [failure]와 걸린 역 [at](있으면).
+final class ComboCheck {
+  const ComboCheck.ok(Journey this.journey)
+      : failure = null,
+        at = null;
+
+  const ComboCheck.failed(ComboFailure this.failure, [this.at]) : journey = null;
+
+  final Journey? journey;
+  final ComboFailure? failure;
+  final String? at;
+
+  bool get ok => journey != null;
+}
+
+/// 경로 그림에서 고른 갈래를 이은 조합 경로를 검증한다 (DESIGN §6.1).
+///
+/// 조합의 칸 열 [steps]만 허용한 찾기 한 번이다. 엔진이 그날 정차(갈아타는 접점)·한 방향·운휴·걷기 이음·이음매·경유 차례·경유
+/// 쪼갬을 그대로 검사하고, 통과하면 그 칸 열 그대로의 [Journey](비용·이음매·경유 쪼갬·칸 열 포함)를 낸다. 그다음 칸 열이 요청과
+/// 칸 단위로 같은지, 역 묶음을 두 번 지나지 않는지, 新幹線 줄기 상한 안인지, 구간마다 저장 해석으로 다시 펼쳐도 같은 칸인지
+/// (왕복 일치) 본다. 경계 판정은 다른 후보와 같은 함수(`judgeBoundaryEarly`·`judgeBoundary`)로 화면이 붙인다.
+///
+/// [first]는 이 질의의 첫 후보([JourneyChoices.first])다. 날·날짜 있음·상한을 거기서 받는다. 날짜가 있으면 다른 후보처럼 운휴 칸을
+/// 지나지 않는다. [date]는 사용자가 넣은 날짜(저장 해석이 쓰는 값)다.
+ComboCheck verifyJourneyCombo(
+  Network network,
+  String from,
+  String to,
+  List<ComboStep> steps, {
+  required Journey first,
+  DateSpan? date,
+  List<String> via = const [],
+  List<bool> viaChange = const [],
+}) {
+  final day = first.day;
+  if (day == null) return const ComboCheck.failed(ComboFailure.undated);
+  if (steps.isEmpty) return const ComboCheck.failed(ComboFailure.gap);
+  // 이어짐은 찾기 전에 본다(칸 열이 끊기거나 차례가 틀리면 엔진이 허용 칸 안 다른 차례로 길을 내기 때문)
+  final walk = _walkCombo(network, from, to, steps, day);
+  if (walk.failure != null) return ComboCheck.failed(walk.failure!, walk.at);
+  final shape = _comboShape(network, walk.groups, via);
+  if (shape != null) return shape;
+  final only = {for (final step in steps) _onlyKey(step.edge, step.routeId)};
+  final found = _search(network, from, to, day, date,
+          dated: first.dated,
+          allowSuspended: !first.dated,
+          ask: _Ask.of(network, via, viaChange).copy(kind: _CostKind.alt, only: only))
+      ?.journey;
+  if (found == null) return _diagnoseCombo(network, steps, walk, day: day, dated: first.dated);
+  final made = journeySteps(found);
+  if (made.length != steps.length) return const ComboCheck.failed(ComboFailure.rerouted);
+  for (var i = 0; i < made.length; i++) {
+    if (made[i] != steps[i]) return ComboCheck.failed(ComboFailure.rerouted, network.edges[steps[i].edge]?.from);
+  }
+  if (_revisits(network, found)) return const ComboCheck.failed(ComboFailure.revisit);
+  if (found.cost > _Pick(network, first).trunkCap) return const ComboCheck.failed(ComboFailure.detour);
+  // 왕복 일치: 저장 기록(노선 계통·양 끝·방향·사용자 날짜)을 다시 펼친 칸이 이 구간의 칸과 같아야 한다
+  final resolver = RouteResolver(network);
+  for (final (i, leg) in found.legs.indexed) {
+    final walked = resolver.record(leg.routeId, leg.from, leg.to, date: date, direction: leg.direction);
+    if (!walked.saved || !_sameEdges(walked.edges, found.edges[i])) return ComboCheck.failed(ComboFailure.unsaved, leg.from);
+  }
+  return ComboCheck.ok(found);
+}
+
+/// [verifyJourneyCombo]의 통과 경로만.
+Journey? planJourneyCombo(
+  Network network,
+  String from,
+  String to,
+  List<ComboStep> steps, {
+  required Journey first,
+  DateSpan? date,
+  List<String> via = const [],
+  List<bool> viaChange = const [],
+}) =>
+    verifyJourneyCombo(network, from, to, steps, first: first, date: date, via: via, viaChange: viaChange).journey;
+
+typedef _ComboWalk = ({ComboFailure? failure, String? at, List<String> groups, List<({String node, String onto, String before, String after})> turns});
+
+/// 칸 열을 출발부터 걸어 본다: 이어지지 않으면 [ComboFailure.gap], 아니면 지난 역 묶음 차례와 계통이 바뀌는 자리.
+_ComboWalk _walkCombo(Network network, String from, String to, List<ComboStep> steps, DateSpan day) {
+  String group(String node) => network.groupOf(node);
+  var at = from;
+  final walk = <String>[group(from)];
+  _OneRide? ride;
+  final turns = <({String node, String onto, String before, String after})>[];
+  _ComboWalk gap(String node) => (failure: ComboFailure.gap, at: node, groups: walk, turns: turns);
+  for (final (k, step) in steps.indexed) {
+    final edge = network.edges[step.edge];
+    if (edge == null || !network.routes.containsKey(step.routeId)) return gap(at);
+    final String onto;
+    final String next;
+    if (group(edge.from) == group(at)) {
+      (onto, next) = (edge.from, edge.to);
+    } else if (group(edge.to) == group(at)) {
+      (onto, next) = (edge.to, edge.from);
+    } else {
+      // 걸어서 갈아타는 다른 역에서 탄다. 출발역에서는 걷지 않는다(길찾기와 같은 규칙)
+      bool near(String node) => k > 0 && network.walkable(at, node, day);
+      // 두 끝 모두 걸어갈 수 있으면 다음 칸과 맞닿는 쪽으로 나간다
+      final after = k + 1 < steps.length ? network.edges[steps[k + 1].edge] : null;
+      bool leads(String node) => after == null ? group(node) == group(to) : [after.from, after.to].any((n) => group(n) == group(node));
+      if (near(edge.from) && (!near(edge.to) || leads(edge.to))) {
+        (onto, next) = (edge.from, edge.to);
+      } else if (near(edge.to)) {
+        (onto, next) = (edge.to, edge.from);
+      } else {
+        return gap(at);
+      }
+      walk.add(group(onto));
+    }
+    if (k > 0 && steps[k - 1].routeId != step.routeId) {
+      turns.add((node: at, onto: onto, before: steps[k - 1].routeId, after: step.routeId));
+    }
+    at = next;
+    if (ride?.route != step.routeId) ride = _OneRide(network, step.routeId, day)..again(group(onto), onto);
+    if (!ride!.again(group(at), at) && walk.last != group(at)) walk.add(group(at));
+  }
+  if (group(at) != group(to)) return gap(at);
+  return (failure: null, at: null, groups: walk, turns: turns);
+}
+
+/// 걸은 역 묶음 차례로 보는 꼴: 같은 역 두 번(경유가 없을 때만, 경유 되짚기는 엔진 규칙에 맡김), 경유역 차례.
+ComboCheck? _comboShape(Network network, List<String> walk, List<String> via) {
+  if (via.isEmpty) {
+    final seen = <String>{};
+    for (final g in walk) {
+      if (!seen.add(g)) return ComboCheck.failed(ComboFailure.revisit, g);
+    }
+  }
+  var cursor = 0;
+  for (final node in via) {
+    final i = walk.indexOf(network.groupOf(node), cursor);
+    if (i < 0) return ComboCheck.failed(ComboFailure.via, node);
+    cursor = i;
+  }
+  return null;
+}
+
+/// 찾기가 실패한 조합의 사유를 가린다(차례: 이어짐·같은 역 두 번·경유는 찾기 전 → 그날 칸 → 그날 정차 → 엔진).
+ComboCheck _diagnoseCombo(Network network, List<ComboStep> steps, _ComboWalk walked,
+    {required DateSpan day, required bool dated}) {
+  final turns = walked.turns;
+  for (final step in steps) {
+    final usable = network.edgeOwned(step.routeId, step.edge, day, passSuspended: !dated);
+    if (usable == Usable.no || usable == Usable.suspended || usable == Usable.offSeason) {
+      return ComboCheck.failed(ComboFailure.closed, network.edges[step.edge]!.from);
+    }
+  }
+  // 엔진의 갈아타기 규칙과 같다: 다른 노드로 걸어 갈아타면 두 끝 모두 그날 서야 하고, 같은 노드(분기점에서 노선이 바뀌는 직통 등)면
+  // 둘 다 그날 그 노드를 지나거나 서야 한다(정차 공백이 아님). 하나라도 서지 않으면 다른 노선으로 넘어갈 선로가 있어야 한다
+  for (final turn in turns) {
+    bool ok(String route, String node) =>
+        network.stopsOn(route, node, day) || (turn.node == turn.onto && network.passesOn(route, node, day));
+    bool passes(String route, String node) => !network.stopsOn(route, node, dated ? day : null);
+    final apart = turn.node == turn.onto &&
+        network.routes[turn.before]!.lineId != network.routes[turn.after]!.lineId &&
+        (passes(turn.before, turn.node) || passes(turn.after, turn.node)) &&
+        !runsAcross(network, a: turn.before, b: turn.after, node: turn.node, day: day, dated: dated);
+    if (apart || !ok(turn.before, turn.node) || !ok(turn.after, turn.onto)) return ComboCheck.failed(ComboFailure.noStop, turn.node);
+  }
+  return const ComboCheck.failed(ComboFailure.engine);
+}
+
+/// (C_alt, 칸 열) 차례.
+int _byCost(Journey a, Journey b) => a.cost != b.cost ? a.cost - b.cost : a.pathKey.compareTo(b.pathKey);
+
+/// 칸을 뺄 구간: 계통이 바뀔 때마다 끊고(경유 쪼갬은 잇는다) 거리 내림차순, 같으면 계통 ID 차례.
+List<({String route, Set<String> edges, int meters})> _runsOf(Network network, Journey journey) {
+  final runs = <({String route, Set<String> edges, int meters})>[];
+  for (final (i, leg) in journey.legs.indexed) {
+    final edges = journey.edges[i];
+    final meters = edges.fold(0, (sum, edge) => sum + network.edges[edge]!.meters);
+    if (runs.isNotEmpty && runs.last.route == leg.routeId && journey.viaAt(i - 1) != null) {
+      final last = runs.removeLast();
+      runs.add((route: last.route, edges: {...last.edges, ...edges}, meters: last.meters + meters));
+      continue;
+    }
+    runs.add((route: leg.routeId, edges: edges.toSet(), meters: meters));
+  }
+  runs.sort((x, y) => x.meters != y.meters ? y.meters - x.meters : x.route.compareTo(y.route));
+  return runs;
+}
+
+/// 탄 거리에 다른 역까지 걷는 거리([Network.walkMinutes])를 더한 것.
+int _metersWithWalks(Network network, Journey journey) => [
+      journey.meters,
+      for (var i = 1; i < journey.legs.length; i++)
+        (network.walkMinutes(journey.legs[i - 1].to, journey.legs[i].from) ?? 0) * walkMetersPerMinute,
+    ].fold(0, (sum, meters) => sum + meters);
+
+/// 길의 구간을 갈림목마다 나눈 토막의 칸들. 거리 내림차순, 같으면 지나는 차례다. 갈림목은 그날 이 길이 지나지 않는 칸으로 나가거나 들어올 수
+/// 있는 역, 다른 역으로 걸어서 갈아탈 수 있는 역이다.
+List<Set<String>> _sectionsOf(Network network, Journey journey) {
+  final graph = _graphOf(network, journey.day);
+  final own = {for (final edges in journey.edges) ...edges};
+  final nodes = _legNodes(network, journey);
+  final passed = {for (final leg in nodes) ...leg};
+  bool forks(String node) => network.stationNodes(node).any((n) {
+        final place = graph.places[n];
+        if (place == null) return false;
+        return place.near.isNotEmpty ||
+            place.boards.any((seat) => seat.hops.any((hop) => !own.contains(hop.edge))) ||
+            place.into.any((way) => !passed.contains(way.from.node));
+      });
+  final out = <({Set<String> edges, int meters, int at})>[];
+  for (final (i, edges) in journey.edges.indexed) {
+    var section = <String>{};
+    var meters = 0;
+    for (final (k, edge) in edges.indexed) {
+      section.add(edge);
+      meters += network.edges[edge]!.meters;
+      if (k + 1 < edges.length && !forks(nodes[i][k + 1])) continue;
+      out.add((edges: section, meters: meters, at: out.length));
+      section = {};
+      meters = 0;
+    }
+  }
+  out.sort((x, y) => x.meters != y.meters ? y.meters - x.meters : x.at - y.at);
+  return [for (final section in out) section.edges];
+}
+
+/// 첫 후보를 기준으로 한 거르기·고르기.
+final class _Pick {
+  _Pick(this.network, this.first, {this.lead})
+      : t0 = rankingTransfers(network, first),
+        cap = first.cost + _capOf(first.cost),
+        trunkCap = first.cost + _trunkCapOf(first.cost);
+
+  final Network network;
+  final Journey first;
+
+  /// 첫 후보를 두고 1번이 된 新幹線 길.
+  final Journey? lead;
+
+  /// 첫 후보의 구조 환승 수.
+  final int t0;
+
+  /// 거리 상한(`C_alt`).
+  final int cap;
+
+  /// 新幹線 줄기의 거리 상한(`C_alt`, 머리 없음).
+  final int trunkCap;
+
+  final _transfers = <String, int>{};
+
+  static int _capOf(int c0) {
+    final half = (c0 * capShare).floor();
+    final wide = half > capMeters ? half : capMeters;
+    return wide < capMax ? wide : capMax;
+  }
+
+  static int _trunkCapOf(int c0) {
+    final half = (c0 * trunkCapShare).floor();
+    return half > capMeters ? half : capMeters;
+  }
+
+  /// 新幹線 줄기 자리: 新幹線 거리 비중, 구조 환승 ≤ 첫 후보 + 1, 역 묶음 두 번 없음, 줄기 상한 안.
+  bool trunkSlot(Journey trunk) {
+    if (_shinkansenMeters(trunk) < _edgeMeters(trunk) * trunkShare) return false;
+    if (transfersOf(trunk) > t0 + 1) return false;
+    return !_revisits(network, trunk) && trunk.cost <= trunkCap;
+  }
+
+  int transfersOf(Journey journey) => _transfers.putIfAbsent(journey.pathKey, () => rankingTransfers(network, journey));
+
+  /// 자동 후보로 둘 만한가: 역 묶음을 두 번 지나지 않고, 거리 상한 안이고, 환승이 max(첫 후보 + 1, 3) 이하다.
+  bool sane(Journey journey) {
+    if (_revisits(network, journey)) return false;
+    if (journey.cost > cap) return false;
+    final most = t0 + 1 > 3 ? t0 + 1 : 3;
+    return transfersOf(journey) <= most;
+  }
+
+  int _shinkansenMeters(Journey journey) {
+    final shinkansen = network.data.shinkansenLines;
+    var sum = 0;
+    for (final (i, leg) in journey.legs.indexed) {
+      if (!shinkansen.contains(leg.lineId)) continue;
+      for (final edge in journey.edges[i]) {
+        sum += network.edges[edge]!.meters;
+      }
+    }
+    return sum;
+  }
+
+  int _edgeMeters(Journey journey) => [
+        for (final edges in journey.edges)
+          for (final edge in edges) network.edges[edge]!.meters,
+      ].fold(0, (sum, meters) => sum + meters);
+
+  /// 이미 고른 후보들이 보여 주지 않은 칸·노선을 지난다. 형제에만 묻는다: 형제는 같은 역들에서 갈아타므로 새 칸이 없으면 다른 길이 아니다. 형제가 아닌 길은
+  /// 보인 칸만 지나도 갈아타는 자리가 달라 다른 길이다(新宿→東京의 市ケ谷에서 中央線).
+  bool _shows(Journey journey, List<JourneyChoice> kept) {
+    Iterable<(String, String)> ways(Journey journey) sync* {
+      for (final (i, leg) in journey.legs.indexed) {
+        for (final edge in journey.edges[i]) {
+          yield (edge, leg.lineId);
+        }
+      }
+    }
+
+    final shown = {for (final choice in kept) ...ways(choice.journey)};
+    return !ways(journey).every(shown.contains);
+  }
+
+  /// 이미 고른 후보 어느 것과도 근소한 변형이 아니다.
+  bool _diverse(Journey journey, List<JourneyChoice> kept) {
+    final total = _edgeMeters(journey);
+    final mine = [for (final edges in journey.edges) ...edges];
+    for (final other in kept) {
+      final theirs = {for (final edges in other.journey.edges) ...edges};
+      final own = mine.where((edge) => !theirs.contains(edge)).fold(0, (sum, edge) => sum + network.edges[edge]!.meters);
+      if (own < total * nearMinShare) return false;
+      if (own < nearOwnMeters && own < total * nearOwnShare) return false;
+    }
+    return true;
+  }
+
+  /// [rounds]는 찾은 차례의 묶음들이다. 앞 묶음의 길이 먼저 자리를 받고, 묶음 안에서는 싼 길이 먼저다.
+  JourneyChoices choose(Journey? alt, Journey? trunk, List<List<Journey>> rounds) {
+    final kept = <JourneyChoice>[JourneyChoice(first, ChoiceSlot.first)];
+    // 지나는 칸이 같거나, 칸이 달라도 저장하면 같은 기록이 되는 길은 한 후보다
+    bool has(Journey journey) =>
+        kept.any((choice) => choice.journey.pathKey == journey.pathKey || choice.journey.savedKey == journey.savedKey);
+    // 자리 보장(근소한 변형 거르기 없음): alt, 新幹線 줄기, 환승이 더 적은 길
+    if (alt != null && !has(alt)) kept.add(JourneyChoice(alt, ChoiceSlot.alt));
+    // 기본 후보 고르기: 줄기를 1번으로 올리면 늘 목록에 있고, 「갈림 역」 거르기에서도 빼지 않는다(화면 isolate의 기본 후보와 같아야 한다)
+    final promote = lead?.pathKey;
+    if (trunk != null && !has(trunk) && (promote != null || trunkSlot(trunk))) kept.add(JourneyChoice(trunk, ChoiceSlot.trunk));
+    final sorted = [for (final found in rounds) ...[...found]..sort(_byCost)];
+    final fewer = [...rounds.first]..sort((x, y) {
+        final by = transfersOf(x) - transfersOf(y);
+        return by != 0 ? by : _byCost(x, y);
+      });
+    if (fewer.isNotEmpty && transfersOf(fewer.first) < t0 && !has(fewer.first) && kept.length < choiceLimit) {
+      kept.add(JourneyChoice(fewer.first, ChoiceSlot.minT));
+    }
+    final withSibling = <String>{};
+    for (final journey in sorted) {
+      if (kept.length >= choiceLimit) break;
+      if (has(journey)) continue;
+      final base = kept.indexWhere((choice) => _siblings(network, choice.journey, journey));
+      if (base >= 0) {
+        // 바꾼 新幹線 칸을 다른 후보가 이미 보이면 같은 우회를 한 번 더 적는 것이라 자리를 주지 않는다
+        if (!_shows(journey, kept)) continue;
+        // 형제는 기준 후보당 하나: 新幹線 거리가 가장 큰 것을 기준 바로 뒤에
+        final key = kept[base].journey.pathKey;
+        if (withSibling.contains(key)) continue;
+        final all = [
+          for (final other in sorted)
+            if (!has(other) && _shows(other, kept) && _siblings(network, kept[base].journey, other)) other,
+        ]..sort((x, y) => _shinkansenMeters(y) - _shinkansenMeters(x));
+        if (all.first.pathKey != journey.pathKey) continue;
+        withSibling.add(key);
+        kept.insert(base + 1, JourneyChoice(journey, ChoiceSlot.sibling));
+        continue;
+      }
+      if (_diverse(journey, kept)) kept.add(JourneyChoice(journey, ChoiceSlot.plain));
+    }
+    final labels = _split(kept, keep: promote);
+    final others = kept.skip(1).toList();
+    if (promote != null) {
+      // 목록 차례 [줄기, 첫 후보, (첫 후보의 형제), 나머지…]: 줄기를 others 맨 앞으로 옮긴다
+      final at = others.indexWhere((choice) => choice.journey.pathKey == promote);
+      if (at >= 0) others.insert(0, others.removeAt(at));
+    }
+    return JourneyChoices(
+      first: first,
+      others: others,
+      viaLabels: labels,
+      promoted: promote != null && others.isNotEmpty && others.first.journey.pathKey == promote,
+    );
+  }
+
+  /// 화면에서 같은 후보(합친 노선 열·경계 역 묶음·구간 계통이 같음)를 「갈림 역」으로 가른다. 갈림 역까지 같으면 싼 쪽만 남긴다
+  /// (DESIGN §6.1). [kept]에서 뺄 것은 빼고 갈림 역 노드를 돌려준다.
+  Map<String, String> _split(List<JourneyChoice> kept, {String? keep}) {
+    final labels = <String, String>{};
+    String keyOf(Journey journey) => [
+          for (final leg in _merged(journey))
+            '${network.groupOf(leg.from)}|${leg.lineId}|${leg.routes.join('+')}|${network.groupOf(leg.to)}',
+        ].join('>');
+    final groups = <String, List<JourneyChoice>>{};
+    for (final choice in kept) {
+      (groups[keyOf(choice.journey)] ??= []).add(choice);
+    }
+    for (final same in groups.values) {
+      if (same.length < 2) continue;
+      final dropped = <JourneyChoice>{};
+      for (var i = 0; i < same.length; i++) {
+        for (var k = i + 1; k < same.length; k++) {
+          final a = same[i];
+          final b = same[k];
+          if (dropped.contains(a) || dropped.contains(b)) continue;
+          final la = _forkNode(network, a.journey, b.journey);
+          final lb = _forkNode(network, b.journey, a.journey);
+          // 한쪽에만 갈림 역이 있으면 그것으로 갈린다. 둘 다 없거나 같은 역이면 화면에서 가를 수 없다
+          if ((la == null && lb == null) || (la != null && lb != null && network.groupOf(la) == network.groupOf(lb))) {
+            // 첫 후보와 1번으로 올린 줄기는 늘 남긴다. 그 밖은 싼 쪽
+            bool held(JourneyChoice c) => c.slot == ChoiceSlot.first || c.journey.pathKey == keep;
+            final drop = held(a) || (!held(b) && _byCost(a.journey, b.journey) <= 0) ? b : a;
+            dropped.add(drop);
+            continue;
+          }
+          if (la != null) labels.putIfAbsent(a.journey.pathKey, () => la);
+          if (lb != null) labels.putIfAbsent(b.journey.pathKey, () => lb);
+        }
+      }
+      kept.removeWhere(dropped.contains);
+    }
+    return labels;
+  }
+}
+
+/// 같은 노선을 이어 탄(같은 노드에서 맞닿은) 구간을 합친 노선 열.
+List<({String lineId, String from, String to, List<String> routes, List<int> legs})> _merged(Journey journey) {
+  final out = <({String lineId, String from, String to, List<String> routes, List<int> legs})>[];
+  for (final (i, leg) in journey.legs.indexed) {
+    if (out.isNotEmpty && out.last.lineId == leg.lineId && out.last.to == leg.from) {
+      final last = out.removeLast();
+      out.add((
+        lineId: last.lineId,
+        from: last.from,
+        to: leg.to,
+        routes: [...last.routes, if (last.routes.last != leg.routeId) leg.routeId],
+        legs: [...last.legs, i],
+      ));
+      continue;
+    }
+    out.add((lineId: leg.lineId, from: leg.from, to: leg.to, routes: [leg.routeId], legs: [i]));
+  }
+  return out;
+}
+
+/// 형제: 합친 구간 끝 역 묶음 열이 같고, 노선이 다른 구간은 모두 「한쪽 新幹線, 다른 쪽 재래선」이다.
+bool _siblings(Network network, Journey a, Journey b) {
+  final x = _merged(a);
+  final y = _merged(b);
+  if (x.length != y.length) return false;
+  final shinkansen = network.data.shinkansenLines;
+  var differ = 0;
+  for (var i = 0; i < x.length; i++) {
+    if (network.groupOf(x[i].from) != network.groupOf(y[i].from) || network.groupOf(x[i].to) != network.groupOf(y[i].to)) {
+      return false;
+    }
+    if (x[i].lineId == y[i].lineId) continue;
+    if (shinkansen.contains(x[i].lineId) == shinkansen.contains(y[i].lineId)) return false;
+    differ++;
+  }
+  return differ > 0;
+}
+
+/// 길이 지나는 노드 차례(구간마다 칸을 따라 걷는다).
+List<List<String>> _legNodes(Network network, Journey journey) => [
+      for (final (i, leg) in journey.legs.indexed)
+        () {
+          final nodes = [leg.from];
+          for (final edge in journey.edges[i]) {
+            final row = network.edges[edge]!;
+            nodes.add(row.from == nodes.last ? row.to : row.from);
+          }
+          return nodes;
+        }(),
+    ];
+
+/// 한 계통을 타고 가며 지난 역 묶음. 역이 자리를 옮긴 노선을 곧장 타면 옛 자리와 새 자리가 같은 묶음으로 두 번 나온다(信越本線 松井田).
+/// 둘 가운데 하나가 그날 서는 역이 아니면 되돌아온 것이 아니다. 고리를 돌아 같은 역에 다시 온 것은 둘 다 그날 선다.
+final class _OneRide {
+  _OneRide(this.network, this.route, this.day);
+
+  final Network network;
+  final String route;
+  final DateSpan? day;
+  final _nodes = <String, String>{};
+
+  /// 이미 지난 [group]의 옛 자리·새 자리다.
+  bool again(String group, String node) {
+    final before = _nodes[group];
+    _nodes[group] = node;
+    return before != null && before != node && (network.passesOn(route, before, day) || network.passesOn(route, node, day));
+  }
+}
+
+/// 같은 역을 두 번 지나지 않는 가장 싼 길. 가장 싼 길이 역 G에 두 번 들어가면, 두 번 지나지 않는 길은 그 두 칸 가운데 많아야 하나로 G에
+/// 들어가므로 한쪽씩 뺀 두 찾기에 다음 길이 있다. 비용 차례로 [_onceSearches]번까지 찾고, 그래도 없으면 null이다.
+Journey? _once(Network network, _Ask ask, _Found? Function(_Ask ask) search) {
+  final open = <(_Found, Set<_Way>)>[];
+  void add(Set<_Way> without) {
+    if (search(ask.copy(bannedWays: without)) case final found?) open.add((found, without));
+  }
+
+  add(const {});
+  for (var searches = 1; open.isNotEmpty;) {
+    open.sort((x, y) => x.$1.weighted != y.$1.weighted ? x.$1.weighted - y.$1.weighted : x.$1.real - y.$1.real);
+    final (found, without) = open.removeAt(0);
+    final again = _revisit(network, found.journey);
+    if (again == null) return found.journey;
+    for (final way in [again.first, again.second].nonNulls) {
+      if (searches++ < _onceSearches) add({...without, way});
+    }
+  }
+  return null;
+}
+
+/// 다시 찾기의 상한([_once]).
+const _onceSearches = 9;
+
+bool _revisits(Network network, Journey journey) => _revisit(network, journey) != null;
+
+/// 역 묶음을 두 번 지나면 그 역에 처음 들어간 칸과 다시 들어간 칸(걸어 들어가거나 출발역이면 null), 아니면 null이다. 잇닿은 같은 묶음은
+/// 하나로 보고, 경유역 바로 앞뒤 되짚기(A→경유→A)는 세지 않는다. 한 구간 안에서 옛 자리와 새 자리를 지난 것도 하나다([_OneRide]).
+({_Way? first, _Way? second})? _revisit(Network network, Journey journey) {
+  final groups = <String>[];
+  final ways = <_Way?>[];
+  final vias = <int>[];
+  for (final (i, nodes) in _legNodes(network, journey).indexed) {
+    final ride = _OneRide(network, journey.legs[i].routeId, journey.day);
+    for (final (k, node) in nodes.indexed) {
+      final group = network.groupOf(node);
+      if (!ride.again(group, node) && (groups.isEmpty || groups.last != group)) {
+        groups.add(group);
+        ways.add(k == 0 ? null : (edge: journey.edges[i][k - 1], to: node));
+      }
+    }
+    if (journey.viaAt(i) != null) vias.add(groups.length - 1);
+  }
+  final mirrored = <int>{};
+  for (final at in vias) {
+    for (var back = at - 1, ahead = at + 1; back >= 0 && ahead < groups.length && groups[back] == groups[ahead]; back--, ahead++) {
+      mirrored.add(ahead);
+    }
+  }
+  final seen = <String, int>{};
+  for (final (i, group) in groups.indexed) {
+    if (mirrored.contains(i)) continue;
+    if (seen[group] case final before?) return (first: ways[before], second: ways[i]);
+    seen[group] = i;
+  }
+  return null;
+}
+
+/// [a]가 [b]와 갈리는 곳의 노드: [a]가 [b]에 없는 칸만으로 지나는 노드 가운데 차례 가운데 것. 없으면 [b]가 지나지 않는
+/// 노드 가운데 가운데 것, 그것도 없으면 null이다.
+String? _forkNode(Network network, Journey a, Journey b) {
+  final theirs = {for (final edges in b.edges) ...edges};
+  final theirNodes = {for (final nodes in _legNodes(network, b)) ...nodes.map((node) => network.groupOf(node))};
+  final inner = <String>[];
+  final outside = <String>[];
+  for (final (i, nodes) in _legNodes(network, a).indexed) {
+    final edges = a.edges[i];
+    for (var k = 1; k + 1 < nodes.length; k++) {
+      if (!theirs.contains(edges[k - 1]) && !theirs.contains(edges[k])) inner.add(nodes[k]);
+    }
+    for (final node in nodes) {
+      if (!theirNodes.contains(network.groupOf(node))) outside.add(node);
+    }
+  }
+  final pool = inner.isNotEmpty ? inner : outside;
+  return pool.isEmpty ? null : pool[pool.length ~/ 2];
+}
+
+/// 순위에 쓰는 환승 수 T (DESIGN §6.1의 구조 환승): 경계 가운데 같은 노선의 계통을 이어 달림([journeyTurnsAt]이 아님)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
+/// 아닌 것의 수. 두 新幹線이 한 줄로 이어지는 자리([shinkansenJoinsOn])도 아니다. 앉은 채 지나는 경계는 세지 않는다. 후보 생성·거르기·차례에만 쓰고 화면에 내지 않는다: 화면의 「환승 n회」는
+/// 「내려서 환승함」이 켜진 경계 수라 이 수와 다를 수 있다.
+int rankingTransfers(Network network, Journey journey) {
+  if (_ranked[journey] case (final of, final count) when identical(of, network)) return count;
+  var count = 0;
+  for (var i = 0; i + 1 < journey.legs.length; i++) {
+    final a = journey.legs[i];
+    final b = journey.legs[i + 1];
+    if (journey.viaAt(i) != null || journey.seamAt(i) != null) continue;
+    if (a.to == b.from && a.lineId == b.lineId) {
+      if (journeyTurnsAt(network, journey, i)) count++;
+      continue;
+    }
+    final early = judgeBoundaryEarly(network, a, b, day: journey.day, dated: journey.dated);
+    if (early != null && early.kind != BoundaryKind.walk) continue;
+    if (a.to == b.from && shinkansenJoinsOn(network, journey.day).contains((node: a.to, from: a.lineId, to: b.lineId))) continue;
+    count++;
+  }
+  _ranked[journey] = (network, count);
+  return count;
+}
+
+/// 경로마다 세어 둔 [rankingTransfers]. 첫 후보를 고르는 견줌이 같은 길을 여러 번 묻는다.
+final _ranked = Expando<(Network, int)>('ranking transfers');
+
+// ── 후보 요약 ────────────────────────────────────────────────────────────
+
+/// 후보 요약의 한 구간: 같은 노선을 이어 탄 구간을 합친 것 (DESIGN §6.1).
+final class SummaryLeg {
+  const SummaryLeg({
+    required this.lineId,
+    required this.shownLineId,
+    required this.routeIds,
+    required this.showRoute,
+    required this.from,
+    required this.to,
+    required this.meters,
+    required this.shinkansen,
+  });
+
+  /// 저장될 노선.
+  final String lineId;
+
+  /// 그날 표시 노선(구간 한정 소속이면 그 노선). 이름·색·엠블럼의 열쇠다.
+  final String shownLineId;
+  final List<String> routeIds;
+
+  /// 목록 안에서 계통 이름을 보여야 다른 후보와 갈린다.
+  final bool showRoute;
+  final String from;
+  final String to;
+  final int meters;
+  final bool shinkansen;
+}
+
+/// 후보 요약의 노선 사이 경계.
+final class SummaryStop {
+  const SummaryStop({required this.node, required this.walkTo, required this.kind, required this.via});
+
+  final String node;
+
+  /// 다른 노드로 걸어 갈아탔으면 그 노드.
+  final String? walkTo;
+  final BoundaryKind kind;
+
+  /// 경유 쪼갬 경계다.
+  final bool via;
+}
+
+/// 후보 요약. 판정·이름 읽기 없이 만들 수 있는 것만 core가 만든다. 화면의 표시 방식은 이 모델만 본다.
+final class JourneySummary {
+  const JourneySummary({
+    required this.legs,
+    required this.changes,
+    required this.meters,
+    required this.alights,
+    required this.throughs,
+    required this.estimated,
+    this.viaLabel,
+  });
+
+  /// 같은 노선을 합친 구간.
+  final List<SummaryLeg> legs;
+
+  /// [legs] 사이 경계.
+  final List<SummaryStop> changes;
+  final int meters;
+
+  /// 처음 값이 「내림」인 경계 수. 상세 화면의 처음 스위치 값과 같은 셈이다 (N7).
+  final int alights;
+
+  /// 그 가운데 직통 근거(S·C·R)가 있는 수.
+  final int throughs;
+
+  /// km가 추정인 구간이 있다.
+  final bool estimated;
+
+  /// 화면에서 같은 후보를 가를 「갈림 역」 노드. 없으면 null이다.
+  final String? viaLabel;
+}
+
+/// 후보 하나의 요약. [calls]는 경계마다의 판정이다(길이 = 구간 수 − 1).
+JourneySummary summarize(Network network, Journey journey, {required List<BoundaryCall> calls, String? viaLabel}) {
+  final day = journey.dated ? journey.day : null;
+  final resolver = RouteResolver(network);
+  final shinkansen = network.data.shinkansenLines;
+  final merged = _merged(journey);
+  final legs = [
+    for (final run in merged)
+      () {
+        final head = journey.legs[run.legs.first];
+        final line = legLineOf(network, resolver.record(head.routeId, head.from, head.to, date: day, direction: head.direction),
+            head.routeId, day);
+        return SummaryLeg(
+          lineId: run.lineId,
+          shownLineId: line.shown,
+          routeIds: run.routes,
+          showRoute: false,
+          from: run.from,
+          to: run.to,
+          meters: run.legs.fold(0, (sum, i) => sum + journey.legs[i].meters),
+          shinkansen: shinkansen.contains(run.lineId),
+        );
+      }(),
+  ];
+  final changes = [
+    for (var k = 0; k + 1 < merged.length; k++)
+      () {
+        final at = merged[k].legs.last;
+        final a = journey.legs[at];
+        final b = journey.legs[at + 1];
+        return SummaryStop(
+          node: a.to,
+          walkTo: b.from == a.to ? null : b.from,
+          kind: at < calls.length ? calls[at].kind : BoundaryKind.unknown,
+          via: journey.viaAt(at) != null,
+        );
+      }(),
+  ];
+  var alights = 0;
+  var throughs = 0;
+  for (final call in calls) {
+    if (!call.defaultAlighted) continue;
+    alights++;
+    if (call.through) throughs++;
+  }
+  return JourneySummary(
+    legs: legs,
+    changes: changes,
+    meters: journey.meters,
+    alights: alights,
+    throughs: throughs,
+    estimated: journey.legs.any((leg) => network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: day)),
+    viaLabel: viaLabel,
+  );
+}
+
+/// 후보 목록의 요약. 목록 안에 합친 노선 열과 경계 역 묶음이 같은 후보가 둘 이상이면 서로 다른 구간에 계통 이름을 보인다(H4).
+List<JourneySummary> summarizeChoices(Network network, List<Journey> journeys, List<List<BoundaryCall>> calls,
+    {Map<String, String> viaLabels = const {}}) {
+  final plain = [
+    for (final (i, journey) in journeys.indexed)
+      summarize(network, journey, calls: calls[i], viaLabel: viaLabels[journey.pathKey]),
+  ];
+  String keyOf(JourneySummary summary) => [
+        for (final leg in summary.legs) '${network.groupOf(leg.from)}|${leg.lineId}|${network.groupOf(leg.to)}',
+      ].join('>');
+  final keys = [for (final summary in plain) keyOf(summary)];
+  return [
+    for (final (i, summary) in plain.indexed)
+      () {
+        final same = [
+          for (final (k, other) in plain.indexed)
+            if (k != i && keys[k] == keys[i]) other,
+        ];
+        if (same.isEmpty) return summary;
+        return JourneySummary(
+          legs: [
+            for (final (n, leg) in summary.legs.indexed)
+              SummaryLeg(
+                lineId: leg.lineId,
+                shownLineId: leg.shownLineId,
+                routeIds: leg.routeIds,
+                showRoute: same.any((other) => other.legs[n].routeIds.join('+') != leg.routeIds.join('+')),
+                from: leg.from,
+                to: leg.to,
+                meters: leg.meters,
+                shinkansen: leg.shinkansen,
+              ),
+          ],
+          changes: summary.changes,
+          meters: summary.meters,
+          alights: summary.alights,
+          throughs: summary.throughs,
+          estimated: summary.estimated,
+          viaLabel: summary.viaLabel,
+        );
+      }(),
+  ];
+}

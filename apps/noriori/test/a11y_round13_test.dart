@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/tap_semantics.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/features/record/controller/browse_controller.dart';
+import 'package:noriori/features/record/ui/line_tile.dart';
 import 'package:noriori/features/record/ui/progress_tile.dart';
 import 'package:noriori/features/record/ui/session_lines.dart' show spokenBranchLabel;
 import 'package:noriori/i18n/strings.g.dart';
@@ -98,6 +102,38 @@ void main() {
       expect(find.bySemanticsLabel('시험선, 12.3 of 45.6 km, 26.9%'), findsOneWidget);
       await pump(tester, started, locale: AppLocale.ja);
       expect(find.bySemanticsLabel('시험선, 全45.6 km中12.3 km, 26.9%'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('노선 줄도 한 버튼이고 빗금 대신 말로 풀며 두 끝 역까지 읽는다', (tester) async {
+      final handle = tester.ensureSemantics();
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      var taps = 0;
+      await tester.pumpWidget(ProviderScope(
+        overrides: [unmappedLinesProvider.overrideWith((ref) async => const {'l'})],
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: appTheme(Brightness.light),
+            home: Scaffold(
+              body: LineTile(
+                row: const LineRow(
+                  line: BrowseLine(lineId: 'l', score: started),
+                  strip: LineStrip(totalMeters: 45600, segments: []),
+                  startName: '가역',
+                  endName: '나역',
+                ),
+                title: '시험선',
+                onTap: () => taps++,
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump();
+      const label = '시험선, 전체 45.6 km 중 12.3 km, 26.9%, 지도에 없음, 가역, 나역';
+      expect(tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData().flagsCollection.isButton, isTrue);
+      tester.semantics.tap(find.semantics.byLabel(label));
+      expect(taps, 1);
       handle.dispose();
     });
   });

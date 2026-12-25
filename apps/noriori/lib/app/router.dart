@@ -1,4 +1,7 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart' show BrowseEra, stationLines, tappedLines;
@@ -39,7 +42,9 @@ import '../features/stats/ui/years_screen.dart';
 import '../i18n/strings.g.dart';
 import 'log.dart';
 import 'session_providers.dart';
+import 'shown_name.dart';
 import 'theme/app_theme.dart';
+import 'widgets/notice_snack.dart';
 
 /// 하단 탭은 탭별로 스택을 유지한다 (ARCHITECTURE §2.3). 입력은 탭 위의 전체 화면이다.
 GoRouter buildRouter({
@@ -51,8 +56,63 @@ GoRouter buildRouter({
   return router;
 }
 
+/// 앱이 뒤로를 맡는지를 운영체제에 알린다 (Android 예측 뒤로). `MaterialApp.router`의 `onNavigationNotification`에 건다.
+///
+/// 탭 위의 화면을 닫거나 탭을 옮기면 바깥 내비게이터는 제 화면만 보고 「맡지 않는다」고 알린다. 그때 지도 탭 안에 시트나 펼친
+/// 이어서 타기 목록이 남아 있으면 다음 뒤로가 그것을 닫지 않고 앱을 나갔다. 그래서 지금 탭의 안쪽 내비게이터까지 본다
+bool reportBackOwner(GoRouter router, NavigationNotification notification) {
+  final state = WidgetsBinding.instance.lifecycleState;
+  if (state != null && state != AppLifecycleState.detached) {
+    unawaited(SystemNavigator.setFrameworkHandlesBack(notification.canHandlePop || _tabHandlesBack(router)));
+  }
+  return true;
+}
+
+/// 지금 탭의 안쪽 내비게이터가 뒤로를 받는가: 쌓인 화면·시트가 있거나 맨 위 화면이 뒤로를 막고 스스로 닫는다
+bool _tabHandlesBack(GoRouter router) {
+  final top = router.routerDelegate.currentConfiguration.matches.lastOrNull;
+  final navigator = top is ShellRouteMatch ? top.navigatorKey.currentState : null;
+  if (navigator == null) return false;
+  Route<Object?>? route;
+  // 닫지 않고 맨 위 경로만 얻는다
+  navigator.popUntil((current) {
+    route = current;
+    return true;
+  });
+  return navigator.canPop() || route?.popDisposition == RoutePopDisposition.doNotPop;
+}
+
+/// 화면 한 장의 경로. 앱의 모든 경로는 이것(과 셸의 [screenPage])으로 만든다.
+///
+/// go_router는 `package:material_ui`의 MaterialApp을 찾아 넘김 효과를 고르는데 이 앱은 Flutter에 든 MaterialApp을 써서 찾지 못하고,
+/// 넘김도 iOS의 「왼쪽 끝을 밀어 뒤로」도 없는 경로가 됐다. 그래서 경로의 꼴을 직접 정한다
+GoRoute screenRoute(
+  String path,
+  GoRouterWidgetBuilder builder, {
+  GoRouterRedirect? redirect,
+  List<RouteBase> routes = const [],
+}) =>
+    GoRoute(
+      path: path,
+      redirect: redirect,
+      pageBuilder: (context, state) => screenPage(state, Builder(builder: (context) => builder(context, state))),
+      routes: routes,
+    );
+
+/// [MaterialPage]는 테마의 넘김 효과를 따른다: iOS는 옆으로 밀기와 끝 밀어 뒤로, Android는 예측 뒤로다.
+/// 열쇠·이름·인자·복원 ID는 go_router의 기본 페이지와 같다
+Page<void> screenPage(GoRouterState state, Widget child) => MaterialPage<void>(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      arguments: <String, String>{...state.pathParameters, ...state.uri.queryParameters},
+      restorationId: state.pageKey.value,
+      child: child,
+    );
+
 GoRouter _buildRouter(Widget map) => GoRouter(
       initialLocation: '/map',
+      // 탭 안의 내비게이터에 여는 시트도 이 하나로 듣는다(go_router가 셸의 가지에도 알린다)
+      observers: [NoticeCloser()],
       // 모르는 주소(SideStore·AltStore가 앱을 열며 보내는 `sidestore-app.noriori.<팀>:///` 등)는 오류 화면을 띄우지 않는다.
       // 앱이 이미 화면을 갖고 있으면 지금 탭·스택·진행 중 입력을 그대로 두고, 첫 화면도 정하기 전이면 지도로 간다
       onException: (context, state, router) {
@@ -60,22 +120,27 @@ GoRouter _buildRouter(Widget map) => GoRouter(
         if (router.routerDelegate.currentConfiguration.isEmpty) router.go('/map');
       },
       routes: [
-        GoRoute(path: '/search', builder: (context, state) => const LineSearchScreen()),
-        GoRoute(
-          path: '/record/session',
-          builder: (context, state) => RecordSessionScreen(
+        screenRoute('/search', (context, state) => const LineSearchScreen()),
+        screenRoute(
+          '/record/session',
+          (context, state) => RecordSessionScreen(
             returnBack: state.uri.queryParameters['back'] == '1',
           ),
         ),
-        GoRoute(
-          path: '/record/:rideId',
-          builder: (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
+        // 이어 탄 기록 전체 수정 (DESIGN §6.1). 열쇠는 묶음 ID다
+        screenRoute(
+          '/record/journey/:journeyKey',
+          (context, state) => JourneyEditScreen(journeyKey: state.pathParameters['journeyKey']!),
         ),
-        GoRoute(path: '/journey', builder: (context, state) => const JourneyScreen()),
+        screenRoute(
+          '/record/:rideId',
+          (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
+        ),
+        screenRoute('/journey', (context, state) => const JourneyScreen()),
         // 한 노선·한 역의 탑승 기록. 노선 상세·역 시트·환승역 카드에서 연다 (DESIGN §8.2)
-        GoRoute(
-          path: '/rides',
-          builder: (context, state) {
+        screenRoute(
+          '/rides',
+          (context, state) {
             final query = state.uri.queryParameters;
             return FilteredRidesScreen(
               scope: RideScope(lineId: query['line'], station: query['station']),
@@ -83,46 +148,57 @@ GoRouter _buildRouter(Widget map) => GoRouter(
             );
           },
         ),
-        GoRoute(
-          path: '/trip/:id',
-          builder: (context, state) => TripDetailScreen(tripId: state.pathParameters['id']!),
+        screenRoute(
+          '/trip/:id',
+          (context, state) => TripDetailScreen(tripId: state.pathParameters['id']!),
         ),
-        GoRoute(
-          path: '/line/:id',
-          builder: (context, state) => LineDetailScreen(lineId: state.pathParameters['id']!),
+        screenRoute(
+          '/line/:id',
+          (context, state) => LineDetailScreen(lineId: state.pathParameters['id']!),
         ),
-        GoRoute(
-          path: '/service/:id',
-          builder: (context, state) => ServiceSessionScreen(serviceId: state.pathParameters['id']!),
+        screenRoute(
+          '/service/:id',
+          (context, state) => ServiceSessionScreen(serviceId: state.pathParameters['id']!),
         ),
-        GoRoute(path: '/settings/data', builder: (context, state) => const DataSettingsScreen()),
-        GoRoute(path: '/settings/news', builder: (context, state) => const NewsHistoryScreen()),
-        GoRoute(path: '/settings/deleted', builder: (context, state) => const DeletedScreen()),
-        GoRoute(path: '/settings/sources', builder: (context, state) => const DataSourcesScreen()),
-        GoRoute(path: '/settings/data/restore', builder: (context, state) => const RestoreScreen()),
-        GoRoute(path: '/settings/data/import', builder: (context, state) => const ImportScreen()),
-        GoRoute(
-          path: ManualMatchScreen.path,
-          builder: (context, state) => ManualMatchScreen(index: state.extra is int ? state.extra! as int : 0),
+        screenRoute('/settings/data', (context, state) => const DataSettingsScreen()),
+        screenRoute('/settings/news', (context, state) => const NewsHistoryScreen()),
+        screenRoute('/settings/deleted', (context, state) => const DeletedScreen()),
+        screenRoute('/settings/sources', (context, state) => const DataSourcesScreen()),
+        screenRoute('/settings/data/restore', (context, state) => const RestoreScreen()),
+        screenRoute('/settings/data/import', (context, state) => const ImportScreen()),
+        screenRoute(
+          ManualMatchScreen.path,
+          (context, state) => ManualMatchScreen(index: state.extra is int ? state.extra! as int : 0),
         ),
-        GoRoute(path: PackUpdateScreen.path, builder: (context, state) => const PackUpdateScreen()),
+        screenRoute(PackUpdateScreen.path, (context, state) => const PackUpdateScreen()),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => _TabShell(shell: shell, location: state.uri.path),
+          // 셸도 같은 꼴이어야 위에 쌓인 화면을 밀 때 뒤에서 함께 움직인다. 탭끼리는 IndexedStack이라 넘김 효과가 없다
+          pageBuilder: (context, state, shell) => screenPage(state, _TabShell(shell: shell, location: state.uri.path)),
           branches: [
             _tab('/map', map),
             _tab('/record', const RecordHomeScreen(), routes: [_browse]),
             _tab('/stats', const StatsScreen(), routes: [
-              GoRoute(path: 'collection', builder: (context, state) => const CollectionScreen()),
-              GoRoute(path: 'remaining', builder: (context, state) => const RemainingScreen()),
-              GoRoute(path: 'years', builder: (context, state) => const YearsScreen()),
-              GoRoute(path: 'activity', builder: (context, state) => const ActivityScreen()),
-              GoRoute(path: 'visits', builder: (context, state) => const VisitsScreen()),
+              screenRoute('collection', (context, state) => const CollectionScreen()),
+              screenRoute('remaining', (context, state) => const RemainingScreen()),
+              screenRoute('years', (context, state) => const YearsScreen()),
+              screenRoute('activity', (context, state) => const ActivityScreen()),
+              screenRoute('visits', (context, state) => const VisitsScreen()),
             ]),
             _tab('/settings', const SettingsScreen()),
           ],
         ),
       ],
     );
+
+/// 역(승강장 노드·통합 노드)을 눌러 연 팝업의 「이 역을 지난 기록」이 셀 역과 기록 목록 제목 (DESIGN §7.5). 선로를 눌렀으면 null이다.
+///
+/// 기록 목록은 보통 노드도 환승역 전체로 넓혀 세므로 통합 노드인지와 상관없이 첫 노드를 쓴다.
+/// 승강장 노드는 이름을 들고 오지 않아 [nameOf]로 읽고, 그것도 없으면 「이름 없음」이다.
+Future<({String station, String title})?> featureStation(MapFeature feature, Future<String?> Function(String node) nameOf) async {
+  final station = feature.nodes.firstOrNull;
+  if (station == null) return null;
+  return (station: station, title: nameOr(feature.name ?? await nameOf(station), station));
+}
 
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.
 class _Map extends ConsumerWidget {
@@ -135,8 +211,9 @@ class _Map extends ConsumerWidget {
       if (!context.mounted) return;
       await showModalBottomSheet<void>(
         context: context,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         isScrollControlled: true,
-        builder: (context) => StationSheet(node: node, name: name ?? node),
+        builder: (context) => StationSheet(node: node, name: nameOr(name, node)),
       );
       return;
     }
@@ -148,6 +225,7 @@ class _Map extends ConsumerWidget {
       if (found == null || !context.mounted) return;
       await showModalBottomSheet<void>(
         context: context,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         isScrollControlled: true,
         builder: (context) => MarkerSheet(marker: found),
       );
@@ -160,15 +238,34 @@ class _Map extends ConsumerWidget {
     final at = feature.at;
     // 환승역 통합 노드를 눌렀으면 아래에 「이 역에 가 봤음」을 단다
     final hub = feature.hub ? ref.read(hubOfNodesProvider)(feature.nodes) : null;
+    // 역(승강장 노드·통합 노드)을 눌렀으면 「이 역을 지난 기록」을 단다 (DESIGN §7.5)
+    final rides = await featureStation(feature, ref.read(stationNameProvider));
+    final (station, stationName) = (rides?.station, rides?.title);
+    if (!context.mounted) return;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(context, ref, at: at, lines: lines, title: feature.hub ? feature.name : null, hub: hub);
+      await showLinePicker(
+        context,
+        ref,
+        at: at,
+        lines: lines,
+        title: feature.hub ? feature.name : null,
+        hub: hub,
+        station: station,
+        stationName: stationName,
+      );
       return;
     }
     await showModalBottomSheet<void>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
-      builder: (context) => LineSheet(lineIds: [for (final line in lines) line.lineId], hub: hub),
+      builder: (context) => LineSheet(
+        lineIds: [for (final line in lines) line.lineId],
+        hub: hub,
+        station: station,
+        stationName: stationName,
+      ),
     );
   }
 
@@ -209,22 +306,22 @@ class _MapWithSheetState extends State<_MapWithSheet> {
 
 StatefulShellBranch _tab(String path, Widget screen, {List<RouteBase> routes = const []}) =>
     StatefulShellBranch(
-      routes: [GoRoute(path: path, builder: (context, state) => screen, routes: routes)],
+      routes: [screenRoute(path, (context, state) => screen, routes: routes)],
     );
 
 /// 분류 → 회사 → 노선. 탭 안에 있어 아래 탭이 보이고 스택이 유지된다.
-final _browse = GoRoute(
-  path: 'browse/:era/:category',
+final _browse = screenRoute(
+  'browse/:era/:category',
   // 주소의 시기가 아는 값이 아니면(손으로 만든 링크) 화면을 짓다 던지지 않고 기록 탭으로 돌린다. 아래 화면도 이 검사를 거친다
   redirect: (context, state) => BrowseEra.values.asNameMap().containsKey(state.pathParameters['era']) ? null : '/record',
-  builder: (context, state) => OperatorListScreen(
+  (context, state) => OperatorListScreen(
     era: BrowseEra.values.byName(state.pathParameters['era']!),
     category: state.pathParameters['category']!,
   ),
   routes: [
-    GoRoute(
-      path: ':operator',
-      builder: (context, state) => LineListScreen(
+    screenRoute(
+      ':operator',
+      (context, state) => LineListScreen(
         era: BrowseEra.values.byName(state.pathParameters['era']!),
         category: state.pathParameters['category']!,
         operatorId: state.pathParameters['operator']!,
@@ -254,7 +351,14 @@ class _TabShell extends ConsumerWidget {
       (Icons.bar_chart_outlined, tabs.stats),
       (Icons.tune, tabs.settings),
     ];
-    return Scaffold(
+    // Android 뒤로: 다른 탭에서는 지도 탭으로 돌아가고(탭마다 보던 화면은 그대로) 지도 탭에서는 앱을 나간다.
+    // 탭 안에 쌓인 화면·시트·펼친 이어서 타기 목록은 안쪽 내비게이터가 먼저 닫는다
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) shell.goBranch(0);
+      },
+      child: Scaffold(
       body: shell,
       // 안쪽 화면이 아니라 셸에 달아 셸의 스낵바(되돌리기 등)가 뜨면 단추가 그 위로 비켜선다 (13회차)
       floatingActionButton: shell.currentIndex == 1 && location == '/record' ? const RecordAddButton() : null,
@@ -307,6 +411,7 @@ class _TabShell extends ConsumerWidget {
             )),
           ),
         ),
+      ),
       ),
     );
   }

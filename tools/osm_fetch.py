@@ -67,14 +67,14 @@ def call(q):
 def save():
     t=IDX+'.tmp';json.dump(index,open(t,'w',encoding='utf-8'),ensure_ascii=False,indent=0);os.replace(t,IDX)
 def fetch(s,w,n,e,depth=0):
+    """칸을 받는다. 그 칸(나눴으면 모든 조각)을 다 받았으면 True. 포기한 조각이 있으면 칸을 끝난 것으로 적지 않아 다음 실행이 그 조각만 다시 받는다"""
     key=f'{s:g}_{w:g}_{n:g}_{e:g}'
-    if key in index['tiles']:return
+    if key in index['tiles']:return True
     a,b_=(s+n)/2,(w+e)/2
     parts=((s,w,a,b_),(s,b_,a,e),(a,w,n,b_),(a,b_,n,e))
     # 앞선 실행에서 이미 나눈 칸은 이어서 받는다
     if any(f'{p[0]:g}_{p[1]:g}_{p[2]:g}_{p[3]:g}' in index['tiles'] for p in parts):
-        for p in parts:fetch(*p,depth+1)
-        index['tiles'][key]=dict(split=True);save();return
+        return split(key,parts,depth)
     q=QUERY.format(s=s,w=w,n=n,e=e)
     gap=30
     for k in range(RETRY):
@@ -90,7 +90,7 @@ def fetch(s,w,n,e,depth=0):
             os.replace(f+'.tmp',f)
             index['tiles'][key]=dict(bbox=[s,w,n,e],ways=len(d.get('elements',[])),bytes=len(b),base=(d.get('osm3s') or {}).get('timestamp_osm_base'))
             save();print(key,len(d.get('elements',[])),len(b),'calls',index['calls'],flush=True)
-            return
+            return True
         except TimeoutError as x:
             print(key,'시간 초과, 영역을 나눕니다',x,flush=True);break
         except (Http,OSError,ValueError) as x:
@@ -101,11 +101,16 @@ def fetch(s,w,n,e,depth=0):
             print(key,'실패',c or x,'대기',gap,flush=True)
             time.sleep(gap);gap=min(gap*2,900)
     else:
-        print(key,'포기',flush=True);index.setdefault('gave_up',[]).append(key);save();return
+        print(key,'포기',flush=True);index['gave_up'].append(key);save();return False
     if depth>=3:
-        print(key,'더 나눌 수 없음',flush=True);index.setdefault('gave_up',[]).append(key);save();return
-    for p in parts:fetch(*p,depth+1)
-    index['tiles'][key]=dict(split=True);save()
+        print(key,'더 나눌 수 없음',flush=True);index['gave_up'].append(key);save();return False
+    return split(key,parts,depth)
+def split(key,parts,depth):
+    ok=all([fetch(*p,depth+1) for p in parts])
+    if ok:index['tiles'][key]=dict(split=True);save()
+    return ok
+index['gave_up']=[]
 for la,lo in sorted(cells):fetch(la,lo,la+1,lo+1)
 save()
-print('끝 호출',index['calls'],'실패',index['failed'],'포기',index.get('gave_up'),flush=True)
+print('끝 호출',index['calls'],'실패',index['failed'],'포기',index['gave_up'],flush=True)
+if index['gave_up']:sys.exit(1)

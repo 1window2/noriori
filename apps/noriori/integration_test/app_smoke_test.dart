@@ -4,6 +4,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori/main.dart' as app;
 
+import '../test/shown_text.dart';
+
 /// 에뮬레이터·실기기에서 진짜 앱을 띄운다. 에뮬레이터가 있는 로컬 맥에서 돌린다 (docs/TODO.md).
 ///
 /// `flutter test integration_test -d <기기>`. 지도는 네이티브 화면이라 pumpAndSettle이 끝나지 않을 수 있어 시간으로 기다린다.
@@ -38,10 +40,14 @@ void main() {
     }
     await tester.tap(find.byIcon(Icons.tune));
     await _settle(tester);
-    await tester.scrollUntilVisible(find.text(t.settings.sources), 200);
-    await tester.tap(find.text(t.settings.sources));
+    final sources = findShown(t.settings.sources);
+    await tester.scrollUntilVisible(sources, 200);
+    // 목록 끝에 걸쳐 보이기 시작한 줄은 가운데를 눌러도 다른 줄이 받을 수 있다. 다 보이게 한 뒤 누른다
+    await tester.ensureVisible(sources);
     await _settle(tester);
-    expect(find.text(t.sources.n05.name), findsOneWidget);
+    await tester.tap(sources);
+    await _settle(tester);
+    expect(findShown(t.sources.n05.name), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

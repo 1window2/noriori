@@ -4,8 +4,11 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
 
@@ -46,7 +49,17 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
   Widget build(BuildContext context) {
     final t = context.t.years;
     final text = Theme.of(context).textTheme;
-    final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
+    final loaded = ref.watch(rideDaysProvider);
+    final rides = loaded.value;
+    // 읽는 중이나 실패를 「기록 없음」으로 보이지 않는다
+    if (rides == null) {
+      return Scaffold(
+        appBar: AppBar(title: AppBarTitle(t.title)),
+        body: loaded.hasError
+            ? LoadError(loaded.error, onRetry: () => ref.invalidate(rideSummariesProvider))
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
     // 막대나 알약을 누를 때마다 다시 구하지 않는다
     final stats = ref.watch(yearlyStatsProvider);
     final current = stats.isEmpty
@@ -55,7 +68,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
     final top = stats.isEmpty ? 1 : stats.map(_value).reduce((a, b) => a > b ? a : b);
     final busiest = stats.isEmpty ? null : stats.reduce((a, b) => b.km10 > a.km10 ? b : a);
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
@@ -134,7 +147,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(t.undated),
-            subtitle: Text(t.undatedHint),
+            subtitle: NoticeText(t.undatedHint),
             trailing: Text(t.rides(n: undatedRides(rides))),
           ),
         ],
@@ -146,7 +159,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
 class _Bar extends StatelessWidget {
   const _Bar({required this.label, required this.stat, required this.ratio, required this.selected, required this.onTap});
 
-  /// 읽는 글. 해와 그 해의 값이다. 막대 높이만으로는 값을 알 수 없다 (9회차 4차 점검 R4B-17)
+  /// 읽는 글. 해와 그 해의 값이다. 막대 높이만으로는 값을 알 수 없다
   final String label;
   final YearStat stat;
   final double ratio;

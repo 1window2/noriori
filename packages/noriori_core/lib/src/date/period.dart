@@ -1,7 +1,7 @@
 import 'date_span.dart';
 
 /// 기간과 그 판정. 「그날 유효한가」「잇닿는가」「겹치는가」는 모두 이 파일의 함수로 묻는다
-/// (docs/research/audit10-schema-design.md §2.3). 이 파일 밖의 날짜 비교는 tools/check_boundaries.py가 센다.
+/// (ARCHITECTURE §3.3, 표의 열은 DESIGN §14). 이 파일 밖의 날짜 비교는 tools/check_boundaries.py가 센다.
 ///
 /// 팩의 기간 표는 모두 같은 4열을 가진다: 시작의 가장 이른 날·가장 늦은 날, 끝(처음으로 유효하지 않은 날)의
 /// 가장 이른 날·가장 늦은 날. 넷 다 비지 않는다. 모르는 시작은 [NetPeriod.minDate], 열린 끝은 [DateSpan.maxDate]다.
@@ -114,6 +114,23 @@ bool coversAll(Iterable<NetPeriod> cover, Iterable<NetPeriod> life) {
   return _le(end, reached);
 }
 
+/// 기간 [rows](차례대로)를 이으면 [date]를 확실히 덮는가. 하나가 확실히 덮거나, 끝과 시작이 같은 하루인 이웃 기간(그날 판이 바뀜)을 이은 것이
+/// 덮으면 그렇다. 바뀐 날이 범위면 잇지 않는다: 두 표 사이에 쉬었는지는 자료가 말하지 않는다.
+/// 날짜를 모르면 확실히 있던 날이 하루라도 있는 기간([everSure])이 있을 때 그렇다고 본다.
+bool surelyCovered(DateSpan? date, Iterable<NetPeriod> rows) {
+  if (date == null) return rows.any(everSure);
+  NetPeriod? run;
+  for (final p in rows) {
+    final joined = run != null && follows(run, p) == Sure.yes;
+    run = joined ? NetPeriod.fromRow(fromLo: run.fromLo, fromHi: run.fromHi, toLo: p.toLo, toHi: p.toHi) : p;
+    if (stateOfPeriod(date, run) == PeriodState.yes) return true;
+  }
+  return false;
+}
+
+/// 확실히 있던 날이 하루라도 있는가. 시작의 가장 늦은 날이 끝의 가장 이른 날보다 앞이어야 한다.
+bool everSure(NetPeriod p) => _lt(p.fromHi, p.toLo);
+
 /// 그해에 영업했는가. 개업이 늦어도 그해 안이고 폐지가 이르러도 그해 첫날 이후면 확실하다: 폐지 연도만 아는 구간은 그해에 영업한 것으로 친다.
 /// 그해와 겹칠 수는 있지만 그렇게 말할 수 없으면 아마다 (DESIGN §5.4).
 Sure ranInYear(NetPeriod p, int year) {
@@ -165,3 +182,28 @@ void sortByPeriod<T>(List<T> rows, NetPeriod Function(T row) of) {
 /// 두 날 가운데 이른 날·늦은 날.
 String earlier(String a, String b) => _le(a, b) ? a : b;
 String later(String a, String b) => _le(a, b) ? b : a;
+
+/// 확실한 구간 [처음, 끝)들. 비면(처음 ≥ 끝) 없는 구간이다.
+typedef DaySpan = (String lo, String hi);
+
+/// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, DESIGN §6.1).
+List<DaySpan> spanWithout(DaySpan span, NetPeriod gap) {
+  final (lo, hi) = span;
+  return [
+    if (_lt(lo, earlier(hi, gap.fromLo))) (lo, earlier(hi, gap.fromLo)),
+    if (_lt(later(lo, gap.toHi), hi)) (later(lo, gap.toHi), hi),
+  ];
+}
+
+/// 두 구간 묶음이 함께 있는 마지막 날의 다음 날(겹친 구간의 끝 가운데 가장 늦은 것). 겹치지 않으면 null이다.
+String? lastSharedEnd(Iterable<DaySpan> a, Iterable<DaySpan> b) {
+  String? best;
+  for (final (aLo, aHi) in a) {
+    for (final (bLo, bHi) in b) {
+      final hi = earlier(aHi, bHi);
+      if (!_lt(later(aLo, bLo), hi)) continue;
+      if (best == null || _lt(best, hi)) best = hi;
+    }
+  }
+  return best;
+}

@@ -4,18 +4,21 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/news_controller.dart';
 
 String _describe(BuildContext context, WidgetRef ref, NewsItem item, NewsData data) {
   final t = context.t.news;
-  final line = ref.read(nameBookProvider).lines[item.lineId] ?? item.lineId;
-  final station = data.names[item.node] ?? item.node ?? '';
+  final line = nameIn(ref.read(nameBookProvider).lines, item.lineId);
+  final station = nameIn(data.names, item.node);
   final km = kmLabel(item.meters);
   // 다 탔던 노선이 연장되면 남은 거리가 새 구간과 같다
-  final score = ref.read(scoreTableProvider(const BasisCurrent())).value?.byLine[item.lineId];
+  final score = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine[item.lineId];
   final reopened = score != null && score.started && score.remainingMeters == item.meters;
   return switch (item.kind) {
     NewsKind.lineOpened when reopened => t.lineReopened(line: line, km: km),
@@ -45,8 +48,9 @@ class _NewsGateState extends ConsumerState<NewsGate> {
       barrierDismissible: false,
       builder: (context) => _NewsDialog(data: data),
     );
+    if (!mounted) return;
     await markNewsSeen(ref);
-    ref.invalidate(unseenNewsProvider);
+    if (mounted) ref.invalidate(unseenNewsProvider);
   }
 
   @override
@@ -81,8 +85,9 @@ class _NewsDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.news;
+    final changes = data.changes.take(4).toList();
     final items = data.items.take(6).toList();
-    final more = data.items.length - items.length;
+    final more = data.changes.length - changes.length + data.items.length - items.length;
     final text = Theme.of(context).textTheme;
     return AlertDialog(
       scrollable: true,
@@ -92,12 +97,12 @@ class _NewsDialog extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          for (final change in data.changes.take(4)) Text(_changed(context, ref, change), style: text.bodyMedium),
+          for (final change in changes) NoWidowText(_changed(context, ref, change), style: text.bodyMedium),
           for (final item in items)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_describe(context, ref, item, data), style: text.bodyMedium),
+                NoWidowText(_describe(context, ref, item, data), style: text.bodyMedium),
                 Text(dateText(context.t, item.date), style: text.bodySmall),
               ],
             ),
@@ -109,7 +114,7 @@ class _NewsDialog extends ConsumerWidget {
   }
 }
 
-/// 설정의 변경 내역. 기록 변경과 철도망 변경을 두 갈래로 나눈다 (14회차).
+/// 설정의 변경 내역. 기록 변경과 철도망 변경을 두 갈래로 나눈다.
 /// 보관 기간(최근 [keepDays]일)은 기록 변경에만 해당한다. 철도망 변경은 데이터에서 다시 만들므로 기간이 없고 건수만 자른다.
 class NewsHistoryScreen extends ConsumerWidget {
   const NewsHistoryScreen({super.key});
@@ -136,7 +141,7 @@ class NewsHistoryScreen extends ConsumerWidget {
           ],
         ];
     return Scaffold(
-      appBar: AppBar(title: Text(t.history)),
+      appBar: AppBar(title: AppBarTitle(t.history)),
       body: switch (ref.watch(newsHistoryProvider)) {
         AsyncValue(hasValue: true, value: final data?) => ListView(
             padding: const EdgeInsets.only(bottom: 24),
@@ -144,14 +149,14 @@ class NewsHistoryScreen extends ConsumerWidget {
               // 기록 변경이 없으면 갈래째 숨긴다
               if (data.changes.isNotEmpty) ...[
                 head(t.recordChanges, t.keep(days: keepDays)),
-                ...rows([for (final change in data.changes) ListTile(title: Text(_changed(context, ref, change)))]),
+                ...rows([for (final change in data.changes) ListTile(title: NoWidowText(_changed(context, ref, change)))]),
                 const SizedBox(height: 8),
               ],
               head(t.networkChanges, data.capped ? t.latest(n: newsHistoryLimit) : null),
               ...rows([
                 for (final item in data.items)
                   ListTile(
-                    title: Text(_describe(context, ref, item, data)),
+                    title: NoWidowText(_describe(context, ref, item, data)),
                     subtitle: Text(dateText(context.t, item.date)),
                   ),
               ]),

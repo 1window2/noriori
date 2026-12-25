@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/record_names.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../platform/channel_file_pick.dart';
 import 'backup_controller.dart';
 import 'import_worker.dart';
@@ -132,7 +134,7 @@ final importRouteNamesProvider = Provider.autoDispose.family<Map<String, String>
   return {
     for (final MapEntry(key: id, value: route) in network.routes.entries)
       id: () {
-        final line = book.lines[route.lineId] ?? route.lineId;
+        final line = nameIn(book.lines, route.lineId);
         final own = book.routes[id];
         return own == null || own == line ? line : '$line $own';
       }(),
@@ -287,15 +289,10 @@ class ImportController extends Notifier<ImportStep> {
   }
 
   /// 고른 행만 넣는다. 전체가 변경 하나라 도중에 죽으면 없던 일이고 한 번에 되돌릴 수 있다.
-  /// [restoreDeleted]를 주면 지운 기록 구역의 고르기를 그 값으로 바꾼다.
-  Future<void> confirm({bool? restoreDeleted}) {
-    var ready = state;
+  Future<void> confirm() {
+    final ready = state;
     if (ready is! ImportReady) return Future.value();
-    if (restoreDeleted != null) {
-      ready = ready.copyWith(selection: ready.selection.setGroup(ready.plan, ImportGroup.deleted, restoreDeleted));
-    }
-    final picked = ready;
-    return _guard(() => _save(picked));
+    return _guard(() => _save(ready));
   }
 
   Future<void> _save(ImportReady ready) async {
@@ -326,8 +323,9 @@ class ImportController extends Notifier<ImportStep> {
         remade.add(row);
       }
     }
+    final made = [...rows, ...remade];
     final rides = await _rides(
-      [...rows, ...remade],
+      made,
       edition: session.pack.edition,
       now: now,
       deviceId: deviceId,
@@ -335,11 +333,11 @@ class ImportController extends Notifier<ImportStep> {
       alighted: ready.alighted,
     );
     final change = await session.records.apply(Change(before: deleted, after: [...rides, ...unmarked]));
-    state = ImportDone(change, undated: rows.where((row) => row.undated).length);
+    state = ImportDone(change, undated: made.where((row) => row.undated).length);
   }
 
   /// 행마다 기록을 만든다. 역 이름은 모든 행의 물음을 모아 한 번에 읽는다: 행마다 읽으면 행 수만큼
-  /// DB 격리를 오간 뒤에야 저장이 시작된다 (9회차 앱 2차 점검 B08).
+  /// DB 격리를 오간 뒤에야 저장이 시작된다.
   Future<List<Ride>> _rides(
     List<ImportRow> rows, {
     required String edition,
@@ -361,7 +359,7 @@ class ImportController extends Notifier<ImportStep> {
     }
     final answers = (await ref.read(packReaderProvider).nodeNamesFor(asks)).iterator;
     Map<String, String> next() => (answers..moveNext()).current;
-    // 노선 이름표는 역 이름과 같이 그날의 이름이다. 직접 저장한 기록과 같다 (DESIGN §8, 9회차 4차 점검 R4B-12).
+    // 노선 이름표는 역 이름과 같이 그날의 이름이다. 직접 저장한 기록과 같다 (DESIGN §8).
     // 그날 이름표는 날짜마다 한 번만 만든다
     final today = ref.read(nameBookProvider);
     final books = {null as String?: today};
@@ -393,9 +391,9 @@ class ImportController extends Notifier<ImportStep> {
                   toNode: leg.toNode,
                   direction: leg.direction,
                   resolveAsOf: leg.resolveAsOf,
-                  lineLabel: lines[leg.lineId.value] ?? leg.lineId.value,
-                  fromLabel: names[leg.fromNode.value] ?? leg.fromNode.value,
-                  toLabel: names[leg.toNode.value] ?? leg.toNode.value,
+                  lineLabel: nameOr(lines[leg.lineId.value], leg.lineId.value),
+                  fromLabel: nameOr(names[leg.fromNode.value], leg.fromNode.value),
+                  toLabel: nameOr(names[leg.toNode.value], leg.toNode.value),
                 );
               }(),
           ];
@@ -431,3 +429,19 @@ class ImportController extends Notifier<ImportStep> {
     });
   }
 }
+
+/// 확인 화면이 「기존: …」에 보이는 기록들의 지금 언어 이름. 열쇠는 기록 ID다. 언어를 바꾸면 다시 구한다.
+final duplicateNamesProvider = FutureProvider.autoDispose<Map<String, RecordName>>((ref) async {
+  final ids = ref.watch(importControllerProvider.select((step) => step is! ImportReady
+      ? ''
+      : ({for (final row in step.plan.rows) for (final ride in row.duplicates.take(3)) ride.rideId.value}.toList()..sort()).join('\n')));
+  if (ids.isEmpty) return const {};
+  final wanted = ids.split('\n').toSet();
+  final naming = ref.watch(recordNamesProvider);
+  final rides = [
+    for (final ride in await ref.watch(sessionProvider).records.allRides())
+      if (wanted.contains(ride.rideId.value)) ride,
+  ];
+  final names = await naming(rides);
+  return {for (final (i, ride) in rides.indexed) ride.rideId.value: names[i]};
+});

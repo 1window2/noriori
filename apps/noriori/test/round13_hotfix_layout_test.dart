@@ -90,7 +90,7 @@ void main() {
 
   group('기록 탭 밑줄 탭은 전체 폭을 쓴다', () {
     for (final locale in AppLocale.values) {
-      for (final (width, scale) in const [(360.0, 1.0), (360.0, 1.4), (430.0, 1.0), (360.0, 2.0)]) {
+      for (final (width, scale) in const [(360.0, 1.0), (360.0, maxTextScale), (430.0, 1.0), (240.0, maxTextScale)]) {
         testWidgets('${locale.languageCode} $width × $scale: 넘침 없음, 마지막 탭이 오른쪽 여백까지 닿는다', (tester) async {
           await _pump(tester, locale, _tabs(locale), width: width, scale: scale);
           expect(tester.takeException(), isNull);
@@ -104,7 +104,7 @@ void main() {
             expect(cells.last.right, closeTo(width - UnderlineTabs.side, 1));
           } else {
             // 글 폭 합이 화면보다 넓을 때만 넘긴다
-            expect(scale, greaterThan(1.4), reason: '1.4배까지는 스크롤 없이 들어가야 한다');
+            expect(width, lessThan(360), reason: '360부터는 가장 큰 글자에서도 스크롤 없이 들어가야 한다');
           }
           // 탭 글은 잘리지 않는다
           for (final view in RecordView.values) {

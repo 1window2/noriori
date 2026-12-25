@@ -29,6 +29,10 @@ final class LayerMemo {
     _visible[layer] = on;
   }
 
+  /// 층마다 마지막으로 보낸 값. 새로 실을 스타일에 처음부터 담는다
+  Map<String, bool> get shown => Map.of(_visible);
+  Map<String, Object?> get filters => {for (final MapEntry(:key, :value) in _filters.entries) key: jsonDecode(value)};
+
   void clear() {
     _filters.clear();
     _visible.clear();

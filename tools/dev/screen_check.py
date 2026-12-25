@@ -21,15 +21,18 @@ LIN = collections.defaultdict(set)
 for line, lg in m.execute('select line_id,lineage_id from edge_attr'): LIN[line].add(lg)
 ENDS = collections.defaultdict(set)
 for rid, lo, hi in m.execute('select route_id,min(seq),max(seq) from route_stop where is_stop=1 or is_end_point=1 group by 1'): ENDS[rid] = {lo, hi}
+FILES = [f for f in sorted(os.listdir(RJ)) if f.endswith('.json') and not f.startswith('.')]
+if not FILES: sys.exit(f'렌더 결과(JSON)가 없습니다: {RJ}. RENDER_JSON=1로 렌더했는지 보세요')
+ROUTES = set()   # 이번에 그린 계통. 회귀 대조가 그리지 않은 계통의 사례를 고쳐짐으로 세지 않게 결과에 적는다
 F = collections.OrderedDict()
 LVL = {}
 def put(key, lvl, row):
     F.setdefault(key, []).append(row); LVL[key] = lvl
 def ov(a, b): return (a.get('from') or '0000') < (b.get('to') or MAX) and (b.get('from') or '0000') < (a.get('to') or MAX)
 def brief(cls, it, side): return (cls, it['kind'], side, it['from'], it['to'], nn(it['next']), it['gone'])
-for fn in sorted(os.listdir(RJ)):
+for fn in FILES:
     J = json.load(open(os.path.join(RJ, fn), encoding='utf-8'))
-    rid = J['route']
+    rid = J['route']; ROUTES.add(rid)
     for sc in J['screens']:
         date = sc['date'] or '모름'
         el = collections.defaultdict(list); node_of = {}
@@ -129,7 +132,7 @@ for rid, sq, ol, nx in m.execute("select route_id,seq,other_line_id,next_stop_no
 PAR = collections.defaultdict(list)
 for rid, ol, a_, b_ in m.execute("select route_id,other_line_id,from_seq,to_seq from route_parallel"): PAR[(rid, ol)].append((a_, b_))
 ARC = collections.Counter(r[0] for r in m.execute("select route_id from archive_stop where route_id is not null"))
-for fn in sorted(os.listdir(RJ)):
+for fn in FILES:
     J = json.load(open(os.path.join(RJ, fn), encoding='utf-8'))
     rid = J['route']
     for sc in J['screens']:
@@ -191,7 +194,7 @@ for fn in sorted(os.listdir(RJ)):
         # S13 열람 전용 역 행 수와 날짜 모름 화면 ○ 줄 수가 다름
         if ARC.get(rid, 0) != narch: put('S13 열람 전용 역 행 수와 화면 ○ 줄 수가 다름', 'err', dict(route=rid, db=ARC.get(rid, 0), shown=narch, ids=[rid]))
 out = {k: dict(n=len(v), lvl=LVL[k], sample=v[:40], ids=sorted({i for r in v for i in r['ids'] if i})) for k, v in F.items()}
-json.dump(out, open(os.path.join(B, 'screen_check.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+with open(os.path.join(B, 'screen_check.json'), 'w', encoding='utf-8') as o: json.dump(dict(out, _routes=sorted(ROUTES)), o, ensure_ascii=False, indent=0)
 for k, v in out.items(): print(f"{v['n']:6d} {v['lvl']:4s} {k}")
 err = sum(v['n'] for v in out.values() if v['lvl'] == 'err'); warn = sum(v['n'] for v in out.values() if v['lvl'] == 'warn')
 print(f'screen_check 오류 {err}건, 확인 목록 {warn}건')

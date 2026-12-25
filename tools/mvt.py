@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-# Mapbox Vector Tile(2.1) 읽기. 외부 모듈 없이 protobuf를 직접 푼다. 국토지리원 최적화 벡터 타일(optimal_bvmap)의 선 레이어를 읽는 데 쓴다
+# Mapbox Vector Tile(2.1) 읽기. 외부 모듈 없이 protobuf를 직접 푼다. 국토지리원 최적화 벡터 타일(optimal_bvmap)의 선 레이어와, 선형 검사(check_geometry)가 우리 타일의 선·점 레이어를 읽는 데 쓴다
 # 좌표는 타일 안 정수 좌표(0..extent)다. 타일 버퍼(extent 밖으로 나간 부분)는 clip_line으로 타일 경계에서 정확히 자른다
 import gzip,struct,math
 
-def _varint(b,i):
+def varint(b,i):
+    """protobuf의 varint 하나. (값, 다음 자리)"""
     r=s=0
     while True:
         c=b[i];i+=1;r|=(c&0x7f)<<s;s+=7
@@ -13,10 +14,10 @@ def _fields(b):
     """(필드 번호, 와이어 형식, 값). 길이 구분(2)은 bytes, varint(0)는 정수"""
     i=0;n=len(b)
     while i<n:
-        k,i=_varint(b,i);f,w=k>>3,k&7
-        if w==0:v,i=_varint(b,i)
+        k,i=varint(b,i);f,w=k>>3,k&7
+        if w==0:v,i=varint(b,i)
         elif w==2:
-            L,i=_varint(b,i);v=b[i:i+L];i+=L
+            L,i=varint(b,i);v=b[i:i+L];i+=L
         elif w==1:v=b[i:i+8];i+=8
         elif w==5:v=b[i:i+4];i+=4
         else:raise ValueError(f'MVT: 모르는 와이어 형식 {w}')
@@ -25,7 +26,7 @@ def _fields(b):
 def _packed(b):
     out=[];i=0
     while i<len(b):
-        v,i=_varint(b,i);out.append(v)
+        v,i=varint(b,i);out.append(v)
     return out
 
 def _value(b):

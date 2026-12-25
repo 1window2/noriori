@@ -4,22 +4,16 @@ import 'merge.dart';
 import 'record.dart';
 import 'retention.dart';
 
-// 병합 미리보기와 되돌리기 (docs/research/audit9-2-app-retention-design.md §3.1, §3.2).
+// 병합 미리보기와 되돌리기 (ARCHITECTURE §3.7).
 // 병합과 같은 판정([incomingRowWins])으로 들어올 행을 고르고, 그 행들이 지금 기록을 어떻게 바꾸는지 나눈다.
 
-/// 병합이나 되돌리기가 기록 한 건에 하는 일.
+/// 병합이나 되돌리기가 이미 있는 기록 한 건에 하는 일. 새로 들어오거나 되살아나는 기록은 건수만 센다([MergePreview]).
 enum MergeEffect {
-  /// 로컬에 없던 기록이 들어온다.
-  added,
-
   /// 살아 있는 기록의 내용이 달라진다.
   changed,
 
   /// 살아 있는 기록이 삭제 표시로 바뀐다.
   deleted,
-
-  /// 삭제 표시였던 기록이 되살아난다.
-  revived,
 }
 
 /// 「바뀜」에서 달라지는 칸. [other]는 나머지 칸(메모·열차 이름 등)만 다를 때다.
@@ -36,7 +30,6 @@ final class RecordDiff {
     this.km10After,
   });
 
-  /// [MergeEffect.changed]나 [MergeEffect.deleted]다.
   final MergeEffect effect;
 
   /// 지금 로컬의 행.
@@ -146,7 +139,8 @@ Set<String> unseenDeviceIds({
 
 /// [snapshot]으로 되돌릴 때 쓸 행. `updated_at`은 저장이 지금으로 찍는다.
 ///
-/// - 스냅샷에 있는 기록은 스냅샷의 내용 그대로다. 삭제 표시도 그대로 옮긴다. 지금 내용이 스냅샷과 같은 기록은 쓰지 않는다.
+/// - 스냅샷에 있는 기록은 스냅샷의 내용 그대로다. 삭제 표시도 그대로 옮긴다. 지금 내용이 스냅샷과 같은 기록은 쓰지 않는다
+///   (스냅샷에 묶음 칸이 비었으면 채움이 넣은 값은 견주지 않는다).
 /// - 스냅샷에 없고 로컬에 살아 있는 기록은 지금 시각의 삭제 표시다.
 /// - 로컬에 없는, 보존 기간이 지난 삭제 표시는 병합과 같이 건너뛴다. 정리가 다시 지울 행이다.
 /// - 변경 내역은 건드리지 않는다. 판이 바뀌며 생긴 것이고 사용자가 고친 기록이 아니다.
@@ -164,7 +158,7 @@ List<UserRecord> revertRows({
     final mine = have[key];
     if (mine == null && isExpiredTombstone(row, now: now)) continue;
     // 지금도 같은 내용인 기록은 다시 쓰지 않는다. 시각까지 새로 찍으면 다른 기기에서 그 뒤에 고친 값을 이긴다
-    if (mine != null && sameRecordContent(mine, row)) continue;
+    if (mine != null && (sameRecordContent(mine, row) || _onlyFilled(mine, row))) continue;
     rows.add(row);
   }
   for (final row in _records(local)) {
@@ -173,6 +167,15 @@ List<UserRecord> revertRows({
   }
   return rows;
 }
+
+/// [mine]이 [row]에 묶음 칸만 채워진 기록인가. 1.0.4의 스냅샷에는 그 칸이 없고, 채움은 사용자가 고친 것이 아니다.
+/// 내용까지 다른 기록은 스냅샷 그대로 빈 칸으로 쓰고, 되돌린 뒤의 채움이 다시 묶는다.
+bool _onlyFilled(UserRecord mine, UserRecord row) =>
+    mine is Ride &&
+    row is Ride &&
+    row.journeyId == null &&
+    mine.journeyId != null &&
+    sameRecordContent(mine.inJourney(null, null), row);
 
 /// [snapshot]으로 되돌리면 [local]에서 달라지는 것.
 MergePreview previewRevert({

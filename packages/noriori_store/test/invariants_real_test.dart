@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 불변식을 실제 팩과 앱의 코드로 본다 (ARCHITECTURE §0.1, docs/research/audit10-schema-design.md §4).
+/// 불변식을 실제 팩과 앱의 코드로 본다 (ARCHITECTURE §0.1·§4.3).
 ///
 /// 같은 뜻의 검사를 빌드의 시뮬레이터(tools/invariants.py)도 하지만 그것은 파이썬으로 다시 짠 길이다.
 /// 여기는 앱이 실제로 쓰는 `RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`가 답을 낸다.
@@ -295,7 +295,7 @@ void main() {
         for (final row in open) {
           stops++;
           // 정차 기간이 그날을 덮는다
-          final stop = network.picks(routeId).firstWhere((s) => s.seq == row.seq);
+          final stop = network.stops(routeId).firstWhere((s) => s.seq == row.seq);
           if (!stateOfPeriod(date, stop.period).possible) bad.add('$routeId $date ${row.node}: 열린 역인데 정차 기간 밖이다');
           // 그날 탈 수 있는 칸이 그 역에 닿는다(임시 운행만 있는 계통은 운행일에만)
           if (!(around[row.node] ?? const <String>[]).any((edge) => network.edgeUsable(routeId, edge, date).ridable)) {
@@ -303,11 +303,11 @@ void main() {
           }
         }
       }
-      // 이름: 어느 날이든 그 역의 이름이 있다(ID가 그대로 나오지 않는다)
+      // 이름: 어느 날이든 그 역의 이름이 있다(이름이 없으면 답에 없다)
       final named = await reader.nodeNamesFor(asks);
       for (final (i, got) in named.indexed) {
-        for (final MapEntry(key: node, value: name) in got.entries) {
-          if (name == node || name.isEmpty) bad.add('$routeId ${dates[i] ?? '모름'} $node: 이름이 없다');
+        for (final node in asks[i].ids) {
+          if ((got[node] ?? '').isEmpty) bad.add('$routeId ${dates[i] ?? '모름'} $node: 이름이 없다');
         }
       }
     }

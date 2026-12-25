@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -114,7 +115,7 @@ class _TicketDropState extends State<_TicketDrop> with SingleTickerProviderState
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    // 화면 읽기·스위치 제어를 쓰면 5초 안에 「되돌리기」를 찾아 누르기 어렵다. 스스로 닫지 않는다(9회차 점검 A20)
+    // 화면 읽기·스위치 제어를 쓰면 5초 안에 「되돌리기」를 찾아 누르기 어렵다. 스스로 닫지 않는다
     if (!MediaQuery.accessibleNavigationOf(context)) _timer = Timer(const Duration(seconds: 5), _leave);
   }
 
@@ -215,13 +216,18 @@ class RideTicket extends StatelessWidget {
                           style: text.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
                         ),
                       Text(data.lineName, style: text.labelMedium),
-                      // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다 (13회차)
-                      Text.rich(
-                        japaneseTextSpan('${data.fromName} → ${data.toName}', style: text.titleLarge?.copyWith(fontSize: 22)),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다
+                      // 좁은 폭에서는 줄을 접는다. 한 줄 말줄임이면 영어 이름에서 도착역을 읽을 수 없었다
+                      LayoutBuilder(
+                        builder: (context, box) => NoWidowText(
+                          '${data.fromName} → ${data.toName}',
+                          japanese: true,
+                          style: fitLongWord(context, '${data.fromName} → ${data.toName}', text.titleLarge?.copyWith(fontSize: 22), box.maxWidth),
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      Text(
+                      NoWidowText(
                         [
                           if (raw == null) t.noDate else dateText(context.t, raw),
                           '${kmLabelOf(data.meters, estimated: data.kmEstimated)} km',
@@ -229,7 +235,7 @@ class RideTicket extends StatelessWidget {
                         style: text.bodySmall,
                       ),
                       if (daysLeft != null)
-                        Text(
+                        NoticeText(
                           data.newMeters > 0 ? context.t.planned.newKm(km: kmLabel(data.newMeters)) : context.t.planned.noNew,
                           style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: tokens.text),
                         ),

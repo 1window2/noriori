@@ -1,4 +1,4 @@
-// 지도 표식 그림(PNG). 위치 미확인 표식의 꼬리와 통합 노드 원 자리 차단 그림을 Canvas로 그린다.
+// 지도 표식 그림(PNG). 위치 미확인 표식의 꼬리, 통합 노드 원 자리 차단 그림, 도로 번호판 바탕을 Canvas로 그린다.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -6,9 +6,19 @@ import 'package:flutter/material.dart';
 
 import '../map_style.dart' show hubNodeMaxRadius, hubNodeStroke;
 
+/// 그린 것을 PNG로 옮기고 원본 그림의 메모리를 놓는다
+Future<Uint8List> pngOf(ui.PictureRecorder recorder, int width, int height) async {
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(width, height);
+  picture.dispose();
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return bytes!.buffer.asUint8List();
+}
+
 /// 꼬리 그림. 위로 갈수록 사라지는 점선이다. 16dp를 세 배로 그린다.
 /// 지도 라이브러리가 PNG를 화면 배율로 읽으므로 3배 화면에서 제 크기다.
-Future<Uint8List> markerTailImage(Color color) async {
+Future<Uint8List> markerTailImage(Color color) {
   const width = 12.0;
   const height = 48.0;
   final recorder = ui.PictureRecorder();
@@ -21,17 +31,31 @@ Future<Uint8List> markerTailImage(Color color) async {
     final bottom = height - dash * 16.0 - 4;
     canvas.drawLine(Offset(width / 2, bottom), Offset(width / 2, bottom - 7), paint);
   }
-  final image = await recorder.endRecording().toImage(width.toInt(), height.toInt());
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  return bytes!.buffer.asUint8List();
+  return pngOf(recorder, width.toInt(), height.toInt());
 }
 
 /// 통합 노드 원 자리 차단 그림. 지름에 테를 더한 크기의 투명한 정사각형이다. 기기 배율로 그린다
-Future<Uint8List> hubBlankImage(double ratio) async {
+Future<Uint8List> hubBlankImage(double ratio) {
   final side = ((hubNodeMaxRadius * 2 + hubNodeStroke) * ratio).ceil();
   final recorder = ui.PictureRecorder();
   Canvas(recorder);
-  final image = await recorder.endRecording().toImage(side, side);
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  return bytes!.buffer.asUint8List();
+  return pngOf(recorder, side, side);
+}
+
+/// 도로 번호판 바탕. 글자 [length]자가 들어가는 둥근 네모다. 노선 색과 헷갈리지 않게 색 없이 종이색 바탕에 가는 테만 두른다. 기기 배율로 그린다
+Future<Uint8List> roadNumberPng({required int length, required Color fill, required Color border, required double ratio}) {
+  final width = ((7 + 5.6 * length) * ratio).ceil();
+  final height = (13 * ratio).ceil();
+  final recorder = ui.PictureRecorder();
+  final box = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()).deflate(ratio * .4), Radius.circular(3 * ratio));
+  Canvas(recorder)
+    ..drawRRect(box, Paint()..color = fill)
+    ..drawRRect(
+      box,
+      Paint()
+        ..color = border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ratio * .8,
+    );
+  return pngOf(recorder, width, height);
 }

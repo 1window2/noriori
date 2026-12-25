@@ -1,38 +1,28 @@
 # -*- coding: utf-8 -*-
-# compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge, master 커밋
-import sys,os,json,sqlite3,collections,heapq,re,math
+# compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge
+import json,collections,re
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,join_operator
+from rules import FLOOR,ovr,join_operator
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 21개
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
-    ERA,KMPER,WARN,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
+    ERA,KMPER,WARN,_nopatch,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
 )
-# 구획 2(c2_hubs)에서 받는 이름 5개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
-    HUBPAIR,SPLITPAIR,_sp_together,_together,hubs,
+    HUBLIM,HUBPAIR,SPLITPAIR,_sp_together,_together,hubs,
 )
-# 구획 3(c3_links)에서 받는 이름 1개
+# 구획 3(c3_links)에서 받는 이름
 from compile.c3_links import (
     junctions,
 )
-# 구획 4(c4_write)에서 받는 이름 8개
+# 구획 4(c4_write)에서 받는 이름
 from compile.c4_write import (
-    _ATTR_OF,_finish_db,_jvalid,by_route,db,links,names,t,
+    _ATTR_OF,_jvalid,by_route,db,links,names,t,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('a_', 'b_', 'f_', 'g', 'hi_', 'k_', 'l_', 'lo_', 'rs_', 'src_', 't_', 'to_', 'u_', 'v_', 'vf_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('a_', 'b_', 'f2_', 'f_', 'src_', 'v_'))
-import compile.c3_links as _from_c3_links
-_take_bound(_from_c3_links,globals(),('a_', 'b_', 'f_', 'hi_', 'k_', 'l_', 'lo_', 't_', 'u_', 'v_'))
-import compile.c4_write as _from_c4_write
-_take_bound(_from_c4_write,globals(),('a_', 'b_', 'f_', 'g', 'k_', 'l_', 't_', 'to_', 'u_', 'v_', 'vf_'))
 
-# ---- 재설계 1단계 표 (docs/redesign.md §2.1) ----
-# 지금 값에서 옮겨 온 첫 판이고 근거는 다음 단계(N05 후보, 선로 연결, 정차 기간)에서 바꾼다. 앱은 아직 읽지 않는다
+# ---- 1회차 재설계의 표 (DESIGN §14.1) ----
+# 앱은 pack_meta·line_period·edge_km_period·walk_pair·id_redirect를 읽는다. hub_pair·route_stop_period·track_link·line_gauge는 팩에 넣지 않는다
 t('pack_meta',['key','value'],schema.pack_meta(EDITION,AS_OF,FLOOR))
 # 동결 뒤 redirect (data/source/redirects/post_freeze.json → 팩 표 id_redirect). 규칙 검사는 다 쓴 DB로 컴파일 끝(c7_report)에서 한다
 import redirects as _redirects
@@ -80,13 +70,45 @@ for s_ in stops:
         _rsp.append((s_['route_id'],s_['seq'],s_['node_id'],'stop',f_,u_))
 t('route_stop_period',['route_id','seq','node_id','kind','valid_from','valid_to'],_rsp)
 # 환승 쌍: 위 규칙으로 채택한 쌍(HUBPAIR)과 두 역이 함께 서던 기간. 채택 쌍은 함께 선 기간이 있으므로 overlap=1.
-# basis는 채택 근거(same_group, hand, same_name, ekimae, doc, near_150) 뒤에 원 묶음 출처
+# basis는 채택 근거(same_group, split, moved, official, hand) 뒤에 원 묶음 출처
 _hof={m:h['id'] for h in hubs for m in h['nodes']}
 _hp=[]
 for f_,(why_,src_) in sorted(HUBPAIR.items(),key=lambda kv:sorted(kv[0])):
     a_,b_=sorted(f_);f2_,u2_=_sp_together(a_,b_) if f_ in SPLITPAIR else _together(a_,b_)
+    # 기간을 좁힌 쌍(HUBLIM)은 그 기간만
+    if f_ in HUBLIM:
+        lf_,lu_=HUBLIM[f_]['period']
+        if lohi(lf_)[0]>lohi(f2_)[0]:f2_=lf_
+        if lohi(lu_)[1]<lohi(u2_)[1]:u2_=lu_
     _hp.append((_hof[a_],a_,b_,f2_,u2_,1,json.dumps([why_]+sorted(src_),ensure_ascii=False)))
 t('hub_pair',['hub_id','node_a','node_b','valid_from','valid_to','overlap','basis'],_hp)
+# 도보환승 쌍(data/overrides/walk_pair.json): 정기권·특별한 표만 인정하는 두 역 (DESIGN §6.1 「환승의 세 갈래」). 두 역이 함께 서던 기간에서 행의 from·to로 자른다.
+# 환승 쌍이거나 같은 역이면 멈춘다: ① 같은 쌍이 겹치는 때에 hub_pair에도 있음 ② 같은 역 묶음이거나 지도가 한 역으로 그림(station_platform의 같은 hub_id).
+# hub_pair의 hub_id로 재지 않는다. 그것은 이어진 쌍을 모두 묶은 덩어리라 大江橋와 京阪 淀屋橋가 Osaka Metro 淀屋橋를 거쳐 하나다
+_mapst=collections.defaultdict(set)
+for h_,n_ in db.execute('select hub_id,node_id from station_platform'):_mapst[n_].add(h_)
+_hpd=collections.defaultdict(list)
+for _,a_,b_,f_,u_,_,_ in _hp:_hpd[frozenset((a_,b_))].append((f_,u_))
+_wp=[]
+for x in ovr('walk_pair.json'):
+    a_,b_=sorted((x['node'],x['with']));k_=(a_,b_)
+    if a_ not in nodes or b_ not in nodes:
+        if not _nopatch:err('walk_pair_unknown',k_)
+        continue
+    if not all((x.get(c_) or '').strip() for c_ in ('ticket','words','why')) or 'http' not in x['why']:err('walk_pair_no_source',k_);continue
+    # 걷는 시간은 지도 서비스의 도보 경로에서 옮긴 값이다. 없으면 멈추고 어림하지 않는다
+    if not all(type(x.get(c_)) is int and x[c_]>0 for c_ in ('minutes','meters')) or 'http' not in (x.get('walk_src') or ''):err('walk_pair_no_minutes',k_);continue
+    tg_=_together(a_,b_)
+    if not tg_:err('walk_pair_never_together',k_);continue
+    f_,u_=tg_
+    if x.get('from') and lohi(x['from'])[0]>lohi(f_)[0]:f_=x['from']
+    if x.get('to') and lohi(x['to'])[1]<lohi(u_)[1]:u_=x['to']
+    if lohi(f_)[0]>=lohi(u_)[1]:err('walk_pair_empty',k_);continue
+    if nodes[a_].get('group')==nodes[b_].get('group') or _mapst[a_]&_mapst[b_]:err('walk_pair_same_station',k_)
+    if any(lohi(p_)[0]<lohi(u_)[1] and lohi(f_)[0]<lohi(q_)[1] for p_,q_ in _hpd[frozenset(k_)]):err('walk_pair_is_transfer',k_)
+    if any(a_==p_[0] and b_==p_[1] and lohi(p_[4])[0]<lohi(u_)[1] and lohi(f_)[0]<lohi(p_[5])[1] for p_ in _wp):err('walk_pair_twice',k_)
+    _wp.append((a_,b_,x['minutes'],x['meters'],f_,u_,x['ticket']+' 「'+x['words']+'」 ('+x['why']+') 걷는 시간: '+x['walk_src']))
+t('walk_pair',['node_a','node_b','minutes','m','valid_from','valid_to','source'],sorted(_wp))
 # 물리 선로 연결: 계통 이음(route_link)의 분기·이어짐 행을 역·노선 쌍으로 모은다. 4단계에서 선형 끝점·운행 계통 근거로 바꾼다
 _node_at={(s_['route_id'],s_['seq']):s_['node_id'] for s_ in stops}
 _tl={}
@@ -259,7 +281,7 @@ names[:]=[x for x in names if not(x['entity_type']=='operator' and x['id'] in _o
 aliases[:]=[x for x in aliases if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
 print('쓰이지 않아 내지 않는 사업자',len(_op_unused),_op_unused)
 # 노선(또는 구간)의 궤간·선로 방식 기간 (data/overrides/line_gauge.json을 gen_source가 노선 행의 gauge로 넘김, 2회차 종합 W0·K02·K04).
-# 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 연결 판정에는 아직 쓰지 않는다
+# 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 선로가 이어질 수 있는지(c3_links)도 이 표의 원본으로 본다
 _GSYS={'rail','tram','third_rail','agt','monorail','linear','maglev','cable','rubber_guided','guideway_bus','trolley','bus'}
 _lg=[]
 for l in lines.values():
@@ -271,5 +293,148 @@ for l in lines.values():
         if to_=='ongoing' and v_ and v_[1]!='9999-12-31':to_=v_[2]
         _lg.append((l['id'],g.get('from_node'),g.get('to_node'),g.get('gauge'),g['system'],g.get('valid_from'),to_,g.get('source')))
 t('line_gauge',['line_id','from_node','to_node','gauge','system','valid_from','valid_to','source'],_lg)
-_finish_db()
-db.commit();db.close()
+# ---- 노선 기호·기호 꼴 (팩 line_mark·service_mark, DESIGN §2.7 「노선 기호」) ----
+# 노선은 data/overrides/line_mark.json의 행, 운행 계통은 data/overrides/services.json 행의 같은 이름 칸(code·no_code·shape·wide와 근거 *_src)과 marks(구간·기간 행)다.
+# 색은 여기에 없다: 색 칸이 다시 생기면 오류다(노선 색은 c5_color.py가 docs/rules/line-colour.md대로 셈함).
+# 칸마다 값이 있으면 근거(*_src)가 있어야 한다. 꺼진 출처(data/sources.json의 wikidata)를 근거로 한 칸은 뺀다. 운영사가 노선 기호 꼴을 막으면(badge_policy.json)
+# 그 운영사 노선과 그 노선을 지나는 계통 행의 꼴을 비운다(앱은 공통 배지로 그림)
+import colors as _colors,emblems as _emb
+_RLINE={r_[0]:r_[1] for r_ in db.execute('select id,line_id from route')}
+_RNODES=collections.defaultdict(set)
+for r_ in db.execute('select route_id,node_id from route_stop'):_RNODES[r_[0]].add(r_[1])
+_SVROUTES=collections.defaultdict(set)
+for r_ in db.execute('select service_id,route_id from service_part'):_SVROUTES[r_[0]].add(r_[1])
+_LOPS=collections.defaultdict(list)
+for r_ in db.execute('select line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr where operator_id is not null'):_LOPS[r_[0]].append((r_[1],r_[2],r_[3]))
+_BP={x_['operator']:x_ for x_ in ovr('badge_policy.json')['rows']}
+for o_ in _BP:
+    if o_ not in ops:err('badge_policy_operator',o_)
+_NOSHAPE={o_ for o_,x_ in _BP.items() if x_.get('allow_shape') is False}
+# 노선 기호 그림(규칙 tools/emblems.py): 행·파일의 문제는 여기서 멈춘다. 줄(대상·기호 글자) → (기호, 확실히 쓰이기 시작한 날, 끝나기 시작하는 날)
+_EM=ovr('emblems.json')['rows']
+for x_ in _emb.problems(_EM,_BP):err('emblem_bad',x_)
+_EUSE={};_ESKIP=set()   # 그림이 붙지 않는 구간 (대상·기호 글자·구간)
+for x_ in _EM:
+    if x_['operator'] not in ops:err('emblem_operator',(x_['id'],x_['operator']))
+    for u_ in x_.get('uses') or []:
+        _,a_,b_,_=per4(u_['from'],u_.get('to') or 'ongoing')
+        for o_ in u_['of']:_EUSE[(o_,x_['code'])]=(x_['id'],a_,b_)
+        _ESKIP|={(o_,x_['code'],(s_['route'],s_['from'],s_['to'])) for o_ in u_['of'] for s_ in u_.get('except') or []}
+t('emblem',['id','code','show','official','vector','aspect','circle','rim','clear','min_dp','src'],
+  [(x_['id'],x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
+   for x_ in _EM for v_ in [_emb.effective(x_,_BP)]])
+_eused=set();_eskipped=set()
+def _with_emblem(owner_,m_):
+    """줄 하나 → 기호 그림을 단 줄들. 기호 글자가 확실한 날 가운데 그 그림이 확실히 쓰이던 날에만 단다. 그림이 글자보다 늦게(일찍) 시작(끝)하면 줄을 그날로 나눈다"""
+    sec_,(f_,u_),c_,s_,w_,src_=m_
+    if c_ is None or (owner_,c_) not in _EUSE:return [m_[:4]+(None,)+m_[4:]]
+    if (owner_,c_,sec_) in _ESKIP:_eskipped.add((owner_,c_,sec_));return [m_[:4]+(None,)+m_[4:]]
+    e_,a_,b_=_EUSE[(owner_,c_)];_eused.add((owner_,c_))
+    lo_,sure_,end_,hi_=per4(f_,u_)
+    if hi_<=a_ or lo_>=b_:return [m_[:4]+(None,)+m_[4:]]
+    out_=[]
+    if sure_<a_:out_.append((sec_,(f_,a_),c_,s_,None,w_,src_));f_=a_
+    tail_=None
+    if end_>b_:tail_=(sec_,(b_,u_),c_,s_,None,w_,src_);u_=b_
+    out_.append((sec_,(f_,u_),c_,s_,e_,w_,src_))
+    return out_+([tail_] if tail_ else [])
+def _blocked(lines_,lo_,hi_):
+    """그 기간에 그 노선들 칸을 맡은 운영사 가운데 노선 기호 꼴을 막은 곳이 있는가"""
+    return any(o_ in _NOSHAPE and f_<hi_ and lo_<u_ for l_ in lines_ for o_,f_,u_ in _LOPS.get(l_,()))
+_mark_drop=collections.Counter()
+def _mark(owner_,kind_,x_,base_=None):
+    """보정 행(노선 행·계통 칸·marks 원소) 하나 → (구간 3열, 기간 2열, code, shape, wide, src) 또는 None.
+    code가 비어 있는 구간 행은 「이 구간에는 노선 전체의 기호를 쓰지 않음」(no_code)이거나 기호 없는 안내 구간(badge)이다.
+    base_는 계통 행의 머리 칸(marks 원소가 적지 않은 wide를 물려받는다)"""
+    sec_=(x_.get('route') or None,x_.get('from') or None,x_.get('to') or None);bb_=_colors.badge_bad(x_,kind_)
+    if _colors.stray(x_):err('mark_color_field',(kind_,owner_,sec_,_colors.stray(x_)));return None
+    if bb_:err('mark_field_bad',(kind_,owner_,'badge',x_.get('badge'),bb_));return None
+    if any(sec_) and not all(sec_):err('mark_section_partial',(kind_,owner_,sec_));return None
+    if sec_[0]:
+        if sec_[0] not in _RLINE:err('mark_section_route',(kind_,owner_,sec_[0]));return None
+        if kind_=='line' and _RLINE[sec_[0]]!=owner_:err('mark_section_route',(kind_,owner_,sec_[0],'다른 노선의 계통'));return None
+        if kind_=='service' and sec_[0] not in _SVROUTES.get(owner_,()):err('mark_section_route',(kind_,owner_,sec_[0],'계통이 지나지 않는 계통'));return None
+        if sec_[1]==sec_[2] or not {sec_[1],sec_[2]}<=_RNODES[sec_[0]]:err('mark_section_node',(kind_,owner_,sec_));return None
+    v_={}
+    for f_,val_,s_,bad_ in _colors.check(x_,kind_):
+        if bad_:err('mark_field_bad',(kind_,owner_,f_,val_,bad_));continue
+        if 'wikidata' in s_.lower() and not source_on('wikidata'):_mark_drop[(kind_,f_)]+=1;continue
+        v_[f_]=(val_,s_)
+    wide_=v_.get('wide') or (base_ is not None and _colors.given(base_,'wide') and (True,base_.get('wide_src')))
+    if x_.get('badge') and 'code' not in v_:v_['badge']=(True,x_['badge_src'])
+    if not v_ or (set(v_)=={'wide'} and any(sec_)):
+        if kind_=='line':err('mark_empty',(owner_,sec_))
+        return None
+    lo_,_,_,hi_=per4(x_.get('valid_from'),x_.get('valid_to') or 'ongoing')
+    lines_={_RLINE[r_] for r_ in _SVROUTES.get(owner_,())} if kind_=='service' else {owner_}
+    shape_=v_.get('shape')
+    if shape_ and _blocked(lines_,lo_,hi_):shape_=None
+    src_=' | '.join(f'{f_}: {s_}' for f_,(_,s_) in v_.items())
+    if wide_ and 'wide' not in v_:src_+=f' | wide: {wide_[1]}'
+    return (sec_,(x_.get('valid_from'),x_.get('valid_to') or 'ongoing'),v_['code'][0] if 'code' in v_ else None,_colors.shape_text(shape_[0]) if shape_ else None,int(bool(wide_)),src_)
+def _no_overlap(kind_,rows_):
+    """같은 대상·구간의 행끼리 기간이 겹치면 오류다. 그날 행이 둘이면 어느 기호인지 정할 수 없다.
+    바뀐 날이 범위라 앞 행의 끝과 뒤 행의 시작이 같은 범위를 함께 쓰는 것은 겹침이 아니다(그 사이는 두 행 모두 아마)"""
+    by_=collections.defaultdict(list)
+    for r_ in rows_:by_[(r_[0],)+r_[1]].append(per4(*r_[2]))
+    for k_,ps_ in by_.items():
+        ps_.sort()
+        for a_,b_ in zip(ps_,ps_[1:]):
+            if b_[0]<a_[3] and b_[:2]!=a_[2:]:err('mark_period_overlap',(kind_,k_,a_,b_))
+_lc=[]
+for x_ in ovr('line_mark.json')['rows']:
+    if x_.get('line') not in lines:err('mark_line',x_.get('line'));continue
+    m_=_mark(x_['line'],'line',x_)
+    if m_:_lc+=[(x_['line'],)+y_+(int(bool(x_.get('badge'))),) for y_ in _with_emblem(x_['line'],m_)]
+_no_overlap('line',_lc)
+t('line_mark',['line_id','route_id','from_node','to_node','valid_from','valid_to','code','shape','emblem','badge','src'],
+  [(o_,)+sec_+per_+(c_,s_,e_,b_,src_) for o_,sec_,per_,c_,s_,e_,w_,src_,b_ in _lc])
+def _named_start(s_,m_):
+    """이름의 번호가 곧 기호인 계통(函館市電2系統의 2, 広島電鉄1号線의 1)은 기호의 시작이 첫 판의 시작이다: 판의 시작을 그 번호를 적은 자료로 정했다.
+    시작을 적지 않은 줄에만 쓴다. 이름에 없는 기호는 시작을 적어야 한다(감사 K264e)"""
+    if not m_ or m_[1][0] or not m_[2] or not re.search(r'(?<!\d)'+re.escape(m_[2])+r'(?:系統|号線|号系統)',s_['ja']):return m_
+    f_=min((e_.get('from') for e_ in s_['editions']),key=lambda v_:lohi(v_)[0] or '0000' if v_ else '0000')
+    return (m_[0],(f_,m_[1][1]))+m_[2:-1]+(m_[-1]+' | 시작: 이름의 번호라 계통의 첫 판부터',) if f_ else m_
+_sc=[];_svid={r_[0] for r_ in db.execute('select id from service')}
+for s0_ in ovr('services.json'):
+    # 정의에는 있는데 컴파일한 계통(data/source/services)에 없으면 기호가 소리 없이 빠진다. 계통부터 시드에 넣는다
+    if s0_['id'] not in _svid:
+        if any(_colors.given(x_,f_) for x_ in [s0_]+list(s0_.get('marks') or []) for f_ in _colors.FIELDS):err('mark_service_unknown',s0_['id'])
+        continue
+    m_=_named_start(s0_,_mark(s0_['id'],'service',s0_))
+    if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
+    for x_ in s0_.get('marks') or []:
+        m_=_named_start(s0_,_mark(s0_['id'],'service',x_,base_=s0_))
+        if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
+# 기호 행이 계통이 생기기 전이나 끝난 뒤에만 걸치면 쓰일 날이 없다. 정의는 두고 DB에는 넣지 않는다(tools/audit_services.py K264b)
+_svspan={i_:(a_,b_) for i_,a_,b_ in db.execute('select id,valid_from_lo,valid_to_hi from service')}
+def _svlive(r_):
+    lo_,_,_,hi_=per4(*r_[2]);a_,b_=_svspan[r_[0]];return a_<hi_ and lo_<b_
+_scout=[r_[0] for r_ in _sc if not _svlive(r_)];_sc=[r_ for r_ in _sc if _svlive(r_)]
+_no_overlap('service',_sc)
+# 표는 c5_color.py가 쓴다: 기호 줄이 없는 계통이 제 이름의 기호를 받는 규칙이 색과 한 곳에 있다
+_service_marks=[(o_,)+sec_+per_+(c_,s_,e_,w_,src_) for o_,sec_,per_,c_,s_,e_,w_,src_ in _sc]
+# ---- 구간 찾는 말 (팩 스키마 7, DESIGN §2.7 「운행 계통」) ----
+# data/overrides/service_aliases.json에서 sections를 가진 행: 노선의 한 구간에 붙은 애칭. 계통이 아니라 찾는 말이라 대상 노선과 구간만 master에 두고 글은 이름 DB가 가진다
+_as=[];_asid={}
+_rseq={}
+for r_ in db.execute('select route_id,seq,node_id from route_stop'):_rseq.setdefault(r_[0],{}).setdefault(r_[2],r_[1])
+for text_,v_ in ovr('service_aliases.json').items():
+    if 'sections' not in v_:continue
+    i_=v_.get('id')
+    if not re.fullmatch(r'sa_[a-z0-9]+(_[a-z0-9]+)*',i_ or ''):err('alias_section_id',(text_,i_));continue
+    if i_ in _asid:err('alias_section_id',(text_,i_,'같은 ID',_asid[i_]));continue
+    _asid[i_]=text_;ls_=[x_.get('line_id') for x_ in v_['sections']]
+    if not ls_ or len(set(ls_))!=len(ls_):err('alias_section_target',(text_,'대상 노선이 없거나 겹침',ls_));continue
+    for k_,x_ in enumerate(v_['sections']):
+        q_=_rseq.get(x_.get('route'),{})
+        if x_.get('line_id') not in lines or _RLINE.get(x_.get('route'))!=x_.get('line_id'):err('alias_section_target',(text_,x_.get('line_id'),x_.get('route')));continue
+        if x_.get('from')==x_.get('to') or x_.get('from') not in q_ or x_.get('to') not in q_:err('alias_section_node',(text_,x_.get('route'),x_.get('from'),x_.get('to')));continue
+        _as.append((i_,k_,x_['line_id'],x_['route'],x_['from'],x_['to']))
+t('alias_section',['id','seq','line_id','route_id','from_node','to_node'],_as)
+print('구간 찾는 말',len(_asid),'대상 구간',len(_as))
+print('노선 기호 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이라 뺀 행',len(_scout),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_mark_drop))
+# 기호를 쓴다고 적은 대상에 같은 기호 글자의 줄이 없으면(노선 ID 잘못 등) 그림이 소리 없이 빠진다
+for k_ in sorted(set(_EUSE)-_eused):err('emblem_use_no_row',k_+(_EUSE[k_][0],))
+for k_ in sorted(_ESKIP-_eskipped):err('emblem_except_no_row',k_)
+print('노선 기호 그림:',len(_EM),'쓰는 대상',len(_eused),'그림이 붙은 행',sum(r_[6] is not None for r_ in _lc+_sc))

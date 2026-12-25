@@ -239,8 +239,8 @@ final class ColdStart {
     } on Object catch (e) {
       await db.close();
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.session, noSpace: true);
-      // 오류만으로는 어느 파일이 깨졌는지 모른다. 기록 파일이 깨졌으면 격리다
-      if (_isCorrupt(e) && file.probe() is! UserDbReadable) {
+      // 오류만으로는 어느 파일이 깨졌는지 모른다. 기록 파일이 깨졌으면 격리다. 잠깐 열지 못한 것(권한·공간)은 손상이 아니다
+      if (_isCorrupt(e) && file.probe() is UserDbCorrupt) {
         file.moveToQuarantine(now());
         return StartRestoreOnly(file.quarantined);
       }
@@ -263,13 +263,13 @@ final class ColdStart {
       await db.close();
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.session, noSpace: true);
       if (_isCorrupt(e)) {
-        if (file.probe() is UserDbReadable) {
-          if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
-          packs.discard(pack);
-          return _run(restoring: restoring, packReplaced: true);
+        if (file.probe() is UserDbCorrupt) {
+          file.moveToQuarantine(now());
+          return StartRestoreOnly(file.quarantined);
         }
-        file.moveToQuarantine(now());
-        return StartRestoreOnly(file.quarantined);
+        if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
+        packs.discard(pack);
+        return _run(restoring: restoring, packReplaced: true);
       }
       rethrow;
     }
@@ -292,8 +292,13 @@ final class ColdStart {
     }
   }
 
-  /// 백그라운드 연결의 SQLite 오류는 드리프트가 한 번 싸서 보낸다.
-  Object _cause(Object error) => error is DriftRemoteException ? error.remoteCause : error;
+  /// 백그라운드 연결의 SQLite 오류는 드리프트가 한 번 싸서 보낸다. 공간이 모자라면 SQLite가 트랜잭션을 스스로 되돌려 드리프트의
+  /// ROLLBACK까지 실패하고, 처음 오류는 [CouldNotRollBackException] 안에 든다.
+  Object _cause(Object error) => switch (error) {
+        DriftRemoteException(:final remoteCause) => _cause(remoteCause),
+        CouldNotRollBackException(:final cause) => _cause(cause),
+        _ => error,
+      };
 
   /// 공간 부족은 파일 쪽과 SQLite 쪽 두 곳에서 온다.
   bool _isNoSpace(Object error) => switch (_cause(error)) {

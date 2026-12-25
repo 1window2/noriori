@@ -1025,8 +1025,14 @@ null
 null
 ],
 "r_ino_line|n_kitayamaguchi": [
+[
 "1907-11-07",
+"1943-01-16"
+],
+[
+"1952-10-15",
 "1960-11-01"
+]
 ],
 "r_ino_line|n_shiozaki_ino": [
 "1907-11-07",
@@ -1627,7 +1633,7 @@ null
 ],
 "r_minami_osaka_line|n_donzurubo": [
 "1937-12-XX",
-"[1952-01-01..1962-12-31]"
+"[1945-06-01..1962-12-31]"
 ],
 "r_higashinodakasugaecho_line|n_higashi_nodamachi_9_chome": [
 null,
@@ -1772,7 +1778,7 @@ null
 ],
 "r_hachioji_line|n_shimizubashi": [
 "1931-07-10",
-"[1944-07-01..1952-12-31]"
+"1944-07-01"
 ],
 "r_namboku_line_midosuji_branch|n_osaka_ekimae_osaka_city": [
 "1964-06-20",
@@ -2311,81 +2317,65 @@ null
 ]
 ],
 "r_awajicho_line|n_awajicho_awajicho": [
-"[1949-02-20..1951-01-05]",
+"1949-02-01",
 null
 ],
 "r_ryogokubashi_line|n_awajicho_awajicho": [
-"[1949-02-20..1951-01-05]",
+"1949-02-01",
 null
 ],
 "r_edogawa_line|n_higashigokencho": [
-"[1949-02-20..1951-01-05]",
+"1949-03-15",
 null
 ],
 "r_umayabashi_line|n_motoasakusa_3_chome": ["1950-04-01", null],
 "r_umayabashi_line|n_higashi_ueno_1_chome": ["1950-04-01", null],
 "r_sarue_line|n_sendacho": [
-"[1949-02-20..1951-01-05]",
+"1948-04-15",
 null
 ],
 "r_shinohashi_line|n_kikukawa_2_chome": [
-"[1949-02-20..1951-01-05]",
+"1948-10-01",
 null
 ],
 "r_shinohashi_line|n_sumiyoshicho_1_chome": [
-"[1949-02-20..1951-01-05]",
+"1948-10-01",
 null
 ],
 "r_takabashi_line|n_takabashi": [
-"[1949-02-20..1951-01-05]",
-null
-],
-"r_ishiwara_line|n_ishiwara_3_chome": [
-"[1949-02-20..1951-01-05]",
+"1948-04-15",
 null
 ],
 "r_ishiwara_line|n_taihei_1_chome": [
-"[1949-02-20..1951-01-05]",
-null
-],
-"r_ishiwara_line|n_taihei_3_chome": [
-"[1949-02-20..1951-01-05]",
+"1948-12-15",
 null
 ],
 "r_sarue_line|n_moricho": [
-"[1951-01-05..1960-10-01]",
+"1950-09-01",
 null
 ],
 "r_sarue_line|n_saruecho": [
-"[1951-01-05..1960-10-01]",
+"1950-09-01",
 null
 ],
 "r_ishiwara_line|n_ishiwara_2_chome": [
-"[1951-01-05..1960-10-01]",
-null
-],
-"r_kuramae_line|n_kaminarimon": [
-"[1949-02-20..1951-01-05]",
-null
-],
-"r_azumabashi_line|n_kaminarimon": [
-"[1949-02-20..1951-01-05]",
+"1949-10-01",
 null
 ],
 "r_shimura_line|n_yamatocho": [
-"[1949-02-20..1951-01-05]",
+"1949-03-15",
 null
 ],
 "r_ueno_line|n_ueno_1_chome": [
-"[1951-01-05..1960-10-01]",
+"1949-11-01",
 null
 ],
 "r_otsuka_line|n_otsuka_2_chome": [
-"[1951-01-05..1960-10-01]",
+"1950-09-01",
 null
 ],
 "r_izumibashi_line|n_iwamotocho_2_chome": [
-"[1951-01-05..1960-10-01]",
+"1949-07-08",
 null
 ],
 "r_tochio_line|n_miyashita": [
@@ -2742,11 +2732,11 @@ null
 "2024-04-01"
 ],
 "r_nikko_tramway_line|n_kokaidomae": [
-"[1954-01-01..1957-12-31]",
+"1954-09-28",
 "1968-02-25"
 ],
 "r_nikko_tramway_line|n_tanzeshita": [
-"[1954-01-01..1958-03-31]",
+"1954-09-28",
 "1968-02-25"
 ],
 "r_kokubunji_line|n_higashi_murayama": [
@@ -2767,7 +2757,7 @@ null
 ],
 "r_oshikirijoshin_connecting_line|n_egawashomae": [
 "[1937-04-01..1937-07-20]",
-"[1942-04-01..1950-01-01]"
+"1943-XX-XX"
 ],
 "r_oigawa_main_line|n_nukuri": [
 "1933-09-07",
@@ -3230,7 +3220,7 @@ null
 "r_kitakyushu_line|n_kokura_ekimae": ["1958-03-01", null],
 "r_kitakyushu_line|n_shiritsumojibyoimmae": ["[1950-09-01..1950-09-30]", "1985-10-20"],
 "r_haranomachi_line|n_higashirokubancho": ["1946-12-25", "[1950-01-01..1952-12-31]"],
-"r_katayamazu_line|n_aikawa_katayamazu": ["1922-11-23", "[1952-03-01..1956-12-14]"],
+"r_katayamazu_line|n_aikawa_katayamazu": ["1922-11-23", "[1951-08-23..1956-12-14]"],
 "r_hokuriku_railroad_connecting_line|n_moriku": ["1915-06-15", "1962-11-23"],
 "r_hokuriku_railroad_connecting_line|n_higashisakaedani": ["1917-12-20", "1962-11-23"],
 "r_hokuriku_railroad_connecting_line|n_araya_hokuriku": ["1917-10-01", "1962-11-23"],
@@ -3366,10 +3356,10 @@ null
 "r_shiriike_line|n_shiriikekitamachi": ["1951-05-21", "1970-03-15"],
 "r_higashiyama_line_kyoto_city|n_kyotojinjamae": ["1912-12-25", "1951-03-15"],
 "r_karasuma_line_kyoto_tram|n_karasumashiokoji": ["1912-06-11", "1952-08-01"],
-"r_kokudo_line|n_mitejima_kokudo": ["[1955-01-01..1962-12-31]", null],
+"r_kokudo_line|n_mitejima_kokudo": ["[1955-01-01..1955-11-14]", null],
 "r_kokudo_line|n_higashinaniwa": [["1929-04-03", "1944-XX-XX"], ["[1950-01-01..1952-12-31]", null]],
-"r_kokudo_line|n_nakaebie": [["[1927-07-01..1930-12-31]", "1944-XX-XX"], ["[1950-01-01..1965-12-31]", null]],
-"r_kokudo_line|n_tsuto": ["[1950-01-01..1969-12-31]", null],
+"r_kokudo_line|n_nakaebie": [["[1927-07-01..1930-12-31]", "1944-XX-XX"], ["[1950-01-01..1955-11-14]", null]],
+"r_kokudo_line|n_tsuto": ["[1950-01-01..1960-10-14]", null],
 "r_kitaosaka_line|n_kamiurae": ["1914-08-19", "[1950-01-01..1952-12-31]"],
 "r_kitaosaka_line|n_daininishimachi": ["1914-08-19", "[1950-01-01..1952-12-31]"],
 "r_kitaosaka_line|n_shimosamban": ["1914-08-19", "[1950-01-01..1952-12-31]"],
@@ -3385,5 +3375,8 @@ null
 "r_takabashi_line|n_chitose_3_chome": [[null, "1944-10-05"], ["1950-04-01", null]],
 "r_tameike_line|n_wakaba_1_chome": [[null, "1944-10-05"], ["1950-04-01", null]],
 "r_azumabashi_line|n_azumabashi_1_chome": ["[1929-09-12..1929-09-24]", null],
-"r_azumabashi_line|n_asakusa_toden": ["[1908-04-12..1929-09-24]", null]
+"r_azumabashi_line|n_asakusa_toden": ["[1908-04-12..1929-09-24]", null],
+"r_higashiyama_main_line|n_kaminocho_bancho": ["1912-05-05", "1954-12-20"],
+"r_uemachi_line|n_nakamichi_hankai": ["[1950-01-01..1956-09-01]", "[1966-03-02..1978-06-30]"],
+"r_hosshoji_electric_railway_line|n_munakatajinjamae": ["1924-07-08", "[1952-01-01..1958-12-31]"]
 }

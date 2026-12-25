@@ -4,7 +4,9 @@
 # 철도 데이터에는 이 지역의 역·선로가 없다. 배경의 땅·경계·도도부현 면만 고친다.
 #   python3 -I tools/base_exclude.py           data/base의 land·border·pref.geojson에서 뺀다 (gen_base.sh 뒤)
 #   python3 -I tools/base_exclude.py --check   남은 조각이 있거나 가림막(outside.geojson)·주변국 땅(foreign.geojson)이 어긋나면 멈춘다 (gen_tiles)
-import hashlib,json,math,os,sys
+import json,math,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from common import file_sha256
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 BASE=os.path.join(ROOT,'data','base')
 FILES=('land.geojson','border.geojson','pref.geojson')
@@ -132,6 +134,7 @@ def foreign_problems():
     props=fts[0]['properties']
     if set(props)!=set(FOREIGN_META):out.append(f'foreign.geojson 속성이 지문 {FOREIGN_META}과 다릅니다: {sorted(props)}')
     if props.get('land_sha256')!=land_sha():out.append('land.geojson이 바뀌었는데 foreign.geojson을 다시 만들지 않았습니다')
+    if props.get('outside_sha256')!=file_sha256(os.path.join(BASE,'outside.geojson')):out.append('outside.geojson이 바뀌었는데 foreign.geojson을 다시 만들지 않았습니다')
     F=PolyIndex(fts[0]['geometry']['coordinates']);L=PolyIndex(load_polys('land.geojson'))
     out+=[f'foreign에 없음: {n}' for n,x,y in FOREIGN_ONLY if not F.hits(x,y)]
     out+=[f'land에 남음: {n}' for n,x,y in FOREIGN_ONLY if L.hits(x,y)]
@@ -165,7 +168,7 @@ def area_points():
         for x,y in ((a,b),(c,b),(a,d),(c,d),((a+c)/2,(b+d)/2)):yield name,x,y
 
 def land_sha():
-    return hashlib.sha256(open(os.path.join(BASE,'land.geojson'),'rb').read()).hexdigest()
+    return file_sha256(os.path.join(BASE,'land.geojson'))
 
 def _in_ring(ring,x,y):
     hit=False
@@ -176,6 +179,15 @@ def _in_ring(ring,x,y):
 def ring_area(ring):
     """넓이(부호 있음). 반시계면 양수"""
     return sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(ring,ring[1:]+ring[:1]))/2
+
+def simplify_line(a,eps):
+    """Douglas–Peucker. 두 끝을 잇는 선에서 eps보다 먼 점만 남긴다"""
+    if len(a)<3:return a
+    (x0,y0),(x1,y1)=a[0],a[-1];dx,dy=x1-x0,y1-y0;l=math.hypot(dx,dy);best=(0,0)
+    for i,(x,y) in enumerate(a[1:-1],1):
+        d=abs((x-x0)*dy-(y-y0)*dx)/l if l else math.hypot(x-x0,y-y0)
+        if d>best[0]:best=(d,i)
+    return simplify_line(a[:best[1]+1],eps)[:-1]+simplify_line(a[best[1]:],eps) if best[0]>eps else [a[0],a[-1]]
 
 def in_rings(rings,x,y):
     """짝홀 규칙. 다각형 하나의 고리들(바깥과 구멍)이나 서로 겹치지 않는 고리 묶음에 쓴다"""
@@ -264,6 +276,12 @@ if __name__=='__main__':
         # 앱의 일본 육지 상자(카메라 보정)도 land와 같은 판이어야 한다 (tools/gen_japan_boxes.py)
         import subprocess
         subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_japan_boxes.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
+        # 지형 지도가 되살리는 작은 섬도 land에서 나온다 (tools/gen_relief_islets.py)
+        subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_relief_islets.py'),'--check'],check=True)
+        # 지명 이름표와 도로 번호 범위도 land·foreign과 맞아야 한다 (tools/gen_place_labels.py)
+        subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_place_labels.py'),'--check'],check=True)
+        # 주변국의 국경선과 국명 자리도 land·foreign과 맞아야 한다 (tools/gen_foreign_borders.py)
+        subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'gen_foreign_borders.py'),'--check'],check=True)
         problems=foreign_problems()
         if problems:raise SystemExit('주변국 땅(foreign.geojson)이 어긋납니다: '+'; '.join(problems[:20])+'. python3 -I tools/gen_base_foreign.py를 돌리거나 점검 목록을 고칩니다')
         print(f'배경 제외 영역 비어 있음, 가림막 점검 통과 (일본 {len(JAPAN_POINTS)}점 열림, 덮을 점 {len(FOREIGN_POINTS)+len(list(area_points()))}개 덮임), '

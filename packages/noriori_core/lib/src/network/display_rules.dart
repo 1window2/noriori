@@ -297,7 +297,6 @@ final class DisplayRules {
   /// 앞 노선은 같은 사슬이어야 한다. 끝 역이 같거나 둘 다 없다고 이어받은 것이 아니다
   /// (札幌市電 西4丁目線 ~1971 › 地下鉄南北線, 信越本線 ~2015 › 北陸新幹線 長野, 海峡線 › 北海道新幹線 津軽二股. 화면 전수 탐지 9회차 c3)
   List<DisplayLink> _chained(List<DisplayLink> items) {
-    final out = <DisplayLink>[];
     final taken = <DisplayLink>{};
     // 사슬은 가장 늦게 끝나는 토막부터 잇는다. 앞 토막이 먼저 앞 노선을 가져가면 최신 토막에 앞 노선이 안 붙는다
     // (上田 しなの鉄道線: 1997–2019 토막이 信越本線을 가져가 날짜 모름 화면에서 信越本線이 사라짐, 10회차 G1 chubu_1-005)
@@ -384,14 +383,7 @@ final class DisplayRules {
               before: [for (final row in earlier) row.link],
             );
     }
-    for (final item in items) {
-      if (built[item] case final done?) out.add(done);
-    }
-    final merged = {for (final item in taken) item.link};
-    return [
-      for (final item in out)
-        if (!merged.contains(item.link)) item,
-    ];
+    return [for (final item in items) ?built[item]];
   }
 
   /// 날짜를 모르면 그날 없던 노선을 가를 수 없어 오늘 기준으로 체크박스를 따른다.
@@ -1170,10 +1162,7 @@ final class DisplayRules {
     required String? shownLineId,
   }) {
     final body = [...lines];
-    (String, String)? band(SelectorRow row) => switch (bandOf(row, undated: undated, date: date)) {
-          (final to, _) when to == shownLineId => null,
-          final hand => hand,
-        };
+    (String, String)? band(SelectorRow row) => shownBandOf(row, shownLineId: shownLineId, undated: undated, date: date);
     final spans = <_Span>[];
     for (var gap = 0; gap + 1 < rows.length; gap++) {
       NoticeKind? kind;
@@ -1381,8 +1370,15 @@ final class DisplayRules {
     return row.savedAs != null || undated || (date != null && date.lo.compareTo(on) >= 0) ? (to, on) : null;
   }
 
+  /// 괄호를 그릴 이관 구간. 화면이 이미 이어받은 노선([shownLineId])이면 없다. 이관 괄호와 그날의 영업거리(line_stitch)가 같은 띠를 쓴다.
+  static (String, String)? shownBandOf(SelectorRow row, {required String? shownLineId, required bool undated, required DateSpan? date}) =>
+      switch (bandOf(row, undated: undated, date: date)) {
+        (final to, _) when to == shownLineId => null,
+        final band => band,
+      };
+
   /// 칸마다 그 폐지 구간의 연도.
-  /// 구간 수명에서 읽은 해가 있으면 그것을 쓴다(재설계 R11). 없을 때만 역의 폐역 연도로 채우고, 이관으로 끝난 역의 해는 쓰지 않는다
+  /// 구간 수명에서 읽은 해가 있으면 그것을 쓴다(DESIGN §8.0.1). 없을 때만 역의 폐역 연도로 채우고, 이관으로 끝난 역의 해는 쓰지 않는다
   Map<int, String> _closedYears(List<SelectorRow> rows, List<bool> gaps, List<SectionEnd>? ends) {
     String? stopYear(SelectorRow row) => row.handedTo == null ? row.closeYear : null;
     return {
@@ -1480,12 +1476,11 @@ final class DisplayRules {
 
   /// 같은 면허의 갈래. 여러 노선으로 나눠 둔 같은 갈래는 분모에 드는 노선 하나만 남긴다(元町 쪽은 阪神, 三宮 쪽은 阪急)
   List<DisplayLink> _sameBranches(List<_Run> sames, int index, SelectorRow row, String lineId) {
-    String group(String node) => network.data.nodeGroups[node] ?? node;
     final out = <String, (_Run, bool, String)>{};
     for (final run in sames) {
       for (final (at, up, next) in [(run.from, true, run.run.inNext), (run.to, false, run.run.outNext)]) {
         if (at != index || next == null || _ownWay(row, lineId, next)) continue;
-        final key = '$up\u0000${group(next)}';
+        final key = '$up\u0000${network.groupOf(next)}';
         final held = out[key];
         if (held == null || (network.duplicateAt(held.$1.run.otherLineId, held.$3, _day, _dayEnd) && !network.duplicateAt(run.run.otherLineId, next, _day, _dayEnd))) {
           out[key] = (run, up, next);
@@ -1497,8 +1492,7 @@ final class DisplayRules {
 
   /// 이 노선 자신의 갈래가 그 역에서 같은 쪽 역으로 나가는가
   bool _ownWay(SelectorRow row, String lineId, String next) {
-    String group(String node) => network.data.nodeGroups[node] ?? node;
-    return row.links.any((link) => link.otherLineId == lineId && link.nextStop != null && group(link.nextStop!) == group(next));
+    return row.links.any((link) => link.otherLineId == lineId && link.nextStop != null && network.groupOf(link.nextStop!) == network.groupOf(next));
   }
 
   /// 병주 상대가 들고 나는 줄의 연결. 누르면 그 노선으로 넘어간다.

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 데이터 출처. 라이선스가 요구하는 표기이기도 하다 (DESIGN §13).
@@ -11,11 +13,11 @@ class DataSourcesScreen extends StatelessWidget {
     final t = context.t.sources;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
         children: [
-          Text(t.intro, style: text.bodyMedium),
+          NoticeText(t.intro, style: text.bodyMedium),
           const SizedBox(height: 16),
           for (final (name, use, terms, url) in [
             (t.n02.name, t.n02.use, t.n02.terms, 'https://nlftp.mlit.go.jp/ksj/'),
@@ -41,6 +43,7 @@ class DataSourcesScreen extends StatelessWidget {
             (t.noritsubushi.name, t.noritsubushi.use, t.noritsubushi.terms, 'https://www.noritsubushi.org/'),
             (t.others.name, t.others.use, t.others.terms, 'https://www.odpt.org/'),
             (t.openFreeMap.name, t.openFreeMap.use, t.openFreeMap.terms, 'https://openfreemap.org/'),
+            (t.terrainTiles.name, t.terrainTiles.use, t.terrainTiles.terms, 'https://registry.opendata.aws/terrain-tiles/'),
             (t.noto.name, t.noto.use, t.noto.terms, 'https://openfontlicense.org/'),
           ])
             Padding(
@@ -50,8 +53,8 @@ class DataSourcesScreen extends StatelessWidget {
                 spacing: 2,
                 children: [
                   Text(name, style: text.titleSmall),
-                  Text(use, style: text.bodyMedium),
-                  Text(terms, style: text.bodySmall),
+                  NoticeText(use, style: text.bodyMedium),
+                  NoticeText(terms, style: text.bodySmall),
                   SelectableText(url, style: text.bodySmall),
                 ],
               ),

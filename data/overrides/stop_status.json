@@ -688,7 +688,7 @@
 "node": "n_donzurubo",
 "kind": "rinji",
 "from": "1937-12-XX",
-"to": "[1952-01-01..1962-12-31]",
+"to": "[1945-06-01..1962-12-31]",
 "name": "屯鶴峰駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=111198142"
 },
@@ -1048,7 +1048,7 @@
 {
 "node": "n_awagasaki_kaigan",
 "kind": "rinji",
-"from": "[1950-07-01..1952-07-01]",
+"from": "[1952-01-01..1952-07-01]",
 "to": "1972-09-01",
 "name": "粟ヶ崎海岸駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=102133143"

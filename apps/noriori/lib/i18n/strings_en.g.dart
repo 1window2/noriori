@@ -56,16 +56,26 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$split$en split = _Translations$split$en._(_root);
 	@override late final _Translations$lineDetail$en lineDetail = _Translations$lineDetail$en._(_root);
 	@override late final _Translations$service$en service = _Translations$service$en._(_root);
+	@override late final _Translations$confirmDelete$en confirmDelete = _Translations$confirmDelete$en._(_root);
 	@override late final _Translations$deleted$en deleted = _Translations$deleted$en._(_root);
 	@override late final _Translations$complete$en complete = _Translations$complete$en._(_root);
 	@override late final _Translations$collection$en collection = _Translations$collection$en._(_root);
 	@override late final _Translations$visits$en visits = _Translations$visits$en._(_root);
 	@override late final _Translations$remaining$en remaining = _Translations$remaining$en._(_root);
 	@override late final _Translations$news$en news = _Translations$news$en._(_root);
+	@override late final _Translations$transferKind$en transferKind = _Translations$transferKind$en._(_root);
 	@override late final _Translations$journey$en journey = _Translations$journey$en._(_root);
 	@override late final _Translations$years$en years = _Translations$years$en._(_root);
 	@override late final _Translations$trip$en trip = _Translations$trip$en._(_root);
 	@override late final _Translations$mapSheet$en mapSheet = _Translations$mapSheet$en._(_root);
+	@override List<String> get countryNames => [
+		'Russia',
+		'South Korea',
+		'North Korea',
+		'China',
+		'Taiwan',
+		'Philippines',
+	];
 	@override List<String> get prefNames => [
 		'Hokkaido',
 		'Aomori',
@@ -140,6 +150,7 @@ class _Translations$common$en implements Translations$common$ko {
 	// Translations
 	@override String get jr => 'JR';
 	@override String get nonJr => 'Non-JR';
+	@override String get unnamed => 'No name';
 }
 
 // Path: tabs
@@ -178,7 +189,9 @@ class _Translations$start$en implements Translations$start$ko {
 	@override String errorCode({required Object code}) => 'Code ${code}';
 	@override String get rescue => 'Export ride file';
 	@override String get rescueHint => 'Shares your rides as one file to restore on another device or after reinstalling';
+	@override String get rescueOriginalHint => 'Shares the original ride files as they are';
 	@override String get rescued => 'Ride file exported';
+	@override String get rescuedOriginal => 'Original ride files exported';
 	@override String get rescuedRaw => 'Couldn\'t read it as a backup. Exported the original file';
 	@override String get rescueNone => 'No ride file to export';
 	@override String get rescueFailed => 'Couldn\'t export the ride file';
@@ -201,7 +214,9 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get mapStylePlain => 'Plain';
 	@override String get mapStylePlainDesc => 'Prefecture borders only';
 	@override String get mapStyleStandard => 'Standard';
-	@override String get mapStyleStandardDesc => 'Roads and buildings';
+	@override String get mapStyleStandardDesc => 'Roads, buildings, place names';
+	@override String get mapStyleTerrain => 'Terrain';
+	@override String get mapStyleTerrainDesc => 'Standard plus mountains, forests, rivers';
 	@override String get firstRide => 'Log your first ride';
 	@override String get firstRideHint => 'Pick a line and tap 2 stations';
 	@override String left({required Object km}) => '${km} km to go';
@@ -211,6 +226,8 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get yearHint => 'Only sections ridden by that year';
 	@override String get heat => 'Prefectures';
 	@override String get legend => 'Legend';
+	@override String get compass => 'Compass';
+	@override String get about => 'About this map';
 	@override String get legendLines => 'Lines';
 	@override String get legendStations => 'Stations';
 	@override String get legendOther => 'Other';
@@ -225,7 +242,6 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get legendClosedRidden => 'Closed · ridden';
 	@override String get legendClosedUnridden => 'Closed · not ridden';
 	@override String get legendClosedUnknown => 'Closed · route unknown';
-	@override String get legendWalk => 'Walk transfer';
 	@override String get legendHeat => 'Prefecture ridden share';
 	@override late final _Translations$map$chip$en chip = _Translations$map$chip$en._(_root);
 }
@@ -244,6 +260,10 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String get dateUnknown => 'Date unknown';
 	@override late final _Translations$record$status$en status = _Translations$record$status$en._(_root);
 	@override String get deleted => 'Ride deleted';
+	@override String deletedCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride deleted',
+		other: '${n} rides deleted',
+	);
 	@override String get undo => 'Undo';
 	@override String get delete => 'Delete';
 	@override String km({required Object km}) => '${km} km';
@@ -273,6 +293,10 @@ class _Translations$record$en implements Translations$record$ko {
 	);
 	@override String get roleAlighted => 'Alighted';
 	@override String get rolePassed => 'Passed';
+	@override String connectedRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} connected ride',
+		other: '${n} connected rides',
+	);
 	@override String get search => 'Search rides';
 	@override String get searchHint => 'Line or station';
 	@override String get searchClose => 'Close search';
@@ -306,6 +330,21 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String stationRides({required Object n}) => 'Rides through this station · ${n}';
 	@override String get showRides => 'View rides';
 	@override String visitDelete({required Object name}) => 'Delete: ${name}';
+	@override String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'via ${n} line',
+		other: 'via ${n} lines',
+	);
+	@override String journeyMatched({required Object k, required Object n}) => '${k}/${n} legs';
+	@override String get journeyCheck => 'Needs check';
+	@override String journeyEdit({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}';
+	@override String journeyDelete({required Object from, required Object to}) => 'Delete connected rides: ${from}→${to}';
+	@override String journeyDeleted({required Object n}) => '${n} connected rides deleted';
+	@override String get journeyGapDeleted => 'Middle ride deleted · connection broken';
+	@override String journeyPart({required Object i, required Object n}) => '${i} of ${n}';
+	@override String get journeyDateSome => 'some unknown';
+	@override String get searchHit => 'Search match';
+	@override String get expand => 'Expand';
+	@override String get collapse => 'Collapse';
 }
 
 // Path: stats
@@ -344,8 +383,8 @@ class _Translations$stats$en implements Translations$stats$ko {
 		other: '${n} sections undetermined',
 	);
 	@override String review({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} ride needs review · ${km} km',
-		other: '${n} rides need review · ${km} km',
+		one: 'Needs check: ${n} ride · ${km} km',
+		other: 'Needs check: ${n} rides · ${km} km',
 	);
 	@override String badges({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} badge',
@@ -379,7 +418,7 @@ class _Translations$settings$en implements Translations$settings$ko {
 	@override String get language => 'Language';
 	@override String get carryover => 'Carry rides over when operators change';
 	@override String get carryoverHint => 'When off, sections transferred from JR count as new lines';
-	@override String get showClosedHint => 'Applies to Map and Record';
+	@override String get showClosedHint => 'Applies to Map and Log';
 }
 
 // Path: search
@@ -397,9 +436,11 @@ class _Translations$search$en implements Translations$search$ko {
 	@override String formerly({required Object name}) => 'formerly ${name}';
 	@override String get recent => 'Recent';
 	@override String get clearRecent => 'Clear history';
+	@override String get clearRecentConfirm => 'Clear all';
 	@override String get recentCleared => 'History cleared';
 	@override String get removeRecent => 'Remove from history';
 	@override String get recentRemoved => 'Removed from history';
+	@override String get stationIdleNow => 'No stop now';
 }
 
 // Path: session
@@ -424,6 +465,7 @@ class _Translations$session$en implements Translations$session$ko {
 		other: '+${n} stops',
 	);
 	@override String get dateTitle => 'Ride date';
+	@override String get visitDateTitle => 'Visit date';
 	@override String get dateHint => '2015, 2015-03, 2015-03-14, 198X';
 	@override String get dateUnknown => 'No date';
 	@override String get dateUnknownHint => 'Date unknown: stations from all eras, connections as they last were';
@@ -550,6 +592,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get spokenNotOpen => 'Not open yet';
 	@override String spokenBranchNoEnd({required Object line}) => '${line}, branch';
 	@override String get swapEndpoints => 'Swap ends';
+	@override String get lastTrainDay => 'Previous day (last train)';
 }
 
 // Path: data
@@ -569,6 +612,8 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get never => 'Never';
 	@override String get lastFailed => 'Last backup failed';
 	@override String get backupNow => 'Back up now';
+	@override String get backupDone => 'Backed up';
+	@override String get backupCurrent => 'Nothing new to back up';
 	@override String get restore => 'Restore';
 	@override String get restoreHint => 'Merges a backup into your rides. For duplicates, the latest edit is kept';
 	@override String get noFiles => 'No backup files';
@@ -640,12 +685,6 @@ class _Translations$importing$en implements Translations$importing$ko {
 	@override String get fresh => 'New rides';
 	@override String rows({required Object count}) => '${count}';
 	@override String get distance => 'Total distance';
-	@override String get existing => 'Already in your rides';
-	@override String get deleted => 'Also restore deleted rides';
-	@override String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${count} row with no matching line',
-		other: '${count} rows with no matching line',
-	);
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${count} row unreadable',
 		other: '${count} rows unreadable',
@@ -750,6 +789,7 @@ class _Translations$sources$en implements Translations$sources$ko {
 	@override late final _Translations$sources$namuwiki$en namuwiki = _Translations$sources$namuwiki$en._(_root);
 	@override late final _Translations$sources$noritsubushi$en noritsubushi = _Translations$sources$noritsubushi$en._(_root);
 	@override late final _Translations$sources$others$en others = _Translations$sources$others$en._(_root);
+	@override late final _Translations$sources$terrainTiles$en terrainTiles = _Translations$sources$terrainTiles$en._(_root);
 	@override late final _Translations$sources$openFreeMap$en openFreeMap = _Translations$sources$openFreeMap$en._(_root);
 	@override late final _Translations$sources$openStreetMap$en openStreetMap = _Translations$sources$openStreetMap$en._(_root);
 	@override late final _Translations$sources$noto$en noto = _Translations$sources$noto$en._(_root);
@@ -763,8 +803,8 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 
 	// Translations
 	@override String get saved => 'Saved';
-	@override String get transfers => 'Changed trains here';
-	@override String get transfersHint => 'Pick the stations where you changed';
+	@override String get transfers => 'Transfer stations';
+	@override String get transfersHint => 'Pick the stations where you transferred';
 	@override String get title => 'Edit ride';
 	@override String get missing => 'Ride not found';
 	@override String get date => 'Ride date';
@@ -796,6 +836,11 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get split => 'Split ride';
 	@override String get saveBeforeSplit => 'Save first';
 	@override String get serviceRepick => 'Repick by service';
+	@override String journeyHeader({required Object i, required Object n}) => 'Connected ride ${i}/${n}';
+	@override String get journeyOpen => 'Edit all';
+	@override String get journeyLocked => 'Part of connected rides · change in Edit all';
+	@override String get journeyInnerEnd => 'Inner end: change in Edit all';
+	@override String get journeyDate => 'Date of all connected rides';
 }
 
 // Path: split
@@ -814,12 +859,16 @@ class _Translations$split$en implements Translations$split$ko {
 	@override String get copied => 'Notes, train and other fields copied to every ride';
 	@override String get lineBoundaries => 'Line changes';
 	@override String get transfers => 'Transfers';
-	@override String hiddenSkipped({required Object n}) => '${n} junctions excluded';
+	@override String hiddenSkipped({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} junction excluded',
+		other: '${n} junctions excluded',
+	);
 	@override String get alightAtCuts => 'Got off at split stations';
 	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Split into ${n}',
 		other: 'Split into ${n}',
 	);
+	@override String get applyNone => 'Split';
 	@override String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Split into ${n} ride',
 		other: 'Split into ${n} rides',
@@ -881,8 +930,33 @@ class _Translations$service$en implements Translations$service$ko {
 	// Translations
 	@override String get kind => 'Service';
 	@override String get none => 'Not running on this date';
-	@override String get save => 'Save ride';
 	@override String get failed => 'Can\'t be logged. Check the date';
+}
+
+// Path: confirmDelete
+class _Translations$confirmDelete$en implements Translations$confirmDelete$ko {
+	_Translations$confirmDelete$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ride => 'Delete ride?';
+	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Delete ${n} ride?',
+		other: 'Delete ${n} rides?',
+	);
+	@override String get journey => 'Delete connected rides?';
+	@override String get trip => 'Delete trip and rides?';
+	@override String get visit => 'Delete visit?';
+	@override String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Also deletes ${n} ride',
+		other: 'Also deletes ${n} rides',
+	);
+	@override String get line => 'Delete rides on this line?';
+	@override String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} of them: only the part on this line, the rest stays',
+		other: '${n} of them: only the part on this line, the rest stays',
+	);
 }
 
 // Path: deleted
@@ -914,6 +988,7 @@ class _Translations$deleted$en implements Translations$deleted$ko {
 		one: 'Deleted ${n} ride',
 		other: 'Deleted ${n} rides',
 	);
+	@override String get restoredOutside => 'Restored as a separate ride';
 }
 
 // Path: complete
@@ -991,6 +1066,8 @@ class _Translations$remaining$en implements Translations$remaining$ko {
 	@override String get near => 'Nearby';
 	@override String get operators => 'By operator';
 	@override String get empty => 'No sections left';
+	@override String get noneRidden => 'No lines ridden';
+	@override String get noneStarted => 'No lines in progress';
 	@override String get nearDenied => 'Location unavailable. Turn it on in Settings';
 	@override String nearNone({required Object km}) => 'No unridden sections within ${km} km';
 	@override String nearAway({required Object km}) => '${km} km away';
@@ -1026,6 +1103,18 @@ class _Translations$news$en implements Translations$news$ko {
 	@override String latest({required Object n}) => 'Latest ${n}';
 }
 
+// Path: transferKind
+class _Translations$transferKind$en implements Translations$transferKind$ko {
+	_Translations$transferKind$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get direct => 'Transfer';
+	@override String get indirect => 'Cross-station transfer';
+	@override String get walk => 'Walk transfer';
+}
+
 // Path: journey
 class _Translations$journey$en implements Translations$journey$ko {
 	_Translations$journey$en._(this._root);
@@ -1038,13 +1127,128 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get from => 'From';
 	@override String get to => 'To';
 	@override String get choose => 'Choose';
-	@override String get save => 'Log';
 	@override String get none => 'No connecting route';
 	@override String get stationHint => 'Station name';
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Saved ${n} ride',
 		other: 'Saved ${n} rides',
 	);
+	@override String get roundTrip => 'Round trip';
+	@override String roundTripKm({required Object km}) => 'Round trip ${km} km';
+	@override String get wayBackOneWay => 'No return on this route · one-way section';
+	@override String wayBackStop({required Object name}) => 'No return on this route · ${name}: one direction only';
+	@override String get wayBackOther => 'No return on this route';
+	@override String savedRoundTrip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Saved round trip · ${n} ride',
+		other: 'Saved round trip · ${n} rides',
+	);
+	@override String get boundaryAlight => 'Transferred';
+	@override String get boundaryThrough => 'Through service';
+	@override String get boundaryPassed => 'Passed';
+	@override String get boundaryLoading => 'Checking';
+	@override String seamThrough({required Object date}) => 'Handed over ${date} · through';
+	@override String get seamThroughUndated => 'Handed over · through';
+	@override String seam({required Object date}) => 'Handed over ${date}';
+	@override String get seamUndated => 'Handed over';
+	@override String get noStopFrom => 'No line stops at origin that day';
+	@override String get noStopTo => 'No line stops at destination that day';
+	@override String suspendedMiss({required Object lines}) => '${lines} suspended that day';
+	@override String detour({required Object lines}) => '${lines} suspended · detour';
+	@override String get stationIdleDay => 'No stop that day';
+	@override String get stationIdlePeriod => 'No stop in that period';
+	@override String get stationIdleNow => 'No stop now';
+	@override String linesMore({required Object n}) => '+${n}';
+	@override String get route => 'Route';
+	@override String get routesTitle => 'Routes';
+	@override String get routesLoading => 'Finding other routes';
+	@override String routeOf({required Object i, required Object n}) => '${i}/${n}';
+	@override String changes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} transfer',
+		other: '${n} transfers',
+	);
+	@override String get changesNone => 'No transfers';
+	@override String throughCount({required Object n}) => '${n} through';
+	@override String get via => 'Via';
+	@override String viaN({required Object n}) => 'Via ${n}';
+	@override String get viaAdd => 'Add via station';
+	@override String get viaRemove => 'Remove via station';
+	@override String get viaChange => 'Transfer here';
+	@override String get viaSame => 'Same as another stop';
+	@override String get viaNone => 'No route via these stations';
+	@override String get boundaryStop => 'Got off';
+	@override String get boundaryVia => 'Via';
+	@override String get boundaryStayed => 'Stayed on the train';
+	@override String get figure => 'Route map';
+	@override String get figureExpand => 'Expand';
+	@override String get figureCollapse => 'Collapse';
+	@override String get done => 'Done';
+	@override String get comboChecking => 'Checking combined route';
+	@override String get comboTitle => 'Combined route';
+	@override String comboAdded({required Object n}) => 'Combined route added · Route ${n}';
+	@override String comboFallback({required Object n}) => 'No combined route · Route ${n} instead';
+	@override String alsoChanged({required Object ranges}) => '${ranges} also changed';
+	@override String span({required Object a, required Object b}) => '${a}–${b}';
+	@override String get listSep => ', ';
+	@override String recordedAs({required Object line}) => 'Recorded as ${line}';
+	@override String get autoService => 'Through route';
+	@override String get pickService => 'Choose service';
+	@override String get changeService => 'Change';
+	@override String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} service',
+		other: '${n} services',
+	);
+	@override String get serviceTitle => 'Services on this section';
+	@override String get serviceNote => 'Display only · Recorded line unchanged';
+	@override String serviceNone({required Object line}) => 'Not set · ${line}';
+	@override String servicePasses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Passes ${n} station here',
+		other: 'Passes ${n} stations here',
+	);
+	@override String serviceAlso({required Object range}) => 'Also covers ${range}';
+	@override String get serviceMaybe => 'Dates uncertain';
+	@override String serviceBundled({required Object range, required Object name}) => '${range} also set to ${name}';
+	@override String get noneHint => 'No route chosen · Tap a route';
+	@override String get noRoute => 'No route chosen';
+	@override String otherRoutes({required Object n}) => 'Other routes ${n}';
+	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Same as 1 · ${n} line',
+		other: 'Same as 1 · ${n} lines',
+	);
+	@override String get linesShow => 'Show lines';
+	@override String get linesHide => 'Hide lines';
+	@override String viaStation({required Object name}) => 'via ${name}';
+	@override String get viaHint => 'Not here? Add a via station';
+	@override String get viaFull => 'Change via stations';
+	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} line',
+		other: '${n} lines',
+	);
+	@override String candidate({required Object n}) => 'Route ${n}';
+	@override String get stopBoard => 'Board';
+	@override String get stopExit => 'Exit';
+	@override String get editTitle => 'Edit connected rides';
+	@override String get editSave => 'Save';
+	@override String get storedRoute => 'Saved route';
+	@override String get storedRestore => 'Back to saved route';
+	@override String get datesDiffer => 'Dates differ · editing sets one date';
+	@override String get serviceCleared => 'Service not running that day · cleared';
+	@override String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride with notes will be deleted · kept in Deleted rides for 30 days',
+		other: '${n} rides with notes will be deleted · kept in Deleted rides for 30 days',
+	);
+	@override String get memoMoved => 'Notes move to a changed ride';
+	@override String get editConfirm => 'Before saving';
+	@override String get editDelete => 'Delete connected rides';
+	@override String get editSaved => 'Connected rides updated';
+	@override String get editStale => 'Rides changed meanwhile · reopen to edit';
+	@override String get overlapHint => 'Needs check · pick a route to tidy up';
+	@override String dateLines({required Object from, required Object to}) => 'Lines changed: ${from} → ${to}';
+	@override String dateLinesNow({required Object lines}) => 'Lines changed: ${lines}';
+	@override String dateTransferLost({required Object stations}) => 'Transfer mark removed: ${stations}';
+	@override String dateTransferForced({required Object stations}) => 'Transfer required: ${stations}';
+	@override String get splitMerged => 'Split rides merge into one per line';
+	@override String get gapNote => 'Gap in the route · pick a route to connect';
+	@override String get pairNote => 'Boarding differs between rides · saving matches them';
 }
 
 // Path: years
@@ -1113,7 +1317,6 @@ class _Translations$trip$en implements Translations$trip$ko {
 		other: '${n} rides',
 	);
 	@override String get delete => 'Delete trip and rides';
-	@override String get deleteHint => 'Also deletes its rides. Undo within 5 seconds';
 	@override String get deleted => 'Trip and rides deleted';
 	@override String get missing => 'Trip not found';
 }
@@ -1256,9 +1459,9 @@ class _Translations$record$status$en implements Translations$record$status$ko {
 
 	// Translations
 	@override String get partial => 'Partially confirmed';
-	@override String get needsInput => 'Needs review';
-	@override String get unknownRef => 'Needs review';
-	@override String get invalid => 'Needs review';
+	@override String get needsInput => 'Needs check';
+	@override String get unknownRef => 'Needs check';
+	@override String get invalid => 'Needs check';
 	@override String get error => 'Couldn\'t calculate';
 }
 
@@ -1434,7 +1637,7 @@ class _Translations$sources$naturalEarth$en implements Translations$sources$natu
 
 	// Translations
 	@override String get name => 'Natural Earth';
-	@override String get use => 'Shape of neighbouring land outside Japan (background)';
+	@override String get use => 'Shape and borders of neighbouring land outside Japan (background)';
 	@override String get terms => 'Public domain. Made with Natural Earth';
 }
 
@@ -1482,7 +1685,7 @@ class _Translations$sources$wikidata$en implements Translations$sources$wikidata
 
 	// Translations
 	@override String get name => 'Wikidata';
-	@override String get use => 'English names, some station coordinates';
+	@override String get use => 'English names, some station and city coordinates, line colours (approx.)';
 	@override String get terms => 'CC0 1.0';
 }
 
@@ -1522,6 +1725,18 @@ class _Translations$sources$others$en implements Translations$sources$others$ko 
 	@override String get terms => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md';
 }
 
+// Path: sources.terrainTiles
+class _Translations$sources$terrainTiles$en implements Translations$sources$terrainTiles$ko {
+	_Translations$sources$terrainTiles$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Terrain Tiles (Mapzen, AWS Open Data)';
+	@override String get use => 'Mountain shading on the terrain map (online)';
+	@override String get terms => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA';
+}
+
 // Path: sources.openFreeMap
 class _Translations$sources$openFreeMap$en implements Translations$sources$openFreeMap$ko {
 	_Translations$sources$openFreeMap$en._(this._root);
@@ -1530,7 +1745,7 @@ class _Translations$sources$openFreeMap$en implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => 'Lakes, rivers, roads, and buildings on the map (online)';
+	@override String get use => 'Lakes, rivers, forests, roads, and buildings on the map (online)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1570,6 +1785,7 @@ extension on TranslationsEn {
 			'app.loadFailed' => 'Couldn\'t load. Reopen the app',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'Non-JR',
+			'common.unnamed' => 'No name',
 			'tabs.map' => 'Map',
 			'tabs.record' => 'Log',
 			'tabs.stats' => 'Stats',
@@ -1590,7 +1806,9 @@ extension on TranslationsEn {
 			'start.errorCode' => ({required Object code}) => 'Code ${code}',
 			'start.rescue' => 'Export ride file',
 			'start.rescueHint' => 'Shares your rides as one file to restore on another device or after reinstalling',
+			'start.rescueOriginalHint' => 'Shares the original ride files as they are',
 			'start.rescued' => 'Ride file exported',
+			'start.rescuedOriginal' => 'Original ride files exported',
 			'start.rescuedRaw' => 'Couldn\'t read it as a backup. Exported the original file',
 			'start.rescueNone' => 'No ride file to export',
 			'start.rescueFailed' => 'Couldn\'t export the ride file',
@@ -1604,7 +1822,9 @@ extension on TranslationsEn {
 			'map.mapStylePlain' => 'Plain',
 			'map.mapStylePlainDesc' => 'Prefecture borders only',
 			'map.mapStyleStandard' => 'Standard',
-			'map.mapStyleStandardDesc' => 'Roads and buildings',
+			'map.mapStyleStandardDesc' => 'Roads, buildings, place names',
+			'map.mapStyleTerrain' => 'Terrain',
+			'map.mapStyleTerrainDesc' => 'Standard plus mountains, forests, rivers',
 			'map.firstRide' => 'Log your first ride',
 			'map.firstRideHint' => 'Pick a line and tap 2 stations',
 			'map.left' => ({required Object km}) => '${km} km to go',
@@ -1614,6 +1834,8 @@ extension on TranslationsEn {
 			'map.yearHint' => 'Only sections ridden by that year',
 			'map.heat' => 'Prefectures',
 			'map.legend' => 'Legend',
+			'map.compass' => 'Compass',
+			'map.about' => 'About this map',
 			'map.legendLines' => 'Lines',
 			'map.legendStations' => 'Stations',
 			'map.legendOther' => 'Other',
@@ -1628,7 +1850,6 @@ extension on TranslationsEn {
 			'map.legendClosedRidden' => 'Closed · ridden',
 			'map.legendClosedUnridden' => 'Closed · not ridden',
 			'map.legendClosedUnknown' => 'Closed · route unknown',
-			'map.legendWalk' => 'Walk transfer',
 			'map.legendHeat' => 'Prefecture ridden share',
 			'map.chip.ridden' => 'Ridden',
 			'map.chip.closed' => 'Closed',
@@ -1641,11 +1862,12 @@ extension on TranslationsEn {
 			'record.add' => 'Add ride',
 			'record.dateUnknown' => 'Date unknown',
 			'record.status.partial' => 'Partially confirmed',
-			'record.status.needsInput' => 'Needs review',
-			'record.status.unknownRef' => 'Needs review',
-			'record.status.invalid' => 'Needs review',
+			'record.status.needsInput' => 'Needs check',
+			'record.status.unknownRef' => 'Needs check',
+			'record.status.invalid' => 'Needs check',
 			'record.status.error' => 'Couldn\'t calculate',
 			'record.deleted' => 'Ride deleted',
+			'record.deletedCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride deleted', other: '${n} rides deleted', ), 
 			'record.undo' => 'Undo',
 			'record.delete' => 'Delete',
 			'record.km' => ({required Object km}) => '${km} km',
@@ -1686,6 +1908,7 @@ extension on TranslationsEn {
 			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
 			'record.roleAlighted' => 'Alighted',
 			'record.rolePassed' => 'Passed',
+			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} connected ride', other: '${n} connected rides', ), 
 			'record.search' => 'Search rides',
 			'record.searchHint' => 'Line or station',
 			'record.searchClose' => 'Close search',
@@ -1719,6 +1942,18 @@ extension on TranslationsEn {
 			'record.stationRides' => ({required Object n}) => 'Rides through this station · ${n}',
 			'record.showRides' => 'View rides',
 			'record.visitDelete' => ({required Object name}) => 'Delete: ${name}',
+			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'via ${n} line', other: 'via ${n} lines', ), 
+			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} legs',
+			'record.journeyCheck' => 'Needs check',
+			'record.journeyEdit' => ({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}',
+			'record.journeyDelete' => ({required Object from, required Object to}) => 'Delete connected rides: ${from}→${to}',
+			'record.journeyDeleted' => ({required Object n}) => '${n} connected rides deleted',
+			'record.journeyGapDeleted' => 'Middle ride deleted · connection broken',
+			'record.journeyPart' => ({required Object i, required Object n}) => '${i} of ${n}',
+			'record.journeyDateSome' => 'some unknown',
+			'record.searchHit' => 'Search match',
+			'record.expand' => 'Expand',
+			'record.collapse' => 'Collapse',
 			'stats.totalRidden' => ({required Object km}) => 'Total distance ridden: ${km} km',
 			'stats.empty' => 'Add a ride to see your completion rate',
 			'stats.current' => 'Current',
@@ -1744,7 +1979,7 @@ extension on TranslationsEn {
 			'stats.visited' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} station visited', other: '${n} stations visited', ), 
 			'stats.decade' => ({required Object year}) => '${year}s',
 			'stats.undecided' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} section undetermined', other: '${n} sections undetermined', ), 
-			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride needs review · ${km} km', other: '${n} rides need review · ${km} km', ), 
+			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Needs check: ${n} ride · ${km} km', other: 'Needs check: ${n} rides · ${km} km', ), 
 			'stats.badges' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} badge', other: '${n} badges', ), 
 			'stats.visitedClosed' => ({required Object n}) => '${n} closed',
 			'stats.spokenRidden' => ({required Object num, required Object den}) => '${num} of ${den} km',
@@ -1765,7 +2000,7 @@ extension on TranslationsEn {
 			'settings.language' => 'Language',
 			'settings.carryover' => 'Carry rides over when operators change',
 			'settings.carryoverHint' => 'When off, sections transferred from JR count as new lines',
-			'settings.showClosedHint' => 'Applies to Map and Record',
+			'settings.showClosedHint' => 'Applies to Map and Log',
 			'search.showOnMap' => 'Show on map',
 			'search.hint' => 'Line or station name',
 			'search.prompt' => 'Search lines and stations',
@@ -1774,15 +2009,18 @@ extension on TranslationsEn {
 			'search.formerly' => ({required Object name}) => 'formerly ${name}',
 			'search.recent' => 'Recent',
 			'search.clearRecent' => 'Clear history',
+			'search.clearRecentConfirm' => 'Clear all',
 			'search.recentCleared' => 'History cleared',
 			'search.removeRecent' => 'Remove from history',
 			'search.recentRemoved' => 'Removed from history',
+			'search.stationIdleNow' => 'No stop now',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lap', other: '${n} laps', ), 
 			'session.lapLess' => 'Remove a lap',
 			'session.lapMore' => 'Add a lap',
 			'session.foldStops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} stop', other: '${n} stops', ), 
 			'session.away' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '+${n} stop', other: '+${n} stops', ), 
 			'session.dateTitle' => 'Ride date',
+			'session.visitDateTitle' => 'Visit date',
 			'session.dateHint' => '2015, 2015-03, 2015-03-14, 198X',
 			'session.dateUnknown' => 'No date',
 			'session.dateUnknownHint' => 'Date unknown: stations from all eras, connections as they last were',
@@ -1909,6 +2147,7 @@ extension on TranslationsEn {
 			'session.spokenNotOpen' => 'Not open yet',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, branch',
 			'session.swapEndpoints' => 'Swap ends',
+			'session.lastTrainDay' => 'Previous day (last train)',
 			'data.osBackupLarge' => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder',
 			'data.title' => 'Backup and restore',
 			'data.folder' => 'Backup folder',
@@ -1919,6 +2158,8 @@ extension on TranslationsEn {
 			'data.never' => 'Never',
 			'data.lastFailed' => 'Last backup failed',
 			'data.backupNow' => 'Back up now',
+			'data.backupDone' => 'Backed up',
+			'data.backupCurrent' => 'Nothing new to back up',
 			'data.restore' => 'Restore',
 			'data.restoreHint' => 'Merges a backup into your rides. For duplicates, the latest edit is kept',
 			'data.noFiles' => 'No backup files',
@@ -1997,9 +2238,6 @@ extension on TranslationsEn {
 			'importing.fresh' => 'New rides',
 			'importing.rows' => ({required Object count}) => '${count}',
 			'importing.distance' => 'Total distance',
-			'importing.existing' => 'Already in your rides',
-			'importing.deleted' => 'Also restore deleted rides',
-			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row with no matching line', other: '${count} rows with no matching line', ), 
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row unreadable', other: '${count} rows unreadable', ), 
 			'importing.brokenHint' => 'Malformed, not imported',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row differs in distance', other: '${count} rows differ in distance', ), 
@@ -2055,6 +2293,8 @@ extension on TranslationsEn {
 			'ticket.noDate' => 'Date unknown',
 			'ticket.allTime' => 'All time',
 			'ticket.close' => 'Close',
+			_ => null,
+		} ?? switch (path) {
 			'sources.title' => 'Data sources',
 			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
@@ -2067,7 +2307,7 @@ extension on TranslationsEn {
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.naturalEarth.name' => 'Natural Earth',
-			'sources.naturalEarth.use' => 'Shape of neighbouring land outside Japan (background)',
+			'sources.naturalEarth.use' => 'Shape and borders of neighbouring land outside Japan (background)',
 			'sources.naturalEarth.terms' => 'Public domain. Made with Natural Earth',
 			'sources.gsi.name' => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)',
 			'sources.gsi.use' => 'Track shapes of current sections, part of the track shapes around Tabata',
@@ -2078,10 +2318,8 @@ extension on TranslationsEn {
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => 'English names, some station coordinates',
+			'sources.wikidata.use' => 'English names, some station and city coordinates, line colours (approx.)',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => 'Namuwiki',
 			'sources.namuwiki.use' => 'Korean title spellings. Article text is not used',
@@ -2092,8 +2330,11 @@ extension on TranslationsEn {
 			'sources.others.name' => 'Other factual sources',
 			'sources.others.use' => 'Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos',
 			'sources.others.terms' => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md',
+			'sources.terrainTiles.name' => 'Terrain Tiles (Mapzen, AWS Open Data)',
+			'sources.terrainTiles.use' => 'Mountain shading on the terrain map (online)',
+			'sources.terrainTiles.terms' => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => 'Lakes, rivers, roads, and buildings on the map (online)',
+			'sources.openFreeMap.use' => 'Lakes, rivers, forests, roads, and buildings on the map (online)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'Track geometry missing from N02',
@@ -2102,8 +2343,8 @@ extension on TranslationsEn {
 			'sources.noto.use' => 'Station name lettering on the map',
 			'sources.noto.terms' => 'SIL OFL 1.1. Full text in Open source licenses',
 			'editRide.saved' => 'Saved',
-			'editRide.transfers' => 'Changed trains here',
-			'editRide.transfersHint' => 'Pick the stations where you changed',
+			'editRide.transfers' => 'Transfer stations',
+			'editRide.transfersHint' => 'Pick the stations where you transferred',
 			'editRide.title' => 'Edit ride',
 			'editRide.missing' => 'Ride not found',
 			'editRide.date' => 'Ride date',
@@ -2135,15 +2376,21 @@ extension on TranslationsEn {
 			'editRide.split' => 'Split ride',
 			'editRide.saveBeforeSplit' => 'Save first',
 			'editRide.serviceRepick' => 'Repick by service',
+			'editRide.journeyHeader' => ({required Object i, required Object n}) => 'Connected ride ${i}/${n}',
+			'editRide.journeyOpen' => 'Edit all',
+			'editRide.journeyLocked' => 'Part of connected rides · change in Edit all',
+			'editRide.journeyInnerEnd' => 'Inner end: change in Edit all',
+			'editRide.journeyDate' => 'Date of all connected rides',
 			'split.title' => 'Split ride',
 			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'split.alightedAdded' => ({required Object n}) => 'Got off +${n}',
 			'split.copied' => 'Notes, train and other fields copied to every ride',
 			'split.lineBoundaries' => 'Line changes',
 			'split.transfers' => 'Transfers',
-			'split.hiddenSkipped' => ({required Object n}) => '${n} junctions excluded',
+			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} junction excluded', other: '${n} junctions excluded', ), 
 			'split.alightAtCuts' => 'Got off at split stations',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n}', other: 'Split into ${n}', ), 
+			'split.applyNone' => 'Split',
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n} ride', other: 'Split into ${n} rides', ), 
 			'split.occurrence' => ({required Object n}) => 'visit ${n}',
 			'split.cutHere' => 'Split here',
@@ -2181,8 +2428,15 @@ extension on TranslationsEn {
 			'lineDetail.missing' => 'Line not found',
 			'service.kind' => 'Service',
 			'service.none' => 'Not running on this date',
-			'service.save' => 'Save ride',
 			'service.failed' => 'Can\'t be logged. Check the date',
+			'confirmDelete.ride' => 'Delete ride?',
+			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
+			'confirmDelete.journey' => 'Delete connected rides?',
+			'confirmDelete.trip' => 'Delete trip and rides?',
+			'confirmDelete.visit' => 'Delete visit?',
+			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Also deletes ${n} ride', other: 'Also deletes ${n} rides', ), 
+			'confirmDelete.line' => 'Delete rides on this line?',
+			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} of them: only the part on this line, the rest stays', other: '${n} of them: only the part on this line, the rest stays', ), 
 			'deleted.fileOldest' => 'Earlier imports',
 			'deleted.title' => 'Deleted rides',
 			'deleted.empty' => 'No deleted rides',
@@ -2196,6 +2450,7 @@ extension on TranslationsEn {
 			'deleted.fileDeleteConfirm' => 'Delete',
 			'deleted.fileDeleteCancel' => 'Cancel',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Deleted ${n} ride', other: 'Deleted ${n} rides', ), 
+			'deleted.restoredOutside' => 'Restored as a separate ride',
 			'complete.credit' => 'Logged with noriori',
 			'complete.share' => 'Share',
 			'complete.close' => 'Close',
@@ -2225,6 +2480,8 @@ extension on TranslationsEn {
 			'remaining.near' => 'Nearby',
 			'remaining.operators' => 'By operator',
 			'remaining.empty' => 'No sections left',
+			'remaining.noneRidden' => 'No lines ridden',
+			'remaining.noneStarted' => 'No lines in progress',
 			'remaining.nearDenied' => 'Location unavailable. Turn it on in Settings',
 			'remaining.nearNone' => ({required Object km}) => 'No unridden sections within ${km} km',
 			'remaining.nearAway' => ({required Object km}) => '${km} km away',
@@ -2246,15 +2503,112 @@ extension on TranslationsEn {
 			'news.recordChanges' => 'Record changes',
 			'news.networkChanges' => 'Network updates',
 			'news.latest' => ({required Object n}) => 'Latest ${n}',
+			'transferKind.direct' => 'Transfer',
+			'transferKind.indirect' => 'Cross-station transfer',
+			'transferKind.walk' => 'Walk transfer',
 			'journey.title' => 'Log several lines at once',
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
 			'journey.to' => 'To',
 			'journey.choose' => 'Choose',
-			'journey.save' => 'Log',
 			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
+			'journey.roundTrip' => 'Round trip',
+			'journey.roundTripKm' => ({required Object km}) => 'Round trip ${km} km',
+			'journey.wayBackOneWay' => 'No return on this route · one-way section',
+			'journey.wayBackStop' => ({required Object name}) => 'No return on this route · ${name}: one direction only',
+			'journey.wayBackOther' => 'No return on this route',
+			'journey.savedRoundTrip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved round trip · ${n} ride', other: 'Saved round trip · ${n} rides', ), 
+			'journey.boundaryAlight' => 'Transferred',
+			'journey.boundaryThrough' => 'Through service',
+			'journey.boundaryPassed' => 'Passed',
+			'journey.boundaryLoading' => 'Checking',
+			'journey.seamThrough' => ({required Object date}) => 'Handed over ${date} · through',
+			'journey.seamThroughUndated' => 'Handed over · through',
+			'journey.seam' => ({required Object date}) => 'Handed over ${date}',
+			'journey.seamUndated' => 'Handed over',
+			'journey.noStopFrom' => 'No line stops at origin that day',
+			'journey.noStopTo' => 'No line stops at destination that day',
+			'journey.suspendedMiss' => ({required Object lines}) => '${lines} suspended that day',
+			'journey.detour' => ({required Object lines}) => '${lines} suspended · detour',
+			'journey.stationIdleDay' => 'No stop that day',
+			'journey.stationIdlePeriod' => 'No stop in that period',
+			'journey.stationIdleNow' => 'No stop now',
+			'journey.linesMore' => ({required Object n}) => '+${n}',
+			'journey.route' => 'Route',
+			'journey.routesTitle' => 'Routes',
+			'journey.routesLoading' => 'Finding other routes',
+			'journey.routeOf' => ({required Object i, required Object n}) => '${i}/${n}',
+			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
+			'journey.changesNone' => 'No transfers',
+			'journey.throughCount' => ({required Object n}) => '${n} through',
+			'journey.via' => 'Via',
+			'journey.viaN' => ({required Object n}) => 'Via ${n}',
+			'journey.viaAdd' => 'Add via station',
+			'journey.viaRemove' => 'Remove via station',
+			'journey.viaChange' => 'Transfer here',
+			'journey.viaSame' => 'Same as another stop',
+			'journey.viaNone' => 'No route via these stations',
+			'journey.boundaryStop' => 'Got off',
+			'journey.boundaryVia' => 'Via',
+			'journey.boundaryStayed' => 'Stayed on the train',
+			'journey.figure' => 'Route map',
+			'journey.figureExpand' => 'Expand',
+			'journey.figureCollapse' => 'Collapse',
+			'journey.done' => 'Done',
+			'journey.comboChecking' => 'Checking combined route',
+			'journey.comboTitle' => 'Combined route',
+			'journey.comboAdded' => ({required Object n}) => 'Combined route added · Route ${n}',
+			'journey.comboFallback' => ({required Object n}) => 'No combined route · Route ${n} instead',
+			'journey.alsoChanged' => ({required Object ranges}) => '${ranges} also changed',
+			'journey.span' => ({required Object a, required Object b}) => '${a}–${b}',
+			'journey.listSep' => ', ',
+			'journey.recordedAs' => ({required Object line}) => 'Recorded as ${line}',
+			'journey.autoService' => 'Through route',
+			'journey.pickService' => 'Choose service',
+			'journey.changeService' => 'Change',
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} service', other: '${n} services', ), 
+			'journey.serviceTitle' => 'Services on this section',
+			'journey.serviceNote' => 'Display only · Recorded line unchanged',
+			'journey.serviceNone' => ({required Object line}) => 'Not set · ${line}',
+			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Passes ${n} station here', other: 'Passes ${n} stations here', ), 
+			'journey.serviceAlso' => ({required Object range}) => 'Also covers ${range}',
+			'journey.serviceMaybe' => 'Dates uncertain',
+			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} also set to ${name}',
+			'journey.noneHint' => 'No route chosen · Tap a route',
+			'journey.noRoute' => 'No route chosen',
+			'journey.otherRoutes' => ({required Object n}) => 'Other routes ${n}',
+			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Same as 1 · ${n} line', other: 'Same as 1 · ${n} lines', ), 
+			'journey.linesShow' => 'Show lines',
+			'journey.linesHide' => 'Hide lines',
+			'journey.viaStation' => ({required Object name}) => 'via ${name}',
+			'journey.viaHint' => 'Not here? Add a via station',
+			'journey.viaFull' => 'Change via stations',
+			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line', other: '${n} lines', ), 
+			'journey.candidate' => ({required Object n}) => 'Route ${n}',
+			'journey.stopBoard' => 'Board',
+			'journey.stopExit' => 'Exit',
+			'journey.editTitle' => 'Edit connected rides',
+			'journey.editSave' => 'Save',
+			'journey.storedRoute' => 'Saved route',
+			'journey.storedRestore' => 'Back to saved route',
+			'journey.datesDiffer' => 'Dates differ · editing sets one date',
+			'journey.serviceCleared' => 'Service not running that day · cleared',
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride with notes will be deleted · kept in Deleted rides for 30 days', other: '${n} rides with notes will be deleted · kept in Deleted rides for 30 days', ), 
+			'journey.memoMoved' => 'Notes move to a changed ride',
+			'journey.editConfirm' => 'Before saving',
+			'journey.editDelete' => 'Delete connected rides',
+			'journey.editSaved' => 'Connected rides updated',
+			'journey.editStale' => 'Rides changed meanwhile · reopen to edit',
+			'journey.overlapHint' => 'Needs check · pick a route to tidy up',
+			'journey.dateLines' => ({required Object from, required Object to}) => 'Lines changed: ${from} → ${to}',
+			'journey.dateLinesNow' => ({required Object lines}) => 'Lines changed: ${lines}',
+			'journey.dateTransferLost' => ({required Object stations}) => 'Transfer mark removed: ${stations}',
+			'journey.dateTransferForced' => ({required Object stations}) => 'Transfer required: ${stations}',
+			'journey.splitMerged' => 'Split rides merge into one per line',
+			'journey.gapNote' => 'Gap in the route · pick a route to connect',
+			'journey.pairNote' => 'Boarding differs between rides · saving matches them',
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',
@@ -2295,7 +2649,6 @@ extension on TranslationsEn {
 			'trip.emptyHint' => 'Long-press rides to group them into a trip',
 			'trip.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'trip.delete' => 'Delete trip and rides',
-			'trip.deleteHint' => 'Also deletes its rides. Undo within 5 seconds',
 			'trip.deleted' => 'Trip and rides deleted',
 			'trip.missing' => 'Trip not found',
 			'mapSheet.beyond' => 'Closed section beyond this station',
@@ -2312,6 +2665,12 @@ extension on TranslationsEn {
 			'mapSheet.closed' => 'Closed line',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} line details',
 			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · Lines at this station',
+			'countryNames.0' => 'Russia',
+			'countryNames.1' => 'South Korea',
+			'countryNames.2' => 'North Korea',
+			'countryNames.3' => 'China',
+			'countryNames.4' => 'Taiwan',
+			'countryNames.5' => 'Philippines',
 			'prefNames.0' => 'Hokkaido',
 			'prefNames.1' => 'Aomori',
 			'prefNames.2' => 'Iwate',

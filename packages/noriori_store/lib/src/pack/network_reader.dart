@@ -9,10 +9,7 @@ import 'pack_meta.dart';
 /// 표와 열은 팩 계약(`pack_contract.g.dart`)대로 있다고 보고 읽는다. 있는지 묻지 않는다: 계약에 어긋난 팩은
 /// 붙인 직후의 계약 검사([checkPackContract])에서 걸러진다.
 final class NetworkReader {
-  const NetworkReader(this._db, {this.periodKm = true});
-
-  /// 기간 km를 읽는가. 빌드의 시뮬레이터(appsim)처럼 지금·노선 시대 km만 쓰려면 끈다
-  final bool periodKm;
+  const NetworkReader(this._db);
 
   final UserDb _db;
 
@@ -49,7 +46,7 @@ final class NetworkReader {
     ''');
     final nodes = await _rows('SELECT id, group_id FROM master.node_public');
     final operators = await _rows('SELECT id, category FROM master.operator ORDER BY rowid');
-    final lines = await _rows('SELECT id, rule_class FROM master.line ORDER BY rowid');
+    final lines = await _rows('SELECT id, type, rule_class FROM master.line ORDER BY rowid');
     final prefs = await _rows('SELECT edge_id, pref, km FROM master.edge_pref');
     // 기간별 노선 소속 (DESIGN §8.3)
     final members = await _rows(
@@ -103,21 +100,20 @@ final class NetworkReader {
     // 営業キロ가 바뀐 구간(지금 km와 다른 행이 있는 칸)의 기간 km 전부 (DESIGN §2.8 C).
     // 기간 순으로 읽는다: 경계가 범위라 두 행이 함께 걸리는 날은 앞 기간의 값이다 (Network._meters)
     final kmPeriods = [
-      if (periodKm)
-        for (final row in await _rows(
-          'SELECT edge_id, line_id, $periodColumns, m FROM master.edge_km_period '
-          'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
-          'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id '
-          'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT coalesce(r.m, k.m)) $byPeriodOrder',
-        ))
-          NetKmPeriod(
-            edgeId: row.read('edge_id'),
-            lineId: _text(row.readNullable('line_id')),
-            period: periodOfRow(row),
-            meters: row.read('m'),
-          ),
+      for (final row in await _rows(
+        'SELECT edge_id, line_id, $periodColumns, m FROM master.edge_km_period '
+        'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
+        'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id '
+        'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT coalesce(r.m, k.m)) $byPeriodOrder',
+      ))
+        NetKmPeriod(
+          edgeId: row.read('edge_id'),
+          lineId: _text(row.readNullable('line_id')),
+          period: periodOfRow(row),
+          meters: row.read('m'),
+        ),
     ];
-    // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다 (PackReader.carryoverStops와 같다)
+    // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다
     final carryoverStops = <String, Map<int, NetPeriod>>{};
     for (final row in await _rows('SELECT route_id, seq, $periodColumns FROM master.route_stop_carryover $byPeriodOrder')) {
       (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = periodOfRow(row);
@@ -222,6 +218,85 @@ final class NetworkReader {
         for (final row in await _rows('SELECT id, n FROM master.station_group'))
           row.read<String>('id'): row.read<int>('n'),
       },
+      // 걸어서 갈아타는 다른 이름 역 쌍과, 그 두 역의 선로가 이어진 기간. 상대 역은 이름이 다를 때만 적혀 있다 (DESIGN §14.1).
+      // route_link에는 환승으로 인정한 쌍만 있어 갈래가 늘 간접환승이다. 노선 화면·지도의 환승 표시와 같은 행이다. walk_pair는 도보환승이고 걷는 시간을 함께 가진다
+      walks: [
+        for (final row in await _rows('''
+          SELECT DISTINCT s.node_id AS a, l.other_node AS b, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi,
+            l.kind != 'transfer' AS track, 'indirect' AS transfer_kind, NULL AS minutes, p.lat AS lat_a, p.lon AS lon_a, q.lat AS lat_b, q.lon AS lon_b
+          FROM master.route_link l JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+            LEFT JOIN master.node_position p ON p.node_id = s.node_id LEFT JOIN master.node_position q ON q.node_id = l.other_node
+          WHERE l.other_node IS NOT NULL AND l.other_node != ''
+          UNION ALL
+          SELECT w.node_a, w.node_b, w.valid_from_lo, w.valid_from_hi, w.valid_to_lo, w.valid_to_hi, 0, 'walk', w.minutes, p.lat, p.lon, q.lat, q.lon
+          FROM master.walk_pair w
+            LEFT JOIN master.node_position p ON p.node_id = w.node_a LEFT JOIN master.node_position q ON q.node_id = w.node_b
+          ORDER BY a, b, track, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+        '''))
+          NetWalk(
+            from: row.read('a'),
+            to: row.read('b'),
+            period: periodOfRow(row),
+            // 좌표가 없는 역(옛 정류장)이 끼면 거리를 모른다
+            meters: switch ([for (final at in const ['lat_a', 'lon_a', 'lat_b', 'lon_b']) row.readNullable<double>(at)]) {
+              [final latA?, final lonA?, final latB?, final lonB?] => (distanceKm(latA, lonA, latB, lonB) * 1000).round(),
+              _ => null,
+            },
+            minutes: row.readNullable('minutes'),
+            track: row.read<int>('track') == 1,
+            kind: TransferKind.parse(row.read('transfer_kind')),
+          ),
+      ],
+      trackLinks: [
+        for (final row in await _rows('''
+          SELECT DISTINCT r.line_id AS line, s.node_id AS node, l.other_line_id AS other_line, l.kind = 'branch' AS fork, 0 AS reverse,
+            l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link l JOIN master.route r ON r.id = l.route_id
+            JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+          WHERE l.kind IN ('continue', 'branch') AND r.line_id != l.other_line_id AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
+          UNION
+          SELECT r.line_id, s.node_id, l.other_line_id, 0, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link_reverse l JOIN master.route r ON r.id = l.route_id
+            JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+        '''))
+          NetTrackLink(
+            line: row.read('line'),
+            node: row.read('node'),
+            otherLine: row.read('other_line'),
+            fork: row.read<int>('fork') == 1,
+            reverse: row.read<int>('reverse') == 1,
+            period: periodOfRow(row),
+          ),
+      ],
+      lineLinks: [
+        for (final row in await _rows('''
+          SELECT DISTINCT l.route_id, s.node_id AS node, l.side, l.next_stop_node AS next_stop, 0 AS reverse, r.line_id = l.other_line_id AS same_line,
+            l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link l JOIN master.route r ON r.id = l.route_id
+            JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+          WHERE (l.kind = 'continue' OR l.kind = 'branch' AND r.line_id = l.other_line_id) AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
+            AND r.line_id IN (SELECT line_id FROM master.route GROUP BY line_id HAVING count(*) > 1)
+          UNION
+          SELECT l.route_id, s.node_id, NULL, l.next_stop_node, 1, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link_reverse l JOIN master.route r ON r.id = l.route_id AND r.line_id = l.other_line_id
+            JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+        '''))
+          NetLineLink(
+            routeId: row.read('route_id'),
+            node: row.read('node'),
+            side: row.readNullable('side'),
+            nextStop: row.readNullable('next_stop'),
+            reverse: row.read<int>('reverse') == 1,
+            sameLine: row.read<int>('same_line') == 1,
+            period: periodOfRow(row),
+          ),
+      ],
+      hubs: {
+        for (final row in await _rows('SELECT DISTINCT node_id, hub_id FROM master.station_platform'))
+          row.read<String>('node_id'): row.read<String>('hub_id'),
+      },
       operators: [
         for (final row in operators)
           NetOperator(id: row.read('id'), category: row.read('category')),
@@ -231,6 +306,7 @@ final class NetworkReader {
         for (final row in lines)
           if (row.readNullable<String>('rule_class') == 'shinkansen') row.read<String>('id'),
       },
+      lineTypes: {for (final row in lines) row.read<String>('id'): row.read<String>('type')},
       oneWays: oneWays,
       stopDirections: stopDirections,
       members: [

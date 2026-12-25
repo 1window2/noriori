@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
@@ -19,6 +21,10 @@ enum Usable {
   /// 경로를 찾을 때 지나갈 수 있다. 애매한 구간도 지난다.
   bool get ridable => this == ok || this == maybe;
 }
+
+/// 다른 역까지 걷는 빠르기. 부동산 광고 규약(不動産の表示に関する公正競争規約 施行規則)의 「道路距離80メートルにつき1分間」, 1분 미만은 올림과 같다.
+/// 거리는 두 역 좌표의 직선거리다. 도는 길과 개찰구·계단은 환승 한 번의 시간에 든다. 도보환승은 이것으로 재지 않고 자료에 적힌 시간을 쓴다.
+const walkMetersPerMinute = 80;
 
 /// 계통 안의 구간 하나. 순번은 역 순번과 다를 수 있어 그래프로 다룬다 (ARCHITECTURE §3.5).
 final class RouteHop {
@@ -70,7 +76,6 @@ final class Network {
       (_routeHops[row.routeId] ??= []).add(RouteHop(row.seq, row.edgeId, edge.from, edge.to));
     }
     for (final stop in data.stops) {
-      (_picks[stop.routeId] ??= []).add(stop);
       (_stops[stop.routeId] ??= []).add(stop);
       (_stopRoutes[stop.node] ??= {}).add(stop.routeId);
       if (stop.isStop && data.publicNodes.contains(stop.node)) _shown.add(stop.node);
@@ -232,6 +237,46 @@ final class Network {
     return null;
   }
 
+  /// [route] 열차가 [day]에 [node]에 서서 승객이 타고 내릴 수 있는가. 표시 역이고, 정차 행이 그날 기간 안이며 정차 공백이 아니어야 한다.
+  /// 날짜를 모르면(null) 정차한 적이 있으면 선다. 범위 날짜는 그 안 어느 날이든 서면 선다.
+  ///
+  /// [direction]은 정차 판정용 계통 순서 방향(`seq_up`·`seq_down`)이다. route_link의 `side`(`up`·`down`) 이름과 다르다 (DESIGN §6.1).
+  /// [direction]과 [departing]을 둘 다 주면 한 방향 정차(`stop_direction`)가 그 방향·그 쪽 승하차를 막는지도 본다.
+  bool stopsOn(String route, String node, DateSpan? day, {bool? departing, String? direction}) {
+    if (!isShown(node)) return false;
+    final stops = this.stops(route).any((stop) =>
+        stop.node == node &&
+        stop.isStop &&
+        (day == null || (stateOfPeriod(day, stop.period).possible && !inStopGap(day, stop))));
+    if (!stops) return false;
+    if (direction == null || departing == null) return true;
+    return !(stopDirectionOf(route, node, day)?.refuses(direction, departing: departing) ?? false);
+  }
+
+  /// [route]에서 [node]의 순번. [day]의 기간이 맞는 행만 본다(같은 노드가 시대마다 순번이 다를 수 있다). 날짜를 모르면 모든 행이다.
+  /// 한 계통에 같은 노드가 둘 이상이면(고리) [near]에 가장 가까운 것이다. 그날 행이 없으면 null이다.
+  int? seqAt(String route, String node, DateSpan? day, {int? near}) {
+    int? best;
+    for (final stop in stops(route)) {
+      if (stop.node != node) continue;
+      if (day != null && !stateOfPeriod(day, stop.period).possible) continue;
+      if (best == null) {
+        best = stop.seq;
+        if (near == null) return best;
+      } else if (near != null && (stop.seq - near).abs() < (best - near).abs()) {
+        best = stop.seq;
+      }
+    }
+    return best;
+  }
+
+  /// [routes] 가운데 하나라도 [node]에 정차 행(`is_stop`)이 있는가. 기간은 보지 않는다(구조 판정, DESIGN §2.8 해석 규칙).
+  bool hasStopRow(Iterable<String> routes, String node) =>
+      routes.any((route) => stops(route).any((stop) => stop.node == node && stop.isStop));
+
+  /// [routes] 가운데 하나라도 [node]의 행(정차하지 않는 행 포함)이 있는가.
+  bool hasRow(Iterable<String> routes, String node) => routes.any((route) => stops(route).any((stop) => stop.node == node));
+
   final NetworkData data;
 
   /// 기준일. 팩이 정한다 (DESIGN §4.6).
@@ -340,7 +385,6 @@ final class Network {
   late final Set<String> _nodes = {for (final edge in edges.values) ...[edge.from, edge.to]};
   final Map<String, List<String>> _lineRoutes = {};
   final Map<String, List<RouteHop>> _routeHops = {};
-  final Map<String, List<NetStop>> _picks = {};
   final Map<String, List<NetStop>> _stops = {};
   final Map<String, Set<String>> _stopRoutes = {};
   final Set<String> _shown = {};
@@ -351,7 +395,29 @@ final class Network {
 
   List<RouteHop> hops(String routeId) => _routeHops[routeId] ?? const [];
   List<NetStop> stops(String routeId) => _stops[routeId] ?? const [];
-  List<NetStop> picks(String routeId) => _picks[routeId] ?? const [];
+
+  late final Map<(String, String), List<NetLineLink>> _lineLinks = () {
+    final out = <(String, String), List<NetLineLink>>{};
+    for (final link in data.lineLinks) {
+      (out[(link.routeId, link.node)] ??= []).add(link);
+    }
+    return out;
+  }();
+
+  /// [routeId]의 [node]에 적힌 연결([NetLineLink]).
+  List<NetLineLink> lineLinksAt(String routeId, String node) => _lineLinks[(routeId, node)] ?? const [];
+
+  late final Map<String, List<NetTrackLink>> _trackLinks = () {
+    final out = <String, List<NetTrackLink>>{};
+    for (final link in data.trackLinks) {
+      (out[link.node] ??= []).add(link);
+    }
+    return out;
+  }();
+
+  /// [node]에서 두 노선의 선로가 이어지는 행([NetTrackLink]).
+  List<NetTrackLink> trackLinksAt(String node) => _trackLinks[node] ?? const [];
+
   List<String> routesOfLine(String lineId) => _lineRoutes[lineId] ?? const [];
 
   /// 노선의 계통을 본선부터 늘어놓는다. 노선도와 가로 띠가 이 순서로 잇는다.
@@ -388,19 +454,27 @@ final class Network {
   /// 그 역에 서는 계통 전체. 묶음의 다른 node에 서는 계통도 같은 역이다 (DESIGN §2.8 B).
   /// 순서는 노선 표를 따른다. ID는 이름이라 순서에 뜻이 없다.
   List<String> routesAtStation(String node) {
-    final group = data.nodeGroups[node];
-    final rank = _lineRank;
-    final routes = {
-      ...routesAt(node),
-      if (group != null)
-        for (final other in _groupNodes[group]!) ...routesAt(other),
-    }.toList();
-    return routes
+    final found = {for (final other in stationNodes(node)) ...routesAt(other)}.toList();
+    return found
       ..sort((a, b) {
-        final line = rank[this.routes[a]!.lineId]!.compareTo(rank[this.routes[b]!.lineId]!);
+        final line = lineRankOf(routes[a]!.lineId).compareTo(lineRankOf(routes[b]!.lineId));
         return line != 0 ? line : a.compareTo(b);
       });
   }
+
+  /// 노선 표 순서의 자리. 표에 없는 노선은 맨 뒤다.
+  int lineRankOf(String lineId) => _lineRank[lineId] ?? _lineRank.length;
+
+  /// 칸을 지나는 계통들(팩 차례).
+  List<String> routesOfEdge(String edge) => _edgeRoutes[edge] ?? const [];
+  late final Map<String, List<String>> _edgeRoutes = () {
+    final out = <String, List<String>>{};
+    for (final row in data.routeEdges) {
+      final list = out[row.edgeId] ??= [];
+      if (!list.contains(row.routeId)) list.add(row.routeId);
+    }
+    return out;
+  }();
 
   late final Map<String, int> _lineRank = {
     for (final (index, line) in data.lineOrder.indexed) line: index,
@@ -414,11 +488,65 @@ final class Network {
     return nodes;
   }();
 
+  /// 그 역의 묶음 ID. 묶음이 없는 역은 자기 ID다.
+  String groupOf(String node) => data.nodeGroups[node] ?? node;
+
   /// 같은 역인가. 묶음이 있으면 묶음으로 본다 (DESIGN §2.8 B).
   bool sameStation(String a, String b) {
     final groups = data.nodeGroups;
     return a == b || (groups[a] != null && groups[a] == groups[b]);
   }
+
+  /// 역 묶음이 다른 두 노드를 걸어서 갈아탈 수 있는가. 자료의 환승 쌍([NetworkData.walks])만 보고 거리로 지어내지 않는다.
+  /// [day]가 null이면 어느 날이든 그 쌍이 있었으면 참이다. 그날 두 역을 잇는 선로가 있으면(1990년 鵜沼–新鵜沼) 걷지 않고 그 선로를 탄다.
+  bool walkable(String a, String b, DateSpan? day) {
+    final rows = _walks[a]?[b];
+    if (rows == null) return false;
+    if (day == null) return true;
+    return rows.any((row) => !row.track && stateOfPeriod(day, row.period).possible) &&
+        !rows.any((row) => row.track && stateOfPeriod(day, row.period) == PeriodState.yes);
+  }
+
+  /// [a]에서 내려 [b]에서 다시 타는 환승의 갈래. 앱의 모든 화면이 이 답만 쓴다 (DESIGN §6.1 「환승의 세 갈래」).
+  ///
+  /// 같은 역이거나 지도가 한 환승역으로 그리는 두 역(大阪梅田 阪急–阪神)은 환승이고, 나머지는 그날 쌍의 갈래다. 그날 두 갈래가 다 있으면 간접환승이다.
+  /// 그날 쌍이 없으면 다른 날의 갈래를 쓴다(저장된 기록은 기간을 보지 않는다). 쌍이 아예 없으면 환승이 아니므로 null이다(가운데 기록을
+  /// 지운 여정의 두 끝, 선로만 이어졌던 두 역).
+  TransferKind? transferKind(String a, String b, DateSpan? day) {
+    if (sameStation(a, b)) return TransferKind.direct;
+    if (data.hubs[a] case final hub? when hub == data.hubs[b]) return TransferKind.direct;
+    final rows = [...?_walks[a]?[b]?.where((row) => !row.track)];
+    if (rows.isEmpty) return null;
+    final open = day == null ? rows : [for (final row in rows) if (stateOfPeriod(day, row.period).possible) row];
+    return (open.isEmpty ? rows : open).any((row) => row.kind == TransferKind.indirect) ? TransferKind.indirect : TransferKind.walk;
+  }
+
+  /// 걷는 쌍([walkable])의 걷는 시간(분). 걷는 쌍이 아니면 null이다. 자료에 적힌 시간(도보환승)이 있으면 그 값이고, 없으면 거리에서 잰다.
+  /// 거리를 모르는 쌍은 0이라 환승 한 번만 센다.
+  int? walkMinutes(String a, String b) => switch (_walks[a]?[b]) {
+        null => null,
+        final rows => rows.map((row) => row.minutes).nonNulls.firstOrNull ?? ((rows.first.meters ?? 0) / walkMetersPerMinute).ceil(),
+      };
+
+  /// [node]에서 그날 걸어서 갈아탈 수 있는 다른 역 묶음의 노드. ID 차례다.
+  List<String> walksFrom(String node, DateSpan? day) => [
+        for (final other in _walks[node]?.keys ?? const <String>[])
+          if (walkable(node, other, day)) other,
+      ];
+
+  /// 노드 → 상대 노드 → 행. 걷는 쌍만 열쇠에 있다. 한쪽 노선에만 적힌 쌍도 두 방향으로 읽는다.
+  late final Map<String, Map<String, List<NetWalk>>> _walks = () {
+    final out = <String, Map<String, List<NetWalk>>>{};
+    for (final walk in data.walks) {
+      if (sameStation(walk.from, walk.to)) continue;
+      ((out[walk.from] ??= SplayTreeMap())[walk.to] ??= []).add(walk);
+      ((out[walk.to] ??= SplayTreeMap())[walk.from] ??= []).add(walk);
+    }
+    for (final far in out.values) {
+      far.removeWhere((_, rows) => rows.every((row) => row.track));
+    }
+    return out;
+  }();
 
   /// 그 역의 모든 node. 묶음이 없으면 자기 하나다 (DESIGN §2.8 B). 역 기준 기록 목록이 쓴다.
   Set<String> stationNodes(String node) {
@@ -434,9 +562,9 @@ final class Network {
   bool kmEstimatedOn(String? lineId, String? node, {DateSpan? date}) {
     if (lineId == null || node == null || !_estimated.contains('$lineId|$node')) return false;
     return date == null ||
-        !routes.values.where((r) => r.lineId == lineId).any((r) {
-          final at = stops(r.id).indexWhere((stop) => stop.node == node);
-          return at >= 0 && datedStops(r.id, date).contains(at);
+        !routesOfLine(lineId).any((route) {
+          final at = stops(route).indexWhere((stop) => stop.node == node);
+          return at >= 0 && datedStops(route, date).contains(at);
         });
   }
 
@@ -564,7 +692,7 @@ final class Network {
 
   /// 이 노선에서 [edges]가 끝난 기간: 칸의 수명과 이 노선 소속 가운데 가장 늦은 끝. [until]을 주면 그날까지 끝난 것만 본다.
   /// 수명은 운휴 행까지다. 운휴인 채 폐지된 칸은 폐지 신고일이 끝이다(高千穂線 ~2007·~2008, 운휴 시작 2005가 아님).
-  /// 구간의 폐지 해는 역의 폐역 해로 짐작하지 않는다 (재설계 R11)
+  /// 구간의 폐지 해는 역의 폐역 해로 짐작하지 않는다 (DESIGN §8.0.1)
   NetPeriod? sectionEnd(Iterable<String> edges, String lineId, {DateSpan? until}) {
     NetPeriod? hit;
     for (final edge in edges) {
@@ -701,6 +829,57 @@ final class Network {
       _ => Usable.ok,
     };
   }
+
+  /// 생성 흐름(한 번에 기록 길찾기·역 고르기) 전용. [routeId]의 노선 **자신이** [day]에 [edge]를 가지는가.
+  /// 같은 사슬의 다른 노선 행은 보지 않는다(해석의 [edgeUsable]과 다름, DESIGN §6.1).
+  /// 날짜를 모르면(null) 그 노선이 그 칸을 가진 적이 있으면 탄다.
+  /// [passSuspended]면 칸 수명의 운휴·비시즌도 지날 수 있다(폐지·개업 전만 막음).
+  Usable edgeOwned(String routeId, String edge, DateSpan? day, {bool passSuspended = false}) {
+    final own = attrsOf(edge, routes[routeId]!.lineId);
+    if (day == null) return own.isEmpty ? Usable.no : Usable.ok;
+    var state = PeriodState.unknown;
+    for (final attr in own) {
+      final at = stateOfPeriod(day, attr.period);
+      if (at == PeriodState.yes) {
+        state = at;
+        break;
+      }
+      if (at == PeriodState.maybe) state = at;
+    }
+    if (!state.possible) return Usable.no;
+    var life = lifeOn(edge, day);
+    if (passSuspended && const {LifeState.suspended, LifeState.offSeason, LifeState.maybeSuspended}.contains(life)) {
+      life = LifeState.open;
+    }
+    return switch (life) {
+      LifeState.suspended => Usable.suspended,
+      LifeState.offSeason => Usable.offSeason,
+      LifeState.maybeSuspended => Usable.maybe,
+      LifeState.before || LifeState.closed => Usable.no,
+      LifeState.maybeOpen => Usable.maybe,
+      _ when state == PeriodState.maybe => Usable.maybe,
+      _ => Usable.ok,
+    };
+  }
+
+  /// 그날 그 칸의 주인 노선. 범위 날짜면 범위 내내 확실한(yes) 행의 노선이고, 없으면 null이다.
+  /// [lineId]를 주면 그 노선의 사슬 행만 본다(같은 칸을 따로 가진 다른 노선은 보지 않음).
+  String? ownerOn(String edge, DateSpan day, {String? lineId}) => ownerRowOn(edge, day, lineId: lineId)?.lineId;
+
+  /// [ownerOn]의 행.
+  NetAttr? ownerRowOn(String edge, DateSpan day, {String? lineId}) {
+    final lineages = lineId == null ? null : {for (final attr in attrsOf(edge, lineId)) attr.lineageId};
+    for (final attr in attrsOfEdge(edge)) {
+      if (lineages != null && !lineages.contains(attr.lineageId)) continue;
+      if (stateOfPeriod(day, attr.period) == PeriodState.yes) return attr;
+    }
+    return null;
+  }
+
+  /// [route]가 그날 [node]를 지나기만 한다: 그날 기간이 가능한 정차 행(`is_stop`)이 하나도 없다.
+  /// 날짜를 모르면 정차 행이 아예 없을 때다. 분기점·옛 선형 이음처럼 앉은 채 지나는 자리다 (DESIGN §6.1).
+  bool passesOn(String route, String node, DateSpan? day) => !stops(route).any(
+      (stop) => stop.node == node && stop.isStop && (day == null || stateOfPeriod(day, stop.period).possible));
 
   /// 구간 수명에서 나온 날짜들. 이설의 선택지를 만들 때 쓴다.
   Iterable<String> lifeDates(String routeId) sync* {

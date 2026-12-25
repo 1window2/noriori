@@ -4,6 +4,7 @@ import '../date/period.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
+import 'leg_line.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -67,7 +68,7 @@ final class RideInterpreter implements RecordInterpreter {
     final legs = <LegDerived>[];
     final edges = <EdgeHit>[];
     final nodes = <String, NodeRole>{};
-    // 갈아탄 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
+    // 환승한 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
     final transfers = {for (final node in ride.transferNodes) _id(node)};
     // 탑승 거리는 유효 날짜 범위의 끝 날 km다. 날짜 모름이면 지금 km다 (DESIGN §2.8 C)
     final kmDay = dated == null ? null : DateSpan.parse(hi);
@@ -79,11 +80,19 @@ final class RideInterpreter implements RecordInterpreter {
       }
       for (final leg in expansion.legs) {
         final seq = legs.length;
+        final shown = shownLineOf(
+          network,
+          leg.lineId,
+          leg.routeId,
+          {for (final edge in leg.edges) ...[network.edges[edge]!.from, network.edges[edge]!.to]},
+          dated,
+        );
         legs.add(LegDerived(
           seq: seq,
           lineId: LineId(leg.lineId),
           routeId: RouteId(leg.routeId),
           km10: km10(network.metersOf(leg.edges, lineId: leg.lineId, date: kmDay)),
+          shownLineId: shown == leg.lineId ? null : LineId(shown),
         ));
         for (final edge in leg.edges) {
           edges.add(EdgeHit(
@@ -95,13 +104,14 @@ final class RideInterpreter implements RecordInterpreter {
         }
       }
       final path = expansion.nodes;
+      final route = _id(ride.legs[index].routeId);
       for (final (at, node) in path.indexed) {
         final first = index == 0 && at == 0;
         final last = index == expansions.length - 1 && at == path.length - 1;
-        // leg 경계는 갈아탄 곳이 아니다. 같은 열차로 지나간 역은 `transfer_nodes`에 없다
-        final alighted = (first && ride.fromAlighted) ||
-            (last && ride.toAlighted) ||
-            transfers.contains(node);
+        // leg 경계는 갈아탄 곳이 아니다. 같은 열차로 지나간 역은 `transfer_nodes`에 없다.
+        // 그 노선 계통이 구조상 서지 않는 노드(분기점·신호장)는 깃발이 켜져 있어도 내림이 아니다 (DESIGN §2.8 해석 규칙)
+        final alighted = ((first && ride.fromAlighted) || (last && ride.toAlighted) || transfers.contains(node)) &&
+            _endOk(expansion, route, node);
         if (alighted) {
           nodes[node] = NodeRole.alighted;
         } else {
@@ -123,6 +133,31 @@ final class RideInterpreter implements RecordInterpreter {
           NodeHit(node: NodeId(key), role: value),
       ],
     );
+  }
+
+  /// 기록의 두 끝이 그 노선 계통에서 설 수 있는 노드인가 (DESIGN §2.8 해석 규칙). 날짜와 무관한 구조 판정이다.
+  /// 거짓인 끝은 승하차 깃발이 켜져 있어도 통과로 해석한다. 기록 수정의 승하차 스위치와 「양 끝 승하차로」가 쓴다.
+  ({bool from, bool to}) endStops(Ride ride) {
+    if (ride.legs.isEmpty) return (from: true, to: true);
+    final expansions = this.expansions(ride);
+    final first = ride.legs.first;
+    final last = ride.legs.last;
+    return (
+      from: _endOk(expansions.first, _id(first.routeId), _id(first.fromNode), fallbackLine: first.lineId),
+      to: _endOk(expansions.last, _id(last.routeId), _id(last.toNode), fallbackLine: last.lineId),
+    );
+  }
+
+  /// [node]가 그 구간의 노선 계통 어딘가에서 서는 노드인가. 그 계통들에 [node]의 행이 하나도 없으면(판단할 근거가 없음) 참이다.
+  ///
+  /// 노선 ID는 저장된 값이 아니라 펼친 결과(이관 반영)의 노선을 이 판의 ID로 옮겨 읽은 값이다 (DESIGN §2.8 해석 규칙).
+  /// 펼치지 못한 구간만 저장된 노선 ID를 옮겨 읽는다. 계통 찾기는 `_endStops`와 같다(그 노선의 모든 계통 + 구간의 계통).
+  bool _endOk(Expansion expansion, String route, String node, {String? fallbackLine}) {
+    final lines = expansion.legs.isNotEmpty
+        ? {for (final leg in expansion.legs) _id(leg.lineId)}
+        : {if (fallbackLine != null) _id(fallbackLine)};
+    final routes = {for (final line in lines) ...network.routesOfLine(line), route};
+    return network.hasStopRow(routes, node) || !network.hasRow(routes, node);
   }
 
   /// 입력한 날에 그 구간을 탈 수 없는가 (DESIGN §2.8 J, ARCHITECTURE §3.4).

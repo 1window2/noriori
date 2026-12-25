@@ -37,6 +37,10 @@ final class BackupContents {
 
   int get rowCount => trips.length + rides.length + visits.length + changeNotes.length;
 
+  /// 살아 있는 탑승 기록 수. 복원 목록이 「기록 n건」으로 보여 준다. 삭제한 기록과 여정·방문은 세지 않는다.
+  /// 머리말에는 건수가 없어 옛 파일도 내용에서 센다
+  int get rideCount => rides.where((ride) => !ride.isDeleted).length;
+
   /// 같은 원본인가. 행 순서는 보지 않는다. 바뀐 것이 없으면 자동 백업을 쓰지 않는 근거다.
   bool sameAs(BackupContents other) => _canonical == other._canonical;
 
@@ -57,7 +61,38 @@ final class BackupContents {
 typedef BackupStep = Map<String, Object?> Function(Map<String, Object?> tables);
 
 /// 스키마를 올릴 때 마이그레이션과 함께 추가한다. 나간 파일은 고칠 수 없다.
-const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone};
+const Map<int, BackupStep> backupSteps = {
+  1: _withoutPhoto,
+  2: _withVisitTone,
+  3: _withJourney,
+  4: _withShownLineCache,
+  5: _withShownService,
+};
+
+/// 5 → 6. 기록 구간에 표시용 운행 계통 칸(`shown_service_id`)이 생겼다. 옛 파일의 구간마다 null(고르지 않음)을 넣는다.
+Map<String, Object?> _withShownService(Map<String, Object?> tables) {
+  final rides = tables['ride'];
+  if (rides is! List<Object?>) return tables;
+  return {
+    ...tables,
+    'ride': [
+      for (final ride in rides)
+        if (ride is Map<String, Object?> && ride['legs'] is List<Object?>)
+          {
+            ...ride,
+            'legs': [
+              for (final leg in ride['legs']! as List<Object?>)
+                if (leg is Map<String, Object?>) {...leg, 'shown_service_id': null} else leg,
+            ],
+          }
+        else
+          ride,
+    ],
+  };
+}
+
+/// 4 → 5. 해석 캐시에 화면 노선 칸이 생겼다. 백업에는 캐시가 없어 파일의 꼴은 그대로다.
+Map<String, Object?> _withShownLineCache(Map<String, Object?> tables) => tables;
 
 /// 1 → 2. 쓰지 않던 `photo` 표를 뺀다. 외래 키는 파일의 꼴을 바꾸지 않는다: 구간은 기록 안에 들어 있고,
 /// 없는 여정을 가리키는 기록은 저장이 지금 DB를 보고 묶음을 푼다(파일만 보고는 알 수 없다).
@@ -66,6 +101,20 @@ Map<String, Object?> _withoutPhoto(Map<String, Object?> tables) => {...tables}..
 /// 2 → 3. 방문에 `tone`(갈래) 칸이 생겼다. 옛 파일의 방문에는 이 칸이 없고, 읽을 때 null(역 전체 방문)이다.
 /// 표의 꼴은 그대로라 바꿀 것이 없다.
 Map<String, Object?> _withVisitTone(Map<String, Object?> tables) => tables;
+
+/// 3 → 4. 기록에 한 번에 기록 묶음 칸 2개(`journey_id`·`journey_seq`)가 생겼다. 옛 파일의 기록마다 null을 넣는다.
+/// 묶음은 병합 뒤 옛 기록 채움이 다시 찾는다 (`planJourneyFill`).
+Map<String, Object?> _withJourney(Map<String, Object?> tables) {
+  final rides = tables['ride'];
+  if (rides is! List<Object?>) return tables;
+  return {
+    ...tables,
+    'ride': [
+      for (final ride in rides)
+        if (ride is Map<String, Object?>) {...ride, 'journey_id': null, 'journey_seq': null} else ride,
+    ],
+  };
+}
 
 /// 백업 파일 하나. 형식은 첫 공개 뒤에 고칠 수 없으므로 열 이름을 DB 열과 같게 둔다.
 final class BackupFile {
@@ -261,6 +310,7 @@ Map<String, Object?> _legToJson(RideLeg leg) => {
       'line_label': leg.lineLabel,
       'from_label': leg.fromLabel,
       'to_label': leg.toLabel,
+      'shown_service_id': leg.shownServiceId,
     };
 
 RideLeg _legFromJson(Map<String, Object?> json) => RideLeg(
@@ -275,6 +325,7 @@ RideLeg _legFromJson(Map<String, Object?> json) => RideLeg(
       lineLabel: json['line_label']! as String,
       fromLabel: json['from_label']! as String,
       toLabel: json['to_label']! as String,
+      shownServiceId: json['shown_service_id'] as String?,
     );
 
 Map<String, Object?> _rideToJson(Ride ride) => {
@@ -292,6 +343,8 @@ Map<String, Object?> _rideToJson(Ride ride) => {
       'dataset_version': ride.datasetVersion,
       'import_source': ride.importSource,
       'import_raw': ride.importRaw,
+      'journey_id': ride.journeyId,
+      'journey_seq': ride.journeySeq,
       'legs': ride.legs.map(_legToJson).toList(),
     };
 
@@ -317,6 +370,8 @@ Ride _rideFromJson(Map<String, Object?> json) => Ride(
       datasetVersion: json['dataset_version']! as String,
       importSource: json['import_source'] as String?,
       importRaw: json['import_raw'] as String?,
+      journeyId: _map(json['journey_id'], RideId.new),
+      journeySeq: json['journey_seq'] as int?,
       legs: _legs(json),
     );
 

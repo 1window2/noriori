@@ -101,9 +101,9 @@ final class _PackRecentSource implements RecentSearchSource {
   Future<Map<RecentSearchKey, SearchRow>> resolve(List<RecentSearchKey> keys) async {
     final hits = await _sources.reader.searchHitsFor([for (final key in keys) (key.kind, key.id)]);
     final rows = await searchRowsFor(_sources, hits);
+    final keyed = [for (final row in rows) (RecentSearchKey.of(row), row)];
     final found = <RecentSearchKey, SearchRow>{};
     for (final key in keys) {
-      final keyed = [for (final row in rows) (RecentSearchKey.of(row), row)];
       final exact = keyed.where((item) => item.$1 == key).firstOrNull;
       final near = exact ?? keyed.where((item) => item.$1 != null && item.$1!.sameLine(key)).firstOrNull;
       if (near != null) found[key] = near.$2;
@@ -160,8 +160,9 @@ final class RecentSearchController extends Notifier<List<RecentSearch>> {
     }
   }
 
-  /// 찾기 결과를 열었다. 맨 위로 올리고 10개까지 남긴다
-  Future<void> record(SearchRow row) async {
+  /// 찾기 결과를 열었다. 맨 위로 올리고 10개까지 남긴다. 구간 애칭으로 찾은 노선은 평소의 노선 줄로 남는다
+  Future<void> record(SearchRow opened) async {
+    final row = opened.plain;
     final source = _source;
     final key = RecentSearchKey.of(row);
     if (source == null || key == null) return;

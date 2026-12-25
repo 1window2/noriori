@@ -10,7 +10,7 @@ final class VisitsData {
   final int total;
   final int closed;
 
-  /// 승하차로 밟은 역. 나머지([visitedOnly])는 역 방문으로만 들른 역이고 둘의 합이 [total]이다 (14회차).
+  /// 승하차로 밟은 역. 나머지([visitedOnly])는 역 방문으로만 들른 역이고 둘의 합이 [total]이다.
   final int boarded;
 
   int get visitedOnly => total - boarded;
@@ -21,7 +21,7 @@ final class VisitsData {
   int get unknown => total - byPref.fold(0, (sum, row) => sum + row.$2);
 }
 
-/// 가 본 역 가운데 승하차로 밟은 역 묶음 수. 역 방문으로만 들른 역은 나머지([VisitsData.visitedOnly])라 둘은 겹치지 않는다 (14회차).
+/// 가 본 역 가운데 승하차로 밟은 역 묶음 수. 역 방문으로만 들른 역은 나머지([VisitsData.visitedOnly])라 둘은 겹치지 않는다.
 int boardedCount(NetworkData data, Iterable<String> alighted, Set<int> stepped) => {
       for (final node in alighted) ?data.groupNumbers[data.nodeGroups[node]],
     }.intersection(stepped).length;

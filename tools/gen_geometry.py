@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-# 선로 원천에서 edge별 선형을 찾는다. N02 최신판부터 옛 판 순서로, 없으면 OSM에서 찾는다
+# 선로 원천에서 edge별 선형을 찾는다. N02 최신판부터 옛 판 순서로, 없으면 OSM, 폐선은 N05에서 찾고, 지리원 RailCL과 대응이 맞은 칸은 그 선으로 바꾼다
+# 시드를 통째로 다시 만들 때만 돈다. 아래에서 보는 옛 보정 층(source_patch)은 동결 때 data/source에 흡수돼 이제 비어 있다
 # OSM 유래 선형은 geometry/osm.yaml에만 쓴다. ODbL이라 master.sqlite, rail.pmtiles와 섞지 않는다
 # 역 좌표가 보간값인 노드는 선로 위 km 비율 지점으로 옮긴다. OSM 경로로는 옮기지 않는다
 import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob,bisect
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-seed_guard('gen_geometry.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 Z=os.path.join(IMP,'n02')
 
 def read_shp(z,shp,dbf,enc):
@@ -75,8 +75,8 @@ LICENSE='''# 선형의 이용 조건
 |---|---|---|
 | `n02.yaml` | 国土数値情報 鉄道データ (N02) 2020·2024판 | CC BY 4.0 |
 | `n02_legacy.yaml` | 国土数値情報 鉄道データ (N02) 2005·2008·2015판 | 国土数値情報 이용 조건 (商用可). CC BY 4.0 아님 |
-| `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02와 OSM에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
-| `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집. 전국 현행 구간 가운데 대응이 맞은 것 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
+| `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02·OSM·RailCL에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
+| `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집(2026-12-21 보충 타일 449장 추가). 전국 현행 구간 가운데 대응이 맞은 것과, 선로가 지금도 남아 RailCL에 그려진 폐선 구간 가운데 대응이 맞은 것 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
 | `osm.yaml` | OpenStreetMap | Open Database License (ODbL) 1.0 |
 | `gsi_experimental.yaml` | 国土地理院 ベクトルタイル 鉄道中心線 (experimental_railcl, 2026-11 수집)에서 손으로 뽑은 행(출처 `gsi`) | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환, 출처 표시) |
 | `hand.yaml` | 사람이 지도·사진·문헌으로 확인해 그린 선형(출처 `hand`). 행마다 근거는 `data/source/provenance/hand_rows.json` | 사실 정보로 CC BY-SA 4.0. 판독에 쓴 자료의 조건은 그 근거 글 |
@@ -631,8 +631,11 @@ def onpath(o,p,cum):
         dd=111.0*math.hypot(ax+t*ex,ay+t*ey)
         if dd<best[0]:best=(dd,cum[i_]+t*(cum[i_+1]-cum[i_]))
     return best
+# tools/dev/n05_closed.py와 geo_qa.py가 이 파일의 앞부분(찾기 함수)을 그대로 실행해 쓴다. 자르는 표식은 아래 「rows={};…」 줄과 「# 1. 믿을 수 없는」 줄이고,
+# 두 도구는 data/source를 쓰지 않으므로 동결 확인은 그 뒤에 둔다
 rows={};meta={};st=collections.Counter()
 # 1. 믿을 수 없는 노드가 낀 구간은 양쪽의 믿을 수 있는 노드 사이를 한 번에 찾아 km 비율로 자른다
+seed_guard('gen_geometry.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 done_chain=set();CHAINFAIL=[]
 # 역 이전 옛 자리가 두 노선에 걸치면(調布·古市·小倉) 노선마다 따로 자른다(8회차 2026-12-02)
 _MVO={mv['old'] for mv in MOVED}
@@ -1128,7 +1131,7 @@ for eid in sorted(GSI_PATCH):
 # 보정 행 선형은 컴파일이 그대로 얹으므로 옮기지 않고 그 끝을 모을 자리로 삼는다. OSM·N05 보정 행은 쓰지 않는다(ODbL·계열 분리).
 # 土合(上越線 상하행선이 따로 놓인 구간)·アプトいちしろ(アプト式 구간 시작)도 노선 하나를 선 하나로 그리는 지도라 칸 끝(역)에서 잇는다. 두 칸이 서로 다른 선로를 따라가 끝이 벌어진 것이다
 import lib as _lib
-_PE={e_['id']:e_ for e_ in load('edges',gen=True)}
+_PE={e_['id']:e_ for e_ in load('edges')}
 _ANC={}
 for x_ in _lib._rows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
     e_=x_.get('edge')

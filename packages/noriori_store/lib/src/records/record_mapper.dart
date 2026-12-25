@@ -19,6 +19,7 @@ RideLeg legFromRow(RideLegRow row) => RideLeg(
       lineLabel: row.lineLabel,
       fromLabel: row.fromLabel,
       toLabel: row.toLabel,
+      shownServiceId: row.shownServiceId,
     );
 
 Ride rideFromRow(RideRow row, List<RideLegRow> legs) => Ride(
@@ -44,6 +45,8 @@ Ride rideFromRow(RideRow row, List<RideLegRow> legs) => Ride(
       toAlighted: row.toAlighted,
       importSource: row.importSource,
       importRaw: row.importRaw,
+      journeyId: row.journeyId == null ? null : RideId(row.journeyId!),
+      journeySeq: row.journeySeq,
     );
 
 RideTableCompanion rideToRow(Ride ride) => RideTableCompanion.insert(
@@ -65,6 +68,8 @@ RideTableCompanion rideToRow(Ride ride) => RideTableCompanion.insert(
       datasetVersion: ride.datasetVersion,
       importSource: Value(ride.importSource),
       importRaw: Value(ride.importRaw),
+      journeyId: Value(ride.journeyId),
+      journeySeq: Value(ride.journeySeq),
     );
 
 RideLegTableCompanion legToRow(RideId ride, RideLeg leg) => RideLegTableCompanion.insert(
@@ -80,6 +85,7 @@ RideLegTableCompanion legToRow(RideId ride, RideLeg leg) => RideLegTableCompanio
       lineLabel: leg.lineLabel,
       fromLabel: leg.fromLabel,
       toLabel: leg.toLabel,
+      shownServiceId: Value(leg.shownServiceId),
     );
 
 Visit visitFromRow(VisitRow row) => Visit(

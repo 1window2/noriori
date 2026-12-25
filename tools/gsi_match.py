@@ -6,7 +6,6 @@
 # 경로가 안내 선형과 하우스도르프 한도 안, RailCL 덮음 90 % 이상, 영업 km 맞음일 때만 받는다. 하나라도 어긋나면 그 칸 전체를 안내 선형으로 둔다(한 칸 안에서 섞지 않음).
 # 1·2·3차 패스(띠·허용 종류·가중치)는 gen_geometry가 고른다. 이 파일은 한 번의 대응만 한다
 import os,json,math,heapq,collections
-URL='https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'
 Z=16
 BAND=.06        # 안내 선형에서 RailCL까지 띠 (km, 1·2차)
 HAUS=.06        # 하우스도르프 한도 (km, 1·2차)
@@ -196,7 +195,7 @@ def match(R,guide,codes,k,shin,foreign=(),band=BAND,haus=HAUS,term=(False,False)
                 if min(x_,180-x_)>TOUCH_DEG:continue
             best=(d,a,b,t)
         if best:ins.append((u,best[1],best[2],best[3]));continue
-        fu=fdir(u);su=R.lines[own[u]].stn
+        su=R.lines[own[u]].stn
         for v in dends:
             if v==u:continue
             d=seglen(u,v)

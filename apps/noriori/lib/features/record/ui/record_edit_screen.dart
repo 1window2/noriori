@@ -6,24 +6,32 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/transfer_word.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
+import '../controller/journey_controller.dart' show draftLegLabelsProvider, rideLegLabelsProvider;
+import '../controller/journey_display.dart' show routeMarksProvider, sameNamedProvider, serviceNamesProvider;
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import '../controller/service_session_controller.dart';
 import 'line_search_screen.dart';
 import 'record_session_screen.dart';
+import 'journey_detail.dart' show ServicePickSheet, ServiceRow;
+import 'record_edit_parts.dart';
 import 'record_split_screen.dart';
 import 'service_session_screen.dart';
-import 'ride_tile.dart' show EndDot;
-import 'session_date.dart' show DateAnswer, PlannedPill, SessionDateDialog, plannedLabel, rideDateRefusal, showUnridable;
+import 'session_date.dart' show DateAnswer, SessionDateDialog, rideDateRefusal, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 export '../controller/edit_route_rules.dart' show canEditRoute, canRepickService;
@@ -41,7 +49,7 @@ class RecordEditScreen extends ConsumerWidget {
     // 기록을 찾으면 폼이 저장 단추가 든 앱 바와 함께 제 Scaffold를 그린다
     if (ride case AsyncValue(hasValue: true, value: final found?)) return _Form(ride: found);
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (ride) {
         AsyncValue(hasValue: true) => Center(child: Text(t.missing)),
         AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(rideProvider(rideId))),
@@ -69,7 +77,7 @@ class _FormState extends ConsumerState<_Form> {
   late bool _fromAlighted = widget.ride.fromAlighted;
   late bool _toAlighted = widget.ride.toAlighted;
 
-  /// 고른 갈아탄 역. 구간을 바꿔 그 역을 지나지 않게 되어도 지우지 않는다: 원래대로 돌리면 다시 보인다. 저장은 지나는 역만이다
+  /// 고른 환승한 역. 구간을 바꿔 그 역을 지나지 않게 되어도 지우지 않는다: 원래대로 돌리면 다시 보인다. 저장은 지나는 역만이다
   late final _transfers = {for (final node in widget.ride.transferNodes) node.value};
   final _answers = <String, _Answer>{};
 
@@ -81,6 +89,8 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 고친 구간이 운행 계통 입력에서 왔다. 저장해도 운행 계통을 지우지 않는다.
   bool _keepService = false;
+
+  /// 읽을 수 없는 날짜로 저장을 눌렀다. 까닭은 칸의 글이 날짜로 읽히지 않는 동안만 보인다.
   bool _badDate = false;
   bool _saving = false;
 
@@ -89,7 +99,18 @@ class _FormState extends ConsumerState<_Form> {
 
   late final _fields = [_date, _times, _train, _car, _note];
 
-  /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 갈아탄 역 칸이 사라졌다 나타나지 않게 한다
+  /// 이어 탄 기록 묶음의 살아 있는 하위(묶음 차례). 이 기록이 그 하위면 하위 규칙(§5.2)이 얹힌다. 그릴 때마다 새로 읽는다.
+  List<Ride> _members = const [];
+
+  /// 묶음 안에서 이 기록의 자리. 하위가 아니면 -1이다.
+  int get _at => _members.length < 2 ? -1 : _members.indexWhere((ride) => ride.rideId == widget.ride.rideId);
+
+  bool get _member => _at >= 0;
+
+  /// 가운데 하위(첫·끝이 아님). 구간 카드가 잠긴다.
+  bool get _middle => _member && _at > 0 && _at < _members.length - 1;
+
+  /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 환승한 역 칸이 사라졌다 나타나지 않게 한다
   Map<String, String> _lastStops = const {};
 
   @override
@@ -120,7 +141,9 @@ class _FormState extends ConsumerState<_Form> {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
-  bool get _legsChanged => draftLegsKey(_legs) != draftLegsKey(widget.ride.legs);
+  bool get _legsChanged =>
+      draftLegsKey(_legs) != draftLegsKey(widget.ride.legs) ||
+      [for (final leg in _legs) leg.shownServiceId].join('|') != [for (final leg in widget.ride.legs) leg.shownServiceId].join('|');
 
   /// 날짜 칸의 글을 탑승일로 읽는다. 1년 뒤까지의 앞날을 하루로 받는다(「곧 탈 구간」, DESIGN §5.5).
   ///
@@ -283,7 +306,15 @@ class _FormState extends ConsumerState<_Form> {
       );
 
   /// 구간 카드를 눌렀다. 노선을 모르는 기록은 노선부터 고른다.
+  ///
+  /// 이어 탄 기록의 하위면(§5.2): 가운데 하위는 잠겨 선택기를 열지 않고, 첫·끝 하위는 바깥 끝만 바꾼다. 결과의 안쪽 끝 역 묶음이
+  /// 그대로이고 날짜가 그대로일 때만 받는다(W2: 날짜는 묶음 전체의 것).
   Future<void> _editRoute() async {
+    final notices = ScaffoldMessenger.of(context);
+    if (_middle) {
+      showNotice(notices, context.t.editRide.journeyLocked);
+      return;
+    }
     final network = ref.read(networkProvider);
     final date = _draftDate;
     final DraftReady? result;
@@ -300,7 +331,29 @@ class _FormState extends ConsumerState<_Form> {
       result = await _openPicker(editSeedOf(network, _legs, date, widget.ride.rideId));
     }
     if (result == null || !mounted) return;
+    if (_member) {
+      final t = context.t.editRide;
+      if (result.dateInput != date) {
+        showNotice(notices, t.journeyDate);
+        return;
+      }
+      if (!_keepsInnerEnds(network, result.legs)) {
+        showNotice(notices, t.journeyInnerEnd);
+        return;
+      }
+    }
     _apply(result);
+  }
+
+  /// 하위의 안쪽 끝(첫 하위면 도착, 끝 하위면 출발, 가운데면 둘 다)이 [legs]에서도 저장된 구간과 같은 역 묶음인가.
+  bool _keepsInnerEnds(Network network, List<RideLeg> legs) {
+    final at = _at;
+    final stored = widget.ride.legs;
+    if (at < 0 || stored.isEmpty || legs.isEmpty) return true;
+    final groupOf = stationGroupOf(network);
+    bool same(NodeId a, NodeId b) => groupOf(a.value) == groupOf(b.value);
+    return (at == _members.length - 1 || same(legs.last.toNode, stored.last.toNode)) &&
+        (at == 0 || same(legs.first.fromNode, stored.first.fromNode));
   }
 
   /// 여러 노선에 걸친 운행 계통 기록을 계통 입력 화면으로 다시 고른다. 기록 탭의 입력 상태를 건드리지 않게 제 범위로 덮어 연다.
@@ -350,7 +403,14 @@ class _FormState extends ConsumerState<_Form> {
         if (previous.isEmpty || result.legs.first.fromNode != previous.first.fromNode) _fromAlighted = result.fromAlighted;
         if (previous.isEmpty || result.legs.last.toNode != previous.last.toNode) _toAlighted = result.toAlighted;
       }
-      _legs = result.legs;
+      // 선택기는 표시용 계통을 모른다. 같은 계통·같은 두 끝인 구간은 고른 계통을 이어 둔다
+      final shown = {for (final leg in previous) (leg.routeId, leg.fromNode, leg.toNode): leg.shownServiceId};
+      _legs = [
+        for (final leg in result.legs)
+          leg.shownServiceId == null && shown[(leg.routeId, leg.fromNode, leg.toNode)] != null
+              ? leg.withShownService(shown[(leg.routeId, leg.fromNode, leg.toNode)])
+              : leg,
+      ];
       _keepService = result.preserveService;
       _pickedDate = result.dateInput;
       _date.text = dateFieldText(result.dateInput) ?? '';
@@ -359,7 +419,7 @@ class _FormState extends ConsumerState<_Form> {
     });
   }
 
-  /// `원래대로`. 구간과 두 끝의 승하차를 저장된 값으로 돌린다. 고른 갈아탄 역은 그대로다.
+  /// `원래대로`. 구간과 두 끝의 승하차를 저장된 값으로 돌린다. 고른 환승한 역은 그대로다.
   void _reset() => setState(() {
         _legs = widget.ride.legs;
         _keepService = false;
@@ -371,21 +431,69 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 구간 이름을 [date]의 이름으로 다시 적는다. 선택기에서 고른 뒤 탑승일을 또 바꿨을 때만 쓴다.
   Future<List<RideLeg>> _relabel(List<RideLeg> legs, String? date) async {
-    final network = ref.read(networkProvider);
-    final day = network.rideDayOf(date);
-    final book = ref.read(nameBookOnProvider(day));
-    final names = await ref.read(nodeNamesOnProvider)(
-      [for (final leg in legs) ...[leg.fromNode.value, leg.toNode.value]],
-      date: day,
-    );
+    // 구간마다 그날 펼친 노선의 이름과 그날 역 이름이다 (DESIGN §6.1)
+    final labels = await ref.read(rideLegLabelsProvider)(legs, date);
     return [
-      for (final leg in legs)
-        leg.labeled(
-          lineLabel: book.lines[leg.lineId.value] ?? leg.lineLabel,
-          fromLabel: names[leg.fromNode.value] ?? leg.fromLabel,
-          toLabel: names[leg.toNode.value] ?? leg.toLabel,
-        ),
+      for (final (i, leg) in legs.indexed)
+        leg.labeled(lineLabel: labels[i].line, fromLabel: labels[i].from, toLabel: labels[i].to),
     ];
+  }
+
+  /// 고치는 중인 구간 [i]의 그날 이름. 아직 못 읽었으면 저장된 이름이다.
+  ({String line, String from, String to}) _legName(int i) => legNameOf(ref.read(draftLegLabelsProvider((_draftDate, draftLegsKey(_legs)))).value, _legs, _legs[i]);
+
+  /// 겹치는 구간의 표시용 운행 계통을 고른다 (DESIGN §6.1). 한 노선 기록(여정·운행 계통 기록 아님)만이다.
+  /// 「정하지 않음」이면 법적 노선 그대로다. 기록 노선은 바뀌지 않는다.
+  Future<void> _pickShown(int i) async {
+    final t = context.t.journey;
+    final network = ref.read(networkProvider);
+    final marks = ref.read(routeMarksProvider).value;
+    if (marks == null) return;
+    final sameNamed = ref.read(sameNamedProvider).value ?? SameNames.none;
+    final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
+    final journey = shownJourney(_legs, _draftDate);
+    final picks = [for (final leg in _legs) leg.shownServiceId];
+    final options = serviceOptions(network, journey, const [],
+        leg: i, picks: picks, alighted: const [], day: journey.day, marks: marks, sameNamed: sameNamed);
+    if (options.isEmpty) return;
+    final names = await ref.read(nodeNamesOnProvider)({for (final o in options) ...[o.first, o.last]}, date: journey.day?.hi);
+    if (!mounted) return;
+    final leg = _legs[i];
+    final legName = _legName(i);
+    final at = journey.day?.hi;
+    final rows = <ServiceRow>[
+      for (final o in options)
+        () {
+          final over = marks.serviceOver(o.serviceId, routeId: leg.routeId.value, from: leg.fromNode.value, to: leg.toNode.value, day: at);
+          final row = over.length == 1 ? over.single : (over.isEmpty ? marks.service(o.serviceId, day: at) : null);
+          return (
+            id: o.serviceId,
+            name: nameIn(serviceNames, o.serviceId),
+            code: row?.code,
+            shape: row?.code == null ? null : row?.shape,
+            emblem: row?.code == null ? null : row?.emblem,
+            color: o.color,
+            span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
+            passes: o.passes,
+            also: null,
+          );
+        }(),
+    ];
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      isScrollControlled: true,
+      builder: (context) => ServicePickSheet(
+        title: t.span(a: legName.from, b: legName.to),
+        legal: legName.line,
+        current: leg.shownServiceId,
+        rows: rows,
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _legs = [
+          for (final (j, item) in _legs.indexed) j == i ? item.withShownService(chosen.isEmpty ? null : chosen) : item,
+        ]);
   }
 
   Future<void> _save() async {
@@ -416,7 +524,7 @@ class _FormState extends ConsumerState<_Form> {
       final legs = changed && date != _pickedDate ? await _relabel(_legs, date) : _legs;
       if (!mounted) return;
       final plain = _build(date, legs: legs);
-      // 갈아탄 역은 고친 구간이 지나는 역만 남긴다
+      // 환승한 역은 고친 구간이 지나는 역만 남긴다
       Map<String, String>? stops;
       try {
         stops = await ref.read(draftStopsProvider((plain.dateInput, draftLegsKey(plain.legs))).future);
@@ -458,17 +566,33 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   Future<void> _delete() async {
+    final all = context.t;
+    final ride = widget.ride;
+    final ends = ride.legs.isEmpty
+        ? null
+        : ref.read(draftEndNamesProvider(draftEndsKey(ride.dateInput, ride.legs.first, ride.legs.last))).value;
+    if (!await confirmDelete(context, title: all.confirmDelete.ride, lines: [
+      [
+        if (ride.legs.isNotEmpty) '${ends?.from ?? ride.legs.first.shownFrom} → ${ends?.to ?? ride.legs.last.shownTo}',
+        ride.dateInput == null ? all.record.dateUnknown : dateText(all, ride.dateInput!),
+      ].join(' · '),
+      all.deleted.keep(days: restoreDays),
+    ])) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _saving = true);
     final router = GoRouter.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t.record;
     final commands = ref.read(recordCommandsProvider);
+    final gap = _middle;
     final Change? change;
     try {
       change = await commands.delete(widget.ride.rideId);
     } on Object catch (error) {
       logFailure('삭제 실패', error);
-      showNotice(messenger, context.t.editRide.failed);
+      showNotice(messenger, all.editRide.failed);
       if (mounted) setState(() => _saving = false);
       return;
     }
@@ -479,7 +603,8 @@ class _FormState extends ConsumerState<_Form> {
     if (change case final done?) {
       showUndoSnack(
         messenger,
-        message: t.deleted,
+        // 가운데 하위를 지우면 묶음이 끊긴다. 묶음은 끊긴 채 하나로 남고 되살리면 다시 이어진다 (§5.4)
+        message: gap ? t.journeyGapDeleted : t.deleted,
         undoLabel: t.undo,
         onUndo: () => commands.undo(done),
       );
@@ -493,7 +618,7 @@ class _FormState extends ConsumerState<_Form> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.discardTitle),
-        content: Text(t.discardBody),
+        content: NoticeText(t.discardBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.keepEditing)),
           TextButton(
@@ -519,14 +644,39 @@ class _FormState extends ConsumerState<_Form> {
     final draftDate = _draftDate;
     final draft = _draft;
     final questions = _questionsOf(_build(draftDate, answered: false));
+    // 물음이 둘 이상이면 어느 구간인지 그날 이름으로 적는다
+    final legLabels = questions.length > 1 ? ref.watch(draftLegLabelsProvider((draftDate, draftLegsKey(_legs)))).value : null;
     final session = context.t.session;
     final changed = _legsChanged;
     final stops = ref.watch(draftStopsProvider((draft.dateInput, draftLegsKey(draft.legs)))).value ?? _lastStops;
     _lastStops = stops;
     // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
     final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
+    // 두 끝이 구조상 설 수 있는 노드인가. 승하차 스위치와 구간 카드의 점이 쓴다
+    final ends = RideInterpreter(network).endStops(draft);
     final editable = canEditRoute(network, ride);
     final byService = canRepickService(network, ride);
+    final journeyId = ride.journeyId;
+    _members = journeyId == null ? const [] : ref.watch(journeyMembersProvider(journeyId.value)).value ?? const [];
+    final member = _member;
+    final at = _at;
+    final shape = member ? rideJourneyShape(_members, stationGroupOf(network), walks: stationWalkOf(network)) : JourneyShape.ok;
+    // 안쪽 끝이 이웃과 다른 노드면 그 끝은 켠 채 잠그고 환승의 갈래를 적는다. 이어지지 않는 두 역이면 환승이 아니라 잠그지 않는다
+    TransferKind? walked(bool toEnd) {
+      if (!member || ride.legs.isEmpty) return null;
+      final neighbor = toEnd ? (at + 1 < _members.length ? _members[at + 1] : null) : (at > 0 ? _members[at - 1] : null);
+      if (neighbor == null || neighbor.legs.isEmpty) return null;
+      final mine = toEnd ? ride.legs.last.toNode : ride.legs.first.fromNode;
+      final theirs = toEnd ? neighbor.legs.first.fromNode : neighbor.legs.last.toNode;
+      if (mine == theirs) return null;
+      final day = ride.dateInput == null ? null : network.rideDate(DateSpan.parse(ride.dateInput!));
+      return network.transferKind(network.resolveId(mine.value).id, network.resolveId(theirs.value).id, day);
+    }
+
+    final walkFrom = walked(false);
+    final walkTo = walked(true);
+    // 묶음 날짜(첫 하위의 날짜)와 이 기록의 날짜가 다르면(옛 자료) 경고 색으로 알린다
+    final otherDate = member && _members.any((other) => other.dateInput != ride.dateInput);
     final splits = _splitsOf(network, ride);
     final dirty = _dirty;
     Widget field(TextEditingController controller, String label,
@@ -539,36 +689,54 @@ class _FormState extends ConsumerState<_Form> {
         );
     // 저장은 앱 바 오른쪽에 둔다. 목록 끝에 두면 메모를 쓰는 동안 키보드에 가려 닿지 않았다 (13회차)
     return PopScope(
-      canPop: _leaving || !_dirty,
+      // 저장·삭제가 도는 사이에는 뒤로 가기를 받지 않는다. 끝나면 화면이 스스로 닫히므로, 그사이 닫거나 물으면 아래 화면이나 물음 창이 대신 닫힌다
+      canPop: _leaving || (!_saving && !dirty),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmDiscard();
+        if (!didPop && !_saving) _confirmDiscard();
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(t.title),
+          title: AppBarTitle(t.title),
           actions: [
             TextButton(onPressed: _saving ? null : _save, child: Text(t.save)),
             const SizedBox(width: 8),
           ],
         ),
         // 끌거나 빈 곳을 누르면 키보드를 내린다. iOS 키보드에 가린 목록 끝 삭제에 닿게 한다 (13회차 재검증)
-        body: GestureDetector(
+        // 가로 화면에서 노치 쪽 옆을 비운다
+        body: SafeArea(top: false, bottom: false, child: GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(24),
             children: [
-              _RouteCard(
+              if (member)
+                EditJourneyHeader(
+                  index: at,
+                  count: _members.length,
+                  check: shape.needsReview,
+                  // 이 화면과 바꿔 연다: 전체 수정이 이 기록의 구간·날짜를 바꾸거나 지울 수 있어, 낡은 값을 든 화면을 뒤에 남기지 않는다.
+                  // 고친 것이 있으면 먼저 저장한다(기록 나누기와 같음)
+                  onOpen: _saving || dirty
+                      ? null
+                      : () => context.pushReplacement('/record/journey/${Uri.encodeComponent(journeyId!.value)}'),
+                ),
+              EditRouteCard(
                 draft: draft,
                 stored: ride,
                 today: ref.watch(todayProvider),
                 changed: changed,
                 unridable: unridable,
+                ends: ends,
                 editable: editable || byService,
                 byService: byService,
                 onTap: _saving || !(editable || byService) ? null : (editable ? _editRoute : _editService),
+                locked: _middle ? t.journeyLocked : null,
               ),
+              // 겹치는 구간(고를 운행 계통이 있음)의 표시용 계통. 한 노선 기록만이다: 여정은 한 번에 기록 화면, 계통 기록은 계통 입력이 맡는다
+              if (editable && ride.serviceId == null && !needsNewLine(network, _legs))
+                EditShownServiceRows(legs: _legs, date: draftDate, onTap: _saving ? null : _pickShown),
               if (changed || splits)
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -597,11 +765,10 @@ class _FormState extends ConsumerState<_Form> {
                   question.byDirection ? session.chooseDirection : session.chooseRelocation,
                   style: text.titleSmall,
                 ),
-                if (questions.length > 1) Text(_legTitle(question.leg), style: text.bodySmall),
+                if (questions.length > 1) Text(_legTitle(legNameOf(legLabels, _legs, question.leg)), style: text.bodySmall),
                 for (final answer in [...question.answers, const _Answer(unknown: true)])
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(switch (answer) {
+                  () {
+                    final label = switch (answer) {
                       _Answer(unknown: true) => session.dontKnow,
                       _Answer(:final asOf?) => relocationLabel(
                           context,
@@ -609,38 +776,73 @@ class _FormState extends ConsumerState<_Form> {
                           question.options.firstWhere((option) => option.asOf == asOf),
                         ),
                       _ => session.directionKm(km: kmLabel(answer.meters ?? 0)),
-                    }),
-                    trailing: _chosen(question.leg, answer, draftDate) ? const Icon(Icons.check) : null,
-                    onTap: () => setState(() => _answers[_legKey(question.leg)] = answer),
-                  ),
+                    };
+                    final chosen = _chosen(question.leg, answer, draftDate);
+                    void choose() => setState(() => _answers[_legKey(question.leg)] = answer);
+                    // 고른 답은 체크 표시뿐 아니라 「선택됨」으로도 읽힌다
+                    return TapSemantics(
+                      container: true,
+                      label: label,
+                      selected: chosen,
+                      onTap: choose,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(label),
+                        trailing: chosen ? const Icon(Icons.check) : null,
+                        onTap: choose,
+                      ),
+                    );
+                  }(),
                 const SizedBox(height: 8),
               ],
               // 날짜는 숫자·붙임표만 친다. 한글 자판 대신 숫자 자판을 띄운다
               // 적는 꼴(하루·달·해)을 칸 안에 보이고, 오른쪽 달력 단추는 탑승 기록 화면과 같은 날짜 대화상자를 연다(하루·달·해·날짜 모름)
-              field(
-                _date,
-                t.date,
-                error: _badDate ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
-                keyboard: TextInputType.datetime,
-                hint: session.dateHint,
-                suffix: IconButton(
-                  tooltip: session.dateTitle,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  onPressed: _saving ? null : _pickDate,
+              // 이어 탄 기록의 하위는 날짜가 묶음 전체의 것이라 읽기 전용이다(달력 없음). 바꾸려면 전체 수정 (§5.2)
+              if (member)
+                TextField(
+                  controller: _date,
+                  readOnly: true,
+                  enableInteractiveSelection: false,
+                  decoration: InputDecoration(
+                    labelText: t.date,
+                    hintText: session.dateUnknown,
+                    helperText: t.journeyDate,
+                    helperStyle: otherDate ? TextStyle(color: tokens.noticeSuspended.title) : null,
+                  ),
+                )
+              else
+                field(
+                  _date,
+                  t.date,
+                  error: _badDate && !_parsed.valid ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
+                  keyboard: TextInputType.datetime,
+                  hint: session.dateHint,
+                  suffix: IconButton(
+                    tooltip: session.dateTitle,
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    onPressed: _saving ? null : _pickDate,
+                  ),
                 ),
-              ),
               const SizedBox(height: 8),
+              // 구조상 서지 않는 끝(분기점·신호장)은 내릴 수 없다. 스위치를 끄고 「통과」로 보인다. 저장값은 건드리지 않는다
+              // (해석이 통과로 읽는다, DESIGN §2.8 해석 규칙)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.fromAlighted),
-                value: _fromAlighted,
-                onChanged: (value) => setState(() => _fromAlighted = value),
+                subtitle: !ends.from
+                    ? NoticeText(context.t.journey.boundaryPassed)
+                    : (walkFrom != null ? Text(transferWord(context, walkFrom)) : null),
+                value: ends.from && (_fromAlighted || walkFrom != null),
+                onChanged: ends.from && walkFrom == null ? (value) => setState(() => _fromAlighted = value) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
-                value: _toAlighted,
-                onChanged: (value) => setState(() => _toAlighted = value),
+                subtitle: !ends.to
+                    ? NoticeText(context.t.journey.boundaryPassed)
+                    : (walkTo != null ? Text(transferWord(context, walkTo)) : null),
+                value: ends.to && (_toAlighted || walkTo != null),
+                onChanged: ends.to && walkTo == null ? (value) => setState(() => _toAlighted = value) : null,
               ),
               if (stops.isNotEmpty)
                 ExpansionTile(
@@ -648,7 +850,7 @@ class _FormState extends ConsumerState<_Form> {
                   key: const PageStorageKey('transfers'),
                   tilePadding: EdgeInsets.zero,
                   title: Text(t.transfers),
-                  subtitle: Text(t.transfersHint),
+                  subtitle: NoticeText(t.transfersHint),
                   children: [
                     for (final MapEntry(:key, :value) in stops.entries)
                       CheckboxListTile(
@@ -681,242 +883,7 @@ class _FormState extends ConsumerState<_Form> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 기록 수정 맨 위의 구간 카드. 기록 목록 한 줄(RideTile)과 같은 꼴이다: `● 탄 역 → ● 내린 역`, 둘째 줄은 노선·거리.
-/// 누르면 역 선택기로 구간을 다시 고른다. 고칠 수 없는 기록은 누를 수 없고 그 까닭을 작게 적는다.
-class _RouteCard extends ConsumerWidget {
-  const _RouteCard({
-    required this.draft,
-    required this.stored,
-    required this.changed,
-    required this.unridable,
-    required this.editable,
-    required this.onTap,
-    required this.today,
-    this.byService = false,
-  });
-
-  /// 오늘(JST). 예정 기록(「곧 탈 구간」)의 「예정 · D-n」을 정한다.
-  final String today;
-
-  /// 누르면 역 선택기가 아니라 운행 계통 입력 화면으로 다시 고른다.
-  final bool byService;
-
-  /// 고치는 중인 기록.
-  final Ride draft;
-
-  /// 저장된 기록. 운행 계통 이름을 찾는다.
-  final Ride stored;
-  final bool changed;
-  final bool unridable;
-  final bool editable;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t;
-    final tokens = context.tokens;
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final network = ref.watch(networkProvider);
-    final legs = draft.legs;
-    final raw = draft.dateInput;
-    final span = raw == null ? null : network.rideDate(DateSpan.parse(raw));
-    final book = ref.watch(nameBookOnProvider(span?.lo));
-    List<Expansion> expansions;
-    try {
-      expansions = legs.isEmpty ? const [] : RideInterpreter(network).expansions(draft);
-    } on Object {
-      expansions = const [];
-    }
-    final unknown = legs.isEmpty ||
-        legs.first.routeId.value == unmatchedRef ||
-        expansions.any((e) => e.status == ResolveStatus.unknownRef);
-    // 노선 이름은 펼친 구간의 그날 노선이다. 펼치지 못하면 저장된 이름이다. 이어진 같은 노선은 한 번만 적는다
-    List<String> distinct(Iterable<String> names) {
-      final out = <String>[];
-      for (final name in names) {
-        if (name.isNotEmpty && (out.isEmpty || out.last != name)) out.add(name);
-      }
-      return out;
-    }
-
-    final expanded = [
-      for (final e in expansions)
-        if (e.saved)
-          for (final leg in e.legs) book.lines[leg.lineId] ?? '',
-    ];
-    final lineNames = unknown || expanded.isEmpty || expanded.contains('')
-        ? distinct([for (final leg in legs) leg.lineLabel])
-        : distinct(expanded);
-    final serviceId = draft.serviceId;
-    final serviceName = serviceId == null ? null : ref.watch(serviceNameProvider(serviceId.value)).value;
-    final laps = isLapRide(network, legs) ? legs.length : 1;
-    final resolved = !unknown && expansions.isNotEmpty && expansions.every((e) => e.saved && e.meters != null);
-    final meters = !resolved ? null : (laps > 1 ? expansions.first.meters! : expansions.fold(0, (sum, e) => sum + e.meters!));
-    final first = legs.firstOrNull;
-    final last = legs.lastOrNull;
-    final estimated = meters != null &&
-        rideKmEstimated(
-          network,
-          fromLine: first?.lineId.value,
-          from: first?.fromNode.value,
-          toLine: last?.lineId.value,
-          to: last?.toNode.value,
-          date: span,
-        );
-    final lineText = switch (serviceId) {
-      _? => t.record.viaService(name: serviceName ?? (lineNames.firstOrNull ?? '')),
-      null => lineNames.join(' → '),
-    };
-    final kmText = meters == null ? null : t.record.km(km: kmLabelOf(meters, estimated: estimated));
-    final meta = [
-      if (lineText.isNotEmpty) lineText,
-      if (kmText != null) laps > 1 ? '$kmText ×$laps' : kmText,
-    ].join(' · ');
-    Color? tone(LineId? lineId) => switch (lineEndTone(network, lineId?.value, date: span)) {
-          RailTone.jr => tokens.lineRiddenJr,
-          RailTone.other => tokens.lineRiddenOther,
-          null => null,
-        };
-    // 두 끝 역은 지금 언어의 그날 이름이다. 읽는 동안과 노선을 찾지 못한 기록은 저장된 이름표다
-    final ends = first == null || last == null || unknown
-        ? null
-        : ref.watch(draftEndNamesProvider(draftEndsKey(raw, first, last))).value;
-    final fromName = ends?.from ?? first?.fromLabel ?? '';
-    final toName = ends?.to ?? last?.toLabel ?? '';
-    final fromSpoken = draft.fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
-    final toSpoken = draft.toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
-    final lock = !editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null;
-    // 예정 기록(「곧 탈 구간」, DESIGN §5.5). 지난 날의 기록을 앞날로 바꾸는 중이면 통계에서 빠진다고 알린다
-    final plannedText = plannedLabel(context, raw, today);
-    final becomesPlanned = plannedText != null && !isPlannedInput(stored.dateInput, today);
-    Widget pill(String label, {Color? background, Color? foreground}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: background ?? scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(label, style: text.labelSmall?.copyWith(color: foreground ?? tokens.textMuted)),
-        );
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
-      children: [
-        // 점은 뜻으로 읽는다(「신주쿠 승차, 도쿄 하차」). 큰 글자에서는 줄을 바꾼다
-        ExcludeSemantics(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                if (first != null) ...[
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: EndDot(filled: draft.fromAlighted, color: tone(first.lineId)),
-                  ),
-                  const WidgetSpan(child: SizedBox(width: 4)),
-                  TextSpan(text: fromName),
-                  const TextSpan(text: ' → '),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: EndDot(filled: draft.toAlighted, color: tone(last?.lineId ?? first.lineId)),
-                  ),
-                  const WidgetSpan(child: SizedBox(width: 4)),
-                  TextSpan(text: toName),
-                ] else
-                  TextSpan(text: t.editRide.route),
-              ],
-            ),
-            style: text.titleMedium,
-          ),
-        ),
-        if (meta.isNotEmpty)
-          ExcludeSemantics(
-            child: Text(meta, style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
-          ),
-        if (unknown || changed || plannedText != null)
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              if (plannedText != null) PlannedPill(label: plannedText),
-              if (unknown) pill(t.editRide.needsCheck),
-              if (changed) pill(t.editRide.changed, background: scheme.primaryContainer, foreground: scheme.primary),
-            ],
-          ),
-        // 탄 기록을 앞날로 옮기면 통계에서 빠진다고 한 줄 알린다
-        if (becomesPlanned) Text(t.planned.becomes, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
-        if (unridable)
-          Row(
-            spacing: 4,
-            children: [
-              Icon(Icons.error_outline, size: 18, color: scheme.error),
-              Flexible(child: Text(t.editRide.unridableHere, style: text.bodySmall?.copyWith(color: scheme.error))),
-            ],
-          ),
-        if (lock != null) Text(lock, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
-        if (byService) Text(t.editRide.serviceRepick, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
-      ],
-    );
-    final border = Border.all(color: unridable ? scheme.error : tokens.hairline);
-    final radius = BorderRadius.circular(12);
-    final label = [
-      if (first != null) ...[fromSpoken, toSpoken] else t.editRide.route,
-      if (lineText.isNotEmpty) lineText,
-      ?kmText,
-      ?plannedText,
-      if (unknown) t.editRide.needsCheck,
-      if (changed) t.editRide.changed,
-      if (unridable) t.editRide.unridableHere,
-      ?lock,
-    ].join(', ');
-    if (!editable) {
-      return Semantics(
-        container: true,
-        label: label,
-        child: ExcludeSemantics(
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(color: tokens.paper, border: border, borderRadius: radius),
-            child: body,
-          ),
-        ),
-      );
-    }
-    return TapSemantics(
-      container: true,
-      label: label,
-      hint: byService ? t.editRide.serviceRepick : t.editRide.routeEdit,
-      enabled: onTap != null,
-      onTap: onTap,
-      child: Material(
-        color: tokens.paper,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: unridable ? scheme.error : tokens.hairline),
-          borderRadius: radius,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
-            child: Row(
-              children: [
-                Expanded(child: body),
-                SizedBox.square(
-                  dimension: 48,
-                  child: Icon(Icons.chevron_right, color: tokens.textMuted),
-                ),
-              ],
-            ),
-          ),
-        ),
+        )),
       ),
     );
   }
@@ -925,7 +892,7 @@ class _RouteCard extends ConsumerWidget {
 String _legKey(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}';
 
 /// `노선 · 출발 → 도착`.
-String _legTitle(RideLeg leg) => '${leg.lineLabel} · ${leg.fromLabel} → ${leg.toLabel}';
+String _legTitle(({String line, String from, String to}) name) => '${name.line} · ${name.from} → ${name.to}';
 
 /// 경로 질문의 답 하나.
 final class _Answer {

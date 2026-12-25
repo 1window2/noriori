@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
@@ -25,6 +27,7 @@ import 'line_stem.dart';
 import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/notice_snack.dart';
+import '../../../app/widgets/undo_snack.dart';
 
 /// 노선 상세 (DESIGN §3.3, §8.2). 세로 노선도에서 그 자리에서 고친다.
 class LineDetailScreen extends ConsumerStatefulWidget {
@@ -52,24 +55,20 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   void _say(String message, {Change? undo, SnackBarAction? action}) {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
-    showNotice(
-      messenger,
-      message,
-      action: undo == null
-          ? action
-          : SnackBarAction(
-              label: context.t.lineDetail.undo,
-              onPressed: () => commands.undo(undo),
-            ),
-    );
+    if (undo == null) {
+      showNotice(messenger, message, action: action);
+    } else {
+      showUndoSnack(messenger, message: message, undoLabel: context.t.lineDetail.undo, onUndo: () => commands.undo(undo));
+    }
   }
 
-  void _report(SectionEdit edit) {
+  /// [cleared]는 노선 전체 삭제다. 잘린 기록도 이 노선에서는 지워졌으므로 확인 창의 건수와 같은 「n건 삭제됨」이다
+  void _report(SectionEdit edit, {bool cleared = false}) {
     if (!mounted) return;
     final t = context.t.lineDetail;
     switch (edit) {
       case SectionOff(:final change, :final rides):
-        _say(t.turnedOff(n: rides), undo: change);
+        _say(cleared ? context.t.record.deletedCount(n: rides) : t.turnedOff(n: rides), undo: change);
       case SectionOn(:final change, :final restored):
         _say(restored ? t.restored : t.turnedOn, undo: change);
       case SectionRefused(reason: CutBlock.hiddenNode):
@@ -98,6 +97,30 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     _report(off ? await commands.turnOff(widget.lineId, targets) : await commands.turnOn(widget.lineId, targets));
   }
 
+  /// 이 노선의 탄 구간을 모두 지운다. 한 번에 가장 많이 지우는 동작이라 먼저 묻는다 (DESIGN §8.2 삭제 확인).
+  /// 다른 노선까지 이어진 기록은 이 노선 구간만 잘리므로 그 건수를 밝힌다. 지울 수 없으면 묻지 않고 까닭만 알린다.
+  Future<void> _clear(LineDiagram diagram, String name) => guarded(() async {
+        final t = context.t;
+        final commands = ref.read(sectionCommandsProvider);
+        final targets = [
+          for (final route in diagram.routes)
+            for (final section in route.sections)
+              if (section.editable && section.ridden) section,
+        ];
+        final preview = await commands.previewOff(widget.lineId, targets, whole: true);
+        if (!mounted) return;
+        if (preview.stopped case final stopped?) return _report(stopped);
+        if (!await confirmDelete(context, title: t.confirmDelete.line, lines: [
+          '$name · ${t.trip.rides(n: preview.rides.length)}',
+          if (preview.trimmed > 0) t.confirmDelete.lineTrimmed(n: preview.trimmed),
+          t.deleted.keep(days: restoreDays),
+        ])) {
+          return;
+        }
+        if (!mounted) return;
+        _report(await commands.turnOff(widget.lineId, targets, only: preview.rides, whole: true), cleared: true);
+      }, failed: context.t.session.saveFailed);
+
   Future<void> _toggleVisit(DiagramStop stop, String name) =>
       guarded(() => _writeVisit(stop, name), failed: context.t.session.saveFailed);
 
@@ -112,7 +135,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     ];
     if (visits.isNotEmpty) {
       final change = await commands.deleteVisits(visits.map((v) => v.visitId));
-      if (mounted) _say(t.visitRemoved, undo: change);
+      if (mounted && change != null) _say(t.visitRemoved, undo: change);
       return;
     }
     if ((ref.read(alightedNodesProvider).value ?? const {}).any(same)) {
@@ -134,6 +157,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   Future<void> _record(String routeId) => guarded(() async {
         final router = GoRouter.of(context);
         await ref.read(recordSessionProvider.notifier).open(lineId: widget.lineId, routeId: routeId);
+        // 줄을 읽는 사이 떠났으면 다른 화면 위에 띄우지 않는다
+        if (!mounted) return;
         unawaited(router.push('/record/session?back=1'));
       }, failed: context.t.session.saveFailed);
 
@@ -161,13 +186,18 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     }
   }
 
-  Future<void> _dragEnded(RouteDiagram route) async {
-    final from = _dragFrom;
-    final to = _dragTo ?? from;
+  void _dragCleared() {
+    if (_dragFrom == null) return;
     setState(() {
       _dragFrom = null;
       _dragTo = null;
     });
+  }
+
+  Future<void> _dragEnded(RouteDiagram route) async {
+    final from = _dragFrom;
+    final to = _dragTo ?? from;
+    _dragCleared();
     if (from == null || to == null) return;
     final lo = from < to ? from : to;
     final hi = from < to ? to : from;
@@ -183,7 +213,10 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
-    final title = noWidow(book.lines[widget.lineId] ?? widget.lineId);
+    // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
+    final titleRoom = MediaQuery.sizeOf(context).width - 56 - 16 * 2 - 48 * 2;
+    final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge;
+    final title = noWidowWithin(context, nameIn(book.lines, widget.lineId), titleStyle, titleRoom);
     // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다
     final LineDiagram diagram;
     switch (diagramValue) {
@@ -205,9 +238,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     );
     final lo = _dragFrom == null ? null : (_dragFrom! < (_dragTo ?? _dragFrom!) ? _dragFrom : _dragTo);
     final hi = _dragFrom == null ? null : (_dragFrom! < (_dragTo ?? _dragFrom!) ? _dragTo ?? _dragFrom : _dragFrom);
-    // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
-    final titleFit = fitAppBarTitle(context, title, Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge,
-        MediaQuery.sizeOf(context).width - 56 - 16 * 2 - 48 * 2,
+    final titleFit = fitAppBarTitle(context, title, titleStyle, titleRoom,
         // 노선 쪽은 회사 이름까지 붙은 영어 이름(「Tenryu Hamanako Railroad Tenryu Hamanako Line」)이 큰 글자에서 세 줄에도 안 들어가 네 줄까지 접는다 (기기 순회 2026-11-26)
         maxLines: 4);
     return Scaffold(
@@ -226,17 +257,18 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
           PopupMenuButton<void>(
             itemBuilder: (context) => [
               PopupMenuItem(
-                onTap: () => _toggle(
-                  [for (final r in diagram.routes) ...r.sections],
-                  off: true,
-                ),
+                onTap: () => _clear(diagram, nameIn(book.lines, widget.lineId)),
                 child: Text(t.clear),
               ),
             ],
           ),
         ],
       ),
-      body: GestureDetector(
+      // 가로 화면에서 노치 쪽 옆을 비운다
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: GestureDetector(
         onLongPressStart: (details) {
           final at = _sectionAt(details.globalPosition);
           if (at == null) return;
@@ -247,6 +279,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         },
         onLongPressMoveUpdate: (details) => _dragMoved(details.globalPosition),
         onLongPressEnd: (_) => _dragEnded(route),
+        // 전화나 알림 창이 누르기를 끊었다. 고르던 구간을 풀고 아무것도 바꾸지 않는다
+        onLongPressCancel: _dragCleared,
         child: CustomScrollView(
           controller: _scroll,
           slivers: [
@@ -290,13 +324,14 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                   below: at == route.sections.length ? null : route.sections[at],
                   name: names[stop.node] ?? '',
                   mark: marks.of(network, stop.node),
-                  onNode: () => _toggleVisit(stop, names[stop.node] ?? stop.node),
+                  onNode: () => _toggleVisit(stop, nameIn(names, stop.node)),
                   onRoute: (id) => setState(() => _routeId = id),
                 );
               },
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 32)),
           ],
+        ),
         ),
       ),
     );
@@ -410,7 +445,8 @@ class _Header extends ConsumerWidget {
             child: FilledButton(onPressed: onRecord, child: Text(t.record)),
           ),
           ]) inset(child),
-          if (rideCount > 0) _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
+          // 기록이 없어도 자리를 지킨다. 첫 구간을 누를 때 줄이 생기면 아래 노선도가 통째로 밀려 다음에 누를 자리가 어긋난다
+          _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [
@@ -432,14 +468,14 @@ class _Header extends ConsumerWidget {
               },
             ),
           ],
-          inset(Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
+          inset(NoticeText(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
         ],
       ),
     );
   }
 }
 
-/// 「이 노선의 기록 · n건 ›」. 이 노선을 지난 기록이 있을 때만 단다. 누르면 그 기록만 모은 목록으로 간다 (DESIGN §8.2)
+/// 「이 노선의 기록 · n건 ›」. 누르면 이 노선을 지난 기록만 모은 목록으로 간다. 기록이 없으면 0건이고 누를 수 없다 (DESIGN §8.2)
 class _LineRidesLink extends ConsumerWidget {
   const _LineRidesLink({required this.lineId, required this.count, this.planned = 0});
 
@@ -451,9 +487,10 @@ class _LineRidesLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    final name = nameIn(ref.watch(nameBookProvider).lines, lineId);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      enabled: count + planned > 0,
       title: Text([
         context.t.record.lineRides(n: count),
         if (planned > 0) context.t.planned.plus(n: planned),
@@ -473,12 +510,12 @@ class _SuccessorLink extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    final name = nameIn(ref.watch(nameBookProvider).lines, lineId);
     return Wrap(
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(context.t.session.handNote, style: text.bodyMedium?.copyWith(color: context.tokens.textMuted)),
+        NoticeText(context.t.session.handNote, style: text.bodyMedium?.copyWith(color: context.tokens.textMuted)),
         TextButton(
           onPressed: () => context.push('/line/$lineId'),
           style: TextButton.styleFrom(
@@ -499,7 +536,7 @@ class _ScoreRow extends StatelessWidget {
   final String label;
   final Score score;
 
-  /// 완주 배지 글자. 없으면 배지를 보이지 않는다.
+  /// 완주 배지 글자. 있으면 완주하기 전에도 배지 자리를 비워 둔다. 마지막 구간을 누를 때 배지가 줄을 늘려 노선도가 밀리지 않게 한다.
   final String? badge;
 
   /// 전에 얻은 배지라 100%가 아니어도 보인다.
@@ -520,18 +557,25 @@ class _ScoreRow extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(label, style: text.labelLarge),
-            Text(
+            NoWidowText(
               '${t.km(num: kmLabel(score.numMeters), den: kmLabel(score.denMeters))}  ${percentLabel(score)}',
               style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures),
             ),
-            if (badge != null && (score.complete || held))
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: tokens.lineRiddenSoft,
-                  borderRadius: BorderRadius.circular(999),
+            if (badge case final badge?)
+              Visibility(
+                visible: score.complete || held,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: tokens.lineRiddenSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  // 옅은 파랑 바탕에 흐린 글자는 꺼진 단추처럼 보이고 대비도 모자란다
+                  child: Text(badge, style: text.labelSmall?.copyWith(color: tokens.text)),
                 ),
-                child: Text(badge!, style: text.labelSmall),
               ),
           ],
         ),

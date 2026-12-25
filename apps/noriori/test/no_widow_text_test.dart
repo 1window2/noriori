@@ -28,6 +28,16 @@ void main() {
     ];
     expect(direct, isEmpty, reason: '묶음 표식(U+2060)이 화면 읽기 글에 섞인다');
   });
+
+  test('설명 문장(…Hint·…Body·…Note·intro)은 Text가 아니라 NoticeText로 그린다', () {
+    final sentence = RegExp(r'(?<![\w.])Text\(\s*(?:[\w.]+\.)?(?:\w*(?:Hint|Body|Note)|hint|body|intro)\b[^,)]*');
+    final direct = [
+      for (final file in Directory('lib').listSync(recursive: true).whereType<File>())
+        if (file.path.endsWith('.dart') && !file.path.endsWith('.g.dart') && !file.path.endsWith('text_rules.dart'))
+          for (final m in sentence.allMatches(_code(file))) '${file.path}: ${m[0]}',
+    ];
+    expect(direct, isEmpty, reason: '한국어 안내가 낱말 가운데서 끊긴다(「나중에 수정한 쪽 유 / 지」)');
+  });
 }
 
 /// 주석을 뺀 코드.

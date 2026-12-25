@@ -24,8 +24,8 @@ void main() {
       expect(layer(layers, stationNameLayer)['minzoom'], stationLabelMinZoom);
       expect(layer(layers, hubNameLayer)['minzoom'], stationLabelMinZoom);
       final station = json(layer(layers, stationNameLayer)['filter']!);
-      expect(station, contains(json(closedGate)));
       expect(station, contains(json(normalGate)));
+      expect(json(layer(layers, stationClosedNameLayer)['filter']!), contains(json(closedGate)));
       expect(json(layer(layers, hubNameLayer)['filter']!), contains(json(closedGate)));
     });
 

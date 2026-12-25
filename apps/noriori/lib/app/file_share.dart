@@ -17,12 +17,16 @@ abstract interface class FileShare {
 final class OsFileShare implements FileShare {
   const OsFileShare();
 
+  /// 앞서 공유한 파일(기록 CSV·백업)을 비운 임시 폴더. 캐시에 쌓아 두지 않는다. 받는 앱이 늦게 읽을 수 있어 이번 것은 다음 공유 때 지운다
+  Future<Directory> _emptied() async {
+    final folder = Directory('${(await getTemporaryDirectory()).path}/export');
+    if (folder.existsSync()) await folder.delete(recursive: true);
+    return folder;
+  }
+
   @override
   Future<void> share(String name, Uint8List bytes) async {
-    final root = await getTemporaryDirectory();
-    final folder = Directory('${root.path}/export');
-    // 앞서 공유한 파일(기록 CSV·백업)을 캐시에 쌓아 두지 않는다. 받는 앱이 늦게 읽을 수 있어 이번 것은 다음 공유 때 지운다
-    if (folder.existsSync()) await folder.delete(recursive: true);
+    final folder = await _emptied();
     await folder.create(recursive: true);
     final file = File('${folder.path}/$name');
     await file.writeAsBytes(bytes, flush: true);
@@ -30,8 +34,11 @@ final class OsFileShare implements FileShare {
   }
 
   @override
-  Future<void> shareFiles(List<File> files) =>
-      SharePlus.instance.share(ShareParams(files: [for (final file in files) XFile(file.path)]));
+  Future<void> shareFiles(List<File> files) async {
+    // Android의 공유는 파일을 제 캐시에 한 번 더 복사한다. 공간이 모자랄 때 쓰는 길이라 앞서 공유한 파일부터 비워 자리를 낸다
+    await _emptied();
+    await SharePlus.instance.share(ShareParams(files: [for (final file in files) XFile(file.path)]));
+  }
 }
 
 final fileShareProvider = Provider<FileShare>((ref) => const OsFileShare());

@@ -43,8 +43,8 @@ void main() {
     );
   });
 
-  for (final (scale, side, hit) in const [(1.0, 28.0, 44.0), (1.3, 36.4, 44.0), (2.0, 56.0, 56.0)]) {
-    testWidgets('표식은 글자 $scale배에 맞춰 $side로 커지고 눌림 영역은 44 이상이다', (tester) async {
+  for (final (scale, side, hit) in const [(1.0, 28.0, 44.0), (maxTextScale, 28.0 * maxTextScale, 44.0)]) {
+    testWidgets('표식은 글자 $scale배에 맞춰 $side로 커지고 눌림 영역은 44다', (tester) async {
       await _pump(
         tester,
         const Center(child: SwitchbackMark(color: Colors.black54, message: 'm', spoken: 's')),
@@ -58,7 +58,7 @@ void main() {
 
   // 전수 화면 점검과 같은 좁은 폰·큰 글자, 세 언어 (사용자 지시 2026-11-12)
   for (final locale in AppLocale.values) {
-    testWidgets('누르면 말풍선에 직통 문구가 넘치지 않고 뜬다 (폭 360, 글자 1.3배, ${locale.languageCode})', (tester) async {
+    testWidgets('누르면 말풍선에 직통 문구가 넘치지 않고 뜬다 (폭 360, 가장 큰 글자, ${locale.languageCode})', (tester) async {
       LocaleSettings.setLocaleSync(locale);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
       final t = Translations.of;
@@ -79,14 +79,14 @@ void main() {
                     left: 20,
                     top: 0,
                     bottom: 0,
-                    width: SwitchbackMark.hitOf(context),
+                    width: SwitchbackMark.hit,
                     child: Center(child: SwitchbackMark(color: Colors.black54, message: message, spoken: t(context).session.spokenReverse)),
                   ),
                 ]),
               ),
           ]);
         }),
-        scale: 1.3,
+        scale: maxTextScale,
       );
       expect(find.bySemanticsLabel(switch (locale) { AppLocale.ko => '방향 바꿈', AppLocale.ja => 'スイッチバック', AppLocale.en => 'reverses direction' }), findsNWidgets(2));
       for (final message in [now, used]) {
@@ -109,7 +109,7 @@ void main() {
   testWidgets('말풍선은 바깥을 누르면 바로 닫힌다', (tester) async {
     await _pump(
       tester,
-      Builder(builder: (context) => ListView(children: [
+      ListView(children: const [
             SizedBox(
               height: 48,
               child: Stack(children: [
@@ -117,13 +117,13 @@ void main() {
                   left: 20,
                   top: 0,
                   bottom: 0,
-                  width: SwitchbackMark.hitOf(context),
-                  child: const Center(child: SwitchbackMark(color: Colors.black54, message: '말풍선 문구', spoken: '방향 바꿈')),
+                  width: SwitchbackMark.hit,
+                  child: Center(child: SwitchbackMark(color: Colors.black54, message: '말풍선 문구', spoken: '방향 바꿈')),
                 ),
               ]),
             ),
-            const SizedBox(height: 600),
-          ])),
+            SizedBox(height: 600),
+          ]),
       scale: 1.0,
     );
     await tester.tap(find.byType(SwitchbackMark));

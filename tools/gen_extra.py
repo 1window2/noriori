@@ -74,7 +74,6 @@ for x in names:
     if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line'):nn[znorm(x['text'])].append(x['id']);nrow[znorm(x['text'])].append(x)
 # 노드의 자리와 기간: 좌표, 서는 노선, 처음 정차한 날. 열람 전용 역·노선을 이미 있는 역과 이름 글자가 아니라 자리·기간으로 맞춘다 (2회차 종합 K24)
 POS={p['node']:(p['lat'],p['lon']) for p in load('positions') if p.get('lat') is not None}
-RLINE={r['id']:r['line'] for r in load('routes')}
 NLINE=_NLINE;NOPEN={}
 for ev in load('events'):
     if ev.get('type')=='open_stop' and ev.get('node') and ev.get('date'):
@@ -94,7 +93,7 @@ for x in names:
     if x['entity_type']=='line' and x['lang']=='ja':lineja.add(znorm(x['text']))
 for l in load('lines'):
     if l.get('sd'):lineja.add(znorm(conn.clean(l['sd'])))
-# 같은 역이 이미 노드로 들어 있으면 뺀다. 같은 역인지는 이름 글자가 아니라 자리·기간으로 본다 (docs/redesign.md 재설계 R7, 2회차 종합 K24):
+# 같은 역이 이미 노드로 들어 있으면 뺀다. 같은 역인지는 이름 글자가 아니라 자리·기간으로 본다 (1회차 재설계 R7, 2회차 종합 K24):
 #  그 이름(지금 이름·기간 있는 옛 이름)을 가진 노드가 그 열람 전용 역의 앞뒤 역이 아니고, 그 노선에 서거나 앞뒤 역에서 1km 안이며,
 #  그 이름을 쓴 기간(지금 이름은 그 노드가 처음 선 날부터)이 열람 전용 역이 있던 기간과 겹칠 때.
 # 이름만 이어받은 옆 시설(霞ヶ浦의 옛 이름 羽津와 1943년까지의 羽津, 天理市, 富洲原, 橿原神宮)은 앞뒤 역이라 남는다
@@ -144,7 +143,7 @@ for a in _spill:a['_spill']=True
 print('옆 노선으로 번진 열람 전용 역 뺌',len(_spill))
 # 열람 전용 노선을 다는 역(at): 역 목록 이름 가운데 노드 하나로만 맞는 것. 맞는 역이 둘 이상이면 다른 맞는 역이 30km 안에 있는 첫 역이다.
 # 이름만 같은 먼 역(光明電気鉄道 平松 → 山陽 網干線 平松)이 붙지 않게 한다. 서로 모인 역이 없으면 자리로 가를 수 없어 첫 역이다
-def _at(stations,closed):
+def _at(stations):
     cand=[]
     for s in stations:
         xs=set(nn.get(znorm(s),[]))
@@ -163,7 +162,7 @@ for a in rep['archive']:
     nk=re.sub(r'線$','',nk)
     if any(nk==k or nk.startswith(k) or k.startswith(nk) for k in seenk):continue
     seenk.add(nk)
-    at=_at(a.get('stations') or [],a.get('closed'))
+    at=_at(a.get('stations') or [])
     i='a_'+stable('line',a['name'])
     if i in seen:continue
     seen.add(i)
@@ -187,7 +186,7 @@ for a in (json.load(open(_r,encoding='utf-8')).get('report',[]) if os.path.exist
     nk=re.sub(r'線$','',znorm(n))
     if any(nk==k or nk.startswith(k) or k.startswith(nk) for k in seenk):continue
     seenk.add(nk)
-    at=_at(a.get('order') or [],f"{a['closed_year']}-XX-XX" if a.get('closed_year') else None)
+    at=_at(a.get('order') or [])
     i='a_'+stable('line',n)
     if i in seen and hand:i='a_'+stable('line',a.get('line') or n)
     if i in seen:continue
@@ -287,7 +286,6 @@ for a in arch:
             if kana:t=ko.line(kata2hira(kana),n)
     t=HT['ARCH_KO'].get(n,t)
     # 사람이 넣은 행(archive_fix _add)인데 읽기 근거가 없으면 이름은 일본어 표기 그대로(ja_as_is)다. 읽기를 추정하지 않는다 (결정 132, 명세 결정 6).
-    # 위키 노선도에서만 나온 읽기 없는 행은 사람이 확인하지 않아 그대로 뺀다
     # 읽기 근거가 없는 역도 빼지 않는다. 이름은 일본어 표기 그대로(ja_as_is), ID는 자리 ID(a_<노선>_<앞 역>_<뒤 역>, DESIGN §2.10)다
     # (사용자 결정 2026-11-16: 읽기가 없으면 한자 그대로 보이고, 읽기 근거 수집이 먼저다. 읽기가 없다고 옛 역을 DB에서 빼지 않는다. 예전 결정 132의 「위키 노선도에서만 온 읽기 없는 행은 뺀다」를 바꿈)
     if not t and a['kind']=='stop' and n:

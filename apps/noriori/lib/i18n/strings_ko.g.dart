@@ -59,16 +59,26 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$split$ko split = Translations$split$ko._(_root);
 	late final Translations$lineDetail$ko lineDetail = Translations$lineDetail$ko._(_root);
 	late final Translations$service$ko service = Translations$service$ko._(_root);
+	late final Translations$confirmDelete$ko confirmDelete = Translations$confirmDelete$ko._(_root);
 	late final Translations$deleted$ko deleted = Translations$deleted$ko._(_root);
 	late final Translations$complete$ko complete = Translations$complete$ko._(_root);
 	late final Translations$collection$ko collection = Translations$collection$ko._(_root);
 	late final Translations$visits$ko visits = Translations$visits$ko._(_root);
 	late final Translations$remaining$ko remaining = Translations$remaining$ko._(_root);
 	late final Translations$news$ko news = Translations$news$ko._(_root);
+	late final Translations$transferKind$ko transferKind = Translations$transferKind$ko._(_root);
 	late final Translations$journey$ko journey = Translations$journey$ko._(_root);
 	late final Translations$years$ko years = Translations$years$ko._(_root);
 	late final Translations$trip$ko trip = Translations$trip$ko._(_root);
 	late final Translations$mapSheet$ko mapSheet = Translations$mapSheet$ko._(_root);
+	List<String> get countryNames => [
+		'러시아',
+		'대한민국',
+		'북한',
+		'중국',
+		'대만',
+		'필리핀',
+	];
 	List<String> get prefNames => [
 		'홋카이도',
 		'아오모리',
@@ -151,6 +161,9 @@ class Translations$common$ko {
 
 	/// ko: 'JR 외'
 	String get nonJr => 'JR 외';
+
+	/// ko: '이름 없음'
+	String get unnamed => '이름 없음';
 }
 
 // Path: tabs
@@ -230,8 +243,14 @@ class Translations$start$ko {
 	/// ko: '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능'
 	String get rescueHint => '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능';
 
+	/// ko: '지금 기록 파일의 원본을 그대로 공유'
+	String get rescueOriginalHint => '지금 기록 파일의 원본을 그대로 공유';
+
 	/// ko: '기록 파일 내보냄'
 	String get rescued => '기록 파일 내보냄';
+
+	/// ko: '기록 파일 원본 내보냄'
+	String get rescuedOriginal => '기록 파일 원본 내보냄';
 
 	/// ko: '백업 형식으로 읽지 못해 원본 파일로 내보냄'
 	String get rescuedRaw => '백업 형식으로 읽지 못해 원본 파일로 내보냄';
@@ -281,8 +300,14 @@ class Translations$map$ko {
 	/// ko: '일반 지도'
 	String get mapStyleStandard => '일반 지도';
 
-	/// ko: '도로·건물 표시'
-	String get mapStyleStandardDesc => '도로·건물 표시';
+	/// ko: '도로·건물·지명'
+	String get mapStyleStandardDesc => '도로·건물·지명';
+
+	/// ko: '지형 지도'
+	String get mapStyleTerrain => '지형 지도';
+
+	/// ko: '일반 지도 + 산지·숲·강'
+	String get mapStyleTerrainDesc => '일반 지도 + 산지·숲·강';
 
 	/// ko: '첫 탑승 기록'
 	String get firstRide => '첫 탑승 기록';
@@ -310,6 +335,12 @@ class Translations$map$ko {
 
 	/// ko: '범례'
 	String get legend => '범례';
+
+	/// ko: '나침반'
+	String get compass => '나침반';
+
+	/// ko: '지도 출처 정보'
+	String get about => '지도 출처 정보';
 
 	/// ko: '노선'
 	String get legendLines => '노선';
@@ -353,9 +384,6 @@ class Translations$map$ko {
 	/// ko: '위치 미확인 폐선'
 	String get legendClosedUnknown => '위치 미확인 폐선';
 
-	/// ko: '도보 환승'
-	String get legendWalk => '도보 환승';
-
 	/// ko: '도도부현 탄 비율'
 	String get legendHeat => '도도부현 탄 비율';
 
@@ -389,6 +417,11 @@ class Translations$record$ko {
 
 	/// ko: '기록 삭제됨'
 	String get deleted => '기록 삭제됨';
+
+	/// ko: '(other) {기록 $n건 삭제됨}'
+	String deletedCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건 삭제됨',
+	);
 
 	/// ko: '되돌리기'
 	String get undo => '되돌리기';
@@ -453,9 +486,9 @@ class Translations$record$ko {
 	/// ko: '가져옴'
 	String get sourceImported => '가져옴';
 
-	/// ko: '(other) {갈아탐 $n}'
+	/// ko: '(other) {환승 $n회}'
 	String transfers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '갈아탐 ${n}',
+		other: '환승 ${n}회',
 	);
 
 	/// ko: '승하차'
@@ -463,6 +496,11 @@ class Translations$record$ko {
 
 	/// ko: '통과'
 	String get rolePassed => '통과';
+
+	/// ko: '(other) {이어 탄 기록 $n건}'
+	String connectedRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '이어 탄 기록 ${n}건',
+	);
 
 	/// ko: '탑승 기록 검색'
 	String get search => '탑승 기록 검색';
@@ -562,6 +600,44 @@ class Translations$record$ko {
 
 	/// ko: '삭제: $name'
 	String visitDelete({required Object name}) => '삭제: ${name}';
+
+	/// ko: '(other) {$n개 노선 경유}'
+	String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '${n}개 노선 경유',
+	);
+
+	/// ko: '$k/$n 구간'
+	String journeyMatched({required Object k, required Object n}) => '${k}/${n} 구간';
+
+	/// ko: '확인 필요'
+	String get journeyCheck => '확인 필요';
+
+	/// ko: '이어 탄 기록 수정: $from→$to'
+	String journeyEdit({required Object from, required Object to}) => '이어 탄 기록 수정: ${from}→${to}';
+
+	/// ko: '이어 탄 기록 삭제: $from→$to'
+	String journeyDelete({required Object from, required Object to}) => '이어 탄 기록 삭제: ${from}→${to}';
+
+	/// ko: '이어 탄 기록 $n건 삭제'
+	String journeyDeleted({required Object n}) => '이어 탄 기록 ${n}건 삭제';
+
+	/// ko: '가운데 기록 삭제 · 이어 탄 기록이 끊김'
+	String get journeyGapDeleted => '가운데 기록 삭제 · 이어 탄 기록이 끊김';
+
+	/// ko: '$n건 중 $i번째'
+	String journeyPart({required Object n, required Object i}) => '${n}건 중 ${i}번째';
+
+	/// ko: '일부 모름'
+	String get journeyDateSome => '일부 모름';
+
+	/// ko: '검색 결과'
+	String get searchHit => '검색 결과';
+
+	/// ko: '펼치기'
+	String get expand => '펼치기';
+
+	/// ko: '접기'
+	String get collapse => '접기';
 }
 
 // Path: stats
@@ -753,6 +829,9 @@ class Translations$search$ko {
 	/// ko: '검색 기록 지우기'
 	String get clearRecent => '검색 기록 지우기';
 
+	/// ko: '전체 삭제'
+	String get clearRecentConfirm => '전체 삭제';
+
 	/// ko: '검색 기록 지움'
 	String get recentCleared => '검색 기록 지움';
 
@@ -761,6 +840,9 @@ class Translations$search$ko {
 
 	/// ko: '검색 기록에서 삭제함'
 	String get recentRemoved => '검색 기록에서 삭제함';
+
+	/// ko: '지금 정차 없음'
+	String get stationIdleNow => '지금 정차 없음';
 }
 
 // Path: session
@@ -794,6 +876,9 @@ class Translations$session$ko {
 
 	/// ko: '탑승일'
 	String get dateTitle => '탑승일';
+
+	/// ko: '방문일'
+	String get visitDateTitle => '방문일';
 
 	/// ko: '2015, 2015-03, 2015-03-14, 198X'
 	String get dateHint => '2015, 2015-03, 2015-03-14, 198X';
@@ -1157,6 +1242,9 @@ class Translations$session$ko {
 
 	/// ko: '출발·도착 바꾸기'
 	String get swapEndpoints => '출발·도착 바꾸기';
+
+	/// ko: '막차 기준 전날'
+	String get lastTrainDay => '막차 기준 전날';
 }
 
 // Path: data
@@ -1196,6 +1284,12 @@ class Translations$data$ko {
 
 	/// ko: '지금 백업'
 	String get backupNow => '지금 백업';
+
+	/// ko: '백업 완료'
+	String get backupDone => '백업 완료';
+
+	/// ko: '새로 백업할 내용 없음'
+	String get backupCurrent => '새로 백업할 내용 없음';
 
 	/// ko: '복원'
 	String get restore => '복원';
@@ -1368,17 +1462,6 @@ class Translations$importing$ko {
 
 	/// ko: '기록 거리 합계'
 	String get distance => '기록 거리 합계';
-
-	/// ko: '이미 있는 기록'
-	String get existing => '이미 있는 기록';
-
-	/// ko: '삭제했던 기록도 다시 넣기'
-	String get deleted => '삭제했던 기록도 다시 넣기';
-
-	/// ko: '(other) {노선을 찾지 못한 행 $count건}'
-	String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '노선을 찾지 못한 행 ${count}건',
-	);
 
 	/// ko: '(other) {읽지 못한 행 $count건}'
 	String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -1592,6 +1675,7 @@ class Translations$sources$ko {
 	late final Translations$sources$namuwiki$ko namuwiki = Translations$sources$namuwiki$ko._(_root);
 	late final Translations$sources$noritsubushi$ko noritsubushi = Translations$sources$noritsubushi$ko._(_root);
 	late final Translations$sources$others$ko others = Translations$sources$others$ko._(_root);
+	late final Translations$sources$terrainTiles$ko terrainTiles = Translations$sources$terrainTiles$ko._(_root);
 	late final Translations$sources$openFreeMap$ko openFreeMap = Translations$sources$openFreeMap$ko._(_root);
 	late final Translations$sources$openStreetMap$ko openStreetMap = Translations$sources$openStreetMap$ko._(_root);
 	late final Translations$sources$noto$ko noto = Translations$sources$noto$ko._(_root);
@@ -1608,11 +1692,11 @@ class Translations$editRide$ko {
 	/// ko: '수정됨'
 	String get saved => '수정됨';
 
-	/// ko: '갈아탄 역'
-	String get transfers => '갈아탄 역';
+	/// ko: '환승한 역'
+	String get transfers => '환승한 역';
 
-	/// ko: '지나간 역 중 갈아탄 역 선택'
-	String get transfersHint => '지나간 역 중 갈아탄 역 선택';
+	/// ko: '지나간 역 중 환승한 역 선택'
+	String get transfersHint => '지나간 역 중 환승한 역 선택';
 
 	/// ko: '기록 수정'
 	String get title => '기록 수정';
@@ -1706,6 +1790,21 @@ class Translations$editRide$ko {
 
 	/// ko: '계통으로 다시 고르기'
 	String get serviceRepick => '계통으로 다시 고르기';
+
+	/// ko: '이어 탄 기록 $i/$n'
+	String journeyHeader({required Object i, required Object n}) => '이어 탄 기록 ${i}/${n}';
+
+	/// ko: '전체 수정'
+	String get journeyOpen => '전체 수정';
+
+	/// ko: '이어 탄 기록의 구간 · 전체 수정에서 변경'
+	String get journeyLocked => '이어 탄 기록의 구간 · 전체 수정에서 변경';
+
+	/// ko: '안쪽 끝은 전체 수정에서 변경'
+	String get journeyInnerEnd => '안쪽 끝은 전체 수정에서 변경';
+
+	/// ko: '이어 탄 기록 전체의 날짜'
+	String get journeyDate => '이어 탄 기록 전체의 날짜';
 }
 
 // Path: split
@@ -1733,11 +1832,13 @@ class Translations$split$ko {
 	/// ko: '노선 경계'
 	String get lineBoundaries => '노선 경계';
 
-	/// ko: '갈아탄 역'
-	String get transfers => '갈아탄 역';
+	/// ko: '환승한 역'
+	String get transfers => '환승한 역';
 
-	/// ko: '분기점 $n곳 제외'
-	String hiddenSkipped({required Object n}) => '분기점 ${n}곳 제외';
+	/// ko: '(other) {분기점 $n곳 제외}'
+	String hiddenSkipped({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '분기점 ${n}곳 제외',
+	);
 
 	/// ko: '나눈 역에서 내림'
 	String get alightAtCuts => '나눈 역에서 내림';
@@ -1746,6 +1847,9 @@ class Translations$split$ko {
 	String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '${n}개로 나누기',
 	);
+
+	/// ko: '나누기'
+	String get applyNone => '나누기';
 
 	/// ko: '(other) {기록 $n개로 나눔}'
 	String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -1880,11 +1984,47 @@ class Translations$service$ko {
 	/// ko: '해당일 운행하지 않은 운행 계통'
 	String get none => '해당일 운행하지 않은 운행 계통';
 
-	/// ko: '기록하기'
-	String get save => '기록하기';
-
 	/// ko: '기록할 수 없는 구간 · 날짜 확인 필요'
 	String get failed => '기록할 수 없는 구간 · 날짜 확인 필요';
+}
+
+// Path: confirmDelete
+class Translations$confirmDelete$ko {
+	Translations$confirmDelete$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '기록 삭제'
+	String get ride => '기록 삭제';
+
+	/// ko: '(other) {기록 $n건 삭제}'
+	String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건 삭제',
+	);
+
+	/// ko: '이어 탄 기록 삭제'
+	String get journey => '이어 탄 기록 삭제';
+
+	/// ko: '여정과 기록 삭제'
+	String get trip => '여정과 기록 삭제';
+
+	/// ko: '역 방문 삭제'
+	String get visit => '역 방문 삭제';
+
+	/// ko: '(other) {기록 $n건도 삭제}'
+	String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건도 삭제',
+	);
+
+	/// ko: '노선 기록 삭제'
+	String get line => '노선 기록 삭제';
+
+	/// ko: '(other) {그중 $n건은 이 노선 구간만 삭제, 나머지 유지}'
+	String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지',
+	);
 }
 
 // Path: deleted
@@ -1939,6 +2079,9 @@ class Translations$deleted$ko {
 	String fileDeleted({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '기록 ${n}건 삭제됨',
 	);
+
+	/// ko: '묶음 밖 기록으로 되살림'
+	String get restoredOutside => '묶음 밖 기록으로 되살림';
 }
 
 // Path: complete
@@ -2071,6 +2214,12 @@ class Translations$remaining$ko {
 	/// ko: '남은 구간 없음'
 	String get empty => '남은 구간 없음';
 
+	/// ko: '탄 노선 없음'
+	String get noneRidden => '탄 노선 없음';
+
+	/// ko: '타는 중인 노선 없음'
+	String get noneStarted => '타는 중인 노선 없음';
+
 	/// ko: '위치 사용 불가 · 설정에서 권한 허용 필요'
 	String get nearDenied => '위치 사용 불가 · 설정에서 권한 허용 필요';
 
@@ -2146,6 +2295,24 @@ class Translations$news$ko {
 	String latest({required Object n}) => '최근 ${n}건';
 }
 
+// Path: transferKind
+class Translations$transferKind$ko {
+	Translations$transferKind$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '환승'
+	String get direct => '환승';
+
+	/// ko: '간접환승'
+	String get indirect => '간접환승';
+
+	/// ko: '도보환승'
+	String get walk => '도보환승';
+}
+
 // Path: journey
 class Translations$journey$ko {
 	Translations$journey$ko._(this._root);
@@ -2169,9 +2336,6 @@ class Translations$journey$ko {
 	/// ko: '고르기'
 	String get choose => '고르기';
 
-	/// ko: '기록하기'
-	String get save => '기록하기';
-
 	/// ko: '이어지는 경로 없음'
 	String get none => '이어지는 경로 없음';
 
@@ -2182,6 +2346,305 @@ class Translations$journey$ko {
 	String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '기록 ${n}건 저장',
 	);
+
+	/// ko: '왕복'
+	String get roundTrip => '왕복';
+
+	/// ko: '왕복 $km km'
+	String roundTripKm({required Object km}) => '왕복 ${km} km';
+
+	/// ko: '같은 길로 돌아올 수 없음 · 한 방향 구간'
+	String get wayBackOneWay => '같은 길로 돌아올 수 없음 · 한 방향 구간';
+
+	/// ko: '같은 길로 돌아올 수 없음 · $name 한 방향 정차'
+	String wayBackStop({required Object name}) => '같은 길로 돌아올 수 없음 · ${name} 한 방향 정차';
+
+	/// ko: '같은 길로 돌아올 수 없음'
+	String get wayBackOther => '같은 길로 돌아올 수 없음';
+
+	/// ko: '(other) {왕복 기록 $n건 저장}'
+	String savedRoundTrip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '왕복 기록 ${n}건 저장',
+	);
+
+	/// ko: '내려서 환승함'
+	String get boundaryAlight => '내려서 환승함';
+
+	/// ko: '직통 가능'
+	String get boundaryThrough => '직통 가능';
+
+	/// ko: '통과'
+	String get boundaryPassed => '통과';
+
+	/// ko: '확인 중'
+	String get boundaryLoading => '확인 중';
+
+	/// ko: '$date 이관 · 이후 직통'
+	String seamThrough({required Object date}) => '${date} 이관 · 이후 직통';
+
+	/// ko: '이관 · 이후 직통'
+	String get seamThroughUndated => '이관 · 이후 직통';
+
+	/// ko: '$date 이관'
+	String seam({required Object date}) => '${date} 이관';
+
+	/// ko: '이관'
+	String get seamUndated => '이관';
+
+	/// ko: '출발역에 그날 서는 노선 없음'
+	String get noStopFrom => '출발역에 그날 서는 노선 없음';
+
+	/// ko: '도착역에 그날 서는 노선 없음'
+	String get noStopTo => '도착역에 그날 서는 노선 없음';
+
+	/// ko: '$lines 그날 운휴'
+	String suspendedMiss({required Object lines}) => '${lines} 그날 운휴';
+
+	/// ko: '$lines 그날 운휴 · 우회 경로'
+	String detour({required Object lines}) => '${lines} 그날 운휴 · 우회 경로';
+
+	/// ko: '그날 정차 없음'
+	String get stationIdleDay => '그날 정차 없음';
+
+	/// ko: '그 시기 정차 없음'
+	String get stationIdlePeriod => '그 시기 정차 없음';
+
+	/// ko: '지금 정차 없음'
+	String get stationIdleNow => '지금 정차 없음';
+
+	/// ko: '외 $n'
+	String linesMore({required Object n}) => '외 ${n}';
+
+	/// ko: '경로'
+	String get route => '경로';
+
+	/// ko: '경로 후보'
+	String get routesTitle => '경로 후보';
+
+	/// ko: '다른 경로 찾는 중'
+	String get routesLoading => '다른 경로 찾는 중';
+
+	/// ko: '$i/$n'
+	String routeOf({required Object i, required Object n}) => '${i}/${n}';
+
+	/// ko: '(other) {환승 $n회}'
+	String changes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '환승 ${n}회',
+	);
+
+	/// ko: '환승 없음'
+	String get changesNone => '환승 없음';
+
+	/// ko: '직통 가능 $n'
+	String throughCount({required Object n}) => '직통 가능 ${n}';
+
+	/// ko: '경유'
+	String get via => '경유';
+
+	/// ko: '경유 $n'
+	String viaN({required Object n}) => '경유 ${n}';
+
+	/// ko: '경유역 추가'
+	String get viaAdd => '경유역 추가';
+
+	/// ko: '경유역 빼기'
+	String get viaRemove => '경유역 빼기';
+
+	/// ko: '여기서 환승'
+	String get viaChange => '여기서 환승';
+
+	/// ko: '출발·도착·경유와 같은 역'
+	String get viaSame => '출발·도착·경유와 같은 역';
+
+	/// ko: '경유역을 지나는 경로 없음'
+	String get viaNone => '경유역을 지나는 경로 없음';
+
+	/// ko: '내림'
+	String get boundaryStop => '내림';
+
+	/// ko: '경유'
+	String get boundaryVia => '경유';
+
+	/// ko: '같은 열차로 직통'
+	String get boundaryStayed => '같은 열차로 직통';
+
+	/// ko: '경로 그림'
+	String get figure => '경로 그림';
+
+	/// ko: '펼치기'
+	String get figureExpand => '펼치기';
+
+	/// ko: '접기'
+	String get figureCollapse => '접기';
+
+	/// ko: '완료'
+	String get done => '완료';
+
+	/// ko: '조합 경로 확인 중'
+	String get comboChecking => '조합 경로 확인 중';
+
+	/// ko: '조합 경로'
+	String get comboTitle => '조합 경로';
+
+	/// ko: '조합 경로 추가 · ${n}번 후보'
+	String comboAdded({required Object n}) => '조합 경로 추가 · ${n}번 후보';
+
+	/// ko: '조합 경로 없음 · ${n}번 후보로 변경'
+	String comboFallback({required Object n}) => '조합 경로 없음 · ${n}번 후보로 변경';
+
+	/// ko: '$ranges 구간도 함께 변경'
+	String alsoChanged({required Object ranges}) => '${ranges} 구간도 함께 변경';
+
+	/// ko: '$a～$b'
+	String span({required Object a, required Object b}) => '${a}～${b}';
+
+	/// ko: ', '
+	String get listSep => ', ';
+
+	/// ko: '기록 노선 $line'
+	String recordedAs({required Object line}) => '기록 노선 ${line}';
+
+	/// ko: '직통 계통'
+	String get autoService => '직통 계통';
+
+	/// ko: '운행 계통 고르기'
+	String get pickService => '운행 계통 고르기';
+
+	/// ko: '바꾸기'
+	String get changeService => '바꾸기';
+
+	/// ko: '(other) {계통 $n}'
+	String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '계통 ${n}',
+	);
+
+	/// ko: '이 구간의 운행 계통'
+	String get serviceTitle => '이 구간의 운행 계통';
+
+	/// ko: '표시용 · 기록 노선은 그대로'
+	String get serviceNote => '표시용 · 기록 노선은 그대로';
+
+	/// ko: '정하지 않음 · $line'
+	String serviceNone({required Object line}) => '정하지 않음 · ${line}';
+
+	/// ko: '(other) {이 구간 ${n}역 통과}'
+	String servicePasses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '이 구간 ${n}역 통과',
+	);
+
+	/// ko: '${range}도 함께'
+	String serviceAlso({required Object range}) => '${range}도 함께';
+
+	/// ko: '운행 시기 불확실'
+	String get serviceMaybe => '운행 시기 불확실';
+
+	/// ko: '$range 구간도 함께 $name'
+	String serviceBundled({required Object range, required Object name}) => '${range} 구간도 함께 ${name}';
+
+	/// ko: '경로 미선택 · 경로를 누르면 선택'
+	String get noneHint => '경로 미선택 · 경로를 누르면 선택';
+
+	/// ko: '경로 미선택'
+	String get noRoute => '경로 미선택';
+
+	/// ko: '다른 경로 $n'
+	String otherRoutes({required Object n}) => '다른 경로 ${n}';
+
+	/// ko: '(other) {1번과 같음 · 노선 $n}'
+	String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '1번과 같음 · 노선 ${n}',
+	);
+
+	/// ko: '노선 이름 보기'
+	String get linesShow => '노선 이름 보기';
+
+	/// ko: '노선 이름 접기'
+	String get linesHide => '노선 이름 접기';
+
+	/// ko: '$name 경유'
+	String viaStation({required Object name}) => '${name} 경유';
+
+	/// ko: '원하는 경로가 없으면 경유역 추가'
+	String get viaHint => '원하는 경로가 없으면 경유역 추가';
+
+	/// ko: '경유역 바꾸기'
+	String get viaFull => '경유역 바꾸기';
+
+	/// ko: '(other) {노선 $n}'
+	String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '노선 ${n}',
+	);
+
+	/// ko: '${n}번 후보'
+	String candidate({required Object n}) => '${n}번 후보';
+
+	/// ko: '승차'
+	String get stopBoard => '승차';
+
+	/// ko: '하차'
+	String get stopExit => '하차';
+
+	/// ko: '이어 탄 기록 수정'
+	String get editTitle => '이어 탄 기록 수정';
+
+	/// ko: '저장'
+	String get editSave => '저장';
+
+	/// ko: '저장된 경로'
+	String get storedRoute => '저장된 경로';
+
+	/// ko: '저장된 경로로'
+	String get storedRestore => '저장된 경로로';
+
+	/// ko: '기록마다 날짜 다름 · 날짜를 고치면 하나로 맞춤'
+	String get datesDiffer => '기록마다 날짜 다름 · 날짜를 고치면 하나로 맞춤';
+
+	/// ko: '그날 없는 운행 계통 · 정하지 않음으로 변경'
+	String get serviceCleared => '그날 없는 운행 계통 · 정하지 않음으로 변경';
+
+	/// ko: '(other) {메모가 있는 기록 $n건 삭제 · 「삭제한 기록」에 30일 보관}'
+	String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '메모가 있는 기록 ${n}건 삭제 · 「삭제한 기록」에 30일 보관',
+	);
+
+	/// ko: '메모가 옮겨지는 기록'
+	String get memoMoved => '메모가 옮겨지는 기록';
+
+	/// ko: '저장 전 확인'
+	String get editConfirm => '저장 전 확인';
+
+	/// ko: '이어 탄 기록 삭제'
+	String get editDelete => '이어 탄 기록 삭제';
+
+	/// ko: '이어 탄 기록 수정됨'
+	String get editSaved => '이어 탄 기록 수정됨';
+
+	/// ko: '그사이 바뀐 기록 · 다시 열어 수정'
+	String get editStale => '그사이 바뀐 기록 · 다시 열어 수정';
+
+	/// ko: '확인 필요 · 경로를 고르면 정리'
+	String get overlapHint => '확인 필요 · 경로를 고르면 정리';
+
+	/// ko: '노선 변경: $from → $to'
+	String dateLines({required Object from, required Object to}) => '노선 변경: ${from} → ${to}';
+
+	/// ko: '노선 변경: $lines'
+	String dateLinesNow({required Object lines}) => '노선 변경: ${lines}';
+
+	/// ko: '환승 표시 해제: $stations'
+	String dateTransferLost({required Object stations}) => '환승 표시 해제: ${stations}';
+
+	/// ko: '환승 필요: $stations'
+	String dateTransferForced({required Object stations}) => '환승 필요: ${stations}';
+
+	/// ko: '나눈 기록은 노선마다 한 건으로 합쳐짐'
+	String get splitMerged => '나눈 기록은 노선마다 한 건으로 합쳐짐';
+
+	/// ko: '끊긴 구간 · 다른 경로를 고르면 이어짐'
+	String get gapNote => '끊긴 구간 · 다른 경로를 고르면 이어짐';
+
+	/// ko: '승하차가 기록마다 다름 · 저장하면 하나로 맞춤'
+	String get pairNote => '승하차가 기록마다 다름 · 저장하면 하나로 맞춤';
 }
 
 // Path: years
@@ -2299,9 +2762,6 @@ class Translations$trip$ko {
 
 	/// ko: '여정과 기록 삭제'
 	String get delete => '여정과 기록 삭제';
-
-	/// ko: '여정의 기록도 삭제 · 5초 안에 되돌리기 가능'
-	String get deleteHint => '여정의 기록도 삭제 · 5초 안에 되돌리기 가능';
 
 	/// ko: '여정과 기록 삭제됨'
 	String get deleted => '여정과 기록 삭제됨';
@@ -2904,8 +3364,8 @@ class Translations$sources$naturalEarth$ko {
 	/// ko: 'Natural Earth'
 	String get name => 'Natural Earth';
 
-	/// ko: '일본 밖 주변 땅의 모양 (배경)'
-	String get use => '일본 밖 주변 땅의 모양 (배경)';
+	/// ko: '일본 밖 주변 땅의 모양과 국경선 (배경)'
+	String get use => '일본 밖 주변 땅의 모양과 국경선 (배경)';
 
 	/// ko: 'Public Domain. Made with Natural Earth'
 	String get terms => 'Public Domain. Made with Natural Earth';
@@ -2976,8 +3436,8 @@ class Translations$sources$wikidata$ko {
 	/// ko: 'Wikidata'
 	String get name => 'Wikidata';
 
-	/// ko: '영어 이름, 일부 역 좌표'
-	String get use => '영어 이름, 일부 역 좌표';
+	/// ko: '영어 이름, 일부 역·시 좌표, 노선 색(근사)'
+	String get use => '영어 이름, 일부 역·시 좌표, 노선 색(근사)';
 
 	/// ko: 'CC0 1.0'
 	String get terms => 'CC0 1.0';
@@ -3037,6 +3497,24 @@ class Translations$sources$others$ko {
 	String get terms => '사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md';
 }
 
+// Path: sources.terrainTiles
+class Translations$sources$terrainTiles$ko {
+	Translations$sources$terrainTiles$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: 'Terrain Tiles (Mapzen, AWS Open Data)'
+	String get name => 'Terrain Tiles (Mapzen, AWS Open Data)';
+
+	/// ko: '지형 지도의 산 음영 (온라인)'
+	String get use => '지형 지도의 산 음영 (온라인)';
+
+	/// ko: 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA'
+	String get terms => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA';
+}
+
 // Path: sources.openFreeMap
 class Translations$sources$openFreeMap$ko {
 	Translations$sources$openFreeMap$ko._(this._root);
@@ -3048,8 +3526,8 @@ class Translations$sources$openFreeMap$ko {
 	/// ko: 'OpenFreeMap'
 	String get name => 'OpenFreeMap';
 
-	/// ko: '지도의 호수·강·도로·건물 (온라인)'
-	String get use => '지도의 호수·강·도로·건물 (온라인)';
+	/// ko: '지도의 호수·강·숲·도로·건물 (온라인)'
+	String get use => '지도의 호수·강·숲·도로·건물 (온라인)';
 
 	/// ko: 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap'
 	String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
@@ -3103,6 +3581,7 @@ extension on Translations {
 			'app.loadFailed' => '불러오기 실패 · 앱 다시 열기 필요',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'JR 외',
+			'common.unnamed' => '이름 없음',
 			'tabs.map' => '지도',
 			'tabs.record' => '기록',
 			'tabs.stats' => '통계',
@@ -3123,7 +3602,9 @@ extension on Translations {
 			'start.errorCode' => ({required Object code}) => '코드 ${code}',
 			'start.rescue' => '기록 파일 내보내기',
 			'start.rescueHint' => '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능',
+			'start.rescueOriginalHint' => '지금 기록 파일의 원본을 그대로 공유',
 			'start.rescued' => '기록 파일 내보냄',
+			'start.rescuedOriginal' => '기록 파일 원본 내보냄',
 			'start.rescuedRaw' => '백업 형식으로 읽지 못해 원본 파일로 내보냄',
 			'start.rescueNone' => '내보낼 기록 파일 없음',
 			'start.rescueFailed' => '기록 파일 내보내기 실패',
@@ -3137,7 +3618,9 @@ extension on Translations {
 			'map.mapStylePlain' => '플레인 지도',
 			'map.mapStylePlainDesc' => '도도부현 경계만',
 			'map.mapStyleStandard' => '일반 지도',
-			'map.mapStyleStandardDesc' => '도로·건물 표시',
+			'map.mapStyleStandardDesc' => '도로·건물·지명',
+			'map.mapStyleTerrain' => '지형 지도',
+			'map.mapStyleTerrainDesc' => '일반 지도 + 산지·숲·강',
 			'map.firstRide' => '첫 탑승 기록',
 			'map.firstRideHint' => '노선 선택 후 역 2개 누르기',
 			'map.left' => ({required Object km}) => '${km} km 남음',
@@ -3147,6 +3630,8 @@ extension on Translations {
 			'map.yearHint' => '그해까지 탄 구간만 색 표시',
 			'map.heat' => '도도부현',
 			'map.legend' => '범례',
+			'map.compass' => '나침반',
+			'map.about' => '지도 출처 정보',
 			'map.legendLines' => '노선',
 			'map.legendStations' => '역',
 			'map.legendOther' => '그 밖',
@@ -3161,7 +3646,6 @@ extension on Translations {
 			'map.legendClosedRidden' => '탄 폐선',
 			'map.legendClosedUnridden' => '안 탄 폐선',
 			'map.legendClosedUnknown' => '위치 미확인 폐선',
-			'map.legendWalk' => '도보 환승',
 			'map.legendHeat' => '도도부현 탄 비율',
 			'map.chip.ridden' => '승차만',
 			'map.chip.closed' => '폐선',
@@ -3179,6 +3663,7 @@ extension on Translations {
 			'record.status.invalid' => '확인 필요',
 			'record.status.error' => '계산 실패',
 			'record.deleted' => '기록 삭제됨',
+			'record.deletedCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제됨', ), 
 			'record.undo' => '되돌리기',
 			'record.delete' => '삭제',
 			'record.km' => ({required Object km}) => '${km} km',
@@ -3216,9 +3701,10 @@ extension on Translations {
 			'record.passedAt' => ({required Object name}) => '${name} 통과',
 			'record.sourceNoritsubushi' => '노리츠부시',
 			'record.sourceImported' => '가져옴',
-			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '갈아탐 ${n}', ), 
+			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '환승 ${n}회', ), 
 			'record.roleAlighted' => '승하차',
 			'record.rolePassed' => '통과',
+			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이어 탄 기록 ${n}건', ), 
 			'record.search' => '탑승 기록 검색',
 			'record.searchHint' => '노선·역 이름',
 			'record.searchClose' => '검색 닫기',
@@ -3252,6 +3738,18 @@ extension on Translations {
 			'record.stationRides' => ({required Object n}) => '이 역을 지난 기록 · ${n}건',
 			'record.showRides' => '기록 보기',
 			'record.visitDelete' => ({required Object name}) => '삭제: ${name}',
+			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개 노선 경유', ), 
+			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} 구간',
+			'record.journeyCheck' => '확인 필요',
+			'record.journeyEdit' => ({required Object from, required Object to}) => '이어 탄 기록 수정: ${from}→${to}',
+			'record.journeyDelete' => ({required Object from, required Object to}) => '이어 탄 기록 삭제: ${from}→${to}',
+			'record.journeyDeleted' => ({required Object n}) => '이어 탄 기록 ${n}건 삭제',
+			'record.journeyGapDeleted' => '가운데 기록 삭제 · 이어 탄 기록이 끊김',
+			'record.journeyPart' => ({required Object n, required Object i}) => '${n}건 중 ${i}번째',
+			'record.journeyDateSome' => '일부 모름',
+			'record.searchHit' => '검색 결과',
+			'record.expand' => '펼치기',
+			'record.collapse' => '접기',
 			'stats.totalRidden' => ({required Object km}) => '누적 탑승 거리 ${km} km',
 			'stats.empty' => '기록을 추가하면 완주율 표시',
 			'stats.current' => '현재 노선',
@@ -3307,15 +3805,18 @@ extension on Translations {
 			'search.formerly' => ({required Object name}) => '옛 이름 ${name}',
 			'search.recent' => '최근 검색',
 			'search.clearRecent' => '검색 기록 지우기',
+			'search.clearRecentConfirm' => '전체 삭제',
 			'search.recentCleared' => '검색 기록 지움',
 			'search.removeRecent' => '검색 기록에서 삭제',
 			'search.recentRemoved' => '검색 기록에서 삭제함',
+			'search.stationIdleNow' => '지금 정차 없음',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}바퀴', ), 
 			'session.lapLess' => '한 바퀴 줄이기',
 			'session.lapMore' => '한 바퀴 늘리기',
 			'session.foldStops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}역', ), 
 			'session.away' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '+${n}역', ), 
 			'session.dateTitle' => '탑승일',
+			'session.visitDateTitle' => '방문일',
 			'session.dateHint' => '2015, 2015-03, 2015-03-14, 198X',
 			'session.dateUnknown' => '날짜 모름',
 			'session.dateUnknownHint' => '날짜 모름 · 역은 모든 시기, 직통·환승은 마지막 상태',
@@ -3442,6 +3943,7 @@ extension on Translations {
 			'session.spokenNotOpen' => '아직 개업 전',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, 분기',
 			'session.swapEndpoints' => '출발·도착 바꾸기',
+			'session.lastTrainDay' => '막차 기준 전날',
 			'data.osBackupLarge' => '기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요',
 			'data.title' => '백업과 복원',
 			'data.folder' => '백업 폴더',
@@ -3452,6 +3954,8 @@ extension on Translations {
 			'data.never' => '없음',
 			'data.lastFailed' => '마지막 백업 실패',
 			'data.backupNow' => '지금 백업',
+			'data.backupDone' => '백업 완료',
+			'data.backupCurrent' => '새로 백업할 내용 없음',
 			'data.restore' => '복원',
 			'data.restoreHint' => '백업 파일을 현재 기록에 병합. 같은 기록은 나중에 수정한 쪽 유지',
 			'data.noFiles' => '백업 파일 없음',
@@ -3530,9 +4034,6 @@ extension on Translations {
 			'importing.fresh' => '새 기록',
 			'importing.rows' => ({required Object count}) => '${count}건',
 			'importing.distance' => '기록 거리 합계',
-			'importing.existing' => '이미 있는 기록',
-			'importing.deleted' => '삭제했던 기록도 다시 넣기',
-			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선을 찾지 못한 행 ${count}건', ), 
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '읽지 못한 행 ${count}건', ), 
 			'importing.brokenHint' => '형식 오류로 제외',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '거리가 다른 행 ${count}건', ), 
@@ -3588,6 +4089,8 @@ extension on Translations {
 			'ticket.noDate' => '날짜 모름',
 			'ticket.allTime' => '역대',
 			'ticket.close' => '닫기',
+			_ => null,
+		} ?? switch (path) {
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
@@ -3600,7 +4103,7 @@ extension on Translations {
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.naturalEarth.name' => 'Natural Earth',
-			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양 (배경)',
+			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양과 국경선 (배경)',
 			'sources.naturalEarth.terms' => 'Public Domain. Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
@@ -3611,10 +4114,8 @@ extension on Translations {
 			'sources.wikipedia.name' => '일본어 위키백과',
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
+			'sources.wikidata.use' => '영어 이름, 일부 역·시 좌표, 노선 색(근사)',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => '나무위키',
 			'sources.namuwiki.use' => '한국어 표제어 표기. 본문은 쓰지 않음',
@@ -3625,8 +4126,11 @@ extension on Translations {
 			'sources.others.name' => '그 밖의 사실 근거',
 			'sources.others.use' => '사업자 공식 자료(영어 역 이름 등), 公共交通オープンデータセンター, 국립국회도서관·국립공문서관 공개 자료, 日本郵便 우편번호 자료, 역명판 사진',
 			'sources.others.terms' => '사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md',
+			'sources.terrainTiles.name' => 'Terrain Tiles (Mapzen, AWS Open Data)',
+			'sources.terrainTiles.use' => '지형 지도의 산 음영 (온라인)',
+			'sources.terrainTiles.terms' => 'SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '지도의 호수·강·도로·건물 (온라인)',
+			'sources.openFreeMap.use' => '지도의 호수·강·숲·도로·건물 (온라인)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02에 없는 선로 모양',
@@ -3635,8 +4139,8 @@ extension on Translations {
 			'sources.noto.use' => '지도의 역 이름 글자',
 			'sources.noto.terms' => 'SIL OFL 1.1. 전문은 오픈소스 라이선스 화면',
 			'editRide.saved' => '수정됨',
-			'editRide.transfers' => '갈아탄 역',
-			'editRide.transfersHint' => '지나간 역 중 갈아탄 역 선택',
+			'editRide.transfers' => '환승한 역',
+			'editRide.transfersHint' => '지나간 역 중 환승한 역 선택',
 			'editRide.title' => '기록 수정',
 			'editRide.missing' => '기록 없음',
 			'editRide.date' => '탑승일',
@@ -3668,15 +4172,21 @@ extension on Translations {
 			'editRide.split' => '기록 나누기',
 			'editRide.saveBeforeSplit' => '저장 뒤 가능',
 			'editRide.serviceRepick' => '계통으로 다시 고르기',
+			'editRide.journeyHeader' => ({required Object i, required Object n}) => '이어 탄 기록 ${i}/${n}',
+			'editRide.journeyOpen' => '전체 수정',
+			'editRide.journeyLocked' => '이어 탄 기록의 구간 · 전체 수정에서 변경',
+			'editRide.journeyInnerEnd' => '안쪽 끝은 전체 수정에서 변경',
+			'editRide.journeyDate' => '이어 탄 기록 전체의 날짜',
 			'split.title' => '기록 나누기',
 			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}개', ), 
 			'split.alightedAdded' => ({required Object n}) => '내린 역 +${n}',
 			'split.copied' => '메모·열차 등 나머지 항목은 모든 조각에 복사됨',
 			'split.lineBoundaries' => '노선 경계',
-			'split.transfers' => '갈아탄 역',
-			'split.hiddenSkipped' => ({required Object n}) => '분기점 ${n}곳 제외',
+			'split.transfers' => '환승한 역',
+			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '분기점 ${n}곳 제외', ), 
 			'split.alightAtCuts' => '나눈 역에서 내림',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개로 나누기', ), 
+			'split.applyNone' => '나누기',
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}개로 나눔', ), 
 			'split.occurrence' => ({required Object n}) => '${n}번째',
 			'split.cutHere' => '여기서 나누기',
@@ -3714,8 +4224,15 @@ extension on Translations {
 			'lineDetail.missing' => '노선 없음',
 			'service.kind' => '운행 계통',
 			'service.none' => '해당일 운행하지 않은 운행 계통',
-			'service.save' => '기록하기',
 			'service.failed' => '기록할 수 없는 구간 · 날짜 확인 필요',
+			'confirmDelete.ride' => '기록 삭제',
+			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
+			'confirmDelete.journey' => '이어 탄 기록 삭제',
+			'confirmDelete.trip' => '여정과 기록 삭제',
+			'confirmDelete.visit' => '역 방문 삭제',
+			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건도 삭제', ), 
+			'confirmDelete.line' => '노선 기록 삭제',
+			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지', ), 
 			'deleted.fileOldest' => '예전에 가져온 기록',
 			'deleted.title' => '삭제한 기록',
 			'deleted.empty' => '삭제한 기록 없음',
@@ -3729,6 +4246,7 @@ extension on Translations {
 			'deleted.fileDeleteConfirm' => '삭제',
 			'deleted.fileDeleteCancel' => '취소',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제됨', ), 
+			'deleted.restoredOutside' => '묶음 밖 기록으로 되살림',
 			'complete.credit' => 'noriori로 기록',
 			'complete.share' => '공유하기',
 			'complete.close' => '닫기',
@@ -3758,6 +4276,8 @@ extension on Translations {
 			'remaining.near' => '가까운 곳',
 			'remaining.operators' => '회사별',
 			'remaining.empty' => '남은 구간 없음',
+			'remaining.noneRidden' => '탄 노선 없음',
+			'remaining.noneStarted' => '타는 중인 노선 없음',
 			'remaining.nearDenied' => '위치 사용 불가 · 설정에서 권한 허용 필요',
 			'remaining.nearNone' => ({required Object km}) => '${km} km 안에 남은 구간 없음',
 			'remaining.nearAway' => ({required Object km}) => '${km} km',
@@ -3779,15 +4299,112 @@ extension on Translations {
 			'news.recordChanges' => '기록 변경',
 			'news.networkChanges' => '철도망 변경',
 			'news.latest' => ({required Object n}) => '최근 ${n}건',
+			'transferKind.direct' => '환승',
+			'transferKind.indirect' => '간접환승',
+			'transferKind.walk' => '도보환승',
 			'journey.title' => '여러 노선 한 번에 기록',
 			'journey.hint' => '출발역과 도착역을 고르면 경로를 찾아 여정으로 기록',
 			'journey.from' => '출발',
 			'journey.to' => '도착',
 			'journey.choose' => '고르기',
-			'journey.save' => '기록하기',
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 
+			'journey.roundTrip' => '왕복',
+			'journey.roundTripKm' => ({required Object km}) => '왕복 ${km} km',
+			'journey.wayBackOneWay' => '같은 길로 돌아올 수 없음 · 한 방향 구간',
+			'journey.wayBackStop' => ({required Object name}) => '같은 길로 돌아올 수 없음 · ${name} 한 방향 정차',
+			'journey.wayBackOther' => '같은 길로 돌아올 수 없음',
+			'journey.savedRoundTrip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '왕복 기록 ${n}건 저장', ), 
+			'journey.boundaryAlight' => '내려서 환승함',
+			'journey.boundaryThrough' => '직통 가능',
+			'journey.boundaryPassed' => '통과',
+			'journey.boundaryLoading' => '확인 중',
+			'journey.seamThrough' => ({required Object date}) => '${date} 이관 · 이후 직통',
+			'journey.seamThroughUndated' => '이관 · 이후 직통',
+			'journey.seam' => ({required Object date}) => '${date} 이관',
+			'journey.seamUndated' => '이관',
+			'journey.noStopFrom' => '출발역에 그날 서는 노선 없음',
+			'journey.noStopTo' => '도착역에 그날 서는 노선 없음',
+			'journey.suspendedMiss' => ({required Object lines}) => '${lines} 그날 운휴',
+			'journey.detour' => ({required Object lines}) => '${lines} 그날 운휴 · 우회 경로',
+			'journey.stationIdleDay' => '그날 정차 없음',
+			'journey.stationIdlePeriod' => '그 시기 정차 없음',
+			'journey.stationIdleNow' => '지금 정차 없음',
+			'journey.linesMore' => ({required Object n}) => '외 ${n}',
+			'journey.route' => '경로',
+			'journey.routesTitle' => '경로 후보',
+			'journey.routesLoading' => '다른 경로 찾는 중',
+			'journey.routeOf' => ({required Object i, required Object n}) => '${i}/${n}',
+			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '환승 ${n}회', ), 
+			'journey.changesNone' => '환승 없음',
+			'journey.throughCount' => ({required Object n}) => '직통 가능 ${n}',
+			'journey.via' => '경유',
+			'journey.viaN' => ({required Object n}) => '경유 ${n}',
+			'journey.viaAdd' => '경유역 추가',
+			'journey.viaRemove' => '경유역 빼기',
+			'journey.viaChange' => '여기서 환승',
+			'journey.viaSame' => '출발·도착·경유와 같은 역',
+			'journey.viaNone' => '경유역을 지나는 경로 없음',
+			'journey.boundaryStop' => '내림',
+			'journey.boundaryVia' => '경유',
+			'journey.boundaryStayed' => '같은 열차로 직통',
+			'journey.figure' => '경로 그림',
+			'journey.figureExpand' => '펼치기',
+			'journey.figureCollapse' => '접기',
+			'journey.done' => '완료',
+			'journey.comboChecking' => '조합 경로 확인 중',
+			'journey.comboTitle' => '조합 경로',
+			'journey.comboAdded' => ({required Object n}) => '조합 경로 추가 · ${n}번 후보',
+			'journey.comboFallback' => ({required Object n}) => '조합 경로 없음 · ${n}번 후보로 변경',
+			'journey.alsoChanged' => ({required Object ranges}) => '${ranges} 구간도 함께 변경',
+			'journey.span' => ({required Object a, required Object b}) => '${a}～${b}',
+			'journey.listSep' => ', ',
+			'journey.recordedAs' => ({required Object line}) => '기록 노선 ${line}',
+			'journey.autoService' => '직통 계통',
+			'journey.pickService' => '운행 계통 고르기',
+			'journey.changeService' => '바꾸기',
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '계통 ${n}', ), 
+			'journey.serviceTitle' => '이 구간의 운행 계통',
+			'journey.serviceNote' => '표시용 · 기록 노선은 그대로',
+			'journey.serviceNone' => ({required Object line}) => '정하지 않음 · ${line}',
+			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이 구간 ${n}역 통과', ), 
+			'journey.serviceAlso' => ({required Object range}) => '${range}도 함께',
+			'journey.serviceMaybe' => '운행 시기 불확실',
+			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} 구간도 함께 ${name}',
+			'journey.noneHint' => '경로 미선택 · 경로를 누르면 선택',
+			'journey.noRoute' => '경로 미선택',
+			'journey.otherRoutes' => ({required Object n}) => '다른 경로 ${n}',
+			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}', ), 
+			'journey.linesShow' => '노선 이름 보기',
+			'journey.linesHide' => '노선 이름 접기',
+			'journey.viaStation' => ({required Object name}) => '${name} 경유',
+			'journey.viaHint' => '원하는 경로가 없으면 경유역 추가',
+			'journey.viaFull' => '경유역 바꾸기',
+			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
+			'journey.candidate' => ({required Object n}) => '${n}번 후보',
+			'journey.stopBoard' => '승차',
+			'journey.stopExit' => '하차',
+			'journey.editTitle' => '이어 탄 기록 수정',
+			'journey.editSave' => '저장',
+			'journey.storedRoute' => '저장된 경로',
+			'journey.storedRestore' => '저장된 경로로',
+			'journey.datesDiffer' => '기록마다 날짜 다름 · 날짜를 고치면 하나로 맞춤',
+			'journey.serviceCleared' => '그날 없는 운행 계통 · 정하지 않음으로 변경',
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '메모가 있는 기록 ${n}건 삭제 · 「삭제한 기록」에 30일 보관', ), 
+			'journey.memoMoved' => '메모가 옮겨지는 기록',
+			'journey.editConfirm' => '저장 전 확인',
+			'journey.editDelete' => '이어 탄 기록 삭제',
+			'journey.editSaved' => '이어 탄 기록 수정됨',
+			'journey.editStale' => '그사이 바뀐 기록 · 다시 열어 수정',
+			'journey.overlapHint' => '확인 필요 · 경로를 고르면 정리',
+			'journey.dateLines' => ({required Object from, required Object to}) => '노선 변경: ${from} → ${to}',
+			'journey.dateLinesNow' => ({required Object lines}) => '노선 변경: ${lines}',
+			'journey.dateTransferLost' => ({required Object stations}) => '환승 표시 해제: ${stations}',
+			'journey.dateTransferForced' => ({required Object stations}) => '환승 필요: ${stations}',
+			'journey.splitMerged' => '나눈 기록은 노선마다 한 건으로 합쳐짐',
+			'journey.gapNote' => '끊긴 구간 · 다른 경로를 고르면 이어짐',
+			'journey.pairNote' => '승하차가 기록마다 다름 · 저장하면 하나로 맞춤',
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',
@@ -3828,7 +4445,6 @@ extension on Translations {
 			'trip.emptyHint' => '탑승 기록을 길게 눌러 여정으로 묶기',
 			'trip.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건', ), 
 			'trip.delete' => '여정과 기록 삭제',
-			'trip.deleteHint' => '여정의 기록도 삭제 · 5초 안에 되돌리기 가능',
 			'trip.deleted' => '여정과 기록 삭제됨',
 			'trip.missing' => '여정 없음',
 			'mapSheet.beyond' => '이 역 너머 폐지 구간',
@@ -3845,6 +4461,12 @@ extension on Translations {
 			'mapSheet.closed' => '폐선',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} 노선 상세',
 			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · 이 역을 지나는 노선',
+			'countryNames.0' => '러시아',
+			'countryNames.1' => '대한민국',
+			'countryNames.2' => '북한',
+			'countryNames.3' => '중국',
+			'countryNames.4' => '대만',
+			'countryNames.5' => '필리핀',
 			'prefNames.0' => '홋카이도',
 			'prefNames.1' => '아오모리',
 			'prefNames.2' => '이와테',

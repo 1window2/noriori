@@ -5,13 +5,13 @@
 
 경계로 보는 조건(모두 맞아야 한다, 5회차 장음 점검 2026-11-25):
 - 뒤 단위의 읽기가 お·う로 시작하고, 앞 읽기의 끝 글자가 장음을 만들 수 있는 글자(お단·う단)다
-- 뒤 읽기가 그 한자의 자주 나오는 읽기이고(3번 이상, 그 한자 읽기의 20% 이상), 장음과 헷갈릴 수 없는 자리(이름 첫머리이거나 앞 글자가 お단·う단이 아닌 자리)에서도 두 번 이상 나온 읽기다. 小路 こうじ의 路=うじ처럼 장음 자리에서만 나오는 읽기는 나눔이 서로를 굳힌 것이라 믿지 않는다
-- 앞 단위가 한자면 그 읽기도 자주 나오는 읽기다(青梅 おうめ의 青=お는 아니다)
-- 뒤 읽기가 う 한 글자가 아니다(由宇 ゆう: う 하나는 장음 표시와 구별되지 않는다)
+- 뒤 읽기가 장음과 헷갈릴 수 없는 자리(이름 첫머리이거나 앞 글자가 お단·う단이 아닌 자리)에서 두 번 이상 나온 읽기이거나 손 목록(KNOWN_START)의 훈독이다. 小路 こうじ의 路=うじ처럼 장음 자리에서만 나오는 읽기는 나눔이 서로를 굳힌 것이라 믿지 않는다
+- 生를 う·お 한 글자로 읽은 자리는 경계가 아니다(葛生 くずう). 다른 한자의 う 한 글자는 경계다(陸中宇部, 由宇 Yuu)
 - 작은 ゃゅょ 뒤 う 앞에서는 나누지 않는다(きょう·ちゅう는 음독 한 덩어리)
 - 숫자·로마자가 든 이름은 나누지 않는다(정렬할 수 없다)
 """
 import json,math,os,re,unicodedata
+from lib import kata2hira
 
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _T=None
@@ -20,7 +20,7 @@ KANA_EQ={'ヶ':('か','が','け'),'ケ':('か','が','け'),'ノ':('の',),'の
 _NOSTART='ゃゅょぁぃぅぇぉっんー'
 
 def _hira(s):
-    return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in unicodedata.normalize('NFKC',s))
+    return kata2hira(unicodedata.normalize('NFKC',s))
 
 def table():
     global _T
@@ -56,8 +56,8 @@ def logp(cnt,tot,c,r,prev=None):
     if v:return math.log(v/(tot.get(c,0)+2))
     return -6.0-1.5*abs(len(r)-1.6)
 
-# 손 목록의 훈독(en_rules.WORD_START: 浦 うら, 内 うち, 兎 うさぎ …)은 장음 자리에서도 확인된 읽기로 본다
-KNOWN_START={'浦':'うら','裏':'うら','内':'うち','牛':'うし','魚':'うお','海':'うみ','兎':'うさぎ','畝':'うね','上':'うえ','尾':'お'}
+# 손 목록의 훈독(en_rules.WORD_START도 이 표를 쓴다: 浦 うら, 内 うち, 兎 うさぎ …)은 장음 자리에서도 확인된 읽기로 본다
+KNOWN_START={'内':'うち','浦':'うら','裏':'うら','牛':'うし','魚':'うお','海':'うみ','兎':'うさぎ','畝':'うね','上':'うえ','尾':'お'}
 def _known(safe,c,r):
     """장음과 헷갈릴 수 없는 자리에서 두 번 이상 본 읽기이거나 손 목록의 훈독. safe가 아직 없으면(학습 첫 단계) 손 목록만"""
     return KNOWN_START.get(c)==r or (safe is not None and safe.get(c,{}).get(r,0)>=2)
@@ -111,21 +111,25 @@ def seg(j,k,cnt=None,tot=None,safe=None):
 LONG1=re.compile('([おこそとのほもよろごぞどぼぽょ])[うお]');LONG2=re.compile('([うくすつぬふむゆるぐずづぶぷゅ])う')
 def _within(r):return LONG2.sub(r'\1',LONG1.sub(r'\1',r))
 
+def _units(kana,ja):
+    """한자별 읽기 (글자, 읽기) 목록. 맞출 수 없으면 None"""
+    cnt,safe,tot=table()
+    if not ja or not kana:return None
+    # 生를 う·お 한 글자로 읽는 이름(葛生 くずう, 室生 むろう, 栄生 さこう, 穴生 あのお)은 ふ→う 옛 음운 변화로 앞 음절과 이어진 장음이다
+    m=[]
+    for c,r in seg(ja,kana,cnt,tot,safe) or ():
+        if m and m[-1][0] and iskanji(m[-1][0][-1]) and c=='生' and r in ('う','お'):m[-1]=(m[-1][0]+c,m[-1][1]+r);continue
+        m.append((c,r))
+    return m or None
+
 def contract(kana,ja):
     """같은 한자 읽기 안에서만 장음을 줄인다(東 とう→to, 大 おお→o). 한자 경계를 넘는 모음은 줄이지 않는다(豊|岡 toyooka, 下|落合).
     가나 덩어리(ぶどう·ゆうえんち)는 한 낱말이라 그 안에서 줄인다. 숨은 の·が는 경계다.
     정렬 보정: 앞 단위 끝이 장음을 만들 수 있는 글자이고 뒤 한자 읽기가 お·う로 시작하는데, 그 읽기가 장음과 헷갈릴 수 없는 자리에서
-    두 번 이상 본 읽기가 아니면(小路 こ|うじ의 路=うじ, 由宇의 宇=う 한 글자) 잘못 나눈 것이라 앞 단위에 붙인다.
+    두 번 이상 본 읽기가 아니면(小路 こ|うじ의 路=うじ) 잘못 나눈 것이라 앞 단위에 붙인다.
     맞출 수 없으면(숫자·로마자가 든 이름) None"""
-    cnt,safe,tot=table()
-    if not ja or not kana:return None
-    sg=seg(ja,kana,cnt,tot,safe)
-    if not sg:return None
-    # 生를 う·お 한 글자로 읽는 이름(葛生 くずう, 室生 むろう, 栄生 さこう, 穴生 あのお)은 ふ→う 옛 음운 변화로 앞 음절과 이어진 장음이다
-    m=[]
-    for c,r in sg:
-        if m and m[-1][0] and iskanji(m[-1][0][-1]) and c=='生' and r in ('う','お'):m[-1]=(m[-1][0]+c,m[-1][1]+r);continue
-        m.append((c,r))
+    m=_units(kana,ja)
+    if not m:return None
     # 가나 덩어리 안에서도 の·が 뒤의 う·お는 낱말 경계다(たの|うら 御立岬公園: 田の浦를 가나로 쓴 것, 5회차 2026-11-26). 한자 쪽 숨은 の·が 규칙과 같다
     def _w(c,r):
         if not c:return r
@@ -146,14 +150,8 @@ def within_drops(r,base=0):
     return g1|g2
 def contract_drops(kana,ja):
     """contract(kana, ja)가 지우는 읽기 글자의 자리. 맞출 수 없으면 None. 한국어 장음 판정이 영어와 같은 자리를 줄이게 쓴다 (ko.py, 11회차 묶음 3 N08)"""
-    cnt,safe,tot=table()
-    if not ja or not kana:return None
-    sg=seg(ja,kana,cnt,tot,safe)
-    if not sg:return None
-    m=[]
-    for c,r in sg:
-        if m and m[-1][0] and iskanji(m[-1][0][-1]) and c=='生' and r in ('う','お'):m[-1]=(m[-1][0]+c,m[-1][1]+r);continue
-        m.append((c,r))
+    m=_units(kana,ja)
+    if not m:return None
     out=set();at=0
     for c,r in m:
         if c and any(iskanji(x) for x in c):out|=within_drops(r,at)

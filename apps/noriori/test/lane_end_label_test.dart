@@ -117,7 +117,7 @@ void main() {
   for (final locale in AppLocale.values) {
     testWidgets('좁은 폭·큰 글자에서도 이름과 「종점」이 갈라지지 않는다 (${locale.languageCode})', (tester) async {
       for (final width in [320.0, 360.0]) {
-        for (final scale in [1.0, 1.4, 1.6]) {
+        for (final scale in [1.0, maxTextScale]) {
           await pump(tester, stop([_end('a', nexts: ['q']), _end('b')]), width: width, scale: scale, locale: locale);
           expect(tester.takeException(), isNull);
           final context = tester.element(find.byType(SessionLineTile));

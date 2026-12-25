@@ -291,7 +291,7 @@ void main() {
       final ready = list.where((c) => c.state == CandidateState.ready).toList();
       expect(ready, hasLength(2));
       expect(ready.first.exportedAt, greaterThan(ready.last.exportedAt!));
-      expect(ready.first.rowCount, 2);
+      expect(ready.first.rideCount, 1);
       expect(list.where((c) => c.state == CandidateState.tooNew).single.name, 'noriori-9.json');
       expect(list.where((c) => c.state == CandidateState.unreadable).single.name, 'noriori-8.json');
       expect(list.map((c) => c.name), isNot(contains('photos.json')));
@@ -382,6 +382,32 @@ void main() {
     });
   });
 
+  group('파일 폴더의 쓰기', () {
+    late Directory place;
+    late LocalBackupFolder local;
+    List<String> files() => [for (final entry in place.listSync()) entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty)]..sort();
+
+    setUp(() {
+      place = Directory('${scratch.path}/local')..createSync();
+      local = LocalBackupFolder(place);
+    });
+
+    test('쓰지 못하면 임시 파일을 남기지 않는다', () async {
+      // 같은 이름의 폴더가 있어 이름 바꾸기가 실패한다
+      Directory('${place.path}/noriori-1-premerge.json').createSync();
+      await expectLater(local.write('noriori-1-premerge.json', '내용'), throwsA(isA<FileSystemException>()));
+      expect(files(), ['noriori-1-premerge.json']);
+    });
+
+    test('도중에 죽어 남은 임시 파일은 다음 쓰기가 지우고, 우리 것이 아닌 파일은 그대로 둔다', () async {
+      File('${place.path}/noriori-1-premerge.json.tmp').writeAsStringSync('반쯤');
+      File('${place.path}/other.json.tmp').writeAsStringSync('남의 것');
+      await local.write('noriori-2-premerge.json', '내용');
+      expect(files(), ['noriori-2-premerge.json', 'other.json.tmp']);
+      expect(await local.read('noriori-2-premerge.json'), '내용');
+    });
+  });
+
   group('병합 직전 스냅샷', () {
     const day = 24 * 60 * 60 * 1000;
 
@@ -439,7 +465,7 @@ void main() {
       expect((await device.store.ride(const RideId('r')))!.isDeleted, isTrue);
       expect(outcome.premerge, 'noriori-${clock.value}-premerge.json');
       expect(outcome.snapshot!.takenAt, clock.value);
-      expect(outcome.snapshot!.rowCount, 1);
+      expect(outcome.snapshot!.rideCount, 1);
       expect(await snapshots(), [outcome.premerge]);
       final kept = BackupFile.decode((await folder.read(outcome.premerge!))!);
       expect(kept.header.exportedAt, clock.value);
@@ -507,7 +533,7 @@ void main() {
       expect(await inApp(device).names(), [merged.premerge]);
       // 나중에 폴더를 골라도 앱 안의 스냅샷이 목록에 남는다
       final entry = (await shelfOn(device).entries()).single;
-      expect((entry.name, entry.takenAt, entry.rowCount), (merged.premerge, clock.value, 1));
+      expect((entry.name, entry.takenAt, entry.rideCount), (merged.premerge, clock.value, 1));
       expect((await shelfOn(device).read(entry))!.rides.single.note, '내 기록');
     });
 
@@ -550,7 +576,7 @@ void main() {
       folder.placeholders.add(outcome.premerge!);
       await device.save(sampleVisit('tick', note: 'x'));
       expect((await backup(device)).unreadable, isEmpty);
-      expect((await shelfOn(device).entries()).single.rowCount, isNull);
+      expect((await shelfOn(device).entries()).single.rideCount, isNull);
       expect(await shelfOn(device).read(entries.single), isNull);
     });
 

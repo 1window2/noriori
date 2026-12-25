@@ -196,11 +196,17 @@ void main() {
     expect(off.deletedAt, 500);
   });
 
+  test('표시용 계통은 같은 계통 조각에 그대로 남는다 (1.1.0 사용자 스키마 6)', () {
+    final picked = leg(0, 'rl', 'l', 'a', 'd').withShownService('s_x');
+    final done = cut(network, ride([picked], date: '2020-01-02'), {3, 2}) as CutDone;
+    expect([for (final r in done.after) r.legs.single.shownServiceId], ['s_x', 's_x', 's_x']);
+  });
+
   test('경로 외 열은 전부 복사하고 잘린 끝만 통과가 된다', () {
     final done = cut(network, ride([leg(0, 'rl', 'l', 'a', 'd')], date: '2020-01-02'), {2, 3}) as CutDone;
     final [front, off, back] = done.after;
     // 조각은 같은 JST 날 안에서 경로 차례로 1ms씩 다르다. 가져온 원문은 버리고 출처는 둔다
-    expect([for (final piece in done.after) piece.createdAt], [100, 101, 102]);
+    expect([for (final piece in done.after) piece.createdAt], [100, 111, 122]);
     for (final piece in done.after) {
       expect(piece.dateInput, '2020-01-02');
       expect(piece.tripId?.value, 'trip');
@@ -218,7 +224,7 @@ void main() {
     expect((back.fromAlighted, back.toAlighted), (false, true));
   });
 
-  test('갈아탄 역은 그 조각의 경로 안에 있을 때만 남는다', () {
+  test('환승한 역은 그 조각의 경로 안에 있을 때만 남는다', () {
     final done = cut(
       network,
       ride([leg(0, 'rl', 'l', 'a', 'b'), leg(1, 'rl', 'l', 'b', 'd')], transfers: ['b']),

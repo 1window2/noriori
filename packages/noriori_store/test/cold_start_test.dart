@@ -127,14 +127,23 @@ void main() {
       expect(packFolders(), ['2026-11-02']);
     });
 
-    test('복사 도중 죽으면 임시 폴더만 남고 다음 시작이 처음부터 한다', () async {
+    test('복사 도중 실패하면 임시 폴더를 바로 지우고 다음 시작이 처음부터 한다', () async {
       assets.failOn = 'rail.pmtiles';
       // 한 번 판 폴더를 비우고 다시 고르지만 같은 자리에서 또 죽는다: 팩 단계(S3)의 재시도 화면이다
       expect(await cold().run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.noSpace, 'noSpace', isFalse));
-      expect(packFolders().single, startsWith('.tmp-'));
+      expect(packFolders(), isEmpty);
       assets.failOn = null;
       await ready();
       expect(packFolders(), ['2026-11-02']);
+    });
+
+    test('복사 도중 앱이 죽어 남은 임시 폴더는 다음 시작이 지운다', () async {
+      final temp = Directory(p.join(paths.datasets.path, '.tmp-2026-11-02'))..createSync(recursive: true);
+      File(p.join(temp.path, 'master.sqlite')).writeAsBytesSync([1, 2, 3]);
+      File(p.join(temp.path, 'old.pmtiles')).writeAsBytesSync([4, 5, 6]);
+      final session = await ready();
+      expect(packFolders(), ['2026-11-02']);
+      expect(File(session.pack.file('old.pmtiles')).existsSync(), isFalse, reason: '옛 임시 파일이 새 판에 섞이지 않는다');
     });
 
     test('자산의 해시가 다르면 쓰지 않는다', () async {
@@ -154,6 +163,7 @@ void main() {
         connect: openDirect,
       );
       expect(await start.run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.reason, 'reason', contains('해시')));
+      expect(packFolders(), isEmpty);
     });
 
     test('더 새 앱을 요구하는 폴더 판은 고르지 않는다', () async {
@@ -578,6 +588,92 @@ void main() {
       expect(paths.quarantine.existsSync(), isFalse);
     });
 
+    // 손상은 팩에서 왔는데 기록 파일을 마침 열지 못한 때다. 열지 못한 것은 손상이 아니라 재시도다
+    test('세션을 여는 도중 손상을 만나도 기록 파일을 잠깐 열지 못한 것뿐이면 격리하지 않는다', () async {
+      await seed();
+      void mode(String bits) => Process.runSync('chmod', [bits, paths.userDb.path]);
+      addTearDown(() => paths.userDb.existsSync() ? mode('600') : null);
+      ColdStart broken({required int appBuild, required Future<RecordInterpreter> Function() read}) => ColdStart(
+            paths: paths,
+            assets: assets,
+            appBuild: appBuild,
+            interpreter: (_) => read(),
+            now: () => throw s3.SqliteException(extendedResultCode: 11, message: 'malformed'),
+            connect: openDirect,
+            appUserVersion: 1,
+            steps: const {},
+          );
+      // 선로망을 읽는 단계
+      final reading = await broken(
+        appBuild: 1,
+        read: () async {
+          mode('000');
+          throw s3.SqliteException(extendedResultCode: 11, message: 'malformed');
+        },
+      ).run();
+      expect(reading, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.userFile));
+      mode('600');
+      // 캐시를 다시 만드는 단계
+      final rebuilding = await broken(
+        appBuild: 2,
+        read: () async {
+          mode('000');
+          return const _AllErrors();
+        },
+      ).run();
+      expect(rebuilding, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.userFile));
+      mode('600');
+      expect(paths.quarantine.existsSync(), isFalse);
+      expect(await (await ready()).records.ride(const RideId('r')), isNotNull);
+    }, testOn: 'posix');
+
+    test('스키마의 이름이 UTF-8이 아니게 깨져도 손상이라 격리하고, 내보내기는 본체 사본이라도 준다', () async {
+      await seed();
+      final db = s3.sqlite3.open(paths.userDb.path);
+      db.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+      db.execute('PRAGMA journal_mode = DELETE');
+      db.close();
+      final bytes = paths.userDb.readAsBytesSync();
+      final rows = 'tablevisitvisit'.allMatches(latin1.decode(bytes)).toList();
+      expect(rows, isNotEmpty);
+      for (final row in rows) {
+        bytes.fillRange(row.start + 5, row.start + 45, 0xFF);
+      }
+      paths.userDb.writeAsBytesSync(bytes, flush: true);
+
+      expect(UserDbFile(paths.userDb, quarantine: paths.quarantine).probe(), isA<UserDbCorrupt>());
+      final got = await rescueExport(paths: paths, edition: 'e', appBuild: 1, now: 6, appUserVersion: 1, steps: const {});
+      expect(got, isA<RescueDatabase>());
+      expect(await cold().run(), isA<StartRestoreOnly>());
+      expect(paths.quarantine.existsSync(), isTrue);
+    });
+
+    // 첫 생성의 `PRAGMA journal_mode = WAL`은 롤백 저널로 첫 페이지를 쓴다. 그 사이에 죽으면 저널이 남고, 읽기 전용 연결은 되돌리지 못한다
+    test('첫 생성 도중 죽어 롤백 저널이 남아도 다음 시작이 되돌리고 연다', () async {
+      paths.support.createSync(recursive: true);
+      final making = s3.sqlite3.open(paths.userDb.path);
+      making.execute('PRAGMA journal_mode = DELETE');
+      making.execute('PRAGMA cache_size = 1');
+      making.execute('CREATE TABLE seed (a TEXT)');
+      making.execute('BEGIN IMMEDIATE');
+      for (var i = 0; i < 200; i++) {
+        making.execute("INSERT INTO seed VALUES (hex(randomblob(500)))");
+      }
+      final journal = File('${paths.userDb.path}-journal');
+      expect(journal.lengthSync(), greaterThan(0));
+      final (body, hot) = (paths.userDb.readAsBytesSync(), journal.readAsBytesSync());
+      making.execute('ROLLBACK');
+      making.close();
+      paths.userDb.writeAsBytesSync(body, flush: true);
+      journal.writeAsBytesSync(hot, flush: true);
+
+      expect(UserDbFile(paths.userDb, quarantine: paths.quarantine).probe(), isA<UserDbReadable>());
+      expect(journal.existsSync(), isFalse);
+      final back = s3.sqlite3.open(paths.userDb.path, mode: s3.OpenMode.readOnly);
+      addTearDown(back.close);
+      expect(back.select('SELECT count(*) AS n FROM seed').single['n'], 0, reason: '끝나지 않은 쓰기는 없던 일이다');
+    });
+
     test('격리는 -wal을 본체보다 먼저 옮긴다', () {
       expect(UserDbFile.sidecars.first, '-wal');
       expect(UserDbFile.sidecars.last, '');
@@ -711,6 +807,30 @@ void main() {
       ).run();
       expect((outcome as StartRetryLater).noSpace, isTrue);
     });
+
+    // 트랜잭션 안의 SQLITE_FULL은 SQLite가 스스로 되돌린다. 드리프트의 ROLLBACK까지 실패해 처음 오류가 한 겹 더 싸인다
+    for (final (name, connect) in [('백그라운드', openBackground), ('직접', openDirect)]) {
+      test('캐시를 다시 만드는 도중의 SQLITE_FULL도 공간 부족이다 ($name 연결)', () async {
+        final session = await ready();
+        await session.records.apply(Change(before: const [], after: [for (var i = 0; i < 1500; i++) sampleRide('r$i')]));
+        await session.close();
+        final outcome = await ColdStart(
+          paths: paths,
+          assets: assets,
+          appBuild: 2,
+          interpreter: (db) async {
+            final pages = (await db.customSelect('PRAGMA page_count').getSingle()).read<int>('page_count');
+            await db.customStatement('PRAGMA max_page_count = ${pages + 1}');
+            return const _LongLegs();
+          },
+          now: () => 1000,
+          connect: connect,
+          appUserVersion: 1,
+          steps: const {},
+        ).run();
+        expect(outcome, isA<StartRetryLater>().having((s) => s.noSpace, 'noSpace', isTrue).having((s) => s.stage, 'stage', StartStage.session));
+      });
+    }
 
     test('공간 때문이 아닌 파일 오류는 공간 부족이라 하지 않는다', () async {
       assets.failure = const FileSystemException('쓰기 실패', 'x', OSError('Denied', 13));
@@ -946,6 +1066,20 @@ final class _AllErrors implements RecordInterpreter {
 
   @override
   RideDerived ride(Ride ride) => const RideDerived.error();
+
+  @override
+  VisitDerived visit(Visit visit) => const VisitDerived();
+}
+
+/// 기록마다 긴 구간을 적어 캐시가 옛것보다 커진다.
+final class _LongLegs implements RecordInterpreter {
+  const _LongLegs();
+
+  @override
+  RideDerived ride(Ride ride) => RideDerived(
+        status: ResolveStatus.ok,
+        edges: [for (var i = 0; i < 20; i++) EdgeHit(edge: i, legSeq: 0, unitOn: 0, unitOff: 0)],
+      );
 
   @override
   VisitDerived visit(Visit visit) => const VisitDerived();

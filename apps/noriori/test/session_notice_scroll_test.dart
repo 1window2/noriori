@@ -62,7 +62,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 8,
+    appBuild: 13,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
@@ -176,8 +176,9 @@ SnackBar? _snack(WidgetTester tester) {
 }
 
 String? _text(SnackBar? bar) => switch (bar?.content) {
-      NoWidowText(:final text) => text,
-      Text(:final data) => data,
+      NoticeBox(child: NoWidowText(:final text)) => text,
+      NoticeBox(child: NoticeText(:final text)) => text,
+      NoticeBox(child: Text(:final data)) => data,
       _ => null,
     };
 

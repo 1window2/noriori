@@ -1,0 +1,134 @@
+[
+{
+"node": "n_ando",
+"with": "n_kashiwara_minamiguchi",
+"ticket": "정기권: 近鉄 旅客営業規則 第56条(3)",
+"words": "その前後の線路は連続しているものとみなしてキロ程を通算する。但し、イについては定期旅客に限る。イ 安堂と柏原南口間又は堅下と柏原間",
+"why": "https://www.kintetsu.co.jp/gyoumu/kippu/pdf/10_kisoku_2-03-01.pdf?260601 (본 날짜 2026-12-23)",
+"minutes": 8,
+"meters": 550,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=安堂駅&destination=柏原南口駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 5분 458 m"
+},
+{
+"node": "n_kashiwara_kintetsu",
+"with": "n_katashimo",
+"ticket": "정기권: 近鉄 旅客営業規則 第56条(3)",
+"words": "その前後の線路は連続しているものとみなしてキロ程を通算する。但し、イについては定期旅客に限る。イ 安堂と柏原南口間又は堅下と柏原間",
+"why": "https://www.kintetsu.co.jp/gyoumu/kippu/pdf/10_kisoku_2-03-01.pdf?260601 (본 날짜 2026-12-23)",
+"minutes": 6,
+"meters": 450,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=堅下駅&destination=柏原駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 6분 486 m. Google의 길이 두 역 지점의 직선거리보다 짧아 역 안을 걷는 몫이 빠졌을 수 있음"
+},
+{
+"node": "n_tsunashima",
+"with": "n_shin_tsunashima",
+"ticket": "정기권: 東急電鉄 안내(2023-03)와 정기권 쪽",
+"words": "東急新横浜線「新綱島駅」と東横線「綱島駅」は同一駅ではありませんが、近接した位置のため、定期乗車券については以下のお取り扱いをいたします。・東急新横浜線日吉駅～新綱島駅間を含む定期乗車券は東横線「綱島駅」に乗降可能 ・東横線日吉駅～綱島駅間を含む定期乗車券は東急新横浜線「新綱島駅」に乗降可能",
+"why": "https://www.tokyu.co.jp/company/information/pdf/230308_sh-ticket-toriatukai.pdf (인터넷 보관소 사본 2026-09-04) ; https://www.tokyu.co.jp/railway/ticket/commuter-passes/ (인터넷 보관소 사본 2026-08-19) (본 날짜 2026-12-23)",
+"minutes": 3,
+"meters": 180,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=綱島駅&destination=新綱島駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 2분 228 m"
+},
+{
+"node": "n_oebashi",
+"with": "n_yodoyabashi_keihan",
+"ticket": "정기권: 京阪 FAQ",
+"words": "「大江橋駅」「淀屋橋駅」のどちらか一方をご利用いただける定期券であれば、もう一方の駅でも乗り降りができます。",
+"why": "https://www.keihan.co.jp/contact/faq/00076.php (본 날짜 2026-12-23)",
+"minutes": 3,
+"meters": 220,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=淀屋橋駅&destination=大江橋駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 2분 185 m. Google의 길이 두 역 지점의 직선거리보다 짧아 역 안을 걷는 몫이 빠졌을 수 있음"
+},
+{
+"node": "n_naniwabashi",
+"with": "n_kitahama_keihan",
+"ticket": "정기권: 京阪 FAQ",
+"words": "同じく、「なにわ橋駅」「北浜駅」のどちらか一方をご利用いただける定期券であれば、もう一方の駅でも乗り降りができます。",
+"why": "https://www.keihan.co.jp/contact/faq/00076.php (본 날짜 2026-12-23)",
+"minutes": 3,
+"meters": 180,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=北浜駅&destination=なにわ橋駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 2분 203 m"
+},
+{
+"node": "n_yodoyabashi_osaka_metro",
+"with": "n_higobashi",
+"ticket": "정기권: Osaka Metro 旅客営業規則 第74条(共通乗降), 御堂筋線・四つ橋線相互利用制度",
+"words": "(２)淀屋橋及び肥後橋（定期券に限る。） / 梅田・西梅田・淀屋橋・肥後橋及び心斎橋・四ツ橋を発着又は経由となる定期券については、券面表示にかかわらず、御堂筋線・四つ橋線それぞれの対応駅で乗車・降車ができます。",
+"why": "https://subway.osakametro.co.jp/guide/fare/various_fares/transit_midosuji_yotsubashi/noritugi_4.php ; https://subway.osakametro.co.jp/guide/libray/unsoyakan/20260501_ryokakueigyoukisoku.pdf (본 날짜 2026-12-23)",
+"minutes": 5,
+"meters": 400,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=淀屋橋駅&destination=肥後橋駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 5분 411 m. Google의 길이 두 역 지점의 직선거리보다 짧아 역 안을 걷는 몫이 빠졌을 수 있음"
+},
+{
+"node": "n_fuji",
+"with": "n_shin_fuji_tokaido_shinkansen",
+"ticket": "보통승차권: 旅客営業規則 第157条 第4項(1). 영업km 100 km까지의 보통승차권·보통회수권 1장으로 三島 쪽~静岡 쪽 구간을 지나가는 사람. 富士·新富士에서 타거나 내리는 표는 제외",
+"words": "富士駅で下車して出場した後に新富士駅で列車に乗り継いで、又は新富士駅で下車して出場した後に富士駅で列車に乗り継いで旅行することができる。",
+"why": "https://railway.jr-central.co.jp/ticket-rule/cjr-regulation/_pdf/000044987.pdf (JR東海). JR西日本 규칙의 같은 조도 글이 같음 (본 날짜 2026-12-23)",
+"minutes": 28,
+"meters": 2000,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=富士駅&destination=新富士駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 21분 1700 m"
+},
+{
+"node": "n_gifu",
+"with": "n_gifu_hashima",
+"ticket": "보통승차권: 旅客営業規則 第157条 第4項(2). 영업km 100 km까지의 보통승차권·보통회수권 1장으로 名古屋 쪽~米原 쪽 구간을 지나가는 사람. 岐阜·岐阜羽島에서 타거나 내리는 표는 제외",
+"words": "岐阜駅で下車して出場した後に岐阜羽島駅で列車に乗り継いで、又は岐阜羽島駅で下車して出場した後に岐阜駅で列車に乗り継いで旅行することができる。",
+"why": "https://railway.jr-central.co.jp/ticket-rule/cjr-regulation/_pdf/000044987.pdf (JR東海). JR西日本 규칙의 같은 조도 글이 같음 (본 날짜 2026-12-23)",
+"minutes": 187,
+"meters": 13300,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=岐阜駅&destination=岐阜羽島駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 165분 13280 m"
+},
+{
+"node": "n_shin_kobe",
+"with": "n_sannomiya",
+"ticket": "보통승차권: 途中下車의 「神戸市内」 특례. 「神戸市内」에서 타거나 내리는 승차권으로 東海道・山陽新幹線을 타는 사람, 그날 안",
+"words": "「神戸市内」発着の乗車券で、東海道・山陽新幹線をご利用の場合に限って、三ノ宮、元町、神戸、新長田または新神戸の各駅では、新幹線と在来線を乗り継ぐための途中出場ができます（ただし、当日中の乗り継ぎに限ります）。",
+"why": "https://www.jrhokkaido.co.jp/network/guide/pdf/rule_05.pdf (글은 JR北海道의 안내 PDF에서 옮김. 바탕이 되는 조문은 읽은 旅客営業規則 본문에서 못 찾음) (본 날짜 2026-12-23)",
+"minutes": 19,
+"meters": 1200,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=新神戸駅&destination=三ノ宮駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 14분 1200 m. Google의 길이 두 역 지점의 직선거리보다 짧아 역 안을 걷는 몫이 빠졌을 수 있음"
+},
+{
+"node": "n_shin_kobe",
+"with": "n_motomachi",
+"ticket": "보통승차권: 途中下車의 「神戸市内」 특례. 「神戸市内」에서 타거나 내리는 승차권으로 東海道・山陽新幹線을 타는 사람, 그날 안",
+"words": "「神戸市内」発着の乗車券で、東海道・山陽新幹線をご利用の場合に限って、三ノ宮、元町、神戸、新長田または新神戸の各駅では、新幹線と在来線を乗り継ぐための途中出場ができます（ただし、当日中の乗り継ぎに限ります）。",
+"why": "https://www.jrhokkaido.co.jp/network/guide/pdf/rule_05.pdf (글은 JR北海道의 안내 PDF에서 옮김. 바탕이 되는 조문은 읽은 旅客営業規則 본문에서 못 찾음) (본 날짜 2026-12-23)",
+"minutes": 29,
+"meters": 1900,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=新神戸駅&destination=元町駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 24분 1930 m. Google의 길이 두 역 지점의 직선거리보다 짧아 역 안을 걷는 몫이 빠졌을 수 있음"
+},
+{
+"node": "n_shin_kobe",
+"with": "n_kobe",
+"ticket": "보통승차권: 途中下車의 「神戸市内」 특례. 「神戸市内」에서 타거나 내리는 승차권으로 東海道・山陽新幹線을 타는 사람, 그날 안",
+"words": "「神戸市内」発着の乗車券で、東海道・山陽新幹線をご利用の場合に限って、三ノ宮、元町、神戸、新長田または新神戸の各駅では、新幹線と在来線を乗り継ぐための途中出場ができます（ただし、当日中の乗り継ぎに限ります）。",
+"why": "https://www.jrhokkaido.co.jp/network/guide/pdf/rule_05.pdf (글은 JR北海道의 안내 PDF에서 옮김. 바탕이 되는 조문은 읽은 旅客営業規則 본문에서 못 찾음) (본 날짜 2026-12-23)",
+"minutes": 52,
+"meters": 3500,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=新神戸駅&destination=神戸駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 45분 3610 m"
+},
+{
+"node": "n_shin_kobe",
+"with": "n_shin_nagata",
+"ticket": "보통승차권: 途中下車의 「神戸市内」 특례. 「神戸市内」에서 타거나 내리는 승차권으로 東海道・山陽新幹線을 타는 사람, 그날 안",
+"words": "「神戸市内」発着の乗車券で、東海道・山陽新幹線をご利用の場合に限って、三ノ宮、元町、神戸、新長田または新神戸の各駅では、新幹線と在来線を乗り継ぐための途中出場ができます（ただし、当日中の乗り継ぎに限ります）。",
+"why": "https://www.jrhokkaido.co.jp/network/guide/pdf/rule_05.pdf (글은 JR北海道의 안내 PDF에서 옮김. 바탕이 되는 조문은 읽은 旅客営業規則 본문에서 못 찾음) (본 날짜 2026-12-23)",
+"minutes": 105,
+"meters": 7300,
+"walk_src": "Google Maps 도보 길찾기, 느린 방향, 역에서 역까지(개찰구 사이가 아님, 지하 통로는 빠졌을 수 있음) https://www.google.com/maps/dir/?api=1&origin=新神戸駅&destination=新長田駅&travelmode=walking (본 날짜 2026-12-23)",
+"note": "맞춰 본 값: Yahoo!マップ 95분 7630 m"
+}
+]

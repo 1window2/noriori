@@ -2,12 +2,7 @@
 # PMTiles v3 읽기. 외부 모듈 없이 머리·디렉터리(gzip)·타일 자리를 푼다. 빌드한 rail.pmtiles·rail-osm.pmtiles를 감사(check_geometry)와 회귀 대조가 직접 디코드한다
 # 형식: https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md (머리 127바이트, 디렉터리는 varint 열 네 개, 타일 ID는 줌별 힐베르트 순서)
 import gzip,struct
-
-def _varint(b,i):
-    r=s=0
-    while True:
-        c=b[i];i+=1;r|=(c&0x7f)<<s;s+=7
-        if c<0x80:return r,i
+from mvt import varint
 
 def _unz(b,comp):
     if comp in (0,1):return b
@@ -41,15 +36,15 @@ class Reader:
         self.minz,self.maxz=h[100],h[101]
     def _dir(self,off,ln):
         self.f.seek(off);b=_unz(self.f.read(ln),self.internal)
-        n,i=_varint(b,0);ids=[];rl=[];ls=[];os_=[];t=0
+        n,i=varint(b,0);ids=[];rl=[];ls=[];os_=[];t=0
         for _ in range(n):
-            v,i=_varint(b,i);t+=v;ids.append(t)
+            v,i=varint(b,i);t+=v;ids.append(t)
         for _ in range(n):
-            v,i=_varint(b,i);rl.append(v)
+            v,i=varint(b,i);rl.append(v)
         for _ in range(n):
-            v,i=_varint(b,i);ls.append(v)
+            v,i=varint(b,i);ls.append(v)
         for k in range(n):
-            v,i=_varint(b,i)
+            v,i=varint(b,i)
             os_.append(os_[k-1]+ls[k-1] if v==0 and k>0 else v-1)
         return list(zip(ids,rl,ls,os_))
     def entries(self):

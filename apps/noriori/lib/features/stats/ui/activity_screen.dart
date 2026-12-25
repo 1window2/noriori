@@ -8,6 +8,10 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 
@@ -29,7 +33,17 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final text = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
     final thisYear = int.parse(today.substring(0, 4));
-    final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
+    final loaded = ref.watch(rideDaysProvider);
+    final rides = loaded.value;
+    // 읽는 중이나 실패를 「기록 없음」으로 보이지 않는다
+    if (rides == null) {
+      return Scaffold(
+        appBar: AppBar(title: AppBarTitle(t.activity)),
+        body: loaded.hasError
+            ? LoadError(loaded.error, onRetry: () => ref.invalidate(rideSummariesProvider))
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
     final years = {
       for (final ride in rides)
         if (ride.exact) int.parse(ride.date!.substring(0, 4)),
@@ -44,7 +58,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final summaries = ref.watch(rideSummariesProvider).value ?? const [];
     final network = ref.watch(networkProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.activity)),
+      appBar: AppBar(title: AppBarTitle(t.activity)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
@@ -74,7 +88,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(t.activityHint, style: text.bodySmall),
+            child: NoticeText(t.activityHint, style: text.bodySmall),
           ),
           if (picked != null) ...[
             const SizedBox(height: 8),
@@ -89,8 +103,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               if (ride.onExactDay && ride.date == picked)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  title: Text('${ride.fromLabel} → ${ride.toLabel}'),
-                  subtitle: Text(ride.lineLabel),
+                  title: LongWordText('${ride.fromLabel} → ${ride.toLabel}'),
+                  subtitle: NoWidowText(ride.lineLabel),
                   trailing: switch (ride.km10) {
                     null => null,
                     // 탄 역이나 내린 역의 km가 추정값이면 숫자 뒤에 `?`를 붙인다(54.1? km, DESIGN §4.5)
@@ -151,7 +165,7 @@ class _YearGridState extends State<_YearGrid> {
     final tokens = context.tokens;
     final t = context.t;
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.textMuted);
-    // 달 이름 줄은 글자 배율을 따라 높아진다. 18로 못 박으면 큰 글자에서 첫 요일 줄과 겹친다 (9회차 4차 점검 R4B-09)
+    // 달 이름 줄은 글자 배율을 따라 높아진다. 18로 못 박으면 큰 글자에서 첫 요일 줄과 겹친다
     final labelHeight = math.max(
       _labelHeight,
       MediaQuery.textScalerOf(context).scale((labelStyle?.fontSize ?? 11) * (labelStyle?.height ?? 1.3)) + 2,
@@ -167,18 +181,9 @@ class _YearGridState extends State<_YearGrid> {
     final lead = first.weekday % 7;
     int week(int offset) => (lead + offset) ~/ 7;
     final weeks = week(count - 1) + 1;
-    // 왼쪽 요일 열(월·수·금). 가장 넓은 글자에 맞춘 폭이고 옆으로 넘겨도 제자리에 있다 (14회차)
+    // 왼쪽 요일 열(월·수·금). 가장 넓은 글자에 맞춘 폭이고 옆으로 넘겨도 제자리에 있다
     final weekdays = t.years.weekHead;
-    final scaler = MediaQuery.textScalerOf(context);
-    final dayColumn = weekdays
-            .map((label) => (TextPainter(
-                  text: TextSpan(text: label, style: labelStyle),
-                  textDirection: Directionality.of(context),
-                  textScaler: scaler,
-                  maxLines: 1,
-                )..layout())
-                .width)
-            .fold(0.0, math.max) +
+    final dayColumn = weekdays.map((label) => textWidth(context, label, labelStyle)).fold(0.0, math.max) +
         6;
     return LayoutBuilder(
       builder: (context, box) {
@@ -232,7 +237,7 @@ class _YearGridState extends State<_YearGrid> {
                         Positioned(
                           top: 0,
                           left: week(DateTime.utc(widget.year, month).difference(first).inDays) * step,
-                          // 달 머리는 짧은 이름이다. 날짜 글의 달 이름(t.date.months)은 그대로 둔다 (14회차)
+                          // 달 머리는 짧은 이름이다. 날짜 글의 달 이름(t.date.months)은 그대로 둔다
                           child: Text(t.years.monthHead[month - 1], style: labelStyle),
                         ),
                       // 날짜 글자는 칸마다 한 번만 만든다
@@ -244,7 +249,7 @@ class _YearGridState extends State<_YearGrid> {
                           height: cell,
                           child: _Day(
                             key: ValueKey('day-$day'),
-                            // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다 (9회차 4차 점검 R4B-17)
+                            // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다
                             label: switch (widget.days[day]) {
                               null => day,
                               final ridden => '$day, ${t.years.rides(n: ridden.rides)} · ${kmLabel(ridden.km10 * 100)} km',

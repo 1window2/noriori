@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/text_rules.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/import_controller.dart';
 
@@ -73,18 +77,17 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
         }
       });
 
-
   @override
   Widget build(BuildContext context) {
     final t = context.t.importing;
     final ready = ref.watch(importControllerProvider);
     if (ready is! ImportReady || widget.index >= ready.plan.rows.length) {
-      return Scaffold(appBar: AppBar(title: Text(t.manualTitle)), body: LoadError.missing(t.manualMissing));
+      return Scaffold(appBar: AppBar(title: AppBarTitle(t.manualTitle)), body: LoadError.missing(t.manualMissing));
     }
     final row = ready.original.rows[widget.index];
     final network = ref.watch(networkProvider);
     final routeNames = ref.watch(importRouteNamesProvider(_day(row.row)));
-    String routeName(String id) => routeNames[id] ?? id;
+    String routeName(String id) => nameIn(routeNames, id);
     final matcher = _matcher();
     final routeId = _routeId;
     final names = routeId == null ? const <String, String>{} : ref.watch(importStopNamesProvider((routeId, _day(row.row)))).value ?? const {};
@@ -97,8 +100,8 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
         step: _step,
         labels: [
           routeId == null ? t.stepLine : routeName(routeId),
-          _from == null ? t.stepFrom : (names[_from] ?? _from!),
-          _to == null ? t.stepTo : (names[_to] ?? _to!),
+          _from == null ? t.stepFrom : nameIn(names, _from),
+          _to == null ? t.stepTo : nameIn(names, _to),
         ],
         onTap: _back,
       ),
@@ -109,7 +112,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
       _ => _stops(context, row.row, network, names),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(t.manualTitle)),
+      appBar: AppBar(title: AppBarTitle(t.manualTitle)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -137,7 +140,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           _Bar(
             summary: _from == null
                 ? t.manualNone
-                : '${names[_from] ?? _from} → ${_to == null ? '…' : names[_to] ?? _to}'
+                : '${nameIn(names, _from)} → ${_to == null ? '…' : nameIn(names, _to)}'
                     '${result is RowMatched ? ' · ${kmLabel(result.meters)} km' : ''}',
             blocked: result is RowMissed ? t.manualNoPath : null,
             onConfirm: result is RowMatched ? () => context.pop(result) : null,
@@ -151,7 +154,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
 
   List<Widget> _lines(BuildContext context, CsvMatcher matcher, CsvRide row, String Function(String) routeName, Network network) {
     final t = context.t.importing;
-    final query = foldSearchText(_query.trim());
+    final query = _query.trim();
     final candidates = matcher.routeCandidates(row);
     final List<String> shown;
     if (query.isEmpty) {
@@ -159,7 +162,8 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
     } else {
       final hits = [
         for (final id in network.routes.keys)
-          if (foldSearchText(routeName(id)).contains(query)) id,
+          // 다른 찾기와 같이 장음 기호(Ō)·가나·대소문자를 같게 본다
+          if (matchesStationQuery(query, [routeName(id)])) id,
       ];
       // 후보가 앞이다
       shown = [...candidates.where(hits.contains), ...hits.where((id) => !candidates.contains(id))];
@@ -191,7 +195,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(query.isEmpty ? t.searchHint : t.noLines, textAlign: TextAlign.center),
+            child: NoticeText(query.isEmpty ? t.searchHint : t.noLines, textAlign: TextAlign.center),
           ),
         )
       else
@@ -200,7 +204,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           itemBuilder: (context, at) {
             final id = shown[at];
             return ListTile(
-              title: Text(routeName(id)),
+              title: NoWidowText(routeName(id)),
               trailing: const Icon(Icons.chevron_right),
               selected: id == _routeId,
               onTap: () => _pickRoute(id),
@@ -231,7 +235,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
       SliverToBoxAdapter(
         child: SwitchListTile(
           title: Text(t.allEras),
-          subtitle: Text(t.allErasHint),
+          subtitle: NoticeText(t.allErasHint),
           value: wide,
           onChanged: dated.length < 2 ? null : (value) => setState(() => _allEras = value),
         ),
@@ -243,7 +247,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           final node = stop.node;
           final chosen = node == _from || node == _to;
           return ListTile(
-            title: Text(names[node] ?? node),
+            title: NoWidowText(nameIn(names, node)),
             subtitle: stop.kmCum == null ? null : Text('${stop.kmCum!.toStringAsFixed(1)} km'),
             trailing: chosen ? const Icon(Icons.check) : null,
             selected: chosen,
@@ -328,13 +332,21 @@ class _Steps extends StatelessWidget {
         children: [
           for (final (at, value) in _Step.values.indexed) ...[
             if (at > 0) Text('›', style: theme.textTheme.titleMedium),
-            TextButton(
-              onPressed: value.index < step.index ? () => onTap(value) : null,
-              child: Text(
-                labels[at],
-                style: TextStyle(fontWeight: value == step ? FontWeight.bold : FontWeight.normal),
+            // 지금 단계는 옅은 바탕의 진한 글, 지난 단계는 누를 수 있는 파란 글, 남은 단계는 흐린 글이다. 지금 단계도 누를 것은 없어
+            // 꺼진 단추지만 꺼진 색(회색)으로 두면 남은 단계와 가려지지 않는다
+            MergeSemantics(child: Semantics(
+              selected: value == step,
+              child: TextButton(
+                style: value == step
+                    ? TextButton.styleFrom(disabledForegroundColor: context.tokens.text, disabledBackgroundColor: context.tokens.lineRiddenSoft)
+                    : null,
+                onPressed: value.index < step.index ? () => onTap(value) : null,
+                child: Text(
+                  labels[at],
+                  style: TextStyle(fontWeight: value == step ? FontWeight.bold : FontWeight.normal),
+                ),
               ),
-            ),
+            )),
           ],
         ],
       ),
@@ -353,7 +365,7 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // 목록과 막대의 경계는 그림자만으로는 흐리다. 위에 1px 선을 긋는다(시뮬레이터 화면 점검 2026-12-16)
+    // 목록과 막대의 경계는 그림자만으로는 흐리다. 위에 1px 선을 긋는다
     return Material(
       elevation: 3,
       child: Column(
@@ -369,14 +381,14 @@ class _Bar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  Text(summary, style: theme.textTheme.bodyLarge),
+                  NoWidowText(summary, style: theme.textTheme.bodyLarge),
                   if (blocked != null)
                     Row(
                       spacing: 6,
                       children: [
                         Icon(Icons.block, size: 18, color: theme.colorScheme.error),
                         Expanded(
-                            child: Text(blocked!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
+                            child: NoticeText(blocked!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
                       ],
                     ),
                   FilledButton(onPressed: onConfirm, child: Text(context.t.importing.manualConfirm)),

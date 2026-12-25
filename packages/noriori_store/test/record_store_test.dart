@@ -42,6 +42,23 @@ void main() {
       expect(await db.select(db.rideEdgeTable).get(), hasLength(2));
     });
 
+    test('백업되지 않은 기록 가운데 가장 먼저 바뀐 시각: 백업 전의 것과 나중에 바뀐 것은 보지 않는다', () async {
+      final queries = RecordQueries(db);
+      expect(await queries.watchFirstChangeAfter(null).first, isNull);
+      for (final (id, at) in const [('a', 1000), ('b', 5000), ('c', 9000)]) {
+        clock = at;
+        await store.apply(insert(sampleRide(id)));
+      }
+      expect(await queries.watchFirstChangeAfter(null).first, 1000);
+      expect(await queries.watchFirstChangeAfter(1000).first, 5000);
+      expect(await queries.watchFirstChangeAfter(9000).first, isNull);
+      // 지운 것도 바뀐 기록이다
+      clock = 12000;
+      final kept = (await store.ride(const RideId('a')))!;
+      await store.apply(Change(before: [kept], after: [kept.withDeletedAt(clock)]));
+      expect(await queries.watchFirstChangeAfter(9000).first, 12000);
+    });
+
     test('구간을 줄이면 옛 구간과 캐시가 남지 않는다', () async {
       await store.apply(insert(sampleRide('r', legs: 3)));
       await store.apply(insert(sampleRide('r', legs: 1)));
@@ -206,6 +223,40 @@ void main() {
     await store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {'theme': 'dark'}));
     final rows = await db.select(db.settingTable).get();
     expect(rows.singleWhere((row) => row.key == 'theme').value, 'light');
+  });
+
+  group('지도 스타일은 백업에 들어간다', () {
+    Future<String?> mapStyle() async =>
+        (await db.select(db.settingTable).get()).where((row) => row.key == 'map_style').map((row) => row.value).firstOrNull;
+    Future<void> choose(String value) => db.customStatement("INSERT INTO setting (key, value) VALUES ('map_style', '$value')");
+
+    test('파일로 내보냈다가 빈 기기에 복원하면 고른 값이 돌아온다', () async {
+      await choose('terrain');
+      final contents = await store.snapshot();
+      expect(contents.settings['map_style'], 'terrain');
+      final text = BackupFile(
+        header: BackupHeader(userVersion: userSchemaVersion, edition: '2026-11-02', appBuild: 1, exportedAt: clock),
+        contents: contents,
+      ).encode();
+      await db.customStatement('DELETE FROM setting');
+      await store.merge(BackupFile.decode(text).contents);
+      expect(await mapStyle(), 'terrain');
+    });
+
+    test('지도 스타일이 없는 옛 파일은 지금 값을 건드리지 않는다', () async {
+      const old = BackupContents(trips: [], rides: [], visits: [], settings: {'theme': 'dark'});
+      await store.merge(old);
+      expect(await mapStyle(), isNull);
+      await choose('standard');
+      await store.merge(old);
+      expect(await mapStyle(), 'standard');
+    });
+
+    test('이미 고른 스타일은 파일의 값이 덮지 않는다', () async {
+      await choose('standard');
+      await store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {'map_style': 'terrain'}));
+      expect(await mapStyle(), 'standard');
+    });
   });
 
   test('얻은 배지는 백업에 들어가고 병합하면 두 쪽을 합친다', () async {

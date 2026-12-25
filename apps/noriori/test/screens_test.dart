@@ -9,7 +9,6 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/app/widgets/line_strip_bar.dart';
 import 'package:noriori/app/widgets/meter.dart';
-import 'package:noriori/app/widgets/summary_actions.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/features/data/ui/deleted_screen.dart';
@@ -31,6 +30,8 @@ import 'package:noriori/features/stats/ui/visits_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_text.dart';
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
@@ -184,11 +185,11 @@ void main() {
       }
 
       await show(1);
-      expect(find.text('2건 가져옴'), findsOneWidget);
-      expect(find.text('날짜 모름으로 넣은 행 1건'), findsOneWidget);
-      expect(find.textContaining('1950'), findsNothing);
+      expect(findShown('2건 가져옴'), findsOneWidget);
+      expect(findShown('날짜 모름으로 넣은 행 1건'), findsOneWidget);
+      expect(findShownContaining('1950'), findsNothing);
       await show(0);
-      expect(find.textContaining('날짜 모름'), findsNothing);
+      expect(findShownContaining('날짜 모름'), findsNothing);
     });
 
     testWidgets('파일 기록 모두 지우기는 먼저 묻고, 취소하면 아무것도 지우지 않는다', (tester) async {
@@ -229,7 +230,7 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('새로 가져올 기록 없음'), findsOneWidget);
+      expect(findShown('새로 가져올 기록 없음'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
     });
@@ -241,7 +242,7 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('가져오기 실패 · 기록 변경 없음'), findsOneWidget);
+      expect(findShown('가져오기 실패 · 기록 변경 없음'), findsOneWidget);
       expect(find.byType(FilledButton), findsOneWidget);
     });
 
@@ -316,7 +317,8 @@ void main() {
       expect(style['glyphs'], 'file:///x/glyph-{range}.pbf');
       final layers = (style['layers']! as List<Object?>).cast<Map<String, Object?>>();
       expect((layers.first['paint']! as Map<String, Object?>)['background-color'], '#0f1f2b');
-      expect(layers[1]['id'], 'japan-land');
+      // 바로 뒤는 꺼진 채로 드는 지형 지도의 바다 바탕이다
+      expect([layers[1]['id'], layers[2]['id']], [terrainGroundLayer, 'japan-land']);
       expect(layers.firstWhere((l) => l['id'] == 'pref-border')['source'], 'japan');
     });
 
@@ -427,7 +429,7 @@ void main() {
     // 거리는 둘째 줄(노선 · 거리 · 날짜)에 든다 (안 B)
     expect(find.textContaining('시험선 · 0.8? km · '), findsOneWidget);
     expect(find.textContaining('시험선 · 1.2 km · '), findsOneWidget);
-    expect(find.textContaining('0.8 km'), findsNothing);
+    expect(findShownContaining('0.8 km'), findsNothing);
   });
 
   testWidgets('통계는 탄 만큼 보여 주고 표시는 내림이다', (tester) async {
@@ -448,8 +450,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('25.0'), findsOneWidget);
     expect(find.text('25.0%'), findsNWidgets(2));
-    expect(find.text('1.0 / 4.0 km'), findsOneWidget);
-    expect(find.text('시험선'), findsNWidgets(2));
+    expect(findShown('1.0 / 4.0 km'), findsOneWidget);
+    expect(findShown('시험선'), findsNWidgets(2));
     expect(find.text('시험철도'), findsOneWidget);
     expect(find.text('탄 노선'), findsOneWidget);
     expect(find.text('곧 완주'), findsOneWidget);
@@ -472,7 +474,7 @@ void main() {
       expect(find.text('폐선'), findsOneWidget);
       expect(find.text('JR'), findsOneWidget);
       expect(find.text('25.0%'), findsNWidgets(2));
-      expect(find.text('1.0 / 4.0 km'), findsOneWidget);
+      expect(findShown('1.0 / 4.0 km'), findsOneWidget);
       expect(find.text('1.0'), findsOneWidget);
       final bars = tester.widgetList<Meter>(find.byType(Meter));
       expect(bars.map((bar) => bar.ratio), [0.25, 0.25]);
@@ -515,7 +517,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('시험선'), findsOneWidget);
+      expect(findShown('시험선'), findsOneWidget);
       expect(find.text('100%'), findsOneWidget);
       expect(find.byType(LineStripBar), findsOneWidget);
     });
@@ -556,24 +558,24 @@ void main() {
       final week = tester.getTopLeft(find.byKey(const ValueKey('day-2026-11-08')));
       expect(week.dy, top.dy);
       expect(week.dx, greaterThan(top.dx));
-      expect(find.text('출발b → 도착b'), findsOneWidget);
-      expect(find.text('출발a → 도착a'), findsNothing);
+      expect(findShown('출발b → 도착b'), findsOneWidget);
+      expect(findShown('출발a → 도착a'), findsNothing);
     });
 
     testWidgets('칸을 누르면 그날 기록이 나오고 없는 날은 없다고 한다', (tester) async {
       await open(tester, [ride('a', '2026-11-01'), ride('b', '2026-11-02')]);
       await tester.tap(find.byKey(const ValueKey('day-2026-11-01')));
       await tester.pump();
-      expect(find.text('출발a → 도착a'), findsOneWidget);
-      expect(find.text('출발b → 도착b'), findsNothing);
+      expect(findShown('출발a → 도착a'), findsOneWidget);
+      expect(findShown('출발b → 도착b'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('day-2026-11-03')));
       await tester.pump();
-      expect(find.text('기록 없음'), findsOneWidget);
+      expect(findShown('기록 없음'), findsOneWidget);
     });
 
     // 9회차 4차 점검 R4B-09
     testWidgets('큰 글자에서도 달 이름 줄이 첫 요일 줄과 겹치지 않는다', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await open(tester, [ride('a', '2026-11-01')]);
       // 2026-11-01은 일요일이라 맨 윗줄 칸이다
@@ -589,8 +591,8 @@ void main() {
 
     testWidgets('연도만 아는 기록은 칸에 찍지 않는다', (tester) async {
       await open(tester, [ride('a', '2026-06-30', input: '2026')]);
-      expect(find.text('출발a → 도착a'), findsNothing);
-      expect(find.text('기록 없음'), findsNothing);
+      expect(findShown('출발a → 도착a'), findsNothing);
+      expect(findShown('기록 없음'), findsNothing);
     });
   });
 
@@ -633,38 +635,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('6곳'), findsOneWidget);
-    expect(find.text('현행 5곳 · 폐역 1곳 · 도도부현 2 / 47'), findsOneWidget);
+    expect(findShown('현행 5곳 · 폐역 1곳 · 도도부현 2 / 47'), findsOneWidget);
     final tokyo = tester.getTopLeft(find.text('도쿄'));
     final kanagawa = tester.getTopLeft(find.text('가나가와'));
     expect(tokyo.dy, lessThan(kanagawa.dy));
-    expect(find.text('도도부현을 모르는 역 1곳'), findsOneWidget);
-  });
-
-  testWidgets('글자를 키우면 요약이 안에서 스크롤하고 버튼은 화면에 남는다', (tester) async {
-    tester.view.physicalSize = const Size(360, 733);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(size: Size(360, 733), textScaler: TextScaler.linear(2)),
-        child: MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                const Expanded(child: SizedBox.expand(key: ValueKey('list'))),
-                SummaryActions(
-                  summary: Text('아주 긴 요약 ' * 40),
-                  actions: [FilledButton(onPressed: () {}, child: const Text('저장'))],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    expect(tester.getBottomLeft(find.text('저장')).dy, lessThanOrEqualTo(733));
-    expect(tester.getSize(find.byKey(const ValueKey('list'))).height, greaterThan(300));
+    expect(findShown('도도부현을 모르는 역 1곳'), findsOneWidget);
   });
 
   testWidgets('승차권 글자에 기본 밑줄이 붙지 않는다', (tester) async {
@@ -700,7 +675,7 @@ void main() {
       ]),
     );
     await tester.pumpAndSettle();
-    expect(find.text('기록 없음'), findsOneWidget);
+    expect(findShown('기록 없음'), findsOneWidget);
   });
 
   testWidgets('기록 목록은 확인이 필요한 기록을 숨기지 않는다', (tester) async {
@@ -766,7 +741,7 @@ void main() {
       _app(BlockedStartScreen.noSpace(reason: 'ENOSPC', onAction: () => retried++), const []),
     );
     await tester.pumpAndSettle();
-    expect(find.text('저장 공간 부족'), findsOneWidget);
+    expect(findShown('저장 공간 부족'), findsOneWidget);
     await tester.tap(find.text('다시 시도'));
     expect(retried, 1);
   });

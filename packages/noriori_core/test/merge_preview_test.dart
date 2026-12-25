@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 병합 미리보기·되돌리기·보관 기간 (docs/research/audit9-2-app-retention-design.md §6).
+// 병합 미리보기·되돌리기·보관 기간 (ARCHITECTURE §3.1·§3.7).
 
 const _day = 24 * 60 * 60 * 1000;
 
@@ -365,6 +365,20 @@ void main() {
       expect(device.snapshot.sameAs(reverted), isTrue);
       // 속인 시각보다도 뒤다: 그 행에서 시각은 앞으로만 간다
       expect(device.rideOf('a').updatedAt, greaterThan(forged.rides.first.updatedAt));
+    });
+
+    test('스냅샷에 묶음 칸이 비었으면 채움이 넣은 값만 다른 기록은 그대로 두고, 그 밖의 차이는 되돌린다', () {
+      Ride filled(String id, int seq, {String? note}) => ride(id, note: note).inJourney(const RideId('a'), seq);
+      final snapshot = contents(rides: [ride('a'), ride('b'), ride('c')]);
+      final local = contents(rides: [filled('a', 0), filled('b', 1, note: '고침'), filled('c', 2)]);
+      final rows = revertRows(local: local, snapshot: snapshot, now: 100);
+      expect([for (final row in rows) row.id], ['b']);
+      expect((rows.single as Ride).journeyId, isNull);
+      expect(previewRevert(local: local, snapshot: snapshot, now: 100).changed, 1);
+      // 스냅샷에 묶음이 있으면 묶음이 달라진 것도 되돌린다
+      final grouped = contents(rides: [filled('a', 0), filled('b', 1), filled('c', 2)]);
+      final loose = contents(rides: [filled('a', 0), ride('b'), filled('c', 1)]);
+      expect([for (final row in revertRows(local: loose, snapshot: grouped, now: 100)) row.id], ['b', 'c']);
     });
 
     test('되돌리기를 다시 되돌릴 수 있다', () {

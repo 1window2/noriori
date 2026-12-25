@@ -5,24 +5,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
-import '../../../app/widgets/marquee_text.dart';
 import '../../../app/date_text.dart';
+import '../../../app/shown_name.dart';
+import '../../../app/widgets/marquee_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart' show DraftFailed, DraftReady, DraftUnridable;
 import '../controller/service_session_controller.dart';
 import 'complete_card.dart';
 import 'line_stem.dart';
+import 'session_body.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show SideColumn, StationAside, askLap, sideColumnOf, spokenKm;
-import 'session_save_bar.dart' show LapCounter;
+import 'session_save_bar.dart' show LapCounter, summaryRoom;
 
 /// 운행 계통 입력. 한 줄 노선도에서 고르고 공식 노선별 분해를 보여 준 뒤 저장한다 (DESIGN §8).
 ///
@@ -49,15 +53,21 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   @override
   void initState() {
     super.initState();
-    Future.microtask(() async {
-      // 이 판에 없는 운행 계통이면(낡은 링크) 빈 화면에 머물지 않고 돌아간다
+    Future.microtask(_open);
+  }
+
+  /// 이 판에 없는 운행 계통이거나(낡은 링크) 읽지 못하면 빈 화면에 머물지 않고 돌아간다. 읽지 못한 것은 앞 화면에 알린다.
+  Future<void> _open() async {
+    if (!mounted) return;
+    var found = false;
+    await guardWrite(super.noticeMessenger, () async {
       final controller = ref.read(serviceSessionProvider.notifier);
-      final found = await switch (widget.edit) {
+      found = await switch (widget.edit) {
         final seed? => controller.openForEdit(widget.serviceId, seed),
         null => controller.open(widget.serviceId),
       };
-      if (!found && mounted) context.pop();
-    });
+    }, failed: context.t.app.loadFailed);
+    if (!found && mounted) context.pop();
   }
 
   Future<void> _editDate(String? current) async {
@@ -95,15 +105,16 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final router = GoRouter.of(context);
     final commands = ref.read(recordCommandsProvider);
     final outcome = await ref.read(serviceSessionProvider.notifier).save();
+    if (!mounted) return;
     if (outcome is ServiceUnridable) {
-      if (mounted) await showUnridable(context, context.t.session.unridableSave);
+      await showUnridable(context, context.t.session.unridableSave);
       return;
     }
     if (outcome is! ServiceSaved) {
       showNotice(messenger, t.failed);
       return;
     }
-    await showSavedRide(context, messenger, outcome.ticket, outcome.change, commands);
+    await showSavedRide(context, super.noticeMessenger, outcome.ticket, outcome.change, commands);
     if (!mounted) return;
     router.pop();
   }
@@ -133,17 +144,18 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final text = Theme.of(context).textTheme;
     final raw = state.dateInput;
     final today = ref.watch(todayProvider);
+    // 저장이 오르는 완주율을 이 값으로 미리 센다. 듣지 않으면 읽을 때 비어 있거나 지난 값일 수 있다
+    ref.listen(unitHitsProvider, (_, _) {});
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다 (DESIGN §4.6)
     final known = raw != null && ref.watch(networkProvider).rideDate(DateSpan.parse(raw)) != null;
-    final planned = isPlannedInput(raw, today);
     final dateChip = !known
         ? session.dateUnknown
         : raw == today
             ? session.today
-            // 앞날은 「예정 · 2027.5.1」이다 (DESIGN §5.5)
-            : planned
-                ? '${context.t.planned.badge} · ${dateText(context.t, raw)}'
-                : dateText(context.t, raw);
+            : rideDateText(context, raw, today);
+    // 폭 320에서 예정 날짜의 칩이 계통 이름 자리를 다 차지하면 「예정」을 뺀 날짜만 보인다. 예정은 저장 단추(「예정 저장」)도 알린다
+    final titleRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight - NavigationToolbar.kMiddleSpacing * 2 - 8;
+    final chipFits = titleRoom - SessionDateChip.widthOf(context, dateChip) >= SessionDateChip.minTitle(context);
     final ways = state.ways;
     final summary = state.summary;
     final stops = state.stops;
@@ -187,20 +199,24 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       appBar: AppBar(
         // 긴 계통 이름은 날짜 칩을 밀어내지 않고 흘려 보인다 (사용자 결정 2026-12-02)
         title: MarqueeText(state.title),
+        // 칩을 줄여도 좁으면 제목 양옆 여백까지 이름에 준다
+        titleSpacing: chipFits ? null : 0,
         actions: [
-          SessionDateChip(label: dateChip, onTap: () => _editDate(raw)),
+          SessionDateChip(label: dateChip, shown: chipFits || !known || raw == today ? null : dateText(context.t, raw), onTap: () => _editDate(raw)),
           const SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
+      body: SessionBody(
+        chrome: [
+          // 새 기록의 기본 탑승일이 막차 기준 전날이면 한 줄로 알린다. 기록 수정은 저장된 날짜라 알리지 않는다 (DESIGN §8.0)
+          if (widget.edit == null) LastTrainDayNote(dateInput: raw, padding: const EdgeInsets.fromLTRB(16, 8, 16, 0)),
           if (state.open.isEmpty && stops.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Text(t.none, style: text.bodySmall),
+              child: NoticeText(t.none, style: text.bodySmall),
             ),
-          Expanded(
-            child: ListView.builder(
+        ],
+        list: ListView.builder(
               itemCount: stops.length,
               itemBuilder: (context, index) {
                 final stop = stops[index];
@@ -222,8 +238,9 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                 );
               },
             ),
-          ),
-          Container(
+      ),
+      // 저장 줄은 역 선택기와 같이 아래 막대 자리다. 안내(SnackBar)가 단추를 덮지 않는다
+      bottomNavigationBar: Container(
             decoration: BoxDecoration(
               color: tokens.paper,
               border: Border(top: BorderSide(color: tokens.hairline)),
@@ -238,8 +255,9 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                   spacing: 4,
                   children: [
                     if (ways != null)
-                      Row(
+                      Wrap(
                         spacing: 8,
+                        runSpacing: 4,
                         children: [
                           FilterPill(
                             label: session.directionKm(km: kmLabel(ways.up)),
@@ -255,16 +273,18 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                       ),
                     if (state.isLap) LapCounter(laps: state.laps, onChanged: controller.setLaps),
                     if (summary.isNotEmpty)
-                      Text(
+                      // 여러 바퀴면 노선마다 한 번만, 그 노선에서 탄 거리를 모두 더해 적는다
+                      NoWidowText(
                         [
-                          for (final row in summary)
-                            '${state.lines[row.lineId] ?? row.lineId} ${(row.km10 / 10).toStringAsFixed(1)}km',
+                          for (final MapEntry(key: line, value: km10) in _byLine(summary).entries)
+                            '${nameIn(state.lines, line)} ${(km10 / 10).toStringAsFixed(1)} km',
                         ].join(' · '),
                         style: text.bodySmall,
                       ),
                     SummaryActions(
                       actionSpacing: 4,
-                      summary: Text(
+                      minSummary: summaryRoom(context, picked: state.to != null),
+                      summary: NoWidowText(
                             switch ((state.from, state.to, state.meters)) {
                               (null, _, _) => session.pickFrom,
                               (final from?, null, _) => session.leaving(name: state.nameOf(from.node)),
@@ -287,7 +307,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                           onPressed: state.legs == null || writing
                               ? null
                               : () => guarded(widget.edit == null ? _save : _commit, failed: t.failed),
-                          child: Text(widget.edit != null ? context.t.editRide.apply : planned ? context.t.planned.save : t.save),
+                          child: Text(widget.edit != null ? context.t.editRide.apply : saveLabel(context, raw, today)),
                         ),
                       ],
                     ),
@@ -296,11 +316,18 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
               ),
             ),
           ),
-        ],
-      ),
     ),
     );
   }
+}
+
+/// 노선별 거리(0.1 km). 여러 바퀴는 바퀴마다 같은 노선이 되풀이되므로 처음 나온 차례대로 더한다.
+Map<String, int> _byLine(Iterable<ServiceLegSummary> legs) {
+  final out = <String, int>{};
+  for (final leg in legs) {
+    out.update(leg.lineId, (km) => km + leg.km10, ifAbsent: () => leg.km10);
+  }
+  return out;
 }
 
 /// 계통의 역 한 줄. 누르면 출발역이나 도착역이 된다.
@@ -384,18 +411,24 @@ class _StopRow extends StatelessWidget {
             children: [
               const SizedBox(width: lineStemColumn - 10),
               Expanded(
-                child: Text.rich(
+                // 긴 로마자 역 이름은 낱말 가운데서 끊지 않게 줄인다. 역 선택기·노선 상세의 역 줄과 같다 (fitLongWord)
+                child: LayoutBuilder(builder: (context, box) => Text.rich(
                   TextSpan(children: [
                     TextSpan(text: name),
                     // 역 선택기와 같이 일본어 이름(다른 언어판)·읽기(일본어판)를 이름 뒤에 작게 단다
                     if (aside case final note?)
                       StationAside.span(note, text.bodySmall?.copyWith(color: open ? tokens.textMuted : tokens.textClosed, fontWeight: FontWeight.w400)),
                   ]),
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: end ? FontWeight.w700 : FontWeight.w500,
-                    color: open ? tokens.text : tokens.textClosed,
+                  style: fitLongWord(
+                    context,
+                    name,
+                    text.titleMedium?.copyWith(
+                      fontWeight: end ? FontWeight.w700 : FontWeight.w500,
+                      color: open ? tokens.text : tokens.textClosed,
+                    ),
+                    box.maxWidth,
                   ),
-                ),
+                )),
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 16),

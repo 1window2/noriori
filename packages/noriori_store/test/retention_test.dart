@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-// 삭제한 기록의 보존 규칙 (docs/research/audit9-tombstone-retention-design.md).
+// 삭제한 기록의 보존 규칙 (ARCHITECTURE §3.1).
 // 삭제 뒤 30일은 온전히, 그 뒤에는 내용을 비운 표시로, 365일 뒤에는 지운다.
 const _day = 24 * 60 * 60 * 1000;
 
@@ -58,6 +58,8 @@ void main() {
         transferNodes: const [NodeId('n_b')],
         importSource: 'noritsubushi:a.csv',
         importRaw: '원문',
+        journeyId: RideId(id),
+        journeySeq: 0,
       );
 
   Visit goneVisit(String id, int daysAgo, {int extra = 0}) => Visit(
@@ -120,6 +122,8 @@ void main() {
       'dataset_version': '',
       'import_source': null,
       'import_raw': null,
+      'journey_id': null,
+      'journey_seq': null,
     });
     final legs = await _rows(db, 'ride_leg');
     expect({for (final leg in legs) leg['ride_id']}, {'안', 'live'});

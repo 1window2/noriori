@@ -7,17 +7,13 @@ seed_guard('gen_wiki.py')   # 시드 동결 뒤에는 data/source를 다시 쓰�
 from rules import FLOOR,ovr,dist_m,turn_limit,fuzzy_date
 import wparse as w
 import conn
-from decimal import Decimal,ROUND_HALF_UP
-def dround(x,n=1):
-    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
-    return None if x is None else float(Decimal(repr(round(x,6))).quantize(Decimal(1).scaleb(-n),rounding=ROUND_HALF_UP))
 
 # 컴파일 단계 보정 행(data/overrides/source_patch)의 노선·계통·노드·칸을 생성 중에도 얹는다(lib._patch gen). 연결 행은 컴파일이 보정을 얹은
 # 계통 끝을 기준으로 맞아야 한다(京津線 계통 시작 京津三条, 安城支線 등)
-lines={l['id']:l for l in load('lines',gen=True)}
-routes=[r for r in load('routes',gen=True) if r['line'] in lines]
-nodes={n['id']:n for n in load('nodes',gen=True)}
-_src_edges=load('edges',gen=True)
+lines={l['id']:l for l in load('lines')}
+routes=[r for r in load('routes') if r['line'] in lines]
+nodes={n['id']:n for n in load('nodes')}
+_src_edges=load('edges')
 names=load('names')
 # 노드의 대표 이름은 지금 이름(노선·기간 한정 아닌 행)이다. 이름 표의 첫 행을 쓰면 행 순서(직전 빌드 결과)에 따라 옛 이름이 대표가 되어
 # 같은 이름 두 노드(京津線 浜大津·びわ湖浜大津) 맞춤이 빌드마다 뒤집혔다 (5회차 2026-11-23)
@@ -76,7 +72,7 @@ rpath={r['id']:lpath(r['line'],r['from'],r['to'],[v for v in r.get('via') or () 
 # 칸 km는 칸 ID로 읽는다. 노드 쌍으로 읽으면 같은 두 역 사이 옛·새 선로 칸이 먼저 읽힌 칸의 km를 함께 쓴다.
 # 보정 행(source_patch km)도 칸·계통과 같이 생성 중에 얹는다: 보정이 나눈 칸(知立連絡線)의 km가 없으면 계통 km 축이 끊긴다 (10회차 B2-12·G3-12)
 _ekm={};_eid={e['id']:e for e in edges}
-for k_ in load('km',gen=True):
+for k_ in load('km'):
     e_=_eid.get(k_['edge'])
     if e_ and isinstance(k_.get('km'),(int,float)):_ekm.setdefault(e_['id'],k_['km'])
 _rkm={};_rid={r['id']:r for r in routes}
@@ -214,7 +210,7 @@ def noyear_dates(wt,name):
         # 표 행은 있으나 날짜가 없다 → 年表로 넘어간다
         break
     # ② 年表·廃駅 목록의 글머리 행
-    yr=None;mo_=None;found=[];heads_={};head_in=''
+    yr=None;found=[];heads_={};head_in=''
     for ln in wt.split('\n'):
         if not ln.startswith('*'):continue
         c=_nyclean(ln)
@@ -277,7 +273,7 @@ NYH=ovr('archive_fix.json').get('_noyear',{});NYH_USED=set()
 junc=[];arch=[];stat=collections.Counter();seen=set();ARCH_OUT=[];KARI=[];NOYEAR=[]
 # 노선별 노선도 행 위치: 지금 역 행(노드)과 역 꼴 행(이름). gen_extra가 같은 자리 열람 전용 역의 순서(wiki_row)를 정할 때 쓴다(손 행 _add 포함)
 WROWS={}
-years={};kmcheck=[];unmatched=[];archnames=[];ins=[];kmrows={}
+years={};unmatched=[];ins=[];kmrows={}
 STICON=re.compile(r'(BHF|HST|BST)')
 NOT=re.compile(r'専用|貨物|（社）|\(社\)|工場|車両|基地|信号|操車|車庫|機関区|運転所|検車|電留線|留置|発電|鉱|炭|森林|軌道|索道|ロープウェイ')
 ST=re.compile(r'^([^\s／：・（(]+?)(?:臨時乗降場|仮乗降場|仮停車場|仮停留場|臨時駅|駅|停留場|停車場|乗降場)(?:\s*[（(].*?[)）])?(?:\s+(\d{4})?\s*[-–−~～]\s*(\d{4})?)?')
@@ -370,7 +366,7 @@ for lid_,l in lines.items():
     if len(pos)<2:stat['few_pos']+=1;continue
     # 역 행의 연도·km, 없는 옛 역
     prevn=None;mainr=r_by_line[lid_][0]['id'] if r_by_line[lid_] else None
-    posd=dict(pos);km_diff=[]
+    posd=dict(pos)
     # 위키 진행 방향이 본선 계통과 반대인가 (아래 분기 방향에도 쓴다)
     _mr=r_by_line[lid_][0] if r_by_line[lid_] else None
     _fa=[i for i,n in pos if _mr and n==_mr['from']];_fb=[i for i,n in pos if _mr and n==_mr['to']]
@@ -478,9 +474,9 @@ for lid_,l in lines.items():
         # 환산한다. 행은 빼지 않는다(열람 전용 ID는 이름 읽기로 정해져 한 행이 빠지면 같은 이름 다른 행 ID가 바뀐다). 화물 아이콘·다른 계통 사이·
         # 같은 역 사이·위키 km 범위 밖은 km를 비우고 보고서(wiki_archive_kari.json)에 남겨 removed·archive_fix로 판정한다
         nm0=(NYD.get('name') if NYD else None) or re.sub(r'(仮|臨時)$','',m.group(1))
-        def _out(why):ARCH_OUT.append((l['name_ja'],nm0,ja.get(prevn),ja.get(nxt),why))
+        def _arch_drop(why):ARCH_OUT.append((l['name_ja'],nm0,ja.get(prevn),ja.get(nxt),why))
         nxt=next((posd[q] for q in sorted(posd) if q>i),None)
-        if not any(re.search(r'BHF|HST',x) for x in icons) or re.search(r'[（(]貨[)）]',r['t']):_out('화물 아이콘')
+        if not any(re.search(r'BHF|HST',x) for x in icons) or re.search(r'[（(]貨[)）]',r['t']):_arch_drop('화물 아이콘')
         pq=next((q for q in range(i-1,-1,-1) if q in posd),None);nq=next((q for q in range(i+1,len(flat)) if q in posd),None)
         ak=lambda q:float(flat[q]['k']) if q is not None and re.match(r'^[\d.]+$',flat[q]['k'] or '') else None
         RS_=sorted(r_by_line[lid_],key=lambda q:q.get('role')!='main')
@@ -499,7 +495,7 @@ for lid_,l in lines.items():
             P_=rpath[c_[0]];K_=rkm(c_[0]);ka,kb=ak(c_[1]),ak(c_[2]);k0_=None
             if kw is not None and ka is not None and kb is not None and ka!=kb:
                 if not min(ka,kb)<=kw<=max(ka,kb):
-                    if not skip_:_out(f'km {kw} 범위 밖')
+                    if not skip_:_arch_drop(f'km {kw} 범위 밖')
                 elif K_ and pv_ in K_ and nv_ in K_:k0_=dround(K_[pv_]+(kw-ka)/(kb-ka)*(K_[nv_]-K_[pv_]))
             elif kw is not None and K_ and pv_ in K_ and nv_ in K_ and (ka is None)!=(kb is None):
                 # 앞뒤 한쪽 역 행에 위키 km가 없으면(小野田線 雀田) 아는 쪽 역에서 위키 km와 계통 km가 같은 축(0.5 km 안)이고
@@ -511,7 +507,7 @@ for lid_,l in lines.items():
             pick_=(c_[0],)+((pv_,nv_) if P_.index(pv_)<P_.index(nv_) else (nv_,pv_));km_=k0_
         if pick_:rid_,aft,bef=pick_
         elif prevn and nxt:
-            _out('앞뒤 역이 한 계통에 없음' if prevn!=nxt else '앞뒤가 같은 역');rid_,aft,bef=mainr,prevn,nxt
+            _arch_drop('앞뒤 역이 한 계통에 없음' if prevn!=nxt else '앞뒤가 같은 역');rid_,aft,bef=mainr,prevn,nxt
         else:
             # 노선도 맨 앞·맨 뒤 역 너머: 한쪽 역만 안다. 위키 진행 방향이 계통과 반대면 앞뒤를 바꾸고, km는 그 역의 위키 km와 계통 km가 같은 축일 때만 쓴다
             nb_=prevn or nxt

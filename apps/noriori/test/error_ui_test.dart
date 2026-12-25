@@ -19,6 +19,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 /// 읽기 실패·없는 항목·릴리스 빌드 실패 자리가 빈 화면이나 예외 글 없이 조용히 보이는지 본다.
 const _secret = 'boom-secret-path';
 
@@ -74,7 +76,7 @@ void main() {
       testWidgets('앱 안 ($brightness)', (tester) async {
         await tester.pumpWidget(_app(const Scaffold(body: WidgetErrorFallback()), brightness: brightness));
         expect(find.byIcon(Icons.error_outline), findsOneWidget);
-        expect(find.text(t.app.loadFailed), findsOneWidget);
+        expect(findShown(t.app.loadFailed), findsOneWidget);
         _expectClean(tester);
       });
     }
@@ -246,7 +248,7 @@ void main() {
           await tester.tap(find.text(t.start.retry));
           await tester.pumpAndSettle();
           expect(calls, 2);
-          expect(find.text(t.search.none), findsOneWidget);
+          expect(findShown(t.search.none), findsOneWidget);
           _expectClean(tester);
         });
       });

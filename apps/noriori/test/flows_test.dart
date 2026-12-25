@@ -33,6 +33,9 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_id.dart';
+import 'shown_text.dart';
+
 // 실제 판으로 화면 흐름을 돈다. 팩은 tools/sync_pack.sh로 넣는다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
@@ -94,7 +97,7 @@ Future<_Rig> _open({RecordInterpreter Function(RecordInterpreter)? interpreter})
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 8,
+    appBuild: 13,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
@@ -140,16 +143,6 @@ Future<void> _frames(WidgetTester tester, [int count = 20]) async {
   for (var i = 0; i < count; i++) {
     await tester.pump(const Duration(milliseconds: 16));
   }
-}
-
-/// 화면 글자에 새어 나온 내부 ID(`n_…`, `r_…`, `l_…` 등). 이름 행이 없으면 ID가 그대로 나온다
-final _idLike = RegExp(r'\b[nrlega]_[a-z0-9_]{3,}\b');
-String? _leakedId(WidgetTester tester) {
-  for (final paragraph in tester.allRenderObjects.whereType<RenderParagraph>()) {
-    final match = _idLike.firstMatch(paragraph.text.toPlainText());
-    if (match != null) return match.group(0);
-  }
-  return null;
 }
 
 void _phone(WidgetTester tester) {
@@ -338,7 +331,7 @@ void main() {
     );
     final state = container.read(recordSessionProvider);
     expect(state.lineId, yamanote);
-    final nodes = rig.world.network.routesOfLine(yamanote).expand(rig.world.network.picks).map((stop) => stop.node).toSet();
+    final nodes = rig.world.network.routesOfLine(yamanote).expand(rig.world.network.stops).map((stop) => stop.node).toSet();
     expect(state.rows.every((row) => nodes.contains(row.node)), isTrue);
   });
 
@@ -605,7 +598,7 @@ void main() {
     await tester.tap(find.text('기록하기'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _frames(tester, 30);
-    expect(find.text('저장 실패 · 기록 변경 없음'), findsOneWidget);
+    expect(findShown('저장 실패 · 기록 변경 없음'), findsOneWidget);
     expect(find.byType(RecordSessionScreen), findsOneWidget);
   });
 
@@ -826,8 +819,7 @@ void main() {
     final pier = state.lines.whereType<ArchiveLine>().last;
     expect(state.archiveNames[pier.stop.id], '왓카나이잔교');
     expect(state.lines.last, pier);
-    // 화면 글은 마지막 줄 한 글자 막기(noWidow)를 거친 글이다
-    expect(find.text(noWidow('세키호쿠 본선')), findsOneWidget);
+    expect(findShown('세키호쿠 본선'), findsOneWidget);
     expect(find.text('폐역·폐선 표시'), findsOneWidget);
     expect(find.textContaining('旭川'), findsWidgets);
     expect(state.rows.any((row) => row.closeYear == '2021' && !row.selectable), isTrue);
@@ -835,7 +827,7 @@ void main() {
 
   testWidgets('운휴로 끊긴 연결은 끝난 해 대신 운휴 중으로 적는다 (外房線 大原의 いすみ線, 10회차 G1 kanto_3-007)', skip: _skip != null, (tester) async {
     // 전수 화면 점검과 같은 좁은 폰·큰 글자 (사용자 지시 2026-11-12: 세 언어)
-    for (final (width, scale, locale) in const [(360.0, 1.4, AppLocale.ko), (360.0, 1.4, AppLocale.en), (360.0, 1.4, AppLocale.ja)]) {
+    for (final (width, scale, locale) in const [(360.0, maxTextScale, AppLocale.ko), (360.0, maxTextScale, AppLocale.en), (360.0, maxTextScale, AppLocale.ja)]) {
       LocaleSettings.setLocaleSync(locale);
       tester.view.physicalSize = Size(width * 3, 844 * 3);
       tester.view.devicePixelRatio = 3;
@@ -875,7 +867,7 @@ void main() {
         LocaleSettings.setLocaleSync(locale);
         tester.view.physicalSize = const Size(402 * 3, 874 * 3);
         tester.view.devicePixelRatio = 3;
-        tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+        tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
         final container = ProviderContainer(overrides: rig.overrides(today: '2026-11-16', locale: locale));
         final session = container.read(recordSessionProvider.notifier);
         await tester.runAsync(() => session.open(lineId: line, routeId: route, dateUnknown: true));
@@ -912,7 +904,7 @@ void main() {
       LocaleSettings.setLocaleSync(locale);
       tester.view.physicalSize = const Size(360 * 3, 844 * 3);
       tester.view.devicePixelRatio = 3;
-      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
       final container = ProviderContainer(overrides: rig.overrides(today: '2026-11-16', locale: locale));
       final session = container.read(recordSessionProvider.notifier);
       await tester.runAsync(() => session.open(lineId: 'l_shido_line', routeId: 'r_shido_line'));
@@ -941,7 +933,7 @@ void main() {
       LocaleSettings.setLocaleSync(locale);
       tester.view.physicalSize = const Size(360 * 3, 844 * 3);
       tester.view.devicePixelRatio = 3;
-      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
       final container = ProviderContainer(overrides: rig.overrides(today: '2026-11-16', locale: locale));
       final session = container.read(recordSessionProvider.notifier);
       await tester.runAsync(() => session.open(lineId: 'l_otsuki_line', routeId: 'r_otsuki_line'));
@@ -1179,8 +1171,9 @@ void main() {
       final global = container.read(recordSessionProvider);
       final count = (await tester.runAsync(rig.live))!.length;
       await edit(tester, container, ride);
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      // 맨 위가 구간 카드다. 그 아래 화살표는 겹치는 구간의 표시용 운행 계통 줄(1.1.0)이다
+      expect(find.byIcon(Icons.chevron_right), findsWidgets);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       expect(identical(scoped, container), isFalse);
       final seeded = scoped.read(recordSessionProvider);
@@ -1189,7 +1182,7 @@ void main() {
       expect(seeded.dateInput, ride.dateInput);
       expect(seeded.editPristine, isTrue);
       // 다시 고르기 안내는 저장 줄의 한 줄뿐이다(위아래에 두 번 뜨지 않는다)
-      expect(find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == t.session.repick), findsOneWidget);
+      expect(find.byWidgetPredicate((widget) => widget is NoticeText && widget.text == t.session.repick), findsOneWidget);
       // 노선 상세로 나가는 단추 대신 노선 변경 단추다
       expect(find.byIcon(Icons.info_outline), findsNothing);
       expect(find.byTooltip(t.editRide.changeLine), findsOneWidget);
@@ -1222,11 +1215,11 @@ void main() {
       expect(back.legs.map((leg) => (leg.fromNode, leg.toNode)), ride.legs.map((leg) => (leg.fromNode, leg.toNode)));
     });
 
-    testWidgets('원래대로는 구간을 돌리고 고른 갈아탄 역을 다시 보이며, 고친 것이 있으면 닫기 전에 묻는다', skip: _skip != null, (tester) async {
+    testWidgets('원래대로는 구간을 돌리고 고른 환승한 역을 다시 보이며, 고친 것이 있으면 닫기 전에 묻는다', skip: _skip != null, (tester) async {
       _phone(tester);
       final (container, ride) = await saved(tester, rig.line('야마노테선'), a: 1, b: 6);
       await edit(tester, container, ride);
-      // 갈아탄 역 하나를 고른다
+      // 환승한 역 하나를 고른다
       await tester.tap(find.text(t.editRide.transfers));
       await _frames(tester, 30);
       final boxes = find.byType(CheckboxListTile);
@@ -1236,8 +1229,8 @@ void main() {
       await tester.tap(boxes.first);
       await _frames(tester, 3);
       // 그 역을 지나지 않게 구간을 줄인다
-      await tester.ensureVisible(find.byIcon(Icons.chevron_right));
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.ensureVisible(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       final session = scoped.read(recordSessionProvider.notifier);
       final rows = scoped.read(recordSessionProvider).rows;
@@ -1254,7 +1247,7 @@ void main() {
       await _frames(tester, 10);
       expect(find.text(t.editRide.changed), findsNothing);
       expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, stopName)).value, isTrue);
-      // 고친 것(갈아탄 역)이 남아 있어 닫기 전에 묻는다. 앱 바의 뒤로 단추도 그대로다
+      // 고친 것(환승한 역)이 남아 있어 닫기 전에 묻는다. 앱 바의 뒤로 단추도 그대로다
       expect(find.byType(BackButton), findsOneWidget);
       await tester.binding.handlePopRoute();
       await _frames(tester, 10);
@@ -1285,7 +1278,7 @@ void main() {
       final ride = (outcome! as SaveDone).change.after.single as Ride;
       expect(ride.legs.single.direction, isNotNull);
       await edit(tester, container, ride);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       expect(scoped.read(recordSessionProvider).direction ?? scoped.read(recordSessionProvider).preview?.direction, ride.legs.single.direction);
       await tester.tap(find.widgetWithText(FilledButton, t.editRide.apply));
@@ -1305,7 +1298,7 @@ void main() {
       await tester.runAsync(() => container.read(unitHitsProvider.future));
       expect(container.read(scoreTableProvider(const BasisCurrent())).value!.byLine[line]!.numMeters, greaterThan(0));
       await edit(tester, container, ride);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null && state.ridePreview != null);
       final state = scoped.read(recordSessionProvider);
       expect(state.editingRideId, ride.rideId);
@@ -1329,7 +1322,7 @@ void main() {
       // 탄 역을 통과로 바꿔 둔다
       await tester.tap(find.text(t.editRide.fromAlighted));
       await _frames(tester, 3);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       final before = scoped.read(recordSessionProvider);
       expect(before.canSwap, isTrue);
@@ -1368,7 +1361,7 @@ void main() {
       expect(canRepickService(network, ride), isTrue);
       await edit(tester, container, ride);
       expect(find.text(t.editRide.serviceRepick), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       ProviderContainer? scoped;
       for (var i = 0; i < 40 && scoped == null; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -1429,7 +1422,7 @@ void main() {
       await tester.runAsync(() => rig.session.records.apply(const Change(before: [], after: [ride])));
       await edit(tester, container, ride);
       expect(find.text(t.editRide.needsCheck), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       await _frames(tester, 10);
       // 고르기 전용 검색: 여러 노선 기록 줄이 없다
       expect(find.text(t.journey.title), findsNothing);
@@ -1679,7 +1672,7 @@ void main() {
     });
 
     testWidgets('자기 역이 없는 한 방향 계통은 칩이 없고, 본선 열에서는 다른 선로로 거꾸로 갈 수 있다', skip: _skip != null, (tester) async {
-      // 函館本線 藤城線(七飯→大沼 내려가는 열차만)은 따로 된 역이 없어 칩을 만들지 않는다(DESIGN §8.3 규칙 4). 大沼→七飯은 仁山 경유 본선이다
+      // 函館本線 藤城線(七飯→大沼 내려가는 열차만)은 따로 된 역이 없어 칩을 만들지 않는다(DESIGN §8.3 「따로 된 역이 없는 계통」). 大沼→七飯은 仁山 경유 본선이다
       final (container, at) = await open(tester, 'l_hakodate_main_line', 'r_hakodate_main_line');
       final session = container.read(recordSessionProvider.notifier);
       session.tap(at('n_onuma'));
@@ -1714,10 +1707,10 @@ void main() {
   // 영어는 글이 길어 칩·줄이 넘치기 쉽다. 한국어만이 아니라 세 언어 모두 좁은 폰·큰 글자로 본다 (사용자 지시 2026-11-12)
   for (final (width, scale, locale) in const [
     (390.0, 1.0, AppLocale.ko),
-    (360.0, 1.4, AppLocale.ko),
+    (360.0, maxTextScale, AppLocale.ko),
     (390.0, 1.0, AppLocale.en),
-    (360.0, 1.4, AppLocale.en),
-    (360.0, 1.4, AppLocale.ja),
+    (360.0, maxTextScale, AppLocale.en),
+    (360.0, maxTextScale, AppLocale.ja),
   ]) {
     testWidgets('전수: 모든 계통의 세션 화면을 끝까지 내려도 그리기 오류가 없다 (폭 $width, 글자 $scale배, ${locale.languageCode})',
         skip: _skip != null || full != null, (tester) async {
@@ -1755,7 +1748,7 @@ void main() {
           unawaited(router.push<void>('/record/session?back=1'));
           await _frames(tester, 12);
           Object? error = tester.takeException();
-          var leaked = _leakedId(tester);
+          var leaked = missingName(tester);
           final list = find.byType(ListView);
           for (var step = 0; error == null && list.evaluate().isNotEmpty && step < 200; step++) {
             final scrollable = tester.state<ScrollableState>(
@@ -1765,7 +1758,7 @@ void main() {
             await tester.drag(list.last, const Offset(0, -600), warnIfMissed: false);
             await _frames(tester, 4);
             error = tester.takeException();
-            leaked ??= _leakedId(tester);
+            leaked ??= missingName(tester);
             steps++;
           }
           screens++;
@@ -1775,7 +1768,7 @@ void main() {
             print('$routeId 행 $rows, 내림 $steps, 보이는 줄 ${find.byType(ListView).evaluate().length}');
           }
           if (error != null) failures.add('$routeId ${unknown ? '날짜 모름' : '오늘'}: ${'$error'.split('\n').first}');
-          if (leaked != null) failures.add('$routeId ${unknown ? '날짜 모름' : '오늘'}: 화면에 ID $leaked');
+          if (leaked != null) failures.add('$routeId ${unknown ? '날짜 모름' : '오늘'}: 화면에 ID나 이름 없음 $leaked');
           await tester.pumpWidget(const SizedBox());
           container.dispose();
         }
@@ -1827,7 +1820,7 @@ void main() {
             );
             await _frames(tester, 6);
             Object? error = tester.takeException();
-            var leaked = _leakedId(tester);
+            var leaked = missingName(tester);
             final list = find.byType(Scrollable);
             for (var step = 0; error == null && list.evaluate().isNotEmpty && step < 100; step++) {
               final scrollable = tester.state<ScrollableState>(list.first);
@@ -1835,7 +1828,7 @@ void main() {
               await tester.drag(list.first, const Offset(0, -600), warnIfMissed: false);
               await _frames(tester, 3);
               error = tester.takeException();
-              leaked ??= _leakedId(tester);
+              leaked ??= missingName(tester);
             }
             if (error != null && failures.isEmpty) {
               // 넘친 가로 줄의 글자를 찾아 적는다
@@ -1855,7 +1848,7 @@ void main() {
               }
             }
             if (error != null) failures.add('${era.name} ${category.category} ${operator.operatorId}: ${'$error'.split('\n').first}');
-            if (leaked != null) failures.add('${era.name} ${category.category} ${operator.operatorId}: 화면에 ID $leaked');
+            if (leaked != null) failures.add('${era.name} ${category.category} ${operator.operatorId}: 화면에 ID나 이름 없음 $leaked');
             await tester.pumpWidget(const SizedBox());
             container.dispose();
           }

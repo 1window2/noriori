@@ -4,7 +4,9 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
@@ -13,10 +15,11 @@ import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import 'line_stem.dart';
+import 'session_body.dart';
 
 /// 기록 나누기 (DESIGN §8.2 기록 나누기, ARCHITECTURE §3.4 `splitRide`).
 ///
-/// 저장된 기록의 경로를 세로 노선도 한 줄로 보이고, 안쪽 역을 눌러 끊는 자리를 고른다. 「노선 경계」·「갈아탄 역」 칩은
+/// 저장된 기록의 경로를 세로 노선도 한 줄로 보이고, 안쪽 역을 눌러 끊는 자리를 고른다. 「노선 경계」·「환승한 역」 칩은
 /// 그 자리를 한 번에 고른다. 나누면 원래 기록과 조각을 한 변경으로 쓰고 `true`를 돌려주며 닫는다(부른 기록 수정도 닫는다).
 /// 확인 대화상자는 없고 되돌리기 알림을 띄운다.
 class RecordSplitScreen extends ConsumerStatefulWidget {
@@ -42,16 +45,14 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
   ({Set<int> cuts, bool alight, SplitPreview preview})? _previewCache;
 
   /// 탑승일(범위면 첫날). 날짜를 모르면 null.
-  String? get _day {
-    return _network.rideDayOf(widget.ride.dateInput);
-  }
+  String? get _day => _network.rideDayOf(widget.ride.dateInput);
 
-  /// 탑승일의 역 이름. 읽기 전에는 저장된 이름표와 노드 ID다.
+  /// 탑승일의 역 이름. 읽기 전에는 저장된 이름표나 빈 글이다.
   String _nameOf(Map<String, String> names, String node) {
     final legs = widget.ride.legs;
-    if (node == legs.first.fromNode.value) return names[node] ?? legs.first.fromLabel;
-    if (node == legs.last.toNode.value) return names[node] ?? legs.last.toLabel;
-    return names[node] ?? node;
+    if (node == legs.first.fromNode.value) return names[node] ?? legs.first.shownFrom;
+    if (node == legs.last.toNode.value) return names[node] ?? legs.last.shownTo;
+    return nameIn(names, node);
   }
 
   SplitPreview get _preview {
@@ -97,7 +98,9 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
     try {
       final ride = widget.ride;
       final day = _day;
+      final commands = ref.read(recordCommandsProvider);
       final names = await ref.read(rideNodeNamesProvider(ride).future);
+      final kin = await commands.cutKin(ride);
       if (!mounted) return;
       final book = ref.read(nameBookOnProvider(day));
       final now = ref.read(nowProvider)();
@@ -108,18 +111,18 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
         _network,
         cutAt: _cuts,
         alightAtCuts: _alight,
-        nameOf: (node) => names[node] ?? node,
-        lineNameOf: (line) => book.lines[line] ?? line,
+        nameOf: (node) => nameIn(names, node),
+        lineNameOf: (line) => nameIn(book.lines, line),
         newId: () => newUuid(now + ++next),
         now: now,
+        kin: kin,
       );
       if (outcome is! CutDone) {
         showNotice(messenger, outcome is CutBlocked ? _why(outcome.reason) : t.split.failed, noWidow: true);
         if (mounted) setState(() => _saving = false);
         return;
       }
-      final commands = ref.read(recordCommandsProvider);
-      final change = await commands.split(outcome.before, outcome.after);
+      final change = await commands.split(outcome);
       navigator.pop(true);
       showUndoSnack(
         messenger,
@@ -157,39 +160,54 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
       for (final stop in stops) _Row(node: stop.node, meters: stop.meters, stop: stop),
       _Row(node: last.toNode.value, meters: _candidates.meters, end: true),
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // 미리 보기: 조각 수와 조각마다 「출발 → 도착 · km」
+    // 나누는 사이에는 뒤로 가기를 받지 않는다. 끝나면 스스로 닫히므로 그사이 닫으면 아래의 기록 수정까지 닫힌다
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+      appBar: AppBar(title: AppBarTitle(t.title)),
+      body: SessionBody(
+        chrome: [
+          // 미리 보기: 조각 수와 조각마다 「출발 → 도착 · km」. 끊는 자리를 고를 때마다 자라면 아래 역 줄이 밀려 잘못 누르므로
+          // 높이를 못 박고 넘치면 그 안에서 굴린다. 마지막 줄이 반쯤 걸쳐 더 있음을 알린다
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-            child: Column(
+            child: SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(96),
+              child: SingleChildScrollView(
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
-                if (_cuts.isEmpty)
-                  NoWidowText(t.pickHint, style: text.titleSmall)
-                else ...[
+                if (_cuts.isEmpty) ...[
+                  NoticeText(t.pickHint, style: text.titleSmall),
+                  NoWidowText(
+                    '${nameOf(first.fromNode.value)} → ${nameOf(last.toNode.value)} · ${km(_candidates.meters)}',
+                    style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures),
+                  ),
+                ] else ...[
                   Text(t.pieces(n: count), style: text.titleSmall),
+                  if (preview.block case final block?)
+                    NoWidowText(_why(block), style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+                  // 예정 기록(「곧 탈 구간」)은 아직 통계에 들지 않으므로 「내린 역 +n」을 보이지 않는다 (DESIGN §5.5)
+                  if (preview.addedAlighted > 0 && !isPlannedInput(ride.dateInput, ref.watch(todayProvider)))
+                    Text(t.alightedAdded(n: preview.addedAlighted), style: text.bodySmall),
                   for (final piece in preview.pieces)
-                    Text(
+                    NoWidowText(
                       [
                         '${nameOf(piece.from)} → ${nameOf(piece.to)}',
                         if (piece.meters case final meters?) km(meters, estimated: piece.kmEstimated),
                       ].join(' · '),
                       style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures),
                     ),
-                  if (preview.block case final block?)
-                    NoWidowText(_why(block), style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
-                  // 예정 기록(「곧 탈 구간」)은 아직 통계에 들지 않으므로 「내린 역 +n」을 보이지 않는다 (DESIGN §5.5)
-                  if (preview.addedAlighted > 0 && !isPlannedInput(ride.dateInput, ref.watch(todayProvider)))
-                    Text(t.alightedAdded(n: preview.addedAlighted), style: text.bodySmall),
                 ],
-                NoWidowText(t.copied, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
               ],
+                ),
+              ),
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+            child: NoticeText(t.copied, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
           ),
           if (boundaries.isNotEmpty || transfers.isNotEmpty)
             FilterPillRow(
@@ -212,8 +230,8 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
             onChanged: _saving ? null : (value) => setState(() => _alight = value),
           ),
           Divider(height: 1, color: tokens.hairline),
-          Expanded(
-            child: ListView.builder(
+        ],
+        list: ListView.builder(
               itemCount: rows.length,
               itemBuilder: (context, index) {
                 final row = rows[index];
@@ -233,8 +251,6 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
                 );
               },
             ),
-          ),
-        ],
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(color: tokens.paper, border: Border(top: BorderSide(color: tokens.hairline))),
@@ -249,11 +265,13 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
               child: FilledButton.icon(
                 onPressed: _cuts.isEmpty || _saving || preview.block != null ? null : _apply,
                 icon: const Icon(Icons.content_cut, size: 18),
-                label: Text(t.apply(n: count)),
+                // 고르기 전에 「1개로 나누기」라고 적지 않는다
+                label: Text(_cuts.isEmpty ? t.applyNone : t.apply(n: count)),
               ),
             ),
           ),
         ),
+      ),
       ),
     );
   }

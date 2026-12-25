@@ -7,15 +7,14 @@ class _BranchTile extends ConsumerWidget {
   final BranchLine line;
   final TrunkPiece? trunk;
 
-  void _say(ScaffoldMessengerState messenger, String message) => showNotice(messenger, message, noWidow: true);
-
   Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
     final t = context.t.session;
     final messenger = ScaffoldMessenger.of(context);
     final session = ref.read(recordSessionProvider.notifier);
     final link = line.item.link;
     if (line.archive != null || !session.canOpen(link.otherLineId)) {
-      return _say(messenger, t.archiveLine(name: name));
+      showNotice(messenger, t.archiveLine(name: name), noWidow: true);
+      return;
     }
     if (await confirmLeave(context, ref)) await session.jumpTo(link, line.at);
   }
@@ -30,8 +29,8 @@ class _BranchTile extends ConsumerWidget {
     final link = item.link;
     final archive = line.archive;
     final name = archive != null
-        ? state.archiveNames[archive.id] ?? archive.id
-        : book.lines[link.otherLineId] ?? link.otherLineId ?? '';
+        ? nameIn(state.archiveNames, archive.id)
+        : nameIn(book.lines, link.otherLineId);
     final next = link.nextStop == null ? null : state.linkNameOf(link, link.nextStop!);
     final last = link.terminal == null ? null : state.linkNameOf(link, link.terminal!);
     final arrow = next == null ? null : (last == null || last == next ? next : '$next › $last');
@@ -44,6 +43,8 @@ class _BranchTile extends ConsumerWidget {
     // 옛 이름은 노선 이름과 같은 크기로 적는다(위아래 줄 글자 크기가 달라 보이던 것, 실화면 2026-11-19)
     final oldHeight = MediaQuery.textScalerOf(context).scale(19);
     final centerY = 24.0 + item.before.length * oldHeight;
+    // 바깥 접힌 선형까지 고른 구간이면 이 줄을 지나는 줄기도 탑승 색이다
+    final picked = foldCompact(context, line) ? null : foldStemOf(context, line)?.color;
     void onTap() => _open(context, ref, name);
     // 화면에 적는 글을 다 읽는다: 다른 이름 역, 끝난 해·운휴, 이관 앞 노선 (9회차 4차 점검 R4B-17)
     final spoken = [
@@ -63,8 +64,8 @@ class _BranchTile extends ConsumerWidget {
             goneColor: tokens.selectorGone,
             trunk: trunk,
             color: item.gone ? tokens.selectorGone : tokens.lineUnridden,
-            stem: line.stemGone ? tokens.selectorGone : tokens.lineUnridden,
-            through: line.throughGone ? tokens.selectorGone : tokens.lineUnridden,
+            stem: !line.parallel && picked != null ? picked : (line.stemGone ? tokens.selectorGone : tokens.lineUnridden),
+            through: !line.parallel && picked != null ? picked : (line.throughGone ? tokens.selectorGone : tokens.lineUnridden),
             background: tokens.surface,
             up: line.up,
             stacked: line.stacked,
@@ -78,6 +79,7 @@ class _BranchTile extends ConsumerWidget {
             parallel: line.parallel,
             stemPast: switch (line.stemPast) {
               null => null,
+              _ when picked != null => picked,
               true => tokens.selectorGone,
               false => tokens.lineUnridden,
             },
@@ -126,12 +128,12 @@ class _BranchTile extends ConsumerWidget {
                           spacing: 10,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            NoWidowText(
+                            NamesText(
                               '$name$station',
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                             ),
                             if (arrow != null)
-                              NoWidowText(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                              NamesText(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                           ],
                         ),
                       ),
@@ -162,7 +164,7 @@ class _EndTile extends ConsumerWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final first = line.items.first.link;
-    final name = book.lines[first.otherLineId] ?? first.otherLineId ?? '';
+    final name = nameIn(book.lines, first.otherLineId);
     final nexts = {
       for (final item in line.items)
         if (item.link.nextStop != null) state.linkNameOf(item.link, item.link.nextStop!),
@@ -248,8 +250,10 @@ class _EndTile extends ConsumerWidget {
     );
     if (mark == null) return tile;
     // 표식 오른쪽 끝은 이어짐 선에서 6 떨어진다. 눌림 영역은 표식과 같은 중심이다
-    final dash = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stemX;
-    final hit = SwitchbackMark.hitOf(context);
+    // 접힌 선형 안에서는 이어짐 선이 그 선형 칸에 선다. 본선 자리로 재면 표식이 본선 줄기 위에 겹쳤다 (四日市あすなろう鉄道内部線 諏訪, 1.1.0)
+    final compact = foldCompact(context, line);
+    final dash = (trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem(compact)) + (compact ? foldShift - foldTextShift : 0);
+    const hit = SwitchbackMark.hit;
     final center = dash - 6 - SwitchbackMark.sideOf(context) / 2;
     return Stack(
       clipBehavior: Clip.none,
@@ -275,13 +279,12 @@ class _EndTile extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: NoWidowText(
-                        '${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${linkYearTail(context, old, gone: true) ?? ''}',
+                        '${nameIn(lineNames, old.otherLineId)}  ${linkYearTail(context, old, gone: true) ?? ''}',
                         style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
-                  // 폭이 모자라면 방면 역·노선 이름을 말줄임하고 끝난 해는 끝까지 보인다 (실화면 2026-11-19)
-                  // 끝난 해는 끝까지 보이고, 모자라면 방면 역부터, 그다음 노선 이름을 말줄임한다.
-                  // 끝 글자는 줄 폭의 60%까지만 차지해 아주 좁거나 글자가 클 때도 넘치지 않는다 (실화면 2026-11-19)
+                  // 폭이 모자라면 방면 역부터, 그다음 노선 이름을 말줄임하고 끝난 해는 끝까지 보인다.
+                  // 끝난 해는 줄 폭의 60%까지만 차지해 아주 좁거나 글자가 클 때도 넘치지 않는다 (실화면 2026-11-19)
                   LayoutBuilder(
                     builder: (context, box) => Row(
                       spacing: 10,
@@ -293,10 +296,10 @@ class _EndTile extends ConsumerWidget {
                             TextSpan(
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                               children: [
-                                TextSpan(text: noWidow(name)),
+                                TextSpan(text: namesOf(context, name)),
                                 if (where != null) ...[
                                   const WidgetSpan(child: SizedBox(width: 10)),
-                                  TextSpan(text: noWidow(where), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                                  TextSpan(text: namesOf(context, where), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                                 ],
                               ],
                             ),
@@ -335,7 +338,7 @@ class _ArchiveTile extends ConsumerWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final stop = line.stop;
-    final name = state.archiveNames[stop.id] ?? stop.id;
+    final name = nameIn(state.archiveNames, stop.id);
     final aside = state.archiveAside[stop.id];
     final year = untilYearText(context, stop.closedYear);
     final now = state.archiveNow[stop.id];
@@ -423,7 +426,7 @@ class _NoticeTile extends ConsumerWidget {
 
   final NoticeLine line;
 
-  /// 상자 왼쪽으로 지나가는 줄기 ([TrunkStyle.noticePiece])
+  /// 상자 왼쪽으로 지나가는 줄기 ([TrunkStyle.notice])
   final TrunkPiece? piece;
   final TrunkStyle trunk;
 
@@ -468,8 +471,8 @@ class _NoticeTile extends ConsumerWidget {
     final title = switch (line.kind) {
       // 이관 날짜가 없으면 날짜 자리를 비운 문장(「부터 ○○선」)이 아니라 노선 이름만 적는다
       NoticeKind.hand => (line.on ?? '').isEmpty
-          ? book.lines[lineId] ?? lineId ?? ''
-          : t.handSince(date: handDateText(context.t, line.on!), line: book.lines[lineId] ?? lineId ?? ''),
+          ? nameIn(book.lines, lineId)
+          : t.handSince(date: handDateText(context.t, line.on!), line: nameIn(book.lines, lineId)),
       // 지도에 선형이 없는 폐지 구간이면 함께 적는다 (DESIGN §8.0.1, §7.3)
       NoticeKind.closed => () {
           final note = closedNote(context, year), parts = _unlocated(ref);

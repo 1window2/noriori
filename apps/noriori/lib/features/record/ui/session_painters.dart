@@ -86,9 +86,7 @@ void _chevron(Canvas canvas, TrunkPiece? piece, double y, Color background) {
 }
 
 /// 줄기 한 칸을 그린다 (점선·이관 점선 포함). 접힌 선형 줄 아래로 지나가는 본선 줄기도 이것으로 긋는다
-void paintTrunk(Canvas canvas, TrunkPiece? piece, double from, double to) => _trunk(canvas, piece, from, to);
-
-void _trunk(Canvas canvas, TrunkPiece? piece, double from, double to) {
+void paintTrunk(Canvas canvas, TrunkPiece? piece, double from, double to) {
   if (piece == null) return;
   final paint = Paint()
     ..color = piece.color
@@ -327,8 +325,8 @@ class StopPainter extends CustomPainter implements FoldAware {
   void paint(Canvas canvas, Size size) {
     const x = SelectorRuler.trunkX;
     final y = centerY;
-    _trunk(canvas, above, 0, y);
-    _trunk(canvas, below, y, size.height);
+    paintTrunk(canvas, above, 0, y);
+    paintTrunk(canvas, below, y, size.height);
     _chevron(canvas, below, (y + size.height) / 2 + 4, background);
     final eu = endUp;
     if (eu != null && above == null) canvas.drawLine(const Offset(x, 0), Offset(x, y), _stroke(eu, 2.5));
@@ -489,7 +487,7 @@ class BranchPainter extends CustomPainter implements FoldAware {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _trunk(canvas, trunk, 0, size.height);
+    paintTrunk(canvas, trunk, 0, size.height);
     final dots = endThrough;
     if (dots != null) {
       // 줄기가 이 줄을 지나가면 끝 이어짐 선은 분기 줄기 칸으로 비켜 선다 (EndPainter와 같음)
@@ -621,7 +619,7 @@ class EndPainter extends CustomPainter implements FoldAware {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _trunk(canvas, trunk, 0, size.height);
+    paintTrunk(canvas, trunk, 0, size.height);
     final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem(compact);
     final y = size.height / 2;
     paintLanes(canvas, size, lanes, laneStyle, y);
@@ -687,7 +685,6 @@ class PlainPainter extends CustomPainter {
     required this.above,
     required this.below,
     this.node,
-    this.centerY = nodeY,
     this.lanes = const [],
     this.laneStyle,
   });
@@ -701,16 +698,15 @@ class PlainPainter extends CustomPainter {
   final TrunkPiece? above;
   final TrunkPiece? below;
   final Color? node;
-  final double centerY;
 
   @override
   void paint(Canvas canvas, Size size) {
-    _trunk(canvas, above, 0, centerY);
-    _trunk(canvas, below, centerY, size.height);
-    paintLanes(canvas, size, lanes, laneStyle, centerY);
+    paintTrunk(canvas, above, 0, nodeY);
+    paintTrunk(canvas, below, nodeY, size.height);
+    paintLanes(canvas, size, lanes, laneStyle, nodeY);
     final color = node;
     if (color != null) {
-      canvas.drawCircle(const Offset(SelectorRuler.trunkX, 0) + Offset(0, centerY), 4.5,
+      canvas.drawCircle(const Offset(SelectorRuler.trunkX, nodeY), 4.5,
           Paint()..color = color);
     }
   }

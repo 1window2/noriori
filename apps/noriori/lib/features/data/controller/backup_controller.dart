@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../app/session_providers.dart';
 import '../platform/channel_backup_folder.dart';
+import '../../../app/journey_fill_runner.dart';
 import '../../../app/log.dart';
 import 'merge_offer.dart';
 
@@ -66,6 +67,11 @@ final backupFolderProvider = Provider<ChannelBackupFolder>((ref) => const Channe
 final backupControllerProvider =
     NotifierProvider<BackupController, BackupState>(BackupController.new);
 
+/// 마지막 백업 뒤에 바뀐 기록 가운데 가장 먼저 바뀐 것의 시각.
+final _unsavedSinceProvider = StreamProvider.autoDispose.family<int?, int?>(
+  (ref, lastAt) => ref.watch(recordQueriesProvider).watchFirstChangeAfter(lastAt),
+);
+
 /// 지도 홈에 띄울 안내. 판단은 core가 한다.
 final backupNoticeProvider = Provider<BackupNotice?>((ref) {
   final state = ref.watch(backupControllerProvider);
@@ -76,8 +82,8 @@ final backupNoticeProvider = Provider<BackupNotice?>((ref) {
     failed: state.failed,
     unreadable: state.unreadable.isNotEmpty,
     needsMerge: state.needsMerge.isNotEmpty,
-    lastBackupAt: state.lastAt,
     lastChangeAt: ref.watch(lastChangeProvider).value,
+    unsavedSince: ref.watch(_unsavedSinceProvider(state.lastAt)).value,
     now: ref.read(nowProvider)(),
   );
 });
@@ -136,12 +142,19 @@ class BackupController extends Notifier<BackupState> {
     final picked = await folders.pick();
     if (picked == null || picked.insideApp) return picked;
     state = state.copyWith(folder: await folders.status());
-    await run();
+    await _runAfresh();
     return picked;
   }
 
   /// 겹쳐 돌지 않는다. 앱이 백그라운드로 갈 때와 사용자가 누를 때 부른다.
   Future<void> run() => _running ??= _run().whenComplete(() => _running = null);
+
+  /// 도는 백업이 있으면 끝나기를 기다렸다가 새로 돈다. 도는 것은 앞 폴더나 합치기 전 기록을 보고 시작했다
+  /// (폴더 고르는 창이 뜨면 Android는 앱을 백그라운드로 보내 백업이 돈다).
+  Future<void> _runAfresh() async {
+    await _running;
+    await run();
+  }
 
   Future<void> _run() async {
     final folder = state.folder;
@@ -173,7 +186,8 @@ class BackupController extends Notifier<BackupState> {
         needsMerge: report.needsMerge,
         running: false,
       );
-    } on Object {
+    } on Object catch (error) {
+      logFailure('백업 실패', error);
       // 먼저 상태를 푼다. 기록까지 실패하면 `지금 백업`이 꺼진 채로 남는다
       state = state.copyWith(failed: true, running: false);
       try {
@@ -201,6 +215,8 @@ class BackupController extends Notifier<BackupState> {
         folder: ref.read(backupFolderProvider),
         records: ref.read(sessionProvider).records,
         premerge: _premerge,
+        // 병합·되돌리기 뒤 옛 한 번에 기록 묶음을 다시 채운다 (DESIGN §6.1)
+        afterWrite: () => runJourneyFill(ref.read(sessionProvider).records, ref.read(networkProvider)),
       );
 
   Future<List<BackupCandidate>> candidates() => _restore.candidates();
@@ -219,7 +235,7 @@ class BackupController extends Notifier<BackupState> {
 
   /// 전체판 CSV나 격리 사본에서 읽은 내용을 병합하면 달라지는 것.
   ///
-  /// [foreign]이면 처음 보는 기기의 기록이 들어오는지도 본다 (보안 점검 S06). 백업 파일은 남에게 받은 것일 수 있다.
+  /// [foreign]이면 처음 보는 기기의 기록이 들어오는지도 본다. 백업 파일은 남에게 받은 것일 수 있다.
   /// 이 기기의 격리 사본에서 살린 기록은 옛 기기 ID를 달고 있어도 남의 것이 아니라 보지 않는다.
   Future<MergeOffer> offerContents(BackupContents contents, {bool foreign = true}) async {
     final own = foreign ? await ref.read(deviceIdProvider.future) : null;
@@ -241,11 +257,13 @@ class BackupController extends Notifier<BackupState> {
   Future<void> deleteSnapshot(SnapshotEntry entry) => _shelf.delete(entry);
 
   /// 확인을 받은 병합(되돌리기)을 한다. 직전 기록을 스냅샷으로 남기지 못하면 하지 않는다.
-  /// 끝나면 자동 백업이 다시 돌아 안내를 지운다.
+  /// 함께 들어온 설정(언어·테마·표시)은 그 자리에서 적용한다. 끝나면 자동 백업이 다시 돌아 안내를 지운다.
   Future<RestoreOutcome> commit(MergeOffer offer) async {
     final restore = _restore;
     final outcome = offer.revert ? await restore.revertTo(offer.contents) : await restore.mergeContents(offer.contents);
-    await run();
+    // 설정을 못 읽어도 합친 결과는 그대로 알린다. 다음 시작이 다시 읽는다
+    await reloadSettings(ref).then<void>((_) {}, onError: (Object error) => logFailure('복원한 설정 적용 실패', error));
+    await _runAfresh();
     return outcome;
   }
 

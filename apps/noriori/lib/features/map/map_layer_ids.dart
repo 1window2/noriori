@@ -21,12 +21,18 @@ const riddenJrLayer = 'rail-ridden-jr';
 const riddenCurrentLayers = [riddenOtherLayer, riddenJrLayer];
 const riddenClosedLayer = 'rail-closed-ridden';
 
-/// 「곧 탈 구간」 점선. 미승 선 위, 탄 선 아래다: 탄 선이 덮으면 탄 것이 보인다 (DESIGN §5.5)
+/// 「곧 탈 구간」 흐린 실선. 미승 선 위, 탄 선 아래다: 탄 선이 덮으면 탄 것이 보인다 (DESIGN §5.5)
 const plannedOtherLayer = 'rail-planned-other';
 const plannedJrLayer = 'rail-planned-jr';
 
 /// 아래에서 위로.
 const plannedLayers = [plannedOtherLayer, plannedJrLayer];
+
+/// 사용자의 승차(곧 탈·탄 선)를 그리는 층.
+const rideLineLayers = [...plannedLayers, riddenClosedLayer, ...riddenCurrentLayers];
+
+/// 승차 선 [line]의 자리를 폐역 이름에서 지키는 투명 아이콘 층. 그 선과 늘 같은 필터를 받는다
+String rideBlockerLayer(String line) => '$line-blocker';
 
 /// OSM 파일의 같은 층. 선로가 두 파일로 나뉘어도 칠하기와 표시는 한 벌이다.
 const osmSuffix = '-osm';
@@ -36,6 +42,9 @@ const markerImage = 'tail';
 const markerRiddenImage = 'tail-ridden';
 const stationLayer = 'station';
 const stationNameLayer = 'station-name';
+
+/// 폐역 이름 층. 탄 선·곧 탈 선을 비켜야 하므로 [rideBlockerLayer]보다 나중에 자리를 잡게 지금 역 이름과 나눈다
+const stationClosedNameLayer = 'station-closed-name';
 
 /// 노선 단독 보기의 저배율(z5~z10 미만) 역 점·이름 GeoJSON 출처와 층.
 /// 벡터 타일에 역 점이 없는 z5~z9 구간에서도 긴 노선(東海道本線 등)의 양 끝 역과 주요 역 이름을 보여 준다 (10-2회차 A2).
@@ -107,12 +116,17 @@ const outsideMaskLayer = 'japan-outside';
 const inlandWaterLayer = 'water-inland';
 
 /// 주변국 땅 층. 내장 배경의 `foreign`(일본 밖 땅: Natural Earth 10m와 실효 지배 밖 섬 北方領土·竹島)을 이름·국경선 없이 흐린 땅 색으로 칠한다.
-/// 플레인·일반 지도 모두 늘 보인다([standardMapLayers]에 넣지 않는다). 가림막 바로 위·도도부현 경계 바로 아래다.
+/// 지도 스타일과 상관없이 늘 보인다([standardMapLayers]에 넣지 않는다). 가림막 바로 위·도도부현 경계 바로 아래다.
 /// 일본 땅이 아니라 눌러도 아무것도 열리지 않는다: 지도 탭은 철도 층만 묻는다 (DESIGN §7.2, tools/gen_base_foreign.py)
 const foreignLandLayer = 'foreign-land';
 
-/// 일반 지도에서만 켜는 층. 스타일에는 늘 꺼진 채로 들어 있고 화면이 보임만 바꾼다. 스타일을 다시 싣지 않아 깜빡이지 않는다
-const standardMapLayers = [
+/// 주변국의 해안선·섬 테두리와 육상 국경선, 국명. [foreignLandLayer]처럼 지도 스타일과 상관없이 보인다
+const foreignCoastLayer = 'foreign-coast';
+const foreignBorderLayer = 'foreign-border';
+const countryNameLayer = 'country-name';
+
+/// 일반 지도의 건물·도로와 가림막. 물 위·주변국 땅 아래다
+const standardGroundLayers = [
   'base-building',
   'base-road-service',
   'base-road-minor',
@@ -125,3 +139,57 @@ const standardMapLayers = [
   'base-road-motorway',
   outsideMaskLayer,
 ];
+
+/// 지명(도도부현·시)의 출처와 층. 자리와 이름은 앱에 든 표(`place_labels.g.dart`)에서 온다
+const placeLabelsSource = 'place-labels';
+const prefNameLayer = 'place-pref';
+const majorCityNameLayer = 'place-city-major';
+const cityNameLayer = 'place-city';
+
+/// 도로 번호판. 고속도로가 자동차 전용도로·국도보다 위다
+const motorwayNumberLayer = 'road-number-motorway';
+const trunkNumberLayer = 'road-number-trunk';
+
+/// 일반 지도의 글자. 아래에서 위로. 선로 위·역 표식과 이름 아래라 자리가 겹치면 역 이름 > 도도부현·시 > 도로 번호 차례로 남는다 (DESIGN §7.2)
+const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, cityNameLayer, majorCityNameLayer, prefNameLayer];
+
+/// 지형 지도의 숲과 산 음영. 일본 땅 바로 위, 히트맵과 물 아래다
+const woodLayer = 'terrain-wood';
+
+/// 고도 색(낮은 산 초록 → 높은 산 갈색). 온라인 배경의 숲은 z7부터라, 그보다 넓게 볼 때 산지를 초록으로 만드는 것은 이 층뿐이다
+const heightLayer = 'terrain-height';
+const reliefLayer = 'terrain-relief';
+
+/// [oceanMinZoom] 아래에서 바다 밑 지형의 음영을 덮는 바다 면과, 그 면이 덮은 작은 섬·살짝 넘어온 해안을 땅 색으로 되살리는 면과 선 (DESIGN §7.2)
+const reliefSeaLayer = 'terrain-sea';
+const reliefIsletLayer = 'terrain-islet';
+const reliefCoastLayer = 'terrain-coast';
+const waterwayLayer = 'terrain-waterway';
+
+/// 지형 지도의 물 색. 바탕·저배율 호수와 강·물·가림막의 바로 위에 같은 모양으로 하늘색을 덧칠한다. 층 보임만 바꾸므로 스타일을 다시 싣지 않는다
+const terrainGroundLayer = 'terrain-ground';
+const terrainInlandWaterLayer = 'terrain-water-inland';
+const terrainWaterLayer = 'terrain-water';
+const terrainMaskLayer = 'terrain-outside';
+
+/// 일반 지도가 플레인에 더하는 층. 스타일에는 늘 꺼진 채로 들어 있고 화면이 보임만 바꾼다. 스타일을 다시 싣지 않아 깜빡이지 않는다
+const standardMapLayers = [...standardGroundLayers, ...standardLabelLayers];
+
+/// 지형 지도가 일반 지도에 더하는 층. 일반 지도 층과 같이 꺼진 채로 든다
+const terrainMapLayers = [
+  terrainGroundLayer,
+  woodLayer,
+  heightLayer,
+  reliefLayer,
+  reliefSeaLayer,
+  reliefIsletLayer,
+  reliefCoastLayer,
+  waterwayLayer,
+  terrainInlandWaterLayer,
+  terrainWaterLayer,
+  terrainMaskLayer,
+];
+
+/// 도로 번호판 그림. 글자 수(1~4, 넘으면 4)마다 폭이 다르고, 테마마다 이름을 갈라 옛 테마 그림을 다시 쓰지 않게 한다
+const roadNumberSizes = [1, 2, 3, 4];
+String roadNumberImage(int length, {required bool dark}) => 'road-number-$length-${dark ? 'd' : 'l'}';

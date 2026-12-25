@@ -6,6 +6,7 @@ import '../date/date_span.dart';
 import '../date/period.dart';
 import '../ids.dart';
 import '../name/name_lookup.dart';
+import '../network/leg_line.dart';
 import '../network/network.dart';
 import '../network/network_data.dart';
 import '../network/route_resolver.dart';
@@ -13,10 +14,6 @@ import '../records/record.dart';
 import 'cp932.dart';
 import 'csv_import.dart';
 import 'noritsubushi_csv.dart';
-
-const _compatColumns = ['会社名', '路線名', '乗車開始駅', '乗車終了駅', '乗車キロ', '乗車日'];
-const _commentColumn = 'コメント';
-const _noDate = '0000-00-00';
 
 /// 전체판에는 수정 시각이 없다. 수정 내용의 복원은 JSON이 맡으므로 어떤 백업에도 진다 (DESIGN §10.2).
 const _beforeAnyBackup = 0;
@@ -147,11 +144,12 @@ final class _Piece {
   final String toLabel;
 
   /// 다음 구간이 이어지는 한 행인가. 되돌아간 구간은 합치지 않는다.
-  bool continues(_Piece next, {required bool service}) =>
+  /// [named]는 노리츠부시가 두 계통을 한 노선명으로 적는다는 뜻이다(桟橋線 = 駅前線 + 桟橋線).
+  bool continues(_Piece next, {required bool service, required bool named}) =>
       edges.isNotEmpty &&
       next.edges.isNotEmpty &&
       day == next.day &&
-      (service || (to == next.from && company == next.company && line == next.line && route == next.route)) &&
+      (service || (to == next.from && company == next.company && (named || line == next.line && route == next.route))) &&
       !next.edges.any(edges.contains);
 
   _Piece join(_Piece next) => _Piece(company, line, route, from, next.to, meters + next.meters, day, [...edges, ...next.edges], fromLabel, next.toLabel,
@@ -190,7 +188,13 @@ final class CsvExporter {
     return known.replaceAll(RegExp(' ?（'), ' (').replaceAll('）', ')');
   }
 
+  /// 다른 노선의 두 구간을 노리츠부시가 같은 노선명으로 적는가 (대응표, DESIGN §10.2)
+  bool _oneName(_Piece a, _Piece b) =>
+      a.line != b.line && switch (_nameOf(a.line, a.route, a.from, a.to)) { final name? => name == _nameOf(b.line, b.route, b.from, b.to), null => false };
+
   String? _nameOf(String lineId, String routeId, String from, String to) {
+    // 계통의 노선이 아닌 조각(이관 뒤 옛 계통 위의 새 노선 구간)은 계통 이름(江差線)이 아니라 그 노선 이름이다 (DESIGN §6.1)
+    if (network.routes[routeId] case final route? when route.lineId != lineId) return names.lines[lineId];
     for (final name in names.routeNames[routeId] ?? const <String>[]) {
       final span = _span(name, routeId);
       if (span == null) return name;
@@ -209,7 +213,7 @@ final class CsvExporter {
     final raw = ride.importRaw;
     if (raw == null || !(ride.importSource ?? '').startsWith(importSourceNoritsubushi)) return null;
     final fields = csvRows(raw).firstOrNull;
-    if (fields == null || fields.length < _compatColumns.length || fields.take(4).any((field) => field.trim().isEmpty)) return null;
+    if (fields == null || fields.length < noritsubushiColumns.length || fields.take(4).any((field) => field.trim().isEmpty)) return null;
     final km = double.tryParse(fields[4].trim());
     return (
       company: fields[0].trim(),
@@ -289,15 +293,13 @@ final class CsvExporter {
     final cells = _rawCells(ride);
     for (final leg in ride.legs) {
       final expansion = _expand(ride, leg);
-      final day = !expansion.demoted && span != null && span.isDay ? raw! : _noDate;
+      final day = !expansion.demoted && span != null && span.isDay ? raw! : noritsubushiNoDate;
       if (!expansion.saved || expansion.edges.isEmpty) {
         // 가져온 기록은 파일의 한 행이다. 펼치지 못한 구간이 있으면 구간으로 나누지 않고 그 행을 그대로 적는다
         if (cells != null) {
-          final plain = span != null && span.isDay ? raw! : _noDate;
-          final kept = plain == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
-          final comment = [?ride.note, ?kept].join(' ');
+          final plain = span != null && span.isDay ? raw! : noritsubushiNoDate;
           return [
-            CompatRow(company: cells.company, line: cells.line, from: cells.from, to: cells.to, meters: cells.meters, date: plain, comment: comment.isEmpty ? null : comment),
+            CompatRow(company: cells.company, line: cells.line, from: cells.from, to: cells.to, meters: cells.meters, date: plain, comment: _comment(ride, plain)),
           ];
         }
         pieces.add(_Piece('', leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, 0, day, const [], leg.fromLabel, leg.toLabel));
@@ -335,7 +337,7 @@ final class CsvExporter {
     }
     final out = <_Piece>[];
     for (final piece in pieces) {
-      if (out.isNotEmpty && out.last.continues(piece, service: service != null)) {
+      if (out.isNotEmpty && out.last.continues(piece, service: service != null, named: _oneName(out.last, piece))) {
         out.add(out.removeLast().join(piece));
       } else {
         out.add(piece);
@@ -347,21 +349,24 @@ final class CsvExporter {
     };
     return [
       for (final piece in out)
-        () {
-          // 연도만 아는 날짜는 코멘트 끝에 원래 값을 덧붙인다
-          final kept = piece.day == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
-          final comment = [?ride.note, ?kept].join(' ');
-          return CompatRow(
-            company: names.operators[piece.company] ?? piece.company,
-            line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to, label: labels[(piece.line, piece.route)] ?? ''),
-            from: _station(piece.route, piece.from, piece.fromLabel, lineId: piece.line, edges: piece.edges),
-            to: _station(piece.lastRoute, piece.to, piece.toLabel, lineId: piece.line, edges: piece.edges),
-            meters: piece.meters,
-            date: piece.day,
-            comment: comment.isEmpty ? null : comment,
-          );
-        }(),
+        CompatRow(
+          company: names.operators[piece.company] ?? piece.company,
+          line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to, label: labels[(piece.line, piece.route)] ?? ''),
+          from: _station(piece.route, piece.from, piece.fromLabel, lineId: piece.line, edges: piece.edges),
+          to: _station(piece.lastRoute, piece.to, piece.toLabel, lineId: piece.line, edges: piece.edges),
+          meters: piece.meters,
+          date: piece.day,
+          comment: _comment(ride, piece.day),
+        ),
     ];
+  }
+
+  /// 코멘트 칸. 연도만 아는 날짜처럼 날짜 칸([day])에 적지 못한 날짜는 메모 끝에 원래 값을 덧붙인다.
+  static String? _comment(Ride ride, String day) {
+    final raw = ride.dateInput;
+    final kept = day == noritsubushiNoDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
+    final comment = [?ride.note, ?kept].join(' ');
+    return comment.isEmpty ? null : comment;
   }
 
   /// 노리츠부시는 들어온 행을 모두 탄 기록으로 센다. [today]를 주면 그 뒤의 예정 기록(「곧 탈 구간」)은 적지 않는다.
@@ -372,7 +377,7 @@ final class CsvExporter {
         if (!ride.isDeleted && (today == null || !isPlannedInput(ride.dateInput, today))) ...rows(ride),
     ];
     final comments = all.any((row) => row.comment != null);
-    final out = StringBuffer(_line([..._compatColumns, if (comments) _commentColumn]));
+    final out = StringBuffer(_line([...noritsubushiColumns, if (comments) noritsubushiComment]));
     for (final row in all) {
       out.write(
         _line([
@@ -391,13 +396,13 @@ final class CsvExporter {
 
   /// 전체판은 leg마다 한 행이고 방문은 `type=visit` 행이다.
   String full(BackupContents contents) {
-    final out = StringBuffer(_line([..._compatColumns, _commentColumn, ..._fullColumns]));
+    final out = StringBuffer(_line([...noritsubushiColumns, noritsubushiComment, ..._fullColumns]));
     for (final ride in contents.rides) {
       if (ride.isDeleted) continue;
       for (final leg in ride.legs) {
         final expansion = _expand(ride, leg);
         final raw = ride.dateInput;
-        final day = !expansion.demoted && raw != null && DateSpan.parse(raw).isDay ? raw : _noDate;
+        final day = !expansion.demoted && raw != null && DateSpan.parse(raw).isDay ? raw : noritsubushiNoDate;
         final edge = expansion.edges.firstOrNull;
         final company = edge == null
             ? ''
@@ -407,7 +412,17 @@ final class CsvExporter {
         out.write(
           _line([
             _text(cells?.company ?? names.operators[company] ?? company),
-            _text(cells?.line ?? _lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, label: leg.lineLabel)),
+            // 읽는 칸은 펼침의 그날 화면 노선이다(이관 뒤 1.0.4 꼴 입력 江差線 → 道南いさりび). ID 칸은 입력 그대로다
+            _text(cells?.line ??
+                _lineName(
+                  expansion.legs.isEmpty
+                      ? leg.lineId.value
+                      : legLineOf(network, expansion, leg.routeId.value, network.rideDate(expansion.date)).shown,
+                  leg.routeId.value,
+                  leg.fromNode.value,
+                  leg.toNode.value,
+                  label: leg.lineLabel,
+                )),
             _text(cells?.from ?? _station(leg.routeId.value, leg.fromNode.value, leg.fromLabel)),
             _text(cells?.to ?? _station(leg.routeId.value, leg.toNode.value, leg.toLabel)),
             _km(cells?.meters ?? expansion.meters ?? 0),
@@ -445,7 +460,7 @@ final class CsvExporter {
           _text(_node(visit.nodeId.value, visit.nodeLabel)),
           '',
           '',
-          raw != null && DateSpan.parse(raw).isDay ? raw : _noDate,
+          raw != null && DateSpan.parse(raw).isDay ? raw : noritsubushiNoDate,
           _text(visit.note),
           visit.visitId.value,
           0,
@@ -507,6 +522,13 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
     return row[index];
   }
 
+  // 표 계산 앱은 다시 저장할 때 true·false를 TRUE·FALSE로 바꾼다. 모르는 글은 칸이 빈 것과 같다
+  bool flag(List<String> row, String name, {required bool orElse}) => switch (cell(row, name)?.trim().toLowerCase()) {
+        'true' => true,
+        'false' => false,
+        _ => orElse,
+      };
+
   final legs = <String, List<(List<String>, RideLeg)>>{};
   final visits = <Visit>[];
   for (final (index, row) in rows.indexed.skip(1)) {
@@ -527,7 +549,7 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
           updatedAt: _beforeAnyBackup,
           deviceId: deviceId,
           dateInput: fileDate(cell(row, 'date_input')),
-          note: cell(row, _commentColumn),
+          note: cell(row, noritsubushiComment),
         ),
       );
       continue;
@@ -555,7 +577,7 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
         toNode: NodeId(cell(row, 'to_node') ?? ''),
         direction: direction,
         resolveAsOf: asOf,
-        resolveUnknown: cell(row, 'resolve_unknown') == 'true',
+        resolveUnknown: flag(row, 'resolve_unknown', orElse: false),
         lineLabel: cell(row, '路線名') ?? '',
         fromLabel: cell(row, '乗車開始駅') ?? '',
         toLabel: cell(row, '乗車終了駅') ?? '',
@@ -589,14 +611,14 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
             updatedAt: _beforeAnyBackup,
             deviceId: deviceId,
             dateInput: fileDate(cell(row, 'date_input')),
-            note: cell(row, _commentColumn),
+            note: cell(row, noritsubushiComment),
             serviceId: service == null ? null : ServiceId(service),
             transferNodes: [
               if (transfers != null)
                 for (final node in transfers.split('|')) NodeId(node),
             ],
-            fromAlighted: cell(row, 'from_alighted') != 'false',
-            toAlighted: cell(row, 'to_alighted') != 'false',
+            fromAlighted: flag(row, 'from_alighted', orElse: true),
+            toAlighted: flag(row, 'to_alighted', orElse: true),
           );
         }(),
     ],

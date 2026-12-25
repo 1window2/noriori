@@ -10,6 +10,18 @@ final class _NodeInterpreter implements RecordInterpreter {
   @override
   RideDerived ride(Ride ride) {
     if (ride.note == '깨짐') throw StateError('깨짐');
+    // 펼치지 못한 기록(needs_input)
+    if (ride.note == '모름') return const RideDerived(status: ResolveStatus.needsInput);
+    // 1.0.4 꼴: 입력은 이관 전 노선, 해석은 그날 주인 노선이고 화면 노선은 구간 한정 소속이다
+    if (ride.note == '이관') {
+      return RideDerived(
+        status: ResolveStatus.ok,
+        km10: 1,
+        legs: [
+          LegDerived(seq: 0, lineId: const LineId('l_new'), routeId: ride.legs.first.routeId, km10: 1, shownLineId: const LineId('l_member')),
+        ],
+      );
+    }
     final through = ride.note == '직통';
     return RideDerived(
       status: ResolveStatus.ok,
@@ -36,9 +48,10 @@ final class _NodeInterpreter implements RecordInterpreter {
           role: ride.fromAlighted ? NodeRole.alighted : NodeRole.passed,
         ),
         const NodeHit(node: NodeId('n_mid'), role: NodeRole.passed),
+        // 메모가 `분기점`이면 도착 끝은 구조상 서지 않는 노드라 깃발이 켜져 있어도 지나감이다
         NodeHit(
           node: ride.legs.last.toNode,
-          role: ride.toAlighted ? NodeRole.alighted : NodeRole.passed,
+          role: ride.toAlighted && ride.note != '분기점' ? NodeRole.alighted : NodeRole.passed,
         ),
       ],
     );
@@ -107,6 +120,17 @@ void main() {
   Future<void> put(List<UserRecord> rows) =>
       store.apply(Change(before: const [], after: rows));
 
+  test('변경 내역 하나의 본문이 꼴에 어긋나도 나머지 내역은 보인다', () async {
+    final body = encodeRideChanges(const [RideChange(lineId: 'l_a', label: '가', before: 10, after: 20)]);
+    await put([
+      for (final (i, text) in ['{}', '[1]', '[{}]', '아님', body].indexed)
+        ChangeNote(noteId: 'n$i', edition: 'e$i', body: text, createdAt: 100 + i, updatedAt: 0, deviceId: 'd'),
+    ]);
+    final reports = await queries.watchChangeReports().first;
+    expect(reports.map((report) => report.edition), ['e4', 'e3', 'e2', 'e1', 'e0']);
+    expect(reports.map((report) => report.changes.length), [1, 0, 0, 0, 0]);
+  });
+
   test('기록 목록에 시각·가져온 출처·승하차·갈아탄 수·지난 노선이 실린다', () async {
     clock = 5000;
     await put([
@@ -144,6 +168,42 @@ void main() {
     expect(csv.transferCount, 0);
     expect(csv.lineIds, {'l_b'});
     expect(csv.named(line: '새 이름').importSource, 'noritsubushi');
+  });
+
+  test('노선 거르기의 노선: 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다 (DESIGN §6.1)', () async {
+    await put([
+      _ride('handed', line: 'l_old', note: '이관'),
+      _ride('pending', line: 'l_b', note: '모름'),
+    ]);
+    final rides = {
+      for (final ride in await queries.watchRides().first) ride.rideId.value: ride,
+    };
+    expect(rides['handed']!.lineIds, {'l_new'}, reason: '입력에 남은 이관 전 노선으로 걸리지 않는다');
+    expect((rides['handed']!.lineId, rides['handed']!.shownLineId), ('l_new', 'l_member'));
+    expect(rides['pending']!.lineIds, {'l_b'});
+    expect(rides['pending']!.shownLineId, isNull);
+  });
+
+  test('기록 목록의 끝 역할(fromRole·toRole)은 ride_node와 같고, 화면의 끝은 깃발과 역할을 함께 본다', () async {
+    await put([
+      _ride('plain'),
+      _ride('junction', note: '분기점'),
+      _ride('off', fromAlighted: false),
+    ]);
+    final rides = {for (final ride in await queries.watchRides().first) ride.rideId.value: ride};
+    final cached = <String, Map<String, String>>{};
+    for (final row in await db.select(db.rideNodeTable).get()) {
+      (cached[row.rideId] ??= {})[row.node] = row.role;
+    }
+    for (final ride in rides.values) {
+      expect(ride.fromRole?.wire, cached[ride.rideId.value]![ride.fromNode], reason: ride.rideId);
+      expect(ride.toRole?.wire, cached[ride.rideId.value]![ride.toNode], reason: ride.rideId);
+    }
+    expect((rides['plain']!.fromShownAlighted, rides['plain']!.toShownAlighted), (true, true));
+    expect((rides['junction']!.toAlighted, rides['junction']!.toShownAlighted), (true, false));
+    expect((rides['off']!.fromShownAlighted, rides['off']!.toShownAlighted), (false, true));
+    // 역할을 모르면(캐시 전) 깃발이다
+    expect(const RideSummary(rideId: RideId('x'), status: ResolveStatus.ok, lineLabel: '', fromLabel: '', toLabel: '', fromAlighted: true).fromShownAlighted, isTrue);
   });
 
   test('노선별 기록은 직통으로 지난 노선과 해석하지 못한 기록의 입력 노선까지 든다', () async {

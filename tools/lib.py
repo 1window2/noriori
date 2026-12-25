@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # noriori 데이터 파이프라인 공용 함수
-import json,os,re,unicodedata,hashlib
+import collections,functools,json,os,re,unicodedata,hashlib
+from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'data','source')
 IMP=os.path.join(ROOT,'data','imports')
@@ -19,7 +20,7 @@ HT={k:v['값'] for k,v in json.load(open(os.path.join(ROOT,'data','overrides','h
 # 판 번호. 앱은 같은 판이면 받아 둔 팩을 그대로 쓰므로, 값이 바뀌면 반드시 올린다
 EDITION=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))['edition']
 
-# 이름 대조용 글자 대응 한 벌: 이체자·구자체·작은 가나. 이름을 견주는 정규화(znorm, rules.variants, 생성기·감사의 대조 함수)는 모두 이 표로 글자를 맞춘다.
+# 이름 대조용 글자 대응 한 벌: 이체자·구자체·작은 가나. 이름을 견주는 정규화(znorm, rules.variants, 생성기·감사의 대조 함수)는 이 표로 글자를 맞춘다(후보만 내는 n05_history.norm은 따로).
 # 방향에는 뜻이 없다(두 이름이 같은 표를 지나면 같은 글자가 된다). 표가 여러 벌이면 한쪽만 맞추는 글자가 생긴다(gen_n05 sn의 ヵ → カ, 10회차 G3-09)
 VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('塚','塚'),('槇','槙'),('渕','淵'),('澤','沢'),('濱','浜'),('瀧','滝'),('條','条'),('龍','竜'),('驛','駅'),('國','国'),('會','会'),('櫻','桜'),('廣','広'),('德','徳'),('諌','諫'),('萠','萌'))
 # 한 노선·한 사업자 안에서 견줄 때만(no=True) 같게 보는 글자. 서로 다른 곳의 역 이름을 견주는 znorm에 넣으면 다른 역이 묶이거나(丸の内·丸ノ内, 日の出·日ノ出)
@@ -58,6 +59,9 @@ def _r():
     for x in t.split():ROMA[x[0]]=x[1:]
     for a,b in (('きゃ','kya'),('きゅ','kyu'),('きょ','kyo'),('しゃ','sha'),('しゅ','shu'),('しょ','sho'),('ちゃ','cha'),('ちゅ','chu'),('ちょ','cho'),('にゃ','nya'),('にゅ','nyu'),('にょ','nyo'),('ひゃ','hya'),('ひゅ','hyu'),('ひょ','hyo'),('みゃ','mya'),('みゅ','myu'),('みょ','myo'),('りゃ','rya'),('りゅ','ryu'),('りょ','ryo'),('ぎゃ','gya'),('ぎゅ','gyu'),('ぎょ','gyo'),('じゃ','ja'),('じゅ','ju'),('じょ','jo'),('ぢゃ','ja'),('ぢゅ','ju'),('ぢょ','jo'),('びゃ','bya'),('びゅ','byu'),('びょ','byo'),('ぴゃ','pya'),('ぴゅ','pyu'),('ぴょ','pyo'),('ふぁ','fa'),('ふぃ','fi'),('ふぇ','fe'),('ふぉ','fo'),('てぃ','ti'),('でぃ','di'),('うぃ','wi'),('うぇ','we'),('うぉ','wo'),('しぇ','she'),('じぇ','je'),('ちぇ','che')):ROMA[a]=b
 _r()
+def dround(x,n=1):
+    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
+    return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
 def kata2hira(k):
     return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in k)
 # 역 문서·Wikidata 읽기에 붙어 오는 역 꼬리 읽기(〇〇えき, 〇〇ていりゅうじょう). 이름 열쇠 읽기는 꼬리 없는 이름의 읽기다
@@ -109,6 +113,7 @@ def _dim(y,m):
     if m==2:return 29 if (y%4==0 and (y%100!=0 or y%400==0)) else 28
     return [31,28,31,30,31,30,31,31,30,31,30,31][m-1]
 _RANGE=re.compile(r'^\[(.*)\.\.(.*)\]$')
+@functools.lru_cache(maxsize=None)
 def lohi(e):
     """EDTF를 (가장 이른 날, 가장 늦은 날)로. None은 (None,None), ongoing은 ('9999-12-31',)*2.
     하루·달·해·10년·100년(1955-04-01, 1955-04-XX, 1955-XX-XX, 195X-XX-XX, 19XX-XX-XX)과
@@ -138,10 +143,16 @@ def lohi(e):
     return (e,e)
 
 MIND='0000-01-01';MAXD='9999-12-31'
+def rows_by(rows,key,into=None):
+    """행을 열쇠별 목록으로 모은다(차례 유지). 같은 표를 열쇠 하나로 거듭 훑지 않게 한다. into가 있으면 거기에 더한다.
+    만든 뒤 names·attr·stops 같은 원래 목록에 행을 더하면 이 색인은 따라오지 않으므로 색인에도 함께 더해야 한다"""
+    into=collections.defaultdict(list) if into is None else into
+    for r in rows:into[key(r)].append(r)
+    return into
 def per4(valid_from,valid_to,base=None):
-    """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (docs/research/audit10-schema-design.md §2.1).
+    """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (DESIGN §14).
     끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31.
-    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (§2.2).
+    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (DESIGN §14).
     DB의 기간 4열은 이 함수만 만든다(compile t()). 하루짜리 날짜 열의 _lo·_hi는 lohi 그대로다"""
     a=lohi(valid_from) if valid_from is not None else (base or (MIND,MIND))
     b=lohi(valid_to) if valid_to is not None else (MAXD,MAXD)
@@ -179,16 +190,19 @@ def _rows(d):
     if not os.path.isdir(d):return r
     for f in sorted(os.listdir(d)):
         if not f.endswith('.yaml'):continue
-        for l in open(os.path.join(d,f),encoding='utf-8'):
-            if l.startswith('- '):r.append(json.loads(l[2:]))
+        with open(os.path.join(d,f),encoding='utf-8') as fp:
+            for n,l in enumerate(fp,1):
+                if l.startswith('- '):r.append(json.loads(l[2:]))
+                # 시드 동결 뒤에는 사람이 이 파일을 고친다. 들여쓰기나 빈칸이 틀린 행을 말없이 건너뛰지 않는다
+                elif l.strip() and not l.startswith('#'):raise SystemExit(f'{f}:{n}: 읽을 수 없는 줄: {l[:80].rstrip()!r}')
     return r
-# 생성(gen_*)이 놓친 값을 원천에서 다시 찾아 둔 보정. data/source는 재생성 때 비워지므로 overrides에 둔다.
-# 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 빠진다 (DESIGN §2.10)
+# 생성(gen_*)이 놓친 값을 원천에서 다시 찾아 둔 보정. 시드 동결 뒤로 data/source가 원본이라 새 행은 거기에 적는다.
+# 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 여기 행만 빠지고 data/source의 값은 남아 verify.py가 멈춘다 (DESIGN §2.10)
 _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source',{'n05':'n05'})}
 # 시드 동결(ARCHITECTURE §4.2 3단계) 전에는 컴파일이 data/overrides/source_patch/<모듈>의 보정 행(add·replace·drop)을 원본에 얹었다.
 # 동결 때 그 행을 모두 data/source에 흡수했다(더한 행은 모듈의 zz_hand.yaml, 고친 행은 제자리, 근거는 data/source/provenance/hand_rows.json).
-# 이제 data/source가 원본이고 사람이 직접 고친다. gen은 옛 호출과 맞추려 남긴 인자이고 뜻이 없다
-def load(mod,gen=False):
+# 이제 data/source가 원본이고 사람이 직접 고친다.
+def load(mod):
     """모듈 폴더의 모든 .yaml을 항목 목록으로 읽는다. 선형·좌표는 overrides의 보정을 더한다"""
     r=_rows(os.path.join(SRC,mod))
     if mod in _FILL:
@@ -226,6 +240,17 @@ def node_canon(n,line=_ANYLINE):
     v=node_split_src().get(n)
     if v is None or (line is not _ANYLINE and line not in v[1]):return n
     return v[0]
+def pair_edges(edges,key):
+    """두 노드로 적은 열쇠(A|B)가 가리키는 칸. 손 표는 최종 DB의 ID로 적으므로, 뒤에서 나뉘는 노드(node_split.json)의 새 ID로 적은 열쇠는
+    원 노드로 되돌려 찾고 새 노드로 옮겨 갈 노선의 칸을 앞세운다 (9회차: 浅草 都電–吾妻橋一丁目). (찾은 열쇠, 칸 목록)을 돌려준다"""
+    def at(k):
+        x=set(k.split('|'))
+        return [e for e in edges.values() if {e['a'],e['b']}==x]
+    es=at(key);sp=node_split_src();new=[n for n in key.split('|') if n in sp]
+    if es or not new:return key,es
+    key='|'.join(node_canon(n) for n in key.split('|'));es=at(key)
+    mv=set().union(*(sp[n][1] for n in new))
+    return key,[e for e in es if e.get('seed_line') in mv] or es
 def load_geo():
     """master.sqlite, rail.pmtiles에 넣는 선형. OSM 선형은 ODbL이라 빠진다 (설계 §2.11)"""
     return [g for g in load('geometry') if g.get('source')!='osm']

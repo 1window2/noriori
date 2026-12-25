@@ -65,7 +65,12 @@ _two+=[('위키 로마자와 사람 영어',k,'en_jawiki·en_fix') for k in sort
 _two+=[('공식이 있는 영어',k,'node_fix') for k,v in _ov('node_fix.json').items() if v.get('en') and k in _eo|_ej and k not in _new]
 _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['with'])) for x in _ov('hub_join.json')}
 _jn,_js={frozenset((x['node'],x['with'])) for x in _ov('hub_not.json')},{frozenset((x['node'],x['from'])) for x in _ov('hub_split.json')}
-_two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj)&_jn)|(_jj&_js),key=sorted)]
+_jo=[frozenset((x['node'],x['with'])) for x in _ov('hub_official.json')]
+_two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj|set(_jo))&_jn)|(_jj&_js)|(set(_jo)&(_jp|_jj)),key=sorted)]
+# 도보환승 쌍은 환승 표에 없어야 하고(컴파일은 겹치는 때만 본다) 한 쌍의 행은 기간마다 하나다
+_jw=[(frozenset((x['node'],x['with'])),x.get('from')) for x in _ov('walk_pair.json')]
+_two+=[('도보환승이 환승 표에도 있음',sorted(x),'') for x,_ in _jw if x in _jp|_jj|set(_jo)]+[('도보환승 같은 쌍 두 번',sorted(x),f_ or '') for x,f_ in sorted({x for x in _jw if _jw.count(x)>1},key=str)]
+_two+=[('공식 환승 표 같은 쌍 두 번',sorted(x),'') for x in sorted({x for x in _jo if _jo.count(x)>1},key=sorted)]
 # 역 이전 사실은 wiki_insert_moves.json(옛 자리 노드를 끼우는 행의 new_node)과 moved.json(old·new·date) 두 곳에 걸쳐 있다. 한쪽만 고치면 옛 자리 노드와 이전 쌍이 어긋난다.
 # new_node가 있는 끼우기 행은 moved.json에 같은 쌍이 있어야 하고, 이전 쌍이 아니면 not_moved에 사유를 적는다 (9회차 B2-10).
 # 이전일은 moved.json의 date 하나만 원천이다. 끼우기 행의 moved 칸은 읽는 코드가 없는 사본이라 185칸을 지웠고 다시 적으면 멈춘다 (9회차 규칙 정리 2026-12-04)
@@ -94,6 +99,13 @@ if _two:
     for x in _two[:20]:print('두 곳에 적힘',*x)
     sys.exit(f'한 값을 두 보정 파일이 줍니다: {len(_two)}')
 print('보정 파일 열쇠 겹침 0')
+# 노선 색의 사실과 회사 색: 갈래·자료·본 날이 없는 색, 색이 2개 이상인 표식에서 고른 회사 색 등은 여기서 멈춘다 (docs/rules/line-colour.md)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import colors
+_cb=colors.color_problems(_ov('color_facts.json'),_ov('company_colors.json'))
+if _cb:
+    for x in _cb[:20]:print('색 사실',*x)
+    sys.exit(f'색 사실의 칸이 틀림: {len(_cb)}')
 # ---- 보정 행의 근거 자리 (9회차 DB-05, 2026-12-03). 새 행이 근거 없이 들어오지 못하게 한다 (data/README.md 「보정 행의 근거 자리」, DESIGN §2.10)
 #   갈래((가) 사실 보정·(나) 규칙·추정·번역 표·(다) 설정)와 행 열쇠·근거 자리는 tools/override_rows.py가 정한다(검사·전수 점검·근거 되찾기 도구가 같은 열쇠를 쓴다, 10회차 AP-3).
 #   근거를 아직 못 찾은 옛 행은 provenance/_baseline.json(파일 → 행 열쇠)에만 남기고 줄여 간다. 새 보정 파일은 override_rows.py의 갈래 표에 먼저 넣는다
@@ -104,8 +116,9 @@ _PD=os.path.join(ROOT,'data','overrides','provenance')
 _base={k:set(v) for k,v in json.load(open(os.path.join(_PD,'_baseline.json'),encoding='utf-8')).items() if k!='_'}
 # 기준 목록의 딸린 갈래: 읽는 코드가 없는 칸('_unread_fields'). source_patch 갈래는 시드 동결 때 행과 함께 data/source에 흡수했다
 _base_uf=_base.pop('_unread_fields',set())
-# 절대 경로(URL 안의 /home/ 은 빼고)와 구간 번호. 곁 파일의 구간 번호는 remap_edges.py가 보정으로 읽어 번호를 옮기므로 본 파일에 없는 번호를 적지 않는다
-_abs=re.compile(r'(?:(?<![\w.\-/:~])|(?<=file://))/(?:Users|Volumes|private|home)/')
+# 절대 경로(무늬는 check_pii.py와 하나)와 구간 번호. 곁 파일의 구간 번호는 remap_edges.py가 보정으로 읽어 번호를 옮기므로 본 파일에 없는 번호를 적지 않는다
+from check_pii import PATHS
+_abs=re.compile(PATHS)
 _eno=re.compile(r'(?<![A-Za-z0-9_])e_\d{6}(?!\d)')
 _m=re.search(r'\*\*머리 설명\*\*.*?\n\n(.*?)\n\n',open(os.path.join(ROOT,'data','README.md'),encoding='utf-8').read(),re.S)
 _heads=dict(re.findall(r'^\| `([A-Za-z0-9_]+\.json)` \| (.+) \|$',_m.group(1) if _m else '',re.M))
@@ -184,7 +197,7 @@ for name in _names:
         if ("'"+k+"'") not in _code and ('"'+k+'"') not in _code:_uf.add(f'{name}:{pa+"." if pa else ""}{k}')
 _bad['읽는 코드가 없는 새 칸(도구가 읽게 하거나 메모면 _로 시작하는 이름·note 칸으로)']+=sorted(_uf-_base_uf)
 _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[('_unread_fields',k) for k in sorted(_base_uf-_uf)]
-_bad['곁 파일의 떠도는 행(보정 파일에 없는 열쇠)']+=[(os.path.basename(f),'보정 파일이 없음') for f in sorted(glob.glob(os.path.join(_PD,'*.json'))) if os.path.basename(f) not in _names+['_baseline.json','_stamps.json']]
+_bad['곁 파일의 떠도는 행(보정 파일에 없는 열쇠)']+=[(os.path.basename(f),'보정 파일이 없음') for f in sorted(glob.glob(os.path.join(_PD,'*.json'))) if os.path.basename(f) not in _names+['_baseline.json','_stamps.json','_color_before.json']]   # _color_before: 셈하기 전 색의 보관본
 _bad={k:list(dict.fromkeys(v)) for k,v in _bad.items() if v}
 if _bad:
     for k,v in _bad.items():

@@ -15,9 +15,21 @@ const badgeSetting = 'badges.earned';
 /// 그날까지 탈 날이 온 예정 기록은 다시 묻지 않는다. 기록을 고치지 않고 이 값 하나만 쓴다.
 const plannedAckSetting = 'planned.ack_through';
 
-/// 백업에 넣는 설정. `device_id`와 폴더 주소처럼 기기에 묶인 값은 옮기지 않는다.
+/// 백업에 넣는 설정: 사용자가 고른 값 모두다. `device_id`와 폴더 주소처럼 기기에 묶인 값과 최근 검색·본 소식은 옮기지 않는다.
 /// 얻은 배지도 넣는다: 한 번 얻은 배지는 기기를 바꾸거나 복원해도 잃지 않는다(9회차 점검 A17).
-const backedUpSettings = ['theme', 'language', 'carryover', 'show_closed', 'show_archive', 'show_branches', badgeSetting, plannedAckSetting];
+///
+/// 값은 여기서 검사하지 않는다. 더 새로운 앱의 값(모르는 지도 스타일)도 그대로 들고 있다가, 읽는 쪽이 모르면 기본값으로 본다.
+const backedUpSettings = [
+  'theme',
+  'language',
+  'map_style',
+  'carryover',
+  'show_closed',
+  'show_archive',
+  'show_branches',
+  badgeSetting,
+  plannedAckSetting,
+];
 
 /// 사용자 기록을 쓰는 유일한 곳. 동기화가 끼어들 자리도 여기다.
 ///
@@ -133,6 +145,58 @@ final class RecordStore {
         return change.after.length;
       });
 
+  /// 옛 기록 채움의 후보 (DESIGN §6.1). 구간이 있는 모든 기록의 묶음 칸과 첫·끝 역이다.
+  /// 거르기(가져옴·운행 계통·구간 수·휴지통 기간)는 [planJourneyFill]이 한다.
+  Future<List<FillCandidate>> journeyCandidates() async {
+    final rows = await _db.customSelect(
+      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.trip_id, r.journey_id, r.journey_seq, '
+      'max(r.from_alighted, r.to_alighted) AS alighted, '
+      'count(*) AS legs, '
+      '(SELECT f.from_node FROM ride_leg f WHERE f.ride_id = r.id ORDER BY f.seq LIMIT 1) AS from_node, '
+      '(SELECT t.to_node FROM ride_leg t WHERE t.ride_id = r.id ORDER BY t.seq DESC LIMIT 1) AS to_node '
+      'FROM ride r JOIN ride_leg g ON g.ride_id = r.id GROUP BY r.id',
+      readsFrom: {_db.rideTable, _db.rideLegTable},
+    ).get();
+    return [
+      for (final row in rows)
+        FillCandidate(
+          rideId: row.read('id'),
+          deviceId: row.read('device_id'),
+          createdAt: row.read('created_at'),
+          deletedAt: row.readNullable('deleted_at'),
+          importSource: row.readNullable('import_source'),
+          serviceId: row.readNullable('service_id'),
+          tripId: row.readNullable('trip_id'),
+          alighted: row.read('alighted'),
+          legCount: row.read('legs'),
+          fromNode: row.read('from_node'),
+          toNode: row.read('to_node'),
+          journeyId: row.readNullable('journey_id'),
+          journeySeq: row.readNullable('journey_seq'),
+        ),
+    ];
+  }
+
+  /// 옛 기록에 묶음과 차례를 쓴다. 사용자가 고친 것이 아니라 `updated_at`과 변경 내역은 그대로다.
+  /// 같은 자료면 기기마다 같은 값이 나오므로 시각을 찍지 않아도 병합이 수렴한다. 쓴 행 수를 돌려준다.
+  Future<int> fillJourneys(List<JourneyFill> fills) async {
+    if (fills.isEmpty) return 0;
+    await _db.transaction(() async {
+      for (final fill in fills) {
+        await _db.customUpdate(
+          'UPDATE ride SET journey_id = ?, journey_seq = ? WHERE id = ?',
+          variables: [Variable.withString(fill.journeyId), Variable.withInt(fill.seq), Variable.withString(fill.rideId)],
+          updates: {_db.rideTable},
+        );
+      }
+    });
+    return fills.length;
+  }
+
+  /// 후보를 읽어 채움을 계획하고 쓴다. 세션을 연 직후와 병합·되돌리기 뒤에 돈다. [groupOf]는 역 묶음이다.
+  Future<int> fillOldJourneys(String Function(String node) groupOf) async =>
+      fillJourneys(planJourneyFill(await journeyCandidates(), groupOf, now: now()));
+
   /// 얻은 배지는 고른 설정이 아니라 쌓이는 것이라 두 쪽을 합친다. 읽을 수 없는 값은 버린다.
   Future<void> _mergeBadges(String incoming) async {
     Set<String> parse(String? raw) {
@@ -183,6 +247,30 @@ final class RecordStore {
     final row = await (_db.select(_db.rideTable)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
     return row == null ? null : rideFromRow(row, await _legsOf(id));
+  }
+
+  /// 한 번에 기록 묶음 [journey]의 살아 있는 기록. 기록 수정이 이웃 기록의 승하차 짝을 맞출 때 쓴다 (DESIGN §6.1).
+  Future<List<Ride>> ridesInJourney(RideId journey) async {
+    final rows = await (_db.select(_db.rideTable)
+          ..where((t) => t.journeyId.equals(journey.value) & t.deletedAt.isNull()))
+        .get();
+    return [for (final row in rows) rideFromRow(row, await _legsOf(row.id))];
+  }
+
+  /// [ride]를 나눌 때 만든 시각을 비켜야 할 기록([isCutKin]). 휴지통의 조각도 든다. 구간 끄기와 기록 나누기가 조각의 차례를 정할 때 쓴다.
+  Future<List<Ride>> cutKin(Ride ride) async {
+    final journey = ride.journeyId?.value;
+    final rows = await (_db.select(_db.rideTable)
+          ..where((t) =>
+              t.createdAt.isBetweenValues(ride.createdAt - cutKinMs, ride.createdAt + cutKinMs) &
+              (journey == null
+                  ? t.journeyId.isNull() & t.createdAt.equals(ride.createdAt).not()
+                  : t.journeyId.equals(journey))))
+        .get();
+    return [
+      for (final row in rows)
+        if (rideFromRow(row, const []) case final bare when isCutKin(ride, bare)) rideFromRow(row, await _legsOf(row.id)),
+    ];
   }
 
   Future<Trip?> trip(TripId id) async {
@@ -279,19 +367,8 @@ final class RecordStore {
           drop,
         );
         if (dropped > 0) {
-          const gone = '(SELECT id FROM ride WHERE deleted_at <= ?)';
-          // 지우는 차례는 쓰는 차례의 거꾸로다: 구간 → 기록 → 여정. 구간은 외래 키(CASCADE)로도 지워지지만
-          // 보는 화면에 알리려고 따로 지운다. 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다
-          await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegTable});
-          await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideCacheTable});
-          await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegCacheTable});
-          await _db.customUpdate('DELETE FROM ride_edge WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideEdgeTable});
-          await _db.customUpdate('DELETE FROM ride_node WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideNodeTable});
-          await _db.customUpdate(
-            'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
-            variables: [drop],
-            updates: {_db.visitCacheTable},
-          );
+          // 지우는 차례는 쓰는 차례의 거꾸로다: 구간 → 기록 → 여정
+          await _dropDerived(drop);
           await _db.customUpdate('DELETE FROM ride WHERE deleted_at <= ?', variables: [drop], updates: {_db.rideTable});
           await _db.customUpdate('DELETE FROM visit WHERE deleted_at <= ?', variables: [drop], updates: {_db.visitTable});
           // 지운 여정을 가리키던 기록은 외래 키가 묶음을 푼다(SET NULL)
@@ -309,21 +386,12 @@ final class RecordStore {
           empty,
         );
         if (emptied > 0) {
-          const old = '(SELECT id FROM ride WHERE deleted_at <= ?)';
-          await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $old', variables: [empty], updates: {_db.rideLegTable});
-          await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $old', variables: [empty], updates: {_db.rideCacheTable});
-          await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $old', variables: [empty], updates: {_db.rideLegCacheTable});
-          await _db.customUpdate('DELETE FROM ride_edge WHERE ride_id IN $old', variables: [empty], updates: {_db.rideEdgeTable});
-          await _db.customUpdate('DELETE FROM ride_node WHERE ride_id IN $old', variables: [empty], updates: {_db.rideNodeTable});
-          await _db.customUpdate(
-            'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
-            variables: [empty],
-            updates: {_db.visitCacheTable},
-          );
+          await _dropDerived(empty);
           await _db.customUpdate(
             'UPDATE ride SET trip_id = NULL, date_input = NULL, times = NULL, train_name = NULL, car_no = NULL, '
             "note = NULL, service_id = NULL, transfer_nodes = '[]', from_alighted = 0, to_alighted = 0, "
-            "dataset_version = '', import_source = NULL, import_raw = NULL WHERE deleted_at <= ?",
+            "dataset_version = '', import_source = NULL, import_raw = NULL, journey_id = NULL, journey_seq = NULL "
+            'WHERE deleted_at <= ?',
             variables: [empty],
             updates: {_db.rideTable},
           );
@@ -342,11 +410,34 @@ final class RecordStore {
         return TidyReport(emptied: emptied, dropped: dropped, notes: notes);
       });
 
+  /// [cutoff]까지 지운 기록·방문의 구간과 캐시를 지운다. 구간은 외래 키(CASCADE)로도 지워지지만 보는 화면에 알리려고 따로 지운다.
+  /// 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다.
+  Future<void> _dropDerived(Variable<int> cutoff) async {
+    for (final table in <TableInfo<Table, Object?>>[
+      _db.rideLegTable,
+      _db.rideCacheTable,
+      _db.rideLegCacheTable,
+      _db.rideEdgeTable,
+      _db.rideNodeTable,
+    ]) {
+      await _db.customUpdate(
+        'DELETE FROM ${table.actualTableName} WHERE ride_id IN (SELECT id FROM ride WHERE deleted_at <= ?)',
+        variables: [cutoff],
+        updates: {table},
+      );
+    }
+    await _db.customUpdate(
+      'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
+      variables: [cutoff],
+      updates: {_db.visitCacheTable},
+    );
+  }
+
   // 아직 비우지 않은 삭제 표시를 가리는 조건. 비운 행은 이 칸들이 모두 빈 값이다.
   static const _rideHasContent = "(dataset_version <> '' OR trip_id IS NOT NULL OR date_input IS NOT NULL "
       'OR times IS NOT NULL OR train_name IS NOT NULL OR car_no IS NOT NULL OR note IS NOT NULL '
       "OR service_id IS NOT NULL OR transfer_nodes <> '[]' OR from_alighted <> 0 OR to_alighted <> 0 "
-      'OR import_source IS NOT NULL OR import_raw IS NOT NULL '
+      'OR import_source IS NOT NULL OR import_raw IS NOT NULL OR journey_id IS NOT NULL OR journey_seq IS NOT NULL '
       'OR EXISTS (SELECT 1 FROM ride_leg l WHERE l.ride_id = ride.id))';
   static const _visitHasContent =
       "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL "

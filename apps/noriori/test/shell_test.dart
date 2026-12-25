@@ -9,6 +9,8 @@ import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart' show DisplayOptions;
 
+import 'shown_text.dart';
+
 Widget _app(Widget child) => TranslationProvider(child: child);
 
 /// 저장소 없이 테마 값만 바꾼다.
@@ -51,7 +53,7 @@ void main() {
     await tester.tap(find.text('설정'));
     await tester.pumpAndSettle();
     expect(find.text('2026-11-02'), findsOneWidget);
-    expect(find.text('역 11,005곳 · 노선 766개'), findsOneWidget);
+    expect(findShown('역 11,005곳 · 노선 766개'), findsOneWidget);
   });
 
   // 9회차 4차 점검 R4B-19: 주소의 시기가 아는 값이 아니면 화면을 짓다 던지지 않는다
@@ -104,7 +106,7 @@ void main() {
     }
 
     final t = AppLocale.ko.buildSync().settings;
-    SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
+    SwitchListTile tile(String title) => tester.widget<SwitchListTile>(findWithShown(SwitchListTile, title));
     await open(const DisplayOptions());
     expect(tile(t.showArchive).onChanged, isNotNull);
     await open(const DisplayOptions(showClosed: false));
@@ -175,7 +177,7 @@ void main() {
     await tester.tap(find.text('데이터 출처'));
     await tester.pumpAndSettle();
     expect(find.textContaining('CC BY-SA 4.0'), findsWidgets);
-    expect(find.textContaining('国土数値情報（鉄道データ）'), findsOneWidget);
+    expect(findShownContaining('国土数値情報（鉄道データ）'), findsOneWidget);
     expect(find.text('OpenFreeMap'), findsOneWidget);
     expect(find.text('나무위키'), findsOneWidget);
   });
@@ -226,8 +228,8 @@ void main() {
       _app(const MaterialApp(home: BlockedStartScreen.restoreOnly())),
     );
     await tester.pumpAndSettle();
-    expect(find.text('기록 파일 손상'), findsOneWidget);
-    expect(find.textContaining('삭제'), findsNothing);
-    expect(find.textContaining('초기화'), findsNothing);
+    expect(findShown('기록 파일 손상'), findsOneWidget);
+    expect(findShownContaining('삭제'), findsNothing);
+    expect(findShownContaining('초기화'), findsNothing);
   });
 }

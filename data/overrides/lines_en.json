@@ -129,6 +129,8 @@
 "pyuri_kogen_railway|rail": "Yuri Kogen Railway"
 },
 "lines": {
+"l_rikuu_east_line": "Riku-East Line",
+"l_rikuu_west_line": "Riku-West Line",
 "l_aboshi_line": "Sanyo Electric Railway Aboshi Line",
 "l_akasako_branch_line": "Nagasaki Electric Tramway Akasako Branch Line",
 "l_akiha_line": "Shizuoka Railway Akiha Line",
@@ -564,6 +566,7 @@
 "l_akabane_line_toei": "Toden Akabane Line",
 "l_arao_city_electric_railway": "Arao City Electric Railway",
 "l_kannabe_line": "Ikasa Railway Kannabe Line",
-"l_yakage_line": "Ikasa Railway Yakage Line"
+"l_yakage_line": "Ikasa Railway Yakage Line",
+"l_kanazawashinai_line": "Hokuriku Railroad Kanazawa City Line"
 }
 }

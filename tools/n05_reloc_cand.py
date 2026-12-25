@@ -12,7 +12,7 @@ if sys.argv[1]=='list':
     sys.exit()
 r=C[int(sys.argv[1])];print(json.dumps(r,ensure_ascii=False))
 m=sqlite3.connect(ROOT/'build'/'master.sqlite');n=sqlite3.connect(ROOT/'build'/'names.sqlite')
-ja={i:t for i,t in n.execute("select entity_id,text from name where lang='ja' and line_id is null and valid_from is null")}
+ja={i:t for i,t in n.execute("select entity_id,text from name where lang='ja' and line_id is null and valid_from is null and valid_to is null")}
 pos=[(i,a,b) for i,a,b in m.execute('select node_id,lon,lat from node_position where lon is not null')]
 rl=collections.defaultdict(set)
 for nd,l in m.execute('select distinct s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id'):rl[nd].add(l)

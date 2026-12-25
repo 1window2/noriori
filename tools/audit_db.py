@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-# 완성된 DB를 설계 규칙으로 다시 검사한다. compile.py의 검사를 재사용하지 않고 SQLite만 읽는다
+# 완성된 DB를 설계 규칙으로 다시 검사한다. compile.py는 부르지 않고, 두 SQLite를 보정 표·data/source·ids.lock·컴파일 보고서와 맞춰 본다.
+# 색·영어 이름·스키마처럼 규칙이 하나뿐인 셈은 컴파일과 같은 모듈(color_table·en_rules·rules·schema)을 빌린다
 # 결과: build/audit.json. 항목마다 건수와 표본
 import sqlite3,json,os,re,math,collections,datetime,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -8,13 +9,13 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import decode_polyline,open_ro
 m=open_ro(os.path.join(B,'master.sqlite'));n=open_ro(os.path.join(B,'names.sqlite'))
 m.row_factory=sqlite3.Row
-from lib import AS_OF,lohi,znorm as znorm_
-from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,NEAR,junction_not,covers
+from lib import AS_OF,lohi,rows_by,znorm as znorm_
+from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,hav,NEAR,junction_not,covers,ivs_union,ivs_minus
 TODAY=AS_OF;BASE=FLOOR;ON='ongoing'
 R=collections.OrderedDict()
 # 항목 단계: err(결함. NORIORI_AUDIT_STRICT=1이면 하나라도 있을 때 실패)·warn(사람이 볼 후보)·info(정보, 건수 0)
 # ids는 행에 나온 ID 전부다. 회귀 대조(tools/dev/regression)가 지적 대상이 아직 걸리는지 이것으로 본다
-IDK=re.compile(r'^(?:n|r|l|e|a|o|hub)_[0-9a-z_]+$')
+IDK=re.compile(r'^(?:n|r|l|e|a|o|s|hub)_[0-9a-z_]+$')
 def _ids(x,o):
     if isinstance(x,str):
         if IDK.match(x):o.add(x)
@@ -22,12 +23,12 @@ def _ids(x,o):
         for y in x.values():_ids(y,o)
     elif isinstance(x,(tuple,list,set,frozenset,sqlite3.Row)):
         for y in x:_ids(y,o)
-# compile 보고서(build/report.json)에 기대는 검사가 있다(다른 노드 환승 근거·같은 노선 계통 쌍 판정·이설 겹침·K53·K67). 보고서나 로컬 생성물이 없어
+# compile 보고서(build/report.json)에 기대는 검사가 있다(다른 노드 환승 근거 K01b·같은 노선 계통 쌍 K01h·이설 겹침 K19a·K53·K67). 보고서나 로컬 생성물이 없어
 # 건너뛴 검사는 끝에서 「판정 자료 없음」 항목으로 남긴다. 추적하는 보정 파일과 DB 표는 있는지 묻지 않고 읽는다(없으면 멈춤) (9회차 R4A-08)
-NODATA=[]
+NODATA=[];NOTRUN=set()   # NOTRUN: 자료가 없어 재지 못한 경고 항목의 열쇠(기준선과 견주지 않고, 다시 적을 때 앞 값을 둔다)
 _RPP=os.path.join(B,'report.json')
 if os.path.exists(_RPP):REPORT=json.load(open(_RPP,encoding='utf-8'))
-else:REPORT={};NODATA.append(('build/report.json','다른 노드 환승 근거(K19)·같은 노선 계통 쌍 판정·이설 겹침·K53·K67'))
+else:REPORT={};NODATA.append(('build/report.json','다른 노드 환승 근거(K01b)·같은 노선 계통 쌍(K01h)·이설 겹침(K19a)·K53·K67'));NOTRUN|={'K53a','K53b','K67'}
 # 항목 열쇠는 제목 머리의 짧은 번호다(K01a·I036: 지적 번호에 같은 지적의 검사를 가르는 글자를 붙인 것, 지적 번호가 없던 기본 검사는 I). 제목 글자를 고쳐도
 # 열쇠는 그대로라 회귀 사례(cases.json의 checks)와 경고 기준선이 함께 깨지지 않는다. 번호는 audit_ext.py와도 겹치지 않게 준다:
 # 회귀 대조가 두 결과를 함께 읽고, 겹치면 거기서 멈춘다. 새 검사는 같은 지적이면 다음 글자, 아니면 새 번호를 쓴다 (10회차 R4A-12)
@@ -39,11 +40,12 @@ def _key(k):
     code,_,title=k.partition(' ')
     if not KEY.fullmatch(code) or not title or code in R:raise SystemExit(f'감사 항목 열쇠가 없거나 겹칩니다: {k[:60]}')
     return code,title
+import baseline
 def put(k,rows,lim=12,lvl='err'):
     code,title=_key(k);rows=list(rows);ids=set()
     for r in rows:_ids(r,ids)
     if rows and not ids and lvl in ('err','warn'):NOID.append((code+' '+title[:40],len(rows)))
-    R[code]=dict(title=title,n=len(rows),lvl=lvl,sample=[(tuple(r) if isinstance(r,(sqlite3.Row,tuple,list)) else r) for r in rows[:lim]],ids=sorted(ids))
+    R[code]=dict(title=title,n=len(rows),lvl=lvl,**({'rows':{f'{r[0]} {r[1]}':str(r[2]) for r in rows}} if code in baseline.ROWS else {}),sample=[(tuple(r) if isinstance(r,(sqlite3.Row,tuple,list)) else r) for r in rows[:lim]],ids=sorted(ids))
 def info(k,sample,**kw):
     """건수 없이 값만 남기는 정보 항목"""
     code,title=_key(k);R[code]=dict(title=title,n=0,sample=sample,**kw)
@@ -55,7 +57,6 @@ def nn(i):return J('node',i)
 def ln(i):return J('line',i)
 def nx(s):return datetime.date.fromisoformat(s)+datetime.timedelta(days=1)
 def real(s):return bool(s) and bool(re.fullmatch(r'\d{4}-\d\d-\d\d',s))
-def lo(s,l):return l or s
 # ---- 참조 무결성
 ID={t:{r[0] for r in m.execute(f'select id from {t}')} for t in('node','edge','line','operator','route','service')}
 def ref(q,t,k):
@@ -118,7 +119,7 @@ for e,v in LR.items():
     x=dict(v[-1]);x['valid_from']=v[0]['valid_from'];x['valid_from_lo']=v[0]['valid_from_lo'];life[e]=x
 attr=collections.defaultdict(list)
 for r in m.execute('select * from edge_attr'):attr[r['edge_id']].append(dict(r))
-ov=[];gap=[];nolin=[]
+ov=[];nolin=[]
 for e,rows in attr.items():
     by=collections.defaultdict(list)
     for a in rows:
@@ -158,7 +159,7 @@ put('I050 법적 폐지가 기준일 전인데 수록',rows)
 # 운행을 다시 시작하지 않고 끝난 휴지(DESIGN §2.2, 결정 122): 운휴 뒤 재개 없이 닫힌 칸은 운휴 시작으로 소급해 닫혀야 하고(마지막 행이 suspended인 채 닫히면 안 됨),
 # 법적 폐지일이 닫힌 날보다 늦으면 사유가 no_regular_service(이설·BRT는 그대로)다
 # 다만 운휴 중 이설해 계승한 칸(폐지 사유 relocated이고 칸 끝 노드의 이전처 새 역이 닫힌 날 열림, 常磐線 駒ヶ嶺–浜吉田 2011→2016)은 운휴로 남는 것이 규칙이다
-# (설계 audit9-relocation-during-suspension-design.md, 사용자 결정 2026-11-24). compile의 _reloc_successor와 같은 조건이다
+# (DESIGN §3.2, 사용자 결정 2026-11-24). compile의 _reloc_successor와 같은 조건이다
 _MVD=collections.defaultdict(set)
 for mv_ in OVR('moved.json'):_MVD[mv_['old']].add(lohi(mv_['date'])[0])
 def _reloc_ok(e,L):
@@ -166,7 +167,7 @@ def _reloc_ok(e,L):
     fr_,to_=m.execute('select from_node,to_node from edge where id=?',(e,)).fetchone()
     return any(lohi(L['valid_to'])[0] in _MVD.get(n_,()) for n_ in (fr_,to_))
 put('I051 운휴 뒤 재개 없이 닫힘(운휴 시작으로 소급 안 됨)',[(e,ln(attr[e][0]['line_id']) if attr.get(e) else '',v[-1]['valid_from'],v[-1]['valid_to']) for e,v in LR.items() if v[-1]['status']=='suspended' and v[-1]['valid_to']!=ON and not _reloc_ok(e,v[-1])],30)
-# K221 이전 쌍의 틈 (9회차, 설계 audit9-relocation-during-suspension-design.md): 옛 자리의 승객 정차가 이전일보다 먼저 끝나면 그 사이 그 역이 일람에 없다.
+# K221 이전 쌍의 틈 (9회차, DESIGN §3.2): 옛 자리의 승객 정차가 이전일보다 먼저 끝나면 그 사이 그 역이 일람에 없다.
 # 운휴 중 이설이면 컴파일이 옛 자리를 이전일까지 운휴로 잇는다. 운휴가 아닌 실제 틈(楓 1981)은 moved.json 행의 gap에 사유를 적은 쌍만이다. gap을 적었는데 틈이 없어도 오류다
 _gap221=[];_nogap221=[]
 for mv_ in OVR('moved.json'):
@@ -214,7 +215,7 @@ D={(r['basis'],r['carryover']):(r['km'],r['unit_count']) for r in m.execute("sel
 got=dict(current=calc('lineage_id',TODAY),on=calc('lineage_id'),off=calc('carryover_group'))
 rows=[]
 # 9회차 S: 단위 km = 그 단위 마지막 행(끝이 가장 늦은 행) 노선의 시대 km, 없으면 칸 km(compile 단위 규칙). 승계 끔 국철·JR 단위만이 아니라
-# 한 승계 단위 안에서 사업자 시기별로 km가 다른 칸(弘南 黒石線)도 같은 규칙이다. 검사 제목은 회귀 호환을 위해 그대로 두고 뜻을 넓힌다(시대 km가 마지막 행 규칙 밖에 있음)
+# 한 승계 단위 안에서 사업자 시기별로 km가 다른 칸(弘南 黒石線)도 같은 규칙이다. 제목보다 뜻이 넓다: 단위의 km는 그 단위 마지막 노선의 시대 km와 같아야 한다
 _ERAK={(l,e):k for e,l,k in m.execute('select edge_id,line_id,km from edge_km_era')}
 for (c,uk),v in unitkm.items():
     g,e=uk.rsplit(':',1)
@@ -340,6 +341,16 @@ par=[];disc=[];kmbad=[];mono=[];seqgap=[];closedbad=[];dup=[]
 AT=collections.defaultdict(list)
 for e,v in attr.items():
     for a in v:AT[a['line_id'],e].append(a)
+def root(p,x):
+    """묶음 사전 p에서 x의 뿌리 노드(union-find)"""
+    p.setdefault(x,x)
+    while p[x]!=x:p[x]=p[p[x]];x=p[x]
+    return x
+def joined(es):
+    """칸 es로 이어진 노드 묶음"""
+    p={}
+    for e in es:p[root(p,E[e][0])]=root(p,E[e][1])
+    return p
 # 노선 시대 km(국철 계통의 3섹 전환 전 km, compile K22)와 옛 선로 칸(이설로 닫힌 칸·끝난 옛 경로 계통 전용 칸)
 ERA0={(l,e):k for e,l,k in m.execute('select edge_id,line_id,km from edge_km_era')}
 _RO0=dict(m.execute('select id,route_only from edge').fetchall())
@@ -363,15 +374,11 @@ for rid,ed in redge.items():
         for d in days:
             live=[e for e in ed if any((a['valid_from_lo'] or '0000')<=d<(a['valid_to_hi'] or '9999') for a in AT[l,e])]
             deg=collections.Counter();p={}
-            def f(x):
-                p.setdefault(x,x)
-                while p[x]!=x:p[x]=p[p[x]];x=p[x]
-                return x
             cyc=False
             for e in live:
                 a,b=E[e];deg[a]+=1;deg[b]+=1
-                if f(a)==f(b):cyc=True
-                p[f(a)]=f(b)
+                if root(p,a)==root(p,b):cyc=True
+                p[root(p,a)]=root(p,b)
             br=[k for k,c in deg.items() if c>2]
             if br or cyc:par.append((rid,d,'고리' if cyc else '갈래',[nn(x) for x in br][:3]));break
     simple=len(ed)==len(nodes)-1 and all(len(g[x])<=2 for x in nodes)
@@ -423,6 +430,7 @@ def _nz2(s):return re.sub(r'[（(].*?[)）]','',_nz(s)).strip()
 rows=[]
 OFP=os.path.join(ROOT,'data','overrides','official_lines.json');NBP=os.path.join(ROOT,'data','imports','noritsubushi','lines.json')
 NB={x['id']:x for x in json.load(open(NBP,encoding='utf-8'))} if os.path.exists(NBP) else {}
+if not NB:NODATA.append(('data/imports/noritsubushi/lines.json','I075에서 역 목록이 그 표에만 있는 폐지 행'))
 RXT=re.compile(r'^(.+?)(?: \((.+?)\))? (\S.*?) ～ (\S.*?) 営業km: ([\d.]+)$')
 nname=collections.defaultdict(set)
 for (t_,i_),v_ in ja.items():
@@ -499,20 +507,21 @@ for x in json.load(open(OFP,encoding='utf-8'))['rows']:
 # 불통 기간 표(suspended.json, ID 열쇠)의 행이 선로 수명에 들어갔는가. 공식 표의 불통(official_lines.json susp)·N05 손 대조의 휴지(n05_fix.json suspend)가
 # 10회차 결정 3-8b로 이 표에 옮겨졌고, 조사 4차(2026-12-07)에서 표의 모든 행으로 넓혔다. 칸 범위 「a..b」는 그날 그 노선(재개 노선·계통 포함) 칸 위
 # 가장 적은 칸 수 경로로 푼다. 칸 후보는 휴지 첫날과 그 전날에 그 노선 소속인 칸이다: 재개 없이 끝난 휴지는 칸이 휴지 첫날로 소급해 닫혀(DESIGN §2.2)
-# 첫날에는 살아 있지 않다(津軽線 2022·久留里線 2026·内子線 1985를 감사가 「구간 못 찾음」으로 세던 것, 근거 문서 docs/research/audit10-w5-suspension-rows.md)
+# 첫날에는 살아 있지 않다(津軽線 2022·久留里線 2026·内子線 1985를 감사가 「구간 못 찾음」으로 세던 것, ARCHITECTURE §4.3)
 _SJ=json.load(open(os.path.join(ROOT,'data','overrides','suspended.json'),encoding='utf-8'))['rows']
 # 표의 노드는 나누기 전 ID일 수 있다(노드 나누기 move_lines: 築地口 → n_tsukiji_guchi_nagoya_tram). 컴파일과 같은 대응으로 읽는다
 _SJSPL={(l_,x_['node']):x_['new_id'] for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8')) if isinstance(x_,dict) and x_.get('new_id') for l_ in x_.get('move_lines',[])}
 def _sj_alive(v,Ls,d):
     """그 칸이 날 d에 노선 Ls 소속인가(옛·새 선형이 함께 있는 구간에서 그날 칸만 고르게)"""
     return any(a_['line_id'] in Ls and (lohi(a_['valid_from'])[0] or '0000')<=d<((lohi(a_['valid_to'])[1] or '9999') if a_['valid_to'] not in (None,'ongoing') else '9999') for a_ in v)
+_SJE=rows_by((x for v in attr.values() for x in v),lambda x:x['line_id'])   # 노선 → 그 노선이었던 적이 있는 칸의 소속 행
 for z in _SJ:
     d0=z['from'];d1=z.get('to')
     if d1 and real(d0) and real(d1) and (datetime.date.fromisoformat(d1)-datetime.date.fromisoformat(d0)).days<30 and not z.get('short_ok'):continue
     Ls={z['line'],z.get('resume_line')}-{None}
     # 계통 전용 칸 행은 그 계통의 칸만 본다(같은 두 역 사이 본선 칸으로 돌지 않게)
     _d0=lohi(d0)[0] or d0;_dp=(datetime.date.fromisoformat(_d0)-datetime.timedelta(days=1)).isoformat() if real(_d0) else _d0
-    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e,v in attr.items() if _sj_alive(v,Ls,_d0) or _sj_alive(v,Ls,_dp)} or {e for e,v in attr.items() if any(a_['line_id'] in Ls for a_ in v)})
+    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e in {x['edge_id'] for l_ in Ls for x in _SJE.get(l_,())} if _sj_alive(attr[e],Ls,_d0) or _sj_alive(attr[e],Ls,_dp)} or {x['edge_id'] for l_ in Ls for x in _SJE.get(l_,())})
     # 계통을 적지 않은 행은 컴파일처럼 계통 전용 칸(옛 선형·지선 계통)을 빼고 먼저 찾고, 못 찾을 때만 넣는다
     def _adj(ps):
         ad_=collections.defaultdict(list)
@@ -583,33 +592,19 @@ for d in snaps:
         for a in v:
             if (a['valid_from_hi'] or '0000')<=d and a['valid_to_hi']>d:by[a['line_id']].append(e)
     for l,es in by.items():
-        p={}
-        def f(x):
-            p.setdefault(x,x)
-            while p[x]!=x:
-                p[x]=p[p[x]];x=p[x]
-            return x
-        for e in es:p[f(E[e][0])]=f(E[e][1])
-        frag[l][d]=len({f(x) for x in list(p)})
+        p=joined(es)
+        frag[l][d]=len({root(p,x) for x in list(p)})
 allp=collections.defaultdict(dict)
 for e,v in attr.items():
     for a in v:allp[a['line_id']][e]=1
-def comps(es):
-    p={}
-    def f(x):
-        p.setdefault(x,x)
-        while p[x]!=x:p[x]=p[p[x]];x=p[x]
-        return x
-    for e in es:p[f(E[e][0])]=f(E[e][1])
-    return f,p
 # 공식 노선 구성이 처음부터 두 조각인 노선 (data/overrides/invariant_exceptions.json split_today, 사유 필수)
 SPLIT_OK={x['line']:x['why'] for x in OVR('invariant_exceptions.json')['split_today']}
 rows=[]
 for l,v in frag.items():
     if v.get(TODAY,1)<=1 or l in SPLIT_OK:continue
-    f,_=comps(list(allp[l]))
+    p=joined(allp[l])
     live=[e for e in allp[l] if any((a['valid_from_hi'] or '0000')<=TODAY<a['valid_to_hi'] for a in attr[e] if a['line_id']==l)]
-    if len({f(E[e][0]) for e in live})>1:rows.append((ln(l),v,'한 번도 이어진 적 없는 조각'))
+    if len({root(p,E[e][0]) for e in live})>1:rows.append((ln(l),v,'한 번도 이어진 적 없는 조각'))
 put('I079 오늘 영업 구간이 끊긴 노선',rows,40)
 # 오늘 조각이 하나뿐인 노선의 split_today 예외는 쓰이지 않는 행이다(원인이 고쳐짐). 남겨 두면 새로 끊긴 것을 가린다 (9회차 B2-08)
 put('I080 쓰이지 않는 예외 행(invariant_exceptions.json split_today)',[l for l in sorted(SPLIT_OK) if frag.get(l,{}).get(TODAY,1)<=1],20)
@@ -739,7 +734,7 @@ for (i_,lg_),v_ in sorted(_rw250.items()):
         rows.append((i_,lg_,x_,t_,b_[0],b_[1],_dflt250.get(i_)))
 put('K250 날짜 붙은 이름 행 사이 빈 틈이 1950년 뒤 정차 기간과 겹침(그 틈에 기본 이름이 튀어나옴, 앞뒤 행의 날을 같은 근거로 이을 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
-# 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
+# 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, docs/research/decisions/names-readings.md 「확정 기준」)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다
 THEN={'ko':re.compile(r'^(.*) \(당시 (.+)\)$'),'en':re.compile(r'^(.*) \(then (.+)\)$')}
 def shown(l,x,s):
@@ -788,12 +783,15 @@ put('I092 읽기 있는데 한국어·영어 없음',_rw)
 # 읽기 없는 이름 행도 같은 (노선, 기간)의 한국어·영어 행이 있어야 한다(일본어 표기 그대로 ja_as_is 또는 옛 이름 병기). 없으면 화면이 다른 기간 이름을 보이거나 비게 된다 (5회차 2026-11-24)
 _nk=[]
 for (t,i),v in nm.items():
-    if t not in ('node','archive') or (t=='node' and i not in pub):continue
+    if t=='node' and i not in pub:continue
     for x,k,s_,li,vf,vt in v.get('ja',[]):
         if k:continue
         for l in ('ko','en'):
             if not any((r[3],r[4],r[5])==(li,vf,vt) for r in v.get(l,[])):_nk.append((t,i,l,x,li,vf,vt))
 put('I093 읽기 없는 이름에 한국어·영어 행 없음',_nk)
+# 이름 행이 하나도 없는 대상은 위 두 검사가 돌지 않는다. 화면에 이름이 나오는 표마다 세 언어의 기본 이름이 있는지 따로 본다
+put('I093b 기본 이름이 없는 언어',[(t,i,l) for t,q in (('line','select id from line'),('operator','select id from operator'),('service','select id from service'),('archive','select id from archive_stop union select id from archive_line'))
+    for (i,) in m.execute(q+' order by 1') for l in ('ja','ko','en') if not any(r[3] is None and r[4] is None and r[5] is None for r in nm.get((t,i),{}).get(l,[]))])
 # archive_fix의 읽기 열쇠(이름 또는 이름@노선)는 DB의 그 이름 열람 전용 역에 실제로 붙어야 한다. 컴파일이 노드에서 만든 열람 전용 역(1950 전 정차가 끝난 노드)은
 # 이 열쇠를 보지 않아 읽기가 조용히 버려진다(志摩町·西裏·東野田町九丁目, 5회차 2026-11-24). 그런 역의 읽기는 노드(node_fix·old_names_kana)에 둔다
 _AF=OVR('archive_fix.json');_akana=collections.defaultdict(set)
@@ -809,7 +807,8 @@ for k_,v_ in _AF.items():
     if k_.startswith('_') or not isinstance(v_,dict) or not v_.get('kana'):continue
     nm_,_,ln_=k_.partition('@')
     same_=list(_aname.get(nm_,()))
-    if not same_:continue
+    # 그 이름의 열람 전용 역이 DB에 없으면 아무것도 고치지 않는 행이다(刈谷新·宮地嶽·諏訪: 노드로 옮겨 간 역)
+    if not same_:rows.append((k_,v_['kana'],'그 이름의 열람 전용 역 없음'));continue
     # 그 이름 열람 전용 역이 하나면 노선이 바뀌었어도(이관 뒤 北陸本線→あいの風) 그 역이다
     if not any(kk==v_['kana'] and (not ln_ or ll==ln_ or len(same_)==1) for kk,ll in _akana.get(nm_,())):rows.append((k_,v_['kana'],sorted(_akana.get(nm_,()))[:3]))
 put('I094 archive_fix 읽기 열쇠가 DB 열람 전용 역에 반영되지 않음',rows,30)
@@ -831,8 +830,9 @@ _MACRON=str.maketrans('','','āīūēōĀĪŪĒŌ')
 put('I099 en에 비ASCII',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if shown('en',x,s) is not None and not shown('en',x,s).replace('·','').translate(_MACRON).isascii() and not _kj_ok(shown('en',x,s))])
 # 장음 기호는 공식 이름에만 둔다. 규칙 출처(rule) 행의 장음 기호는 공식 이름에 있는 낱말(빌린 줄기)일 때만 된다: 빌린 줄기는 공식 표기를 따른다
 # (9회차 A05·N02, 9-2회차 사용자 결정 3-6, 2026-12-04). 공식 이름 어디에도 없는 장음 낱말이 규칙 행에 있으면 오류다
+# 공식은 출처가 official인 행만이다. 위키 로마자·손 값까지 공식으로 치면 거기서 빌린 장음이 드러나지 않는다
 _mtok=lambda s_:[w_ for w_ in re.split(r'[\s\-~()·,./]+',s_) if w_ and w_!=w_.translate(_MACRON)]
-_MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if not (s or '').startswith('rule') for w_ in _mtok(x)}
+_MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if s=='official' for w_ in _mtok(x)}
 # 방위·新 머리를 붙인 이름(北公園前 Kitakōen-mae)은 머리 뒤 낱말이 빌린 줄기다: 머리를 뗀 나머지가 공식 낱말이면 된다 (10회차 N06, 사용자 결정 2026-12-07)
 _MHEAD=('higashi','nishi','minami','kita','shin',"shin'",'shim')
 # 공식 이름으로 시작하는 규칙 이름(桑園駅通 Sōen'ekidori, 公園下 Kōenshita)은 앞 토막이 빌린 줄기다: 줄기가 공식 낱말이고 뒤 토막에 장음 기호가 없으면 된다
@@ -846,12 +846,14 @@ def _stem_ok(w_):
     return False
 _mok=lambda w_:w_ in _MOFF or any(w_.startswith(h_) and w_[len(h_):] in _MOFF for h_ in _MHEAD) or _stem_ok(w_)
 put('I100 en 규칙 출처(rule) 행에 공식 이름에 없는 장음 낱말',[(t,i,x,s) for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if (s or '').startswith('rule') and any(not _mok(w_.lower()) for w_ in _mtok(x))],20)
+# 일본어 위키 로마자 표(en_jawiki)의 행은 어느 이름 행에서든 쓰여야 한다. 공식이 있거나 규칙 꼴로 바뀌어 쓰이지 않는 행은 지운다
+from en_rules import load_jawiki
+_jwu={(i,x) for (t,i),v in nm.items() if t=='node' for x,k,s,*_ in v.get('en',[]) if s=='wikipedia'}
+put('I100b en_jawiki 행이 어느 영어 이름에도 쓰이지 않음',[(k_,v_['en']) for k_,v_ in load_jawiki().items() if not any(i==k_.split('|')[0] and x.startswith(v_['en']) for i,x in _jwu)],20)
 # 계통 이름도 화면에 나온다(PackReader.nameBook). 없으면 한국어·영어 화면에 일본어 계통 이름이 나온다 (끝 역이 신호장·분기점인 계통)
 put('I101 계통 ko·en 이름 없음',[(i,l,J('route',i)) for (t,i),v in nm.items() if t=='route' for l in ('ko','en') if l not in v])
 put('I102 en 빈 값',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if not x.strip()])
 pos={r['node_id']:(r['lat'],r['lon'],r['quality']) for r in m.execute('select * from node_position') if r['lat'] is not None}
-def hav(a,b):
-    return dist_m(a[0],a[1],b[0],b[1])/1000
 # 같은 한자 다른 읽기: 같은 표기의 다른 지명은 흔하다(桂川 かつらがわ·けいせん, 山崎 やまさき·やまざき). 그래서 같은 노드 안이거나
 # 8km 안의 노드끼리만 본다. 가까워도 실제로 읽기가 다른 역은 뺀다
 # 확인한 쌍은 invariant_exceptions.json reading_near에 노드 쌍으로 적는다(이름으로 빼면 전국의 같은 이름 역이 다 빠진다). 쓰이지 않는 행은 오류다
@@ -950,7 +952,6 @@ for (t,i),v in nm.items():
         sk[bj_[0],bk_[0]].add(bj_[1]);sks[bj_[0],bk_[0]].add(bk_[2])
 # 한글이 모두 나무위키 표제어면 나무위키가 맑은소리·흐린소리를 가르지 않은 것이라 뺀다 (二軒茶屋 にけんちゃや·にけんぢゃや 니켄차야)
 put('I110 같은 이름·같은 한글인데 읽기가 다름',[(a,b,sorted(c)) for (a,b),c in sk.items() if len({re.sub('[うお]','',x) for x in c})>1 and sks[a,b]!={'namuwiki'}],30)
-put('I111 그룹 없는 공개 노드',[r[0] for r in m.execute("select id from node where group_id is null and id in (select id from node_public)")])
 rows=[]
 h=collections.defaultdict(list)
 for a,b in m.execute('select hub_id,node_id from hub_member').fetchall():h[a].append(b)
@@ -985,7 +986,7 @@ for rid,s in rstop.items():
 rows.sort(reverse=True);put('I115 영업km가 직선거리보다 지나치게 긺',rows,40)
 put('I116 쓰이지 않는 예외 행(invariant_exceptions km_long)',[(r_,sorted(f_)) for r_,f_ in LONG_OK-_long_used])
 # ---- 정차·표시
-put('I117 공개 노드인데 위치 행 없음',[i for i in PUB if i not in {r[0] for r in m.execute('select node_id from node_position')}])
+put('I117 공개 노드인데 위치 행 없음',(lambda have:[i for i in PUB if i not in have])({r[0] for r in m.execute('select node_id from node_position')}))
 rows=[]
 for r in m.execute('select * from route_link'):
     if r['kind'] not in('transfer','branch','continue'):rows.append(r['kind'])
@@ -1030,7 +1031,7 @@ put('I124 정차역이 2개 미만인 계통',[(r,[nn(x['node_id']) for x in s])
 # リフトカー는 地方鉄道法 鋼索(新宮観光リフトカー, 위키 ケーブルカー 廃止 목록)라 リフト(索道)에서 뺀다
 bad=re.compile(r'BRT|ロープウェ|リフト(?!カー)|連絡船|索道|スロープカー|ゴンドラ|フェリー')
 put('I125 수록하지 않는 종류 이름',[(i,v[0]) for (t,i),v in ja.items() if t=='line' and bad.search(v[0])])
-# ==== 2회차 전수 대조의 원인별 검사 (docs/redesign.md 뒤 2회차 종합, 원인 K01~K37, 묶음 B5) ====
+# ==== 2회차 전수 대조의 원인별 검사 (1회차 재설계 뒤 2회차 종합, 원인 K01~K37, 묶음 B5) ====
 # 항목 이름 앞 K번호가 원인 번호다. 단계 err는 고쳐야 할 결함(엄격 모드에서 빌드 실패), warn은 사람이 볼 후보 목록이다.
 # 규칙상 정상인 것은 세지 않는다: 신칸센과 재래선이 만나는 곳은 환승(DESIGN §2.9·§8.1), §17 결정(명목상 여객 취급·행사날 임시역·계절 운휴),
 # 노리츠부시와 위키 km 0.1 차이는 노리츠부시 유지(U17, audit_ext 쪽)
@@ -1214,7 +1215,7 @@ def vang(x,p,q):
 def rule_judged(x,A,ra,B,rb):
     # 기록 하한(1950) 뒤의 궤간만 본다 (新袋井 秋葉線 1926 改軌)
     lo_=max(RSIV[ra,x][0],RSIV[rb,x][0],BASE);hi_=min(RSIV[ra,x][3],RSIV[rb,x][3])
-    ga_,gb_=(gauge_on(A,lo_,hi_,x),gauge_on(B,lo_,hi_,x)) if GAUGE else (set(),set())
+    ga_,gb_=gauge_on(A,lo_,hi_,x),gauge_on(B,lo_,hi_,x)
     if ga_ and gb_ and not gfit(ga_,gb_):return True
     # 같은 이웃 노드로 들어오면(같은 칸으로 함께 끝남, 高松（旧）) 각은 0°다
     angs=[0 if p_==q_ else vang(x,p_,q_) for p_ in r_nb(ra,x) for q_ in r_nb(rb,x)];angs=[a_ for a_ in angs if a_ is not None]
@@ -1302,7 +1303,7 @@ for j in JN:
     if sysc(a)!=sysc(b):rows.append(('방식',ln(a),ln(b),j['node_id'],sysc(a),sysc(b)))
     else:
         p=ivl(j['valid_from'],j['valid_to'])
-        ga_,gb_=(gauge_on(a,p[0],p[3],j['node_id']),gauge_on(b,p[0],p[3],j['node_id'])) if p and GAUGE else (set(),set())
+        ga_,gb_=(gauge_on(a,p[0],p[3],j['node_id']),gauge_on(b,p[0],p[3],j['node_id'])) if p else (set(),set())
         if ga_ and gb_ and not gfit(ga_,gb_):rows.append(('궤간',ln(a),ln(b),j['node_id'],sorted(ga_,key=str),sorted(gb_,key=str)))
 put('K02a 근거 없는 분기·이어짐의 두 노선 궤간·방식이 다름',rows,30)
 rows=[]
@@ -1399,15 +1400,13 @@ for rid,ed in redge.items():
             if any(z['node_id'] in jn_ and (not z['is_stop'] or dlo(z['valid_from'])>dlo(y.get('valid_from'))) for z in rstop[rid]):continue
             rows.append((rid,nn(x),x,y['valid_to']))
 put('K03e 옛 경로 계통이 합류점 너머 현행 역까지 이어짐',rows,30)
-if GAUGE:
-    rows=[]
-    for j in JN:
-        p=ivl(j['valid_from'],j['valid_to'])
-        if not p:continue
-        ga,gb=gauge_on(j['line_id'],p[0],p[3],j['node_id']),gauge_on(j['other_line_id'],p[0],p[3],j['node_id'])
-        if ga and gb and not gfit(ga,gb) and not(j['source'] or '').startswith('http'):rows.append((ln(j['line_id']),ln(j['other_line_id']),j['node_id'],sorted(ga,key=str),sorted(gb,key=str),j['valid_from'],j['valid_to']))
-    put('K04a 연결 기간에 두 노선 궤간이 다름(改軌·분단)',rows,30)
-else:info('K04b 정보: 궤간 표 없음(data/overrides/line_gauge.json이 생기면 改軌 검사를 켬)',[],lvl='info')
+rows=[]
+for j in JN:
+    p=ivl(j['valid_from'],j['valid_to'])
+    if not p:continue
+    ga,gb=gauge_on(j['line_id'],p[0],p[3],j['node_id']),gauge_on(j['other_line_id'],p[0],p[3],j['node_id'])
+    if ga and gb and not gfit(ga,gb) and not(j['source'] or '').startswith('http'):rows.append((ln(j['line_id']),ln(j['other_line_id']),j['node_id'],sorted(ga,key=str),sorted(gb,key=str),j['valid_from'],j['valid_to']))
+put('K04a 연결 기간에 두 노선 궤간이 다름(改軌·분단)',rows,30)
 rows=[]
 for k in LINKS:
     if k['kind']=='branch' and not k['next_stop_node']:rows.append((k['route_id'],k['seq'],ln(k['other_line_id']),k['valid_from'],k['valid_to']))
@@ -1497,6 +1496,8 @@ rows=[]
 # 두 역이 함께 선 날이 없으면 환승 쌍이 될 수 없다(compile hub_rule ①, 같은 역 묶음만 합치는 행: 奥津軽いまべつ). 손 쌍 표는 노드 ID 쌍이다(2회차 B3)
 for x in OVR('hub_join.json'):
     if frozenset((x['node'],x['with'])) not in HP and cowork(x['node'],x['with']) and not NLINES[x['node']]&NLINES[x['with']]:rows.append(('hub_join',x['node'],x['with']))
+for x in OVR('hub_official.json'):
+    if frozenset((x['node'],x['with'])) not in HP:rows.append(('hub_official',x['node'],x['with']))
 NBYJA=collections.defaultdict(set)
 for (t_,i_),v_ in nm.items():
     if t_=='node':
@@ -1505,7 +1506,37 @@ for a_,b_ in OVR('hub_pairs.json'):
     A_,B_=({a_},{b_}) if a_.startswith('n_') and b_.startswith('n_') else (NBYJA.get(znorm_(a_),set()),NBYJA.get(znorm_(b_),set()))
     if not any(cowork(p,q) for p in A_ for q in B_):continue
     if not any(frozenset((p,q)) in HP for p in A_ for q in B_):rows.append(('hub_pairs',a_,b_))
-put('K06b hub_join·hub_pairs 행이 환승 쌍이 안 됨',rows,30)
+put('K06b hub_join·hub_pairs·hub_official 행이 환승 쌍이 안 됨',rows,30)
+# K275 환승 쌍의 근거 (DESIGN §6.1 「환승의 세 갈래」). 같은 역 묶음·나뉜 역·이전한 역의 두 자리가 아닌 쌍은 표에 근거 글이 있는 행이 있어야 하고,
+# 싣지 않은 쌍(docs/research/transfer-pairs-out.csv)은 환승 쌍에도 도보환승 쌍에도 표에도 없어야 하며, 판정은 아님·모름·겹침 가운데 하나다. 도보환승 쌍은 환승 쌍이 아니어야 한다
+import csv as _csv275
+_out275=list(_csv275.DictReader(open(os.path.join(ROOT,'docs','research','transfer-pairs-out.csv'),encoding='utf-8')))
+HOUT={frozenset((r_['node_a'],r_['node_b'])):r_['까닭'] for r_ in _out275}
+WP275={frozenset(r_) for r_ in m.execute('select node_a,node_b from walk_pair')}
+_hpv=OVR('provenance/hub_pairs.json')
+_hrow={frozenset((x_['node'],x_['with'])):x_.get('why') for f_ in('hub_official.json','hub_join.json') for x_ in OVR(f_)}
+_hrow.update({frozenset(p_):_hpv.get('|'.join(p_)) for p_ in OVR('hub_pairs.json')})
+rows=[]
+for f_,v_ in HP.items():
+    a_,b_=sorted(f_)
+    for h_,_,_,bs_ in v_:
+        k_=json.loads(bs_)[0]
+        if k_=='same_group' and GRP.get(a_) and GRP.get(a_)==GRP.get(b_) or k_ in('split','moved'):continue
+        if not (_hrow.get(f_) or '').strip():rows.append(('근거 행 없음',nn(a_),nn(b_),a_,b_,k_))
+for f_,w_ in HOUT.items():
+    a_,b_=sorted(f_)
+    if f_ in HP:rows.append(('뺀 쌍이 남음',nn(a_),nn(b_),a_,b_))
+    if f_ in _hrow or f_ in WP275:rows.append(('뺀 쌍이 표에 있음',nn(a_),nn(b_),a_,b_))
+    if not w_.strip():rows.append(('뺀 까닭 없음',nn(a_),nn(b_),a_,b_))
+    if a_ not in GRP or b_ not in GRP:rows.append(('없는 역',a_,b_))
+# 회사 자료가 아닌 근거 하나뿐인 행(위키백과, 정류장 이름, 검색 발췌)은 그렇다고 적혀 있어야 한다(conf 중간)
+_weak275=lambda w_:re.search('위키백과|wikipedia|이름 붙임|정류장 이름|검색 발췌|이름 원칙',w_) and not re.search(r'역 안내|공식 안내|https?://(?!ja\.wikipedia)',w_)
+rows+=[('낮은 근거인데 conf가 없음',nn(x_['node']),nn(x_['with']),x_['node'],x_['with']) for f_ in('hub_official.json','hub_join.json') for x_ in OVR(f_) if not x_.get('group') and (_weak275(x_['why']) and x_.get('conf')!='중간' or x_.get('conf','중간')!='중간')]
+rows+=[('판정이 없음',nn(r_['node_a']),nn(r_['node_b']),r_['판정']) for r_ in _out275 if r_['판정'] not in ('아님','모름','겹침')]
+rows+=[('도보환승이 환승이기도 함',nn(a_),nn(b_),a_,b_) for a_,b_ in map(sorted,WP275&set(HP))]
+# 도보환승의 걷는 시간은 지도 서비스에서 옮긴 값이다. 길이 직선거리보다 짧거나 빠르기가 분속 50~100 m 밖이면 잘못 옮긴 것이다
+rows+=[('걷는 시간·거리가 맞지 않음',nn(a_),nn(b_),a_,b_,mi_,m_) for a_,b_,mi_,m_ in m.execute('select node_a,node_b,minutes,m from walk_pair') if not mi_ or not m_ or not 50<=m_/mi_<=100 and abs(m_/80-mi_)>1 or a_ in pos and b_ in pos and m_<hav(pos[a_],pos[b_])*1000*.7]
+put('K275 환승 쌍에 근거 행이 없음, 또는 뺀 쌍이 남음',rows,30)
 HM=collections.defaultdict(set)
 for h_,x in m.execute('select hub_id,node_id from hub_member'):HM[h_].add(x)
 put('K06c hub 이름의 노드가 그 hub에 없음',[(h_,'n_'+h_[4:]) for h_ in HM if ('n_'+h_[4:]) in GRP and ('n_'+h_[4:]) not in HM[h_]],30)
@@ -1528,9 +1559,9 @@ for i in PUB:
     near=near_nodes(i,.5)
     if mt:
         for j in near:
-            if strip_old(bj(j)) in(mt.group(1),mt.group(1)+'駅') and NLINES[i]!=NLINES[j] and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and cowork(i,j):rows.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
+            if strip_old(bj(j)) in(mt.group(1),mt.group(1)+'駅') and NLINES[i]!=NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and cowork(i,j):rows.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
     for j in near:
-        if j<i and hav(pos[i],pos[j])<=.2 and NLINES[i]!=NLINES[j] and not NLINES[i]&NLINES[j] and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and frozenset((i,j)) not in MOVED and cowork(i,j):rows2.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
+        if j<i and hav(pos[i],pos[j])<=.2 and NLINES[i]!=NLINES[j] and not NLINES[i]&NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and frozenset((i,j)) not in WP275 and frozenset((i,j)) not in MOVED and cowork(i,j):rows2.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
 put('K06d 「X駅前」 정류장이 500m 안 X역과 환승 쌍 없음',rows,30,lvl='warn')
 put('K06e 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음',sorted(rows2,key=lambda x:x[4]),40,lvl='warn')
 rows=[]
@@ -1561,11 +1592,7 @@ for gid,v in GR.items():
             if d>.6:rows.append((gid,nn(a),a,nn(b),b,round(d*1000)))
 put('K07b group 안 먼 쌍, 추정 좌표 포함(600m 초과, 확인 목록)',sorted(set(rows),key=lambda x:-x[5]),30,lvl='warn')
 put('I126 쓰이지 않는 예외 행(invariant_exceptions group_far)',[sorted(f_) for f_ in GFAR_OK-_gfar_used])
-rows=[]
-for f,v in HP.items():
-    a,b=sorted(f)
-    if any('"doc"' in (x[3] or '') for x in v) and a in pos and b in pos and hav(pos[a],pos[b])>.5:rows.append((v[0][0],nn(a),nn(b),round(hav(pos[a],pos[b])*1000)))
-put('K07c 역 문서 근거 환승 쌍이 500m 넘음(U01 확인 목록)',sorted(rows,key=lambda x:-x[3]),30,lvl='warn')
+# K07c(역 문서 근거 쌍의 거리)는 그 근거를 없애며 뺌(2026-12-23). 먼 쌍은 K205가 본다
 rows=[];rows2=[]
 for i in PUB:
     for j in near_nodes(i,.1):
@@ -1966,8 +1993,6 @@ for a in AS:
          and frozenset((y['node_id'],a['after_id'])) not in MOVED and frozenset((y['node_id'],a['before_id'])) not in MOVED]
     if mid:rows.append((a['id'],a['route_id'],nn(a['after_id']),nn(a['before_id']),a['km'],len(mid),nn(mid[0]['node_id'])))
 put('K24d 열람 전용 역 after·before가 이웃 역이 아님(그 시기 사이에 선 역이 있음)',rows,30)
-# 열람 전용의 모르는 날짜는 null이 규칙이다(DESIGN §4.5 「모르는 날짜와 km는 null, 화면에 ~?」). 채울 거리로만 센다
-put('K24e 열람 전용 노선 폐지일 없음',[(r[0],AN.get(r[0])) for r in m.execute('select id from archive_line where valid_to is null')],30,lvl='warn')
 put('K24f 열람 전용 역 이름이 화물·신호장',[(a['id'],AN.get(a['id'])) for a in AS if re.search(r'貨物|信号|操車|分岐|専用',AN.get(a['id']) or '')],30,lvl='warn')
 # ---- 이전 (K25)
 rows=[];rows2=[]
@@ -2102,31 +2127,13 @@ _DAY1=datetime.timedelta(days=1)
 def _d(s):
     try:return datetime.date.fromisoformat(s)
     except Exception:return None
-def _ivs_union(iv):
-    out=[]
-    for a,b in sorted(iv):
-        if a>=b:continue
-        if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
-        else:out.append((a,b))
-    return out
-def _ivs_minus(A,B):
-    """A 기간들에서 B(합집합)를 뺀 토막들"""
-    out=[]
-    for a,b in A:
-        cur=a
-        for c,d in B:
-            if d<=cur or c>=b:continue
-            if c>cur:out.append((cur,c))
-            cur=max(cur,d)
-        if cur<b:out.append((cur,b))
-    return out
 def _open_iv(e,line=None):
     """칸 e가 영업(open)한 기간들(가능한 쪽: 시작 lo, 끝 hi). line이면 그 노선 소속 기간과 겹친 것만"""
     iv=[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for r in LR.get(e,[]) if r['status']=='open']
     if line:
-        mem=_ivs_union([((a['valid_from_lo'] or '0000-01-01'),(a['valid_to_hi'] or '9999-12-31') if a['valid_to']!=ON else '9999-12-31') for a in attr.get(e,[]) if a['line_id']==line])
+        mem=ivs_union([((a['valid_from_lo'] or '0000-01-01'),(a['valid_to_hi'] or '9999-12-31') if a['valid_to']!=ON else '9999-12-31') for a in attr.get(e,[]) if a['line_id']==line])
         iv=[(max(a,c),min(b,d)) for a,b in iv for c,d in mem if max(a,c)<min(b,d)]
-    return _ivs_union(iv)
+    return ivs_union(iv)
 def _sure(p):
     """정차·연결 기간의 확실한 부분 [시작 hi, 끝 lo)"""
     return (p[1] or '0000-01-01',p[2] or '9999-12-31') if p else None
@@ -2136,7 +2143,7 @@ def _route_open_at(rid,x):
     # 같은 두 노드 사이에 시기가 다른 칸이 여럿일 수 있다(松戸線 前原–新津田沼（旧） 1947–1953·1961–1968). RPAIR는 쌍마다 칸 하나라 계통 칸 전부를 본다
     es=[e for e in redge.get(rid,()) if e in E and x in E[e]]
     if not es or not all(LR.get(e) for e in es):return None
-    return _ivs_union([iv for e in es for iv in _open_iv(e,routes[rid]['line_id'])])
+    return ivs_union([iv for e in es for iv in _open_iv(e,routes[rid]['line_id'])])
 # K54 닿을 수 없는 정차: 정차 기간 토막(1950 뒤 확실한 부분) 내내 그 역에 닿는 그 계통 칸이 하나도 영업하지 않음 (3회차 chugoku_shikoku_2-023, 三江線 野井).
 # 노선 휴지 동안 휴지 구간 역은 정차로 둔다(DB 관례: 휴지는 칸 상태). 그래서 휴지와 겹친 일부 날이 아니라 토막 전체가 닿을 수 없는 정차만 결함이다
 rows=[]
@@ -2149,7 +2156,7 @@ for rid,s in rstop.items():
             a,b=_sure(p)
             a=max(a,BASE);b=min(b,TODAY)
             if a>=b:continue
-            un=_ivs_minus([(a,b)],op)
+            un=ivs_minus([(a,b)],op)
             if un==[(a,b)]:rows.append((rid,nn(x),x,a,b))
 put('K54 닿을 수 없는 정차(정차 토막 내내 그 역에 닿는 계통 칸이 모두 휴지·폐지)',sorted(set(rows)),40)
 # K55 근거 표 없이 다른 노드로 잇는 이어짐·분기 (3회차 chugoku_shikoku_2-024 立久恵線 出雲市)
@@ -2163,6 +2170,67 @@ for k in LINKS:
     a=routes[k['route_id']]['line_id']
     if G_(k['other_node'])!=G_(k['node']) and (a,k['other_line_id']) not in THP and (a,k['other_line_id']) not in TSP:rows.append((k['route_id'],nn(k['node']),ln(k['other_line_id']),nn(k['other_node']),k['valid_from'],k['valid_to']))
 put('K55 근거 표 없이 다른 노드로 잇는 이어짐·분기',rows,30)
+# K55b 역 묶음이 같아도 노드가 다르면(사업자마다 나뉜 역) 다른 노드다. 이음의 기간을 근거 표(THROUGH), 끝 이어짐 방면 자료(extend.json), 노면전차 계통표의 기간이
+# 다 덮어야 한다(鹿島サッカースタジアム 鹿島線–鹿島臨港線·大洗鹿島線 1978–1994는 extend.json). 정류장마다 노선이 여럿인 방면 역은 그 역에 서는 모든 노선으로 읽는다
+_lo55=lambda v:(lohi(v)[0] or '0000') if v else '0000'
+_hi55=lambda v:'9999' if v in (None,ON) else (lohi(v)[1] or v)
+_EV55=collections.defaultdict(list)
+for x in _TH+TSROWS:
+    a_,b_=(x['a'],x['b']) if 'a' in x else (x['x'],x['y'])
+    for k_ in ((a_,b_),(b_,a_)):_EV55[k_].append((_lo55(x.get('from')),_hi55(x.get('to'))))
+_L55=collections.defaultdict(set)
+for rid_,v_ in rstop.items():
+    for x_ in v_:_L55[x_['node_id']].add(routes[rid_]['line_id'])
+for rid_,v_ in OVR('extend.json').items():
+    if rid_ not in routes:continue
+    for g_ in (v_ if isinstance(v_,list) else [v_]):
+        for y_ in g_.get('start',[])+g_.get('end',[]):
+            for b_ in _L55.get(y_,()):
+                for k_ in ((routes[rid_]['line_id'],b_),(b_,routes[rid_]['line_id'])):_EV55[k_].append((_lo55(g_.get('from')),_hi55(g_.get('to'))))
+rows=[]
+for k in LINKS:
+    if k['kind'] not in('continue','branch') or not k['other_node'] or k['route_id'] not in routes or k['other_node']==k['node'] or G_(k['other_node'])!=G_(k['node']):continue
+    a=routes[k['route_id']]['line_id'];f_,t_=max(_lo55(k['valid_from']),BASE),(lohi(k['valid_to'])[0] or '9999') if k['valid_to'] not in (None,ON) else '9999'
+    if f_<t_ and ivs_minus([(f_,t_)],ivs_union(_EV55.get((a,k['other_line_id']),[]))):rows.append((k['route_id'],nn(k['node']),ln(k['other_line_id']),k['other_node'],k['valid_from'],k['valid_to']))
+put('K55b 같은 역 묶음의 다른 노드로 잇는 이어짐·분기에 그 기간의 근거(THROUGH·extend·노면전차 계통표) 없음',rows,30)
+# K271 노면전차 운행 계통표 행이 말한 방면(x_toward·y_toward)과 선로 연결이 맞는가. 행마다 두 방향이 모두 있어야 하고(가는 쪽만 있으면 돌아오는 열차가 엉뚱한 데로 감),
+# 그 행으로 만든 연결이 행이 말하지 않은 갈래에 걸리면 안 된다(札幌 西4丁目 2系統: 西15丁目 쪽만인데 一条橋 갈래에도 걸려 스위치백으로 보이던 것).
+# 두 노선이 그 역에 함께 서지 않으면(都電 本所吾妻橋: 吾妻橋線은 앞 역 吾妻橋一丁目에서 만남) 그 쌍이 실제로 만나는 역의 연결로 본다
+_RSN=collections.defaultdict(list)
+for r_,q_,n_ in m.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_RSN[r_].append((q_,n_))
+def _way271(r,at,to):
+    """계통 r에서 역 at을 떠나 역 to로 가는 쪽. up은 순번이 작은 쪽, 둘 다 없으면 빈 묶음"""
+    i_=[q for q,n in _RSN[r] if G_(n)==G_(at)]
+    return {'up' if b<a else 'down' for a in i_ for b in (q for q,n in _RSN[r] if n==to) if a!=b}
+_LK271=collections.defaultdict(list)
+for k in LINKS:
+    if k['kind'] in('continue','branch') and k['route_id'] in routes:_LK271[(routes[k['route_id']]['line_id'],k['other_line_id'])].append(k)
+def _fit271(k,at,oat,w,t):
+    """연결 k가 「제 노선의 w 쪽에서 와서 at을 지나 상대 노선의 t 쪽으로」인가"""
+    a,b=routes[k['route_id']]['line_id'],k['other_line_id'];on_=lambda l,x:[q for q in LROUTES.get(l,[]) if _way271(q,*x)]
+    own=_way271(k['route_id'],at,w)
+    if own:
+        if k['kind']=='branch' and k['side'] and k['side'] not in {'down' if x=='up' else 'up' for x in own}:return False
+    elif on_(a,(at,w)):return False
+    rs=[k['other_route_id']] if k['other_route_id'] else LROUTES.get(b,[])
+    go=[q for q in rs if _way271(q,oat,t)]
+    return any(_way271(q,oat,t)&_way271(q,oat,k['next_stop_node']) for q in go) if go else not on_(b,(oat,t))
+_W271=collections.defaultdict(set)
+for x in TSROWS:
+    y_=x.get('y_at') or x['at']
+    _W271[(x['x'],x['y'],x['at'],y_)].add((x['x_toward'],x['y_toward'],x['system']));_W271[(x['y'],x['x'],y_,x['at'])].add((x['y_toward'],x['x_toward'],x['system']))
+rows=[]
+for (a,b,at,oat),ps in _W271.items():
+    stand=lambda l,n:any(G_(z)==G_(n) for q in LROUTES.get(l,[]) for _,z in _RSN[q])
+    if not(stand(a,at) and stand(b,oat)):
+        if not _LK271[(a,b)]:rows.append(('연결 없음',nn(at),ln(a),ln(b),sorted(str(z) for *_,z in ps)))
+        continue
+    ks=[k for k in _LK271[(a,b)] if G_(k['node'])==G_(at)]
+    for w,t,z in sorted(ps,key=str):
+        if not any(_fit271(k,at,oat,w,t) for k in ks):rows.append(('방향 없음',nn(at),ln(a)+' '+nn(w),ln(b)+' '+nn(t),z))
+    for k in ks:
+        if not any(_fit271(k,at,oat,w,t) for w,t,_ in ps):rows.append(('행에 없는 갈래',nn(at),k['route_id'],ln(b)+' '+nn(k['next_stop_node']),k['valid_from'],k['valid_to']))
+put('K271 노면전차 운행 계통표 행의 방면과 선로 연결이 어긋남(방향 없음·행에 없는 갈래)',sorted(rows,key=str),40)
 # K56 연결 기간이 양쪽 계통의 그 역 영업 기간 밖 (3회차 kanto_2-019: 정차 공백·휴지 동안 남은 환승·이어짐)
 def _node_live(line,nodes_):
     """노선 line이 nodes_ 가운데 어느 역에서든 정차하고 그 역에 닿는 칸이 영업한 기간(합집합)"""
@@ -2178,9 +2246,9 @@ def _node_live(line,nodes_):
             if SELIV.get((q,x)):sp=(sp or [])+SELIV[q,x]
             if not sp:continue
             op=_route_open_at(q,x)
-            st=_ivs_union([((p[0] or '0000-01-01'),(p[3] or '9999-12-31')) for p in sp if p])
+            st=ivs_union([((p[0] or '0000-01-01'),(p[3] or '9999-12-31')) for p in sp if p])
             iv+=st if op is None else [(max(a,c),min(b,d)) for a,b in st for c,d in op if max(a,c)<min(b,d)]
-    return _ivs_union(iv)
+    return ivs_union(iv)
 _EP_ROW={}
 for rid_,v_ in rstop.items():
     for z_ in v_:
@@ -2198,7 +2266,7 @@ for k in LINKS:
     own=_node_live(routes[k['route_id']]['line_id'],[k['node']])
     on_=k['other_node'] or k['node'];kk=(k['other_line_id'],G_(on_))
     if kk not in _nlc:_nlc[kk]=_node_live(k['other_line_id'],sorted(GMEM[G_(on_)]|{on_}))
-    un=[(c,d) for c,d in _ivs_minus([(a,b)],[(max(x[0],y[0]),min(x[1],y[1])) for x in own for y in _nlc[kk] if max(x[0],y[0])<min(x[1],y[1])]) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
+    un=[(c,d) for c,d in ivs_minus([(a,b)],[(max(x[0],y[0]),min(x[1],y[1])) for x in own for y in _nlc[kk] if max(x[0],y[0])<min(x[1],y[1])]) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
     if un:rows.append((k['route_id'],nn(k['node']),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],un[0]))
 put('K56 연결 기간이 양쪽 계통의 그 역 영업 기간(정차·칸 영업) 밖',rows,30)
 def _rep(k):
@@ -2255,20 +2323,19 @@ for k in LINKS:
 put('K57 이어짐 다음 역이 상대 계통 접속 노드의 바로 옆 정차역이 아님(확인 목록)',rows,30,lvl='warn')
 # K58 이어짐·분기의 두 선로가 그 방면 칸에서 궤간·방식이 다름(칸 단위, 3회차 tohoku_2-005 大曲·新庄·越後湯沢)
 rows=[]
-if GAUGE:
-    for k in LINKS:
-        if k['kind'] not in('continue','branch') or not k['next_stop_node'] or not k['node'] or k['route_id'] not in routes:continue
-        p=_sure(ivl(k['valid_from'],k['valid_to']))
-        if not p or p[0]>=p[1]:continue
-        lo_,hi_=max(p[0],BASE),p[1]
-        if lo_>=hi_:continue
-        A=routes[k['route_id']]['line_id'];x=k['node']
-        # 같은 노선 계통끼리의 이음(본 계통 ↔ 옛 선형 계통)은 앱이 한 줄로 이어 그린다(§8.3). 궤간 행이 본선 계통 순서로만 적혀 옛 선형 칸은 노선 전체 행으로 읽힌다
-        if k['other_line_id']==A:continue
-        nb=[(b_ if a_==x else a_) for f,e in RPAIR.get(k['route_id'],{}).items() if x in f for a_,b_ in [E[e]]]
-        ga=set().union(*[gauge_on(A,lo_,hi_,y) for y in nb]) if nb else gauge_on(A,lo_,hi_,x)
-        gb=gauge_on(k['other_line_id'],lo_,hi_,k['next_stop_node'])
-        if ga and gb and not gfit(ga,gb):rows.append((k['route_id'],nn(x),k['kind'],ln(k['other_line_id']),nn(k['next_stop_node']),k['valid_from'],k['valid_to'],sorted(ga,key=str),sorted(gb,key=str)))
+for k in LINKS:
+    if k['kind'] not in('continue','branch') or not k['next_stop_node'] or not k['node'] or k['route_id'] not in routes:continue
+    p=_sure(ivl(k['valid_from'],k['valid_to']))
+    if not p or p[0]>=p[1]:continue
+    lo_,hi_=max(p[0],BASE),p[1]
+    if lo_>=hi_:continue
+    A=routes[k['route_id']]['line_id'];x=k['node']
+    # 같은 노선 계통끼리의 이음(본 계통 ↔ 옛 선형 계통)은 앱이 한 줄로 이어 그린다(§8.3). 궤간 행이 본선 계통 순서로만 적혀 옛 선형 칸은 노선 전체 행으로 읽힌다
+    if k['other_line_id']==A:continue
+    nb=[(b_ if a_==x else a_) for f,e in RPAIR.get(k['route_id'],{}).items() if x in f for a_,b_ in [E[e]]]
+    ga=set().union(*[gauge_on(A,lo_,hi_,y) for y in nb]) if nb else gauge_on(A,lo_,hi_,x)
+    gb=gauge_on(k['other_line_id'],lo_,hi_,k['next_stop_node'])
+    if ga and gb and not gfit(ga,gb):rows.append((k['route_id'],nn(x),k['kind'],ln(k['other_line_id']),nn(k['next_stop_node']),k['valid_from'],k['valid_to'],sorted(ga,key=str),sorted(gb,key=str)))
 put('K58 이어짐·분기 방면 칸의 두 노선 궤간·방식이 다름',rows,30)
 # compile과 다른 점: 대표 날은 끝 전날이고 칸 영업(edge_life open)만 세며 꺾인 각을 보지 않는다. 그래서 되돌아가는 갈래가 남는 확인 목록이다
 # K61 끝 역이 노선 줄기 끝이 아님: 그날 상대 노선 칸이 끝 역에서 둘 넘게 영업 중(옛 경로·갈래 계통에서 잘림, 3회차 hokkaido_1-015 (1))
@@ -2325,11 +2392,11 @@ def _K63_OLD(rid,u,v):
         for a_,b_ in zip(ns[i:j],ns[i+1:j+1]):
             es2=[e2 for e2 in redge.get(q,()) if e2 in E and set(E[e2])=={a_,b_}]
             if not es2 or not all(LR.get(e2) for e2 in es2):iv=[];break
-            o2=_ivs_union([x for e2 in es2 for x in _open_iv(e2,r_['line_id'])]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in es2 for r in LR[e2] if r['status']=='suspended'])
+            o2=ivs_union([x for e2 in es2 for x in _open_iv(e2,r_['line_id'])]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in es2 for r in LR[e2] if r['status']=='suspended'])
             iv=[(max(a,c),min(b,d)) for a,b in iv for c,d in o2 if max(a,c)<min(b,d)]
             if not iv:break
         out+=iv
-    return _ivs_union(out)
+    return ivs_union(out)
 # K63 계통 연속성: 이웃 두 정차역이 함께 서는 날에 그 사이 계통 칸이 영업하지 않음(병주 칸도 없음, 3회차 kinki_2-019 西野田線)
 rows=[]
 for rid,s in rstop.items():
@@ -2338,17 +2405,17 @@ for rid,s in rstop.items():
         if e not in E:continue
         u,v=E[e]
         if not SPR.get((rid,u)) or not SPR.get((rid,v)):continue
-        both=_ivs_union([(max(_sure(p)[0],_sure(q)[0]),min(_sure(p)[1],_sure(q)[1])) for p in SPR[(rid,u)] for q in SPR[(rid,v)]])
+        both=ivs_union([(max(_sure(p)[0],_sure(q)[0]),min(_sure(p)[1],_sure(q)[1])) for p in SPR[(rid,u)] for q in SPR[(rid,v)]])
         both=[(max(a,BASE),min(b,TODAY)) for a,b in both if max(a,BASE)<min(b,TODAY)]
         if not both:continue
         par_=[e2 for e2 in EINC[u]&EINC[v]]
         # 운휴 기간은 뺀다: 운휴 중에는 정차 행이 이어지고 칸만 운휴인 것이 규칙이라(DESIGN §17) 어긋남이 아니다. 칸이 아예 없는 날만 남긴다 (9회차 B2-02: 1,593건 가운데 운휴 아닌 것만)
-        op=_ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in par_ for r in LR.get(e2,[]) if r['status']=='suspended']) if all(LR.get(e2) for e2 in par_) else None
+        op=ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in par_ for r in LR.get(e2,[]) if r['status']=='suspended']) if all(LR.get(e2) for e2 in par_) else None
         if op is None:continue
-        un=[(c,d) for c,d in _ivs_minus(both,op) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
+        un=[(c,d) for c,d in ivs_minus(both,op) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
         # 같은 노선의 옛 선형 계통이 그날 두 역을 이으면 연속이다(새 선로로 바뀐 구간, 사용자 결정 2026-12-06·9회차 결정 2-8 (가), 根室本線 落合–新得 옛 狩勝 선형).
         # 그 계통의 두 역 사이 칸이 칸마다 그날 영업(운휴 포함)이어야 한다. 다른 노선·다른 두 역 사이를 지나는 길은 보지 않는다
-        if un:un=_ivs_minus(un,_K63_OLD(rid,u,v))
+        if un:un=ivs_minus(un,_K63_OLD(rid,u,v))
         un=[(c,d) for c,d in un if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
         if un:rows.append((rid,nn(u),nn(v),e,un[0]))
 put('K63 이웃 두 정차역이 함께 서는 날에 그 사이 칸이 없음(운휴 제외, 병주 칸 없음, 확인 목록)',rows,60,lvl='warn')
@@ -2493,6 +2560,38 @@ put('K38a 같은 group 두 노드가 같은 계통에서 같은 날 함께 정�
 put('K38b 환승 아님(hub_not) 쌍이 같은 group',rows2,30)
 put('K38c 다른 이전 쌍의 옛 자리 둘이 함께 영업했는데 같은 group',rows3,30)
 put('K38d group 안에 함께 영업·이전·인계로 이어지지 않는 노드(함께 영업한 적 없는 후계 역)',rows4,30)
+# K252 환승 아님(hub_not) 쌍이 지도에서 한 역(station_platform의 같은 hub_id)으로 묶임. 두 역이 함께 서는 마지막 때까지 이어지는 환승 쌍(hub_pair)과 같은 역 묶음만으로
+# 닿으면 맞다(新宿 都営–丸ノ内線: JR·京王·小田急 新宿이 둘 다와 환승). 이미 끝난 환승이나 이름만으로 이어진 것은 오류다(阪急–阪神 春日野道: 1968년에 없어진 市電 정류장)
+def _hi252(v):return '9999-12-31' if v==ON else (lohi(v)[1] or '9999-12-31')
+_end252={}
+for n_,v_ in m.execute('select node_id,valid_to from route_stop where is_stop=1'):_end252[n_]=max(_end252.get(n_,''),_hi252(v_))
+_sh252=collections.defaultdict(set)
+for h_,n_ in m.execute('select hub_id,node_id from station_platform'):_sh252[n_].add(h_)
+_gm252=collections.defaultdict(list)
+for n_,g_ in m.execute('select id,group_id from node where group_id is not null'):_gm252[g_].append(n_)
+rows=[];_kept252=[]
+for x_,y_ in sorted(tuple(sorted(f_)) for f_ in HUBNOT):
+    if not _sh252[x_]&_sh252[y_] or x_ not in _end252 or y_ not in _end252:continue
+    t_=min(_end252[x_],_end252[y_]);adj_=collections.defaultdict(set)
+    for v_ in _gm252.values():
+        for b_ in v_[1:]:adj_[v_[0]].add(b_);adj_[b_].add(v_[0])
+    for f_,hs_ in HP.items():
+        if len(f_)==2 and any(_hi252(h_[2])>=t_ for h_ in hs_):
+            a_,b_=tuple(f_);adj_[a_].add(b_);adj_[b_].add(a_)
+    seen_={x_};todo_=[x_]
+    while todo_:
+        for b_ in adj_[todo_.pop()]:
+            if b_ not in seen_:seen_.add(b_);todo_.append(b_)
+    (_kept252 if y_ in seen_ else rows).append((nn(x_),x_,nn(y_),y_,sorted(_sh252[x_]&_sh252[y_])))
+print('K252 다른 환승으로 이어져 한 지도 역에 남은 환승 아님 쌍',len(_kept252),_kept252)
+put('K252 환승 아님(hub_not) 쌍이 지도에서 한 역으로 묶임',rows,30)
+# K253 고리 계통(service.closed)인데 처음과 끝이 같은 역인 판이 하나도 없음. closed는 고리로 도는 판이 있다는 뜻이지 폐지가 아니다. 판마다 고리인지는 앱이 두 끝으로 가린다(京都市電 4·11系統)
+_g253={i_:g_ for i_,g_ in m.execute('select id,group_id from node')}
+_pt253=collections.defaultdict(list)
+for s_,e_,q_,f_,t_ in m.execute('select service_id,edition,seq,from_node,to_node from service_part order by service_id,edition,seq'):_pt253[s_,e_].append((f_,t_))
+_ring253={s_ for (s_,_),p_ in _pt253.items() if p_[0][0]==p_[-1][1] or (_g253[p_[0][0]] is not None and _g253[p_[0][0]]==_g253[p_[-1][1]])}
+rows=[(s_,) for (s_,) in m.execute('select id from service where closed=1') if s_ not in _ring253]
+put('K253 고리 계통인데 고리로 도는 판이 없음',rows,30)
 # K39 이름 글자: 위키 목록 기호·위키 문법이 섞인 이름 (chubu_1-020). 정해진 표식((旧)·(old)·(臨)·（仮） 등 괄호)만 허용
 _SYM=re.compile(r'[*＊※:：\[\]{}|=<>]')
 rows=[]
@@ -2654,7 +2753,7 @@ put('K08c 같은 사업자·같은 옛 이름·100m 안 노드 둘이 다른 gro
 # ==== 9회차 L (연결·계통 생성기, K70–K79) ====
 # K70 근거 표 직통(THROUGH)의 at 노드가 그 기간 그 노선 계통의 정차역이 아님(鳥羽 志摩線 1929–1970은 n_toba_kintetsu_old, 9회차 L-9).
 # 기간은 범위 날짜를 lo/hi로 겹침 판정한다(住吉 [1913..1985]·石巻 [1990..2016] 같은 범위 시작)
-# 노드 나누기(node_split.json move_lines)로 그 노선 정차가 새 노드로 옮겨 간 곳은 새 노드로 본다(後免町 安芸線 → n_gomenmachi_aki_line. compile도 같은 대응으로 잇는다)
+# 노드 나누기(node_split.json move_lines)로 그 노선 정차가 새 노드로 옮겨 간 곳은 새 노드로 본다(後免町 安芸線 → n_gomenmachi_aki_line)
 _NSPL={(l_,x_['node']):x_['new_id'] for x_ in OVR('node_split.json') if isinstance(x_,dict) and x_.get('new_id') for l_ in x_.get('move_lines',[])}
 rows=[]
 for x in _TH:
@@ -2738,12 +2837,12 @@ for k in _XLK:
     if s_[0]>=s_[1]:continue
     a_=k['node'];o_=k['other_node'] or a_
     back=[b for b in _XIX.get((k['other_line_id'],k['_line']),[]) if G_(b['node']) in (G_(o_),G_(a_)) or G_(b['other_node'] or b['node'])==G_(a_)]
-    tr=_ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind'] in _XTR])
-    tf=_ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind']=='transfer'])
-    bad=[(c,d) for c,d in _ivs_minus([s_],tr) if any(c<y and x<d for x,y in tf) and _xdays(c,d)>=2]
+    tr=ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind'] in _XTR])
+    tf=ivs_union([(b['_p'][0],b['_p'][3]) for b in back if b['kind']=='transfer'])
+    bad=[(c,d) for c,d in ivs_minus([s_],tr) if any(c<y and x<d for x,y in tf) and _xdays(c,d)>=2]
     if bad:rows.append((k['route_id'],nn(a_),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],'상대 쪽 환승만',bad[0]))
     # K123 한쪽에만 연결: 상대 노선 쪽에 이 노선으로의 연결이 같은 때 하나도 없음 (표시용 버스 노선은 계통이 없어 뺀다)
-    miss=[(c,d) for c,d in _ivs_minus([s_],_ivs_union(tr+tf)) if _xdays(c,d)>=2]
+    miss=[(c,d) for c,d in ivs_minus([s_],ivs_union(tr+tf)) if _xdays(c,d)>=2]
     if miss and k['other_line_id'] not in BUSL and LROUTES.get(k['other_line_id']):rows2.append((k['route_id'],nn(a_),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],miss[0]))
 for k in _XLK:
     if k['kind']!='transfer' or k['at_edge'] or k['_line']==k['other_line_id'] or k['other_line_id'] in BUSL or not LROUTES.get(k['other_line_id']):continue
@@ -2751,12 +2850,12 @@ for k in _XLK:
     if s_[0]>=s_[1]:continue
     a_=k['node'];o_=k['other_node'] or a_
     back=[b for b in _XIX.get((k['other_line_id'],k['_line']),[]) if G_(b['node']) in (G_(o_),G_(a_)) or G_(b['other_node'] or b['node'])==G_(a_)]
-    miss=[(c,d) for c,d in _ivs_minus([s_],_ivs_union([(b['_p'][0],b['_p'][3]) for b in back])) if _xdays(c,d)>=2]
+    miss=[(c,d) for c,d in ivs_minus([s_],ivs_union([(b['_p'][0],b['_p'][3]) for b in back])) if _xdays(c,d)>=2]
     if miss:rows2.append((k['route_id'],nn(a_),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to'],miss[0]))
 put('K122 연결 비대칭: 이쪽은 이어짐·분기인데 상대 노선 쪽은 같은 때 환승만(확인 목록)',rows,30)
 put('K123 한쪽에만 있는 연결: 상대 노선 쪽에 같은 때 이 노선으로의 연결이 없음(확인 목록)',rows2,30,lvl='warn')
 # K124 다른 노드끼리 이어짐·분기인데 other_node를 비우고 근거 표(THROUGH·노면전차 계통표)도 없음. 상대는 그때 이 노드가 아니라 같은 group의 다른 노드에 섬.
-# 다른 노드끼리의 이어짐은 여객 직통 근거가 있을 때만 인정한다(사용자 확인 2026-11-16 鳥羽, 화물만 직통이면 환승). K55는 other_node가 있는 행만 본다
+# 다른 노드끼리의 이어짐은 여객 직통 근거가 있을 때만 인정한다(사용자 확인 2026-11-16 鳥羽, 화물만 직통이면 환승). K55는 역 묶음이 다른 노드만 본다
 rows=[]
 for k in _XLK:
     if k['kind'] not in _XTR or k['other_node'] or k['at_edge']:continue
@@ -2766,7 +2865,7 @@ for k in _XLK:
     if not mates or (k['_line'],ol_) in THP or (k['_line'],ol_) in TSP:continue
     rows.append((k['route_id'],nn(x_),k['kind'],ln(ol_),nn(mates[0]),mates[0],k['valid_from'],k['valid_to']))
 put('K124 다른 노드끼리 이어짐·분기인데 근거 표 없음(other_node 비움, 여객 직통 근거 확인 목록)',rows,40)
-# K121·K122·K124·K125는 9회차 L 생성기 고침(연결 근거 대칭·다른 노드 이어짐 여객 근거·궤간 방면 대체 등)으로 0이 되어 오류(err)로 올림. 제목은 회귀 사례가 쓰므로 그대로 둠
+# K121·K122·K124·K125는 9회차 L 생성기 고침(연결 근거 대칭·다른 노드 이어짐 여객 근거·궤간 방면 대체 등)으로 0이 되어 오류(err)로 올림. 제목의 「확인 목록」은 경고이던 때의 말이다
 # K125 같은 역 줄·같은 상대 노선의 분기 방향(side)이 기간마다 다르고 한쪽은 비어 있음(비면 아래로 그려 위·아래 두 줄이 됨). 선로가 바뀐 근거가 없으면 같은 방향이어야 한다
 rows=[]
 for (rid_,sq_,ol_),ks_ in _XROW.items():
@@ -2958,7 +3057,7 @@ _k174=collections.defaultdict(list)
 for k in LINKS:
     if k['kind']!='branch' or not k.get('node') or not k['next_stop_node'] or k['at_edge'] or k['route_id'] not in routes:continue
     _k174[(G_(k['node']),routes[k['route_id']]['line_id'],k['other_line_id'])].append(k)
-rows=[]
+rows=[];_bad174=[];_ok174=collections.defaultdict(list)
 for (g_,la_,lb_),ks_ in _k174.items():
     # 같은 노선 다른 계통끼리(갈래 계통)는 짝이 아니라 본다
     if la_==lb_:continue
@@ -2972,7 +3071,11 @@ for (g_,la_,lb_),ks_ in _k174.items():
             if not pos_na or not pos_nb:continue
             sa_=ka_['side'] or 'down';sb_=kb_['side'] or 'down'
             want_sb='down' if pos_na=='up' else 'up';want_nb='down' if sa_=='up' else 'up'
-            if sb_!=want_sb or pos_nb!=want_nb:rows.append((ka_['route_id'],nn(ka_['node']),ln(lb_),sa_,nn(ka_['next_stop_node']),kb_['route_id'],sb_,nn(kb_['next_stop_node']),max(pa_[0],pb_[0])))
+            ov_=(max(pa_[1],pb_[1]),min(pa_[2],pb_[2]))
+            if sb_!=want_sb or pos_nb!=want_nb:_bad174.append((id(ka_),id(kb_),ov_,(ka_['route_id'],nn(ka_['node']),ln(lb_),sa_,nn(ka_['next_stop_node']),kb_['route_id'],sb_,nn(kb_['next_stop_node']),max(pa_[0],pb_[0]))))
+            # 한쪽이 와이인 곳은 계통마다 짝이 다르다(沢上町 31系統 高辻 쪽·52系統 八熊通 쪽). 그 기간 내내 맞는 짝이 따로 있는 두 행끼리는 엇갈려 견주지 않는다
+            else:_ok174[id(ka_)].append(ov_);_ok174[id(kb_)].append(ov_)
+rows=[r_ for a_,b_,o_,r_ in _bad174 if not (covers(_ok174[a_],*o_) and covers(_ok174[b_],*o_))]
 put('K174 분기 짝 행의 사분면이 서로 어긋남(A의 곧장 들어가는 쪽·B의 다음 역과 B의 곧장 들어가는 쪽·A의 다음 역)',sorted(set(rows)),40,lvl='warn')
 # K175 다른 노드끼리 잇는 근거 표 직통(THROUGH)의 기간·근거 글 확인 목록 (4회차 chubu_1-011 高蔵寺 「(R4, 중간)」뿐, kanto_2-016·kanto_3-008 筑波線 土浦·岩瀬 전 기간, tohoku_1-011·tohoku_2-005 福島 阿武隈急行 「かつて…廃止」)
 # (가) 기간이 비었는데(전 기간) 근거 글에 해가 있음 (다) 끝이 비었는데(지금까지) 근거 글에 끝난 직통 서술(かつて·廃止·取り止め·終了·まで)
@@ -2988,9 +3091,8 @@ put('K175 다른 노드 THROUGH 기간·근거 글 확인 목록(꼬리표뿐·�
 # (다) 앞 역–뒤 역 사이에 이 계통 정차가 셋 넘게 낌
 _k176src=collections.defaultdict(set)
 _AN176={i:x for i,x in n.execute("select entity_id,text from name where entity_type='archive' and lang='ja' and line_id is null and valid_from is null and valid_to is null")}
-_acols={r_[1] for r_ in m.execute('pragma table_info(archive_stop)')}
 for r_ in m.execute('select * from archive_stop'):
-    r_=dict(r_);_k176src[(_AN176.get(r_['id']),r_.get('source') if 'source' in _acols else None)].add(r_['line_id'])
+    r_=dict(r_);_k176src[(_AN176.get(r_['id']),r_['source'])].add(r_['line_id'])
 rows=[('여러 노선',k_[0],sorted(ln(l_) for l_ in v_)) for k_,v_ in _k176src.items() if k_[0] and len(v_)>1]
 for i_,rt_,a_,b_ in m.execute('select id,route_id,after_id,before_id from archive_stop where route_id is not null'):
     st_=[z_['node_id'] for z_ in allstop.get(rt_,[]) if z_['is_stop']]
@@ -3261,7 +3363,7 @@ put('K206a 계통 위 열람 전용 역 순번(seq) 없음·한 계통 안 겹�
 # km가 1순위라 km와 노선도가 다르면 노선도 어긋남으로 남는다(사람이 볼 후보)
 _WP206=os.path.join(ROOT,'data','candidates','wiki_rows.json')
 _WR206=json.load(open(_WP206,encoding='utf-8')) if os.path.exists(_WP206) else {}
-if not os.path.exists(_WP206):NODATA.append(('data/candidates/wiki_rows.json','K206의 노선도 순서 갈래(km 순서만 봄)'))
+if not os.path.exists(_WP206):NODATA.append(('data/candidates/wiki_rows.json','K206의 노선도 순서 갈래(km 순서만 봄)'));NOTRUN.add('K206b')
 def _wrow206(a_):
     W_=_WR206.get(a_['line_id'])
     if not W_:return None
@@ -3288,7 +3390,7 @@ for k_,L_ in sorted(_G206.items(),key=lambda x:tuple(y or '' for y in x[0])):
         V_=[(w_[1],x_) for w_,x_ in W_ if w_[0]==ln_]
         if [x_ for _,x_ in V_]!=[x_ for _,x_ in sorted(V_)]:rows.append(('노선도 순과 어긋남',k_[0],k_[1],k_[2],nm_,[x_ for _,x_ in sorted(V_)]))
 put('K206b 같은 자리 열람 전용 역 순번 순서가 km 순·위키 노선도 행 순서와 어긋남(확인 목록)',rows,40,lvl='warn')
-# K209 같은 이름 다른 정류장 의심 (6회차 2026-11-28, docs/research/audit6-same-name-stop-split-design.md): 한 노드에 선 노선 가운데 노면 노선(line.type tram)의
+# K209 같은 이름 다른 정류장 의심 (6회차 2026-11-28, DESIGN §2.8 「같은 이름의 다른 시설」): 한 노드에 선 노선 가운데 노면 노선(line.type tram)의
 # 선형이 노드 좌표에서 150 m 넘게 떨어지고, 그 역에서 다른 노선과 track_link가 없는 것. 다른 자리의 다른 정류장이 한 노드로 묶였을 수 있다.
 # 근거로 노드를 나누거나(node_split) 한 정류장 확인 행(data/overrides/same_stop_confirmed.json)으로 닫는다. 철도·지하철 대형역은 사업자가 한 역으로 다뤄 대상에서 뺀다
 _SSC=OVR('same_stop_confirmed.json')['rows']
@@ -3397,11 +3499,11 @@ for db_,nm_ in ((m,'master'),(n,'names')):
             a_,b_=r_['valid_from'],r_['valid_to'];p_=ivl(a_,b_)
             if p_ is None or (a_ or '').startswith('XXXX') or a_=='[..]' or b_=='[..]':rows.append((nm_,t_,'읽을 수 없음',a_,b_)+k_);continue
             if (a_ and a_==b_) or (a_ and b_ and b_!=ON and p_[0]>=p_[3]):rows.append((nm_,t_,'시작≥끝',a_,b_)+k_)
-            # 이름 DB의 기간 없는 기본 행은 4열이 같은 대상의 다른 행에서 정해진다(설계 §2.2). 그 행은 K228이 본다
+            # 이름 DB의 기간 없는 기본 행은 4열이 같은 대상의 다른 행에서 정해진다(DESIGN §14). 그 행은 K228이 본다
             if tb_.base and a_ is None and b_ is None:continue
             if p_!=(r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi']):rows.append((nm_,t_,'4열 어긋남',a_,b_,r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi'])+k_)
 put('K222 기간 형식·순서(모든 기간 표: 읽을 수 없음·시작≥끝·원문과 lo/hi 어긋남)',rows,30)
-# K228 이름 DB의 「그날 이름」이 하나로 정해지는가 (10회차 A05, 설계 §2.2). 같은 대상(개체·언어·노선 한정, 계통 한정 표는 계통까지)의 행을 4열로 견준다.
+# K228 이름 DB의 「그날 이름」이 하나로 정해지는가 (10회차 A05, DESIGN §14). 같은 대상(개체·언어·노선 한정, 계통 한정 표는 계통까지)의 행을 4열로 견준다.
 # 기간 없는 기본 행(지금 이름)의 시작은 그 대상에서 가장 늦게 끝난 기간 행의 끝이어야 한다(컴파일 t()가 채운 값을 여기서 다시 계산).
 # 두 행이 확실히 겹치면(한쪽의 가장 늦은 시작 < 다른 쪽의 가장 이른 끝이 서로 성립) 그날 이름이 둘이라 오류다.
 # 겹칠 수 있는 쌍 가운데 경계 날짜 범위를 함께 쓰는 잇닿은 행(앞 행의 끝 = 뒤 행의 시작)은 정상이고, 그 밖(범위 날짜가 이어진 사슬의 한 칸 건너, 끝 범위와 시작 날짜가 다른 꼴)은 확인 목록이다
@@ -3425,13 +3527,14 @@ put('K228b 이름 기간이 겹칠 수 있음(경계 범위를 함께 쓰는 잇
 # K223 참조 무결성을 모든 표에서 본다 (9회차 R4A-15·B2-09). 앞의 「참조:」 35항목은 옛 표만 본다. 열 이름 규칙으로 가리키는 대상을 정한다:
 # node_id·…_node·node_a/b·병주 끝 역 → node, line_id·…line_id·line_a/b·seed_line → line, route_id·other_route_id·route_only → route, edge_id·successor_edge_id → edge,
 # operator_id·service_id, archive_line_id → archive_line, archive_id → archive_stop, hub_id → hub(station_platform은 station_hub). 이름 DB의 entity_id는 entity_type으로
-_ID223={t_:{r_[0] for r_ in m.execute(f'select id from {t_}')} for t_ in ('node','edge','line','operator','route','service','hub','archive_stop','archive_line','station_hub')}
+_ID223={t_:{r_[0] for r_ in m.execute(f'select id from {t_}')} for t_ in ('node','edge','line','operator','route','service','hub','archive_stop','archive_line','station_hub','station_group','alias_section')}
 def _kind223(t_,c_):
     if c_ in ('node_id','node_a','node_b','in_next_stop','in_terminal','out_next_stop','out_terminal') or c_.endswith('_node'):return 'node'
     if c_ in ('line_id','other_line_id','member_line_id','line_a','line_b','seed_line'):return 'line'
     if c_ in ('route_id','other_route_id','route_only'):return 'route'
     if c_ in ('edge_id','successor_edge_id'):return 'edge'
     if c_ in ('operator_id','service_id'):return c_[:-3]
+    if c_=='group_id':return 'station_group'
     if c_=='archive_line_id':return 'archive_line'
     if c_=='archive_id':return 'archive_stop'
     if c_=='hub_id':return 'station_hub' if t_=='station_platform' else 'hub'
@@ -3533,7 +3636,7 @@ put('K227 일본어 이름에는 없는 가운뎃점이 한국어 노선 이름�
 _ss219=collections.defaultdict(list)
 for r_ in m.execute('select route_id,seq,node_id,valid_from_hi,valid_to_lo,style from route_stop_select'):_ss219[r_[0],r_[1],r_[2]].append(tuple(r_)[3:])   # 확실히 겹칠 때만: 범위 날짜가 맞닿은 두 행은 겹침이 아니다
 put('K219d route_stop_select 한 행 자리에 기간이 겹치는 서로 다른 표시(확인 목록)',[(k_[0],k_[2],a_,b_) for k_,L_ in sorted(_ss219.items()) for i_,a_ in enumerate(L_) for b_ in L_[i_+1:] if a_[0]<b_[1] and b_[0]<a_[1] and a_[2]!=b_[2]],20,lvl='warn')
-# K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음 (DB-13). 적용 여부는 컴파일이 파일마다 본다(…_unused·…_unknown). 여기서는 값이 통째로 ID 꼴인 글자만 본다
+# K220 보정 파일이 가리키는 ID(보정 폴더 바로 아래 JSON의 n_·l_·r_·o_·s_)가 원본에도 DB에도 없음. 동결 전에 개명한 옛 ID도 잡는다 (DB-13). 적용 여부는 컴파일이 파일마다 본다(…_unused·…_unknown). 여기서는 값이 통째로 ID 꼴인 글자만 본다
 import glob as _glob
 from lib import load as _load220
 _ok220=set()
@@ -3561,7 +3664,7 @@ for p_ in sorted(_glob.glob(os.path.join(_OVD,'*.json'))):
     if f_ in ('removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
     o_=set();_walk220(json.load(open(p_,encoding='utf-8')),o_)
     rows+=[(f_,i_) for i_ in sorted(o_-_ok220)]
-put('K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음',rows,40)
+put('K220 보정 파일이 가리키는 ID가 원본에도 DB에도 없음',rows,40)
 # K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음 (DB-07). K170은 출처가 ja_as_is인 행만 봐서 손으로 적은 행(node_fix의 黒田分岐 「黒田 분기점」)과
 # 그 노드 이름으로 만든 계통 이름(「宮古 분기점~黒田 분기점」)을 지나쳤다. 계통 이름은 「～」로 나눈 토막마다, 같은 일본어 이름의 노드에 읽기가 있는데 그 토막에 한자·가나가 남았는지 본다
 _cjk213=re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
@@ -3641,6 +3744,21 @@ for t_,i_,j_,k_,e_ in n.execute("""select e.entity_type,e.entity_id,j.text,j.kan
     rows+=[(i_,j_,x_) for x_ in sorted(_enr230.PREFIX_MISS) if tuple(x_.split('|')) not in _known230]
 put('K230 방위·新 머리 판정 표(en_prefix_split.json)에 없어 붙여 둔 규칙 영어 이름(뒤가 지명인지 가려 표에 행을 더할 것)',sorted(set(rows)),40,'warn')
 put('K231 방위·新 머리 판정 표(en_prefix_split.json)에서 어느 규칙 영어 이름도 쓰지 않는 행(지울 것)',[(k_,) for k_ in sorted(_T230) if k_ not in _use230],40)
+# K256 영어 노선 이름에 든 역 이름(하이픈 낱말)의 대문자·소문자가 그 노선을 가진 회사의 공식 역 이름과 다름 (DESIGN §9.1: 東急·相鉄 Shin-yokohama, JR東海 Shin-Yokohama)
+_HY256=re.compile(r"[A-Za-zĀ-ſ']+(?:-[A-Za-zĀ-ſ']+)+")
+_op256=collections.defaultdict(set)
+for l_,o_ in m.execute("select distinct line_id,operator_id from edge_attr where valid_to='ongoing'"):_op256[l_].add(o_)
+_en256={i_:t_ for i_,t_ in n.execute("select entity_id,text from name where entity_type='node' and lang='en' and source='official' and valid_to is null and line_id is null")}
+_st256=collections.defaultdict(lambda:collections.defaultdict(set))
+for i_,l_ in m.execute("select distinct s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id where s.valid_to='ongoing'"):
+    for w_ in _HY256.findall(_en256.get(i_,'')):
+        for o_ in _op256[l_]:_st256[o_][w_.lower()].add(w_)
+rows=[]
+for i_,t_ in n.execute("select entity_id,text from name where entity_type='line' and lang='en'"):
+    for w_ in _HY256.findall(t_):
+        f_=set().union(*[_st256[o_].get(w_.lower(),set()) for o_ in _op256[i_]]) if _op256[i_] else set()
+        if f_ and w_ not in f_:rows.append((i_,t_,sorted(f_)))
+put('K256 영어 노선 이름에 든 역 이름의 대문자·소문자가 그 회사 공식 역 이름과 다름',sorted(rows),30)
 # K234 열람 전용 역(archive_stop)의 km이 놓인 자리 앞뒤 노선 행 km과 거꾸로 감 (10-2회차 D1: 湛井·村山·四日市市·諏訪前·一畑).
 # 앱은 after_id 행 뒤(없으면 before_id 행 앞)에 끼우므로, 그 자리의 앞 행 ≤ 끼운 역들(seq 순) ≤ 뒤 행이어야 한다. 1950 전에 끝난 행은 앱에 안 보여 건너뛴다
 _rs234=collections.defaultdict(list)
@@ -3800,6 +3918,186 @@ for r_ in m.execute('select route_id,node_id,kind,valid_from,valid_to from route
     for x_,y_ in g_:
         if y_>FLOOR and x_<y_:rows.append((r_[0],r_[1],r_[2],r_[3],r_[4],x_,y_))
 put('K242 정차 기간 안에 그 노드에 닿는 선로가 모두 없는 폐지 공백이 1950 뒤까지 남음(정차 기간을 폐지일·재개일로 나눌 것)',rows,30)
+# K251 노선 기호 (팩 line_mark·service_mark, DESIGN §2.7). 같은 대상·구간의 행끼리 기간이 겹치지 않음,
+# 행마다 근거 글, 꼴은 어휘 안, 노선 기호 꼴을 막은 운영사(badge_policy.json)의 노선과 그 노선을 지나는 계통 행에는 꼴이 없음.
+# 보정 행(line_mark.json 행, services.json 계통 행과 marks)의 값 있는 칸마다 근거(*_src)가 있음 (tools/colors.py, 컴파일도 같은 규칙으로 멈춘다). 색 칸은 없다: 노선 색은 K280
+import colors as _c251
+_rl251={r_[0]:r_[1] for r_ in m.execute('select id,line_id from route')}
+_sv251=collections.defaultdict(set)
+for r_ in m.execute('select service_id,route_id from service_part'):_sv251[r_[0]].add(_rl251.get(r_[1]))
+_op251=collections.defaultdict(list)
+for r_ in m.execute('select line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr where operator_id is not null'):_op251[r_[0]].append((r_[1],r_[2],r_[3]))
+_no251={x_['operator'] for x_ in OVR('badge_policy.json')['rows'] if x_.get('allow_shape') is False}
+rows=[];rows_p=[];rows_s=[];rows_b=[]
+for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')):
+    by_=collections.defaultdict(list)
+    for r_ in m.execute(f'select {o_},route_id,from_node,to_node,valid_from_lo,valid_to_hi,shape,src,valid_from_hi,valid_to_lo from {t_}'):
+        if not (r_[7] or '').strip():rows_s.append((r_[0],t_,'src'))
+        if r_[6] is not None:
+            try:ok_=_c251.shape_ok(json.loads(r_[6]))
+            except ValueError:ok_=False
+            if not ok_:rows.append((r_[0],t_,'shape',r_[6]))
+            ls_=_sv251.get(r_[0],()) if t_=='service_mark' else {r_[0]}
+            if any(op_ in _no251 and f_<r_[5] and r_[4]<u_ for l_ in ls_ for op_,f_,u_ in _op251.get(l_,())):rows_b.append((r_[0],t_,r_[6]))
+        by_[(r_[0],r_[1],r_[2],r_[3])].append((r_[4],r_[8],r_[9],r_[5]))
+    for k_,ps_ in by_.items():
+        ps_.sort()
+        rows_p+=[(k_[0],t_,k_[1:],a_,b_) for a_,b_ in zip(ps_,ps_[1:]) if b_[0]<a_[3] and b_[:2]!=a_[2:]]   # 같은 범위를 함께 쓰는 잇닿은 두 행은 겹침이 아님
+for x_ in OVR('line_mark.json')['rows']:
+    rows_s+=[(x_.get('line'),'line_mark.json',f_,b_) for f_,_,_,b_ in _c251.check(x_,'line') if b_]
+for s_ in OVR('services.json'):
+    for x_ in [s_]+list(s_.get('marks') or []):rows_s+=[(s_['id'],'services.json',f_,b_) for f_,_,_,b_ in _c251.check(x_,'service') if b_]
+put('K251a 노선 기호의 꼴이 어휘 밖',rows,30)
+put('K251b 같은 노선·계통·구간의 기호 행끼리 기간이 겹침',rows_p,30)
+put('K251c 기호·꼴 칸에 근거 없음(또는 칸 값이 규칙 밖, tools/colors.py)',rows_s,30)
+put('K251d 노선 기호 꼴을 막은 운영사(badge_policy.json)의 노선·계통 행에 꼴이 남음',rows_b,30)
+# K260~K270·K272~K274·K276~K278 운행 계통·노선 기호의 무결성(판의 선로·정차역·기간, 겹치는 계통, 기호·색, 이름, 근거, 잠금). 규칙과 예외는 tools/audit_services.py와 service_audit_ok.json
+import audit_services as _asv
+from lib import AS_OF as _asof260
+_lock260=json.load(open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8'))['ids']['service']
+for k_,t_,l_,rows_ in _asv.run(m,n,OVR,_asof260,_lock260):put(k_+' '+t_,rows_,30,l_)
+
+# K254 노선 기호 그림 (팩 emblem 표, docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). 행·파일(없는 파일, 모르는 이름, 운영사 파일의 해시)과 생성 파일,
+# 팩의 표시 값이 보정·방침과 같은가. 줄에 붙은 그림은 있는 기호이고, 같은 기호 글자이고, 그 대상이 쓰는 기호이고, 그 줄의 확실한 날이 모두 그림이 확실히 쓰이던 날 안인가
+import emblems as _em254
+_rw254=OVR('emblems.json')['rows'];_pl254={x_['operator']:x_ for x_ in OVR('badge_policy.json')['rows']};_by254={x_['id']:x_ for x_ in _rw254}
+rows=[x_ for x_ in _em254.problems(_rw254,_pl254)]
+for p_,b_ in _em254.outputs(_rw254).items():
+    if not os.path.isfile(p_) or open(p_,'rb').read()!=b_:rows.append((os.path.basename(p_),'생성 파일이 원본과 다름(tools/emblems.py --write)'))
+put('K254a 노선 기호 그림의 행·파일 문제(없는 파일, 해시 다름, 근거 없음 등)',rows,30)
+rows=[];_db254={r_[0]:r_[1:] for r_ in m.execute('select id,code,show,official,vector,aspect,circle,rim,clear,min_dp from emblem')}
+for i_,x_ in _by254.items():
+    v_=_em254.effective(x_,_pl254);w_=(x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['aspect'],v_['circle'],v_['rim'],v_['clear'],v_['min_dp'])
+    if _db254.get(i_)!=w_:rows.append((i_,_db254.get(i_),w_))
+rows+=[(i_,'보정에 없는 기호') for i_ in _db254 if i_ not in _by254]
+put('K254b 팩 emblem 표가 보정·방침과 다름',rows,30)
+rows=[]
+for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')):
+    for r_ in m.execute(f"select {o_},code,emblem,valid_from_hi,valid_to_lo from {t_} where emblem is not null and src not like '이름 「%'"):    # 이름에서 받은 줄은 K254d
+        x_=_by254.get(r_[2])
+        if not x_:rows.append((r_[0],r_[2],'모르는 기호'));continue
+        us_=[u_ for u_ in x_.get('uses') or [] if r_[0] in u_['of']]
+        if x_['code']!=r_[1] or not us_:rows.append((r_[0],r_[2],'이 대상·글자의 기호가 아님'));continue
+        a_=min(lohi(u_['from'])[1] for u_ in us_);b_=max(lohi(u_.get('to') or 'ongoing')[0] for u_ in us_)
+        if r_[3]<a_ or r_[4]>b_:rows.append((r_[0],r_[2],f'그림이 쓰이기 전이나 뒤의 줄 {r_[3]}~{r_[4]} (그림 {a_}~{b_})'))
+# 거꾸로: 쓰는 곳으로 적은 대상마다 그 그림이 붙은 줄이 있다(줄이나 그림 칸이 통째로 비어도 위의 검사는 지나간다)
+_got254={(r_[0],r_[1]) for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')) for r_ in m.execute(f'select {o_},emblem from {t_} where emblem is not null')}
+rows+=[(o_,x_['id'],'쓰는 곳으로 적었는데 그림이 붙은 줄이 없음') for x_ in _rw254 for u_ in x_.get('uses') or [] for o_ in u_['of'] if (o_,x_['id']) not in _got254]
+put('K254c 노선·계통 줄의 기호 그림이 모르는 것이거나 그 대상의 것이 아니거나 쓰이던 기간 밖, 또는 쓰는 대상에 붙지 않음',rows,30)
+# K280 노선 색의 결과 (docs/rules/line-colour.md). 색은 사실(color_facts.json)과 회사 색(company_colors.json)에서 규칙대로 셈한 값뿐이다. 같은 함수(tools/color_table.py)로 다시 셈해 DB와 맞추고(a),
+# 셈을 믿지 않고 줄마다 그날 유효한 자료가 있는지(b), 회사 색이 있는데 회색인지(c), 빈틈·겹침이나 정하지 못한 두 색이 있는지(d), 규칙 코드에 노선 ID나 색 값이 있는지(e) 따로 본다
+import color_table as _ct280
+from lib import source_on as _on280
+_cf280=OVR('color_facts.json');_cc280=OVR('company_colors.json');_off280=lambda s_:'wikidata' in s_.lower() and not _on280('wikidata')
+_nm280=n.execute("select entity_type,entity_id,text,valid_from,valid_to from name where lang='ja' and entity_type in('line','service') and line_id is null").fetchall()
+_nm280+=n.execute("select 'official',entity_id,text,null,null from alias where entity_type='line' and lang='ja' and kind='official'").fetchall()
+_tb280=_ct280.Table(_ct280.Net(m),_cf280,_cc280,FLOOR,_off280,_nm280)
+_hq280='select line_id,route_id,from_node,to_node,valid_from,valid_to,hex,kind,start_known,src from line_hue'
+rows=[]
+for q_,w_ in ((_hq280,_tb280.hues),('select service_id,valid_from,valid_to,hex,start_known,src from service_hue',_tb280.services),('select line_id,valid_from,valid_to,hex from line_own_hue',_tb280.own)):
+    a_,b_=set(map(tuple,m.execute(q_))),set(map(tuple,w_));rows+=[x_[:8]+('DB에만',) for x_ in a_-b_]+[x_[:8]+('셈에만',) for x_ in b_-a_]
+put('K280a 노선 색 결과가 사실에서 다시 셈한 값과 다름',rows,30)
+_ok280=collections.defaultdict(list)
+for x_ in _cf280['rows']:
+    if x_.get('color') and x_['about'] not in('shared','uncoloured') and not _off280(x_['src']):
+        for k_ in filter(None,(x_.get('line'),x_.get('service'))):_ok280[(k_,x_['color'][1:])].append((lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000-01-01',lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'))
+_co280=collections.defaultdict(list)
+for x_ in _cc280['rows']:
+    if x_.get('in_use')!='not_shown':_co280[x_['color'][1:]].append((x_['operator'],lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000-01-01',lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'))
+rows=[];rows_n=[]
+_live280=collections.defaultdict(list)
+for (r_,i_),v_ in _tb280.cells.items():
+    for a_,b_,(h_,k_,_,_) in v_:_live280[(r_,h_,k_)].append((i_,a_,b_))
+for (r_,h_,k_),v_ in sorted(_live280.items(),key=str):
+    l_=_tb280.net.line[r_]
+    if k_ in('company','none'):
+        for i_,a_,b_ in v_:
+            for f_,t_,o_ in _tb280.net.owned(r_,i_):
+                x_,y_=max(a_,f_,FLOOR),min(b_,t_)
+                if x_>=y_:continue
+                cs_=[c_ for c_,z_ in _co280.items() for p_,s_,e_ in z_ if p_==o_ and s_<y_ and x_<e_]
+                if k_=='company' and not any(c_==h_ for c_ in cs_):rows.append((l_,r_,h_,o_,x_,y_,'그날의 회사 색이 아님'))
+                if k_=='none' and cs_:rows_n.append((l_,r_,o_,x_,y_,cs_))
+    else:rows+=[(l_,r_,h_,k_,a_,b_,'그날 유효한 사실 줄이 없음') for _,a_,b_ in v_ if not any(s_<b_ and a_<e_ for s_,e_ in _ok280.get((l_,h_),()))]
+# 계통의 색은 제 줄에서 오거나, 줄이 없으면 괄호를 뺀 제 이름을 쓰는 노선·구간·다른 계통의 줄에서 온다
+from service_ends import bare as _bare280,has_ends as _ends280
+_named280=collections.defaultdict(set);_said280={x_.get('service') for x_ in _cf280['rows']}
+for t_,i_,x_,_,_ in _nm280:_named280[_bare280('ja',x_) if t_=='service' else x_].add(i_)
+for x_ in _cf280['rows']:
+    if x_.get('name') and x_.get('line'):_named280[x_['name']].add(x_['line'])
+for s_,a_,b_,h_ in m.execute('select service_id,valid_from_lo,valid_to_hi,hex from service_hue'):
+    of_=[s_] if s_ in _said280 else {i_ for t_,q_,x_,_,_ in _nm280 if q_==s_ for i_ in _named280[_bare280('ja',x_)]}
+    if not any(x_<b_ and a_<y_ for i_ in of_ for x_,y_ in _ok280.get((i_,h_),())):rows.append((s_,h_,'그날 유효한 사실 줄이 없음'))
+put('K280b 노선·계통의 색을 받치는 그날의 사실이나 회사 색 줄이 없음',rows,30)
+put('K280c 회사 색이 있는데 회색',rows_n,30)
+put('K280d 노선 색의 줄이 비거나 겹치거나, 같은 자리에 색이 둘 남아 뒤 단계도 정하지 못함',_tb280.unruled(),30)
+rows=[(f_,x_) for f_ in _c251.CODE for x_ in _c251.literals(open(os.path.join(ROOT,'tools',f_),encoding='utf-8').read())]
+put('K280e 색을 셈하는 코드에 노선 ID나 색 값이 있음(예외는 사실 줄로 적을 것)',rows,30)
+# 기호 그림의 색은 그림 파일에서 읽는다(손으로 적은 색 칸은 없다). 확실도가 낮거나 운영사 자료가 아닌 그림은 회사 자료로 치지 않는다
+_pv280=_em254.vectors();_ec280={i_:_em254.main_color(_pv280[v_]) for i_,x_ in _by254.items() if (v_:=_em254.effective(x_,_pl254)['vector']) in _pv280}
+rows=_tb280.past_symbol([(l_,r_,a_,b_,f_,t_,_by254[e_]['operator'],_ec280[e_],_by254[e_]['confidence']!='low' and not _by254[e_]['src'].startswith('Wikimedia Commons 그림'))
+    for l_,r_,a_,b_,f_,t_,e_ in m.execute('select line_id,route_id,from_node,to_node,valid_from_hi,valid_to_lo,emblem from line_mark where emblem is not null') if e_ in _ec280])
+put('K280f 목록이나 문서의 색이 회사 기호의 색을 이김(회사 자료의 노선 색이나, 여러 노선이 같이 쓰는 색이라는 shared 줄을 적을 것)',rows,30)
+# 찾아본 적이 없는 노선은 「못 찾음」이 아니다. 다니는 노선은 모두 찾아보아야 하고(오류), 끝난 노선과 옛 회사는 줄어들기만 하는 기준선으로 센다
+_un280=_ct280.unsearched(_tb280.net,m.execute("select route_id,from_node,to_node,valid_from_lo,valid_to_hi from line_hue where kind='none'").fetchall(),_cf280,_cc280,AS_OF)
+put('K280g 다니는 노선인데 색을 찾아본 기록(color_facts.json의 줄)이 없음',[(l_,ln(l_)) for l_ in _un280[0]],30)
+put('K280h 색을 아직 찾아보지 않은 끝난 노선과, 회색 구간을 운영한 회사(찾아본 뒤에만 not_found를 적을 것)',[(l_,ln(l_)) for l_ in _un280[1]]+[(o_,J('operator',o_)) for o_ in _un280[2]],30,'warn')
+# 양 끝을 이름에 적은 계통이, 제 이름에는 색이 정확히 하나인데 그날 여러 색으로 보임. 셈(color_table)을 쓰지 않고 결과 표와 살아 있는 칸에서 따로 센다
+_net280=_tb280.net;_run280=collections.defaultdict(list);_sh280=collections.defaultdict(list);_lc280=collections.defaultdict(set);rows=[]
+for r_,v_ in _net280.over.items():
+    for lo_,hi_,s_,_,a_,b_ in v_:_run280[s_].append((lo_,hi_,{(r_,i_) for i_ in range(a_,b_)}))
+for s_,a_,b_,h_ in m.execute('select service_id,valid_from_lo,valid_to_hi,hex from service_hue'):_sh280[s_].append((a_,b_,h_))
+for k_ in _tb280.cells:_lc280[_net280.line[k_[0]]].add(k_)
+def _text280(t_,i_,d_):
+    v_=[x_ for x_ in _nm280 if x_[:2]==(t_,i_)];q_=[x_ for x_ in v_ if (x_[3] or x_[4]) and (lohi(x_[3])[0] if x_[3] else '0000')<=d_<(lohi(x_[4])[1] if x_[4] else '9999-12-31')]
+    return next((x_[2] for x_ in q_ or [x_ for x_ in v_ if not x_[3] and not x_[4]]),'')
+def _drawn280(v_,d_):return {(q_[0],q_[1]) for k_ in v_ for f_,t_,q_ in _tb280.cells.get(k_,()) if f_<=d_<t_}
+for s_ in sorted({x_[1] for x_ in _nm280 if x_[0]=='service' and _ends280(x_[2])}):
+    days_={max(x_,FLOOR) for lo_,_,v_ in _run280[s_] for x_ in [lo_]+[f_ for k_ in v_ for f_,_,_ in _tb280.cells.get(k_,())]}|{x_ for v_ in _sh280[s_] for x_ in v_[:2]}
+    for d_ in sorted(days_):
+        on_=set().union(*(v_ for lo_,hi_,v_ in _run280[s_] if lo_<=d_<hi_));own_={h_ for a_,b_,h_ in _sh280[s_] if a_<=d_<b_}
+        see_=own_ or {h_ for h_,_ in _drawn280(on_,d_)};t_=_bare280('ja',_text280('service',s_,d_))
+        if len(see_)<2:continue
+        near_={_net280.line[k_[0]] for k_ in on_};of_=[_drawn280(_lc280[l_],d_) for l_ in near_ if _text280('line',l_,d_)==t_ or ('official',l_,t_,None,None) in _nm280]
+        for x_ in _cf280['names']:
+            if x_['name']==t_ and x_['line'] in near_ and x_.get('use') is not False and (lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000')<=d_<(lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'):
+                of_.append(_drawn280({(x_['route'],i_) for i_ in range(*_net280.span(x_['route'],x_['from'],x_['to']))},d_))
+        of_+=[{(h_,'line')} for q_,v_ in _sh280.items() if q_!=s_ and _bare280('ja',_text280('service',q_,d_))==t_ and any(lo_<=d_<hi_ and w_&on_ for lo_,hi_,w_ in _run280[q_]) for a_,b_,h_ in v_ if a_<=d_<b_]
+        name_=set().union(*of_)
+        if len({h_ for h_,_ in name_})==1 and all(k_ in('line','pinned') for _,k_ in name_):rows.append((s_,d_,t_,sorted(name_)[0][0],sorted(map(str,see_))))
+put('K280i 양 끝을 이름에 적은 계통이 여러 색으로 보이는데 그 이름의 제 색은 하나',rows,30)
+# K254d 계통의 기호는 제 줄, 없으면 제 이름의 기호다 (docs/rules/line-colour.md 「제 이름의 제 색」과 같은 규칙). 받은 줄이 같은 함수로 다시 셈한 것과 같고,
+# 줄이 없는 계통의 이름을 쓰는 노선·구간·계통이 그날 모든 칸에서 기호 하나를 달고 있지 않다(뒤의 것은 셈을 쓰지 않고 결과 표에서 따로 센다)
+_mq254='select {},route_id,from_node,to_node,valid_from,valid_to,code,shape,emblem,src from {}'
+_lm254=m.execute(_mq254.format('line_id','line_mark')).fetchall();_sm254=m.execute(_mq254.format('service_id','service_mark')).fetchall()
+_got254=[x_ for x_ in _sm254 if x_[9].startswith('이름 「')];_own254=[x_ for x_ in _sm254 if not x_[9].startswith('이름 「')]
+a_={x_[:1]+x_[4:] for x_ in _got254};b_={x_[:6]+(f'이름 「{x_[6]}」의 기호: '+x_[7][9],) for x_ in _tb280.marks_by_name(_lm254,_own254)}
+rows=[(x_[0],J('service',x_[0]),x_[3],x_[1],'DB에만') for x_ in a_-b_]+[(x_[0],J('service',x_[0]),x_[3],x_[1],'셈에만') for x_ in b_-a_]
+_pm254=collections.defaultdict(list)
+for t_,v_ in (('line',_lm254),('service',_own254)):
+    for x_ in v_:_pm254[t_,x_[0]].append((lohi(x_[4])[0] if x_[4] else '0000',lohi(x_[5])[0],x_[1] and {(x_[1],i_) for i_ in range(*_net280.span(*x_[1:4]))},x_[6],x_[8] or x_[7]))
+def _worn254(t_,i_,v_,d_):
+    """그 노선이나 계통이 그날 그 칸들에 단 기호들. 기호 없는 칸은 None"""
+    return {max(((x_[2] is not None,(x_[3],x_[4]) if x_[3] else None) for x_ in _pm254[t_,i_] if x_[0]<=d_<x_[1] and (x_[2] is None or k_ in x_[2])),key=lambda x_:x_[0],default=(0,None))[1] for k_ in v_}
+_has254={x_[0] for x_ in _sm254}
+for s_ in sorted({x_[1] for x_ in _nm280 if x_[0]=='service'}-_has254):
+    for d_ in sorted({max(x_[0],FLOOR) for x_ in _run280[s_]}|{x_[0] for v_ in _pm254.values() for x_ in v_ if x_[0]>=FLOOR}):
+        on_=set().union(*(v_ for lo_,hi_,v_ in _run280[s_] if lo_<=d_<hi_))
+        if not on_:continue
+        t_=_bare280('ja',_text280('service',s_,d_));near_={_net280.line[k_[0]] for k_ in on_};of_=[]
+        live_=lambda v_:{k_ for k_ in v_ if any(f_<=d_<u_ for f_,u_,_ in _tb280.cells.get(k_,()))} or v_
+        for l_ in near_:
+            if _text280('line',l_,d_)==t_ or ('official',l_,t_,None,None) in _nm280:of_.append(_worn254('line',l_,live_(_lc280[l_]),d_))
+        for x_ in _cf280['names']:
+            if x_['name']==t_ and x_['line'] in near_ and x_.get('use') is not False and (lohi(x_['valid_from'])[0] if x_.get('valid_from') else '0000')<=d_<(lohi(x_['valid_to'])[1] if x_.get('valid_to') else '9999-12-31'):
+                v_={(x_['route'],i_) for i_ in range(*_net280.span(x_['route'],x_['from'],x_['to']))}
+                if v_&on_:of_.append(_worn254('line',x_['line'],live_(v_),d_))
+        for q_ in {x_[0] for x_ in _own254}-{s_}:
+            v_=set().union(*(w_ for lo_,hi_,w_ in _run280[q_] if lo_<=d_<hi_))
+            if v_&on_ and _bare280('ja',_text280('service',q_,d_))==t_:of_.append(_worn254('service',q_,v_,d_))
+        name_=set().union(*(x_ for x_ in of_ if x_!={None}))
+        if len(name_)==1 and None not in name_:rows.append((s_,J('service',s_),next(iter(name_))[0],d_,'이름의 기호가 하나인데 줄이 없음'));break
+put('K254d 기호 줄이 없는 계통이 제 이름의 기호를 받지 않았거나, 받은 줄이 규칙과 다름',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
@@ -3813,7 +4111,6 @@ STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 # 경고 기준선 (9회차 B2-19, 9-2회차 사용자 결정 3-10, 2026-12-04). 경고 항목의 건수를 기준선 파일(tools/baseline.py)에 두고, 어느 항목이든 그보다 늘면 엄격 빌드가 멈춘다.
 # 늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 다시 적는다. 줄어든 항목은 알리기만 한다(기준선을 내려 적을 것).
 # 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
-import baseline
-_up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고')
+_up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고',skipped=NOTRUN,rows={k:R[k].get('rows',{}) for k in baseline.ROWS if k in R})
 print(f"audit_db 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건"+(f", 기준선보다 늘어난 경고 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and (err or _up):sys.exit(1)

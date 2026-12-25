@@ -36,6 +36,7 @@ for name,f in STAGE:
     ks=[o for o in okm if f(o)]
     rows.append((name,len(ks),sum(okm[o] for o in ks)))
 L=collections.Counter()
+TYPE={'rail':'일반 철도','tram':'노면전차','subway':'지하철','monorail':'모노레일','agt':'신교통','guideway_bus':'가이드웨이 버스','maglev':'자기부상','cable':'강삭','trolley':'트롤리','bus':'버스'}
 for t,c in m.execute('select type,count(*) from line group by 1'):L[t]=c
 closed=one("select count(*) from line l where not exists(select 1 from edge_attr a where a.line_id=l.id and a.valid_to='ongoing')")
 est=n.execute("select count(*) from name where lang='ko' and source='estimated'").fetchone()[0]
@@ -51,7 +52,7 @@ last=one('select count(*) from edge_life where last_service is not null')
 reason=dict(m.execute('select close_reason,count(*) from edge_life where close_reason is not null group by 1'))
 out=f"""# noriori DB 현황
 
-`python3 -I tools/status.py`가 빌드 결과로 만든 문서입니다. 기준일 {rep['today']}. 설계는 [DESIGN.md](DESIGN.md), 감사와 조사 기록은 [research/](research/)에 있습니다.
+`python3 -I tools/status.py`가 빌드 결과로 만든 문서입니다. 기준일 {rep['today']}. 설계는 [DESIGN.md](DESIGN.md), 회차 색인과 주제별 결정은 [research/](research/)에 있습니다.
 
 ## 규모
 
@@ -82,7 +83,7 @@ out=f"""# noriori DB 현황
 for a,b,c in rows:out+=f'| {a} | {b} | {km(c)} |\n'
 out+=f"""| **합계** | {sum(r[1] for r in rows)} | **{km(sum(r[2] for r in rows))}** |
 
-노선 종류: 일반 철도 {L['rail']}, 노면전차 {L['tram']}, 모노레일 {L['monorail']}, 신교통 {L['agt']}, 강삭 {L['cable']}, 트롤리 {L['trolley']}.
+노선 종류: {', '.join(f'{TYPE.get(t,t)} {L[t]}' for t in [*TYPE,*sorted(set(L)-set(TYPE))] if L[t])}.
 
 ## 분모
 
@@ -110,7 +111,7 @@ out+=f"""
 | JR→타사 이관 | {f"{len(gen['transfers'])}건" if gen else SKIP} |
 | 오늘자 이웃 역 쌍, 노리츠부시 표 대조 | {f"{au['E12'].get('ok')}쌍 일치, 표에만 있는 {au['E13']['n']}쌍은 화물·연락선·기간 한정 별선" if au else SKIP} |
 
-감사 결과와 항목별 처리는 [research/](research/)의 회차별 문서에 있습니다. 규칙 검사는 `tools/audit_db.py`, 원자료 전수 대조는 `tools/audit_ext.py`입니다. 역 개업일과 폐지일은 역 문서의 `{{{{駅情報}}}}`를 우선으로 씁니다.
+남은 지적은 [research/audit9-open.csv](research/audit9-open.csv)에 있습니다. 규칙 검사는 `tools/audit_db.py`, 원자료 전수 대조는 `tools/audit_ext.py`입니다. 역 개업일과 폐지일은 역 문서의 `{{{{駅情報}}}}`를 우선으로 씁니다.
 
 ## 위치와 선형
 
@@ -130,6 +131,32 @@ out+=f"""
 |---|---|---|
 """
 for s_,c_,k_ in m.execute('select geometry_source,count(*),sum(km) from edge e join edge_km k on k.edge_id=e.id group by 1 order by 2 desc'):out+=f'| {GSRC.get(s_,s_)} | {c_} | {km(k_)} |\n'
+def _colors_md():
+    """오늘의 노선 색이 어느 갈래에서 왔는지(km)와 기호 행 수. 규칙은 docs/rules/line-colour.md"""
+    if 'line_hue' not in TABLES:return '이 판에는 노선 색 표가 없습니다.\n'
+    import color_table
+    net_=color_table.Net(m);kinds_={}
+    for r_,a_,b_,k_ in m.execute("select route_id,from_node,to_node,kind from line_hue where valid_to='ongoing'"):
+        for i_ in range(*net_.span(r_,a_,b_)):kinds_[(r_,i_)]=k_
+    # 두 계통이 함께 지나는 칸은 한 번만 센다(먼저 나온 계통의 갈래)
+    at_={e_:kinds_.get((r_,i_)) for r_ in sorted(net_.edge,reverse=True) for i_,e_ in net_.edge[r_].items()}
+    by_=collections.Counter()
+    for e_,k_ in m.execute("select a.edge_id,k.km from edge_attr a join edge_km k on k.edge_id=a.edge_id join edge_life l on l.edge_id=a.edge_id "
+                           "where a.valid_to='ongoing' and l.valid_to='ongoing' and l.status='open' and a.denominator_class!='hidden' group by a.edge_id"):by_[at_.get(e_)]+=k_ or 0
+    t_=sum(by_.values()) or 1;KIND={'line':'노선의 제 색','article':'문서의 색 칸','single_service':'모든 역에 서는 하나뿐인 계통','company':'회사 색','pinned':'지정','none':'회색(색 없음)',None:'결과 없음'}
+    sv_=m.execute("select count(*),sum(code is not null),sum(shape is not null),sum(wide) from service_mark where route_id is null").fetchone()
+    em_=dict(m.execute('select show,count(*) from emblem group by 1'))
+    out='| 노선 색의 갈래 (오늘, 현행 km) | km | 몫 |\n|---|---|---|\n'+''.join(f'| {KIND[k_]} | {km(by_[k_])} | {100*by_[k_]/t_:.1f}% |\n' for k_ in KIND if by_[k_])
+    un_=color_table.unsearched(net_,m.execute("select route_id,from_node,to_node,valid_from_lo,valid_to_hi from line_hue where kind='none'").fetchall(),ovr('color_facts.json'),ovr('company_colors.json'),AS_OF)
+    return out+f"""
+| 항목 | 값 |
+|---|---|
+| 색을 아직 찾아보지 않음 | 노선 {len(un_[0])+len(un_[1])}개 (현행 {len(un_[0])}, 폐선 {len(un_[1])}), 회색 구간을 운영한 회사 {len(un_[2])}곳 |
+| 색 결과 줄: 노선 구간·기간 / 계통의 제 색 / 노선 전체의 색 | {one('select count(*) from line_hue')} / {one('select count(*) from service_hue')} / {one('select count(*) from line_own_hue')} |
+| 노선 기호 행 / 꼴 행 / 구간 행 | {one('select count(*) from line_mark where code is not null')} / {one('select count(*) from line_mark where shape is not null')} / {one('select count(*) from line_mark where route_id is not null')} |
+| 운행 계통 행: 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} (계통 {one('select count(*) from service')}개) |
+| 노선 기호 그림: 운영사 파일 / 벡터 / 공통 배지 | {em_.get('official',0)} / {em_.get('vector',0)} / {em_.get('common_badge',0)} (그림이 붙은 노선 행 {one('select count(*) from line_mark where emblem is not null')}, 계통 행 {one('select count(*) from service_mark where emblem is not null')}) |
+"""
 # 현행 칸(edge_attr 영업 중, 운휴 포함)의 구성과 지금 그리는 선의 출처. 출처는 원본 선형(data/source/geometry)의 source이고,
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)
 import lib as _lib
@@ -160,6 +187,8 @@ out+=f"""
 |---|---|
 """
 for k_,v_ in _cs.most_common():out+=f'| {k_} | {v_} |\n'
+# 기준일 전에 여객 영업이 끝나고 다시 열지 않은 구간
+gone_=one(f"select count(*) from (select edge_id from edge_life group by edge_id having max(valid_to_hi)<'{FLOOR}')")
 out+=f"""
 ## 날짜
 
@@ -167,7 +196,7 @@ out+=f"""
 |---|---|
 | 시작이 범위·해·달인 구간 행 | {one("select count(*) from edge_attr where valid_from_lo<>valid_from_hi")} / {rep['attr']} |
 | 끝이 범위·해·달인 폐역 정차 | {one("select count(*) from route_stop where is_stop=1 and valid_to<>'ongoing' and valid_to_lo<>valid_to_hi")} / {ver['폐역']} |
-| 기준일 전 여객 종료 edge | {ver['기준일 이전 폐지 edge']} (여객 영업은 끝났지만 법적 폐지가 기준일 뒤라 수록) |
+| 기준일 전에 끝난 구간 행 | {ver['기준일 이전 폐지 edge']} (1950년 뒤 다시 영업한 구간의 옛 행. 다시 영업하지 않은 구간은 {gone_}개이고 분모 밖) |
 | 마지막 운행일이 따로 있는 edge | {last} |
 | 폐지 사유 | 폐지 {reason.get('abolished',0)}, BRT {reason.get('brt',0)}, 정기 영업 없음 {reason.get('no_regular_service',0)}, 이설 {reason.get('relocated',0)} |
 
@@ -175,18 +204,21 @@ out+=f"""
 
 파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 {est}건, 운행 계통은 {one('select count(*) from service')}개입니다.
 
+## 노선 색·노선 기호 (docs/rules/line-colour.md)
+
+{_colors_md()}
 ## 알려진 한계
 
 - **폐선 선형**: N02와 OSM 어느 쪽에서도 길이가 맞는 경로를 찾지 못한 폐선 구간은 선이 없습니다. OSM 선형은 ODbL이라 `rail-osm.pmtiles`로 따로 냅니다.
 - **배경 지도**: 앱에 넣는 기본 배경(`base.pmtiles`)은 일본 윤곽과 도도부현 경계뿐입니다. 자세한 배경은 인터넷이 있을 때 OpenFreeMap을 씁니다.
-- **`manifest.json`**: 파일 해시와 ed25519 서명(`manifest.json.sig`)이 있습니다. 서명은 공개 판(태그)에만 로컬에서 붙이고(`tools/release_pack.sh`, ARCHITECTURE §4.5), 이 빌드처럼 서명하지 않은 개발판은 앱이 그대로 씁니다. 최소 앱 버전(`min_app_build`)이 있어 앱 빌드가 낮으면 그 판을 쓰지 않습니다.
+- **`manifest.json`**: 파일 해시와 ed25519 서명(`manifest.json.sig`)이 있습니다. 서명은 공개 판(태그)에만 `Release` 워크플로가 붙이고(로컬의 `tools/release_pack.sh`는 예비, ARCHITECTURE §4.5), 이 빌드처럼 서명하지 않은 개발판은 앱이 그대로 씁니다. 최소 앱 버전(`min_app_build`)이 있어 앱 빌드가 낮으면 그 판을 쓰지 않습니다.
 - **도도부현 경계 km**: 근사값입니다.
-- **운행 계통**: {one('select count(*) from service')}개만 수록했습니다.
+- **운행 계통**: {one('select count(*) from service')}개입니다. 여러 노선에 걸치거나 한 노선의 일부만 다니는 계통 가운데 근거를 찾은 것만 있어 빠진 계통이 있을 수 있습니다(DESIGN §2.7).
 - **열람 전용 폐선**: 역 목록·순서·km를 확정하지 못한 노선은 열람 전용이라 기록할 수 없습니다.
 - **나무위키**: 한글 이름은 나무위키 표제어 표기를 출처로 씁니다. 표제어 표기만 사실로 취급하고 출처를 표기합니다.
 - **1950년 이전 역 개업일**: 일부는 신호장·화물 개설일이 남아 있습니다. 탑승 기준일 전이라 기록과 통계에는 영향이 없고 연도 표시만 다를 수 있습니다.
 - **구간 km 이력**: 노선 시대 km는 `edge_km_era`({one('select count(*) from edge_km_era')}행), 날짜로 바뀐 공식 km는 `edge_km_period`({one("select count(*) from edge_km_period where source='km_era_period'")}행)에 있으며 앱이 탑승일·연도 계산에 함께 씁니다.
-- **역명 이력**: 역 문서 연혁, N05, 손 개칭(`renames_hand.json`)에서 왔습니다 ({n.execute("select count(*) from name where valid_to is not null").fetchone()[0]}행). 사철 문서 일부는 빠졌습니다. 읽기를 모르는 옛 이름은 지금 이름과 옛 표기를 함께 보입니다.
+- **역명 이력**: 역 문서 연혁, N05, 손 개칭(`renames_hand.json`)에서 왔습니다 ({n.execute("select count(*) from name where valid_to is not null").fetchone()[0]}행). 사철 문서 일부는 빠졌습니다. 읽기를 모르는 옛 이름은 지금 이름만 보이고 옛 표기는 검색 별칭으로 둡니다.
 - **불통 이력**: 지금 끊긴 구간 {one("select count(distinct edge_id) from edge_life where status='suspended' and valid_to='ongoing'")}개 edge를 포함해 30일 이상 닫힌 불통을 넣었습니다(DESIGN §17). 30일이 안 되는 불통은 없습니다.
 - **기준일 뒤 폐지인데 열람 전용**: {sum(1 for (c_,) in m.execute('select valid_to from archive_line') if dhi(c_)>FLOOR)}개 노선은 km를 못 구해 기록할 수 없습니다.
 

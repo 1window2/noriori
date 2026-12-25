@@ -8,7 +8,7 @@ import 'package:sqlite3/sqlite3.dart' as s3;
 import '../db/user_db.dart';
 import 'user_db_file.dart';
 
-/// 격리 사본에서 살린 기록 (docs/research/audit9-2-app-retention-design.md §3.3).
+/// 격리 사본에서 살린 기록 (ARCHITECTURE §3.7).
 final class Salvaged {
   const Salvaged({required this.contents, required this.unreadable, required this.dropped, this.tooNew = false});
 
@@ -135,10 +135,12 @@ final class QuarantineSalvage {
       return db.select('PRAGMA user_version').single.values.first as int?;
     } on s3.SqliteException {
       return null;
+    } on FormatException {
+      return null;
     }
   }
 
-  /// 읽은 데까지의 행과, 끝까지 읽었는가.
+  /// 읽은 데까지의 행과, 끝까지 읽었는가. UTF-8이 아닌 글자가 든 행도 거기서 끊긴 것으로 본다.
   static (List<Map<String, Object?>>, bool) _rows(s3.Database db, String table) {
     final rows = <Map<String, Object?>>[];
     s3.PreparedStatement? statement;
@@ -150,6 +152,8 @@ final class QuarantineSalvage {
       }
       return (rows, true);
     } on s3.SqliteException {
+      return (rows, false);
+    } on FormatException {
       return (rows, false);
     } finally {
       statement?.close();

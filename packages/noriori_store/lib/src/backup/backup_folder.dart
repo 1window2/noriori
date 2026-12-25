@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:noriori_core/noriori_core.dart' show BackupHeader;
 import 'package:path/path.dart' as p;
 
 /// 사용자가 고른 백업 위치. Android 저장소 접근과 iOS 책갈피는 앱의 어댑터가 구현한다.
@@ -46,13 +47,36 @@ final class LocalBackupFolder implements BackupFolder {
     }
   }
 
+  static const _tempSuffix = '.json.tmp';
+
   /// 임시 이름으로 쓴 뒤 바꾼다. 도중에 죽어도 온전한 파일이 잘리지 않는다.
+  ///
+  /// 임시 파일은 목록([names])에 들지 않아 보관 기간으로도 지워지지 않는다. 쓰지 못하면 바로 지우고, 죽어서 남은 것은 다음 쓰기가 지운다.
   @override
   Future<void> write(String name, String text) async {
     directory.createSync(recursive: true);
+    _dropLeftovers();
     final temp = _file('$name.tmp');
-    await temp.writeAsString(text, flush: true);
-    await temp.rename(_file(name).path);
+    try {
+      await temp.writeAsString(text, flush: true);
+      await temp.rename(_file(name).path);
+    } on Object {
+      if (temp.existsSync()) temp.deleteSync();
+      rethrow;
+    }
+  }
+
+  void _dropLeftovers() {
+    for (final entry in directory.listSync().whereType<File>()) {
+      final name = p.basename(entry.path);
+      if (!name.startsWith(BackupHeader.namePrefix) || !name.endsWith(_tempSuffix)) continue;
+      try {
+        entry.deleteSync();
+      } on FileSystemException {
+        // 못 지워도 새 파일은 쓴다. 다음 쓰기가 다시 지운다
+        continue;
+      }
+    }
   }
 
   @override

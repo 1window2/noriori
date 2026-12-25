@@ -29,3 +29,15 @@ def file_sha256(path):
 def open_ro(path):
     """SQLite 파일을 읽기 전용으로 연다. 파일이 없으면 새로 만들지 않고 실패한다"""
     return sqlite3.connect(f'file:{Path(path).resolve()}?mode=ro',uri=True)
+
+def wiki_pages(query,titles):
+    """위키 API 답(formatversion 2의 query)에서 물은 제목마다 그 문서를 짝지어 [(물은 제목, 문서)]로. 한 묶음에 지금 이름과 넘겨주기 옛 이름을
+    함께 물으면 문서는 하나만 온다. 문서에서 제목으로 거슬러 가면 하나만 남으므로 물은 제목에서 문서로 따라간다"""
+    to={x['from']:x['to'] for k in ('normalized','redirects') for x in query.get(k,[])}
+    pages={p.get('title',''):p for p in query.get('pages',[])}
+    out=[]
+    for t in titles:
+        u=t;seen={t}
+        while u in to and to[u] not in seen:u=to[u];seen.add(u)
+        if u in pages:out.append((t,pages[u]))
+    return out

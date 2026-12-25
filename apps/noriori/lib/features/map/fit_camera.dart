@@ -20,15 +20,8 @@ import 'dart:math' as math;
   List<FitMark> marks = const [],
   double? marksMinZoom,
 }) {
-  double x(double lon) => (lon + 180) / 360;
-  double y(double lat) {
-    final r = lat * math.pi / 180;
-    return (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2;
-  }
-
-  double lat(double y) => math.atan(_sinh(math.pi * (1 - 2 * y))) * 180 / math.pi;
-  final dx = (x(east) - x(west)).abs();
-  final dy = (y(south) - y(north)).abs();
+  final dx = (_mx(east) - _mx(west)).abs();
+  final dy = (_my(south) - _my(north)).abs();
   final roomW = math.max(1.0, width - left - right);
   final roomH = math.max(1.0, height - top - bottom);
   final zx = dx == 0 ? maxZoom : math.log(roomW / (512 * dx)) / math.ln2;
@@ -46,7 +39,7 @@ import 'dart:math' as math;
     final world = 512 * math.pow(2, zoom).toDouble();
     var minX = double.infinity, maxX = -double.infinity, minY = double.infinity, maxY = -double.infinity;
     for (final p in points) {
-      final px = x(p.lon) * world, py = y(p.lat) * world;
+      final px = _mx(p.lon) * world, py = _my(p.lat) * world;
       minX = math.min(minX, px - p.left);
       maxX = math.max(maxX, px + p.right);
       minY = math.min(minY, py - p.up);
@@ -85,7 +78,7 @@ import 'dart:math' as math;
   final e = extent(zoom, points);
   final cx = (e.minX + e.maxX) / 2 / world - (left - right) / 2 / world;
   final cy = (e.minY + e.maxY) / 2 / world - (top - bottom) / 2 / world;
-  return (lat: lat(cy), lon: cx * 360 - 180, zoom: zoom);
+  return (lat: _lat(cy), lon: cx * 360 - 180, zoom: zoom);
 }
 
 /// 지도 위 한 점과, 그 점에 붙어 화면 포인트로 그려지는 것(역 이름표)이 점에서 위·아래·왼쪽·오른쪽으로 차지하는 폭
@@ -112,6 +105,7 @@ const nudgeMinOverlap = 6.0;
 /// 되돌릴 때 가장 가까운 일본 땅 상자를 화면 안으로 들이는 깊이(포인트)
 const nudgeInset = 24.0;
 
+/// 경도·위도를 세계 폭 1로 본 웹 메르카토르 자리로 바꾼다. [_lat]은 그 거꾸로다
 double _mx(double lon) => (lon + 180) / 360;
 double _my(double lat) {
   final r = lat * math.pi / 180;

@@ -116,6 +116,7 @@ def check(lock,cur,rows,ins=()):
     bad['잠금에 없는 새 ID(python3 -I tools/check_ids.py --lock)']+=[(k,i) for k,v in sorted(cur['ids'].items()) for i in sorted(v-locked-set(retired))]
     le=unranges(lock.get('edges',()))
     bad['잠금에 없는 새 edge 번호(python3 -I tools/check_ids.py --lock)']+=sorted(cur['edges']-le-set(lock.get('edge_retired',())))
+    bad['잠금의 edge가 사라짐(뜻한 것이면 python3 -I tools/check_ids.py --lock이 은퇴로 옮긴다)']+=sorted(le-cur['edges']-set(lock.get('edge_retired',())))
     bad['redirect가 걸렸는데 은퇴 목록에 없는 옛 ID(python3 -I tools/check_ids.py --lock)']+=sorted(i for i in pending if i not in retired and i not in alive)
     # ③ 지문
     for k,v in lock.get('fingerprints',{}).items():

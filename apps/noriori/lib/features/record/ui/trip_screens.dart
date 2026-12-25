@@ -4,10 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
+import '../../../app/widgets/confirm_delete.dart';
+import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
+import '../controller/ride_filter.dart' show orderJourneys;
 import '../controller/trip_controller.dart';
 import 'ride_tile.dart';
 import 'record_layout.dart';
@@ -45,6 +49,8 @@ class _NameDialogState extends State<_NameDialog> {
   Widget build(BuildContext context) {
     final t = context.t.trip;
     return AlertDialog(
+      // 낮은 화면에 자판까지 올라오면 제목과 입력 칸이 밀린다. 단추는 늘 보인다
+      scrollable: true,
       title: Text(t.nameTitle),
       content: TextField(
         controller: _field,
@@ -54,7 +60,11 @@ class _NameDialogState extends State<_NameDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.session.cancel)),
-        FilledButton(onPressed: _done, child: Text(t.save)),
+        // 이름이 비었거나 빈칸뿐이면 저장할 것이 없으므로 끈다
+        ValueListenableBuilder(
+          valueListenable: _field,
+          builder: (context, value, _) => FilledButton(onPressed: value.text.trim().isEmpty ? null : _done, child: Text(t.save)),
+        ),
       ],
     );
   }
@@ -93,7 +103,7 @@ class TripListView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
-              children: [Text(t.empty), Text(t.emptyHint, textAlign: TextAlign.center, style: text.bodySmall)],
+              children: [NoticeText(t.empty), NoticeText(t.emptyHint, textAlign: TextAlign.center, style: text.bodySmall)],
             ),
           ),
         ),
@@ -105,8 +115,8 @@ class TripListView extends ConsumerWidget {
             final trip = list[index];
             return ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(trip.title),
-              subtitle: Text(_meta(context, trip)),
+              title: NoWidowText(trip.title),
+              subtitle: NoWidowText(_meta(context, trip)),
               onTap: () => context.push('/trip/${trip.tripId.value}'),
             );
           },
@@ -118,66 +128,96 @@ class TripListView extends ConsumerWidget {
 }
 
 /// 여정 하나. 묶인 기록과 이름 바꾸기, 풀기.
-class TripDetailScreen extends ConsumerWidget {
+class TripDetailScreen extends ConsumerStatefulWidget {
   const TripDetailScreen({super.key, required this.tripId});
 
   final String tripId;
 
-  Future<void> _rename(BuildContext context, WidgetRef ref, TripSummary trip) async {
+  @override
+  ConsumerState<TripDetailScreen> createState() => _TripDetailScreenState();
+}
+
+class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
+  /// 여정을 풀거나 지우는 중이거나 끝나서 화면이 닫히는 중이다. 한 번만 돌고 한 번만 닫는다
+  bool _ending = false;
+
+  /// 마지막으로 그린 여정과 기록. 닫히는 동안 「여정 없음」이 비치지 않게 이것을 그대로 둔다
+  (TripSummary, List<RideSummary>)? _shown;
+
+  Future<void> _rename(TripSummary trip) async {
     final name = await askTripName(context, current: trip.title);
-    if (name != null) await ref.read(tripCommandsProvider).rename(trip.tripId, name);
+    if (name == null || !mounted) return;
+    final commands = ref.read(tripCommandsProvider);
+    await guardWrite(ScaffoldMessenger.of(context), () => commands.rename(trip.tripId, name));
   }
 
-  Future<void> _end(
-    BuildContext context,
-    WidgetRef ref,
-    TripSummary trip, {
-    required bool withRides,
-  }) async {
+  Future<void> _end(TripSummary trip, {required bool withRides}) async {
+    if (_ending) return;
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
     final commands = ref.read(tripCommandsProvider);
-    final change = withRides
-        ? await commands.deleteWithRides(trip.tripId)
-        : await commands.dissolve(trip.tripId);
-    if (context.mounted) router.pop();
-    if (change == null) return;
-    showUndoSnack(
-      messenger,
-      message: withRides ? t.trip.deleted : t.trip.dissolved,
-      undoLabel: t.record.undo,
-      onUndo: () => commands.undo(change),
-    );
+    Change? change;
+    final bool ok;
+    if (withRides) {
+      // 보여 준 건수의 기록만 지운다. 창이 떠 있는 동안 들어온 기록은 여정에서 풀려 남는다
+      final rides = await commands.ridesOf(trip.tripId);
+      if (!mounted) return;
+      if (!await confirmDelete(context, title: t.confirmDelete.trip, lines: [
+        '${trip.title} · ${t.confirmDelete.tripRides(n: rides.length)}',
+        t.deleted.keep(days: restoreDays),
+      ])) {
+        return;
+      }
+      if (!mounted) return;
+      _ending = true;
+      ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()));
+    } else {
+      _ending = true;
+      ok = await guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId));
+    }
+    if (!ok) {
+      _ending = false;
+      return;
+    }
+    if (mounted) router.pop();
+    if (change case final done?) {
+      showUndoSnack(
+        messenger,
+        message: withRides ? t.trip.deleted : t.trip.dissolved,
+        undoLabel: t.record.undo,
+        onUndo: () => commands.undo(done),
+      );
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.t.trip;
     final text = Theme.of(context).textTheme;
     final TripSummary trip;
+    final last = _ending ? _shown : null;
     switch (ref.watch(tripListProvider)) {
       case AsyncValue(hasValue: true, value: final trips?):
-        final found = trips.where((item) => item.tripId.value == tripId).firstOrNull;
-        if (found == null) return Scaffold(appBar: AppBar(), body: LoadError.missing(t.missing));
-        trip = found;
+        final found = trips.where((item) => item.tripId.value == widget.tripId).firstOrNull;
+        if (found == null && last == null) return Scaffold(appBar: AppBar(), body: LoadError.missing(t.missing));
+        trip = found ?? last!.$1;
       case AsyncValue(hasError: true, :final error):
         return Scaffold(appBar: AppBar(), body: LoadError(error, onRetry: () => ref.invalidate(tripListProvider)));
       default:
         return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
     }
-    final rides = (ref.watch(rideListProvider).value ?? const <RideSummary>[])
-        .where((ride) => ride.tripId?.value == tripId)
-        .toList()
-        .reversed
-        .toList();
+    // 오래된 기록부터. 한 번에 기록 묶음 안은 출발 노선부터 세운다(괄호는 그리지 않는다, DESIGN §6.1)
+    final list = ref.watch(rideListProvider).value ?? const <RideSummary>[];
+    final rides = last?.$2 ?? orderJourneys(list.where((ride) => ride.tripId?.value == widget.tripId).toList().reversed.toList());
+    _shown = (trip, rides);
     return Scaffold(
       appBar: AppBar(title: Text(trip.title)),
       body: ListView(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
-            child: Text(_meta(context, trip), style: text.bodyMedium),
+            child: NoWidowText(_meta(context, trip), style: text.bodyMedium),
           ),
           const Divider(height: 1),
           for (final ride in rides) ...[
@@ -191,16 +231,15 @@ class TripDetailScreen extends ConsumerWidget {
             ),
             const Divider(height: 1),
           ],
-          ListTile(title: Text(t.rename), onTap: () => _rename(context, ref, trip)),
+          ListTile(title: Text(t.rename), onTap: () => _rename(trip)),
           ListTile(
             title: Text(t.dissolve),
-            subtitle: Text(t.dissolveHint),
-            onTap: () => _end(context, ref, trip, withRides: false),
+            subtitle: NoticeText(t.dissolveHint),
+            onTap: () => _end(trip, withRides: false),
           ),
           ListTile(
             title: Text(t.delete),
-            subtitle: Text(t.deleteHint),
-            onTap: () => _end(context, ref, trip, withRides: true),
+            onTap: () => _end(trip, withRides: true),
           ),
         ],
       ),

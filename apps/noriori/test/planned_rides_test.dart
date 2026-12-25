@@ -26,6 +26,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 「곧 탈 구간」(DESIGN §5.5): 앞날의 탑승 기록. 날짜만으로 예정을 정하고, 탄 기록의 집계·배지·활동에 새지 않으며,
 // 그날 0시(JST)가 되면 저절로 탄 기록이 되고 한 번만 확인을 묻는다.
 
@@ -95,13 +97,14 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 8,
+    appBuild: 13,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
       return RideInterpreter(network!);
     },
-    now: () => DateTime.now().millisecondsSinceEpoch,
+    // 저장 시각은 기록 저장소가 이 시계로 다시 찍는다. 벽시계면 탑승일이 지난 날부터 「예정으로 적은 기록」이 아니게 된다
+    now: () => _savedAt,
   ).run();
   return _Rig((outcome as StartReady).session, network!);
 }
@@ -153,7 +156,7 @@ Future<void> _pump(WidgetTester tester, Widget home, {List<Override> overrides =
   await tester.pump();
 }
 
-const _sizes = [(width: 320.0, scale: 1.0), (width: 360.0, scale: 2.0)];
+const _sizes = [(width: 320.0, scale: 1.0), (width: 360.0, scale: maxTextScale)];
 
 void main() {
   group('실제 판', () {
@@ -274,12 +277,12 @@ void main() {
           final t = locale.buildSync();
           await open(tester, future: true, locale: locale, width: size.width, scale: size.scale);
           final field = find.byType(TextField);
-          expect(find.text(t.planned.exactDay), findsOneWidget);
+          expect(findShown(t.planned.exactDay), findsOneWidget);
           await tester.enterText(field, '2027-01');
           await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
           await tester.pumpAndSettle();
           // 칸 아래의 오류와 한 줄 안내가 같은 글이다
-          expect(find.text(t.planned.exactDay), findsNWidgets(2));
+          expect(findShown(t.planned.exactDay), findsNWidgets(2));
           await tester.enterText(field, '2027-12-22');
           await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
           await tester.pumpAndSettle();
@@ -287,7 +290,7 @@ void main() {
           await tester.enterText(field, '2026-12-24');
           await tester.pump();
           expect(find.text(t.planned.badge), findsOneWidget);
-          expect(find.text(t.planned.dateNote), findsOneWidget);
+          expect(findShown(t.planned.dateNote), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
           await tester.pumpAndSettle();
@@ -299,7 +302,7 @@ void main() {
     testWidgets('역 방문은 앞날을 받지 않는다', (tester) async {
       final t = AppLocale.ko.buildSync();
       await open(tester, future: false);
-      expect(find.text(t.planned.exactDay), findsNothing);
+      expect(findShown(t.planned.exactDay), findsNothing);
       await tester.enterText(find.byType(TextField), '2026-12-24');
       await tester.pump();
       expect(find.text(t.planned.badge), findsNothing);
@@ -374,7 +377,7 @@ void main() {
       RideQuery only({required bool ridden, required bool planned}) =>
           RideQuery(filter: RideFilter(ridden: ridden, planned: planned));
       Set<String> ids(RideQuery query) => {
-            for (final ride in applyRideQuery([planned, ridden], query, tonesOf: (_) => const {}, today: '2026-12-21')) ride.rideId.value,
+            for (final ride in arrangeRides([planned, ridden], query, tonesOf: (_) => const {}, today: '2026-12-21').rides) ride.rideId.value,
           };
       expect(ids(const RideQuery()), {'p', 'r'});
       expect(ids(only(ridden: false, planned: true)), {'p'});
@@ -382,7 +385,7 @@ void main() {
       expect(const RideFilter(planned: false).narrows, isTrue);
       // 그날이 오면 탄 기록이다
       expect({
-        for (final ride in applyRideQuery([planned], only(ridden: true, planned: false), tonesOf: (_) => const {}, today: '2026-12-24')) ride.rideId.value,
+        for (final ride in arrangeRides([planned], only(ridden: true, planned: false), tonesOf: (_) => const {}, today: '2026-12-24').rides) ride.rideId.value,
       }, {'p'});
     });
 
@@ -402,12 +405,12 @@ void main() {
           ],
           locale: locale,
           width: 320,
-          scale: 2,
+          scale: maxTextScale,
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.textContaining(t.planned.tripKm(ridden: '12.0', planned: '5.5')), findsOneWidget);
-        expect(find.textContaining(t.record.km(km: '3.0')), findsOneWidget);
+        expect(findShownContaining(t.planned.tripKm(ridden: '12.0', planned: '5.5')), findsOneWidget);
+        expect(findShownContaining(t.record.km(km: '3.0')), findsOneWidget);
       });
     }
 
@@ -425,10 +428,10 @@ void main() {
         );
         expect(data.planned, isTrue);
         expect(data.completed, isFalse);
-        await _pump(tester, RideTicket(data: data, onUndo: () {}), locale: locale, width: 320, scale: 1.3);
+        await _pump(tester, RideTicket(data: data, onUndo: () {}), locale: locale, width: 320, scale: maxTextScale);
         expect(tester.takeException(), isNull);
         expect(find.text('${t.planned.ticket} · ${t.planned.daysLeft(n: 3)}'), findsOneWidget);
-        expect(find.text(t.planned.newKm(km: '17.0')), findsOneWidget);
+        expect(findShown(t.planned.newKm(km: '17.0')), findsOneWidget);
         expect(find.text(t.ticket.plannedStamp), findsOneWidget);
         expect(find.text(t.ticket.completeStamp), findsNothing);
       });
@@ -448,7 +451,7 @@ void main() {
           ],
           locale: locale,
           width: 320,
-          scale: 2,
+          scale: maxTextScale,
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -497,7 +500,7 @@ void main() {
     String style(AppTokens tokens) =>
         railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', baseTiles: '/x/base.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: tokens);
 
-    test('예정 점선 층은 미승 선 위·탄 선 아래이고 둥근 끝 [1, 2.6] 점선, 굵기는 탄 선의 약 0.75배다', () {
+    test('곧 탈 구간 층은 미승 선 위·탄 선 아래이고 dasharray 없는 둥근 끝 흐린 실선이다', () {
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
         final layers = ((jsonDecode(style(tokens)) as Map<String, Object?>)['layers']! as List<Object?>).cast<Map<String, Object?>>();
         final ids = [for (final layer in layers) layer['id']! as String];
@@ -511,19 +514,27 @@ void main() {
             expect(at(id), lessThan(at(riddenJrLayer)));
             final layer = layers[at(id)];
             final paint = layer['paint']! as Map<String, Object?>;
-            expect(paint['line-dasharray'], plannedDash);
+            expect(paint.containsKey('line-dasharray'), isFalse);
             expect((layer['layout']! as Map<String, Object?>)['line-cap'], 'round');
+            expect((layer['layout']! as Map<String, Object?>)['line-join'], 'round');
             // 폐선 여부를 묻지 않는다
             expect(jsonEncode(layer['filter']), isNot(contains('closed')));
           }
           expect(at(plannedOtherLayer), lessThan(at(plannedJrLayer)));
           expect(at(plannedJrLayer), lessThan(ids.indexOf('$stationLayer$suffix')));
         }
+        // 파일을 가로질러도 같다: rail-osm의 안 탄 선(폐선 점선 포함)이 rail의 곧 탈 선·탄 선을 덮지 않는다 (高島町–桜木町)
+        const stack = [railClosedLayer, railLayer, railSoloLayer, plannedOtherLayer, plannedJrLayer, riddenClosedLayer, riddenOtherLayer, riddenJrLayer];
+        expect(
+          [for (final id in ids) if (stack.contains(id.replaceAll(osmSuffix, ''))) id],
+          [for (final id in stack) for (final suffix in ['', osmSuffix]) '$id$suffix'],
+        );
         final jr = layers.firstWhere((l) => l['id'] == plannedJrLayer)['paint']! as Map<String, Object?>;
-        expect(jr['line-color'], '#${(tokens.linePlannedJr.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
+        expect(jr['line-color'], '#${(tokens.mapLinePlannedJr.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
+        final other = layers.firstWhere((l) => l['id'] == plannedOtherLayer)['paint']! as Map<String, Object?>;
+        expect(other['line-color'], '#${(tokens.mapLinePlanned.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
       }
-      expect(plannedDash, [1.0, 2.6]);
-      expect(plannedWidths, [1.2, 1.8, 2.4, 3.4, 4.6]);
+      expect(plannedWidths, [1.6, 2.0, 2.4, 3.4, 4.6]);
       expect(plannedFilter(const {}), ['==', ['get', 'n'], -1]);
       expect(jsonEncode(plannedFilter({12, 3})), contains('"3","12"'));
     });

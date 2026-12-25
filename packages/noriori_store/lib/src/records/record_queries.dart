@@ -44,12 +44,19 @@ final class RecordQueries {
         '''
         SELECT r.id, r.date_input, r.service_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
                r.created_at, r.updated_at, r.import_source, r.from_alighted, r.to_alighted,
+               r.journey_id, r.journey_seq,
+               (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = first.from_node) AS from_role,
+               (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = last.to_node) AS to_role,
                json_array_length(r.transfer_nodes) AS transfer_count,
-               (SELECT group_concat(u.line_id, ',') FROM (
-                  SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
-                  UNION SELECT g.line_id FROM ride_leg g WHERE g.ride_id = r.id) u) AS line_ids,
+               -- 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다. 입력에 남은 이관 전 노선(江差線)으로
+               -- 이관 뒤 기록이 걸러지지 않게 한다 (DESIGN §6.1)
+               CASE WHEN c.resolve_status IN ('ok', 'partial')
+                    THEN (SELECT group_concat(DISTINCT k.line_id) FROM ride_leg_cache k WHERE k.ride_id = r.id)
+                    ELSE (SELECT group_concat(u.line_id, ',') FROM (
+                            SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
+                            UNION SELECT g.line_id FROM ride_leg g WHERE g.ride_id = r.id) u) END AS line_ids,
                first.line_label, first.from_label, last.to_label,
-               coalesce(lc.line_id, first.line_id) AS line_id, first.from_node, last.to_node,
+               coalesce(lc.line_id, first.line_id) AS line_id, lc.shown_line_id, first.from_node, last.to_node,
                coalesce((SELECT e.line_id FROM ride_leg_cache e WHERE e.ride_id = r.id ORDER BY e.seq DESC LIMIT 1),
                         last.line_id) AS to_line_id,
                CASE WHEN c.resolve_status IN ('ok', 'partial') THEN c.date
@@ -64,7 +71,7 @@ final class RecordQueries {
         WHERE r.deleted_at IS NULL
         ORDER BY shown IS NULL, shown DESC, r.created_at DESC
         ''',
-        readsFrom: {_db.rideTable, _db.rideCacheTable, _db.rideLegTable, _db.rideLegCacheTable},
+        readsFrom: {_db.rideTable, _db.rideCacheTable, _db.rideLegTable, _db.rideLegCacheTable, _db.rideNodeTable},
       ).watch().map((rows) => [
             for (final row in rows)
               RideSummary(
@@ -74,6 +81,7 @@ final class RecordQueries {
                 fromLabel: row.read('from_label'),
                 toLabel: row.read('to_label'),
                 lineId: row.read('line_id'),
+                shownLineId: row.readNullable('shown_line_id'),
                 toLineId: row.read('to_line_id'),
                 fromNode: row.read('from_node'),
                 toNode: row.read('to_node'),
@@ -99,6 +107,13 @@ final class RecordQueries {
                   final ids? when ids.isNotEmpty => ids.split(',').toSet(),
                   _ => const <String>{},
                 },
+                journeyId: switch (row.readNullable<String>('journey_id')) {
+                  final id? => RideId(id),
+                  null => null,
+                },
+                journeySeq: row.readNullable<int>('journey_seq'),
+                fromRole: _role(row.readNullable<String>('from_role')),
+                toRole: _role(row.readNullable<String>('to_role')),
               ),
           ]);
 
@@ -126,7 +141,7 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<int>('edge')});
   }
 
-  /// 예정 기록(「곧 탈 구간」)이 지날 구간. 지도의 점선이 쓴다. 탄 구간과 겹치는 것은 화면이 뺀다.
+  /// 예정 기록(「곧 탈 구간」)이 지날 구간. 지도의 옅은 선이 쓴다. 탄 구간과 겹치는 것은 화면이 뺀다.
   Stream<Set<int>> watchPlannedEdges({required String today}) => _db.customSelect(
         'SELECT DISTINCT edge FROM ride_edge WHERE ride_id IN ($_plannedIds)',
         variables: [d.Variable.withString(today)],
@@ -140,7 +155,7 @@ final class RecordQueries {
     return _edgeLines(ridden.sql, ridden.vars);
   }
 
-  /// 예정 구간마다 그 구간을 지날 기록의 노선. 점선의 JR·그 밖 색을 가린다.
+  /// 예정 구간마다 그 구간을 지날 기록의 노선. 옅은 선의 JR·그 밖 색을 가린다.
   Stream<Map<int, Set<String>>> watchPlannedEdgeLines({required String today}) =>
       _edgeLines('e.ride_id IN ($_plannedIds)', [d.Variable.withString(today)]);
 
@@ -166,9 +181,20 @@ final class RecordQueries {
               RideChangeReport(
                 edition: row.read('edition'),
                 createdAt: row.read('created_at'),
-                changes: decodeRideChanges(row.read('body')),
+                changes: _changesOf(row.read('body')),
               ),
           ]);
+
+  /// 백업에서 온 내역의 본문은 글자인지만 보고 받았다. 꼴이 어긋난 한 줄이 목록 전체를 막지 않게 빈 내역으로 본다.
+  static List<RideChange> _changesOf(String body) {
+    try {
+      return decodeRideChanges(body);
+    } on FormatException {
+      return const [];
+    } on TypeError {
+      return const [];
+    }
+  }
 
   // 기록의 해. 유효 날짜 범위(`effective_lo`~`effective_hi`)의 두 끝이 같은 해일 때만 안다.
   // 연대만 아는 기록도 폐지일이 범위를 한 해로 좁히면 든다. 날짜 모름은 하한이 없어 빠진다.
@@ -471,7 +497,18 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<int>('unit')});
   }
 
-  /// 마지막으로 바뀐 시각. 백업이 오래됐는지 판단한다.
+  /// [at] 뒤에 바뀐 기록 가운데 가장 먼저 바뀐 것의 시각. 없으면 null이고, [at]이 null이면 모든 기록에서 찾는다. 백업이 오래됐는지 여기서부터 잰다.
+  /// 기록에는 마지막으로 고친 시각만 남으므로, 백업되지 않은 기록을 또 고치면 그 기록은 다시 고친 때부터 센다.
+  Stream<int?> watchFirstChangeAfter(int? at) => _db.customSelect(
+        'SELECT min(at) AS at FROM ('
+        'SELECT min(updated_at) AS at FROM ride WHERE updated_at > ?1 '
+        'UNION ALL SELECT min(updated_at) FROM visit WHERE updated_at > ?1 '
+        'UNION ALL SELECT min(updated_at) FROM trip WHERE updated_at > ?1)',
+        variables: [d.Variable.withInt(at ?? -1)],
+        readsFrom: {_db.rideTable, _db.visitTable, _db.tripTable},
+      ).watchSingle().map((row) => row.readNullable<int>('at'));
+
+  /// 마지막으로 바뀐 시각.
   Stream<int?> watchLastChange() => _db.customSelect(
         'SELECT max(at) AS at FROM ('
         'SELECT max(updated_at) AS at FROM ride '
@@ -487,4 +524,6 @@ final class RecordQueries {
 
   ResolveStatus _status(String wire) =>
       ResolveStatus.values.firstWhere((s) => s.wire == wire, orElse: () => ResolveStatus.error);
+
+  NodeRole? _role(String? wire) => wire == null ? null : NodeRole.values.where((r) => r.wire == wire).firstOrNull;
 }

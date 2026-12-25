@@ -3,8 +3,8 @@
 #   apps → store → core. core는 순수 Dart, store는 Flutter를 모른다
 #   기능끼리 직접 import하지 않고, 화면은 저장소를 모른다
 #   화면과 라우터는 저장소 객체를 내주는 provider도 직접 쓰지 않는다. controller가 감싼 값만 본다
-#   팩의 `node` 표는 pack_export_names.dart만 읽는다. 나머지는 `node_public`이다 (docs/research/audit10-schema-design.md §3.2)
-#   기간 판정은 core의 date/period.dart에만 둔다. 그 밖의 `compareTo`는 아래 허용 목록의 개수까지만이다 (같은 글 §2.3)
+#   팩의 `node` 표는 pack_export_names.dart만 읽는다. 나머지는 `node_public`이다 (DESIGN §14.1)
+#   기간 판정은 core의 date/period.dart에만 둔다. core와 store의 팩 읽기(CMP_DIRS)에서 그 밖의 `compareTo`는 아래 허용 목록의 개수와 꼭 같아야 한다 (ARCHITECTURE §3.3)
 #   기준일 상수(defaultFloorDate)는 시험 기본값이다. 앱 코드는 팩이 정한 값을 쓴다
 import os,re,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +81,9 @@ CMP={
  'packages/noriori_core/lib/src/date/date_rules.dart':(8,'기준일과의 앞뒤 2, 탑승일이 오늘·1년 뒤인지 2, 예정인지 1, 지난 예정(그날이 왔는가·그 전에 저장했는가·확인한 날 뒤인가) 3'),
  'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
  'packages/noriori_core/lib/src/importing/csv_export.dart':(1,'순번 정렬'),
+ 'packages/noriori_core/lib/src/network/leg_marks.dart':(1,'고를 계통 정렬(계통 ID)'),
+ 'packages/noriori_core/lib/src/network/route_tree.dart':(1,'경로 그림 한 띠의 노드 정렬(자리)'),
+ 'packages/noriori_core/lib/src/network/route_figure_layout.dart':(2,'경로 그림 한 띠의 차례 정렬(레인 평균, 번호)'),
  'packages/noriori_core/lib/src/importing/csv_import.dart':(2,'후보 계통 정렬(본선 먼저, ID)'),
  'packages/noriori_core/lib/src/network/display_rules.dart':(48,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
  'packages/noriori_core/lib/src/network/line_stitch.dart':(6,'해 글자(개업·폐지 해)와 속한 기간이 끝난 해의 앞뒤 3, 옛 선형이 닫힌 뒤까지 열린 칸 1, 역마다 가장 이른 개업 해 2'),
@@ -91,8 +94,15 @@ CMP={
  'packages/noriori_core/lib/src/network/ride_interpreter.dart':(3,'유효 날짜 범위의 끝(가장 이른 끝 고르기) 3'),
  'packages/noriori_core/lib/src/network/route_resolver.dart':(2,'기준일보다 이른 이설 날짜 빼기 1, 경로의 칸이 함께 있던 날이 있는지(가장 늦은 시작이 가장 이른 끝보다 이른가) 1'),
  'packages/noriori_core/lib/src/network/selector.dart':(10,'끝난 연결의 이름 날 1, 가장 늦게 끝난·가장 먼저 시작한 기간 고르기 4, 이관일과의 앞뒤 2, 그날 뒤에 시작하는 칸의 첫 개업 3'),
- 'packages/noriori_core/lib/src/network/tapped_lines.dart':(2,'누른 선의 노선 정렬'),
+ 'packages/noriori_core/lib/src/network/tapped_lines.dart':(4,'누른 선의 노선 정렬 2, 역의 노선 정렬(갈래·노선 순서) 2'),
+ 'packages/noriori_core/lib/src/network/station_lines.dart':(2,'역의 노선 정렬(갈래·노선 순서)'),
+ 'packages/noriori_core/lib/src/network/station_services.dart':(4,'역 줄 계통 배지: 그 역에서 노선이 마지막으로 선 날(정차·칸 소속 끝 가운데 가장 늦은 것) 고르기 3, 계통 ID 정렬 1'),
+ 'packages/noriori_core/lib/src/network/journey_finder.dart':(9,'찾기 줄의 차례 비교(비용·자리 번호·경유 층은 뺄셈과 < 비교) 정의 1과 자리 번호 매기기(계통·노드) 2, 힙 3, 운휴 노선 정렬 1, 날짜 모름 ①½의 날이 오늘보다 이르고 기준일 뒤인지 2, 두 이관일 가운데 늦은 것 고르기 1'),
+ 'packages/noriori_core/lib/src/network/journey_choices.dart':(2,'후보 정렬의 칸 열 사전순 1, 뺄 칸 묶음의 계통 ID 정렬 1'),
  'packages/noriori_core/lib/src/pack/pack_choice.dart':(2,'판 이름(날짜·고침 번호) 순서'),
+ 'packages/noriori_core/lib/src/records/journey_fill.dart':(4,'채움 후보·사슬 시작점 정렬(만든 시각, 기록 ID)'),
+ 'packages/noriori_core/lib/src/records/journey_shape.dart':(3,'이어 탄 기록 하위의 묶음 차례 정렬(seq, 만든 시각, 기록 ID)'),
+ 'packages/noriori_core/lib/src/records/ride_services.dart':(1,'이어 볼 묶음을 탑승일 원문 차례로 세움(같은 날을 모으는 정렬)'),
  'packages/noriori_core/lib/src/score/activity.dart':(3,'폐지 해·노선 ID 정렬'),
  'packages/noriori_core/lib/src/score/browse_tree.dart':(3,'남은 거리·노선 순서 정렬 2, 가장 늦게 끝난 소속 행 1'),
  'packages/noriori_core/lib/src/score/collection.dart':(5,'완주율·순서·거리 정렬'),

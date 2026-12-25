@@ -13,7 +13,8 @@ final class NoticeTone {
 
 /// 색 토큰 (DESIGN §7.1). 지도 스타일 JSON도 이 값에서 만든다.
 ///
-/// 파랑과 빨강은 탄 구간과 기록 동작에만 쓴다. 녹색은 지도의 JR 탄 구간에만 쓴다. 나머지는 종이와 먹이다.
+/// 파랑과 빨강은 탄 구간과 기록 동작에만 쓴다. 녹색은 JR 구분(지도의 탄 구간·점, 기록 목록의 끝 점)에만 쓴다. 나머지는 종이와 먹이다.
+/// 경로 표시의 노선 색은 토큰이 아니라 팩의 자료다(DESIGN §2.7 「노선 색을 읽는 길」).
 @immutable
 final class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({
@@ -36,6 +37,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.lineClosedRidden,
     required this.linePlannedJr,
     required this.linePlanned,
+    required this.mapLinePlannedJr,
+    required this.mapLinePlanned,
     required this.onAccent,
     required this.noticeHand,
     required this.noticeClosed,
@@ -49,6 +52,18 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.mapRoadExpress,
     required this.mapRoadCasing,
     required this.mapForeignLand,
+    required this.mapForeignLine,
+    required this.mapForeignName,
+    required this.mapWood,
+    required this.mapWaterway,
+    required this.mapTerrainWater,
+    required this.mapHeightLow,
+    required this.mapHeightMid,
+    required this.mapHeightHigh,
+    required this.mapHeightPeak,
+    required this.mapReliefShadow,
+    required this.mapReliefHighlight,
+    required this.mapReliefAccent,
   });
 
   static const light = AppTokens(
@@ -71,6 +86,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     lineClosedRidden: Color(0xFFC8352B),
     linePlannedJr: Color(0xFF4C9C6C),
     linePlanned: Color(0xFF6A88E0),
+    mapLinePlannedJr: Color(0xFF62B180),
+    mapLinePlanned: Color(0xFF75A3E9),
     onAccent: Color(0xFFFFFFFF),
     noticeHand: NoticeTone(bracket: Color(0xFF5C6066), box: Color(0xFFEDE6D8), title: Color(0xFF1F2328), body: Color(0xFF5C6066)),
     noticeClosed: NoticeTone(bracket: Color(0xFFB9675B), box: Color(0xFFF6E2DD), title: Color(0xFF8E3324), body: Color(0xFF7E4A41)),
@@ -84,6 +101,18 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadExpress: Color(0xFFE5D2AA),
     mapRoadCasing: Color(0xFFDDD4C3),
     mapForeignLand: Color(0xFFD3D3D0),
+    mapForeignLine: Color(0xFFB2B4B3),
+    mapForeignName: Color(0xFF858886),
+    mapWood: Color(0xFFCDE1BC),
+    mapWaterway: Color(0xFF8CC6E8),
+    mapTerrainWater: Color(0xFFB4DDF2),
+    mapHeightLow: Color(0xFFC3DBB0),
+    mapHeightMid: Color(0xFFBDD0A3),
+    mapHeightHigh: Color(0xFFD6C6A4),
+    mapHeightPeak: Color(0xFFCDB591),
+    mapReliefShadow: Color(0xFF7A5A3C),
+    mapReliefHighlight: Color(0xFFFBFBEA),
+    mapReliefAccent: Color(0xFFA58A68),
   );
 
   static const dark = AppTokens(
@@ -106,6 +135,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     lineClosedRidden: Color(0xFFFF6B60),
     linePlannedJr: Color(0xFF308E55),
     linePlanned: Color(0xFF3A7AF0),
+    mapLinePlannedJr: Color(0xFF2C9155),
+    mapLinePlanned: Color(0xFF4981C8),
     onAccent: Color(0xFF0B1320),
     noticeHand: NoticeTone(bracket: Color(0xFFA7ADB5), box: Color(0xFF2B2F36), title: Color(0xFFE8EAED), body: Color(0xFFA7ADB5)),
     noticeClosed: NoticeTone(bracket: Color(0xFFD98A80), box: Color(0xFF3A2624), title: Color(0xFFFFB3A8), body: Color(0xFFD9A59D)),
@@ -119,6 +150,18 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadExpress: Color(0xFF384150),
     mapRoadCasing: Color(0xFF1A1E25),
     mapForeignLand: Color(0xFF222B33),
+    mapForeignLine: Color(0xFF3B4650),
+    mapForeignName: Color(0xFF6F7B86),
+    mapWood: Color(0xFF1B2E22),
+    mapWaterway: Color(0xFF24597C),
+    mapTerrainWater: Color(0xFF12344D),
+    mapHeightLow: Color(0xFF1D3325),
+    mapHeightMid: Color(0xFF263826),
+    mapHeightHigh: Color(0xFF3A3226),
+    mapHeightPeak: Color(0xFF4A3D2D),
+    mapReliefShadow: Color(0xFF0D0906),
+    mapReliefHighlight: Color(0xFF7A6A52),
+    mapReliefAccent: Color(0xFF241C14),
   );
 
   final Color land;
@@ -160,11 +203,16 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   final Color lineRiddenSoft;
   final Color lineClosedRidden;
 
-  /// 「곧 탈 구간」(예정 기록)의 점선 (DESIGN §5.5·§7.2). 탄 선의 녹색·파랑과 같은 갈래이고 한 단계 물러선 색이다:
-  /// 탄 선보다 덜 진하고 미승 선(먹)보다는 분명하다. 시험이 ΔE·대비로 지킨다.
-  /// 지도·범례·기록 목록의 예정 표시(속 빈 끝 점, 「예정」 칩)에만 쓴다
+  /// 「곧 탈 구간」(예정 기록)의 지도 밖 표시 (DESIGN §5.5·§7.1). 탄 선의 녹색·파랑과 같은 갈래이고 한 단계 물러선 색이다.
+  /// 기록 목록·승차권·배너·날짜 대화상자의 예정 표시(속 빈 끝 점, 「예정」 칩, 테두리)에만 쓴다. 지도는 [mapLinePlanned]를 쓴다
   final Color linePlannedJr;
   final Color linePlanned;
+
+  /// 지도·범례의 「곧 탈 구간」 흐린 실선 (DESIGN §5.5·§7.1). 탄 선 색([lineRiddenJr]·[lineRidden])을 땅([land]) 쪽으로 섞은 불투명 색이다
+  /// (라이트 40%, 다크 24%: 다크는 미승 회색이 밝아 40%면 전국 배율에서 회색 사이로 가라앉았다, 2026-12-22).
+  /// 탄 선보다 덜 진하고 미승 선(먹)보다는 분명하다. 시험이 ΔE·대비로 지킨다
+  final Color mapLinePlannedJr;
+  final Color mapLinePlanned;
 
   /// 파랑 위의 글자.
   final Color onAccent;
@@ -189,9 +237,31 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   /// 고속도로·간선 도로의 테두리.
   final Color mapRoadCasing;
 
-  /// 일본 밖 땅(주변국, 실효 지배 밖 섬 포함) (DESIGN §7.2). 이름·국경선 없이 바다 쪽으로 기운 흐린 땅 색이다.
+  /// 일본 밖 땅(주변국, 실효 지배 밖 섬 포함) (DESIGN §7.2). 바다 쪽으로 기운 흐린 땅 색이다.
   /// 일본 땅([land])보다 바다([water])에 가까워 일본이 늘 먼저 보이고, 바다와는 해안선을 알아볼 만큼만 다르다
   final Color mapForeignLand;
+
+  /// 주변국의 해안선·섬·육상 국경선과 국명 (DESIGN §7.2). 둘 다 주변국 땅과 한 계열이라 일본의 경계·역 이름보다 먼저 보이지 않는다
+  final Color mapForeignLine;
+  final Color mapForeignName;
+
+  /// 지형 지도의 숲과 강줄기 (DESIGN §7.1·§7.2). 숲은 연한 자연 초록이라 평야와 갈리면서 녹색 노선은 묻히지 않고, 강줄기는 가는 선이라 [mapTerrainWater]보다 조금 진하다
+  final Color mapWood;
+  final Color mapWaterway;
+
+  /// 지형 지도의 바다·호수·강. 맑은 하늘색이라 초록·갈색 산지와 갈린다. 플레인·일반 지도의 물([water])은 주변국 땅과의 색 차이에 묶여 있어 따로 둔다
+  final Color mapTerrainWater;
+
+  /// 지형 지도의 고도 색: 낮은 산(초록) → 중간 산(올리브) → 높은 산(황갈색) → 고봉(갈색). 평야에는 칠하지 않는다
+  final Color mapHeightLow;
+  final Color mapHeightMid;
+  final Color mapHeightHigh;
+  final Color mapHeightPeak;
+
+  /// 지형 지도의 산 음영: 그늘(흙 갈색), 볕, 가파른 곳. 다크는 갈색 능선의 볕으로 입체감을 낸다
+  final Color mapReliefShadow;
+  final Color mapReliefHighlight;
+  final Color mapReliefAccent;
 
   @override
   AppTokens copyWith() => this;

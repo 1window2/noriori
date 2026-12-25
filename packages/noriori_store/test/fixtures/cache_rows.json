@@ -25,6 +25,8 @@
     "id": "a",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -46,6 +48,8 @@
     "id": "b",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -67,6 +71,8 @@
     "id": "c",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "깨짐",
     "service_id": null,
     "times": null,
@@ -88,6 +94,8 @@
     "id": "d",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "모름",
     "service_id": null,
     "times": null,
@@ -109,6 +117,8 @@
     "id": "e",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -130,6 +140,8 @@
     "id": "t1",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -151,6 +163,8 @@
     "id": "t2",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -174,6 +188,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -189,6 +204,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -204,6 +220,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -219,6 +236,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 3,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -234,6 +252,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -249,6 +268,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -264,6 +284,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -279,6 +300,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -294,6 +316,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -309,6 +332,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -324,6 +348,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -443,7 +468,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 4,
@@ -451,7 +477,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    },
    {
     "_rowid": 5,
@@ -459,7 +486,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 2
+    "seq": 2,
+    "shown_line_id": null
    },
    {
     "_rowid": 6,
@@ -467,7 +495,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 3
+    "seq": 3,
+    "shown_line_id": null
    },
    {
     "_rowid": 7,
@@ -475,7 +504,8 @@
     "line_id": "l_a",
     "ride_id": "t1",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 8,
@@ -483,7 +513,8 @@
     "line_id": "l_a",
     "ride_id": "t1",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    },
    {
     "_rowid": 9,
@@ -491,7 +522,8 @@
     "line_id": "l_a",
     "ride_id": "t1",
     "route_id": "r_a",
-    "seq": 2
+    "seq": 2,
+    "shown_line_id": null
    },
    {
     "_rowid": 10,
@@ -499,7 +531,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    }
   ],
   "ride_edge": [
@@ -859,6 +892,8 @@
     "id": "a",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -880,6 +915,8 @@
     "id": "b",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -901,6 +938,8 @@
     "id": "c",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "깨짐",
     "service_id": null,
     "times": null,
@@ -922,6 +961,8 @@
     "id": "d",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "모름",
     "service_id": null,
     "times": null,
@@ -943,6 +984,8 @@
     "id": "e",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -964,6 +1007,8 @@
     "id": "t1",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -985,6 +1030,8 @@
     "id": "t2",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1006,6 +1053,8 @@
     "id": "f",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1029,6 +1078,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1044,6 +1094,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1059,6 +1110,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1074,6 +1126,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1089,6 +1142,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1104,6 +1158,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1119,6 +1174,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1134,6 +1190,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1149,6 +1206,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1164,6 +1222,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -1293,7 +1352,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 11,
@@ -1301,7 +1361,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 12,
@@ -1309,7 +1370,8 @@
     "line_id": "l_a",
     "ride_id": "t2",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 13,
@@ -1317,7 +1379,8 @@
     "line_id": "l_a",
     "ride_id": "f",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 14,
@@ -1325,7 +1388,8 @@
     "line_id": "l_a",
     "ride_id": "f",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    }
   ],
   "ride_edge": [
@@ -1609,6 +1673,8 @@
     "id": "a",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1630,6 +1696,8 @@
     "id": "b",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1651,6 +1719,8 @@
     "id": "c",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "깨짐",
     "service_id": null,
     "times": null,
@@ -1672,6 +1742,8 @@
     "id": "d",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "모름",
     "service_id": null,
     "times": null,
@@ -1693,6 +1765,8 @@
     "id": "e",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1714,6 +1788,8 @@
     "id": "t1",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1735,6 +1811,8 @@
     "id": "t2",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1756,6 +1834,8 @@
     "id": "f",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1777,6 +1857,8 @@
     "id": "g",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -1800,6 +1882,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1815,6 +1898,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1830,6 +1914,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1845,6 +1930,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1860,6 +1946,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1875,6 +1962,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1890,6 +1978,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1905,6 +1994,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1920,6 +2010,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1935,6 +2026,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1950,6 +2042,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1965,6 +2058,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1980,6 +2074,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1995,6 +2090,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -2138,7 +2234,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 12,
@@ -2146,7 +2243,8 @@
     "line_id": "l_a",
     "ride_id": "t2",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 15,
@@ -2154,7 +2252,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 16,
@@ -2162,7 +2261,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    },
    {
     "_rowid": 17,
@@ -2170,7 +2270,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 2
+    "seq": 2,
+    "shown_line_id": null
    },
    {
     "_rowid": 18,
@@ -2178,7 +2279,8 @@
     "line_id": "l_a",
     "ride_id": "g",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 19,
@@ -2186,7 +2288,8 @@
     "line_id": "l_a",
     "ride_id": "g",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    }
   ],
   "ride_edge": [
@@ -2541,6 +2644,8 @@
     "id": "a",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2562,6 +2667,8 @@
     "id": "b",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2583,6 +2690,8 @@
     "id": "c",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "깨짐",
     "service_id": null,
     "times": null,
@@ -2604,6 +2713,8 @@
     "id": "d",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "모름",
     "service_id": null,
     "times": null,
@@ -2625,6 +2736,8 @@
     "id": "e",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2646,6 +2759,8 @@
     "id": "t1",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2667,6 +2782,8 @@
     "id": "t2",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2688,6 +2805,8 @@
     "id": "f",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2709,6 +2828,8 @@
     "id": "g",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -2732,6 +2853,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2747,6 +2869,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2762,6 +2885,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2777,6 +2901,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2792,6 +2917,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2807,6 +2933,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2822,6 +2949,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2837,6 +2965,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2852,6 +2981,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2867,6 +2997,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2882,6 +3013,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2897,6 +3029,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2912,6 +3045,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2927,6 +3061,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -3077,7 +3212,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 2,
@@ -3085,7 +3221,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    },
    {
     "_rowid": 3,
@@ -3093,7 +3230,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 2
+    "seq": 2,
+    "shown_line_id": null
    },
    {
     "_rowid": 4,
@@ -3101,7 +3239,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 5,
@@ -3109,7 +3248,8 @@
     "line_id": "l_a",
     "ride_id": "t2",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 6,
@@ -3117,7 +3257,8 @@
     "line_id": "l_a",
     "ride_id": "g",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 7,
@@ -3125,7 +3266,8 @@
     "line_id": "l_a",
     "ride_id": "g",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    }
   ],
   "ride_edge": [
@@ -3480,6 +3622,8 @@
     "id": "a",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3501,6 +3645,8 @@
     "id": "b",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3522,6 +3668,8 @@
     "id": "c",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "깨짐",
     "service_id": null,
     "times": null,
@@ -3543,6 +3691,8 @@
     "id": "d",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": "모름",
     "service_id": null,
     "times": null,
@@ -3564,6 +3714,8 @@
     "id": "e",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3585,6 +3737,8 @@
     "id": "t1",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3606,6 +3760,8 @@
     "id": "t2",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3627,6 +3783,8 @@
     "id": "f",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3648,6 +3806,8 @@
     "id": "g",
     "import_raw": null,
     "import_source": null,
+    "journey_id": null,
+    "journey_seq": null,
     "note": null,
     "service_id": null,
     "times": null,
@@ -3671,6 +3831,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3686,6 +3847,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3701,6 +3863,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3716,6 +3879,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3731,6 +3895,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3746,6 +3911,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3761,6 +3927,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3776,6 +3943,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3791,6 +3959,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3806,6 +3975,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3821,6 +3991,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3836,6 +4007,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3851,6 +4023,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3866,6 +4039,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -4027,7 +4201,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 2,
@@ -4035,7 +4210,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    },
    {
     "_rowid": 3,
@@ -4043,7 +4219,8 @@
     "line_id": "l_a",
     "ride_id": "a",
     "route_id": "r_a",
-    "seq": 2
+    "seq": 2,
+    "shown_line_id": null
    },
    {
     "_rowid": 4,
@@ -4051,7 +4228,8 @@
     "line_id": "l_a",
     "ride_id": "b",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 5,
@@ -4059,7 +4237,8 @@
     "line_id": "l_a",
     "ride_id": "t2",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 6,
@@ -4067,7 +4246,8 @@
     "line_id": "l_a",
     "ride_id": "g",
     "route_id": "r_a",
-    "seq": 0
+    "seq": 0,
+    "shown_line_id": null
    },
    {
     "_rowid": 7,
@@ -4075,7 +4255,8 @@
     "line_id": "l_a",
     "ride_id": "g",
     "route_id": "r_a",
-    "seq": 1
+    "seq": 1,
+    "shown_line_id": null
    }
   ],
   "ride_edge": [

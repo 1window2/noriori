@@ -10,20 +10,30 @@ Every Line Since 1950
 Rides on the Right Day
 • Give each ride a date
 • Stations, distances, transfers and through services follow the network as it was that day
-• Log upcoming rides ahead, shown as dashed lines on the map
+• Log upcoming rides ahead, shown as faded lines on the map
 
-Offline Map & Line Diagrams
-• The map and line diagrams work without a connection
+Multi-Line Trips
+• Enter the start and end, then choose from up to 5 routes on a route map
+• Add via stations, and mark where you changed trains or stayed on
+• 417 past and present rail services, in their own colours and line symbols where known
+• Transfers follow official operator guidance, including walks between stations
+• Rides logged together stay grouped and can be edited as one
+
+Maps & Line Diagrams
+• Plain, Standard and Terrain maps, each in light and dark
+• The railway network and line diagrams work offline
+• Lakes, rivers, roads, buildings and terrain load when you are online
 • JR and other operators are drawn in different colours
-• Light and dark themes
 
 Stats & Collection
 • Completion by line, operator, prefecture and year
+• Badges for completed lines, operators and prefectures, and for station milestones
 • See which lines are almost complete
 • Find unridden sections near you
 
 Private by Design
 • Records stay on your device, with automatic backups to a folder you choose
+• Export your rides as CSV, or everything as a single JSON backup file
 • No account, no ads, no tracking
 • Location is only used to find nearby unridden sections and never leaves the device
 

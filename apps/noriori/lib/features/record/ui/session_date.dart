@@ -1,17 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
+import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 날짜는 큰 줄 대신 제목 옆의 칩이다.
 class SessionDateChip extends StatelessWidget {
-  const SessionDateChip({super.key, required this.label, required this.onTap});
+  const SessionDateChip({super.key, required this.label, this.shown, required this.onTap});
 
+  /// 화면 읽기가 읽는 온전한 글.
   final String label;
+
+  /// 좁아서 줄인 글(「예정 · 」을 뺀 날짜). 없으면 [label]을 그대로 보인다.
+  final String? shown;
   final VoidCallback onTap;
+
+  /// [label]을 적은 칩의 폭. 머리글이 제목 자리를 잴 때 쓴다. 아래 칩의 여백·화살표·테두리와 같은 값이다
+  static double widthOf(BuildContext context, String label) =>
+      textWidth(context, label, Theme.of(context).textTheme.labelMedium).ceilToDouble() + 12 + 8 + 2 + 16 + 2;
+
+  /// 칩 곁에 남아야 하는 제목 폭. 노선 이름의 앞 서너 글자를 읽을 수 있다(머리글의 회사 이름 칸도 72다). 이보다 좁으면 흐르는 이름이 한 글자도 안 보이거나 반 글자만 보였다
+  static double minTitle(BuildContext context) => MediaQuery.textScalerOf(context).scale(72);
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +48,7 @@ class SessionDateChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 2,
               children: [
-                Text(label, style: text.labelMedium?.copyWith(color: tokens.text)),
+                Text(shown ?? label, maxLines: 1, softWrap: false, style: text.labelMedium?.copyWith(color: tokens.text)),
                 Icon(Icons.expand_more, size: 16, color: tokens.textMuted),
               ],
             ),
@@ -61,7 +75,11 @@ class SessionDateDialog extends StatefulWidget {
     required this.today,
     required this.firstYear,
     this.allowFuture = false,
+    this.visit = false,
   });
+
+  /// 역 방문의 날짜다. 제목이 「방문일」이고 탑승 기록에만 맞는 안내(직통·환승)는 보이지 않는다.
+  final bool visit;
 
   final String? current;
   final String today;
@@ -80,7 +98,9 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   late final _field = TextEditingController(
     text: dateFieldText(widget.current),
   );
-  String? _error;
+
+  /// 받지 않은 글([text])과 그 까닭([why]). 글을 고치면 지운다.
+  ({String text, String why})? _refused;
 
   String? get _horizon => widget.allowFuture ? futureHorizon(widget.today) : null;
 
@@ -105,7 +125,12 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
 
   void _watch() {
     final planned = _plannedNow();
-    if (planned != _planned) setState(() => _planned = planned);
+    final edited = _refused != null && _refused!.text != _field.text;
+    if (planned == _planned && !edited) return;
+    setState(() {
+      _planned = planned;
+      if (edited) _refused = null;
+    });
   }
 
   String _refusal() => rideDateRefusal(context, _field.text, today: widget.today, allowFuture: widget.allowFuture);
@@ -116,12 +141,12 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
       final value = parseRideInput(_field.text, today: widget.today, horizon: _horizon);
       // 달력의 첫 해보다 이른 날짜는 받지 않는다. 달력(showDatePicker)은 막는데 글로 적으면 통과해 날짜 모름으로 조용히 바뀌었다 (10-2회차 Q5)
       if (value != null && int.parse(DateSpan.parse(value).lo.substring(0, 4)) < widget.firstYear) {
-        setState(() => _error = t.dateTooEarly(year: widget.firstYear));
+        setState(() => _refused = (text: _field.text, why: t.dateTooEarly(year: widget.firstYear)));
         return;
       }
       Navigator.pop(context, DateAnswer(value));
     } on FormatException {
-      setState(() => _error = _refusal());
+      setState(() => _refused = (text: _field.text, why: _refusal()));
     }
   }
 
@@ -156,16 +181,16 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   Widget build(BuildContext context) {
     final t = context.t.session;
     return AlertDialog(
-      title: Text(t.dateTitle),
-      content: SingleChildScrollView(
-        child: Column(
+      title: Text(widget.visit ? t.visitDateTitle : t.dateTitle),
+      scrollable: true,
+      content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _field,
               decoration: InputDecoration(
                 hintText: t.dateHint,
-                errorText: _error,
+                errorText: _refused?.why,
               ),
             ),
             // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08). 좁은 폭·큰 글자에서는 줄을 바꾼다
@@ -186,7 +211,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                   spacing: 8,
                   children: [
                     PlannedPill(label: context.t.planned.badge),
-                    Expanded(child: Text(context.t.planned.dateNote, style: Theme.of(context).textTheme.bodySmall)),
+                    Expanded(child: NoticeText(context.t.planned.dateNote, style: Theme.of(context).textTheme.bodySmall)),
                   ],
                 ),
               )
@@ -195,16 +220,15 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(context.t.planned.exactDay, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  child: NoticeText(context.t.planned.exactDay, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 ),
               ),
             // 날짜 모름 화면의 기준을 알린다: 역은 모든 시기, 연결(직통·환승)은 마지막 상태 (사용자 결정 2026-11-19)
-            Align(
+            if (!widget.visit) Align(
               alignment: Alignment.centerLeft,
-              child: Text(t.dateUnknownHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              child: NoticeText(t.dateUnknownHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
           ],
-        ),
       ),
       actions: [
         TextButton(
@@ -254,10 +278,20 @@ class PlannedPill extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
       ),
     );
   }
+}
+
+/// 새 기록의 저장 단추 글. 앞날이면 「예정 저장」, 아니면 「기록하기」다 (DESIGN §5.5). 노선 선택기·운행 계통 입력·여러 노선 한 번에 기록이 같이 쓴다.
+String saveLabel(BuildContext context, String? dateInput, String today) =>
+    isPlannedInput(dateInput, today) ? context.t.planned.save : context.t.session.save;
+
+/// 고른 탑승일의 글. 앞날이면 「예정 · 2027.5.1」이다 (DESIGN §5.5).
+String rideDateText(BuildContext context, String dateInput, String today) {
+  final day = dateText(context.t, dateInput);
+  return isPlannedInput(dateInput, today) ? '${context.t.planned.badge} · $day' : day;
 }
 
 /// 예정 기록의 짧은 이름: 「예정 · D-3」. 오늘이 그날이거나 지났으면 null이다.
@@ -268,6 +302,28 @@ String? plannedLabel(BuildContext context, String? dateInput, String today) {
   return '${t.badge} · ${t.daysLeft(n: days)}';
 }
 
+/// 기본 탑승일이 막차 기준으로 전날일 때의 안내 한 줄 (DESIGN §8.0). 고른 날짜([dateInput])가 기본 탑승일이고
+/// 그 값이 오늘(JST 자정 기준)과 다를 때만 보인다. 그 밖에는 자리를 차지하지 않는다.
+class LastTrainDayNote extends ConsumerWidget {
+  const LastTrainDayNote({super.key, required this.dateInput, this.padding = const EdgeInsets.fromLTRB(24, 4, 24, 8)});
+
+  final String? dateInput;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(rideDefaultDateProvider);
+    if (dateInput == null || dateInput != shown || shown == ref.watch(todayProvider)) return const SizedBox.shrink();
+    return Padding(
+      padding: padding,
+      child: NoticeText(
+        context.t.session.lastTrainDay,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.tokens.textMuted),
+      ),
+    );
+  }
+}
+
 /// 그날 그 구간을 탈 수 없다는 경고. 저장이나 날짜 변경을 받지 않았음을 [body]로 알린다 (DESIGN §2.8 J).
 Future<void> showUnridable(BuildContext context, String body) {
   final t = context.t.session;
@@ -275,7 +331,7 @@ Future<void> showUnridable(BuildContext context, String body) {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(t.unridableTitle),
-      content: Text(body),
+      content: NoticeText(body),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(t.unridableOk)),
       ],

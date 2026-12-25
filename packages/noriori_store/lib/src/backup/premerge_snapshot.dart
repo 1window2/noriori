@@ -2,11 +2,12 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../db/user_db.dart';
 import '../records/record_store.dart';
+import 'backup_access.dart';
 import 'backup_folder.dart';
 
 /// 병합 전 스냅샷 한 줄. 복원 화면의 「병합 전 기록」 묶음이 보여 주고, 되돌리기가 읽는다.
 final class SnapshotEntry {
-  const SnapshotEntry({required this.folder, required this.name, required this.takenAt, this.rowCount});
+  const SnapshotEntry({required this.folder, required this.name, required this.takenAt, this.rideCount});
 
   /// 스냅샷이 있는 자리. 고른 백업 폴더이거나 앱 안 폴더다.
   final BackupFolder folder;
@@ -15,8 +16,8 @@ final class SnapshotEntry {
   /// 만든 시각. 이름에 적혀 있다.
   final int takenAt;
 
-  /// 든 행 수. 지금 읽을 수 없으면 null이다.
-  final int? rowCount;
+  /// 살아 있는 탑승 기록 수. 지금 읽을 수 없으면 null이다.
+  final int? rideCount;
 }
 
 /// 스냅샷을 남기려던 결과. 병합과 되돌리기는 [SnapshotFailed]면 하지 않는다.
@@ -41,7 +42,7 @@ final class SnapshotFailed extends SnapshotKeep {
   const SnapshotFailed();
 }
 
-/// 병합 직전에 지금 기록을 남긴다 (9회차 보안 점검 S06, docs/research/audit9-2-app-retention-design.md §3.2).
+/// 병합 직전에 지금 기록을 남긴다 (9회차 보안 점검 S06, ARCHITECTURE §3.7).
 ///
 /// 병합은 같은 ID에서 시각이 늦은 쪽이 이긴다. 받은 파일이 시각을 속였으면 기록이 덮이거나 삭제
 /// 표시로 바뀐다. 이 스냅샷으로 되돌린다. 회전은 스냅샷을 지우지 않고(`rotationVictims`),
@@ -89,13 +90,8 @@ final class PremergeSnapshot {
         header: BackupHeader(userVersion: appUserVersion, edition: edition, appBuild: appBuild, exportedAt: at),
         contents: local,
       ).encode();
-      await folder.write(name, text);
-      // 자동 백업과 같이 다시 읽어 같을 때만 쓴 것으로 친다. 잘린 파일은 남기지 않는다
-      if (await folder.read(name) == text) {
-        return SnapshotKept(SnapshotEntry(folder: folder, name: name, takenAt: at, rowCount: local.rowCount));
-      }
-      await folder.delete(name);
-      return const SnapshotFailed();
+      if (!await folder.writeVerified(name, text)) return const SnapshotFailed();
+      return SnapshotKept(SnapshotEntry(folder: folder, name: name, takenAt: at, rideCount: local.rideCount));
     } on Object {
       return const SnapshotFailed();
     }
@@ -118,7 +114,7 @@ final class PremergeShelf {
         final at = premergeTakenAt(name);
         if (at == null) continue;
         final contents = await _contents(place, name);
-        found.add(SnapshotEntry(folder: place, name: name, takenAt: at, rowCount: contents?.rowCount));
+        found.add(SnapshotEntry(folder: place, name: name, takenAt: at, rideCount: contents?.rideCount));
       }
     }
     return found..sort((a, b) => b.takenAt.compareTo(a.takenAt));
@@ -154,15 +150,6 @@ final class PremergeShelf {
     }
   }
 
-  Future<BackupContents?> _contents(BackupFolder place, String name) async {
-    try {
-      final text = await place.read(name);
-      if (text == null) return null;
-      final header = BackupFile.decodeHeader(text);
-      if (restorePath(header: header, appVersion: appUserVersion) == RestorePath.refuse) return null;
-      return BackupFile.decode(text, upgradeTo: appUserVersion, steps: steps).contents;
-    } on Object {
-      return null;
-    }
-  }
+  Future<BackupContents?> _contents(BackupFolder place, String name) async =>
+      openBackup(await place.readOrNull(name), appUserVersion: appUserVersion, steps: steps).file?.contents;
 }

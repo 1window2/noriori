@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-# 완성된 DB를 원자료와 전수 대조한다. 파이프라인의 판정 코드는 쓰지 않는다(노선도 HTML 해석 tools/wparse.py와 data/source 읽기만 빌린다). 결과: build/audit_ext.json
-import sqlite3,json,os,re,math,collections,csv,zipfile,unicodedata,sys
+# 완성된 DB를 원자료와 전수 대조한다. 파이프라인의 판정 코드는 쓰지 않는다. 빌리는 것은 노선도 HTML 해석(tools/wparse.py), data/source 읽기, 뜻이 하나뿐인 규칙(tools/rules.py의 꺾임 한도·방향·모호한 날짜·글자 대응)이다. 결과: build/audit_ext.json
+import sqlite3,json,os,re,math,collections,csv,functools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,fuzzy_date,FUZZY_TAIL,dist_m
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m,hav
 from common import open_ro
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
@@ -62,6 +62,7 @@ def info(k,sample,**kw):
 def counts(*ks):
     """항목 열쇠들의 건수(진행 줄에 찍는 용도)"""
     return {k:R[k]['n'] for k in ks}
+@functools.lru_cache(maxsize=None)
 def nz(s):
     s=unicodedata.normalize('NFKC',s or '')
     s=re.sub(r'[〈<(（].*?[〉>)）]','',s).replace('【旧】','').strip('*[] ')
@@ -174,9 +175,6 @@ if f:
         p=ft['properties'];g=ft['geometry']['coordinates']
         c=g[len(g)//2] if isinstance(g[0],list) else g
         pts[nz(p.get('N02_005',''))].append((c[1],c[0],p.get('N02_003',''),p.get('N02_004','')))
-def hav(a,b):
-    """두 (위도, 경도) 사이 거리(km)"""
-    return dist_m(a[0],a[1],b[0],b[1])/1000
 far=[];ok=0;none=0
 for r in m.execute("select p.node_id,p.lat,p.lon,p.quality,p.source from node_position p where p.lat is not null and p.node_id in (select node_id from route_stop where is_stop=1 and valid_to='ongoing')"):
     nmz=names(r['node_id']);c=[]
@@ -350,11 +348,10 @@ put('E19 표 구간을 계통에서 못 찾음',nf,40)
 print(counts('E17','E18','E19'),okc)
 # ---- 9. 위키 캐시·N05와 원인별 대조 (2회차 종합 K01·K11·K12·K18·K23·K25·K26·K28·K29·K36, 묶음 B5)
 # data/imports의 로컬 캐시만 읽는다(외부 요청 없음). 위키 노선도 행은 HTML 표 해석기(tools/wparse.py)로 읽는다. 판정 규칙은 여기서 따로 둔다
-import gzip,hashlib,datetime,sys
-sys.path.insert(0,os.path.join(ROOT,'tools'))
+import gzip,hashlib,datetime
 import wparse as wp
-from lib import load,lohi,AS_OF
-ON='ongoing';BASE=FLOOR
+from lib import load,AS_OF
+BASE=FLOOR
 ALLJA=collections.defaultdict(list)   # 노드의 모든 일본어 이름 행(옛·노선 전용 포함)
 for i,x,li,vf,vt in n.execute("select entity_id,text,line_id,valid_from,valid_to from name where entity_type='node' and lang='ja'"):ALLJA[i].append((x,li,vf,vt))
 OLDT=collections.defaultdict(set)
@@ -1069,6 +1066,17 @@ _RSFB=set()
 if os.path.exists(os.path.join(B,'report.json')):
     _RSFB={tuple(x[:3]) for x in json.load(open(os.path.join(B,'report.json'),encoding='utf-8')).get('warnings',{}).get('rside_fallback',[])}
 else:NODATA.append(('build/report.json','K68의 선형 방향 대체 판정(rside_fallback)'))
+# 그 방면으로 간 운행 계통이 모두 서지 않고 지나가는 자리는 되돌아가는 이음이 아니다(rules.passed_turns, 스위치백 표식과 같은 규칙)
+_CLO={r_[0] for r_ in m.execute('select id from route where closed=1')}
+def _wayx(r,a,b):return way_of([s_['node_id'] for s_ in stops[r]],a,b,r in _CLO)
+_SVP=collections.defaultdict(list);_SVS=collections.defaultdict(set)
+for r_ in m.execute('select service_id,edition,route_id,from_node,to_node from service_part order by service_id,edition,seq'):_SVP[tuple(r_[:2])].append(tuple(r_[2:]))
+for r_ in m.execute('select service_id,edition,node_id from service_stop'):_SVS[tuple(r_[:2])]|={r_[2],GRP.get(r_[2]) or r_[2]}
+_SVA={tuple(r_[:2]) for r_ in m.execute('select service_id,edition from service_edition where all_stops=1')}
+_PASS=passed_turns(t_ for k_,p_ in _SVP.items() for t_ in service_turns(p_,lambda n_,k_=k_:k_ in _SVA or bool({n_,GRP.get(n_)}&_SVS[k_]),_wayx))
+def passed(rid,x,own,q,m_,nx_):
+    """계통 rid의 끝 역 x(칸 own으로 들어옴)에서 상대 계통 q의 역 m_을 지나 nx_ 쪽으로 가는 이음이 지나가기만 하는 자리인가"""
+    a_,b_=_EN[own];return (rid,x,_wayx(rid,x,b_ if a_==x else a_),q,m_,_wayx(q,m_,nx_)) in _PASS
 rows1=[];rows2=[]
 for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,valid_from,valid_to,other_route_id from route_link where kind='continue'"):
     rid,seq,ol,on_,nx_,vf,vt,orr=k;x=_SEQN.get((rid,seq))
@@ -1100,13 +1108,14 @@ for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,
         th=turn_limit(LTY.get(A),LTY.get(ol))
         if a1 is None:break
         # 곧은 반대쪽이 그날 궤간이 맞지 않아 생성기가 되돌아가는 쪽으로 이은 곳(大曲 田沢湖線·新庄 陸羽西線 → 奥羽本線, 秋田·山形新幹線 방향 전환)은 판정된 것이다 (9회차 L)
-        if (rid,x,ol) in _RSFB:continue
+        if (rid,x,ol) in _RSFB or passed(rid,x,own[0],q,m_,nx_):continue
         if a1<th and a2 is not None and a2>=th and (A,ol) not in _EXPL:rows1.append((rid,nn(x),ln(ol),nn(nx_),round(a1),round(a2),vf,vt))
         elif a1<th and a2 is None:rows2.append((rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
         break
 # 확인 목록: 곧게 나가는 방면이 그날 다른 계통(옛 경로 계통 등)에만 있는 곳(内房線 蘇我 1958 전), 화물선 계통의 하루 임시 여객 행이 남는다. 생성기는 같은 계통 안에서는 곧은 쪽을 고른다
 put('K68a 이어짐이 되돌아가는 방면을 고름(곧게 이어지는 반대쪽이 있음, 선형 각, 확인 목록)',rows1,40,lvl='warn')
-put('K68b 스위치백형 끝-끝 이어짐(선형 각이 기준 미만, 사용자 결정 2026-11-12로 이어짐, 확인 목록)',rows2,60,lvl='warn')
+# 2026-12-02 결정: 되돌아가야 하는 연결은 환승이고, 여객 열차가 스위치백으로 실제 직통한 기간만 이어짐이다(DESIGN §2.9). 이 목록은 그 직통 기간이 있었는지 다시 가를 후보다
+put('K68b 스위치백형 끝-끝 이어짐(선형 각이 기준 미만, 실제 직통 기간이 있는지 가를 목록)',rows2,60,lvl='warn')
 # 노선에 이어지지 않은 위키 문서(下津井電鉄線·磐梯急行電鉄 등): 문서에 나온 역 이름이 그 노선 역의 60% 이상(3역 이상)이면 그 노선 문서로 본다
 LNM=collections.defaultdict(set)
 for l,xs in rnodes.items():
@@ -1751,9 +1760,9 @@ for t,rs in _cur.items():
         own=[o for o in rs if o[0]!=r[0] and o[3]!='auto:name_key' and o[2]==r[2] and o[0] in _pos5 and r[0] in _pos5 and _d105(_pos5[o[0]],_pos5[r[0]])<1]
         if far and not own:K105.append((r[0],t,r[2],sorted(far)[:3]))
 put('K105 노드 읽기가 이름 열쇠 손 표로 다른 곳 같은 이름 역과 공유',K105,60,lvl='err')
-# ---- K106 지금 운영 중인 역(여는 계통에 오늘도 정차)에 읽기가 없음 (13회차 2026-11-19 사용자 지시: 「모든 현재 운영 중인 역은 읽기가 있어야 한다」) ----
+# ---- K106 지금 운영 중인 역(어느 계통에든 오늘도 정차)에 읽기가 없음 (13회차 2026-11-19 사용자 지시: 「모든 현재 운영 중인 역은 읽기가 있어야 한다」) ----
 K106=[]
-for r in m.execute("select distinct s.node_id from route_stop s join route r on r.id=s.route_id where s.is_stop=1 and s.valid_to='ongoing' and (r.closed is null or r.closed=0)"):
+for r in m.execute("select distinct s.node_id from route_stop s where s.is_stop=1 and s.valid_to='ongoing'"):
     t=n.execute("select text,kana from name where entity_type='node' and lang='ja' and entity_id=? and valid_from is null and valid_to is null",(r[0],)).fetchone()
     if not t or not t[1]:K106.append((r[0],t[0] if t else None))
 put('K106 지금 운영 중인 역에 읽기 없음',K106,60,lvl='err')
@@ -1883,7 +1892,7 @@ rows=[]
 for x in NB:
     if x['g'] not in('jr','pr','tm'):continue
     st=[(nz(re.sub(r'^\(臨\)','',l.strip('*').strip('[]'))),float(k)) for l,k in x['s']]
-    cnt_=collections.Counter(r_ for nm_,_ in st for r_ in _byname179.get(nm_,()))
+    cnt_=collections.Counter(r_ for nm_,_ in st for r_ in sorted(_byname179.get(nm_,())))   # 동점이면 늘 같은 계통
     if not cnt_:continue
     rid_,c_=cnt_.most_common(1)[0]
     if c_<max(3,len(st)//2):continue
@@ -2011,17 +2020,19 @@ def _rv196(rid,seq,ol,nx_,vf,vt):
 _RVJ={(x['a'],x['b'],x['at'][0]) for x in _THX if 'reverse' in x}|{(x['b'],x['a'],x['at'][1]) for x in _THX if 'reverse' in x}
 def _ang196(rid,seq,ol,on_,nx_,vf,vt,orr):
     x=_SEQN.get((rid,seq));_p=ivl(vf,vt)
-    if not _p or not x or not nx_ or rid not in routes:return None,None
+    if not _p or not x or not nx_ or rid not in routes:return None,None,False
     d_=AS_OF if vt=='ongoing' else (_p[2] or AS_OF)
     if vt!='ongoing':
         try:d_=(datetime.date.fromisoformat(d_)-datetime.timedelta(days=1)).isoformat()
         except ValueError:pass
     A=routes[rid]['line_id'];m_=on_ or x
     own=[e for e in _REDGE[rid] if x in _EN.get(e,())]
-    if len(own)!=1:return None,None
+    if len(own)!=1:return None,None,False
     vo=_gdir(own[0],x)
     for q in ([orr] if orr else line_routes.get(ol,[])):
         L=[s_['node_id'] for s_ in stops[q]]
+        # 두 노선이 한 역의 다른 노드에서 만나면(札幌 西4丁目) 상대 계통이 가진 같은 역의 노드에서 잰다
+        if m_ not in L:m_=next((y for y in L if GRP.get(y) and GRP.get(y)==GRP.get(m_)),m_)
         if m_ not in L or nx_ not in L:continue
         i,j=L.index(m_),L.index(nx_);st_=1 if j>i else -1
         ed=[e for e in _REDGE[q] if m_ in _EN.get(e,()) and _eopen(e,ol,d_)]
@@ -2030,15 +2041,15 @@ def _ang196(rid,seq,ol,on_,nx_,vf,vt,orr):
             f_=[e for e in ed if L[kk] in _EN[e]]
             if f_:en=f_[0];break
         if not en:continue
-        return _ang(vo,_gdir(en,m_)),turn_limit(LTY.get(A),LTY.get(ol))
-    return None,None
+        return _ang(vo,_gdir(en,m_)),turn_limit(LTY.get(A),LTY.get(ol)),passed(rid,x,own[0],q,m_,nx_)
+    return None,None,False
 rows196=[];rows197={}
 for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,valid_from,valid_to,other_route_id from route_link where kind='continue'"):
     rid,seq,ol,on_,nx_,vf,vt,orr=k;rv=1 if _rv196(rid,seq,ol,nx_,vf,vt) else 0
-    a1,th=_ang196(rid,seq,ol,on_,nx_,vf,vt,orr)
+    a1,th,ps_=_ang196(rid,seq,ol,on_,nx_,vf,vt,orr)
     x=_SEQN.get((rid,seq))
-    if rv==1 and (a1 is None or a1>=th):rows196.append((rid,nn(x),ln(ol),nn(nx_) if nx_ else None,None if a1 is None else round(a1),vf,vt))
-    elif rv!=1 and a1 is not None and a1<th and (routes[rid]['line_id'],ol,x) not in _RVJ:rows197.setdefault((rid,x,ol),(rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
+    if rv==1 and (a1 is None or a1>=th or ps_):rows196.append((rid,nn(x),ln(ol),nn(nx_) if nx_ else None,None if a1 is None else round(a1),vf,vt))
+    elif rv!=1 and not ps_ and a1 is not None and a1<th and (routes[rid]['line_id'],ol,x) not in _RVJ:rows197.setdefault((rid,x,ol),(rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
 put('K196 스위치백 표식(route_link_reverse) 끝 역 이어짐의 선형 각이 되돌아가는 각이 아님(옛 역 배선, 확인 목록)',rows196,40,lvl='warn')
 put('K197 되돌아가는 끝 역 이어짐(선형 각 기준 미만)인데 근거 표에 스위치백 직통 판정(THROUGH reverse 칸)이 없음(확인 목록)',sorted(rows197.values()),80,lvl='warn')
 for v in R.values():v.setdefault('lvl','report')

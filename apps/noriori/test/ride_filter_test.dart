@@ -20,6 +20,9 @@ RideSummary _ride(
   String? service,
   String? importSource,
   Set<String> lineIds = const {},
+  String? dateInput,
+  String? journey,
+  int? seq,
 }) =>
     RideSummary(
       rideId: RideId(id),
@@ -36,11 +39,18 @@ RideSummary _ride(
       serviceName: service,
       importSource: importSource,
       lineIds: lineIds,
+      dateInput: dateInput ?? date,
+      journeyId: journey == null ? null : RideId(journey),
+      journeySeq: seq,
     );
 
 List<String> _ids(Iterable<RideSummary> rides) => [for (final ride in rides) ride.rideId.value];
 
 Set<RailTone> _none(RideSummary ride) => const {};
+
+/// 목록 화면과 같은 길([arrangeRides])로 [rides]를 세운 차례.
+List<RideSummary> _sorted(List<RideSummary> rides, RideSort sort) =>
+    arrangeRides(rides, RideQuery(sort: sort), tonesOf: _none).rides;
 
 void main() {
   group('정렬', () {
@@ -52,20 +62,20 @@ void main() {
     ];
 
     test('탑승일자: 내림·오름 모두 날짜 모름은 맨 아래', () {
-      expect(_ids(sortRides(rides, const RideSort())), ['c', 'a', 'd', 'b']);
-      expect(_ids(sortRides(rides, const RideSort(descending: false))), ['d', 'a', 'c', 'b']);
+      expect(_ids(_sorted(rides, const RideSort())), ['c', 'a', 'd', 'b']);
+      expect(_ids(_sorted(rides, const RideSort(descending: false))), ['d', 'a', 'c', 'b']);
     });
 
     test('거리: 내림·오름 모두 거리 없음은 맨 아래', () {
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.distance))), ['b', 'a', 'd', 'c']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.distance, descending: false))), ['d', 'a', 'b', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.distance))), ['b', 'a', 'd', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.distance, descending: false))), ['d', 'a', 'b', 'c']);
     });
 
     test('추가일자·수정일자: 방향대로', () {
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.added))), ['b', 'd', 'a', 'c']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.added, descending: false))), ['c', 'a', 'd', 'b']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.updated))), ['c', 'a', 'd', 'b']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.updated, descending: false))), ['b', 'd', 'a', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.added))), ['b', 'd', 'a', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.added, descending: false))), ['c', 'a', 'd', 'b']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.updated))), ['c', 'a', 'd', 'b']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.updated, descending: false))), ['b', 'd', 'a', 'c']);
     });
 
     test('같은 값은 탑승일자 → 추가일자 → 수정일자 → 거리 → ID 차례로 가른다', () {
@@ -79,18 +89,18 @@ void main() {
         _ride('t', date: null, km10: 10, created: 9, updated: 9),
       ];
       // 거리가 모두 같은 줄 안: 탑승일자 내림 → 추가일자 → 수정일자 → 거리 → ID
-      final byDistance = sortRides(
+      final byDistance = _sorted(
         [for (final ride in tied) if (ride.km10 == 10) ride],
         const RideSort(key: RideSortKey.distance),
       );
       expect(_ids(byDistance), ['u', 'v', 'w', 'y', 'z', 't']);
       // 탑승일자가 같으면 추가 → 수정 → 거리(내림) → ID
-      expect(_ids(sortRides(tied, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
+      expect(_ids(_sorted(tied, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
       // 입력 차례를 바꿔도 결과는 같다
       for (var i = 0; i < 5; i++) {
         final shuffled = [...tied]..shuffle();
-        expect(_ids(sortRides(shuffled, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
-        expect(_ids(sortRides(shuffled, const RideSort(key: RideSortKey.added))), _ids(sortRides(tied, const RideSort(key: RideSortKey.added))));
+        expect(_ids(_sorted(shuffled, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
+        expect(_ids(_sorted(shuffled, const RideSort(key: RideSortKey.added))), _ids(_sorted(tied, const RideSort(key: RideSortKey.added))));
       }
     });
 
@@ -135,7 +145,7 @@ void main() {
       },
     );
     List<String> find(String text, [RideFilter filter = const RideFilter()]) =>
-        _ids(applyRideQuery(rides, RideQuery(text: text, filter: filter), tonesOf: _none, index: index));
+        _ids(arrangeRides(rides, RideQuery(text: text, filter: filter), tonesOf: _none, index: index).rides);
 
     test('탄 역·내린 역·구간 안의 역을 모두 본다(다른 언어 이름·읽기 포함)', () {
       expect(find('新宿'), unorderedEquals(['a', 'b']));
@@ -192,7 +202,7 @@ void main() {
               _ => <RailTone>{},
             },
         };
-    List<String> keep(RideFilter filter) => _ids(applyRideQuery(rides, RideQuery(filter: filter), tonesOf: tones))..sort();
+    List<String> keep(RideFilter filter) => _ids(arrangeRides(rides, RideQuery(filter: filter), tonesOf: tones).rides)..sort();
 
     test('JR·JR 외. 직통으로 둘 다 지난 기록은 양쪽에 든다', () {
       expect(keep(const RideFilter()), hasLength(5));
@@ -236,5 +246,136 @@ void main() {
     expect(stationScopeNodes(network, hubOf, 'sh_a1'), {'a1', 'a2', 'c'});
     expect(stationScopeNodes(network, hubOf, 'b1'), {'b1', 'b2'});
     expect(stationScopeNodes(network, hubOf, 'z'), {'z'});
+  });
+
+  group('이어 탄 기록 묶음 단위 (DESIGN §6.1)', () {
+    // 1.1.0 묶음 j(3건, 둘째를 나눈 조각 j2b는 같은 차례), 따로 남긴 x·y, 날짜를 따로 고친 묶음 k(옛 자료)
+    final rides = [
+      _ride('j1', date: '2024-05-01', km10: 100, created: 100, updated: 100, journey: 'j1', seq: 0, fromNode: 'a', toNode: 'b', line: 'L1'),
+      _ride('j2', date: '2024-05-01', km10: 200, created: 100, updated: 150, journey: 'j1', seq: 1, fromNode: 'b', toNode: 'm', line: 'L2'),
+      _ride('j2b', date: '2024-05-01', km10: 50, created: 101, updated: 101, journey: 'j1', seq: 1, fromNode: 'm', toNode: 'c', line: 'L2'),
+      _ride('j3', date: '2024-05-01', km10: null, created: 100, updated: 100, journey: 'j1', seq: 2, fromNode: 'c', toNode: 'd', line: 'L3'),
+      _ride('x', date: '2024-06-01', km10: 400, created: 300, updated: 300),
+      _ride('y', date: '2024-04-01', km10: 10, created: 50, updated: 50),
+      _ride('k1', date: '2024-03-01', km10: 5, created: 200, updated: 200, journey: 'k1', seq: 0, fromNode: 'p', toNode: 'q'),
+      _ride('k2', date: '2024-07-01', km10: 5, created: 200, updated: 400, journey: 'k1', seq: 1, fromNode: 'q', toNode: 'r'),
+    ];
+    String idOf(RideListUnit unit) => switch (unit) {
+          SingleUnit(:final ride) => ride.rideId.value,
+          JourneyUnit(:final key) => 'J:${key.value}',
+        };
+    List<String> units(RideQuery query, {Set<RideId>? within}) =>
+        [for (final unit in arrangeRides(rides, query, tonesOf: _none, within: within).units) idOf(unit)];
+
+    test('묶음 줄 값: 노선 열·거리(모르는 하위는 「?」)·날짜 범위·추가 최소·수정 최대', () {
+      final j = arrangeRides(rides, const RideQuery(), tonesOf: _none).units.whereType<JourneyUnit>().firstWhere((u) => u.key.value == 'j1');
+      expect(_ids(j.journey.members), ['j1', 'j2', 'j2b', 'j3'], reason: '묶음 차례(seq, 만든 시각)');
+      expect(j.journey.lines, ['L1', 'L2', 'L3'], reason: '이웃한 같은 노선은 접음');
+      expect(j.journey.km10, 350);
+      expect(j.journey.kmPartial, isTrue);
+      expect(j.journey.sameDate, isTrue);
+      expect([j.journey.createdAtMs, j.journey.updatedAtMs], [100, 150]);
+      final k = arrangeRides(rides, const RideQuery(), tonesOf: _none).units.whereType<JourneyUnit>().firstWhere((u) => u.key.value == 'k1');
+      expect([k.journey.dateFrom, k.journey.dateTo, k.journey.sortDate], ['2024-03-01', '2024-07-01', '2024-03-01']);
+      expect(k.journey.sameDate, isFalse);
+    });
+
+    test('범위·모르는 날짜: lo 최소·hi 최대, 섞이면 일부 모름, 모두 모르면 맨 아래', () {
+      final mixed = [
+        _ride('a', date: '2024-05-XX', journey: 'a', seq: 0, fromNode: 'p', toNode: 'q'),
+        _ride('b', date: '2024-04-20', journey: 'a', seq: 1, fromNode: 'q', toNode: 'r'),
+        _ride('c', date: null, journey: 'a', seq: 2, fromNode: 'r', toNode: 's'),
+        _ride('u1', date: null, journey: 'u1', seq: 0, fromNode: 'p', toNode: 'q'),
+        _ride('u2', date: null, journey: 'u1', seq: 1, fromNode: 'q', toNode: 'r'),
+        _ride('z', date: '2020-01-01'),
+      ];
+      final arranged = arrangeRides(mixed, const RideQuery(), tonesOf: _none).units;
+      final a = arranged.whereType<JourneyUnit>().firstWhere((u) => u.key.value == 'a').journey;
+      expect([a.dateFrom, a.dateTo, a.dateMixed], ['2024-04-20', '2024-05-XX', true]);
+      expect([for (final unit in arranged) idOf(unit)], ['J:a', 'z', 'J:u1']);
+      expect([for (final unit in arrangeRides(mixed, const RideQuery(sort: RideSort(descending: false)), tonesOf: _none).units) idOf(unit)],
+          ['z', 'J:a', 'J:u1']);
+    });
+
+    test('네 정렬 × 방향: 묶음은 묶음 줄 값으로 하나로 선다', () {
+      expect(units(const RideQuery()), ['x', 'J:j1', 'y', 'J:k1']);
+      expect(units(const RideQuery(sort: RideSort(descending: false))), ['J:k1', 'y', 'J:j1', 'x']);
+      expect(units(const RideQuery(sort: RideSort(key: RideSortKey.distance))), ['x', 'J:j1', 'y', 'J:k1']);
+      expect(units(const RideQuery(sort: RideSort(key: RideSortKey.distance, descending: false))), ['y', 'J:k1', 'J:j1', 'x'],
+          reason: '같은 거리는 탑승일 내림');
+      expect(units(const RideQuery(sort: RideSort(key: RideSortKey.added))), ['x', 'J:k1', 'J:j1', 'y']);
+      expect(units(const RideQuery(sort: RideSort(key: RideSortKey.added, descending: false))), ['y', 'J:j1', 'J:k1', 'x']);
+      expect(units(const RideQuery(sort: RideSort(key: RideSortKey.updated))), ['J:k1', 'x', 'J:j1', 'y']);
+      expect(units(const RideQuery(sort: RideSort(key: RideSortKey.updated, descending: false))), ['y', 'J:j1', 'x', 'J:k1']);
+    });
+
+    test('살아 있는 형제가 없는 묶음 기록은 기록 하나', () {
+      final lone = [_ride('j1', date: '2024-05-01', journey: 'j1', seq: 0), _ride('x', date: '2024-06-01')];
+      expect([for (final unit in arrangeRides(lone, const RideQuery(), tonesOf: _none).units) idOf(unit)], ['x', 'j1']);
+    });
+
+    test('검색이 일부에만 맞으면 저절로 펼침·강조, 모두 맞으면 접힌 채, 하나도 안 맞으면 숨김', () {
+      final some = arrangeRides(rides, const RideQuery(text: 'L2'), tonesOf: _none);
+      final j = some.units.single as JourneyUnit;
+      expect(j.autoExpand, isTrue);
+      expect(j.highlight, {const RideId('j2'), const RideId('j2b')});
+      expect(_ids(some.rides), ['j2', 'j2b'], reason: '모두 선택은 맞은 기록');
+      final all = arrangeRides(rides, const RideQuery(text: 'L'), tonesOf: _none);
+      expect(all.units.whereType<JourneyUnit>().map((u) => (u.autoExpand, u.partial)), everyElement((false, false)));
+      expect(arrangeRides(rides, const RideQuery(text: 'zzz'), tonesOf: _none).units, isEmpty);
+    });
+
+    test('연결 역: 경계 역에 맞으면 두 하위 모두, 탄 역·내린 역 범위 하나를 꺼도 둘 다', () {
+      const index = RideSearchIndex(nodeNames: {'m': ['메이'], 'c': ['씨역']});
+      for (final filter in [const RideFilter(), const RideFilter(matchFrom: false), const RideFilter(matchTo: false)]) {
+        final found = arrangeRides(rides, RideQuery(text: '씨역', filter: filter), tonesOf: _none, index: index);
+        final j = found.units.single as JourneyUnit;
+        expect(j.highlight, {const RideId('j2b'), const RideId('j3')}, reason: '$filter');
+      }
+      // 나누기 조각 경계(m)도 같은 규칙
+      final split = arrangeRides(rides, const RideQuery(text: '메이'), tonesOf: _none, index: index).units.single as JourneyUnit;
+      expect(split.highlight, {const RideId('j2'), const RideId('j2b')});
+      // 범위를 둘 다 끄면 경계는 넓히지 않는다(구간 안 역으로만)
+      expect(arrangeRides(rides, const RideQuery(text: '씨역', filter: RideFilter(matchFrom: false, matchTo: false)), tonesOf: _none, index: index).units,
+          isEmpty);
+    });
+
+    test('연결 역: 걸어서 갈아탄 두 역도 한 연결 역이고, 묶음은 확인 필요가 아니다', () {
+      const index = RideSearchIndex(nodeNames: {'x': ['산노미야']});
+      final pair = [_ride('w1', fromNode: 'a', toNode: 'x', journey: 'w', seq: 0), _ride('w2', fromNode: 'y', toNode: 'z', journey: 'w', seq: 1)];
+      bool walks(String a, String b) => {a, b}.containsAll(const {'x', 'y'});
+      JourneyUnit unit({StationWalk? by}) =>
+          arrangeRides(pair, const RideQuery(text: '산노미야'), tonesOf: _none, index: index, walks: by).units.single as JourneyUnit;
+      expect(unit(by: walks).journey.shape, JourneyShape.ok);
+      expect(unit(by: walks).matched, {const RideId('w1'), const RideId('w2')});
+      expect(unit().matched, {const RideId('w1')});
+      expect(unit().journey.shape.kind, JourneyShapeKind.gap);
+    });
+
+    test('거르기만이면 접힌 채 k/n, 노선·역 자리는 저절로 펼침', () {
+      Set<RailTone> tones(RideSummary ride) => ride.rideId.value == 'j2' ? {RailTone.other} : {RailTone.jr};
+      final filtered = arrangeRides(rides, const RideQuery(filter: RideFilter(nonJr: false)), tonesOf: tones);
+      final j = filtered.units.whereType<JourneyUnit>().firstWhere((u) => u.key.value == 'j1');
+      expect([j.autoExpand, j.partial, j.matched.length], [false, true, 3]);
+      final scoped = arrangeRides(rides, const RideQuery(), tonesOf: _none, within: {const RideId('j3'), const RideId('x')});
+      expect([for (final unit in scoped.units) idOf(unit)], ['x', 'J:j1']);
+      final inScope = scoped.units.whereType<JourneyUnit>().single;
+      expect([inScope.autoExpand, inScope.highlight], [true, {const RideId('j3')}]);
+      expect(inScope.journey.members.length, 4, reason: '자리 밖 형제까지 묶음 전체');
+    });
+
+    test('묶음 모양: 짝 어긋남·끊김이 단위에 실린다', () {
+      final broken = [
+        _ride('a', journey: 'a', seq: 0, fromNode: 'p', toNode: 'q'),
+        _ride('b', journey: 'a', seq: 1, fromNode: 'x', toNode: 'y'),
+      ];
+      final j = arrangeRides(broken, const RideQuery(), tonesOf: _none).units.single as JourneyUnit;
+      expect((j.journey.shape.kind, j.journey.shape.needsReview), (JourneyShapeKind.gap, true));
+    });
+
+    test('여정 화면 차례: 묶음은 첫 기록 자리에 서고 안은 출발 노선부터', () {
+      final shuffled = [rides[3], rides[4], rides[0], rides[2], rides[1]];
+      expect(_ids(orderJourneys(shuffled)), ['j1', 'j2', 'j2b', 'j3', 'x']);
+    });
   });
 }

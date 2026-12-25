@@ -9,6 +9,8 @@ import 'package:noriori_store/noriori_store.dart';
 import '../i18n/strings.g.dart';
 import 'new_uuid.dart';
 import 'settings_providers.dart';
+import 'record_names.dart';
+import 'shown_name.dart';
 
 export 'new_uuid.dart';
 export 'settings_providers.dart';
@@ -18,10 +20,10 @@ final sessionProvider = Provider<AppSession>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
 
-/// 기기 ID. 처음 쓸 때 만들고 복원으로 옮기지 않는다.
 /// 앱을 새 세션으로 다시 연다(받은 데이터 「지금 적용」). 시작 문이 바꿔 끼운다.
 final restartProvider = Provider<void Function()>((ref) => () {});
 
+/// 기기 ID. 처음 쓸 때 만들고 복원으로 옮기지 않는다.
 final deviceIdProvider = FutureProvider<String>((ref) {
   final session = ref.watch(sessionProvider);
   return SettingStore(session.db).readOrCreate(
@@ -54,6 +56,8 @@ class NameBooks extends Notifier<Map<AppLocale, NameBook>> {
   Future<void> ensure(AppLocale locale) async {
     if (state.containsKey(locale)) return;
     final book = await PackReader(ref.read(sessionProvider).db, languages: nameLanguages(locale)).nameBook();
+    // 읽는 사이에 세션이 닫혔다(받은 데이터 「지금 적용」)
+    if (!ref.mounted) return;
     state = {...state, locale: book};
   }
 }
@@ -118,7 +122,9 @@ final recordQueriesProvider = Provider<RecordQueries>(
 /// 기록 목록. 표시 이름까지 붙인 값이다.
 final rideSummariesProvider = StreamProvider<List<RideSummary>>((ref) {
   final reader = ref.watch(packReaderProvider);
-  return ref.watch(recordQueriesProvider).watchRides().asyncMap(reader.currentNames);
+  return ref.watch(recordQueriesProvider).watchRides().asyncMap((rides) async => [
+        for (final ride in await reader.currentNames(rides)) shownRide(ride),
+      ]);
 });
 
 /// 통계가 쓰는 기록. 하루까지 아는 기록만 캘린더에 찍는다.
@@ -165,12 +171,12 @@ final riddenEdgeLinesProvider = StreamProvider<Map<int, Set<String>>>(
   (ref) => ref.watch(recordQueriesProvider).watchRiddenEdgeLines(today: ref.watch(todayProvider)),
 );
 
-/// 예정 기록이 지날 구간. 지도의 점선이 쓴다. 탄 구간과 겹치는 것은 지도가 뺀다(탄 것이 이긴다).
+/// 예정 기록이 지날 구간. 지도의 곧 탈 선(흐린 실선)이 쓴다. 탄 구간과 겹치는 것은 지도가 뺀다(탄 것이 이긴다).
 final plannedEdgesProvider = StreamProvider<Set<int>>(
   (ref) => ref.watch(recordQueriesProvider).watchPlannedEdges(today: ref.watch(todayProvider)),
 );
 
-/// 예정 구간마다 그 구간을 지날 기록의 노선. 점선의 JR·JR 외 색을 가린다.
+/// 예정 구간마다 그 구간을 지날 기록의 노선. 곧 탈 선의 JR·JR 외 색을 가린다.
 final plannedEdgeLinesProvider = StreamProvider<Map<int, Set<String>>>(
   (ref) => ref.watch(recordQueriesProvider).watchPlannedEdgeLines(today: ref.watch(todayProvider)),
 );
@@ -188,9 +194,9 @@ base class PlannedAck extends Notifier<String?> {
   @override
   String? build() {
     final db = ref.watch(sessionProvider).db;
-    // 설정 표는 세션을 열 때 이미 있다. 첫 그림은 null이고 읽으면 바로 바뀐다
+    // 설정 표는 세션을 열 때 이미 있다. 첫 그림은 null이고 읽으면 바로 바뀐다. 읽는 사이에 확인했으면 그 날이 새 값이다
     SettingStore(db).read(plannedAckSetting).then((value) {
-      if (ref.mounted && value != null && value != state) state = value;
+      if (ref.mounted && state == null && value != null) state = value;
     });
     return null;
   }
@@ -243,10 +249,15 @@ final scoreTableExcludingProvider = Provider.autoDispose.family<AsyncValue<Score
       ),
 );
 
-/// 역 방문 목록.
-final visitsProvider = StreamProvider<List<VisitSummary>>(
-  (ref) => ref.watch(recordQueriesProvider).watchVisits(today: ref.watch(todayProvider)),
-);
+/// 역 방문 목록. 이름은 그날 역 이름의 지금 언어다(기록 목록과 같다).
+final visitsProvider = StreamProvider<List<VisitSummary>>((ref) {
+  final naming = ref.watch(visitNamesProvider);
+  return ref.watch(recordQueriesProvider).watchVisits(today: ref.watch(todayProvider)).asyncMap((visits) async {
+    String? day(VisitSummary visit) => visit.date == null ? null : DateSpan.parse(visit.date!).lo;
+    final names = await naming([for (final visit in visits) (node: visit.node, label: visit.label, date: day(visit))]);
+    return [for (final (i, visit) in visits.indexed) visit.named(names[i])];
+  });
+});
 
 /// 완주에서 빠진 기록의 합계 (DESIGN §2.8). `partial`은 남은 구간만 센다.
 ///

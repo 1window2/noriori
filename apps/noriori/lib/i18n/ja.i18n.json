@@ -5,7 +5,8 @@
   },
   "common": {
     "jr": "JR",
-    "nonJr": "JR以外"
+    "nonJr": "JR以外",
+    "unnamed": "名称なし"
   },
   "tabs": {
     "map": "地図",
@@ -30,7 +31,9 @@
     "errorCode": "コード $code",
     "rescue": "記録ファイルを書き出す",
     "rescueHint": "現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能",
+    "rescueOriginalHint": "現在の記録ファイルの原本をそのまま共有",
     "rescued": "記録ファイルを書き出し済",
+    "rescuedOriginal": "記録ファイルの原本を書き出し済",
     "rescuedRaw": "バックアップ形式で読めず元のファイルで書き出し",
     "rescueNone": "書き出す記録ファイルなし",
     "rescueFailed": "記録ファイルの書き出し失敗"
@@ -46,7 +49,9 @@
     "mapStylePlain": "プレーン地図",
     "mapStylePlainDesc": "都道府県境のみ",
     "mapStyleStandard": "標準地図",
-    "mapStyleStandardDesc": "道路・建物を表示",
+    "mapStyleStandardDesc": "道路・建物・地名",
+    "mapStyleTerrain": "地形地図",
+    "mapStyleTerrainDesc": "標準地図＋山地・森林・川",
     "firstRide": "最初の乗車を記録",
     "firstRideHint": "路線を選んで2駅をタップ",
     "left": "残り $km km",
@@ -56,6 +61,8 @@
     "yearHint": "その年までの乗車区間のみ色表示",
     "heat": "都道府県",
     "legend": "凡例",
+    "compass": "方位磁針",
+    "about": "地図の出典情報",
     "legendLines": "路線",
     "legendStations": "駅",
     "legendOther": "その他",
@@ -70,7 +77,6 @@
     "legendClosedRidden": "乗車済の廃線",
     "legendClosedUnridden": "未乗車の廃線",
     "legendClosedUnknown": "位置不明の廃線",
-    "legendWalk": "徒歩連絡",
     "legendHeat": "都道府県の乗車率",
     "chip": {
       "ridden": "乗車のみ",
@@ -94,6 +100,9 @@
       "error": "計算失敗"
     },
     "deleted": "記録を削除済",
+    "deletedCount": {
+      "other": "記録$n件を削除済"
+    },
     "undo": "元に戻す",
     "delete": "削除",
     "km": "$km km",
@@ -140,10 +149,13 @@
     "sourceNoritsubushi": "乗りつぶし",
     "sourceImported": "インポート",
     "transfers": {
-      "other": "乗換 $n"
+      "other": "乗換$n回"
     },
     "roleAlighted": "乗降",
     "rolePassed": "通過",
+    "connectedRides": {
+      "other": "乗り継ぎ記録 $n件"
+    },
     "search": "乗車記録を検索",
     "searchHint": "路線名・駅名",
     "searchClose": "検索を閉じる",
@@ -176,7 +188,21 @@
     "lineRides": "この路線の記録 · $n件",
     "stationRides": "この駅を通った記録 · $n件",
     "showRides": "記録を見る",
-    "visitDelete": "削除: $name"
+    "visitDelete": "削除: $name",
+    "journeyVia": {
+      "other": "$n路線経由"
+    },
+    "journeyMatched": "$k/$n区間",
+    "journeyCheck": "要確認",
+    "journeyEdit": "乗り継ぎ記録を編集: $from→$to",
+    "journeyDelete": "乗り継ぎ記録を削除: $from→$to",
+    "journeyDeleted": "乗り継ぎ記録$n件を削除",
+    "journeyGapDeleted": "中間の記録を削除・乗り継ぎが途切れた",
+    "journeyPart": "$n件中$i件目",
+    "journeyDateSome": "一部不明",
+    "searchHit": "検索結果",
+    "expand": "展開",
+    "collapse": "折りたたむ"
   },
   "stats": {
     "decade": "$year年代",
@@ -248,9 +274,11 @@
     "formerly": "旧 $name",
     "recent": "最近の検索",
     "clearRecent": "履歴を消去",
+    "clearRecentConfirm": "すべて削除",
     "recentCleared": "履歴を消去済み",
     "removeRecent": "履歴から削除",
-    "recentRemoved": "履歴から削除済み"
+    "recentRemoved": "履歴から削除済み",
+    "stationIdleNow": "現在停車なし"
   },
   "session": {
     "laps": {
@@ -265,6 +293,7 @@
       "other": "+$n駅"
     },
     "dateTitle": "乗車日",
+    "visitDateTitle": "訪問日",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "日付不明",
     "dateUnknownHint": "日付不明・駅は全期間、直通・乗換は最後の状態",
@@ -396,7 +425,8 @@
     "spokenSince": "$year年から営業",
     "spokenNotOpen": "開業前",
     "spokenBranchNoEnd": "$line、分岐",
-    "swapEndpoints": "乗車・降車を入れ替え"
+    "swapEndpoints": "乗車・降車を入れ替え",
+    "lastTrainDay": "終電基準で前日"
   },
   "data": {
     "osBackupLarge": "記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要",
@@ -409,6 +439,8 @@
     "never": "なし",
     "lastFailed": "前回のバックアップ失敗",
     "backupNow": "今すぐバックアップ",
+    "backupDone": "バックアップ完了",
+    "backupCurrent": "新しくバックアップする内容なし",
     "restore": "復元",
     "restoreHint": "バックアップファイルを現在の記録に統合。同じ記録は後に編集した方を保持",
     "noFiles": "バックアップファイルなし",
@@ -499,11 +531,6 @@
     "fresh": "新しい記録",
     "rows": "$count件",
     "distance": "記録距離の合計",
-    "existing": "すでにある記録",
-    "deleted": "削除した記録も再度取り込む",
-    "missed": {
-      "other": "一致しなかった行 $count件"
-    },
     "broken": {
       "other": "読み込めなかった行 $count件"
     },
@@ -594,7 +621,7 @@
     },
     "naturalEarth": {
       "name": "Natural Earth",
-      "use": "日本の外の周辺の陸地の形（背景）",
+      "use": "日本の外の周辺の陸地の形と国境線（背景）",
       "terms": "パブリックドメイン。Made with Natural Earth"
     },
     "gsi": {
@@ -614,7 +641,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "英語名、一部の駅座標",
+      "use": "英語名、一部の駅・市の座標、路線色（近似）",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -632,9 +659,14 @@
       "use": "事業者の公式資料（英語駅名など）、公共交通オープンデータセンター、国立国会図書館・国立公文書館の公開資料、日本郵便の郵便番号データ、駅名標の写真",
       "terms": "事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md"
     },
+    "terrainTiles": {
+      "name": "Terrain Tiles (Mapzen, AWS Open Data)",
+      "use": "地形地図の山の陰影 (オンライン)",
+      "terms": "SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA"
+    },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "地図の湖・川・道路・建物 (オンライン)",
+      "use": "地図の湖・川・森林・道路・建物 (オンライン)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -650,7 +682,7 @@
   },
   "editRide": {
     "saved": "修正済",
-    "transfers": "ここで乗り換えた",
+    "transfers": "乗り換えた駅",
     "transfersHint": "通過駅のうち乗り換えた駅を選択",
     "title": "記録の編集",
     "missing": "記録なし",
@@ -674,7 +706,7 @@
     "reselectTo": "降車駅を再選択",
     "needsCheck": "要確認",
     "multiLineLocked": "複数路線の記録・区間変更不可",
-    "serviceLocked": "運行系統の記録・区間変更不可",
+    "serviceLocked": "運転系統の記録・区間変更不可",
     "unridableHere": "この日は乗車不可の区間",
     "discardTitle": "未保存の変更",
     "discardBody": "移動すると変更を破棄",
@@ -682,7 +714,12 @@
     "keepEditing": "編集を続ける",
     "split": "記録を分割",
     "saveBeforeSplit": "保存後に可能",
-    "serviceRepick": "運行系統から選び直し"
+    "serviceRepick": "運転系統から選び直し",
+    "journeyHeader": "乗り継ぎ記録 $i/$n",
+    "journeyOpen": "まとめて編集",
+    "journeyLocked": "乗り継ぎ記録の区間・まとめて編集で変更",
+    "journeyInnerEnd": "内側の端はまとめて編集で変更",
+    "journeyDate": "乗り継ぎ記録全体の日付"
   },
   "split": {
     "title": "記録を分割",
@@ -693,11 +730,14 @@
     "copied": "メモ・列車などの項目は全ての記録に複製",
     "lineBoundaries": "路線の境界",
     "transfers": "乗換駅",
-    "hiddenSkipped": "分岐点$nか所を除外",
+    "hiddenSkipped": {
+      "other": "分岐点$nか所を除外"
+    },
     "alightAtCuts": "分割駅で降車",
     "apply": {
       "other": "$n件に分割"
     },
+    "applyNone": "分割",
     "done": {
       "other": "記録を$n件に分割"
     },
@@ -743,8 +783,23 @@
   "service": {
     "kind": "運転系統",
     "none": "この日は運行していない運転系統",
-    "save": "記録する",
     "failed": "記録できない区間・日付の確認が必要"
+  },
+  "confirmDelete": {
+    "ride": "記録を削除",
+    "rides": {
+      "other": "記録$n件を削除"
+    },
+    "journey": "乗り継ぎ記録を削除",
+    "trip": "旅程と記録を削除",
+    "visit": "駅訪問を削除",
+    "tripRides": {
+      "other": "記録$n件も削除"
+    },
+    "line": "路線の記録を削除",
+    "lineTrimmed": {
+      "other": "うち$n件はこの路線の区間のみ削除、残りは保持"
+    }
   },
   "deleted": {
     "fileOldest": "以前に取り込んだ記録",
@@ -765,7 +820,8 @@
     "fileDeleteCancel": "キャンセル",
     "fileDeleted": {
       "other": "記録$n件を削除済"
-    }
+    },
+    "restoredOutside": "まとまりの外に復元"
   },
   "complete": {
     "credit": "norioriで記録",
@@ -811,6 +867,8 @@
     "near": "近く",
     "operators": "事業者別",
     "empty": "未乗区間なし",
+    "noneRidden": "乗った路線なし",
+    "noneStarted": "途中の路線なし",
     "nearDenied": "位置情報を利用不可・設定で許可が必要",
     "nearNone": "$km km以内に未乗区間なし",
     "nearAway": "$km km",
@@ -837,18 +895,131 @@
     "networkChanges": "路線網の変更",
     "latest": "最新$n件"
   },
+  "transferKind": {
+    "direct": "乗り換え",
+    "indirect": "駅間乗換",
+    "walk": "徒歩連絡"
+  },
   "journey": {
     "title": "複数路線をまとめて記録",
     "hint": "2駅を選ぶと経路を探して旅程として記録",
     "from": "出発",
     "to": "到着",
     "choose": "選ぶ",
-    "save": "記録する",
     "none": "つながる経路なし",
     "stationHint": "駅名",
     "saved": {
       "other": "記録$n件を保存"
-    }
+    },
+    "roundTrip": "往復",
+    "roundTripKm": "往復 $km km",
+    "wayBackOneWay": "同じ経路の復路なし・一方通行の区間",
+    "wayBackStop": "同じ経路の復路なし・${name}は片方向のみ停車",
+    "wayBackOther": "同じ経路の復路なし",
+    "savedRoundTrip": {
+      "other": "往復の記録$n件を保存"
+    },
+    "boundaryAlight": "降りて乗り換えた",
+    "boundaryThrough": "直通あり",
+    "boundaryPassed": "通過",
+    "boundaryLoading": "確認中",
+    "seamThrough": "$date 移管・以降直通",
+    "seamThroughUndated": "移管・以降直通",
+    "seam": "$date 移管",
+    "seamUndated": "移管",
+    "noStopFrom": "出発駅に当日停車する路線なし",
+    "noStopTo": "到着駅に当日停車する路線なし",
+    "suspendedMiss": "$lines 当日運休",
+    "detour": "$lines 当日運休・迂回経路",
+    "stationIdleDay": "当日停車なし",
+    "stationIdlePeriod": "当時停車なし",
+    "stationIdleNow": "現在停車なし",
+    "linesMore": "他$n",
+    "route": "経路",
+    "routesTitle": "経路候補",
+    "routesLoading": "他の経路を検索中",
+    "routeOf": "$i/$n",
+    "changes": {
+      "other": "乗換$n回"
+    },
+    "changesNone": "乗換なし",
+    "throughCount": "直通あり$n",
+    "via": "経由",
+    "viaN": "経由$n",
+    "viaAdd": "経由駅を追加",
+    "viaRemove": "経由駅を削除",
+    "viaChange": "ここで乗り換え",
+    "viaSame": "出発・到着・経由と同じ駅",
+    "viaNone": "経由駅を通る経路なし",
+    "boundaryStop": "下車",
+    "boundaryVia": "経由",
+    "boundaryStayed": "同じ列車で直通",
+    "figure": "経路図",
+    "figureExpand": "開く",
+    "figureCollapse": "閉じる",
+    "done": "完了",
+    "comboChecking": "組み合わせ経路を確認中",
+    "comboTitle": "組み合わせ経路",
+    "comboAdded": "組み合わせ経路を追加・候補$n",
+    "comboFallback": "組み合わせ経路なし・候補${n}に変更",
+    "alsoChanged": "${ranges}も変更",
+    "span": "$a～$b",
+    "listSep": "、",
+    "recordedAs": "記録路線 $line",
+    "autoService": "直通系統",
+    "pickService": "運転系統を選択",
+    "changeService": "変更",
+    "servicesCount": {
+      "other": "系統$n"
+    },
+    "serviceTitle": "この区間の運転系統",
+    "serviceNote": "表示のみ・記録路線はそのまま",
+    "serviceNone": "指定なし・$line",
+    "servicePasses": {
+      "other": "この区間${n}駅通過"
+    },
+    "serviceAlso": "${range}も含む",
+    "serviceMaybe": "運行時期不確定",
+    "serviceBundled": "${range}も${name}に",
+    "noneHint": "経路未選択・経路をタップ",
+    "noRoute": "経路未選択",
+    "otherRoutes": "他の経路$n",
+    "sameAsFirst": {
+      "other": "1と同じ・${n}路線"
+    },
+    "linesShow": "路線名を表示",
+    "linesHide": "路線名を隠す",
+    "viaStation": "${name}経由",
+    "viaHint": "目的の経路がなければ経由駅を追加",
+    "viaFull": "経由駅を変更",
+    "linesCount": {
+      "other": "${n}路線"
+    },
+    "candidate": "候補$n",
+    "stopBoard": "乗車",
+    "stopExit": "降車",
+    "editTitle": "乗り継ぎ記録を編集",
+    "editSave": "保存",
+    "storedRoute": "保存した経路",
+    "storedRestore": "保存した経路に戻す",
+    "datesDiffer": "記録ごとに日付が異なる・日付を直すと統一",
+    "serviceCleared": "その日に無い運転系統・未指定に変更",
+    "memoLoss": {
+      "other": "メモのある記録$n件を削除・「削除した記録」に30日保管"
+    },
+    "memoMoved": "メモが移る記録",
+    "editConfirm": "保存前の確認",
+    "editDelete": "乗り継ぎ記録を削除",
+    "editSaved": "乗り継ぎ記録を更新",
+    "editStale": "途中で変わった記録・開き直して編集",
+    "overlapHint": "要確認・経路を選ぶと整理",
+    "dateLines": "路線変更：$from → $to",
+    "dateLinesNow": "路線変更：$lines",
+    "dateTransferLost": "乗り換え解除：$stations",
+    "dateTransferForced": "乗り換えが必要：$stations",
+    "splitMerged": "分割した記録は路線ごとに1件にまとまる",
+    "gapNote": "途切れた区間・経路を選ぶとつながる",
+    "pairNote": "乗降が記録ごとに異なる・保存すると統一"
   },
   "years": {
     "title": "年別",
@@ -901,7 +1072,6 @@
       "other": "$n件"
     },
     "delete": "旅程と記録を削除",
-    "deleteHint": "旅程の記録も削除・5秒以内は元に戻す操作が可能",
     "deleted": "旅程と記録を削除済",
     "missing": "旅程なし"
   },
@@ -921,6 +1091,14 @@
     "lineInfo": "$line 路線詳細",
     "stationPickerLabel": "$station・この駅を通る路線"
   },
+  "countryNames": [
+    "ロシア",
+    "韓国",
+    "北朝鮮",
+    "中国",
+    "台湾",
+    "フィリピン"
+  ],
   "prefNames": [
     "北海道",
     "青森",

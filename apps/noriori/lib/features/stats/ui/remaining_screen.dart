@@ -5,12 +5,16 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/location.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/remaining_controller.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 
 enum _View { shortest, near, operators }
 
@@ -37,7 +41,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
       _view = _View.near;
       _failed = null;
     });
-    if (_here != null) return;
+    // 찾는 동안 또 누르면 앞의 것을 기다린다
+    if (_here != null || _locating) return;
     setState(() => _locating = true);
     LocationResult result = const LocationDenied();
     try {
@@ -63,15 +68,14 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final (message, action, open) = switch (failed) {
       LocationDeniedForever() => (t.nearDenied, t.openSettings, location.openAppSettings),
       LocationServiceOff() => (t.nearOff, t.openLocation, location.openLocationSettings),
-      LocationDenied() => (t.nearDenied, null, null),
-      _ => (t.empty, null, null),
+      _ => (t.nearDenied, null, null),
     };
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
         spacing: 12,
         children: [
-          Text(message, textAlign: TextAlign.center),
+          NoticeText(message, textAlign: TextAlign.center),
           if (action != null && open != null)
             OutlinedButton(
               onPressed: () async {
@@ -88,6 +92,16 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     );
   }
 
+  /// 0건에서 「남은 구간 없음」은 다 탔다는 말로 읽힌다. 정말 다 탔을 때만 쓴다
+  String _emptyText(RemainingEmpty empty) {
+    final t = context.t.remaining;
+    return switch (empty) {
+      RemainingEmpty.noneRidden => t.noneRidden,
+      RemainingEmpty.allDone => t.empty,
+      RemainingEmpty.noneStarted => t.noneStarted,
+    };
+  }
+
   void _showOnMap(String lineId) {
     ref.read(soloLineIdProvider.notifier).set(lineId);
     context.go('/map');
@@ -97,8 +111,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final book = ref.read(nameBookProvider);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      title: Text(book.lines[section.lineId] ?? section.lineId),
-      subtitle: Text('${names[section.from] ?? section.from} – ${names[section.to] ?? section.to}'),
+      title: LongWordText(nameIn(book.lines, section.lineId)),
+      subtitle: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
       trailing: Text(trailing ?? '${kmLabel(section.meters)} km'),
       onTap: () => _showOnMap(section.lineId),
     );
@@ -108,7 +122,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   Widget _sectionTile(Map<String, String> names, RemainingSection section) => ListTile(
         contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: 24),
         dense: true,
-        title: Text('${names[section.from] ?? section.from} – ${names[section.to] ?? section.to}'),
+        title: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
         trailing: Text('${kmLabel(section.meters)} km'),
         onTap: () => _showOnMap(section.lineId),
       );
@@ -118,18 +132,18 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final text = Theme.of(context).textTheme;
     Widget center(String message) => Padding(
           padding: const EdgeInsets.all(32),
-          child: Center(child: Text(message, textAlign: TextAlign.center)),
+          child: Center(child: NoticeText(message, textAlign: TextAlign.center)),
         );
     switch (_view) {
       case _View.shortest:
         final rows = data.byShortest;
-        if (rows.isEmpty) return [center(t.empty)];
-        // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다 (14회차)
+        if (rows.isEmpty) return [center(_emptyText(data.empty))];
+        // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다
         final book = ref.read(nameBookProvider);
         return [
           for (final (line, sections) in rows) ...[
             _LineHead(
-              name: book.lines[line.lineId] ?? line.lineId,
+              name: nameIn(book.lines, line.lineId),
               line: line,
               strip: data.strips[line.lineId],
               onTap: () => _showOnMap(line.lineId),
@@ -142,7 +156,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         if (_locating) return loading;
         final here = _here;
         if (here == null) return [_locationFailed(_failed)];
-        // 모든 노선의 남은 구간과 역 좌표는 위치를 얻은 뒤에만 읽는다 (13회차)
+        // 모든 노선의 남은 구간과 역 좌표는 위치를 얻은 뒤에만 읽는다
         final NearbyData nearby;
         switch (ref.watch(remainingNearbyProvider)) {
           case AsyncValue(hasValue: true, value: final value?):
@@ -159,13 +173,13 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
             _tile(nearby.names, section, trailing: t.nearAway(km: km.toStringAsFixed(km < 10 ? 1 : 0))),
         ];
       case _View.operators:
-        if (data.groups.isEmpty) return [center(t.empty)];
+        if (data.groups.isEmpty) return [center(_emptyText(data.empty))];
         final book = ref.read(nameBookProvider);
         return [
           for (final (operator, sections) in data.groups) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
-              child: Text(book.operators[operator] ?? operator, style: text.titleSmall),
+              child: Text(nameIn(book.operators, operator), style: text.titleSmall),
             ),
             for (final section in sections) _tile(data.names, section),
           ],
@@ -177,7 +191,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   Widget build(BuildContext context) {
     final t = context.t.remaining;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -200,7 +214,11 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           Expanded(
             child: switch (ref.watch(remainingProvider)) {
               AsyncValue(hasValue: true, value: final data?) => ListView(children: _rows(data)),
-              AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(remainingProvider)),
+              AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () {
+                  // 탄 단위를 읽다 실패했으면 그것부터 다시 읽는다
+                  ref.invalidate(unitHitsProvider);
+                  ref.invalidate(remainingProvider);
+                }),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),
@@ -234,7 +252,7 @@ class _LineHead extends StatelessWidget {
               spacing: 8,
               children: [
                 Expanded(
-                  child: Text(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                  child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
                 ),
                 Text(context.t.stats.left(km: kmLabel(line.score.remainingMeters)), style: text.labelMedium),
               ],

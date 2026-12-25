@@ -6,10 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori/main.dart' as app;
+
+import '../test/shown_text.dart';
 
 /// 한 방향 운행·정차 화면(칩·갈매기표·말풍선)을 시뮬레이터에서 찍는다 (DESIGN §8).
 ///
@@ -61,10 +64,9 @@ void main() {
     /// 그 역 줄을 화면 가운데쯤으로 내리고 그 줄을 돌려준다.
     Future<Finder> stop(String node) async {
       final state = container.read(recordSessionProvider);
-      final name = state.nameOf(node);
-      // 역 줄의 글은 이름 뒤에 칩 자리(\uFFFC)나 띄어쓰기와 일본어 이름이 온다. 「미토선」 같은 분기 줄은 고르지 않는다
-      bool exact(String text) => text == name || text.startsWith('$name  ') || text.startsWith('$name\uFFFC');
-      final rows = find.byWidgetPredicate((w) => w is RichText && exact(w.text.toPlainText()));
+      final name = spoken(state.nameOf(node));
+      // 역 줄의 글은 이름 뒤에 칩 자리(\uFFFC)나 띄어쓰기와 그날 이름·일본어 이름이 온다. 「미토선」 같은 분기 줄은 고르지 않는다
+      final rows = findShownWhere((text) => text == name || text.startsWith('$name ') || text.startsWith('$name\uFFFC'));
       final row = rows.first;
       if (rows.evaluate().isEmpty) {
         tester.state<ScrollableState>(_list).position.jumpTo(0);

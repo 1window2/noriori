@@ -7,8 +7,12 @@ import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart' show backupControllerProvider;
 import '../controller/import_controller.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import 'manual_match_screen.dart';
 import 'merge_preview_dialog.dart';
+
+import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 /// 노리츠부시 CSV 가져오기. 확인을 누르기 전에는 아무것도 쓰지 않는다.
@@ -20,7 +24,7 @@ class ImportScreen extends ConsumerWidget {
     final step = ref.watch(importControllerProvider);
     final t = context.t.importing;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (step) {
         ImportBusy() => const Center(child: CircularProgressIndicator()),
         ImportIdle(reverted: true) => _Pick(message: context.t.data.reverted),
@@ -49,7 +53,7 @@ class _Pick extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 20,
           children: [
-            Text(message, style: Theme.of(context).textTheme.bodyLarge),
+            NoticeText(message, style: Theme.of(context).textTheme.bodyLarge),
             FilledButton(
               onPressed: ref.read(importControllerProvider.notifier).choose,
               child: Text(context.t.importing.choose),
@@ -84,8 +88,8 @@ class _FullReview extends ConsumerWidget {
         spacing: 20,
         children: [
           Text(fileName, style: Theme.of(context).textTheme.titleMedium),
-          Text(t.fullHint(count: rows)),
-          Text(previewCounts(context.t, offer.preview)),
+          NoticeText(t.fullHint(count: rows)),
+          NoticeText(previewCounts(context.t, offer.preview)),
           FilledButton(
             onPressed: offer.preview.total == 0 ? null : () => _confirm(context, ref),
             child: Text(context.t.data.preview.merge),
@@ -106,12 +110,17 @@ class _Merged extends ConsumerWidget {
   Future<void> _undo(BuildContext context, WidgetRef ref, SnapshotEntry entry) async {
     final messenger = ScaffoldMessenger.of(context);
     final unreadable = context.t.data.fileUnreadable;
-    final offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
+    MergeOffer? offer;
+    try {
+      offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
+    } on Object catch (error) {
+      logFailure('스냅샷 읽기 실패', error);
+    }
     if (offer == null) {
       showNotice(messenger, unreadable);
       return;
     }
-    if (!context.mounted || !await confirmMerge(context, offer)) return;
+    if (!context.mounted || !await confirmMerge(context, offer) || !context.mounted) return;
     await ref.read(importControllerProvider.notifier).revertFull(offer);
   }
 
@@ -125,7 +134,7 @@ class _Merged extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(previewCounts(context.t, preview), style: Theme.of(context).textTheme.titleLarge),
+          NoticeText(previewCounts(context.t, preview), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           FilledButton(onPressed: () => context.pop(), child: Text(t.close)),
           if (entry != null)
@@ -178,9 +187,9 @@ class _Review extends ConsumerWidget {
                     _Line(title: t.fresh, value: t.rows(count: countLabel(total))),
                     _Line(title: t.distance, value: '${kmLabel(plan.metersOf(selection.picked))} km'),
                     // SwitchListTile은 합친 줄 노드(제목·설명, 켬 상태 없음)와 스위치 노드(켬 상태, 이름 없음)로 갈려
-                    // iOS VoiceOver가 스위치를 「0」으로만 읽는다(시뮬레이터 접근성 트리 2026-12-16). 한 노드로 다시 적는다.
+                    // iOS VoiceOver가 스위치를 「0」으로만 읽는다. 한 노드로 다시 적는다.
                     // 이름은 제목만(설명은 hint), 안쪽 SwitchListTile은 ExcludeSemantics로 접근성 트리에서 통째로 빼
-                    // 이름 없는 [switch] 노드가 남지 않게 한다(v2 재검증 2026-12-16). 손가락 누름은 SwitchListTile이 그대로 받는다
+                    // 이름 없는 [switch] 노드가 남지 않게 한다. 손가락 누름은 SwitchListTile이 그대로 받는다
                     TapSemantics(
                       container: true,
                       label: t.alighted,
@@ -191,7 +200,7 @@ class _Review extends ConsumerWidget {
                       child: ExcludeSemantics(
                         child: SwitchListTile(
                           title: Text(t.alighted),
-                          subtitle: Text(t.alightedHint),
+                          subtitle: NoticeText(t.alightedHint),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                           value: ready.alighted,
                           onChanged: controller.setAlighted,
@@ -227,7 +236,7 @@ class _Review extends ConsumerWidget {
                   if (total == 0)
                     Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text(t.nothing, style: Theme.of(context).textTheme.bodyMedium),
+                      child: NoticeText(t.nothing, style: Theme.of(context).textTheme.bodyMedium),
                     ),
                 ],
               ),
@@ -338,7 +347,7 @@ class _GroupSectionState extends ConsumerState<_GroupSection> {
                                   ],
                                 ),
                               ),
-                              Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                              NoticeText(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                             ],
                           ),
                         ),
@@ -394,13 +403,18 @@ class _RowTile extends ConsumerWidget {
     final controller = ref.read(importControllerProvider.notifier);
     final csv = row.row;
     final noDate = context.t.data.preview.noDate;
+    final names = row.duplicates.isEmpty ? null : ref.watch(duplicateNamesProvider).value;
     final title = '${csv.line} ${csv.from} → ${csv.to}';
     final result = row.result;
     final details = <Widget>[
       Text(csv.dateInput ?? noDate, style: small),
       for (final dup in row.duplicates.take(3))
         Text(
-          t.duplicateOf(what: '${dup.dateInput ?? noDate} ${dup.lineLabel} ${dup.fromLabel} → ${dup.toLabel}'),
+          t.duplicateOf(what: switch (names?[dup.rideId.value]) {
+            // 판에 없거나 아직 읽는 중이면 저장된 이름이다
+            null => '${dup.dateInput ?? noDate} ${dup.lineLabel} ${dup.fromLabel} → ${dup.toLabel}',
+            final name => '${dup.dateInput ?? noDate} ${name.lines.join('・')} ${name.from} → ${name.to}',
+          }),
           style: small,
         ),
       if (row.manual)
@@ -515,7 +529,7 @@ class _Problems extends StatelessWidget {
       childrenPadding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       title: Text(title),
-      subtitle: Text(hint, style: small),
+      subtitle: NoticeText(hint, style: small),
       children: [for (final row in rows) Text(row, style: small)],
     );
   }
@@ -538,8 +552,8 @@ class _Finished extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(t.done(n: count, count: countLabel(count)), style: Theme.of(context).textTheme.titleLarge),
-          if (undated > 0) Text(t.undated(n: undated, count: countLabel(undated))),
+          NoticeText(t.done(n: count, count: countLabel(count)), style: Theme.of(context).textTheme.titleLarge),
+          if (undated > 0) NoticeText(t.undated(n: undated, count: countLabel(undated))),
           const SizedBox(height: 8),
           FilledButton(onPressed: () => context.pop(), child: Text(t.close)),
           OutlinedButton(

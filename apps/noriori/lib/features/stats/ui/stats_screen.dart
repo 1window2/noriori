@@ -4,14 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/active_tab.dart';
 import '../../../app/widgets/line_strip_bar.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tab_title.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
 import 'pref_tile_map.dart';
@@ -36,6 +39,7 @@ class StatsScreen extends StatelessWidget {
     final first = ref.read(floorYearProvider);
     final picked = await showModalBottomSheet<int>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -53,10 +57,10 @@ class StatsScreen extends StatelessWidget {
         ),
       ),
     );
-    if (picked != null) ref.read(_basisProvider.notifier).set(BasisYear(picked));
+    if (picked != null && context.mounted) ref.read(_basisProvider.notifier).set(BasisYear(picked));
   }
 
-  // 숨은 탭(다른 탭을 보는 중, 위에 다른 화면)이면 기록이 바뀌어도 다시 구하지 않는다 (ActiveTabBuilder, 13회차)
+  // 숨은 탭(다른 탭을 보는 중, 위에 다른 화면)이면 기록이 바뀌어도 다시 구하지 않는다 (ActiveTabBuilder)
   @override
   Widget build(BuildContext context) => ActiveTabBuilder(builder: _build);
 
@@ -120,7 +124,7 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    // 화면 읽기에 누를 수 있는 줄(버튼)로 이름과 값을 한 번에 읽힌다 (13회차 재검증)
+    // 화면 읽기에 누를 수 있는 줄(버튼)로 이름과 값을 한 번에 읽힌다
     return TapSemantics(
       container: true,
       label: value.isEmpty ? label : '$label, $value',
@@ -132,6 +136,7 @@ class _EntryRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(label, style: text.titleSmall)),
+              const SizedBox(width: 8),
               Text(value, style: text.bodySmall),
               const Icon(Icons.chevron_right, size: 20),
             ],
@@ -160,14 +165,14 @@ class _Body extends StatelessWidget {
     final nodes = ref.watch(riddenNodesProvider).value ?? const <String>{};
     final total = data.total;
     // 기간이 없는 누적 값(이번 달, 누적 탑승 거리, 방문)은 현행·역대에서 보이고 연도 기준에서만 숨긴다.
-    // 올해를 골라도 연도 기준이면 숨긴다: 연도 화면의 숫자는 모두 그해 말까지의 기록이다 (13회차)
+    // 올해를 골라도 연도 기준이면 숨긴다: 연도 화면의 숫자는 모두 그해 말까지의 기록이다
     final lifetime = basis is! BasisYear;
     // 방문 역 수는 역 방문과 승하차역의 합이다. 완주율과 별도 지표다 (DESIGN §5.2)
     final stepped = ref.watch(stationMarksProvider).stepped;
     final visited = lifetime ? stepped.length : 0;
     final visitedClosed = stepped.difference(network.openGroups).length;
-    // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다 (14회차)
-    final lifetimeStations = {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length;
+    // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다
+    final lifetimeStations = nodes.map(network.groupOf).toSet().length;
     // 연도 기준의 지나간 역은 완주율 분자와 같이 그해 말까지 끝난 기록의 역만 센다 (DESIGN §5.4)
     final stations = lifetime
         ? lifetimeStations
@@ -175,7 +180,7 @@ class _Body extends StatelessWidget {
             ref.watch(riddenNodeHisProvider).value ?? const <String, String?>{},
             network.data.nodeGroups,
             basis,
-            // 그해 분모에 들고 그해 말까지 탄 구간의 역만 센다(폐지 지선 분기역이 살아 있어도 탄 구간이 없으면 제외, 13회차 재검증)
+            // 그해 분모에 들고 그해 말까지 탄 구간의 역만 센다(폐지 지선 분기역이 살아 있어도 탄 구간이 없으면 제외)
             yearNodes: switch (basis) {
               BasisYear(:final year) => yearRiddenNodes(network.data, hits, year),
               _ => null,
@@ -189,14 +194,14 @@ class _Body extends StatelessWidget {
     final startedOperators = data.byOperator.values.where((s) => s.started).length;
     Widget note(String label, {double top = 4}) => Padding(
           padding: EdgeInsets.only(top: top),
-          child: Text(label, style: text.bodySmall),
+          child: NoWidowText(label, style: text.bodySmall),
         );
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
       children: [
         _BigPercent(percent: percentLabel(total)),
         const SizedBox(height: 4),
-        Text(
+        NoWidowText(
           [
             t.rodeOf(num: kmLabel(total.numMeters), den: kmLabel(total.denMeters)),
             if (month > 0) t.month(km: kmLabel(month)),
@@ -210,15 +215,12 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 8),
         Meter(ratio: total.ratio, height: 8),
         const SizedBox(height: 16),
-        Row(
-          spacing: 8,
-          children: [
-            _Kpi(value: '$startedLines', label: t.kpi.lines),
-            _Kpi(value: '$completeLines', label: t.kpi.complete),
-            _Kpi(value: '$stations', label: t.kpi.stations),
-            _Kpi(value: '$startedOperators', label: t.kpi.operators),
-          ],
-        ),
+        KpiTiles([
+          (value: '$startedLines', label: t.kpi.lines),
+          (value: '$completeLines', label: t.kpi.complete),
+          (value: '$stations', label: t.kpi.stations),
+          (value: '$startedOperators', label: t.kpi.operators),
+        ]),
         if (lifetime)
           if (ref.watch(totalKm10Provider).value case final km10? when km10 > 0)
             note(t.totalRidden(km: kmLabel(km10 * 100)), top: 8),
@@ -235,8 +237,8 @@ class _Body extends StatelessWidget {
           ),
         // 폐선만 탔어도 기록은 있다. 수집과 연도별로 가는 입구를 숨기지 않는다
         if (hits.isEmpty)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: Text(t.empty))),
-        // 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 같은 자리에 둔다. 배지·가 본 역 수는 기간 없는 누적 값이다 (14회차)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: NoticeText(t.empty, textAlign: TextAlign.center))),
+        // 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 같은 자리에 둔다. 배지·가 본 역 수는 기간 없는 누적 값이다
         if (hits.isNotEmpty) ...[
           const SizedBox(height: 12),
           _EntryRow(
@@ -279,13 +281,13 @@ class _Body extends StatelessWidget {
           Text(t.nearly, style: text.titleSmall),
           const SizedBox(height: 8),
           for (final line in nearly)
-            _NearlyRow(name: book.lines[line.lineId] ?? line.lineId, line: line, strip: lineStrip(network, line)),
+            _NearlyRow(name: nameIn(book.lines, line.lineId), line: line, strip: lineStrip(network, line)),
         ],
         const SizedBox(height: 20),
         Row(
           children: [
             Expanded(child: Text(t.prefs, style: text.titleSmall)),
-            Text(t.prefHint, style: text.labelSmall),
+            NoticeText(t.prefHint, style: text.labelSmall),
           ],
         ),
         const SizedBox(height: 10),
@@ -349,7 +351,7 @@ class _NearlyRow extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
               ),
               Text(
                 context.t.stats.left(km: kmLabel(line.score.remainingMeters)),
@@ -364,8 +366,35 @@ class _NearlyRow extends StatelessWidget {
   }
 }
 
+/// 숫자 칸 네 개. 한 줄에 나란히 두되, 이름의 낱말이나 수가 칸에 안 들어가면(「Complet/ed」) 두 개씩 두 줄로 둔다.
+class KpiTiles extends StatelessWidget {
+  const KpiTiles(this.tiles, {super.key});
+
+  final List<({String value, String label})> tiles;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        const gap = 8.0;
+        final text = Theme.of(context).textTheme;
+        final inner = (box.maxWidth - gap * (tiles.length - 1)) / tiles.length - _Kpi.inset.horizontal - 2;
+        final fits = tiles.every((tile) =>
+            longestPieceWidth(context, tile.label, text.labelSmall) <= inner && textWidth(context, tile.value, _Kpi.valueStyle(text)) <= inner);
+        final columns = fits ? tiles.length : 2;
+        return Column(
+          spacing: gap,
+          children: [
+            for (var i = 0; i < tiles.length; i += columns)
+              Row(spacing: gap, children: [for (final tile in tiles.skip(i).take(columns)) _Kpi(value: tile.value, label: tile.label)]),
+          ],
+        );
+      });
+}
+
 class _Kpi extends StatelessWidget {
   const _Kpi({required this.value, required this.label});
+
+  static const inset = EdgeInsets.fromLTRB(10, 8, 6, 8);
+  static TextStyle? valueStyle(TextTheme text) => text.titleLarge?.copyWith(fontSize: 19);
 
   final String value;
   final String label;
@@ -376,7 +405,7 @@ class _Kpi extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+        padding: inset,
         decoration: BoxDecoration(
           color: tokens.paper,
           borderRadius: BorderRadius.circular(12),
@@ -385,7 +414,7 @@ class _Kpi extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: text.titleLarge?.copyWith(fontSize: 19)),
+            Text(value, style: valueStyle(text)),
             Text(label, style: text.labelSmall?.copyWith(color: tokens.textMuted)),
           ],
         ),
@@ -431,7 +460,7 @@ class _Section extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          names[row.id] ?? row.id,
+                          nameIn(names, row.id),
                           style: text.bodyMedium,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

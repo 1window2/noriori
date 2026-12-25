@@ -22,6 +22,10 @@ const signatureByteLimit = 1024;
 /// 내려받은 판 가운데 가장 높은 판을 적는 파일 (`support/pack_seen.json`). 이보다 낮은 판은 받지 않는다.
 const packSeenFile = 'pack_seen.json';
 
+/// 이 시간 동안 응답도 조각도 오지 않으면 끊긴 연결로 보고 실패한다. 연결만 되고 말이 없는 망(로그인 화면이 있는 와이파이, 끊긴
+/// 이동통신)에서 확인·받기가 끝없이 기다리지 않게 한다.
+const packIdleLimit = Duration(seconds: 30);
+
 /// 남은 공간은 묶음 상한([packArchiveLimit])과 풀린 크기에 이만큼을 더 남겨야 받는다.
 const _spareBytes = 64 * 1024 * 1024;
 
@@ -132,15 +136,12 @@ typedef PackFetch = Future<Stream<List<int>>> Function(Uri url);
 
 /// 받을 곳에서 허용하지 않는 주소, 크기 상한 초과 등.
 final class PackFetchException implements Exception {
-  const PackFetchException(this.message, {this.statusCode, this.tooLarge = false});
+  const PackFetchException(this.message, {this.statusCode});
 
   final String message;
 
   /// HTTP 상태. 응답을 받지 못했으면 null.
   final int? statusCode;
-
-  /// 크기 상한을 넘었다.
-  final bool tooLarge;
 
   @override
   String toString() => 'PackFetchException: $message';
@@ -148,7 +149,7 @@ final class PackFetchException implements Exception {
 
 /// `dart:io`의 [HttpClient]로 받는다. HTTPS만, 허용한 호스트만, 리다이렉트는 [maxRedirects]번까지 직접 따라간다.
 final class HttpPackFetcher {
-  HttpPackFetcher({required this.allowedHosts, HttpClient? client})
+  HttpPackFetcher({required this.allowedHosts, HttpClient? client, this.replyLimit = packIdleLimit})
       : _client = (client ?? HttpClient())
           ..connectionTimeout = const Duration(seconds: 20)
           ..idleTimeout = const Duration(seconds: 20);
@@ -161,22 +162,29 @@ final class HttpPackFetcher {
   final Set<String> allowedHosts;
   final HttpClient _client;
 
+  /// 응답 머리말을 기다리는 시간. [HttpClient.connectionTimeout]과 [HttpClient.idleTimeout]은 이 기다림을 보지 않는다.
+  final Duration replyLimit;
+
   Future<Stream<List<int>>> open(Uri url) async {
     var at = url;
     for (var hop = 0; hop <= maxRedirects; hop++) {
       checkPackUrl(at, allowedHosts);
       final request = await _client.getUrl(at);
       request.followRedirects = false;
-      final response = await request.close();
+      final response = await request.close().timeout(replyLimit, onTimeout: () {
+        const silent = PackFetchException('응답이 없다');
+        request.abort(silent);
+        throw silent;
+      });
       if (response.isRedirect) {
         final location = response.headers.value(HttpHeaders.locationHeader);
-        await response.drain<void>();
+        await response.drain<void>().timeout(replyLimit);
         if (location == null) throw const PackFetchException('리다이렉트에 주소가 없다');
         at = at.resolve(location);
         continue;
       }
       if (response.statusCode != HttpStatus.ok) {
-        await response.drain<void>();
+        await response.drain<void>().timeout(replyLimit);
         throw PackFetchException('HTTP ${response.statusCode}', statusCode: response.statusCode);
       }
       return response;
@@ -209,6 +217,7 @@ class PackDownloader {
     this.supportedSchema = packSchemaVersion,
     this.publicKeys = manifestPublicKeys,
     this.freeBytes,
+    this.idleLimit = packIdleLimit,
   });
 
   final Directory support;
@@ -222,9 +231,16 @@ class PackDownloader {
   /// 남은 공간(바이트). 모르면 null이고 공간을 보지 않고 받는다.
   final Future<int?> Function()? freeBytes;
 
+  /// 조각 사이를 기다리는 시간([packIdleLimit]).
+  final Duration idleLimit;
+
   bool _aborted = false;
-  StreamSubscription<List<int>>? _current;
-  Completer<void>? _done;
+
+  /// 받는 중의 취소. 응답을 기다리는 쪽을 깨운다.
+  Completer<void>? _abort;
+
+  /// 받고 있는 묶음의 조각들.
+  StreamIterator<List<int>>? _chunks;
 
   File get _seen => File(p.join(support.path, packSeenFile));
 
@@ -306,16 +322,16 @@ class PackDownloader {
   /// 받는 중이면 멈춘다. [download]가 임시 폴더를 지우고 [PackCancelled]를 준다.
   void abort() {
     _aborted = true;
-    _current?.cancel();
-    // 구독을 끊으면 onDone이 오지 않는다. 기다리던 쪽을 여기서 깨운다
-    final done = _done;
-    if (done != null && !done.isCompleted) done.complete();
+    _chunks?.cancel();
+    final abort = _abort;
+    if (abort != null && !abort.isCompleted) abort.complete();
   }
 
   /// [onProgress]는 (받은 바이트, 전체 바이트)이고 전체는 풀린 크기 합([PackAvailable.totalBytes])이다. 묶음을 받는 동안은
   /// 묶음 크기를 알면 그 비율로, 모르면 받은 묶음 바이트로 전체보다 작게 알리고, 다 받으면 (전체, 전체)를 한 번 알린 뒤 풀며 확인한다.
   Future<PackDownload> download(PackAvailable offer, {void Function(int received, int total)? onProgress}) async {
     _aborted = false;
+    final abort = _abort = Completer<void>();
     final total = offer.totalBytes;
     final archiveLimit = packArchiveLimit(total);
     // 묶음과 풀린 파일이 함께 있는 때가 가장 크다
@@ -335,6 +351,7 @@ class PackDownloader {
         offer.source.resolve(archiveName),
         archive,
         archiveLimit,
+        abort: abort.future,
         onBytes: (received, length) {
           final shown = length > 0 ? (received / length * total).floor() : received;
           onProgress?.call(shown < total ? shown : (total > 0 ? total - 1 : 0), total);
@@ -356,7 +373,7 @@ class PackDownloader {
     } on Object catch (e) {
       return _drop(temp, _aborted ? const PackCancelled() : PackDownloadFailed('$e'));
     } finally {
-      _current = null;
+      _abort = null;
     }
   }
 
@@ -371,49 +388,58 @@ class PackDownloader {
 
   /// 한 주소를 [file]에 흘려 쓴다. [limit]을 넘으면 그 자리에서 멈춘다. 맞으면 null, 아니면 까닭이다.
   /// [onBytes]는 받은 바이트와 응답이 알린 길이(모르면 -1)다.
-  Future<String?> _fetchTo(Uri url, File file, int limit, {required void Function(int received, int length) onBytes}) async {
-    final stream = await fetch(url);
+  Future<String?> _fetchTo(
+    Uri url,
+    File file,
+    int limit, {
+    required Future<void> abort,
+    required void Function(int received, int length) onBytes,
+  }) async {
+    final opening = fetch(url);
+    final stream = await Future.any<Stream<List<int>>?>([opening, abort.then((_) => null)]);
+    if (stream == null) {
+      // 응답을 기다리다 취소했다. 늦게 온 응답은 읽지 않고 버린다
+      unawaited(opening.then<void>((late) => late.listen(null).cancel(), onError: (Object _) {}));
+      return '취소';
+    }
     final length = stream is HttpClientResponse ? stream.contentLength : -1;
     if (length > limit) {
       await stream.listen(null).cancel();
       return '크기 상한($limit) 초과';
     }
-    final sink = file.openWrite();
-    var size = 0;
-    String? failure;
-    final done = _done = Completer<void>();
-    if (_aborted) done.complete();
-    _current = stream.listen(
-      (chunk) {
-        size += chunk.length;
-        if (size > limit) {
-          failure = '크기 상한($limit) 초과';
-          _current?.cancel();
-          if (!done.isCompleted) done.complete();
-          return;
-        }
-        sink.add(chunk);
-        onBytes(size, length);
-      },
-      onError: (Object error) {
-        failure = '$error';
-        if (!done.isCompleted) done.complete();
-      },
-      onDone: () {
-        if (!done.isCompleted) done.complete();
-      },
-      cancelOnError: true,
-    );
+    // 듣기 전의 StreamIterator.cancel은 응답을 놓아 주지 않는다. 파일을 여는 사이에 실패하거나 취소하면 여기서 버린다
+    final RandomAccessFile out;
     try {
-      await done.future;
+      out = await file.open(mode: FileMode.writeOnly);
+    } on Object {
+      await stream.listen(null).cancel();
+      rethrow;
+    }
+    if (_aborted) {
+      await stream.listen(null).cancel();
+      await out.close();
+      return '취소';
+    }
+    final chunks = _chunks = StreamIterator(stream.timeout(idleLimit));
+    var size = 0;
+    try {
+      // 취소하면 [abort]가 흐름을 끊고 moveNext가 false를 준다
+      while (!_aborted && await chunks.moveNext()) {
+        size += chunks.current.length;
+        if (size > limit) {
+          return '크기 상한($limit) 초과';
+        }
+        await out.writeFrom(chunks.current);
+        onBytes(size, length);
+      }
+    } on Object catch (e) {
+      return '$e';
     } finally {
-      _done = null;
-      await _current?.cancel();
-      await sink.flush();
-      await sink.close();
+      _chunks = null;
+      await chunks.cancel();
+      await out.close();
     }
     if (_aborted) return '취소';
-    if (failure != null) return failure;
     if (length >= 0 && size != length) return '크기가 응답 길이와 다르다 ($size ≠ $length)';
     return null;
   }
@@ -421,9 +447,9 @@ class PackDownloader {
   /// 크기 상한까지만 읽는다. 넘으면 [PackFetchException].
   Future<Uint8List> _read(Uri url, int limit) async {
     final builder = BytesBuilder(copy: false);
-    await for (final chunk in await fetch(url)) {
+    await for (final chunk in (await fetch(url)).timeout(idleLimit)) {
       builder.add(chunk);
-      if (builder.length > limit) throw PackFetchException('크기 상한($limit) 초과: $url', tooLarge: true);
+      if (builder.length > limit) throw PackFetchException('크기 상한($limit) 초과: $url');
     }
     return builder.takeBytes();
   }

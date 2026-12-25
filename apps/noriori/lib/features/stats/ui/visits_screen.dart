@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/visits_controller.dart';
 
@@ -15,7 +17,7 @@ class VisitsScreen extends ConsumerWidget {
     final t = context.t.visits;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (ref.watch(visitsDataProvider)) {
         AsyncValue(hasValue: true, value: final data?) when data.total == 0 => Center(child: Text(t.empty)),
         AsyncValue(hasValue: true, value: final data?) => ListView(
@@ -28,9 +30,9 @@ class VisitsScreen extends ConsumerWidget {
                   spacing: 2,
                   children: [
                     Text(t.count(n: data.total), style: text.headlineMedium),
-                    // 승하차와 역 방문은 겹치지 않게 나눈다: 둘의 합이 위의 수다 (14회차)
-                    Text(t.breakdown(a: data.boarded, b: data.visitedOnly), style: text.bodySmall),
-                    Text(
+                    // 승하차와 역 방문은 겹치지 않게 나눈다: 둘의 합이 위의 수다
+                    NoWidowText(t.breakdown(a: data.boarded, b: data.visitedOnly), style: text.bodySmall),
+                    NoWidowText(
                       [
                         t.split(open: data.total - data.closed, closed: data.closed),
                         t.prefs(n: data.byPref.length),
@@ -50,7 +52,7 @@ class VisitsScreen extends ConsumerWidget {
               if (data.unknown > 0)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
-                  title: Text(t.unknown(n: data.unknown), style: text.bodySmall),
+                  title: NoWidowText(t.unknown(n: data.unknown), style: text.bodySmall),
                 ),
             ],
           ),

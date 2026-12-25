@@ -35,11 +35,11 @@ def trace_dump(tool,read):
 TRACED_FILES={'kana.json':('gen_source','gen_extra'),'kana_est.json':('gen_source','gen_extra'),'old_names.json':('gen_source',),'old_names_kana.json':('gen_source','compile'),
               'lines_kana.json':('gen_source',),'lines_ko.json':('gen_source',),'operators_ko.json':('gen_source',),'names_ko.json':('gen_source',)}
 
-# ---- 노선 표시 이름 표 (data/overrides/lines_ja.json·lines_en.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D4)
+# ---- 노선 표시 이름 표 (data/overrides/lines_ja.json·lines_en.json, 9회차 규칙 정리 2026-12-04, data/README.md 「사례 행 대신 규칙이 내는 값」)
 # 표는 「가족|종류」 묶음의 머리(prefix)와 노선마다 통째로 적은 이름(lines) 둘이다. 같은 가족·종류 노선은 사업자 머리가 같고 뒤는 원래 이름 그대로라
 # (山陽電気鉄道 + 網干線), 전에는 노선마다 「머리 + 원래 이름」을 통째로 적던 행(일본어 468, 영어 233)을 머리 195·126개로 줄였다. 새 노선이 그 묶음에 들어오면 같은 머리가 붙는다.
-# 맞춰 본 자료: 접기 전 표의 값(기준 문서 docs/research/ja-display-2026-11-07.json·en-display-2026-11-07.json)과 펼친 값이 노선마다 글자까지 같았다
-# (접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
+# 맞춰 본 자료: 접기 전 표의 값과 펼친 값이 노선마다 글자까지 같았다
+# (접은 행의 원문: docs/research/removed-override-rows.md).
 # 컴파일(이름 바꾸기·머리 맞춤)과 생성기(노선 옛 이름이 지금 표시 이름과 같은지)가 같은 사전을 보도록 펼치기는 여기 하나에만 둔다
 # 사업자 이름과 노선 이름의 겹침을 가리는 일반 낱말. 이 낱말만 겹치는 것은 겹말이 아니다(四国ケーブル八栗ケーブル, 会津鉄道会津線: §9.3 「사업자 짧은 이름 + 노선 이름」)
 OP_GENERIC=re.compile(r'^(?:鉄道|電鉄|電気鉄道|電気軌道|軌道|電車|鋼索線|鋼索鉄道|ケーブル|ケーブルカー|ロープウェイ|モノレール|ライン|レール|交通|新交通|高速鉄道|高速|鉄道線|線|本線|支線|バス|登山鉄道|観光鉄道)$')
@@ -116,7 +116,7 @@ def must(p,q):
 def ended_before_floor(to):
     """기록 기준일 전에 끝났는가 (끝날은 그날부터 없음)"""
     return dhi(to)<=FLOOR
-# 모호한 날짜 머리말 (10회차 결정 3-5b, docs/research/audit10-schema-design.md §2.4). 위키 연혁·年表의 「1960年頃」「1970年以前」「1985年以降」「時期不詳」을
+# 모호한 날짜 머리말 (10회차 결정 3-5b, DESIGN §5.4). 위키 연혁·年表의 「1960年頃」「1970年以前」「1985年以降」「時期不詳」을
 # 적힌 해·달로 확정해 읽지 않고 범위로 바꾼다. 개칭 날짜(gen_renames)와 年表의 폐지·휴지 날짜(gen_wiki)가 이 함수 하나를 쓴다
 _FZD=re.compile(r'(\d{4})年(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?')
 # 날짜 바로 뒤에 붙는 꼬리말
@@ -132,6 +132,9 @@ def fuzzy_date(text,y=None,mo=None,d=None):
     月日不明 = 그 해, 날짜가 없거나 해까지 모른다는 글(時期不詳·年月日不明) = None. 꼬리말이 없으면 적힌 날짜 그대로다"""
     text=text or '';norm=unicodedata.normalize('NFKC',text)
     if y is None:
+        # 「1970年代」는 그 10년 어느 해다. 1970년으로 읽지 않는다
+        m=re.search(r'(\d{3})0年代',norm)
+        if m:return m.group(1)+'X-XX-XX'
         m=_FZD.search(norm)
         if not m:return None
         y,mo,d=m.groups()
@@ -153,12 +156,28 @@ def date_key(d):
 # ---- 선로 방식 묶음 (compile·감사가 함께 읽는다, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
 SYSCLS={'rail':'rail','subway':'rail','tram':'rail','third_rail':'third_rail','agt':'agt','monorail':'monorail','maglev':'maglev','linear':'linear','cable':'cable','rubber_guided':'rubber_guided','guideway_bus':'guideway_bus','trolley':'trolley','bus':'bus'}
 def turn_limit(type_a,type_b):
-    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c·gen_wiki sharp가 이 함수를 부른다)"""
+    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다. 75와 30의 측정 근거는 기록에 없다 (compile sharp_c·gen_wiki sharp가 이 함수를 부른다)"""
     return 30 if type_a==type_b=='tram' else 75
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
 # 글자 대응 표와 함수는 lib의 한 벌이다 (10회차 G3-09)
-from lib import VARIANTS
+def way_of(seq,a,b,closed=False):
+    """역 차례 seq에서 a로부터 b가 아래쪽(1)인가 위쪽(-1)인가. 없는 역, 같은 역, 닫힌 순환은 말할 수 없다(0)"""
+    if closed or a not in seq or b not in seq or a==b:return 0
+    return 1 if seq.index(b)>seq.index(a) else -1
+def service_turns(parts,halts,way):
+    """운행 계통의 판 하나가 이웃한 부분 사이에서 노선을 갈아타는 자리. (들어온 노선, 그 노선의 역, 들어온 쪽, 나간 노선, 그 노선의 역, 나간 쪽, 그 역에 서는가)를 두 방향 모두 낸다.
+    parts: (노선 계통, 시작 역, 끝 역) 목록(못 찾은 부분은 None), halts(역): 그 판이 그 역에 서는가, way(계통, 역, 역): 쪽(way_of)"""
+    for p,q in zip(parts,parts[1:]):
+        if not p or not q or p[0]==q[0]:continue
+        for (rx,a,x),(ry,y,b) in ((p,q),((q[0],q[2],q[1]),(p[0],p[2],p[1]))):
+            i_,o_=way(rx,x,a),way(ry,y,b)
+            if i_ and o_:yield rx,x,i_,ry,y,o_,halts(x)
+def passed_turns(turns):
+    """service_turns의 자리 가운데 그리로 간 판이 모두 서지 않고 지나가는 곳. 열차는 서지 않는 역에서 방향을 바꿀 수 없으므로 선형 각이 날카로워도
+    되돌아가는 이음이 아니다(田端 湘南新宿ライン: 田端信号場에서 中里トンネル로 곧게 이어지고 역에는 닿지 않음). 스위치백 표식(compile)과 감사 K68a·K68b·K196·K197이 함께 쓴다"""
+    turns=list(turns);return {t[:6] for t in turns}-{t[:6] for t in turns if t[6]}
+
 import lib as _lib
 def variants(s):
     """표기 차이만 있는 글자를 하나로. 감사의 대조는 한 노선·한 역 안이라 「の」·「ノ」도 같게 본다 (lib.variants no=True)"""
@@ -173,6 +192,9 @@ def dist_m(lat1,lon1,lat2,lon2):
     p1,l1,p2,l2=map(math.radians,(lat1,lon1,lat2,lon2))
     h=math.sin((p2-p1)/2)**2+math.cos(p1)*math.cos(p2)*math.sin((l2-l1)/2)**2
     return 6371000*2*math.asin(math.sqrt(h))
+def hav(a,b):
+    """두 (위도, 경도) 사이 거리(km)"""
+    return dist_m(a[0],a[1],b[0],b[1])/1000
 # 위도 1도의 길이(m). dist_m과 같은 지구 반지름
 M_PER_DEG=6371000*math.pi/180
 def plane(lat):
@@ -228,8 +250,8 @@ def edge_insert_geo(geo,pos,ends):
         a,b=split_coords(g['coords'],i,p)
         out[old]=dict(g,coords=a);out[new]=dict(g,edge=new,coords=b)
     return out
-# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule·_far가 이 값을 읽는다)
-NEAR={'same_group':400,'name':500,'near':150}
+# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 환승 후보로 보는 거리·노드를 확인할 거리(환승의 근거는 아님) (compile hub_rule·_far, audit K205가 이 값을 읽는다)
+NEAR={'same_group':400,'name':500}
 
 # ---- 선로 연결 없음 판정 (hand_tables JUNCTION_NOT·NOCONT)
 def junction_not(tables,group=lambda x:x):
@@ -247,3 +269,22 @@ def covers(spans,f,t):
         if a>cur:break
         cur=max(cur,b)
     return cur>=t
+def ivs_union(iv):
+    """기간 [a, b)들의 합집합. 겹치거나 맞닿은 것은 하나로, 빈 것은 버린다"""
+    out=[]
+    for a,b in sorted(iv):
+        if a>=b:continue
+        if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
+        else:out.append((a,b))
+    return out
+def ivs_minus(A,B):
+    """A 기간들에서 B(합집합)를 뺀 토막들"""
+    out=[]
+    for a,b in A:
+        cur=a
+        for c,d in ivs_union(B):
+            if d<=cur or c>=b:continue
+            if c>cur:out.append((cur,c))
+            cur=max(cur,d)
+        if cur<b:out.append((cur,b))
+    return out

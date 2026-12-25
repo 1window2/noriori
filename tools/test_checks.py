@@ -1,0 +1,65 @@
+# -*- coding: utf-8 -*-
+# 저장소·팩 관문의 시험: 커밋 신원(check_identity), 개인 정보(check_pii), 판 번호와 팩 파일(check_edition).
+# 임시 저장소를 만들어 관문이 정말 걸리는지 본다. 걸려야 하는 글은 이 파일이 check_pii에 걸리지 않게 이어 붙여 만든다
+#   python3 -I tools/test_checks.py
+import hashlib,json,os,subprocess,sys,tempfile,unittest
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import check_edition,check_identity,check_pii
+GOOD=(check_identity.NAME,check_identity.MAIL)
+class Repo(unittest.TestCase):
+    def setUp(self):
+        t=tempfile.TemporaryDirectory();self.addCleanup(t.cleanup);self.d=t.name
+        self.git('init','-q');self.write('a.txt','a');self.commit()
+    def git(self,*a,env=None):
+        return subprocess.run(('git','-C',self.d,'-c','commit.gpgsign=false','-c','tag.gpgsign=false')+a,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=dict(os.environ,GIT_CONFIG_GLOBAL=os.devnull,**(env or {})))
+    def write(self,f,text):
+        p=os.path.join(self.d,f);os.makedirs(os.path.dirname(p),exist_ok=True)
+        with open(p,'w',encoding='utf-8') as o:o.write(text)
+    def who(self,author,committer):
+        return dict(GIT_AUTHOR_NAME=author[0],GIT_AUTHOR_EMAIL=author[1],GIT_COMMITTER_NAME=committer[0],GIT_COMMITTER_EMAIL=committer[1])
+    def commit(self,msg='x',author=GOOD,committer=GOOD):
+        self.git('add','-A');self.git('commit','-q','--allow-empty','-m',msg,env=self.who(author,committer))
+class Identity(Repo):
+    def bad(self):return [x[2] for x in check_identity.problems(self.d)]
+    def test_good(self):self.assertEqual(self.bad(),[])
+    def test_mail(self):self.commit(author=(GOOD[0],'a@corp.example'));self.assertEqual(self.bad(),[['작성자 주소']])
+    def test_real_name_with_good_mail(self):self.commit(committer=('Real Person',GOOD[1]));self.assertEqual(self.bad(),[['커미터 이름']])
+    def test_web_merge_is_left_out(self):self.commit(author=('Real Person','a@corp.example'),committer=('GitHub',check_identity.WEB));self.assertEqual(self.bad(),[])
+    def test_local_merge_commit(self):
+        self.git('checkout','-q','-b','b');self.commit('b');self.git('checkout','-q','-')
+        self.git('merge','-q','--no-ff','-m','m','b',env=self.who(('Real Person','a@corp.example'),GOOD))
+        self.assertEqual(self.bad(),[['작성자 이름','작성자 주소']])
+    def test_tagger(self):self.git('tag','-a','v1','-m','t',env=self.who(GOOD,('Real Person',GOOD[1])));self.assertEqual(len(self.bad()),1)
+class Pii(Repo):
+    def test_patterns(self):
+        at='@'
+        for t in ('/Use'+'rs/kim/x','근거:/Use'+'rs/kim','디스크/Volu'+'mes/disk/x','(/ho'+'me/kim/a','file:'+'///home/kim/a','/private'+'/tmp/a','a'+at+'Gmail.com','a'+at+'hanmail.net','a'+at+'yahoo.co.jp','a'+at+'privaterelay.appleid.com','BEGIN RSA '+'PRIVATE KEY'):
+            self.assertTrue(check_pii.hits('앞 글 '+t),t)
+        for t in ('https://example.jp/home/index.html','a/Volumes/x','a'+at+'users.noreply.github.com','https://example.com/@me','data/private/x','BEGIN PUBLIC KEY','a'+at+'mac.community.example'):
+            self.assertFalse(check_pii.hits(t),t)
+    def test_file_line_and_merge_message(self):
+        p='/Use'+'rs/kim/x';self.write('b.md','하나\n둘 '+p+'\n');self.git('checkout','-q','-b','b');self.commit('b');self.git('checkout','-q','-')
+        self.git('merge','-q','--no-ff','-m','see '+p,'b',env=self.who(GOOD,GOOD))
+        got=check_pii.problems(self.d);self.assertEqual(got[0],('b.md',2,'개인 경로'));self.assertEqual(len(got),2);self.assertTrue(got[1][0].startswith('커밋 글 '))
+class Edition(Repo):
+    def test_since(self):
+        as_of='data/overrides/as_of.json';self.write(as_of,json.dumps({'edition':'2026-01-01'}));self.commit();self.git('tag','v1')
+        self.write('docs/a.md','x');self.write('data/overrides/provenance/a.json','{}');self.commit();self.assertIsNone(check_edition.since(self.d,'v1'))
+        # 손으로 적은 목록에 없던 모듈: 팩의 표·열을 정하는 선언
+        self.write('tools/schema.py','#');self.commit();self.assertIn('그대로입니다',check_edition.since(self.d,'v1'))
+        self.write(as_of,json.dumps({'edition':'2026-01-02'}));self.commit();self.assertIsNone(check_edition.since(self.d,'v1'))
+    def test_pack_tools(self):
+        t=check_edition.pack_tools()
+        for f in ('compile/c4_write.py','schema.py','color_rule.py','emblems.py','common.py','gen_glyphs.py'):self.assertIn('tools/'+f,t)
+        self.assertNotIn('tools/audit_db.py',t)
+    def test_files_against_manifest(self):
+        def man(**k):return dict(edition='2026-01-01',files={f:dict(size=len(b),sha256=hashlib.sha256(b.encode()).hexdigest()) for f,b in k.items()})
+        files={'master.sqlite':'m','names.sqlite':'n'}
+        self.write('build/pack-master.sqlite','m');self.write('build/names.sqlite','n');self.write('build/manifest.json',json.dumps(man(**files)))
+        self.assertIsNone(check_edition.before_sync(self.d))
+        self.write('build/names.sqlite','N');self.assertIn('names.sqlite',check_edition.before_sync(self.d))
+        self.write('build/names.sqlite','n');self.write('apps/noriori/assets/pack/manifest.json',json.dumps(man(**dict(files,**{'names.sqlite':'old'}))))
+        self.assertIn('edition을 올리세요',check_edition.before_sync(self.d))
+if __name__=='__main__':
+    r=unittest.TextTestRunner(verbosity=0,stream=sys.stderr).run(unittest.defaultTestLoader.loadTestsFromModule(sys.modules['__main__']))
+    print('저장소·팩 관문 시험',r.testsRun,'건, 실패',len(r.failures)+len(r.errors));sys.exit(0 if r.wasSuccessful() else 1)

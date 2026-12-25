@@ -5,7 +5,8 @@
   },
   "common": {
     "jr": "JR",
-    "nonJr": "Non-JR"
+    "nonJr": "Non-JR",
+    "unnamed": "No name"
   },
   "tabs": {
     "map": "Map",
@@ -30,7 +31,9 @@
     "errorCode": "Code $code",
     "rescue": "Export ride file",
     "rescueHint": "Shares your rides as one file to restore on another device or after reinstalling",
+    "rescueOriginalHint": "Shares the original ride files as they are",
     "rescued": "Ride file exported",
+    "rescuedOriginal": "Original ride files exported",
     "rescuedRaw": "Couldn't read it as a backup. Exported the original file",
     "rescueNone": "No ride file to export",
     "rescueFailed": "Couldn't export the ride file"
@@ -46,7 +49,9 @@
     "mapStylePlain": "Plain",
     "mapStylePlainDesc": "Prefecture borders only",
     "mapStyleStandard": "Standard",
-    "mapStyleStandardDesc": "Roads and buildings",
+    "mapStyleStandardDesc": "Roads, buildings, place names",
+    "mapStyleTerrain": "Terrain",
+    "mapStyleTerrainDesc": "Standard plus mountains, forests, rivers",
     "firstRide": "Log your first ride",
     "firstRideHint": "Pick a line and tap 2 stations",
     "left": "$km km to go",
@@ -56,6 +61,8 @@
     "yearHint": "Only sections ridden by that year",
     "heat": "Prefectures",
     "legend": "Legend",
+    "compass": "Compass",
+    "about": "About this map",
     "legendLines": "Lines",
     "legendStations": "Stations",
     "legendOther": "Other",
@@ -70,7 +77,6 @@
     "legendClosedRidden": "Closed · ridden",
     "legendClosedUnridden": "Closed · not ridden",
     "legendClosedUnknown": "Closed · route unknown",
-    "legendWalk": "Walk transfer",
     "legendHeat": "Prefecture ridden share",
     "chip": {
       "ridden": "Ridden",
@@ -88,12 +94,16 @@
     "dateUnknown": "Date unknown",
     "status": {
       "partial": "Partially confirmed",
-      "needsInput": "Needs review",
-      "unknownRef": "Needs review",
-      "invalid": "Needs review",
+      "needsInput": "Needs check",
+      "unknownRef": "Needs check",
+      "invalid": "Needs check",
       "error": "Couldn't calculate"
     },
     "deleted": "Ride deleted",
+    "deletedCount": {
+      "one": "$n ride deleted",
+      "other": "$n rides deleted"
+    },
     "undo": "Undo",
     "delete": "Delete",
     "km": "$km km",
@@ -145,6 +155,10 @@
     },
     "roleAlighted": "Alighted",
     "rolePassed": "Passed",
+    "connectedRides": {
+      "one": "$n connected ride",
+      "other": "$n connected rides"
+    },
     "search": "Search rides",
     "searchHint": "Line or station",
     "searchClose": "Close search",
@@ -177,7 +191,22 @@
     "lineRides": "Rides on this line · $n",
     "stationRides": "Rides through this station · $n",
     "showRides": "View rides",
-    "visitDelete": "Delete: $name"
+    "visitDelete": "Delete: $name",
+    "journeyVia": {
+      "one": "via $n line",
+      "other": "via $n lines"
+    },
+    "journeyMatched": "$k/$n legs",
+    "journeyCheck": "Needs check",
+    "journeyEdit": "Edit connected rides: $from→$to",
+    "journeyDelete": "Delete connected rides: $from→$to",
+    "journeyDeleted": "$n connected rides deleted",
+    "journeyGapDeleted": "Middle ride deleted · connection broken",
+    "journeyPart": "$i of $n",
+    "journeyDateSome": "some unknown",
+    "searchHit": "Search match",
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "stats": {
     "totalRidden": "Total distance ridden: $km km",
@@ -214,8 +243,8 @@
       "other": "$n sections undetermined"
     },
     "review": {
-      "one": "$n ride needs review · $km km",
-      "other": "$n rides need review · $km km"
+      "one": "Needs check: $n ride · $km km",
+      "other": "Needs check: $n rides · $km km"
     },
     "badges": {
       "one": "$n badge",
@@ -242,7 +271,7 @@
     "language": "Language",
     "carryover": "Carry rides over when operators change",
     "carryoverHint": "When off, sections transferred from JR count as new lines",
-    "showClosedHint": "Applies to Map and Record"
+    "showClosedHint": "Applies to Map and Log"
   },
   "search": {
     "showOnMap": "Show on map",
@@ -253,9 +282,11 @@
     "formerly": "formerly $name",
     "recent": "Recent",
     "clearRecent": "Clear history",
+    "clearRecentConfirm": "Clear all",
     "recentCleared": "History cleared",
     "removeRecent": "Remove from history",
-    "recentRemoved": "Removed from history"
+    "recentRemoved": "Removed from history",
+    "stationIdleNow": "No stop now"
   },
   "session": {
     "laps": {
@@ -273,6 +304,7 @@
       "other": "+$n stops"
     },
     "dateTitle": "Ride date",
+    "visitDateTitle": "Visit date",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "No date",
     "dateUnknownHint": "Date unknown: stations from all eras, connections as they last were",
@@ -406,7 +438,8 @@
     "spokenSince": "In service from $year",
     "spokenNotOpen": "Not open yet",
     "spokenBranchNoEnd": "$line, branch",
-    "swapEndpoints": "Swap ends"
+    "swapEndpoints": "Swap ends",
+    "lastTrainDay": "Previous day (last train)"
   },
   "data": {
     "osBackupLarge": "Over 20 MB: may not fit in Android cloud backup. Choose a backup folder",
@@ -419,6 +452,8 @@
     "never": "Never",
     "lastFailed": "Last backup failed",
     "backupNow": "Back up now",
+    "backupDone": "Backed up",
+    "backupCurrent": "Nothing new to back up",
     "restore": "Restore",
     "restoreHint": "Merges a backup into your rides. For duplicates, the latest edit is kept",
     "noFiles": "No backup files",
@@ -512,12 +547,6 @@
     "fresh": "New rides",
     "rows": "$count",
     "distance": "Total distance",
-    "existing": "Already in your rides",
-    "deleted": "Also restore deleted rides",
-    "missed": {
-      "one": "$count row with no matching line",
-      "other": "$count rows with no matching line"
-    },
     "broken": {
       "one": "$count row unreadable",
       "other": "$count rows unreadable"
@@ -614,7 +643,7 @@
     },
     "naturalEarth": {
       "name": "Natural Earth",
-      "use": "Shape of neighbouring land outside Japan (background)",
+      "use": "Shape and borders of neighbouring land outside Japan (background)",
       "terms": "Public domain. Made with Natural Earth"
     },
     "gsi": {
@@ -634,7 +663,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "English names, some station coordinates",
+      "use": "English names, some station and city coordinates, line colours (approx.)",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -652,9 +681,14 @@
       "use": "Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos",
       "terms": "Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md"
     },
+    "terrainTiles": {
+      "name": "Terrain Tiles (Mapzen, AWS Open Data)",
+      "use": "Mountain shading on the terrain map (online)",
+      "terms": "SRTM, GMTED2010: U.S. Geological Survey. ETOPO1: NOAA"
+    },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "Lakes, rivers, roads, and buildings on the map (online)",
+      "use": "Lakes, rivers, forests, roads, and buildings on the map (online)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -670,8 +704,8 @@
   },
   "editRide": {
     "saved": "Saved",
-    "transfers": "Changed trains here",
-    "transfersHint": "Pick the stations where you changed",
+    "transfers": "Transfer stations",
+    "transfersHint": "Pick the stations where you transferred",
     "title": "Edit ride",
     "missing": "Ride not found",
     "date": "Ride date",
@@ -702,7 +736,12 @@
     "keepEditing": "Keep editing",
     "split": "Split ride",
     "saveBeforeSplit": "Save first",
-    "serviceRepick": "Repick by service"
+    "serviceRepick": "Repick by service",
+    "journeyHeader": "Connected ride $i/$n",
+    "journeyOpen": "Edit all",
+    "journeyLocked": "Part of connected rides · change in Edit all",
+    "journeyInnerEnd": "Inner end: change in Edit all",
+    "journeyDate": "Date of all connected rides"
   },
   "split": {
     "title": "Split ride",
@@ -714,12 +753,16 @@
     "copied": "Notes, train and other fields copied to every ride",
     "lineBoundaries": "Line changes",
     "transfers": "Transfers",
-    "hiddenSkipped": "$n junctions excluded",
+    "hiddenSkipped": {
+      "one": "$n junction excluded",
+      "other": "$n junctions excluded"
+    },
     "alightAtCuts": "Got off at split stations",
     "apply": {
       "one": "Split into $n",
       "other": "Split into $n"
     },
+    "applyNone": "Split",
     "done": {
       "one": "Split into $n ride",
       "other": "Split into $n rides"
@@ -767,8 +810,26 @@
   "service": {
     "kind": "Service",
     "none": "Not running on this date",
-    "save": "Save ride",
     "failed": "Can't be logged. Check the date"
+  },
+  "confirmDelete": {
+    "ride": "Delete ride?",
+    "rides": {
+      "one": "Delete $n ride?",
+      "other": "Delete $n rides?"
+    },
+    "journey": "Delete connected rides?",
+    "trip": "Delete trip and rides?",
+    "visit": "Delete visit?",
+    "tripRides": {
+      "one": "Also deletes $n ride",
+      "other": "Also deletes $n rides"
+    },
+    "line": "Delete rides on this line?",
+    "lineTrimmed": {
+      "one": "$n of them: only the part on this line, the rest stays",
+      "other": "$n of them: only the part on this line, the rest stays"
+    }
   },
   "deleted": {
     "fileOldest": "Earlier imports",
@@ -792,7 +853,8 @@
     "fileDeleted": {
       "one": "Deleted $n ride",
       "other": "Deleted $n rides"
-    }
+    },
+    "restoredOutside": "Restored as a separate ride"
   },
   "complete": {
     "credit": "Logged with noriori",
@@ -842,6 +904,8 @@
     "near": "Nearby",
     "operators": "By operator",
     "empty": "No sections left",
+    "noneRidden": "No lines ridden",
+    "noneStarted": "No lines in progress",
     "nearDenied": "Location unavailable. Turn it on in Settings",
     "nearNone": "No unridden sections within $km km",
     "nearAway": "$km km away",
@@ -869,19 +933,139 @@
     "networkChanges": "Network updates",
     "latest": "Latest $n"
   },
+  "transferKind": {
+    "direct": "Transfer",
+    "indirect": "Cross-station transfer",
+    "walk": "Walk transfer"
+  },
   "journey": {
     "title": "Log several lines at once",
     "hint": "Pick 2 stations to log the route as a trip",
     "from": "From",
     "to": "To",
     "choose": "Choose",
-    "save": "Log",
     "none": "No connecting route",
     "stationHint": "Station name",
     "saved": {
       "one": "Saved $n ride",
       "other": "Saved $n rides"
-    }
+    },
+    "roundTrip": "Round trip",
+    "roundTripKm": "Round trip $km km",
+    "wayBackOneWay": "No return on this route · one-way section",
+    "wayBackStop": "No return on this route · $name: one direction only",
+    "wayBackOther": "No return on this route",
+    "savedRoundTrip": {
+      "one": "Saved round trip · $n ride",
+      "other": "Saved round trip · $n rides"
+    },
+    "boundaryAlight": "Transferred",
+    "boundaryThrough": "Through service",
+    "boundaryPassed": "Passed",
+    "boundaryLoading": "Checking",
+    "seamThrough": "Handed over $date · through",
+    "seamThroughUndated": "Handed over · through",
+    "seam": "Handed over $date",
+    "seamUndated": "Handed over",
+    "noStopFrom": "No line stops at origin that day",
+    "noStopTo": "No line stops at destination that day",
+    "suspendedMiss": "$lines suspended that day",
+    "detour": "$lines suspended · detour",
+    "stationIdleDay": "No stop that day",
+    "stationIdlePeriod": "No stop in that period",
+    "stationIdleNow": "No stop now",
+    "linesMore": "+$n",
+    "route": "Route",
+    "routesTitle": "Routes",
+    "routesLoading": "Finding other routes",
+    "routeOf": "$i/$n",
+    "changes": {
+      "one": "$n transfer",
+      "other": "$n transfers"
+    },
+    "changesNone": "No transfers",
+    "throughCount": "$n through",
+    "via": "Via",
+    "viaN": "Via $n",
+    "viaAdd": "Add via station",
+    "viaRemove": "Remove via station",
+    "viaChange": "Transfer here",
+    "viaSame": "Same as another stop",
+    "viaNone": "No route via these stations",
+    "boundaryStop": "Got off",
+    "boundaryVia": "Via",
+    "boundaryStayed": "Stayed on the train",
+    "figure": "Route map",
+    "figureExpand": "Expand",
+    "figureCollapse": "Collapse",
+    "done": "Done",
+    "comboChecking": "Checking combined route",
+    "comboTitle": "Combined route",
+    "comboAdded": "Combined route added · Route $n",
+    "comboFallback": "No combined route · Route $n instead",
+    "alsoChanged": "$ranges also changed",
+    "span": "$a–$b",
+    "listSep": ", ",
+    "recordedAs": "Recorded as $line",
+    "autoService": "Through route",
+    "pickService": "Choose service",
+    "changeService": "Change",
+    "servicesCount": {
+      "one": "$n service",
+      "other": "$n services"
+    },
+    "serviceTitle": "Services on this section",
+    "serviceNote": "Display only · Recorded line unchanged",
+    "serviceNone": "Not set · $line",
+    "servicePasses": {
+      "one": "Passes $n station here",
+      "other": "Passes $n stations here"
+    },
+    "serviceAlso": "Also covers $range",
+    "serviceMaybe": "Dates uncertain",
+    "serviceBundled": "$range also set to $name",
+    "noneHint": "No route chosen · Tap a route",
+    "noRoute": "No route chosen",
+    "otherRoutes": "Other routes $n",
+    "sameAsFirst": {
+      "one": "Same as 1 · $n line",
+      "other": "Same as 1 · $n lines"
+    },
+    "linesShow": "Show lines",
+    "linesHide": "Hide lines",
+    "viaStation": "via $name",
+    "viaHint": "Not here? Add a via station",
+    "viaFull": "Change via stations",
+    "linesCount": {
+      "one": "$n line",
+      "other": "$n lines"
+    },
+    "candidate": "Route $n",
+    "stopBoard": "Board",
+    "stopExit": "Exit",
+    "editTitle": "Edit connected rides",
+    "editSave": "Save",
+    "storedRoute": "Saved route",
+    "storedRestore": "Back to saved route",
+    "datesDiffer": "Dates differ · editing sets one date",
+    "serviceCleared": "Service not running that day · cleared",
+    "memoLoss": {
+      "one": "$n ride with notes will be deleted · kept in Deleted rides for 30 days",
+      "other": "$n rides with notes will be deleted · kept in Deleted rides for 30 days"
+    },
+    "memoMoved": "Notes move to a changed ride",
+    "editConfirm": "Before saving",
+    "editDelete": "Delete connected rides",
+    "editSaved": "Connected rides updated",
+    "editStale": "Rides changed meanwhile · reopen to edit",
+    "overlapHint": "Needs check · pick a route to tidy up",
+    "dateLines": "Lines changed: $from → $to",
+    "dateLinesNow": "Lines changed: $lines",
+    "dateTransferLost": "Transfer mark removed: $stations",
+    "dateTransferForced": "Transfer required: $stations",
+    "splitMerged": "Split rides merge into one per line",
+    "gapNote": "Gap in the route · pick a route to connect",
+    "pairNote": "Boarding differs between rides · saving matches them"
   },
   "years": {
     "title": "By year",
@@ -936,7 +1120,6 @@
       "other": "$n rides"
     },
     "delete": "Delete trip and rides",
-    "deleteHint": "Also deletes its rides. Undo within 5 seconds",
     "deleted": "Trip and rides deleted",
     "missing": "Trip not found"
   },
@@ -956,6 +1139,14 @@
     "lineInfo": "$line line details",
     "stationPickerLabel": "$station · Lines at this station"
   },
+  "countryNames": [
+    "Russia",
+    "South Korea",
+    "North Korea",
+    "China",
+    "Taiwan",
+    "Philippines"
+  ],
   "prefNames": [
     "Hokkaido",
     "Aomori",

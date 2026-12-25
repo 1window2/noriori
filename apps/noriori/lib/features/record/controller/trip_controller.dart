@@ -68,10 +68,13 @@ final class TripCommands {
     );
   }
 
-  /// 여정과 묶인 기록을 함께 지운다. 되돌릴 수 있다.
-  Future<Change?> deleteWithRides(TripId id) async {
+  /// 여정에 지금 묶인 기록.
+  Future<List<RideId>> ridesOf(TripId id) => _ref.read(recordQueriesProvider).ridesInTrip(id);
+
+  /// 여정과 묶인 기록을 함께 지운다. 되돌릴 수 있다. [only]를 주면 그 기록만 지우고 나머지는 여정에서 풀어 남긴다.
+  Future<Change?> deleteWithRides(TripId id, {Set<RideId>? only}) async {
     final trip = await _records.trip(id);
-    if (trip == null) return null;
+    if (trip == null || trip.isDeleted) return null;
     final rides = await _rides(await _ref.read(recordQueriesProvider).ridesInTrip(id));
     final at = _now;
     return _records.apply(
@@ -79,7 +82,7 @@ final class TripCommands {
         before: [trip, ...rides],
         after: [
           trip.withDeletedAt(at),
-          for (final ride in rides) ride.withDeletedAt(at),
+          for (final ride in rides) only == null || only.contains(ride.rideId) ? ride.withDeletedAt(at) : ride.inTrip(null),
         ],
       ),
     );

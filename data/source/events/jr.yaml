@@ -4515,7 +4515,7 @@
 - {"date": "[1950-02-01..1950-02-10]", "type": "open", "operator": "o_japanese_national_railways", "line": "l_ashiya_line", "edges": ["n_ongagawa..n_ashiyajokojo"], "source": "wikipedia"}
 - {"date": "1961-06-01", "type": "close", "line": "l_ashiya_line", "edges": ["n_ongagawa..n_ashiyajokojo"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1961-06-01"}
 - {"date": "1951-04-14", "type": "open", "operator": "o_japanese_national_railways", "line": "l_musashino_kyogijo_line", "edges": ["n_mitaka..n_musashinokyogijomae"], "source": "wikipedia"}
-- {"date": "[1953-04-02..1954-04-01]", "type": "close", "line": "l_musashino_kyogijo_line", "edges": ["n_mitaka..n_musashinokyogijomae"], "reason": "no_regular_service", "source": "wikipedia", "legal_abolition": "1959-11-01"}
+- {"date": "[1954-10-28..1955-12-31]", "type": "close", "line": "l_musashino_kyogijo_line", "edges": ["n_mitaka..n_musashinokyogijomae"], "reason": "no_regular_service", "source": "wikipedia", "legal_abolition": "1959-11-01"}
 - {"date": "1934-04-02", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shimogawara_line", "edges": ["n_kokubunji..n_tokyo_keibajo_mae"], "source": "wikipedia"}
 - {"date": "1973-04-01", "type": "close", "line": "l_shimogawara_line", "edges": ["n_kokubunji..n_tokyo_keibajo_mae"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1973-04-01"}
 - {"date": "1956-09-01", "type": "open_stop", "route": "r_shimogawara_line", "node": "n_kita_fuchu", "source": "wikipedia"}

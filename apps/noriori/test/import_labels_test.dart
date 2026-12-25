@@ -38,7 +38,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(dir),
       assets: _FileAssets(),
-      appBuild: 8,
+      appBuild: 13,
       connect: openDirect,
       interpreter: (db) async {
         loaded = Network(await NetworkReader(db).read());
@@ -111,7 +111,7 @@ void main() {
     );
     addTearDown(container.dispose);
     final sub = container.listen(importControllerProvider, (_, _) {});
-    await container.read(importControllerProvider.notifier).confirm(restoreDeleted: false);
+    await container.read(importControllerProvider.notifier).confirm();
     expect(container.read(importControllerProvider), isA<ImportDone>());
     sub.close();
 

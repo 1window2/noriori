@@ -1,0 +1,551 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:noriori_core/noriori_core.dart';
+
+import '../../../app/date_text.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../app/theme/tokens.dart';
+import '../../../app/transfer_word.dart';
+import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
+import '../../../i18n/strings.g.dart';
+import '../controller/journey_display.dart';
+import 'line_mark.dart';
+import 'walk_text.dart';
+
+// 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
+// 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
+// - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
+// - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
+// - 겹치는 구간(고를 계통이 있음)만 구간 줄 전체가 누름 자리다(「운행 계통 고르기 · 계통 n ›」).
+// - 경계 스위치 이름표는 「내려서 환승함」 고정, 아래 작은 줄만 상태를 보인다: 켜짐이면 「직통 가능」(근거 있을 때), 꺼짐이면
+//   「같은 열차로 직통」 (이름표를 상태마다 바꾸면 꺼진 「내리지 않음」이 이중 부정으로 읽힘).
+
+/// 줄기 칸 폭.
+const stemWidth = 56.0;
+
+enum StemDot { filled, ring, none, walk }
+
+class _StemPainter extends CustomPainter {
+  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens});
+
+  final bool above;
+  final bool below;
+  final StemDot dot;
+  final AppTokens tokens;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const x = stemWidth / 2;
+    const w = 6.0;
+    final y = size.height / 2;
+    final blue = Paint()..color = tokens.lineRidden;
+    if (dot == StemDot.walk) {
+      if (above) canvas.drawRect(Rect.fromLTRB(x - w / 2, 0, x + w / 2, y - 12), blue);
+      if (below) canvas.drawRect(Rect.fromLTRB(x - w / 2, y + 12, x + w / 2, size.height), blue);
+      final dash = Paint()
+        ..color = tokens.walkTransfer
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
+      for (var d = y - 7.0; d < y + 7; d += 5) {
+        canvas.drawLine(Offset(x, d), Offset(x, d + 2 < y + 7 ? d + 2 : y + 7), dash);
+      }
+      for (final at in [y - 12, y + 12]) {
+        canvas.drawCircle(Offset(x, at), 5, blue);
+      }
+      return;
+    }
+    if (above) canvas.drawRect(Rect.fromLTRB(x - w / 2, 0, x + w / 2, y), blue);
+    if (below) canvas.drawRect(Rect.fromLTRB(x - w / 2, y, x + w / 2, size.height), blue);
+    switch (dot) {
+      case StemDot.filled:
+        canvas.drawCircle(Offset(x, y), 8, blue);
+      case StemDot.ring:
+        canvas.drawCircle(Offset(x, y), 8, Paint()..color = tokens.surface);
+        canvas.drawCircle(
+            Offset(x, y),
+            8,
+            Paint()
+              ..color = tokens.lineRidden
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3);
+      case StemDot.none:
+      case StemDot.walk:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StemPainter old) => old.above != above || old.below != below || old.dot != dot || old.tokens != tokens;
+}
+
+/// 「다른 경로 n」 작은 칩: 이 자리에서 갈라지는 다른 후보가 있다. 누르면 시트에서 그 후보들을 강조한다
+/// (「갈림: 2·4·5번」 번호 나열은 뜻이 안 읽힘).
+class OtherRoutesChip extends StatelessWidget {
+  const OtherRoutesChip({super.key, required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  /// 글을 줄이지 않은 칩의 폭: 두 아이콘(13)·사이(4×2)·안쪽 여백(8 + 6)·테두리와 반올림 몫.
+  static double widthOf(BuildContext context, int count) =>
+      textWidth(context, context.t.journey.otherRoutes(n: count), Theme.of(context).textTheme.labelSmall) +
+      MediaQuery.textScalerOf(context).scale(13) * 2 +
+      8 + 14 + 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final accent = Theme.of(context).colorScheme.primary;
+    final size = MediaQuery.textScalerOf(context).scale(13);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Ink(
+            padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: accent.withValues(alpha: 0.5)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Icon(Icons.call_split, size: size, color: accent),
+                Flexible(
+                  // 좁은 폭에서 낱말 가운데(「다른 경/로 1」)로 접지 않고 한 줄에 들도록 줄인다
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.t.journey.otherRoutes(n: count),
+                        maxLines: 1, softWrap: false, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+                  ),
+                ),
+                Icon(Icons.chevron_right, size: size, color: tokens.textMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 역 줄의 역할.
+enum StationRole { board, exit, boundary }
+
+/// 역 한 줄: 처음(승차)·끝(하차)·경계. 경계는 판정에 따라 스위치·고정 글·도보다.
+class JourneyStationRow extends StatelessWidget {
+  const JourneyStationRow({
+    super.key,
+    required this.name,
+    required this.role,
+    this.call,
+    this.transfer = TransferKind.direct,
+    this.loading = false,
+    this.value = true,
+    this.onChanged,
+    this.forks = 0,
+    this.onFork,
+  });
+
+  final StopTitle name;
+  final StationRole role;
+  final BoundaryCall? call;
+
+  /// 경계 줄의 환승 갈래([Network.transferKind]). null이면 이어지지 않는 두 역이라 말을 적지 않는다.
+  final TransferKind? transfer;
+
+  /// 판정을 읽는 중.
+  final bool loading;
+
+  /// 지금의 「내려서 환승」.
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// 이 역에서 갈라지는 다른 후보 수.
+  final int forks;
+  final VoidCallback? onFork;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final small = text.labelSmall?.copyWith(color: tokens.textMuted);
+    final nameStyle = text.bodyLarge?.copyWith(fontWeight: FontWeight.w700);
+    final width = MediaQuery.sizeOf(context).width;
+    final room = width - stemWidth - 16;
+    var sideMax = width * .5;
+    // 오른쪽 말을 낱말 가운데서 끊지 않고 그리는 데 드는 폭(스위치 포함)
+    var sideNeed = 0.0;
+    final sideStyle = text.bodyMedium?.copyWith(color: tokens.textMuted);
+    Widget sideWord(String word) {
+      sideNeed = textWidth(context, word, sideStyle).ceilToDouble();
+      return Text(word, style: sideStyle);
+    }
+
+    StemDot dot;
+    Widget? side;
+    String? note;
+    switch (role) {
+      case StationRole.board:
+        dot = StemDot.filled;
+        side = sideWord(t.stopBoard);
+      case StationRole.exit:
+        dot = StemDot.filled;
+        side = sideWord(t.stopExit);
+      case StationRole.boundary:
+        final call = this.call;
+        if (loading || call == null) {
+          dot = StemDot.filled;
+          side = Semantics(
+            label: t.boundaryLoading,
+            child: const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+          );
+          break;
+        }
+        final via = call.kind == BoundaryKind.via;
+        // 이관 이음매의 작은 글: 스위치 경계는 「{날짜} 이관 · 이후 직통」, 고정 경계는 「{날짜} 이관」 (DESIGN §6.1)
+        final seam = call.seam;
+        final seamDate = seam?.raw == null ? null : dateText(context.t, seam!.raw!);
+        if (via) {
+          note = t.boundaryVia;
+        } else if (seam != null) {
+          note = call.toggle
+              ? (seamDate == null ? t.seamThroughUndated : t.seamThrough(date: seamDate))
+              : (seamDate == null ? t.seamUndated : t.seam(date: seamDate));
+        }
+        if (call.kind == BoundaryKind.walk && transfer != TransferKind.direct) {
+          dot = StemDot.walk;
+          final kind = transfer;
+          if (kind == null) break;
+          final word = transferWord(context, kind);
+          final style = text.bodyMedium?.copyWith(color: tokens.walkTransfer);
+          side = NoWidowText(word, textAlign: TextAlign.end, style: style);
+          sideNeed = longestPieceWidth(context, noWidow(word), style).ceilToDouble();
+          // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
+          final beside = room - 8 - stopTitleWidth(context, name, nameStyle).ceilToDouble() - 1;
+          if (textWidth(context, word, style) > beside) sideMax = math.min(sideMax, math.max(width * .36, beside));
+        } else if (call.toggle) {
+          dot = value ? StemDot.filled : StemDot.ring;
+          // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」
+          final String? state = via ? null : (value ? (call.through && seam == null ? t.boundaryThrough : null) : t.boundaryStayed);
+          final label = via ? t.boundaryStop : t.boundaryAlight;
+          final labelStyle = text.bodySmall?.copyWith(color: tokens.text);
+          // 이름표가 한 줄에 다 들어가면 절반을 조금 넘어도 준다(끝 글자만 다음 줄로 떨어지지 않게)
+          final need = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : textWidth(context, state, small)).ceilToDouble() + 68;
+          if (need <= width * .6) sideMax = math.max(sideMax, need);
+          sideNeed = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : longestPieceWidth(context, noWidow(state), small)).ceilToDouble() + 68;
+          side = Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    NoWidowText(label, textAlign: TextAlign.end, style: labelStyle),
+                    if (state != null) NoWidowText(state, textAlign: TextAlign.end, style: small),
+                  ],
+                ),
+              ),
+              Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+            ],
+          );
+        } else if (call.kind == BoundaryKind.passed) {
+          dot = StemDot.none;
+          side = sideWord(t.boundaryPassed);
+        } else {
+          dot = StemDot.filled;
+          side = sideWord(transferWord(context, TransferKind.direct));
+        }
+    }
+    final passed = dot == StemDot.none;
+    final chip = forks > 0 && onFork != null ? OtherRoutesChip(count: forks, onTap: onFork!) : null;
+    // 폭 나누기: 오른쪽 말은 낱말이 끊기지 않을 폭을 늘 받고(스위치 이름표는 한 줄) 남는 폭이 역 이름 칸이다. 그 칸에 칩이 안 들어가면 칩이,
+    // 이름의 낱말(붙여 쓰는 글은 다섯 글자)이 안 들어가면 오른쪽 말이 아랫줄로 내려간다
+    final chipBelow = chip != null && room - 8 - OtherRoutesChip.widthOf(context, forks) < sideNeed;
+    if (chip != null && !chipBelow) sideMax = math.min(sideMax, math.max(width * .3, room - 8 - OtherRoutesChip.widthOf(context, forks)));
+    // 줄 전체보다 긴 낱말은 다른 제목처럼 글자를 줄인다
+    final shownStyle = fitLongWord(context, name.name, passed ? sideStyle : nameStyle, room);
+    final piece = [name.name, ?name.next].map((part) => longestPieceWidth(context, part, shownStyle, letters: 5)).reduce(math.max).ceilToDouble();
+    final left = room - 8 - piece;
+    final sideBelow = left < sideNeed;
+    sideMax = sideBelow ? room : math.max(sideNeed, math.min(sideMax, left));
+    final sideBox = ConstrainedBox(constraints: BoxConstraints(maxWidth: sideMax), child: side);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: stemWidth,
+            child: CustomPaint(
+              painter: _StemPainter(above: role != StationRole.board, below: role != StationRole.exit, dot: dot, tokens: tokens),
+            ),
+          ),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: passed ? 36 : 48),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 4, 16, 4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              MergeSemantics(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    WalkText(name,
+                                        // 갈래는 오른쪽 글이 읽는다
+                                        sayKind: false,
+                                        color: tokens.walkTransfer,
+                                        style: shownStyle),
+                                    if (note != null) Text(note, style: small),
+                                  ],
+                                ),
+                              ),
+                              if (!chipBelow) ?chip,
+                            ],
+                          ),
+                        ),
+                        if (!sideBelow) sideBox,
+                      ],
+                    ),
+                    if (chipBelow) Align(alignment: Alignment.centerLeft, child: chip),
+                    if (sideBelow) Align(alignment: Alignment.centerRight, child: sideBox),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 역 사이 구간 띠. [onPick]이 있으면(겹치는 구간) 줄 전체가 운행 계통 고르기다.
+class JourneyLegBand extends StatelessWidget {
+  const JourneyLegBand({
+    super.key,
+    required this.mark,
+    required this.name,
+    required this.legal,
+    required this.km,
+    this.note = '',
+    this.options = 0,
+    this.onPick,
+    this.forks = 0,
+    this.onFork,
+  });
+
+  final LegMark mark;
+
+  /// 보이는 이름(계통 이름 또는 법적 노선 이름).
+  final String name;
+
+  /// 이름 뒤의 가르는 말(「(무사시코스기 경유)」).
+  final String note;
+
+  /// 법적 노선의 그날 이름(「기록 노선」).
+  final String legal;
+  final String km;
+
+  /// 고를 수 있는 계통 수.
+  final int options;
+  final VoidCallback? onPick;
+
+  /// 이 구간 가운데서 갈라지는 다른 후보 수.
+  final int forks;
+  final VoidCallback? onFork;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final accent = Theme.of(context).colorScheme.primary;
+    final small = text.labelSmall?.copyWith(color: tokens.textMuted);
+    // 계통 이름이 기록 노선 이름과 같으면 같은 말을 되풀이하지 않는다
+    final service = mark.serviceId != null && !sameShownName(name, legal);
+    final recorded = switch (mark.source) {
+      LegMarkSource.auto => '${t.autoService} · ${t.recordedAs(line: legal)}',
+      LegMarkSource.picked => t.recordedAs(line: legal),
+      LegMarkSource.legal => null,
+    };
+    final iconSize = MediaQuery.textScalerOf(context).scale(13);
+    final band = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: stemWidth,
+            child: CustomPaint(painter: _StemPainter(above: true, below: true, dot: StemDot.none, tokens: tokens)),
+          ),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 30),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 3, 16, 3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MergeSemantics(
+                      child: Row(
+                        spacing: LineMark.gapBeside(context, mark.emblem, 8),
+                        children: [
+                          LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
+                          Flexible(
+                            child: Text.rich(TextSpan(children: [
+                              TextSpan(text: namesOf(context, '$name$note'), style: text.bodyMedium?.copyWith(color: tokens.text)),
+                              TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
+                            ])),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (service && recorded != null) Padding(padding: const EdgeInsets.only(left: 2), child: NamesText(recorded, style: small)),
+                    if (onPick != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 2,
+                          children: [
+                            Icon(Icons.tune, size: iconSize, color: accent),
+                            Flexible(
+                              child: Text(
+                                mark.source == LegMarkSource.picked ? t.changeService : '${t.pickService} · ${t.servicesCount(n: options)}',
+                                style: text.labelSmall?.copyWith(color: accent),
+                              ),
+                            ),
+                            Icon(Icons.chevron_right, size: iconSize, color: tokens.textMuted),
+                          ],
+                        ),
+                      ),
+                    if (forks > 0 && onFork != null) OtherRoutesChip(count: forks, onTap: onFork!),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return onPick == null ? band : InkWell(key: ValueKey('leg-service-${mark.run}-$name'), onTap: onPick, child: band);
+  }
+}
+
+/// 운행 계통 고르기 시트의 한 줄.
+typedef ServiceRow = ({String id, String name, String? code, String? shape, LineEmblem? emblem, int? color, String span, int passes, String? also});
+
+/// 겹치는 구간의 운행 계통 고르기 (DESIGN §6.1). 맨 위 「정하지 않음 · 법적 노선」(고정, 고르면 기록 노선 그대로), 아래는 이 구간을 달리는
+/// 계통: 기호·이름, 계통 전체 범위, 이 구간 통과 역 수, 이웃 구간까지 이어지는지. 계통이 많으면 시트가 화면 70%까지 늘고 제목 아래만 스크롤한다.
+/// 고르면 그 계통 ID, 「정하지 않음」이면 빈 글을 돌려준다.
+class ServicePickSheet extends StatelessWidget {
+  const ServicePickSheet({super.key, required this.title, required this.legal, required this.current, required this.rows});
+
+  final String title;
+  final String legal;
+  final String? current;
+  final List<ServiceRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final small = text.bodySmall?.copyWith(color: tokens.textMuted);
+    Widget row(String value, Widget mark, String label, List<String> notes, {LineEmblem? emblem}) {
+      final on = (current ?? '') == value;
+      void pick() => Navigator.pop(context, value);
+      return TapSemantics(
+        label: [label, ...notes].join(', '),
+        selected: on,
+        inMutuallyExclusiveGroup: true,
+        onTap: pick,
+        child: InkWell(
+          key: ValueKey('service-option-${value.isEmpty ? 'none' : value}'),
+          onTap: pick,
+          child: Container(
+            color: on ? tokens.lineRidden.withValues(alpha: 0.06) : null,
+            padding: const EdgeInsets.fromLTRB(16, 10, 20, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Icon(on ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: on ? scheme.primary : tokens.textMuted),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: NamesText(label, style: text.bodyLarge))]),
+                      for (final note in notes) NamesText(note, style: small),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: Text(t.serviceTitle, style: text.titleMedium)),
+            // 큰 글자·낮은 화면에서도 넘치지 않게 제목 아래는 한 목록이다. 「정하지 않음」은 늘 목록 맨 위다
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 0), child: Text(title, style: text.bodyMedium)),
+                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: NoticeText(t.serviceNote, style: small)),
+                  Divider(height: 1, color: tokens.hairline),
+                  row('', Icon(Icons.horizontal_rule, size: 18, color: tokens.textMuted), t.serviceNone(line: legal), const []),
+                  Divider(height: 1, color: tokens.hairline),
+                  for (final r in rows)
+                    row(
+                      r.id,
+                      LineMark(code: r.code, shape: r.shape, emblem: r.emblem, color: r.color),
+                      r.name,
+                      [r.span, if (r.passes > 0) t.servicePasses(n: r.passes), if (r.also != null) t.serviceAlso(range: r.also!)],
+                      emblem: r.emblem,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}

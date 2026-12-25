@@ -1,54 +1,55 @@
 # -*- coding: utf-8 -*-
 # compile 구획 3: 선로 연결·노선 단위 보기·시기별 끝 역·연결 행(route_link) 만들기
-import sys,os,json,sqlite3,collections,heapq,re,math
+import collections,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
-import schema
-# 구획 1(c1_overrides)에서 받는 이름 30개
+from rules import FLOOR,ended_before_floor,ovr,dist_m,SYSCLS,turn_limit,way_of,service_turns,passed_turns
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
-    SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_pos,_reindex,adj,attr,cur,edges,err,junctions,life,lines,load_geo,
-    names,nodes,other,route_edges,route_rank,routes,stop_gaps,stops,
+    SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_p_hi,_p_lo,_pos,_reindex,adj,aliases,attr,cur,edges,err,junctions,life,lines,load_geo,
+    names,nodes,other,route_edges,route_rank,routes,services,stop_gaps,stops,
 )
-# 구획 2(c2_hubs)에서 받는 이름 15개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
-    HTAB,HUBNOT,HUBPAIR,HUBX_ID,MOVEPART,_HID_R,_far,_ops_of,by_route,hub_not,hubmem,hubn,node_stops,ppos,same_station_name,
+    HTAB,HUBNOT,HUBPAIR,HUBX_ID,MOVEPART,_HID_R,_far,_ops_of,by_route,hub_not,hub_not_hit,hubmem,hubn,node_stops,ppos,same_station_name,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('L_', '_b', '_c', '_f', '_g', '_h', '_hit', '_k', '_m', '_rv', '_t', '_x', 'a_', 'b_', 'base', 'c_', 'cov_', 'd0_', 'd_', 'e', 'e_', 'ends_', 'f_', 'g_', 'h', 'h_', 'hi_', 'i_', 'j', 'k_', 'l_', 'lo_', 'm', 'mn', 'n', 'n_', 'nx_', 'nxt_', 'o', 'o_', 'ok_', 'ord_', 'p0_', 'p_', 'q', 'q_', 'r', 'rid2_', 's_', 'same_', 'sd_', 'side_', 'sp_', 'st_', 't_', 'u_', 'v_', 'w_', 'x', 'x_', 'y_', 'ys_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('L_', '_a', '_b', '_g', 'a_', 'b_', 'f_', 'gx_', 'h', 'i_', 'm', 'n', 'n_', 'p_', 's_', 'v_', 'w_', 'x', 'x_'))
 
 # (노드 나누기·합치기를 마친 뒤에 붙인다: 나눈 노드(都電 赤羽橋 등)를 가리키는 행이 있다)
 # 노면전차 운행 계통표(data/overrides/tram_systems.json, 3회차 kanto_1-007·tohoku_1-007): 계통이 노선 경계를 넘는 곳은 선로가 이어져 있다.
 # 그 쌍의 연결 행을 손 확인 행으로 두고(없으면 만든다), 계통이 향하는 역(*_toward)을 방면으로 적는다. 쓰이지 않는 행(노선·노드 없음)은 오류
+# y_at: 같은 역에서 y 노선이 서는 노드가 at과 다를 때 그 노드(すすきの). from·to: 근거 표가 그 직통을 말하는 기간. 만드는 행에만 쓴다(있던 연결 행의 기간은 그대로)
 for _x in ovr('tram_systems.json')['rows']:
-    if _x['at'] not in nodes or _x['x'] not in lines or _x['y'] not in lines:
+    _yat=_x.get('y_at') or _x['at']
+    if _x['at'] not in nodes or _yat not in nodes or _x['x'] not in lines or _x['y'] not in lines:
         # 보정 행(source_patch)으로 더한 노드·노선은 생성 중 컴파일에 없다
         if not _nopatch:err('tram_systems_unknown',(_x['at'],_x['x'],_x['y']))
         continue
-    for _a,_b,_tw,_ow in ((_x['x'],_x['y'],_x.get('y_toward'),_x.get('x_toward')),(_x['y'],_x['x'],_x.get('x_toward'),_x.get('y_toward'))):
-        _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_a,_b,_x['at'])]
+    for _a,_b,_n,_m,_tw,_ow in ((_x['x'],_x['y'],_x['at'],_yat,_x.get('y_toward'),_x.get('x_toward')),(_x['y'],_x['x'],_yat,_x['at'],_x.get('x_toward'),_x.get('y_toward'))):
+        _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_a,_b,_n)]
         if not _hit:
-            _hit=[dict(line=_a,other=_b,at=_x['at'],source=_x['src'],verified=True,valid=[None,'ongoing'],**{'continue':True})]
+            _hit=[dict(line=_a,other=_b,at=_n,source=_x['src'],verified=True,valid=[_x.get('from'),_x.get('to') or 'ongoing'],**{'continue':True})]
+            if _m!=_n:_hit[0]['_other_at']=_m
+            _hit[0]['_tw_made']=bool(_tw and _ow)
             junctions.append(_hit[0])
         for j in _hit:
             j['verified']=True;j['_ts']=True
             if _tw:j.setdefault('_toward',set()).add(_tw)
             # 이 노선 쪽 방면 역: 계통이 이 노선의 그 역 쪽에서 와서 상대 노선으로 곧장 들어간다. 분기 방향(side)은 그 역이 위쪽이면 down (10회차 G1 kanto_1-011 赤羽橋·芝園橋)
             if _ow:j.setdefault('_own_toward',set()).add(_ow)
+            if _tw and _ow:j.setdefault('_tw_own',set()).add((_tw,_ow))
 # 근거 표 THROUGH의 상대 쪽 노드(at[1])와 방면(a_toward·b_toward: 그 쪽 열차가 상대 노선에서 향하는 역). 상대 노드가 다르면 그 노드에서만 잇는다(京王 新宿–都営 新宿(新線新宿))
 # 여객 직통 기간만 적은 행(passenger_only)·스위치백 직통 행(reverse)은 그 기간의 근거 행에만 방면을 건다. 기간 밖 같은 쌍의 자동 행(선로 연결)은 선형 방면 그대로다.
 # reverse 행이면 그 기간 끝 역 이어짐이 진행 방향을 바꿔 상대 노선으로 들어가는 것이라 표식(route_link.reverse)을 건다 (11회차 S3)
-_THR=ovr('hand_tables.json')['tables']['THROUGH']['값']
+# 근거 행의 역은 원 노드로 적혀 있을 수 있다. 연결 행은 나눈 노드(node_split)를 가리키므로 노선마다 나눈 ID로 읽는다
+_THR=[dict(x_,at=[SPLIT.get((x_[s_],n_),n_) for s_,n_ in zip('ab',x_['at'])]) for x_ in HTAB['THROUGH']]
 # 같은 역·같은 노선 쌍에 근거 행이 여럿이면(金谷 1969– 静岡 쪽만, 1973– 静岡·浜松 쪽) 방면은 그 근거 행 기간의 연결 행에만 건다 (4회차 chubu_2-001)
 _THRP={(_x['a'],_x['b'],_x['at'][0],_x.get('from'),_x.get('to') or 'ongoing') for _x in _THR}|{(_x['b'],_x['a'],_x['at'][1],_x.get('from'),_x.get('to') or 'ongoing') for _x in _THR}
 for _x in _THR:
     _po=bool(_x.get('passenger_only'));_pv=[_x.get('from'),_x.get('to') or 'ongoing'];_rv=_x.get('reverse')
     for _a,_b,_n,_m,_tw,_sd in ((_x['a'],_x['b'],_x['at'][0],_x['at'][1],_x.get('a_toward'),'a'),(_x['b'],_x['a'],_x['at'][1],_x['at'][0],_x.get('b_toward'),'b')):
+        _hit=False
         for j in junctions:
             if (j['line'],j['other'],j.get('at'))!=(_a,_b,_n):continue
+            _hit=True
             _jv=list(j.get('valid') or [None,'ongoing'])
             if _jv!=_pv and (_a,_b,_n,_jv[0],_jv[1]) in _THRP:continue
             _own=bool(j.get('verified')) and _jv==_pv
@@ -59,9 +60,19 @@ for _x in _THR:
             if _own and _rv is False:j['_noreverse']=True
             if _m!=_n:j['_other_at']=_m
             for t_ in ([_tw] if isinstance(_tw,str) else (_tw or [])):j.setdefault('_toward',set()).add(t_)
+        # 연결 행은 data/source/junctions에 있다. 손 표에 근거만 더하고 연결 행을 더하지 않으면 아무 일도 일어나지 않으므로 오류로 알린다
+        if not _hit and not _nopatch:err('through_no_junction',(_a,_b,_n,*_pv))
 # 선로 연결 판정은 (역, 노선 쌍)마다 하나다: 근거 행이 한쪽(A→B)에만 있으면 상대 쪽(B→A) 행을 같은 기간으로 만든다. 상대 노선이 그 노드에 설 때만이다(다른 노드는 THROUGH가 양쪽을 다 갖는다).
 # 방향은 생성기가 선형으로 정한다 (拝島·春日部·市ケ谷·鴫野 X자 교차 분기를 한쪽만 그리던 것, 9회차 L / X K122)
-_JNP=[x_ for x_ in ovr('hand_tables.json')['tables']['JUNCTION_NOT']['값'] if not x_.get('route') and x_.get('line') and x_.get('other')]
+_JNP=[x_ for x_ in HTAB['JUNCTION_NOT'] if not x_.get('route') and x_.get('line') and x_.get('other')]
+# 선로가 없다는 판정과 살아 있는 연결 행이 겹치면 오류다(연결 행은 data/source/junctions에서 지운다). 같은 곳의 THROUGH 행이 그 기간의 직통을 말하면 그 근거가 앞선다
+if not _nopatch:
+    _thp={(a_,b_,n_) for x_ in _THR for a_,b_,n_ in ((x_['a'],x_['b'],x_['at'][0]),(x_['b'],x_['a'],x_['at'][1]))}
+    for x_ in _JNP:
+        for j in junctions:
+            if {j['line'],j['other']}!={x_['line'],x_['other']} or x_.get('at') not in (None,j.get('at')) or (j['line'],j['other'],j.get('at')) in _thp:continue
+            _f,_t=j.get('valid') or (None,'ongoing')
+            if _p_lo(max(_f,x_.get('from'),key=_p_lo))<_p_hi(min(_t or 'ongoing',x_.get('to') or 'ongoing',key=_p_hi)):err('junction_not_live',(j['line'],j['other'],j.get('at'),_f,_t))
 def _jnot_pair(a,b,at):return any({x_['line'],x_['other']}=={a,b} and x_.get('at') in (None,at) for x_ in _JNP)
 _jkey={(j['line'],j['other'],j.get('at')) for j in junctions}
 _lstop=collections.defaultdict(set)
@@ -344,7 +355,6 @@ def hav_km(a,b):
 # AGT·모노레일·리니어·강삭·가이드웨이 버스·무궤조 전차는 같은 방식끼리만이다. 궤간·방식은 그날 그 역에 걸리는 line_gauge 행(노선 행의 gauge)이 먼저이고,
 # 행이 없으면 노선 종류에서 방식만 읽는다(궤간 모름은 막지 않음). 單線並列·三線軌条처럼 행이 둘이면 하나라도 맞으면 된다
 # 第三軌条는 架空 집전 노선과 직통할 수 없어 다른 묶음이다(丸ノ内線↔有楽町線, 名城線↔上飯田線, 千日前線↔今里筋線). 磁気浮上(リニモ·HSST)은 鉄輪式リニア와 다르다
-_SYSCLS=SYSCLS
 _seg_cache={}
 def _on_seg(line,f,t,n):
     """노드 n이 그 노선의 f–t 구간 위(끝 포함)에 있는가. 그 노선 계통 순서로 본다"""
@@ -364,8 +374,8 @@ def _gstate(line,n,day,att=True):
         if not(_lo(g.get('valid_from'))<=day<_lo(g.get('valid_to'),True)):continue
         if g.get('from_node') and g.get('to_node'):
             if not _on_seg(line,g['from_node'],g['to_node'],n):continue
-            seg.add((_SYSCLS.get(g['system'],g['system']),g.get('gauge')))
-        else:whole.add((_SYSCLS.get(g['system'],g['system']),g.get('gauge')))
+            seg.add((SYSCLS.get(g['system'],g['system']),g.get('gauge')))
+        else:whole.add((SYSCLS.get(g['system'],g['system']),g.get('gauge')))
     # 옛 선형 계통(따로 계통, 2번안 2026-11-23)의 가운데 역은 구간 행이 본선 계통 순서로 적혀 닿지 않는다. 그 계통이 붙는 두 끝의 구간 행을 따른다
     # (近鉄名古屋線 옛 諏訪 1938–1956 1067: 四日市 앞뒤 구간 행)
     if not seg and att:
@@ -376,7 +386,7 @@ def _gstate(line,n,day,att=True):
             for x_ in (e0_,e1_):
                 seg|={y_ for y_ in _gstate(line,x_,day,False) if y_[1] is not None}
     # 그 역에 걸리는 구간 행이 있으면 노선 전체(그 밖 구간) 행보다 앞선다 (近鉄名古屋線 江戸橋–中川 1938~1959 1067)
-    return seg or whole or {(_SYSCLS.get(lines[line].get('type'),lines[line].get('type')),None)}
+    return seg or whole or {(SYSCLS.get(lines[line].get('type'),lines[line].get('type')),None)}
 def _fits(a,b):
     return any(x[0]==y[0] and (x[1] is None or y[1] is None or x[1]==y[1]) for x in a for y in b)
 def _gstate_e(line,a,b,day):
@@ -385,8 +395,8 @@ def _gstate_e(line,a,b,day):
     for g in lines[line].get('gauge') or []:
         if not(_lo(g.get('valid_from'))<=day<_lo(g.get('valid_to'),True)):continue
         if g.get('from_node') and g.get('to_node'):
-            if _on_seg(line,g['from_node'],g['to_node'],a) and _on_seg(line,g['from_node'],g['to_node'],b):seg.add((_SYSCLS.get(g['system'],g['system']),g.get('gauge')))
-        else:whole.add((_SYSCLS.get(g['system'],g['system']),g.get('gauge')))
+            if _on_seg(line,g['from_node'],g['to_node'],a) and _on_seg(line,g['from_node'],g['to_node'],b):seg.add((SYSCLS.get(g['system'],g['system']),g.get('gauge')))
+        else:whole.add((SYSCLS.get(g['system'],g['system']),g.get('gauge')))
     # 칸 두 끝이 다 든 구간 행이 없으면(옛 경로 칸: 名古屋線 諏訪 1938–1956) 그 역에 걸린 행으로 본다.
     # 그 역(또는 옛 선형 계통이 붙는 곳)에 걸린 구간 행이 있으면 노선 전체 행보다 앞선다 (釜石線 옛 足ヶ瀬–仙人峠 762)
     if seg:return seg
@@ -461,7 +471,7 @@ def cover(cand,s,per_route=False):
             if cur is not None and _lo(cur)<_lo(t,True):out.append((c[0],c[1],(cur,t)))
             done.append((pd,es_))
     return out
-_BRANK={'same_group':1,'moved':2,'doc':2,'same_name':2,'ekimae':2,'near_150':2,'hand':3}
+_BRANK={'same_group':1,'moved':2,'official':2,'hand':3}
 def _brank(n,m):
     if m==n:return 0
     w_=HUBPAIR.get(frozenset((n,m)))
@@ -471,7 +481,7 @@ def pick_key(c,s):
     n=s['node_id'];o,m=c
     pr,nx=neighbors(o['route_id'],o['seq'],is_cur(o))
     # 묶음 안 다른 노드끼리는 상대가 지나가는 노드를 먼저 고른다 (東西線 仙台: 仙石線은 あおば通에서 끝나지만 仙台를 지나감, 2회차 종합 K05)
-    # 묶음 안 다른 노드끼리는 환승 근거가 센 쪽(같은 노드 > 같은 group > 문서·같은 이름·역앞·150 m > 손 표 간접 환승)을 먼저, 그다음 상대가 지나가는 노드, 가까운 노드 순
+    # 묶음 안 다른 노드끼리는 환승 근거가 센 쪽(같은 노드 > 같은 group > 문서·공식 환승 표·150 m > 손 표 간접 환승)을 먼저, 그다음 상대가 지나가는 노드, 가까운 노드 순
     # (阪神 野田: 千日前線은 野田阪神(문서·같은 건물)이고 玉川(손 표 537 m)가 아니다, 3회차 kinki_2-012)
     # 같은 근거 등급이면 이름이 같은 노드나 그 역의 「駅前」 정류장을 먼저 고른다(阪神 本線 野田의 北大阪線 상대는 같은 이름 野田 정류장이지 지나가는 海老江가 아니다.
     # JR 伊野의 とさでん 상대는 역 앞 伊野駅前이다, 6회차 2026-11-28).
@@ -503,7 +513,7 @@ for j in list(junctions):
 # 시작 방향(역에서 300 m, 짧은 칸은 칸 길이의 45%까지)으로 잰다. 이웃 역이 멀거나 노선이 역을 나가 크게 굽으면 좌표 각도가 반대로 나온다
 # (日生線 山下, 鈴鹿線 伊勢若松, 鳴門線 池谷, 吉都線 都城, 和歌山線 王寺, 信楽線 貴生川). 배포 선형(OSM 뺌)이 없는 칸은 이웃 노드 좌표로 잰다
 # 근거 표 THROUGH가 방향(*_side)을 적은 행
-_THSIDE={(x_['a'],x_['b'],x_['at'][0]) for x_ in HTAB.get('THROUGH',[]) if x_.get('a_side')}|{(x_['b'],x_['a'],x_['at'][1]) for x_ in HTAB.get('THROUGH',[]) if x_.get('b_side')}
+_THSIDE={(x_['a'],x_['b'],x_['at'][0]) for x_ in _THR if x_.get('a_side')}|{(x_['b'],x_['a'],x_['at'][1]) for x_ in _THR if x_.get('b_side')}
 _GEOC={g['edge']:g['coords'] for g in load_geo()}
 _EPAIR=collections.defaultdict(list)
 for _eid,_e in edges.items():_EPAIR[frozenset((_e['a'],_e['b']))].append(_eid)
@@ -592,12 +602,12 @@ for _q,_v in routes.items():
             # 붙는 역이 본 계통 맨 끝이면 바깥쪽(끝 너머)은 붙는 역 자신과의 거리로 잰다. 안쪽 이웃이 붙는 역보다 옛 선형에 가까울 때만 안쪽에 끼운다.
             # 전에는 바깥쪽을 늘 먼 것으로 봐 끝 너머로 뻗던 옛 선형(目蒲線 田園調布–多摩川園 ~2000)이 안쪽(奥沢–田園調布 사이)에 끼어
             # 田園調布에서 目黒 쪽 다음 역이 多摩川이 되었다 (10회차 F1, AF-B9)
-            def _vd(k,_L=_L,_f=_f,_ia=_ia):
+            def _end_km(k,_L=_L,_f=_f,_ia=_ia):
                 if not _f:return 1e9
                 if not(0<=k<len(_L)):k=_ia
                 g_=ppos.get(_L[k]['node_id'])
                 return (g_['lat']-_f['lat'])**2+(g_['lon']-_f['lon'])**2 if g_ else 1e9
-            if _vd(_ia+1)>_vd(_ia-1):_mid=_mid[::-1];_ia-=1
+            if _end_km(_ia+1)>_end_km(_ia-1):_mid=_mid[::-1];_ia-=1
         _vins[_h].append((_ia,_mid,_q,_att));HOSTED[_h].add(_q);break
 for _h,_L in by_route.items():
     if not _vins.get(_h):VR[_h]=_L;VE[_h]=route_edges.get(_h,[]);VPE[_h]=_RPE.get(_h,{});continue
@@ -708,6 +718,9 @@ def _tag_thtw(ls_,r,s,j):
     ts_=sorted({'down' if k<i0_ else 'up' for k,x in enumerate(L0_) if x['node_id'] in j['_thtw'] and k!=i0_}) if i0_ is not None else []
     for l_ in ls_:
         if ts_:l_['_thtw_sides']=ts_
+def _heads(rid,at,ts):
+    """계통이 역 at에서 방면 역 ts 가운데 하나로 가는가(그 계통의 at 아닌 자리에 있는가)"""
+    return any(x['node_id'] in ts and x['node_id']!=at for x in by_route[rid])
 def _tw_pick(o,pr,nx,j):
     """방면 역(j['_toward'])이 상대 계통에서 이 역의 위쪽이면 pr, 아래쪽이면 nx. 상대 계통에 없는 역은 그 노선 다른 계통 순서로도 찾지 않는다"""
     L_=by_route[o['route_id']];i_=_SIDX[(o['route_id'],o['seq'])];out=[]
@@ -756,13 +769,15 @@ def _alt_cont(s,r,mp,oid,m,o,pd,ys_own,xs,own_fn,rr,group_near):
 def sharp_c(a,b):
     """이어짐으로 보는 가장 작은 선형 각 (rules.turn_limit: 노면전차끼리 30°, 그 밖 75°)"""
     return turn_limit(lines[a].get('type'),lines[b].get('type'))
-# JUNCTION_NOT의 계통 한정 행(route): 그 계통에서만 그 노선(other)·계통(other_route)과 선로가 이어지지 않는다(尾久 경유 계통 赤羽→埼京線). 노선 단위 행은 gen_wiki가 건다
+# JUNCTION_NOT의 계통 한정 행(route): 그 계통에서만 그 노선(other)·계통(other_route)과 선로가 이어지지 않는다(尾久 경유 계통 赤羽→埼京線). 노선 단위 행은 생성기(gen_wiki)만 읽으므로 시드 동결 뒤에는 data/source/junctions를 고친다
 _JNR=[x_ for x_ in HTAB.get('JUNCTION_NOT',[]) if x_.get('route')]
 _JNR_USED=set()
 def _jnot_route(rid,n,oid,orr):
     for i_,x_ in enumerate(_JNR):
         if x_['route']==rid and x_['at']==n and ((x_.get('other_route') and x_['other_route']==orr) or (not x_.get('other_route') and x_.get('other')==oid)):
             _JNR_USED.add(i_);return True
+        # 선로가 없는 것은 두 방향이 같다: 상대 계통 화면에서 이 행의 계통으로도 잇지 않는다(大宮 東北本線 본선 → 埼京線 쪽 지선 분기가 남던 것)
+        if x_['route']==orr and x_['at']==n and (x_['other_route']==rid if x_.get('other_route') else x_.get('other')==routes[rid]['line']):return True
     return False
 # 노선별 칸(edge ID)의 소속 기간. 같은 두 역 사이를 다른 선로로 잇는 옛 선형·새 선형은 다른 칸이다
 _lspanE=collections.defaultdict(lambda:collections.defaultdict(list))
@@ -783,8 +798,11 @@ def _all_own(orid,own_ids,day,own_pairs=frozenset()):
 # 환승은 같은 노드·같은 group·채택한 환승 쌍(위 HUBPAIR)만이다 (spec route_link transfer 근원)
 def linked(a,b):
     if a==b:return True
-    if hub_not(a,b):return False
     if frozenset((a,b)) in HUBPAIR:return True
+    if hub_not(a,b):
+        # 같은 역 묶음이라 이어졌을 쌍을 막은 행이다
+        if nodes[a].get('group')==nodes[b].get('group'):hub_not_hit(a,b)
+        return False
     # 같은 group이어도 400 m 넘게 떨어진 다른 사업자 노드는 채택 쌍일 때만 (K07)
     return nodes[a].get('group')==nodes[b].get('group') and (not _far(a,b) or bool(_ops_of(a)&_ops_of(b)))
 # ── 계통 끝 노드 행 (5번 결정 2026-11-19, 입력 단계 재구성 2026-11-20) ──
@@ -795,7 +813,6 @@ def linked(a,b):
 # 행 기간(valid_from·valid_to)과 서지 않은 때는 그대로 두고, 고를 수 있는 기간(sel_from·sel_to)만 따로 적는다. 그래서 행 기간을 쓰는 다른 계산
 # (다음 역·끝 역, 옛 경로 건너뛰기, 환승, 환승 쌍, 임시역 표식)은 바뀌지 않는다. 고를 수 있는 기간은 끝 노드 찾기(walk)·선로 연결 기간(_alive)·끝 이어짐과
 # 내보내는 route_stop(행 기간을 늘리고 늘린 동안 정차 행이면 route_stop_gap)에서만 쓴다
-_EXTROWS=[]
 def _iv_sub(ivs,cut):
     """기간 목록에서 [cut) 를 뺀다 (EDTF 하한 기준). 끝 칸도 하한으로 견준다: 「[..날]」의 하한은 0000-01-01이라(lohi) _lo(x)와 _lo(x,True)는
     None·ongoing 밖에서 늘 같고, 끝 없는 cut(None·ongoing)은 뒤 토막이 없다. 연결 행 다듬기에 따로 두던 _iv_cut은 모든 입력에서 이것과 같아 합쳤다 (10-2회차)"""
@@ -889,7 +906,7 @@ for rid_,L_ in VR.items():
     ga_=collections.defaultdict(list)
     for e in VE.get(rid_,()):
         if e['a']!=e['b']:ga_[e['a']].append(e);ga_[e['b']].append(e)
-    def _side(y_,e0_):
+    def _side_on(y_,e0_):
         """행 y_에서 칸 e0_ 쪽으로 가면 만나는 첫 행의 순번 (행 없는 노드는 한 갈래로만 지나간다)"""
         at_,e_=y_['node_id'],e0_
         for _ in range(60):
@@ -902,7 +919,7 @@ for rid_,L_ in VR.items():
     for y_ in L_:
         lo_,up_=[],[]
         for e in ga_.get(y_['node_id'],()):
-            k_=_side(y_,e)
+            k_=_side_on(y_,e)
             if k_ is None:continue
             (lo_ if k_<y_['seq'] else up_).extend(_own_iv(rid_,e))
         lo_=_ivu(_clip_iv(lo_,*_rspan[rid_]));up_=_ivu(_clip_iv(up_,*_rspan[rid_]))
@@ -976,9 +993,6 @@ for rid_,L_ in by_route.items():
         # 이어진 다른 계통이 여기서 끝나는 날은 이 행 자리에도 실제 갈림 지점이 있다(숨기지 않는다, 新今宮 1961–1964 環状線 끝)
         if iv_:_pcov+=_ecover(s_,iv_);_ENDIV[id(s_)]+=iv_
 print('끝 노드 행을 끝 칸 영업 기간으로',_ecov,'끝 노드를 지나는 다른 계통 행',_pcov)
-def _ext_segs(o,sg_):
-    """(확장 행이 없어진 뒤) 정차역 이웃이 없는 토막의 다음 역은 walk가 계통 끝 노드로 돌려준다"""
-    return [sg_]
 def _rev_ang(l_,r,s,mp):
     """끝 역 이어짐 l_의 선형 각: 이 계통이 끝 역으로 들어오는 칸과 상대 계통 다음 역 쪽 칸의 시작 방향 사이(곧게 이어지면 180°, 되돌아가면 0°) (11회차 S3)"""
     o_rid,o_seq=l_['_o'];rd_=_rep_day((l_['valid_from'],l_['valid_to']))
@@ -1037,15 +1051,15 @@ def add_link(s,oid,rr,kind,side,other,nxt,term,fl,src,pd,o=None):
 for s in stops:
     if not s['is_stop']:continue
     r=routes[s['route_id']];n=s['node_id'];seen=set();cur=is_cur(s)
-    # 두 노선이 모두 이 역을 지나고 연결선도 있으면 환승 ①과 분기를 함께 둔다 (DESIGN §2.9 X자 교차)
-    crossing=set()
     mp,mn=neighbors(r['id'],s['seq'],cur)
     isend=not _thru(mp,mn)
     near={n}
     for h in sorted(hubmem.get(n,())):near|={m for m in hubn[h] if linked(n,m)}
     # 역 이전 쌍의 다른 쪽 노드. 같은 노선은 아래에서 빠지고, 기간이 겹치는 다른 노선만 환승이 된다
     # 환승 아님 표(hub_not)로 푼 이전 쌍(旗ヶ岡–旗の台 1951-03~05, 交点에 연락역 없음)은 잇지 않는다
-    near|={m for m in MOVEPART.get(n,()) if frozenset((n,m)) not in HUBNOT}
+    for m in MOVEPART.get(n,()):
+        if hub_not(n,m):hub_not_hit(n,m)
+        else:near.add(m)
     near=sorted(near,key=lambda x:(x!=n,x))
     def group_near(m):return m if m!=n and nodes[m].get('group')!=nodes[n].get('group') else None
     J=list(jx.get((r['line'],n),[]))
@@ -1062,7 +1076,7 @@ for s in stops:
     ys_own={other(e,n) for e in route_edges[r['id']] if n in (e['a'],e['b'])}
     # 끝 역 이어짐의 다음 역이 그날 이 계통에서 바로 옆 정차역(들어온 쪽)이면 제 계통으로 되돌아가는 방면이라 이어짐이 아니다 (2회차 종합 K03).
     # 그날 서지 않는 옛 정차(徳島線 佃→阿波池田 1950~)와 순환을 닫는 방면(大阪環状線 新今宮→関西本線 天王寺)은 이어짐이다
-    def _own(x_,pd_):
+    def _own_way(x_,pd_):
         if r.get('closed') or not x_:return False
         a_,b_=neighbors(r['id'],s['seq'],False,_rep_day(pd_))
         return x_ in (a_[0],b_[0])
@@ -1098,6 +1112,12 @@ for s in stops:
           cand=[c for c in cand if period(s,c[0]) and _clip(period(s,c[0]),j)]
           # 손 방향 행이 계통을 지정해 따로 떼어 간 상대 계통은 원래 행에서 뺀다(5회차 R3)
           if j.get('_not_routes'):cand=[c for c in cand if c[0]['route_id'] not in j['_not_routes']]
+          # 운행 계통표 행은 두 방면 역(x_toward·y_toward)으로 어느 갈래끼리 이어지는지 말한다. 이 역에서 그 방면으로 가는 계통이 그 노선에 따로 있으면
+          # 그 계통만이고, 표가 말하지 않은 갈래는 잇지 않는다(札幌 西4丁目 2系統: 西15丁目 쪽 一条線만, 一条橋 쪽 갈래는 아님). 두 방향이 같은 규칙을 쓴다
+          if j.get('_tw_made'):
+              if not _heads(r['id'],n,j['_own_toward']) and any(routes[o['route_id']]['line']==r['line'] and period(s,o) and _heads(o['route_id'],n,j['_own_toward']) for o in node_stops.get(n,())):continue
+              hd_=[c for c in cand if _heads(c[0]['route_id'],c[1],j['_toward'])]
+              cand=hd_ or cand
           # 근거 표(THROUGH·손 확인) 없이 묶음의 다른 노드(다른 역)로 선로를 잇지 않는다. 같은 사업자 이웃 역이라고 선로가 이어진 것은 아니다
           # (立久恵線 出雲市–一畑 電鉄出雲市, 3회차 chugoku_shikoku_2-017). 그 쌍은 아래에서 환승이 된다
           # 같은 group(같은 역 묶음)의 다른 노드(사업자마다 나뉜 노드)도 다른 노드다. 다른 노드끼리의 이어짐은 여객 직통 근거(THROUGH·노면전차 계통표)가 있을 때만이고,
@@ -1160,27 +1180,24 @@ for s in stops:
                   # 시기별 끝 역의 직통(era)은 그 역이 끝이던 첫날부터 한 행이다. 나누면 뒤 토막은 그 역이 끝이 아닌 날에 시작한다 (盛岡 1997, 中洲川端 1982)
                   # 다만 그 기간 안에서 상대 계통의 끝 역이 바뀌면(鏡島線 1954-09-10 西鏡島 연장) 끝 역이 바뀌는 날에서만 나눈다. 안 나누면 끝 역이 그때 없던 역이 된다 (K03·K120, 5회차 2026-11-25)
                   segs_=[(p_,neighbors(o['route_id'],o['seq'],False,_rep_day(p_))) for p_,_k in split_by_day(o['route_id'],pd1,lambda d,o=o:tuple(x_[1] for x_ in neighbors(o['route_id'],o['seq'],False,d)))] if era else split_by_day(o['route_id'],pd1,lambda d,o=o:neighbors(o['route_id'],o['seq'],False,d))
-                  # 정차역 이웃도, 대표 날의 확장 역도 없어 버려질 토막은 상대 계통 확장 행 기간으로 잘라 그 토막만 확장 역을 다음 역으로 본다.
-                  # 이미 이어지는 토막은 건드리지 않는다 (1986 秋田港線: 秋田港이 서지 않고 秋田博前까지 확장된 38일, 11회차 S3)
-                  segs_=[q_ for sg_ in segs_ for q_ in _ext_segs(o,sg_)]
                   for pd,(pr,nx) in segs_:
                       # 상대 계통이 숨은 노드와 확장 행뿐인 연결선이면(西武秩父 連絡線·北初富 1期·瓦町 長尾線 옛 경로 1945–1951) 확장 역을 다음 역으로 본다 (9회차 L, X K122)
                       if not(pr[0] or nx[0]):pr,nx=neighbors(o['route_id'],o['seq'],False,_rep_day(pd),ext=True)
                       if not(pr[0] or nx[0]):continue
                       thru=_thru(pr,nx)
-                      if kind=='branch' and thru:crossing.add(oid)
-                      else:linked_rt[oid].append((pd,o['route_id'],kind))
+                      # 두 노선이 모두 이 역을 지나고 연결선도 있으면(분기) 환승 ①도 함께 둔다 (DESIGN §2.9 X자 교차)
+                      if not (kind=='branch' and thru):linked_rt[oid].append((pd,o['route_id'],kind))
                       if thru:
                           if kind=='continue':
                               # 상대가 지나가는 역에서 끝나는 직통은 들어온 방향에서 곧게 이어지는 한쪽만이다 (中目黒의 日比谷線→東横線 横浜 방면, 점검 권장 4)
                               # 이 계통이 들어온 칸으로 되돌아가는 방면(尼崎港線 尼崎→塚口)과 제 계통 안의 역으로 가는 방면은 이어짐이 아니다
-                              def _back(x_):return _ownp(frozenset((m,first_hop(o['route_id'],o['seq'],-1 if x_ is pr else 1,_rep_day(pd)))),_rep_day(pd)) or _own(x_[0],pd)
+                              def _backs(x_):return _ownp(frozenset((m,first_hop(o['route_id'],o['seq'],-1 if x_ is pr else 1,_rep_day(pd)))),_rep_day(pd)) or _own_way(x_[0],pd)
                               # 방향은 선형 시작 방향으로 잰다(川西能勢口 妙見線→宝塚本線 梅田 방면). 그날 궤간이 맞지 않는 방면(大曲 奥羽本線 横手 쪽)은 뺀다
                               rd_=_rep_day(pd);own_st=(-1 if era=='down' else 1) if era else _inside(r['id'],s['seq'],mp,rd_);w_=rdir(r['id'],s['seq'],own_st,rd_)
                               def _gok(x_):
                                   h_=hop(o['route_id'],o['seq'],-1 if x_ is pr else 1,rd_)[0]
                                   return not h_ or _gfit(r['line'],n,ys_own,oid,m,{h_},rd_)
-                              def _vd(x_):return rdir(o['route_id'],o['seq'],-1 if x_ is pr else 1,rd_)
+                              def _dir_to(x_):return rdir(o['route_id'],o['seq'],-1 if x_ is pr else 1,rd_)
                               if j.get('_toward'):
                                   # 운행 계통표·근거 표가 적은 방면(그 역 쪽)만 (都電·仙台市電 계통, 川西能勢口 日生エクスプレス 梅田 방면)
                                   xs_=_tw_pick(o,pr,nx,j)
@@ -1188,28 +1205,28 @@ for s in stops:
                                   xs_=[nx if rside=='up' else pr]
                                   # 반대 화면 행의 방향이 선형과 어긋나 되돌아가는 쪽을 가리키면(손 행 오독) 곧게 나가는 쪽을 쓰고 경고로 남긴다
                                   alt_=pr if xs_[0] is nx else nx
-                                  a1_,a2_=tdeg(w_,_vd(xs_[0])),tdeg(w_,_vd(alt_))
+                                  a1_,a2_=tdeg(w_,_dir_to(xs_[0])),tdeg(w_,_dir_to(alt_))
                                   # 두 각이 기준각 둘레에서 비슷하면(瓦町 長尾線 옛 경로 1945–1951: 75°·85°, 직각에 가까운 T자) 선형으로 손 행을 뒤집지 않는다. 30° 넘게 갈릴 때만 (9회차 L K68)
-                                  if not j.get('verified') and a1_ is not None and a2_ is not None and a1_<sharp_c(r['line'],oid)<=a2_ and a2_-a1_>=30 and alt_[0] and not _back(alt_):
+                                  if not j.get('verified') and a1_ is not None and a2_ is not None and a1_<sharp_c(r['line'],oid)<=a2_ and a2_-a1_>=30 and alt_[0] and not _backs(alt_):
                                       WARN['rside_geo_conflict'].append((r['id'],n,oid,rside,round(a1_),round(a2_)));xs_=[alt_]
                                   # 손 행 방향 쪽이 그날 궤간이 맞지 않거나 되돌아가는 쪽이면 다른 쪽으로 잇는다(大曲 田沢湖線 1997~·新庄 陸羽西線 1999~: 奥羽本線 남쪽은 표준궤, 북쪽 1067·1435 그대로) (9회차 L, X K122)
-                                  elif (_back(xs_[0]) or not _gok(xs_[0])) and alt_[0] and not _back(alt_) and _gok(alt_):
+                                  elif (_backs(xs_[0]) or not _gok(xs_[0])) and alt_[0] and not _backs(alt_) and _gok(alt_):
                                       WARN['rside_fallback'].append((r['id'],n,oid,rside,pd));xs_=[alt_]
                                   elif not j.get('verified') and a1_ is not None and a2_ is not None and a1_<sharp_c(r['line'],oid)<=a2_:WARN['rside_geo_close'].append((r['id'],n,oid,rside,round(a1_),round(a2_)))
                               else:
-                                  ok_=[x_ for x_ in (pr,nx) if not _back(x_) and _gok(x_)]
-                                  dp_,dn_=ucos(_vd(pr),w_),ucos(_vd(nx),w_)
+                                  ok_=[x_ for x_ in (pr,nx) if not _backs(x_) and _gok(x_)]
+                                  dp_,dn_=ucos(_dir_to(pr),w_),ucos(_dir_to(nx),w_)
                                   # 근거 표 직통인데 선형으로 방면이 갈리지 않음(두 방면이 모두 곧거나 모두 되돌아감): 방면 칸(a_toward·b_toward)이 있어야 한다 (감사 K67)
                                   if j.get('verified') and not j.get('_ts') and len(ok_)==2:
-                                      ap_,an_=tdeg(w_,_vd(pr)),tdeg(w_,_vd(nx));th_=sharp_c(r['line'],oid)
+                                      ap_,an_=tdeg(w_,_dir_to(pr)),tdeg(w_,_dir_to(nx));th_=sharp_c(r['line'],oid)
                                       if ap_ is None or an_ is None or (ap_>=th_)==(an_>=th_):WARN['through_dir_geo_ambiguous'].append((r['line'],oid,n,m,pd[0],pd[1],None if ap_ is None else round(ap_),None if an_ is None else round(an_)))
                                   xs_=ok_ if len(ok_)<2 else [pr if dp_<dn_ else nx] if dp_ is not None and dn_ is not None else [pr,nx]
                               n1_=len(links)
                               # 고른 방면이 모두 되돌아가는 각이고 곧게 나가는 방면이 그날 상대 노선의 다른 계통에 있으면 그쪽으로 잇는다 (방면별 계통 후보)
-                              if not j.get('_toward') and not rside and not era and xs_ and all(_back(x_) or not _gok(x_) or (lambda a_:a_ is not None and a_<sharp_c(r['line'],oid))(tdeg(w_,_vd(x_))) for x_ in xs_) \
-                                 and _alt_cont(s,r,mp,oid,m,o,pd,ys_own,None,_own,rr,group_near):continue
+                              if not j.get('_toward') and not rside and not era and xs_ and all(_backs(x_) or not _gok(x_) or (lambda a_:a_ is not None and a_<sharp_c(r['line'],oid))(tdeg(w_,_dir_to(x_))) for x_ in xs_) \
+                                 and _alt_cont(s,r,mp,oid,m,o,pd,ys_own,None,_own_way,rr,group_near):continue
                               for x_ in xs_:
-                                  if _back(x_) or not _gok(x_):continue
+                                  if _backs(x_) or not _gok(x_):continue
                                   add_link(s,oid,rr,kind,era,group_near(m),x_[0],x_[1],None,None,pd,o)
                               # 이을 방면이 없으면 그 기간은 환승이다
                               if len(links)==n1_:_unlink(oid,pd,o['route_id'],kind)
@@ -1230,6 +1247,13 @@ for s in stops:
                                   else:WARN['toward_miss'].append((r['id'],sorted(j['_own_toward'])))
                               for x_ in _tw_pick(o,pr,nx,j):
                                   va_=rdir(o['route_id'],o['seq'],-1 if x_ is pr else 1,rd_);cu_,cd_=ucos(va_,vu_),ucos(va_,vd_)
+                                  # 이 노선 쪽 방면 역이 두 쪽에 다 있으면(와이) 그 상대 방면으로 가는 계통이 오는 쪽마다 한 행이다(沢上町 八熊東線→熱田線 金山橋: 31系統은 高辻 쪽, 52系統은 八熊通 쪽)
+                                  if kind=='branch' and not own_sd_ and j.get('_tw_own'):
+                                      two_={'down' if k<i0_ else 'up' for t_,w_ in j['_tw_own'] if x_ in _tw_pick(o,pr,nx,{'_toward':{t_}}) for k in [next((k for k,y_ in enumerate(L0_) if y_['node_id']==w_),None)] if k is not None and k!=i0_}
+                                      if len(two_)==2:
+                                          for sdo_ in sorted(two_):add_link(s,oid,rr,kind,sdo_,group_near(m),x_[0],x_[1],None,None,pd,o)
+                                          WARN['own_toward_two_rows'].append((r['id'],n,oid,x_[0],pd[0]))
+                                          continue
                                   sdx_=own_sd_ or (('up' if cu_>cd_ else 'down') if cu_ is not None and cd_ is not None and abs(cu_-cd_)>=.5 else sd_)
                                   _nl_=len(links)
                                   add_link(s,oid,rr,kind,sdx_,group_near(m),x_[0],x_[1],None,None,pd,o)
@@ -1259,7 +1283,7 @@ for s in stops:
                           if j.get('verified') and not j.get('_ts') and not sd_:WARN['through_dir_geo_ambiguous'].append((r['line'],oid,n,m,pd[0],pd[1],round(dot(-1),2),round(dot(1),2)))
                       else:
                           nxt,term=pr if pr[0] else nx
-                          if kind=='continue' and _own(nxt,pd):_unlink(oid,pd,o['route_id'],kind);continue
+                          if kind=='continue' and _own_way(nxt,pd):_unlink(oid,pd,o['route_id'],kind);continue
                           if kind=='continue':
                               # 그날 궤간이 맞지 않으면 잇지 않는다(新庄 陸羽西線→奥羽本線 1999~)
                               rd_=_rep_day(pd);xs=-1 if pr[0] else 1
@@ -1267,7 +1291,7 @@ for s in stops:
                               if h_ and not _gfit(r['line'],n,ys_own,oid,m,{h_},rd_):WARN['cont_gauge'].append((r['id'],n,oid,h_,pd));j['_sharp']=True;_unlink(oid,pd,o['route_id'],kind);continue
                               # 스위치백형(역에서 방향만 바뀜)도 선로가 그 역에서 이어지면 끝에서 이어짐이다(사용자 결정 2026-11-12). 되돌아가는 각은 감사 확인 목록(K68)이 본다
                               # 다만 곧게 나가는 방면이 그날 상대 노선의 다른 계통(옛 경로 계통)에 있으면 그쪽으로 잇는다 (방면별 계통 후보)
-                              if not j.get('_toward') and _alt_cont(s,r,mp,oid,m,o,pd,ys_own,xs,_own,rr,group_near):continue
+                              if not j.get('_toward') and _alt_cont(s,r,mp,oid,m,o,pd,ys_own,xs,_own_way,rr,group_near):continue
                       # 상대 계통의 그날 남은 칸이 모두 이 계통 칸이면 갈라지는 선로가 없다(外房線 蘇我: 1963 千葉(旧) 폐지 뒤 옛 경로 계통은 蘇我–本千葉만 남음)
                       if kind=='branch' and oid==r['line'] and _all_own(o['route_id'],own_ids,_rep_day(pd),own_pairs):
                           WARN['branch_all_own'].append((r['id'],n,o['route_id'],pd))
@@ -1312,7 +1336,7 @@ for s in stops:
                       if _jnot_route(r['id'],n,r['line'],o['route_id']):continue
                       ys_o={other(e,n) for e in route_edges[o['route_id']] if n in (e['a'],e['b'])}
                       xs_=[x for x in ([pr,nx] if _thru(pr,nx) else [pr if pr[0] else nx]) if x[0]
-                           and not(_ownp(frozenset((n,first_hop(o['route_id'],o['seq'],-1 if x is pr else 1,rd_))),rd_) or _own(x[0],pd))]
+                           and not(_ownp(frozenset((n,first_hop(o['route_id'],o['seq'],-1 if x is pr else 1,rd_))),rd_) or _own_way(x[0],pd))]
                       # 궤간이 다른 갈래(上越線 越後湯沢: ガーラ湯沢 1435 계통과 본선 1067)는 잇지 않는다
                       _g=[x for x in xs_ if _gfit(r['line'],n,ys_own,r['line'],n,{hop(o['route_id'],o['seq'],-1 if x is pr else 1,rd_)[0]}-{None} or ys_o,rd_)]
                       if len(_g)<len(xs_):WARN['cont_gauge'].append((r['id'],n,o['route_id'],None,pd))
@@ -1348,16 +1372,16 @@ for s in stops:
                     rd_=_rep_day((max((g_,pd[0]),key=lambda x:_lo(x)),min((h_,pd[1]),key=lambda x:_lo(x,True))))
                     a_,b_=neighbors(r['id'],s['seq'],False,rd_);c_,d_=neighbors(o['route_id'],o['seq'],False,rd_)
                     if _thru(a_,b_) and _thru(c_,d_):WARN['transfer_kept_crossing_branch'].append((r['id'],n,o['route_id'],g_,h_));continue
-                # 끝 이어짐(continue) 행도 이 계통과 환승 후보 계통이 그날 모두 이 역을 지나가면 X자 교차다(분기 행의 crossing과 같은 규칙).
+                # 끝 이어짐(continue) 행도 이 계통과 환승 후보 계통이 그날 모두 이 역을 지나가면 X자 교차다(분기 행과 같은 규칙).
                 # 시기별 끝 역 직통은 그 역이 끝이던 첫날부터 한 행이라(萩山 拝島線→多摩湖線 1958~, 拝島線은 1962 小川 연장 뒤 지나감) 지나가게 된 날부터는 환승을 남긴다.
                 # 상대 화면(多摩湖線 → 拝島線 분기 + 1962~ 환승)과 대칭 (11회차 F1)
                 cut_=[(g_,h_)]
                 if rts_ and all(k_=='continue' for rt_,k_ in rts_):
-                    def _both(d,o=o):
+                    def _both_on(d,o=o):
                         a_,b_=neighbors(r['id'],s['seq'],False,d);c_,d2_=neighbors(o['route_id'],o['seq'],False,d)
                         return _thru(a_,b_) and _thru(c_,d2_)
                     # 이 계통이 바뀌는 날로 먼저 나누고(대표 날마다 다른 값이라 합치지 않음), 토막마다 후보 계통이 바뀌는 날로 다시 나눠 둘 다 지나가는 날을 뺀다
-                    cut_=[q2_ for q1_,_d in split_by_day(r['id'],(g_,h_),lambda d:d) for q2_,v_ in split_by_day(o['route_id'],q1_,_both) if not v_]
+                    cut_=[q2_ for q1_,_d in split_by_day(r['id'],(g_,h_),lambda d:d) for q2_,v_ in split_by_day(o['route_id'],q1_,_both_on) if not v_]
                     _cm=[]
                     for q_ in cut_:
                         if _cm and _cm[-1][1]==q_[0]:_cm[-1]=(_cm[-1][0],q_[1])
@@ -1427,7 +1451,6 @@ def group_near_e(a,b):return b if b!=a and nodes[b].get('group')!=nodes[a].get('
 _rows_at=collections.defaultdict(list)
 for rid_,L_ in by_route.items():
     for y_ in L_:_rows_at[y_['node_id']].append(y_)
-_pub_e={s_['node_id'] for s_ in stops if s_['is_stop']}
 _gp_e=collections.defaultdict(list)
 for g_ in stop_gaps:_gp_e[id(g_[0])].append((g_[1],g_[2]))
 def _sure(iv):
@@ -1447,15 +1470,11 @@ _nat={(y_['route_id'],y_['seq']):y_['node_id'] for y_ in stops}
 # 끝 이어짐 방면 자료(extend.json): 계통 끝에서 이어지는 노선과 방면을 그 방면 첫 역(Y)으로 손으로 정한 자료(山手貨物線 끝 田端信号場 → 上中里 쪽·三河島 쪽).
 # 확장 행으로 쓰지 않고 끝 이어짐의 입력으로 쓴다. 손으로 정한 방면이라 아래 일반 규칙(기하로 고른 방면)보다 먼저 낸다. Y에 서는 노선(같은 노선 다른 계통 포함)의 계통 가운데 끝 노드 X(없으면 같은 묶음 다른 노드)를 지나는 계통 Q로,
 # X에서 Y 쪽(Q에 Y가 있으면 그 순서, 없으면 좌표상 Y 쪽)으로 잇는다. 기간은 두 행을 고를 수 있고 두 칸이 영업하며 Y가 서는 날, 이미 그 노선으로 이은 날은 뺀다
-_EXT=ovr('extend.json')
 _ystop=collections.defaultdict(list)
 for s_ in stops:
     if s_['is_stop']:_ystop[s_['node_id']].append(s_)
-def _vec(a,b):
-    p,q=ppos.get(a),ppos.get(b)
-    return ((q['lat']-p['lat']),(q['lon']-p['lon'])*math.cos(math.radians(p['lat']))) if p and q else None
 _xt3=0;_xmiss=[]
-for rid,v in sorted(_EXT.items()):
+for rid,v in sorted(_EXJ.items()):
     if rid not in routes or rid in _HID_R:continue
     L=by_route[rid];A_=routes[rid]['line']
     for g_ in (v if isinstance(v,list) else [v]):
@@ -1482,43 +1501,43 @@ for rid,v in sorted(_EXT.items()):
                   base=_ivx(_ivx(_selivs(h),_selivs(o)),eiv_)
                   base=_ivx(_ivx(base,_alive(rid,h['seq'],True)),_alive(rid2,o['seq'],True))
                   if g_.get('from') or g_.get('to'):base=_ivx(base,[(g_.get('from'),g_.get('to') or 'ongoing')])
-                  base=[x_ for x_ in _ivx(base,_ivu(ys_)) if not(x_[1] not in (None,'ongoing') and (lohi(x_[1])[1] or '9999')<=FLOOR)]
+                  base=[x_ for x_ in _ivx(base,_ivu(ys_)) if not ended_before_floor(x_[1])]
                   base=_minus(base,_done_y)
                   if not base:WARN['ext_hint_trace'].append((rid,X,Y,rid2,'기간 없음'));continue
                   Q_=[y_['node_id'] for y_ in L2];io_=L2.index(o)
                   if Y in Q_:st2_=1 if Q_.index(Y)>io_ else -1
                   else:
-                      vy_=_vec(m,Y);sc_=[]
+                      vy_=vec(m,Y);sc_=[]
                       for st_ in (-1,1):
                           k_=io_+st_
                           if 0<=k_<len(L2) and vy_:
-                              vv_=_vec(m,L2[k_]['node_id'])
+                              vv_=vec(m,L2[k_]['node_id'])
                               if vv_:sc_.append((vv_[0]*vy_[0]+vv_[1]*vy_[1],st_))
                       st2_=max(sc_)[1] if sc_ and max(sc_)[0]>0 else None
                   if st2_ is None or (oend and st2_!=oend):WARN['ext_hint_trace'].append((rid,X,Y,rid2,'방면 없음'));continue
                   # 생성기가 이 끝 행에서 그 노선으로 낸 날(환승 포함)은 생성기 판정을 따른다. 방면 자료끼리는 같은 방면으로 이미 낸 날만 뺀다(같은 노선 양쪽 방면: 保原線 長岡分岐点 → 聖光学院前 쪽·長岡田町 쪽)
-                  def _side(l_):
+                  def _side_of(l_):
                       nx_=l_.get('next_stop_node')
                       return (1 if Q_.index(nx_)>io_ else -1) if nx_ in Q_ and Q_.index(nx_)!=io_ else None
-                  have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid and l_['seq']==h['seq'] and l_['other_line_id']==B_ and (l_.get('flow_source')!='end_through' or (l_.get('other_route_id')==rid2 and _side(l_)==st2_))]
+                  have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid and l_['seq']==h['seq'] and l_['other_line_id']==B_ and (l_.get('flow_source')!='end_through' or (l_.get('other_route_id')==rid2 and _side_of(l_)==st2_))]
                   base=_minus(base,have)
                   if not base:WARN['ext_hint_trace'].append((rid,X,Y,rid2,'이미 이어짐'));continue
                   n1_=len(links);_done_y+=base;WARN['ext_hint_made'].append((rid,X,Y,rid2,base[:3]))
                   for pd0 in base:
                       for pd,(nx2,la2) in split_by_day(rid2,pd0,lambda d,st2_=st2_,o=o,rid2=rid2:walk(rid2,o['seq'],st2_,False,d,True)):
-                          if not nx2 or (pd[1] not in (None,'ongoing') and (lohi(pd[1])[1] or '9999')<=FLOOR):continue
+                          if not nx2 or ended_before_floor(pd[1]):continue
                           n0_=len(links);add_link(h,B_,rid2,'continue',None,m if m!=X else None,nx2,la2,None,'end_through',pd,o);_xt3+=len(links)-n0_
                       have2=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['other_line_id']==A_ and l_.get('other_route_id') in (None,rid)]
                       for pd1 in _minus([pd0],have2):
                           for pd,(nx,la) in split_by_day(rid,pd1,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
-                              if not nx or (pd[1] not in (None,'ongoing') and (lohi(pd[1])[1] or '9999')<=FLOOR):continue
+                              if not nx or ended_before_floor(pd[1]):continue
                               n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,X if m!=X else None,nx,la,None,'end_through',pd,h);_xt3+=len(links)-n0_
                   if len(links)==n1_:WARN['ext_hint_trace'].append((rid,X,Y,rid2,'다음 역 없음',st2_,base[:2]))
 WARN['ext_hint_unused'].extend(_xmiss)
 # 방면 행(계통, 방면 역)이 이음을 하나도 만들지 못하면 쓰이지 않는 손 행이다. 후보 계통마다 남기는 trace·unused 경고는 다른 후보나 다른 끝 행이 이음을 만들어도
 # 남으므로, 여기서는 (계통, 방면 역)에 ext_hint_made가 하나도 없는 것만 오류로 센다 (9회차 규칙 정리 2026-12-04: 이미 이어짐 3행·방면 없음 1칸을 지움)
 _xmade={(x_[0],x_[2]) for x_ in WARN['ext_hint_made']}
-for rid,v in sorted(_EXT.items()):
+for rid,v in sorted(_EXJ.items()):
     if rid not in routes or rid in _HID_R:continue
     for g_ in (v if isinstance(v,list) else [v]):
         for side_ in ('start','end'):
@@ -1553,9 +1572,9 @@ for rid,L in sorted(by_route.items()):
                 # 생성기가 보지 않았으니 빼지 않는다. 빼면 아무도 잇지 않는다 (秋田市電 表鉄砲町: 정차 시작 [1950-09-01..1955-12-31], 新大工町線 끝 이어짐 1950–51, 5회차 2026-11-25)
                 if not same_:base=_minus(base,_sure(_ivx(_stop_iv(h),_stop_iv(o))))
                 base=_ivx(_ivx(base,_alive(rid,h['seq'],True)),_alive(rid2,o['seq'],True))
-                base=[(f_,t_) for f_,t_ in base if _lo(f_)<_lo(t_,True) and not(t_ not in (None,'ongoing') and (lohi(t_)[1] or '9999')<=FLOOR)]
+                base=[(f_,t_) for f_,t_ in base if _lo(f_)<_lo(t_,True) and not ended_before_floor(t_)]
                 if not base:continue
-                L2=by_route[rid2];oend=_oend(rid2,o);base=_cut_end(rid2,o,base)
+                base=_cut_end(rid2,o,base)
                 if same_:base=[pd_ for pd_ in base if _oend(rid2,o,_rep_day(pd_))]
                 if not base:continue
                 # A→B
@@ -1582,13 +1601,13 @@ for rid,L in sorted(by_route.items()):
                             sts_=[max(sc_)[1]] if sc_ else []
                     for st2_ in sts_:
                         for pd,(nx2,la2) in split_by_day(rid2,pd0,lambda d,st2_=st2_,o=o,rid2=rid2:walk(rid2,o['seq'],st2_,False,d,True)):
-                            if not nx2 or (pd[1] not in (None,'ongoing') and (lohi(pd[1])[1] or '9999')<=FLOOR):continue
+                            if not nx2 or ended_before_floor(pd[1]):continue
                             n0_=len(links);add_link(h,B_,rid2,'continue',None,group_near_e(X,m),nx2,la2,None,'end_through',pd,o);_xt+=len(links)-n0_
                 # B→A
                 # B→A: 위에서 정한 날(생성기가 판정하지 않은 날)만. 그 사이 위 A→B로 낸 행은 같은 쌍의 짝이라 빼지 않는다
                 for pd0 in (ba_ if same_ else base):
                     for pd,(nx,la) in split_by_day(rid,pd0,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
-                        if not nx or (pd[1] not in (None,'ongoing') and (lohi(pd[1])[1] or '9999')<=FLOOR):continue
+                        if not nx or ended_before_floor(pd[1]):continue
                         n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,group_near_e(m,X),nx,la,None,'end_through',pd,h);_xt+=len(links)-n0_
 # 끝 노드 한 구간 너머의 여객 직통 근거: 계통 끝 노드 X를 지나는 다른 노선 계통에서 X 바로 옆 노드 m에, 이 노선(A)과 다른 노선(C)의 직통 근거 행(검증된 행)이 있으면
 # 그 직통은 그 한 구간을 지나 m에서 C로 이어진 것이다(都電 30系統 向島線–本所吾妻橋–吾妻橋線: 吾妻橋線 끝은 吾妻橋一丁目, 本所吾妻橋까지는 業平線 선로).
@@ -1616,7 +1635,7 @@ for rid,L in sorted(by_route.items()):
                     base=_ivx(_ivx(base,_alive(rid,h['seq'],True)),_alive(rid2,o['seq'],True))
                     base=[q_ for b_ in base for q_ in [_clip(b_,j)] if q_]
                     if not base:continue
-                    L2=by_route[rid2];oend=_oend(rid2,o);base=_cut_end(rid2,o,base)
+                    base=_cut_end(rid2,o,base)
                     have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid and l_['seq']==h['seq'] and l_['other_line_id']==C_]
                     for pd0 in _minus(base,have):
                         rd_=_rep_day(pd0);oe_=_oend(rid2,o,rd_)
@@ -1627,12 +1646,12 @@ for rid,L in sorted(by_route.items()):
                         else:sts_=[]
                         for st2_ in sts_:
                             for pd,(nx2,la2) in split_by_day(rid2,pd0,lambda d,st2_=st2_,o=o,rid2=rid2:walk(rid2,o['seq'],st2_,False,d,True)):
-                                if not nx2 or (pd[1] not in (None,'ongoing') and (lohi(pd[1])[1] or '9999')<=FLOOR):continue
+                                if not nx2 or ended_before_floor(pd[1]):continue
                                 n0_=len(links);add_link(h,C_,rid2,'continue',None,m,nx2,la2,None,'end_through',pd,o);_xt2+=len(links)-n0_
                     have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['other_line_id']==A_]
                     for pd0 in _minus(base,have):
                         for pd,(nx,la) in split_by_day(rid,pd0,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
-                            if not nx or (pd[1] not in (None,'ongoing') and (lohi(pd[1])[1] or '9999')<=FLOOR):continue
+                            if not nx or ended_before_floor(pd[1]):continue
                             n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,X,nx,la,None,'end_through',pd,h);_xt2+=len(links)-n0_
 print('끝 이어짐 방면 자료',_xt3,'못 씀',len(_xmiss),'일반 규칙',_xt,'한 구간 너머 직통 근거',_xt2)
 # 끝 이어짐이 대신한 옛 연결: 계통 P의 끝 노드·분기점 행에서 상대 계통 Q로 끝 이어짐(또는 반대쪽 갈림)이 있으면, P의 다른 행에서 같은 Q로 내던
@@ -1658,9 +1677,70 @@ for l_ in links:
     for f_,t_ in rest_:_out.append(dict(l_,valid_from=f_,valid_to=t_))
 links=_out
 print('끝 이어짐이 대신한 옛 연결',_sup)
+# ── 운행 계통이 간 방면 ──
+# 계통(route)이 끝나는 역을 상대 계통이 지나가면 위에서는 들어온 방향에서 가장 곧은 한쪽만 잇는다. 두 방향으로 곡선이 있던 삼각 분기(香林坊·水道町)에서는 다른 쪽으로 간 열차가 있다.
+# 운행 계통의 판이 그 쪽으로 간 것을 보이면 그 방면의 이어짐도 판의 기간만큼 낸다. 이미 있는 쪽은 그대로 둔다. 근거 표가 방면을 적은 쌍(_toward)은 위에서 이미 그 방면으로 냈다.
+# 기간은 판들의 합집합과 두 행을 고를 수 있고 두 칸이 영업한 날이고, 판이 시점만 아는 범위면 이어짐도 같은 범위다(계통과 같은 뜻이라 아래 ②'에서 빼지 않는다)
+from compile.service_nodes import service_nodes
+_svn=service_nodes(names,aliases,nodes,routes,by_route,lambda *a:None,TODAY)
+_vds=collections.defaultdict(list);_vtn=[]
+def _way(rid,a,b):return way_of([y_['node_id'] for y_ in by_route[rid]],a,b,routes[rid].get('closed'))
+for sv_ in services:
+    for e_ in sv_['editions']:
+        v_=e_.get('valid') or [None,'ongoing']
+        def _halts(n_,st_=e_.get('stops_ja')):return st_ is None or any(r_[0]==n_ for w_ in st_ for r_ in _svn.name.get(w_,()))
+        for t_ in service_turns(_svn.ends(sv_['id'],dict(e_,valid=v_)),_halts,_way):
+            _vtn.append(t_);_vds[t_[:6]].append((v_[0],v_[1] or 'ongoing'))
+_vpass=passed_turns(_vtn)
+_xt4=0
+def _to(l_):
+    """이어짐 행 l_이 실제로 닿는 상대 계통. 계통을 적지 않은 행(상대 노선에 계통이 여럿)은 그 행을 만든 상대 역 행의 계통이다(新大阪: 東海道本線과 梅田貨物線)"""
+    return l_.get('other_route_id') or (l_.get('_o') or (None,))[0]
+def _next_side(l_,rid2,o):
+    """이어짐 행 l_의 다음 역이 계통 rid2의 행 o에서 어느 쪽인가(1 아래쪽·-1 위쪽). 옛 선형을 얹은 노선 단위 보기로 찾고(好摩 → 滝沢（旧）), 없으면 None"""
+    L_=VR.get(rid2) or by_route[rid2];i_=VIDX.get((rid2,o['seq']));k_=next((k for k,y_ in enumerate(L_) if y_['node_id']==l_.get('next_stop_node')),None)
+    return None if k_ is None or i_ is None or k_==i_ else 1 if k_>i_ else -1
+for (rid,X,in_,rid2,m,st2_),iv_ in sorted(_vds.items()):
+    A_,B_=routes[rid]['line'],routes[rid2]['line'];o=next(y_ for y_ in by_route[rid2] if y_['node_id']==m)
+    for h,inw,eiv_ in _END.get(rid,()):
+        if h['node_id']!=X or inw!=in_:continue
+        base=_ivx(_ivx(_ivx(_ivu(iv_),_selivs(h)),_selivs(o)),eiv_)
+        base=_ivx(_ivx(base,_alive(rid,h['seq'],True)),_alive(rid2,o['seq'],True))
+        base=[(f_,t_) for f_,t_ in _cut_end(rid2,o,base) if _lo(f_)<_lo(t_,True) and not ended_before_floor(t_)]
+        # 상대 계통이 그 역에서 끝나는 날은 갈 방면이 하나뿐이다
+        base=[pd_ for pd_ in base if not _oend(rid2,o,_rep_day(pd_))]
+        have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid and l_['seq']==h['seq'] and l_['kind']=='continue' and l_['other_line_id']==B_ and rid2 in (_to(l_),_HOSTOF.get(_to(l_))) and _next_side(l_,rid2,o)==st2_]
+        # 그 방면의 이어짐이 근거 행으로 이미 있으면, 계통의 시작을 범위로만 아는 앞 토막은 더하지 않고 확실한 날만 더한다(渡辺通一丁目)
+        new_=_minus(base,have)
+        if have:new_=_sure(new_)
+        for pd0 in new_:
+            for pd,(nx2,la2) in split_by_day(rid2,pd0,lambda d,st2_=st2_,o=o,rid2=rid2:walk(rid2,o['seq'],st2_,False,d,True)):
+                if not nx2:continue
+                n0_=len(links);add_link(h,B_,rid2,'continue',None,group_near_e(X,m),nx2,la2,None,'end_through',pd,o)
+                for l_ in links[n0_:]:
+                    l_['_svdir']=True;_xt4+=1;WARN['service_dir'].append((rid,X,rid2,nx2,pd[0],pd[1]))
+                    # 그 방면으로 간 계통이 모두 서지 않고 지나간 역이면 스위치백 표식을 달지 않는다(rules.passed_turns)
+                    if (rid,X,in_,rid2,m,st2_) in _vpass:l_['_norev']=True
+        # 지나가는 쪽 화면: 그 방면에서 와서 이 계통으로 갈라짐. 위에서 낸 날의 짝이다(이미 있던 쪽은 스위치백일 수 있어 생성기 판정 그대로 둔다. 여객이 그 역에서 끝나 이어짐으로 적힌 곳(新大阪 梅田貨物線)도 이미 있는 것이다).
+        # 같은 노선 안의 갈래는 위 생성기가 지나가는 쪽에도 적은 곳(福井城址大名町)만이다. 나머지는 끝나는 쪽에만 있다
+        if A_==B_ and not any(l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['kind']=='branch' and _to(l_)==rid for l_ in links):continue
+        sd_='up' if st2_==1 else 'down'
+        have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['kind'] in ('branch','continue') and l_['other_line_id']==A_ and _to(l_)==rid and l_.get('side') in (None,sd_)]
+        for pd0 in _minus(new_,have):
+            for pd,(nx,la) in split_by_day(rid,pd0,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
+                if not nx:continue
+                n0_=len(links);add_link(o,A_,rid,'branch',sd_,group_near_e(m,X),nx,la,None,'end_through',pd,h)
+                for l_ in links[n0_:]:l_['_svdir']=True;_xt4+=1;WARN['service_dir'].append((rid2,m,rid,sd_,pd[0],pd[1]))
+# 위 생성기처럼 선로로 이은 기간을 뺀 앞뒤 토막만 환승이다(沢上町 熱田線–八熊東線 1951–1954)
+_svl=collections.defaultdict(list)
+for l_ in links:
+    if l_.get('_svdir'):_svl[(l_['route_id'],l_['seq'],l_['other_line_id'],_to(l_))].append((l_['valid_from'],l_['valid_to']))
+links=[dict(l_,valid_from=f_,valid_to=t_) if (f_,t_)!=(l_['valid_from'],l_['valid_to']) else l_ for l_ in links
+       for f_,t_ in (_minus([(l_['valid_from'],l_['valid_to'])],_svl.get((l_['route_id'],l_['seq'],l_['other_line_id'],_to(l_)),())) if l_['kind']=='transfer' else [(l_['valid_from'],l_['valid_to'])])]
+print('운행 계통이 간 방면',_xt4)
 # ② 1950-01-01 전에 끝난 연결 행은 기록할 날이 없다 (3회차 hokkaido_1-015)
-_pre=[l_ for l_ in links if l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[1] or '9999')<=FLOOR]
-links=[l_ for l_ in links if not(l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[1] or '9999')<=FLOOR)]
+_pre=[l_ for l_ in links if ended_before_floor(l_['valid_to'])]
+links=[l_ for l_ in links if not ended_before_floor(l_['valid_to'])]
 print('연결 행 영업 기간 맞춤',_cut,'1950 전에 끝나 뺀 행',len(_pre),'행 수',_nl0,'->',len(links))
 # ②' 시작을 범위로만 아는 연결 행이 그 범위 안에서 끝나면 있었다고 말할 수 없다(石巻 仙石線–石巻線 연결선 개통 [1990-07-21..2016-08-06], 3회차 tohoku_1-019). 같은 기간 환승 행은 그대로 둔다
 # 근거 행의 시작이 범위이면 연결 행 시작이 정차 기간으로 잘려 날짜가 되었어도 같다(石巻 石巻線→仙石線 2000–2011: 仙石線 쪽만 빠져 비대칭이던 것, 9회차 L / X K122)
@@ -1701,7 +1781,7 @@ def _window(l_):
 # 다만 다음 역이 바뀌는 날로 나뉜 앞 토막(같은 계통·자리·상대 노선의 행이 그 끝 날에 바로 이어짐)은 연결 자체가 그 뒤로 이어지므로 빼지 않는다.
 # 시작은 범위 그대로 두고 아래(c4) 규칙이 범위 상한을 행 끝으로 자른다. 빼면 두 화면의 시작 범위가 달라졌다(桜川二丁目 九条高津線 쪽 [1953-11-20..]·西道頓堀天王寺線 쪽 [1950-05-15..], r8f-D-033, 11회차)
 _nxt_seg={(l_['route_id'],l_['seq'],l_['other_line_id'],str(l_['valid_from'])) for l_ in links if l_['kind'] in ('branch','continue')}
-_unc=[l_ for l_ in links if l_['kind'] in ('branch','continue') and _vstart(l_) and not _window(l_) and l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[0] or '9999')<=(lohi(_vstart(l_))[1] or '0000')
+_unc=[l_ for l_ in links if l_['kind'] in ('branch','continue') and not l_.get('_svdir') and _vstart(l_) and not _window(l_) and l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[0] or '9999')<=(lohi(_vstart(l_))[1] or '0000')
       and (l_['route_id'],l_['seq'],l_['other_line_id'],str(l_['valid_to'])) not in _nxt_seg]
 links=[l_ for l_ in links if not any(l_ is u_ for u_ in _unc)]
 WARN['link_uncertain_start'].extend((l_['route_id'],l_['seq'],l_['other_line_id'],l_['valid_from'],l_['valid_to']) for l_ in _unc)
@@ -1781,7 +1861,7 @@ for l_ in links:
         _out.append(dict(l_,valid_from=f_,valid_to=u_,terminal_node=tt_))
 links=_out
 print('끝 역을 노선 줄기 끝으로 이은 연결 행',_ntr)
-# ④ 한 계통에서 같은 상대(노선·노드)로의 환승이 여러 역에 붙으면, 근거가 더 센 역(같은 노드 > 같은 group > 문서·같은 이름·역앞·150 m > 손 표 간접 환승)이
+# ④ 한 계통에서 같은 상대(노선·노드)로의 환승이 여러 역에 붙으면, 근거가 더 센 역(같은 노드 > 같은 group > 문서·공식 환승 표·150 m > 손 표 간접 환승)이
 #   상대에 100 m 넘게 더 가까울 때 약한 역의 환승을 그 역이 잇는 날만큼 뺀다. 근거가 같은 등급이면 둘 다 남긴다(多摩モノレール 立川北·立川南 → JR 立川,
 #   東京モノレール 羽田空港 第1·第2 → 京急, 사업자 안내가 두 역 모두에 적음). 손 환승 쌍(hub_pairs.json)으로 명시한 환승은 남긴다
 #   (千日前線 玉川: 阪神本線·北大阪線·国道線 野田 환승은 바로 옆 野田阪神에 있고 玉川은 JR 野田만, 사업자 안내, 9회차 L-8)

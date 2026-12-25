@@ -1,22 +1,20 @@
 # -*- coding: utf-8 -*-
-"""여객 영업 이력이 없는 화물 전용 구간 표(data/overrides/freight_hidden.json)를 컴파일 단계 보정 행
-(data/overrides/source_patch/<모듈>/zz_f9_freight.yaml)으로 펼친다 (화물 규칙 1, 사용자 결정 2026-11-09, DESIGN §1.4 별선·단락선·§2.4).
+"""여객 영업 이력이 없는 화물 전용 구간 표(data/overrides/freight_hidden.json)를 data/source의 행으로 펼쳐
+후보(data/candidates/freight_hidden/<모듈>.yaml)로 적는다 (화물 규칙 1, 사용자 결정 2026-11-09, DESIGN §1.4 별선·단락선·§2.4).
 
 - 모선마다 숨은 노선 하나(rule_class hidden, 「모선 이름（貨物）」, ID 「모선 ID_freight」)를 두고 화물 지선마다 계통 하나를 둔다.
   숨은 노선은 분모 단위가 없어 목록·검색·요약에 나오지 않고 기록할 수 없다 (compile unit_rows, 검색 색인 sadd).
 - 새 화물역은 kind freight 노드. 읽기(kana, 근거 kana_why)가 있으면 한국어·영어를 규칙으로 함께 둔다(숨은 노선 계통 이름이 섞인 글자가 되지 않게, 10회차 조사 4차).
 - edge 번호는 표에 고정해 둔다(생성 edge가 아니라 다시 매겨지지 않는다).
 - 표의 행은 근거(sources·why)를 반드시 가진다. why에 다른 edge ID를 쓰지 않는다.
-돌리기: python3 -I tools/dev/freight_hidden.py  (표를 고친 뒤 한 번. 결과 yaml을 함께 커밋한다)
+돌리기: python3 -I tools/dev/freight_hidden.py  (표를 고친 뒤 한 번. 시드 동결 뒤에는 data/source가 원본이라 바뀐 행만 사람이 옮긴다)
 """
 import json,os,sys,re
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 import ko,en_rules
 T=json.load(open(os.path.join(ROOT,'data','overrides','freight_hidden.json'),encoding='utf-8'))
-SP=os.path.join(ROOT,'data','overrides','source_patch')
-F='zz_f9_freight.yaml'  # 끝에 읽혀 기존 보정 행의 묶음 번호(station_group n)를 밀지 않는다
-H='# 생성물: tools/dev/freight_hidden.py가 data/overrides/freight_hidden.json에서 만든다. 손으로 고치지 않는다\n'
+OUT=os.path.join(ROOT,'data','candidates','freight_hidden')
 out={m:[] for m in ('lines','routes','groups','nodes','names','positions','edges','km','events')}
 seen_line={};nodes_new=set();eids=set()
 def W(r,extra=''):
@@ -79,9 +77,8 @@ for r in T['rows']:
             out['events'].append(dict(date=d,type='transfer',edges=es,route=r['route'],source=r.get('date_src','wikipedia'),**{'from':dict(operator=prev,line=L),'to':dict(operator=op,line=L)},why=W(r,'사업자 바뀜')));prev=op
         if c:
             out['events'].append(dict(date=c,type='close',line=L,edges=es,route=r['route'],reason='abolished',legal_abolition=c,source=r.get('date_src','wikipedia'),why=W(r,'폐지')))
+os.makedirs(OUT,exist_ok=True)
 for m,rows in out.items():
-    os.makedirs(os.path.join(SP,m),exist_ok=True)
-    with open(os.path.join(SP,m,F),'w',encoding='utf-8') as f:
-        f.write(H)
-        for x in rows:f.write('- '+json.dumps(dict(patch='add',**x),ensure_ascii=False)+'\n')
+    with open(os.path.join(OUT,m+'.yaml'),'w',encoding='utf-8') as f:
+        for x in rows:f.write('- '+json.dumps(x,ensure_ascii=False)+'\n')
 print('freight_hidden',{m:len(v) for m,v in out.items()})

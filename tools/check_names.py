@@ -7,15 +7,16 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOW={('compile.py','load_geo'),('compile.py','t')}
 SECTIONS=['compile/'+x for x in sorted(os.listdir(os.path.join(ROOT,'tools','compile'))) if re.fullmatch(r'c\d_\w+\.py',x)]
 bad=[]
-for f,parts in [('compile.py',SECTIONS)]+[(x,[x]) for x in ('gen_source.py','gen_wiki.py','audit_db.py','audit_ext.py')]:
+for f,parts in [('compile.py',SECTIONS)]+[(x,[x]) for x in ('gen_source.py','gen_wiki.py','gen_tiles.py','check_geometry.py','audit_db.py','audit_ext.py')]:
     defs=collections.Counter()
     store=collections.defaultdict(list)
     for part in parts:
         tree=ast.parse(open(os.path.join(ROOT,'tools',part),encoding='utf-8').read())
-        defs.update(n.name for n in tree.body if isinstance(n,ast.FunctionDef))
         at=(lambda ln:ln) if len(parts)==1 else (lambda ln,p=part:f'{os.path.basename(p)}:{ln}')
         def walk(n):
             for c in ast.iter_child_nodes(n):
+                # 고리·조건 안에서 정의한 함수도 같은 이름 공간에 남는다
+                if isinstance(c,ast.FunctionDef):defs[c.name]+=1
                 if isinstance(c,(ast.FunctionDef,ast.Lambda,ast.ListComp,ast.SetComp,ast.DictComp,ast.GeneratorExp)):continue
                 if isinstance(c,ast.Name) and isinstance(c.ctx,ast.Store):store[c.id].append(at(c.lineno))
                 walk(c)

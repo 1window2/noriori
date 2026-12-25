@@ -4,7 +4,9 @@ import 'package:noriori_core/noriori_core.dart' show countLabel;
 
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/pack_update_controller.dart';
 
@@ -20,14 +22,14 @@ class PackUpdateScreen extends ConsumerWidget {
     final step = ref.watch(packUpdateControllerProvider);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.t.settings.dataEdition)),
+      appBar: AppBar(title: AppBarTitle(context.t.settings.dataEdition)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           ListTile(
             title: Text(ref.watch(editionProvider)),
             subtitle: switch (ref.watch(packFactsProvider)) {
-              AsyncData(value: final v) => Text(
+              AsyncData(value: final v) => NoticeText(
                   context.t.settings.packSummary(stations: countLabel(v.stations), lines: countLabel(v.lines)),
                 ),
               _ => null,
@@ -36,7 +38,7 @@ class PackUpdateScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(pageGutter, 0, pageGutter, 8),
-            child: Text(t.hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: NoticeText(t.hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
           const Divider(height: 1),
           Padding(
@@ -71,15 +73,15 @@ class _Body extends ConsumerWidget {
       PackIdle() => column([check]),
       PackChecking() => column([
           const LinearProgressIndicator(),
-          Text(t.checking, style: text.bodyLarge),
+          NoticeText(t.checking, style: text.bodyLarge),
         ]),
       PackCurrent() => column([
-          Text(t.upToDate, style: text.bodyLarge),
+          NoticeText(t.upToDate, style: text.bodyLarge),
           OutlinedButton(onPressed: controller.check, child: Text(t.check)),
         ]),
       PackOffer(:final offer) => column([
-          Text(t.available(edition: offer.edition), style: text.titleMedium),
-          Text(t.size(size: _mb(offer.totalBytes)), style: text.bodyMedium),
+          NoticeText(t.available(edition: offer.edition), style: text.titleMedium),
+          NoticeText(t.size(size: _mb(offer.totalBytes)), style: text.bodyMedium),
           FilledButton(onPressed: controller.download, child: Text(t.download)),
         ]),
       PackDownloading(:final received, :final total, :final percent) => column([
@@ -87,16 +89,16 @@ class _Body extends ConsumerWidget {
             label: t.downloading(percent: '$percent'),
             child: LinearProgressIndicator(value: total == 0 ? null : received / total),
           ),
-          Text(t.downloading(percent: '$percent'), style: text.bodyLarge),
+          NoticeText(t.downloading(percent: '$percent'), style: text.bodyLarge),
           OutlinedButton(onPressed: controller.cancel, child: Text(t.cancel)),
         ]),
       PackVerifying() => column([
           const LinearProgressIndicator(),
-          Text(t.verifying, style: text.bodyLarge),
+          NoticeText(t.verifying, style: text.bodyLarge),
         ]),
       PackReady(:final edition) => column([
-          Text(t.installed(edition: edition), style: text.titleMedium),
-          Text(t.installedHint, style: text.bodyMedium),
+          NoticeText(t.installed(edition: edition), style: text.titleMedium),
+          NoticeText(t.installedHint, style: text.bodyMedium),
           FilledButton(onPressed: ref.read(restartProvider), child: Text(t.apply)),
         ]),
       PackStopped(:final reason, :final detail, :final bytes) => column([
@@ -106,7 +108,7 @@ class _Body extends ConsumerWidget {
             children: [
               Icon(const {PackStopReason.cancelled, PackStopReason.noRelease}.contains(reason) ? Icons.info_outline : Icons.error_outline),
               Expanded(
-                child: Text(
+                child: NoticeText(
                   switch (reason) {
                     PackStopReason.signature => t.refusedSignature,
                     PackStopReason.format => t.refusedFormat,

@@ -9,6 +9,9 @@ cd "$(dirname "$0")/.."
 # 보정 파일 열쇠 겹침(뒤 값이 앞 값을 소리 없이 덮음)을 먼저 막는다
 python3 -I tools/check_override_keys.py
 python3 -I tools/check_names.py
+# 노선 기호 그림: 없는 파일, 모르는 이름, 운영사 파일의 해시, 벡터 묶음·만든이 표기가 원본과 같은가 (docs/research/v1.1.0-line-emblems.md)
+python3 -I tools/emblems.py --check
+python3 -I tools/test_emblems.py 2>&1 | tail -1
 # 스키마 선언(tools/schema.py)에서 만드는 Dart 파일과 DESIGN의 표 목록이 선언과 같은지 본다. 다르면 여기서 멈춘다 (10회차 A06)
 python3 -I tools/schema.py --check
 if [ "$NORIORI_SEED_FORCE" = 1 ] && [ -z "$NORIORI_SKIP_GEN" ]; then
@@ -67,11 +70,21 @@ check() {
   if "$@" > "build/logs/$name.log" 2>&1; then tail -1 "build/logs/$name.log" | cut -c1-300
   else echo "[실패] $name: $(tail -1 "build/logs/$name.log" | cut -c1-300)"; FAILED+=("$name"); fi
 }
+# 커밋 신원·개인 정보·판 번호 관문이 정말 걸리는가
+check test_checks python3 -I tools/test_checks.py
+# 도구가 함께 쓰는 함수가 틀린 입력을 말없이 지나치지 않는가
+check test_tools python3 -I tools/test_tools.py
 check verify python3 -I tools/verify.py
 check check_geometry python3 -I tools/check_geometry.py
 # 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)
 check check_ids python3 -I tools/check_ids.py
 check test_check_ids python3 -I tools/test_check_ids.py
+# 계통 이름의 양 끝을 만드는 도구가 돌고, 정의에 적힌 이름이 그 셈과 같은가(견주기만 함)
+check service_ends python3 -I tools/service_ends.py
+# 노선 색 규칙(docs/rules/line-colour.md)의 단계마다 지어낸 노선으로 본다
+check test_color_rule python3 -I tools/test_color_rule.py
+# 운행 계통 감사(tools/audit_services.py)가 정말 걸리는지: 완성 DB의 사본을 규칙마다 하나씩 망가뜨려 본다
+check test_audit_services python3 -I tools/test_audit_services.py
 # AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가
 check test_altstore_source python3 -I tools/test_altstore_source.py
 # 앱 시뮬 시나리오와 불변식. 위반이 하나라도 있으면 실패다 (ARCHITECTURE §0.1, §4.4)
@@ -79,7 +92,7 @@ check appsim python3 -I tools/appsim.py
 check invariants python3 -I tools/invariants.py
 # 판이 바뀌면 Dart 시험의 기준값도 바뀐다
 check core_fixture python3 -I tools/core_fixture.py
-# 재설계 전 판(.9)과 비교해 사유 없이 빠진 역·노선·계통·사업자·이름이 없는가 (docs/redesign.md). 기준 파일은 로컬에만 있다
+# 재설계 전 판(.9)과 비교해 사유 없이 빠진 역·노선·계통·사업자·이름이 없는가 (DESIGN §17 「DB 재설계」). 기준 파일은 로컬에만 있다
 if [ -f data/imports/baseline_v9.json ]; then check entity_diff python3 -I tools/dev/entity_diff.py compare data/imports/baseline_v9.json build/master.sqlite build/names.sqlite; fi
 # 설계 규칙 감사와 전수 대조 지적 회귀 대조 (2회차 종합 B5·K34).
 # NORIORI_AUDIT_STRICT=1이면 audit_db·audit_ext의 오류(err) 항목이나 회귀 대조의 남은 사례가 하나라도 있을 때 실패다.

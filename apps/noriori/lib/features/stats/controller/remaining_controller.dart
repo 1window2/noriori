@@ -10,7 +10,7 @@ typedef RemainingGroups = ({
   List<BrowseLine> lines,
 });
 
-/// 노선마다 구간 → 지금 그 구간을 가진 회사. 두 회사가 나눠 가진 노선의 남은 구간을 회사 경계에서 끊는다 (14회차)
+/// 노선마다 구간 → 지금 그 구간을 가진 회사. 두 회사가 나눠 가진 노선의 남은 구간을 회사 경계에서 끊는다
 Map<String, Map<String, String>> edgeOwners(BrowseTree tree) {
   final out = <String, Map<String, String>>{};
   for (final category in tree.categories) {
@@ -27,9 +27,9 @@ Map<String, Map<String, String>> edgeOwners(BrowseTree tree) {
 }
 
 /// 탄 적 있는 노선(시작했고 아직 다 타지 않은 노선)의 남은 구간만 구한다. 조금 남은 노선이 먼저다.
-/// 안 탄 노선은 [sectionsOf]를 부르지 않는다: 수백 개 노선의 노선도를 화면에 들어올 때마다 만들지 않는다 (13회차).
+/// 안 탄 노선은 [sectionsOf]를 부르지 않는다: 수백 개 노선의 노선도를 화면에 들어올 때마다 만들지 않는다.
 /// 두 회사가 나눠 가진 노선도 노선 전체로 한 번만 구하고, 회사별은 구간의 회사([RemainingSection.operatorId])로 나눈다.
-/// 회사마다 노선을 다시 펼치면 같은 구간이 두 번 나왔다 (14회차)
+/// 회사마다 노선을 다시 펼치면 같은 구간이 두 번 나온다
 RemainingGroups remainingGroups(BrowseTree tree, List<RemainingSection> Function(String lineId) sectionsOf) {
   final lines = [
     for (final line in tree.mergedLines)
@@ -88,6 +88,24 @@ List<RemainingSection> remainingAll(
         if (!line.score.complete) ...known[line.lineId] ?? sectionsOf(line.lineId),
     ];
 
+/// 남은 구간이 하나도 보이지 않는 까닭.
+enum RemainingEmpty {
+  /// 탄 노선이 없다.
+  noneRidden,
+
+  /// 지금 다니는 노선을 모두 다 탔다.
+  allDone,
+
+  /// 탄 노선은 있으나 타다 만 것이 없다(다 탄 노선이나 폐선만 탔다).
+  noneStarted,
+}
+
+/// [hits]는 탄 구간, [tree]는 지금 다니는 노선이다.
+RemainingEmpty remainingEmpty(BrowseTree tree, Map<int, String?> hits) {
+  if (hits.isEmpty) return RemainingEmpty.noneRidden;
+  return tree.mergedLines.every((line) => line.score.complete) ? RemainingEmpty.allDone : RemainingEmpty.noneStarted;
+}
+
 /// 남은 구간 화면이 보는 값. 탄 적 있는 노선만 든다.
 final class RemainingData {
   RemainingData({
@@ -96,12 +114,13 @@ final class RemainingData {
     required this.names,
     this.lines = const [],
     this.strips = const {},
+    this.empty = RemainingEmpty.noneStarted,
   });
 
   /// 탄 적 있는 노선의 남은 구간. 구간의 회사별로 묶었고 그 회사 몫이 조금 남은 노선이 먼저다.
   final List<(String, List<RemainingSection>)> groups;
 
-  /// 노선별 남은 구간. 노선마다 한 번만 구했다. `가까운 곳`이 다시 만들지 않게 넘긴다.
+  /// 노선별 남은 구간. 노선마다 한 번만 구하고, `가까운 곳`이 다시 만들지 않게 넘긴다.
   final Map<String, List<RemainingSection>> byLine;
   final Map<String, String> names;
 
@@ -110,6 +129,9 @@ final class RemainingData {
 
   /// 노선의 위치 띠. 통계 홈의 곧 완주와 같은 띠다.
   final Map<String, LineStrip> strips;
+
+  /// 보일 구간이 없을 때의 까닭.
+  final RemainingEmpty empty;
 
   /// 회사를 가리지 않고 조금 남은 노선부터. 노선마다 한 번이고 그 노선의 구간이 아래에 든다.
   late final List<(BrowseLine, List<RemainingSection>)> byShortest = [
@@ -155,6 +177,7 @@ final remainingProvider = FutureProvider.autoDispose<RemainingData>((ref) async 
     groups: groups,
     byLine: byLine,
     lines: lines,
+    empty: remainingEmpty(tree, await ref.watch(unitHitsProvider.future)),
     strips: {for (final line in lines) line.lineId: lineStrip(network, line)},
     names: await ref.watch(packReaderProvider).nodeNames(ends),
   );

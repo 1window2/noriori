@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,13 +9,14 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/pills.dart';
-import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
 import 'package:noriori/features/record/ui/record_split_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_text.dart';
 
 // 기록 나누기 (DESIGN §8.2): 기록 수정의 진입 단추와 저장 전 막기, 전체 화면의 끊는 자리 고르기·칩·내림 스위치·미리 보기,
 // 한 변경으로 쓰기와 되돌리기, 좁은 폭·큰 글자. 판 없이 작은 선로망과 진짜 기록 저장소로 본다.
@@ -94,6 +96,13 @@ final class _Rig {
   final UserDb db;
   var clock = 5000;
 
+  /// 기록 DB를 잡아 둔다. 돌려준 것을 끝낼 때까지 다른 읽기와 쓰기가 기다린다(쓰기가 도는 사이를 만든다).
+  Completer<void> hold() {
+    final held = Completer<void>();
+    unawaited(db.transaction(() => held.future));
+    return held;
+  }
+
   Future<List<Ride>> live() async => [for (final ride in await store.allRides()) if (!ride.isDeleted) ride];
 }
 
@@ -109,7 +118,7 @@ Future<_Rig> _open(WidgetTester tester, Ride ride) async {
   return rig;
 }
 
-Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, double scale = 1}) {
+Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, double scale = 1, int Function()? clock}) {
   final router = GoRouter(
     initialLocation: '/edit',
     routes: [
@@ -129,7 +138,7 @@ Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, do
       rideProvider.overrideWith((ref, id) => rig.store.ride(RideId(id))),
       draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
       rideNodeNamesProvider.overrideWith((ref, ride) async => _names),
-      recordCommandsProvider.overrideWithValue(RecordCommands(rig.store, () => rig.clock)),
+      recordCommandsProvider.overrideWithValue(RecordCommands(rig.store, clock ?? () => rig.clock)),
     ],
     child: TranslationProvider(
       child: MediaQuery(
@@ -159,9 +168,6 @@ void _phone(WidgetTester tester, {double width = 390}) {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
-
-/// 줄 끝 외톨이 글자를 막는 글([NoWidowText])은 글을 바꿔 그려 find.text로 찾지 못한다
-Finder _noWidow(String text) => find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == text);
 
 void main() {
   final t = AppLocale.ko.buildSync();
@@ -197,7 +203,7 @@ void main() {
       await _settle(tester, 5);
       await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
       await _settle(tester, 10);
-      expect(find.text(t.planned.exactDay), findsOneWidget);
+      expect(findShown(t.planned.exactDay), findsOneWidget);
       await tester.enterText(date, '2028-01-05');
       await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
       await _settle(tester, 10);
@@ -219,7 +225,7 @@ void main() {
       await tester.tap(find.text('나역'));
       await _settle(tester, 5);
       expect(find.text(t.split.pieces(n: 2)), findsOneWidget);
-      expect(find.textContaining(t.split.alightedAdded(n: 1)), findsNothing);
+      expect(findShownContaining(t.split.alightedAdded(n: 1)), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
@@ -248,14 +254,14 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, t.editRide.split));
     await _settle(tester);
     expect(find.byType(RecordSplitScreen), findsOneWidget);
-    expect(_noWidow(t.split.pickHint), findsOneWidget);
-    expect(_noWidow(t.split.copied), findsOneWidget);
-    final apply = find.widgetWithText(FilledButton, t.split.apply(n: 1));
+    expect(findShown(t.split.pickHint), findsOneWidget);
+    expect(findShown(t.split.copied), findsOneWidget);
+    final apply = find.widgetWithText(FilledButton, t.split.applyNone);
     expect(tester.widget<FilledButton>(apply).onPressed, isNull);
     // 끝 역은 끊는 자리가 아니다
     await tester.tap(find.text('가역').last);
     await _settle(tester, 5);
-    expect(_noWidow(t.split.pickHint), findsOneWidget);
+    expect(findShown(t.split.pickHint), findsOneWidget);
     await tester.tap(find.text('나역'));
     await tester.tap(find.text('라역'));
     await _settle(tester, 5);
@@ -270,7 +276,7 @@ void main() {
     await _settle(tester, 60);
     expect(find.byType(RecordSplitScreen), findsNothing);
     expect(find.byType(RecordEditScreen), findsNothing);
-    expect(find.text(t.split.done(n: 3)), findsOneWidget);
+    expect(findShown(t.split.done(n: 3)), findsOneWidget);
     final live = (await tester.runAsync(rig.live))!;
     expect(live, hasLength(3));
     final first = live.singleWhere((ride) => ride.rideId.value == 'r1');
@@ -286,7 +292,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('노선 경계·갈아탄 역 칩은 한 번에 고르고 다시 누르면 푼다. 내림을 끄면 새로 내린 역이 없다', (tester) async {
+  testWidgets('노선 경계·환승한 역 칩은 한 번에 고르고 다시 누르면 푼다. 내림을 끄면 새로 내린 역이 없다', (tester) async {
     _phone(tester);
     final rig = await _open(tester, _ride(transfers: ['c']));
     await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: _ride(transfers: ['c']))));
@@ -300,11 +306,11 @@ void main() {
     await tester.tap(find.widgetWithText(FilterPill, t.split.transfers));
     await _settle(tester, 5);
     expect(find.text(t.split.pieces(n: 3)), findsOneWidget);
-    // 갈아탄 역 다는 원래 내린 역이라 세지 않는다
+    // 환승한 역 다는 원래 내린 역이라 세지 않는다
     expect(find.text(t.split.alightedAdded(n: 1)), findsOneWidget);
     await tester.tap(find.text(t.split.alightAtCuts));
     await _settle(tester, 5);
-    expect(find.textContaining(t.split.alightedAdded(n: 1)), findsNothing);
+    expect(findShownContaining(t.split.alightedAdded(n: 1)), findsNothing);
     await tester.tap(find.widgetWithText(FilterPill, t.split.lineBoundaries));
     await _settle(tester, 5);
     expect(find.text(t.split.pieces(n: 2)), findsOneWidget);
@@ -320,6 +326,86 @@ void main() {
     expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, t.split.alightAtCuts)).value, isFalse);
   });
 
+  group('쓰기가 도는 사이', () {
+    testWidgets('나누는 사이의 뒤로 가기는 나누기가 끝난 뒤 한 번만 닫는다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.split));
+      await _settle(tester);
+      await tester.tap(find.text('나역'));
+      await _settle(tester, 5);
+      final held = rig.hold();
+      await tester.tap(find.widgetWithText(FilledButton, t.split.apply(n: 2)));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.byType(RecordSplitScreen), findsOneWidget);
+      held.complete();
+      await _settle(tester, 60);
+      expect(find.byType(RecordSplitScreen), findsNothing);
+      expect(find.text('처음'), findsOneWidget, reason: '기록 수정까지 닫히고 그 아래 화면은 남는다');
+      expect((await tester.runAsync(rig.live))!, hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('저장하는 사이의 뒤로 가기는 버릴지 묻지 않고, 저장이 끝나면 닫힌다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+      await _settle(tester);
+      await tester.enterText(find.widgetWithText(TextField, t.editRide.note), '고친 메모');
+      await _settle(tester, 5);
+      final held = rig.hold();
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text(t.editRide.discardTitle), findsNothing);
+      held.complete();
+      await _settle(tester, 60);
+      expect(find.byType(RecordEditScreen), findsNothing);
+      expect((await tester.runAsync(rig.live))!.single.note, '고친 메모');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('삭제하는 사이의 뒤로 가기는 받지 않고, 실패하면 화면에 남아 알린다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1'), clock: () => throw StateError('실패')));
+      await _settle(tester);
+      await tester.ensureVisible(find.text(t.editRide.delete));
+      await tester.tap(find.text(t.editRide.delete));
+      await _settle(tester);
+      final held = rig.hold();
+      await tester.tap(find.byKey(const ValueKey('confirm-delete')));
+      await _settle(tester);
+      await tester.binding.handlePopRoute();
+      await _settle(tester, 60);
+      held.complete();
+      await _settle(tester);
+      expect(find.byType(RecordEditScreen), findsOneWidget);
+      expect(findShown(t.editRide.failed), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('잘못 적은 탑승일을 고치면 오류 글이 바로 사라진다', (tester) async {
+    _phone(tester);
+    final rig = await _open(tester, _ride());
+    await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+    await _settle(tester);
+    final date = find.widgetWithText(TextField, t.editRide.date);
+    await tester.enterText(date, '2020-13');
+    await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+    await _settle(tester, 5);
+    expect(find.text(t.session.dateBad), findsOneWidget);
+    await tester.enterText(date, '2020-12');
+    await _settle(tester, 5);
+    expect(find.text(t.session.dateBad), findsNothing);
+  });
+
   for (final locale in AppLocale.values) {
     testWidgets('좁은 폭·큰 글자에서도 나누기 화면이 넘치지 않는다 (${locale.languageCode})', (tester) async {
       _phone(tester, width: 320);
@@ -327,7 +413,7 @@ void main() {
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
       final ride = _ride(transfers: ['c']);
       final rig = await _open(tester, ride);
-      await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: ride), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: ride), locale: locale, scale: maxTextScale));
       await _settle(tester);
       final tl = locale.buildSync();
       for (final chip in [tl.split.lineBoundaries, tl.split.transfers]) {
@@ -341,7 +427,7 @@ void main() {
       expect(find.text(tl.split.pieces(n: 3)), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1'), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1'), locale: locale, scale: maxTextScale));
       await _settle(tester);
       expect(find.text(tl.editRide.split), findsOneWidget);
       expect(tester.takeException(), isNull);

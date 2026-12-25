@@ -168,3 +168,38 @@
 - {"id": "e_097046", "a": "n_taketoyo", "b": "n_taketoyo_ko", "seed_line": "l_taketoyo_line_freight", "route_only": "r_taketoyo_line_freight_taketoyo_ko"}
 - {"id": "e_097047", "a": "n_nemuro", "b": "n_nemuro_ko", "seed_line": "l_nemuro_main_line_freight", "route_only": "r_nemuro_main_line_freight_nemuro_ko"}
 - {"id": "e_097048", "a": "n_higashi_kanagawa", "b": "n_umi_kanagawa", "seed_line": "l_tokaido_main_line_freight", "route_only": "r_tokaido_main_line_freight_umi_kanagawa"}
+- {"id": "e_098001", "a": "n_kanazawa_ekimae", "b": "n_shiroganecho", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098002", "a": "n_shiroganecho", "b": "n_yasuecho", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098003", "a": "n_yasuecho", "b": "n_musashigatsuji", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098004", "a": "n_musashigatsuji", "b": "n_owaricho", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098005", "a": "n_owaricho", "b": "n_hashibacho", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098006", "a": "n_hashibacho", "b": "n_misoguracho", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098007", "a": "n_misoguracho", "b": "n_kenrokuenshita", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098008", "a": "n_kenrokuenshita", "b": "n_dewamachi", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098009", "a": "n_dewamachi", "b": "n_shimoishibikimachi", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098010", "a": "n_shimoishibikimachi", "b": "n_kodatsuno", "seed_line": "l_kanazawashinai_line"}
+- {"id": "e_098011", "a": "n_hashibacho", "b": "n_asanogawa_ohashi", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098012", "a": "n_asanogawa_ohashi", "b": "n_morimotomachi", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098013", "a": "n_morimotomachi", "b": "n_takamichimachi", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098014", "a": "n_takamichimachi", "b": "n_kosakajinjamae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098015", "a": "n_kosakajinjamae", "b": "n_kasugamachi", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098016", "a": "n_kasugamachi", "b": "n_naruwa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098017", "a": "n_naruwa", "b": "n_ohiguchi", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098018", "a": "n_ohiguchi", "b": "n_higashi_kanazawa_ekimae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_hashibacho_higashi_kanazawa"}
+- {"id": "e_098019", "a": "n_kenrokuenshita", "b": "n_kenchomae_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098020", "a": "n_kenchomae_kanazawa", "b": "n_korimbo", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098021", "a": "n_korimbo", "b": "n_katamachi_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098022", "a": "n_katamachi_kanazawa", "b": "n_saigawa_ohashi", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098023", "a": "n_saigawa_ohashi", "b": "n_nomachihirokoji", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098024", "a": "n_nomachihirokoji", "b": "n_nomachi_4_chome", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098025", "a": "n_nomachi_4_chome", "b": "n_nomachi_ekimae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_kenrokuenshita_nomachi"}
+- {"id": "e_098026", "a": "n_korimbo", "b": "n_oyamajinjamae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_korimbo_musashigatsuji"}
+- {"id": "e_098027", "a": "n_oyamajinjamae", "b": "n_minamicho", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_korimbo_musashigatsuji"}
+- {"id": "e_098028", "a": "n_minamicho", "b": "n_tsutsumicho", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_korimbo_musashigatsuji"}
+- {"id": "e_098029", "a": "n_tsutsumicho", "b": "n_musashigatsuji", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_korimbo_musashigatsuji"}
+- {"id": "e_098030", "a": "n_nomachihirokoji", "b": "n_ozakura", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_nomachihirokoji_teramachi"}
+- {"id": "e_098031", "a": "n_ozakura", "b": "n_teramachi_3_chome", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_nomachihirokoji_teramachi"}
+- {"id": "e_098032", "a": "n_teramachi_3_chome", "b": "n_teramachi_2_chome", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_nomachihirokoji_teramachi"}
+- {"id": "e_098033", "a": "n_teramachi_2_chome", "b": "n_teramachi_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_nomachihirokoji_teramachi"}
+- {"id": "e_098034", "a": "n_shiroganecho", "b": "n_hanabusacho_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_shiroganecho_hanabusacho"}
+- {"id": "e_098035", "a": "n_hanabusacho_kanazawa", "b": "n_kanazawa_ekimae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_shiroganecho_hanabusacho"}

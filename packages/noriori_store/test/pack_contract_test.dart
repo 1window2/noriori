@@ -17,8 +17,8 @@ void main() {
     addTearDown(() => scratch.deleteSync(recursive: true));
   });
 
-  // 앱 빌드 기본값은 지금 앱 팩이 요구하는 최소 앱 빌드(tools/schema.py MIN_APP_BUILD 8, 13회차 핫픽스)다
-  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 8}) async {
+  // 앱 빌드 기본값은 지금 앱 팩이 요구하는 최소 앱 빌드(tools/schema.py MIN_APP_BUILD 13, 팩 스키마 9)다
+  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 13}) async {
     final db = await attachPack(pack);
     addTearDown(db.close);
     return checkPackContract(db, appBuild: appBuild);

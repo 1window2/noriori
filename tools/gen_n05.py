@@ -4,16 +4,12 @@
 #   in_db: 노리츠부시 표나 옛 폐선 표에 이미 있음 / ok: 기록 가능으로 넣음 / archive: 열람 전용 / out: 수록 대상 아님 (§4.1) / tram: 옛 노면전차망 (다음 단계) / current: 현행 노선의 일부
 # 역 목록·순서는 위키 노선도·역 일람과 N05 역이 맞아야 하고, 영업km는 위키 값을 N05 역 사이 직선거리로 검사한다
 # 구간의 폐지·개업 해는 N05 역의 기간으로 정하고, 위키 연혁 줄에서 그 해·그 구간의 날짜를 찾는다. 없으면 해만 쓴다
-# 결과: data/imports/n05/lines.json (노리츠부시 표 모양, gen_source가 읽음), data/candidates/n05_report.json
+# 결과: data/imports/n05/lines.json (노리츠부시 표 모양, gen_source가 읽음), data/candidates/n05_report.json, n05_alias.json(gen_geometry가 읽는 옛 이름)
 import sys,os,re,json,gzip,hashlib,collections,math,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import lib as _lib
 from rules import FLOOR,dist_m,plane
-from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
-def dround(x,n=1):
-    """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
-    return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
 import wparse as w
 CUT=FLOOR
 WIKI=os.path.join(IMP,'wiki')
@@ -93,7 +89,9 @@ def groups():
     out=[]
     for ix in G.values():
         recs=[R[i] for i in ix]
-        ends=[r['ye'] for r in recs if r['ye'] and r['ye']<9999]
+        # 끝 해의 999는 「끝 해를 모름」이다. 끝 해를 하나도 모르는 묶음은 언제 닫혔는지 정할 수 없어 알리기만 한다
+        ends=[r['ye'] for r in recs if r['ye'] and 999<r['ye']<9999]
+        if not ends and any(r['ye']==999 for r in recs):print('N05 끝 해를 모르는 노선(손 대조 필요)',sorted({(r['line'],r['op']) for r in recs}))
         if not ends or max(ends)+1<1950:continue
         alive=any(r['ye'] and r['ye']>=9999 for r in recs)
         names=sorted({(r['line'],r['op']) for r in recs})
@@ -545,7 +543,7 @@ def estimate_km(f,x):
     # 위키 표기와 N05 점 이름이 다른 역 (n05_stop: 위키 이름 -> N05 이름)
     al=f.get('n05_stop') or {};sk=lambda a:sn(al.get(a,a))
     segs=[];pts={}
-    for line,op in {tuple(n) for n in x['names']}:
+    for line,op in x['names']:
         sg,sp=ov.load(line,op);segs+=sg
         for nm,pt in sp.items():pts.setdefault(sn(nm),pt)
     for i,(a,k) in enumerate(st if segs else []):

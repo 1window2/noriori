@@ -9,3 +9,10 @@
 - {"entity_type": "node", "id": "n_daiyonhatsudensho_oji", "lang": "ja", "text": "上千歳", "kind": "alias"}
 - {"entity_type": "node", "id": "n_hinokage_onsen", "lang": "ja", "text": "日之影", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ja", "text": "新線新宿", "kind": "alias"}
+- {"entity_type": "line", "id": "l_kiryu_line", "lang": "ja", "text": "東武相老線", "kind": "old_title"}
+- {"entity_type": "line", "id": "l_kiryu_line", "lang": "ja", "text": "とうぶあいおいせん", "kind": "old_title"}
+- {"entity_type": "line", "id": "l_kiryu_line", "lang": "ko", "text": "도부 아이오이선", "kind": "old_title"}
+- {"entity_type": "line", "id": "l_kiryu_line", "lang": "en", "text": "Tobu Aioi Line", "kind": "old_title"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "まやケーブル線", "kind": "old_title"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道龍崎線", "kind": "old_title"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "龍ヶ崎線", "kind": "old_title"}

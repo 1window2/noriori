@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 # compile 구획 2: 같은 역 묶음 나누기, 환승 쌍 판정(hub_rule), hub 다시 만들기
-import sys,os,json,sqlite3,collections,heapq,re,math
+import collections,re
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
-import schema
-# 구획 1(c1_overrides)에서 받는 이름 23개
+from rules import ovr,dist_m,NEAR
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     SPLIT_OF,WARN,_GRP_PRE,_MVPAIRS,_SPLITP,_d2,_dt0,_mvto,_nopatch,_pos,_sp_hi,_sp_lo,attr,err,groups,hubs,lines,names,nodes,positions,routes,
     stop_gaps,stops,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('a_', 'b_', 'i_', 'm', 'n', 'p_', 'prev_', 's_', 'x_'))
 
 # 같은 역 묶음(group) = 같은 역 (DESIGN §2.8 B, S2 판정). 생성기·이전 쌍·이름이 묶었어도 아래 쌍은 서로 다른 역이라 묶음을 가른다 (3회차 전수 점검 kanto_3-03·kanto_3-04·kyushu_2-04·kyushu_1-016·tohoku_1-008, 8회차 W1b):
 #  ① 같은 계통에서 같은 날 둘 다 정차(京浜逗子–逗子海岸, 北馬場–南馬場, 初代 桜町–小川町→桜町). 두 옛 역이 한 새 역으로 합쳐진 이전 쌍이 옛 두 역을 잇던 꼴
@@ -100,15 +95,13 @@ for s in stops:
     by_route[s['route_id']].append(s)
     if s['is_stop']:node_stops[s['node_id']].append(s)
 for v in by_route.values():v.sort(key=lambda s:s['seq'])
-# 환승 쌍 (재설계 통합 int_identity 규칙, redesign §2 결정 6). 후보는 환승 묶음 안의 쌍과 나눈 노드–원 노드 묶음의 쌍이다.
-# ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고 ③ hub_not 행이 아니며 ④ 근거가 하나 있을 때만 환승이다.
-# 근거: 같은 group, 손 표(hub_join·hub_pairs·위키 노선도 wikipedia.yaml), 같은 이름 500 m 안(회사 접두·駅前 꼬리를 뗀 이름 포함),
-# X駅前·X駅–X 500 m 안, 역 문서 乗換 칸, 150 m 안. 300 m 근접만으로는 근거가 아니다 (spec H1).
+# 환승 쌍. 무엇이 환승인가는 DESIGN §6.1 「환승의 세 갈래」 한 곳에 있다. 여기서는 그 뜻으로 고른 표의 행을 쌍으로 만들 뿐이다.
+# 후보는 환승 묶음 안의 쌍, 같은 역 묶음의 쌍, 나눈·옮긴 역의 두 자리, 환승 표의 행, 500 m 안에서 함께 선 역의 쌍이다. ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고(가지면 그
+# 갈아타기는 한 역 안에서 이미 이어짐: 紙屋町–本通) ③ hub_not 행이 아니며 ④ 근거가 하나 있을 때만 쌍이다. 근거: 같은 group, 나뉜 역·이전한 역의 두 자리, 공식 환승 표(hub_official),
+# 손 표(hub_join·hub_pairs). 정기권 등만 인정하는 쌍(도보환승)은 walk_pair.json이고 c5_period가 따로 싣는다. 살펴보고 뺀 쌍은 docs/research/transfer-pairs-out.csv에 있다.
 # hub는 채택 쌍의 연결 성분으로 다시 만들고 쌍이 없는 노드는 hub에서 뺀다
 import unicodedata
 HTAB={k_:v_.get('값',v_) for k_,v_ in ovr('hand_tables.json')['tables'].items()}
-_HUBEV=json.load(open(os.path.join(SRC,'hubs','hub_evidence.json'),encoding='utf-8'))
-JA={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('valid_to') and not x.get('valid_from') and not x.get('line')}
 # 손 환승 쌍 (data/overrides/hub_pairs.json). 노드 ID 쌍이고 늘 후보다. 채택 쌍이 안 되는 행은 오류 (2회차 종합 K06)
 _HPX=ovr('hub_pairs.json')
 HUBX_ID={}
@@ -118,7 +111,20 @@ for i_,p_ in enumerate(_HPX):
         continue
     HUBX_ID[frozenset(p_)]=i_
 HJ={frozenset((x['node'],x['with'])) for x in ovr('hub_join.json')}
-# hub_not: 노드 ID 행 {node, with, why}. 쓰이지 않는 행은 오류
+# 공식 환승 쌍 (data/overrides/hub_official.json): 사업자가 환승을 안내하는 두 역. 행마다 근거(why). 같은 이름·역앞 이름 자동 규칙을 없애며
+# 그 규칙으로 들어오던 쌍을 하나씩 대조해 옮겼다(2026-12-21). 근거 등급은 직접 환승(손 표 간접 환승보다 앞). 채택되지 않는 행은 오류
+_HOF=ovr('hub_official.json')
+HUBOFF={}
+for i_,x_ in enumerate(_HOF):
+    if x_['node'] not in nodes or x_['with'] not in nodes:
+        if not _nopatch:err('hub_official_unknown',x_)
+        continue
+    HUBOFF[frozenset((x_['node'],x_['with']))]=i_
+# 기간이나 노선을 좁힌 환승 쌍: hub_official·hub_join 행의 from·to(끝은 그날 앞까지)와 lines(그 노선이 한쪽인 환승만).
+# 天神–天神南는 개찰 밖 환승 특례가 있던 때만, 東京–大手町는 東西線만 안내에 있다. 이음 행은 구획 4가, 쌍의 기간은 구획 5가 자른다
+HUBLIM={frozenset((x_['node'],x_['with'])):dict(period=(x_.get('from') or '0000-01-01',x_.get('to') or 'ongoing'),lines=set(x_.get('lines') or ())) for f_ in ('hub_official.json','hub_join.json') for x_ in ovr(f_) if x_.get('from') or x_.get('to') or x_.get('lines')}
+# hub_not: 노드 ID 행 {node, with, why}. 그 행이 없으면 결과가 달라지는 행만 둔다: 근거가 있는데 막은 쌍, 같은 역 묶음에서 가른 쌍, 이전 쌍의 이음에서 뺀 쌍(c3), 지도 묶음을 가른 쌍(c4).
+# 어디에서도 막은 것이 없는 행은 오류다(c4가 끝에 센다). 자동 규칙이 없어 표에 없는 쌍은 어차피 환승이 아니다
 _HN=ovr('hub_not.json')
 HUBNOT={}
 for i_,x_ in enumerate(_HN):
@@ -127,24 +133,20 @@ for i_,x_ in enumerate(_HN):
         continue
     HUBNOT[frozenset((x_['node'],x_['with']))]=i_
 _hn_used=set()
-def hub_not(a,b):
+def hub_not(a,b):return frozenset((a,b)) in HUBNOT
+def hub_not_hit(a,b):
+    """환승 아님 행이 실제로 무엇을 막은 것으로 적는다"""
     i_=HUBNOT.get(frozenset((a,b)))
-    if i_ is None:return False
-    _hn_used.add(i_);return True
+    if i_ is not None:_hn_used.add(i_)
 # 같은 역 묶음 규칙(③ 환승 아님 표)으로 가른 쌍은 그 행이 쓰인 것이다
 for _g,_a,_b,_w in GROUP_SPLIT:
-    if _w=='hub_not':hub_not(_a,_b)
-# 역 문서 乗換 칸 근거. 생성기가 문서 근거 쌍을 xf로 따로 적으면 그것을 쓴다. 지금 evid에는 「공통 노선 없이 아주 가까운」 근접 쌍이 섞여 있어,
-# xf가 없으면 두 역 다 문서가 없는 evid 쌍(근접으로만 들어간 것)을 뺀다. 문서가 있는 역의 근접 쌍(150~250 m)은 남는 근사다
-_EVID={frozenset(p_) for p_ in _HUBEV['evid']}
-_DOCN=set(_HUBEV.get('doc',[]))
-_DOC={frozenset(p_) for p_ in _HUBEV['xf']} if 'xf' in _HUBEV else {f_ for f_ in _EVID if f_&_DOCN}
+    if _w=='hub_not':hub_not_hit(_a,_b)
 def _xn(t):
     t=unicodedata.normalize('NFKC',t or '')
     for a_,b_ in (('ヶ','ケ'),('ヵ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('澤','沢'),('濱','浜')):t=t.replace(a_,b_)
     return re.sub(r'[（(].*$','',t)
 # 「電鉄」은 같은 이름 국철 역과 구별하려고 붙인 머리다(山陽 電鉄亀山–播但線 亀山, 위키 山陽電気鉄道本線 rev111474989 1991 개칭 주 「『電鉄』を外したのは…それらの駅と区別する必要がなくなった」). 다른 회사 머리처럼 떼고 같은 이름을 본다.
-# 거리(500 m)·함께 선 기간·hub_not 조건은 그대로다(電鉄飾磨–飾磨 920 m, 電鉄高砂–高砂 hub_not) (4회차 kinki_1-05, 11회차 S2)
+# 이 비교로 환승 쌍을 만들지는 않는다. 다른 노드로 이어지는 행(c3_links)이 보여 줄 상대 역을 고를 때만 쓴다 (4회차 kinki_1-05, 11회차 S2)
 # 회사 이름 머리는 hand_tables STATION_HEAD 하나에 적는다
 _CO=re.compile('^('+'|'.join(sorted(HTAB['STATION_HEAD'],key=lambda x:(-len(x),x)))+')')
 # 정류장 이름 꼬리: X駅前·X前·X駅東口, 회사 이름이 붙은 X阪神電車前·X阪急前 (野田阪神電車前–野田, 2회차 종합 K06)
@@ -179,13 +181,13 @@ for a_ in attr:_lops[a_['line_id']].add(a_['operator_id'])
 def _ops_of(n):
     """그 역에 서는 노선들의 사업자(모든 시기)"""
     return {o_ for l_ in _nl[n] for o_ in _lops[l_]}
+_stops_at=rows_by(stops,lambda s:s['node_id']);_gaps_at=rows_by(stop_gaps,lambda g:id(g[0]))
 def _sp_segs(x):
     out_=[]
-    for s_ in stops:
-        if s_['node_id']!=x or not s_['is_stop']:continue
+    for s_ in _stops_at.get(x,()):
+        if not s_['is_stop']:continue
         segs_=[(_sp_lo(s_['valid_from']),_sp_hi(s_['valid_to']))]
-        for g_ in stop_gaps:
-            if g_[0] is not s_:continue
+        for g_ in _gaps_at.get(id(s_),()):
             g0_,g1_=_sp_lo(g_[1]),('9999-12-31' if g_[2] in (None,'ongoing') else _sp_lo(g_[2]))
             segs_=[y_ for a_,b_ in segs_ for y_ in ((a_,min(b_,g0_)),(max(a_,g1_),b_)) if y_[0]<y_[1]]
         out_+=segs_
@@ -218,20 +220,6 @@ def _ov2(x,y):
     lo_=max(lohi(x['valid_from'])[0] or '0000',lohi(y['valid_from'])[0] or '0000')
     hi_=min('9999-12-31' if x['valid_to'] in (None,'ongoing') else (lohi(x['valid_to'])[1] or '9999-12-31'),'9999-12-31' if y['valid_to'] in (None,'ongoing') else (lohi(y['valid_to'])[1] or '9999-12-31'))
     return lo_<hi_
-# 노드의 일본어 이름 이력(노선 한정이 아닌 기간 행). 기간 밖은 지금 이름이다
-_NHIST=collections.defaultdict(list)
-for x in names:
-    if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and x.get('valid_to') not in (None,'ongoing'):
-        _NHIST[x['id']].append(((lohi(x.get('valid_from'))[0] or '0000-01-01') if x.get('valid_from') else '0000-01-01',lohi(x['valid_to'])[0] or '9999-12-31',x['text']))
-def _name_on(n,day):
-    for lo_,hi_,t_ in _NHIST.get(n,()):
-        if lo_<=day<hi_:return t_
-    return JA.get(n) or ''
-def _names_together(a,b,tg):
-    """두 역이 함께 선 기간 tg=(시작, 끝)의 날마다 (a 이름, b 이름). 이름이 바뀌는 날마다 한 쌍"""
-    lo_=lohi(tg[0])[0] or '0000-01-01';hi_='9999-12-31' if tg[1] in (None,'ongoing') else (lohi(tg[1])[1] or '9999-12-31')
-    ds_={lo_}|{d_ for n_ in (a,b) for p_,q_,_ in _NHIST.get(n_,()) for d_ in (p_,q_) if lo_<d_<hi_}
-    return sorted({(_name_on(a,d_),_name_on(b,d_)) for d_ in ds_})
 # 나뉜 역 쌍(split_period): 나뉘기 전은 한 역이라 환승이 아니고, 나뉜 뒤(또는 합치기 전) 두 역이 함께 선 기간만 환승이다.
 # 같은 노선이 두 노드를 다 지나도(넣은 같은 km 점 칸) 다른 기간의 두 역이라 이웃·같은 노선 규칙으로 버리지 않는다. 기간은 서지 않은 때를 뺀 토막으로 잰다
 SPLITPAIR={frozenset((x_['a'],x_['b'])):x_ for x_ in _SPLITP if not x_.get('normal')}
@@ -244,32 +232,29 @@ def _sp_together(a,b):
             if lo_<hi_ and (not best_ or lo_>best_[0]):best_=(lo_,hi_)
     if not best_:return None
     return (best_[0],'ongoing' if best_[1]=='9999-12-31' else best_[1])
-def hub_rule(a,b,src):
+def hub_rule(a,b):
     """채택 근거. 환승이 아니면 None"""
+    w_=_hub_rule0(a,b)
+    if w_ and hub_not(a,b):hub_not_hit(a,b);return None
+    return w_
+def _hub_rule0(a,b):
+    """환승 아님 표를 보기 전의 채택 근거"""
     f_=frozenset((a,b))
-    if f_ in SPLITPAIR:return None if hub_not(a,b) or not _sp_together(a,b) else 'split'
+    if f_ in SPLITPAIR:return 'split' if _sp_together(a,b) else None
     if f_ in MOVEDPAIR:
         # 그 시절 두 노드에 서로 다른 노선이 함께 섰을 때만
-        if hub_not(a,b) or not _together(a,b) or not any(_ov2(x,y) for x in _sspan[a] for y in _sspan[b] if routes[x['route_id']]['line']!=routes[y['route_id']]['line']):return None
+        if not _together(a,b) or not any(_ov2(x,y) for x in _sspan[a] for y in _sspan[b] if routes[x['route_id']]['line']!=routes[y['route_id']]['line']):return None
         return 'moved'
-    if not _together(a,b) or f_ in _adjp or _nl[a]&_nl[b] or hub_not(a,b):return None
-    d_=_dm(a,b)
+    if not _together(a,b) or f_ in _adjp or _nl[a]&_nl[b]:return None
     # 같은 group은 같은 역이다. 다만 400 m 넘게 떨어진 다른 사업자 노드는 이름만 같은 다른 역일 수 있어(都電 両国–JR 両国 537 m) 다른 근거를 본다 (K07).
     # 거리는 두 좌표가 모두 정밀할 때만 근거다. 대략 좌표(노면전차 정류장의 N05 근사)의 거리로는 같은 역 묶음을 깨지 않는다 (2회차 종합 K06: 赤羽·大曽根·丹波橋)
     # 두 역이 다 다른 이전 쌍의 옛 자리이고 사업자가 다르면(京急 (初代)羽田空港–모노레일 옛 羽田, 둘 다 지금 天空橋 묶음) 옮기기 전 묶음이 같을 때만 같은 역이다
     _og=a in _mvto and b in _mvto and not _ops_of(a)&_ops_of(b) and _GRP_PRE.get(a)!=_GRP_PRE.get(b)
     if nodes[a].get('group')==nodes[b].get('group') and not _og and (not _far(a,b) or _ops_of(a)&_ops_of(b)):return 'same_group'
-    if f_ in HJ or f_ in HUBX_ID or 'hand' in src or 'wikipedia' in src:return 'hand'
-    # 이름 근거는 두 역이 함께 선 날의 그날 이름으로 본다. 지금 이름만 보면 山陽 電鉄高砂(~1991)가 국철 高砂(~1984)와 「高砂」로 묶인다 (8회차 W3 요청 2, 9회차 N)
-    tg_=_together(a,b)
-    if d_<=NEAR['name'] and tg_:
-        # 「ノ」만 다른 표기(西ノ宮–西宮駅前, JR 西宮은 2007년까지 西ノ宮)는 같은 이름이다
-        kinds_={same_station_name(ja_,jb_) for ja_,jb_ in _names_together(a,b,tg_)}
-        if 'same_name' in kinds_:return 'same_name'
-        if 'ekimae' in kinds_:return 'ekimae'
-    # 역 문서 乗換 칸 근거는 500 m 안만 (사용자 판단 U01: 本川越–川越 773 m·阪急嵐山–嵐電嵯峨 680 m는 뗌. 그보다 먼 공식 환승은 손 표로)
-    if f_ in _DOC and d_<=NEAR['name']:return 'doc'
-    if d_<=NEAR['near']:return 'near_150'
+    if f_ in HUBOFF:return 'official'
+    if f_ in HJ or f_ in HUBX_ID:return 'hand'
+    # 표에 없으면 환승이 아니다. 이름·거리·역 문서 乗換 칸으로 저절로 들어오던 쌍은 하나씩 대조해 표(행마다 근거)로 옮기거나 뺐다
+    # (阪急 中津–御堂筋線 中津 약 390 m, JR 山崎–阪急 大山崎 244 m는 사업자 안내가 없음, 2026-12-21·2026-12-23 사용자 결정)
     return None
 _cand={}
 for h in hubs:
@@ -283,6 +268,7 @@ for f_ in MOVEDPAIR:_cand.setdefault(f_,set()).add('moved')
 # 손 표(hub_join·hub_pairs) 쌍은 묶음 밖이어도 늘 후보다 (쪼갠 노드의 간접환승 등)
 for f_ in list(HJ)+list(HUBX_ID):
     if all(x_ in nodes for x_ in f_):_cand.setdefault(f_,set()).add('hand')
+for f_ in HUBOFF:_cand.setdefault(f_,set()).add('official')
 # 같은 group의 모든 쌍과 500 m 안 정차역 쌍도 후보다. 묶음(hubs.yaml)에 빠진 노드(馬喰横山·天空橋–モノレール羽田)도 근거가 있으면 환승이 된다 (K06)
 _byg=collections.defaultdict(list)
 for n_,x_ in nodes.items():
@@ -303,42 +289,22 @@ for (gy_,gx_),v_ in _grid.items():
                     if a_<b_ and _dm(a_,b_)<=NEAR['name']:_cand.setdefault(frozenset((a_,b_)),set())
 HUBPAIR={}
 for f_,src_ in sorted(_cand.items(),key=lambda kv:sorted(kv[0])):
-    a_,b_=sorted(f_);why_=hub_rule(a_,b_,src_)
+    a_,b_=sorted(f_);why_=hub_rule(a_,b_)
     # 이전일을 달까지만 아는 옛·새 자리(古市 1969-10)는 함께 선 기간의 시작과 끝이 같은 글이라 함께 선 날이 없다 (8회차 2026-12-02)
     if why_ and f_ in MOVEDPAIR:
         tg_=_together(a_,b_)
         if tg_ and tg_[0] is not None and tg_[0]==tg_[1]:continue
     if why_:HUBPAIR[f_]=(why_,src_)
-# 역앞 정류장은 그 역 묶음 전체와 환승이다. 정류장 A가 그날 이름으로 X 역과 이름 근거(역앞·같은 이름) 쌍이고, X가 B와 센 근거(같은 group·150 m·문서·손 표·같은 이름) 쌍이면,
-# A–B도 500 m 안·함께 선 기간이면 환승이다. 그날 이름 판정(9회차 N) 뒤 名古屋駅前 ↔ 新名古屋(名鉄)처럼 역앞 이름이 상대 사철 역의 옛 이름과 안 맞아 빠진 쌍을 되살린다
-# (名古屋駅前·岐阜駅前·川崎駅前·東神奈川駅前·市電川崎 등, 10회차 G1 chubu_3-011). A의 그날 이름이 X와 이름 근거가 없는 역(電鉄高砂–高砂)은 되살리지 않는다
-_viaek=[]
-_hpn=collections.defaultdict(list)
-for f_,(w_,_) in HUBPAIR.items():
-    a_,b_=sorted(f_);_hpn[a_].append((b_,w_));_hpn[b_].append((a_,w_))
-for a_ in list(_hpn):
-    for x_,w1_ in list(_hpn[a_]):
-        if w1_ not in ('ekimae','same_name'):continue
-        for b_,w2_ in list(_hpn[x_]):
-            f2_=frozenset((a_,b_))
-            if b_==a_ or w2_ not in ('same_group','near_150','doc','hand','same_name') or f2_ in HUBPAIR:continue
-            if f2_ in _adjp or _nl[a_]&_nl[b_] or hub_not(a_,b_) or not _together(a_,b_) or _dm(a_,b_)>NEAR['name']:continue
-            # 지금 이름으로는 같은 역(역앞·같은 이름)인 쌍만 되살린다. 새 쌍을 만들지 않는다(그날 이름 판정 전 기준판에 있던 쌍)
-            if not same_station_name(JA.get(a_),JA.get(b_)):continue
-            HUBPAIR[f2_]=('ekimae',_cand.get(f2_,set()));_viaek.append(tuple(sorted(f2_)))
-print('역앞 정류장의 역 묶음 환승',len(_viaek),sorted(_viaek)[:30])
 for f_,i_ in HUBX_ID.items():
     if f_ not in HUBPAIR:err('hub_pairs_unused',sorted(f_))
+# 공식 환승 행은 그 쌍이 공식 근거로 채택되어야 한다. 같은 group 등 다른 근거로 이미 환승이면 행이 필요 없다(표를 최소로)
+for f_,i_ in HUBOFF.items():
+    if f_ not in HUBPAIR:err('hub_official_unused',_HOF[i_])
+    elif HUBPAIR[f_][0]!='official':err('hub_official_redundant',(_HOF[i_],HUBPAIR[f_][0]))
 # 환승 쌍이 되지 않는 hub_join 행(함께 선 적이 없거나 정차가 없는 노드). 묶음까지 합치는 행(group)은 위에서 본다
 for x in ovr('hub_join.json'):
     if x.get('group') or _nopatch or x['node'] not in nodes or x['with'] not in nodes:continue
     if frozenset((x['node'],x['with'])) not in HUBPAIR and nodes[x['node']].get('group')!=nodes[x['with']].get('group'):err('hub_join_unused',(x['node'],x['with']))
-# 같은 group 쌍도 hub_not이면 환승으로 잇지 않는다 (linked). 쓰였는지 보려고 group 쌍도 한 번 본다
-for f_ in list(HUBNOT):
-    a_,b_=sorted(f_)
-    if nodes[a_].get('group')==nodes[b_].get('group'):hub_not(a_,b_)
-for i_,x_ in enumerate(_HN):
-    if i_ not in _hn_used and frozenset((x_['node'],x_['with'])) in HUBNOT:err('hub_not_unused',x_)
 # hub = 채택 쌍의 연결 성분. ID는 겹치는 옛 hub ID를 되도록 그대로 쓴다
 _par={}
 def _hf(x):

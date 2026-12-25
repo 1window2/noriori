@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'long_word.dart';
+import 'text_rules.dart';
 
 /// 머리글 제목이 한 줄에 다 들어가지 않으면 두 줄로 접고, 늘어난 줄 높이만큼 머리글을 키운다.
 /// 긴 노선 이름(大阪市電松島南恩加島線·秋田内陸縦貫鉄道秋田内陸線)이 큰 글자에서 「大阪市電松島南…」로 잘려 어느 노선인지 알 수 없었다 (기기 순회 2026-11-26).
@@ -11,7 +12,7 @@ import 'long_word.dart';
   final scaler = MediaQuery.textScalerOf(context);
   var style = fitLongWord(context, title, baseStyle, room);
   TextPainter paint(int maxLines) => TextPainter(
-        text: TextSpan(text: title, style: style),
+        text: TextSpan(text: title, style: drawnStyle(context, style)),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         locale: Localizations.maybeLocaleOf(context),
@@ -44,4 +45,19 @@ import 'long_word.dart';
   // 글자를 줄이면 여러 줄 높이가 처음 잰 한 줄 높이보다 작아질 수 있다. 머리글은 기본 높이 아래로 내려가지 않는다
   final grown = kToolbarHeight + manyHeight - oneHeight;
   return (lines: lines, toolbarHeight: grown < kToolbarHeight ? kToolbarHeight : grown, style: style);
+}
+
+/// 정해진 화면 제목. 줄을 바꾸거나 자르지 않고, 좁은 폭·큰 글자에서 넘칠 때만 한 줄에 들도록 줄인다(「Log several lines at on…」).
+/// 노선·여정처럼 길이가 정해지지 않은 이름에는 [fitAppBarTitle]을 쓴다
+class AppBarTitle extends StatelessWidget {
+  const AppBarTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(text, maxLines: 1, softWrap: false),
+      );
 }

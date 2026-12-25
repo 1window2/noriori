@@ -21,6 +21,8 @@ final class NetRoute {
   final String role;
   final String fromNode;
   final String toNode;
+
+  /// 고리로 닫힌 계통(大江戸線, ポートアイランド線)이다. 폐선이라는 뜻이 아니다.
   final bool closed;
 }
 
@@ -282,6 +284,7 @@ final class NetworkData {
     this.operators = const [],
     this.lineOrder = const [],
     this.shinkansenLines = const {},
+    this.lineTypes = const {},
     this.edgePrefs = const [],
     this.eraMeters = const {},
     this.oneWays = const [],
@@ -293,6 +296,10 @@ final class NetworkData {
     this.kmPeriods = const [],
     this.carryoverStops = const {},
     this.redirects = const [],
+    this.walks = const [],
+    this.trackLinks = const [],
+    this.lineLinks = const [],
+    this.hubs = const {},
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -327,6 +334,10 @@ final class NetworkData {
 
   /// 신칸센 노선 ID 집합 (`master.line.rule_class = 'shinkansen'`). 단독 보기 저배율 주요역 가중치(신칸센 3점·일반 1점)에 쓴다.
   final Set<String> shinkansenLines;
+
+  /// 노선 종별(`master.line.type`: rail·subway·tram 등). 1번을 고르는 일반화 시간 G가 쓴다(DESIGN §6.1).
+  /// 손으로 만든 선로망은 비어 있고 그때는 재래선으로 본다.
+  final Map<String, String> lineTypes;
   final List<NetEdgePref> edgePrefs;
 
   /// 3섹 전환 때 営業キロ를 다시 정한 구간의 국철·JR 시대 길이. 키는 `노선\u0000edge` (DESIGN §2.8 E)
@@ -352,11 +363,101 @@ final class NetworkData {
   final List<NetKmPeriod> kmPeriods;
 
   /// 승계 켬일 때 계통에서 정차역으로 보이는 국철 시대 폐역 (`route_stop_carryover`, DESIGN §2.9 E). 계통 → 순번 → 정차 기간.
-  /// 기록 화면(PackReader.carryoverStops)과 노선 상세(lineDiagram)가 같은 행을 쓴다 (10-2회차 D4)
+  /// 기록 화면(SessionScreenBuilder)과 노선 상세(lineDiagram)가 이 행을 함께 쓴다 (10-2회차 D4)
   final Map<String, Map<int, NetPeriod>> carryoverStops;
 
   /// 동결 뒤 은퇴한 공개·기록 ID의 redirect (`id_redirect`, DESIGN §2.10). 기록을 해석할 때만 적용하고 저장된 원본은 고치지 않는다.
   final List<NetRedirect> redirects;
+
+  /// 역 묶음이 다른 두 역을 걸어서 갈아타는 쌍(`route_link` transfer의 상대 역, 三ノ宮–三宮)과, 같은 쌍의 선로가 이어진 기간. 한 쌍이
+  /// 여러 행일 수 있다.
+  final List<NetWalk> walks;
+
+  /// 두 노선의 선로가 한 역에서 이어지는 기간(`route_link` continue·branch, `route_link_reverse`). 新幹線의 직통([shinkansenJoinsOn])과, 서지 않고
+  /// 지나는 자리에서 다른 노선으로 넘어갈 선로가 있는지([runsAcross]) 본다.
+  final List<NetTrackLink> trackLinks;
+
+  /// 같은 노선의 두 계통이 한 역에서 이어지는 기간과 쪽(`route_link` branch·continue, `route_link_reverse`). 계통이 바뀌는 자리에서 방향을
+  /// 바꾸는지([turnsOnLine]) 본다.
+  final List<NetLineLink> lineLinks;
+
+  /// 노드 → 지도에서 그 노드를 작은 노드로 두는 환승역(`station_platform`). 배치가 없는 노드는 없다.
+  final Map<String, String> hubs;
+}
+
+/// 두 노선의 선로 연결 한 행: [node]에서 [line]의 선로가 [otherLine]의 선로로 이어진다.
+final class NetTrackLink {
+  const NetTrackLink({required this.line, required this.node, required this.otherLine, this.fork = false, this.reverse = false, required this.period});
+
+  final String line;
+  final String node;
+  final String otherLine;
+
+  /// [line]은 지나가고 [otherLine]이 갈라지는 연결이다(`route_link` branch).
+  final bool fork;
+
+  /// 이어지지만 그 역에서 진행 방향을 바꾼다(`route_link_reverse`). 같은 연결의 continue 행에 덧붙는 행이다.
+  final bool reverse;
+  final NetPeriod period;
+}
+
+/// 같은 노선의 다른 계통으로 이어 달리는지 보는 선로 연결 한 행: [routeId]의 [node]에서 같은 노선의 다른 계통으로 이어지거나([sameLine]), 계통이 거기서
+/// 끝나고 다른 노선으로 이어진다.
+final class NetLineLink {
+  const NetLineLink({required this.routeId, required this.node, this.side, this.nextStop, this.reverse = false, this.sameLine = true, required this.period});
+
+  final String routeId;
+  final String node;
+
+  /// 그 계통에서 분기가 놓인 쪽(`up`·`down`, 순번이 커지는 쪽이 `down`). 계통의 끝에서 이어지면 null이다.
+  final String? side;
+
+  /// 상대 계통으로 들어가 처음 서는 역.
+  final String? nextStop;
+
+  /// 이어지지만 그 역에서 진행 방향을 바꾼다(`route_link_reverse`). 같은 연결의 행에 덧붙는 행이다.
+  final bool reverse;
+
+  /// 상대가 같은 노선의 계통이다.
+  final bool sameLine;
+  final NetPeriod period;
+}
+
+/// 환승의 세 갈래. 정의는 DESIGN §6.1 「환승의 세 갈래」이고 정하는 곳은 [Network.transferKind] 하나다.
+enum TransferKind {
+  /// 환승: 같은 역에서 갈아탄다(다른 회사·다른 노선이어도).
+  direct,
+
+  /// 간접환승: 다른 역까지 걷고, 운임이 이어지거나 회사가 환승으로 안내한다. 지도에 잇는다.
+  indirect,
+
+  /// 도보환승: 다른 역까지 걷고, 정기권이나 특별한 표만 인정한다. 한 번에 기록에만 쓴다.
+  walk;
+
+  /// 팩에 적힌 값. 모르는 값은 오류다.
+  static TransferKind parse(String wire) =>
+      values.firstWhere((kind) => kind.name == wire, orElse: () => throw FormatException('transfer kind: $wire'));
+}
+
+/// 이름이 다른 두 역의 연결 한 행과 그 기간. 어느 쪽 노선에 적혔든 한 쌍이고, 두 방향 모두 읽는다([Network.walkable]).
+final class NetWalk {
+  const NetWalk({required this.from, required this.to, required this.period, this.meters, this.minutes, this.track = false, this.kind = TransferKind.indirect});
+
+  final String from;
+  final String to;
+  final NetPeriod period;
+
+  /// 두 역 좌표의 직선거리(m). 좌표가 없는 역이 끼면 null이다. 쌍은 회사 안내로 정하므로 거리를 몰라도 걷는다.
+  final int? meters;
+
+  /// 자료에 적힌 걷는 시간(분). 도보환승(`walk_pair`)만 가지고, 있으면 [meters]로 어림하지 않는다([Network.walkMinutes]).
+  final int? minutes;
+
+  /// 걷는 환승이 아니라 선로가 이어진 기간이다(`route_link` continue·branch, 1990년 鵜沼–新鵜沼). 그동안은 걷지 않고 그 선로를 탄다.
+  final bool track;
+
+  /// 이 기간의 갈래. [TransferKind.direct]는 자료에 적지 않는다(같은 역은 쌍이 아니다).
+  final TransferKind kind;
 }
 
 /// redirect 종류 (DESIGN §2.10 「redirect 규칙」).

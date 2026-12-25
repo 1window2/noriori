@@ -7,7 +7,9 @@ import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 막힌 시작 화면 (9회차 점검 B06). 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 넘침까지 본다.
+import 'shown_text.dart';
+
+// 막힌 시작 화면 (9회차 점검 B06). 세 언어, 좁은 폭(320), 가장 큰 글자로 넘침까지 본다.
 
 const _raw = "SqliteException(1): while preparing statement, no such column: valid_from_lo, SQL logic error (code 1)\n"
     '  Causing statement: SELECT * FROM master.edge_life, parameters: /data/user/0/app/files/datasets/2026-12-04.4/master.sqlite';
@@ -23,7 +25,7 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home) async {
         theme: appTheme(Brightness.light),
         locale: Locale(locale.languageCode),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
           child: child!,
         ),
         home: home,
@@ -61,9 +63,9 @@ void main() {
       final start = locale.buildSync().start;
       var retried = 0;
       await _pump(tester, locale, BlockedStartScreen.retry(reason: _raw, code: startCode(null), onAction: () => retried++));
-      expect(find.text(start.retryTitle), findsOneWidget);
-      expect(find.text(start.retryBody), findsOneWidget);
-      expect(find.text(start.retryHint), findsOneWidget);
+      expect(findShown(start.retryTitle), findsOneWidget);
+      expect(findShown(start.retryBody), findsOneWidget);
+      expect(findShown(start.retryHint), findsOneWidget);
       expect(find.textContaining('SqliteException'), findsNothing, reason: '예외 원문은 본문에 없다');
       expect(find.textContaining('S9'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -101,8 +103,8 @@ void main() {
         locale,
         BlockedStartScreen.noSpace(reason: 'FileSystemException: ENOSPC ' * 20, code: startCode(StartStage.pack), onAction: () {}),
       );
-      expect(find.text(start.noSpaceTitle), findsOneWidget);
-      expect(find.text(start.retryHint), findsNothing, reason: '공간 부족은 할 일이 본문에 있다');
+      expect(findShown(start.noSpaceTitle), findsOneWidget);
+      expect(findShown(start.retryHint), findsNothing, reason: '공간 부족은 할 일이 본문에 있다');
       expect(find.textContaining('ENOSPC'), findsNothing);
       await tester.ensureVisible(find.widgetWithText(TextButton, start.details));
       await tester.pumpAndSettle();
@@ -136,7 +138,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('기록 열기 실패'), findsOneWidget);
+    expect(findShown('기록 열기 실패'), findsOneWidget);
     expect(find.textContaining('FormatException'), findsNothing);
     await tester.tap(find.text('자세히'));
     await tester.pumpAndSettle();

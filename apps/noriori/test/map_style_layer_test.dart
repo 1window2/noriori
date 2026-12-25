@@ -11,13 +11,26 @@ import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/map/map_style.dart';
+import 'package:noriori/features/map/foreign_borders.g.dart';
+import 'package:noriori/features/map/place_labels.g.dart';
+import 'package:noriori/features/map/relief_islets.g.dart';
 import 'package:noriori/features/map/ui/map_style_picker.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-/// 지도 스타일(플레인·일반) (DESIGN §7.2). 일반 지도 층은 스타일에 꺼진 채로 들고 화면이 보임만 바꾼다.
+/// 지도 스타일(플레인·일반·지형) (DESIGN §7.2). 일반·지형 지도 층은 스타일에 꺼진 채로 들고 화면이 보임만 바꾼다.
 List<Map<String, Object?>> _layers(String style) => ((jsonDecode(style) as Map<String, Object?>)['layers']! as List<Object?>).cast<Map<String, Object?>>();
+
+/// 도로 번호 범위(일본 둘레) 안인지
+bool _nearJapan(double lat, double lon) {
+  var hit = false;
+  for (var i = 0, j = roadNumberArea.length - 1; i < roadNumberArea.length; j = i++) {
+    final (a, b) = (roadNumberArea[i], roadNumberArea[j]);
+    if ((a[1] > lat) != (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit;
+  }
+  return hit;
+}
 
 String _bundled(AppTokens tokens) =>
     railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', baseTiles: '/x/base.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: tokens);
@@ -97,7 +110,7 @@ void main() {
           final layer = layers.firstWhere((l) => l['id'] == id);
           expect((layer['layout']! as Map)['visibility'], 'none', reason: id);
         }
-        expect(standardMapLayers, contains(outsideMaskLayer));
+        expect(standardGroundLayers, contains(outsideMaskLayer));
         expect(outsideMaskLayer, 'japan-outside');
         final water = ids.indexOf('water');
         final border = ids.indexOf('pref-border');
@@ -116,8 +129,8 @@ void main() {
         }
         expect(outside, lessThan(border));
         expect(border, lessThan(rail));
-        // 일반 지도 층은 한데 모여 물 바로 뒤에 들고, 그 뒤 주변국 땅이 경계 바로 앞에 든다
-        expect(ids.sublist(water + 1, border), [...standardMapLayers, foreignLandLayer]);
+        // 건물·도로·가림막은 한데 모여 물 바로 뒤에 들고, 그 뒤 주변국 땅과 그 선이 경계 바로 앞에 든다
+        expect(ids.sublist(water + 1, border), [terrainWaterLayer, ...standardGroundLayers, terrainMaskLayer, foreignLandLayer, foreignCoastLayer, foreignBorderLayer]);
         // 철도·역·표식은 모두 가림막 위다
         for (final (i, layer) in layers.indexed) {
           final source = layer['source'];
@@ -125,34 +138,73 @@ void main() {
         }
       });
 
-      test('$name: 주변국 땅은 가림막 바로 위·도도부현 경계 바로 아래에 늘 보이는 불투명 면이다', () {
+      test('$name: 주변국 땅은 가림막 바로 위에 늘 보이는 불투명 면이고 테두리·국경선만 그 위, 도도부현 경계 아래에 온다', () {
         final layers = _layers(_bundled(tokens));
         final ids = [for (final layer in layers) layer['id']! as String];
         final foreign = ids.indexOf(foreignLandLayer);
         expect(foreignLandLayer, 'foreign-land');
         expect(ids.where((id) => id == foreignLandLayer), hasLength(1));
-        // water < 일반 지도 층 < foreign-land < pref-border, outside < foreign-land < pref-border
+        // water < 건물·도로·지형 < outside < foreign-land < foreign-coast < foreign-border < pref-border
         expect(ids.indexOf('water'), lessThan(foreign));
-        for (final id in standardMapLayers) {
+        for (final id in [...standardGroundLayers, ...terrainMapLayers]) {
           expect(ids.indexOf(id), lessThan(foreign), reason: id);
         }
-        expect(ids.indexOf(outsideMaskLayer), foreign - 1);
-        expect(ids.indexOf('pref-border'), foreign + 1);
+        // 가림막 바로 뒤에는 같은 모양의 지형 지도 물 색만 든다
+        expect(ids.sublist(foreign - 2, foreign), [outsideMaskLayer, terrainMaskLayer]);
+        expect(ids.sublist(foreign, foreign + 4), [foreignLandLayer, foreignCoastLayer, foreignBorderLayer, 'pref-border']);
         expect(ids.indexOf('japan-land'), lessThan(foreign));
-        // 플레인·일반 모두 보인다: 일반 지도 층이 아니고, 꺼진 채로 들지 않는다
-        expect(standardMapLayers, isNot(contains(foreignLandLayer)));
+        // 지도 스타일과 상관없이 보인다: 스타일이 켜고 끄는 층이 아니고, 꺼진 채로 들지 않는다
+        expect([...standardMapLayers, ...terrainMapLayers], isNot(contains(foreignLandLayer)));
         final layer = layers[foreign];
         expect([layer['source'], layer['source-layer'], layer['type']], ['japan', 'foreign', 'fill']);
         expect(layer['layout'], isNull);
         expect(layer.containsKey('filter'), isFalse);
         expect(layer.containsKey('minzoom') || layer.containsKey('maxzoom'), isFalse);
-        // 테두리(국경선·해안선)도 투명도도 없이 토큰 한 색이다
+        // 투명도 없이 토큰 한 색이다. 테두리는 따로 긋는다
         expect(layer['paint'], {'fill-color': _hex(tokens.mapForeignLand)});
         // 철도·역·표식은 모두 주변국 땅 위다
         for (final (i, l) in layers.indexed) {
           final source = l['source'];
           if (source == 'rail' || source == 'rail-osm' || source == soloLabelsSource) expect(i, greaterThan(foreign), reason: '${l['id']}');
         }
+      });
+
+      test('$name: 주변국 테두리와 국경선은 지도 스타일과 상관없이 얇은 실선이다', () {
+        final layers = _layers(_bundled(tokens));
+        for (final id in [foreignCoastLayer, foreignBorderLayer, countryNameLayer]) {
+          final l = layers.singleWhere((l) => l['id'] == id);
+          expect([...standardMapLayers, ...terrainMapLayers], isNot(contains(id)));
+          expect((l['layout'] as Map?)?['visibility'], isNull, reason: id);
+        }
+        final coast = layers.singleWhere((l) => l['id'] == foreignCoastLayer), border = layers.singleWhere((l) => l['id'] == foreignBorderLayer);
+        expect([coast['type'], coast['source'], coast['source-layer']], ['line', 'japan', 'foreign']);
+        expect(coast.containsKey('filter') || coast.containsKey('minzoom') || coast.containsKey('maxzoom'), isFalse);
+        expect(border['type'], 'line');
+        for (final l in [coast, border]) {
+          final paint = l['paint']! as Map;
+          expect(paint['line-color'], _hex(tokens.mapForeignLine));
+          expect(paint.containsKey('line-dasharray'), isFalse);
+          final width = (paint['line-width'] as List).skip(3).toList();
+          expect([for (var i = 1; i < width.length; i += 2) width[i] as num], everyElement(lessThanOrEqualTo(0.8)));
+        }
+        // 내장 배경이 없으면 층도 출처도 없다
+        final bare = _layers(railStyle(tiles: '/x/rail.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: tokens));
+        expect(bare.map((l) => l['id']), isNot(anyElement(isIn([foreignCoastLayer, foreignBorderLayer, countryNameLayer]))));
+      });
+
+      test('$name: 국명은 전국이 보이는 배율에서만 보이고 모든 글자보다 나중에 자리를 잡는다', () {
+        final layers = _layers(_bundled(tokens));
+        final name = layers.singleWhere((l) => l['id'] == countryNameLayer);
+        expect(name['filter'], ['==', ['get', 'kind'], 'country']);
+        expect(name['maxzoom'], 6.0);
+        expect(name.containsKey('minzoom'), isFalse);
+        final paint = name['paint']! as Map;
+        expect(paint['text-color'], _hex(tokens.mapForeignName));
+        expect((paint['text-opacity'] as List).skip(3), [closeTo(5.2, 1e-9), 1, 6.0, 0]);
+        // 도도부현 이름이 나타나는 배율과 겹쳐 이어진다
+        expect(prefNameMinZoom, inInclusiveRange(5.2, countryNameMaxZoom));
+        final symbols = [for (final l in layers) if (l['type'] == 'symbol' && (l['layout']! as Map).containsKey('text-field')) l['id']];
+        expect(symbols.first, countryNameLayer);
       });
 
       test('$name: 온라인 배경의 바다는 z8부터 긋고, 그 아래는 호수·강만 긋는다(일반화된 바다 면이 魚釣島 같은 작은 섬을 덮지 않게)', () {
@@ -163,7 +215,7 @@ void main() {
         expect(oceanMinZoom, 8.0);
         // 일본 땅 위·바다 바로 앞, 둘 다 온라인 배경의 water 층을 바다 색으로 칠한다
         expect(ids.indexOf('japan-land'), lessThan(ids.indexOf(inlandWaterLayer)));
-        expect(ids.indexOf(inlandWaterLayer), ids.indexOf('water') - 1);
+        expect(ids.sublist(ids.indexOf(inlandWaterLayer), ids.indexOf('water') + 1), [inlandWaterLayer, terrainInlandWaterLayer, 'water']);
         for (final layer in [inland, water]) {
           expect([layer['source'], layer['source-layer'], layer['type']], ['base', 'water', 'fill']);
           expect(layer['paint'], {'fill-color': _hex(tokens.water)});
@@ -198,7 +250,7 @@ void main() {
           expect(opacity, contains('0.45'));
         }
         expect(classes, {'service', 'minor', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'});
-        final all = jsonEncode([for (final id in standardMapLayers) layers.firstWhere((l) => l['id'] == id)]);
+        final all = jsonEncode([for (final id in standardGroundLayers) layers.firstWhere((l) => l['id'] == id)]);
         for (final banned in ['rail', 'transit', 'aerialway', 'ferry', 'raceway', 'path', 'track']) {
           expect(_strings(jsonDecode(all)).where((s) => s == banned), isEmpty, reason: banned);
         }
@@ -219,7 +271,7 @@ void main() {
       test('$name: 건물·도로·가림막은 종이색 토큰만 쓰고 파랑·빨강을 쓰지 않는다', () {
         final layers = _layers(_bundled(tokens));
         final colors = {
-          for (final id in standardMapLayers)
+          for (final id in standardGroundLayers)
             for (final s in _strings((layers.firstWhere((l) => l['id'] == id))['paint']))
               if (s.startsWith('#')) s,
         };
@@ -252,6 +304,264 @@ void main() {
       });
     }
 
+    for (final (name, tokens) in [('라이트', AppTokens.light), ('다크', AppTokens.dark)]) {
+      Map<String, Object?> layer(List<Map<String, Object?>> layers, String id) => layers.firstWhere((l) => l['id'] == id);
+
+      test('$name: 지형 층은 일본 땅 위·히트맵과 물 아래에 꺼진 채로 들고, 저배율 바다 면이 해저 음영을 덮는다', () {
+        final layers = _layers(_bundled(tokens));
+        final ids = [for (final l in layers) l['id']! as String];
+        for (final id in terrainMapLayers) {
+          expect(ids.where((i) => i == id), hasLength(1));
+          expect((layer(layers, id)['layout']! as Map)['visibility'], 'none', reason: id);
+        }
+        // 땅 < 숲 < 고도 색 < 음영 < 바다 가림 < 작은 섬·해안 되살리기 < 히트맵 < 강줄기 < 호수·강 < 바다
+        final land = ids.indexOf('japan-land');
+        expect(ids.sublist(land + 1, ids.indexOf('water') + 1), [
+          woodLayer,
+          heightLayer,
+          reliefLayer,
+          reliefSeaLayer,
+          reliefIsletLayer,
+          reliefCoastLayer,
+          for (var i = 0; i < heatLevels.length; i++) '$heatLayer$i',
+          waterwayLayer,
+          inlandWaterLayer,
+          terrainInlandWaterLayer,
+          'water',
+        ]);
+        // 지형 지도의 물 색은 덧칠하는 층 바로 위에 같은 모양으로 든다. 하나라도 빠지면 바다에 두 가지 색이 보인다
+        expect(ids.indexOf(terrainGroundLayer), land - 1);
+        expect(layer(layers, terrainGroundLayer)['paint'], {'background-color': _hex(tokens.mapTerrainWater)});
+        for (final (under, over) in [(inlandWaterLayer, terrainInlandWaterLayer), ('water', terrainWaterLayer), (outsideMaskLayer, terrainMaskLayer)]) {
+          expect(ids.indexOf(over), ids.indexOf(under) + 1);
+          final a = layer(layers, under), b = layer(layers, over);
+          for (final key in ['type', 'source', 'source-layer', 'minzoom', 'maxzoom', 'filter']) {
+            expect(b[key], a[key], reason: '$over $key');
+          }
+          expect(b['paint'], {'fill-color': _hex(tokens.mapTerrainWater)});
+        }
+        // 저배율은 바다 면만 골라 바다 색으로 덮고, 온라인 바다가 그려지는 배율(water)에서 이어받아 빈 배율이 없다
+        final sea = layer(layers, reliefSeaLayer);
+        expect([sea['source'], sea['source-layer'], sea['maxzoom'], sea.containsKey('minzoom')], ['base', 'water', oceanMinZoom, false]);
+        expect(sea['filter'], ['==', ['get', 'class'], 'ocean']);
+        expect(sea['paint'], {'fill-color': _hex(tokens.mapTerrainWater)});
+        expect(layer(layers, 'water')['minzoom'], sea['maxzoom']);
+        // 바다 면이 통째로 덮은 작은 섬은 땅 색 면으로 되살린다. 魚釣島도 든다
+        final islet = layer(layers, reliefIsletLayer);
+        expect([islet['type'], islet['maxzoom']], ['fill', oceanMinZoom]);
+        expect(islet['paint'], {'fill-color': _hex(tokens.land)});
+        final uotsuri = reliefIslets.where((i) => (i.ring[0] - 123.476).abs() < 0.05 && (i.ring[1] - 25.744).abs() < 0.03);
+        expect(uotsuri.map((i) => i.to), [oceanMinZoom.toInt()]);
+        // 해안은 내장 배경의 땅 가장자리를 따라 되살린다. 굵으면 섬이 바다 쪽으로 부푼다
+        final coast = layer(layers, reliefCoastLayer);
+        expect([coast['source'], coast['source-layer'], coast['type'], coast['maxzoom']], ['japan', 'land', 'line', oceanMinZoom]);
+        final paint = coast['paint']! as Map;
+        expect(paint['line-color'], _hex(tokens.land));
+        expect(paint['line-width'], lessThanOrEqualTo(1.5));
+        expect(paint.containsKey('line-offset'), isFalse);
+        // 외국의 음영은 가림막과 주변국 땅이 덮는다
+        expect(ids.indexOf(reliefLayer), lessThan(ids.indexOf(outsideMaskLayer)));
+        expect(ids.indexOf(reliefLayer), lessThan(ids.indexOf(foreignLandLayer)));
+      });
+
+      test('$name: 산 음영과 숲은 히트맵 배율에서 약하고 도심 배율에서 사라진다', () {
+        final layers = _layers(_bundled(tokens));
+        double at(Object? expr, double zoom) {
+          final stops = (expr! as List<Object?>).sublist(3).cast<num>();
+          for (var i = 2; i < stops.length; i += 2) {
+            if (zoom <= stops[i]) return stops[i - 1] + (stops[i + 1] - stops[i - 1]) * ((zoom - stops[i - 2]) / (stops[i] - stops[i - 2])).clamp(0, 1).toDouble();
+          }
+          return stops.last.toDouble();
+        }
+
+        final relief = layer(layers, reliefLayer);
+        expect([relief['type'], relief['source']], ['hillshade', 'dem']);
+        final strength = (relief['paint']! as Map)['hillshade-exaggeration'];
+        for (final (low, high) in [(5.0, 7.0), (7.0, 9.5)]) {
+          expect(at(strength, low), lessThan(at(strength, high)));
+        }
+        expect(at(strength, 13), lessThan(at(strength, 9.5) / 2));
+        expect(at(strength, 15), 0);
+        // 고도 색은 평야와 바다 밑을 비우고(해발 60m까지 투명) 도심 배율에서 사라진다
+        final height = layer(layers, heightLayer);
+        expect([height['type'], height['source']], ['color-relief', 'dem']);
+        final heightPaint = height['paint']! as Map;
+        expect(at(heightPaint['color-relief-opacity'], 13), lessThan(at(heightPaint['color-relief-opacity'], 9.5) / 2));
+        expect(at(heightPaint['color-relief-opacity'], 15), 0);
+        final ramp = heightPaint['color-relief-color'] as List;
+        expect(ramp.take(3), ['interpolate', ['linear'], ['elevation']]);
+        expect(ramp[3], greaterThan(0));
+        expect(ramp[4], endsWith(', 0)'));
+        final wood = layer(layers, woodLayer);
+        expect([wood['source-layer'], wood['filter']], ['landcover', ['==', ['get', 'class'], 'wood']]);
+        final opacity = (wood['paint']! as Map)['fill-opacity'];
+        expect(at(opacity, 15.5), lessThan(at(opacity, 10) / 2));
+        expect((relief['paint']! as Map)['hillshade-highlight-color'], _hex(tokens.mapReliefHighlight));
+      });
+
+      test('$name: 지명과 도로 번호는 선로 위·역 표식과 이름 아래라 겹치면 역 이름이 남는다', () {
+        final layers = _layers(_bundled(tokens));
+        final ids = [for (final l in layers) l['id']! as String];
+        final first = ids.indexOf(standardLabelLayers.first);
+        expect(ids.sublist(first, first + standardLabelLayers.length), standardLabelLayers);
+        expect(ids.indexOf('$riddenJrLayer$osmSuffix'), lessThan(first));
+        // 아이콘끼리 자리를 다투지 않는 반반 표식 말고는, 다른 글자·표식 층이 모두 위다. 더 아래는 국명뿐이다
+        expect(ids[first - 1], countryNameLayer);
+        for (final (i, l) in layers.indexed) {
+          if (l['type'] != 'symbol' || l['id'] == countryNameLayer || standardLabelLayers.contains(l['id'])) continue;
+          if ((l['layout']! as Map)['icon-ignore-placement'] == true) continue;
+          expect(i, greaterThan(first), reason: '${l['id']}');
+        }
+        for (final id in standardLabelLayers) {
+          expect((layer(layers, id)['layout']! as Map)['visibility'], 'none', reason: id);
+        }
+        // 도도부현 이름이 사라지는 배율에서 시 이름이 나타난다. 전국이 보이는 배율에는 지명이 없다
+        expect(layer(layers, prefNameLayer)['minzoom'], greaterThan(5));
+        // 도도부현 이름은 옆 현에 얹히지 않게 글자 반만큼 위아래로만 비킨다
+        final prefLayout = layer(layers, prefNameLayer)['layout']! as Map;
+        expect([prefLayout['text-radial-offset'], prefLayout['text-variable-anchor']], [0, ['center', 'bottom', 'top']]);
+        // 서서히 바뀌는 0.3 동안만 함께 있어, 지명이 하나도 없는 배율이 없다
+        final prefEnd = layer(layers, prefNameLayer)['maxzoom']! as num, cityStart = layer(layers, majorCityNameLayer)['minzoom']! as num;
+        expect(prefEnd - cityStart, closeTo(0.3, 1e-9));
+        expect(layer(layers, motorwayNumberLayer)['minzoom'], 10);
+        expect(layer(layers, trunkNumberLayer)['minzoom'], 11.5);
+      });
+    }
+
+    test('지명은 앱에 든 표에서만 온다: 온라인 배경의 지명·산 이름 층을 쓰지 않는다', () {
+      for (final l in _layers(_bundled(AppTokens.light))) {
+        expect(l['source-layer'], isNot(isIn(['place', 'mountain_peak', 'park', 'water_name', 'poi', 'aerodrome_label'])), reason: '${l['id']}');
+      }
+    });
+
+    test('지명 이름표: 세 언어 모두 47개 도도부현과 시 이름이 빠짐없이 든다', () {
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      expect(prefLabelSpots, hasLength(47));
+      for (final locale in AppLocale.values) {
+        LocaleSettings.setLocaleSync(locale);
+        final features = (placeLabelsGeoJson()['features']! as List<Object?>).cast<Map<String, Object?>>();
+        expect(features, hasLength(47 + cityLabels.length + 6));
+        final names = [for (final f in features) (f['properties']! as Map)['name'] as String];
+        expect(names.take(47), locale.translations.prefNames);
+        expect(names.every((name) => name.trim().isNotEmpty), isTrue);
+        final pattern = switch (locale) {
+          AppLocale.ko => RegExp(r'^[가-힣]+$'),
+          AppLocale.ja => RegExp(r'^[^a-zA-Z가-힣]+$'),
+          AppLocale.en => RegExp(r"^[A-Za-z' -]+$"),
+        };
+        for (final name in names) {
+          expect(name, matches(pattern));
+        }
+      }
+      expect(cityLabels.where((c) => c.major).length, greaterThanOrEqualTo(47));
+    });
+
+    test('국명은 세 언어 모두 일본을 뺀 6개국이고 접사를 붙이지 않는다', () {
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      const names = {
+        AppLocale.ko: ['러시아', '대한민국', '북한', '중국', '대만', '필리핀'],
+        AppLocale.en: ['Russia', 'South Korea', 'North Korea', 'China', 'Taiwan', 'Philippines'],
+        AppLocale.ja: ['ロシア', '韓国', '北朝鮮', '中国', '台湾', 'フィリピン'],
+      };
+      for (final locale in AppLocale.values) {
+        LocaleSettings.setLocaleSync(locale);
+        final countries = [
+          for (final f in (placeLabelsGeoJson()['features']! as List<Object?>).cast<Map<String, Object?>>())
+            if ((f['properties']! as Map)['kind'] == 'country') f,
+        ];
+        expect([for (final f in countries) (f['properties']! as Map)['name']], names[locale]);
+        expect([for (final f in countries) (f['geometry']! as Map)['coordinates']], [for (final (lat, lon) in countryLabelSpots) [lon, lat]]);
+      }
+    });
+
+    test('육상 국경선은 일본에 닿지 않는다: 도로 번호 범위(일본 둘레) 안에 한 점도 없다', () {
+      expect(foreignBorders, isNotEmpty);
+      for (final line in foreignBorders) {
+        expect(line.length.isEven && line.length >= 4, isTrue);
+        for (var i = 0; i < line.length; i += 2) {
+          expect(_nearJapan(line[i + 1], line[i]), isFalse, reason: '${line[i + 1]}, ${line[i]}');
+        }
+      }
+    });
+
+    test('도로 번호는 일본 범위 안에서만 고른다: 한국·사할린·대만·北方領土·竹島는 밖이다', () {
+      for (final (name, lat, lon) in [
+        ('東京', 35.68, 139.76), ('対馬 比田勝', 34.65, 129.47), ('根室 納沙布', 43.385, 145.816), ('羅臼', 44.02, 145.19), ('稚内 宗谷岬', 45.52, 141.94),
+        ('礼文', 45.44, 141.03), ('与那国', 24.46, 122.99), ('魚釣島', 25.745, 123.475), ('那覇', 26.21, 127.68), ('父島', 27.09, 142.19), //
+      ]) {
+        expect(_nearJapan(lat, lon), isTrue, reason: name);
+      }
+      for (final (name, lat, lon) in [
+        ('부산', 35.1, 129.04), ('거제', 34.85, 128.65), ('제주', 33.45, 126.55), ('울릉도', 37.5, 130.87), ('竹島', 37.241, 131.866), ('国後 泊', 43.75, 145.45),
+        ('国後 古釜布', 44.03, 145.86), ('色丹', 43.85, 146.8), ('水晶島', 43.43, 145.9), ('択捉', 45.23, 147.88), ('사할린', 46.0, 142.2), ('臺北', 25.03, 121.56), //
+      ]) {
+        expect(_nearJapan(lat, lon), isFalse, reason: name);
+      }
+      final layers = _layers(_bundled(AppTokens.light));
+      for (final (id, roadClass) in [(motorwayNumberLayer, 'motorway'), (trunkNumberLayer, 'trunk')]) {
+        final filter = layers.firstWhere((l) => l['id'] == id)['filter']! as List<Object?>;
+        expect(filter.first, 'all');
+        expect(filter, contains(equals(['==', ['get', 'class'], roadClass])));
+        // 나들목 번호는 도로 번호가 아니다
+        expect(filter, contains(equals(['!=', ['get', 'subclass'], 'junction'])));
+        final within = filter.whereType<List<Object?>>().singleWhere((part) => part.first == 'within');
+        expect((within[1]! as Map)['coordinates'], [roadNumberArea]);
+      }
+    });
+
+    test('지도 스타일은 쌓인다: 플레인 ⊂ 일반 ⊂ 지형', () {
+      List<String> shown(MapStyleChoice style) => [
+        for (final id in [...standardMapLayers, ...terrainMapLayers])
+          if (mapLayerShown(id, style)) id,
+      ];
+      expect(shown(MapStyleChoice.plain), isEmpty);
+      expect(shown(MapStyleChoice.standard), standardMapLayers);
+      expect(shown(MapStyleChoice.terrain), [...standardMapLayers, ...terrainMapLayers]);
+      // 스타일이 꺼진 채로 드는 층은 단독 보기 층 말고 모두 여기서 켠다
+      for (final l in _layers(_bundled(AppTokens.light))) {
+        if ((l['layout'] as Map?)?['visibility'] != 'none' || l['source'] == soloLabelsSource) continue;
+        expect(mapLayerShown(l['id']! as String, MapStyleChoice.terrain), isTrue, reason: '${l['id']}');
+      }
+    });
+
+    test('고도 타일: Terrarium 부호화와 출처 표시. 온라인 배경을 바꾼 시험 빌드는 원래 주소로 나가지 않는다', () {
+      final style = jsonDecode(_bundled(AppTokens.light)) as Map<String, Object?>;
+      final dem = (style['sources']! as Map<String, Object?>)['dem']! as Map<String, Object?>;
+      expect([dem['type'], dem['encoding'], dem['tileSize'], dem['maxzoom']], ['raster-dem', 'terrarium', 256, 15]);
+      final url = (dem['tiles']! as List).single as String;
+      expect(url, endsWith('/terrarium/{z}/{x}/{y}.png'));
+      // 시험 빌드의 약속은 --dart-define=NORIORI_ONLINE_BASE=…로 돌릴 때 확인된다
+      expect(url, const bool.hasEnvironment('NORIORI_ONLINE_BASE') ? isNot(contains('amazonaws')) : startsWith('https://s3.amazonaws.com/elevation-tiles-prod/'));
+      expect(dem['attribution'], allOf(contains('Terrain Tiles'), contains('U.S. Geological Survey'), contains('NOAA')));
+    });
+
+    test('지형 색: 숲과 낮은 산은 초록, 높은 산과 그늘은 갈색, 물은 하늘색이고 노선이 묻히지 않는다. 다크의 능선은 땅보다 밝다', () {
+      double contrast(Color a, Color b) {
+        final (x, y) = (a.computeLuminance(), b.computeLuminance());
+        return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+      }
+
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        // 숲은 평야와 갈릴 만큼 초록이되 땅보다 튀지 않는다 (사용자 의견 2026-12-24)
+        expect(contrast(tokens.mapWood, tokens.land), lessThan(1.35));
+        for (final green in [tokens.mapWood, tokens.mapHeightLow, tokens.mapHeightMid]) {
+          expect(green.g, greaterThan(math.max(green.r, green.b)));
+          for (final ridden in [tokens.lineRiddenJr, tokens.lineRidden, tokens.lineUnridden]) {
+            expect(contrast(green, ridden), greaterThan(2.2), reason: '$green $ridden');
+          }
+        }
+        for (final brown in [tokens.mapHeightHigh, tokens.mapHeightPeak, tokens.mapReliefShadow]) {
+          expect(brown.r > brown.g && brown.g > brown.b, isTrue);
+        }
+        for (final blue in [tokens.mapTerrainWater, tokens.mapWaterway]) {
+          expect(blue.b > blue.g && blue.g > blue.r, isTrue);
+          expect(contrast(blue, tokens.lineRidden), greaterThan(2.2));
+        }
+        expect(contrast(tokens.mapWaterway, tokens.land), lessThan(contrast(tokens.lineUnridden, tokens.land)));
+      }
+      expect(AppTokens.dark.mapReliefHighlight.computeLuminance(), greaterThan(AppTokens.dark.land.computeLuminance()));
+    });
+
     test('도로는 철도선 사이에서 조용하다: 땅과의 대비가 미승 선보다 작다', () {
       double contrast(Color a, Color b) {
         final (x, y) = (a.computeLuminance(), b.computeLuminance());
@@ -263,6 +573,24 @@ void main() {
         for (final road in [tokens.mapRoadMinor, tokens.mapRoadMajor, tokens.mapRoadExpress, tokens.mapRoadCasing, tokens.mapBuilding]) {
           expect(contrast(road, tokens.land), lessThan(rail));
         }
+      }
+    });
+
+    test('주변국 테두리와 국명은 일본의 경계선·보조 글자보다 약하다 (대비)', () {
+      double contrast(Color a, Color b) {
+        final (x, y) = (a.computeLuminance(), b.computeLuminance());
+        return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+      }
+
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        final line = contrast(tokens.mapForeignLine, tokens.mapForeignLand);
+        expect(line, greaterThan(1.2));
+        expect(line, lessThan(contrast(tokens.lineClosedUnridden, tokens.land)));
+        // 바다 쪽에서도 땅보다 또렷하다
+        expect(contrast(tokens.mapForeignLine, tokens.water), greaterThan(contrast(tokens.mapForeignLand, tokens.water)));
+        final name = contrast(tokens.mapForeignName, tokens.mapForeignLand);
+        expect(name, greaterThan(2.2));
+        expect(name, lessThan(contrast(tokens.textMuted, tokens.land)));
       }
     });
 
@@ -302,7 +630,7 @@ void main() {
       }
     });
 
-    test('곧 탈 구간 점선 색: 탄 선과 같은 갈래이고 한 단계 물러선다 (ΔE·대비 불변식, DESIGN §5.5)', () {
+    test('곧 탈 구간 흐린 실선 색: 탄 선과 같은 갈래이고 한 단계 물러선다 (ΔE·대비 불변식, DESIGN §5.5·§7.1)', () {
       List<double> lab(Color c) {
         double lin(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
         final (r, g, b) = (lin(c.r), lin(c.g), lin(c.b));
@@ -323,22 +651,60 @@ void main() {
         return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
       }
 
+      expect((AppTokens.light.mapLinePlannedJr, AppTokens.light.mapLinePlanned), (const Color(0xFF62B180), const Color(0xFF75A3E9)));
+      expect((AppTokens.dark.mapLinePlannedJr, AppTokens.dark.mapLinePlanned), (const Color(0xFF2C9155), const Color(0xFF4981C8)));
+      // 지도 밖(목록·승차권·배너·날짜 대화상자)의 예정 색은 그대로다
       expect((AppTokens.light.linePlannedJr, AppTokens.light.linePlanned), (const Color(0xFF4C9C6C), const Color(0xFF6A88E0)));
       expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF308E55), const Color(0xFF3A7AF0)));
-      for (final tokens in [AppTokens.light, AppTokens.dark]) {
-        for (final (planned, ridden) in [(tokens.linePlannedJr, tokens.lineRiddenJr), (tokens.linePlanned, tokens.lineRiddenOther)]) {
-          // 땅 위에서 보이고(라이트 2.9, 다크 4.3 이상), 탄 선보다는 덜 진하다
-          expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.8));
+      // 땅 쪽으로 섞는 몫과 탄 선과의 ΔE 아래 끝. 다크는 미승 회색이 밝아 덜 섞는다 (사용자 결정 2026-12-22)
+      for (final (tokens, faded, apart) in [(AppTokens.light, .4, 25), (AppTokens.dark, .24, 16)]) {
+        for (final (planned, ridden) in [(tokens.mapLinePlannedJr, tokens.lineRiddenJr), (tokens.mapLinePlanned, tokens.lineRiddenOther)]) {
+          // 탄 선 색을 땅 쪽으로 섞은 불투명 색이다(채널마다 반올림 1 이내)
+          for (final (p, r, l) in [(planned.r, ridden.r, tokens.land.r), (planned.g, ridden.g, tokens.land.g), (planned.b, ridden.b, tokens.land.b)]) {
+            expect(((p - (r * (1 - faded) + l * faded)) * 255).abs(), lessThanOrEqualTo(1));
+          }
+          expect(planned.a, 1);
+          // 땅 위에서 보이고(라이트 2.27 이상), 탄 선보다는 덜 진하다
+          expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.2));
           expect(contrast(planned, tokens.land), lessThan(contrast(ridden, tokens.land)));
-          // 탄 선과 구별된다(ΔE 20 이상). 같은 갈래라 아주 멀지는 않다
-          expect(de(planned, ridden), inInclusiveRange(18, 40));
+          // 탄 선과 구별된다. 같은 갈래라 아주 멀지는 않다
+          expect(contrast(planned, ridden), greaterThanOrEqualTo(1.5));
+          expect(de(planned, ridden), inInclusiveRange(apart, 45));
           // 미승 선(먹)·폐선 빨강·도보 주황과 헷갈리지 않는다
-          expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(35));
+          expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(33));
           expect(de(planned, tokens.lineClosedRidden), greaterThanOrEqualTo(60));
           expect(de(planned, tokens.walkTransfer), greaterThanOrEqualTo(60));
         }
-        // JR 녹색과 그 밖 파랑은 점선끼리도 갈린다
-        expect(de(tokens.linePlannedJr, tokens.linePlanned), greaterThanOrEqualTo(60));
+        // JR 녹색과 그 밖 파랑은 곧 탈 선끼리도 갈린다
+        expect(de(tokens.mapLinePlannedJr, tokens.mapLinePlanned), greaterThanOrEqualTo(60));
+      }
+      // 다크: 미승 회색에 크게 뒤지지 않는다. 40%를 섞던 때는 1.7이라 전국 배율에서 가라앉았다
+      for (final planned in [AppTokens.dark.mapLinePlannedJr, AppTokens.dark.mapLinePlanned]) {
+        expect(contrast(planned, AppTokens.dark.land), greaterThanOrEqualTo(4.4));
+        expect(contrast(planned, AppTokens.dark.lineUnridden), lessThan(1.3));
+      }
+    });
+
+    test('곧 탈 구간 굵기: 모든 줌에서 미승 선(전국·단독 보기)보다 0.2 이상 굵고 탄 선보다 가늘다 (DESIGN §5.5)', () {
+      List<num> widths(Map<String, Object?> layer) {
+        final expr = (layer['paint']! as Map<String, Object?>)['line-width']! as List<Object?>;
+        // ['interpolate', ['linear'], ['zoom'], z4, w, z8, w, ...]
+        return [for (var i = 4; i < expr.length; i += 2) expr[i]! as num];
+      }
+
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        final layers = _layers(_bundled(tokens));
+        Map<String, Object?> layer(String id) => layers.firstWhere((l) => l['id'] == id);
+        final unridden = widths(layer(railLayer)), solo = widths(layer(railSoloLayer)), ridden = widths(layer(riddenJrLayer));
+        expect(widths(layer(riddenOtherLayer)), ridden);
+        for (final id in plannedLayers) {
+          final planned = widths(layer(id));
+          expect(planned, plannedWidths);
+          for (var i = 0; i < planned.length; i++) {
+            expect(planned[i], greaterThanOrEqualTo(math.max(unridden[i], solo[i]) + 0.2 - 1e-9), reason: '$id z${[4, 8, 11, 14, 17][i]}');
+            expect(planned[i], lessThan(ridden[i]), reason: '$id z${[4, 8, 11, 14, 17][i]}');
+          }
+        }
       }
     });
 
@@ -361,9 +727,11 @@ void main() {
       expect((style['sources']! as Map<String, Object?>).keys, isNot(contains('japan')));
       expect(text, isNot(contains('http')));
       final ids = {for (final layer in _layers(text)) layer['id']};
-      for (final id in standardMapLayers) {
+      for (final id in [...standardMapLayers, ...terrainMapLayers]) {
         expect(ids, isNot(contains(id)));
       }
+      // 고도 타일과 지명 출처도 없다
+      expect((style['sources']! as Map<String, Object?>).keys, isNot(anyElement(isIn(['dem', placeLabelsSource]))));
       expect(text, isNot(contains('outside')));
       // 주변국 땅도 내장 배경에 있다
       expect(ids, isNot(contains(foreignLandLayer)));
@@ -392,12 +760,15 @@ void main() {
       expect(await readMapStyleChoice(await store()), MapStyleChoice.plain);
     });
 
-    test('일반·플레인은 저장한 대로 읽힌다', () async {
+    test('저장한 대로 읽힌다. 앞 판에서 저장한 값의 이름은 그대로다', () async {
       final settings = await store();
       await settings.write('map_style', 'standard');
       expect(await readMapStyleChoice(settings), MapStyleChoice.standard);
       await settings.write('map_style', 'plain');
       expect(await readMapStyleChoice(settings), MapStyleChoice.plain);
+      await settings.write('map_style', 'terrain');
+      expect(await readMapStyleChoice(settings), MapStyleChoice.terrain);
+      expect([for (final style in MapStyleChoice.values) style.name], ['plain', 'standard', 'terrain']);
     });
 
     test('모르는 값은 플레인이다', () async {
@@ -420,7 +791,7 @@ void main() {
       final outcome = await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 8,
+        appBuild: 13,
         connect: openDirect,
         interpreter: (db) async => RideInterpreter(Network(await NetworkReader(db).read())),
         now: () => DateTime.now().millisecondsSinceEpoch,
@@ -443,12 +814,12 @@ void main() {
   group('고르기 시트', () {
     for (final locale in AppLocale.values) {
       for (final (width, scale) in [(320.0, maxTextScale), (360.0, 1.0)]) {
-        testWidgets('${locale.languageCode} 폭 $width 글자 $scale배: 넘치지 않고 두 칸을 고를 수 있다', (tester) async {
+        testWidgets('${locale.languageCode} 폭 $width 글자 $scale배: 넘치지 않고 세 칸을 고를 수 있다', (tester) async {
           final picked = <MapStyleChoice>[];
           await _pumpPicker(tester, locale: locale, width: width, scale: scale, selected: MapStyleChoice.plain, onSelected: picked.add);
           expect(tester.takeException(), isNull);
           final t = locale.translations.map;
-          for (final label in [t.mapStyle, t.mapStylePlain, t.mapStylePlainDesc, t.mapStyleStandard, t.mapStyleStandardDesc]) {
+          for (final label in [t.mapStyle, t.mapStylePlain, t.mapStylePlainDesc, t.mapStyleStandard, t.mapStyleStandardDesc, t.mapStyleTerrain, t.mapStyleTerrainDesc]) {
             expect(find.text(label), findsOneWidget, reason: label);
           }
           // 글이 잘리지 않는다
@@ -456,7 +827,7 @@ void main() {
             expect(paragraph.didExceedMaxLines, isFalse);
           }
           // 칸은 48dp 넘게 높고 화면 폭 안에 있다
-          for (final label in [t.mapStylePlain, t.mapStyleStandard]) {
+          for (final label in [t.mapStylePlain, t.mapStyleStandard, t.mapStyleTerrain]) {
             final option = tester.getRect(find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first);
             expect(option.height, greaterThanOrEqualTo(48));
             expect(option.left, greaterThanOrEqualTo(0));
@@ -464,7 +835,8 @@ void main() {
           }
           await tester.tap(find.text(t.mapStyleStandard));
           await tester.tap(find.text(t.mapStylePlainDesc));
-          expect(picked, [MapStyleChoice.standard, MapStyleChoice.plain]);
+          await tester.tap(find.text(t.mapStyleTerrain));
+          expect(picked, [MapStyleChoice.standard, MapStyleChoice.plain, MapStyleChoice.terrain]);
         });
       }
     }

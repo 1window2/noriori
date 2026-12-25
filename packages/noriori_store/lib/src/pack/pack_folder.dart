@@ -189,7 +189,7 @@ final class PackFolder {
     );
   }
 
-  /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 도중에 죽으면 다음 시작이 지운다.
+  /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 실패하면 임시 폴더를 바로 지우고, 앱이 도중에 죽으면 다음 시작이 지운다.
   Future<InstalledPack> _copyFromAssets(
     PackManifest manifest, {
     required String text,
@@ -200,21 +200,35 @@ final class PackFolder {
     if (signature != null && publicKeys.isNotEmpty && !await manifestSignatureValid(utf8.encode(text), signature, keys: publicKeys)) {
       throw const PackUnavailable('매니페스트 서명이 맞지 않다');
     }
-    final temp = Directory(p.join(root.path, '$_tempPrefix${manifest.edition}'))
-      ..createSync();
-    for (final MapEntry(key: name, value: expected) in manifest.files.entries) {
-      final bytes = await assets.fileBytes(name);
-      if (sha256.convert(bytes).toString() != expected.sha256) {
-        temp.deleteSync(recursive: true);
-        throw PackUnavailable('앱 자산의 $name 해시가 다르다');
+    final temp = Directory(p.join(root.path, '$_tempPrefix${manifest.edition}'));
+    try {
+      temp.createSync();
+      for (final MapEntry(key: name, value: expected) in manifest.files.entries) {
+        final bytes = await assets.fileBytes(name);
+        if (sha256.convert(bytes).toString() != expected.sha256) {
+          throw PackUnavailable('앱 자산의 $name 해시가 다르다');
+        }
+        File(p.join(temp.path, name)).writeAsBytesSync(bytes, flush: true);
       }
-      File(p.join(temp.path, name)).writeAsBytesSync(bytes, flush: true);
+      File(p.join(temp.path, PackManifest.fileName)).writeAsStringSync(text, flush: true);
+      if (signature != null) File(p.join(temp.path, '${PackManifest.fileName}.sig')).writeAsStringSync(signature, flush: true);
+      if (target.existsSync()) target.deleteSync(recursive: true);
+      temp.renameSync(target.path);
+    } on Object {
+      _dropTemp(temp);
+      rethrow;
     }
-    File(p.join(temp.path, PackManifest.fileName)).writeAsStringSync(text, flush: true);
-    if (signature != null) File(p.join(temp.path, '${PackManifest.fileName}.sig')).writeAsStringSync(signature, flush: true);
-    if (target.existsSync()) target.deleteSync(recursive: true);
-    temp.renameSync(target.path);
     return InstalledPack(target, manifest);
+  }
+
+  /// 복사하다 실패한 임시 폴더를 지운다. 공간이 모자라 멈춘 때 반쯤 복사한 팩이 자리를 차지한 채 남지 않게 한다.
+  /// 지우지 못해도 처음의 오류를 가리지 않는다: 남은 것은 다음 고르기가 지운다
+  void _dropTemp(Directory temp) {
+    try {
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+    } on FileSystemException {
+      // 다음 고르기의 _clearTemp가 지운다
+    }
   }
 
   /// 시작할 때는 해시를 다시 계산하지 않는다. 크기와 헤더만 본다.

@@ -121,6 +121,24 @@ void main() {
       expect([for (final (line, list) in data.byShortest) '${line.lineId}:${list.length}'], ['n:1', 'm:2']);
     });
 
+    test('빈 까닭: 탄 것이 없음, 모두 탐, 타다 만 노선 없음을 가른다', () {
+      const none = Score(numMeters: 0, denMeters: 1, numUnits: 0, denUnits: 1);
+      BrowseTree of(List<(int, int)> scores) => BrowseTree(era: tree.era, total: none, categories: [
+            BrowseCategory(category: tree.categories.first.category, score: none, operators: [
+              BrowseOperator(operatorId: 'o1', score: none, lines: [
+                for (final (i, (num, den)) in scores.indexed)
+                  BrowseLine(lineId: 'x$i', score: Score(numMeters: num, denMeters: den, numUnits: num == 0 ? 0 : 1, denUnits: 1)),
+              ]),
+            ]),
+          ]);
+      const some = <int, String?>{1: null};
+      expect(remainingEmpty(of([(0, 5), (0, 3)]), const {}), RemainingEmpty.noneRidden);
+      expect(remainingEmpty(of([(5, 5), (3, 3)]), some), RemainingEmpty.allDone);
+      // 한 노선만 다 탔거나 폐선만 탔다
+      expect(remainingEmpty(of([(5, 5), (0, 3)]), some), RemainingEmpty.noneStarted);
+      expect(remainingEmpty(of([(0, 5), (0, 3)]), some), RemainingEmpty.noneStarted);
+    });
+
     test('가까운 곳도 노선마다 한 번이다', () {
       final all = remainingAll(tree, const {}, sections);
       expect(all, hasLength(3));

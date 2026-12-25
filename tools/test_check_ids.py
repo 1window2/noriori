@@ -131,8 +131,9 @@ class Lock(unittest.TestCase):
         self.assertTrue(has(C.check(lock,build(),[],renum),'칸 번호가 바뀜'))
     def test_edge_retire_on_lock(self):
         cur=build();cur['edges'].discard('e_000002');cur['other']['edge'].discard('e_000002')
+        self.assertTrue(has(C.check(first(),cur,[],INS),'edge가 사라짐'))   # 잠그기 전에는 조용히 지나가지 않는다
         lock=C.make_lock(first(),cur,[],'t',INS)
-        self.assertIn('e_000002',lock['edge_retired'])
+        self.assertIn('e_000002',lock['edge_retired']);self.assertFalse(has(C.check(lock,cur,[],INS),'edge가 사라짐'))
         cur['edges'].add('e_000002');cur['other']['edge'].add('e_000002')
         self.assertTrue(has(C.check(lock,cur,[],INS),'은퇴한 edge'))
     def test_real_lock(self):

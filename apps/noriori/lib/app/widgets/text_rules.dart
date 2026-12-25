@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// 한국어 조사 「으로/로」를 붙인다. 받침이 없거나 ㄹ 받침이면 「로」, 한글로 끝나지 않으면 「(으)로」
@@ -22,11 +24,43 @@ String keepTogether(String text) => text.replaceAll(' ', '\u00A0').split('').joi
 /// 한국어 안내 문단을 낱말 단위로만 줄바꿈한다(「기기 식별자」가 「기 / 기」로 갈리지 않게, 시뮬레이터 화면 점검 S10 2026-12-16).
 /// 낱말 안 글자 사이에 폭 없는 이음표(U+2060)를 넣고, 낱말 앞 가운뎃점 「·」은 앞 낱말에 붙여 줄머리에 오지 않게 한다.
 /// 한국어 글에만 쓴다(빈칸이 없는 일본어는 한 덩어리가 된다). 짧은 낱말로 된 안내 문단에만 쓴다
-String keepKoreanWords(String text) => text
+String keepKoreanWords(String text) => _bindLatin(text)
       .split(' ')
       .map((word) => word.runes.map(String.fromCharCode).join('\u2060'))
       .join(' ')
       .replaceAll(' ·', '\u00A0·');
+
+/// [keepNames]가 줄을 바꿔도 되는 자리: 빈칸 뒤, 붙여 쓴 가운뎃점 뒤, 붙여 쓴 여는 괄호 앞, 두 역 이름을 잇는 「~」 뒤
+final _nameBreak = RegExp(r'(?<= )|(?<=·)(?! )|(?<=[^ \u00A0])(?=\()|(?<=[~～])(?=[가-힣])');
+final _hangul = RegExp(r'[가-힣]');
+
+/// 노선·역 이름이 이어지는 한국어 보조 글(환승 줄, 역·계통 고르기의 둘째 줄)을 이름의 마디에서만 접는다(「토자/이선」「교토에키마/에」「메/이코선」
+/// 방지, 2026-12-25). 마디는 [_nameBreak]이고, 「·」과 「외 3」의 수는 앞에 붙인다. 한 마디가 줄보다 길 때만 글자 사이에서 끊긴다.
+/// 한국어 이름이 없어 일본어로 남은 마디는 [kinsoku]만 지킨다. 역 이름 하나를 크게 적는 줄은 [NoWidowText]다
+String keepNames(String text) => _bindLatin(text)
+    .replaceAll(' ·', '\u00A0·')
+    .replaceAll(RegExp(r'(?<=외) (?=\d)'), '\u00A0')
+    .split(_nameBreak)
+    .map((piece) => _hangul.hasMatch(piece) ? piece.trimRight().runes.map(String.fromCharCode).join('\u2060') + (piece.endsWith(' ') ? ' ' : '') : kinsoku(piece))
+    .join();
+
+/// 화면 언어에 맞춘 [keepNames]. 한국어가 아니면 [noWidow]다
+String namesOf(BuildContext context, String text) =>
+    Localizations.maybeLocaleOf(context)?.languageCode == 'ko' ? keepNames(text) : noWidow(text);
+
+/// 이름이 이어지는 보조 글([namesOf]). 화면 읽기에는 묶음 표식이 없는 원래 글을 넘긴다
+class NamesText extends StatelessWidget {
+  const NamesText(this.text, {super.key, this.style, this.maxLines, this.overflow});
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(namesOf(context, text), style: style, maxLines: maxLines, overflow: overflow, semanticsLabel: spoken(text));
+}
 
 /// 일본어 줄머리 금칙: 작은 가나·장음·닫는 부호 앞에서는 줄을 바꾸지 않는다(「たばたしんごうじ|ょう」 금지, 5회차 2026-11-26).
 /// 줄 안에서는 여전히 글자가 차는 대로 끊고(사용자 결정 2026-11-16), 금칙 글자만 앞 글자에 붙인다. 글자 사이에 폭 없는 이음표(U+2060)를 넣는다
@@ -40,8 +74,16 @@ final _cjk = RegExp(r'[\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u340
 final _counter = RegExp(r'(?<=\d)(?=[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3])');
 final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
-/// 영어 수와 단위(「12.3 km」「3 stops」). 사이 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
-final _latinUnit = RegExp(r'(\d)[ \u00A0]+(km|stops?)\b');
+/// 영어 수와 단위(「12.3 km」「3 stops」, 추정 거리 「12.3? km」). 사이 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
+final _latinUnit = RegExp(r'(\d\??)[ \u00A0]+(km|stops?)\b');
+
+/// 영어 날짜(「Dec 18, 2026」「Dec 2026」). 달·날·해 사이의 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
+final _latinDate = RegExp(r'\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?:(\d{1,2},) )?(\d{4})\b');
+
+/// 수와 단위, 영어 날짜 안의 빈칸을 묶는다
+String _bindLatin(String text) => text
+    .replaceAllMapped(_latinUnit, (m) => '${m[1]}\u00A0${m[2]}')
+    .replaceAllMapped(_latinDate, (m) => [m[1], ?m[2], m[3]].join('\u00A0'));
 
 /// 「1-chome」「2- chome」. 붙임표 뒤에서 줄이 바뀌지 않게 한다
 final _chome = RegExp(r'(\d)-[ \u00A0]*(chome)\b', caseSensitive: false);
@@ -55,23 +97,19 @@ const _latinWordMax = 5;
 const _latinTailMax = 14;
 
 /// 여러 줄로 접힐 수 있는 화면 글. 마지막 줄에 한 글자(영어는 한 낱말)만 남지 않게 한다(「도쿄메트로 치요다/선」「신하마마츠(구) 3/역」, 10회차 화면 순회 F4 2026-12-07).
-/// 한국어·일본어는 줄 안에서 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16). 바꾸는 것은 다음뿐이다:
-/// 일본어 줄머리 금칙([kinsoku], 가운뎃점 「·」 포함), 수와 단위(「3역」「3駅」「3 km」「3 stops」「1-chome」「0% → 40%」)를 붙이기,
+/// 한국어·일본어는 줄 안에서 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16. 이름이 이어지는 한국어 보조 글은 [keepNames]). 바꾸는 것은 다음뿐이다:
+/// 일본어 줄머리 금칙([kinsoku], 가운뎃점 「·」 포함), 수와 단위(「3역」「3駅」「3 km」「3 stops」「1-chome」「0% → 40%」)와 영어 날짜(「Dec 18, 2026」)를 붙이기,
 /// 문단마다 마지막 두 글자와 그 뒤 닫는 괄호·부호를 붙이기(한글·가나·한자 없는 문단은 마지막 두 낱말 사이 빈칸을 묶기, 둘이 짧을 때만).
 /// 붙이는 자리에는 폭 없는 이음표(U+2060)를 넣고 사이 빈칸은 줄 안 바뀌는 빈칸으로 바꾼다. 글 폭은 그대로다.
 /// 화면에 그리는 글에만 쓰고, 읽기 글(spoken)·비교 열쇠에는 원래 글을 쓴다
 String noWidow(String text) {
-  final bound = kinsoku(text)
+  final bound = kinsoku(_bindLatin(text))
       .replaceAll(_counter, '\u2060')
-      .replaceAllMapped(_latinUnit, (m) => '${m[1]}\u00A0${m[2]}')
       .replaceAllMapped(_chome, (m) => '${m[1]}-\u2060${m[2]}')
       .replaceAllMapped(_arrowPair, (m) => '${m[1]}${_glue(m[2]!)}→${_glue(m[3]!)}');
   return bound.split('\n').map((line) => _cjk.hasMatch(line) ? _bindTail(line) : _bindLastWord(line)).join('\n');
 }
 
-/// [noWidow]로 묶어 그리는 글. 화면 읽기에는 이음표(U+2060)·줄 안 바뀌는 빈칸을 거른 글([spoken])을 넘긴다.
-/// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
-/// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
 /// 일본어 글머리에 오는 전각 여는 괄호·따옴표
 const _openers = '（「『【〔〈《［｛“‘〘〖';
 
@@ -93,8 +131,11 @@ TextSpan japaneseTextSpan(String text, {TextStyle? style, Locale? locale}) {
   );
 }
 
+/// [noWidow]로 묶어 그리는 글. 화면 읽기에는 이음표(U+2060)·줄 안 바뀌는 빈칸을 거른 글([spoken])을 넘긴다.
+/// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
+/// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
 class NoWidowText extends StatelessWidget {
-  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.japanese = false});
+  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.japanese = false});
 
   /// 일본어 글이다. 글머리의 전각 여는 괄호를 반각 폭으로 그린다([japaneseTextSpan])
   final bool japanese;
@@ -108,6 +149,9 @@ class NoWidowText extends StatelessWidget {
   final TextOverflow? overflow;
   final bool? softWrap;
 
+  /// 줄이 바뀐 글의 폭을 무엇으로 잡는가. 주지 않으면 쓸 수 있는 폭 전체다.
+  final TextWidthBasis? textWidthBasis;
+
   @override
   Widget build(BuildContext context) {
     final shown = noWidow(text);
@@ -120,6 +164,7 @@ class NoWidowText extends StatelessWidget {
         maxLines: maxLines,
         overflow: overflow,
         softWrap: softWrap,
+        textWidthBasis: textWidthBasis,
         semanticsLabel: spoken(shown),
       );
     }
@@ -131,9 +176,38 @@ class NoWidowText extends StatelessWidget {
       maxLines: maxLines,
       overflow: overflow,
       softWrap: softWrap,
+      textWidthBasis: textWidthBasis,
       semanticsLabel: spoken(shown),
     );
   }
+}
+
+/// 짧은 안내 글(설명 줄·창의 본문·빈 화면의 말). 한국어는 낱말 단위로([keepKoreanWords]), 그 밖은 끝줄에 한 글자만 남지 않게
+/// ([noWidow]) 접는다(「휴지통에 30일 보 / 관」·「나중에 수정한 쪽 유 / 지」 방지). 이름처럼 글자가 차는 대로 끊는 글에는 [NoWidowText]를 쓴다.
+/// 화면 읽기에는 묶음 표식이 없는 원래 글을 넘긴다.
+class NoticeText extends StatelessWidget {
+  const NoticeText(this.text, {super.key, this.style, this.textAlign});
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        Localizations.maybeLocaleOf(context)?.languageCode == 'ko' ? keepKoreanWords(text) : noWidow(text),
+        style: style,
+        textAlign: textAlign,
+        semanticsLabel: spoken(text),
+      );
+}
+
+/// [width] 안에 [maxLines]줄까지 접는 짧은 이름(수집 칸처럼 좁은 자리). 한국어 이름의 모든 낱말이 한 줄에 들고 줄 수도 넘지 않으면 낱말
+/// 단위로 접고(「미나미아소 철도 타 / 카모리선」 방지), 아니면 [noWidow]다
+String nameWithin(BuildContext context, String name, TextStyle? style, double width, {required int maxLines}) {
+  if (Localizations.maybeLocaleOf(context)?.languageCode != 'ko' || !name.contains(' ')) return noWidow(name);
+  if (name.split(' ').any((word) => textWidth(context, word, style) > width)) return noWidow(name);
+  final words = keepKoreanWords(name);
+  return textLines(context, words, style, width) <= maxLines ? words : noWidow(name);
 }
 
 /// 사이 빈칸은 줄 안 바뀌는 빈칸으로, 빈칸이 없으면 폭 없는 이음표로
@@ -189,6 +263,33 @@ String parenText(String inner, String? languageCode) => inner.isEmpty
 TextStyle? drawnStyle(BuildContext context, TextStyle? style) =>
     MediaQuery.boldTextOf(context) ? (style ?? const TextStyle()).merge(const TextStyle(fontWeight: FontWeight.bold)) : style;
 
+/// 화면과 같은 글꼴·배율로 [width] 안에 접었을 때의 줄 수
+int textLines(BuildContext context, String text, TextStyle? style, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout(maxWidth: width);
+  final lines = painter.computeLineMetrics().length;
+  painter.dispose();
+  return lines < 1 ? 1 : lines;
+}
+
+/// 화면과 같은 글꼴·배율로 [width] 안에 접었을 때 가장 긴 줄의 폭
+double longestLineWidth(BuildContext context, String text, TextStyle? style, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    textWidthBasis: TextWidthBasis.longestLine,
+  )..layout(maxWidth: width);
+  final longest = painter.width;
+  painter.dispose();
+  return longest;
+}
+
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(
@@ -202,4 +303,21 @@ double textWidth(BuildContext context, String text, TextStyle? style) {
   final width = painter.width;
   painter.dispose();
   return width;
+}
+
+/// [width]에 여러 줄로 접을 글의 [noWidow]. 영어의 마지막 두 낱말은 묶은 덩어리가 [width]보다 넓으면 묶지 않는다
+/// (묶으면 「Yamanote Lin/e」처럼 낱말 가운데서 끊긴다)
+String noWidowWithin(BuildContext context, String text, TextStyle? style, double width) {
+  final bound = noWidow(text);
+  return !_cjk.hasMatch(text) && longestPieceWidth(context, bound, style) > width ? text : bound;
+}
+
+/// [text]에서 줄을 바꾸면 안 되는 가장 긴 조각의 폭. 조각은 빈칸과 붙임표에서 갈린 낱말이다([noWidow]로 묶은 자리는 갈리지 않는다).
+/// 한글·가나·한자가 든 글은 통째로 한 조각이고, [letters]를 주면 그 글자 수까지만 센다(긴 역 이름은 글자 사이에서 접어도 된다)
+double longestPieceWidth(BuildContext context, String text, TextStyle? style, {int? letters}) {
+  if (_cjk.hasMatch(text)) {
+    final runes = text.runes;
+    return textWidth(context, letters == null || runes.length <= letters ? text : String.fromCharCodes(runes.take(letters)), style);
+  }
+  return text.split(RegExp(r'[ \n]+|(?<=[-‐–](?!\u2060))')).map((word) => textWidth(context, word, style)).fold(0.0, math.max);
 }

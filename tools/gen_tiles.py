@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-# 선형과 역 점을 rail.pmtiles로, OSM 선형과 그 선에 맞춘 역 점을 rail-osm.pmtiles로 묶고 manifest.json을 만든다. tippecanoe 필요
-import sys,os,json,sqlite3,hashlib,subprocess,collections,math,shutil
+# 선형과 역 점을 rail.pmtiles로, OSM 선형과 그 선에 맞춘 역 점을 rail-osm.pmtiles로 묶고, 기본 배경 base.pmtiles·글리프·앱에 넣는 master 사본(pack-master.sqlite)·manifest.json을 만든다. tippecanoe 필요
+import sys,os,json,sqlite3,subprocess,collections,math,shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from common import file_sha256
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
@@ -28,13 +29,12 @@ gn=dict(m.execute('select id,n from station_group'))
 # 역 점은 선 위에 그린다. 역 좌표와 선로는 다른 자료라 그대로 두면 점이 선에서 떨어지고 끝 역은 선 끝과 어긋난다.
 # 그리는 위치만 옮기고 node_position은 그대로 둔다. 선의 출처와 상관없이 규칙은 하나이고, OSM 선에 맞춘 점만 OSM 파일로 간다
 at=collections.defaultdict(set)
-ends={}
-for e,a,b in m.execute('select id,from_node,to_node from edge'):at[a].add(e);at[b].add(e);ends[e]=(a,b)
-EDGE_ENDS=dict(ends)   # 아래 역 점 고리에서 ends 이름을 다른 뜻으로 다시 쓰므로 따로 둔다
+ENDS={}   # 칸 -> (시작 노드, 끝 노드)
+for e,a,b in m.execute('select id,from_node,to_node from edge'):at[a].add(e);at[b].add(e);ENDS[e]=(a,b)
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 원본 선형에 없다. 컴파일과 같은 함수로 끼운 노드 자리에서 잘라 원래 칸과 새 칸이 각자 제 길이로 그려지게 한다.
 # 원본이 N02·지리원 선형인 칸만 끼울 수 있으므로(OSM이면 컴파일이 멈춤) 나눈 선형도 rail.pmtiles 몫이다 (11회차 D2)
 from rules import edge_insert_geo
-geo.update(edge_insert_geo(geo,{n_:(lo_,la_) for n_,(la_,lo_) in pos.items()},EDGE_ENDS))
+geo.update(edge_insert_geo(geo,{n_:(lo_,la_) for n_,(la_,lo_) in pos.items()},ENDS))
 lines_of=collections.defaultdict(set)
 for l,e in m.execute('select distinct line_id,edge_id from edge_attr'):lines_of[e].add(l)
 # 노선별 승강장 자리(platform_line)가 있는 (노드, 노선). 그 노선은 제 승강장 자리에 그리므로 일반 역 점은 나머지 노선 위에서 고른다 (14회차 핫픽스: 厚狭)
@@ -170,7 +170,7 @@ passed_n=[0]
 def through(eid,nd,end):
     """선 끝 end에 같은 노선의 다른 칸(이 역 노드에 닿고 기간이 겹치는 칸)이 닿아 있나. 그러면 선은 역에서 끝나지 않고 이어진다.
     같은 노선 다른 칸은 이 역에 닿는 칸만 본다. 아무 칸이나 보면 평행 선로·옛 선형에 우연히 닿은 끊김까지 이어진 것으로 본다"""
-    return any(touches(end[1],end[0],shape(x)) for l_ in lines_of[eid] for x in edges_of_line[l_] if x!=eid and nd in EDGE_ENDS.get(x,()) and overlaps(eid,x))
+    return any(touches(end[1],end[0],shape(x)) for l_ in lines_of[eid] for x in edges_of_line[l_] if x!=eid and nd in ENDS.get(x,()) and overlaps(eid,x))
 # 선 끝 갈고리 다듬기: 선 끝이 역 점을 조금 지나쳐(3~25 m) 끝나 역 점으로 되돌아 이으면 바늘 같은 갈고리가 생긴다. 역 점의 선 위 투영점에서 선을 끝내고 거기서 역 점으로 잇는다.
 # 역 점이 선에서 30 m 안이고, 선 끝 진행 방향과 끝→역 점이 90도 넘게 벌어지고(되돌아감), 남는 길이가 20 m와 원래 길이 절반 이상일 때만. 손 이음 행(map_join)의 칸은 두지 않는다
 # 지나친 길이가 25 m를 넘어도 선이 120도 넘게 꺾여 되돌아오는 바늘(끝→역 점 방향과 선 끝에서 투영점으로 가는 방향의 내적 < −0.5)이면 HOOK_FAR(250 m)까지 자른다.
@@ -264,12 +264,12 @@ def overrun_needle(out,i,q):
     if h>3.0:new=[[round(q[1],6),round(q[0],6)]]+new
     return (new if i==0 else new[::-1]),s_
 def joined(eid,coords,is_osm=False):
-    if eid not in EDGE_ENDS or not DRAWN:return coords
+    if eid not in ENDS or not DRAWN:return coords
     out=list(coords);cut=0.0
     # 선형은 앞 노드(from)에서 뒤 노드(to)로 그려져 있다. 노드에 해당하는 끝은 그 차례로 정한다(앞 노드면 0, 뒤 노드면 -1).
     # 역 점에 가까운 끝을 고르면 옛 자리 노드(*_old)가 지금 역 점으로 묶여 그려질 때 엉뚱한 끝(지금 역 쪽)을 잘라
     # 같은 노선 이웃 칸과 끊기거나(海岸通 24 m) 역 점까지 갔다 되돌아왔다(岡田 88 m) (11회차 1차 동결 재계산 F1)
-    for k_,nd in enumerate(EDGE_ENDS[eid]):
+    for k_,nd in enumerate(ENDS[eid]):
         i=0 if k_==0 else -1
         cs=DRAWN.get(nd)
         if not cs:continue
@@ -302,7 +302,7 @@ def joined(eid,coords,is_osm=False):
                 out,c_=ov_;cut+=c_;AUDIT['overrun_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(c_,1)));joined_n[0]+=1;continue
         # 두 끝 노드가 같은 점에 그려지는 칸(지금 역과 옛 자리 노드 사이 X—X（旧）, 한 승강장 묶음에 든 두 노드)은 두 끝을 모두 그 점에 이으면
         # 선이 그 점에서 나갔다 되돌아온다. 노드 좌표가 그 점에 더 가까운 끝만 잇고, 먼 끝(다른 묶음 구성원의 점에 묶인 노드)은 원래 선 끝에 둔다
-        ot_=EDGE_ENDS[eid][1-k_]
+        ot_=ENDS[eid][1-k_]
         if ot_!=nd and nd in pos and ot_ in pos and any(apart((0,*q),(0,*q2_))<0.003 for _,q2_,_ in DRAWN.get(ot_,())) \
            and (apart((0,*pos[nd]),(0,*q)),k_)>(apart((0,*pos[ot_]),(0,*q)),1-k_):continue
         # 그 노드가 다른 자리에 그려진 경우(옮긴 역의 옛 노드가 지금 역 점으로 묶임: 川原湯温泉(旧))는 옛 선이 옛 자리에서 끝나는 것이 맞다. 잇지 않는다
@@ -364,9 +364,9 @@ def tail_taper(out,i,m):
     new[0]=list(m)
     return new if i==0 else new[::-1]
 gj=os.path.join(BUILD,'rail.geojsonl')
-n=0
-osm_points=[]
-with open(gj,'w',encoding='utf-8') as f:
+def station_points(f):
+    """역 점. (일반 역 점을 숨긴 역 묶음, 역 묶음마다 그린 점, OSM 선 위에 그린 역 묶음, rail-osm에 쓸 역 점 줄들)"""
+    osm_points=[]
     # 지도 점은 역 묶음 단위다 (ARCHITECTURE §2.6). 묶음의 대표는 지금 역(정차 기간이 끝나지 않은 노드)을 먼저, 그다음 환승역, 그다음 사업자 표의 순서다.
     # ID는 영어 이름이라 그 순서로 고르면 회사 이름의 알파벳 순이 된다.
     # 환승역을 먼저 두면 옮긴 역(node_move)의 옛 노드가 폐지된 노면전차 등과 옛 환승역(hub_member)으로 묶여 있을 때 지금 역 대신 옛 노드가 뽑혀
@@ -374,7 +374,7 @@ with open(gj,'w',encoding='utf-8') as f:
     oprank={o:i for i,(o,) in enumerate(m.execute('select id from operator order by rowid'))}
     noderank={}
     for e,o in m.execute('select distinct edge_id,operator_id from edge_attr'):
-        for nd in ends[e]:noderank[nd]=min(noderank.get(nd,len(oprank)),oprank[o])
+        for nd in ENDS[e]:noderank[nd]=min(noderank.get(nd,len(oprank)),oprank[o])
     HIDG=set();HIDE_MISS=[]   # 일반 역 점을 숨긴(sh) 역 묶음, 그 묶음에서 환승역 배치에 빠진 노드
     GPT={}   # 역 묶음마다 지도에 그린 역 점 (간접환승 선의 끝)
     GOSM=set()   # 역 점을 OSM 선 위에 그린 역 묶음 (rail-osm에만 있음)
@@ -409,12 +409,19 @@ with open(gj,'w',encoding='utf-8') as f:
     # 숨긴 역 점 가드 (14회차 핫픽스 hidden_cover). 환승역 배치에 든 역 묶음은 일반 역 점을 숨기고(sh) 승강장 점이 대신 그린다.
     # 그 묶음의 서는 노드(좌표 있음)가 하나라도 승강장 행(station_platform)에 없으면 그 노드는 지도에 점이 없다(難波 南海·市ヶ谷 都営 등 53노드). 하나라도 있으면 멈춘다
     if HIDE_MISS:raise SystemExit(f'숨긴 역 점(sh)의 역 묶음에 환승역 배치에 들지 않은 노드가 {len(HIDE_MISS)}개 있습니다(hidden_cover): {sorted(HIDE_MISS)[:20]}')
+    return HIDG,GPT,GOSM,osm_points
+def marker_points(f):
+    """위치 미확인 표식. rail-osm에 쓸 줄들을 돌려준다"""
+    osm_points=[]
     # 위치 미확인 표식. 기준 역과 방향은 빌드가 정한다 (ARCHITECTURE §2.6)
     for mid,node,bearing in m.execute('select id,anchor_node,bearing from map_marker'):
         if node not in pos:continue
         lat,lon,on_osm=on_line([node],*pos[node])
         point=dict(type='Feature',tippecanoe=dict(layer='marker',minzoom=8),properties=dict(m=mid,bearing=bearing,closed=1),geometry=dict(type='Point',coordinates=[lon,lat]))
         (osm_points.append(json.dumps(point,ensure_ascii=False)+'\n') if on_osm else put(f,point))
+    return osm_points
+def hub_layers(f):
+    """환승역의 승강장·탄 표시 점·연결선·통합 노드. (통합 노드 자리, 폐선을 끈 화면의 자리, 승강장 묶음)"""
     # 환승역의 통합 노드·승강장 노드·연결선 (DESIGN §7.5). 연결선은 시각 표시일 뿐이다
     SH={h:(la,lo,k) for h,la,lo,k,_ in m.execute('select id,lat,lon,kind,clusters from station_hub')}
     NG={nd:g_ for nd,g_ in m.execute('select id,group_id from node')}
@@ -555,6 +562,9 @@ with open(gj,'w',encoding='utf-8') as f:
         ola,olo,op_=SC_O[h]
         top_=next(nd for hh,c,nd in sp_rows if hh==h and (hh,c) in op_)
         hub_(h,ola,olo,top_,op_,0,k,sc='o',**({'one':1} if len(op_)==1 else {}))
+    return SH,SC_O,shut_of
+def walk_layer(f,SH,SC_O,HIDG,GPT,GOSM):
+    """간접환승 선. rail-osm에 쓸 줄들을 돌려준다"""
     # 간접환승(徒歩連絡): 채택된 환승 쌍 가운데 지도에서 서로 다른 역 점으로 그려지는 쌍은 대표 점끼리 잇는다 (DESIGN §7.5, 사용자 결정 2026-11-08 주황 점선).
     # 쌍마다 손으로 고르지 않고 이 규칙 하나로 모든 쌍에 적용한다. 함께 서던 기간이 모두 끝났으면 closed
     # 끝점은 그 역의 대표 점이다: 환승역 배치(station_hub)에 든 노드는 그 묶음 중심, 아니면 그 역 묶음의 역 점 (DESIGN §7.5 「대표 노드, 없으면 그 역 노드」).
@@ -603,11 +613,23 @@ with open(gj,'w',encoding='utf-8') as f:
             if apart((0,*pt_),(0,*ref_))>0.001:raise SystemExit(f'간접환승 선 끝이 역 점과 어긋납니다: {k_} sc={sc_} {pt_} {ref_}')
     WALK_SC=sum(1 for x in WALK_OUT if x[2]=='o')
     print('간접환승 선',len(walks),'끝난 것',sum(walks.values()),'rail-osm',len(osm_walks),'폐선 끈 화면 따로(sc=o)',WALK_SC)
+    return osm_walks
+def edge_layer(f):
+    """칸의 선. 쓴 칸 수를 돌려준다"""
+    n=0
     for eid,num in m.execute('select id,n from edge'):
         g=geo.get(eid)
         if not g:continue
         put(f,feature(eid,num,g),eid);n+=1
     print('선 끝 이음',joined_n[0],'지나는 선이라 안 이음',passed_n[0],'멀어서 안 이음',len(AUDIT['edge_end_far']),'갈고리 다듬음',len(AUDIT['hook_trimmed']),'OSM 점이라 안 이음',len(AUDIT['join_osm_skipped']))
+    return n
+with open(gj,'w',encoding='utf-8') as f:
+    # 차례를 바꾸지 않는다. 앞 단계가 그린 점(DRAWN·ALT)에 뒤의 선 끝을 잇는다
+    HIDG,GPT,GOSM,osm_points=station_points(f)
+    osm_points+=marker_points(f)
+    SH,SC_O,shut_of=hub_layers(f)
+    osm_walks=walk_layer(f,SH,SC_O,HIDG,GPT,GOSM)
+    n=edge_layer(f)
 # rail.pmtiles에 OSM이 하나라도 섞이면 여기서 멈춘다 (ODbL, DESIGN §2.11)
 if LEAK:raise SystemExit(f'rail.geojsonl에 OSM 칸·좌표가 {len(LEAK)}개 들어갔습니다(ODbL): {LEAK[:10]}')
 print('환승역 통합 노드',len(SH),'승강장 노드',len(shut_of))
@@ -665,61 +687,59 @@ for x in GLYPHS:shutil.copy(os.path.join(BASE,'glyphs',x),os.path.join(BUILD,x))
 # 팩에는 앱이 읽는 표와 열만 넣는다(9회차 A08, 10회차 A06·A08). 도구와 시험은 build/master.sqlite를 그대로 본다 (DESIGN §14.1, ARCHITECTURE §4.3)
 # 허용 목록과 복사하는 열은 스키마 선언(tools/schema.py의 pack=True 표, 「-」 표시가 없는 열)에서 온다. 여기에 손 목록을 두지 않는다.
 # 앱이 새 표·열을 읽기 시작하면 선언을 고치고 생성 파일(pack_contract.g.dart)을 다시 쓴다. 팩 안의 pack_contract 표가 그 팩에 든 표·열이다
-PACK_TABLES=tuple(t_.name for t_ in schema.tables('master',pack=True))
-PACK=os.path.join(BUILD,'pack-master.sqlite')
-if os.path.exists(PACK):os.remove(PACK)
-tmp=PACK+'.tmp';shutil.copy(os.path.join(BUILD,'master.sqlite'),tmp)
-db=sqlite3.connect(tmp)
-_all=[r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")]
-_miss=sorted(set(PACK_TABLES)-set(_all))
-if _miss:raise SystemExit(f'팩 허용 목록의 표가 DB에 없습니다: {_miss}')
-for t in sorted(set(_all)-set(PACK_TABLES)):db.execute(f'drop table "{t}"')
-# 기간 km는 지금 km(노선 시대 km가 있으면 그 값)와 다른 행이 하나라도 있는 칸의 행을 모두 앱에 넣는다. 다른 행만 남기면 값이 돌아온 뒤에 끝난 노선의
-# 「종료 직전 km」(Network._ownedBefore)가 그 앞 값이 된다. 앱은 탑승일 거리에 쓰고, 행이 없는 칸은 지금 값이다 (사용자 결정 2026-12-01)
-db.execute('''delete from edge_km_period where edge_id not in (select p.edge_id from edge_km_period p left join edge_km_era r on r.edge_id=p.edge_id and r.line_id=p.line_id
+def build_pack(PACK):
+    """앱에 넣는 master 사본 PACK을 만든다"""
+    PACK_TABLES=tuple(t_.name for t_ in schema.tables('master',pack=True))
+    if os.path.exists(PACK):os.remove(PACK)
+    tmp=PACK+'.tmp';shutil.copy(os.path.join(BUILD,'master.sqlite'),tmp)
+    db=sqlite3.connect(tmp)
+    _all=[r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")]
+    _miss=sorted(set(PACK_TABLES)-set(_all))
+    if _miss:raise SystemExit(f'팩 허용 목록의 표가 DB에 없습니다: {_miss}')
+    for t in sorted(set(_all)-set(PACK_TABLES)):db.execute(f'drop table "{t}"')
+    # 기간 km는 지금 km(노선 시대 km가 있으면 그 값)와 다른 행이 하나라도 있는 칸의 행을 모두 앱에 넣는다. 다른 행만 남기면 값이 돌아온 뒤에 끝난 노선의
+    # 「종료 직전 km」(Network._ownedBefore)가 그 앞 값이 된다. 앱은 탑승일 거리에 쓰고, 행이 없는 칸은 지금 값이다 (사용자 결정 2026-12-01)
+    db.execute('''delete from edge_km_period where edge_id not in (select p.edge_id from edge_km_period p left join edge_km_era r on r.edge_id=p.edge_id and r.line_id=p.line_id
  left join edge_km k on k.edge_id=p.edge_id where p.m is not coalesce(r.m,k.m))''')
-# 여객 영업 이력이 없는 화물선(rule_class hidden)은 DB에만 둔다(사용자 결정 2026-11-09). 앱 판에서는 그 노선·계통·칸·전용 노드를 뺀다.
-# 분모 단위·정차·이음이 없어도 칸 수명(edge_life)이 남으면 변경 소식·위치 미확인 표식에 나오기 때문이다 (9회차 F)
-_tabs={r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")}
-_cols=lambda t_:{c_[1] for c_ in db.execute(f'pragma table_info({t_})')}
-HL=[r_[0] for r_ in db.execute("select id from line where rule_class='hidden'")]
-if HL:
-    db.execute('create temp table _hl(id primary key)');db.executemany('insert into _hl values (?)',[(x,) for x in HL])
-    db.execute('create temp table _hr as select id from route where line_id in (select id from _hl)')
-    db.execute('create temp table _he as select id from edge where id in (select edge_id from edge_attr where line_id in (select id from _hl)) and id not in (select edge_id from edge_attr where line_id not in (select id from _hl))')
-    db.execute('create temp table _hn as select id from node where id in (select from_node from edge where id in (select id from _he) union select to_node from edge where id in (select id from _he)) '
-               'and id not in (select from_node from edge where id not in (select id from _he) union select to_node from edge where id not in (select id from _he)) '
-               'and id not in (select node_id from route_stop where route_id not in (select id from _hr))')
-    for t_ in sorted(_tabs):
-        c_=_cols(t_)
-        for col_,tmp_ in (('line_id','_hl'),('route_id','_hr'),('edge_id','_he'),('node_id','_hn'),('anchor_node','_hn')):
-            if col_ in c_:db.execute(f'delete from {t_} where {col_} in (select id from {tmp_})')
-        if t_ in ('line','route','edge','node'):db.execute(f"delete from {t_} where id in (select id from {dict(line='_hl',route='_hr',edge='_he',node='_hn')[t_]})")
-    db.execute('delete from station_group where id not in (select group_id from node where group_id is not null)')
-db.commit();db.close()
-# 줄인 사본에서 선언대로 새 파일을 만든다: 팩에 넣는 열만, 행은 원래 차례(rowid)대로. 색인·뷰도 선언에서 온다
-tmp2=PACK+'.tmp2'
-if os.path.exists(tmp2):os.remove(tmp2)
-db=sqlite3.connect(tmp2);db.execute('attach ? as src',(tmp,))
-for t_ in schema.tables('master',pack=True):
-    c_=','.join(x_.name for x_ in t_.pack_cols())
-    db.execute(t_.ddl(pack=True));db.execute(f'insert into {t_.name} ({c_}) select {c_} from src.{t_.name} order by rowid')
-    for d_ in t_.index_ddl():db.execute(d_)
-for v_,(_,q_) in schema.VIEWS['master'].items():db.execute(f'create view {v_} as {q_}')
-db.commit();db.execute('detach src')
-# 팩의 표·열·색인·뷰가 선언과 같고, 팩 계약 표가 그 선언과 같은지 본다
-_bad=schema.check_db(db,'master',pack=True)
-if sorted(db.execute('select table_name,column_name,type,required from pack_contract'))!=schema.contract_rows('master'):_bad.append(('pack_contract가 선언과 다름',))
-if dict(db.execute('select key,value from pack_meta')).get('schema_version')!=str(schema.PACK_SCHEMA):_bad.append(('pack_meta의 스키마 판이 선언과 다름',))
-if _bad:raise SystemExit(f'팩이 스키마 선언(tools/schema.py)과 다릅니다: {_bad}')
-db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp);os.remove(tmp2)
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
-files={x:dict(sha256=sha(os.path.join(BUILD,x)),size=os.path.getsize(os.path.join(BUILD,x))) for x in ('names.sqlite','rail.pmtiles','rail-osm.pmtiles','base.pmtiles',*GLYPHS) if os.path.exists(os.path.join(BUILD,x))}
-files['master.sqlite']=dict(sha256=sha(PACK),size=os.path.getsize(PACK))
+    # 여객 영업 이력이 없는 화물선(rule_class hidden)은 DB에만 둔다(사용자 결정 2026-11-09). 앱 판에서는 그 노선·계통·칸·전용 노드를 뺀다.
+    # 분모 단위·정차·이음이 없어도 칸 수명(edge_life)이 남으면 변경 소식·위치 미확인 표식에 나오기 때문이다 (9회차 F)
+    _tabs={r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")}
+    _cols=lambda t_:{c_[1] for c_ in db.execute(f'pragma table_info({t_})')}
+    HL=[r_[0] for r_ in db.execute("select id from line where rule_class='hidden'")]
+    if HL:
+        db.execute('create temp table _hl(id primary key)');db.executemany('insert into _hl values (?)',[(x,) for x in HL])
+        db.execute('create temp table _hr as select id from route where line_id in (select id from _hl)')
+        db.execute('create temp table _he as select id from edge where id in (select edge_id from edge_attr where line_id in (select id from _hl)) and id not in (select edge_id from edge_attr where line_id not in (select id from _hl))')
+        db.execute('create temp table _hn as select id from node where id in (select from_node from edge where id in (select id from _he) union select to_node from edge where id in (select id from _he)) '
+                   'and id not in (select from_node from edge where id not in (select id from _he) union select to_node from edge where id not in (select id from _he)) '
+                   'and id not in (select node_id from route_stop where route_id not in (select id from _hr))')
+        for t_ in sorted(_tabs):
+            c_=_cols(t_)
+            for col_,tmp_ in (('line_id','_hl'),('route_id','_hr'),('edge_id','_he'),('node_id','_hn'),('anchor_node','_hn')):
+                if col_ in c_:db.execute(f'delete from {t_} where {col_} in (select id from {tmp_})')
+            if t_ in ('line','route','edge','node'):db.execute(f"delete from {t_} where id in (select id from {dict(line='_hl',route='_hr',edge='_he',node='_hn')[t_]})")
+        db.execute('delete from station_group where id not in (select group_id from node where group_id is not null)')
+    db.commit();db.close()
+    # 줄인 사본에서 선언대로 새 파일을 만든다: 팩에 넣는 열만, 행은 원래 차례(rowid)대로. 색인·뷰도 선언에서 온다
+    tmp2=PACK+'.tmp2'
+    if os.path.exists(tmp2):os.remove(tmp2)
+    db=sqlite3.connect(tmp2);db.execute('attach ? as src',(tmp,))
+    for t_ in schema.tables('master',pack=True):
+        c_=','.join(x_.name for x_ in t_.pack_cols())
+        db.execute(t_.ddl(pack=True));db.execute(f'insert into {t_.name} ({c_}) select {c_} from src.{t_.name} order by rowid')
+        for d_ in t_.index_ddl():db.execute(d_)
+    for v_,(_,q_) in schema.VIEWS['master'].items():db.execute(f'create view {v_} as {q_}')
+    db.commit();db.execute('detach src')
+    # 팩의 표·열·색인·뷰가 선언과 같고, 팩 계약 표가 그 선언과 같은지 본다
+    _bad=schema.check_db(db,'master',pack=True)
+    if sorted(db.execute('select table_name,column_name,type,required from pack_contract'))!=schema.contract_rows('master'):_bad.append(('pack_contract가 선언과 다름',))
+    if dict(db.execute('select key,value from pack_meta')).get('schema_version')!=str(schema.PACK_SCHEMA):_bad.append(('pack_meta의 스키마 판이 선언과 다름',))
+    if _bad:raise SystemExit(f'팩이 스키마 선언(tools/schema.py)과 다릅니다: {_bad}')
+    db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp);os.remove(tmp2)
+PACK=os.path.join(BUILD,'pack-master.sqlite')
+build_pack(PACK)
+files={x:dict(sha256=file_sha256(os.path.join(BUILD,x)),size=os.path.getsize(os.path.join(BUILD,x))) for x in ('names.sqlite','rail.pmtiles','rail-osm.pmtiles','base.pmtiles',*GLYPHS) if os.path.exists(os.path.join(BUILD,x))}
+files['master.sqlite']=dict(sha256=file_sha256(PACK),size=os.path.getsize(PACK))
 man=dict(edition=EDITION,schema_version=schema.PACK_SCHEMA,min_app_build=schema.MIN_APP_BUILD,files=files)
 json.dump(man,open(os.path.join(BUILD,'manifest.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 매니페스트가 새로 쓰였으니 옛 서명은 맞지 않는다. 판을 낼 때 tools/sign_manifest.py로 다시 서명한다

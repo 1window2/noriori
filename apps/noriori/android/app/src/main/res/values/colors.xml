@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 바탕색과 같다 (lib/app/theme/tokens.dart의 surface) -->
+    <color name="launch_background">#FFFBF8F1</color>
+    <!-- 막대 단추를 어둡게 바꿀 수 없는 8.0 이하에서는 검은 막대로 둔다 -->
+    <color name="launch_navigation">#FF000000</color>
+</resources>

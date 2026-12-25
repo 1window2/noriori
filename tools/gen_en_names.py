@@ -70,7 +70,7 @@ def split_words(ja,kana):
     return ' '.join(p for p in parts if p)
 
 # 영어 이름(표시)에만 쓰는 낱말. 이름 끝에서만 뜻으로 옮기는 회사 꼬리(電車·電気)와 어디서나 옮기는 낱말이다.
-# ID는 예전 규칙(split_words, 낱말 하나)으로 만들어 이미 낸 ID가 바뀌지 않는다 (12회차 M K103 2026-11-19: 札幌温泉電気軌道 → Sapporonsen였음)
+# 열람 전용 노선의 자리 ID(gen_extra)는 예전 규칙(split_words, 낱말 하나)으로 만들어 이미 낸 ID가 바뀌지 않는다 (12회차 M K103 2026-11-19: 札幌温泉電気軌道 → Sapporonsen였음)
 # 표의 낱말보다 먼저 뗄 긴 낱말(米子電車軌道: 軌道가 먼저면 Yonago Electric Railway Tramway)
 # 軽便鉄道·鋼索鉄道는 한 낱말로 옮긴다(王子軽便鉄道 → Ojikeiben Railway, 中国稲荷山鋼索鉄道 → Chugokuinariyamakosaku Railway였음, 5회차 2026-11-24)
 EN_FIRST=(('電車軌道','でんしゃきどう','Electric Tramway'),('軽便鉄道','けいべんてつどう','Light Railway'),('鋼索鉄道','こうさくてつどう','Cable Railway'))
@@ -111,7 +111,7 @@ def split_words_en(ja,kana):
     return ' '.join(out)
 
 def line_name(ja,kana,en=False,op=None):
-    """en이면 표시용 영어 이름(낱말 여럿), 아니면 ID용(예전 규칙). op는 사업자 ID(READINGS 「사업자|이름」 열쇠)"""
+    """en이면 표시용 영어 이름(낱말 여럿), 아니면 열람 전용 ID용(예전 규칙). op는 사업자 ID(READINGS 「사업자|이름」 열쇠)"""
     split=split_words_en if en else split_words
     if op and op+'|'+ja in READINGS:return READINGS[op+'|'+ja]
     if ja in READINGS:return READINGS[ja]

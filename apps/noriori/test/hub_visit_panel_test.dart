@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/hub_visit_controller.dart';
@@ -15,6 +16,8 @@ import 'package:noriori/features/record/ui/map_sheets.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_text.dart';
 
 // 환승역 「이 역에 가 봤음」 토글 (노선 고르기 카드·노선 시트 아래).
 
@@ -122,7 +125,7 @@ void main() {
 
   group('JR·JR 외 환승역', () {
     for (final locale in AppLocale.values) {
-      for (final scale in const [1.0, 1.3, 2.0]) {
+      for (final scale in const [1.0, maxTextScale]) {
         testWidgets('${locale.languageCode} × $scale: 토글이 카드를 넓히지 않고 넘치지 않는다', (tester) async {
           final overrides = [hubVisitProvider(_hub).overrideWithValue(_state(toned: const {RailTone.jr, RailTone.other}))];
           await _pump(tester, _picker(), locale: locale, scale: scale, overrides: overrides);
@@ -175,7 +178,7 @@ void main() {
       // 잠긴 갈래를 누르면 기록에서 고치라는 안내가 뜬다
       await tester.tap(find.text('JR'));
       await tester.pump();
-      expect(find.text(AppLocale.ko.buildSync().lineDetail.visitByRide), findsOneWidget);
+      expect(findShown(AppLocale.ko.buildSync().lineDetail.visitByRide), findsOneWidget);
       semantics.dispose();
     });
 
@@ -209,7 +212,7 @@ void main() {
     expect(find.byType(Divider), findsOneWidget);
   });
 
-  testWidgets('토글은 시트를 연 채 곧 바뀌고 되돌리기를 띄우지 않는다. 잠긴 갈래는 안내를 띄운다', (tester) async {
+  testWidgets('토글은 시트를 연 채 곧 바뀌고 끌 때만 되돌리기를 띄운다. 잠긴 갈래는 안내를 띄운다', (tester) async {
     final dir = Directory.systemTemp.createTempSync('hub-toggle');
     final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
     final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
@@ -221,6 +224,7 @@ void main() {
       nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
       scoreTableProvider(const BasisCurrent()).overrideWithValue(const AsyncValue.loading()),
       recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+      visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
       recordCommandsProvider.overrideWithValue(commands),
       deviceIdProvider.overrideWith((ref) async => 'd'),
       stationNameProvider.overrideWithValue((node) async => '역 $node'),
@@ -260,17 +264,17 @@ void main() {
     await settle();
     expect(find.byType(LineSheet), findsOneWidget, reason: '시트를 닫지 않는다');
     expect(find.byIcon(Icons.check), findsOneWidget, reason: 'JR 토글이 곧 켜진다');
-    expect(find.byType(SnackBar), findsNothing, reason: '되돌리기를 띄우지 않는다');
-    expect(find.text(t.visitAdded), findsNothing);
+    expect(find.byType(SnackBar), findsNothing, reason: '켤 때는 되돌리기를 띄우지 않는다');
+    expect(findShown(t.visitAdded), findsNothing);
     final saved = (await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!;
     expect([for (final v in saved) (v.node, v.tone)], [('x1', RailTone.jr)]);
 
-    // 다시 누르면 그 자리에서 되돌아간다
+    // 다시 누르면 그 자리에서 꺼지고 되돌리기가 뜬다
     await tester.tap(find.text('JR'));
     await settle();
     expect(find.byType(LineSheet), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(findShown(t.visitRemoved), findsOneWidget);
     expect((await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!, isEmpty);
 
     // 승하차로 잠긴 갈래는 시트를 닫고 안내를 띄운다
@@ -280,7 +284,7 @@ void main() {
     await tester.tap(find.text('JR 외'));
     await tester.pumpAndSettle();
     expect(find.byType(LineSheet), findsNothing);
-    expect(find.text(t.visitByRide), findsOneWidget);
+    expect(findShown(t.visitByRide), findsOneWidget);
 
     await tester.pumpAndSettle(const Duration(seconds: 6));
     // DB 스트림을 붙든 화면을 먼저 내린다

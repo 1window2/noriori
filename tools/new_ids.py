@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # 새로 들어온 항목의 공개 ID를 영어 이름으로 매겨 data/ids/id_map.json(추적 파일)에 더한다 (ARCHITECTURE §4.2)
-# 순서: NORIORI_NEW_IDS=1 bash tools/all.sh (표에 없는 내부 키는 임시 ID로 냄) -> python3 -I tools/new_ids.py -> bash tools/all.sh
+# 시드를 통째로 다시 만들 때만 쓴다. 동결 뒤의 새 항목은 data/source에 ID와 함께 적고 check_ids.py --lock으로 잠근다
+# 순서: NORIORI_SEED_FORCE=1 NORIORI_NEW_IDS=1 bash tools/all.sh (표에 없는 내부 키는 임시 ID로 냄) -> python3 -I tools/new_ids.py -> bash tools/all.sh
 # 표의 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)라 읽기를 고쳐도 공개 ID는 그대로다 (10회차 결정 3-1)
 # 규칙: 접두사 뒤에 영어 이름. 겹치면 회사 약칭, 그다음 노선 이름을 붙인다. 그래도 겹치면 멈추고 손으로 정한다. 숫자·해시·_b 꼬리는 쓰지 않는다
 import sys,os,re,json,collections,unicodedata
@@ -20,15 +21,16 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+','_',s).strip('_')
 EN={};JA={}
 for r in load('names'):
-    if r.get('line_id') or r.get('valid_from'):continue
+    if r.get('line') or r.get('valid_from'):continue
     if r['lang']=='en':EN.setdefault((r['entity_type'],r['id']),r['text'])
     if r['lang']=='ja':JA.setdefault((r['entity_type'],r['id']),r['text'])
 def short(s):
     for _ in range(2):s=re.sub(r'_(company|corporation|electric_railway|electric_railroad|railway|railroad|electric_tramway|tramway|kotsu|transportation|bus|smelting_and_refining|kaihatsu|denki_tetsudo)$','',s)
     return s
-taken={v for m_ in M.values() if isinstance(m_,dict) for v in m_.values()}|set(M['retired'])
+# 이미 쓴 ID: 공개 ID 표와 ID 잠금(동결 뒤 손으로 더한 실체와 은퇴한 ID는 잠금에만 있다)
+with open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8') as f:LK=json.load(f)
+taken={v for m_ in M.values() if isinstance(m_,dict) for v in m_.values()}|set(M['retired'])|{i for v in LK['ids'].values() for i in v}|set(LK['retired'])
 lines={l['id']:l for l in load('lines')}
-ops={o['id']:o for o in load('operators')}
 routes={r['id']:r for r in load('routes')}
 # 노드가 지나는 노선
 nl=collections.defaultdict(set)

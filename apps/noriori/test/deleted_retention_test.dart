@@ -13,8 +13,10 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 삭제한 기록의 보존 규칙이 화면과 가져오기에서 지켜지는지 본다
-// (docs/research/audit9-tombstone-retention-design.md).
+// (ARCHITECTURE §3.1).
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
 const _day = 24 * 60 * 60 * 1000;
@@ -71,7 +73,7 @@ void main() {
                 theme: appTheme(Brightness.light),
                 locale: Locale(locale.languageCode),
                 builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+                  data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
                   child: child!,
                 ),
                 home: const DeletedScreen(),
@@ -81,17 +83,17 @@ void main() {
       const ride = Ride(rideId: RideId('r'), legs: [_leg], datasetVersion: 'e', createdAt: 1, updatedAt: 2, deletedAt: 3, deviceId: 'd');
       await tester.pumpWidget(screen(const [ride]));
       await tester.pumpAndSettle();
-      expect(find.text(t.keep(days: restoreDays)), findsOneWidget);
+      expect(findShown(t.keep(days: restoreDays)), findsOneWidget);
       expect(t.keep(days: restoreDays), contains('30'));
-      expect(find.text('시험선'), findsOneWidget);
+      expect(findShown('시험선'), findsOneWidget);
       expect(find.text(t.restore), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 빈 목록에도 기간을 알린다. 기간이 지나 사라진 기록을 찾는 사람이 본다
       await tester.pumpWidget(screen(const []));
       await tester.pumpAndSettle();
-      expect(find.text(t.empty), findsOneWidget);
-      expect(find.text(t.keep(days: restoreDays)), findsOneWidget);
+      expect(findShown(t.empty), findsOneWidget);
+      expect(findShown(t.keep(days: restoreDays)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -103,7 +105,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(dir),
       assets: _FileAssets(),
-      appBuild: 8,
+      appBuild: 13,
       connect: openDirect,
       interpreter: (db) async {
         loaded = Network(await NetworkReader(db).read());
@@ -164,7 +166,7 @@ void main() {
           {for (final ride in await session.records.allRides()) ride.rideId.value: ride.deletedAt != null},
           idOf: uuidV5,
         );
-    Future<void> confirm(ImportPlan plan, {required bool restoreDeleted}) async {
+    Future<ImportDone> confirm(ImportPlan plan, {required bool restoreDeleted}) async {
       final container = ProviderContainer(
         overrides: [
           sessionProvider.overrideWithValue(session),
@@ -177,9 +179,12 @@ void main() {
       );
       addTearDown(container.dispose);
       final sub = container.listen(importControllerProvider, (_, _) {});
-      await container.read(importControllerProvider.notifier).confirm(restoreDeleted: restoreDeleted);
-      expect(container.read(importControllerProvider), isA<ImportDone>());
+      final importing = container.read(importControllerProvider.notifier)..setGroup(ImportGroup.deleted, restoreDeleted);
+      await importing.confirm();
+      final done = container.read(importControllerProvider);
+      expect(done, isA<ImportDone>());
       sub.close();
+      return done as ImportDone;
     }
 
     await confirm(await plan(), restoreDeleted: false);
@@ -227,5 +232,20 @@ void main() {
     expect(kept.note, '내가 고친 메모', reason: '기간 안의 기록은 삭제 표시만 푼다');
     final cache = await session.db.select(session.db.rideCacheTable).get();
     expect({for (final row in cache) row.rideId}, {long.rideId.value, recent.rideId.value});
+
+    // 기준일보다 이른 날짜의 행은 파일에서 다시 만들어도 「날짜 모름으로 넣은 행」 건수에 든다
+    final undated = parseNoritsubushiCsv(csv.replaceAll('2015', '1940'));
+    Future<ImportPlan> undatedPlan() async => planImport(
+          undated,
+          CsvMatcher(network, importNames),
+          {for (final ride in await session.records.allRides()) ride.rideId.value: ride.deletedAt != null},
+          idOf: uuidV5,
+        );
+    final fresh = await confirm(await undatedPlan(), restoreDeleted: false);
+    expect(fresh.undated, 2);
+    final added = fresh.change.after.cast<Ride>();
+    await session.records.apply(Change(before: added, after: [for (final ride in added) ride.withDeletedAt(clock - 40 * _day)]));
+    expect((await session.records.tidy()).emptied, 2);
+    expect((await confirm(await undatedPlan(), restoreDeleted: true)).undated, 2);
   }, skip: _skip);
 }

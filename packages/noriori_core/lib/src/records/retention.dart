@@ -1,6 +1,6 @@
 import 'record.dart';
 
-// 삭제한 기록의 보존 규칙 (ARCHITECTURE §3.4, docs/research/audit9-tombstone-retention-design.md).
+// 삭제한 기록의 보존 규칙 (ARCHITECTURE §3.1·§3.4).
 // 기간 값은 여기 한 곳에만 있다. 화면의 안내, 정리, 병합, 회전이 모두 이 값을 본다.
 
 /// 삭제한 뒤 되살릴 수 있는 날 수. 이 동안은 행을 온전히 둔다.
@@ -13,7 +13,7 @@ const restoreDays = 30;
 const tombstoneDays = 365;
 
 /// 병합 전 스냅샷, 닫은 격리 사본, 변경 내역을 두는 날 수. 셋이 한 값이다
-/// (docs/research/audit9-2-app-retention-design.md §5).
+/// (ARCHITECTURE §3.1).
 const keepDays = 180;
 
 const _dayMillis = 24 * 60 * 60 * 1000;

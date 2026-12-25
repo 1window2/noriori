@@ -527,7 +527,7 @@ void main() {
       expect(RouteResolver(network).record('loop', 'x', 'y').status, ResolveStatus.ok, reason: '저장 전 미리 보기는 짧은 쪽이다');
     });
 
-    test('leg 경계는 지나간 역이고 갈아탄 역만 내린 역이다', () {
+    test('leg 경계는 지나간 역이고 환승한 역만 내린 역이다', () {
       RideLeg leg(int seq, String from, String to) => RideLeg(
             seq: seq,
             lineId: const LineId('m'),

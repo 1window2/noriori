@@ -1,0 +1,47 @@
+Choose the route you took on a trip over several lines, see lines and services in their own colours, and switch to a new Terrain map.
+
+NEW
+
+Routes
+• Enter the start and end of a trip and choose from up to 5 routes
+• The first route is picked by riding time, transfers and walking
+• The route map shows where the routes split and join; tap a branch to combine them
+• Add up to 3 via stations if the route you took is missing
+• Mark at each change of line whether you transferred or stayed on a through service
+
+Rail Services
+• 417 past and present services, up from 88, such as the Ueno-Tokyo Line
+• Lines and services appear in their own colours and line symbols where known
+• Choose the service you took on each section
+
+Terrain Map
+• Mountains, forests and rivers on top of the Standard map, in light and dark
+• Standard and Terrain now show place names
+• The Plain map stays the default, and the railway network works offline on every map
+
+Grouped Journeys
+• Rides logged in one go are shown as one row in the ride list
+• Expand the row to see each ride, or edit and delete them together
+
+IMPROVED
+
+Transfers
+• Transfer stations now follow official operator guidance instead of matching names
+• Same-named stations that are not transfer stations, such as Nakatsu (Hankyu and Osaka Metro), are no longer linked
+• Walks between stations are included, and walks that need a commuter pass or a certain ticket are marked as walk transfers
+
+Upcoming Rides
+• Drawn as a faded solid line, easier to see at any zoom
+
+Ride Date
+• The default date changes at 4:00 JST, so a ride after midnight is dated to the day the train left
+
+Backup and Restore
+• The map style is now part of the backup, and restored settings apply at once
+• Back up now always tells the result, and failed backups and exports are reported
+• The restore list shows the number of rides in each file
+
+Data Edition 2026-12-25.3
+• Transfers rebuilt pair by pair from official operator guidance
+• More rail services, and new line colours and line symbols
+• Current network: 27,319.7 km

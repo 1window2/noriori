@@ -14,6 +14,14 @@ final rideProvider = FutureProvider.autoDispose.family<Ride?, String>(
   (ref, id) => ref.watch(sessionProvider).records.ride(RideId(id)),
 );
 
+/// 이어 탄 기록 묶음의 살아 있는 하위(묶음 차례: seq, 만든 시각, ID). 기록 수정의 하위 규칙과 전체 수정이 쓴다
+/// (DESIGN §6.1). 기록이 바뀌면 다시 읽는다.
+final journeyMembersProvider = FutureProvider.autoDispose.family<List<Ride>, String>((ref, journeyId) async {
+  ref.watch(lastChangeProvider);
+  final rides = await ref.watch(sessionProvider).records.ridesInJourney(RideId(journeyId));
+  return rides..sort(compareJourneyMembers);
+});
+
 /// 기록 수정 화면의 고치는 중인 구간과 탑승일. 값으로 같아야 한다: 화면이 그릴 때마다 새 기록을 만들어도 같은 열쇠다.
 typedef DraftStopsKey = (String? dateInput, String legsKey);
 
@@ -35,7 +43,8 @@ String draftLegsKey(List<RideLeg> legs) => [
         ].join(_field),
     ].join(_leg);
 
-List<RideLeg> _legsOf(String key) => [
+/// [draftLegsKey]를 구간으로 되돌린 것. 이름은 없다.
+List<RideLeg> draftLegsOf(String key) => [
       if (key.isNotEmpty)
         for (final (seq, raw) in key.split(_leg).indexed)
           switch (raw.split(_field)) {
@@ -56,11 +65,11 @@ List<RideLeg> _legsOf(String key) => [
           },
     ];
 
-/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 갈아탐`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
+/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 환승`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
 final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
   final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);
-  final draft = Ride.draft(legs: _legsOf(legsKey), dateInput: dateInput);
+  final draft = Ride.draft(legs: draftLegsOf(legsKey), dateInput: dateInput);
   final nodes = [
     for (final expansion in RideInterpreter(network).expansions(draft))
       for (final node in expansion.nodes)
@@ -86,16 +95,14 @@ DraftEndsKey draftEndsKey(String? dateInput, RideLeg first, RideLeg last) => (
     );
 
 /// 고치는 중인 기록의 두 끝 역의 지금 언어·그날 이름. 기록 수정의 구간 카드가 쓴다.
-/// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 언어를 바꾸면 카드만 옛 언어로 남았다(v1.0.4 시뮬레이터 시험 2026-12-21).
-/// 이름이 없는 역(판이 ID를 그대로 돌려준 것)은 null이라 저장된 이름표를 쓰게 둔다.
+/// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 그대로 쓰면 언어를 바꾼 뒤 카드만 옛 언어로 남는다.
+/// 이름이 없는 역은 null이라 저장된 이름표를 쓰게 둔다.
 final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, String? to}), DraftEndsKey>((ref, key) async {
   final network = ref.watch(networkProvider);
   final day = network.rideDayOf(key.dateInput);
   final reader = ref.watch(packReaderProvider);
-  Future<String?> name(DraftEnd end) async {
-    final picked = (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
-    return picked == null || picked == end.node ? null : picked;
-  }
+  Future<String?> name(DraftEnd end) async =>
+      (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
 
   final (from, to) = await (name(key.from), name(key.to)).wait;
   return (from: from, to: to);
@@ -133,27 +140,31 @@ final rideNodeNamesProvider = FutureProvider.autoDispose.family<Map<String, Stri
 });
 
 final recordCommandsProvider = Provider<RecordCommands>(
-  (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider)),
+  (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider), network: ref.watch(networkProvider)),
 );
 
 /// 기록을 바꾸는 명령. 모든 변경은 `RecordStore.apply`를 지난다.
 final class RecordCommands {
-  const RecordCommands(this._records, this._now);
+  const RecordCommands(this._records, this._now, {this.network});
 
   final RecordStore _records;
   final int Function() _now;
 
-  /// 되돌릴 수 있도록 저장된 변경을 돌려준다.
+  /// 한 번에 기록 이웃 짝을 찾을 때 역 묶음을 읽는다. 없으면 짝을 맞추지 않는다.
+  final Network? network;
+
+  /// 되돌릴 수 있도록 저장된 변경을 돌려준다. 묻는 사이 이미 지워졌으면 null이다(다시 지우면 삭제함의 기간이 새로 시작한다).
   Future<Change?> delete(RideId id) async {
     final ride = await _records.ride(id);
-    if (ride == null) return null;
+    if (ride == null || ride.isDeleted) return null;
     return _records.apply(Change(before: [ride], after: [ride.withDeletedAt(_now())]));
   }
 
   /// 여러 기록을 한 변경으로 지운다. 되돌리기 한 번으로 모두 돌아온다 (DESIGN §8.2).
   Future<Change?> deleteAll(Iterable<RideId> ids) async {
     final rides = [
-      for (final id in ids) ?await _records.ride(id),
+      for (final id in ids)
+        if (await _records.ride(id) case final ride? when !ride.isDeleted) ride,
     ];
     if (rides.isEmpty) return null;
     final at = _now();
@@ -203,17 +214,16 @@ final class RecordCommands {
       editVisits(remove: remove, add: add, deviceId: await deviceId, id: newUuid(_now()));
 
   /// 방문 여러 건을 지우고 하나를 남기는 편집을 한 변경으로 저장한다. 환승역 토글이 쓴다.
-  /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면 null이다.
+  /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면(이미 지워진 방문뿐이면) null이다.
   Future<Change?> editVisits({
     required Iterable<VisitId> remove,
     ({String node, String label, RailTone? tone})? add,
     required String deviceId,
     required String id,
   }) async {
-    final gone = [
-      for (final visitId in remove) ?await _records.visit(visitId),
-    ];
-    if (gone.isEmpty && add == null) return null;
+    final gone = await _liveVisits(remove);
+    // 지울 방문이 있었는데 이미 다 지워졌으면 앞의 누름이 끝낸 일이다. 남길 방문만 또 만들지 않는다
+    if (gone.isEmpty && (add == null || remove.isNotEmpty)) return null;
     final now = _now();
     return _records.apply(
       Change(
@@ -239,15 +249,19 @@ final class RecordCommands {
   /// 역 방문을 지운다.
   Future<Change?> deleteVisit(VisitId id) async {
     final visit = await _records.visit(id);
-    if (visit == null) return null;
+    if (visit == null || visit.isDeleted) return null;
     return _records.apply(Change(before: [visit], after: [visit.withDeletedAt(_now())]));
   }
 
-  /// 한 역의 방문을 모두 지운다.
+  /// 살아 있는 방문만. 이미 지운 것을 또 지우면 그 변경의 되돌리기가 지워진 방문을 되살리지 못한다.
+  Future<List<Visit>> _liveVisits(Iterable<VisitId> ids) async => [
+        for (final id in ids)
+          if (await _records.visit(id) case final visit? when !visit.isDeleted) visit,
+      ];
+
+  /// 한 역의 방문을 모두 지운다. 이미 다 지워졌으면 null이다.
   Future<Change?> deleteVisits(Iterable<VisitId> ids) async {
-    final visits = [
-      for (final id in ids) ?await _records.visit(id),
-    ];
+    final visits = await _liveVisits(ids);
     if (visits.isEmpty) return null;
     final at = _now();
     return _records.apply(Change(before: visits, after: [for (final visit in visits) visit.withDeletedAt(at)]));
@@ -261,13 +275,48 @@ final class RecordCommands {
   }
 
   /// 고친 기록을 저장한다. 재해석은 저장과 같은 함수다.
-  Future<Change> save(Ride before, Ride after) =>
-      _records.apply(Change(before: [before], after: [after]));
+  ///
+  /// 한 번에 기록 묶음의 기록이고 끝의 승하차를 바꿨으면, 그 끝에서 맞닿은 이웃 기록이 정확히 하나일 때 이웃의 반대쪽
+  /// 승하차도 같은 값으로 바꿔 한 변경으로 저장한다(되돌리기 한 번에 함께 돌아온다). 이웃이 없거나 둘 이상(나누기 조각)이면
+  /// 이 기록만 저장한다 (DESIGN §6.1).
+  Future<Change> save(Ride before, Ride after) async {
+    final journey = after.journeyId;
+    final network = this.network;
+    final toChanged = after.toAlighted != before.toAlighted;
+    final fromChanged = after.fromAlighted != before.fromAlighted;
+    if (journey == null || network == null || (!toChanged && !fromChanged)) {
+      return _records.apply(Change(before: [before], after: [after]));
+    }
+    final siblings = await _records.ridesInJourney(journey);
+    // 같은 이웃이 두 끝에 모두 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 끝 변경을 모아 하나로 만든다
+    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: stationGroupOf(network), now: _now());
+    return _records.apply(Change(
+      before: [before, for (final (old, _) in pairs) old],
+      after: [after, for (final (_, changed) in pairs) changed],
+    ));
+  }
+
+  /// [ride]를 나눌 때 만든 시각을 비켜야 할 기록. `splitRide`의 `kin`에 준다.
+  Future<List<Ride>> cutKin(Ride ride) => _records.cutKin(ride);
 
   /// 기록 나누기. 원래 기록과 조각을 한 변경으로 쓴다. 되돌리기 한 번이면 나누기 전 기록 하나로 돌아온다 (DESIGN §8.2).
-  Future<Change> split(Ride before, List<Ride> pieces) =>
-      _records.apply(Change(before: [before], after: pieces));
+  /// 조각 사이에 만든 시각이 모자라 옮긴 이웃 조각도 같은 변경이다.
+  Future<Change> split(CutDone cut) => _records.apply(Change(
+        before: [cut.before, for (final row in cut.moved) row.before],
+        after: [...cut.after, for (final row in cut.moved) row.after],
+      ));
 
   /// 되돌리기는 새 변경이다. 그 사이 나간 백업을 이긴다.
   Future<void> undo(Change change) => _records.apply(change.undo(now: _now()));
+
+  /// 방문 끄기를 되돌린다. 끈 뒤 같은 스위치를 다시 켜서 생긴 방문([again])은 같은 변경에서 지운다. 돌아온 방문과 겹치지 않게.
+  Future<void> undoVisits(Change change, {Iterable<VisitId> again = const []}) async {
+    final extra = await _liveVisits(again);
+    final now = _now();
+    final back = change.undo(now: now);
+    await _records.apply(Change(
+      before: [...back.before, ...extra],
+      after: [...back.after, for (final visit in extra) visit.withDeletedAt(now)],
+    ));
+  }
 }

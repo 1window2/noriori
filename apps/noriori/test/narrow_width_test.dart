@@ -47,7 +47,7 @@ void main() {
         tester,
         const Align(alignment: Alignment.topRight, child: SwitchbackMark(color: Colors.black, message: '방향을 바꿔 이어 갑니다', spoken: '방향 바꿈')),
         width: width,
-        scale: 1.4,
+        scale: maxTextScale,
       );
       await tester.tap(find.byType(SwitchbackMark));
       await tester.pump();

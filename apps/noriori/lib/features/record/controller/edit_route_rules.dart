@@ -78,3 +78,47 @@ EditRouteSeed editSeedOf(Network network, List<RideLeg> legs, String? dateInput,
     editingRideId: ride,
   );
 }
+
+/// 저장된 구간을 [date]에 같은 선로를 달린 계통으로 맞춘다 (DESIGN §2.8 J: 날짜 수정은 `line_id`·`route_id`를 탑승일의 멤버십으로).
+///
+/// 이관된 구간(江差線 → 道南いさりび鉄道)의 계통은 정차가 이관 날부터라, 그대로 두면 이관 전 날짜에서 「서지 않는 역」이 되어
+/// 내려서 환승한 역까지 통과로 굳는다. 그날 두 끝에 서는 계통이면 그대로 두고, 칸이 모두 같은 계통이 없어도 그대로 둔다
+/// (탈 수 없는 날은 부르는 쪽이 따로 막는다). 날짜를 모르거나 이관 날에 걸친 범위면 저장된 노선을 지킨다.
+List<RideLeg> legsOnDate(Network network, List<RideLeg> legs, String? date) {
+  final day = network.rideDate(date == null ? null : DateSpan.parse(date));
+  if (day == null) return legs;
+  return [for (final leg in legs) _legOn(network, leg, day)];
+}
+
+RideLeg _legOn(Network network, RideLeg leg, DateSpan day) {
+  final from = leg.fromNode.value;
+  final to = leg.toNode.value;
+  final own = network.routes[leg.routeId.value];
+  bool stops(String route) => network.stopsOn(route, from, day) && network.stopsOn(route, to, day);
+  if (own == null || stops(own.id)) return leg;
+  final resolver = RouteResolver(network);
+  Expansion on(String route) => resolver.record(route, from, to, date: day, direction: leg.direction);
+  final edges = on(own.id).edges;
+  if (edges.isEmpty) return leg;
+  final found = [
+    for (final route in network.routesOfEdge(edges.first))
+      if (stops(route) && network.lineOnDate(route, day) == network.routes[route]!.lineId)
+        if (on(route) case final x when !x.demoted && x.edges.length == edges.length && x.edges.toSet().containsAll(edges)) route,
+  ];
+  if (found.isEmpty) return leg;
+  // 같은 노선의 다른 계통이 먼저, 다음은 본선이다
+  int rank(String route) => (network.routes[route]!.lineId == own.lineId ? 0 : 2) + (network.routes[route]!.role == 'main' ? 0 : 1);
+  final route = found.reduce((a, b) => rank(b) < rank(a) ? b : a);
+  return RideLeg(
+    seq: leg.seq,
+    lineId: LineId(network.routes[route]!.lineId),
+    routeId: RouteId(route),
+    fromNode: leg.fromNode,
+    toNode: leg.toNode,
+    direction: leg.direction,
+    lineLabel: leg.lineLabel,
+    fromLabel: leg.fromLabel,
+    toLabel: leg.toLabel,
+    shownServiceId: leg.shownServiceId,
+  );
+}

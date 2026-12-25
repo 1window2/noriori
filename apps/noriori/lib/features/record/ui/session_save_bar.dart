@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
@@ -13,7 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'complete_card.dart';
-import 'session_date.dart' show showUnridable;
+import 'session_date.dart' show saveLabel, showUnridable;
 import 'session_lines.dart' show explainOneWay, handDate;
 import '../../../app/widgets/notice_snack.dart';
 
@@ -132,7 +133,8 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     switch (outcome) {
       case SaveDone(:final change, :final ticket):
         final commands = ref.read(recordCommandsProvider);
-        await showSavedRide(context, messenger, ticket, change, commands);
+        // 저장하면 이 화면이 닫힌다. 화면의 알림 자리 대신 내비게이터 위의 자리에 알린다
+        await showSavedRide(context, ScaffoldMessenger.of(Navigator.of(context).context), ticket, change, commands);
         if (!mounted) return;
         if (widget.returnBack) {
           router.pop();
@@ -251,34 +253,35 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
               if (state.isLap) LapCounter(laps: state.laps, onChanged: controller.setLaps),
               SummaryActions(
                 actionSpacing: 4,
+                minSummary: summaryRoom(context, picked: to != null),
                 summary: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         NoWidowText(title, style: text.labelLarge),
-                        if (from != null && to == null) NoWidowText(t.pickTo, style: text.bodySmall),
+                        if (from != null && to == null) NoticeText(t.pickTo, style: text.bodySmall),
                         if (state.split.isNotEmpty)
                           NoWidowText(
                             [
                               for (final part in state.split)
-                                '${ref.watch(nameBookOnProvider(state.day)).lines[part.lineId] ?? part.lineId} ${kmLabel(part.meters)} km',
+                                '${nameIn(ref.watch(nameBookOnProvider(state.day)).lines, part.lineId)} ${kmLabel(part.meters)} km',
                             ].join(' · '),
                             style: text.bodySmall,
                           ),
                         if (detail != null) NoWidowText(detail, style: text.bodySmall),
-                        if (to != null) NoWidowText(t.repick, style: text.bodySmall),
-                        if (unsure) NoWidowText(t.maybeHint, style: text.bodySmall),
+                        if (to != null) NoticeText(t.repick, style: text.bodySmall),
+                        if (unsure) NoticeText(t.maybeHint, style: text.bodySmall),
                       ],
                     ),
                 actions: [
                   // 출발·도착 맞바꾸기. 새 기록과 기록 수정에서 같다. 받지 않으면(한 방향 운행·정차) 단추 옆에 말풍선으로 까닭을 알린다
                   if (state.canSwap)
                     Builder(
-                      builder: (context) => IconButton(
+                      builder: (button) => IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: t.swapEndpoints,
                         icon: const Icon(Icons.swap_horiz),
-                        onPressed: writing ? null : () => explainOneWay(context, ref, controller.swap()),
+                        onPressed: writing ? null : () => explainOneWay(button, ref, controller.swap(), over: context),
                       ),
                     ),
                   if (from != null)
@@ -293,9 +296,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                     child: Text(
                       widget.onCommit != null
                           ? context.t.editRide.apply
-                          : planned
-                              ? context.t.planned.save
-                              : t.save,
+                          : saveLabel(context, state.dateInput, ref.watch(todayProvider)),
                     ),
                   ),
                 ],
@@ -307,6 +308,10 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     );
   }
 }
+
+/// 저장 줄의 요약에 남겨 둘 폭. 두 역을 고르면 요약이 길어(구간·역 수·오르는 완주율·안내) 단추를 다음 줄로 내려 넓게 쓴다.
+/// 단추 셋 옆의 좁은 칸에서는 보통 폭의 전화에서도 글이 5~6줄로 접혔다
+double summaryRoom(BuildContext context, {required bool picked}) => MediaQuery.textScalerOf(context).scale(picked ? 200 : 60);
 
 /// 한 바퀴 기록의 바퀴 수. 하나 아래로는 줄지 않고 한도([maxLaps]) 위로는 늘지 않는다.
 class LapCounter extends StatelessWidget {
@@ -348,7 +353,7 @@ String relocationSpan(List<RelocationOption> options, RelocationOption option) {
 String relocationLabel(BuildContext context, List<RelocationOption> options, RelocationOption option) {
   final t = context.t.session;
   final km = kmLabel(option.meters);
-  if (options.length != 2) return t.relocationOption(date: option.asOf, km: km);
+  if (options.length != 2) return t.relocationOption(date: handDate(option.asOf), km: km);
   final isOld = option.asOf.compareTo(options.first.asOf == option.asOf ? options.last.asOf : options.first.asOf) < 0;
   return isOld ? t.relocationOld(km: km) : t.relocationNew(km: km);
 }

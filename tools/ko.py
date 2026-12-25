@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # 일본어 읽기를 한글 표기로 옮기는 규칙. 나무위키 표기와 맞춘 지명·외래어 표를 함께 쓴다
 import re,os,json
+from lib import kata2hira
 Y={'きゃ':'캬','きゅ':'큐','きょ':'쿄','しゃ':'샤','しゅ':'슈','しょ':'쇼','ちゃ':'차','ちゅ':'츄','ちょ':'초','にゃ':'냐','にゅ':'뉴','にょ':'뇨','ひゃ':'햐','ひゅ':'휴','ひょ':'효','みゃ':'먀','みゅ':'뮤','みょ':'묘','りゃ':'랴','りゅ':'류','りょ':'료','ぎゃ':'갸','ぎゅ':'규','ぎょ':'교','じゃ':'자','じゅ':'주','じょ':'조','ぢゃ':'자','ぢゅ':'주','ぢょ':'조','びゃ':'뱌','びゅ':'뷰','びょ':'뵤','ぴゃ':'퍄','ぴゅ':'퓨','ぴょ':'표','うぇ':'웨','うぃ':'위','うぉ':'워','ふぁ':'파','ふぃ':'피','ふぇ':'페','ふぉ':'포','てぃ':'티','でぃ':'디','しぇ':'셰','じぇ':'제','ちぇ':'체'}
 T=dict(zip('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ',
  '아이우에오카키쿠케코사시스세소타치츠테토나니누네노하히후헤호마미무메모야유요라리루레로와오가기구게고자지즈제조다지즈데도바비부베보파피푸페포'))
@@ -13,8 +14,6 @@ def vowel_of(ch):
 def jong(sy,code):
     n=ord(sy)-0xAC00
     return sy if n<0 or n>11171 or n%28 else chr(ord(sy)+code)
-def hira(k):
-    return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in k)
 # 'う'로 시작하는 고유어 형태소. 이름에 그 한자가 있으면 앞 음절의 장음이 아니다
 UMORPH=(('うら','浦'),('うみ','海'),('うし','牛'),('うち','内'),('うえ','上'),('うわ','上'),('うた','歌'),('うね','畝'),('うさ','鵜'),('うさ','宇'),('うじ','宇'),('うと','宇'),('うつ','宇'),('うわ','宇'),('う','由宇'),('うお','魚'),('うさ','兎'),('うち','有知'),('うら','裏'))
 # 이름의 가타카나는 소리가 아니라 원어로 옮긴다. 외래어 표 하나: {가타카나: (한국어, 영어)}. 한 언어만 정한 낱말은 다른 칸이 None이고,
@@ -67,7 +66,7 @@ def _en_drops(k,name):
     import en_rules
     return en_rules.contract_drops(k,name)
 def conv(k,name=''):
-    k=hira(k)
+    k=kata2hira(k)
     k=re.sub(r'[（(].*?[)）]','',k)
     k=re.sub(r'[^ぁ-ゖ]','',k)
     # 노선 이름(line)은 읽기에서 꼬리(せん·ほんせん…)를 떼고 들어온다. 표기에도 같은 꼬리를 떼야 장음 판정이 읽기와 한자를 바르게 맞춘다
@@ -137,13 +136,13 @@ def province(nm,k):
     나머지가 꼬리 한자 하나뿐이거나(伊勢町·信濃橋·三河島), 꼬리 한자 뒤에 또 꼬리 한자·丁目·駅이 오면(尾張屋橋·三河台町·土佐堀四丁目·美濃町駅前)
     국명 접두가 아니라 한 지명이다. 나머지가 지명으로 시작하면(陸中野田·越後堀之内·丹後山田) 접두로 뗀다 (9회차 N04: 전에는 나머지 한 글자·꼬리 한자도 떼어 지명을 쪼갰다)"""
     # 국명으로 시작하지만 그 자체가 한 지명인 이름은 떼지 않는다 (武蔵野競技場前 → Musashino-Kyogijo-mae. 9-2회차 사용자 결정 2-10, 2026-12-04)
-    if any(nm.startswith(j_) and hira(k).startswith(h_) for j_,h_ in _PV_WHOLE):return None
+    if any(nm.startswith(j_) and kata2hira(k).startswith(h_) for j_,h_ in _PV_WHOLE):return None
     for j,h,e in PROVINCE:
-        if nm.startswith(j) and hira(k).startswith(h) and len(nm)-len(j)>=1 and len(k)-len(h)>=2 and nm[len(j)] not in 'ノの之ケヶ':
+        if nm.startswith(j) and kata2hira(k).startswith(h) and len(nm)-len(j)>=1 and len(k)-len(h)>=2 and nm[len(j)] not in 'ノの之ケヶ':
             r=nm[len(j):]
             if len(r)==1 and r in _PV_TAIL:return None
             if len(r)>=2 and r[0] in '町橋堀島台屋' and (r[1] in _PV_TAIL or r[1]=='駅' or re.match(r'[一二三四五六七八九十]+丁目',r[1:])):return None
-            return j,h,e,r,hira(k)[len(h):]
+            return j,h,e,r,kata2hira(k)[len(h):]
     return None
 # 읽기만으로 정할 수 없는 지명 형태소
 MORPH=(('桟橋','さんばし','잔교'),('直方','のおがた','노가타'),('真岡','もおか','모오카'),('穴生','あのお','아노'),('穴太','あのお','아노'),('青海','おうみ','오미'),('椎名','しいな','시나'),('椎柴','しいしば','시시바'))
@@ -193,7 +192,7 @@ def station(k,name='',sino=False):
         np_,kp_=nm.split('・'),raw.split('・')
         if not any(re.fullmatch(r'[ァ-ヶー]+',x.strip()) for x in np_):
             return '·'.join(station(b,a) for a,b in zip(np_,kp_))
-    k=hira(raw)
+    k=kata2hira(raw)
     for j,h,r in MORPH:
         if j in nm and h in k:
             a,b=k.split(h,1);c=nm.split(j,1)
@@ -225,7 +224,7 @@ def station(k,name='',sino=False):
         prefix='JR ';k=k[len('じぇいあーる'):];nm=nm[2:]
     parts=[];rest=k
     for tok in sorted(re.findall('[ァ-ヺー]{2,}',nm),key=nm.find):
-        h=hira(tok)
+        h=kata2hira(tok)
         if tok in LOAN and h in rest:
             a,rest=rest.split(h,1)
             if a:parts.append(conv(a,nm))

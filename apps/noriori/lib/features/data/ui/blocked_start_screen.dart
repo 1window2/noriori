@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../app/widgets/notice_snack.dart';
 
@@ -20,8 +21,7 @@ enum RescueShown {
 
 /// 앱 본체로 들어갈 수 없을 때의 화면. 어떤 경우에도 기록을 지우는 길을 두지 않는다.
 ///
-/// 예외 원문은 번역되지 않은 개발 문구라 본문에 두지 않는다. 짧은 분류 코드와 함께 「자세히」 안에 접어 둔다
-/// (9회차 점검 B06).
+/// 예외 원문은 번역되지 않은 개발 문구라 본문에 두지 않는다. 짧은 분류 코드와 함께 「자세히」 안에 접어 둔다.
 class BlockedStartScreen extends StatelessWidget {
   const BlockedStartScreen.update({super.key, this.onRescue})
       : _kind = _Blocked.update,
@@ -74,13 +74,13 @@ class BlockedStartScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              Text(title, style: text.headlineSmall),
-              Text(body, style: text.bodyLarge),
+              NoticeText(title, style: text.headlineSmall),
+              NoticeText(body, style: text.bodyLarge),
               // 같은 길을 다시 가는 재시도라 되풀이될 수 있다. 다음에 할 일을 적는다
-              if (_kind == _Blocked.retry) Text(start.retryHint, style: text.bodyMedium),
+              if (_kind == _Blocked.retry) NoticeText(start.retryHint, style: text.bodyMedium),
               if (action != null && onAction != null)
                 FilledButton(onPressed: onAction, child: Text(action)),
-              if (onRescue case final rescue?) _RescueButton(rescue: rescue),
+              if (onRescue case final rescue?) _RescueButton(rescue: rescue, original: _kind == _Blocked.noSpace),
               if (reason != null || code != null) _Details(code: code, reason: reason),
             ],
           ),
@@ -92,9 +92,12 @@ class BlockedStartScreen extends StatelessWidget {
 
 /// 「기록 파일 내보내기」와 한 줄 설명. 도는 동안 단추를 끄고 돌림 표시를 둔다. 결과는 아래 알림으로 알린다.
 class _RescueButton extends StatefulWidget {
-  const _RescueButton({required this.rescue});
+  const _RescueButton({required this.rescue, required this.original});
 
   final Future<RescueShown> Function() rescue;
+
+  /// 공간이 모자라 백업 파일을 만들지 못하고 원본(본체와 덧파일)을 그대로 넘긴다. 설명과 결과 글이 다르다
+  final bool original;
 
   @override
   State<_RescueButton> createState() => _RescueButtonState();
@@ -111,7 +114,7 @@ class _RescueButtonState extends State<_RescueButton> {
     try {
       message = switch (await widget.rescue()) {
         RescueShown.exported => start.rescued,
-        RescueShown.raw => start.rescuedRaw,
+        RescueShown.raw => widget.original ? start.rescuedOriginal : start.rescuedRaw,
         RescueShown.none => start.rescueNone,
       };
     } on Object {
@@ -137,7 +140,7 @@ class _RescueButtonState extends State<_RescueButton> {
               : const Icon(Icons.ios_share),
           label: Text(start.rescue),
         ),
-        Text(start.rescueHint, style: text.bodySmall),
+        NoticeText(widget.original ? start.rescueOriginalHint : start.rescueHint, style: text.bodySmall),
       ],
     );
   }

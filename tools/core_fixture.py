@@ -11,12 +11,8 @@ R=random.Random(20261102)
 _hid={l for (l,) in A.db.execute("select id from line where rule_class='hidden'")}
 rids=sorted(r for r in A.routes if A.routes[r]['line_id'] not in _hid)
 def rec(rid,a,b,date):
-    d=appsim.normalize_date(date)
-    r=A.expand_any(rid,a,b,d)
-    demoted=date is not None and d is None
-    if r['status']=='invalid' and d is not None and r.get('reason') in('no-path-on-date','not-closed-on-date'):
-        r=A.expand_any(rid,a,b,None);demoted=True
-    return r,demoted
+    r=A.record(rid,a,b,date)
+    return r,r['demoted']
 # 거리는 구간마다 그 노선의 그날 km다(앱 Network._meters와 같음, 10회차 사용자 결정 6에서 기간 km를 대조에 넣음).
 # 기간 km 행(edge_km_period)이 그날을 덮으면 그 값: 노선마다 다른 값이면 그 노선의 것(그 노선이 그 구간을 모두 내놓은 뒤면 끝난 행 가운데 가장 뒤 기간의 값),
 # 노선을 가리지 않는 행은 그다음. 없으면 3섹 전환 전 노선의 국철 시대 km(edge_km_era), 그것도 없으면 지금 km (DESIGN §2.8 E)

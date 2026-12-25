@@ -85,13 +85,12 @@ if lost or unknown:
 moved=0
 for f in fs:
     t=open(f,encoding='utf-8').read()
-    for e,(e1,e2) in split.items():
-        if e not in t:continue
+    for e in split:
         # 목록 안에서만 둘로 바꾼다. 다른 자리(km·선형 값의 키 등)면 사람이 고친다
         for m in re.finditer('"%s"'%e,t):
             if t[:m.start()].rstrip()[-1:] not in '[,' or t[m.end():].lstrip()[:1] not in ',]':raise SystemExit(f'쪼개진 edge {e}가 목록 밖에 있습니다: {f}')
-        t=t.replace('"%s"'%e,'"%s", "%s"'%(e1,e2))
-    u=PAT.sub(lambda m:M.get(m.group(0),m.group(0)),t)
+    # 한 번에 바꾼다. 둘로 나눈 새 번호가 다른 칸의 옛 번호와 같을 수 있어, 두 번에 나눠 바꾸면 새 번호가 또 옮겨진다
+    u=PAT.sub(lambda m:'%s", "%s'%split[m[0]] if m[0] in split else M.get(m[0],m[0]),t)
     if u!=t:open(f,'w',encoding='utf-8').write(u);moved+=1
 # 쪼개져 둘이 된 칸은 새 두 칸의 키를 적는다
 out_={M[e]:k for e,k in keys.items() if e in M}

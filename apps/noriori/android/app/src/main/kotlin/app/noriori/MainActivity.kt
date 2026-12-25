@@ -16,6 +16,10 @@ class MainActivity : FlutterActivity() {
         storage = StorageChannel(flutterEngine.dartExecutor.binaryMessenger)
     }
 
+    /** 첫 화면(지도 탭)에서 뒤로 가면 활동을 끝내지 않고 뒤로 물린다. 다시 열면 보던 탭과 지도 자리가 그대로다.
+     *  뿌리 활동이 아니면 false라 Flutter가 원래대로 끝낸다 */
+    override fun popSystemNavigator(): Boolean = moveTaskToBack(false)
+
     @Deprecated("Flutter의 활동 결과 경로를 그대로 쓴다")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

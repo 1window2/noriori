@@ -1,17 +1,19 @@
 # 지운 보정 행 색인
 
-보정 행이 끝없이 쌓이지 않게 회차마다 읽는 곳이 없는 행, 빌드가 이미 내는 값과 같은 행, 규칙으로 낼 수 있는 사례 행, 사실과 맞지 않는 행을 지웠다. 묶음마다 규칙 한 줄과 건수만 적는다. 지운 행의 원문(값과 근거 글)은 「지운 커밋」의 부모 커밋에 있는 `data/overrides/<파일>`에 그대로 있다(예: `git show 2047c0a8:data/overrides/suspended.json`). 묶음마다 전체 빌드로 전 표를 대조했고, 아래 「DB」 칸이 그 결과다.
+보정 행이 끝없이 쌓이지 않게 회차마다 읽는 곳이 없는 행, 빌드가 이미 내는 값과 같은 행, 규칙으로 낼 수 있는 사례 행, 사실과 맞지 않는 행을 지웠다. 묶음마다 규칙 한 줄과 건수만 적는다. 지운 행의 원문(값과 근거 글)은 「지운 커밋」의 부모 커밋에 있는 `data/overrides/<파일>`에 그대로 있다(예: `git show 2047c0a8:data/overrides/suspended.json`). 커밋으로 열 수 없는 판은 아래 표에 원문이 있는 곳을 적는다. 묶음마다 전체 빌드로 전 표를 대조했고, 아래 「DB」 칸이 그 결과다.
 
 2026-12-08 저장소 정리(사용자 결정 2026-12-07)로 묶음별 기록 문서(audit9·audit10 removed-override-rows, audit10-w5-removed-operator-rows)와 원문 JSON 3개를 이 색인 하나로 줄였다. 그 원문은 10회차 머지 ff5c649f의 `docs/research/`에 있다.
 
 ## 지운 커밋과 원문 위치
 
-| 회차 | 지운 커밋 | 원문이 있는 커밋 | 그대로 둔 원문 파일 |
+| 회차 | 지운 커밋 | 원문이 있는 곳 | 원문 파일 |
 |---|---|---|---|
-| 8회차 규칙 전수 점검 | 2047c0a8 | 0026ef9b | [audit8-removed-override-rows-2026-12-02.json](audit8-removed-override-rows-2026-12-02.json)(근거 칸이 가리킴) |
-| 9회차 | a1825e96 | 2047c0a8 | [audit9-folded-override-rows-2026-12-04.json](audit9-folded-override-rows-2026-12-04.json)(규칙으로 접은 행), [kana-evidence-archive.json](kana-evidence-archive.json), [regression-cases-archive.json](regression-cases-archive.json) |
+| 8회차 규칙 전수 점검 | 2047c0a8 | 0026ef9b | `git show v1.0.4:docs/research/audit8-removed-override-rows-2026-12-02.json` |
+| 9회차 | a1825e96 | 2047c0a8 | `git show v1.0.4:docs/research/audit9-folded-override-rows-2026-12-04.json`(규칙으로 접은 행), [kana-evidence-archive.json](kana-evidence-archive.json), [regression-cases-archive.json](regression-cases-archive.json) |
 | 9-2회차 | d5c90f01 | a1825e96 | — |
 | 10회차 | ff5c649f | d5c90f01 | [kana-evidence-archive.json](kana-evidence-archive.json)(옮긴 근거 행 195) |
+| 읽기 근거 보정 2026-12-23 | `v1.1.0` 머지 | 태그 `v1.0.4` | — |
+| 판 2026-12-25.1 | `v1.1.0` 머지 | 연구 원자료(지운 행 111개와 지우기 앞의 원문 파일) | [transfer-pairs-out.csv](transfer-pairs-out.csv)(옮긴 환승 판정 88쌍) |
 
 ## 묶음
 
@@ -29,7 +31,7 @@
 | 9회차 규칙 정리 | `events_fix.json` 사슬 | 14 | 한 사건을 두 행이 고치던 것을 앞 행에 합침 | 0 |
 | 9회차 규칙 정리 | `lines_ja.json` 9·`lines_en.json` 7 | 16 | 표 값이 원래 이름과 같은 행 | 같은 글자 official 별칭 −16 |
 | 9회차 규칙 정리 | `old_names_kana.json` | 8 | 그 노드에 그 옛 이름 행이 없어 한 번도 찾지 않은 읽기 | 0 |
-| 9회차 규칙으로 접음 | `events_fix.json`·`kana_fix.json`·`lines_ja/en.json`·`suspended.json` | 1,878 → 463 등 | 개업 사업자 규칙, 불통 기간 표, 계통 읽기 = 끝 노드 읽기, (가족, 종류)별 머리. 설계 [audit9-override-rules-design.md](audit9-override-rules-design.md) D1~D4 | 계통 읽기 90개 생김 |
+| 9회차 규칙으로 접음 | `events_fix.json`·`kana_fix.json`·`lines_ja/en.json`·`suspended.json` | 1,878 → 463 등 | 개업 사업자 규칙, 불통 기간 표, 계통 읽기 = 끝 노드 읽기, (가족, 종류)별 머리. 규칙은 [data/README.md](../../data/README.md) 「사례 행 대신 규칙이 내는 값」 | 계통 읽기 90개 생김 |
 | 9-2회차 결정 3-3 | `kana_fix.json` 4·`line_fix.json` 1 | 5 | 어느 칸·노선 이력에도 안 쓰이는 사업자는 내지 않음 | 사업자 4 빠짐 |
 | 9-2회차 결정 2-2 | `edge_dates.json` | 1 | 東田本線 駅前–駅前大通 시작일을 개업 사건 날짜 고침으로 옮김 | 사업자 3칸 바뀜 |
 | 9-2회차 결정 2-1 | `kana_fix.json` `route:` | 28 | 계통 읽기는 양 끝 역 읽기(규칙이 낼 수 있는 이름에 다른 값이면 컴파일 오류 `kana_fix_rule_conflict`) | 0 |
@@ -43,6 +45,12 @@
 | 10회차 W6-B | `stop_dates.json` | 14 | 원본이 같은 날을 내거나 죽은 행(곁 근거 글도 함께) | 0 |
 | 10회차 W6-B | `renames_n05.json` | 429 | 같은 (노드, 옛 이름)의 손 개칭이 이기던 N05 행 | 0 |
 | 10회차 F2 | `n05_fix.json` 4·`renames_n05.json`(넓은 범위 12노드와 地鉄ビル前·下関駅前)·`old_names_kana.json` 1·`kana_est.json` 1 | — | 사실과 맞지 않는 옛 이름·개칭(長府駅前, 長田四丁目, 下関駅前 등)과 넓은 범위 N05 개칭 행(손 행이 범위를 좁힘), 쓰이지 않던 이름 열쇠 추정 읽기(天神下) | 이름 행 바뀜 |
+| 읽기 근거 보정 2026-12-23 | `kana_est.json` | 4 | 한자로 추정했고 근거를 찾지 못한 읽기(柳ヶ坪·富士保前·二十二線·二十七線). 근거가 없으면 일본어 표기 그대로 둠 | 4곳 읽기·한국어·영어 이름 바뀜 |
+| 판 2026-12-25.1 | `hub_not.json` | 88(옮김) | 막는 환승 후보가 없는 행. 판정은 `transfer-pairs-out.csv`에 남김. 후보가 되기만 하고 막지 않은 행도 쓰이지 않는 행으로 세게 검사를 고침 | 0 |
+| 판 2026-12-25.1 | 개업 사건 `hand_op`(`data/source/events`) | 11 | 사업자 규칙이 낼 값과 같은 손 칸(컴파일 오류 `hand_op_same`) | 0 |
+| 판 2026-12-25.1 | `en_jawiki.json` | 5 | 규칙 이름과 같거나 공식 표기에 밀려 이름을 바꾸지 않는 위키 표기 행(감사 I100b) | 0 |
+| 판 2026-12-25.1 | `archive_fix.json` 읽기 열쇠 | 4 | 읽기를 바꾸지 않는 열쇠(刈谷新, 宮地嶽 2, 諏訪. 감사 I094) | 0 |
+| 판 2026-12-25.1 | `hand_tables.json` `JUNCTION_NOT` | 3 | 한 방향 판정이 반대 방향도 막게 되어 겹친 거울 행 | 0 |
 
 ## 지우지 않은 것
 

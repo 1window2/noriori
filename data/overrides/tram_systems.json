@@ -1,5 +1,5 @@
 {
- "설명": "노면전차 운행 계통표에서 계통이 노선 경계를 넘어가는 곳 (3회차 kanto_1-007·tohoku_1-007, 판 2026-11-15.1). 행 {at, x, y, x_toward, y_toward, system, why, src}: 계통이 노선 x에서 at을 지나 노선 y로 넘어감. y_toward는 그 계통이 y에서 향하는 역(y 쪽 다음 방면), x_toward는 반대로 x에서 향하는 역. compile이 x↔y 선로 연결(분기·끝 이어짐)의 근거로 쓰고(손 확인 행처럼) 방면을 그 역 쪽으로 고른다. audit_ext K47이 모든 행에 선로 연결이 있는지 본다. 東京都電車 행은 위키 運転系統表를 파싱해 만들었다(tools/dev/tram_systems_parse.py 결과를 손으로 확인).",
+ "설명": "노면전차 운행 계통표에서 계통이 노선 경계를 넘어가는 곳 (3회차 kanto_1-007·tohoku_1-007, 판 2026-11-15.1). 행 {at, x, y, x_toward, y_toward, system, why, src}: 계통이 노선 x에서 at을 지나 노선 y로 넘어감. y_toward는 그 계통이 y에서 향하는 역(y 쪽 다음 방면), x_toward는 반대로 x에서 향하는 역. compile이 x↔y 선로 연결(분기·끝 이어짐)의 근거로 쓰고(손 확인 행처럼) 방면을 그 역 쪽으로 고른다. 그 역에서 갈래가 나뉘면 두 방면 역으로 가는 갈래끼리만 잇는다(행이 말하지 않은 갈래는 환승). 두 방향이 모두 맞는지는 감사 K271이 본다. audit_ext K47이 모든 행에 선로 연결이 있는지 본다. 東京都電車 행은 위키 運転系統表를 파싱해 만들었다(tools/dev/tram_systems_parse.py 결과를 손으로 확인). 선택 칸: y_at(같은 역에서 y 노선이 서는 노드가 at과 다를 때 그 노드), from·to(근거 표가 그 직통을 말하는 기간. 새로 만드는 연결 행의 기간이 된다. 없으면 두 노선이 함께 있던 기간).",
  "rows": [
   {
    "at": "n_mita_toden",
@@ -1450,6 +1450,112 @@
    "system": "4",
    "why": "仙台市電 4系統: 北仙台駅前 - 二日町 - 交通局前 …",
    "src": "https://ja.wikipedia.org/w/index.php?title=%E4%BB%99%E5%8F%B0%E5%B8%82%E9%9B%BB&oldid=111123306 系統"
+  },
+  {
+   "at": "n_sawakamicho",
+   "x": "l_atsuta_line",
+   "y": "l_yagumahigashi_line",
+   "x_toward": "n_sakae_nagoya_tram",
+   "y_toward": "n_takatsuji",
+   "system": "31",
+   "why": "名古屋市電 31系統(1961-12-01 개정표): 栄町 - 上前津 - 金山橋 - 沢上町 - 高辻 - … 笠寺西門前. 1971-04-01 개정표도 金山橋 - 沢上町 - 高辻",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E9%9B%BB&oldid=106345723 系統",
+   "from": "1961-12-01"
+  },
+  {
+   "at": "n_sawakamicho",
+   "x": "l_atsuta_line",
+   "y": "l_yagumahigashi_line",
+   "x_toward": "n_sakae_nagoya_tram",
+   "y_toward": "n_yagumadori",
+   "system": "52",
+   "why": "名古屋市電 52系統(1961-12-01 개정표): 大津橋 - 栄町 - 上前津 - 金山橋 - 沢上町 - 八熊通 - 日比野 … 西稲永",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E9%9B%BB&oldid=106345723 系統",
+   "from": "1961-12-01"
+  },
+  {
+   "at": "n_susukino_sapporo_tram",
+   "x": "l_nishiyonchome_line",
+   "y": "l_yamahana_line",
+   "x_toward": "n_sapporo_ekimae",
+   "y_toward": "n_nakajimakoendori",
+   "system": "2·4·8·12",
+   "why": "札幌市電 2·12系統(1958년경 표: 鉄北線 - 西四丁目線 - 山鼻線), 4·8系統(1958년경·1970-08 표: 西四丁目線 - 山鼻線). 앞 표가 「1958년경」이라 시작을 1957~1959년 범위로 둠",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9C%AD%E5%B9%8C%E5%B8%82%E9%9B%BB&oldid=111804737 過去の運転系統",
+   "y_at": "n_susukino_sapporo_tsc",
+   "from": "[1957-01-01..1959-12-31]"
+  },
+  {
+   "at": "n_choseiemmae_sapporo_transportation_service_promotion",
+   "x": "l_ichijo_line",
+   "y": "l_nishinijitchome_line",
+   "x_toward": null,
+   "y_toward": "n_chuoichibadori",
+   "system": "3",
+   "why": "札幌市電 3系統(1970-08 표): 医大病院前 - 長生園前 - 中央市場通 - 札幌駅前 …. 1958년경 표의 3系統은 西保健所前 기점이라 시작을 두 표 사이 범위로 둠",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9C%AD%E5%B9%8C%E5%B8%82%E9%9B%BB&oldid=111804737 過去の運転系統",
+   "y_at": "n_choseiemmae",
+   "from": "[1957-01-02..1970-08-31]"
+  },
+  {
+   "at": "n_higobashi_namboku",
+   "x": "l_namboku_line",
+   "y": "l_tosaborinangan_line",
+   "x_toward": "n_sakurabashi_osaka_city",
+   "y_toward": "n_kawaguchicho",
+   "system": "22",
+   "why": "大阪市電 22系統(1959년 표): … 大阪駅前 - 桜橋 - 堂島中町 - 肥後橋 - 江戸堀北通二丁目 - … - 川口町 …. 大阪市電 문서의 계통표도 「大阪駅前駅 - 桜橋駅 - 肥後橋駅 - 江戸堀通四丁目駅 - 川口町駅」(oldid 111485449)",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E5%A4%A7%E9%98%AA%E5%B8%82%E9%9B%BB22%E7%B3%BB%E7%B5%B1&oldid=102389535 駅一覧",
+   "y_at": "n_higobashi_osaka_city",
+   "from": "[1959-01-01..1959-12-31]"
+  },
+  {
+   "at": "n_onoecho",
+   "x": "l_hagoromocho_line",
+   "y": "l_hommoku_line",
+   "x_toward": "n_yoshinocho_3_chome",
+   "y_toward": "n_sakuragicho_ekimae",
+   "system": "1·12",
+   "why": "横浜市電 1系統(순환): … 弘明寺 - 尾上町 - 馬車道 - 桜木町駅前 …, 12系統은 반대 방향. 공식 「電車運転系統図」(35.5.作製)에 있어 시작을 井土ヶ谷線 개업~1960-05-31 범위로 둠",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%A8%AA%E6%B5%9C%E5%B8%82%E9%9B%BB&oldid=112077143 系統 ; https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
+   "from": "[1956-04-01..1960-05-31]"
+  },
+  {
+   "at": "n_bandobashi_yokohama_tram",
+   "x": "l_hagoromocho_line",
+   "y": "l_kuboyama_line",
+   "x_toward": "n_onoecho",
+   "y_toward": "n_urafunecho",
+   "system": "13",
+   "why": "横浜市電 13系統 끝 무렵 경로: 1969-06-01 阪東橋–吉野町三丁目 폐지 뒤 阪東橋–浦舟町–睦橋로 돌아감(「系統」 절). 전 노선 폐지까지",
+   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%A8%AA%E6%B5%9C%E5%B8%82%E9%9B%BB&oldid=112077143 系統",
+   "from": "1969-06-01",
+   "to": "1972-04-01"
+  },
+  {
+   "at": "n_nishi_4_chome",
+   "x": "l_ichijo_line",
+   "y": "l_nishiyonchome_line",
+   "y_at": "n_nishi_4_chome_sapporo_city",
+   "x_toward": "n_nishi_15_chome",
+   "y_toward": "n_mitsukoshimae_sapporo_city",
+   "system": "2",
+   "why": "札幌市電 2系統이 中央図書館前을 돌아 다니던 때(1972-03-27 사진)의 경로 一条線 西15丁目–西4丁目–三越前–すすきの",
+   "src": "https://tsushima-keibendo.a.la9.jp/sapporo/sapporo1.html ; https://ja.wikipedia.org/w/index.php?title=札幌市電&oldid=111804737",
+   "from": "1971-12-16",
+   "to": "1973-04-01"
+  },
+  {
+   "at": "n_shichijokawaramachi",
+   "x": "l_kawaramachi_line",
+   "y": "l_shichijo_line",
+   "x_toward": "n_shiokojitakakura",
+   "y_toward": "n_higashiyamashichijo",
+   "system": "6",
+   "why": "京都市電 6系統 1977-10-01 뒤 경로 京都駅前–七条河原町–東山七条–高野–烏丸車庫前",
+   "src": "https://kansyuhou55tt.seesaa.net/article/a37072634.html ; https://ja.wikipedia.org/w/index.php?title=京都市電&oldid=112092887",
+   "from": "1977-10-01",
+   "to": "1978-10-01"
   }
  ]
 }

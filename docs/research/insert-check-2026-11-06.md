@@ -1,6 +1,6 @@
 # 1950–1969 폐역 끼워 넣기 검증 (2026-11-06)
 
-대상: `tools/gen_wiki.py`가 위키 BS 노선도에서 찾아 실제 역으로 끼워 넣은 121역(1950–1969 폐지). 근거는 캐시된 노선 문서(`data/imports/wiki`, 노선별 oldid)의 BS 도표·연표·폐역 절, 필요한 경우 웹 위키백과 역 문서(oldid 명기). 결과 JSON: `docs/research/insert-check-2026-11-06.json`.
+대상: `tools/gen_wiki.py`가 위키 BS 노선도에서 찾아 실제 역으로 끼워 넣은 121역(1950–1969 폐지). 근거는 캐시된 노선 문서(`data/imports/wiki`, 노선별 oldid)의 BS 도표·연표·폐역 절, 필요한 경우 웹 위키백과 역 문서(oldid 명기). 같은 결과의 JSON은 git 기록에 있다.
 
 ## 판정 기준
 

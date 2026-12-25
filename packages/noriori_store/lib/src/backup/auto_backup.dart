@@ -2,6 +2,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../db/user_db.dart';
 import '../records/record_store.dart';
+import 'backup_access.dart';
 import 'backup_folder.dart';
 
 /// 자동 백업 한 번의 결과. 화면은 이 값으로 지도 홈의 안내를 정한다.
@@ -59,9 +60,9 @@ final class AutoBackup {
     final local = contents.stamps;
     int? heldAt;
     for (final other in older) {
-      final text = await _read(other);
+      final text = await folder.readOrNull(other);
       if (!isOurBackup(other, text)) continue;
-      final file = _contentsOf(text);
+      final file = openBackup(text, appUserVersion: appUserVersion).file;
       // 병합 직전 스냅샷은 백업으로 치지 않는다. 회전이 지우지도 세지도 않고, 같은 내용이어도
       // 보통 백업을 따로 쓰며, 병합을 묻지도 않는다 (ARCHITECTURE §3.7)
       if (isPremergeBackup(other)) {
@@ -104,7 +105,7 @@ final class AutoBackup {
       ),
       contents: contents,
     ).encode();
-    final written = await _writeVerified(name, text);
+    final written = await folder.writeVerified(name, text);
     if (!written) {
       return BackupReport(
         written: false,
@@ -131,39 +132,5 @@ final class AutoBackup {
       unreadable: unreadable,
       needsMerge: needsMerge,
     );
-  }
-
-  /// 다시 읽어 같은 내용일 때만 쓴 것으로 친다. 아니면 지운다.
-  Future<bool> _writeVerified(String name, String text) async {
-    try {
-      await folder.write(name, text);
-      if (await folder.read(name) == text) return true;
-      await folder.delete(name);
-      return false;
-    } on Object {
-      return false;
-    }
-  }
-
-  Future<String?> _read(String name) async {
-    try {
-      return await folder.read(name);
-    } on Object {
-      return null;
-    }
-  }
-
-  /// 해석할 수 있으면 그 내용. 앱보다 새 파일도 읽지 못한 파일로 친다.
-  BackupFile? _contentsOf(String? text) {
-    if (text == null) return null;
-    try {
-      final header = BackupFile.decodeHeader(text);
-      if (restorePath(header: header, appVersion: appUserVersion) == RestorePath.refuse) {
-        return null;
-      }
-      return BackupFile.decode(text, upgradeTo: appUserVersion);
-    } on Object {
-      return null;
-    }
   }
 }

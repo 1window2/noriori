@@ -15,6 +15,7 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/ui/fold_view.dart';
 import 'package:noriori/features/record/ui/record_session_screen.dart';
+import 'package:noriori/features/record/ui/session_lines.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -86,7 +87,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 8,
+    appBuild: 13,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
@@ -117,12 +118,12 @@ Future<void> _settle(WidgetTester tester, bool Function() done) async {
 }
 
 /// 처음 화면 위에 기록 화면을 띄우고 [lineId]를 날짜 모름으로 연다
-Future<ProviderContainer> _session(WidgetTester tester, _Rig rig, String lineId) async {
+Future<ProviderContainer> _session(WidgetTester tester, _Rig rig, String lineId, {List<Override> extra = const []}) async {
   tester.view.physicalSize = const Size(400, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   LocaleSettings.setLocaleSync(AppLocale.ko);
-  final container = ProviderContainer(overrides: rig.overrides);
+  final container = ProviderContainer(overrides: [...rig.overrides, ...extra]);
   addTearDown(container.dispose);
   await tester.runAsync(() => container.read(recordSessionProvider.notifier).open(lineId: lineId, dateUnknown: true));
   final router = GoRouter(
@@ -203,6 +204,23 @@ void main() {
 
     setUpAll(() async {
       if (_skip == null) rig = await _open();
+    });
+
+    testWidgets('폐지 구간을 숨겨 다른 계통이 본선이 되면 그 계통의 탄 칸을 칠한다', (tester) async {
+      const running = 'r_chikuhi_line_meinohama_karatsu';
+      final ridden = {for (final hop in rig.network.hops(running)) rig.network.edges[hop.edge]!.n};
+      final container = await _session(tester, rig, 'l_chikuhi_line', extra: [
+        riddenEdgesProvider.overrideWith((ref) => Stream.value(ridden)),
+      ]);
+      await tester.runAsync(() async {
+        await container.read(recordSessionProvider.notifier).setDate('2026-11-11');
+        await container.read(displayOptionsProvider.notifier).update(showClosed: false);
+      });
+      await _settle(tester, () => container.read(recordSessionProvider).mainRoute == running);
+      final tile = tester.widgetList<SessionLineTile>(find.byType(SessionLineTile)).first;
+      final rows = container.read(recordSessionProvider).visible.length;
+      expect(rows, greaterThan(10));
+      expect(tile.trunk.ridden.take(rows - 1), everyElement(isTrue));
     });
 
     /// [sources] 노선들의 [pick] 줄 가운데 넘어간 노선에서 갈림 역이 가장 뒤에 있는 것

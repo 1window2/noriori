@@ -9,6 +9,7 @@ final class RideSummary {
     required this.fromLabel,
     required this.toLabel,
     this.lineId,
+    this.shownLineId,
     this.toLineId,
     this.fromNode,
     this.toNode,
@@ -26,6 +27,10 @@ final class RideSummary {
     this.toAlighted = false,
     this.transferCount = 0,
     this.lineIds = const {},
+    this.journeyId,
+    this.journeySeq,
+    this.fromRole,
+    this.toRole,
   });
 
   final RideId rideId;
@@ -35,6 +40,9 @@ final class RideSummary {
   final String toLabel;
   /// 탄 역이 있는 노선(첫 구간).
   final String? lineId;
+
+  /// 첫 구간의 화면 노선. 그날 구간 한정 소속이면 그 소속 노선이고, 아니면 null이다(이름은 [lineId]로 고름).
+  final String? shownLineId;
 
   /// 내린 역이 있는 노선(끝 구간). 여러 노선에 걸친 기록은 [lineId]와 다르다.
   final String? toLineId;
@@ -67,12 +75,25 @@ final class RideSummary {
   final bool fromAlighted;
   final bool toAlighted;
 
-  /// 여기서 갈아탐으로 찍은 역 수(`ride.transfer_nodes`의 길이).
+  /// 탄 역·내린 역의 해석한 역할(`ride_node`). 캐시가 없거나 저장된 ID가 이 판에서 옮겨졌으면 null이다.
+  /// 구조상 서지 않는 끝(분기점·신호장)은 깃발이 켜져 있어도 통과다 (DESIGN §2.8 해석 규칙).
+  final NodeRole? fromRole;
+  final NodeRole? toRole;
+
+  /// 화면의 끝 점·글. 깃발이 꺼졌거나 해석이 통과로 읽었으면 통과다. 역할을 모르면 깃발이다.
+  bool get fromShownAlighted => fromAlighted && fromRole != NodeRole.passed;
+  bool get toShownAlighted => toAlighted && toRole != NodeRole.passed;
+
+  /// 여기서 환승으로 찍은 역 수(`ride.transfer_nodes`의 길이).
   final int transferCount;
 
   /// 이 기록이 지난 노선. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)과 입력한 구간(`ride_leg`)의 노선이다.
   /// 노선 거르기와 JR·JR 외 분류가 쓴다.
   final Set<String> lineIds;
+
+  /// 여러 노선 한 번에 기록의 묶음과 그 안 차례(`ride.journey_id`·`journey_seq`). 목록이 괄호로 묶는다.
+  final RideId? journeyId;
+  final int? journeySeq;
 
   /// 하루까지 아는 기록. 활동 캘린더는 이것만 찍는다.
   bool get onExactDay {
@@ -92,6 +113,7 @@ final class RideSummary {
         fromLabel: from ?? fromLabel,
         toLabel: to ?? toLabel,
         lineId: lineId,
+        shownLineId: shownLineId,
         toLineId: toLineId,
         fromNode: fromNode,
         toNode: toNode,
@@ -109,6 +131,10 @@ final class RideSummary {
         toAlighted: toAlighted,
         transferCount: transferCount,
         lineIds: lineIds,
+        journeyId: journeyId,
+        journeySeq: journeySeq,
+        fromRole: fromRole,
+        toRole: toRole,
       );
 }
 
@@ -191,6 +217,10 @@ final class VisitSummary {
   /// 계산된 날짜. 기준일보다 이르면 입력값이 있어도 없다 (DESIGN §4.6).
   final String? date;
   final String? note;
+
+  /// 이름만 바꾼 값. 저장된 이름표는 그대로다.
+  VisitSummary named(String label) =>
+      VisitSummary(visitId: visitId, node: node, label: label, dateInput: dateInput, date: date, note: note, tone: tone);
 
   /// 환승역의 한 갈래만 가 본 방문. null이면 역 전체 방문이다.
   final RailTone? tone;

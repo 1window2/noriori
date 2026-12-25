@@ -70,6 +70,15 @@ void main() {
     }
   }, skip: skip);
 
+  test('단독 보기의 주요 역 가중치는 지금 서는 노선만 세고, 고리 계통도 노선이다', () {
+    Map<String, int> weights(String line) =>
+        soloLine(network, lineDiagram(network, line, hits: const {}, today: today), hits: const {}).hubWeights;
+    // 黒松内에서 갈라지던 寿都鉄道는 없어졌다
+    expect(weights('l_hakodate_main_line').containsKey('n_kuromatsunai'), isFalse);
+    // 蔵前는 浅草線과 大江戸線(고리 계통)이다
+    expect(weights('l_asakusa_line')['n_kuramae'], 2);
+  }, skip: skip);
+
   test('옛 선형의 km는 본선의 붙는 역 km에 맞춘다. 본선과 밖으로·너머로 뻗는 지선은 그대로다 (10-2회차 D2)', () {
     final senseki = lineDiagram(network, 'l_senseki_line', hits: const {}, today: today);
     // 仙台(地下)–仙台(旧): 계통 0.0–0.4 → 본선 仙台(旧) 0.9에 붙는다
@@ -91,12 +100,11 @@ void main() {
 
   test('전국: 노선 상세의 역 폐지 해는 기록 화면(선택기 행)과 같다 (10-2회차 D4)', () async {
     final builder = SelectorBuilder(network);
-    final reader = PackReader(db);
     var checked = 0;
     for (final line in {for (final r in network.routes.values) r.lineId}) {
       for (final route in lineDiagram(network, line, hits: const {}, today: today).routes) {
         final rows = {
-          for (final row in builder.build(route.routeId, null, carryoverStops: await reader.carryoverStops(route.routeId))) row.node: row.closeYear,
+          for (final row in builder.build(route.routeId, null, carryoverStops: network.data.carryoverStops[route.routeId] ?? const {})) row.node: row.closeYear,
         };
         for (final stop in route.stops) {
           if (!rows.containsKey(stop.node)) continue;

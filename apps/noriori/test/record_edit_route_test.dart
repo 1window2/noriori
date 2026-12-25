@@ -5,13 +5,18 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/record/controller/journey_controller.dart' show draftLegLabelsProvider;
 import 'package:noriori/features/record/controller/record_list_controller.dart';
+import 'package:noriori/features/record/controller/record_session_types.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_text.dart';
 
 // 기록 수정의 구간 카드: 고칠 수 있는 기록 판정, 잠긴 카드, 그날 탈 수 없는 구간의 빨간 카드, 닫기 확인, 좁은 폭·큰 글자.
 // 판 없이 작은 선로망으로 본다. 역 선택기를 거치는 흐름은 실제 판으로 flows_test가 본다.
@@ -83,14 +88,24 @@ Ride _ride(List<RideLeg> legs, {String id = 'r1', String? date = '2020-05-XX', S
       serviceId: service,
     );
 
-Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1, Future<({String? from, String? to})> Function(DraftEndsKey key)? ends}) {
+Widget _app(
+  Ride ride, {
+  AppLocale locale = AppLocale.ko,
+  double scale = 1,
+  Future<({String? from, String? to})> Function(DraftEndsKey key)? ends,
+  List<Ride>? members,
+  List<({String line, String from, String to})>? labels,
+}) {
   final router = GoRouter(
     initialLocation: '/edit',
     routes: [
       GoRoute(
         path: '/',
         builder: (context, state) => const Scaffold(body: Text('처음')),
-        routes: [GoRoute(path: 'edit', builder: (context, state) => RecordEditScreen(rideId: ride.rideId.value))],
+        routes: [
+          GoRoute(path: 'edit', builder: (context, state) => RecordEditScreen(rideId: ride.rideId.value)),
+          GoRoute(path: 'record/journey/:key', builder: (context, state) => Scaffold(body: Text('전체 ${state.pathParameters['key']}'))),
+        ],
       ),
     ],
   );
@@ -102,6 +117,8 @@ Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1, Futur
       rideProvider(ride.rideId.value).overrideWith((ref) async => ride),
       // 지나는 역 이름은 판에서 읽는다. 판이 없는 시험이라 비운다
       draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+      if (members != null) journeyMembersProvider(members.first.journeyId!.value).overrideWith((ref) async => members),
+      if (labels != null) draftLegLabelsProvider.overrideWith((ref, key) async => labels),
       if (ends != null) draftEndNamesProvider.overrideWith((ref, key) => ends(key)),
     ],
     child: TranslationProvider(
@@ -211,6 +228,7 @@ void main() {
         networkProvider.overrideWithValue(network),
         todayProvider.overrideWithValue('2026-12-19'),
         recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+        visitNamesProvider.overrideWithValue((visits) async => [for (final visit in visits) visit.label]),
       ],
     );
     addTearDown(container.dispose);
@@ -279,7 +297,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('판에 없는 운행 계통 기록과 여러 노선 기록은 카드가 잠기고 까닭을 적는다', (tester) async {
+  testWidgets('판에 없는 운행 계통 기록은 여러 노선 기록과 같이 카드가 잠기고 법적 노선 이름과 까닭을 적는다', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -293,7 +311,10 @@ void main() {
     await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], service: const ServiceId('s'))));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.chevron_right), findsNothing);
-    expect(find.text(t.editRide.serviceLocked), findsOneWidget);
+    expect(find.text(t.editRide.serviceLocked), findsNothing);
+    expect(find.text(t.editRide.multiLineLocked), findsOneWidget);
+    // 판에 없는 계통의 ID는 보이지 않고, 달린 노선을 적는다
+    expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r2')));
     await tester.pumpAndSettle();
@@ -302,6 +323,179 @@ void main() {
     // 여러 노선은 「A → B」로 적는다
     expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('경로를 물을 구간이 여럿이면 구간 번호가 0부터 이어지지 않아도 제 이름으로 묻는다', (tester) async {
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final ride = _ride([_leg(3, 'm', 'z', 'p', 'q', fromLabel: '피', toLabel: '큐'), _leg(7, 'm', 'z', 'q', 'r', fromLabel: '큐', toLabel: '아르')], date: '2020-05-05');
+    // 이름을 읽기 전에는 저장된 이름표, 읽은 뒤에는 같은 차례의 이름이다
+    for (final (labels, wanted) in const [
+      (null, ['노선 m · 피 → 큐', '노선 m · 큐 → 아르']),
+      ([(line: '순환선', from: '새 피', to: '새 큐'), (line: '순환선', from: '새 큐', to: '새 아르')], ['순환선 · 새 피 → 새 큐', '순환선 · 새 큐 → 새 아르']),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(ride, labels: labels));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(AppLocale.ko.buildSync().session.chooseDirection, skipOffstage: false), findsNWidgets(2));
+      for (final name in wanted) {
+        expect(find.text(name, skipOffstage: false), findsOneWidget);
+      }
+    }
+  });
+
+  testWidgets('고른 경로 답은 체크 표시뿐 아니라 선택됨으로도 읽힌다', (tester) async {
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    final t = AppLocale.ko.buildSync();
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app(_ride([_leg(0, 'm', 'z', 'p', 'q')], date: '2020-05-05')));
+    await tester.pumpAndSettle();
+    final unknown = find.widgetWithText(ListTile, t.session.dontKnow);
+    bool selected() => tester.getSemantics(find.bySemanticsLabel(t.session.dontKnow)).getSemanticsData().flagsCollection.isSelected.toBoolOrNull() ?? false;
+    await tester.ensureVisible(unknown);
+    expect(selected(), isFalse);
+    await tester.tap(unknown);
+    await tester.pumpAndSettle();
+    expect(selected(), isTrue);
+    handle.dispose();
+  });
+
+  group('이어 탄 기록의 하위 (DESIGN §6.1)', () {
+    Ride member(int seq, String line, String route, String from, String to, {String? date = '2020-05-01'}) => Ride(
+          rideId: RideId('m$seq'),
+          legs: [_leg(0, line, route, from, to)],
+          datasetVersion: 'x',
+          createdAt: 1,
+          updatedAt: 1,
+          deviceId: 'd',
+          dateInput: date,
+          journeyId: const RideId('m0'),
+          journeySeq: seq,
+        );
+    final members = [member(0, 'l', 'o', 'a', 'c'), member(1, 'l', 'o', 'c', 'e'), member(2, 'k', 'k1', 'e', 'f')];
+    TextField dateOf(WidgetTester tester, Translations t) => tester.widget(find.widgetWithText(TextField, t.editRide.date));
+
+    for (final locale in AppLocale.values) {
+      testWidgets('머리 「i/n」·전체 수정, 날짜 읽기 전용: 좁은 폭·큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
+        tester.view.physicalSize = const Size(320, 1800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        LocaleSettings.setLocaleSync(locale);
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+        final t = locale.buildSync();
+        await tester.pumpWidget(_app(members[1], members: members, locale: locale, scale: maxTextScale));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.editRide.journeyHeader(i: 2, n: 3)), findsOneWidget);
+        expect(find.text(t.editRide.journeyLocked), findsOneWidget);
+        expect(dateOf(tester, t).readOnly, isTrue);
+        expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+        expect(find.text(t.editRide.journeyDate), findsOneWidget);
+      });
+    }
+
+    testWidgets('가운데 하위의 구간 카드는 까닭만 알린다. 첫·끝 하위는 잠긴 글이 없다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[1], members: members));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('노선 엘'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(RecordEditScreen), findsOneWidget, reason: '선택기를 열지 않는다');
+      for (final i in [0, 2]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(_app(members[i], members: members));
+        await tester.pumpAndSettle();
+        expect(find.text(t.editRide.journeyLocked), findsNothing, reason: '$i');
+        expect(find.byIcon(Icons.chevron_right), findsWidgets);
+      }
+    });
+
+    testWidgets('가운데 기록을 지운 자리는 환승이 아니다: 환승의 갈래를 적지 않고 승하차를 잠그지 않는다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[0], members: [members[0], members[2]]));
+      await tester.pumpAndSettle();
+      final words = t.transferKind;
+      for (final word in [words.direct, words.indirect, words.walk]) {
+        expect(find.text(word), findsNothing);
+      }
+      expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, t.editRide.toAlighted)).onChanged, isNotNull);
+    });
+
+    // 선택기의 결과를 흉내 낸다. 선택기 자체는 실제 판으로 flows_test가 본다
+    Future<void> pick(WidgetTester tester, List<RideLeg> legs, {String? date = '2020-05-01'}) async {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+      await tester.tap(find.textContaining('노선 엘'));
+      navigator.pop(DraftReady(legs: legs, fromAlighted: true, toAlighted: true, dateInput: date, meters: 1000, kmEstimated: false));
+      await tester.pumpAndSettle();
+    }
+
+    for (final locale in AppLocale.values) {
+      testWidgets('첫·끝 하위는 바깥 끝만 바뀐다: 안쪽 끝이나 날짜가 바뀐 결과는 까닭을 알리고 받지 않는다 (${locale.languageCode})', (tester) async {
+        LocaleSettings.setLocaleSync(locale);
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+        final t = locale.buildSync().editRide;
+        await tester.pumpWidget(_app(members[0], members: members, locale: locale));
+        await tester.pumpAndSettle();
+        // 첫 하위(a→c): 안쪽 끝은 도착 c다
+        await pick(tester, [_leg(0, 'l', 'o', 'a', 'd')]);
+        expect(findShown(t.journeyInnerEnd), findsOneWidget);
+        expect(find.text(t.reset), findsNothing);
+        ScaffoldMessenger.of(tester.element(find.byType(RecordEditScreen))).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+        // 날짜 칸 아래에도 같은 안내가 늘 있어, 알림이 하나 더 뜬다
+        await pick(tester, [_leg(0, 'l', 'o', 'b', 'c')], date: '2021-05-05');
+        expect(findShown(t.journeyDate), findsNWidgets(2));
+        expect(find.text(t.reset), findsNothing);
+        ScaffoldMessenger.of(tester.element(find.byType(RecordEditScreen))).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+        // 바깥 끝(출발)만 바뀌면 받는다
+        await pick(tester, [_leg(0, 'l', 'o', 'b', 'c')]);
+        expect(findShown(t.journeyInnerEnd), findsNothing);
+        expect(find.text(t.reset), findsOneWidget);
+      });
+    }
+
+    testWidgets('전체 수정은 이 화면과 바꿔 열고(뒤에 낡은 화면이 남지 않음), 고친 값이 있으면 막힌다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[0], members: members));
+      await tester.pumpAndSettle();
+      final open = find.byKey(const ValueKey('edit-journey-open'));
+      final note = find.widgetWithText(TextField, t.editRide.note);
+      await tester.enterText(note, '메모');
+      await tester.pumpAndSettle();
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(RecordEditScreen), findsOneWidget);
+      await tester.enterText(note, '');
+      await tester.pumpAndSettle();
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.text('전체 m0'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('처음'), findsOneWidget);
+    });
+
+    testWidgets('홀로 남은 묶음 기록은 보통 기록이다: 머리가 없고 날짜를 고칠 수 있다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[1], members: [members[1]]));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('edit-journey-open')), findsNothing);
+      expect(dateOf(tester, t).readOnly, isFalse);
+    });
   });
 
   testWidgets('노선을 찾지 못한 기록은 확인 필요로 보이고 누를 수 있다', (tester) async {
@@ -383,11 +577,11 @@ void main() {
       final long = [
         _leg(0, 'l', 'o', 'a', 'e', fromLabel: '아주 긴 이름의 출발역 히가시나카노', toLabel: '아주 긴 이름의 도착역 니시후나바시'),
       ];
-      await tester.pumpWidget(_app(_ride(long), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(_ride(long), locale: locale, scale: maxTextScale));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r3'), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r3'), locale: locale, scale: maxTextScale));
       await tester.pumpAndSettle();
       expect(find.text(locale.buildSync().editRide.multiLineLocked), findsOneWidget);
       expect(tester.takeException(), isNull);

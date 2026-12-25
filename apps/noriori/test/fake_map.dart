@@ -1,0 +1,157 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+// 지도 엔진 없이 지도 화면을 띄우는 준비물. 시험 파일이 아니다.
+
+/// 만들어진 가짜 지도들. 다시 만들면 뒤에 붙는다
+final fakeMaps = <FakeMap>[];
+
+/// 이 시험 동안 지도 엔진을 가짜로 바꾼다
+void useFakeMap() {
+  final original = MapLibrePlatform.createInstance;
+  fakeMaps.clear();
+  MapLibrePlatform.createInstance = () {
+    final map = FakeMap();
+    fakeMaps.add(map);
+    return map;
+  };
+  addTearDown(() {
+    MapLibrePlatform.createInstance = original;
+    fakeMaps.clear();
+  });
+}
+
+/// 부른 것을 적어 두는 지도. 치운 뒤에 부르면 실제 채널처럼 [MissingPluginException]을 던진다
+final class FakeMap extends MapLibrePlatform {
+  /// 지도를 만들 때 받은 값
+  late Map<String, dynamic> created;
+
+  /// 만든 뒤 바뀐 값
+  final updates = <Map<String, dynamic>>[];
+  final filters = <String, Object?>{};
+  final visible = <String, bool>{};
+  final images = <String>[];
+  final moves = <Object?>[];
+  bool gone = false;
+
+  /// 다음 [addImage]가 이것이 끝날 때까지 기다린다
+  Completer<void>? imageGate;
+
+  /// 다음 [setFilter]가 이것이 끝날 때까지 기다린다. 느린 지도 엔진이다
+  Completer<void>? filterGate;
+
+  /// 다음 [animateCamera]가 이것이 끝날 때까지 기다린다. 움직이는 중이다
+  Completer<void>? animateGate;
+
+  /// 다음 [getVisibleRegion]이 이것이 끝날 때까지 기다린다
+  Completer<void>? regionGate;
+
+  /// [queryCameraPosition]이 돌려주는 실제 자리
+  CameraPosition? camera;
+
+  bool _shown = false;
+
+  /// 스타일이 다 올라왔다고 알린다
+  void styleLoaded() => onMapStyleLoadedPlatform(null);
+
+  Future<void> _call() async {
+    if (gone) throw MissingPluginException('지도가 닫혔다');
+  }
+
+  @override
+  Widget buildView(
+    Map<String, dynamic> creationParams,
+    void Function(int) onPlatformViewCreated,
+    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
+  ) {
+    if (!_shown) {
+      _shown = true;
+      created = creationParams;
+      WidgetsBinding.instance.addPostFrameCallback((_) => onPlatformViewCreated(0));
+    }
+    // 실제 지도처럼 손길을 받는다
+    return const ColoredBox(key: ValueKey('fake-map'), color: Color(0x00000000), child: SizedBox.expand());
+  }
+
+  @override
+  Future<void> initPlatform(int id) => _call();
+
+  @override
+  void dispose() {
+    gone = true;
+    super.dispose();
+  }
+
+  @override
+  Future<CameraPosition?> updateMapOptions(Map<String, dynamic> optionsUpdate) async {
+    await _call();
+    updates.add(optionsUpdate);
+    return null;
+  }
+
+  @override
+  Future<bool?> moveCamera(CameraUpdate cameraUpdate) async {
+    await _call();
+    moves.add(cameraUpdate.toJson());
+    return true;
+  }
+
+  @override
+  Future<bool?> animateCamera(CameraUpdate cameraUpdate, {Duration? duration}) async {
+    final moved = moveCamera(cameraUpdate);
+    if (animateGate case final gate?) await gate.future;
+    return moved;
+  }
+
+  @override
+  Future<CameraPosition?> queryCameraPosition() async {
+    await _call();
+    return camera;
+  }
+
+  @override
+  Future<LatLngBounds> getVisibleRegion() async {
+    await _call();
+    if (regionGate case final gate?) await gate.future;
+    return LatLngBounds(southwest: const LatLng(30, 128), northeast: const LatLng(46, 146));
+  }
+
+  @override
+  Future<void> addImage(String name, Uint8List bytes, [bool sdf = false]) async {
+    await _call();
+    if (imageGate case final gate?) await gate.future;
+    await _call();
+    images.add(name);
+  }
+
+  @override
+  Future<void> setFilter(String layerId, dynamic filter) async {
+    await _call();
+    if (filterGate case final gate?) await gate.future;
+    filters[layerId] = filter;
+  }
+
+  @override
+  Future<void> setLayerVisibility(String layerId, bool visible) async {
+    await _call();
+    this.visible[layerId] = visible;
+  }
+
+  @override
+  Future<void> setGeoJsonSource(String sourceId, Map<String, dynamic> geojson) => _call();
+
+  @override
+  Future<List<dynamic>> queryRenderedFeaturesInRect(Rect rect, List<String> layerIds, String? filter) async {
+    await _call();
+    return const [];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => _call();
+}

@@ -1,4 +1,6 @@
 // 기록 입력 선택기의 값과 저장·적용 판정의 결과. record_session_controller.dart가 다시 내보낸다.
+import 'dart:math';
+
 import 'package:noriori_core/noriori_core.dart';
 
 final class StopPick {
@@ -10,25 +12,45 @@ final class StopPick {
 
 /// 고른 경로가 지나는 줄. 순환 계통의 짧은 쪽은 seq 끝을 넘으므로 범위로 셀 수 없다.
 final class PickedPath {
-  const PickedPath({required this.stops, required this.below});
+  const PickedPath({required this.stops, required this.below, this.folds = const {}});
 
   final Set<int> stops;
 
   /// 아래쪽 선이 경로에 드는 줄의 seq.
   final Set<int> below;
 
+  /// 접힌 선형([foldId])마다 그 칸([StitchFold.frame]의 행 사이)이 경로에 드는가.
+  final Map<int, List<bool>> folds;
+
+  /// 접힌 선형의 열쇠: 그 첫 행의 순번(화면에서 하나뿐이다)
+  static int foldId(StitchFold fold) => fold.rows.rows.first.seq;
+
+  PickedPath withFolds(Map<int, List<bool>> folds) => PickedPath(stops: stops, below: below, folds: folds);
+
   /// [rows]는 줄기에 서는 줄이다. 접힌 줄 안의 줄까지 지나는 줄로 보려면 [all]을 준다.
-  factory PickedPath.of(List<SelectorRow> rows, List<String> nodes, {List<SelectorRow>? all}) {
+  ///
+  /// 경로가 지나지 않는 옛 역이 두 역 사이에 끼면 이웃한 줄끼리는 이어지지 않는다. 그 사이의 모든 줄에 [leaps]가 참이면
+  /// (그 줄의 계통이 두 역을 한 칸으로 잇는다) 끼인 줄 아래까지 경로에 넣는다.
+  factory PickedPath.of(List<SelectorRow> rows, List<String> nodes, {List<SelectorRow>? all, bool Function(String a, String b, SelectorRow row)? leaps}) {
     String pair(String a, String b) => a.compareTo(b) < 0 ? '$a\u0000$b' : '$b\u0000$a';
     final shown = {for (final row in rows) row.node};
     final walked = nodes.where(shown.contains).toList();
     final joined = {
       for (var i = 0; i + 1 < walked.length; i++) pair(walked[i], walked[i + 1]),
     };
-    final below = <int>{
-      for (var i = 0; i + 1 < rows.length; i++)
-        if (joined.contains(pair(rows[i].node, rows[i + 1].node))) rows[i].seq,
-    };
+    final on = walked.toSet();
+    final below = <int>{};
+    for (var i = 0; i + 1 < rows.length; i++) {
+      if (!on.contains(rows[i].node)) continue;
+      var next = i + 1;
+      while (next < rows.length && !on.contains(rows[next].node)) {
+        next++;
+      }
+      if (next == rows.length || !joined.contains(pair(rows[i].node, rows[next].node))) continue;
+      final skipped = rows.sublist(i + 1, next);
+      if (skipped.isNotEmpty && (leaps == null || !skipped.every((row) => leaps(rows[i].node, rows[next].node, row)))) continue;
+      below.addAll([for (var at = i; at < next; at++) rows[at].seq]);
+    }
     return PickedPath(
       stops: {
         for (final row in all ?? rows)
@@ -37,6 +59,62 @@ final class PickedPath {
       below: below,
     );
   }
+}
+
+/// 보이는 줄과 다음 줄 사이를 이미 탔는가. 숨은 역을 지나면 사이의 칸을 다 타야 한다.
+///
+/// 같은 노선을 이어 그린 줄의 순번은 새로 매긴 번호다. 그 번호로 한 계통의 칸을 찾으면 이은 역 수만큼 밀린 칸의 색이 나왔다.
+/// 줄마다 원래 계통과 순번([origin])으로 찾고, 거꾸로 이은 계통도 그대로 찾는다. 두 계통이 만나는 칸은 두 역이 다 있는 계통에서 찾는다.
+/// [routeId]는 [origin]에 없는 줄의 계통이다.
+List<bool> riddenGaps(Network network, String routeId, List<SelectorRow> rows, Map<int, StitchOrigin> origin, Set<int> ridden) {
+  final covered = <String, List<bool>>{};
+  List<bool> coverOf(String route) => covered[route] ??= () {
+        final out = List.filled(network.stops(route).length, false);
+        for (final span in network.hopSpans(route)) {
+          if (span.edges.any((edge) => ridden.contains(network.edges[edge]!.n))) out.fillRange(span.lo, span.hi, true);
+        }
+        return out;
+      }();
+
+  /// [route]에서 두 순번 사이의 칸을 모두 탔는가. 사이에 칸이 없으면 null이다
+  bool? between(String route, int a, int b) {
+    final stops = network.stops(route);
+    final cover = coverOf(route);
+    final inside = [
+      for (var at = 0; at + 1 < stops.length; at++)
+        if (stops[at].seq >= min(a, b) && stops[at].seq < max(a, b)) cover[at],
+    ];
+    return inside.isEmpty ? null : !inside.contains(false);
+  }
+
+  StitchOrigin of(SelectorRow row) => origin[row.seq] ?? (routeId: routeId, seq: row.seq);
+  final used = {for (final row in rows) of(row).routeId};
+
+  /// 두 역이 다 있는 계통에서 본다. 같은 역이 두 번 나오면 가장 가까운 자리끼리다
+  bool? joined(String route, SelectorRow p, SelectorRow q) {
+    final stops = network.stops(route);
+    ({int a, int b})? near;
+    for (final x in stops) {
+      if (x.node != p.node) continue;
+      for (final y in stops) {
+        if (y.node != q.node || x.seq == y.seq) continue;
+        if (near == null || (x.seq - y.seq).abs() < (near.a - near.b).abs()) near = (a: x.seq, b: y.seq);
+      }
+    }
+    return near == null ? null : between(route, near.a, near.b);
+  }
+
+  bool gap(SelectorRow p, SelectorRow q) {
+    final a = of(p), b = of(q);
+    if (a.routeId == b.routeId) return between(a.routeId, a.seq, b.seq) ?? false;
+    // 이은 자리: 뒤 줄의 계통, 앞 줄의 계통, 이 줄에 쓴 다른 계통 차례로 본다(칸의 영업 상태를 찾는 차례와 같다)
+    for (final route in {b.routeId, a.routeId, ...used}) {
+      if (joined(route, p, q) case final found?) return found;
+    }
+    return false;
+  }
+
+  return [for (var i = 0; i + 1 < rows.length; i++) gap(rows[i], rows[i + 1])];
 }
 
 sealed class SaveOutcome {
@@ -227,4 +305,90 @@ final class EditRouteSeed {
 
   /// 한 바퀴 기록의 바퀴 수.
   final int laps;
+}
+
+/// 한 방향 운행·정차 때문에 화면이 알릴 것 (DESIGN §8 한 방향 운행·한 방향 정차).
+final class OneWayNote {
+  const OneWayNote.stop({
+    required String this.node,
+    required this.label,
+    required this.down,
+    required this.from,
+    required this.to,
+    this.alight = false,
+    this.canReverse = true,
+  })  : kind = OneWayKind.stop,
+        meters = null;
+  const OneWayNote.section({required this.down, required this.from, required this.to, this.canReverse = true})
+      : kind = OneWayKind.section,
+        alight = false,
+        node = null,
+        label = null,
+        meters = null;
+  const OneWayNote.around({required int this.meters, required this.down, required this.from, required this.to})
+      : kind = OneWayKind.around,
+        alight = false,
+        canReverse = true,
+        node = null,
+        label = null;
+
+  const OneWayNote._copy({
+    required this.kind,
+    required this.node,
+    required this.label,
+    required this.down,
+    required this.alight,
+    required this.canReverse,
+    required this.meters,
+    required this.from,
+    required this.to,
+  });
+
+  /// `방향 바꾸기`가 없는 같은 알림. 맞바꾸기를 받지 않았을 때 쓴다: 고른 것이 이미 그 반대다.
+  OneWayNote get withoutReverse => OneWayNote._copy(
+        kind: kind,
+        node: node,
+        label: label,
+        down: down,
+        alight: alight,
+        canReverse: false,
+        meters: meters,
+        from: from,
+        to: to,
+      );
+
+  final OneWayKind kind;
+
+  /// 한 방향 열차만 서는 역.
+  final String? node;
+
+  /// 상·하행 이름(`down`·`up`). 없으면 한 방향이라고만 적는다.
+  final String? label;
+
+  /// 탈 수 있는 방향이 목록 아래쪽인가.
+  final bool down;
+
+  /// 하차전용 역(仮降車場)을 출발역으로 골랐다.
+  final bool alight;
+
+  /// `방향 바꾸기`로 풀 수 있는가. 하차전용 역을 첫 탭으로 고른 때와, 출발역을 다른 계통에서 넘겨받아 이 계통에 줄이 없을 때는 아니다.
+  final bool canReverse;
+
+  /// 순환에서 돌아가는 길로 센 거리.
+  final int? meters;
+
+  /// 사용자가 고른 출발과 도착. `방향 바꾸기`가 뒤집는다.
+  final StopPick from;
+  final StopPick to;
+}
+
+enum OneWayKind {
+  /// 한 방향 열차만 서는 역을 반대 방향으로 골랐다. 받지 않는다.
+  stop,
+
+  /// 한 방향으로만 다니는 구간을 거꾸로 골랐다. 받지 않는다.
+  section,
+
+  /// 한 방향으로만 도는 순환에서 거꾸로 골라 돌아가는 길로 받았다.
+  around,
 }

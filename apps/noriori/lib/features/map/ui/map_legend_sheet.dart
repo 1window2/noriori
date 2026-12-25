@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:noriori_core/noriori_core.dart' show TransferKind;
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/transfer_word.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -14,12 +16,15 @@ import '../map_style.dart';
 /// 범례 단추가 보이는가. 시트가 지도의 반 이상을 덮으면 숨긴다
 bool legendButtonVisible({required double sheetHeight, required double mapHeight}) => sheetHeight < mapHeight * 0.5;
 
-/// 지도 범례 시트를 연다 (DESIGN §7.2). 다른 시트처럼 끌기 손잡이는 없고 화면 높이의 7할까지다.
+/// 지도 범례 시트를 연다 (DESIGN §7.2). 화면 높이의 7할까지다.
+/// 내용이 길어 안에서 굴러가므로 끌기가 시트로 가지 않는다. 손잡이와 고정된 제목을 두어 그곳을 끌어 닫는다. 화면 읽기에서는 손잡이를 눌러 닫는다
 Future<void> showMapLegend(BuildContext context, {required bool showClosed, required bool heat, int? year, bool planned = false}) =>
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.tokens.paper,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
+      showDragHandle: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
       builder: (_) => MapLegend(showClosed: showClosed, heat: heat, year: year, planned: planned),
     );
@@ -44,16 +49,53 @@ class MapLegendAnchor extends ConsumerWidget {
   }
 }
 
-/// 왼쪽 아래 범례 단추. 44dp 누름 자리 가운데 32dp 둥근 판에 세 줄(녹색·파랑·회색) 아이콘이다. 글자가 없어 언어와 상관없다.
+/// 지도 엔진이 그리는 출처(i) 단추에서 눈에 보이는 원. 지도 화면이 여백 10을 준 자리(`attributionButtonMargins`)에서 잰 값이고
+/// 두 운영체제의 그림이 달라 크기와 자리가 다르다(iOS 3배 화면 65화소, Android 420dpi 47화소, 2026-12-22 실측).
+final class MapInfoMark {
+  const MapInfoMark._({required this.size, required this.center});
+
+  static const ios = MapInfoMark._(size: 65 / 3, center: Offset(22.83, 22.83));
+  static const android = MapInfoMark._(size: 17.9, center: Offset(20.4, 20.2));
+
+  static MapInfoMark of(TargetPlatform platform) => platform == TargetPlatform.iOS || platform == TargetPlatform.macOS ? ios : android;
+
+  /// 원의 지름.
+  final double size;
+
+  /// 원의 가운데. 지도 왼쪽 끝과 시트 위 끝에서 잰다.
+  final Offset center;
+}
+
+/// 왼쪽 아래 범례 단추. 바로 아래 출처(i) 원과 지름·세로 축이 같은 둥근 판에 세 줄(녹색·파랑·회색) 아이콘이고, 두 원의 틈은 [gap]이다.
+/// 누름 자리는 46×44dp인데 위와 옆으로만 넓혀, 아래 끝은 (i) 원 바로 위다. (i)를 가리지 않으면서 틈을 눌러도 뒤의 지도(노선)가
+/// 눌리지 않는다. 글자가 없어 언어와 상관없다.
 class MapLegendButton extends StatelessWidget {
   const MapLegendButton({super.key, required this.visible, required this.onPressed});
 
   final bool visible;
   final VoidCallback onPressed;
 
+  /// 범례 원과 (i) 원 사이의 눈에 보이는 틈.
+  static const gap = 9.0;
+
+  /// 누름 자리의 아래 끝과 (i) 원 사이.
+  static const _clear = 1.0;
+
+  /// 누름 자리. (i)의 축이 왼쪽 끝에서 20~23dp라 왼쪽은 화면 끝까지다.
+  static const target = Size(46, 44);
+
+  /// 시트 위 끝에서 이 단추의 아래 끝까지.
+  static double bottomOf(TargetPlatform platform) {
+    final info = MapInfoMark.of(platform);
+    return info.center.dy + info.size / 2 + _clear;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final info = MapInfoMark.of(Theme.of(context).platform);
+    // 테 1px와 그림자는 지름 32dp 단추의 값이라 이 크기에 맞게 줄인다
+    final scale = info.size / 32;
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: const Duration(milliseconds: 180),
@@ -67,23 +109,27 @@ class MapLegendButton extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onPressed,
-              child: SizedBox.square(
-                dimension: 44,
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tokens.paper,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: tokens.hairline),
-                      boxShadow: softShadow,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 32,
-                      child: Center(
-                        child: CustomPaint(size: const Size.square(18), painter: LegendIconPainter(tokens)),
+              child: SizedBox.fromSize(
+                size: target,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: info.center.dx - info.size / 2,
+                      bottom: gap - _clear,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: tokens.paper,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: tokens.hairline, width: scale),
+                          boxShadow: [for (final shadow in softShadow) shadow.scale(scale)],
+                        ),
+                        child: CustomPaint(
+                          size: Size.square(info.size),
+                          painter: LegendIconPainter(tokens, pixelRatio: MediaQuery.devicePixelRatioOf(context)),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -94,30 +140,33 @@ class MapLegendButton extends StatelessWidget {
   }
 }
 
-/// 범례 단추의 아이콘: 둥근 끝의 가로 막대 셋(JR 녹색, 그 밖 파랑, 안 탄 회색).
+/// 범례 단추의 아이콘: 둥근 끝의 가로 막대 셋(JR 녹색, 그 밖 파랑, 안 탄 회색). 판 전체 크기를 받아 가운데에 그린다.
+/// 작은 판이라 막대의 굵기·간격·자리를 화소에 맞춘다. 맞추지 않으면 가운데 막대만 흐려진다.
 class LegendIconPainter extends CustomPainter {
-  const LegendIconPainter(this.tokens);
+  const LegendIconPainter(this.tokens, {required this.pixelRatio});
 
   final AppTokens tokens;
+  final double pixelRatio;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bar = size.height / 6;
+    double px(double dp) => (dp * pixelRatio).roundToDouble() / pixelRatio;
+    // 지름 21.67dp에서 폭 12dp, 굵기 2dp
+    final length = px(size.width * .55);
+    final bar = px(size.width * .093);
+    final pitch = px(size.width * .155);
+    final left = px((size.width - length) / 2);
+    final top = px((size.height - bar - pitch * 2) / 2);
     for (final (i, color) in [tokens.lineRiddenJr, tokens.lineRidden, tokens.lineUnridden].indexed) {
-      final y = size.height * (i + 1) / 4;
-      canvas.drawLine(
-        Offset(bar / 2 + 1, y),
-        Offset(size.width - bar / 2 - 1, y),
-        Paint()
-          ..color = color
-          ..strokeWidth = bar
-          ..strokeCap = StrokeCap.round,
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(left, top + pitch * i, length, bar), Radius.circular(bar / 2)),
+        Paint()..color = color,
       );
     }
   }
 
   @override
-  bool shouldRepaint(LegendIconPainter old) => old.tokens != tokens;
+  bool shouldRepaint(LegendIconPainter old) => old.tokens != tokens || old.pixelRatio != pixelRatio;
 }
 
 /// 범례 내용. 한 줄에 견본 하나와 이름 하나를 쌓아 좁은 폭과 큰 글자에서도 넘치지 않는다.
@@ -130,7 +179,7 @@ class MapLegend extends StatelessWidget {
   final bool heat;
   final int? year;
 
-  /// 예정 기록(「곧 탈 구간」)이 있다. 있을 때만 그 점선 줄을 단다 (DESIGN §5.5)
+  /// 예정 기록(「곧 탈 구간」)이 있다. 있을 때만 그 흐린 실선 줄을 단다 (DESIGN §5.5)
   final bool planned;
 
   @override
@@ -139,54 +188,66 @@ class MapLegend extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(header: true, child: Text(t.legend, style: text.titleMedium)),
-            _Group(
-              title: t.legendLines,
-              rows: [
-                _Row(label: t.legendRiddenJr, swatch: _LineSwatch(color: tokens.lineRiddenJr, width: 3.2)),
-                _Row(label: t.legendRiddenOther, swatch: _LineSwatch(color: tokens.lineRidden, width: 3.2)),
-                if (planned)
-                  _Row(
-                    label: context.t.planned.legend,
-                    swatch: _PlannedSwatch(left: tokens.linePlannedJr, right: tokens.linePlanned, width: plannedWidths[2].toDouble()),
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Semantics(header: true, child: Text(t.legend, style: text.titleMedium)),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Group(
+                    title: t.legendLines,
+                    rows: [
+                      _Row(label: t.legendRiddenJr, swatch: _LineSwatch(color: tokens.lineRiddenJr, width: 3.2)),
+                      _Row(label: t.legendRiddenOther, swatch: _LineSwatch(color: tokens.lineRidden, width: 3.2)),
+                      if (planned)
+                        _Row(
+                          label: context.t.planned.legend,
+                          swatch: _PlannedSwatch(left: tokens.mapLinePlannedJr, right: tokens.mapLinePlanned, width: plannedWidths[2].toDouble()),
+                        ),
+                      _Row(label: t.legendUnridden, swatch: _LineSwatch(color: tokens.lineUnridden, width: 1.4)),
+                    ],
                   ),
-                _Row(label: t.legendUnridden, swatch: _LineSwatch(color: tokens.lineUnridden, width: 1.4)),
-              ],
+                  _Group(
+                    title: t.legendStations,
+                    rows: [
+                      _Row(label: t.legendPassed, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.surface, radius: 5, stroke: 1.5)),
+                      _Row(label: t.legendStepped, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.lineRidden, radius: 5, stroke: 1.5)),
+                      _Row(label: t.legendTransfer, swatch: _DotSwatch(color: tokens.lineUnridden, center: tokens.surface, radius: 7, stroke: 2)),
+                      _Row(label: t.legendMixed, swatch: _SplitSwatch(left: tokens.lineRiddenJr, right: tokens.lineRidden, radius: 5, stroke: 1.5)),
+                    ],
+                  ),
+                  _Group(
+                    title: context.t.map.closed,
+                    off: showClosed ? null : t.legendOff,
+                    rows: [
+                      _Row(label: t.legendClosedRidden, swatch: _LineSwatch(color: tokens.lineClosedRidden, width: 3.2 * 0.8)),
+                      _Row(label: t.legendClosedUnridden, swatch: _LineSwatch(color: tokens.lineClosedUnridden, width: 1.6, dash: const [3, 2])),
+                      _Row(label: t.legendClosedUnknown, swatch: _TailSwatch(color: tokens.lineClosedUnridden)),
+                    ],
+                  ),
+                  _Group(
+                    title: t.legendOther,
+                    rows: [
+                      _Row(label: transferWord(context, TransferKind.indirect), swatch: _LineSwatch(color: tokens.walkTransfer, width: 1.5, dash: const [1, 2], round: true)),
+                      if (heat) _Row(label: '${t.legendHeat} 0%–50%+', swatch: _HeatSwatch(color: tokens.lineRidden)),
+                    ],
+                    note: year == null ? null : t.yearHint,
+                  ),
+                ],
+              ),
             ),
-            _Group(
-              title: t.legendStations,
-              rows: [
-                _Row(label: t.legendPassed, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.surface, radius: 5, stroke: 1.5)),
-                _Row(label: t.legendStepped, swatch: _DotSwatch(color: tokens.lineRidden, center: tokens.lineRidden, radius: 5, stroke: 1.5)),
-                _Row(label: t.legendTransfer, swatch: _DotSwatch(color: tokens.lineUnridden, center: tokens.surface, radius: 7, stroke: 2)),
-                _Row(label: t.legendMixed, swatch: _SplitSwatch(left: tokens.lineRiddenJr, right: tokens.lineRidden, radius: 5, stroke: 1.5)),
-              ],
-            ),
-            _Group(
-              title: context.t.map.closed,
-              off: showClosed ? null : t.legendOff,
-              rows: [
-                _Row(label: t.legendClosedRidden, swatch: _LineSwatch(color: tokens.lineClosedRidden, width: 3.2 * 0.8)),
-                _Row(label: t.legendClosedUnridden, swatch: _LineSwatch(color: tokens.lineClosedUnridden, width: 1.6, dash: const [3, 2])),
-                _Row(label: t.legendClosedUnknown, swatch: _TailSwatch(color: tokens.lineClosedUnridden)),
-              ],
-            ),
-            _Group(
-              title: t.legendOther,
-              rows: [
-                _Row(label: t.legendWalk, swatch: _LineSwatch(color: tokens.walkTransfer, width: 1.5, dash: const [1, 2], round: true)),
-                if (heat) _Row(label: '${t.legendHeat} 0%–50%+', swatch: _HeatSwatch(color: tokens.lineRidden)),
-              ],
-              note: year == null ? null : t.yearHint,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -311,7 +372,7 @@ class _LineSwatch extends CustomPainter {
   bool shouldRepaint(_LineSwatch old) => old.color != color || old.width != width || old.dash != dash || old.round != round;
 }
 
-/// 「곧 탈 구간」 견본. 지도와 같은 둥근 끝 점선이고 앞 반은 JR(녹색), 뒤 반은 그 밖(파랑)이다.
+/// 「곧 탈 구간」 견본. 지도와 같은 둥근 끝 흐린 실선이고 앞 반은 JR(녹색), 뒤 반은 그 밖(파랑)이다.
 class _PlannedSwatch extends CustomPainter {
   const _PlannedSwatch({required this.left, required this.right, required this.width});
 
@@ -323,14 +384,18 @@ class _PlannedSwatch extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final y = size.height / 2;
     const inset = 6.0;
-    final on = plannedDash[0] * width, off = plannedDash[1] * width;
     final middle = size.width / 2;
-    for (var x = inset + width / 2; x < size.width - inset; x += on + off) {
+    // 한 줄을 반씩 잘라 칠한다. 가운데에서 둥근 끝이 겹치지 않는다
+    for (final (color, clip) in [(left, Rect.fromLTRB(0, 0, middle, size.height)), (right, Rect.fromLTRB(middle, 0, size.width, size.height))]) {
       final paint = Paint()
-        ..color = x < middle ? left : right
+        ..color = color
         ..strokeWidth = width
         ..strokeCap = StrokeCap.round;
-      canvas.drawLine(Offset(x, y), Offset(math.min(x + on, size.width - inset), y), paint);
+      canvas
+        ..save()
+        ..clipRect(clip)
+        ..drawLine(Offset(inset, y), Offset(size.width - inset, y), paint)
+        ..restore();
     }
   }
 
@@ -381,7 +446,7 @@ class _SplitSwatch extends CustomPainter {
   bool shouldRepaint(_SplitSwatch old) => old.left != left || old.right != right || old.radius != radius || old.stroke != stroke;
 }
 
-/// 위치 미확인 폐선의 꼬리 견본. 지도의 꼬리(map_home_screen의 _tail)를 눕혀 그린다: 끝으로 갈수록 사라지는 점선 셋이다 (DESIGN §7.3)
+/// 위치 미확인 폐선의 꼬리 견본. 지도의 꼬리(marker_images.dart의 `markerTailImage`)를 눕혀 그린다: 끝으로 갈수록 사라지는 점선 셋이다 (DESIGN §7.3)
 class _TailSwatch extends CustomPainter {
   const _TailSwatch({required this.color});
 

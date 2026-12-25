@@ -8,14 +8,17 @@
         android:label="noriori"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules">
         <!-- `가까운 곳`은 한 번만 묻는다. 백그라운드 위치 서비스는 쓰지 않는다 -->
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove"/>
+        <!-- 폰은 세로뿐이다. 태블릿·펼친 접이식은 앱이 켜지며 푼다 (lib/app/phone_portrait.dart) -->
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

@@ -1,38 +1,31 @@
 # -*- coding: utf-8 -*-
 # compile 구획 4: 검사, master.sqlite에 표 쓰기(t·check_dates·_finish_db), 배치·정차·연결·병주·열람 전용·분모 표
-import sys,os,json,sqlite3,collections,heapq,re,math
+import os,json,sqlite3,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+from rules import FLOOR,ovr
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 47개
+# 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
     EI_EST,_EI_GEO,ERA,NOOP,SPLIT,SPLITP_EDGE,TODAY,WARN,_IDENT,_SPLITP,_SPLITP_GEO,_edge,_eln,_lo,_n,_nopatch,_rows_plat,_sign_days,_sp_hi,_svc_split_extra,
     _temp_windows,adj,aliases,archive,attr,denom,dround,edges,err,groups,is_jr,kms,life,lines,load_geo,names,nodes,ops,other,positions,route_edges,
     route_rank,routes,services,stop_gaps,stops,unit_rows,
 )
-# 구획 2(c2_hubs)에서 받는 이름 6개
+# 구획 2(c2_hubs)에서 받는 이름
 from compile.c2_hubs import (
-    HTAB,MOVEDPAIR,_HID_R,hubs,node_stops,ppos,
+    HTAB,HUBLIM,HUBNOT,HUBPAIR,MOVEDPAIR,_HID_R,_HN,_hn_used,_together,hub_not_hit,hubs,node_stops,ppos,
 )
-# 구획 3(c3_links)에서 받는 이름 27개
+# 구획 3(c3_links)에서 받는 이름
 from compile.c3_links import (
     _END,_ENDIV,_attach_end,_ENDROW,_RBL,_SIDX,_THR,_clip_iv,_dtm,_edge_iv,_hull,_iv_sub,_ivu,_ivx,_maybe_period,_minus,_nat,_rep_day,_rev_ang,_rspan,junctions,
     links,neighbors,rdir,sharp_c,track_ok,ucos,
 )
-# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
-from compile import take_bound as _take_bound
-import compile.c1_overrides as _from_c1_overrides
-_take_bound(_from_c1_overrides,globals(),('L_', '_b', '_l', '_ln', '_x', 'a', 'a_', 'b', 'b0_', 'b_', 'c', 'c_', 'cur_', 'cuts_', 'd0_', 'd_', 'e', 'e_', 'ed_', 'ei_', 'eid_', 'el_', 'es_', 'f0_', 'f_', 'first', 'g_', 'h_', 'hit_', 'i', 'i_', 'j', 'j_', 'k', 'k_', 'km', 'l', 'l_', 'lg_', 'line_', 'ls_', 'm_', 'n', 'n_', 'nb_', 'nx_', 'o_', 'on_', 'p', 'p0_', 'p_', 'per_', 'prev_', 'q', 'q_', 'r_', 'rid_', 'rr_', 'run', 's', 's_', 'same_', 'sd_', 'seq', 'side', 'sl_', 'sp_', 'ss_', 'st_', 't_', 'to_', 'u', 'u_', 'v_', 'vf_', 'w_', 'x', 'x_', 'y', 'y_', 'z_'))
-import compile.c2_hubs as _from_c2_hubs
-_take_bound(_from_c2_hubs,globals(),('L_', '_a', '_b', 'a_', 'b_', 'f_', 'i_', 'n', 'n_', 'p_', 'prev_', 'rid_', 's', 's_', 'v_', 'w_', 'x', 'x_'))
-import compile.c3_links as _from_c3_links
-_take_bound(_from_c3_links,globals(),('L_', 'X', 'Y', '_a', '_b', '_n', '_rows', '_tw', '_x', 'a2_', 'a_', 'b_', 'c_', 'cand', 'd0_', 'd1_', 'd_', 'e', 'e_', 'f_', 'g_', 'h_', 'i_', 'iv_', 'j', 'j_', 'k_', 'ks_', 'l_', 'la', 'n', 'n_', 'nx', 'nx_', 'o_', 'p0_', 'p1_', 'p_', 'q', 'q_', 'r_', 'rid_', 's', 's_', 'same_', 'sd_', 'segs_', 'sel_', 'sp_', 'st_', 't_', 'u_', 'v_', 'w', 'w_', 'x', 'x_', 'y_'))
 import compile.c1_overrides as _wt_c1_overrides
 import compile.c3_links as _wt_c3_links
 
 # 검사
+_haveattr={a['edge_id'] for a in attr}
 for x,e in edges.items():
-    if not any(a['edge_id']==x for a in attr):err('edge_no_attr',x)
+    if x not in _haveattr:err('edge_no_attr',x)
 sim=collections.defaultdict(list)
 for a in attr:sim[(a['line_id'],a['edge_id'])].append(a)
 for k,v in sim.items():
@@ -45,7 +38,7 @@ pub=set()
 for s in stops:
     if s['is_stop']:pub.add(s['node_id'])
 sname={x['id'] for x in names if x['entity_type']=='node' and x['lang']=='ko' and not x.get('line')}
-# 읽기 근거가 끝내 없는 역은 뒤에서 일본어 표기를 그대로 한국어·영어로 쓴다 (사용자 결정 2026-11-08, redesign §4-6). 일본어 이름도 없을 때만 오류다
+# 읽기 근거가 끝내 없는 역은 뒤에서 일본어 표기를 그대로 한국어·영어로 쓴다 (사용자 결정 2026-11-08, docs/research/decisions/names-readings.md 「확정 기준」). 일본어 이름도 없을 때만 오류다
 jname={x['id'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
 for n in pub:
     if n not in sname and n not in jname:err('node_no_ko',n)
@@ -63,7 +56,7 @@ for l in lines:
         p_=next((x for x in names if x['entity_type']=='line' and x['id']==l[:-len('_freight')] and x['lang']==lang_ and not x.get('valid_from') and not x.get('valid_to') and x.get('source')!='ja_as_is'),None)
         if p_ and not any(x['entity_type']=='line' and x['id']==l and x['lang']==lang_ for x in names):names.append(dict(entity_type='line',id=l,lang=lang_,text=p_['text']+_FRT[lang_],source='rule'))
 lname={x['id'] for x in names if x['entity_type']=='line' and x['lang']=='ko'}
-# 노선도 읽기 근거가 없으면 일본어 표기를 그대로 한국어·영어로 쓴다 (redesign §4-6, 琴参 琴平線 등)
+# 노선도 읽기 근거가 없으면 일본어 표기를 그대로 한국어·영어로 쓴다 (같은 규칙, 琴参 琴平線 등)
 for l in lines:
     if l in lname:continue
     ja_=next((x for x in names if x['entity_type']=='line' and x['id']==l and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')),None)
@@ -113,10 +106,10 @@ mp=_mp_final+'.tmp';np_=_np_final+'.tmp'
 for p in (mp,np_):
     if os.path.exists(p):os.remove(p)
 db=sqlite3.connect(mp)
-# 표는 모두 스키마 선언(tools/schema.py)대로 만든다 (10회차 A05·A06·DB-20, docs/research/audit10-schema-design.md §2.1·§3.1).
+# 표는 모두 스키마 선언(tools/schema.py)대로 만든다 (10회차 A05·A06·DB-20, DESIGN §14).
 # t(표, 열, 행)의 열은 선언의 원문 열과 차례까지 같아야 하고, 선언에 없는 표·열을 쓰면 멈춘다. 타입·NOT NULL·기본 키는 선언에서 온다.
 # 기간 표의 4열(valid_from_lo·_hi, valid_to_lo·_hi)과 하루짜리 날짜 열의 _lo·_hi는 여기서만 만든다(lib.per4·lohi). 쓰는 쪽은 원문만 넘긴다.
-# 날짜 원칙 (docs/redesign.md §2.1): 있었던 기간을 뜻하는 칸은 NULL이 아니고, 모르면 근거 범위 [A..B]로 쓴다. NULL이 뜻을 갖는 칸(마지막 운행일·법적 폐지일 없음,
+# 날짜 원칙 (DESIGN §14): 있었던 기간을 뜻하는 칸은 NULL이 아니고, 모르면 근거 범위 [A..B]로 쓴다. NULL이 뜻을 갖는 칸(마지막 운행일·법적 폐지일 없음,
 # 날짜 없는 기본 이름, 열람 전용 개업일, 운행 계통 시작)은 선언에서 NOT NULL을 뺀 칸이다
 _DB='master';_WROTE=set()
 _PYT={'TEXT':(str,),'INTEGER':(int,),'REAL':(int,float)}
@@ -193,7 +186,8 @@ _ecls=collections.defaultdict(set)
 for a_ in attr:_ecls[a_['edge_id']].add(a_['denominator_class'])
 _hidg={n_.get('group') for k_,n_ in nodes.items() if adj.get(k_) and all(_ecls.get(e_['id'])=={'hidden'} for e_ in adj[k_])}
 _hidg-={n_.get('group') for k_,n_ in nodes.items() if not (adj.get(k_) and all(_ecls.get(e_['id'])=={'hidden'} for e_ in adj[k_]))}
-_gl=[x for x in groups if x['id'] in {n['group'] for n in nodes.values() if n.get('group')}]
+_usedg={n['group'] for n in nodes.values() if n.get('group')}
+_gl=[x for x in groups if x['id'] in _usedg]
 t('station_group',['id','n'],[(g['id'],i+1) for i,g in enumerate([x for x in _gl if x['id'] not in _hidg]+[x for x in _gl if x['id'] in _hidg])])
 t('node',['id','kind','group_id','pref','export_name'],[(n['id'],n['kind'],n.get('group'),n.get('pref'),n.get('export_name')) for n in nodes.values()])
 t('hub',['id','source','verified'],[(h['id'],json.dumps(h.get('source'),ensure_ascii=False),int(bool(h.get('verified')))) for h in hubs])
@@ -378,24 +372,58 @@ for n,x in sorted(PLAT.items()):
         elif n in AUTO_PASS and l_ in AUTO_PASS[n]:src_='auto_line_projection'
         _PLROWS.append((n,l_,v_[0],v_[1],src_))
 t('platform_line',['node_id','line_id','lat','lon','source'],_PLROWS)
+# 지도에서 한 역으로 묶는 노드의 뿌리: 같은 역 묶음과 환승 묶음(hub)을 이은 연결 성분.
+# 환승 아님(hub_not) 쌍은 다른 환승으로 정당하게 이어질 때만 한 성분에 남는다: 두 역이 함께 서는 마지막 때까지 이어지는 환승 쌍과 같은 역 묶음만으로 닿아야 한다.
+# 新宿 都営–丸ノ内線은 JR·京王·小田急 新宿이 지금도 둘 다와 환승이라 남고, 阪急–阪神 春日野道는 1968년에 없어진 市電 정류장만 사이에 있어 갈린다.
+# 갈릴 때는 같은 역 묶음을 먼저, 늦게까지 이어진 환승 쌍을 그다음으로 이으며, 막힌 쌍을 한 성분으로 만드는 이음만 버린다
+def _map_roots():
+    hi={}
+    for s_ in stops:
+        if s_['is_stop']:hi[s_['node_id']]=max(hi.get(s_['node_id'],''),lohi(s_['valid_to'])[1] or '9999-12-31')
+    def end(a_,b_):
+        t_=_together(a_,b_)
+        return '' if not t_ else lohi(t_[1])[1] or '9999-12-31'
+    byg=collections.defaultdict(list)
+    for n_ in nodes.values():
+        if n_.get('group'):byg[n_['group']].append(n_['id'])
+    same=[(v[0],m) for v in byg.values() for m in v[1:]]
+    pairs=sorted(((end(*sorted(f_)),)+tuple(sorted(f_)) for f_ in HUBPAIR),key=lambda x:(x[1],x[2]))
+    pairs.sort(key=lambda x:x[0],reverse=True)
+    def union(es,block=()):
+        par={}
+        def f(x):
+            while par.setdefault(x,x)!=x:par[x]=par[par[x]];x=par[x]
+            return x
+        for a_,b_ in es:
+            ra,rb=f(a_),f(b_)
+            if ra==rb or any({f(x_),f(y_)}=={ra,rb} for x_,y_ in block):continue
+            par[ra]=rb
+        return f
+    whole=[(ms[0],m) for h in hubs for ms in [[m for m in h.get('nodes',[]) if m in nodes]] for m in ms[1:]]+same
+    f=union(whole)
+    block=[];kept=[]
+    for x_ in sorted(tuple(sorted(k_)) for k_ in HUBNOT):
+        if x_[0] not in hi or x_[1] not in hi or f(x_[0])!=f(x_[1]):continue
+        t_=min(hi[x_[0]],hi[x_[1]])
+        g=union(same+[(a_,b_) for e_,a_,b_ in pairs if e_>=t_])
+        (kept if g(x_[0])==g(x_[1]) else block).append(x_)
+    print('지도 묶음: 다른 환승으로 이어진 환승 아님 쌍',len(kept),kept,'가른 쌍',len(block),block)
+    for x_ in block:hub_not_hit(*x_)
+    if not block:return f
+    bad={f(x_[0]) for x_ in block}
+    g=union(same+[(a_,b_) for _,a_,b_ in pairs],block)
+    # 막힌 쌍이 없는 성분은 뿌리까지 그대로 둔다
+    return lambda x:('cut',g(x)) if f(x) in bad else f(x)
+_MAPROOT=_map_roots()
+# 환승 아님 행이 구획 2~4 어디에서도 막은 것이 없으면 쓰이지 않는 행이다
+for f_,i_ in HUBNOT.items():
+    if i_ not in _hn_used and not _nopatch:err('hub_not_unused',_HN[i_])
 def _layout(SUP=None,FORCE=None):
     # SUP: 보완 배치 단위 -> 자리. 승강장 행이 없어 배치 단위가 없던 노드를 아래 보완 단계가 넣는다 (14회차 핫픽스)
     # FORCE: 보완 단위 -> 묶일 원래 단위. 옮긴 역(node_move)의 옛 노드는 새 노드의 승강장 묶음에 그대로 들어간다(묶음 자리·ID는 원래 단위 그대로)
     SUP=SUP or {};FORCE=FORCE or {}
-    # 역 단위: hub와 같은 역 묶음을 이은 연결 성분
-    par={}
-    def f(x):
-        while par.setdefault(x,x)!=x:par[x]=par[par[x]];x=par[x]
-        return x
-    def u(a_,b_):par[f(a_)]=f(b_)
-    for h in hubs:
-        ms=[m for m in h.get('nodes',[]) if m in nodes]
-        for m in ms[1:]:u(ms[0],m)
-    byg=collections.defaultdict(list)
-    for n_ in nodes.values():
-        if n_.get('group'):byg[n_['group']].append(n_['id'])
-    for v in byg.values():
-        for m in v[1:]:u(v[0],m)
+    # 역 단위: hub와 같은 역 묶음을 이은 연결 성분 (환승 아님 쌍은 위 _map_roots 규칙으로 가름)
+    f=_MAPROOT
     # 같은 역 이름끼리만 한 역이다. 이름이 다른 역(東京–大手町 같은 간접 환승)은 따로 그린다 (§7.5)
     jan={}
     for x in names:
@@ -604,7 +632,7 @@ t('route_edge',['route_id','seq','edge_id'],[(rid,i,e['id']) for rid,S in route_
 EST={(x['route'],SPLIT.get((routes.get(x['route'],{}).get('line'),x['node']),x['node'])) for x in load('stops')}
 # 칸에 끼운 분기점(edge_insert)의 km는 선형 투영 비율이라 추정이다
 EST|={(s_['route_id'],s_['node_id']) for s_ in stops if s_['node_id'] in EI_EST}
-# 근거 조사로 km를 확정한 역은 추정 표시를 뗀다. 그 km에 맞춘 구간 길이는 source_patch/km/research_r5.yaml (tools/dev/apply_km_research.py)
+# 근거 조사로 km를 확정한 역은 추정 표시를 뗀다. 그 km에 맞춘 구간 길이는 data/source/km에 있다
 _KMC=os.path.join(ROOT,'data','overrides','km_confirmed.json')
 if ovr('km_confirmed.json') is not None:   # 추적하는 보정 파일: 없으면 여기서 멈춘다 (9회차 B2-06)
     _KMCR=json.load(open(_KMC,encoding='utf-8'));_skm=collections.defaultdict(list)
@@ -915,6 +943,17 @@ links=_tn_out
 # 생성 도중 컴파일(소스 보정을 얹지 않음)에는 보정으로 더한 노드·계통(新線新宿)이 없어 쓰이지 않을 수 있다. 마지막 컴파일에서만 센다
 for n_,x_ in enumerate(_TNOT):
     if n_ not in _tn_used and not _nopatch:err('transfer_not_unused',(x_['route'],x_['node'],x_['other_line']))
+# 기간이나 노선을 좁힌 환승 쌍(c2 HUBLIM): 두 역 사이의 환승 행을 그 기간으로 자르고, 정한 노선이 끼지 않은 행은 뺀다. 자른 뒤 남는 행이 없으면 오류
+_lim_left={f_:0 for f_ in HUBLIM};_lim_out=[]
+for k in links:
+    f_=frozenset((_SN.get((k['route_id'],k['seq'])),k.get('other_node')))
+    x_=HUBLIM.get(f_) if k['kind']=='transfer' else None
+    if not x_:_lim_out.append(k);continue
+    if x_['lines'] and not x_['lines']&{routes[k['route_id']]['line'],k['other_line_id']}:continue
+    for a_,b_ in _ivx([(k['valid_from'],k['valid_to'] or 'ongoing')],[x_['period']]):_lim_out.append(dict(k,valid_from=a_,valid_to=b_));_lim_left[f_]+=1
+links=_lim_out
+for f_,n_ in _lim_left.items():
+    if not n_ and not _nopatch:err('hub_limit_no_link',sorted(f_))
 # 표식은 계통 이음 행에 두지 않고 따로 낸다(route_link_reverse). 이음 행은 표식 없는 판과 같게 합쳐진다 (11회차 S3)
 LREV=[]
 for k in links:
@@ -1084,6 +1123,13 @@ for v_ in _lg.values():
             if _xd(l_['valid_to'])>_xd(cur_['valid_to']):cur_['valid_to']=l_['valid_to']
             _lgd.add(id(l_));_lgn+=1
         else:cur_=l_
+# 날짜를 범위로 아는 행이 정확한 날짜의 같은 행 안에 통째로 들어가면 하나로 본다. 근거 표가 방면마다 시작을 달리 적으면(太宰府線 西鉄二日市: 福岡 쪽은 범위, 大牟田 쪽은 하루)
+# 지나가는 노선 쪽에서는 같은 분기가 두 행이 되었다
+for v_ in _lg.values():
+    ex_=[l_ for l_ in v_ if id(l_) not in _lgd and _DX.fullmatch(l_['valid_from'] or '') and _DX.fullmatch(_xd(l_['valid_to']) or '')]
+    for l_ in v_:
+        if id(l_) in _lgd or any(l_ is x_ for x_ in ex_):continue
+        if any(x_['valid_from']<=(lohi(l_['valid_from'])[0] or '0000') and (_xd(l_['valid_to']) if l_['valid_to']=='ongoing' else lohi(l_['valid_to'])[1])<=_xd(x_['valid_to']) for x_ in ex_):_lgd.add(id(l_));_lgn+=1
 links[:]=[l_ for l_ in links if id(l_) not in _lgd]
 print('겹친 이음 행 합침',_lgn)
 # 기록하지 않는 버스 구간을 직통처럼 늘 보이는 끝 이어짐으로 둔다 (data/overrides/bus_through.json). 계통이 없는 표시용 노선이라 앱은 넘어가지 않는다
@@ -1226,7 +1272,7 @@ for rid,d in _rs.items():
         lo_u=u['lo'] or '0000-01-01';hi_u=u['hi'] or '9999-12-31'
         paths_=_ppaths(u['p'],lo_u,hi_u)
         def _has(ps_,x_,y_):return {x_,y_}<=set(ps_) or {_grp(x_),_grp(y_)}<={_grp(n_) for n_ in ps_}
-        def _rows(prow,ps,loop,a0_,b0_,own_):
+        def _seg_rows(prow,ps,loop,a0_,b0_,own_):
             """경로 ps가 이 계통 a0_~b0_를 함께 달릴 때 기간별 (시작, 끝, (들어오는 다음 역·끝 역), (나가는 다음 역·끝 역))"""
             na,nb=node[a0_],node[b0_]
             # 사업자별로 노드가 나뉜 공용 선로는 상대 계통에서 같은 역 묶음(group)의 노드로 찾는다 (K09)
@@ -1258,11 +1304,11 @@ for rid,d in _rs.items():
         out_=[]
         if cand:
             prow,ps,loop,_,own_=cand[0]
-            segs_=_rows(prow,ps,loop,u['a'],u['b'],own_)
+            segs_=_seg_rows(prow,ps,loop,u['a'],u['b'],own_)
             # 상대 계통이 그 역에서 끝나도 같은 노선의 다른 계통으로 이어지면 거기서 합류하거나 끝나는 것이 아니다(目蒲線 田園調布 → 奥沢, 2000년까지)
             for x_ in cand[1:]:
                 if not x_[3] or prow not in x_[4]:continue
-                more_=_rows(x_[0],x_[1],x_[2],u['a'],u['b'],x_[4])
+                more_=_seg_rows(x_[0],x_[1],x_[2],u['a'],u['b'],x_[4])
                 if len(segs_)==1 and (segs_[0][2][0][0] is None or segs_[0][2][1][0] is None):
                     segs_=[[d0_,d1_,tuple(segs_[0][2][k_] if segs_[0][2][k_][0] else v_[k_] for k_ in (0,1))] for d0_,d1_,v_ in more_]
             out_.append((prow,u['a'],u['b'],segs_,ps))
@@ -1276,7 +1322,7 @@ for rid,d in _rs.items():
             a2_,b2_=idx_[0],idx_[-1]
             if (a2_,b2_)==(u['a'],u['b']) and (not x_[3] or out_[0][0]):continue
             if idx_!=[x for x in st if a2_<=x<=b2_]:continue
-            sg_=_rows(x_[0],x_[1],x_[2],a2_,b2_,x_[4])
+            sg_=_seg_rows(x_[0],x_[1],x_[2],a2_,b2_,x_[4])
             nx_={_grp(v_[k_][0]) for _,_,v_ in sg_ for k_ in (0,1) if v_[k_][0] and _grp(v_[k_][0]) not in inrun_}
             if not nx_-known_:continue
             # 토막의 안쪽 끝에서 나가는 것만 그 줄이다. 병주 토막의 바깥 끝은 이미 첫 토막이 그린다
@@ -1570,59 +1616,10 @@ def arch_route(a):
     cand=[rid for rid,L in by_route.items() if routes[rid]['line']==a.get('line') and want&{s['node_id'] for s in L}]
     if cand:return max(cand,key=lambda rid:(len(want&{s['node_id'] for s in by_route[rid]}),routes[rid].get('role')=='main'))
     return a.get('route')
-# 운행 계통의 판. 원본은 역을 일본어 이름으로 적는다(tools/gen_source.py). 여기서 그 판 경로의 노드로 바꾼다.
-# 같은 경로에 같은 이름이 둘이면(옛 이름·옛 자리: 紀勢本線 和歌山, 関西本線 湊町, 予讃線 高松（旧）) 판 기간 [from, to)에
-# 그 계통에 서고 그 이름이던 노드를 고른다. 그래도 하나로 못 가리거나 못 찾으면 오류다 (사용자 결정 2026-11-08)
-_sv_name=collections.defaultdict(list);_sv_last=collections.defaultdict(list)
-for x in names:
-    if x['entity_type']=='node' and x['lang']=='ja' and x.get('valid_to') and x['valid_to']!='ongoing':_sv_last[(x['id'],x.get('line'))].append(x['valid_to'])
-for x in names:
-    if x['entity_type']=='node' and x['lang']=='ja':
-        vf_=x.get('valid_from')
-        # 날짜 없는 지금 이름은 옛 이름이 끝난 날부터다 (東和歌山 → 和歌山)
-        if vf_ is None and not x.get('valid_to'):
-            prev_=_sv_last.get((x['id'],x.get('line'))) or (_sv_last.get((x['id'],None)) if x.get('line') else None)
-            if prev_:vf_=max(prev_,key=lambda v:lohi(v)[1])
-        _sv_name[x['text']].append((x['id'],vf_,x.get('valid_to'),x.get('line'),False))
-# 별칭(옛 표제 등)으로도 찾지만 기간은 모르는 것으로 본다
-for x in aliases:
-    if x['entity_type']=='node':_sv_name[x['text']].append((x['id'],None,None,None,True))
-def _sv_over(f_,t_,lo_,hi_,strict):
-    """기간 [f_, t_)가 판 [lo_, hi_)와 겹치는가. strict면 범위 날짜를 좁게 본다"""
-    a_=lohi(f_)[1 if strict else 0] or '0000-01-01';b_=lohi(t_)[0 if strict else 1] or '9999-12-31'
-    return a_<hi_ and b_>lo_
-def _sv_named_on(r,day):
-    """이름 행 r이 그날의 이름인가"""
-    return (lohi(r[1])[1] or '0000-01-01')<=day<(lohi(r[2])[0] or '9999-12-31')
-def _sv_pick(sid,ed_,kind,name,cands,lo_,hi_):
-    """이름 name인 후보 (노드, 역 행, 노선) 중 판 기간에 그 이름으로 그 계통에 선 노드. 점수가 가장 높은 후보들을 돌려준다"""
-    rows=_sv_name.get(name,[])
-    def score(c):
-        n_,rs_,line=c
-        nm=[r for r in rows if r[0]==n_ and not r[4] and (r[3] is None or r[3]==line)]
-        return (any(_sv_over(r[1],r[2],lo_,hi_,True) for r in nm),any(_sv_over(x['valid_from'],x['valid_to'],lo_,hi_,True) for x in rs_),
-                any(_sv_over(r[1],r[2],lo_,hi_,False) for r in nm),any(_sv_over(x['valid_from'],x['valid_to'],lo_,hi_,False) for x in rs_))
-    # 판 기간 전체가 넓어(시작 모름 등) 둘 다 그 이름이던 때가 있으면 판 마지막 날(지금 판이면 기준일)의 이름으로 가린다
-    import datetime as _dt
-    end_=TODAY if hi_>=TODAY else (_dt.date.fromisoformat(hi_)-_dt.timedelta(days=1)).isoformat()
-    def score(c,_base=score):
-        n_,_,line=c
-        return _base(c)+(any(_sv_named_on(r,end_) for r in rows if r[0]==n_ and not r[4] and (r[3] is None or r[3]==line)),)
-    have={r[0] for r in rows}
-    cs=[c for c in cands if c[0] in have]
-    if not cs:
-        err('service_name_missing',(sid,ed_.get('valid'),kind,name));return []
-    top=max(score(c) for c in cs)
-    return [c for c in cs if score(c)==top]
-def _sv_rows(rid):
-    """계통의 역 행을 노드별로 묶어 순번 순서로. 기간이 다른 같은 노드는 한 후보다"""
-    out={}
-    for x in by_route.get(rid,[]):
-        out.setdefault(x['node_id'],[x['seq'],[]])[1].append(x)
-    return sorted(((n_,v[1],v[0]) for n_,v in out.items()),key=lambda z:z[2])
-def _sv_grp(n_):
-    """같은 역 묶음(group)의 노드는 한 역이다. 부분이 그 안의 다른 노드로 넘어가도 이어지고, 같은 이름 노드가 그 안에 여럿이어도 앞의 것을 쓴다 (長崎 住吉: 赤迫支線 끝과 本線 시작)"""
-    return nodes[n_].get('group') or n_ if n_ in nodes else n_
+# 운행 계통의 판. 역 이름을 그 판 경로의 노드로 바꾸는 규칙은 tools/compile/service_nodes.py에 있다(연결 행의 방면도 같은 규칙으로 읽는다)
+from compile.service_nodes import service_nodes
+_svn=service_nodes(names,aliases,nodes,routes,by_route,err,TODAY)
+_sv_name,_sv_over,_sv_pick,_sv_rows,_sv_grp=_svn.name,_svn.over,_svn.pick,_svn.rows,_svn.grp
 def _sv_resolve(s_,ei_,ed_):
     """이름으로 적힌 판을 노드로 바꾼다. 경로(부분별 역 순서)도 돌려준다"""
     lo_,hi_=lohi(ed_['valid'][0])[0] or '0000-01-01',lohi(ed_['valid'][1] or 'ongoing')[1]
@@ -1738,6 +1735,11 @@ for p_ in MOVEDPAIR:
     a_,b_=sorted(p_);_SVMV[_sv_mv(a_)]=_sv_mv(b_)
 def _sv_same(a_,b_):
     return a_!=b_ and (_sv_grp(a_)==_sv_grp(b_) or _sv_mv(a_)==_sv_mv(b_))
+_sv_at={(x_['route_id'],x_['seq']):x_['node_id'] for x_ in stops}
+def _sv_linked(p0_,p1_,lo_,hi_):
+    """앞 부분의 끝 노드에서 뒤 부분의 첫 노드로 곧장 넘어가는 선로 연결 행이 판 기간과 겹치는가"""
+    return any(l_['route_id']==p0_['route'] and l_['kind'] in ('continue','branch') and l_['other_line_id']==routes[p1_['route']]['line']
+               and l_.get('other_node')==p1_['from'] and _sv_at.get((l_['route_id'],l_['seq']))==p0_['to'] and _sv_over(l_['valid_from'],l_['valid_to'],lo_,hi_,False) for l_ in links)
 _sv_ed=[];_sv_part=[];_sv_stop=[]
 for s_ in services:
     for e0_,e1_ in zip(s_['editions'],s_['editions'][1:]):
@@ -1748,24 +1750,34 @@ for s_ in services:
         _sv_ed.append((s_['id'],ei_,f_,to_ or 'ongoing',int(ed_.get('stops') is None and ed_.get('stops_ja') is None)))
         parts_,on_,stops_=_sv_resolve(s_,ei_,ed_)
         for i_,p_ in enumerate(parts_):_sv_part.append((s_['id'],ei_,i_,p_.get('route'),p_.get('from'),p_.get('to')))
-        # 부분이 이어지지 않으면 한 줄로 그릴 수 없다
+        # 부분이 이어지지 않으면 한 줄로 그릴 수 없다. 같은 역 묶음이거나, 판 기간에 두 노드를 잇는 선로 연결 행(이어짐·분기)이 있어야 한다
+        # (伊予鉄 6号線: 城南線 西堀端에서 本町線 本町一丁目으로 곧장 들어간다)
         for p0_,p1_ in zip(parts_,parts_[1:]):
-            if _sv_grp(p0_['to'])!=_sv_grp(p1_['from']):err('service_part_gap',(s_['id'],ed_['valid'],p0_['route'],p0_['to'],p1_['route'],p1_['from']))
+            if _sv_grp(p0_['to'])!=_sv_grp(p1_['from']) and not _sv_linked(p0_,p1_,lohi(f_)[0] or '0000-01-01',lohi(to_ or 'ongoing')[1]):err('service_part_gap',(s_['id'],ed_['valid'],p0_['route'],p0_['to'],p1_['route'],p1_['from']))
+        # 고리는 판의 성질이다(名城線은 2004년까지 한 줄). 정의의 판마다 closed를 적고 두 끝과 맞춘다: 참은 고리로 도는 판, 거짓은 두 끝이 같지만
+        # 갔다가 되돌아오는 판(富山 6系統). 끝나는 역이 떠난 역과 다른 고리, 두 끝이 같은데 어느 쪽인지 적지 않은 판은 빌드를 멈춘다
+        if parts_:
+            ring_=_sv_grp(parts_[0]['from'])==_sv_grp(parts_[-1]['to'])
+            if ed_.get('closed') and not ring_:err('service_loop_open',(s_['id'],ed_['valid'],parts_[0]['from'],parts_[-1]['to']))
+            if ring_ and ed_.get('closed') is None:err('service_loop_unsaid',(s_['id'],ed_['valid'],parts_[0]['from']))
+            if not ring_ and ed_.get('closed') is False:err('service_loop_open',(s_['id'],ed_['valid'],'되돌아오는 판인데 두 끝이 다름'))
         q_=0
         for n_ in stops_ or []:
             if n_ not in on_:
                 if (s_['id'],ei_,n_) not in _svc_split_extra:err('service_stop_off_path',(s_['id'],f_,n_))
                 continue
             _sv_stop.append((s_['id'],ei_,q_,n_));q_+=1
-# service의 기간은 첫 판의 시작부터 마지막 판의 끝까지다. 판별 기간은 service_edition에 있다
-t('service',['id','closed','valid_from','valid_to'],[(s['id'],int(bool(s.get('closed'))),(s['editions'][0].get('valid') or [None])[0] if s['editions'] else None,((s['editions'][-1].get('valid') or [None,None])[1] or 'ongoing') if s['editions'] else 'ongoing') for s in services])
+    # 앱은 두 끝이 같은 판을 service.closed로만 고리와 되돌이로 가린다. 한 계통에 둘이 섞이면 적을 수 없다
+    if len({bool(e_['closed']) for e_ in s_['editions'] if e_.get('closed') is not None})>1:err('service_loop_mixed',(s_['id'],[e_.get('closed') for e_ in s_['editions']]))
+# service의 기간은 첫 판의 시작부터 마지막 판의 끝까지다. 판별 기간은 service_edition에 있다. closed는 고리로 도는 판이 하나라도 있다는 뜻(파생)
+t('service',['id','closed','valid_from','valid_to'],[(s['id'],int(any(e_.get('closed') for e_ in s['editions'])),(s['editions'][0].get('valid') or [None])[0] if s['editions'] else None,((s['editions'][-1].get('valid') or [None,None])[1] or 'ongoing') if s['editions'] else 'ongoing') for s in services])
 # all_stops=1이면 정차역을 적지 않은 판이라 경로의 모든 역에 선다
 t('service_edition',['service_id','edition','valid_from','valid_to','all_stops'],_sv_ed)
 t('service_part',['service_id','edition','seq','route_id','from_node','to_node'],_sv_part)
 t('service_stop',['service_id','edition','seq','node_id'],_sv_stop)
 # legal_abolition: 휴지로 끝난 열람 전용의 법적 폐지일(closed는 휴지 시작, 결정 128). 앱은 아직 읽지 않는다
 # archive_line_id·seq: 열람 전용 노선(기록 노선이 없는 옛 노선)에 단 역. 계통이 없어 route_id는 비고, 그 열람 전용 노선의 역 순서(seq)와
-# 앞뒤 역(after·before: 노드나 같은 노선의 다른 열람 전용 역)을 둔다 (宮の陣–日吉町, 결정 133). 앱은 아직 읽지 않는다
+# 앞뒤 역(after·before: 노드나 같은 노선의 다른 열람 전용 역)을 둔다 (宮の陣–日吉町, 결정 133). 앱은 seq로 줄을 세우고 archive_line_id는 아직 읽지 않는다
 # 열람 전용 역은 그 역이 닫힌 날 그 자리를 맡던 노선(시대 노선)의 계통에 단다 (3회차 chubu_1-016, 9회차 S). 국철·JR 시대에 닫힌 역이 이관 뒤 노선
 # (ハピラインふくい線 越前下関 1938–1940 → 北陸本線)에만 붙어 있으면, 앞뒤 역에 닿는 그 계통 칸의 그날 소속 노선을 보고 그 노선에서 앞뒤 역을 함께 가진 계통으로 옮긴다.
 # km는 옮긴 계통의 축으로 바꾼다(앞 역 km 차를 그대로 더함). 닫힌 날을 모르거나 그날 소속이 같은 노선이면 그대로 둔다
@@ -1876,7 +1888,7 @@ for rid_,L_ in _abyr.items():
         for a in o_:n_+=1;a['seq']=n_
 WARN['archive_seq_conflict']=_ASEQ_CONFLICT
 print('계통 위 열람 전용 역 순번',sum(len(v) for v in _abyr.values()),'순서 단서 엇갈림',len(_ASEQ_CONFLICT),_ASEQ_CONFLICT[:6])
-# 열람 전용 역이 같은 자리이거나 분명히 계승한 기존 노드(node_id, 사용자 결정 2026-11-26, docs/research/audit5-archive-node-link-design.md).
+# 열람 전용 역이 같은 자리이거나 분명히 계승한 기존 노드(node_id, 사용자 결정 2026-11-26, DESIGN §4.5·§14.1).
 # 근거(node_why)가 있어야 하고 노드가 있어야 한다. km·기록·분모는 바뀌지 않고 표시와 연결에만 쓴다
 # 계통 위 열람 전용 역의 앞뒤 역은 그 계통의 노드여야 한다(앱 시뮬 S15). 위키 이름으로 고른 노드가 컴파일된 그 계통에 없으면
 # (浜大津: 京津線 옛 끝 노드가 아니라 石坂線 びわ湖浜大津, 옛 이름이 같음) 같은 이름(지금·옛 이름)을 가진 그 계통 노드 하나로 바꾼다.
@@ -1898,7 +1910,6 @@ for a in archive:
         if len(c_)==1:a[k_]=c_[0];_amoved+=1
 print('열람 전용 역 앞뒤를 그 계통 같은 이름 노드로',_amoved)
 # 행은 data/overrides/archive_node.json(열람 전용 역 ID → 노드, 잠긴 ID라 출처(위키·N05·손 행)와 상관없이 같은 꼴)
-_ANJ=os.path.join(ROOT,'data','overrides','archive_node.json')
 _AN=ovr('archive_node.json')['rows']
 _asid={a['id'] for a in archive if a.get('kind')=='stop'}
 for k_ in _AN:
@@ -1986,7 +1997,6 @@ for g in GEO_ALL.values():
     _touch[e['a']].append(((c[min(3,len(c)-1)][1],c[min(3,len(c)-1)][0]),(c[0][1],c[0][0])))
     _touch[e['b']].append(((c[max(-4,-len(c))][1],c[max(-4,-len(c))][0]),(c[-1][1],c[-1][0])))
 marker_rows=[]
-closed_lines=set()
 for line,items in sorted(_runs.items()):
     # 이어진 구간끼리 묶는다
     left=list(items)

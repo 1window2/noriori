@@ -1084,3 +1084,126 @@
 - {"entity_type": "node", "id": "n_umi_kanagawa", "lang": "ja", "text": "海神奈川", "kana": "うみかながわ", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_umi_kanagawa", "lang": "ko", "text": "우미카나가와", "source": "rule"}
 - {"entity_type": "node", "id": "n_umi_kanagawa", "lang": "en", "text": "Umikanagawa", "source": "rule"}
+- {"entity_type": "node", "id": "n_kanazawa_ekimae", "lang": "ja", "text": "金沢駅前", "kana": "かなざわえきまえ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_kanazawa_ekimae", "lang": "ko", "text": "카나자와에키마에", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_kanazawa_ekimae", "lang": "en", "text": "Kanazawa-ekimae", "source": "rule"}
+- {"entity_type": "node", "id": "n_shiroganecho", "lang": "ja", "text": "白銀町", "kana": "しろがねちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_shiroganecho", "lang": "ko", "text": "시로가네초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_shiroganecho", "lang": "en", "text": "Shiroganecho", "source": "rule"}
+- {"entity_type": "node", "id": "n_yasuecho", "lang": "ja", "text": "安江町", "kana": "やすえちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_yasuecho", "lang": "ko", "text": "야스에초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_yasuecho", "lang": "en", "text": "Yasuecho", "source": "rule"}
+- {"entity_type": "node", "id": "n_musashigatsuji", "lang": "ja", "text": "武蔵ヶ辻", "kana": "むさしがつじ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_musashigatsuji", "lang": "ko", "text": "무사시가츠지", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_musashigatsuji", "lang": "en", "text": "Musashigatsuji", "source": "rule"}
+- {"entity_type": "node", "id": "n_owaricho", "lang": "ja", "text": "尾張町", "kana": "おわりちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_owaricho", "lang": "ko", "text": "오와리초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_owaricho", "lang": "en", "text": "Owaricho", "source": "rule"}
+- {"entity_type": "node", "id": "n_hashibacho", "lang": "ja", "text": "橋場町", "kana": "はしばちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_hashibacho", "lang": "ko", "text": "하시바초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_hashibacho", "lang": "en", "text": "Hashibacho", "source": "rule"}
+- {"entity_type": "node", "id": "n_misoguracho", "lang": "ja", "text": "味噌蔵町", "kana": "みそぐらちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_misoguracho", "lang": "ko", "text": "미소구라초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_misoguracho", "lang": "en", "text": "Misoguracho", "source": "rule"}
+- {"entity_type": "node", "id": "n_kenrokuenshita", "lang": "ja", "text": "兼六園下", "kana": "けんろくえんした", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_kenrokuenshita", "lang": "ko", "text": "켄로쿠엔시타", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_kenrokuenshita", "lang": "en", "text": "Kenrokuenshita", "source": "rule"}
+- {"entity_type": "node", "id": "n_dewamachi", "lang": "ja", "text": "出羽町", "kana": "でわまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_dewamachi", "lang": "ko", "text": "데와마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_dewamachi", "lang": "en", "text": "Dewamachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_shimoishibikimachi", "lang": "ja", "text": "下石引町", "kana": "しもいしびきまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_shimoishibikimachi", "lang": "ko", "text": "시모이시비키마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_shimoishibikimachi", "lang": "en", "text": "Shimoishibikimachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_kodatsuno", "lang": "ja", "text": "小立野", "kana": "こだつの", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_kodatsuno", "lang": "ko", "text": "코다츠노", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_kodatsuno", "lang": "en", "text": "Kodatsuno", "source": "rule"}
+- {"entity_type": "node", "id": "n_asanogawa_ohashi", "lang": "ja", "text": "浅野川大橋", "kana": "あさのがわおおはし", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_asanogawa_ohashi", "lang": "ko", "text": "아사노가와오하시", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_asanogawa_ohashi", "lang": "en", "text": "Asanogawaohashi", "source": "rule"}
+- {"entity_type": "node", "id": "n_morimotomachi", "lang": "ja", "text": "森下町", "kana": "もりもとまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_morimotomachi", "lang": "ko", "text": "모리모토마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_morimotomachi", "lang": "en", "text": "Morimotomachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_takamichimachi", "lang": "ja", "text": "高道町", "kana": "たかみちまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_takamichimachi", "lang": "ko", "text": "타카미치마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_takamichimachi", "lang": "en", "text": "Takamichimachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_kosakajinjamae", "lang": "ja", "text": "小坂神社前", "kana": "こさかじんじゃまえ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_kosakajinjamae", "lang": "ko", "text": "코사카진자마에", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_kosakajinjamae", "lang": "en", "text": "Kosaka-jinja-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_kasugamachi", "lang": "ja", "text": "春日町", "kana": "かすがまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_kasugamachi", "lang": "ko", "text": "카스가마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_kasugamachi", "lang": "en", "text": "Kasugamachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_naruwa", "lang": "ja", "text": "鳴和", "kana": "なるわ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_naruwa", "lang": "ko", "text": "나루와", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_naruwa", "lang": "en", "text": "Naruwa", "source": "rule"}
+- {"entity_type": "node", "id": "n_ohiguchi", "lang": "ja", "text": "大樋口", "kana": "おおひぐち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_ohiguchi", "lang": "ko", "text": "오히구치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_ohiguchi", "lang": "en", "text": "Ohiguchi", "source": "rule"}
+- {"entity_type": "node", "id": "n_higashi_kanazawa_ekimae", "lang": "ja", "text": "東金沢駅前", "kana": "ひがしかなざわえきまえ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_higashi_kanazawa_ekimae", "lang": "ko", "text": "히가시카나자와에키마에", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_higashi_kanazawa_ekimae", "lang": "en", "text": "Higashi-Kanazawa-ekimae", "source": "rule"}
+- {"entity_type": "node", "id": "n_kenchomae_kanazawa", "lang": "ja", "text": "県庁前", "kana": "けんちょうまえ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_kenchomae_kanazawa", "lang": "ko", "text": "겐초마에", "source": "namuwiki", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_kenchomae_kanazawa", "lang": "en", "text": "Kencho-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_korimbo", "lang": "ja", "text": "香林坊", "kana": "こうりんぼう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_korimbo", "lang": "ko", "text": "코린보", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_korimbo", "lang": "en", "text": "Korimbo", "source": "rule"}
+- {"entity_type": "node", "id": "n_katamachi_kanazawa", "lang": "ja", "text": "片町", "kana": "かたまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_katamachi_kanazawa", "lang": "ko", "text": "카타마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_katamachi_kanazawa", "lang": "en", "text": "Katamachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_saigawa_ohashi", "lang": "ja", "text": "犀川大橋", "kana": "さいがわおおはし", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_saigawa_ohashi", "lang": "ko", "text": "사이가와오하시", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_saigawa_ohashi", "lang": "en", "text": "Saigawaohashi", "source": "rule"}
+- {"entity_type": "node", "id": "n_nomachihirokoji", "lang": "ja", "text": "野町広小路", "kana": "のまちひろこうじ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_nomachihirokoji", "lang": "ko", "text": "노마치히로코지", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_nomachihirokoji", "lang": "en", "text": "Nomachihirokoji", "source": "rule"}
+- {"entity_type": "node", "id": "n_nomachi_4_chome", "lang": "ja", "text": "野町四丁目", "kana": "のまちよんちょうめ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_nomachi_4_chome", "lang": "ko", "text": "노마치욘초메", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_nomachi_4_chome", "lang": "en", "text": "Nomachi 4-chome", "source": "rule"}
+- {"entity_type": "node", "id": "n_nomachi_ekimae", "lang": "ja", "text": "野町駅前", "kana": "のまちえきまえ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_nomachi_ekimae", "lang": "ko", "text": "노마치에키마에", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_nomachi_ekimae", "lang": "en", "text": "Nomachi-ekimae", "source": "rule"}
+- {"entity_type": "node", "id": "n_oyamajinjamae", "lang": "ja", "text": "尾山神社前", "kana": "おやまじんじゃまえ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_oyamajinjamae", "lang": "ko", "text": "오야마진자마에", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_oyamajinjamae", "lang": "en", "text": "Oyama-jinja-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_minamicho", "lang": "ja", "text": "南町", "kana": "みなみちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_minamicho", "lang": "ko", "text": "미나미초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_minamicho", "lang": "en", "text": "Minamicho", "source": "rule"}
+- {"entity_type": "node", "id": "n_tsutsumicho", "lang": "ja", "text": "堤町", "kana": "つつみちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_tsutsumicho", "lang": "ko", "text": "츠츠미초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_tsutsumicho", "lang": "en", "text": "Tsutsumicho", "source": "rule"}
+- {"entity_type": "node", "id": "n_ozakura", "lang": "ja", "text": "大桜", "kana": "おおざくら", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_ozakura", "lang": "ko", "text": "오자쿠라", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_ozakura", "lang": "en", "text": "Ozakura", "source": "rule"}
+- {"entity_type": "node", "id": "n_teramachi_3_chome", "lang": "ja", "text": "寺町三丁目", "kana": "てらまちさんちょうめ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_teramachi_3_chome", "lang": "ko", "text": "테라마치산초메", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_teramachi_3_chome", "lang": "en", "text": "Teramachi 3-chome", "source": "rule"}
+- {"entity_type": "node", "id": "n_teramachi_2_chome", "lang": "ja", "text": "寺町二丁目", "kana": "てらまちにちょうめ", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_teramachi_2_chome", "lang": "ko", "text": "테라마치니초메", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_teramachi_2_chome", "lang": "en", "text": "Teramachi 2-chome", "source": "rule"}
+- {"entity_type": "node", "id": "n_teramachi_kanazawa", "lang": "ja", "text": "寺町", "kana": "てらまち", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_teramachi_kanazawa", "lang": "ko", "text": "테라마치", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_teramachi_kanazawa", "lang": "en", "text": "Teramachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_hanabusacho_kanazawa", "lang": "ja", "text": "英町", "kana": "はなぶさちょう", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_hanabusacho_kanazawa", "lang": "ko", "text": "하나부사초", "source": "rule", "checked": "2026-12-22"}
+- {"entity_type": "node", "id": "n_hanabusacho_kanazawa", "lang": "en", "text": "Hanabusacho", "source": "rule"}
+- {"entity_type": "line", "id": "l_kanazawashinai_line", "lang": "ja", "text": "金沢市内線", "kana": "かなざわしないせん", "source": "wikipedia"}
+- {"entity_type": "line", "id": "l_kanazawashinai_line", "lang": "ko", "text": "호쿠리쿠 철도 카나자와 시내선", "source": "hand", "checked": "2026-12-22"}
+- {"entity_type": "line", "id": "l_kanazawashinai_line", "lang": "en", "text": "Kanazawashinai Line", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line", "lang": "ja", "text": "金沢駅前～小立野", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line", "lang": "ko", "text": "카나자와에키마에~코다츠노", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line", "lang": "en", "text": "Kanazawa-ekimae~Kodatsuno", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "lang": "ja", "text": "橋場町～東金沢駅前", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "lang": "ko", "text": "하시바초~히가시카나자와에키마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "lang": "en", "text": "Hashibacho~Higashi-Kanazawa-ekimae", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_kenrokuenshita_nomachi", "lang": "ja", "text": "兼六園下～野町駅前", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_kenrokuenshita_nomachi", "lang": "ko", "text": "켄로쿠엔시타~노마치에키마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_kenrokuenshita_nomachi", "lang": "en", "text": "Kenrokuenshita~Nomachi-ekimae", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_korimbo_musashigatsuji", "lang": "ja", "text": "香林坊～武蔵ヶ辻", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_korimbo_musashigatsuji", "lang": "ko", "text": "코린보~무사시가츠지", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_korimbo_musashigatsuji", "lang": "en", "text": "Korimbo~Musashigatsuji", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_nomachihirokoji_teramachi", "lang": "ja", "text": "野町広小路～寺町", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_nomachihirokoji_teramachi", "lang": "ko", "text": "노마치히로코지~테라마치", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_nomachihirokoji_teramachi", "lang": "en", "text": "Nomachihirokoji~Teramachi", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "lang": "ja", "text": "白銀町～金沢駅前", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "lang": "ko", "text": "시로가네초~카나자와에키마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "lang": "en", "text": "Shiroganecho~Kanazawa-ekimae", "source": "rule"}

@@ -1,0 +1,214 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+/// 지도 위에 뜨는 것들의 자리
+enum MapOverlaySlot {
+  /// 검색창과 필터 칩. 키가 아주 작은 화면에서는 아래 판들도 여기 한 묶음으로 넣어 함께 굴린다 ([MapOverlay.shortHeight])
+  bar,
+
+  /// 단독 보기 칩·도도부현 범례·연도 판·백업 안내
+  cards,
+
+  /// 오른쪽 아래 단추. 위가 지도 스타일, 아래가 전국 보기다
+  style,
+  whole,
+
+  /// 왼쪽 아래 범례 단추
+  legend,
+}
+
+/// 지도 위 단추·판의 배치. 화면 크기가 어떻든 서로 겹치지 않고 시트 밑으로 들어가지 않는다 (DESIGN §7.2).
+///
+/// 검색창·칩은 위에, 단추는 시트 바로 위에 붙는다. 키가 작은 화면(분할 화면, 누운 태블릿 창)에서는 둘이 만나므로
+/// 위의 것이 단추 쪽 가장자리를 비우고 좁아진다. 그래도 높이가 모자라면 [bar]와 [cards]가 줄어들므로 둘은 굴러가는 위젯이어야 한다.
+/// 자식의 크기를 재어 본 뒤 폭을 정해야 해서 배치를 직접 한다
+class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, RenderBox> {
+  const MapOverlay({
+    super.key,
+    required this.bar,
+    required this.cards,
+    required this.whole,
+    required this.legend,
+    required this.sheetHeight,
+    required this.legendBottom,
+    required this.legendLeft,
+    required this.legendVisible,
+    required this.padding,
+    this.style,
+  });
+
+  /// 상단바와 시트 사이가 이보다 낮으면 검색창·칩 밑에 판 하나를 온전히 둘 높이가 없다. 모두 [bar]에 한 묶음으로 넣는다
+  static const shortHeight = 240.0;
+
+  final Widget bar;
+  final Widget cards;
+  final Widget? style;
+  final Widget whole;
+  final Widget legend;
+
+  /// 접힌 시트의 높이. 단추와 판은 이 위에만 놓인다
+  final double sheetHeight;
+
+  /// 시트 위 끝에서 범례 단추 아래 끝까지. 그 밑은 지도 엔진이 그리는 출처(i) 자리다
+  final double legendBottom;
+  final double legendLeft;
+
+  /// 숨은 범례 단추의 자리는 비켜 가지 않는다. 출처(i)는 늘 비켜 간다
+  final bool legendVisible;
+
+  /// 화면의 안전 여백
+  final EdgeInsets padding;
+
+  @override
+  Iterable<MapOverlaySlot> get slots => MapOverlaySlot.values;
+
+  @override
+  Widget? childForSlot(MapOverlaySlot slot) => switch (slot) {
+        MapOverlaySlot.bar => bar,
+        MapOverlaySlot.cards => cards,
+        MapOverlaySlot.style => style,
+        MapOverlaySlot.whole => whole,
+        MapOverlaySlot.legend => legend,
+      };
+
+  @override
+  RenderMapOverlay createRenderObject(BuildContext context) => RenderMapOverlay(_values);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderMapOverlay renderObject) => renderObject.values = _values;
+
+  MapOverlayValues get _values => (sheetHeight: sheetHeight, legendBottom: legendBottom, legendLeft: legendLeft, legendVisible: legendVisible, padding: padding);
+}
+
+typedef MapOverlayValues = ({double sheetHeight, double legendBottom, double legendLeft, bool legendVisible, EdgeInsets padding});
+
+class RenderMapOverlay extends RenderBox with SlottedContainerRenderObjectMixin<MapOverlaySlot, RenderBox> {
+  RenderMapOverlay(this._values);
+
+  /// 화면 가장자리와의 틈: 위, 옆(검색창), 단추
+  static const _top = 8.0, _side = 16.0, _edge = 14.0;
+
+  /// 단추끼리, 단추와 판 사이의 틈
+  static const _gap = 8.0;
+
+  MapOverlayValues _values;
+  set values(MapOverlayValues value) {
+    if (value == _values) return;
+    _values = value;
+    markNeedsLayout();
+  }
+
+  /// 위쪽 묶음(검색창·칩·판)이 차지한 아래 끝. 지도가 이 밑에 노선과 전국을 맞춘다
+  double get contentBottom => _contentBottom;
+  double _contentBottom = 0;
+
+  /// 좁아진 검색창·칩이 그려도 되는 곳. 칩 줄은 그림자가 잘리지 않게 칸 밖까지 그리므로 옆 단추 밑으로 비친다
+  Rect? _barClip;
+  final _clipLayer = LayerHandle<ClipRectLayer>();
+
+  @override
+  void dispose() {
+    _clipLayer.layer = null;
+    super.dispose();
+  }
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final RenderBox bar = childForSlot(MapOverlaySlot.bar)!, cards = childForSlot(MapOverlaySlot.cards)!;
+    final RenderBox whole = childForSlot(MapOverlaySlot.whole)!, legend = childForSlot(MapOverlaySlot.legend)!;
+    final style = childForSlot(MapOverlaySlot.style);
+    final padding = _values.padding;
+    final bottom = math.max(0.0, size.height - _values.sheetHeight);
+    final top = padding.top + _top;
+
+    for (final child in [whole, legend, ?style]) {
+      child.layout(BoxConstraints.loose(size), parentUsesSize: true);
+    }
+    final wholeAt = Offset(size.width - padding.right - _edge - whole.size.width, bottom - _edge - whole.size.height);
+    _place(whole, wholeAt);
+    var tools = wholeAt & whole.size;
+    if (style != null) {
+      final above = Offset(wholeAt.dx, wholeAt.dy - _gap - style.size.height);
+      // 위로 쌓을 자리도 없으면 옆에 나란히 둔다
+      final at = above.dy >= top ? above : Offset(wholeAt.dx - _gap - style.size.width, wholeAt.dy);
+      _place(style, at);
+      tools = tools.expandToInclude(at & style.size);
+    }
+    final legendAt = Offset(_values.legendLeft, bottom - _values.legendBottom - legend.size.height);
+    _place(legend, legendAt);
+    // 범례 단추와 그 밑의 출처(i)를 한 묶음으로 비켜 간다
+    final marks = Rect.fromLTRB(
+      0,
+      _values.legendVisible ? legendAt.dy : bottom - _values.legendBottom,
+      legendAt.dx + legend.size.width,
+      bottom,
+    );
+
+    final barBox = _fit(bar, top, math.max(0.0, bottom - _gap - top), tools, marks);
+    final full = size.width - padding.horizontal - _side * 2;
+    _barClip = barBox.width < full - .5 ? Rect.fromLTRB(barBox.left - _gap, barBox.top - _gap, barBox.right + _gap, bottom) : null;
+    final cardsBox = _fit(cards, barBox.bottom, math.max(0.0, bottom - _gap - barBox.bottom), tools, marks);
+    _contentBottom = cardsBox.bottom;
+  }
+
+  /// [child]를 [top]에서부터 놓는다. 단추([tools]·[marks])와 닿으면 닿는 쪽 가장자리만 비우고 다시 잰다
+  Rect _fit(RenderBox child, double top, double maxHeight, Rect tools, Rect marks) {
+    final padding = _values.padding;
+    final wideLeft = padding.left + _side, wideRight = size.width - padding.right - _side;
+    final narrowLeft = math.max(wideLeft, marks.right + _gap), narrowRight = math.min(wideRight, tools.left - _gap);
+    late Rect box;
+    for (final (left, right) in [(wideLeft, wideRight), (wideLeft, narrowRight), (narrowLeft, wideRight), (narrowLeft, narrowRight)]) {
+      child.layout(BoxConstraints(maxWidth: math.max(0, right - left), maxHeight: maxHeight), parentUsesSize: true);
+      box = Offset(left, top) & child.size;
+      // 틈까지 재어 바짝 붙지 않게 한다. 단추의 그림자와 (i)가 판에 눌리지 않는다
+      if (!box.overlaps(tools.inflate(_gap - .5)) && !box.overlaps(marks)) break;
+    }
+    _place(child, box.topLeft);
+    return box;
+  }
+
+  void _place(RenderBox child, Offset at) => (child.parentData! as BoxParentData).offset = at;
+
+  /// 그리는 차례. 판이 굴러가도 검색창·단추 아래로 지나간다
+  static const _order = [MapOverlaySlot.cards, MapOverlaySlot.bar, MapOverlaySlot.legend, MapOverlaySlot.whole, MapOverlaySlot.style];
+
+  @override
+  Iterable<RenderBox> get children => [for (final slot in _order) ?childForSlot(slot)];
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    void draw(PaintingContext context, Offset offset, RenderBox child) =>
+        context.paintChild(child, offset + (child.parentData! as BoxParentData).offset);
+    final bar = childForSlot(MapOverlaySlot.bar);
+    for (final child in children) {
+      if (child == bar && _barClip != null) {
+        _clipLayer.layer = context.pushClipRect(
+          needsCompositing,
+          offset,
+          _barClip!,
+          (context, offset) => draw(context, offset, child),
+          oldLayer: _clipLayer.layer,
+        );
+      } else {
+        draw(context, offset, child);
+      }
+    }
+    if (_barClip == null) _clipLayer.layer = null;
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children.toList().reversed) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) => child.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
+  }
+}

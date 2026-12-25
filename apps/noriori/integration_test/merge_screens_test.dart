@@ -14,7 +14,7 @@ import 'package:noriori/main.dart' as app;
 import 'package:noriori_core/noriori_core.dart';
 
 /// 병합 전 확인 창, 병합 전 기록 목록, 되돌리기 전 확인 창을 실제 팩과 실제 기록으로 찍는다
-/// (docs/research/audit9-2-app-retention-design.md §6). `tools/dev/tour.sh`가 `TOUR_SHOT:` 줄마다 갈무리한다.
+/// (ARCHITECTURE §3.7). `tools/dev/tour.sh`가 `TOUR_SHOT:` 줄마다 갈무리한다.
 ///
 /// 기기의 기록에 시험 기록 3건을 넣었다가 되돌린다(삭제 표시가 남는다). 시험용 기기에서만 돌린다.
 /// `--dart-define=SHOT_LANG=ko|en|ja`로 앱 언어를 고른다.

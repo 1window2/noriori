@@ -12,6 +12,8 @@ import 'package:noriori/features/map/ui/split_marker.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
 
+import 'shown_text.dart';
+
 /// 지도의 JR 녹색·그 밖 파랑 (DESIGN §7.1·§7.2): 토큰, 층 쌓기, 탄 점 필터, 반반 표식 그림, 범례.
 List<Map<String, Object?>> _layers(String style) =>
     ((jsonDecode(style) as Map<String, Object?>)['layers']! as List<Object?>).cast<Map<String, Object?>>();
@@ -40,7 +42,7 @@ Future<void> _pumpLegend(
   bool heat = false,
   int? year,
   double width = 320,
-  double scale = 1.4,
+  double scale = maxTextScale,
   Brightness brightness = Brightness.light,
 }) async {
   tester.view.physicalSize = Size(width, 640);
@@ -345,15 +347,15 @@ void main() {
 
   group('범례', () {
     for (final locale in AppLocale.values) {
-      testWidgets('${locale.languageCode}: 320dp·1.4배 글자에서 넘치지 않고 네 묶음이 다 보인다', (tester) async {
+      testWidgets('${locale.languageCode}: 320dp·가장 큰 글자에서 넘치지 않고 네 묶음이 다 보인다', (tester) async {
         await _pumpLegend(tester, locale: locale, showClosed: true, heat: true, year: 1990);
         expect(tester.takeException(), isNull);
         final t = locale.translations.map;
-        for (final text in [t.legend, t.legendLines, t.legendStations, t.closed, t.legendOther, t.legendRiddenJr, t.legendRiddenOther, t.legendMixed, t.legendWalk]) {
+        for (final text in [t.legend, t.legendLines, t.legendStations, t.closed, t.legendOther, t.legendRiddenJr, t.legendRiddenOther, t.legendMixed, locale.translations.transferKind.indirect]) {
           await tester.scrollUntilVisible(find.text(text), 40, scrollable: find.byType(Scrollable).first);
           expect(find.text(text), findsOneWidget, reason: text);
         }
-        await tester.scrollUntilVisible(find.text(t.yearHint), 40, scrollable: find.byType(Scrollable).first);
+        await tester.scrollUntilVisible(findShown(t.yearHint), 40, scrollable: find.byType(Scrollable).first);
         expect(find.textContaining(t.legendHeat), findsOneWidget);
         expect(find.text(t.legendOff), findsNothing);
         expect(tester.takeException(), isNull);
@@ -368,14 +370,14 @@ void main() {
         final dim = find.ancestor(of: find.text(t.legendClosedRidden), matching: find.byType(Opacity));
         expect(tester.widget<Opacity>(dim.first).opacity, 0.45);
         // 다른 묶음은 흐리지 않다
-        expect(find.ancestor(of: find.text(t.legendWalk), matching: find.byType(Opacity)), findsNothing);
+        expect(find.ancestor(of: find.text(locale.translations.transferKind.indirect), matching: find.byType(Opacity)), findsNothing);
         // 히트맵과 옛 철도망 안내는 그것을 켰을 때만이다
         expect(find.textContaining(t.legendHeat), findsNothing);
-        expect(find.text(t.yearHint), findsNothing);
+        expect(findShown(t.yearHint), findsNothing);
       });
     }
 
-    testWidgets('범례 단추: 44dp 누름 자리, 32dp 둥근 판, 구분선 테, 읽는 이름은 「범례」이고 누르면 끌기 손잡이 없는 시트가 열린다', (tester) async {
+    testWidgets('범례 단추: 44dp 누름 자리, 32dp 둥근 판, 구분선 테, 읽는 이름은 「범례」이고 누르면 끌기 손잡이가 있는 시트가 열린다', (tester) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
@@ -393,7 +395,8 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(find.byType(MapLegendButton)), const Size(44, 44));
+      final target = tester.getSize(find.byType(MapLegendButton));
+      expect(target.width >= 44 && target.height >= 44, isTrue);
       final disc = tester.widget<DecoratedBox>(
         find.descendant(of: find.byType(MapLegendButton), matching: find.byType(DecoratedBox)).first,
       );
@@ -404,9 +407,65 @@ void main() {
       await tester.tap(find.byType(MapLegendButton));
       await tester.pumpAndSettle();
       expect(find.byType(MapLegend), findsOneWidget);
-      expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isNot(true));
+      expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isTrue);
       semantics.dispose();
     });
+
+    for (final (platform, info) in [(TargetPlatform.iOS, MapInfoMark.ios), (TargetPlatform.android, MapInfoMark.android)]) {
+      testWidgets('범례 원은 출처(i) 원과 크기·세로 축이 같고 틈은 8~10dp, 누름 자리는 (i)를 가리지 않는다 (${platform.name})', (tester) async {
+        for (final width in [320.0, 390.0, 1024.0]) {
+          tester.view.physicalSize = Size(width, 800);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final taps = <String>[];
+          // 시트 위 끝이 y=600인 지도. (i)는 지도 엔진이 그리므로 잰 원을 그 자리에 둔다
+          const sheet = 200.0;
+          await tester.pumpWidget(TranslationProvider(
+            child: MaterialApp(
+              theme: appTheme(Brightness.light).copyWith(platform: platform),
+              home: Stack(children: [
+                Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => taps.add('map'))),
+                Positioned(
+                  left: info.center.dx - info.size / 2,
+                  bottom: sheet + info.center.dy - info.size / 2,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => taps.add('info'),
+                    child: SizedBox.square(key: const ValueKey('info'), dimension: info.size),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  bottom: sheet + MapLegendButton.bottomOf(platform),
+                  child: MapLegendButton(visible: true, onPressed: () => taps.add('legend')),
+                ),
+              ]),
+            ),
+          ));
+          final mark = tester.getRect(find.byKey(const ValueKey('info')));
+          final disc = tester.getRect(find.descendant(of: find.byType(MapLegendButton), matching: find.byType(DecoratedBox)).first);
+          expect(disc.width, moreOrLessEquals(mark.width, epsilon: .01));
+          expect(disc.height, moreOrLessEquals(disc.width, epsilon: .01));
+          expect(disc.center.dx, moreOrLessEquals(mark.center.dx, epsilon: .01));
+          expect(mark.top - disc.bottom, inInclusiveRange(8, 10));
+          final target = tester.getRect(find.byType(MapLegendButton));
+          expect(target.overlaps(mark), isFalse);
+          expect(target.left, 0);
+          for (final (at, who) in [
+            (disc.center, 'legend'),
+            (Offset(disc.center.dx, disc.bottom + 2), 'legend'),
+            (Offset(disc.center.dx, disc.bottom + 7), 'legend'),
+            (Offset(disc.center.dx, disc.top - 12), 'legend'),
+            (Offset(mark.center.dx, mark.top + 1), 'info'),
+            (mark.center, 'info'),
+          ]) {
+            taps.clear();
+            await tester.tapAt(at);
+            expect(taps, [who], reason: '$width $at');
+          }
+        }
+      });
+    }
 
     testWidgets('범례 단추를 숨기면 누를 수 없고 읽히지 않는다', (tester) async {
       var taps = 0;

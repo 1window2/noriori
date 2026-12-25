@@ -40,6 +40,12 @@ void main() {
       expect(matchesStationQuery('쵸시', const ['조시', '초시']), isTrue);
     });
 
+    test('영어 이름의 장음 기호는 붙여 쳐도 떼고 쳐도 맞는다', () {
+      for (final query in ['anjo', 'Anjō', 'ANJŌ']) {
+        expect(matchesStationQuery(query, const ['Anjō', '安城', 'あんじょう']), isTrue, reason: query);
+      }
+    });
+
     test('읽기가 없는 역(다른 언어판)은 이름으로만 찾고, 빈 검색어는 모두 맞는다', () {
       expect(matchesStationQuery('とう', const ['Tokyo', '東京', null]), isFalse);
       expect(matchesStationQuery('', const <String?>[null]), isTrue);

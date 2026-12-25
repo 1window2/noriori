@@ -1,13 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/nav_tile.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/controller/import_controller.dart';
@@ -26,8 +29,10 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 병합 미리보기·되돌리기·격리 복구·보관 기간의 화면 (docs/research/audit9-2-app-retention-design.md §6).
-// 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 넘침까지 본다.
+import 'shown_text.dart';
+
+// 병합 미리보기·되돌리기·격리 복구·보관 기간의 화면 (ARCHITECTURE §3.1·§3.7).
+// 세 언어, 좁은 폭(320), 가장 큰 글자로 넘침까지 본다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
 final class _FileAssets implements PackAssets {
@@ -51,7 +56,7 @@ final _place = LocalBackupFolder(Directory('없는-폴더'));
 const _at = 1764838800000;
 
 SnapshotEntry _entry(int at, {int? rows = 12}) =>
-    SnapshotEntry(folder: _place, name: premergeName(at), takenAt: at, rowCount: rows);
+    SnapshotEntry(folder: _place, name: premergeName(at), takenAt: at, rideCount: rows);
 
 MergeOffer _offer({bool revert = false, MergePreview? preview, List<PreviewRow>? rows}) => MergeOffer(
       contents: _nothing,
@@ -92,7 +97,21 @@ MergeOffer _offer({bool revert = false, MergePreview? preview, List<PreviewRow>?
 
 /// 폴더와 세션 없이 화면만 본다. 부른 것을 적어 둔다.
 final class _FakeBackup extends BackupController {
-  _FakeBackup({this.offers = const {}, this.entries = const [], this.revert, this.salvaged, this.outcome});
+  _FakeBackup({this.offers = const {}, this.entries = const [], this.revert, this.salvaged, this.outcome, this.after, this.folder = '백업', this.deviceFails = false});
+
+  final String folder;
+
+  /// 기기가 폴더 고르기와 파일 쓰기를 거절한다
+  final bool deviceFails;
+
+  @override
+  Future<FolderPick?> pick() async => deviceFails ? throw PlatformException(code: 'bookmark') : null;
+
+  @override
+  Future<int> exportQuarantined() async => deviceFails ? throw PlatformException(code: 'write') : 0;
+
+  /// 「지금 백업」을 누른 뒤의 상태
+  final BackupState? after;
 
   final Map<String, MergeOffer> offers;
   List<SnapshotEntry> entries;
@@ -106,12 +125,15 @@ final class _FakeBackup extends BackupController {
   final salvagedFrom = <String>[];
 
   @override
-  BackupState build() => const BackupState(folder: FolderStatus(name: '백업', granted: true));
+  BackupState build() => BackupState(folder: FolderStatus(name: folder, granted: true));
+
+  @override
+  Future<void> run() async => state = after ?? state;
 
   @override
   Future<List<BackupCandidate>> candidates() async => [
         for (final name in offers.keys)
-          BackupCandidate(name: name, state: CandidateState.ready, exportedAt: _at - 1000, rowCount: 7),
+          BackupCandidate(name: name, state: CandidateState.ready, exportedAt: _at - 1000, rideCount: 7),
       ];
 
   @override
@@ -201,8 +223,10 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
         child: MaterialApp(
           theme: appTheme(Brightness.light),
           locale: Locale(locale.languageCode),
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
             child: child!,
           ),
           home: home,
@@ -265,19 +289,19 @@ void main() {
       }
       expect(find.text('1'), findsOneWidget);
       expect(find.text(p.deleted), findsOneWidget);
-      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(findShown('도카이도 본선 · 산요 본선'), findsOneWidget);
       expect(find.textContaining('도쿄 → 신오사카'), findsOneWidget);
-      expect(find.text(p.change(field: p.line, before: '도카이도 본선', after: '도카이도 신칸센')), findsOneWidget);
-      expect(find.text(p.change(field: p.from, before: '도쿄', after: '시나가와')), findsOneWidget);
+      expect(findShown(p.change(field: p.line, before: '도카이도 본선', after: '도카이도 신칸센')), findsOneWidget);
+      expect(findShown(p.change(field: p.from, before: '도쿄', after: '시나가와')), findsOneWidget);
       // 날짜가 없어지면 「날짜 모름」으로 적는다
-      expect(find.textContaining('→ ${p.noDate}'), findsOneWidget);
+      expect(findShownContaining('→ ${p.noDate}'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 목록을 내리면 나머지 줄이 나온다: 역 방문의 역, 여정의 이름, 지워지는 기록
-      await tester.scrollUntilVisible(find.text('소야 본선'), 120, scrollable: find.byType(Scrollable).last);
-      expect(find.text(p.change(field: p.station, before: '왓카나이', after: '미나미왓카나이')), findsOneWidget);
-      expect(find.text(p.other), findsOneWidget);
-      expect(find.text(p.change(field: p.name, before: '간사이 여행', after: '긴키 여행')), findsOneWidget);
+      await tester.scrollUntilVisible(findShown('소야 본선'), 120, scrollable: find.byType(Scrollable).last);
+      expect(findShown(p.change(field: p.station, before: '왓카나이', after: '미나미왓카나이')), findsOneWidget);
+      expect(findShown(p.other), findsOneWidget);
+      expect(findShown(p.change(field: p.name, before: '간사이 여행', after: '긴키 여행')), findsOneWidget);
       expect(find.textContaining('아사히카와 → 왓카나이'), findsOneWidget);
       // 지워지는 기록의 줄에도 「삭제」라고 적는다 (건수 칸과 합쳐 2번)
       expect(find.text(p.deleted), findsNWidgets(2));
@@ -305,11 +329,11 @@ void main() {
         revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
-      expect(find.text(t.data.fileRows(n: 7)), findsNWidgets(2));
+      expect(findShown(t.data.fileRows(n: 7)), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
       // 살아 있는 기록이 바뀌거나 지워지는 파일: 확인 창이 먼저다. 취소하면 아무것도 하지 않는다
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).first);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).first);
       expect(find.text(p.title), findsOneWidget);
       expect(fake.committed, isEmpty);
       await tester.tap(find.widgetWithText(OutlinedButton, p.cancel));
@@ -317,10 +341,10 @@ void main() {
       expect(fake.committed, isEmpty);
 
       // 새로 들어오거나 되살아나는 것뿐인 파일: 묻지 않고 합친다
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).last);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).last);
       expect(find.text(p.title), findsNothing);
       expect(fake.committed.single.preview.added, 5);
-      expect(find.text('${p.added} 5 · ${p.revived} 1'), findsOneWidget);
+      expect(findShown('${p.added} 5 · ${p.revived} 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 결과 안내의 「되돌리기」: 되돌리면 달라지는 것을 보여 주고 확인을 받는다
@@ -330,8 +354,106 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, p.revert));
       await tester.pumpAndSettle();
       expect(fake.committed.last.revert, isTrue);
-      expect(find.text('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
+      expect(findShown('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('결과 알림의 되돌리기: 복원 화면을 닫은 뒤에도 묻고 되돌린다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final p = t.data.preview;
+      final fake = _FakeBackup(
+        offers: {'plain.json': _offer(preview: const MergePreview(added: 5), rows: const [])},
+        revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
+      );
+      await _pump(
+        tester,
+        locale,
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const RestoreScreen())),
+              child: const Text('열기'),
+            ),
+          ),
+        ),
+        [backupControllerProvider.overrideWith(() => fake)],
+      );
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      await _tap(tester, findShown(t.data.fileRows(n: 7)));
+      Navigator.of(tester.element(find.byType(RestoreScreen))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(RestoreScreen), findsNothing);
+      await tester.tap(find.widgetWithText(SnackBarAction, p.revert));
+      await tester.pumpAndSettle();
+      expect(find.text(p.revertTitle), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, p.revert));
+      await tester.pumpAndSettle();
+      expect(fake.committed.last.revert, isTrue);
+      expect(findShown('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('결과 알림에서 되돌리면 복원 화면의 병합 전 기록 목록도 새로 읽는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final p = t.data.preview;
+      final fake = _FakeBackup(
+        offers: {'plain.json': _offer(preview: const MergePreview(added: 5), rows: const [])},
+        revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
+      );
+      await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)));
+      // 되돌리기 직전의 기록도 병합 전 기록으로 남는다
+      fake.entries = [_entry(_at, rows: 31)];
+      await tester.tap(find.widgetWithText(SnackBarAction, p.revert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, p.revert));
+      await tester.pumpAndSettle();
+      expect(find.text(t.data.fileRows(n: 31), skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('긴 백업 폴더 이름도 넘치지 않고 제목이 보인다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      for (final screen in [const DataSettingsScreen(), const RestoreScreen()]) {
+        await _pump(tester, locale, screen, [
+          backupControllerProvider.overrideWith(() => _FakeBackup(folder: 'Documents/Train rides backup 2026 noriori')),
+          osBackupLargeProvider.overrideWith((ref) async => false),
+          closedCopiesProvider.overrideWithValue(const []),
+          importedFilesProvider.overrideWith((ref) async => const {}),
+        ]);
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.text(t.data.folder)).width, greaterThan(60));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('기기가 폴더 고르기를 거절하면 두 화면 모두 다시 고르라고 알린다. 내보내기 실패는 내보내기 실패다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      for (final screen in [const DataSettingsScreen(), RestoreScreen(onFinish: () {})]) {
+        await _pump(tester, locale, screen, [
+          backupControllerProvider.overrideWith(() => _FakeBackup(deviceFails: true)),
+          osBackupLargeProvider.overrideWith((ref) async => false),
+          closedCopiesProvider.overrideWithValue(const []),
+          importedFilesProvider.overrideWith((ref) async => const {}),
+        ]);
+        await _tap(tester, find.text(t.data.folder));
+        expect(tester.takeException(), isNull);
+        expect(findShown(t.data.notice.folderLost), findsOneWidget);
+        if (screen is RestoreScreen) {
+          await _tap(tester, findShown(t.data.exportQuarantined));
+          expect(findShown(t.data.exportFailed), findsOneWidget);
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('확인 창의 제목은 잘리지 않는다 ($code)', (tester) async {
+      final p = locale.buildSync().data.preview;
+      for (final revert in [false, true]) {
+        await _pump(tester, locale, MergePreviewDialog(offer: _offer(revert: revert)), const []);
+        final title = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(revert ? p.revertTitle : p.title), matching: find.byType(RichText)));
+        expect(title.didExceedMaxLines, isFalse);
+      }
     });
 
     testWidgets('처음 보는 기기의 파일: 미리보기 창과 결과에 한 줄로 알린다 ($code)', (tester) async {
@@ -345,21 +467,21 @@ void main() {
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
       // 바뀌는 기록이 있는 파일: 확인 창의 건수 아래에 한 줄
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).first);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).first);
       expect(find.text(p.title), findsOneWidget);
-      expect(find.text(p.unseenDevice), findsOneWidget);
+      expect(findShown(p.unseenDevice), findsOneWidget);
       expect(tester.takeException(), isNull);
       // 알림 줄이 목록과 단추를 밀어내지 않는다
-      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(findShown('도카이도 본선 · 산요 본선'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, p.merge).hitTestable(), findsOneWidget);
       await tester.tap(find.widgetWithText(OutlinedButton, p.cancel));
       await tester.pumpAndSettle();
 
       // 새로 들어오는 것뿐인 파일: 묻지 않고 합치되 결과에 적고, 옆의 「되돌리기」로 물린다
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).last);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).last);
       expect(find.text(p.title), findsNothing);
       expect(fake.committed.single.preview.unseenDevices, 2);
-      expect(find.text('${p.added} 5 · ${p.unseenDevice}'), findsOneWidget);
+      expect(findShown('${p.added} 5 · ${p.unseenDevice}'), findsOneWidget);
       expect(find.widgetWithText(SnackBarAction, p.revert), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -377,7 +499,7 @@ void main() {
       await tester.tap(find.text('열기'));
       await tester.pumpAndSettle();
       expect(find.text(p.title), findsOneWidget);
-      expect(find.text(p.unseenDevice), findsNothing);
+      expect(findShown(p.unseenDevice), findsNothing);
     });
 
     // 14회차: 다른 화면으로 가는 줄(복원·가져오기)만 꺾쇠를 달고, 그 자리에서 일하는 줄(지금 백업·내보내기)은 달지 않는다
@@ -391,7 +513,7 @@ void main() {
       ]);
       expect(tester.takeException(), isNull);
       Future<Finder> row(String title) async {
-        final text = find.text(title);
+        final text = findShown(title);
         await tester.scrollUntilVisible(text, 120, scrollable: find.byType(Scrollable).first);
         return find.ancestor(of: text, matching: find.byType(ListTile)).first;
       }
@@ -407,7 +529,35 @@ void main() {
       ]) {
         final tile = await row(title);
         expect(find.descendant(of: tile, matching: find.byIcon(Icons.chevron_right)), opens ? findsOneWidget : findsNothing, reason: title);
-        if (opens) expect(find.ancestor(of: find.text(title), matching: find.byType(NavTile)), findsOneWidget, reason: title);
+        if (opens) expect(find.ancestor(of: findShown(title), matching: find.byType(NavTile)), findsOneWidget, reason: title);
+      }
+    });
+
+    // 바뀐 기록이 없으면 새 파일을 쓰지 않아 화면에 달라지는 것이 없다. 눌렀으면 늘 결과를 알린다
+    testWidgets('데이터 설정: 「지금 백업」은 끝나면 늘 결과를 알린다 ($code)', (tester) async {
+      final t = locale.buildSync().data;
+      const folder = FolderStatus(name: '백업', granted: true);
+      for (final (after, message) in [
+        (const BackupState(folder: folder, lastAt: _at - 1000), t.backupCurrent),
+        (const BackupState(folder: folder, lastAt: _at), t.backupDone),
+        (const BackupState(folder: folder, lastAt: _at - 1000, needsMerge: ['a.json']), t.notice.needsMerge),
+        (const BackupState(folder: folder, lastAt: _at - 1000, failed: true), t.lastFailed),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, locale, const Scaffold(body: DataSettingsScreen()), [
+          backupControllerProvider.overrideWith(() => _FakeBackup(after: after)),
+          nowProvider.overrideWithValue(() => _at),
+          osBackupLargeProvider.overrideWith((ref) async => false),
+          closedCopiesProvider.overrideWithValue(const []),
+          importedFilesProvider.overrideWith((ref) async => const {}),
+        ]);
+        final button = findShown(t.backupNow);
+        await tester.scrollUntilVisible(button, 120, scrollable: find.byType(Scrollable).first);
+        await tester.tap(button);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 750));
+        expect(find.descendant(of: find.byType(SnackBar), matching: findShown(message)), findsOneWidget, reason: message);
+        expect(tester.takeException(), isNull);
       }
     });
 
@@ -431,7 +581,8 @@ void main() {
         expect(shown, contains('기\u2060기 식\u2060별\u2060자'));
         expect(shown, contains('메\u2060모\u00A0· '));
       } else {
-        expect(shown, t.data.exportBackupContains);
+        // 일본어는 줄머리 금칙과 끝 글자만 묶는다
+        expect(shown, noWidow(t.data.exportBackupContains));
       }
       // 화면 읽기(VoiceOver·TalkBack)는 이음표 없는 원래 글을 읽는다
       for (final text in [t.data.exportBackupContains, t.data.exportShareHint]) {
@@ -440,7 +591,7 @@ void main() {
         expect(w.semanticsLabel, isNot(contains('\u2060')));
       }
       // 내보내기 세 줄 바로 아래다
-      final export = find.text(t.data.exportFull);
+      final export = findShown(t.data.exportFull);
       expect(tester.getTopLeft(notice).dy, greaterThan(tester.getTopLeft(export).dy));
       // 왼쪽 선이 위아래 ListTile 글과 같다
       expect(tester.getTopLeft(notice).dx, tester.getTopLeft(export).dx);
@@ -457,7 +608,7 @@ void main() {
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
       await tester.scrollUntilVisible(find.text(t.data.snapshots), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.text(t.data.snapshotsHint(days: keepDays)), findsOneWidget);
+      expect(findShown(t.data.snapshotsHint(days: keepDays)), findsOneWidget);
       await tester.scrollUntilVisible(find.text(t.data.fileUnreadable), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(t.data.fileRows(n: 12)), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -467,7 +618,7 @@ void main() {
 
       await _tap(tester, find.widgetWithText(TextButton, t.data.snapshotRevert).first);
       expect(find.text(p.revertTitle), findsOneWidget);
-      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(findShown('도카이도 본선 · 산요 본선'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.widgetWithText(FilledButton, p.revert));
       await tester.pumpAndSettle();
@@ -494,7 +645,7 @@ void main() {
         MergePreviewDialog(offer: _offer(revert: true, preview: const MergePreview(), rows: const [])),
         const [],
       );
-      expect(find.text(p.none), findsOneWidget);
+      expect(findShown(p.none), findsOneWidget);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, p.revert)).onPressed, isNull);
       expect(tester.takeException(), isNull);
     });
@@ -516,11 +667,11 @@ void main() {
         RestoreScreen(onFinish: () => finished = true),
         [backupControllerProvider.overrideWith(() => fake)],
       );
-      await _tap(tester, find.text(t.data.salvage));
+      await _tap(tester, findShown(t.data.salvage));
       expect(fake.salvagedFrom, ['1764838800000']);
       expect(fake.committed, hasLength(1));
       expect(
-        find.text('${t.data.salvaged(n: 2)} · ${t.data.salvageUnreadable} · ${t.data.preview.added} 3'),
+        findShown('${t.data.salvaged(n: 2)} · ${t.data.salvageUnreadable} · ${t.data.preview.added} 3'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -534,9 +685,9 @@ void main() {
       final t = locale.buildSync();
       final fake = _FakeBackup(salvaged: const Salvaged(contents: _nothing, unreadable: QuarantineSalvage.tables, dropped: 0));
       await _pump(tester, locale, RestoreScreen(onFinish: () {}), [backupControllerProvider.overrideWith(() => fake)]);
-      await _tap(tester, find.text(t.data.salvage));
+      await _tap(tester, findShown(t.data.salvage));
       expect(fake.committed, isEmpty);
-      expect(find.textContaining(t.data.salvageNone), findsOneWidget);
+      expect(findShownContaining(t.data.salvageNone), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -560,7 +711,7 @@ void main() {
         [backupControllerProvider.overrideWith(() => fake), closedCopiesProvider.overrideWithValue(copies)],
       );
       expect(find.text(t.data.closedCopies), findsOneWidget);
-      expect(find.text(t.data.closedCopiesHint(days: keepDays)), findsOneWidget);
+      expect(findShown(t.data.closedCopiesHint(days: keepDays)), findsOneWidget);
       expect(find.text('user.sqlite, user.sqlite-wal'), findsOneWidget);
       expect(find.widgetWithText(TextButton, t.data.salvageShort), findsNWidgets(2));
       expect(tester.takeException(), isNull);
@@ -568,7 +719,7 @@ void main() {
       await _tap(tester, find.widgetWithText(TextButton, t.data.salvageShort).first);
       expect(fake.salvagedFrom, ['1764000000000']);
       expect(fake.committed, hasLength(1));
-      expect(find.textContaining(t.data.salvaged(n: 1)), findsOneWidget);
+      expect(findShownContaining(t.data.salvaged(n: 1)), findsOneWidget);
       ScaffoldMessenger.of(tester.element(find.byType(ClosedCopiesSection))).clearSnackBars();
       await tester.pumpAndSettle();
 
@@ -597,7 +748,7 @@ void main() {
         backupControllerProvider.overrideWith(() => fake),
         importControllerProvider.overrideWith(() => _FixedImport(ImportFullReady('full.csv', _offer()))),
       ]);
-      expect(find.text('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
+      expect(findShown('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _tap(tester, find.widgetWithText(FilledButton, p.merge));
       expect(find.text(p.title), findsOneWidget);
@@ -605,7 +756,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(fake.committed, hasLength(1));
       // 병합 뒤: 건수와 되돌리기
-      expect(find.text('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
+      expect(findShown('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, t.importing.undo), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -620,7 +771,7 @@ void main() {
         ),
       ]);
       await _tap(tester, find.widgetWithText(FilledButton, t.data.preview.merge));
-      expect(find.text(t.data.unsaved), findsOneWidget);
+      expect(findShown(t.data.unsaved), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -659,9 +810,22 @@ void main() {
         newsHistoryProvider.overrideWith((ref) async => const NewsData(items: [], names: {})),
       ]);
       expect(find.text(t.news.recordChanges), findsNothing);
-      expect(find.text(t.news.keep(days: keepDays)), findsNothing);
+      expect(findShown(t.news.keep(days: keepDays)), findsNothing);
       expect(find.text(t.news.networkChanges), findsOneWidget);
-      expect(find.text(t.news.latest(n: newsHistoryLimit)), findsNothing);
+      expect(findShown(t.news.latest(n: newsHistoryLimit)), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('소식 창: 다 싣지 못한 기록 변경도 「그 밖에 n건」에 센다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const NewsGate(child: Scaffold()), [
+        nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
+        unseenNewsProvider.overrideWith(
+          (ref) async => NewsData(items: const [], names: const {}, changes: [for (var i = 0; i < 9; i++) RideChange(lineId: 'l$i', label: 'L$i', before: 10, after: 12)]),
+        ),
+      ]);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text(t.news.more(n: 5)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -720,11 +884,11 @@ void main() {
         closedRidesProvider.overrideWith((ref) async => (rides, const {'a': '가', 'b': '나', 'c': '다', 'd': '라'})),
       ]);
       await _tap(tester, find.text(t.collection.closed));
-      expect(find.textContaining(t.collection.closedUnknown), findsOneWidget);
-      final unknown = tester.widget<Text>(find.textContaining(t.collection.closedUnknown));
+      expect(findShownContaining(t.collection.closedUnknown), findsOneWidget);
+      final unknown = tester.widget<Text>(findShownContaining(t.collection.closedUnknown));
       expect(unknown.data, isNot(contains('?')), reason: '「?년 폐지」라고 적지 않는다');
-      expect(find.textContaining(t.collection.closedYear(year: '196?')), findsOneWidget, reason: '연대만 알면 그대로다');
-      expect(find.textContaining(t.collection.closedYear(year: '2017')), findsOneWidget);
+      expect(findShownContaining(t.collection.closedYear(year: '196?')), findsOneWidget, reason: '연대만 알면 그대로다');
+      expect(findShownContaining(t.collection.closedYear(year: '2017')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -767,7 +931,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(dir),
       assets: _FileAssets(),
-      appBuild: 8,
+      appBuild: 13,
       connect: openDirect,
       interpreter: (db) async {
         loaded = Network(await NetworkReader(db).read());
@@ -890,7 +1054,10 @@ void main() {
     expect((strange.preview.unseenDevices, strange.preview.added, strange.asksFirst), (1, 1, false));
     expect((await backup.offerContents(foreign, foreign: false)).preview.unseenDevices, 0);
     final changed = offer.rows.first;
-    final names = await reader.nodeNames([picked[0].nodes.first, picked[0].nodes.last, middle], lineId: picked[0].line);
+    // 기록 목록과 같은 규칙이다: 날짜 모름이면 그 구간을 탈 수 있던 마지막 날의 이름이다
+    Future<Map<String, String>> namesOf(String to) => reader.nodeNames([picked[0].nodes.first, to],
+        lineId: picked[0].line, date: RideInterpreter(network).ride(ride('keep', 0, to: to)).effectiveHi);
+    final names = {...await namesOf(middle), ...await namesOf(picked[0].nodes.last)};
     expect(changed.title, book.lines[picked[0].line], reason: '저장된 글자가 아니라 판의 노선 이름이다');
     expect(changed.span, '${names[picked[0].nodes.first]} → ${names[picked[0].nodes.last]}');
     final to = changed.changes.firstWhere((change) => change.field == DiffField.to);
@@ -913,7 +1080,7 @@ void main() {
     // 되돌리기: 스냅샷 목록에서 골라 미리보기를 보고 되돌린다
     clock += 1000;
     final entry = (await backup.snapshots()).single;
-    expect((entry.name, entry.rowCount), (merged.premerge, 2));
+    expect((entry.name, entry.rideCount), (merged.premerge, 2));
     final revert = (await backup.offerRevert(entry))!;
     expect(revert.revert, isTrue);
     expect((revert.preview.added, revert.preview.changed, revert.preview.deleted, revert.preview.revived), (0, 1, 1, 1));

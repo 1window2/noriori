@@ -3,7 +3,9 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../i18n/strings.g.dart';
+import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
 
 /// 검색 결과 한 줄. 역을 찾으면 그 역을 지나는 노선마다 한 줄이다.
 final class SearchRow {
@@ -17,10 +19,31 @@ final class SearchRow {
     this.serviceId,
     this.kind,
     this.id,
+    this.dim = false,
+    this.plainSubtitle,
   });
 
   final String title;
   final String subtitle;
+
+  /// 부제가 찾은 말에 따라 달라진 줄(구간 애칭으로 찾은 노선)의 평소 부제. 최근 검색은 이것으로 적는다([plain]).
+  final String? plainSubtitle;
+
+  /// 찾은 말과 상관없는 평소의 줄. 최근 검색에 이 꼴로 남는다.
+  SearchRow get plain => plainSubtitle == null
+      ? this
+      : SearchRow(
+          title: title,
+          subtitle: plainSubtitle!,
+          lineId: lineId,
+          routeId: routeId,
+          fromNode: fromNode,
+          focusNode: focusNode,
+          serviceId: serviceId,
+          kind: kind,
+          id: id,
+          dim: dim,
+        );
   final String lineId;
   final String? routeId;
   final String? fromNode;
@@ -35,6 +58,9 @@ final class SearchRow {
   /// 시험이 손으로 만든 줄은 비어 있을 수 있다([RecentSearchKey.of]가 나머지 칸에서 고른다)
   final String? kind;
   final String? id;
+
+  /// 지금 이 역에 서지 않는 노선(폐역·폐선)의 역 줄. 흐리게 아래에 두고, 누르면 날짜 모름으로 연다 (DESIGN §5.4 「그날 원칙」).
+  final bool dim;
 }
 
 /// 찾기 결과를 줄로 바꿀 때 쓰는 것들. 찾기와 최근 검색이 같은 규칙으로 줄을 만든다.
@@ -114,7 +140,7 @@ Future<List<SearchRow>> searchRowsFor(
   }
   // 역·운행 계통·열람 전용 항목의 이름은 찾을 때 읽은 이름 행에서 고른다(DB를 다시 읽지 않는다, 13회차)
   final nodeHits = {for (final hit in hits) if (hit.kind == 'node') hit.id: hit};
-  final stationTitle = <(String, String), String>{
+  final stationTitle = <(String, String), String?>{
     for (final MapEntry(key: lineId, value: nodes) in byLine.entries)
       for (final node in nodes) (node, lineId): nodeHits[node]!.name(lineId: lineId),
   };
@@ -127,7 +153,7 @@ Future<List<SearchRow>> searchRowsFor(
     return null;
   }
 
-  // 운행 계통의 끝 역 이름과 열람 전용 항목의 자리는 함께 읽는다. 없으면 묻지 않는다
+  // 운행 계통·구간의 끝 역 이름과 열람 전용 항목의 자리는 함께 읽는다. 없으면 묻지 않는다
   final endNodes = [
     for (final hit in hits)
       if (hit.kind == 'service')
@@ -135,6 +161,8 @@ Future<List<SearchRow>> searchRowsFor(
           item.parts.first.from,
           item.parts.last.to,
         ],
+    // 구간 애칭으로 찾은 노선의 구간
+    for (final hit in hits) if (hit.section case final section?) ...[section.from, section.to],
   ];
   final (ends, places) = await (
     endNodes.isEmpty ? Future.value(const <String, String>{}) : reader.nodeNames(endNodes),
@@ -146,25 +174,27 @@ Future<List<SearchRow>> searchRowsFor(
   for (final hit in hits) {
     switch (hit.kind) {
       case 'line':
-        final title = book.lines[hit.id] ?? hit.id;
+        final title = nameIn(book.lines, hit.id);
+        final operators = [for (final id in network.operatorsOn(hit.id, today)) ?book.operators[id]].join(' · ');
+        // 구간 애칭으로 찾았으면 애칭 대신 그 구간을 적는다. 누르면 평소처럼 노선 전체가 열린다 (DESIGN §2.7 「운행 계통」)
+        final span = switch (hit.section) {
+          final section? => '${nameIn(ends, section.from)}–${nameIn(ends, section.to)}',
+          null => null,
+        };
         rows.add(SearchRow(
           title: title,
-          subtitle: _withReason(
-            [for (final id in network.operatorsOn(hit.id, today)) ?book.operators[id]].join(' · '),
-            hit,
-            title,
-            matcher,
-          ),
+          subtitle: span == null ? _withReason(operators, hit, title, matcher) : [if (operators.isNotEmpty) operators, span].join(' · '),
+          plainSubtitle: span == null ? null : operators,
           lineId: hit.id,
           kind: hit.kind,
           id: hit.id,
         ));
       case 'service':
-        final name = services[hit.id] ?? hit.id;
+        final name = nameOr(services[hit.id], hit.id);
         // 고리는 처음과 끝이 같아 구간을 적지 않는다
         final span = switch (service(hit.id)) {
           final item? when item.parts.isNotEmpty && !item.closed =>
-            (ends[item.parts.first.from], ends[item.parts.last.to]),
+            (nameIn(ends, item.parts.first.from), nameIn(ends, item.parts.last.to)),
           _ => null,
         };
         // 이름이 공식 노선과 같은 운행 계통(高崎線, 常磐線 등)은 범위를 붙여 노선과 구분한다
@@ -189,10 +219,10 @@ Future<List<SearchRow>> searchRowsFor(
         for (final routeId in routeIds) {
           final route = network.routes[routeId]!;
           if (!seen.add(route.lineId)) continue;
-          final title = archiveNames[hit.id] ?? hit.id;
+          final title = nameOr(archiveNames[hit.id], hit.id);
           rows.add(SearchRow(
             title: title,
-            subtitle: _withReason('${book.lines[route.lineId] ?? route.lineId} · ${t.search.archive}', hit, title, matcher),
+            subtitle: _withReason('${nameIn(book.lines, route.lineId)} · ${t.search.archive}', hit, title, matcher),
             lineId: route.lineId,
             routeId: routeId,
             focusNode: node,
@@ -201,21 +231,36 @@ Future<List<SearchRow>> searchRowsFor(
           ));
         }
       case 'node':
+        // 노선마다 한 줄이다. 차례는 검색어 직접 맞음 → 오늘 상태(서는 노선·운휴 → 지금 안 섬 → 폐선) → 노선 표 차례다
+        final kinds = {for (final line in stationLinesOn(network, hit.id, today)) line.lineId: line};
+        int rankOf((String, String, String) line) => kinds[line.$1]?.kind.index ?? StationLineKind.values.length;
         final lines = [
           for (final (lineId, routeId) in stationLines[hit.id] ?? const <(String, String)>[])
-            (lineId, routeId, stationTitle[(hit.id, lineId)] ?? hit.id),
-        ];
+            (lineId, routeId, nameOr(stationTitle[(hit.id, lineId)], hit.id)),
+        ]..sort((a, b) {
+            final kind = rankOf(a).compareTo(rankOf(b));
+            return kind != 0 ? kind : network.lineRankOf(a.$1).compareTo(network.lineRankOf(b.$1));
+          });
         // 그 노선의 역 이름이 검색어에 맞는 줄이 먼저다(浜町アーケード로 찾으면 다른 언어 UI에서도 螢茶屋支線 줄이 本線 줄 위)
         final direct = [for (final line in lines) if (hit.matchedLines.contains(line.$1) || (matcher?.matches(line.$3) ?? false)) line];
         for (final (lineId, routeId, title) in [...direct, for (final line in lines) if (!direct.contains(line)) line]) {
+          final state = kinds[lineId];
+          final note = switch (state?.kind) {
+            StationLineKind.suspended => state!.offSeason ? t.session.state.offSeason : t.session.state.suspended,
+            StationLineKind.notHere => t.search.stationIdleNow,
+            StationLineKind.closed => t.mapSheet.closed,
+            _ => null,
+          };
+          final name = nameIn(book.lines, lineId);
           rows.add(SearchRow(
             title: title,
-            subtitle: _withReason(book.lines[lineId] ?? lineId, hit, title, matcher),
+            subtitle: _withReason(note == null ? name : '$name · $note', hit, title, matcher),
             lineId: lineId,
             routeId: routeId,
             fromNode: hit.id,
             kind: hit.kind,
             id: hit.id,
+            dim: state?.kind == StationLineKind.notHere || state?.kind == StationLineKind.closed,
           ));
         }
     }
@@ -240,7 +285,55 @@ String _withReason(String subtitle, SearchHit hit, String title, SearchMatcher? 
 }
 
 /// 운행 계통 이름에 범위를 붙인다. 일본어 이름은 「高崎線（東京～高崎）」, 그 밖은 `Takasaki Line (Tokyo~Takasaki)`이다.
-String _withSpan(String name, String? from, String? to) {
+String _withSpan(String name, String from, String to) {
   final cjk = RegExp(r'[\u3040-\u30ff\u4e00-\u9fff]').hasMatch(name);
   return cjk ? '$name（$from～$to）' : '$name ($from~$to)';
 }
+
+/// 역 줄의 기호 하나(배지 또는 색 칩). [id]는 운행 계통이나, 법적 노선 자체의 기호면 그 노선이다.
+typedef StationBadge = ({String id, String? code, String? shape, LineEmblem? emblem, int? color});
+
+/// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (DESIGN §2.9 「노선 기호」). 지금 노선 줄은 오늘 그 역에 서는 계통,
+/// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
+/// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
+/// 그 뒤에 노선의 안내 구간 기호([RouteMarks.badgesAt], 予讃線 向井原–伊予大洲 S)를 단다. 계통이 이미 낸 것과 같은 기호·색은 되풀이하지 않는다.
+///
+/// 맨 앞은 늘 그 줄의 노선 자신의 기호다(阪急宝塚本線 줄은 주황 HK, 그다음이 같은 역에 서는 京都線의 초록 HK). 노선 기호가 없으면
+/// 新幹線이거나 줄에 보일 계통이 하나도 없을 때만 노선 색 칩을 단다. 같은 기호는 한 번만 단다. 같은 기호인지는 기호 그림의 ID로 보고
+/// (글자가 같아도 색이 다르면 다른 기호), 그림이 없으면 글자·꼴·색이 모두 같을 때다. 노선과 같은 기호의 계통이 있으면 그 계통을 앞으로 옮긴다.
+final stationBadgesProvider =
+    FutureProvider.autoDispose.family<List<StationBadge>, ({String node, String lineId, bool dim})>((ref, key) async {
+  final network = ref.watch(networkProvider);
+  final (marks, sameNamed) = await (ref.watch(routeMarksProvider.future), ref.watch(sameNamedProvider.future)).wait;
+  final String? day = key.dim ? stationLineLastDay(network, key.node, key.lineId) : ref.watch(todayProvider);
+  if (day == null) return const [];
+  final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed);
+  final nodes = network.stationNodes(key.node);
+  final lineHue = stationHue(network, marks.hues, key.lineId, nodes, day: day);
+  StationBadge badge(String id, RouteMark? row, int? color) =>
+      (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.code == null ? null : row?.emblem, color: color);
+  final badges = [
+    for (final id in services)
+      if ((row: marks.service(id, day: day), hue: marks.hues.service(id, day: day)) case (:final row, :final hue)
+          when row?.code != null || hue != null)
+        badge(id, row, hue ?? lineHue),
+  ];
+  Object mark(StationBadge b) => b.emblem?.id ?? (b.code == null ? b.id : (b.code, b.shape, b.color));
+  // 안내 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
+  for (final row in marks.badgesAt(key.lineId, nodes, day: day)) {
+    badges.add(badge('${row.owner}:${row.fromNode}', row,
+        stationHue(network, marks.hues, key.lineId, nodes, day: day, section: (routeId: row.routeId!, from: row.fromNode!, to: row.toNode!))));
+  }
+  final own = marks.line(key.lineId, day: day);
+  final named = badges.any((b) => sameNamed.exact[b.id] == key.lineId);
+  if (own?.code != null || (!named && lineHue != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty))) {
+    final first = badge(key.lineId, own, lineHue);
+    final twin = badges.indexWhere((b) => mark(b) == mark(first));
+    badges.insert(0, twin < 0 ? first : badges.removeAt(twin));
+  }
+  final seen = <Object>{};
+  return [
+    for (final b in badges)
+      if (seen.add(mark(b))) b,
+  ];
+});

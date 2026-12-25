@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-// 격리 사본에서 기록 살리기와 닫은 사본의 보관 (docs/research/audit9-2-app-retention-design.md §3.3).
+// 격리 사본에서 기록 살리기와 닫은 사본의 보관 (ARCHITECTURE §3.1·§3.7).
 
 const _day = 24 * 60 * 60 * 1000;
 
@@ -92,6 +92,19 @@ void main() {
       };
 
   group('살리기', () {
+    test('UTF-8이 아닌 글자가 든 행이 있어도 그 표의 나머지만 건너뛰고 다음 표를 읽는다', () async {
+      await seed(rides: 5);
+      final raw = s3.sqlite3.open(userDb.path);
+      raw.execute("UPDATE visit SET note = CAST(x'41ff42' AS TEXT) WHERE id = 'v3'");
+      raw.close();
+      file.moveToQuarantine(1000);
+      final got = const QuarantineSalvage().read(file.openCopies);
+      expect(got.unreadable, ['visit']);
+      expect(got.contents.rides, hasLength(6));
+      expect(got.contents.visits.map((visit) => visit.id), ['v0', 'v1', 'v2']);
+      expect(got.contents.trips, hasLength(1));
+    });
+
     test('멀쩡한 사본은 전부 읽는다', () async {
       await seed(rides: 20);
       file.moveToQuarantine(1000);

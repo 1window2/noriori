@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import 'record_session_controller.dart' show DraftBusy, DraftFailed, DraftOutcome, DraftReady, DraftUnridable, RideTicketData;
+import '../../../app/shown_name.dart';
 
 /// 운행 계통 입력의 상태. 한 줄 노선도에서 두 역을 고른다 (DESIGN §8).
 final class ServiceSessionState {
@@ -81,7 +82,7 @@ final class ServiceSessionState {
   final List<ServiceLegSummary> summary;
   final int? meters;
 
-  String nameOf(String node) => names[node] ?? node;
+  String nameOf(String node) => nameIn(names, node);
 
   bool get isLap => from != null && from?.node == to?.node;
 
@@ -154,6 +155,12 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   ServiceSplitter get _splitter => ServiceSplitter(_network);
 
+  /// 지금 판이 고리로 도는가. 고리 계통도 고리가 되기 전 판은 한 줄이다([ServiceSplitter.loops]).
+  bool get _loops => _splitter.loops(state.service!, state.all);
+
+  /// 고리를 두 방향으로 도는가. 한 방향으로만 도는 계통(富山 3系統)은 방향을 묻지 않는다.
+  bool get _bothWays => _splitter.turns(state.service!, state.all, _date).length > 1;
+
   /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6).
   DateSpan? get _date {
     final raw = state.dateInput;
@@ -170,10 +177,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (service == null) return false;
     final run = ++_opens;
     final reader = ref.read(packReaderProvider);
-    // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線)
-    final today = ref.read(todayProvider);
+    // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線).
+    // 오늘은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
+    final today = ref.read(rideDefaultDateProvider);
     final current = _splitter.edition(service, _network.rideDate(DateSpan.parse(today))) != null;
-    final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
+    final title = nameOr((await reader.serviceNames([serviceId]))[serviceId], serviceId);
     if (!ref.mounted || run != _opens) return true;
     final day = current ? _network.rideDate(DateSpan.parse(today)) : null;
     final (names, aside) = await (_namesOn(service, day), _asideOn(service, day)).wait;
@@ -197,7 +205,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (service == null) return false;
     final run = ++_opens;
     final reader = ref.read(packReaderProvider);
-    final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
+    final title = nameOr((await reader.serviceNames([serviceId]))[serviceId], serviceId);
     if (!ref.mounted || run != _opens) return true;
     final raw = seed.dateInput;
     final day = raw == null ? null : _network.rideDate(DateSpan.parse(raw));
@@ -223,7 +231,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     bool at(ServiceStop stop, NodeId node) => stop.node == node.value || stop.onward == node.value;
     final froms = [for (final stop in state.stops) if (at(stop, stored.first.fromNode)) stop];
     final tos = [for (final stop in state.stops) if (at(stop, stored.last.toNode)) stop];
-    final closed = state.service!.closed;
+    final closed = _loops;
     for (final strict in const [true, false]) {
       String key(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}|${strict ? leg.direction : ''}';
       final want = [for (final leg in stored) key(leg)];
@@ -231,7 +239,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         for (final to in tos) {
           final lap = from.node == to.node;
           if (lap && !closed) continue;
-          for (final up in closed ? const [true, false] : const [true]) {
+          for (final up in _splitter.turns(state.service!, state.all, _date)) {
             final once = _legs(from, lap ? from : to, up);
             if (once == null || once.isEmpty || want.length % once.length != 0) continue;
             final laps = want.length ~/ once.length;
@@ -260,19 +268,17 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         };
     final want = edgesOf(stored);
     if (want.isEmpty) return;
-    final groups = _network.data.nodeGroups;
-    String group(String node) => groups[node] ?? node;
     bool near(ServiceStop stop, NodeId node) =>
-        group(stop.node) == group(node.value) || (stop.onward != null && group(stop.onward!) == group(node.value));
+        [stop.node, ?stop.onward].any((at) => _network.sameStation(at, node.value));
     final froms = [for (final stop in state.stops) if (near(stop, stored.first.fromNode)) stop];
     final tos = [for (final stop in state.stops) if (near(stop, stored.last.toNode)) stop];
-    final closed = state.service!.closed;
+    final closed = _loops;
     final found = <({ServiceStop from, ServiceStop to, bool? up, int laps})>[];
     for (final from in froms) {
       for (final to in tos) {
         final lap = from.node == to.node;
         if (lap && !closed) continue;
-        for (final up in closed ? const [true, false] : const [true]) {
+        for (final up in _splitter.turns(state.service!, state.all, _date)) {
           final once = _legs(from, lap ? from : to, up);
           if (once == null || once.isEmpty) continue;
           final got = edgesOf(once);
@@ -432,7 +438,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       return false;
     }
 
-    final closed = state.service!.closed;
+    final closed = _loops;
     return {
       for (final stop in state.stops)
         if (stop.index != from.index && state.open.contains(stop.node))
@@ -498,7 +504,6 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   ServiceSessionState _with(
     ServiceSessionState base, {
-    Set<String>? open,
     ServiceStop? from,
     ServiceStop? to,
     bool? up,
@@ -518,7 +523,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         edition: base.edition,
         all: base.all,
         stops: base.stops,
-        open: open ?? base.open,
+        open: base.open,
         names: base.names,
         japanese: base.japanese,
         readings: base.readings,
@@ -538,7 +543,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   /// 고리에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8).
   bool asksLap(ServiceStop stop) =>
-      (state.service?.closed ?? false) && state.from?.index == stop.index && state.to == null;
+      state.service != null && _loops && state.from?.index == stop.index && state.to == null;
 
   void pickLap() {
     final from = state.from;
@@ -595,7 +600,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         to,
         date: _date,
         up: up,
-        lineName: (id) => state.lines[id] ?? id,
+        lineName: (id) => nameIn(state.lines, id),
         nodeName: state.nameOf,
       );
 
@@ -607,9 +612,9 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   }
 
   void _pick(ServiceStop from, ServiceStop to, bool? chosen, int laps) {
-    final closed = state.service!.closed;
+    final closed = _loops;
     final upLegs = _legs(from, to, true);
-    final downLegs = closed ? _legs(from, to, false) : null;
+    final downLegs = _bothWays ? _legs(from, to, false) : null;
     int? km(List<RideLeg>? legs) => switch (_derive(legs)) {
           RideDerived(status: ResolveStatus.ok, :final km10) => km10,
           _ => null,
@@ -620,8 +625,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         ? (up: upKm * 100, down: downKm * 100)
         : null;
     final up = chosen ?? (ways == null || ways.up <= ways.down);
-    final once = up ? upLegs : downLegs;
-    final repeat = state.service!.closed && from.node == to.node ? laps : 1;
+    final once = up || !_bothWays ? upLegs : downLegs;
+    final repeat = closed && from.node == to.node ? laps : 1;
     final legs = once == null
         ? null
         : [
@@ -648,7 +653,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       ways: ways,
       laps: laps,
       path: [
-        for (final stop in _splitter.path(state.service!, state.all, from, to, up: up))
+        for (final stop in _splitter.path(state.service!, state.all, from, to, date: _date, up: up))
           if (stop.halts) stop,
       ],
       legs: derived == null ? null : legs,
@@ -700,8 +705,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       change,
       ticket: RideTicketData(
         lineName: title,
-        fromName: ride.legs.first.fromLabel,
-        toName: ride.legs.last.toLabel,
+        fromName: ride.legs.first.shownFrom,
+        toName: ride.legs.last.shownTo,
         dateInput: demoted ? null : dateInput,
         meters: meters,
         kmEstimated: estimated,

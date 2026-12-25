@@ -5,12 +5,14 @@
 #   bash tools/ci_local.sh [작업 폴더]     작업 폴더를 안 주면 임시 폴더를 새로 만든다. 단계별 출력은 <작업 폴더>/logs/<단계>.log
 #   NORIORI_CI_ONLY="identity pii"        적은 단계만 돈다(도구를 고칠 때). 부분 실행은 통과로 세지 않고 끝 줄이 「CI 부분 실행」이다
 # 단계마다 「STEP <이름> ok」를 찍고, 끝에 돈 단계 수를 세어 「CI PASS (N단계)」를 찍는다. 단계 수가 아래 STEPS와 다르면 통과가 아니다
-# (단계 하나가 조용히 빠진 채 PASS가 찍히지 않게: 끝 줄만 믿지 않는다). 커밋 신원과 개인 정보 무늬는 data.yml에 적힌 것을 그대로 읽어 쓴다
+# (단계 하나가 조용히 빠진 채 PASS가 찍히지 않게: 끝 줄만 믿지 않는다). tippecanoe 판이 data/sources.lock과 다르면 알리기만 한다(Data 워크플로는 멈춤)
 set -o pipefail
 STEPS=12
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 W="${1:-$(mktemp -d "${TMPDIR:-/tmp}/noriori-ci.XXXXXX")}"
-mkdir -p "$W/logs"; rm -rf "$W/repo"
+# 아래에서 폴더를 옮기므로 상대 경로로 받은 작업 폴더를 절대 경로로 바꾼다
+mkdir -p "$W/logs" && W="$(cd "$W" && pwd)" || exit 1
+rm -rf "$W/repo"
 sha=$(git -C "$ROOT" rev-parse HEAD) || exit 1
 if [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then echo "알림: 커밋하지 않은 변경이 있습니다. 로컬 CI는 커밋 ${sha:0:8}만 봅니다"; fi
 git clone -q --no-checkout "$ROOT" "$W/repo" && git -C "$W/repo" checkout -q --detach "$sha" || exit 1
@@ -29,21 +31,6 @@ leftovers() {
   local p; p=$(pgrep -f "$W/repo" 2>/dev/null | grep -vx "$$" || true)
   if [ -n "$p" ]; then echo "남은 프로세스를 끝냄: $(echo "$p" | tr '\n' ' ')"; echo "$p" | xargs kill 2>/dev/null || true; fi
 }
-WF=.github/workflows/data.yml
-# 1. 커밋 신원: data.yml이 받는 가명 주소 하나만. 웹 squash 병합 커밋(커미터 noreply@github.com)은 뺀다
-identity() {
-  local ok; ok=$(grep -oE "grep -vx '[^']+'" "$WF" | head -1 | sed "s/^grep -vx '//;s/'\$//")
-  [ -n "$ok" ] || { echo "data.yml에서 받는 커밋 신원을 못 읽음"; return 1; }
-  local bad; bad=$(git log --all --no-merges --format='%ae %ce' | awk '$2!="noreply@github.com"{print $1; print $2}' | sort -u | grep -vxF "$ok" || true)
-  [ -z "$bad" ] || { echo "가명이 아닌 커밋 신원: $(echo "$bad" | wc -l)개"; return 1; }
-}
-# 2. 개인 정보: 개인 경로·비밀 키·개인 메일 주소가 저장소와 커밋 글에 없는가 (무늬는 data.yml의 것)
-pii() {
-  local pattern; pattern=$(sed -n "s/^ *pattern='\\(.*\\)'\$/\\1/p" "$WF" | head -1)
-  [ -n "$pattern" ] || { echo "data.yml에서 개인 정보 무늬를 못 읽음"; return 1; }
-  if git grep -nIE "$pattern" -- . ':!.github/workflows'; then return 1; fi
-  if git log --all --no-merges --format=%B | grep -cE "$pattern"; then echo "커밋 글에 개인 정보 무늬"; return 1; fi
-}
 artifacts() { test -f build/core_fixture.json && test -f build/master.sqlite && test -f build/names.sqlite && test -f build/rail.pmtiles && test -f apps/noriori/assets/pack/manifest.json && test -f apps/noriori/assets/pack/master.sqlite; }
 gen() {
   flutter pub get --enforce-lockfile || return 1
@@ -52,11 +39,14 @@ gen() {
   # 생성 코드가 커밋된 것과 같은가. slang의 생성 시각 줄은 뺀다
   test -z "$(git ls-files --others --exclude-standard -- '*.g.dart')" && git diff --exit-code -I '^/// Built on ' -- '*.g.dart'
 }
-step identity identity
-step pii pii
+step identity python3 -I tools/check_identity.py
+step pii python3 -I tools/check_pii.py
 step boundaries python3 -I tools/check_boundaries.py
 # 변이 규칙의 원본 문자열이 지금 Dart 코드와 맞는가(변이 시험 본 실행은 오래 걸려 따로 돌린다: python3 -I tools/mutate_dart.py)
 step mutate_check python3 -I tools/mutate_dart.py --check
+want=$(python3 -c 'import json;print(json.load(open("data/sources.lock"))["tools"]["tippecanoe"])')
+got=$(tippecanoe --version 2>&1 | tail -1 | awk '{print $NF}')
+if [ "$got" != "$want" ]; then echo "알림: tippecanoe 판이 다릅니다: $got (sources.lock $want)"; fi
 step all env NORIORI_AUDIT_STRICT=1 bash tools/all.sh
 step pack bash tools/sync_pack.sh
 step artifacts artifacts

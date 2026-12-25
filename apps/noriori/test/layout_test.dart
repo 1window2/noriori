@@ -8,7 +8,7 @@ import 'package:noriori/i18n/strings.g.dart';
 
 // 작은 화면과 큰 글자에서 부모가 내용을 누르지 않는지 본다. 넘침은 예외로 나오지만,
 // 고정 높이에 눌린 글자는 예외 없이 찌그러지므로 크기로 확인한다.
-const _scales = [1.0, 1.3, 2.0];
+const _scales = [1.0, maxTextScale];
 
 Future<void> _pump(WidgetTester tester, Widget child, double scale) async {
   tester.view.physicalSize = const Size(320, 568);

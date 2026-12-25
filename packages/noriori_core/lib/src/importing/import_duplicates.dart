@@ -71,7 +71,6 @@ final class ExistingRide {
     this.lineLabel = '',
     this.fromLabel = '',
     this.toLabel = '',
-    this.importSource,
   });
 
   final RideId rideId;
@@ -80,7 +79,6 @@ final class ExistingRide {
   final String lineLabel;
   final String fromLabel;
   final String toLabel;
-  final String? importSource;
 
   /// 지운 기록과 견줄 수 없는 기록은 null이다.
   static ExistingRide? of(Ride ride, Network network) {
@@ -94,7 +92,6 @@ final class ExistingRide {
       lineLabel: {for (final leg in ride.legs) leg.lineLabel}.join('・'),
       fromLabel: ride.legs.first.fromLabel,
       toLabel: ride.legs.last.toLabel,
-      importSource: ride.importSource,
     );
   }
 }
