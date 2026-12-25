@@ -43,6 +43,8 @@ class _BranchTile extends ConsumerWidget {
     // 옛 이름은 노선 이름과 같은 크기로 적는다(위아래 줄 글자 크기가 달라 보이던 것, 실화면 2026-11-19)
     final oldHeight = MediaQuery.textScalerOf(context).scale(19);
     final centerY = 24.0 + item.before.length * oldHeight;
+    // 바깥 접힌 선형까지 고른 구간이면 이 줄을 지나는 줄기도 탑승 색이다
+    final picked = foldCompact(context, line) ? null : foldStemOf(context, line)?.color;
     void onTap() => _open(context, ref, name);
     // 화면에 적는 글을 다 읽는다: 다른 이름 역, 끝난 해·운휴, 이관 앞 노선 (9회차 4차 점검 R4B-17)
     final spoken = [
@@ -62,8 +64,8 @@ class _BranchTile extends ConsumerWidget {
             goneColor: tokens.selectorGone,
             trunk: trunk,
             color: item.gone ? tokens.selectorGone : tokens.lineUnridden,
-            stem: line.stemGone ? tokens.selectorGone : tokens.lineUnridden,
-            through: line.throughGone ? tokens.selectorGone : tokens.lineUnridden,
+            stem: !line.parallel && picked != null ? picked : (line.stemGone ? tokens.selectorGone : tokens.lineUnridden),
+            through: !line.parallel && picked != null ? picked : (line.throughGone ? tokens.selectorGone : tokens.lineUnridden),
             background: tokens.surface,
             up: line.up,
             stacked: line.stacked,
@@ -77,6 +79,7 @@ class _BranchTile extends ConsumerWidget {
             parallel: line.parallel,
             stemPast: switch (line.stemPast) {
               null => null,
+              _ when picked != null => picked,
               true => tokens.selectorGone,
               false => tokens.lineUnridden,
             },
@@ -247,7 +250,9 @@ class _EndTile extends ConsumerWidget {
     );
     if (mark == null) return tile;
     // 표식 오른쪽 끝은 이어짐 선에서 6 떨어진다. 눌림 영역은 표식과 같은 중심이다
-    final dash = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stemX;
+    // 접힌 선형 안에서는 이어짐 선이 그 선형 칸에 선다. 본선 자리로 재면 표식이 본선 줄기 위에 겹쳤다 (四日市あすなろう鉄道内部線 諏訪, 1.1.0)
+    final compact = foldCompact(context, line);
+    final dash = (trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem(compact)) + (compact ? foldShift - foldTextShift : 0);
     const hit = SwitchbackMark.hit;
     final center = dash - 6 - SwitchbackMark.sideOf(context) / 2;
     return Stack(

@@ -12,12 +12,20 @@ final class StopPick {
 
 /// 고른 경로가 지나는 줄. 순환 계통의 짧은 쪽은 seq 끝을 넘으므로 범위로 셀 수 없다.
 final class PickedPath {
-  const PickedPath({required this.stops, required this.below});
+  const PickedPath({required this.stops, required this.below, this.folds = const {}});
 
   final Set<int> stops;
 
   /// 아래쪽 선이 경로에 드는 줄의 seq.
   final Set<int> below;
+
+  /// 접힌 선형([foldId])마다 그 칸([StitchFold.frame]의 행 사이)이 경로에 드는가.
+  final Map<int, List<bool>> folds;
+
+  /// 접힌 선형의 열쇠: 그 첫 행의 순번(화면에서 하나뿐이다)
+  static int foldId(StitchFold fold) => fold.rows.rows.first.seq;
+
+  PickedPath withFolds(Map<int, List<bool>> folds) => PickedPath(stops: stops, below: below, folds: folds);
 
   /// [rows]는 줄기에 서는 줄이다. 접힌 줄 안의 줄까지 지나는 줄로 보려면 [all]을 준다.
   ///

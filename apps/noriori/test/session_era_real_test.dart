@@ -151,6 +151,43 @@ void main() {
       expect((gaps > 100, joints > 10, flipped > 0), (true, true, true), reason: '$gaps $joints $flipped');
     }, timeout: const Timeout(Duration(minutes: 5)));
 
+    test('접힌 선형의 역을 고르면 붙는 역부터 그 역까지의 칸만 고른 구간이다', () async {
+      final bad = <String, List<String>>{};
+      var folds = 0, back = 0;
+      for (final line in {for (final route in rig.network.routes.values) route.lineId}) {
+        if (rig.network.routesOfLine(line).length < 2) continue;
+        final session = await open(line, dated: false);
+        for (final fold in state().lines.whereType<FoldLine>()) {
+          final f = fold.fold;
+          final frame = f.frame!.rows;
+          final anchorAt = frame.indexWhere((row) => row.seq == f.anchor);
+          final far = (f.up ? f.rows.rows : f.rows.rows.reversed).where((row) => row.selectable).firstOrNull;
+          if (far == null || !fold.at.selectable) continue;
+          List<bool> covered(StitchFold of) => [for (var gap = 0; gap + 1 < of.frame!.rows.length; gap++) state().coversFold(of, gap)];
+          void check(SelectorRow a, SelectorRow b, bool Function(int gap) want) {
+            session.clearPicks();
+            session.tap(a);
+            session.tap(b);
+            if (state().to == null) return;
+            if (covered(f).indexed.any((e) => e.$2 != want(e.$1))) (bad[line] ??= []).add('${a.node}–${b.node}: ${covered(f)}');
+          }
+
+          folds++;
+          final farAt = frame.indexWhere((row) => row.seq == far.seq);
+          check(fold.at, far, (gap) => gap >= (f.up ? farAt : anchorAt) && gap < (f.up ? anchorAt : farAt));
+          final home = f.rejoin == null ? null : frame.firstWhere((row) => row.seq == f.rejoin);
+          if (home == null || !home.selectable) continue;
+          back++;
+          final homeAt = frame.indexOf(home);
+          check(far, home, (gap) => gap >= farAt && gap < homeAt);
+        }
+      }
+      printOnFailure('$bad');
+      // 두 역이 새 선형에도 있으면 날짜 모름은 가장 최신 선로로 세고(室蘭本線), 순환은 가까운 쪽으로 돈다(金沢市内線). 접힌 선형을 지나지 않으니 칠하지 않는다
+      expect(bad.keys.toSet(), {'l_muroran_main_line', 'l_kanazawashinai_line'});
+      expect((folds > 50, back > 20), (true, true), reason: '$folds $back');
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
     test('모든 노선에서 저장할 구간을 다시 읽으면 미리 보기와 같은 칸이고 확인 필요가 되지 않는다', () async {
       final bad = <String>[];
       var tried = 0, asked = 0;

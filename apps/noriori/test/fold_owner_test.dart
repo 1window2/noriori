@@ -128,10 +128,10 @@ List<String> _stems(List<SelectorLine> lines, FoldLayout laid, {required bool te
     }
     if (f.single && laid.decor[stop]?.single != null) out.add('$where: 붙는 역에서 nodeX로 꺾여 분기 원을 꿰뚫는다');
     // 줄기의 폐선 여부를 따라간다. null이면 줄기가 없다
-    final sh = laid.decor[stop]?.shoulder;
+    final sh = f.up ? laid.decor[stop]?.shoulderUp : laid.decor[stop]?.shoulderDown;
     bool? prev = (f.up ? stop.branchUp : stop.branchDown)
         ? (f.up ? stop.branchUpGone : stop.branchDownGone)
-        : (sh != null && sh.up == f.up ? !fold.live : null);
+        : (sh != null ? !fold.live : null);
     for (final b in siblings) {
       final top = b.parallel ? b.stemPast : b.stemGone;
       if (prev == null || top != prev) out.add('$where: 분기 줄 위 줄기 $prev → $top');
@@ -163,6 +163,45 @@ List<String> _stems(List<SelectorLine> lines, FoldLayout laid, {required bool te
   return out;
 }
 
+/// 접힌 선형의 선이 이웃한 줄 사이에서 끊긴 자리. 선형 칸(nodeX)은 위 줄 아래 끝과 아래 줄 위 끝이 같아야 하고,
+/// 바깥 선형으로 가는 줄기(stemX)는 붙는 역부터 머리나 꺾여 드는 줄까지 줄마다 있어야 한다
+List<String> _foldBreaks(FoldLayout laid) {
+  final shown = laid.lines;
+  SelectorLine? at(int i) => i >= 0 && i < shown.length ? shown[i] : null;
+  // 줄의 위 끝([up]이면)·아래 끝에 선형 칸의 선이 닿는가
+  bool lane(int i, {required bool up}) {
+    final line = shown[i];
+    final d = laid.decor[line];
+    if (laid.ctx[line] case final c?) {
+      final ends = c.trunk.ends(line, prev: at(i - 1), next: at(i + 1));
+      return (up ? ends.above : ends.below) != null;
+    }
+    if (line is FoldLine) return line.fold.up == up && (laid.open.contains(foldKey(line)) || line.fold.rejoin != null);
+    if (d == null) return false;
+    return d.pass != null || (up && d.rejoin != null) || d.single?.up == up || d.enter?.up == up;
+  }
+
+  // 줄의 위 끝·아래 끝에 바깥 선형으로 가는 줄기가 닿는가. [asks]면 이웃 줄이 이어 주어야 하는 것만 본다(분기 줄끼리는 [_stems]가 본다)
+  bool stem(int i, {required bool up, bool asks = false}) {
+    final line = at(i);
+    if (line == null) return false;
+    final d = laid.decor[line];
+    if (d?.stem != null || (d?.enter != null && d!.enter!.up != up)) return true;
+    if (asks) return false;
+    if (up ? d?.shoulderUp != null : d?.shoulderDown != null) return true;
+    if (laid.ctx.containsKey(line)) return false;
+    return line is FoldLine || line is BranchLine;
+  }
+
+  return [
+    for (var i = 0; i + 1 < shown.length; i++) ...[
+      if (lane(i, up: false) != lane(i + 1, up: true)) '$i ${shown[i].runtimeType} → ${shown[i + 1].runtimeType}: 선형 칸',
+      if (stem(i + 1, up: true, asks: true) && !stem(i, up: false)) '$i ${shown[i].runtimeType} → ${shown[i + 1].runtimeType}: 줄기가 위에서 오지 않는다',
+      if (stem(i, up: false, asks: true) && !stem(i + 1, up: true)) '$i ${shown[i].runtimeType} → ${shown[i + 1].runtimeType}: 줄기가 아래로 이어지지 않는다',
+    ],
+  ];
+}
+
 /// 본선 줄기(trunkX)가 이웃한 줄 사이에서 끊긴 자리. 접힌 선형 안 줄은 그 아래로 지나가는 본선 칸이다
 List<String> _trunkBreaks(FoldLayout laid, TrunkStyle main) {
   final shown = laid.lines;
@@ -192,6 +231,81 @@ void main() {
       expect(two.map((g) => g.length), [3, 2], reason: '앞 역이 없는 안내는 다음 역을, 아래 분기는 자기 역을 따른다');
       expect(two[1].first, same(upB));
       expect(foldGroups(const []), isEmpty);
+    });
+  });
+
+  group('같은 역·같은 쪽의 여러 접힌 선형', () {
+    final tokens = appTheme(Brightness.light).extension<AppTokens>()!;
+    RouteRows rowsOf(List<SelectorRow> rows) => RouteRows(
+          routeId: 'r',
+          rows: rows,
+          openGaps: List.filled(rows.length - 1, false),
+          sectionGaps: List.filled(rows.length - 1, false),
+          sectionEnds: const [],
+        );
+    // 본선 a(0)–b(1)–c(2). 선형은 a에서 갈라진다. [inner]는 역 순번들이고 [rejoin]이면 c로 돌아온다
+    final main = [_row(0, km: 0), _row(1, km: 3), _row(2, km: 5)];
+    FoldLine fold(List<int> inner, {bool rejoin = false, bool up = false}) {
+      final own = [for (final seq in inner) _row(seq, km: 1)];
+      final frame = up ? [...own, main[0]] : [main[0], ...own, if (rejoin) main[2]];
+      return FoldLine(
+        at: main[0],
+        fold: StitchFold(anchor: 0, up: up, rows: rowsOf(own), frame: rowsOf(frame), period: '', count: own.length, rejoin: rejoin ? 2 : null),
+        lines: [
+          for (final row in own)
+            StopLine(index: frame.indexOf(row), row: row, transfers: const [], branchUp: false, branchDown: false, small: false),
+        ],
+      );
+    }
+
+    FoldLayout laidOut(List<FoldLine> folds, {required bool open, PickedPath? path}) {
+      final ups = [for (final f in folds) if (f.fold.up) f], downs = [for (final f in folds) if (!f.fold.up) f];
+      final lines = <SelectorLine>[...ups, _stop(main[0]), ...downs, _stop(main[1]), _stop(main[2])];
+      final state = RecordSessionState(floorDate: '1950-01-01', visible: main, lines: lines, path: path);
+      return layoutFolds(lines, open ? {for (final f in folds) foldKey(f)} : {}, TrunkStyle(state, const [], tokens), state, tokens, toggle: (_) {});
+    }
+
+    for (final (name, folds) in [
+      ('역 하나 + 돌아오는 역 하나', [fold([10]), fold([20], rejoin: true)]),
+      ('돌아오는 역 하나 + 역 하나', [fold([10], rejoin: true), fold([20])]),
+      ('역 여럿 + 역 여럿', [fold([10, 11]), fold([20, 21])]),
+      ('역 여럿 + 돌아오는 역 하나', [fold([10, 11]), fold([20], rejoin: true)]),
+      ('역 하나 + 역 여럿', [fold([10]), fold([20, 21, 22])]),
+      ('셋', [fold([10]), fold([20, 21]), fold([30])]),
+      ('위로 붙은 둘', [fold([10, 11], up: true), fold([20], up: true)]),
+      ('위로 붙은 역 하나 둘', [fold([10], up: true), fold([20], up: true)]),
+    ]) {
+      test('$name: 바깥 선형의 선이 안쪽 선형의 줄을 지나 끊기지 않고 이어진다', () {
+        for (final open in [true, false]) {
+          final laid = laidOut(folds, open: open);
+          expect(_foldBreaks(laid), isEmpty, reason: '$open');
+          for (final f in folds.where((f) => f.fold.single)) {
+            final own = laid.lines.firstWhere((l) => identical(laid.ctx[l]?.fold, f));
+            expect(laid.ctx[own]!.trunk.gap(f.fold.up ? f.fold.count - 1 : 0) == null, laid.decor[own]?.enter != null,
+                reason: '붙는 역에서 오는 칸은 선형 칸이나 꺾여 드는 줄기 가운데 하나로만 긋는다');
+          }
+        }
+      });
+    }
+
+    test('고른 구간에 드는 접힌 선형은 붙는 역부터 돌아오는 역까지 탑승 색이고, 고르지 않은 선형은 제 색이다', () {
+      final a = fold([10]), b = fold([20], rejoin: true);
+      Color? own(FoldLayout laid, FoldLine f, int gap) => laid.ctx[laid.lines.firstWhere((l) => identical(laid.ctx[l]?.fold, f))]!.trunk.gap(gap)?.color;
+      final path = const PickedPath(stops: {0, 20, 2}, below: {}, folds: {10: [false], 20: [true, true]});
+      final laid = laidOut([a, b], open: true, path: path);
+      final anchor = laid.lines.firstWhere((l) => l is StopLine && l.row.seq == 0), end = laid.lines.last;
+      final inner = laid.lines.firstWhere((l) => identical(laid.ctx[l]?.fold, a)), outer = laid.lines.firstWhere((l) => identical(laid.ctx[l]?.fold, b));
+      expect(laid.decor[anchor]!.shoulderDown!.color, tokens.lineRidden);
+      expect(laid.decor[anchor]!.single!.color, tokens.selectorGone, reason: '고르지 않은 안쪽 선형');
+      expect(laid.decor[inner]!.stem!.color, tokens.lineRidden);
+      expect(laid.decor[outer]!.enter!.color, tokens.lineRidden);
+      expect(own(laid, b, 1), tokens.lineRidden);
+      expect(laid.decor[end]!.rejoin, tokens.lineRidden);
+      // 붙는 역에서 그 역까지만 고르면 돌아오는 쪽은 제 색이다
+      final half = laidOut([a, b], open: true, path: const PickedPath(stops: {0, 20}, below: {}, folds: {10: [false], 20: [true, false]}));
+      expect(half.decor[half.lines.firstWhere((l) => identical(half.ctx[l]?.fold, b))]!.enter!.color, tokens.lineRidden);
+      expect(own(half, b, 1), tokens.selectorGone);
+      expect(half.decor[half.lines.last]!.rejoin, tokens.selectorGone);
     });
   });
 
@@ -379,12 +493,12 @@ void main() {
     });
 
     // 모든 노선·여러 날짜의 화면을 한 번만 짓고 검사마다 결과를 나눠 본다
-    ({int screens, int folds, int sibling, int stops, List<String> owner, List<String> placement, List<String> stems, List<String> trunk})? audited;
-    Future<({int screens, int folds, int sibling, int stops, List<String> owner, List<String> placement, List<String> stems, List<String> trunk})> audit() async {
+    ({int screens, int folds, int sibling, int stops, List<String> owner, List<String> placement, List<String> stems, List<String> trunk, List<String> tracks})? audited;
+    Future<({int screens, int folds, int sibling, int stops, List<String> owner, List<String> placement, List<String> stems, List<String> trunk, List<String> tracks})> audit() async {
       if (audited case final done?) return done;
       final lines = {for (final route in world.network.routes.values) route.lineId}.toList()..sort();
       final watch = Stopwatch()..start();
-      final owner = <String>[], placement = <String>[], stems = <String>[], trunk = <String>[];
+      final owner = <String>[], placement = <String>[], stems = <String>[], trunk = <String>[], tracks = <String>[];
       var screens = 0, folds = 0, sibling = 0, stops = 0;
       for (final lineId in lines) {
         for (final date in [null, '1955-06-01', '1965-06-01', '1975-06-01', '1987-06-01', '2000-06-01', _today]) {
@@ -399,6 +513,9 @@ void main() {
               trunk.add('$where $shape: $b');
             }
             if (laid.ctx.isEmpty && !state.lines.any((l) => l is FoldLine)) continue;
+            for (final b in _foldBreaks(laid)) {
+              tracks.add('$where $shape: $b');
+            }
             for (final b in _broken(laid.lines, laid.ctx, (s) => '$s')) {
               owner.add('$where $shape: $b');
             }
@@ -417,7 +534,7 @@ void main() {
       }
       // ignore: avoid_print
       print('screens=$screens fold screens=$folds folds with sibling branches=$sibling stop rows=$stops lines=${lines.length} ${watch.elapsed}');
-      return audited = (screens: screens, folds: folds, sibling: sibling, stops: stops, owner: owner, placement: placement, stems: stems, trunk: trunk);
+      return audited = (screens: screens, folds: folds, sibling: sibling, stops: stops, owner: owner, placement: placement, stems: stems, trunk: trunk, tracks: tracks);
     }
 
     test('모든 노선·여러 날짜에서 접힌 선형 안 분기·끝 이어짐 줄은 주인 역과 붙어 있다(펴도 접어도, 돌아오지 않는 선형 포함)', () async {
@@ -434,6 +551,10 @@ void main() {
 
     test('모든 노선·여러 날짜에서 분기 줄 바깥의 접힌 줄로 가는 분기 줄기가 끊기지 않고 색이 맞는다', () async {
       expect((await audit()).stems, isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 30)));
+
+    test('모든 노선·여러 날짜에서 접힌 선형의 선이 붙는 역부터 돌아오는 역까지 끊기지 않는다', () async {
+      expect((await audit()).tracks, isEmpty);
     }, timeout: const Timeout(Duration(minutes: 30)));
 
     test('모든 노선·여러 날짜에서 본선 줄기가 이웃한 줄 사이에서 끊기지 않는다', () async {

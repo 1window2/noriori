@@ -304,6 +304,18 @@ final class RecordSessionState {
     return at >= 0 && at + 1 < visible.length && _between(seq) && _between(visible[at + 1].seq);
   }
 
+  /// 접힌 선형 [fold]의 칸 [gap](붙는 역·돌아오는 역을 더한 행 기준)이 고른 구간에 드는가.
+  /// 접힌 선형은 본선과 다른 선로라 [coversBelow]처럼 본선 줄로 셀 수 없다
+  bool coversFold(StitchFold fold, int gap) {
+    final known = path;
+    if (known != null) return known.folds[PickedPath.foldId(fold)]?.elementAtOrNull(gap) ?? false;
+    final rows = fold.frame?.rows;
+    if (rows == null || gap < 0 || gap + 1 >= rows.length) return false;
+    // 길을 펼치지 못했으면 줄로만 본다. 줄로는 돌아오는 역 쪽으로 가지 않는다([rowsBetween])
+    if (rows[gap].seq == fold.rejoin || rows[gap + 1].seq == fold.rejoin) return false;
+    return _between(rows[gap].seq) && _between(rows[gap + 1].seq);
+  }
+
   String nameOf(String node) => nameIn(names, node);
 
   /// 연결 줄의 상대 역 이름. 끝난 연결이면 그 연결이 끝난 날 전날, 상대 노선의 이름이다 (4회차 kyushu_2-007)
@@ -897,7 +909,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       foreignKm: stitched.foreignKm,
       path: state.preview == null || state.preview!.nodes.isEmpty
           ? null
-          : _pathOf(state.preview!, visible, rows, stitched.origin, chip),
+          : _pathOf(state.preview!, visible, rows, stitched.origin, chip, lines),
     );
     return true;
   }
@@ -1056,7 +1068,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           to: to,
           preview: preview,
           ridePreview: preview == null ? null : _preview(preview),
-          path: preview == null || preview.nodes.isEmpty ? null : _pathOf(preview, state.visible, state.rows, state.origin, state.routeId!),
+          path: preview == null || preview.nodes.isEmpty ? null : _pathOf(preview, state.visible, state.rows, state.origin, state.routeId!, state.lines),
           direction: direction,
           ways: ways,
           split: _split(preview),
@@ -1067,14 +1079,21 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 펼친 결과가 지나는 줄. 한 줄로 그린 계통 안에서 옛 역을 사이에 두고 이어진 칸(井川線 アプトいちしろ–大加島–長島ダム)도 그 사이를 칠한다.
   /// 닫힌 계통은 빼놓는다: 끝과 처음을 잇는 칸 사이의 줄은 끼인 역이 아니라 반대쪽으로 도는 길이다
-  PickedPath _pathOf(Expansion preview, List<SelectorRow> visible, List<SelectorRow> rows, Map<int, StitchOrigin> origin, String route) {
+  /// 접힌 선형은 줄기가 따로라 지나는 선로로 칸마다 가른다(이미 탄 칸을 찾는 [riddenGaps]와 같다).
+  PickedPath _pathOf(Expansion preview, List<SelectorRow> visible, List<SelectorRow> rows, Map<int, StitchOrigin> origin, String route, List<SelectorLine> lines) {
     final hops = <({String a, String b, String route})>{
       for (final leg in preview.legs)
         if (!_network.routes[leg.routeId]!.closed)
           for (final id in leg.edges)
             if (_network.edges[id] case final edge?) ...[(a: edge.from, b: edge.to, route: leg.routeId), (a: edge.to, b: edge.from, route: leg.routeId)],
     };
-    return PickedPath.of(visible, preview.nodes, all: rows, leaps: (a, b, row) => hops.contains((a: a, b: b, route: origin[row.seq]?.routeId ?? route)));
+    final edges = {for (final leg in preview.legs) for (final id in leg.edges) ?_network.edges[id]?.n};
+    return PickedPath.of(visible, preview.nodes, all: rows, leaps: (a, b, row) => hops.contains((a: a, b: b, route: origin[row.seq]?.routeId ?? route)))
+        .withFolds({
+      for (final line in lines)
+        if (line is FoldLine)
+          if (line.fold.frame case final frame?) PickedPath.foldId(line.fold): riddenGaps(_network, route, frame.rows, origin, edges),
+    });
   }
 
   /// 출발역 [from]에서 갈 수 있는 역 줄. [tap]과 같은 판정이다: 펼친 결과가 한 방향 운행·정차로 막히면 갈 수 없다.

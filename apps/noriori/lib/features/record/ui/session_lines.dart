@@ -563,10 +563,10 @@ class _StopTile extends ConsumerWidget {
                 : tokens.lineUnridden,
             laneCapsule: capsuled,
             stemUp: line.branchUp
-                ? (line.branchUpGone ? tokens.selectorGone : tokens.lineUnridden)
+                ? foldShoulder(context, line, up: true, picked: true) ?? (line.branchUpGone ? tokens.selectorGone : tokens.lineUnridden)
                 : foldShoulder(context, line, up: true),
             stemDown: line.branchDown
-                ? (line.branchDownGone ? tokens.selectorGone : tokens.lineUnridden)
+                ? foldShoulder(context, line, up: false, picked: true) ?? (line.branchDownGone ? tokens.selectorGone : tokens.lineUnridden)
                 : foldShoulder(context, line, up: false),
           ), centerY: centerY),
           child: Padding(
