@@ -221,8 +221,15 @@ void main() {
       for (final edition in service.editions) {
         final last = identical(edition, service.editions.last);
         // 이설 구간의 길을 고르게 그 판에 든 하루로 펼친다. 확실한 날이 있으면 그 첫날, 없으면 범위의 마지막 시작일이다
+        // 지금도 다니는 판은 기준일로도 펼친다. 판이 시작한 뒤에 한쪽 승강장만 남은 정류장(昭和町通, 1998-07-01부터)은 첫날에는 보이지 않는다
+        const today = '2026-11-20';
         final from = edition.period.fromHi;
-        for (final date in [if (from.compareTo('1800-01-01') > 0) DateSpan.parse(from), if (last) null]) {
+        for (final day in [
+          if (from.compareTo('1800-01-01') > 0) from,
+          if (last && from.compareTo(today) < 0 && edition.period.toLo.compareTo(today) > 0) today,
+          if (last) null,
+        ]) {
+          final date = day == null ? null : DateSpan.parse(day);
           if (date != null && !identical(splitter.edition(service, date), edition)) continue;
           final stops = splitter.stops(service, date, edition: edition);
           final ring = splitter.loops(service, stops);
@@ -236,12 +243,12 @@ void main() {
                 final legs = splitter.legs(service, stops, stops[a], stops[b],
                     date: date, up: up, lineName: (id) => id, nodeName: (node) => node);
                 if (legs != null && legs.isEmpty) {
-                  empty.add('${service.id} ${date == null ? '날짜 모름' : from} ${stops[a].node}~${stops[b].node} $up');
+                  empty.add('${service.id} ${day ?? '날짜 모름'} ${stops[a].node}~${stops[b].node} $up');
                   continue;
                 }
                 final status = legs == null
                     ? null
-                    : interpreter.ride(Ride.draft(legs: legs, dateInput: date == null ? null : from)).status;
+                    : interpreter.ride(Ride.draft(legs: legs, dateInput: day)).status;
                 // 한 방향 열차만 서는 역(偕楽園, 富山軌道線 中町, 長崎의 한쪽 정류장)은 반대쪽으로 타고 내리지 못하는 것이 맞다
                 final oneSided = legs != null &&
                     status == ResolveStatus.invalid &&
@@ -258,7 +265,7 @@ void main() {
                       if (stops.any((s) => s.node == stop.node && network.stopDirectionOf(s.route, s.node, date) != null)) stop.node,
                   ]);
                 } else {
-                  bad.add('${service.id} ${date == null ? '날짜 모름' : from} ${stops[a].node}~${stops[b].node} ${up ? '' : '거꾸로 '}$status '
+                  bad.add('${service.id} ${day ?? '날짜 모름'} ${stops[a].node}~${stops[b].node} ${up ? '' : '거꾸로 '}$status '
                       '${legs?.map((l) => '${l.routeId.value}:${l.fromNode.value}>${l.toNode.value}')}');
                 }
               }
