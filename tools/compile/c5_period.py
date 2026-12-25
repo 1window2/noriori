@@ -320,8 +320,8 @@ for x_ in _EM:
         _,a_,b_,_=per4(u_['from'],u_.get('to') or 'ongoing')
         for o_ in u_['of']:_EUSE[(o_,x_['code'])]=(x_['id'],a_,b_)
         _ESKIP|={(o_,x_['code'],(s_['route'],s_['from'],s_['to'])) for o_ in u_['of'] for s_ in u_.get('except') or []}
-t('emblem',['id','code','show','official','vector','aspect','circle','rim','clear','min_dp','src'],
-  [(x_['id'],x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
+t('emblem',['id','code','show','official','vector','combine_vector','aspect','circle','rim','clear','min_dp','src'],
+  [(x_['id'],x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
    for x_ in _EM for v_ in [_emb.effective(x_,_BP)]])
 _eused=set();_eskipped=set()
 def _with_emblem(owner_,m_):

@@ -466,12 +466,13 @@ final class PackReader {
 
   Future<RouteMarks> _readMarks() async {
     final emblems = {
-      for (final row in await _db.customSelect('SELECT id, show, official, vector, aspect, circle, rim, clear, min_dp FROM master.emblem').get())
+      for (final row in await _db.customSelect('SELECT id, show, official, vector, combine_vector, aspect, circle, rim, clear, min_dp FROM master.emblem').get())
         row.read<String>('id'): LineEmblem(
           id: row.read('id'),
           show: EmblemShow.parse(row.read('show')),
           official: row.read('official'),
           vector: row.read('vector'),
+          combineVector: row.read('combine_vector'),
           aspect: row.read('aspect'),
           circle: switch (row.read<String?>('circle')?.split(',').map(double.parse).toList()) {
             [final x, final y, final radius] => (x: x, y: y, radius: radius),

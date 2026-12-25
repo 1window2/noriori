@@ -4,6 +4,7 @@ import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
 import 'network_data.dart';
+import 'station_number.dart';
 
 /// [offSeason]: 계절 운행 노선의 비시즌(해마다 정한 기간 밖). 폐지도 운휴도 아니고 그날 탈 수 없다 (사용자 결정 2026-11-24)
 enum LifeState { open, suspended, maybeOpen, maybeSuspended, closed, before, unknown, offSeason }
@@ -406,6 +407,25 @@ final class Network {
 
   /// [routeId]의 [node]에 적힌 연결([NetLineLink]).
   List<NetLineLink> lineLinksAt(String routeId, String node) => _lineLinks[(routeId, node)] ?? const [];
+
+  late final Map<String, List<StationNumber>> _stationNumbers = () {
+    final out = <String, List<StationNumber>>{};
+    for (final row in data.stationNumbers) {
+      (out[row.node] ??= []).add(row);
+    }
+    return out;
+  }();
+
+  /// 역 [node]의 번호 가운데 [day]에 쓰던 것(날짜가 없으면 지금 쓰는 것). [lineId]나 [serviceId]를 주면 그 노선·운행 계통이 매긴 것만이다.
+  /// 둘 다 주면 둘 가운데 하나가 매긴 것이다(그 노선을 달리는 계통의 번호까지).
+  List<StationNumber> stationNumbers(String node, {String? day, String? lineId, String? serviceId}) {
+    final rows = _stationNumbers[node];
+    if (rows == null) return const [];
+    return numbersOn([
+      for (final row in rows)
+        if (lineId == null && serviceId == null || lineId != null && row.lineId == lineId || serviceId != null && row.serviceId == serviceId) row,
+    ], day);
+  }
 
   late final Map<String, List<NetTrackLink>> _trackLinks = () {
     final out = <String, List<NetTrackLink>>{};

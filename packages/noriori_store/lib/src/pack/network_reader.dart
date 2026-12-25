@@ -128,7 +128,27 @@ final class NetworkReader {
           newId: row.read<String?>('new_id'),
         ),
     ];
+    // 역 번호 (DESIGN §2.7 「역 번호」)
+    final stationNumbers = [
+      for (final row in await _rows(
+        'SELECT node_id, line_id, service_id, text, lead, symbol, body, ord, suffix, platform, $periodColumns FROM master.station_number ORDER BY rowid',
+      ))
+        StationNumber(
+          node: row.read('node_id'),
+          lineId: row.readNullable('line_id'),
+          serviceId: row.readNullable('service_id'),
+          text: row.read('text'),
+          lead: row.readNullable('lead'),
+          symbol: row.readNullable('symbol'),
+          body: row.read('body'),
+          ord: row.read('ord'),
+          suffix: row.readNullable('suffix'),
+          platform: row.readNullable('platform'),
+          period: periodOfRow(row),
+        ),
+    ];
     return NetworkData(
+      stationNumbers: stationNumbers,
       floorDate: meta.floorDate,
       carryoverStops: carryoverStops,
       redirects: redirects,

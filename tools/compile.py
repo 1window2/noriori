@@ -10,6 +10,7 @@ import compile.c2_hubs       # 같은 역 묶음·환승 쌍·hub
 import compile.c3_links      # 선로 연결·시기별 끝 역·연결 행
 import compile.c4_write      # 검사와 master.sqlite 표
 import compile.c5_period     # 재설계 표·line_period
+import compile.c5_number     # 역 번호
 import compile.c5_color      # 노선 색 결과 표, master 커밋
 import compile.c6_names      # 이름 정리와 names.sqlite
 import compile.c7_report     # 참조 검사·보고서·멈춤·바꿔치기

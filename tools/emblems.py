@@ -24,7 +24,8 @@ CREDITS=os.path.join(ART,'credits.txt')
 NOTICE=os.path.join(ROOT,'NOTICE')
 SHOW=('common_badge','vector','official')     # 낮은 것부터
 LAYOUT=('printed','derived','number_removed','numbered','commons','numberless','sample_00')
-KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','evidence_only','note','uses','variants','variant'}
+KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','evidence_only','note','uses','variants','variant','combine'}
+NUMBERED=('sample_00','numbered')   # 그림 안에 번호 칸이 있는 꼴. 역 번호와 이어 그릴 때는 번호 칸이 없는 꼴(행의 combine)을 쓴다
 VARIANT_KEYS={'name','vector','aspect','layout','src','min_dp','credit','rim'}
 # 표시 기본값. 운영사 값은 badge_policy.json, 기호 값은 emblems.json이 이긴다. 치수는 기호 높이에 대한 배수, min_dp는 기호 높이(dp)
 DEFAULT={'clear':0.0,'min_dp':16}
@@ -212,16 +213,17 @@ def shipped(rows,pol,svgs):
     names=set()
     for r in rows:
         v=effective(r,pol)
-        if r.get('uses') and v['show']!='common_badge' and v['vector']:names.add(v['vector'])
+        if r.get('uses') and v['show']!='common_badge':names|={x for x in (v['vector'],v['combine_vector']) if x}
     return {n:s for n,s in svgs.items() if n in names}
 def effective_show(row,pol):
     """행의 show를 운영사 방침의 상한으로 낮춘 갈래"""
     p=pol.get(row['operator']) or {};cap='common_badge' if p.get('allow_shape') is False else p.get('emblem')
     return cap if cap and rank(cap)<rank(row['show']) else row['show']
 def effective(row,pol):
-    """행과 운영사 방침을 합친 표시 값: show, 고른 꼴의 vector·aspect·layout, circle·rim·clear·min_dp"""
+    """행과 운영사 방침을 합친 표시 값: show, 고른 꼴의 vector·aspect·layout, 역 번호와 이어 그릴 때의 combine_vector, circle·rim·clear·min_dp"""
     p=pol.get(row['operator']) or {};row=chosen(row,pol)
-    out={'show':effective_show(row,pol),**{k:row.get(k) for k in ('vector','aspect','layout')}}
+    k=row.get('combine');comb=next((x['vector'] for x in row.get('variants') or [] if x['name']==k),None) if k else None
+    out={'show':effective_show(row,pol),**{k:row.get(k) for k in ('vector','aspect','layout')},'combine_vector':comb}
     c=(row.get('official') or {}).get('circle');out['circle']=','.join('%g'%v for v in c) if c else None;out['rim']=float(row.get('rim',p.get('rim',0)))
     for k,v in DEFAULT.items():out[k]=row[k] if k in row else p.get(k,v)
     return out
@@ -378,6 +380,16 @@ def problems(rows,pol,svgs=None):
         if r['show']!='official' and r.get('vector') in svgs:art=svg_aspect(svgs[r['vector']])
         if not num(r.get('aspect')) or not 0.3<=r['aspect']<=4:bad.append((i,'aspect는 0.3~4'))
         elif art and abs(art-r['aspect'])>0.002*art:bad.append((i,f'aspect {r["aspect"]}가 그림({art:.4f})과 다름'))
+        # 번호 칸이 든 그림은 역 번호와 이어 그릴 수 없다(00과 번호가 겹쳐 보임). 번호 칸이 없는 꼴을 combine으로 고르고, 바꿔 끼워도 자리가 같게 비율이 같아야 한다
+        cv=next((x for x in full.get('variants') or [] if x.get('name')==full.get('combine')),None)
+        if r['show']=='vector' and r.get('layout') in NUMBERED:
+            if not cv:bad.append((i,'번호 칸이 든 꼴을 쓰는데 역 번호와 이어 그릴 꼴(combine)이 없음'))
+            elif cv.get('layout') in NUMBERED:bad.append((i,f'combine {full["combine"]}에도 번호 칸이 있음'))
+            elif cv.get('vector') in svgs:
+                if abs(cv['aspect']-r['aspect'])>0.01*r['aspect']:bad.append((i,'combine의 비율이 고른 꼴과 다름'))
+                l=letter_height(svgs[cv['vector']]);d=effective(full,pol)['min_dp']
+                if not l or l*d<LEGIBLE:bad.append((i,f'combine의 글자가 min_dp {d}에서 읽히지 않음'))
+        elif 'combine' in full:bad.append((i,'번호 칸이 없는 꼴인데 combine이 있음'))
         # 그림을 바꿔 끼워도(번호 없는 꼴 ↔ 번호 든 꼴) 가장 작은 높이가 그 그림에 맞는지 본다
         v=effective(full,pol)
         # 둘레 원은 바깥 윤곽이 원인 기호에만 그린다. 고르지 않은 꼴도 모두 보아, 꼴을 바꿔도 네모 둘레에 원이 생기지 않게 한다

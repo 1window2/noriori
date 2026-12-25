@@ -35,6 +35,10 @@ void main() {
 
   /// 앱에 싣는 벡터가 있는 기호: 쓰는 곳이 있고 공통 배지가 아닌 것
   final drawn = [for (final r in data.values) if (r['uses'] != null && r['show'] != 'common_badge') r];
+  String? combineOf(Map<String, dynamic> r) => (r['variants'] as List? ?? const [])
+      .cast<Map<String, dynamic>>()
+      .where((v) => v['name'] == r['combine'])
+      .firstOrNull?['vector'] as String?;
   final widest = drawn.reduce((a, b) => (a['aspect'] as num) >= (b['aspect'] as num) ? a : b)['id'] as String;
 
   LineEmblem of(String id, {EmblemShow? show, String? official, String? vector, double clear = 0, double rim = 0, double? min}) {
@@ -107,7 +111,14 @@ void main() {
       expect(art, isNotNull, reason: '${r['id']}');
       if (r['show'] == 'vector') expect(art!.aspect, closeTo(r['aspect'] as num, 0.005), reason: '${r['id']}');
     }
-    expect(EmblemArts.instance.names.toSet(), {for (final r in drawn) r['vector']}, reason: '쓰지 않는 그림은 앱에 싣지 않는다');
+    // 견본 번호가 든 꼴은 역 번호와 이어 그릴 꼴(combine)도 싣는다
+    for (final r in drawn) {
+      final combine = combineOf(r);
+      if (combine == null) continue;
+      expect(EmblemArts.instance[combine]?.aspect, closeTo(r['aspect'] as num, 0.02), reason: '${r['id']}');
+    }
+    expect(drawn.where((r) => r['layout'] == 'sample_00').every((r) => combineOf(r) != null), isTrue);
+    expect(EmblemArts.instance.names.toSet(), {for (final r in drawn) ...[r['vector'], ?combineOf(r)]}, reason: '쓰지 않는 그림은 앱에 싣지 않는다');
   });
 
   testWidgets('차례: 운영사 파일 → 벡터 → 공통 글자 배지', (tester) async {

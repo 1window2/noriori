@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/period.dart';
+import 'station_number.dart';
 
 /// 계통 순서대로 가는 방향과 거꾸로 가는 방향.
 const seqUp = 'seq_up';
@@ -300,6 +301,7 @@ final class NetworkData {
     this.trackLinks = const [],
     this.lineLinks = const [],
     this.hubs = const {},
+    this.stationNumbers = const [],
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -383,6 +385,9 @@ final class NetworkData {
 
   /// 노드 → 지도에서 그 노드를 작은 노드로 두는 환승역(`station_platform`). 배치가 없는 노드는 없다.
   final Map<String, String> hubs;
+
+  /// 역 번호 (`station_number`, DESIGN §2.7 「역 번호」). 팩의 차례 그대로다.
+  final List<StationNumber> stationNumbers;
 }
 
 /// 두 노선의 선로 연결 한 행: [node]에서 [line]의 선로가 [otherLine]의 선로로 이어진다.

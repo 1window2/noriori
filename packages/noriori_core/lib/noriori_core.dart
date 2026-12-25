@@ -40,6 +40,7 @@ export 'src/network/selector.dart';
 export 'src/network/service_splitter.dart';
 export 'src/network/shinkansen_joins.dart';
 export 'src/network/station_lines.dart';
+export 'src/network/station_number.dart';
 export 'src/network/station_services.dart';
 export 'src/network/station_state.dart';
 export 'src/network/tapped_lines.dart';

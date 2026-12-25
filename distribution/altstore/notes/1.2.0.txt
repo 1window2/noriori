@@ -1,0 +1,10 @@
+Official station numbers, starting with the data.
+
+NEW
+• The data now has official station numbers for 5,602 stations (6,430 numbers in use today), plus the past numbers of renumbered and closed stations
+
+FIXED
+• Line symbols for the Tosa Kuroshio Railway, and the I and N symbols of the Kagoshima City Tram
+• A missing former name of the Kasuga 2-chome tram stop in Tokyo
+
+Data edition 2026-12-26.1

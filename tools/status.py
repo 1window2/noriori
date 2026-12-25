@@ -146,6 +146,8 @@ def _colors_md():
     t_=sum(by_.values()) or 1;KIND={'line':'노선의 제 색','article':'문서의 색 칸','single_service':'모든 역에 서는 하나뿐인 계통','company':'회사 색','pinned':'지정','none':'회색(색 없음)',None:'결과 없음'}
     sv_=m.execute("select count(*),sum(code is not null),sum(shape is not null),sum(wide) from service_mark where route_id is null").fetchone()
     em_=dict(m.execute('select show,count(*) from emblem group by 1'))
+    on_="node_id in (select node_id from route_stop where is_stop=1 and valid_to='ongoing')"
+    nb_=[one('select count(*) from station_number where '+w_) for w_ in ("valid_to='ongoing'","valid_to<>'ongoing' and "+on_,"valid_to<>'ongoing' and not "+on_)]
     out='| 노선 색의 갈래 (오늘, 현행 km) | km | 몫 |\n|---|---|---|\n'+''.join(f'| {KIND[k_]} | {km(by_[k_])} | {100*by_[k_]/t_:.1f}% |\n' for k_ in KIND if by_[k_])
     un_=color_table.unsearched(net_,m.execute("select route_id,from_node,to_node,valid_from_lo,valid_to_hi from line_hue where kind='none'").fetchall(),ovr('color_facts.json'),ovr('company_colors.json'),AS_OF)
     return out+f"""
@@ -156,6 +158,7 @@ def _colors_md():
 | 노선 기호 행 / 꼴 행 / 구간 행 | {one('select count(*) from line_mark where code is not null')} / {one('select count(*) from line_mark where shape is not null')} / {one('select count(*) from line_mark where route_id is not null')} |
 | 운행 계통 행: 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} (계통 {one('select count(*) from service')}개) |
 | 노선 기호 그림: 운영사 파일 / 벡터 / 공통 배지 | {em_.get('official',0)} / {em_.get('vector',0)} / {em_.get('common_badge',0)} (그림이 붙은 노선 행 {one('select count(*) from line_mark where emblem is not null')}, 계통 행 {one('select count(*) from service_mark where emblem is not null')}) |
+| 역 번호 줄: 지금 / 옛 번호 / 없어진 역 | {nb_[0]} / {nb_[1]} / {nb_[2]} (모두 {sum(nb_)}, 번호가 있는 현행 역 {one("select count(distinct node_id) from station_number where valid_to='ongoing'")}) |
 """
 # 현행 칸(edge_attr 영업 중, 운휴 포함)의 구성과 지금 그리는 선의 출처. 출처는 원본 선형(data/source/geometry)의 source이고,
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)

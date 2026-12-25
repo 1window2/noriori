@@ -53220,6 +53220,9 @@
 - {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "ja", "text": "同心町", "source": "hand", "valid_to": "1965-09-15", "kana": "どうしんちょう", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "ko", "text": "도신초", "source": "rule", "valid_to": "1965-09-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "en", "text": "Doshincho", "source": "rule", "valid_to": "1965-09-15"}
+- {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "ja", "text": "小石川四丁目", "source": "hand", "valid_from": "1965-09-15", "valid_to": "[1966-01-01..1966-06-30]", "kana": "こいしかわよんちょうめ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "ko", "text": "코이시카와욘초메", "source": "rule", "valid_from": "1965-09-15", "valid_to": "[1966-01-01..1966-06-30]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "en", "text": "Koishikawa 4-chome", "source": "rule", "valid_from": "1965-09-15", "valid_to": "[1966-01-01..1966-06-30]"}
 - {"entity_type": "node", "id": "n_koishikawa_4_chome", "lang": "ja", "text": "竹早町", "source": "n05", "valid_to": "[1965-XX-XX..1966-XX-XX]", "kana": "たけはやちょう", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_koishikawa_4_chome", "lang": "ko", "text": "타케하야초", "source": "rule", "valid_to": "[1965-XX-XX..1966-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_koishikawa_4_chome", "lang": "en", "text": "Takehayacho", "source": "rule", "valid_to": "[1965-XX-XX..1966-XX-XX]"}

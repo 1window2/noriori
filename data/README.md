@@ -2,7 +2,7 @@
 
 | 폴더·파일 | 내용 | 누가 쓰나 |
 |---|---|---|
-| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `gsi`, `glyphs`, `naturalearth`). 재배포하지 않아 저장소에 없음 | 수집 도구 |
+| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `gsi`, `glyphs`, `naturalearth`, `station_number`). 재배포하지 않아 저장소에 없음 | 수집 도구 |
 | `ids/id_map.json` | 공개 ID 표(내부 키 → 공개 ID). 내부 키는 원천 개체의 변하지 않는 열쇠이고 읽기는 들지 않음(아래 「공개 ID」). 추적 파일 | `gen_source.py`·`gen_extra.py`가 읽고 `new_ids.py`가 더함 |
 | `candidates/` | 도구가 만든 후보와 보고서. 저장소에 없음 | 기계 |
 | `overrides/` | 사람이 정한 값 (읽기, 노선·사업자 한글 이름, 운전 계통, 옛 폐선 구간 이력, 끼워 넣을 옛 역 목록, 판의 기준일, 역 좌표, 선형 검사 예외). 생성기 안에 있던 손 보정 표는 `hand_tables.json`에 표마다 설명과 함께 있음 | 사람 |
@@ -57,6 +57,7 @@ python3 -I tools/status.py
 |---|---|---|
 | `edge_dates.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
 | `hub_official.json`, `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍(행마다 근거, `from`·`to`·`lines`로 기간과 노선을 좁힘, `conf`가 `중간`이면 위키백과·정류장 이름·검색 발췌처럼 회사 자료가 아닌 근거 하나뿐)과 같은 역 묶음의 판정. 싣지 않은 쌍은 `docs/research/transfer-pairs-out.csv`(판정 `아님`·`모름`·`겹침`) |
+| `station_number.json` | 컴파일 | 역 번호: 역·주인(`line`이나 `service` 하나)·기간마다 한 줄(`text` 회사가 적는 글자, `lead`·`symbol`·`body`·`ord`·`suffix`로 나눈 값, `platform`, `src`). 같은 파일에 번호가 없는 노선·역(`unnumbered`, 정하지 못한 노선은 `held`), 받지 않은 번호(`rejected`), 차례가 꺾이는 자리(`turns`), 비운 번호(`gaps`), 경계 역(`boundary`), 두 역이 함께 쓰는 번호(`same_code`)를 까닭과 함께 둔다. 뜻은 DESIGN §2.7 「역 번호」, 감사 K281~K288 |
 | `walk_pair.json` | 컴파일 | 도보환승 쌍: 정기권이나 정해진 표만 인정하는 두 역. `ticket`(표·규칙과 쓸 수 있는 사람), `words`(적힌 문구), `why`(주소와 본 날), `minutes`·`meters`·`walk_src`(지도 서비스의 도보 경로 시간·거리와 그 주소·본 날, 없으면 컴파일이 멈춤), 있으면 `from`·`to`. 뜻은 DESIGN §6.1 「환승의 세 갈래」 |
 | `junction_side.json`, `extend.json`, `tram_systems.json`, `parallel_runs.json`, `bus_through.json` | 컴파일 | 분기 방향, 끝 이어짐 방면, 노면전차 계통표, 병주 판정, 버스 구간 |
 | `km_confirmed.json`, `km_era.json`, `km_era_hand.json`, `km_era_period.json` | 컴파일 | 확정 km(「?」를 뗌), 노선별 시대 km(생성 표·손 행), 기간 km |
