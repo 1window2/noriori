@@ -360,7 +360,7 @@ void main() {
     handle.dispose();
   });
 
-  group('이어 탄 기록의 하위 (v1.1.0-journey-list-design §5)', () {
+  group('이어 탄 기록의 하위 (DESIGN §6.1)', () {
     Ride member(int seq, String line, String route, String from, String to, {String? date = '2020-05-01'}) => Ride(
           rideId: RideId('m$seq'),
           legs: [_leg(0, line, route, from, to)],

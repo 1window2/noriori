@@ -431,7 +431,7 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 구간 이름을 [date]의 이름으로 다시 적는다. 선택기에서 고른 뒤 탑승일을 또 바꿨을 때만 쓴다.
   Future<List<RideLeg>> _relabel(List<RideLeg> legs, String? date) async {
-    // 구간마다 그날 펼친 노선의 이름과 그날 역 이름이다 (그날 설계 §4.4)
+    // 구간마다 그날 펼친 노선의 이름과 그날 역 이름이다 (DESIGN §6.1)
     final labels = await ref.read(rideLegLabelsProvider)(legs, date);
     return [
       for (final (i, leg) in legs.indexed)
@@ -442,7 +442,7 @@ class _FormState extends ConsumerState<_Form> {
   /// 고치는 중인 구간 [i]의 그날 이름. 아직 못 읽었으면 저장된 이름이다.
   ({String line, String from, String to}) _legName(int i) => legNameOf(ref.read(draftLegLabelsProvider((_draftDate, draftLegsKey(_legs)))).value, _legs, _legs[i]);
 
-  /// 겹치는 구간의 표시용 운행 계통을 고른다 (v1.1.0-candidate-display.md §6.4). 한 노선 기록(여정·운행 계통 기록 아님)만이다.
+  /// 겹치는 구간의 표시용 운행 계통을 고른다 (DESIGN §6.1). 한 노선 기록(여정·운행 계통 기록 아님)만이다.
   /// 「정하지 않음」이면 법적 노선 그대로다. 기록 노선은 바뀌지 않는다.
   Future<void> _pickShown(int i) async {
     final t = context.t.journey;

@@ -512,7 +512,7 @@ List<RideLeg> _legsOf(
     final to = atEnd ? leg.toNode.value : group.last.to;
     final sameRoute = group.first.route == leg.routeId.value;
     final direction = atStart && atEnd ? leg.direction : leg.direction ?? expansions[index].direction;
-    // 다른 계통 조각은 그날 소속 노선(id)으로 적고 이름표는 그날 화면 노선이다 (v1.1.0 그날 설계 §4.4)
+    // 다른 계통 조각은 그날 소속 노선(id)으로 적고 이름표는 그날 화면 노선이다 (DESIGN §6.1)
     final piece = sameRoute
         ? null
         : legLineOf(network, RouteResolver(network).record(group.first.route, from, to, date: day), group.first.route, day);

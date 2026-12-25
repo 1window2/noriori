@@ -10,8 +10,8 @@ import 'journey_worker.dart' show ComboAnswer, computeCombo;
 import 'record_list_controller.dart' show nodeNamesOnProvider;
 import '../../../app/shown_name.dart';
 
-// 한 번에 기록의 후보 표시 자료 (1.1.0 후보 표시 「목록 + 보조 경로 그림」, docs/research/v1.1.0-candidate-display.md·
-// v1.1.0-candidate-list.md·v1.1.0-display-impl.md). 화면(시트·타일·경로 그림·상세)은 이 모델만 그린다.
+// 한 번에 기록의 후보 표시 자료 (1.1.0 후보 표시 「목록 + 보조 경로 그림」, DESIGN §6.1).
+// 화면(시트·타일·경로 그림·상세)은 이 모델만 그린다.
 //
 // - 표시 구간: 같은 계통 묶음(직통 줄·고른 계통, core `legMarks`의 run) 또는 이어 탄 같은 법적 노선. 후보 타일의 「환승역 사슬」과
 //   띠, 상세 머리 띠가 같은 구간을 쓴다.
@@ -320,7 +320,7 @@ List<(int, int)> _lcs(List<String> a, List<String> b) {
   return out;
 }
 
-/// 1번 대비: 다른 표시 구간과, 접을 묶음(시작 구간 → 끝(배타)). 묶음은 2구간 이상이고 경유역에서 끊는다 (v1.1.0-candidate-list.md §3.4).
+/// 1번 대비: 다른 표시 구간과, 접을 묶음(시작 구간 → 끝(배타)). 묶음은 2구간 이상이고 경유역에서 끊는다 (DESIGN §6.1).
 ({Set<int> diff, Map<int, int> same}) compareToFirst(List<String> base, List<String> keys, List<ChainStop> stops) {
   final pairs = _lcs(base, keys);
   final matched = {for (final (_, j) in pairs) j};
@@ -710,7 +710,7 @@ final class JourneyDisplay {
   /// 경로 [journey]가 몇 번 후보인가(없으면 −1).
   int indexOf(Journey journey) => choices.indexWhere((c) => c.journey.pathKey == journey.pathKey);
 
-  /// 고른 후보 [current]가 다른 후보의 길에서 벗어나는 첫 칸마다 그 자리와 후보를 적는다 (v1.1.0-candidate-list.md §3.6).
+  /// 고른 후보 [current]가 다른 후보의 길에서 벗어나는 첫 칸마다 그 자리와 후보를 적는다 (DESIGN §6.1).
   ForkMarks forksOf(int current) {
     final me = choices[current];
     final legs = me.journey.legs;
@@ -949,7 +949,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
   );
 });
 
-/// 후보 밖 조합을 검증한다(작업 isolate, 못 띄웠으면 UI isolate). 낡은 질의·실패면 null이다 (구현 설계 §1).
+/// 후보 밖 조합을 검증한다(작업 isolate, 못 띄웠으면 UI isolate). 낡은 질의·실패면 null이다 (DESIGN §6.1).
 final comboVerifierProvider = Provider<Future<ComboAnswer?> Function(JourneyQuery query, List<ComboStep> steps, Journey first)>(
   (ref) => (query, steps, first) async {
     try {

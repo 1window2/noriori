@@ -38,7 +38,7 @@ Journey shownJourney(List<RideLeg> legs, String? date) {
   );
 }
 
-/// 겹치는 구간의 표시용 운행 계통 줄 (v1.1.0-candidate-display.md §6.4). 고를 계통이 있는 구간마다 한 줄이고, 고른 계통이 있으면 기호·이름과
+/// 겹치는 구간의 표시용 운행 계통 줄 (DESIGN §6.1). 고를 계통이 있는 구간마다 한 줄이고, 고른 계통이 있으면 기호·이름과
 /// 「기록 노선 …」, 없으면 「운행 계통 고르기 · 계통 n ›」이다. 고를 계통이 없으면 아무것도 그리지 않는다.
 class EditShownServiceRows extends ConsumerWidget {
   const EditShownServiceRows({super.key, required this.legs, required this.date, required this.onTap});

@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 한 번에 기록의 경계 판정 (DESIGN §6.1, v1.1.0 설계 §3.3·§11.1·§12.1). 실제 판 사례는 store의 journey_boundary_real_test다.
+// 한 번에 기록의 경계 판정 (DESIGN §6.1). 실제 판 사례는 store의 journey_boundary_real_test다.
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
@@ -112,7 +112,7 @@ void main() {
       expect([call.toggle, call.through, call.defaultAlighted], [true, true, true]);
     });
 
-    test('이음매(이관 지점): 토글이면 처음 꺼짐, 환승 고정이면 그대로 켜짐, 이음매는 판정에 실린다 (그날 설계 §3.4)', () {
+    test('이음매(이관 지점): 토글이면 처음 꺼짐, 환승 고정이면 그대로 켜짐, 이음매는 판정에 실린다 (DESIGN §6.1)', () {
       const seam = SeamInfo('1997-10-01');
       final through = judgeBoundary(_network(), _leg('l1', 'r1', 'a', 'x'), _leg('l2', 'r2', 'x', 'r'),
           linksA: [_link(1, 'continue', 'l2', side: 'down', next: 'q')], linksB: const [], day: day, seam: seam);
@@ -239,7 +239,7 @@ void main() {
     expect(judge(net, a, _leg('l3', 'r3', 'y', 'z')).kind, isNot(BoundaryKind.passed));
   });
 
-  group('정차 방향 이름(설계 §11.1)', () {
+  group('정차 방향 이름(DESIGN §6.1)', () {
     // x는 계통 순서가 커지는 열차(seq_up)만 선다. 연결의 분기 자리 이름(down)을 그대로 넘기면 늘 막혀 통과가 된다
     final oneWay = [const NetStopDirection(routeId: 'r1', node: 'x', direction: seqUp, period: _ongoing)];
 
@@ -254,7 +254,7 @@ void main() {
     });
   });
 
-  group('고리 계통 방향(설계 §13.1)', () {
+  group('고리 계통 방향(DESIGN §6.1)', () {
     // 이음매 s는 순번 0과 3이다. u→s는 순번이 커지며 들어오고(3), t→s는 작아지며 들어온다(0)
     final oneWay = [const NetStopDirection(routeId: 'loop', node: 's', direction: seqUp, period: _ongoing)];
 
@@ -286,7 +286,7 @@ void main() {
     });
   });
 
-  group('날짜 모름의 통과 고정(설계 §13.4)', () {
+  group('날짜 모름의 통과 고정(DESIGN §6.1)', () {
     // x는 오늘을 포함해 지금까지 서지 않는다
     final gap = [
       const NetPeriod.fromRow(fromLo: '2026-01-01', fromHi: '2026-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),

@@ -42,7 +42,7 @@ final class SnapshotFailed extends SnapshotKeep {
   const SnapshotFailed();
 }
 
-/// 병합 직전에 지금 기록을 남긴다 (9회차 보안 점검 S06, docs/research/audit9-2-app-retention-design.md §3.2).
+/// 병합 직전에 지금 기록을 남긴다 (9회차 보안 점검 S06, ARCHITECTURE §3.7).
 ///
 /// 병합은 같은 ID에서 시각이 늦은 쪽이 이긴다. 받은 파일이 시각을 속였으면 기록이 덮이거나 삭제
 /// 표시로 바뀐다. 이 스냅샷으로 되돌린다. 회전은 스냅샷을 지우지 않고(`rotationVictims`),

@@ -16,7 +16,7 @@ import 'package:noriori_store/noriori_store.dart';
 import 'shown_text.dart';
 
 // 삭제한 기록의 보존 규칙이 화면과 가져오기에서 지켜지는지 본다
-// (docs/research/audit9-tombstone-retention-design.md).
+// (ARCHITECTURE §3.1).
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
 const _day = 24 * 60 * 60 * 1000;

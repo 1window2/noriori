@@ -23,7 +23,7 @@ final journeyProvider = Provider.autoDispose
           today: ref.watch(todayProvider),
         ));
 
-/// 경로 구간마다의 그날 이름표(노선·두 끝 역). 요약 줄·경계 줄·여정 제목·저장 이름표가 같은 값을 쓴다 (v1.1.0 그날 설계 §4.4).
+/// 경로 구간마다의 그날 이름표(노선·두 끝 역). 요약 줄·경계 줄·여정 제목·저장 이름표가 같은 값을 쓴다 (DESIGN §6.1).
 /// 이름을 고르는 날은 저장 뒤 기록 목록과 같은 날([journeyNameDays])이라 요약 이름이 저장 뒤 목록 이름과 같다.
 final legLabelsProvider =
     FutureProvider.autoDispose.family<List<({String line, String from, String to})>, Journey>((ref, journey) {
@@ -48,7 +48,7 @@ List<({String line, String from, String to})> _shownLabels(List<LegAsk> asks, Li
         (line: nameOr(labels[i].line, ask.shown), from: nameOr(labels[i].from, ask.from), to: nameOr(labels[i].to, ask.to)),
     ];
 
-/// 경계 앞뒤 두 계통의 선로 연결(route_link). 날짜 모름 경로([Journey.day]가 null)는 승계 표 연결까지 읽는다 (v1.1.0 설계 §3.2).
+/// 경계 앞뒤 두 계통의 선로 연결(route_link). 날짜 모름 경로([Journey.day]가 null)는 승계 표 연결까지 읽는다 (DESIGN §6.1).
 final boundaryLinksProvider = FutureProvider.autoDispose
     .family<(List<SelectorLink>, List<SelectorLink>), ({String a, String b, bool carry})>((ref, key) async {
   final reader = ref.watch(packReaderProvider);
@@ -60,7 +60,7 @@ final boundaryLinksProvider = FutureProvider.autoDispose
 typedef BoundaryState = ({BoundaryCall? call, bool loading});
 
 /// 경계 [index](앞 구간 index, 뒤 구간 index + 1)의 판정. 연결 없이 정할 수 있으면(P·S) 연결을 읽지 않는다.
-/// 읽기에 실패하면 판정할 근거가 없는 U로 둔다 (v1.1.0 설계 §3.4).
+/// 읽기에 실패하면 판정할 근거가 없는 U로 둔다 (DESIGN §6.1).
 final boundaryCallProvider = Provider.autoDispose.family<BoundaryState, ({Journey journey, int index})>((ref, key) {
   final network = ref.watch(networkProvider);
   final a = key.journey.legs[key.index];
@@ -108,7 +108,7 @@ final journeyLinksProvider = Provider<LinksOf>((ref) {
   return (route, carry) => reader.routeLinks(route, carryover: carry);
 });
 
-/// 질의의 후보와 후보마다의 경계 판정 (경로 후보 설계 §3.5). 새 질의가 오면 앞 질의는 낡아 null로 끝난다.
+/// 질의의 후보와 후보마다의 경계 판정 (DESIGN §6.1). 새 질의가 오면 앞 질의는 낡아 null로 끝난다.
 final journeyChoicesProvider = FutureProvider.autoDispose.family<ChoicesAnswer?, JourneyQuery>((ref, query) async {
   final today = ref.watch(todayProvider);
   final worker = await ref.watch(journeyWorkerProvider.future);
@@ -128,10 +128,10 @@ class JourneyCommands {
   ///
   /// [alight]는 경계마다의 「내려서 환승」이고 길이는 구간 수 − 1이다. 이어진 같은 노선 구간은 한 기록의 여러 구간으로 합치고
   /// 그 사이 켜진 경계는 환승한 역(`transfer_nodes`)이 된다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발 승하차 짝이다
-  /// (v1.1.0 설계 §12.2).
+  /// (DESIGN §6.1).
   ///
   /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(고르지 않았으면 null, 「정하지 않음」 = 법적 노선 그대로).
-  /// 기록 구간의 `shownServiceId`로 옮긴다 (v1.1.0-candidate-display.md §6.3).
+  /// 기록 구간의 `shownServiceId`로 옮긴다 (DESIGN §6.1).
   ///
   /// [back]을 주면 「왕복」이다(DESIGN §6.1): 돌아오는 길을 제 여정과 제 묶음으로 만들어 가는 길과 한 변경으로 쓴다. 손으로 두 번
   /// 적은 것과 같고, 되돌리기 한 번에 둘 다 없어진다. 가는 길과 똑같이 펼쳐지지 않으면 아무것도 쓰지 않고 [StateError]다.
@@ -204,7 +204,7 @@ class JourneyCommands {
   Future<void> undo(Change change) =>
       _ref.read(sessionProvider).records.apply(change.undo(now: _ref.read(nowProvider)()));
 
-  /// 이어 탄 기록 전체 수정을 저장한다 (docs/research/v1.1.0-journey-list-design.md §4.5·§4.6).
+  /// 이어 탄 기록 전체 수정을 저장한다 (DESIGN §6.1).
   ///
   /// [stored]면 저장된 경로 그대로다(구조 보존): 하위 수·ID 그대로 값만 쓴다. 날짜는 [dateTouched]일 때만 모든 하위에 쓰고 그날
   /// 이름표로 다시 붙인다. 기록 사이 경계는 앞 기록 도착·뒤 기록 출발 승하차를 둘 다 그 값으로(짝 어긋남도 고쳐짐), 기록 안 경계는
@@ -527,7 +527,7 @@ RideLeg _rideLegOf(Journey journey, List<({String line, String from, String to})
     routeId: RouteId(leg.routeId),
     fromNode: NodeId(leg.from),
     toNode: NodeId(leg.to),
-    // 고리의 긴 쪽 후보도 그 방향 그대로 저장한다 (경로 후보 설계 §4)
+    // 고리의 긴 쪽 후보도 그 방향 그대로 저장한다 (DESIGN §6.1)
     direction: leg.direction,
     lineLabel: label.line,
     fromLabel: label.from,
@@ -536,7 +536,7 @@ RideLeg _rideLegOf(Journey journey, List<({String line, String from, String to})
   );
 }
 
-/// 전체 수정을 여는 값: 묶음 열쇠와 연 때의 살아 있는 하위(묶음 차례) (v1.1.0-journey-list-design §4.1).
+/// 전체 수정을 여는 값: 묶음 열쇠와 연 때의 살아 있는 하위(묶음 차례) (DESIGN §6.1).
 final class JourneyEditSeed {
   const JourneyEditSeed({required this.key, required this.members, this.labels = const {}});
 
@@ -611,7 +611,7 @@ final class JourneyEditConfirm extends JourneyEditOutcome {
 }
 
 /// 기록 구간을 그 탑승일 이름표로 다시 붙이는 함수. 구간마다 그날 펼친 노선(이관 뒤면 그날 주인, 구간 한정 소속이면 그 소속)의
-/// 이름과 그날 역 이름이다. 기록 수정이 날짜를 바꿨을 때 쓴다 (그날 설계 §4.4).
+/// 이름과 그날 역 이름이다. 기록 수정이 날짜를 바꿨을 때 쓴다 (DESIGN §6.1).
 final rideLegLabelsProvider =
     Provider<Future<List<({String line, String from, String to})>> Function(List<RideLeg> legs, String? date)>((ref) {
   final network = ref.watch(networkProvider);

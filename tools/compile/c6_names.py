@@ -174,7 +174,7 @@ _base={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' 
 # 이름 표를 쓰기 바로 전 그물(아래 「기간 이름 가운데 읽기가 없어」)이 이름 행에서 빼고 찾기 별칭(old_title, 일본어만)으로 남긴다.
 # 그 사이 규칙(정차 시작 전에 끝난 이름 거르기 등)이 먼저 거른 이름은 별칭도 되지 않는다
 # 노선 전체의 옛 이름(line_history kind=name)은 생성기(gen_source)가 data/source 이름에 넣는다
-# 일본 사이트를 끝까지 뒤져도 읽기가 없는 역은 한국어·영어 화면에도 일본어 표기를 그대로 보인다 (사용자 결정 2026-11-08, redesign §4-6).
+# 일본 사이트를 끝까지 뒤져도 읽기가 없는 역은 한국어·영어 화면에도 일본어 표기를 그대로 보인다 (사용자 결정 2026-11-08, docs/research/decisions/names-readings.md 「확정 기준」).
 # 마지막 수단이라 출처를 ja_as_is로 남겨 읽기를 찾으면 바로 갈아 끼운다
 _asis=[]
 for x in names:
@@ -349,7 +349,7 @@ print('끝난 노선 계통 이름을 마지막 날 이름으로',_rn)
 # 노선·회사·계통의 읽기 (data/overrides/kana_fix.json, 위키 첫 문장의 읽기). 표시 이름이 바뀌면 읽기도 다시 봐야 하므로 멈춘다
 _kf=ovr('kana_fix.json')
 _kh=set()
-# 계통 이름의 읽기 규칙 (docs/research/audit9-override-rules-design.md D1): 계통의 일본어 이름이 「시작 노드 이름～끝 노드 이름」이면 읽기는 「시작 노드 읽기～끝 노드 읽기」다.
+# 계통 이름의 읽기 규칙 (data/README.md 「사례 행 대신 규칙이 내는 값」): 계통의 일본어 이름이 「시작 노드 이름～끝 노드 이름」이면 읽기는 「시작 노드 읽기～끝 노드 읽기」다.
 # kana_fix.json의 route 행이 있으면 그 값이 이긴다(이름 토막이 끝 노드 이름과 다른 계통, 계통 읽기와 노드 읽기가 다른 계통). 규칙 값과 같은 route 행은 멈춘다
 _rkn=0
 # 이름 토막이 지금 끝 노드 이름과 다른 계통(끝 역 옛 자리·옛 이름, 끝 역이 바뀐 계통: 神土～沢入·塩尻～篠ノ井·西鉄福岡（天神）～大牟田)은 토막마다
@@ -640,7 +640,7 @@ _arch_ids={a_['id'] for a_ in archive}
 # 승객 미취급 정식 역(근거 표 staff_only)은 공개 노드·끝 노드가 아니어도 노선 일람에 보이므로 이름을 싣는다 (2026-11-24).
 # 보이기만 하는 노드(route_stop_select *_view, VIEWN)도 같다 (12회차 F1)
 _STAFFN={x_ for x_,v_ in _IDENT.items() if any(k_=='staff' for _,_,k_ in v_)}
-# 원문은 그대로 둔다(기간 없는 행 = 지금 이름, 끝 NULL = 끝 모름). 4열만 t()가 채운다: 기간 없는 행의 시작은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝 (설계 §2.2)
+# 원문은 그대로 둔다(기간 없는 행 = 지금 이름, 끝 NULL = 끝 모름). 4열만 t()가 채운다: 기간 없는 행의 시작은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝 (DESIGN §14)
 t('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names if (x['entity_type']!='node' or x['id'] in pub or x['id'] in ENDPT or x['id'] in VIEWN or x['id'] in _STAFFN) and (x['entity_type']!='archive' or x['id'] in _arch_ids)])
 # 역·노선별 仮乗降場·臨時駅 기간. 날짜 모름 화면의 표식에 쓴다 (사용자 결정 2026-11-07). valid_to NULL이면 지금도 仮·臨
 # 끝 없는 표식은 지금도 仮·臨이라는 뜻이다 (날짜 원칙: ongoing)

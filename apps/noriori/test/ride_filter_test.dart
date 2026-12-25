@@ -248,7 +248,7 @@ void main() {
     expect(stationScopeNodes(network, hubOf, 'z'), {'z'});
   });
 
-  group('이어 탄 기록 묶음 단위 (v1.1.0-journey-list-design §1·§3)', () {
+  group('이어 탄 기록 묶음 단위 (DESIGN §6.1)', () {
     // 1.1.0 묶음 j(3건, 둘째를 나눈 조각 j2b는 같은 차례), 따로 남긴 x·y, 날짜를 따로 고친 묶음 k(옛 자료)
     final rides = [
       _ride('j1', date: '2024-05-01', km10: 100, created: 100, updated: 100, journey: 'j1', seq: 0, fromNode: 'a', toNode: 'b', line: 'L1'),

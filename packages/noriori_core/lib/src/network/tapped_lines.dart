@@ -77,7 +77,7 @@ List<TappedLine> tappedLines(Network network, Iterable<int> tiles, {required Str
 ///
 /// [nodes]에 정차하는 노선을 모으고, [only]를 주면 그 노선만 남긴다(노선별로 나뉜 승강장).
 /// 갈래는 그 역의 오늘 상태([stationLinesOn])다: 서는 노선·운휴는 현행, 노선은 영업하나 이 역에 안 서면 일부 폐지,
-/// 노선이 영업하지 않으면 폐선이다 (v1.1.0 그날 설계 §5.3). 차례는 갈래 다음 노선 표 차례다.
+/// 노선이 영업하지 않으면 폐선이다 (DESIGN §5.4 「그날 원칙」). 차례는 갈래 다음 노선 표 차례다.
 List<TappedLine> stationLines(
   Network network,
   Iterable<String> nodes, {

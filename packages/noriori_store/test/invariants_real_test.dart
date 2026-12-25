@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 불변식을 실제 팩과 앱의 코드로 본다 (ARCHITECTURE §0.1, docs/research/audit10-schema-design.md §4).
+/// 불변식을 실제 팩과 앱의 코드로 본다 (ARCHITECTURE §0.1·§4.3).
 ///
 /// 같은 뜻의 검사를 빌드의 시뮬레이터(tools/invariants.py)도 하지만 그것은 파이썬으로 다시 짠 길이다.
 /// 여기는 앱이 실제로 쓰는 `RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`가 답을 낸다.

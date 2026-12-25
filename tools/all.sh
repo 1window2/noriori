@@ -92,7 +92,7 @@ check appsim python3 -I tools/appsim.py
 check invariants python3 -I tools/invariants.py
 # 판이 바뀌면 Dart 시험의 기준값도 바뀐다
 check core_fixture python3 -I tools/core_fixture.py
-# 재설계 전 판(.9)과 비교해 사유 없이 빠진 역·노선·계통·사업자·이름이 없는가 (docs/redesign.md). 기준 파일은 로컬에만 있다
+# 재설계 전 판(.9)과 비교해 사유 없이 빠진 역·노선·계통·사업자·이름이 없는가 (DESIGN §17 「DB 재설계」). 기준 파일은 로컬에만 있다
 if [ -f data/imports/baseline_v9.json ]; then check entity_diff python3 -I tools/dev/entity_diff.py compare data/imports/baseline_v9.json build/master.sqlite build/names.sqlite; fi
 # 설계 규칙 감사와 전수 대조 지적 회귀 대조 (2회차 종합 B5·K34).
 # NORIORI_AUDIT_STRICT=1이면 audit_db·audit_ext의 오류(err) 항목이나 회귀 대조의 남은 사례가 하나라도 있을 때 실패다.

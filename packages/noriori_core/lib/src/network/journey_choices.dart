@@ -1,6 +1,6 @@
 part of 'journey_finder.dart';
 
-// 한 번에 기록의 경로 후보 (v1.1.0 경로 후보 설계 §1). 첫 후보([planJourney]) 위에, 같은 그날 망·같은 규칙으로
+// 한 번에 기록의 경로 후보 (DESIGN §6.1). 첫 후보([planJourney]) 위에, 같은 그날 망·같은 규칙으로
 // 비용 종류(alt·trunk)와 뺀 칸만 바꿔 찾은 다른 길을 고른다. 문턱·상수는 이 파일 맨 위 한 곳에만 둔다.
 
 /// 후보 수 상한(첫 후보·형제 포함).
@@ -33,7 +33,7 @@ const capMax = 100000;
 /// 新幹線 줄기 자리: 新幹線 거리가 전체의 이 비율 이상이어야 한다. 수의 까닭은 기록에 없다.
 const trunkShare = 0.5;
 
-// ── 新幹線 규칙 (v1.1.0-service-display.md §1.3, 사용자 결정 2026-12-22) ──
+// ── 新幹線 규칙 (DESIGN §6.1 「1번 고르기」, 사용자 결정 2026-12-22) ──
 
 /// 新幹線 없는 길의 실제 거리가 이보다 짧으면 新幹線 길은 환승이 늘지 않을 때만 1번이다(사용자 결정: 100 km).
 const preferMinMeters = 100000;
@@ -120,7 +120,7 @@ final class JourneyChoices {
   }
 }
 
-/// 기본 후보 고르기의 결과 (v1.1.0-service-display.md §1.4). 화면 isolate가 첫 후보를 바로 보일 때와 작업 isolate의 목록이 같은 답을 내게
+/// 기본 후보 고르기의 결과 (DESIGN §6.1). 화면 isolate가 첫 후보를 바로 보일 때와 작업 isolate의 목록이 같은 답을 내게
 /// 둘 다 이 판정을 쓴다.
 final class JourneyDefault {
   const JourneyDefault({required this.first, this.trunk, this.promoted = false});
@@ -179,7 +179,7 @@ int _kmhOf(Network network, String lineId) {
   };
 }
 
-/// 단계형 후보 찾기. [step]마다 찾기 하나를 돈다. 작업 isolate가 step 사이에 세대 번호로 취소를 본다 (설계 §1.8·§3.5).
+/// 단계형 후보 찾기. [step]마다 찾기 하나를 돈다. 작업 isolate가 step 사이에 세대 번호로 취소를 본다 (DESIGN §6.1).
 final class JourneyChoiceRun {
   JourneyChoiceRun(
     Network network,
@@ -344,7 +344,7 @@ List<ComboStep> journeySteps(Journey journey) => [
         for (final edge in i < journey.edges.length ? journey.edges[i] : const <String>[]) (edge: edge, routeId: leg.routeId),
     ];
 
-/// 조합 경로 검증이 실패한 사유 (설계 `docs/research/v1.1.0-display-impl.md` §1.4). 화면 동작은 사유와 무관하게 같고(누른 갈래를
+/// 조합 경로 검증이 실패한 사유 (DESIGN §6.1 「경로 그림」). 화면 동작은 사유와 무관하게 같고(누른 갈래를
 /// 품은 후보로 감), 사유는 안내 문구와 회귀 집계에 쓴다.
 enum ComboFailure {
   /// 첫 후보에 날이 없음(모든 날의 망).
@@ -393,7 +393,7 @@ final class ComboCheck {
   bool get ok => journey != null;
 }
 
-/// 경로 그림에서 고른 갈래를 이은 조합 경로를 검증한다 (v1.1.0-candidate-display.md §3·v1.1.0-route-tree.md §5.2, 구현 설계 §1).
+/// 경로 그림에서 고른 갈래를 이은 조합 경로를 검증한다 (DESIGN §6.1).
 ///
 /// 조합의 칸 열 [steps]만 허용한 찾기 한 번이다. 엔진이 그날 정차(갈아타는 접점)·한 방향·운휴·걷기 이음·이음매·경유 차례·경유
 /// 쪼갬을 그대로 검사하고, 통과하면 그 칸 열 그대로의 [Journey](비용·이음매·경유 쪼갬·칸 열 포함)를 낸다. 그다음 칸 열이 요청과
@@ -518,7 +518,7 @@ ComboCheck? _comboShape(Network network, List<String> walk, List<String> via) {
   return null;
 }
 
-/// 찾기가 실패한 조합의 사유를 가린다(설계 §1.3 차례: 이어짐·같은 역 두 번·경유는 찾기 전 → 그날 칸 → 그날 정차 → 엔진).
+/// 찾기가 실패한 조합의 사유를 가린다(차례: 이어짐·같은 역 두 번·경유는 찾기 전 → 그날 칸 → 그날 정차 → 엔진).
 ComboCheck _diagnoseCombo(Network network, List<ComboStep> steps, _ComboWalk walked,
     {required DateSpan day, required bool dated}) {
   final turns = walked.turns;
@@ -755,7 +755,7 @@ final class _Pick {
   }
 
   /// 화면에서 같은 후보(합친 노선 열·경계 역 묶음·구간 계통이 같음)를 「갈림 역」으로 가른다. 갈림 역까지 같으면 싼 쪽만 남긴다
-  /// (설계 §1.1·H4). [kept]에서 뺄 것은 빼고 갈림 역 노드를 돌려준다.
+  /// (DESIGN §6.1). [kept]에서 뺄 것은 빼고 갈림 역 노드를 돌려준다.
   Map<String, String> _split(List<JourneyChoice> kept, {String? keep}) {
     final labels = <String, String>{};
     String keyOf(Journey journey) => [
@@ -941,7 +941,7 @@ String? _forkNode(Network network, Journey a, Journey b) {
   return pool.isEmpty ? null : pool[pool.length ~/ 2];
 }
 
-/// 순위에 쓰는 환승 수 T (설계 §1.5의 구조 환승): 경계 가운데 같은 노선의 계통을 이어 달림([journeyTurnsAt]이 아님)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
+/// 순위에 쓰는 환승 수 T (DESIGN §6.1의 구조 환승): 경계 가운데 같은 노선의 계통을 이어 달림([journeyTurnsAt]이 아님)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
 /// 아닌 것의 수. 두 新幹線이 한 줄로 이어지는 자리([shinkansenJoinsOn])도 아니다. 앉은 채 지나는 경계는 세지 않는다. 후보 생성·거르기·차례에만 쓰고 화면에 내지 않는다: 화면의 「환승 n회」는
 /// 「내려서 환승함」이 켜진 경계 수라 이 수와 다를 수 있다.
 int rankingTransfers(Network network, Journey journey) {
@@ -969,7 +969,7 @@ final _ranked = Expando<(Network, int)>('ranking transfers');
 
 // ── 후보 요약 ────────────────────────────────────────────────────────────
 
-/// 후보 요약의 한 구간: 같은 노선을 이어 탄 구간을 합친 것 (설계 §3.3).
+/// 후보 요약의 한 구간: 같은 노선을 이어 탄 구간을 합친 것 (DESIGN §6.1).
 final class SummaryLeg {
   const SummaryLeg({
     required this.lineId,

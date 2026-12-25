@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 실제 판으로 본 한 번에 기록의 경계 판정 (DESIGN §6.1, v1.1.0 설계 §3.3·§10).
+/// 실제 판으로 본 한 번에 기록의 경계 판정 (DESIGN §6.1).
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');

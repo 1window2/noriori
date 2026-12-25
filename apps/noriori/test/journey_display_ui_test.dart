@@ -30,7 +30,7 @@ import 'package:noriori_store/noriori_store.dart';
 import 'shown_text.dart';
 
 // 1.1.0 후보 표시: 시트(미니 띠·펼친 그림), 그림 누름(선택 해제·노드·조합 검증·대체), 「다른 경로 n」, 처음 쓰는 사용자 단순화
-// (docs/research/v1.1.0-candidate-display.md, v1.1.0-display-impl.md).
+// (DESIGN §6.1).
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
@@ -1029,7 +1029,7 @@ void main() {
     expect(chainLines(const [], 100), 1);
   });
 
-  group('이어 탄 기록 전체 수정 화면 (v1.1.0-journey-list-design §4)', () {
+  group('이어 탄 기록 전체 수정 화면 (DESIGN §6.1)', () {
     /// 하위 하나: 계통 [i]의 [from]→[to].
     Ride member(String id, int seq, int i, String from, String to,
         {String? date = '2026-12-20', bool fromAlighted = true, bool toAlighted = true, String? service}) {

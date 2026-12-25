@@ -159,7 +159,7 @@ put('I050 법적 폐지가 기준일 전인데 수록',rows)
 # 운행을 다시 시작하지 않고 끝난 휴지(DESIGN §2.2, 결정 122): 운휴 뒤 재개 없이 닫힌 칸은 운휴 시작으로 소급해 닫혀야 하고(마지막 행이 suspended인 채 닫히면 안 됨),
 # 법적 폐지일이 닫힌 날보다 늦으면 사유가 no_regular_service(이설·BRT는 그대로)다
 # 다만 운휴 중 이설해 계승한 칸(폐지 사유 relocated이고 칸 끝 노드의 이전처 새 역이 닫힌 날 열림, 常磐線 駒ヶ嶺–浜吉田 2011→2016)은 운휴로 남는 것이 규칙이다
-# (설계 audit9-relocation-during-suspension-design.md, 사용자 결정 2026-11-24). compile의 _reloc_successor와 같은 조건이다
+# (DESIGN §3.2, 사용자 결정 2026-11-24). compile의 _reloc_successor와 같은 조건이다
 _MVD=collections.defaultdict(set)
 for mv_ in OVR('moved.json'):_MVD[mv_['old']].add(lohi(mv_['date'])[0])
 def _reloc_ok(e,L):
@@ -167,7 +167,7 @@ def _reloc_ok(e,L):
     fr_,to_=m.execute('select from_node,to_node from edge where id=?',(e,)).fetchone()
     return any(lohi(L['valid_to'])[0] in _MVD.get(n_,()) for n_ in (fr_,to_))
 put('I051 운휴 뒤 재개 없이 닫힘(운휴 시작으로 소급 안 됨)',[(e,ln(attr[e][0]['line_id']) if attr.get(e) else '',v[-1]['valid_from'],v[-1]['valid_to']) for e,v in LR.items() if v[-1]['status']=='suspended' and v[-1]['valid_to']!=ON and not _reloc_ok(e,v[-1])],30)
-# K221 이전 쌍의 틈 (9회차, 설계 audit9-relocation-during-suspension-design.md): 옛 자리의 승객 정차가 이전일보다 먼저 끝나면 그 사이 그 역이 일람에 없다.
+# K221 이전 쌍의 틈 (9회차, DESIGN §3.2): 옛 자리의 승객 정차가 이전일보다 먼저 끝나면 그 사이 그 역이 일람에 없다.
 # 운휴 중 이설이면 컴파일이 옛 자리를 이전일까지 운휴로 잇는다. 운휴가 아닌 실제 틈(楓 1981)은 moved.json 행의 gap에 사유를 적은 쌍만이다. gap을 적었는데 틈이 없어도 오류다
 _gap221=[];_nogap221=[]
 for mv_ in OVR('moved.json'):
@@ -507,7 +507,7 @@ for x in json.load(open(OFP,encoding='utf-8'))['rows']:
 # 불통 기간 표(suspended.json, ID 열쇠)의 행이 선로 수명에 들어갔는가. 공식 표의 불통(official_lines.json susp)·N05 손 대조의 휴지(n05_fix.json suspend)가
 # 10회차 결정 3-8b로 이 표에 옮겨졌고, 조사 4차(2026-12-07)에서 표의 모든 행으로 넓혔다. 칸 범위 「a..b」는 그날 그 노선(재개 노선·계통 포함) 칸 위
 # 가장 적은 칸 수 경로로 푼다. 칸 후보는 휴지 첫날과 그 전날에 그 노선 소속인 칸이다: 재개 없이 끝난 휴지는 칸이 휴지 첫날로 소급해 닫혀(DESIGN §2.2)
-# 첫날에는 살아 있지 않다(津軽線 2022·久留里線 2026·内子線 1985를 감사가 「구간 못 찾음」으로 세던 것, 근거 문서 docs/research/audit10-w5-suspension-rows.md)
+# 첫날에는 살아 있지 않다(津軽線 2022·久留里線 2026·内子線 1985를 감사가 「구간 못 찾음」으로 세던 것, ARCHITECTURE §4.3)
 _SJ=json.load(open(os.path.join(ROOT,'data','overrides','suspended.json'),encoding='utf-8'))['rows']
 # 표의 노드는 나누기 전 ID일 수 있다(노드 나누기 move_lines: 築地口 → n_tsukiji_guchi_nagoya_tram). 컴파일과 같은 대응으로 읽는다
 _SJSPL={(l_,x_['node']):x_['new_id'] for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8')) if isinstance(x_,dict) and x_.get('new_id') for l_ in x_.get('move_lines',[])}
@@ -734,7 +734,7 @@ for (i_,lg_),v_ in sorted(_rw250.items()):
         rows.append((i_,lg_,x_,t_,b_[0],b_[1],_dflt250.get(i_)))
 put('K250 날짜 붙은 이름 행 사이 빈 틈이 1950년 뒤 정차 기간과 겹침(그 틈에 기본 이름이 튀어나옴, 앞뒤 행의 날을 같은 근거로 이을 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
-# 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
+# 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, docs/research/decisions/names-readings.md 「확정 기준」)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다
 THEN={'ko':re.compile(r'^(.*) \(당시 (.+)\)$'),'en':re.compile(r'^(.*) \(then (.+)\)$')}
 def shown(l,x,s):
@@ -1031,7 +1031,7 @@ put('I124 정차역이 2개 미만인 계통',[(r,[nn(x['node_id']) for x in s])
 # リフトカー는 地方鉄道法 鋼索(新宮観光リフトカー, 위키 ケーブルカー 廃止 목록)라 リフト(索道)에서 뺀다
 bad=re.compile(r'BRT|ロープウェ|リフト(?!カー)|連絡船|索道|スロープカー|ゴンドラ|フェリー')
 put('I125 수록하지 않는 종류 이름',[(i,v[0]) for (t,i),v in ja.items() if t=='line' and bad.search(v[0])])
-# ==== 2회차 전수 대조의 원인별 검사 (docs/redesign.md 뒤 2회차 종합, 원인 K01~K37, 묶음 B5) ====
+# ==== 2회차 전수 대조의 원인별 검사 (1회차 재설계 뒤 2회차 종합, 원인 K01~K37, 묶음 B5) ====
 # 항목 이름 앞 K번호가 원인 번호다. 단계 err는 고쳐야 할 결함(엄격 모드에서 빌드 실패), warn은 사람이 볼 후보 목록이다.
 # 규칙상 정상인 것은 세지 않는다: 신칸센과 재래선이 만나는 곳은 환승(DESIGN §2.9·§8.1), §17 결정(명목상 여객 취급·행사날 임시역·계절 운휴),
 # 노리츠부시와 위키 km 0.1 차이는 노리츠부시 유지(U17, audit_ext 쪽)
@@ -3390,7 +3390,7 @@ for k_,L_ in sorted(_G206.items(),key=lambda x:tuple(y or '' for y in x[0])):
         V_=[(w_[1],x_) for w_,x_ in W_ if w_[0]==ln_]
         if [x_ for _,x_ in V_]!=[x_ for _,x_ in sorted(V_)]:rows.append(('노선도 순과 어긋남',k_[0],k_[1],k_[2],nm_,[x_ for _,x_ in sorted(V_)]))
 put('K206b 같은 자리 열람 전용 역 순번 순서가 km 순·위키 노선도 행 순서와 어긋남(확인 목록)',rows,40,lvl='warn')
-# K209 같은 이름 다른 정류장 의심 (6회차 2026-11-28, docs/research/audit6-same-name-stop-split-design.md): 한 노드에 선 노선 가운데 노면 노선(line.type tram)의
+# K209 같은 이름 다른 정류장 의심 (6회차 2026-11-28, DESIGN §2.8 「같은 이름의 다른 시설」): 한 노드에 선 노선 가운데 노면 노선(line.type tram)의
 # 선형이 노드 좌표에서 150 m 넘게 떨어지고, 그 역에서 다른 노선과 track_link가 없는 것. 다른 자리의 다른 정류장이 한 노드로 묶였을 수 있다.
 # 근거로 노드를 나누거나(node_split) 한 정류장 확인 행(data/overrides/same_stop_confirmed.json)으로 닫는다. 철도·지하철 대형역은 사업자가 한 역으로 다뤄 대상에서 뺀다
 _SSC=OVR('same_stop_confirmed.json')['rows']
@@ -3499,11 +3499,11 @@ for db_,nm_ in ((m,'master'),(n,'names')):
             a_,b_=r_['valid_from'],r_['valid_to'];p_=ivl(a_,b_)
             if p_ is None or (a_ or '').startswith('XXXX') or a_=='[..]' or b_=='[..]':rows.append((nm_,t_,'읽을 수 없음',a_,b_)+k_);continue
             if (a_ and a_==b_) or (a_ and b_ and b_!=ON and p_[0]>=p_[3]):rows.append((nm_,t_,'시작≥끝',a_,b_)+k_)
-            # 이름 DB의 기간 없는 기본 행은 4열이 같은 대상의 다른 행에서 정해진다(설계 §2.2). 그 행은 K228이 본다
+            # 이름 DB의 기간 없는 기본 행은 4열이 같은 대상의 다른 행에서 정해진다(DESIGN §14). 그 행은 K228이 본다
             if tb_.base and a_ is None and b_ is None:continue
             if p_!=(r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi']):rows.append((nm_,t_,'4열 어긋남',a_,b_,r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi'])+k_)
 put('K222 기간 형식·순서(모든 기간 표: 읽을 수 없음·시작≥끝·원문과 lo/hi 어긋남)',rows,30)
-# K228 이름 DB의 「그날 이름」이 하나로 정해지는가 (10회차 A05, 설계 §2.2). 같은 대상(개체·언어·노선 한정, 계통 한정 표는 계통까지)의 행을 4열로 견준다.
+# K228 이름 DB의 「그날 이름」이 하나로 정해지는가 (10회차 A05, DESIGN §14). 같은 대상(개체·언어·노선 한정, 계통 한정 표는 계통까지)의 행을 4열로 견준다.
 # 기간 없는 기본 행(지금 이름)의 시작은 그 대상에서 가장 늦게 끝난 기간 행의 끝이어야 한다(컴파일 t()가 채운 값을 여기서 다시 계산).
 # 두 행이 확실히 겹치면(한쪽의 가장 늦은 시작 < 다른 쪽의 가장 이른 끝이 서로 성립) 그날 이름이 둘이라 오류다.
 # 겹칠 수 있는 쌍 가운데 경계 날짜 범위를 함께 쓰는 잇닿은 행(앞 행의 끝 = 뒤 행의 시작)은 정상이고, 그 밖(범위 날짜가 이어진 사슬의 한 칸 건너, 끝 범위와 시작 날짜가 다른 꼴)은 확인 목록이다

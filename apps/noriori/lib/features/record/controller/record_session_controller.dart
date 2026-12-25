@@ -1268,7 +1268,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 기록에 남길 노선. 펼친 구간이 모두 한 노선이면 그 노선이고, 여러 노선에 걸치면 그날의 노선이다.
   /// 저장 이름표의 노선: 펼침이 한 노선이면 그 노선, 여러 노선이면 그날 계통의 노선이고, 그날 구간 한정 소속이면 그 소속 노선
-  /// 이름이다([legLineOf], v1.1.0 그날 설계 §4.4).
+  /// 이름이다([legLineOf], DESIGN §6.1).
   String _labelLine(Expansion result, String route) => legLineOf(_network, result, state.routeId ?? route, state.date).shown;
 
   /// 계통마다 한 구간으로 나눈다 (DESIGN §2.8 F).

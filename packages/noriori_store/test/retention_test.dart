@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-// 삭제한 기록의 보존 규칙 (docs/research/audit9-tombstone-retention-design.md).
+// 삭제한 기록의 보존 규칙 (ARCHITECTURE §3.1).
 // 삭제 뒤 30일은 온전히, 그 뒤에는 내용을 비운 표시로, 365일 뒤에는 지운다.
 const _day = 24 * 60 * 60 * 1000;
 

@@ -13,7 +13,7 @@ import 'journey_choice_tile.dart';
 import 'route_figure.dart';
 import 'route_mini_map.dart';
 
-// 후보 시트 (1.1.0 후보 표시, docs/research/v1.1.0-candidate-display.md §2·§3·§4).
+// 후보 시트 (1.1.0 후보 표시, DESIGN §6.1).
 // - 접힘(처음): 머리에 경로 그림 미니 띠. 타일을 누르면 고르고 닫는다.
 // - 펼침: 위 = 세로 그림 칸(화면 높이 42%까지, 자체 스크롤), 아래 = 목록. 타일·갈래 누름은 고르기만 하고 「완료」로 닫는다.
 // - 낮은 화면(가로, 나눈 화면): 그림 아래에 타일 하나가 들 자리가 없으면 제목 아래를 모두 한 목록으로 넘긴다. 그래서 어느 높이에서도
@@ -49,7 +49,7 @@ final class RoutePick extends ChangeNotifier {
   bool cleared = false;
 
   /// 이어 탄 기록 전체 수정에서 저장된 경로의 칸 열. 전체 수정이 아니거나 저장된 경로를 한 줄로 펼 수 없으면 null이다
-  /// (docs/research/v1.1.0-journey-list-design.md §4.3).
+  /// (DESIGN §6.1).
   String? storedKey;
 
   /// 저장된 경로를 쓰는 중이다. 칸 열이 같은 후보를 골라도 저장된 경로다(번호만 그 후보 것).
@@ -465,7 +465,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
   }
 }
 
-/// 「저장된 경로」 타일. 후보 목록의 늘 첫 자리다 (v1.1.0-journey-list-design §4.3).
+/// 「저장된 경로」 타일. 후보 목록의 늘 첫 자리다 (DESIGN §6.1).
 class _StoredTile extends StatelessWidget {
   const _StoredTile({required this.summary, required this.selected, required this.onTap});
 

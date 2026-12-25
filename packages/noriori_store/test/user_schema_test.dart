@@ -10,7 +10,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-// 사용자 DB 스키마 2: 외래 키 2개와 `photo` 표 빼기 (docs/research/audit10-schema-design.md §5).
+// 사용자 DB 스키마 2: 외래 키 2개와 `photo` 표 빼기 (ARCHITECTURE §3.8).
 
 /// 스키마 1의 원본 표. 0.1.0 b3까지의 앱이 만든 꼴 그대로 못 박아 둔다(캐시 표는 올릴 때 다시 만든다).
 const _schema1 = [

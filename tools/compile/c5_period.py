@@ -21,7 +21,7 @@ from compile.c4_write import (
     _ATTR_OF,_jvalid,by_route,db,links,names,t,
 )
 
-# ---- 재설계 1단계 표 (docs/redesign.md §2.1) ----
+# ---- 1회차 재설계의 표 (DESIGN §14.1) ----
 # 앱은 pack_meta·line_period·edge_km_period·walk_pair·id_redirect를 읽는다. hub_pair·route_stop_period·track_link·line_gauge는 팩에 넣지 않는다
 t('pack_meta',['key','value'],schema.pack_meta(EDITION,AS_OF,FLOOR))
 # 동결 뒤 redirect (data/source/redirects/post_freeze.json → 팩 표 id_redirect). 규칙 검사는 다 쓴 DB로 컴파일 끝(c7_report)에서 한다

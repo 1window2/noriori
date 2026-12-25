@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 import 'support.dart';
 
 /// 팩의 기호 표(`line_mark`·`service_mark`)와 색 표(`line_hue`·`service_hue`·`line_own_hue`)를 읽는 쪽. 기호 행의 구간 열 NULL은 노선 전체이고,
-/// 구간 행은 그 계통의 순번으로 칸 단위로 고른다 (docs/research/v1.1.0-route-display-design.md §6.4·§7.1).
+/// 구간 행은 그 계통의 순번으로 칸 단위로 고른다 (DESIGN §2.9·§14.1).
 void main() {
   late Directory scratch;
 

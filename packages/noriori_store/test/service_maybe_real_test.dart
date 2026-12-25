@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 import 'support.dart';
 
 /// 실제 판으로 본 「그날 다녔는지 확실하지 않은 계통」(판의 시작·끝이 범위 날짜)과 선로 이음으로 되살린 계통
-/// (docs/research/v1.1.0-services-merge.md).
+/// (docs/rules/service-name.md).
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');

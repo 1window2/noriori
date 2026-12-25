@@ -35,11 +35,11 @@ def trace_dump(tool,read):
 TRACED_FILES={'kana.json':('gen_source','gen_extra'),'kana_est.json':('gen_source','gen_extra'),'old_names.json':('gen_source',),'old_names_kana.json':('gen_source','compile'),
               'lines_kana.json':('gen_source',),'lines_ko.json':('gen_source',),'operators_ko.json':('gen_source',),'names_ko.json':('gen_source',)}
 
-# ---- 노선 표시 이름 표 (data/overrides/lines_ja.json·lines_en.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D4)
+# ---- 노선 표시 이름 표 (data/overrides/lines_ja.json·lines_en.json, 9회차 규칙 정리 2026-12-04, data/README.md 「사례 행 대신 규칙이 내는 값」)
 # 표는 「가족|종류」 묶음의 머리(prefix)와 노선마다 통째로 적은 이름(lines) 둘이다. 같은 가족·종류 노선은 사업자 머리가 같고 뒤는 원래 이름 그대로라
 # (山陽電気鉄道 + 網干線), 전에는 노선마다 「머리 + 원래 이름」을 통째로 적던 행(일본어 468, 영어 233)을 머리 195·126개로 줄였다. 새 노선이 그 묶음에 들어오면 같은 머리가 붙는다.
-# 맞춰 본 자료: 접기 전 표의 값(기준 문서 docs/research/ja-display-2026-11-07.json·en-display-2026-11-07.json)과 펼친 값이 노선마다 글자까지 같았다
-# (접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
+# 맞춰 본 자료: 접기 전 표의 값과 펼친 값이 노선마다 글자까지 같았다
+# (접은 행의 원문: docs/research/removed-override-rows.md).
 # 컴파일(이름 바꾸기·머리 맞춤)과 생성기(노선 옛 이름이 지금 표시 이름과 같은지)가 같은 사전을 보도록 펼치기는 여기 하나에만 둔다
 # 사업자 이름과 노선 이름의 겹침을 가리는 일반 낱말. 이 낱말만 겹치는 것은 겹말이 아니다(四国ケーブル八栗ケーブル, 会津鉄道会津線: §9.3 「사업자 짧은 이름 + 노선 이름」)
 OP_GENERIC=re.compile(r'^(?:鉄道|電鉄|電気鉄道|電気軌道|軌道|電車|鋼索線|鋼索鉄道|ケーブル|ケーブルカー|ロープウェイ|モノレール|ライン|レール|交通|新交通|高速鉄道|高速|鉄道線|線|本線|支線|バス|登山鉄道|観光鉄道)$')
@@ -116,7 +116,7 @@ def must(p,q):
 def ended_before_floor(to):
     """기록 기준일 전에 끝났는가 (끝날은 그날부터 없음)"""
     return dhi(to)<=FLOOR
-# 모호한 날짜 머리말 (10회차 결정 3-5b, docs/research/audit10-schema-design.md §2.4). 위키 연혁·年表의 「1960年頃」「1970年以前」「1985年以降」「時期不詳」을
+# 모호한 날짜 머리말 (10회차 결정 3-5b, DESIGN §5.4). 위키 연혁·年表의 「1960年頃」「1970年以前」「1985年以降」「時期不詳」을
 # 적힌 해·달로 확정해 읽지 않고 범위로 바꾼다. 개칭 날짜(gen_renames)와 年表의 폐지·휴지 날짜(gen_wiki)가 이 함수 하나를 쓴다
 _FZD=re.compile(r'(\d{4})年(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?')
 # 날짜 바로 뒤에 붙는 꼬리말

@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 병합 미리보기·되돌리기·보관 기간 (docs/research/audit9-2-app-retention-design.md §6).
+// 병합 미리보기·되돌리기·보관 기간 (ARCHITECTURE §3.1·§3.7).
 
 const _day = 24 * 60 * 60 * 1000;
 

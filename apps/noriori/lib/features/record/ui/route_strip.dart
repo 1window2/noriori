@@ -7,7 +7,7 @@ import '../../../app/theme/tokens.dart';
 import 'hue_fade.dart';
 import 'line_mark.dart';
 
-// 경로 띠 (docs/research/v1.1.0-route-display-design.md §2.2). 후보 타일·상세 머리가 쓴다. 장식이라 누름·읽기가 없다.
+// 경로 띠 (DESIGN §6.1). 후보 타일·상세 머리가 쓴다. 장식이라 누름·읽기가 없다.
 // - 구간 폭은 자기 km 비례(최소 6dp). 내림 = 3dp 틈, 내리지 않음 = 1dp 금(높이 가운데 절반), 도보 = 틈 + 주황 점.
 // - 한 조각 안에서 노선 색이 바뀌면(紀勢本線 가운데 きのくに線) 틈도 금도 없이 색만 넘어간다(hue_fade.dart).
 // - 어느 후보든 제 색 그대로다. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).

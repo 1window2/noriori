@@ -14,7 +14,7 @@ import 'line_mark.dart';
 import 'route_strip.dart';
 import 'walk_text.dart';
 
-// 후보 타일 (docs/research/v1.1.0-candidate-list.md §3): 띠 + km, 「환승역 사슬」 제목, 부제.
+// 후보 타일 (DESIGN §6.1): 띠 + km, 「환승역 사슬」 제목, 부제.
 // - 사슬: `▌노선 › ●환승역 › ▌노선`. 말줄임·「n개 더」가 없고, 줄은 덩어리(노선 낱말·역 이름) 사이에서만 바뀐다.
 // - 모든 후보의 띠와 글이 같은 꼴이다: 노선은 보통 굵기, 갈아타는 역은 굵게. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).
 // - 4줄을 넘을 때만 줄인다: 2번부터 1번과 같은 구간 묶음(2구간 이상)을 「1번과 같음 · 노선 n」 알약으로 접고, 그래도 넘치고 압축이 2줄
@@ -32,7 +32,7 @@ final class ChainUnit {
 }
 
 /// 줄 예산. 넘으면 1번 대비 → 압축 차례로 줄여 본다. 폭·글자 크기·언어마다 잰 줄 수 표가 바탕이다
-/// (v1.1.0-candidate-list.md §2.2).
+/// (DESIGN §6.1).
 const chainBudget = 4;
 
 /// 압축은 이만큼 줄을 아낄 때만 쓴다(역 이름이 길이를 정하는 도심 경로에서 노선 이름만 잃는 것을 막음).
@@ -213,7 +213,7 @@ int chainLines(List<ChainUnit> units, double width) {
   return lines;
 }
 
-/// 꼴 고르기(v1.1.0-candidate-list.md §3.3): 전체가 예산 안이면 전체, 아니면 1번 대비, 그래도 넘치면 압축이 2줄 이상 아낄 때만 압축.
+/// 꼴 고르기(DESIGN §6.1): 전체가 예산 안이면 전체, 아니면 1번 대비, 그래도 넘치면 압축이 2줄 이상 아낄 때만 압축.
 ChainForm pickChainForm(BuildContext context, ChoiceView choice, double width) {
   final full = chainLines(_ChainBuilder(context, choice, ChainForm.full).build(), width);
   if (full <= chainBudget) return ChainForm.full;

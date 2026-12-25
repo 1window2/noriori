@@ -219,7 +219,7 @@ bool ridePasses(RideSummary ride, RideFilter filter, Set<RailTone> tones, {Strin
   return (filter.jr && tones.contains(RailTone.jr)) || (filter.nonJr && tones.contains(RailTone.other));
 }
 
-/// 단위 하나의 정렬 값. 기록이면 그 값, 이어 탄 기록 묶음이면 묶음 줄 값이다 (v1.1.0-journey-list-design §1.3).
+/// 단위 하나의 정렬 값. 기록이면 그 값, 이어 탄 기록 묶음이면 묶음 줄 값이다 (DESIGN §6.1).
 final class _SortKey {
   const _SortKey({required this.date, required this.km10, required this.created, required this.updated, required this.id});
 
@@ -283,7 +283,7 @@ int _nullsLast(Comparable<dynamic>? a, Comparable<dynamic>? b, {required bool de
   return descending ? -order : order;
 }
 
-/// 이어 탄 기록 묶음의 열쇠(`journey_id`). 기록 ID와 같은 집합에 넣지 않는다 (v1.1.0-journey-list-design §2.3).
+/// 이어 탄 기록 묶음의 열쇠(`journey_id`). 기록 ID와 같은 집합에 넣지 않는다 (DESIGN §6.1).
 /// 전체 수정으로 하위 ID가 바뀌어도 묶음 ID는 그대로라 펼침이 남는다.
 extension type const JourneyKey(String value) {}
 
@@ -297,7 +297,7 @@ int _statusRank(ResolveStatus status) => switch (status) {
       ResolveStatus.error => 5,
     };
 
-/// 이어 탄 기록 묶음 하나: 같은 `journey_id`에서 살아 있는 기록 2건 이상과 묶음 줄 값 (v1.1.0-journey-list-design §1.2).
+/// 이어 탄 기록 묶음 하나: 같은 `journey_id`에서 살아 있는 기록 2건 이상과 묶음 줄 값 (DESIGN §6.1).
 /// 값은 늘 묶음 전체다(검색·거르기·자리와 상관없이).
 final class RideJourney {
   RideJourney(this.key, List<RideSummary> members, {this.shape = JourneyShape.ok})
@@ -383,7 +383,7 @@ final class RideJourney {
   }
 }
 
-/// 목록 한 단위: 기록 하나이거나 이어 탄 기록 묶음 하나 (v1.1.0-journey-list-design §1.1).
+/// 목록 한 단위: 기록 하나이거나 이어 탄 기록 묶음 하나 (DESIGN §6.1).
 sealed class RideListUnit {
   const RideListUnit();
 }
@@ -418,7 +418,7 @@ final class JourneyUnit extends RideListUnit {
 /// 거르고 찾은 뒤 단위로 세운 목록. [rides]는 맞은 기록(단위 차례, 묶음 안은 묶음 차례)이다. 「모두 선택」과 빈 목록 판정이 쓴다.
 typedef ArrangedRides = ({List<RideListUnit> units, List<RideSummary> rides});
 
-/// 목록을 단위로 세운다 (v1.1.0-journey-list-design §1·§3).
+/// 목록을 단위로 세운다 (DESIGN §6.1).
 ///
 /// 1. [all](자리 밖 형제까지, 살아 있는 모든 기록)을 묶음으로 모은다. 살아 있는 형제가 없는 묶음 기록은 기록 하나다.
 /// 2. 기록마다 거르기·검색어·자리([within], null이면 자리 없음)에 맞는지 본다. 하나도 맞지 않은 단위는 숨긴다.

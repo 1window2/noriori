@@ -26,7 +26,7 @@ import 'record_layout.dart';
 /// 길게 눌러 여러 개를 고르면 한꺼번에 지우거나 여정으로 묶는다. 밀어서 지우기는 없다.
 ///
 /// 이어 탄 기록(한 번에 기록)은 묶음 줄 하나로 접혀 서고, 누르면 하위 줄이 펼쳐진다. 묶음 줄의 연필이 전체 수정, 휴지통이 묶음째
-/// 삭제다 (docs/research/v1.1.0-journey-list-design.md §2).
+/// 삭제다 (DESIGN §6.1).
 ///
 /// [scope]가 목록의 자리다. 기록 탭 첫 화면, 한 노선의 기록, 한 역을 지난 기록(`/rides`)이 같은 화면을 쓴다.
 class RecordListScreen extends ConsumerStatefulWidget {

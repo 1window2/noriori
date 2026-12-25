@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# master.sqlite·names.sqlite와 앱 팩의 표 선언 하나 (docs/research/audit10-schema-design.md §2.1·§3.1).
+# master.sqlite·names.sqlite와 앱 팩의 표 선언 하나 (DESIGN §14).
 # 여기서 나오는 것: create table 문과 기간 4열·날짜 2열(compile.py t()), 참조 검사(check_refs), 팩 허용 목록과 복사하는 열(gen_tiles.py),
 # 팩 계약 표(pack_contract)·pack_meta의 스키마 판, Dart 생성 파일(pack_contract.g.dart), DESIGN §14.1·§14.2 표 목록 검사.
 # 표·열을 더하거나 바꾸면 여기부터 고친다. 선언에 없는 표·열을 쓰면 컴파일이 멈춘다.

@@ -8,7 +8,7 @@ import 'package:sqlite3/sqlite3.dart' as s3;
 import '../db/user_db.dart';
 import 'user_db_file.dart';
 
-/// 격리 사본에서 살린 기록 (docs/research/audit9-2-app-retention-design.md §3.3).
+/// 격리 사본에서 살린 기록 (ARCHITECTURE §3.7).
 final class Salvaged {
   const Salvaged({required this.contents, required this.unreadable, required this.dropped, this.tooNew = false});
 

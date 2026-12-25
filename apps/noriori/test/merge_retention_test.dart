@@ -31,7 +31,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 import 'shown_text.dart';
 
-// 병합 미리보기·되돌리기·격리 복구·보관 기간의 화면 (docs/research/audit9-2-app-retention-design.md §6).
+// 병합 미리보기·되돌리기·격리 복구·보관 기간의 화면 (ARCHITECTURE §3.1·§3.7).
 // 세 언어, 좁은 폭(320), 가장 큰 글자로 넘침까지 본다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 

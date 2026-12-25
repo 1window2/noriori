@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 한 번에 기록의 경로 후보와 경유역 (v1.1.0 경로 후보 설계 §1·§2·§6.1).
+// 한 번에 기록의 경로 후보와 경유역 (DESIGN §6.1).
 
 const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 const _today = '2026-12-21';

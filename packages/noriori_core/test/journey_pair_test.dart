@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 한 번에 기록의 저장 짝·같은 노선 합치기·편집 이웃 짝 (DESIGN §6.1, v1.1.0 설계 §3.6·§12.2).
+// 한 번에 기록의 저장 짝·같은 노선 합치기·편집 이웃 짝 (DESIGN §6.1).
 
 JourneyLeg _leg(String line, String route, String from, String to) =>
     JourneyLeg(lineId: line, routeId: route, from: from, to: to, meters: 1000);

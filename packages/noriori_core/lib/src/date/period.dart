@@ -1,7 +1,7 @@
 import 'date_span.dart';
 
 /// 기간과 그 판정. 「그날 유효한가」「잇닿는가」「겹치는가」는 모두 이 파일의 함수로 묻는다
-/// (docs/research/audit10-schema-design.md §2.3). 이 파일 밖의 날짜 비교는 tools/check_boundaries.py가 센다.
+/// (ARCHITECTURE §3.3, 표의 열은 DESIGN §14). 이 파일 밖의 날짜 비교는 tools/check_boundaries.py가 센다.
 ///
 /// 팩의 기간 표는 모두 같은 4열을 가진다: 시작의 가장 이른 날·가장 늦은 날, 끝(처음으로 유효하지 않은 날)의
 /// 가장 이른 날·가장 늦은 날. 넷 다 비지 않는다. 모르는 시작은 [NetPeriod.minDate], 열린 끝은 [DateSpan.maxDate]다.
@@ -186,7 +186,7 @@ String later(String a, String b) => _le(a, b) ? b : a;
 /// 확실한 구간 [처음, 끝)들. 비면(처음 ≥ 끝) 없는 구간이다.
 typedef DaySpan = (String lo, String hi);
 
-/// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, v1.1.0 그날 설계 §2.5).
+/// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, DESIGN §6.1).
 List<DaySpan> spanWithout(DaySpan span, NetPeriod gap) {
   final (lo, hi) = span;
   return [

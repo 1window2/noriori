@@ -106,7 +106,7 @@ final station = Network(
       NetEdge(id: 'eq', n: 12, from: 'x', to: 'v', meters: 100),
       NetEdge(id: 'er', n: 13, from: 'y', to: 'w', meters: 100),
     ],
-    // 판정은 그 역에 닿는 그날 칸으로 한다(그날 설계 §5.1)
+    // 판정은 그 역에 닿는 그날 칸으로 한다(DESIGN §5.4 「그날 원칙」)
     routeEdges: const [
       NetRouteEdge(routeId: 'rp', seq: 0, edgeId: 'ep'),
       NetRouteEdge(routeId: 'rq', seq: 0, edgeId: 'eq'),

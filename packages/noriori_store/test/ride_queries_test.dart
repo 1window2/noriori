@@ -170,7 +170,7 @@ void main() {
     expect(csv.named(line: '새 이름').importSource, 'noritsubushi');
   });
 
-  test('노선 거르기의 노선: 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다 (그날 설계 §6)', () async {
+  test('노선 거르기의 노선: 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다 (DESIGN §6.1)', () async {
     await put([
       _ride('handed', line: 'l_old', note: '이관'),
       _ride('pending', line: 'l_b', note: '모름'),

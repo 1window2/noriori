@@ -256,7 +256,7 @@ class _ResultTile extends ConsumerWidget {
     final node = row.serviceId == null ? row.fromNode ?? row.focusNode : null;
     final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim);
     final buttons = [?badges, ?map, ?remove];
-    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (v1.1.0 그날 설계 §5.3)
+    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (DESIGN §5.4 「그날 원칙」)
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
     return ListTile(
       contentPadding: remove == null ? null : const EdgeInsetsDirectional.only(start: 24, end: 12),

@@ -127,7 +127,7 @@ GoRouter _buildRouter(Widget map) => GoRouter(
             returnBack: state.uri.queryParameters['back'] == '1',
           ),
         ),
-        // 이어 탄 기록 전체 수정 (v1.1.0-journey-list-design §4.1). 열쇠는 묶음 ID다
+        // 이어 탄 기록 전체 수정 (DESIGN §6.1). 열쇠는 묶음 ID다
         screenRoute(
           '/record/journey/:journeyKey',
           (context, state) => JourneyEditScreen(journeyKey: state.pathParameters['journeyKey']!),

@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-// 격리 사본에서 기록 살리기와 닫은 사본의 보관 (docs/research/audit9-2-app-retention-design.md §3.3).
+// 격리 사본에서 기록 살리기와 닫은 사본의 보관 (ARCHITECTURE §3.1·§3.7).
 
 const _day = 24 * 60 * 60 * 1000;
 

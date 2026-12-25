@@ -12,7 +12,7 @@ import '../controller/ride_filter.dart';
 import 'ride_tile.dart';
 import 'session_date.dart' show plannedLabel;
 
-// 탑승 기록 목록의 이어 탄 기록 묶음 줄 (docs/research/v1.1.0-journey-list-design.md §2).
+// 탑승 기록 목록의 이어 탄 기록 묶음 줄 (DESIGN §6.1).
 //
 // 목록은 평평한 항목 열이다: 일반 줄 / 묶음 머리 / 하위 × k / 묶음 발. 접히면 머리 하나(아래로 겹친 카드 끝)만이고, 펼치면 머리·하위·발이
 // 조각 장식으로 이어져 한 카드로 보인다. 발(아래 둥근 모서리)이 덩어리의 끝이다. 목록이 보이는 항목만 만든다.
@@ -581,7 +581,7 @@ String? _badge(BuildContext context, ResolveStatus status) {
   };
 }
 
-/// 묶음 줄의 둘째 줄 (v1.1.0-journey-list-design.md §2.1). 노선 열(`A · n개 노선 경유 · Z`)과 고정부(거리·날짜·상태)가 하나도 줄지 않고 다 들어갈 때만 한 줄이고,
+/// 묶음 줄의 둘째 줄 (DESIGN §6.1). 노선 열(`A · n개 노선 경유 · Z`)과 고정부(거리·날짜·상태)가 하나도 줄지 않고 다 들어갈 때만 한 줄이고,
 /// 아니면 두 줄(노선 열 / 고정부)이다. 두 줄에서도 노선 열이 넘칠 때만 양쪽 노선 이름을 말줄임하고 가운데 글은 지킨다. 고정부는 줄이지 않고 넘치면 줄을 바꾼다.
 class JourneyLinesLine extends StatelessWidget {
   const JourneyLinesLine({

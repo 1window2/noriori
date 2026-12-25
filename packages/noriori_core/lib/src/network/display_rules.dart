@@ -1378,7 +1378,7 @@ final class DisplayRules {
       };
 
   /// 칸마다 그 폐지 구간의 연도.
-  /// 구간 수명에서 읽은 해가 있으면 그것을 쓴다(재설계 R11). 없을 때만 역의 폐역 연도로 채우고, 이관으로 끝난 역의 해는 쓰지 않는다
+  /// 구간 수명에서 읽은 해가 있으면 그것을 쓴다(DESIGN §8.0.1). 없을 때만 역의 폐역 연도로 채우고, 이관으로 끝난 역의 해는 쓰지 않는다
   Map<int, String> _closedYears(List<SelectorRow> rows, List<bool> gaps, List<SectionEnd>? ends) {
     String? stopYear(SelectorRow row) => row.handedTo == null ? row.closeYear : null;
     return {

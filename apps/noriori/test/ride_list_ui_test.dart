@@ -645,7 +645,7 @@ void main() {
     }
   });
 
-  group('이어 탄 기록 묶음 줄 (v1.1.0-journey-list-design §2·§3)', () {
+  group('이어 탄 기록 묶음 줄 (DESIGN §6.1)', () {
     RideSummary part(String id, int seq, String line, String from, String to, {String date = '2024-05-01', int created = 40}) =>
         RideSummary(
           rideId: RideId(id),

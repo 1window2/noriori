@@ -936,7 +936,7 @@ void main() {
     final change = await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight);
     expect(change, isNotNull);
     final rides = change!.after.whereType<Ride>().toList();
-    // 이어진 같은 노선 구간은 한 기록이다(v1.1.0 설계 §12.2)
+    // 이어진 같은 노선 구간은 한 기록이다(DESIGN §6.1)
     final parts = journeyParts(journey.legs, alight);
     expect(rides, hasLength(parts.length));
     for (final (i, ride) in rides.indexed) {
@@ -956,7 +956,7 @@ void main() {
     expect((await rig.session.records.trip(trip.tripId))!.isDeleted, isTrue);
   });
 
-  group('한 번에 기록 경계 (v1.1.0 설계 §3·§12)', () {
+  group('한 번에 기록 경계 (DESIGN §6.1)', () {
     // 같은 판·같은 기록 저장소를 다른 시험과 나눠 쓰므로 남긴 기록을 지운다
     tearDown(() async {
       final all = await rig.session.records.snapshot();
@@ -1107,7 +1107,7 @@ void main() {
     });
   });
 
-  group('이어 탄 기록 전체 수정·되살리기 (v1.1.0-journey-list-design §4·§7.3)', () {
+  group('이어 탄 기록 전체 수정·되살리기 (DESIGN §6.1)', () {
     const today = '2026-11-02';
     tearDown(() async {
       final all = await rig.session.records.snapshot();

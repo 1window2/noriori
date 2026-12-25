@@ -4,7 +4,7 @@ import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
 
-/// 펼친 구간(입력 구간 하나)의 노선(id)과 화면 노선(shown) (v1.1.0 그날 설계 §4.1).
+/// 펼친 구간(입력 구간 하나)의 노선(id)과 화면 노선(shown) (DESIGN §6.1).
 ///
 /// - id: 펼침이 한 노선이면 그 노선, 여러 노선이면 그날 계통의 노선([Network.lineOnDate]). 펼치지 못했으면 계통의 노선이다.
 /// - shown: 그날 id 구간 전체가 구간 한정 소속(1971년 전 只見線 会津若松–会津坂下 = 会津線) 안이면 그 소속 노선, 아니면 id.
@@ -25,7 +25,7 @@ import 'route_resolver.dart';
 }
 
 /// 그날 [lineId]의 [nodes](한 구간이 지나는 노드)가 모두 같은 소속 노선을 가진 구간 한정 member 행들의 합집합 안이면
-/// 그 소속 노선이다. member 행은 개업 구간마다 따로라(只見線→会津線 5행) 합쳐서 본다(그날 설계 §12-1).
+/// 그 소속 노선이다. member 행은 개업 구간마다 따로라(只見線→会津線 5행) 합쳐서 본다(DESIGN §6.1).
 /// member 경계에 걸친 구간은 나누지 않고 [lineId]다(Q4).
 String shownLineOf(Network net, String lineId, String routeId, Iterable<String> nodes, DateSpan? day) {
   if (day == null) return lineId;

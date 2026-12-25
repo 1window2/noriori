@@ -133,7 +133,7 @@ final class RideLeg {
   final String toLabel;
 
   /// 표시용 운행 계통(사용자가 겹치는 구간에서 고른 계통, 스키마 6). 보이는 이름·색만 바꾸고 해석·진행률·통계는 [lineId] 구간
-  /// 그대로다. 판이 바뀌어 그 계통이 구간을 덮지 않으면 표시에서 무시한다 (v1.1.0-candidate-display.md §6.3).
+  /// 그대로다. 판이 바뀌어 그 계통이 구간을 덮지 않으면 표시에서 무시한다 (DESIGN §6.1).
   final String? shownServiceId;
 
   /// 표시용 운행 계통만 바꾼 사본.

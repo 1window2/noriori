@@ -6,7 +6,7 @@ import 'network_data.dart';
 import 'route_resolver.dart';
 import 'selector.dart';
 
-/// 한 번에 기록에서 두 구간이 맞닿는 경계의 판정 (DESIGN §6.1, v1.1.0 설계 §3).
+/// 한 번에 기록에서 두 구간이 맞닿는 경계의 판정 (DESIGN §6.1).
 enum BoundaryKind {
   /// P: 같은 노드에서 내리거나 탈 수 없다(분기점·신호장·그날 안 섬·한 방향 정차). 앉은 채 지났다.
   passed,
@@ -30,7 +30,7 @@ enum BoundaryKind {
   walk,
 
   /// V: 경유역이 한 계통 구간 가운데라 같은 계통을 두 구간으로 쪼갰다. 스위치는 그 역을 내린 역으로 넣을지만 정한다(길은 그대로).
-  /// 판정 차례는 P → S → V다 (v1.1.0 경로 후보 설계 §2.3).
+  /// 판정 차례는 P → S → V다 (DESIGN §6.1).
   via,
 }
 
@@ -43,7 +43,7 @@ final class BoundaryCall {
   /// V 경계의 경유에서 「여기서 환승」을 켰다. V 스위치의 처음 값이다.
   final bool viaChange;
 
-  /// 이관 이음매로 이어 달린 경계면 그 정보([Journey.seams]). 판정(`kind`)은 그대로 두고 기본값과 글만 바꾼다 (v1.1.0 그날 설계 §3).
+  /// 이관 이음매로 이어 달린 경계면 그 정보([Journey.seams]). 판정(`kind`)은 그대로 두고 기본값과 글만 바꾼다 (DESIGN §6.1).
   final SeamInfo? seam;
 
   final Sure _service;
@@ -72,7 +72,7 @@ final class BoundaryCall {
 
   /// 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
   /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), V면 그 경유의 「여기서 환승」(처음 꺼짐,
-  /// 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (v1.1.0 설계 §12.1, 경로 후보 설계 §2.3).
+  /// 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (DESIGN §6.1).
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;
     if (seam != null) return false;
@@ -99,11 +99,11 @@ bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(
 /// 선로 연결 없이 정할 수 있는 판정(역 묶음이 다른 W·P·S). 없으면 null이다. 화면은 연결을 읽는 동안 이것만으로 경계를 보인다.
 ///
 /// [dated]가 거짓이면(날짜 모름, [Journey.dated]) [day]는 길을 찾은 망의 날일 뿐이다. 통과 고정의 정차는 날짜 없이
-/// 구조로 본다. 오늘의 정차 공백으로 통과를 잠그지 않는다 (v1.1.0 설계 §13.4).
+/// 구조로 본다. 오늘의 정차 공백으로 통과를 잠그지 않는다 (DESIGN §6.1).
 ///
 /// [seam]은 이 경계의 이음매([Journey.seamAt])다. 판정 결과에 그대로 붙는다.
 ///
-/// [via]는 이 경계가 경유 쪼갬([Journey.viaAt])이면 그것이다. P·S가 아니면 V를 돌려준다(경로 후보 설계 §2.3).
+/// [via]는 이 경계가 경유 쪼갬([Journey.viaAt])이면 그것이다. P·S가 아니면 V를 돌려준다(DESIGN §6.1).
 BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
     {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via}) {
   final x = a.to;
@@ -125,7 +125,7 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
   return null;
 }
 
-/// 경계 판정 (v1.1.0 설계 §3.3). [linksA]·[linksB]는 두 계통의 선로 연결(`PackReader.routeLinks`)이다.
+/// 경계 판정 (DESIGN §6.1). [linksA]·[linksB]는 두 계통의 선로 연결(`PackReader.routeLinks`)이다.
 /// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6). [dated]는 [judgeBoundaryEarly]와 같다.
 BoundaryCall judgeBoundary(
   Network net,
@@ -414,7 +414,7 @@ final _paths = Expando<({Network net, DateSpan? day, List<String> nodes})>('leg 
   );
 }
 
-/// 선로 연결의 분기 자리 이름(`up`·`down`). 순번이 커지는 쪽이 `down`이다 (v1.1.0 설계 §11.1).
+/// 선로 연결의 분기 자리 이름(`up`·`down`). 순번이 커지는 쪽이 `down`이다 (DESIGN §6.1).
 /// [sideA]는 앞 구간이 경계에서 나아갈 쪽, [sideB]는 뒤 구간이 경계에서 떠나는 쪽이다.
 ({String? sideA, String? sideB}) _sides(
     Network net, JourneyLeg a, JourneyLeg b, DateSpan? day, List<String> pathA, List<String> pathB) {

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # data/source를 컴파일해 build/master.sqlite, build/names.sqlite, build/report.json을 만든다
 # 일은 tools/compile/ 아래 8구획 모듈이 한다. import 차례가 실행 차례다: 모듈 본문이 import될 때 한 번 돈다.
-# 구획이 앞 구획에서 받는 이름은 모듈 머리의 from … import 목록이다. 나눈 까닭과 깨질 수 있는 가정은 docs/research/audit10-plan.md 「W8 compile.py 나누기」
+# 구획이 앞 구획에서 받는 이름은 모듈 머리의 from … import 목록이다 (DESIGN §2.12)
 # 컴파일은 나무위키 표(data/imports, 로컬에만 있음)를 읽지 않는다: ko.use_namuwiki()를 부르지 않는다 (imports가 있는 로컬과 없는 CI의 결과가 같아야 한다. A13)
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

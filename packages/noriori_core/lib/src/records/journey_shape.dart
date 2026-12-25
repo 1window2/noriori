@@ -2,7 +2,7 @@ import '../network/network.dart';
 import 'piece_times.dart' show cutKinMs;
 import 'record.dart';
 
-// 한 번에 기록 묶음의 모양 판정 (docs/research/v1.1.0-journey-list-design.md §7.2·최종 점검 B1).
+// 한 번에 기록 묶음의 모양 판정 (DESIGN §6.1).
 //
 // 행 단위 병합(새 것 이김)이나 옛 자료 때문에 묶음이 깨질 수 있다. 화면은 깨진 묶음을 고치지 않고 「확인 필요」로 보이기만 하고,
 // 고치는 것은 전체 수정의 저장이다. 사용자가 스스로 비운 자리(가운데 기록 삭제·구간 끄기)는 끊겼을 뿐 틀린 기록이 아니라

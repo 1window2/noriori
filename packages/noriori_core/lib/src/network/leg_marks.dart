@@ -177,7 +177,7 @@ extension LegStretchHues on List<LegStretch> {
   List<HueSpan> get hues => [for (final s in this) (meters: s.meters, color: s.color)];
 }
 
-/// 구간마다 화면 표시를 정한다 (v1.1.0-service-display.md §4). [calls]는 경계 판정(길이 = 구간 수 − 1), [alighted]는 경계마다 지금의
+/// 구간마다 화면 표시를 정한다 (DESIGN §6.1). [calls]는 경계 판정(길이 = 구간 수 − 1), [alighted]는 경계마다 지금의
 /// 「내려서 환승」(없으면 처음 값), [picks]는 구간마다 사용자가 고른 계통(없거나 짧으면 고르지 않음), [day]는 계통 판·행을 고를
 /// 날이다(없으면 [Journey.day]). [sameNamed]는 법적 노선과 이름이 같은 계통(계통 → 노선, [sameNamedServices])이다.
 List<LegMark> legMarks(
@@ -382,7 +382,7 @@ List<LegStretch> _stretchesOf(Network network, LineHues hues, JourneyLeg leg, Li
   return out;
 }
 
-/// 겹치는 구간에서 고를 수 있는 계통 하나 (v1.1.0-candidate-display.md §6.2).
+/// 겹치는 구간에서 고를 수 있는 계통 하나 (DESIGN §6.1).
 final class ServiceOption {
   const ServiceOption({
     required this.serviceId,
@@ -556,7 +556,7 @@ final class ServicePick {
   final List<({int from, int to})> also;
 }
 
-/// 구간 [leg]의 계통을 [serviceId]로 고른다(null이면 「정하지 않음」). (v1.1.0-candidate-display.md §6.3: 이웃 묶기는 자동 + 알림)
+/// 구간 [leg]의 계통을 [serviceId]로 고른다(null이면 「정하지 않음」). (DESIGN §6.1: 이웃 묶기는 자동 + 알림)
 ///
 /// - 먼저 그 구간이 든 고른 계통 묶음을 푼다([_released]). 「정하지 않음」은 여기서 끝난다. 지금 고른 계통을 다시 고르는데 푼 상태에서
 ///   맞지 않으면 그대로 둔다.

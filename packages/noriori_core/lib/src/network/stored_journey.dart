@@ -1,6 +1,6 @@
 part of 'journey_finder.dart';
 
-// 저장된 이어 탄 기록을 경로([Journey])로 되살린다 (docs/research/v1.1.0-journey-list-design.md §4.3·최종 점검 B2).
+// 저장된 이어 탄 기록을 경로([Journey])로 되살린다 (DESIGN §6.1).
 //
 // 전체 수정은 저장된 경로를 기준으로 연다. 저장된 경로는 조합 엔진을 거치지 않는다: 날짜 모름·경유 우회·고리 여정이 정상
 // 기록인데 조합 검증은 그것들을 떨어뜨린다. 칸·거리는 기록과 같은 [RouteResolver.record]로, 이음매는 그날 망의 이관 이음([_seamsOf])

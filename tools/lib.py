@@ -150,9 +150,9 @@ def rows_by(rows,key,into=None):
     for r in rows:into[key(r)].append(r)
     return into
 def per4(valid_from,valid_to,base=None):
-    """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (docs/research/audit10-schema-design.md §2.1).
+    """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (DESIGN §14).
     끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31.
-    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (§2.2).
+    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (DESIGN §14).
     DB의 기간 4열은 이 함수만 만든다(compile t()). 하루짜리 날짜 열의 _lo·_hi는 lohi 그대로다"""
     a=lohi(valid_from) if valid_from is not None else (base or (MIND,MIND))
     b=lohi(valid_to) if valid_to is not None else (MAXD,MAXD)

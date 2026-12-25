@@ -1,13 +1,13 @@
 import 'retention.dart';
 import 'uuid.dart';
 
-// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.1.0-design.md §4.2·§11.4, DESIGN §6.1).
+// 옛 기록의 한 번에 기록 묶음 채움 (DESIGN §6.1).
 //
 // 1.0.4까지의 「여러 노선 한 번에 기록」은 여정 하나와 노선마다 한 기록을 같은 시각에 저장했다. 그 시각은 `created_at`뿐 아니라
 // ID(UUIDv7)에도 들어 있다. 나누기는 `created_at`을 다시 매기지만 ID는 그대로 두고, 새 조각의 ID에는 나눈 시각이 든다. 그래서
 // 함께 저장했는지는 `created_at`이 아니라 **ID의 시각**으로 본다: 기록 하나를 여러 번 나눈 조각은 `created_at`이 겹쳐도 원래
 // 기록이 하나뿐이다. 묶음 칸이 생긴 뒤 함께 저장한 기록들과 그 조각을 다시 한 묶음으로 잇는다. 역이 끊김 없이 이어지는
-// 사슬 하나가 서고, 사슬에 든 시각의 같은 시각 형제가 모두 사슬에 들 때만 묶는다 (같은 글 §13.3). 가를 수 없으면 묶지 않는다.
+// 사슬 하나가 서고, 사슬에 든 시각의 같은 시각 형제가 모두 사슬에 들 때만 묶는다 (DESIGN §6.1). 가를 수 없으면 묶지 않는다.
 
 /// 채움 후보 한 행. 저장소가 `ride`와 첫·끝 구간에서 읽는다.
 final class FillCandidate {
@@ -139,7 +139,7 @@ List<JourneyFill> planJourneyFill(
         if (ids.length > 1 || (!seed.sameTime && ids.isEmpty)) continue;
         final journey = ids.isEmpty ? chain.first.source.rideId : ids.single;
         // 이미 묶인 형제가 사슬 밖에도 있으면 차례를 다시 매길 수 없다. 기기·채움 대상과 상관없이 그 묶음의 살아 있는 구성원
-        // 전부가 사슬 안이어야 하고, 이 바퀴까지 바뀐 값으로 센다 (v1.1.0-journey-list-design §7.3)
+        // 전부가 사슬 안이어야 하고, 이 바퀴까지 바뀐 값으로 센다 (DESIGN §6.1)
         if (ids.isNotEmpty &&
             ((fixedLive[journey] ?? 0) > 0 ||
                 pool.any((row) => row.journeyId == journey && !chain.contains(row)))) {

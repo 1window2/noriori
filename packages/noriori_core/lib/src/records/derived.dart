@@ -31,7 +31,7 @@ final class LegDerived {
   final int km10;
 
   /// 화면 노선. 그날 구간 한정 소속(1971년 전 只見線 会津若松–会津坂下 = 会津線)이면 그 소속 노선이고, [lineId]와 같거나
-  /// 날짜 모름이면 null이다. 저장 ID·집계는 [lineId]를 쓴다 (v1.1.0 그날 설계 §4.2).
+  /// 날짜 모름이면 null이다. 저장 ID·집계는 [lineId]를 쓴다 (ARCHITECTURE §3.8).
   final LineId? shownLineId;
 }
 

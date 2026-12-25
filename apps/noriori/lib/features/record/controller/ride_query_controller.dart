@@ -146,7 +146,7 @@ Set<RailTone> rideTones(Network network, RideSummary ride) {
 /// 목록에 보일 기록. [total]은 거르기 전 그 자리의 건수, [roles]는 역 기준 목록에서 기록마다 그 역의 역할이다.
 ///
 /// [units]는 화면의 단위(기록 하나·이어 탄 기록 묶음 하나)를 정렬한 차례, [rides]는 거르기·검색·자리에 맞은 기록이다
-/// (v1.1.0-journey-list-design §1·§3, [arrangeRides]).
+/// (DESIGN §6.1, [arrangeRides]).
 final class RideListResult {
   RideListResult({required this.rides, required this.total, this.roles = const {}, List<RideListUnit>? units})
       : units = units ?? [for (final ride in rides) SingleUnit(ride)];
@@ -194,7 +194,7 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
   });
 });
 
-/// 자리마다 사용자가 펼친 묶음과, 지금 검색에서 사용자가 접은(저절로 펼침을 거둔) 묶음 (v1.1.0-journey-list-design §2.3).
+/// 자리마다 사용자가 펼친 묶음과, 지금 검색에서 사용자가 접은(저절로 펼침을 거둔) 묶음 (DESIGN §6.1).
 /// 메모리에만 두고 기본은 접힘이다. 검색어·거르기·자리가 바뀌면 「이 검색에서 접은 것」을 비운다.
 typedef JourneyExpand = ({Set<JourneyKey> open, Set<JourneyKey> folded});
 

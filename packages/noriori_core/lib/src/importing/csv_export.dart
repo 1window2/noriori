@@ -193,7 +193,7 @@ final class CsvExporter {
       a.line != b.line && switch (_nameOf(a.line, a.route, a.from, a.to)) { final name? => name == _nameOf(b.line, b.route, b.from, b.to), null => false };
 
   String? _nameOf(String lineId, String routeId, String from, String to) {
-    // 계통의 노선이 아닌 조각(이관 뒤 옛 계통 위의 새 노선 구간)은 계통 이름(江差線)이 아니라 그 노선 이름이다 (그날 설계 §4.4)
+    // 계통의 노선이 아닌 조각(이관 뒤 옛 계통 위의 새 노선 구간)은 계통 이름(江差線)이 아니라 그 노선 이름이다 (DESIGN §6.1)
     if (network.routes[routeId] case final route? when route.lineId != lineId) return names.lines[lineId];
     for (final name in names.routeNames[routeId] ?? const <String>[]) {
       final span = _span(name, routeId);

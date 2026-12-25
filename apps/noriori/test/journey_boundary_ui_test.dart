@@ -24,7 +24,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 import 'shown_text.dart';
 
-// 한 번에 기록의 경계 줄과 기본 탑승일 (DESIGN §6.1·§8.0, v1.1.0 설계 §3.4·§5·§12.1).
+// 한 번에 기록의 경계 줄과 기본 탑승일 (DESIGN §6.1·§8.0).
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 

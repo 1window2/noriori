@@ -21,7 +21,7 @@ final class PreviewChange {
   final String? after;
 }
 
-/// 이름을 푼 「바뀜·삭제됨」 한 줄 (docs/research/audit9-2-app-retention-design.md §3.1).
+/// 이름을 푼 「바뀜·삭제됨」 한 줄 (ARCHITECTURE §3.7).
 final class PreviewRow {
   const PreviewRow({
     required this.effect,

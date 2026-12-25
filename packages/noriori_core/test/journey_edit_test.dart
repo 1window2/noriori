@@ -2,7 +2,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
 // 이어 탄 기록 묶음: 모양 판정(journeyShape), 전체 수정의 재구성 짝짓기(planJourneyEdit), 저장된 경로 되살리기(storedJourney)
-// (docs/research/v1.1.0-journey-list-design.md §4.3·§4.7·§7.2, 최종 점검 B1·B2).
+// (DESIGN §6.1).
 
 const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 const _today = '2026-12-21';

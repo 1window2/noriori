@@ -34,7 +34,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../test/shown_text.dart';
 
-/// v1.1.0 기능을 세 언어로 차례로 띄워 찍는다 (docs/research/v1.1.0-design.md §10 회귀·화면).
+/// v1.1.0 기능을 세 언어로 차례로 띄워 찍는다 (DESIGN §6.1).
 ///
 /// 한 번에 기록 경계 줄, 기록 목록의 이어 탄 기록 묶음(접힘·펼침·검색 펼침·전체 수정, 탑승일자 내림·오름, 거리), 기록 수정의 끝 역 스위치, 지도의 곧 탈 구간(축소·확대·어두움),
 /// 범례, 환승역 팝업의 「이 역을 지난 기록」, 中津(阪急) 시트, 큰 글자. `tools/dev/tour.sh`가 `TOUR_SHOT:` 줄마다 갈무리한다.
@@ -43,7 +43,7 @@ import '../test/shown_text.dart';
 /// 시험용 기기에서만 돌리고, 사용자 기기 상태는 밖에서 사용자 DB 사본으로 되살린다.
 /// `--dart-define=V110_LANGS=ko,en`처럼 언어를 고를 수 있다(기본 세 언어).
 /// `--dart-define=V110_SCENES=3,4c,9a`처럼 장면을 고를 수 있다(기본 전부). 시험 기록은 장면과 무관하게 늘 넣고 되돌린다.
-/// d1~d15는 1.1.0 후보 표시 장면이다(docs/research/v1.1.0-display-impl.md §4): `V110_SCENES=d3,d4,d5`처럼 고른다.
+/// d1~d15는 1.1.0 후보 표시 장면이다(DESIGN §6.1): `V110_SCENES=d3,d4,d5`처럼 고른다.
 const _langsDefine = String.fromEnvironment('V110_LANGS');
 final _langs = _langsDefine.isEmpty ? const ['ko', 'en', 'ja'] : _langsDefine.split(',');
 const _scenesDefine = String.fromEnvironment('V110_SCENES');
@@ -450,7 +450,7 @@ void main() {
         await closeJourney();
       }
 
-      // d. 1.1.0 후보 표시 (docs/research/v1.1.0-display-impl.md §4). d6·d10·d11(저장 왕복·백업·스키마 5)은 아래 저장 대조와
+      // d. 1.1.0 후보 표시 (DESIGN §6.1). d6·d10·d11(저장 왕복·백업·스키마 5)은 아래 저장 대조와
       // store 시험이 맡는다
       const tokyo = 'n_tokyo', hakata = 'n_hakata', shinjuku = 'n_shinjuku', shibuya = 'n_shibuya', yokohama = 'n_yokohama', omiya = 'n_omiya';
       const sendai = 'n_sendai_senseki', morioka = 'n_morioka', ueno = 'n_ueno';

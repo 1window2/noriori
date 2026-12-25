@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 한 번에 기록의 경로 후보를 작업 isolate에서 찾는다 (v1.1.0 경로 후보 설계 §3.5).
+// 한 번에 기록의 경로 후보를 작업 isolate에서 찾는다 (DESIGN §6.1).
 // 후보 찾기는 찾기를 열 번 넘게 돌아 길게는 수백 ms라 UI isolate에서 돌리지 않는다.
 // isolate는 팩을 읽기 전용으로 따로 열어 자기 선로망을 만든다(메인의 선로망을 복사해 보내지 않음).
 // 같은 isolate 그룹이라 결과 객체는 그대로 넘어온다.
@@ -78,7 +78,7 @@ Future<ChoicesAnswer?> computeChoices(
 }
 
 /// 경로의 경계마다 판정. 연결 없이 정할 수 있으면(P·S·V) 연결을 읽지 않는다. 날짜 모름 경로([Journey.day]가 null)는 승계 표
-/// 연결까지 읽는다(목록의 「환승 n」과 상세의 처음 스위치 값이 같게, 설계 §10-3). 읽지 못하면 U다.
+/// 연결까지 읽는다(목록의 「환승 n」과 상세의 처음 스위치 값이 같게, DESIGN §6.1). 읽지 못하면 U다.
 Future<List<BoundaryCall>> journeyCalls(Network network, LinksOf links, Journey journey) async {
   final out = <BoundaryCall>[];
   for (var i = 0; i + 1 < journey.legs.length; i++) {
@@ -103,7 +103,7 @@ Future<List<BoundaryCall>> journeyCalls(Network network, LinksOf links, Journey 
   return out;
 }
 
-/// 조합 경로 검증의 답 (구현 설계 §1). 통과하면 [check]에 경로가 있고 [calls]가 그 경로의 경계 판정이다.
+/// 조합 경로 검증의 답 (DESIGN §6.1). 통과하면 [check]에 경로가 있고 [calls]가 그 경로의 경계 판정이다.
 final class ComboAnswer {
   const ComboAnswer(this.check, this.calls);
 

@@ -59,7 +59,7 @@ final class SearchRow {
   final String? kind;
   final String? id;
 
-  /// 지금 이 역에 서지 않는 노선(폐역·폐선)의 역 줄. 흐리게 아래에 두고, 누르면 날짜 모름으로 연다 (v1.1.0 그날 설계 §5.3).
+  /// 지금 이 역에 서지 않는 노선(폐역·폐선)의 역 줄. 흐리게 아래에 두고, 누르면 날짜 모름으로 연다 (DESIGN §5.4 「그날 원칙」).
   final bool dim;
 }
 
@@ -293,7 +293,7 @@ String _withSpan(String name, String from, String to) {
 /// 역 줄의 기호 하나(배지 또는 색 칩). [id]는 운행 계통이나, 법적 노선 자체의 기호면 그 노선이다.
 typedef StationBadge = ({String id, String? code, String? shape, LineEmblem? emblem, int? color});
 
-/// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (1.1.0 검색 배지 설계). 지금 노선 줄은 오늘 그 역에 서는 계통,
+/// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (DESIGN §2.9 「노선 기호」). 지금 노선 줄은 오늘 그 역에 서는 계통,
 /// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
 /// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
 /// 그 뒤에 노선의 안내 구간 기호([RouteMarks.badgesAt], 予讃線 向井原–伊予大洲 S)를 단다. 계통이 이미 낸 것과 같은 기호·색은 되풀이하지 않는다.

@@ -38,7 +38,7 @@ pub=set()
 for s in stops:
     if s['is_stop']:pub.add(s['node_id'])
 sname={x['id'] for x in names if x['entity_type']=='node' and x['lang']=='ko' and not x.get('line')}
-# 읽기 근거가 끝내 없는 역은 뒤에서 일본어 표기를 그대로 한국어·영어로 쓴다 (사용자 결정 2026-11-08, redesign §4-6). 일본어 이름도 없을 때만 오류다
+# 읽기 근거가 끝내 없는 역은 뒤에서 일본어 표기를 그대로 한국어·영어로 쓴다 (사용자 결정 2026-11-08, docs/research/decisions/names-readings.md 「확정 기준」). 일본어 이름도 없을 때만 오류다
 jname={x['id'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
 for n in pub:
     if n not in sname and n not in jname:err('node_no_ko',n)
@@ -56,7 +56,7 @@ for l in lines:
         p_=next((x for x in names if x['entity_type']=='line' and x['id']==l[:-len('_freight')] and x['lang']==lang_ and not x.get('valid_from') and not x.get('valid_to') and x.get('source')!='ja_as_is'),None)
         if p_ and not any(x['entity_type']=='line' and x['id']==l and x['lang']==lang_ for x in names):names.append(dict(entity_type='line',id=l,lang=lang_,text=p_['text']+_FRT[lang_],source='rule'))
 lname={x['id'] for x in names if x['entity_type']=='line' and x['lang']=='ko'}
-# 노선도 읽기 근거가 없으면 일본어 표기를 그대로 한국어·영어로 쓴다 (redesign §4-6, 琴参 琴平線 등)
+# 노선도 읽기 근거가 없으면 일본어 표기를 그대로 한국어·영어로 쓴다 (같은 규칙, 琴参 琴平線 등)
 for l in lines:
     if l in lname:continue
     ja_=next((x for x in names if x['entity_type']=='line' and x['id']==l and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')),None)
@@ -106,10 +106,10 @@ mp=_mp_final+'.tmp';np_=_np_final+'.tmp'
 for p in (mp,np_):
     if os.path.exists(p):os.remove(p)
 db=sqlite3.connect(mp)
-# 표는 모두 스키마 선언(tools/schema.py)대로 만든다 (10회차 A05·A06·DB-20, docs/research/audit10-schema-design.md §2.1·§3.1).
+# 표는 모두 스키마 선언(tools/schema.py)대로 만든다 (10회차 A05·A06·DB-20, DESIGN §14).
 # t(표, 열, 행)의 열은 선언의 원문 열과 차례까지 같아야 하고, 선언에 없는 표·열을 쓰면 멈춘다. 타입·NOT NULL·기본 키는 선언에서 온다.
 # 기간 표의 4열(valid_from_lo·_hi, valid_to_lo·_hi)과 하루짜리 날짜 열의 _lo·_hi는 여기서만 만든다(lib.per4·lohi). 쓰는 쪽은 원문만 넘긴다.
-# 날짜 원칙 (docs/redesign.md §2.1): 있었던 기간을 뜻하는 칸은 NULL이 아니고, 모르면 근거 범위 [A..B]로 쓴다. NULL이 뜻을 갖는 칸(마지막 운행일·법적 폐지일 없음,
+# 날짜 원칙 (DESIGN §14): 있었던 기간을 뜻하는 칸은 NULL이 아니고, 모르면 근거 범위 [A..B]로 쓴다. NULL이 뜻을 갖는 칸(마지막 운행일·법적 폐지일 없음,
 # 날짜 없는 기본 이름, 열람 전용 개업일, 운행 계통 시작)은 선언에서 NOT NULL을 뺀 칸이다
 _DB='master';_WROTE=set()
 _PYT={'TEXT':(str,),'INTEGER':(int,),'REAL':(int,float)}
@@ -1888,7 +1888,7 @@ for rid_,L_ in _abyr.items():
         for a in o_:n_+=1;a['seq']=n_
 WARN['archive_seq_conflict']=_ASEQ_CONFLICT
 print('계통 위 열람 전용 역 순번',sum(len(v) for v in _abyr.values()),'순서 단서 엇갈림',len(_ASEQ_CONFLICT),_ASEQ_CONFLICT[:6])
-# 열람 전용 역이 같은 자리이거나 분명히 계승한 기존 노드(node_id, 사용자 결정 2026-11-26, docs/research/audit5-archive-node-link-design.md).
+# 열람 전용 역이 같은 자리이거나 분명히 계승한 기존 노드(node_id, 사용자 결정 2026-11-26, DESIGN §4.5·§14.1).
 # 근거(node_why)가 있어야 하고 노드가 있어야 한다. km·기록·분모는 바뀌지 않고 표시와 연결에만 쓴다
 # 계통 위 열람 전용 역의 앞뒤 역은 그 계통의 노드여야 한다(앱 시뮬 S15). 위키 이름으로 고른 노드가 컴파일된 그 계통에 없으면
 # (浜大津: 京津線 옛 끝 노드가 아니라 石坂線 びわ湖浜大津, 옛 이름이 같음) 같은 이름(지금·옛 이름)을 가진 그 계통 노드 하나로 바꾼다.

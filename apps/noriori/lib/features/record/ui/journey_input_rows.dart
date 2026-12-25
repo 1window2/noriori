@@ -129,7 +129,7 @@ class JourneyPickRow extends StatelessWidget {
   }
 }
 
-/// 경유 줄 (경로 후보 설계 §3.1). 역 이름(폭 40%까지), 「여기서 환승」 작은 스위치, 빼기 단추. 큰 글자·좁은 폭에서는 스위치와
+/// 경유 줄 (DESIGN §6.1). 역 이름(폭 40%까지), 「여기서 환승」 작은 스위치, 빼기 단추. 큰 글자·좁은 폭에서는 스위치와
 /// 그 이름이 다음 줄로 내려간다.
 class JourneyViaRow extends StatelessWidget {
   const JourneyViaRow({super.key, required this.label, required this.name, required this.change, required this.onChange, required this.onRemove});
@@ -184,7 +184,7 @@ class JourneyViaRow extends StatelessWidget {
   }
 }
 
-/// 경로 줄 (경로 후보 설계 §3.1). 경로가 있으면 처음부터 있고, 찾는 동안·찾은 뒤 높이가 같다.
+/// 경로 줄 (DESIGN §6.1). 경로가 있으면 처음부터 있고, 찾는 동안·찾은 뒤 높이가 같다.
 /// 찾는 중이면 오른쪽에 작은 진행 표시이고 누를 수 없다. 찾지 못하고 실패하면 「다시 시도」다. 다 찾으면 「i/n ›」이고, 후보가 하나면 화살표·누름이 없다(처음 쓰는 사용자 단순화).
 /// 선택 해제면 요약이 흐린 「경로 미선택」이고 번호 없이 화살표만 있다.
 class JourneyChoiceRow extends StatelessWidget {

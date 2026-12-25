@@ -4,7 +4,7 @@ import 'merge.dart';
 import 'record.dart';
 import 'retention.dart';
 
-// 병합 미리보기와 되돌리기 (docs/research/audit9-2-app-retention-design.md §3.1, §3.2).
+// 병합 미리보기와 되돌리기 (ARCHITECTURE §3.7).
 // 병합과 같은 판정([incomingRowWins])으로 들어올 행을 고르고, 그 행들이 지금 기록을 어떻게 바꾸는지 나눈다.
 
 /// 병합이나 되돌리기가 이미 있는 기록 한 건에 하는 일. 새로 들어오거나 되살아나는 기록은 건수만 센다([MergePreview]).

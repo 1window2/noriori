@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # compile 구획 1: data/source와 보정 표를 읽고, 사건을 재생해 영업 행(attr)·정차(stops)·노드 나누기와 분모 단위까지 만든다
-# 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다 (docs/research/audit10-plan.md W8)
+# 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다
 import os,json,collections,heapq,re,math
 from lib import *
 from rules import FLOOR,ovr,dist_m,ended_before_floor,ivs_union,ivs_minus,Traced,line_display,proj_frac,split_coords,edge_insert_id,insert_point
@@ -30,7 +30,7 @@ if os.environ.get('NORIORI_NEW_IDS') and not _nopatch:print('NORIORI_NEW_IDS는 
 _EFOP={id(e) for e in events if e.get('hand_op')}
 for _e in events:
     if _e.get('hand_op') and _e.get('type')!='open':err('hand_op_not_open',(_e.get('line'),_e.get('date'),_e.get('type')))
-# ---- 불통 기간 표 (data/overrides/suspended.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D3)
+# ---- 불통 기간 표 (data/overrides/suspended.json, 9회차 규칙 정리 2026-12-04, data/README.md 「사례 행 대신 규칙이 내는 값」)
 # 행 하나가 불통 한 기간(line, edges, from, to)이고 여기서 suspend 사건과 (to가 있으면) resume 사건으로 펼친다. 전에는 같은 사실을 events_fix.json의
 # suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)과, 원천 표의 이름으로 적어 생성기가 펼치던 옛 suspended.json 두 곳에 적었다.
 # 재개가 다른 노선 이름으로 일어나면(운휴 중 이관: 山田線 → リアス線, 牟岐線 → 阿佐東線, 広電 循環線) resume_line. 원천 표(노리츠부시)의 노선 행에 딸린 불통만
@@ -50,12 +50,12 @@ for _x in ovr('suspended.json')['rows']:
     _evs[0]['_ef']=f"{_x['line']} {_x['edges'][0]} {_x['from']}"
     events.extend(_evs)
     rows_by(_evs,_evkey,_evat)
-# ---- 개업 사건의 사업자 규칙 (9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D2)
+# ---- 개업 사건의 사업자 규칙 (9회차 규칙 정리 2026-12-04, data/README.md 「사례 행 대신 규칙이 내는 값」)
 # 노선 L의 개업 사건은, 그 날짜보다 뒤에 있는 L의 이관(from.line = L) 가운데 가장 이른 것의 from 사업자가 그 사건의 사업자다. 뒤에 이관이 없으면 원본 값 그대로다.
 # 왜: 원천 표(노리츠부시)는 노선마다 지금 회사만 알아 생성기가 모든 개업 사건에 지금 사업자를 적는다. 사명 변경·합병·양도는 이관 사건으로 따로 들어오고,
 # 이관은 「그날 from 사업자가 영업하던 칸」을 넘기므로 그 앞 개업의 사업자는 from이어야 한다(아니면 아래 transfer_no_from). 전에는 이관을 넣을 때마다
 # 앞 개업 사건을 한 행씩 from으로 고쳤다(「○○線: 1955-04-21 개업 구간의 당시 사업자는 新京成電鉄」 431행 + 다른 칸과 함께 22행). 값이 이관 행에 이미 있어 규칙으로 바꿨다.
-# 맞춰 본 자료: 그 453행의 값(행마다 위키 노선·회사 문서 revid가 근거)과 규칙 값이 사건 단위로 모두 같았다(접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
+# 맞춰 본 자료: 그 453행의 값(행마다 위키 노선·회사 문서 revid가 근거)과 규칙 값이 사건 단위로 모두 같았다(접은 행의 원문: docs/research/removed-override-rows.md).
 # 노선 단위 값은 첫 어림이다. 노선의 한 구간만 넘긴 이관(大阪メトロ中央線 2005 コスモスクエア–大阪港, 北総線 1988 小室–千葉ニュータウン中央)은
 # 노선 단위로는 그 구간과 상관없는 앞 개업에까지 걸린다. 그래서 아래 사건 재생에서 개업 사건이 연 칸을 처음 넘기는 이관을 만나면, 그 이관의 from 사업자를
 # 그 개업 사건의 사업자로 소급한다(결정 3-8a, 10회차 W5. 칸 범위는 재생 중의 member 범위라 컴파일과 같다). 끝내 어떤 이관도 넘기지 않은 개업(이관 전에 닫힌 칸)은 노선 단위 값 그대로다.
@@ -258,7 +258,7 @@ def _line_table(lang_):
 LINES_JA=_line_table('ja')
 LINES_EN=_line_table('en')
 # 일본어 표시 이름은 일본어 위키 문서 제목을 따른다 (広島電鉄本線, 都電荒川線, 札幌市電苗穂線. 사용자 결정 2026-11-07).
-# 공식 노선명은 official 별칭으로 남겨 찾기·가져오기·내보내기가 쓴다 (data/overrides/lines_ja.json, docs/research/ja-display-2026-11-07.md)
+# 공식 노선명은 official 별칭으로 남겨 찾기·가져오기·내보내기가 쓴다 (data/overrides/lines_ja.json, DESIGN §9.3)
 for _x in names:
     if _x['entity_type']=='line' and _x['lang']=='ja' and not _x.get('line') and not _x.get('valid_to') and _x['id'] in LINES_JA:
         # 표 값이 원래 이름과 같으면 표시 이름은 그대로이고 같은 글자의 official 별칭만 는다: 행을 지운다 (9회차 규칙 정리 2026-12-04: ja 8·en 7행)
@@ -267,7 +267,7 @@ for _x in names:
 if not _nopatch:
     for _k in set(ovr('lines_ja.json')['lines'])-{x['id'] for x in names if x['entity_type']=='line'}:err('lines_ja_unknown',_k)
 # 영어 표시 이름은 공식 영문 사명 + 노선 (Sanyo Electric Railway Aboshi Line, Tokyo Metro Tozai Line). JR과 공식 영문에 회사가 없는 노선은 그대로
-# (사용자 결정 2026-11-07, data/overrides/lines_en.json, docs/research/reaudit-2026-11-07.md D09·D10)
+# (사용자 결정 2026-11-07, data/overrides/lines_en.json, DESIGN §9.3)
 for _x in names:
     if _x['entity_type']=='line' and _x['lang']=='en' and not _x.get('line') and not _x.get('valid_to') and _x['id'] in LINES_EN:
         if not _nopatch and LINES_EN[_x['id']]==_x['text']:err('lines_en_same',_x['id'])
@@ -752,8 +752,8 @@ _attr_by=collections.defaultdict(list)
 for a_ in attr:_attr_by[a_['edge_id']].append(a_)
 _s2c=[];_drop=set();_adrop=set();_reloc_keep=[]
 # 운휴 중 이설해 계승한 칸(常磐線 駒ヶ嶺–浜吉田 2011→2016): 폐지 사유가 이설이고, 칸 끝 노드의 이전처 새 역이 그 칸이 닫힌 날(법적 폐지일)에 열렸으면
-# 당기지 않고 운휴로 남긴다. 옛 역은 새 역 개업 전날까지 운휴로 보이고 기록은 마지막 운행일까지만이다 (설계 audit9-relocation-during-suspension-design.md, 사용자 결정 2026-11-24)
-# 일반 규칙 (9회차, 설계 audit9-relocation-during-suspension-design.md): 닫는 사건의 사유는 묻지 않는다. 이전 쌍(옛 O → 새 N, 이전일 d)에서 O에 닿는 칸이
+# 당기지 않고 운휴로 남긴다. 옛 역은 새 역 개업 전날까지 운휴로 보이고 기록은 마지막 운행일까지만이다 (DESIGN §3.2, 사용자 결정 2026-11-24)
+# 일반 규칙 (9회차, DESIGN §3.2): 닫는 사건의 사유는 묻지 않는다. 이전 쌍(옛 O → 새 N, 이전일 d)에서 O에 닿는 칸이
 #   ① 운휴 행으로 d에 닫혔거나(가), s에 바로 닫혔지만 법적 폐지일이 d이거나 N에 닿는 같은 노선 칸이 [s, d) 운휴였다가 d에 다시 열렸고(나: 羽田空港 1991·夕張 1990, 아래에서 운휴 행을 만들어 준다)
 #   ② 칸의 다른 끝이 이전 뒤에도 살아 있으면(N, 같은 날 옮긴 다른 옛 노드, d에 영업 중인 칸이 닿는 노드) 계승된 칸이라 d까지 운휴로 남긴다(사유 relocated).
 # ②를 못 채운 칸(西日野（旧）–清水橋: 폐지 구간)은 계승이 아니라 그대로 당긴다. ①이 없는 틈(楓 1981-07-01~10-01)은 moved.json 행의 gap에 사유를 적고 감사 K221이 본다

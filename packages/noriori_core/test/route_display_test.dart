@@ -5,7 +5,7 @@ import 'package:noriori_core/src/network/route_figure_layout.dart';
 import 'package:test/test.dart';
 
 // 1.1.0 후보 표시: 新幹線 승격(기본 후보 고르기), 조합 경로 검증, 경로 그림 모델, 구간 표시(legMarks)·계통 고르기,
-// 고른 계통의 저장 짝 (v1.1.0-candidate-display.md·v1.1.0-route-tree.md·v1.1.0-service-display.md).
+// 고른 계통의 저장 짝 (DESIGN §6.1).
 
 const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 const _today = '2026-12-21';
@@ -130,7 +130,7 @@ int _fewest(RouteTree tree) {
   );
 }
 
-/// 그림의 불변식 (v1.1.0-display-impl.md §2.2): 역 하나에 노드 하나, 후보마다 갈래가 노드에서 노드로 빈틈없이 이어짐, 닿지 않는
+/// 그림의 불변식 (DESIGN §6.1): 역 하나에 노드 하나, 후보마다 갈래가 노드에서 노드로 빈틈없이 이어짐, 닿지 않는
 /// 노드 뒤로 지나는 막대 없음, 캡슐·막대 겹침 없음, 줄일 수 있는 교차 없음.
 void _expectDrawn(RouteTree tree, {String? reason}) {
   final all = [for (final band in tree.bands) ...band];
@@ -331,7 +331,7 @@ void main() {
     });
   });
 
-  group('조합 경로 검증 (v1.1.0-route-tree.md §5.2)', () {
+  group('조합 경로 검증 (DESIGN §6.1)', () {
     // a→m 두 길(p1 짧음, p2 김), m→z 두 길(q1 짧음, q2 김). m은 모두 선다
     Network diamond({Set<String> suspended = const {}}) => _net([
           _r('p1', 'lp1', ['a', 'm'], [10000]),
@@ -721,7 +721,7 @@ void main() {
     });
   });
 
-  group('구간 표시 legMarks (v1.1.0-service-display.md §2~§4, v1.1.0-candidate-display.md §6)', () {
+  group('구간 표시 legMarks (DESIGN §6.1)', () {
     // 新宿(s)→代々木(y) 山手, 代々木→神田(k) 中央, 神田→東京(t) 東北. 中央快速(c)·中央東線(e, 넓음)이 세 구간을 덮고,
     // 山手(ym)은 山手 구간만, 京浜東北(kt)은 東北 神田→東京 구간만 덮는다
     Network tokyo() => _net([
@@ -754,7 +754,7 @@ void main() {
       expect([for (final m in shown) (m.code, m.color)], everyElement(('JC', 0xF15A22)));
       expect([for (final m in shown) m.pickable], everyElement(isFalse));
       expect([for (final m in shown) m.lineId], ['ly', 'lc', 'lt'], reason: '기록 노선은 그대로');
-      // 경계를 「내려서 환승」으로 켜도 이름은 그대로다(v1.1.0-candidate-display.md §9-2)
+      // 경계를 「내려서 환승」으로 켜도 이름은 그대로다(DESIGN §6.1)
       final down = legMarks(network, journey, calls, alighted: [true, true], marks: marks);
       expect([for (final m in down) m.serviceId], ['c', 'c', 'c']);
       // 순위에 쓰는 환승 수는 앉은 채 지나는 이음을 세지 않는다. 「내려서 환승함」의 처음 값은 켜짐이라 화면의 수와 다르다

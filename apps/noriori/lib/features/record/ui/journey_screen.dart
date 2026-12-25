@@ -37,12 +37,12 @@ typedef _Station = ({String node, String name});
 
 /// 여러 노선 한 번에 기록. 환승이 많은 여행을 노선마다 따로 넣지 않게 한다.
 ///
-/// 1.1.0 후보 표시 (docs/research/v1.1.0-candidate-display.md·v1.1.0-display-impl.md):
+/// 1.1.0 후보 표시 (DESIGN §6.1):
 /// - 입력 아래 「경로」 줄(첫 노선 이름 · km, `i/n ›`)과, 갈림이 있으면 경로 그림 입구(미니 띠). 후보가 하나면 화살표·입구·시트가 없다.
 /// - 상세는 역마다 한 줄 세로 노선도이고, 「기록하기」는 화면 아래에 붙박는다.
 /// - 경로 그림에서 지금 경로의 갈래를 다시 누르면 선택 해제(「경로 미선택」), 후보 밖 조합은 검증하는 동안 저장을 막는다.
 ///
-/// [edit]를 주면 이어 탄 기록 전체 수정이다 (docs/research/v1.1.0-journey-list-design.md §4). 저장된 경로를 기준으로 열고(엔진 검증을
+/// [edit]를 주면 이어 탄 기록 전체 수정이다 (DESIGN §6.1). 저장된 경로를 기준으로 열고(엔진 검증을
 /// 거치지 않음), 출발·도착·경유를 바꾸거나 다른 후보를 고르면 그 경로로 다시 짠다. 날짜는 칸을 고쳤을 때만 모든 하위에 쓴다.
 class JourneyScreen extends ConsumerStatefulWidget {
   const JourneyScreen({
@@ -75,7 +75,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
 
   // ── 전체 수정 (§4) ──
 
-  /// 날짜 칸을 고쳤다. 고쳤을 때만 모든 하위에 날짜를 쓴다(v1.1.0-journey-list-design.md §4.5).
+  /// 날짜 칸을 고쳤다. 고쳤을 때만 모든 하위에 날짜를 쓴다(DESIGN §6.1).
   bool _dateTouched = false;
 
   /// 사용자가 무엇이든 바꿨다. 닫을 때 묻는다.
@@ -126,7 +126,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 마지막으로 본 후보 선택. 바뀌었을 때만 [_before]를 비운다.
   (String?, bool, bool)? _picked;
 
-  /// 경유역(넣은 차례)과 경유마다의 「여기서 환승」 (v1.1.0 경로 후보 설계 §2)
+  /// 경유역(넣은 차례)과 경유마다의 「여기서 환승」 (DESIGN §6.1)
   late final _via = <_Station>[...widget.initialVia];
   late final _viaChange = [for (final _ in widget.initialVia) false];
 
@@ -134,10 +134,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   late String? _date = widget.edit == null ? ref.read(rideDefaultDateProvider) : widget.edit!.date;
 
   /// 사용자가 바꾼 경계 스위치. 열쇠는 (앞 구간 끝, 뒤 구간 처음, 앞 계통, 뒤 계통)이다. 질의가 바뀌어 경로가 다시 나오면
-  /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (v1.1.0 설계 §3.4, 경로 후보 설계 §3.4)
+  /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (DESIGN §6.1)
   final _alight = <_BoundaryKey, bool>{};
 
-  /// 계통 고르기가 이웃을 묶으며 바꾼 경계(사용자가 직접 바꾼 값으로 세지 않음, v1.1.0-candidate-display.md §6.3). 사용자 값이 앞선다.
+  /// 계통 고르기가 이웃을 묶으며 바꾼 경계(사용자가 직접 바꾼 값으로 세지 않음, DESIGN §6.1). 사용자 값이 앞선다.
   final _bound = <_BoundaryKey, bool>{};
 
   /// 「왕복」. 돌아오는 길도 함께 저장한다. 화면을 열 때마다 꺼져 있고 기억하지 않는다 (DESIGN §6.1).
@@ -503,7 +503,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       ..invalidate(journeyDisplayProvider(query));
   }
 
-  /// 경로 그림의 갈래를 눌렀다 (v1.1.0-candidate-display.md §3·§5).
+  /// 경로 그림의 갈래를 눌렀다 (DESIGN §6.1).
   Future<void> _tapBranch(JourneyQuery query, JourneyDisplay display, int branch) async {
     if (_route.pending) return;
     final t = context.t.journey;
@@ -572,7 +572,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     ];
   }
 
-  /// 겹치는 구간의 운행 계통 고르기 (v1.1.0-candidate-display.md §6).
+  /// 겹치는 구간의 운행 계통 고르기 (DESIGN §6.1).
   Future<void> _openService(
     Journey journey,
     int leg,
@@ -702,7 +702,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         : (listed
             ? (current == null ? null : (current == 0 && first != null ? first : read.choices[current].journey))
             : (cleared ? null : first));
-    // 기억한 선택이 첫 후보가 아니면 목록이 올 때까지 저장하지 않는다(고른 적 없는 길이 저장되지 않게, 설계 §3.1)
+    // 기억한 선택이 첫 후보가 아니면 목록이 올 때까지 저장하지 않는다(고른 적 없는 길이 저장되지 않게, DESIGN §6.1)
     final waiting = !editStored && !listed && _route.chosen != null && _route.chosen != first?.pathKey;
     final named = journey == null ? null : ref.watch(legLabelsProvider(journey));
     final labels = named?.value;
@@ -1028,7 +1028,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                       ],
                     ),
                   ),
-                  // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
+                  // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, DESIGN §6.1)
                   JourneyStationRow(
                     name: StopTitle(labels?.first.from ?? ''),
                     role: StationRole.board,
@@ -1275,7 +1275,7 @@ String _summaryText(Translations t, List<DisplaySegment>? segments, Journey jour
   return (name: [?lead, segments.first.name].join(' · '), value: '$more · $km');
 }
 
-/// 길이 없을 때의 안내 (v1.1.0 그날 설계 §2.5). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
+/// 길이 없을 때의 안내 (DESIGN §6.1). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
 /// 그 역, 그 밖은 「이어지는 경로 없음」이다.
 String _missText(Translations t, JourneyMiss miss, String Function(List<String>) lineNames) {
   if (miss.via) return t.journey.viaNone;

@@ -15,13 +15,13 @@ import '../controller/journey_display.dart';
 import 'line_mark.dart';
 import 'walk_text.dart';
 
-// 고른 경로의 상세: 역마다 한 줄 세로 노선도 (docs/research/v1.1.0-route-display-design.md §4, candidate-list §3.6,
-// candidate-display §6). 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
+// 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
+// 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
 // - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
 // - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
 // - 겹치는 구간(고를 계통이 있음)만 구간 줄 전체가 누름 자리다(「운행 계통 고르기 · 계통 n ›」).
 // - 경계 스위치 이름표는 「내려서 환승함」 고정, 아래 작은 줄만 상태를 보인다: 켜짐이면 「직통 가능」(근거 있을 때), 꺼짐이면
-//   「같은 열차로 직통」 (v1.1.0-candidate-display.md §9-3: 이름표를 상태마다 바꾸면 꺼진 「내리지 않음」이 이중 부정으로 읽힘).
+//   「같은 열차로 직통」 (이름표를 상태마다 바꾸면 꺼진 「내리지 않음」이 이중 부정으로 읽힘).
 
 /// 줄기 칸 폭.
 const stemWidth = 56.0;
@@ -82,7 +82,7 @@ class _StemPainter extends CustomPainter {
 }
 
 /// 「다른 경로 n」 작은 칩: 이 자리에서 갈라지는 다른 후보가 있다. 누르면 시트에서 그 후보들을 강조한다
-/// (v1.1.0-candidate-display.md §9-4: 「갈림: 2·4·5번」 번호 나열은 뜻이 안 읽힘).
+/// (「갈림: 2·4·5번」 번호 나열은 뜻이 안 읽힘).
 class OtherRoutesChip extends StatelessWidget {
   const OtherRoutesChip({super.key, required this.count, required this.onTap});
 
@@ -211,7 +211,7 @@ class JourneyStationRow extends StatelessWidget {
           break;
         }
         final via = call.kind == BoundaryKind.via;
-        // 이관 이음매의 작은 글: 스위치 경계는 「{날짜} 이관 · 이후 직통」, 고정 경계는 「{날짜} 이관」 (v1.1.0 설계 §3)
+        // 이관 이음매의 작은 글: 스위치 경계는 「{날짜} 이관 · 이후 직통」, 고정 경계는 「{날짜} 이관」 (DESIGN §6.1)
         final seam = call.seam;
         final seamDate = seam?.raw == null ? null : dateText(context.t, seam!.raw!);
         if (via) {
@@ -459,7 +459,7 @@ class JourneyLegBand extends StatelessWidget {
 /// 운행 계통 고르기 시트의 한 줄.
 typedef ServiceRow = ({String id, String name, String? code, String? shape, LineEmblem? emblem, int? color, String span, int passes, String? also});
 
-/// 겹치는 구간의 운행 계통 고르기 (v1.1.0-candidate-display.md §6.2). 맨 위 「정하지 않음 · 법적 노선」(고정, 고르면 기록 노선 그대로), 아래는 이 구간을 달리는
+/// 겹치는 구간의 운행 계통 고르기 (DESIGN §6.1). 맨 위 「정하지 않음 · 법적 노선」(고정, 고르면 기록 노선 그대로), 아래는 이 구간을 달리는
 /// 계통: 기호·이름, 계통 전체 범위, 이 구간 통과 역 수, 이웃 구간까지 이어지는지. 계통이 많으면 시트가 화면 70%까지 늘고 제목 아래만 스크롤한다.
 /// 고르면 그 계통 ID, 「정하지 않음」이면 빈 글을 돌려준다.
 class ServicePickSheet extends StatelessWidget {

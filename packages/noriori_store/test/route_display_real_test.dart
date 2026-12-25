@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 실제 판으로 본 1.1.0 후보 표시 고정 사례: 新幹線 승격, 조합 경로 검증, 경로 그림, 구간 표시(v1.1.0-candidate-display.md·v1.1.0-service-display.md).
+/// 실제 판으로 본 1.1.0 후보 표시 고정 사례: 新幹線 승격, 조합 경로 검증, 경로 그림, 구간 표시(DESIGN §6.1).
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');

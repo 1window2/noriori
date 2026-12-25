@@ -34,7 +34,7 @@ Future<bool> confirmMerge(BuildContext context, MergeOffer offer) async =>
     ) ??
     false;
 
-/// 미리보기 → 확인 → 병합(되돌리기) → 결과 한 줄 (docs/research/audit9-2-app-retention-design.md §3.1, §3.2).
+/// 미리보기 → 확인 → 병합(되돌리기) → 결과 한 줄 (ARCHITECTURE §3.7).
 ///
 /// 살아 있는 기록이 바뀌거나 지워질 때와 되돌리기는 먼저 묻는다. 새로 들어오거나 되살아나는 것뿐이면
 /// 묻지 않고 합친다. 결과에는 건수를 적고, 되돌릴 스냅샷이 있으면 「되돌리기」를 단다.
@@ -272,7 +272,7 @@ class _PreviewTile extends StatelessWidget {
   }
 }
 
-/// 격리 사본에서 읽을 수 있는 기록을 꺼내 병합한다 (docs/research/audit9-2-app-retention-design.md §3.3).
+/// 격리 사본에서 읽을 수 있는 기록을 꺼내 병합한다 (ARCHITECTURE §3.7).
 /// 결과에 살린 기록 수와 끝까지 읽지 못한 표를 적는다. 원본 파일은 건드리지 않는다.
 Future<bool> salvageWithPreview(BuildContext context, List<QuarantineCopy> copies, {VoidCallback? onReverted}) async {
   final messenger = ScaffoldMessenger.of(context);

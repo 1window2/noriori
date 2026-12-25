@@ -43,7 +43,7 @@ Network _network() => Network(
 void main() {
   DateSpan day(String raw) => DateSpan.parse(raw);
 
-  group('그날 소속·막 탄 자리 (그날 설계 §2.1·§2.6)', () {
+  group('그날 소속·막 탄 자리 (DESIGN §6.1)', () {
     test('같은 사슬이라도 그날 그 칸을 가진 노선의 계통만 지난다(노선 차례가 앞선 옛 노선이 아님)', () {
       final network = _ownership();
       expect([for (final leg in findJourney(network, 'a', 'b', date: day('2010-05-05'), today: '2026-12-04')!.legs) leg.routeId], ['r_new']);
@@ -186,7 +186,7 @@ void main() {
   });
 }
 
-/// 그날 소속·막 탄 자리 시험용 망 (v1.1.0 그날 설계 §2.1·§2.6).
+/// 그날 소속·막 탄 자리 시험용 망 (DESIGN §6.1).
 /// ab: 2000년 전에는 old, 그 뒤는 new가 가진 칸(같은 사슬). 두 계통 모두 a·b에 선다. 노선 차례는 old가 먼저다.
 /// st: 계통 rs(s–t). 계통 rp(p–s–q)는 s에 서지 않고 지난다.
 Network _ownership() {

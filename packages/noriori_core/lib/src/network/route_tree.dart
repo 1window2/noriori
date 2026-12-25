@@ -5,7 +5,7 @@ import 'journey_finder.dart';
 import 'network.dart';
 import 'route_figure_layout.dart';
 
-// 「경로 그림」: 후보 목록을 돕는 보조 그림의 모델 (v1.1.0-candidate-display.md·v1.1.0-route-tree.md). 화면은 이 모델만 그린다.
+// 「경로 그림」: 후보 목록을 돕는 보조 그림의 모델 (DESIGN §6.1). 화면은 이 모델만 그린다.
 //
 // - 갈래 = 같은 후보 묶음이 함께 지나는 칸의 사슬. 노드에서 노드까지다.
 // - 접점 = 후보들이 같은 칸을 같은 노선으로 함께 타기 시작하거나 그만두는 역. 역을 스치기만 하면(新幹線 통과 등) 접점이 아니다.
@@ -16,11 +16,11 @@ import 'route_figure_layout.dart';
 // - 양 끝 노드·층이 같고 모두 [bundleMeters] 이하인 갈래는 한 레인에 묶는다(도심 병주).
 // - 고르기는 늘 완성된 후보 하나(또는 선택 없음)다. 갈래를 누르면 그 갈래를 품고 지금 경로와 가장 많이 겹치는 경로로 간다.
 
-/// 짧은 병주 묶음 문턱(m). 양 끝 노드·층이 같은 갈래가 모두 이 이하면 한 레인에 묶는다 (v1.1.0-route-tree.md §3).
+/// 짧은 병주 묶음 문턱(m). 양 끝 노드·층이 같은 갈래가 모두 이 이하면 한 레인에 묶는다 (DESIGN §6.1).
 /// 근거가 얇은 값이라 바뀔 수 있다.
 const bundleMeters = 8000;
 
-/// 갈래 그래프에서 세는 출발→도착 경로 수 상한. 실측 최대 십여 개다 (v1.1.0-route-tree.md §2.2).
+/// 갈래 그래프에서 세는 출발→도착 경로 수 상한. 실측 최대 십여 개다 (DESIGN §6.1).
 const routeComboLimit = 2000;
 
 /// 노드 캡슐이 닿는 막대 바깥으로 늘 덮는 폭(레인 단위). 닿지 않는 갈래의 막대는 이 밖으로 지난다([RouteTree.intrusions]).
@@ -214,7 +214,7 @@ sealed class RouteTap {
   const RouteTap();
 }
 
-/// 지금 경로의 갈래를 다시 눌렀다: 선택 해제(모든 갈래 원래 밝기, 저장 막힘, v1.1.0-candidate-display.md §3).
+/// 지금 경로의 갈래를 다시 눌렀다: 선택 해제(모든 갈래 원래 밝기, 저장 막힘, DESIGN §6.1).
 final class RouteTapClear extends RouteTap {
   const RouteTapClear();
 }
@@ -372,7 +372,7 @@ final class RouteTree {
       ];
 
   /// [before]에서 [after]로 옮길 때 누른 갈래 [tapped] 말고 함께 바뀐 구간(경로 차례로 이어진 갈래는 한 구간, 양 끝 노드).
-  /// 조합 실패로 다른 후보로 옮길 때 알림 문구에 쓴다 (v1.1.0-candidate-display.md §4). [before]가 없으면 비어 있다.
+  /// 조합 실패로 다른 후보로 옮길 때 알림 문구에 쓴다 (DESIGN §6.1). [before]가 없으면 비어 있다.
   List<({String from, String to})> changedRanges(int? before, int after, {int? tapped, List<int>? path}) {
     final held = path ?? (before == null ? null : paths[before]);
     if (held == null) return const [];

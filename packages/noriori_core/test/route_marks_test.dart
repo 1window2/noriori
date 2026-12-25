@@ -1,13 +1,13 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-/// 경로 표시의 노선 기호 고르기 (docs/research/v1.1.0-route-display-design.md §6.4, 공통 설계 §3.3).
+/// 경로 표시의 노선 기호 고르기 (DESIGN §2.9·§6.1).
 void main() {
   NetPeriod span(String fromLo, String toHi, {String? fromHi, String? toLo}) =>
       NetPeriod.fromRow(fromLo: fromLo, fromHi: fromHi ?? fromLo, toLo: toLo ?? toHi, toHi: toHi);
 
   group('그날의 행', () {
-    // 2018년에 기호를 들인 노선: 앞 기간은 기호 없음, 뒤 기간은 기호 (기간 칸은 고침용, 설계 §7.1)
+    // 2018년에 기호를 들인 노선: 앞 기간은 기호 없음, 뒤 기간은 기호 (기간 칸은 고침용, DESIGN §2.9)
     final before = RouteMark(owner: 'l_x', period: span(NetPeriod.minDate, '2018-03-17'));
     final after = RouteMark(owner: 'l_x', period: span('2018-03-17', DateSpan.maxDate), code: 'A');
     final marks = RouteMarks(lines: [before, after]);

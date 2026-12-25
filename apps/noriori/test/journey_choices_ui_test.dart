@@ -14,7 +14,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 한 번에 기록의 경로 후보 줄·시트·경유 줄·V 경계 줄 (v1.1.0 경로 후보 설계 §3).
+// 한 번에 기록의 경로 후보 줄·시트·경유 줄·V 경계 줄 (DESIGN §6.1).
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 

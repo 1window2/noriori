@@ -171,7 +171,7 @@ class DataSettingsScreen extends ConsumerWidget {
   }
 }
 
-/// 닫은 격리 사본 (docs/research/audit9-2-app-retention-design.md §3.3). 복원 전용 화면을 닫은 뒤에도
+/// 닫은 격리 사본 (ARCHITECTURE §3.7). 복원 전용 화면을 닫은 뒤에도
 /// [keepDays]일 동안 여기서 기록을 살리거나 내보낼 수 있다. 없으면 아무것도 그리지 않는다.
 class ClosedCopiesSection extends ConsumerStatefulWidget {
   const ClosedCopiesSection({super.key});

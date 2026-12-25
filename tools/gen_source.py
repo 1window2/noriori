@@ -104,7 +104,7 @@ def prx_op(p):
     return IDM['operator'].get(PRX[p.name],PRX[p.name]) if p.name in PRX else 'o_tokyu_railways'
 # 공개 ID 표(data/ids/id_map.json, 추적 파일). 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)다: 노드는 묶음 대표 열쇠(station_database 번호·
 # 원천 표 사업자+이름), 노선은 「계열|노선 이름」, 계통은 「노선 열쇠|main 또는 첫 부품 번호」, 사업자는 회사 코드. 읽기는 내부 키에 들지 않아
-# 읽기를 고쳐도 공개 ID가 바뀌지 않는다 (10회차 결정 3-1, audit10-schema-design §6)
+# 읽기를 고쳐도 공개 ID가 바뀌지 않는다 (10회차 결정 3-1, DESIGN §2.10)
 IDS_PATH=os.path.join(ROOT,'data','ids','id_map.json')
 # 동결 전 공개 ID 개명(data/source/redirects/id_rename.json)은 이 표에 이미 들어 있다. 개명·합침 행은 감사(옛 ID 옮겨 보기)와 열람 전용 ID 재사용 막기에만 쓴다
 IDM=json.load(open(IDS_PATH,encoding='utf-8'))

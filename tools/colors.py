@@ -9,7 +9,7 @@ STRAY=('color','color_src','color_unused','own_color','hex')
 def stray(x):
     """기호 행에 다시 생긴 색 칸"""
     return [k for k in STRAY if k in x]
-# 꼴 어휘(설계 §5.4). 새 꼴(육각형 등)은 앱 그리기 코드가 먼저다(설계 §15-2). 여기에 없는 값은 받지 않는다
+# 꼴 어휘(DESIGN §6.1 「노선 기호의 꼴」). 새 꼴(육각형 등)은 앱 그리기 코드가 먼저다. 여기에 없는 값은 받지 않는다
 # fill은 기호 바탕(ring이면 테두리)의 색이 노선 색과 다를 때 그 색이다(南海 NK는 노선마다 색이 달라도 기호는 모두 짙은 회색). 적지 않으면 노선 색
 SHAPE_KEYS=('frame','style','ring','ink','band','fill','aspect')
 SHAPE_ENUM={'frame':('circle','square','rounded','none'),'style':('ring','fill','band')}

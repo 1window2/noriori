@@ -9,11 +9,11 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import 'emblem_art.dart';
 
-// 경로 표시의 노선 기호 배지·색 칩 (docs/research/v1.1.0-route-display-design.md §5.4·§6.6, DESIGN §7.1 둘째 예외).
-// 기호는 운영사 파일 → 원본의 윤곽을 옮긴 벡터 → 공통 글자 배지 차례이고, 어느 것인지는 팩의 값([LineEmblem])이 정한다 (v1.1.0-line-emblems.md).
+// 경로 표시의 노선 기호 배지·색 칩 (DESIGN §2.9·§6.1, §7.1 둘째 예외).
+// 기호는 운영사 파일 → 원본의 윤곽을 옮긴 벡터 → 공통 글자 배지 차례이고, 어느 것인지는 팩의 값([LineEmblem])이 정한다 (docs/research/v1.1.0-line-emblems.md).
 // 노선 색은 경로 표시(후보 띠·타일·경로 그림·상세 구간 칩·배지·찾기 줄 배지)에만 쓴다.
 
-/// 경로 중립 두 톤(라이트·다크). 색이 없는 구간을 번갈아 칠한다. 둘 다 카드와 3:1을 넘는다 (설계 §6.6).
+/// 경로 중립 두 톤(라이트·다크). 색이 없는 구간을 번갈아 칠한다. 둘 다 카드와 3:1을 넘는다.
 const routeNeutralLight = [Color(0xFF4F5A66), Color(0xFF5F7F7A)];
 const routeNeutralDark = [Color(0xFFC3C9D1), Color(0xFF86A1A8)];
 
@@ -36,7 +36,7 @@ double contrastOf(Color a, Color b) {
   return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }
 
-/// 칩·배지 테두리: 카드와 3:1 미만이면 그 색을 글자 쪽으로 3:1이 될 때까지 섞은 색, 아니면 null (설계 §4 D5-2).
+/// 칩·배지 테두리: 카드와 3:1 미만이면 그 색을 글자 쪽으로 3:1이 될 때까지 섞은 색, 아니면 null.
 Color? edgeFor(Color fill, AppTokens tokens) {
   if (contrastOf(fill, tokens.paper) >= 3) return null;
   for (var t = 0.2; t <= 1.0; t += 0.1) {
@@ -89,7 +89,7 @@ double emblemRimOf(LineEmblem emblem, EmblemArt? art, Brightness brightness) {
 /// 배지 바탕 위 글자: 흑·백 가운데 대비가 큰 쪽(4.5 이상이 되는 쪽).
 Color inkOn(Color fill) => contrastOf(Colors.black, fill) >= contrastOf(Colors.white, fill) ? Colors.black : Colors.white;
 
-/// 배지 꼴(꼴 어휘 JSON, 설계 §5.4). 모르는 값이면 null(공통 배지)이다. 새 꼴(육각형 등)은 앱 코드가 필요하다(§15-2).
+/// 배지 꼴(꼴 어휘 JSON, DESIGN §6.1 「노선 기호의 꼴」). 모르는 값이면 null(공통 배지)이다. 새 꼴(육각형 등)은 앱 코드가 필요하다.
 final class BadgeShape {
   const BadgeShape({this.frame = 'rounded', this.style = 'fill', this.ring = 0.14, this.ink, this.band, this.fill, this.aspect = 1.0});
 
