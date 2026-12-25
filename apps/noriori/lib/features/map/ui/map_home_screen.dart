@@ -636,6 +636,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 지금 지도를 만든 화면 밀도
   double? _mapRatio;
 
+  /// 스타일이 올라와 그림이 나온 지도의 화면 밀도. 지금 밀도와 다르면(처음, 새로 만든 지도) 덮개를 씌운다
+  double? _drawnRatio;
+
   /// 밀도가 달라졌으면 앞 지도에 매인 것을 놓는다. 새 지도의 스타일이 올라오면 처음처럼 모두 다시 보낸다
   double _ratioOf(BuildContext context) {
     final ratio = MediaQuery.devicePixelRatioOf(context);
@@ -1038,6 +1041,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     }
     final score = ref.watch(scoreTableProvider(const BasisCurrent())).value?.total;
     final sheet = widget.sheet;
+    final ground = mapGroundColor(tokens, ref.watch(mapStyleChoiceProvider), hasBase: ref.watch(baseTilesProvider) != null);
     return LayoutBuilder(builder: (context, constraints) {
       final size = constraints.biggest;
       final limits = _limitsFor(size);
@@ -1079,6 +1083,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             // 여백을 바꾸면 범례 단추의 자리([MapInfoMark])도 다시 잰다
             attributionButtonMargins: math.Point(10, widget.sheetHeight + 10),
             attributionButtonColor: tokens.textMuted,
+            // Android의 지도 면은 첫 그림 전에 검다. 엔진이 그동안 보일 색(기본값은 투명)도 덮개와 같게 준다
+            foregroundLoadColor: ground,
             trackCameraPosition: true,
             onMapCreated: (map) => _map = map,
             onMapClick: (point, _) => unawaited(_send(() => _tapped(point))),
@@ -1096,6 +1102,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               // 스타일을 읽는 사이에 지도가 닫혔으면 할 일이 없다
               final map = _map;
               if (map == null || !mounted) return;
+              if (_drawnRatio != ratio) {
+                unawaited(WidgetsBinding.instance.endOfFrame.then((_) {
+                  if (mounted) setState(() => _drawnRatio = ratio);
+                }));
+              }
               // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
               _sent.clear();
               _soloLabelsKey = null;
@@ -1122,6 +1133,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             },
           ),
         ),
+        MapStartCover(color: ground, covered: _drawnRatio != ratio),
         const MapTopScrim(),
         _overlay(constraints, score: score, showClosed: showClosed),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다

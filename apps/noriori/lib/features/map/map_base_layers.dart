@@ -67,6 +67,14 @@ bool mapLayerShown(String id, MapStyleChoice style) => switch (style) {
       MapStyleChoice.terrain => standardMapLayers.contains(id) || terrainMapLayers.contains(id),
     };
 
+/// 지도의 맨 밑바탕(바다) 색. 스타일의 바탕 층과, 지도가 첫 그림을 그리기 전의 덮개([MapStartCover])가 같은 색을 쓴다.
+/// 내장 배경([hasBase])이 없으면 바다와 땅을 가르지 않으므로 땅색이다
+Color mapGroundColor(AppTokens tokens, MapStyleChoice style, {required bool hasBase}) => !hasBase
+    ? tokens.land
+    : mapLayerShown(terrainGroundLayer, style)
+        ? tokens.mapTerrainWater
+        : tokens.water;
+
 /// 산 음영의 세기. 넓게 볼 때(히트맵 z9.5 미만)는 약하게 두어 히트맵과 도도부현 경계가 먼저 보이고, 중간 배율에서 가장 또렷하다가
 /// 도심 배율(z12~15)에서 사라져 건물·도로·선로를 어지럽히지 않는다. 매립지의 고도 잡음도 이 배율에서 드러난다
 const _reliefStrength = ['interpolate', ['linear'], ['zoom'], 4, 0.32, 7, 0.45, 9.5, 0.55, 11, 0.5, 12.5, 0.24, 14, 0.06, 15, 0];

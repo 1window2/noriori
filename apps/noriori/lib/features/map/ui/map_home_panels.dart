@@ -148,6 +148,26 @@ class MapStyleButton extends StatelessWidget {
   }
 }
 
+/// 지도가 첫 그림을 그리기 전의 덮개. Android의 지도 면은 스타일을 다 읽기 전에 검게 비치므로 지도 바탕색으로 덮었다가 걷는다.
+/// 씌울 때는 바로, 걷을 때는 서서히다. 손길은 막지 않는다
+class MapStartCover extends StatelessWidget {
+  const MapStartCover({super.key, required this.color, required this.covered});
+
+  final Color color;
+  final bool covered;
+
+  static const fade = Duration(milliseconds: 200);
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: covered ? 1 : 0,
+          duration: covered ? Duration.zero : fade,
+          child: ColoredBox(color: color),
+        ),
+      );
+}
+
 /// 지도 위쪽 상태 표시줄 자리를 땅색으로 흐리게 덮는 띠. 시계·배터리 글자가 지도 선·이름 위에서도 읽힌다.
 /// 땅색 토큰을 따르므로 라이트·다크 모두 맞고, 손길은 지도로 그대로 지나간다 (14회차)
 class MapTopScrim extends StatelessWidget {

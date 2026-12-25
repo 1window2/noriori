@@ -13,6 +13,7 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/pills.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
 import 'package:noriori/features/data/ui/backup_notice_bar.dart';
+import 'package:noriori/features/map/map_base_layers.dart' show hexColor;
 import 'package:noriori/features/map/map_style.dart';
 import 'package:noriori/features/map/ui/map_home_panels.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
@@ -354,9 +355,11 @@ void main() {
       expect(fakeMaps, hasLength(2));
       expect(fakeMaps.first.gone, isTrue);
       expect(fakeMaps.last.created['initialCameraPosition'], seen.toMap());
+      expect(tester.widget<MapStartCover>(find.byType(MapStartCover)).covered, isTrue, reason: '새 지도도 첫 그림까지 덮는다');
       fakeMaps.last.styleLoaded();
       await _untilPainted(tester, fakeMaps.last);
       expect(fakeMaps.last.moves, isEmpty, reason: '보던 자리를 전국 보기로 되돌리지 않는다');
+      expect(tester.widget<MapStartCover>(find.byType(MapStartCover)).covered, isFalse);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
@@ -397,6 +400,39 @@ void main() {
         }
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 1));
+      });
+    }
+
+    // Android의 지도 면은 첫 그림 전에 검다(2026-12-25 콜드 스타트 화면)
+    for (final (choice, brightness) in [for (final c in MapStyleChoice.values) for (final b in Brightness.values) (c, b)]) {
+      testWidgets('${choice.name} ${brightness.name}: 스타일이 올라올 때까지 지도 바탕색으로 덮고, 올라온 뒤 서서히 걷는다', (tester) async {
+        useFakeMap();
+        await _pump(tester, _container(style: choice), size: const Size(390, 844), brightness: brightness);
+        double shown() => tester.widget<FadeTransition>(find.descendant(of: find.byType(MapStartCover), matching: find.byType(FadeTransition))).opacity.value;
+        final created = fakeMaps.single.created;
+        // 덮개와 엔진의 첫 색은 그 스타일의 맨 밑 바탕 층과 같은 색이고 비치지 않는다
+        final style = created['styleString'] as String;
+        final terrain = layer(style, terrainGroundLayer);
+        final ground = (terrain['layout'] as Map)['visibility'] == 'visible' ? terrain : layer(style, 'land');
+        final cover = tester.widget<ColoredBox>(find.descendant(of: find.byType(MapStartCover), matching: find.byType(ColoredBox))).color;
+        expect(hexColor(cover), (ground['paint'] as Map)['background-color']);
+        expect(cover.a, 1);
+        expect((created['options'] as Map)['foregroundLoadColor'], cover.toARGB32());
+        expect(tester.getRect(find.byType(MapStartCover)), tester.getRect(find.byKey(const ValueKey('fake-map'))));
+        await tester.pump(const Duration(seconds: 3));
+        expect(shown(), 1, reason: '스타일이 늦어도 검은 면이 비치지 않는다');
+        fakeMaps.single.styleLoaded();
+        // 한 프레임을 그린 뒤 걷기 시작하고, 그다음 프레임이 움직임의 처음이다
+        for (var i = 0; i < 3; i++) {
+          await tester.pump();
+        }
+        await tester.pump(MapStartCover.fade ~/ 2);
+        expect(shown(), inExclusiveRange(0, 1));
+        await tester.pump(MapStartCover.fade);
+        expect(shown(), 0);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
       });
     }
 

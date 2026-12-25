@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 
 import 'package:noriori_core/noriori_core.dart' show StationMark, StationPaints;
 
+import '../../app/settings_providers.dart' show MapStyleChoice;
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
 import 'map_base_layers.dart';
@@ -15,6 +16,7 @@ export 'map_base_layers.dart'
         cityNameMinZoom,
         countryNameMaxZoom,
         isDarkMapTokens,
+        mapGroundColor,
         mapLayerShown,
         minorCityNameMinZoom,
         oceanMinZoom,
@@ -897,7 +899,7 @@ String railStyle({
         {
           'id': 'land',
           'type': 'background',
-          'paint': {'background-color': hexColor(baseTiles == null ? tokens.land : tokens.water)},
+          'paint': {'background-color': hexColor(mapGroundColor(tokens, MapStyleChoice.plain, hasBase: baseTiles != null))},
         },
         // 내장 배경이 먼저 깔리고 온라인 배경은 그 위에 호수와 강을 더한다 (DESIGN §13)
         if (baseTiles != null) ...[
