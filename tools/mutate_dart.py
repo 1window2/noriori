@@ -266,6 +266,7 @@ M=[
  ('조합도 이어진 선로로만 넘어감',CORE+'network/journey_choices.dart',"    if (apart || !ok(turn.before","    if (!ok(turn.before"),
  ('분기 연결은 新幹線의 이음이 아님',CORE+'network/shinkansen_joins.dart',"    if (link.fork) continue;\n",""),
  ('분기 연결도 선로 연결로 읽음',STORE+'pack/network_reader.dart',"l.kind IN ('continue', 'branch')","l.kind IN ('continue')"),
+ ('지도 스타일도 백업에 넣음',STORE+'records/record_store.dart',"  'map_style',\n",""),
  ('걷는 환승에는 걷는 시간이 붙음',CORE+'network/journey_finder.dart',"int _walkMeters(int minutes) => minutes * railKmh * 1000 ~/ 60;","int _walkMeters(int minutes) => 0;"),
  ('오래된 백업은 처음 바뀐 때부터 잼',CORE+'backup/backup_notice.dart',"now - unsavedSince > staleBackupMillis","now - lastChangeAt > staleBackupMillis"),
  ('마지막 백업 뒤의 변경만 봄',STORE+'records/record_queries.dart',"d.Variable.withInt(at ?? -1)","d.Variable.withInt(-1)"),

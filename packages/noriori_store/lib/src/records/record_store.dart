@@ -15,9 +15,21 @@ const badgeSetting = 'badges.earned';
 /// 그날까지 탈 날이 온 예정 기록은 다시 묻지 않는다. 기록을 고치지 않고 이 값 하나만 쓴다.
 const plannedAckSetting = 'planned.ack_through';
 
-/// 백업에 넣는 설정. `device_id`와 폴더 주소처럼 기기에 묶인 값은 옮기지 않는다.
+/// 백업에 넣는 설정: 사용자가 고른 값 모두다. `device_id`와 폴더 주소처럼 기기에 묶인 값과 최근 검색·본 소식은 옮기지 않는다.
 /// 얻은 배지도 넣는다: 한 번 얻은 배지는 기기를 바꾸거나 복원해도 잃지 않는다(9회차 점검 A17).
-const backedUpSettings = ['theme', 'language', 'carryover', 'show_closed', 'show_archive', 'show_branches', badgeSetting, plannedAckSetting];
+///
+/// 값은 여기서 검사하지 않는다. 더 새로운 앱의 값(모르는 지도 스타일)도 그대로 들고 있다가, 읽는 쪽이 모르면 기본값으로 본다.
+const backedUpSettings = [
+  'theme',
+  'language',
+  'map_style',
+  'carryover',
+  'show_closed',
+  'show_archive',
+  'show_branches',
+  badgeSetting,
+  plannedAckSetting,
+];
 
 /// 사용자 기록을 쓰는 유일한 곳. 동기화가 끼어들 자리도 여기다.
 ///
