@@ -52,7 +52,7 @@ last=one('select count(*) from edge_life where last_service is not null')
 reason=dict(m.execute('select close_reason,count(*) from edge_life where close_reason is not null group by 1'))
 out=f"""# noriori DB 현황
 
-`python3 -I tools/status.py`가 빌드 결과로 만든 문서입니다. 기준일 {rep['today']}. 설계는 [DESIGN.md](DESIGN.md), 감사와 조사 기록은 [research/](research/)에 있습니다.
+`python3 -I tools/status.py`가 빌드 결과로 만든 문서입니다. 기준일 {rep['today']}. 설계는 [DESIGN.md](DESIGN.md), 회차 색인과 주제별 결정은 [research/](research/)에 있습니다.
 
 ## 규모
 
@@ -111,7 +111,7 @@ out+=f"""
 | JR→타사 이관 | {f"{len(gen['transfers'])}건" if gen else SKIP} |
 | 오늘자 이웃 역 쌍, 노리츠부시 표 대조 | {f"{au['E12'].get('ok')}쌍 일치, 표에만 있는 {au['E13']['n']}쌍은 화물·연락선·기간 한정 별선" if au else SKIP} |
 
-감사 결과와 항목별 처리는 [research/](research/)의 회차별 문서에 있습니다. 규칙 검사는 `tools/audit_db.py`, 원자료 전수 대조는 `tools/audit_ext.py`입니다. 역 개업일과 폐지일은 역 문서의 `{{{{駅情報}}}}`를 우선으로 씁니다.
+남은 지적은 [research/audit9-open.csv](research/audit9-open.csv)에 있습니다. 규칙 검사는 `tools/audit_db.py`, 원자료 전수 대조는 `tools/audit_ext.py`입니다. 역 개업일과 폐지일은 역 문서의 `{{{{駅情報}}}}`를 우선으로 씁니다.
 
 ## 위치와 선형
 

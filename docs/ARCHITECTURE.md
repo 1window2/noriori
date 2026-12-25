@@ -247,8 +247,8 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | 행 하나의 실패 | 앱이 계산하지 못한 기록은 `ride_cache`에 `error`로 적고 나머지는 계속합니다 |
 | 공간 부족 | 저장 트랜잭션이 통째로 실패합니다. 화면에 알리고 입력 내용을 유지해 다시 저장할 수 있게 합니다. 조용히 빠지는 기록이 없습니다 |
 | 누름으로 하는 쓰기 | 저장·삭제·묶기·풀기·날짜 바꾸기·되살리기와 되돌리기는 모두 `guardWrite`(`GuardedWrite.guarded`, `showUndoSnack`)를 지나 실패를 「저장 실패 · 기록 변경 없음」으로 알립니다. `guarded_writes_test.dart`가 화면 코드를 훑어 지나지 않는 쓰기를 찾습니다 |
-| 삭제 | 삭제 표시(`deleted_at`)입니다. 삭제된 기록의 캐시 행은 지웁니다. 삭제 뒤 30일은 행을 온전히 두고(되살릴 수 있음), 그 뒤에는 내용을 비워 `id`·시각 3개·`device_id`만 남기며, 365일 뒤에는 행을 지웁니다. 비울 때 `updated_at`은 올리지 않습니다. 정리는 시작 뒤 세션에 한 번, 한 트랜잭션으로, 자동 백업을 쓰기 전에 돕니다 (`RecordStore.tidy`, 기간 값은 `core records/retention.dart`, 설계는 docs/research/audit9-tombstone-retention-design.md) |
-| 보관 180일 | 변경 내역(`change_report`), 병합 전 스냅샷, 닫은 격리 사본은 만든(닫은) 뒤 180일에 지웁니다. 세 기간은 한 값입니다(`keepDays`). 변경 내역은 위 정리가 같은 트랜잭션에서 지우고 삭제 표시를 두지 않습니다: 병합이 180일이 지난 변경 내역을 받지 않으므로(`incomingRowWins`) 옛 백업에서 되살아나지 않습니다. 스냅샷과 격리 사본은 시작 뒤 세션에 한 번 지웁니다 (§3.7, 설계는 docs/research/audit9-2-app-retention-design.md) |
+| 삭제 | 삭제 표시(`deleted_at`)입니다. 삭제된 기록의 캐시 행은 지웁니다. 삭제 뒤 30일은 행을 온전히 두고(되살릴 수 있음), 그 뒤에는 내용을 비워 `id`·시각 3개·`device_id`만 남기며, 365일 뒤에는 행을 지웁니다. 비울 때 `updated_at`은 올리지 않습니다. 정리는 시작 뒤 세션에 한 번, 한 트랜잭션으로, 자동 백업을 쓰기 전에 돕니다 (`RecordStore.tidy`, 기간 값은 `core records/retention.dart`) |
+| 보관 180일 | 변경 내역(`change_report`), 병합 전 스냅샷, 닫은 격리 사본은 만든(닫은) 뒤 180일에 지웁니다. 세 기간은 한 값입니다(`keepDays`). 변경 내역은 위 정리가 같은 트랜잭션에서 지우고 삭제 표시를 두지 않습니다: 병합이 180일이 지난 변경 내역을 받지 않으므로(`incomingRowWins`) 옛 백업에서 되살아나지 않습니다. 스냅샷과 격리 사본은 시작 뒤 세션에 한 번 지웁니다 (§3.7) |
 
 그 밖의 규칙:
 - **판 폴더는 불변입니다.** 파일을 덮어쓰지 않습니다.
@@ -301,12 +301,12 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `percentLabel`, `kmLabel`, `countLabel`, `dateLabel` | 값 → 화면 글자. 표기 규칙은 한 곳에만 | §8.0 |
 | `findJourney` | 출발, 도착, 날짜 → 여러 노선 경로 | §6 |
 | `planJourneyDefault`, `planJourneyChoices` (`journey_choices.dart`) | 출발, 도착, 날짜 → 기본 후보(일반화 시간 G가 가장 작은 길. 新幹線은 30분 이상 작아야 함, DESIGN §6.1 「1번 고르기」)·후보 목록 | §6 |
-| `verifyJourneyCombo` (`journey_choices.dart`) | 경로 그림에서 이은 칸 열 → 검증한 경로 또는 실패 사유(`ComboFailure`). 저장 해석으로 다시 펼친 칸이 같아야 통과 | §6, 구현 설계 `v1.1.0-display-impl.md` §1 |
+| `verifyJourneyCombo` (`journey_choices.dart`) | 경로 그림에서 이은 칸 열 → 검증한 경로 또는 실패 사유(`ComboFailure`). 저장 해석으로 다시 펼친 칸이 같아야 통과 | §6.1 |
 | `storedJourney` (`stored_journey.dart`) | 저장된 구간 열, 날짜 → 경로(`Journey`). 조합 검증 없이 되살리고, 저장 → 되살림의 칸 열(`pathKey`)이 같음 | §6.1 |
 | `planJourneyEdit` (`records/journey_edit.dart`) | 옛 하위와 새 조각(노선 열·칸·두 끝) → 차례를 지키는 최대 점수 짝, 지울 하위, 메모가 옮겨지는 조각 | §6.1 |
 | `journeyShape` (`records/journey_shape.dart`) | 묶음 차례의 두 끝 → 온전함·겹침·끊김·짝 어긋남과 그 자리 | §6.1 |
 | `rideServices`, `rideGroups` (`records/ride_services.dart`) | 저장된 기록, 노선 색·기호(`RouteMarks`·`LineHues`) → 기록마다 그 이름으로 찾을 운행 계통. 검색어가 있는 동안만 묶음마다 끊어 구함 | §6.1 |
-| `buildRouteTree` (`route_tree.dart`) | 후보 경로들 → 경로 그림(갈래·노드·레인·조합, 누름 → 해제·후보·조합, 대체 후보, 함께 바뀐 구간). 배치는 노드 침범 최소가 1순위 | §6, 구현 설계 §2 |
+| `buildRouteTree` (`route_tree.dart`) | 후보 경로들 → 경로 그림(갈래·노드·레인·조합, 누름 → 해제·후보·조합, 대체 후보, 함께 바뀐 구간). 배치는 노드 침범 최소가 1순위 | §6.1 |
 | `legMarks`, `serviceOptions`, `pickLegService` (`leg_marks.dart`) | 경로, 경계 판정, 고른 계통, 노선 색·기호(`RouteMarks`·`LineHues`) → 구간마다 보이는 이름(고른 계통 > 직통 줄 전체를 덮고 두 끝에 서는 넓지 않은 계통 하나 > 법적 노선)·색·기호, 고를 계통과 이웃 묶기 | §6 |
 | `yearlyStats`, `dailyActivity`, `closedRides`, `remainingSections` | 탄 기록 → 연도별, 활동, 폐선 컬렉션, 남은 구간 | §6 |
 | `networkNews` | 판 → 노선·역 신설과 폐지 소식 | §6 |
@@ -565,7 +565,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 불변식의 Dart판: `packages/noriori_store/test/invariants_real_test.dart`가 실제 팩과 앱의 코드(`RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`)로 도달성(저장 흐름, 그날 날짜), 그날 서는 역과 이름, 기간 km(팩의 `edge_km_period` 행과 대조), 계통을 넘는 펼치기와 이설 구간의 답을 봅니다. 빌드의 `tools/invariants.py`는 파이썬으로 다시 짠 길(appsim)이라 앱 코드의 회귀를 보지 못합니다.
 - appsim과 앱의 규칙 짝(10회차 사용자 결정 6): 앱에만 있던 규칙 셋을 `tools/appsim.py`에 옮겼습니다. ① 계통을 넘는 펼치기(`expand_routes`·`expand_cross` ↔ `RouteResolver.acrossRoutes`·`_expandCross`): 날짜 모름은 지금 있는 칸(끝나지 않은 수명 행)으로 먼저 찾고 없을 때만 모든 시대의 칸, 그날 길이 없을 때(`no-path-on-date`)만 날짜 모름으로 내림 ② 그날 이름(`App.name` ↔ `pickNameRow`): 기간 행은 시작의 가장 이른 날부터 `name_end_day`(↔ `nameEndDay`) 전날까지, 같은 단계는 먼저 시작한 행, 날짜 모름에서는 끝나지 않은 노선 고유 기간 행만 ③ 계절 운행(`off_season_on` ↔ `Network.offSeasonOn`): 비시즌 행이 만들어진 범위(기준 시점 해의 다음 해 말) 뒤는 보통 운행 달. 대조표(`tools/core_fixture.py`)는 거리를 그날 km(`edge_km_period`, 앱 `Network._meters`와 같은 고르기)로 적고, `core_parity_test.dart`가 기간 km를 켠 선로망으로 견줍니다.
 - 개업 사건의 사업자(10회차 결정 3-8a): 노선 단위 규칙(뒤에 오는 가장 이른 이관의 `from`)을 첫 어림으로 두고, 사건 재생 중 개업이 연 칸을 처음 넘기는 이관을 만나면 그 `from`으로 소급합니다(`tools/compile/c1_overrides.py` `_retro_open`, 빌드 경고 `open_operator_retro`). 구간만 넘긴 이관(大阪メトロ中央線·南港ポートタウン線 2005, 北総線 1988)을 위해 두던 손 행 9개를 지웠습니다(`docs/research/removed-override-rows.md` 10회차 W5).
-- 불통은 보정 쪽에서는 불통 기간 표(`data/overrides/suspended.json`, ID 열쇠) 하나입니다(10회차 결정 3-8b). `official_lines.json` `susp`·`n05_fix.json` `suspend`의 69행을 옮겼고(`docs/research/audit10-w5-suspension-rows.md`), 생성기는 원천 표(노리츠부시) 노선 행의 불통만 사건으로 냅니다. 감사 I075는 표의 모든 행이 선로 수명에 들어갔는지 봅니다.
+- 불통은 보정 쪽에서는 불통 기간 표(`data/overrides/suspended.json`, ID 열쇠) 하나입니다(10회차 결정 3-8b). `official_lines.json` `susp`·`n05_fix.json` `suspend`의 69행을 옮겼고, 생성기는 원천 표(노리츠부시) 노선 행의 불통만 사건으로 냅니다. 감사 I075는 표의 모든 행이 선로 수명에 들어갔는지 봅니다.
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
 - 빌드 날짜 고정: `data/overrides/as_of.json`의 `as_of`를 오늘 대신 씁니다.

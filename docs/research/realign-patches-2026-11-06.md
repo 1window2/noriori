@@ -1,6 +1,6 @@
 # 이설·역 이전 옛 선로 보정 (2026-11-06)
 
-`docs/research/km-jnr-3sec-2026-11-06.md`의 원인 `realign`·`move` 6노선과 `db-audit2-succession-2026-11-06.json` SUC-001을 컴파일 단계 보정 행(`data/overrides/source_patch/<모듈>/realign_2026-11-06.yaml`)으로 고친 기록입니다. 국철·JR 시대 계통이 그 시대의 옛 역과 km를 쓰게 하는 것이 목적입니다.
+[km-jnr-3sec-2026-11-06.json](km-jnr-3sec-2026-11-06.json)의 원인 `realign`·`move` 6노선과 `db-audit2-succession-2026-11-06.json` SUC-001을 컴파일 단계 보정 행(`data/overrides/source_patch/<모듈>/realign_2026-11-06.yaml`)으로 고친 기록입니다. 국철·JR 시대 계통이 그 시대의 옛 역과 km를 쓰게 하는 것이 목적입니다.
 
 ## 요약
 

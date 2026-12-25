@@ -6,10 +6,10 @@
 
 ## 지운 커밋과 원문 위치
 
-| 회차 | 지운 커밋 | 원문이 있는 커밋 | 그대로 둔 원문 파일 |
+| 회차 | 지운 커밋 | 원문이 있는 커밋 | 원문 파일 |
 |---|---|---|---|
-| 8회차 규칙 전수 점검 | 2047c0a8 | 0026ef9b | [audit8-removed-override-rows-2026-12-02.json](audit8-removed-override-rows-2026-12-02.json)(근거 칸이 가리킴) |
-| 9회차 | a1825e96 | 2047c0a8 | [audit9-folded-override-rows-2026-12-04.json](audit9-folded-override-rows-2026-12-04.json)(규칙으로 접은 행), [kana-evidence-archive.json](kana-evidence-archive.json), [regression-cases-archive.json](regression-cases-archive.json) |
+| 8회차 규칙 전수 점검 | 2047c0a8 | 0026ef9b | `git show v1.0.4:docs/research/audit8-removed-override-rows-2026-12-02.json` |
+| 9회차 | a1825e96 | 2047c0a8 | `git show v1.0.4:docs/research/audit9-folded-override-rows-2026-12-04.json`(규칙으로 접은 행), [kana-evidence-archive.json](kana-evidence-archive.json), [regression-cases-archive.json](regression-cases-archive.json) |
 | 9-2회차 | d5c90f01 | a1825e96 | — |
 | 10회차 | ff5c649f | d5c90f01 | [kana-evidence-archive.json](kana-evidence-archive.json)(옮긴 근거 행 195) |
 | 판 2026-12-25.1 | 이 색인에 행을 더한 커밋 | 27244df1 | [transfer-pairs-out.csv](transfer-pairs-out.csv)(옮긴 환승 판정 88쌍) |
@@ -30,7 +30,7 @@
 | 9회차 규칙 정리 | `events_fix.json` 사슬 | 14 | 한 사건을 두 행이 고치던 것을 앞 행에 합침 | 0 |
 | 9회차 규칙 정리 | `lines_ja.json` 9·`lines_en.json` 7 | 16 | 표 값이 원래 이름과 같은 행 | 같은 글자 official 별칭 −16 |
 | 9회차 규칙 정리 | `old_names_kana.json` | 8 | 그 노드에 그 옛 이름 행이 없어 한 번도 찾지 않은 읽기 | 0 |
-| 9회차 규칙으로 접음 | `events_fix.json`·`kana_fix.json`·`lines_ja/en.json`·`suspended.json` | 1,878 → 463 등 | 개업 사업자 규칙, 불통 기간 표, 계통 읽기 = 끝 노드 읽기, (가족, 종류)별 머리. 설계 [audit9-override-rules-design.md](audit9-override-rules-design.md) D1~D4 | 계통 읽기 90개 생김 |
+| 9회차 규칙으로 접음 | `events_fix.json`·`kana_fix.json`·`lines_ja/en.json`·`suspended.json` | 1,878 → 463 등 | 개업 사업자 규칙, 불통 기간 표, 계통 읽기 = 끝 노드 읽기, (가족, 종류)별 머리. 규칙은 [data/README.md](../../data/README.md) 「사례 행 대신 규칙이 내는 값」 | 계통 읽기 90개 생김 |
 | 9-2회차 결정 3-3 | `kana_fix.json` 4·`line_fix.json` 1 | 5 | 어느 칸·노선 이력에도 안 쓰이는 사업자는 내지 않음 | 사업자 4 빠짐 |
 | 9-2회차 결정 2-2 | `edge_dates.json` | 1 | 東田本線 駅前–駅前大通 시작일을 개업 사건 날짜 고침으로 옮김 | 사업자 3칸 바뀜 |
 | 9-2회차 결정 2-1 | `kana_fix.json` `route:` | 28 | 계통 읽기는 양 끝 역 읽기(규칙이 낼 수 있는 이름에 다른 값이면 컴파일 오류 `kana_fix_rule_conflict`) | 0 |
