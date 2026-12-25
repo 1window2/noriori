@@ -271,7 +271,7 @@
     "language": "Language",
     "carryover": "Carry rides over when operators change",
     "carryoverHint": "When off, sections transferred from JR count as new lines",
-    "showClosedHint": "Applies to Map and Record"
+    "showClosedHint": "Applies to Map and Log"
   },
   "search": {
     "showOnMap": "Show on map",

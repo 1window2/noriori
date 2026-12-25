@@ -418,7 +418,7 @@ class _Translations$settings$en implements Translations$settings$ko {
 	@override String get language => 'Language';
 	@override String get carryover => 'Carry rides over when operators change';
 	@override String get carryoverHint => 'When off, sections transferred from JR count as new lines';
-	@override String get showClosedHint => 'Applies to Map and Record';
+	@override String get showClosedHint => 'Applies to Map and Log';
 }
 
 // Path: search
@@ -2000,7 +2000,7 @@ extension on TranslationsEn {
 			'settings.language' => 'Language',
 			'settings.carryover' => 'Carry rides over when operators change',
 			'settings.carryoverHint' => 'When off, sections transferred from JR count as new lines',
-			'settings.showClosedHint' => 'Applies to Map and Record',
+			'settings.showClosedHint' => 'Applies to Map and Log',
 			'search.showOnMap' => 'Show on map',
 			'search.hint' => 'Line or station name',
 			'search.prompt' => 'Search lines and stations',
