@@ -11063,7 +11063,7 @@
   "kana_source": "jawiki「東京メトロ有楽町線」revid 112172237 有楽町線（ゆうらくちょうせん）+ 新線(しんせん)",
   "editions": [
    {
-    "from": "[1994-12-07..2003-04-03]",
+    "from": "[1994-12-07..2003-03-12]",
     "to": "2008-06-14",
     "parts": [
      [
@@ -11077,19 +11077,19 @@
      "小竹向原",
      "池袋"
     ],
-    "why": "2가. 회사의 역 안내(池袋駅)와 노선도의 기호표가 「有楽町線」과 따로 「有楽町線（新線）」을 한 항목으로 실음. 뒤에 副都心線이 된 13号線 小竹向原–池袋(그때 新線池袋駅)을 다녔고 千川, 要町는 서지 않고 지나감. 시작 [1994-12-07..2003-04-03]: 앞 끝은 선로가 열린 날, 뒤 끝은 이 이름을 실은 노선도의 보관본이 있는 가장 이른 날. 1994년 12월 글은 구간의 이름을 「新線」이라고만 적고, 2001~2004년의 역 쪽은 「有楽町線」만 실어 그 사이는 모름. 끝 2008-06-14: 副都心線이 열려 이 이름을 쓰지 않게 됨. 和光市駅은 이 열차를 「有楽町線」으로만 실어 구간을 늘리지 않음.",
+    "why": "2가. 회사의 역 안내(池袋駅)와 노선도의 기호표가 「有楽町線」과 따로 「有楽町線（新線）」을 한 항목으로 실음. 뒤에 副都心線이 된 13号線 小竹向原–池袋(그때 新線池袋駅)을 다녔고 千川, 要町는 서지 않고 지나감. 시작 [1994-12-07..2003-03-12]: 앞 끝은 선로가 열린 날, 뒤 끝은 이 이름을 실은 노선도 PDF를 만든 날(파일에 적힌 2003-03-12. 가장 이른 보관본은 일본 시각 2003-05-01). 1994년 12월 글은 구간의 이름을 「新線」이라고만 적고, 2001~2004년의 역 쪽은 「有楽町線」만 실어 그 사이는 모름. 끝 2008-06-14: 副都心線이 열려 이 이름을 쓰지 않게 됨. 和光市駅은 이 열차를 「有楽町線」으로만 실어 구간을 늘리지 않음.",
     "src": [
-     "https://web.archive.org/web/20030403152800/http://www.tokyometro.go.jp/network/pdf/map_japanese.pdf",
-     "https://web.archive.org/web/2006/http://www.tokyometro.jp/rosen/eki/ikebukuro/index.html",
-     "https://web.archive.org/web/2006/http://www.tokyometro.jp/rosen/eki/ikebukuro/yurakucho_zb_heijitsu.html",
-     "https://web.archive.org/web/2006/http://www.tokyometro.jp/rosen/rosenzu/pdf/rosen_j.pdf",
-     "https://web.archive.org/web/2008/http://www.tokyometro.jp/news/2008/2008-25.html",
+     "https://web.archive.org/web/20030430193045/http://www.tokyometro.go.jp/network/pdf/map_japanese.pdf",
+     "https://web.archive.org/web/20070202021452/http://www.tokyometro.jp/rosen/eki/ikebukuro/index.html",
+     "https://web.archive.org/web/20061231001438/http://www.tokyometro.jp/rosen/eki/ikebukuro/yurakucho_zb_heijitsu.html",
+     "https://web.archive.org/web/20061231150857/http://www.tokyometro.jp/rosen/rosenzu/pdf/rosen_j.pdf",
+     "https://web.archive.org/web/20081012212522/http://www.tokyometro.jp/news/2008/2008-25.html",
      "『総合交通』 1994년 12월호 (NDL pid 2887808, 찾기 조각) 「営団では同区間の線名を「新線」とし、小竹向原-新線池袋間は途中駅の千川、要町を通過、ノンストップ四分で結ぶ。」"
     ]
    }
   ],
   "code": "Y",
-  "code_src": "공식 노선도(2006년 3월) https://web.archive.org/web/2006/http://www.tokyometro.jp/rosen/rosenzu/pdf/rosen_j.pdf 의 기호표에 「Y 有楽町線（新線）」, 池袋駅의 역 번호 그림 https://web.archive.org/web/2006/http://www.tokyometro.jp/common/img/rosen/line/yurakucho/yn_09.gif 이 갈색 고리의 Y 09. 시작: 공식 발표 http://www.tokyometro.jp/news/s2004/2004-s04.html (보관본, 「実施開始日 平成16年4月1日」) (high; 기호 시작 2004-04-01)",
+  "code_src": "공식 노선도(2006년 3월) https://web.archive.org/web/20061231150857/http://www.tokyometro.jp/rosen/rosenzu/pdf/rosen_j.pdf 의 기호표에 「Y 有楽町線（新線）」, 池袋駅의 역 번호 그림 https://web.archive.org/web/20070317202536/http://www.tokyometro.jp/common/img/rosen/line/yurakucho/yn_09.gif 이 갈색 고리의 Y 09. 시작: 공식 발표 http://www.tokyometro.jp/news/s2004/2004-s04.html (보관본, 「実施開始日 平成16年4月1日」) (high; 기호 시작 2004-04-01)",
   "valid_from": "2004-04-01",
   "valid_to": "2008-06-14",
   "operator": "東京地下鉄",
@@ -11100,7 +11100,7 @@
    "ring": 0.23,
    "ink": "000000"
   },
-  "shape_src": "池袋駅의 그림 https://web.archive.org/web/2006/http://www.tokyometro.jp/rosen/eki/img/y_s_icon.gif 이 고리 안의 검은 Y. 고리의 두께는 같은 회사 같은 기호의 노선 행(line_mark.json)과 같게 0.23 (high)",
+  "shape_src": "池袋駅의 그림 https://web.archive.org/web/20070304081252/http://www.tokyometro.jp/rosen/eki/img/y_s_icon.gif 이 고리 안의 검은 Y. 고리의 두께는 같은 회사 같은 기호의 노선 행(line_mark.json)과 같게 0.23 (high)",
   "_unverified": [
    "「有楽町線（新線）」을 따로 싣기 시작한 날을 모름(시작은 범위로 적음)"
   ]
@@ -12078,7 +12078,7 @@
   "kana_source": "jawiki「長崎電気軌道5号系統」revid 105257196 첫 문장 「5号系統」（5ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "editions": [
    {
-    "from": "[1961-10-05..1962-08-05]",
+    "from": "[1961-10-05..1962-05-16]",
     "to": "ongoing",
     "parts": [
      [
@@ -12100,7 +12100,7 @@
       "r_oura_branch_line"
      ]
     ],
-    "why": "蛍茶屋–市役所–浜町アーケード–新地中華街–石橋. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 시작 [1961-10-05..1962-08-05]: 앞 끝은 『長崎電気軌道100年史』 67쪽이 5号系統을 아직 「石橋～思案橋」로 적은 시각표의 날(1961-10-04)의 다음 날, 뒤 끝은 같은 쪽이 「5号系統(石橋～蛍茶屋)」로 적은 1962년 시각표 2개(1962-05-16, 1962-08-05) 가운데 늦은 날. 66쪽의 昭和37年 첫차·막차 표도 「5 (西浜町) 蛍茶屋 → 石橋」. 정확한 날은 모름. 63쪽의 표는 1964~1967년 칸(39年～42年)부터 이 경로로 적으나 해를 묶은 칸이라 날짜가 붙은 66·67쪽을 따름. 앞의 石橋–思案橋 판은 아직 넣지 않음.",
+    "why": "蛍茶屋–市役所–浜町アーケード–新地中華街–石橋. 2002-01-02 보관된 공식 시각표에 1·3·4·5号 계통. 시작 [1961-10-05..1962-05-16]: 앞 끝은 『長崎電気軌道100年史』 67쪽이 5号系統을 아직 「石橋～思案橋」로 적은 시각표의 날(1961-10-04)의 다음 날, 뒤 끝은 같은 책 65쪽의 「運転系統」 표(昭和37年5月16日)가 5系를 「蛍茶屋（西浜）石橋」로 적은 날. 67쪽도 1962년 시각표 2개(1962-05-16, 1962-08-05)를 「5号系統(石橋～蛍茶屋)」로 적음. 66쪽의 昭和37年 첫차·막차 표도 「5 (西浜町) 蛍茶屋 → 石橋」. 정확한 날은 모름. 63쪽의 표는 1964~1967년 칸(39年～42年)부터 이 경로로 적으나 해를 묶은 칸이라 날짜가 붙은 65·66·67쪽을 따름. 앞의 石橋–思案橋 판은 아직 넣지 않음.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805",
      "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html",
@@ -38366,7 +38366,7 @@
   "editions": [
    {
     "from": "[..2012-12-11]",
-    "to": "[2023-01-02..2023-06-07]",
+    "to": "[2023-01-02..2023-06-08]",
     "parts": [
      [
       "函館本線",
@@ -38375,7 +38375,7 @@
       "r_hakodate_main_line"
      ]
     ],
-    "why": "3. 회사 운행 정보 목록이 「函館線 長万部～旭川間」을 「函館線 長万部～函館間」과 따로 한 항목으로 실음. 長万部에서 이어 달리는 보통열차가 없고(函館–長万部 행과 같은 근거) 旭川는 노선의 끝. 전 구간을 가는 보통열차는 없으나 회사가 나누지 않은 1개의 항목이라 도중에 갈아타도 1개의 계통. 시작 [..2012-12-11]: 목록의 보관본에 이 항목이 있는 가장 이른 날. 그 앞은 모름. 끝 [2023-01-02..2023-06-07]: 앞 끝은 이 항목을 실은 마지막 보관본(2023-01-01)의 다음 날, 뒤 끝은 「函館線 [札幌～長万部間]」과 「[札幌～旭川間]」으로 바뀐 것을 본 날.",
+    "why": "3. 회사 운행 정보 목록이 「函館線 長万部～旭川間」을 「函館線 長万部～函館間」과 따로 한 항목으로 실음. 長万部에서 이어 달리는 보통열차가 없고(函館–長万部 행과 같은 근거) 旭川는 노선의 끝. 전 구간을 가는 보통열차는 없으나 회사가 나누지 않은 1개의 항목이라 도중에 갈아타도 1개의 계통. 시작 [..2012-12-11]: 목록의 보관본에 이 항목이 있는 가장 이른 날. 그 앞은 모름. 끝 [2023-01-02..2023-06-08]: 앞 끝은 이 항목을 실은 마지막 보관본(2023-01-01)의 다음 날, 뒤 끝은 「函館線 [札幌～長万部間]」과 「[札幌～旭川間]」으로 바뀐 것을 본 날.",
     "src": [
      "https://web.archive.org/web/20121211080100/http://mobile.jrhokkaido.co.jp:80/webunkou/area.asp?a=2",
      "https://web.archive.org/web/20230101072828/https://www3.jrhokkaido.co.jp/webunkou/",
@@ -39574,7 +39574,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2023-01-02..2023-06-07]",
+    "from": "[2023-01-02..2023-06-08]",
     "to": "2025-03-15",
     "parts": [
      [
@@ -39604,7 +39604,7 @@
      "東根室",
      "根室"
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함. 2023-06-07 보관된 회사 운행 정보 목록에 「根室線 (花咲線) [釧路～根室間]」. 전 역 정차. 시작 [2023-01-02..2023-06-07]: 앞 끝은 「花咲線 釧路～根室間」을 실은 마지막 보관본(2023-01-01)의 다음 날, 뒤 끝은 바뀐 것을 본 날. 그 앞은 花咲線(s_hanasaki_line). 끝 2025-03-15: 東根室 폐지.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함. 2023-06-08(일본 시각)에 보관된 회사 운행 정보 목록에 「根室線 (花咲線) [釧路～根室間]」. 전 역 정차. 시작 [2023-01-02..2023-06-08]: 앞 끝은 「花咲線 釧路～根室間」을 실은 마지막 보관본(2023-01-01)의 다음 날, 뒤 끝은 바뀐 것을 본 날. 그 앞은 花咲線(s_hanasaki_line). 끝 2025-03-15: 東根室 폐지.",
     "src": [
      "https://web.archive.org/web/20230607194850/https://www3.jrhokkaido.co.jp/webunkou/data/master/kukan_master.json?38759",
      "https://web.archive.org/web/20230101072828/https://www3.jrhokkaido.co.jp/webunkou/",
@@ -39798,7 +39798,7 @@
    },
    {
     "from": "2022-03-12",
-    "to": "[2023-01-02..2023-06-07]",
+    "to": "[2023-01-02..2023-06-08]",
     "parts": [
      [
       "根室本線 (新得～根室)",
@@ -39827,7 +39827,7 @@
      "東根室",
      "根室"
     ],
-    "why": "전 역 정차. 2022-03-12 糸魚沢 폐지로 판을 나눔. 끝 [2023-01-02..2023-06-07]: 앞 끝은 「花咲線 釧路～根室間」을 실은 마지막 보관본(2023-01-01)의 다음 날, 뒤 끝은 「根室線 (花咲線) [釧路～根室間]」으로 바뀐 것을 본 날.",
+    "why": "전 역 정차. 2022-03-12 糸魚沢 폐지로 판을 나눔. 끝 [2023-01-02..2023-06-08]: 앞 끝은 「花咲線 釧路～根室間」을 실은 마지막 보관본(2023-01-01)의 다음 날, 뒤 끝은 「根室線 (花咲線) [釧路～根室間]」으로 바뀐 것을 본 날.",
     "src": [
      "https://web.archive.org/web/20130205045124/http://mobile.jrhokkaido.co.jp:80/webunkou/area.asp?a=3",
      "https://web.archive.org/web/20230101072828/https://www3.jrhokkaido.co.jp/webunkou/",
@@ -40895,7 +40895,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1979-07-29..1999-10-12]",
+    "from": "[2004-08-05..2014-03-19]",
     "to": "ongoing",
     "parts": [
      [
@@ -40911,12 +40911,13 @@
       "r_toyota_line"
      ]
     ],
-    "why": "名鉄의 노선별 역 목록 「豊田線」이 豊田市부터 赤池까지. 모든 열차가 三河線 豊田市까지 다님. 법적 기점은 梅坪. 赤池 너머는 지하철 鶴舞線. 2014-03-19 보관된 같은 목록도 같음. 앞 끝은 이렇게 이어 다니기 시작한 날(위키 연표). 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 뒤 끝은 豊田線의 목록이 豊田市부터 싣는 가장 이른 보관본(1999-10-12)의 날.",
+    "why": "名鉄의 노선별 역 목록 「豊田線」이 豊田市부터 赤池까지. 모든 열차가 三河線 豊田市까지 다님. 법적 기점은 梅坪. 赤池 너머는 지하철 鶴舞線. 2014-03-19 보관된 같은 목록도 같음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음. 앞 끝은 같은 목록이 정식 노선과 같은 梅坪–赤池만 싣던 마지막 보관본(2004-08-04)의 다음 날(1999-10-13, 1999-11-06, 2002-02-11, 2003-02-13, 2004-04-16 보관본도 梅坪부터). 열차는 그 앞부터 豊田市까지 이어 다녔으나(위키 연표) 회사의 목록이 그 이름으로 싣지 않아 정식 노선으로만 보임.",
     "src": [
      "https://www.meitetsu.co.jp/train/station_info/line06/index.html",
      "https://web.archive.org/web/20140319103256/http://www.meitetsu.co.jp/train/station_info/line05/index.html",
      "https://ja.wikipedia.org/w/index.php?title=名鉄豊田線&oldid=112072071",
-     "https://web.archive.org/web/19991012212210/http://www.meitetsu.co.jp/kensaku/toyota-st.html"
+     "https://web.archive.org/web/20040804110724/http://www.meitetsu.co.jp/kensaku/toyota-st.html",
+     "https://web.archive.org/web/19991013050543/http://www.meitetsu.co.jp/kensaku/toyota-st.html"
     ]
    }
   ],
@@ -41051,7 +41052,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[2004-08-05..2021-09-30]",
+    "from": "[2004-08-05..2021-10-01]",
     "to": "ongoing",
     "parts": [
      [
@@ -41073,13 +41074,13 @@
       "r_bisai_line"
      ]
     ],
-    "why": "정식 津島線은 須ヶ口–津島이나 회사의 노선별 시각표 제목이 「津島線（神宮前→津島→弥富）」이고 구간을 다른 노선 이름으로 가르지 않음. 열차가 名古屋本線과 尾西線을 이어 다님. 시작 [2004-08-05..2021-09-30]: 같은 제목의 시각표(2021-10-30 개정)가 보관된 날. 각역 정차. 앞 끝은 노선별 역 목록이 정식 노선과 같은 須ヶ口–津島만 싣던 마지막 보관본(2004-08-04)의 다음 날.",
+    "why": "정식 津島線은 須ヶ口–津島이나 회사의 노선별 시각표 제목이 「津島線（神宮前→津島→弥富）」이고 구간을 다른 노선 이름으로 가르지 않음. 열차가 名古屋本線과 尾西線을 이어 다님. 시작 [2004-08-05..2021-10-01]: 같은 제목의 시각표(2021-10-30 개정)가 보관된 날(일본 시각). 각역 정차. 앞 끝은 노선별 역 목록이 정식 노선과 같은 須ヶ口–津島만 싣던 마지막 보관본(2004-08-04)의 다음 날.",
     "src": [
      "https://www.meitetsu.co.jp/train/timetable/__icsFiles/afieldfile/2026/02/25/20260314_TB_W1.pdf",
      "https://www.meitetsu.co.jp/train/timetable/index.html",
      "https://web.archive.org/web/20210930175240/https://www.meitetsu.co.jp/train/timetable/index.html",
      "https://web.archive.org/web/20210930175512/https://www.meitetsu.co.jp/train/timetable/__icsFiles/afieldfile/2021/09/30/20211030_TB_W1.pdf",
-     "https://web.archive.org/web/20040804/http://www.meitetsu.co.jp/kensaku/tushima-st.html"
+     "https://web.archive.org/web/20040804112126/http://www.meitetsu.co.jp/kensaku/tushima-st.html"
     ]
    }
   ],
