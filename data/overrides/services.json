@@ -10719,7 +10719,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[1985-06-16..1999-02-03]",
+    "from": "[1985-06-16..1999-10-05]",
     "to": "ongoing",
     "parts": [
      [
@@ -10736,12 +10736,12 @@
      "西天下茶屋",
      "岸里玉出"
     ],
-    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「高野線(汐見橋〜岸里玉出)」). 高野線 汐見橋–岸里玉出의 통칭(「汐見橋駅 - 岸里玉出駅間は、通称汐見橋線」). 공식 노선 일부라 계통. 각역 정차. 시작 [1985-06-16..1999-02-03]: 앞 끝은 岸ノ里에서 고야선과 선로가 갈려 이 구간의 열차가 이어 달리지 않게 된 날(연혁), 뒤 끝은 회사 시각표의 노선 목록이 「高野線時刻表」와 따로 「高野線時刻表（汐見橋方面）」를 실은 보관본의 날. 그 항목의 쪽은 2000-05-23 사본에서 汐見橋부터 岸里玉出까지 6역을 실음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "회사가 이 구간을 따로 한 항목으로 안내함(「高野線(汐見橋〜岸里玉出)」). 高野線 汐見橋–岸里玉出의 통칭(「汐見橋駅 - 岸里玉出駅間は、通称汐見橋線」). 공식 노선 일부라 계통. 각역 정차. 시작 [1985-06-16..1999-10-05]: 앞 끝은 岸ノ里에서 고야선과 선로가 갈려 이 구간의 열차가 이어 달리지 않게 된 날(연혁), 뒤 끝은 회사 시각표의 노선 목록이 「高野線時刻表」와 따로 「高野線時刻表（汐見橋方面）」를 실은 보관본의 날(1999-10-05, 일본 시각). 그 항목의 쪽은 2000-05-23 사본에서 汐見橋부터 岸里玉出까지 6역을 실음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=110646583",
      "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=111835359",
      "https://www.nankai.co.jp/traffic/railmap.html",
-     "https://web.archive.org/web/19990203143208/http://www2.nankai.co.jp:80/jikoku/",
+     "https://web.archive.org/web/19991004190025/http://www2.nankai.co.jp:80/jikoku/",
      "https://web.archive.org/web/20000523032555/http://www2.nankai.co.jp:80/jikoku/23shiomi/shio.html"
     ]
    }
@@ -36398,7 +36398,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-05-05]",
+    "from": "[..2004-06-15]",
     "to": "ongoing",
     "parts": [
      [
@@ -36414,11 +36414,11 @@
       "r_shinetsu_main_line"
      ]
     ],
-    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 今井·川中島·長野을 넣음. 篠ノ井 시종착 열차 없음. 법적 끝은 篠ノ井. 2004-05-05 보관된 공식 시각표 長野駅 목록에 「信越本線・篠ノ井線 篠ノ井方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 공식 「駅を検索 → 路線」 목록이 이 노선에 今井·川中島·長野을 넣음. 篠ノ井 시종착 열차 없음. 법적 끝은 篠ノ井. 2004-06-15(일본 시각) 보관된 공식 시각표 長野駅 목록에 「信越本線・篠ノ井線 篠ノ井方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://web.archive.org/web/20260511094147/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=31=1=%E7%AF%A0%E3%83%8E%E4%BA%95%E7%B7%9A&SearchCategoryCd=1",
      "https://ja.wikipedia.org/w/index.php?title=篠ノ井線&oldid=111744851",
-     "https://web.archive.org/web/20040505212605/http://www.jreast-timetable.jp:80/timetable/list1105.html"
+     "https://web.archive.org/web/20040615043319/http://www.jreast-timetable.jp:80/timetable/list1105.html"
     ]
    }
   ],
@@ -40085,7 +40085,7 @@
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
    {
-    "from": "[..2004-05-05]",
+    "from": "[..2004-06-15]",
     "to": "ongoing",
     "parts": [
      [
@@ -40101,10 +40101,10 @@
       "r_yokohama_line"
      ]
     ],
-    "why": "JR東日本 역 시각표 横浜駅 목록에 「横浜線」이 있음. 열차 일부가 根岸線 桜木町까지 가지만 桜木町駅 목록은 「京浜東北線・根岸線」뿐이라 끝은 横浜. 법적 기점은 東神奈川. 2004-05-05 보관된 공식 시각표 横浜駅 목록에 「横浜線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "why": "JR東日本 역 시각표 横浜駅 목록에 「横浜線」이 있음. 열차 일부가 根岸線 桜木町까지 가지만 桜木町駅 목록은 「京浜東北線・根岸線」뿐이라 끝은 横浜. 법적 기점은 東神奈川. 2004-06-15(일본 시각) 보관된 공식 시각표 横浜駅 목록에 「横浜線 町田・八王子方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
     "src": [
      "https://timetables.jreast.co.jp/timetable/list1638.html",
-     "https://web.archive.org/web/20040505212749/http://www.jreast-timetable.jp/timetable/list1638.html",
+     "https://web.archive.org/web/20040615051414/http://www.jreast-timetable.jp/timetable/list1638.html",
      "https://ja.wikipedia.org/w/index.php?title=横浜線&oldid=111730805"
     ]
    }
