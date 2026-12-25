@@ -14,6 +14,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/hub_visit_controller.dart';
@@ -738,7 +739,7 @@ class _ToneToggle extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Flexible(
-                    child: Text(label, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis),
+                    child: SegmentLabel(label, style: style),
                   ),
                   if (on) ...[
                     const SizedBox(width: 3),

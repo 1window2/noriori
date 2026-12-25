@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/lead_trail_row.dart';
+import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -234,8 +235,8 @@ Future<RideSort?> showRideSortDialog(BuildContext context, RideSort current) => 
                         selectedForegroundColor: context.tokens.lineRidden,
                       ),
                       segments: [
-                        ButtonSegment(value: true, label: Text(t.descending)),
-                        ButtonSegment(value: false, label: Text(t.ascending)),
+                        ButtonSegment(value: true, label: SegmentLabel(t.descending)),
+                        ButtonSegment(value: false, label: SegmentLabel(t.ascending)),
                       ],
                       direction: _sideBySide(context, [t.descending, t.ascending]) ? Axis.horizontal : Axis.vertical,
                       selected: {draft.descending},

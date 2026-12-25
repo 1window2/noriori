@@ -7,6 +7,25 @@ import 'package:flutter/rendering.dart';
 import '../theme/app_theme.dart';
 import 'text_rules.dart';
 
+/// 나뉜 단추의 칸 이름. 늘 한 줄이고, 칸보다 길면 글을 접거나 자르지 않고 줄인다(DESIGN 「글꼴」). [room]을 주면 그 폭의 글로 보고 줄인다:
+/// 같은 단추의 가장 긴 이름의 폭을 모든 칸에 주면 칸마다 글자 크기가 달라지지 않는다.
+class SegmentLabel extends StatelessWidget {
+  const SegmentLabel(this.label, {super.key, this.style, this.room});
+
+  final String label;
+  final TextStyle? style;
+  final double? room;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, style: style, maxLines: 1, softWrap: false, textAlign: TextAlign.center);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: room == null ? text : ConstrainedBox(constraints: BoxConstraints(minWidth: room!), child: text),
+    );
+  }
+}
+
 /// 작은 전환 단추. 선택은 먹색이다.
 class PillToggle<T> extends StatelessWidget {
   const PillToggle({
@@ -57,7 +76,7 @@ class PillToggle<T> extends StatelessWidget {
                           color: value == selected ? tokens.text : Colors.transparent,
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Text(
+                        child: SegmentLabel(
                           label(value),
                           style: text.labelMedium?.copyWith(
                             fontSize: 12,
@@ -94,6 +113,9 @@ class SlidingChoice<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// 칸 테두리와 글 사이
+  static const _inset = 8.0;
+
   void _drag(double x, double width) {
     final index = (x / width * values.length).floor().clamp(0, values.length - 1);
     if (values[index] != selected) onChanged(values[index]);
@@ -104,6 +126,10 @@ class SlidingChoice<T> extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final at = values.indexOf(selected);
+    final style = (text.labelLarge ?? const TextStyle()).copyWith(fontSize: 14);
+    // 굵은 꼴로 재서 고를 때마다 글자 크기가 바뀌지 않는다
+    final bold = DefaultTextStyle.of(context).style.merge(style.copyWith(fontWeight: FontWeight.w700));
+    final room = values.map((value) => textWidth(context, label(value), bold)).reduce(math.max).ceilToDouble();
     return LayoutBuilder(
       builder: (context, box) => GestureDetector(
         onHorizontalDragUpdate: (drag) => _drag(drag.localPosition.dx, box.maxWidth),
@@ -142,15 +168,16 @@ class SlidingChoice<T> extends StatelessWidget {
                           onTap: () => onChanged(value),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 44),
-                            child: Center(
+                            child: Container(
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(horizontal: _inset),
                               child: AnimatedDefaultTextStyle(
                                 duration: const Duration(milliseconds: 200),
-                                style: (text.labelLarge ?? const TextStyle()).copyWith(
-                                  fontSize: 14,
+                                style: style.copyWith(
                                   fontWeight: value == selected ? FontWeight.w700 : FontWeight.w500,
                                   color: value == selected ? tokens.text : tokens.textMuted,
                                 ),
-                                child: Text(label(value)),
+                                child: SegmentLabel(label(value), room: room),
                               ),
                             ),
                           ),
