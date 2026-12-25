@@ -329,11 +329,11 @@ void main() {
         revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
-      expect(find.text(t.data.fileRows(n: 7)), findsNWidgets(2));
+      expect(findShown(t.data.fileRows(n: 7)), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
       // 살아 있는 기록이 바뀌거나 지워지는 파일: 확인 창이 먼저다. 취소하면 아무것도 하지 않는다
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).first);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).first);
       expect(find.text(p.title), findsOneWidget);
       expect(fake.committed, isEmpty);
       await tester.tap(find.widgetWithText(OutlinedButton, p.cancel));
@@ -341,10 +341,10 @@ void main() {
       expect(fake.committed, isEmpty);
 
       // 새로 들어오거나 되살아나는 것뿐인 파일: 묻지 않고 합친다
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).last);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).last);
       expect(find.text(p.title), findsNothing);
       expect(fake.committed.single.preview.added, 5);
-      expect(find.text('${p.added} 5 · ${p.revived} 1'), findsOneWidget);
+      expect(findShown('${p.added} 5 · ${p.revived} 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 결과 안내의 「되돌리기」: 되돌리면 달라지는 것을 보여 주고 확인을 받는다
@@ -354,7 +354,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, p.revert));
       await tester.pumpAndSettle();
       expect(fake.committed.last.revert, isTrue);
-      expect(find.text('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
+      expect(findShown('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -380,7 +380,7 @@ void main() {
       );
       await tester.tap(find.text('열기'));
       await tester.pumpAndSettle();
-      await _tap(tester, find.text(t.data.fileRows(n: 7)));
+      await _tap(tester, findShown(t.data.fileRows(n: 7)));
       Navigator.of(tester.element(find.byType(RestoreScreen))).pop();
       await tester.pumpAndSettle();
       expect(find.byType(RestoreScreen), findsNothing);
@@ -390,7 +390,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, p.revert));
       await tester.pumpAndSettle();
       expect(fake.committed.last.revert, isTrue);
-      expect(find.text('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
+      expect(findShown('${t.data.reverted} · ${p.deleted} 5'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -402,7 +402,7 @@ void main() {
         revert: _offer(revert: true, preview: const MergePreview(deleted: 5), rows: const []),
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
-      await _tap(tester, find.text(t.data.fileRows(n: 7)));
+      await _tap(tester, findShown(t.data.fileRows(n: 7)));
       // 되돌리기 직전의 기록도 병합 전 기록으로 남는다
       fake.entries = [_entry(_at, rows: 31)];
       await tester.tap(find.widgetWithText(SnackBarAction, p.revert));
@@ -438,10 +438,10 @@ void main() {
         ]);
         await _tap(tester, find.text(t.data.folder));
         expect(tester.takeException(), isNull);
-        expect(find.text(t.data.notice.folderLost), findsOneWidget);
+        expect(findShown(t.data.notice.folderLost), findsOneWidget);
         if (screen is RestoreScreen) {
-          await _tap(tester, find.text(t.data.exportQuarantined));
-          expect(find.text(t.data.exportFailed), findsOneWidget);
+          await _tap(tester, findShown(t.data.exportQuarantined));
+          expect(findShown(t.data.exportFailed), findsOneWidget);
         }
         await tester.pumpWidget(const SizedBox());
       }
@@ -467,7 +467,7 @@ void main() {
       );
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
       // 바뀌는 기록이 있는 파일: 확인 창의 건수 아래에 한 줄
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).first);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).first);
       expect(find.text(p.title), findsOneWidget);
       expect(findShown(p.unseenDevice), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -478,10 +478,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // 새로 들어오는 것뿐인 파일: 묻지 않고 합치되 결과에 적고, 옆의 「되돌리기」로 물린다
-      await _tap(tester, find.text(t.data.fileRows(n: 7)).last);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).last);
       expect(find.text(p.title), findsNothing);
       expect(fake.committed.single.preview.unseenDevices, 2);
-      expect(find.text('${p.added} 5 · ${p.unseenDevice}'), findsOneWidget);
+      expect(findShown('${p.added} 5 · ${p.unseenDevice}'), findsOneWidget);
       expect(find.widgetWithText(SnackBarAction, p.revert), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -667,11 +667,11 @@ void main() {
         RestoreScreen(onFinish: () => finished = true),
         [backupControllerProvider.overrideWith(() => fake)],
       );
-      await _tap(tester, find.text(t.data.salvage));
+      await _tap(tester, findShown(t.data.salvage));
       expect(fake.salvagedFrom, ['1764838800000']);
       expect(fake.committed, hasLength(1));
       expect(
-        find.text('${t.data.salvaged(n: 2)} · ${t.data.salvageUnreadable} · ${t.data.preview.added} 3'),
+        findShown('${t.data.salvaged(n: 2)} · ${t.data.salvageUnreadable} · ${t.data.preview.added} 3'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -685,9 +685,9 @@ void main() {
       final t = locale.buildSync();
       final fake = _FakeBackup(salvaged: const Salvaged(contents: _nothing, unreadable: QuarantineSalvage.tables, dropped: 0));
       await _pump(tester, locale, RestoreScreen(onFinish: () {}), [backupControllerProvider.overrideWith(() => fake)]);
-      await _tap(tester, find.text(t.data.salvage));
+      await _tap(tester, findShown(t.data.salvage));
       expect(fake.committed, isEmpty);
-      expect(find.textContaining(t.data.salvageNone), findsOneWidget);
+      expect(findShownContaining(t.data.salvageNone), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -719,7 +719,7 @@ void main() {
       await _tap(tester, find.widgetWithText(TextButton, t.data.salvageShort).first);
       expect(fake.salvagedFrom, ['1764000000000']);
       expect(fake.committed, hasLength(1));
-      expect(find.textContaining(t.data.salvaged(n: 1)), findsOneWidget);
+      expect(findShownContaining(t.data.salvaged(n: 1)), findsOneWidget);
       ScaffoldMessenger.of(tester.element(find.byType(ClosedCopiesSection))).clearSnackBars();
       await tester.pumpAndSettle();
 
@@ -748,7 +748,7 @@ void main() {
         backupControllerProvider.overrideWith(() => fake),
         importControllerProvider.overrideWith(() => _FixedImport(ImportFullReady('full.csv', _offer()))),
       ]);
-      expect(find.text('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
+      expect(findShown('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _tap(tester, find.widgetWithText(FilledButton, p.merge));
       expect(find.text(p.title), findsOneWidget);
@@ -756,7 +756,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(fake.committed, hasLength(1));
       // 병합 뒤: 건수와 되돌리기
-      expect(find.text('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
+      expect(findShown('${p.added} 3 · ${p.changed} 2 · ${p.deleted} 1 · ${p.revived} 4'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, t.importing.undo), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

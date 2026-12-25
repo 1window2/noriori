@@ -12,6 +12,8 @@ import 'package:noriori/features/map/ui/split_marker.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
 
+import 'shown_text.dart';
+
 /// 지도의 JR 녹색·그 밖 파랑 (DESIGN §7.1·§7.2): 토큰, 층 쌓기, 탄 점 필터, 반반 표식 그림, 범례.
 List<Map<String, Object?>> _layers(String style) =>
     ((jsonDecode(style) as Map<String, Object?>)['layers']! as List<Object?>).cast<Map<String, Object?>>();
@@ -353,7 +355,7 @@ void main() {
           await tester.scrollUntilVisible(find.text(text), 40, scrollable: find.byType(Scrollable).first);
           expect(find.text(text), findsOneWidget, reason: text);
         }
-        await tester.scrollUntilVisible(find.text(t.yearHint), 40, scrollable: find.byType(Scrollable).first);
+        await tester.scrollUntilVisible(findShown(t.yearHint), 40, scrollable: find.byType(Scrollable).first);
         expect(find.textContaining(t.legendHeat), findsOneWidget);
         expect(find.text(t.legendOff), findsNothing);
         expect(tester.takeException(), isNull);
@@ -371,7 +373,7 @@ void main() {
         expect(find.ancestor(of: find.text(locale.translations.transferKind.indirect), matching: find.byType(Opacity)), findsNothing);
         // 히트맵과 옛 철도망 안내는 그것을 켰을 때만이다
         expect(find.textContaining(t.legendHeat), findsNothing);
-        expect(find.text(t.yearHint), findsNothing);
+        expect(findShown(t.yearHint), findsNothing);
       });
     }
 

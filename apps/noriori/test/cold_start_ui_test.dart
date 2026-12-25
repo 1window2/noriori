@@ -16,6 +16,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart' show BrowseLine, LineStrip, Score, StripSegment;
 import 'package:noriori_store/noriori_store.dart' show NameBook;
 
+import 'shown_text.dart';
+
 /// 콜드 스타트의 첫 화면 언어와 이어서 타기 시트의 첫 그림 (13회차).
 void main() {
   group('언어 거울 파일', () {
@@ -142,7 +144,7 @@ void main() {
       expect(find.bySemanticsLabel(AppLocale.ko.buildSync().map.sheetHandle), findsNothing);
       final before = panel(tester);
       expect(before.bottom, closeTo(2532 / 3, 0.5));
-      final hint = tester.getRect(find.text(AppLocale.ko.buildSync().map.firstRideHint));
+      final hint = tester.getRect(findShown(AppLocale.ko.buildSync().map.firstRideHint));
       expect(before.bottom - hint.bottom, closeTo(12, 2));
       expect(height.value, closeTo(before.height, 0.5));
       await tester.drag(find.text('이어서 타기'), const Offset(0, -500));

@@ -527,7 +527,7 @@ class ServicePickSheet extends StatelessWidget {
                 shrinkWrap: true,
                 children: [
                   Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 0), child: Text(title, style: text.bodyMedium)),
-                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: Text(t.serviceNote, style: small)),
+                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: NoticeText(t.serviceNote, style: small)),
                   Divider(height: 1, color: tokens.hairline),
                   row('', Icon(Icons.horizontal_rule, size: 18, color: tokens.textMuted), t.serviceNone(line: legal), const []),
                   Divider(height: 1, color: tokens.hairline),

@@ -103,7 +103,7 @@ class TripListView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
-              children: [Text(t.empty), NoticeText(t.emptyHint, textAlign: TextAlign.center, style: text.bodySmall)],
+              children: [NoticeText(t.empty), NoticeText(t.emptyHint, textAlign: TextAlign.center, style: text.bodySmall)],
             ),
           ),
         ),

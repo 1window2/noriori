@@ -225,7 +225,7 @@ void main() {
       await tester.tap(find.text('나역'));
       await _settle(tester, 5);
       expect(find.text(t.split.pieces(n: 2)), findsOneWidget);
-      expect(find.textContaining(t.split.alightedAdded(n: 1)), findsNothing);
+      expect(findShownContaining(t.split.alightedAdded(n: 1)), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
@@ -276,7 +276,7 @@ void main() {
     await _settle(tester, 60);
     expect(find.byType(RecordSplitScreen), findsNothing);
     expect(find.byType(RecordEditScreen), findsNothing);
-    expect(find.text(t.split.done(n: 3)), findsOneWidget);
+    expect(findShown(t.split.done(n: 3)), findsOneWidget);
     final live = (await tester.runAsync(rig.live))!;
     expect(live, hasLength(3));
     final first = live.singleWhere((ride) => ride.rideId.value == 'r1');
@@ -310,7 +310,7 @@ void main() {
     expect(find.text(t.split.alightedAdded(n: 1)), findsOneWidget);
     await tester.tap(find.text(t.split.alightAtCuts));
     await _settle(tester, 5);
-    expect(find.textContaining(t.split.alightedAdded(n: 1)), findsNothing);
+    expect(findShownContaining(t.split.alightedAdded(n: 1)), findsNothing);
     await tester.tap(find.widgetWithText(FilterPill, t.split.lineBoundaries));
     await _settle(tester, 5);
     expect(find.text(t.split.pieces(n: 2)), findsOneWidget);
@@ -386,7 +386,7 @@ void main() {
       held.complete();
       await _settle(tester);
       expect(find.byType(RecordEditScreen), findsOneWidget);
-      expect(find.text(t.editRide.failed), findsOneWidget);
+      expect(findShown(t.editRide.failed), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

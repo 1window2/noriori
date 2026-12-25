@@ -515,7 +515,7 @@ class _SuccessorLink extends ConsumerWidget {
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(context.t.session.handNote, style: text.bodyMedium?.copyWith(color: context.tokens.textMuted)),
+        NoticeText(context.t.session.handNote, style: text.bodyMedium?.copyWith(color: context.tokens.textMuted)),
         TextButton(
           onPressed: () => context.push('/line/$lineId'),
           style: TextButton.styleFrom(

@@ -185,7 +185,7 @@ void main() {
       }
 
       await show(1);
-      expect(find.text('2건 가져옴'), findsOneWidget);
+      expect(findShown('2건 가져옴'), findsOneWidget);
       expect(findShown('날짜 모름으로 넣은 행 1건'), findsOneWidget);
       expect(findShownContaining('1950'), findsNothing);
       await show(0);
@@ -230,7 +230,7 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('새로 가져올 기록 없음'), findsOneWidget);
+      expect(findShown('새로 가져올 기록 없음'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
     });
@@ -570,7 +570,7 @@ void main() {
       expect(findShown('출발b → 도착b'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('day-2026-11-03')));
       await tester.pump();
-      expect(find.text('기록 없음'), findsOneWidget);
+      expect(findShown('기록 없음'), findsOneWidget);
     });
 
     // 9회차 4차 점검 R4B-09
@@ -675,7 +675,7 @@ void main() {
       ]),
     );
     await tester.pumpAndSettle();
-    expect(find.text('기록 없음'), findsOneWidget);
+    expect(findShown('기록 없음'), findsOneWidget);
   });
 
   testWidgets('기록 목록은 확인이 필요한 기록을 숨기지 않는다', (tester) async {
@@ -741,7 +741,7 @@ void main() {
       _app(BlockedStartScreen.noSpace(reason: 'ENOSPC', onAction: () => retried++), const []),
     );
     await tester.pumpAndSettle();
-    expect(find.text('저장 공간 부족'), findsOneWidget);
+    expect(findShown('저장 공간 부족'), findsOneWidget);
     await tester.tap(find.text('다시 시도'));
     expect(retried, 1);
   });

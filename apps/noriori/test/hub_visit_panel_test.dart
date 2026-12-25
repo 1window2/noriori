@@ -17,6 +17,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 환승역 「이 역에 가 봤음」 토글 (노선 고르기 카드·노선 시트 아래).
 
 const _today = '2026-12-19';
@@ -176,7 +178,7 @@ void main() {
       // 잠긴 갈래를 누르면 기록에서 고치라는 안내가 뜬다
       await tester.tap(find.text('JR'));
       await tester.pump();
-      expect(find.text(AppLocale.ko.buildSync().lineDetail.visitByRide), findsOneWidget);
+      expect(findShown(AppLocale.ko.buildSync().lineDetail.visitByRide), findsOneWidget);
       semantics.dispose();
     });
 
@@ -263,7 +265,7 @@ void main() {
     expect(find.byType(LineSheet), findsOneWidget, reason: '시트를 닫지 않는다');
     expect(find.byIcon(Icons.check), findsOneWidget, reason: 'JR 토글이 곧 켜진다');
     expect(find.byType(SnackBar), findsNothing, reason: '켤 때는 되돌리기를 띄우지 않는다');
-    expect(find.text(t.visitAdded), findsNothing);
+    expect(findShown(t.visitAdded), findsNothing);
     final saved = (await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!;
     expect([for (final v in saved) (v.node, v.tone)], [('x1', RailTone.jr)]);
 
@@ -272,7 +274,7 @@ void main() {
     await settle();
     expect(find.byType(LineSheet), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
-    expect(find.text(t.visitRemoved), findsOneWidget);
+    expect(findShown(t.visitRemoved), findsOneWidget);
     expect((await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!, isEmpty);
 
     // 승하차로 잠긴 갈래는 시트를 닫고 안내를 띄운다
@@ -282,7 +284,7 @@ void main() {
     await tester.tap(find.text('JR 외'));
     await tester.pumpAndSettle();
     expect(find.byType(LineSheet), findsNothing);
-    expect(find.text(t.visitByRide), findsOneWidget);
+    expect(findShown(t.visitByRide), findsOneWidget);
 
     await tester.pumpAndSettle(const Duration(seconds: 6));
     // DB 스트림을 붙든 화면을 먼저 내린다

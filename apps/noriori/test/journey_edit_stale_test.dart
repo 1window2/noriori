@@ -11,6 +11,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import 'real_pack_rig.dart';
+import 'shown_text.dart';
 
 /// 전체 수정을 연 사이 하위가 바뀌면(앞선 수정을 되돌림 등) 연 때의 값으로 덮어쓰지 않는다 (DESIGN §6.1 전체 수정).
 void main() {
@@ -114,7 +115,7 @@ void main() {
       final undone = await tester.runAsync(() => values(key));
       await tester.tap(find.byKey(const ValueKey('journey-edit-save')));
       await settle();
-      expect(find.text(locale.buildSync().journey.editStale), findsOneWidget);
+      expect(findShown(locale.buildSync().journey.editStale), findsOneWidget);
       expect(find.byType(JourneyScreen), findsOneWidget);
       expect(await tester.runAsync(() => values(key)), undone);
       expect(tester.takeException(), isNull);

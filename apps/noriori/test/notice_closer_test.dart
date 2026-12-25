@@ -7,6 +7,8 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/notice_snack.dart';
 import 'package:noriori/i18n/strings.g.dart';
 
+import 'shown_text.dart';
+
 // 시트나 대화상자가 열리면 앞 동작의 알림이 걷힌다 (DESIGN §8.2 되돌리기). 실제 라우터의 탭 안에서 본다.
 
 class _Opener extends StatelessWidget {
@@ -90,13 +92,13 @@ void main() {
         await _start(tester);
         await tester.tap(find.text('알림'));
         await tester.pumpAndSettle();
-        expect(find.text('앞 동작'), findsOneWidget);
+        expect(findShown('앞 동작'), findsOneWidget);
         await tester.tap(find.text('$kind $root'));
         await tester.pumpAndSettle();
         expect(find.byType(SnackBar), findsNothing);
         await tester.tap(find.text('$kind 안'));
         await tester.pumpAndSettle();
-        expect(find.text('창의 알림'), findsWidgets);
+        expect(findShown('창의 알림'), findsWidgets);
         await tester.pumpWidget(const SizedBox());
       });
     }
@@ -111,7 +113,7 @@ void main() {
         await tester.tap(find.text('$kind $root'));
         await tester.pumpAndSettle();
         expect(find.text('$kind 안'), findsOneWidget);
-        expect(find.text('앞 동작'), findsOneWidget);
+        expect(findShown('앞 동작'), findsOneWidget);
         expect(find.text('되돌리기'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       });
@@ -125,8 +127,8 @@ void main() {
     await tester.tap(find.text('시트 false'));
     showNotice(ScaffoldMessenger.of(tester.element(find.text('알림'))), '새 알림');
     await tester.pumpAndSettle();
-    expect(find.text('앞 동작'), findsNothing);
-    expect(find.text('새 알림'), findsOneWidget);
+    expect(findShown('앞 동작'), findsNothing);
+    expect(findShown('새 알림'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -147,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('메뉴'));
     await tester.pumpAndSettle();
-    expect(find.text('앞 동작'), findsOneWidget);
+    expect(findShown('앞 동작'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../map_style.dart';
 
@@ -257,7 +258,7 @@ class MapYearPanel extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(context.t.map.yearHint, style: Theme.of(context).textTheme.bodySmall),
+                NoticeText(context.t.map.yearHint, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

@@ -74,10 +74,10 @@ class BlockedStartScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              Text(title, style: text.headlineSmall),
-              Text(body, style: text.bodyLarge),
+              NoticeText(title, style: text.headlineSmall),
+              NoticeText(body, style: text.bodyLarge),
               // 같은 길을 다시 가는 재시도라 되풀이될 수 있다. 다음에 할 일을 적는다
-              if (_kind == _Blocked.retry) Text(start.retryHint, style: text.bodyMedium),
+              if (_kind == _Blocked.retry) NoticeText(start.retryHint, style: text.bodyMedium),
               if (action != null && onAction != null)
                 FilledButton(onPressed: onAction, child: Text(action)),
               if (onRescue case final rescue?) _RescueButton(rescue: rescue, original: _kind == _Blocked.noSpace),

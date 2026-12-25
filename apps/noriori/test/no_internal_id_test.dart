@@ -136,7 +136,7 @@ final _ownId = RegExp('^(?:$_id|key|station|operator|saved|solo|service|route|li
 final _leftId = RegExp('(?:^|[^\\w])(?:$_id|key|mainRoute)(?:\\.value)?[!?]?\$');
 
 /// `Text(x.lineId…)`, `name: x.lineId`처럼 ID를 글 자리에 그대로 주는 꼴.
-final _given = RegExp(r'(?:\b(?:Text|NoWidowText|MarqueeText|TextSpan)\(\s*(?:text:\s*)?|\b(?:name|title|label|text|subtitle|tooltip|semanticsLabel|hint)\s*:\s*)'
+final _given = RegExp(r'(?:\b(?:Text|NoWidowText|NoticeText|MarqueeText|TextSpan)\(\s*(?:text:\s*)?|\b(?:name|title|label|text|subtitle|tooltip|semanticsLabel|hint)\s*:\s*)'
     '((?:\\w+[!?]?\\.)*$_id(?:\\.value)?)!?\\s*[,)]');
 
 /// 글 안의 `$lineId`, `${leg.lineId.value}`.

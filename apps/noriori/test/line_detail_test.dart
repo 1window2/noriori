@@ -2009,7 +2009,7 @@ void main() {
         expect(piece.dateInput, '2024-05-05');
         expect(piece.note, '메모');
       }
-      expect(find.textContaining('기록 1건 수정'), findsOneWidget);
+      expect(findShownContaining('기록 1건 수정'), findsOneWidget);
       await tester.tap(find.text('되돌리기'));
       await settle(tester);
       final back = (await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted).toList();
@@ -2106,7 +2106,7 @@ void main() {
       await tester.tap(find.text('취소'));
       await settle(tester);
       expect((await live(tester)).keys.toSet(), {'inside', 'through', 'later'});
-      expect(find.textContaining('삭제됨'), findsNothing);
+      expect(findShownContaining('삭제됨'), findsNothing);
 
       await openClear(tester);
       await tester.tap(find.byKey(confirm));
@@ -2117,7 +2117,7 @@ void main() {
       expect(left['later']!.legs.single.lineId.value, lineId);
       final rest = [for (final r in left.values) if (r.rideId.value != 'later') r];
       expect(rest.single.legs.map((leg) => leg.lineId.value), ['l_tokaido_main_line']);
-      expect(find.textContaining('기록 2건 삭제됨'), findsOneWidget, reason: '확인 창의 건수와 같다');
+      expect(findShownContaining('기록 2건 삭제됨'), findsOneWidget, reason: '확인 창의 건수와 같다');
       await tester.tap(find.text('되돌리기'));
       await settle(tester);
       final back = await live(tester);
@@ -2163,7 +2163,7 @@ void main() {
       await tester.tap(find.byKey(confirm));
       await settle(tester);
       expect(await live(tester), isEmpty);
-      expect(find.textContaining('기록 1건 삭제됨'), findsOneWidget);
+      expect(findShownContaining('기록 1건 삭제됨'), findsOneWidget);
 
       await tester.runAsync(() => rig.session.records.apply(Change(
             before: const [],
@@ -2175,7 +2175,7 @@ void main() {
       await tester.tap(find.byKey(confirm));
       await settle(tester);
       expect((await live(tester)).keys.toSet(), {'through check', 'later check'});
-      expect(find.textContaining('기록 2건 삭제됨'), findsOneWidget);
+      expect(findShownContaining('기록 2건 삭제됨'), findsOneWidget);
       await tester.tap(find.text('되돌리기').last);
       await settle(tester);
       expect((await live(tester)).keys.toSet(), {'inside', 'check', 'through check', 'later check'});
@@ -2233,7 +2233,7 @@ void main() {
       await settle(tester);
       await openClear(tester);
       expect(find.byKey(confirm), findsNothing);
-      expect(find.textContaining('해제 불가'), findsOneWidget);
+      expect(findShownContaining('해제 불가'), findsOneWidget);
       expect((await live(tester)).keys, ['branch']);
     });
 
@@ -2352,7 +2352,7 @@ void main() {
     testWidgets('다른 노선으로 넘어간 계통은 진행률 대신 넘어간 노선을 안내한다 (足尾線 → わたらせ渓谷線)', skip: _skip != null, (tester) async {
       lineId = rig.line('아시오선');
       await show(tester);
-      expect(find.text('이관된 노선으로 기록'), findsOneWidget);
+      expect(findShown('이관된 노선으로 기록'), findsOneWidget);
       // 이름은 줄바꿈 규칙(noWidow)의 이음표가 들어 있어 빼고 본다
       String plain(String? text) => (text ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
       expect(find.byWidgetPredicate((w) => w is Text && plain(w.data).contains('와타라세 계곡선 →')), findsOneWidget);

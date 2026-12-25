@@ -13,7 +13,7 @@ Duration noticeDuration(String text, {bool action = false}) {
 
 /// 알림(스낵바)을 띄운다. 줄 선 알림과 지금 떠 있는 알림을 애니메이션을 기다리지 않고 바로 걷어내고 새 알림으로 바꾼다.
 /// 열람 전용 역을 잇달아 누르면 앞 알림이 줄을 서서 몇 초씩 늦게 다시 뜨던 것 (13회차 실기기)
-/// [noWidow]면 끝줄에 한 글자만 남지 않게 묶는다([NoWidowText])
+/// 한국어는 낱말 단위로 접는다([NoticeText]). [noWidow]면 이름이 든 글이라 글자가 차는 대로 접고 끝줄에 한 글자만 남지 않게 묶는다([NoWidowText])
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
   ScaffoldMessengerState messenger,
   String text, {
@@ -26,7 +26,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
   _closeOn(messenger);
   final shown = messenger.showSnackBar(
     SnackBar(
-      content: NoticeBox(child: noWidow ? NoWidowText(text) : Text(text)),
+      content: NoticeBox(child: noWidow ? NoWidowText(text) : NoticeText(text)),
       duration: duration ?? noticeDuration(text, action: action != null),
       persist: false,
       action: action,

@@ -25,6 +25,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 지우기 전에 묻는 창 (DESIGN §8.2 삭제 확인, 사용자 결정 2026-12-22).
 
 final _skip = !File('assets/pack/manifest.json').existsSync();
@@ -566,7 +568,7 @@ void main() {
         await tester.tap(find.byKey(_ok));
         await settle(tester);
         expect(tester.takeException(), isNull);
-        expect(find.text(t.session.saveFailed), findsOneWidget);
+        expect(findShown(t.session.saveFailed), findsOneWidget);
         expect(find.text(t.record.undo), findsNothing);
         expect(await gone(tester), isEmpty);
         tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
@@ -628,7 +630,7 @@ void main() {
       Future<void> told(String before) async {
         await settle(tester);
         expect(tester.takeException(), isNull);
-        expect(find.text(t.session.saveFailed), findsOneWidget);
+        expect(findShown(t.session.saveFailed), findsOneWidget);
         expect(find.text(t.record.undo), findsNothing);
         expect(await all(), before);
         tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();

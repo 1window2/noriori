@@ -34,6 +34,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import 'shown_id.dart';
+import 'shown_text.dart';
 
 // 실제 판으로 화면 흐름을 돈다. 팩은 tools/sync_pack.sh로 넣는다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
@@ -597,7 +598,7 @@ void main() {
     await tester.tap(find.text('기록하기'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _frames(tester, 30);
-    expect(find.text('저장 실패 · 기록 변경 없음'), findsOneWidget);
+    expect(findShown('저장 실패 · 기록 변경 없음'), findsOneWidget);
     expect(find.byType(RecordSessionScreen), findsOneWidget);
   });
 

@@ -26,6 +26,7 @@ import 'package:maplibre_gl/maplibre_gl.dart' show CameraPosition, LatLng;
 import 'package:noriori_store/noriori_store.dart' show NameBook;
 
 import 'fake_map.dart';
+import 'shown_text.dart';
 
 // 지도 첫 화면의 단추·판은 화면이 낮거나 좁아도 서로 겹치지 않고 모두 누를 수 있다. 지도를 닫거나 새로 만들어도 던지지 않는다
 
@@ -238,7 +239,7 @@ void main() {
                 '단독 보기': pill('지치부 본선'),
                 '히트맵 범례': find.byType(MapHeatLegend),
                 '연도 판': find.byType(Slider),
-                '연도 안내': find.text(t.yearHint),
+                '연도 안내': findShown(t.yearHint),
               },
               '백업 안내': find.byType(BackupNoticeBar),
             };

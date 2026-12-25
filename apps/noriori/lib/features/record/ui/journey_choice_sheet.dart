@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
@@ -320,7 +321,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
         spacing: 8,
         children: [
           Icon(Icons.info_outline, size: 16, color: tokens.textMuted),
-          Expanded(child: Text(t.noneHint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
+          Expanded(child: NoticeText(t.noneHint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
         ],
       );
     }

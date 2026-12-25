@@ -16,6 +16,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 기록 수정의 구간 카드: 고칠 수 있는 기록 판정, 잠긴 카드, 그날 탈 수 없는 구간의 빨간 카드, 닫기 확인, 좁은 폭·큰 글자.
 // 판 없이 작은 선로망으로 본다. 역 선택기를 거치는 흐름은 실제 판으로 flows_test가 본다.
 
@@ -443,19 +445,19 @@ void main() {
         await tester.pumpAndSettle();
         // 첫 하위(a→c): 안쪽 끝은 도착 c다
         await pick(tester, [_leg(0, 'l', 'o', 'a', 'd')]);
-        expect(find.text(t.journeyInnerEnd), findsOneWidget);
+        expect(findShown(t.journeyInnerEnd), findsOneWidget);
         expect(find.text(t.reset), findsNothing);
         ScaffoldMessenger.of(tester.element(find.byType(RecordEditScreen))).removeCurrentSnackBar();
         await tester.pumpAndSettle();
         // 날짜 칸 아래에도 같은 안내가 늘 있어, 알림이 하나 더 뜬다
         await pick(tester, [_leg(0, 'l', 'o', 'b', 'c')], date: '2021-05-05');
-        expect(find.text(t.journeyDate), findsNWidgets(2));
+        expect(findShown(t.journeyDate), findsNWidgets(2));
         expect(find.text(t.reset), findsNothing);
         ScaffoldMessenger.of(tester.element(find.byType(RecordEditScreen))).removeCurrentSnackBar();
         await tester.pumpAndSettle();
         // 바깥 끝(출발)만 바뀌면 받는다
         await pick(tester, [_leg(0, 'l', 'o', 'b', 'c')]);
-        expect(find.text(t.journeyInnerEnd), findsNothing);
+        expect(findShown(t.journeyInnerEnd), findsNothing);
         expect(find.text(t.reset), findsOneWidget);
       });
     }

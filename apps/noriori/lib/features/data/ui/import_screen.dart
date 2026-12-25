@@ -89,7 +89,7 @@ class _FullReview extends ConsumerWidget {
         children: [
           Text(fileName, style: Theme.of(context).textTheme.titleMedium),
           NoticeText(t.fullHint(count: rows)),
-          Text(previewCounts(context.t, offer.preview)),
+          NoticeText(previewCounts(context.t, offer.preview)),
           FilledButton(
             onPressed: offer.preview.total == 0 ? null : () => _confirm(context, ref),
             child: Text(context.t.data.preview.merge),
@@ -134,7 +134,7 @@ class _Merged extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(previewCounts(context.t, preview), style: Theme.of(context).textTheme.titleLarge),
+          NoticeText(previewCounts(context.t, preview), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           FilledButton(onPressed: () => context.pop(), child: Text(t.close)),
           if (entry != null)
@@ -236,7 +236,7 @@ class _Review extends ConsumerWidget {
                   if (total == 0)
                     Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text(t.nothing, style: Theme.of(context).textTheme.bodyMedium),
+                      child: NoticeText(t.nothing, style: Theme.of(context).textTheme.bodyMedium),
                     ),
                 ],
               ),
@@ -552,7 +552,7 @@ class _Finished extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(t.done(n: count, count: countLabel(count)), style: Theme.of(context).textTheme.titleLarge),
+          NoticeText(t.done(n: count, count: countLabel(count)), style: Theme.of(context).textTheme.titleLarge),
           if (undated > 0) NoticeText(t.undated(n: undated, count: countLabel(undated))),
           const SizedBox(height: 8),
           FilledButton(onPressed: () => context.pop(), child: Text(t.close)),

@@ -321,7 +321,7 @@ void main() {
         await tester.tap(removeButton);
         await tester.pumpAndSettle();
         expect(_shown('Service One'), findsNothing);
-        expect(find.text(t.search.recentRemoved), findsOneWidget);
+        expect(findShown(t.search.recentRemoved), findsOneWidget);
         expect(source.savedIds, ['s2']);
         await tester.tap(find.text(t.record.undo));
         await tester.pumpAndSettle();
@@ -337,7 +337,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(findShown(t.search.prompt), findsOneWidget);
         expect(find.text(t.search.recent), findsNothing);
-        expect(find.text(t.search.recentCleared), findsOneWidget);
+        expect(findShown(t.search.recentCleared), findsOneWidget);
         expect(source.savedIds, isEmpty);
         await tester.tap(find.text(t.record.undo));
         await tester.pumpAndSettle();
@@ -466,7 +466,7 @@ void main() {
           await tester.tap(confirm);
           await tester.pumpAndSettle();
           expect(source.savedIds, isEmpty);
-          expect(find.text(t.search.recentCleared), findsOneWidget);
+          expect(findShown(t.search.recentCleared), findsOneWidget);
           await tester.tap(find.text(t.record.undo));
           await tester.pumpAndSettle();
           expectTrash(source);

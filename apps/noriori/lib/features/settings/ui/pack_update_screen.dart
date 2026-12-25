@@ -29,7 +29,7 @@ class PackUpdateScreen extends ConsumerWidget {
           ListTile(
             title: Text(ref.watch(editionProvider)),
             subtitle: switch (ref.watch(packFactsProvider)) {
-              AsyncData(value: final v) => Text(
+              AsyncData(value: final v) => NoticeText(
                   context.t.settings.packSummary(stations: countLabel(v.stations), lines: countLabel(v.lines)),
                 ),
               _ => null,
@@ -73,15 +73,15 @@ class _Body extends ConsumerWidget {
       PackIdle() => column([check]),
       PackChecking() => column([
           const LinearProgressIndicator(),
-          Text(t.checking, style: text.bodyLarge),
+          NoticeText(t.checking, style: text.bodyLarge),
         ]),
       PackCurrent() => column([
-          Text(t.upToDate, style: text.bodyLarge),
+          NoticeText(t.upToDate, style: text.bodyLarge),
           OutlinedButton(onPressed: controller.check, child: Text(t.check)),
         ]),
       PackOffer(:final offer) => column([
-          Text(t.available(edition: offer.edition), style: text.titleMedium),
-          Text(t.size(size: _mb(offer.totalBytes)), style: text.bodyMedium),
+          NoticeText(t.available(edition: offer.edition), style: text.titleMedium),
+          NoticeText(t.size(size: _mb(offer.totalBytes)), style: text.bodyMedium),
           FilledButton(onPressed: controller.download, child: Text(t.download)),
         ]),
       PackDownloading(:final received, :final total, :final percent) => column([
@@ -89,15 +89,15 @@ class _Body extends ConsumerWidget {
             label: t.downloading(percent: '$percent'),
             child: LinearProgressIndicator(value: total == 0 ? null : received / total),
           ),
-          Text(t.downloading(percent: '$percent'), style: text.bodyLarge),
+          NoticeText(t.downloading(percent: '$percent'), style: text.bodyLarge),
           OutlinedButton(onPressed: controller.cancel, child: Text(t.cancel)),
         ]),
       PackVerifying() => column([
           const LinearProgressIndicator(),
-          Text(t.verifying, style: text.bodyLarge),
+          NoticeText(t.verifying, style: text.bodyLarge),
         ]),
       PackReady(:final edition) => column([
-          Text(t.installed(edition: edition), style: text.titleMedium),
+          NoticeText(t.installed(edition: edition), style: text.titleMedium),
           NoticeText(t.installedHint, style: text.bodyMedium),
           FilledButton(onPressed: ref.read(restartProvider), child: Text(t.apply)),
         ]),

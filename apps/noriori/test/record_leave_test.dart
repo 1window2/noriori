@@ -18,6 +18,7 @@ import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 
 import 'real_pack_rig.dart';
+import 'shown_text.dart';
 import 'wait_until.dart';
 
 // 화면이 닫히거나 바뀌는 사이의 기록 화면들: 저장 뒤 알림, 읽는 사이 떠나기, 읽기 실패, 끊긴 길게 누르기.
@@ -83,11 +84,11 @@ void main() {
   Future<void> undoFails(WidgetTester tester, ProviderContainer container) async {
     await waitUntil(tester, () => find.byType(RideTicket).evaluate().isNotEmpty);
     await frames(tester);
-    expect(find.text(t.planned.added), findsOneWidget, reason: '화면이 닫혀도 안내가 남는다');
+    expect(findShown(t.planned.added), findsOneWidget, reason: '화면이 닫혀도 안내가 남는다');
     await tester.runAsync(() => rig.session.db.customStatement(
         "CREATE TEMP TRIGGER no_undo BEFORE UPDATE ON ride BEGIN SELECT RAISE(ABORT, '실패'); END"));
     await tester.tap(find.descendant(of: find.byType(RideTicket), matching: find.text(t.record.undo)));
-    await waitUntil(tester, () => find.text(t.session.saveFailed).evaluate().isNotEmpty);
+    await waitUntil(tester, () => findShown(t.session.saveFailed).evaluate().isNotEmpty);
     await tester.runAsync(() => rig.session.db.customStatement('DROP TRIGGER no_undo'));
     await close(tester, container);
   }
@@ -170,7 +171,7 @@ void main() {
       ));
       await frames(tester);
       await tester.tap(find.byType(ListTile).last);
-      await waitUntil(tester, () => find.text(t.app.loadFailed).evaluate().isNotEmpty);
+      await waitUntil(tester, () => findShown(t.app.loadFailed).evaluate().isNotEmpty);
       expect(find.byType(RecordSessionScreen), findsNothing);
       expect(tester.takeException(), isNull);
       await close(tester, container);
@@ -183,7 +184,7 @@ void main() {
           builder: (context) => const RecordSessionScreen(edit: EditRouteSeed(lineId: 'l_nambu_line', routeId: null, dateInput: '2026-12-01')),
         ),
       ));
-      await waitUntil(tester, () => find.text(t.app.loadFailed).evaluate().isNotEmpty);
+      await waitUntil(tester, () => findShown(t.app.loadFailed).evaluate().isNotEmpty);
       await frames(tester);
       expect(find.byType(RecordSessionScreen), findsNothing);
       expect(router.canPop(), isFalse);
@@ -194,7 +195,7 @@ void main() {
     testWidgets('운행 계통 입력도 빈 화면에 머물지 않고 닫히며 알린다', skip: noPack != null, (tester) async {
       final (router, container) = await show(tester, overrides: [packReaderProvider.overrideWith((ref) => throw StateError('실패'))]);
       unawaited(router.push<void>('/service'));
-      await waitUntil(tester, () => find.text(t.app.loadFailed).evaluate().isNotEmpty);
+      await waitUntil(tester, () => findShown(t.app.loadFailed).evaluate().isNotEmpty);
       await frames(tester);
       expect(find.byType(ServiceSessionScreen), findsNothing);
       expect(find.text('처음'), findsOneWidget);

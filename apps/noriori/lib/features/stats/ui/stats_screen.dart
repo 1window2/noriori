@@ -287,7 +287,7 @@ class _Body extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(t.prefs, style: text.titleSmall)),
-            Text(t.prefHint, style: text.labelSmall),
+            NoticeText(t.prefHint, style: text.labelSmall),
           ],
         ),
         const SizedBox(height: 10),

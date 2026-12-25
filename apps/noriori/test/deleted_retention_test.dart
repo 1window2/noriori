@@ -92,7 +92,7 @@ void main() {
       // 빈 목록에도 기간을 알린다. 기간이 지나 사라진 기록을 찾는 사람이 본다
       await tester.pumpWidget(screen(const []));
       await tester.pumpAndSettle();
-      expect(find.text(t.empty), findsOneWidget);
+      expect(findShown(t.empty), findsOneWidget);
       expect(findShown(t.keep(days: restoreDays)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

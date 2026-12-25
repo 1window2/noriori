@@ -618,7 +618,7 @@ class _FormState extends ConsumerState<_Form> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.discardTitle),
-        content: Text(t.discardBody),
+        content: NoticeText(t.discardBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.keepEditing)),
           TextButton(

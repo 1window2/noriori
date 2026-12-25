@@ -25,6 +25,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 여러 노선 한 번에 기록의 「왕복」 (DESIGN §6.1, 사용자 결정 2026-12-22).
 
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
@@ -511,10 +513,10 @@ for (final (round, count) in [(false, 2), (true, 4)]) {
         await tester.tap(save);
         await settle();
         expect(find.text('목록'), findsOneWidget);
-        expect(find.text(t.planned.added), findsOneWidget);
+        expect(findShown(t.planned.added), findsOneWidget);
         expect(find.byType(RideTicket), findsOneWidget);
         expect(find.textContaining('D-3'), findsWidgets);
-        expect(find.text(t.journey.saved(n: count)), findsNothing);
+        expect(findShown(t.journey.saved(n: count)), findsNothing);
         Future<Iterable<Ride>> live() async =>
             (await tester.runAsync(() async => (await rig.session.records.snapshot()).rides.where((ride) => !ride.isDeleted)))!;
         expect([for (final ride in await live()) ride.dateInput], List.filled(count, future));
@@ -557,7 +559,7 @@ for (final (round, count) in [(false, 2), (true, 4)]) {
       await tester.tap(find.byKey(const ValueKey('journey-save')));
       await settle();
       expect(find.text('목록'), findsOneWidget);
-      expect(find.text(AppLocale.ko.buildSync().journey.savedRoundTrip(n: 4)), findsOneWidget);
+      expect(findShown(AppLocale.ko.buildSync().journey.savedRoundTrip(n: 4)), findsOneWidget);
       Future<int> live() async => (await tester.runAsync(() async =>
           (await rig.session.records.snapshot()).rides.where((ride) => !ride.isDeleted).length))!;
       expect(await live(), 4);

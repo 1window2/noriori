@@ -230,7 +230,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
-              children: [Text(t.empty), if (widget.scope == RideScope.home) NoticeText(t.emptyHint, textAlign: TextAlign.center)],
+              children: [NoticeText(t.empty), if (widget.scope == RideScope.home) NoticeText(t.emptyHint, textAlign: TextAlign.center)],
             ),
           ),
         ),

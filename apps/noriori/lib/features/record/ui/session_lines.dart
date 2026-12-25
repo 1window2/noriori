@@ -194,7 +194,7 @@ Future<bool> confirmLeave(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(t.leaveTitle),
-      content: Text(t.leaveBody),
+      content: NoticeText(t.leaveBody),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
         TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.leave)),

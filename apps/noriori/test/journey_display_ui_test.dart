@@ -27,6 +27,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 1.1.0 후보 표시: 시트(미니 띠·펼친 그림), 그림 누름(선택 해제·노드·조합 검증·대체), 「다른 경로 n」, 처음 쓰는 사용자 단순화
 // (docs/research/v1.1.0-candidate-display.md, v1.1.0-display-impl.md).
 
@@ -621,7 +623,7 @@ void main() {
     await tester.pumpAndSettle();
     final via = find.byKey(const ValueKey('choice-via'));
     expect(find.descendant(of: via, matching: find.text(t.viaFull)), findsOneWidget);
-    expect(find.text(t.viaHint), findsNothing);
+    expect(findShown(t.viaHint), findsNothing);
     await tester.tap(via);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, t.stationHint), 'f');

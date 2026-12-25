@@ -365,7 +365,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(t.discardTitle),
-        content: Text(t.discardBody),
+        content: NoticeText(t.discardBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.keepEditing)),
           TextButton(
@@ -995,7 +995,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                 if (cleared)
                   Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
+                    child: NoticeText(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
                   )
                 else if (journey != null) ...[
                   Padding(

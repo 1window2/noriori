@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
 
@@ -40,7 +41,7 @@ class BackupNoticeBar extends ConsumerWidget {
               spacing: 8,
               children: [
                 Icon(Icons.info_outline, size: 18, color: tokens.textMuted),
-                Flexible(child: Text(message, style: Theme.of(context).textTheme.bodySmall)),
+                Flexible(child: NoticeText(message, style: Theme.of(context).textTheme.bodySmall)),
               ],
             ),
           ),

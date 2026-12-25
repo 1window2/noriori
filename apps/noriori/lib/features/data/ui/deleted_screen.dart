@@ -50,7 +50,7 @@ class DeletedScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 8,
                 children: [
-                  Text(t.empty),
+                  NoticeText(t.empty),
                   NoticeText(
                     t.keep(days: restoreDays),
                     textAlign: TextAlign.center,
@@ -70,7 +70,7 @@ class DeletedScreen extends ConsumerWidget {
               if (index == 0) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(pageGutter, 12, pageGutter, 12),
-                  child: Text(t.keep(days: restoreDays), style: Theme.of(context).textTheme.bodySmall),
+                  child: NoticeText(t.keep(days: restoreDays), style: Theme.of(context).textTheme.bodySmall),
                 );
               }
               final record = list[index - 1];

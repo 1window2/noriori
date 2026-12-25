@@ -177,7 +177,7 @@ void main() {
     await tester.tap(find.text('데이터 출처'));
     await tester.pumpAndSettle();
     expect(find.textContaining('CC BY-SA 4.0'), findsWidgets);
-    expect(find.textContaining('国土数値情報（鉄道データ）'), findsOneWidget);
+    expect(findShownContaining('国土数値情報（鉄道データ）'), findsOneWidget);
     expect(find.text('OpenFreeMap'), findsOneWidget);
     expect(find.text('나무위키'), findsOneWidget);
   });
@@ -228,7 +228,7 @@ void main() {
       _app(const MaterialApp(home: BlockedStartScreen.restoreOnly())),
     );
     await tester.pumpAndSettle();
-    expect(find.text('기록 파일 손상'), findsOneWidget);
+    expect(findShown('기록 파일 손상'), findsOneWidget);
     expect(findShownContaining('삭제'), findsNothing);
     expect(findShownContaining('초기화'), findsNothing);
   });

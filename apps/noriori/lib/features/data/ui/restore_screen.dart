@@ -13,6 +13,7 @@ import '../../../app/widgets/nav_tile.dart';
 import '../../../app/log.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
+import '../../../app/widgets/text_rules.dart';
 
 /// 복원. 병합만 있으므로 파일을 잘못 골라도 새 기록이 사라지지 않는다.
 ///
@@ -90,10 +91,10 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       }, failed: context.t.data.notice.folderLost);
 
   /// 미리보기 → 확인 → 병합. 고를 수 없는 파일이면 그렇게 알린다.
-  Future<void> _offered(MergeOffer? offer, {String? lead}) async {
+  Future<void> _offered(MergeOffer? offer) async {
     if (!mounted) return;
     if (offer == null) return _say(context.t.data.refused);
-    await mergeWithPreview(context, offer, lead: lead, onReverted: _reloadShown);
+    await mergeWithPreview(context, offer, onReverted: _reloadShown);
     if (mounted) await _reload();
   }
 
@@ -147,21 +148,21 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       appBar: AppBar(title: AppBarTitle(t.restore)),
       body: ListView(
         children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 16), child: Text(t.restoreHint)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 16), child: NoticeText(t.restoreHint)),
           BackupFolderTile(folder: folder, onTap: _busy ? null : _pick),
           ListTile(
             title: Text(t.restoreFile),
-            subtitle: Text(t.restoreFileHint),
+            subtitle: NoticeText(t.restoreFileHint),
             enabled: !_busy,
             onTap: _pickFile,
           ),
           const Divider(height: 1),
           if (writable && files.isEmpty && _files != null)
-            Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(t.noFiles))),
+            Padding(padding: const EdgeInsets.all(24), child: Center(child: NoticeText(t.noFiles))),
           for (final file in files)
             ListTile(
               title: Text(file.exportedAt == null ? file.name : formatTime(file.exportedAt!)),
-              subtitle: Text(_describe(context, file)),
+              subtitle: NoticeText(_describe(context, file)),
               enabled: !_busy && file.state == CandidateState.ready,
               onTap: () => _merge(file),
             ),
@@ -182,14 +183,14 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
           if (finish != null) ...[
             const Divider(height: 1),
             ListTile(
-              title: Text(t.salvage),
-              subtitle: Text(t.salvageHint),
+              title: NoticeText(t.salvage),
+              subtitle: NoticeText(t.salvageHint),
               enabled: !_busy,
               onTap: _salvage,
             ),
             ListTile(
-              title: Text(t.exportQuarantined),
-              subtitle: Text(t.exportHint),
+              title: NoticeText(t.exportQuarantined),
+              subtitle: NoticeText(t.exportHint),
               enabled: writable && !_busy,
               onTap: _export,
             ),

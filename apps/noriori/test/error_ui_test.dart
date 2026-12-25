@@ -76,7 +76,7 @@ void main() {
       testWidgets('앱 안 ($brightness)', (tester) async {
         await tester.pumpWidget(_app(const Scaffold(body: WidgetErrorFallback()), brightness: brightness));
         expect(find.byIcon(Icons.error_outline), findsOneWidget);
-        expect(find.text(t.app.loadFailed), findsOneWidget);
+        expect(findShown(t.app.loadFailed), findsOneWidget);
         _expectClean(tester);
       });
     }

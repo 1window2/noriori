@@ -17,6 +17,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 지도에서 끈 방문의 되돌리기 (DESIGN §8.2). 실제 셸(아래 탭) 안에서 시트·카드를 띄워 알림이 보이고 눌리는지까지 본다.
 
 const _today = '2026-12-19';
@@ -266,7 +268,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(_on(tester), isFalse);
       expect([for (final v in await rig.live()) v.id], ['v3']);
-      expect(find.text(t.visitRemoved), findsOneWidget);
+      expect(findShown(t.visitRemoved), findsOneWidget);
       _expectClear(tester, find.byType(Switch), t.undo);
       await rig.tap(undo);
       expect(await rig.facts(), before);
@@ -450,7 +452,7 @@ void main() {
           await rig.settle();
           await rig.tap(control);
           expect(await rig.live(), hasLength(1), reason: place);
-          expect(find.text(words.lineDetail.visitRemoved), findsOneWidget);
+          expect(findShown(words.lineDetail.visitRemoved), findsOneWidget);
           _expectClear(tester, control, words.lineDetail.undo);
           await rig.tap(find.text(words.lineDetail.undo));
           expect(await rig.facts(), before, reason: place);

@@ -510,7 +510,7 @@ void main() {
           expect(findShown(hint), findsOneWidget);
           await tester.tap(find.text(start.rescue));
           await tester.pumpAndSettle();
-          expect(find.text(start.rescued), findsOneWidget);
+          expect(findShown(start.rescued), findsOneWidget);
         }
         expect(calls, 3);
       });
@@ -567,7 +567,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(share.shared, ['noriori-1.json']);
       expect(rescues, [false]);
-      expect(find.text('기록 파일 내보냄'), findsOneWidget);
+      expect(findShown('기록 파일 내보냄'), findsOneWidget);
     });
 
     testWidgets('공간 부족이면 원본 파일을 그대로 넘긴다', (tester) async {
@@ -615,12 +615,12 @@ void main() {
       expect(find.text('사용 중'), findsOneWidget);
       await tester.tap(find.text('새 데이터 확인'));
       await tester.pumpAndSettle();
-      expect(find.text('새 데이터 2027-01-01'), findsOneWidget);
-      expect(find.text('내려받기 크기 30.0 MB'), findsOneWidget);
+      expect(findShown('새 데이터 2027-01-01'), findsOneWidget);
+      expect(findShown('내려받기 크기 30.0 MB'), findsOneWidget);
       await tester.runAsync(() => tester.tap(find.text('내려받기')));
       await waitUntil(tester, () => downloader.finished);
       await tester.pumpAndSettle();
-      expect(find.text('새 데이터 준비 완료 · 2027-01-01'), findsOneWidget);
+      expect(findShown('새 데이터 준비 완료 · 2027-01-01'), findsOneWidget);
       await tester.tap(find.text('지금 적용'));
       expect(restarted, 1);
     });

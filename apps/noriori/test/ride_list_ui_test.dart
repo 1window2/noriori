@@ -341,7 +341,7 @@ void main() {
       await tester.pump();
       expect(await deleted(), isTrue);
       await tester.pump(const Duration(milliseconds: 750));
-      expect(find.text('기록 삭제됨'), findsOneWidget);
+      expect(findShown('기록 삭제됨'), findsOneWidget);
       await tester.tap(find.text('되돌리기'));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
@@ -432,7 +432,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 750));
-      expect(find.text('방문 삭제됨'), findsOneWidget);
+      expect(findShown('방문 삭제됨'), findsOneWidget);
       expect(find.text('되돌리기'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 6));
       await tester.pumpWidget(const SizedBox());
@@ -943,7 +943,7 @@ void main() {
       final all = (await tester.runAsync(store.allRides))!;
       expect(all.every((r) => r.isDeleted), isTrue);
       await tester.pump(const Duration(milliseconds: 750));
-      expect(find.text(t.journeyDeleted(n: 2)), findsOneWidget);
+      expect(findShown(t.journeyDeleted(n: 2)), findsOneWidget);
       await tester.tap(find.text(t.undo));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       expect((await tester.runAsync(store.allRides))!.every((r) => !r.isDeleted), isTrue);
@@ -1389,7 +1389,7 @@ void main() {
       await settle();
       expect(find.byType(StationSheet), findsOneWidget);
       expect(on(), isFalse);
-      expect(find.text(AppLocale.ko.buildSync().lineDetail.visitRemoved), findsOneWidget);
+      expect(findShown(AppLocale.ko.buildSync().lineDetail.visitRemoved), findsOneWidget);
       expect(await saved(), 0);
       await tester.pumpAndSettle(const Duration(seconds: 6));
       await tester.pumpWidget(const SizedBox());
@@ -1452,7 +1452,7 @@ void main() {
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       expect(find.byType(StationSheet), findsNothing);
-      expect(find.text('승하차 기록으로 표시된 역 · 기록에서 직접 수정'), findsOneWidget);
+      expect(findShown('승하차 기록으로 표시된 역 · 기록에서 직접 수정'), findsOneWidget);
       await tester.tap(find.text('기록 보기'));
       await tester.pumpAndSettle();
       expect(find.text('목록 $location'), findsOneWidget);

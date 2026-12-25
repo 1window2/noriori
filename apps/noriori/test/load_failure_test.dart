@@ -18,6 +18,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_text.dart';
+
 // 읽는 중과 읽기 실패가 빈 화면·「기록 없음」·끝없는 표시로 보이지 않고, 「다시 시도」가 실패한 것부터 다시 읽는지 본다.
 
 final _network = Network(
@@ -71,7 +73,7 @@ void main() {
       deletedNamesProvider.overrideWith((ref) async => const {}),
     ]);
     await _retry(tester);
-    expect(find.text(t.deleted.empty), findsOneWidget);
+    expect(findShown(t.deleted.empty), findsOneWidget);
   });
 
   testWidgets('수집', (tester) async {
@@ -108,7 +110,7 @@ void main() {
     testWidgets('$name: 읽는 동안 기록 없음으로 보이지 않는다', (tester) async {
       await _pump(tester, screen, [rideSummariesProvider.overrideWith((ref) => const Stream.empty())]);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.text(t.years.empty), findsNothing);
+      expect(findShown(t.years.empty), findsNothing);
     });
   }
 
@@ -122,7 +124,7 @@ void main() {
         rideRolesAtStationProvider.overrideWith((ref, station) => roles()),
       ]);
       await _retry(tester);
-      expect(find.text(t.record.empty), findsOneWidget);
+      expect(findShown(t.record.empty), findsOneWidget);
     });
   }
 }

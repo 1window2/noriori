@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -174,7 +175,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         spacing: 2,
         children: [
           Text(t.firstRide, style: text.titleMedium),
-          Text(t.firstRideHint, style: text.bodySmall),
+          NoticeText(t.firstRideHint, style: text.bodySmall),
         ],
       ),
     );
