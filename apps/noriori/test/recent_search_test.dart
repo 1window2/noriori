@@ -54,7 +54,7 @@ const _station = SearchRow(
 );
 
 /// 줄 제목·부제. NoWidowText는 끝줄 묶기 글자를 넣어 그린다
-Finder _shown(String text) => find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == text);
+Finder _shown(String text) => find.byWidgetPredicate((widget) => (widget is NoWidowText && widget.text == text) || (widget is NamesText && widget.text == text));
 
 Map<RecentSearchKey, SearchRow> _packOf(Iterable<SearchRow> rows) => {for (final row in rows) RecentSearchKey.of(row)!: row};
 

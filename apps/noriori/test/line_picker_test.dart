@@ -6,6 +6,8 @@ import 'package:noriori/features/record/ui/map_sheets.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import 'shown_text.dart';
+
 const _today = '2026-11-05';
 
 NetAttr _attr(String edge, String line, String to) => NetAttr(
@@ -70,16 +72,16 @@ Future<(List<String>, List<String>)> _pump(WidgetTester tester, {Offset at = con
   return (picked, info);
 }
 
-Color? _color(WidgetTester tester, String label) => tester.widget<Text>(find.text(label)).style?.color;
+Color? _color(WidgetTester tester, String label) => tester.widget<Text>(findShown(label)).style?.color;
 
 void main() {
   testWidgets('줄은 현행, 일부 폐지, 전체 폐선 순이다', (tester) async {
     await _pump(tester);
-    final tops = [for (final name in ['현행선', '일부폐지선', '폐선선']) tester.getTopLeft(find.text(name)).dy];
+    final tops = [for (final name in ['현행선', '일부폐지선', '폐선선']) tester.getTopLeft(findShown(name)).dy];
     expect(tops, orderedEquals([...tops]..sort()));
     expect(tops.toSet(), hasLength(3));
-    expect(find.text('이 구간 폐지'), findsOneWidget);
-    expect(find.text('폐선'), findsOneWidget);
+    expect(findShown('이 구간 폐지'), findsOneWidget);
+    expect(findShown('폐선'), findsOneWidget);
   });
 
   testWidgets('폐선 줄은 폐역 글자 색으로 흐리고 현행 줄은 본문 색이다', (tester) async {
@@ -92,7 +94,7 @@ void main() {
 
   testWidgets('줄을 누르면 기록으로, 정보 단추는 노선 상세로 간다', (tester) async {
     final (picked, info) = await _pump(tester);
-    await tester.tap(find.text('일부폐지선'));
+    await tester.tap(findShown('일부폐지선'));
     expect(picked, ['c']);
     expect(info, isEmpty);
     final buttons = find.byIcon(Icons.info_outline);
@@ -105,7 +107,7 @@ void main() {
   testWidgets('줄과 정보 단추의 터치 영역은 48dp 이상이다', (tester) async {
     await _pump(tester);
     for (final name in _names.values) {
-      final row = find.ancestor(of: find.text(name), matching: find.byType(InkWell)).first;
+      final row = find.ancestor(of: findShown(name), matching: find.byType(InkWell)).first;
       expect(tester.getSize(row).height, greaterThanOrEqualTo(48), reason: name);
     }
     for (final button in tester.widgetList(find.byType(IconButton))) {
@@ -137,7 +139,7 @@ void main() {
     expect(name, findsOneWidget);
     expect(tester.widget<Text>(name).style?.fontSize, Theme.of(tester.element(name)).textTheme.titleSmall?.fontSize);
     // 역 이름은 노선 줄보다 위다
-    expect(tester.getTopLeft(name).dy, lessThan(tester.getTopLeft(find.text('현행선')).dy));
+    expect(tester.getTopLeft(name).dy, lessThan(tester.getTopLeft(findShown('현행선')).dy));
     expect(find.bySemanticsLabel('新宿 · 이 역을 지나는 노선'), findsOneWidget);
     expect(find.bySemanticsLabel('이 자리를 지나는 노선'), findsNothing);
 

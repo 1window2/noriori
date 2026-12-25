@@ -252,8 +252,8 @@ class StationSheet extends ConsumerWidget {
                 StationLineKind.closed => t.closed,
               };
               return ListTile(
-                title: Text(nameIn(book.lines, line.lineId), style: dim ? TextStyle(color: closed) : null),
-                subtitle: note == null ? null : Text(note, style: dim ? TextStyle(color: closed) : null),
+                title: NamesText(nameIn(book.lines, line.lineId), style: dim ? TextStyle(color: closed) : null),
+                subtitle: note == null ? null : NamesText(note, style: dim ? TextStyle(color: closed) : null),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _record(
                   context,
@@ -789,8 +789,8 @@ class _PickerRow extends StatelessWidget {
             child: Row(
               spacing: 8,
               children: [
-                Expanded(child: Text(name, style: style?.copyWith(color: color))),
-                if (note case final note?) Text(note, style: noteStyle?.copyWith(color: color)),
+                Expanded(child: NamesText(name, style: style?.copyWith(color: color))),
+                if (note case final note?) NamesText(note, style: noteStyle?.copyWith(color: color)),
                 IconButton(
                   tooltip: context.t.mapSheet.lineInfo(line: name),
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

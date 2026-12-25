@@ -147,9 +147,9 @@ class LineNamesText extends StatelessWidget {
 
         var count = names.length;
         // 다 들어가지 않으면 「외 n」을 붙이고 들어갈 때까지 줄인다. 하나도 못 넣으면 하나에 말줄임이다
-        while (count > 1 && !fits(_text(count))) {
+        while (count > 1 && !fits(namesOf(context, _text(count)))) {
           count--;
         }
-        return Text(_text(count), style: style, maxLines: maxLines, overflow: TextOverflow.ellipsis);
+        return NamesText(_text(count), style: style, maxLines: maxLines, overflow: TextOverflow.ellipsis);
       });
 }

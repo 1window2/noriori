@@ -128,12 +128,12 @@ class _BranchTile extends ConsumerWidget {
                           spacing: 10,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            NoWidowText(
+                            NamesText(
                               '$name$station',
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                             ),
                             if (arrow != null)
-                              NoWidowText(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                              NamesText(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                           ],
                         ),
                       ),
@@ -296,10 +296,10 @@ class _EndTile extends ConsumerWidget {
                             TextSpan(
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                               children: [
-                                TextSpan(text: noWidow(name)),
+                                TextSpan(text: namesOf(context, name)),
                                 if (where != null) ...[
                                   const WidgetSpan(child: SizedBox(width: 10)),
-                                  TextSpan(text: noWidow(where), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                                  TextSpan(text: namesOf(context, where), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                                 ],
                               ],
                             ),

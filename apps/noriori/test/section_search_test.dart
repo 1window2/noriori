@@ -218,7 +218,7 @@ void main() {
       await tester.enterText(find.byType(TextField), text);
       await settle(tester);
       expect(find.byWidgetPredicate((w) => w is NoWidowText && w.text == title), findsOneWidget);
-      final second = find.byWidgetPredicate((w) => w is NoWidowText && w.text == subtitle);
+      final second = find.byWidgetPredicate((w) => w is NamesText && w.text == subtitle);
       expect(second, findsOneWidget);
       await tester.tap(second);
       expect((picked.single.lineId, picked.single.serviceId), ('l_yosan_line', null));

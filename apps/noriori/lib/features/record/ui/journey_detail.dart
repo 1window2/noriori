@@ -417,14 +417,14 @@ class JourneyLegBand extends StatelessWidget {
                           LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
                           Flexible(
                             child: Text.rich(TextSpan(children: [
-                              TextSpan(text: '$name$note', style: text.bodyMedium?.copyWith(color: tokens.text)),
+                              TextSpan(text: namesOf(context, '$name$note'), style: text.bodyMedium?.copyWith(color: tokens.text)),
                               TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
                             ])),
                           ),
                         ],
                       ),
                     ),
-                    if (service && recorded != null) Padding(padding: const EdgeInsets.only(left: 2), child: Text(recorded, style: small)),
+                    if (service && recorded != null) Padding(padding: const EdgeInsets.only(left: 2), child: NamesText(recorded, style: small)),
                     if (onPick != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -501,8 +501,8 @@ class ServicePickSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: Text(label, style: text.bodyLarge))]),
-                      for (final note in notes) Text(note, style: small),
+                      Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: NamesText(label, style: text.bodyLarge))]),
+                      for (final note in notes) NamesText(note, style: small),
                     ],
                   ),
                 ),

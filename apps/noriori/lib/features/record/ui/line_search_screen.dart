@@ -261,7 +261,7 @@ class _ResultTile extends ConsumerWidget {
     return ListTile(
       contentPadding: remove == null ? null : const EdgeInsetsDirectional.only(start: 24, end: 12),
       title: NoWidowText(row.title, style: dim),
-      subtitle: NoWidowText(
+      subtitle: NamesText(
         row.serviceId == null ? row.subtitle : [t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · '),
         style: dim,
       ),

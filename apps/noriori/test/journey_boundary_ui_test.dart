@@ -311,7 +311,7 @@ void main() {
       ));
     }
 
-    String shown(WidgetTester tester) => tester.widget<Text>(find.descendant(of: find.byType(LineNamesText), matching: find.byType(Text))).data!;
+    String shown(WidgetTester tester) => spoken(tester.widget<Text>(find.descendant(of: find.byType(LineNamesText), matching: find.byType(Text))).data!);
 
     for (final locale in AppLocale.values) {
       testWidgets('넘치면 두 줄에 맞게 줄이고 「외 n」을 붙인다 (${locale.languageCode})', (tester) async {

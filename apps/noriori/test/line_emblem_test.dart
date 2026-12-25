@@ -15,6 +15,8 @@ import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import 'shown_text.dart';
+
 /// 노선 기호 그림 (docs/research/v1.1.0-line-emblems.md). 파일·비율은 모두 자료(data/overrides/emblems.json)에서 읽는다.
 /// 그림을 바꿔 끼워도 이 시험은 고치지 않는다.
 void main() {
@@ -620,7 +622,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       for (final id in [widest, metro.id]) {
-        expect(tester.getSize(find.textContaining(id)).width, greaterThan(60), reason: id);
+        expect(tester.getSize(findShownContaining(id)).width, greaterThan(60), reason: id);
       }
     });
   }

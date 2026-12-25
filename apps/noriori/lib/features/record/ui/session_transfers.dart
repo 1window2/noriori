@@ -150,7 +150,7 @@ class _LaneEnds extends StatelessWidget {
     final parts = [
       for (final word in words)
         // 한 줄에 드는 이름만 이름 안에서 끊지 않는다
-        if (textWidth(context, word, style) <= room) keepTogether(word) else noWidow(word),
+        if (textWidth(context, word, style) <= room) keepTogether(word) else namesOf(context, word),
     ];
     return [parts.first, if (parts.length > 1) parts.skip(1).join('\u00A0· ')].join(' › ');
   }
@@ -282,9 +282,10 @@ class _Transfers extends StatelessWidget {
     return TextSpan(
       children: [
         for (final (index, entry) in entries.indexed) ...[
-          if (index > 0) TextSpan(text: ' · ', style: style?.copyWith(color: tokens.textClosed)),
+          // 「·」은 앞 이름에 붙어 줄머리에 오지 않는다
+          if (index > 0) TextSpan(text: '\u00A0· ', style: style?.copyWith(color: tokens.textClosed)),
           TextSpan(
-            text: noWidow(entry.text),
+            text: namesOf(context, entry.text),
             style: style?.copyWith(color: entry.gone ? tokens.textClosed : tokens.textMuted),
           ),
         ],
@@ -301,13 +302,13 @@ class _Transfers extends StatelessWidget {
       for (final item in group.items) {
         // 이관 뒤 폐지되면 선은 3단계이고 글자는 폐선색이다 (DESIGN §8.1)
         for (final line in _handedTexts(context, item, stop: stop, state: state, lines: lines)) {
-          children.add(NoWidowText(line.text, style: text.bodySmall?.copyWith(color: line.closed ? tokens.textClosed : tokens.textMuted)));
+          children.add(NamesText(line.text, style: text.bodySmall?.copyWith(color: line.closed ? tokens.textClosed : tokens.textMuted)));
         }
       }
       final entries = _entriesOf(context, group.items, stop: stop, state: state, lines: lines, sameCompany: sameCompany, isJr: isJr)
         ..removeWhere((e) => !e.gone && e.station.isEmpty && e.names.length == 1 && drawn.contains(e.first));
       if (entries.isEmpty) continue;
-      final body = Text.rich(_span(entries, context));
+      final body = Text.rich(_span(entries, context), semanticsLabel: entries.map((e) => e.text).join(' · '));
       final number = group.number;
       children.add(
         number == null

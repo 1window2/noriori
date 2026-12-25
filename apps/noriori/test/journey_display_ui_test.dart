@@ -874,7 +874,7 @@ void main() {
     testWidgets('「정하지 않음」은 맨 위 고정이고 빈 글을 돌려준다', (tester) async {
       final t = AppLocale.ko.buildSync().journey;
       await pumpSheet(tester);
-      expect(find.text(t.serviceNone(line: _book.lines['l4']!)), findsOneWidget);
+      expect(findShown(t.serviceNone(line: _book.lines['l4']!)), findsOneWidget);
       expect(find.text(t.serviceTitle), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('service-option-none')));
       await tester.pumpAndSettle();
@@ -1012,12 +1012,12 @@ void main() {
     for (final source in [LegMarkSource.auto, LegMarkSource.picked]) {
       for (final note in ['', ' (덴엔쵸후 경유)']) {
         await pump(source, '메구로선', note: note);
-        expect(find.textContaining('메구로선$note', findRichText: true), findsOneWidget);
-        expect(find.textContaining(t.recordedAs(line: '')), findsNothing, reason: '$source');
-        expect(find.textContaining(t.autoService), findsNothing, reason: '$source');
+        expect(findShownContaining('메구로선$note'), findsOneWidget);
+        expect(findShownContaining(t.recordedAs(line: '')), findsNothing, reason: '$source');
+        expect(findShownContaining(t.autoService), findsNothing, reason: '$source');
       }
       await pump(source, '토요코선');
-      expect(find.textContaining(t.recordedAs(line: '메구로선')), findsOneWidget, reason: '$source');
+      expect(findShownContaining(t.recordedAs(line: '메구로선')), findsOneWidget, reason: '$source');
     }
   });
 

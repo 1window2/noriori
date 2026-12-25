@@ -1526,9 +1526,9 @@ void main() {
       await tester.tap(find.text('시트'));
       await tester.pumpAndSettle();
       expect(find.text(label), findsOneWidget);
-      expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(find.text('도요코선')).dy));
+      expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(findShown('도요코선')).dy));
       // 글자 왼쪽 시작이 노선 줄과 같다 (앱 기본 24dp 여백으로 더 들여 쓰지 않는다)
-      expect(tester.getTopLeft(find.text(label)).dx, tester.getTopLeft(find.text('도요코선')).dx);
+      expect(tester.getTopLeft(find.text(label)).dx, tester.getTopLeft(findShown('도요코선')).dx);
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(find.byType(LineSheet), findsNothing, reason: '시트를 닫고 간다');
@@ -1558,9 +1558,9 @@ void main() {
       expect(find.text(label), findsOneWidget);
       expect(tester.getSize(find.byType(IntrinsicWidth)).width, plain);
       expect(tester.widget<ListTile>(find.ancestor(of: find.text(label), matching: find.byType(ListTile))).dense, isTrue);
-      expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(find.text('도요코선')).dy));
+      expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(findShown('도요코선')).dy));
       // 글자 왼쪽 시작이 노선 줄과 같다 (앱 기본 24dp 여백으로 더 들여 쓰지 않는다)
-      expect(tester.getTopLeft(find.text(label)).dx, tester.getTopLeft(find.text('도요코선')).dx);
+      expect(tester.getTopLeft(find.text(label)).dx, tester.getTopLeft(findShown('도요코선')).dx);
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(find.byType(LinePicker), findsNothing, reason: '카드를 닫고 간다');

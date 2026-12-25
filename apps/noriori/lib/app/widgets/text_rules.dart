@@ -30,6 +30,38 @@ String keepKoreanWords(String text) => _bindLatin(text)
       .join(' ')
       .replaceAll(' ·', '\u00A0·');
 
+/// [keepNames]가 줄을 바꿔도 되는 자리: 빈칸 뒤, 붙여 쓴 가운뎃점 뒤, 붙여 쓴 여는 괄호 앞, 두 역 이름을 잇는 「~」 뒤
+final _nameBreak = RegExp(r'(?<= )|(?<=·)(?! )|(?<=[^ \u00A0])(?=\()|(?<=[~～])(?=[가-힣])');
+final _hangul = RegExp(r'[가-힣]');
+
+/// 노선·역 이름이 이어지는 한국어 보조 글(환승 줄, 역·계통 고르기의 둘째 줄)을 이름의 마디에서만 접는다(「토자/이선」「교토에키마/에」「메/이코선」
+/// 방지, 2026-12-25). 마디는 [_nameBreak]이고, 「·」과 「외 3」의 수는 앞에 붙인다. 한 마디가 줄보다 길 때만 글자 사이에서 끊긴다.
+/// 한국어 이름이 없어 일본어로 남은 마디는 [kinsoku]만 지킨다. 역 이름 하나를 크게 적는 줄은 [NoWidowText]다
+String keepNames(String text) => _bindLatin(text)
+    .replaceAll(' ·', '\u00A0·')
+    .replaceAll(RegExp(r'(?<=외) (?=\d)'), '\u00A0')
+    .split(_nameBreak)
+    .map((piece) => _hangul.hasMatch(piece) ? piece.trimRight().runes.map(String.fromCharCode).join('\u2060') + (piece.endsWith(' ') ? ' ' : '') : kinsoku(piece))
+    .join();
+
+/// 화면 언어에 맞춘 [keepNames]. 한국어가 아니면 [noWidow]다
+String namesOf(BuildContext context, String text) =>
+    Localizations.maybeLocaleOf(context)?.languageCode == 'ko' ? keepNames(text) : noWidow(text);
+
+/// 이름이 이어지는 보조 글([namesOf]). 화면 읽기에는 묶음 표식이 없는 원래 글을 넘긴다
+class NamesText extends StatelessWidget {
+  const NamesText(this.text, {super.key, this.style, this.maxLines, this.overflow});
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(namesOf(context, text), style: style, maxLines: maxLines, overflow: overflow, semanticsLabel: spoken(text));
+}
+
 /// 일본어 줄머리 금칙: 작은 가나·장음·닫는 부호 앞에서는 줄을 바꾸지 않는다(「たばたしんごうじ|ょう」 금지, 5회차 2026-11-26).
 /// 줄 안에서는 여전히 글자가 차는 대로 끊고(사용자 결정 2026-11-16), 금칙 글자만 앞 글자에 붙인다. 글자 사이에 폭 없는 이음표(U+2060)를 넣는다
 final _kinsokuHead = RegExp(r'(?=[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰ-ㇿー々ゝゞヽヾ・·、。，．）」』】〕〉》！？])');
@@ -65,7 +97,7 @@ const _latinWordMax = 5;
 const _latinTailMax = 14;
 
 /// 여러 줄로 접힐 수 있는 화면 글. 마지막 줄에 한 글자(영어는 한 낱말)만 남지 않게 한다(「도쿄메트로 치요다/선」「신하마마츠(구) 3/역」, 10회차 화면 순회 F4 2026-12-07).
-/// 한국어·일본어는 줄 안에서 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16). 바꾸는 것은 다음뿐이다:
+/// 한국어·일본어는 줄 안에서 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16. 이름이 이어지는 한국어 보조 글은 [keepNames]). 바꾸는 것은 다음뿐이다:
 /// 일본어 줄머리 금칙([kinsoku], 가운뎃점 「·」 포함), 수와 단위(「3역」「3駅」「3 km」「3 stops」「1-chome」「0% → 40%」)와 영어 날짜(「Dec 18, 2026」)를 붙이기,
 /// 문단마다 마지막 두 글자와 그 뒤 닫는 괄호·부호를 붙이기(한글·가나·한자 없는 문단은 마지막 두 낱말 사이 빈칸을 묶기, 둘이 짧을 때만).
 /// 붙이는 자리에는 폭 없는 이음표(U+2060)를 넣고 사이 빈칸은 줄 안 바뀌는 빈칸으로 바꾼다. 글 폭은 그대로다.
