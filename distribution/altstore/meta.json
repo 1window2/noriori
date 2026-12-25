@@ -23,10 +23,10 @@
   "screenshots": {
    "iphone": [
     "distribution/altstore/screenshots/iphone/01-map.png",
-    "distribution/altstore/screenshots/iphone/02-line.png",
-    "distribution/altstore/screenshots/iphone/03-record.png",
+    "distribution/altstore/screenshots/iphone/02-routes.png",
+    "distribution/altstore/screenshots/iphone/03-rides.png",
     "distribution/altstore/screenshots/iphone/04-stats.png",
-    "distribution/altstore/screenshots/iphone/05-rides.png"
+    "distribution/altstore/screenshots/iphone/05-line.png"
    ]
   }
  }
