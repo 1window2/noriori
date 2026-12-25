@@ -387,6 +387,25 @@ void main() {
     });
   }
 
+  // 운행 계통 하나로 보이는 구간 안의 「내려서 환승함」은 처음부터 켜져 있다(사용자 결정 2026-12-21). 상세 머리와 목록의 환승 수는 표시 구간
+  // 사이에서만 세므로 「노선 1 · 환승 없음」이고, 안쪽 스위치를 켜고 꺼도 그대로다. 다른 노선으로 넘어가는 경계는 스위치를 따라 센다
+  testWidgets('한 운행 계통 안의 경계는 스위치가 켜져 있어도 환승으로 세지 않고, 목록과 상세 머리가 같은 수다: 新宿→東京', (tester) async {
+    final display = (await tester.runAsync(() => _packDisplays(const [('n_shinjuku', 'n_tokyo')])))!.single;
+    final rapid = display.choices.firstWhere((c) => c.segments.length == 1 && c.journey.legs.length > 1);
+    final resting = [for (final call in rapid.calls) call.defaultAlighted];
+    expect(resting, contains(true), reason: '안쪽 스위치가 켜져 있다');
+    expect(shownTransfersOf(rapid.segments, resting), 0);
+    expect(rapid.shownTransfers, 0);
+    expect(shownTransfersOf(rapid.segments, List.filled(resting.length, false)), 0);
+    for (final choice in display.choices) {
+      final alight = [for (final call in choice.calls) call.defaultAlighted];
+      expect(shownTransfersOf(choice.segments, alight), choice.shownTransfers, reason: choice.reading);
+    }
+    final two = display.choices.firstWhere((c) => c.segments.length == 2);
+    expect(shownTransfersOf(two.segments, List.filled(two.calls.length, true)), 1);
+    expect(shownTransfersOf(two.segments, List.filled(two.calls.length, false)), 0);
+  });
+
   testWidgets('같은 노선이라도 방향을 바꾸는 역에서는 표시 구간을 나누고 환승으로 센다: 川崎→八丁畷의 尻手', (tester) async {
     final display = (await tester.runAsync(() => _packDisplays(const [('n_kawasaki', 'n_hatchonawate'), ('n_osaki', 'n_musashi_kosugi')])))!;
     final turned = display.first.choices.first;
