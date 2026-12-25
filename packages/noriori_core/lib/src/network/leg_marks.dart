@@ -18,6 +18,7 @@ import 'service_splitter.dart';
 // 1. 사용자가 고른 계통(구간에 저장).
 // 2. 탈 수 있는 넓지 않은 계통이 정확히 하나면 그 계통(자동). 구간의 법적 노선도 기본 계통으로 세므로, 한 노선 구간만 덮는 계통
 //    (東北新幹線 福島→仙台의 秋田新幹線)으로 이름이 바뀌지 않는다. 법적 노선과 이름이 같은 계통(大阪環状線 등)은 그 노선이다.
+//    그날 다른 노선의 일부이던 선로에 그 선로만 다니는 계통이 있으면 그 계통이 선로의 이름이라 법적 노선을 세지 않는다([_Cover.names]).
 // 3. 법적 노선(그날 표시 노선). 그날 계통 자료가 없어도 여기다(표식 없음).
 //
 // 탈 수 있는 계통: 구간의 묶음에 대어 본다. 자동 이름의 묶음은 운행 계통 이음(S)·경유 쪼갬(V)으로 이어진 구간 전부이고, 고를 거리의
@@ -82,7 +83,7 @@ enum LegMarkSource {
   /// 사용자가 고른 계통.
   picked,
 
-  /// 이어진 구간 전체를 덮는 계통이 정확히 하나라 자동으로 정함.
+  /// 이어진 구간 전체를 덮는 계통이 정확히 하나이거나, 그 선로만의 계통이라 자동으로 정함.
   auto,
 
   /// 법적 노선.
@@ -201,6 +202,16 @@ List<LegMark> legMarks(
     for (var i = 0; i < legs.length; i++)
       [for (final s in covers[i]) if (surelyCovered(on, cover.periods(s, legs[i].routeId, legEdges[i]))) s],
   ];
+  final resolver = RouteResolver(network);
+  final shownLines = [
+    for (final leg in legs)
+      legLineOf(
+              network,
+              resolver.record(leg.routeId, leg.from, leg.to, date: journey.dated ? on : null, direction: leg.direction),
+              leg.routeId,
+              journey.dated ? on : null)
+          .shown,
+  ];
   // 고른 계통은 그날일 수만 있는 이음도 넘고, 자동 이름은 확실한 이음만 넘는다
   bool joins(int b) => b < calls.length && calls[b].joinable;
   bool joined(int b) => b < calls.length && calls[b].joined;
@@ -236,6 +247,19 @@ List<LegMark> legMarks(
         return _boards(network, journey, cover, s, (lo, hi), alightAt, only: i).isNotEmpty ? s : null;
       }(),
   ];
+  // 구간마다 그 선로만의 계통(하나뿐이고 두 끝에 설 때). 법적 노선의 자리를 대신한다
+  final named = [
+    for (var j = 0; j < legs.length; j++)
+      switch ([
+        for (final s in sure[j])
+          if (cover.names(s, legs[j].lineId, shownLines[j], legs[j].routeId, legEdges[j]) &&
+              surelyCovered(on, _boards(network, journey, cover, s, (j, j), alightAt)))
+            s,
+      ]) {
+        [final one] => one,
+        _ => null,
+      },
+  ];
   final run = List.filled(legs.length, 0);
   final shown = List<String?>.filled(legs.length, null);
   final source = List.filled(legs.length, LegMarkSource.legal);
@@ -266,8 +290,8 @@ List<LegMark> legMarks(
     for (var j = i; j <= k; j++) {
       final line = legs[j].lineId;
       final own = {...sure[j]};
-      // 법적 노선 자체가 기본 계통이다. 이름이 같은 계통이 덮으면 그 계통이 노선을 대신한다
-      if (!own.any((s) => sameNamed.exact[s] == line)) own.add('\u0000$line');
+      // 법적 노선 자체가 기본 계통이다. 이름이 같은 계통이 덮거나 그 선로만의 계통이 있으면 그 계통이 노선을 대신한다
+      if (named[j] == null && !own.any((s) => sameNamed.exact[s] == line)) own.add('\u0000$line');
       common = common == null ? own : common.intersection(own);
     }
     // 계통은 묶음의 두 끝(탄 역·내린 역)에 서야 한다. 법적 노선 자체는 늘 선다
@@ -284,19 +308,19 @@ List<LegMark> legMarks(
     } else {
       for (var j = i; j <= k; j++) {
         run[j] = next++;
+        if (named[j] case final service?) {
+          shown[j] = service;
+          source[j] = LegMarkSource.auto;
+        }
       }
     }
     i = k + 1;
   }
-  final resolver = RouteResolver(network);
   return [
     for (var j = 0; j < legs.length; j++)
       () {
         final leg = legs[j];
-        final shownLine = legLineOf(
-                network, resolver.record(leg.routeId, leg.from, leg.to, date: journey.dated ? on : null, direction: leg.direction),
-                leg.routeId, journey.dated ? on : null)
-            .shown;
+        final shownLine = shownLines[j];
         final lineStretches = _stretchesOf(network, rows.hues, leg, legEdges[j], at);
         final lineWhole = rows.hues.whole(shownLine, day: at);
         // 법적 노선 자신의 기호: 노선 행과, 이름이 같아 노선 자체로 보는 계통 행
@@ -765,6 +789,20 @@ final class _Cover {
   /// 그날일 수 있는 판 하나라도 구간을 통째로 덮는가.
   bool covers(String service, String routeId, List<String> edges) =>
       editions(service).any((edition) => coveredBy(edition, routeId, edges));
+
+  /// 계통 [service]가 노선 [line]의 구간(계통 [routeId], 칸 [edges])이 깔린 선로만의 이름인가: 그날 그 선로는 다른 노선 [owner]의 일부이고
+  /// ([shownLineOf]), 계통이 그날 지나는 칸이 모두 그 선로 안이다(2008년 전 副都心線 자리의 有楽町線（新線）). 밖까지 달리는 계통(1964년 전
+  /// 横浜–桜木町의 京浜東北線)은 지나는 열차일 뿐 선로의 이름이 아니다.
+  bool names(String service, String line, String owner, String routeId, List<String> edges) {
+    if (owner == line) return false;
+    final found = [for (final edition in editions(service)) if (coveredBy(edition, routeId, edges)) edition];
+    return found.isNotEmpty &&
+        found.every((edition) => _edgesOf(edition).every((key) {
+              final [route, id] = key.split('\u0000');
+              final edge = network.edges[id]!;
+              return network.routes[route]?.lineId == line && shownLineOf(network, line, route, [edge.from, edge.to], day) == owner;
+            }));
+  }
 
   /// 구간을 통째로 덮는 넓지 않은 계통(ID 차례).
   List<String> covering(String routeId, List<String> edges, RouteMarks marks) {

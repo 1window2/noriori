@@ -252,6 +252,62 @@ void main() {
       expect(fukushima.options, isNot(contains('s_akita_shinkansen')), reason: '지금 판의 秋田新幹線은 福島에 서지 않는다');
     });
 
+    test('2006년 小竹向原→池袋의 新線은 有楽町線（新線） 이름·색·기호이고, 2008년 개업 뒤에는 副都心線이다', () async {
+      final marks = await reader.routeMarks();
+      LegMark mark(String date, String line) {
+        final journey = planJourneyChoices(network, 'n_kotake_mukaihara_tokyo_metro', 'n_ikebukuro_tokyo_metro', date: DateSpan.parse(date), today: today)
+            .all
+            .map((choice) => choice.journey)
+            .firstWhere((j) => lines(j).join(',') == line);
+        return legMarks(network, journey, const [], marks: marks).single;
+      }
+
+      final early = mark('2006-05-01', 'l_fukutoshin_line');
+      expect([early.serviceId, early.shownLineId, early.code, early.color], ['s_yurakucho_new', 'l_yurakucho_line', 'Y', 0xC44C04]);
+      final now = mark('2026-12-21', 'l_fukutoshin_line');
+      expect([now.shownLineId, now.code, now.color], ['l_fukutoshin_line', 'F', 0x9C3605]);
+      expect(now.serviceId, isNot('s_yurakucho_new'));
+      for (final date in ['2006-05-01', '2026-12-21']) {
+        final gold = mark(date, 'l_yurakucho_line');
+        expect([gold.serviceId, gold.code, gold.color], [null, 'Y', 0xCE9B40], reason: date);
+      }
+    });
+
+    // 그날 다른 노선의 일부이던 선로 전부: 옛 노선의 기호를 달고 그 노선의 것이 아닌 색으로 칠한 구간이 없다. 그날 다른 노선의 일부가
+    // 아닌 구간의 이름은 이 규칙이 건드리지 않는다
+    test('다른 노선의 기호를 달고 제 색이 아닌 구간이 없다', () async {
+      final marks = await reader.routeMarks();
+      final wrong = <String>[];
+      final renamed = <String>{};
+      for (final member in network.data.members) {
+        if (member.fromNode == null) continue;
+        for (final route in network.routesOfLine(member.lineId)) {
+          if (memberSpanOn(network, route, member) == null) continue;
+          for (var year = 1910; year <= 2026; year += 2) {
+            final date = '$year-07-01';
+            if (!member.on(date)) continue;
+            final on = DateSpan.parse(date);
+            final edges = RouteResolver(network).record(route, member.fromNode!, member.toNode!, date: on).edges;
+            if (edges.isEmpty) continue;
+            final journey = Journey(
+                [JourneyLeg(lineId: member.lineId, routeId: route, from: member.fromNode!, to: member.toNode!, meters: 1)],
+                day: on, dated: true, edges: [edges]);
+            final mark = legMarks(network, journey, const [], marks: marks).single;
+            if (mark.source == LegMarkSource.auto) renamed.add('${mark.serviceId}');
+            if (mark.shownLineId == member.lineId || mark.source != LegMarkSource.legal || mark.code == null) continue;
+            final owners = {
+              for (final r in network.routesOfLine(mark.shownLineId))
+                for (final hop in network.hops(r))
+                  if (marks.hues.seqOf(r, hop) case final seq?) marks.hues.cell(r, seq, day: date),
+            };
+            if (!owners.contains(mark.color)) wrong.add('$date $route ${mark.shownLineId} ${mark.code} #${mark.color?.toRadixString(16)}');
+          }
+        }
+      }
+      expect(wrong, isEmpty);
+      expect(renamed, {'s_yurakucho_new'});
+    });
+
     test('東京→上野 東北本線: 계통이 겹쳐 법적 노선, 고르면 이웃 묶기 범위가 나온다', () async {
       final journey = find('n_tokyo', 'n_ueno').all.map((choice) => choice.journey).firstWhere((j) => lines(j).join(',') == 'l_tohoku_main_line');
       final shown = legMarks(network, journey, const [], marks: wide).single;

@@ -25,6 +25,7 @@ Network _net(
   Set<(String, String)> passOnly = const {},
   Set<String> suspended = const {},
   Map<(String, String), NetPeriod> stopPeriods = const {},
+  List<NetMember> members = const [],
 }) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -68,6 +69,7 @@ Network _net(
     services: services,
     shinkansenLines: shinkansen,
     lineTypes: types,
+    members: members,
   ));
 }
 
@@ -785,6 +787,72 @@ void main() {
       expect(same.single.serviceId, 'akita');
       expect(same.single.source, LegMarkSource.auto);
       expect(same.single.pickable, isFalse);
+    });
+
+    // 1994~2008년 小竹向原–池袋 꼴: 새 노선(ln)의 k–i는 그날 옛 노선(lo)의 일부였고 그 선로만 다니는 계통(new)이 있었다. 뒤에 생긴 노선의
+    // 색으로 칠하면서 옛 노선의 이름과 기호를 달면 셋이 서로 다른 때의 것이 된다
+    group('다른 노선의 일부이던 선로에만 다니던 계통이 그 선로의 이름이다', () {
+      Network at(List<NetService> services, {String? until}) => _net([
+            _r('rn', 'ln', ['w', 'k', 'm', 'i', 's'], [4000, 1000, 2000, 6000]),
+            _r('ro', 'lo', ['w', 'k', 'c', 'i'], [4000, 1500, 1700]),
+            _r('rx', 'lx', ['x', 'k'], [2000]),
+          ], services: services, members: [
+            NetMember(
+                lineId: 'ln',
+                memberOf: 'lo',
+                fromNode: 'k',
+                toNode: 'i',
+                period: until == null ? _always : NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: until, toHi: until)),
+          ]);
+      final own = _service('new', [('rn', 'k', 'i')]);
+      RouteMarks marks(Network network) => RouteMarks(
+          lines: const [RouteMark(owner: 'lo', code: 'Y')],
+          services: const [RouteMark(owner: 'new', code: 'N')],
+          hues: _hues(network, lines: const {'ln': 0x9C3605, 'lo': 0xCE9B40}, services: const {'new': 0xC44C04, 'wide': 0x00B2E5}));
+      Journey ride(List<(String, String, String, String)> legs) => Journey([
+            for (final (route, line, from, to) in legs) JourneyLeg(lineId: line, routeId: route, from: from, to: to, meters: 1000),
+          ], day: day, dated: true);
+      const leg = ('rn', 'ln', 'k', 'i');
+
+      test('이름·색·기호가 모두 그 계통의 것이고 거꾸로 타도 같다', () {
+        final network = at([own]);
+        for (final way in const [leg, ('rn', 'ln', 'i', 'k')]) {
+          final mark = legMarks(network, ride([way]), const [], marks: marks(network)).single;
+          expect([mark.source, mark.serviceId, mark.code, mark.color], [LegMarkSource.auto, 'new', 'N', 0xC44C04]);
+          expect([mark.lineId, mark.shownLineId], ['ln', 'lo'], reason: '기록 노선은 그대로');
+        }
+      });
+
+      test('같은 열차로 이어진 다른 노선 구간이 앞에 붙어도 그 선로의 이름은 그대로다', () {
+        final network = at([own]);
+        final shown = legMarks(network, ride(const [('rx', 'lx', 'x', 'k'), leg]), const [BoundaryCall(BoundaryKind.service)], marks: marks(network));
+        expect([for (final m in shown) m.serviceId], [null, 'new']);
+        expect(shown.last.color, 0xC44C04);
+        expect({for (final m in shown) m.run}.length, 2);
+      });
+
+      test('그 선로를 경유역에서 둘로 나눠 타도 이름 하나로 묶인다', () {
+        final network = at([own]);
+        final shown = legMarks(network, ride(const [('rn', 'ln', 'k', 'm'), ('rn', 'ln', 'm', 'i')]), const [BoundaryCall(BoundaryKind.via)],
+            alighted: const [false], marks: marks(network));
+        expect([for (final m in shown) m.serviceId], ['new', 'new']);
+        expect({for (final m in shown) m.run}.length, 1);
+      });
+
+      test('선로 밖까지 달리는 계통은 이름이 아니고, 소속이 끝난 뒤에는 법적 노선이다', () {
+        final wide = at([_service('wide', [('rn', 'w', 'i')])]);
+        final through = legMarks(wide, ride(const [leg]), const [], marks: marks(wide)).single;
+        expect([through.source, through.serviceId, through.options], [LegMarkSource.legal, null, ['wide']]);
+        final later = at([own], until: '2008-06-14');
+        final now = legMarks(later, ride(const [leg]), const [], marks: marks(later)).single;
+        expect([now.source, now.serviceId, now.shownLineId, now.color], [LegMarkSource.legal, null, 'ln', 0x9C3605]);
+      });
+
+      test('이름이 될 계통이 둘이면 고르지 않고 법적 노선이다', () {
+        final network = at([own, _service('two', [('rn', 'k', 'i')])]);
+        final mark = legMarks(network, ride(const [leg]), const [], marks: marks(network)).single;
+        expect([mark.source, mark.options], [LegMarkSource.legal, ['new', 'two']]);
+      });
     });
 
     test('법적 노선 이름이면 그 노선의 기호·색만(덮는 계통의 기호를 붙이지 않음), 고른 계통이 있으면 그 이름·색, 덮지 않는 계통은 무시', () {
