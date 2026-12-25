@@ -150,7 +150,10 @@ class Audit(unittest.TestCase):
         i=next(x['id'] for x in s.o0['services.json'] if A.EARLIER in (x['editions'][0].get('why') or ''));s.hit('K261h',i,edit=cut)
         # 뒤에 정류장이 옮겨졌거나 시점 하나만 아는 판이어도 앞 끝이 선로가 열린 날이면 건다
         for i in('s_nagasaki_3','s_toden_14'):
-            def cut(o,_,i=i):e=s.row(o,i)['editions'][0];e['why']=e['why'].replace(A.EARLIER,'')
+            # 앞 경로를 알아 예외에 적은 계통(s_nagasaki_3)도 예외 행이 없으면 걸려야 한다
+            def cut(o,_,i=i):
+                e=s.row(o,i)['editions'][0];e['why']=e['why'].replace(A.EARLIER,'')
+                k=o['service_audit_ok.json'];k['rows']=[x for x in k['rows'] if (x['check'],x['id'])!=('K261h',i)]
             s.hit('K261h',i,edit=cut)
     def test_same_edition_twice(s):
         i=s.many;q=[]
