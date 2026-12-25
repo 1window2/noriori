@@ -23,8 +23,9 @@ import 'walk_text.dart';
 //   어느 후보를 골라도 같게 미리 잡아, 고를 때 그림 높이가 흔들리지 않는다.
 // - 흐린 갈래의 선은 진한 갈래의 이름표 뒤로 지난다(바탕 가림 없음, 사용자 지적 2026-12-22). 기호는 다른 이름·기호와 닿지 않는다:
 //   흐린 갈래의 기호는 제 막대를 따라 빈자리로 옮긴다. 어느 후보를 골라도 비는 자리가 있으면 거기라, 고를 때 흐린 기호가 옮겨 다니지
-//   않는다. 자리가 없으면 거리를 빼고 기호만, 그래도 없으면 감춘다. 흐린 갈래의 갈아탐 역 이름은 제 고리 오른쪽에 서고, 다른 흐린 역
-//   이름이나 다른 갈래의 고리와 닿으면 왼쪽에 선다. 거기도 막히면 감춘다.
+//   않는다. 자리가 없으면 거리를 빼고 기호만, 그래도 없으면 감춘다. 흐린 갈래의 갈아탐 역 이름은 제 고리 오른쪽에 서고, 그림 밖으로
+//   나가거나 다른 흐린 역 이름·다른 갈래의 고리·막대와 닿으면 왼쪽에 선다. 거기도 막히면 감춘다(고른 경로가 없을 때만 막대 위에 둔다).
+// - 진한 이름표의 글자 뒤에 놓이는 흐린 고리는 그리지 않는다. 선과 달리 고리는 글자 획과 섞여 읽힌다. 바탕을 깔아 가리지는 않는다.
 // - 갈래 둘레(레인 폭 전체)를 넉넉히 누를 수 있다.
 // 가로 미니 그림은 `route_mini_map.dart`다.
 
@@ -147,7 +148,7 @@ class RouteFigure extends StatelessWidget {
         }
         // 갈래 안의 갈아타는 고리도 역이다. 누름을 먹고 갈래를 고르지 않는다
         for (final branch in tree.branches) {
-          for (final (i, y) in geo.bars[branch.id]!.cuts.indexed) {
+          for (final (i, y) in geo.bars[branch.id]!.rings.indexed) {
             children.add(Positioned.fromRect(
               rect: Rect.fromCenter(center: Offset(geo.bars[branch.id]!.cutX, y), width: geo.tickH, height: geo.tickH),
               child: GestureDetector(
@@ -362,11 +363,14 @@ List<_Taken> _marked(List<Rect> ink) => [for (final (i, rect) in ink.indexed) (r
 /// 막대 하나의 선과 계통 묶음. 묶음은 위에서 아래 차례이고 [cuts]는 묶음 사이 높이다. 고리는 내려가는 막대([lead])를 첫 묶음 색으로
 /// 따로 긋는다.
 final class FigureBarShape {
-  const FigureBarShape({required this.path, required this.cuts, required this.cutX, this.lead});
+  const FigureBarShape({required this.path, required this.cuts, required this.rings, required this.cutX, this.lead});
 
   final Path path;
   final Path? lead;
   final List<double> cuts;
+
+  /// 고리를 그리는 높이. [cuts] 가운데 진한 이름표의 글자 뒤에 놓이는 것(흐린 갈래)이 빠진다.
+  final List<double> rings;
   final double cutX;
 }
 
@@ -428,7 +432,7 @@ class _BarPainter extends CustomPainter {
     }
     if (gaps.isNotEmpty) canvas.restore();
     // 갈래 안 환승: 작은 고리
-    for (final y in bar.cuts) {
+    for (final y in bar.rings) {
       final at = Offset(bar.cutX, y);
       canvas
         ..drawCircle(at, _ringRadius, Paint()..color = tokens.paper)
@@ -1004,13 +1008,19 @@ final class FigureGeometry {
         others.every((other) => !other.$1.inflate((own.$2 || other.$2 ? room : 2) - 0.01).overlaps(own.$1));
     bool free(List<Rect> ink, Iterable<_Taken> others, double room) => _marked(ink).every((own) => clear(own, others, room));
 
+    // 흐린 고리가 진한 이름표의 글자 뒤에 놓이는가. 줄 높이의 위아래 여백은 글자가 아니다
+    bool behind(RouteBranch b, double y) {
+      final ring = Rect.fromCircle(center: Offset(cutX(b), y), radius: _ringRadius);
+      return !on.contains(b.id) && now.any((ink) => Rect.fromLTRB(ink.$1.left, ink.$1.top + 2, ink.$1.right, ink.$1.bottom - 2).overlaps(ring));
+    }
+
     // 흐린 갈래의 갈아탐 역 이름(갈래마다 위에서 아래). 제 고리 옆에 있어야 하므로 고리의 오른쪽 아니면 왼쪽이다. 진한 이름표에 가리면
-    // 감추고, 다른 갈래의 고리나 먼저 놓은 흐린 이름과 닿으면 왼쪽, 거기도 막히면(그림 밖, 진한 막대 위 포함) 감춘다. 이름은 오른쪽 이웃
+    // 감추고, 그림 밖으로 나가거나 다른 갈래의 막대·고리나 먼저 놓은 흐린 이름과 닿으면 왼쪽, 거기도 막히면 감춘다. 이름은 오른쪽 이웃
     // 쪽으로 뻗으므로 오른쪽 막대의 이름부터 놓는다. 그래야 왼쪽 막대의 이름이 비켜설 자리가 남는다
     final rings = [
       for (final b in tree.branches)
         for (final y in cutsOf(b, stackOf(b, current)))
-          (b.id, (Rect.fromCircle(center: Offset(cutX(b), y), radius: _ringRadius), false)),
+          if (!behind(b, y)) (b.id, (Rect.fromCircle(center: Offset(cutX(b), y), radius: _ringRadius), false)),
     ];
     final stops = <int, List<({Rect ink, bool left, bool hidden})>>{};
     // 흐린 이름표가 이미 차지한 자리. 역 이름이 먼저다
@@ -1021,7 +1031,14 @@ final class FigureGeometry {
     ]..sort((a, b) => switch (rightOf(b).compareTo(rightOf(a))) { 0 => a.id.compareTo(b.id), final order => order })) {
       final stack = stackOf(b, current);
       final others = [for (final (id, ink) in rings) if (id != b.id) ink];
-      final litBars = [for (final other in tree.branches) if (on.contains(other.id)) ...rowBars(other, b.top + 1)];
+      // 옆을 지나는 다른 갈래의 막대가 차지하는 폭. 글자와 1만큼 뗀다
+      final bars = [
+        for (final other in tree.branches)
+          if (other.id != b.id)
+            for (final x in rowBars(other, b.top + 1))
+              if ((on.contains(other.id) ? figureBar : figureBarDim) / 2 + 1 case final half) (x - half, x + half),
+      ];
+      final cuts = cutsOf(b, stack);
       stops[b.id] = [
         for (final (i, top) in topsOf(b, stack).indexed)
           if (i > 0)
@@ -1034,13 +1051,22 @@ final class FigureGeometry {
                 return [others, [for (final (_, name) in taken) name], bold].every((list) => clear(line, list, figureMarkRoom / 2 * s));
               }
 
+              // 그림 안에 다 들고 [walls]의 막대를 넘지 않는다. 막대 쪽 끝은 제 막대에서 이미 떨어져 있다
+              bool open(Rect ink, List<(double, double)> walls) =>
+                  ink.left >= 2 && ink.right <= width - 2 && !walls.any((wall) => ink.left < wall.$2 && wall.$1 < ink.right);
+
               final hidden = (ink: right, left: false, hidden: true);
-              if (!clear((right, false), now, figureMarkRoom / 2 * s)) return hidden;
-              final left = !apart(right, const []);
-              if (left && (other.left < 2 || litBars.any((x) => other.left - 5 < x && x < other.right) || !apart(other, now))) return hidden;
-              final ink = left ? other : right;
-              taken.add((b.id, (ink, false)));
-              return (ink: ink, left: left, hidden: false);
+              if (behind(b, cuts[i - 1]) || !clear((right, false), now, figureMarkRoom / 2 * s)) return hidden;
+              // 어느 막대도 넘지 않는 쪽에 선다. 고른 경로가 없으면 모든 갈래가 같은 무게라, 양쪽 다 막혀도 감추지 않고 막대 위에 둔다
+              for (final walls in [bars, if (on.isEmpty) const <(double, double)>[]]) {
+                for (final left in const [false, true]) {
+                  final ink = left ? other : right;
+                  if (!open(ink, walls) || !apart(ink, left ? now : const [])) continue;
+                  taken.add((b.id, (ink, false)));
+                  return (ink: ink, left: left, hidden: false);
+                }
+              }
+              return hidden;
             }(),
       ];
     }
@@ -1139,6 +1165,7 @@ final class FigureGeometry {
       final x = shape.left ? leftOf(b) - shape.width : rightOf(b);
       final edge = shape.left ? leftOf(b) : rightOf(b);
       final cuts = cutsOf(b, stack);
+      final shown = [for (final y in cuts) if (!behind(b, y)) y];
       final rows = <FigureLabel>[];
       var top = at;
       for (final (i, run) in stack.indexed) {
@@ -1170,6 +1197,7 @@ final class FigureGeometry {
             ..moveTo(back, centerOf(b.top))
             ..lineTo(back, turn),
           cuts: cuts,
+          rings: shown,
           cutX: cutX(b),
         );
       } else {
@@ -1186,7 +1214,7 @@ final class FigureGeometry {
           if (above[r] > 0) _bend(path, Offset(row, y1), Offset(after, bandTop[r]));
         }
         path.lineTo(barX(b, b.bandX.last), centerOf(b.bottom));
-        geo.bars[b.id] = FigureBarShape(path: path, cuts: cuts, cutX: cutX(b));
+        geo.bars[b.id] = FigureBarShape(path: path, cuts: cuts, rings: shown, cutX: cutX(b));
       }
       // 누름 자리: 줄마다 레인 폭, 옆 막대 앞까지. 묶음의 첫 줄은 제 이름표 높이만
       geo.hits[b.id] = [

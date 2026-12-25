@@ -127,6 +127,40 @@ Future<JourneyDisplay> _display({List<String> via = const [], List<(int, int?)>?
   return display!;
 }
 
+/// 흐린 갈래의 갈아탐 역 이름과 고리가 어긋난 것들: 그림 밖으로 나간 이름, 다른 갈래의 막대를 가로지른 이름(고른 경로가
+/// 있을 때), 진한 이름표의 글자 뒤에 그린 고리, 고리 없이 남은 이름
+List<String> _strays(JourneyDisplay display, FigureGeometry geo, List<int> lit) {
+  final bold = [for (final id in lit) for (final label in geo.labels[id]!) ...label.ink];
+  // 이름의 높이에서 막대가 서는 자리
+  List<double> at(int id, double y) => [
+        for (final path in [geo.bars[id]!.path, ?geo.bars[id]!.lead])
+          for (final metric in path.computeMetrics())
+            for (var x = 0.0; x < metric.length; x += 1)
+              if (metric.getTangentForOffset(x)!.position case final p when (p.dy - y).abs() < 1) p.dx,
+      ];
+  final out = <String>[];
+  for (final branch in display.tree.branches) {
+    if (lit.contains(branch.id)) continue;
+    final bar = geo.bars[branch.id]!;
+    for (final y in bar.rings) {
+      final ring = Rect.fromCircle(center: Offset(bar.cutX, y), radius: 5.5);
+      if (bold.any((ink) => Rect.fromLTRB(ink.left, ink.top + 2, ink.right, ink.bottom - 2).overlaps(ring))) out.add('갈래 ${branch.id} 고리가 진한 글자 뒤');
+    }
+    for (final label in geo.labels[branch.id]!) {
+      if (label.stop == null || label.hidden) continue;
+      final name = '${label.stop!.name} ${label.rect}';
+      if (label.rect.left < 0 || label.rect.right > geo.width) out.add('$name 그림 밖');
+      if (!bar.rings.any((y) => (y - label.rect.center.dy).abs() < 1)) out.add('$name 고리 없음');
+      final crossed = [
+        for (final other in display.tree.branches)
+          if (other.id != branch.id && at(other.id, label.rect.center.dy).any((x) => label.rect.left < x && x < label.rect.right)) other.id,
+      ];
+      if (lit.isNotEmpty && crossed.isNotEmpty) out.add('$name 갈래 $crossed의 막대를 가로지름');
+    }
+  }
+  return out;
+}
+
 /// 흐린 갈래의 보이는 갈아탐 역 이름이 다른 이름표나 다른 갈래의 고리와 겹치는 것들. [lit]은 고른 경로의 갈래다.
 List<String> _nameClashes(FigureGeometry geo, List<int> lit) {
   final shown = [
@@ -142,7 +176,7 @@ List<String> _nameClashes(FigureGeometry geo, List<int> lit) {
             '${label.stop!.name} ${label.rect} ↔ ${other.label.run?.name ?? other.label.stop!.name}',
         for (final MapEntry(key: other, value: bar) in geo.bars.entries)
           if (other != id)
-            for (final y in bar.cuts)
+            for (final y in bar.rings)
               if (Rect.fromCircle(center: Offset(bar.cutX, y), radius: 5.5).overlaps(label.rect)) '${label.stop!.name} ${label.rect} ↔ 갈래 $other의 고리',
       ],
   ];
@@ -239,7 +273,7 @@ Future<Map<String, double>> _bleed(WidgetTester tester) async {
   final box = tester.getRect(find.byType(RouteFigure)).shift(-origin);
   final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), figure.display, figure.current, box.width);
   for (final MapEntry(:key, value: bar) in geo.bars.entries) {
-    for (final (i, y) in bar.cuts.indexed) {
+    for (final (i, y) in bar.rings.indexed) {
       shapes['ring-$key-$i'] = Rect.fromCircle(center: box.topLeft + Offset(bar.cutX, y), radius: 4.5);
     }
   }
@@ -490,6 +524,43 @@ void main() {
     expect(moved, greaterThan(0));
   });
 
+  testWidgets('흐린 역 이름은 그림 밖으로 나가거나 다른 갈래의 막대를 가로지르지 않고, 흐린 고리는 고른 이름의 글자 뒤에 그리지 않는다', (tester) async {
+    await _realFont(tester);
+    // 세 후보가 모두 한 번 갈아타 고리가 셋이고, 긴 이름은 옆 갈래나 그림 끝까지 뻗는다
+    var (flipped, dropped, kept) = (0, 0, 0);
+    for (final names in const [
+      {'b': 'Station b', 'g': 'Station g'},
+      {'b': 'Transfer b', 'g': 'Long transfer station'},
+      {'b': 'Long transfer station', 'g': 'g'},
+    ]) {
+      final display = (await tester.runAsync(() => _display(pairs: const [(6, null), (0, 2), (4, 5)], names: names)))!;
+      for (final width in const [240.0, 292.0, 352.0]) {
+        final current = await _pump(tester, display, Brightness.light, width: width);
+        for (final c in [null, for (var i = 0; i < display.choices.length; i++) i]) {
+          current.value = c;
+          await tester.pumpAndSettle();
+          final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), display, c, width);
+          final lit = display.pathOf(c) ?? const <int>[];
+          expect(_strays(display, geo, lit), isEmpty, reason: '$names $width $c');
+          for (final branch in display.tree.branches) {
+            final bar = geo.bars[branch.id]!;
+            // 고른 갈래의 고리는 모두 그린다
+            if (lit.contains(branch.id)) expect(bar.rings, bar.cuts);
+            dropped += bar.cuts.length - bar.rings.length;
+            // 그린 고리마다 누름을 먹는 자리가 하나다
+            expect(find.byKey(ValueKey('figure-ring-${branch.id}-0')).evaluate().length, bar.rings.isEmpty ? 0 : 1);
+            if (lit.contains(branch.id)) continue;
+            for (final label in geo.labels[branch.id]!) {
+              if (label.stop == null || label.hidden) continue;
+              label.left ? flipped++ : kept++;
+            }
+          }
+        }
+      }
+    }
+    expect((flipped > 0, dropped > 0, kept > 0), (true, true, true), reason: '$flipped $dropped $kept');
+  });
+
   final skip = File('assets/pack/master.sqlite').existsSync() ? null : '팩이 없다';
   testWidgets('실제 판의 갈래 많은 그림에서도 노드 안에 노선 색이 비치지 않는다', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays(const [('n_yokohama', 'n_omiya'), ('n_shinjuku', 'n_tokyo')])))!;
@@ -515,6 +586,8 @@ void main() {
     ('n_sanage', 'n_konno'),
     ('n_uchiyama', 'n_iwate_numakunai'),
     ('n_kyoto', 'n_shin_osaka'),
+    // 흐린 역 이름이 그림 오른쪽 끝에서 잘리거나 고른 막대를 가로지르던 그림, 흐린 고리가 고른 이름 뒤에 놓이던 그림 (1.1.0 실기기)
+    ('n_meguro', 'n_kamata'),
   ];
   for (final locale in AppLocale.values) {
     testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 잘리지 않고 거의 모두 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {
@@ -524,6 +597,7 @@ void main() {
       await _realFont(tester);
       final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
       var (tall, labelled) = (0, 0);
+      var named = 0;
       for (final (width, scale) in const [(366.0, 1.0), (292.0, 1.0), (292.0, maxTextScale)]) {
         late BuildContext context;
         await tester.pumpWidget(MaterialApp(
@@ -589,6 +663,11 @@ void main() {
             }
             // 흐린 갈래의 갈아탐 역 이름은 진한 이름표, 다른 흐린 이름표, 다른 갈래의 고리와 겹치지 않는다
             expect(_nameClashes(geo, onPath), isEmpty, reason: why);
+            // 그림 밖으로 나가거나 다른 갈래의 막대를 가로지르지 않고, 흐린 고리는 진한 글자 뒤에 놓이지 않는다
+            expect(_strays(display, geo, onPath), isEmpty, reason: why);
+            for (final (_, label) in faded) {
+              if (label.stop != null) named++;
+            }
             // 고른 경로의 이름표
             final lit = display.pathOf(current) ?? const <int>[];
             final labels = [for (final id in lit) for (final label in geo.labels[id]!) (id: id, label: label)];
@@ -616,6 +695,7 @@ void main() {
         }
       }
       expect(tall / labelled, lessThan(0.05), reason: '$tall/$labelled');
+      expect(named, greaterThan(300), reason: '흐린 역 이름을 감추기만 하지 않는다');
     });
   }
 
@@ -913,7 +993,7 @@ void main() {
         }
       }
       for (final branch in display.tree.branches) {
-        for (var i = 0; i < geo.bars[branch.id]!.cuts.length; i++) {
+        for (var i = 0; i < geo.bars[branch.id]!.rings.length; i++) {
           rings++;
           await tester.ensureVisible(find.byKey(ValueKey('figure-ring-${branch.id}-$i')));
           await tester.pumpAndSettle();
