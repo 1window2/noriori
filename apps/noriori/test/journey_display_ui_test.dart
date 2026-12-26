@@ -1037,6 +1037,65 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('다른 후보를 고르면 펼친 구간이 접힌다. 같은 경로에서 화면을 굴리면 그대로다', (tester) async {
+      final setup = await _setup();
+      await _pump(tester, setup, height: 500);
+      final t = AppLocale.ko.buildSync().journey;
+      Finder page() => find.byType(Scrollable).first;
+      Future<void> open() async {
+        await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+        await tester.ensureVisible(toggle(0));
+        await tester.pumpAndSettle();
+        await tester.tap(toggle(0));
+        await tester.pumpAndSettle();
+        expect(tester.widgetList<JourneyStopRow>(stops).map((row) => row.name), ['C']);
+      }
+
+      Future<void> choose(int now, int next) async {
+        await tester.scrollUntilVisible(find.text(t.routeOf(i: now, n: 3)), -80, scrollable: page());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.routeOf(i: now, n: 3)));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(ValueKey('choice-tile-${next - 1}')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('choice-tile-${next - 1}')));
+        await tester.pumpAndSettle();
+      }
+
+      List<bool> opened() => [for (final band in tester.widgetList<JourneyLegBand>(find.byType(JourneyLegBand, skipOffstage: false))) band.open];
+
+      await open();
+      await tester.drag(page(), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+      expect(opened().first, isTrue, reason: '굴려도 펼친 채다');
+      // 1번과 3번은 첫 구간이 같다
+      await choose(1, 3);
+      await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+      expect(opened(), everyElement(isFalse));
+      await choose(3, 1);
+      await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+      expect(opened(), everyElement(isFalse), reason: '처음 후보로 돌아와도 접힌 채다');
+    });
+
+    testWidgets('경유역을 더하면 같은 길이 다시 나와도 펼친 구간이 접힌다', (tester) async {
+      await _pump(tester, await _setup(), overrides: [
+        lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'C station', subtitle: '', lineId: 'l1', fromNode: 'c')]),
+      ]);
+      final t = AppLocale.ko.buildSync().journey;
+      await tester.tap(toggle(0));
+      await tester.pumpAndSettle();
+      expect(stops, findsOneWidget);
+      await tester.tap(find.text(t.viaAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, t.stationHint), 'c');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('C station'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.routeOf(i: 1, n: 3)), findsOneWidget);
+      expect(stops, findsNothing);
+    });
+
     testWidgets('후보 타일: 띠의 조각이 다 들지 않게 좁으면 거리와 역 수를 띠 아래로 내린다', (tester) async {
       final choice = _sixLines(await _setup(), (_) => StopMark.alight, stopCount: 123);
       for (final (width, beside) in [(393.0, true), (230.0, false)]) {

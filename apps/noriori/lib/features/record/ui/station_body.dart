@@ -615,19 +615,19 @@ class _Info extends StatelessWidget {
     final t = context.t.station;
     final text = Theme.of(context).textTheme;
     final rows = [
-      if (pref case final pref?) (t.pref, context.t.prefNames[pref - 1]),
-      if (more.operators.isNotEmpty) (t.operators, more.operators.join(' · ')),
-      if (more.categories.isNotEmpty) (t.lineTypes, [for (final id in more.categories) categoryName(context, id)].join(' · ')),
-      if (more.lineNames.isNotEmpty) (t.lineNames, [for (final item in more.lineNames) t.listed(line: item.line, name: item.name)].join('\n')),
-      if (more.aliases.isNotEmpty) (t.aliases, more.aliases.join(' · ')),
-      if (more.formerNames.isNotEmpty) (t.formerNames, more.formerNames.join(' · ')),
+      if (pref case final pref?) (t.pref, [context.t.prefNames[pref - 1]]),
+      if (more.operators.isNotEmpty) (t.operators, more.operators),
+      if (more.categories.isNotEmpty) (t.lineTypes, [for (final id in more.categories) categoryName(context, id)]),
+      if (more.lineNames.isNotEmpty) (t.lineNames, [[for (final item in more.lineNames) t.listed(line: item.line, name: item.name)].join('\n')]),
+      if (more.aliases.isNotEmpty) (t.aliases, more.aliases),
+      if (more.formerNames.isNotEmpty) (t.formerNames, more.formerNames),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: stationGutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (label, value) in rows)
+          for (final (label, names) in rows)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: MergeSemantics(
@@ -636,7 +636,7 @@ class _Info extends StatelessWidget {
                   children: [
                     SizedBox(width: 92, child: Text(label, style: text.bodySmall?.copyWith(height: 1.5))),
                     const SizedBox(width: 12),
-                    Expanded(child: NamesText(value, style: text.bodyMedium)),
+                    Expanded(child: NameList(names, style: text.bodyMedium)),
                   ],
                 ),
               ),

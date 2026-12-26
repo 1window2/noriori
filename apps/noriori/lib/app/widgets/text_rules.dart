@@ -62,6 +62,30 @@ class NamesText extends StatelessWidget {
       Text(namesOf(context, text), style: style, maxLines: maxLines, overflow: overflow, semanticsLabel: spoken(text));
 }
 
+/// 가운뎃점으로 이어 적는 이름들(「JR 동일본 · 게이오」). 줄은 이름 사이에서 바뀌고, 바뀌는 자리의 가운뎃점은 적지 않는다: 줄 끝이나 줄머리에 점만
+/// 남지 않는다. 한 줄보다 긴 이름은 [namesOf]로 접는다. 화면 읽기는 줄을 나누지 않은 글이다
+class NameList extends StatelessWidget {
+  const NameList(this.names, {super.key, this.style});
+
+  final List<String> names;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final full = DefaultTextStyle.of(context).style.merge(style);
+        final lines = <String>[];
+        for (final name in names) {
+          final longer = lines.isEmpty ? null : '${lines.last} · $name';
+          if (longer != null && textWidth(context, namesOf(context, longer), full) <= box.maxWidth) {
+            lines.last = longer;
+          } else {
+            lines.add(name);
+          }
+        }
+        return Text([for (final line in lines) namesOf(context, line)].join('\n'), style: style, semanticsLabel: spoken(names.join(' · ')));
+      });
+}
+
 /// 일본어 줄머리 금칙: 작은 가나·장음·닫는 부호 앞에서는 줄을 바꾸지 않는다(「たばたしんごうじ|ょう」 금지, 5회차 2026-11-26).
 /// 줄 안에서는 여전히 글자가 차는 대로 끊고(사용자 결정 2026-11-16), 금칙 글자만 앞 글자에 붙인다. 글자 사이에 폭 없는 이음표(U+2060)를 넣는다
 final _kinsokuHead = RegExp(r'(?=[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰ-ㇿー々ゝゞヽヾ・·、。，．）」』】〕〉》！？])');

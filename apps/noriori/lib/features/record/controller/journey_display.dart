@@ -56,19 +56,23 @@ enum StopMark {
 
 /// 표시 구간 사이 경계.
 final class ChainStop {
-  const ChainStop({required this.node, required this.name, required this.mark, this.transfer = TransferKind.direct, this.walkName, this.via = false});
+  const ChainStop({required this.node, required this.name, required this.mark, this.transfer = TransferKind.direct, this.walkName, this.twin, this.via = false});
 
   final String node;
   final String name;
 
   /// 걸어 간 쪽 이름(이름이 같으면 null).
   final String? walkName;
+
+  /// 걸어 간 쪽의 이름이 [name]과 같게 보일 때 그 이름과, 두 역을 가르는 말(다음에 타는 노선의 회사, 회사가 같으면 그 노선)이다. 후보 목록이 이것을
+  /// 적는다(`chainTitle`).
+  final ({String name, String apart})? twin;
   final StopMark mark;
 
   /// 환승의 갈래([Network.transferKind]). 이어지지 않는 두 역이면 null이다.
   final TransferKind? transfer;
 
-  /// 목록에 적는 이름.
+  /// 갈아타는 자리의 이름. 이름이 같은 두 역은 한 번만 적는다([twin]).
   StopTitle get title => mark == StopMark.walk ? StopTitle.change(transfer, name, walkName) : StopTitle(name);
 
   /// 경유역이다(내렸어도 마름모를 단다).
@@ -342,9 +346,19 @@ List<ChainStop> chainStops(
   Journey journey,
   List<DisplaySegment> segments,
   List<BoundaryCall> calls,
-  List<({String line, String from, String to})> labels,
-) {
+  List<({String line, String from, String to})> labels, {
+  Map<String, String> operators = const {},
+}) {
   final legs = journey.legs;
+
+  /// 경계 [b]의 두 역이 다른 역인데 이름이 같게 보이면 걸어 간 쪽의 이름과 가르는 말.
+  ({String name, String apart})? twinAt(int b, TransferKind? transfer) {
+    if (transfer == TransferKind.direct || b + 1 >= labels.length || !sameShownName(labels[b].to, labels[b + 1].from)) return null;
+    final off = network.operatorsAt([legs[b].to], legs[b].lineId, journey.day);
+    final company = network.operatorsAt([legs[b + 1].from], legs[b + 1].lineId, journey.day).where((id) => !off.contains(id)).firstOrNull;
+    return (name: labels[b + 1].from, apart: operators[company] ?? labels[b + 1].line);
+  }
+
   final resting = calls.length == legs.length - 1 ? defaultAlightedFlags(network, journey, calls) : const <bool>[];
   return [
     for (var k = 0; k + 1 < segments.length; k++)
@@ -358,6 +372,7 @@ List<ChainStop> chainStops(
           name: name,
           transfer: transfer,
           walkName: StopTitle.change(transfer, name, b + 1 < labels.length ? labels[b + 1].from : null).next,
+          twin: twinAt(b, transfer),
           mark: stopMarkOf(call, transfer, alighted: b < resting.length ? resting[b] : call?.defaultAlighted ?? true),
           via: journey.viaAt(b) != null || call?.kind == BoundaryKind.via,
         );
@@ -474,6 +489,7 @@ ChoiceView _viewOf(
   required Map<String, String> serviceNames,
   required LineNaming naming,
   required Map<String, String> routeNames,
+  required Map<String, String> operators,
   required EndWalks ends,
   int? stopCount,
 }) {
@@ -485,7 +501,7 @@ ChoiceView _viewOf(
     labels: labels,
     marks: marks,
     segments: segments,
-    stops: chainStops(network, journey, segments, calls, labels),
+    stops: chainStops(network, journey, segments, calls, labels, operators: operators),
     ends: ends,
     combined: combined,
     estimated: estimated,
@@ -676,6 +692,7 @@ final class JourneyDisplay {
     required this.network,
     required this.naming,
     this.routeNames = const {},
+    this.operators = const {},
     this.stored,
     this.storedPath,
   });
@@ -707,6 +724,9 @@ final class JourneyDisplay {
   /// 법적 노선 이름 규칙과 계통의 그날 이름.
   final LineNaming naming;
   final Map<String, String> routeNames;
+
+  /// 회사의 그날 이름.
+  final Map<String, String> operators;
 
   /// 경로 [current](후보 번호 또는 [storedIndex])가 그림에서 지나는 갈래. 고른 것이 없으면 null이다.
   List<int>? pathOf(int? current) => switch (current) {
@@ -746,6 +766,7 @@ final class JourneyDisplay {
           serviceNames: serviceNames,
           naming: naming,
           routeNames: routeNames,
+          operators: operators,
         );
     final views = _compared([for (final c in choices) view(c, marks[c.journey.pathKey] ?? c.marks)]);
     _tellApart(network, views, names, routeNames);
@@ -762,6 +783,7 @@ final class JourneyDisplay {
       network: network,
       naming: naming,
       routeNames: routeNames,
+      operators: operators,
       stored: other == null
           ? null
           : _viewOf(
@@ -778,6 +800,7 @@ final class JourneyDisplay {
               serviceNames: serviceNames,
               naming: naming,
               routeNames: routeNames,
+              operators: operators,
             ),
       storedPath: other == null ? null : tree.pathOf(routeStepsOf(network, other.journey)),
     );
@@ -1001,6 +1024,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
         serviceNames: serviceNames,
         naming: naming,
         routeNames: book.routes,
+        operators: book.operators,
       ),
   ]);
   final day = journeys.isEmpty ? null : journeys.first.day;
@@ -1040,6 +1064,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
     network: network,
     naming: naming,
     routeNames: book.routes,
+    operators: book.operators,
   );
 });
 

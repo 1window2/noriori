@@ -15,7 +15,7 @@ import 'route_strip.dart';
 import 'walk_text.dart';
 
 // 후보 타일 (DESIGN §6.1): 띠 + km, 「환승역 사슬」 제목, 부제.
-// - 고른 출발역·도착역에서 걸으면 그 자리를 사슬의 처음·끝에 두 이름으로 적는다(「삿포로 ⇢ 삿포로(JR 홋카이도)」).
+// - 고른 출발역·도착역에서 걸으면 그 자리를 사슬의 처음·끝에 두 이름으로 적는다(「삿포로 ⇢ 삿포로(JR 홋카이도)」). 가운데서 이름이 같은 역으로 걸을 때도 같다.
 // - 사슬: `▌노선 › ●환승역 › ▌노선`. 말줄임·「n개 더」가 없고, 줄은 덩어리(노선 낱말·역 이름) 사이에서만 바뀐다.
 // - 모든 후보의 띠와 글이 같은 꼴이다: 노선은 보통 굵기, 갈아타는 역은 굵게. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).
 // - 4줄을 넘을 때만 줄인다: 2번부터 1번과 같은 구간 묶음(2구간 이상)을 「1번과 같음 · 노선 n」 알약으로 접고, 그래도 넘치고 압축이 2줄
@@ -117,7 +117,7 @@ class _ChainBuilder {
     );
   }
 
-  ChainUnit _stop(int k, String tail) => _station(choice.stops[k], choice.stops[k].title, tail);
+  ChainUnit _stop(int k, String tail) => _station(choice.stops[k], chainTitle(context, choice.stops[k]), tail);
 
   /// 출발이나 도착에서 걷는 자리.
   ChainUnit _end(EndWalkView end, String tail, {required bool entry}) =>
@@ -379,7 +379,7 @@ class JourneyChoiceTile extends StatelessWidget {
       if (entry != null) spokenTitle(context, endTitle(context, entry, entry: true)),
       for (final (k, segment) in choice.segments.indexed) ...[
         '${segment.name}${choiceNoteText(context, choice.notes[k])}',
-        if (k < choice.stops.length && choice.stops[k].mark != StopMark.stay) spokenTitle(context, choice.stops[k].title),
+        if (k < choice.stops.length && choice.stops[k].mark != StopMark.stay) spokenTitle(context, chainTitle(context, choice.stops[k])),
       ],
       if (exit != null) spokenTitle(context, endTitle(context, exit, entry: false)),
     ].join(', ');

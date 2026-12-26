@@ -67,6 +67,13 @@ String endName(BuildContext context, EndWalkView end) => '${end.name}${parenthes
 StopTitle endTitle(BuildContext context, EndWalkView end, {required bool entry}) =>
     StopTitle.end(end.kind, entry ? endName(context, end) : end.rail, entry ? end.rail : endName(context, end));
 
+/// 후보 목록의 사슬에 적는 갈아타는 자리의 이름. 걸어 간 역의 이름이 같게 보이면 가르는 말을 붙여 둘 다 적는다(「신삿포로 ⇢ 신삿포로(JR 홋카이도)」).
+/// 사슬은 뒤에 「›」가 이어져, 이름을 한 번만 적으면 걷는 표시가 가리키는 곳이 비어 보인다.
+StopTitle chainTitle(BuildContext context, ChainStop stop) => switch (stop.twin) {
+      final twin? when stop.mark == StopMark.walk => StopTitle.change(stop.transfer, stop.name, '${twin.name}${parenthesized(context, twin.apart)}'),
+      _ => stop.title,
+    };
+
 /// 부제에 적는 끝에서 걷기(「도착 간접환승」).
 List<String> endNotes(BuildContext context, EndWalks ends) => [
       if (ends.entry case final entry?) context.t.journey.walkStart(kind: transferWord(context, entry.kind)),

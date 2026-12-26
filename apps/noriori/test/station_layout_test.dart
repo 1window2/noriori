@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/ui/station_body.dart';
 import 'package:noriori/features/record/ui/station_lines.dart' show StationTrackPainter;
 import 'package:noriori/features/record/ui/station_number_mark.dart';
@@ -127,6 +128,21 @@ void main() {
       await app.close();
     });
   }
+
+  testWidgets('역 정보의 운영사가 두 줄로 접히면 첫 줄이 가운뎃점으로 끝나지 않는다', skip: noPack != null, (tester) async {
+    for (final locale in AppLocale.values) {
+      final app = await open(tester, 'n_shinjuku', locale: locale);
+      final row = find.ancestor(of: _in(StationSections, findShown(locale.buildSync().station.operators)), matching: find.byType(Row)).first;
+      final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.descendant(of: row, matching: find.byType(NameList)), matching: find.byType(RichText)));
+      final lines = spoken(p.text.toPlainText()).split('\n');
+      expect(lines.length, greaterThan(1), reason: '$lines');
+      for (final line in lines) {
+        expect(line, isNot(matches(RegExp(r'(^\s*·|·\s*$)'))), reason: '$lines');
+      }
+      expect(tester.takeException(), isNull);
+      await app.close();
+    }
+  });
 
   testWidgets('기호 없는 노선은 노선 색 네모 뒤에 번호를 적는다', skip: noPack != null, (tester) async {
     final app = await open(tester, 'n_shinano_omachi');

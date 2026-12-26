@@ -167,6 +167,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 서는 역을 펼친 구간.
   final _openStops = <_LegKey>{};
 
+  /// [_openStops]가 속한 경로: 출발·도착·경유와 칸 열. 달라지면 모두 접는다.
+  String? _openOn;
+
   /// 마지막으로 그린 질의(바뀌면 선택 해제·검증·알림을 비움)
   JourneyQuery? _shown;
 
@@ -734,6 +737,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       _tidied = query;
       _alight.removeWhere((key, _) => !keys.contains(key));
       _bound.removeWhere((key, _) => !keys.contains(key));
+    }
+    // 다른 후보나 다른 역의 경로는 펼친 구간 없이 연다. 같은 구간이 들어 있어도 이어 쓰지 않는다
+    if (journey != null && !waiting) {
+      final on = [from?.node, to?.node, for (final via in _via) via.node, journey.pathKey].join('|');
+      if (_openOn != on) _openStops.clear();
+      _openOn = on;
     }
     final network = ref.watch(networkProvider);
     // 날짜를 고쳤으면 고치기 전의 경계 값을 같은 역의 경계로 옮긴다. 사용자가 바꾼 값은 사용자 값으로 남는다

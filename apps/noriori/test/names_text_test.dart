@@ -93,6 +93,40 @@ void main() {
     }
   });
 
+  testWidgets('NameList: 어느 폭에서도 줄 끝과 줄머리에 가운뎃점이 없고, 한 줄에 드는 이름은 끊기지 않는다', (tester) async {
+    final handle = tester.ensureSemantics();
+    const lists = {
+      AppLocale.ko: ['JR 동일본', '게이오', '오다큐', '도쿄메트로', '도에이'],
+      AppLocale.en: ['JR East', 'Keio', 'Odakyu', 'Tokyo Metro', 'Tokyo Metropolitan Bureau of Transportation'],
+      AppLocale.ja: ['東日本旅客鉄道', '京王電鉄', '小田急電鉄', '東京地下鉄', '東京都交通局'],
+    };
+    for (final MapEntry(key: locale, value: names) in lists.entries) {
+      var wrapped = 0;
+      for (var width = 60.0; width <= 430; width += 10) {
+        await pump(tester, Scaffold(body: Align(alignment: Alignment.topLeft, child: NameList(names))), locale: locale, width: width, scale: 1);
+        final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.byType(NameList), matching: find.byType(RichText)));
+        final plain = p.text.toPlainText();
+        final byTop = <double, StringBuffer>{};
+        for (var i = 0; i < plain.length; i++) {
+          final box = p.getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1)).firstOrNull;
+          if (box != null && plain[i] != '\n') (byTop[box.top.roundToDouble()] ??= StringBuffer()).write(plain[i]);
+        }
+        final lines = [for (final line in byTop.values) spoken('$line').trim()];
+        expect(lines.where((line) => line.startsWith('·') || line.endsWith('·')), isEmpty, reason: '$locale $width $lines');
+        expect(lines.join().replaceAll(RegExp('[ ·]'), ''), names.join().replaceAll(' ', ''), reason: '$locale $width');
+        if (lines.length > 1) wrapped++;
+        if (width >= 300) {
+          for (final name in names) {
+            expect(lines.expand((line) => line.split(' · ')).where((shown) => shown == name), hasLength(1), reason: '$locale $width $lines');
+          }
+        }
+        expect(find.bySemanticsLabel(names.join(' · ')), findsOneWidget);
+      }
+      expect(wrapped, greaterThan(5));
+    }
+    handle.dispose();
+  });
+
   testWidgets('화면 읽기에는 묶음 표식이 없다', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, const Scaffold(body: NamesText('메이죠선·메이코선 · 외 3')));

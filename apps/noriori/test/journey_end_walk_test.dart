@@ -169,6 +169,24 @@ void main() {
     await close();
   });
 
+  testWidgets('후보 타일: 가운데서 이름이 같은 역으로 걸으면 두 역을 회사로 갈라 다 적는다. 걷는 표시 뒤가 비지 않는다', skip: noPack != null, (tester) async {
+    Finder chain(Finder tile) => find.descendant(of: find.descendant(of: tile, matching: find.byType(ChainView)), matching: find.byType(RichText));
+    for (final (from, to, locale, shown) in const [
+      (_susukino, _sapporo, AppLocale.ko, '신삿포로 \uFFFC 신삿포로(JR 홋카이도)'),
+      (_susukino, _sapporo, AppLocale.en, 'Shin Sapporo \uFFFC Shin-Sapporo (JR Hokkaido)'),
+      (_susukino, _sapporo, AppLocale.ja, '新さっぽろ \uFFFC 新札幌'),
+    ]) {
+      final close = await open(tester, from, to, locale: locale);
+      await openSheet(tester);
+      final tiles = find.byType(JourneyChoiceTile, skipOffstage: false);
+      final texts = [for (final rich in tester.widgetList<RichText>(chain(tiles))) rich.text.toPlainText()];
+      expect(texts.where((text) => text.startsWith(shown)), isNotEmpty, reason: '$texts');
+      expect(texts.where((text) => RegExp('\uFFFC\\s*(›|\$)').hasMatch(text)), isEmpty, reason: '$texts');
+      expect(tester.takeException(), isNull);
+      await close();
+    }
+  });
+
   testWidgets('저장: 탄 구간만 남는다. 걸은 역(JR 삿포로)은 방문·거리·역 수·완주율 어디에도 없다. 왕복도 같다', skip: noPack != null, (tester) async {
     await tester.runAsync(() async {
       final session = rig.session;
