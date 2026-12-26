@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -11,12 +10,14 @@ import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
+import '../../../app/widgets/measure_size.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'line_tile.dart';
+import 'map_panel_look.dart';
 
 /// 지도 홈 아래 패널 높이의 첫 추정값. 패널이 실제 높이를 재어 [ContinueSheet.height]로 알리기 전까지 카메라가 이만큼 비켜 앉는다.
 const continueSheetHeight = 172.0;
@@ -29,10 +30,13 @@ const continueSheetDragMin = 3;
 /// 그 이상이면 끌어 올려 기록 탭처럼 목록으로 펼치고, 펼친 높이는 목록 내용을 넘지 않는다.
 /// 접힌 패널의 실제 높이를 [height]로 알린다. 지도가 카메라 여백·범례·축척·출처 자리를 맞춘다
 class ContinueSheet extends ConsumerStatefulWidget {
-  const ContinueSheet({super.key, this.height});
+  const ContinueSheet({super.key, this.height, this.suspended = false});
 
   /// 접힌 패널의 잰 높이를 받는 곳.
   final ValueNotifier<double>? height;
+
+  /// 역 상세 패널이 앞에 떠 있다. 펼친 목록을 접고, 뒤로를 받지 않는다. 누름과 화면 읽기는 [MapPanelHost]가 막는다.
+  final bool suspended;
 
   @override
   ConsumerState<ContinueSheet> createState() => _ContinueSheetState();
@@ -49,6 +53,18 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
   double? _cards;
   double? _tile;
   double? _fixed;
+
+  /// 접힌 높이의 비율.
+  double _rest = 0;
+
+  @override
+  void didUpdateWidget(ContinueSheet old) {
+    super.didUpdateWidget(old);
+    if (!widget.suspended || old.suspended || !_open) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _sheet.isAttached) _sheet.jumpTo(_rest);
+    });
+  }
 
   @override
   void dispose() {
@@ -95,7 +111,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
       // 내용 높이에 딱 맞는 고정 패널. 끌기 손잡이도 끌어 올릴 목록도 없다
       return Align(
         alignment: Alignment.bottomCenter,
-        child: _Measure(
+        child: MeasureSize(
           onSize: (size) => _measured(() => _fixed = size.height),
           child: _panel(
             Column(
@@ -121,16 +137,17 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
       builder: (context, box) {
         final collapsed = (_head ?? 0) + (_cards ?? 0);
         final known = _head != null && _cards != null;
-        final rest = ((known ? collapsed : continueSheetHeight) / box.maxHeight).clamp(0.05, _full);
+        final rest = _rest = ((known ? collapsed : continueSheetHeight) / box.maxHeight).clamp(0.05, _full);
         if (known) _report(collapsed);
         // 펼친 높이는 목록 내용(머리 + 건수 × 줄 높이)까지다. 더 높이면 아래에 빈 화면이 생긴다
         final tile = _tile;
         final content = tile == null || _head == null ? null : _head! + rows.length * tile;
         final full = content == null ? _full : (content / box.maxHeight).clamp(rest, _full);
         return PopScope(
-          canPop: !_open,
+          canPop: !_open || widget.suspended,
           onPopInvokedWithResult: (popped, _) {
-            if (!popped) _toggle(rest, full);
+            // 앞에 뜬 역 상세가 뒤로를 막았을 때도 불린다
+            if (!popped && !widget.suspended) _toggle(rest, full);
           },
           child: NotificationListener<DraggableScrollableNotification>(
             onNotification: (note) {
@@ -152,17 +169,8 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
     );
   }
 
-  /// 패널 바탕. 위 모서리만 둥글고 그림자가 지도 쪽으로 진다
-  Widget _panel(Widget child) => Container(
-        decoration: BoxDecoration(
-          color: context.tokens.paper,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          boxShadow: const [
-            BoxShadow(color: Color(0x29000000), offset: Offset(0, -3), blurRadius: 16),
-          ],
-        ),
-        child: child,
-      );
+  /// 패널 바탕. 역 상세 패널과 같다
+  Widget _panel(Widget child) => DecoratedBox(decoration: mapPanelDecoration(context), child: child);
 
   /// 기록이 없을 때의 안내. 안내 문구 아래 여백은 12다
   Widget _firstRide() {
@@ -276,7 +284,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         controller: scroll,
         slivers: [
           SliverToBoxAdapter(
-            child: _Measure(
+            child: MeasureSize(
               onSize: (size) => _measured(() => _head = size.height),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,44 +323,15 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Measure(onSize: (size) => _measured(() => _cards = size.height), child: _cardRow(rows)),
+                  MeasureSize(onSize: (size) => _measured(() => _cards = size.height), child: _cardRow(rows)),
                   // 펼친 목록 한 줄의 높이를 미리 잰다. 그리지 않고 자리도 차지하지 않는다
-                  Offstage(child: _Measure(onSize: (size) => _measured(() => _tile = size.height), child: tile(rows.first))),
+                  Offstage(child: MeasureSize(onSize: (size) => _measured(() => _tile = size.height), child: tile(rows.first))),
                 ],
               ),
             ),
         ],
       ),
     );
-  }
-}
-
-/// 자식의 배치 크기가 바뀌면 다음 프레임 앞에서 알린다
-class _Measure extends SingleChildRenderObjectWidget {
-  const _Measure({required this.onSize, required super.child});
-
-  final ValueChanged<Size> onSize;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderMeasure(onSize);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderMeasure renderObject) => renderObject.onSize = onSize;
-}
-
-class _RenderMeasure extends RenderProxyBox {
-  _RenderMeasure(this.onSize);
-
-  ValueChanged<Size> onSize;
-  Size? _last;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    if (size == _last) return;
-    final measured = _last = size;
-    // 배치 중에는 다시 그려 달라고 할 수 없다. 이 프레임이 끝난 뒤 알린다
-    WidgetsBinding.instance.addPostFrameCallback((_) => onSize(measured));
   }
 }
 

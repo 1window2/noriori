@@ -128,6 +128,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$date$ja date = _Translations$date$ja._(_root);
 	@override late final _Translations$pack$ja pack = _Translations$pack$ja._(_root);
 	@override late final _Translations$planned$ja planned = _Translations$planned$ja._(_root);
+	@override late final _Translations$station$ja station = _Translations$station$ja._(_root);
 }
 
 // Path: app
@@ -324,8 +325,8 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String get noMatch => '条件に合う記録なし';
 	@override String get resetFilter => '絞り込みをリセット';
 	@override String lineRides({required Object n}) => 'この路線の記録 · ${n}件';
-	@override String stationRides({required Object n}) => 'この駅を通った記録 · ${n}件';
 	@override String get showRides => '記録を見る';
+	@override String visitEdit({required Object name}) => '訪問日を変更: ${name}';
 	@override String visitDelete({required Object name}) => '削除: ${name}';
 	@override String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}路線経由',
@@ -1293,7 +1294,6 @@ class _Translations$mapSheet$ja implements Translations$mapSheet$ko {
 	@override String get partlyClosed => 'この区間は廃止';
 	@override String get closed => '廃線';
 	@override String lineInfo({required Object line}) => '${line} 路線詳細';
-	@override String stationPickerLabel({required Object station}) => '${station}・この駅を通る路線';
 }
 
 // Path: date
@@ -1386,6 +1386,59 @@ class _Translations$planned$ja implements Translations$planned$ko {
 	@override String get section => '乗車';
 	@override String get ridden => '乗車済み';
 	@override String plus({required Object n}) => '+予定 ${n}';
+}
+
+// Path: station
+class _Translations$station$ja implements Translations$station$ko {
+	_Translations$station$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => '駅の詳細';
+	@override String get expand => '駅の詳細を開く';
+	@override String get collapse => '駅の詳細を閉じる';
+	@override String get close => '閉じる';
+	@override String get missing => '駅なし';
+	@override String number({required Object line, required Object number}) => '${line}、駅番号 ${number}';
+	@override String numberOnly({required Object number}) => '駅番号 ${number}';
+	@override String formerNumber({required Object line, required Object number}) => '${line}、旧駅番号 ${number}';
+	@override String until({required Object year}) => '~${year}';
+	@override String get visited => '訪問済み';
+	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録${n}件',
+	);
+	@override String get closed => '廃駅';
+	@override String get before => '開業前';
+	@override String get otherLines => 'この駅の他の路線';
+	@override String unnumbered({required Object n}) => '番号のない系統 ${n}';
+	@override String more({required Object name, required Object n}) => '${name} 他${n}';
+	@override String nextTo({required Object names}) => '隣の駅 ${names}';
+	@override String get visits => '訪問記録';
+	@override String get editDate => '訪問日を変更';
+	@override String get history => '沿革';
+	@override String allEvents({required Object n}) => '全${n}件';
+	@override String get opened => '開業';
+	@override String get closing => '廃駅';
+	@override String lineOpened({required Object lines}) => '${lines} 停車開始';
+	@override String lineClosed({required Object lines}) => '${lines} 停車終了';
+	@override String lastDay({required Object date}) => '最終営業日 ${date}';
+	@override String get downgraded => '旅客扱い終了・信号場・分岐点';
+	@override String get moved => '移転';
+	@override String get suspended => '運休';
+	@override String get resumed => '運行再開';
+	@override String onLines({required Object lines, required Object what}) => '${lines} ${what}';
+	@override String renamed({required Object from, required Object to}) => '駅名 ${from} → ${to}';
+	@override String renumbered({required Object from, required Object to}) => '駅番号 ${from} → ${to}';
+	@override String get beforeMove => '移転前の駅';
+	@override String get afterMove => '移転後の駅';
+	@override String get info => '駅情報';
+	@override String get operators => '運営会社';
+	@override String get lineTypes => '路線の種類';
+	@override String get lineNames => '路線別の駅名';
+	@override String get aliases => '別名';
+	@override String get formerNames => '旧駅名';
+	@override String listed({required Object line, required Object name}) => '${line}：${name}';
 }
 
 // Path: map.chip
@@ -1890,8 +1943,8 @@ extension on TranslationsJa {
 			'record.noMatch' => '条件に合う記録なし',
 			'record.resetFilter' => '絞り込みをリセット',
 			'record.lineRides' => ({required Object n}) => 'この路線の記録 · ${n}件',
-			'record.stationRides' => ({required Object n}) => 'この駅を通った記録 · ${n}件',
 			'record.showRides' => '記録を見る',
+			'record.visitEdit' => ({required Object name}) => '訪問日を変更: ${name}',
 			'record.visitDelete' => ({required Object name}) => '削除: ${name}',
 			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線経由', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n}区間',
@@ -2615,7 +2668,6 @@ extension on TranslationsJa {
 			'mapSheet.partlyClosed' => 'この区間は廃止',
 			'mapSheet.closed' => '廃線',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} 路線詳細',
-			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station}・この駅を通る路線',
 			'countryNames.0' => 'ロシア',
 			'countryNames.1' => '韓国',
 			'countryNames.2' => '北朝鮮',
@@ -2730,6 +2782,50 @@ extension on TranslationsJa {
 			'planned.section' => '乗車',
 			'planned.ridden' => '乗車済み',
 			'planned.plus' => ({required Object n}) => '+予定 ${n}',
+			'station.open' => '駅の詳細',
+			'station.expand' => '駅の詳細を開く',
+			'station.collapse' => '駅の詳細を閉じる',
+			'station.close' => '閉じる',
+			'station.missing' => '駅なし',
+			'station.number' => ({required Object line, required Object number}) => '${line}、駅番号 ${number}',
+			'station.numberOnly' => ({required Object number}) => '駅番号 ${number}',
+			'station.formerNumber' => ({required Object line, required Object number}) => '${line}、旧駅番号 ${number}',
+			'station.until' => ({required Object year}) => '~${year}',
+			'station.visited' => '訪問済み',
+			'station.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件', ), 
+			'station.closed' => '廃駅',
+			'station.before' => '開業前',
+			'station.otherLines' => 'この駅の他の路線',
+			'station.unnumbered' => ({required Object n}) => '番号のない系統 ${n}',
+			'station.more' => ({required Object name, required Object n}) => '${name} 他${n}',
+			'station.nextTo' => ({required Object names}) => '隣の駅 ${names}',
+			'station.visits' => '訪問記録',
+			'station.editDate' => '訪問日を変更',
+			'station.history' => '沿革',
+			'station.allEvents' => ({required Object n}) => '全${n}件',
+			'station.opened' => '開業',
+			'station.closing' => '廃駅',
+			'station.lineOpened' => ({required Object lines}) => '${lines} 停車開始',
+			'station.lineClosed' => ({required Object lines}) => '${lines} 停車終了',
+			'station.lastDay' => ({required Object date}) => '最終営業日 ${date}',
+			'station.downgraded' => '旅客扱い終了・信号場・分岐点',
+			'station.moved' => '移転',
+			'station.suspended' => '運休',
+			_ => null,
+		} ?? switch (path) {
+			'station.resumed' => '運行再開',
+			'station.onLines' => ({required Object lines, required Object what}) => '${lines} ${what}',
+			'station.renamed' => ({required Object from, required Object to}) => '駅名 ${from} → ${to}',
+			'station.renumbered' => ({required Object from, required Object to}) => '駅番号 ${from} → ${to}',
+			'station.beforeMove' => '移転前の駅',
+			'station.afterMove' => '移転後の駅',
+			'station.info' => '駅情報',
+			'station.operators' => '運営会社',
+			'station.lineTypes' => '路線の種類',
+			'station.lineNames' => '路線別の駅名',
+			'station.aliases' => '別名',
+			'station.formerNames' => '旧駅名',
+			'station.listed' => ({required Object line, required Object name}) => '${line}：${name}',
 			_ => null,
 		};
 	}

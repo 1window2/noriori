@@ -172,7 +172,9 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   /// 운행 계통을 연다. 이 판에 없는 ID면(낡은 링크) 거짓이고 화면이 닫는다.
   /// 이름을 읽는 사이 화면을 떠났거나 다른 열기가 시작됐으면 상태를 건드리지 않는다(참: 닫을 일이 아니다).
-  Future<bool> open(String serviceId) async {
+  ///
+  /// [fromNode]를 주면 그 역을 출발역으로 골라 둔다. 그날 고를 수 없는 역이면(통과·운휴) 고르지 않는다.
+  Future<bool> open(String serviceId, {String? fromNode}) async {
     final service = _network.data.services.where((s) => s.id == serviceId).firstOrNull;
     if (service == null) return false;
     final run = ++_opens;
@@ -195,7 +197,16 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       readings: aside.readings,
     );
     _applyDate();
+    if (fromNode != null) _pickFrom(fromNode);
     return true;
+  }
+
+  /// [node]의 역을 출발역으로 고른다. 노드가 같은 줄이 먼저이고, 없으면 같은 역·같은 환승역의 줄이다.
+  void _pickFrom(String node) {
+    final open = [for (final stop in state.stops) if (state.open.contains(stop.node)) stop];
+    final found = open.where((stop) => stop.node == node || stop.onward == node).firstOrNull ??
+        open.where((stop) => sameStationUnit(_network, stop.node, node)).firstOrNull;
+    if (found != null) tap(found);
   }
 
   /// 기록 수정으로 연다. 탑승일은 기록 수정 화면의 값 그대로이고, 저장된 구간이 되도록 두 역·고리 방향·바퀴 수를 다시 고른다.

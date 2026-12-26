@@ -149,6 +149,10 @@ final class NetworkReader {
     ];
     return NetworkData(
       stationNumbers: stationNumbers,
+      nodeMoves: [
+        for (final row in await _rows('SELECT old_node, new_node, moved_on_lo, moved_on_hi FROM master.node_move ORDER BY moved_on_lo, moved_on_hi, rowid'))
+          NetNodeMove(oldNode: row.read('old_node'), newNode: row.read('new_node'), lo: row.read('moved_on_lo'), hi: row.read('moved_on_hi')),
+      ],
       floorDate: meta.floorDate,
       carryoverStops: carryoverStops,
       redirects: redirects,
@@ -269,21 +273,24 @@ final class NetworkReader {
       ],
       trackLinks: [
         for (final row in await _rows('''
-          SELECT DISTINCT r.line_id AS line, s.node_id AS node, l.other_line_id AS other_line, l.kind = 'branch' AS fork, 0 AS reverse,
-            l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          SELECT DISTINCT r.line_id AS line, l.route_id, s.node_id AS node, l.other_line_id AS other_line, l.side, l.next_stop_node AS next_stop,
+            l.kind = 'branch' AS fork, 0 AS reverse, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
           FROM master.route_link l JOIN master.route r ON r.id = l.route_id
             JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
           WHERE l.kind IN ('continue', 'branch') AND r.line_id != l.other_line_id AND l.at_edge = 0 AND coalesce(l.other_node, '') = ''
           UNION
-          SELECT r.line_id, s.node_id, l.other_line_id, 0, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          SELECT r.line_id, l.route_id, s.node_id, l.other_line_id, NULL, l.next_stop_node, 0, 1, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
           FROM master.route_link_reverse l JOIN master.route r ON r.id = l.route_id
             JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
-          ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9
+          ORDER BY 1, 3, 4, 7, 8, 9, 10, 11, 12, 2, 5, 6
         '''))
           NetTrackLink(
             line: row.read('line'),
+            route: row.read('route_id'),
             node: row.read('node'),
             otherLine: row.read('other_line'),
+            side: row.readNullable('side'),
+            nextStop: row.readNullable('next_stop'),
             fork: row.read<int>('fork') == 1,
             reverse: row.read<int>('reverse') == 1,
             period: periodOfRow(row),

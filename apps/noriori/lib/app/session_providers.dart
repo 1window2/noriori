@@ -113,7 +113,11 @@ final packReaderProvider = Provider<PackReader>(
 
 /// 삭제한 기록의 정리 (ARCHITECTURE §3.4). 세션에 한 번 돈다. 자동 백업은 이것이 끝난 뒤에 쓴다:
 /// 먼저 쓰면 비우기 전의 내용이 한 번 더 백업에 실린다.
-final retentionProvider = FutureProvider<TidyReport>((ref) => ref.watch(sessionProvider).records.tidy());
+/// 실패해도 다시 하지 않는다: 다시 하는 동안(기본값이면 38초까지) 기다리는 자동 백업이 늦어진다. 다음에 앱을 켤 때 또 돈다.
+final retentionProvider = FutureProvider<TidyReport>(
+  (ref) => ref.watch(sessionProvider).records.tidy(),
+  retry: (_, _) => null,
+);
 
 final recordQueriesProvider = Provider<RecordQueries>(
   (ref) => RecordQueries(ref.watch(sessionProvider).db),

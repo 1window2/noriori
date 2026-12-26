@@ -1026,6 +1026,9 @@ void main() {
     expect(chainLines([unit(40), unit(40)], 100), 1);
     expect(chainLines([unit(60), unit(60)], 100), 2);
     expect(chainLines([unit(250)], 100), 3);
+    // 폭이 없는 자리에서도 끝난다(전에는 멈추지 않았다)
+    expect(chainLines([unit(40), unit(40)], 0), 1);
+    expect(chainLines([unit(40)], -4), 1);
     expect(chainLines(const [], 100), 1);
   });
 

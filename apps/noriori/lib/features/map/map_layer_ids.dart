@@ -69,6 +69,10 @@ const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
 const hubBlockerImage = 'hub-blocker';
 
 const platformLayer = 'platform';
+
+/// 역 상세 패널이 연 역에 두르는 고리. 일반 역은 선형 파일마다 하나, 환승역은 통합 노드에 하나다 (DESIGN §7.5)
+const selectedStationLayer = 'station-selected';
+const selectedHubLayer = 'hubnode-selected';
 const spokeLayer = 'spoke';
 
 /// 연결선 바로 아래 얇은 바탕색 테두리. 연결선과 같은 필터를 받는다 ([transferLayers])

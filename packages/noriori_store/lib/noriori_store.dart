@@ -17,6 +17,7 @@ export 'src/pack/pack_unzip.dart' show packArchiveLimit, packArchiveName, unsafe
 export 'src/pack/pack_signature.dart' show manifestPublicKeys, manifestSignatureValid;
 export 'src/pack/pack_reader.dart'
     show ArchivePlace, LegAsk, LineSection, NameBook, PackReader, PackSummary, SearchHit, SearchMatchKind;
+export 'src/pack/station_reader.dart' show ArchiveStation, StationReader;
 export 'src/records/cache_rebuild.dart' show CacheRebuild;
 export 'src/records/content_id.dart';
 export 'src/records/record_queries.dart';

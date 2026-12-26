@@ -399,4 +399,30 @@ void main() {
       expect(japanLandBoxes.length, lessThan(400));
     });
   });
+
+  group('고른 역 드러내기', () {
+    const zoom = 14.0, height = 700.0, bottom = 340.0, center = 35.69;
+
+    /// 화면 위에서 [y]포인트 아래의 위도
+    double at(double y) => _lat(_y(center, zoom) + y - height / 2, zoom);
+    double? reveal(double y) => revealTarget(lat: at(y), center: center, zoom: zoom, height: height, bottom: bottom);
+
+    test('패널과 여유에 가리지 않았거나 화면 밖이면 그대로다', () {
+      expect(reveal(100), isNull);
+      expect(reveal(height - bottom - 1), isNull);
+      expect(reveal(height + 30), isNull);
+    });
+
+    test('가렸으면 여유 끝에 오는 만큼만 민다', () {
+      for (final y in [height - bottom + 10, 600.0]) {
+        final to = reveal(y)!;
+        final now = _y(at(y), zoom) - _y(to, zoom) + height / 2;
+        expect(now, closeTo(height - bottom, 0.01));
+      }
+    });
+
+    test('패널이 지도를 다 덮으면 옮기지 않는다', () {
+      expect(revealTarget(lat: at(600), center: center, zoom: zoom, height: height, bottom: height), isNull);
+    });
+  });
 }

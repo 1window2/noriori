@@ -326,13 +326,15 @@ final class EmblemPhotos {
       });
 
   static Future<ui.Image> _make(String asset, int pixels, EmblemCircle circle, [double rim = 0]) async {
+    // 한 화소도 안 되는 자리에는 그림을 만들 수 없다(반씩 줄이는 일이 0에서 멈추지 않는다). 부르는 쪽은 다음 갈래로 내려간다
+    if (pixels < 1) throw ArgumentError.value(pixels, 'pixels', '그림의 변은 1화소 이상');
     final data = await rootBundle.load(asset);
     final codec = await ui.instantiateImageCodec(Uint8List.sublistView(data));
     final file = (await codec.getNextFrame()).image;
     codec.dispose();
     // 둘레 흰 원이 있으면 그 바깥까지다. 파일에 흰 바탕이 모자란 쪽(위아래)은 같은 흰색이 잇는다
     final radius = rim > 0 ? circle.radius * (1 + rim) : circle.radius - inset;
-    var side = (2 * radius).round();
+    var side = math.max(1, (2 * radius).round());
     var image = await _draw(side, (canvas) {
       final k = side / (2 * radius);
       canvas

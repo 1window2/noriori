@@ -333,6 +333,7 @@ class _EmblemPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     // 자리는 기호까지이고 흰 띠는 그 밖으로 나온다
     if (rim > 0 && !circle) art.paintRim(canvas, size, rim / 2);
     if (rim > 0 && circle) canvas.drawCircle(size.center(Offset.zero), size.height / 2 * (1 + rim), Paint()..color = const Color(0xFFFFFFFF));

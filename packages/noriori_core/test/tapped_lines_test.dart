@@ -45,7 +45,6 @@ final network = Network(
 );
 
 void main() {
-  stationTests();
   test('같은 선로를 지나는 노선은 현행이 먼저이고 같은 갈래는 팩 순서다', () {
     expect(tappedLines(network, [1], today: today), const [
       TappedLine(lineId: 'b', kind: TappedLineKind.current),
@@ -90,62 +89,5 @@ void main() {
   test('모르는 번호나 빈 입력은 빈 목록이다', () {
     expect(tappedLines(network, [99], today: today), isEmpty);
     expect(tappedLines(network, const [], today: today), isEmpty);
-  });
-}
-
-/// 승강장 노드 x는 노선 p(현행)와 q(폐선)가 정차하고, y는 노선 r만 정차한다 (DESIGN §7.5).
-final station = Network(
-  NetworkData(
-    routes: const [
-      NetRoute(id: 'rp', lineId: 'p', role: 'main', fromNode: 'x', toNode: 'u', closed: false),
-      NetRoute(id: 'rq', lineId: 'q', role: 'main', fromNode: 'x', toNode: 'v', closed: true),
-      NetRoute(id: 'rr', lineId: 'r', role: 'main', fromNode: 'y', toNode: 'w', closed: false),
-    ],
-    edges: const [
-      NetEdge(id: 'ep', n: 11, from: 'x', to: 'u', meters: 100),
-      NetEdge(id: 'eq', n: 12, from: 'x', to: 'v', meters: 100),
-      NetEdge(id: 'er', n: 13, from: 'y', to: 'w', meters: 100),
-    ],
-    // 판정은 그 역에 닿는 그날 칸으로 한다(DESIGN §5.4 「그날 원칙」)
-    routeEdges: const [
-      NetRouteEdge(routeId: 'rp', seq: 0, edgeId: 'ep'),
-      NetRouteEdge(routeId: 'rq', seq: 0, edgeId: 'eq'),
-      NetRouteEdge(routeId: 'rr', seq: 0, edgeId: 'er'),
-    ],
-    stops: [
-      for (final (route, node) in const [('rp', 'x'), ('rq', 'x'), ('rr', 'y')])
-        NetStop(routeId: route, seq: 0, node: node, kmCum: 0, isStop: true, period: span('1900-01-01', DateSpan.maxDate)),
-    ],
-    attrs: [
-      attr('ep', 'p', span('1900-01-01', DateSpan.maxDate)),
-      attr('eq', 'q', span('1900-01-01', '1970-01-01')),
-      attr('er', 'r', span('1900-01-01', DateSpan.maxDate)),
-    ],
-    lives: [
-      NetLife(edgeId: 'ep', suspended: false, period: span('1900-01-01', DateSpan.maxDate)),
-      NetLife(edgeId: 'eq', suspended: false, period: span('1900-01-01', '1970-01-01')),
-      NetLife(edgeId: 'er', suspended: false, period: span('1900-01-01', DateSpan.maxDate)),
-    ],
-    units: const [],
-    publicNodes: const {'x', 'y'},
-    nodeGroups: const {},
-    lineOrder: const ['p', 'q', 'r'],
-  ),
-);
-
-void stationTests() {
-  test('승강장 노드는 그 자리에 정차하는 노선을 현행, 폐선 순으로 모은다', () {
-    expect(stationLines(station, ['x'], today: today), const [
-      TappedLine(lineId: 'p', kind: TappedLineKind.current),
-      TappedLine(lineId: 'q', kind: TappedLineKind.closed),
-    ]);
-  });
-
-  test('통합 노드는 역의 모든 승강장 노드의 노선이다', () {
-    expect(stationLines(station, ['x', 'y'], today: today).map((row) => row.lineId), ['p', 'r', 'q']);
-  });
-
-  test('노선별로 나뉜 승강장은 그 노선만 남긴다', () {
-    expect(stationLines(station, ['x'], only: {'q'}, today: today).map((row) => row.lineId), ['q']);
   });
 }

@@ -610,6 +610,25 @@ void main() {
       expect(network.data.trackLinks.where((link) => !link.fork), isNotEmpty);
     }, skip: skip);
 
+    test('서지 않는 분기점에서 되돌아야 하는 길은 다음 역까지 가서 갈아탄다', () {
+      for (final (from, to, at, meters) in const [
+        ('n_nishi_chofu', 'n_keio_tamagawa', 'n_chofu_keio', 2700),
+        ('n_kishi_kintetsu', 'n_komagatani', 'n_furuichi_kintetsu', 5100),
+        ('n_higashi_niigata', 'n_echigo_ishiyama', 'n_niigata', 9100), // 上沼垂信号場을 두 번 지난다
+      ]) {
+        for (final (a, b) in [(from, to), (to, from)]) {
+          final journey = find(a, b).preferred!;
+          expect([for (final leg in journey.legs) (leg.from, leg.to)], [(a, at), (at, b)], reason: '$a→$b');
+          expect((journey.meters, rankingTransfers(network, journey)), (meters, 1), reason: '$a→$b');
+        }
+      }
+      // 함께 쓰는 선로 쪽으로는 그대로 앉아서 지난다
+      final straight = find('n_niigata', 'n_echigo_ishiyama').preferred!;
+      expect(routes(straight), ['r_shinetsu_main_line']);
+      expect(rankingTransfers(network, straight), 0);
+      expect(rankingTransfers(network, find('n_fuda', 'n_keio_tamagawa').preferred!), 0);
+    }, skip: skip);
+
     test('선로가 이어진 분기점은 그대로 앉아서 지난다: 名古屋→上小田井', () {
       for (final date in const ['1980-05-01', today]) {
         final journey = first(on(date, 'n_meitetsu_nagoya', 'n_kami_otai_meitetsu'));

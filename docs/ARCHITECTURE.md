@@ -144,12 +144,12 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | 라우트 | 화면 | 비고 |
 |---|---|---|
 | `/map` | 지도 홈. 큰 점수, (+) 버튼 | 하단 탭 |
-| (라우트 없음) | 노선·역·표식 정보 시트, 역 방문 기록 | 지도에서 누르면 앱(`app/router.dart`)이 시트로 띄움 |
+| (라우트 없음) | 역 상세 패널(`StationPanel`), 노선·표식 정보 시트 | 지도에서 누르면 앱(`app/router.dart`)이 띄움. 패널은 `stationPanelProvider`가 고른 역을 들고 지도 아래에 막 없이 섬 (DESIGN §8.4) |
 | `/record` | 노선별 목록과 탑승 기록(휴지통 삭제, 실시간 검색·필터·정렬), 여정, 역 방문, 여러 개 선택 삭제 | 하단 탭. (+)는 검색 |
 | `/record/browse/:era/:category`, `.../:operator` | 분류 → 회사 → 노선. 각 줄에 진행률 막대 | 탭 안 (DESIGN §8.0) |
 | `/record/session` | 역 선택기. 시작점은 `recordSessionProvider`에 먼저 넣고 엶. `?back=1`이면 끝낸 뒤 부른 화면으로 돌아감. 운행 계통은 `/service/:id` | 전체 화면 |
 | `/record/:rideId` | 기록 수정, 재해석 답변. 맨 위 구간 카드를 누르면 역 선택기(`RecordSessionScreen(edit:)`)로 출발·도착역과 노선을 다시 고름(「적용」은 저장하지 않고 `DraftReady`를 돌려줌). 선택기는 고치는 기록(`EditRouteSeed.editingRideId`)을 탄 구간·머리 진행률·저장 미리 보기에서 뺌(`riddenEdgesExcludingProvider`·`unitHitsExcludingProvider`). 노선을 찾지 못한 가져오기 기록은 노선 검색(고르기 전용)부터. 한 선택기 줄에 드는 운행 계통 기록은 역 선택기로 고치고(바꾸면 운행 계통을 지움), 여러 노선에 걸친 운행 계통 기록은 계통 입력(`ServiceSessionScreen(edit:)`, 저장된 구간을 다시 골라 열고 「적용」은 운행 계통을 남기는 `DraftReady`)으로 다시 고름. 판에 없는 운행 계통과, 한 기록 안에 한 선택기 줄에 들지 않는 여러 노선이 든 것(옛 기록·가져온 기록)은 잠김. 구간 카드 아래 「기록 나누기」는 전체 화면 `RecordSplitScreen`(§3.4 `splitRide`), 저장하지 않은 고친 것이 있으면 막힘. 고친 것이 있으면 닫기 전에 물음 (DESIGN §2.8 J, §8.2) | `needs_input`, `partial` |
-| `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 시트, 승하차 안내의 「기록 보기」에서 진입 |
+| `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 상세, 승하차 안내의 「기록 보기」에서 진입 |
 | `/search` | 노선·운행 계통·역 통합 검색 | 지도·기록에서 진입 |
 | `/journey` | 여러 노선 한 번에 기록 | 전체 화면 |
 | `/record/journey/:journeyKey` | 이어 탄 기록 전체 수정(`JourneyEditScreen`, 한 번에 기록 화면을 저장된 경로로 엶). 열 때의 하위를 화면이 들고 있어 저장·삭제로 목록이 바뀌어도 화면이 바뀌지 않음 (DESIGN §6.1) | 목록 묶음 줄의 연필, 하위 기록 수정의 「전체 수정」 |
@@ -162,7 +162,8 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `/settings/data/restore` | 백업에서 복원 | 탭 밖 |
 | `/settings/data/import` | 노리츠부시 CSV 가져오기 | 탭 밖 |
 | `/settings/sources` | 데이터 출처 | 탭 밖 |
-| `/service/:id` | 운행 계통 입력. 한 줄 노선도와 공식 노선별 분해 | 검색에서 진입 |
+| `/service/:id` (`?from=<노드>`) | 운행 계통 입력. 한 줄 노선도와 공식 노선별 분해. `from`이 서는 역이면 출발역으로 골라 둠 | 검색과 역 상세에서 진입 |
+| `/station/:id` | 역 상세. 노드·환승역(`sh_…`)·열람 전용 역(`a_…`) (DESIGN §8.4) | 노선 상세의 역 이름, 역 방문 목록, 역 기준 기록 목록, 간접환승에서 진입 |
 | `/settings/deleted` | 삭제한 기록 복원 | 데이터 화면에서 진입 |
 
 모든 라우트는 `app/router.dart`의 `screenRoute`로 등록해 `MaterialPage`로 띄웁니다. 그러지 않으면 화면 전환과 iOS 가장자리 뒤로 가기가 사라집니다(`screen_transition_test`). 탭끼리는 전환 없이 바꿉니다. 앱이 뒤로 가기를 맡는지는 `reportBackOwner`가 지금 탭 안쪽까지 보고 Android에 알립니다.

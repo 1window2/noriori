@@ -186,8 +186,8 @@
     "noMatch": "条件に合う記録なし",
     "resetFilter": "絞り込みをリセット",
     "lineRides": "この路線の記録 · $n件",
-    "stationRides": "この駅を通った記録 · $n件",
     "showRides": "記録を見る",
+    "visitEdit": "訪問日を変更: $name",
     "visitDelete": "削除: $name",
     "journeyVia": {
       "other": "$n路線経由"
@@ -1088,8 +1088,7 @@
     "pickerLabel": "この場所を通る路線",
     "partlyClosed": "この区間は廃止",
     "closed": "廃線",
-    "lineInfo": "$line 路線詳細",
-    "stationPickerLabel": "$station・この駅を通る路線"
+    "lineInfo": "$line 路線詳細"
   },
   "countryNames": [
     "ロシア",
@@ -1218,5 +1217,51 @@
     "section": "乗車",
     "ridden": "乗車済み",
     "plus": "+予定 $n"
+  },
+  "station": {
+    "open": "駅の詳細",
+    "expand": "駅の詳細を開く",
+    "collapse": "駅の詳細を閉じる",
+    "close": "閉じる",
+    "missing": "駅なし",
+    "number": "$line、駅番号 $number",
+    "numberOnly": "駅番号 $number",
+    "formerNumber": "$line、旧駅番号 $number",
+    "until": "~$year",
+    "visited": "訪問済み",
+    "rides": {
+      "other": "記録$n件"
+    },
+    "closed": "廃駅",
+    "before": "開業前",
+    "otherLines": "この駅の他の路線",
+    "unnumbered": "番号のない系統 $n",
+    "more": "$name 他$n",
+    "nextTo": "隣の駅 $names",
+    "visits": "訪問記録",
+    "editDate": "訪問日を変更",
+    "history": "沿革",
+    "allEvents": "全$n件",
+    "opened": "開業",
+    "closing": "廃駅",
+    "lineOpened": "$lines 停車開始",
+    "lineClosed": "$lines 停車終了",
+    "lastDay": "最終営業日 $date",
+    "downgraded": "旅客扱い終了・信号場・分岐点",
+    "moved": "移転",
+    "suspended": "運休",
+    "resumed": "運行再開",
+    "onLines": "$lines $what",
+    "renamed": "駅名 $from → $to",
+    "renumbered": "駅番号 $from → $to",
+    "beforeMove": "移転前の駅",
+    "afterMove": "移転後の駅",
+    "info": "駅情報",
+    "operators": "運営会社",
+    "lineTypes": "路線の種類",
+    "lineNames": "路線別の駅名",
+    "aliases": "別名",
+    "formerNames": "旧駅名",
+    "listed": "$line：$name"
   }
 }

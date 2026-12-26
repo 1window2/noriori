@@ -27,7 +27,7 @@ class _Opener extends StatelessWidget {
         );
     // 알림만큼 비켜서는 창
     Widget roomy(String name) => NoticeInset(
-        builder: (context, inset, keep) => Padding(padding: EdgeInsets.only(bottom: inset), child: SizedBox(height: 100, child: Text('$name 안'))));
+        builder: (context, inset) => Padding(padding: EdgeInsets.only(bottom: inset), child: SizedBox(height: 100, child: Text('$name 안'))));
     return Scaffold(
       body: SafeArea(
         child: Wrap(

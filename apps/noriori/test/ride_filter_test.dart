@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/features/record/controller/ride_filter.dart';
-import 'package:noriori/features/record/controller/ride_query_controller.dart' show stationScopeNodes;
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 

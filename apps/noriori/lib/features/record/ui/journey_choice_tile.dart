@@ -195,7 +195,10 @@ class _ChainBuilder {
 }
 
 /// [units]를 [width]에 채울 때의 줄 수(Wrap과 같은 탐욕 배치, 줄보다 긴 덩어리는 안에서 줄을 바꾼다).
+///
+/// 폭이 없는 자리(배치가 정해지기 전의 0폭)에서는 한 덩어리도 놓을 수 없어 세지 않고 1줄이다.
 int chainLines(List<ChainUnit> units, double width) {
+  if (width <= 0) return 1;
   var lines = 1;
   var cur = 0.0;
   for (final unit in units) {

@@ -569,6 +569,9 @@ final class PackReader {
     };
   }
 
+  /// 역의 이름 행 전부(언어마다 기간 차례). 역 상세의 연혁이 이름이 바뀐 날을 찾는다.
+  Future<Map<String, Map<String, List<NameRow>>>> nodeNameRows(Iterable<String> ids) => _nameRows('node', ids.toSet().toList());
+
   /// 구간들의 그날 이름표 (DESIGN §6.1). 노선은 그날 이름 책의 화면 노선([LegAsk.shown]) 이름이고,
   /// 역은 [nodeNames]의 규칙(계통 한정 > 노선 한정([LegAsk.id]) > 기간)으로 고른다. [day]가 null이면 지금 이름이다.
   /// 한 번에 기록 요약·경계 줄과 저장 이름표, 기록 수정의 이름표가 같은 이름을 쓴다.

@@ -1003,8 +1003,37 @@ String railStyle({
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
         ..._hubNames(tokens),
         ..._soloLabelLayers(tokens),
+        _selectedRing('rail', selectedStationLayer, tokens),
+        if (osmTiles != null) _selectedRing('rail-osm', '$selectedStationLayer$osmSuffix', tokens),
+        _selectedRing('rail', selectedHubLayer, tokens, hub: true),
       ]),
     });
+
+/// 역 상세 패널이 연 역의 고리: 역 점 둘레를 조금 떼어 두르는 먹색 테다. 처음에는 아무 역도 고르지 않는다.
+Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {bool hub = false}) => {
+      'id': id,
+      'type': 'circle',
+      'source': source,
+      'source-layer': hub ? 'hubnode' : 'station',
+      'filter': noneFilter,
+      'paint': {
+        'circle-radius': hub
+            ? [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                9,
+                _ifOne(oneRadius.$1 + 4, 2.8 + 4),
+                14,
+                _ifOne(oneRadius.$2 + 5, hubNodeMaxRadius + 5),
+              ]
+            : ['interpolate', ['linear'], ['zoom'], 9, oneRadius.$1 + 4, 14, oneRadius.$2 + 5],
+        'circle-color': hexColor(tokens.text),
+        'circle-opacity': 0,
+        'circle-stroke-color': hexColor(tokens.text),
+        'circle-stroke-width': 2.5,
+      },
+    };
 
 /// [layers]의 보임과 필터를 처음부터 [visible]·[filters]대로 둔다.
 ///

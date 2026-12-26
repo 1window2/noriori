@@ -1,0 +1,601 @@
+import 'dart:async' show unawaited;
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/measure_size.dart';
+import '../../../app/widgets/notice_snack.dart';
+import '../../../app/widgets/tap_semantics.dart';
+import '../../../i18n/strings.g.dart';
+import '../controller/station_detail_controller.dart';
+import 'continue_sheet.dart';
+import 'map_panel_look.dart';
+import 'station_body.dart';
+
+// 지도 아래의 패널 자리 (DESIGN §7.5·§8.4). 이어서 타기 패널과 역 상세 패널이 한 자리를 나눠 쓴다.
+//
+// 역 상세 패널은 지도를 막지 않는다. 뜬 채로 다른 역을 누르면 내용만 바뀌고, 지도의 빈 곳이나 선로를 누르면 닫힌다.
+// 멈추는 자리는 셋이다: 닫힘(0), 접힘(머리글·내 기록·노선 줄이 다 보이는 높이, 지도의 60%까지), 펼침(내용 전부, 상태 표시줄 아래까지).
+// 접힌 패널은 펼친 내용의 맨 위 그대로라 끄는 동안 내용이 다시 놓이지 않는다. 아래 절은 접힌 채로 미리 읽어 둔다.
+
+/// 지도 아래 패널의 자리. 하나만 살아 있다: 역 상세가 뜨면 이어서 타기는 접히고 누름과 화면 읽기에서 빠진다.
+class MapPanelHost extends ConsumerStatefulWidget {
+  const MapPanelHost({super.key, required this.height, this.settled});
+
+  /// 지도가 비켜 앉을 높이. 패널이 멈춘 뒤에만 바뀌고, 다 펼쳤을 때도 접힌 높이 그대로다(지도가 뒤에서 움직이지 않게).
+  final ValueNotifier<double> height;
+
+  /// 역 상세가 멈출 때마다 하나씩 는다. 지도가 고른 역이 가렸는지 다시 본다.
+  final ValueNotifier<int>? settled;
+
+  @override
+  ConsumerState<MapPanelHost> createState() => _MapPanelHostState();
+}
+
+class _MapPanelHostState extends ConsumerState<MapPanelHost> {
+  final _continue = ValueNotifier<double>(continueSheetHeight);
+
+  /// 역 상세 패널이 자리에 있다. 닫히는 동안에도 참이다.
+  bool _mounted = false;
+
+  /// 역 상세가 멈춰 이어서 타기를 가렸다. 움직이는 동안에는 뒤에 그려 두어 빈자리가 비치지 않는다.
+  bool _covering = false;
+
+  /// 멈춘 접힌 높이.
+  double? _peek;
+
+  @override
+  void initState() {
+    super.initState();
+    _continue.addListener(_tell);
+    _mounted = ref.read(stationPanelProvider) != null;
+  }
+
+  @override
+  void dispose() {
+    _continue.dispose();
+    super.dispose();
+  }
+
+  void _tell() => widget.height.value = (_mounted ? _peek : null) ?? _continue.value;
+
+  void _cover(bool on) {
+    if (_covering != on) setState(() => _covering = on);
+  }
+
+  void _settled(double peek) {
+    _peek = peek;
+    _tell();
+    _cover(true);
+    if (widget.settled case final tick?) tick.value++;
+  }
+
+  void _closed() {
+    setState(() {
+      _mounted = false;
+      _covering = false;
+      _peek = null;
+    });
+    _tell();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final target = ref.watch(stationPanelProvider);
+    if (target != null) _mounted = true;
+    final busy = _mounted;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Visibility(
+          visible: !_covering,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: ExcludeSemantics(
+            excluding: busy,
+            child: IgnorePointer(ignoring: busy, child: ContinueSheet(height: _continue, suspended: busy)),
+          ),
+        ),
+        if (busy)
+          StationPanel(
+            target: target,
+            onSettled: _settled,
+            onMoving: () => _cover(false),
+            onClosed: _closed,
+          ),
+      ],
+    );
+  }
+}
+
+/// 역 상세 패널. [target]이 없어지면 내려가고 다 내려간 뒤 [onClosed]를 부른다.
+class StationPanel extends ConsumerStatefulWidget {
+  const StationPanel({super.key, required this.target, required this.onSettled, required this.onMoving, required this.onClosed});
+
+  final StationTarget? target;
+
+  /// 접히거나 펼친 자리에 멈췄다. 접힌 높이(dp)를 알린다.
+  final ValueChanged<double> onSettled;
+  final VoidCallback onMoving;
+  final VoidCallback onClosed;
+
+  /// 접힌 패널이 차지할 수 있는 가장 큰 몫.
+  static const peekShare = 0.6;
+
+  /// 펼쳐도 이만큼도 더 보이지 않으면 멈추는 자리는 하나다.
+  static const minReach = 48.0;
+
+  @override
+  ConsumerState<StationPanel> createState() => _StationPanelState();
+}
+
+/// 패널이 멈추는 높이(dp).
+typedef _Stops = ({double peek, double full, double box, bool toTop});
+
+class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerProviderStateMixin {
+  static const _barHeight = 56.0;
+  static const _titleTop = 14.0;
+
+  final _sheet = DraggableScrollableController();
+  ScrollController? _scroll;
+  final _titleKey = GlobalKey();
+  final _topKey = GlobalKey();
+
+  StationTarget? _target;
+  StationDetail? _detail;
+  StationMore _more = StationMore.none;
+
+  /// 잰 높이: 접힌 패널에 다 보이는 위쪽과 그 아래 절.
+  double? _top;
+  double _rest = 0;
+
+  /// 큰 역 이름의 아래 끝(내용 맨 위에서).
+  double _titleBottom = 0;
+
+  /// 떠 있는 알림의 높이. 그만큼 올라가 방문 토글을 가리지 않는다.
+  double _notice = 0;
+
+  _Stops? _stops;
+  List<double>? _snaps;
+
+  /// 가려는 자리가 펼침인가.
+  bool _full = false;
+
+  /// 처음으로 접힌 자리까지 올라왔다.
+  bool _opened = false;
+  bool _gone = false;
+  int _pointers = 0;
+
+  /// 프로그램이 옮기는 중인 차례. 0이면 옮기지 않는다.
+  int _moving = 0;
+  int _moves = 0;
+  late final _drive = AnimationController(vsync: this)..addListener(() => _step?.call());
+  VoidCallback? _step;
+
+  bool get _expandable => _stops != null && _stops!.full - _stops!.peek > 0.5;
+  bool get _expanded => _full && _expandable;
+
+  @override
+  void initState() {
+    super.initState();
+    _target = widget.target;
+    _sheet.addListener(_followed);
+    noticeHeight.addListener(_noticed);
+    _notice = noticeHeight.value;
+  }
+
+  @override
+  void didUpdateWidget(StationPanel old) {
+    super.didUpdateWidget(old);
+    final target = widget.target;
+    if (target == null) {
+      if (old.target != null) unawaited(_goTo(0));
+      return;
+    }
+    if (target != old.target) {
+      _target = target;
+      _full = false;
+      // 같은 역을 다시 눌렀거나 닫히던 중에 다시 열었으면 새로 잴 것이 없어 바로 접힌 자리로 간다
+      WidgetsBinding.instance.addPostFrameCallback((_) => _retarget());
+    }
+  }
+
+  @override
+  void dispose() {
+    noticeHeight.removeListener(_noticed);
+    _drive.dispose();
+    _sheet.dispose();
+    super.dispose();
+  }
+
+  void _noticed() {
+    if (mounted && noticeHeight.value != _notice) setState(() => _notice = noticeHeight.value);
+  }
+
+  double get _px => _sheet.isAttached ? _sheet.pixels : 0;
+
+  /// 패널이 움직였다. 손을 뗀 채 멈추는 자리에 닿으면 멈춘 것이다.
+  void _followed() {
+    final stops = _stops;
+    if (stops == null || !mounted || _gone) return;
+    // 멈추는 자리가 바뀌어 높이가 잘리면 짓는 도중에 불린다. 그때는 이 프레임이 끝난 뒤 본다
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _followed());
+      return;
+    }
+    final px = _px;
+    if (_pointers > 0 || _moving != 0) return widget.onMoving();
+    if (px <= 0.5) {
+      if (_opened) _dismissed();
+      return;
+    }
+    if ((px - stops.peek).abs() < 0.5) return _rested(full: false);
+    if ((px - stops.full).abs() < 0.5) return _rested(full: true);
+    widget.onMoving();
+  }
+
+  void _rested({required bool full}) {
+    _opened = true;
+    if (_full != full) setState(() => _full = full);
+    widget.onSettled(_stops!.peek - _notice);
+  }
+
+  /// 다 내려갔다. 끌어 내려 닫았으면 고른 역도 놓는다.
+  void _dismissed() {
+    if (_gone) return;
+    _gone = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.target != null) ref.read(stationPanelProvider.notifier).close();
+      widget.onClosed();
+    });
+  }
+
+  /// 높이 [px]로 옮긴다. 시트의 `animateTo`는 쓰지 않는다: 굴리던 관성이 끝나며 옮기기를 끊으면 중간에 선 채 끝났다는 소식도 오지 않는다.
+  Future<void> _goTo(double px, {Duration duration = const Duration(milliseconds: 220)}) async {
+    if (!mounted || !_sheet.isAttached || _stops == null) {
+      if (px == 0 && mounted) _dismissed();
+      return;
+    }
+    final turn = _moving = ++_moves;
+    final from = _px;
+    if (MediaQuery.disableAnimationsOf(context) || (from - px).abs() < 0.5) {
+      _jump(px);
+    } else {
+      _drive.duration = duration;
+      _step = () => _jump(lerpDouble(from, px, Curves.easeOutCubic.transform(_drive.value))!);
+      // 손이 닿거나 다른 자리로 옮기면 여기서 끊긴다
+      await _drive.forward(from: 0).orCancel.catchError((_) {});
+    }
+    if (!mounted || turn != _moving) return;
+    _moving = 0;
+    if (px == 0) return _dismissed();
+    _followed();
+  }
+
+  void _jump(double px) {
+    if (_sheet.isAttached) _sheet.jumpTo((px / _stops!.box).clamp(0.0, 1.0));
+  }
+
+  /// 지금 가려는 자리로 맞춘다. 내용이 바뀌거나 잰 높이가 달라졌을 때 부른다.
+  void _retarget() {
+    final stops = _stops;
+    if (!mounted || _gone || stops == null || stops.peek <= 0 || widget.target == null || _pointers > 0 || !_sheet.isAttached) return;
+    unawaited(_goTo(_expanded ? stops.full : stops.peek));
+  }
+
+  void _expand() {
+    if (!_expandable || _full) return;
+    setState(() => _full = true);
+    unawaited(_goTo(_stops!.full));
+  }
+
+  /// 접는다. 굴린 내용을 먼저 맨 위로 되돌려 접힌 패널이 머리글부터 보이게 한다.
+  Future<void> _collapse() async {
+    final scroll = _scroll;
+    if (scroll != null && scroll.hasClients && scroll.offset > 0) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        scroll.jumpTo(0);
+      } else {
+        await scroll.animateTo(0, duration: const Duration(milliseconds: 160), curve: Curves.easeOut);
+      }
+      if (!mounted) return;
+    }
+    setState(() => _full = false);
+    await _goTo(_stops!.peek);
+  }
+
+  void _close() => ref.read(stationPanelProvider.notifier).close();
+
+  void _measuredTop(Size size) {
+    if (!mounted) return;
+    final title = _titleKey.currentContext?.findRenderObject();
+    final top = _topKey.currentContext?.findRenderObject();
+    final bottom = title is RenderBox && top is RenderBox && title.hasSize && title.attached
+        ? title.localToGlobal(Offset(0, title.size.height), ancestor: top).dy
+        : _titleBottom;
+    setState(() {
+      _top = size.height;
+      _titleBottom = bottom;
+    });
+  }
+
+  _Stops _stopsFor(BoxConstraints box, double statusBar) {
+    final height = box.maxHeight;
+    final cap = math.max(1.0, height - statusBar);
+    final top = _top;
+    if (top == null) return (peek: 0, full: cap, box: height, toTop: false);
+    final all = math.min(top + _rest + _notice, cap);
+    var peek = math.min(math.min(top, height * StationPanel.peekShare) + _notice, all);
+    if (all - peek < StationPanel.minReach) peek = all;
+    return (peek: peek, full: all, box: height, toTop: all >= cap - 0.5);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final target = _target;
+    if (target == null) return const SizedBox.shrink();
+    ref.listen(stationDetailProvider(target), (_, next) {
+      // 읽지 못했거나 이 판에 없는 역이면 빈 패널로 남지 않는다
+      if (next.isLoading || next.value != null) return;
+      if (next.hasError) showNotice(ScaffoldMessenger.of(context), context.t.app.loadFailed);
+      _close();
+      if (!_opened) _dismissed();
+    });
+    final loaded = ref.watch(stationDetailProvider(target)).value;
+    final more = ref.watch(stationMoreProvider(target)).value;
+    if (loaded != null) {
+      final swapped = _detail != null && _detail!.target != loaded.target;
+      _detail = loaded;
+      _more = more ?? (swapped ? StationMore.none : _more);
+      if (swapped) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scroll case final scroll? when mounted && scroll.hasClients && scroll.offset != 0) scroll.jumpTo(0);
+          _retarget();
+        });
+      }
+    }
+    final detail = _detail;
+    if (detail == null) return const SizedBox.shrink();
+    return PopScope(
+      canPop: widget.target == null,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped || widget.target == null) return;
+        if (_expanded) {
+          unawaited(_collapse());
+        } else {
+          _close();
+        }
+      },
+      child: IgnorePointer(
+        ignoring: widget.target == null,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // 끄는 동안에는 멈추는 자리를 바꾸지 않는다
+            final stops = _pointers > 0 && _stops != null && _stops!.box == box.maxHeight ? _stops! : _stopsFor(box, MediaQuery.paddingOf(context).top);
+            if (stops != _stops) {
+              _stops = stops;
+              _snaps = stops.peek > 0 && stops.full - stops.peek > 0.5 ? [stops.peek / stops.box] : null;
+              WidgetsBinding.instance.addPostFrameCallback((_) => _retarget());
+            }
+            return Listener(
+              onPointerDown: (_) {
+                _pointers++;
+                _moving = 0;
+                _drive.stop();
+              },
+              onPointerUp: (_) => _lifted(),
+              onPointerCancel: (_) => _lifted(),
+              child: DraggableScrollableSheet(
+                controller: _sheet,
+                initialChildSize: 0,
+                minChildSize: 0,
+                maxChildSize: (stops.full / stops.box).clamp(0.0, 1.0),
+                snap: true,
+                snapSizes: _snaps,
+                builder: (context, scroll) {
+                  _scroll = scroll;
+                  return _surface(context, scroll, detail, stops);
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _lifted() {
+    _pointers = math.max(0, _pointers - 1);
+    if (_pointers > 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // 미뤄 둔 높이를 다시 잡는다. 이미 멈추는 자리에 있으면 멈춘 것으로 본다
+      setState(() {});
+      _followed();
+    });
+  }
+
+  /// 화면 위 끝까지 펼치는 마지막 15%에서 0→1. 내용이 짧아 화면을 채우지 않으면 늘 0이다.
+  double _morph(_Stops stops) {
+    if (!stops.toTop || stops.full - stops.peek < 1) return 0;
+    final span = (stops.full - stops.peek) * 0.15;
+    return ((_px - (stops.full - span)) / span).clamp(0.0, 1.0);
+  }
+
+  Widget _surface(BuildContext context, ScrollController scroll, StationDetail detail, _Stops stops) {
+    final t = context.t.station;
+    final content = Material(
+      type: MaterialType.transparency,
+      child: CustomScrollView(
+        controller: scroll,
+        slivers: [
+          SliverToBoxAdapter(
+            child: MeasureSize(
+              onSize: _measuredTop,
+              child: Stack(
+                key: _topKey,
+                children: [
+                  StationTop(
+                    detail: detail,
+                    titleKey: _titleKey,
+                    titleTop: _titleTop,
+                    closeRoom: 56,
+                    onHeaderTap: _full ? null : _expand,
+                  ),
+                  Positioned(top: 0, left: 0, right: 0, child: Center(child: _handle(stops))),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: MeasureSize(
+              onSize: (size) {
+                if (mounted && size.height != _rest) setState(() => _rest = size.height);
+              },
+              child: StationSections(detail: detail, more: _more),
+            ),
+          ),
+          SliverToBoxAdapter(child: SizedBox(height: _notice)),
+        ],
+      ),
+    );
+    return AnimatedBuilder(
+      animation: Listenable.merge([_sheet, scroll]),
+      builder: (context, child) {
+        final morph = _morph(stops);
+        final radius = lerpDouble(mapPanelRadius, 0, morph)!;
+        final offset = scroll.hasClients ? scroll.offset : 0.0;
+        // 큰 이름이 위로 다 나갈 무렵 막대가 작은 이름을 이어받는다. 두 이름이 겹쳐 보이지 않는다
+        final bar = morph < 1 ? 0.0 : ((offset - (_titleBottom - 10)) / 10).clamp(0.0, 1.0);
+        final panel = DecoratedBox(
+          decoration: mapPanelDecoration(context, radius: radius),
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                child!,
+                if (bar > 0) Positioned(top: 0, left: 0, right: 0, height: _barHeight, child: Opacity(opacity: bar, child: _bar(detail.name))),
+                Positioned(
+                  key: const ValueKey('station-close'),
+                  top: 4,
+                  right: 8,
+                  child: IconButton(
+                    tooltip: t.close,
+                    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                    padding: EdgeInsets.zero,
+                    iconSize: 20,
+                    icon: Icon(Icons.close, color: context.tokens.textMuted),
+                    onPressed: _close,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        // 다 펼치면 뒤의 지도는 읽지 않는다. 감싸는 꼴을 바꾸면 끌던 내용이 새로 지어져 손을 놓치므로 늘 감싼다
+        return BlockSemantics(blocking: morph == 1, child: panel);
+      },
+      child: content,
+    );
+  }
+
+  /// 접는 단추와 작은 역 이름. 오른쪽 닫기 단추는 패널의 것이 그대로 앞에 있다.
+  Widget _bar(String name) {
+    final tokens = context.tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: tokens.paper, border: Border(bottom: BorderSide(color: tokens.hairline))),
+      child: Row(
+        children: [
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: context.t.station.collapse,
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+            padding: EdgeInsets.zero,
+            iconSize: 24,
+            icon: Icon(Icons.expand_more, color: tokens.text),
+            onPressed: () => unawaited(_collapse()),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: ExcludeSemantics(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(width: 60),
+        ],
+      ),
+    );
+  }
+
+  /// 끄는 손잡이. 보이는 것은 36×4이고 누르는 곳은 48dp다. 화면 끝까지 펼치면 접는 꺾쇠로 바뀐다.
+  Widget _handle(_Stops stops) {
+    final t = context.t.station;
+    if (!_expandable) {
+      return ExcludeSemantics(child: _grip(stops));
+    }
+    void press() => _full ? unawaited(_collapse()) : _expand();
+    return TapSemantics(
+      label: _full ? t.collapse : t.expand,
+      expanded: _full,
+      onTap: press,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: press,
+        child: SizedBox(width: 96, height: 48, child: Align(alignment: Alignment.topCenter, child: _grip(stops))),
+      ),
+    );
+  }
+
+  Widget _grip(_Stops stops) => AnimatedBuilder(
+        animation: _sheet,
+        builder: (context, _) => CustomPaint(
+          size: const Size(36, 16),
+          painter: _GripPainter(color: context.tokens.track, ink: context.tokens.textMuted, morph: _morph(stops)),
+        ),
+      );
+}
+
+/// 손잡이(가로 막대)와 접기 꺾쇠(⌄) 사이.
+class _GripPainter extends CustomPainter {
+  const _GripPainter({required this.color, required this.ink, required this.morph});
+
+  final Color color;
+  final Color ink;
+  final double morph;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final center = size.center(Offset.zero);
+    final half = lerpDouble(16, 7, morph)!;
+    final drop = lerpDouble(0, 3.5, morph)!;
+    canvas.drawPath(
+      Path()
+        ..moveTo(center.dx - half, center.dy - drop)
+        ..lineTo(center.dx, center.dy + drop)
+        ..lineTo(center.dx + half, center.dy - drop),
+      Paint()
+        ..color = Color.lerp(color, ink, morph)!
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = lerpDouble(4, 2, morph)!,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GripPainter old) => old.color != color || old.ink != ink || old.morph != morph;
+}

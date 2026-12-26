@@ -19,6 +19,7 @@ import '../controller/trip_controller.dart';
 import 'journey_rows.dart';
 import 'planned_banner.dart';
 import 'ride_query_bar.dart';
+import 'station_actions.dart';
 import 'trip_screens.dart';
 import 'record_layout.dart';
 
@@ -432,7 +433,16 @@ class FilteredRidesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: NoWidowText(name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        actions: [RideQueryActions(scope: scope), const SizedBox(width: 4)],
+        actions: [
+          if (scope.station case final station?)
+            IconButton(
+              tooltip: context.t.station.open,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () => openStation(context, ref, station),
+            ),
+          RideQueryActions(scope: scope),
+          const SizedBox(width: 4),
+        ],
       ),
       body: SafeArea(top: false, child: RecordListScreen(scope: scope)),
     );

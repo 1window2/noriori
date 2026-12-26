@@ -21,6 +21,7 @@ import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart';
+import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart' show JourneyLegBand;
 import 'package:noriori/features/record/ui/journey_rows.dart';
@@ -28,6 +29,7 @@ import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart';
 import 'package:noriori/features/record/ui/record_list_screen.dart';
+import 'package:noriori/features/record/ui/station_visits.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori/main.dart' as app;
 import 'package:noriori_core/noriori_core.dart';
@@ -382,6 +384,7 @@ void main() {
 
     /// 지도 위에 뜬 시트·노선 고르기를 닫는다
     Future<void> closePopups() async {
+      container.read(stationPanelProvider.notifier).close();
       for (final type in [BottomSheet, LinePicker]) {
         final found = find.byType(type).evaluate();
         if (found.isNotEmpty) {
@@ -975,17 +978,17 @@ void main() {
         await closePopups();
       }
 
-      // 9. 환승역(小倉) 팝업의 「이 역을 지난 기록」 줄과 그 목록. 기록 줄의 글자는 노선 줄과 같은 자리에서 시작한다
+      // 9. 환승역(小倉) 역 상세의 지난 기록과 그 목록
       if (_want('9a') || _want('9b')) {
         await map.move(kokuraAt.$1, kokuraAt.$2, 16);
         await _pumpFor(tester, const Duration(seconds: 5));
         map.tapCenter(kokuraAt.$1, kokuraAt.$2);
-        for (var i = 0; i < 30 && find.byType(StationRidesTile).evaluate().isEmpty; i++) {
+        for (var i = 0; i < 30 && find.byType(StationRecordStrip).evaluate().isEmpty; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
-        final viaTap = find.byType(StationRidesTile).evaluate().isNotEmpty;
+        final viaTap = find.byType(StationRecordStrip).evaluate().isNotEmpty;
         if (!viaTap) {
-          // 눌린 자리에 역 층이 없으면 라우터와 같은 시트를 같은 값으로 연다
+          // 눌린 자리에 역 층이 없으면 라우터와 같은 패널을 같은 값으로 연다
           tester.widget<MapHomeScreen>(find.byType(MapHomeScreen)).onFeature!(
             MapFeature.platform(
               [kokura, 'n_kokura_kitakyushu_urban_monorail'],
@@ -994,31 +997,25 @@ void main() {
               name: await container.read(stationNameProvider)(kokura),
             ),
           );
-          await _wait(tester, () => find.byType(StationRidesTile).evaluate().isNotEmpty);
+          await _wait(tester, () => find.byType(StationRecordStrip).evaluate().isNotEmpty);
         }
-        _check('$lang 9 환승역 팝업', true, viaTap ? '지도 눌림으로 염' : '라우터 시트로 염');
-        // 기록 건수는 따로 읽으므로 줄 글자가 나올 때까지 기다린다
-        final ridesText = find.descendant(of: find.byType(StationRidesTile), matching: find.byType(Text));
-        for (var i = 0; i < 30 && ridesText.evaluate().isEmpty; i++) {
+        _check('$lang 9 환승역 역 상세', true, viaTap ? '지도 눌림으로 염' : '라우터로 염');
+        // 기록 건수는 따로 읽으므로 글자가 나올 때까지 기다린다
+        final rides = find.descendant(of: find.byType(StationRecordStrip), matching: find.byIcon(Icons.chevron_right));
+        for (var i = 0; i < 30 && rides.evaluate().isEmpty; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
-        if (find.byType(LinePicker).evaluate().isNotEmpty && ridesText.evaluate().isNotEmpty) {
-          // 카드 맨 위 글자(역 이름 또는 첫 노선 줄)와 기록 줄 글자의 왼쪽 시작
-          final top = find.descendant(of: find.byType(LinePicker), matching: find.byType(Text)).first;
-          final dx = tester.getTopLeft(ridesText.first).dx - tester.getTopLeft(top).dx;
-          _check('$lang 9a 기록 줄 글자 시작 = 노선 줄', dx.abs() < 0.5, 'dx=$dx');
-        } else {
-          _check('$lang 9a 기록 줄', false, '노선 고르기 카드나 기록 줄이 없음');
-        }
-        await _shot(tester, '${lang}_09a_hub_popup_kokura');
-        if (_want('9b')) {
-          await tester.tap(find.byType(StationRidesTile));
+        _check('$lang 9a 지난 기록', rides.evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_09a_hub_panel_kokura');
+        if (_want('9b') && rides.evaluate().isNotEmpty) {
+          await tester.tap(rides);
           await _wait(tester, () => find.byType(FilteredRidesScreen).evaluate().isNotEmpty);
           await _shot(tester, '${lang}_09b_station_rides_kokura');
           router.pop();
           await _pumpFor(tester, const Duration(milliseconds: 800));
         }
         await closePopups();
+        await _pumpFor(tester, const Duration(milliseconds: 600));
       }
 
       // 10. 中津(阪急): 御堂筋線이 환승으로 묶여 있지 않음
@@ -1027,12 +1024,12 @@ void main() {
         await map.move(nakatsuAt.$1, nakatsuAt.$2, 16);
         await _pumpFor(tester, const Duration(seconds: 5));
         map.tapCenter(nakatsuAt.$1, nakatsuAt.$2);
-        for (var i = 0; i < 30 && find.byType(BottomSheet).evaluate().isEmpty && find.byType(LinePicker).evaluate().isEmpty; i++) {
+        for (var i = 0; i < 30 && find.byType(StationRecordStrip).evaluate().isEmpty; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
-        final opened = find.byType(BottomSheet).evaluate().isNotEmpty || find.byType(LinePicker).evaluate().isNotEmpty;
+        final opened = find.byType(StationRecordStrip).evaluate().isNotEmpty;
         final midosuji = container.read(nameBookProvider).lines['l_midosuji_line'] ?? '御堂筋';
-        _check('$lang 10 中津 시트 열림', opened);
+        _check('$lang 10 中津 역 상세 열림', opened);
         _check('$lang 10 御堂筋線 없음', findShownContaining(midosuji).evaluate().isEmpty, '찾은 이름 $midosuji');
         await _shot(tester, '${lang}_10_nakatsu_hankyu');
         await closePopups();

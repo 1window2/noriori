@@ -13,6 +13,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'real_pack_rig.dart';
 import 'shown_text.dart';
 
 // 삭제한 기록의 보존 규칙이 화면과 가져오기에서 지켜지는지 본다
@@ -53,6 +54,19 @@ const _leg = RideLeg(
 );
 
 void main() {
+  // 정리를 기다리는 자동 백업이 다시 하기(기본값이면 38초까지)에 묶이지 않는다
+  test('삭제한 기록의 정리가 실패하면 다시 하지 않고 바로 알린다', skip: noPack, timeout: const Timeout(Duration(seconds: 20)), () async {
+    final rig = await RealPack.open();
+    final container = rig.container();
+    addTearDown(container.dispose);
+    addTearDown(rig.close);
+    // 읽을 표가 없어 정리가 예외로 끝난다. 다시 하는 것은 예외뿐이다(프로그램 오류는 본디 다시 하지 않는다)
+    await rig.session.db.customStatement('ALTER TABLE ride RENAME TO ride_gone');
+    final watch = Stopwatch()..start();
+    await expectLater(container.read(retentionProvider.future), throwsA(anything));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+  });
+
   setUp(() {
     LocaleSettings.setLocaleSync(AppLocale.ko);
     addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
