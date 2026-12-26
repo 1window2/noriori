@@ -97,7 +97,7 @@ noriori/
 
 | 영역 | 선택 | 이유 |
 |---|---|---|
-| UI | Flutter stable (로컬 3.47.1) | 한 코드로 Android, iOS. 웹뷰 없음 |
+| UI | Flutter stable (로컬·CI 3.50.4, Dart 3.14.4) | 한 코드로 Android, iOS. 웹뷰 없음 |
 | 지도 | `maplibre_gl` + 로컬 PMTiles | 네이티브 렌더링 |
 | DB | `drift` + SQLite | 타입 있는 쿼리, 백그라운드 연결, 마이그레이션 |
 | 상태 | Riverpod | 의존을 화면과 분리, 테스트에서 교체 쉬움 |
@@ -742,7 +742,7 @@ README(영어 `README.md`, 한국어 `docs/README.ko.md`, 일본어 `docs/README
 | 전제 | 결과 |
 |---|---|
 | drift + 팩 ATTACH + 읽기 풀 + 작업 격리 | 동작 (`uri: true` 조건) |
-| Flutter 3.47.1 + `maplibre_gl` 0.27.1 + 로컬 `rail.pmtiles` | 양쪽 렌더링 |
+| Flutter 3.47.1(프로브 때의 판, 지금은 3.50.4) + `maplibre_gl` 0.27.1 + 로컬 `rail.pmtiles` | 양쪽 렌더링 |
 | `match` 필터로 edge 11,183개 중 절반 칠하기 | 동작. 갱신 시간은 그 뒤 Android 실기기에서 잼 (§2.6) |
 | Android 폴더에 백그라운드 쓰기 | 17MB 쓰기와 재읽기 172ms, 강제 종료 뒤 권한 유지 (에뮬레이터) |
 | iOS 폴더 책갈피 | 선택, 저장, 재시작 뒤 복귀, 백그라운드 전환 때 쓰기 |

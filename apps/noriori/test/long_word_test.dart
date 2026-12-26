@@ -9,6 +9,15 @@ import 'package:noriori/app/widgets/long_word.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
 
 void main() {
+  // 글꼴은 시험 밖에서 읽는다. 시험 안에서 읽으면 글꼴 변경 알림이 그릴 프레임을 남겨 시험이 실패한다(Flutter 3.50)
+  setUpAll(() async {
+    final fonts = FontLoader(appFontFamily);
+    for (final weight in const ['Regular', 'Medium', 'Bold']) {
+      fonts.addFont(Future.value(File('assets/fonts/Pretendard-$weight.otf').readAsBytesSync().buffer.asByteData()));
+    }
+    await fonts.load();
+  });
+
   testWidgets('긴 로마자 낱말은 한 줄에 들도록 줄이고, 짧은 이름·한글은 그대로 둔다', (tester) async {
     late BuildContext ctx;
     await tester.pumpWidget(MediaQuery(
@@ -28,11 +37,6 @@ void main() {
   });
 
   testWidgets('굵은 텍스트 설정이면 굵게 그린 폭으로 잰다. 가늘게 재면 낱말 가운데서 줄이 바뀐다', (tester) async {
-    final fonts = FontLoader(appFontFamily);
-    for (final weight in const ['Regular', 'Medium', 'Bold']) {
-      fonts.addFont(Future.value(File('assets/fonts/Pretendard-$weight.otf').readAsBytesSync().buffer.asByteData()));
-    }
-    await fonts.load();
     late BuildContext ctx;
     await tester.pumpWidget(MediaQuery(
       data: const MediaQueryData(boldText: true),

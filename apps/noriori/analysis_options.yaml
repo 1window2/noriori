@@ -1,4 +1,8 @@
 analyzer:
+  errors:
+    # Flutter 3.50은 `package:flutter/material.dart`와 `GlobalMaterialLocalizations`를 별도 패키지 `material_ui`로 옮기라고 알린다(지금 지적은 이 둘뿐).
+    # 옮길 때까지 앱에서만 끈다. 다른 deprecated API도 함께 가려지므로 Flutter를 올릴 때는 이 줄을 빼고 한 번 돌려 본다
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
