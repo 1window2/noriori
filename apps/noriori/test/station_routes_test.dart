@@ -9,6 +9,7 @@ import 'package:noriori/features/record/controller/service_session_controller.da
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/line_mark.dart' show colorOfHex;
+import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/features/record/ui/station_body.dart';
 import 'package:noriori/features/record/ui/station_lines.dart' show StationTrackPainter;
 import 'package:noriori/features/record/ui/station_number_mark.dart';
@@ -110,6 +111,63 @@ void main() {
     app.router.pop();
     await app.settle();
     await other;
+    await app.close();
+  });
+
+  testWidgets('/service/:id?from=: 목록이 그 역으로 옮겨져 출발역이 화면에 보인다. 기록 수정으로 열어도 같다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    final list = find.descendant(of: find.byType(ServiceSessionScreen), matching: find.byType(ListView));
+    ServiceSessionState state() => app.container.read(serviceSessionProvider);
+    double offset() => tester.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable))).position.pixels;
+    void visible(String node) {
+      final name = find.descendant(of: list, matching: findShownWhere((text) => text.startsWith(state().nameOf(node))));
+      final view = tester.getRect(list);
+      expect(
+        [for (final e in name.evaluate()) tester.getRect(find.byWidget(e.widget))].where((r) => r.top >= view.top && r.bottom <= view.bottom),
+        isNotEmpty,
+        reason: node,
+      );
+    }
+
+    const service = 's_yamanote_loop';
+    var done = app.router.push<void>('/service/$service');
+    await app.settle();
+    final stops = state().stops;
+    expect(offset(), 0, reason: '고르지 않고 열면 맨 위다');
+    expect(stops.length, greaterThan(25));
+    app.router.pop();
+    await app.settle();
+    await done;
+
+    // 맨 위, 가운데, 맨 끝의 역. 맨 위 역은 옮길 것이 없다. 고리의 마지막 줄은 첫 역이라 그 앞 줄을 쓴다
+    for (final (row, moved) in [(1, false), (stops.length ~/ 2, true), (stops.length - 2, true)]) {
+      done = app.router.push<void>('/service/$service?from=${stops[row].node}');
+      await app.settle();
+      expect(state().from?.node, stops[row].node);
+      expect(offset(), moved ? greaterThan(100) : 0, reason: '$row');
+      visible(stops[row].node);
+      expect(tester.takeException(), isNull);
+      app.router.pop();
+      await app.settle();
+      await done;
+    }
+
+    // 기록 수정: 저장된 구간의 출발역으로 옮긴다
+    done = app.router.push<void>('/service/$service?from=${stops[18].node}');
+    await app.settle();
+    app.container.read(serviceSessionProvider.notifier).tap(stops[22]);
+    final seed = ServiceEditSeed(legs: state().legs!, dateInput: state().dateInput);
+    app.router.pop();
+    await app.settle();
+    await done;
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => ServiceSessionScreen(serviceId: service, edit: seed))));
+    await app.settle();
+    expect(state().from?.node, stops[18].node);
+    expect(offset(), greaterThan(100));
+    visible(stops[18].node);
+    navigator.pop();
+    await app.settle();
     await app.close();
   });
 

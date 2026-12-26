@@ -16,7 +16,7 @@ import 'package:noriori_core/noriori_core.dart';
 /// 13회차 접근성 정비: 진행률 줄, 끝 이름 없는 분기 줄, 읽기 글의 이음표.
 void main() {
   test('spoken()은 폭 없는 이음표를 빼고 줄 안 바뀌는 빈칸을 보통 빈칸으로 바꾼다', () {
-    expect(spoken(keepTogether('신주쿠 역')), '신주쿠 역');
+    expect(spoken(keepNames('신주쿠 역')), '신주쿠 역');
     expect(spoken(noWidow('0% → 40%')), '0% → 40%');
     expect(spoken('a\u2060b\u00A0c'), 'ab c');
     expect(spoken('12.3\u00A0km'), '12.3 km');
@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: TapSemantics(
-          label: keepTogether('도쿄 역'),
+          label: keepNames('도쿄 역'),
           hint: '12.3\u00A0km',
           onTap: () {},
           child: const SizedBox(width: 100, height: 48),

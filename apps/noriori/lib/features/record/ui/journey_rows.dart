@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -162,12 +163,6 @@ class _PiecePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PiecePainter old) => old.piece != piece || old.fill != fill || old.edge != edge || old.tint != tint;
-}
-
-/// 기록 한 줄의 노선 자리: 계통으로 입력한 기록은 「계통 이름 탑승」, 아니면 노선 이름이다.
-String rideLineText(BuildContext context, RideSummary ride) {
-  final shown = shownLineName(service: ride.serviceName, line: ride.lineLabel);
-  return shown.service ? context.t.record.viaService(name: shown.name) : shown.name;
 }
 
 /// 기록 [ride]의 km 글(추정이면 `?`). 없으면 null이다.

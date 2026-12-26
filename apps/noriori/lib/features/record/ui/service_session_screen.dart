@@ -11,6 +11,7 @@ import '../../../app/widgets/marquee_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/pills.dart';
@@ -53,10 +54,23 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   @override
   ScaffoldMessengerState get noticeMessenger => _messenger.currentState ?? super.noticeMessenger;
 
+  final _list = ScrollController();
+  final _pickedKey = GlobalKey();
+
+  /// 열 때 골라져 있던 출발역의 줄 번호. 그 줄로 목록을 옮긴다
+  int? _pickedRow;
+  int _lastBuilt = 0;
+
   @override
   void initState() {
     super.initState();
     Future.microtask(_open);
+  }
+
+  @override
+  void dispose() {
+    _list.dispose();
+    super.dispose();
   }
 
   /// 이 판에 없는 운행 계통이거나(낡은 링크) 읽지 못하면 빈 화면에 머물지 않고 돌아간다. 읽지 못한 것은 앞 화면에 알린다.
@@ -70,7 +84,18 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
         null => controller.open(widget.serviceId, fromNode: widget.fromNode),
       };
     }, failed: context.t.app.loadFailed);
-    if (!found && mounted) context.pop();
+    if (!mounted) return;
+    if (!found) return context.pop();
+    await _revealPicked();
+  }
+
+  /// 출발역이 골라진 채 열렸으면(역 상세에서 옴, 기록 수정) 목록을 그 역으로 옮긴다. 옮기지 않으면 긴 계통에서 고른 역이 화면 밖에 있다.
+  Future<void> _revealPicked() async {
+    final state = ref.read(serviceSessionProvider);
+    final row = state.stops.indexWhere((stop) => stop.index == state.from?.index);
+    if (row < 0) return;
+    setState(() => _pickedRow = row);
+    await revealRow(scroll: _list, rowKey: _pickedKey, target: row, lastBuilt: () => _lastBuilt, alive: () => mounted);
   }
 
   Future<void> _editDate(String? current) async {
@@ -220,11 +245,14 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
             ),
         ],
         list: ListView.builder(
+              controller: _list,
               itemCount: stops.length,
               itemBuilder: (context, index) {
+                _lastBuilt = index;
                 final stop = stops[index];
                 final name = state.nameOf(stop.node);
                 return _StopRow(
+                  key: index == _pickedRow ? _pickedKey : null,
                   stop: stop,
                   name: name,
                   aside: StationAside.of(name: name, japanese: state.japanese[stop.node], reading: state.readings[stop.node]),
@@ -336,6 +364,7 @@ Map<String, int> _byLine(Iterable<ServiceLegSummary> legs) {
 /// 계통의 역 한 줄. 누르면 출발역이나 도착역이 된다.
 class _StopRow extends StatelessWidget {
   const _StopRow({
+    super.key,
     required this.stop,
     required this.name,
     required this.aside,

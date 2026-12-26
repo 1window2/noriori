@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
@@ -104,7 +105,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   title: LongWordText('${ride.fromLabel} → ${ride.toLabel}'),
-                  subtitle: NoWidowText(ride.lineLabel),
+                  subtitle: NoWidowText(rideLineText(context, ride)),
                   trailing: switch (ride.km10) {
                     null => null,
                     // 탄 역이나 내린 역의 km가 추정값이면 숫자 뒤에 `?`를 붙인다(54.1? km, DESIGN §4.5)

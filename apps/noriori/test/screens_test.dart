@@ -23,6 +23,7 @@ import 'package:noriori/features/record/ui/record_list_screen.dart';
 import 'package:noriori/features/record/ui/ride_ticket.dart';
 import 'package:noriori/features/record/ui/ride_tile.dart';
 import 'package:noriori/features/stats/ui/activity_screen.dart';
+import 'package:noriori/app/shown_name.dart';
 import 'package:noriori/features/stats/controller/stats_controller.dart';
 import 'package:noriori/features/stats/controller/visits_controller.dart';
 import 'package:noriori/features/stats/ui/stats_screen.dart';
@@ -560,6 +561,26 @@ void main() {
       expect(week.dx, greaterThan(top.dx));
       expect(findShown('출발b → 도착b'), findsOneWidget);
       expect(findShown('출발a → 도착a'), findsNothing);
+    });
+
+    testWidgets('계통으로 입력한 기록은 기록 목록과 같이 「계통 이름 탑승」, 아니면 노선 이름이다', (tester) async {
+      final service = const RideSummary(
+        rideId: RideId('s'),
+        status: ResolveStatus.ok,
+        lineLabel: '시험선 → 다른선',
+        serviceName: '시험 쾌속',
+        fromLabel: '출발s',
+        toLabel: '도착s',
+        date: '2026-11-02',
+        dateInput: '2026-11-02',
+        km10: 12,
+      );
+      await open(tester, [ride('a', '2026-11-02'), service]);
+      final context = tester.element(find.byType(ActivityScreen));
+      expect(rideLineText(context, service), isNot(service.lineLabel));
+      expect(findShown(rideLineText(context, service)), findsOneWidget);
+      expect(findShown(service.lineLabel), findsNothing);
+      expect(findShown('시험선'), findsOneWidget);
     });
 
     testWidgets('칸을 누르면 그날 기록이 나오고 없는 날은 없다고 한다', (tester) async {

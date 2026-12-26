@@ -142,17 +142,13 @@ class _LaneEnds extends StatelessWidget {
     });
   }
 
-  /// 줄은 「›」 앞뒤와 「·」 뒤에서만 바뀐다. 맨 뒤 이름에 「종점」과 끝난 해를 붙여 떨어지지 않게 한다
+  /// 줄은 「›」 앞뒤와 이름 사이에서만 바뀌고, 줄 끝에 「·」을 남기지 않는다([nameLines]). 맨 뒤 이름에 「종점」과 끝난 해를 붙여 떨어지지 않게 한다
   String _label(BuildContext context, LaneEnd end, TextStyle? style, double room) {
     final (name, nexts) = _laneEndNames(context, end, state, lines, stop);
     final words = [name, ...nexts];
     words.last = [words.last, if (end.terminus) context.t.session.laneTerminus, ?_itemTail(context, end.item, state)].join(' ');
-    final parts = [
-      for (final word in words)
-        // 한 줄에 드는 이름만 이름 안에서 끊지 않는다
-        if (textWidth(context, word, style) <= room) keepTogether(word) else namesOf(context, word),
-    ];
-    return [parts.first, if (parts.length > 1) parts.skip(1).join('\u00A0· ')].join(' › ');
+    final items = [for (final (i, word) in words.indexed) NameItem(word, joint: i == 1 ? NameJoint.arrow : NameJoint.dot)];
+    return [for (final line in nameLines(context, items, style, room)) line.map((span) => span.text).join()].join('\n');
   }
 }
 
@@ -188,11 +184,12 @@ class _HookPainter extends CustomPainter {
 
 /// 글자 한 조각. 같은 역의 같은 회사 노선은 한 조각으로 묶는다.
 final class _Entry {
-  _Entry(this.name, this.station, this.tail, {required this.gone, required this.lineId, required this.language})
-      : first = name,
-        names = {name};
+  _Entry(this.first, this.station, this.tail, {required this.gone, required this.lineId, required this.language})
+      : shown = [first],
+        names = {first};
 
-  String name;
+  /// 화면에 적는 노선 이름들. 뒤 이름은 앞 노선과 같은 회사 앞머리를 뗀다
+  final List<String> shown;
 
   /// 묶기 전 첫 노선 이름. 회사 앞머리를 비교한다.
   final String first;
@@ -207,7 +204,13 @@ final class _Entry {
   /// 화면 언어. 괄호 꼴을 정한다: 영어는 앞을 띄우고(F8 2026-12-07), 일본어는 전각 괄호다(10-2회차 C5) ([parenText])
   final String? language;
 
-  String get text => '$name${parenText(station, language)}${tail == null ? '' : ' $tail'}';
+  String get text => parts.join('·');
+
+  /// [text]를 「·」에서 나눈 조각. 역 이름 괄호와 끝난 해는 맨 뒤 이름에 붙는다
+  List<String> get parts => [
+        ...shown.take(shown.length - 1),
+        '${shown.last}${parenText(station, language)}${tail == null ? '' : ' $tail'}',
+      ];
 }
 
 /// 같은 역의 같은 회사 노선을 묶은 글 조각들. 이관 앞 노선이 있는 것은 따로 적으므로 뺀다
@@ -242,7 +245,7 @@ List<_Entry> _entriesOf(
     }
     if (same != null) {
       // 앞 노선과 같은 회사 앞머리(낱말 단위)는 한 번만 적는다. 「고베 전철 아리마선·고베 고속선」
-      same.name = '${same.name}·${isJr(link.otherLineId) ? name : withoutSharedPrefix(name, same.first)}';
+      same.shown.add(isJr(link.otherLineId) ? name : withoutSharedPrefix(name, same.first));
       same.names.add(name);
     } else {
       out.add(_Entry(name, station, tail, gone: gone, lineId: link.otherLineId, language: Localizations.maybeLocaleOf(context)?.languageCode));
@@ -276,23 +279,6 @@ class _Transfers extends StatelessWidget {
   final bool Function(String? a, String? b) sameCompany;
   final bool Function(String? line) isJr;
 
-  InlineSpan _span(List<_Entry> entries, BuildContext context) {
-    final tokens = context.tokens;
-    final style = Theme.of(context).textTheme.bodySmall;
-    return TextSpan(
-      children: [
-        for (final (index, entry) in entries.indexed) ...[
-          // 「·」은 앞 이름에 붙어 줄머리에 오지 않는다
-          if (index > 0) TextSpan(text: '\u00A0· ', style: style?.copyWith(color: tokens.textClosed)),
-          TextSpan(
-            text: namesOf(context, entry.text),
-            style: style?.copyWith(color: entry.gone ? tokens.textClosed : tokens.textMuted),
-          ),
-        ],
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -308,7 +294,16 @@ class _Transfers extends StatelessWidget {
       final entries = _entriesOf(context, group.items, stop: stop, state: state, lines: lines, sameCompany: sameCompany, isJr: isJr)
         ..removeWhere((e) => !e.gone && e.station.isEmpty && e.names.length == 1 && drawn.contains(e.first));
       if (entries.isEmpty) continue;
-      final body = Text.rich(_span(entries, context), semanticsLabel: entries.map((e) => e.text).join(' · '));
+      final body = NameList.items(
+        [
+          for (final entry in entries)
+            for (final (i, part) in entry.parts.indexed)
+              NameItem(part, color: entry.gone ? tokens.textClosed : tokens.textMuted, joint: i == 0 ? NameJoint.dot : NameJoint.tight),
+        ],
+        style: text.bodySmall,
+        dotColor: tokens.textClosed,
+        semanticsLabel: entries.map((e) => e.text).join(' · '),
+      );
       final number = group.number;
       children.add(
         number == null

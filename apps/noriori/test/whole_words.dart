@@ -49,11 +49,11 @@ String? _brokenWithin(RenderParagraph p, RegExp letter) {
   return null;
 }
 
-/// 한 줄에 드는 이름 마디(빈칸·가운뎃점·여는 괄호·「~」로 갈린 것)의 가운데서 줄이 바뀐 곳. 줄보다 긴 마디는 끊길 수밖에 없다. 없으면 null
+/// 한 줄에 드는 이름 마디(빈칸·줄바꿈·가운뎃점·여는 괄호·「~」로 갈린 것)의 가운데서 줄이 바뀐 곳. 줄보다 긴 마디는 끊길 수밖에 없다. 없으면 null
 String? brokenName(RenderParagraph p) {
   final plain = p.text.toPlainText();
   final room = p.constraints.maxWidth;
-  for (final m in RegExp(r'\(?[^ \u00A0\uFFFC·(~～]+').allMatches(plain)) {
+  for (final m in RegExp(r'\(?[^ \n\u00A0\uFFFC·(~～]+').allMatches(plain)) {
     if (!RegExp(r'[가-힣]').hasMatch(m[0]!)) continue;
     final boxes = [
       for (var i = m.start; i < m.end; i++)
@@ -64,3 +64,18 @@ String? brokenName(RenderParagraph p) {
   }
   return null;
 }
+
+/// 그려진 줄마다의 글(묶음 표식을 뺀 것)
+List<String> drawnLines(RenderParagraph p) {
+  final plain = p.text.toPlainText();
+  final byTop = <int, StringBuffer>{};
+  for (var i = 0; i < plain.length; i++) {
+    if (plain[i] == '\n' || plain[i] == '\u2060') continue;
+    final top = _topOf(p, i);
+    if (!top.isNaN) (byTop[top.round()] ??= StringBuffer()).write(plain[i]);
+  }
+  return [for (final line in byTop.values) '$line'.replaceAll('\u00A0', ' ').trim()];
+}
+
+/// 줄 끝이나 줄머리에 가운뎃점이 남은 줄. 없으면 null
+String? danglingDot(RenderParagraph p) => drawnLines(p).where((line) => line.startsWith('·') || line.endsWith('·')).firstOrNull;

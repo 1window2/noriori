@@ -1,4 +1,5 @@
-import 'package:noriori_core/noriori_core.dart' show RideLeg;
+import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:noriori_core/noriori_core.dart' show RideLeg, shownLineName;
 import 'package:noriori_store/noriori_store.dart' show RideSummary;
 
 import '../i18n/strings.g.dart';
@@ -43,4 +44,10 @@ RideSummary shownRide(RideSummary ride) {
     from: savedName(ride.fromLabel, ride.fromNode),
     to: savedName(ride.toLabel, ride.toNode),
   );
+}
+
+/// 기록 한 줄의 노선 자리: 계통으로 입력한 기록은 「계통 이름 탑승」, 아니면 노선 이름이다.
+String rideLineText(BuildContext context, RideSummary ride) {
+  final shown = shownLineName(service: ride.serviceName, line: ride.lineLabel);
+  return shown.service ? context.t.record.viaService(name: shown.name) : shown.name;
 }

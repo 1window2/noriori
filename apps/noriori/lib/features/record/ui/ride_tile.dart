@@ -4,11 +4,12 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/name_value_text.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
-import 'journey_rows.dart' show RideCard, rideLineText;
+import 'journey_rows.dart' show RideCard;
 import 'session_date.dart' show plannedLabel;
 
 /// 여정 화면의 기록 한 줄 (DESIGN §8.2 안 B). 탑승 기록 목록은 상자([RideCard])를 쓴다.

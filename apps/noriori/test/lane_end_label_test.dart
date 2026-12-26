@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,8 @@ import 'package:noriori/features/record/ui/session_painters.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'whole_words.dart';
 
 const _empty = NetworkData(routes: [], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {});
 const _ko = {'a': '한신 고베 고속선', 'b': '한큐 고베 고속선', 'q': '산요 전기철도 본선', 'r': '한신 본선'};
@@ -80,7 +83,8 @@ void main() {
   List<String> shown(WidgetTester tester) => [for (final text in tester.widgetList<Text>(find.byType(Text))) plain(text.data ?? '')].where((t) => t.contains('선')).toList();
 
   testWidgets('종점·이어짐·끝난 해·운휴를 노선마다 한 줄로 적고 위아래는 같은 글이다', (tester) async {
-    await pump(tester, stop([
+    // 글이 한 줄에 다 드는 폭이다. 줄바꿈은 아래 시험이 본다
+    await pump(tester, width: 700, stop([
       _end('a', start: true),
       _end('a'),
       _end('b', nexts: ['q']),
@@ -96,6 +100,40 @@ void main() {
       '한큐 고베 고속선 › 산요 전기철도 본선 운휴 중',
       '한큐 고베 고속선(산요니시다이) 종점',
     ]);
+  });
+
+  testWidgets('환승 줄과 병주 끝 이름표: 좁아서 접혀도 줄 끝에 가운뎃점이 없고, 폐선만 폐선색이다', (tester) async {
+    DisplayLink item(String line, {bool gone = false}) => DisplayLink(link: _link(line, to: gone ? '1971-03-01' : null), gone: gone);
+    final line = StopLine(
+      index: 0,
+      row: const SelectorRow(seq: 1, node: 'n', state: StopState.open, selectable: true, kmCum: 0, links: []),
+      transfers: [TransferGroup(flow: TransferFlow.values.first, items: [item('b'), item('q', gone: true), item('r')])],
+      branchUp: false,
+      branchDown: false,
+      small: false,
+      laneEnds: [_end('a', nexts: ['q', 'r'])],
+    );
+    var wrapped = 0;
+    for (var width = 220.0; width <= 700; width += 20) {
+      await pump(tester, line, width: width);
+      final context = tester.element(find.byType(SessionLineTile));
+      final list = tester.renderObject<RenderParagraph>(find.descendant(of: find.byType(NameList), matching: find.byType(RichText)));
+      if (drawnLines(list).length > 1) wrapped++;
+      for (final p in paragraphs(tester)) {
+        expect(danglingDot(p), isNull, reason: '$width ${drawnLines(p)}');
+      }
+      final colours = <String, Color?>{};
+      list.text.visitChildren((span) {
+        if (span case TextSpan(:final text?, :final style) when text.contains('선')) colours[plain(text)] = style?.color;
+        return true;
+      });
+      expect(colours, {
+        '한큐 고베 고속선': context.tokens.textMuted,
+        '산요 전기철도 본선 ~1971': context.tokens.textClosed,
+        '한신 본선': context.tokens.textMuted,
+      }, reason: '$width');
+    }
+    expect(wrapped, greaterThan(3), reason: '시험이 헛돌지 않는다');
   });
 
   // 10회차 화면 순회 F8 (2026-12-07)

@@ -127,6 +127,68 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('NameList.items: 이름마다 제 색을 지키고, 어느 폭에서도 줄 끝에 가운뎃점이 없다. 덩어리는 한 줄보다 길 때만 나뉜다', (tester) async {
+    const live = Color(0xFF111111), gone = Color(0xFF999999), dot = Color(0xFF00AA00);
+    const items = [
+      NameItem('한큐 교토 본선', color: live),
+      NameItem('고베 전철 아리마선', color: live),
+      NameItem('고베 고속선(신카이치)', color: live, joint: NameJoint.tight),
+      NameItem('고베 시영 전차 산노미야선 ~1971', color: gone),
+      NameItem('산요 전기철도 본선', color: live),
+    ];
+    // 낱말마다의 색. 줄이 어떻게 나뉘어도 같아야 한다
+    const colours = {'교토': live, '아리마선': live, '신카이치': live, '산노미야선': gone, '~1971': gone, '산요': live};
+    final tight = <bool>{};
+    for (var width = 60.0; width <= 430; width += 5) {
+      await pump(
+        tester,
+        const Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: NameList.items(items, style: TextStyle(fontSize: 12), dotColor: dot, semanticsLabel: '읽는 글'),
+          ),
+        ),
+        width: width,
+        scale: 1,
+      );
+      final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.byType(NameList), matching: find.byType(RichText)));
+      final lines = drawnLines(p);
+      expect(danglingDot(p), isNull, reason: '$width $lines');
+      expect(lines.join().replaceAll(RegExp('[ ·]'), ''), items.map((item) => item.text).join().replaceAll(' ', ''), reason: '$width');
+      final seen = <String, Color?>{};
+      p.text.visitChildren((span) {
+        if (span case TextSpan(:final text?, :final style)) {
+          final shown = spoken(text);
+          if (shown.trim() == '·') expect(style?.color, shown == '·' ? live : dot, reason: '$width');
+          for (final word in colours.keys) {
+            if (shown.contains(word)) seen[word] = style?.color;
+          }
+        }
+        return true;
+      });
+      expect(seen, colours, reason: '$width');
+      final whole = lines.any((line) => line.contains('고베 전철 아리마선·고베 고속선(신카이치)'));
+      tight.add(whole);
+      if (width >= 260) expect(whole, isTrue, reason: '한 줄에 드는 덩어리는 나누지 않는다 $width $lines');
+      expect(tester.takeException(), isNull);
+    }
+    expect(tight, {true, false}, reason: '시험이 헛돌지 않는다');
+  });
+
+  testWidgets('nameLines: 「›」은 줄이 바뀌어도 남고 가운뎃점만 빠진다', (tester) async {
+    late BuildContext context;
+    await pump(tester, Builder(builder: (c) => SizedBox(key: ValueKey(context = c))), scale: 1);
+    const style = TextStyle(fontSize: 12, fontFamily: appFontFamily);
+    const items = [NameItem('한신 고베 고속선'), NameItem('산요 전기철도 본선', joint: NameJoint.arrow), NameItem('한신 본선 ~2010')];
+    List<String> at(double width) => [
+          for (final line in nameLines(context, items, style, width)) spoken(line.map((span) => span.text).join()).trim(),
+        ];
+    expect(at(1000), ['한신 고베 고속선 › 산요 전기철도 본선 · 한신 본선 ~2010']);
+    final first = textWidth(context, '한신 고베 고속선 ›', style);
+    expect(at(first + 1), ['한신 고베 고속선 ›', '산요 전기철도 본선', '한신 본선 ~2010']);
+    expect(at(first - 2).take(2), ['한신 고베 고속선', '› 산요 전기철도 본선']);
+  });
+
   testWidgets('화면 읽기에는 묶음 표식이 없다', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, const Scaffold(body: NamesText('메이죠선·메이코선 · 외 3')));
@@ -151,6 +213,7 @@ void main() {
             await tester.pump(const Duration(milliseconds: 40));
           }
           final wrapped = <String>[];
+          final dots = <String>[];
           var seen = 0;
           for (final p in paragraphs(tester)) {
             // 이름을 「·」으로 잇거나 노선 이름 뒤에 역 이름을 괄호로 단 글. 역 이름 하나를 크게 적는 줄은 아니다
@@ -158,13 +221,19 @@ void main() {
             seen++;
             if (brokenName(p) case final name?) wrapped.add('${spoken(name)} | ${spoken(p.text.toPlainText())} | ${p.constraints.maxWidth}');
           }
+          final lists = tester.renderObjectList<RenderParagraph>(find.descendant(of: find.byType(NameList), matching: find.byType(RichText))).toList();
+          for (final p in lists) {
+            if (danglingDot(p) case final line?) dots.add('$line | ${drawnLines(p)}');
+          }
           final found = seen;
 
           await tester.pumpWidget(const SizedBox());
           container.dispose();
           await tester.pump(const Duration(seconds: 1));
           expect(wrapped, isEmpty);
+          expect(dots, isEmpty, reason: '줄 끝에 가운뎃점만 남지 않는다');
           expect(found, greaterThan(5), reason: '시험이 헛돌지 않는다');
+          expect(lists, isNotEmpty, reason: '시험이 헛돌지 않는다');
         });
       }
     }
