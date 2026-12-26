@@ -158,6 +158,21 @@ void main() {
       expect(await to('1988-06-01'), isA<JourneyEditSaved>());
     });
 
+    test('끝에서 걷는 경로로 바꾸는 것도 그날 걸을 수 있을 때만이다. 저장된 끝은 탄 역이다', () async {
+      final rides = await save(planJourney(network, 'n_nishitetsu_futsukaichi', 'n_nishitetsu_ogori', date: DateSpan.parse('1987-06-01'), today: _today) as Journey, '1987-06-01');
+      final seed = JourneyEditSeed(key: rides.first.journeyId!.value, members: rides);
+      final walked = planJourneyChoices(network, 'n_nishitetsu_futsukaichi', 'n_ogori', date: DateSpan.parse('1987-06-01'), today: _today)
+          .all
+          .map((c) => c.journey)
+          .firstWhere((j) => j.exit != null);
+      expect((walked.legs.last.to, walked.exit!.nodeId), ('n_nishitetsu_ogori', 'n_ogori'));
+      Future<JourneyEditOutcome> to(String date) => container.read(journeyCommandsProvider).saveEdit(seed, walked,
+          stored: false, date: date, dateTouched: true, alight: List.filled(walked.legs.length - 1, true), confirmed: true);
+      expect(await to('1985-06-01'), isA<JourneyEditUnridable>());
+      expect(await to('1988-06-01'), isA<JourneyEditSaved>());
+      expect((await members(rides.first.journeyId!)).last.legs.last.toNode.value, 'n_nishitetsu_ogori');
+    });
+
     test('사이의 구간을 지운 여정은 걸은 것이 아니므로 날짜를 바꿀 수 있다', () async {
       final journey = planJourney(network, 'n_nagatoro', 'n_kamakura', date: DateSpan.parse(_today), today: _today) as Journey;
       final rides = await save(journey, _today);

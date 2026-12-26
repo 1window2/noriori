@@ -119,7 +119,8 @@ void main() {
       ('n_kobe_airport', 'n_minami_koen', 1), // 市民広場: 고리의 반대쪽
       ('n_hasuda', 'n_musashi_urawa', 1), // 大宮: 埼京線은 川越線으로만 이어진다
     ]) {
-      final top = first(find(from, to));
+      // 출발역에서 京急川崎로 걷는 길은 따로 본다
+      final top = all(find(from, to)).firstWhere((journey) => !journey.walksEnds);
       expect(rankingTransfers(network, top), transfers, reason: '$from→$to ${routes(top)}');
     }
   }, skip: skip);
@@ -177,7 +178,8 @@ void main() {
   test('大塚駅前→国府: 新幹線 없는 길은 걷는 길이고, 그보다 30분 넘게 빠른 新幹線 길이 1번이다', () {
     final found = planJourneyDefault(network, 'n_otsuka_ekimae', 'n_ko_meitetsu', date: day, today: today);
     expect(found.promoted, isTrue);
-    expect(walks(found.first as Journey), isTrue);
+    final first = found.first as Journey;
+    expect((first.entry?.nodeId, first.legs.first.from), ('n_otsuka_ekimae', 'n_otsuka'));
   }, skip: skip);
 
   /// 지난 역 묶음의 차례. 한 구간 안에서 옛 자리와 새 자리를 지난 것은 하나다.
@@ -423,12 +425,223 @@ void main() {
     expect(all(found).map(lines), contains(equals(['l_marunouchi_line'])), reason: describe(found));
   }, skip: skip);
 
-  test('渋谷→上野: 山手線(田端)이 첫 후보, 銀座線 후보', () {
+  test('渋谷→上野: 銀座線이 첫 후보, 山手線(田端) 후보', () {
     final found = find('n_shibuya', 'n_ueno');
-    final top = first(found).legs.first;
-    expect((top.routeId, top.to), ('r_yamanote_line', 'n_tabata_tohoku_main'), reason: describe(found));
-    expect(all(found).map(lines), contains(equals(['l_ginza_line'])), reason: describe(found));
+    expect(lines(first(found)), ['l_ginza_line'], reason: describe(found));
+    expect(
+        [for (final journey in all(found)) (journey.legs.first.routeId, journey.legs.first.to)], contains(('r_yamanote_line', 'n_tabata_tohoku_main')),
+        reason: describe(found));
   }, skip: skip);
+
+  group('끝에서 걷기 (DESIGN §6.1)', () {
+    /// 고른 역에서 고른 역까지: 걷는 자리는 「⇢」, 탄 구간은 노선.
+    String way(Journey journey) => [
+          if (journey.entry case final entry?) '${entry.nodeId} ⇢',
+          journey.legs.first.from,
+          for (final leg in journey.legs) '[${leg.lineId}] ${leg.to}',
+          if (journey.exit case final exit?) '⇢ ${exit.nodeId}',
+        ].join(' ');
+
+    /// 타는 길로 지나거나 끝난 노드. 걸어간 역은 들지 않는다.
+    Set<String> ridden(Journey journey) => {
+          for (final leg in journey.legs) ...[leg.from, leg.to],
+          for (final edges in journey.edges)
+            for (final edge in edges) ...[network.edges[edge]!.from, network.edges[edge]!.to],
+        };
+
+    test('이웃 역까지 타고 걷는 길이 돌아가는 길보다 앞선다', () {
+      for (final (from, to, expected, meters) in const [
+        ('n_susukino_sapporo_city', 'n_sapporo', 'n_susukino_sapporo_city [l_namboku_line_sapporo_city] n_sapporo_sapporo_city ⇢ n_sapporo', 1200),
+        ('n_sapporo', 'n_susukino_sapporo_city', 'n_sapporo ⇢ n_sapporo_sapporo_city [l_namboku_line_sapporo_city] n_susukino_sapporo_city', 1200),
+        ('n_asabu', 'n_sapporo', 'n_asabu [l_namboku_line_sapporo_city] n_sapporo_sapporo_city ⇢ n_sapporo', 4900),
+        ('n_namba_osaka_metro', 'n_osaka', '', 3700),
+        ('n_yodoyabashi_osaka_metro', 'n_osaka', '', 1300),
+        ('n_daikokucho', 'n_jr_namba', '', 1200),
+        ('n_hommachi', 'n_osaka', '', 1900),
+        ('n_motomachi', 'n_sannomiya_kobe_city', '', 800),
+        ('n_kami_imaichi', 'n_nikko', '', 6100),
+        ('n_dai_ichi_dori', 'n_hamamatsu', '', 500),
+      ]) {
+        final top = first(find(from, to));
+        if (expected.isNotEmpty) expect(way(top), expected);
+        expect((top.meters, top.walksEnds, top.legs.length), (meters, true, 1), reason: '$from→$to ${way(top)}');
+      }
+    }, skip: skip);
+
+    test('그 역까지 곧장 타는 길이 있으면 1번은 그대로다', () {
+      for (final (from, to, meters) in const [
+        ('n_otaru', 'n_sapporo', 33800),
+        ('n_shin_sapporo', 'n_sapporo', 10900),
+        ('n_shin_osaka', 'n_osaka', 3800),
+        ('n_shin_osaka', 'n_umeda', 3500),
+        ('n_nippori', 'n_ueno', 2200),
+        ('n_takadanobaba', 'n_shinjuku', 2700),
+      ]) {
+        final top = first(find(from, to));
+        expect((top.meters, top.exit), (meters, null), reason: '$from→$to ${way(top)}');
+      }
+    }, skip: skip);
+
+    test('1번이 걷는 길이어도 그 역까지 타는 길이 후보에 남는다', () {
+      for (final (from, to) in const [
+        ('n_susukino_sapporo_city', 'n_sapporo'),
+        ('n_asabu', 'n_sapporo'),
+        ('n_namba_osaka_metro', 'n_osaka'),
+        ('n_yodoyabashi_osaka_metro', 'n_osaka'),
+        ('n_hommachi', 'n_osaka'),
+        ('n_daikokucho', 'n_jr_namba'),
+      ]) {
+        final found = find(from, to);
+        expect(all(found).where((journey) => !journey.walksEnds), isNotEmpty, reason: '$from→$to ${describe(found)}');
+      }
+    }, skip: skip);
+
+    test('걷기만 하는 길은 없고, 걸어갈 수 있는 두 역은 타는 길만 나온다: さっぽろ→札幌', () {
+      for (final (from, to) in const [('n_sapporo_sapporo_city', 'n_sapporo'), ('n_umeda', 'n_osaka'), ('n_osaka', 'n_nishi_umeda')]) {
+        for (final journey in all(find(from, to))) {
+          expect(journey.legs, isNotEmpty);
+          expect(journey.walksEnds, isFalse, reason: '$from→$to ${way(journey)}');
+        }
+      }
+    }, skip: skip);
+
+    test('모든 후보: 걸어 떠난 역·걸어 닿을 역을 열차로 지나지 않고, 운임이 이어지지 않는 걷기는 1번이 아니며, 되짚어도 같은 길이다', () {
+      final hubs = const [
+        'n_sapporo', 'n_susukino_sapporo_city', 'n_shin_sapporo', 'n_osaka', 'n_umeda', 'n_nishi_umeda', 'n_namba_osaka_metro', 'n_jr_namba',
+        'n_osaka_namba', 'n_tennoji', 'n_yodoyabashi_osaka_metro', 'n_sannomiya_kobe_city', 'n_kobe_sannomiya_hankyu', 'n_motomachi', 'n_tokyo', //
+        'n_ueno', 'n_shibuya', 'n_akihabara', 'n_hamamatsucho', 'n_kawasaki', 'n_hamamatsu', 'n_dai_ichi_dori', 'n_nikko', 'n_gifu',
+      ];
+      var walked = 0;
+      for (final from in hubs) {
+        for (final to in hubs) {
+          if (from == to) continue;
+          final found = find(from, to);
+          for (final (k, journey) in all(found).indexed) {
+            final reason = '$from→$to ${way(journey)}';
+            expect(journey.legs, isNotEmpty, reason: reason);
+            if (!journey.walksEnds) continue;
+            walked++;
+            final stations = {for (final node in ridden(journey)) network.groupOf(node)};
+            if (journey.entry != null) expect(stations, isNot(contains(network.groupOf(from))), reason: reason);
+            if (journey.exit != null) expect(stations, isNot(contains(network.groupOf(to))), reason: reason);
+            final pairs = [journey.entry, journey.exit].nonNulls.any((end) => end.kind == TransferKind.walk);
+            if (k == 0 && pairs) {
+              expect(all(found).where((other) => ![other.entry, other.exit].nonNulls.any((end) => end.kind == TransferKind.walk)), isEmpty, reason: reason);
+            }
+          }
+        }
+      }
+      expect(walked, greaterThan(200));
+    }, skip: skip, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('경로 그림의 조합으로 다시 이어도 같은 길이다', () {
+      var walked = 0;
+      for (final (from, to) in const [
+        ('n_susukino_sapporo_city', 'n_sapporo'),
+        ('n_sapporo', 'n_susukino_sapporo_city'),
+        ('n_namba_osaka_metro', 'n_osaka'),
+        ('n_yodoyabashi_osaka_metro', 'n_osaka'),
+        ('n_daikokucho', 'n_jr_namba'),
+        ('n_dai_ichi_dori', 'n_hamamatsu'),
+        ('n_kawasaki', 'n_hatchonawate'),
+        ('n_kobe', 'n_tanigami_kobe_city'),
+      ]) {
+        final found = find(from, to);
+        for (final journey in all(found)) {
+          if (!journey.walksEnds) continue;
+          walked++;
+          final check = verifyJourneyCombo(network, from, to, journeySteps(journey), first: first(found), date: day);
+          expect(check.failure, isNull, reason: way(journey));
+          expect((check.journey!.pathKey, check.journey!.entry, check.journey!.exit), (journey.pathKey, journey.entry, journey.exit), reason: way(journey));
+        }
+      }
+      expect(walked, greaterThan(8));
+    }, skip: skip);
+  });
+
+  group('지하철 속도 (DESIGN §6.1)', () {
+    test('곧장 가는 지하철이 돌아가는 재래선보다 앞서고, 빠른 재래선은 그대로 1번이다', () {
+      for (final (from, to, line, meters) in const [
+        ('n_ueno', 'n_shibuya', 'l_ginza_line', 12000),
+        ('n_shibuya', 'n_ueno', 'l_ginza_line', 12000),
+        ('n_ikebukuro', 'n_tokyo', 'l_marunouchi_line', 8700),
+        ('n_shinjuku', 'n_tokyo', null, 10300), // 中央線快速
+        ('n_tokyo', 'n_omiya', 'l_tohoku_main_line', 30300),
+      ]) {
+        final top = first(find(from, to));
+        expect((top.meters, rankingTransfers(network, top)), (meters, 0), reason: '$from→$to ${lines(top)}');
+        if (line != null) expect(lines(top), [line], reason: '$from→$to');
+      }
+    }, skip: skip);
+
+    test('渋谷→東京: 1번은 갈아타지 않는 品川 경유이고, 銀座線에서 갈아타는 길이 후보다. 田端로 도는 길이 1번이 되지 않는다', () {
+      final found = find('n_shibuya', 'n_tokyo');
+      expect((first(found).meters, rankingTransfers(network, first(found))), (14000, 0), reason: describe(found));
+      expect(all(found).map(lines), containsAll([equals(['l_ginza_line', 'l_marunouchi_line']), equals(['l_ginza_line', 'l_tokaido_main_line'])]),
+          reason: describe(found));
+    }, skip: skip);
+
+    test('綾瀬→羽田空港第3ターミナル: モノレール은 그대로 30 km/h라 京急가 1번이다', () {
+      final found = find('n_ayase_tokyo_metro', 'n_haneda_airport_terminal_3_tokyo_monorail');
+      expect((lines(first(found)).last, first(found).meters), ('l_keikyu_airport_line', 32800), reason: describe(found));
+      expect(all(found).map((journey) => lines(journey).last), contains('l_tokyo_monorail_haneda_airport_line'), reason: describe(found));
+    }, skip: skip);
+  });
+
+  group('짧은 新幹線 토막 (DESIGN §6.1)', () {
+    /// 이어 탄 新幹線의 양 끝.
+    List<(String, String)> runs(Journey journey) {
+      final out = <(String, String)>[];
+      for (final (k, leg) in journey.legs.indexed) {
+        if (!leg.routeId.contains('shinkansen')) continue;
+        final joined = k > 0 && journey.legs[k - 1].routeId.contains('shinkansen');
+        joined ? out.last = (out.last.$1, leg.to) : out.add((leg.from, leg.to));
+      }
+      return out;
+    }
+
+    bool within(String station, String node) => network.sameStation(node, station);
+
+    test('10분을 줄이지 못하는 토막은 후보에 없다', () {
+      for (final from in const ['n_sakuragicho', 'n_yokohama', 'n_ofuna', 'n_shinagawa', 'n_nakayama']) {
+        final found = find(from, 'n_ueno');
+        for (final (a, b) in all(found).expand(runs)) {
+          expect(within('n_tokyo', a) && within('n_ueno', b), isFalse, reason: '$from ${describe(found)}');
+          expect(within('n_shinagawa', a) && within('n_tokyo', b), isFalse, reason: '$from ${describe(found)}');
+        }
+      }
+    }, skip: skip);
+
+    test('값을 하는 토막은 남는다: 中山→上野의 新横浜–東京', () {
+      expect(runs(slot(find('n_nakayama', 'n_ueno'), ChoiceSlot.trunk)!).single.$2, 'n_tokyo');
+    }, skip: skip);
+
+    test('두 끝을 고른 구간과 新幹線 없이는 갈 수 없는 구간은 그대로다', () {
+      for (final (from, to, via) in const [
+        ('n_tokyo', 'n_ueno', <String>[]),
+        ('n_sakuragicho', 'n_ueno', ['n_tokyo']),
+        ('n_shin_tosu', 'n_kurume', <String>[]),
+        ('n_kitakami', 'n_shin_hanamaki', <String>[]),
+        ('n_komatsu', 'n_kagaonsen', <String>[]),
+        ('n_ureshino_onsen', 'n_takeo_onsen', <String>[]),
+      ]) {
+        final found = find(from, to, via: via);
+        expect(all(found).expand(runs), isNotEmpty, reason: '$from→$to ${describe(found)}');
+      }
+    }, skip: skip);
+
+    test('토막이 걸린 길을 빼도 그 길에서 나오던 다른 길은 남는다: 東京→鶴見의 品鶴線', () {
+      final found = find('n_tokyo', 'n_tsurumi');
+      expect(all(found).map((journey) => journey.meters).take(2), [21700, 24600], reason: describe(found));
+      expect(all(found).expand(runs), isEmpty, reason: describe(found));
+    }, skip: skip);
+
+    test('재래선인 博多南線·ガーラ湯沢 지선은 거르지 않는다', () {
+      for (final (from, to, meters) in const [('n_hakata', 'n_hakata_minami', 8500), ('n_echigo_yuzawa', 'n_gala_yuzawa', 1800)]) {
+        expect(first(find(from, to)).meters, meters, reason: '$from→$to');
+      }
+    }, skip: skip);
+  });
 
   test('横浜→大宮: 東海道→東北가 첫 후보, 品鶴·大崎 경유 후보, 市営3号線 新横浜 줄기는 없음', () {
     final found = find('n_yokohama', 'n_omiya');

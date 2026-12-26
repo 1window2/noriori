@@ -75,6 +75,65 @@ final class ChainStop {
   final bool via;
 }
 
+/// 고른 출발역·도착역에서 걷기([EndpointWalk])의 표시. 기록에 남지 않는 자리라 구간·경계와 따로 든다 (DESIGN §6.1).
+final class EndWalkView {
+  const EndWalkView({required this.kind, required this.rail, required this.name, this.operator});
+
+  /// 두 역의 환승 갈래.
+  final TransferKind kind;
+
+  /// 열차를 타거나 내린 역의 이름.
+  final String rail;
+
+  /// 고른 역의 이름.
+  final String name;
+
+  /// 두 이름이 같게 보일 때 고른 역을 가르는 회사 이름. 이름으로 갈리거나 두 역의 회사가 같으면 null이다.
+  final String? operator;
+}
+
+typedef EndWalks = ({EndWalkView? entry, EndWalkView? exit});
+
+const EndWalks noEndWalks = (entry: null, exit: null);
+
+/// 경로 양 끝의 걷기. 이름은 구간 이름표([legLabelsProvider])와 같은 날의 것이다.
+final endWalksProvider = FutureProvider.autoDispose.family<EndWalks, Journey>((ref, journey) {
+  if (!journey.walksEnds) return noEndWalks;
+  final network = ref.watch(networkProvider);
+  final names = ref.watch(nodeNamesOnProvider);
+  final book = ref.watch(nameBookOnProvider(journey.dated ? journey.day?.hi : null));
+  final days = journeyNameDays(network, journey, createdAt: ref.read(nowProvider)());
+  Future<EndWalkView?> view(EndpointWalk? walk, String rail, String? day, String shown) async {
+    if (walk == null) return null;
+    final name = nameIn(await names([walk.nodeId], date: day), walk.nodeId);
+    final company = sameShownName(name, shown) ? _operatorApart(network, walk.nodeId, rail, journey.day) : null;
+    return EndWalkView(kind: walk.kind, rail: shown, name: name, operator: book.operators[company]);
+  }
+
+  return () async {
+    final labels = await ref.watch(legLabelsProvider(journey).future);
+    return (
+      entry: await view(journey.entry, journey.legs.first.from, days.first, labels.first.from),
+      exit: await view(journey.exit, journey.legs.last.to, days.last, labels.last.to),
+    );
+  }();
+});
+
+/// 역 [node]의 회사 가운데 [other]에는 없는 첫 회사(노선 차례).
+String? _operatorApart(Network network, String node, String other, DateSpan? day) {
+  List<String> of(String node) {
+    final lines = {
+      for (final route in network.routesAt(node))
+        if (network.stopsOn(route, node, day)) network.routes[route]!.lineId,
+    }.toList()
+      ..sort((a, b) => network.lineRankOf(a) - network.lineRankOf(b));
+    return [for (final line in lines) ...network.operatorsAt([node], line, day)];
+  }
+
+  final shared = of(other).toSet();
+  return of(node).where((id) => !shared.contains(id)).firstOrNull;
+}
+
 /// 법적 노선 이름의 한 규칙: 경로 표시(후보 목록·그림·상세·고르기)는 모두 짧은 그날 이름을 쓰고, 한 화면에 이름이 같은 다른 노선이
 /// 함께 나올 때만 「노선(계통)」으로 가른다.
 final class LineNaming {
@@ -177,9 +236,13 @@ List<DisplaySegment> displaySegments(
 /// 갈아타는 자리에 적는 이름. 다른 역까지 걸어서 갈아타면(간접환승·도보환승) 이름 뒤에 걷는 표시를 그린다. 표시는 글자가 아니라 그림이라 여기에 글자로 넣지 않는다
 /// (그리기와 재기는 `walk_text.dart`).
 final class StopTitle {
-  const StopTitle(this.name) : kind = TransferKind.direct, next = null;
+  const StopTitle(this.name) : kind = TransferKind.direct, next = null, end = false;
 
-  const StopTitle._(this.kind, this.name, this.next);
+  const StopTitle._(this.kind, this.name, this.next, {this.end = false});
+
+  /// 고른 출발역·도착역에서 걷는 자리([EndWalkView]). 어느 쪽이 고른 역인지 보여야 하므로 이름이 같아도 둘 다 적고, 같은 역의 환승이라도 걷는 표시를
+  /// 단다.
+  const StopTitle.end(TransferKind kind, String name, String? next) : this._(kind, name, next, end: true);
 
   /// 갈래가 [kind]인 자리. 같은 역이면 이름만이다. 다른 역이고 화면에 보이는 두 이름이 같으면([sameShownName]) 내리는 역의 이름을 한 번만 적는다(「산노미야 ⇢」, 사용자 지적 2026-12-23). 이름을 한 번 적을지 두 번
   /// 적을지는 모든 화면이 여기서만 정한다.
@@ -192,19 +255,22 @@ final class StopTitle {
   final TransferKind? kind;
 
   /// 걷는 표시를 그린다.
-  bool get walk => kind != TransferKind.direct;
+  bool get walk => end || kind != TransferKind.direct;
+
+  /// 출발이나 도착에서 걷는 자리다.
+  final bool end;
 
   /// 표시 뒤에 적는, 걸어 간 쪽 이름.
   final String? next;
 
   /// 이름 앞에 [lead]를 붙인 것.
-  StopTitle after(String lead) => StopTitle.change(kind, '$lead$name', next);
+  StopTitle after(String lead) => StopTitle._(kind, '$lead$name', next, end: end);
 
   @override
-  bool operator ==(Object other) => other is StopTitle && other.name == name && other.kind == kind && other.next == next;
+  bool operator ==(Object other) => other is StopTitle && other.name == name && other.kind == kind && other.next == next && other.end == end;
 
   @override
-  int get hashCode => Object.hash(name, kind, next);
+  int get hashCode => Object.hash(name, kind, next, end);
 
   @override
   String toString() => [name, if (walk) '(${kind?.name})', ?next].join(' ');
@@ -241,7 +307,12 @@ StopTitle _junctionName(Network network, RouteTree tree, Map<String, String> nam
   StopTitle? passed(List<int> path) {
     final passes = tree.passesAt(junction, path);
     if (passes.isEmpty) return null;
-    if (passes.length == 1) return _changeName(network, names, passes.single.from, passes.single.to, day);
+    if (passes.length == 1) {
+      final (:from, :to) = passes.single;
+      if (!junction.end || network.sameStation(from, to)) return _changeName(network, names, from, to, day);
+      final a = nameIn(names, from), b = nameIn(names, to);
+      return StopTitle.end(network.transferKind(from, to, day) ?? TransferKind.indirect, a, sameShownName(a, b) ? null : b);
+    }
     return _together([for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]]);
   }
 
@@ -403,6 +474,7 @@ ChoiceView _viewOf(
   required Map<String, String> serviceNames,
   required LineNaming naming,
   required Map<String, String> routeNames,
+  required EndWalks ends,
   int? stopCount,
 }) {
   final segments = displaySegments(network, journey, marks, labels, serviceNames: serviceNames, naming: naming, routeNames: routeNames);
@@ -414,6 +486,7 @@ ChoiceView _viewOf(
     marks: marks,
     segments: segments,
     stops: chainStops(network, journey, segments, calls, labels),
+    ends: ends,
     combined: combined,
     estimated: estimated,
     steps: steps,
@@ -532,6 +605,7 @@ final class ChoiceView {
     required this.estimated,
     required this.steps,
     required this.stopCount,
+    this.ends = noEndWalks,
   });
 
   final int index;
@@ -543,6 +617,9 @@ final class ChoiceView {
   final List<LegMark> marks;
   final List<DisplaySegment> segments;
   final List<ChainStop> stops;
+
+  /// 고른 출발역·도착역에서 걷기.
+  final EndWalks ends;
 
   /// 경로 그림에서 갈래를 이어 더한 「조합 경로」다.
   final bool combined;
@@ -567,6 +644,7 @@ final class ChoiceView {
 
   /// 목록에서 읽히는 글(노선 이름과 갈아타는 역). 가르는 말은 넣지 않는다.
   String get reading => [
+        for (final end in [?ends.entry, ?ends.exit]) '${end.rail}→${end.name}',
         for (final (k, segment) in segments.indexed) ...[
           segment.name,
           if (k < stops.length && stops[k].mark != StopMark.stay) '${stops[k].name}→${stops[k].walkName ?? ''}',
@@ -663,6 +741,7 @@ final class JourneyDisplay {
           combined: c.combined,
           estimated: c.estimated,
           steps: c.steps,
+          ends: c.ends,
           stopCount: identical(marks, c.marks) ? c.stopCount : null,
           serviceNames: serviceNames,
           naming: naming,
@@ -695,6 +774,7 @@ final class JourneyDisplay {
               combined: false,
               estimated: false,
               steps: const [],
+              ends: noEndWalks,
               serviceNames: serviceNames,
               naming: naming,
               routeNames: routeNames,
@@ -899,6 +979,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
   final journeys = [for (final c in listed) c.journey, for (final c in combos) c.journey];
   final calls = [...answer.calls, for (final c in combos) c.calls];
   final labels = [for (final journey in journeys) await ref.watch(legLabelsProvider(journey).future)];
+  final ends = [for (final journey in journeys) await ref.watch(endWalksProvider(journey).future)];
   final summaries = summarizeChoices(network, journeys, calls, viaLabels: answer.choices.viaLabels);
   final marksOf = [
     for (final (c, journey) in journeys.indexed) legMarks(network, journey, calls[c], marks: marks, sameNamed: sameNamed),
@@ -916,6 +997,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
         combined: c >= listed.length,
         estimated: summaries[c].estimated,
         steps: routeStepKeys(network, journey),
+        ends: ends[c],
         serviceNames: serviceNames,
         naming: naming,
         routeNames: book.routes,

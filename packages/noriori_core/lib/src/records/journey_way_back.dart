@@ -50,7 +50,7 @@ final class WayBack {
   bool get exact => block == null;
 }
 
-/// [journey]를 거꾸로 달리는 경로. 구간·칸·이음매·경유 쪼갬을 뒤집고 고리의 도는 방향을 바꾼다.
+/// [journey]를 거꾸로 달리는 경로. 구간·칸·이음매·경유 쪼갬·끝에서 걷기를 뒤집고 고리의 도는 방향을 바꾼다.
 Journey mirrorJourney(Journey journey) {
   final last = journey.legs.length - 1;
   return Journey(
@@ -74,6 +74,8 @@ Journey mirrorJourney(Journey journey) {
     ],
     cost: journey.cost,
     edges: [for (final edges in journey.edges.reversed) edges.reversed.toList()],
+    entry: journey.exit,
+    exit: journey.entry,
   );
 }
 

@@ -316,12 +316,14 @@ void main() {
       }
     });
 
-    test('종별 속도: 지하철은 30 km/h, 종별을 모르면 재래선', () {
-      final network = _net([
-        _r('rm', 'lm', ['a', 'z'], [30000]),
-      ], types: {'lm': 'subway'});
-      final journey = planJourney(network, 'a', 'z', date: day, today: _today) as Journey;
-      expect(estimatedMinutes(network, journey), closeTo(60, 0.01));
+    test('종별 속도: 지하철은 37 km/h, 모노레일·AGT·가이드웨이버스·자기부상은 30 km/h, 종별을 모르면 재래선', () {
+      for (final (type, meters) in [('subway', 37000), for (final type in ['monorail', 'agt', 'guideway_bus', 'maglev']) (type, 30000)]) {
+        final network = _net([
+          _r('rm', 'lm', ['a', 'z'], [meters]),
+        ], types: {'lm': type});
+        final journey = planJourney(network, 'a', 'z', date: day, today: _today) as Journey;
+        expect(estimatedMinutes(network, journey), closeTo(60, 0.01), reason: type);
+      }
       final plain = _net([_r('rm', 'lm', ['a', 'z'], [50000])]);
       expect(estimatedMinutes(plain, planJourney(plain, 'a', 'z', date: day, today: _today) as Journey), closeTo(60, 0.01));
     });
@@ -330,6 +332,84 @@ void main() {
       final network = _net([_r('rc', 'lc', ['a', 'z'], [300000])]);
       expect(planJourneyDefault(network, 'a', 'z', date: day, today: _today).promoted, isFalse);
       expect(planJourneyDefault(network, 'a', 'x', date: day, today: _today).first, isA<JourneyMiss>());
+    });
+  });
+
+  group('짧은 新幹線 토막 (DESIGN §6.1)', () {
+    // 재래선 a─m─n─z, 新幹線 m─n. 재래선 m─n을 新幹線으로 바꾸면 환승이 두 번 는다
+    Network hop(int rail, int fast, {bool parallel = true}) => _net([
+          if (parallel) _r('rc', 'lc', ['a', 'm', 'n', 'z'], [20000, rail, 20000]),
+          if (!parallel) ...[_r('ra', 'lc', ['a', 'm'], [20000]), _r('rz', 'lz', ['n', 'z'], [20000]), _r('rw', 'lw', ['a', 'z'], [60000])],
+          _r('rs', 'ls', ['m', 'n'], [fast]),
+        ], shinkansen: {'ls'});
+    List<List<String>> listed(Network network, {String from = 'a', String to = 'z', List<String> via = const []}) => [
+          for (final choice in planJourneyChoices(network, from, to, date: day, today: _today, via: via).all) _routes(choice.journey),
+        ];
+    const ridden = ['rc', 'rs', 'rc'];
+
+    /// m─n을 재래선 rc와 [middle]이 잇고, 앞뒤는 다른 노선이라 늘 갈아탄다.
+    Network between(int rail, List<_Line> middle, {List<NetService> services = const []}) => _net([
+          _r('ra', 'la', ['a', 'm'], [20000]),
+          _r('rc', 'lc', ['m', 'n'], [rail]),
+          _r('rz', 'lz', ['n', 'z'], [20000]),
+          ...middle,
+        ], shinkansen: {'ls', 'ls1', 'ls2'}, services: services);
+
+    test('재래선으로 바꾼 것보다 G가 10분을 넘게 작아야 후보다. 꼭 10분이면 빠진다', () {
+      // 新幹線 10 km 3분 + 환승 2번 20분. 재래선 27.5 km는 33분이라 차이가 꼭 10분이다
+      expect(listed(hop(27500, 10000)), [['rc']]);
+      expect(listed(hop(27600, 10000)), contains(equals(ridden)));
+    });
+
+    test('新幹線 없이 갈 수 없는 토막은 둔다', () {
+      expect(listed(hop(0, 10000, parallel: false)), contains(equals(['ra', 'rs', 'rz'])));
+    });
+
+    test('토막의 두 끝을 모두 고르면 둔다. 한쪽만 고르면 거른다', () {
+      final network = between(5000, [_r('rs', 'ls', ['m', 'n'], [5000])]);
+      expect(listed(network, from: 'm', to: 'n'), containsAll([equals(['rc']), equals(['rs'])]));
+      expect(listed(network, from: 'm'), isNot(contains(contains('rs'))));
+      expect(listed(network, via: ['m', 'n']).where((routes) => routes.contains('rs')), isNotEmpty);
+      expect(listed(network, via: ['m']).where((routes) => routes.contains('rs')), isEmpty);
+    });
+
+    test('내리지 않고 잇달아 탄 新幹線은 한 토막이다. 갈아타면 따로 본다', () {
+      // m─k─n을 두 新幹線이 나누어 달린다. 재래선은 21분이라 합쳐 5분이면 16분, k에서 갈아타면 6분을 줄인다
+      Network split({required bool joined}) => between(17500, [
+            _r('s1', 'ls1', ['m', 'k'], [8000]),
+            _r('s2', 'ls2', ['k', 'n'], [8000]),
+            _r('rk', 'lk', ['m', 'k', 'n'], [8800, 8800]),
+          ], services: [
+            if (joined)
+              const NetService(id: 'through', closed: false, editions: [
+                NetServiceEdition(parts: [NetServicePart(routeId: 's1', from: 'm', to: 'k'), NetServicePart(routeId: 's2', from: 'k', to: 'n')]),
+              ]),
+          ]);
+      bool rides(Network network) => listed(network).any((routes) => routes.contains('s1') && routes.contains('s2'));
+      expect(rides(split(joined: true)), isTrue);
+      expect(rides(split(joined: false)), isFalse);
+    });
+
+    test('줄기에 짧은 토막이 걸리면 그 토막만 재래선으로 바꿔 줄기를 살린다(中山→上野)', () {
+      // 新幹線 m─n(40 km)과 n─z(4 km). 뒤 토막은 갈아타야 하고 줄이는 것이 없다
+      final network = _net([
+        _r('rc', 'lc', ['a', 'm', 'n', 'z'], [5000, 45000, 4000]),
+        _r('s1', 'ls1', ['m', 'n'], [40000]),
+        _r('s2', 'ls2', ['n', 'z'], [4000]),
+      ], shinkansen: {'ls1', 'ls2'});
+      final choices = planJourneyChoices(network, 'a', 'z', date: day, today: _today);
+      expect([for (final choice in choices.all) _routes(choice.journey)], [['rc'], ['rc', 's1', 'rc']]);
+    });
+
+    test('1번에는 묻지 않는다', () {
+      // 新幹線 없이 가는 길이 없는 앞 토막과, 재래선보다 나을 것 없는 뒤 토막. 1번은 그대로다
+      final network = _net([_r('s1', 'ls1', ['a', 'n'], [40000]), _r('s2', 'ls2', ['n', 'z'], [4000])], shinkansen: {'ls1', 'ls2'});
+      expect(listed(network), [['s1', 's2']]);
+    });
+
+    test('빈자리는 다른 길이 받는다', () {
+      final network = between(5000, [_r('rs', 'ls', ['m', 'n'], [5000]), _r('rb', 'lb', ['m', 'b', 'n'], [4000, 4000])]);
+      expect(listed(network), [['ra', 'rc', 'rz'], ['ra', 'rb', 'rz']]);
     });
   });
 

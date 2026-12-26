@@ -172,24 +172,6 @@ void main() {
       expect(find(_net([jr, metro], walks: [xy], passOnly: {('jr', 'x')}), 'a', 'z'), isNull);
     });
 
-    test('출발역에서 걸어 나가지 않고 도착역으로 걸어 들어가지 않는다', () {
-      final network = _net([jr, metro], walks: [xy]);
-      expect(find(network, 'x', 'z'), isNull);
-      expect(find(network, 'a', 'y'), isNull);
-    });
-
-    test('도착역에 걸어갈 수 있는 역이 곁에 있어도 그 노선으로 가는 길은 그대로 찾는다', () {
-      final far = _r('f', 'lf', ['a', 'm'], [30000]);
-      expect(_way(find(_net([jr, metro, far], walks: [xy]), 'a', 'y')!), ['a-f-m', 'm-me-y']);
-    });
-
-    test('출발역에서 바로 걸어갈 수 있는 역으로 나중에 걸어 들어가지 않는다. 도착역 쪽도 같다', () {
-      final walks = [xy, const NetWalk(from: 's', to: 'y', meters: 170, period: _always)];
-      expect(find(_net([jr, metro], walks: walks), 's', 'z'), isNull);
-      expect(find(_net([jr, metro], walks: walks), 'z', 's'), isNull);
-      expect(_way(find(_net([jr, metro], walks: walks), 'a', 'z')!), ['a-jr-s', 'y-me-z'], reason: '다른 출발역이면 가까운 쪽에서 걷는다');
-    });
-
     test('같은 역에서 갈아타는 길이 조금만 더 길면 걷지 않는다', () {
       final near = _r('n', 'ln', ['b', 'm'], [500]);
       expect(_way(find(_net([(id: 'jr', line: 'ljr', nodes: ['a', 'x', 'b'], meters: [9000, 1500]), metro, near], walks: [xy]), 'a', 'm')!),
@@ -204,6 +186,211 @@ void main() {
         expect((journey!.legs.first.to, journey.legs[1].from), ('x', 'y'), reason: '$via');
       }
       expect(find(network, 'a', 'z', via: ['y', 'x']), isNull);
+    });
+  });
+
+  group('끝에서 걷기 (DESIGN §6.1)', () {
+    test('걷는 시간은 2배로 친다: 6분 걸으면 1.2분 타도 10.8분 타는 길에 진다', () {
+      final network = _net([
+        _r('p', 'lp', ['x', 'z'], [9000]),
+        _r('q', 'lq', ['y', 'z'], [1000]),
+      ], walks: const [NetWalk(from: 'x', to: 'y', meters: 480, period: _always)]);
+      expect(network.walkMinutes('x', 'y'), 6);
+      final top = find(network, 'x', 'z')!;
+      expect((_way(top).join(' '), top.entry), ('x-p-z', null));
+    });
+
+    test('출발역으로 돌아와 도착역까지 걷는 길은 없다', () {
+      // x에서 z까지는 걸을 수만 있다. a를 경유해 다녀와도 탄 것으로 치지 않는다
+      final network = _net([
+        _r('p', 'lp', ['x', 'a'], [1000]),
+        _r('q', 'lq', ['a', 'x'], [2000]),
+        _r('r', 'lr', ['z', 'b'], [1000]),
+      ], walks: const [NetWalk(from: 'x', to: 'z', meters: 80, period: _always, kind: TransferKind.walk)]);
+      expect(find(network, 'x', 'z'), isNull);
+      expect(find(network, 'x', 'z', via: ['a']), isNull);
+    });
+
+    test('출발역에서 걸어갈 수 있는 역에는 처음부터 걷는다. 이웃 역까지 타고 가서 걷지 않는다', () {
+      // x에서 y까지 10분, a에서 y까지 1분
+      final network = _net([
+        _r('p', 'lp', ['x', 'a'], [500]),
+        _r('q', 'lq', ['y', 'z'], [5000]),
+      ], walks: const [
+        NetWalk(from: 'x', to: 'y', meters: 800, period: _always),
+        NetWalk(from: 'a', to: 'y', meters: 80, period: _always),
+      ]);
+      final found = planJourneyChoices(network, 'x', 'z', date: day, today: _today);
+      expect([for (final choice in found.all) (_way(choice.journey).join(' '), choice.journey.entry?.nodeId)], [('y-q-z', 'x')]);
+    });
+
+    final network = _net([jr, metro], walks: [xy]);
+    const walk = TransferKind.walk;
+    JourneyChoices choices(Network network, String from, String to, {List<String> via = const []}) =>
+        planJourneyChoices(network, from, to, date: day, today: _today, via: via);
+
+    test('출발역에서 걸어가 타고, 내린 역에서 도착역까지 걷는다. 구간은 탄 것뿐이다', () {
+      final out = find(network, 'x', 'z')!;
+      expect(_way(out), ['y-me-z']);
+      expect((out.entry, out.exit), (const EndpointWalk(nodeId: 'x', minutes: 3, kind: TransferKind.indirect), null));
+      final home = find(network, 'a', 'y')!;
+      expect(_way(home), ['a-jr-x']);
+      expect((home.entry, home.exit), (null, const EndpointWalk(nodeId: 'y', minutes: 3, kind: TransferKind.indirect)));
+      expect(home.meters, 10000, reason: '걷는 거리는 탄 거리가 아니다');
+      expect(rankingTransfers(network, home), 0, reason: '뒤에 탈 열차가 없어 환승이 아니다');
+      expect(estimatedMinutes(network, home), 10 / railKmh * 60 + 3 * walkWeight);
+      expect(home, isNot(Journey(home.legs, day: home.day, dated: home.dated, edges: home.edges)), reason: '걷기가 다르면 다른 길이다');
+    });
+
+    test('두 끝에서 모두 걸을 수 있다', () {
+      final both = _net([jr, metro, _r('t', 'lt', ['p', 'q'], [4000])],
+          walks: [const NetWalk(from: 'a', to: 'p', meters: 80, period: _always), const NetWalk(from: 'q', to: 'z', meters: 80, period: _always)]);
+      final journey = find(both, 'a', 'z')!;
+      expect(_way(journey), ['p-t-q']);
+      expect((journey.entry?.nodeId, journey.exit?.nodeId), ('a', 'z'));
+    });
+
+    test('열차를 타지 않는 길은 내지 않는다. 고른 두 역이 서로 갈아타는 역이면 끝에서 걷지 않는다', () {
+      expect(find(network, 'x', 'y'), isNull);
+      expect(choices(network, 'y', 'x').all, isEmpty);
+      final round = _net([jr, metro, _r('k', 'lk', ['x', 'q', 'm'], [4000, 4000])], walks: [xy, const NetWalk(from: 'q', to: 'y', meters: 80, period: _always)]);
+      final all = choices(round, 'x', 'y').all;
+      expect([for (final choice in all) _way(choice.journey).join(' ')], ['x-k-m m-me-y']);
+      expect(all.single.journey.walksEnds, isFalse);
+    });
+
+    test('쌍의 기간 밖이거나 고른 역·타는 역이 그날 서지 않으면 걷지 않는다', () {
+      expect(find(network, 'a', 'y', on: DateSpan.parse('1990-06-01')), isNull);
+      expect(find(_net([jr, metro], walks: [xy], passOnly: {('jr', 'x')}), 'a', 'y'), isNull);
+      final closed = _net([jr, metro], walks: [const NetWalk(from: 'x', to: 'y', meters: 170, period: _always)], periods: {'me': _from('2000-01-01')});
+      expect(find(closed, 'a', 'y', on: DateSpan.parse('1990-06-01')), isNull, reason: '도착역이 아직 없다');
+      expect(find(closed, 'y', 'a', on: DateSpan.parse('1990-06-01')), isNull);
+    });
+
+    test('걸어 떠난 역으로 열차를 타고 돌아오지 않고, 걸어갈 도착역을 열차로 지나지 않는다', () {
+      // a에서 p로 걸어가 타면 a를 지나 z로 간다. 도착역 쪽도 z를 지나 q까지 가서 걸어 돌아온다
+      final line = _net([_r('l', 'll', ['p', 'a', 'm', 'z', 'q'], [100, 3000, 3000, 100])],
+          walks: [const NetWalk(from: 'a', to: 'p', meters: 80, period: _always), const NetWalk(from: 'z', to: 'q', meters: 80, period: _always)]);
+      final all = choices(line, 'a', 'z').all;
+      expect([for (final choice in all) (_way(choice.journey).join(' '), choice.journey.walksEnds)], [('a-l-z', false)]);
+    });
+
+    test('출발역에서 바로 걸어갈 수 있는 역으로 나중에 걸어 들어가지 않는다. 처음부터 걷는다', () {
+      final near = _net([jr, metro], walks: [xy, const NetWalk(from: 's', to: 'y', meters: 170, period: _always)]);
+      expect(_way(find(near, 's', 'z')!), ['y-me-z']);
+      expect(_way(find(near, 'z', 's')!), ['z-me-y']);
+      expect(_way(find(near, 'a', 'z')!), ['a-jr-s', 'y-me-z'], reason: '다른 출발역이면 가까운 쪽에서 걷는다');
+    });
+
+    test('걷지 않고 두 끝을 잇는 길은 목록에 남는다. 한 시간보다 더 걸리면 빠진다', () {
+      for (final (meters, kept) in [(60000, true), (75000, false)]) {
+        final far = _net([jr, metro, _r('f', 'lf', ['a', 'y'], [meters])], walks: [xy]);
+        final all = choices(far, 'a', 'y').all;
+        expect([for (final choice in all) _way(choice.journey).join(' ')], ['a-jr-x', if (kept) 'a-f-y'], reason: '$meters');
+        expect(all.first.journey.exit?.nodeId, 'y');
+      }
+      // 걷지 않는 길이 더 빠르면 그 길이 1번이고 걷는 길은 뒤다
+      final quick = _net([jr, metro, _r('f', 'lf', ['a', 'y'], [12000])], walks: [xy]);
+      expect([for (final choice in choices(quick, 'a', 'y').all) _way(choice.journey).join(' ')], ['a-f-y', 'a-jr-x']);
+    });
+
+    test('자리가 모자라도 걷지 않는 길의 자리는 남는다', () {
+      final many = _net([
+        for (var k = 0; k < 6; k++) _r('r$k', 'l$k', ['a', 'x$k'], [10000 + k * 100]),
+        _r('f', 'lf', ['a', 'm', 'z'], [20000, 20000]),
+      ], walks: [for (var k = 0; k < 6; k++) NetWalk(from: 'x$k', to: 'z', meters: 80, period: _always)]);
+      final all = choices(many, 'a', 'z').all;
+      expect(all, hasLength(choiceLimit));
+      expect([for (final choice in all) if (!choice.journey.walksEnds) _way(choice.journey).join(' ')], ['a-f-z']);
+    });
+
+    test('도보환승 쌍이면 그것 없이 갈 수 있는 한 1번이 아니다. 그 길밖에 없으면 1번이다', () {
+      const ticketed = NetWalk(from: 'x', to: 'y', meters: 170, period: _always, kind: walk);
+      final slow = _net([jr, metro, _r('f', 'lf', ['a', 'y'], [60000])], walks: [ticketed]);
+      expect([for (final choice in choices(slow, 'a', 'y').all) _way(choice.journey).join(' ')], ['a-f-y', 'a-jr-x']);
+      expect(find(_net([jr, metro], walks: [ticketed]), 'a', 'y')!.exit?.kind, walk);
+    });
+
+    test('걸어가서 탄 역이 경유역이면 경유를 지난 것이다. 내린 역이 경유역이어도 같다', () {
+      expect(_way(find(network, 'x', 'z', via: ['y'])!), ['y-me-z']);
+      expect(_way(find(network, 'a', 'y', via: ['x'])!), ['a-jr-x']);
+      expect(_way(find(network, 'x', 'z', via: ['m'])!), ['y-me-m', 'm-me-z']);
+      for (final (from, to, via) in [('x', 'z', 'y'), ('a', 'y', 'x')]) {
+        final journey = find(network, from, to, via: [via])!;
+        final tree = buildRouteTree(network, [journey], from: from, to: to, via: [via], day: day);
+        expect(tree.paths.single, hasLength(1), reason: via);
+      }
+    });
+
+    test('왕복: 두 끝의 걷기를 맞바꾼다', () {
+      final out = find(network, 'a', 'y')!;
+      final back = planWayBack(network, out, date: _today, alight: const []);
+      expect(back.exact, isTrue);
+      expect(back.journey, find(network, 'y', 'a'));
+      expect((back.journey.entry, back.journey.exit), (out.exit, null));
+      expect(mirrorJourney(back.journey), out);
+    });
+
+    test('요약은 두 끝의 걷기를 따로 들고, 구간·거리에는 넣지 않는다', () {
+      final out = find(network, 'a', 'y')!;
+      for (final summary in [summarize(network, out, calls: const []), ...summarizeChoices(network, [out, out], const [[], []])]) {
+        expect((summary.entry, summary.exit), (null, out.exit));
+        expect((summary.legs.single.to, summary.meters, summary.changes.length), ('x', 10000, 0));
+      }
+    });
+
+    test('서는 역 수는 탄 구간만 센다', () {
+      final out = find(network, 'a', 'y')!;
+      final stops = legStops(network, out, 0, legMarks(network, out, const []).single);
+      expect((stops.stopCount, stops.intermediates.join()), (2, 's'));
+    });
+
+    test('조합 검증: 걸은 끝까지 그대로 낸다. 쌍이 없으면 끊긴 칸 열이다', () {
+      final far = _net([jr, metro, _r('f', 'lf', ['a', 'y'], [15500]), _r('g', 'lg', ['x', 'z'], [10500])], walks: [xy]);
+      for (final (from, to) in [('a', 'y'), ('y', 'a'), ('x', 'z'), ('z', 'x')]) {
+        final all = choices(far, from, to).all;
+        expect(all.map((c) => c.journey.walksEnds), containsAll([true, false]), reason: '$from>$to');
+        for (final choice in all) {
+          final check = verifyJourneyCombo(far, from, to, journeySteps(choice.journey), first: all.first.journey, date: day);
+          expect(check.journey, choice.journey, reason: '$from>$to');
+        }
+      }
+      final bare = _net([jr, metro, _r('f', 'lf', ['a', 'y'], [30000])]);
+      final first = find(bare, 'a', 'y')!;
+      expect(verifyJourneyCombo(bare, 'a', 'y', journeySteps(find(network, 'a', 'y')!), first: first, date: day).failure, ComboFailure.gap);
+    });
+
+    test('경로 그림: 걸은 역과 고른 역이 출발·도착 노드 하나에 든다', () {
+      final far = _net([jr, metro, _r('f', 'lf', ['a', 'y'], [30000])], walks: [xy]);
+      for (final (from, to) in [('a', 'y'), ('y', 'a')]) {
+        final journeys = [for (final choice in choices(far, from, to).all) choice.journey];
+        final tree = buildRouteTree(far, journeys, from: from, to: to, day: day);
+        final knot = [for (final band in tree.bands) for (final j in band) if (j.places.length > 1) j].single;
+        expect((knot.end, knot.node), (true, 'y'));
+        expect(knot.places.toSet(), {'x', 'y'});
+        expect(tree.passesAt(knot, tree.paths[0]), [from == 'y' ? (from: 'y', to: 'x') : (from: 'x', to: 'y')]);
+        expect(tree.passesAt(knot, tree.paths[1]), [(from: 'y', to: 'y')]);
+        expect(tree.intrusions, isEmpty);
+      }
+    });
+
+    test('경로 그림: 걸은 역을 지나 도착역까지 타는 후보는 도착 노드로 돌아오는 고리다. 두 끝이 한 노드로 합쳐지지는 않는다', () {
+      final on = _net([jr, metro, _r('k', 'lk', ['x', 'q', 'y'], [5000, 5000])], walks: [xy]);
+      final journeys = [for (final choice in choices(on, 'a', 'y').all) choice.journey];
+      expect([for (final j in journeys) _way(j).join(' ')], ['a-jr-x', 'a-jr-x x-k-y']);
+      final tree = buildRouteTree(on, journeys, from: 'a', to: 'y', day: day);
+      expect(tree.branches.where((b) => b.loop), hasLength(1));
+      expect([for (final band in tree.bands) ...band], hasLength(2));
+      // m은 두 끝 모두에서 걸어갈 수 있다
+      final mid = _net([_r('p', 'lp', ['a', 'm'], [5000]), _r('q', 'lq', ['m2', 'z'], [5000]), _r('w', 'lw', ['a', 'z'], [9000])],
+          walks: [const NetWalk(from: 'a', to: 'm2', meters: 80, period: _always), const NetWalk(from: 'm', to: 'z', meters: 80, period: _always)],
+          groups: const {'m': 'g', 'm2': 'g'});
+      final ends = [for (final choice in choices(mid, 'a', 'z').all) choice.journey];
+      expect(ends.where((j) => j.entry != null), isNotEmpty);
+      expect(ends.where((j) => j.exit != null), isNotEmpty);
+      final drawn = buildRouteTree(mid, ends, from: 'a', to: 'z', day: day);
+      expect(drawn.rows, greaterThan(0));
+      expect(drawn.branches.where((b) => b.loop), isEmpty);
     });
   });
 
@@ -225,7 +412,7 @@ void main() {
       // 걷기 34분, 곧장 25분
       final direct = _net([jr, metro, _r('w', 'lw', ['a', 'z'], [21000])], walks: [xy]);
       expect(order(direct), ['a-w-z', walked.join(' ')]);
-      // 환승 수가 같아도 늦으면 뒤다: 걷기 38분, b에서 갈아타면 32분
+      // 환승 수가 같아도 늦으면 뒤다: 걷기 36분, b에서 갈아타면 32분
       final same = _net([jr, metro, _r('n', 'ln', ['b', 'z'], [1000])], walks: [xy], types: {'lme': 'subway'});
       expect(order(same), ['a-jr-b b-n-z', walked.join(' ')]);
     });
@@ -235,7 +422,7 @@ void main() {
       final network = _net([
         jr,
         metro,
-        _r('w', 'lw', ['a', 'z'], [22000]),
+        _r('w', 'lw', ['a', 'z'], [27000]),
         _r('p', 'lp', ['a', 'c'], [12500]),
         _r('q', 'lp', ['c', 'z'], [12000]),
       ], walks: [xy], types: {'lw': 'subway'});
@@ -247,7 +434,7 @@ void main() {
       final network = _net([
         jr,
         metro,
-        _r('w', 'lw', ['a', 'z'], [22000]),
+        _r('w', 'lw', ['a', 'z'], [27000]),
         _r('p', 'lp', ['a', 'c'], [8500]),
         _r('q', 'lq', ['c', 'd'], [8000]),
         _r('r', 'lr', ['d', 'z'], [8000]),
@@ -272,8 +459,8 @@ void main() {
       // 걷기 38분. 분기점 k까지 갔다 h로 되돌아오는 길은 앉은 채라 가장 빠르다. h에서 갈아타면 그보다 9분 늦은 32분, 39분이다
       Network network(int last) => _net([
             jr,
-            _r('me', 'lme', ['y', 'm', 'z'], [2500, 2500]),
-            _r('w', 'lw', ['a', 'z'], [20800]),
+            _r('me', 'lme', ['y', 'm', 'z'], [3000, 3100]),
+            _r('w', 'lw', ['a', 'z'], [25600]),
             _r('p', 'lp', ['a', 'h'], [10000]),
             _r('q', 'lp', ['h', 'k'], [500]),
             _r('r', 'lr', ['k', 'h', 'z'], [500, last]),
@@ -291,7 +478,7 @@ void main() {
     });
 
     test('타고 걷는 시간이 더 길어도 환승이 적어 G가 작으면 1번이다', () {
-      final slow = _r('me', 'lme', ['y', 'm', 'z'], [5000, 5000]);
+      final slow = _r('me', 'lme', ['y', 'm', 'z'], [6100, 6200]);
       // 타고 걷는 시간 35분·환승 1번(G 48분), 걷지 않으면 29분·환승 2번(G 49분)
       final network = _net([
         jr,
@@ -344,7 +531,7 @@ void main() {
       return [for (final choice in all) _way(choice.journey).join(' ')];
     }
 
-    // 걷기 15 km·31분, 다른 길 60 km·지하철 120분. 시간도 거리도 환승 수도 걷는 길이 낫거나 비슷하다
+    // 걷기 15 km·31분, 다른 길 60 km·지하철 97분. 시간도 거리도 환승 수도 걷는 길이 낫거나 비슷하다
     final slow = _r('w', 'lw', ['a', 'z'], [60000]);
 
     test('그것 없이 갈 수 있으면 아무리 늦어도 1번이 아니고 목록에 남는다. 간접환승이면 1번이다', () {

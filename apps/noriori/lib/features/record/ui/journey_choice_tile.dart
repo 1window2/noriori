@@ -15,6 +15,7 @@ import 'route_strip.dart';
 import 'walk_text.dart';
 
 // 후보 타일 (DESIGN §6.1): 띠 + km, 「환승역 사슬」 제목, 부제.
+// - 고른 출발역·도착역에서 걸으면 그 자리를 사슬의 처음·끝에 두 이름으로 적는다(「삿포로 ⇢ 삿포로(JR 홋카이도)」).
 // - 사슬: `▌노선 › ●환승역 › ▌노선`. 말줄임·「n개 더」가 없고, 줄은 덩어리(노선 낱말·역 이름) 사이에서만 바뀐다.
 // - 모든 후보의 띠와 글이 같은 꼴이다: 노선은 보통 굵기, 갈아타는 역은 굵게. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).
 // - 4줄을 넘을 때만 줄인다: 2번부터 1번과 같은 구간 묶음(2구간 이상)을 「1번과 같음 · 노선 n」 알약으로 접고, 그래도 넘치고 압축이 2줄
@@ -116,11 +117,16 @@ class _ChainBuilder {
     );
   }
 
-  ChainUnit _stop(int k, String tail) {
-    final stop = choice.stops[k];
+  ChainUnit _stop(int k, String tail) => _station(choice.stops[k], choice.stops[k].title, tail);
+
+  /// 출발이나 도착에서 걷는 자리.
+  ChainUnit _end(EndWalkView end, String tail, {required bool entry}) =>
+      _station(const ChainStop(node: '', name: '', mark: StopMark.walk), endTitle(context, end, entry: entry), tail);
+
+  ChainUnit _station(ChainStop stop, StopTitle title, String tail) {
     final style = _stopStyle(stop);
     final dot = scaler.scale(11);
-    final w = dot + 3 + stopTitleWidth(context, stop.title, style) + _textWidth(tail, _sepStyle);
+    final w = dot + 3 + stopTitleWidth(context, title, style) + _textWidth(tail, _sepStyle);
     return ChainUnit(
       w,
       Row(mainAxisSize: MainAxisSize.min, children: [
@@ -128,7 +134,7 @@ class _ChainBuilder {
         const SizedBox(width: 3),
         Flexible(
           child: Text.rich(TextSpan(children: [
-            stopTitleSpan(stop.title, style: style, color: tokens.walkTransfer),
+            stopTitleSpan(title, style: style, color: tokens.walkTransfer),
             if (tail.isNotEmpty) TextSpan(text: tail, style: _sepStyle),
           ])),
         ),
@@ -161,12 +167,14 @@ class _ChainBuilder {
     final fold = form == ChainForm.full ? const <int, int>{} : choice.same;
     const arrow = ' › ';
     final gap = compact ? '  ' : arrow;
+    final (:entry, :exit) = choice.ends;
+    if (entry != null) out.add(_end(entry, gap, entry: true));
     var k = 0;
     while (k < n) {
       final end = fold[k];
       if (end != null) {
         final stay = end < n && choice.stops[end - 1].mark == StopMark.stay;
-        out.add(_same(end - k, end == n ? '' : (stay ? ' · ' : arrow)));
+        out.add(_same(end - k, end == n ? (exit == null ? '' : arrow) : (stay ? ' · ' : arrow)));
         k = end;
         if (k < n && !stay) out.add(_stop(k - 1, arrow));
         continue;
@@ -175,7 +183,7 @@ class _ChainBuilder {
       final stop = last || k >= choice.stops.length ? null : choice.stops[k];
       final stay = stop != null && stop.mark == StopMark.stay;
       final keep = !compact || (choice.index > 0 && choice.diff.contains(k)) || choice.notes.containsKey(k);
-      final tail = last ? '' : (stay ? ' · ' : (compact && !keep ? '' : gap));
+      final tail = last && exit == null ? '' : (stay ? ' · ' : (compact && !keep ? '' : gap));
       if (keep) {
         // 앞 구분자와 기호 사이. 줄의 첫 덩어리가 되면 필요 없는 자리라 앞 덩어리의 끝에 둔다
         final before = LineMark.gapBeside(context, choice.segments[k].mark.emblem, 0) - _textWidth(' ', _sepStyle);
@@ -190,6 +198,7 @@ class _ChainBuilder {
       if (stop != null && !stay) out.add(_stop(k, gap));
       k++;
     }
+    if (exit != null) out.add(_end(exit, '', entry: false));
     return out;
   }
 }
@@ -360,14 +369,19 @@ class JourneyChoiceTile extends StatelessWidget {
       t.linesCount(n: choice.segments.length),
       if (choice.shownTransfers == 0) t.changesNone else t.changes(n: choice.shownTransfers),
       if (choice.throughs > 0) t.throughCount(n: choice.throughs),
+      ...endNotes(context, choice.ends),
     ].join(' · ');
     final shape = choiceStrip(context, choice);
     final kmStyle = text.bodyMedium?.copyWith(fontFeatures: tabularFigures);
+    final (:entry, :exit) = choice.ends;
+    final lead = entry != null, tail = exit != null;
     final names = [
+      if (entry != null) spokenTitle(context, endTitle(context, entry, entry: true)),
       for (final (k, segment) in choice.segments.indexed) ...[
         '${segment.name}${choiceNoteText(context, choice.notes[k])}',
         if (k < choice.stops.length && choice.stops[k].mark != StopMark.stay) spokenTitle(context, choice.stops[k].title),
       ],
+      if (exit != null) spokenTitle(context, endTitle(context, exit, entry: false)),
     ].join(', ');
     return LayoutBuilder(builder: (context, box) {
       // 글 폭 = 타일 폭 − 왼쪽 16 − 라디오 24 − 틈 12 − 오른쪽 20
@@ -408,16 +422,16 @@ class JourneyChoiceTile extends StatelessWidget {
                           if (choice.combined)
                             Text(t.comboTitle, style: text.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w700)),
                           // 글 옆에 띠의 조각이 다 들지 않으면 글을 띠 아래로 내린다
-                          if (width - 10 - textWidth(context, km, kmStyle) >= RouteStrip.leastWidth(shape.pieces, shape.cuts))
+                          if (width - 10 - textWidth(context, km, kmStyle) >= RouteStrip.leastWidth(shape.pieces, shape.cuts, lead: lead, tail: tail))
                             Row(
                               spacing: 10,
                               children: [
-                                Expanded(child: RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6)),
+                                Expanded(child: RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6, lead: lead, tail: tail)),
                                 Text(km, style: kmStyle),
                               ],
                             )
                           else ...[
-                            RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6),
+                            RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6, lead: lead, tail: tail),
                             Text(km, style: kmStyle),
                           ],
                           ChainView(choice: choice, form: form),

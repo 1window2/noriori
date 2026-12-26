@@ -2590,6 +2590,15 @@ class Translations$journey$ko {
 	/// ko: '하차'
 	String get stopExit => '하차';
 
+	/// ko: '출발 $kind'
+	String walkStart({required Object kind}) => '출발 ${kind}';
+
+	/// ko: '도착 $kind'
+	String walkEnd({required Object kind}) => '도착 ${kind}';
+
+	/// ko: '기록 제외'
+	String get notRecorded => '기록 제외';
+
 	/// ko: '이어 탄 기록 수정'
 	String get editTitle => '이어 탄 기록 수정';
 
@@ -4529,6 +4538,9 @@ extension on Translations {
 			'journey.candidate' => ({required Object n}) => '${n}번 후보',
 			'journey.stopBoard' => '승차',
 			'journey.stopExit' => '하차',
+			'journey.walkStart' => ({required Object kind}) => '출발 ${kind}',
+			'journey.walkEnd' => ({required Object kind}) => '도착 ${kind}',
+			'journey.notRecorded' => '기록 제외',
 			'journey.editTitle' => '이어 탄 기록 수정',
 			'journey.editSave' => '저장',
 			'journey.storedRoute' => '저장된 경로',
@@ -4743,11 +4755,11 @@ extension on Translations {
 			'station.closing' => '폐역',
 			'station.lineOpened' => ({required Object lines}) => '${lines} 정차 시작',
 			'station.lineClosed' => ({required Object lines}) => '${lines} 정차 종료',
+			_ => null,
+		} ?? switch (path) {
 			'station.lastDay' => ({required Object date}) => '마지막 영업일 ${date}',
 			'station.downgraded' => '여객 취급 종료 · 신호장·분기점',
 			'station.moved' => '이설',
-			_ => null,
-		} ?? switch (path) {
 			'station.suspended' => '운휴',
 			'station.resumed' => '운행 재개',
 			'station.onLines' => ({required Object lines, required Object what}) => '${lines} ${what}',

@@ -9,6 +9,7 @@ import 'line_mark.dart';
 
 // 경로 띠 (DESIGN §6.1). 후보 타일·상세 머리가 쓴다. 장식이라 누름·읽기가 없다.
 // - 구간 폭은 자기 km 비례(최소 6dp). 내림 = 3dp 틈, 내리지 않음 = 1dp 금(높이 가운데 절반), 도보 = 틈 + 주황 점.
+// - 출발·도착에서 걷기: 띠 밖에 3dp 틈과 14dp 주황 점 셋. 탄 거리가 아니라 조각의 폭에 들지 않는다.
 // - 한 조각 안에서 노선 색이 바뀌면(紀勢本線 가운데 きのくに線) 틈도 금도 없이 색만 넘어간다(hue_fade.dart).
 // - 어느 후보든 제 색 그대로다. 1번과 같은 구간도 흐리지 않는다(사용자 결정 2026-12-24).
 
@@ -24,7 +25,7 @@ final class StripPiece {
 }
 
 class RouteStrip extends StatelessWidget {
-  const RouteStrip({super.key, required this.pieces, required this.cuts, required this.height});
+  const RouteStrip({super.key, required this.pieces, required this.cuts, required this.height, this.lead = false, this.tail = false});
 
   final List<StripPiece> pieces;
 
@@ -32,20 +33,53 @@ class RouteStrip extends StatelessWidget {
   final List<StripCut> cuts;
   final double height;
 
+  /// 출발역에서 걸어가 탔다 / 내린 뒤 도착역까지 걷는다.
+  final bool lead;
+  final bool tail;
+
+  /// 끝의 점선의 폭.
+  static const walkWidth = 14.0;
+
   /// 조각의 가장 좁은 폭과 조각 사이 틈.
   static const _least = 6.0, _gap = 3.0;
 
   /// 모든 조각이 가장 좁은 폭으로 드는 띠의 폭. 이보다 좁으면 조각이 뭉개진다.
-  static double leastWidth(List<StripPiece> pieces, List<StripCut> cuts) =>
-      pieces.length * _least + cuts.where((cut) => cut != StripCut.through).length * _gap;
+  static double leastWidth(List<StripPiece> pieces, List<StripCut> cuts, {bool lead = false, bool tail = false}) =>
+      pieces.length * _least +
+      cuts.where((cut) => cut != StripCut.through).length * _gap +
+      [lead, tail].where((walk) => walk).length * (walkWidth + _gap);
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: SizedBox(
           height: height,
-          child: CustomPaint(painter: _StripPainter(pieces, cuts, height, context.tokens), size: Size.infinite),
+          child: Row(
+            spacing: _gap,
+            children: [
+              if (lead) CustomPaint(painter: StripWalkPainter(context.tokens.walkTransfer), size: Size(walkWidth, height)),
+              Expanded(child: CustomPaint(painter: _StripPainter(pieces, cuts, height, context.tokens), size: Size.infinite)),
+              if (tail) CustomPaint(painter: StripWalkPainter(context.tokens.walkTransfer), size: Size(walkWidth, height)),
+            ],
+          ),
         ),
       );
+}
+
+/// 끝에서 걷는 자리의 점 셋.
+class StripWalkPainter extends CustomPainter {
+  const StripWalkPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final x in const [2.0, 7.0, 12.0]) {
+      canvas.drawCircle(Offset(x, size.height / 2), 1.5, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(StripWalkPainter old) => old.color != color;
 }
 
 class _StripPainter extends CustomPainter {

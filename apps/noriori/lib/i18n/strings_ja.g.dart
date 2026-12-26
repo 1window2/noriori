@@ -1185,6 +1185,9 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String candidate({required Object n}) => '候補${n}';
 	@override String get stopBoard => '乗車';
 	@override String get stopExit => '降車';
+	@override String walkStart({required Object kind}) => '出発 ${kind}';
+	@override String walkEnd({required Object kind}) => '到着 ${kind}';
+	@override String get notRecorded => '記録対象外';
 	@override String get editTitle => '乗り継ぎ記録を編集';
 	@override String get editSave => '保存';
 	@override String get storedRoute => '保存した経路';
@@ -2598,6 +2601,9 @@ extension on TranslationsJa {
 			'journey.candidate' => ({required Object n}) => '候補${n}',
 			'journey.stopBoard' => '乗車',
 			'journey.stopExit' => '降車',
+			'journey.walkStart' => ({required Object kind}) => '出発 ${kind}',
+			'journey.walkEnd' => ({required Object kind}) => '到着 ${kind}',
+			'journey.notRecorded' => '記録対象外',
 			'journey.editTitle' => '乗り継ぎ記録を編集',
 			'journey.editSave' => '保存',
 			'journey.storedRoute' => '保存した経路',
@@ -2812,11 +2818,11 @@ extension on TranslationsJa {
 			'station.closing' => '廃駅',
 			'station.lineOpened' => ({required Object lines}) => '${lines} 停車開始',
 			'station.lineClosed' => ({required Object lines}) => '${lines} 停車終了',
+			_ => null,
+		} ?? switch (path) {
 			'station.lastDay' => ({required Object date}) => '最終営業日 ${date}',
 			'station.downgraded' => '旅客扱い終了・信号場・分岐点',
 			'station.moved' => '移転',
-			_ => null,
-		} ?? switch (path) {
 			'station.suspended' => '運休',
 			'station.resumed' => '運行再開',
 			'station.onLines' => ({required Object lines, required Object what}) => '${lines} ${what}',

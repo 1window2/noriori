@@ -19,6 +19,8 @@ import 'walk_text.dart';
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
 // 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
 // - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
+// - 출발·도착에서 걷기: 기록되지 않는 자리라 줄기 밖이다. 고른 역은 흐린 고리([JourneyEndStationRow]), 그 사이는 주황 점선 한 줄
+//   ([JourneyEndWalkBand])이고 누를 수 없다.
 // - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km · n개 역. 누르면 그 사이에 서는 역이 작은 고리로 펼쳐진다. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
 // - 겹치는 구간(고를 계통이 있음)에는 「운행 계통 고르기 · 계통 n ›」 줄이 따로 있다.
 // - 경계 스위치 이름표는 「내려서 환승함」 고정, 아래 작은 줄만 상태를 보인다: 켜짐이면 「직통 가능」(근거 있을 때), 꺼짐이면
@@ -30,10 +32,14 @@ const stemWidth = 56.0;
 enum StemDot { filled, ring, none, walk }
 
 class _StemPainter extends CustomPainter {
-  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens});
+  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens, this.walkAbove = false, this.walkBelow = false});
 
   final bool above;
   final bool below;
+
+  /// 줄기 대신 끝에서 걷기의 점선을 잇는다.
+  final bool walkAbove;
+  final bool walkBelow;
   final StemDot dot;
   final AppTokens tokens;
 
@@ -43,6 +49,8 @@ class _StemPainter extends CustomPainter {
     const w = 6.0;
     final y = size.height / 2;
     final blue = Paint()..color = tokens.lineRidden;
+    if (walkAbove) _dotted(canvas, y - 14, 0, tokens.walkTransfer);
+    if (walkBelow) _dotted(canvas, y + 14, size.height, tokens.walkTransfer);
     if (dot == StemDot.walk) {
       if (above) canvas.drawRect(Rect.fromLTRB(x - w / 2, 0, x + w / 2, y - 12), blue);
       if (below) canvas.drawRect(Rect.fromLTRB(x - w / 2, y + 12, x + w / 2, size.height), blue);
@@ -79,7 +87,122 @@ class _StemPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StemPainter old) => old.above != above || old.below != below || old.dot != dot || old.tokens != tokens;
+  bool shouldRepaint(_StemPainter old) =>
+      old.above != above ||
+      old.below != below ||
+      old.walkAbove != walkAbove ||
+      old.walkBelow != walkBelow ||
+      old.dot != dot ||
+      old.tokens != tokens;
+}
+
+/// 끝에서 걷기의 세로 점선: 줄기 칸 가운데를 [from]부터 [to]까지.
+void _dotted(Canvas canvas, double from, double to, Color color) {
+  final step = to < from ? -6.0 : 6.0;
+  for (var y = from; to < from ? y > to : y < to; y += step) {
+    canvas.drawCircle(Offset(stemWidth / 2, y), 1.75, Paint()..color = color);
+  }
+}
+
+/// 고른 출발역·도착역 가운데 열차를 타거나 내리지 않은 역. 지름 16dp의 흐린 고리이고 옆에 「출발」·「도착」을 적는다.
+class JourneyEndStationRow extends StatelessWidget {
+  const JourneyEndStationRow({super.key, required this.name, required this.entry});
+
+  final String name;
+
+  /// 출발역이다.
+  final bool entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final word = text.bodyMedium?.copyWith(color: tokens.textMuted);
+    return MergeSemantics(
+      child: CustomPaint(
+        painter: _EndRingPainter(entry: entry, tokens: tokens),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(stemWidth, 4, 16, 4),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(child: LongWordText(name, style: text.bodyLarge?.copyWith(color: tokens.textMuted))),
+                Text(entry ? t.from : t.to, style: word),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EndRingPainter extends CustomPainter {
+  const _EndRingPainter({required this.entry, required this.tokens});
+
+  final bool entry;
+  final AppTokens tokens;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    entry ? _dotted(canvas, y + 14, size.height, tokens.walkTransfer) : _dotted(canvas, y - 14, 0, tokens.walkTransfer);
+    canvas.drawCircle(
+        Offset(stemWidth / 2, y),
+        7,
+        Paint()
+          ..color = tokens.textMuted
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+  }
+
+  @override
+  bool shouldRepaint(_EndRingPainter old) => old.entry != entry || old.tokens != tokens;
+}
+
+/// 고른 역과 타거나 내린 역 사이의 걷기 한 줄(「간접환승 · 기록 제외」). 구간이 아니라 서는 역도 화살표도 없다.
+class JourneyEndWalkBand extends StatelessWidget {
+  const JourneyEndWalkBand({super.key, required this.kind});
+
+  final TransferKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = Theme.of(context).textTheme.bodySmall;
+    return CustomPaint(
+      painter: _EndWalkPainter(tokens.walkTransfer),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 30),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(stemWidth + 4, 3, 16, 3),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: transferWord(context, kind), style: style?.copyWith(color: tokens.walkTransfer)),
+              TextSpan(text: ' · ${context.t.journey.notRecorded}', style: style?.copyWith(color: tokens.textMuted)),
+            ])),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EndWalkPainter extends CustomPainter {
+  const _EndWalkPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => _dotted(canvas, 3, size.height, color);
+
+  @override
+  bool shouldRepaint(_EndWalkPainter old) => old.color != color;
 }
 
 /// 「다른 경로 n」 작은 칩: 이 자리에서 갈라지는 다른 후보가 있다. 누르면 시트에서 그 후보들을 강조한다
@@ -153,7 +276,11 @@ class JourneyStationRow extends StatelessWidget {
     this.onChanged,
     this.forks = 0,
     this.onFork,
+    this.walked = false,
   });
+
+  /// 처음·끝 줄: 고른 역에서 걸어왔거나 고른 역까지 걸어간다.
+  final bool walked;
 
   final StopTitle name;
   final StationRole role;
@@ -288,7 +415,14 @@ class JourneyStationRow extends StatelessWidget {
           SizedBox(
             width: stemWidth,
             child: CustomPaint(
-              painter: _StemPainter(above: role != StationRole.board, below: role != StationRole.exit, dot: dot, tokens: tokens),
+              painter: _StemPainter(
+                above: role != StationRole.board,
+                below: role != StationRole.exit,
+                walkAbove: walked && role == StationRole.board,
+                walkBelow: walked && role == StationRole.exit,
+                dot: dot,
+                tokens: tokens,
+              ),
             ),
           ),
           Expanded(

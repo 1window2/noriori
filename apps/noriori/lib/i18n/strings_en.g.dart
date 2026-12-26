@@ -1231,6 +1231,9 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String candidate({required Object n}) => 'Route ${n}';
 	@override String get stopBoard => 'Board';
 	@override String get stopExit => 'Exit';
+	@override String walkStart({required Object kind}) => '${kind} at start';
+	@override String walkEnd({required Object kind}) => '${kind} at end';
+	@override String get notRecorded => 'Not recorded';
 	@override String get editTitle => 'Edit connected rides';
 	@override String get editSave => 'Save';
 	@override String get storedRoute => 'Saved route';
@@ -2649,6 +2652,9 @@ extension on TranslationsEn {
 			'journey.candidate' => ({required Object n}) => 'Route ${n}',
 			'journey.stopBoard' => 'Board',
 			'journey.stopExit' => 'Exit',
+			'journey.walkStart' => ({required Object kind}) => '${kind} at start',
+			'journey.walkEnd' => ({required Object kind}) => '${kind} at end',
+			'journey.notRecorded' => 'Not recorded',
 			'journey.editTitle' => 'Edit connected rides',
 			'journey.editSave' => 'Save',
 			'journey.storedRoute' => 'Saved route',
@@ -2863,11 +2869,11 @@ extension on TranslationsEn {
 			'station.closing' => 'Closed',
 			'station.lineOpened' => ({required Object lines}) => '${lines} service began',
 			'station.lineClosed' => ({required Object lines}) => '${lines} service ended',
+			_ => null,
+		} ?? switch (path) {
 			'station.lastDay' => ({required Object date}) => 'Last day of service ${date}',
 			'station.downgraded' => 'Passenger service ended. Now a signal station or junction',
 			'station.moved' => 'Relocated',
-			_ => null,
-		} ?? switch (path) {
 			'station.suspended' => 'Service suspended',
 			'station.resumed' => 'Service resumed',
 			'station.onLines' => ({required Object lines, required Object what}) => '${lines}: ${what}',

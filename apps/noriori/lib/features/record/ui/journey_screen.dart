@@ -31,6 +31,7 @@ import 'hue_fade.dart';
 import 'line_mark.dart';
 import 'route_mini_map.dart';
 import 'route_strip.dart';
+import 'walk_text.dart';
 import 'session_date.dart';
 
 typedef _Station = ({String node, String name});
@@ -510,6 +511,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       ..invalidate(sameNamedProvider)
       ..invalidate(serviceNamesProvider)
       ..invalidate(legLabelsProvider)
+      ..invalidate(endWalksProvider)
       ..invalidate(journeyChoicesProvider(query))
       ..invalidate(journeyDisplayProvider(query));
   }
@@ -717,6 +719,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final waiting = !editStored && !listed && _route.chosen != null && _route.chosen != first?.pathKey;
     final named = journey == null ? null : ref.watch(legLabelsProvider(journey));
     final labels = named?.value;
+    final ends = journey == null ? noEndWalks : ref.watch(endWalksProvider(journey)).value ?? noEndWalks;
     // 운휴·우회 안내의 노선 이름은 입력한 날 이름이다
     final dayBook = ref.watch(nameBookOnProvider(date == null ? null : DateSpan.parse(date).hi));
     String lineNames(List<String> lines) => lines.map((line) => nameIn(dayBook.lines, line)).join(' · ');
@@ -1027,19 +1030,24 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         ),
                         if (segments != null) ...[
                           Text(
-                            _countText(t, segments, alight),
+                            [_countText(t, segments, alight), ...endNotes(context, ends)].join(' · '),
                             key: const ValueKey('journey-counts'),
                             style: text.bodySmall?.copyWith(color: tokens.textMuted),
                           ),
-                          _HeaderStrip(segments: segments, calls: calls!, transfers: transfers, alight: alight),
+                          _HeaderStrip(segments: segments, calls: calls!, transfers: transfers, alight: alight, ends: ends),
                         ],
                       ],
                     ),
                   ),
                   // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, DESIGN §6.1)
+                  if (ends.entry case final entry?) ...[
+                    JourneyEndStationRow(key: const ValueKey('journey-entry'), name: endName(context, entry), entry: true),
+                    JourneyEndWalkBand(kind: entry.kind),
+                  ],
                   JourneyStationRow(
                     name: StopTitle(labels?.first.from ?? ''),
                     role: StationRole.board,
+                    walked: ends.entry != null,
                     forks: forks.atRow[0]?.length ?? 0,
                     onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
                   ),
@@ -1082,7 +1090,11 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
                       ),
                   ],
-                  JourneyStationRow(name: StopTitle(labels?.last.to ?? ''), role: StationRole.exit),
+                  JourneyStationRow(name: StopTitle(labels?.last.to ?? ''), role: StationRole.exit, walked: ends.exit != null),
+                  if (ends.exit case final exit?) ...[
+                    JourneyEndWalkBand(kind: exit.kind),
+                    JourneyEndStationRow(key: const ValueKey('journey-exit'), name: endName(context, exit), entry: false),
+                  ],
                   const SizedBox(height: 24),
                 ],
                 if (edit != null)
@@ -1240,7 +1252,7 @@ String _countText(Translations$journey$ko t, List<DisplaySegment> segments, List
 
 /// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점). 표시 구간이 하나여도 목록처럼 한 줄로 그린다.
 class _HeaderStrip extends StatelessWidget {
-  const _HeaderStrip({required this.segments, required this.calls, required this.transfers, required this.alight});
+  const _HeaderStrip({required this.segments, required this.calls, required this.transfers, required this.alight, required this.ends});
 
   final List<DisplaySegment> segments;
   final List<BoundaryCall> calls;
@@ -1248,10 +1260,13 @@ class _HeaderStrip extends StatelessWidget {
   /// 경계마다 환승의 갈래.
   final List<TransferKind?> transfers;
   final List<bool> alight;
+  final EndWalks ends;
 
   @override
   Widget build(BuildContext context) => RouteStrip(
         height: 8,
+        lead: ends.entry != null,
+        tail: ends.exit != null,
         pieces: [
           for (final (k, s) in segments.indexed) StripPiece(hueBands(s.hues, routeNeutral(context, k))),
         ],
