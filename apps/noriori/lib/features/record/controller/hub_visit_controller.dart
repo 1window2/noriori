@@ -22,14 +22,3 @@ final hubVisitProvider = Provider.autoDispose.family<HubVisitState?, String>((re
     day: ref.watch(todayProvider),
   );
 });
-
-/// 지도에서 누른 승강장 노드들이 든 환승역. 라우터가 통합 노드를 눌러 연 팝업·시트에 넘긴다.
-final hubOfNodesProvider = Provider<String? Function(Iterable<String> nodes)>((ref) {
-  final hubOf = ref.watch(stationHubsProvider).value ?? const <String, String>{};
-  return (nodes) {
-    for (final node in nodes) {
-      if (hubOf[node] case final hub?) return hub;
-    }
-    return null;
-  };
-});

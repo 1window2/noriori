@@ -70,9 +70,11 @@ final class BoundaryCall {
         _ => false,
       };
 
-  /// 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
+  /// 이 경계 하나만 보고 정한 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
   /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), V면 그 경유의 「여기서 환승」(처음 꺼짐,
   /// 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (DESIGN §6.1).
+  ///
+  /// 한 열차로 이어 달린 경계인지는 앞뒤 구간까지 보아야 안다. 화면과 요약의 처음 값은 경로 전체를 보는 [defaultAlightedFlags]다.
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;
     if (seam != null) return false;
@@ -248,19 +250,65 @@ bool turnsOnLine(Network net, {required String a, required String before, requir
 /// - 둘 다 서지 않으면 선로의 꼴로 본다. 한 계통이 거기서 끝나거나(분기점), 두 계통이 한쪽 이웃만 함께 쓰면(調布의 옛 자리) 선로가 갈라지는 자리다. 두 계통이 모두
 ///   양쪽으로 지나가면서 이웃을 하나도 함께 쓰지 않으면 엇갈려 지나고(역을 열기 전의 長者原), 둘 다 함께 쓰면 나란히 지난다.
 ///
+/// [before]에서 와서 [after]로 나가는 쪽을 주면, 거기서 되돌아야 하는 길은 이어지지 않은 것으로 본다. 서지 않는 자리에서는 되돌 수도 갈아탈 수도 없다
+/// (西調布→京王多摩川은 調布까지 가서 갈아탄다). 진행 방향을 바꾸는 직통(`reverse`)이 적힌 자리만 되돌아 나간다.
+/// - 두 계통의 연결 행이 있으면 분기가 놓인 쪽(`side`)과 다음 정차역이 맞는 행이 있어야 한다([_joinsAhead]).
+/// - 행이 없는 분기점은 두 계통이 함께 쓰는 이웃이 갈라지기 전의 선로다. 그 이웃에서 오거나 그리로 가야 곧장 이어진다.
+///
 /// [dated]의 뜻은 [judgeBoundaryEarly]와 같다.
-bool runsAcross(Network net, {required String a, required String b, required String node, required DateSpan? day, bool dated = true}) {
+bool runsAcross(
+  Network net, {
+  required String a,
+  required String b,
+  required String node,
+  required DateSpan? day,
+  bool dated = true,
+  String? before,
+  String? after,
+}) {
   final lineA = net.routes[a]!.lineId;
   final lineB = net.routes[b]!.lineId;
-  if (net.trackLinksAt(node).any((link) =>
-      ((link.line == lineA && link.otherLine == lineB) || (link.line == lineB && link.otherLine == lineA)) && _possible(day, link.period))) {
-    return true;
+  final links = [
+    for (final link in net.trackLinksAt(node))
+      if (((link.line == lineA && link.otherLine == lineB) || (link.line == lineB && link.otherLine == lineA)) && _possible(day, link.period)) link,
+  ];
+  final aimed = before != null && after != null;
+  if (links.isNotEmpty) {
+    if (!aimed || links.any((link) => link.reverse)) return true;
+    return before != after && _joinsAhead(net, links, a: a, before: before, node: node, b: b, after: after, day: day);
   }
   final stopDay = dated ? day : null;
   if (net.stopsOn(a, node, stopDay) || net.stopsOn(b, node, stopDay)) return false;
   final besideA = _besides(net, a, node, day);
   final besideB = _besides(net, b, node, day);
-  return besideA.length < 2 || besideB.length < 2 || besideA.intersection(besideB).length == 1;
+  final shared = besideA.intersection(besideB);
+  if (besideA.length >= 2 && besideB.length >= 2 && shared.length != 1) return false;
+  if (!aimed) return true;
+  if (before == after) return false;
+  // 한 계통이 거기서 끝나고 함께 쓰는 이웃도 없으면 어느 쪽으로 이어지는지 말할 자료가 없다
+  return shared.isEmpty || shared.contains(before) || shared.contains(after);
+}
+
+/// 계통 [a]로 [before]에서 [node]에 온 열차가, 선로 연결 [links] 가운데 하나를 따라 되돌지 않고 계통 [b]의 [after] 쪽으로 나가는가.
+///
+/// 두 계통 자신의 행만 쪽을 말한다. 같은 노선의 다른 계통에 적힌 행뿐이면 쪽을 알 수 없어 막지 않는다.
+bool _joinsAhead(Network net, List<NetTrackLink> links,
+    {required String a, required String before, required String node, required String b, required String after, required DateSpan? day}) {
+  final (:up, :down) = _waysAt(net, a: a, before: before, x: node, b: b, y: node, after: after, day: day);
+  final leaving = up == null ? null : (up ? 'down' : 'up');
+  final entering = down == null ? null : (down ? 'up' : 'down');
+  late final ahead = _beyond(net, b, node, after, day);
+  late final behind = _beyond(net, a, node, before, day);
+  var known = false;
+  for (final (route, side, reach) in [(a, leaving, () => ahead), (b, entering, () => behind)]) {
+    for (final link in links) {
+      if (link.route != route) continue;
+      known = true;
+      if (link.side != null && side != null && link.side != side) continue;
+      if (link.nextStop == null || reach().contains(link.nextStop)) return true;
+    }
+  }
+  return !known;
 }
 
 /// 계통 [route]의 열차가 그날 [node]에서 갈 수 있는 이웃 노드.
@@ -326,10 +374,7 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     final found = <NetPeriod>[];
     for (final edition in service.editions) {
       if (!_possible(day, edition.period)) continue;
-      final parts = edition.parts;
-      for (var k = 0; k + 1 < parts.length; k++) {
-        final p = parts[k];
-        final q = parts[k + 1];
+      for (final (p, q) in serviceJoints(service, edition)) {
         final (partA, partB) = p.routeId == a.routeId && p.to == a.to && q.routeId == b.routeId && q.from == b.from
             ? (p, q)
             : p.routeId == b.routeId && p.to == b.from && q.routeId == a.routeId && q.from == a.to
@@ -346,6 +391,16 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     best = Sure.maybe;
   }
   return best;
+}
+
+/// 판 [edition]에서 열차가 이어 달리는 이웃한 두 부분. 고리 계통은 마지막 부분도 첫 부분으로 이어진다(山手線의 品川, 大阪環状線의 天王寺, 名城線의 大曽根).
+/// 고리가 되기 전의 판처럼 두 끝이 다른 역이면 잇지 않는다. 경계 판정과 길찾기의 그날 망이 모두 이것으로 이음을 센다.
+Iterable<(NetServicePart, NetServicePart)> serviceJoints(NetService service, NetServiceEdition edition) sync* {
+  final parts = edition.parts;
+  for (var k = 0; k + 1 < parts.length; k++) {
+    yield (parts[k], parts[k + 1]);
+  }
+  if (service.closed && parts.length > 1 && parts.last.to == parts.first.from) yield (parts.last, parts.first);
 }
 
 /// 운행 계통의 부분 [part]가 그날 지나는 노드. 그 계통의 열차는 부분의 끝에서 이 안의 이웃 노드 쪽으로만 다닌다: 横浜線 열차는 東神奈川에서

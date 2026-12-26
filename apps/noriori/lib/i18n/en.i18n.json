@@ -189,8 +189,8 @@
     "noMatch": "No matching rides",
     "resetFilter": "Reset filter",
     "lineRides": "Rides on this line · $n",
-    "stationRides": "Rides through this station · $n",
     "showRides": "View rides",
+    "visitEdit": "Edit visit date: $name",
     "visitDelete": "Delete: $name",
     "journeyVia": {
       "one": "via $n line",
@@ -785,7 +785,7 @@
     "open": "Line details",
     "record": "Log a ride on this line",
     "clear": "Clear all rides on this line",
-    "hint": "Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not",
+    "hint": "Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not · Tap a station name: station details",
     "sectionRidden": "$from to $to, ridden. Tap to clear",
     "sectionOpen": "$from to $to, not ridden. Tap to mark as ridden",
     "stopNode": "Mark visit at $name",
@@ -1036,6 +1036,10 @@
     "viaStation": "via $name",
     "viaHint": "Not here? Add a via station",
     "viaFull": "Change via stations",
+    "stops": {
+      "one": "$n stop",
+      "other": "$n stops"
+    },
     "linesCount": {
       "one": "$n line",
       "other": "$n lines"
@@ -1043,6 +1047,9 @@
     "candidate": "Route $n",
     "stopBoard": "Board",
     "stopExit": "Exit",
+    "walkStart": "$kind at start",
+    "walkEnd": "$kind at end",
+    "notRecorded": "Not recorded",
     "editTitle": "Edit connected rides",
     "editSave": "Save",
     "storedRoute": "Saved route",
@@ -1136,8 +1143,7 @@
     "pickerLabel": "Lines through this spot",
     "partlyClosed": "Closed here",
     "closed": "Closed line",
-    "lineInfo": "$line line details",
-    "stationPickerLabel": "$station · Lines at this station"
+    "lineInfo": "$line line details"
   },
   "countryNames": [
     "Russia",
@@ -1267,5 +1273,53 @@
     "section": "Rides",
     "ridden": "Ridden",
     "plus": "+$n planned"
+  },
+  "station": {
+    "open": "Station details",
+    "expand": "Expand station details",
+    "collapse": "Collapse station details",
+    "close": "Close",
+    "missing": "Station not found",
+    "number": "$line, station number $number",
+    "numberOnly": "Station number $number",
+    "formerNumber": "$line, former station number $number",
+    "until": "~$year",
+    "visited": "Visited",
+    "rides": {
+      "one": "$n ride",
+      "other": "$n rides"
+    },
+    "closed": "Closed",
+    "before": "Not open yet",
+    "otherLines": "Other lines at this station",
+    "unnumbered": "Unnumbered services: $n",
+    "more": "$name +$n",
+    "nextTo": "Next to $names",
+    "visits": "Visits",
+    "editDate": "Edit visit date",
+    "history": "History",
+    "allEvents": "Show all $n",
+    "opened": "Opened",
+    "closing": "Closed",
+    "lineOpened": "$lines service began",
+    "lineClosed": "$lines service ended",
+    "lastDay": "Last day of service $date",
+    "downgraded": "Passenger service ended. Now a signal station or junction",
+    "moved": "Relocated",
+    "suspended": "Service suspended",
+    "resumed": "Service resumed",
+    "onLines": "$lines: $what",
+    "renamed": "Name $from → $to",
+    "renumbered": "Station number $from → $to",
+    "beforeMove": "Station before relocation",
+    "afterMove": "Station after relocation",
+    "info": "Station info",
+    "pref": "Prefecture",
+    "operators": "Operators",
+    "lineTypes": "Line types",
+    "lineNames": "Names by line",
+    "aliases": "Other names",
+    "formerNames": "Former names",
+    "listed": "$line: $name"
   }
 }

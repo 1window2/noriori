@@ -159,10 +159,18 @@ final class RouteMarks {
 
   /// 노선 [lineId]의 안내 구간 행([RouteMark.badge]) 가운데 [day]에 맞고 역 [nodes] 하나라도 그 구간에 드는 것. 행의 차례 그대로다.
   /// 그날인지 확실하지 않은 행은 기호가 없다.
-  List<RouteMark> badgesAt(String lineId, Iterable<String> nodes, {required String day}) {
+  List<RouteMark> badgesAt(String lineId, Iterable<String> nodes, {required String day}) =>
+      _sectionsAt([for (final row in _lines[lineId] ?? const <RouteMark>[]) if (row.badge) row], nodes, day);
+
+  /// 역 [nodes] 하나라도 드는 구간 행 전부(안내 구간인지 가리지 않음). [owner]는 노선이나 운행 계통이다. 역 번호의 기호 그림을 찾을 때 쓴다:
+  /// 山陽本線은 岡山에서 S와 W가 만난다.
+  List<RouteMark> sectionsAt(String owner, Iterable<String> nodes, {required String day}) =>
+      _sectionsAt(_lines[owner] ?? _services[owner] ?? const [], nodes, day);
+
+  List<RouteMark> _sectionsAt(List<RouteMark> rows, Iterable<String> nodes, String day) {
     final sections = <(String, String, String), List<RouteMark>>{};
-    for (final row in _lines[lineId] ?? const <RouteMark>[]) {
-      if (row.badge && row.isSection) (sections[(row.routeId!, row.fromNode!, row.toNode!)] ??= []).add(row);
+    for (final row in rows) {
+      if (row.isSection) (sections[(row.routeId!, row.fromNode!, row.toNode!)] ??= []).add(row);
     }
     return [
       for (final MapEntry(key: (route, from, to), value: rows) in sections.entries)

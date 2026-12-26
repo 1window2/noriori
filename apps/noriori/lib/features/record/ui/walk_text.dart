@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/transfer_word.dart';
 import '../../../app/widgets/text_rules.dart';
+import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 
 /// 걸어서 갈아타는 표시: 점선과 작은 화살촉. 같은 모양의 글자(U+21E2)는 앱 글꼴에 없어 기기마다 다르게 나오거나 깨지므로 직접 그린다.
@@ -58,6 +59,26 @@ TextSpan stopTitleSpan(StopTitle title, {required TextStyle style, Color? color,
     if (title.next case final next?) TextSpan(text: '${tall ? '\n' : ' '}$next'),
   ]);
 }
+
+/// 고른 역의 이름. 타거나 내린 역과 이름이 같으면 회사 이름을 붙인다(「삿포로(JR 홋카이도)」).
+String endName(BuildContext context, EndWalkView end) => '${end.name}${parenthesized(context, end.operator ?? '')}';
+
+/// 출발([entry])이나 도착에서 걷는 자리의 이름(「삿포로 ⇢ 삿포로(JR 홋카이도)」).
+StopTitle endTitle(BuildContext context, EndWalkView end, {required bool entry}) =>
+    StopTitle.end(end.kind, entry ? endName(context, end) : end.rail, entry ? end.rail : endName(context, end));
+
+/// 후보 목록의 사슬에 적는 갈아타는 자리의 이름. 걸어 간 역의 이름이 같게 보이면 가르는 말을 붙여 둘 다 적는다(「신삿포로 ⇢ 신삿포로(JR 홋카이도)」).
+/// 사슬은 뒤에 「›」가 이어져, 이름을 한 번만 적으면 걷는 표시가 가리키는 곳이 비어 보인다.
+StopTitle chainTitle(BuildContext context, ChainStop stop) => switch (stop.twin) {
+      final twin? when stop.mark == StopMark.walk => StopTitle.change(stop.transfer, stop.name, '${twin.name}${parenthesized(context, twin.apart)}'),
+      _ => stop.title,
+    };
+
+/// 부제에 적는 끝에서 걷기(「도착 간접환승」).
+List<String> endNotes(BuildContext context, EndWalks ends) => [
+      if (ends.entry case final entry?) context.t.journey.walkStart(kind: transferWord(context, entry.kind)),
+      if (ends.exit case final exit?) context.t.journey.walkEnd(kind: transferWord(context, exit.kind)),
+    ];
 
 double _sizeOf(TextStyle style) => style.fontSize ?? kDefaultFontSize;
 

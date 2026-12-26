@@ -128,6 +128,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$date$en date = _Translations$date$en._(_root);
 	@override late final _Translations$pack$en pack = _Translations$pack$en._(_root);
 	@override late final _Translations$planned$en planned = _Translations$planned$en._(_root);
+	@override late final _Translations$station$en station = _Translations$station$en._(_root);
 }
 
 // Path: app
@@ -327,8 +328,8 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String get noMatch => 'No matching rides';
 	@override String get resetFilter => 'Reset filter';
 	@override String lineRides({required Object n}) => 'Rides on this line · ${n}';
-	@override String stationRides({required Object n}) => 'Rides through this station · ${n}';
 	@override String get showRides => 'View rides';
+	@override String visitEdit({required Object name}) => 'Edit visit date: ${name}';
 	@override String visitDelete({required Object name}) => 'Delete: ${name}';
 	@override String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'via ${n} line',
@@ -898,7 +899,7 @@ class _Translations$lineDetail$en implements Translations$lineDetail$ko {
 	@override String get open => 'Line details';
 	@override String get record => 'Log a ride on this line';
 	@override String get clear => 'Clear all rides on this line';
-	@override String get hint => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not';
+	@override String get hint => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not · Tap a station name: station details';
 	@override String sectionRidden({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear';
 	@override String sectionOpen({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden';
 	@override String stopNode({required Object name}) => 'Mark visit at ${name}';
@@ -1219,6 +1220,10 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String viaStation({required Object name}) => 'via ${name}';
 	@override String get viaHint => 'Not here? Add a via station';
 	@override String get viaFull => 'Change via stations';
+	@override String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} stop',
+		other: '${n} stops',
+	);
 	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} line',
 		other: '${n} lines',
@@ -1226,6 +1231,9 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String candidate({required Object n}) => 'Route ${n}';
 	@override String get stopBoard => 'Board';
 	@override String get stopExit => 'Exit';
+	@override String walkStart({required Object kind}) => '${kind} at start';
+	@override String walkEnd({required Object kind}) => '${kind} at end';
+	@override String get notRecorded => 'Not recorded';
 	@override String get editTitle => 'Edit connected rides';
 	@override String get editSave => 'Save';
 	@override String get storedRoute => 'Saved route';
@@ -1341,7 +1349,6 @@ class _Translations$mapSheet$en implements Translations$mapSheet$ko {
 	@override String get partlyClosed => 'Closed here';
 	@override String get closed => 'Closed line';
 	@override String lineInfo({required Object line}) => '${line} line details';
-	@override String stationPickerLabel({required Object station}) => '${station} · Lines at this station';
 }
 
 // Path: date
@@ -1435,6 +1442,61 @@ class _Translations$planned$en implements Translations$planned$ko {
 	@override String get section => 'Rides';
 	@override String get ridden => 'Ridden';
 	@override String plus({required Object n}) => '+${n} planned';
+}
+
+// Path: station
+class _Translations$station$en implements Translations$station$ko {
+	_Translations$station$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Station details';
+	@override String get expand => 'Expand station details';
+	@override String get collapse => 'Collapse station details';
+	@override String get close => 'Close';
+	@override String get missing => 'Station not found';
+	@override String number({required Object line, required Object number}) => '${line}, station number ${number}';
+	@override String numberOnly({required Object number}) => 'Station number ${number}';
+	@override String formerNumber({required Object line, required Object number}) => '${line}, former station number ${number}';
+	@override String until({required Object year}) => '~${year}';
+	@override String get visited => 'Visited';
+	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride',
+		other: '${n} rides',
+	);
+	@override String get closed => 'Closed';
+	@override String get before => 'Not open yet';
+	@override String get otherLines => 'Other lines at this station';
+	@override String unnumbered({required Object n}) => 'Unnumbered services: ${n}';
+	@override String more({required Object name, required Object n}) => '${name} +${n}';
+	@override String nextTo({required Object names}) => 'Next to ${names}';
+	@override String get visits => 'Visits';
+	@override String get editDate => 'Edit visit date';
+	@override String get history => 'History';
+	@override String allEvents({required Object n}) => 'Show all ${n}';
+	@override String get opened => 'Opened';
+	@override String get closing => 'Closed';
+	@override String lineOpened({required Object lines}) => '${lines} service began';
+	@override String lineClosed({required Object lines}) => '${lines} service ended';
+	@override String lastDay({required Object date}) => 'Last day of service ${date}';
+	@override String get downgraded => 'Passenger service ended. Now a signal station or junction';
+	@override String get moved => 'Relocated';
+	@override String get suspended => 'Service suspended';
+	@override String get resumed => 'Service resumed';
+	@override String onLines({required Object lines, required Object what}) => '${lines}: ${what}';
+	@override String renamed({required Object from, required Object to}) => 'Name ${from} → ${to}';
+	@override String renumbered({required Object from, required Object to}) => 'Station number ${from} → ${to}';
+	@override String get beforeMove => 'Station before relocation';
+	@override String get afterMove => 'Station after relocation';
+	@override String get info => 'Station info';
+	@override String get pref => 'Prefecture';
+	@override String get operators => 'Operators';
+	@override String get lineTypes => 'Line types';
+	@override String get lineNames => 'Names by line';
+	@override String get aliases => 'Other names';
+	@override String get formerNames => 'Former names';
+	@override String listed({required Object line, required Object name}) => '${line}: ${name}';
 }
 
 // Path: map.chip
@@ -1939,8 +2001,8 @@ extension on TranslationsEn {
 			'record.noMatch' => 'No matching rides',
 			'record.resetFilter' => 'Reset filter',
 			'record.lineRides' => ({required Object n}) => 'Rides on this line · ${n}',
-			'record.stationRides' => ({required Object n}) => 'Rides through this station · ${n}',
 			'record.showRides' => 'View rides',
+			'record.visitEdit' => ({required Object name}) => 'Edit visit date: ${name}',
 			'record.visitDelete' => ({required Object name}) => 'Delete: ${name}',
 			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'via ${n} line', other: 'via ${n} lines', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} legs',
@@ -2408,7 +2470,7 @@ extension on TranslationsEn {
 			'lineDetail.open' => 'Line details',
 			'lineDetail.record' => 'Log a ride on this line',
 			'lineDetail.clear' => 'Clear all rides on this line',
-			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not',
+			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not · Tap a station name: station details',
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden',
 			'lineDetail.stopNode' => ({required Object name}) => 'Mark visit at ${name}',
@@ -2585,10 +2647,14 @@ extension on TranslationsEn {
 			'journey.viaStation' => ({required Object name}) => 'via ${name}',
 			'journey.viaHint' => 'Not here? Add a via station',
 			'journey.viaFull' => 'Change via stations',
+			'journey.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} stop', other: '${n} stops', ), 
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line', other: '${n} lines', ), 
 			'journey.candidate' => ({required Object n}) => 'Route ${n}',
 			'journey.stopBoard' => 'Board',
 			'journey.stopExit' => 'Exit',
+			'journey.walkStart' => ({required Object kind}) => '${kind} at start',
+			'journey.walkEnd' => ({required Object kind}) => '${kind} at end',
+			'journey.notRecorded' => 'Not recorded',
 			'journey.editTitle' => 'Edit connected rides',
 			'journey.editSave' => 'Save',
 			'journey.storedRoute' => 'Saved route',
@@ -2664,7 +2730,6 @@ extension on TranslationsEn {
 			'mapSheet.partlyClosed' => 'Closed here',
 			'mapSheet.closed' => 'Closed line',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} line details',
-			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · Lines at this station',
 			'countryNames.0' => 'Russia',
 			'countryNames.1' => 'South Korea',
 			'countryNames.2' => 'North Korea',
@@ -2779,6 +2844,51 @@ extension on TranslationsEn {
 			'planned.section' => 'Rides',
 			'planned.ridden' => 'Ridden',
 			'planned.plus' => ({required Object n}) => '+${n} planned',
+			'station.open' => 'Station details',
+			'station.expand' => 'Expand station details',
+			'station.collapse' => 'Collapse station details',
+			'station.close' => 'Close',
+			'station.missing' => 'Station not found',
+			'station.number' => ({required Object line, required Object number}) => '${line}, station number ${number}',
+			'station.numberOnly' => ({required Object number}) => 'Station number ${number}',
+			'station.formerNumber' => ({required Object line, required Object number}) => '${line}, former station number ${number}',
+			'station.until' => ({required Object year}) => '~${year}',
+			'station.visited' => 'Visited',
+			'station.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
+			'station.closed' => 'Closed',
+			'station.before' => 'Not open yet',
+			'station.otherLines' => 'Other lines at this station',
+			'station.unnumbered' => ({required Object n}) => 'Unnumbered services: ${n}',
+			'station.more' => ({required Object name, required Object n}) => '${name} +${n}',
+			'station.nextTo' => ({required Object names}) => 'Next to ${names}',
+			'station.visits' => 'Visits',
+			'station.editDate' => 'Edit visit date',
+			'station.history' => 'History',
+			'station.allEvents' => ({required Object n}) => 'Show all ${n}',
+			'station.opened' => 'Opened',
+			'station.closing' => 'Closed',
+			'station.lineOpened' => ({required Object lines}) => '${lines} service began',
+			'station.lineClosed' => ({required Object lines}) => '${lines} service ended',
+			_ => null,
+		} ?? switch (path) {
+			'station.lastDay' => ({required Object date}) => 'Last day of service ${date}',
+			'station.downgraded' => 'Passenger service ended. Now a signal station or junction',
+			'station.moved' => 'Relocated',
+			'station.suspended' => 'Service suspended',
+			'station.resumed' => 'Service resumed',
+			'station.onLines' => ({required Object lines, required Object what}) => '${lines}: ${what}',
+			'station.renamed' => ({required Object from, required Object to}) => 'Name ${from} → ${to}',
+			'station.renumbered' => ({required Object from, required Object to}) => 'Station number ${from} → ${to}',
+			'station.beforeMove' => 'Station before relocation',
+			'station.afterMove' => 'Station after relocation',
+			'station.info' => 'Station info',
+			'station.pref' => 'Prefecture',
+			'station.operators' => 'Operators',
+			'station.lineTypes' => 'Line types',
+			'station.lineNames' => 'Names by line',
+			'station.aliases' => 'Other names',
+			'station.formerNames' => 'Former names',
+			'station.listed' => ({required Object line, required Object name}) => '${line}: ${name}',
 			_ => null,
 		};
 	}

@@ -40,7 +40,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(dir),
       assets: _FileAssets(),
-      appBuild: 13,
+      appBuild: 15,
       connect: openDirect,
       interpreter: (db) async {
         loaded = Network(await NetworkReader(db).read());

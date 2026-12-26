@@ -1,0 +1,328 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/router.dart' show stationTargetOf;
+import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/map/map_filters.dart' show noneFilter;
+import 'package:noriori/features/map/map_layer_ids.dart';
+import 'package:noriori/features/map/ui/map_home_panels.dart' show MapFilterChips;
+import 'package:noriori/features/map/ui/map_home_screen.dart';
+import 'package:noriori/features/record/controller/station_detail_controller.dart';
+import 'package:noriori/features/record/ui/continue_sheet.dart';
+import 'package:noriori/features/record/ui/map_panel_look.dart';
+import 'package:noriori/features/record/ui/map_sheets.dart' show LinePicker, LineSheet;
+import 'package:noriori/features/record/ui/station_panel.dart';
+import 'package:noriori/i18n/strings.g.dart';
+
+import 'real_pack_rig.dart';
+import 'shown_text.dart';
+import 'station_rig.dart';
+import 'whole_words.dart';
+
+// 지도 위의 역 상세 패널 (DESIGN §8.4). 실제 판과 실제 경로로 돌고 지도 엔진만 가짜다.
+
+const _shinjuku = 'n_shinjuku';
+const _hamada = 'n_hamada';
+
+extension on StationApp {
+  MapHomeScreen get home => tester.widget<MapHomeScreen>(find.byType(MapHomeScreen));
+
+  Future<void> tapStation(String node) async {
+    home.onFeature!(MapFeature.platform([node], at: const Offset(100, 100)));
+    await settle(30);
+  }
+
+  /// 패널 위 끝의 화면 y. 떠 있지 않으면 null이다.
+  double? get top => find.byType(StationPanel).evaluate().isEmpty ? null : tester.getTopLeft(_surface).dy;
+
+  Finder get _surface => find.descendant(of: find.byType(StationPanel), matching: find.byType(CustomScrollView));
+
+  Future<void> expand() async {
+    await tester.tap(find.bySemanticsLabel('역 상세 펼치기'));
+    await settle(30);
+  }
+
+  double radius() {
+    final box = tester.widgetList<DecoratedBox>(find.descendant(of: find.byType(StationPanel), matching: find.byType(DecoratedBox))).firstWhere((b) => (b.decoration as BoxDecoration).boxShadow != null);
+    return ((box.decoration as BoxDecoration).borderRadius! as BorderRadius).topLeft.x;
+  }
+}
+
+final _close = find.descendant(of: find.byType(StationPanel), matching: find.byTooltip('닫기'));
+
+void main() {
+  late RealPack rig;
+  setUpAll(() async {
+    await loadAppFont();
+    if (noPack == null) rig = await RealPack.open();
+  });
+  tearDownAll(() async {
+    if (noPack == null) await rig.close();
+  });
+
+  testWidgets('역을 누르면 접힌 패널이 뜨고 이어서 타기는 누름·화면 읽기에서 빠진다. 닫으면 돌아온다', skip: noPack != null, (tester) async {
+    final handle = tester.ensureSemantics();
+    final app = await pumpStationApp(tester, rig);
+    expect(app.top, isNull);
+    final rest = app.home.sheetHeight;
+    await app.tapStation(_shinjuku);
+    expect(findShown('신주쿠'), findsWidgets);
+    expect(find.byType(LinePicker), findsNothing);
+    expect(find.byType(LineSheet), findsNothing);
+    // 지도의 60%까지만 차지하고, 지도는 그 높이만큼 비켜 앉는다
+    final map = tester.getRect(find.byType(MapHomeScreen));
+    expect(map.bottom - app.top!, lessThanOrEqualTo(map.height * StationPanel.peekShare + 0.5));
+    expect(app.home.sheetHeight, closeTo(map.bottom - app.top!, 0.5));
+    expect(app.radius(), mapPanelRadius);
+    // 막이 없다: 위의 지도를 그대로 누를 수 있다
+    expect(find.byKey(const ValueKey('fake-map')).hitTestable(at: const Alignment(0, -0.4)), findsOneWidget);
+    expect(find.byType(ContinueSheet).hitTestable(), findsNothing);
+    final ignored = tester.widget<IgnorePointer>(find.ancestor(of: find.byType(ContinueSheet, skipOffstage: false), matching: find.byType(IgnorePointer, skipOffstage: false)).first);
+    expect(ignored.ignoring, isTrue);
+    await tester.tap(_close);
+    await app.settle(30);
+    expect(app.top, isNull);
+    expect(app.home.sheetHeight, rest);
+    expect(app.path, '/map');
+    await app.close();
+    handle.dispose();
+  });
+
+  testWidgets('패널이 뜬 채 다른 역을 누르면 접힌 자리에서 내용만 바뀐다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    await app.tapStation(_shinjuku);
+    await app.expand();
+    await app.tapStation(_hamada);
+    expect(findShown('하마다'), findsWidgets);
+    expect(findShown('신주쿠'), findsNothing);
+    expect(find.byType(StationPanel), findsOneWidget);
+    final map = tester.getRect(find.byType(MapHomeScreen));
+    expect(app.home.sheetHeight, closeTo(map.bottom - app.top!, 0.5), reason: '새 역도 접힌 높이에서 시작한다');
+    await app.close();
+  });
+
+  testWidgets('지도의 빈 곳을 누르면 닫히고, 선로를 누르면 닫히면서 노선 고르기가 뜬다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    await app.tapStation(_hamada);
+    app.home.onEmpty!();
+    await app.settle(30);
+    expect(app.top, isNull);
+
+    await app.tapStation(_hamada);
+    // 야마노테선과 사이쿄선 등이 함께 지나는 선로
+    final edges = [
+      for (final edge in rig.network.data.edges)
+        if (rig.network.attrsOfEdge(edge.id).map((a) => a.lineId).toSet().length > 1) edge.n,
+    ].take(1).toList();
+    app.home.onFeature!(MapFeature.edges(edges, at: const Offset(200, 300)));
+    await app.settle(30);
+    expect(app.top, isNull);
+    expect(find.byType(LinePicker), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('안드로이드 뒤로: 펼침 → 접힘 → 닫힘 → 앱이 닫힌다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 24);
+    await app.tapStation(_shinjuku);
+    final peek = app.top!;
+    await app.expand();
+    expect(app.top!, lessThan(peek - StationPanel.minReach));
+    expect(app.home.sheetHeight, closeTo(tester.getRect(find.byType(MapHomeScreen)).bottom - peek, 0.5), reason: '펼쳐도 지도는 접힌 높이 그대로다');
+    // 굴린 내용은 접기 전에 맨 위로 돌아온다
+    await tester.drag(find.descendant(of: find.byType(StationPanel), matching: find.byType(CustomScrollView)), const Offset(0, -300));
+    await app.settle();
+    expect(await app.back(), isTrue);
+    await app.settle();
+    expect(app.top!, closeTo(peek, 1));
+    final scroll = tester.state<ScrollableState>(find.descendant(of: find.byType(StationPanel), matching: find.byType(Scrollable)).first);
+    expect(scroll.position.pixels, 0);
+    expect(await app.back(), isTrue);
+    expect(app.top, isNull);
+    expect(await app.back(), isFalse);
+    await app.close();
+  });
+
+  testWidgets('화면 끝까지 펼치면 모서리가 펴지고, 큰 이름이 나가면 작은 이름과 접기 단추가 선다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 24);
+    await app.tapStation(_shinjuku);
+    await app.expand();
+    expect(app.radius(), 0);
+    expect(app.top, 24);
+    expect(find.byTooltip('역 상세 접기'), findsNothing, reason: '큰 이름이 보이는 동안에는 막대가 없다');
+    await tester.drag(find.descendant(of: find.byType(StationPanel), matching: find.byType(CustomScrollView)), const Offset(0, -260));
+    await app.settle();
+    final small = tester.widgetList<Text>(findShown('신주쿠')).where((t) => t.style?.fontSize == 16);
+    expect(small, hasLength(1));
+    expect(_close.hitTestable(), findsOneWidget, reason: '닫기 단추는 자리를 지킨다');
+    await app.close();
+  });
+
+  testWidgets('끌어 올리고 내리면 멈추는 자리에 붙고, 끝까지 내리면 닫힌다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 24);
+    await app.tapStation(_shinjuku);
+    final peek = app.top!;
+    await tester.fling(findShown('신주쿠'), const Offset(0, -300), 1500);
+    await app.settle(30);
+    expect(app.top, 24);
+    await tester.fling(findShown('신주쿠'), const Offset(0, 250), 1500);
+    await app.settle(30);
+    expect(app.top!, closeTo(peek, 1));
+    await tester.fling(findShown('신주쿠'), const Offset(0, 300), 2000);
+    await app.settle(30);
+    expect(app.top, isNull);
+    expect(app.container.read(stationPanelProvider), isNull);
+    await app.close();
+  });
+
+  testWidgets('내용이 접힌 높이에 거의 다 들면 멈추는 자리는 하나이고 펼치기가 없다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 1400));
+    await app.tapStation('n_tochomae');
+    final all = tester.getRect(find.byType(MapHomeScreen)).bottom - app.top!;
+    final reach = find.bySemanticsLabel('역 상세 펼치기').evaluate().isNotEmpty;
+    // 높은 화면에서도 접힌 패널은 노선 줄까지만이다. 아래 절이 48dp 넘게 남아 있으면 펼칠 수 있다
+    expect(reach, isTrue);
+    await app.expand();
+    final full = tester.getRect(find.byType(MapHomeScreen)).bottom - app.top!;
+    expect(full - all, greaterThanOrEqualTo(StationPanel.minReach));
+    expect(app.radius(), mapPanelRadius, reason: '화면을 채우지 않으면 모서리는 그대로다');
+    await app.close();
+  });
+
+  testWidgets('펼친 높이가 위의 검색창·칩에 걸리면 끝까지 펼치고, 칩 아래에 들면 거기서 멈춘다', skip: noPack != null, (tester) async {
+    // 다 펼친 패널의 높이를 먼저 재고, 위 끝이 칩의 아래 끝보다 20dp 위에 오는 화면과 20dp 아래에 오는 화면을 만든다
+    const tall = 1600.0;
+    Future<StationApp> openAt(double height) async {
+      final app = await pumpStationApp(tester, rig, size: Size(402, height), statusBar: 62);
+      await app.tapStation('n_mashike');
+      await app.expand();
+      return app;
+    }
+
+    var app = await openAt(tall);
+    final chips = tester.getRect(find.byType(MapFilterChips)).bottom;
+    expect(chips, greaterThan(62 + 90));
+    final spare = app.top! - chips;
+    expect(spare, greaterThan(20), reason: '높은 화면에서는 칩에 닿지 않는다');
+    await app.close();
+
+    app = await openAt(tall - spare - 20);
+    expect(app.top!, closeTo(62, 0.01), reason: '칩을 자르지 않고 다 덮는다');
+    expect(app.radius(), closeTo(0, 0.01));
+    await app.close();
+
+    app = await openAt(tall - spare + 20);
+    expect(app.top!, closeTo(chips + 20, 1));
+    expect(app.radius(), mapPanelRadius);
+    await app.close();
+  });
+
+  testWidgets('노선 줄·정보·계통 줄로 간 뒤 돌아와도 패널이 그대로다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 24);
+    await app.tapStation(_hamada);
+    final top = app.top!;
+    await tester.tap(find.byKey(const ValueKey('station-line-l_sanin_main_line')));
+    await app.settle(30);
+    expect(app.path, isNot('/map'));
+    await app.back();
+    expect(app.path, '/map');
+    expect(app.top!, closeTo(top, 1));
+    await tester.tap(find.byTooltip('산인 본선 노선 상세'));
+    await app.settle(30);
+    expect(app.path, '/line/l_sanin_main_line');
+    await app.back();
+    expect(app.path, '/map');
+    expect(app.top!, closeTo(top, 1));
+    await app.close();
+  });
+
+  testWidgets('고른 역에 고리를 두르고 닫으면 지운다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    await app.tapStation(_hamada);
+    final group = rig.network.data.groupNumbers[rig.network.groupOf(_hamada)];
+    expect('${app.map.filters[selectedStationLayer]}', contains('$group'));
+    app.home.onEmpty!();
+    await app.settle(30);
+    expect(app.map.filters[selectedStationLayer], noneFilter);
+    // 환승역은 통합 노드에 두른다
+    app.home.onFeature!(const MapFeature.platform([_shinjuku], hub: true, name: '신주쿠', at: Offset(100, 100)));
+    await app.settle(30);
+    expect('${app.map.filters[selectedHubLayer]}', contains(rig.network.data.hubs[_shinjuku]!));
+    await app.close();
+  });
+
+  testWidgets('이 판에 없는 역이면 빈 패널로 남지 않는다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    app.container.read(stationPanelProvider.notifier).open(StationTarget('n_none'));
+    await app.settle(30);
+    expect(app.top, isNull);
+    expect(app.container.read(stationPanelProvider), isNull);
+    await app.close();
+  });
+
+  test('누른 자리의 역: 통합 노드는 환승역 전체, 승강장은 그 승강장, 선로는 없다', skip: noPack, () {
+    final network = rig.network;
+    final hub = network.data.hubs[_shinjuku]!;
+    expect(stationTargetOf(network, const MapFeature.platform([_shinjuku], hub: true)), StationTarget(hub));
+    expect(stationTargetOf(network, const MapFeature.platform([_shinjuku])), StationTarget(_shinjuku));
+    expect(stationTargetOf(network, const MapFeature.edges([1])), isNull);
+  });
+
+  // 가장 좁은 화면과 가장 큰 글자. 긴 이름·번호 많은 역·견본 번호가 든 기호·옛 번호·앞뒤 역이 여럿인 역
+  const narrow = [
+    _shinjuku,
+    'n_osaka',
+    'n_okayama',
+    'n_meitetsu_nagoya',
+    'n_tochomae',
+    'n_naoetsu',
+    'n_choshiguchi',
+    'n_minamiaso_mizu_no_umareru_sato_hakusui_kogen',
+    'n_kyoto',
+    'n_kamakura',
+  ];
+  for (final locale in AppLocale.values) {
+    for (final (width, scale) in const [(320.0, maxTextScale), (390.0, 1.0)]) {
+      testWidgets('${locale.languageCode} $width × $scale: 패널과 화면이 넘치지 않고 낱말·번호가 끊기지 않는다', skip: noPack != null, (tester) async {
+        final app = await pumpStationApp(tester, rig, size: Size(width, 640), locale: locale, scale: scale, statusBar: 24);
+        final broken = <String>{};
+        void look(String where) {
+          expect(tester.takeException(), isNull, reason: where);
+          for (final p in paragraphs(tester)) {
+            if (p.debugNeedsLayout || !p.hasSize) continue;
+            if (brokenWord(p) ?? brokenNumber(p) case final word?) broken.add('$where: $word');
+          }
+        }
+
+        for (final node in narrow) {
+          await app.tapStation(node);
+          look('$node 접힘');
+          app.router.go('/map');
+          app.container.read(stationPanelProvider.notifier).close();
+          await app.settle(10);
+        }
+        tester.view.physicalSize = Size(width, 4000);
+        for (final node in narrow) {
+          app.router.go('/map');
+          await app.settle(4);
+          final done = app.router.push<void>('/station/$node');
+          await app.settle();
+          look('$node 화면');
+          expect(find.byType(CustomScrollView), findsWidgets);
+          app.router.pop();
+          await app.settle(6);
+          await done;
+        }
+        expect(broken, isEmpty);
+        await app.close();
+      });
+    }
+  }
+
+  testWidgets('어두운 화면에서도 같은 판·같은 자리다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, brightness: Brightness.dark);
+    await app.tapStation(_shinjuku);
+    expect(tester.takeException(), isNull);
+    final box = tester.widgetList<DecoratedBox>(find.descendant(of: find.byType(StationPanel), matching: find.byType(DecoratedBox))).firstWhere((b) => (b.decoration as BoxDecoration).boxShadow != null);
+    expect((box.decoration as BoxDecoration).color, tester.element(find.byType(StationPanel)).tokens.paper);
+    await app.close();
+  });
+}

@@ -40,9 +40,9 @@ const journeyStackEdge = 4.0;
 const journeyGap = 8.0;
 
 /// 카드 조각의 자리. [outline]은 묶음이 아닌 일반 줄이다.
-enum CardPiece { whole, head, child, foot, outline }
+enum CardPiece { whole, head, child, tail, outline }
 
-/// 카드 조각 장식. 머리 = 위·양옆 테두리와 위 모서리, 하위 = 양옆, 발 = 아래·양옆과 아래 모서리, 통째 = 둥근 사각형과 겹친 끝,
+/// 카드 조각 장식. 머리 = 위·양옆 테두리와 위 모서리, 하위 = 양옆, 꼬리(마지막 하위) = 아래·양옆과 아래 모서리, 통째 = 둥근 사각형과 겹친 끝,
 /// 테두리 = 채우지 않은 둥근 사각형. 누름 물결은 채움 위에 그린다.
 class JourneyCard extends StatelessWidget {
   const JourneyCard({super.key, required this.piece, required this.child, this.highlight = false});
@@ -94,7 +94,7 @@ class _PiecePainter extends CustomPainter {
     final ht = size.height;
     final round = piece == CardPiece.whole || piece == CardPiece.outline;
     final top = round || piece == CardPiece.head;
-    final bottom = round || piece == CardPiece.foot;
+    final bottom = round || piece == CardPiece.tail;
     final topR = top ? _radius : 0.0;
     final bottomR = bottom ? _radius : 0.0;
     final rect = RRect.fromLTRBAndCorners(
@@ -146,7 +146,7 @@ class _PiecePainter extends CustomPainter {
         canvas
           ..drawLine(const Offset(h, -1), Offset(h, ht + 1), stroke)
           ..drawLine(Offset(w - h, -1), Offset(w - h, ht + 1), stroke);
-      case CardPiece.foot:
+      case CardPiece.tail:
         canvas.drawPath(
           Path()
             ..moveTo(h, -1)
@@ -162,18 +162,6 @@ class _PiecePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PiecePainter old) => old.piece != piece || old.fill != fill || old.edge != edge || old.tint != tint;
-}
-
-/// 묶음 발의 높이. 둥근 모서리가 다 들어가야 테두리가 위 하위 줄로 올라가지 않는다.
-const _footHeight = _radius + 1;
-
-/// 묶음 발: 아래 둥근 모서리. 덩어리의 끝이다.
-class JourneyFoot extends StatelessWidget {
-  const JourneyFoot({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      const ExcludeSemantics(child: JourneyCard(piece: CardPiece.foot, child: SizedBox(height: _footHeight, width: double.infinity)));
 }
 
 /// 기록 한 줄의 노선 자리: 계통으로 입력한 기록은 「계통 이름 탑승」, 아니면 노선 이름이다.
@@ -741,7 +729,8 @@ class JourneyChildRow extends ConsumerWidget {
     final gapAt = journey.shape.kind == JourneyShapeKind.gap ? journey.shape.at : null;
     final gapAbove = gapAt != null && gapAt == index - 1;
     return JourneyCard(
-      piece: CardPiece.child,
+      // 마지막 하위가 카드의 아래 모서리를 맡는다. 높이는 다른 하위와 같다
+      piece: last ? CardPiece.tail : CardPiece.child,
       highlight: highlight,
       child: Semantics(
         container: true,
@@ -757,6 +746,7 @@ class JourneyChildRow extends ConsumerWidget {
         child: InkWell(
           onTap: picked != null ? onPick : onTap,
           onLongPress: onLongPress,
+          borderRadius: last ? const BorderRadius.vertical(bottom: Radius.circular(_radius)) : null,
           child: CustomPaint(
             painter: _GuidePainter(
               first: index == 0,

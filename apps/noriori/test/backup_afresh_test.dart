@@ -101,7 +101,7 @@ void main() {
     final backup = container.read(backupControllerProvider.notifier);
     const name = '${BackupHeader.namePrefix}1000.json';
     folders.files['A']![name] = utf8.encode(BackupFile(
-      header: BackupHeader(userVersion: userSchemaVersion, edition: rig.session.pack.edition, appBuild: 13, exportedAt: 1000),
+      header: BackupHeader(userVersion: userSchemaVersion, edition: rig.session.pack.edition, appBuild: 15, exportedAt: 1000),
       contents: BackupContents(trips: [_trip('theirs', RealPack.now - 4000)], rides: const [], visits: const []),
     ).encode());
     folders.hold = 'names';

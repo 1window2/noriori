@@ -17,6 +17,7 @@ import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/line_detail_controller.dart';
@@ -26,6 +27,7 @@ import '../controller/ride_query_controller.dart' show rideIdsForLineProvider, r
 import 'line_stem.dart';
 import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
+import 'station_actions.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
 
@@ -325,6 +327,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                   name: names[stop.node] ?? '',
                   mark: marks.of(network, stop.node),
                   onNode: () => _toggleVisit(stop, nameIn(names, stop.node)),
+                  // 신호장·분기점은 역이 아니라 상세가 없다
+                  onName: network.isShown(stop.node) ? () => openStation(context, ref, stop.node) : null,
                   onRoute: (id) => setState(() => _routeId = id),
                 );
               },
@@ -585,7 +589,7 @@ class _ScoreRow extends StatelessWidget {
   }
 }
 
-/// 역 한 줄. 점을 누르면 방문이 바뀐다.
+/// 역 한 줄. 점을 누르면 방문이 바뀌고, 이름을 누르면 역 상세로 간다.
 /// 역 줄 첫 줄의 높이(역 점·이름·km를 이 높이 가운데에 맞춘다)
 const _rowHeight = 48.0;
 
@@ -597,6 +601,7 @@ class _StopRow extends StatelessWidget {
     required this.name,
     required this.mark,
     required this.onNode,
+    required this.onName,
     required this.onRoute,
   });
 
@@ -606,7 +611,19 @@ class _StopRow extends StatelessWidget {
   final String name;
   final StationMark mark;
   final VoidCallback onNode;
+
+  /// 역 이름을 눌러 역 상세로 간다. 역이 아니면 null이다.
+  final VoidCallback? onName;
   final ValueChanged<String> onRoute;
+
+  Widget _named(BuildContext context, Widget child) => onName == null
+      ? child
+      : TapSemantics(
+          label: name,
+          hint: context.t.station.open,
+          onTap: onName,
+          child: InkWell(borderRadius: BorderRadius.circular(8), onTap: onName, child: child),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -645,15 +662,18 @@ class _StopRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 // 한 줄 이름도 첫 줄 높이(48)의 가운데에 둔다
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _rowHeight),
-                  child: Align(
-                    widthFactor: 1,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: NoWidowText(
-                      name,
-                      // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
-                      style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
+                _named(
+                  context,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: _rowHeight, minWidth: 48),
+                    child: Align(
+                      widthFactor: 1,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: NoWidowText(
+                        name,
+                        // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
+                        style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
+                      ),
                     ),
                   ),
                 ),
@@ -730,6 +750,7 @@ class _SectionRow extends StatelessWidget {
       button: section.editable,
       label: section.ridden ? t.sectionRidden(from: from, to: to) : t.sectionOpen(from: from, to: to),
       child: InkWell(
+        key: ValueKey('line-section-${section.from}-${section.to}'),
         onTap: section.editable ? onTap : null,
         child: ColoredBox(
           color: picked ? tokens.lineRiddenSoft : Colors.transparent,

@@ -2792,6 +2792,7 @@
 - {"entity_type": "node", "id": "n_higashi_asakusa_2_chome", "lang": "ja", "text": "山谷町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_higashi_asakusa_2_chome", "lang": "ja", "text": "浅草山谷", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "ja", "text": "同心町", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_kasuga_2_chome", "lang": "ja", "text": "小石川四丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_koishikawa_4_chome", "lang": "ja", "text": "竹早町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kohinata_4_chome", "lang": "ja", "text": "清水谷町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "ja", "text": "大塚窪町", "kind": "old_title"}

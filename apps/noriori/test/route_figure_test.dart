@@ -19,6 +19,7 @@ import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/route_figure.dart';
 import 'package:noriori/features/record/ui/route_mini_map.dart';
+import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -277,6 +278,8 @@ Future<Map<String, double>> _bleed(WidgetTester tester) async {
       shapes['ring-$key-$i'] = Rect.fromCircle(center: box.topLeft + Offset(bar.cutX, y), radius: 4.5);
     }
   }
+  // 걷는 표시(「⇢」)는 제 색이 있다
+  final marks = [for (final mark in find.byType(WalkMark).evaluate()) tester.getRect(find.byElementPredicate((e) => e == mark)).shift(-origin).inflate(1)];
   final out = <String, double>{};
   for (final MapEntry(key: name, value: rect) in shapes.entries) {
     final r = rect.height / 2;
@@ -286,7 +289,7 @@ Future<Map<String, double>> _bleed(WidgetTester tester) async {
         final p = Offset((x + 0.5) / _ratio, (y + 0.5) / _ratio);
         // 가장자리 1px은 밖과 섞이므로 뺀다
         final c = Offset(p.dx.clamp(rect.left + r, math.max(rect.left + r, rect.right - r)), rect.center.dy);
-        if ((p - c).distance > r - 1) continue;
+        if ((p - c).distance > r - 1 || marks.any((mark) => mark.contains(p))) continue;
         final at = (y * width + x) * 4;
         worst = math.max(worst, _off([for (var k = 0; k < 3; k++) bytes.getUint8(at + k).toDouble()], paper, ink));
       }
@@ -408,7 +411,8 @@ void main() {
 
   testWidgets('같은 노선이라도 방향을 바꾸는 역에서는 표시 구간을 나누고 환승으로 센다: 川崎→八丁畷의 尻手', (tester) async {
     final display = (await tester.runAsync(() => _packDisplays(const [('n_kawasaki', 'n_hatchonawate'), ('n_osaki', 'n_musashi_kosugi')])))!;
-    final turned = display.first.choices.first;
+    // 1번은 京急川崎까지 걷는 길이다
+    final turned = display.first.choices.firstWhere((choice) => !choice.journey.walksEnds);
     expect([for (final leg in turned.journey.legs) leg.lineId], ['l_nambu_line', 'l_nambu_line']);
     expect(turned.segments, hasLength(2));
     expect(turned.stops.single.node, 'n_shitte');
@@ -1026,7 +1030,7 @@ void main() {
 
   testWidgets('손으로 넘긴 자리는 고른 경로가 그대로면 건드리지 않고, 경로를 바꾸면 그 경로의 자리로 옮긴다', skip: skip != null, (tester) async {
     await _realFont(tester);
-    final display = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_tanigami_kobe_city')], language: 'en')))!.single;
+    final display = (await tester.runAsync(() => _packDisplays(const [('n_omiya', 'n_nagoya')], language: 'en')))!.single;
     final current = await _pump(tester, display, Brightness.light, width: 292);
     final sideways = find.descendant(of: find.byKey(const ValueKey('figure-h')), matching: find.byType(Scrollable));
     double offset() => tester.state<ScrollableState>(sideways).position.pixels;

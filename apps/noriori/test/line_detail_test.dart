@@ -116,7 +116,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 13,
+    appBuild: 15,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
@@ -1999,7 +1999,8 @@ void main() {
       expect(diagram.routes.first.sections.take(4).every((s) => s.ridden), isTrue);
       // 기록이 있으면 머리에 「이 노선의 기록 · n건」 줄이 하나 더 있다
       expect(find.text('이 노선의 기록 · 1건'), findsOneWidget);
-      await tester.tap(find.byType(InkWell).at(2 + 1 + 1));
+      final second = diagram.routes.first.sections[1];
+      await tester.tap(find.byKey(ValueKey('line-section-${second.from}-${second.to}')));
       await settle(tester);
       final after = (await tester.runAsync(rig.rides))!;
       final live = [for (final r in after) if (!r.isDeleted) r];

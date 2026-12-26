@@ -253,7 +253,7 @@ List<(String, FontWeight?, Color?)> _chainSpans(WidgetTester tester, Finder tile
 }
 
 /// 여섯 구간 가운데 앞 넷이 1번과 같은 2번 후보. 경계 [i]의 꼴은 [markOf], 구간의 색은 [colorOf]다.
-ChoiceView _sixLines(_Setup setup, StopMark Function(int i) markOf, {int? Function(int i)? colorOf}) => ChoiceView(
+ChoiceView _sixLines(_Setup setup, StopMark Function(int i) markOf, {int? Function(int i)? colorOf, int stopCount = 0}) => ChoiceView(
       index: 1,
       journey: setup.second,
       calls: const [],
@@ -275,6 +275,7 @@ ChoiceView _sixLines(_Setup setup, StopMark Function(int i) markOf, {int? Functi
       combined: false,
       estimated: false,
       steps: const [],
+      stopCount: stopCount,
     )
       ..diff = {4, 5}
       ..same = {0: 4};
@@ -992,6 +993,196 @@ void main() {
     expect([for (final piece in choiceStrip(context, choice).pieces) piece.hues.single.color], chips);
   });
 
+  group('서는 역 수와 펼치기', () {
+    final stops = find.byType(JourneyStopRow);
+    Finder toggle(int i) => find.byWidgetPredicate((w) => w is InkWell && '${w.key}'.contains('leg-stops-$i-'));
+
+    testWidgets('후보 목록·상세 머리·구간 줄에 서는 역 수를 km 뒤에 적는다', (tester) async {
+      final setup = await _setup();
+      await _pump(tester, setup);
+      final t = AppLocale.ko.buildSync().journey;
+      expect(findShown('8.0 km · ${t.stops(n: 4)}'), findsOneWidget, reason: '상세 머리');
+      expect(findShownContaining('4.0 km · ${t.stops(n: 2)}'), findsNWidgets(2), reason: '구간마다');
+      final band = tester.widget<Text>(findShownContaining('4.0 km · ${t.stops(n: 2)}').first).textSpan! as TextSpan;
+      expect((band.children![1] as TextSpan).style!.color, tester.element(find.byType(JourneyScreen)).tokens.textMuted);
+      await tester.tap(find.text(t.routeOf(i: 1, n: 3)));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byKey(const ValueKey('choice-tile-0')), matching: findShown('8.0 km · ${t.stops(n: 4)}')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^${t.candidate(n: 1)}, .*, 8\\.0 km · ${t.stops(n: 4)}, ')), findsOneWidget);
+    });
+
+    testWidgets('구간 이름 줄을 누르면 그 사이에 서는 역이 펼쳐지고 다시 누르면 접힌다. 구간마다 따로다', (tester) async {
+      final handle = tester.ensureSemantics();
+      final setup = await _setup();
+      await _pump(tester, setup);
+      expect(stops, findsNothing);
+      expect(tester.getSize(toggle(0)).height, greaterThanOrEqualTo(44));
+      expect(tester.getSize(toggle(0)).width, 360);
+      expect(tester.getSemantics(toggle(0)).flagsCollection.isExpanded, Tristate.isFalse);
+      await tester.tap(toggle(0));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.widget<AnimatedRotation>(find.descendant(of: toggle(0), matching: find.byType(AnimatedRotation))).turns, 0.5);
+      await tester.pumpAndSettle();
+      expect(tester.widgetList<JourneyStopRow>(stops).map((row) => row.name), ['C']);
+      expect(tester.getSize(stops).height, greaterThanOrEqualTo(28));
+      expect(tester.getTopLeft(find.descendant(of: stops, matching: find.text('C'))).dx, stemWidth);
+      expect(tester.getSemantics(toggle(0)).flagsCollection.isExpanded, Tristate.isTrue);
+      await tester.tap(toggle(1));
+      await tester.pumpAndSettle();
+      expect(tester.widgetList<JourneyStopRow>(stops).map((row) => row.name), ['C', 'E']);
+      await tester.tap(toggle(0));
+      await tester.pumpAndSettle();
+      expect(tester.widgetList<JourneyStopRow>(stops).map((row) => row.name), ['E']);
+      handle.dispose();
+    });
+
+    testWidgets('다른 후보를 고르면 펼친 구간이 접힌다. 같은 경로에서 화면을 굴리면 그대로다', (tester) async {
+      final setup = await _setup();
+      await _pump(tester, setup, height: 500);
+      final t = AppLocale.ko.buildSync().journey;
+      Finder page() => find.byType(Scrollable).first;
+      Future<void> open() async {
+        await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+        await tester.ensureVisible(toggle(0));
+        await tester.pumpAndSettle();
+        await tester.tap(toggle(0));
+        await tester.pumpAndSettle();
+        expect(tester.widgetList<JourneyStopRow>(stops).map((row) => row.name), ['C']);
+      }
+
+      Future<void> choose(int now, int next) async {
+        await tester.scrollUntilVisible(find.text(t.routeOf(i: now, n: 3)), -80, scrollable: page());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.routeOf(i: now, n: 3)));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(ValueKey('choice-tile-${next - 1}')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('choice-tile-${next - 1}')));
+        await tester.pumpAndSettle();
+      }
+
+      List<bool> opened() => [for (final band in tester.widgetList<JourneyLegBand>(find.byType(JourneyLegBand, skipOffstage: false))) band.open];
+
+      await open();
+      await tester.drag(page(), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+      expect(opened().first, isTrue, reason: '굴려도 펼친 채다');
+      // 1번과 3번은 첫 구간이 같다
+      await choose(1, 3);
+      await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+      expect(opened(), everyElement(isFalse));
+      await choose(3, 1);
+      await tester.scrollUntilVisible(toggle(0), 80, scrollable: page());
+      expect(opened(), everyElement(isFalse), reason: '처음 후보로 돌아와도 접힌 채다');
+    });
+
+    testWidgets('경유역을 더하면 같은 길이 다시 나와도 펼친 구간이 접힌다', (tester) async {
+      await _pump(tester, await _setup(), overrides: [
+        lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'C station', subtitle: '', lineId: 'l1', fromNode: 'c')]),
+      ]);
+      final t = AppLocale.ko.buildSync().journey;
+      await tester.tap(toggle(0));
+      await tester.pumpAndSettle();
+      expect(stops, findsOneWidget);
+      await tester.tap(find.text(t.viaAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, t.stationHint), 'c');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('C station'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.routeOf(i: 1, n: 3)), findsOneWidget);
+      expect(stops, findsNothing);
+    });
+
+    testWidgets('후보 타일: 띠의 조각이 다 들지 않게 좁으면 거리와 역 수를 띠 아래로 내린다', (tester) async {
+      final choice = _sixLines(await _setup(), (_) => StopMark.alight, stopCount: 123);
+      for (final (width, beside) in [(393.0, true), (230.0, false)]) {
+        await tester.pumpWidget(TranslationProvider(
+          child: MaterialApp(
+            theme: appTheme(Brightness.light),
+            home: Material(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(width: width, child: SingleChildScrollView(child: JourneyChoiceTile(choice: choice, base: choice, selected: false, onTap: () {}))),
+              ),
+            ),
+          ),
+        ));
+        final strip = tester.getRect(find.byType(RouteStrip)), km = tester.getRect(findShownContaining(' · 123개 역'));
+        expect(km.top >= strip.bottom, !beside, reason: '$width');
+        expect(strip.width, greaterThanOrEqualTo(6 * 6 + 5 * 3));
+      }
+    });
+
+    testWidgets('움직임을 줄이는 설정이면 곧바로 펼친다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await _pump(tester, await _setup());
+      final before = tester.getSize(find.byType(JourneyLegBand).first).height;
+      await tester.tap(toggle(0));
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getSize(find.byType(JourneyLegBand).first).height, greaterThanOrEqualTo(before + 28));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('사이에 서는 역이 없으면 화살표가 없고 누를 수 없다. 서는 역이 없으면 수도 적지 않는다', (tester) async {
+      Future<void> pump(int count, List<String> names, {VoidCallback? onPick}) => tester.pumpWidget(TranslationProvider(
+            child: MaterialApp(
+              theme: appTheme(Brightness.light),
+              home: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: JourneyLegBand(
+                    mark: const LegMark(run: 0, source: LegMarkSource.legal, lineId: 'l1', shownLineId: 'l1'),
+                    name: '메구로선',
+                    legal: '메구로선',
+                    km: '6.5 km',
+                    stopCount: count,
+                    stops: names,
+                    onToggle: () {},
+                    options: 2,
+                    onPick: onPick,
+                  ),
+                ),
+              ),
+            ),
+          ));
+      await pump(1, const []);
+      expect(findShownContaining('6.5 km · 1개 역'), findsOneWidget);
+      expect(find.byIcon(Icons.expand_more), findsNothing);
+      expect(find.byType(InkWell), findsNothing);
+      await pump(0, const []);
+      expect(findShownContaining('개 역'), findsNothing);
+      // 운행 계통 고르기는 펼치기와 다른 줄이다
+      var picked = 0;
+      await pump(2, const ['오오카야마'], onPick: () => picked++);
+      final service = find.byKey(const ValueKey('leg-service-0-메구로선'));
+      expect(tester.getSize(service).height, greaterThanOrEqualTo(44));
+      expect(tester.getRect(service).top, tester.getRect(toggle(0)).bottom);
+      await tester.tap(service);
+      expect(picked, 1);
+      expect(find.byIcon(Icons.expand_more), findsOneWidget);
+    });
+
+    for (final locale in AppLocale.values) {
+      testWidgets('320폭·가장 큰 글자에서 긴 역 이름은 말줄임 없이 접힌다 (${locale.languageCode})', (tester) async {
+        const long = 'Minamiaso Mizu-no-Umareru-Sato Hakusui-Kogen Station';
+        await _pump(tester, await _setup(), locale: locale, width: 320, scale: maxTextScale, namesOf: (nodes) async => {for (final n in nodes) n: long});
+        await tester.tap(toggle(0));
+        await tester.pumpAndSettle();
+        final text = find.descendant(of: stops, matching: find.byType(RichText));
+        final paragraph = tester.renderObject<RenderParagraph>(text);
+        expect(paragraph.maxLines, isNull);
+        expect(paragraph.overflow, isNot(TextOverflow.ellipsis));
+        expect(tester.getSize(stops).height, greaterThan(40), reason: '두 줄로 접혔다');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   testWidgets('구간 띠: 계통 이름이 기록 노선 이름과 같으면 「기록 노선」을 되풀이하지 않는다', (tester) async {
     final t = AppLocale.ko.buildSync().journey;
     Future<void> pump(LegMarkSource source, String name, {String note = ''}) => tester.pumpWidget(TranslationProvider(
@@ -1026,6 +1217,9 @@ void main() {
     expect(chainLines([unit(40), unit(40)], 100), 1);
     expect(chainLines([unit(60), unit(60)], 100), 2);
     expect(chainLines([unit(250)], 100), 3);
+    // 폭이 없는 자리에서도 끝난다(전에는 멈추지 않았다)
+    expect(chainLines([unit(40), unit(40)], 0), 1);
+    expect(chainLines([unit(40)], -4), 1);
     expect(chainLines(const [], 100), 1);
   });
 

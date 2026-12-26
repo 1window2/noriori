@@ -12391,7 +12391,8 @@
    }
   ],
   "code": "1",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「1系統」 (medium)",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「1系統」 ; 2018-04-01부터의 기호는 I(marks) (medium)",
+  "valid_to": "2018-04-01",
   "operator": "鹿児島市交通局",
   "_level": "medium",
   "_unverified": [
@@ -12410,7 +12411,21 @@
    ],
    "read": "2026-12-23",
    "prefix": "鹿児島市電"
-  }
+  },
+  "marks": [
+   {
+    "code": "I",
+    "valid_from": "2018-04-01",
+    "code_src": "공식 알림(2018-04-01) https://web.archive.org/web/20180501215054id_/https://www.kotsu-city-kagoshima.jp/topics/17529/ 「１系統をアルファベットの「I」、２系統をアルファベットの「N」とし」 ; 공식 노선도 https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/08/26f955d9c0c60509f50632aab8aef077.pdf (2026-08-01) 범례 「系統/電停番号」 (high; 시작은 알림의 날짜)",
+    "shape": {
+     "frame": "circle",
+     "style": "fill",
+     "ink": "FFFFFF",
+     "fill": "0994DC"
+    },
+    "shape_src": "공식 노선도 https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/08/26f955d9c0c60509f50632aab8aef077.pdf (2026-08-01): 파랑 #0994DC 원 안 흰 글자 (high)"
+   }
+  ]
  },
  {
   "id": "s_kagoshima_2",
@@ -12518,7 +12533,8 @@
    }
   ],
   "code": "2",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「2系統」 (medium)",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「2系統」 ; 2018-04-01부터의 기호는 N(marks) (medium)",
+  "valid_to": "2018-04-01",
   "operator": "鹿児島市交通局",
   "_level": "medium",
   "_unverified": [
@@ -12537,7 +12553,21 @@
    ],
    "read": "2026-12-23",
    "prefix": "鹿児島市電"
-  }
+  },
+  "marks": [
+   {
+    "code": "N",
+    "valid_from": "2018-04-01",
+    "code_src": "공식 알림(2018-04-01) https://web.archive.org/web/20180501215054id_/https://www.kotsu-city-kagoshima.jp/topics/17529/ 「１系統をアルファベットの「I」、２系統をアルファベットの「N」とし」 ; 공식 노선도 https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/08/26f955d9c0c60509f50632aab8aef077.pdf (2026-08-01) 범례 「系統/電停番号」 (high; 시작은 알림의 날짜)",
+    "shape": {
+     "frame": "circle",
+     "style": "fill",
+     "ink": "FFFFFF",
+     "fill": "EF3120"
+    },
+    "shape_src": "공식 노선도 https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/08/26f955d9c0c60509f50632aab8aef077.pdf (2026-08-01): 빨강 #EF3120 원 안 흰 글자 (high)"
+   }
+  ]
  },
  {
   "id": "s_hakodate_2",

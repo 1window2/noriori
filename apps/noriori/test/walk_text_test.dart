@@ -11,7 +11,7 @@ import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
-import 'package:noriori_core/noriori_core.dart' show BoundaryCall, BoundaryKind, TransferKind;
+import 'package:noriori_core/noriori_core.dart';
 
 /// 걸어서 갈아타는 자리의 이름: 같은 이름은 한 번만 적고, 잰 폭과 그린 폭이 같다.
 void main() {
@@ -43,6 +43,63 @@ void main() {
     expect(StopTitle.change(TransferKind.direct, '鵜沼', '新鵜沼'), const StopTitle('鵜沼'));
     expect(const StopTitle('鵜沼').walk, isFalse);
     expect(StopTitle.change(TransferKind.walk, '岐阜', '名鉄岐阜').walk, isTrue);
+  });
+
+  testWidgets('후보 목록: 이름이 같은 역으로 걸으면 다음 노선의 회사로, 회사가 같으면 노선으로 가른다. 다른 이름과 같은 역은 그대로다', (tester) async {
+    const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+    // a –l1– x, y –l2– z. x와 y의 사이는 [kind]다
+    ChainStop stopOf(TransferKind kind, String nextOperator, String on) {
+      const chain = [('r1', 'l1', 'a', 'x'), ('r2', 'l2', 'y', 'z')];
+      final network = Network(NetworkData(
+        routes: [for (final (id, line, from, to) in chain) NetRoute(id: id, lineId: line, role: 'main', fromNode: from, toNode: to, closed: false)],
+        edges: [for (final (i, (_, _, from, to)) in chain.indexed) NetEdge(id: 'e$i', n: i + 1, from: from, to: to, meters: 1000)],
+        routeEdges: [for (final (i, (id, _, _, _)) in chain.indexed) NetRouteEdge(routeId: id, seq: 0, edgeId: 'e$i')],
+        stops: const [],
+        attrs: [
+          for (final (i, (_, line, _, _)) in chain.indexed)
+            NetAttr(edgeId: 'e$i', lineId: line, operatorId: i == 0 ? 'o1' : nextOperator, lineageId: line, carryoverGroup: line, period: ongoing),
+        ],
+        lives: const [],
+        units: const [],
+        publicNodes: const {'a', 'x', 'y', 'z'},
+        nodeGroups: kind == TransferKind.direct ? const {'x': 'g', 'y': 'g'} : const {},
+        walks: [if (kind != TransferKind.direct) NetWalk(from: 'x', to: 'y', period: ongoing, kind: kind)],
+      ));
+      final journey = Journey(
+        [for (final (id, line, from, to) in chain) JourneyLeg(lineId: line, routeId: id, from: from, to: to, meters: 1000)],
+        day: DateSpan.parse('2026-12-21'),
+        dated: true,
+        edges: const [['e0'], ['e1']],
+      );
+      final labels = [(line: '신주쿠선', from: '가', to: '신주쿠'), (line: '오에도선', from: on, to: '나')];
+      final marks = [for (final (i, leg) in journey.legs.indexed) LegMark(run: i, source: LegMarkSource.legal, lineId: leg.lineId, shownLineId: leg.lineId)];
+      return chainStops(network, journey, displaySegments(network, journey, marks, labels), const [BoundaryCall(BoundaryKind.walk)], labels,
+          operators: const {'o1': '도에이', 'o2': 'JR 동일본'}).single;
+    }
+
+    late BuildContext context;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ko'),
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Builder(builder: (c) {
+        context = c;
+        return const SizedBox();
+      }),
+    ));
+    for (final (kind, operator, on, next) in const [
+      (TransferKind.indirect, 'o2', '신주쿠', '신주쿠(JR 동일본)'),
+      (TransferKind.walk, 'o2', '신주쿠', '신주쿠(JR 동일본)'),
+      (TransferKind.indirect, 'o1', '신주쿠', '신주쿠(오에도선)'),
+      (TransferKind.indirect, 'o2', '세이부신주쿠', '세이부신주쿠'),
+      (TransferKind.direct, 'o2', '신주쿠', null),
+    ]) {
+      final stop = stopOf(kind, operator, on);
+      final title = chainTitle(context, stop);
+      expect((title.name, title.next, title.walk), ('신주쿠', next, kind != TransferKind.direct), reason: '$kind $operator $on');
+      // 그림과 상세는 같은 이름을 한 번만 적는다
+      expect(stop.title.next, on == '신주쿠' ? isNull : on);
+    }
   });
 
   final titles = [

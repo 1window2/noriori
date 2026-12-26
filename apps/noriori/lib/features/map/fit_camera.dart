@@ -188,6 +188,17 @@ const nudgeWideInset = 72.0;
 /// 넓게 본 지도에서 화면에서 이만큼(포인트) 안으로 붙은 땅 상자는 한 무리다. 큰 섬의 1도 칸들과 류큐·이즈처럼 띄엄띄엄 이어진 섬줄이 한 무리가 된다
 const nudgeGroupGap = 24.0;
 
+/// 위도 [lat]의 점이 지도 아래쪽 [bottom](패널과 여유)에 가렸으면 그 위 끝에 오게 하는 지도 가운데의 위도. 가리지 않았으면 null이다.
+/// 화면 밖에 있는 점은 가린 것이 아니라 사용자가 다른 데를 보는 것이라 그대로 둔다. 배율은 바꾸지 않는다.
+double? revealTarget({required double lat, required double center, required double zoom, required double height, required double bottom}) {
+  final world = 512 * math.pow(2, zoom).toDouble();
+  final cy = _my(center) * world;
+  final y = _my(lat) * world - cy + height / 2;
+  final edge = height - bottom;
+  if (edge <= 0 || y <= edge || y > height) return null;
+  return _lat((cy + y - edge) / world);
+}
+
 /// 손을 뗀 지도에 일본 땅이 보이는지 보고, 안 보이면 지금 배율 그대로 가장 가까운 땅 상자를 화면에 들이는 가운데를 돌려준다.
 /// 그대로 두면 null이다. 지도 가시 띠는 위 [top](검색·칩·알림 띠 아래 끝)부터 아래 [bottom](시트 높이)을 뺀 곳까지, 가로는 지도 폭 전체다.
 /// [nudgeMaxZoom] 이상이면 보지 않는다.

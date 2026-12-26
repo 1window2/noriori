@@ -54,7 +54,7 @@ void _closeOn(ScaffoldMessengerState messenger) => messenger
 final _roomy = Expando<bool>();
 
 /// 시트나 대화상자가 열리면 떠 있던 알림을 걷는다. 앞 동작의 알림이 새 창의 목록과 단추를 덮고, 뜻이 다른 「되돌리기」가
-/// 둘 보이던 것 (DESIGN §8.2). 알림만큼 비켜서는 창([NoticeInset]을 든 역 시트·환승역 카드 등)은 덮이는 것이 없어 알림을 남긴다.
+/// 둘 보이던 것 (DESIGN §8.2). 알림만큼 비켜서는 창([NoticeInset]을 든 노선 고르기 카드)은 덮이는 것이 없어 알림을 남긴다.
 /// 창이 열린 뒤에 뜨는 알림도 그대로다. 앱의 내비게이터가 하나씩 단다.
 class NoticeCloser extends NavigatorObserver {
   @override
@@ -72,8 +72,8 @@ class NoticeCloser extends NavigatorObserver {
   }
 }
 
-/// 지금 떠 있는 알림의 높이. 없으면 0이다. 알림은 화면 맨 아래에 겹쳐 뜨므로, 아래 끝에 누를 것이 있는 시트·카드가
-/// 이만큼 비켜선다([NoticeInset]).
+/// 지금 떠 있는 알림의 높이. 없으면 0이다. 알림은 화면 맨 아래에 겹쳐 뜨므로, 아래 끝에 누를 것이 있는 카드와 역 상세 패널이
+/// 이만큼 비켜선다([NoticeInset], `StationPanel`).
 final ValueNotifier<double> noticeHeight = ValueNotifier(0);
 
 /// 알림 하나가 화면 전환 중에 두 자리에 그려질 수 있어 자리마다 적는다.
@@ -127,29 +127,21 @@ class _NoticeBoxState extends State<NoticeBox> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 알림이 떠 있는 동안 [builder]의 `inset`이 알림 높이만큼 부드럽게 자란다. `keep`을 단 위젯은 다 자란 뒤에도 보이게 밀어 올린다.
+/// 알림이 떠 있는 동안 [builder]의 `inset`이 알림 높이만큼 부드럽게 자란다.
 class NoticeInset extends StatefulWidget {
   const NoticeInset({super.key, required this.builder});
 
-  final Widget Function(BuildContext context, double inset, Key keep) builder;
+  final Widget Function(BuildContext context, double inset) builder;
 
   @override
   State<NoticeInset> createState() => _NoticeInsetState();
 }
 
 class _NoticeInsetState extends State<NoticeInset> {
-  final _keep = GlobalKey();
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (ModalRoute.of(context) case final route?) _roomy[route] = true;
-  }
-
-  void _reveal(double height) {
-    final kept = _keep.currentContext;
-    if (height == 0 || kept == null || Scrollable.maybeOf(kept) == null) return;
-    unawaited(Scrollable.ensureVisible(kept, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
   }
 
   @override
@@ -159,10 +151,7 @@ class _NoticeInsetState extends State<NoticeInset> {
           tween: Tween(end: height),
           duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
           curve: Curves.easeOut,
-          onEnd: () => WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _reveal(height);
-          }),
-          builder: (context, inset, _) => widget.builder(context, inset, _keep),
+          builder: (context, inset, _) => widget.builder(context, inset),
         ),
       );
 }

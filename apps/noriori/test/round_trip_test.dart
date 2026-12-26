@@ -73,7 +73,7 @@ Network _network({bool stopOnly = false}) {
     publicNodes: const {'a', 'm', 'q', 'z', 'z2'},
     nodeGroups: const {'z': 'g_z', 'z2': 'g_z'},
     // 다른 후보는 환승이 없다. 느린 노선이라 환승 1번인 첫 후보보다 일반화 시간이 길다(8 km 16분 대 4 km 4.8분 + 환승 10분)
-    lineTypes: const {'l3': 'subway'},
+    lineTypes: const {'l3': 'monorail'},
   ));
 }
 
@@ -249,7 +249,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 13,
+    appBuild: 15,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
@@ -281,7 +281,7 @@ void main() {
       expect(_value(tester), isTrue);
       expect(find.byType(TextField), findsNothing);
       // 한 길 4 km 옆에 왕복 8 km
-      expect(find.text('4.0 km'), findsWidgets);
+      expect(findShownContaining('4.0 km · '), findsWidgets);
       expect(tester.widget<Text>(find.byKey(_double)).data, '왕복 8.0 km');
       await tester.tap(find.descendant(of: find.byKey(_box), matching: find.text('왕복')));
       await tester.pumpAndSettle();
@@ -309,7 +309,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_value(tester), isTrue);
       await _choose(tester, 1);
-      expect(find.text('8.0 km'), findsWidgets);
+      expect(findShownContaining('8.0 km · '), findsWidgets);
       expect(_value(tester), isFalse);
       expect(find.descendant(of: find.byKey(_blocked), matching: _shown(AppLocale.ko.buildSync().journey.wayBackOneWay)), findsOneWidget);
       // 막힌 상자를 눌러도 켜지지 않고 역 고르기도 열리지 않는다

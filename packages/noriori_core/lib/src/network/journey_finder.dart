@@ -7,6 +7,7 @@ import '../records/derived.dart';
 import '../records/record.dart';
 import 'journey_boundary.dart';
 import 'leg_line.dart';
+import 'leg_marks.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -101,6 +102,30 @@ final class SeamInfo {
   String toString() => 'SeamInfo($raw)';
 }
 
+/// 고른 출발역에서 첫 열차를 타는 역까지, 또는 마지막 열차에서 내린 역에서 고른 도착역까지 걷기 (DESIGN §6.1 「끝에서 걷기」).
+/// 열차를 타지 않은 사이라 기록에 남지 않는다: 고른 역은 방문·거리·완주율·역 수 어디에도 들지 않는다.
+final class EndpointWalk {
+  const EndpointWalk({required this.nodeId, required this.minutes, required this.kind});
+
+  /// 고른 역(그 역 묶음에서 걷는 쌍을 가진 노드). 타거나 내린 역은 첫 구간의 [JourneyLeg.from]·끝 구간의 [JourneyLeg.to]다.
+  final String nodeId;
+
+  /// 걷는 시간([Network.walkMinutes]).
+  final int minutes;
+
+  /// 두 역의 갈래([Network.transferKind]).
+  final TransferKind kind;
+
+  @override
+  bool operator ==(Object other) => other is EndpointWalk && other.nodeId == nodeId && other.minutes == minutes && other.kind == kind;
+
+  @override
+  int get hashCode => Object.hash(nodeId, minutes, kind);
+
+  @override
+  String toString() => 'EndpointWalk($nodeId, $minutes, ${kind.name})';
+}
+
 /// 길찾기 결과. 길을 찾았으면 [Journey], 못 찾았으면 [JourneyMiss]다.
 sealed class JourneyResult {
   const JourneyResult();
@@ -116,9 +141,21 @@ final class Journey extends JourneyResult {
     this.viaSplits = const [],
     this.cost = 0,
     this.edges = const [],
+    this.entry,
+    this.exit,
   });
 
+  /// 열차로 탄 구간. 끝에서 걷기([entry]·[exit])는 들지 않는다.
   final List<JourneyLeg> legs;
+
+  /// 고른 출발역에서 걸어가 첫 구간을 탔으면 그 걷기.
+  final EndpointWalk? entry;
+
+  /// 끝 구간에서 내려 고른 도착역까지 걸으면 그 걷기.
+  final EndpointWalk? exit;
+
+  /// 출발역이나 도착역에서 걷는다.
+  bool get walksEnds => entry != null || exit != null;
 
   /// 길을 찾은 망의 날. 입력한 날(정규화한 탑승일), 날짜 모름이면 오늘(또는 두 끝이 함께 선 마지막 날),
   /// 기준일 이전 원문이면 기준일, 그래도 길이 없어 모든 날로 넓혔으면 null이다.
@@ -172,6 +209,8 @@ final class Journey extends JourneyResult {
     if (other is! Journey ||
         other.day != day ||
         other.dated != dated ||
+        other.entry != entry ||
+        other.exit != exit ||
         other.legs.length != legs.length ||
         other.seams.length != seams.length ||
         other.detour.length != detour.length ||
@@ -195,7 +234,7 @@ final class Journey extends JourneyResult {
 
   @override
   int get hashCode =>
-      Object.hash(day, dated, Object.hashAll(legs), Object.hashAll(seams), Object.hashAll(detour), Object.hashAll(viaSplits));
+      Object.hash(day, dated, entry, exit, Object.hashAll(legs), Object.hashAll(seams), Object.hashAll(detour), Object.hashAll(viaSplits));
 }
 
 /// 끝 역에서 길을 못 찾은 까닭.
@@ -244,7 +283,8 @@ final class JourneyMiss extends JourneyResult {
 /// - [stale]: 범위 끝에 자기 노선이 갖지 않는 칸 수
 /// - [shink]: 新幹線 칸 수
 /// - [alt]: 운행계통 이음을 환승으로 세지 않는 비용(`C_alt`)
-typedef _Tally = ({int weighted, int real, int stale, int shink, int alt});
+/// - [crossed]: 서지 않는 자리에서 다른 노선으로 넘어간 수
+typedef _Tally = ({int weighted, int real, int stale, int shink, int alt, int crossed});
 
 /// 힙의 한 상태. 비교 키는 (비용 네 칸, 노선 표 자리, 계통, 노드, 막 탄 상태, 경유 층, 환승 수, 온 쪽)의 전순서다 (DESIGN §6.1).
 /// 가운데 셋은 [_Seat.index]의 차례다.
@@ -262,6 +302,7 @@ final class _Step {
     this.before,
     this.onto,
     this.seam,
+    this.walk,
   });
 
   final _Cost cost;
@@ -295,6 +336,9 @@ final class _Step {
 
   /// 그 자리의 이관 이음매.
   final SeamInfo? seam;
+
+  /// 끝에서 걷기의 고른 역: 앞 상태가 없으면 출발역(거기서 [seat]의 노드로 걸어와 탔다), 있으면 도착역(앞 상태에서 내려 걸어갔다).
+  final _Place? walk;
 
   /// 힙에서 꺼냈다. 비용은 늘기만 하므로 꺼낸 상태는 더 싸지지 않는다.
   bool taken = false;
@@ -406,8 +450,9 @@ _First _planFirst(
   required String today,
   List<String> via = const [],
   List<bool> viaChange = const [],
+  bool ends = true,
 }) {
-  final ask = _Ask.of(network, via, viaChange).copy(kind: _CostKind.timed);
+  final ask = _Ask.of(network, via, viaChange).copy(kind: _CostKind.timed, ends: ends);
   final any = _settle(network, from, to, date: date, today: today, ask: ask);
   final lead = any.lead;
   if (lead is! Journey || !_walksUnjoined(network, lead)) return any;
@@ -424,7 +469,7 @@ _First _settle(Network network, String from, String to, {DateSpan? date, require
   final found = _plan(network, from, to, date: date, today: today, ask: ask);
   if (found is! Journey) {
     // 경유 때문에만 길이 없는지: 경유 없이 같은 날짜 사슬로 한 번 더 본다
-    if (found is JourneyMiss && ask.via.isNotEmpty && _plan(network, from, to, date: date, today: today, ask: const _Ask()) is Journey) {
+    if (found is JourneyMiss && ask.via.isNotEmpty && _plan(network, from, to, date: date, today: today, ask: _Ask(ends: ask.ends)) is Journey) {
       return only(JourneyMiss(from: found.from, to: found.to, suspendedLines: found.suspendedLines, via: true));
     }
     return only(found);
@@ -456,9 +501,11 @@ bool _worthShinkansen(Network network, Journey fast, Journey plain) =>
 
 bool _ridesShinkansen(Network network, Journey journey) => journey.legs.any((leg) => network.data.shinkansenLines.contains(leg.lineId));
 
-/// 도보환승([TransferKind.walk])으로 갈아타는 자리가 있다. 길찾기는 자료의 쌍만 걸으므로 갈래가 늘 있다.
+/// 도보환승([TransferKind.walk])으로 갈아타는 자리나 끝에서 걷기가 있다. 길찾기는 자료의 쌍만 걸으므로 갈래가 늘 있다.
 bool _walksUnjoined(Network network, Journey journey) => [
+      journey.entry?.kind,
       for (var i = 1; i < journey.legs.length; i++) network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, journey.day)!,
+      journey.exit?.kind,
     ].contains(TransferKind.walk);
 
 /// 운임이 이어지거나 회사가 환승으로 안내하는 걷기([_Ask.walk]).
@@ -511,7 +558,7 @@ JourneyResult _planDated(Network network, String from, String to, DateSpan day, 
 
 extension on Journey {
   Journey withDetour(List<String> lines) =>
-      Journey(legs, day: day, dated: dated, seams: seams, detour: lines, viaSplits: viaSplits, cost: cost, edges: edges);
+      Journey(legs, day: day, dated: dated, seams: seams, detour: lines, viaSplits: viaSplits, cost: cost, edges: edges, entry: entry, exit: exit);
 }
 
 /// 운휴 칸까지 지나 찾은 길에서 그날 운휴·비시즌인 칸의 노선들. 노선 표 순서다.
@@ -623,8 +670,8 @@ final class _Seat {
   bool? stands;
   bool? idle;
 
-  /// 같은 노드의 다른 노선 자리로 서지 않고 넘어갈 선로가 있는가([runsAcross]). 날짜를 아는 찾기와 모르는 찾기의 답이 다르다.
-  final across = <(_Seat, bool), bool>{};
+  /// 같은 노드의 다른 노선 자리로 서지 않고 넘어갈 선로가 있는가([runsAcross]). 온 쪽과 나가는 쪽마다 다르고, 날짜를 아는 찾기와 모르는 찾기의 답도 다르다.
+  final across = <(_Seat, String, String, bool), bool>{};
 
   String get node => place.node;
 }
@@ -928,10 +975,7 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
     final joins = <(_Seat, String, _Hop), List<NetPeriod>>{};
     for (final edition in service.editions) {
       if (day != null && !stateOfPeriod(day, edition.period).possible) continue;
-      final parts = edition.parts;
-      for (var k = 0; k + 1 < parts.length; k++) {
-        final p = parts[k];
-        final q = parts[k + 1];
+      for (final (p, q) in serviceJoints(service, edition)) {
         if (p.to != q.from || p.routeId == q.routeId) continue;
         final a = graph.seatAt(p.to, p.routeId);
         final b = graph.seatAt(p.to, q.routeId);
@@ -1063,9 +1107,9 @@ final class _Rules {
   /// 다른 노드로 걸어 갈아타면 두 끝 모두 서야 하고, 같은 노드면 둘 다 정차 공백이 아니어야 한다.
   bool canChange(_Seat a, _Seat b) => !identical(a.place, b.place) ? stands(a) && stands(b) : !idle(a) && !idle(b);
 
-  /// 같은 노드에서 다른 노선의 [b]로 서지 않고 넘어갈 선로가 있다([runsAcross]).
-  bool crosses(_Seat a, _Seat b, {required bool dated}) =>
-      a.across[(b, dated)] ??= runsAcross(network, a: a.routeId, b: b.routeId, node: a.node, day: day, dated: dated);
+  /// [before]에서 온 열차가 같은 노드에서 다른 노선의 [b]로 서지 않고, 되돌지도 않고 [after] 쪽으로 넘어갈 선로가 있다([runsAcross]).
+  bool crosses(_Seat a, _Seat b, {required String before, required String after, required bool dated}) => a.across[(b, before, after, dated)] ??=
+      runsAcross(network, a: a.routeId, b: b.routeId, node: a.node, day: day, dated: dated, before: before, after: after);
 
   /// [previous]에서 와서 이 자리에 서서 내릴 수 있다: 그날 서고, 한 방향 정차가 그 방향의 내림을 막지 않는다.
   /// 경유에서 같은 계통을 다시 탈 때 본다. 경계 판정의 통과 고정과 같은 규칙이다 (DESIGN §6.1).
@@ -1098,6 +1142,9 @@ int _walkMeters(int minutes) => minutes * railKmh * 1000 ~/ 60;
 /// G로 찾을 때의 환승 한 번: [transferMinutes]를 재래선 거리로 바꾼 값이다(10분 = 8.3 km).
 const _timedTransferMeters = transferMinutes * railKmh * 1000 ~/ 60;
 
+/// 끝에서 걷기([EndpointWalk])의 무게. 뒤에 탈 열차가 없어 환승의 10분을 더하지 않고 걷는 시간만 친다.
+int _endWalkMeters(int far, {required bool timed}) => timed ? far * walkWeight : far;
+
 /// 경로 단위로 누적되는 비교 키 (§2.4). 앞에서부터 사전식으로 본다. 네 칸의 뜻은 찾기 종류마다 다르다([_costOf]).
 typedef _Cost = (int, int, int, int);
 
@@ -1128,8 +1175,11 @@ enum _CostKind {
 /// 구조 환승, G를 바꾼 재래선 거리의 상한.
 typedef _Within = ({int transfers, int meters});
 
-/// 칸 하나를 [to] 노드 쪽으로 지나는 것.
+/// 칸 하나를 [to] 노드 쪽으로 지나는 것. 끝에서 걷기도 하나의 길이다([_walkWay]).
 typedef _Way = ({String edge, String to});
+
+/// 역 [from]에서 역 [to]로 끝에서 걷기. 칸 ID와 섞이지 않는 열쇠다.
+_Way _walkWay(Network network, String from, String to) => (edge: 'walk ${network.groupOf(from)}', to: network.groupOf(to));
 
 /// 찾기 조건.
 final class _Ask {
@@ -1144,17 +1194,20 @@ final class _Ask {
     this.walk = const {..._joinedWalks, TransferKind.walk},
     this.shinkansen = true,
     this.within,
+    this.ends = false,
+    this.fixed,
   });
 
   /// 경유역 원문(노드 ID)을 그 역 묶음의 노드 집합으로 바꾼다.
   factory _Ask.of(Network network, List<String> via, List<bool> viaChange) => via.isEmpty
-      ? const _Ask()
+      ? const _Ask(ends: true)
       : _Ask(
+          ends: true,
           via: [for (final node in via) network.stationNodes(node)],
           viaChange: [for (var i = 0; i < via.length; i++) i < viaChange.length && viaChange[i]],
         );
 
-  _Ask copy({_CostKind? kind, Set<String>? banned, Set<_Way>? bannedWays, int? cap, Set<String>? only, Set<TransferKind>? walk, bool? shinkansen, _Within? within}) => _Ask(
+  _Ask copy({_CostKind? kind, Set<String>? banned, Set<_Way>? bannedWays, int? cap, Set<String>? only, Set<TransferKind>? walk, bool? shinkansen, _Within? within, bool? ends, _Ends? fixed}) => _Ask(
         kind: kind ?? this.kind,
         banned: banned ?? this.banned,
         bannedWays: bannedWays ?? this.bannedWays,
@@ -1165,6 +1218,8 @@ final class _Ask {
         walk: walk ?? this.walk,
         shinkansen: shinkansen ?? this.shinkansen,
         within: within ?? this.within,
+        ends: ends ?? this.ends,
+        fixed: fixed ?? this.fixed,
       );
 
   final _CostKind kind;
@@ -1196,14 +1251,24 @@ final class _Ask {
 
   /// [_CostKind.timed]의 상한. 넘는 길은 찾지 않는다.
   final _Within? within;
+
+  /// 출발역에서 걸어 나가 타거나, 내린 역에서 도착역까지 걸을 수 있다(걷는 쌍은 [walk]가 거른다).
+  final bool ends;
+
+  /// 있으면 두 끝에서 걷는지와 타고 내리는 노드가 이것으로 정해져 있다(조합 검증).
+  final _Ends? fixed;
 }
+
+/// 걸어가서 탄 노드와 내려서 걷기 시작한 노드. 걷지 않은 끝은 null이다.
+typedef _Ends = ({String? entry, String? exit});
 
 /// [Journey.edges]와 짝인 허용 칸 열쇠.
 String _onlyKey(String edge, String route) => '$edge\u0000$route';
 
 _Cost _costOf(_CostKind kind, _Tally t) => switch (kind) {
   _CostKind.alt => (t.weighted, t.stale, 0, t.shink),
-  _CostKind.trunk || _CostKind.timed => (t.weighted, t.real, t.stale, 0),
+  // 나란한 두 노선(新潟–上沼垂信号場)을 섞어도 거리가 같으면 한 노선으로 가는 길이 먼저다
+  _CostKind.trunk || _CostKind.timed => (t.weighted, t.real, t.stale, t.crossed),
 };
 
 /// 찾은 길과 그 비용(찾기 종류의 거리 비용), 지난 운휴·비시즌 칸 수.
@@ -1226,13 +1291,12 @@ _Found? _search(
   final timed = kind == _CostKind.timed;
   final change = timed ? _timedTransferMeters : _transferMeters;
   // 같은 노드에서 서지 않고 다른 노선으로 지나가는 것(통과 고정)은 구조 환승이 아니다([rankingTransfers]). 날짜 모름이면 경계 판정([judgeBoundaryEarly])처럼
-  // 어느 날에도 서지 않은 자리만 통과로 본다. 넘어갈 선로가 있을 때만 지나간다(아래 go). 같은 노선의 다른 계통은 나가는 쪽까지 보아야 하므로 아래에서 다음 칸과 함께 탄다([_Seat.sameLine])
+  // 어느 날에도 서지 않은 자리만 통과로 본다. 넘어갈 선로가 있을 때만 지나간다. 이 자리와 같은 노선의 다른 계통은 나가는 쪽까지 보아야 하므로 아래에서 다음 칸과 함께 탄다([_Seat.sameLine])
   bool passes(_Seat seat) => dated ? !rules.stands(seat) : !network.stopsOn(seat.routeId, seat.node, null);
   bool seated(_Seat before, _Seat onto) =>
       identical(before.place, onto.place) &&
       network.routes[before.routeId]!.lineId != network.routes[onto.routeId]!.lineId &&
       (passes(before) || passes(onto));
-  int changing(_Seat before, _Seat onto) => timed && seated(before, onto) ? 0 : change;
   final within = timed ? ask.within : null;
   final banned = ask.banned;
   final bannedWays = ask.bannedWays;
@@ -1265,6 +1329,14 @@ _Found? _search(
   int state(_Seat seat, int layer, int changes, {String? from}) =>
       (changes * layers + layer) * span + seat.slot + (from == null ? 0 : 1 + (timed ? seat.arrivals[from]! : 0));
   bool usable(int suspended) => allowSuspended || suspended == 0;
+  // 끝에서 걷기 ([EndpointWalk]). 고른 두 역이 서로 갈아타는 역이면(さっぽろ–札幌) 걷기만 하면 되므로 끝에서 걷는 길을 내지 않는다. 고른 역도 그날
+  // 영업해야 한다
+  final fixed = ask.fixed;
+  final walksEnds = fixed != null ||
+      (ask.ends && !starts.any((place) => place.near.any((far) => far.kind != TransferKind.walk && goal.contains(far.place))));
+  bool open(_Place place) => place.boards.any((seat) => seat.hops.any((hop) => usable(hop.suspended)) && rules.stands(seat));
+  bool walksEnd(_Place station, _Place from, _Place to, TransferKind kind) =>
+      ask.walk.contains(kind) && !bannedWays.contains(_walkWay(network, from.node, to.node)) && open(station);
   // 경유 층 오름: 지금 층의 경유 묶음에 들었고, 「여기서 환승」이면 갈아탈(내릴) 때만 오른다
   int up(int layer, _Place place, {required bool changing}) {
     while (layer < via.length && via[layer].contains(place.node) && (changing || !viaChange[layer])) {
@@ -1274,18 +1346,31 @@ _Found? _search(
   }
 
   final states = span * layers * ((within?.transfers ?? 0) + 1);
-  // 상태마다 지금까지 가장 싼 것
-  final best = List<_Step?>.filled(states, null);
+  // 상태마다 지금까지 가장 싼 것. 마지막 하나는 도착역까지 걸어 끝난 상태다
+  final best = List<_Step?>.filled(states + 1, null);
   final heap = _Heap();
   // 노드·층·환승 수 → 거기서 먼저 내린 계통. 뒤에 온 자리의 환승은 비용이 같거나 크다. 먼저 내린 계통이 이미 다 내놓은 자리는 다시 보지 않는다
   final left = <int, List<({String route, int alt})>>{};
-  for (final place in starts) {
+  void start(_Place place, {_Place? walk, int far = 0}) {
     final layer = up(0, place, changing: true);
+    final tally = (weighted: _endWalkMeters(far, timed: timed), real: 0, stale: 0, shink: 0, alt: far, crossed: 0);
+    final cost = _costOf(kind, tally);
+    if (walk != null && !reaches(place, tally)) return;
     for (final seat in place.boards) {
       if (!seat.hops.any((hop) => usable(hop.suspended)) || !rules.stands(seat)) continue;
       final at = state(seat, layer, 0);
-      final tally = (weighted: 0, real: 0, stale: 0, shink: 0, alt: 0);
-      heap.add(best[at] = _Step(_costOf(kind, tally), tally, 0, seat, at: at, fresh: true, layer: layer, changes: 0));
+      if (!_better(cost, best[at]?.cost)) continue;
+      heap.add(best[at] = _Step(cost, tally, 0, seat, at: at, fresh: true, layer: layer, changes: 0, walk: walk));
+    }
+  }
+
+  for (final place in starts) {
+    if (fixed?.entry == null) start(place);
+    if (!walksEnds) continue;
+    for (final (place: far, :meters, :kind) in place.near) {
+      // 도착역으로 걸어가면 탈 것이 없다
+      if (goal.contains(far) || (fixed != null && fixed.entry != far.node) || !walksEnd(place, place, far, kind)) continue;
+      start(far, walk: place, far: meters);
     }
   }
   _Step? arrived;
@@ -1293,9 +1378,14 @@ _Found? _search(
     final step = heap.take();
     if (!identical(best[step.at], step)) continue;
     step.taken = true;
+    // 도착역까지 걸어 끝났다
+    if (step.at == states) {
+      arrived = step;
+      break;
+    }
     final seat = step.seat;
     final place = seat.place;
-    if (!step.fresh && step.layer == via.length && goal.contains(place) && rules.stands(seat)) {
+    if (fixed?.exit == null && !step.fresh && step.layer == via.length && goal.contains(place) && rules.stands(seat)) {
       arrived = step;
       break;
     }
@@ -1317,8 +1407,6 @@ _Found? _search(
       if (!fresh && (best[state(to, layer, changes)]?.taken ?? false)) return;
       // 다른 계통으로 갈아타면 비용에서 이긴 자리만 정차를 본다
       if (fresh && !identical(to, seat) && !rules.canChange(seat, to)) return;
-      // 서지 않는 자리에서는 갈아타지 못하고, 선로가 이어져 있을 때만 앉은 채 넘어간다
-      if (fresh && seated(seat, to) && !rules.crosses(seat, to, dated: dated)) return;
       heap.add(best[at] = _Step(cost, tally, step.suspended + suspended, to,
           at: at, fresh: fresh, layer: layer, changes: changes, edge: edge, before: step, onto: onto, seam: seam));
     }
@@ -1334,6 +1422,7 @@ _Found? _search(
       stale: t.stale + stale,
       shink: t.shink + shink,
       alt: t.alt + meters,
+      crossed: t.crossed,
     );
 
     // 경유에서 다시 탄 상태면 떠나는 방향도 한 방향 정차에 막히지 않아야 한다
@@ -1345,11 +1434,13 @@ _Found? _search(
       if (!usable(hop.suspended) || blocked(hop.edge, hop.to)) continue;
       if (only != null && !only.contains(_onlyKey(hop.edge, seat.routeId))) continue;
       if (again && !rules.leaves(seat, hop.to.node)) continue;
-      // 타고 온 칸을 바로 되짚기: 그 계통이 끝나는 막다른 곳이면 열차가 돌아 나가 무게가 없다. 계통 가운데면 내려서 반대 방향을
-      // 다시 타는 것이라 막 지난 경유역에서만 되고 환승 무게가 붙는다. 그래야 닫힌 계통에서 경유역까지 갔다 무게 없이
+      // 타고 온 칸을 바로 되짚기는 막 지난 경유역에서만 된다. 그 계통이 끝나는 막다른 곳이면 열차가 돌아 나가 무게가 없고, 계통 가운데면 내려서
+      // 반대 방향을 다시 타는 것이라 환승 무게가 붙는다. 경유가 아닌 곳에서 되짚으면 되돌 수 없는 갈림목을 끝 역까지 갔다 와서 환승 없이 넘어가게 된다
+      // (西調布→調布→京王多摩川을 相模原線만으로). 그래야 닫힌 계통에서 경유역까지 갔다 무게 없이
       // 되돌아오는 길이 반대쪽으로 도는 길을 이기지 않는다
-      final turn = hop.edge == step.edge && seat.hops.length > 1;
-      if (turn && !passed) continue;
+      final back = hop.edge == step.edge;
+      if (back && !passed) continue;
+      final turn = back && seat.hops.length > 1;
       final rode = ride(hop.to, hop.meters, hop.stale, hop.shink);
       go(
         hop.to,
@@ -1360,6 +1451,7 @@ _Found? _search(
                 stale: rode.stale,
                 shink: rode.shink,
                 alt: rode.alt + _transferMeters,
+                crossed: rode.crossed,
               )
             : rode,
         hop.suspended,
@@ -1387,8 +1479,26 @@ _Found? _search(
       );
     }
     final changed = up(step.layer, place, changing: true);
-    // 앞 계통에서 뒤 계통의 칸 [hop]까지 이어 달린다
-    void runOn(_Hop hop, {required bool counted}) {
+    // 여기서 내려 도착역까지 걷는다. 출발역으로 돌아와 걷는 것은 처음부터 걸었을 길이다
+    if (walksEnds && changed == via.length && nearGoal.contains(place) && !starts.contains(place) && rules.stands(seat)) {
+      for (final (place: far, :meters, :kind) in place.near) {
+        if (!goal.contains(far) || (fixed != null && fixed.exit != place.node) || !walksEnd(far, place, far, kind)) continue;
+        final tally = (
+          weighted: t.weighted + _endWalkMeters(meters, timed: timed),
+          real: t.real,
+          stale: t.stale,
+          shink: t.shink,
+          alt: t.alt + meters,
+          crossed: t.crossed,
+        );
+        final cost = _costOf(ask.kind, tally);
+        if (!reaches(far, tally) || !_better(cost, best[states]?.cost)) continue;
+        heap.add(best[states] =
+            _Step(cost, tally, step.suspended, seat, at: states, fresh: false, layer: changed, changes: step.changes, before: step, walk: far));
+      }
+    }
+    // 앞 계통에서 뒤 계통의 칸 [hop]까지 이어 달린다. [counted]면 G 말고 다른 비용은 갈아타기로 친다
+    void runOn(_Hop hop, {required bool counted, bool crossed = false}) {
       if (!usable(hop.suspended) || blocked(hop.edge, hop.to)) return;
       if (only != null && !only.contains(_onlyKey(hop.edge, hop.to.routeId))) return;
       final onto = graph.seatAt(place.node, hop.to.routeId);
@@ -1396,7 +1506,16 @@ _Found? _search(
       final rode = ride(hop.to, hop.meters, hop.stale, hop.shink);
       go(
         hop.to,
-        counted ? (weighted: rode.weighted, real: rode.real, stale: rode.stale, shink: rode.shink, alt: rode.alt + _transferMeters) : rode,
+        counted
+            ? (
+                weighted: rode.weighted + (timed ? 0 : change),
+                real: rode.real,
+                stale: rode.stale,
+                shink: rode.shink,
+                alt: rode.alt + _transferMeters,
+                crossed: rode.crossed + (crossed ? 1 : 0),
+              )
+            : rode,
         hop.suspended,
         up(changed, hop.to.place, changing: false),
         onto: changed,
@@ -1427,6 +1546,7 @@ _Found? _search(
           stale: t.stale,
           shink: t.shink,
           alt: t.alt + _transferMeters,
+          crossed: t.crossed,
         ),
         0,
         layer + 1,
@@ -1450,8 +1570,15 @@ _Found? _search(
       for (final to in at.boards) {
         // 먼저 내린 계통이 하나면 그 계통으로 갈아타는 것만 남는다
         if (to.routeId == seat.routeId) continue;
-        if ((many || (first != null && to.routeId != first)) && !seated(seat, to)) continue;
-        final weighted = t.weighted + changing(seat, to) + (timed ? far * walkWeight : far);
+        // 서지 않는 자리에서는 갈아타지 못한다. 선로가 이어져 있으면 앉은 채 넘어가고, 되돌지 않는지는 나가는 쪽까지 보아야 하므로 뒤 칸을 함께 탄다
+        if (seated(seat, to)) {
+          for (final hop in to.hops) {
+            if (rules.crosses(seat, to, before: came.seat.node, after: hop.to.node, dated: dated)) runOn(hop, counted: true, crossed: true);
+          }
+          continue;
+        }
+        if (many || (first != null && to.routeId != first)) continue;
+        final weighted = t.weighted + change + (timed ? far * walkWeight : far);
         // 이미 더 싸게 탄 자리다
         if (within == null) {
           final held = best[state(to, onward, 0)]?.cost;
@@ -1465,11 +1592,12 @@ _Found? _search(
             stale: t.stale,
             shink: t.shink,
             alt: t.alt + _transferMeters + far,
+            crossed: t.crossed,
           ),
           0,
           onward,
           fresh: true,
-          change: changing(seat, to) > 0,
+          change: true,
         );
       }
     }
@@ -1491,9 +1619,11 @@ _Found? _search(
       board(far, meters, onward);
     }
   }
-  if (arrived == null) return null;
-  final journey = _journeyOf(network, arrived, day, date, dated: dated, via: viaChange);
-  return journey == null ? null : (journey: journey, weighted: arrived.tally.weighted, real: arrived.tally.real, suspended: arrived.suspended);
+  final last = arrived;
+  if (last == null) return null;
+  final walked = last.at == states;
+  final journey = _journeyOf(network, walked ? last.before! : last, day, date, dated: dated, via: viaChange, exit: walked ? last.walk : null, cost: last.tally.alt);
+  return journey == null ? null : (journey: journey, weighted: last.tally.weighted, real: last.tally.real, suspended: last.suspended);
 }
 
 /// 길 위 한 자리: 노드, 계통, 경유 층, 이 자리로 온 칸(칸을 타지 않았으면 null), 이 자리에서 시작한 이음매.
@@ -1512,9 +1642,13 @@ Journey? _journeyOf(
   DateSpan? date, {
   required bool dated,
   required List<bool> via,
+  required int cost,
+  _Place? exit,
 }) {
   final marks = <_Mark>[];
+  _Place? entry;
   for (_Step? at = arrived; at != null; at = at.before) {
+    if (at.before == null) entry = at.walk;
     marks.add((node: at.seat.node, route: at.seat.routeId, layer: at.layer, edge: at.edge, seam: null));
     if (at.onto case final onto?) marks.add((node: at.before!.seat.node, route: at.seat.routeId, layer: onto, edge: null, seam: at.seam));
   }
@@ -1583,6 +1717,9 @@ Journey? _journeyOf(
     start = at;
   }
   if (legs.isEmpty) return null;
+  EndpointWalk? walkBetween(_Place? station, String rail) => station == null
+      ? null
+      : EndpointWalk(nodeId: station.node, minutes: network.walkMinutes(station.node, rail)!, kind: network.transferKind(station.node, rail, day)!);
   return Journey(
     legs,
     day: day,
@@ -1596,8 +1733,10 @@ Journey? _journeyOf(
           glue: _glues(resolver, legs[boundary], legs[boundary + 1], legEdges[boundary], legEdges[boundary + 1], on),
         ),
     ],
-    cost: arrived.tally.alt,
+    cost: cost,
     edges: legEdges,
+    entry: walkBetween(entry, legs.first.from),
+    exit: walkBetween(exit, legs.last.to),
   );
 }
 

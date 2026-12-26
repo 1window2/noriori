@@ -131,6 +131,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$date$ko date = Translations$date$ko._(_root);
 	late final Translations$pack$ko pack = Translations$pack$ko._(_root);
 	late final Translations$planned$ko planned = Translations$planned$ko._(_root);
+	late final Translations$station$ko station = Translations$station$ko._(_root);
 }
 
 // Path: app
@@ -592,11 +593,11 @@ class Translations$record$ko {
 	/// ko: '이 노선의 기록 · $n건'
 	String lineRides({required Object n}) => '이 노선의 기록 · ${n}건';
 
-	/// ko: '이 역을 지난 기록 · $n건'
-	String stationRides({required Object n}) => '이 역을 지난 기록 · ${n}건';
-
 	/// ko: '기록 보기'
 	String get showRides => '기록 보기';
+
+	/// ko: '방문일 수정: $name'
+	String visitEdit({required Object name}) => '방문일 수정: ${name}';
 
 	/// ko: '삭제: $name'
 	String visitDelete({required Object name}) => '삭제: ${name}';
@@ -1913,8 +1914,8 @@ class Translations$lineDetail$ko {
 	/// ko: '이 노선 탑승 기록 모두 지우기'
 	String get clear => '이 노선 탑승 기록 모두 지우기';
 
-	/// ko: '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환'
-	String get hint => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환';
+	/// ko: '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세'
+	String get hint => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세';
 
 	/// ko: '$from~$to, 탄 구간. 누르면 탑승 표시 해제'
 	String sectionRidden({required Object from, required Object to}) => '${from}~${to}, 탄 구간. 누르면 탑승 표시 해제';
@@ -2570,6 +2571,11 @@ class Translations$journey$ko {
 	/// ko: '경유역 바꾸기'
 	String get viaFull => '경유역 바꾸기';
 
+	/// ko: '(other) {$n개 역}'
+	String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '${n}개 역',
+	);
+
 	/// ko: '(other) {노선 $n}'
 	String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '노선 ${n}',
@@ -2583,6 +2589,15 @@ class Translations$journey$ko {
 
 	/// ko: '하차'
 	String get stopExit => '하차';
+
+	/// ko: '출발 $kind'
+	String walkStart({required Object kind}) => '출발 ${kind}';
+
+	/// ko: '도착 $kind'
+	String walkEnd({required Object kind}) => '도착 ${kind}';
+
+	/// ko: '기록 제외'
+	String get notRecorded => '기록 제외';
 
 	/// ko: '이어 탄 기록 수정'
 	String get editTitle => '이어 탄 기록 수정';
@@ -2816,9 +2831,6 @@ class Translations$mapSheet$ko {
 
 	/// ko: '$line 노선 상세'
 	String lineInfo({required Object line}) => '${line} 노선 상세';
-
-	/// ko: '$station · 이 역을 지나는 노선'
-	String stationPickerLabel({required Object station}) => '${station} · 이 역을 지나는 노선';
 }
 
 // Path: date
@@ -3009,6 +3021,146 @@ class Translations$planned$ko {
 
 	/// ko: '+예정 $n'
 	String plus({required Object n}) => '+예정 ${n}';
+}
+
+// Path: station
+class Translations$station$ko {
+	Translations$station$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '역 상세'
+	String get open => '역 상세';
+
+	/// ko: '역 상세 펼치기'
+	String get expand => '역 상세 펼치기';
+
+	/// ko: '역 상세 접기'
+	String get collapse => '역 상세 접기';
+
+	/// ko: '닫기'
+	String get close => '닫기';
+
+	/// ko: '역 없음'
+	String get missing => '역 없음';
+
+	/// ko: '$line, 역 번호 $number'
+	String number({required Object line, required Object number}) => '${line}, 역 번호 ${number}';
+
+	/// ko: '역 번호 $number'
+	String numberOnly({required Object number}) => '역 번호 ${number}';
+
+	/// ko: '$line, 옛 역 번호 $number'
+	String formerNumber({required Object line, required Object number}) => '${line}, 옛 역 번호 ${number}';
+
+	/// ko: '~$year'
+	String until({required Object year}) => '~${year}';
+
+	/// ko: '가 봤음'
+	String get visited => '가 봤음';
+
+	/// ko: '(other) {지난 기록 $n건}'
+	String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '지난 기록 ${n}건',
+	);
+
+	/// ko: '폐역'
+	String get closed => '폐역';
+
+	/// ko: '개업 전'
+	String get before => '개업 전';
+
+	/// ko: '이 역의 다른 노선'
+	String get otherLines => '이 역의 다른 노선';
+
+	/// ko: '번호 없는 계통 $n'
+	String unnumbered({required Object n}) => '번호 없는 계통 ${n}';
+
+	/// ko: '$name 외 $n'
+	String more({required Object name, required Object n}) => '${name} 외 ${n}';
+
+	/// ko: '이웃 역 $names'
+	String nextTo({required Object names}) => '이웃 역 ${names}';
+
+	/// ko: '방문 기록'
+	String get visits => '방문 기록';
+
+	/// ko: '방문일 수정'
+	String get editDate => '방문일 수정';
+
+	/// ko: '연혁'
+	String get history => '연혁';
+
+	/// ko: '전체 $n건'
+	String allEvents({required Object n}) => '전체 ${n}건';
+
+	/// ko: '개업'
+	String get opened => '개업';
+
+	/// ko: '폐역'
+	String get closing => '폐역';
+
+	/// ko: '$lines 정차 시작'
+	String lineOpened({required Object lines}) => '${lines} 정차 시작';
+
+	/// ko: '$lines 정차 종료'
+	String lineClosed({required Object lines}) => '${lines} 정차 종료';
+
+	/// ko: '마지막 영업일 $date'
+	String lastDay({required Object date}) => '마지막 영업일 ${date}';
+
+	/// ko: '여객 취급 종료 · 신호장·분기점'
+	String get downgraded => '여객 취급 종료 · 신호장·분기점';
+
+	/// ko: '이설'
+	String get moved => '이설';
+
+	/// ko: '운휴'
+	String get suspended => '운휴';
+
+	/// ko: '운행 재개'
+	String get resumed => '운행 재개';
+
+	/// ko: '$lines $what'
+	String onLines({required Object lines, required Object what}) => '${lines} ${what}';
+
+	/// ko: '역 이름 $from → $to'
+	String renamed({required Object from, required Object to}) => '역 이름 ${from} → ${to}';
+
+	/// ko: '역 번호 $from → $to'
+	String renumbered({required Object from, required Object to}) => '역 번호 ${from} → ${to}';
+
+	/// ko: '이설 전 역'
+	String get beforeMove => '이설 전 역';
+
+	/// ko: '이설 뒤 역'
+	String get afterMove => '이설 뒤 역';
+
+	/// ko: '역 정보'
+	String get info => '역 정보';
+
+	/// ko: '도도부현'
+	String get pref => '도도부현';
+
+	/// ko: '운영사'
+	String get operators => '운영사';
+
+	/// ko: '노선 종류'
+	String get lineTypes => '노선 종류';
+
+	/// ko: '노선별 이름'
+	String get lineNames => '노선별 이름';
+
+	/// ko: '다른 이름'
+	String get aliases => '다른 이름';
+
+	/// ko: '옛 이름'
+	String get formerNames => '옛 이름';
+
+	/// ko: '$line: $name'
+	String listed({required Object line, required Object name}) => '${line}: ${name}';
 }
 
 // Path: map.chip
@@ -3735,8 +3887,8 @@ extension on Translations {
 			'record.noMatch' => '조건에 맞는 기록 없음',
 			'record.resetFilter' => '필터 초기화',
 			'record.lineRides' => ({required Object n}) => '이 노선의 기록 · ${n}건',
-			'record.stationRides' => ({required Object n}) => '이 역을 지난 기록 · ${n}건',
 			'record.showRides' => '기록 보기',
+			'record.visitEdit' => ({required Object name}) => '방문일 수정: ${name}',
 			'record.visitDelete' => ({required Object name}) => '삭제: ${name}',
 			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개 노선 경유', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} 구간',
@@ -4204,7 +4356,7 @@ extension on Translations {
 			'lineDetail.open' => '노선 상세',
 			'lineDetail.record' => '이 노선 기록하기',
 			'lineDetail.clear' => '이 노선 탑승 기록 모두 지우기',
-			'lineDetail.hint' => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환',
+			'lineDetail.hint' => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세',
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}~${to}, 탄 구간. 누르면 탑승 표시 해제',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}~${to}, 안 탄 구간. 누르면 탑승 표시',
 			'lineDetail.stopNode' => ({required Object name}) => '${name} 방문 표시 바꾸기',
@@ -4381,10 +4533,14 @@ extension on Translations {
 			'journey.viaStation' => ({required Object name}) => '${name} 경유',
 			'journey.viaHint' => '원하는 경로가 없으면 경유역 추가',
 			'journey.viaFull' => '경유역 바꾸기',
+			'journey.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개 역', ), 
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
 			'journey.candidate' => ({required Object n}) => '${n}번 후보',
 			'journey.stopBoard' => '승차',
 			'journey.stopExit' => '하차',
+			'journey.walkStart' => ({required Object kind}) => '출발 ${kind}',
+			'journey.walkEnd' => ({required Object kind}) => '도착 ${kind}',
+			'journey.notRecorded' => '기록 제외',
 			'journey.editTitle' => '이어 탄 기록 수정',
 			'journey.editSave' => '저장',
 			'journey.storedRoute' => '저장된 경로',
@@ -4460,7 +4616,6 @@ extension on Translations {
 			'mapSheet.partlyClosed' => '이 구간 폐지',
 			'mapSheet.closed' => '폐선',
 			'mapSheet.lineInfo' => ({required Object line}) => '${line} 노선 상세',
-			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · 이 역을 지나는 노선',
 			'countryNames.0' => '러시아',
 			'countryNames.1' => '대한민국',
 			'countryNames.2' => '북한',
@@ -4575,6 +4730,51 @@ extension on Translations {
 			'planned.section' => '탑승',
 			'planned.ridden' => '탄 기록',
 			'planned.plus' => ({required Object n}) => '+예정 ${n}',
+			'station.open' => '역 상세',
+			'station.expand' => '역 상세 펼치기',
+			'station.collapse' => '역 상세 접기',
+			'station.close' => '닫기',
+			'station.missing' => '역 없음',
+			'station.number' => ({required Object line, required Object number}) => '${line}, 역 번호 ${number}',
+			'station.numberOnly' => ({required Object number}) => '역 번호 ${number}',
+			'station.formerNumber' => ({required Object line, required Object number}) => '${line}, 옛 역 번호 ${number}',
+			'station.until' => ({required Object year}) => '~${year}',
+			'station.visited' => '가 봤음',
+			'station.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '지난 기록 ${n}건', ), 
+			'station.closed' => '폐역',
+			'station.before' => '개업 전',
+			'station.otherLines' => '이 역의 다른 노선',
+			'station.unnumbered' => ({required Object n}) => '번호 없는 계통 ${n}',
+			'station.more' => ({required Object name, required Object n}) => '${name} 외 ${n}',
+			'station.nextTo' => ({required Object names}) => '이웃 역 ${names}',
+			'station.visits' => '방문 기록',
+			'station.editDate' => '방문일 수정',
+			'station.history' => '연혁',
+			'station.allEvents' => ({required Object n}) => '전체 ${n}건',
+			'station.opened' => '개업',
+			'station.closing' => '폐역',
+			'station.lineOpened' => ({required Object lines}) => '${lines} 정차 시작',
+			'station.lineClosed' => ({required Object lines}) => '${lines} 정차 종료',
+			_ => null,
+		} ?? switch (path) {
+			'station.lastDay' => ({required Object date}) => '마지막 영업일 ${date}',
+			'station.downgraded' => '여객 취급 종료 · 신호장·분기점',
+			'station.moved' => '이설',
+			'station.suspended' => '운휴',
+			'station.resumed' => '운행 재개',
+			'station.onLines' => ({required Object lines, required Object what}) => '${lines} ${what}',
+			'station.renamed' => ({required Object from, required Object to}) => '역 이름 ${from} → ${to}',
+			'station.renumbered' => ({required Object from, required Object to}) => '역 번호 ${from} → ${to}',
+			'station.beforeMove' => '이설 전 역',
+			'station.afterMove' => '이설 뒤 역',
+			'station.info' => '역 정보',
+			'station.pref' => '도도부현',
+			'station.operators' => '운영사',
+			'station.lineTypes' => '노선 종류',
+			'station.lineNames' => '노선별 이름',
+			'station.aliases' => '다른 이름',
+			'station.formerNames' => '옛 이름',
+			'station.listed' => ({required Object line, required Object name}) => '${line}: ${name}',
 			_ => null,
 		};
 	}

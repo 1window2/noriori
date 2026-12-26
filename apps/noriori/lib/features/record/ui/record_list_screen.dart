@@ -19,6 +19,7 @@ import '../controller/trip_controller.dart';
 import 'journey_rows.dart';
 import 'planned_banner.dart';
 import 'ride_query_bar.dart';
+import 'station_actions.dart';
 import 'trip_screens.dart';
 import 'record_layout.dart';
 
@@ -279,7 +280,6 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
             for (var i = 0; i < journey.members.length; i++) {
               items.add((kind: _Kind.child, unit: unit, child: i));
             }
-            items.add((kind: _Kind.foot, unit: unit, child: -1));
           }
       }
     }
@@ -332,18 +332,17 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
             itemBuilder: (context, index) {
               final item = items[index];
               final row = _row(found, item, picking, index == firstHit ? _firstHit : null);
-              // 상자(일반 줄·접힌 묶음·펼친 묶음의 발) 사이는 선 없이 간격 8dp다. 펼친 묶음 안의 조각은 붙는다 (§2.2)
+              // 상자(일반 줄·접힌 묶음·펼친 묶음의 마지막 하위) 사이는 선 없이 간격 8dp다. 펼친 묶음 안의 조각은 붙는다 (§2.2)
               final closes = switch (item.kind) {
-                _Kind.single || _Kind.foot => true,
+                _Kind.single => true,
                 _Kind.head => item.child == 0,
-                _Kind.child => false,
+                _Kind.child => item.child == (item.unit as JourneyUnit).journey.members.length - 1,
               };
               final after = closes && index + 1 < items.length ? const SizedBox(height: journeyGap) : null;
               final key = switch (item.kind) {
                 _Kind.single => ValueKey(('r', (item.unit as SingleUnit).ride.rideId.value)),
                 _Kind.head => ValueKey(('j', (item.unit as JourneyUnit).key.value)),
                 _Kind.child => ValueKey(('r', (item.unit as JourneyUnit).journey.members[item.child].rideId.value)),
-                _Kind.foot => ValueKey(('jf', (item.unit as JourneyUnit).key.value)),
               };
               return KeyedSubtree(
                 key: key,
@@ -406,13 +405,11 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
           picked: picking ? _picked.contains(ride.rideId) : null,
           onPick: () => _flip(ride.rideId),
         );
-      case _Kind.foot:
-        return const JourneyFoot();
     }
   }
 }
 
-enum _Kind { single, head, child, foot }
+enum _Kind { single, head, child }
 
 /// 목록 항목 하나. [child]는 하위 줄이면 묶음 안 번호, 머리면 펼침(1)·접힘(0)이다.
 typedef _Item = ({_Kind kind, RideListUnit unit, int child});
@@ -432,7 +429,16 @@ class FilteredRidesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: NoWidowText(name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        actions: [RideQueryActions(scope: scope), const SizedBox(width: 4)],
+        actions: [
+          if (scope.station case final station?)
+            IconButton(
+              tooltip: context.t.station.open,
+              icon: const Icon(Icons.info_outline),
+              onPressed: () => openStation(context, ref, station),
+            ),
+          RideQueryActions(scope: scope),
+          const SizedBox(width: 4),
+        ],
       ),
       body: SafeArea(top: false, child: RecordListScreen(scope: scope)),
     );

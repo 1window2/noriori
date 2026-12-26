@@ -35,6 +35,10 @@ class LongWordText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) => NoWidowText(text, style: fitLongWord(context, text, DefaultTextStyle.of(context).style.merge(style), box.maxWidth)),
+        builder: (context, box) {
+          final fitted = fitLongWord(context, text, DefaultTextStyle.of(context).style.merge(style), box.maxWidth);
+          // 마지막 두 낱말을 묶은 덩어리가 칸보다 넓으면 묶지 않는다(「Karasuma Lin/e」)
+          return noWidowWithin(context, text, fitted, box.maxWidth) == text ? Text(text, style: fitted) : NoWidowText(text, style: fitted);
+        },
       );
 }

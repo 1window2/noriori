@@ -1,0 +1,48 @@
+See everything about a station in one place, and get better routes for trips over several lines.
+
+NEW
+
+Station Details
+• Tap a station on the map to open its details; pull the panel up to see more
+• The map stays usable: tap another station to switch, or an empty spot to close
+• Every line and service at the station, with the stops before and after it
+• Tap a line or service to log a ride from that station
+• Mark a visit, open your past rides there, and see nearby transfer stations
+• Station history: opening, moves, renames, suspensions and closure
+• Also opens from line details, visited stations, ride lists and search
+
+Official Station Numbers
+• 6,430 numbers in use today at 5,602 stations across Japan, shown with each line's symbol
+• Past numbers of renumbered and closed stations
+
+Walks at the Start or End of a Route
+• Routes can start or end with a short walk to a nearby transfer station
+• Susukino to Sapporo (JR) now gives the direct subway and a short walk, not a long detour
+• Only the lines you rode are logged, not the walk
+
+Stops in Multi-Line Routes
+• Each route and line shows its distance and number of stops
+• Tap a line to see the stops in between
+
+IMPROVED
+
+Multi-Line Routes
+• Staying on the same train is now the default where one service continues, such as the Yamanote Line at Tabata and the Keihin-Tohoku Line at Tokyo
+• Better ranking of subway routes: Ueno to Shibuya now starts with the Ginza Line
+• Very short Shinkansen hops that save little time are no longer suggested
+• Transfers between two stations with the same name now show the operator or line you walk to
+
+Lists and Search
+• Rides in an expanded journey now have the same row height
+• Visited Stations: tap a row for the station's details, or the calendar button to change the date
+• The map button in search now opens the station's details too
+
+FIXED
+• Riding a loop line past the point where the loop closes, such as Osaki to Tamachi on the Yamanote Line, no longer counts as a transfer
+• Multi-line routes no longer reverse at a junction where the train does not stop, such as Nishi-Chofu to Keio-Tamagawa
+• Android: the back button works again after opening Years in Stats and returning to the map
+• The road section of the Yutorito Line, which cannot be logged, no longer appears in search
+• Line symbols for the Tosa Kuroshio Railway, and the I and N symbols of the Kagoshima City Tram
+• A missing former name of the Kasuga 2-chome tram stop in Tokyo
+
+Data edition 2026-12-26.1

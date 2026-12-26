@@ -33,9 +33,12 @@ import 'session_save_bar.dart' show LapCounter, summaryRoom;
 /// [edit]를 주면 기록 수정의 「계통으로 다시 고르기」다. 부른 쪽이 `serviceSessionProvider`를 제 ProviderScope로 덮어 연다.
 /// 저장된 구간을 미리 고르고, 단추는 「적용」이며 고른 구간([DraftReady], 운행 계통 유지)을 돌려주며 닫는다.
 class ServiceSessionScreen extends ConsumerStatefulWidget {
-  const ServiceSessionScreen({super.key, required this.serviceId, this.edit});
+  const ServiceSessionScreen({super.key, required this.serviceId, this.fromNode, this.edit});
 
   final String serviceId;
+
+  /// 출발역으로 골라 둘 역(노드 ID). 역 상세에서 열 때 준다.
+  final String? fromNode;
   final ServiceEditSeed? edit;
 
   @override
@@ -64,7 +67,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       final controller = ref.read(serviceSessionProvider.notifier);
       found = await switch (widget.edit) {
         final seed? => controller.openForEdit(widget.serviceId, seed),
-        null => controller.open(widget.serviceId),
+        null => controller.open(widget.serviceId, fromNode: widget.fromNode),
       };
     }, failed: context.t.app.loadFailed);
     if (!found && mounted) context.pop();

@@ -42,8 +42,11 @@ final class ServiceStop {
   /// 이 역까지 온 부분의 공식 계통.
   final String route;
 
-  /// 그 판의 계통 열차가 서는 역이다. 화면은 선 역만 보이고, 구간 분해는 서지 않는 역까지 넣은 목록으로 한다.
+  /// 그날(날짜를 모르면 그 판의 기간에) 계통 열차가 서는 역이다. 화면은 선 역만 보이고, 구간 분해는 서지 않는 역까지 넣은 목록으로 한다.
   final bool halts;
+
+  ServiceStop _halting() =>
+      ServiceStop(index: index, node: node, part: part, meters: meters, route: route, onward: onward, jumped: jumped);
 }
 
 /// 운행 계통을 공식 구간으로 나눈다 (ARCHITECTURE `ServiceSplitter`, DESIGN §2.8 H).
@@ -106,9 +109,14 @@ final class ServiceSplitter {
   ///
   /// [edition]을 주지 않으면 그날의 판([layout])이다. 정차하지 않는 역도 들어 있다([ServiceStop.halts]).
   /// 구간 분해([legs])는 이 전체 목록으로 해야 서지 않는 역에서 노선이 바뀌어도 맞게 나뉜다.
+  ///
+  /// 판의 정차역 가운데 그날 그 노선이 서지 않는 역은 서지 않는 역이다. 칸은 지금까지 있던 모든 역에서 나뉘어 있어, 모든 역에 서는 계통의
+  /// 경로에는 옛 역(1989년에 옮긴 金山橋)도 끼어 있다. 날짜를 모르거나 그날이 판 밖이면 판의 기간에 한 번이라도 서는 역이다.
   List<ServiceStop> stops(NetService service, DateSpan? date, {NetServiceEdition? edition}) {
     final chosen = edition ?? layout(service, date);
     if (chosen == null) return const [];
+    final on = date != null && stateOfPeriod(date, chosen.period).possible ? date : null;
+    bool halts(String route, String node) => network.isShown(node) && chosen.halts(node) && _served(route, node, on, chosen);
     final stops = <ServiceStop>[];
     var meters = 0;
     for (final (index, part) in chosen.parts.indexed) {
@@ -121,7 +129,11 @@ final class ServiceSplitter {
         final shown = network.isShown(node);
         final joint = (at == 0 && index > 0) || (at == expansion.nodes.length - 1 && index + 1 < chosen.parts.length);
         if (!shown && !joint) continue;
-        if (stops.isNotEmpty && stops.last.node == node) continue;
+        if (stops.isNotEmpty && stops.last.node == node) {
+          // 부분이 바뀌는 역은 앞뒤 어느 노선이든 서면 선다
+          if (!stops.last.halts && halts(part.routeId, node)) stops.add(stops.removeLast()._halting());
+          continue;
+        }
         // 부분이 같은 역 묶음의 다른 노드로 넘어가면 한 역 줄로 두고, 다음 부분이 쓸 노드만 적는다
         if (at == 0 && stops.isNotEmpty && stops.last.part != index && network.sameStation(stops.last.node, node)) {
           final last = stops.removeLast();
@@ -131,7 +143,7 @@ final class ServiceSplitter {
             part: last.part,
             meters: last.meters,
             route: last.route,
-            halts: last.halts || chosen.halts(node),
+            halts: last.halts || halts(part.routeId, node),
             onward: node,
           ));
           continue;
@@ -142,12 +154,19 @@ final class ServiceSplitter {
           part: index,
           meters: meters,
           route: part.routeId,
-          halts: shown && chosen.halts(node),
+          halts: halts(part.routeId, node),
           jumped: at == 0 && index > 0 && stops.isNotEmpty,
         ));
       }
     }
     return stops;
+  }
+
+  /// 계통 [route]의 열차가 [node]에 [on]에(없으면 판 [edition]의 기간에) 서는가. 그 노선의 정차 행이 없는 역은 판의 정차역 목록을 따른다.
+  bool _served(String route, String node, DateSpan? on, NetServiceEdition edition) {
+    if (!network.hasStopRow([route], node)) return true;
+    if (on != null) return network.stopsOn(route, node, on);
+    return network.stops(route).any((stop) => stop.node == node && stop.isStop && overlap(stop.period, edition.period).possible);
   }
 
   /// 계통 열차가 서는 역만. 화면의 행이다. 거리와 자리는 전체 목록의 값 그대로다.

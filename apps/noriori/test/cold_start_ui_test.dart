@@ -96,7 +96,7 @@ void main() {
     Rect panel(WidgetTester tester) => tester.getRect(
           find.descendant(
             of: find.byType(ContinueSheet),
-            matching: find.byWidgetPredicate((widget) => widget is Container && widget.decoration is BoxDecoration && (widget.decoration! as BoxDecoration).borderRadius != null && (widget.decoration! as BoxDecoration).boxShadow != null),
+            matching: find.byWidgetPredicate((widget) => widget is DecoratedBox && widget.decoration is BoxDecoration && (widget.decoration as BoxDecoration).borderRadius != null && (widget.decoration as BoxDecoration).boxShadow != null),
           ).first,
         );
 

@@ -186,8 +186,8 @@
     "noMatch": "조건에 맞는 기록 없음",
     "resetFilter": "필터 초기화",
     "lineRides": "이 노선의 기록 · $n건",
-    "stationRides": "이 역을 지난 기록 · $n건",
     "showRides": "기록 보기",
+    "visitEdit": "방문일 수정: $name",
     "visitDelete": "삭제: $name",
     "journeyVia": {
       "other": "$n개 노선 경유"
@@ -759,7 +759,7 @@
     "open": "노선 상세",
     "record": "이 노선 기록하기",
     "clear": "이 노선 탑승 기록 모두 지우기",
-    "hint": "구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환",
+    "hint": "구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세",
     "sectionRidden": "$from~$to, 탄 구간. 누르면 탑승 표시 해제",
     "sectionOpen": "$from~$to, 안 탄 구간. 누르면 탑승 표시",
     "stopNode": "$name 방문 표시 바꾸기",
@@ -992,12 +992,18 @@
     "viaStation": "$name 경유",
     "viaHint": "원하는 경로가 없으면 경유역 추가",
     "viaFull": "경유역 바꾸기",
+    "stops": {
+      "other": "$n개 역"
+    },
     "linesCount": {
       "other": "노선 $n"
     },
     "candidate": "${n}번 후보",
     "stopBoard": "승차",
     "stopExit": "하차",
+    "walkStart": "출발 $kind",
+    "walkEnd": "도착 $kind",
+    "notRecorded": "기록 제외",
     "editTitle": "이어 탄 기록 수정",
     "editSave": "저장",
     "storedRoute": "저장된 경로",
@@ -1088,8 +1094,7 @@
     "pickerLabel": "이 자리를 지나는 노선",
     "partlyClosed": "이 구간 폐지",
     "closed": "폐선",
-    "lineInfo": "$line 노선 상세",
-    "stationPickerLabel": "$station · 이 역을 지나는 노선"
+    "lineInfo": "$line 노선 상세"
   },
   "countryNames": [
     "러시아",
@@ -1218,5 +1223,52 @@
     "section": "탑승",
     "ridden": "탄 기록",
     "plus": "+예정 $n"
+  },
+  "station": {
+    "open": "역 상세",
+    "expand": "역 상세 펼치기",
+    "collapse": "역 상세 접기",
+    "close": "닫기",
+    "missing": "역 없음",
+    "number": "$line, 역 번호 $number",
+    "numberOnly": "역 번호 $number",
+    "formerNumber": "$line, 옛 역 번호 $number",
+    "until": "~$year",
+    "visited": "가 봤음",
+    "rides": {
+      "other": "지난 기록 $n건"
+    },
+    "closed": "폐역",
+    "before": "개업 전",
+    "otherLines": "이 역의 다른 노선",
+    "unnumbered": "번호 없는 계통 $n",
+    "more": "$name 외 $n",
+    "nextTo": "이웃 역 $names",
+    "visits": "방문 기록",
+    "editDate": "방문일 수정",
+    "history": "연혁",
+    "allEvents": "전체 $n건",
+    "opened": "개업",
+    "closing": "폐역",
+    "lineOpened": "$lines 정차 시작",
+    "lineClosed": "$lines 정차 종료",
+    "lastDay": "마지막 영업일 $date",
+    "downgraded": "여객 취급 종료 · 신호장·분기점",
+    "moved": "이설",
+    "suspended": "운휴",
+    "resumed": "운행 재개",
+    "onLines": "$lines $what",
+    "renamed": "역 이름 $from → $to",
+    "renumbered": "역 번호 $from → $to",
+    "beforeMove": "이설 전 역",
+    "afterMove": "이설 뒤 역",
+    "info": "역 정보",
+    "pref": "도도부현",
+    "operators": "운영사",
+    "lineTypes": "노선 종류",
+    "lineNames": "노선별 이름",
+    "aliases": "다른 이름",
+    "formerNames": "옛 이름",
+    "listed": "$line: $name"
   }
 }

@@ -27,7 +27,7 @@ ENT={'line_mark':'line_id','service_mark':'service_id','name':'entity_id','name_
      'archive_line':'id','archive_node_link':'archive_id','route_link':'route_id','route_link_reverse':'route_id','route_link_carryover':'route_id',
      'route_parallel':'route_id','route_temp_window':'route_id','track_link':'at_node','hub_pair':'hub_id','walk_pair':'node_a','station_split':'node_a','stop_direction':'node_id',
      'service':'id','service_edition':'service_id','denominator_unit':'edge_id','route':'id','closed_section':'line_id','map_marker':'id','node_move':'old_node',
-     'bus_section':'line_id','line_hue':'line_id','service_hue':'service_id','line_own_hue':'line_id'}
+     'bus_section':'line_id','line_hue':'line_id','service_hue':'service_id','line_own_hue':'line_id','station_number':'coalesce(line_id,service_id)'}   # 역 번호는 노선(계통)째 붙으므로 날짜도 주인 하나로 찾는다
 # 다른 표의 기간을 옮겨 적은 파생 표
 DERIVED={'route_link','route_link_reverse','route_link_carryover','route_parallel','route_stop_select','route_stop_gap','route_stop_carryover','denominator_unit',
          'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair','walk_pair','line_hue','service_hue','line_own_hue'}
@@ -37,7 +37,7 @@ TL={'line_mark':'노선 기호','service_mark':'계통 기호','name':'이름','
     'bus_section':'대행 버스','route':'계통','route_link':'직통·이음','route_link_reverse':'직통·이음(역방향)','route_link_carryover':'직통·이음(이관)',
     'route_parallel':'병주','route_stop_select':'정차 선택','route_stop_gap':'정차 틈','route_stop_carryover':'정차(이관)','denominator_unit':'분모 단위',
     'edge_attr':'칸 속성','closed_section':'폐지 구간','map_marker':'지도 표식','stop_mark':'정차 표시','stop_mark_route':'정차 표시','name_route':'계통별 이름',
-    'archive_node_link':'열람 전용 이음','hub_pair':'환승 짝','walk_pair':'도보환승 짝','line_hue':'노선 색','service_hue':'계통 색','line_own_hue':'노선 전체 색'}
+    'archive_node_link':'열람 전용 이음','hub_pair':'환승 짝','walk_pair':'도보환승 짝','line_hue':'노선 색','service_hue':'계통 색','line_own_hue':'노선 전체 색','station_number':'역 번호'}
 CL={'valid_from':'시작','valid_to':'끝','last_service':'마지막 운행','legal_abolition':'법적 폐지','closed_from':'폐지','abolished':'폐지','moved_on':'이설일'}
 MY=collections.defaultdict(dict)   # 개체 → {(표, 칸, 값, 이름 글자): 파생인가}
 ALLV=collections.defaultdict(set)  # 개체 → 모든 기간 값(낡은 행 판정)
@@ -123,6 +123,8 @@ NEED_TXT=('여러 해 범위를 한 해 안으로 좁힐 근거(DESIGN §5.4: �
 # 운행 계통의 근거는 DB가 아니라 계통 표(data/overrides/services.json)에 있다
 SVC_SRC={r_['id']:[x_ for y_ in r_['editions'] for x_ in (y_.get('src') or [])] for r_ in json.load(open(os.path.join(ROOT,'data','overrides','services.json'),encoding='utf-8'))}
 SVC_TXT='여러 해 범위를 한 해 안으로 좁힐 근거: 이 계통이 다니기 시작한 날과 없어진 날. 운행을 확인한 해 앞뒤로 구간 개업·폐지일까지만 좁혀져 있다. 지금 근거(data/overrides/services.json):'
+# 역 번호의 근거는 정의(data/overrides/station_number.json)의 src에 있다
+NUM_TXT='역 번호를 처음 붙인 날을 한 해 안으로 좁힐 근거: 번호 도입을 알린 회사 글이나 그 앞뒤 판의 노선도. 지금 근거: data/overrides/station_number.json의 이 노선(계통) 줄의 src'
 def src_of(e):
     if e.startswith('s_'):
         s=list(dict.fromkeys(SVC_SRC.get(e,())))
@@ -138,7 +140,7 @@ def hint(e):
     return out
 def qrow(e):
     return {'bundle':'Q 여러 해 범위','scope':scope(e),'id':'my:'+e,'target':f'{label(e)} 날짜 범위','line':lines_of(e),'db_now':summary(e),'candidate':'',
-            'need':(SVC_TXT if e.startswith('s_') else NEED_TXT)+src_of(e)+hint(e)}
+            'need':NUM_TXT+hint(e) if {t for (t,p,v,_),der in MY[e].items() if not der}<={'station_number','line_mark','service_mark'} and any(k_[0]=='station_number' for k_ in MY[e]) else (SVC_TXT if e.startswith('s_') else NEED_TXT)+src_of(e)+hint(e)}
 # 목록 읽기
 raw=open(OPEN,encoding='utf-8-sig',newline='').read()
 R=list(csv.DictReader(io.StringIO(raw)))

@@ -24,6 +24,7 @@ final class LineEmblem {
     required this.show,
     this.official,
     this.vector,
+    this.combineVector,
     this.aspect = 1,
     this.circle,
     this.rim = 0,
@@ -39,6 +40,12 @@ final class LineEmblem {
 
   /// 벡터의 이름(「운영사/기호」).
   final String? vector;
+
+  /// 역 번호와 이어 그릴 때 [vector] 대신 쓰는 벡터. [vector]에 견본 번호(00)가 든 기호에만 있고, 없으면 [vector] 그대로다.
+  final String? combineVector;
+
+  /// 역 번호와 이어 그릴 때의 벡터.
+  String? get numberVector => combineVector ?? vector;
 
   /// 그림의 너비 ÷ 높이.
   final double aspect;
@@ -62,6 +69,7 @@ final class LineEmblem {
       other.show == show &&
       other.official == official &&
       other.vector == vector &&
+      other.combineVector == combineVector &&
       other.aspect == aspect &&
       other.circle == circle &&
       other.rim == rim &&
@@ -69,7 +77,7 @@ final class LineEmblem {
       other.minSize == minSize;
 
   @override
-  int get hashCode => Object.hash(id, show, official, vector, aspect, circle, rim, clear, minSize);
+  int get hashCode => Object.hash(id, show, official, vector, combineVector, aspect, circle, rim, clear, minSize);
 
   @override
   String toString() => 'LineEmblem($id ${show.name})';

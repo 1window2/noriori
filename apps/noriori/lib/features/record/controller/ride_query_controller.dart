@@ -54,26 +54,12 @@ final class RideQueryController extends Notifier<RideQuery> {
   void resetFilter() => state = state.copyWith(filter: const RideFilter(), text: '');
 }
 
-/// 역 기준 목록이 보는 노드. 환승역에 든 역이면 그 환승역의 모든 노드, 아니면 역 묶음의 모든 노드다.
-Set<String> stationScopeNodes(Network network, Map<String, String> hubOf, String station) {
-  final hub = station.startsWith('sh_') ? station : hubOf[station];
-  final seeds = {
-    if (!station.startsWith('sh_')) station,
-    if (hub != null)
-      for (final MapEntry(key: node, value: of) in hubOf.entries)
-        if (of == hub) node,
-  };
-  // 환승역 ID에 든 노드가 판에 없으면(판이 바뀜) 환승역 ID가 가리키는 노드 하나를 본다
-  if (seeds.isEmpty && hub != null) seeds.add(hub.substring(3));
-  return {for (final node in seeds) ...network.stationNodes(node)};
-}
-
 /// 그 노선을 지난 기록 (`/rides?line=`, 노선 상세의 「이 노선의 기록」).
 final rideIdsForLineProvider = StreamProvider.autoDispose.family<Set<RideId>, String>(
   (ref, lineId) => ref.watch(recordQueriesProvider).watchRideIdsForLine(lineId),
 );
 
-/// 그 역(환승역·역 묶음 전체)을 지난 기록과 역할(승하차·통과) (`/rides?station=`, 역 시트의 「이 역을 지난 기록」).
+/// 그 역(환승역·역 묶음 전체)을 지난 기록과 역할(승하차·통과) (`/rides?station=`, 역 상세의 「지난 기록」).
 final rideRolesAtStationProvider = StreamProvider.autoDispose.family<Map<RideId, NodeRole>, String>((ref, station) async* {
   final hubOf = await ref.watch(stationHubsProvider.future);
   final nodes = stationScopeNodes(ref.watch(networkProvider), hubOf, station);

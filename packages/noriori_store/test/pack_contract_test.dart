@@ -17,8 +17,8 @@ void main() {
     addTearDown(() => scratch.deleteSync(recursive: true));
   });
 
-  // 앱 빌드 기본값은 지금 앱 팩이 요구하는 최소 앱 빌드(tools/schema.py MIN_APP_BUILD 13, 팩 스키마 9)다
-  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 13}) async {
+  // 앱 빌드 기본값은 지금 앱 팩이 요구하는 최소 앱 빌드(tools/schema.py MIN_APP_BUILD 15, 팩 스키마 10)다
+  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 15}) async {
     final db = await attachPack(pack);
     addTearDown(db.close);
     return checkPackContract(db, appBuild: appBuild);
@@ -37,6 +37,7 @@ void main() {
     final data = await NetworkReader(db).read();
     expect(data.routes, isEmpty);
     expect(data.kmPeriods, isEmpty);
+    expect(data.stationNumbers, isEmpty);
     final reader = PackReader(db);
     expect((await reader.summary()).stations, 0);
     expect(await reader.routeLinks('r'), isEmpty);

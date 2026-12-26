@@ -17,7 +17,8 @@ import 'line_tile.dart';
 import 'progress_tile.dart';
 import 'record_layout.dart';
 
-String _categoryName(BuildContext context, String category) {
+/// 운영사 갈래(`operator.category`)의 이름.
+String categoryName(BuildContext context, String category) {
   final t = context.t.record.category;
   return switch (category) {
     'jr' => t.jr,
@@ -67,7 +68,7 @@ class LineBrowseView extends ConsumerWidget {
           ),
           for (final item in tree.categories)
             ProgressTile(
-              title: _categoryName(context, item.category),
+              title: categoryName(context, item.category),
               score: item.score,
               onTap: () =>
                   context.go('/record/browse/${era.name}/${item.category}'),
@@ -184,7 +185,7 @@ class OperatorListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final names = ref.watch(nameBookProvider).operators;
     return Scaffold(
-      appBar: AppBar(title: AppBarTitle(_categoryName(context, category))),
+      appBar: AppBar(title: AppBarTitle(categoryName(context, category))),
       body: _TreeBuilder(
         era: era,
         builder: (context, tree) => ListView(

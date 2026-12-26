@@ -24,6 +24,8 @@ def url_of(rel):
     if rel.startswith('n02/') or rel.startswith('n05/'):
         y=os.path.basename(rel).split('_')[0]
         return f'https://nlftp.mlit.go.jp/ksj/gml/data/{y[:3]}/{y}/{os.path.basename(rel)}'
+    # 위키백과와 station_database에서 모은 역 번호 후보 (감사 K282)
+    if rel.startswith('station_number/'):return WIKI+' ; '+SD
     if rel.startswith('namuwiki/'):return NAMU
     # 지리원 최적화 벡터 타일: 받은 z16 타일 목록(타일마다 sha256). 타일 묶음 자체는 저장소 밖에 둔다 (tools/gsi_railcl.py)
     if rel.startswith('gsi/optimal_bvmap-v1/'):return 'https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'

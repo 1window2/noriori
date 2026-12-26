@@ -24,7 +24,7 @@ void main() {
           return (gates[text] = Completer<List<SearchHit>>()).future;
         }),
         networkProvider.overrideWithValue(
-          Network(const NetworkData(routes: [], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {})),
+          Network(const NetworkData(routes: [NetRoute(id: 'r', lineId: 'l', role: 'main', fromNode: 'a', toNode: 'b', closed: false)], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {})),
         ),
         nameBookProvider.overrideWithValue(const NameBook(lines: {'l': '다치카와선'}, routes: {}, operators: {})),
         todayProvider.overrideWithValue('2026-12-18'),

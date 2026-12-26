@@ -12,6 +12,7 @@ import 'route_figure_layout.dart';
 // - 접점에 닿는 계통이 그날 모두 그 역 묶음에 서야 「노드」(역 캡슐)다. 아니면 이름 없는 합류로만 그리고 조합을 잇지 않는다.
 // - 갈래 안에서 갈아타는 역이 다른 갈래의 환승 역이나 접점과 같으면 거기도 접점이다(한 역은 한 번만 그린다).
 // - 걸어서 갈아타는 두 역(역 묶음이 다름, 三ノ宮→三宮)은 한 자리다. 접점 하나·고리 하나로 그리고 이름을 둘 다 적는다([RouteTree.passesAt]).
+//   고른 출발역·도착역에서 걷는 후보([EndpointWalk])는 타거나 내린 역을 출발·도착 노드에 함께 넣는다.
 // - 경유역은 늘 노드이고 한 띠에 모은다(경유 사이 구간마다 층을 따로 센다).
 // - 양 끝 노드·층이 같고 모두 [bundleMeters] 이하인 갈래는 한 레인에 묶는다(도심 병주).
 // - 고르기는 늘 완성된 후보 하나(또는 선택 없음)다. 갈래를 누르면 그 갈래를 품고 지금 경로와 가장 많이 겹치는 경로로 간다.
@@ -242,9 +243,14 @@ final class RouteTapCombo extends RouteTap {
 
 /// 후보 합집합 그림과 고르기 규칙.
 final class RouteTree {
-  const RouteTree._(this.branches, this.rows, this.bands, this.lanes, this.paths, this.combos, this.crossings);
+  const RouteTree._(this.branches, this.rows, this.bands, this.lanes, this.paths, this.combos, this.crossings, this._from, this._to);
 
-  static const empty = RouteTree._([], 0, [], 0, [], [], []);
+  static const empty = RouteTree._([], 0, [], 0, [], [], [], _none, _none);
+  static const _none = (node: '', group: '');
+
+  /// 질의의 두 끝.
+  final ({String node, String group}) _from;
+  final ({String node, String group}) _to;
 
   final List<RouteBranch> branches;
 
@@ -276,15 +282,20 @@ final class RouteTree {
                   (band: b, junction: j, branch: branch.id),
       ];
 
-  /// 갈래 열 [path]가 접점 [junction]을 지날 때마다의 내린 노드와 다시 탄 노드. 지나지 않으면 비어 있고, 출발·도착이면 두 노드가 같다.
+  /// 갈래 열 [path]가 접점 [junction]을 지날 때마다의 내린 노드와 다시 탄 노드. 지나지 않으면 비어 있고, 출발·도착이면 두 노드가 같다. 출발·도착에서
+  /// 걸으면 고른 출발역에서 탄 역, 내린 역에서 고른 도착역이다.
   /// 떠난 자리로 돌아오는 고리가 있으면 둘이다.
   List<({String from, String to})> passesAt(RouteJunction junction, List<int> path) => [
         if (path.isNotEmpty && junction.leaves.contains(path.first))
-          (from: branches[path.first].fromNode, to: branches[path.first].fromNode),
+          (from: _boards(path.first), to: branches[path.first].fromNode),
         for (final (i, b) in path.indexed)
           if (junction.arrives.contains(b))
-            (from: branches[b].toNode, to: i + 1 < path.length ? branches[path[i + 1]].fromNode : branches[b].toNode),
+            (from: branches[b].toNode, to: i + 1 < path.length ? branches[path[i + 1]].fromNode : _alights(b)),
       ];
+
+  String _boards(int first) => branches[first].steps.first.fromGroup == _from.group ? branches[first].fromNode : _from.node;
+
+  String _alights(int last) => branches[last].steps.last.toGroup == _to.group ? branches[last].toNode : _to.node;
 
   int _overlap(List<int> path, Set<int> current) => path.where(current.contains).fold(0, (sum, b) => sum + branches[b].meters);
 
@@ -424,6 +435,8 @@ RouteTree buildRouteTree(
   for (final (c, seq) in seqs.indexed) {
     var prev = start;
     var k = 0;
+    // 출발역에서 걸어간 첫 역이 경유역이다. 출발 노드에 함께 들어 있다
+    if (k < viaGroups.length && seq.isNotEmpty && seq.first.fromGroup != group(from) && seq.first.fromGroup == viaGroups[k]) k++;
     for (final step in seq) {
       if (!stepOf.containsKey(step.key)) {
         stepOf[step.key] = step;
@@ -446,6 +459,9 @@ RouteTree buildRouteTree(
     }
     (succ[prev] ??= {}).add(finish);
     (pred[finish] ??= {}).add(prev);
+    if (seq.isEmpty) continue;
+    if (seq.first.fromGroup != group(from)) walked.add((group(from), seq.first.fromGroup));
+    if (seq.last.toGroup != group(to)) walked.add((group(to), seq.last.toGroup));
   }
   // 갈래를 끊는 칸. 경유역에, 아래에서 찾는 「두 번 그려질 역」을 더한다
   final cutKeys = {...viaKeys};
@@ -502,7 +518,9 @@ RouteTree buildRouteTree(
 
   for (final (a, b) in walked) {
     final x = place(a), y = place(b);
-    if (x != y) placeOf[y] = x;
+    // 출발과 도착은 한 자리가 되지 않는다(가운데 역이 두 끝 모두에서 걸어갈 수 있는 곳)
+    final apart = {x, y}.containsAll([place(group(from)), place(group(to))]);
+    if (x != y && !apart) placeOf[y] = x;
   }
   for (var again = true; again;) {
     chainUp();
@@ -625,7 +643,7 @@ RouteTree buildRouteTree(
         ? 'via ${section[viaEnd ~/ 2]}'
         : '$g@${isStart ? 0 : (isEnd ? lastSection : section[real.first ~/ 2])}';
     final at = byKey.putIfAbsent(key, () {
-      knots.add(_Knot(g, nodeAt(ports.first)));
+      knots.add(_Knot(g, nodeAt(isEnd ? endPort : ports.first)));
       return knots.length - 1;
     });
     final knot = knots[at]
@@ -799,6 +817,8 @@ RouteTree buildRouteTree(
     List.unmodifiable([for (final path in paths) List<int>.unmodifiable(path)]),
     List.unmodifiable(combos),
     List.unmodifiable(placed.crossings),
+    (node: from, group: group(from)),
+    (node: to, group: group(to)),
   );
 }
 

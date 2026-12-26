@@ -110,6 +110,38 @@ void main() {
       expect(across(beside, 'main', 'other'), isFalse);
     });
 
+    test('온 쪽과 나가는 쪽을 주면 되돌아야 하는 길은 이어지지 않는다', () {
+      bool through(Network net, String a, String b, String before, String after) {
+        final there = runsAcross(net, a: a, b: b, node: 'm', day: day, before: before, after: after);
+        expect(runsAcross(net, a: b, b: a, node: 'm', day: day, before: after, after: before), there, reason: '되짚어도 같다');
+        return there;
+      }
+
+      // 연결 행이 없는 분기점: 함께 쓰는 이웃 a가 갈라지기 전의 선로다(調布の旧, 上沼垂信号場)
+      final fork = _net([
+        _line('main', ['a', 'm', 'z'], [1000, 1000], passed: {'m'}),
+        _line('other', ['a', 'm', 'k'], [1000, 1000], passed: {'m'}),
+      ]);
+      expect([for (final (before, after) in const [('a', 'k'), ('z', 'a'), ('z', 'k'), ('a', 'a')]) through(fork, 'main', 'other', before, after)],
+          [true, true, false, false]);
+
+      // 연결 행이 있으면 분기가 놓인 쪽(순번이 커지는 쪽이 down)을 본다: a에서 온 열차만 k로 곧장 들어간다
+      NetTrackLink sided(String route, String other, {String? side, String? next, bool reverse = false}) =>
+          NetTrackLink(line: route, route: route, node: 'm', otherLine: other, side: side, nextStop: next, reverse: reverse, period: _always);
+      final lines = [
+        _line('main', ['a', 'm', 'z'], [1000, 1000], passed: {'m'}),
+        _line('branch', ['m', 'k'], [1000]),
+      ];
+      final down = _net(lines, links: [sided('main', 'branch', side: 'down', next: 'k'), sided('branch', 'main', next: 'a')]);
+      expect([for (final before in const ['a', 'z']) through(down, 'main', 'branch', before, 'k')], [true, false]);
+      // 두 쪽이 모두 적힌 삼각 분기(枇杷島分岐点)는 어느 쪽에서 와도 이어진다
+      final delta = _net(lines, links: [for (final side in const ['down', 'up']) sided('main', 'branch', side: side, next: 'k')]);
+      expect([for (final before in const ['a', 'z']) through(delta, 'main', 'branch', before, 'k')], [true, true]);
+      // 진행 방향을 바꾸는 직통이 적혀 있으면 되돌아 나간다
+      final turned = _net(lines, links: [sided('main', 'branch', side: 'down', next: 'k'), sided('main', 'branch', reverse: true)]);
+      expect(through(turned, 'main', 'branch', 'z', 'k'), isTrue);
+    });
+
     test('날짜를 모르면 정차는 모든 날로 본다', () {
       // 두 노선이 갈래 하나를 같이 쓰고 other는 2008년부터 m에 선다
       final net = _net([
@@ -155,6 +187,55 @@ void main() {
       final journey = planJourney(net, 'a', 'k', date: day, today: _today) as Journey;
       expect([for (final leg in journey.legs) leg.routeId], ['main', 'branch']);
       expect(rankingTransfers(net, journey), 0);
+    });
+
+    test('되돌아야 하는 분기점은 앉은 채 지나지 않고, 두 노선이 모두 서는 역까지 가서 갈아탄다', () {
+      // z에서 온 열차는 m에서 k로 곧장 들어가지 못한다. s까지 가서 갈아타며, 역이 아닌 분기점 m을 두 번 지나는 것은 되돌아온 길로 치지 않는다
+      final net = Network(NetworkData(
+        routes: const [
+          NetRoute(id: 'main', lineId: 'main', role: 'main', fromNode: 's', toNode: 'z', closed: false),
+          NetRoute(id: 'other', lineId: 'other', role: 'main', fromNode: 's', toNode: 'k', closed: false),
+        ],
+        edges: const [
+          NetEdge(id: 'main_0', n: 1, from: 's', to: 'm', meters: 200),
+          NetEdge(id: 'main_1', n: 2, from: 'm', to: 'z', meters: 1300),
+          NetEdge(id: 'other_0', n: 3, from: 's', to: 'm', meters: 200),
+          NetEdge(id: 'other_1', n: 4, from: 'm', to: 'k', meters: 1000),
+        ],
+        routeEdges: const [
+          NetRouteEdge(routeId: 'main', seq: 0, edgeId: 'main_0'),
+          NetRouteEdge(routeId: 'main', seq: 1, edgeId: 'main_1'),
+          NetRouteEdge(routeId: 'other', seq: 0, edgeId: 'other_0'),
+          NetRouteEdge(routeId: 'other', seq: 1, edgeId: 'other_1'),
+        ],
+        stops: [
+          for (final (route, nodes) in const [('main', ['s', 'm', 'z']), ('other', ['s', 'm', 'k'])])
+            for (final (seq, node) in nodes.indexed)
+              NetStop(routeId: route, seq: seq, node: node, kmCum: null, isStop: node != 'm', period: _always),
+        ],
+        attrs: [
+          for (final id in const ['main', 'other'])
+            for (final k in const [0, 1])
+              NetAttr(edgeId: '${id}_$k', lineId: id, operatorId: 'o', lineageId: id, carryoverGroup: 'c', period: _always),
+        ],
+        lives: [
+          for (final id in const ['main', 'other'])
+            for (final k in const [0, 1]) NetLife(edgeId: '${id}_$k', suspended: false, period: _always),
+        ],
+        units: const [],
+        publicNodes: const {'s', 'z', 'k'},
+        nodeGroups: const {},
+      ));
+      for (final (from, to, legs) in const [
+        ('z', 'k', [('main', 'z', 's'), ('other', 's', 'k')]),
+        ('k', 'z', [('other', 'k', 's'), ('main', 's', 'z')]),
+      ]) {
+        final journey = planJourney(net, from, to, date: day, today: _today) as Journey;
+        expect([for (final leg in journey.legs) (leg.routeId, leg.from, leg.to)], legs);
+        expect((journey.meters, rankingTransfers(net, journey)), (2700, 1));
+      }
+      // 나란한 선로를 섞어도 거리가 같은 길은 만들지 않는다
+      expect([for (final leg in (planJourney(net, 's', 'z', date: day, today: _today) as Journey).legs) leg.routeId], ['main']);
     });
 
     test('한쪽만 서는 자리도 연결이 적혀 있으면 앉은 채 넘어간다', () {

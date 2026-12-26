@@ -12,6 +12,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/measure_size.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/map_places.dart';
@@ -122,6 +123,27 @@ final class _MapClosed implements Exception {
   const _MapClosed();
 }
 
+/// 지도에서 고른 역(역 상세 패널이 연 역). 고리를 두르고, 패널에 가리면 지도를 밀어 보인다.
+final class MapSelection {
+  const MapSelection({required this.node, this.group, this.hub});
+
+  /// 자리를 재는 노드.
+  final String node;
+
+  /// 역 묶음 번호. 환승역이면 쓰지 않는다.
+  final int? group;
+  final String? hub;
+
+  @override
+  bool operator ==(Object other) => other is MapSelection && other.node == node && other.group == group && other.hub == hub;
+
+  @override
+  int get hashCode => Object.hash(node, group, hub);
+}
+
+/// 패널 위 끝에서 이만큼 안쪽이면 고른 역이 가린 것으로 본다.
+const revealMargin = 40.0;
+
 /// 지도 홈. 지도가 주인공이고 점수는 작은 캡슐이다.
 class MapHomeScreen extends ConsumerStatefulWidget {
   const MapHomeScreen({
@@ -130,6 +152,10 @@ class MapHomeScreen extends ConsumerStatefulWidget {
     this.sheet,
     this.sheetHeight = 0,
     this.onFeature,
+    this.onEmpty,
+    this.selected,
+    this.settled = 0,
+    this.overlay,
   });
 
   /// 기능끼리 직접 만나지 않도록 안내와 시트는 앱이 끼워 준다.
@@ -139,6 +165,18 @@ class MapHomeScreen extends ConsumerStatefulWidget {
 
   /// 역이나 선로를 눌렀다. 시트는 앱이 끼워 준다.
   final void Function(MapFeature feature)? onFeature;
+
+  /// 아무것도 없는 자리를 눌렀다.
+  final VoidCallback? onEmpty;
+
+  /// 고른 역. 없으면 null이다.
+  final MapSelection? selected;
+
+  /// 패널이 멈출 때마다 느는 차례. 바뀌면 고른 역이 가렸는지 다시 본다.
+  final int settled;
+
+  /// 검색창·필터 칩의 아래 끝(안전 여백에서, dp)을 여기에 적는다. 위로 펼치는 패널이 본다.
+  final ValueNotifier<double>? overlay;
 
   @override
   ConsumerState<MapHomeScreen> createState() => _MapHomeScreenState();
@@ -160,6 +198,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   bool _heatPainted = false;
 
   Timer? _refreshTimer;
+
+  @override
+  void didUpdateWidget(MapHomeScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.selected != old.selected) {
+      if (widget.selected == null) _revealed = null;
+      _refreshMap();
+    }
+    if (widget.selected != null && widget.settled != old.settled) unawaited(_send(_revealSelected));
+  }
 
   @override
   void dispose() {
@@ -279,6 +327,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           if (props(line)['n'] case final num edge) edge.toInt(),
       };
       if (edges.isNotEmpty) sheet(MapFeature.edges(edges.toList(), at: tap));
+    } else {
+      widget.onEmpty?.call();
     }
   }
 
@@ -473,7 +523,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       ),
       showClosed: showClosed,
     );
+    final selected = widget.selected;
+    await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year));
     for (final suffix in _suffixes) {
+      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.group}));
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
@@ -968,7 +1021,42 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (at == null || !mounted) return;
     _fitted = true;
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꿔 배율이 어긋난다(z4 東京 → 根室 z14가 z13.8쯤). 새 가운데로 바꾸는 newCameraPosition을 쓴다
-    await _animateTo(CameraPosition(target: LatLng(at.$1, at.$2), zoom: 14), const Duration(milliseconds: 600));
+    _focusing = true;
+    try {
+      await _animateTo(CameraPosition(target: LatLng(at.$1, at.$2), zoom: 14), const Duration(milliseconds: 600));
+    } finally {
+      _focusing = false;
+    }
+    await _revealSelected();
+  }
+
+  /// 가림을 마지막으로 본 역과 패널 높이.
+  (MapSelection, double)? _revealed;
+
+  /// 역 찾기로 옮기는 중이다. 그동안은 가림을 보지 않고 다 옮긴 뒤에 본다
+  bool _focusing = false;
+
+  /// 고른 역이 패널에 가렸거나 위 끝에 [revealMargin]보다 가까우면 배율은 그대로 두고 드러날 만큼만 지도를 민다.
+  Future<void> _revealSelected() async {
+    final selected = widget.selected;
+    final size = _mapSize;
+    if (selected == null || _focusing || size == null || _map == null) return;
+    final at = await ref.read(mapPlacesProvider).positionOf(selected.node);
+    final camera = _map?.cameraPosition;
+    if (at == null || camera == null || !mounted || widget.selected != selected || _focusing) return;
+    // 같은 역·같은 높이에서 한 번만 본다. 패널을 끌 때마다 보면 손으로 옮긴 지도를 되돌린다
+    final seen = (selected, widget.sheetHeight);
+    if (seen == _revealed) return;
+    _revealed = seen;
+    final to = revealTarget(
+      lat: at.$1,
+      center: camera.target.latitude,
+      zoom: camera.zoom,
+      height: size.height,
+      bottom: widget.sheetHeight + revealMargin,
+    );
+    if (to == null) return;
+    await _animateTo(CameraPosition(target: LatLng(to, camera.target.longitude), zoom: camera.zoom), const Duration(milliseconds: 250));
   }
 
   Future<void> _fitJapan() async {
@@ -1149,7 +1237,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final tokens = context.tokens;
     final padding = MediaQuery.paddingOf(context);
     final platform = Theme.of(context).platform;
-    final bar = [
+    final bar = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       MapSearchBar(label: t.search, score: score),
       MapFilterChips(
         onlyRidden: _onlyRidden,
@@ -1167,7 +1255,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         },
         onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
       ),
-    ];
+    ]);
     final cards = [
       if (ref.watch(soloLineIdProvider) case final solo?)
         FilterPill(
@@ -1197,7 +1285,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       // iOS의 지도 엔진은 출처(i)를 안전 여백만큼 안으로 들여 그린다. 범례 단추도 같은 축에 둔다
       legendLeft: platform == TargetPlatform.iOS ? padding.left : 0,
       legendVisible: legendVisible,
-      bar: MapPanelColumn(children: [...bar, if (short) ...cards]),
+      bar: MapPanelColumn(children: [
+        MeasureSize(
+          onSize: (size) {
+            if (mounted) widget.overlay?.value = MapOverlay.topGap + size.height;
+          },
+          child: bar,
+        ),
+        if (short) ...cards,
+      ]),
       cards: MapPanelColumn(children: short ? const [] : cards),
       // 일반·지형 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
       style: ref.watch(baseTilesProvider) == null

@@ -130,6 +130,24 @@ List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int?
 /// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
 const noneFilter = ['==', ['get', 'closed'], -1];
 
+/// 고른 일반 역(역 묶음 번호 [groups])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
+List<Object> selectedStationFilter(Set<int> groups) => groups.isEmpty
+    ? noneFilter
+    : [
+        'all',
+        ['!', ['has', 'sh']],
+        _matchInts('g', groups),
+      ];
+
+/// 고른 환승역([hub])의 고리. 두 벌 가운데 그 화면에 선 통합 노드만이다([scFilter]).
+List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year}) => hub == null
+    ? noneFilter
+    : [
+        'all',
+        scFilter(showClosed: showClosed, year: year),
+        _matchStrings('sh', {hub}),
+      ];
+
 /// 열쇠 [key]의 값이 [values]에 드는 점. 문자열 열쇠다.
 List<Object> _matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
 

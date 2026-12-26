@@ -17,6 +17,7 @@ import '../controller/journey_display.dart' show serviceNamesProvider;
 import '../controller/line_search_controller.dart';
 import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
+import '../controller/station_detail_controller.dart' show StationTarget, stationPanelProvider;
 import 'line_mark.dart';
 
 /// 노선과 역 검색. 고르면 역 선택기로 간다.
@@ -248,6 +249,8 @@ class _ResultTile extends ConsumerWidget {
           icon: const Icon(Icons.map_outlined),
           onPressed: () {
             ref.read(mapFocusProvider.notifier).focus(node);
+            // 열람 전용 역은 자리만 가까운 역이고, 상세는 그 역의 것이다
+            ref.read(stationPanelProvider.notifier).open(StationTarget(row.kind == 'archive' ? row.id ?? node : node));
             context.go('/map');
           },
         ),

@@ -111,6 +111,9 @@ ROWS={
  'services.json':lambda d:((s['id']+'/'+str(e.get('from')),e,ev(e)) for s in d for e in s['editions']),
  # 노선 기호 행: 근거는 값 있는 칸의 *_src(code_src·no_code_src·shape_src·badge_src). 칸별 근거 검사는 tools/colors.py(컴파일·감사 K251)
  'line_mark.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('line','route','from','to','valid_from')),x,' '.join(x[k] for k in ('code_src','no_code_src','shape_src','badge_src') if x.get(k)) or None) for x in d['rows']),
+ # 역 번호: 근거는 행의 src. 번호 없음·받지 않은 번호의 표는 까닭과 src, 차례·빈 번호·경계·같은 번호의 표는 까닭(감사 K281~K287이 다시 셈함)
+ 'station_number.json':lambda d:[('|'.join(str(x.get(k) or '') for k in ('node','line','service','text','platform','valid_from')),x,x.get('src')) for x in d['rows']]
+   +[(k_+'/'+'|'.join(str(x.get(k) or '') for k in ('line','service','operator','symbol','node','text','ords'))+'|'+','.join(x.get('nodes') or x.get('codes') or x.get('at') or x.get('texts') or ()),x,' '.join(x[k] for k in ('why','src') if x.get(k)) or None) for k_ in ('unnumbered','rejected','turns','gaps','boundary','same_code') for x in d[k_]],
  # 색 사실·구간 이름·회사 색: 근거는 행의 src. 칸 검사는 tools/colors.py color_problems
  'color_facts.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('line','service','name','route','from','to','about','who','color','valid_from','valid_to')),x,x.get('src')) for k_ in ('rows','names') for x in d[k_]),
  'company_colors.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('operator','valid_from')),x,x.get('src') or x.get('why')) for k_ in ('rows','not_found') for x in d[k_]),

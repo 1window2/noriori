@@ -4,6 +4,7 @@ import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
 import 'network_data.dart';
+import 'station_number.dart';
 
 /// [offSeason]: 계절 운행 노선의 비시즌(해마다 정한 기간 밖). 폐지도 운휴도 아니고 그날 탈 수 없다 (사용자 결정 2026-11-24)
 enum LifeState { open, suspended, maybeOpen, maybeSuspended, closed, before, unknown, offSeason }
@@ -407,6 +408,41 @@ final class Network {
   /// [routeId]의 [node]에 적힌 연결([NetLineLink]).
   List<NetLineLink> lineLinksAt(String routeId, String node) => _lineLinks[(routeId, node)] ?? const [];
 
+  late final Map<String, List<StationNumber>> _stationNumbers = () {
+    final out = <String, List<StationNumber>>{};
+    for (final row in data.stationNumbers) {
+      (out[row.node] ??= []).add(row);
+    }
+    return out;
+  }();
+
+  /// 역 [node]의 번호 가운데 [day]에 쓰던 것(날짜가 없으면 지금 쓰는 것). [lineId]나 [serviceId]를 주면 그 노선·운행 계통이 매긴 것만이다.
+  /// 둘 다 주면 둘 가운데 하나가 매긴 것이다(그 노선을 달리는 계통의 번호까지).
+  List<StationNumber> stationNumbers(String node, {String? day, String? lineId, String? serviceId}) {
+    final rows = _stationNumbers[node];
+    if (rows == null) return const [];
+    return numbersOn([
+      for (final row in rows)
+        if (lineId == null && serviceId == null || lineId != null && row.lineId == lineId || serviceId != null && row.serviceId == serviceId) row,
+    ], day);
+  }
+
+  /// 역 [node]의 번호 줄 전부(옛 번호까지). 팩의 차례다.
+  List<StationNumber> stationNumberRows(String node) => _stationNumbers[node] ?? const [];
+
+  late final (Map<String, List<NetNodeMove>>, Map<String, List<NetNodeMove>>) _moves = () {
+    final into = <String, List<NetNodeMove>>{}, out = <String, List<NetNodeMove>>{};
+    for (final move in data.nodeMoves) {
+      (into[move.newNode] ??= []).add(move);
+      (out[move.oldNode] ??= []).add(move);
+    }
+    return (into, out);
+  }();
+
+  /// [node]로 옮겨 온 이설, [node]에서 옮겨 간 이설.
+  List<NetNodeMove> movesInto(String node) => _moves.$1[node] ?? const [];
+  List<NetNodeMove> movesFrom(String node) => _moves.$2[node] ?? const [];
+
   late final Map<String, List<NetTrackLink>> _trackLinks = () {
     final out = <String, List<NetTrackLink>>{};
     for (final link in data.trackLinks) {
@@ -528,6 +564,9 @@ final class Network {
         final rows => rows.map((row) => row.minutes).nonNulls.firstOrNull ?? ((rows.first.meters ?? 0) / walkMetersPerMinute).ceil(),
       };
 
+  /// 걷는 쌍의 직선거리(m). 걷는 쌍이 아니거나 거리를 모르면 null이다.
+  int? walkMeters(String a, String b) => _walks[a]?[b]?.map((row) => row.meters).nonNulls.firstOrNull;
+
   /// [node]에서 그날 걸어서 갈아탈 수 있는 다른 역 묶음의 노드. ID 차례다.
   List<String> walksFrom(String node, DateSpan? day) => [
         for (final other in _walks[node]?.keys ?? const <String>[])
@@ -556,6 +595,10 @@ final class Network {
 
   /// 노선도에 그리는 역인가. 신호장과 분기점은 아니다.
   bool isShown(String node) => _shown.contains(node);
+
+  /// 역 묶음([groupOf])에 노선도에 그리는 역이 하나라도 있는가. 신호장과 분기점만의 묶음은 아니다.
+  bool isShownGroup(String group) => _shownGroups.contains(group);
+  late final Set<String> _shownGroups = {for (final node in _shown) groupOf(node)};
 
   /// 이 노선에서 이 역의 km가 추정값인가. 그 역에서 타거나 내린 기록의 km는 숫자 뒤에 `?`를 붙인다 (DESIGN §4.5).
   /// [date]를 주면 그날의 공식 기간 km로 잰 역은 추정이 아니다([datedStops]).
@@ -777,12 +820,31 @@ final class Network {
       for (final attr in data.attrs)
         if (attr.lineId == lineId) attr,
     ];
+    return _operatorsOf(rows, date);
+  }
+
+  List<String> _operatorsOf(List<NetAttr> rows, DateSpan? date) {
     final running = {
       for (final attr in rows)
         if (stateOfPeriod(date, attr.period) == PeriodState.yes) attr.operatorId,
     };
     if (running.isNotEmpty) return running.toList();
     return [?attrAtEnd(rows, latest: true)?.operatorId];
+  }
+
+  /// 그날 [nodes]에 닿는 노선 칸을 맡은 회사들. 긴 노선을 여러 회사가 나눠 맡으면 그 역의 회사만이다(토카이도 본선 오사카는 JR 서일본).
+  /// 그날 맡은 칸이 없으면 닿는 칸의 마지막 회사이고, 닿는 칸을 모르면 노선 전체로 본다.
+  List<String> operatorsAt(Iterable<String> nodes, String lineId, DateSpan? date) {
+    final at = nodes.toSet();
+    final rows = [
+      for (final edge in {
+        for (final route in routesOfLine(lineId))
+          for (final hop in hops(route))
+            if (at.contains(hop.a) || at.contains(hop.b)) hop.edge,
+      })
+        ...attrsOf(edge, lineId),
+    ];
+    return rows.isEmpty ? operatorsOn(lineId, date) : _operatorsOf(rows, date);
   }
 
   /// 그날의 (노선, 구간) 멤버십. 같은 사슬의 다른 노선까지 본다 (DESIGN §8).

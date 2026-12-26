@@ -567,7 +567,7 @@ void main() {
   });
 
   group('요약 (§3.3)', () {
-    test('환승 수는 처음 값이 내림인 경계 수, 직통 가능은 그 가운데 직통 근거가 있는 수', () {
+    test('환승 수는 처음 값이 내림인 경계 수(한 계통으로 이어 탄 경계는 빼고), 직통 가능은 그 가운데 직통 근거가 있는 수', () {
       final network = _net([
         _r('r1', 'l1', ['a', 'b'], [2000]),
         _r('r2', 'l2', ['b', 'c'], [2000]),
@@ -578,7 +578,10 @@ void main() {
       final journey = findJourney(network, 'a', 'd', date: day, today: _today)!;
       const calls = [BoundaryCall(BoundaryKind.service), BoundaryCall(BoundaryKind.unknown)];
       final summary = summarize(network, journey, calls: calls);
-      expect((summary.alights, summary.throughs, summary.meters), (2, 1, 6000));
+      expect((summary.alights, summary.throughs, summary.meters), (1, 0, 6000));
+      const track = [BoundaryCall(BoundaryKind.through), BoundaryCall(BoundaryKind.unknown)];
+      final parted = summarize(network, journey, calls: track);
+      expect((parted.alights, parted.throughs), (2, 1));
       expect([for (final leg in summary.legs) leg.lineId], ['l1', 'l2', 'l3']);
       expect([for (final stop in summary.changes) stop.node], ['b', 'c']);
     });

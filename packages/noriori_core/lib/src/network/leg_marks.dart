@@ -10,6 +10,7 @@ import 'network_data.dart';
 import 'route_marks.dart';
 import 'route_resolver.dart';
 import 'service_splitter.dart';
+import 'shinkansen_joins.dart';
 
 // 경로 구간의 표시(이름·색·기호·꼴)와 겹치는 구간의 운행 계통 고르기 (DESIGN §6.1 「구간 표시」).
 // 후보 타일·그림·상세·기록 편집이 모두 [legMarks] 하나만 쓴다. 저장값(법적 노선 구간·경계 짝)은 바꾸지 않는다.
@@ -179,7 +180,7 @@ extension LegStretchHues on List<LegStretch> {
 }
 
 /// 구간마다 화면 표시를 정한다 (DESIGN §6.1). [calls]는 경계 판정(길이 = 구간 수 − 1), [alighted]는 경계마다 지금의
-/// 「내려서 환승」(없으면 처음 값), [picks]는 구간마다 사용자가 고른 계통(없거나 짧으면 고르지 않음), [day]는 계통 판·행을 고를
+/// 「내려서 환승」(없으면 처음 값 [defaultAlightedFlags]), [picks]는 구간마다 사용자가 고른 계통(없거나 짧으면 고르지 않음), [day]는 계통 판·행을 고를
 /// 날이다(없으면 [Journey.day]). [sameNamed]는 법적 노선과 이름이 같은 계통(계통 → 노선, [sameNamedServices])이다.
 List<LegMark> legMarks(
   Network network,
@@ -215,7 +216,8 @@ List<LegMark> legMarks(
   // 고른 계통은 그날일 수만 있는 이음도 넘고, 자동 이름은 확실한 이음만 넘는다
   bool joins(int b) => b < calls.length && calls[b].joinable;
   bool joined(int b) => b < calls.length && calls[b].joined;
-  bool alightAt(int b) => alighted != null && b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
+  late final resting = defaultAlightedFlags(network, journey, calls);
+  bool alightAt(int b) => alighted != null && b < alighted.length ? alighted[b] : (b < resting.length && resting[b]);
   // 고를 수 있는 계통: 덮고, 이 구간에서 고르면 묶일 범위의 두 끝에 선다
   final options = [
     for (var i = 0; i < legs.length; i++)
@@ -380,12 +382,80 @@ List<LegMark> legMarks(
   ];
 }
 
+/// 경계마다 「내려서 환승」의 처음 값 (DESIGN §6.1). 길이는 [calls]와 같다. 저장된 값과 사용자가 바꾼 값은 이보다 앞선다.
+///
+/// 앉은 채 이어 가는 경계는 꺼짐이다.
+/// - 통과 고정, 이관 이음매, 「여기서 환승」을 켜지 않은 경유역.
+/// - 그날 한 줄로 이어지는 두 新幹線의 자리([shinkansenJoinsOn])와, 같은 노선을 방향을 바꾸지 않고 이어 달리는 자리([journeyTurnsAt]가 아님).
+/// - 한 운행 계통의 열차가 지금까지 이어 탄 구간과 다음 구간을 모두 태우는 경계. 앞에서부터 그런 계통을 좁혀 가다 하나도 남지 않는 경계에서
+///   갈아탄 것으로 켜고, 거기서부터 다시 센다(新宿→蒲田는 中央線快速과 京浜東北線이 저마다 잇지만 둘을 다 달리는 열차는 없어 東京에서 켜진다).
+///   계통은 그날 다닌 것이 확실하고, 이어 탄 구간을 모두 덮고, 탄 역과 내린 역에 서야 한다([_boards]).
+///
+/// 나머지(걸어서 환승·직통 불가·방향 전환·근거 없음·선로만 이어짐·그날일 수만 있는 계통)는 켜짐이다.
+List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryCall> calls) {
+  final legs = journey.legs;
+  final day = journey.day;
+  final joins = shinkansenJoinsOn(network, day);
+  // 하나만 보고 정해지는 경계는 그 값, 이어 탄 계통을 보아야 하는 경계는 null이다
+  final flags = <bool?>[
+    for (final (b, call) in calls.indexed)
+      () {
+        if (!call.toggle || call.seam != null || call.kind == BoundaryKind.via) return call.defaultAlighted;
+        final a = legs[b];
+        final c = legs[b + 1];
+        if (a.to == c.from) {
+          if (joins.contains((node: a.to, from: a.lineId, to: c.lineId))) return false;
+          if (a.lineId == c.lineId && call.kind != BoundaryKind.reversal && !journeyTurnsAt(network, journey, b)) return false;
+        }
+        return call.byService == Sure.yes ? null : true;
+      }(),
+  ];
+  if (!flags.contains(null)) return [for (final flag in flags) flag!];
+  final cover = _Cover.of(network, day);
+  bool rides(String service, int from, int to, {required bool aboard, bool onward = false}) => surelyCovered(
+      day, _boards(network, journey, cover, service, (from, to), (b) => b == from - 1 ? !aboard : !onward));
+  var lo = 0;
+  // 앞 경계를 앉은 채 지나 왔다. 이 묶음의 첫 역에 서지 않아도 된다
+  var aboard = false;
+  while (lo < legs.length) {
+    var services = {
+      for (final s in cover.covering(legs[lo].routeId, _edgesOf(network, journey, lo), RouteMarks.empty))
+        if (rides(s, lo, lo, aboard: aboard, onward: true)) s,
+    };
+    var k = lo;
+    int? good;
+    int? end;
+    while (true) {
+      final flag = k < flags.length ? flags[k] : true;
+      // 이 구간 끝에서 내릴 수 있는 계통이 남아 있다
+      if (flag != false && services.any((s) => rides(s, lo, k, aboard: aboard))) good = k;
+      if (flag ?? false) break;
+      final next = {for (final s in services) if (rides(s, lo, k + 1, aboard: aboard, onward: true)) s};
+      if (next.isEmpty) {
+        // 앉은 채 지난 경계인데 그 열차를 계통 표가 말하지 않는다. 뒤 구간부터 새로 센다
+        if (flag == false) end = k;
+        break;
+      }
+      services = next;
+      k++;
+    }
+    if (end == null) {
+      final open = [for (var b = lo; b <= k && b < flags.length; b++) if (flags[b] == null) b].firstOrNull;
+      end = good ?? open ?? k;
+    }
+    for (var b = lo; b < end; b++) {
+      flags[b] ??= false;
+    }
+    if (end < flags.length) aboard = (flags[end] ??= true) == false;
+    lo = end + 1;
+  }
+  return [for (final flag in flags) flag!];
+}
+
 /// 구간의 노선 색 토막. 칸마다 색을 읽고 이웃한 같은 색을 잇는다. 칸을 모르면 색 없는 한 토막이다.
 List<LegStretch> _stretchesOf(Network network, LineHues hues, JourneyLeg leg, List<String> edges, String? day) {
   if (edges.isEmpty) return [LegStretch(from: leg.from, to: leg.to, edges: const [], meters: leg.meters)];
-  // 저장 기록에서 펼친 칸은 계통 차례일 수 있다. 타는 차례로 맞춘다
-  final first = network.edges[edges.first]!;
-  final ordered = first.from == leg.from || first.to == leg.from ? edges : edges.reversed.toList();
+  final ordered = _ridden(network, leg.from, edges);
   final hops = {for (final hop in network.hops(leg.routeId)) hop.edge: hop};
   final out = <LegStretch>[];
   var at = leg.from;
@@ -478,8 +548,10 @@ bool _repeatsLine(Network network, Journey journey, SameNames names, RouteMarks 
 /// 계통을 바꿔 고르면 먼저 이렇게 풀고 묶는다([pickLegService]). 고를 거리([serviceOptions])도 푼 상태에서 재야 시트에 적은 범위와
 /// 고른 뒤의 범위가 같고, 고른 뒤 서지 않는 역이 될 계통을 권하지 않는다.
 ({List<String?> picks, List<bool> alighted, Map<int, bool?> boundaries}) _released(
-    int count, List<BoundaryCall> calls, int leg, List<String?> picks, List<bool> alighted, Set<int> touched, List<bool>? resting) {
-  bool byDefault(int b) => resting != null && b < resting.length ? resting[b] : b < calls.length && calls[b].defaultAlighted;
+    Network network, Journey journey, List<BoundaryCall> calls, int leg, List<String?> picks, List<bool> alighted, Set<int> touched, List<bool>? resting) {
+  final count = journey.legs.length;
+  late final initial = defaultAlightedFlags(network, journey, calls);
+  bool byDefault(int b) => resting != null && b < resting.length ? resting[b] : b < initial.length && initial[b];
   final out = [for (var i = 0; i < count; i++) i < picks.length ? picks[i] : null];
   final now = [for (var b = 0; b < count - 1; b++) b < alighted.length ? alighted[b] : byDefault(b)];
   final boundaries = <int, bool?>{};
@@ -527,10 +599,10 @@ List<ServiceOption> serviceOptions(
   final mine = journey.legs[leg];
   final hues = (marks ?? RouteMarks.empty).hues;
   final lineHue = chipHue(_stretchesOf(network, hues, mine, edges, on?.hi).hues, hues.whole(mine.lineId, day: on?.hi));
-  final free = _released(journey.legs.length, calls, leg, picks, alighted, touched, resting);
+  final free = _released(network, journey, calls, leg, picks, alighted, touched, resting);
   final held = leg < picks.length ? picks[leg] : null;
   ((int, int), List<NetPeriod>)? fitted(String s, List<String?> picks, List<bool> alighted) {
-    bool alightAt(int b) => b < alighted.length ? alighted[b] : b < calls.length && calls[b].defaultAlighted;
+    bool alightAt(int b) => b < alighted.length && alighted[b];
     final reach = _fit(network, journey, cover, s, leg, _reach(network, journey, calls, cover, s, leg, picks, alighted, touched), alightAt);
     return reach == null ? null : (reach, _boards(network, journey, cover, s, reach, alightAt));
   }
@@ -601,7 +673,7 @@ ServicePick pickLegService(
 }) {
   final on = day ?? journey.day;
   final cover = _Cover.of(network, on);
-  final (picks: out, alighted: now, :boundaries) = _released(journey.legs.length, calls, leg, picks, alighted, touched, resting);
+  final (picks: out, alighted: now, :boundaries) = _released(network, journey, calls, leg, picks, alighted, touched, resting);
   if (serviceId == null) return ServicePick(picks: out, boundaries: boundaries, also: const []);
   out[leg] = serviceId;
   final reach = _fit(network, journey, cover, serviceId, leg, _reach(network, journey, calls, cover, serviceId, leg, out, now, touched),
@@ -676,11 +748,17 @@ List<NetPeriod> _boards(
   ];
 }
 
-/// 계통 [service]를 구간 [leg]에서 고를 때 실제로 묶을 범위. 묶일 범위 [reach] 전체의 두 끝에 서면 그 범위, 아니면 그 구간 하나의
-/// 두 끝에 서면 그 구간만, 둘 다 아니면 null(고를 수 없음)이다.
+/// 계통 [service]를 구간 [leg]에서 고를 때 실제로 묶을 범위: 묶일 범위 [reach] 안에서 [leg]를 품고 두 끝에 서는 가장 넓은 범위(폭이 같으면 앞의 것).
+/// 그런 범위가 없으면 null(고를 수 없음)이다.
 (int, int)? _fit(Network network, Journey journey, _Cover cover, String service, int leg, (int, int) reach, bool Function(int b) alightAt) {
-  if (_boards(network, journey, cover, service, reach, alightAt).isNotEmpty) return reach;
-  if (reach != (leg, leg) && _boards(network, journey, cover, service, (leg, leg), alightAt).isNotEmpty) return (leg, leg);
+  final (lo, hi) = reach;
+  for (var width = hi - lo; width >= 0; width--) {
+    for (var from = lo; from <= leg && from + width <= hi; from++) {
+      if (from + width < leg) continue;
+      final range = (from, from + width);
+      if (_boards(network, journey, cover, service, range, alightAt).isNotEmpty) return range;
+    }
+  }
   return null;
 }
 
@@ -699,6 +777,66 @@ List<String> _edgesOf(Network network, Journey journey, int i) {
   return RouteResolver(network)
       .record(leg.routeId, leg.from, leg.to, date: journey.dated ? journey.day : null, direction: leg.direction)
       .edges;
+}
+
+/// 구간 하나에서 열차가 서는 역 ([legStops]).
+final class LegStops {
+  const LegStops({required this.stopCount, required this.intermediates});
+
+  /// 타고 나서 서는 역의 수. 내린 역은 세고 탄 역은 세지 않는다(「n개 역」). 구간마다 더하면 경로 전체의 수다.
+  final int stopCount;
+
+  /// 탄 역과 내린 역 사이에 서는 역의 노드(타는 차례).
+  final List<String> intermediates;
+}
+
+/// 경로 [journey]의 구간 [leg]에서 열차가 서는 역 (DESIGN §6.1). [mark]는 그 구간의 표시([legMarks])다.
+///
+/// - 그날 그 노선이 서는 역만 센다. 날짜를 모르면 길을 찾은 망의 날([Journey.day])이라 없어진 역이 끼지 않는다.
+/// - 계통 이름으로 보이는 구간은 그 계통이 서는 역만 센다(快速이 지나는 역은 빠진다).
+/// - 이웃한 노드가 한 역이면 한 번만 센다. 구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다.
+///
+/// 구간마다 칸을 걸으므로 후보를 찾는 동안에는 부르지 않고 화면에 낼 경로에만 쓴다.
+LegStops legStops(Network network, Journey journey, int leg, LegMark mark) {
+  final JourneyLeg(:routeId, :from) = journey.legs[leg];
+  final edges = _ridden(network, from, _edgesOf(network, journey, leg));
+  final nodes = _nodesAlong(network, from, edges);
+  final cover = _Cover.of(network, journey.day);
+  final service = mark.serviceId;
+  final edition = service == null ? null : cover._shown(service, routeId, edges);
+  var last = network.groupOf(from);
+  final stops = <String>[];
+  for (final node in nodes.skip(1)) {
+    if (!network.stopsOn(routeId, node, journey.day) || (edition != null && !cover.halts(edition, node))) continue;
+    final group = network.groupOf(node);
+    if (group == last) continue;
+    last = group;
+    stops.add(node);
+  }
+  final arrives = stops.isNotEmpty && network.sameStation(stops.last, nodes.last);
+  return LegStops(stopCount: stops.length, intermediates: arrives ? stops.sublist(0, stops.length - 1) : stops);
+}
+
+/// 경로 [journey]의 구간 [leg]가 지나는 노드(타는 차례, 두 끝 포함). 서지 않는 역과 분기점도 든다.
+List<String> legNodes(Network network, Journey journey, int leg) {
+  final from = journey.legs[leg].from;
+  return _nodesAlong(network, from, _ridden(network, from, _edgesOf(network, journey, leg)));
+}
+
+List<String> _nodesAlong(Network network, String from, List<String> edges) {
+  final nodes = [from];
+  for (final id in edges) {
+    final edge = network.edges[id]!;
+    nodes.add(edge.from == nodes.last ? edge.to : edge.from);
+  }
+  return nodes;
+}
+
+/// 칸 [edges]를 [from]에서 타는 차례로. 저장 기록에서 펼친 칸은 계통 차례일 수 있다.
+List<String> _ridden(Network network, String from, List<String> edges) {
+  if (edges.isEmpty) return edges;
+  final first = network.edges[edges.first]!;
+  return first.from == from || first.to == from ? edges : edges.reversed.toList();
 }
 
 /// 그날 계통마다 덮는 칸(계통·칸)과 정차역. 선로망·날마다 한 번 펼쳐 기억한다.

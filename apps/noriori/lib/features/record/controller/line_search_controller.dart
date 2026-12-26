@@ -174,6 +174,8 @@ Future<List<SearchRow>> searchRowsFor(
   for (final hit in hits) {
     switch (hit.kind) {
       case 'line':
+        // 계통이 하나도 없는 노선(ゆとりーとライン의 일반 도로 구간)은 열 화면이 없다. 끝 이어짐에만 이름이 나온다 (DESIGN §8.1)
+        if (network.routesOfLine(hit.id).isEmpty) continue;
         final title = nameIn(book.lines, hit.id);
         final operators = [for (final id in network.operatorsOn(hit.id, today)) ?book.operators[id]].join(' · ');
         // 구간 애칭으로 찾았으면 애칭 대신 그 구간을 적는다. 누르면 평소처럼 노선 전체가 열린다 (DESIGN §2.7 「운행 계통」)

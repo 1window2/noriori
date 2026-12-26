@@ -109,7 +109,7 @@ void main() {
     expect([for (final ride in await live(key)) ride.rideId], order);
 
     final text = BackupFile(
-      header: BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 13, exportedAt: RealPack.now),
+      header: BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 15, exportedAt: RealPack.now),
       contents: await rig.session.records.snapshot(),
     ).encode();
     final other = await RealPack.open();

@@ -148,6 +148,32 @@ void main() {
       expect(nodes(ServiceSplitter(_network(plain)).halts(plain, null)), ['a', 'b', 'c', 'd', 'e', 'f']);
     });
 
+    test('모든 역에 서는 판이라도 그날 그 노선이 서지 않는 옛 역·새 역에는 서지 않는다', () {
+      final base = _network(_service(withStops: false)).data;
+      NetPeriod span(String from, String to) => NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
+      final periods = {'b': span('1900-01-01', '1989-07-09'), 'c': span('1989-07-09', DateSpan.maxDate), 'e': span('1900-01-01', '1970-01-01')};
+      final plain = _service(withStops: false);
+      final split = ServiceSplitter(Network(NetworkData(
+        routes: base.routes,
+        edges: base.edges,
+        routeEdges: base.routeEdges,
+        stops: [for (final s in base.stops) NetStop(routeId: s.routeId, seq: s.seq, node: s.node, kmCum: null, isStop: true, period: periods[s.node] ?? s.period)],
+        attrs: base.attrs,
+        lives: base.lives,
+        units: base.units,
+        publicNodes: base.publicNodes,
+        nodeGroups: base.nodeGroups,
+        services: [plain],
+      )));
+      expect(nodes(split.halts(plain, day('2020-01-01'))), ['a', 'c', 'd', 'f']);
+      expect(split.openOn(plain, day('2020-01-01')), {'a', 'c', 'd', 'f'});
+      expect(split.openOn(plain, day('1988-01-01')), {'a', 'b', 'd', 'f'});
+      // 날짜를 모르면 판의 기간에 한 번이라도 선 역이다. 판이 생기기 전에 없어진 e는 없다
+      expect(nodes(split.halts(plain, null)), ['a', 'b', 'c', 'd', 'f']);
+      // 구간 분해에 쓰는 전체 경로는 그대로다
+      expect(nodes(split.stops(plain, day('2020-01-01'))), ['a', 'b', 'c', 'd', 'e', 'f']);
+    });
+
     test('정차역의 자리와 거리는 전체 경로의 값이다', () {
       final halts = splitter.halts(service, null);
       expect([for (final stop in halts) stop.index], [0, 2, 5]);

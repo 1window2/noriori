@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/period.dart';
+import 'station_number.dart';
 
 /// 계통 순서대로 가는 방향과 거꾸로 가는 방향.
 const seqUp = 'seq_up';
@@ -300,6 +301,8 @@ final class NetworkData {
     this.trackLinks = const [],
     this.lineLinks = const [],
     this.hubs = const {},
+    this.stationNumbers = const [],
+    this.nodeMoves = const [],
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -383,15 +386,50 @@ final class NetworkData {
 
   /// 노드 → 지도에서 그 노드를 작은 노드로 두는 환승역(`station_platform`). 배치가 없는 노드는 없다.
   final Map<String, String> hubs;
+
+  /// 역 번호 (`station_number`, DESIGN §2.7 「역 번호」). 팩의 차례 그대로다.
+  final List<StationNumber> stationNumbers;
+
+  /// 역의 이설 (`node_move`): 옛 자리 노드가 새 자리 노드로 이어진 날. 역 상세의 연혁이 쓴다.
+  final List<NetNodeMove> nodeMoves;
+}
+
+/// 이설 하나. 옮긴 날은 범위일 수 있다([lo]부터 [hi]까지).
+final class NetNodeMove {
+  const NetNodeMove({required this.oldNode, required this.newNode, required this.lo, required this.hi});
+
+  final String oldNode;
+  final String newNode;
+  final String lo;
+  final String hi;
 }
 
 /// 두 노선의 선로 연결 한 행: [node]에서 [line]의 선로가 [otherLine]의 선로로 이어진다.
 final class NetTrackLink {
-  const NetTrackLink({required this.line, required this.node, required this.otherLine, this.fork = false, this.reverse = false, required this.period});
+  const NetTrackLink({
+    required this.line,
+    this.route,
+    required this.node,
+    required this.otherLine,
+    this.side,
+    this.nextStop,
+    this.fork = false,
+    this.reverse = false,
+    required this.period,
+  });
 
   final String line;
+
+  /// 이 행이 적힌 계통. 모르면 null이고, 그때는 쪽을 말하지 않는다.
+  final String? route;
   final String node;
   final String otherLine;
+
+  /// [route]에서 분기가 놓인 쪽(`up`·`down`, 순번이 커지는 쪽이 `down`). 계통의 끝에서 이어지면 null이다.
+  final String? side;
+
+  /// 상대 노선으로 들어가 처음 서는 역.
+  final String? nextStop;
 
   /// [line]은 지나가고 [otherLine]이 갈라지는 연결이다(`route_link` branch).
   final bool fork;

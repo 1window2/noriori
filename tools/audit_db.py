@@ -3960,16 +3960,21 @@ for k_,t_,l_,rows_ in _asv.run(m,n,OVR,_asof260,_lock260):put(k_+' '+t_,rows_,30
 # K254 노선 기호 그림 (팩 emblem 표, docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). 행·파일(없는 파일, 모르는 이름, 운영사 파일의 해시)과 생성 파일,
 # 팩의 표시 값이 보정·방침과 같은가. 줄에 붙은 그림은 있는 기호이고, 같은 기호 글자이고, 그 대상이 쓰는 기호이고, 그 줄의 확실한 날이 모두 그림이 확실히 쓰이던 날 안인가
 import emblems as _em254
+# K281~K288 역 번호 (팩 station_number, DESIGN §2.7 「역 번호」). 규칙과 까닭 표는 tools/audit_station_number.py와 data/overrides/station_number.json.
+# K282의 다른 자료 대조(위키백과·station_database)는 data/imports의 자료가 있는 곳에서만 돈다. 없으면 받지 않기로 한 번호가 들어오지 않았는지만 본다
+import audit_station_number as _asn
+for (k_,t_),rows_ in _asn.run(m,OVR('station_number.json'),_asn.candidates()):put(k_+' '+t_,rows_,30)
 _rw254=OVR('emblems.json')['rows'];_pl254={x_['operator']:x_ for x_ in OVR('badge_policy.json')['rows']};_by254={x_['id']:x_ for x_ in _rw254}
 rows=[x_ for x_ in _em254.problems(_rw254,_pl254)]
 for p_,b_ in _em254.outputs(_rw254).items():
     if not os.path.isfile(p_) or open(p_,'rb').read()!=b_:rows.append((os.path.basename(p_),'생성 파일이 원본과 다름(tools/emblems.py --write)'))
 put('K254a 노선 기호 그림의 행·파일 문제(없는 파일, 해시 다름, 근거 없음 등)',rows,30)
-rows=[];_db254={r_[0]:r_[1:] for r_ in m.execute('select id,code,show,official,vector,aspect,circle,rim,clear,min_dp from emblem')}
+rows=[];_db254={r_[0]:r_[1:] for r_ in m.execute('select id,code,show,official,vector,combine_vector,aspect,circle,rim,clear,min_dp from emblem')}
 for i_,x_ in _by254.items():
-    v_=_em254.effective(x_,_pl254);w_=(x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['aspect'],v_['circle'],v_['rim'],v_['clear'],v_['min_dp'])
+    v_=_em254.effective(x_,_pl254);w_=(x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],v_['aspect'],v_['circle'],v_['rim'],v_['clear'],v_['min_dp'])
     if _db254.get(i_)!=w_:rows.append((i_,_db254.get(i_),w_))
 rows+=[(i_,'보정에 없는 기호') for i_ in _db254 if i_ not in _by254]
+rows+=[(i_,'화면에 쓰는 기호의 combine_vector가 없음') for i_,x_ in _by254.items() if x_.get('uses') and (v_:=_em254.effective(x_,_pl254))['show']=='vector' and v_['layout'] in _em254.NUMBERED and not v_['combine_vector']]
 put('K254b 팩 emblem 표가 보정·방침과 다름',rows,30)
 rows=[]
 for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')):

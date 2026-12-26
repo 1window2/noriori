@@ -1,7 +1,7 @@
 name: noriori
 description: 일본 철도 탑승 기록 앱
 publish_to: none
-version: 1.1.1+14
+version: 1.2.0+15
 resolution: workspace
 
 environment:

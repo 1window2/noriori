@@ -12,14 +12,17 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
+import 'journey_choice_tile.dart' show kmStopsText;
 import 'line_mark.dart';
 import 'walk_text.dart';
 
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
 // 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
 // - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
-// - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
-// - 겹치는 구간(고를 계통이 있음)만 구간 줄 전체가 누름 자리다(「운행 계통 고르기 · 계통 n ›」).
+// - 출발·도착에서 걷기: 기록되지 않는 자리라 줄기 밖이다. 고른 역은 흐린 고리([JourneyEndStationRow]), 그 사이는 주황 점선 한 줄
+//   ([JourneyEndWalkBand])이고 누를 수 없다.
+// - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km · n개 역. 누르면 그 사이에 서는 역이 작은 고리로 펼쳐진다. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
+// - 겹치는 구간(고를 계통이 있음)에는 「운행 계통 고르기 · 계통 n ›」 줄이 따로 있다.
 // - 경계 스위치 이름표는 「내려서 환승함」 고정, 아래 작은 줄만 상태를 보인다: 켜짐이면 「직통 가능」(근거 있을 때), 꺼짐이면
 //   「같은 열차로 직통」 (이름표를 상태마다 바꾸면 꺼진 「내리지 않음」이 이중 부정으로 읽힘).
 
@@ -29,10 +32,14 @@ const stemWidth = 56.0;
 enum StemDot { filled, ring, none, walk }
 
 class _StemPainter extends CustomPainter {
-  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens});
+  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens, this.walkAbove = false, this.walkBelow = false});
 
   final bool above;
   final bool below;
+
+  /// 줄기 대신 끝에서 걷기의 점선을 잇는다.
+  final bool walkAbove;
+  final bool walkBelow;
   final StemDot dot;
   final AppTokens tokens;
 
@@ -42,6 +49,8 @@ class _StemPainter extends CustomPainter {
     const w = 6.0;
     final y = size.height / 2;
     final blue = Paint()..color = tokens.lineRidden;
+    if (walkAbove) _dotted(canvas, y - 14, 0, tokens.walkTransfer);
+    if (walkBelow) _dotted(canvas, y + 14, size.height, tokens.walkTransfer);
     if (dot == StemDot.walk) {
       if (above) canvas.drawRect(Rect.fromLTRB(x - w / 2, 0, x + w / 2, y - 12), blue);
       if (below) canvas.drawRect(Rect.fromLTRB(x - w / 2, y + 12, x + w / 2, size.height), blue);
@@ -78,7 +87,122 @@ class _StemPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StemPainter old) => old.above != above || old.below != below || old.dot != dot || old.tokens != tokens;
+  bool shouldRepaint(_StemPainter old) =>
+      old.above != above ||
+      old.below != below ||
+      old.walkAbove != walkAbove ||
+      old.walkBelow != walkBelow ||
+      old.dot != dot ||
+      old.tokens != tokens;
+}
+
+/// 끝에서 걷기의 세로 점선: 줄기 칸 가운데를 [from]부터 [to]까지.
+void _dotted(Canvas canvas, double from, double to, Color color) {
+  final step = to < from ? -6.0 : 6.0;
+  for (var y = from; to < from ? y > to : y < to; y += step) {
+    canvas.drawCircle(Offset(stemWidth / 2, y), 1.75, Paint()..color = color);
+  }
+}
+
+/// 고른 출발역·도착역 가운데 열차를 타거나 내리지 않은 역. 지름 16dp의 흐린 고리이고 옆에 「출발」·「도착」을 적는다.
+class JourneyEndStationRow extends StatelessWidget {
+  const JourneyEndStationRow({super.key, required this.name, required this.entry});
+
+  final String name;
+
+  /// 출발역이다.
+  final bool entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final word = text.bodyMedium?.copyWith(color: tokens.textMuted);
+    return MergeSemantics(
+      child: CustomPaint(
+        painter: _EndRingPainter(entry: entry, tokens: tokens),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(stemWidth, 4, 16, 4),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(child: LongWordText(name, style: text.bodyLarge?.copyWith(color: tokens.textMuted))),
+                Text(entry ? t.from : t.to, style: word),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EndRingPainter extends CustomPainter {
+  const _EndRingPainter({required this.entry, required this.tokens});
+
+  final bool entry;
+  final AppTokens tokens;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    entry ? _dotted(canvas, y + 14, size.height, tokens.walkTransfer) : _dotted(canvas, y - 14, 0, tokens.walkTransfer);
+    canvas.drawCircle(
+        Offset(stemWidth / 2, y),
+        7,
+        Paint()
+          ..color = tokens.textMuted
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+  }
+
+  @override
+  bool shouldRepaint(_EndRingPainter old) => old.entry != entry || old.tokens != tokens;
+}
+
+/// 고른 역과 타거나 내린 역 사이의 걷기 한 줄(「간접환승 · 기록 제외」). 구간이 아니라 서는 역도 화살표도 없다.
+class JourneyEndWalkBand extends StatelessWidget {
+  const JourneyEndWalkBand({super.key, required this.kind});
+
+  final TransferKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = Theme.of(context).textTheme.bodySmall;
+    return CustomPaint(
+      painter: _EndWalkPainter(tokens.walkTransfer),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 30),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(stemWidth + 4, 3, 16, 3),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: transferWord(context, kind), style: style?.copyWith(color: tokens.walkTransfer)),
+              TextSpan(text: ' · ${context.t.journey.notRecorded}', style: style?.copyWith(color: tokens.textMuted)),
+            ])),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EndWalkPainter extends CustomPainter {
+  const _EndWalkPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => _dotted(canvas, 3, size.height, color);
+
+  @override
+  bool shouldRepaint(_EndWalkPainter old) => old.color != color;
 }
 
 /// 「다른 경로 n」 작은 칩: 이 자리에서 갈라지는 다른 후보가 있다. 누르면 시트에서 그 후보들을 강조한다
@@ -152,7 +276,11 @@ class JourneyStationRow extends StatelessWidget {
     this.onChanged,
     this.forks = 0,
     this.onFork,
+    this.walked = false,
   });
+
+  /// 처음·끝 줄: 고른 역에서 걸어왔거나 고른 역까지 걸어간다.
+  final bool walked;
 
   final StopTitle name;
   final StationRole role;
@@ -287,7 +415,14 @@ class JourneyStationRow extends StatelessWidget {
           SizedBox(
             width: stemWidth,
             child: CustomPaint(
-              painter: _StemPainter(above: role != StationRole.board, below: role != StationRole.exit, dot: dot, tokens: tokens),
+              painter: _StemPainter(
+                above: role != StationRole.board,
+                below: role != StationRole.exit,
+                walkAbove: walked && role == StationRole.board,
+                walkBelow: walked && role == StationRole.exit,
+                dot: dot,
+                tokens: tokens,
+              ),
             ),
           ),
           Expanded(
@@ -342,7 +477,22 @@ class JourneyStationRow extends StatelessWidget {
   }
 }
 
-/// 역 사이 구간 띠. [onPick]이 있으면(겹치는 구간) 줄 전체가 운행 계통 고르기다.
+/// 구간의 줄기. 구간 전체 뒤에 한 번만 긋고, 위아래 역 줄과 1dp씩 겹쳐 실틈을 막는다.
+class _RailPainter extends CustomPainter {
+  const _RailPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawRect(Rect.fromLTRB(stemWidth / 2 - 3, -1, stemWidth / 2 + 3, size.height + 1), Paint()..color = color);
+
+  @override
+  bool shouldRepaint(_RailPainter old) => old.color != color;
+}
+
+/// 역 사이 구간 띠. 이름 줄을 누르면 구간 안에서 서는 역([stops])이 펼쳐진다. [onPick]이 있으면(겹치는 구간) 그 아래에 운행 계통 고르기
+/// 줄이 따로 있다.
 class JourneyLegBand extends StatelessWidget {
   const JourneyLegBand({
     super.key,
@@ -350,6 +500,10 @@ class JourneyLegBand extends StatelessWidget {
     required this.name,
     required this.legal,
     required this.km,
+    this.stopCount = 0,
+    this.stops = const [],
+    this.open = false,
+    this.onToggle,
     this.note = '',
     this.options = 0,
     this.onPick,
@@ -369,6 +523,16 @@ class JourneyLegBand extends StatelessWidget {
   final String legal;
   final String km;
 
+  /// 타고 나서 서는 역의 수(「n개 역」).
+  final int stopCount;
+
+  /// 탄 역과 내린 역 사이에 서는 역의 이름. 비어 있으면 펼칠 것이 없다.
+  final List<String> stops;
+
+  /// [stops]를 펼쳤다.
+  final bool open;
+  final VoidCallback? onToggle;
+
   /// 고를 수 있는 계통 수.
   final int options;
   final VoidCallback? onPick;
@@ -384,76 +548,163 @@ class JourneyLegBand extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final accent = Theme.of(context).colorScheme.primary;
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
+    final scaler = MediaQuery.textScalerOf(context);
+    final motion = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
     // 계통 이름이 기록 노선 이름과 같으면 같은 말을 되풀이하지 않는다
-    final service = mark.serviceId != null && !sameShownName(name, legal);
-    final recorded = switch (mark.source) {
-      LegMarkSource.auto => '${t.autoService} · ${t.recordedAs(line: legal)}',
-      LegMarkSource.picked => t.recordedAs(line: legal),
-      LegMarkSource.legal => null,
-    };
-    final iconSize = MediaQuery.textScalerOf(context).scale(13);
-    final band = IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: stemWidth,
-            child: CustomPaint(painter: _StemPainter(above: true, below: true, dot: StemDot.none, tokens: tokens)),
-          ),
-          Expanded(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 30),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 3, 16, 3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MergeSemantics(
-                      child: Row(
-                        spacing: LineMark.gapBeside(context, mark.emblem, 8),
-                        children: [
-                          LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
-                          Flexible(
-                            child: Text.rich(TextSpan(children: [
-                              TextSpan(text: namesOf(context, '$name$note'), style: text.bodyMedium?.copyWith(color: tokens.text)),
-                              TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
-                            ])),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (service && recorded != null) Padding(padding: const EdgeInsets.only(left: 2), child: NamesText(recorded, style: small)),
-                    if (onPick != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 2,
-                          children: [
-                            Icon(Icons.tune, size: iconSize, color: accent),
-                            Flexible(
-                              child: Text(
-                                mark.source == LegMarkSource.picked ? t.changeService : '${t.pickService} · ${t.servicesCount(n: options)}',
-                                style: text.labelSmall?.copyWith(color: accent),
-                              ),
-                            ),
-                            Icon(Icons.chevron_right, size: iconSize, color: tokens.textMuted),
-                          ],
+    final recorded = mark.serviceId == null || sameShownName(name, legal)
+        ? null
+        : switch (mark.source) {
+            LegMarkSource.auto => '${t.autoService} · ${t.recordedAs(line: legal)}',
+            LegMarkSource.picked => t.recordedAs(line: legal),
+            LegMarkSource.legal => null,
+          };
+    final iconSize = scaler.scale(13);
+    final folds = stops.isNotEmpty && onToggle != null;
+    final amount = kmStopsText(context, km, stopCount);
+    final head = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: folds ? 44 : 30, minWidth: double.infinity),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(stemWidth + 4, 3, 16, 3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              spacing: LineMark.gapBeside(context, mark.emblem, 8),
+              children: [
+                LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
+                Flexible(
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: namesOf(context, '$name$note'), style: text.bodyMedium?.copyWith(color: tokens.text)),
+                    TextSpan(text: ' · $amount', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
+                    if (folds) ...[
+                      // 화살표가 혼자 다음 줄로 떨어지지 않게 앞 글에 묶는다
+                      const TextSpan(text: '\u2060'),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: AnimatedRotation(
+                          turns: open ? 0.5 : 0,
+                          duration: motion,
+                          curve: Curves.easeOut,
+                          child: Icon(Icons.expand_more, size: scaler.scale(18), color: accent),
                         ),
                       ),
-                    if (forks > 0 && onFork != null) OtherRoutesChip(count: forks, onTap: onFork!),
-                  ],
+                    ],
+                  ])),
+                ),
+              ],
+            ),
+            if (recorded != null) Padding(padding: const EdgeInsets.only(left: 2), child: NamesText(recorded, style: small)),
+          ],
+        ),
+      ),
+    );
+    final listed = open
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final stop in stops) JourneyStopRow(name: stop)],
+          )
+        : const SizedBox(width: double.infinity);
+    return CustomPaint(
+      painter: _RailPainter(tokens.lineRidden),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (folds)
+            TapSemantics(
+              label: ['$name$note', amount, ?recorded].join(', '),
+              expanded: open,
+              onTap: onToggle,
+              child: InkWell(key: ValueKey('leg-stops-${mark.run}-$name'), onTap: onToggle, child: head),
+            )
+          else
+            MergeSemantics(child: head),
+          if (onPick != null)
+            MergeSemantics(
+              child: InkWell(
+                key: ValueKey('leg-service-${mark.run}-$name'),
+                onTap: onPick,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(stemWidth + 4, 4, 16, 4),
+                    child: Row(
+                      spacing: 2,
+                      children: [
+                        Icon(Icons.tune, size: iconSize, color: accent),
+                        Flexible(
+                          child: Text(
+                            mark.source == LegMarkSource.picked ? t.changeService : '${t.pickService} · ${t.servicesCount(n: options)}',
+                            style: text.labelSmall?.copyWith(color: accent),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, size: iconSize, color: tokens.textMuted),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          if (forks > 0 && onFork != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(stemWidth + 4, 0, 16, 0),
+              child: Align(alignment: Alignment.centerLeft, child: OtherRoutesChip(count: forks, onTap: onFork!)),
+            ),
+          // 길이가 0인 AnimatedSize는 배치하다가 저를 다시 더럽혀 던진다. 움직이지 않을 때는 그대로 둔다
+          if (folds)
+            motion == Duration.zero
+                ? listed
+                : AnimatedSize(duration: motion, curve: Curves.easeOut, alignment: Alignment.topCenter, child: listed),
         ],
       ),
     );
-    return onPick == null ? band : InkWell(key: ValueKey('leg-service-${mark.run}-$name'), onTap: onPick, child: band);
   }
+}
+
+/// 펼친 구간의 서는 역 한 줄. 누를 수 없다. 고리는 줄기([_RailPainter]) 위에 그린다.
+class JourneyStopRow extends StatelessWidget {
+  const JourneyStopRow({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return CustomPaint(
+      painter: _StopDotPainter(ring: tokens.lineRidden, hole: tokens.surface),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 28),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(stemWidth, 5, 16, 5),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: LongWordText(name, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: tokens.textMuted, fontWeight: FontWeight.w400)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StopDotPainter extends CustomPainter {
+  const _StopDotPainter({required this.ring, required this.hole});
+
+  final Color ring;
+  final Color hole;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(stemWidth / 2, size.height / 2);
+    canvas
+      ..drawCircle(center, 5, Paint()..color = ring)
+      ..drawCircle(center, 3, Paint()..color = hole);
+  }
+
+  @override
+  bool shouldRepaint(_StopDotPainter old) => old.ring != ring || old.hole != hole;
 }
 
 /// 운행 계통 고르기 시트의 한 줄.

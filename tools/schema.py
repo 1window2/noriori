@@ -8,9 +8,9 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=9
+PACK_SCHEMA=10
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
-MIN_APP_BUILD=13
+MIN_APP_BUILD=15
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
 _TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
 Col=collections.namedtuple('Col','name type notnull pk ref read derived')
@@ -147,8 +147,11 @@ T('line_hue','master','line_id:T!>line route_id:T!>route from_node:T!>node to_no
 T('service_hue','master','service_id:T!>service valid_from:T valid_to:T! hex:T! start_known:I!- src:T!-',pack=True,period=True,pk=('service_id','valid_from_lo'))
 T('line_own_hue','master','line_id:T!>line valid_from:T valid_to:T! hex:T!',pack=True,period=True,pk=('line_id','valid_from_lo'))
 # 노선 기호 그림 (docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). show는 official·vector·common_badge 가운데 방침까지 셈한 값, official·vector는 앱 자산의 이름,
-# circle은 운영사 파일에서 기호의 바깥 원(가운데 x,y,반지름. 파일의 화소), rim은 둥근 기호의 둘레에 두르는 흰 원의 폭(반지름의 배수, 0이면 없음), clear는 비워 둘 둘레(기호 높이의 배수), min_dp는 가장 작은 기호 높이. 두 표의 emblem은 그 기호가 확실히 쓰이던 기간의 행에만 있다
-T('emblem','master','id:T* code:T! show:T! official:T vector:T aspect:R! circle:T rim:R! clear:R! min_dp:R! src:T!-',pack=True)
+# circle은 운영사 파일에서 기호의 바깥 원(가운데 x,y,반지름. 파일의 화소), rim은 둥근 기호의 둘레에 두르는 흰 원의 폭(반지름의 배수, 0이면 없음), clear는 비워 둘 둘레(기호 높이의 배수), min_dp는 가장 작은 기호 높이. combine_vector는 견본 번호(00)가 든 그림에서 번호 칸을 뺀, 역 번호를 옆이나 아래에 이어 그릴 때 쓰는 그림(스키마 10, 없으면 vector 그대로). 두 표의 emblem은 그 기호가 확실히 쓰이던 기간의 행에만 있다
+T('emblem','master','id:T* code:T! show:T! official:T vector:T combine_vector:T aspect:R! circle:T rim:R! clear:R! min_dp:R! src:T!-',pack=True)
+# 역 번호 (스키마 10, DESIGN §2.7 「역 번호」). 역과 주인(노선이나 운행 계통 하나)과 기간마다 한 줄. text는 회사가 적는 글자 그대로이고 lead(JR)·symbol(기호)·body(숫자와 접미)는 그것을 나눈 값,
+# ord는 숫자(차례용), suffix는 접미(-1·A), platform은 승강장마다 번호가 다를 때의 승강장이다. 빈 값은 NULL. 원본은 data/overrides/station_number.json, 감사 K281~K288
+T('station_number','master','node_id:T!>node line_id:T>line service_id:T>service text:T! lead:T symbol:T body:T! ord:I! suffix:T platform:T valid_from:T valid_to:T! src:T!-',pack=True,period=True,pk=('node_id','line_id','service_id','text','platform','valid_from_lo'),index=['node_id'])
 T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I system:T! valid_from:T valid_to:T! source:T!',period=True)
 # 구간 찾는 말(스키마 7, DESIGN §2.7 「운행 계통」): 노선의 한 구간에 붙은 애칭이 가리키는 법적 노선과 그 구간. 애칭이 노선 여럿에 걸치면 seq마다 한 행이다.
 # 글은 이름 DB의 alias·search(entity_type alias_section)에만 있고 화면에 보이지 않는다. 원본은 data/overrides/service_aliases.json의 sections

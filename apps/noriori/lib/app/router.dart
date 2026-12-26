@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:noriori_core/noriori_core.dart' show BrowseEra, stationLines, tappedLines;
+import 'package:noriori_core/noriori_core.dart' show BrowseEra, Network, stationUnitOf, tappedLines;
 
 import '../features/data/ui/backup_notice_bar.dart';
 import '../features/data/ui/news_screens.dart';
@@ -14,9 +14,8 @@ import '../features/data/ui/import_screen.dart';
 import '../features/data/ui/manual_match_screen.dart';
 import '../features/data/ui/restore_screen.dart';
 import '../features/map/ui/map_home_screen.dart';
-import '../features/record/controller/hub_visit_controller.dart' show hubOfNodesProvider;
-import '../features/record/controller/record_list_controller.dart' show stationNameProvider;
 import '../features/record/controller/ride_query_controller.dart' show RideScope;
+import '../features/record/controller/station_detail_controller.dart' show StationTarget, stationPanelProvider;
 import '../features/record/ui/browse_screens.dart';
 import '../features/record/ui/continue_sheet.dart';
 import '../features/record/ui/line_detail_screen.dart';
@@ -29,6 +28,8 @@ import '../features/record/ui/record_list_screen.dart';
 import '../features/record/ui/record_session_screen.dart';
 import '../features/record/ui/ride_ticket.dart' show watchRideTicketRoutes;
 import '../features/record/ui/service_session_screen.dart';
+import '../features/record/ui/station_panel.dart';
+import '../features/record/ui/station_screen.dart';
 import '../features/record/ui/trip_screens.dart';
 import '../features/settings/ui/data_sources_screen.dart';
 import '../features/settings/ui/pack_update_screen.dart';
@@ -42,7 +43,6 @@ import '../features/stats/ui/years_screen.dart';
 import '../i18n/strings.g.dart';
 import 'log.dart';
 import 'session_providers.dart';
-import 'shown_name.dart';
 import 'theme/app_theme.dart';
 import 'widgets/notice_snack.dart';
 
@@ -137,7 +137,7 @@ GoRouter _buildRouter(Widget map) => GoRouter(
           (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
         ),
         screenRoute('/journey', (context, state) => const JourneyScreen()),
-        // 한 노선·한 역의 탑승 기록. 노선 상세·역 시트·환승역 카드에서 연다 (DESIGN §8.2)
+        // 한 노선·한 역의 탑승 기록. 노선 상세·역 상세에서 연다 (DESIGN §8.2)
         screenRoute(
           '/rides',
           (context, state) {
@@ -158,7 +158,12 @@ GoRouter _buildRouter(Widget map) => GoRouter(
         ),
         screenRoute(
           '/service/:id',
-          (context, state) => ServiceSessionScreen(serviceId: state.pathParameters['id']!),
+          (context, state) => ServiceSessionScreen(serviceId: state.pathParameters['id']!, fromNode: state.uri.queryParameters['from']),
+        ),
+        // 역 상세 (DESIGN §8.4). 노드·환승역·열람 전용 역의 ID를 받는다
+        screenRoute(
+          '/station/:id',
+          (context, state) => StationScreen(id: state.pathParameters['id']!),
         ),
         screenRoute('/settings/data', (context, state) => const DataSettingsScreen()),
         screenRoute('/settings/news', (context, state) => const NewsHistoryScreen()),
@@ -190,14 +195,21 @@ GoRouter _buildRouter(Widget map) => GoRouter(
       ],
     );
 
-/// 역(승강장 노드·통합 노드)을 눌러 연 팝업의 「이 역을 지난 기록」이 셀 역과 기록 목록 제목 (DESIGN §7.5). 선로를 눌렀으면 null이다.
+/// 지도에서 누른 역의 역 상세. 선로와 표식이면 null이다 (DESIGN §7.5).
 ///
-/// 기록 목록은 보통 노드도 환승역 전체로 넓혀 세므로 통합 노드인지와 상관없이 첫 노드를 쓴다.
-/// 승강장 노드는 이름을 들고 오지 않아 [nameOf]로 읽고, 그것도 없으면 「이름 없음」이다.
-Future<({String station, String title})?> featureStation(MapFeature feature, Future<String?> Function(String node) nameOf) async {
-  final station = feature.nodes.firstOrNull;
-  if (station == null) return null;
-  return (station: station, title: nameOr(feature.name ?? await nameOf(station), station));
+/// 통합 노드면 그 환승역 전체, 승강장 노드면 그 승강장의 노선이 맨 위에 온다.
+StationTarget? stationTargetOf(Network network, MapFeature feature) {
+  if (feature.node case final node?) return StationTarget(node);
+  final node = feature.nodes.firstOrNull;
+  if (node == null) return null;
+  return feature.hub ? StationTarget(network.data.hubs[node] ?? node) : StationTarget(node, lines: feature.lines);
+}
+
+/// 고른 역의 고리를 두를 자리.
+MapSelection? mapSelectionOf(Network network, StationTarget? target) {
+  final unit = target == null ? null : stationUnitOf(network, target.id);
+  if (unit == null || unit.viewOnly) return null;
+  return MapSelection(node: unit.main, group: network.data.groupNumbers[network.groupOf(unit.main)], hub: unit.hub);
 }
 
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.
@@ -205,18 +217,11 @@ class _Map extends ConsumerWidget {
   const _Map();
 
   Future<void> _open(BuildContext context, WidgetRef ref, MapFeature feature) async {
-    final node = feature.node;
-    if (node != null) {
-      final name = await ref.read(stationNameProvider)(node);
-      if (!context.mounted) return;
-      await showModalBottomSheet<void>(
-        context: context,
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        isScrollControlled: true,
-        builder: (context) => StationSheet(node: node, name: nameOr(name, node)),
-      );
-      return;
-    }
+    final panel = ref.read(stationPanelProvider.notifier);
+    final station = stationTargetOf(ref.read(networkProvider), feature);
+    if (station != null) return panel.open(station);
+    // 선로와 표식은 역 상세를 닫고 연다
+    panel.close();
     final marker = feature.marker;
     if (marker != null) {
       final markers = await ref.read(mapMarkersProvider.future);
@@ -231,77 +236,70 @@ class _Map extends ConsumerWidget {
       );
       return;
     }
-    final lines = feature.nodes.isNotEmpty
-        ? stationLines(ref.read(networkProvider), feature.nodes, only: feature.lines, today: ref.read(todayProvider))
-        : tappedLines(ref.read(networkProvider), feature.edges, today: ref.read(todayProvider));
+    final lines = tappedLines(ref.read(networkProvider), feature.edges, today: ref.read(todayProvider));
     if (lines.isEmpty) return;
     final at = feature.at;
-    // 환승역 통합 노드를 눌렀으면 아래에 「이 역에 가 봤음」을 단다
-    final hub = feature.hub ? ref.read(hubOfNodesProvider)(feature.nodes) : null;
-    // 역(승강장 노드·통합 노드)을 눌렀으면 「이 역을 지난 기록」을 단다 (DESIGN §7.5)
-    final rides = await featureStation(feature, ref.read(stationNameProvider));
-    final (station, stationName) = (rides?.station, rides?.title);
-    if (!context.mounted) return;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(
-        context,
-        ref,
-        at: at,
-        lines: lines,
-        title: feature.hub ? feature.name : null,
-        hub: hub,
-        station: station,
-        stationName: stationName,
-      );
+      await showLinePicker(context, ref, at: at, lines: lines);
       return;
     }
     await showModalBottomSheet<void>(
       context: context,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isScrollControlled: true,
-      builder: (context) => LineSheet(
-        lineIds: [for (final line in lines) line.lineId],
-        hub: hub,
-        station: station,
-        stationName: stationName,
-      ),
+      builder: (context) => LineSheet(lineIds: [for (final line in lines) line.lineId]),
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _MapWithSheet(onFeature: (feature) => _open(context, ref, feature));
+  Widget build(BuildContext context, WidgetRef ref) => _MapWithSheet(
+        onFeature: (feature) => _open(context, ref, feature),
+        onEmpty: ref.read(stationPanelProvider.notifier).close,
+      );
 }
 
-/// 이어서 타기 패널이 잰 접힌 높이를 지도에 넘긴다. 카메라 여백·범례·축척·출처가 실제 패널 높이를 따라간다 (13회차 실기기)
-class _MapWithSheet extends StatefulWidget {
-  const _MapWithSheet({required this.onFeature});
+/// 아래 패널이 멈춘 높이를 지도에 넘긴다. 카메라 여백·범례·축척·출처가 실제 패널 높이를 따라간다 (13회차 실기기)
+class _MapWithSheet extends ConsumerStatefulWidget {
+  const _MapWithSheet({required this.onFeature, required this.onEmpty});
 
   final void Function(MapFeature feature) onFeature;
+  final VoidCallback onEmpty;
 
   @override
-  State<_MapWithSheet> createState() => _MapWithSheetState();
+  ConsumerState<_MapWithSheet> createState() => _MapWithSheetState();
 }
 
-class _MapWithSheetState extends State<_MapWithSheet> {
+class _MapWithSheetState extends ConsumerState<_MapWithSheet> {
   final _sheetHeight = ValueNotifier<double>(continueSheetHeight);
+  final _settled = ValueNotifier<int>(0);
+  final _overlay = ValueNotifier<double>(0);
 
   @override
   void dispose() {
     _sheetHeight.dispose();
+    _overlay.dispose();
+    _settled.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<double>(
-        valueListenable: _sheetHeight,
-        builder: (context, height, _) => MapHomeScreen(
-          notice: const NewsGate(child: BackupNoticeBar()),
-          sheet: ContinueSheet(height: _sheetHeight),
-          sheetHeight: height,
-          onFeature: widget.onFeature,
-        ),
-      );
+  Widget build(BuildContext context) {
+    final selected = mapSelectionOf(ref.watch(networkProvider), ref.watch(stationPanelProvider));
+    return ListenableBuilder(
+      listenable: Listenable.merge([_sheetHeight, _settled]),
+      builder: (context, _) => MapHomeScreen(
+        notice: const NewsGate(child: BackupNoticeBar()),
+        sheet: MapPanelHost(height: _sheetHeight, settled: _settled, overlay: _overlay),
+        overlay: _overlay,
+        sheetHeight: _sheetHeight.value,
+        onFeature: widget.onFeature,
+        onEmpty: widget.onEmpty,
+        selected: selected,
+        settled: _settled.value,
+      ),
+    );
+  }
 }
 
 StatefulShellBranch _tab(String path, Widget screen, {List<RouteBase> routes = const []}) =>

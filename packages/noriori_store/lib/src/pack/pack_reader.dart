@@ -466,12 +466,13 @@ final class PackReader {
 
   Future<RouteMarks> _readMarks() async {
     final emblems = {
-      for (final row in await _db.customSelect('SELECT id, show, official, vector, aspect, circle, rim, clear, min_dp FROM master.emblem').get())
+      for (final row in await _db.customSelect('SELECT id, show, official, vector, combine_vector, aspect, circle, rim, clear, min_dp FROM master.emblem').get())
         row.read<String>('id'): LineEmblem(
           id: row.read('id'),
           show: EmblemShow.parse(row.read('show')),
           official: row.read('official'),
           vector: row.read('vector'),
+          combineVector: row.read('combine_vector'),
           aspect: row.read('aspect'),
           circle: switch (row.read<String?>('circle')?.split(',').map(double.parse).toList()) {
             [final x, final y, final radius] => (x: x, y: y, radius: radius),
@@ -567,6 +568,9 @@ final class PackReader {
         id: ?_pick(grouped[id], langs, routed: routed[id], lineId: lineId, date: date, floor: floor),
     };
   }
+
+  /// 역의 이름 행 전부(언어마다 기간 차례). 역 상세의 연혁이 이름이 바뀐 날을 찾는다.
+  Future<Map<String, Map<String, List<NameRow>>>> nodeNameRows(Iterable<String> ids) => _nameRows('node', ids.toSet().toList());
 
   /// 구간들의 그날 이름표 (DESIGN §6.1). 노선은 그날 이름 책의 화면 노선([LegAsk.shown]) 이름이고,
   /// 역은 [nodeNames]의 규칙(계통 한정 > 노선 한정([LegAsk.id]) > 기간)으로 고른다. [day]가 null이면 지금 이름이다.

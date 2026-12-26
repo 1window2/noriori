@@ -7,7 +7,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import 'edit_route_rules.dart';
 import 'journey_worker.dart';
-import 'record_list_controller.dart' show DraftStopsKey, draftLegsOf, journeyMembersProvider;
+import 'record_list_controller.dart' show DraftStopsKey, draftLegsOf, journeyMembersProvider, nodeNamesOnProvider;
 
 export 'journey_worker.dart' show ChoicesAnswer, JourneyQuery, LinksOf;
 
@@ -40,6 +40,16 @@ final legLabelsProvider =
       }(),
   ];
   return ref.watch(packReaderProvider).legLabels(asks).then((labels) => _shownLabels(asks, labels));
+});
+
+/// 경로 구간마다 지나는 역의 이름. 두 끝 역의 이름표([legLabelsProvider])와 같은 날의 이름이라 옛 기록은 그날 이름으로 보인다.
+final legNodeNamesProvider = FutureProvider.autoDispose.family<List<Map<String, String>>, Journey>((ref, journey) {
+  final network = ref.watch(networkProvider);
+  final names = ref.watch(nodeNamesOnProvider);
+  final days = journeyNameDays(network, journey, createdAt: ref.read(nowProvider)());
+  return Future.wait([
+    for (final (i, day) in days.indexed) names(legNodes(network, journey, i), date: day),
+  ]);
 });
 
 /// 이름이 없는 자리를 채운 이름표.
@@ -634,12 +644,15 @@ final rideLegLabelsProvider =
 final draftLegLabelsProvider = FutureProvider.autoDispose.family<List<({String line, String from, String to})>, DraftStopsKey>(
     (ref, key) => ref.watch(rideLegLabelsProvider)(draftLegsOf(key.$2), key.$1));
 
-/// [date]에는 걸어서 갈아탈 수 없는 두 역 사이를 걷는 경로인가. 날짜를 바꿀 때만 본다: 고를 때 있던 쌍은 자료가 고쳐져도 그대로 둔다.
+/// [date]에는 걸어서 갈아탈 수 없는 두 역 사이를 걷는 경로인가(출발·도착에서 걷기도 같다). 날짜를 바꿀 때만 본다: 고를 때 있던 쌍은 자료가 고쳐져도 그대로 둔다.
 bool _walkClosed(Network network, Journey journey, String? date) {
   final day = network.rideDate(date == null ? null : DateSpan.parse(date));
-  for (var b = 0; b + 1 < journey.legs.length; b++) {
-    final x = journey.legs[b].to;
-    final y = journey.legs[b + 1].from;
+  final walks = [
+    if (journey.entry case final walk?) (walk.nodeId, journey.legs.first.from),
+    for (var b = 0; b + 1 < journey.legs.length; b++) (journey.legs[b].to, journey.legs[b + 1].from),
+    if (journey.exit case final walk?) (journey.legs.last.to, walk.nodeId),
+  ];
+  for (final (x, y) in walks) {
     // 어느 날에도 걷는 쌍이 아니면 걸은 것이 아니라 사이의 구간을 뺀 여정이다
     if (network.walkable(x, y, null) && !network.walkable(x, y, day)) return true;
   }

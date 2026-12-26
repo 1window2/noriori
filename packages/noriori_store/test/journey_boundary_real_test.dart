@@ -459,4 +459,80 @@ WHERE p.seq > 0 AND NOT e.valid_from_hi < e.valid_to_lo''').getSingle();
     expect(call.toggle, isFalse);
     expect(call.defaultAlighted, isTrue);
   }, skip: skip);
+
+  group('「내려서 환승」의 처음 값: 한 열차로 이어 탄 경계는 꺼진다 (DESIGN §6.1)', () {
+    late RouteMarks marks;
+    late SameNames same;
+    setUpAll(() async {
+      if (skip != null) return;
+      marks = await reader.routeMarks();
+      final japanese = PackReader(db, languages: const ['ja']);
+      final services = await japanese.serviceNames([for (final service in network.data.services) service.id]);
+      final book = await japanese.nameBook();
+      same = sameNamedServices(network, serviceName: (id) => services[id], lineName: (id) => book.lines[id]);
+    });
+
+    Future<({List<String> at, List<bool> flags, List<LegMark> marks, Journey journey})> look(String from, String to, {String? date = '2026-12-01'}) async {
+      final journey = planJourney(network, from, to, date: date == null ? null : DateSpan.parse(date), today: today) as Journey;
+      final found = await calls(journey);
+      return (
+        at: [for (final leg in journey.legs.take(found.length)) leg.to],
+        flags: defaultAlightedFlags(network, journey, found),
+        marks: legMarks(network, journey, found, marks: marks, sameNamed: same),
+        journey: journey,
+      );
+    }
+
+    test('新宿→上野(田端), 上野→横浜(東京), 大崎→田町(品川, 山手線의 고리 끝)은 꺼지고 한 계통이다', () async {
+      for (final (from, to, node, service) in const [
+        ('n_shinjuku', 'n_ueno', 'n_tabata_tohoku_main', 's_yamanote_loop'),
+        ('n_ueno', 'n_yokohama', 'n_tokyo', 's_keihin_tohoku'),
+        ('n_osaki', 'n_tamachi', 'n_shinagawa', 's_yamanote_loop'),
+      ]) {
+        final found = await look(from, to);
+        expect([...found.at, ...found.flags], [node, false], reason: '$from→$to');
+        expect({for (final mark in found.marks) (mark.run, mark.serviceId)}, {(0, service)}, reason: '$from→$to');
+      }
+    }, skip: skip);
+
+    test('新宿→蒲田는 東京에서만 켜진다. 거꾸로 타도 한 번이다', () async {
+      final down = await look('n_shinjuku', 'n_kamata');
+      expect([for (final (i, node) in down.at.indexed) if (down.flags[i]) node], ['n_tokyo'], reason: '${down.at} ${down.flags}');
+      expect(down.flags.length, greaterThan(1));
+      final up = await look('n_kamata', 'n_shinjuku');
+      expect(up.flags.where((on) => on), hasLength(1), reason: '${up.at} ${up.flags}');
+    }, skip: skip);
+
+    test('고리 계통의 처음 역은 모두 이음이다: 天王寺, 大曽根, 西4丁目, 丸の内', () {
+      final day = DateSpan.parse('2026-12-01');
+      var seen = 0;
+      for (final service in network.data.services.where((s) => s.closed)) {
+        final edition = service.editions.where((e) => stateOfPeriod(day, e.period) == PeriodState.yes).firstOrNull;
+        if (edition == null) continue;
+        final last = edition.parts.last, first = edition.parts.first;
+        if (edition.parts.length < 2 || last.to != first.from || last.routeId == first.routeId) continue;
+        JourneyLeg leg(NetServicePart part) => JourneyLeg(lineId: network.routes[part.routeId]!.lineId, routeId: part.routeId, from: part.from, to: part.to, meters: 0);
+        // 고리가 아닌 부분만 본다. 고리 부분은 두 끝이 같아 구간이 되지 않는다
+        if (last.from == last.to || first.from == first.to) continue;
+        seen++;
+        expect(judgeBoundaryEarly(network, leg(last), leg(first), day: day)?.byService, Sure.yes, reason: '${service.id} ${first.from}');
+      }
+      expect(seen, greaterThanOrEqualTo(4));
+    }, skip: skip);
+
+    test('新青森·新大阪의 新幹線은 계통 표가 없어도 한 줄이다', () async {
+      final found = await look('n_tokyo', 'n_shin_hakodate_hokuto');
+      expect([...found.at, ...found.flags], ['n_shin_aomori', false]);
+    }, skip: skip);
+
+    test('서는 역: 新宿→上野는 山手線의 역, 날짜를 몰라도 없어진 역은 없다', () async {
+      for (final date in ['2026-12-01', null]) {
+        final found = await look('n_shinjuku', 'n_ueno', date: date);
+        final stops = [for (var i = 0; i < found.marks.length; i++) legStops(network, found.journey, i, found.marks[i])];
+        // 新大久保·高田馬場·目白·池袋·大塚·巣鴨·駒込·田端 / 西日暮里·日暮里·鶯谷·上野
+        expect([for (final s in stops) s.stopCount], [8, 4], reason: '$date');
+        expect(stops.last.intermediates, ['n_nishi_nippori', 'n_nippori', 'n_uguisudani']);
+      }
+    }, skip: skip);
+  });
 }

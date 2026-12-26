@@ -316,12 +316,14 @@ void main() {
       }
     });
 
-    test('종별 속도: 지하철은 30 km/h, 종별을 모르면 재래선', () {
-      final network = _net([
-        _r('rm', 'lm', ['a', 'z'], [30000]),
-      ], types: {'lm': 'subway'});
-      final journey = planJourney(network, 'a', 'z', date: day, today: _today) as Journey;
-      expect(estimatedMinutes(network, journey), closeTo(60, 0.01));
+    test('종별 속도: 지하철은 37 km/h, 모노레일·AGT·가이드웨이버스·자기부상은 30 km/h, 종별을 모르면 재래선', () {
+      for (final (type, meters) in [('subway', 37000), for (final type in ['monorail', 'agt', 'guideway_bus', 'maglev']) (type, 30000)]) {
+        final network = _net([
+          _r('rm', 'lm', ['a', 'z'], [meters]),
+        ], types: {'lm': type});
+        final journey = planJourney(network, 'a', 'z', date: day, today: _today) as Journey;
+        expect(estimatedMinutes(network, journey), closeTo(60, 0.01), reason: type);
+      }
       final plain = _net([_r('rm', 'lm', ['a', 'z'], [50000])]);
       expect(estimatedMinutes(plain, planJourney(plain, 'a', 'z', date: day, today: _today) as Journey), closeTo(60, 0.01));
     });
@@ -330,6 +332,84 @@ void main() {
       final network = _net([_r('rc', 'lc', ['a', 'z'], [300000])]);
       expect(planJourneyDefault(network, 'a', 'z', date: day, today: _today).promoted, isFalse);
       expect(planJourneyDefault(network, 'a', 'x', date: day, today: _today).first, isA<JourneyMiss>());
+    });
+  });
+
+  group('짧은 新幹線 토막 (DESIGN §6.1)', () {
+    // 재래선 a─m─n─z, 新幹線 m─n. 재래선 m─n을 新幹線으로 바꾸면 환승이 두 번 는다
+    Network hop(int rail, int fast, {bool parallel = true}) => _net([
+          if (parallel) _r('rc', 'lc', ['a', 'm', 'n', 'z'], [20000, rail, 20000]),
+          if (!parallel) ...[_r('ra', 'lc', ['a', 'm'], [20000]), _r('rz', 'lz', ['n', 'z'], [20000]), _r('rw', 'lw', ['a', 'z'], [60000])],
+          _r('rs', 'ls', ['m', 'n'], [fast]),
+        ], shinkansen: {'ls'});
+    List<List<String>> listed(Network network, {String from = 'a', String to = 'z', List<String> via = const []}) => [
+          for (final choice in planJourneyChoices(network, from, to, date: day, today: _today, via: via).all) _routes(choice.journey),
+        ];
+    const ridden = ['rc', 'rs', 'rc'];
+
+    /// m─n을 재래선 rc와 [middle]이 잇고, 앞뒤는 다른 노선이라 늘 갈아탄다.
+    Network between(int rail, List<_Line> middle, {List<NetService> services = const []}) => _net([
+          _r('ra', 'la', ['a', 'm'], [20000]),
+          _r('rc', 'lc', ['m', 'n'], [rail]),
+          _r('rz', 'lz', ['n', 'z'], [20000]),
+          ...middle,
+        ], shinkansen: {'ls', 'ls1', 'ls2'}, services: services);
+
+    test('재래선으로 바꾼 것보다 G가 10분을 넘게 작아야 후보다. 꼭 10분이면 빠진다', () {
+      // 新幹線 10 km 3분 + 환승 2번 20분. 재래선 27.5 km는 33분이라 차이가 꼭 10분이다
+      expect(listed(hop(27500, 10000)), [['rc']]);
+      expect(listed(hop(27600, 10000)), contains(equals(ridden)));
+    });
+
+    test('新幹線 없이 갈 수 없는 토막은 둔다', () {
+      expect(listed(hop(0, 10000, parallel: false)), contains(equals(['ra', 'rs', 'rz'])));
+    });
+
+    test('토막의 두 끝을 모두 고르면 둔다. 한쪽만 고르면 거른다', () {
+      final network = between(5000, [_r('rs', 'ls', ['m', 'n'], [5000])]);
+      expect(listed(network, from: 'm', to: 'n'), containsAll([equals(['rc']), equals(['rs'])]));
+      expect(listed(network, from: 'm'), isNot(contains(contains('rs'))));
+      expect(listed(network, via: ['m', 'n']).where((routes) => routes.contains('rs')), isNotEmpty);
+      expect(listed(network, via: ['m']).where((routes) => routes.contains('rs')), isEmpty);
+    });
+
+    test('내리지 않고 잇달아 탄 新幹線은 한 토막이다. 갈아타면 따로 본다', () {
+      // m─k─n을 두 新幹線이 나누어 달린다. 재래선은 21분이라 합쳐 5분이면 16분, k에서 갈아타면 6분을 줄인다
+      Network split({required bool joined}) => between(17500, [
+            _r('s1', 'ls1', ['m', 'k'], [8000]),
+            _r('s2', 'ls2', ['k', 'n'], [8000]),
+            _r('rk', 'lk', ['m', 'k', 'n'], [8800, 8800]),
+          ], services: [
+            if (joined)
+              const NetService(id: 'through', closed: false, editions: [
+                NetServiceEdition(parts: [NetServicePart(routeId: 's1', from: 'm', to: 'k'), NetServicePart(routeId: 's2', from: 'k', to: 'n')]),
+              ]),
+          ]);
+      bool rides(Network network) => listed(network).any((routes) => routes.contains('s1') && routes.contains('s2'));
+      expect(rides(split(joined: true)), isTrue);
+      expect(rides(split(joined: false)), isFalse);
+    });
+
+    test('줄기에 짧은 토막이 걸리면 그 토막만 재래선으로 바꿔 줄기를 살린다(中山→上野)', () {
+      // 新幹線 m─n(40 km)과 n─z(4 km). 뒤 토막은 갈아타야 하고 줄이는 것이 없다
+      final network = _net([
+        _r('rc', 'lc', ['a', 'm', 'n', 'z'], [5000, 45000, 4000]),
+        _r('s1', 'ls1', ['m', 'n'], [40000]),
+        _r('s2', 'ls2', ['n', 'z'], [4000]),
+      ], shinkansen: {'ls1', 'ls2'});
+      final choices = planJourneyChoices(network, 'a', 'z', date: day, today: _today);
+      expect([for (final choice in choices.all) _routes(choice.journey)], [['rc'], ['rc', 's1', 'rc']]);
+    });
+
+    test('1번에는 묻지 않는다', () {
+      // 新幹線 없이 가는 길이 없는 앞 토막과, 재래선보다 나을 것 없는 뒤 토막. 1번은 그대로다
+      final network = _net([_r('s1', 'ls1', ['a', 'n'], [40000]), _r('s2', 'ls2', ['n', 'z'], [4000])], shinkansen: {'ls1', 'ls2'});
+      expect(listed(network), [['s1', 's2']]);
+    });
+
+    test('빈자리는 다른 길이 받는다', () {
+      final network = between(5000, [_r('rs', 'ls', ['m', 'n'], [5000]), _r('rb', 'lb', ['m', 'b', 'n'], [4000, 4000])]);
+      expect(listed(network), [['ra', 'rc', 'rz'], ['ra', 'rb', 'rz']]);
     });
   });
 
@@ -759,13 +839,145 @@ void main() {
       // 경계를 「내려서 환승」으로 켜도 이름은 그대로다(DESIGN §6.1)
       final down = legMarks(network, journey, calls, alighted: [true, true], marks: marks);
       expect([for (final m in down) m.serviceId], ['c', 'c', 'c']);
-      // 순위에 쓰는 환승 수는 앉은 채 지나는 이음을 세지 않는다. 「내려서 환승함」의 처음 값은 켜짐이라 화면의 수와 다르다
+      // 순위에 쓰는 환승 수는 앉은 채 지나는 이음을 세지 않는다. 한 계통이 세 구간을 모두 태우므로 「내려서 환승함」의 처음 값도 꺼짐이다
       expect(rankingTransfers(network, journey), 0);
-      expect([for (final c in calls) c.defaultAlighted], [true, true]);
+      expect(defaultAlightedFlags(network, journey, calls), [false, false]);
       // 넓은 계통 표식이 없으면 둘이 덮어 법적 노선
       final plain = legMarks(network, journey, calls);
       expect([for (final m in plain) m.serviceId], [null, null, null]);
       expect({for (final m in plain) m.run}.length, 3);
+    });
+
+    group('「내려서 환승」의 처음 값 defaultAlightedFlags', () {
+      // 고리 loop: s–(la)–t–(lb)–s. 이음은 t와, 마지막 부분과 첫 부분이 만나는 s에 있다
+      Network ring({bool closed = true}) => _net([
+            _r('ra', 'la', ['s', 'a', 't'], [1000, 1000]),
+            _r('rb', 'lb', ['t', 'b', 's'], [3000, 1000]),
+          ], services: [
+            NetService(id: 'loop', closed: closed, editions: const [
+              NetServiceEdition(parts: [
+                NetServicePart(routeId: 'ra', from: 's', to: 't'),
+                NetServicePart(routeId: 'rb', from: 't', to: 's'),
+              ]),
+            ]),
+          ]);
+
+      test('고리 계통은 처음 역에서도 이어 달린다. 고리가 아니면 잇지 않는다', () {
+        final network = ring();
+        final journey = planJourney(network, 'b', 'a', date: day, today: _today) as Journey;
+        final calls = _early(network, journey);
+        expect((journey.legs.first.to, calls.single.byService), ('s', Sure.yes));
+        expect(defaultAlightedFlags(network, journey, calls), [false]);
+        expect(rankingTransfers(network, journey), 0);
+        // 고리의 두 이음이 모두 있어야 어느 쪽으로 돌아도 같다
+        for (final (a, node, c) in const [('rb', 's', 'ra'), ('ra', 's', 'rb'), ('ra', 't', 'rb')]) {
+          JourneyLeg leg(String route, String from, String to) => JourneyLeg(lineId: 'l${route[1]}', routeId: route, from: from, to: to, meters: 1000);
+          expect(judgeBoundaryEarly(network, leg(a, a[1], node), leg(c, node, c[1]), day: day)?.kind, BoundaryKind.service, reason: '$a $node $c');
+        }
+        final open = ring(closed: false);
+        expect(_early(open, journey).single.byService, Sure.no);
+      });
+
+      // p–q–r–s 네 노선. x는 p~r, y는 q~s를 달린다
+      Network chain({Set<String>? stops, List<NetService> more = const []}) => _net([
+            _r('r1', 'l1', ['p', 'q'], [1000]),
+            _r('r2', 'l2', ['q', 'r'], [1000]),
+            _r('r3', 'l3', ['r', 's'], [1000]),
+          ], services: [
+            _service('x', [('r1', 'p', 'q'), ('r2', 'q', 'r')], stops: stops),
+            _service('y', [('r2', 'q', 'r'), ('r3', 'r', 's')]),
+            ...more,
+          ]);
+      List<bool> flags(Network network, {List<BoundaryCall>? calls}) {
+        final journey = planJourney(network, 'p', 's', date: day, today: _today) as Journey;
+        return defaultAlightedFlags(network, journey, calls ?? _early(network, journey));
+      }
+
+      test('경계마다 계통이 이어도 끝까지 태우는 계통이 없으면, 앞 계통이 끝나는 자리에서만 켜진다', () {
+        expect(flags(chain()), [false, true]);
+        expect(flags(chain(more: [_service('z', [('r1', 'p', 'q'), ('r2', 'q', 'r'), ('r3', 'r', 's')])])), [false, false]);
+      });
+
+      test('계통은 탄 역과 내린 역에 서야 한다', () {
+        // x가 r에 서지 않으면 q에서 y로 갈아탄 것이다
+        expect(flags(chain(stops: {'p', 'q'})), [true, false]);
+        // x가 p에 서지 않으면 p에서 탈 수 없다
+        expect(flags(chain(stops: {'q', 'r'})), [true, false]);
+      });
+
+      test('선로만 이어짐·그날일 수만 있는 계통·근거 없음·환승 고정은 켜지고, 이음매와 통과는 꺼진다', () {
+        const seam = BoundaryCall(BoundaryKind.through, seam: SeamInfo('1997-10-01'));
+        for (final call in const [
+          BoundaryCall(BoundaryKind.through),
+          BoundaryCall(BoundaryKind.reversal),
+          BoundaryCall(BoundaryKind.unknown),
+          BoundaryCall(BoundaryKind.unknown, service: Sure.maybe),
+          BoundaryCall(BoundaryKind.walk),
+          BoundaryCall(BoundaryKind.cut),
+        ]) {
+          expect(flags(chain(), calls: [call, call]), [true, true], reason: '$call');
+        }
+        expect(flags(chain(), calls: const [seam, BoundaryCall(BoundaryKind.passed)]), [false, false]);
+        // 앉은 채 지난 경계 뒤에서도 이어 탄 계통을 센다
+        expect(flags(chain(), calls: const [seam, BoundaryCall(BoundaryKind.service)]), [false, true], reason: 'x로 r까지, 거기서 y');
+        expect(flags(chain(), calls: const [BoundaryCall(BoundaryKind.via, viaChange: true), BoundaryCall(BoundaryKind.via)]), [true, false]);
+      });
+
+      test('같은 노선을 곧장 이어 달리면 꺼지고, 방향을 바꾸면 켜진다', () {
+        final network = _net([
+          _r('ra', 'l1', ['p', 'q'], [1000]),
+          _r('rb', 'l1', ['q', 'r'], [1000]),
+        ]);
+        final journey = planJourney(network, 'p', 'r', date: day, today: _today) as Journey;
+        expect(defaultAlightedFlags(network, journey, const [BoundaryCall(BoundaryKind.unknown)]), [false]);
+        expect(defaultAlightedFlags(network, journey, const [BoundaryCall(BoundaryKind.reversal)]), [true]);
+      });
+    });
+
+    group('구간에 서는 역 legStops', () {
+      Network line({List<NetService> services = const [], Map<(String, String), NetPeriod> stopPeriods = const {}, Set<(String, String)> passOnly = const {}}) => _net([
+            _r('r1', 'l1', ['a', 'b', 'c', 'c2', 'd', 'e'], [1000, 1000, 100, 1000, 1000]),
+          ], groups: const {'c': 'g_c', 'c2': 'g_c'}, services: services, stopPeriods: stopPeriods, passOnly: passOnly);
+      List<Object> stops(Network network, {String from = 'a', String to = 'e', DateSpan? date, List<String?> picks = const [], bool dated = true}) {
+        final found = planJourney(network, from, to, date: dated ? date ?? day : null, today: _today) as Journey;
+        final mark = legMarks(network, found, const [], picks: picks).first;
+        final LegStops(:stopCount, :intermediates) = legStops(network, found, 0, mark);
+        return [stopCount, ...intermediates];
+      }
+
+      test('탄 역은 빼고 내린 역은 세며, 한 역의 두 노드는 한 번만 센다. 거꾸로 타도 같다', () {
+        expect(stops(line()), [4, 'b', 'c', 'd']);
+        expect(stops(line(), from: 'e', to: 'a'), [4, 'd', 'c2', 'b']);
+        expect(stops(line(), to: 'b'), [1]);
+      });
+
+      test('계통 이름으로 보이는 구간은 그 계통이 서는 역만 센다', () {
+        final rapid = _service('rapid', [('r1', 'a', 'e')], stops: {'a', 'c', 'e'});
+        expect(stops(line(services: [rapid]), picks: ['rapid']), [2, 'c']);
+        expect(stops(line(services: [rapid])), [4, 'b', 'c', 'd'], reason: '법적 노선 이름이면 그 노선의 모든 역');
+      });
+
+      test('그날 서지 않는 역은 세지 않는다. 날짜를 몰라도 없어진 역은 빠진다', () {
+        final closed = line(stopPeriods: {
+          ('r1', 'b'): const NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: NetPeriod.minDate, toLo: '1990-01-01', toHi: '1990-01-01'),
+        });
+        expect(stops(closed), [3, 'c', 'd']);
+        expect(stops(closed, dated: false), [3, 'c', 'd']);
+        expect(stops(closed, date: DateSpan.parse('1980-01-01')), [4, 'b', 'c', 'd']);
+      });
+
+      test('구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다', () {
+        final network = _net([
+          _r('r1', 'l1', ['a', 'b', 'j'], [1000, 1000]),
+          _r('r2', 'l2', ['j', 'x', 'z'], [1000, 1000]),
+        ], passOnly: {('r1', 'j'), ('r2', 'j')});
+        final journey = planJourney(network, 'a', 'z', date: day, today: _today) as Journey;
+        final marks = legMarks(network, journey, _early(network, journey));
+        expect([for (var i = 0; i < 2; i++) [legStops(network, journey, i, marks[i]).stopCount, ...legStops(network, journey, i, marks[i]).intermediates]], [
+          [1, 'b'],
+          [2, 'x'],
+        ]);
+      });
     });
 
     test('한 노선 구간만 덮는 계통으로는 이름이 바뀌지 않고(福島→仙台), 고를 거리로 남는다', () {
@@ -923,7 +1135,7 @@ void main() {
       // 사용자가 직접 직통으로 둔 경계는 풀어도 직통이다
       expect(sheet(bound.picks, const [false, false], touched: const {0, 1}).first, ('c', 0, 2));
 
-      // near는 k에 서지 않는다. wide로 묶어 k를 지나가게 둔 상태에서 near를 고르면 k에서 내리게 된다
+      // near는 k에 서지 않는다. k에서 내린 것으로 저장된 기록이면, wide로 묶어 k를 지나가게 둔 상태에서 near를 고르면 k에서 내리게 된다
       final other = _net([
         _r('ra', 'la', ['s', 'k'], [1000]),
         _r('rb', 'lb', ['k', 't'], [1000]),
@@ -933,15 +1145,15 @@ void main() {
       ]);
       final through = planJourney(other, 's', 't', date: day, today: _today) as Journey;
       final joints = _early(other, through);
-      final held = pickLegService(other, through, joints, leg: 0, serviceId: 'wide', alighted: const [true]);
+      final held = pickLegService(other, through, joints, leg: 0, serviceId: 'wide', alighted: const [true], resting: const [true]);
       expect(held.boundaries, {0: false});
-      final options = serviceOptions(other, through, joints, leg: 0, picks: held.picks, alighted: const [false]);
+      final options = serviceOptions(other, through, joints, leg: 0, picks: held.picks, alighted: const [false], resting: const [true]);
       expect([for (final o in options) o.serviceId], ['wide']);
       for (final option in options) {
         final again = pickLegService(other, through, joints,
-            leg: 0, serviceId: option.serviceId, picks: held.picks, alighted: const [false]);
+            leg: 0, serviceId: option.serviceId, picks: held.picks, alighted: const [false], resting: const [true]);
         final after = [true];
-        again.boundaries.forEach((b, value) => after[b] = value ?? joints[b].defaultAlighted);
+        again.boundaries.forEach((b, value) => after[b] = value ?? true);
         final shown = legMarks(other, through, joints, picks: again.picks, alighted: after).first;
         expect((shown.source, shown.serviceId), (LegMarkSource.picked, option.serviceId));
       }
@@ -974,7 +1186,8 @@ void main() {
       expect([for (final o in sheet) (o.serviceId, o.reachFrom)], [('x', 0)]);
       final again = pickLegService(network, journey, calls, leg: 0, serviceId: 'x', picks: picks, alighted: alighted);
       expect(again.picks, picks);
-      expect(again.boundaries, isEmpty);
+      expect(again.boundaries, {0: null}, reason: '처음 값도 직통이라 묶은 값을 따로 두지 않는다');
+      expect(defaultAlightedFlags(network, journey, calls), alighted, reason: 'x는 m에 서고 t에는 서지 않는다');
       final none = pickLegService(network, journey, calls, leg: 0, serviceId: null, picks: picks, alighted: alighted);
       expect(none.picks, [null, null, null]);
       expect(none.boundaries, {0: null});
