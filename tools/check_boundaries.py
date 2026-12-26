@@ -95,7 +95,7 @@ CMP={
  'packages/noriori_core/lib/src/network/route_resolver.dart':(2,'기준일보다 이른 이설 날짜 빼기 1, 경로의 칸이 함께 있던 날이 있는지(가장 늦은 시작이 가장 이른 끝보다 이른가) 1'),
  'packages/noriori_core/lib/src/network/selector.dart':(10,'끝난 연결의 이름 날 1, 가장 늦게 끝난·가장 먼저 시작한 기간 고르기 4, 이관일과의 앞뒤 2, 그날 뒤에 시작하는 칸의 첫 개업 3'),
  'packages/noriori_core/lib/src/network/tapped_lines.dart':(2,'누른 선의 노선 정렬 2'),
- 'packages/noriori_core/lib/src/network/station_history.dart':(7,'연혁의 날 정렬 2, 가장 이른 정차 시작·가장 늦은 정차 끝 고르기 4, 연 날과 이설일의 앞뒤 1'),
+ 'packages/noriori_core/lib/src/network/station_history.dart':(8,'연혁의 날 정렬 2, 가장 이른 정차 시작·가장 늦은 정차 끝 고르기 4, 연 날과 이설일의 앞뒤 1, 같은 날 연 노선의 정렬(노선 표의 차례) 1'),
  'packages/noriori_core/lib/src/network/station_rows.dart':(2,'역 상세의 노선 정렬(갈래·노선 순서)'),
  'packages/noriori_core/lib/src/network/station_unit.dart':(2,'같은 역의 다른 자리 정렬(거리, 노드 ID)'),
  'packages/noriori_core/lib/src/network/station_lines.dart':(2,'역의 노선 정렬(갈래·노선 순서)'),

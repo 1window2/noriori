@@ -10,20 +10,27 @@ import 'line_mark.dart';
 
 // 역 번호 표시 (DESIGN §8.4). 네 꼴이고 어느 것인지는 번호와 기호가 정한다.
 // - A 이은 꼴: 기호 그림 + 숫자. 테두리·바탕을 두르지 않는다. JR西日本의 JR-A47은 작은 JR 뒤에 [A] 47이다.
-// - B 막대: 기호가 없거나 기호와 이어 그릴 수 없는 번호. 노선 색 세로 막대 + 회사가 적는 글자 그대로.
-// - C 기호만: 번호가 없는 노선의 기호. 줄표로 빈 번호를 적지 않는다.
+// - B 색 네모: 기호가 없거나 기호와 이어 그릴 수 없는 번호. 노선 색 네모 + 회사가 적는 글자 그대로. 네모가 기호와 같은 크기라 숫자가 다른 줄과 한 세로줄에 선다.
+// - C 기호만: 번호가 없는 노선의 기호. 줄표로 빈 번호를 적지 않고, 견본 번호 00이 든 그림도 쓰지 않는다. 기호도 없으면 노선 색 네모만 선다.
 // - D 옛 번호: 점선 테두리 안의 글자. 지금 기호로 보이지 않게 그림은 쓰지 않는다.
 
 /// 자리마다의 기호 높이(글자 배율 1일 때).
 abstract final class NumberSize {
-  static const header = 28.0;
-  static const line = 24.0;
-  static const service = 22.0;
+  /// 머리글에 한 줄로 다 들 때.
+  static const header = 24.0;
+
+  /// 노선 줄과 계통 줄.
+  static const row = 22.0;
+
+  /// 머리글에서 여러 줄로 나눌 때.
+  static const headerGrid = 20.0;
+
+  /// 간접환승.
   static const transfer = 18.0;
 }
 
 /// 번호 [number]와 기호 [mark]로 그릴 꼴.
-enum NumberForm { combined, bar, symbol, former }
+enum NumberForm { combined, tile, symbol, former }
 
 class StationNumberMark extends StatelessWidget {
   const StationNumberMark({
@@ -33,7 +40,7 @@ class StationNumberMark extends StatelessWidget {
     this.color,
     this.former = false,
     this.until,
-    this.size = NumberSize.line,
+    this.size = NumberSize.row,
     this.label,
   });
 
@@ -56,13 +63,17 @@ class StationNumberMark extends StatelessWidget {
   /// 화면 읽기 글(「야마노테선, 역 번호 JY17」). 없으면 읽지 않는다: 곁의 줄이 한 덩이로 읽는 자리다.
   final String? label;
 
-  static const _barWidth = 4.0;
-  static const _barGap = 6.0;
+  /// 색 네모의 모서리 반지름(높이의 배수). JR東日本 기호의 바깥 꼴과 같다.
+  static const tileRadius = 0.10;
 
   /// 견본 번호(00)가 그려진 그림의 갈래. 이런 그림은 번호 칸 없는 짝([LineEmblem.combineVector])이 없으면 번호와 이어 그리지 않는다.
   static const _sampled = 'real/o_meitetsu/';
 
-  /// 번호와 이어 그릴 때의 기호. 견본 번호가 든 그림만 있으면 null이다(막대로 내려간다).
+  /// 번호 없이 기호만 그릴 때의 기호. 견본 번호가 든 그림(TB 00)은 역 번호로 읽히므로 번호 칸 없는 짝을 쓰고, 짝이 없으면 null이다(글자 배지로 내려간다).
+  static LineEmblem? unnumbered(LineEmblem? emblem) =>
+      emblem != null && (emblem.combineVector != null || (emblem.vector?.startsWith(_sampled) ?? false)) ? numbered(emblem) : emblem;
+
+  /// 번호와 이어 그릴 때의 기호. 견본 번호가 든 그림만 있으면 null이다(색 네모로 내려간다).
   static LineEmblem? numbered(LineEmblem emblem) {
     if (emblem.show == EmblemShow.common) return emblem;
     final vector = emblem.numberVector;
@@ -81,15 +92,15 @@ class StationNumberMark extends StatelessWidget {
     );
   }
 
-  static NumberForm formOf(BuildContext context, {StationNumber? number, RouteMark? mark, bool former = false, double size = NumberSize.line}) {
+  static NumberForm formOf(BuildContext context, {StationNumber? number, RouteMark? mark, bool former = false, double size = NumberSize.row}) {
     if (number == null) return NumberForm.symbol;
     if (former) return NumberForm.former;
-    if (mark?.code == null) return NumberForm.bar;
+    if (mark?.code == null) return NumberForm.tile;
     final emblem = mark!.emblem;
     if (emblem == null) return NumberForm.combined;
     final art = numbered(emblem);
     // 가장 작은 높이에 못 미쳐 색 칩으로 줄어들 그림이면 번호의 기호로 읽히지 않는다
-    if (art == null || art.show != EmblemShow.common && lineMarkHeight(context, size) < art.minSize - 0.01) return NumberForm.bar;
+    if (art == null || art.show != EmblemShow.common && lineMarkHeight(context, size) < art.minSize - 0.01) return NumberForm.tile;
     return NumberForm.combined;
   }
 
@@ -139,16 +150,20 @@ class StationNumberMark extends StatelessWidget {
     return width.ceilToDouble();
   }
 
-  /// 그릴 너비(옛 번호의 해는 뺀다). 노선 줄의 첫 칸 폭을 가장 넓은 번호에 맞출 때 쓴다.
-  static double widthOf(BuildContext context, {StationNumber? number, RouteMark? mark, bool former = false, double size = NumberSize.line}) {
+  static TextStyle? _untilStyle(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall?.copyWith(color: context.tokens.textMuted, fontFeatures: tabularFigures);
+
+  /// 그릴 너비. 노선 줄의 첫 칸과 머리글의 칸 폭을 가장 넓은 번호에 맞출 때 쓴다. 옛 번호의 해([until])는 주어졌을 때만 더한다.
+  static double widthOf(BuildContext context, {StationNumber? number, RouteMark? mark, bool former = false, String? until, double size = NumberSize.row}) {
     final side = lineMarkHeight(context, size);
     switch (formOf(context, number: number, mark: mark, former: former, size: size)) {
       case NumberForm.symbol:
-        return LineMark.widthOf(context, code: mark?.code, shape: mark?.shape, emblem: mark?.emblem, size: size);
-      case NumberForm.bar:
-        return _barWidth + _barGap + _measure(context, number!.text, _digits(context, side));
+        if (mark?.code == null) return side;
+        return LineMark.widthOf(context, code: mark!.code, shape: mark.shape, emblem: unnumbered(mark.emblem), size: size);
+      case NumberForm.tile:
+        return side + _gap(context, null, size) + _measure(context, number!.text, _digits(context, side));
       case NumberForm.former:
-        return _measure(context, number!.text, _formerStyle(context, side)) + 12;
+        return _measure(context, number!.text, _formerStyle(context, side)) + 12 + (until == null ? 0 : 6 + textWidth(context, until, _untilStyle(context)).ceilToDouble());
       case NumberForm.combined:
         final emblem = mark!.emblem == null ? null : numbered(mark.emblem!);
         return (number!.lead == null ? 0 : _measure(context, number.lead!, _lead(context, side)) + side * 0.12) +
@@ -168,6 +183,24 @@ class StationNumberMark extends StatelessWidget {
     return label == null ? body : Semantics(label: spoken(label), child: body);
   }
 
+  /// 노선 색으로 채운 네모. 기호와 같은 자리를 차지한다. 어두운 화면에서는 기호처럼 바깥에 흰 띠를 두르고([emblemRim]), 밝은 화면에서는 바탕에 묻히는
+  /// 색에만 안쪽 테두리를 긋는다.
+  Widget _tile(BuildContext context, double side) {
+    final fill = colorOfHex(color) ?? routeNeutral(context, 0);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final edge = dark ? null : edgeFor(fill, context.tokens);
+    return Container(
+      width: side,
+      height: side,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(side * tileRadius),
+        border: edge == null ? null : Border.all(color: edge),
+        boxShadow: dark ? [BoxShadow(color: Colors.white, spreadRadius: side / 2 * emblemRim)] : null,
+      ),
+    );
+  }
+
   Widget _body(BuildContext context) {
     final tokens = context.tokens;
     final side = lineMarkHeight(context, size);
@@ -175,7 +208,8 @@ class StationNumberMark extends StatelessWidget {
     switch (_form(context)) {
       case NumberForm.symbol:
         final mark = this.mark;
-        return LineMark(code: mark?.code, shape: mark?.shape, emblem: mark?.emblem, color: color, size: size);
+        if (mark?.code == null) return _tile(context, side);
+        return LineMark(code: mark!.code, shape: mark.shape, emblem: unnumbered(mark.emblem), color: color, size: size);
       case NumberForm.combined:
         final mark = this.mark!;
         final emblem = mark.emblem == null ? null : numbered(mark.emblem!);
@@ -191,22 +225,12 @@ class StationNumberMark extends StatelessWidget {
             digits(number!.body),
           ],
         );
-      case NumberForm.bar:
-        final fill = colorOfHex(color) ?? routeNeutral(context, 0);
-        final edge = edgeFor(fill, tokens);
+      case NumberForm.tile:
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: _barWidth,
-              height: side,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(2),
-                border: edge == null ? null : Border.all(color: edge),
-              ),
-            ),
-            const SizedBox(width: _barGap),
+            _tile(context, side),
+            SizedBox(width: _gap(context, null, size)),
             digits(number!.text),
           ],
         );
@@ -227,7 +251,7 @@ class StationNumberMark extends StatelessWidget {
             IntrinsicWidth(child: plate),
             if (until != null) ...[
               const SizedBox(width: 6),
-              Text(until, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
+              Text(until, style: _untilStyle(context)),
             ],
           ],
         );

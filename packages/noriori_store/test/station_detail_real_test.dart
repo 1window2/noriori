@@ -77,6 +77,49 @@ void main() {
     expect([for (final s in tokaido.children) if (texts(s.numbers).contains('JR-A31')) s.serviceId], hasLength(2));
   }, skip: skip);
 
+  test('新宿: 야마노테선은 한 줄이고 나머지 계통만 아래에 단다', () {
+    final yamanote = row('n_shinjuku', 'l_yamanote_line');
+    expect((yamanote.merged, yamanote.opensService, yamanote.header), ('s_yamanote_loop', true, false));
+    expect(texts(yamanote.numbers), ['JY17']);
+    expect([yamanote.track.before?.node, yamanote.track.after?.node], ['n_yoyogi', 'n_shin_okubo']);
+    final rest = [for (final s in [...yamanote.children, ...yamanote.folded]) s.serviceId];
+    expect(rest, hasLength(3));
+    expect(rest, isNot(contains('s_yamanote_loop')));
+  }, skip: skip);
+
+  test('新宿의 연혁: 나중에 들어온 노선과 케이오 신선도 저마다 적는다', () async {
+    expect([for (final row in await history('n_shinjuku')) (row.lo, [for (final e in row.events) ...[...e.lines, ...e.services]].join('·'))], [
+      ('1885-03-01', 'l_yamanote_line'),
+      ('1889-04-11', 'l_chuo_main_line'),
+      ('1927-04-01', 'l_odawara_line'),
+      ('1945-07-24', 'l_keio_line'),
+      ('1959-03-15', 'l_marunouchi_line'),
+      ('1978-10-31', 's_keio_new'),
+      ('1980-03-16', 'l_shinjuku_line_toei'),
+      ('1997-12-19', 'l_oedo_line'),
+    ]);
+  }, skip: skip);
+
+  test('모든 역에 서는 계통도 옮기거나 없어진 역에는 서지 않는다: 메이테츠 츠시마선의 金山橋(~1989)', () {
+    final splitter = ServiceSplitter(network);
+    final tsushima = network.data.services.firstWhere((s) => s.id == 's_meitetsu_tsushima_jingumae_yatomi');
+    for (final date in [day, null]) {
+      final halts = [for (final stop in splitter.halts(tsushima, date)) stop.node];
+      expect(halts, isNot(contains('n_kanayamabashi')));
+      expect(halts, containsAllInOrder(['n_jingu_mae', 'n_kanayama_meitetsu', 'n_meitetsu_nagoya']));
+    }
+    // 오늘 다니는 모든 계통에서, 고를 수 있는 역은 그날 그 노선이 서는 역이다
+    final lost = <String>[];
+    for (final service in network.data.services) {
+      for (final stop in splitter.halts(service, day)) {
+        if (splitter.edition(service, day) == null) continue;
+        final routes = network.routesAt(stop.node);
+        if (!routes.any((route) => network.stopsOn(route, stop.node, day))) lost.add('${service.id} ${stop.node}');
+      }
+    }
+    expect(lost, isEmpty);
+  }, skip: skip);
+
   test('이웃 역: 서지 않는 분기점에서 끝나는 노선, 都庁前의 세 갈래, 계통의 정차역', () {
     final hakushin = row('n_higashi_niigata', 'l_hakushin_line').track;
     expect({hakushin.before?.node, hakushin.after?.node}, {'n_niigata', 'n_ogata_hakushin'});
@@ -85,6 +128,43 @@ void main() {
     // 快速은 각역정차와 이웃이 다르다
     final chuo = row('n_shinjuku', 'l_chuo_main_line');
     expect({for (final s in chuo.children) (s.track.before?.node, s.track.after?.node)}, hasLength(2));
+  }, skip: skip);
+
+  test('갈라지는 역: 거꾸로 적힌 옛 선로와 왕복 계통은 갈래가 아니고, 진짜 갈래는 남는다', () {
+    String side(TrackSide? side) => [?side?.node, for (final other in side?.others ?? const <TrackBranch>[]) other.node].join('+');
+    String track(StationTrack track) => '${side(track.before)}|${side(track.after)}';
+    StationTrack service(String id, String serviceId, String line) =>
+        serviceTrack(network, stationUnitOf(network, id)!.nodes, serviceId, day, lineId: line);
+    // 外房線의 옛 蘇我–千葉은 순번이 거꾸로다
+    expect(track(row('n_hon_chiba', 'l_sotobo_line').track), 'n_chiba|n_soga');
+    expect(track(row('n_soga', 'l_sotobo_line').track), 'n_hon_chiba|n_kamatori');
+    // 富山港線을 갔다 돌아오는 6系統, 고리의 어귀인 南堀端, 福井駅으로 들어갔다 나오는 계통
+    const port = 'l_toyamako_line_toyama_chiho';
+    expect(track(service('n_shimokui', 's_toyama_tram_6', port)), 'n_okudachugakkomae|n_awajima');
+    expect(track(service('n_iwasehama', 's_toyama_tram_6', port)), 'n_keirinjomae_toyama_chiho|');
+    expect(track(service('n_minamihoribata', 's_iyotetsu_1', 'l_jonan_line')), 'n_matsuyama_city_iyotetsu_hanazono|n_nishihoribata+n_shiyakushomae_iyotetsu');
+    expect(track(service('n_fukui_joshi_daimyomachi', 's_phoenix_tawaramachi', 'l_fukubu_line')), 'n_asuwayamakoenguchi|n_fukui_fukui+n_jinaijoshikoko');
+    // 진짜 갈래. 본선이 곧은 선이다
+    expect(track(row('n_asano', 'l_tsurumi_line').track), 'n_bentembashi|n_anzen+n_shin_shibaura');
+    expect(row('n_ogaki', 'l_tokaido_main_line').track.after?.extraCount, 2);
+    // 한 역이 띠의 양쪽에 나오는 줄은 판 어디에도 없다
+    final seen = <String>{};
+    final twice = <String>[];
+    var forks = 0;
+    for (final node in network.data.publicNodes) {
+      final unit = stationUnitOf(network, network.data.hubs[node] ?? node)!;
+      if (!seen.add(unit.key)) continue;
+      for (final row in stationLineRows(network, unit, day, marks: marks, sameNamed: same)) {
+        if (row.running && lineTrack(network, unit.nodes, row.lineId, day).isForked) forks++;
+        for (final (id, track) in [(row.lineId, row.track), for (final s in [...row.children, ...row.folded]) (s.serviceId, s.track)]) {
+          final before = {?track.before?.node, ...?track.before?.others.map((o) => o.node)}.map(network.groupOf).toSet();
+          final after = {?track.after?.node, ...?track.after?.others.map((o) => o.node)}.map(network.groupOf).toSet();
+          if (before.intersection(after).isNotEmpty) twice.add('$node $id');
+        }
+      }
+    }
+    expect(twice, isEmpty);
+    expect(forks, inInclusiveRange(45, 60));
   }, skip: skip);
 
   test('판의 모든 역: 다니는 노선 줄에는 이웃이 있다', () {

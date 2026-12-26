@@ -899,7 +899,7 @@ class _Translations$lineDetail$en implements Translations$lineDetail$ko {
 	@override String get open => 'Line details';
 	@override String get record => 'Log a ride on this line';
 	@override String get clear => 'Clear all rides on this line';
-	@override String get hint => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not';
+	@override String get hint => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not · Tap a station name: station details';
 	@override String sectionRidden({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear';
 	@override String sectionOpen({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden';
 	@override String stopNode({required Object name}) => 'Mark visit at ${name}';
@@ -1220,6 +1220,10 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String viaStation({required Object name}) => 'via ${name}';
 	@override String get viaHint => 'Not here? Add a via station';
 	@override String get viaFull => 'Change via stations';
+	@override String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} stop',
+		other: '${n} stops',
+	);
 	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} line',
 		other: '${n} lines',
@@ -1483,6 +1487,7 @@ class _Translations$station$en implements Translations$station$ko {
 	@override String get beforeMove => 'Station before relocation';
 	@override String get afterMove => 'Station after relocation';
 	@override String get info => 'Station info';
+	@override String get pref => 'Prefecture';
 	@override String get operators => 'Operators';
 	@override String get lineTypes => 'Line types';
 	@override String get lineNames => 'Names by line';
@@ -2462,7 +2467,7 @@ extension on TranslationsEn {
 			'lineDetail.open' => 'Line details',
 			'lineDetail.record' => 'Log a ride on this line',
 			'lineDetail.clear' => 'Clear all rides on this line',
-			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not',
+			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not · Tap a station name: station details',
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden',
 			'lineDetail.stopNode' => ({required Object name}) => 'Mark visit at ${name}',
@@ -2639,6 +2644,7 @@ extension on TranslationsEn {
 			'journey.viaStation' => ({required Object name}) => 'via ${name}',
 			'journey.viaHint' => 'Not here? Add a via station',
 			'journey.viaFull' => 'Change via stations',
+			'journey.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} stop', other: '${n} stops', ), 
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line', other: '${n} lines', ), 
 			'journey.candidate' => ({required Object n}) => 'Route ${n}',
 			'journey.stopBoard' => 'Board',
@@ -2860,9 +2866,9 @@ extension on TranslationsEn {
 			'station.lastDay' => ({required Object date}) => 'Last day of service ${date}',
 			'station.downgraded' => 'Passenger service ended. Now a signal station or junction',
 			'station.moved' => 'Relocated',
-			'station.suspended' => 'Service suspended',
 			_ => null,
 		} ?? switch (path) {
+			'station.suspended' => 'Service suspended',
 			'station.resumed' => 'Service resumed',
 			'station.onLines' => ({required Object lines, required Object what}) => '${lines}: ${what}',
 			'station.renamed' => ({required Object from, required Object to}) => 'Name ${from} → ${to}',
@@ -2870,6 +2876,7 @@ extension on TranslationsEn {
 			'station.beforeMove' => 'Station before relocation',
 			'station.afterMove' => 'Station after relocation',
 			'station.info' => 'Station info',
+			'station.pref' => 'Prefecture',
 			'station.operators' => 'Operators',
 			'station.lineTypes' => 'Line types',
 			'station.lineNames' => 'Names by line',

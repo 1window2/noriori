@@ -14,6 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart' show VisitSummary;
 import '../controller/station_detail_controller.dart';
 import 'browse_screens.dart' show categoryName;
+import 'emblem_art.dart';
 import 'station_actions.dart';
 import 'station_lines.dart';
 import 'station_number_mark.dart';
@@ -57,7 +58,7 @@ class StationTop extends StatelessWidget {
       );
 }
 
-/// 역 이름, 읽기·한자·영어·도도부현, 상태와 번호.
+/// 역 이름, 한자(읽기)·영어, 상태와 번호.
 class StationHeader extends StatelessWidget {
   const StationHeader({super.key, required this.detail, this.titleKey, this.top = 8, this.closeRoom = 0});
 
@@ -73,9 +74,9 @@ class StationHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     const ja = Locale('ja');
     final japanese = detail.japanese;
-    final reading = detail.reading;
-    final small = text.labelSmall?.copyWith(color: tokens.textMuted);
-    final pref = detail.pref;
+    // 가나뿐인 이름(さっぽろ, トマム)의 읽기는 같은 말을 되풀이한다
+    final reading = needsReading(japanese ?? detail.name) ? detail.reading : null;
+    final small = text.labelMedium?.copyWith(fontSize: 13, fontWeight: FontWeight.w400, color: tokens.textMuted);
     final status = switch (detail.status) {
       StationStatus.open => null,
       StationStatus.suspended => (t.session.state.suspended, tokens.noticeSuspended),
@@ -84,41 +85,26 @@ class StationHeader extends StatelessWidget {
       StationStatus.before => (t.station.before, tokens.noticeBefore),
     };
     final sub = [
-      if (japanese != null || reading != null)
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 읽기는 한자 바로 위 왼쪽에 맞춘다. 화면 이름이 한자면(일본어판) 읽기만 남는다
-            if (reading != null) Text(reading, locale: ja, style: small),
-            if (japanese != null) Text(japanese, locale: ja, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
-          ],
-        ),
-      if (detail.english case final english?) Text(english, style: text.labelMedium?.copyWith(color: tokens.textMuted)),
-      if (pref != null) Text(t.prefNames[pref - 1], style: text.bodySmall),
+      // 읽기는 한자 뒤 괄호에 적는다. 화면 이름이 한자면(일본어판) 괄호 없이 읽기만 남는다
+      if (japanese != null)
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: japanese, style: text.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w500, color: tokens.text)),
+            if (reading != null) TextSpan(text: ' ($reading)', style: small),
+          ]),
+          locale: ja,
+        )
+      else if (reading != null)
+        Text(reading, locale: ja, style: small),
+      if (detail.english case final english?) Text(english, style: small?.copyWith(fontWeight: FontWeight.w500)),
     ];
-    final marks = [
-      if (status case (final label, final tone)?)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: tone.box, borderRadius: BorderRadius.circular(4)),
-          child: Text(label, style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: tone.title)),
-        ),
-      for (final face in detail.numbers)
-        StationNumberMark(
-          number: face.number,
-          mark: face.mark,
-          color: face.color,
-          former: detail.former,
-          until: detail.former && face.number.period.ended ? t.station.until(year: face.number.period.toHi.substring(0, 4)) : null,
-          size: NumberSize.header,
-          label: detail.former
-              ? t.station.formerNumber(line: face.owner, number: face.number.text)
-              : face.owner.isEmpty
-                  ? t.station.numberOnly(number: face.number.text)
-                  : t.station.number(line: face.owner, number: face.number.text),
-        ),
-    ];
+    final pill = status == null
+        ? null
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(color: status.$2.box, borderRadius: BorderRadius.circular(4)),
+            child: Text(status.$1, style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: status.$2.title)),
+          );
     return Padding(
       padding: EdgeInsets.fromLTRB(stationGutter, top, stationGutter, 14),
       child: Column(
@@ -137,9 +123,14 @@ class StationHeader extends StatelessWidget {
             const SizedBox(height: 4),
             Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.end, children: sub),
           ],
-          if (marks.isNotEmpty) ...[
+          // 상태 알약은 번호의 칸에 들지 않는다
+          if (pill != null) ...[
             const SizedBox(height: 10),
-            Wrap(spacing: 14, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: marks),
+            Align(alignment: AlignmentDirectional.centerStart, child: pill),
+          ],
+          if (detail.numbers.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            StationNumberGrid(numbers: detail.numbers, former: detail.former),
           ],
         ],
       ),
@@ -153,6 +144,81 @@ class StationHeader extends StatelessWidget {
     final latin = !RegExp(r'[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]').hasMatch(detail.name);
     final fits = textLines(context, detail.name, big, width) <= 2 && (!latin || longestPieceWidth(context, detail.name, big) <= width);
     return fits ? big : text.titleLarge;
+  }
+}
+
+/// 머리글의 번호들. 한 줄에 다 들면 크게 한 줄이고, 넘치면 작게 줄여 칸을 맞춘 표다.
+///
+/// 표의 칸은 모두 가장 넓은 번호의 폭이고, 칸 사이를 벌려 줄의 양 끝이 좌우 여백에 닿는다. 마지막 줄은 덜 차도 같은 칸에 선다.
+/// 번호가 한 줄의 칸 수보다 적으면 벌리지 않는다.
+class StationNumberGrid extends StatelessWidget {
+  const StationNumberGrid({super.key, required this.numbers, required this.former});
+
+  final List<StationNumberFace> numbers;
+  final bool former;
+
+  /// 한 줄일 때의 사이와, 표의 가장 좁은 칸 사이·줄 사이.
+  static const _rowGap = 14.0, _gridGap = 10.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => ListenableBuilder(
+          // 기호 그림을 읽은 뒤에야 폭이 정해지는 번호가 있다
+          listenable: EmblemArts.instance.ready,
+          builder: (context, _) => _grid(context, box.maxWidth),
+        ),
+      );
+
+  String? _until(BuildContext context, StationNumberFace face) =>
+      former && face.number.period.ended ? context.t.station.until(year: face.number.period.toHi.substring(0, 4)) : null;
+
+  Widget _grid(BuildContext context, double width) {
+    List<double> widths(double size) => [
+          for (final face in numbers)
+            StationNumberMark.widthOf(context, number: face.number, mark: face.mark, former: former, until: _until(context, face), size: size),
+        ];
+    final single = widths(NumberSize.header).reduce((a, b) => a + b) + _rowGap * (numbers.length - 1);
+    if (single <= width) {
+      return Row(spacing: _rowGap, children: [for (final face in numbers) _mark(context, face, NumberSize.header)]);
+    }
+    final cell = widths(NumberSize.headerGrid).reduce(math.max);
+    final columns = math.max(1, ((width + _gridGap) / (cell + _gridGap)).floor());
+    final gap = numbers.length < columns ? _gridGap : (columns > 1 ? (width - columns * cell) / (columns - 1) : 0.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _gridGap,
+      children: [
+        for (var from = 0; from < numbers.length; from += columns)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: gap,
+            children: [
+              for (final face in numbers.skip(from).take(columns))
+                SizedBox(
+                  width: cell,
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: _mark(context, face, NumberSize.headerGrid)),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _mark(BuildContext context, StationNumberFace face, double size) {
+    final t = context.t.station;
+    return StationNumberMark(
+      number: face.number,
+      mark: face.mark,
+      color: face.color,
+      former: former,
+      until: _until(context, face),
+      size: size,
+      label: former
+          ? t.formerNumber(line: face.owner, number: face.number.text)
+          : face.owner.isEmpty
+              ? t.numberOnly(number: face.number.text)
+              : t.number(line: face.owner, number: face.number.text),
+    );
   }
 }
 
@@ -171,7 +237,7 @@ class StationSections extends ConsumerWidget {
       if (visits.isNotEmpty) _Section(title: t.station.visits, child: _VisitList(visits: visits)),
       if (more.transfers.isNotEmpty) _Section(title: t.transferKind.indirect, child: _Transfers(transfers: more.transfers)),
       if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(detail: detail, more: more)),
-      if (more.hasInfo) _Section(title: t.station.info, child: _Info(more: more)),
+      if (more.hasInfo || detail.pref != null) _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref)),
     ];
     if (sections.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -354,13 +420,16 @@ class _HistoryState extends ConsumerState<_History> {
     return '${row.lo.substring(0, 4)}~${row.hi.substring(0, 4)}';
   }
 
-  String _lines(StationEvent event) => [for (final id in event.lines) nameIn(widget.detail.lineNames, id)].join('·');
+  String _lines(StationEvent event) => [
+        for (final id in event.lines) nameIn(widget.detail.lineNames, id),
+        for (final id in event.services) nameIn(widget.detail.serviceNames, id),
+      ].join('·');
 
   String _text(StationEvent event) {
     final t = context.t.station;
     String on(String what) => event.lines.isEmpty ? what : t.onLines(lines: _lines(event), what: what);
     return switch (event.kind) {
-      StationEventKind.opened => event.lines.isEmpty ? t.opened : t.lineOpened(lines: _lines(event)),
+      StationEventKind.opened => event.lines.isEmpty && event.services.isEmpty ? t.opened : t.lineOpened(lines: _lines(event)),
       StationEventKind.closed => event.lines.isEmpty ? t.closing : t.lineClosed(lines: _lines(event)),
       StationEventKind.downgraded => on(t.downgraded),
       StationEventKind.moved || StationEventKind.movedAway => on(t.moved),
@@ -534,15 +603,19 @@ class _TimelinePainter extends CustomPainter {
 }
 
 class _Info extends StatelessWidget {
-  const _Info({required this.more});
+  const _Info({required this.more, required this.pref});
 
   final StationMore more;
+
+  /// 도도부현(JIS 코드). 모르면 null이다.
+  final int? pref;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.station;
     final text = Theme.of(context).textTheme;
     final rows = [
+      if (pref case final pref?) (t.pref, context.t.prefNames[pref - 1]),
       if (more.operators.isNotEmpty) (t.operators, more.operators.join(' · ')),
       if (more.categories.isNotEmpty) (t.lineTypes, [for (final id in more.categories) categoryName(context, id)].join(' · ')),
       if (more.lineNames.isNotEmpty) (t.lineNames, [for (final item in more.lineNames) t.listed(line: item.line, name: item.name)].join('\n')),

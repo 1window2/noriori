@@ -4,6 +4,7 @@ import '../date/period.dart';
 import '../name/name_lookup.dart';
 import 'network.dart';
 import 'network_data.dart';
+import 'service_splitter.dart';
 import 'station_number.dart';
 import 'station_unit.dart';
 
@@ -20,6 +21,7 @@ final class StationEvent {
     required this.hi,
     this.node,
     this.lines = const {},
+    this.services = const {},
     this.from,
     this.to,
     this.other,
@@ -36,6 +38,9 @@ final class StationEvent {
   /// 이 역의 다른 노선은 그대로고 이 노선들만의 일이면 그 노선. 역 전체의 일이면 비어 있다.
   final Set<String> lines;
 
+  /// 이 역에 이미 서던 노선이 다른 승강장에 새로 낸 갈래의 운행 계통(1978년의 京王新線). [lines]와 함께 적는다.
+  final Set<String> services;
+
   /// 바뀌기 전과 뒤의 글(역 이름, 역 번호).
   final String? from;
   final String? to;
@@ -48,7 +53,7 @@ final class StationEvent {
 
   @override
   String toString() => 'StationEvent(${kind.name} $lo${hi == lo ? '' : '..$hi'}${from == null ? '' : ' $from→$to'}${other == null ? '' : ' $other'}'
-      '${lines.isEmpty ? '' : ' $lines'})';
+      '${lines.isEmpty ? '' : ' $lines'}${services.isEmpty ? '' : ' $services'})';
 }
 
 /// 날짜를 얼마나 아는가. 화면의 점 모양이다.
@@ -83,10 +88,12 @@ List<StationHistoryRow> stationHistory(
 }) {
   final book = _Names(network, names, languages);
   final events = <StationEvent>[];
+  final starts = <StationEvent>[];
   for (final node in unit.nodes) {
     events.addAll(_nodeEvents(network, unit, node, book));
+    starts.addAll(_laterStarts(network, unit, node));
   }
-  return groupStationEvents(_untag(network, unit, events));
+  return groupStationEvents(_joinStarts(network, [..._untag(network, unit, events), ...starts]));
 }
 
 /// 연혁을 쓰는 데 이름 행이 있어야 하는 노드: 이 역의 노드와 이설로 이어진 옛·새 노드.
@@ -111,7 +118,7 @@ List<StationHistoryRow> groupStationEvents(Iterable<StationEvent> events) {
   final seen = <Object>{};
   for (final event in events) {
     // 노드·노선만 다른 같은 일은 한 번만 적는다
-    if (!seen.add((event.kind, event.lo, event.hi, event.from, event.to, event.other, event.lines.join('|')))) continue;
+    if (!seen.add((event.kind, event.lo, event.hi, event.from, event.to, event.other, event.lines.join('|'), event.services.join('|')))) continue;
     (byDay[(event.lo, event.hi)] ??= []).add(event);
   }
   final rows = [
@@ -160,11 +167,14 @@ List<NetStop> _stopRows(Network network, String node) => [
           if (stop.node == node && stop.isStop) stop,
     ];
 
+/// 정차 기간 [p]가 [lo]~[hi]에 시작한 것보다 먼저 시작했는가. 확실히 서기 시작한 날(가장 늦은 날)로 견준다.
+bool _startsBefore(NetPeriod p, String lo, String hi) => p.fromHi.compareTo(hi) < 0 || (p.fromHi == hi && p.fromLo.compareTo(lo) < 0);
+
 ({String lo, String hi})? _opened(Network network, String node) {
   ({String lo, String hi})? best;
   for (final stop in _stopRows(network, node)) {
     final p = stop.period;
-    if (best == null || p.fromHi.compareTo(best.hi) < 0 || (p.fromHi == best.hi && p.fromLo.compareTo(best.lo) < 0)) best = (lo: p.fromLo, hi: p.fromHi);
+    if (best == null || _startsBefore(p, best.lo, best.hi)) best = (lo: p.fromLo, hi: p.fromHi);
   }
   return best;
 }
@@ -245,6 +255,66 @@ List<StationEvent> _nodeEvents(Network network, StationUnit unit, String node, _
     }
   }
   return events;
+}
+
+/// 이 자리([node]와 그 옛 자리)가 연 뒤에 서기 시작한 노선들(1889년 新宿의 中央本線). 처음 연 날의 노선은 역의 개업이 맡는다.
+/// 같은 역의 다른 자리에 이미 서던 노선은 자리만 바꾼 것이면 적지 않고, 그 자리에도 계속 서면 새로 난 갈래의 운행 계통으로 적는다.
+List<StationEvent> _laterStarts(Network network, StationUnit unit, String node) {
+  final nodes = [node, for (final move in _chain(network, node)) move.oldNode];
+  final first = _opened(network, nodes.last);
+  final starts = <String, NetPeriod>{};
+  for (final at in nodes) {
+    for (final stop in _stopRows(network, at)) {
+      final line = network.routes[stop.routeId]!.lineId, held = starts[line], p = stop.period;
+      if (held == null || _startsBefore(p, held.fromLo, held.fromHi)) starts[line] = p;
+    }
+  }
+  return [
+    for (final MapEntry(key: line, value: NetPeriod(fromLo: lo, fromHi: hi)) in starts.entries)
+      if (_elsewhere(network, unit, nodes, {line}, lo, before: true)) ...[
+        if (_elsewhere(network, unit, nodes, {line}, hi))
+          if (_branchServices(network, node, line, lo, hi) case final services when services.isNotEmpty)
+            StationEvent(kind: StationEventKind.opened, lo: lo, hi: hi, node: node, services: services),
+      ] else if ((lo: lo, hi: hi) != first)
+        StationEvent(kind: StationEventKind.opened, lo: lo, hi: hi, node: node, lines: {line}),
+  ];
+}
+
+/// 노선 [line]이 [node]에 서기 시작한 날([lo]~[hi])에 함께 생긴, 그 노선의 갈래만 달리는 운행 계통.
+Set<String> _branchServices(Network network, String node, String line, String lo, String hi) {
+  final splitter = ServiceSplitter(network);
+  return {
+    for (final service in network.data.services)
+      if (service.editions.firstOrNull case final edition? when edition.period.fromLo == lo && edition.period.fromHi == hi)
+        if (edition.parts.every((part) => network.routes[part.routeId]?.lineId == line) &&
+            splitter.halts(service, null, edition: edition).any((stop) => stop.node == node || stop.onward == node))
+          service.id,
+  };
+}
+
+/// 같은 날 서기 시작한 노선을 한 줄로 모은다. 노선은 노선 표의 차례다. 역 전체의 개업이면 그것만 남긴다.
+List<StationEvent> _joinStarts(Network network, List<StationEvent> events) {
+  final byDay = <(String, String), List<StationEvent>>{};
+  for (final event in events) {
+    if (event.kind == StationEventKind.opened) (byDay[(event.lo, event.hi)] ??= []).add(event);
+  }
+  final seen = <(String, String)>{};
+  return [
+    for (final event in events)
+      if (event.kind != StationEventKind.opened)
+        event
+      else if (seen.add((event.lo, event.hi)))
+        if (byDay[(event.lo, event.hi)]! case final same)
+          same.where((e) => e.lines.isEmpty && e.services.isEmpty).firstOrNull ??
+              StationEvent(
+                kind: StationEventKind.opened,
+                lo: event.lo,
+                hi: event.hi,
+                node: event.node,
+                lines: ({for (final e in same) ...e.lines}.toList()..sort((a, b) => network.lineRankOf(a).compareTo(network.lineRankOf(b)))).toSet(),
+                services: {for (final e in same) ...e.services},
+              ),
+  ];
 }
 
 /// 한 노드만 있는 역이거나 노선이 하나뿐이면 어느 노선의 일인지 적을 필요가 없다. 여럿이면 그 역 노선 전부의 일만 떼어 낸다.

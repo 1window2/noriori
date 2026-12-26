@@ -1089,8 +1089,9 @@ JourneySummary summarize(Network network, Journey journey, {required List<Bounda
   ];
   var alights = 0;
   var throughs = 0;
-  for (final call in calls) {
-    if (!call.defaultAlighted) continue;
+  final alighted = defaultAlightedFlags(network, journey, calls);
+  for (final (i, call) in calls.indexed) {
+    if (!alighted[i]) continue;
     alights++;
     if (call.through) throughs++;
   }

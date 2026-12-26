@@ -96,7 +96,8 @@ StationNumber _number(String node, String text, {String? line, String? service, 
       node: node, lineId: line, serviceId: service, text: text, symbol: symbol, body: text.replaceFirst(symbol ?? '', ''), ord: 1, period: period ?? _on);
 
 final _day = DateSpan.parse('2020-01-01');
-String _side(TrackSide? side) => side == null ? '|' : '${side.node}${side.isForked ? '+${side.extraCount}' : ''}${side.suspended ? '!' : ''}';
+String _side(TrackSide? side) =>
+    side == null ? '|' : '${side.node}${side.suspended ? '!' : ''}${[for (final other in side.others) '+${other.node}${other.suspended ? '!' : ''}'].join()}';
 String _track(StationTrack track) => '${_side(track.before)} ${_side(track.after)}';
 
 void main() {
@@ -198,6 +199,53 @@ void main() {
       expect(_track(serviceTrack(net, {'c'}, 'back', _day, lineId: 'l1')), 'a d');
       expect(_track(serviceTrack(net, {'c'}, 'back', _day)), 'd a');
     });
+
+    test('갈라지는 선로는 본선 쪽이 먼저고, 운휴는 갈래마다 따로다', () {
+      final lines = <_Line>[
+        (id: 'r1x', line: 'l1', nodes: ['b', 'x'], closed: false),
+        (id: 'r1', line: 'l1', nodes: ['a', 'b', 'c'], closed: false),
+        (id: 'r1y', line: 'l1', nodes: ['b', 'y'], closed: false),
+      ];
+      expect(_track(lineTrack(_net(lines), {'b'}, 'l1', _day)), 'a c+x+y');
+      expect(_track(lineTrack(_net(lines, suspended: {'b-y@r1y': _p('2019-01-01')}), {'b'}, 'l1', _day)), 'a c+x+y!');
+      // 본선이 쉬면 다니는 갈래가 곧은 선이다
+      expect(_track(lineTrack(_net(lines, suspended: {'b-c@r1': _p('2019-01-01')}), {'b'}, 'l1', _day)), 'a x+c!+y');
+    });
+
+    test('순번이 본선과 거꾸로인 옛 선로가 같은 칸을 지나도 갈라지지 않는다(外房線)', () {
+      final net = _net([
+        (id: 'r1', line: 'l1', nodes: ['a', 'b', 'c'], closed: false),
+        (id: 'r1old', line: 'l1', nodes: ['c', 'b', 'old'], closed: false),
+      ], edges: {'b-old@r1old': _p('1900-01-01', '1963-04-28')});
+      expect(_track(lineTrack(net, {'b'}, 'l1', _day)), 'a c');
+      expect(_track(lineTrack(net, {'c'}, 'l1', _day)), 'b |');
+      // 옛 선로가 다니던 날에는 옛 역이 본선의 기점 쪽에 선다
+      expect(_track(lineTrack(net, {'b'}, 'l1', DateSpan.parse('1960-01-01'))), 'a+old c');
+    });
+
+    test('한 역을 두 번 지나는 계통: 왕복·가지·고리의 어귀에서 이웃은 한쪽에만 나온다', () {
+      final net = _net(
+        [
+          (id: 'r1', line: 'l1', nodes: ['a', 'b', 'c'], closed: false),
+          (id: 'r1x', line: 'l1', nodes: ['b', 'x'], closed: false),
+          (id: 'r2', line: 'l2', nodes: ['c', 'd', 'e', 'c'], closed: true),
+        ],
+        services: [
+          _service('return', [('r1', 'a', 'c'), ('r1', 'c', 'a')]),
+          _service('spur', [('r1', 'a', 'b'), ('r1x', 'b', 'x'), ('r1x', 'x', 'b'), ('r1', 'b', 'c')]),
+          _service('side', [('r1x', 'x', 'b'), ('r1', 'b', 'c')]),
+          _service('loop', [('r1', 'b', 'c'), ('r2', 'c', 'c'), ('r1', 'c', 'b')], closed: true),
+        ],
+      );
+      for (final line in ['l1', null]) {
+        expect(_track(serviceTrack(net, {'b'}, 'return', _day, lineId: line)), 'a c');
+        expect(_track(serviceTrack(net, {'c'}, 'return', _day, lineId: line)), 'b |');
+        expect(_track(serviceTrack(net, {'c'}, 'loop', _day, lineId: line)), 'b d+e');
+        expect(_track(serviceTrack(net, {'b'}, 'loop', _day, lineId: line)), 'c |');
+        expect(_track(serviceTrack(net, {'b'}, 'side', _day, lineId: line)), 'x c');
+      }
+      expect(_track(serviceTrack(net, {'b'}, 'spur', _day, lineId: 'l1')), 'a x+c');
+    });
   });
 
   group('노선 줄', () {
@@ -257,6 +305,21 @@ void main() {
       final two = rows(Network(data(2)), 'b').first;
       expect([for (final row in two.children) row.serviceId], ['s1']);
       expect([for (final row in two.folded) row.serviceId], ['x0', 'x1']);
+    });
+
+    test('계통이 여럿이어도 이름이 노선과 똑같은 계통은 노선 줄에 합치고 나머지만 아래에 단다', () {
+      final net = _net(
+        [(id: 'r1', line: 'l1', nodes: ['a', 'b', 'c'], closed: false)],
+        services: [_service('other', [('r1', 'a', 'c')]), _service('named', [('r1', 'a', 'c')]), _service('short', [('r1', 'a', 'b')])],
+        numbers: [_number('b', 'Y17', service: 'named', symbol: 'Y'), _number('b', 'A11', service: 'other', symbol: 'A')],
+      );
+      final row = rows(net, 'b', same: const SameNames(exact: {'named': 'l1'})).single;
+      expect((row.merged, row.opensService, row.header, row.numbers.single.text, _track(row.track)), ('named', true, false, 'Y17', 'a c'));
+      expect([for (final s in [...row.children, ...row.folded]) s.serviceId], ['other', 'short']);
+      // 노선을 다 덮지 않는 같은 이름의 계통도 합치되, 누르면 노선이 열린다
+      final part = rows(net, 'b', same: const SameNames(exact: {'short': 'l1'})).single;
+      expect((part.merged, part.opensService, part.header), ('short', false, false));
+      expect([for (final s in part.children) s.serviceId], ['named', 'other']);
     });
 
     test('제 번호가 있는 노선은 다른 계통이 있어도 제 줄을 지킨다', () {
@@ -429,6 +492,49 @@ void main() {
         ('1950-01-01', StationEventKind.opened, 'l2', StationEventPrecision.exactDay),
         ('1980-01-01', StationEventKind.closed, 'l2', StationEventPrecision.exactDay),
       ]);
+    });
+
+    List<(String, String)> starts(Network net, String id) => [
+          for (final row in stationHistory(net, stationUnitOf(net, id)!))
+            for (final e in row.events)
+              if (e.kind == StationEventKind.opened) (row.lo, [...e.lines, ...e.services].join('·')),
+        ];
+
+    test('한 노드에 나중에 들어온 노선은 저마다 적고, 같은 날이면 한 줄로 모은다', () {
+      final net = _net([
+        (id: 'r1', line: 'l1', nodes: ['a', 'b'], closed: false),
+        (id: 'r2', line: 'l2', nodes: ['b', 'c'], closed: false),
+        (id: 'r3', line: 'l3', nodes: ['b', 'd'], closed: false),
+        (id: 'r4', line: 'l4', nodes: ['b', 'e'], closed: false),
+      ], stops: {'b@r2': _p('1950-01-01'), 'b@r3': _p('1980-01-01'), 'b@r4': _p('1980-01-01')});
+      expect(starts(net, 'b'), [('1900-01-01', ''), ('1950-01-01', 'l2'), ('1980-01-01', 'l3·l4')]);
+    });
+
+    test('같은 노선이 계통만 갈아타거나 자리만 옮긴 날은 노선의 시작이 아니다', () {
+      final net = _net(
+        [
+          (id: 'r1', line: 'l1', nodes: ['a', 'b'], closed: false),
+          (id: 'r1x', line: 'l1', nodes: ['b', 'c'], closed: false),
+          (id: 'r2', line: 'l2', nodes: ['p', 'q'], closed: false),
+          (id: 'r2x', line: 'l2', nodes: ['p2', 'q'], closed: false),
+        ],
+        hubs: {'b': 'sh_b', 'p': 'sh_b', 'p2': 'sh_b'},
+        stops: {'b@r1x': _p('1950-01-01'), 'p': _p('1920-01-01', '1970-01-01'), 'p2': _p('1970-01-01')},
+      );
+      expect(starts(net, 'sh_b'), [('1900-01-01', 'l1'), ('1920-01-01', 'l2')]);
+    });
+
+    test('노선이 이미 서는 역에 새 승강장으로 난 갈래는 그날 생긴 운행 계통으로 적는다', () {
+      final net = _net(
+        [(id: 'r1', line: 'l1', nodes: ['b', 'c'], closed: false), (id: 'r1x', line: 'l1', nodes: ['b2', 'c'], closed: false)],
+        hubs: {'b': 'sh_b', 'b2': 'sh_b'},
+        stops: {'b2': _p('1978-10-31')},
+        services: [
+          NetService(id: 's_new', closed: false, editions: [NetServiceEdition(period: _p('1978-10-31'), parts: const [NetServicePart(routeId: 'r1x', from: 'b2', to: 'c')])]),
+          _service('s_old', [('r1', 'b', 'c')]),
+        ],
+      );
+      expect(starts(net, 'sh_b'), [('1900-01-01', ''), ('1978-10-31', 's_new')]);
     });
 
     test('열람 전용 역은 연 날과 닫은 날', () {

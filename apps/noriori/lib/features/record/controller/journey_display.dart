@@ -256,12 +256,12 @@ Set<StopTitle> _junctionNames(Network network, RouteTree tree, Map<String, Strin
         for (final path in tree.paths) _junctionName(network, tree, names, junction, path, day),
     };
 
-/// 경계의 사슬 꼴. 판정은 경로 구간 경계의 처음 값을 그대로 쓴다(목록과 상세 처음 스위치 값이 같게).
+/// 경계의 사슬 꼴. [alighted]는 「내려서 환승」의 처음 값([defaultAlightedFlags])이다(목록과 상세 처음 스위치 값이 같게).
 /// [transfer]는 환승의 갈래다. 판정이 있으면 걸었다는 판정(W)일 때만 본다: 다른 노드라도 선로가 이어지면(新藤原 会津鬼怒川線→鬼怒川線) 도보가 아니다.
-StopMark stopMarkOf(BoundaryCall? call, TransferKind? transfer) {
+StopMark stopMarkOf(BoundaryCall? call, TransferKind? transfer, {required bool alighted}) {
   if (call == null || call.kind == BoundaryKind.walk) return transfer == TransferKind.direct ? StopMark.alight : StopMark.walk;
-  if (call.kind == BoundaryKind.via) return call.defaultAlighted ? StopMark.alight : StopMark.via;
-  if (!call.defaultAlighted) return StopMark.stay;
+  if (call.kind == BoundaryKind.via) return alighted ? StopMark.alight : StopMark.via;
+  if (!alighted) return StopMark.stay;
   return call.through ? StopMark.through : StopMark.alight;
 }
 
@@ -274,6 +274,7 @@ List<ChainStop> chainStops(
   List<({String line, String from, String to})> labels,
 ) {
   final legs = journey.legs;
+  final resting = calls.length == legs.length - 1 ? defaultAlightedFlags(network, journey, calls) : const <bool>[];
   return [
     for (var k = 0; k + 1 < segments.length; k++)
       () {
@@ -286,7 +287,7 @@ List<ChainStop> chainStops(
           name: name,
           transfer: transfer,
           walkName: StopTitle.change(transfer, name, b + 1 < labels.length ? labels[b + 1].from : null).next,
-          mark: stopMarkOf(call, transfer),
+          mark: stopMarkOf(call, transfer, alighted: b < resting.length ? resting[b] : call?.defaultAlighted ?? true),
           via: journey.viaAt(b) != null || call?.kind == BoundaryKind.via,
         );
       }(),
@@ -402,6 +403,7 @@ ChoiceView _viewOf(
   required Map<String, String> serviceNames,
   required LineNaming naming,
   required Map<String, String> routeNames,
+  int? stopCount,
 }) {
   final segments = displaySegments(network, journey, marks, labels, serviceNames: serviceNames, naming: naming, routeNames: routeNames);
   return ChoiceView(
@@ -415,8 +417,13 @@ ChoiceView _viewOf(
     combined: combined,
     estimated: estimated,
     steps: steps,
+    stopCount: stopCount ?? [for (final stops in stopsOfLegs(network, journey, marks)) stops.stopCount].fold(0, (sum, n) => sum + n),
   );
 }
+
+/// 구간마다 열차가 서는 역 ([legStops]).
+List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks) =>
+    [for (final (i, mark) in marks.indexed) legStops(network, journey, i, mark)];
 
 /// 2번부터 1번과 견준 결과를 채운다.
 List<ChoiceView> _compared(List<ChoiceView> choices) {
@@ -524,6 +531,7 @@ final class ChoiceView {
     required this.combined,
     required this.estimated,
     required this.steps,
+    required this.stopCount,
   });
 
   final int index;
@@ -544,6 +552,9 @@ final class ChoiceView {
 
   /// 칸 걸음(갈림 표시가 쓴다).
   final List<RouteStepKey> steps;
+
+  /// 타고 나서 서는 역의 수(구간마다 더한 것, 걷는 환승은 세지 않음). 화면의 「n개 역」이다.
+  final int stopCount;
 
   /// 1번과 다른 표시 구간(1번은 빈 집합).
   Set<int> diff = const {};
@@ -652,6 +663,7 @@ final class JourneyDisplay {
           combined: c.combined,
           estimated: c.estimated,
           steps: c.steps,
+          stopCount: identical(marks, c.marks) ? c.stopCount : null,
           serviceNames: serviceNames,
           naming: naming,
           routeNames: routeNames,

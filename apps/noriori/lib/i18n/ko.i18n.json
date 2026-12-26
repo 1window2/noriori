@@ -759,7 +759,7 @@
     "open": "노선 상세",
     "record": "이 노선 기록하기",
     "clear": "이 노선 탑승 기록 모두 지우기",
-    "hint": "구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환",
+    "hint": "구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세",
     "sectionRidden": "$from~$to, 탄 구간. 누르면 탑승 표시 해제",
     "sectionOpen": "$from~$to, 안 탄 구간. 누르면 탑승 표시",
     "stopNode": "$name 방문 표시 바꾸기",
@@ -992,6 +992,9 @@
     "viaStation": "$name 경유",
     "viaHint": "원하는 경로가 없으면 경유역 추가",
     "viaFull": "경유역 바꾸기",
+    "stops": {
+      "other": "$n개 역"
+    },
     "linesCount": {
       "other": "노선 $n"
     },
@@ -1257,6 +1260,7 @@
     "beforeMove": "이설 전 역",
     "afterMove": "이설 뒤 역",
     "info": "역 정보",
+    "pref": "도도부현",
     "operators": "운영사",
     "lineTypes": "노선 종류",
     "lineNames": "노선별 이름",

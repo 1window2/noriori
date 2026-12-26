@@ -32,6 +32,13 @@ class RouteStrip extends StatelessWidget {
   final List<StripCut> cuts;
   final double height;
 
+  /// 조각의 가장 좁은 폭과 조각 사이 틈.
+  static const _least = 6.0, _gap = 3.0;
+
+  /// 모든 조각이 가장 좁은 폭으로 드는 띠의 폭. 이보다 좁으면 조각이 뭉개진다.
+  static double leastWidth(List<StripPiece> pieces, List<StripCut> cuts) =>
+      pieces.length * _least + cuts.where((cut) => cut != StripCut.through).length * _gap;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: SizedBox(
@@ -52,12 +59,12 @@ class _StripPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (pieces.isEmpty || size.width <= 0) return;
-    const gap = 3.0;
+    const gap = RouteStrip._gap;
     StripCut cutAt(int i) => i < cuts.length ? cuts[i] : StripCut.alight;
     final gaps = [for (var i = 0; i + 1 < pieces.length; i++) if (cutAt(i) != StripCut.through) gap].fold(0.0, (s, g) => s + g);
     final room = math.max(0.0, size.width - gaps);
     final n = pieces.length;
-    final widths = shareWidths([for (final p in pieces) p.meters], room, 6);
+    final widths = shareWidths([for (final p in pieces) p.meters], room, RouteStrip._least);
     canvas.save();
     canvas.clipRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, size.width, height), const Radius.circular(3)));
     var x = 0.0;

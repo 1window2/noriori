@@ -1914,8 +1914,8 @@ class Translations$lineDetail$ko {
 	/// ko: '이 노선 탑승 기록 모두 지우기'
 	String get clear => '이 노선 탑승 기록 모두 지우기';
 
-	/// ko: '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환'
-	String get hint => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환';
+	/// ko: '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세'
+	String get hint => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세';
 
 	/// ko: '$from~$to, 탄 구간. 누르면 탑승 표시 해제'
 	String sectionRidden({required Object from, required Object to}) => '${from}~${to}, 탄 구간. 누르면 탑승 표시 해제';
@@ -2571,6 +2571,11 @@ class Translations$journey$ko {
 	/// ko: '경유역 바꾸기'
 	String get viaFull => '경유역 바꾸기';
 
+	/// ko: '(other) {$n개 역}'
+	String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '${n}개 역',
+	);
+
 	/// ko: '(other) {노선 $n}'
 	String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '노선 ${n}',
@@ -3126,6 +3131,9 @@ class Translations$station$ko {
 
 	/// ko: '역 정보'
 	String get info => '역 정보';
+
+	/// ko: '도도부현'
+	String get pref => '도도부현';
 
 	/// ko: '운영사'
 	String get operators => '운영사';
@@ -4339,7 +4347,7 @@ extension on Translations {
 			'lineDetail.open' => '노선 상세',
 			'lineDetail.record' => '이 노선 기록하기',
 			'lineDetail.clear' => '이 노선 탑승 기록 모두 지우기',
-			'lineDetail.hint' => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환',
+			'lineDetail.hint' => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환 · 역 이름 누르기: 역 상세',
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}~${to}, 탄 구간. 누르면 탑승 표시 해제',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}~${to}, 안 탄 구간. 누르면 탑승 표시',
 			'lineDetail.stopNode' => ({required Object name}) => '${name} 방문 표시 바꾸기',
@@ -4516,6 +4524,7 @@ extension on Translations {
 			'journey.viaStation' => ({required Object name}) => '${name} 경유',
 			'journey.viaHint' => '원하는 경로가 없으면 경유역 추가',
 			'journey.viaFull' => '경유역 바꾸기',
+			'journey.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개 역', ), 
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
 			'journey.candidate' => ({required Object n}) => '${n}번 후보',
 			'journey.stopBoard' => '승차',
@@ -4737,9 +4746,9 @@ extension on Translations {
 			'station.lastDay' => ({required Object date}) => '마지막 영업일 ${date}',
 			'station.downgraded' => '여객 취급 종료 · 신호장·분기점',
 			'station.moved' => '이설',
-			'station.suspended' => '운휴',
 			_ => null,
 		} ?? switch (path) {
+			'station.suspended' => '운휴',
 			'station.resumed' => '운행 재개',
 			'station.onLines' => ({required Object lines, required Object what}) => '${lines} ${what}',
 			'station.renamed' => ({required Object from, required Object to}) => '역 이름 ${from} → ${to}',
@@ -4747,6 +4756,7 @@ extension on Translations {
 			'station.beforeMove' => '이설 전 역',
 			'station.afterMove' => '이설 뒤 역',
 			'station.info' => '역 정보',
+			'station.pref' => '도도부현',
 			'station.operators' => '운영사',
 			'station.lineTypes' => '노선 종류',
 			'station.lineNames' => '노선별 이름',

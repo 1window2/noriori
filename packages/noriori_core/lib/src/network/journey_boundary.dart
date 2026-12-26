@@ -70,9 +70,11 @@ final class BoundaryCall {
         _ => false,
       };
 
-  /// 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
+  /// 이 경계 하나만 보고 정한 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
   /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), V면 그 경유의 「여기서 환승」(처음 꺼짐,
   /// 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (DESIGN §6.1).
+  ///
+  /// 한 열차로 이어 달린 경계인지는 앞뒤 구간까지 보아야 안다. 화면과 요약의 처음 값은 경로 전체를 보는 [defaultAlightedFlags]다.
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;
     if (seam != null) return false;
@@ -372,10 +374,7 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     final found = <NetPeriod>[];
     for (final edition in service.editions) {
       if (!_possible(day, edition.period)) continue;
-      final parts = edition.parts;
-      for (var k = 0; k + 1 < parts.length; k++) {
-        final p = parts[k];
-        final q = parts[k + 1];
+      for (final (p, q) in serviceJoints(service, edition)) {
         final (partA, partB) = p.routeId == a.routeId && p.to == a.to && q.routeId == b.routeId && q.from == b.from
             ? (p, q)
             : p.routeId == b.routeId && p.to == b.from && q.routeId == a.routeId && q.from == a.to
@@ -392,6 +391,16 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     best = Sure.maybe;
   }
   return best;
+}
+
+/// 판 [edition]에서 열차가 이어 달리는 이웃한 두 부분. 고리 계통은 마지막 부분도 첫 부분으로 이어진다(山手線의 品川, 大阪環状線의 天王寺, 名城線의 大曽根).
+/// 고리가 되기 전의 판처럼 두 끝이 다른 역이면 잇지 않는다. 경계 판정과 길찾기의 그날 망이 모두 이것으로 이음을 센다.
+Iterable<(NetServicePart, NetServicePart)> serviceJoints(NetService service, NetServiceEdition edition) sync* {
+  final parts = edition.parts;
+  for (var k = 0; k + 1 < parts.length; k++) {
+    yield (parts[k], parts[k + 1]);
+  }
+  if (service.closed && parts.length > 1 && parts.last.to == parts.first.from) yield (parts.last, parts.first);
 }
 
 /// 운행 계통의 부분 [part]가 그날 지나는 노드. 그 계통의 열차는 부분의 끝에서 이 안의 이웃 노드 쪽으로만 다닌다: 横浜線 열차는 東神奈川에서

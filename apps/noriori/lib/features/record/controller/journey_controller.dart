@@ -7,7 +7,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import 'edit_route_rules.dart';
 import 'journey_worker.dart';
-import 'record_list_controller.dart' show DraftStopsKey, draftLegsOf, journeyMembersProvider;
+import 'record_list_controller.dart' show DraftStopsKey, draftLegsOf, journeyMembersProvider, nodeNamesOnProvider;
 
 export 'journey_worker.dart' show ChoicesAnswer, JourneyQuery, LinksOf;
 
@@ -40,6 +40,16 @@ final legLabelsProvider =
       }(),
   ];
   return ref.watch(packReaderProvider).legLabels(asks).then((labels) => _shownLabels(asks, labels));
+});
+
+/// 경로 구간마다 지나는 역의 이름. 두 끝 역의 이름표([legLabelsProvider])와 같은 날의 이름이라 옛 기록은 그날 이름으로 보인다.
+final legNodeNamesProvider = FutureProvider.autoDispose.family<List<Map<String, String>>, Journey>((ref, journey) {
+  final network = ref.watch(networkProvider);
+  final names = ref.watch(nodeNamesOnProvider);
+  final days = journeyNameDays(network, journey, createdAt: ref.read(nowProvider)());
+  return Future.wait([
+    for (final (i, day) in days.indexed) names(legNodes(network, journey, i), date: day),
+  ]);
 });
 
 /// 이름이 없는 자리를 채운 이름표.

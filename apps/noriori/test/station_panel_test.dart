@@ -4,6 +4,7 @@ import 'package:noriori/app/router.dart' show stationTargetOf;
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/map/map_filters.dart' show noneFilter;
 import 'package:noriori/features/map/map_layer_ids.dart';
+import 'package:noriori/features/map/ui/map_home_panels.dart' show MapFilterChips;
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/continue_sheet.dart';
@@ -183,6 +184,34 @@ void main() {
     final full = tester.getRect(find.byType(MapHomeScreen)).bottom - app.top!;
     expect(full - all, greaterThanOrEqualTo(StationPanel.minReach));
     expect(app.radius(), mapPanelRadius, reason: '화면을 채우지 않으면 모서리는 그대로다');
+    await app.close();
+  });
+
+  testWidgets('펼친 높이가 위의 검색창·칩에 걸리면 끝까지 펼치고, 칩 아래에 들면 거기서 멈춘다', skip: noPack != null, (tester) async {
+    // 다 펼친 패널의 높이를 먼저 재고, 위 끝이 칩의 아래 끝보다 20dp 위에 오는 화면과 20dp 아래에 오는 화면을 만든다
+    const tall = 1600.0;
+    Future<StationApp> openAt(double height) async {
+      final app = await pumpStationApp(tester, rig, size: Size(402, height), statusBar: 62);
+      await app.tapStation('n_mashike');
+      await app.expand();
+      return app;
+    }
+
+    var app = await openAt(tall);
+    final chips = tester.getRect(find.byType(MapFilterChips)).bottom;
+    expect(chips, greaterThan(62 + 90));
+    final spare = app.top! - chips;
+    expect(spare, greaterThan(20), reason: '높은 화면에서는 칩에 닿지 않는다');
+    await app.close();
+
+    app = await openAt(tall - spare - 20);
+    expect(app.top!, closeTo(62, 0.01), reason: '칩을 자르지 않고 다 덮는다');
+    expect(app.radius(), closeTo(0, 0.01));
+    await app.close();
+
+    app = await openAt(tall - spare + 20);
+    expect(app.top!, closeTo(chips + 20, 1));
+    expect(app.radius(), mapPanelRadius);
     await app.close();
   });
 

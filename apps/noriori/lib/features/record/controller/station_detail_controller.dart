@@ -179,7 +179,7 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
   final neighbours = {
     for (final row in rows)
       for (final track in [row.track, for (final child in [...row.children, ...row.folded]) child.track])
-        for (final side in [track.before, track.after]) ?side?.node,
+        for (final side in [track.before, track.after]) ...[?side?.node, for (final other in side?.others ?? const <TrackBranch>[]) other.node],
   };
   final main = unit.main;
   final (names, japanese, readings, english, prefs) = await (

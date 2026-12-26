@@ -719,7 +719,7 @@ void main() {
         await showRides(const RideSort());
         await tester.tap(find.byType(JourneyHead).first);
         await _pumpFor(tester, const Duration(milliseconds: 600));
-        _check('$lang 4d 펼치면 하위와 꼬리', find.byType(JourneyChildRow).evaluate().length >= 2 && find.byType(JourneyFoot).evaluate().isNotEmpty);
+        _check('$lang 4d 펼치면 하위와 꼬리', find.byType(JourneyChildRow).evaluate().length >= 2 && tester.widgetList<JourneyCard>(find.byType(JourneyCard)).any((card) => card.piece == CardPiece.tail));
         await _shot(tester, '${lang}_04d_list_expanded');
         await tester.tap(find.byType(JourneyHead).first);
         await _pumpFor(tester, const Duration(milliseconds: 600));

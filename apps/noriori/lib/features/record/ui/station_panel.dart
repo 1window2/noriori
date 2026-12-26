@@ -19,18 +19,21 @@ import 'station_body.dart';
 // 지도 아래의 패널 자리 (DESIGN §7.5·§8.4). 이어서 타기 패널과 역 상세 패널이 한 자리를 나눠 쓴다.
 //
 // 역 상세 패널은 지도를 막지 않는다. 뜬 채로 다른 역을 누르면 내용만 바뀌고, 지도의 빈 곳이나 선로를 누르면 닫힌다.
-// 멈추는 자리는 셋이다: 닫힘(0), 접힘(머리글·내 기록·노선 줄이 다 보이는 높이, 지도의 60%까지), 펼침(내용 전부, 상태 표시줄 아래까지).
+// 멈추는 자리는 셋이다: 닫힘(0), 접힘(머리글·내 기록·노선 줄이 다 보이는 높이, 지도의 60%까지), 펼침(내용 전부, 검색창·칩에 걸리면 상태 표시줄 아래까지).
 // 접힌 패널은 펼친 내용의 맨 위 그대로라 끄는 동안 내용이 다시 놓이지 않는다. 아래 절은 접힌 채로 미리 읽어 둔다.
 
 /// 지도 아래 패널의 자리. 하나만 살아 있다: 역 상세가 뜨면 이어서 타기는 접히고 누름과 화면 읽기에서 빠진다.
 class MapPanelHost extends ConsumerStatefulWidget {
-  const MapPanelHost({super.key, required this.height, this.settled});
+  const MapPanelHost({super.key, required this.height, this.settled, this.overlay});
 
   /// 지도가 비켜 앉을 높이. 패널이 멈춘 뒤에만 바뀌고, 다 펼쳤을 때도 접힌 높이 그대로다(지도가 뒤에서 움직이지 않게).
   final ValueNotifier<double> height;
 
   /// 역 상세가 멈출 때마다 하나씩 는다. 지도가 고른 역이 가렸는지 다시 본다.
   final ValueNotifier<int>? settled;
+
+  /// 지도 위쪽 검색창·필터 칩의 아래 끝(안전 여백에서, dp). 펼친 역 상세가 칩을 자르지 않게 한다.
+  final ValueNotifier<double>? overlay;
 
   @override
   ConsumerState<MapPanelHost> createState() => _MapPanelHostState();
@@ -104,6 +107,7 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
         if (busy)
           StationPanel(
             target: target,
+            overlay: widget.overlay,
             onSettled: _settled,
             onMoving: () => _cover(false),
             onClosed: _closed,
@@ -115,9 +119,12 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
 
 /// 역 상세 패널. [target]이 없어지면 내려가고 다 내려간 뒤 [onClosed]를 부른다.
 class StationPanel extends ConsumerStatefulWidget {
-  const StationPanel({super.key, required this.target, required this.onSettled, required this.onMoving, required this.onClosed});
+  const StationPanel({super.key, required this.target, this.overlay, required this.onSettled, required this.onMoving, required this.onClosed});
 
   final StationTarget? target;
+
+  /// 지도 위쪽 검색창·필터 칩의 아래 끝(안전 여백에서, dp). 펼친 높이가 여기에 걸리면 화면 끝까지 펼친다.
+  final ValueNotifier<double>? overlay;
 
   /// 접히거나 펼친 자리에 멈췄다. 접힌 높이(dp)를 알린다.
   final ValueChanged<double> onSettled;
@@ -139,7 +146,7 @@ typedef _Stops = ({double peek, double full, double box, bool toTop});
 
 class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerProviderStateMixin {
   static const _barHeight = 56.0;
-  static const _titleTop = 14.0;
+  static const _titleTop = 19.0;
 
   final _sheet = DraggableScrollableController();
   ScrollController? _scroll;
@@ -186,12 +193,17 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     _target = widget.target;
     _sheet.addListener(_followed);
     noticeHeight.addListener(_noticed);
+    widget.overlay?.addListener(_overlaid);
     _notice = noticeHeight.value;
   }
 
   @override
   void didUpdateWidget(StationPanel old) {
     super.didUpdateWidget(old);
+    if (widget.overlay != old.overlay) {
+      old.overlay?.removeListener(_overlaid);
+      widget.overlay?.addListener(_overlaid);
+    }
     final target = widget.target;
     if (target == null) {
       if (old.target != null) unawaited(_goTo(0));
@@ -208,6 +220,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   @override
   void dispose() {
     noticeHeight.removeListener(_noticed);
+    widget.overlay?.removeListener(_overlaid);
     _drive.dispose();
     _sheet.dispose();
     super.dispose();
@@ -215,6 +228,10 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
 
   void _noticed() {
     if (mounted && noticeHeight.value != _notice) setState(() => _notice = noticeHeight.value);
+  }
+
+  void _overlaid() {
+    if (mounted) setState(() {});
   }
 
   double get _px => _sheet.isAttached ? _sheet.pixels : 0;
@@ -330,9 +347,14 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     final cap = math.max(1.0, height - statusBar);
     final top = _top;
     if (top == null) return (peek: 0, full: cap, box: height, toTop: false);
-    final all = math.min(top + _rest + _notice, cap);
+    var all = math.min(top + _rest + _notice, cap);
     var peek = math.min(math.min(top, height * StationPanel.peekShare) + _notice, all);
-    if (all - peek < StationPanel.minReach) peek = all;
+    if (all - peek < StationPanel.minReach) {
+      peek = all;
+    } else if (height - all < statusBar + (widget.overlay?.value ?? 0)) {
+      // 검색창·칩 가운데에 걸쳐 멈추면 칩이 반으로 잘려 보인다. 위까지 다 덮는다
+      all = cap;
+    }
     return (peek: peek, full: all, box: height, toTop: all >= cap - 0.5);
   }
 
@@ -421,7 +443,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     });
   }
 
-  /// 화면 위 끝까지 펼치는 마지막 15%에서 0→1. 내용이 짧아 화면을 채우지 않으면 늘 0이다.
+  /// 화면 위 끝까지 펼치는 마지막 15%에서 0→1. 검색창·칩 아래에서 멈추는 짧은 내용이면 늘 0이다.
   double _morph(_Stops stops) {
     if (!stops.toTop || stops.full - stops.peek < 1) return 0;
     final span = (stops.full - stops.peek) * 0.15;

@@ -105,3 +105,7 @@ Future<StationApp> pumpStationApp(
   }
   return app;
 }
+
+/// 역 [node]의 [locale] 이름.
+Future<String?> nameOfNode(RealPack rig, String node, AppLocale locale) async =>
+    (await PackReader(rig.session.db, languages: nameLanguages(locale)).nodeNames([node]))[node];

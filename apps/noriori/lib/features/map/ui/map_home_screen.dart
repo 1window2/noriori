@@ -12,6 +12,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/measure_size.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/map_places.dart';
@@ -154,6 +155,7 @@ class MapHomeScreen extends ConsumerStatefulWidget {
     this.onEmpty,
     this.selected,
     this.settled = 0,
+    this.overlay,
   });
 
   /// 기능끼리 직접 만나지 않도록 안내와 시트는 앱이 끼워 준다.
@@ -172,6 +174,9 @@ class MapHomeScreen extends ConsumerStatefulWidget {
 
   /// 패널이 멈출 때마다 느는 차례. 바뀌면 고른 역이 가렸는지 다시 본다.
   final int settled;
+
+  /// 검색창·필터 칩의 아래 끝(안전 여백에서, dp)을 여기에 적는다. 위로 펼치는 패널이 본다.
+  final ValueNotifier<double>? overlay;
 
   @override
   ConsumerState<MapHomeScreen> createState() => _MapHomeScreenState();
@@ -1232,7 +1237,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final tokens = context.tokens;
     final padding = MediaQuery.paddingOf(context);
     final platform = Theme.of(context).platform;
-    final bar = [
+    final bar = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       MapSearchBar(label: t.search, score: score),
       MapFilterChips(
         onlyRidden: _onlyRidden,
@@ -1250,7 +1255,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         },
         onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
       ),
-    ];
+    ]);
     final cards = [
       if (ref.watch(soloLineIdProvider) case final solo?)
         FilterPill(
@@ -1280,7 +1285,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       // iOS의 지도 엔진은 출처(i)를 안전 여백만큼 안으로 들여 그린다. 범례 단추도 같은 축에 둔다
       legendLeft: platform == TargetPlatform.iOS ? padding.left : 0,
       legendVisible: legendVisible,
-      bar: MapPanelColumn(children: [...bar, if (short) ...cards]),
+      bar: MapPanelColumn(children: [
+        MeasureSize(
+          onSize: (size) {
+            if (mounted) widget.overlay?.value = MapOverlay.topGap + size.height;
+          },
+          child: bar,
+        ),
+        if (short) ...cards,
+      ]),
       cards: MapPanelColumn(children: short ? const [] : cards),
       // 일반·지형 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
       style: ref.watch(baseTilesProvider) == null

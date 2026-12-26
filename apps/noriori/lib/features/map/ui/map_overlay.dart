@@ -42,6 +42,9 @@ class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, Ren
   /// 상단바와 시트 사이가 이보다 낮으면 검색창·칩 밑에 판 하나를 온전히 둘 높이가 없다. 모두 [bar]에 한 묶음으로 넣는다
   static const shortHeight = 240.0;
 
+  /// 안전 여백에서 검색창까지
+  static const topGap = 8.0;
+
   final Widget bar;
   final Widget cards;
   final Widget? style;
@@ -88,7 +91,7 @@ class RenderMapOverlay extends RenderBox with SlottedContainerRenderObjectMixin<
   RenderMapOverlay(this._values);
 
   /// 화면 가장자리와의 틈: 위, 옆(검색창), 단추
-  static const _top = 8.0, _side = 16.0, _edge = 14.0;
+  static const _top = MapOverlay.topGap, _side = 16.0, _edge = 14.0;
 
   /// 단추끼리, 단추와 판 사이의 틈
   static const _gap = 8.0;

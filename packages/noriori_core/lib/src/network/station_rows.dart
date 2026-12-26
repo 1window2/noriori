@@ -15,6 +15,7 @@ import 'station_unit.dart';
 // - 계통이 없으면 노선 줄 하나, 노선에 제 기호·번호가 없고 계통이 하나면 둘을 합친 줄이다.
 // - 계통이 둘 이상이면 노선은 머리글이 되고 계통이 아래 줄이 된다. 노선이 제 기호나 번호를 가지면(京葉線 JE와 武蔵野線, 阪急宝塚本線과 京都線)
 //   그것도 보여야 하므로 노선 줄을 그대로 두고 아래에 계통을 단다.
+// - 여럿 가운데 이름이 노선과 똑같은 계통(山手線)은 아래 줄이 아니라 노선 줄에 합친다. 같은 이름이 두 번 나오지 않는다.
 // - 번호 없는 계통이 둘 이상이면 하나로 접는다(新幹線의 직통 계통들).
 
 /// 운행 계통 한 줄.
@@ -228,15 +229,20 @@ StationLineRow _row(
       here: here,
     );
   }
-  final bare = [for (final row in rows) if (row.numbers.isEmpty) row];
+  final same = rows.where((row) => sameNamed.exact[row.serviceId] == lineId).firstOrNull;
+  final rest = [for (final row in rows) if (row != same) row];
+  final bare = [for (final row in rest) if (row.numbers.isEmpty) row];
   final folded = bare.length >= 2 ? bare : const <StationServiceRow>[];
-  final children = [for (final row in rows) if (!folded.contains(row)) row];
-  final header = !identity && children.isNotEmpty;
+  final children = [for (final row in rest) if (!folded.contains(row)) row];
+  final header = !identity && same == null && children.isNotEmpty;
+  final opens = same != null && _covers(network, same.serviceId, lineId, day);
   return StationLineRow(
     line: line,
     node: node,
-    numbers: own,
-    track: header ? StationTrack.none : track,
+    numbers: _distinct([...own, ...?same?.numbers]),
+    track: header ? StationTrack.none : opens && !same.track.isEmpty ? same.track : track,
+    merged: same?.serviceId,
+    opensService: opens,
     children: children,
     folded: folded,
     header: header,

@@ -7,6 +7,7 @@ import '../records/derived.dart';
 import '../records/record.dart';
 import 'journey_boundary.dart';
 import 'leg_line.dart';
+import 'leg_marks.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -929,10 +930,7 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
     final joins = <(_Seat, String, _Hop), List<NetPeriod>>{};
     for (final edition in service.editions) {
       if (day != null && !stateOfPeriod(day, edition.period).possible) continue;
-      final parts = edition.parts;
-      for (var k = 0; k + 1 < parts.length; k++) {
-        final p = parts[k];
-        final q = parts[k + 1];
+      for (final (p, q) in serviceJoints(service, edition)) {
         if (p.to != q.from || p.routeId == q.routeId) continue;
         final a = graph.seatAt(p.to, p.routeId);
         final b = graph.seatAt(p.to, q.routeId);

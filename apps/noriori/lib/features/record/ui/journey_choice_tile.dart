@@ -312,6 +312,10 @@ class _StopDotPainter extends CustomPainter {
   return (pieces: pieces, cuts: cuts);
 }
 
+/// 거리 뒤에 서는 역 수를 붙인 글(「12.0 km · 15개 역」). 서는 역이 없으면 거리만이다. 수와 단위는 한 덩어리로 줄을 바꾼다.
+String kmStopsText(BuildContext context, String km, int stops) =>
+    [km, if (stops > 0) context.t.journey.stops(n: stops)].map((part) => part.replaceAll(' ', '\u00A0')).join(' · ');
+
 /// km 차이 글(±0.0 km 포함).
 String kmDeltaText(int meters) {
   if (meters == 0) return '±0.0 km';
@@ -350,7 +354,7 @@ class JourneyChoiceTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final accent = Theme.of(context).colorScheme.primary;
     final second = choice.index > 0;
-    final km = '${kmLabelOf(choice.meters, estimated: choice.estimated)} km';
+    final km = kmStopsText(context, '${kmLabelOf(choice.meters, estimated: choice.estimated)} km', choice.stopCount);
     final delta = second ? kmDeltaText(choice.meters - base.meters) : null;
     final note = [
       t.linesCount(n: choice.segments.length),
@@ -358,6 +362,7 @@ class JourneyChoiceTile extends StatelessWidget {
       if (choice.throughs > 0) t.throughCount(n: choice.throughs),
     ].join(' · ');
     final shape = choiceStrip(context, choice);
+    final kmStyle = text.bodyMedium?.copyWith(fontFeatures: tabularFigures);
     final names = [
       for (final (k, segment) in choice.segments.indexed) ...[
         '${segment.name}${choiceNoteText(context, choice.notes[k])}',
@@ -402,13 +407,19 @@ class JourneyChoiceTile extends StatelessWidget {
                         children: [
                           if (choice.combined)
                             Text(t.comboTitle, style: text.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w700)),
-                          Row(
-                            spacing: 10,
-                            children: [
-                              Expanded(child: RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6)),
-                              Text(km, style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures)),
-                            ],
-                          ),
+                          // 글 옆에 띠의 조각이 다 들지 않으면 글을 띠 아래로 내린다
+                          if (width - 10 - textWidth(context, km, kmStyle) >= RouteStrip.leastWidth(shape.pieces, shape.cuts))
+                            Row(
+                              spacing: 10,
+                              children: [
+                                Expanded(child: RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6)),
+                                Text(km, style: kmStyle),
+                              ],
+                            )
+                          else ...[
+                            RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6),
+                            Text(km, style: kmStyle),
+                          ],
                           ChainView(choice: choice, form: form),
                           Text.rich(
                             TextSpan(children: [

@@ -8,7 +8,10 @@ import 'package:noriori/features/record/controller/ride_query_controller.dart' s
 import 'package:noriori/features/record/controller/service_session_controller.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/continue_sheet.dart';
+import 'package:noriori/features/record/ui/line_mark.dart' show colorOfHex;
 import 'package:noriori/features/record/ui/station_body.dart';
+import 'package:noriori/features/record/ui/station_lines.dart' show StationTrackPainter;
+import 'package:noriori/features/record/ui/station_number_mark.dart';
 import 'package:noriori/features/record/ui/station_panel.dart';
 import 'package:noriori/features/record/ui/station_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -110,13 +113,45 @@ void main() {
     await app.close();
   });
 
-  testWidgets('역 상세의 계통 줄은 그 역을 출발역으로 골라 연다', skip: noPack != null, (tester) async {
+  testWidgets('역 상세의 계통 줄은 그 역을 출발역으로 골라 연다. 이름이 같은 계통은 노선 줄이 그 계통을 연다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig, at: '/station/n_shinjuku', size: const Size(390, 3000));
-    await tester.tap(find.byKey(const ValueKey('station-service-l_yamanote_line-s_yamanote_loop')));
-    await app.settle();
-    expect(app.path, '/service/s_yamanote_loop');
-    expect(app.container.read(serviceSessionProvider).from?.node, 'n_shinjuku');
+    expect(find.byKey(const ValueKey('station-service-l_yamanote_line-s_yamanote_loop')), findsNothing);
+    expect(find.descendant(of: find.byType(StationTop), matching: findShown('야마노테선')), findsOneWidget);
+    for (final (key, service) in [('station-line-l_yamanote_line', 's_yamanote_loop'), ('station-service-l_yamanote_line-s_saikyo', 's_saikyo')]) {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await app.settle();
+      expect(app.path, '/service/$service');
+      expect(app.container.read(serviceSessionProvider).from?.node, 'n_shinjuku');
+      await app.back();
+    }
     await app.close();
+  });
+
+  testWidgets('모든 역에 서는 계통의 화면에도 옛 역은 없다: 메이테츠 츠시마선의 카나야마바시', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, at: '/service/s_meitetsu_tsushima_jingumae_yatomi?from=n_meitetsu_nagoya');
+    final state = app.container.read(serviceSessionProvider);
+    expect(state.from?.node, 'n_meitetsu_nagoya');
+    expect([for (final stop in state.stops) stop.node], isNot(contains('n_kanayamabashi')));
+    expect(state.open, isNot(contains('n_kanayamabashi')));
+    expect(state.open, contains('n_kanayama_meitetsu'));
+    expect(findShown('카나야마바시'), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('노선 줄의 띠는 앞에 단 번호와 한 색이고, 옛 번호는 줄에서도 옛 번호로 읽는다', skip: noPack != null, (tester) async {
+    final handle = tester.ensureSemantics();
+    final app = await pumpStationApp(tester, rig, at: '/station/n_tsurumi', size: const Size(390, 3000));
+    final row = find.byKey(const ValueKey('station-line-l_tokaido_main_line'));
+    final mark = tester.widget<StationNumberMark>(find.descendant(of: row, matching: find.byType(StationNumberMark)));
+    expect(mark.number!.text, 'JK15');
+    final strip = tester.widgetList<CustomPaint>(find.descendant(of: row, matching: find.byType(CustomPaint))).map((p) => p.painter).whereType<StationTrackPainter>().single;
+    expect(strip.color, colorOfHex(mark.color));
+    app.router.go('/station/n_bakkai');
+    await app.settle();
+    expect(find.bySemanticsLabel(RegExp('^소야 본선, 옛 역 번호 W78')), findsNWidgets(2), reason: '머리글과 노선 줄');
+    expect(find.bySemanticsLabel(RegExp('소야 본선, 역 번호 W78')), findsNothing);
+    await app.close();
+    handle.dispose();
   });
 
   testWidgets('노선 상세: 역 이름은 역 상세로, 점은 방문 토글이다', skip: noPack != null, (tester) async {

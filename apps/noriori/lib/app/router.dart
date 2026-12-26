@@ -273,10 +273,12 @@ class _MapWithSheet extends ConsumerStatefulWidget {
 class _MapWithSheetState extends ConsumerState<_MapWithSheet> {
   final _sheetHeight = ValueNotifier<double>(continueSheetHeight);
   final _settled = ValueNotifier<int>(0);
+  final _overlay = ValueNotifier<double>(0);
 
   @override
   void dispose() {
     _sheetHeight.dispose();
+    _overlay.dispose();
     _settled.dispose();
     super.dispose();
   }
@@ -288,7 +290,8 @@ class _MapWithSheetState extends ConsumerState<_MapWithSheet> {
       listenable: Listenable.merge([_sheetHeight, _settled]),
       builder: (context, _) => MapHomeScreen(
         notice: const NewsGate(child: BackupNoticeBar()),
-        sheet: MapPanelHost(height: _sheetHeight, settled: _settled),
+        sheet: MapPanelHost(height: _sheetHeight, settled: _settled, overlay: _overlay),
+        overlay: _overlay,
         sheetHeight: _sheetHeight.value,
         onFeature: widget.onFeature,
         onEmpty: widget.onEmpty,

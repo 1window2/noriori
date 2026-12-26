@@ -698,16 +698,19 @@ void main() {
           expect(tester.getSize(fixed).width, greaterThan(0));
           // 화면 읽기: 건수 먼저, 펼치기 힌트
           expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(t.record.connectedRides(n: 4))}')), findsOneWidget);
-          // 펼치면 하위 넷이 묶음 차례로, 끝에 발
+          // 펼치면 하위 넷이 묶음 차례로. 마지막 줄이 카드 끝을 맡고, 다음 상자와는 8dp 떨어진다
           await tester.tap(head());
           await tester.pumpAndSettle();
           expect(find.byType(JourneyChildRow), findsNWidgets(4));
-          expect(find.byType(JourneyFoot), findsOneWidget);
-          expect(tester.getSize(find.byType(JourneyFoot)).height, greaterThan(12), reason: '모서리 12dp가 발 안에 다 들어간다');
+          final rows = find.byType(JourneyChildRow);
+          expect([for (final card in tester.widgetList<JourneyCard>(find.descendant(of: rows, matching: find.byType(JourneyCard)))) card.piece],
+              [CardPiece.child, CardPiece.child, CardPiece.child, CardPiece.tail]);
+          expect(tester.getRect(find.ancestor(of: _row('시부야'), matching: find.byType(JourneyCard))).top - tester.getRect(rows.last).bottom,
+              moreOrLessEquals(journeyGap));
           expect(_top(child('가')), lessThan(_top(child('나'))));
           expect(_top(child('나')), lessThan(_top(child('다'))));
           expect(_top(child('다')), lessThan(_top(child('라'))));
-          expect(_top(find.byType(JourneyFoot)), lessThan(_top(_row('시부야'))), reason: '덩어리 끝 다음이 일반 줄');
+          expect(_top(rows.last), lessThan(_top(_row('시부야'))), reason: '덩어리 끝 다음이 일반 줄');
           expect(find.byIcon(Icons.chevron_right), findsNWidgets(4), reason: '하위 줄은 휴지통 대신 ›');
           expect(find.bySemanticsLabel(RegExp(RegExp.escape(t.record.journeyPart(n: 4, i: 2)))), findsOneWidget);
           expect(tester.takeException(), isNull);
@@ -718,6 +721,16 @@ void main() {
         });
       }
     }
+
+    testWidgets('펼친 하위 줄은 마지막 줄까지 높이가 모두 같다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides([part('j1', 0, '앞선', '가', '나'), part('j2', 1, '가운데선', '나', '다'), part('j3', 2, '뒷선', '다', '라')]));
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      final rows = find.byType(JourneyChildRow);
+      expect([for (var i = 0; i < 3; i++) tester.getSize(rows.at(i)).height], List.filled(3, tester.getSize(rows.first).height));
+      final ink = tester.widget<InkWell>(find.descendant(of: rows.last, matching: find.byType(InkWell)));
+      expect(ink.borderRadius, const BorderRadius.vertical(bottom: Radius.circular(12)));
+    });
 
     final cases = <(String, List<RideSummary>, List<String>)>[
       ('하나', [part('j1', 0, '같은선', '가', '나'), part('j2', 1, '같은선', '나', '다')], ['같은선']),

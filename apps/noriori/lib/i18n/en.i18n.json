@@ -785,7 +785,7 @@
     "open": "Line details",
     "record": "Log a ride on this line",
     "clear": "Clear all rides on this line",
-    "hint": "Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not",
+    "hint": "Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not · Tap a station name: station details",
     "sectionRidden": "$from to $to, ridden. Tap to clear",
     "sectionOpen": "$from to $to, not ridden. Tap to mark as ridden",
     "stopNode": "Mark visit at $name",
@@ -1036,6 +1036,10 @@
     "viaStation": "via $name",
     "viaHint": "Not here? Add a via station",
     "viaFull": "Change via stations",
+    "stops": {
+      "one": "$n stop",
+      "other": "$n stops"
+    },
     "linesCount": {
       "one": "$n line",
       "other": "$n lines"
@@ -1307,6 +1311,7 @@
     "beforeMove": "Station before relocation",
     "afterMove": "Station after relocation",
     "info": "Station info",
+    "pref": "Prefecture",
     "operators": "Operators",
     "lineTypes": "Line types",
     "lineNames": "Names by line",

@@ -622,7 +622,7 @@ class _StopRow extends StatelessWidget {
           label: name,
           hint: context.t.station.open,
           onTap: onName,
-          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onName, child: child),
+          child: InkWell(borderRadius: BorderRadius.circular(8), onTap: onName, child: child),
         );
 
   @override
@@ -750,6 +750,7 @@ class _SectionRow extends StatelessWidget {
       button: section.editable,
       label: section.ridden ? t.sectionRidden(from: from, to: to) : t.sectionOpen(from: from, to: to),
       child: InkWell(
+        key: ValueKey('line-section-${section.from}-${section.to}'),
         onTap: section.editable ? onTap : null,
         child: ColoredBox(
           color: picked ? tokens.lineRiddenSoft : Colors.transparent,

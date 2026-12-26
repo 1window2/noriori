@@ -873,7 +873,7 @@ class _Translations$lineDetail$ja implements Translations$lineDetail$ko {
 	@override String get open => '路線詳細';
 	@override String get record => 'この路線を記録する';
 	@override String get clear => 'この路線の記録をすべて消す';
-	@override String get hint => '区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替';
+	@override String get hint => '区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替・駅名をタップ：駅の詳細';
 	@override String sectionRidden({required Object from, required Object to}) => '${from}〜${to}、乗車済。タップで解除';
 	@override String sectionOpen({required Object from, required Object to}) => '${from}〜${to}、未乗。タップで乗車済';
 	@override String stopNode({required Object name}) => '${name}の訪問を切り替える';
@@ -1176,6 +1176,9 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String viaStation({required Object name}) => '${name}経由';
 	@override String get viaHint => '目的の経路がなければ経由駅を追加';
 	@override String get viaFull => '経由駅を変更';
+	@override String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '${n}駅',
+	);
 	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}路線',
 	);
@@ -1433,6 +1436,7 @@ class _Translations$station$ja implements Translations$station$ko {
 	@override String get beforeMove => '移転前の駅';
 	@override String get afterMove => '移転後の駅';
 	@override String get info => '駅情報';
+	@override String get pref => '都道府県';
 	@override String get operators => '運営会社';
 	@override String get lineTypes => '路線の種類';
 	@override String get lineNames => '路線別の駅名';
@@ -2412,7 +2416,7 @@ extension on TranslationsJa {
 			'lineDetail.open' => '路線詳細',
 			'lineDetail.record' => 'この路線を記録する',
 			'lineDetail.clear' => 'この路線の記録をすべて消す',
-			'lineDetail.hint' => '区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替',
+			'lineDetail.hint' => '区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替・駅名をタップ：駅の詳細',
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}〜${to}、乗車済。タップで解除',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}〜${to}、未乗。タップで乗車済',
 			'lineDetail.stopNode' => ({required Object name}) => '${name}の訪問を切り替える',
@@ -2589,6 +2593,7 @@ extension on TranslationsJa {
 			'journey.viaStation' => ({required Object name}) => '${name}経由',
 			'journey.viaHint' => '目的の経路がなければ経由駅を追加',
 			'journey.viaFull' => '経由駅を変更',
+			'journey.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}駅', ), 
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線', ), 
 			'journey.candidate' => ({required Object n}) => '候補${n}',
 			'journey.stopBoard' => '乗車',
@@ -2810,9 +2815,9 @@ extension on TranslationsJa {
 			'station.lastDay' => ({required Object date}) => '最終営業日 ${date}',
 			'station.downgraded' => '旅客扱い終了・信号場・分岐点',
 			'station.moved' => '移転',
-			'station.suspended' => '運休',
 			_ => null,
 		} ?? switch (path) {
+			'station.suspended' => '運休',
 			'station.resumed' => '運行再開',
 			'station.onLines' => ({required Object lines, required Object what}) => '${lines} ${what}',
 			'station.renamed' => ({required Object from, required Object to}) => '駅名 ${from} → ${to}',
@@ -2820,6 +2825,7 @@ extension on TranslationsJa {
 			'station.beforeMove' => '移転前の駅',
 			'station.afterMove' => '移転後の駅',
 			'station.info' => '駅情報',
+			'station.pref' => '都道府県',
 			'station.operators' => '運営会社',
 			'station.lineTypes' => '路線の種類',
 			'station.lineNames' => '路線別の駅名',
