@@ -57,6 +57,7 @@ class JourneyScreen extends ConsumerStatefulWidget {
     this.edit,
     this.initialFrom,
     this.initialTo,
+    this.initialDate,
     @visibleForTesting this.initialVia = const [],
   });
 
@@ -67,6 +68,9 @@ class JourneyScreen extends ConsumerStatefulWidget {
   final ({String node, String name})? initialFrom;
   final ({String node, String name})? initialTo;
   final List<({String node, String name})> initialVia;
+
+  /// 처음 탑승일. 주지 않으면 기본 탑승일이고, 값이 null이면 날짜 모름이다.
+  final DateAnswer? initialDate;
 
   @override
   ConsumerState<JourneyScreen> createState() => _JourneyScreenState();
@@ -138,7 +142,11 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   late final _viaChange = [for (final _ in widget.initialVia) false];
 
   /// 기본 탑승일은 04:00에 바뀐다(막차 기준, DESIGN §8.0). 전체 수정은 하위 날짜(다르면 첫 하위의 날짜)다
-  late String? _date = widget.edit == null ? ref.read(rideDefaultDateProvider) : widget.edit!.date;
+  late String? _date = switch ((widget.edit, widget.initialDate)) {
+    (final edit?, _) => edit.date,
+    (null, final given?) => given.value,
+    (null, null) => ref.read(rideDefaultDateProvider),
+  };
 
   /// 사용자가 바꾼 경계 스위치. 열쇠는 (앞 구간 끝, 뒤 구간 처음, 앞 계통, 뒤 계통)이다. 질의가 바뀌어 경로가 다시 나오면
   /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (DESIGN §6.1)
@@ -170,8 +178,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 사용자가 열차를 고르거나 뗀 후보. 전체 수정에서 옛 열차를 옮겨 오지 않고, 떨어졌다고 알리지도 않는다.
   final _trainsPicked = <String>{};
 
-  /// 열차를 고르며 끈 경계의 앞 값. 「정하지 않음」이면 돌려준다.
-  final _heldAlight = <_BoundaryKey, ({bool? user, bool? bound})>{};
+  /// 고른 열차로 앉아 지나는 경계의 「내려서 환승」. 고르면 꺼지고 사용자가 켤 수 있다. 그 후보(칸 열)에만 듣는다: 같은 경계를 지나는 다른 후보의
+  /// 환승([_alight]·[_bound])은 그대로이고, 열차를 떼면 그 값으로 돌아간다.
+  final _trainAlight = <(String, _BoundaryKey), bool>{};
 
   /// 열차를 고르며 뗀 구간의 계통. 열쇠는 칸 열과 구간이다.
   final _heldServices = <(String, int), String?>{};
@@ -185,14 +194,37 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 고른 열차를 그날 탈 수 있는지 본 경로.
   final _fitted = Expando<bool>();
 
+  /// 마지막으로 그린 후보의 열차와, 그 열차 안에서 내린 것으로 켠 역. 저장된 경로이거나 열차가 없으면 null이다.
+  _TrainTrip? _riding;
+
+  /// 날짜를 고치기 전의 [_riding]. 새 날짜의 후보가 오면 다시 붙이고, 그때까지 저장을 막는다.
+  _TrainTrip? _moving;
+
+  /// 날짜를 고쳐 뗀 열차가 있는 [_moving]. 날짜를 다시 고치면 이것부터 붙여 본다.
+  _TrainTrip? _left;
+
+  /// 날짜를 고쳐 뗀 열차. 저장하기 전에 알린다.
+  final _lost = <String>{};
+
+  /// [_moving]을 붙이는 중이다.
+  bool _movingNow = false;
+
+  void _forgetMoved() {
+    _moving = _left = null;
+    _lost.clear();
+  }
+
   /// 구간마다의 열차. 전체 수정의 다른 경로면 옛 열차 가운데 그 경로를 달리는 것을 옮겨 온다. 아직 찾는 중이면 null이다.
   List<String?>? _trainsOf(Journey journey, {required bool stored}) {
     final key = journey.pathKey;
     if (_trains[key] case final kept? when kept.length == journey.legs.length) {
-      // 날짜나 역을 바꾸면 경로를 새로 찾는다. 그날 다니지 않는 열차는 뗀다. 저장된 경로는 저장할 때 떼고 미리 알린다
+      // 날짜를 바꾸면 경로를 새로 찾는다. 그날 다니지 않는 열차는 떼고 환승과 계통을 돌려준다. 저장된 경로는 저장할 때 떼고 미리 알린다
       if (stored || _fitted[journey] == true) return kept;
       _fitted[journey] = true;
-      return _trains[key] = fittingTrains(ref.read(networkProvider), journey, kept);
+      final fits = fittingTrains(ref.read(networkProvider), journey, kept);
+      _lost.addAll(kept.nonNulls.toSet().difference(fits.nonNulls.toSet()));
+      _applyTrains(journey, fits);
+      return fits;
     }
     final had = _storedTrains.nonNulls.toSet();
     if (had.isEmpty) return List.filled(journey.legs.length, null);
@@ -202,37 +234,15 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final found = runs.value;
     if (found == null) return null;
     final carried = carriedTrains(ref.read(networkProvider), found, had, journey.legs.length);
-    _bindTrain(journey, carried);
-    return _trains[key] = carried;
+    _applyTrains(journey, carried);
+    return carried;
   }
 
-  /// 같은 열차로 이어지는 안쪽 경계의 「내려서 환승」을 끈다. 앞 값은 적어 둔다.
-  void _bindTrain(Journey journey, List<String?> trains) {
-    final legs = journey.legs;
-    for (var b = 0; b + 1 < legs.length; b++) {
-      if (trains[b] == null || trains[b] != trains[b + 1]) continue;
-      final key = _keyOf(legs[b], legs[b + 1]);
-      _heldAlight.putIfAbsent(key, () => (user: _alight[key], bound: _bound[key]));
-      _alight.remove(key);
-      _bound[key] = false;
-    }
-  }
-
-  /// 구간 [first]~[last]를 열차 [train]으로 탔다고 고른다. null이면 뗀다. 겹치는 다른 열차의 묶음은 통째로 뗀다.
-  void _setTrain(Journey journey, int first, int last, String? train) {
+  /// 후보 [journey]의 구간마다의 열차를 [next]로 바꾼다. 열차를 단 구간은 계통을 떼어 두고 이어 타는 경계의 환승을 끈다. 뗀 구간은 둘 다 돌려준다.
+  void _applyTrains(Journey journey, List<String?> next) {
     final key = journey.pathKey;
     final legs = journey.legs;
     final before = _trains[key] ?? List<String?>.filled(legs.length, null);
-    final next = [...before];
-    var from = first, to = last;
-    while (from > 0 && before[from] != null && before[from - 1] == before[from]) {
-      from--;
-    }
-    while (to + 1 < legs.length && before[to] != null && before[to + 1] == before[to]) {
-      to++;
-    }
-    next.fillRange(from, to + 1, null);
-    next.fillRange(first, last + 1, train);
     final services = [...?_services[key]];
     if (services.length < legs.length) services.addAll(List.filled(legs.length - services.length, null));
     for (var i = 0; i < legs.length; i++) {
@@ -245,19 +255,109 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
     _services[key] = services;
     for (var b = 0; b + 1 < legs.length; b++) {
-      bool joined(List<String?> trains) => trains[b] != null && trains[b] == trains[b + 1];
-      if (!joined(before) || joined(next)) continue;
       final boundary = _keyOf(legs[b], legs[b + 1]);
-      final held = _heldAlight.remove(boundary);
-      _bound.remove(boundary);
-      if (held == null) continue;
-      if (held.user case final value?) _alight.putIfAbsent(boundary, () => value);
-      if (held.bound case final value?) _bound[boundary] = value;
+      final now = _joinedTrain(next, b);
+      if (now != null) {
+        if (now != _joinedTrain(before, b)) _trainAlight[(key, boundary)] = false;
+      } else if (_trainAlight.remove((key, boundary)) ?? false) {
+        // 열차 안에서 사용자가 켠 환승은 열차를 떼도 사용자 값이다
+        _alight[boundary] = true;
+      }
     }
     _trains[key] = next;
+  }
+
+  /// 경계 [b]를 앉은 채 지나는 열차.
+  static String? _joinedTrain(List<String?> trains, int b) => trains[b] == trains[b + 1] ? trains[b] : null;
+
+  /// 구간 [first]~[last]를 열차 [train]으로 탔다고 고른다. null이면 뗀다. 겹치는 다른 열차의 묶음은 통째로 뗀다. [plain]이면 뗀 구간에 고르기 전의
+  /// 계통을 돌려주지 않고 법적 노선으로 둔다.
+  void _setTrain(Journey journey, int first, int last, String? train, {bool plain = false}) {
+    final key = journey.pathKey;
+    final legs = journey.legs;
+    final before = _trains[key] ?? List<String?>.filled(legs.length, null);
+    final next = [...before];
+    var from = first, to = last;
+    while (from > 0 && before[from] != null && before[from - 1] == before[from]) {
+      from--;
+    }
+    while (to + 1 < legs.length && before[to] != null && before[to + 1] == before[to]) {
+      to++;
+    }
+    if (plain) {
+      for (var i = from; i <= to; i++) {
+        _heldServices.remove((key, i));
+      }
+    }
+    next.fillRange(from, to + 1, null);
+    next.fillRange(first, last + 1, train);
+    _applyTrains(journey, next);
     _trainsPicked.add(key);
-    _bindTrain(journey, next);
     _touched = true;
+    _forgetMoved();
+  }
+
+  /// 날짜를 고친 뒤 [trip]의 열차를 새 날짜의 후보에 다시 붙인다. 같은 경로면 그대로, 한 열차로 잇는 여정이면 그날의 길을 새로 풀어 후보에 더하고, 여러
+  /// 구간의 열차면 지금 경로를 달리는 것만 옮긴다. 붙이지 못한 열차는 [_lost]에 적어 저장 전에 알린다.
+  Future<void> _moveTrains(JourneyQuery query, Journey now, _TrainTrip trip) async {
+    final network = ref.read(networkProvider);
+    final had = trip.trains.nonNulls.toSet();
+    void done(Set<String> lost) {
+      _movingNow = false;
+      if (!mounted || query != _shown) return;
+      setState(() {
+        _moving = null;
+        _left = lost.isEmpty ? null : trip;
+        _lost
+          ..clear()
+          ..addAll(lost);
+      });
+    }
+
+    // 다시 붙인 뒤 그 열차 안에서 내린 것으로 켠 역을 이어 쓴다
+    void attach(Journey journey, List<String?> trains) {
+      _applyTrains(journey, trains);
+      if (trip.picked) _trainsPicked.add(journey.pathKey);
+      for (final (b, station) in _stationKeys(network, journey.legs).indexed) {
+        final key = (journey.pathKey, _keyOf(journey.legs[b], journey.legs[b + 1]));
+        if (trip.on.contains(station) && _trainAlight.containsKey(key)) _trainAlight[key] = true;
+      }
+      _fitted[journey] = true;
+    }
+
+    try {
+      final same = now.pathKey == trip.journey.pathKey && now.legs.length == trip.trains.length;
+      if (same) {
+        final fits = fittingTrains(network, now, trip.trains);
+        if (fits.nonNulls.toSet().containsAll(had)) {
+          attach(now, fits);
+          return done(const {});
+        }
+      }
+      if (had.length == 1 && !trip.trains.contains(null)) {
+        final id = network.resolveId(had.single).id;
+        final edges = {for (final list in trip.journey.edges) ...list};
+        final ways = [
+          for (final e in await ref.read(routeTrainsProvider(query).future))
+            if (e.card.id == id) e,
+        ]..sort((a, b) => b.way.edges.where(edges.contains).length - a.way.edges.where(edges.contains).length);
+        if (!mounted || query != _shown) return done(const {});
+        final taken = ways.isEmpty ? null : await _addWay(query, ways.first);
+        if (taken != null) {
+          attach(taken, List.filled(taken.legs.length, ways.first.card.id));
+          _route.choose(taken.pathKey, reveal: true);
+        }
+        return done(taken == null ? had : const {});
+      }
+      final fits = same
+          ? fittingTrains(network, now, trip.trains)
+          : carriedTrains(network, await ref.read(legTrainsProvider(now).future), had, now.legs.length);
+      if (!mounted || query != _shown) return done(const {});
+      attach(now, fits);
+      done(had.difference(fits.nonNulls.toSet()));
+    } on Object {
+      done(had);
+    }
   }
 
   /// 경로에 붙인 열차의 표시. 열차가 없으면 null이다.
@@ -338,8 +438,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         _services.clear();
         _trains.clear();
         _trainsPicked.clear();
-        _heldAlight.clear();
+        _trainAlight.clear();
         _heldServices.clear();
+        _forgetMoved();
         _touched = false;
       });
   }
@@ -357,6 +458,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     _touched = true;
     _route.stored = false;
     _before = null;
+    _forgetMoved();
   }
 
   Future<_Station?> _ask() => showDialog<_Station>(
@@ -415,6 +517,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         // 날짜를 거듭 고쳐도 처음 노선과 견준다. 경계 값은 그사이 바꾼 것이 앞선다
         final now = result.value == _date ? null : _settled;
         if (now != null) _before = (lines: _before?.lines ?? now.lines, marks: {...?_before?.marks, ...now.marks});
+        if (result.value != _date) {
+          _moving = _moving ?? _left ?? _riding;
+          _lost.clear();
+        }
         _date = result.value;
         _dateTouched = true;
         _touched = true;
@@ -575,7 +681,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   }
 
   /// 쓰는 중인 저장된 경로의 표시(그림이 갈래를 밝히는 데 쓴다). 그릴 때마다 고친다.
-  ({Journey journey, List<BoundaryCall> calls, List<LegMark> marks, List<({String line, String from, String to})> labels})? _storedShown;
+  StoredView? _storedShown;
 
   /// 시트 「저장된 경로」 타일의 요약. 그릴 때마다 지금 이름으로 고친다.
   String _storedText = '';
@@ -608,8 +714,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 경로마다의 「내려서 환승」 처음 값. 판정이 같으면 같으므로 한 번만 센다.
   final _defaults = Expando<({List<BoundaryCall> calls, List<bool> flags})>();
 
-  /// 경계마다의 「내려서 환승」: 사용자 값 > 계통 고르기가 묶은 값([bound]일 때) > 저장된 값 > 처음 값([defaultAlightedFlags]).
-  List<bool> _alightsOf(Journey journey, List<BoundaryCall> calls, {bool bound = true}) {
+  /// 경계마다의 「내려서 환승」: 이 후보의 열차가 정한 값([aboard]일 때) > 사용자 값 > 계통 고르기가 묶은 값([bound]일 때) > 저장된 값 >
+  /// 처음 값([defaultAlightedFlags]).
+  List<bool> _alightsOf(Journey journey, List<BoundaryCall> calls, {bool bound = true, bool aboard = true}) {
     // 열차를 고르면 경계의 판정이 바뀐다
     bool same(List<BoundaryCall> other) => other.length == calls.length && other.indexed.every((e) => identical(e.$2, calls[e.$1]) || e.$2.namedTrain == calls[e.$1].namedTrain && e.$2.trainChange == calls[e.$1].trainChange && e.$2.kind == calls[e.$1].kind);
     var held = _defaults[journey];
@@ -617,12 +724,14 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       held = _defaults[journey] = (calls: calls, flags: defaultAlightedFlags(ref.read(networkProvider), journey, calls));
     }
     final resting = held.flags;
-    return [for (final (i, call) in calls.indexed) _alightOf(journey.legs, i, call, resting[i], bound: bound)];
+    return [for (final (i, call) in calls.indexed) _alightOf(journey, i, call, resting[i], bound: bound, aboard: aboard)];
   }
 
-  bool _alightOf(List<JourneyLeg> legs, int i, BoundaryCall call, bool resting, {bool bound = true}) {
+  bool _alightOf(Journey journey, int i, BoundaryCall call, bool resting, {required bool bound, required bool aboard}) {
     if (!call.toggle) return resting;
-    final key = _keyOf(legs[i], legs[i + 1]);
+    final key = _keyOf(journey.legs[i], journey.legs[i + 1]);
+    final train = _trainAlight[(journey.pathKey, key)];
+    if (train != null && (aboard || train)) return train;
     return _alight[key] ?? (bound ? _bound[key] : null) ?? _storedAlight[key] ?? _carriedAlight[key] ?? resting;
   }
 
@@ -745,7 +854,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
     final day = journey.day;
     // 계통이 묶은 값([_bound])을 뺀 경계 값. 저장된 기록이면 저장된 값으로 돌아간다
-    final resting = _alightsOf(journey, calls, bound: false);
+    final resting = _alightsOf(journey, calls, bound: false, aboard: false);
     final options = serviceOptions(network, journey, calls,
         leg: leg, picks: picks, alighted: alight, resting: resting, touched: touched, day: day, marks: marks, sameNamed: sameNamed);
     final cards = ref.read(trainCatalogProvider).value ?? const <String, TrainCard>{};
@@ -807,7 +916,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
     // 계통이나 「정하지 않음」을 고르면 열차를 뗀다
     if (_trains[journey.pathKey]?.elementAtOrNull(leg) != null) {
-      setState(() => _setTrain(journey, leg, leg, null));
+      setState(() => _setTrain(journey, leg, leg, null, plain: true));
       if (chosen.isEmpty) return;
       return _pickService(journey, leg, chosen, day: day);
     }
@@ -842,8 +951,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         serviceId: service,
         picks: _services[journey.pathKey] ?? const [],
         alighted: _alightsOf(journey, calls),
-        resting: _alightsOf(journey, calls, bound: false),
-        touched: {for (var b = 0; b + 1 < legs.length; b++) if (_alight.containsKey(_keyOf(legs[b], legs[b + 1]))) b},
+        resting: _alightsOf(journey, calls, bound: false, aboard: false),
+        touched: {for (var b = 0; b + 1 < legs.length; b++) if (_userSet(journey, _keyOf(legs[b], legs[b + 1]))) b},
         day: day);
     setState(() {
       _services[journey.pathKey] = result.picks;
@@ -924,8 +1033,22 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     await _takeTrain(query, picked);
   }
 
-  /// 다른 선로로 가는 열차를 골랐다. 그 경로가 목록에 있으면 그 후보를, 없으면 끝에 더해 고른다. 후보의 수와 1번은 바뀌지 않는다.
+  /// 다른 선로로 가는 열차를 골랐다. 그 경로를 골라 열차를 붙인다. 더하지 못하면 알린다.
   Future<void> _takeTrain(JourneyQuery query, RouteTrain train) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.t.train.addFailed;
+    final way = await _addWay(query, train);
+    if (!mounted || query != _shown) return;
+    if (way == null) {
+      showNotice(messenger, failed);
+      return;
+    }
+    _setTrain(way, 0, way.legs.length - 1, train.card.id);
+    _route.choose(way.pathKey, reveal: true);
+  }
+
+  /// 열차의 길이 후보에 있으면 그 경로, 없으면 후보 끝에 더한 경로. 후보의 수와 1번은 바뀌지 않는다. 더하지 못했거나 그사이 질의가 바뀌었으면 null이다.
+  Future<Journey?> _addWay(JourneyQuery query, RouteTrain train) async {
     final network = ref.read(networkProvider);
     _route.setPending(true);
     JourneyDisplay? shown;
@@ -936,19 +1059,20 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       if (way == null) {
         final made = way = storedJourney(network, train.way.legs, date: query.date);
         final calls = await journeyCalls(network, ref.read(journeyLinksProvider), made);
-        if (!mounted || query != _shown) return;
+        if (!mounted || query != _shown) return null;
         ref.read(journeyCombosProvider(query).notifier).add((journey: made, calls: calls));
       }
       shown = await ref.read(journeyDisplayProvider(query).future);
     } on Object {
       shown = null;
     }
-    if (!mounted || query != _shown) return;
+    if (!mounted || query != _shown) return null;
     _route.setPending(false);
-    if (way == null || shown == null || shown.indexOf(way) < 0) return;
-    _setTrain(way, 0, way.legs.length - 1, train.card.id);
-    _route.choose(way.pathKey, reveal: true);
+    return way == null || shown == null || shown.indexOf(way) < 0 ? null : way;
   }
+
+  /// 사용자가 값을 정한 경계인가.
+  bool _userSet(Journey journey, _BoundaryKey key) => _alight.containsKey(key) || (_trainAlight[(journey.pathKey, key)] ?? false);
 
   @override
   Widget build(BuildContext context) {
@@ -1059,7 +1183,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final alight = calls == null ? List.filled(states.length, true) : _alightsOf(journey!, calls);
     final transfers = [for (var i = 0; i + 1 < legs.length; i++) network.transferKind(legs[i].to, legs[i + 1].from, journey?.day)];
     final picks = journey == null ? const <String?>[] : (_services[journey.pathKey] ?? const <String?>[]);
-    final touched = {for (var i = 0; i < keys.length; i++) if (_alight.containsKey(keys[i])) i};
+    final touched = {for (var i = 0; i < keys.length; i++) if (_userSet(journey!, keys[i])) i};
+    // 열차가 끈 환승은 날짜를 고쳐도 옮기지 않는다. 열차를 떼면 돌아갈 값이다
+    final settledAlight = calls == null ? alight : _alightsOf(journey!, calls, aboard: false);
     final marks = calls == null || journey == null
         ? null
         : legMarks(network, journey, calls, alighted: alight, picks: picks, marks: routeMarks, sameNamed: sameNamed);
@@ -1067,12 +1193,26 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     // 구간을 통째로 달리는 열차. 구간 줄의 고르기에 넣는다
     final runs = journey == null ? const <TrainRun>[] : ref.watch(legTrainsProvider(journey)).value ?? const <TrainRun>[];
     final whole = query == null ? const <RouteTrain>[] : ref.watch(routeTrainsProvider(query)).value ?? const <RouteTrain>[];
-    final stops = marks == null || journey == null ? null : stopsOfLegs(network, journey, marks, trains: ridden);
+    _riding = editStored || journey == null || trains == null || trains.every((train) => train == null)
+        ? null
+        : (
+            journey: journey,
+            trains: trains,
+            picked: _trainsPicked.contains(journey.pathKey),
+            on: {for (final (i, station) in stations.indexed) if (_trainAlight[(journey.pathKey, keys[i])] ?? false) station},
+          );
+    if (_moving case final trip? when listed && !editStored && journey != null && !_movingNow && !_route.pending) {
+      _movingNow = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_moveTrains(query!, journey, trip)));
+    }
+    final stops = marks == null || journey == null
+        ? null
+        : stopsOfLegs(network, journey, marks, trains: ridden, passes: true, on: stopDay(network, journey, today: today));
     final stopCount = stops?.fold(0, (sum, leg) => sum + leg.stopCount) ?? 0;
     final nodeNames = journey == null ? null : ref.watch(legNodeNamesProvider(journey)).value;
     _storedShown = !editStored || calls == null || marks == null || labels == null
         ? null
-        : (journey: stored, calls: calls, marks: marks, labels: labels);
+        : (journey: stored, calls: calls, marks: marks, labels: labels, stopCount: stopCount);
     final display = read == null ? null : _applied(read);
     // 법적 노선 이름은 목록·그림과 같은 규칙이다
     final routeNames = display?.routeNames ?? const <String, String>{};
@@ -1100,7 +1240,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final blocked = cleared || _route.pending;
     // 역·노선 이름이 비어 있는 동안은 무엇을 저장하는지 보이지 않아 막는다(이름을 읽지 못했으면 저장이 그 까닭을 알린다)
     final unnamed = named != null && !named.hasValue && !named.hasError;
-    final canSave = journey != null && !writing && !loading && !waiting && !blocked && !unnamed && calls != null;
+    final canSave = journey != null && _moving == null && !writing && !loading && !waiting && !blocked && !unnamed && calls != null;
     final settled = calls == null || labels == null || waiting ? null : (
       lines: [
         for (final (i, label) in labels.indexed)
@@ -1109,8 +1249,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       marks: {
         for (final (i, call) in calls.indexed)
           // 저장된 경로의 경계는 모두 적어 둔 값이고, 나머지는 사용자가 바꾼 것만 옮긴다
-          if (editStored || (call.toggle && _alight.containsKey(keys[i])))
-            stations[i]: (value: alight[i], user: _alight.containsKey(keys[i]), name: labels[i].to),
+          if (editStored || (call.toggle && touched.contains(i)))
+            stations[i]: (value: settledAlight[i], user: touched.contains(i), name: labels[i].to),
       },
     );
     _settled = settled;
@@ -1118,6 +1258,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final droppedService = marks != null && picks.indexed.any((e) => e.$2 != null && e.$1 < marks.length && marks[e.$1].source != LegMarkSource.picked);
     final refused = editStored && _dateTouched && calls != null && _refused(date, alight);
     final released = edit == null ? const <String, String>{} : _releasedTrains(cards, journey, trains, stored: editStored);
+    final lost = {for (final id in _lost) cards[network.resolveId(id).id]?.name ?? context.t.train.kind};
     final editNotes = edit == null
         ? const <String>[]
         : [
@@ -1127,8 +1268,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             if (editStored && _shape.kind == JourneyShapeKind.pairMismatch) t.pairNote,
             if (edit.hasPieces && !editStored) t.splitMerged,
             if (droppedService) t.serviceCleared,
-            for (final name in released.values.toSet()) context.t.train.released(name: name),
-            if (settled != null) ..._dateNotes(t, settled.lines, {for (final (i, station) in stations.indexed) station: alight[i]}),
+            for (final name in {...released.values, ...lost}) context.t.train.released(name: name),
+            if (settled != null) ..._dateNotes(t, settled.lines, {for (final (i, station) in stations.indexed) station: settledAlight[i]}),
             // 탄 기록을 앞날로 옮기면 통계에서 빠진다고 알린다(기록 하나의 수정과 같다)
             if (isPlannedInput(date, today) && edit.members.any((ride) => !isPlannedInput(ride.dateInput, today))) context.t.planned.becomes,
           ];
@@ -1137,7 +1278,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     void onSave() => guarded(
           () => edit == null
               ? _save(saveRoute!, alight, saved, trains!, name: _routeName(context.t, segments), back: _roundTrip ? wayBack : null)
-              : _saveEdit(saveRoute!, alight, saved, trains!, stored: editStored, announced: released.keys.toSet()),
+              : _saveEdit(saveRoute!, alight, saved, trains!, stored: editStored, announced: {...released.keys, ..._lost}),
           failed: context.t.session.saveFailed,
         );
     // 경로 줄과 상세를 보인다
@@ -1279,6 +1420,18 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     value: _trainNames(cards, trains!),
                     onTap: _route.pending ? null : () => _openTrains(query!, journey, whole, trains, labels),
                   ),
+                if (edit == null && lost.isNotEmpty)
+                  Padding(
+                    key: const ValueKey('journey-train-lost'),
+                    padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final name in lost)
+                          NoticeText(context.t.train.released(name: name), style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
+                      ],
+                    ),
+                  ),
                 if (refused)
                   Padding(
                     key: const ValueKey('journey-edit-refused'),
@@ -1380,7 +1533,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         legal: legalOf(i),
                         km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
                         stopCount: stops![i].stopCount,
-                        stops: [for (final node in stops[i].intermediates) nodeNames == null ? '' : nameIn(nodeNames[i], node)],
+                        stops: [
+                          for (final row in stops[i].rows) (name: nodeNames == null ? '' : nameIn(nodeNames[i], row.node), skipped: row.skipped),
+                        ],
                         open: _openStops.contains(_legKey(leg)),
                         onToggle: () => setState(() => _openStops.remove(_legKey(leg)) || _openStops.add(_legKey(leg))),
                         options: marks[i].options.length,
@@ -1403,7 +1558,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         loading: states[i].loading || calls == null && states[i].call!.toggle,
                         value: alight[i],
                         onChanged: (value) => setState(() {
-                          _alight[keys[i]] = value;
+                          final aboard = (journey.pathKey, keys[i]);
+                          _trainAlight.containsKey(aboard) ? _trainAlight[aboard] = value : _alight[keys[i]] = value;
                           _touched = true;
                         }),
                         forks: forks.atRow[i + 1]?.length ?? 0,
@@ -1488,30 +1644,45 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   }
 }
 
-/// 여러 노선 한 번에 기록의 주소(`/journey?from=&to=`). 주소가 역을 주면(열차로 기록의 「다른 역에서 승하차」) 그 이름을 읽고 고른 채로 연다.
-/// 이 판에 없는 역은 고르지 않는다.
+/// 여러 노선 한 번에 기록의 주소(`/journey?from=&to=&date=`). 주소가 역과 날짜를 주면(열차로 기록의 「다른 역에서 승하차」) 역 이름을 읽고 고른 채로
+/// 연다. 이 판에 없는 역은 고르지 않는다. 날짜가 비어 있으면(`date=`) 날짜 모름이고, 없거나 날짜가 아니면 기본 탑승일이다.
 class JourneyEntryScreen extends ConsumerWidget {
-  const JourneyEntryScreen({super.key, this.from, this.to});
+  const JourneyEntryScreen({super.key, this.from, this.to, this.date});
 
   final String? from;
   final String? to;
+  final String? date;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (from == null && to == null) return const JourneyScreen();
-    return switch (ref.watch(_entryStationsProvider((from: from, to: to)))) {
-      AsyncValue(hasValue: true, value: final stations?) => JourneyScreen(initialFrom: stations.from, initialTo: stations.to),
-      AsyncValue(hasError: true) => const JourneyScreen(),
+    final day = switch (date) {
+      null => null,
+      '' => const DateAnswer(null),
+      final raw => _isDate(raw) ? DateAnswer(raw) : null,
+    };
+    if (from == null && to == null) return JourneyScreen(initialDate: day);
+    return switch (ref.watch(_entryStationsProvider((from: from, to: to, date: day == null ? ref.read(rideDefaultDateProvider) : day.value)))) {
+      AsyncValue(hasValue: true, value: final stations?) => JourneyScreen(initialFrom: stations.from, initialTo: stations.to, initialDate: day),
+      AsyncValue(hasError: true) => JourneyScreen(initialDate: day),
       _ => Scaffold(appBar: AppBar(title: AppBarTitle(context.t.journey.title))),
     };
   }
 }
 
+bool _isDate(String raw) {
+  try {
+    DateSpan.parse(raw);
+    return true;
+  } on FormatException {
+    return false;
+  }
+}
+
 final _entryStationsProvider =
-    FutureProvider.autoDispose.family<({_Station? from, _Station? to}), ({String? from, String? to})>((ref, ends) async {
+    FutureProvider.autoDispose.family<({_Station? from, _Station? to}), ({String? from, String? to, String? date})>((ref, ends) async {
   final known = ref.read(networkProvider).data.publicNodes;
   final nodes = [for (final node in [ends.from, ends.to]) if (node != null && known.contains(node)) node];
-  final names = nodes.isEmpty ? const <String, String>{} : await ref.read(nodeNamesOnProvider)(nodes, date: ref.read(rideDefaultDateProvider));
+  final names = nodes.isEmpty ? const <String, String>{} : await ref.read(nodeNamesOnProvider)(nodes, date: ends.date);
   _Station? station(String? node) => node != null && nodes.contains(node) ? (node: node, name: nameOr(names[node], node)) : null;
   return (from: station(ends.from), to: station(ends.to));
 });
@@ -1672,6 +1843,9 @@ String _missText(Translations t, JourneyMiss miss, String Function(List<String>)
 typedef _LegKey = (String routeId, String from, String to, String? direction);
 
 _LegKey _legKey(JourneyLeg leg) => (leg.routeId, leg.from, leg.to, leg.direction);
+
+/// 고른 후보 하나의 열차: 경로, 구간마다의 열차, 사용자가 골랐는가, 열차 안에서 내린 것으로 켠 역.
+typedef _TrainTrip = ({Journey journey, List<String?> trains, bool picked, Set<_StationKey> on});
 
 typedef _BoundaryKey = (String x, String y, String routeA, String routeB);
 

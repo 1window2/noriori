@@ -41,7 +41,7 @@ final class TrainSessionState {
     this.lines = const {},
     this.from,
     this.to,
-    this.reachable = const {},
+    this.away = const {},
     this.choices = const [],
     this.chosen,
     this.stops = const {},
@@ -84,8 +84,8 @@ final class TrainSessionState {
   final int? from;
   final int? to;
 
-  /// 출발역만 골랐을 때 도착역으로 고를 수 있는 줄.
-  final Set<int> reachable;
+  /// 출발역만 골랐을 때 도착역으로 고를 수 있는 줄과, 거기까지 서는 역의 수. 길마다 수가 다르면(湖西線과 米原) null이다.
+  final Map<int, int?> away;
 
   /// 고른 두 역 사이의 길. 둘 이상이면 [chosen]을 사용자가 정할 때까지 저장하지 않는다.
   final List<TrainChoice> choices;
@@ -113,17 +113,11 @@ final class TrainSessionState {
 
   String nameOf(int row) => nameIn(names, rows[row].node);
 
-  /// 출발역에서 [row]까지 몇 역인가(그 방향의 열차가 서는 역만). 갈 수 없는 줄은 null이다.
-  int? stopsAway(int row) {
-    final start = from;
-    if (start == null || to != null || !reachable.contains(row)) return null;
-    final down = start < row;
-    final lo = down ? start : row, hi = down ? row : start;
-    return [
-      for (var i = lo; i <= hi; i++)
-        if (i != start && rows[i].uses(down: down).isNotEmpty) i,
-    ].length;
-  }
+  /// 도착역으로 고를 수 있는 줄인가.
+  bool reaches(int row) => away.containsKey(row);
+
+  /// 출발역에서 [row]까지 몇 역인가. 그 두 역을 가는 길이 서는 역만 센다. 갈 수 없거나 길마다 다른 줄은 null이다.
+  int? stopsAway(int row) => from == null || to != null ? null : away[row];
 
   /// 줄 [row]에 다는 정차 방식. 방향을 알면(출발역을 골랐거나 두 역을 다 골랐으면) 그 방향의 것이고, 모르면 두 방향이 같을 때만이다.
   TrainStopUse? useAt(int row) {
@@ -177,7 +171,7 @@ final class TrainSessionState {
   TrainSessionState picked({
     int? from,
     int? to,
-    Set<int> reachable = const {},
+    Map<int, int?> away = const {},
     List<TrainChoice> choices = const [],
     int? chosen,
     Set<int> stops = const {},
@@ -203,7 +197,7 @@ final class TrainSessionState {
         lines: lines,
         from: from,
         to: to,
-        reachable: reachable,
+        away: away,
         choices: choices,
         chosen: chosen,
         stops: stops,
@@ -352,7 +346,8 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final (:index, :note) = _trains.editionOn(train, day);
     final edition = train.editions[index];
     final branches = trainBranches(_trains, edition, date: day);
-    final kept = first ? -1 : branches.indexWhere((branch) => branch.paths.any((path) => state.branches[state.branch].indexes.contains(path.index)));
+    // 앞 날짜에 갈래가 없었으면(그날 선로가 없음) 이어 볼 갈래도 없다
+    final kept = first || state.branches.isEmpty ? -1 : branches.indexWhere((branch) => branch.paths.any((path) => state.branches[state.branch].indexes.contains(path.index)));
     final lead = branches.indexWhere((branch) => branch.paths.any((path) => path.isDefault));
     final lines = ref.read(nameBookOnProvider(day?.lo)).lines;
     final operators = _trains.operatorsOf(edition, date: _raw);
@@ -417,14 +412,14 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final from = state.from;
     if (from == null || state.to != null) {
       if (!state.rows[row].boards(down: true) && !state.rows[row].boards(down: false)) return TrainTap.alightOnly;
-      state = state.picked(from: row, reachable: _reachableFrom(row));
+      state = state.picked(from: row, away: _awayFrom(row));
       return TrainTap.done;
     }
     if (from == row) {
       state = state.picked();
       return TrainTap.done;
     }
-    if (!state.reachable.contains(row)) {
+    if (!state.reaches(row)) {
       final target = state.rows[row];
       final down = from < row;
       return target.uses(down: down).isNotEmpty && !target.alights(down: down) ? TrainTap.boardOnly : TrainTap.noWay;
@@ -433,12 +428,19 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     return TrainTap.done;
   }
 
-  /// 출발역 [from]에서 고를 수 있는 도착역. 방향·정차 방식·그날의 선로를 모두 본다.
-  Set<int> _reachableFrom(int from) => {
-        for (final row in state.open)
-          if (row != from && state.rows[from].boards(down: from < row) && state.rows[row].alights(down: from < row))
-            if (_answer(from, row).ways.isNotEmpty) row,
-      };
+  /// 출발역 [from]에서 고를 수 있는 도착역과 거기까지의 역 수. 방향·정차 방식·그날의 선로를 모두 본다.
+  Map<int, int?> _awayFrom(int from) {
+    final branch = state.branches[state.branch];
+    return {
+      for (final row in state.open)
+        if (row != from && state.rows[from].boards(down: from < row) && state.rows[row].alights(down: from < row))
+          if (_answer(from, row).ways case final ways when ways.isNotEmpty)
+            row: switch ({for (final way in ways) branch.stopsOn(way, from, row).length - 1}) {
+              final counts when counts.length == 1 => counts.single,
+              _ => null,
+            },
+    };
+  }
 
   /// 이 갈래를 끝에서 끝까지 갈 수 있는가. 갈 수 있으면 그 두 줄이다.
   ({int from, int to})? get whole {
@@ -569,8 +571,8 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final texts = await _names(train, _date);
     if (!ref.mounted || state.train != train || state.dateInput != input) return;
     final (:from, :to, :chosen) = (from: state.from, to: state.to, chosen: state.chosen);
-    final reachable = state.reachable;
-    state = state.copy(names: texts.names, japanese: texts.japanese, readings: texts.readings).picked(from: from, reachable: reachable);
+    final away = state.away;
+    state = state.copy(names: texts.names, japanese: texts.japanese, readings: texts.readings).picked(from: from, away: away);
     if (from == null || to == null) return;
     _pick(from, to);
     if (chosen != null) choose(chosen);

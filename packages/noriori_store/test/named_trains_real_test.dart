@@ -259,6 +259,11 @@ void main() {
     // 다니기 전의 날로 알고 고른 열차도 메모를 고쳤다고 떼지 않는다
     final early = edit(before, date: '1959-01-01');
     expect(trains.settle(early, edit(early, date: '1959-01-01', note: '메모')).namedTrainId, 'nt_meihan');
+    // 이 판에 없는 열차는 구간을 고쳤을 때만 뗀다. 날짜나 승하차만 고치면 남는다 (DESIGN §2.13)
+    Ride gone({List<RideLeg>? legs, String? date = day}) => before.edited(
+        dateInput: date, times: null, trainName: null, carNo: null, note: null, fromAlighted: true, toAlighted: true, legs: legs, namedTrain: const NamedTrainId('nt_none'));
+    expect(trains.settle(gone(), gone(date: '2020-01-01')).namedTrainId, 'nt_none');
+    expect(trains.settle(gone(), gone(legs: [legs.first])).namedTrainId, isNull);
   }, skip: skip);
 
   test('역 상세: 선로가 없던 날과 운행일이 아닌 요일의 열차는 나오지 않는다', () {

@@ -116,7 +116,7 @@ Widget _app(
       nameBookProvider.overrideWithValue(const NameBook(lines: {'l': '노선 엘', 'k': '노선 케이', 'm': '순환선'}, routes: {}, operators: {})),
       rideProvider(ride.rideId.value).overrideWith((ref) async => ride),
       // 지나는 역 이름은 판에서 읽는다. 판이 없는 시험이라 비운다
-      draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+      draftStopsProvider.overrideWith((ref, key) async => const <String, DraftStop>{}),
       if (members != null) journeyMembersProvider(members.first.journeyId!.value).overrideWith((ref) async => members),
       if (labels != null) draftLegLabelsProvider.overrideWith((ref, key) async => labels),
       if (ends != null) draftEndNamesProvider.overrideWith((ref, key) => ends(key)),

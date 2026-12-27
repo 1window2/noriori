@@ -311,7 +311,7 @@ class JourneyCommands {
         );
         if (trains != null && base < trains.length) changed = _onTrain(changed, trains[base]);
         final asked = changed.namedTrainId;
-        changed = NamedTrains.of(network).settle(ride, changed);
+        changed = NamedTrains.of(network).settle(ride, changed, moved: false);
         if (asked != null && changed.namedTrainId == null && !announced.contains(asked.value)) released.add(asked.value);
         if (dateTouched && interpreter.unridable(changed)) return const JourneyEditUnridable();
         if (_sameRide(ride, changed)) continue;
@@ -360,6 +360,22 @@ class JourneyCommands {
         ]),
     ];
     final plan = planJourneyEdit(oldSides, newSides);
+    // 구간 안에서 고른 환승한 역은 화면에 스위치가 없다. 그 기록의 선로가 새 조각과 한쪽이 다른 쪽에 다 들면 그대로 옮긴다
+    List<NodeId> keptTransfers(int j) {
+      final part = parts[j];
+      final edges = newSides[j].edges.keys.toSet();
+      final inside = {
+        for (final edge in edges)
+          if (network.edges[edge] case final at?) ...[groupOf(at.from), groupOf(at.to)],
+      }..removeAll([for (final leg in part.legs) ...[groupOf(leg.from), groupOf(leg.to)]]);
+      return [
+        for (final (m, ride) in members.indexed)
+          if (oldSides[m].edges.keys.toSet() case final own when edges.containsAll(own) || own.containsAll(edges))
+            for (final node in ride.transferNodes)
+              if (inside.contains(groupOf(node.value)) && ride.legs.every((leg) => leg.toNode != node)) node,
+      ];
+    }
+
     bool keeps(Ride ride) =>
         ride.note != null ||
         ride.times != null ||
@@ -410,7 +426,7 @@ class JourneyCommands {
       final fromAlighted = j == 0 && legs.first.fromNode == firstOld.legs.first.fromNode ? firstOld.fromAlighted : part.fromAlighted;
       final toAlighted =
           j == parts.length - 1 && legs.last.toNode == lastOld.legs.last.toNode ? lastOld.toAlighted : part.toAlighted;
-      final transfers = [for (final node in part.transferNodes) NodeId(node)];
+      final transfers = [...keptTransfers(j), for (final node in part.transferNodes) NodeId(node)];
       Ride ride;
       if (old != null) {
         ride = Ride(
@@ -500,7 +516,8 @@ bool _trainsKeepShape(List<Ride> members, List<String?>? trains, List<bool> alig
     if (train != null) {
       final off = {for (final node in ride.transferNodes) node.value};
       for (var j = 0; j + 1 < ride.legs.length; j++) {
-        if (k + j < alight.length && alight[k + j] && !off.contains(ride.legs[j].toNode.value)) return false;
+        // 이 열차로 저장할 때 이미 내린 역만 그대로 둔다. 새로 단 열차의 안쪽에서 내렸으면 두 기록이다
+        if (k + j < alight.length && alight[k + j] && (changed || !off.contains(ride.legs[j].toNode.value))) return false;
       }
     }
     if (changed && train == null && {for (final leg in ride.legs) leg.lineId}.length > 1) return false;

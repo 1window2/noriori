@@ -529,8 +529,8 @@ class JourneyLegBand extends StatelessWidget {
   /// 타고 나서 서는 역의 수(「n개 역」).
   final int stopCount;
 
-  /// 탄 역과 내린 역 사이에 서는 역의 이름. 비어 있으면 펼칠 것이 없다.
-  final List<String> stops;
+  /// 탄 역과 내린 역 사이에 서는 역과 애칭 열차가 지나는 역의 이름. 비어 있으면 펼칠 것이 없다.
+  final List<({String name, bool skipped})> stops;
 
   /// [stops]를 펼쳤다.
   final bool open;
@@ -572,6 +572,7 @@ class JourneyLegBand extends StatelessWidget {
     final iconSize = scaler.scale(13);
     final folds = stops.isNotEmpty && onToggle != null;
     final amount = kmStopsText(context, km, stopCount);
+    final skipped = stops.where((stop) => stop.skipped).length;
     final head = ConstrainedBox(
       constraints: BoxConstraints(minHeight: folds ? 44 : 30, minWidth: double.infinity),
       child: Padding(
@@ -615,7 +616,7 @@ class JourneyLegBand extends StatelessWidget {
     final listed = open
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final stop in stops) JourneyStopRow(name: stop)],
+            children: [for (final stop in stops) JourneyStopRow(name: stop.name, skipped: stop.skipped)],
           )
         : const SizedBox(width: double.infinity);
     return CustomPaint(
@@ -626,7 +627,7 @@ class JourneyLegBand extends StatelessWidget {
         children: [
           if (folds)
             TapSemantics(
-              label: ['$name$note', amount, ?recorded].join(', '),
+              label: ['$name$note', amount, if (skipped > 0) t.servicePasses(n: skipped), ?recorded].join(', '),
               expanded: open,
               onTap: onToggle,
               child: InkWell(key: ValueKey('leg-stops-${mark.run}-$name'), onTap: onToggle, child: head),
@@ -679,25 +680,31 @@ class JourneyLegBand extends StatelessWidget {
   }
 }
 
-/// 펼친 구간의 서는 역 한 줄. 누를 수 없다. 고리는 줄기([_RailPainter]) 위에 그린다.
+/// 펼친 구간의 역 한 줄. 누를 수 없다. 표시는 줄기([_RailPainter]) 위에 그린다: 서는 역은 고리이고, 애칭 열차가 지나는 역([skipped])은 고리 없이
+/// 작은 점과 흐린 이름이다. 폐역의 색([AppTokens.textClosed])은 쓰지 않는다.
 class JourneyStopRow extends StatelessWidget {
-  const JourneyStopRow({super.key, required this.name});
+  const JourneyStopRow({super.key, required this.name, this.skipped = false});
 
   final String name;
+  final bool skipped;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return CustomPaint(
-      painter: _StopDotPainter(ring: tokens.lineRidden, hole: tokens.surface),
+      painter: _StopDotPainter(ring: skipped ? null : tokens.lineRidden, hole: tokens.surface),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 28),
+        constraints: BoxConstraints(minHeight: skipped ? 24 : 28),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(stemWidth, 5, 16, 5),
+          padding: EdgeInsets.fromLTRB(stemWidth, skipped ? 3 : 5, 16, skipped ? 3 : 5),
           child: Align(
             alignment: Alignment.centerLeft,
             heightFactor: 1,
-            child: LongWordText(name, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: tokens.textMuted, fontWeight: FontWeight.w400)),
+            child: LongWordText(
+              name,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: skipped ? tokens.textMuted : tokens.text, fontWeight: FontWeight.w400),
+              semanticsLabel: skipped ? context.t.record.passedAt(name: name) : null,
+            ),
           ),
         ),
       ),
@@ -705,18 +712,18 @@ class JourneyStopRow extends StatelessWidget {
   }
 }
 
+/// 서는 역의 고리([ring])나 지나는 역의 점([ring]이 null).
 class _StopDotPainter extends CustomPainter {
   const _StopDotPainter({required this.ring, required this.hole});
 
-  final Color ring;
+  final Color? ring;
   final Color hole;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(stemWidth / 2, size.height / 2);
-    canvas
-      ..drawCircle(center, 5, Paint()..color = ring)
-      ..drawCircle(center, 3, Paint()..color = hole);
+    if (ring case final ring?) canvas.drawCircle(center, 5, Paint()..color = ring);
+    canvas.drawCircle(center, ring == null ? 2 : 3, Paint()..color = hole);
   }
 
   @override

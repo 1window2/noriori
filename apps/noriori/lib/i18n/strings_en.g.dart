@@ -974,6 +974,7 @@ class _Translations$train$en implements Translations$train$ko {
 	@override String samePath({required Object km}) => 'Same route · ${km} km';
 	@override String otherPath({required Object km, required Object diff}) => 'Other route · ${km} km (${diff})';
 	@override String get release => 'Remove train';
+	@override String get addFailed => 'Couldn\'t add the train\'s route';
 	@override String released({required Object name}) => 'Off the ${name} route · train label removed';
 }
 
@@ -2586,6 +2587,7 @@ extension on TranslationsEn {
 			'train.samePath' => ({required Object km}) => 'Same route · ${km} km',
 			'train.otherPath' => ({required Object km, required Object diff}) => 'Other route · ${km} km (${diff})',
 			'train.release' => 'Remove train',
+			'train.addFailed' => 'Couldn\'t add the train\'s route',
 			'train.released' => ({required Object name}) => 'Off the ${name} route · train label removed',
 			'confirmDelete.ride' => 'Delete ride?',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
@@ -2927,9 +2929,9 @@ extension on TranslationsEn {
 			'planned.tooFar' => 'Up to 1 year ahead',
 			'planned.save' => 'Save plan',
 			'planned.added' => 'Plan added',
-			'planned.ticket' => 'Upcoming ticket',
 			_ => null,
 		} ?? switch (path) {
+			'planned.ticket' => 'Upcoming ticket',
 			'planned.newKm' => ({required Object km}) => 'New when ridden: ${km} km',
 			'planned.noNew' => 'No new sections',
 			'planned.becomes' => 'Planned rides stay out of stats',

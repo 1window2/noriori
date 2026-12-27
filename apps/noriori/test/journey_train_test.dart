@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_input_rows.dart';
@@ -151,6 +153,184 @@ void main() {
     });
   });
 
+  /// 탑승일을 [date]로 고친다.
+  Future<void> dateTo(StationApp app, String date) async {
+    await app.tester.tap(find.text(t.session.dateTitle));
+    await app.settle(10);
+    await app.tester.enterText(find.descendant(of: find.byType(SessionDateDialog), matching: find.byType(TextField)), date);
+    await app.tester.tap(find.widgetWithText(FilledButton, t.session.apply));
+    await app.settle(40);
+  }
+
+  /// 경계 역의 이름 → 「내려서 환승」.
+  Map<String, bool> transfers(WidgetTester tester) => {
+        for (final row in tester.widgetList<JourneyStationRow>(find.byType(JourneyStationRow, skipOffstage: false)))
+          if (row.role == StationRole.boundary) row.name.name: row.value,
+      };
+
+  Future<void> toggle(StationApp app, String station) async {
+    final at = transfers(app.tester).keys.toList().indexOf(station);
+    expect(at, isNonNegative, reason: station);
+    await tap(app, find.descendant(of: keyed('journey-boundary-$at'), matching: find.byType(Switch)));
+  }
+
+  Future<void> chooseTile(StationApp app, int index) async {
+    await tap(app, keyed('journey-route-row'));
+    await until(app, () => keyed('choice-tile-$index').evaluate().isNotEmpty);
+    await tap(app, keyed('choice-tile-$index'));
+  }
+
+  List<LegMarkSource> sources(WidgetTester tester) =>
+      [for (final band in tester.widgetList<JourneyLegBand>(find.byType(JourneyLegBand, skipOffstage: false))) band.mark.source];
+
+  testWidgets('다른 경로의 열차를 고른 뒤 날짜를 고쳐도 열차와 그 경로, 열차 안에서 켠 환승이 남는다', skip: noPack != null, (tester) async {
+    RealPack.now += 60000;
+    await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      await tap(app, trainRow());
+      await tap(app, optionOf('하루카'));
+      await until(app, () => rowValue(tester) == '하루카');
+      await toggle(app, '텐노지');
+      await dateTo(app, '2026-05-05');
+      await until(app, () => trainRow().evaluate().isNotEmpty && rowValue(tester) == '하루카');
+      expect(bands(tester), List.filled(6, '하루카'));
+      expect([for (final MapEntry(:key, :value) in transfers(tester).entries) if (value) key], ['텐노지']);
+      expect(keyed('journey-train-lost'), findsNothing);
+      await save(app);
+      final rides = await last(app);
+      expect([for (final ride in rides) (ride.namedTrainId?.value, ride.dateInput)], List.filled(2, ('nt_haruka', '2026-05-05')));
+    });
+  });
+
+  testWidgets('고친 날에 다니지 않은 열차는 떼고 알리며 환승과 계통을 돌려준다. 다니는 날로 다시 고치면 도로 붙는다', skip: noPack != null, (tester) async {
+    RealPack.now += 60000;
+    // 마호로바는 2025-03-15부터다
+    await openAt(tester, rig, '/journey?from=n_shin_osaka&to=n_nara', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      await tap(app, trainRow());
+      await tap(app, optionOf('마호로바'));
+      await until(app, () => rowValue(tester) == '마호로바');
+      final ridden = bands(tester).length;
+      await dateTo(app, '2025-01-15');
+      await until(app, () => keyed('journey-train-lost').evaluate().isNotEmpty);
+      expect(find.descendant(of: keyed('journey-train-lost'), matching: shown('마호로바 경로와 다름 · 열차 표시 해제')), findsOneWidget);
+      expect(bands(tester), isNot(contains('마호로바')));
+      expect(tester.widget<FilledButton>(keyed('journey-save')).onPressed, isNotNull);
+      await dateTo(app, '2026-05-05');
+      await until(app, () => bands(tester).contains('마호로바'));
+      expect(bands(tester), List.filled(ridden, '마호로바'));
+      expect(keyed('journey-train-lost'), findsNothing);
+      await dateTo(app, '2025-01-15');
+      await until(app, () => keyed('journey-train-lost').evaluate().isNotEmpty);
+      await save(app);
+      expect([for (final ride in await last(app)) ride.namedTrainId], everyElement(isNull));
+    });
+  });
+
+  testWidgets('같은 경로가 남는 날짜로 고쳐 열차가 떨어지면 켜 둔 환승과 고른 계통이 돌아온다', skip: noPack != null, (tester) async {
+    // GRAN 텐쿠는 2026-04-24부터다. 텐가차야~고쿠라쿠바시의 1번 경로는 그 앞날에도 같다
+    await openAt(tester, rig, '/journey?from=n_tengachaya_nankai&to=n_gokurakubashi', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      final leg = find.byWidgetPredicate((w) => switch (w.key) { ValueKey<String>(:final value) => value.startsWith('leg-service-'), _ => false });
+      final station = transfers(tester).keys.single;
+      await tap(app, leg.first);
+      await tap(app, optionOf('난카이 고야선'));
+      await toggle(app, station);
+      final set = (transfers(tester), sources(tester), bands(tester));
+      expect(set.$1, {station: true});
+      expect(set.$2, contains(LegMarkSource.picked));
+      await tap(app, trainRow());
+      await tap(app, optionOf('GRAN 텐쿠'));
+      expect(transfers(tester), {station: false});
+      await dateTo(app, '2026-04-01');
+      await until(app, () => keyed('journey-train-lost').evaluate().isNotEmpty);
+      expect((transfers(tester), sources(tester), bands(tester)).toString(), set.toString());
+    });
+  });
+
+  testWidgets('열차가 끈 환승은 그 후보에만 듣는다. 같은 경계를 지나는 다른 후보의 값은 그대로다', skip: noPack != null, (tester) async {
+    await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      final first = transfers(tester);
+      expect(first['신오사카'], isFalse);
+      await toggle(app, '신오사카');
+      expect(transfers(tester)['신오사카'], isTrue);
+      await tap(app, trainRow());
+      await tap(app, optionOf('하루카'));
+      await until(app, () => rowValue(tester) == '하루카');
+      expect(transfers(tester).values, everyElement(isFalse));
+      await chooseTile(app, 0);
+      expect(bands(tester), isNot(contains('하루카')));
+      expect(transfers(tester), {...first, '신오사카': true});
+    });
+  });
+
+  testWidgets('구간의 고르기에서 「정하지 않음」을 고르면 열차를 달기 전에 고른 계통이 되살아나지 않는다', skip: noPack != null, (tester) async {
+    await openAt(tester, rig, '/journey?from=n_osaka&to=n_himeji', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      final leg = find.byWidgetPredicate((w) => switch (w.key) { ValueKey<String>(:final value) => value.startsWith('leg-service-'), _ => false });
+      final resting = sources(tester);
+      await tap(app, leg.first);
+      await tap(app, optionOf('JR 고베선'));
+      expect(sources(tester), contains(LegMarkSource.picked));
+      final picked = sources(tester);
+      await tap(app, trainRow());
+      await tap(app, optionOf('하마카제'));
+      // 「열차」 줄의 「정하지 않음」은 고르기 전으로 돌린다
+      await tap(app, trainRow());
+      await tap(app, option('none'));
+      expect(sources(tester), picked);
+      await tap(app, trainRow());
+      await tap(app, optionOf('하마카제'));
+      await tap(app, leg.first);
+      await tap(app, option('none'));
+      expect(bands(tester), isNot(contains('하마카제')));
+      expect(sources(tester), resting);
+    });
+  });
+
+  testWidgets('다른 경로의 열차를 더하지 못하면 알리고 고른 것을 그대로 둔다', skip: noPack != null, (tester) async {
+    // 후보를 다 찾은 뒤에는 새 경로의 표시를 읽지 못한다
+    var broken = false;
+    final ends = endWalksProvider.overrideWith((ref, journey) async => broken ? throw StateError('읽지 못함') : noEndWalks);
+    await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, overrides: [ends], (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      final before = bands(tester);
+      broken = true;
+      await tap(app, trainRow());
+      await tap(app, optionOf('하루카'));
+      expect(shown('열차 경로 추가 실패'), findsOneWidget);
+      expect(bands(tester), before);
+      expect(rowValue(tester), isNull);
+    });
+  });
+
+  testWidgets('열차로 탄 구간을 펼치면 서는 역은 고리와 보통 글자, 지나는 역은 점과 흐린 글자다. 역 수는 서는 역만이다', skip: noPack != null, (tester) async {
+    await openAt(tester, rig, '/journey?from=n_osaka&to=n_himeji', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      await tap(app, trainRow());
+      await tap(app, optionOf('하마카제'));
+      JourneyLegBand band(int i) => tester.widgetList<JourneyLegBand>(find.byType(JourneyLegBand, skipOffstage: false)).elementAt(i);
+      expect([for (final stop in band(0).stops) if (!stop.skipped) stop.name], ['산노미야']);
+      expect(band(0).stopCount, 2, reason: '산노미야와 고베');
+      await tap(app, find.byWidgetPredicate((w) => switch (w.key) { ValueKey<String>(:final value) => value.startsWith('leg-stops-'), _ => false }).first);
+      final tokens = tester.element(find.byType(JourneyStopRow).first).tokens;
+      Color? colorOf(String name) => tester
+          .widget<Text>(find.descendant(of: find.byWidgetPredicate((w) => w is JourneyStopRow && w.name == name), matching: find.byType(Text)))
+          .style
+          ?.color;
+      expect(colorOf('산노미야'), tokens.text);
+      expect(colorOf('아시야'), tokens.textMuted);
+      final passed = find.byWidgetPredicate((w) => w is JourneyStopRow && w.name == '아시야');
+      expect(tester.getSize(passed).height, inInclusiveRange(24, 27));
+      final handle = tester.ensureSemantics();
+      await app.settle(2);
+      expect(find.bySemanticsLabel(RegExp('^아시야 통과\$', multiLine: true)), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('이 구간 14역 통과')), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
   group('전체 수정', () {
     /// 노조미로 도쿄에서 신오사카까지, 이어서 [second]로 [to]까지 탄 묶음.
     Future<String> saved(StationApp app, {required String second, required String to, required String date}) async => (await app.tester.runAsync(() async {
@@ -184,14 +364,6 @@ void main() {
           for (final ride in await savedRides(app, rig))
             if (ride.journeyId?.value == key) ride,
         ];
-
-    Future<void> dateTo(StationApp app, String date) async {
-      await app.tester.tap(find.text(t.session.dateTitle));
-      await app.settle(10);
-      await app.tester.enterText(find.descendant(of: find.byType(SessionDateDialog), matching: find.byType(TextField)), date);
-      await app.tester.tap(find.widgetWithText(FilledButton, t.session.apply));
-      await app.settle(40);
-    }
 
     testWidgets('날짜만 고치면 두 열차가 그대로 남는다', skip: noPack != null, (tester) async {
       await edit(tester, (app, key) async {
@@ -354,6 +526,80 @@ void main() {
       expect(await save('nt_nozomi'), isA<JourneyEditUnchanged>());
       expect(await save(null), isA<JourneyEditSaved>());
       expect(await trainsOf(key), [null, 'nt_haruka']);
+    });
+
+    test('뒤 구간에만 열차를 달아 다시 나눠도 손대지 않은 앞 기록의 환승한 역이 남는다', skip: noPack, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final (key, legs) = await saved(container, first: null, second: null);
+      final before = (await rig.session.records.ridesInJourney(RideId(key))).toList()..sort(compareJourneyMembers);
+      expect(before.length, greaterThan(2));
+      // 도쿄~신오사카 안쪽의 나고야에서 환승했다. 구간의 끝이 아니라 화면에는 스위치가 없다
+      final ride = before.first;
+      await rig.session.records.apply(Change(before: [
+        ride,
+      ], after: [
+        ride.edited(
+          dateInput: ride.dateInput,
+          times: ride.times,
+          trainName: ride.trainName,
+          carNo: ride.carNo,
+          note: ride.note,
+          fromAlighted: ride.fromAlighted,
+          toAlighted: ride.toAlighted,
+          transferNodes: const [NodeId('n_nagoya')],
+        ),
+      ]));
+      final seed = (await container.read(journeyEditSeedProvider(key).future))!;
+      expect(seed.members.first.transferNodes.single.value, 'n_nagoya');
+      final outcome = await container.read(journeyCommandsProvider).saveEdit(seed, storedJourney(rig.network, legs, date: date),
+          stored: true,
+          date: date,
+          dateTouched: false,
+          alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0],
+          trains: [null, for (var i = 1; i < legs.length; i++) 'nt_haruka'],
+          confirmed: true);
+      expect(outcome, isA<JourneyEditSaved>());
+      expect(await trainsOf(key), [null, 'nt_haruka']);
+      final after = (await rig.session.records.ridesInJourney(RideId(key))).toList()..sort(compareJourneyMembers);
+      expect([for (final node in after.first.transferNodes) node.value], ['n_nagoya']);
+      expect(after.last.transferNodes, isEmpty);
+    });
+
+    test('이미 환승한 역이 있는 기록에 열차를 달고 그 역에서 내린 채면 두 기록으로 나눈다', skip: noPack, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      await container.read(deviceIdProvider.future);
+      RealPack.now += 60000;
+      final found = NamedTrains.of(rig.network).resolve('nt_hamakaze', 'n_osaka', 'n_himeji', date: DateSpan.parse(date)).initial!.legs;
+      RideLeg part(RideLeg leg, String from, String to) => RideLeg(
+          seq: 0, lineId: leg.lineId, routeId: leg.routeId, fromNode: NodeId(from), toNode: NodeId(to), direction: leg.direction, lineLabel: '', fromLabel: '', toLabel: '');
+      final legs = [found.first, part(found.last, found.last.fromNode.value, 'n_akashi'), part(found.last, 'n_akashi', 'n_himeji')];
+      final journey = storedJourney(rig.network, legs, date: date);
+      final change = await container.read(journeyCommandsProvider).save(journey, title: '묶음', date: date, alight: [true, true]);
+      final made = change!.after.whereType<Ride>().toList();
+      expect([for (final ride in made) [for (final node in ride.transferNodes) node.value]], [<String>[], ['n_akashi']]);
+      final key = made.first.journeyId!.value;
+      final seed = (await container.read(journeyEditSeedProvider(key).future))!;
+      final outcome = await container.read(journeyCommandsProvider).saveEdit(seed, journey,
+          stored: true, date: date, dateTouched: false, alight: [true, true], trains: [null, 'nt_hamakaze', 'nt_hamakaze'], confirmed: true);
+      expect(outcome, isA<JourneyEditSaved>());
+      expect(await trainsOf(key), [null, 'nt_hamakaze', 'nt_hamakaze']);
+    });
+
+    test('이 판에 없는 열차는 날짜만 고치면 기록에 남는다', skip: noPack, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final (key, legs) = await saved(container, first: 'nt_gone', second: 'nt_haruka');
+      final seed = (await container.read(journeyEditSeedProvider(key).future))!;
+      final outcome = await container.read(journeyCommandsProvider).saveEdit(seed, storedJourney(rig.network, legs, date: '2026-05-05'),
+          stored: true,
+          date: '2026-05-05',
+          dateTouched: true,
+          alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0],
+          trains: ['nt_gone', for (var i = 1; i < legs.length; i++) 'nt_haruka']);
+      expect(outcome, isA<JourneyEditSaved>());
+      expect(await trainsOf(key), ['nt_gone', 'nt_haruka']);
     });
   });
 }

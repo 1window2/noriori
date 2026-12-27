@@ -136,7 +136,7 @@ Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, do
       nowProvider.overrideWithValue(() => rig.clock),
       nameBookProvider.overrideWithValue(const NameBook(lines: {'l': '노선 엘', 'k': '노선 케이'}, routes: {}, operators: {})),
       rideProvider.overrideWith((ref, id) => rig.store.ride(RideId(id))),
-      draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+      draftStopsProvider.overrideWith((ref, key) async => const <String, DraftStop>{}),
       rideNodeNamesProvider.overrideWith((ref, ride) async => _names),
       recordCommandsProvider.overrideWithValue(RecordCommands(rig.store, clock ?? () => rig.clock)),
     ],

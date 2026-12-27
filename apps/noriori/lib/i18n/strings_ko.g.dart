@@ -2086,6 +2086,9 @@ class Translations$train$ko {
 	/// ko: '열차 지정 해제'
 	String get release => '열차 지정 해제';
 
+	/// ko: '열차 경로 추가 실패'
+	String get addFailed => '열차 경로 추가 실패';
+
 	/// ko: '$name 경로와 다름 · 열차 표시 해제'
 	String released({required Object name}) => '${name} 경로와 다름 · 열차 표시 해제';
 }
@@ -4544,6 +4547,7 @@ extension on Translations {
 			'train.samePath' => ({required Object km}) => '지금 경로와 같음 · ${km} km',
 			'train.otherPath' => ({required Object km, required Object diff}) => '다른 경로 · ${km} km (${diff})',
 			'train.release' => '열차 지정 해제',
+			'train.addFailed' => '열차 경로 추가 실패',
 			'train.released' => ({required Object name}) => '${name} 경로와 다름 · 열차 표시 해제',
 			'confirmDelete.ride' => '기록 삭제',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
@@ -4885,9 +4889,9 @@ extension on Translations {
 			'planned.tooFar' => '1년 뒤까지 입력',
 			'planned.save' => '예정 저장',
 			'planned.added' => '예정 추가',
-			'planned.ticket' => '곧 탈 승차권',
 			_ => null,
 		} ?? switch (path) {
+			'planned.ticket' => '곧 탈 승차권',
 			'planned.newKm' => ({required Object km}) => '타면 새 구간 ${km} km',
 			'planned.noNew' => '새 구간 없음',
 			'planned.becomes' => '예정으로 바뀌면 통계에서 빠짐',

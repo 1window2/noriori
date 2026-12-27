@@ -619,23 +619,25 @@ final class NamedTrains {
   }
 
   /// [before]를 고친 [after]. 고친 뒤에도 그 열차로 탄 것이면 그대로, 아니면 열차를 뗀 것이다([keeps]). 구간·날짜·두 끝의 승하차가 그대로면 보지
-  /// 않는다: 메모만 고쳤다고 사용자가 고른 열차를 떼지 않는다.
-  Ride settle(Ride before, Ride after) {
+  /// 않는다: 메모만 고쳤다고 사용자가 고른 열차를 떼지 않는다. 이 판에 없는 열차는 견줄 경로가 없어, 구간을 고쳤을 때만 뗀다(DESIGN §2.13).
+  /// [moved]는 사용자가 구간을 고쳤는가다. 주지 않으면 두 기록을 견준다(날짜를 고쳐 그날 계통으로 바뀐 구간은 고친 것이 아니다).
+  Ride settle(Ride before, Ride after, {bool? moved}) {
     final train = after.namedTrainId;
     if (train == null) return after;
     bool same(RideLeg a, RideLeg b) =>
         a.routeId == b.routeId && a.fromNode == b.fromNode && a.toNode == b.toNode && a.direction == b.direction;
+    final still = before.legs.length == after.legs.length && after.legs.indexed.every((e) => same(before.legs[e.$1], e.$2));
     final kept = before.namedTrainId == train &&
         before.dateInput == after.dateInput &&
         before.fromAlighted == after.fromAlighted &&
         before.toAlighted == after.toAlighted &&
-        before.legs.length == after.legs.length &&
-        [for (final (i, leg) in after.legs.indexed) same(before.legs[i], leg)].every((ok) => ok);
+        still;
     if (kept) return after;
     final date = after.dateInput;
     final why = keeps(train.value, after.legs,
         date: date == null ? null : DateSpan.parse(date), fromAlighted: after.fromAlighted, toAlighted: after.toAlighted);
     if (why == null) return after;
+    if (why == TrainRelease.unknownTrain && before.namedTrainId == train && !(moved ?? !still)) return after;
     return after.withoutTrain();
   }
 

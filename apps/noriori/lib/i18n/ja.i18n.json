@@ -826,6 +826,7 @@
     "samePath": "今の経路と同じ · $km km",
     "otherPath": "別の経路 · $km km ($diff)",
     "release": "列車の指定を解除",
+    "addFailed": "列車の経路の追加に失敗",
     "released": "$nameの経路と不一致 · 列車表示を解除"
   },
   "confirmDelete": {

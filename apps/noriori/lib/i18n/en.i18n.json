@@ -854,6 +854,7 @@
     "samePath": "Same route · $km km",
     "otherPath": "Other route · $km km ($diff)",
     "release": "Remove train",
+    "addFailed": "Couldn't add the train's route",
     "released": "Off the $name route · train label removed"
   },
   "confirmDelete": {

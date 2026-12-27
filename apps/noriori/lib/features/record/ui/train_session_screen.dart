@@ -197,7 +197,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
     bool lively(int row) {
       if (!state.open.contains(row)) return false;
       if (state.from == null || row == state.from) return true;
-      if (state.to == null) return state.reachable.contains(row);
+      if (state.to == null) return state.reaches(row);
       return state.choice == null || row <= lo || row >= hi || state.stops.contains(row);
     }
 
@@ -273,7 +273,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
             controller: _list,
             itemCount: rows.isEmpty ? 0 : rows.length + (widget.edit == null ? 1 : 0),
             itemBuilder: (context, index) {
-              if (index == rows.length) return _Elsewhere(from: from == null ? null : rows[from].node, to: to == null ? null : rows[to].node);
+              if (index == rows.length) return _Elsewhere(from: from == null ? null : rows[from].node, to: to == null ? null : rows[to].node, date: raw);
               _lastBuilt = index;
               final row = rows[index];
               final name = state.nameOf(index);
@@ -289,7 +289,8 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                 },
                 aside: StationAside.of(name: name, japanese: state.japanese[row.node], reading: state.readings[row.node]),
                 trailing: trailing,
-                open: lively(index),
+                open: state.open.contains(index),
+                selectable: lively(index),
                 isFrom: index == from,
                 isTo: index == to,
                 mark: marks.of(network, row.node),
@@ -331,15 +332,27 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                           ),
                       ],
                     ),
-                  if (state.choice != null) ...[
-                    _RouteSummary(state: state, expanded: _expanded, onToggle: () => setState(() => _expanded = !_expanded)),
-                    if (state.missed.isNotEmpty)
-                      NamesText(
-                        key: const ValueKey('train-missed'),
-                        t.missed(lines: [for (final gap in state.missed) t.missedLine(line: nameIn(state.lines, gap.lineId), km: kmLabel(gap.meters))].join(' · ')),
-                        style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title),
+                  // 노선마다의 거리를 펼치면 이 안에서 굴린다. 낮은 화면에서도 역 목록의 자리가 남는다
+                  if (state.choice != null)
+                    ConstrainedBox(
+                      key: const ValueKey('train-route-room'),
+                      constraints: BoxConstraints(maxHeight: _expanded ? MediaQuery.sizeOf(context).height * .24 : double.infinity),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 4,
+                          children: [
+                            _RouteSummary(state: state, expanded: _expanded, onToggle: () => setState(() => _expanded = !_expanded)),
+                            if (state.missed.isNotEmpty)
+                              NamesText(
+                                key: const ValueKey('train-missed'),
+                                t.missed(lines: [for (final gap in state.missed) t.missedLine(line: nameIn(state.lines, gap.lineId), km: kmLabel(gap.meters))].join(' · ')),
+                                style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title),
+                              ),
+                          ],
+                        ),
                       ),
-                  ],
+                    ),
                   SummaryActions(
                     actionSpacing: 4,
                     minSummary: summaryRoom(context, picked: to != null),
@@ -416,6 +429,7 @@ class _RouteSummary extends ConsumerWidget {
     final muted = text.bodySmall?.copyWith(color: tokens.textMuted);
     return TapSemantics(
       container: true,
+      expanded: expanded,
       label: [
         label,
         if (expanded) for (final part in parts) '${part.name} ${kmLabel(part.meters)} km',
@@ -458,12 +472,15 @@ class _RouteSummary extends ConsumerWidget {
   }
 }
 
-/// 목록 맨 아래의 출구: 이 열차가 서지 않는 역에서 타거나 내렸으면 여러 노선 한 번에 기록으로 간다. 고른 역은 가져간다.
+/// 목록 맨 아래의 출구: 이 열차가 서지 않는 역에서 타거나 내렸으면 여러 노선 한 번에 기록으로 간다. 고른 역과 탑승일은 가져간다.
 class _Elsewhere extends StatelessWidget {
-  const _Elsewhere({required this.from, required this.to});
+  const _Elsewhere({required this.from, required this.to, required this.date});
 
   final String? from;
   final String? to;
+
+  /// 고른 탑승일. 날짜 모름이면 null이고, 받는 화면에도 날짜 모름으로 연다.
+  final String? date;
 
   @override
   Widget build(BuildContext context) => ListTile(
@@ -472,7 +489,7 @@ class _Elsewhere extends StatelessWidget {
         title: NamesText(context.t.train.elsewhere, style: Theme.of(context).textTheme.bodyMedium),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => unawaited(context.push(
-          Uri(path: '/journey', queryParameters: from == null && to == null ? null : {'from': ?from, 'to': ?to}).toString(),
+          Uri(path: '/journey', queryParameters: {'from': ?from, 'to': ?to, 'date': date ?? ''}).toString(),
         )),
       );
 }

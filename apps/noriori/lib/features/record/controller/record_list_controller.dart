@@ -65,20 +65,28 @@ List<RideLeg> draftLegsOf(String key) => [
           },
     ];
 
-/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 환승`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
-final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
+/// 구간 위의 역 하나: 그날 이름과, 그날 있던 역인가([presentOn]).
+typedef DraftStop = ({String name, bool present});
+
+/// 고치는 중인 구간 위의 표시 역. `여기서 환승`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
+/// 그날 없던 역도 표시만 달아 준다: 이미 고른 역이면 화면이 보여 풀 수 있게 한다. 날짜를 모르면 [stopDay]의 역이다.
+final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, DraftStop>, DraftStopsKey>((ref, key) async {
   final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);
   final draft = Ride.draft(legs: draftLegsOf(legsKey), dateInput: dateInput);
-  final nodes = [
-    for (final expansion in RideInterpreter(network).expansions(draft))
-      for (final node in expansion.nodes)
-        if (network.isShown(node)) node,
-  ];
+  final day = stopDay(network, storedJourney(network, draft.legs, date: dateInput, seams: false), today: ref.watch(todayProvider));
+  final nodes = <({String node, bool present})>[];
+  for (final (i, expansion) in RideInterpreter(network).expansions(draft).indexed) {
+    final routes = {network.resolveId(draft.legs[i].routeId.value).id, for (final leg in expansion.legs) leg.routeId};
+    for (final node in expansion.nodes) {
+      if (network.isShown(node)) nodes.add((node: node, present: routes.any((route) => presentOn(network, route, node, day))));
+    }
+  }
   if (nodes.length < 3) return const {};
   final inside = nodes.sublist(1, nodes.length - 1);
-  final day = network.rideDayOf(dateInput);
-  return ref.watch(packReaderProvider).nodeNames(inside, date: day);
+  final names = await ref.watch(packReaderProvider).nodeNames([for (final row in inside) row.node], date: network.rideDayOf(dateInput));
+  final present = {for (final row in inside) if (row.present) row.node};
+  return {for (final MapEntry(:key, :value) in names.entries) key: (name: value, present: present.contains(key))};
 });
 
 /// 고치는 중인 기록의 한 끝: 그 끝 구간의 노선·계통과 역.

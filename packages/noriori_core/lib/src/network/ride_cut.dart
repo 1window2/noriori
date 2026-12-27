@@ -230,8 +230,8 @@ SplitCandidates splittableStops(Ride ride, Network network) {
     final boundary = arrive.line != depart.line;
     // 날짜를 아는 기록은 그날 있던 역만 후보다. 오래전에 없어진 역(小田急 옛 南新宿)이 2026년 기록의 나눌 자리로
     // 나왔다(v1.0.4 시뮬레이터 시험 2026-12-21). 그날 없는 노선 경계는 숨은 노드처럼 센다. 날짜 모름은 그대로 다 보인다
-    final absent = !_presentOn(network, arrive.route, node, expansions[arrive.leg].date) &&
-        !_presentOn(network, depart.route, depart.from, expansions[depart.leg].date);
+    final absent = !presentOn(network, arrive.route, node, expansions[arrive.leg].date) &&
+        !presentOn(network, depart.route, depart.from, expansions[depart.leg].date);
     if (absent || (!network.isShown(node) && (onward == null || !network.isShown(onward)))) {
       if (boundary) hidden++;
       continue;
@@ -490,7 +490,7 @@ CutOutcome _partition(
 
 /// [route]의 [node]가 [day]에 있던 표시 역인가. 정차하지 않는 역도 그날 행이 있으면 있다(지나기만 하는 끊는 자리다).
 /// 날짜를 모르면 늘 있다. 정차 휴지(`inStopGap`)나 기간 밖의 역은 그날 없다.
-bool _presentOn(Network network, String route, String node, DateSpan? day) {
+bool presentOn(Network network, String route, String node, DateSpan? day) {
   if (!network.isShown(node)) return false;
   if (day == null) return true;
   return network.stops(route).any((stop) => stop.node == node && stateOfPeriod(day, stop.period).possible && !inStopGap(day, stop));

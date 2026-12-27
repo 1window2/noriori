@@ -1142,7 +1142,7 @@ void main() {
                     legal: '메구로선',
                     km: '6.5 km',
                     stopCount: count,
-                    stops: names,
+                    stops: [for (final name in names) (name: name, skipped: false)],
                     onToggle: () {},
                     options: 2,
                     onPick: onPick,

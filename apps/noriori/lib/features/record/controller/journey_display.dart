@@ -503,6 +503,9 @@ double figureNameLanes(StopTitle title) =>
 /// 그림 칸의 레인 폭(글자 배율 1). 390 dp 폭 폰에서 후보 5개 그림(레인 5개)이 옆으로 넘기지 않고 들어가는 폭이다.
 const figureLaneWidth = 70.0;
 
+/// 전체 수정의 저장된 경로와 그 표시.
+typedef StoredView = ({Journey journey, List<BoundaryCall> calls, List<LegMark> marks, List<({String line, String from, String to})> labels, int stopCount});
+
 ChoiceView _viewOf(
   Network network, {
   required int index,
@@ -538,12 +541,21 @@ ChoiceView _viewOf(
   );
 }
 
-/// 구간마다 열차가 서는 역 ([legStops]).
-List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks, {RouteTrains? trains}) => [
-      for (final (i, mark) in marks.indexed)
+/// 구간마다 열차가 서는 역 ([legStops]). [passes]면 정차역을 아는 애칭 열차의 구간에 지나는 역도 끼운다. 날짜를 모르고 이제 다니지 않는 열차는 언제의
+/// 역을 지났는지 몰라 끼우지 않는다. [on]은 날짜를 모르는 저장된 경로의 역을 셀 날([stopDay])이다.
+List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks, {RouteTrains? trains, bool passes = false, DateSpan? on}) {
+  final named = NamedTrains.of(network);
+  return [
+    for (final (i, mark) in marks.indexed)
+      if (trains?.nameAt(i) == null)
+        legStops(network, journey, i, mark, on: on)
+      else
         legStops(network, journey, i, mark,
-            halts: trains?.nameAt(i) == null ? null : NamedTrains.of(network).stopGroups(trains!.trains[i]!, date: journey.dated ? journey.day : null)),
-    ];
+            halts: named.stopGroups(trains!.trains[i]!, date: journey.dated ? journey.day : null),
+            passes: passes && (journey.dated || named.train(trains.trains[i]!)?.editions.lastOrNull?.period.ended == false),
+            on: on),
+  ];
+}
 
 /// 2번부터 1번과 견준 결과를 채운다.
 List<ChoiceView> _compared(List<ChoiceView> choices) {
@@ -773,7 +785,7 @@ final class JourneyDisplay {
   JourneyDisplay applied(
     Map<String, List<LegMark>> marks, {
     Map<String, RouteTrains> trains = const {},
-    ({Journey journey, List<BoundaryCall> calls, List<LegMark> marks, List<({String line, String from, String to})> labels})? stored,
+    StoredView? stored,
   }) {
     final other = stored != null && indexOf(stored.journey) < 0 ? stored : null;
     if (other == null && !choices.any((c) => marks.containsKey(c.journey.pathKey) || trains.containsKey(c.journey.pathKey))) return this;
@@ -831,6 +843,7 @@ final class JourneyDisplay {
               estimated: false,
               steps: const [],
               ends: noEndWalks,
+              stopCount: other.stopCount,
               serviceNames: serviceNames,
               naming: naming,
               routeNames: routeNames,

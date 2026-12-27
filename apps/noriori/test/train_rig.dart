@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/widgets/text_rules.dart' show spoken;
@@ -14,8 +15,8 @@ import 'station_rig.dart';
 
 /// [at]을 지도 위에 열고 [body]를 돌린다. 실패해도 앱을 닫는다(닫지 않으면 DB 닫기가 끝나지 않는다).
 Future<void> openAt(WidgetTester tester, RealPack rig, String at, Future<void> Function(StationApp app) body,
-    {AppLocale locale = AppLocale.ko, Size size = const Size(390, 844), double scale = 1}) async {
-  final app = await pumpStationApp(tester, rig, locale: locale, size: size, scale: scale);
+    {AppLocale locale = AppLocale.ko, Size size = const Size(390, 844), double scale = 1, List<Override> overrides = const []}) async {
+  final app = await pumpStationApp(tester, rig, locale: locale, size: size, scale: scale, overrides: overrides);
   try {
     unawaited(app.router.push<void>(at));
     await app.settle();

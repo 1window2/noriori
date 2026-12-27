@@ -117,7 +117,7 @@ class _FormState extends ConsumerState<_Form> {
   bool get _middle => _member && _at > 0 && _at < _members.length - 1;
 
   /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 환승한 역 칸이 사라졌다 나타나지 않게 한다
-  Map<String, String> _lastStops = const {};
+  Map<String, DraftStop> _lastStops = const {};
 
   @override
   void initState() {
@@ -553,7 +553,7 @@ class _FormState extends ConsumerState<_Form> {
       if (!mounted) return;
       final plain = _build(date, legs: legs);
       // 환승한 역은 고친 구간이 지나는 역만 남긴다
-      Map<String, String>? stops;
+      Map<String, DraftStop>? stops;
       try {
         stops = await ref.read(draftStopsProvider((plain.dateInput, draftLegsKey(plain.legs))).future);
       } on Object catch (error) {
@@ -678,6 +678,9 @@ class _FormState extends ConsumerState<_Form> {
     final changed = _legsChanged;
     final stops = ref.watch(draftStopsProvider((draft.dateInput, draftLegsKey(draft.legs)))).value ?? _lastStops;
     _lastStops = stops;
+    // 그날 없던 역은 이미 고른 것만 보인다. 저장된 것을 풀어도 다시 고를 수 있게 남긴다
+    final picked = {..._transfers, for (final node in ride.transferNodes) node.value};
+    final offered = [for (final MapEntry(:key, :value) in stops.entries) if (value.present || picked.contains(key)) (node: key, name: value.name)];
     // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
     final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
     // 두 끝이 구조상 설 수 있는 노드인가. 승하차 스위치와 구간 카드의 점이 쓴다
@@ -890,7 +893,7 @@ class _FormState extends ConsumerState<_Form> {
                 value: ends.to && (_toAlighted || walkTo != null),
                 onChanged: ends.to && walkTo == null ? (value) => setState(() => _toAlighted = value) : null,
               ),
-              if (stops.isNotEmpty)
+              if (offered.isNotEmpty)
                 ExpansionTile(
                   // 펼친 상태를 기억한다. 구간을 바꿔 칸을 다시 그려도 접히지 않는다
                   key: const PageStorageKey('transfers'),
@@ -898,16 +901,16 @@ class _FormState extends ConsumerState<_Form> {
                   title: Text(t.transfers),
                   subtitle: NoticeText(t.transfersHint),
                   children: [
-                    for (final MapEntry(:key, :value) in stops.entries)
+                    for (final (:node, :name) in offered)
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(value),
-                        value: _transfers.contains(key),
+                        title: Text(name),
+                        value: _transfers.contains(node),
                         onChanged: (on) => setState(() {
                           if (on ?? false) {
-                            _transfers.add(key);
+                            _transfers.add(node);
                           } else {
-                            _transfers.remove(key);
+                            _transfers.remove(node);
                           }
                         }),
                       ),

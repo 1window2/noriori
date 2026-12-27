@@ -70,6 +70,48 @@ void main() {
 
   const tall = Size(390, 2000);
 
+  testWidgets('기록 수정의 환승한 역에는 그날 없던 역이 없다. 이미 고른 역은 남아 풀 수 있다', skip: noPack != null, (tester) async {
+    for (final date in [null, '2026-05-05']) {
+      final id = RideId('soya-${made++}');
+      await put(tester, [
+        Ride(
+          rideId: id,
+          legs: const [
+            RideLeg(
+                seq: 0,
+                lineId: LineId('l_soya_main_line'),
+                routeId: RouteId('r_soya_main_line'),
+                fromNode: NodeId('n_asahikawa'),
+                toNode: NodeId('n_wakkanai'),
+                lineLabel: '소야 본선',
+                fromLabel: '아사히카와',
+                toLabel: '왓카나이'),
+          ],
+          datasetVersion: rig.session.pack.edition,
+          createdAt: RealPack.now + made,
+          updatedAt: RealPack.now + made,
+          deviceId: 'test',
+          dateInput: date,
+          transferNodes: const [NodeId('n_minami_pippu')],
+        ),
+      ]);
+      await openAt(tester, rig, '/record/${id.value}', size: const Size(390, 4000), (app) async {
+        await app.settle(20);
+        await tap(app, find.byKey(const PageStorageKey<String>('transfers')));
+        Finder box(String name) => find.byWidgetPredicate((w) => w is CheckboxListTile && w.title is Text && (w.title! as Text).data!.startsWith(name));
+        expect(box('비후카'), findsOneWidget);
+        expect(box('키타핏푸'), findsNothing, reason: '2021-03-13에 닫았다');
+        expect(box('니시나가야마'), findsNothing);
+        expect(tester.widget<CheckboxListTile>(box('미나미핏푸')).value, isTrue);
+        await tap(app, box('미나미핏푸'));
+        expect(tester.widget<CheckboxListTile>(box('미나미핏푸')).value, isFalse, reason: '저장된 역은 풀어도 다시 고를 수 있다');
+        await tap(app, find.text(app.tester.element(find.byType(RecordEditScreen)).t.editRide.save));
+        final saved = (await tester.runAsync(() => rig.session.records.ride(id)))!;
+        expect(saved.transferNodes, isEmpty);
+      });
+    }
+  });
+
   for (final (locale, text) in const [(AppLocale.ko, '하루카 탑승'), (AppLocale.ja, 'はるか'), (AppLocale.en, 'Haruka')]) {
     testWidgets('기록 목록과 활동은 여러 노선에 걸친 열차 기록을 열차 이름 한 줄로 적는다 (${locale.languageCode})', skip: noPack != null, (tester) async {
       await put(tester, [ride('nt_haruka', 'n_kyoto', 'n_kansai_airport')]);

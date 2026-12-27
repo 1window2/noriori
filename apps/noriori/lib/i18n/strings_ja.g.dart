@@ -946,6 +946,7 @@ class _Translations$train$ja implements Translations$train$ko {
 	@override String samePath({required Object km}) => '今の経路と同じ · ${km} km';
 	@override String otherPath({required Object km, required Object diff}) => '別の経路 · ${km} km (${diff})';
 	@override String get release => '列車の指定を解除';
+	@override String get addFailed => '列車の経路の追加に失敗';
 	@override String released({required Object name}) => '${name}の経路と不一致 · 列車表示を解除';
 }
 
@@ -2534,6 +2535,7 @@ extension on TranslationsJa {
 			'train.samePath' => ({required Object km}) => '今の経路と同じ · ${km} km',
 			'train.otherPath' => ({required Object km, required Object diff}) => '別の経路 · ${km} km (${diff})',
 			'train.release' => '列車の指定を解除',
+			'train.addFailed' => '列車の経路の追加に失敗',
 			'train.released' => ({required Object name}) => '${name}の経路と不一致 · 列車表示を解除',
 			'confirmDelete.ride' => '記録を削除',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除', ), 
@@ -2875,9 +2877,9 @@ extension on TranslationsJa {
 			'planned.tooFar' => '1年先まで入力',
 			'planned.save' => '予定を保存',
 			'planned.added' => '予定を追加',
-			'planned.ticket' => '乗車予定券',
 			_ => null,
 		} ?? switch (path) {
+			'planned.ticket' => '乗車予定券',
 			'planned.newKm' => ({required Object km}) => '乗れば新区間 ${km} km',
 			'planned.noNew' => '新区間なし',
 			'planned.becomes' => '予定にすると統計から除外',

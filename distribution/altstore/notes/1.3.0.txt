@@ -20,6 +20,7 @@ Services and Lines
 Rides
 • A ride with one section the app can't read can still be split at its other stations
 • Transfers stay on for dates before a through service is confirmed to have run
+• Stations that had already closed no longer appear in station counts or the transfer list
 
 Data Edition 2026-12-27.4
 • 40 open questions about services, station numbers, symbols and former names resolved

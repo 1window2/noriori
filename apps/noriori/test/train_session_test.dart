@@ -3,12 +3,14 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/pills.dart';
 import 'package:noriori/app/widgets/text_rules.dart' show spoken;
 import 'package:noriori/features/record/controller/train_session_controller.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/ride_ticket.dart';
 import 'package:noriori/features/record/ui/route_strip.dart';
+import 'package:noriori/features/record/ui/session_date.dart';
 import 'package:noriori/features/record/ui/stop_row.dart';
 import 'package:noriori/features/record/ui/train_session_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -261,6 +263,22 @@ void main() {
       expect(journey.initialFrom, (node: 'n_kyoto', name: '교토'));
       expect(journey.initialTo, isNull);
     });
+    // 고른 탑승일도 가져간다. 날짜 모름이면 날짜 모름으로 연다
+    for (final date in ['2026-05-05', null]) {
+      await open(tester, '/train/nt_haruka?from=n_kyoto', (app) async {
+        expect(app.container.read(trainSessionProvider.notifier).setDate(date), isFalse);
+        await app.settle(4);
+        final exit = find.byKey(const ValueKey('train-elsewhere'));
+        await tester.scrollUntilVisible(exit, 200, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).last);
+        await tester.tap(exit);
+        await app.settle();
+        expect(tester.widget<JourneyScreen>(find.byType(JourneyScreen)).initialDate?.value, date);
+        expect(find.descendant(of: find.byType(JourneyScreen), matching: shown(date == null ? t.session.dateUnknown : rideDateText(tester.element(find.byType(JourneyScreen)), date, '2026-12-21'))), findsWidgets);
+      });
+    }
+    await open(tester, '/journey?from=n_kyoto&date=어제', (app) async {
+      expect(tester.widget<JourneyScreen>(find.byType(JourneyScreen)).initialDate, isNull);
+    });
     await open(tester, '/journey?from=n_kyoto&to=n_kansai_airport', (app) async {
       expect(find.byKey(const ValueKey('journey-route-row')), findsOneWidget);
     });
@@ -288,6 +306,91 @@ void main() {
       expect(stateOf(app).meters, before.meters);
     });
   }, skip: noPack != null);
+
+  testWidgets('「+N역」은 그 두 역을 가는 길이 서는 역만 센다. 길마다 수가 다르면 적지 않는다', (tester) async {
+    await open(tester, '/train/nt_special_rapid_west?from=n_kyoto', (app) async {
+      final controller = app.container.read(trainSessionProvider.notifier);
+      final start = stateOf(app);
+      final counts = {for (final row in start.away.keys) row: start.stopsAway(row)};
+      expect(counts.length, greaterThan(30));
+      final seen = <String, Set<int>>{};
+      for (final MapEntry(key: row, value: count) in counts.entries) {
+        controller.clear();
+        expect(controller.tap(start.from!), TrainTap.done);
+        expect(controller.tap(row), TrainTap.done);
+        final each = <int>{};
+        for (var i = 0; i < stateOf(app).choices.length; i++) {
+          controller.choose(i);
+          each.add(stateOf(app).stops.length - 1);
+        }
+        seen[start.rows[row].node] = each;
+        expect(count, each.length == 1 ? each.single : isNull, reason: start.rows[row].node);
+      }
+      // 湖西線과 米原의 정차역 수가 다르다
+      expect(seen['n_tsuruga'], hasLength(2));
+      expect(counts.values.nonNulls, isNotEmpty);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('영업하지만 고를 수 없는 역은 폐역으로 그리거나 읽지 않는다', (tester) async {
+    await open(tester, '/train/nt_th_liner', size: const Size(390, 2400), (app) async {
+      await tapStop(app, '쿠키');
+      final state = stateOf(app);
+      final idle = [for (var i = 0; i < state.rows.length; i++) if (i != state.from && state.open.contains(i) && !state.reaches(i)) state.nameOf(i)];
+      expect(idle, isNotEmpty);
+      for (final name in idle) {
+        final widget = tester.widget<PickStopRow>(row(name));
+        expect((widget.open, widget.selectable), (true, false), reason: name);
+      }
+      final handle = tester.ensureSemantics();
+      await app.settle(2);
+      final node = tester.getSemantics(row(idle.first));
+      expect(node.label, contains(t.session.spokenOpen));
+      expect(node.label, isNot(contains(t.session.whyClosed)));
+      final title = tester.widget<Text>(find.descendant(of: row(idle.first), matching: find.byType(Text)).first);
+      expect(title.style?.color, tester.element(row(idle.first)).tokens.textMuted);
+      handle.dispose();
+    });
+  }, skip: noPack != null);
+
+  testWidgets('그날 선로가 없어 갈래가 없던 날짜에서 다른 날짜로 옮겨도 다시 편다', (tester) async {
+    await open(tester, '/train/nt_haruka', (app) async {
+      final controller = app.container.read(trainSessionProvider.notifier);
+      final date = stateOf(app).dateInput;
+      expect(controller.setDate('1900-01-01'), isFalse);
+      expect(controller.setDate('1950-01-01'), isFalse);
+      await app.settle(4);
+      expect(controller.setDate(date), isFalse);
+      await app.settle(4);
+      expect(stateOf(app).rows, isNotEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  }, skip: noPack != null);
+
+  for (final size in const [Size(320, 568), Size(375, 667)]) {
+    testWidgets('노선마다의 거리를 펼쳐도 역 목록의 자리가 남고, 펼친 것을 읽는다 (${size.width.toInt()}×${size.height.toInt()})', (tester) async {
+      for (final locale in AppLocale.values) {
+        for (final id in const ['nt_haruka', 'nt_shonan', 'nt_meihan']) {
+          await open(tester, '/train/$id', (app) async {
+            app.container.read(trainSessionProvider.notifier)
+              ..pickWhole()
+              ..choose(0);
+            await app.settle(4);
+            final handle = tester.ensureSemantics();
+            final route = find.byKey(const ValueKey('train-route'));
+            await tester.tap(route);
+            await app.settle(4);
+            expect(tester.takeException(), isNull, reason: '$id $locale');
+            expect(tester.getSize(find.byKey(const ValueKey('train-route-room'))).height, lessThanOrEqualTo(size.height * .24));
+            expect(tester.getSemantics(route), isSemantics(isExpanded: true, hasExpandedState: true));
+            final list = find.descendant(of: find.byType(TrainSessionScreen), matching: find.byType(ListView)).last;
+            expect(tester.getSize(list).height, greaterThan(112), reason: '$id $locale');
+            handle.dispose();
+          }, locale: locale, size: size, scale: 1.2);
+        }
+      }
+    }, skip: noPack != null);
+  }
 
   for (final locale in AppLocale.values) {
     testWidgets('${locale.languageCode}: 좁은 폭·큰 글자에서도 넘치지 않는다', (tester) async {

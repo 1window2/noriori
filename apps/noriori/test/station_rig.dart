@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori/app/router.dart';
@@ -59,6 +60,7 @@ Future<StationApp> pumpStationApp(
   double scale = 1,
   Brightness brightness = Brightness.light,
   double statusBar = 0,
+  List<Override> overrides = const [],
 }) async {
   useFakeMap();
   LocaleSettings.setLocaleSync(locale);
@@ -78,6 +80,7 @@ Future<StationApp> pumpStationApp(
     ...rig.overrides,
     railTilesProvider.overrideWithValue('/x/rail.pmtiles'),
     initialLanguageProvider.overrideWithValue(locale),
+    ...overrides,
   ]);
   final router = buildRouter();
   addTearDown(router.dispose);

@@ -978,6 +978,42 @@ void main() {
         expect(stops(closed, date: DateSpan.parse('1980-01-01')), [4, 'b', 'c', 'd']);
       });
 
+      test('지나는 역은 청할 때만 줄에 끼우고, 역 수와 서는 역은 그대로다', () {
+        List<Object> rows(Network network, Set<String> halts, {bool passes = true, String to = 'e'}) {
+          final found = planJourney(network, 'a', to, date: day, today: _today) as Journey;
+          final LegStops(:stopCount, :intermediates, :rows, :skipped) = legStops(network, found, 0, legMarks(network, found, const []).first, halts: halts, passes: passes);
+          expect([for (final row in rows) if (!row.skipped) row.node], intermediates);
+          return [stopCount, skipped, for (final row in rows) row.skipped ? '-${row.node}' : row.node];
+        }
+
+        expect(rows(line(), {'a', 'g_c', 'e'}), [2, 2, '-b', 'c', '-d']);
+        expect(rows(line(), {'a', 'g_c', 'e'}, passes: false), [2, 0, 'c']);
+        // 한 역의 두 노드는 지나도 한 줄이다. 내리는 역은 줄에 없다
+        expect(rows(line(), {'a', 'e'}), [1, 3, '-b', '-c', '-d']);
+        expect(rows(line(), {'a'}), [0, 3, '-b', '-c', '-d']);
+        // 그날 서지 않는 역은 지나는 역도 아니다
+        final closed = line(stopPeriods: {
+          ('r1', 'b'): const NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: NetPeriod.minDate, toLo: '1990-01-01', toHi: '1990-01-01'),
+        });
+        expect(rows(closed, {'a', 'e'}), [1, 2, '-c', '-d']);
+      });
+
+      test('날짜를 모르는 저장된 경로는 오늘 다니면 오늘, 아니면 두 끝이 함께 선 마지막 날의 역을 센다', () {
+        final gone = const NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: NetPeriod.minDate, toLo: '1990-01-01', toHi: '1990-01-01');
+        final network = line(stopPeriods: {('r1', 'b'): gone});
+        final legs = [
+          const RideLeg(seq: 0, lineId: LineId('l1'), routeId: RouteId('r1'), fromNode: NodeId('a'), toNode: NodeId('e'), lineLabel: '', fromLabel: '', toLabel: ''),
+        ];
+        final journey = storedJourney(network, legs);
+        expect(journey.day, isNull);
+        final on = stopDay(network, journey, today: _today);
+        expect(on?.lo, _today);
+        final mark = legMarks(network, journey, const []).first;
+        expect(legStops(network, journey, 0, mark).intermediates, ['b', 'c', 'd']);
+        expect(legStops(network, journey, 0, mark, on: on).intermediates, ['c', 'd']);
+        expect(stopDay(network, storedJourney(network, legs, date: '1980-01-01'), today: _today)?.lo, '1980-01-01');
+      });
+
       test('구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다', () {
         final network = _net([
           _r('r1', 'l1', ['a', 'b', 'j'], [1000, 1000]),

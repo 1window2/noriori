@@ -826,6 +826,7 @@
     "samePath": "지금 경로와 같음 · $km km",
     "otherPath": "다른 경로 · $km km ($diff)",
     "release": "열차 지정 해제",
+    "addFailed": "열차 경로 추가 실패",
     "released": "$name 경로와 다름 · 열차 표시 해제"
   },
   "confirmDelete": {

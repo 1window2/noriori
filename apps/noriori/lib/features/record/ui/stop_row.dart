@@ -21,6 +21,7 @@ class PickStopRow extends StatelessWidget {
     required this.aside,
     required this.trailing,
     required this.open,
+    bool? selectable,
     required this.isFrom,
     required this.isTo,
     required this.mark,
@@ -29,7 +30,7 @@ class PickStopRow extends StatelessWidget {
     required this.above,
     required this.below,
     required this.onTap,
-  });
+  }) : selectable = selectable ?? open;
 
   /// 맨 위 역에서의 거리. 하나로 말할 수 없으면 null이고 km를 적지 않는다.
   final int? meters;
@@ -44,8 +45,11 @@ class PickStopRow extends StatelessWidget {
   /// 오른쪽 칸의 고정 폭(고른 표시 하나 + km)
   final SideColumn trailing;
 
-  /// 그날 영업하는 역이다.
+  /// 그날 영업하는 역이다. 아니면 폐역의 색이다.
   final bool open;
+
+  /// 지금 고를 수 있다. 영업하지만 고를 수 없는 역(다른 갈래, 반대 방향, 지나는 역)은 이름만 흐리다. 주지 않으면 [open]과 같다.
+  final bool selectable;
   final bool isFrom;
   final bool isTo;
   final StationMark mark;
@@ -75,7 +79,7 @@ class PickStopRow extends StatelessWidget {
     ].join(', ');
     return TapSemantics(
       container: true,
-      enabled: open,
+      enabled: selectable,
       selected: end || passing,
       label: spoken,
       onTap: onTap,
@@ -113,7 +117,7 @@ class PickStopRow extends StatelessWidget {
                     name,
                     text.titleMedium?.copyWith(
                       fontWeight: end ? FontWeight.w700 : FontWeight.w500,
-                      color: open ? tokens.text : tokens.textClosed,
+                      color: !open ? tokens.textClosed : (selectable ? tokens.text : tokens.textMuted),
                     ),
                     box.maxWidth,
                   ),

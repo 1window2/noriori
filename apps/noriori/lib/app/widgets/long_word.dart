@@ -28,17 +28,22 @@ TextStyle? fitLongWord(
 
 /// 폭을 부모가 정하는 자리에 여러 줄로 접는 이름. 긴 로마자 낱말은 줄이고([fitLongWord]) 끝줄에 한 글자만 남기지 않는다([NoWidowText])
 class LongWordText extends StatelessWidget {
-  const LongWordText(this.text, {super.key, this.style});
+  const LongWordText(this.text, {super.key, this.style, this.semanticsLabel});
 
   final String text;
   final TextStyle? style;
+
+  /// 이름과 다르게 읽을 글(「교토 통과」).
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
           final fitted = fitLongWord(context, text, DefaultTextStyle.of(context).style.merge(style), box.maxWidth);
           // 마지막 두 낱말을 묶은 덩어리가 칸보다 넓으면 묶지 않는다(「Karasuma Lin/e」)
-          return noWidowWithin(context, text, fitted, box.maxWidth) == text ? Text(text, style: fitted) : NoWidowText(text, style: fitted);
+          return noWidowWithin(context, text, fitted, box.maxWidth) == text
+              ? Text(text, style: fitted, semanticsLabel: semanticsLabel)
+              : NoWidowText(text, style: fitted, semanticsLabel: semanticsLabel);
         },
       );
 }

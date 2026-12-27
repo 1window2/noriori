@@ -57,3 +57,21 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date, bool s
     edges: edges,
   );
 }
+
+/// 저장된 경로 [journey]의 서는 역을 셀 날 ([legStops]의 on). 날짜를 알면 그날이다. 모르면 길찾기([planJourney])와 같은 차례로 본다: 오늘 다니는
+/// 길이면 오늘, 아니면 두 끝이 함께 선 마지막 날이다. 그날에도 없는 칸이 있으면 null(모든 날)이다.
+DateSpan? stopDay(Network network, Journey journey, {required String today}) {
+  if (journey.day != null || journey.legs.isEmpty) return journey.day;
+  bool runs(DateSpan day) => [
+        for (final (i, leg) in journey.legs.indexed)
+          if (i < journey.edges.length)
+            for (final edge in journey.edges[i]) network.edgeUsable(leg.routeId, edge, day),
+      ].every((state) => state != Usable.no);
+  final now = DateSpan.parse(today);
+  if (runs(now)) return now;
+  final last = _lastSharedDay(network, journey.legs.first.from, journey.legs.last.to);
+  // 기준일부터 어제까지의 날만
+  if (last == null || later(last, today) == last || later(last, network.floorDate) != last) return null;
+  final day = DateSpan.parse(last);
+  return runs(day) ? day : null;
+}

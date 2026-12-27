@@ -250,7 +250,7 @@ TextSpan japaneseTextSpan(String text, {TextStyle? style, Locale? locale}) {
 /// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
 /// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
 class NoWidowText extends StatelessWidget {
-  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.japanese = false});
+  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.semanticsLabel, this.japanese = false});
 
   /// 일본어 글이다. 글머리의 전각 여는 괄호를 반각 폭으로 그린다([japaneseTextSpan])
   final bool japanese;
@@ -267,6 +267,9 @@ class NoWidowText extends StatelessWidget {
   /// 줄이 바뀐 글의 폭을 무엇으로 잡는가. 주지 않으면 쓸 수 있는 폭 전체다.
   final TextWidthBasis? textWidthBasis;
 
+  /// 글과 다르게 읽을 말. 주지 않으면 [text]를 읽는다.
+  final String? semanticsLabel;
+
   @override
   Widget build(BuildContext context) {
     final shown = noWidow(text);
@@ -280,7 +283,7 @@ class NoWidowText extends StatelessWidget {
         overflow: overflow,
         softWrap: softWrap,
         textWidthBasis: textWidthBasis,
-        semanticsLabel: spoken(shown),
+        semanticsLabel: semanticsLabel ?? spoken(shown),
       );
     }
     return Text(
@@ -292,7 +295,7 @@ class NoWidowText extends StatelessWidget {
       overflow: overflow,
       softWrap: softWrap,
       textWidthBasis: textWidthBasis,
-      semanticsLabel: spoken(shown),
+      semanticsLabel: semanticsLabel ?? spoken(shown),
     );
   }
 }

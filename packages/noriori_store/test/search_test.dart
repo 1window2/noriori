@@ -77,6 +77,23 @@ void main() {
     }
   }, skip: skip);
 
+  test('이제 다니지 않는 열차는 앞세우지 않는다: 지금 열차와 지금 역이 먼저다', () async {
+    final running = {
+      for (final row in await db.customSelect("SELECT train_id FROM master.named_train_edition WHERE valid_to_hi = '9999-12-31'").get()) row.read<String>('train_id'),
+    };
+    final sakura = [for (final hit in await reader.search('사쿠라', trains: true)) if (hit.kind == 'named_train') hit.id];
+    expect(running, contains(sakura.first));
+    expect(sakura.where((id) => !running.contains(id)), isNotEmpty);
+    for (final name in ['후지', '하치오지', '오메']) {
+      final hits = await reader.search(name, trains: true);
+      final old = hits.indexWhere((hit) => hit.kind == 'named_train' && !running.contains(hit.id));
+      final station = hits.indexWhere((hit) => hit.kind == 'node');
+      expect(station, isNonNegative, reason: name);
+      if (old >= 0) expect(station, lessThan(old), reason: name);
+    }
+    expect((await reader.search('후지', trains: true)).any((hit) => hit.kind == 'named_train' && !running.contains(hit.id)), isTrue);
+  }, skip: skip);
+
   test('열람 전용 항목의 문을 연 해와 닫은 해를 안다. 이어지는 자리가 없는 것은 노선뿐이다', () async {
     final all = {for (final table in ['archive_stop', 'archive_line']) for (final row in await db.customSelect('SELECT id FROM master.$table').get()) row.read<String>('id'): table};
     final places = await reader.archivePlaces(all.keys);

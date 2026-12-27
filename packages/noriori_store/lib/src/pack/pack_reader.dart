@@ -922,11 +922,14 @@ final class PackReader {
     final initials = SearchMatcher.initialVariants(text);
     final floor = await _floor();
     final typed = text.trim();
+    final running = trains ? await _runningTrains() : const <String>{};
+    // 지금 다니는 열차는 다른 결과보다, 이제 다니지 않는 열차는 다른 결과 뒤다
+    int lead(String kind, String id) => kind != 'named_train' ? 0 : (running.contains(id) ? -rows.length : rows.length);
     final candidates = [
       for (final (i, row) in rows.indexed)
         (
           // 구간 찾는 말 하나가 노선 여럿으로 갈릴 때 그 사이에 차례를 끼울 자리를 둔다
-          i: (row.read<String>('entity_type') == 'named_train' ? i - rows.length : i) * _sectionSlots,
+          i: (i + lead(row.read<String>('entity_type'), row.read<String>('entity_id'))) * _sectionSlots,
           kind: row.read<String>('entity_type'),
           id: row.read<String>('entity_id'),
           size: row.read<int>('size'),
@@ -944,12 +947,13 @@ final class PackReader {
       return 0;
     }
     // 색인 글로는 맞음새(낱말 끝에서 깨끗하게 맞았는가)를 알 수 없어 가장 좋은 값(0)으로 둔다. 그래야 아래 끊기가 이름 행의 순위를 앞지르지 않는다
-    // 이름이 통째로 맞은 열차는 같은 이름의 역보다 앞이다(はるか·はやぶさ·桜). 길이가 같은 다른 결과끼리도 열차가 먼저다 (DESIGN §2.13)
-    int sizeOf(int rank, String kind, int size) => rank == 0 && kind == 'named_train' ? 0 : size;
+    // 이름이 통째로 맞은 지금 열차는 같은 이름의 역보다 앞이다(はるか·はやぶさ·桜). 길이가 같은 다른 결과끼리도 먼저다. 이제 다니지 않는 열차(富士)는
+    // 앞세우지 않는다 (DESIGN §2.13)
+    int sizeOf(int rank, String kind, String id, int size) => rank == 0 && kind == 'named_train' && running.contains(id) ? 0 : size;
     final order = [
       for (final candidate in candidates)
         if (first(candidate.indexed) case final rank)
-          (rank, 0, sizeOf(rank, candidate.kind, candidate.size), candidate.i, candidate),
+          (rank, 0, sizeOf(rank, candidate.kind, candidate.id, candidate.size), candidate.i, candidate),
     ]..sort(_byRank);
     final ranked = <_Ranked>[];
     final sections = <_Ranked>[];
@@ -981,7 +985,7 @@ final class PackReader {
       for (final (_, _, _, _, candidate) in part) {
         final hit = score(candidate, read);
         if (hit != null) {
-          (candidate.kind == 'alias_section' ? sections : ranked).add((hit.$1, hit.$2, sizeOf(hit.$1, candidate.kind, candidate.size), candidate.i, hit.$3));
+          (candidate.kind == 'alias_section' ? sections : ranked).add((hit.$1, hit.$2, sizeOf(hit.$1, candidate.kind, candidate.id, candidate.size), candidate.i, hit.$3));
         }
       }
       ranked.sort(_byRank);
@@ -1000,6 +1004,12 @@ final class PackReader {
     }
     return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
   }
+
+  /// 끝나지 않은 판이 있는 애칭 열차.
+  Future<Set<String>> _runningTrains() async => {
+        for (final row in await _db.customSelect("SELECT DISTINCT train_id FROM master.named_train_edition WHERE valid_to_hi = '9999-12-31'").get())
+          row.read<String>('train_id'),
+      };
 
   /// 구간 찾는 말로 맞은 줄([sections])을 그 법적 노선의 줄로 바꿔 [ranked]에 넣는다. 노선이 제 이름·별칭으로 더 잘 맞았으면 그대로 둔다.
   /// [rankOf]는 읽은 이름으로 매긴 노선의 순위이고, 맞지 않으면 null이다.

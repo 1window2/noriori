@@ -137,10 +137,13 @@ GoRouter _buildRouter(Widget map) => GoRouter(
           '/record/:rideId',
           (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
         ),
-        // [from]·[to]는 고른 채로 열 역이다(열차로 기록의 「다른 역에서 승하차」)
+        // [from]·[to]·[date]는 고른 채로 열 역과 탑승일이다(열차로 기록의 「다른 역에서 승하차」)
         screenRoute(
           '/journey',
-          (context, state) => JourneyEntryScreen(from: state.uri.queryParameters['from'], to: state.uri.queryParameters['to']),
+          (context, state) {
+            final query = state.uri.queryParameters;
+            return JourneyEntryScreen(from: query['from'], to: query['to'], date: query['date']);
+          },
         ),
         // 한 노선·한 역의 탑승 기록. 노선 상세·역 상세에서 연다 (DESIGN §8.2)
         screenRoute(

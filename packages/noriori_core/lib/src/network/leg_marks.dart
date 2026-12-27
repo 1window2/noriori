@@ -794,15 +794,24 @@ List<String> _edgesOf(Network network, Journey journey, int i) {
       .edges;
 }
 
+/// 탄 역과 내린 역 사이의 역 하나. [skipped]면 애칭 열차가 서지 않고 지나는 역이다.
+typedef LegStop = ({String node, bool skipped});
+
 /// 구간 하나에서 열차가 서는 역 ([legStops]).
 final class LegStops {
-  const LegStops({required this.stopCount, required this.intermediates});
+  const LegStops({required this.stopCount, required this.intermediates, required this.rows});
 
   /// 타고 나서 서는 역의 수. 내린 역은 세고 탄 역은 세지 않는다(「n개 역」). 구간마다 더하면 경로 전체의 수다.
   final int stopCount;
 
   /// 탄 역과 내린 역 사이에 서는 역의 노드(타는 차례).
   final List<String> intermediates;
+
+  /// [intermediates]에 지나는 역을 타는 차례로 끼운 것. 지나는 역을 청하지 않았으면 서는 역만이다.
+  final List<LegStop> rows;
+
+  /// 지나는 역의 수.
+  int get skipped => rows.where((row) => row.skipped).length;
 }
 
 /// 경로 [journey]의 구간 [leg]에서 열차가 서는 역 (DESIGN §6.1). [mark]는 그 구간의 표시([legMarks])다.
@@ -811,26 +820,42 @@ final class LegStops {
 /// - 계통 이름으로 보이는 구간은 그 계통이 서는 역만 센다(快速이 지나는 역은 빠진다).
 /// - 애칭 열차로 탄 구간이면 그 열차가 서는 역 묶음([halts], [NamedTrains.stopGroups])만 센다. 계통보다 앞선다.
 /// - 이웃한 노드가 한 역이면 한 번만 센다. 구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다.
+/// - [passes]면 그날 그 노선이 서지만 그 열차는 서지 않는 역을 [LegStops.rows]에 끼운다. 수에는 들지 않는다.
+/// - 저장된 기록의 경로는 날짜를 모르면 [Journey.day]가 비어 있다. 그때는 [on]([stopDay])의 역만 센다. 저장하기 전과 같은 역이다.
 ///
 /// 구간마다 칸을 걸으므로 후보를 찾는 동안에는 부르지 않고 화면에 낼 경로에만 쓴다.
-LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<String>? halts}) {
+LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<String>? halts, bool passes = false, DateSpan? on}) {
   final JourneyLeg(:routeId, :from) = journey.legs[leg];
   final edges = _ridden(network, from, _edgesOf(network, journey, leg));
   final nodes = _nodesAlong(network, from, edges);
-  final cover = _Cover.of(network, journey.day);
+  final day = journey.day ?? on;
+  final cover = _Cover.of(network, day);
   final service = halts == null ? mark.serviceId : null;
   final edition = service == null ? null : cover._shown(service, routeId, edges);
-  var last = network.groupOf(from);
+  final start = network.groupOf(from);
+  // 서는 역과 줄은 따로 겹침을 본다. 지나는 역을 끼워도 서는 역의 수와 차례가 바뀌지 않는다
+  var lastStop = start;
+  var lastRow = start;
   final stops = <String>[];
+  final rows = <LegStop>[];
   for (final node in nodes.skip(1)) {
-    if (!network.stopsOn(routeId, node, journey.day) || (edition != null && !cover.halts(edition, node))) continue;
+    if (!network.stopsOn(routeId, node, day) || (edition != null && !cover.halts(edition, node))) continue;
     final group = network.groupOf(node);
-    if (group == last || (halts != null && !halts.contains(group))) continue;
-    last = group;
-    stops.add(node);
+    final skipped = halts != null && !halts.contains(group);
+    if (skipped ? !passes || group == lastRow : group == lastStop) continue;
+    if (!skipped) {
+      lastStop = group;
+      stops.add(node);
+    }
+    lastRow = group;
+    rows.add((node: node, skipped: skipped));
   }
-  final arrives = stops.isNotEmpty && network.sameStation(stops.last, nodes.last);
-  return LegStops(stopCount: stops.length, intermediates: arrives ? stops.sublist(0, stops.length - 1) : stops);
+  bool ends(String? node) => node != null && network.sameStation(node, nodes.last);
+  return LegStops(
+    stopCount: stops.length,
+    intermediates: ends(stops.lastOrNull) ? stops.sublist(0, stops.length - 1) : stops,
+    rows: ends(rows.lastOrNull?.node) ? rows.sublist(0, rows.length - 1) : rows,
+  );
 }
 
 /// 경로 [journey]의 구간 [leg]가 지나는 노드(타는 차례, 두 끝 포함). 서지 않는 역과 분기점도 든다.
