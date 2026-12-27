@@ -40,6 +40,15 @@ class Audit(unittest.TestCase):
     def test_stop_off_path(s):s.hit('K291','nt_hikari','경로에 없거나',sql=[("update named_train_stop set node_id='n_sapporo' where train_id='nt_hikari' and path=0 and pos=1",)])
     def test_stop_order(s):s.hit('K291','nt_hikari','경로에 없거나',sql=[("update named_train_stop set pos=-1 where train_id='nt_hikari' and path=0 and pos=3",)])
     def test_not_a_stop(s):s.hit('K291','nt_hikari','서는 역이 아님',sql=[("update route_stop set is_stop=0 where route_id='r_tokaido_shinkansen' and node_id=(select node_id from named_train_stop where train_id='nt_hikari' and path=0 and pos=1)",)])
+    # 정차 행이 하나로 이어져 있어도 그 사이 서지 않은 때(route_stop_gap)면 서는 역이 아니다: 高松은 1959~2001년에 옛 자리에만 섰다
+    NEW='n_takamatsu_kotoku';OLD=NEW+'_old'
+    def move(s,t,k,a,b):
+        return [(f"update named_train_part set {c}=? where train_id=? and edition=? and {c}=?",b,t,k,a) for c in('from_node','to_node') if M0.execute(f'select 1 from named_train_part where train_id=? and edition=? and {c}=?',(t,k,a)).fetchone()]
+    def test_stop_gap_known(s):s.hit('K291','nt_sunrise_seto','그때 서는 역이 아님',s.NEW,sql=s.move('nt_sunrise_seto',0,s.OLD,s.NEW)+[("update named_train_stop set node_id=? where train_id='nt_sunrise_seto' and edition=0 and node_id=?",s.NEW,s.OLD)])
+    def test_stop_gap_unknown(s):s.hit('K291','nt_nanpu','정차역을 모르는 경로의 끝이 그때 서는 역이 아님',s.NEW,sql=s.move('nt_nanpu',0,s.OLD,s.NEW))
+    def test_stop_gap_turn(s):s.hit('K291','nt_uzushio','부분의 경계가 그때 서지 않던 자리',s.NEW,sql=s.move('nt_uzushio',1,s.OLD,s.NEW))
+    def test_stop_gap_inside_period(s):s.hit('K291','nt_marine_liner','그때 서는 역이 아님',s.OLD,sql=[("insert into route_stop_gap select route_id,seq,node_id,'1990-01-01','1990-01-01','1990-01-01','1991-01-01','1991-01-01','1991-01-01' from route_stop where node_id=? and route_id='r_yosan_line'",s.OLD)])
+    def test_stop_gap_outside_period(s):s.assertEqual([r for r in s.go(sql=[("insert into route_stop_gap select route_id,seq,node_id,'1960-01-01','1960-01-01','1960-01-01','1961-01-01','1961-01-01','1961-01-01' from route_stop where node_id=? and route_id='r_yosan_line'",s.OLD)])['K291']],[])
     # 이관 앞의 국철 宮津線 계통을 적으면 칸은 같아 K290을 지나가지만 2016년에 서는 역이 없다
     def test_unknown_stops_wrong_route(s):s.hit('K291','nt_tango_akamatsu','끝이 그때 서는 역이 아님',sql=[("update named_train_part set route_id='r_miyazu_line' where train_id='nt_tango_akamatsu' and edition=0",)])
     # 원본과 DB를 똑같이 틀리게 적어도 걸린다(K302가 잡아 주는 것이 아니다)
@@ -129,6 +138,20 @@ class Audit(unittest.TestCase):
     def test_source_corridor_evidence(s):s.hit('K302','tc_mie','띠의 근거',sql=[("update through_corridor set src='https://example.com' where id='tc_mie'",)])
     def test_source_corridor(s):s.hit('K302','tc_meitetsu_unuma_kowa','띠',sql=[("update through_corridor set direction='both' where id='tc_meitetsu_unuma_kowa'",)])
     def test_source_corridor_stop(s):s.hit('K302','tc_mie','띠의 정차역',sql=[("delete from through_corridor_stop where corridor_id='tc_mie' and pos=1",)])
+    # ---- K303 첫 판의 시작과 글의 모순
+    def known(s,t,k=1):
+        def edit(d):d[t]['editions'][0]['start_known']=k
+        return dict(sql=[("update named_train_edition set start_known=? where train_id=? and edition=0",k,t)],edit=edit)
+    def test_start_contradiction(s):
+        for t in('nt_tsugaru','nt_rakuraku','nt_kitami','nt_musashino','nt_soya','nt_shinano','nt_izumo_sleeper','nt_aizu','nt_kinu'):s.hit('K303',t,'앞선 운행을 말하는 글',**s.known(t))
+    def test_start_contradiction_texts(s):
+        def said(text,k=1,quote=''):
+            R=A.collections.defaultdict(list);A._starts({'nt_x':{'ja':'きたみ','note':text,'editions':[{'start_known':k,'paths':[{'src':{'quote':quote}}]}]}},R);return bool(R['K303'])
+        for t in('같은 이름의 열차가 그 앞에도 다녔다.','1951~1992년의 급행 「きたみ」와는 다른 열차','이전의 「きたみ」들은 폐지된 다른 열차','급행 시절(1959~1989)은 넣지 않음.','급행 「きたみ」(1953~1968)를 특급으로 올린 날',
+            '1988-03-19부터 임시, 이 날부터 정기.','이름은 2012년부터 임시 열차에 쓰였다.','이름을 2017년에 되살림','「きたみ」의 부활'):s.assertTrue(said(t),t);s.assertFalse(said(t,0),t)
+        for q in('「きたみ」の名称が復活。','2024年に「きたみ」を再設定。','急行「きたみ」を特急に格上げ。','臨時列車時代から'):s.assertTrue(said('',quote=q),q)
+        # 다른 열차와 가르는 글, 다른 이름의 부활, 구간을 뺀 말, 선로가 달랐던 앞 열차는 모순이 아니다
+        for t in('신칸센 きたみ(nt_y)와 다른 열차라 ID를 가름.','豊岡 발착은 2016-03-26 없어짐, 2017-03-04 부활.','성수기 임시편은 넣지 않음.','같은 이름의 열차가 1950~1965년에도 다녔으나 선로가 달라 그대로 둠.','「おおぞら」의 부활'):s.assertFalse(said(t),t)
     def test_every_rule_has_a_case(s):
         with open(os.path.abspath(__file__),encoding='utf-8') as f:src=f.read()
         s.assertEqual([k for k in A.TITLES if f"hit('{k}'" not in src],[])

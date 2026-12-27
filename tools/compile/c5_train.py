@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # compile 구획 5-4: 이름 있는 열차(팩 named_train*)와 직통 띠(through_corridor*) (DESIGN §2.13). 원본은 data/overrides/named_trains.json·through_corridors.json.
 # 두 표 묶음은 노선·계통·분모·색과 이어지지 않는다. 여기서 만든 행을 다른 구획이 읽지 않고, 이름만 이름 DB로 간다.
-# 행 하나하나의 꼴(아는 값인지, 계통과 역이 있는지)은 여기서 멈춘다. 그날 달릴 수 있는 선로인지, 정차역 차례가 맞는지는 감사 K289~K302(tools/audit_named_trains.py)이 본다
+# 행 하나하나의 꼴(아는 값인지, 계통과 역이 있는지)은 여기서 멈춘다. 그날 달릴 수 있는 선로인지, 정차역 차례가 맞는지는 감사 K289~K303(tools/audit_named_trains.py)이 본다
 import re
 from lib import per4
 from rules import ovr
