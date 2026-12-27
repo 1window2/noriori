@@ -789,6 +789,9 @@ for (t,i),v in nm.items():
         for l in ('ko','en'):
             if not any((r[3],r[4],r[5])==(li,vf,vt) for r in v.get(l,[])):_nk.append((t,i,l,x,li,vf,vt))
 put('I093 읽기 없는 이름에 한국어·영어 행 없음',_nk)
+# 거꾸로 한국어나 영어만 기간이 나뉘어도 잡는다. 세 언어의 (노선, 기간) 모음이 같아야 한다 (三国芦原線 운행 계통의 한국어만 회사에 따라 나뉨, 2026-12-27)
+put('I093c 언어마다 이름의 기간이 다름',[(t,i,sorted(p_)) for (t,i),v in sorted(nm.items()) if not(t=='node' and i not in pub) and all(v.get(l) for l in ('ja','ko','en'))
+    for p_ in [{str((r[3],r[4],r[5])) for l in ('ko','en') for r in v[l]}^{str((r[3],r[4],r[5])) for r in v['ja']}] if p_])
 # 이름 행이 하나도 없는 대상은 위 두 검사가 돌지 않는다. 화면에 이름이 나오는 표마다 세 언어의 기본 이름이 있는지 따로 본다
 put('I093b 기본 이름이 없는 언어',[(t,i,l) for t,q in (('line','select id from line'),('operator','select id from operator'),('service','select id from service'),('named_train','select id from named_train'),('archive','select id from archive_stop union select id from archive_line'))
     for (i,) in m.execute(q+' order by 1') for l in ('ja','ko','en') if not any(r[3] is None and r[4] is None and r[5] is None for r in nm.get((t,i),{}).get(l,[]))])

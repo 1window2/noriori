@@ -572,3 +572,4 @@
 - {"date": "1949-11-29", "type": "open_stop", "route": "r_kanazawashinai_line_hashibacho_higashi_kanazawa", "node": "n_takamichimachi", "source": "hand"}
 - {"date": "1949-11-29", "type": "open_stop", "route": "r_kanazawashinai_line_nomachihirokoji_teramachi", "node": "n_teramachi_2_chome", "source": "hand"}
 - {"date": "1962-08-06", "type": "close_stop", "route": "r_kanazawashinai_line_kenrokuenshita_nomachi", "node": "n_saigawa_ohashi", "source": "wikipedia"}
+- {"date": "1954-12-21", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_chusetsu..n_dannoshima"], "source": "wikipedia"}

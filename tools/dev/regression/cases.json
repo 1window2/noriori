@@ -17363,7 +17363,7 @@ null
 {"id": "r8-r9-453", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kamijo_nagano", "b": "n_yudanaka", "line": "l_nagano_line_nagano", "km": 1.4, "until": "2025-12-01"},
 {"id": "r8-r9-454", "round": 8, "cause": null, "kind": "stopkm", "route": "r_nagareyama_line", "node": "n_kogane_joshi_old", "km": 2.5},
 {"id": "r8-r9-455", "round": 8, "cause": null, "kind": "edgekm", "a": "n_kogane_joshi_old", "b": "n_kogane_joshi", "km": 0.3},
-{"id": "r8-r9-456", "round": 8, "cause": null, "kind": "edgekm", "a": "n_chusetsu_old", "b": "n_chusetsu", "km": 0.4},
+{"id": "r8-r9-456", "round": 8, "cause": null, "kind": "edgekm", "a": "n_chusetsu_old", "b": "n_gonnoshima_old", "km": 1.1, "basis": "판 2026-12-27.5: 忠節(旧)–忠節 0.4 km 칸은 없던 선로라 옛 선로 忠節(旧)–近ノ島(旧) 1.1 km로 바꿈(1947·1948년 공중사진)"},
 {"id": "r8-r9-457", "round": 8, "cause": null, "kind": "link", "route": "r_uji_line", "node": "n_chushojima", "other_line": "l_keihan_main_line", "link_kind": "continue", "day": "1980-06-01", "next": "n_fushimi_momoyama", "basis": "三条 쪽 직통(되돌아감)"},
 {"id": "r8-r9-459", "round": 8, "cause": null, "kind": "hub", "a": "n_kyoto", "b": "n_kyotoekihachijoguchi", "basis": "출구 이름 꼬리 규칙"},
 {"id": "r8-r9-460", "round": 8, "cause": null, "kind": "absent", "node": "n_asahimachi_omuta", "basis": "기준일 전에 끝나 열람 전용이 된 역의 노드"},
@@ -20341,6 +20341,15 @@ null
 {"id": "v110-e25-3-sapporo_first_hue", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_sapporo_streetcar", "day": "2006-05-01", "hex": "98CB00", "basis": "판 2026-12-25.3(운행 계통 독립 점검 9의 지적, 2026-12-25): 市電만 그린 2006년 그림의 파랑은 쓰지 않고 시의 노선도가 칠한 연두를 씀(rules/line-colour.md)"},
 {"id": "v110-e25-3-sapporo_2013_hue", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_sapporo_streetcar", "day": "2013-11-01", "hex": "172A88", "basis": "판 2026-12-25.3(운행 계통 독립 점검 9의 지적, 2026-12-25): 2013-11-01 발행 노선도부터 짙은 남색"},
 {"id": "v110-e25-3-sapporo_2019_hue", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_sapporo_streetcar", "day": "2019-10-31", "hex": "172A88", "basis": "판 2026-12-25.3(운행 계통 독립 점검 9의 지적, 2026-12-25): 2019-10 발행 노선도까지 짙은 남색. 본 날(2016-10-22)을 바뀐 날로 적었던 것을 고침"},
-{"id": "v110-e25-3-sapporo_now_hue", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_sapporo_streetcar", "day": "2026-11-20", "hex": "B588BB", "basis": "판 2026-12-25.3(운행 계통 독립 점검 9의 지적, 2026-12-25): 지금의 노선도는 보라"}
+{"id": "v110-e25-3-sapporo_now_hue", "round": 15, "cause": "v110-line-colour", "kind": "svhue", "service": "s_sapporo_streetcar", "day": "2026-11-20", "hex": "B588BB", "basis": "판 2026-12-25.3(운행 계통 독립 점검 9의 지적, 2026-12-25): 지금의 노선도는 보라"},
+{"id": "v130-old-ibi-old-end", "round": 15, "cause": "v130-old-track", "kind": "edgelife", "a": "n_chusetsu_old", "b": "n_gonnoshima_old", "valid_to": "1954-12-21", "basis": "판 2026-12-27.5: 揖斐線 옛 선로는 忠節 이전일에 닫힘"},
+{"id": "v130-old-ibi-new-open", "round": 15, "cause": "v130-old-track", "kind": "edge_open", "a": "n_chusetsu", "b": "n_gonnoshima", "date": "1954-12-21", "basis": "판 2026-12-27.5: 揖斐線 새 忠節–近ノ島 선로는 忠節 이전일에 열림(전에는 1914-03-29)"},
+{"id": "v130-old-gonnoshima-moved", "round": 15, "cause": "v130-old-track", "kind": "moved", "old": "n_gonnoshima_old", "new": "n_gonnoshima", "date": "1954-12-21", "basis": "판 2026-12-27.5: 近ノ島은 忠節 이전과 함께 자리가 바뀜(기점 km 1.1 → 0.7)"},
+{"id": "v130-old-gonnoshima-line", "round": 15, "cause": "v130-old-track", "kind": "geomsrc", "a": "n_gonnoshima", "b": "n_dannoshima", "source": "hand", "basis": "판 2026-12-27.5: OSM 선형이 실제 선로에서 최대 40 m 벗어나 정사영상으로 읽은 선으로 바꿈"},
+{"id": "v130-old-azumada-line-west", "round": 15, "cause": "v130-old-track", "kind": "geomsrc", "a": "n_azumadasakaue", "b": "n_honshamae_toyohashi", "source": "hand", "basis": "판 2026-12-27.5: 東田本線 1950년 앞의 옛길(東雲通り) 선로. RailCL은 1950-04-07에 연 새 도로의 선로"},
+{"id": "v130-old-azumada-line-east", "round": 15, "cause": "v130-old-track", "kind": "geomsrc", "a": "n_honshamae_toyohashi", "b": "n_azumada_old", "source": "hand", "basis": "판 2026-12-27.5: 東田本線 옛 종점까지의 선로"},
+{"id": "v130-old-azumada-pos", "round": 15, "cause": "v130-old-track", "kind": "pos", "node": "n_azumada_old", "lat": 34.764093, "lon": 137.412362, "basis": "판 2026-12-27.5: 1945년 시가도의 선로 끝(오차 20 m)"},
+{"id": "v130-old-sendai-pos", "round": 15, "cause": "v130-old-track", "kind": "pos", "node": "n_sendai_senseki_old", "lat": 38.261755, "lon": 140.883719, "basis": "판 2026-12-27.5: 지상 仙石線 仙台의 실제 자리(1952-11-02 공중사진). 전 좌표는 지금 지하선 위라 530 m 어긋남"},
+{"id": "v130-old-echizen-name", "round": 15, "cause": "v130-old-track", "kind": "nmrow", "etype": "service", "node": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–三国港）", "valid_to": "2003-02-01", "basis": "판 2026-12-27.5: 운행 계통 이름의 기간을 세 언어가 같게 가짐"}
 ]
 }

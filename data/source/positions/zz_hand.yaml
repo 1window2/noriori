@@ -148,3 +148,4 @@
 - {"node": "n_teramachi_2_chome", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 (1954판 없음) m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
 - {"node": "n_teramachi_kanazawa", "lat": 36.546328, "lon": 136.65919, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_hanabusacho_kanazawa", "lat": 36.573827, "lon": 136.647816, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
+- {"node": "n_gonnoshima_old", "lat": 35.432842, "lon": 136.738303, "quality": "approx", "source": "hand", "checked": "2026-12-27"}

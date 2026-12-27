@@ -2,7 +2,7 @@
 # 이름 있는 열차(K289~K300)와 직통 띠(K301), 두 원본과 DB의 대조(K302) 무결성 감사 (DESIGN §2.13). 완성된 DB(build/master.sqlite·names.sqlite)의 모든 경로를 선로로 펼쳐 보고,
 # 까닭이 있어야 받는 것(분모 밖 칸, 되돌이, 상하행이 갈리는 본선, 재난 운휴)은 원본(data/overrides/named_trains.json)의 까닭 칸과 맞춘다. 쓰이지 않는 까닭도 지적이다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_named_trains.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다. 규칙이 정말 걸리는지는 tools/test_audit_named_trains.py가 본다
-import collections,datetime,json,os,re,sqlite3,sys
+import collections,datetime,functools,hashlib,itertools,json,os,re,sqlite3,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import per4
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,20 +17,31 @@ GENERIC={'特急','急行','快速','区間快速','特別快速','快速急行'
  'ブルートレイン','プレミアムカー','Q SEAT','ウィング・シート','阪伊特急','名伊特急','京伊特急','京奈特急','京橿特急','阪奈特急','吉野特急'}
 # 직통 띠 원본의 칸. 사람이 읽는 칸(ja·from_basis·trains·direct)은 DB에 없다. 여기에 없는 칸이 생기면 감사도 함께 고쳐야 한다
 LANE={'id','ja','tier','from','from_basis','to','trains','direct','skips_stations','parts','stops','src','confirmed_from','direction'}
+# 운행일 글(condition)과 앱이 그 글을 읽는 뜻(packages/noriori_core의 TrainDays: 平日로 시작하면 weekday, 休日のみ가 들면 holiday, 나머지는 other).
+# 앱은 글의 앞머리만 읽으므로 새 글은 앱이 어떻게 읽는지 보고 여기에 더한다. 철이나 제외일이 든 글은 앱이 요일만 읽는다는 것을 알고 받은 것만 있다
+CONDITIONS={
+ '平日のみ運転':'weekday','平日朝・夕のみ運転':'weekday','平日のみ運転（12月30日〜1月3日は運休）':'weekday',
+ '土休日のみ運転':'holiday','休日のみ運転':'holiday','金曜日・土休日のみ運転':'holiday','12月1日〜4月14日の休日のみ運転':'holiday',
+ '特定日のみ運転':'other','冬季のみ運転':'other','原則火曜日運休':'other','原則水曜日運休':'other','原則木曜日運休':'other','水曜日と第2・第4木曜日は運休':'other',
+ '火曜日は一般車両で運転':'other','冬期運休・水曜日を中心に運休日あり':'other','水・木曜日は「きらら」時刻表の◆印の列車で運転（他の日の時刻は要問い合わせ）':'other',
+ '月1回程度運転':'other','2013年2月まで月1回程度運転':'other',
+}
+# 다른 열차의 이름을 별칭으로 써도 되는 것: 리버티 차량의 열차는 けごん·きぬ·りょうもう로도 찾는다
+SHARED_ALIAS={('nt_revaty_kegon','nt_kegon'),('nt_revaty_kinu','nt_kinu'),('nt_revaty_ryomo','nt_ryomo')}
 KINDS={'shinkansen','ltd_exp','express','rapid','local','liner','airport','sightseeing','night','route_group'}
 TITLES={
  'K289':'열차 경로의 부분이 이어지지 않음(같은 역이 아니거나 선로 연결이 없음)',
  'K290':'열차 경로의 칸이 판의 기간에 없거나 다니지 않음',
- 'K291':'열차 정차역이 경로에 없거나 차례가 다르거나 그때 서는 역이 아님',
+ 'K291':'열차 정차역이 경로에 없거나 차례가 다르거나 그때 서는 역이 아니거나, 끝 역의 타기·내리기 전용이 거꾸로임',
  'K292':'분모 밖 칸이나 본선 곁 지선을 지나는데 까닭이 없음',
  'K293':'같은 칸을 두 번 지나는데 까닭이 없음',
  'K294':'선로가 갈리는 승하차 쌍을 사람이 고를 수 없음(기본 경로가 둘이거나 경로 이름이 없음)',
  'K295':'상하행이 갈리는 나란한 본선에서 어느 선로인지 확인한 기록이 없음',
- 'K296':'열차 판의 기간이 겹치거나 비었거나 길이가 0',
+ 'K296':'열차 판의 기간이 겹치거나 까닭 없이 비었거나 길이가 0이거나, 운행 꼴(historical)과 끝난 날이 맞지 않음',
  'K297':'열차 이름이나 경로의 근거(주소·열람일·글)가 없음',
  'K298':'열차 이름의 세 언어·읽기·출처가 빠짐',
  'K299':'열차의 ID나 이름이 노선·운행 계통이나 다른 열차와 겹침',
- 'K300':'등급 이름·차량 이름이 열차로 실렸거나 별칭의 대상이 없음',
+ 'K300':'등급 이름·차량 이름이 열차로 실렸거나, 별칭의 대상이 없거나 다른 열차의 이름이거나, 운행일 글이 확인한 목록에 없음',
  'K301':'직통 띠가 이어지지 않거나 다니지 않거나 정차역이 맞지 않거나, 시작을 모르는데 확인된 첫날이 없음',
  'K302':'열차·직통 띠의 원본(JSON) 칸이 DB와 다름',
 }
@@ -129,11 +140,9 @@ class Rails:
             if j is None:return at,(k,n)
             last=(k,j);at.append(last)
         return at,None
-def _between(ws,p,q):
-    """두 자리 사이의 칸 차례"""
-    (i,a),(j,b)=p,q
-    if i==j:return tuple(ws[i][0][a:b])
-    return tuple(ws[i][0][a:]+[e for w in ws[i+1:j] for e in w[0]]+ws[j][0][:b])
+def days_of(text):
+    """앱의 TrainDays.of와 같은 셈"""
+    return 'any' if not text else 'weekday' if text.startswith('平日') else 'holiday' if '休日のみ' in text else 'other'
 def _src_ok(x):return bool(isinstance(x,dict) and re.match('https?://',str(x.get('url') or '')) and re.fullmatch(r'\d{4}-\d\d-\d\d',str(x.get('read_on') or '')) and str(x.get('quote') or '').strip())
 def _trains(S,m,said,R):
     """K289~K296: 판마다 경로를 펼친다"""
@@ -146,13 +155,21 @@ def _trains(S,m,said,R):
     eds=collections.defaultdict(list)
     for i,k,f,fl,fh,tl,th,sk,st in q('select train_id,edition,valid_from,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,start_known,stops_known from named_train_edition order by train_id,edition'):eds[i].append((k,f,fl,fh,tl,th,sk,st))
     head={i:(a,b,c,d) for i,a,b,c,d in q('select id,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi from named_train')}
+    for i,c,t in q('select id,cadence,valid_to from named_train'):
+        if (c=='historical')==(t=='ongoing'):R['K296'].append((i,'다니는 열차인데 운행 꼴이 historical' if t=='ongoing' else '끝난 열차인데 운행 꼴이 historical이 아님',c,t))
     for i in sorted(set(head)-set(eds)):R['K296'].append((i,'판이 없음'))
     for k in sorted(set(parts)-{(i,k,p[0]) for (i,k),v in paths.items() for p in v}):R['K289'].append((*k,'경로 줄이 없는 부분'))
     for i,es in eds.items():
         # ---- K296 판의 기간
+        # 판은 차례대로이고 겹치지 않는다. 재난 운휴나 이름의 부활로 쉰 공백은 다음 판에 까닭(gap_why)이 있을 때만 받는다
+        whys=[str(e.get('gap_why') or '').strip() for e in (said.get(i) or {}).get('editions') or []]
+        if whys and whys[0]:R['K296'].append((i,0,'첫 판에 공백의 까닭이 있음'))
         for x,y in zip(es,es[1:]):
+            why=y[0]<len(whys) and whys[y[0]]
             if y[2]<x[5]:R['K296'].append((i,y[0],'앞 판과 겹침',x[5],y[2]))
-            elif x[4]<y[3]:R['K296'].append((i,y[0],'앞 판과 사이가 빔',x[4],y[3]))
+            elif x[4]<y[3]:
+                if not why:R['K296'].append((i,y[0],'앞 판과 까닭 없이 사이가 빔',x[4],y[3]))
+            elif why:R['K296'].append((i,y[0],'공백이 없는데 까닭이 있음',x[4]))
         if i in head and head[i]!=(es[0][2],es[0][3],es[-1][4],es[-1][5]):R['K296'].append((i,'열차의 기간이 판의 처음·끝과 다름',head[i]))
         for k,f,fl,fh,tl,th,sk,known in es:
             key=(i,k);ev=((said.get(i) or {}).get('editions') or [])[k:k+1];ev=ev[0] if ev else {}
@@ -188,6 +205,13 @@ def _trains(S,m,said,R):
                 for (z,n,u) in sp:
                     if not S.stoppable(pt[z][0],n,a,b):R['K291'].append((*w,'그때 서는 역이 아님',pt[z][0],n))
                 if sp and (sp[0][1]!=pt[0][1] or sp[-1][1]!=pt[-1][2]):R['K291'].append((*w,'경로의 두 끝이 정차역이 아님',sp[0][1],sp[-1][1]))
+                # 정차역을 모르는 경로는 앱이 그날 서는 역을 모두 고르게 한다. 두 끝이 그 계통의 역이 아니면(이관 앞의 옛 계통을 적음) 고를 역이 없다
+                if not sp:
+                    for r,n in ((pt[0][0],pt[0][1]),(pt[-1][0],pt[-1][2])):
+                        if not S.stoppable(r,n,a,b):R['K291'].append((*w,'정차역을 모르는 경로의 끝이 그때 서는 역이 아님',r,n))
+                # 타고 내리기의 전용은 적은 차례의 말이다. 첫 역은 내릴 수 없고 끝 역은 탈 수 없으므로 거꾸로 적은 것이다
+                if sp and sp[0][2]=='alight_only':R['K291'].append((*w,'첫 역이 내리기 전용',sp[0][1]))
+                if sp and sp[-1][2]=='board_only':R['K291'].append((*w,'끝 역이 타기 전용',sp[-1][1]))
                 if len(sp)==1:R['K291'].append((*w,'정차역이 하나뿐'))
                 # ---- K292 분모 밖 칸과 본선 곁 지선
                 ex={e for e in es_ if any(x<b and a<y for x,y in S.extra.get(e,()))};told={e for z in pv.get('extra',()) if str(z.get('why') or '').strip() for e in z['edges']}
@@ -219,6 +243,8 @@ def _trains(S,m,said,R):
                 rides.append((p,direction,default,pt,ws,at,sp))
             for z in sorted(set(off)-used):R['K290'].append((*key,'운휴 까닭에 맞는 운휴가 없음',z))
             _choices(S,key,ps,rides,d,R)
+@functools.lru_cache(None)
+def _mark(e):return int.from_bytes(hashlib.sha256(e.encode()).digest()[:16],'big')
 def _choices(S,key,ps,rides,d,R):
     """K294 기본 경로와, 두 역 사이의 선로가 경로마다 다른 승하차 쌍"""
     names=[tuple(p[3:]) for p in ps]
@@ -229,14 +255,20 @@ def _choices(S,key,ps,rides,d,R):
         if len(set(names))<len(names):R['K294'].append((*key,'경로 이름이 같음'))
     way=collections.defaultdict(lambda:collections.defaultdict(set))
     for p,direction,default,pt,ws,at,sp in rides:
+        # 경로가 하나이고 같은 역에 두 번 서지 않으면 두 역 사이의 선로는 늘 하나다(판이 1,000개라 모든 쌍을 펴면 오래 걸린다)
+        if sp and len(rides)==1 and len({S.group[n] for _,n,_ in sp})==len(sp):continue
         if sp:pts=[(S.group[n],z,u) for (_,n,u),z in zip(sp,at)]
         else:pts=[(S.group[n],(i,j),'stop') for i,w in enumerate(ws) for j,n in enumerate(w[1]) if S.stoppable(pt[i][0],n,d,day(d,1))]   # 정차역을 모르면 그날 서는 역 모두
-        for x in range(len(pts)):
-            for y in range(x+1,len(pts)):
-                if pts[x][0]==pts[y][0]:continue
-                e=frozenset(_between(ws,pts[x][1],pts[y][1]))
-                if pts[x][2]!='alight_only' and pts[y][2]!='board_only':way[pts[x][0],pts[y][0]][e].add((p,default))
-                if direction=='both' and pts[y][2]!='board_only' and pts[x][2]!='alight_only':way[pts[y][0],pts[x][0]][e].add((p,default))
+        # 두 자리 사이의 칸 묶음은 칸마다 정한 큰 수의 합으로 견준다: 앞에서부터 더한 값의 차라 쌍마다 칸을 늘어놓지 않는다. 같은 칸을 두 번 지나는 길만 묶음을 펴서 더한다
+        flat_=[e for w in ws for e in w[0]];sums=list(itertools.accumulate(map(_mark,flat_),initial=0));base=list(itertools.accumulate((len(w[0]) for w in ws),initial=0))
+        once=len(set(flat_))==len(flat_);spot=[(g,base[i]+j,u!='alight_only',u!='board_only') for g,(i,j),u in pts]
+        for x,(gx,i,on,_) in enumerate(spot):
+            if not on:continue
+            for gy,j,_,off in spot[x+1:]:
+                if gx==gy or not off:continue
+                e=sums[j]-sums[i] if once else sum(map(_mark,set(flat_[i:j])))
+                way[gx,gy][e].add((p,default))
+                if direction=='both':way[gy,gx][e].add((p,default))
     bad={}
     for pair,v in way.items():
         if len(v)<2:continue
@@ -288,13 +320,16 @@ def _names(S,m,n,said,R):
         if (v.get('ja') or ('',))[0] in GENERIC:R['K300'].append((i,v['ja'][0],'등급이나 차량의 이름'))
     for i,k in kind.items():
         if k not in KINDS:R['K300'].append((i,k,'모르는 종별'))
-    seen=set()
     for i,l,t,k in q(n,"select entity_id,lang,text,kind from alias where entity_type='named_train'"):
         if i not in ids:R['K300'].append((i,t,'별칭의 대상이 없음'))
         if k not in('alias','brand') or not (t or '').strip():R['K300'].append((i,t,'별칭의 갈래가 틀림',k))
+        for o in sorted(same.get((l,flat(t)),set())-{i}):
+            if (i,o) not in SHARED_ALIAS:R['K300'].append((i,t,'다른 열차의 이름과 같은 별칭',o))
         if flat(t) in {flat(z[0]) for z in name.get(i,{}).values()}:R['K300'].append((i,t,'제 이름과 같은 별칭'))
     found={i for i, in q(n,"select distinct entity_id from search where entity_type='named_train'")}
     for i in sorted(ids^found):R['K300'].append((i,'찾기 색인과 다름'))
+    for i,k,p,c in q(m,"select train_id,edition,path,condition from named_train_path where condition is not null"):
+        if CONDITIONS.get(c)!=days_of(c):R['K300'].append((i,k,p,'확인한 목록에 없는 운행일 글이거나 앱이 다르게 읽음',c))
 def _corridors(S,m,R):
     """K301 직통 띠"""
     q=lambda x:[tuple(r) for r in m.execute(x)]
@@ -346,7 +381,7 @@ def _same(m,n,said,lanes,R):
     said_=lambda s:s['url']+f" ({s['read_on']} 열람)"+(' '+s['quote'] if s.get('quote') else '')
     def whys(p):return [z['why'] for c in ('extra','branch','parallel') for z in p.get(c) or ()]+[z for z in (p.get('reverse'),) if z]
     match('경로의 근거',{(i,k,j):[(' | '.join([said_(p['src']),*whys(p)]),)] for i,k,j,p in P},by(m,'select train_id,edition,path,src from named_train_path',3))
-    match('판의 근거',{(i,k):[(' | '.join(dict.fromkeys(p['src']['url'] for p in e['paths']))+''.join(f" | 운휴 {z['from']}~{z['to']}: {z['why']}" for z in e.get('suspended') or ()),)] for i,k,e in E},by(m,'select train_id,edition,src from named_train_edition',2))
+    match('판의 근거',{(i,k):[(' | '.join(dict.fromkeys(p['src']['url'] for p in e['paths']))+''.join(f" | 운휴 {z['from']}~{z['to']}: {z['why']}" for z in e.get('suspended') or ())+(f" | 앞 판과의 공백: {e['gap_why']}" if e.get('gap_why') else ''),)] for i,k,e in E},by(m,'select train_id,edition,src from named_train_edition',2))
     # 날짜 칸의 _lo·_hi는 앱이 견주는 값이다. 원문이 같아도 따로 어긋날 수 있다
     span=lambda x:[tuple(per4(x['from'],x['to']))];LH='valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi'
     match('열차의 기간',{i:span({'from':x['editions'][0]['from'],'to':x['editions'][-1]['to']}) for i,x in said.items()},by(m,f'select id,{LH} from named_train',1))

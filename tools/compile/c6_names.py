@@ -416,11 +416,18 @@ WARN['line_unused_name']=_LUN
 _cur_ja={}
 for x in names:
     if x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):_cur_ja.setdefault((x['entity_type'],x['id']),x)
+_svc_all=collections.defaultdict(dict)
+for x in names:
+    if x['entity_type']=='service' and x['lang'] in ('ko','en') and not x.get('line'):_svc_all[x['id'],x['lang']][x.get('valid_from'),x.get('valid_to')]=x['text']
+def _svc_dif(x):
+    return any(v_.get((x.get('valid_from'),x.get('valid_to')),v_.get((None,None)))!=v_.get((None,None)) for v_ in (_svc_all[x['id'],l_] for l_ in ('ko','en')))
 _same_per=set();_kmove=[]
 for x in names:
     if x['lang']!='ja' or x.get('line') or not (x.get('valid_from') or x.get('valid_to')):continue
     c_=_cur_ja.get((x['entity_type'],x['id']))
     if c_ and c_['text']==x['text'] and (not x.get('kana') or not c_.get('kana') or x['kana']==c_['kana']):
+        # 운행 계통은 한국어 이름 앞에 회사가 붙어, 일본어가 같아도 그 기간 한국어·영어가 지금과 다를 수 있다(京福電気鉄道 → えちぜん鉄道 三国芦原線 2003). 그때는 세 언어를 같은 기간으로 둔다 (2026-12-27)
+        if x['entity_type']=='service' and _svc_dif(x):continue
         _same_per.add((x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')))
         # 빼는 기간 행에만 읽기가 있으면 같은 글자 지금 이름의 읽기다(같은 노드의 자기 이름). 지금 이름에 옮기고, 읽기가 없어 일본어 표기 그대로(ja_as_is)이던
         # 한국어·영어도 그 기간 행의 것으로 바꾼다 (京阪 別所 옛 자리: 1940–1967 「別所 べっしょ」 행을 빼며 지금 이름 別所가 읽기 없이 남던 것, 10회차 G1 kinki_1-08)

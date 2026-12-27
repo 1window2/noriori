@@ -32,15 +32,30 @@ void main() {
     if (skip == null) await db.close();
   });
 
-  /// 판의 마지막 날(다니는 판이면 기준일). 그날 철이 지나 쉬는 노선(ガーラ湯沢支線)을 지나는 경로는 쉬기 전날이다.
+  /// 경로가 지나는 칸. 계통의 역 차례에서 부분의 두 끝 사이다.
+  Set<String> edgesOf(NetTrainPath path) => {
+        for (final part in path.parts)
+          if (network.stops(part.routeId).map((stop) => stop.node).toList() case final nodes)
+            if ([nodes.indexOf(part.from), nodes.indexOf(part.to)]..sort() case [final lo, final hi] when lo >= 0)
+              for (var i = lo; i < hi; i++) ...network.edgesBetween(part.routeId, nodes[i], nodes[i + 1]),
+      };
+
+  /// 판의 마지막 날(다니는 판이면 기준일). 그날 철이 지나 쉬는 노선(ガーラ湯沢支線)을 지나는 경로와, 재난 운휴 중에 끝난 판
+  /// (SLやまぐち 2013, ゆふいんの森 2018)은 쉬기 전날이다.
   String dayOf(NetTrainEdition edition, NetTrainPath path) {
     final asOf = network.data.asOf!;
-    final day = edition.period.ended ? earlier(dayBefore(edition.period.toLo), asOf) : asOf;
+    var day = edition.period.ended ? earlier(dayBefore(edition.period.toLo), asOf) : asOf;
     final routes = {for (final part in path.parts) part.routeId};
     for (final off in network.data.seasonOff) {
       if (routes.contains(off.routeId) || routes.any((r) => off.routeId == null && network.routes[r]?.lineId == off.lineId)) {
         if (stateOnDay(day, off.period).possible) return dayBefore(off.period.fromLo);
       }
+    }
+    final halts = [for (final edge in edgesOf(path)) for (final life in network.livesOf(edge)) if (life.suspended) life.period];
+    for (var i = 0; i < halts.length; i++) {
+      if (!stateOnDay(day, halts[i]).possible) continue;
+      day = dayBefore(halts[i].fromLo);
+      i = -1;
     }
     return day;
   }
@@ -61,8 +76,8 @@ void main() {
     ];
   }
 
-  test('열차 268개의 모든 판·경로·방향이 두 끝과 가운데 역 쌍에서 법적 노선 구간으로 풀린다', () {
-    expect(network.data.trains, hasLength(268));
+  test('열차 269개의 모든 판·경로·방향이 두 끝과 가운데 역 쌍에서 법적 노선 구간으로 풀린다', () {
+    expect(network.data.trains, hasLength(269));
     final bad = <String>[];
     var checked = 0;
     final seen = <String>{};
@@ -109,7 +124,7 @@ void main() {
     }
     printOnFailure('$checked쌍');
     expect(bad, isEmpty, reason: bad.take(60).join('\n'));
-    expect(seen, hasLength(268));
+    expect(seen, hasLength(269));
   }, skip: skip, timeout: const Timeout(Duration(minutes: 5)));
 
   const day = '2026-11-20'; // 금요일

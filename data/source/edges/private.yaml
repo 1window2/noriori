@@ -5218,7 +5218,6 @@
 - {"id": "e_011652", "a": "n_oroshi", "b": "n_yamagami", "seed_line": "l_dachi_line"}
 - {"id": "e_011653", "a": "n_yamagami", "b": "n_dachi", "seed_line": "l_dachi_line"}
 - {"id": "e_011654", "a": "n_dachi", "b": "n_higashidachi", "seed_line": "l_dachi_line"}
-- {"id": "e_011655", "a": "n_chusetsu_old", "b": "n_chusetsu", "seed_line": "l_ibi_line"}
 - {"id": "e_011656", "a": "n_chusetsu", "b": "n_gonnoshima", "seed_line": "l_ibi_line"}
 - {"id": "e_011657", "a": "n_gonnoshima", "b": "n_dannoshima", "seed_line": "l_ibi_line"}
 - {"id": "e_011658", "a": "n_dannoshima", "b": "n_shikke", "seed_line": "l_ibi_line"}

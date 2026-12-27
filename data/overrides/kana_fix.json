@@ -4239,11 +4239,6 @@
 "kana": "ほんまちいっちょうめ～ほんまちろくちょうめ",
 "source": "names.sqlite node kana: n_honmachi_1_chome=ほんまちいっちょうめ; n_honmachi_6_chome=ほんまちろくちょうめ"
 },
-"route:r_ibi_line": {
-"text": "忠節～本揖斐",
-"kana": "ちゅうせつ～ほんいび",
-"source": "names.sqlite node kana: n_chusetsu=ちゅうせつ; n_hon_ibi=ほんいび"
-},
 "route:r_ibusuki_makurazaki_line": {
 "text": "鹿児島中央～枕崎",
 "kana": "かごしまちゅうおう～まくらざき",

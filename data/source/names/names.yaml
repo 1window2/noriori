@@ -58368,6 +58368,7 @@
 - {"entity_type": "service", "id": "s_sangi", "lang": "ko", "text": "산기 철도 산기선 (킨테츠토미다–니시후지와라)", "source": "hand"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–三国港）", "kana": "みくにあわらせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "에치젠 철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–三国港）", "kana": "みくにあわらせん", "source": "hand", "valid_from": null, "valid_to": "2003-02-01"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "ko", "text": "케이후쿠 전기철도 미쿠니아와라선 (후쿠이–미쿠니미나토)", "source": "hand", "valid_from": null, "valid_to": "2003-02-01"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ja", "text": "三河線（知立–猿投）", "kana": "みかわせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "ko", "text": "메이테츠 미카와선 (치류–사나게)", "source": "hand"}

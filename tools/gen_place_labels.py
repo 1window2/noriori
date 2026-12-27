@@ -3,8 +3,10 @@
 # 온라인 배경(OpenFreeMap)의 지명은 쓰지 않는다: 나라 칸이 없어 한국·러시아·北方領土의 지명을 가를 수 없고, 한국어 표기도 앱과 다르다.
 # 도도부현 자리는 data/base/pref.geojson의 가장 큰 땅에서 가장자리와 가장 먼 점이고, 이름은 앱 번역(prefNames)이다.
 # 시는 data/base/places.csv다(좌표·인구·영어 이름은 Wikidata CC0, 한국어는 앱의 같은 이름 역 표기, ko_source가 hand인 행은 같은 표기법으로 손으로 적음).
+# Wikidata 좌표가 도심에서 8km 넘게 벗어난 8곳(富山·鶴岡·佐伯·秩父·小松·久慈·日向·浜田)은 앱의 그 역 좌표를, 青森의 인구는 2025년 국세조사 확정값을 쓴다.
+# tier는 이름이 나타나는 단계(1~3), sort_group은 자리를 잡는 차례다: 1 현청 소재지·정령시, 2 3대 도시권 밖 중핵시·지방 거점, 3 근교 중핵시·10만 이상, 4 외딴 소거점, 5 도쿄·오사카 근교, 6 소도시
 #   python3 -I tools/gen_place_labels.py           apps/noriori/lib/features/map/place_labels.g.dart를 다시 쓴다
-#   python3 -I tools/gen_place_labels.py --check   다시 만든 글이 파일과 다르거나, 지명 하나라도 일본 땅 밖이거나, 도로 번호 범위가 땅과 어긋나면 멈춘다
+#   python3 -I tools/gen_place_labels.py --check   다시 만든 글이 파일과 다르거나, 지명 하나라도 일본 땅 밖이거나, 시의 단계가 뒤집혔거나, 도로 번호 범위가 땅과 어긋나면 멈춘다
 import csv,json,math,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base_exclude import load_polys,ring_area
@@ -58,18 +60,33 @@ def prefs():
 
 def cities():
     with open(os.path.join(ROOT,'data','base','places.csv'),encoding='utf-8',newline='') as f:rows=list(csv.DictReader(f))
-    return sorted(rows,key=lambda r:(int(r['tier']),-int(r['pop']),r['code']))
+    return sorted(rows,key=lambda r:(int(r['tier']),int(r['sort_group']),-int(r['pop']),r['code']))
 
 def render():
     q=lambda s:"'"+s.replace("'",r"\'")+"'"
     return '\n'.join(['// 만든 도구: tools/gen_place_labels.py (손으로 고치지 않는다). 원본: data/base/pref.geojson, data/base/places.csv','',
         '/// 도도부현 이름표 자리. 차례는 도도부현 번호(1~47)이고 이름은 앱 번역이다','const prefLabelSpots = <(double lat, double lon)>[',
         *[f'  ({la}, {lo}),' for la,lo in prefs()],'];','',
-        '/// 시 이름표. 앞에 있을수록 먼저 자리를 잡는다. [major]는 현청 소재지·정령시·지역 거점이다',
-        'const cityLabels = <({double lat, double lon, bool major, String ja, String ko, String en})>[',
-        *[f"  (lat: {r['lat']}, lon: {r['lon']}, major: {'true' if r['tier']=='1' else 'false'}, ja: {q(r['ja'])}, ko: {q(r['ko'])}, en: {q(r['en'])})," for r in cities()],'];','',
+        '/// 시 이름표. 앞에 있을수록 먼저 자리를 잡는다. [tier]는 이름이 나타나는 단계다: 1 현청 소재지·정령시·지방 거점, 2 근교 중핵시·10만 이상·외딴 소거점, 3 대도시 근교와 소도시',
+        'const cityLabels = <({double lat, double lon, int tier, String ja, String ko, String en})>[',
+        *[f"  (lat: {r['lat']}, lon: {r['lon']}, tier: {r['tier']}, ja: {q(r['ja'])}, ko: {q(r['ko'])}, en: {q(r['en'])})," for r in cities()],'];','',
         '/// 도로 번호를 그리는 범위(경도, 위도). 일본 땅은 모두 안, 주변국 땅은 모두 밖이다','const roadNumberArea = <List<double>>[',
         *[f'  [{x}, {y}],' for x,y in ROAD_AREA],'];',''])
+
+def km(a,b):
+    p,q=math.radians(float(a['lat'])),math.radians(float(b['lat']))
+    return 6371*math.acos(min(1,math.sin(p)*math.sin(q)+math.cos(p)*math.cos(q)*math.cos(math.radians(float(a['lon'])-float(b['lon'])))))
+
+def order(rows):
+    """단계와 차례: 묶음마다 단계가 하나인가, 현청 소재지 47·정령시 20을 합친 52곳만 첫 묶음인가, 25km 안에서 작은 시가 더 큰 시보다 먼저 나타나지 않는가"""
+    bad=[f"단계와 묶음이 맞지 않음: {r['ja']} ({r['tier']}, {r['sort_group']})" for r in rows if (r['tier'],r['sort_group']) not in {('1','1'),('1','2'),('2','3'),('2','4'),('3','5'),('3','6')}]
+    first=sum(r['sort_group']=='1' for r in rows)
+    if first!=52:bad.append(f'현청 소재지·정령시가 52곳이 아님: {first}')
+    if len({r['code'] for r in rows})<len(rows):bad.append('같은 지자체 코드가 두 번 나옴')
+    for a in rows:
+        if a['sort_group']=='1':continue
+        bad+=[f"작은 시가 가까운 큰 시보다 앞 단계: {a['ja']} > {b['ja']}" for b in rows if int(a['tier'])<int(b['tier']) and int(a['pop'])<int(b['pop']) and km(a,b)<=25]
+    return bad
 
 def check():
     bad=[]
@@ -78,12 +95,13 @@ def check():
     for r in cities():
         x,y=float(r['lon']),float(r['lat'])
         if not any(a<=x<=c and b<=y<=d and inside(q[0],x,y) for a,b,c,d,q in boxes):bad.append(f"일본 땅 밖의 지명: {r['ja']} ({y}, {x})")
+    bad+=order(cities())
     for q in land:
         if any(not inside(ROAD_AREA,*p[:2]) for p in q[0]):bad.append(f'도로 번호 범위 밖의 일본 땅: {q[0][0]}')
     for q in load_polys('foreign.geojson'):
         if any(inside(ROAD_AREA,*p[:2]) for p in q[0]):bad.append(f'도로 번호 범위 안의 주변국 땅: {q[0][0]}')
     if bad:print('\n'.join(bad[:30]));raise SystemExit(f'지명 이름표 {len(bad)}건')
-    print('지명 이름표 확인: 도도부현 47, 시',len(cities()))
+    print('지명 이름표 확인: 도도부현 47, 시',len(cities()),'(단계마다',*(sum(r['tier']==k for r in cities()) for k in '123'),end=')\n')
 
 if __name__=='__main__':
     if '--check' in sys.argv:check()

@@ -25,7 +25,7 @@ The main third-party data in the pack:
 - GSI optimised vector tiles, railway centre lines (GSI terms of use, Public Data License 1.0)
 - OpenStreetMap (ODbL 1.0, only in rail-osm.pmtiles)
 - Natural Earth (public domain, neighbouring land in base.pmtiles and the borders between those countries). Made with Natural Earth
-- station_database and Japanese Wikipedia (CC BY-SA 4.0), Wikidata (CC0 1.0; also the coordinates, populations and English names of the city labels in data/base/places.csv, and the approximate colours of lines with no colour in operator documents, snapshot in data/source/colors/wikidata_p465.json)
+- station_database and Japanese Wikipedia (CC BY-SA 4.0), Wikidata (CC0 1.0; also the coordinates, populations and English names of the city labels in data/base/places.csv, except 8 coordinates taken from the main station in this database and the population of Aomori from Aomori Prefecture, and the approximate colours of lines with no colour in operator documents, snapshot in data/source/colors/wikidata_p465.json)
 The map background is fetched online and is not part of the pack: OpenFreeMap (© OpenMapTiles, data from OpenStreetMap) and, for the terrain map, Terrain Tiles (Mapzen, AWS Open Data).
 SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration.
 Licenses of code dependencies are shown in the app under Settings > Open source licenses.

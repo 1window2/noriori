@@ -10,6 +10,7 @@ B=os.path.join(A.ROOT,'build')
 def mem(name):
     out=sqlite3.connect(':memory:');src=open_ro(os.path.join(B,name));src.backup(out);src.close();return out
 M0,N0=mem('master.sqlite'),mem('names.sqlite');D0,L0=A.load(),A.load('through_corridors.json')
+def D(i):return next(x for x in D0['rows'] if x['id']==i)
 class Audit(unittest.TestCase):
     def go(s,sql=(),nsql=(),edit=None):
         m,n=sqlite3.connect(':memory:'),sqlite3.connect(':memory:');M0.backup(m);N0.backup(n)
@@ -33,12 +34,23 @@ class Audit(unittest.TestCase):
         ("update named_train set valid_from='1985-03-14',valid_from_lo='1985-03-14',valid_from_hi='1985-03-14' where id='nt_haruka'",)])
     def test_umeda_suspended(s):s.hit('K290','nt_haruka','suspended',sql=[("update edge_life set status='suspended' where edge_id='e_000701' and valid_to='ongoing'",)])
     def test_closed_cell(s):s.hit('K290','nt_nozomi',sql=[("delete from edge_life where edge_id=(select edge_id from route_edge where route_id='r_tokaido_shinkansen' order by seq limit 1)",)])
-    def test_suspension_needs_reason(s):s.hit('K290','nt_sakura','suspended',edit=lambda d:d['nt_sakura']['editions'][0].pop('suspended'))
+    def test_suspension_needs_reason(s):s.hit('K290','nt_sakura','suspended',edit=lambda d:next(e for e in d['nt_sakura']['editions'] if e.get('suspended')).pop('suspended'))
     def test_stale_suspension(s):s.hit('K290','nt_nozomi','맞는 운휴가 없음',edit=lambda d:d['nt_nozomi']['editions'][0].update(suspended=[{'from':'2026-07-29','to':'2026-09-18','edges':['e_004665'],'why':'시험'}]))
     # ---- K291 정차역
     def test_stop_off_path(s):s.hit('K291','nt_hikari','경로에 없거나',sql=[("update named_train_stop set node_id='n_sapporo' where train_id='nt_hikari' and path=0 and pos=1",)])
     def test_stop_order(s):s.hit('K291','nt_hikari','경로에 없거나',sql=[("update named_train_stop set pos=-1 where train_id='nt_hikari' and path=0 and pos=3",)])
     def test_not_a_stop(s):s.hit('K291','nt_hikari','서는 역이 아님',sql=[("update route_stop set is_stop=0 where route_id='r_tokaido_shinkansen' and node_id=(select node_id from named_train_stop where train_id='nt_hikari' and path=0 and pos=1)",)])
+    # 이관 앞의 국철 宮津線 계통을 적으면 칸은 같아 K290을 지나가지만 2016년에 서는 역이 없다
+    def test_unknown_stops_wrong_route(s):s.hit('K291','nt_tango_akamatsu','끝이 그때 서는 역이 아님',sql=[("update named_train_part set route_id='r_miyazu_line' where train_id='nt_tango_akamatsu' and edition=0",)])
+    # 원본과 DB를 똑같이 틀리게 적어도 걸린다(K302가 잡아 주는 것이 아니다)
+    def use(s,at,use):
+        k=len(D('nt_hikari')['editions'])-1;pos=len(D('nt_hikari')['editions'][k]['paths'][0]['stops'])-1 if at else 0
+        def edit(d):d['nt_hikari']['editions'][k]['paths'][0]['stops'][pos][2]=use
+        return dict(sql=[("update named_train_stop set use=? where train_id='nt_hikari' and edition=? and path=0 and pos=?",use,k,pos)],edit=edit)
+    def test_first_stop_alight_only(s):s.hit('K291','nt_hikari','첫 역이 내리기 전용',**s.use(0,'alight_only'))
+    def test_last_stop_board_only(s):s.hit('K291','nt_hikari','끝 역이 타기 전용',**s.use(1,'board_only'))
+    def test_end_stop_use_ok(s):
+        for at,use in((0,'board_only'),(1,'alight_only')):s.assertEqual([r for r in s.go(**s.use(at,use))['K291'] if r[0]=='nt_hikari'],[])
     # ---- K292 분모 밖 칸·지선
     def test_extra(s):s.hit('K292','nt_haruka','분모 밖',edit=lambda d:s.path('nt_haruka')(d).pop('extra'))
     def test_extra_stale(s):s.hit('K292','nt_nozomi','지나지 않는',edit=lambda d:s.path('nt_nozomi')(d).update(extra=[{'edges':['e_000701'],'why':'시험'}]))
@@ -58,6 +70,18 @@ class Audit(unittest.TestCase):
     # ---- K296 기간
     def test_edition_overlap(s):s.hit('K296','nt_meihan','겹침',sql=[("update named_train_edition set valid_from_lo='1969-01-01',valid_from_hi='1969-01-01' where train_id='nt_meihan' and edition=2",)])
     def test_edition_gap(s):s.hit('K296','nt_meihan','사이가 빔',sql=[("update named_train_edition set valid_from_lo='1971-01-01',valid_from_hi='1971-01-01' where train_id='nt_meihan' and edition=2",)])
+    # 까닭(gap_why)이 있는 공백만 받는다. 까닭이 있어도 겹침과 거꾸로 된 차례는 그대로 걸린다
+    GAP=[("update named_train_edition set valid_from='1971-01-01',valid_from_lo='1971-01-01',valid_from_hi='1971-01-01' where train_id='nt_meihan' and edition=2",)]
+    def why(s,text,k=2):return lambda d:d['nt_meihan']['editions'][k].update(gap_why=text)
+    def test_edition_gap_with_reason(s):s.assertEqual([r for r in s.go(sql=s.GAP,edit=s.why('시험: 재난 운휴'))['K296'] if r[0]=='nt_meihan'],[])
+    def test_edition_gap_blank_reason(s):s.hit('K296','nt_meihan','사이가 빔',sql=s.GAP,edit=s.why(' '))
+    def test_edition_gap_stale_reason(s):s.hit('K296','nt_meihan','공백이 없는데',edit=s.why('시험'))
+    def test_first_edition_gap_reason(s):s.hit('K296','nt_meihan','첫 판에',edit=s.why('시험',0))
+    def test_overlap_with_reason(s):s.hit('K296','nt_meihan','겹침',edit=s.why('시험'),sql=[("update named_train_edition set valid_from_lo='1969-01-01',valid_from_hi='1969-01-01' where train_id='nt_meihan' and edition=2",)])
+    def test_reversed_order_with_reason(s):s.hit('K296','nt_meihan','겹침',edit=s.why('시험'),sql=[("update named_train_edition set valid_from_lo='1950-01-01',valid_from_hi='1950-01-01',valid_to_lo='1951-01-01',valid_to_hi='1951-01-01' where train_id='nt_meihan' and edition=2",)])
+    # 운행 꼴: 다니는 열차는 historical이 아니고, 끝난 열차는 historical이다
+    def test_running_historical(s):s.hit('K296','nt_nozomi','다니는 열차',sql=[("update named_train set cadence='historical' where id='nt_nozomi'",)],edit=lambda d:d['nt_nozomi'].update(cadence='historical'))
+    def test_ended_regular(s):s.hit('K296','nt_ginga','끝난 열차',sql=[("update named_train set cadence='regular' where id='nt_ginga'",)],edit=lambda d:d['nt_ginga'].update(cadence='regular'))
     def test_zero_length(s):s.hit('K296','nt_ginga','길이가 0',sql=[("update named_train_edition set valid_to_lo=valid_from_lo,valid_to_hi=valid_from_hi where train_id='nt_ginga'",)])
     # ---- K297·K298 근거와 이름
     def test_name_source(s):s.hit('K297','nt_nozomi','이름의 근거',edit=lambda d:d['nt_nozomi']['name_src'].update(quote=''))
@@ -68,6 +92,17 @@ class Audit(unittest.TestCase):
     def test_same_as_service(s):s.hit('K299','nt_nozomi','운행 계통과 같은',nsql=[("update name set text=(select text from name where entity_type='service' and lang='ja' limit 1) where entity_id='nt_nozomi' and lang='ja'",)])
     def test_same_time_same_name(s):s.hit('K299','nt_hikari','같은 때 다니는',nsql=[("update name set text='のぞみ' where entity_id='nt_hikari' and lang='ja'",)])
     def test_generic(s):s.hit('K300','nt_nozomi','차량의 이름',nsql=[("update name set text='ひのとり' where entity_id='nt_nozomi' and lang='ja'",)])
+    # 다른 열차의 이름을 별칭으로 쓴 것. 허용 목록의 셋은 test_clean이 지나간다
+    def test_alias_other_train(s):s.hit('K300','nt_nozomi','다른 열차의 이름',nsql=[("insert into alias(entity_type,entity_id,lang,text,kind) values('named_train','nt_nozomi','ja','ひかり','alias')",)],
+        edit=lambda d:d['nt_nozomi']['aliases'].append({'lang':'ja','text':'ひかり','kind':'alias'}))
+    def said(s,text):
+        k=len(D('nt_nozomi')['editions'])-1
+        return dict(sql=[("update named_train_path set condition=? where train_id='nt_nozomi' and edition=? and path=0",text,k)],edit=lambda d:s.path('nt_nozomi',0,k)(d).update(condition=text))
+    def test_condition_unknown(s):s.hit('K300','nt_nozomi','운행일 글',**s.said('月〜金曜のみ運転'))
+    def test_condition_season(s):s.hit('K300','nt_nozomi','운행일 글',**s.said('7月1日〜8月31日の休日のみ運転'))
+    def test_condition_korean(s):s.hit('K300','nt_nozomi','운행일 글',**s.said('일부 날만'))
+    def test_condition_known(s):s.assertEqual(s.go(**s.said('平日のみ運転'))['K300'],[])
+    def test_condition_table(s):s.assertEqual({t:A.days_of(t) for t in A.CONDITIONS},A.CONDITIONS)
     def test_alias_target(s):s.hit('K300','nt_gone','대상이 없음',nsql=[("insert into alias(entity_type,entity_id,lang,text,kind) values('named_train','nt_gone','ja','ひのとり','brand')",)])
     # ---- K301 직통 띠
     def test_corridor_gap(s):s.hit('K301','tc_chuo_keihanna','이어지지 않음',sql=[("update through_corridor_part set to_node='n_morinomiya_osaka_metro' where corridor_id='tc_chuo_keihanna' and seq=0",)])

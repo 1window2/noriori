@@ -40,7 +40,7 @@ for x_ in ovr('named_trains.json')['rows']:
     if not re.search('https?://',_src(x_['name_src']) or ''):err('train_no_source',i_);continue
     for k_,e_ in enumerate(x_['editions']):
         w_=(i_,k_)
-        if not _keys(w_,e_,('from','to','start_known','paths'),('suspended',)) or not _nt_term(w_,e_):continue
+        if not _keys(w_,e_,('from','to','start_known','paths'),('suspended','gap_why')) or not _nt_term(w_,e_):continue
         if e_['start_known'] not in(0,1) or e_['start_known'] and not e_['from']:err('train_start',w_);continue
         for j_,p_ in enumerate(e_['paths']):
             v_=(i_,k_,j_)
@@ -52,7 +52,7 @@ for x_ in ovr('named_trains.json')['rows']:
             for s_,q_ in enumerate(p_['stops']):
                 if len(q_)!=3 or not 0<=q_[0]<len(p_['parts']) or q_[1] not in _nodes or q_[2] not in USES:err('train_stop',(v_,q_));continue
                 _st.append((*v_,s_,*q_))
-        _ed.append((i_,k_,e_['from'],e_['to'],e_['start_known'],int(all(p_['stops'] for p_ in e_['paths'])),' | '.join(dict.fromkeys(p_['src']['url'] for p_ in e_['paths']))+''.join(f' | 운휴 {z_["from"]}~{z_["to"]}: {z_["why"]}' for z_ in e_.get('suspended',()))))
+        _ed.append((i_,k_,e_['from'],e_['to'],e_['start_known'],int(all(p_['stops'] for p_ in e_['paths'])),' | '.join(dict.fromkeys(p_['src']['url'] for p_ in e_['paths']))+''.join(f' | 운휴 {z_["from"]}~{z_["to"]}: {z_["why"]}' for z_ in e_.get('suspended',()))+(' | 앞 판과의 공백: '+e_['gap_why'] if e_.get('gap_why') else '')))
     _tr.append((i_,x_['kind'],x_['cadence'],x_['editions'][0]['from'],x_['editions'][-1]['to']))
     # 이름과 찾는 말. 한국어·영어 이름의 source는 어디서 온 표기인가(official·namuwiki·rule)다. 일본어는 회사가 적는 이름이다
     names+=[dict(entity_type='named_train',id=i_,lang='ja',text=x_['ja'],kana=x_['kana'],source='official' if 'wikipedia.org' not in x_['name_src']['url'] else 'wikipedia'),

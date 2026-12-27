@@ -2932,14 +2932,14 @@
 - {"date": "1974-10-21", "type": "close", "line": "l_dachi_line", "edges": ["n_tokishi_tono..n_higashidachi"], "reason": "abolished", "source": "wikipedia", "last_service": "1972-07-12"}
 - {"date": "1952-03-XX", "type": "close_stop", "route": "r_dachi_line", "node": "n_shintokitsu", "source": "wikipedia"}
 - {"date": "1928-03-01", "type": "open_stop", "route": "r_dachi_line", "node": "n_shintokitsu", "source": "wikipedia"}
-- {"date": "1914-03-29", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_chusetsu_old..n_chusetsu"], "source": "hand"}
-- {"date": "1914-03-29", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_chusetsu..n_mino_kitagata"], "source": "hand"}
+- {"date": "1914-03-29", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["e_098036", "e_098037"], "source": "hand"}
+- {"date": "1914-03-29", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_dannoshima..n_mino_kitagata"], "source": "hand"}
 - {"date": "1926-04-06", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_mino_kitagata..n_kurono_meitetsu"], "source": "wikipedia"}
 - {"date": "1928-12-20", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_kurono_meitetsu..n_hon_ibi"], "source": "wikipedia"}
-- {"date": "1954-12-21", "type": "close", "line": "l_ibi_line", "edges": ["n_chusetsu_old..n_chusetsu"], "reason": "abolished", "source": "wikipedia"}
+- {"date": "1954-12-21", "type": "close", "line": "l_ibi_line", "edges": ["e_098036", "e_098037"], "reason": "relocated", "source": "wikipedia"}
 - {"date": "2005-04-01", "type": "close", "line": "l_ibi_line", "edges": ["n_chusetsu..n_kurono_meitetsu"], "reason": "abolished", "source": "wikipedia"}
 - {"date": "2001-10-01", "type": "close", "line": "l_ibi_line", "edges": ["n_kurono_meitetsu..n_hon_ibi"], "reason": "abolished", "source": "wikipedia"}
-- {"date": "2005-04-01", "type": "close_stop", "route": "r_ibi_line", "node": "n_chusetsu_old", "source": "wikipedia"}
+- {"date": "1954-12-21", "type": "close_stop", "route": "r_ibi_line_chusetsu_old_dannoshima_old", "node": "n_chusetsu_old", "source": "wikipedia"}
 - {"date": "1926-10-01", "type": "open_stop", "route": "r_ibi_line", "node": "n_shimokata", "source": "wikipedia"}
 - {"date": "1926-04-06", "type": "open", "operator": "o_nagoya_railroad", "line": "l_tanigumi_line", "edges": ["n_kurono_meitetsu..n_tanigumi"], "source": "wikipedia"}
 - {"date": "2001-10-01", "type": "close", "line": "l_tanigumi_line", "edges": ["n_kurono_meitetsu..n_tanigumi"], "reason": "abolished", "source": "wikipedia"}

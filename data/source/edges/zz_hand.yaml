@@ -203,3 +203,5 @@
 - {"id": "e_098033", "a": "n_teramachi_2_chome", "b": "n_teramachi_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_nomachihirokoji_teramachi"}
 - {"id": "e_098034", "a": "n_shiroganecho", "b": "n_hanabusacho_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_shiroganecho_hanabusacho"}
 - {"id": "e_098035", "a": "n_hanabusacho_kanazawa", "b": "n_kanazawa_ekimae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_shiroganecho_hanabusacho"}
+- {"id": "e_098036", "a": "n_chusetsu_old", "b": "n_gonnoshima_old", "seed_line": "l_ibi_line", "route_only": "r_ibi_line_chusetsu_old_dannoshima_old"}
+- {"id": "e_098037", "a": "n_gonnoshima_old", "b": "n_dannoshima", "seed_line": "l_ibi_line", "route_only": "r_ibi_line_chusetsu_old_dannoshima_old"}

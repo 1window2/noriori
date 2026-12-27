@@ -103,3 +103,4 @@
 - {"id": "r_kanazawashinai_line_korimbo_musashigatsuji", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_korimbo", "to": "n_musashigatsuji", "owned": true}
 - {"id": "r_kanazawashinai_line_nomachihirokoji_teramachi", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_nomachihirokoji", "to": "n_teramachi_kanazawa", "owned": true}
 - {"id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_shiroganecho", "to": "n_kanazawa_ekimae", "owned": true}
+- {"id": "r_ibi_line_chusetsu_old_dannoshima_old", "line": "l_ibi_line", "role": "branch", "from": "n_chusetsu_old", "to": "n_dannoshima", "owned": true, "old": true}

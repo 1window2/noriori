@@ -16,3 +16,4 @@
 - {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "まやケーブル線", "kind": "old_title"}
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道龍崎線", "kind": "old_title"}
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "龍ヶ崎線", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_gonnoshima_old", "lang": "ja", "text": "近ノ島", "kind": "moved"}

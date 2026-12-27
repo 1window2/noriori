@@ -3510,6 +3510,7 @@
 - {"line": "l_minami_line", "other": "l_minami_line", "other_route": "r_minami_line_matobacho", "at": "n_matobacho", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_minami_line", "other": "l_minami_line", "other_route": "r_minami_line_matobacho", "at": "n_hijiyamashita", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_meguro_line", "other": "l_meguro_line", "other_route": "r_meguro_line_den_en_chofu_tamagawa_old", "at": "n_den_en_chofu", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_ibi_line", "other": "l_ibi_line", "other_route": "r_ibi_line_chusetsu_old_dannoshima_old", "at": "n_dannoshima", "source": "derived", "verified": false, "valid": [null, "2005-04-01"], "side": "up"}
 - {"line": "l_minomachi_line", "other": "l_minomachi_line", "other_route": "r_minomachi_line_gifu_yanagase_bairin_old", "at": "n_bairin_meitetsu", "source": "derived", "verified": false, "valid": [null, "2005-04-01"], "side": "up"}
 - {"line": "l_oji_keiben_railway", "other": "l_oji_keiben_railway", "other_route": "r_oji_keiben_railway_shikotsuko_branch", "at": "n_bunkiten_oji", "source": "derived", "verified": false, "valid": [null, "1951-05-10"]}
 - {"line": "l_oji_keiben_railway", "other": "l_oji_keiben_railway", "other_route": "r_oji_keiben_railway_shikotsuko_branch", "at": "n_kohan_oji", "source": "derived", "verified": false, "valid": [null, "1951-05-10"]}

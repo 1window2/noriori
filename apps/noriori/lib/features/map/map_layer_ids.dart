@@ -149,13 +149,14 @@ const placeLabelsSource = 'place-labels';
 const prefNameLayer = 'place-pref';
 const majorCityNameLayer = 'place-city-major';
 const cityNameLayer = 'place-city';
+const minorCityNameLayer = 'place-city-minor';
 
 /// 도로 번호판. 고속도로가 자동차 전용도로·국도보다 위다
 const motorwayNumberLayer = 'road-number-motorway';
 const trunkNumberLayer = 'road-number-trunk';
 
 /// 일반 지도의 글자. 아래에서 위로. 선로 위·역 표식과 이름 아래라 자리가 겹치면 역 이름 > 도도부현·시 > 도로 번호 차례로 남는다 (DESIGN §7.2)
-const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, cityNameLayer, majorCityNameLayer, prefNameLayer];
+const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, minorCityNameLayer, cityNameLayer, majorCityNameLayer, prefNameLayer];
 
 /// 지형 지도의 숲과 산 음영. 일본 땅 바로 위, 히트맵과 물 아래다
 const woodLayer = 'terrain-wood';

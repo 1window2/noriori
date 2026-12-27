@@ -1207,3 +1207,9 @@
 - {"entity_type": "route", "id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "lang": "ja", "text": "白銀町～金沢駅前", "source": "rule"}
 - {"entity_type": "route", "id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "lang": "ko", "text": "시로가네초~카나자와에키마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "lang": "en", "text": "Shiroganecho~Kanazawa-ekimae", "source": "rule"}
+- {"entity_type": "node", "id": "n_gonnoshima_old", "lang": "ja", "text": "近ノ島（旧）", "kana": "ごんのしま", "source": "hand", "reading_source": "hand"}
+- {"entity_type": "node", "id": "n_gonnoshima_old", "lang": "ko", "text": "곤노시마(구)", "source": "rule"}
+- {"entity_type": "node", "id": "n_gonnoshima_old", "lang": "en", "text": "Gonnoshima (old)", "source": "rule"}
+- {"entity_type": "route", "id": "r_ibi_line_chusetsu_old_dannoshima_old", "lang": "ja", "text": "忠節（旧）～旦ノ島", "source": "rule"}
+- {"entity_type": "route", "id": "r_ibi_line_chusetsu_old_dannoshima_old", "lang": "ko", "text": "츄세츠(구)~단노시마", "source": "rule"}
+- {"entity_type": "route", "id": "r_ibi_line_chusetsu_old_dannoshima_old", "lang": "en", "text": "Chusetsu (old)~Dannoshima", "source": "rule"}

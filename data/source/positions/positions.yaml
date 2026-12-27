@@ -1222,7 +1222,7 @@
 - {"node": "n_tateyama_senzan", "lat": 38.301632, "lon": 140.370598, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_uzen_chitose", "lat": 38.287313, "lon": 140.342168, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_aoba_dori", "lat": 38.260749, "lon": 140.878514, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_sendai_senseki_old", "lat": 38.25933, "lon": 140.88892, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_sendai_senseki_old", "lat": 38.261755, "lon": 140.883719, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
 - {"node": "n_tsutsujigaoka", "lat": 38.258792, "lon": 140.893782, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_miyaginohara", "lat": 38.26115, "lon": 140.905155, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_rikuzen_haranomachi", "lat": 38.266017, "lon": 140.910638, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -11248,7 +11248,7 @@
 - {"node": "n_yamagami", "lat": 35.316583, "lon": 137.213306, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_dachi", "lat": 35.324417, "lon": 137.226167, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_higashidachi", "lat": 35.329562, "lon": 137.231067, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_chusetsu_old", "lat": 35.43131, "lon": 136.74766, "quality": "approx", "source": "hand", "checked": "2026-12-02"}
+- {"node": "n_chusetsu_old", "lat": 35.43129, "lon": 136.747842, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
 - {"node": "n_chusetsu", "lat": 35.433864, "lon": 136.747535, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_gonnoshima", "lat": 35.432926, "lon": 136.739988, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_dannoshima", "lat": 35.437084, "lon": 136.726705, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
@@ -15089,8 +15089,8 @@
 - {"node": "n_matsubacho", "lat": 34.7639, "lon": 137.3866, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 station_b 7회차(r7:toyohashi_old_positions, 낮음): 豊橋 東田本線 옛 선로 松葉町. N05 駅前 옛 자리(34.76342,137.38267)–神明(34.76436,137.39051) 직선을 노선도 km 0.4/0.8로 나눈 보간 (W3 E1)"}
 - {"node": "n_shinzenimachi", "lat": 34.7641, "lon": 137.3886, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 station_b 7회차(r7:toyohashi_old_positions, 낮음): 豊橋 東田本線 옛 선로 新銭町. 같은 직선을 노선도 km 0.6/0.8로 나눈 보간 (W3 E1)"}
 - {"node": "n_fudagi_old", "lat": 34.766078, "lon": 137.391453, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 susp_tram T202·station_b 7회차(r7:toyohashi_fudagi): 豊橋 東田本線 옛 大手通 선로의 札木 N05 EB03_17417024 「札木 1925 1950–1950」 점(新線 札木 34.76448,137.390285와 다른 자리). 생성기가 이름으로 新線 札木 점을 고르던 것을 바로잡음 (W3 E1)"}
-- {"node": "n_honshamae_toyohashi", "lat": 34.76555, "lon": 137.41082, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
-- {"node": "n_azumada_old", "lat": null, "lon": null, "quality": "none", "source": "n05", "checked": "2026-11-12", "why": "좌표 철회(low8 2026-11-26): N05 1950 점을 대신 쓴 것이라 옛 東田(I) 자리 근거가 아님(旧線 東田坂上–本社前–東田(I) 경로 미상, 今昔 1958판에 없음). 지도에 점을 그리지 않음(6회차) / 豊橋 東田本線 東田(옛) 자리 좌표 근거 없음. N05 1950 東田 점(지금 자리 근처, 옛 선로 끝은 그 가까이)을 대신 씀(낮음) (W3 E1)"}
+- {"node": "n_honshamae_toyohashi", "lat": 34.764802, "lon": 137.410343, "quality": "approx", "checked": "2026-12-27", "source": "interpolated"}
+- {"node": "n_azumada_old", "lat": 34.764093, "lon": 137.412362, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
 - {"node": "n_otebashi_toyohashi", "lat": 34.762889, "lon": 137.389875, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
 - {"node": "n_kumanomae_nippori_toneri", "lat": 35.74864, "lon": 139.76997, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값. N02 2024 東京都 日暮里・舎人ライナー 「熊野前」 승강장 선분 가운데"}
 - {"node": "n_otemachi_ekimae_iyotetsu", "lat": 33.84032, "lon": 132.75524, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값(N05). N02 2024 伊予鉄道 大手町線 「大手町駅前」 승강장 선분 가운데"}

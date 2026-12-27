@@ -1,6 +1,6 @@
 {
 "설명": "공개·기록 ID 잠금 (ARCHITECTURE §4.2, §7.3 #1, DESIGN §2.10). 시드 동결 때 data/ids/id_map.json·data/source/redirects로 만들었다. ids: 종류별 추가 전용 목록(노드·노선·계통·운행 계통·사업자·열람 전용). retired: 은퇴 ID → by(id_map: 동결 전 생성기 은퇴, id_rename:rename·merge: 동결 전 개명·합침, redirect:redirect·split·tombstone: 동결 뒤 data/source/redirects/post_freeze.json), to(옮겨 간 ID). 은퇴 ID는 다시 쓰지 않는다. edges: edge 번호(범위로 접음), edge_retired: 은퇴 edge 번호(재사용 금지), edge_insert: 끼운 칸 번호 → 그 행(data/overrides/edge_insert.json new_edge). fingerprints: 노드 좌표·일본어 이름, 계통의 노선, 노선·운행 계통·사업자·열람 전용의 일본어 이름. 1 km 이동·이름 전면 변경·계통의 노선 변경은 tools/check_ids.py가 막고 사람이 확인하면 --accept. 손으로 고치지 않는다: python3 -I tools/check_ids.py --lock / --accept <ID>",
-"edition": "2026-12-27.2",
+"edition": "2026-12-27.5",
 "ids": {
 "archive": [
 "a_abe_railway",
@@ -2618,6 +2618,7 @@
 "nt_kairi",
 "nt_kamakura",
 "nt_kamome",
+"nt_kamome_conventional",
 "nt_kamui",
 "nt_kanku_rapid",
 "nt_karuizawa_resort",
@@ -4862,6 +4863,7 @@
 "n_gongemmae",
 "n_gongemmae_nankai",
 "n_gonnoshima",
+"n_gonnoshima_old",
 "n_gonohe",
 "n_gonokomae",
 "n_gonosan",
@@ -18941,6 +18943,7 @@
 "r_ibara_line",
 "r_ibaraki_line",
 "r_ibi_line",
+"r_ibi_line_chusetsu_old_dannoshima_old",
 "r_iburi_line",
 "r_iburi_line_kyogoku_wakikata",
 "r_ibusuki_makurazaki_line",
@@ -20858,7 +20861,8 @@
 "edges": [
 "e_000001..e_000720",
 "e_000722..e_007397",
-"e_007399..e_013487",
+"e_007399..e_011654",
+"e_011656..e_013487",
 "e_013489..e_015464",
 "e_090001..e_090005",
 "e_090101..e_090119",
@@ -20880,11 +20884,12 @@
 "e_097401..e_097402",
 "e_097501",
 "e_097601",
-"e_098001..e_098035"
+"e_098001..e_098037"
 ],
 "edge_retired": [
 "e_000721",
-"e_007398"
+"e_007398",
+"e_011655"
 ],
 "edge_insert": {
 "e_096601": {"edge": "e_006680", "node": "n_seibu_chichibu_through"},
@@ -23528,6 +23533,7 @@
 "nt_kairi": {"name_ja": "海里"},
 "nt_kamakura": {"name_ja": "鎌倉"},
 "nt_kamome": {"name_ja": "かもめ"},
+"nt_kamome_conventional": {"name_ja": "かもめ"},
 "nt_kamui": {"name_ja": "カムイ"},
 "nt_kanku_rapid": {"name_ja": "関空快速"},
 "nt_karuizawa_resort": {"name_ja": "軽井沢リゾート"},
@@ -24458,7 +24464,7 @@
 "n_azumabashi_1_chome": {"lat": 35.708564, "lon": 139.802185, "name_ja": "吾妻橋一丁目"},
 "n_azumabashi_oe": {"lat": 35.092315, "lon": 136.898573, "name_ja": "東橋"},
 "n_azumada": {"lat": 34.76536, "lon": 137.413151, "name_ja": "東田"},
-"n_azumada_old": {"lat": null, "lon": null, "name_ja": "東田（旧）"},
+"n_azumada_old": {"lat": 34.764093, "lon": 137.412362, "name_ja": "東田（旧）"},
 "n_azumadasakaue": {"lat": 34.765783, "lon": 137.408495, "name_ja": "東田坂上"},
 "n_azumadori_4_chome": {"lat": 34.69791, "lon": 135.205345, "name_ja": "吾妻通四丁目"},
 "n_azumi_kutsukake": {"lat": 36.447795, "lon": 137.854784, "name_ja": "安曇沓掛"},
@@ -25772,6 +25778,7 @@
 "n_gongemmae": {"lat": 34.617691, "lon": 136.482202, "name_ja": "権現前"},
 "n_gongemmae_nankai": {"lat": 34.190445, "lon": 135.16621, "name_ja": "権現前"},
 "n_gonnoshima": {"lat": 35.432926, "lon": 136.739988, "name_ja": "近ノ島"},
+"n_gonnoshima_old": {"lat": 35.432842, "lon": 136.738303, "name_ja": "近ノ島（旧）"},
 "n_gonohe": {"lat": 40.523733, "lon": 141.305879, "name_ja": "五戸"},
 "n_gonokomae": {"lat": 40.821146, "lon": 140.478753, "name_ja": "五農校前"},
 "n_gonosan": {"lat": 35.129838, "lon": 136.711464, "name_ja": "五ノ三"},
@@ -39851,6 +39858,7 @@
 "r_ibara_line": {"line_id": "l_ibara_line", "name_ja": "総社～神辺"},
 "r_ibaraki_line": {"line_id": "l_ibaraki_line", "name_ja": "赤塚～御前山"},
 "r_ibi_line": {"line_id": "l_ibi_line", "name_ja": "忠節～本揖斐"},
+"r_ibi_line_chusetsu_old_dannoshima_old": {"line_id": "l_ibi_line", "name_ja": "忠節（旧）～旦ノ島"},
 "r_iburi_line": {"line_id": "l_iburi_line", "name_ja": "伊達紋別～倶知安"},
 "r_iburi_line_kyogoku_wakikata": {"line_id": "l_iburi_line", "name_ja": "京極～脇方"},
 "r_ibusuki_makurazaki_line": {"line_id": "l_ibusuki_makurazaki_line", "name_ja": "鹿児島中央～枕崎"},

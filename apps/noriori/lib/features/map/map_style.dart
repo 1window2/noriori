@@ -16,6 +16,7 @@ export 'map_base_layers.dart'
         cityNameMinZoom,
         countryNameMaxZoom,
         isDarkMapTokens,
+        majorCityNameMinZoom,
         mapGroundColor,
         mapLayerShown,
         minorCityNameMinZoom,

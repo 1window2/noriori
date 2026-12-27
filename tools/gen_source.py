@@ -2604,7 +2604,8 @@ for sv in SV:
     # 옛 안내 이름(長野行新幹線)은 기간 붙은 이름이라 검색에 걸리고 화면 이름은 지금 이름 그대로다. 읽기·한국어·영어도 같은 기간 행으로 둔다
     # (이름 행에 읽기를 두면 같은 기간 한국어·영어 이름 행이 있어야 한다, audit_db I092. 12회차 판 .35 독립 점검: 일본어만 있던 기간 이름 행)
     for h_ in sv.get('name_history') or []:
-        if h_.get('ja') and h_['ja']!=sv['ja']:
+        # 셋 가운데 하나라도 지금 이름과 다르면 세 언어를 같은 기간으로 적는다
+        if h_.get('ja') and any(h_.get(l_) and h_[l_]!=sv.get(l_) for l_ in ('ja','ko','en')):
             p_=dict(source='hand',valid_from=h_.get('from'),valid_to=h_.get('to'))
             names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=h_['ja'],**({'kana':h_['kana']} if h_.get('kana') else {}),**p_))
             for lg_ in ('ko','en'):

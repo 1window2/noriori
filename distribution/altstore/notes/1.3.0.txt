@@ -9,7 +9,8 @@ Line Symbols
 IMPROVED
 
 Map
-• Track added for 17 closed sections, 50 km in all, including the rest of the Oji Light Railway
+• Track added for 19 closed sections, 52 km in all, including the rest of the Oji Light Railway and the original route of the Meitetsu Ibi Line
+• City names now appear in three steps as you zoom in, major cities first
 
 Services and Lines
 • Logging a service from a station now opens the stop list at that station
@@ -22,7 +23,8 @@ Rides
 • Transfers stay on for dates before a through service is confirmed to have run
 • Stations that had already closed no longer appear in station counts or the transfer list
 
-Data Edition 2026-12-27.4
+Data Edition 2026-12-27.5
+• Past timetables added for named trains, more than 1,000 editions in all
 • 40 open questions about services, station numbers, symbols and former names resolved
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
 • Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin and Keihan Otsu lines, the Osaka Monorail and others

@@ -1855,6 +1855,7 @@
 - {"entity_type": "service", "id": "s_kotoden_nagao", "lang": "en", "text": "Nagao Line (Takamatsu-Chikko~Nagao)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sangi", "lang": "en", "text": "Sangi Line (Kintetsu-Tomida~Nishi-Fujiwara)", "source": "hand"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "en", "text": "Mikuni Awara Line (Fukui~Mikuniminato)", "source": "hand"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "en", "text": "Mikuni Awara Line (Fukui~Mikuniminato)", "source": "hand", "valid_from": null, "valid_to": "2003-02-01"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "en", "text": "Mikawa Line (Chiryū~Sanage)", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "en", "text": "Mikawa Line (Chiryū~Hekinan)", "source": "hand"}
 - {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "en", "text": "Oarai Kashima Line (Mito~Kashimajingu)", "source": "hand"}
