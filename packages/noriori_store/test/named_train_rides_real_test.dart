@@ -129,6 +129,16 @@ void main() {
       expect(years.values.toSet(), {1994});
       expect((await queries.watchRides().first).single.demotedLegs, 1);
     }, skip: skip);
+
+    test('풀지 못한 구간이 섞여도 나머지 구간의 날짜가 맞지 않으면 그날 탈 수 없는 기록이다', () {
+      final legs = [
+        for (final leg in legsOf('nt_haruka', 'n_kyoto', 'n_kansai_airport'))
+          if (const {'r_hanwa_line', 'r_kansai_airport_line'}.contains(leg.routeId.value)) leg,
+      ];
+      expect(interpreter.ride(ride(broken(legs), date: '1994-06-01')).status, ResolveStatus.partial);
+      expect(interpreter.unridable(ride(broken(legs), date: '1994-06-01')), isTrue);
+      expect(interpreter.unridable(ride(broken(legs))), isFalse);
+    }, skip: skip);
   });
 
   test('열차 이름표를 넣고 빼도 칸·거리·완주율·배지·CSV·중복 열쇠가 똑같다', () async {

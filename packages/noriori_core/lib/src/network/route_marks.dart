@@ -42,7 +42,7 @@ final class RouteMark {
   final bool wide;
 
   /// 역 찾기 줄에 운행 계통 기호와 나란히 다는 노선 구간 행인가(팩 `line_mark.badge`, 스키마 7). 계통이 아닌 안내 구간의
-  /// 기호다(予讃線 向井原–伊予大洲 S). 고르는 규칙은 [RouteMarks.lineOver]·[RouteMarks.badgesAt]에 있다.
+  /// 기호다(予讃線 向井原–伊予大洲 S). 고르는 규칙은 [RouteMarks.lineOver]·[RouteMarks.sectionsAt]에 있다.
   final bool badge;
 
   /// 구간 행인가.
@@ -84,7 +84,7 @@ final class RouteMark {
 /// - 기호·꼴·그림은 그날 행이 맞을 때만 쓴다. 날짜를 주었는데 맞는 행이 없으면 기호가 없다(기호 도입 전 날짜에 지금 기호가 새지 않게). 날짜를 모르면 열린 기간 행을 그대로 쓴다.
 /// - 구간을 주면 그 구간의 칸(이웃한 두 순번)마다 그 칸을 덮는 구간 행이 노선 전체 행보다 먼저다. 날짜를 주었으면 그날 맞는 구간 행만
 ///   보고, 없으면 노선 전체 행을 쓴다. 구간 전체에 걸친 서로 다른 행을 구간 순서대로 돌려준다(하나면 그 기호로 정해진 것, 여럿이면 화면이 칩만 그림).
-/// - 안내 구간 행([RouteMark.badge])의 기호는 구간 전체를 덮을 때만 남긴다: 일부만 지나는 구간에 그 기호가 붙지 않게 한다. 남길 기호가 없으면 노선 전체 행의 기호(近江鉄道 OR)를 그대로 쓴다. 역 하나에 다는 것은 [badgesAt]이다.
+/// - 안내 구간 행([RouteMark.badge])의 기호는 구간 전체를 덮을 때만 남긴다: 일부만 지나는 구간에 그 기호가 붙지 않게 한다. 남길 기호가 없으면 노선 전체 행의 기호(近江鉄道 OR)를 그대로 쓴다. 역 하나에 다는 것은 [sectionsAt]이다.
 final class RouteMarks {
   RouteMarks({
     Iterable<RouteMark> lines = const [],
@@ -164,15 +164,20 @@ final class RouteMarks {
     );
   }
 
-  /// 노선 [lineId]의 안내 구간 행([RouteMark.badge]) 가운데 [day]에 맞고 역 [nodes] 하나라도 그 구간에 드는 것. 행의 차례 그대로다.
-  /// 그날인지 확실하지 않은 행은 기호가 없다.
-  List<RouteMark> badgesAt(String lineId, Iterable<String> nodes, {required String day}) =>
-      _sectionsAt([for (final row in _lines[lineId] ?? const <RouteMark>[]) if (row.badge) row], nodes, day);
-
-  /// 역 [nodes] 하나라도 드는 구간 행 전부(안내 구간인지 가리지 않음). [owner]는 노선이나 운행 계통이다. 역 번호의 기호 그림을 찾을 때 쓴다:
+  /// 역 [nodes] 하나라도 드는 구간 행 전부(안내 구간인지 가리지 않음, 행의 차례 그대로). [owner]는 노선이나 운행 계통이다. 그날인지 확실하지 않은
+  /// 행은 기호가 없다. 역 줄의 기호와 역 번호의 기호 그림을 찾을 때 쓴다:
   /// 山陽本線은 岡山에서 S와 W가 만난다.
   List<RouteMark> sectionsAt(String owner, Iterable<String> nodes, {required String day}) =>
       _sectionsAt(_lines[owner] ?? _services[owner] ?? const [], nodes, day);
+
+  /// 역 [nodes]가 구간 행 [row]의 두 끝 사이에 있는가(끝은 아님).
+  bool insideSection(RouteMark row, Iterable<String> nodes) {
+    final route = row.routeId;
+    if (route == null) return false;
+    final span = _span(route, row.fromNode!, row.toNode!);
+    if (span == null) return false;
+    return nodes.any((node) => seqs[route]?[node]?.any((at) => span.$1 < at && at < span.$2) ?? false);
+  }
 
   List<RouteMark> _sectionsAt(List<RouteMark> rows, Iterable<String> nodes, String day) {
     final sections = <(String, String, String), List<RouteMark>>{};
@@ -217,7 +222,7 @@ final class RouteMarks {
     if (!row.badge || (all && row.hasMark)) return row;
     return RouteMark(
         owner: row.owner, routeId: row.routeId, fromNode: row.fromNode, toNode: row.toNode, period: row.period, //
-        code: whole?.code, shape: whole?.shape, wide: row.wide, badge: true);
+        code: whole?.code, shape: whole?.shape, emblem: whole?.emblem, wide: row.wide, badge: true);
   }
 
   (int, int)? _span(String routeId, String a, String b) => spanOf(seqs, routeId, a, b);

@@ -169,7 +169,7 @@ class UserDb extends _$UserDb {
           if (broken.isNotEmpty) {
             throw StateError('올린 뒤 외래 키가 어긋난 행 ${broken.length}개');
           }
-          await _dropCaches(m);
+          await _dropCaches(m, from: from);
           await _writeVersion(to);
         }),
         // 연결 설정([configureConnection])을 거치지 않은 연결(메모리 DB)도 여기서 켠다
@@ -190,15 +190,26 @@ class UserDb extends _$UserDb {
         visitCacheTable,
       ];
 
-  Future<void> _dropCaches(Migrator m) async {
+  /// 캐시 표를 새 꼴로 다시 만든다.
+  ///
+  /// 기록 캐시(`ride_cache`)는 6부터 꼴이 같아 값을 남긴다: 다음 시작의 [CacheRebuild]가 옛 판의 거리·날짜·상태와 견주어 변경 내역을 적는다. 비우면 앱을
+  /// 올리며 함께 바뀐 데이터의 내역이 조용히 사라진다. `cache_state`는 어느 판과도 다른 값으로 낡았다고 적어 반드시 다시 만들게 한다.
+  Future<void> _dropCaches(Migrator m, {required int from}) async {
+    final kept = from >= _rideCacheSince ? {cacheStateTable.actualTableName, rideCacheTable.actualTableName} : const <String>{};
     for (final table in cacheTables) {
+      if (kept.contains(table.actualTableName)) continue;
       await customStatement('DROP TABLE IF EXISTS ${table.actualTableName}');
       await m.createTable(table);
     }
+    if (kept.isNotEmpty) await customStatement("UPDATE cache_state SET edition = ''");
     for (final index in allSchemaEntities.whereType<Index>()) {
+      await customStatement('DROP INDEX IF EXISTS ${index.entityName}');
       await m.createIndex(index);
     }
   }
+
+  /// `ride_cache`가 지금 꼴이 된 스키마.
+  static const _rideCacheSince = 6;
 
   Future<void> _writeVersion(int version) =>
       customStatement('PRAGMA user_version = $version');

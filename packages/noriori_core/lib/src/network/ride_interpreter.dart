@@ -197,18 +197,15 @@ final class RideInterpreter implements RecordInterpreter {
   ///
   /// 폐지 뒤, 개업 전, 운휴, 정차하지 않는 역, 범위 날짜에서 유효 범위가 비는 경우다. 저장과 날짜 수정은
   /// 참이면 경고하고 저장하지 않는다. 기준일 이전은 기록 범위 밖이라 거짓이다. 날짜 없이도 경로가 없으면
-  /// 날짜 탓이 아니므로 거짓이다.
+  /// 날짜 탓이 아니므로 거짓이다. 구간마다 본다: 풀지 못한 구간이 섞여도 나머지 구간이 그날과 맞지 않으면 참이다.
   bool unridable(Ride ride) {
     final raw = ride.dateInput;
     final day = raw == null ? null : network.rideDate(DateSpan.parse(raw));
     if (day == null) return false;
     final expansions = this.expansions(ride);
-    if (expansions.any((e) => e.status == ResolveStatus.invalid || e.status == ResolveStatus.unknownRef)) {
-      return false;
-    }
+    final saved = {for (final (i, e) in expansions.indexed) if (e.saved) i};
     if (expansions.any((e) => e.demoted)) return true;
-    if (!expansions.every((e) => e.saved)) return false;
-    return !_fits(ride, day, expansions);
+    return saved.isNotEmpty && !_fits(ride, day, expansions, only: saved);
   }
 
   /// 입력과 멤버십, 정차 기간의 교집합이 있는가.

@@ -923,6 +923,18 @@ void main() {
         expect(flags(chain(), calls: const [BoundaryCall(BoundaryKind.via, viaChange: true), BoundaryCall(BoundaryKind.via)]), [true, false]);
       });
 
+      test('앞뒤 구간의 열차가 다르면 이음매·같은 계통이어도 켜진다. 스위치가 없는 자리는 그대로다', () {
+        final whole = chain(more: [_service('z', [('r1', 'p', 'q'), ('r2', 'q', 'r'), ('r3', 'r', 's')])]);
+        const same = BoundaryCall(BoundaryKind.service, service: Sure.yes);
+        expect(flags(whole, calls: const [same, same]), [false, false]);
+        for (final call in const [same, BoundaryCall(BoundaryKind.through, seam: SeamInfo('1997-10-01')), BoundaryCall(BoundaryKind.via)]) {
+          expect(call.changingTrain().defaultAlighted, isTrue, reason: '$call');
+          expect(flags(whole, calls: [call.changingTrain(), same]), [true, false], reason: '$call');
+          expect(call.changingTrain(), isNot(call));
+        }
+        expect(flags(whole, calls: [const BoundaryCall(BoundaryKind.passed).changingTrain(), same]), [false, false]);
+      });
+
       test('같은 노선을 곧장 이어 달리면 꺼지고, 방향을 바꾸면 켜진다', () {
         final network = _net([
           _r('ra', 'l1', ['p', 'q'], [1000]),

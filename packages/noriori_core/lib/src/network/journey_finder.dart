@@ -1,5 +1,4 @@
 import 'dart:collection';
-
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
@@ -8,6 +7,7 @@ import '../records/record.dart';
 import 'journey_boundary.dart';
 import 'leg_line.dart';
 import 'leg_marks.dart';
+import 'named_trains.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -420,6 +420,9 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 ///
 /// 도보환승([TransferKind.walk])이 든 길은 그날 그것 없이 갈 수 있으면 1번이 아니다. 정기권이나 특별한 표로만 이어지는 두 역이라 대개는 운임을 다시
 /// 낸다. G를 견주지 않고, 그 쌍이 없는 것처럼 찾은 답이 1번이다. 간접환승만 든 길은 G로만 견준다.
+///
+/// 서는 역이 하나도 없고 애칭 열차만 지나는 선로(伊勢中川의 中川短絡線)는 두 끝이 모두 그 열차가 서는 역일 때만 지난다
+/// ([NamedTrains.closedBypasses]): 今里→桑名를 그리로 가는 열차는 없다.
 ///
 /// 짜임: 그날 망([_Graph], 날마다 한 번 만들고 기억), 그날 노드 상태([_Rules]), 한 망 찾기([_search])로 나눈다.
 /// 경로 후보([JourneyChoiceRun])는 같은 망·같은 규칙 위에 뺀 칸·비용 종류만 바꿔 찾는다.
@@ -1300,8 +1303,9 @@ _Found? _search(
   final within = timed ? ask.within : null;
   final banned = ask.banned;
   final bannedWays = ask.bannedWays;
+  final bypass = NamedTrains.of(network).closedBypasses(from, to, day);
   bool blocked(String edge, _Seat to) =>
-      (!ask.shinkansen && to.shinkansen) || banned.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
+      (!ask.shinkansen && to.shinkansen) || banned.contains(edge) || bypass.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
   final via = ask.via;
   final viaChange = ask.viaChange;
   final cap = kind == _CostKind.trunk || kind == _CostKind.alt ? ask.cap : null;

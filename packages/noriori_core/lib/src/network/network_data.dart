@@ -219,14 +219,19 @@ enum TrainStopUse {
 
 /// 직통 띠 (`through_corridor`, DESIGN §2.13): 노선이 갈려도 갈아타지 않고 가는, 종일 다니는 직통 구간. 이름·색·차례에는 쓰지 않는다.
 final class NetCorridor {
-  const NetCorridor({required this.id, required this.tier, required this.period, required this.parts, this.stops});
+  const NetCorridor({required this.id, required this.tier, required this.period, required this.parts, this.stops, this.forward = false});
 
   final String id;
 
   /// `A`·`B`.
   final String tier;
+
+  /// 직통이 시작된 날을 모르면 시작의 가장 늦은 날이 직통이 확인된 첫날이다. 그 앞의 날은 다녔는지 모른다([PeriodState.maybe]).
   final NetPeriod period;
   final List<NetServicePart> parts;
+
+  /// 참이면 [parts]의 차례로만 넘어간다(名鉄 新鵜沼→河和).
+  final bool forward;
 
   /// 직통 열차가 서는 역. 있으면 타고 내리는 역이 모두 여기 있을 때만 한 번에 탄 것이다(`stops_restricted`). null이면 가리지 않는다.
   final Set<String>? stops;

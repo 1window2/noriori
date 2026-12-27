@@ -15,6 +15,11 @@ Services and Lines
 • Logging a service from a station now opens the stop list at that station
 • Transfer names and station labels on the line screen wrap without a stray dot
 • Rides in Activity now show the same service names as in the ride list
+• Search results for a station now show every line symbol used there
+
+Rides
+• A ride with one section the app can't read can still be split at its other stations
+• Transfers stay on for dates before a through service is confirmed to have run
 
 Data Edition 2026-12-27.3
 • 32 open questions about services, station numbers, symbols and former names resolved

@@ -261,6 +261,85 @@ void main() {
     expect(trains.settle(early, edit(early, date: '1959-01-01', note: '메모')).namedTrainId, 'nt_meihan');
   }, skip: skip);
 
+  test('역 상세: 선로가 없던 날과 운행일이 아닌 요일의 열차는 나오지 않는다', () {
+    Set<String> at(String node, String date) => {for (final found in trains.trainsAtStation(node, date: DateSpan.parse(date))) found.train.id};
+    final bullet = {
+      for (final train in network.data.trains)
+        if (train.editions.any((e) => e.paths.any((p) => p.parts.any((part) => network.data.shinkansenLines.contains(network.routes[part.routeId]?.lineId))))) train.id,
+    };
+    expect(bullet, isNotEmpty);
+    expect(at('n_kyoto', '1955-06-01').intersection(bullet), isEmpty);
+    expect(at('n_kyoto', day).intersection(bullet), isNotEmpty);
+    // 평일에만 다니는 열차. 2026-11-20은 금요일, 11-22는 일요일이다
+    expect(at('n_shinagawa_keikyu', day), contains('nt_evening_wing'));
+    expect(at('n_shinagawa_keikyu', '2026-11-22'), isNot(contains('nt_evening_wing')));
+  }, skip: skip);
+
+  test('해만 아는 날짜는 그해의 모든 판과 견준다', () {
+    // 名阪特急은 1961년 3월에 短絡線으로 길을 바꿨다
+    List<RideLeg> way(String date) => ask('nt_meihan', 'n_osaka_uehommachi', 'n_kintetsu_nagoya', date).ways.single.legs;
+    for (final (legs, year, kept) in [
+      (way('1960-06-01'), '1961-XX-XX', true),
+      (way('1965-01-01'), '1961-XX-XX', true),
+      (way('1960-06-01'), '1965-XX-XX', false),
+      (way('1965-01-01'), '1960-XX-XX', false),
+    ]) {
+      expect(trains.keeps('nt_meihan', legs, date: DateSpan.parse(year)), kept ? isNull : TrainRelease.offPath, reason: year);
+    }
+  }, skip: skip);
+
+  test('나누기·이웃 고치기도 서지 않는 역에서 내리면 열차를 뗀다', () {
+    final legs = ask('nt_nozomi', 'n_tokyo', 'n_kyoto').ways.single.legs;
+    final ride = Ride(
+      rideId: const RideId('r'),
+      legs: legs,
+      datasetVersion: 'v',
+      createdAt: 1,
+      updatedAt: 1,
+      deviceId: 'd',
+      dateInput: day,
+      namedTrainId: const NamedTrainId('nt_nozomi'),
+    );
+    List<String?> split(String station, {required bool alight}) {
+      final at = splittableStops(ride, network).stops.singleWhere((stop) => network.groupOf(stop.node) == network.groupOf(station)).index;
+      var next = 0;
+      final cut = splitRide(ride, network, cutAt: {at}, alightAtCuts: alight, nameOf: (node) => node, newId: () => 'new-${next++}', now: 9);
+      return [for (final piece in (cut as CutDone).after) piece.namedTrainId?.value];
+    }
+
+    expect(split('n_shizuoka', alight: true), [null, null], reason: '静岡에는 서지 않는다');
+    expect(split('n_shizuoka', alight: false), ['nt_nozomi', 'nt_nozomi']);
+    expect(split('n_nagoya', alight: true), ['nt_nozomi', 'nt_nozomi']);
+
+    // 이웃: 앞 기록의 끝을 통과에서 내림으로 고치면 뒤 기록의 앞 끝도 내림이 된다
+    RideLeg leg(String from, String to) => RideLeg(
+        seq: 0, lineId: legs.first.lineId, routeId: legs.first.routeId, fromNode: NodeId(from), toNode: NodeId(to), lineLabel: '', fromLabel: '', toLabel: '');
+    Ride piece(String id, int seq, RideLeg leg, {bool from = true, bool to = true}) => Ride(
+          rideId: RideId(id),
+          legs: [leg],
+          datasetVersion: 'v',
+          createdAt: 1,
+          updatedAt: 1,
+          deviceId: 'd',
+          dateInput: day,
+          fromAlighted: from,
+          toAlighted: to,
+          journeyId: const RideId('a'),
+          journeySeq: seq,
+          namedTrainId: const NamedTrainId('nt_nozomi'),
+        );
+    List<String?> neighbor(String station) {
+      final before = piece('a', 0, leg('n_tokyo', station), to: false);
+      final after = piece('a', 0, leg('n_tokyo', station));
+      final edits = journeyNeighborEdits(before, after, [after, piece('b', 1, leg(station, 'n_kyoto'), from: false)],
+          groupOf: network.groupOf, now: 9, network: network);
+      return [for (final (_, changed) in edits) changed.namedTrainId?.value];
+    }
+
+    expect(neighbor('n_shizuoka'), [null]);
+    expect(neighbor('n_nagoya'), ['nt_nozomi']);
+  }, skip: skip);
+
   test('은퇴한 열차 ID는 읽을 때만 옮긴다', () async {
     final data = network.data;
     expect(data.trains.map((train) => train.id), isNot(contains('nt_old')));

@@ -31,6 +31,14 @@ final class CacheRebuild {
         if (!ride.isDeleted && ride.legs.isNotEmpty) ride.id: ride.legs.first,
     };
     final rows = await _db.select(_db.rideCacheTable).get();
+    final parts = <String, List<RideLegCacheRow>>{};
+    for (final row in await (_db.select(_db.rideLegCacheTable)..orderBy([(t) => OrderingTerm(expression: t.rideId), (t) => OrderingTerm(expression: t.seq)])).get()) {
+      (parts[row.rideId] ??= []).add(row);
+    }
+    // 스키마를 올린 직후에는 구간 캐시가 비어 있다. 그때는 기록 값만 견준다
+    List<String>? linesOf(String ride, bool Function(RideLegCacheRow row) test) =>
+        parts[ride] == null ? null : [for (final row in parts[ride]!) if (test(row)) row.lineId];
+    bool resolved(RideLegCacheRow row) => row.resolveStatus == ResolveStatus.ok.wire || row.resolveStatus == ResolveStatus.partial.wire;
     return {
       for (final row in rows)
         if (legs[row.rideId] case final leg?)
@@ -40,6 +48,8 @@ final class CacheRebuild {
             status: row.resolveStatus,
             km10: row.km10,
             date: row.date,
+            broken: linesOf(row.rideId, (leg) => !resolved(leg)),
+            demoted: linesOf(row.rideId, (leg) => leg.demoted),
           ),
     };
   }

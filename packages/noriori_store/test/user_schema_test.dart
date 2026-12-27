@@ -425,6 +425,37 @@ void main() {
       expect(_definitions(paths.userDb), _definitions(fresh));
     });
 
+    test('스키마 6에서 올리며 데이터도 바뀌면 변경 내역이 남는다: 기록 캐시는 견줄 때까지 살아 있다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      final six = UserDb(openDirect(paths.userDb), version: 6);
+      await writeSix(six);
+      // 앞 판에서 잰 값. full6은 새 판의 거리와 다르고 bare6은 같다. 새 판과 이름이 같은 판이어도 올린 뒤에는 다시 만든다
+      for (final statement in [
+        'DELETE FROM cache_state',
+        'DELETE FROM ride_cache',
+        "INSERT INTO cache_state (id, edition, app_build) VALUES (1, '2026-11-02', 1)",
+        "INSERT INTO ride_cache (ride_id, resolve_status, date, km10) VALUES ('full6', 'ok', NULL, 77), ('bare6', 'ok', NULL, 1)",
+      ]) {
+        await six.customStatement(statement);
+      }
+      await six.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      final note = (await session.records.snapshot()).changeNotes.singleWhere((note) => note.noteId != 'n');
+      expect([for (final change in decodeRideChanges(note.body)) (change.lineId, change.before, change.after, change.statusChanged, change.dateChanged)],
+          [('l_a', 77, 2, false, false)]);
+      final state = await session.db.select(session.db.cacheStateTable).getSingle();
+      expect((state.edition, state.appBuild), ('2026-11-02', 1));
+      expect({for (final row in await session.db.select(session.db.rideCacheTable).get()) row.rideId: row.km10}, containsPair('full6', 2));
+      expect(await session.db.select(session.db.rideLegCacheTable).get(), isNotEmpty);
+      await session.close();
+      // 다시 열면 견줄 것이 없다
+      final again = ((await cold().run()) as StartReady).session;
+      expect((await again.records.snapshot()).changeNotes, hasLength(2));
+      await again.close();
+    });
+
     test('스키마 6의 JSON 백업도 모든 값이 그대로 올라오고 애칭 열차는 비어 있다', () async {
       // 지금 판의 백업에서 새 칸을 빼면 스키마 6의 백업이다
       final db = await open('six-backup');

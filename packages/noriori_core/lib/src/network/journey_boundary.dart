@@ -37,7 +37,7 @@ enum BoundaryKind {
 
 /// 경계 하나의 판정. [toggle]이면 화면이 「내려서 환승」 스위치를 단다.
 final class BoundaryCall {
-  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this.namedTrain, this._service = Sure.no});
+  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this.namedTrain, this.trainChange = false, this._service = Sure.no});
 
   final BoundaryKind kind;
 
@@ -50,6 +50,12 @@ final class BoundaryCall {
   /// 두 구간을 갈아타지 않고 잇는 것으로 사용자가 고른 애칭 열차 (DESIGN §2.13). 서는 역이면 직통(C)이고, 서지 않으면 통과(P)다. 처음 값이
   /// 꺼진다.
   final String? namedTrain;
+
+  /// 앞뒤 구간에 고른 애칭 열차가 서로 다르다(한쪽만 고른 것도 다르다). 두 구간은 한 열차가 아니다.
+  final bool trainChange;
+
+  /// 열차를 바꿔 탄 자리로 적은 같은 판정.
+  BoundaryCall changingTrain() => BoundaryCall(kind, seam: seam, viaChange: viaChange, trainChange: true, service: _service);
 
   final Sure _service;
 
@@ -83,6 +89,7 @@ final class BoundaryCall {
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;
     if (namedTrain != null) return false;
+    if (trainChange) return true;
     if (seam != null) return false;
     if (kind == BoundaryKind.via) return viaChange;
     return true;
@@ -90,13 +97,13 @@ final class BoundaryCall {
 
   @override
   bool operator ==(Object other) =>
-      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.namedTrain == namedTrain && other.byService == byService;
+      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.namedTrain == namedTrain && other.trainChange == trainChange && other.byService == byService;
 
   @override
-  int get hashCode => Object.hash(kind, seam, viaChange, namedTrain, byService);
+  int get hashCode => Object.hash(kind, seam, viaChange, namedTrain, trainChange, byService);
 
   @override
-  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}${namedTrain == null ? '' : ', train $namedTrain'}'
+  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}${namedTrain == null ? '' : ', train $namedTrain'}${trainChange ? ', trainChange' : ''}'
       '${kind != BoundaryKind.service && byService.possible ? ', service ${byService.name}' : ''})';
 }
 

@@ -289,7 +289,7 @@ final class RecordCommands {
     }
     final siblings = await _records.ridesInJourney(journey);
     // 같은 이웃이 두 끝에 모두 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 끝 변경을 모아 하나로 만든다
-    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: stationGroupOf(network), now: _now());
+    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: stationGroupOf(network), now: _now(), network: network);
     return _records.apply(Change(
       before: [before, for (final (old, _) in pairs) old],
       after: [after, for (final (_, changed) in pairs) changed],

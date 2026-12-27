@@ -422,21 +422,28 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
   }
 
-  /// 전체 수정 저장 (§4.5·§4.6). 재구성이 메모를 지우거나 옮기면 한 번 묻는다.
-  Future<void> _saveEdit(Journey journey, List<bool> alight, List<String?> services, List<String?> trains, {required bool stored}) async {
+  /// 전체 수정 저장 (§4.5·§4.6). 재구성이 메모를 지우거나 옮기거나, 화면이 알리지 않은([announced] 밖의) 열차가 떨어지면 한 번 묻는다.
+  Future<void> _saveEdit(Journey journey, List<bool> alight, List<String?> services, List<String?> trains, {required bool stored, required Set<String> announced}) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final t = context.t;
     final commands = ref.read(journeyCommandsProvider);
     final edit = widget.edit!;
     Future<JourneyEditOutcome> run({bool confirmed = false}) => commands.saveEdit(edit, journey,
-        stored: stored, date: _date, dateTouched: _dateTouched, alight: alight, services: services, trains: trains, confirmed: confirmed);
+        stored: stored, date: _date, dateTouched: _dateTouched, alight: alight, services: services, trains: trains, announced: announced, confirmed: confirmed);
     var outcome = await run();
-    if (outcome case JourneyEditConfirm(:final lost, :final moved)) {
+    if (outcome case JourneyEditConfirm(:final lost, :final moved, :final released)) {
       if (!mounted) return;
+      final cards = ref.read(trainCatalogProvider).value ?? const <String, TrainCard>{};
+      final network = ref.read(networkProvider);
       final ok = await showDialog<bool>(
         context: context,
-        builder: (context) => _EditConfirmDialog(edit: widget.edit!, lost: lost, moved: moved),
+        builder: (context) => _EditConfirmDialog(
+          edit: widget.edit!,
+          lost: lost,
+          moved: moved,
+          released: [for (final id in released) cards[network.resolveId(id).id]?.name ?? context.t.train.kind],
+        ),
       );
       if (ok != true || !mounted) return;
       outcome = await run(confirmed: true);
@@ -604,7 +611,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 경계마다의 「내려서 환승」: 사용자 값 > 계통 고르기가 묶은 값([bound]일 때) > 저장된 값 > 처음 값([defaultAlightedFlags]).
   List<bool> _alightsOf(Journey journey, List<BoundaryCall> calls, {bool bound = true}) {
     // 열차를 고르면 경계의 판정이 바뀐다
-    bool same(List<BoundaryCall> other) => other.length == calls.length && other.indexed.every((e) => identical(e.$2, calls[e.$1]) || e.$2.namedTrain == calls[e.$1].namedTrain && e.$2.kind == calls[e.$1].kind);
+    bool same(List<BoundaryCall> other) => other.length == calls.length && other.indexed.every((e) => identical(e.$2, calls[e.$1]) || e.$2.namedTrain == calls[e.$1].namedTrain && e.$2.trainChange == calls[e.$1].trainChange && e.$2.kind == calls[e.$1].kind);
     var held = _defaults[journey];
     if (held == null || !same(held.calls)) {
       held = _defaults[journey] = (calls: calls, flags: defaultAlightedFlags(ref.read(networkProvider), journey, calls));
@@ -855,16 +862,16 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     return names.isEmpty ? null : names.join(context.t.journey.listSep);
   }
 
-  /// 저장하면 떨어질 옛 열차의 이름. 사용자가 직접 뗀 것은 알리지 않는다.
-  List<String> _releasedTrains(Map<String, TrainCard> cards, Journey? journey, List<String?>? trains, {required bool stored}) {
-    if (journey == null || trains == null || _trainsPicked.contains(journey.pathKey)) return const [];
+  /// 저장하면 떨어질 옛 열차(열차 ID → 이름). 사용자가 직접 뗀 것은 알리지 않는다.
+  Map<String, String> _releasedTrains(Map<String, TrainCard> cards, Journey? journey, List<String?>? trains, {required bool stored}) {
+    if (journey == null || trains == null || _trainsPicked.contains(journey.pathKey)) return const {};
     final network = ref.read(networkProvider);
     final now = stored ? (_dateTouched ? fittingTrains(network, journey, trains) : trains) : trains;
     final left = now.nonNulls.toSet();
     return {
       for (final id in _storedTrains.nonNulls)
-        if (!left.contains(id)) ?cards[network.resolveId(id).id]?.name,
-    }.toList();
+        if (!left.contains(id)) id: ?cards[network.resolveId(id).id]?.name,
+    };
   }
 
   /// 「열차」 줄의 시트: 「정하지 않음」과 이 두 역에 모두 서는 열차. 다른 선로로 가는 열차를 고르면 그 경로를 후보 끝에 더해 고른다.
@@ -1110,6 +1117,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     // 전체 수정의 안내 줄
     final droppedService = marks != null && picks.indexed.any((e) => e.$2 != null && e.$1 < marks.length && marks[e.$1].source != LegMarkSource.picked);
     final refused = editStored && _dateTouched && calls != null && _refused(date, alight);
+    final released = edit == null ? const <String, String>{} : _releasedTrains(cards, journey, trains, stored: editStored);
     final editNotes = edit == null
         ? const <String>[]
         : [
@@ -1119,7 +1127,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             if (editStored && _shape.kind == JourneyShapeKind.pairMismatch) t.pairNote,
             if (edit.hasPieces && !editStored) t.splitMerged,
             if (droppedService) t.serviceCleared,
-            for (final name in _releasedTrains(cards, journey, trains, stored: editStored)) context.t.train.released(name: name),
+            for (final name in released.values.toSet()) context.t.train.released(name: name),
             if (settled != null) ..._dateNotes(t, settled.lines, {for (final (i, station) in stations.indexed) station: alight[i]}),
             // 탄 기록을 앞날로 옮기면 통계에서 빠진다고 알린다(기록 하나의 수정과 같다)
             if (isPlannedInput(date, today) && edit.members.any((ride) => !isPlannedInput(ride.dateInput, today))) context.t.planned.becomes,
@@ -1129,7 +1137,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     void onSave() => guarded(
           () => edit == null
               ? _save(saveRoute!, alight, saved, trains!, name: _routeName(context.t, segments), back: _roundTrip ? wayBack : null)
-              : _saveEdit(saveRoute!, alight, saved, trains!, stored: editStored),
+              : _saveEdit(saveRoute!, alight, saved, trains!, stored: editStored, announced: released.keys.toSet()),
           failed: context.t.session.saveFailed,
         );
     // 경로 줄과 상세를 보인다
@@ -1542,11 +1550,14 @@ class _JourneyEditScreenState extends ConsumerState<JourneyEditScreen> {
 
 /// 재구성 저장 전 확인 (§4.5): 지워질 하위 가운데 메모·답이 있는 것과, 메모가 다른 구간으로 옮겨지는 하위.
 class _EditConfirmDialog extends StatelessWidget {
-  const _EditConfirmDialog({required this.edit, required this.lost, required this.moved});
+  const _EditConfirmDialog({required this.edit, required this.lost, required this.moved, required this.released});
 
   final JourneyEditSeed edit;
   final List<Ride> lost;
   final List<Ride> moved;
+
+  /// 저장하면 기록에서 떨어질 애칭 열차의 이름.
+  final List<String> released;
 
   @override
   Widget build(BuildContext context) {
@@ -1573,6 +1584,10 @@ class _EditConfirmDialog extends StatelessWidget {
             if (lost.isNotEmpty) const SizedBox(height: 8),
             Text(t.journey.memoMoved, style: text.titleSmall),
             for (final ride in moved) Text(line(ride), style: text.bodySmall),
+          ],
+          if (released.isNotEmpty) ...[
+            if (lost.isNotEmpty || moved.isNotEmpty) const SizedBox(height: 8),
+            for (final name in released) NoticeText(t.train.released(name: name), style: text.titleSmall),
           ],
         ],
       ),

@@ -394,6 +394,8 @@ List<LegMark> legMarks(
 ///   北大阪急行). 띠는 이 처음 값에만 쓴다: 이름·색·고를 거리·순위([rankingTransfers])는 띠를 보지 않는다.
 /// - 경계 판정에 열차가 적혀 있다([BoundaryCall.namedTrain]).
 ///
+/// 앞뒤 구간의 열차가 다르면([BoundaryCall.trainChange]) 계통이나 띠가 두 구간을 모두 덮어도 켜짐이다.
+///
 /// 나머지(걸어서 환승·직통 불가·방향 전환·근거 없음·띠 없이 선로만 이어짐·그날일 수만 있는 계통)는 켜짐이다.
 List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryCall> calls) {
   final legs = journey.legs;
@@ -404,6 +406,8 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
     for (final (b, call) in calls.indexed)
       () {
         if (call.namedTrain != null) return false;
+        // 열차를 바꿔 탄 자리는 선로나 띠가 이어져도 갈아탄 것이다(はるか에서 阪和線 보통으로)
+        if (call.trainChange) return call.toggle || call.defaultAlighted;
         if (!call.toggle || call.seam != null || call.kind == BoundaryKind.via) return call.defaultAlighted;
         final a = legs[b];
         final c = legs[b + 1];
@@ -750,6 +754,7 @@ List<NetPeriod> _boards(
     for (final edition in cover.editions(service))
       if ((boardFree || cover.halts(edition, legs[lo].from)) &&
           (alightFree || cover.halts(edition, legs[hi].to)) &&
+          cover.runsToward(service, edition, legs[lo], _edgesOf(network, journey, lo)) &&
           [
             for (var i = lo; i <= hi; i++)
               if (only == null || i == only) i,
@@ -900,6 +905,22 @@ final class _Cover {
   };
 
   bool isCorridor(String id) => _corridors.containsKey(id);
+
+  /// 한 방향으로만 넘어가는 띠.
+  late final Set<String> _forward = {for (final c in network.data.corridors) if (c.forward) c.id};
+
+  final _entries = Map<NetServiceEdition, Map<String, String>>.identity();
+
+  /// 판이 구간 [leg](칸 [edges])를 타는 방향으로 다니는가. 한 방향 띠만 가린다: 구간의 첫 칸에 띠도 그 역 쪽에서 들어가야 한다.
+  bool runsToward(String service, NetServiceEdition edition, JourneyLeg leg, List<String> edges) {
+    if (!_forward.contains(service) || edges.isEmpty) return true;
+    final entries = _entries.putIfAbsent(edition, () => {
+          for (final part in edition.parts)
+            if (_ridden(network, part.from, _splitter.expandPart(part, day, edition).edges) case final cells)
+              for (final (i, node) in _nodesAlong(network, part.from, cells).take(cells.length).indexed) '${part.routeId}\u0000${cells[i]}': node,
+        });
+    return entries['${leg.routeId}\u0000${_ridden(network, leg.from, edges).first}'] == leg.from;
+  }
 
   /// 구간을 통째로 덮는 직통 띠.
   List<String> corridors(String routeId, List<String> edges) => [

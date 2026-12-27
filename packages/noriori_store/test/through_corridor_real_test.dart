@@ -118,6 +118,35 @@ void main() {
       expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: '2024-03-23')), isEmpty);
     }, skip: skip);
 
+    test('직통이 시작된 날을 모르는 띠는 확인된 첫날 앞의 날에 환승을 끄지 않는다', () async {
+      // 셋 다 그때 직통이 있었다는 자료가 없다. 확인된 뒤의 날에는 한 번에 간다
+      for (final (from, to, old, line) in const [
+        ('n_hachioji', 'n_kawagoe', '1955-06-01', 'r_hachiko_line'),
+        ('n_naruto_naruto', 'n_tokushima', '1965-06-01', 'r_naruto_line'),
+        ('n_hanno_seibu', 'n_seibu_chichibu', '1975-06-01', 'r_ikebukuro_line'),
+      ]) {
+        final before = find(from, to, date: old);
+        expect(routes(before), contains(line), reason: '$from→$to');
+        expect(await changes(before), isNotEmpty, reason: '$from→$to $old');
+        final now = find(from, to);
+        expect(await changes(now), isEmpty, reason: '$from→$to 지금');
+      }
+      final unknown = [for (final c in network.data.corridors) if (c.period.startUnknown) c];
+      expect(unknown, hasLength(38));
+      expect([for (final c in unknown) if (c.period.fromHi == NetPeriod.minDate) c.id], isEmpty);
+    }, skip: skip);
+
+    test('한 방향 띠는 거꾸로 가면 환승이다: 新鵜沼→河和', () async {
+      final corridor = network.data.corridors.singleWhere((c) => c.forward);
+      expect(corridor.id, 'tc_meitetsu_unuma_kowa');
+      JourneyLeg leg(NetServicePart part, {bool back = false}) => JourneyLeg(
+          lineId: network.routes[part.routeId]!.lineId, routeId: part.routeId, from: back ? part.to : part.from, to: back ? part.from : part.to, meters: 1);
+      final out = Journey([for (final part in corridor.parts) leg(part)], day: DateSpan.parse(day), dated: true);
+      final home = Journey([for (final part in corridor.parts.reversed) leg(part, back: true)], day: DateSpan.parse(day), dated: true);
+      expect(await changes(out), isEmpty);
+      expect(await changes(home), isNotEmpty);
+    }, skip: skip);
+
     test('海老名→新宿三丁目: 相鉄·JR 직통으로 新宿까지 가서 한 번 갈아탄다', () async {
       final journey = find('n_ebina_sotetsu', 'n_shinjuku_sanchome_tokyo_metro', via: const ['n_hazawa_yokohama_kokudai_sotetsu', 'n_shinjuku']);
       expect(routes(journey), containsAllInOrder(['r_sotetsu_main_line', 'r_sotetsu_shin_yokohama_line', 'r_yamanote_line']));
@@ -179,9 +208,22 @@ void main() {
       }
     }, skip: skip);
 
-    test('자리가 남으면 伊勢中川에서 갈아타는 길도 남는다. 생기기 전의 날에는 없다', () {
-      final near = choices('n_kawai_takaoka', 'n_hisai').all;
-      expect([for (final choice in near) routes(choice.journey).contains(link)], containsAll([true, false]));
+    test('두 끝이 모두 名阪特急의 정차역일 때만 短絡線을 지난다. 생기기 전의 날에는 없다', () {
+      List<bool> via(String from, String to) => [for (final choice in choices(from, to).all) routes(choice.journey).contains(link)];
+      // 津와 名張에는 서고, 今里·川合高岡·久居에는 서지 않는다. 1번도 다른 후보도 그 선로로 가지 않는다
+      expect(via('n_nabari', 'n_tsu_kintetsu'), contains(true));
+      for (final (from, to) in const [
+        ('n_imazato_kintetsu', 'n_kuwana_kintetsu'),
+        ('n_kuwana_kintetsu', 'n_imazato_kintetsu'),
+        ('n_kawai_takaoka', 'n_hisai'),
+        ('n_hisai', 'n_kawai_takaoka'),
+        ('n_osaka_uehommachi', 'n_hisai'),
+      ]) {
+        expect(via(from, to), isNot(contains(true)), reason: '$from→$to');
+        expect(routes(find(from, to)), isNot(contains(link)), reason: '$from→$to 첫 후보');
+        expect(routes(planJourneyDefault(network, from, to, date: DateSpan.parse(day), today: today).preferred as Journey), isNot(contains(link)));
+      }
+      expect(routes(find('n_imazato_kintetsu', 'n_kuwana_kintetsu', date: null)), isNot(contains(link)), reason: '날짜 모름');
       expect([for (final choice in choices('n_osaka_uehommachi', 'n_kintetsu_nagoya', date: '1961-03-01').all) ...routes(choice.journey)], isNot(contains(link)));
     }, skip: skip);
   });
@@ -217,6 +259,25 @@ void main() {
       expect(wrong, await calls(journey));
     }, skip: skip);
 
+    test('はるか에서 阪和線 보통으로 바꿔 타면 띠가 두 구간을 덮어도 환승이다', () async {
+      // 天王寺까지 はるか, 거기부터는 열차를 고르지 않았다
+      final journey = trip('nt_haruka', 'n_kyoto', 'n_kansai_airport');
+      final at = journey.legs.indexWhere((leg) => leg.routeId == 'r_hanwa_line');
+      final trains = [for (var i = 0; i < journey.legs.length; i++) i < at ? 'nt_haruka' : null];
+      final plainCalls = await calls(journey);
+      final judged = [
+        for (final (i, call) in plainCalls.indexed)
+          trains[i] == trains[i + 1] ? call : call.changingTrain(),
+      ];
+      expect(judged[at - 1].defaultAlighted, isTrue);
+      expect(defaultAlightedFlags(network, journey, judged)[at - 1], isTrue);
+      // 直通 띠가 덮는 경계(江坂)도 같다
+      final north = find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko');
+      final joined = await calls(north);
+      expect(defaultAlightedFlags(network, north, joined), [false]);
+      expect(defaultAlightedFlags(network, north, [for (final call in joined) call.changingTrain()]), [true]);
+    }, skip: skip);
+
     test('しらさぎ의 왕복: 大垣–関ヶ原은 갈 때 新垂井, 올 때 垂井다', () {
       const branch = 'r_tokaido_main_line_ogaki_sekigahara';
       for (final (from, to, out, home) in const [
@@ -241,6 +302,18 @@ void main() {
         final bare = planWayBack(network, journey, date: day, alight: List.filled(journey.legs.length - 1, false));
         expect(routes(bare.journey), routes(journey).reversed.toList());
       }
+    }, skip: skip);
+
+    test('다니지 않게 된 뒤의 날로 적은 왕복도 편도와 같이 된다: 2012년의 富士', () {
+      const late = '2012-05-01';
+      final journey = trip('nt_fuji_sleeper', 'n_tokyo', 'n_oita', date: late);
+      final trains = List.filled(journey.legs.length, 'nt_fuji_sleeper');
+      final back = planWayBack(network, journey, date: late, alight: List.filled(journey.legs.length - 1, false), trains: trains);
+      expect((back.block, back.node), (null, null));
+      expect((back.journey.legs.first.from, back.journey.legs.last.to), ('n_oita', 'n_tokyo'));
+      final home = journeyParts(back.journey.legs, back.alight, viaSplits: back.journey.viaSplits, trains: back.trains).single.draft(dateInput: late);
+      expect(NamedTrains.of(network).keeps('nt_fuji_sleeper', home.legs, date: DateSpan.parse(late)), TrainRelease.notRunning, reason: '날짜 판정은 그대로다');
+      expect(NamedTrains.of(network).onPath('nt_fuji_sleeper', home.legs, date: DateSpan.parse(late)), isNull);
     }, skip: skip);
 
     test('열차 앞뒤로 다른 노선을 탄 왕복: 열차 구간만 바꾸고 나머지는 뒤집는다', () {

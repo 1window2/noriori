@@ -6,6 +6,7 @@ import '../records/derived.dart';
 import '../records/piece_times.dart';
 import '../records/record.dart';
 import 'leg_line.dart';
+import 'named_trains.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
@@ -379,9 +380,10 @@ SplitPreview previewSplit(Ride ride, Network network, {required Set<int> cutAt, 
 /// - 가져온 원문(`import_raw`)은 버리고 출처(`import_source`)는 둔다. 원문은 나누기 전 한 줄이다.
 /// - `created_at`은 같은 JST 날 안에서 경로 차례로 커지고 이미 있는 조각([kin])과 겹치지 않는다([pieceTimes]).
 /// - 한 노선만 남는 조각은 운행 계통을 지운다. 두 노선 이상이면 둔다. 애칭 열차는 조각마다 그대로 둔다: 같은 열차로 탄 것이다.
+///   다만 내린 것으로 적은 끊는 역에 그 열차가 서지 않으면 그 조각에서 뗀다([NamedTrains.carried]).
 /// - 환승한 역은 그 역이 안쪽 역인 조각에만 남긴다. 끊는 역은 끝이 되므로 빼고, 대신 그 끝을 내린 것으로 적는다.
 /// - 끊는 역은 [alightAtCuts]면 내린 역, 아니면 통과다. 그날 서지 않는 노드는 늘 통과다.
-/// - 조각을 다시 펼쳐 칸과 날짜가 같아야 한다. 내린 끝 때문에 날짜가 달라지는 조각은 그 끝을 통과로 다시 해 본다.
+/// - 조각을 다시 펼쳐 칸과 날짜가 같아야 한다. 날짜가 맞던 구간은 조각에서도 맞아야 한다. 내린 끝 때문에 날짜가 달라지는 조각은 그 끝을 통과로 다시 해 본다.
 CutOutcome _partition(
   Ride ride,
   Network network,
@@ -437,7 +439,7 @@ CutOutcome _partition(
       final inside = {
         for (var j = 0; j + 1 < run.length; j++) ...[run[j].to, run[j + 1].from],
       };
-      final piece = ride.piece(
+      final piece = NamedTrains.of(network).carried(ride, ride.piece(
         id: ids[at],
         legs: legs,
         transferNodes: [
@@ -451,9 +453,16 @@ CutOutcome _partition(
         createdAt: times.pieces[at],
         dropService: {for (final leg in legs) leg.lineId}.length < 2,
         dropImportRaw: true,
-      );
+      ));
       final derived = interpreter.ride(piece);
+      // 조각의 구간마다 원래 구간의 번호. 날짜가 맞던 구간이 조각에서 날짜 모름이 되면 기록의 날짜가 남아도 다른 기록이다
+      final origins = [
+        for (final (j, hop) in run.indexed)
+          if (j == 0 || hop.leg != run[j - 1].leg || hop.route != run[j - 1].route) hop.leg,
+      ];
+      final slipped = derived.legs.any((leg) => leg.demoted && onDay.contains(origins[leg.input]));
       final same = (derived.status == ResolveStatus.ok || run.any((hop) => hop.broken)) &&
+          !slipped &&
           _sameEdges(network, derived, run) &&
           (before.date == null || !run.any((hop) => onDay.contains(hop.leg)) || derived.date == before.date);
       if (!same) failed.add(at);

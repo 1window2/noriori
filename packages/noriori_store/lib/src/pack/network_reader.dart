@@ -476,11 +476,17 @@ final class NetworkReader {
       (stopsOf[row.read<String>('corridor_id')] ??= {}).add(row.read('node_id'));
     }
     return [
-      for (final row in await _rows('SELECT id, tier, $periodColumns, stops_restricted FROM master.through_corridor ORDER BY rowid'))
+      for (final row in await _rows('SELECT id, tier, direction, $periodColumns, confirmed_from, stops_restricted FROM master.through_corridor ORDER BY rowid'))
         NetCorridor(
           id: row.read('id'),
           tier: row.read('tier'),
-          period: periodOfRow(row),
+          forward: row.read<String>('direction') == 'forward',
+          // 시작을 모르는 띠는 확인된 첫날부터만 확실하다. 그 앞의 날에 갈아타지 않았다고 적으면 1955년 八王子→川越도 직통이 된다
+          period: switch ((periodOfRow(row), row.read<String?>('confirmed_from'))) {
+            (final period, final confirmed?) when period.startUnknown =>
+              NetPeriod.fromRow(fromLo: period.fromLo, fromHi: confirmed, toLo: period.toLo, toHi: period.toHi),
+            (final period, _) => period,
+          },
           parts: partsOf[row.read<String>('id')] ?? const [],
           stops: row.read<int>('stops_restricted') == 1 ? stopsOf[row.read<String>('id')] ?? const {} : null,
         ),

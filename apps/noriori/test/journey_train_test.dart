@@ -1,9 +1,11 @@
 import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
+import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_input_rows.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
@@ -234,6 +236,28 @@ void main() {
       });
     });
 
+    testWidgets('열차가 서지 않는 역에서 내린 것으로 고치면 저장 전에 묻고, 취소하면 그대로다', skip: noPack != null, (tester) async {
+      await edit(tester, (app, key) async {
+        final before = await members(app, key);
+        final rows = tester.widgetList<JourneyStationRow>(find.byType(JourneyStationRow, skipOffstage: false)).where((row) => row.role == StationRole.boundary).toList();
+        final at = rows.indexWhere((row) => row.name.name == '신이마미야');
+        expect(at, isNonNegative, reason: '${[for (final row in rows) row.name.name]}');
+        await tap(app, find.descendant(of: keyed('journey-boundary-$at'), matching: find.byType(Switch)));
+        await tap(app, keyed('journey-edit-save'));
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.descendant(of: find.byType(AlertDialog), matching: shown('하루카 경로와 다름 · 열차 표시 해제')), findsOneWidget);
+        await tap(app, find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)).first);
+        expect([for (final ride in await members(app, key)) (ride.rideId, ride.namedTrainId?.value, ride.updatedAt)],
+            [for (final ride in before) (ride.rideId, ride.namedTrainId?.value, ride.updatedAt)]);
+        await tap(app, keyed('journey-edit-save'));
+        await tap(app, find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)).last);
+        final after = await members(app, key);
+        expect(after.first.namedTrainId?.value, 'nt_nozomi');
+        expect(after.skip(1).map((ride) => ride.namedTrainId), everyElement(isNull));
+        expect(after.length, greaterThan(before.length));
+      });
+    });
+
     testWidgets('구간의 열차를 떼면 노선마다의 기록으로 나뉘고, 되돌리면 저장된 열차로 돌아온다', skip: noPack != null, (tester) async {
       await edit(tester, (app, key) async {
         final change = find.byWidgetPredicate((w) => switch (w.key) { ValueKey<String>(:final value) => value.startsWith('leg-service-') && value.endsWith('하루카'), _ => false });
@@ -251,6 +275,85 @@ void main() {
         expect(after.skip(1).map((ride) => ride.namedTrainId), everyElement(isNull));
         expect(after.every((ride) => {for (final leg in ride.legs) leg.lineId}.length == 1), isTrue);
       });
+    });
+  });
+
+  group('저장 명령 saveEdit', () {
+    const date = '2026-12-20';
+
+    /// 노조미로 도쿄에서 신오사카까지, 하루카로 간사이 공항까지. 첫 경계에서만 내린다.
+    Future<(String, List<RideLeg>)> saved(ProviderContainer container, {required String? first, required String? second}) async {
+      await container.read(deviceIdProvider.future);
+      RealPack.now += 60000;
+      final trains = NamedTrains.of(rig.network);
+      final day = DateSpan.parse(date);
+      final legs = [
+        ...trains.resolve('nt_nozomi', 'n_tokyo', 'n_shin_osaka', date: day).initial!.legs,
+        ...trains.resolve('nt_haruka', 'n_shin_osaka', 'n_kansai_airport', date: day).initial!.legs,
+      ];
+      final change = await container.read(journeyCommandsProvider).save(storedJourney(rig.network, legs, date: date),
+          title: '묶음', date: date, alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0], trains: [first, for (var i = 1; i < legs.length; i++) second]);
+      return (change!.after.whereType<Ride>().first.journeyId!.value, legs);
+    }
+
+    Future<List<String?>> trainsOf(String key) async =>
+        [for (final ride in (await rig.session.records.ridesInJourney(RideId(key))).toList()..sort(compareJourneyMembers)) ride.namedTrainId?.value];
+
+    test('새로 내린 역에 열차가 서지 않으면 묻기 전에는 저장하지 않는다. 화면이 이미 알렸으면 묻지 않는다', skip: noPack, () async {
+      for (final (station, stops) in const [('n_shin_imamiya', false), ('n_tennoji', true)]) {
+        for (final announced in [false, true]) {
+          final container = rig.container();
+          addTearDown(container.dispose);
+          final (key, legs) = await saved(container, first: 'nt_nozomi', second: 'nt_haruka');
+          expect(await trainsOf(key), ['nt_nozomi', 'nt_haruka']);
+          final seed = (await container.read(journeyEditSeedProvider(key).future))!;
+          final at = legs.indexWhere((leg) => leg.toNode.value == station);
+          expect(at, greaterThan(0), reason: station);
+          Future<JourneyEditOutcome> save({bool confirmed = false}) => container.read(journeyCommandsProvider).saveEdit(seed, storedJourney(rig.network, legs, date: date),
+              stored: true,
+              date: date,
+              dateTouched: false,
+              alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0 || i == at],
+              trains: ['nt_nozomi', for (var i = 1; i < legs.length; i++) 'nt_haruka'],
+              announced: {if (announced) 'nt_haruka'},
+              confirmed: confirmed);
+          final outcome = await save();
+          if (stops) {
+            expect(outcome, isA<JourneyEditSaved>());
+            expect(await trainsOf(key), ['nt_nozomi', 'nt_haruka', 'nt_haruka']);
+            continue;
+          }
+          if (!announced) {
+            expect(outcome, isA<JourneyEditConfirm>().having((o) => o.released, 'released', ['nt_haruka']));
+            expect(await trainsOf(key), ['nt_nozomi', 'nt_haruka'], reason: '묻는 동안에는 그대로다');
+            expect(await save(confirmed: true), isA<JourneyEditSaved>());
+          } else {
+            expect(outcome, isA<JourneyEditSaved>());
+          }
+          expect((await trainsOf(key)).first, 'nt_nozomi');
+          expect((await trainsOf(key)).skip(1), everyElement(isNull));
+        }
+      }
+    });
+
+    test('한 구간의 열차만 붙이고 뗀다. 직접 뗀 열차는 묻지 않는다', skip: noPack, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final (key, legs) = await saved(container, first: null, second: 'nt_haruka');
+      expect(await trainsOf(key), [null, 'nt_haruka']);
+      Future<JourneyEditOutcome> save(String? first) async {
+        container.invalidate(journeyMembersProvider(key));
+        final seed = (await container.read(journeyEditSeedProvider(key).future))!;
+        RealPack.now += 1000;
+        return container.read(journeyCommandsProvider).saveEdit(seed, storedJourney(rig.network, legs, date: date),
+            stored: true, date: date, dateTouched: false, alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0], trains: [first, for (var i = 1; i < legs.length; i++) 'nt_haruka']);
+      }
+
+      expect(await save('nt_nozomi'), isA<JourneyEditSaved>());
+      expect(await trainsOf(key), ['nt_nozomi', 'nt_haruka']);
+      expect(await save('nt_nozomi'), isA<JourneyEditUnchanged>());
+      expect(await save(null), isA<JourneyEditSaved>());
+      expect(await trainsOf(key), [null, 'nt_haruka']);
     });
   });
 }

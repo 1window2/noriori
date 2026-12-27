@@ -401,6 +401,18 @@ final class Ride extends UserRecord {
         namedTrainId: namedTrainId,
       );
 
+  /// 애칭 열차만 뗀 사본.
+  Ride withoutTrain() => edited(
+        dateInput: dateInput,
+        times: times,
+        trainName: trainName,
+        carNo: carNo,
+        note: note,
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
+        clearNamedTrain: true,
+      );
+
   /// 만든 시각만 바꾼 사본. 나눈 조각 사이에 시각이 모자랄 때 이웃 조각을 옮긴다 (`pieceTimes`).
   Ride madeAt(int createdAt) => piece(
         id: rideId,

@@ -279,6 +279,7 @@ TrainWay? _closest(Network network, List<TrainWay> ways, Set<String> gone) {
 }
 
 /// 두 기록을 같은 애칭 열차로 탔고 돌아오는 기록이 그 열차의 경로인가. 두 기록 모두 끝까지 풀리고 날짜와 두 끝의 역·승하차가 맞아야 한다.
+/// 그날 다녔는지는 보지 않는다([NamedTrains.onPath]): 가는 길을 그 날짜로 적을 수 있으면 돌아오는 길도 그렇다.
 bool _sameTrain(Network network, RideInterpreter interpreter, Ride away, Ride home) {
   final train = away.namedTrainId;
   if (train == null || home.namedTrainId != train) return false;
@@ -293,7 +294,7 @@ bool _sameTrain(Network network, RideInterpreter interpreter, Ride away, Ride ho
       network.sameStation(away.legs.last.toNode.value, home.legs.first.fromNode.value) &&
       away.fromAlighted == home.toAlighted &&
       away.toAlighted == home.fromAlighted &&
-      NamedTrains.of(network).keeps(train.value, home.legs,
+      NamedTrains.of(network).onPath(train.value, home.legs,
               date: home.dateInput == null ? null : DateSpan.parse(home.dateInput!), fromAlighted: home.fromAlighted, toAlighted: home.toAlighted) ==
           null;
 }

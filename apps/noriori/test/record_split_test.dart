@@ -246,6 +246,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('한 구간을 풀지 못한 기록도 나머지 구간의 역에서 나눈다. 모두 풀지 못하면 단추가 없다', (tester) async {
+    _phone(tester);
+    Ride broken({required bool all}) => _ride().piece(
+          id: const RideId('r1'),
+          legs: [all ? _leg(0, 'l', 'gone', 'a', 'e') : _leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'gone', 'e', 'f')],
+          transferNodes: const [],
+          fromAlighted: true,
+          toAlighted: true,
+          updatedAt: 1000,
+          deletedAt: null,
+        );
+    expect(RideInterpreter(_network()).ride(broken(all: false)).status, ResolveStatus.partial);
+    final rig = await _open(tester, broken(all: false));
+    await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(TextButton, t.editRide.split));
+    await _settle(tester);
+    await tester.tap(find.text('나역'));
+    await _settle(tester, 5);
+    await tester.tap(find.widgetWithText(FilledButton, t.split.apply(n: 2)));
+    await _settle(tester, 60);
+    final after = (await tester.runAsync(rig.live))!;
+    expect([for (final ride in after) [for (final leg in ride.legs) (leg.routeId.value, leg.fromNode.value, leg.toNode.value)]], unorderedEquals([
+      [('o', 'a', 'b')],
+      [('o', 'b', 'e'), ('gone', 'e', 'f')],
+    ]));
+
+    final lost = await _open(tester, broken(all: true));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(lost, home: const RecordEditScreen(rideId: 'r1')));
+    await _settle(tester);
+    expect(find.byType(RecordEditScreen), findsOneWidget);
+    expect(find.widgetWithText(TextButton, t.editRide.split), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('역 둘을 골라 세 조각으로 나누면 두 화면이 닫히고, 되돌리기 한 번이면 원래 기록 하나다', (tester) async {
     _phone(tester);
     final rig = await _open(tester, _ride());

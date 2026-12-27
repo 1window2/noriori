@@ -188,7 +188,7 @@ void main() {
     test('구간 기호: 予讃線 向井原–伊予大洲(伊予長浜 경유)은 S, 松山–宇和島의 나머지는 U, 둘에 걸친 구간은 기호가 없다', () async {
       final marks = await reader.routeMarks();
       const day = '2026-12-01';
-      Set<String?> badges(String node) => {for (final row in marks.badgesAt('l_yosan_line', [node], day: day)) row.code};
+      Set<String?> badges(String node) => {for (final row in marks.sectionsAt('l_yosan_line', [node], day: day)) if (row.badge) row.code};
       // 갈라지고 만나는 두 역은 번호가 둘(向井原 U·S)이라 기호도 둘이다
       const u = 'U';
       const s = 'S';

@@ -225,7 +225,7 @@ class _FormState extends ConsumerState<_Form> {
         _legsChanged;
   }
 
-  /// 나눌 수 있는 역이 있는 기록인가. 저장된 기록이 해석되고(ok) 끊을 수 있는 안쪽 역이 하나라도 있어야 한다.
+  /// 나눌 수 있는 역이 있는 기록인가. 저장된 기록이 한 구간이라도 해석되고(ok·partial) 끊을 수 있는 안쪽 역이 하나라도 있어야 한다.
   /// 기록마다 한 번만 펼친다.
   (Ride, bool)? _splitsCache;
   bool _splitsOf(Network network, Ride ride) {
@@ -233,7 +233,7 @@ class _FormState extends ConsumerState<_Form> {
     if (cached != null && identical(cached.$1, ride)) return cached.$2;
     var can = false;
     try {
-      can = RideInterpreter(network).ride(ride).status == ResolveStatus.ok &&
+      can = const {ResolveStatus.ok, ResolveStatus.partial}.contains(RideInterpreter(network).ride(ride).status) &&
           splittableStops(ride, network).stops.any((stop) => stop.canCut);
     } on Object catch (error) {
       logFailure('나눌 역 읽기 실패', error);

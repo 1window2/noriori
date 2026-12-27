@@ -363,7 +363,7 @@ typedef StationBadge = ({String id, String? code, String? shape, LineEmblem? emb
 /// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (DESIGN §2.9 「노선 기호」). 지금 노선 줄은 오늘 그 역에 서는 계통,
 /// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
 /// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
-/// 그 뒤에 노선의 안내 구간 기호([RouteMarks.badgesAt], 予讃線 向井原–伊予大洲 S)를 단다. 계통이 이미 낸 것과 같은 기호·색은 되풀이하지 않는다.
+/// 노선과 계통 모두 그 역을 덮는 구간 행([RouteMarks.sectionsAt])의 기호를 함께 단다: 予讃線 向井原–伊予大洲의 S, 岡山에서 만나는 山陽本線의 S와 W. 계통이 이미 낸 것과 같은 기호·색은 되풀이하지 않는다.
 ///
 /// 맨 앞은 늘 그 줄의 노선 자신의 기호다(阪急宝塚本線 줄은 주황 HK, 그다음이 같은 역에 서는 京都線의 초록 HK). 노선 기호가 없으면
 /// 新幹線이거나 줄에 보일 계통이 하나도 없을 때만 노선 색 칩을 단다. 같은 기호는 한 번만 단다. 같은 기호인지는 기호 그림의 ID로 보고
@@ -379,20 +379,29 @@ final stationBadgesProvider =
   final lineHue = stationHue(network, marks.hues, key.lineId, nodes, day: day);
   StationBadge badge(String id, RouteMark? row, int? color) =>
       (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.emblem, color: color);
+  /// [owner]가 이 역에서 쓰는 기호 행: 전체 행과 역을 덮는 구간 행들. 안내 구간([RouteMark.badge])이 아닌 구간의 안쪽에서는 구간 행이 전체 행을 갈음한다.
+  List<RouteMark> rowsAt(String owner, RouteMark? whole) {
+    final sections = [for (final row in marks.sectionsAt(owner, nodes, day: day)) if (row.hasMark) row];
+    final replaced = sections.any((row) => !row.badge && marks.insideSection(row, nodes));
+    return [if (!replaced && (whole?.hasMark ?? false)) whole!, ...sections];
+  }
+
   final badges = [
     for (final id in services)
-      if ((row: marks.service(id, day: day), hue: marks.hues.service(id, day: day)) case (:final row, :final hue)
-          when (row?.hasMark ?? false) || hue != null)
-        badge(id, row, hue ?? lineHue),
+      if ((rows: rowsAt(id, marks.service(id, day: day)), hue: marks.hues.service(id, day: day)) case (:final rows, :final hue))
+        if (rows.isNotEmpty) for (final row in rows) badge(row.isSection ? '$id:${row.fromNode}' : id, row, hue ?? lineHue) else if (hue != null) badge(id, null, hue),
   ];
   Object mark(StationBadge b) => b.emblem?.id ?? (b.code == null ? b.id : (b.code, b.shape, b.color));
-  // 안내 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
-  for (final row in marks.badgesAt(key.lineId, nodes, day: day)) {
+  final whole = marks.line(key.lineId, day: day);
+  final ownRows = rowsAt(key.lineId, whole);
+  // 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
+  for (final row in ownRows) {
+    if (!row.isSection) continue;
     badges.add(badge('${row.owner}:${row.fromNode}', row,
         stationHue(network, marks.hues, key.lineId, nodes, day: day, section: (routeId: row.routeId!, from: row.fromNode!, to: row.toNode!))));
   }
-  final own = marks.line(key.lineId, day: day);
-  final named = badges.any((b) => sameNamed.exact[b.id] == key.lineId);
+  final own = ownRows.where((row) => !row.isSection).firstOrNull;
+  final named = badges.any((b) => sameNamed.exact[b.id.split(':').first] == key.lineId);
   if ((own?.hasMark ?? false) || (!named && lineHue != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty))) {
     final first = badge(key.lineId, own, lineHue);
     final twin = badges.indexWhere((b) => mark(b) == mark(first));

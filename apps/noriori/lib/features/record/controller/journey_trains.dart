@@ -38,9 +38,12 @@ final legTrainsProvider = FutureProvider.autoDispose.family<List<TrainRun>, Jour
   return trainRuns(NamedTrains.of(network), journey);
 });
 
-/// 고른 열차로 다시 판정한 경계. 두 구간의 열차가 같은 경계만 바뀐다. 열차로 정해지지 않으면 [call] 그대로다.
+/// 고른 열차로 다시 판정한 경계. 두 구간의 열차가 같으면 그 열차가 잇는 경계이고, 다르면 바꿔 탄 경계([BoundaryCall.trainChange])다. 열차로
+/// 정해지지 않으면 [call] 그대로다.
 BoundaryCall? callWithTrain(Network network, Journey journey, int boundary, List<String?> trains, BoundaryCall? call) {
-  final train = boundary + 1 < trains.length && trains[boundary] == trains[boundary + 1] ? trains[boundary] : null;
+  if (boundary + 1 >= trains.length) return call;
+  if (trains[boundary] != trains[boundary + 1]) return call?.changingTrain();
+  final train = trains[boundary];
   if (train == null) return call;
   return judgeBoundaryEarly(network, journey.legs[boundary], journey.legs[boundary + 1],
           day: journey.day, dated: journey.dated, seam: journey.seamAt(boundary), via: journey.viaAt(boundary), train: train) ??

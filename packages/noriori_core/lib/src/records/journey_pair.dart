@@ -1,5 +1,6 @@
 import '../ids.dart';
 import '../network/journey_finder.dart';
+import '../network/named_trains.dart';
 import '../network/network.dart';
 import '../network/ride_interpreter.dart';
 import 'record.dart';
@@ -179,13 +180,14 @@ Ride? journeyNeighbor(Ride after, Iterable<Ride> siblings, {required bool toEnd,
 /// [journeyNeighbor]로 이웃을 찾아, 도착 끝을 바꿨으면 이웃의 출발 끝을, 출발 끝을 바꿨으면 이웃의 도착 끝을 같은 값으로 둔다.
 ///
 /// 같은 이웃이 두 끝 모두에 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 변경을 모아 그 이웃 하나로 만든다.
-/// 돌려주는 짝은 (고치기 전, 고친 뒤)이고 고친 뒤의 `updated_at`은 [now]다.
+/// 바꾼 끝에 이웃의 애칭 열차가 서지 않으면 이웃에서 열차를 뗀다([NamedTrains.carried]). 돌려주는 짝은 (고치기 전, 고친 뒤)이고 고친 뒤의 `updated_at`은 [now]다.
 List<(Ride, Ride)> journeyNeighborEdits(
   Ride before,
   Ride after,
   Iterable<Ride> siblings, {
   required String Function(String node) groupOf,
   required int now,
+  Network? network,
 }) {
   final found = <String, ({Ride ride, bool? from, bool? to})>{};
   void add(bool toEnd) {
@@ -199,11 +201,12 @@ List<(Ride, Ride)> journeyNeighborEdits(
 
   if (after.toAlighted != before.toAlighted) add(true);
   if (after.fromAlighted != before.fromAlighted) add(false);
+  Ride settled(Ride old, Ride changed) => network == null ? changed : NamedTrains.of(network).carried(old, changed);
   return [
     for (final (:ride, :from, :to) in found.values)
       (
         ride,
-        ride.piece(
+        settled(ride, ride.piece(
           id: ride.rideId,
           legs: ride.legs,
           transferNodes: ride.transferNodes,
@@ -211,7 +214,7 @@ List<(Ride, Ride)> journeyNeighborEdits(
           toAlighted: to ?? ride.toAlighted,
           updatedAt: now,
           deletedAt: ride.deletedAt,
-        ),
+        )),
       ),
   ];
 }

@@ -163,14 +163,14 @@ void main() {
         'r': {'a': [0], 'b': [1], 'c': [2], 'd': [3], 'e': [4]},
       },
     );
-    List<String> at(String node, [String day = '2020-01-01']) => [for (final row in marks.badgesAt('l_x', [node], day: day)) row.fromNode!];
+    List<String> at(String node, [String day = '2020-01-01']) => [for (final row in marks.sectionsAt('l_x', [node], day: day)) row.fromNode!];
     List<String?> over(String from, String to) =>
         [for (final row in marks.lineOver('l_x', routeId: 'r', from: from, to: to, day: '2020-01-01')) row.code];
 
     test('구간 안의 역에만, 양 끝을 넣어 단다', () {
       expect([for (final node in ['a', 'b', 'c', 'd', 'e']) at(node)], [<String>[], ['b'], ['b'], ['b', 'd'], ['d']]);
       expect(at('c', '2006-02-28'), isEmpty);
-      expect(marks.badgesAt('l_y', ['b'], day: '2020-01-01'), isEmpty);
+      expect(marks.sectionsAt('l_y', ['b'], day: '2020-01-01'), isEmpty);
     });
 
     test('기호는 탄 구간이 통째로 안에 들 때만', () {
@@ -196,7 +196,33 @@ void main() {
           [for (final row in marks.lineOver('l_x', routeId: 'r', from: from, to: to, day: '2020-01-01')) row.code];
       expect(over('a', 'b'), ['OR']);
       expect(over('a', 'c'), ['OR', 'OR']);
-      expect([for (final row in marks.badgesAt('l_x', ['a'], day: '2020-01-01')) row.code], [null]);
+      expect([for (final row in marks.sectionsAt('l_x', ['a'], day: '2020-01-01')) row.code], [null]);
+    });
+
+    test('노선 전체의 기호가 그림이어도 그대로 단다 (青梅線·香椎線)', () {
+      const mark = LineEmblem(id: 'whole', show: EmblemShow.vector, vector: 'o/whole');
+      const own = LineEmblem(id: 'own', show: EmblemShow.vector, vector: 'o/own');
+      final marks = RouteMarks(
+        lines: const [
+          RouteMark(owner: 'l_x', code: 'JC', emblem: mark),
+          RouteMark(owner: 'l_x', routeId: 'r', fromNode: 'a', toNode: 'b', badge: true),
+          RouteMark(owner: 'l_x', routeId: 'r', fromNode: 'b', toNode: 'd', code: 'S', emblem: own, badge: true),
+        ],
+        seqs: const {
+          'r': {'a': [0], 'b': [1], 'c': [2], 'd': [3]},
+        },
+      );
+      ({String? code, String? shape, LineEmblem? emblem})? over(String from, String to) =>
+          marks.badgeOver(lineId: 'l_x', routeId: 'r', from: from, to: to, day: '2020-01-01');
+      expect(over('a', 'b')?.emblem, mark, reason: '제 기호가 없는 안내 구간');
+      expect(over('b', 'd')?.emblem, own);
+      expect(over('a', 'c')?.emblem, mark, reason: '한쪽만 덮는 안내 구간의 기호는 붙지 않는다');
+    });
+
+    test('구간의 두 끝은 안쪽이 아니다', () {
+      final row = marks.sectionsAt('l_x', ['c'], day: '2020-01-01').single;
+      expect([for (final node in ['a', 'b', 'c', 'd', 'e']) marks.insideSection(row, [node])], [false, false, true, false, false]);
+      expect(marks.insideSection(const RouteMark(owner: 'l_x'), ['c']), isFalse);
     });
   });
 
