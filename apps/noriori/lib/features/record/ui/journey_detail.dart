@@ -184,7 +184,7 @@ class JourneyEndWalkBand extends StatelessWidget {
             alignment: Alignment.centerLeft,
             heightFactor: 1,
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: transferWord(context, kind), style: style?.copyWith(color: tokens.walkTransfer)),
+              TextSpan(text: transferWord(context, kind), style: style?.copyWith(color: tokens.walkTransferText)),
               TextSpan(text: ' · ${context.t.journey.notRecorded}', style: style?.copyWith(color: tokens.textMuted)),
             ])),
           ),
@@ -225,34 +225,49 @@ class OtherRoutesChip extends StatelessWidget {
     final tokens = context.tokens;
     final accent = Theme.of(context).colorScheme.primary;
     final size = MediaQuery.textScalerOf(context).scale(13);
-    return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 4),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Ink(
-            padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: accent.withValues(alpha: 0.5)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                Icon(Icons.call_split, size: size, color: accent),
-                Flexible(
-                  // 좁은 폭에서 낱말 가운데(「다른 경/로 1」)로 접지 않고 한 줄에 들도록 줄인다
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(context.t.journey.otherRoutes(n: count),
-                        maxLines: 1, softWrap: false, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+    final label = context.t.journey.otherRoutes(n: count);
+    // 보이는 칩은 작아도 누르고 읽는 자리는 위아래의 빈 곳까지 48이다
+    return TapSemantics(
+      container: true,
+      label: label,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Ink(
+                  padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: accent.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4,
+                    children: [
+                      Icon(Icons.call_split, size: size, color: accent),
+                      Flexible(
+                        // 좁은 폭에서 낱말 가운데(「다른 경/로 1」)로 접지 않고 한 줄에 들도록 줄인다
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, maxLines: 1, softWrap: false, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, size: size, color: tokens.textMuted),
+                    ],
                   ),
                 ),
-                Icon(Icons.chevron_right, size: size, color: tokens.textMuted),
-              ],
+              ),
             ),
           ),
         ),
@@ -355,7 +370,7 @@ class JourneyStationRow extends StatelessWidget {
           final kind = transfer;
           if (kind == null) break;
           final word = transferWord(context, kind);
-          final style = text.bodyMedium?.copyWith(color: tokens.walkTransfer);
+          final style = text.bodyMedium?.copyWith(color: tokens.walkTransferText);
           side = NoWidowText(word, textAlign: TextAlign.end, style: style);
           sideNeed = longestPieceWidth(context, noWidow(word), style).ceilToDouble();
           // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
@@ -371,22 +386,30 @@ class JourneyStationRow extends StatelessWidget {
           final need = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : textWidth(context, state, small)).ceilToDouble() + 68;
           if (need <= width * .6) sideMax = math.max(sideMax, need);
           sideNeed = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : longestPieceWidth(context, noWidow(state), small)).ceilToDouble() + 68;
-          side = Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    NoWidowText(label, textAlign: TextAlign.end, style: labelStyle),
-                    if (state != null) NoWidowText(state, textAlign: TextAlign.end, style: small),
-                  ],
+          // 스위치가 무엇을 켜는지 역 이름까지 함께 읽는다. 아래 작은 줄(직통 가능)은 그 상태의 설명이다
+          side = TapSemantics(
+            container: true,
+            toggled: value,
+            enabled: onChanged != null,
+            label: [name.name, label, ?state].join(' · '),
+            onTap: onChanged == null ? null : () => onChanged!(!value),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      NoWidowText(label, textAlign: TextAlign.end, style: labelStyle),
+                      if (state != null) NoWidowText(state, textAlign: TextAlign.end, style: small),
+                    ],
+                  ),
                 ),
+                Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              ],
               ),
-              Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
-            ],
           );
         } else if (call.kind == BoundaryKind.passed) {
           dot = StemDot.none;

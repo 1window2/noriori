@@ -140,7 +140,8 @@ class _Translations$app$en implements Translations$app$ko {
 
 	// Translations
 	@override String get name => 'noriori';
-	@override String get loadFailed => 'Couldn\'t load. Reopen the app';
+	@override String get loadFailed => 'Couldn\'t load';
+	@override String get reopen => 'Couldn\'t load. Reopen the app';
 }
 
 // Path: common
@@ -246,6 +247,7 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get legendClosedUnknown => 'Closed · route unknown';
 	@override String get legendHeat => 'Prefecture ridden share';
 	@override late final _Translations$map$chip$en chip = _Translations$map$chip$en._(_root);
+	@override String completion({required Object percent}) => 'Completion ${percent}';
 }
 
 // Path: record
@@ -668,6 +670,8 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get salvageShort => 'Recover';
 	@override String get exportShort => 'Export';
 	@override String get exportShareHint => 'To send to someone else, use Export CSV (full)';
+	@override String get restoreFailed => 'Couldn\'t restore. No changes made';
+	@override String get deleteFailed => 'Couldn\'t delete';
 }
 
 // Path: importing
@@ -962,7 +966,6 @@ class _Translations$train$en implements Translations$train$ko {
 		one: '${n} line · same train',
 		other: '${n} lines · same train',
 	);
-	@override String get notRunning => 'Not running that day';
 	@override String get maybeRunning => 'Service that day unconfirmed';
 	@override String get none => 'Not rideable that day';
 	@override String get atStation => 'Trains stopping here';
@@ -976,6 +979,18 @@ class _Translations$train$en implements Translations$train$ko {
 	@override String get release => 'Remove train';
 	@override String get addFailed => 'Couldn\'t add the train\'s route';
 	@override String released({required Object name}) => 'Off the ${name} route · train label removed';
+	@override String get beforeStart => 'Not started yet · can\'t save';
+	@override String get betweenEditions => 'Not running then · can\'t save';
+	@override String get afterEnd => 'Discontinued · can\'t save';
+	@override String stopGone({required Object name}) => 'No stop at ${name} · choose again';
+	@override String get pickAgain => 'Not reachable that day · choose again';
+	@override String wayChanged({required Object via}) => 'Route changed · ${via}';
+	@override String get wayGone => 'Route not available · choose again';
+	@override String get routeLost => 'Saved route not found · choose again';
+	@override String get holidays => 'Weekends & holidays';
+	@override String get weekdays => 'Weekdays';
+	@override String get someDays => 'Selected days';
+	@override String labelOff({required Object name}) => '${name} label removed';
 }
 
 // Path: confirmDelete
@@ -1002,6 +1017,7 @@ class _Translations$confirmDelete$en implements Translations$confirmDelete$ko {
 		one: '${n} of them: only the part on this line, the rest stays',
 		other: '${n} of them: only the part on this line, the rest stays',
 	);
+	@override String get failed => 'Couldn\'t delete. No changes made';
 }
 
 // Path: deleted
@@ -1119,6 +1135,7 @@ class _Translations$remaining$en implements Translations$remaining$ko {
 	@override String get openSettings => 'Open Settings';
 	@override String get openLocation => 'Location settings';
 	@override String get nearOff => 'Location services are off. Turn them on in Settings';
+	@override String get nearFailed => 'Location not found. Weak signal';
 }
 
 // Path: news
@@ -1904,7 +1921,8 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.name' => 'noriori',
-			'app.loadFailed' => 'Couldn\'t load. Reopen the app',
+			'app.loadFailed' => 'Couldn\'t load',
+			'app.reopen' => 'Couldn\'t load. Reopen the app',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'Non-JR',
 			'common.unnamed' => 'No name',
@@ -1978,6 +1996,7 @@ extension on TranslationsEn {
 			'map.chip.names' => 'Names',
 			'map.chip.heat' => 'Prefs',
 			'map.chip.year' => 'Year',
+			'map.completion' => ({required Object percent}) => 'Completion ${percent}',
 			'record.viaService' => ({required Object name}) => 'Via ${name}',
 			'record.empty' => 'No rides yet',
 			'record.emptyHint' => 'Log your first ride from the line list or search',
@@ -2350,6 +2369,8 @@ extension on TranslationsEn {
 			'data.salvageShort' => 'Recover',
 			'data.exportShort' => 'Export',
 			'data.exportShareHint' => 'To send to someone else, use Export CSV (full)',
+			'data.restoreFailed' => 'Couldn\'t restore. No changes made',
+			'data.deleteFailed' => 'Couldn\'t delete',
 			'importing.title' => 'Import from Noritsubushi',
 			'importing.entryHint' => 'Adds a downloaded CSV to your rides',
 			'importing.hint' => 'Choose the CSV from the bottom of Noritsubushi\'s record editing page. Plain or with comments',
@@ -2411,12 +2432,12 @@ extension on TranslationsEn {
 			'importing.manualMissing' => 'Import row not found',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
 			'ticket.allTime' => 'All time',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.close' => 'Close',
 			'sources.title' => 'Data sources',
 			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
@@ -2575,7 +2596,6 @@ extension on TranslationsEn {
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => 'Not ridden: ${lines}',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line · same train', other: '${n} lines · same train', ), 
-			'train.notRunning' => 'Not running that day',
 			'train.maybeRunning' => 'Service that day unconfirmed',
 			'train.none' => 'Not rideable that day',
 			'train.atStation' => 'Trains stopping here',
@@ -2589,6 +2609,18 @@ extension on TranslationsEn {
 			'train.release' => 'Remove train',
 			'train.addFailed' => 'Couldn\'t add the train\'s route',
 			'train.released' => ({required Object name}) => 'Off the ${name} route · train label removed',
+			'train.beforeStart' => 'Not started yet · can\'t save',
+			'train.betweenEditions' => 'Not running then · can\'t save',
+			'train.afterEnd' => 'Discontinued · can\'t save',
+			'train.stopGone' => ({required Object name}) => 'No stop at ${name} · choose again',
+			'train.pickAgain' => 'Not reachable that day · choose again',
+			'train.wayChanged' => ({required Object via}) => 'Route changed · ${via}',
+			'train.wayGone' => 'Route not available · choose again',
+			'train.routeLost' => 'Saved route not found · choose again',
+			'train.holidays' => 'Weekends & holidays',
+			'train.weekdays' => 'Weekdays',
+			'train.someDays' => 'Selected days',
+			'train.labelOff' => ({required Object name}) => '${name} label removed',
 			'confirmDelete.ride' => 'Delete ride?',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
 			'confirmDelete.journey' => 'Delete connected rides?',
@@ -2597,6 +2629,7 @@ extension on TranslationsEn {
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Also deletes ${n} ride', other: 'Also deletes ${n} rides', ), 
 			'confirmDelete.line' => 'Delete rides on this line?',
 			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} of them: only the part on this line, the rest stays', other: '${n} of them: only the part on this line, the rest stays', ), 
+			'confirmDelete.failed' => 'Couldn\'t delete. No changes made',
 			'deleted.fileOldest' => 'Earlier imports',
 			'deleted.title' => 'Deleted rides',
 			'deleted.empty' => 'No deleted rides',
@@ -2648,6 +2681,7 @@ extension on TranslationsEn {
 			'remaining.openSettings' => 'Open Settings',
 			'remaining.openLocation' => 'Location settings',
 			'remaining.nearOff' => 'Location services are off. Turn them on in Settings',
+			'remaining.nearFailed' => 'Location not found. Weak signal',
 			'news.title' => 'Network changes',
 			'news.history' => 'Network changes',
 			'news.keep' => ({required Object days}) => 'Last ${days} days',
@@ -2912,6 +2946,8 @@ extension on TranslationsEn {
 			'pack.refusedFormat' => 'Invalid data format. Not downloaded',
 			'pack.refusedDowngrade' => 'Older than data seen before. Not downloaded',
 			'pack.needsApp' => 'New data needs an app update',
+			_ => null,
+		} ?? switch (path) {
 			'pack.noSpace' => ({required Object size}) => 'Not enough storage. Needs ${size} MB',
 			'pack.failed' => 'Download failed. Current data unchanged',
 			'pack.checkFailed' => 'Couldn\'t connect. Check your network',
@@ -2929,8 +2965,6 @@ extension on TranslationsEn {
 			'planned.tooFar' => 'Up to 1 year ahead',
 			'planned.save' => 'Save plan',
 			'planned.added' => 'Plan added',
-			_ => null,
-		} ?? switch (path) {
 			'planned.ticket' => 'Upcoming ticket',
 			'planned.newKm' => ({required Object km}) => 'New when ridden: ${km} km',
 			'planned.noNew' => 'No new sections',

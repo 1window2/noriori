@@ -120,7 +120,7 @@ class RideTile extends ConsumerWidget {
                   rest: [for (final item in rest) ' · $item'].join(),
                   lead: planned == null
                       ? null
-                      : TextSpan(text: '$planned · ', style: TextStyle(color: tokens.linePlanned, fontWeight: FontWeight.w700)),
+                      : TextSpan(text: '$planned · ', style: TextStyle(color: tokens.linePlannedText, fontWeight: FontWeight.w700)),
                   style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
                 ),
               ],

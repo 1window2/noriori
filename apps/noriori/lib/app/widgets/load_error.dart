@@ -73,7 +73,7 @@ class WidgetErrorFallback extends StatelessWidget {
 
   static String _message() {
     try {
-      return t.app.loadFailed;
+      return t.app.reopen;
     } on Object {
       return fallbackMessage;
     }

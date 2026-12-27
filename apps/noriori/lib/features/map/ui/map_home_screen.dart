@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -1237,9 +1238,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final tokens = context.tokens;
     final padding = MediaQuery.paddingOf(context);
     final platform = Theme.of(context).platform;
-    final bar = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      MapSearchBar(label: t.search, score: score),
-      MapFilterChips(
+    final bar = MapTopBar(
+      label: t.search,
+      score: score,
+      onSearch: () => context.push('/search'),
+      chips: MapFilterChips(
         onlyRidden: _onlyRidden,
         showClosed: showClosed,
         showNames: _showNames,
@@ -1255,7 +1258,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         },
         onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
       ),
-    ]);
+    );
     final cards = [
       if (ref.watch(soloLineIdProvider) case final solo?)
         FilterPill(

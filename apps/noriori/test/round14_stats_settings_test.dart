@@ -55,7 +55,7 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
 final class _FakeLocation implements LocationSource {
   _FakeLocation(this.result);
 
-  final LocationResult result;
+  LocationResult result;
   final opened = <String>[];
 
   @override
@@ -225,12 +225,30 @@ void main() {
       });
     }
 
-    testWidgets('남은 구간 가까운 곳: 한 번 거절이면 단추 없이 안내만 ($code)', (tester) async {
+    testWidgets('남은 구간 가까운 곳: 한 번 거절이면 설정 단추 없이 안내와 다시 시도만 ($code)', (tester) async {
       final t = locale.buildSync();
       await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(_FakeLocation(const LocationDenied())));
       await _openNear(tester, t);
       expect(findShown(t.remaining.nearDenied), findsOneWidget);
-      expect(find.byType(OutlinedButton), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, t.start.retry), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsOneWidget);
+    });
+
+    testWidgets('남은 구간 가까운 곳: 시간 안에 찾지 못하면 권한 탓을 하지 않고, 다시 시도로 찾는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final location = _FakeLocation(const LocationUnavailable());
+      await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(location));
+      await _openNear(tester, t);
+      expect(tester.takeException(), isNull);
+      expect(findShown(t.remaining.nearFailed), findsOneWidget);
+      expect(findShown(t.remaining.nearDenied), findsNothing);
+      final retry = find.byKey(const ValueKey('near-retry'));
+      expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+      location.result = const LocationOk(35.68, 139.76);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(findShown(t.remaining.nearFailed), findsNothing);
+      expect(retry, findsNothing);
     });
 
     testWidgets('설정: 기록·통계와 같은 제목 줄과 폐역·폐선 표시의 적용 범위 ($code)', (tester) async {

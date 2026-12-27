@@ -137,7 +137,7 @@ class ImportedFilesSection extends ConsumerWidget {
     await guardWrite(messenger, () async {
       final change = await commands.deleteAll(rides);
       showUndoSnack(messenger, message: t.fileDeleted(n: rides.length), undoLabel: undo, onUndo: () => commands.undo(change));
-    });
+    }, failed: context.t.confirmDelete.failed);
   }
 
   /// 파일의 기록을 양 끝 승하차로 바꾼다 (DESIGN §10.2 일괄 바꾸기). 되돌릴 수 있다.

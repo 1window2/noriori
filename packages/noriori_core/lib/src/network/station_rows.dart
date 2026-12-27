@@ -211,7 +211,10 @@ StationLineRow _row(
   ];
   final node = _nodeOf(network, unit, lineId, day);
   final track = lineTrack(network, unit.nodes, lineId, day);
-  final identity = own.isNotEmpty || (marks.line(lineId, day: day.lo)?.hasMark ?? false);
+  // 노선 전체의 기호나, 이 역을 덮는 구간의 기호 가운데 계통이 아직 내지 않은 것이 있으면 노선 줄도 남긴다
+  final shown = {for (final id in serviceIds) for (final row in marks.marksAt(id, unit.nodes, day: day.lo)) row.markKey};
+  final identity = own.isNotEmpty ||
+      marks.marksAt(lineId, unit.nodes, day: day.lo).any((row) => !row.isSection || !shown.contains(row.markKey));
   bool twin(String id) => sameNamed.exact[id] == lineId || sameNamed.bare[id] == lineId;
   // 노선과 이름이 같은 계통은 노선 줄 그대로다. 노선에 제 기호·번호가 없으면 하나뿐인 다른 이름의 계통도 합친다
   if (rows.length == 1 && (!identity || twin(rows.single.serviceId))) {

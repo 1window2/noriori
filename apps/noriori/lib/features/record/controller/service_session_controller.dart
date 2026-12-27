@@ -111,6 +111,9 @@ final class ServiceSessionState {
     return false;
   }
 
+  /// 고를 수 있는 역인가. 출발역만 골랐으면 그 방향의 열차로 갈 수 있는 역만이다.
+  bool selects(ServiceStop stop) => to != null || stop.index == from?.index || (reachable?.contains(stop.index) ?? true);
+
   bool passes(String node) => path.any((stop) => stop.node == node);
 }
 
@@ -665,7 +668,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       up: chosen ?? (closed ? up : null),
       ways: ways,
       laps: laps,
-      path: [
+      // 갈 길이 없으면 아무 칸도 타지 않았다. 두 끝만 골라 둔다
+      path: derived == null ? const [] : [
         for (final stop in _splitter.path(state.service!, state.all, from, to, date: _date, up: up))
           if (stop.halts) stop,
       ],

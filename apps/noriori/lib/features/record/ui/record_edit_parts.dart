@@ -22,17 +22,7 @@ import 'session_date.dart' show PlannedPill, plannedLabel;
 Journey shownJourney(List<RideLeg> legs, String? date) {
   final day = date == null ? null : DateSpan.parse(date);
   return Journey(
-    [
-      for (final leg in legs)
-        JourneyLeg(
-          lineId: leg.lineId.value,
-          routeId: leg.routeId.value,
-          from: leg.fromNode.value,
-          to: leg.toNode.value,
-          meters: 0,
-          direction: leg.direction,
-        ),
-    ],
+    [for (final leg in legs) JourneyLeg.of(leg)],
     day: day,
     dated: day != null,
   );

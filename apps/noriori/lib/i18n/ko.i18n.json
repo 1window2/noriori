@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "불러오기 실패 · 앱 다시 열기 필요"
+    "loadFailed": "불러오기 실패",
+    "reopen": "불러오기 실패 · 앱 다시 열기 필요"
   },
   "common": {
     "jr": "JR",
@@ -84,7 +85,8 @@
       "names": "역 이름",
       "heat": "도도부현",
       "year": "연도"
-    }
+    },
+    "completion": "완주율 $percent"
   },
   "record": {
     "viaService": "$name 탑승",
@@ -518,7 +520,9 @@
     "closedCopiesHint": "닫은 뒤 $days일간 보관",
     "salvageShort": "살리기",
     "exportShort": "내보내기",
-    "exportShareHint": "다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장"
+    "exportShareHint": "다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장",
+    "restoreFailed": "복원 실패 · 기록 변경 없음",
+    "deleteFailed": "삭제 실패"
   },
   "importing": {
     "title": "노리츠부시 기록 가져오기",
@@ -814,7 +818,6 @@
     "through": {
       "other": "노선 $n · 같은 열차로 직통"
     },
-    "notRunning": "그날 운행 없음",
     "maybeRunning": "그날 운행 여부 미확인",
     "none": "그날 탈 수 없는 구간",
     "atStation": "이 역에 서는 열차",
@@ -827,7 +830,19 @@
     "otherPath": "다른 경로 · $km km ($diff)",
     "release": "열차 지정 해제",
     "addFailed": "열차 경로 추가 실패",
-    "released": "$name 경로와 다름 · 열차 표시 해제"
+    "released": "$name 경로와 다름 · 열차 표시 해제",
+    "beforeStart": "운행 시작 전 · 저장 불가",
+    "betweenEditions": "운행하지 않은 기간 · 저장 불가",
+    "afterEnd": "운행 종료 · 저장 불가",
+    "stopGone": "$name 정차 없음 · 구간 다시 선택",
+    "pickAgain": "그날 갈 수 없는 구간 · 다시 선택",
+    "wayChanged": "경로 바뀜 · $via",
+    "wayGone": "고른 경유 없음 · 다시 선택",
+    "routeLost": "저장된 경로 없음 · 구간 다시 선택",
+    "holidays": "주말·휴일 운행",
+    "weekdays": "평일 운행",
+    "someDays": "특정일 운행",
+    "labelOff": "$name 표시 해제"
   },
   "confirmDelete": {
     "ride": "기록 삭제",
@@ -843,7 +858,8 @@
     "line": "노선 기록 삭제",
     "lineTrimmed": {
       "other": "그중 $n건은 이 노선 구간만 삭제, 나머지 유지"
-    }
+    },
+    "failed": "삭제 실패 · 기록 변경 없음"
   },
   "deleted": {
     "fileOldest": "예전에 가져온 기록",
@@ -918,7 +934,8 @@
     "nearAway": "$km km",
     "openSettings": "설정 열기",
     "openLocation": "위치 설정 열기",
-    "nearOff": "위치 서비스 꺼짐 · 기기 설정에서 켜기 필요"
+    "nearOff": "위치 서비스 꺼짐 · 기기 설정에서 켜기 필요",
+    "nearFailed": "위치 찾기 실패 · 신호 약함"
   },
   "news": {
     "title": "철도망 변경",

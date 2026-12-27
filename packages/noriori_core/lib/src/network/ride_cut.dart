@@ -11,6 +11,7 @@ import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
 import 'route_resolver.dart';
+import 'service_splitter.dart';
 
 /// 구간 끄기를 하지 않은 이유.
 enum CutBlock {
@@ -165,6 +166,7 @@ final class SplitStop {
     this.block,
     this.isLineBoundary = false,
     this.isTransfer = false,
+    this.passes = false,
   });
 
   /// 펼친 경로에서 이 역 앞 칸의 수. [splitRide]의 `cutAt`에 넣는 값이다. 고리·여러 바퀴·올가미에서 같은 역도 자리마다 다르다.
@@ -191,6 +193,9 @@ final class SplitStop {
   /// 기록의 환승한 역이다.
   final bool isTransfer;
 
+  /// 이 기록의 애칭 열차나 운행 계통이 서지 않고 지나는 역이다([ridePasses]). 나눌 수는 있다.
+  final bool passes;
+
   bool get canCut => block == null;
 }
 
@@ -208,6 +213,18 @@ final class SplitCandidates {
   final int meters;
 }
 
+/// 기록 [ride]의 애칭 열차나 운행 계통이 서지 않고 지나는 것이 확실한 역인가. 둘 다 없거나 정차역을 모르면 아무 역도 아니다. 환승한 역의 목록과
+/// 기록 나누기가 지나는 역을 가려 보인다.
+bool Function(String node) ridePasses(Network network, Ride ride) {
+  final day = network.rideDate(ride.dateInput == null ? null : DateSpan.parse(ride.dateInput!));
+  if (ride.namedTrainId case final train?) return NamedTrains.of(network).passingOf(train.value, ride.legs, date: day);
+  final id = ride.serviceId == null ? null : network.resolveId(ride.serviceId!.value).id;
+  final service = id == null ? null : network.data.services.where((item) => item.id == id).firstOrNull;
+  final editions = service == null ? const <NetServiceEdition>[] : ServiceSplitter(network).possible(service, day);
+  if (editions.isEmpty || editions.any((edition) => edition.stops == null)) return (_) => false;
+  return (node) => !network.stationNodes(node).any((other) => editions.any((edition) => edition.halts(other)));
+}
+
 /// 기록을 나눌 수 있는 역 (ARCHITECTURE §3.4 `splitRide`). 끝 역과 표시하지 않는 노드는 빠진다.
 SplitCandidates splittableStops(Ride ride, Network network) {
   final interpreter = RideInterpreter(network);
@@ -217,6 +234,7 @@ SplitCandidates splittableStops(Ride ride, Network network) {
   final expansions = walked.expansions;
   final transfers = {for (final node in ride.transferNodes) node.value};
   int metersOf(_Hop hop) => hop.broken ? 0 : network.metersOf([hop.edge], lineId: hop.line, date: expansions[hop.leg].date);
+  final passes = ridePasses(network, ride);
   final seen = <String, int>{hops.first.from: 1};
   final stops = <SplitStop>[];
   var hidden = 0;
@@ -249,6 +267,7 @@ SplitCandidates splittableStops(Ride ride, Network network) {
       block: refused ? CutBlock.noStop : null,
       isLineBoundary: boundary,
       isTransfer: transfers.contains(node) || (onward != null && transfers.contains(onward)),
+      passes: passes(node),
     ));
   }
   meters += metersOf(hops.last);
@@ -313,12 +332,15 @@ final class SplitPiece {
 
 /// 기록 나누기의 미리 보기. 나눌 수 없으면 [block]이 까닭이고 [pieces]는 비어 있다.
 final class SplitPreview {
-  const SplitPreview({this.pieces = const [], this.addedAlighted = 0, this.block});
+  const SplitPreview({this.pieces = const [], this.addedAlighted = 0, this.dropsTrain = false, this.block});
 
   final List<SplitPiece> pieces;
 
   /// 나눈 역에서 내린 것으로 새로 적는 역의 수(원래 환승한 역은 세지 않는다).
   final int addedAlighted;
+
+  /// 애칭 열차가 서지 않는 역에서 내린 것으로 나누어, 그 표시가 떨어지는 조각이 있다.
+  final bool dropsTrain;
   final CutBlock? block;
 }
 
@@ -350,6 +372,7 @@ SplitPreview previewSplit(Ride ride, Network network, {required Set<int> cutAt, 
       }
       return SplitPreview(
         addedAlighted: added,
+        dropsTrain: ride.namedTrainId != null && pieces.any((piece) => piece.namedTrainId == null),
         pieces: [
           for (final piece in pieces)
             () {

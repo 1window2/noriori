@@ -318,7 +318,7 @@ class _RideMeta extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final tokens = context.tokens;
         final style = Theme.of(context).textTheme.bodySmall?.copyWith(fontFeatures: tabularFigures);
-        final plannedStyle = TextStyle(color: tokens.linePlanned, fontWeight: FontWeight.w700);
+        final plannedStyle = TextStyle(color: tokens.linePlannedText, fontWeight: FontWeight.w700);
         final lead = planned == null ? null : '$planned · ';
         final room = box.maxWidth;
         double widthOf(String text, [TextStyle? own]) => textWidth(context, text, style?.merge(own)).ceilToDouble() + 1;

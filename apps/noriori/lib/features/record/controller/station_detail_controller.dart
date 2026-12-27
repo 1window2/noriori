@@ -104,8 +104,8 @@ final class StationDetail {
   /// 노선 줄에 나오는 번호의 그림. 머리글의 번호와 같은 규칙이다.
   final Map<StationNumber, StationNumberFace> faces;
 
-  /// 노선·계통(주인 ID) → 그날 기호.
-  final Map<String, RouteMark> marks;
+  /// 노선·계통(주인 ID) → 그날 이 역에서 쓰는 기호. 구간 기호가 만나는 역(岡山의 S와 W)은 여럿이다.
+  final Map<String, List<StationSymbol>> marks;
 
   /// 노선·계통(주인 ID) → 이 역에서의 색.
   final Map<String, int> hues;
@@ -113,6 +113,9 @@ final class StationDetail {
   /// 열람 전용 역이면 그 역.
   final ArchiveStation? archive;
 }
+
+/// 노선 줄에 다는 기호 하나. 구간 기호는 그 구간의 색이다.
+typedef StationSymbol = ({RouteMark mark, int? color});
 
 /// 간접환승 한 줄.
 typedef StationTransferView = ({String node, String name, List<StationNumberFace> numbers});
@@ -365,26 +368,35 @@ final class _Look {
   final Map<String, String> lineNames;
   final Map<String, String> serviceNames;
 
-  final marks = <String, RouteMark>{};
+  final marks = <String, List<StationSymbol>>{};
   final hues = <String, int>{};
 
   void see(StationLineRow row) {
     final on = row.lastDay ?? day;
-    if (table.line(row.lineId, day: on) case final mark? when mark.hasMark) marks[row.lineId] = mark;
-    final line = stationHue(network, table.hues, row.lineId, nodes, day: on);
-    if (line != null) hues[row.lineId] = line;
+    final own = stationHue(network, table.hues, row.lineId, nodes, day: on);
+    if (table.marksAt(row.lineId, nodes, day: on) case final rows when rows.isNotEmpty) {
+      marks[row.lineId] = [
+        for (final mark in rows) (mark: mark, color: stationHue(network, table.hues, row.lineId, nodes, day: on, section: _sectionOf(mark)) ?? own),
+      ];
+    }
+    if (own != null) hues[row.lineId] = own;
     for (final id in [?row.merged, for (final child in row.children) child.serviceId]) {
-      if (table.service(id, day: on) case final mark? when mark.hasMark) marks[id] = mark;
       if (table.hues.service(id, day: on) ?? hues[row.lineId] case final hue?) hues[id] = hue;
+      if (table.marksAt(id, nodes, day: on) case final rows when rows.isNotEmpty) {
+        marks[id] = [for (final mark in rows) (mark: mark, color: hues[id])];
+      }
     }
   }
+
+  static ({String routeId, String from, String to})? _sectionOf(RouteMark? mark) =>
+      mark == null || !mark.isSection ? null : (routeId: mark.routeId!, from: mark.fromNode!, to: mark.toNode!);
 
   StationNumberFace face(StationNumber number) {
     final mark = numberMark(table, number, nodes, day: day);
     // 구간 기호의 번호(山陽本線 S·W)는 그 구간의 색이다
     final color = number.serviceId == null
         ? stationHue(network, table.hues, number.lineId!, nodes,
-            day: day, section: mark == null || !mark.isSection ? null : (routeId: mark.routeId!, from: mark.fromNode!, to: mark.toNode!))
+            day: day, section: _sectionOf(mark))
         : table.hues.service(number.serviceId!, day: day) ?? hues[number.serviceId!];
     return (
       number: number,

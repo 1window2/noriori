@@ -35,6 +35,9 @@ final class RealPack {
   /// 앱과 시험이 함께 보는 시계(UTC 밀리초).
   static int now = DateTime.utc(2026, 12, 21, 3).millisecondsSinceEpoch;
 
+  /// 앱이 보는 오늘.
+  String today = '2026-12-21';
+
   static Future<RealPack> open({Directory? dir}) async {
     final folder = dir ?? Directory.systemTemp.createTempSync('realpack');
     late Network network;
@@ -59,7 +62,7 @@ final class RealPack {
         networkProvider.overrideWithValue(network),
         nameBookProvider.overrideWithValue(book),
         editionProvider.overrideWithValue(session.pack.edition),
-        todayProvider.overrideWithValue('2026-12-21'),
+        todayProvider.overrideWithValue(today),
         nowProvider.overrideWithValue(() => now),
       ];
 

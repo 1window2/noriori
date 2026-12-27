@@ -25,7 +25,21 @@ final class JourneyLeg {
     required this.to,
     required this.meters,
     this.direction,
+    this.resolveAsOf,
+    this.resolveUnknown = false,
   });
+
+  /// 저장된 구간 [leg]. 거리는 재지 않는다. [answers]가 거짓이면 이설 선형의 답을 버린다(날짜를 고치면 옛 날짜의 답이다).
+  factory JourneyLeg.of(RideLeg leg, {bool answers = true}) => JourneyLeg(
+        lineId: leg.lineId.value,
+        routeId: leg.routeId.value,
+        from: leg.fromNode.value,
+        to: leg.toNode.value,
+        meters: 0,
+        direction: leg.direction,
+        resolveAsOf: answers ? leg.resolveAsOf : null,
+        resolveUnknown: answers && leg.resolveUnknown,
+      );
 
   /// 그날 이 구간 모든 칸의 주인 노선(계통의 노선). 날짜가 정해진 흐름은 그날 소속만 쓴다 (DESIGN §6.1).
   final String lineId;
@@ -38,6 +52,10 @@ final class JourneyLeg {
   /// 펼치기·경계 판정·이름·저장이 같은 칸을 보게 한다 (DESIGN §6.1).
   final String? direction;
 
+  /// 저장된 기록이 이설 앞뒤의 선형을 고른 답([RideLeg.resolveAsOf]·[RideLeg.resolveUnknown]). 찾은 경로에는 없다.
+  final String? resolveAsOf;
+  final bool resolveUnknown;
+
   @override
   bool operator ==(Object other) =>
       other is JourneyLeg &&
@@ -46,10 +64,25 @@ final class JourneyLeg {
       other.from == from &&
       other.to == to &&
       other.meters == meters &&
-      other.direction == direction;
+      other.direction == direction &&
+      other.resolveAsOf == resolveAsOf &&
+      other.resolveUnknown == resolveUnknown;
 
   @override
-  int get hashCode => Object.hash(lineId, routeId, from, to, meters, direction);
+  int get hashCode => Object.hash(lineId, routeId, from, to, meters, direction, resolveAsOf, resolveUnknown);
+}
+
+extension JourneyLegRecord on RouteResolver {
+  /// 구간 [leg]를 저장된 기록과 같게 펼친다. 저장된 선형 답이 있으면 그 답으로 푼다. 경로 구간을 펼치는 곳은 모두 이것을 쓴다.
+  Expansion recordLeg(JourneyLeg leg, {DateSpan? date}) => record(
+        leg.routeId,
+        leg.from,
+        leg.to,
+        date: date,
+        direction: leg.direction,
+        asOf: leg.resolveAsOf == null ? null : DateSpan.parse(leg.resolveAsOf!),
+        resolveUnknown: leg.resolveUnknown,
+      );
 }
 
 /// 경유역이 한 계통 구간 가운데라 같은 계통을 두 구간으로 쪼갠 경계 (DESIGN §6.1).
@@ -568,7 +601,7 @@ extension on Journey {
 List<String> _suspendedLines(Network network, Journey journey, DateSpan day) {
   final lines = <String>{};
   for (final leg in journey.legs) {
-    final edges = RouteResolver(network).record(leg.routeId, leg.from, leg.to, date: day, direction: leg.direction).edges;
+    final edges = RouteResolver(network).recordLeg(leg, date: day).edges;
     for (final edge in edges) {
       if (_suspendedOn(network.edgeOwned(leg.routeId, edge, day))) lines.add(leg.lineId);
     }

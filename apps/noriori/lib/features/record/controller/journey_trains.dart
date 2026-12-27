@@ -38,15 +38,18 @@ final legTrainsProvider = FutureProvider.autoDispose.family<List<TrainRun>, Jour
   return trainRuns(NamedTrains.of(network), journey);
 });
 
-/// 고른 열차로 다시 판정한 경계. 두 구간의 열차가 같으면 그 열차가 잇는 경계이고, 다르면 바꿔 탄 경계([BoundaryCall.trainChange])다. 열차로
-/// 정해지지 않으면 [call] 그대로다.
-BoundaryCall? callWithTrain(Network network, Journey journey, int boundary, List<String?> trains, BoundaryCall? call) {
-  if (boundary + 1 >= trains.length) return call;
-  if (trains[boundary] != trains[boundary + 1]) return call?.changingTrain();
-  final train = trains[boundary];
-  if (train == null) return call;
-  return judgeBoundaryEarly(network, journey.legs[boundary], journey.legs[boundary + 1],
-          day: journey.day, dated: journey.dated, seam: journey.seamAt(boundary), via: journey.viaAt(boundary), train: train) ??
+/// 고른 열차와 운행 계통으로 다시 판정한 경계. 두 구간의 열차가 같으면 그 열차가 잇는 경계이고, 다르면 바꿔 탄 경계([BoundaryCall.trainChange])다.
+/// 열차가 없고 두 구간에 사용자가 같은 계통([services])을 골랐는데 그 계통이 서지 않는 역이면 통과다. 저절로 붙은 계통은 막지 않는다: 각역정차로
+/// 갈아탔을 수 있다. 어느 쪽으로도 정해지지 않으면 [call] 그대로다.
+BoundaryCall? callWithTrain(Network network, Journey journey, int boundary, List<String?> trains, BoundaryCall? call, {List<String?> services = const []}) {
+  String? shared(List<String?> list) => boundary + 1 < list.length && list[boundary] == list[boundary + 1] ? list[boundary] : null;
+  if (boundary + 1 < trains.length && trains[boundary] != trains[boundary + 1]) return call?.changingTrain();
+  final train = shared(trains), service = train == null ? shared(services) : null;
+  if (train == null && service == null) return call;
+  final a = journey.legs[boundary], b = journey.legs[boundary + 1];
+  if (train == null && rideSeam(network, a, b, journey.dated ? journey.day : null, service: service) != TrainSeam.passes) return call;
+  return judgeBoundaryEarly(network, a, b,
+          day: journey.day, dated: journey.dated, seam: journey.seamAt(boundary), via: journey.viaAt(boundary), train: train, service: service) ??
       call;
 }
 

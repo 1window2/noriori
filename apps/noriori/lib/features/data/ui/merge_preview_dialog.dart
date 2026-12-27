@@ -52,7 +52,7 @@ Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String Fu
     outcome = await backup.commit(offer);
   } on Object catch (error) {
     logFailure('병합 실패', error); // 한 트랜잭션이라 기록은 그대로다
-    showNotice(messenger, _textsNow.data.refused);
+    showNotice(messenger, _textsNow.data.restoreFailed);
     return false;
   }
   final t = _textsNow;

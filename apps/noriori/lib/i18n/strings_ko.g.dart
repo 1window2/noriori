@@ -146,8 +146,11 @@ class Translations$app$ko {
 	/// ko: 'noriori'
 	String get name => 'noriori';
 
+	/// ko: '불러오기 실패'
+	String get loadFailed => '불러오기 실패';
+
 	/// ko: '불러오기 실패 · 앱 다시 열기 필요'
-	String get loadFailed => '불러오기 실패 · 앱 다시 열기 필요';
+	String get reopen => '불러오기 실패 · 앱 다시 열기 필요';
 }
 
 // Path: common
@@ -390,6 +393,9 @@ class Translations$map$ko {
 	String get legendHeat => '도도부현 탄 비율';
 
 	late final Translations$map$chip$ko chip = Translations$map$chip$ko._(_root);
+
+	/// ko: '완주율 $percent'
+	String completion({required Object percent}) => '완주율 ${percent}';
 }
 
 // Path: record
@@ -1425,6 +1431,12 @@ class Translations$data$ko {
 
 	/// ko: '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장'
 	String get exportShareHint => '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장';
+
+	/// ko: '복원 실패 · 기록 변경 없음'
+	String get restoreFailed => '복원 실패 · 기록 변경 없음';
+
+	/// ko: '삭제 실패'
+	String get deleteFailed => '삭제 실패';
 }
 
 // Path: importing
@@ -2050,9 +2062,6 @@ class Translations$train$ko {
 		other: '노선 ${n} · 같은 열차로 직통',
 	);
 
-	/// ko: '그날 운행 없음'
-	String get notRunning => '그날 운행 없음';
-
 	/// ko: '그날 운행 여부 미확인'
 	String get maybeRunning => '그날 운행 여부 미확인';
 
@@ -2091,6 +2100,42 @@ class Translations$train$ko {
 
 	/// ko: '$name 경로와 다름 · 열차 표시 해제'
 	String released({required Object name}) => '${name} 경로와 다름 · 열차 표시 해제';
+
+	/// ko: '운행 시작 전 · 저장 불가'
+	String get beforeStart => '운행 시작 전 · 저장 불가';
+
+	/// ko: '운행하지 않은 기간 · 저장 불가'
+	String get betweenEditions => '운행하지 않은 기간 · 저장 불가';
+
+	/// ko: '운행 종료 · 저장 불가'
+	String get afterEnd => '운행 종료 · 저장 불가';
+
+	/// ko: '$name 정차 없음 · 구간 다시 선택'
+	String stopGone({required Object name}) => '${name} 정차 없음 · 구간 다시 선택';
+
+	/// ko: '그날 갈 수 없는 구간 · 다시 선택'
+	String get pickAgain => '그날 갈 수 없는 구간 · 다시 선택';
+
+	/// ko: '경로 바뀜 · $via'
+	String wayChanged({required Object via}) => '경로 바뀜 · ${via}';
+
+	/// ko: '고른 경유 없음 · 다시 선택'
+	String get wayGone => '고른 경유 없음 · 다시 선택';
+
+	/// ko: '저장된 경로 없음 · 구간 다시 선택'
+	String get routeLost => '저장된 경로 없음 · 구간 다시 선택';
+
+	/// ko: '주말·휴일 운행'
+	String get holidays => '주말·휴일 운행';
+
+	/// ko: '평일 운행'
+	String get weekdays => '평일 운행';
+
+	/// ko: '특정일 운행'
+	String get someDays => '특정일 운행';
+
+	/// ko: '$name 표시 해제'
+	String labelOff({required Object name}) => '${name} 표시 해제';
 }
 
 // Path: confirmDelete
@@ -2130,6 +2175,9 @@ class Translations$confirmDelete$ko {
 	String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지',
 	);
+
+	/// ko: '삭제 실패 · 기록 변경 없음'
+	String get failed => '삭제 실패 · 기록 변경 없음';
 }
 
 // Path: deleted
@@ -2342,6 +2390,9 @@ class Translations$remaining$ko {
 
 	/// ko: '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요'
 	String get nearOff => '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요';
+
+	/// ko: '위치 찾기 실패 · 신호 약함'
+	String get nearFailed => '위치 찾기 실패 · 신호 약함';
 }
 
 // Path: news
@@ -3864,7 +3915,8 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.name' => 'noriori',
-			'app.loadFailed' => '불러오기 실패 · 앱 다시 열기 필요',
+			'app.loadFailed' => '불러오기 실패',
+			'app.reopen' => '불러오기 실패 · 앱 다시 열기 필요',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'JR 외',
 			'common.unnamed' => '이름 없음',
@@ -3938,6 +3990,7 @@ extension on Translations {
 			'map.chip.names' => '역 이름',
 			'map.chip.heat' => '도도부현',
 			'map.chip.year' => '연도',
+			'map.completion' => ({required Object percent}) => '완주율 ${percent}',
 			'record.viaService' => ({required Object name}) => '${name} 탑승',
 			'record.empty' => '기록 없음',
 			'record.emptyHint' => '노선별 목록이나 검색에서 첫 탑승 기록',
@@ -4310,6 +4363,8 @@ extension on Translations {
 			'data.salvageShort' => '살리기',
 			'data.exportShort' => '내보내기',
 			'data.exportShareHint' => '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장',
+			'data.restoreFailed' => '복원 실패 · 기록 변경 없음',
+			'data.deleteFailed' => '삭제 실패',
 			'importing.title' => '노리츠부시 기록 가져오기',
 			'importing.entryHint' => '내려받은 CSV를 현재 기록에 추가',
 			'importing.hint' => '노리츠부시 기록 편집 화면 하단에서 내려받은 CSV 선택. 일반판·코멘트판 모두 가능',
@@ -4371,12 +4426,12 @@ extension on Translations {
 			'importing.manualMissing' => '가져올 행 없음',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
 			'ticket.noDate' => '날짜 모름',
 			'ticket.allTime' => '역대',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.close' => '닫기',
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
@@ -4535,7 +4590,6 @@ extension on Translations {
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => '${lines} 미승차',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n} · 같은 열차로 직통', ), 
-			'train.notRunning' => '그날 운행 없음',
 			'train.maybeRunning' => '그날 운행 여부 미확인',
 			'train.none' => '그날 탈 수 없는 구간',
 			'train.atStation' => '이 역에 서는 열차',
@@ -4549,6 +4603,18 @@ extension on Translations {
 			'train.release' => '열차 지정 해제',
 			'train.addFailed' => '열차 경로 추가 실패',
 			'train.released' => ({required Object name}) => '${name} 경로와 다름 · 열차 표시 해제',
+			'train.beforeStart' => '운행 시작 전 · 저장 불가',
+			'train.betweenEditions' => '운행하지 않은 기간 · 저장 불가',
+			'train.afterEnd' => '운행 종료 · 저장 불가',
+			'train.stopGone' => ({required Object name}) => '${name} 정차 없음 · 구간 다시 선택',
+			'train.pickAgain' => '그날 갈 수 없는 구간 · 다시 선택',
+			'train.wayChanged' => ({required Object via}) => '경로 바뀜 · ${via}',
+			'train.wayGone' => '고른 경유 없음 · 다시 선택',
+			'train.routeLost' => '저장된 경로 없음 · 구간 다시 선택',
+			'train.holidays' => '주말·휴일 운행',
+			'train.weekdays' => '평일 운행',
+			'train.someDays' => '특정일 운행',
+			'train.labelOff' => ({required Object name}) => '${name} 표시 해제',
 			'confirmDelete.ride' => '기록 삭제',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
 			'confirmDelete.journey' => '이어 탄 기록 삭제',
@@ -4557,6 +4623,7 @@ extension on Translations {
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건도 삭제', ), 
 			'confirmDelete.line' => '노선 기록 삭제',
 			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지', ), 
+			'confirmDelete.failed' => '삭제 실패 · 기록 변경 없음',
 			'deleted.fileOldest' => '예전에 가져온 기록',
 			'deleted.title' => '삭제한 기록',
 			'deleted.empty' => '삭제한 기록 없음',
@@ -4608,6 +4675,7 @@ extension on Translations {
 			'remaining.openSettings' => '설정 열기',
 			'remaining.openLocation' => '위치 설정 열기',
 			'remaining.nearOff' => '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요',
+			'remaining.nearFailed' => '위치 찾기 실패 · 신호 약함',
 			'news.title' => '철도망 변경',
 			'news.history' => '철도망 변경 내역',
 			'news.keep' => ({required Object days}) => '최근 ${days}일 보관',
@@ -4872,6 +4940,8 @@ extension on Translations {
 			'pack.refusedFormat' => '데이터 형식 오류 · 받지 않음',
 			'pack.refusedDowngrade' => '이전에 본 것보다 오래된 데이터 · 받지 않음',
 			'pack.needsApp' => '새 데이터는 앱 업데이트 필요',
+			_ => null,
+		} ?? switch (path) {
 			'pack.noSpace' => ({required Object size}) => '저장 공간 부족 · ${size} MB 필요',
 			'pack.failed' => '내려받기 실패 · 사용 중인 데이터는 그대로',
 			'pack.checkFailed' => '연결 실패 · 네트워크 확인',
@@ -4889,8 +4959,6 @@ extension on Translations {
 			'planned.tooFar' => '1년 뒤까지 입력',
 			'planned.save' => '예정 저장',
 			'planned.added' => '예정 추가',
-			_ => null,
-		} ?? switch (path) {
 			'planned.ticket' => '곧 탈 승차권',
 			'planned.newKm' => ({required Object km}) => '타면 새 구간 ${km} km',
 			'planned.noNew' => '새 구간 없음',

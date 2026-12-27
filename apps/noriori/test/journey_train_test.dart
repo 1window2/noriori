@@ -227,6 +227,22 @@ void main() {
     });
   });
 
+  testWidgets('첫 운행일 전의 열차는 고를 수 있는 열차에 없고, 첫 운행일에는 있다', skip: noPack != null, (tester) async {
+    await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      // 하루카는 1994-09-04부터다. 칸사이 공항선은 그해 6월에 열렸다
+      await dateTo(app, '1994-09-04');
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      await tap(app, trainRow());
+      expect(find.descendant(of: find.byType(ServicePickSheet), matching: shown('하루카')), findsWidgets);
+      await tap(app, option('none'));
+      await dateTo(app, '1994-09-03');
+      await until(app, () => bands(tester).isNotEmpty);
+      if (trainRow().evaluate().isNotEmpty) await tap(app, trainRow());
+      expect(shown('하루카'), findsNothing);
+    });
+  });
+
   testWidgets('같은 경로가 남는 날짜로 고쳐 열차가 떨어지면 켜 둔 환승과 고른 계통이 돌아온다', skip: noPack != null, (tester) async {
     // GRAN 텐쿠는 2026-04-24부터다. 텐가차야~고쿠라쿠바시의 1번 경로는 그 앞날에도 같다
     await openAt(tester, rig, '/journey?from=n_tengachaya_nankai&to=n_gokurakubashi', size: tall, (app) async {
@@ -408,25 +424,23 @@ void main() {
       });
     });
 
-    testWidgets('열차가 서지 않는 역에서 내린 것으로 고치면 저장 전에 묻고, 취소하면 그대로다', skip: noPack != null, (tester) async {
+    testWidgets('열차가 서지 않는 역은 통과라고만 적고 내린 것으로 고칠 수 없다. 서는 역은 고칠 수 있다', skip: noPack != null, (tester) async {
       await edit(tester, (app, key) async {
         final before = await members(app, key);
         final rows = tester.widgetList<JourneyStationRow>(find.byType(JourneyStationRow, skipOffstage: false)).where((row) => row.role == StationRole.boundary).toList();
         final at = rows.indexWhere((row) => row.name.name == '신이마미야');
         expect(at, isNonNegative, reason: '${[for (final row in rows) row.name.name]}');
-        await tap(app, find.descendant(of: keyed('journey-boundary-$at'), matching: find.byType(Switch)));
+        Finder toggle(int at) => find.descendant(of: keyed('journey-boundary-$at'), matching: find.byType(Switch));
+        expect(toggle(at), findsNothing);
+        expect(find.descendant(of: keyed('journey-boundary-$at'), matching: shown('통과')), findsOneWidget);
+        // 텐노지에는 서므로 내려서 다시 탄 것으로 고치면 하루카 기록 둘이 된다
+        final stop = rows.indexWhere((row) => row.name.name == '텐노지');
+        await tap(app, toggle(stop));
         await tap(app, keyed('journey-edit-save'));
-        expect(find.byType(AlertDialog), findsOneWidget);
-        expect(find.descendant(of: find.byType(AlertDialog), matching: shown('하루카 경로와 다름 · 열차 표시 해제')), findsOneWidget);
-        await tap(app, find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)).first);
-        expect([for (final ride in await members(app, key)) (ride.rideId, ride.namedTrainId?.value, ride.updatedAt)],
-            [for (final ride in before) (ride.rideId, ride.namedTrainId?.value, ride.updatedAt)]);
-        await tap(app, keyed('journey-edit-save'));
-        await tap(app, find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)).last);
+        expect(find.byType(AlertDialog), findsNothing);
         final after = await members(app, key);
-        expect(after.first.namedTrainId?.value, 'nt_nozomi');
-        expect(after.skip(1).map((ride) => ride.namedTrainId), everyElement(isNull));
-        expect(after.length, greaterThan(before.length));
+        expect([for (final ride in after) ride.namedTrainId?.value], ['nt_nozomi', 'nt_haruka', 'nt_haruka']);
+        expect(before, hasLength(2));
       });
     });
 
@@ -505,6 +519,22 @@ void main() {
           expect((await trainsOf(key)).first, 'nt_nozomi');
           expect((await trainsOf(key)).skip(1), everyElement(isNull));
         }
+      }
+    });
+
+    test('새로 저장할 때도 열차가 서지 않는 역에서 내린 구간에는 열차를 적지 않는다', skip: noPack, () async {
+      final trains = NamedTrains.of(rig.network);
+      final legs = trains.resolve('nt_haruka', 'n_shin_osaka', 'n_kansai_airport', date: DateSpan.parse(date)).initial!.legs;
+      for (final (station, kept) in const [('n_shin_imamiya', false), ('n_tennoji', true)]) {
+        final container = rig.container();
+        addTearDown(container.dispose);
+        await container.read(deviceIdProvider.future);
+        RealPack.now += 60000;
+        final change = await container.read(journeyCommandsProvider).save(storedJourney(rig.network, legs, date: date),
+            title: '묶음', date: date, alight: [for (var i = 0; i + 1 < legs.length; i++) legs[i].toNode.value == station], trains: List.filled(legs.length, 'nt_haruka'));
+        final rides = change!.after.whereType<Ride>().toList();
+        expect(rides.any((ride) => ride.legs.last.toNode.value == station && ride.toAlighted), isTrue, reason: station);
+        expect({for (final ride in rides) ride.namedTrainId?.value}, {kept ? 'nt_haruka' : null}, reason: station);
       }
     });
 

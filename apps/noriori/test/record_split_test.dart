@@ -422,7 +422,7 @@ void main() {
       held.complete();
       await _settle(tester);
       expect(find.byType(RecordEditScreen), findsOneWidget);
-      expect(findShown(t.editRide.failed), findsOneWidget);
+      expect(findShown(t.confirmDelete.failed), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

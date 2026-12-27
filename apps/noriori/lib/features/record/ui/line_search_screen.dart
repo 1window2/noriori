@@ -83,7 +83,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
         // 연 결과만 최근 검색에 남는다. 지도 단추와 여러 노선 기록은 남기지 않는다
         unawaited(recent.record(row));
         if (mounted) unawaited(context.push('/record/session'));
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.app.loadFailed);
 
   void _remove(RecentSearch item) {
     _clear.currentState?.cancel();
@@ -309,12 +309,13 @@ class _ResultTile extends ConsumerWidget {
     final node = row.serviceId == null ? row.fromNode ?? row.focusNode : null;
     final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim);
     final buttons = [?badges, ?map, ?remove];
-    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (DESIGN §5.4 「그날 원칙」)
+    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (DESIGN §5.4 「그날 원칙」). 누를 수 있는 줄이라 이름은 읽히는 색이다
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
+    final dimName = row.dim ? TextStyle(color: context.tokens.textMuted) : null;
     return ListTile(
       contentPadding: remove == null ? null : const EdgeInsetsDirectional.only(start: 24, end: 12),
       title: switch (row.tag) {
-        null => NoWidowText(row.title, style: dim),
+        null => NoWidowText(row.title, style: dimName),
         final tag => TaggedTitle(row.title, tag: tag),
       },
       subtitle: NamesText(

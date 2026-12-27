@@ -225,6 +225,8 @@ final class Ride extends UserRecord {
     required String? dateInput,
     bool fromAlighted = true,
     bool toAlighted = true,
+    ServiceId? serviceId,
+    NamedTrainId? namedTrainId,
   }) : this(
           rideId: const RideId('draft'),
           legs: legs,
@@ -235,6 +237,8 @@ final class Ride extends UserRecord {
           dateInput: dateInput,
           fromAlighted: fromAlighted,
           toAlighted: toAlighted,
+          serviceId: serviceId,
+          namedTrainId: namedTrainId,
         );
 
   final RideId rideId;

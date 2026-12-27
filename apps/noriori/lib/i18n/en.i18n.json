@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "Couldn't load. Reopen the app"
+    "loadFailed": "Couldn't load",
+    "reopen": "Couldn't load. Reopen the app"
   },
   "common": {
     "jr": "JR",
@@ -84,7 +85,8 @@
       "names": "Names",
       "heat": "Prefs",
       "year": "Year"
-    }
+    },
+    "completion": "Completion $percent"
   },
   "record": {
     "viaService": "Via $name",
@@ -534,7 +536,9 @@
     "closedCopiesHint": "Kept for $days days after closing",
     "salvageShort": "Recover",
     "exportShort": "Export",
-    "exportShareHint": "To send to someone else, use Export CSV (full)"
+    "exportShareHint": "To send to someone else, use Export CSV (full)",
+    "restoreFailed": "Couldn't restore. No changes made",
+    "deleteFailed": "Couldn't delete"
   },
   "importing": {
     "title": "Import from Noritsubushi",
@@ -842,7 +846,6 @@
       "one": "$n line · same train",
       "other": "$n lines · same train"
     },
-    "notRunning": "Not running that day",
     "maybeRunning": "Service that day unconfirmed",
     "none": "Not rideable that day",
     "atStation": "Trains stopping here",
@@ -855,7 +858,19 @@
     "otherPath": "Other route · $km km ($diff)",
     "release": "Remove train",
     "addFailed": "Couldn't add the train's route",
-    "released": "Off the $name route · train label removed"
+    "released": "Off the $name route · train label removed",
+    "beforeStart": "Not started yet · can't save",
+    "betweenEditions": "Not running then · can't save",
+    "afterEnd": "Discontinued · can't save",
+    "stopGone": "No stop at $name · choose again",
+    "pickAgain": "Not reachable that day · choose again",
+    "wayChanged": "Route changed · $via",
+    "wayGone": "Route not available · choose again",
+    "routeLost": "Saved route not found · choose again",
+    "holidays": "Weekends & holidays",
+    "weekdays": "Weekdays",
+    "someDays": "Selected days",
+    "labelOff": "$name label removed"
   },
   "confirmDelete": {
     "ride": "Delete ride?",
@@ -874,7 +889,8 @@
     "lineTrimmed": {
       "one": "$n of them: only the part on this line, the rest stays",
       "other": "$n of them: only the part on this line, the rest stays"
-    }
+    },
+    "failed": "Couldn't delete. No changes made"
   },
   "deleted": {
     "fileOldest": "Earlier imports",
@@ -956,7 +972,8 @@
     "nearAway": "$km km away",
     "openSettings": "Open Settings",
     "openLocation": "Location settings",
-    "nearOff": "Location services are off. Turn them on in Settings"
+    "nearOff": "Location services are off. Turn them on in Settings",
+    "nearFailed": "Location not found. Weak signal"
   },
   "news": {
     "title": "Network changes",

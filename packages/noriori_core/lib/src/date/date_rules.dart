@@ -10,8 +10,13 @@ const defaultFloorDate = '1950-01-01';
 bool endsBeforeFloor(String toHi, {required String floor}) => toHi.compareTo(floor) <= 0;
 
 /// 하루 전 날짜. 기간의 끝은 첫 무효일이다.
-String dayBefore(String iso) {
-  final day = DateTime.parse('${iso}T00:00:00Z').subtract(const Duration(days: 1));
+String dayBefore(String iso) => _dayFrom(iso, -1);
+
+/// 하루 뒤 날짜.
+String dayAfter(String iso) => _dayFrom(iso, 1);
+
+String _dayFrom(String iso, int days) {
+  final day = DateTime.parse('${iso}T00:00:00Z').add(Duration(days: days));
   final mm = '${day.month}'.padLeft(2, '0');
   final dd = '${day.day}'.padLeft(2, '0');
   return '${'${day.year}'.padLeft(4, '0')}-$mm-$dd';

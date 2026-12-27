@@ -10,6 +10,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/theme/tokens.dart' show NoticeTone;
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/marquee_text.dart';
@@ -122,7 +123,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
   }
 
   Future<void> _save() async {
-    final failed = context.t.service.failed;
+    final failed = context.t.session.saveFailed;
     final messenger = noticeMessenger;
     final router = GoRouter.of(context);
     final commands = ref.read(recordCommandsProvider);
@@ -184,10 +185,12 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
     final down = state.down;
     final lo = down == null ? 0 : math.min(state.from!, state.to!), hi = down == null ? -1 : math.max(state.from!, state.to!);
 
+    final rail = state.rail;
+
     // 줄기 칸의 칠하기는 역 선택기·운행 계통 입력과 같은 차례다 (DESIGN §8.0.1)
     Color? stem(int gap) {
       if (gap < 0 || gap >= rows.length - 1) return null;
-      if (state.choice != null && gap >= lo && gap < hi) return tokens.lineRidden;
+      if (rail.contains(gap)) return tokens.lineRidden;
       final edges = gap < state.gapEdges.length ? state.gapEdges[gap] : const <int>{};
       if (edges.isNotEmpty && edges.every(ridden.contains)) return tokens.lineRiddenSoft;
       return state.open.contains(gap) && state.open.contains(gap + 1) ? tokens.text : tokens.selectorGone;
@@ -215,8 +218,14 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
     final whole = state.from == null ? controller.whole : null;
     final from = state.from, to = state.to;
     final muted = text.bodySmall?.copyWith(color: tokens.textMuted);
-    final dateNote = switch (state.note) {
-      TrainDateNote.beforeStart || TrainDateNote.afterEnd => t.notRunning,
+    // 그날 다니지 않는 열차는 저장을 막고, 확실하지 않으면 막지 않고 저장 바 위에 남겨 둔다
+    final blocked = switch (state.note) {
+      TrainDateNote.beforeStart => t.beforeStart,
+      TrainDateNote.betweenEditions => t.betweenEditions,
+      TrainDateNote.afterEnd => t.afterEnd,
+      _ => null,
+    };
+    final unsure = switch (state.note) {
       TrainDateNote.maybe || TrainDateNote.beforeConfirmed || TrainDateNote.startUnknown => t.maybeRunning,
       _ => null,
     };
@@ -260,8 +269,9 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                     ),
                 ],
               ),
+            if (blocked != null) _DateBand(key: const ValueKey('train-date-blocked'), text: blocked, tone: tokens.noticeClosed),
             if (state.train != null)
-              for (final (key, note) in [('train-stops-unknown', state.stopsKnown ? null : t.stopsUnknown), ('train-date-note', dateNote), ('train-none', rows.isEmpty || state.open.isEmpty ? t.none : null)])
+              for (final (key, note) in [('train-stops-unknown', state.stopsKnown ? null : t.stopsUnknown), ('train-none', rows.isEmpty || state.open.isEmpty ? t.none : null)])
                 if (note != null)
                   Padding(
                     key: ValueKey(key),
@@ -314,6 +324,9 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 4,
                 children: [
+                  if (unsure != null) _DateBand(key: const ValueKey('train-date-note'), text: unsure, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
+                  if (state.notice case final notice?)
+                    _DateBand(key: const ValueKey('train-notice'), text: notice, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
                   if (whole != null)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -323,10 +336,11 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                     Wrap(
                       key: const ValueKey('train-ways'),
                       spacing: 8,
+                      runSpacing: 4,
                       children: [
                         for (final (i, choice) in state.choices.indexed)
                           FilterPill(
-                            label: [?choice.via, '${kmLabel(choice.way.meters)} km'].join(' · '),
+                            label: [?choice.via, '${kmLabelOf(choice.way.meters, estimated: controller.estimatedWay(choice.way))} km'].join(' · '),
                             selected: i == state.chosen,
                             onTap: () => controller.choose(i),
                           ),
@@ -374,7 +388,9 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                       if (from != null) TextButton(style: SummaryActions.compactText, onPressed: controller.clear, child: Text(session.cancel)),
                       FilledButton(
                         key: const ValueKey('train-save'),
-                        onPressed: state.legs == null || writing ? null : () => guarded(widget.edit == null ? _save : _commit, failed: context.t.service.failed),
+                        onPressed: state.legs == null || state.blocked || writing
+                            ? null
+                            : () => guarded(widget.edit == null ? _save : _commit, failed: context.t.session.saveFailed),
                         child: Text(state.asksWay
                             ? t.chooseRoute
                             : widget.edit != null
@@ -391,6 +407,31 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
       ),
     );
   }
+}
+
+/// 날짜와 열차의 사이를 알리는 띠. 저장 바나 역 목록 위에 붙어 있어 사라지지 않는다.
+class _DateBand extends StatelessWidget {
+  const _DateBand({super.key, required this.text, required this.tone, this.inset = const EdgeInsets.fromLTRB(16, 8, 16, 4)});
+
+  final String text;
+  final NoticeTone tone;
+  final EdgeInsets inset;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: inset,
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: tone.box, borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: NoticeText(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tone.title, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ),
+      );
 }
 
 /// 고른 구간의 요약: 노선 색 띠와 「노선 n · 같은 열차로 직통」. 누르면 노선마다의 거리(연결선·지선까지)를 펼친다.

@@ -1,10 +1,12 @@
 // 지도 화면 위에 얹는 판과 단추. 상태는 지도 화면(map_home_screen.dart)이 쥐고 여기 위젯은 그리기만 한다.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../map_style.dart';
@@ -286,46 +288,229 @@ class MapYearPanel extends StatelessWidget {
       );
 }
 
-/// 맨 위 검색 막대. 오른쪽 끝에 지금 완주율을 둔다. 누르면 찾기 화면을 연다
+/// 맨 위 검색 막대. 왼쪽은 찾기 화면을 여는 자리, 오른쪽 끝은 지금 완주율이다. 완주율은 찾기를 열지 않고 탄 거리의 말풍선([MapTopBar])을 여닫는다.
 class MapSearchBar extends StatelessWidget {
-  const MapSearchBar({super.key, required this.label, required this.score});
+  const MapSearchBar({super.key, required this.label, required this.score, required this.open, required this.onSearch, required this.onScore});
+
+  static const height = 48.0;
 
   final String label;
   final Score? score;
+
+  /// 말풍선이 열려 있다.
+  final bool open;
+  final VoidCallback onSearch;
+
+  /// 완주율을 눌렀다. 완주율을 아직 모르면 null이고 눌러도 아무 일이 없다.
+  final VoidCallback? onScore;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final value = score;
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: () => context.push('/search'),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
-          decoration: BoxDecoration(
-            color: tokens.paper,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: softShadow,
-          ),
-          child: Row(
-            spacing: 8,
-            children: [
-              Icon(Icons.search, size: 20, color: tokens.textMuted),
-              Expanded(
-                child: Text(label, style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted)),
-              ),
-              // 완주율은 지금 노선망 기준이라 「현재」 꼬리표를 붙이지 않는다. 사용자는 원래 지금 노선의 몇 %를 탔는지를 기대한다 (사용자 결정 2026-11-17)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: tokens.text, borderRadius: BorderRadius.circular(999)),
-                child: Text(
-                  value == null ? '–' : percentLabel(value),
-                  style: text.titleSmall?.copyWith(fontSize: 15, color: tokens.surface),
+    final percent = switch (score) { final score? => percentLabel(score), null => '–' };
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: tokens.paper,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: softShadow,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: TapSemantics(
+              container: true,
+              label: label,
+              onTap: onSearch,
+              child: GestureDetector(
+                key: const ValueKey('map-search'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onSearch,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 14),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Icon(Icons.search, size: 20, color: tokens.textMuted),
+                      Expanded(child: Text(label, style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted))),
+                    ],
+                  ),
                 ),
               ),
+            ),
+          ),
+          // 완주율은 지금 노선망 기준이라 「현재」 꼬리표를 붙이지 않는다. 사용자는 원래 지금 노선의 몇 %를 탔는지를 기대한다 (사용자 결정 2026-11-17)
+          TapSemantics(
+            container: true,
+            expanded: open,
+            enabled: onScore != null,
+            label: context.t.map.completion(percent: percent),
+            onTap: onScore,
+            child: GestureDetector(
+              key: const ValueKey('map-score'),
+              behavior: HitTestBehavior.opaque,
+              // 완주율을 모를 때도 누름을 삼킨다. 아래의 찾기나 지도로 새지 않는다
+              onTap: onScore ?? () {},
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 48),
+                padding: const EdgeInsets.only(left: 8, right: 6),
+                alignment: Alignment.center,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(color: tokens.text, borderRadius: BorderRadius.circular(999)),
+                  child: Text(percent, style: text.titleSmall?.copyWith(fontSize: 15, color: tokens.surface)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 지도 맨 위의 검색 막대와 필터 칩([chips]). 완주율을 누르면 탄 거리의 말풍선(「1,234.5 / 27,000.0 km」)이 칩 줄 위에 뜬다. 말풍선은 높이를 바꾸지 않아
+/// 아래의 판과 단추가 움직이지 않는다 (DESIGN §7.2).
+///
+/// 말풍선은 다시 누르거나 찾기를 열거나 다른 탭으로 가면 바로 닫히고, 그대로 두면 [stay] 뒤에 흐려지며 닫힌다. 화면 읽기를 켜 두었으면 다 들을 때까지
+/// 저절로 닫지 않는다.
+class MapTopBar extends StatefulWidget {
+  const MapTopBar({super.key, required this.label, required this.score, required this.onSearch, required this.chips});
+
+  final String label;
+  final Score? score;
+  final VoidCallback onSearch;
+  final Widget chips;
+
+  static const stay = Duration(seconds: 5);
+  static const fade = Duration(milliseconds: 150);
+
+  @override
+  State<MapTopBar> createState() => _MapTopBarState();
+}
+
+class _MapTopBarState extends State<MapTopBar> with SingleTickerProviderStateMixin {
+  late final _shown = AnimationController(vsync: this, duration: MapTopBar.fade);
+  late final _curve = CurvedAnimation(parent: _shown, curve: Curves.easeOut);
+  Timer? _timer;
+  bool _open = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 다른 탭으로 가면 시계가 멈춘다. 돌아왔을 때 떠 있지 않게 닫는다
+    final active = TickerMode.valuesOf(context).enabled;
+    final reading = MediaQuery.accessibleNavigationOf(context);
+    if (!_open) return;
+    active ? _wait(reading) : _close();
+  }
+
+  @override
+  void didUpdateWidget(MapTopBar old) {
+    super.didUpdateWidget(old);
+    if (widget.score == null && _open) _close();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _curve.dispose();
+    _shown.dispose();
+    super.dispose();
+  }
+
+  /// 저절로 닫힐 때를 새로 센다.
+  void _wait(bool reading) {
+    _timer?.cancel();
+    _timer = reading ? null : Timer(MapTopBar.stay, () => setState(() => _close(fade: true)));
+  }
+
+  void _close({bool fade = false}) {
+    _timer?.cancel();
+    _timer = null;
+    _open = false;
+    fade ? _shown.reverse() : _shown.value = 0;
+  }
+
+  void _toggle() => setState(() {
+        if (_open) return _close();
+        _open = true;
+        _shown.forward();
+        _wait(MediaQuery.accessibleNavigationOf(context));
+      });
+
+  void _search() {
+    if (_open) setState(_close);
+    widget.onSearch();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MapSearchBar(label: widget.label, score: widget.score, open: _open, onSearch: _search, onScore: widget.score == null ? null : _toggle),
+              widget.chips,
             ],
+          ),
+          if (widget.score case final score?)
+            Positioned.fill(
+              top: MapSearchBar.height + 6,
+              child: Align(
+                alignment: Alignment.topRight,
+                child: AnimatedBuilder(
+                  animation: _shown,
+                  builder: (context, child) => _shown.isDismissed ? const SizedBox.shrink() : child!,
+                  child: FadeTransition(
+                    opacity: _curve,
+                    child: ScaleTransition(
+                      alignment: Alignment.topRight,
+                      scale: Tween(begin: 0.96, end: 1.0).animate(_curve),
+                      child: _RiddenBubble(score: score),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+}
+
+/// 탄 거리의 말풍선. 누름이 아래의 칩이나 지도로 새지 않는다.
+class _RiddenBubble extends StatelessWidget {
+  const _RiddenBubble({required this.score});
+
+  final Score score;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.stats;
+    final ridden = kmLabel(score.numMeters), total = kmLabel(score.denMeters);
+    return Semantics(
+      key: const ValueKey('map-ridden'),
+      container: true,
+      liveRegion: true,
+      label: t.spokenRidden(num: ridden, den: total),
+      child: ExcludeSemantics(
+        child: AbsorbPointer(
+          child: MapFloating(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  t.rodeOf(num: ridden, den: total),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
+                ),
+              ),
+            ),
           ),
         ),
       ),

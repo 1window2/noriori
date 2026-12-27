@@ -124,7 +124,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// [date]에 다시 읽은 저장된 경로. 이관된 구간은 그날 달린 계통으로 바뀐다([legsOnDate]).
   Journey _stored(String? date) => _storedOn.putIfAbsent(date, () {
         final network = ref.read(networkProvider);
-        return storedJourney(network, legsOnDate(network, widget.edit!.legs, date), date: date);
+        // 저장된 선형 답은 그 날짜의 답이다. 날짜를 고친 하위의 것은 버린다
+        final legs = [for (final ride in widget.edit!.members) ...(ride.dateInput == date ? ride : rideOnDate(ride, date)).legs];
+        return storedJourney(network, legsOnDate(network, legs, date), date: date);
       });
 
   /// 날짜를 고치기 전의 노선 이름과 경계 값(역 기준). 날짜가 노선을 바꿔도 같은 역의 환승을 이어 쓰고, 달라진 것을 알린다.
@@ -360,13 +362,20 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
   }
 
+  /// 고른 열차와 계통으로 다시 판정한 경계 ([callWithTrain]). 탄 것이 서지 않는 역은 통과라 켜 둔 환승도 듣지 않는다.
+  List<BoundaryCall> _judged(Journey journey, List<BoundaryCall> calls) {
+    final network = ref.read(networkProvider);
+    final trains = _trains[journey.pathKey] ?? const <String?>[], services = _services[journey.pathKey] ?? const <String?>[];
+    return [for (final (i, call) in calls.indexed) callWithTrain(network, journey, i, trains, call, services: services)!];
+  }
+
   /// 경로에 붙인 열차의 표시. 열차가 없으면 null이다.
   RouteTrains? _routeTrains(Journey journey, List<BoundaryCall> calls) {
     final trains = _trains[journey.pathKey];
     if (trains == null || trains.length != journey.legs.length || trains.every((train) => train == null)) return null;
     final network = ref.read(networkProvider);
     final cards = ref.read(trainCatalogProvider).value ?? const <String, TrainCard>{};
-    final judged = [for (final (i, call) in calls.indexed) callWithTrain(network, journey, i, trains, call)!];
+    final judged = _judged(journey, calls);
     return RouteTrains(
       trains: trains,
       names: {for (final id in trains.nonNulls) if (cards[network.resolveId(id).id] case final card?) id: card.name},
@@ -595,7 +604,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       if (change != null) {
         showUndoSnack(messenger, message: t.journeyDeleted(n: members.length), undoLabel: t.undo, onUndo: () => commands.undo(change));
       }
-    }, failed: context.t.session.saveFailed);
+    }, failed: context.t.confirmDelete.failed);
   }
 
   /// 고친 것이 있는데 닫으려 하면 묻는다.
@@ -627,6 +636,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final router = GoRouter.of(context);
     final t = context.t;
     final commands = ref.read(journeyCommandsProvider);
+    final cards = ref.read(trainCatalogProvider).value ?? const <String, TrainCard>{};
+    final network = ref.read(networkProvider);
     // 쓰는 동안 화면이 닫혀도 되돌리기를 띄울 수 있게 기다리기 전에 정한다
     final daysLeft = plannedDaysLeft(_date, ref.read(todayProvider));
     // 여정 제목은 첫 구간 출발·끝 구간 도착의 그날 이름이다
@@ -647,9 +658,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
     if (mounted) router.go('/record');
     final count = rides.length;
+    // 저장하며 뗀 열차가 있으면 함께 알린다
+    final kept = {for (final ride in rides) ?ride.namedTrainId?.value};
+    final released = [for (final id in trains.nonNulls.toSet()) if (!kept.contains(id)) t.train.released(name: cards[network.resolveId(id).id]?.name ?? t.train.kind)];
     showUndoSnack(
       messenger,
-      message: back == null ? t.journey.saved(n: count) : t.journey.savedRoundTrip(n: count),
+      message: [back == null ? t.journey.saved(n: count) : t.journey.savedRoundTrip(n: count), ...released].join('\n'),
       undoLabel: t.record.undo,
       onUndo: () => commands.undo(change),
     );
@@ -746,8 +760,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       for (final choice in display.choices)
         if (_services[choice.journey.pathKey] ?? const <String?>[] case final picks
             when picks.any((s) => s != null) || _alight.isNotEmpty || _bound.isNotEmpty || _storedAlight.isNotEmpty || _carriedAlight.isNotEmpty)
-          choice.journey.pathKey: legMarks(network, choice.journey, trains[choice.journey.pathKey]?.calls ?? choice.calls,
-              alighted: trains[choice.journey.pathKey]?.alight ?? _alightsOf(choice.journey, choice.calls),
+          choice.journey.pathKey: legMarks(network, choice.journey, trains[choice.journey.pathKey]?.calls ?? _judged(choice.journey, choice.calls),
+              alighted: trains[choice.journey.pathKey]?.alight ?? _alightsOf(choice.journey, _judged(choice.journey, choice.calls)),
               picks: picks,
               marks: display.routeMarks,
               sameNamed: display.sameNamed),
@@ -944,7 +958,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final network = ref.read(networkProvider);
     final read = await journeyCalls(network, ref.read(journeyLinksProvider), journey);
     if (!mounted) return;
-    final calls = [for (final (i, call) in read.indexed) callWithTrain(network, journey, i, _trains[journey.pathKey] ?? const [], call)!];
+    final calls = _judged(journey, read);
     final legs = journey.legs;
     final result = pickLegService(network, journey, calls,
         leg: leg,
@@ -995,7 +1009,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final id = mine == null ? null : network.resolveId(mine).id;
     final now = id == null ? -1 : ordered.indexWhere((e) => e.card.id == id && sameTrack(e.way, journey));
     String noteOf(RouteTrain e) {
-      final km = kmLabelOf(e.way.meters, estimated: false);
+      final km = kmLabelOf(e.way.meters, estimated: _estimated(network, storedJourney(network, e.way.legs, date: journey.dated ? journey.day?.raw : null, seams: false)));
       if (sameTrack(e.way, journey)) return t.samePath(km: km);
       final diff = (e.way.meters - journey.meters) / 1000;
       return [
@@ -1147,7 +1161,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       for (var i = 0; i + 1 < legs.length; i++)
         () {
           final read = ref.watch(boundaryCallProvider((journey: journey!, index: i)));
-          final call = callWithTrain(ref.read(networkProvider), journey, i, trains ?? const [], read.call);
+          final call = callWithTrain(ref.read(networkProvider), journey, i, trains ?? const [], read.call,
+              services: _services[journey.pathKey] ?? const []);
           return (call: call, loading: call == null && read.loading);
         }(),
     ];

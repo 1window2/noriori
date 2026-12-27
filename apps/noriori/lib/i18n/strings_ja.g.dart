@@ -140,7 +140,8 @@ class _Translations$app$ja implements Translations$app$ko {
 
 	// Translations
 	@override String get name => 'noriori';
-	@override String get loadFailed => '読み込み失敗・アプリの再起動が必要';
+	@override String get loadFailed => '読み込み失敗';
+	@override String get reopen => '読み込み失敗・アプリの再起動が必要';
 }
 
 // Path: common
@@ -246,6 +247,7 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get legendClosedUnknown => '位置不明の廃線';
 	@override String get legendHeat => '都道府県の乗車率';
 	@override late final _Translations$map$chip$ja chip = _Translations$map$chip$ja._(_root);
+	@override String completion({required Object percent}) => '完乗率 ${percent}';
 }
 
 // Path: record
@@ -652,6 +654,8 @@ class _Translations$data$ja implements Translations$data$ko {
 	@override String get salvageShort => '復旧';
 	@override String get exportShort => '書き出し';
 	@override String get exportShareHint => '他の人に送るときは「CSV書き出し (完全版)」がおすすめ';
+	@override String get restoreFailed => '復元失敗・記録の変更なし';
+	@override String get deleteFailed => '削除失敗';
 }
 
 // Path: importing
@@ -934,7 +938,6 @@ class _Translations$train$ja implements Translations$train$ko {
 	@override String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}路線 · 同じ列車で直通',
 	);
-	@override String get notRunning => 'その日の運転なし';
 	@override String get maybeRunning => 'その日の運転 未確認';
 	@override String get none => 'その日は乗れない区間';
 	@override String get atStation => 'この駅に停まる列車';
@@ -948,6 +951,18 @@ class _Translations$train$ja implements Translations$train$ko {
 	@override String get release => '列車の指定を解除';
 	@override String get addFailed => '列車の経路の追加に失敗';
 	@override String released({required Object name}) => '${name}の経路と不一致 · 列車表示を解除';
+	@override String get beforeStart => '運転開始前 · 保存不可';
+	@override String get betweenEditions => '運転のない期間 · 保存不可';
+	@override String get afterEnd => '運転終了 · 保存不可';
+	@override String stopGone({required Object name}) => '${name}の停車なし · 区間を選び直し';
+	@override String get pickAgain => 'その日は行けない区間 · 選び直し';
+	@override String wayChanged({required Object via}) => '経路の変更 · ${via}';
+	@override String get wayGone => '選んだ経由なし · 選び直し';
+	@override String get routeLost => '保存した経路なし · 区間を選び直し';
+	@override String get holidays => '土休日運転';
+	@override String get weekdays => '平日運転';
+	@override String get someDays => '特定日運転';
+	@override String labelOff({required Object name}) => '${name}の表示を解除';
 }
 
 // Path: confirmDelete
@@ -971,6 +986,7 @@ class _Translations$confirmDelete$ja implements Translations$confirmDelete$ko {
 	@override String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: 'うち${n}件はこの路線の区間のみ削除、残りは保持',
 	);
+	@override String get failed => '削除失敗・記録の変更なし';
 }
 
 // Path: deleted
@@ -1081,6 +1097,7 @@ class _Translations$remaining$ja implements Translations$remaining$ko {
 	@override String get openSettings => '設定を開く';
 	@override String get openLocation => '位置情報の設定';
 	@override String get nearOff => '位置情報サービスがオフ・端末の設定でオンが必要';
+	@override String get nearFailed => '現在地の取得失敗・電波が弱い';
 }
 
 // Path: news
@@ -1852,7 +1869,8 @@ extension on TranslationsJa {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.name' => 'noriori',
-			'app.loadFailed' => '読み込み失敗・アプリの再起動が必要',
+			'app.loadFailed' => '読み込み失敗',
+			'app.reopen' => '読み込み失敗・アプリの再起動が必要',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'JR以外',
 			'common.unnamed' => '名称なし',
@@ -1926,6 +1944,7 @@ extension on TranslationsJa {
 			'map.chip.names' => '駅名',
 			'map.chip.heat' => '都道府県',
 			'map.chip.year' => '年',
+			'map.completion' => ({required Object percent}) => '完乗率 ${percent}',
 			'record.viaService' => ({required Object name}) => '${name}で乗車',
 			'record.empty' => '記録なし',
 			'record.emptyHint' => '路線一覧や検索から最初の乗車を記録',
@@ -2298,6 +2317,8 @@ extension on TranslationsJa {
 			'data.salvageShort' => '復旧',
 			'data.exportShort' => '書き出し',
 			'data.exportShareHint' => '他の人に送るときは「CSV書き出し (完全版)」がおすすめ',
+			'data.restoreFailed' => '復元失敗・記録の変更なし',
+			'data.deleteFailed' => '削除失敗',
 			'importing.title' => '乗りつぶしオンラインから取り込む',
 			'importing.entryHint' => 'ダウンロードしたCSVを現在の記録に追加',
 			'importing.hint' => '乗りつぶしオンライン「登録した記録を編集する」画面下部のCSVを選択。コメント付きも可',
@@ -2359,12 +2380,12 @@ extension on TranslationsJa {
 			'importing.manualMissing' => '取り込む行なし',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
 			'ticket.noDate' => '日付不明',
 			'ticket.allTime' => '歴代',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.close' => '閉じる',
 			'sources.title' => 'データの出典',
 			'sources.intro' => '名称・距離・日付などの事実情報を複数の出典から収集。norioriのデータはCC BY-SA 4.0。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0',
@@ -2523,7 +2544,6 @@ extension on TranslationsJa {
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => '${lines} 未乗車',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線 · 同じ列車で直通', ), 
-			'train.notRunning' => 'その日の運転なし',
 			'train.maybeRunning' => 'その日の運転 未確認',
 			'train.none' => 'その日は乗れない区間',
 			'train.atStation' => 'この駅に停まる列車',
@@ -2537,6 +2557,18 @@ extension on TranslationsJa {
 			'train.release' => '列車の指定を解除',
 			'train.addFailed' => '列車の経路の追加に失敗',
 			'train.released' => ({required Object name}) => '${name}の経路と不一致 · 列車表示を解除',
+			'train.beforeStart' => '運転開始前 · 保存不可',
+			'train.betweenEditions' => '運転のない期間 · 保存不可',
+			'train.afterEnd' => '運転終了 · 保存不可',
+			'train.stopGone' => ({required Object name}) => '${name}の停車なし · 区間を選び直し',
+			'train.pickAgain' => 'その日は行けない区間 · 選び直し',
+			'train.wayChanged' => ({required Object via}) => '経路の変更 · ${via}',
+			'train.wayGone' => '選んだ経由なし · 選び直し',
+			'train.routeLost' => '保存した経路なし · 区間を選び直し',
+			'train.holidays' => '土休日運転',
+			'train.weekdays' => '平日運転',
+			'train.someDays' => '特定日運転',
+			'train.labelOff' => ({required Object name}) => '${name}の表示を解除',
 			'confirmDelete.ride' => '記録を削除',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除', ), 
 			'confirmDelete.journey' => '乗り継ぎ記録を削除',
@@ -2545,6 +2577,7 @@ extension on TranslationsJa {
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件も削除', ), 
 			'confirmDelete.line' => '路線の記録を削除',
 			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'うち${n}件はこの路線の区間のみ削除、残りは保持', ), 
+			'confirmDelete.failed' => '削除失敗・記録の変更なし',
 			'deleted.fileOldest' => '以前に取り込んだ記録',
 			'deleted.title' => '削除した記録',
 			'deleted.empty' => '削除した記録なし',
@@ -2596,6 +2629,7 @@ extension on TranslationsJa {
 			'remaining.openSettings' => '設定を開く',
 			'remaining.openLocation' => '位置情報の設定',
 			'remaining.nearOff' => '位置情報サービスがオフ・端末の設定でオンが必要',
+			'remaining.nearFailed' => '現在地の取得失敗・電波が弱い',
 			'news.title' => '鉄道網の変更',
 			'news.history' => '鉄道網の変更履歴',
 			'news.keep' => ({required Object days}) => '直近${days}日を保管',
@@ -2860,6 +2894,8 @@ extension on TranslationsJa {
 			'pack.refusedFormat' => 'データ形式エラー・ダウンロードせず',
 			'pack.refusedDowngrade' => '以前より古いデータ・ダウンロードせず',
 			'pack.needsApp' => '新しいデータにはアプリの更新が必要',
+			_ => null,
+		} ?? switch (path) {
 			'pack.noSpace' => ({required Object size}) => '空き容量不足・${size} MB必要',
 			'pack.failed' => 'ダウンロード失敗・使用中のデータはそのまま',
 			'pack.checkFailed' => '接続失敗・ネットワークを確認',
@@ -2877,8 +2913,6 @@ extension on TranslationsJa {
 			'planned.tooFar' => '1年先まで入力',
 			'planned.save' => '予定を保存',
 			'planned.added' => '予定を追加',
-			_ => null,
-		} ?? switch (path) {
 			'planned.ticket' => '乗車予定券',
 			'planned.newKm' => ({required Object km}) => '乗れば新区間 ${km} km',
 			'planned.noNew' => '新区間なし',

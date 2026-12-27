@@ -108,6 +108,8 @@ List<JourneyPart> journeyParts(
           to: legs[i].to,
           meters: before.meters + legs[i].meters,
           direction: before.direction,
+          resolveAsOf: before.resolveAsOf ?? legs[i].resolveAsOf,
+          resolveUnknown: before.resolveUnknown || legs[i].resolveUnknown,
         ));
         final held = gluedServices.removeLast();
         gluedServices.add(held == serviceOf(i) ? held : null);

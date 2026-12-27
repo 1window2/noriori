@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/app/widgets/pills.dart';
 import 'package:noriori/app/widgets/text_rules.dart' show spoken;
+import 'package:noriori/features/record/controller/record_session_controller.dart' show DraftUnridable;
+import 'package:noriori/features/record/controller/service_session_controller.dart' show ServiceUnridable;
 import 'package:noriori/features/record/controller/train_session_controller.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/ride_ticket.dart';
@@ -68,6 +71,9 @@ void main() {
       });
   Finder pill(String text) => find.byWidgetPredicate((widget) => widget is FilterPill && widget.label.contains(text));
   Finder save() => find.byKey(const ValueKey('train-save'));
+  final blocked = find.byKey(const ValueKey('train-date-blocked'));
+  final caution = find.byKey(const ValueKey('train-date-note'));
+  final notice = find.byKey(const ValueKey('train-notice'));
   bool canSave(WidgetTester tester) => tester.widget<FilledButton>(save()).onPressed != null;
   String saveText(WidgetTester tester) => tester.widget<Text>(find.descendant(of: save(), matching: find.byType(Text))).data!;
 
@@ -287,10 +293,10 @@ void main() {
     });
   }, skip: noPack != null);
 
-  testWidgets('날짜를 바꾸면 그날의 판으로 다시 펴고, 고른 구간을 갈 수 없으면 바꾸지 않는다', (tester) async {
+  testWidgets('날짜를 바꾸면 그날의 판으로 다시 펴고, 다니지 않던 날이면 까닭을 적고 저장을 막는다', (tester) async {
     await open(tester, '/train/nt_haruka', (app) async {
-      await tester.tap(pill('전 구간'));
-      await app.settle(4);
+      await tapStop(app, '교토');
+      await tapStop(app, '간사이 공항');
       final controller = app.container.read(trainSessionProvider.notifier);
       final before = stateOf(app);
       // 梅田貨物線의 大阪駅 地下 승강장이 열리기 전: 오사카에 서지 않던 때도 간사이공항까지는 갔다
@@ -298,12 +304,130 @@ void main() {
       await app.settle(4);
       expect(stateOf(app).legs, isNotNull);
       expect(stateOf(app).dateInput, '2020-05-01');
-      // 関西空港線이 없던 날
-      expect(controller.setDate('1993-01-01'), isTrue);
-      expect(stateOf(app).dateInput, '2020-05-01');
+      expect(canSave(tester), isTrue);
+      expect(blocked, findsNothing);
+      // 첫 운행일(1994-09-04) 전날
+      expect(controller.setDate('1994-09-03'), isFalse);
+      await app.settle(4);
+      expect(stateOf(app).dateInput, '1994-09-03');
+      expect(canSave(tester), isFalse);
+      expect(find.descendant(of: blocked, matching: shown('운행 시작 전 · 저장 불가')), findsOneWidget);
       expect(controller.setDate(before.dateInput), isFalse);
       await app.settle(4);
+      expect(blocked, findsNothing);
+      expect(canSave(tester), isTrue);
       expect(stateOf(app).meters, before.meters);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('마지막 호쿠토세이: 다음 날 아침까지 저장하고 그 뒤는 막는다. 막힌 채로는 저장 명령도 거절한다', (tester) async {
+    await open(tester, '/train/nt_hokutosei', (app) async {
+      // 폐지된 열차는 날짜 모름으로 열린다
+      expect(stateOf(app).dateInput, isNull);
+      expect(blocked, findsNothing);
+      await tester.tap(pill('전 구간'));
+      await app.settle(4);
+      expect(canSave(tester), isTrue);
+      final controller = app.container.read(trainSessionProvider.notifier);
+      for (final (date, allowed) in const [('2015-08-22', true), ('2015-08-23', true), ('2015-08-24', false), ('2015', true), ('2016', false)]) {
+        controller.setDate(date.length == 4 ? '$date-XX-XX' : date);
+        await app.settle(4);
+        expect(canSave(tester), allowed, reason: date);
+        expect(find.descendant(of: blocked, matching: shown('운행 종료 · 저장 불가')), allowed ? findsNothing : findsOneWidget, reason: date);
+      }
+      expect(stateOf(app).legs, isNotNull);
+      expect(await tester.runAsync(controller.save), isA<ServiceUnridable>());
+      expect(await tester.runAsync(controller.draft), isA<DraftUnridable>());
+      expect((await savedRides(app)).where((ride) => ride.namedTrainId?.value == 'nt_hokutosei'), isEmpty);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('시작일을 모르는 열차는 확인된 날 전에도 저장할 수 있고, 저장 단추 위에 경고가 남는다', (tester) async {
+    await open(tester, '/train/nt_lilac', (app) async {
+      await tester.tap(pill('전 구간'));
+      await app.settle(4);
+      expect(caution, findsNothing);
+      app.container.read(trainSessionProvider.notifier).setDate('2017-03-03');
+      await app.settle(4);
+      expect(stateOf(app).note, TrainDateNote.beforeConfirmed);
+      expect(blocked, findsNothing);
+      expect(caution, findsOneWidget);
+      expect(canSave(tester), isTrue);
+      // 스낵바가 아니라 자리가 남는 띠다
+      await tester.pump(const Duration(seconds: 30));
+      expect(caution, findsOneWidget);
+      expect(tester.getRect(caution).bottom, lessThanOrEqualTo(tester.getRect(save()).top));
+    });
+  }, skip: noPack != null);
+
+  testWidgets('선더버드: 날짜로 판이 바뀌면 없어진 역과 바뀐 경로를 알리고 고른 것을 정리한다', (tester) async {
+    await open(tester, '/train/nt_thunderbird', (app) async {
+      final controller = app.container.read(trainSessionProvider.notifier);
+      String? node(int? row) => row == null ? null : stateOf(app).rows[row].node;
+      controller.setDate('2020-02-01');
+      await app.settle(4);
+      expect(notice, findsNothing);
+      final old = stateOf(app).edition;
+      await tapStop(app, '오사카');
+      await tapStop(app, '카나자와');
+      expect(stateOf(app).legs, isNotNull);
+      // 호쿠리쿠 신칸센이 쓰루가까지 온 뒤에는 카나자와에 가지 않는다
+      expect(controller.setDate('2026-12-01'), isFalse);
+      await app.settle(4);
+      expect(stateOf(app).edition, isNot(old));
+      expect(find.descendant(of: notice, matching: shown('카나자와 정차 없음 · 구간 다시 선택')), findsOneWidget);
+      expect(node(stateOf(app).from), 'n_osaka');
+      expect(stateOf(app).to, isNull);
+      expect(canSave(tester), isFalse);
+      // 다시 고르면 알림이 사라진다
+      await tapStop(app, '츠루가');
+      expect(notice, findsNothing);
+      expect(stateOf(app).legs, isNotNull);
+      // 옛 판에도 있는 구간은 그대로 남고 알릴 것도 없다
+      expect(controller.setDate('2020-02-01'), isFalse);
+      await app.settle(4);
+      expect((node(stateOf(app).from), node(stateOf(app).to)), ('n_osaka', 'n_tsuruga'));
+      expect(stateOf(app).legs, isNotNull);
+      expect(notice, findsNothing);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('오도리코: 이름 아래의 회사와 구간은 고른 갈래의 것이다', (tester) async {
+    await open(tester, '/train/nt_odoriko', (app) async {
+      expect(shown('JR 동일본 · 이즈큐 · 도쿄–이즈큐시모다'), findsOneWidget);
+      await tester.tap(pill('도쿄–슈젠지'));
+      await app.settle(4);
+      expect(shown('이즈하코네 철도 · 도쿄–슈젠지'), findsOneWidget);
+      expect(shown('이즈큐 ·'), findsNothing);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('신쾌속 교토→츠루가: 고른 길의 역 사이만 탄 것으로 칠한다', (tester) async {
+    await open(tester, '/train/nt_special_rapid_west', (app) async {
+      await tapStop(app, '교토');
+      await tapStop(app, '츠루가');
+      expect(stateOf(app).choices, hasLength(2));
+      expect(stateOf(app).rail, isEmpty, reason: '길을 고르기 전이다');
+      final controller = app.container.read(trainSessionProvider.notifier);
+      final rails = <Set<int>>[];
+      for (var way = 0; way < 2; way++) {
+        controller.choose(way);
+        await app.settle(4);
+        final state = stateOf(app), rail = state.rail;
+        rails.add(rail);
+        final stops = {for (final leg in state.legs!) ...[leg.fromNode.value, leg.toNode.value]};
+        final kosei = state.legs!.any((leg) => leg.lineId.value == 'l_kosei_line');
+        bool painted(String node) => rail.contains(state.rows.indexWhere((row) => row.node == node));
+        expect(painted('n_katata'), kosei, reason: '$stops');
+        expect(painted('n_omi_hachiman'), !kosei, reason: '$stops');
+        // 줄기의 칠도 같은 값이다
+        for (final row in tester.widgetList<PickStopRow>(find.byType(PickStopRow))) {
+          final at = state.rows.indexWhere((item) => state.names[item.node] == row.name);
+          if (at < 0 || at == state.rows.length - 1) continue;
+          expect(row.below == AppTokens.light.lineRidden, rail.contains(at), reason: row.name);
+        }
+      }
+      expect(rails.first.intersection(rails.last).length, lessThan(rails.first.length));
     });
   }, skip: noPack != null);
 

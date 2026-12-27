@@ -30,6 +30,8 @@ final class TrainSessionState {
     this.subtitle = '',
     this.dateInput,
     this.note = TrainDateNote.none,
+    this.edition = 0,
+    this.notice,
     this.stopsKnown = true,
     this.branches = const [],
     this.branch = 0,
@@ -56,12 +58,21 @@ final class TrainSessionState {
   /// 이름 뒤의 종별 표시.
   final String? tag;
 
-  /// 사업자와 대표 구간.
+  /// 보이는 갈래의 사업자와 구간.
   final String subtitle;
   final String? dateInput;
 
-  /// 고른 날짜와 열차 판의 사이. 알리기만 하고 저장을 막지 않는다.
+  /// 고른 날짜와 열차 판의 사이.
   final TrainDateNote note;
+
+  /// 펼친 판의 번호.
+  final int edition;
+
+  /// 날짜를 바꾸며 고른 것이 달라졌을 때의 말. 다시 고를 때까지 남는다.
+  final String? notice;
+
+  /// 그날 다니지 않는 열차라 저장할 수 없다.
+  bool get blocked => note.notRunning;
 
   /// 거짓이면 정차역을 몰라 지나는 역을 모두 적었다.
   final bool stopsKnown;
@@ -111,6 +122,12 @@ final class TrainSessionState {
   /// 위에서 아래로 가는가. 두 역을 고르기 전이면 null이다.
   bool? get down => from == null || to == null ? null : from! < to!;
 
+  /// 고른 길이 달리는 줄 사이(위 줄의 번호). 한 목록에 선로가 다른 길이 겹쳐 있으면(湖西線과 米原) 고른 길의 칸만이다.
+  Set<int> get rail => switch (choice?.way) {
+        final way? => branches[branch].ridden(way, from!, to!),
+        null => const {},
+      };
+
   String nameOf(int row) => nameIn(names, rows[row].node);
 
   /// 도착역으로 고를 수 있는 줄인가.
@@ -141,6 +158,7 @@ final class TrainSessionState {
     Map<String, String>? japanese,
     Map<String, String>? readings,
     TrainDateNote? note,
+    int? edition,
     bool? stopsKnown,
     List<TrainBranch>? branches,
     int? branch,
@@ -156,6 +174,7 @@ final class TrainSessionState {
         subtitle: subtitle ?? this.subtitle,
         dateInput: clearDate ? null : dateInput ?? this.dateInput,
         note: note ?? this.note,
+        edition: edition ?? this.edition,
         stopsKnown: stopsKnown ?? this.stopsKnown,
         branches: branches ?? this.branches,
         branch: branch ?? this.branch,
@@ -178,6 +197,7 @@ final class TrainSessionState {
     List<ServiceLegSummary> summary = const [],
     int? meters,
     List<MissedTrack> missed = const [],
+    String? notice,
   }) =>
       TrainSessionState(
         train: train,
@@ -186,6 +206,8 @@ final class TrainSessionState {
         subtitle: subtitle,
         dateInput: dateInput,
         note: note,
+        edition: edition,
+        notice: notice,
         stopsKnown: stopsKnown,
         branches: branches,
         branch: branch,
@@ -204,6 +226,20 @@ final class TrainSessionState {
         summary: summary,
         meters: meters,
         missed: missed,
+      );
+
+  /// 고른 것은 그대로 두고 알림만 단 상태.
+  TrainSessionState noticed(String? notice) => picked(
+        from: from,
+        to: to,
+        away: away,
+        choices: choices,
+        chosen: chosen,
+        stops: stops,
+        summary: summary,
+        meters: meters,
+        missed: missed,
+        notice: notice,
       );
 }
 
@@ -274,7 +310,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   }
 
   /// 기록 수정으로 연다. 탑승일은 기록 수정 화면의 값 그대로이고, 저장된 구간이 되는 두 역과 길을 다시 고른다.
-  /// 다시 만들 수 없으면 고르지 않고 연다(처음부터 고른다).
+  /// 다시 만들 수 없으면 고르지 않고 까닭을 적어 연다(처음부터 고른다).
   Future<bool> openForEdit(String trainId, TrainEditSeed seed) async {
     final train = _trains.train(trainId);
     if (train == null || train.editions.isEmpty) return false;
@@ -294,6 +330,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
       }
       _show(before);
     }
+    state = state.noticed(t.train.routeLost);
     return true;
   }
 
@@ -345,26 +382,45 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final day = _date;
     final (:index, :note) = _trains.editionOn(train, day);
     final edition = train.editions[index];
-    final branches = trainBranches(_trains, edition, date: day);
+    // 연도나 달만 아는 날짜가 여러 판에 걸치면 그 판들의 경로와 정차역을 모두 편다
+    final also = [for (final i in _trains.editionsOn(train, day)) if (i != index) train.editions[i]];
+    final branches = trainBranches(_trains, edition, date: day, also: also);
     // 앞 날짜에 갈래가 없었으면(그날 선로가 없음) 이어 볼 갈래도 없다
-    final kept = first || state.branches.isEmpty ? -1 : branches.indexWhere((branch) => branch.paths.any((path) => state.branches[state.branch].indexes.contains(path.index)));
+    final kept = first || state.branches.isEmpty ? -1 : _sameBranch(state.branches[state.branch], branches);
     final lead = branches.indexWhere((branch) => branch.paths.any((path) => path.isDefault));
     final lines = ref.read(nameBookOnProvider(day?.lo)).lines;
-    final operators = _trains.operatorsOf(edition, date: _raw);
-    final book = ref.read(nameBookProvider);
-    final card = ref.read(trainCatalogProvider).value?[train.id];
     state = state.picked().copy(
           note: note,
-          stopsKnown: edition.stopsKnown,
+          edition: index,
+          stopsKnown: edition.stopsKnown && also.every((one) => one.stopsKnown),
           branches: branches,
           branch: kept >= 0 ? kept : (lead < 0 ? 0 : lead),
           lines: lines,
-          subtitle: [
-            for (final id in operators) ?book.operators[id],
-            if (card != null && card.span.isNotEmpty) card.span,
-          ].join(' · '),
+          subtitle: '',
         );
     if (branches.isNotEmpty) _show(state.branch);
+  }
+
+  /// [branches] 가운데 [shown]과 같은 갈래의 자리. 같은 판이면 경로가 같은 것이고, 판이 바뀌었으면 두 끝이 같은 것이다. 없으면 -1이다.
+  int _sameBranch(TrainBranch shown, List<TrainBranch> branches) {
+    final same = branches.indexWhere((branch) => branch.paths.any(shown.among.contains));
+    return same >= 0
+        ? same
+        : branches.indexWhere((branch) =>
+            _network.sameStation(branch.rows.first.node, shown.rows.first.node) && _network.sameStation(branch.rows.last.node, shown.rows.last.node));
+  }
+
+  /// 이름 아래의 둘째 줄: 그날 갈래 [shown]을 달리는 회사와 그 갈래의 두 끝. 갈래가 하나면 그날 판의 대표 구간이다.
+  String _subtitleOf(TrainBranch shown) {
+    final train = state.train!;
+    final book = ref.read(nameBookProvider);
+    final ends = state.branches.length == 1 ? _trains.spanOf(train, _date) : null;
+    final (from, to) = ends == null ? (shown.rows.first.node, shown.rows.last.node) : (ends.from, ends.to);
+    final span = '${nameIn(state.names, from)}–${nameIn(state.names, to)}';
+    return [
+      for (final id in _trains.operatorsOf(train.editions[state.edition], date: _raw, paths: shown.paths)) ?book.operators[id],
+      if (span != state.title) span,
+    ].join(' · ');
   }
 
   /// [branch]번 갈래를 보인다. 고른 역은 비운다.
@@ -374,6 +430,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final routes = {for (final path in shown.paths) for (final part in path.parts) part.routeId};
     state = state.picked().copy(
           branch: branch,
+          subtitle: _subtitleOf(shown),
           open: {
             for (final (i, row) in shown.rows.indexed)
               if (routes.any((route) => _network.stopsOn(route, row.node, day))) i,
@@ -401,7 +458,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
         state.rows[from].node,
         state.rows[to].node,
         date: _raw,
-        among: state.branches[state.branch].indexes,
+        among: state.branches[state.branch].among,
         lineName: (id) => nameIn(state.lines, id),
         nodeName: (node) => nameIn(state.names, node),
       );
@@ -509,20 +566,24 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     ];
   }
 
+  /// 길 [way]의 두 끝 가운데 km가 추정값인 역이 있다 (DESIGN §4.5).
+  bool estimatedWay(TrainWay way) => _estimated(way.legs);
+
+  bool _estimated(List<RideLeg> legs) => rideKmEstimated(
+        _network,
+        fromLine: legs.first.lineId.value,
+        from: legs.first.fromNode.value,
+        toLine: legs.last.lineId.value,
+        to: legs.last.toNode.value,
+        date: _date,
+      );
+
   String? _viaOf(TrainWay way) => trainVia(way, ref.read(packReaderProvider).languages.first);
 
   /// 탄 역이나 내린 역의 km가 추정값이다 (DESIGN §4.5).
   bool get kmEstimated {
     final legs = state.legs;
-    if (legs == null) return false;
-    return rideKmEstimated(
-      _network,
-      fromLine: legs.first.lineId.value,
-      from: legs.first.fromNode.value,
-      toLine: legs.last.lineId.value,
-      to: legs.last.toNode.value,
-      date: _date,
-    );
+    return legs != null && _estimated(legs);
   }
 
   /// 날짜를 바꾼 뒤 도는 이름 읽기. 저장은 이것이 끝나기를 기다린다.
@@ -530,13 +591,16 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   Future<void> get renamed => _renaming ?? Future.value();
 
   /// 탑승일을 바꾼다. 고른 구간을 그날 갈 수 없으면 바꾸지 않고 참을 돌려준다(화면이 경고한다, DESIGN §8.0.1).
+  /// 날짜가 열차의 다른 판이거나 다니지 않은 때면 바꾸고, 없어진 역과 바뀐 경유는 풀어 [TrainSessionState.notice]로 알린다.
   bool setDate(String? raw) {
     final before = state;
     final from = before.from, to = before.to;
     final a = from == null ? null : before.rows[from].node, b = to == null ? null : before.rows[to].node;
-    final picked = before.choice?.way.edges;
+    final picked = before.choice?.way;
     state = state.copy(dateInput: raw, clearDate: raw == null);
     _lay();
+    final moved = state.edition != before.edition || state.blocked || before.blocked;
+    String? notice;
     if (a != null) {
       // 판이 바뀌면 줄이 새로 만들어지므로 같은 역으로 다시 고른다. 보던 갈래에 없으면 두 역이 다 있는 갈래다
       final order = [state.branch, for (var i = 0; i < state.branches.length; i++) if (i != state.branch) i];
@@ -549,20 +613,48 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
           done = tap(x) == TrainTap.done;
         } else if (_answer(x, y).ways.isNotEmpty) {
           _pick(x, y);
-          // 고른 길이 그날도 있으면 그대로다
-          final same = picked == null ? -1 : state.choices.indexWhere((choice) => choice.way.edges.join('\n') == picked.join('\n'));
-          if (same >= 0) choose(same);
+          if (picked != null) notice = _follow(picked);
           done = true;
         }
         if (done) break;
       }
       if (!done) {
-        state = before;
-        return true;
+        if (!moved) {
+          state = before;
+          return true;
+        }
+        notice = _keepStart(before, a, b);
       }
     }
+    if (notice != null) state = state.noticed(notice);
     unawaited(_renaming = _rename());
     return false;
+  }
+
+  /// 두 역을 다시 고른 뒤 전에 고른 길 [picked]를 잇는다. 그날도 있거나 선로만 옮긴 같은 길이면 말이 없고, 다른 길로 바뀌면 그 말을 돌려준다.
+  String? _follow(TrainWay picked) {
+    String shape(TrainWay way) => [for (final leg in way.legs) '${leg.routeId.value}/${leg.direction}'].join(' ');
+    final exact = state.choices.indexWhere((choice) => choice.way.edges.join('\n') == picked.edges.join('\n'));
+    final at = exact >= 0 ? exact : state.choices.indexWhere((choice) => shape(choice.way) == shape(picked) && _viaOf(choice.way) == _viaOf(picked));
+    if (at >= 0) {
+      choose(at);
+      return null;
+    }
+    final only = state.choice?.way;
+    return only == null ? t.train.wayGone : t.train.wayChanged(via: _viaOf(only) ?? t.session.main);
+  }
+
+  /// 판이 바뀌어 고른 구간을 갈 수 없다. 출발역이라도 남으면 남기고, 없어진 것을 적은 말을 돌려준다.
+  String _keepStart(TrainSessionState before, String a, String? b) {
+    bool stops(String node) => state.branches.any((branch) => branch.rowOf(node) != null);
+    final gone = [a, ?b].where((node) => !stops(node)).firstOrNull;
+    for (final i in [if (state.branches.isNotEmpty) state.branch, for (var i = 0; i < state.branches.length; i++) if (i != state.branch) i]) {
+      final row = state.branches[i].rowOf(a);
+      if (row == null) continue;
+      if (i != state.branch) _show(i);
+      if (tap(row) == TrainTap.done) break;
+    }
+    return gone == null ? t.train.pickAgain : t.train.stopGone(name: nameIn(before.names, gone));
   }
 
   /// 날짜를 바꾼 뒤 그날의 역 이름으로 바꾼다. 고른 구간의 이름표도 그날 이름으로 다시 만든다.
@@ -571,11 +663,14 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final texts = await _names(train, _date);
     if (!ref.mounted || state.train != train || state.dateInput != input) return;
     final (:from, :to, :chosen) = (from: state.from, to: state.to, chosen: state.chosen);
-    final away = state.away;
+    final (:away, :notice) = (away: state.away, notice: state.notice);
     state = state.copy(names: texts.names, japanese: texts.japanese, readings: texts.readings).picked(from: from, away: away);
-    if (from == null || to == null) return;
-    _pick(from, to);
-    if (chosen != null) choose(chosen);
+    if (state.branches.isNotEmpty) state = state.copy(subtitle: _subtitleOf(state.branches[state.branch])).picked(from: from, away: away);
+    if (from != null && to != null) {
+      _pick(from, to);
+      if (chosen != null) choose(chosen);
+    }
+    if (notice != null) state = state.noticed(notice);
   }
 
   /// 기록 수정의 「적용」. 저장하지 않고 고른 구간을 돌려준다.
@@ -584,7 +679,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     if (!ref.mounted) return const DraftBusy();
     final legs = state.legs;
     if (legs == null || legs.isEmpty) return const DraftFailed(null);
-    if (RideInterpreter(_network).unridable(Ride.draft(legs: legs, dateInput: state.dateInput))) return const DraftUnridable();
+    if (state.blocked || RideInterpreter(_network).unridable(Ride.draft(legs: legs, dateInput: state.dateInput))) return const DraftUnridable();
     return DraftReady(
       legs: legs,
       fromAlighted: true,
@@ -601,6 +696,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     if (!ref.mounted) return null;
     final legs = state.legs, train = state.train;
     if (legs == null || train == null) return null;
+    if (state.blocked) return const ServiceUnridable();
     final session = ref.read(sessionProvider);
     final now = ref.read(nowProvider)();
     // 상태에서 읽을 것은 DB를 다녀오기 전에 읽는다

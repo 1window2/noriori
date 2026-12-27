@@ -37,7 +37,7 @@ void main() {
       for (final edition in train.editions) {
         final last = edition.period.ended ? DateSpan.parse(dayBefore(edition.period.toLo)) : day();
         final all = trainBranches(trains, edition, date: last);
-        final seen = [for (final branch in all) ...branch.indexes];
+        final seen = [for (final branch in all) for (final path in branch.paths) path.index];
         expect(seen.toSet().length, seen.length, reason: train.id);
         final laid = {
           for (final path in edition.paths)
@@ -72,7 +72,7 @@ void main() {
     expect(runs, contains((trainId: 'nt_haruka', from: 1, to: legs.length - 1)));
     // 정차역을 모르는 열차는 없다
     for (final run in runs) {
-      expect(trains.stopGroups(run.trainId, date: day()), isNotNull, reason: run.trainId);
+      expect(trains.stopsOf(run.trainId, date: day())?.groups, isNotNull, reason: run.trainId);
     }
   }, skip: skip);
 
@@ -81,7 +81,7 @@ void main() {
     final journey = storedJourney(network, leg, date: network.data.asOf);
     final mark = legMarks(network, journey, const []).single;
     final all = legStops(network, journey, 0, mark);
-    final fast = legStops(network, journey, 0, mark, halts: trains.stopGroups('nt_nozomi', date: day()));
+    final fast = legStops(network, journey, 0, mark, halts: trains.stopsOf('nt_nozomi', date: day())?.groups);
     expect(fast.intermediates, ['n_shinagawa', 'n_shin_yokohama', 'n_nagoya', 'n_kyoto']);
     expect(fast.stopCount, 5);
     expect(all.stopCount, greaterThan(fast.stopCount));
@@ -131,7 +131,7 @@ void main() {
       Set<String> rows(String a, String b) {
         final journey = storedJourney(network, trains.resolve(train, a, b, date: day()).initial!.legs, date: network.data.asOf);
         final marks = legMarks(network, journey, const []);
-        final halts = trains.stopGroups(train, date: day());
+        final halts = trains.stopsOf(train, date: day())?.groups;
         final skipped = <String>{};
         for (var i = 0; i < journey.legs.length; i++) {
           final plain = legStops(network, journey, i, marks[i], halts: halts);
@@ -164,5 +164,99 @@ void main() {
 
   test('운영사는 달리는 칸의 회사만이다', () {
     expect(trains.operatorsOf(edition('nt_haruka'), date: day()), ['o_jr_west']);
+  }, skip: skip);
+
+  test('서는 역은 탄 갈래의 것만이다. 다른 갈래가 서는 역을 세지 않는다', () {
+    // 열차, 두 끝, 그 갈래가 서는 역의 수(두 끝 포함)
+    for (final (id, from, to, count) in const [('nt_hida', 'n_osaka', 'n_takayama', 10), ('nt_odoriko', 'n_tokyo', 'n_izukyu_shimoda', null)]) {
+      final answer = trains.resolve(id, from, to, date: day());
+      final way = answer.initial!;
+      final own = {for (final stop in way.paths.first.stops) network.groupOf(stop.node)};
+      final found = trains.stopsOf(id, date: day(), legs: way.legs)!.groups;
+      expect(found.length, lessThan(trains.stopsOf(id, date: day())!.groups.length), reason: id);
+      expect(found.containsAll(own), isTrue, reason: id);
+      if (count != null) expect(found, hasLength(count), reason: id);
+      final passing = trains.passingOf(id, way.legs, date: day());
+      expect(own.any(passing), isFalse, reason: id);
+    }
+  }, skip: skip);
+
+  test('고른 길의 칸만 달린 것으로 칠한다: 新快速의 두 경유, ひだ, しらさぎ', () {
+    // 마이바라 쪽으로 가면 고세이선 역 사이가 빠지고, 거꾸로도 그렇다
+    final branch = branches('nt_special_rapid_west').firstWhere((branch) => branch.rowOf('n_kyoto') != null && branch.rowOf('n_tsuruga') != null);
+    final a = branch.rowOf('n_kyoto')!, b = branch.rowOf('n_tsuruga')!;
+    final ways = trains.resolve('nt_special_rapid_west', 'n_kyoto', 'n_tsuruga', date: day(), among: branch.among).ways;
+    expect(ways, hasLength(2));
+    final rails = {for (final way in ways) way.legs.any((leg) => leg.lineId.value == 'l_kosei_line') ? 'kosei' : 'maibara': branch.ridden(way, a, b)};
+    Set<String> names(Set<int> rail) => {for (final g in rail) ...[branch.rows[g].node, branch.rows[g + 1].node]};
+    expect(names(rails['kosei']!), isNot(contains('n_maibara')));
+    expect(names(rails['kosei']!), contains('n_katata'));
+    expect(names(rails['maibara']!), contains('n_maibara'));
+    expect(names(rails['maibara']!), isNot(contains('n_katata')));
+    expect(rails['kosei']!.length + rails['maibara']!.length, lessThan((b - a).abs() * 2));
+
+    var partial = 0;
+    for (final id in ['nt_special_rapid_west', 'nt_hida', 'nt_shirasagi']) {
+      for (final branch in branches(id)) {
+        final (from, to) = (branch.rows.first.node, branch.rows.last.node);
+        for (final way in trains.resolve(id, from, to, date: day(), among: branch.among).ways) {
+          final on = {for (final edge in way.edges) ...[network.groupOf(network.edges[edge]!.from), network.groupOf(network.edges[edge]!.to)]};
+          final rail = branch.ridden(way, 0, branch.rows.length - 1);
+          for (var g = 0; g + 1 < branch.rows.length; g++) {
+            final both = [g, g + 1].every((row) => on.contains(network.groupOf(branch.rows[row].node)));
+            expect(rail.contains(g), both, reason: '$id ${branch.rows[g].node}');
+            if (!both) partial++;
+          }
+        }
+      }
+    }
+    expect(partial, greaterThan(0));
+  }, skip: skip);
+
+  test('저장된 이설 선형의 답을 읽는다: 井川線 千頭→大森(1959-08-01의 선형)은 0 m가 아니다', () {
+    RideLeg leg({String? asOf}) => RideLeg(
+          seq: 0,
+          lineId: LineId(network.routes['r_ikawa_line']!.lineId),
+          routeId: const RouteId('r_ikawa_line'),
+          fromNode: const NodeId('n_senzu'),
+          toNode: const NodeId('n_omori_oigawa'),
+          resolveAsOf: asOf,
+          lineLabel: '',
+          fromLabel: '',
+          toLabel: '',
+        );
+    final ride = RideInterpreter(network).ride(Ride.draft(legs: [leg(asOf: '1959-08-01')], dateInput: null));
+    final journey = storedJourney(network, [leg(asOf: '1959-08-01')]);
+    expect(journey.legs.single.meters, 17900);
+    expect((ride.km10 ?? 0) * 100, 17900);
+    expect(journey.edges.single, hasLength(11));
+    // 경계를 고쳐 다시 읽어도 답이 남는다
+    expect(rideLegsOf(journey.legs).single.resolveAsOf, '1959-08-01');
+    expect(legStops(network, journey, 0, legMarks(network, journey, const []).single).stopCount, greaterThan(0));
+    expect(storedJourney(network, [leg()]).legs.single.meters, 0, reason: '답이 없으면 아직 물어야 한다');
+  }, skip: skip);
+
+  test('날짜를 모르는 기록에서 두 끝이 사이 구간보다 오래 남은 노선도 함께 있던 날의 역만 센다', () {
+    final today = network.data.asOf!;
+    for (final (route, most) in const [('r_sassho_line', 37), ('r_tempoku_line', 22), ('r_shinmei_line', 20), ('r_kita_matsue_line', 19)]) {
+      final ends = [for (final stop in network.stops(route)) if (stop.isStop && network.isShown(stop.node)) stop.node];
+      final journey = storedJourney(network, [
+        RideLeg(
+          seq: 0,
+          lineId: LineId(network.routes[route]!.lineId),
+          routeId: RouteId(route),
+          fromNode: NodeId(ends.first),
+          toNode: NodeId(ends.last),
+          lineLabel: '',
+          fromLabel: '',
+          toLabel: '',
+        ),
+      ]);
+      final on = stopDay(network, journey, today: today);
+      expect(on, isNotNull, reason: route);
+      final mark = legMarks(network, journey, const []).single;
+      expect(legStops(network, journey, 0, mark, on: on).stopCount, inInclusiveRange(most - 2, most), reason: route);
+      expect(legStops(network, journey, 0, mark).stopCount, greaterThan(most), reason: '$route: 모든 날의 역');
+    }
   }, skip: skip);
 }

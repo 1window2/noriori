@@ -50,7 +50,7 @@ class StationLineList extends ConsumerWidget {
       if (row.former.isEmpty) return [StationNumberMark(color: context.tokens.lineClosedUnridden.toARGB32() & 0xFFFFFF)];
       return [for (final number in row.former) StationNumberMark(number: number, former: true)];
     }
-    if (row.numbers.isNotEmpty) return [for (final number in row.numbers) _numberMark(number)];
+    if (row.numbers.isNotEmpty) return [for (final number in row.numbers) _numberMark(number, row.lineId == number.lineId ? null : row.merged)];
     // 노선에 기호가 없으면 합친 계통의 기호를 쓴다
     final owner = _symbolOwner(row);
     return _symbol(owner ?? row.lineId, owner == null ? _hueOf(row) : detail.hues[owner] ?? _hueOf(row));
@@ -67,15 +67,24 @@ class StationLineList extends ConsumerWidget {
   }
 
   List<StationNumberMark> _serviceMarks(StationServiceRow row) => row.numbers.isNotEmpty
-      ? [for (final number in row.numbers) _numberMark(number)]
+      ? [for (final number in row.numbers) _numberMark(number, row.serviceId)]
       : _symbol(row.serviceId, detail.hues[row.serviceId]);
 
-  StationNumberMark _numberMark(StationNumber number) {
+  /// 번호의 그림. 운행 계통 [service]가 지나는 노선의 번호를 빌려 적었고 제 기호의 글자가 같으면, 숫자만 빌리고 그림과 색은 계통의 것이다
+  /// (難波의 南海高野線은 초록 NK, 梅田의 阪急京都線은 초록 HK).
+  StationNumberMark _numberMark(StationNumber number, String? service) {
     final face = detail.faces[number]!;
+    if (service != null && number.serviceId != service) {
+      final own = detail.marks[service]?.where((symbol) => symbol.mark.code != null && symbol.mark.code == number.symbol).firstOrNull;
+      if (own != null) return StationNumberMark(number: number, mark: own.mark, color: own.color ?? face.color);
+    }
     return StationNumberMark(number: number, mark: face.mark, color: face.color);
   }
 
-  List<StationNumberMark> _symbol(String owner, int? hue) => [StationNumberMark(mark: detail.marks[owner], color: hue)];
+  List<StationNumberMark> _symbol(String owner, int? hue) => switch (detail.marks[owner]) {
+        final symbols? => [for (final symbol in symbols) StationNumberMark(mark: symbol.mark, color: symbol.color ?? hue)],
+        null => [StationNumberMark(color: hue)],
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -261,7 +270,7 @@ class _Row extends StatelessWidget {
     final t = context.t;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final color = dim ? tokens.textClosed : tokens.text;
+    final color = dim ? tokens.textMuted : tokens.text;
     final nameStyle = text.titleMedium?.copyWith(fontSize: service ? 15 : 16, fontWeight: FontWeight.w500, height: 1.3, color: color);
     final line = lineMarkHeight(context, NumberSize.row);
     final sides = track?.neighbours ?? const <String>[];

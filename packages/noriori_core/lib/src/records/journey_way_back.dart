@@ -70,6 +70,8 @@ Journey mirrorJourney(Journey journey) {
           to: leg.from,
           meters: leg.meters,
           direction: switch (leg.direction) { seqUp => seqDown, seqDown => seqUp, final other => other },
+          resolveAsOf: leg.resolveAsOf,
+          resolveUnknown: leg.resolveUnknown,
         ),
     ],
     day: journey.day,
@@ -207,7 +209,7 @@ String? _sharedTrain(List<String?> trains, int boundary) {
           kept.add(false);
           seams.add(null);
         }
-        final cells = resolver.record(leg.routeId, leg.from, leg.to, date: network.rideDate(day), direction: leg.direction).edges;
+        final cells = resolver.recordLeg(leg, date: network.rideDate(day)).edges;
         add(leg, cells, train, null);
       }
     }

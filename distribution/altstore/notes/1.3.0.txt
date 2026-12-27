@@ -1,10 +1,19 @@
-Shinkansen symbols, more local line symbols, and more closed track on the map.
+Rides by named train, Shinkansen symbols, more local line symbols, and more closed track on the map.
 
 NEW
+
+Named Trains
+• Log a ride by its train, such as the Nozomi, Haruka or Thunderbird, and find trains by name in Search
+• Each train follows the timetable of the day you rode. Dates before its first run or after its last can't be saved, and you're told when a stop or route has changed
+• Station pages list the trains that stop there, and which run only on weekends, weekdays or certain days
+• Stations a train passes are marked and can't be set as a transfer
 
 Line Symbols
 • Each JR company's Shinkansen symbol now appears next to its lines
 • 39 more symbols for local railways, trams and subways, including the Tsukuba Express, the Chichibu Railway, the Nankai lines and the Kagoshima and Sapporo trams
+
+Map
+• Tap the percentage in the search bar to see how many kilometres you've ridden
 
 IMPROVED
 
@@ -16,12 +25,21 @@ Services and Lines
 • Logging a service from a station now opens the stop list at that station
 • Transfer names and station labels on the line screen wrap without a stray dot
 • Rides in Activity now show the same service names as in the ride list
-• Search results for a station now show every line symbol used there
+• Search results and station pages now show every line symbol used there, including the Hokuriku Shinkansen's
+• Stations a service can't reach from your boarding station are dimmed
 
 Rides
 • A ride with one section the app can't read can still be split at its other stations
 • Transfers stay on for dates before a through service is confirmed to have run
 • Stations that had already closed no longer appear in station counts or the transfer list
+• Stations the train passed are marked when choosing transfers or splitting a ride
+
+Reliability and Accessibility
+• Nearby sections can be retried when your location can't be found
+• Messages for failed deletes, restores and saves now say what went wrong
+• A brief read error no longer discards a downloaded data edition
+• Transfer switches and station dots are read with their names and state
+• Walking transfers and planned rides are easier to read in the light theme
 
 Data Edition 2026-12-27.5
 • Past timetables added for named trains, more than 1,000 editions in all

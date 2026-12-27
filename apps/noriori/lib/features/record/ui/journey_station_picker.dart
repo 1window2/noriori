@@ -91,7 +91,7 @@ class _PickerState extends ConsumerState<JourneyStationPicker> {
               final station = stations[index];
               final color = station.dim ? tokens.textClosed : null;
               return ListTile(
-                title: Text(station.name, style: TextStyle(color: color)),
+                title: Text(station.name, style: TextStyle(color: station.dim ? tokens.textMuted : null)),
                 subtitle: LineNamesText(
                   names: station.lines,
                   tail: station.tail,

@@ -54,19 +54,32 @@ final trainCatalogProvider = FutureProvider<Map<String, TrainCard>>((ref) async 
 /// 종별 값의 이름. 종별 칩에 적는다.
 String trainKindName(String kind) => trainTag(kind, '') ?? t.train.kind;
 
-/// 역에 서는 열차 한 줄. [node]는 이 역에서 그 열차가 서는 승강장이다(환승역은 회사마다 다르다).
-typedef StationTrain = ({TrainCard card, String node});
+/// 열차 목록의 한 줄. [node]는 이 역에서 그 열차가 서는 승강장이다(환승역은 회사마다 다르다). 역이 없는 목록이면 null이다. [days]는 오늘 다니는지 확실하지
+/// 않은 열차의 운행일이다(평일의 주말 열차). 확실하면 null이다.
+typedef ListedTrain = ({TrainCard card, String? node, TrainDays? days});
 
-/// 역 [unit]에 오늘 서는 열차. 내가 탄 열차가 먼저이고 나머지는 팩의 차례다. 정차역을 모르는 열차는 없다.
+/// 운행일의 말(「주말·휴일 운행」).
+String? trainDaysText(TrainDays? days) => switch (days) {
+      TrainDays.holiday => t.train.holidays,
+      TrainDays.weekday => t.train.weekdays,
+      TrainDays.other => t.train.someDays,
+      TrainDays.any || null => null,
+    };
+
+/// 역 [unit]에 오늘 서는 열차. 내가 탄 열차가 먼저이고 나머지는 팩의 차례다. 정차역을 모르는 열차는 없다. 오늘 요일에 다니지 않는 열차도 없고, 다닐 수도
+/// 있는 열차(휴일일지 모르는 평일의 주말 열차)는 운행일을 적어 둔다.
 /// 걸어서 갈아타는 다른 역(간접환승)의 열차는 넣지 않는다.
-final stationTrainsProvider = FutureProvider.autoDispose.family<List<StationTrain>, StationUnit>((ref, unit) async {
+final stationTrainsProvider = FutureProvider.autoDispose.family<List<ListedTrain>, StationUnit>((ref, unit) async {
   final network = ref.watch(networkProvider);
   if (network.data.trains.isEmpty || unit.viewOnly) return const [];
   final trains = NamedTrains.of(network);
-  final here = <String, String>{};
+  final today = DateSpan.parse(ref.watch(todayProvider));
+  final here = <String, ({String node, TrainDays? days})>{};
   for (final node in {for (final node in [unit.main, ...unit.nodes]) network.groupOf(node): node}.values) {
-    for (final stop in trains.trainsAtStation(node)) {
-      here.putIfAbsent(stop.train.id, () => node);
+    for (final stop in trains.trainsAtStation(node, date: today)) {
+      final sure = stop.fits == Sure.yes, held = here[stop.train.id];
+      // 환승역의 여러 승강장에 서면 확실히 다니는 쪽이다
+      if (held == null || held.days != null && sure) here[stop.train.id] = (node: node, days: sure ? null : stop.days);
     }
   }
   if (here.isEmpty) return const [];
@@ -74,7 +87,7 @@ final stationTrainsProvider = FutureProvider.autoDispose.family<List<StationTrai
   final cards = await ref.watch(trainCatalogProvider.future);
   return [
     for (final id in _mineFirst(network.data.trains.map((train) => train.id).where(here.containsKey), ridden))
-      if (cards[id] case final card?) (card: card, node: here[id]!),
+      if (cards[id] case final card?) (card: card, node: here[id]!.node, days: here[id]!.days),
   ];
 });
 

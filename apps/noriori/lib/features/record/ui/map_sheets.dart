@@ -200,7 +200,7 @@ class LinePicker extends StatelessWidget {
                           TappedLineKind.partlyClosed => t.partlyClosed,
                           TappedLineKind.closed => t.closed,
                         },
-                        color: line.kind == TappedLineKind.current ? tokens.text : tokens.textClosed,
+                        color: line.kind == TappedLineKind.current ? tokens.text : tokens.textMuted,
                         infoColor: line.kind == TappedLineKind.current ? tokens.textMuted : tokens.textClosed,
                         style: text.bodyLarge,
                         noteStyle: text.bodySmall,
@@ -323,7 +323,7 @@ class VisitListView extends ConsumerWidget {
     }
     if (!context.mounted) return;
     Change? change;
-    await guardWrite(messenger, () async => change = await commands.deleteVisit(visit.visitId));
+    await guardWrite(messenger, () async => change = await commands.deleteVisit(visit.visitId), failed: context.t.confirmDelete.failed);
     final done = change;
     if (done == null) return;
     showUndoSnack(

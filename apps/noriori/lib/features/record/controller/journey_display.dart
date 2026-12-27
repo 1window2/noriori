@@ -545,14 +545,28 @@ ChoiceView _viewOf(
 /// 역을 지났는지 몰라 끼우지 않는다. [on]은 날짜를 모르는 저장된 경로의 역을 셀 날([stopDay])이다.
 List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks, {RouteTrains? trains, bool passes = false, DateSpan? on}) {
   final named = NamedTrains.of(network);
+  // 앉은 채 지나는 구간들을 함께 보아 그 갈래와 방향의 정차역만 쓴다(ひだ의 大阪 발착은 名古屋 발착보다 적게 선다)
+  List<JourneyLeg> ridden(int i) {
+    var first = i, last = i;
+    while (first > 0 && trains!.joined(first - 1)) {
+      first--;
+    }
+    while (last + 1 < journey.legs.length && trains!.joined(last)) {
+      last++;
+    }
+    return journey.legs.sublist(first, last + 1);
+  }
+
   return [
     for (final (i, mark) in marks.indexed)
       if (trains?.nameAt(i) == null)
         legStops(network, journey, i, mark, on: on)
-      else
+      else if (named.stopsOf(trains!.trains[i]!, date: journey.dated ? journey.day : null, legs: rideLegsOf(ridden(i))) case final stops)
         legStops(network, journey, i, mark,
-            halts: named.stopGroups(trains!.trains[i]!, date: journey.dated ? journey.day : null),
-            passes: passes && (journey.dated || named.train(trains.trains[i]!)?.editions.lastOrNull?.period.ended == false),
+            halts: stops?.groups,
+            passes: passes &&
+                (stops?.certain ?? false) &&
+                (journey.dated || named.train(trains.trains[i]!)?.editions.lastOrNull?.period.ended == false),
             on: on),
   ];
 }

@@ -14,6 +14,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
+import '../controller/train_catalog.dart';
 import 'line_stem.dart';
 import 'session_body.dart';
 
@@ -65,6 +66,14 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
         : previewSplit(widget.ride, _network, cutAt: _cuts, alightAtCuts: _alight);
     _previewCache = (cuts: {..._cuts}, alight: _alight, preview: preview);
     return preview;
+  }
+
+  /// 나누면 떨어지는 열차의 말. 떨어지지 않으면 null이다.
+  String? _trainOff(BuildContext context, {required bool drops}) {
+    final id = widget.ride.namedTrainId;
+    if (!drops || id == null) return null;
+    final card = ref.read(trainCatalogProvider).value?[_network.resolveId(id.value).id];
+    return context.t.train.labelOff(name: card?.name ?? context.t.train.kind);
   }
 
   /// 칩 하나가 고르는 자리들. 끊을 수 있는 자리만이다.
@@ -122,11 +131,12 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
         if (mounted) setState(() => _saving = false);
         return;
       }
+      final off = mounted ? _trainOff(context, drops: ride.namedTrainId != null && outcome.after.any((piece) => piece.namedTrainId == null)) : null;
       final change = await commands.split(outcome);
       navigator.pop(true);
       showUndoSnack(
         messenger,
-        message: t.split.done(n: outcome.after.length),
+        message: [t.split.done(n: outcome.after.length), ?off].join(' · '),
         undoLabel: t.record.undo,
         onUndo: () => commands.undo(change),
       );
@@ -146,6 +156,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
     final names = ref.watch(rideNodeNamesProvider(ride)).value ?? const <String, String>{};
     String nameOf(String node) => _nameOf(names, node);
     final stops = _candidates.stops;
+    if (ride.namedTrainId != null) ref.watch(trainCatalogProvider);
     final preview = _preview;
     final boundaries = [for (final stop in stops) if (stop.isLineBoundary && stop.canCut) stop];
     final transfers = [for (final stop in stops) if (stop.isTransfer && stop.canCut) stop];
@@ -191,6 +202,8 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
                   // 예정 기록(「곧 탈 구간」)은 아직 통계에 들지 않으므로 「내린 역 +n」을 보이지 않는다 (DESIGN §5.5)
                   if (preview.addedAlighted > 0 && !isPlannedInput(ride.dateInput, ref.watch(todayProvider)))
                     Text(t.alightedAdded(n: preview.addedAlighted), style: text.bodySmall),
+                  if (_trainOff(context, drops: preview.dropsTrain) case final off?)
+                    NoticeText(off, key: const ValueKey('split-train-off'), style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
                   for (final piece in preview.pieces)
                     NoWidowText(
                       [
@@ -240,7 +253,8 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
                 final occurrence = stop != null && stop.occurrence > 1 ? t.occurrence(n: stop.occurrence) : null;
                 return _StopRow(
                   name: nameOf(row.node),
-                  note: occurrence,
+                  note: [?occurrence, if (stop?.passes ?? false) context.t.journey.boundaryPassed].join(' · '),
+                  passes: stop?.passes ?? false,
                   km: kmLabel(row.meters),
                   end: row.end,
                   enabled: row.end || (stop?.canCut ?? false),
@@ -291,6 +305,7 @@ class _StopRow extends StatelessWidget {
   const _StopRow({
     required this.name,
     required this.note,
+    required this.passes,
     required this.km,
     required this.end,
     required this.enabled,
@@ -302,8 +317,11 @@ class _StopRow extends StatelessWidget {
 
   final String name;
 
-  /// 같은 역을 다시 지난 자리의 「n번째」.
-  final String? note;
+  /// 같은 역을 다시 지난 자리의 「n번째」와, 서지 않고 지난 역의 「통과」. 없으면 빈 글이다.
+  final String note;
+
+  /// 열차나 계통이 서지 않고 지난 역이라 이름을 흐리게 적는다.
+  final bool passes;
   final String km;
   final bool end;
   final bool enabled;
@@ -317,10 +335,10 @@ class _StopRow extends StatelessWidget {
     final t = context.t.split;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final color = enabled ? tokens.text : tokens.textClosed;
+    final color = !enabled ? tokens.textClosed : passes ? tokens.textMuted : tokens.text;
     final spoken = [
       name,
-      ?note,
+      if (note.isNotEmpty) note,
       context.t.record.km(km: km),
       if (cut) t.cutOn,
     ].join(', ');
@@ -353,7 +371,7 @@ class _StopRow extends StatelessWidget {
                   child: Text.rich(
                     TextSpan(children: [
                       TextSpan(text: name),
-                      if (note != null)
+                      if (note.isNotEmpty)
                         TextSpan(text: '  $note', style: text.bodySmall?.copyWith(color: tokens.textMuted)),
                     ]),
                     style: text.titleMedium?.copyWith(fontWeight: end || cut ? FontWeight.w700 : FontWeight.w500, color: color),

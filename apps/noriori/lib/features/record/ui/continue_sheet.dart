@@ -75,7 +75,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
   Future<void> _go(String lineId) => guarded(() async {
         await ref.read(recordSessionProvider.notifier).open(lineId: lineId);
         if (mounted) unawaited(context.push('/record/session?back=1'));
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.app.loadFailed);
 
   void _toggle(double rest, double full) => _sheet.animateTo(
         _open ? rest : full,

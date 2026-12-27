@@ -67,14 +67,14 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     if (mounted) _reload();
   }
 
-  /// [failed]는 실패했을 때 알릴 말이다. 없으면 고른 파일을 복원할 수 없다는 말이다.
+  /// [failed]는 실패했을 때 알릴 말이다. 없으면 복원하지 못했다는 말이다. 파일을 읽을 수 없는 것은 [_offered]가 따로 알린다.
   Future<void> _work(Future<void> Function() job, {String? failed}) async {
     setState(() => _busy = true);
     try {
       await job();
     } on Object catch (e) {
       logFailure('복원 실패', e); // 병합은 한 트랜잭션이라 기록은 그대로다
-      if (mounted) _say(failed ?? context.t.data.refused);
+      if (mounted) _say(failed ?? context.t.data.restoreFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -121,7 +121,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         if (!await confirmDeleteForever(context, formatTime(entry.takenAt))) return;
         await ref.read(backupControllerProvider.notifier).deleteSnapshot(entry);
         if (mounted) await _reload();
-      });
+      }, failed: context.t.data.deleteFailed);
 
   Future<void> _export() => _work(() async {
         final t = context.t.data;

@@ -379,21 +379,13 @@ final stationBadgesProvider =
   final lineHue = stationHue(network, marks.hues, key.lineId, nodes, day: day);
   StationBadge badge(String id, RouteMark? row, int? color) =>
       (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.emblem, color: color);
-  /// [owner]가 이 역에서 쓰는 기호 행: 전체 행과 역을 덮는 구간 행들. 안내 구간([RouteMark.badge])이 아닌 구간의 안쪽에서는 구간 행이 전체 행을 갈음한다.
-  List<RouteMark> rowsAt(String owner, RouteMark? whole) {
-    final sections = [for (final row in marks.sectionsAt(owner, nodes, day: day)) if (row.hasMark) row];
-    final replaced = sections.any((row) => !row.badge && marks.insideSection(row, nodes));
-    return [if (!replaced && (whole?.hasMark ?? false)) whole!, ...sections];
-  }
-
   final badges = [
     for (final id in services)
-      if ((rows: rowsAt(id, marks.service(id, day: day)), hue: marks.hues.service(id, day: day)) case (:final rows, :final hue))
+      if ((rows: marks.marksAt(id, nodes, day: day), hue: marks.hues.service(id, day: day)) case (:final rows, :final hue))
         if (rows.isNotEmpty) for (final row in rows) badge(row.isSection ? '$id:${row.fromNode}' : id, row, hue ?? lineHue) else if (hue != null) badge(id, null, hue),
   ];
   Object mark(StationBadge b) => b.emblem?.id ?? (b.code == null ? b.id : (b.code, b.shape, b.color));
-  final whole = marks.line(key.lineId, day: day);
-  final ownRows = rowsAt(key.lineId, whole);
+  final ownRows = marks.marksAt(key.lineId, nodes, day: day);
   // 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
   for (final row in ownRows) {
     if (!row.isSection) continue;

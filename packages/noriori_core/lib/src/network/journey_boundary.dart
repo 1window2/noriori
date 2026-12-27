@@ -6,10 +6,11 @@ import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
 import 'selector.dart';
+import 'service_splitter.dart';
 
 /// 한 번에 기록에서 두 구간이 맞닿는 경계의 판정 (DESIGN §6.1).
 enum BoundaryKind {
-  /// P: 같은 노드에서 내리거나 탈 수 없다(분기점·신호장·그날 안 섬·한 방향 정차). 앉은 채 지났다.
+  /// P: 같은 노드에서 내리거나 탈 수 없다(분기점·신호장·그날 안 섬·한 방향 정차, 고른 열차나 운행 계통이 서지 않음). 앉은 채 지났다.
   passed,
 
   /// S: 운행 계통 표가 그날 두 구간을 한 열차로 적는다. 그날 다녔는지 확실한 판만 본다(범위 날짜에 걸친 판은 [BoundaryCall.byService]).
@@ -120,16 +121,34 @@ bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(
 ///
 /// [via]는 이 경계가 경유 쪼갬([Journey.viaAt])이면 그것이다. P·S가 아니면 V를 돌려준다(DESIGN §6.1).
 ///
-/// [train]은 두 구간을 함께 탄 것으로 사용자가 고른 애칭 열차다. 그 열차의 경로가 경계를 덮으면([NamedTrains.joins]) 직통이다: 다른 근거로 정해진
-/// 통과와 계통은 판정을 지키고, 나머지는 C다(특급은 계통 표가 말하지 않는 노선 사이도 이어 달린다). 덮지 않으면 열차가 없는 것과 같다.
+/// [train]과 [service]는 두 구간을 함께 탄 것으로 사용자가 고른 애칭 열차와 운행 계통이다. 고른 탈것이 경계에 서지 않으면([rideSeam]) 통과(P)다: 서지
+/// 않는 역에서는 내려서 환승할 수 없다. 열차가 서는 경계면 직통이다: 다른 근거로 정해진 통과와 계통은 판정을 지키고, 나머지는 C다(특급은 계통 표가
+/// 말하지 않는 노선 사이도 이어 달린다). 덮지 않으면 고르지 않은 것과 같다.
 BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
-    {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via, String? train}) {
+    {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via, String? train, String? service}) {
   final found = _judgeEarly(net, a, b, day: day, dated: dated, seam: seam, via: via);
-  if (train == null || found?.kind == BoundaryKind.via || !NamedTrains.of(net).joins(train, a, b, dated ? day : null)) return found;
+  if (train == null && service == null || found?.kind == BoundaryKind.walk) return found;
+  final seat = rideSeam(net, a, b, dated ? day : null, train: train, service: service);
+  if (seat == TrainSeam.passes) {
+    return BoundaryCall(BoundaryKind.passed, seam: seam, namedTrain: train, service: found?.byService ?? _inService(net, a, b, day));
+  }
+  if (train == null || found?.kind == BoundaryKind.via || seat == TrainSeam.apart) return found;
   return switch (found?.kind) {
     BoundaryKind.passed || BoundaryKind.service => BoundaryCall(found!.kind, seam: seam, namedTrain: train, service: found.byService),
     _ => BoundaryCall(BoundaryKind.through, seam: seam, namedTrain: train, service: _inService(net, a, b, day)),
   };
+}
+
+/// 두 구간을 이어 탄 탈것이 그 경계에서 하는 일. [train]을 골랐으면 그 열차([NamedTrains.seamOf]), 아니면 [service]의 그날일 수 있는 판이다. 판 가운데
+/// 하나라도 그 역에 서거나 정차역 목록이 없으면 서는 것으로 본다. 경계의 스위치를 막는 근거는 이 하나다.
+TrainSeam rideSeam(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day, {String? train, String? service}) {
+  if (train != null) return NamedTrains.of(net).seamOf(train, a, b, day);
+  final found = service == null ? null : net.data.services.where((s) => s.id == service).firstOrNull;
+  if (found == null) return TrainSeam.apart;
+  final editions = ServiceSplitter(net).possible(found, day);
+  if (editions.isEmpty) return TrainSeam.apart;
+  final here = {...net.stationNodes(a.to), ...net.stationNodes(b.from)};
+  return editions.any((edition) => edition.stops == null || here.any(edition.halts)) ? TrainSeam.calls : TrainSeam.passes;
 }
 
 BoundaryCall? _judgeEarly(Network net, JourneyLeg a, JourneyLeg b,
@@ -154,7 +173,7 @@ BoundaryCall? _judgeEarly(Network net, JourneyLeg a, JourneyLeg b,
 }
 
 /// 경계 판정 (DESIGN §6.1). [linksA]·[linksB]는 두 계통의 선로 연결(`PackReader.routeLinks`)이다.
-/// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6). [dated]와 [train]은 [judgeBoundaryEarly]와 같다.
+/// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6). [dated]와 [train]·[service]는 [judgeBoundaryEarly]와 같다.
 BoundaryCall judgeBoundary(
   Network net,
   JourneyLeg a,
@@ -166,8 +185,9 @@ BoundaryCall judgeBoundary(
   SeamInfo? seam,
   ViaSplit? via,
   String? train,
+  String? service,
 }) {
-  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via, train: train);
+  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via, train: train, service: service);
   if (early != null) return early;
   return BoundaryCall(judgeTrack(net, a, b, linksA: linksA, linksB: linksB, day: day), seam: seam, service: _inService(net, a, b, day));
 }
@@ -454,7 +474,7 @@ bool _adjacent(Network net, String route, List<String> path, DateSpan? day) =>
 List<String> _path(Network net, JourneyLeg leg, DateSpan? day) {
   final kept = _paths[leg];
   if (kept != null && identical(kept.net, net) && kept.day == day) return kept.nodes;
-  final nodes = RouteResolver(net).record(leg.routeId, leg.from, leg.to, date: day, direction: leg.direction).nodes;
+  final nodes = RouteResolver(net).recordLeg(leg, date: day).nodes;
   final path = nodes.length >= 2 ? nodes : [leg.from, leg.to];
   _paths[leg] = (net: net, day: day, nodes: path);
   return path;

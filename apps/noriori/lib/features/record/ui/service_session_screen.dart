@@ -115,6 +115,10 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       showNotice(noticeMessenger, session.whyClosed);
       return;
     }
+    if (!state.selects(stop)) {
+      showNotice(noticeMessenger, context.t.train.noWay);
+      return;
+    }
     if (!controller.asksLap(stop)) return controller.tap(stop);
     final lap = await askLap(context, state.nameOf(stop.node));
     if (lap == null) return;
@@ -256,6 +260,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                   aside: StationAside.of(name: name, japanese: state.japanese[stop.node], reading: state.readings[stop.node]),
                   trailing: trailing,
                   open: state.open.contains(stop.node),
+                  selectable: state.open.contains(stop.node) && state.selects(stop),
                   isFrom: stop.index == state.from?.index,
                   isTo: stop.index == state.to?.index,
                   mark: marks.of(network, stop.node),
@@ -335,7 +340,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                         FilledButton(
                           onPressed: state.legs == null || writing
                               ? null
-                              : () => guarded(widget.edit == null ? _save : _commit, failed: t.failed),
+                              : () => guarded(widget.edit == null ? _save : _commit, failed: session.saveFailed),
                           child: Text(widget.edit != null ? context.t.editRide.apply : saveLabel(context, raw, today)),
                         ),
                       ],

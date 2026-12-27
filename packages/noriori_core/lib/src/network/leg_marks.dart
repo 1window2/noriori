@@ -208,7 +208,7 @@ List<LegMark> legMarks(
     for (final leg in legs)
       legLineOf(
               network,
-              resolver.record(leg.routeId, leg.from, leg.to, date: journey.dated ? on : null, direction: leg.direction),
+              resolver.recordLeg(leg, date: journey.dated ? on : null),
               leg.routeId,
               journey.dated ? on : null)
           .shown,
@@ -789,9 +789,7 @@ int servicesWithoutStops(Network network) => [
 List<String> _edgesOf(Network network, Journey journey, int i) {
   if (i < journey.edges.length && journey.edges[i].isNotEmpty) return journey.edges[i];
   final leg = journey.legs[i];
-  return RouteResolver(network)
-      .record(leg.routeId, leg.from, leg.to, date: journey.dated ? journey.day : null, direction: leg.direction)
-      .edges;
+  return RouteResolver(network).recordLeg(leg, date: journey.dated ? journey.day : null).edges;
 }
 
 /// 탄 역과 내린 역 사이의 역 하나. [skipped]면 애칭 열차가 서지 않고 지나는 역이다.
@@ -818,7 +816,7 @@ final class LegStops {
 ///
 /// - 그날 그 노선이 서는 역만 센다. 날짜를 모르면 길을 찾은 망의 날([Journey.day])이라 없어진 역이 끼지 않는다.
 /// - 계통 이름으로 보이는 구간은 그 계통이 서는 역만 센다(快速이 지나는 역은 빠진다).
-/// - 애칭 열차로 탄 구간이면 그 열차가 서는 역 묶음([halts], [NamedTrains.stopGroups])만 센다. 계통보다 앞선다.
+/// - 애칭 열차로 탄 구간이면 그 열차가 서는 역 묶음([halts], [NamedTrains.stopsOf])만 센다. 계통보다 앞선다.
 /// - 이웃한 노드가 한 역이면 한 번만 센다. 구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다.
 /// - [passes]면 그날 그 노선이 서지만 그 열차는 서지 않는 역을 [LegStops.rows]에 끼운다. 수에는 들지 않는다.
 /// - 저장된 기록의 경로는 날짜를 모르면 [Journey.day]가 비어 있다. 그때는 [on]([stopDay])의 역만 센다. 저장하기 전과 같은 역이다.

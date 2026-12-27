@@ -8,6 +8,7 @@ import 'package:noriori/features/record/controller/browse_controller.dart';
 import 'package:noriori/features/record/controller/train_session_controller.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
+import 'package:noriori/features/record/ui/record_split_screen.dart';
 import 'package:noriori/features/record/ui/journey_rows.dart';
 import 'package:noriori/features/record/ui/train_session_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -252,6 +253,63 @@ void main() {
         await tap(app, saveButton());
         final after = await stored(app, it);
         expect((after.note, after.namedTrainId?.value), ('창가', 'nt_mahoroba'));
+      });
+    });
+
+    for (final (date, kept) in const [('2015-08-23', true), ('2015-08-24', false)]) {
+      testWidgets('마지막 호쿠토세이의 기록을 $date로 고치면 ${kept ? '열차가 남는다' : '알리고 열차를 떼며, 저장은 막히지 않는다'}', skip: noPack != null, (tester) async {
+        final it = ride('nt_hokutosei', 'n_ueno', 'n_sapporo', date: '2015-08-20');
+        await edit(tester, it, (app) async {
+          await tester.enterText(find.widgetWithText(TextField, t.editRide.date), date);
+          await app.settle(10);
+          expect(keyed('ride-train-released'), kept ? findsNothing : findsOneWidget);
+          await tap(app, saveButton());
+          final after = await stored(app, it);
+          expect((after.dateInput, after.namedTrainId?.value), (date, kept ? 'nt_hokutosei' : null));
+          expect(after.legs.length, it.legs.length);
+        });
+      });
+    }
+
+    testWidgets('기록 나누기: 열차가 지나친 역은 통과라고 적고, 거기서 내린 것으로 나누면 열차가 떨어진다고 먼저 알린다', skip: noPack != null, (tester) async {
+      final it = ride('nt_haruka', 'n_shin_osaka', 'n_kansai_airport');
+      await edit(tester, it, (app) async {
+        await tap(app, find.widgetWithText(TextButton, t.editRide.split));
+        final screen = find.byType(RecordSplitScreen);
+        Finder row(String name) => find.ancestor(of: find.descendant(of: screen, matching: find.textContaining(name, findRichText: true)), matching: find.byType(InkWell));
+        expect(find.descendant(of: screen, matching: shown('신이마미야  통과', exact: true)), findsOneWidget);
+        expect(find.descendant(of: screen, matching: shown('텐노지', exact: true)), findsOneWidget);
+        await tap(app, row('텐노지'));
+        expect(keyed('split-train-off'), findsNothing);
+        await tap(app, row('텐노지'));
+        await tap(app, row('신이마미야'));
+        expect(find.descendant(of: screen, matching: shown('하루카 표시 해제')), findsOneWidget);
+        // 내리지 않고 나누면 열차는 그대로다
+        await tap(app, find.byType(SwitchListTile).last);
+        expect(keyed('split-train-off'), findsNothing);
+        await tap(app, find.byType(SwitchListTile).last);
+        await tap(app, find.widgetWithText(FilledButton, t.split.apply(n: 2)));
+        expect(shown('하루카 표시 해제'), findsOneWidget, reason: '되돌리기 알림에도 적는다');
+        expect((await stored(app, it)).namedTrainId, isNull);
+      });
+    });
+
+    testWidgets('환승한 역: 열차가 지나친 역은 통과라고 적고, 고르면 저장 전에 알리고 열차를 뗀다', skip: noPack != null, (tester) async {
+      final it = ride('nt_haruka', 'n_shin_osaka', 'n_kansai_airport');
+      await edit(tester, it, (app) async {
+        await tap(app, find.byKey(const PageStorageKey<String>('transfers')));
+        Finder box(String name) => find.byWidgetPredicate((w) => w is CheckboxListTile && w.title is Text && (w.title! as Text).data!.startsWith(name));
+        Finder passed(String name, [String text = '통과']) => find.descendant(of: box(name), matching: shown(text, exact: true));
+        expect(passed('신이마미야'), findsOneWidget);
+        expect(passed('텐노지'), findsNothing);
+        await tap(app, box('텐노지'));
+        expect(passed('신이마미야'), findsOneWidget);
+        await tap(app, box('신이마미야'));
+        expect(passed('신이마미야', '통과 · 하루카 표시 해제'), findsOneWidget);
+        await tap(app, box('신이마미야'));
+        expect(passed('신이마미야'), findsOneWidget);
+        await tap(app, saveButton());
+        expect((await stored(app, it)).namedTrainId?.value, 'nt_haruka');
       });
     });
 

@@ -122,7 +122,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         }
         if (!mounted) return;
         _report(await commands.turnOff(widget.lineId, targets, only: preview.rides, whole: true), cleared: true);
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.confirmDelete.failed);
 
   Future<void> _toggleVisit(DiagramStop stop, String name) =>
       guarded(() => _writeVisit(stop, name), failed: context.t.session.saveFailed);
@@ -163,7 +163,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         // 줄을 읽는 사이 떠났으면 다른 화면 위에 띄우지 않는다
         if (!mounted) return;
         unawaited(router.push('/record/session?back=1'));
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.app.loadFailed);
 
   /// 길게 눌러 끄는 동안 손가락 아래의 구간. 행 높이가 글자 크기를 따라가므로 실제 상자를 본다.
   int? _sectionAt(Offset global) {
@@ -651,6 +651,8 @@ class _StopRow extends StatelessWidget {
         children: [
           Semantics(
             button: true,
+            // 방문했거나 승하차한 역이 켜진 것이다. 색으로만 보이던 상태를 읽는다
+            toggled: mark != StationMark.none,
             label: t.stopNode(name: name),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,

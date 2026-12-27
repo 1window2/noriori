@@ -35,6 +35,26 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   LocationResult? _failed;
   bool _locating = false;
 
+  /// 설정을 열러 갔다. 돌아오면 한 번 다시 찾는다.
+  bool _away = false;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: () {
+      if (!_away) return;
+      _away = false;
+      if (_view == _View.near && _failed != null) _near();
+    });
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
   /// 위치 권한은 `가까운 곳`을 처음 누를 때만 묻는다.
   Future<void> _near() async {
     setState(() {
@@ -44,7 +64,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     // 찾는 동안 또 누르면 앞의 것을 기다린다
     if (_here != null || _locating) return;
     setState(() => _locating = true);
-    LocationResult result = const LocationDenied();
+    // 권한과 위치 서비스는 [LocationSource.current]가 가려 준다. 그 밖의 실패는 위치를 찾지 못한 것이다
+    LocationResult result = const LocationUnavailable();
     try {
       result = await ref.read(locationProvider).current();
     } on Object catch (error) {
@@ -68,7 +89,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final (message, action, open) = switch (failed) {
       LocationDeniedForever() => (t.nearDenied, t.openSettings, location.openAppSettings),
       LocationServiceOff() => (t.nearOff, t.openLocation, location.openLocationSettings),
-      _ => (t.nearDenied, null, null),
+      LocationDenied() => (t.nearDenied, null, null),
+      _ => (t.nearFailed, null, null),
     };
     return Padding(
       padding: const EdgeInsets.all(32),
@@ -79,6 +101,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           if (action != null && open != null)
             OutlinedButton(
               onPressed: () async {
+                _away = true;
                 try {
                   await open();
                 } on Object catch (error) {
@@ -87,6 +110,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
               },
               child: Text(action),
             ),
+          OutlinedButton(key: const ValueKey('near-retry'), onPressed: _near, child: Text(context.t.start.retry)),
         ],
       ),
     );

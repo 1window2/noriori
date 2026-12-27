@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "読み込み失敗・アプリの再起動が必要"
+    "loadFailed": "読み込み失敗",
+    "reopen": "読み込み失敗・アプリの再起動が必要"
   },
   "common": {
     "jr": "JR",
@@ -84,7 +85,8 @@
       "names": "駅名",
       "heat": "都道府県",
       "year": "年"
-    }
+    },
+    "completion": "完乗率 $percent"
   },
   "record": {
     "viaService": "$nameで乗車",
@@ -518,7 +520,9 @@
     "closedCopiesHint": "閉じてから$days日間保管",
     "salvageShort": "復旧",
     "exportShort": "書き出し",
-    "exportShareHint": "他の人に送るときは「CSV書き出し (完全版)」がおすすめ"
+    "exportShareHint": "他の人に送るときは「CSV書き出し (完全版)」がおすすめ",
+    "restoreFailed": "復元失敗・記録の変更なし",
+    "deleteFailed": "削除失敗"
   },
   "importing": {
     "title": "乗りつぶしオンラインから取り込む",
@@ -814,7 +818,6 @@
     "through": {
       "other": "$n路線 · 同じ列車で直通"
     },
-    "notRunning": "その日の運転なし",
     "maybeRunning": "その日の運転 未確認",
     "none": "その日は乗れない区間",
     "atStation": "この駅に停まる列車",
@@ -827,7 +830,19 @@
     "otherPath": "別の経路 · $km km ($diff)",
     "release": "列車の指定を解除",
     "addFailed": "列車の経路の追加に失敗",
-    "released": "$nameの経路と不一致 · 列車表示を解除"
+    "released": "$nameの経路と不一致 · 列車表示を解除",
+    "beforeStart": "運転開始前 · 保存不可",
+    "betweenEditions": "運転のない期間 · 保存不可",
+    "afterEnd": "運転終了 · 保存不可",
+    "stopGone": "$nameの停車なし · 区間を選び直し",
+    "pickAgain": "その日は行けない区間 · 選び直し",
+    "wayChanged": "経路の変更 · $via",
+    "wayGone": "選んだ経由なし · 選び直し",
+    "routeLost": "保存した経路なし · 区間を選び直し",
+    "holidays": "土休日運転",
+    "weekdays": "平日運転",
+    "someDays": "特定日運転",
+    "labelOff": "$nameの表示を解除"
   },
   "confirmDelete": {
     "ride": "記録を削除",
@@ -843,7 +858,8 @@
     "line": "路線の記録を削除",
     "lineTrimmed": {
       "other": "うち$n件はこの路線の区間のみ削除、残りは保持"
-    }
+    },
+    "failed": "削除失敗・記録の変更なし"
   },
   "deleted": {
     "fileOldest": "以前に取り込んだ記録",
@@ -918,7 +934,8 @@
     "nearAway": "$km km",
     "openSettings": "設定を開く",
     "openLocation": "位置情報の設定",
-    "nearOff": "位置情報サービスがオフ・端末の設定でオンが必要"
+    "nearOff": "位置情報サービスがオフ・端末の設定でオンが必要",
+    "nearFailed": "現在地の取得失敗・電波が弱い"
   },
   "news": {
     "title": "鉄道網の変更",

@@ -40,8 +40,8 @@ final class TrainBranch {
 
   List<NetTrainPath> get paths => [for (final item in _tracks) item.path];
 
-  /// 이 갈래의 경로 번호. [NamedTrains.resolve]의 `among`에 준다.
-  Set<int> get indexes => {for (final path in paths) path.index};
+  /// 이 갈래의 경로들. [NamedTrains.resolve]의 `among`에 준다.
+  Set<NetTrainPath> get among => paths.toSet();
 
   /// 위에서 아래로, 아래에서 위로 다니는가.
   bool get goesDown => rows.any((row) => row.ahead.isNotEmpty);
@@ -67,8 +67,7 @@ final class TrainBranch {
 
   /// 줄 [from]에서 [to]까지 길 [way]로 갈 때 서는 줄(두 끝도 든다). 상·하행의 정차역이 다르거나 湖西線과 米原으로 갈리면 그 길의 역만이다.
   Set<int> stopsOn(TrainWay way, int from, int to) {
-    final index = way.paths.first.index;
-    final track = _tracks.where((item) => item.path.index == index).firstOrNull?.track;
+    final track = _tracks.where((item) => way.paths.contains(item.path)).firstOrNull?.track;
     final a = track == null ? null : _haltAt(track, rows[from].node), b = track == null ? null : _haltAt(track, rows[to].node);
     if (track == null || a == null || b == null) return {from, to};
     final lo = a.cell < b.cell ? a.cell : b.cell, hi = a.cell < b.cell ? b.cell : a.cell;
@@ -77,6 +76,20 @@ final class TrainBranch {
       to,
       for (final halt in track.halts)
         if (halt.cell > lo && halt.cell < hi) ?rowOf(halt.node),
+    };
+  }
+
+  /// 줄 [from]에서 [to]까지 길 [way]로 갈 때 달리는 줄 사이(`rows[g]`–`rows[g + 1]`의 g). 두 줄이 모두 그 길 위에 있는 사이만이다: 湖西線으로 가면
+  /// 米原 쪽 역 사이는 달리지 않는다.
+  Set<int> ridden(TrainWay way, int from, int to) {
+    final on = {
+      for (final edge in way.edges)
+        if (_network.edges[edge] case final at?) ...[_network.groupOf(at.from), _network.groupOf(at.to)],
+    };
+    final lo = from < to ? from : to, hi = from < to ? to : from;
+    return {
+      for (var g = lo; g < hi; g++)
+        if (on.contains(_network.groupOf(rows[g].node)) && on.contains(_network.groupOf(rows[g + 1].node))) g,
     };
   }
 
@@ -95,12 +108,14 @@ final class TrainBranch {
 }
 
 /// 판 [edition]의 갈래들. 판의 차례다. 두 끝이 같은 경로(상·하행, 湖西線 경유와 米原 경유)와, 두 끝이 모두 다른 경로 안에 드는 경로는 한 갈래다.
-/// 끝이 다른 경로(踊り子의 伊豆急下田과 修善寺)는 저마다 갈래다.
-List<TrainBranch> trainBranches(NamedTrains trains, NetTrainEdition edition, {DateSpan? date}) {
+/// 끝이 다른 경로(踊り子의 伊豆急下田과 修善寺)는 저마다 갈래다. [also]는 그날일 수 있는 다른 판이다([NamedTrains.editionsOn]): 연도만 아는 날짜면 그해에
+/// 다닌 모든 경로와 정차역을 함께 보인다.
+List<TrainBranch> trainBranches(NamedTrains trains, NetTrainEdition edition, {DateSpan? date, List<NetTrainEdition> also = const []}) {
   final network = trains.network;
   final laid = [
-    for (final path in edition.paths)
-      if (trains.trackOf(edition, path, date: date) case final track? when track.halts.length > 1) (path: path, track: track),
+    for (final one in [edition, ...also])
+      for (final path in one.paths)
+        if (trains.trackOf(one, path, date: date) case final track? when track.halts.length > 1) (path: path, track: track),
   ];
   Set<String> stations(TrainTrack track) => {for (final halt in track.halts) network.groupOf(halt.node)};
   bool holds(TrainTrack a, TrainTrack b) {
@@ -125,7 +140,7 @@ List<TrainBranch> trainBranches(NamedTrains trains, NetTrainEdition edition, {Da
   }
   return [
     for (final group in groups)
-      TrainBranch._(network, [...group]..sort((a, b) => a.path.index - b.path.index), _merged(network, group)),
+      TrainBranch._(network, [for (final item in laid) if (group.contains(item)) item], _merged(network, group)),
   ];
 }
 
@@ -213,7 +228,7 @@ List<TrainRun> trainRuns(NamedTrains trains, Journey journey) {
     for (final (i, leg) in legs.indexed)
       i < journey.edges.length && journey.edges[i].isNotEmpty
           ? journey.edges[i]
-          : resolver.record(leg.routeId, leg.from, leg.to, date: day, direction: leg.direction).edges,
+          : resolver.recordLeg(leg, date: day).edges,
   ];
   final found = <TrainRun>[];
   for (var length = legs.length; length > 0; length--) {

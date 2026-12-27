@@ -72,8 +72,49 @@ void main() {
         if (has != null) expect(found, contains(has), reason: at);
         expect(found, isNot(contains(not)), reason: at);
         for (final id in found) {
-          expect(trains.stopGroups(id), isNotNull, reason: '$at $id: 정차역을 모르는 열차');
+          expect(trains.stopsOf(id), isNotNull, reason: '$at $id: 정차역을 모르는 열차');
         }
+      });
+    }
+  });
+
+  testWidgets('역 상세: 주말 열차는 평일에 「주말·휴일 운행」을 달고, 토요일에는 달지 않는다. 평일만 다니는 열차는 토요일에 없다', skip: noPack != null, (tester) async {
+    final network = rig.network;
+    final trains = NamedTrains.of(network);
+    final monday = DateSpan.parse('2026-12-21');
+    // 여느 때는 서로 다른 요일에만 오는 열차와 그 열차가 서는 역
+    ({String train, String node}) pick(TrainDays days) {
+      for (final train in network.data.trains) {
+        final note = trains.editionOn(train, monday).note;
+        if (note.notRunning || !train.editions.last.stopsKnown) continue;
+        if (!train.editions.last.paths.every((path) => TrainDays.of(path.condition, cadence: train.cadence) == days)) continue;
+        for (final stop in train.editions.last.paths.first.stops) {
+          if (trains.trainsAtStation(stop.node, date: DateSpan.parse(days == TrainDays.weekday ? '2026-12-21' : '2026-12-19')).any((at) => at.train.id == train.id && at.fits == Sure.yes)) {
+            return (train: train.id, node: stop.node);
+          }
+        }
+      }
+      throw StateError('$days 열차가 없다');
+    }
+
+    addTearDown(() => rig.today = '2026-12-21');
+    final weekend = pick(TrainDays.holiday), weekday = pick(TrainDays.weekday);
+    for (final (date, saturday) in const [('2026-12-21', false), ('2026-12-19', true)]) {
+      rig.today = date;
+      Future<List<ListedTrain>> at(String node) async {
+        final container = rig.container();
+        addTearDown(container.dispose);
+        return (await tester.runAsync(() => container.read(stationTrainsProvider(stationUnitOf(network, node)!).future)))!;
+      }
+
+      final off = (await at(weekend.node)).singleWhere((train) => train.card.id == weekend.train);
+      expect(off.days, saturday ? isNull : TrainDays.holiday, reason: '$date ${weekend.train}');
+      expect((await at(weekday.node)).any((train) => train.card.id == weekday.train), !saturday, reason: '$date ${weekday.train}');
+      await openAt(tester, rig, '/station/${weekend.node}', size: tall, (app) async {
+        await app.settle(20);
+        if (keyed('station-trains-all').evaluate().isNotEmpty) await tap(app, keyed('station-trains-all'));
+        final tile = find.byWidgetPredicate((w) => w is TrainRowTile && w.card.id == weekend.train);
+        expect(find.descendant(of: tile.last, matching: shown('주말·휴일 운행')), saturday ? findsNothing : findsOneWidget);
       });
     }
   });

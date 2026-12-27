@@ -192,7 +192,9 @@ class _FormState extends ConsumerState<_Form> {
       transferNodes: transfers,
       legs: changed ? legs ?? _legs : null,
       clearService: changed && ride.serviceId != null && !_keepService,
-      clearNamedTrain: _releaseTrain,
+      // 열차가 지나친 역에서 환승한 것으로 새로 고르면 그 열차로 탄 것이 아니다. 저장돼 있던 역은 열차와 함께 둔다
+      clearNamedTrain: _releaseTrain ||
+          _transfers.any((node) => !ride.transferNodes.contains(NodeId(node)) && _passes(ride, date)(node)),
     );
     after = NamedTrains.of(ref.read(networkProvider)).settle(ride, after);
     if (!answered) return after;
@@ -205,6 +207,18 @@ class _FormState extends ConsumerState<_Form> {
       );
     }
     return after;
+  }
+
+  ((String?, String), bool Function(String node))? _passesMemo;
+
+  /// 저장된 열차나 계통이 고친 구간에서 지나치는 역. 구간과 날짜가 같으면 다시 풀지 않는다.
+  bool Function(String node) _passes(Ride ride, String? date) {
+    final key = (date, draftLegsKey(_legs));
+    if (_passesMemo case (final held, final passes) when held == key) return passes;
+    final passes = ridePasses(ref.read(networkProvider),
+        Ride.draft(legs: _legs, dateInput: date, serviceId: ride.serviceId, namedTrainId: ride.namedTrainId));
+    _passesMemo = (key, passes);
+    return passes;
   }
 
   Ride get _draft => _build(_draftDate);
@@ -620,7 +634,7 @@ class _FormState extends ConsumerState<_Form> {
       change = await commands.delete(widget.ride.rideId);
     } on Object catch (error) {
       logFailure('삭제 실패', error);
-      showNotice(messenger, all.editRide.failed);
+      showNotice(messenger, all.confirmDelete.failed);
       if (mounted) setState(() => _saving = false);
       return;
     }
@@ -681,6 +695,7 @@ class _FormState extends ConsumerState<_Form> {
     // 그날 없던 역은 이미 고른 것만 보인다. 저장된 것을 풀어도 다시 고를 수 있게 남긴다
     final picked = {..._transfers, for (final node in ride.transferNodes) node.value};
     final offered = [for (final MapEntry(:key, :value) in stops.entries) if (value.present || picked.contains(key)) (node: key, name: value.name)];
+    final passes = _releaseTrain ? (String _) => false : _passes(ride, draftDate);
     // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
     final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
     // 두 끝이 구조상 설 수 있는 노드인가. 승하차 스위치와 구간 카드의 점이 쓴다
@@ -904,7 +919,14 @@ class _FormState extends ConsumerState<_Form> {
                     for (final (:node, :name) in offered)
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(name),
+                        title: Text(name, style: passes(node) ? TextStyle(color: tokens.textMuted) : null),
+                        // 고르면 열차가 떨어진다. 위의 알림은 접힌 목록 밖이라 누른 자리에도 적는다
+                        subtitle: passes(node)
+                            ? NoticeText([
+                                context.t.journey.boundaryPassed,
+                                if (released != null && _transfers.contains(node)) context.t.train.labelOff(name: released),
+                              ].join(' · '))
+                            : null,
                         value: _transfers.contains(node),
                         onChanged: (on) => setState(() {
                           if (on ?? false) {

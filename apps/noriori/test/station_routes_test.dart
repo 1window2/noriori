@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart' show ridesLocation;
@@ -15,6 +16,7 @@ import 'package:noriori/features/record/ui/station_lines.dart' show StationTrack
 import 'package:noriori/features/record/ui/station_number_mark.dart';
 import 'package:noriori/features/record/ui/station_panel.dart';
 import 'package:noriori/features/record/ui/station_screen.dart';
+import 'package:noriori/features/record/ui/stop_row.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -111,6 +113,41 @@ void main() {
     app.router.pop();
     await app.settle();
     await other;
+    await app.close();
+  });
+
+  testWidgets('운행 계통: 출발역에서 갈 수 없는 역은 흐리고 눌러도 고르지 않으며, 갈 길이 없는 칸은 칠하지 않는다', skip: noPack != null, (tester) async {
+    // 나가사키 전차 쇼와마치도리 정류장에서는 아카사코 쪽으로만 탄다
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 2400));
+    final done = app.router.push<void>('/service/s_nagasaki_1?from=n_showamachidori');
+    await app.settle();
+    ServiceSessionState state() => app.container.read(serviceSessionProvider);
+    final messages = AppLocale.ko.buildSync();
+    expect(state().from?.node, 'n_showamachidori');
+    final rows = tester.widgetList<PickStopRow>(find.byType(PickStopRow)).toList();
+    expect(rows, hasLength(state().stops.length));
+    final no = [for (final (i, stop) in state().stops.indexed) if (!state().selects(stop)) i];
+    expect(no.length, greaterThan(10));
+    for (final (i, row) in rows.indexed) {
+      expect(row.selectable, state().open.contains(state().stops[i].node) && !no.contains(i), reason: row.name);
+      // 폐역으로 그리지는 않는다
+      expect(row.open, state().open.contains(state().stops[i].node), reason: row.name);
+    }
+    final target = find.byWidget(rows[no.first]);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await app.settle(4);
+    expect(state().to, isNull);
+    expect(findShown(messages.train.noWay), findsOneWidget);
+    // 길이 없는 두 역이 골라져도 레일은 칠하지 않는다
+    app.container.read(serviceSessionProvider.notifier).tap(state().stops[no.first]);
+    await app.settle(4);
+    expect(state().legs, isNull);
+    expect([for (var i = 0; i + 1 < state().stops.length; i++) if (state().covers(i)) i], isEmpty);
+    expect(tester.widgetList<PickStopRow>(find.byType(PickStopRow)).every((row) => row.below != AppTokens.light.lineRidden), isTrue);
+    app.router.pop();
+    await app.settle();
+    await done;
     await app.close();
   });
 

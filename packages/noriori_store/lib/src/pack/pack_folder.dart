@@ -157,14 +157,15 @@ final class PackFolder {
     }
   }
 
-  /// 매니페스트를 읽을 수 없는 폴더는 팩이 아니므로 지운다.
+  /// 매니페스트가 없거나 풀 수 없는 폴더는 팩이 아니므로 지운다. 있는데 읽지 못한 것(권한, 파일 손잡이 부족)은 지우지 않고 오류를 그대로 낸다.
   List<InstalledPack> _installed() {
     final packs = <InstalledPack>[];
     for (final dir in _folders()) {
       final manifest = File(p.join(dir.path, PackManifest.fileName));
       try {
         packs.add(InstalledPack(dir, PackManifest.parse(manifest.readAsStringSync())));
-      } on Object {
+      } on Object catch (error) {
+        if (error is FileSystemException && error is! PathNotFoundException) rethrow;
         dir.deleteSync(recursive: true);
       }
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:noriori_core/noriori_core.dart' show TrainDays;
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/pills.dart';
@@ -15,9 +16,12 @@ import 'station_actions.dart';
 
 /// 열차 한 줄: 이름과 종별, 그 아래 대표 구간.
 class TrainRowTile extends StatelessWidget {
-  const TrainRowTile({super.key, required this.card, required this.gutter, required this.onTap});
+  const TrainRowTile({super.key, required this.card, this.days, required this.gutter, required this.onTap});
 
   final TrainCard card;
+
+  /// 오늘 다니는지 확실하지 않은 열차의 운행일. 구간 뒤에 적는다.
+  final TrainDays? days;
   final double gutter;
   final VoidCallback onTap;
 
@@ -25,9 +29,10 @@ class TrainRowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final tokens = context.tokens;
+    final notes = [if (card.span.isNotEmpty) card.span, ?trainDaysText(days)];
     return TapSemantics(
       container: true,
-      label: [card.name, ?card.tag, if (card.span.isNotEmpty) card.span].join(', '),
+      label: [card.name, ?card.tag, ...notes].join(', '),
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
@@ -41,7 +46,7 @@ class TrainRowTile extends StatelessWidget {
               spacing: 2,
               children: [
                 TaggedTitle(card.name, tag: card.tag, style: text.bodyMedium),
-                if (card.span.isNotEmpty) NamesText(card.span, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                if (notes.isNotEmpty) NamesText(notes.join(' · '), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
               ],
             ),
           ),
@@ -57,7 +62,7 @@ class StationTrainList extends StatelessWidget {
 
   static const most = 5;
 
-  final List<StationTrain> trains;
+  final List<ListedTrain> trains;
   final double gutter;
 
   @override
@@ -68,6 +73,7 @@ class StationTrainList extends StatelessWidget {
             TrainRowTile(
               key: ValueKey('station-train-${train.card.id}'),
               card: train.card,
+              days: train.days,
               gutter: gutter,
               onTap: () => openTrain(context, train.card.id, from: train.node),
             ),
@@ -106,14 +112,14 @@ class LineTrainsLink extends ConsumerWidget {
       trailing: const Icon(Icons.chevron_right),
       onTap: trains == null
           ? null
-          : () => showTrainSheet(context, title: context.t.train.onLineTitle, trains: [for (final card in trains) (card: card, node: null)]),
+          : () => showTrainSheet(context, title: context.t.train.onLineTitle, trains: [for (final card in trains) (card: card, node: null, days: null)]),
     );
   }
 }
 
 /// 열차를 모두 적은 시트. 종별이 둘 이상이면 위의 칩으로 거른다. 고르면 시트를 닫고 그 열차로 기록하는 화면을 연다.
-Future<void> showTrainSheet(BuildContext context, {required String title, required List<({TrainCard card, String? node})> trains}) async {
-  final picked = await showModalBottomSheet<({TrainCard card, String? node})>(
+Future<void> showTrainSheet(BuildContext context, {required String title, required List<ListedTrain> trains}) async {
+  final picked = await showModalBottomSheet<ListedTrain>(
     context: context,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     isScrollControlled: true,
@@ -128,7 +134,7 @@ class _TrainSheet extends StatefulWidget {
   const _TrainSheet({required this.title, required this.trains});
 
   final String title;
-  final List<({TrainCard card, String? node})> trains;
+  final List<ListedTrain> trains;
 
   @override
   State<_TrainSheet> createState() => _TrainSheetState();
@@ -168,7 +174,7 @@ class _TrainSheetState extends State<_TrainSheet> {
               padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
               children: [
                 for (final train in shown)
-                  TrainRowTile(key: ValueKey('train-${train.card.id}'), card: train.card, gutter: 24, onTap: () => Navigator.pop(context, train)),
+                  TrainRowTile(key: ValueKey('train-${train.card.id}'), card: train.card, days: train.days, gutter: 24, onTap: () => Navigator.pop(context, train)),
               ],
             ),
           ),

@@ -86,9 +86,9 @@ void main() {
   testWidgets('폐선 줄은 폐역 글자 색으로 흐리고 현행 줄은 본문 색이다', (tester) async {
     await _pump(tester);
     expect(_color(tester, '현행선'), AppTokens.light.text);
-    expect(_color(tester, '일부폐지선'), AppTokens.light.textClosed);
-    expect(_color(tester, '폐선선'), AppTokens.light.textClosed);
-    expect(_color(tester, '폐선'), AppTokens.light.textClosed);
+    expect(_color(tester, '일부폐지선'), AppTokens.light.textMuted);
+    expect(_color(tester, '폐선선'), AppTokens.light.textMuted);
+    expect(_color(tester, '폐선'), AppTokens.light.textMuted);
   });
 
   testWidgets('줄을 누르면 기록으로, 정보 단추는 노선 상세로 간다', (tester) async {

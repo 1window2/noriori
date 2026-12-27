@@ -62,7 +62,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
     await guarded(() async {
       final change = await ref.read(recordCommandsProvider).delete(ride.rideId);
       if (change != null && mounted) _offerUndo(messenger, change);
-    }, failed: t.session.saveFailed);
+    }, failed: t.confirmDelete.failed);
   }
 
   Future<void> _deletePicked(List<RideListUnit> units) async {
@@ -77,7 +77,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
       if (!mounted) return;
       setState(_picked.clear);
       if (change != null) _offerUndo(messenger, change, message: gap ? t.record.journeyGapDeleted : t.record.deletedCount(n: gone.length));
-    }, failed: t.session.saveFailed);
+    }, failed: t.confirmDelete.failed);
   }
 
   /// 묶음째 지운다. 누른 때의 하위만 지운다 (§5.4).
@@ -96,7 +96,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
     await guarded(() async {
       final change = await ref.read(recordCommandsProvider).deleteAll([for (final ride in members) ride.rideId]);
       if (change != null && mounted) _offerUndo(messenger, change, message: message);
-    }, failed: t.session.saveFailed);
+    }, failed: t.confirmDelete.failed);
   }
 
   /// [gone]을 지우면 남은 하위가 끊기는 묶음이 있는가. 그때 되돌리기 알림 문구가 「가운데 기록 삭제」다.

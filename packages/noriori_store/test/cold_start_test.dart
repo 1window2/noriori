@@ -212,6 +212,53 @@ void main() {
       expect(outcome.session.pack.edition, '2026-11-02', reason: '읽지 못한 폴더 판을 버리고 앱 자산의 팩을 골랐다');
     });
 
+    group('잠깐 읽지 못한 것으로 내려받은 판을 지우지 않는다', () {
+      const tooMany = FileSystemException('열지 못함', 'master.sqlite', OSError('Too many open files', 24));
+      ColdStart failing(Object error, {required int times}) {
+        var calls = 0;
+        return ColdStart(
+          paths: paths,
+          assets: assets,
+          appBuild: 1,
+          interpreter: (_) async => ++calls <= times ? throw error : interpreter,
+          now: () => 1000,
+          connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
+          packKeys: [key],
+        );
+      }
+
+      for (final (name, error) in [
+        ('파일 손잡이 부족', tooMany),
+        ('SQLITE_BUSY', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_BUSY, message: 'locked')),
+        ('SQLITE_CANTOPEN', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_CANTOPEN, message: 'open')),
+        ('SQLITE_IOERR', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_IOERR | (1 << 8), message: 'read')),
+      ]) {
+        test('$name: 한 번이면 같은 판을 다시 열고, 거듭되면 재시도 화면이며 판은 남는다', () async {
+          await installPack(paths.datasets, files, edition: '2027-01-01');
+          final once = await failing(error, times: 1).run();
+          addTearDown((once as StartReady).session.close);
+          expect(once.session.pack.edition, '2027-01-01');
+          expect(
+            await failing(error, times: 99).run(),
+            isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.session).having((s) => s.noSpace, 'noSpace', isFalse),
+          );
+          expect(packFolders(), contains('2027-01-01'));
+        });
+      }
+
+      test('매니페스트를 읽을 권한이 없으면 그 판을 두고 재시도 화면이다. 읽을 수 있게 되면 그 판으로 연다', testOn: 'posix', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        final manifest = File(p.join(paths.datasets.path, '2027-01-01', PackManifest.fileName));
+        Process.runSync('chmod', ['000', manifest.path]);
+        expect(await cold().run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack));
+        expect(packFolders(), contains('2027-01-01'));
+        Process.runSync('chmod', ['644', manifest.path]);
+        expect((await ready()).pack.edition, '2027-01-01');
+      });
+    });
+
     test('다시 고른 팩도 같은 예외면 분류하지 못한 예외(S9)로 알린다', () async {
       final start = ColdStart(
         paths: paths,

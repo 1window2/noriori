@@ -170,6 +170,15 @@ final class RouteMarks {
   List<RouteMark> sectionsAt(String owner, Iterable<String> nodes, {required String day}) =>
       _sectionsAt(_lines[owner] ?? _services[owner] ?? const [], nodes, day);
 
+  /// 노선·운행 계통 [owner]가 역 [nodes]에서 쓰는 기호 행 전부. 전체 행과 역을 덮는 구간 행들이고, 기호가 없는 행은 뺀다.
+  /// 안내 구간([RouteMark.badge])이 아닌 구간의 안쪽에서는 구간 행이 전체 행을 갈음한다. 검색의 역 줄과 역 상세가 같은 값을 본다.
+  List<RouteMark> marksAt(String owner, Iterable<String> nodes, {required String day}) {
+    final whole = line(owner, day: day) ?? service(owner, day: day);
+    final sections = [for (final row in sectionsAt(owner, nodes, day: day)) if (row.hasMark) row];
+    final replaced = sections.any((row) => !row.badge && insideSection(row, nodes));
+    return [if (!replaced && whole != null && whole.hasMark) whole, ...sections];
+  }
+
   /// 역 [nodes]가 구간 행 [row]의 두 끝 사이에 있는가(끝은 아님).
   bool insideSection(RouteMark row, Iterable<String> nodes) {
     final route = row.routeId;

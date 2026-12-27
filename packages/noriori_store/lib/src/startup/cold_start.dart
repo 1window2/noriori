@@ -190,7 +190,7 @@ final class ColdStart {
     }
   }
 
-  Future<StartOutcome> _run({required bool restoring, bool packReplaced = false}) async {
+  Future<StartOutcome> _run({required bool restoring, bool packReplaced = false, bool retried = false}) async {
     paths.support.createSync(recursive: true);
     final file = UserDbFile(paths.userDb, quarantine: paths.quarantine);
     final probe = file.probe();
@@ -222,11 +222,16 @@ final class ColdStart {
       pack = await packs.select();
     } on Object catch (e) {
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.pack, noSpace: true);
-      // 고르다가 난 예외(복사 중단, 해시 불일치, 읽을 수 없는 폴더 등)는 판 폴더를 한 번 모두 비우고 다시 고른다.
+      // 잠깐 읽지 못한 것(권한, 파일 손잡이 부족, 잠김)은 판이 깨진 것이 아니다. 내려받은 새 판을 지우고 앱에 든 옛 판으로 돌아가지 않게, 지우지 않고
+      // 한 번 더 해 본 뒤 재시도 화면으로 간다
+      if (_isTransient(e)) {
+        return retried ? StartRetryLater('$e', stage: StartStage.pack) : _run(restoring: restoring, packReplaced: packReplaced, retried: true);
+      }
+      // 고르다가 난 그 밖의 예외(해시 불일치, 읽을 수 없는 매니페스트 등)는 판 폴더를 한 번 모두 비우고 다시 고른다.
       // 다음 고르기는 앱 자산을 새로 복사한다. 세션 단계의 다시 고르기와 같은 표시([packReplaced])를 써 한 번만 한다
       if (!packReplaced) {
         packs.discardAll();
-        return _run(restoring: restoring, packReplaced: true);
+        return _run(restoring: restoring, packReplaced: true, retried: retried);
       }
       return StartRetryLater('$e', stage: StartStage.pack);
     }
@@ -244,11 +249,14 @@ final class ColdStart {
         file.moveToQuarantine(now());
         return StartRestoreOnly(file.quarantined);
       }
+      if (_isTransient(e)) {
+        return retried ? StartRetryLater('$e', stage: StartStage.session) : _run(restoring: restoring, packReplaced: packReplaced, retried: true);
+      }
       // 기록이 멀쩡하면 그 팩을 한 번 버리고 다시 고른다: 폴더의 팩이 사라졌으니 앱 자산의 팩이 새로 복사된다(해시 확인).
       // 손상뿐 아니라 계약에 어긋난 팩, 읽다가 난 그 밖의 예외도 같은 길이다 (9회차 앱 점검 B06)
       if (!packReplaced) {
         packs.discard(pack);
-        return _run(restoring: restoring, packReplaced: true);
+        return _run(restoring: restoring, packReplaced: true, retried: retried);
       }
       // 새로 복사한 앱 자산의 팩도 읽지 못했다
       if (e is PackUnavailable) return StartRetryLater('$e', stage: StartStage.pack);
@@ -269,7 +277,7 @@ final class ColdStart {
         }
         if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
         packs.discard(pack);
-        return _run(restoring: restoring, packReplaced: true);
+        return _run(restoring: restoring, packReplaced: true, retried: retried);
       }
       rethrow;
     }
@@ -310,6 +318,21 @@ final class ColdStart {
   bool _isCorrupt(Object error) => switch (_cause(error)) {
         s3.SqliteException(:final resultCode) =>
           resultCode == s3.SqlError.SQLITE_CORRUPT || resultCode == s3.SqlError.SQLITE_NOTADB,
+        _ => false,
+      };
+
+  /// 파일은 멀쩡한데 이번에 읽지 못한 오류. 다시 하면 될 수 있으므로 판을 버리는 근거가 아니다.
+  bool _isTransient(Object error) => switch (_cause(error)) {
+        FileSystemException() => true,
+        s3.SqliteException(:final resultCode) => const {
+            s3.SqlError.SQLITE_PERM,
+            s3.SqlError.SQLITE_BUSY,
+            s3.SqlError.SQLITE_LOCKED,
+            s3.SqlError.SQLITE_NOMEM,
+            s3.SqlError.SQLITE_INTERRUPT,
+            s3.SqlError.SQLITE_IOERR,
+            s3.SqlError.SQLITE_CANTOPEN,
+          }.contains(resultCode),
         _ => false,
       };
 

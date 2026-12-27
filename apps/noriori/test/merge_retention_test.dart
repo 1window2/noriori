@@ -121,6 +121,9 @@ final class _FakeBackup extends BackupController {
 
   final committed = <MergeOffer>[];
   final deleted = <String>[];
+
+  /// 지우기와 합치기가 던질 예외.
+  Object? broken;
   final exported = <String>[];
   final salvagedFrom = <String>[];
 
@@ -147,12 +150,14 @@ final class _FakeBackup extends BackupController {
 
   @override
   Future<RestoreOutcome> commit(MergeOffer offer) async {
+    if (broken case final broken?) throw broken;
     committed.add(offer);
     return outcome ?? RestoreMerged(offer.preview.total, snapshot: _entry(_at + 5000));
   }
 
   @override
   Future<void> deleteSnapshot(SnapshotEntry entry) async {
+    if (broken case final broken?) throw broken;
     deleted.add(entry.name);
     entries = [for (final e in entries) if (e.name != entry.name) e];
   }
@@ -635,6 +640,28 @@ void main() {
       expect(fake.deleted, [premergeName(_at)]);
       expect(find.text(t.data.fileRows(n: 12)), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('지우기와 합치기의 실패를 읽을 수 없는 파일이라고 하지 않는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final fake = _FakeBackup(
+        offers: {'plain.json': _offer(preview: const MergePreview(added: 5), rows: const [])},
+        entries: [_entry(_at)],
+      )..broken = StateError('쓰기 실패');
+      await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
+      await _tap(tester, findShown(t.data.fileRows(n: 7)).first);
+      await tester.pumpAndSettle();
+      expect(findShown(t.data.restoreFailed), findsOneWidget);
+      expect(findShown(t.data.refused), findsNothing);
+      ScaffoldMessenger.of(tester.element(find.byType(RestoreScreen))).clearSnackBars();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.widgetWithText(TextButton, t.data.delete), 200, scrollable: find.byType(Scrollable).first);
+      await _tap(tester, find.widgetWithText(TextButton, t.data.delete).first);
+      await tester.tap(find.widgetWithText(FilledButton, t.data.delete));
+      await tester.pumpAndSettle();
+      expect(findShown(t.data.deleteFailed), findsOneWidget);
+      expect(findShown(t.data.refused), findsNothing);
+      expect(fake.deleted, isEmpty);
     });
 
     testWidgets('되돌려도 달라지는 것이 없으면 되돌리기 단추가 꺼져 있다 ($code)', (tester) async {

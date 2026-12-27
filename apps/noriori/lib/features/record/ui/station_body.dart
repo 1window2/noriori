@@ -13,7 +13,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart' show VisitSummary;
 import '../controller/station_detail_controller.dart';
-import '../controller/train_catalog.dart' show StationTrain, stationTrainsProvider;
+import '../controller/train_catalog.dart' show ListedTrain, stationTrainsProvider;
 import 'browse_screens.dart' show categoryName;
 import 'emblem_art.dart';
 import 'station_actions.dart';
@@ -236,7 +236,7 @@ class StationSections extends ConsumerWidget {
     final t = context.t;
     final visits = ref.watch(stationVisitsProvider(detail.unit)).visits;
     // 정차역을 아는 열차만이다. 읽는 동안과 지금 서는 열차가 없는 역에는 절이 없다 (DESIGN §8.4)
-    final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <StationTrain>[];
+    final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <ListedTrain>[];
     final sections = [
       if (visits.isNotEmpty) _Section(title: t.station.visits, child: _VisitList(visits: visits)),
       if (trains.isNotEmpty)

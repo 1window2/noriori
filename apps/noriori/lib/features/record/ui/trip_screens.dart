@@ -171,7 +171,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       }
       if (!mounted) return;
       _ending = true;
-      ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()));
+      ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()), failed: context.t.confirmDelete.failed);
     } else {
       _ending = true;
       ok = await guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId));
