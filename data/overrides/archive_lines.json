@@ -49,7 +49,9 @@
   "a_ikasa_railway_yakage_line": "l_yakage_line",
   "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line": "l_aichi_expo_line",
   "a_yomiurirando_monorail": "l_yomiuriland_monorail",
-  "a_tokyutamagawa_line": "l_tamagawa_line_tokyu_railways"
+  "a_tokyutamagawa_line": "l_tamagawa_line_tokyu_railways",
+  "a_kitakyushu_railway": "l_chikuhi_line",
+  "a_kyushudento_railway": "l_kantsu_line"
  },
  "closed": {
   "a_oguchi_line": {
@@ -301,17 +303,9 @@
    "date": "1936-08-01",
    "why": "1950 전 여객 운행 끝 ja.wikipedia「宇島鉄道」 https://ja.wikipedia.org/w/index.php?oldid=97640849 「1934年12月1日 下唐原 - 耶馬渓間廃止（官報 1934-12-13） / 1936年（昭和11年）8月1日 全線」(중간) · 官報 1936-08-18 2959371 「宇島鐵道株式會社ニ對シ宇島、下唐原間運輸營業廢止ヲ許可シタルニ本月一日實施ノ旨屆出アリタリ」(높음) (열람 전용 2회차 조사 2026-11-13; r2out/archive)"
   },
-  "a_kitakyushu_railway": {
-   "date": "1937-10-01",
-   "why": "1950 전 여객 운행 끝 ja.wikipedia「北九州鉄道」 https://ja.wikipedia.org/w/index.php?oldid=108024558 「大正時代から昭和初期にかけて現在の…筑肥線の主要部を建設・運営した / 1935年3月1日 - 山本 - 伊万里間が開業」(중간) (열람 전용 2회차 조사 2026-11-13; r2out/archive)"
-  },
   "a_kyushuhichiku_railway": {
    "date": "1938-12-16",
    "why": "1950 전 여객 운행 끝 ja.wikipedia「九州肥筑鉄道」 https://ja.wikipedia.org/w/index.php?oldid=100803647 「12月16日 全線廃止（官報 1939年2月2日「鉄道営業廃止」）」(중간) (열람 전용 2회차 조사 2026-11-13; r2out/archive)"
-  },
-  "a_kyushudento_railway": {
-   "date": "1922-06-XX",
-   "why": "1950 전 여객 운행 끝 ja.wikipedia「九州電灯鉄道」 https://ja.wikipedia.org/w/index.php?oldid=99911639 「軌道事業者としては西日本鉄道（西鉄）の…（前身） / 福博電車・唐津軌道を経営 / Category:1922年廃止の企」(중간) (열람 전용 2회차 조사 2026-11-13; r2out/archive)"
   },
   "a_unzen_railway": {
    "date": "1938-08-15",
@@ -513,10 +507,6 @@
    "node": "n_narita",
    "why": "成田鉄道多古線 rev 110863186 「起点：成田駅」 — 国鉄 成田. 京成成田가 아님 (수집 identity c3:a_narita_railway_tako_line)"
   },
-  "a_hamamatsu_electric_railway_nakanomachi_line": {
-   "node": null,
-   "why": "浜松電気鉄道中ノ町線 rev 110528015 기점 「浜松駅（後の遠州浜松信号場）」. 福島 常磐線 木戸에 잘못 붙음. 기점 노드가 DB에 없어 비움 (수집 identity c3:a_hamamatsu_electric_railway_nakanomachi_line)"
-  },
   "a_ano_railway": {
    "node": null,
    "why": "安濃鉄道 rev 109465484 「他の鉄道路線とは接続していない孤立路線」. 広島 アストラムライン 安東에 잘못 붙음 (수집 identity c3:a_ano_railway, audit chugoku_shikoku_1-002)"
@@ -524,10 +514,6 @@
   "a_hankyukamitsutsui_line": {
    "node": "n_oji_koen",
    "why": "阪急上筒井線 rev 110418744: 阪急 神戸本線 西灘(현 王子公園)에서 갈라짐. 阪神 西灘에 잘못 붙음 (수집 identity c3:a_hankyukamitsutsui_line)"
-  },
-  "a_samban_railway": {
-   "node": null,
-   "why": "三蟠鉄道 rev 109450197 「三蟠駅から…国清寺駅および…桜橋駅を結んでいた」 岡山의 고립 노선. 大阪 湊에 잘못 붙음 (수집 identity c3:a_samban_railway)"
   },
   "a_hashikuratozan_railway": {
    "node": "n_hashikura",
@@ -552,7 +538,33 @@
   "a_mori_line": {
    "node": "n_aga",
    "why": "日ノ丸自動車法勝寺電鉄線 rev109457516 「阿賀 - 母里間の支線」(1944-02-11 休止, 1959-09-17 廃止), 노선도 阿賀 행 「←母里支線 -1959」: 母里線은 法勝寺電鉄 本線 阿賀에서 갈라짐 (11회차 S2 2026-11-16; audit4 chugoku_shikoku_1-014)"
-  }
+  },
+  "a_ajikawachikko_line": {"node": "n_tamafunebashi", "why": "정류장 표의 기점 玉船橋, 다른 끝 千舟橋. 위키백과 「大阪市電安治川築港線」 https://ja.wikipedia.org/w/index.php?oldid=90280373(중간) (2026-12-27)"},
+  "a_akamikeiben_railway": {"node": "n_tomita", "why": "富田은 괄호 없는 자기 회사 역(1915-04-28)이라 같은 역이 아니라 맞붙은 역. 接続路線은 両毛線. 鉄道省『鉄道停車場一覧 昭和2年版』 197쪽 https://dl.ndl.go.jp/pid/1025500/1/158(높음) · 위키백과 「赤見軽便鉄道」 接続路線 https://ja.wikipedia.org/w/index.php?oldid=109351169(중간) (2026-12-27)"},
+  "a_atagosan_railway": {"node": "n_arashiyama_keifuku", "why": "회사 표에서는 자기 역·非連帶. 위키는 京福 嵐山에 併設(지금의 1번선)이라 적음. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 384쪽 https://dl.ndl.go.jp/pid/1207554/1/217(높음) · 위키백과 「愛宕山鉄道」 嵐山駅·接続路線 https://ja.wikipedia.org/w/index.php?oldid=109282974(중간) (2026-12-27)"},
+  "a_chihaya_line": {"node": "n_yabacho_nagoya_tram", "why": "기점 矢場町. 도중 丸田町·老松町에서도 교차. 위키백과 「名古屋市電千早線」, 『市営五十年史』를 근거로 듦 https://ja.wikipedia.org/w/index.php?oldid=68959488(중간) (2026-12-27)"},
+  "a_chugokuinariyamakosaku_railway": {"node": "n_bitchu_takamatsu", "why": "직접 닿는 역은 열람 전용 역 a_inariyama(稲荷山). 그 노선의 뿌리 노드. 山下은 자기 역·非連帶. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 415쪽 https://dl.ndl.go.jp/pid/1207554/1/232(높음) · 위키백과 「中国稲荷山鋼索鉄道」 https://ja.wikipedia.org/w/index.php?oldid=110843407(중간) (2026-12-27)"},
+  "a_demachi_line": {"node": "n_kawaramachiimadegawa", "why": "1924-10-01 河原町線이 이어받은 자리. 공식 기점은 寺町丸太町으로 열람 전용 노선 위. 위키백과 「京都市電出町線」·「京都市電今出川線」 연표 https://ja.wikipedia.org/wiki/京都市電出町線(중간) (2026-12-27)"},
+  "a_dogo_railway": {"node": "n_komachi", "why": "古町에서 伊予鉄道와 접속. 다른 노드 접점은 道後温泉. 위키백과 「道後鉄道」, 『我社の三十年』·『伊予鉄道百年史』를 근거로 듦 https://ja.wikipedia.org/w/index.php?oldid=111366481(중간) (2026-12-27)"},
+  "a_hamamatsu_electric_railway_kasai_line": {"node": "n_enshu_nishigasaki", "why": "「(遠州西ヶ崎)」 0.0 km + 記事 「遠州電気」. 遠州笠井 2.3 km. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 452쪽 https://dl.ndl.go.jp/pid/1207554/1/252(높음) (2026-12-27)"},
+  "a_hamamatsu_electric_railway_nakanomachi_line": {"node": "n_enshu_hamamatsu", "why": "위키의 遠州浜松信号場 좌표 34°42′34.8″N 137°44′05.8″E가 DB 노드(34.709795, 137.735133)와 몇 m 안에서 같음. 전에 「기점 노드가 DB에 없음」으로 비운 사유가 풀림. 1937-02-18에 끝나 1937년판에 없음. 위키백과 「浜松電気鉄道中ノ町線」 https://ja.wikipedia.org/w/index.php?oldid=110528015(중간) (2026-12-27)"},
+  "a_hongo_tramway_line": {"node": "n_wakasa_hongo", "why": "国土数値情報 N05의 本郷駅前이 (35.48336, 135.61891), 다른 역은 本郷·岡田·父子(福井県 大飯郡). DB의 若狭本郷(35.482616, 135.618834)과 약 83 m. 본문의 「本郷駅前・父子」와 맞음. 広島県의 山陽本線 本郷(n_hongo)이 아니다. 国土数値情報 鉄道時系列(N05-24) 本郷軌道 EB03_19441001~004 (위치는 「駅位置推定」) https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-v2_0.html(높음) · 運輸省『私鉄統計年報』昭和32年度 6쪽 「本郷軌道株式会社 人力 0.609 本郷駅前・父子」 https://dl.ndl.go.jp/pid/2473340/1/16(높음) (2026-12-27)"},
+  "a_iwahanakeiben_railway": {"node": "n_kuragano", "why": "「(倉賀野)」. 鉄道省『鉄道停車場一覧 昭和2年版』 199쪽 https://dl.ndl.go.jp/pid/1025500/1/159(높음) (2026-12-27)"},
+  "a_jonan_line": {"node": "n_horikawaoike", "why": "기점 堀川押小路의 가장 가까운 역(약 110 m). 위키백과 「京都市電御池線」 城南線 절 https://ja.wikipedia.org/wiki/京都市電御池線(중간) (2026-12-27)"},
+  "a_kitaena_railway_oi_line": {"node": "n_ena", "why": "회사 역은 新大井(별도 역). 接続路線 「国鉄中央本線…大井駅、現・恵那駅」. 위키백과 「北恵那鉄道大井線」 https://ja.wikipedia.org/w/index.php?oldid=106421816(중간) (2026-12-27)"},
+  "a_kitami_railway": {"node": "n_yamubetsu", "why": "「(止別)」 + 「釧網本線」. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 261쪽 https://dl.ndl.go.jp/pid/1207554/1/155(높음) (2026-12-27)"},
+  "a_meitetsukachigawa_line": {"node": "n_ajima", "why": "起点 味鋺駅. 위키백과 「名鉄勝川線」 https://ja.wikipedia.org/w/index.php?oldid=104486423(중간) (2026-12-27)"},
+  "a_meitetsukiyosu_line": {"node": "n_marunouchi_meitetsu", "why": "「(丸ノ内) 至木曾川橋・至須ヶ口」. 1928-04-10 전에는 須ヶ口(n_sukaguchi) 분기. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 363쪽 https://dl.ndl.go.jp/pid/1207554/1/206(높음) · 위키백과 「名鉄清洲線」 분기역 변경 https://ja.wikipedia.org/w/index.php?oldid=94007551(중간) (2026-12-27)"},
+  "a_misono_line": {"node": "n_shin_yokaichi", "why": "近江八幡–飛行場 표에서 新八日市 8.7 km, 그 너머가 御園線. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 380쪽 https://dl.ndl.go.jp/pid/1207554/1/215(높음) · 위키백과 「八日市線 御園線」 https://ja.wikipedia.org/w/index.php?oldid=108616013(중간) (2026-12-27)"},
+  "a_oguchi_line": {"node": "n_hiraomachi", "why": "「(平生町) 至松阪・至大石」. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 376쪽 https://dl.ndl.go.jp/pid/1207554/1/213(높음) (2026-12-27)"},
+  "a_oya_tramway_line": {"node": "n_tsuruta", "why": "西原町–鶴田 1903-03-22~1932-02-01. 1934-03-15 여객이 끝날 때 남은 구간은 이미 鶴田과 떨어져 있었음. 위키백과 「東武大谷線」, 『東武鉄道六十五年史』 715·445쪽을 근거로 듦 https://ja.wikipedia.org/w/index.php?oldid=110766074(중간) (2026-12-27)"},
+  "a_sakagawa_railway": {"node": "n_sakashita", "why": "회사 역은 新坂下(별도 역, 非連帶). 国鉄 坂下과 맞붙음. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 345쪽 https://dl.ndl.go.jp/pid/1207554/1/197(높음) · 위키백과 「坂川鉄道」 接続路線 https://ja.wikipedia.org/w/index.php?oldid=108735411(중간) (2026-12-27)"},
+  "a_samban_railway": {"node": "n_kadotayashiki", "why": "国清寺은 괄호 없는 자기 역(岡山市門田屋敷, 1923-02-05). 岡山電気軌道와의 연락역. 노드는 옛 国清寺前. 鉄道省『鉄道停車場一覧 昭和2年版』 319쪽 https://dl.ndl.go.jp/pid/1025500/1/220(높음) · 위키백과 「三蟠鉄道」 https://ja.wikipedia.org/w/index.php?oldid=109450197(중간) (2026-12-27)"},
+  "a_shinai_line": {"node": "n_kawaramachi_takamatsu_kotohira", "why": "직접 닿는 역은 열람 전용 역 a_kouenmae(公園前, 志度線, 瓦町 다음). at_node는 노드만 가리킬 수 있어 志度線 위의 가장 가까운 노드. 위키백과 「高松琴平電気鉄道市内線」 https://ja.wikipedia.org/w/index.php?oldid=110914951(중간) (2026-12-27)"},
+  "a_tanimachi_line": {"node": "n_tanimachi_6_chome_osaka_city", "why": "정류장 표의 접속 정류장. 위키백과 「大阪市電谷町線」 https://ja.wikipedia.org/w/index.php?oldid=101410472(중간) (2026-12-27)"},
+  "a_toyako_electric_railway": {"node": "n_toya_muroran_main", "why": "괄호 표기 「(虻田)」 + 記事 「室蘭本線」. 虻田은 지금의 洞爺. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 260쪽 https://dl.ndl.go.jp/pid/1207554/1/155(높음) (2026-12-27)"},
+  "a_umedakarahoricho_line": {"node": "n_ogibashi", "why": "종점 扇橋(天神橋西筋線 접속)은 이름과 접속 노선이 DB와 같음. 기점 阪急阪神前은 DB의 阪急東口와 같은 정류장이라는 자료를 못 찾아 쓰지 않음. 위키백과 「大阪市電梅田空心町線」 https://ja.wikipedia.org/w/index.php?oldid=106341219(중간) (2026-12-27)"},
+  "a_yamato_railway_line": {"node": "n_nishi_tawaramoto", "why": "田原本 10.1 km(지금 西田原本)에서 이어지고 다른 끝은 「(桜井) 桜井線・大阪電気・参宮急行」. 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 401쪽 https://dl.ndl.go.jp/pid/1207554/1/225(높음) (2026-12-27)"}
  },
  "stop_opened": {
   "a_hakodate_main_ginzan_shikaribetsu": {"date": "1903-06-28", "why": "ja.wikipedia 「山道駅」 oldid=96129721 開業年月日(중간) (폐역 전수 대조 2026-11-20)"},
@@ -606,7 +618,9 @@
   "a_shagushi": {"date": "1913-07-15", "why": "ja.wikipedia 「社宮祠駅」 oldid=111029925 開業年月日(중간) (폐역 전수 대조 2026-11-20)"},
   "a_murozono": {"date": "1913-08-02", "why": "ja.wikipedia 「室園駅」 oldid=110496404 開業年月日(중간) (폐역 전수 대조 2026-11-20)"},
   "a_noda_funabashi_tobu": {"date": "1929-12-25", "why": "総武鉄道 海神線 船橋–海神 開業: 『官報』第908号 1930-01-11 「地方鉄道運輸開始」(NDL 2957375 コマ11 직접 판독, 높음) + 総武鉄道海神線 oldid=111030070 年表(중간) (12회차 M R6 2026-11-19)"},
-"a_shiokouji": {"date": "1910-04-15", "why": "railforum 明治時代 「塩小路 しおこうじ 1910.04.15」(중간) + 위키 京阪本線(개업 때 역, 중간) (8회차 2026-12-01)"}
+"a_shiokouji": {"date": "1910-04-15", "why": "railforum 明治時代 「塩小路 しおこうじ 1910.04.15」(중간) + 위키 京阪本線(개업 때 역, 중간) (8회차 2026-12-01)"},
+  "a_nagakisawa": {"date": "1909-05-07", "why": "鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 267쪽 https://dl.ndl.go.jp/pid/1207554/1/158 의 역 개업일(높음) (2026-12-27)"},
+  "a_tenjinmae_oguchi": {"date": "1913-08-07", "why": "鉄道省『鉄道停車場一覧 昭和12年10月1日現在』 376쪽 https://dl.ndl.go.jp/pid/1207554/1/213 의 天神前 개업일(높음) (2026-12-27)"}
  },
  "line_opened": {
   "a_keage_line": {
@@ -616,6 +630,8 @@
   "a_ohamashi_line": {
    "date": "1912-04-01",
    "why": "南海大浜支線 oldid=84977705 「1912年4月1日 阪堺電気軌道により宿院 - 水族館前…が開業」(중간) + 宿院停留場 oldid=110754479 「4月1日：大浜線（当駅 - 水族館前間）が開業」(중간) (12회차 M R6 2026-11-19)"
-  }
+  },
+  "a_keiseishirahige_line": {"date": "1928-04-07", "why": "鉄道省 자료(NDL 1190630 コマ113, 34쪽) https://dl.ndl.go.jp/pid/1190630/1/113 「向島、白鬚 1.4km … 開始 昭3.4.7」(높음) (2026-12-27)"},
+  "a_sapporonsen_electric_tramway": {"date": "1929-06-30", "why": "鉄道省 자료(NDL 1190630 コマ100, 8쪽) https://dl.ndl.go.jp/pid/1190630/1/100 「開業線 南一條、温泉下 1.8km 開始 昭4.6.30」(높음) (2026-12-27)"}
  }
 }

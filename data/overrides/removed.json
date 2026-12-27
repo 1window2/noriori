@@ -166,6 +166,8 @@
  "line_stop:l_otemachi_line|n_otemachi_iyotetsu": "노드 나눔(node_split.json): l_otemachi_line 정차는 새 노드 n_otemachi_ekimae_iyotetsu(大手町)로 옮김. 원 노드는 l_takahama_line 쪽",
  "line_stop:l_aki_line|n_gomenmachi_tosaden_kotsu": "노드 나눔(node_split.json): l_aki_line 정차는 새 노드 n_gomenmachi_aki_line(後免町)로 옮김. 원 노드는 l_gomen_line 쪽",
  "line_stop:l_shimizushinai_line|n_shin_shimizu": "노드 나눔(node_split.json): l_shimizushinai_line 정차는 새 노드 n_shin_shimizu_shinai(新清水)로 옮김. 원 노드는 l_shizuoka_shimizu_line 쪽",
+ "archive_line:a_kitakyushu_railway": "열람 전용 중복 회사 행: 北九州鉄道의 노선은 기록 노선 l_chikuhi_line로 들어감 (archive_lines.json drop, 2026-12-27)",
+ "archive_line:a_kyushudento_railway": "열람 전용 중복 회사 행: 九州電灯鉄道의 노선은 기록 노선 l_kantsu_line 등으로 들어감 (archive_lines.json drop, 2026-12-27)",
  "archive_line:a_ikasa_railway_kannabe_line": "열람 전용 중복: 기록 노선 l_kannabe_line로 들어감 (archive_lines.json drop)",
  "archive_line:a_tobunikkokosaku_railway_line": "열람 전용 중복: 기록 노선 l_nikko_cable_line로 들어감 (archive_lines.json drop)",
  "archive_line:a_akagitozan_railway": "열람 전용 중복: 기록 노선 l_akagi_tozan_railway로 들어감 (archive_lines.json drop)",

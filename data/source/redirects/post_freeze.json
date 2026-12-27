@@ -145,6 +145,18 @@
 "kind": "service",
 "mode": "tombstone",
 "why": "東急目蒲線: 이름의 기간(1923-11-01~2000-08-06)이 정식 노선 두 곳(目黒線, 東急多摩川線)에 적힌 옛 이름과 같아 정식 이름으로 이미 보임. 4단계라 운행 계통에서 뺌(docs/rules/service-name.md)"
+},
+{
+"old": "a_kitakyushu_railway",
+"kind": "archive",
+"mode": "tombstone",
+"why": "회사 이름이고 노선이 아님: 1925년부터의 같은 선로가 기록 노선 l_chikuhi_line(筑肥線)에 이미 있음. 열람 전용 노선에서 뺌(2026-12-27)"
+},
+{
+"old": "a_kyushudento_railway",
+"kind": "archive",
+"mode": "tombstone",
+"why": "회사 이름이고 노선이 아님: 福博 시내선은 1910-03-09부터 기록 노선 l_kantsu_line(貫線)에 이미 있음. 열람 전용 노선에서 뺌(2026-12-27)"
 }
 ]
 }

@@ -210,9 +210,9 @@ for _k,_v in _af['closed'].items():
     else:_arch_set(_al[_k],_v)
 for _k in _af.get('exclude',{}):
     if _k not in _al:err('archive_lines_unused',_k)
-# 열람 전용 노선이 붙는 노드. null은 접속 역 없음 (line_at)
+# 열람 전용 노선이 붙는 노드. null은 접속 역 없음 (line_at). 노드를 나누며 뒤에 생기는 ID(node_split)도 적을 수 있다
 for _k,_v in _af.get('line_at',{}).items():
-    if _v['node'] is not None and _v['node'] not in nodes:
+    if _v['node'] is not None and _v['node'] not in nodes and _v['node'] not in _SPLITNEW:
         if not _nopatch:err('archive_lines_unknown',_k)
         continue
     if _k not in _al or _al[_k].get('at')==_v['node']:err('archive_lines_unused',_k)
