@@ -89,7 +89,7 @@ def _kana(d):
     ke=ov('kana_evidence.json')
     return _r_dict(d,sib={k:v for k,v in ke.items() if v.get('kana')==d.get(k)})
 def _src(s):
-    return ' '.join(str(s[k]) for k in ('url','quote','finding') if s.get(k)) or None if s else None
+    return ' '.join(str(s[k]) for k in ('url','doc','quote','finding') if s.get(k)) or None if s else None
 ROWS={
  'stop_dates.json':_r_stop_dates,'renames_hand.json':_r_renames_hand,'old_names_fix.json':_r_stop_dates,
  'edge_dates.json':_r_dict,'lines_kana.json':_r_dict,'old_names.json':_r_dict,'node_fix.json':_r_dict,

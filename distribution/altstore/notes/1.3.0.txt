@@ -4,19 +4,19 @@ NEW
 
 Line Symbols
 • Each JR company's Shinkansen symbol now appears next to its lines
-• 19 more symbols for local railways, trams and subways
+• 35 more symbols for local railways, trams and subways, including the Tsukuba Express, the Chichibu Railway and the Kagoshima and Sapporo trams
 
 IMPROVED
 
 Map
-• Track added for 9 closed sections, 26 km in all, including two sections of the Oji Light Railway
+• Track added for 17 closed sections, 50 km in all, including the rest of the Oji Light Railway
 
 Services and Lines
 • Logging a service from a station now opens the stop list at that station
 • Transfer names and station labels on the line screen wrap without a stray dot
 • Rides in Activity now show the same service names as in the ride list
 
-Data Edition 2026-12-27.2
-• 30 open questions about services, station numbers, symbols and former names resolved
+Data Edition 2026-12-27.3
+• 32 open questions about services, station numbers, symbols and former names resolved
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
-• Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram and Iyotetsu
+• Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin and Keihan Otsu lines, the Osaka Monorail and others

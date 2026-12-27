@@ -64,7 +64,7 @@
 - {"node": "n_maruyama_oji", "lat": 42.7567917, "lon": 141.4400417, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_bunkiten_oji", "lat": 42.7644722, "lon": 141.4353694, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_mizutamari_oji", "lat": 42.7857833, "lon": 141.4408611, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
-- {"node": "n_dainihatsudensho_oji", "lat": 42.78725, "lon": 141.462833, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
+- {"node": "n_dainihatsudensho_oji", "lat": 42.790803, "lon": 141.463777, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
 - {"node": "n_daisanhatsudensho_oji", "lat": 42.7942139, "lon": 141.5051167, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_daiyonhatsudensho_oji", "lat": 42.8008889, "lon": 141.5521639, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_takinoue_oji", "lat": 42.7675472, "lon": 141.4147472, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}

@@ -10772,11 +10772,12 @@
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2012年4月1日の和歌山大学前駅開業、ダイヤ改正と同時」 ; 泉北 공식 http://www.semboku.jp/news/dt_257.html (보관본) (medium; 기호 시작 2012-04-01) ; 역 번호 NK06-1~NK06-5: https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-04-01 현재, 2026-12-23 열람)",
     "shape": {
      "frame": "circle",
-     "style": "fill",
-     "ink": "FFFFFF",
+     "style": "ring",
+     "ring": 0.053,
+     "ink": "687072",
      "fill": "687072"
     },
-    "shape_src": "高野線 노선도 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-04-01 현재, 2026-12-23 열람): 汐見橋–西天下茶屋의 번호판은 회색(벡터의 색 687072)이고 高野線의 초록이 아님. 高師浜線·多奈川線·加太線·和歌山港線과 같은 꼴 (high)",
+    "shape_src": "高野線 노선도 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-04-01 현재, 2026-12-23 열람): 汐見橋–西天下茶屋의 번호 표지는 흰 원에 회색 고리와 회색 글자(벡터의 색 687072)이고 高野線의 초록이 아님. 고리 굵기는 기호 그림 nankai_NK_gray에서 잰 값 (high)",
     "why": "汐見橋 쪽은 高野線 이름을 쓰지만 번호판이 따로임"
    }
   ],
@@ -13106,6 +13107,14 @@
   ],
   "code": "S",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道東山本線&oldid=111632129 「岡山駅前 - 柳川間は東山本線と清輝橋線の番号が付与」(H02/S02 꼴) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 [2017-05-01..2017-05-31] 가운데 하루)",
+  "shape": {
+   "frame": "circle",
+   "style": "ring",
+   "ring": 0.055,
+   "ink": "3E3A39",
+   "fill": "3F7F43"
+  },
+  "shape_src": "기호 그림 okayama_tram_S(emblems.json)와 같은 자료: 공식 그림(래스터) https://okayama-kido.co.jp/tram/wp-content/uploads/m31.jpg 의 정류장 원: 흰 원, 초록 테(지름의 5.5%), 안에 S04처럼 적은 정류장 번호. 테 #3F7F43과 글자 #3E3A39는 그림의 화소. 글자는 그림의 글자에 공개 글꼴의 윤곽을 맞춰 옮김(M PLUS 1p). 독립한 노선 기호가 아니라 정류장 원에서 번호와 역명을 빼고 글자만 가운데로 키운 꼴(2026-12-27 열람)",
   "operator": "岡山電気軌道",
   "_level": "medium",
   "_unverified": [
@@ -13205,6 +13214,13 @@
   ],
   "code": "SC",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=札幌市電&oldid=111804737 「SCは路面電車の「Street Car」に由来」(2015-04-01부터 정류장 번호) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2015-04-01)",
+  "shape": {
+   "frame": "circle",
+   "style": "ring",
+   "ring": 0.107,
+   "ink": "595656"
+  },
+  "shape_src": "기호 그림 sapporo_tram_SC(emblems.json)와 같은 자료: 공식 그림(래스터) https://www.city.sapporo.jp/images/113184/romendensha_rosenzu.png 의 정류장 표지: 흰 원, 보라 고리(지름의 10.7%), 고리 #B588BB와 글자 #595656은 그 PNG의 화소. 글자의 모양은 운영사 노선도 https://www.stsp.or.jp/business/streetcar/map/ (2024-11) 의 24곳을 겹쳐 잼. 글자는 그림의 글자에 공개 글꼴의 윤곽을 맞춰 옮김(Archivo). 번호를 빼고 가운데로(2026-12-27 열람)",
   "operator": "札幌市交通事業振興公社",
   "_level": "medium",
   "_unverified": [

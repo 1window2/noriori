@@ -166,9 +166,9 @@ T('named_train_edition','master','train_id:T!>named_train edition:I! valid_from:
 T('named_train_path','master','train_id:T!>named_train edition:I! path:I! label_ja:T label_ko:T label_en:T direction:T! condition:T is_default:I! src:T!-',pack=True,pk=('train_id','edition','path'))
 T('named_train_part','master','train_id:T!>named_train edition:I! path:I! seq:I! route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('train_id','edition','path','seq'))
 T('named_train_stop','master','train_id:T!>named_train edition:I! path:I! pos:I! part_seq:I! node_id:T!>node use:T!',pack=True,pk=('train_id','edition','path','pos'))
-# 직통 띠 (스키마 11, DESIGN §2.13): 노선 여러 개를 한 번에 타는 구간을 종일 다니는 직통 열차로 확인한 것. 운행 계통이 아니라서 service 표들과 섞지 않는다. 원본은 data/overrides/through_corridors.json, 감사 K301.
-# valid_from NULL은 띠 전체의 직통이 시작된 날을 모른다는 뜻이다. stops_restricted 1인 띠는 타고 내리는 역이 모두 through_corridor_stop에 있어야 한다
-T('through_corridor','master','id:T* tier:T! valid_from:T valid_to:T! stops_restricted:I! src:T!-',pack=True,period=True)
+# 직통 띠 (스키마 11, DESIGN §2.13): 노선 여러 개를 한 번에 타는 구간을 종일 다니는 직통 열차로 확인한 것. 운행 계통이 아니라서 service 표들과 섞지 않는다. 원본은 data/overrides/through_corridors.json, 감사 K301·K302.
+# valid_from NULL은 띠 전체의 직통이 시작된 날을 모른다는 뜻이고, 그때만 confirmed_from(직통이 확인된 첫날)이 있다. 그 앞의 날은 다녔는지 모른다. direction은 both·forward(적은 차례로만). stops_restricted 1인 띠는 타고 내리는 역이 모두 through_corridor_stop에 있어야 한다
+T('through_corridor','master','id:T* tier:T! direction:T! valid_from:T valid_to:T! confirmed_from:T stops_restricted:I! src:T!-',pack=True,period=True)
 T('through_corridor_part','master','corridor_id:T!>through_corridor seq:I! route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('corridor_id','seq'))
 T('through_corridor_stop','master','corridor_id:T!>through_corridor pos:I! part_seq:I! node_id:T!>node',pack=True,pk=('corridor_id','pos'))
 # -- names.sqlite (앱 팩에 통째로 들어간다)

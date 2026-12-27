@@ -10928,10 +10928,10 @@
 - {"node": "n_yokohama_minato", "lat": 35.45352778, "lon": 139.6393889, "quality": "approx", "source": "wikidata", "checked": "2026-11-10", "why": "横浜港駅 Wikidata Q11543223 좌표(駅本屋 쪽). 旅客 승강장 보존 자리는 동쪽 약 400m"}
 - {"node": "n_nippon_maru", "lat": 35.4525, "lon": 139.6327, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_yamashita_koen", "lat": 35.44473, "lon": 139.65103, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_bijutsukan_yokohama_expo", "lat": 35.45786, "lon": 139.63138, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_seaside_park_yokohama_expo", "lat": 35.46031, "lon": 139.63619, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_sakuragicho_gate", "lat": 35.45421, "lon": 139.6327, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_festival_hiroba", "lat": 35.45813, "lon": 139.63629, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_bijutsukan_yokohama_expo", "lat": 35.457741, "lon": 139.631396, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
+- {"node": "n_seaside_park_yokohama_expo", "lat": 35.460298, "lon": 139.636235, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
+- {"node": "n_sakuragicho_gate", "lat": 35.454885, "lon": 139.631532, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
+- {"node": "n_festival_hiroba", "lat": 35.458397, "lon": 139.63438, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
 - {"node": "n_chuoguchi_osaka_expo", "lat": 34.80805, "lon": 135.53157, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_expoland_osaka_expo", "lat": 34.80845, "lon": 135.53682, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_higashiguchi_osaka_expo", "lat": 34.81215, "lon": 135.53784, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
@@ -10942,9 +10942,9 @@
 - {"node": "n_kita_gate_ocean_expo", "lat": 26.6935, "lon": 127.8801, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_kokusai_hiroba_ocean_expo", "lat": 26.68924, "lon": 127.87908, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_minami_gate_ocean_expo", "lat": 26.68296, "lon": 127.88053, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_kita_gate_aichi_expo", "lat": 35.17667, "lon": 137.08667, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_kita_gate_aichi_expo", "lat": 35.176797, "lon": 137.086472, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
 - {"node": "n_nishi_gate_aichi_expo", "lat": 35.17222, "lon": 137.08444, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_expo_dome", "lat": 35.1675, "lon": 137.08778, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_expo_dome", "lat": 35.167591, "lon": 137.087803, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
 - {"node": "n_shirokaizu", "lat": 34.766038, "lon": 137.382808, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_shiminbyoinmae_toyohashi", "lat": 34.767754, "lon": 137.382865, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_yuenchi_yomiuriland", "lat": 35.623175, "lon": 139.523507, "quality": "approx", "checked": "2026-11-20", "source": "hand"}

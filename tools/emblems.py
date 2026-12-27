@@ -31,6 +31,9 @@ VARIANT_KEYS={'name','vector','aspect','layout','src','min_dp','credit','rim'}
 DEFAULT={'clear':0.0,'min_dp':16}
 def load():return json.load(open(ROWS,encoding='utf-8'))['rows']
 def policy():return {r['operator']:r for r in json.load(open(POLICY,encoding='utf-8'))['rows']}
+def section(s):
+    """except·only의 구간 → line_mark.json 구간 행의 열쇠"""
+    return s.get('route'),s.get('from'),s.get('to')
 def rank(show):return SHOW.index(show)
 def art_path(kind,name):return os.path.join(ART,kind,*name.split('/'))
 
@@ -427,9 +430,14 @@ def problems(rows,pol,svgs=None):
             if any(x>as_of for k in ('from','to') for x in re.findall(r'\d{4}-\d\d-\d\d',str(u.get(k) or ''))):bad.append((i,f'uses에 기준일({as_of}) 뒤의 날: 그 뒤에 본 것은 기준일로 적고 본 날은 src에'))
             for s in u.get('except') or []:
                 if not all(str(s.get(k) or '').strip() for k in ('route','from','to','why')):bad.append((i,'except(그림이 붙지 않는 구간)에는 route·from·to·why'))
+            for s in u.get('only') or []:
+                if not all(str(s.get(k) or '').strip() for k in ('route','from','to','why')):bad.append((i,'only(그림이 붙는 한 구간)에는 route·from·to·why'))
+            if 'only' in u and (not u['only'] or u.get('except')):bad.append((i,'only는 비울 수 없고 except와 함께 쓰지 않음'))
+            # 한 대상의 같은 기호 글자에는 그림 하나. 한 구간에만 붙는 그림(only)은 그 구간끼리만 겹침을 본다
             for o in u['of']:
-                if (o,key(r)) in used:bad.append((i,f'{o} {key(r)}를 {used[(o,key(r))]}도 씀'))
-                used[(o,key(r))]=i
+                for at in [section(s) for s in u['only']] if u.get('only') else [None]:
+                    if (o,key(r),at) in used:bad.append((i,f'{o} {key(r)}를 {used[(o,key(r),at)]}도 씀'))
+                    used[(o,key(r),at)]=i
     for d,_,fs in os.walk(os.path.join(ART,'official')):
         for f in fs:
             n=os.path.relpath(os.path.join(d,f),os.path.join(ART,'official')).replace(os.sep,'/')

@@ -100,6 +100,12 @@ class Damage(unittest.TestCase):
             self.assertIn(r['id'],[i for i,_ in self.bad(rows=[r])],k)
         for k in ('from','to'):
             r=copy.deepcopy(next(r for r in self.rows if r.get('uses')));r['uses'][0][k]='언젠가';self.assertTrue([w for i,w in self.bad(rows=[r]) if i==r['id']],k)
+    def test_only(self):
+        """한 구간에만 붙는 그림(only)은 같은 글자의 전체 그림과 함께 있을 수 있고, 같은 구간을 둘이 쓰거나 전체를 둘이 쓰면 안 된다"""
+        two=[copy.deepcopy(next(r for r in self.rows if r['id']==i)) for i in ('nankai_NK_koya','nankai_NK_gray')];both=lambda rows:[w for i,w in self.bad(rows=rows) if '도 씀' in w]
+        self.assertEqual(both(two),[]);u=next(u for u in two[1]['uses'] if u.get('only'))
+        third=copy.deepcopy(two[1]);third['id']='x';third['uses']=[copy.deepcopy(u)];self.assertTrue(both(two+[third]))
+        u.pop('only');self.assertTrue(both(two))
 class Textless(unittest.TestCase):
     """글자 없는 기호(textless): code와 함께 쓸 수 없고, 그림 묶음이 있어야 하고, 글자 묶음은 없어야 한다"""
     @classmethod

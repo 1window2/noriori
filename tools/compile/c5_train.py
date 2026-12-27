@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # compile 구획 5-4: 이름 있는 열차(팩 named_train*)와 직통 띠(through_corridor*) (DESIGN §2.13). 원본은 data/overrides/named_trains.json·through_corridors.json.
 # 두 표 묶음은 노선·계통·분모·색과 이어지지 않는다. 여기서 만든 행을 다른 구획이 읽지 않고, 이름만 이름 DB로 간다.
-# 행 하나하나의 꼴(아는 값인지, 계통과 역이 있는지)은 여기서 멈춘다. 그날 달릴 수 있는 선로인지, 정차역 차례가 맞는지는 감사 K289~K301(tools/audit_named_trains.py)이 본다
+# 행 하나하나의 꼴(아는 값인지, 계통과 역이 있는지)은 여기서 멈춘다. 그날 달릴 수 있는 선로인지, 정차역 차례가 맞는지는 감사 K289~K302(tools/audit_named_trains.py)이 본다
 import re
 from lib import per4
 from rules import ovr
@@ -68,15 +68,17 @@ t('named_train_stop',['train_id','edition','path','pos','part_seq','node_id','us
 _co=[];_cp=[];_cs=[];_cseen=set()
 for x_ in ovr('through_corridors.json')['rows']:
     i_=x_.get('id')
-    if not _keys(i_,x_,('id','ja','tier','from','from_basis','to','trains','direct','skips_stations','parts','stops','src')) or not _nt_term(i_,x_) or not _parts(i_,x_['parts']):continue
-    if i_ in _cseen or not re.fullmatch('tc_[a-z0-9_]+',i_) or x_['tier'] not in('A','B') or not x_['src'] or not all(s_.get('url') and (s_.get('finding') or s_.get('quote')) for s_ in x_['src']):err('corridor',i_);continue
+    if not _keys(i_,x_,('id','ja','tier','from','from_basis','to','trains','direct','skips_stations','parts','stops','src'),('confirmed_from','direction')) or not _nt_term(i_,x_) or not _parts(i_,x_['parts']):continue
+    if i_ in _cseen or not re.fullmatch('tc_[a-z0-9_]+',i_) or x_['tier'] not in('A','B') or not x_['src'] or not any(s_.get('url') for s_ in x_['src']) or not all((s_.get('url') or s_.get('doc')) and (s_.get('finding') or s_.get('quote')) for s_ in x_['src']):err('corridor',i_);continue
+    # 시작을 모르는 띠는 직통이 확인된 첫날을 적는다. 그 앞의 날에 「갈아타지 않았다」고 단정하지 않으려는 칸이다
+    if bool(x_['from'])==bool(x_.get('confirmed_from')) or x_.get('direction','both') not in('both','forward'):err('corridor_start',i_);continue
     _cseen.add(i_)
-    _co.append((i_,x_['tier'],x_['from'],x_['to'],int(bool(x_['stops'])),' | '.join(s_['url']+' ('+str(s_.get('as_of') or '')+')'+(' '+s_['finding'] if s_.get('finding') else '')+(' 「'+s_['quote']+'」' if s_.get('quote') else '') for s_ in x_['src'])))
+    _co.append((i_,x_['tier'],x_.get('direction','both'),x_['from'],x_['to'],x_.get('confirmed_from'),int(bool(x_['stops'])),' | '.join((s_.get('url') or s_['doc'])+' ('+str(s_.get('as_of') or '')+')'+(' '+s_['finding'] if s_.get('finding') else '')+(' 「'+s_['quote']+'」' if s_.get('quote') else '') for s_ in x_['src'])))
     _cp+=[(i_,s_,*q_) for s_,q_ in enumerate(x_['parts'])]
     for s_,q_ in enumerate(x_['stops'] or ()):
         if len(q_)!=2 or not 0<=q_[0]<len(x_['parts']) or q_[1] not in _nodes:err('corridor_stop',(i_,q_));continue
         _cs.append((i_,s_,*q_))
-t('through_corridor',['id','tier','valid_from','valid_to','stops_restricted','src'],_co)
+t('through_corridor',['id','tier','direction','valid_from','valid_to','confirmed_from','stops_restricted','src'],_co)
 t('through_corridor_part',['corridor_id','seq','route_id','from_node','to_node'],_cp)
 t('through_corridor_stop',['corridor_id','pos','part_seq','node_id'],_cs)
 print('이름 있는 열차',len(_tr),'판',len(_ed),'경로',len(_pa),'부분',len(_pt),'정차역',len(_st),'| 직통 띠',len(_co),'부분',len(_cp),'정차역',len(_cs))

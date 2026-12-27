@@ -1,13 +1,11 @@
 Line symbols, their shapes and line codes belong to their respective railway operators. They are used only to identify the lines.
 This app is not affiliated with, sponsored by, or endorsed by any operator.
 
-The vector drawings of the 335 symbols are not original designs. Their outlines come from: vector files published by railway operators, 244 symbols (the outline coordinates were measured in the file and written into SVG files of this project); raster pictures published by the operators, 17 symbols (redrawn); photographs of station signs, 50 symbols (redrawn, credited below); pictures on Wikimedia Commons, 24 symbols (redrawn, credited below). Versions without a station number, or with the number 01, were laid out by this project from those outlines. No file supplied by an operator is included as it is.
+The vector drawings of the 341 symbols are not original designs. Their outlines come from: vector files published by railway operators, 247 symbols (the outline coordinates were measured in the file and written into SVG files of this project); raster pictures published by the operators, 26 symbols (redrawn); photographs of station signs, 51 symbols (redrawn, credited below); pictures on Wikimedia Commons, 17 symbols (redrawn, credited below). Versions without a station number, or with the number 01, were laid out by this project from those outlines. No file supplied by an operator is included as it is.
 
 No licence for the symbols or their shapes is given here. The Apache License 2.0 covers only what this project added: the file structure, the layout and the code. Drawings based on CC BY or CC BY-SA pictures stay under the licence listed for each of them.
 
 File names are those in apps/noriori/assets/emblems/vector/ of the source repository.
-
-o_chichibu/CR.svg: based on "秩父鉄道線(ナンバリング)" by 横浜国民, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:%E7%A7%A9%E7%88%B6%E9%89%84%E9%81%93%E7%B7%9A(%E3%83%8A%E3%83%B3%E3%83%90%E3%83%AA%E3%83%B3%E3%82%B0).png. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
 
 a/o_chikuho/CK.svg, b_01/o_chikuho/CK.svg, o_chikuho/CK.svg, o_chikuho/CK_plate.svg: based on "Chikuho-Nogata Station Sign.jpg" by そらみみ (Soramimi), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Chikuho-Nogata_Station_Sign.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
 
@@ -26,8 +24,6 @@ a/o_hiroden/U.svg, o_hiroden/U.svg, o_hiroden/U_plate.svg: based on "Running in 
 a/o_hokuriku_railroad/A.svg, b_01/o_hokuriku_railroad/A.svg, o_hokuriku_railroad/A.svg, o_hokuriku_railroad/A_plate.svg: based on "Waridashi Station Sign.jpg" by SONIC BLOOMING, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Waridashi_Station_Sign.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
 
 a/o_hokuriku_railroad/I.svg, b_01/o_hokuriku_railroad/I.svg, o_hokuriku_railroad/I.svg, o_hokuriku_railroad/I_plate.svg: based on "Dohoji Station Sign.jpg" by SONIC BLOOMING, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Dohoji_Station_Sign.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
-
-o_izuhakone_daiyuzan/ID.svg: based on "Number prefix Daiyuzan.svg" by User:CrossHatch, Public domain, https://commons.wikimedia.org/wiki/File:Number_prefix_Daiyuzan.svg. Changes: redrawn as vector outlines in flat colours.
 
 a/o_izuhakone_sunzu/IS.svg, b_01/o_izuhakone_sunzu/IS.svg, o_izuhakone_sunzu/IS.svg, o_izuhakone_sunzu/IS_plate.svg: based on "大場駅 駅名標（2024年5月）.jpg" by YUU2100, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E5%A0%B4%E9%A7%85_%E9%A7%85%E5%90%8D%E6%A8%99%EF%BC%882024%E5%B9%B45%E6%9C%88%EF%BC%89.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
 
@@ -48,10 +44,6 @@ o_jr_kyushu/shinkansen_nishi_kyushu.svg: based on "JRK Nagasaki-STA Shinkansen-G
 o_jr_kyushu/shinkansen.svg: based on "JR-Kumamoto-STA Shinkansen-Gate.jpg" by MaedaAkihiko, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:JR-Kumamoto-STA_Shinkansen-Gate.jpg. Changes: the pictogram alone was taken from the photograph, straightened, and redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
 
 o_jr_west/sanin_F.svg: based on "JRW san-F.svg" by SEASONposter, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:JRW_san-F.svg. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
-
-o_kagoshima_tram/I.svg: based on "１号系統" by 横浜国民, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:%EF%BC%91%E5%8F%B7%E7%B3%BB%E7%B5%B1.png. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
-
-o_kagoshima_tram/N.svg: based on "２号系統" by 横浜国民, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:%EF%BC%92%E5%8F%B7%E7%B3%BB%E7%B5%B1.png. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
 
 o_keihan/symbol_ishiyama.svg: based on "Keihan Ishiyama-Sakamoto line symbol.svg" by 京阪電気鉄道, Public domain, https://commons.wikimedia.org/wiki/File:Keihan_Ishiyama-Sakamoto_line_symbol.svg. Changes: redrawn as vector outlines in flat colours.
 
@@ -76,6 +68,8 @@ o_konan/KW.svg: based on "Konan Owani Line symbol.svg" by 石川祐基, Public d
 o_kotoden/K.svg: based on "Sign, Busshōzan Station, Kotoden Kotohira Line - Apr 4, 2017.jpg" by Wei-Te Wong, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Sign,_Bussh%C5%8Dzan_Station,_Kotoden_Kotohira_Line_-_Apr_4,_2017.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours. This drawing: CC BY-SA 2.0.
 
 o_kotoden/N.svg: based on "Kotoden Kawaramachi-STA Nagao-Line Name-sign.jpg" by MaedaAkihiko, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), https://commons.wikimedia.org/wiki/File:Kotoden_Kawaramachi-STA_Nagao-Line_Name-sign.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours.
+
+o_kotoden/S.svg: based on "Kotoden-Shido Station Station Name Plate 2015-05-21.jpg" by 御門桜, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Kotoden-Shido_Station_Station_Name_Plate_2015-05-21.jpg. Changes: the symbol alone was taken from the photograph, straightened, and redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
 
 a/o_kumamoto_dentetsu/KD.svg, b_01/o_kumamoto_dentetsu/KD.svg, o_kumamoto_dentetsu/KD.svg, o_kumamoto_dentetsu/KD_plate.svg: based on "Fujisakigu-mae Station name.jpg" by くまもと急行鉄道, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Fujisakigu-mae_Station_name.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
 
@@ -109,8 +103,6 @@ a/o_sapporo_subway/N.svg, b_01/o_sapporo_subway/N.svg, o_sapporo_subway/N.svg, o
 
 a/o_sapporo_subway/T.svg, b_01/o_sapporo_subway/T.svg, o_sapporo_subway/T.svg, o_sapporo_subway/T_plate.svg: based on "Miyanosawa station name-signboard 20160207 181847.jpg" by Chuoterminal 02 from jawp, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), https://commons.wikimedia.org/wiki/File:Miyanosawa_station_name-signboard_20160207_181847.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY 3.0.
 
-o_sapporo_tram/SC.svg: based on "札幌市電" by 横浜国民, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:%E6%9C%AD%E5%B9%8C%E5%B8%82%E9%9B%BB.png. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
-
 o_semboku/SB.svg: based on "Number prefix Semboku Rapid Railway line.svg" by original by Nkdt77-7, vectorized by ReneeWrites, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://commons.wikimedia.org/wiki/File:Number_prefix_Semboku_Rapid_Railway_line.svg. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY 4.0.
 
 o_sendai_subway/N.svg: based on "仙台市営地下鉄南北線" by 横浜国民, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), https://commons.wikimedia.org/wiki/File:%E4%BB%99%E5%8F%B0%E5%B8%82%E5%96%B6%E5%9C%B0%E4%B8%8B%E9%89%84%E5%8D%97%E5%8C%97%E7%B7%9A.png. Changes: redrawn as vector outlines in flat colours.
@@ -135,10 +127,6 @@ a/o_toyama_chiho/T.svg, a/o_toyama_chiho/T_tateyama.svg, o_toyama_chiho/T.svg, o
 
 a/o_toyama_chiho/T_fujikoshi.svg, o_toyama_chiho/T_fujikoshi.svg, o_toyama_chiho/T_fujikoshi_plate.svg: based on "CT-Fujikoshi Station-Running in board.jpg" by ButuCC, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:CT-Fujikoshi_Station-Running_in_board.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
 
-o_tsukuba_express/TX.svg: based on "Tsukuba Express symbol.svg" by User:CrossHatch, Public domain, https://commons.wikimedia.org/wiki/File:Tsukuba_Express_symbol.svg. Changes: redrawn as vector outlines in flat colours.
-
 o_ueda/BE.svg: based on "上田電鉄線" by 横浜国民, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), https://commons.wikimedia.org/wiki/File:%E4%B8%8A%E7%94%B0%E9%9B%BB%E9%89%84%E7%B7%9A.png. Changes: redrawn as vector outlines in flat colours.
-
-o_yokohama/G.svg: based on "Yokohama Municipal Subway Green Line symbol.svg" by Kaze315, Public domain, https://commons.wikimedia.org/wiki/File:Yokohama_Municipal_Subway_Green_Line_symbol.svg. Changes: redrawn as vector outlines in flat colours.
 
 a/o_yurikamome/U.svg, o_yurikamome/U.svg, o_yurikamome/U_plate.svg, real/o_yurikamome/U.svg: based on "Tokyo Hinode station 2019-04.jpg" by Svetlov Artem, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), https://commons.wikimedia.org/wiki/File:Tokyo_Hinode_station_2019-04.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit.

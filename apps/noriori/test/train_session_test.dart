@@ -204,9 +204,17 @@ void main() {
 
   testWidgets('정차역을 모르는 열차는 지나는 역을 모두 적고 알린다. 끝난 열차는 날짜 모름으로 연다', (tester) async {
     await open(tester, '/train/nt_super_view_odoriko', (app) async {
-      expect(find.byKey(const ValueKey('train-stops-unknown')), findsOneWidget);
-      expect(row('유라쿠초'), findsOneWidget);
+      expect(find.byKey(const ValueKey('train-stops-unknown')), findsNothing);
+      expect(row('유라쿠초'), findsNothing);
       expect(stateOf(app).dateInput, isNull);
+    });
+    // 옛 판(1961~1970년)은 정차역을 모른다
+    await open(tester, '/train/nt_meihan', (app) async {
+      expect(find.byKey(const ValueKey('train-stops-unknown')), findsNothing);
+      expect(app.container.read(trainSessionProvider.notifier).setDate('1965-05-01'), isFalse);
+      await app.settle(4);
+      expect(find.byKey(const ValueKey('train-stops-unknown')), findsOneWidget);
+      expect([for (final stop in stateOf(app).rows) stop.node], contains('n_imazato_kintetsu'));
     });
     await open(tester, '/train/nt_haruka', (app) async {
       expect(find.byKey(const ValueKey('train-stops-unknown')), findsNothing);

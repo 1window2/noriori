@@ -76,9 +76,9 @@ void main() {
       planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: today);
 
   group('직통 띠와 「내려서 환승함」의 처음 값', () {
-    test('띠 81개를 읽는다. 정차역을 가리는 띠는 6개다', () {
+    test('띠 81개를 읽는다. 정차역을 가리는 띠는 20개다', () {
       expect(network.data.corridors, hasLength(81));
-      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(6));
+      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(20));
     }, skip: skip);
 
     test('띠 하나를 끝까지 타면 어느 경계에서도 갈아타지 않는다', () async {
@@ -142,11 +142,11 @@ void main() {
           ['n_osaki_tokyo_waterfront_area_rapid_transit']);
       // 総武線快速은 有楽町에 서지 않는다
       expect(await along('n_yurakucho', 'n_chiba', ['r_tokaido_main_line', 'r_sobu_main_line']), ['n_tokyo']);
-      // 近鉄 직통과 山陽 직통은 서로 다른 열차다
+      // 近鉄 직통과 山陽 직통은 서로 다른 열차다. 山陽 직통은 大物에 서지 않아 거기서 탈 수도 없다
       expect(
           await along('n_osaka_namba_kintetsu', 'n_sanyo_himeji',
               ['r_hanshin_namba_line', 'r_hanshin_main_line', 'r_kobe_kosoku_line_hanshin', 'r_sanyo_main_line_sanyo']),
-          ['n_daimotsu']);
+          ['n_daimotsu', 'n_motomachi_hanshin']);
     }, skip: skip);
 
     test('후보·차례·순위의 환승 수는 띠를 보지 않는다', () {

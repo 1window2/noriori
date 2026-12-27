@@ -853,7 +853,9 @@ OSM 선형과 그 선에 맞춘 점은 `master.sqlite`, `rail.pmtiles`와 섞지
 **직통 띠** (`through_corridor*`, 원본 `data/overrides/through_corridors.json`)
 - 노선이 갈려도 갈아타지 않고 가는 구간을, 종일 다니는 직통 열차로 확인한 것입니다. A는 이음에 닿는 직통 쪽 정기 열차의 80% 이상이 넘어가고 종일 다니는 것, B는 그에 못 미치지만 끝에서 끝까지 한 열차가 하루 양방향 대략 10편 이상이고 아침·낮·저녁·밤에 모두 있는 것입니다. 유료 특급 위주이거나 러시에만 다니는 직통은 싣지 않습니다.
 - 띠는 운행 계통이 아닙니다. 이름이 없고, 역의 노선 줄·차례·색·기호 어디에도 쓰지 않습니다.
-- `stops_restricted`가 1인 띠(関空快速·紀州路快速·みえ·りんかい線–埼京線·総武線–横須賀線·相鉄–JR)는 타고 내리는 역이 모두 `through_corridor_stop`에 있을 때만 한 번에 탄 것입니다.
+- `stops_restricted`가 1인 띠 20개(関空快速·紀州路快速·みえ·りんかい線–埼京線·総武線–横須賀線·相鉄–JR와, 급행 계열만 넘어가는 京急·阪神·近鉄·名鉄·南海의 띠)는 타고 내리는 역이 모두 `through_corridor_stop`에 있을 때만 한 번에 탄 것입니다. 정차역은 역 묶음으로 봅니다(阪神 西宮는 2001년에 노드가 바뀌었어도 한 역).
+- 직통이 시작된 날을 모르는 띠는 `valid_from`이 NULL이고 `confirmed_from`에 직통이 확인된 첫날을 적습니다. 그 앞은 다녔는지 모르는 날입니다.
+- `direction`이 `forward`인 띠는 적은 차례로만 넘어갑니다(名鉄 新鵜沼→河和).
 
 **앱이 쓰는 법** (core `NamedTrains`, 시험 `named_trains_real_test`·`through_corridor_real_test`·`named_train_rides_real_test`)
 - 열차는 이름표입니다. 고른 열차와 두 역에서 법적 노선 구간(`ride_leg`)을 만들어 기록 하나에 담고, `ride.named_train_id`에 열차를 적습니다. 칸·거리·완주율·배지·CSV는 구간만 보므로 열차 칸이 있든 없든 똑같습니다. 앱이 스스로 열차를 붙이지는 않습니다.
@@ -869,7 +871,7 @@ OSM 선형과 그 선에 맞춘 점은 `master.sqlite`, `rail.pmtiles`와 섞지
 - **직접 고른 열차의 이름은 「공식 노선 이름만 표시」의 예외입니다** (사용자 결정 2026-12-23의 「사용자가 직접 고른 것」). 기록에 열차가 있으면 목록·활동·기록 수정·이어 탄 기록의 줄이 「하루카 탑승」으로 적고, 차례는 열차 → 운행 계통 → 노선입니다(core `shownLineName` 한 곳). 통계와 완주율은 언제나 법적 노선입니다.
 - 판에서 빠진 열차의 기록은 노선 이름으로 적습니다. 내부 ID는 어디에도 내지 않고, 구간을 고치기 전에는 기록의 `named_train_id`를 지우지 않습니다.
 
-감사는 K289~K300(열차)과 K301(띠)이고 `tools/audit_named_trains.py`가 봅니다. 규칙마다 일부러 망가뜨린 사본으로 걸리는지 보는 시험은 `tools/test_audit_named_trains.py`입니다.
+감사는 K289~K300(열차), K301(띠), K302(원본 JSON의 모든 칸이 DB와 같은가)이고 `tools/audit_named_trains.py`가 봅니다. 규칙마다 일부러 망가뜨린 사본으로 걸리는지 보는 시험은 `tools/test_audit_named_trains.py`입니다.
 
 ## 3. 시간축 규칙
 
@@ -2361,7 +2363,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `named_train_path` | train_id, edition, path(0부터), label_ja?·label_ko?·label_en?(없으면 이름을 따로 붙이지 않은 기본 경로), direction(both/forward), condition?(회사가 적은 운행일 말, 일본어), is_default, src(배포 제외) — 그 기간의 운행 경로 |
 | `named_train_part` | train_id, edition, path, seq, route_id, from_node, to_node — 경로를 이루는 계통 위 두 역 사이, 다니는 차례대로 |
 | `named_train_stop` | train_id, edition, path, pos, part_seq(놓인 부분의 seq), node_id, use(stop/partial 일부 편만/board_only 승차 전용/alight_only 하차 전용) — 그 경로에서 서는 역 |
-| `through_corridor` | id(`tc_…`), tier(A/B), valid_from?(NULL이면 직통이 시작된 날을 모름)·to, stops_restricted(1이면 타고 내리는 역이 모두 `through_corridor_stop`에 있어야 함), src(배포 제외) — 직통 띠 (§2.13, `data/overrides/through_corridors.json`) |
+| `through_corridor` | id(`tc_…`), tier(A/B), direction(both/forward), valid_from?(NULL이면 직통이 시작된 날을 모름)·to, confirmed_from?(시작을 모를 때 직통이 확인된 첫날), stops_restricted(1이면 타고 내리는 역이 모두 `through_corridor_stop`에 있어야 함), src(배포 제외) — 직통 띠 (§2.13, `data/overrides/through_corridors.json`) |
 | `through_corridor_part` / `through_corridor_stop` | corridor_id, seq, route_id, from_node, to_node / corridor_id, pos, part_seq, node_id — 띠를 이루는 구간 / 서는 역이 정해진 띠의 역 |
 | `hub_pair` (배포 제외) | hub_id, node_a, node_b, valid_from·to, overlap, basis(근거) — 채택한 환승 쌍. `hub`는 이 쌍의 연결 성분 (§2.12) |
 | `walk_pair` | node_a, node_b, minutes(걷는 시간), m(그 길의 거리), valid_from·to, source(그 표·규칙의 문구와 주소, 걷는 시간의 지도 서비스와 본 날) — 도보환승 쌍 (§6.1 「환승의 세 갈래」, 팩 스키마 9, `data/overrides/walk_pair.json`). 한 쌍·한 기간에 한 행이고 방향은 한쪽만. 한 번에 기록만 읽음 |
