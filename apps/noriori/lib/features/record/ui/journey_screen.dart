@@ -223,7 +223,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       // 날짜를 바꾸면 경로를 새로 찾는다. 그날 다니지 않는 열차는 떼고 환승과 계통을 돌려준다. 저장된 경로는 저장할 때 떼고 미리 알린다
       if (stored || _fitted[journey] == true) return kept;
       _fitted[journey] = true;
-      final fits = fittingTrains(ref.read(networkProvider), journey, kept);
+      final fits = fittingTrains(ref.read(networkProvider), journey, kept, date: _date);
       _lost.addAll(kept.nonNulls.toSet().difference(fits.nonNulls.toSet()));
       _applyTrains(journey, fits);
       return fits;
@@ -330,7 +330,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     try {
       final same = now.pathKey == trip.journey.pathKey && now.legs.length == trip.trains.length;
       if (same) {
-        final fits = fittingTrains(network, now, trip.trains);
+        final fits = fittingTrains(network, now, trip.trains, date: _date);
         if (fits.nonNulls.toSet().containsAll(had)) {
           attach(now, fits);
           return done(const {});
@@ -352,7 +352,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         return done(taken == null ? had : const {});
       }
       final fits = same
-          ? fittingTrains(network, now, trip.trains)
+          ? fittingTrains(network, now, trip.trains, date: _date)
           : carriedTrains(network, await ref.read(legTrainsProvider(now).future), had, now.legs.length);
       if (!mounted || query != _shown) return done(const {});
       attach(now, fits);
@@ -989,7 +989,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   Map<String, String> _releasedTrains(Map<String, TrainCard> cards, Journey? journey, List<String?>? trains, {required bool stored}) {
     if (journey == null || trains == null || _trainsPicked.contains(journey.pathKey)) return const {};
     final network = ref.read(networkProvider);
-    final now = stored ? (_dateTouched ? fittingTrains(network, journey, trains) : trains) : trains;
+    final now = stored ? (_dateTouched ? fittingTrains(network, journey, trains, date: _date) : trains) : trains;
     final left = now.nonNulls.toSet();
     return {
       for (final id in _storedTrains.nonNulls)
@@ -1206,7 +1206,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         : legMarks(network, journey, calls, alighted: alight, picks: picks, marks: routeMarks, sameNamed: sameNamed);
     final ridden = calls == null || journey == null ? null : _routeTrains(journey, calls);
     // 구간을 통째로 달리는 열차. 구간 줄의 고르기에 넣는다
-    final runs = journey == null ? const <TrainRun>[] : ref.watch(legTrainsProvider(journey)).value ?? const <TrainRun>[];
+    final rules = NamedTrains.of(network), rideDay = _date == null ? null : DateSpan.parse(_date!);
+    final runs = [
+      if (journey != null)
+        for (final run in ref.watch(legTrainsProvider(journey)).value ?? const <TrainRun>[])
+          // 기준일보다 이른 날짜는 경로가 날짜 모름으로 풀린다. 그날 다니기 전인 열차는 고르지 못하게 여기서 뺀다
+          if (rules.train(run.trainId) case final train? when !rules.editionOn(train, rideDay).note.notRunning) run,
+    ];
     final whole = query == null ? const <RouteTrain>[] : ref.watch(routeTrainsProvider(query)).value ?? const <RouteTrain>[];
     _riding = editStored || journey == null || trains == null || trains.every((train) => train == null)
         ? null

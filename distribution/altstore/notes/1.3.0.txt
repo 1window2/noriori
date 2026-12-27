@@ -10,7 +10,7 @@ Named Trains
 
 Line Symbols
 • Each JR company's Shinkansen symbol now appears next to its lines
-• 39 more symbols for local railways, trams and subways, including the Tsukuba Express, the Chichibu Railway, the Nankai lines and the Kagoshima and Sapporo trams
+• 43 more official symbols for railways, trams and subways, 15 new and 28 in place of plain lettered badges, including the Tsukuba Express, the Chichibu Railway, the Nankai lines and the Kagoshima and Sapporo trams
 
 Map
 • Tap the percentage in the search bar to see how many kilometres you've ridden
@@ -41,8 +41,8 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-27.5
+Data Edition 2026-12-27.6
 • Past timetables added for named trains, more than 1,000 editions in all
-• 40 open questions about services, station numbers, symbols and former names resolved
+• 39 open questions about services, station numbers, symbols and former names resolved
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
 • Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin and Keihan Otsu lines, the Osaka Monorail and others

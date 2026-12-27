@@ -342,6 +342,63 @@ void main() {
     });
   }, skip: noPack != null);
 
+  testWidgets('노조미 1949-12-31: 기준일보다 이른 날도 운행 시작 전이라 막는다', (tester) async {
+    await open(tester, '/train/nt_nozomi', (app) async {
+      await tapStop(app, '도쿄');
+      await tapStop(app, '신오사카');
+      expect(canSave(tester), isTrue);
+      final controller = app.container.read(trainSessionProvider.notifier);
+      for (final date in const ['1949-12-31', '1949-XX-XX', '1940-01-01']) {
+        controller.setDate(date);
+        await app.settle(4);
+        expect(stateOf(app).note, TrainDateNote.beforeStart, reason: date);
+        expect(find.descendant(of: blocked, matching: shown('운행 시작 전 · 저장 불가')), findsOneWidget, reason: date);
+        expect(canSave(tester), isFalse, reason: date);
+        expect(await tester.runAsync(controller.save), isA<ServiceUnridable>(), reason: date);
+      }
+      expect((await savedRides(app)).where((ride) => ride.namedTrainId?.value == 'nt_nozomi'), isEmpty);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('날짜 때문에 막혔을 때는 위의 띠만 보이고, 구간을 다시 고르라는 말을 겹쳐 적지 않는다', (tester) async {
+    await open(tester, '/train/nt_thunderbird', (app) async {
+      final controller = app.container.read(trainSessionProvider.notifier);
+      await tapStop(app, '오사카');
+      await tapStop(app, '카타타');
+      // 첫 판(1995년)이 서지 않던 역을 고른 채 첫 운행일 앞으로 간다
+      controller.setDate('1990-01-01');
+      await app.settle(4);
+      final said = stateOf(app).notice;
+      expect(blocked, findsOneWidget);
+      expect(said, isNotNull);
+      expect(notice, findsNothing);
+      expect(shown(said!), findsNothing);
+      // 막히지 않은 날이면 그 말이 보인다
+      controller.setDate('2026-12-01');
+      await app.settle(4);
+      await tapStop(app, '카타타');
+      controller.setDate('1996-06-01');
+      await app.settle(4);
+      expect(blocked, findsNothing);
+      expect(notice, findsOneWidget);
+    });
+  }, skip: noPack != null);
+
+  testWidgets('노선이 하나면 요약은 「노선 1」까지다', (tester) async {
+    for (final (locale, text) in const [(AppLocale.ko, '노선 1'), (AppLocale.ja, '1路線'), (AppLocale.en, '1 line')]) {
+      await open(tester, '/train/nt_special_rapid_west', locale: locale, (app) async {
+        final controller = app.container.read(trainSessionProvider.notifier);
+        final rows = stateOf(app).rows;
+        controller.tap(rows.indexWhere((row) => row.node == 'n_kyoto'));
+        controller.tap(rows.indexWhere((row) => row.node == 'n_osaka'));
+        await app.settle(4);
+        expect(stateOf(app).legs, isNotNull);
+        final summary = find.byKey(const ValueKey('train-route'));
+        expect(find.descendant(of: summary, matching: shown(text, exact: true)), findsOneWidget, reason: locale.languageCode);
+      });
+    }
+  }, skip: noPack != null);
+
   testWidgets('시작일을 모르는 열차는 확인된 날 전에도 저장할 수 있고, 저장 단추 위에 경고가 남는다', (tester) async {
     await open(tester, '/train/nt_lilac', (app) async {
       await tester.tap(pill('전 구간'));

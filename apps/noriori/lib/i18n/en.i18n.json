@@ -842,8 +842,8 @@
     "elsewhere": "Other stations · log several lines at once",
     "missedLine": "$line $km km",
     "missed": "Not ridden: $lines",
+    "oneLine": "1 line",
     "through": {
-      "one": "$n line · same train",
       "other": "$n lines · same train"
     },
     "maybeRunning": "Service that day unconfirmed",

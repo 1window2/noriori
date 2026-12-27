@@ -247,6 +247,7 @@ class TaggedTitle extends StatelessWidget {
 /// 이어지는 역도 노선도 없는 열람 전용 항목. 갈 화면이 없어 이름·기간·「기록 불가」만 짧은 시트로 보인다.
 Future<void> showIsolatedArchive(BuildContext context, SearchRow row) => showModalBottomSheet<void>(
       context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       showDragHandle: true,
       builder: (context) {
         final t = context.t.search;

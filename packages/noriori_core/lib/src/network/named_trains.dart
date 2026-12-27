@@ -266,8 +266,15 @@ final class NamedTrains {
 
   /// 그날의 판. 확실한 판이 먼저이고, 없으면 그날일 수 있는 판 가운데 가장 늦은 것이다. 날짜를 모르면 마지막 판이다.
   /// 판 밖의 날은 가장 가까운 판(다니기 전이면 첫 판, 다니지 않게 된 뒤면 마지막 판, 쉰 때면 앞뒤 가운데 가까운 판)이고 까닭이 함께 있다.
-  ({int index, TrainDateNote note}) editionOn(NetNamedTrain train, DateSpan? day) {
+  ///
+  /// [date]는 적은 그대로의 날짜다. 기준일보다 이르면 날짜 모름이지만(DESIGN §4.6), 통째로 첫 판보다 앞이면 다니기 전인 것은 안다: 1949년의 のぞみ다.
+  /// 미리 [Network.rideDate]를 거친 값을 주면 그 앞의 날이 날짜 모름으로 바뀌어 저장을 막지 못한다.
+  ({int index, TrainDateNote note}) editionOn(NetNamedTrain train, DateSpan? date) {
     final last = train.editions.length - 1;
+    if (date != null && stateOfPeriod(date, train.editions.first.period) == PeriodState.before) {
+      return (index: 0, note: train.editions.first.startKnown ? TrainDateNote.beforeStart : TrainDateNote.beforeConfirmed);
+    }
+    final day = network.rideDate(date);
     if (day == null) return (index: last, note: TrainDateNote.undated);
     int? maybe;
     for (var i = last; i >= 0; i--) {
@@ -284,9 +291,6 @@ final class NamedTrains {
       }
     }
     if (maybe != null) return (index: maybe, note: TrainDateNote.maybe);
-    if (stateOfPeriod(day, train.editions.first.period) == PeriodState.before) {
-      return (index: 0, note: train.editions.first.startKnown ? TrainDateNote.beforeStart : TrainDateNote.beforeConfirmed);
-    }
     if (stateOfPeriod(day, _periodOf(train, last)) == PeriodState.after) return (index: last, note: TrainDateNote.afterEnd);
     // 앞뒤 판 사이의 쉰 때다. 뒤 판의 시작을 모르면 그 전에 다시 다녔을 수 있다
     final next = train.editions.indexWhere((edition) => stateOfPeriod(day, edition.period) == PeriodState.before);
@@ -307,8 +311,9 @@ final class NamedTrains {
 
   /// 그날일 수 있는 판의 번호. [editionOn]의 판이 먼저이고, 그날일 수만 있는 다른 판이 최근 것부터 뒤따른다. 연도만 아는 날짜(1961년의 名阪特急)는
   /// 경로가 바뀐 해의 앞뒤 판이 모두 후보다. 날짜를 모르거나 판 밖의 날이면 [editionOn]의 판 하나다.
-  List<int> editionsOn(NetNamedTrain train, DateSpan? day) {
-    final (:index, note: _) = editionOn(train, day);
+  List<int> editionsOn(NetNamedTrain train, DateSpan? date) {
+    final (:index, note: _) = editionOn(train, date);
+    final day = network.rideDate(date);
     return [
       index,
       if (day != null && stateOfPeriod(day, _periodOf(train, index)).possible)
@@ -318,16 +323,16 @@ final class NamedTrains {
   }
 
   /// 이름 곁에 적는 대표 구간: 그날 판의 기본 경로(없으면 첫 경로)의 두 끝이다. 한 갈래를 보이는 화면은 그 갈래의 두 끝을 적는다.
-  ({String from, String to})? spanOf(NetNamedTrain train, DateSpan? day) {
+  ({String from, String to})? spanOf(NetNamedTrain train, DateSpan? date) {
     if (train.editions.isEmpty) return null;
-    final paths = train.editions[editionOn(train, day).index].paths;
+    final paths = train.editions[editionOn(train, date).index].paths;
     final path = paths.where((path) => path.isDefault).firstOrNull ?? paths.firstOrNull;
     return path == null || path.parts.isEmpty ? null : trainEnds(path);
   }
 
   /// 열차로 [from]에서 [to]까지 가는 길 (DESIGN §2.13).
   ///
-  /// 두 역은 같은 역 묶음의 어느 노드여도 된다. [date]는 기록에 적을 날짜이고 기준일보다 이르면 날짜 모름으로 본다. [path]를 주면 그 번호의
+  /// 두 역은 같은 역 묶음의 어느 노드여도 된다. [date]는 기록에 적을 날짜이고 기준일보다 이르면 날짜 모름으로 본다(첫 판보다 앞이면 다니기 전이다, [editionOn]). [path]를 주면 그 번호의
   /// 경로만, [among]을 주면 그 경로들만 본다. [lineName]·[nodeName]은 저장할 이름표다.
   ///
   /// 연도나 달만 아는 날짜가 여러 판에 걸치면 그 판들의 길을 모두 모은다: 어느 판으로 탔는지는 날짜가 말하지 않는다. 판의 번호는 길이 있는 첫 판의 것이다.
@@ -344,8 +349,8 @@ final class NamedTrains {
     final train = this.train(trainId);
     if (train == null || train.editions.isEmpty) return const TrainAnswer(block: TrainBlock.unknownTrain);
     final day = network.rideDate(date);
-    final note = editionOn(train, day).note;
-    final editions = editionsOn(train, day);
+    final note = editionOn(train, date).note;
+    final editions = editionsOn(train, date);
     TrainAnswer refuse(TrainBlock block) => TrainAnswer(train: train, edition: editions.first, note: note, block: block);
     if (network.sameStation(from, to)) return refuse(TrainBlock.sameStation);
 
@@ -456,11 +461,10 @@ final class NamedTrains {
 
   /// 두 역을 잇는 열차 (한 번에 기록). 정차역을 아는 판만, 그날 다니지 않은 열차는 뺀다. 팩의 차례다. 날짜를 모르면 지금 다니는 열차다.
   List<TrainAnswer> trainsBetween(String from, String to, {DateSpan? date}) {
-    final day = network.rideDate(date);
     final there = {for (final train in _byStation[network.groupOf(to)] ?? const <NetNamedTrain>[]) train.id};
     return [
       for (final train in _byStation[network.groupOf(from)] ?? const <NetNamedTrain>[])
-        if (there.contains(train.id) && _runs(train, day))
+        if (there.contains(train.id) && _runs(train, date))
           if (resolve(train.id, from, to, date: date) case final answer when answer.ways.isNotEmpty) answer,
     ];
   }
@@ -474,7 +478,7 @@ final class NamedTrains {
     final train = this.train(trainId);
     if (train == null || train.editions.isEmpty) return null;
     final day = network.rideDate(date);
-    var paths = [for (final edition in day == null ? train.editions : [for (final index in editionsOn(train, day)) train.editions[index]]) for (final path in edition.paths) (edition: edition, path: path)];
+    var paths = [for (final edition in day == null ? train.editions : [for (final index in editionsOn(train, date)) train.editions[index]]) for (final path in edition.paths) (edition: edition, path: path)];
     if (legs != null) {
       final (:runs, wrongWay: _) = _runsOf(legs, date);
       final placed = [for (final place in runs.isEmpty ? const <_Place>[] : _placesOf(train, runs, day)) if (!place.backwards) place];
@@ -502,7 +506,7 @@ final class NamedTrains {
     return [
       for (final train in network.data.trains)
         if (train.editions.isNotEmpty)
-          if (editionOn(train, day) case (:final index, :final note)
+          if (editionOn(train, date) case (:final index, :final note)
               when !note.notRunning &&
                   !(day == null && train.editions[index].period.ended) &&
                   train.editions[index].paths.any((path) => path.parts.any((part) => routes.contains(part.routeId))))
@@ -511,9 +515,10 @@ final class NamedTrains {
   }
 
   /// 정차역을 아는 판으로 그날 다녔는가. 그날일 수 있는 판이 여럿이면 하나라도 알면 된다.
-  bool _runs(NetNamedTrain train, DateSpan? day) {
-    if (editionOn(train, day).note.notRunning) return false;
-    return editionsOn(train, day).any((index) => train.editions[index].stopsKnown && !(day == null && train.editions[index].period.ended));
+  bool _runs(NetNamedTrain train, DateSpan? date) {
+    if (editionOn(train, date).note.notRunning) return false;
+    final day = network.rideDate(date);
+    return editionsOn(train, date).any((index) => train.editions[index].stopsKnown && !(day == null && train.editions[index].period.ended));
   }
 
   /// 역 [node]에 서는 열차 (역 상세). 정차역을 모르는 판은 싣지 않는다. 그날 다니지 않은 열차도 뺀다. 팩의 차례다.
@@ -526,7 +531,7 @@ final class NamedTrains {
     final out = <TrainAtStation>[];
     final group = network.groupOf(node);
     for (final train in _byStation[group] ?? const <NetNamedTrain>[]) {
-      final note = editionOn(train, day).note;
+      final note = editionOn(train, date).note;
       if (note.notRunning) continue;
       var best = (fits: Sure.no, days: TrainDays.any);
       bool runs(NetTrainPath path) {
@@ -536,7 +541,7 @@ final class NamedTrains {
       }
 
       final uses = <TrainStopUse>{
-        for (final index in editionsOn(train, day))
+        for (final index in editionsOn(train, date))
           if (train.editions[index] case final edition when edition.stopsKnown && !(day == null && edition.period.ended))
             for (final path in edition.paths)
               for (final stop in path.stops)
@@ -639,7 +644,7 @@ final class NamedTrains {
   TrainRelease? keeps(String trainId, List<RideLeg> legs, {DateSpan? date, bool fromAlighted = true, bool toAlighted = true}) {
     final train = this.train(trainId);
     if (train == null || train.editions.isEmpty) return TrainRelease.unknownTrain;
-    if (editionOn(train, network.rideDate(date)).note.notRunning) return TrainRelease.notRunning;
+    if (editionOn(train, date).note.notRunning) return TrainRelease.notRunning;
     return onPath(trainId, legs, date: date, fromAlighted: fromAlighted, toAlighted: toAlighted);
   }
 
@@ -740,7 +745,7 @@ final class NamedTrains {
   /// 그 열차가 구간 [a]와 [b]의 경계에서 하는 일. 경계를 덮는 경로 가운데 하나라도 거기 서서 타고 내릴 수 있으면 [TrainSeam.calls]다.
   TrainSeam seamOf(String trainId, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     final train = this.train(trainId);
-    if (train == null || train.editions.isEmpty || editionOn(train, network.rideDate(day)).note.notRunning) return TrainSeam.apart;
+    if (train == null || train.editions.isEmpty || editionOn(train, day).note.notRunning) return TrainSeam.apart;
     final legs = rideLegsOf([a, b]);
     final (:runs, :wrongWay) = _runsOf(legs, day);
     if (wrongWay) return TrainSeam.apart;

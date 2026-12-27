@@ -19,7 +19,7 @@ import 'walk_text.dart';
 
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
 // 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
-// - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
+// - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 펼친 통과역과 같은 작은 흰 점, 도보 = 줄기를 끊고 주황 점선.
 // - 출발·도착에서 걷기: 기록되지 않는 자리라 줄기 밖이다. 고른 역은 흐린 고리([JourneyEndStationRow]), 그 사이는 주황 점선 한 줄
 //   ([JourneyEndWalkBand])이고 누를 수 없다.
 // - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km · n개 역. 누르면 그 사이에 서는 역이 작은 고리로 펼쳐진다. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
@@ -30,10 +30,10 @@ import 'walk_text.dart';
 /// 줄기 칸 폭.
 const stemWidth = 56.0;
 
-enum StemDot { filled, ring, none, walk }
+enum StemDot { filled, ring, pass, walk }
 
 class _StemPainter extends CustomPainter {
-  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens, this.walkAbove = false, this.walkBelow = false});
+  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens, this.walkAbove = false, this.walkBelow = false, this.dotY});
 
   final bool above;
   final bool below;
@@ -42,13 +42,16 @@ class _StemPainter extends CustomPainter {
   final bool walkAbove;
   final bool walkBelow;
   final StemDot dot;
+
+  /// 점의 세로 자리. null이면 줄 가운데다.
+  final double? dotY;
   final AppTokens tokens;
 
   @override
   void paint(Canvas canvas, Size size) {
     const x = stemWidth / 2;
     const w = 6.0;
-    final y = size.height / 2;
+    final y = dotY ?? size.height / 2;
     final blue = Paint()..color = tokens.lineRidden;
     if (walkAbove) _dotted(canvas, y - 14, 0, tokens.walkTransfer);
     if (walkBelow) _dotted(canvas, y + 14, size.height, tokens.walkTransfer);
@@ -81,7 +84,8 @@ class _StemPainter extends CustomPainter {
               ..color = tokens.lineRidden
               ..style = PaintingStyle.stroke
               ..strokeWidth = 3);
-      case StemDot.none:
+      case StemDot.pass:
+        _passDot(canvas, Offset(x, y), tokens.surface);
       case StemDot.walk:
         break;
     }
@@ -94,8 +98,12 @@ class _StemPainter extends CustomPainter {
       old.walkAbove != walkAbove ||
       old.walkBelow != walkBelow ||
       old.dot != dot ||
+      old.dotY != dotY ||
       old.tokens != tokens;
 }
+
+/// 서지 않고 지나는 역의 점. 줄기 한가운데의 작은 흰 점이고, 펼친 구간의 통과역과 경계의 통과역이 같은 것을 쓴다.
+void _passDot(Canvas canvas, Offset at, Color hole) => canvas.drawCircle(at, 2, Paint()..color = hole);
 
 /// 끝에서 걷기의 세로 점선: 줄기 칸 가운데를 [from]부터 [to]까지.
 void _dotted(Canvas canvas, double from, double to, Color color) {
@@ -316,6 +324,9 @@ class JourneyStationRow extends StatelessWidget {
   final int forks;
   final VoidCallback? onFork;
 
+  /// 통과역 줄의 가장 낮은 높이.
+  static const _passedHeight = 36.0;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.journey;
@@ -412,14 +423,14 @@ class JourneyStationRow extends StatelessWidget {
               ),
           );
         } else if (call.kind == BoundaryKind.passed) {
-          dot = StemDot.none;
+          dot = StemDot.pass;
           side = sideWord(t.boundaryPassed);
         } else {
           dot = StemDot.filled;
           side = sideWord(transferWord(context, TransferKind.direct));
         }
     }
-    final passed = dot == StemDot.none;
+    final passed = dot == StemDot.pass;
     final chip = forks > 0 && onFork != null ? OtherRoutesChip(count: forks, onTap: onFork!) : null;
     // 폭 나누기: 오른쪽 말은 낱말이 끊기지 않을 폭을 늘 받고(스위치 이름표는 한 줄) 남는 폭이 역 이름 칸이다. 그 칸에 칩이 안 들어가면 칩이,
     // 이름의 낱말(붙여 쓰는 글은 다섯 글자)이 안 들어가면 오른쪽 말이 아랫줄로 내려간다
@@ -432,6 +443,9 @@ class JourneyStationRow extends StatelessWidget {
     final sideBelow = left < sideNeed;
     sideMax = sideBelow ? room : math.max(sideNeed, math.min(sideMax, left));
     final sideBox = ConstrainedBox(constraints: BoxConstraints(maxWidth: sideMax), child: side);
+    // 통과역은 「통과」와 점이 역 이름의 첫 줄에 선다. 이름 아래에 「다른 경로」 칩이 붙어도 가운데로 처지지 않는다
+    final line = passed ? textHeight(context, shownStyle) : 0.0;
+    final passedTop = math.max(4.0, (_passedHeight - line) / 2);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -445,21 +459,23 @@ class JourneyStationRow extends StatelessWidget {
                 walkAbove: walked && role == StationRole.board,
                 walkBelow: walked && role == StationRole.exit,
                 dot: dot,
+                dotY: passed ? passedTop + line / 2 : null,
                 tokens: tokens,
               ),
             ),
           ),
           Expanded(
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: passed ? 36 : 48),
+              constraints: BoxConstraints(minHeight: passed ? _passedHeight : 48),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 4, 16, 4),
+                padding: EdgeInsets.fromLTRB(0, passed ? passedTop : 4, 16, 4),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: passed ? MainAxisAlignment.start : MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       spacing: 8,
+                      crossAxisAlignment: passed ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Column(
@@ -573,6 +589,9 @@ class JourneyLegBand extends StatelessWidget {
   final int forks;
   final VoidCallback? onFork;
 
+  /// 펼친 역 목록과 다음 역 줄 사이의 틈.
+  static const listGap = 12.0;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.journey;
@@ -639,7 +658,11 @@ class JourneyLegBand extends StatelessWidget {
     final listed = open
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final stop in stops) JourneyStopRow(name: stop.name, skipped: stop.skipped)],
+            children: [
+              for (final stop in stops) JourneyStopRow(name: stop.name, skipped: stop.skipped),
+              // 다음 경계의 역도 통과역이면 같은 모양이라, 띄우지 않으면 이 구간의 역으로 읽힌다
+              const SizedBox(height: listGap),
+            ],
           )
         : const SizedBox(width: double.infinity);
     return CustomPaint(
@@ -745,8 +768,10 @@ class _StopDotPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(stemWidth / 2, size.height / 2);
-    if (ring case final ring?) canvas.drawCircle(center, 5, Paint()..color = ring);
-    canvas.drawCircle(center, ring == null ? 2 : 3, Paint()..color = hole);
+    final ring = this.ring;
+    if (ring == null) return _passDot(canvas, center, hole);
+    canvas.drawCircle(center, 5, Paint()..color = ring);
+    canvas.drawCircle(center, 3, Paint()..color = hole);
   }
 
   @override

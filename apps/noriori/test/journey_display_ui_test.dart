@@ -1129,6 +1129,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('펼친 목록의 끝과 다음 역 줄 사이는 목록 안의 줄 사이보다 넓다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      const passing = ['노다', '니시쿠조', '이마미야'];
+      await tester.pumpWidget(TranslationProvider(
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: Scaffold(
+            body: Column(mainAxisSize: MainAxisSize.min, children: [
+              JourneyLegBand(
+                mark: const LegMark(run: 0, source: LegMarkSource.legal, lineId: 'l1', shownLineId: 'l1'),
+                name: '오사카 순환선',
+                legal: '오사카 순환선',
+                km: '6.5 km',
+                stopCount: 1,
+                stops: [for (final name in passing) (name: name, skipped: true)],
+                open: true,
+                onToggle: () {},
+              ),
+              const JourneyStationRow(name: StopTitle('신이마미야'), role: StationRole.boundary, call: BoundaryCall(BoundaryKind.passed)),
+            ]),
+          ),
+        ),
+      ));
+      double center(String name) => tester.getCenter(findShown(name)).dy;
+      final inside = center(passing[2]) - center(passing[1]);
+      expect(center('신이마미야') - center(passing[2]), greaterThanOrEqualTo(inside + 16));
+      // 줄기는 끊기지 않는다
+      expect(tester.getRect(find.byType(JourneyLegBand)).bottom, tester.getRect(find.byType(JourneyStationRow)).top);
+    });
+
     testWidgets('사이에 서는 역이 없으면 화살표가 없고 누를 수 없다. 서는 역이 없으면 수도 적지 않는다', (tester) async {
       Future<void> pump(int count, List<String> names, {VoidCallback? onPick}) => tester.pumpWidget(TranslationProvider(
             child: MaterialApp(

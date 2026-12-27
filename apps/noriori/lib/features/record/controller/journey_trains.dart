@@ -94,9 +94,10 @@ List<String?> carriedTrains(Network network, List<TrainRun> runs, Set<String> ha
 }
 
 /// 구간마다의 열차 [trains] 가운데 이 경로·이 날짜로 여전히 탈 수 있는 것만 남긴다 ([NamedTrains.keeps]). 날짜를 바꾼 뒤에 본다.
-/// 이 판에 없는 열차는 볼 근거가 없어 그대로 둔다.
-List<String?> fittingTrains(Network network, Journey journey, List<String?> trains) {
+/// 이 판에 없는 열차는 볼 근거가 없어 그대로 둔다. [date]는 적은 날짜다. 기준일보다 일러 경로가 날짜 모름이어도 그날 다니기 전인 열차는 뗀다.
+List<String?> fittingTrains(Network network, Journey journey, List<String?> trains, {required String? date}) {
   final named = NamedTrains.of(network);
+  final day = journey.dated ? journey.day : (date == null ? null : DateSpan.parse(date));
   final out = [...trains];
   for (var i = 0; i < out.length; i++) {
     final train = out[i];
@@ -119,7 +120,7 @@ List<String?> fittingTrains(Network network, Journey journey, List<String?> trai
           toLabel: '',
         ),
     ];
-    final why = named.keeps(train, legs, date: journey.dated ? journey.day : null);
+    final why = named.keeps(train, legs, date: day);
     if (why != null && why != TrainRelease.unknownTrain) out.fillRange(i, last + 1, null);
     i = last;
   }

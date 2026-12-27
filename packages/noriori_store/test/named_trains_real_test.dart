@@ -180,6 +180,49 @@ void main() {
     expect((ended.note, ended.note.notRunning, ended.ways.isNotEmpty), (TrainDateNote.afterEnd, true, true));
   }, skip: skip);
 
+  test('실제로 다닌 날은 막지 않는다: 첫 판이 그 앞의 운행을 모르는 열차', () {
+    for (final (train, date) in const [
+      ('nt_tsugaru', '2005-08-01'),
+      ('nt_rakuraku', '2013-04-06'),
+      ('nt_kitami', '1988-05-01'),
+      ('nt_musashino', '2008-05-01'),
+    ]) {
+      final note = trains.editionOn(trains.train(train)!, DateSpan.parse(date)).note;
+      expect((note, note.notRunning), (TrainDateNote.beforeConfirmed, false), reason: '$train $date');
+    }
+  }, skip: skip);
+
+  test('노조미 1949-12-31: 기준일보다 이른 날도 다니기 전이라 막는다', () {
+    for (final date in const ['1949-12-31', '1949-XX-XX', '194X-XX-XX', '1950-01-01', '1992-03-13']) {
+      final found = ask('nt_nozomi', 'n_tokyo', 'n_shin_osaka', date);
+      expect((found.edition, found.note), (0, TrainDateNote.beforeStart), reason: date);
+    }
+    final legs = ask('nt_nozomi', 'n_tokyo', 'n_shin_osaka', null).initial!.legs;
+    expect(trains.keeps('nt_nozomi', legs, date: DateSpan.parse('1949-12-31')), TrainRelease.notRunning);
+    expect(trains.trainsBetween('n_tokyo', 'n_shin_osaka', date: DateSpan.parse('1949-12-31')), isEmpty);
+    // 전쟁 전에도 다닌 열차는 그 앞의 시작을 모를 뿐이라 막지 않는다
+    expect(trains.editionOn(trains.train('nt_kinu')!, DateSpan.parse('1940-05-01')).note, TrainDateNote.beforeConfirmed);
+  }, skip: skip);
+
+  test('옮기기 전의 高松역: 그날 서던 역에서 타고 내린다', () {
+    const old = 'n_takamatsu_kotoku_old', now = 'n_takamatsu_kotoku';
+    for (final (train, from, to, date) in const [
+      ('nt_nanpu', old, 'n_kochi_dosan', '1980-08-01'),
+      ('nt_nanpu', 'n_kochi_dosan', old, '1988-02-01'),
+      ('nt_uzushio', old, 'n_tokushima', '1991-08-01'),
+      ('nt_sunrise_seto', 'n_tokyo', old, '2000-08-01'),
+      ('nt_sunrise_seto', 'n_tokyo', now, '2001-05-13'),
+      ('nt_sunrise_seto', now, 'n_tokyo', '2005-08-01'),
+    ]) {
+      final found = ask(train, from, to, date);
+      expect((found.note, found.block, found.ways.isNotEmpty), (TrainDateNote.none, null, true), reason: '$train $date');
+      expect(trains.keeps(train, found.initial!.legs, date: DateSpan.parse(date)), isNull, reason: '$train $date');
+    }
+    // 옮긴 역은 그 앞의 판에 없다
+    final before = trains.train('nt_sunrise_seto')!.editions.first;
+    expect([for (final path in before.paths) for (final stop in path.stops) stop.node], isNot(contains(now)));
+  }, skip: skip);
+
   test('S-TRAIN: 평일 길과 토휴일 길을 요일로 가른다', () {
     // 平日 所沢→豊洲, 土休日 西武秩父→元町・中華街
     TrainBlock? block(String from, String to, String date) => ask('nt_s_train', from, to, date).block;

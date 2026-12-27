@@ -238,21 +238,21 @@ void main() {
     });
 
     testWidgets('메모만 고치면 열차가 그대로이고, 그날 다니지 않은 날짜로 고치면 저장 전에 알린다', skip: noPack != null, (tester) async {
-      final it = ride('nt_mahoroba', 'n_osaka', 'n_nara');
+      final it = ride('nt_haruka', 'n_kyoto', 'n_kansai_airport');
       await edit(tester, it, (app) async {
         await tester.enterText(find.widgetWithText(TextField, t.editRide.note), '창가');
         await app.settle(5);
         expect(keyed('ride-train-released'), findsNothing);
-        await tester.enterText(find.widgetWithText(TextField, t.editRide.date), '2025-01-15');
+        await tester.enterText(find.widgetWithText(TextField, t.editRide.date), '1994-09-03');
         await app.settle(10);
-        expect(shown('마호로바 경로와 다름 · 열차 표시 해제'), findsOneWidget);
-        expect(shown('마호로바 탑승'), findsNothing);
+        expect(shown('하루카 경로와 다름 · 열차 표시 해제'), findsOneWidget);
+        expect(shown('하루카 탑승'), findsNothing);
         await tester.enterText(find.widgetWithText(TextField, t.editRide.date), '2026-12-20');
         await app.settle(10);
         expect(keyed('ride-train-released'), findsNothing);
         await tap(app, saveButton());
         final after = await stored(app, it);
-        expect((after.note, after.namedTrainId?.value), ('창가', 'nt_mahoroba'));
+        expect((after.note, after.namedTrainId?.value), ('창가', 'nt_haruka'));
       });
     });
 

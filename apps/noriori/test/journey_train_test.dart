@@ -204,23 +204,23 @@ void main() {
 
   testWidgets('고친 날에 다니지 않은 열차는 떼고 알리며 환승과 계통을 돌려준다. 다니는 날로 다시 고치면 도로 붙는다', skip: noPack != null, (tester) async {
     RealPack.now += 60000;
-    // 마호로바는 2025-03-15부터다
-    await openAt(tester, rig, '/journey?from=n_shin_osaka&to=n_nara', size: tall, (app) async {
+    // 하루카는 1994-09-04부터다. 칸사이 공항선은 그해 6월에 열렸다
+    await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, (app) async {
       await until(app, () => trainRow().evaluate().isNotEmpty);
       await tap(app, trainRow());
-      await tap(app, optionOf('마호로바'));
-      await until(app, () => rowValue(tester) == '마호로바');
+      await tap(app, optionOf('하루카'));
+      await until(app, () => rowValue(tester) == '하루카');
       final ridden = bands(tester).length;
-      await dateTo(app, '2025-01-15');
+      await dateTo(app, '1994-09-03');
       await until(app, () => keyed('journey-train-lost').evaluate().isNotEmpty);
-      expect(find.descendant(of: keyed('journey-train-lost'), matching: shown('마호로바 경로와 다름 · 열차 표시 해제')), findsOneWidget);
-      expect(bands(tester), isNot(contains('마호로바')));
+      expect(find.descendant(of: keyed('journey-train-lost'), matching: shown('하루카 경로와 다름 · 열차 표시 해제')), findsOneWidget);
+      expect(bands(tester), isNot(contains('하루카')));
       expect(tester.widget<FilledButton>(keyed('journey-save')).onPressed, isNotNull);
       await dateTo(app, '2026-05-05');
-      await until(app, () => bands(tester).contains('마호로바'));
-      expect(bands(tester), List.filled(ridden, '마호로바'));
+      await until(app, () => bands(tester).contains('하루카'));
+      expect(bands(tester), List.filled(ridden, '하루카'));
       expect(keyed('journey-train-lost'), findsNothing);
-      await dateTo(app, '2025-01-15');
+      await dateTo(app, '1994-09-03');
       await until(app, () => keyed('journey-train-lost').evaluate().isNotEmpty);
       await save(app);
       expect([for (final ride in await last(app)) ride.namedTrainId], everyElement(isNull));
@@ -396,15 +396,15 @@ void main() {
     });
 
     testWidgets('그날 다니지 않은 열차는 저장 전에 알리고 뗀다. 나머지 열차는 남는다', skip: noPack != null, (tester) async {
-      // 마호로바는 2025-03-15부터다
-      await edit(tester, second: 'nt_mahoroba', to: 'n_nara', (app, key) async {
-        await dateTo(app, '2025-03-15');
+      // 하루카는 1994-09-04부터다
+      await edit(tester, (app, key) async {
+        await dateTo(app, '1994-09-04');
         expect(shown('열차 표시 해제'), findsNothing);
-        await dateTo(app, '2025-01-15');
-        expect(shown('마호로바 경로와 다름 · 열차 표시 해제'), findsOneWidget);
+        await dateTo(app, '1994-09-03');
+        expect(shown('하루카 경로와 다름 · 열차 표시 해제'), findsOneWidget);
         await tap(app, keyed('journey-edit-save'));
         final after = await members(app, key);
-        expect([for (final ride in after) (ride.namedTrainId?.value, ride.dateInput)], [('nt_nozomi', '2025-01-15'), (null, '2025-01-15')]);
+        expect([for (final ride in after) (ride.namedTrainId?.value, ride.dateInput)], [('nt_nozomi', '1994-09-03'), (null, '1994-09-03')]);
       });
     });
 

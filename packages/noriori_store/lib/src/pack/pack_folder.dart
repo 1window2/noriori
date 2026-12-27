@@ -87,7 +87,10 @@ final class PackFolder {
   final List<String> publicKeys;
 
   /// 1~3단계. 깨진 판은 지우고 다시 고른다.
-  Future<InstalledPack> select() async {
+  ///
+  /// [bundledOnly]면 폴더의 다른 판을 보지도 지우지도 않고 앱에 든 판만 쓴다: 내려받은 판을 거듭 읽지 못할 때의 마지막 길이다. 앱에 든 판의 폴더는
+  /// 언제든 다시 만들 수 있으므로, 읽지 못하면 새로 복사한다.
+  Future<InstalledPack> select({bool bundledOnly = false}) async {
     root.createSync(recursive: true);
     _clearTemp();
     final bundledText = await assets.manifestText();
@@ -99,6 +102,15 @@ final class PackFolder {
       throw PackUnavailable('앱 자산의 팩이 앱 빌드 ${bundled.minAppBuild} 이상을 요구한다');
     }
     final bundledSignature = await assets.signatureText();
+    if (bundledOnly) {
+      try {
+        final kept = _read(Directory(p.join(root.path, bundled.edition)));
+        if (kept.manifest.sameFiles(bundled) && await _folderTrusted(kept, bundled: bundled, assetSigned: bundledSignature != null) && _isIntact(kept)) return kept;
+      } on Object {
+        // 없거나 읽지 못했다. 아래에서 새로 복사한다
+      }
+      return _copyFromAssets(bundled, text: bundledText, signature: bundledSignature);
+    }
     // 판 이름이 같은데 내용(파일 해시)이 다른 폴더 판은 앱이 올라오며 팩이 바뀐 것이다. 앱 자산이 이기게 지운다.
     // 그대로 두면 새 앱이 옛 내용의 팩을 계속 쓴다(9회차 점검 A22)
     for (final pack in _installed()) {
@@ -157,13 +169,17 @@ final class PackFolder {
     }
   }
 
-  /// 매니페스트가 없거나 풀 수 없는 폴더는 팩이 아니므로 지운다. 있는데 읽지 못한 것(권한, 파일 손잡이 부족)은 지우지 않고 오류를 그대로 낸다.
+  /// 폴더의 판을 읽는다. 바이트로 읽고 따로 푼다: `readAsStringSync`는 UTF-8이 아닌 바이트도 [FileSystemException]으로 알려, 깨진 판이 잠깐 읽지 못한 판으로 보인다.
+  InstalledPack _read(Directory dir) =>
+      InstalledPack(dir, PackManifest.parse(utf8.decode(File(p.join(dir.path, PackManifest.fileName)).readAsBytesSync())));
+
+  /// 매니페스트가 없거나 풀 수 없는 폴더(깨진 글자, JSON이 아닌 글, 모자란 칸)는 팩이 아니므로 지운다. 있는데 읽지 못한 것(권한, 파일 손잡이 부족)은
+  /// 지우지 않고 오류를 그대로 낸다.
   List<InstalledPack> _installed() {
     final packs = <InstalledPack>[];
     for (final dir in _folders()) {
-      final manifest = File(p.join(dir.path, PackManifest.fileName));
       try {
-        packs.add(InstalledPack(dir, PackManifest.parse(manifest.readAsStringSync())));
+        packs.add(_read(dir));
       } on Object catch (error) {
         if (error is FileSystemException && error is! PathNotFoundException) rethrow;
         dir.deleteSync(recursive: true);
@@ -185,7 +201,8 @@ final class PackFolder {
     if (publicKeys.isEmpty) return false;
     return manifestSignatureValid(
       File(pack.file(PackManifest.fileName)).readAsBytesSync(),
-      signature.readAsStringSync(),
+      // 서명은 base64 한 줄이다. 깨진 바이트는 글자로 바뀌어 맞지 않는 서명이 된다
+      latin1.decode(signature.readAsBytesSync()),
       keys: publicKeys,
     );
   }

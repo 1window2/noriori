@@ -815,6 +815,7 @@
     "elsewhere": "ほかの駅で乗り降り · 複数路線をまとめて記録",
     "missedLine": "$line $km km",
     "missed": "$lines 未乗車",
+    "oneLine": "1路線",
     "through": {
       "other": "$n路線 · 同じ列車で直通"
     },

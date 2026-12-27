@@ -935,6 +935,7 @@ class _Translations$train$ja implements Translations$train$ko {
 	@override String get elsewhere => 'ほかの駅で乗り降り · 複数路線をまとめて記録';
 	@override String missedLine({required Object line, required Object km}) => '${line} ${km} km';
 	@override String missed({required Object lines}) => '${lines} 未乗車';
+	@override String get oneLine => '1路線';
 	@override String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}路線 · 同じ列車で直通',
 	);
@@ -2543,6 +2544,7 @@ extension on TranslationsJa {
 			'train.elsewhere' => 'ほかの駅で乗り降り · 複数路線をまとめて記録',
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => '${lines} 未乗車',
+			'train.oneLine' => '1路線',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線 · 同じ列車で直通', ), 
 			'train.maybeRunning' => 'その日の運転 未確認',
 			'train.none' => 'その日は乗れない区間',
@@ -2893,9 +2895,9 @@ extension on TranslationsJa {
 			'pack.refusedSignature' => '署名を確認できず・ダウンロードせず',
 			'pack.refusedFormat' => 'データ形式エラー・ダウンロードせず',
 			'pack.refusedDowngrade' => '以前より古いデータ・ダウンロードせず',
-			'pack.needsApp' => '新しいデータにはアプリの更新が必要',
 			_ => null,
 		} ?? switch (path) {
+			'pack.needsApp' => '新しいデータにはアプリの更新が必要',
 			'pack.noSpace' => ({required Object size}) => '空き容量不足・${size} MB必要',
 			'pack.failed' => 'ダウンロード失敗・使用中のデータはそのまま',
 			'pack.checkFailed' => '接続失敗・ネットワークを確認',

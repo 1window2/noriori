@@ -38,6 +38,7 @@ void main() {
         interpreter: (_) async => interpreter,
         now: () => 1000,
         connect: openDirect,
+        retryDelay: Duration.zero,
         appUserVersion: version,
         steps: steps ?? const {},
         packKeys: [key],
@@ -235,11 +236,14 @@ void main() {
         ('SQLITE_CANTOPEN', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_CANTOPEN, message: 'open')),
         ('SQLITE_IOERR', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_IOERR | (1 << 8), message: 'read')),
       ]) {
-        test('$name: 한 번이면 같은 판을 다시 열고, 거듭되면 재시도 화면이며 판은 남는다', () async {
+        test('$name: 세 번 안에 읽히면 그 판을, 그래도 안 되면 앱에 든 판을 열고, 그것도 안 되면 재시도 화면이며 판은 남는다', () async {
           await installPack(paths.datasets, files, edition: '2027-01-01');
-          final once = await failing(error, times: 1).run();
-          addTearDown((once as StartReady).session.close);
-          expect(once.session.pack.edition, '2027-01-01');
+          for (final (times, edition) in [(1, '2027-01-01'), (2, '2027-01-01'), (3, '2026-11-02')]) {
+            final outcome = await failing(error, times: times).run();
+            final session = (outcome as StartReady).session;
+            expect((session.pack.edition, session.bundledOnly), (edition, times == 3), reason: '$times번 실패');
+            await session.close();
+          }
           expect(
             await failing(error, times: 99).run(),
             isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.session).having((s) => s.noSpace, 'noSpace', isFalse),
@@ -248,14 +252,80 @@ void main() {
         });
       }
 
-      test('매니페스트를 읽을 권한이 없으면 그 판을 두고 재시도 화면이다. 읽을 수 있게 되면 그 판으로 연다', testOn: 'posix', () async {
+      test('매니페스트를 계속 읽지 못하면 그 판을 둔 채 앱에 든 판으로 연다. 읽을 수 있게 되면 그 판으로 연다', testOn: 'posix', () async {
         await installPack(paths.datasets, files, edition: '2027-01-01');
         final manifest = File(p.join(paths.datasets.path, '2027-01-01', PackManifest.fileName));
         Process.runSync('chmod', ['000', manifest.path]);
-        expect(await cold().run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack));
-        expect(packFolders(), contains('2027-01-01'));
+        for (var start = 0; start < 2; start++) {
+          final session = await ready();
+          expect((session.pack.edition, session.bundledOnly), ('2026-11-02', true));
+          session.deleteUnusedPacks();
+          expect(packFolders(), ['2026-11-02', '2027-01-01'], reason: '읽지 못한 판을 첫 화면 뒤에도 지우지 않는다');
+          await session.close();
+        }
         Process.runSync('chmod', ['644', manifest.path]);
-        expect((await ready()).pack.edition, '2027-01-01');
+        final session = await ready();
+        expect((session.pack.edition, session.bundledOnly), ('2027-01-01', false));
+        session.deleteUnusedPacks();
+        expect(packFolders(), ['2027-01-01']);
+      });
+
+      test('앱에 든 판의 폴더를 읽지 못하면 새로 복사해 연다', testOn: 'posix', () async {
+        await (await ready()).close();
+        Process.runSync('chmod', ['000', p.join(paths.datasets.path, '2026-11-02', PackManifest.fileName)]);
+        expect((await ready()).pack.edition, '2026-11-02');
+      });
+    });
+
+    // Dart는 UTF-8이 아닌 바이트도 파일 오류로 알린다. 잠깐 읽지 못한 것으로 보면 재시도 화면에서 나올 길이 없다
+    group('깨진 판은 버리고 앱에 든 판으로 연다', () {
+      const manifest = PackManifest.fileName, signature = '${PackManifest.fileName}.sig';
+      const garbage = [0xff, 0xfe, 0x80, 0xc3, 0x28];
+      for (final (name, file, bytes) in [
+        ('UTF-8이 아닌 매니페스트', manifest, garbage),
+        ('0으로 채워진 매니페스트', manifest, List.filled(64, 0)),
+        ('빈 매니페스트', manifest, <int>[]),
+        ('JSON이 잘린 매니페스트', manifest, utf8.encode('{"edition": "2027-')),
+        ('칸이 없는 매니페스트', manifest, utf8.encode('{}')),
+        ('UTF-8이 아닌 서명', signature, garbage),
+        ('base64가 아닌 서명', signature, utf8.encode('서명이 아님')),
+        ('빈 서명', signature, <int>[]),
+        ('다른 내용의 서명', signature, utf8.encode(base64.encode(List.filled(64, 7)))),
+      ]) {
+        test(name, () async {
+          await installPack(paths.datasets, files, edition: '2027-01-01');
+          File(p.join(paths.datasets.path, '2027-01-01', file)).writeAsBytesSync(bytes);
+          final session = await ready();
+          expect((session.pack.edition, session.bundledOnly), ('2026-11-02', false));
+          expect(packFolders(), ['2026-11-02']);
+        });
+        test('$name: 앱에 든 판의 폴더여도 새로 복사한다', () async {
+          assets = MemoryAssets(files, edition: '2026-11-02', signed: true);
+          await (await ready()).close();
+          File(p.join(paths.datasets.path, '2026-11-02', file)).writeAsBytesSync(bytes);
+          final session = await ready();
+          expect(session.pack.edition, '2026-11-02');
+          expect(File(session.pack.file(manifest)).readAsStringSync(), await assets.manifestText());
+          expect(File(session.pack.file(signature)).readAsStringSync(), await assets.signatureText());
+        });
+      }
+
+      test('번호 없는 파일 오류는 읽은 내용이 틀린 것이라 거듭하지 않고 판을 버린다', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        var calls = 0;
+        final outcome = await ColdStart(
+          paths: paths,
+          assets: assets,
+          appBuild: 1,
+          interpreter: (_) async => ++calls == 1 ? throw const FileSystemException("Failed to decode data using encoding 'utf-8'", 'x') : interpreter,
+          now: () => 1000,
+          connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
+          packKeys: [key],
+        ).run();
+        addTearDown((outcome as StartReady).session.close);
+        expect((calls, outcome.session.pack.edition), (2, '2026-11-02'));
       });
     });
 

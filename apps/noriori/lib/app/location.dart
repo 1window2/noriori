@@ -74,9 +74,18 @@ final class DeviceLocation implements LocationSource {
     } on Object catch (error) {
       logFailure('지금 위치 실패', error);
     }
-    // 신호가 약하면 마지막으로 알던 위치라도 쓴다
-    final last = await Geolocator.getLastKnownPosition();
-    return last == null ? const LocationUnavailable() : LocationOk(last.latitude, last.longitude);
+    // 신호가 약하면 마지막으로 알던 위치라도 쓴다. 그사이 권한이나 위치 서비스가 꺼지면 이것도 던진다
+    try {
+      final last = await Geolocator.getLastKnownPosition();
+      return last == null ? const LocationUnavailable() : LocationOk(last.latitude, last.longitude);
+    } on LocationServiceDisabledException {
+      return const LocationServiceOff();
+    } on PermissionDeniedException {
+      return const LocationDenied();
+    } on Object catch (error) {
+      logFailure('마지막 위치 실패', error);
+      return const LocationUnavailable();
+    }
   }
 
   @override

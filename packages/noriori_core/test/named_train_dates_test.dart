@@ -105,6 +105,38 @@ void main() {
       expect(noteOn(unknown, null), TrainDateNote.undated);
     });
 
+    test('기준일(1950년)보다 이른 날도 첫 판보다 앞이면 다니기 전이다. 운행 기간과 겹칠 수 있는 날짜만 날짜 모름이다', () {
+      final trains = NamedTrains.of(_network([train]));
+      expect({for (final day in ['1949-12-31', '1949-12', '1949', '194X', '1872-10-14', '19XX', '20XX']) day: noteOn(train, day)}, {
+        '1949-12-31': TrainDateNote.beforeStart,
+        '1949-12': TrainDateNote.beforeStart,
+        '1949': TrainDateNote.beforeStart,
+        '194X': TrainDateNote.beforeStart,
+        '1872-10-14': TrainDateNote.beforeStart,
+        '19XX': TrainDateNote.beforeStart,
+        '20XX': TrainDateNote.maybe,
+      });
+      final early = _span('1949-12-31');
+      expect(trains.editionOn(train, early).index, 0);
+      expect(trains.editionsOn(train, early), [0]);
+      expect(trains.resolve('t', 'a', 'f', date: early).note, TrainDateNote.beforeStart);
+      expect(trains.trainsBetween('a', 'f', date: early), isEmpty);
+      expect(trains.trainsBetween('a', 'f', date: null), isEmpty, reason: '끝난 열차는 날짜를 모르면 고르지 않는다');
+      expect(trains.trainsAtStation('a', date: early), isEmpty);
+      final legs = trains.resolve('t', 'a', 'f').initial!.legs;
+      expect(trains.keeps('t', legs, date: early), TrainRelease.notRunning);
+      expect(trains.keeps('t', legs), isNull);
+      // 기준일 전부터 다닌 열차는 그 앞의 날이 날짜 모름 그대로다
+      final old = _train('t', [_edition('1930-10-01', null, 'adf')]);
+      expect(noteOn(old, '1949-12-31'), TrainDateNote.undated);
+      expect(noteOn(old, '1920-01-01'), TrainDateNote.beforeStart);
+      expect(NamedTrains.of(_network([old])).keeps('t', legs, date: early), isNull);
+      // 시작일을 모르면 막지 않는다
+      final unknown = _train('t', [_edition('2000-03-11', '2010-03-13', 'adf', startKnown: false)]);
+      expect(noteOn(unknown, '1949-12-31'), TrainDateNote.beforeConfirmed);
+      expect(NamedTrains.of(_network([unknown])).keeps('t', legs, date: early), isNull);
+    });
+
     test('야간열차는 마지막으로 떠난 다음 날 아침까지다. 낮 열차는 그날까지다', () {
       final night = _train('t', [_edition('2000-03-11', '2010-03-13', 'adf')], kind: 'night');
       expect([for (final day in ['2010-03-12', '2010-03-13', '2010-03-14', '2010-04']) noteOn(night, day)],

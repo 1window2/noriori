@@ -962,8 +962,8 @@ class _Translations$train$en implements Translations$train$ko {
 	@override String get elsewhere => 'Other stations · log several lines at once';
 	@override String missedLine({required Object line, required Object km}) => '${line} ${km} km';
 	@override String missed({required Object lines}) => 'Not ridden: ${lines}';
+	@override String get oneLine => '1 line';
 	@override String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} line · same train',
 		other: '${n} lines · same train',
 	);
 	@override String get maybeRunning => 'Service that day unconfirmed';
@@ -2595,7 +2595,8 @@ extension on TranslationsEn {
 			'train.elsewhere' => 'Other stations · log several lines at once',
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => 'Not ridden: ${lines}',
-			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line · same train', other: '${n} lines · same train', ), 
+			'train.oneLine' => '1 line',
+			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, other: '${n} lines · same train', ), 
 			'train.maybeRunning' => 'Service that day unconfirmed',
 			'train.none' => 'Not rideable that day',
 			'train.atStation' => 'Trains stopping here',
@@ -2945,9 +2946,9 @@ extension on TranslationsEn {
 			'pack.refusedSignature' => 'Signature check failed. Not downloaded',
 			'pack.refusedFormat' => 'Invalid data format. Not downloaded',
 			'pack.refusedDowngrade' => 'Older than data seen before. Not downloaded',
-			'pack.needsApp' => 'New data needs an app update',
 			_ => null,
 		} ?? switch (path) {
+			'pack.needsApp' => 'New data needs an app update',
 			'pack.noSpace' => ({required Object size}) => 'Not enough storage. Needs ${size} MB',
 			'pack.failed' => 'Download failed. Current data unchanged',
 			'pack.checkFailed' => 'Couldn\'t connect. Check your network',

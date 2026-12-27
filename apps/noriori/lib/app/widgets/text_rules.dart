@@ -423,6 +423,20 @@ double textWidth(BuildContext context, String text, TextStyle? style) {
   return width;
 }
 
+/// 화면과 같은 글꼴·배율로 잰 한 줄의 높이
+double textHeight(BuildContext context, TextStyle? style) {
+  final painter = TextPainter(
+    text: TextSpan(text: '역', style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}
+
 /// [width]에 여러 줄로 접을 글의 [noWidow]. 영어의 마지막 두 낱말은 묶은 덩어리가 [width]보다 넓으면 묶지 않는다
 /// (묶으면 「Yamanote Lin/e」처럼 낱말 가운데서 끊긴다)
 String noWidowWithin(BuildContext context, String text, TextStyle? style, double width) {

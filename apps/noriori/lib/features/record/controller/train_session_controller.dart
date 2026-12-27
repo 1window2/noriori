@@ -282,7 +282,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
 
   DateSpan? get _raw => state.dateInput == null ? null : DateSpan.parse(state.dateInput!);
 
-  /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6).
+  /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6). 열차의 판은 적은 날짜([_raw])로 고른다: 첫 판보다 앞인지는 그래야 안다.
   DateSpan? get _date => _network.rideDate(_raw);
 
   /// 겹쳐 부른 열기 가운데 마지막 것만 상태를 채운다.
@@ -294,7 +294,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final train = _trains.train(trainId);
     if (train == null || train.editions.isEmpty) return false;
     final today = ref.read(rideDefaultDateProvider);
-    final running = !_trains.editionOn(train, _network.rideDate(DateSpan.parse(today))).note.notRunning;
+    final running = !_trains.editionOn(train, DateSpan.parse(today)).note.notRunning;
     if (!await _load(train, running ? today : null)) return true;
     if (fromNode == null) return true;
     // 그 역에서 탈 수 있는 갈래가 먼저다. 처음 갈래에 있으면 그대로 둔다
@@ -380,10 +380,10 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   void _lay({bool first = false}) {
     final train = state.train!;
     final day = _date;
-    final (:index, :note) = _trains.editionOn(train, day);
+    final (:index, :note) = _trains.editionOn(train, _raw);
     final edition = train.editions[index];
     // 연도나 달만 아는 날짜가 여러 판에 걸치면 그 판들의 경로와 정차역을 모두 편다
-    final also = [for (final i in _trains.editionsOn(train, day)) if (i != index) train.editions[i]];
+    final also = [for (final i in _trains.editionsOn(train, _raw)) if (i != index) train.editions[i]];
     final branches = trainBranches(_trains, edition, date: day, also: also);
     // 앞 날짜에 갈래가 없었으면(그날 선로가 없음) 이어 볼 갈래도 없다
     final kept = first || state.branches.isEmpty ? -1 : _sameBranch(state.branches[state.branch], branches);
@@ -414,7 +414,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   String _subtitleOf(TrainBranch shown) {
     final train = state.train!;
     final book = ref.read(nameBookProvider);
-    final ends = state.branches.length == 1 ? _trains.spanOf(train, _date) : null;
+    final ends = state.branches.length == 1 ? _trains.spanOf(train, _raw) : null;
     final (from, to) = ends == null ? (shown.rows.first.node, shown.rows.last.node) : (ends.from, ends.to);
     final span = '${nameIn(state.names, from)}–${nameIn(state.names, to)}';
     return [

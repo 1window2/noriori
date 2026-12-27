@@ -325,7 +325,8 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                 spacing: 4,
                 children: [
                   if (unsure != null) _DateBand(key: const ValueKey('train-date-note'), text: unsure, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
-                  if (state.notice case final notice?)
+                  // 그날 다니지 않는다는 띠가 위에 있으면 날짜부터 고쳐야 하므로, 구간을 다시 고르라는 말은 겹쳐 적지 않는다
+                  if (state.notice case final notice? when blocked == null)
                     _DateBand(key: const ValueKey('train-notice'), text: notice, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
                   if (whole != null)
                     Align(
@@ -434,7 +435,7 @@ class _DateBand extends StatelessWidget {
       );
 }
 
-/// 고른 구간의 요약: 노선 색 띠와 「노선 n · 같은 열차로 직통」. 누르면 노선마다의 거리(연결선·지선까지)를 펼친다.
+/// 고른 구간의 요약: 노선 색 띠와 「노선 n · 같은 열차로 직통」(노선이 하나면 「노선 1」). 누르면 노선마다의 거리(연결선·지선까지)를 펼친다.
 class _RouteSummary extends ConsumerWidget {
   const _RouteSummary({required this.state, required this.expanded, required this.onToggle});
 
@@ -457,7 +458,9 @@ class _RouteSummary extends ConsumerWidget {
       marks: ref.watch(routeMarksProvider).value,
       sameNamed: ref.watch(sameNamedProvider).value ?? SameNames.none,
     );
-    final label = t.through(n: {for (final leg in state.summary) leg.lineId}.length);
+    // 노선이 하나면 이어 달린다는 말이 뜻이 없다
+    final lines = {for (final leg in state.summary) leg.lineId}.length;
+    final label = lines == 1 ? t.oneLine : t.through(n: lines);
     // 노선마다의 거리. 본선이 아닌 선로(우메다 화물선, 나카가와 단락선)는 그 이름까지 적는다
     final book = ref.watch(nameBookOnProvider(journey.day?.lo));
     final parts = <({String name, int meters})>[];

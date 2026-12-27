@@ -62,6 +62,38 @@ void main() {
     expect(find.text(t.journey.boundaryPassed), findsOneWidget);
   });
 
+  testWidgets('통과 경계: 「통과」와 줄기의 흰 점이 역 이름의 첫 줄에 서고, 아래에 칩이 붙어도 처지지 않는다', (tester) async {
+    for (final forks in [0, 1]) {
+      await pump(
+        tester,
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          JourneyStationRow(
+            name: const StopTitle('신이마미야'),
+            role: StationRole.boundary,
+            call: const BoundaryCall(BoundaryKind.passed),
+            forks: forks,
+            onFork: forks == 0 ? null : () {},
+          ),
+        ]),
+      );
+      final row = tester.getRect(find.byType(JourneyStationRow));
+      final name = tester.getRect(find.text('신이마미야'));
+      final word = tester.getRect(find.text(t.journey.boundaryPassed));
+      expect(find.byType(OtherRoutesChip), forks == 0 ? findsNothing : findsOneWidget);
+      expect(word.top, closeTo(name.top, .5), reason: '칩 $forks');
+      expect(row.height, forks == 0 ? 36 : greaterThan(70));
+      final tokens = tester.element(find.byType(JourneyStationRow)).tokens;
+      final stem = find.descendant(of: find.byType(JourneyStationRow), matching: find.byType(CustomPaint)).first;
+      expect(
+        tester.renderObject(stem),
+        paints
+          ..rect(color: tokens.lineRidden)
+          ..rect(color: tokens.lineRidden)
+          ..circle(x: stemWidth / 2, y: name.center.dy - row.top, radius: 2, color: tokens.surface),
+      );
+    }
+  });
+
   testWidgets('「다른 경로」 칩은 누르고 읽는 자리의 높이가 48이고, 그 끝을 눌러도 열린다', (tester) async {
     final handle = tester.ensureSemantics();
     var opened = 0;

@@ -2057,6 +2057,9 @@ class Translations$train$ko {
 	/// ko: '$lines 미승차'
 	String missed({required Object lines}) => '${lines} 미승차';
 
+	/// ko: '노선 1'
+	String get oneLine => '노선 1';
+
 	/// ko: '(other) {노선 $n · 같은 열차로 직통}'
 	String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '노선 ${n} · 같은 열차로 직통',
@@ -4589,6 +4592,7 @@ extension on Translations {
 			'train.elsewhere' => '다른 역에서 승하차 · 여러 노선 한 번에 기록',
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => '${lines} 미승차',
+			'train.oneLine' => '노선 1',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n} · 같은 열차로 직통', ), 
 			'train.maybeRunning' => '그날 운행 여부 미확인',
 			'train.none' => '그날 탈 수 없는 구간',
@@ -4939,9 +4943,9 @@ extension on Translations {
 			'pack.refusedSignature' => '서명 확인 실패 · 받지 않음',
 			'pack.refusedFormat' => '데이터 형식 오류 · 받지 않음',
 			'pack.refusedDowngrade' => '이전에 본 것보다 오래된 데이터 · 받지 않음',
-			'pack.needsApp' => '새 데이터는 앱 업데이트 필요',
 			_ => null,
 		} ?? switch (path) {
+			'pack.needsApp' => '새 데이터는 앱 업데이트 필요',
 			'pack.noSpace' => ({required Object size}) => '저장 공간 부족 · ${size} MB 필요',
 			'pack.failed' => '내려받기 실패 · 사용 중인 데이터는 그대로',
 			'pack.checkFailed' => '연결 실패 · 네트워크 확인',

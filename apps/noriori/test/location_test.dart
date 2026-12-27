@@ -6,12 +6,13 @@ import 'package:noriori/app/location.dart';
 
 /// 정해 둔 답을 주는 위치 기능.
 final class _Geolocator extends GeolocatorPlatform {
-  _Geolocator({this.on = true, this.permission = LocationPermission.whileInUse, this.error, this.last});
+  _Geolocator({this.on = true, this.permission = LocationPermission.whileInUse, this.error, this.last, this.lastError});
 
   final bool on;
   final LocationPermission permission;
   final Object? error;
   final Position? last;
+  final Object? lastError;
   Duration? limit;
 
   @override
@@ -31,7 +32,10 @@ final class _Geolocator extends GeolocatorPlatform {
   }
 
   @override
-  Future<Position?> getLastKnownPosition({bool forceLocationManager = false}) async => last;
+  Future<Position?> getLastKnownPosition({bool forceLocationManager = false}) async {
+    if (lastError case final error?) throw error;
+    return last;
+  }
 }
 
 Position _at(double lat) => Position(
@@ -71,6 +75,13 @@ void main() {
 
   test('찾지 못했어도 마지막으로 알던 위치가 있으면 그것을 쓴다', () async {
     expect(await read(_Geolocator(error: TimeoutException('늦음'), last: _at(43))), isA<LocationOk>().having((at) => at.lat, 'lat', 43));
+  });
+
+  test('마지막 위치를 읽다가 던져도 새지 않고 까닭대로 답한다', () async {
+    Future<LocationResult> fail(Object error) => read(_Geolocator(error: TimeoutException('늦음'), lastError: error));
+    expect(await fail(StateError('기기 오류')), isA<LocationUnavailable>());
+    expect(await fail(const PermissionDeniedException('도중에 거뒀다')), isA<LocationDenied>());
+    expect(await fail(const LocationServiceDisabledException()), isA<LocationServiceOff>());
   });
 
   test('거절·영구 거절·꺼짐은 저마다 다르다', () async {

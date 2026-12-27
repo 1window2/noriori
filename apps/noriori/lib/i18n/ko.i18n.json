@@ -815,6 +815,7 @@
     "elsewhere": "다른 역에서 승하차 · 여러 노선 한 번에 기록",
     "missedLine": "$line $km km",
     "missed": "$lines 미승차",
+    "oneLine": "노선 1",
     "through": {
       "other": "노선 $n · 같은 열차로 직통"
     },

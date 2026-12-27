@@ -444,10 +444,14 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   }
 
   /// 화면 위 끝까지 펼치는 마지막 15%에서 0→1. 검색창·칩 아래에서 멈추는 짧은 내용이면 늘 0이다.
+  ///
+  /// 다 펼친 자리는 꼭 1이다. 시트는 높이를 비율로 들고 있어 되돌린 높이가 [_Stops.full]보다 아주 조금 모자랄 수 있고, 그대로 두면 0.9999…에 멈춰
+  /// 위 막대와 뒤의 지도를 막는 일이 켜지지 않는다. 멈춘 것으로 보는 폭은 [_followed]와 같다.
   double _morph(_Stops stops) {
     if (!stops.toTop || stops.full - stops.peek < 1) return 0;
     final span = (stops.full - stops.peek) * 0.15;
-    return ((_px - (stops.full - span)) / span).clamp(0.0, 1.0);
+    final morph = ((_px - (stops.full - span)) / span).clamp(0.0, 1.0);
+    return morph >= 0.999 || stops.full - _px < 0.5 ? 1 : morph;
   }
 
   Widget _surface(BuildContext context, ScrollController scroll, StationDetail detail, _Stops stops) {

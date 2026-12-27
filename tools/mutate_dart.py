@@ -330,8 +330,9 @@ M=[
  ('고른 열차가 서지 않는 경계는 통과',CORE+'network/journey_boundary.dart',"  if (seat == TrainSeam.passes) {","  if (seat == TrainSeam.passes && a.from.isEmpty) {"),
  ('고른 길이 달리는 칸만 칠함',CORE+'network/train_board.dart',"        if (on.contains(_network.groupOf(rows[g].node)) && on.contains(_network.groupOf(rows[g + 1].node))) g,","        if (on.isNotEmpty) g,"),
  ('전체 수정은 저장된 이설 답을 읽음',CORE+'network/stored_journey.dart',"asOf: leg.resolveAsOf == null ? null : DateSpan.parse(leg.resolveAsOf!),","asOf: null,"),
- ('잠깐 읽지 못한 판은 지우지 않음',STORE+'startup/cold_start.dart',"        FileSystemException() => true,\n","        FileSystemException() => false,\n"),
+ ('잠깐 읽지 못한 판은 지우지 않음',STORE+'startup/cold_start.dart',"        FileSystemException(:final osError) => osError != null,\n","        FileSystemException() => false,\n"),
  ('있는데 읽지 못한 매니페스트의 판은 지우지 않음',STORE+'pack/pack_folder.dart',"        if (error is FileSystemException && error is! PathNotFoundException) rethrow;\n",""),
+ ('기준일보다 이른 날도 첫 판 앞이면 다니기 전',CORE+'network/named_trains.dart',"if (date != null && stateOfPeriod(date, ","if (date != null && network.rideDate(date) != null && stateOfPeriod(date, "),
  ('안내 구간에도 노선 전체의 그림',CORE+'network/route_marks.dart',"emblem: whole?.emblem, ",""),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을

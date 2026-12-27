@@ -156,6 +156,42 @@ void main() {
     await app.close();
   });
 
+  testWidgets('어느 화면 높이에서든 다 펼치면 위 막대가 서고 뒤의 지도를 읽지 않는다', skip: noPack != null, (tester) async {
+    bool blocks() => tester.widgetList<BlockSemantics>(find.descendant(of: find.byType(StationPanel), matching: find.byType(BlockSemantics))).any((b) => b.blocking);
+    // 높이의 비율로 되돌린 자리는 화면마다 끝자리가 다르게 떨어진다
+    for (final (height, bar) in const [(844.0, 24.0), (852.0, 59.0), (874.0, 62.0), (915.4, 36.6), (923.3, 41.9), (667.0, 20.0)]) {
+      final app = await pumpStationApp(tester, rig, size: Size(390, height), statusBar: bar);
+      await app.tapStation(_shinjuku);
+      expect(blocks(), isFalse, reason: '접힌 패널은 지도와 함께 읽는다');
+      await app.expand();
+      final why = '$height · $bar';
+      expect(app.radius(), 0, reason: why);
+      expect(blocks(), isTrue, reason: why);
+      await tester.drag(app._surface, const Offset(0, -260));
+      await app.settle();
+      expect(find.byTooltip('역 상세 접기').hitTestable(), findsOneWidget, reason: why);
+      await app.close();
+    }
+  });
+
+  testWidgets('위 끝에서 0.1픽셀 모자라게 멈춰도 다 펼친 것이다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 24);
+    await app.tapStation(_shinjuku);
+    await app.expand();
+    final sheet = tester.widget<DraggableScrollableSheet>(find.descendant(of: find.byType(StationPanel), matching: find.byType(DraggableScrollableSheet)));
+    final controller = sheet.controller!;
+    controller.jumpTo(controller.pixelsToSize(controller.pixels - 0.1));
+    await app.settle();
+    expect(app.radius(), 0);
+    expect(tester.widgetList<BlockSemantics>(find.descendant(of: find.byType(StationPanel), matching: find.byType(BlockSemantics))).any((b) => b.blocking), isTrue);
+    // 모자란 만큼은 첫 끌기가 패널을 올리는 데 쓴다
+    await tester.drag(app._surface, const Offset(0, -40));
+    await tester.drag(app._surface, const Offset(0, -260));
+    await app.settle();
+    expect(find.byTooltip('역 상세 접기'), findsOneWidget);
+    await app.close();
+  });
+
   testWidgets('끌어 올리고 내리면 멈추는 자리에 붙고, 끝까지 내리면 닫힌다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig, statusBar: 24);
     await app.tapStation(_shinjuku);
