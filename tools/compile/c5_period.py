@@ -313,13 +313,13 @@ _NOSHAPE={o_ for o_,x_ in _BP.items() if x_.get('allow_shape') is False}
 # 노선 기호 그림(규칙 tools/emblems.py): 행·파일의 문제는 여기서 멈춘다. 줄(대상·기호 글자. 글자 없는 기호는 그 ID, _emb.key) → (기호, 확실히 쓰이기 시작한 날, 끝나기 시작하는 날)
 _EM=ovr('emblems.json')['rows']
 for x_ in _emb.problems(_EM,_BP):err('emblem_bad',x_)
-_EUSE={};_ESKIP=set()   # (대상·기호 글자·구간 또는 None(전체)) → 그림, 그림이 붙지 않는 구간
+_EUSE=collections.defaultdict(list);_ESKIP=set()   # (대상·기호 글자·구간 또는 None(전체)) → 그림, 그림이 붙지 않는 구간
 for x_ in _EM:
     if x_['operator'] not in ops:err('emblem_operator',(x_['id'],x_['operator']))
     for u_ in x_.get('uses') or []:
         _,a_,b_,_=per4(u_['from'],u_.get('to') or 'ongoing')
         for o_ in u_['of']:
-            for s_ in [_emb.section(s_) for s_ in u_['only']] if u_.get('only') else [None]:_EUSE[(o_,_emb.key(x_),s_)]=(x_['id'],a_,b_)
+            for s_ in [_emb.section(s_) for s_ in u_['only']] if u_.get('only') else [None]:_EUSE[(o_,_emb.key(x_),s_)].append((x_['id'],a_,b_))
         _ESKIP|={(o_,_emb.key(x_),_emb.section(s_)) for o_ in u_['of'] for s_ in u_.get('except') or []}
 t('emblem',['id','code','show','official','vector','combine_vector','aspect','circle','rim','clear','min_dp','src'],
   [(x_['id'],x_.get('code'),v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
@@ -337,15 +337,16 @@ def _with_emblem(owner_,m_):
     # 그 구간에만 붙는 그림(only)이 먼저, 없으면 노선·계통 전체의 그림
     k_=next((k_ for k_ in ((owner_,c_,sec_),(owner_,c_,None)) if k_ in _EUSE and not (skip_ and k_[2] is None)),None)
     if c_ is None or k_ is None:return [m_[:4]+(None,)+m_[4:]]
-    e_,a_,b_=_EUSE[k_];_eused.add(k_)
-    lo_,sure_,end_,hi_=per4(f_,u_)
-    if hi_<=a_ or lo_>=b_:return [m_[:4]+(None,)+m_[4:]]
-    out_=[]
-    if sure_<a_:out_.append((sec_,(f_,a_),c_,s_,None,w_,src_));f_=a_
-    tail_=None
-    if end_>b_:tail_=(sec_,(b_,u_),c_,s_,None,w_,src_);u_=b_
-    out_.append((sec_,(f_,u_),c_,s_,e_,w_,src_))
-    return out_+([tail_] if tail_ else [])
+    _eused.add(k_);out_=[];rest_=(f_,u_)
+    # 그림이 바뀐 기호는 그림마다 기간이 하나씩이다(기간은 겹치지 않는다: _emb.problems). 이른 그림부터 붙이고 남은 뒤쪽을 다음 그림에 넘긴다
+    for e_,a_,b_ in sorted(_EUSE[k_],key=lambda x_:x_[1]):
+        f_,u_=rest_;lo_,sure_,end_,hi_=per4(f_,u_)
+        if hi_<=a_ or lo_>=b_:continue
+        if sure_<a_:out_.append((sec_,(f_,a_),c_,s_,None,w_,src_));f_=a_
+        rest_=(b_,u_) if end_>b_ else None
+        out_.append((sec_,(f_,b_ if rest_ else u_),c_,s_,e_,w_,src_))
+        if not rest_:break
+    return out_+([(sec_,rest_,c_,s_,None,w_,src_)] if rest_ else [])
 def _blocked(lines_,lo_,hi_):
     """그 기간에 그 노선들 칸을 맡은 운영사 가운데 노선 기호 꼴을 막은 곳이 있는가"""
     return any(o_ in _NOSHAPE and f_<hi_ and lo_<u_ for l_ in lines_ for o_,f_,u_ in _LOPS.get(l_,()))
@@ -444,6 +445,6 @@ t('alias_section',['id','seq','line_id','route_id','from_node','to_node'],_as)
 print('구간 찾는 말',len(_asid),'대상 구간',len(_as))
 print('노선 기호 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이라 뺀 행',len(_scout),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_mark_drop))
 # 기호를 쓴다고 적은 대상에 같은 기호 글자의 줄이 없으면(노선 ID 잘못 등) 그림이 소리 없이 빠진다
-for k_ in sorted(set(_EUSE)-_eused,key=str):err('emblem_use_no_row',k_+(_EUSE[k_][0],))
+for k_ in sorted(set(_EUSE)-_eused,key=str):err('emblem_use_no_row',k_+(_EUSE[k_][0][0],))
 for k_ in sorted(_ESKIP-_eskipped):err('emblem_except_no_row',k_)
 print('노선 기호 그림:',len(_EM),'쓰는 대상',len(_eused),'그림이 붙은 행',sum(r_[6] is not None for r_ in _lc+_sc))

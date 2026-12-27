@@ -87,7 +87,9 @@ CUR_LINE={r[0] for r in m.execute("select distinct line_id from edge_attr where 
 CUR_ROUTE={r[0] for r in m.execute("select distinct route_id from route_stop where valid_to='ongoing'")}
 CUR_SERVICE={r[0] for r in m.execute("select distinct service_id from service_edition where valid_to='ongoing'")}
 CUR_TRAIN={r[0] for t in ('named_train','through_corridor') for r in m.execute(f"select id from {t} where valid_to='ongoing'")}
+LANES={r_['id']:r_['ja'] for r_ in json.load(open(os.path.join(ROOT,'data','overrides','through_corridors.json'),encoding='utf-8'))['rows']}   # 직통 띠는 이름 DB에 없다
 def label(e):
+    if e in LANES:return LANES[e]
     for t in ('node','line','archive','hub','operator','service','named_train'):
         if (t,e) in JA:return JA[(t,e)]
     if e.startswith('e_'):

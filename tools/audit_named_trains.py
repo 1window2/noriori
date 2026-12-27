@@ -4,6 +4,7 @@
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_named_trains.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다. 규칙이 정말 걸리는지는 tools/test_audit_named_trains.py가 본다
 import collections,datetime,json,os,re,sqlite3,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from lib import per4
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 END='9999-12-31'
 # 시작을 모르는 판(valid_from NULL)은 지금 시각표가 시작된 날(전국 다이어 개정)부터 기준일까지 다닐 수 있어야 한다
@@ -14,6 +15,8 @@ DIRECTIONAL=(('大垣–関ヶ原','n_ogaki','n_sekigahara'),('七飯–大沼',
 GENERIC={'特急','急行','快速','区間快速','特別快速','快速急行','準急','普通','各停','直通特急','ライナー','トロッコ列車','有料特急','寝台特急',
  'ひのとり','アーバンライナー','伊勢志摩ライナー','さくらライナー','ビスタカー','ロマンスカー','スペーシア','リバティ','ラビュー','Laview','レッドアロー','近鉄特急',
  'ブルートレイン','プレミアムカー','Q SEAT','ウィング・シート','阪伊特急','名伊特急','京伊特急','京奈特急','京橿特急','阪奈特急','吉野特急'}
+# 직통 띠 원본의 칸. 사람이 읽는 칸(ja·from_basis·trains·direct)은 DB에 없다. 여기에 없는 칸이 생기면 감사도 함께 고쳐야 한다
+LANE={'id','ja','tier','from','from_basis','to','trains','direct','skips_stations','parts','stops','src','confirmed_from','direction'}
 KINDS={'shinkansen','ltd_exp','express','rapid','local','liner','airport','sightseeing','night','route_group'}
 TITLES={
  'K289':'열차 경로의 부분이 이어지지 않음(같은 역이 아니거나 선로 연결이 없음)',
@@ -187,7 +190,7 @@ def _trains(S,m,said,R):
                 if sp and (sp[0][1]!=pt[0][1] or sp[-1][1]!=pt[-1][2]):R['K291'].append((*w,'경로의 두 끝이 정차역이 아님',sp[0][1],sp[-1][1]))
                 if len(sp)==1:R['K291'].append((*w,'정차역이 하나뿐'))
                 # ---- K292 분모 밖 칸과 본선 곁 지선
-                ex={e for e in es_ if any(x<=d<y for x,y in S.extra.get(e,()))};told={e for z in pv.get('extra',()) if str(z.get('why') or '').strip() for e in z['edges']}
+                ex={e for e in es_ if any(x<b and a<y for x,y in S.extra.get(e,()))};told={e for z in pv.get('extra',()) if str(z.get('why') or '').strip() for e in z['edges']}
                 if ex-told:R['K292'].append((*w,'까닭 없는 분모 밖 칸',sorted(ex-told)))
                 if told-ex:R['K292'].append((*w,'지나지 않는 칸의 까닭',sorted(told-ex)))
                 halts={n for _,n,_ in sp};side=set();sect={frozenset(x[1:]) for x in DIRECTIONAL}
@@ -339,15 +342,26 @@ def _same(m,n,said,lanes,R):
     match('경로',{(i,k,j):[(p['label_ja'],p['label_ko'],p['label_en'],p['direction'],p['condition'],int(p['default']))] for i,k,j,p in P},by(m,'select train_id,edition,path,label_ja,label_ko,label_en,direction,condition,is_default from named_train_path',3))
     match('부분',{(i,k,j):[tuple(z) for z in p['parts']] for i,k,j,p in P if p['parts']},by(m,'select train_id,edition,path,route_id,from_node,to_node from named_train_part order by train_id,edition,path,seq',3))
     match('정차역',{(i,k,j):[tuple(z) for z in p['stops']] for i,k,j,p in P if p['stops']},by(m,'select train_id,edition,path,part_seq,node_id,use from named_train_stop order by train_id,edition,path,pos',3))
-    match('경로의 근거',{(i,k,j):True for i,k,j,p in P},{(i,k,j):any(p['src']['url'] in s for a,b,c,p in P if (a,b,c)==(i,k,j)) for i,k,j,s in q(m,'select train_id,edition,path,src from named_train_path')})
+    # 근거 글은 통째로 견준다. 주소만 보면 열람일·인용과 까닭(extra·branch·parallel·reverse·suspended)이 빠져도 모른다
+    said_=lambda s:s['url']+f" ({s['read_on']} 열람)"+(' '+s['quote'] if s.get('quote') else '')
+    def whys(p):return [z['why'] for c in ('extra','branch','parallel') for z in p.get(c) or ()]+[z for z in (p.get('reverse'),) if z]
+    match('경로의 근거',{(i,k,j):[(' | '.join([said_(p['src']),*whys(p)]),)] for i,k,j,p in P},by(m,'select train_id,edition,path,src from named_train_path',3))
+    match('판의 근거',{(i,k):[(' | '.join(dict.fromkeys(p['src']['url'] for p in e['paths']))+''.join(f" | 운휴 {z['from']}~{z['to']}: {z['why']}" for z in e.get('suspended') or ()),)] for i,k,e in E},by(m,'select train_id,edition,src from named_train_edition',2))
+    # 날짜 칸의 _lo·_hi는 앱이 견주는 값이다. 원문이 같아도 따로 어긋날 수 있다
+    span=lambda x:[tuple(per4(x['from'],x['to']))];LH='valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi'
+    match('열차의 기간',{i:span({'from':x['editions'][0]['from'],'to':x['editions'][-1]['to']}) for i,x in said.items()},by(m,f'select id,{LH} from named_train',1))
+    match('판의 기간',{(i,k):span(e) for i,k,e in E},by(m,f'select train_id,edition,{LH} from named_train_edition',2))
+    match('띠의 기간',{i:span(x) for i,x in lanes.items()},by(m,f'select id,{LH} from through_corridor',1))
     match('이름',{(i,l):[(x[l],x['kana'] if l=='ja' else None)] for i,x in said.items() for l in('ja','ko','en')},by(n,"select entity_id,lang,text,kana from name where entity_type='named_train'",2))
-    match('이름의 출처',{(i,l):[(x[l+'_source'],)] for i,x in said.items() for l in('ko','en')},by(n,"select entity_id,lang,source from name where entity_type='named_train' and lang<>'ja'",2))
+    match('이름의 출처',{(i,l):[(x[l+'_source'],)] for i,x in said.items() for l in('ko','en')}|{(i,'ja'):[('wikipedia' if 'wikipedia.org' in x['name_src']['url'] else 'official',)] for i,x in said.items()},by(n,"select entity_id,lang,source from name where entity_type='named_train'",2))
     match('별칭',{i:sorted((a['lang'],a['text'],a['kind']) for a in x['aliases']) for i,x in said.items() if x['aliases']},{i:sorted(v) for i,v in by(n,"select entity_id,lang,text,kind from alias where entity_type='named_train'",1).items()})
     match('띠',{i:[(x['tier'],x.get('direction','both'),x['from'],x['to'],x.get('confirmed_from'),int(bool(x['stops'])))] for i,x in lanes.items()},by(m,'select id,tier,direction,valid_from,valid_to,confirmed_from,stops_restricted from through_corridor',1))
     match('띠의 부분',{i:[tuple(z) for z in x['parts']] for i,x in lanes.items()},by(m,'select corridor_id,route_id,from_node,to_node from through_corridor_part order by corridor_id,seq',1))
     match('띠의 정차역',{i:[tuple(z) for z in x['stops']] for i,x in lanes.items() if x['stops']},by(m,'select corridor_id,part_seq,node_id from through_corridor_stop order by corridor_id,pos',1))
+    match('띠의 근거',{i:[(' | '.join((s.get('url') or s['doc'])+f" ({s.get('as_of') or ''})"+(' '+s['finding'] if s.get('finding') else '')+(f" 「{s['quote']}」" if s.get('quote') else '') for s in x['src']),)] for i,x in lanes.items()},by(m,'select id,src from through_corridor',1))
     # 통과역이 있는 띠에 정차역이 없으면 통과역에서도 한 번에 탄 것이 된다
     for i,x in lanes.items():
+        if set(x)-LANE:R['K302'].append((i,'감사가 모르는 칸',sorted(set(x)-LANE)))
         if x['skips_stations'] and not x['stops']:R['K302'].append((i,'통과역이 있는 띠인데 정차역이 없음'))
 def run(m,n,source,lanes,as_of):
     """[(K번호, 제목, 지적 줄)]. source는 named_trains.json, lanes는 through_corridors.json의 내용(까닭 칸과 원본 대조)"""

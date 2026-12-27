@@ -330,7 +330,7 @@ def made(r):
     return next((k for k,v in MADE if str(r.get('src') or '').startswith(v)),None)
 def problems(rows,pol,svgs=None):
     """행·파일의 문제 [(기호 ID, 까닭)]. 컴파일·감사·--check가 모두 이것을 본다. 하나라도 있으면 빌드가 멈춘다"""
-    bad=[];seen=set();used={}
+    bad=[];seen=set();used=collections.defaultdict(list)
     as_of=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))['as_of']
     svgs=vectors() if svgs is None else svgs
     num=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool)
@@ -394,8 +394,10 @@ def problems(rows,pol,svgs=None):
         elif art and abs(art-r['aspect'])>0.002*art:bad.append((i,f'aspect {r["aspect"]}가 그림({art:.4f})과 다름'))
         # 번호 칸이 든 그림은 역 번호와 이어 그릴 수 없다(00과 번호가 겹쳐 보임). 번호 칸이 없는 꼴을 combine으로 고르고, 바꿔 끼워도 자리가 같게 비율이 같아야 한다
         cv=next((x for x in full.get('variants') or [] if x.get('name')==full.get('combine')),None)
-        if r['show']=='vector' and r.get('layout') in NUMBERED:
-            if not cv:bad.append((i,'번호 칸이 든 꼴을 쓰는데 역 번호와 이어 그릴 꼴(combine)이 없음'))
+        # 글자 기호(code)를 글자 없는 그림(picture)으로 보이는 행도 같다: 그림과 번호만으로는 NK01의 NK가 사라진다
+        bare=bool(r.get('code')) and r.get('vector') in drawn and letter_height(svgs[r['vector']]) is None and picture_height(svgs[r['vector']]) is not None
+        if r['show']=='vector' and (r.get('layout') in NUMBERED or bare):
+            if not cv:bad.append((i,'번호 칸이 든 꼴이나 글자 없는 그림을 쓰는데 역 번호와 이어 그릴 꼴(combine)이 없음'))
             elif cv.get('layout') in NUMBERED:bad.append((i,f'combine {full["combine"]}에도 번호 칸이 있음'))
             elif cv.get('vector') in svgs:
                 if abs(cv['aspect']-r['aspect'])>0.01*r['aspect']:bad.append((i,'combine의 비율이 고른 꼴과 다름'))
@@ -413,7 +415,7 @@ def problems(rows,pol,svgs=None):
             if r.get('shape') and not f:bad.append((i,'윤곽 점검에 걸리지 않는데 예외(shape)가 있음'))
         if v['show']!='common_badge' and r.get('vector') in drawn:
             l=letter_height(svgs[r['vector']])
-            if r.get('textless'):
+            if r.get('textless') or bare:
                 if l is not None:bad.append((i,f'글자 없는 기호에 글자 묶음이 있음 {r["vector"]}'))
                 p_=picture_height(svgs[r['vector']])
                 if p_ is None:bad.append((i,f'그림 묶음(picture)이 없음 {r["vector"]}'))
@@ -433,11 +435,14 @@ def problems(rows,pol,svgs=None):
             for s in u.get('only') or []:
                 if not all(str(s.get(k) or '').strip() for k in ('route','from','to','why')):bad.append((i,'only(그림이 붙는 한 구간)에는 route·from·to·why'))
             if 'only' in u and (not u['only'] or u.get('except')):bad.append((i,'only는 비울 수 없고 except와 함께 쓰지 않음'))
-            # 한 대상의 같은 기호 글자에는 그림 하나. 한 구간에만 붙는 그림(only)은 그 구간끼리만 겹침을 본다
+            # 한 대상의 같은 기호 글자에는 그날 그림 하나(확실히 쓰던 기간이 겹치지 않으면 여럿). 한 구간에만 붙는 그림(only)은 그 구간끼리만 겹침을 본다
             for o in u['of']:
                 for at in [section(s) for s in u['only']] if u.get('only') else [None]:
-                    if (o,key(r),at) in used:bad.append((i,f'{o} {key(r)}를 {used[(o,key(r),at)]}도 씀'))
-                    used[(o,key(r),at)]=i
+                    if not all(u.get(k) is None or _day(u[k]) for k in ('from','to')):continue
+                    a_,b_=lohi(u['from'])[1],lohi(u['to'])[0] if u.get('to') else '9999-12-31'
+                    for j,c_,d_ in used[(o,key(r),at)]:
+                        if a_<d_ and c_<b_:bad.append((i,f'{o} {key(r)}를 {j}도 씀'))
+                    used[(o,key(r),at)].append((i,a_,b_))
     for d,_,fs in os.walk(os.path.join(ART,'official')):
         for f in fs:
             n=os.path.relpath(os.path.join(d,f),os.path.join(ART,'official')).replace(os.sep,'/')

@@ -592,7 +592,7 @@ void main() {
 
   testWidgets('글자 없는 그림 기호(신칸센): 그림만 그리고, 그릴 수 없으면 글자를 지어내지 않고 색 칩이다', (tester) async {
     final textless = [for (final r in drawn) if (r['textless'] == true) r['id'] as String];
-    expect(textless.length, 6);
+    expect(textless.length, 8);
     Finder text() => find.descendant(of: find.byType(LineMark), matching: find.byType(Text));
     const chip = Size(LineMark.chip, LineMark.chip);
     for (final id in textless) {

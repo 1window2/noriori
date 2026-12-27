@@ -42,6 +42,8 @@ class Audit(unittest.TestCase):
     # ---- K292 분모 밖 칸·지선
     def test_extra(s):s.hit('K292','nt_haruka','분모 밖',edit=lambda d:s.path('nt_haruka')(d).pop('extra'))
     def test_extra_stale(s):s.hit('K292','nt_nozomi','지나지 않는',edit=lambda d:s.path('nt_nozomi')(d).update(extra=[{'edges':['e_000701'],'why':'시험'}]))
+    def test_extra_ends_early(s):s.hit('K292','nt_haruka','분모 밖',edit=lambda d:s.path('nt_haruka')(d).pop('extra'),
+        sql=[("update edge_attr set valid_to_hi='2026-06-01',valid_to_lo='2026-06-01',valid_to='2026-06-01' where denominator_class='extra' and valid_to='ongoing' and edge_id='e_000701'",)])
     def test_branch(s):s.hit('K292','nt_kusatsu_shima','지선',edit=lambda d:s.path('nt_kusatsu_shima')(d).pop('branch'))
     # ---- K293 되돌이
     def test_reverse(s):s.hit('K293','nt_aoniyoshi','까닭 없는',edit=lambda d:s.path('nt_aoniyoshi')(d).pop('reverse'))
@@ -84,6 +86,12 @@ class Audit(unittest.TestCase):
     def test_source_path(s):s.hit('K302','nt_shonan','경로',sql=[("update named_train_path set condition='시험' where train_id='nt_shonan' and path=1",)])
     def test_source_stop_use(s):s.hit('K302','nt_hikari','정차역',sql=[("update named_train_stop set use='alight_only' where train_id='nt_hikari' and path=0 and pos=2",)])
     def test_source_name(s):s.hit('K302','nt_nozomi','이름의 출처',nsql=[("update name set source='rule' where entity_id='nt_nozomi' and lang='ko'",)])
+    def test_source_path_quote(s):s.hit('K302','nt_haruka','경로의 근거',sql=[("update named_train_path set src=substr(src,1,instr(src,' (')-1) where train_id='nt_haruka' and path=0",)])
+    def test_source_path_reason(s):s.hit('K302','nt_haruka','경로의 근거',edit=lambda d:s.path('nt_haruka')(d)['extra'][0].update(why='다른 까닭'))
+    def test_source_edition(s):s.hit('K302','nt_sakura','판의 근거',sql=[("update named_train_edition set src=substr(src,1,instr(src,' | 운휴')-1) where train_id='nt_sakura' and src like '% | 운휴%'",)])
+    def test_source_period(s):s.hit('K302','nt_meihan','판의 기간',sql=[("update named_train_edition set valid_from_hi=date(valid_from_hi,'+1 day') where train_id='nt_meihan' and edition=1",)])
+    def test_source_japanese(s):s.hit('K302','nt_nozomi','이름의 출처',nsql=[("update name set source='rule' where entity_id='nt_nozomi' and lang='ja'",)])
+    def test_source_corridor_evidence(s):s.hit('K302','tc_mie','띠의 근거',sql=[("update through_corridor set src='https://example.com' where id='tc_mie'",)])
     def test_source_corridor(s):s.hit('K302','tc_meitetsu_unuma_kowa','띠',sql=[("update through_corridor set direction='both' where id='tc_meitetsu_unuma_kowa'",)])
     def test_source_corridor_stop(s):s.hit('K302','tc_mie','띠의 정차역',sql=[("delete from through_corridor_stop where corridor_id='tc_mie' and pos=1",)])
     def test_every_rule_has_a_case(s):

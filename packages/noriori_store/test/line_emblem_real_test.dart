@@ -48,7 +48,8 @@ void main() {
     final textless = await db.customSelect('SELECT DISTINCT line_id FROM master.line_mark WHERE emblem IS NOT NULL AND code IS NULL').get();
     expect({for (final row in textless) row.read<String>('line_id')}, {
       'l_tokaido_shinkansen', 'l_sanyo_shinkansen', 'l_tohoku_shinkansen', 'l_joetsu_shinkansen', //
-      'l_hokuriku_shinkansen', 'l_hokkaido_shinkansen', 'l_kyushu_shinkansen', 'l_nishi_kyushu_shinkansen',
+      'l_hokuriku_shinkansen', 'l_hokkaido_shinkansen', 'l_kyushu_shinkansen', 'l_nishi_kyushu_shinkansen', //
+      'l_keishin_line', 'l_ishiyama_sakamoto_line',
     });
   }, skip: skip);
 

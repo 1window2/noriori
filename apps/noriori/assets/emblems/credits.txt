@@ -1,7 +1,7 @@
 Line symbols, their shapes and line codes belong to their respective railway operators. They are used only to identify the lines.
 This app is not affiliated with, sponsored by, or endorsed by any operator.
 
-The vector drawings of the 341 symbols are not original designs. Their outlines come from: vector files published by railway operators, 247 symbols (the outline coordinates were measured in the file and written into SVG files of this project); raster pictures published by the operators, 26 symbols (redrawn); photographs of station signs, 51 symbols (redrawn, credited below); pictures on Wikimedia Commons, 17 symbols (redrawn, credited below). Versions without a station number, or with the number 01, were laid out by this project from those outlines. No file supplied by an operator is included as it is.
+The vector drawings of the 345 symbols are not original designs. Their outlines come from: vector files published by railway operators, 253 symbols (the outline coordinates were measured in the file and written into SVG files of this project); raster pictures published by the operators, 26 symbols (redrawn); photographs of station signs, 51 symbols (redrawn, credited below); pictures on Wikimedia Commons, 15 symbols (redrawn, credited below). Versions without a station number, or with the number 01, were laid out by this project from those outlines. No file supplied by an operator is included as it is.
 
 No licence for the symbols or their shapes is given here. The Apache License 2.0 covers only what this project added: the file structure, the layout and the code. Drawings based on CC BY or CC BY-SA pictures stay under the licence listed for each of them.
 
@@ -43,13 +43,9 @@ o_jr_kyushu/shinkansen_nishi_kyushu.svg: based on "JRK Nagasaki-STA Shinkansen-G
 
 o_jr_kyushu/shinkansen.svg: based on "JR-Kumamoto-STA Shinkansen-Gate.jpg" by MaedaAkihiko, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:JR-Kumamoto-STA_Shinkansen-Gate.jpg. Changes: the pictogram alone was taken from the photograph, straightened, and redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
 
-o_jr_west/sanin_F.svg: based on "JRW san-F.svg" by SEASONposter, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:JRW_san-F.svg. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
-
 o_keihan/symbol_ishiyama.svg: based on "Keihan Ishiyama-Sakamoto line symbol.svg" by 京阪電気鉄道, Public domain, https://commons.wikimedia.org/wiki/File:Keihan_Ishiyama-Sakamoto_line_symbol.svg. Changes: redrawn as vector outlines in flat colours.
 
 o_keihan/symbol_keishin.svg: based on "Keihan Keishin line symbol.svg" by 京阪電気鉄道, Public domain, https://commons.wikimedia.org/wiki/File:Keihan_Keishin_line_symbol.svg. Changes: redrawn as vector outlines in flat colours.
-
-o_kita_osaka_kyuko/M.svg: based on "北大阪急行線" by 横浜国民, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:%E5%8C%97%E5%A4%A7%E9%98%AA%E6%80%A5%E8%A1%8C%E7%B7%9A.png. Changes: redrawn as vector outlines in flat colours. This drawing: CC BY-SA 4.0.
 
 a/o_kobe_dentetsu/KB.svg, b_01/o_kobe_dentetsu/KB.svg, o_kobe_dentetsu/KB.svg, o_kobe_dentetsu/KB_plate.svg: based on "Ao Stationnamesign.jpg" by Trainmath, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Ao_Stationnamesign.jpg. Changes: the symbol alone was taken from the photograph and redrawn as vector outlines in flat colours; the station number was left out or set to 01 and the letters were moved to fit. This drawing: CC BY-SA 4.0.
 

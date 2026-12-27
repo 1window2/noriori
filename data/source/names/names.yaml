@@ -53229,9 +53229,9 @@
 - {"entity_type": "node", "id": "n_kohinata_4_chome", "lang": "ja", "text": "清水谷町", "source": "hand", "valid_to": "[1966-04-01..1966-06-30]", "kana": "しみずだにまち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_kohinata_4_chome", "lang": "ko", "text": "시미즈다니마치", "source": "rule", "valid_to": "[1966-04-01..1966-06-30]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kohinata_4_chome", "lang": "en", "text": "Shimizudanimachi", "source": "rule", "valid_to": "[1966-04-01..1966-06-30]"}
-- {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "ja", "text": "大塚窪町", "source": "n05", "valid_to": "[1965-XX-XX..1966-XX-XX]", "kana": "おおつかくぼまち", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "ko", "text": "오츠카쿠보마치", "source": "rule", "valid_to": "[1965-XX-XX..1966-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "en", "text": "Otsukakubomachi", "source": "rule", "valid_to": "[1965-XX-XX..1966-XX-XX]"}
+- {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "ja", "text": "大塚窪町", "source": "hand", "valid_to": "[1966-04-01..1966-06-30]", "kana": "おおつかくぼまち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "ko", "text": "오츠카쿠보마치", "source": "rule", "valid_to": "[1966-04-01..1966-06-30]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otsuka_2_chome", "lang": "en", "text": "Otsukakubomachi", "source": "rule", "valid_to": "[1966-04-01..1966-06-30]"}
 - {"entity_type": "node", "id": "n_otsuka_3_chome", "lang": "ja", "text": "大塚仲町", "source": "hand", "valid_to": "[1966-04-01..1966-06-30]", "kana": "おおつかなかまち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_otsuka_3_chome", "lang": "ko", "text": "오츠카나카마치", "source": "rule", "valid_to": "[1966-04-01..1966-06-30]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_otsuka_3_chome", "lang": "en", "text": "Otsukanakamachi", "source": "rule", "valid_to": "[1966-04-01..1966-06-30]"}
@@ -58460,9 +58460,12 @@
 - {"entity_type": "service", "id": "s_meitetsu_tsushima_jingumae_yatomi", "lang": "ko", "text": "메이테츠 츠시마선 (진구마에–야토미)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（鶴橋–近鉄奈良）", "kana": "ならせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (츠루하시–킨테츠나라)", "source": "hand"}
-- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（上本町–近鉄奈良）", "kana": "ならせん", "source": "hand", "valid_from": "[..2001-04-10]", "valid_to": "[2005-06-02..2006-10-16]"}
-- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (우에혼마치–킨테츠나라)", "source": "hand", "valid_from": "[..2001-04-10]", "valid_to": "[2005-06-02..2006-10-16]"}
-- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "en", "text": "Nara Line (Uehommachi~Kintetsu-Nara)", "source": "hand", "valid_from": "[..2001-04-10]", "valid_to": "[2005-06-02..2006-10-16]"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（上本町–近畿日本奈良）", "kana": "ならせん", "source": "hand", "valid_from": "1914-07-08", "valid_to": "1970-03-01"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (우에혼마치–킨키닛폰나라)", "source": "hand", "valid_from": "1914-07-08", "valid_to": "1970-03-01"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "en", "text": "Nara Line (Uehommachi~Kinkinippon-Nara)", "source": "hand", "valid_from": "1914-07-08", "valid_to": "1970-03-01"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（上本町–近鉄奈良）", "kana": "ならせん", "source": "hand", "valid_from": "1970-03-01", "valid_to": "[2005-06-02..2006-10-16]"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (우에혼마치–킨테츠나라)", "source": "hand", "valid_from": "1970-03-01", "valid_to": "[2005-06-02..2006-10-16]"}
+- {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "en", "text": "Nara Line (Uehommachi~Kintetsu-Nara)", "source": "hand", "valid_from": "1970-03-01", "valid_to": "[2005-06-02..2006-10-16]"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ja", "text": "奈良線（近鉄難波–近鉄奈良）", "kana": "ならせん", "source": "hand", "valid_from": "[2005-06-02..2006-10-16]", "valid_to": "2009-03-20"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "ko", "text": "킨테츠 나라선 (킨테츠난바–킨테츠나라)", "source": "hand", "valid_from": "[2005-06-02..2006-10-16]", "valid_to": "2009-03-20"}
 - {"entity_type": "service", "id": "s_kintetsu_nara_tsuruhashi_nara", "lang": "en", "text": "Nara Line (Kintetsunamba~Kintetsu-Nara)", "source": "hand", "valid_from": "[2005-06-02..2006-10-16]", "valid_to": "2009-03-20"}
