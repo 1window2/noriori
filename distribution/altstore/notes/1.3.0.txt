@@ -18,7 +18,7 @@ Map
 IMPROVED
 
 Map
-• Track added for 19 closed sections, 52 km in all, including the rest of the Oji Light Railway and the original route of the Meitetsu Ibi Line
+• Track added for 21 closed sections, 53 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway and the original route of the Meitetsu Ibi Line
 • City names now appear in three steps as you zoom in, major cities first
 
 Services and Lines
@@ -27,6 +27,8 @@ Services and Lines
 • Rides in Activity now show the same service names as in the ride list
 • Search results and station pages now show every line symbol used there, including the Hokuriku Shinkansen's
 • Stations a service can't reach from your boarding station are dimmed
+• JR West station numbers are written in full, such as JR-A31, and come first on station pages
+• Station numbers no longer appear on dates before they are known to have been in use
 
 Rides
 • A ride with one section the app can't read can still be split at its other stations
@@ -41,8 +43,9 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-27.6
-• Past timetables added for named trains, more than 1,000 editions in all
+Data Edition 2026-12-28.1
+• Past timetables added for 274 named trains, more than 1,200 editions in all
+• Start dates of about 2,100 station numbers corrected or narrowed down
 • 39 open questions about services, station numbers, symbols and former names resolved
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
 • Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin and Keihan Otsu lines, the Osaka Monorail and others

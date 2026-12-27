@@ -435,13 +435,23 @@ class _DateBand extends StatelessWidget {
       );
 }
 
-/// 고른 구간의 요약: 노선 색 띠와 「노선 n · 같은 열차로 직통」(노선이 하나면 「노선 1」). 누르면 노선마다의 거리(연결선·지선까지)를 펼친다.
+/// 고른 구간의 요약: 노선 색 띠와 「노선 n · 같은 열차로 직통」(노선이 하나면 「노선 1」). 누르면 노선마다 한 줄씩 거리를 펼치고, 연결선·지선은 그 줄의
+/// 덧말로 적는다.
 class _RouteSummary extends ConsumerWidget {
   const _RouteSummary({required this.state, required this.expanded, required this.onToggle});
 
   final TrainSessionState state;
   final bool expanded;
   final VoidCallback onToggle;
+
+  /// 노선 [line] 줄의 덧말: 달린 지선의 이름과 거리. 노선 전부를 지선 하나로 달렸으면 거리는 옆에 있으므로 이름만이다. 노선과 이름이 같은 지선은 적지 않는다.
+  static String? _branches(Map<String, String> routes, String line, LineShare share) {
+    final named = [
+      for (final branch in share.branches)
+        if (routes[branch.routeId] case final name? when name != line) branch.meters == share.meters ? name : '$name ${kmLabel(branch.meters)} km',
+    ];
+    return named.isEmpty ? null : named.join(' · ');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -458,25 +468,21 @@ class _RouteSummary extends ConsumerWidget {
       marks: ref.watch(routeMarksProvider).value,
       sameNamed: ref.watch(sameNamedProvider).value ?? SameNames.none,
     );
+    // 노선마다의 거리. 본선이 아닌 선로(우메다 화물선, 나카가와 단락선)는 그 노선의 덧말이라 줄 수가 「노선 n」과 같다
+    final routes = ref.watch(nameBookOnProvider(journey.day?.lo)).routes;
+    final parts = [
+      for (final share in lineShares(ref.watch(networkProvider), journey))
+        (name: nameIn(state.lines, share.lineId), meters: share.meters, sub: _branches(routes, nameIn(state.lines, share.lineId), share)),
+    ];
     // 노선이 하나면 이어 달린다는 말이 뜻이 없다
-    final lines = {for (final leg in state.summary) leg.lineId}.length;
-    final label = lines == 1 ? t.oneLine : t.through(n: lines);
-    // 노선마다의 거리. 본선이 아닌 선로(우메다 화물선, 나카가와 단락선)는 그 이름까지 적는다
-    final book = ref.watch(nameBookOnProvider(journey.day?.lo));
-    final parts = <({String name, int meters})>[];
-    for (final leg in journey.legs) {
-      final line = nameIn(state.lines, leg.lineId);
-      final branch = ref.watch(networkProvider).routes[leg.routeId]?.role == 'main' ? null : book.routes[leg.routeId];
-      final name = branch == null || branch == line ? line : '$line($branch)';
-      parts.lastOrNull?.name == name ? parts.add((name: name, meters: parts.removeLast().meters + leg.meters)) : parts.add((name: name, meters: leg.meters));
-    }
+    final label = parts.length == 1 ? t.oneLine : t.through(n: parts.length);
     final muted = text.bodySmall?.copyWith(color: tokens.textMuted);
     return TapSemantics(
       container: true,
       expanded: expanded,
       label: [
         label,
-        if (expanded) for (final part in parts) '${part.name} ${kmLabel(part.meters)} km',
+        if (expanded) for (final part in parts) ...['${part.name} ${kmLabel(part.meters)} km', ?part.sub],
       ].join(', '),
       onTap: onToggle,
       child: InkWell(
@@ -503,8 +509,17 @@ class _RouteSummary extends ConsumerWidget {
                 for (final part in parts)
                   Row(
                     spacing: 12,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: NamesText(part.name, style: text.bodySmall)),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            NamesText(part.name, style: text.bodySmall),
+                            if (part.sub case final sub?) NamesText(sub, style: text.labelSmall?.copyWith(color: tokens.textMuted)),
+                          ],
+                        ),
+                      ),
                       Text('${kmLabel(part.meters)} km', style: muted?.copyWith(fontFeatures: tabularFigures)),
                     ],
                   ),

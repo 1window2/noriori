@@ -376,6 +376,23 @@ void main() {
       expect([for (final row in stationLineRows(net, hub, _day, marks: RouteMarks.empty)) row.lineId], ['l1', 'l2']);
     });
 
+    test('머리글은 JR-가 붙는 번호를 앞에 모으고, 그 안과 밖의 차례는 노선 줄 그대로다', () {
+      final ids = ['r1', 'r2', 'r3', 'r4'];
+      StationNumber number(String node, String text, String line, {String? lead}) =>
+          StationNumber(node: node, lineId: line, text: text, lead: lead, symbol: 'A', body: text.substring(text.length - 2), ord: 1, period: _p('1900-01-01'));
+      final net = _net(
+        [for (final (i, id) in ids.indexed) (id: id, line: 'l$i', nodes: ['b$i', 'c$i'], closed: false)],
+        hubs: {for (var i = 0; i < ids.length; i++) 'b$i': 'sh_b'},
+        numbers: [number('b0', 'A01', 'l0'), number('b1', 'JR-A31', 'l1', lead: 'JR'), number('b2', 'A11', 'l2'), number('b3', 'JR-A02', 'l3', lead: 'JR')],
+      );
+      final unit = stationUnitOf(net, 'sh_b')!;
+      final found = stationLineRows(net, unit, _day, marks: RouteMarks.empty);
+      expect([for (final row in found) row.lineId], ['l0', 'l1', 'l2', 'l3']);
+      final head = stationHeaderNumbers(net, unit, found, _day);
+      expect(head.former, isFalse);
+      expect([for (final n in head.numbers) n.text], ['JR-A31', 'JR-A02', 'A01', 'A11']);
+    });
+
     test('폐선은 마지막 날의 이웃과 옛 번호, 폐역의 머리글은 옛 번호', () {
       final gone = _p('1900-01-01', '2000-04-01');
       final net = _net(

@@ -102,10 +102,14 @@ void main() {
     expect(find.byType(RouteStrip), findsOneWidget);
     expect(shown('같은 열차로 직통'), findsOneWidget);
     // 펼치면 梅田貨物線(吹田貨物ターミナル～福島) 같은 지선까지 노선마다의 거리다
-    expect(shown('도카이도 본선(스이타 화물 터미널~후쿠시마)'), findsNothing);
+    expect(shown('스이타 화물 터미널~후쿠시마'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('train-route')));
     await app.settle(2);
-    expect(shown('도카이도 본선(스이타 화물 터미널~후쿠시마)'), findsOneWidget);
+    final opened = find.byKey(const ValueKey('train-route'));
+    expect(find.descendant(of: opened, matching: shown('스이타 화물 터미널~후쿠시마')), findsOneWidget);
+    // 본선과 지선이 한 줄이라 펼친 줄의 수가 「노선 n」이다
+    expect(find.descendant(of: opened, matching: shown('도카이도 본선', exact: true)), findsOneWidget);
+    expect(find.descendant(of: opened, matching: shown('노선 ${tester.widgetList(find.descendant(of: opened, matching: shown(' km'))).length - 1}')), findsOneWidget);
     expect(shown('환승'), findsNothing);
     await tester.tap(save());
     await app.settle();
@@ -342,6 +346,44 @@ void main() {
     });
   }, skip: noPack != null);
 
+  testWidgets('첫 운행일이 범위인 열차: 범위 앞은 막고, 범위 안은 확실하지 않다고만 하고, 뒤는 아무 말이 없다', (tester) async {
+    for (final (id, before, within, after) in const [
+      ('nt_sagami', '1955-03-24', ['1955-03-25', '1955-04-01', '1955-04-29'], '1955-04-30'),
+      ('nt_hakone', '1949-12-31', ['1950-01-01', '1950-02-01', '1950-04-29'], '1950-04-30'),
+    ]) {
+      for (final locale in AppLocale.values) {
+        final words = locale.buildSync().train;
+        await open(tester, '/train/$id', locale: locale, size: const Size(320, 640), scale: 1.2, (app) async {
+          final controller = app.container.read(trainSessionProvider.notifier);
+          Future<void> on(String date) async {
+            controller.setDate(date);
+            await app.settle(4);
+            expect(tester.takeException(), isNull, reason: '$id $date $locale');
+            // 범위 표기([1955-03-25..1955-04-30])가 글로 새지 않는다
+            expect(shown('..'), findsNothing, reason: '$id $date $locale');
+            expect(shown('['), findsNothing, reason: '$id $date $locale');
+          }
+
+          await on(before);
+          expect(stateOf(app).note, TrainDateNote.beforeStart, reason: id);
+          expect(find.descendant(of: blocked, matching: shown(words.beforeStart)), findsOneWidget, reason: id);
+          for (final date in within) {
+            await on(date);
+            expect(stateOf(app).note, TrainDateNote.maybe, reason: '$id $date');
+            expect(blocked, findsNothing, reason: '$id $date');
+            expect(find.descendant(of: caution, matching: shown(words.maybeRunning)), findsOneWidget, reason: '$id $date');
+          }
+          await on(after);
+          expect(stateOf(app).note, TrainDateNote.none, reason: id);
+          expect(blocked, findsNothing);
+          expect(caution, findsNothing);
+          // 다시 오늘로 돌아가면 지금 판이다
+          await on('2026-12-21');
+        });
+      }
+    }
+  }, skip: noPack != null);
+
   testWidgets('노조미 1949-12-31: 기준일보다 이른 날도 운행 시작 전이라 막는다', (tester) async {
     await open(tester, '/train/nt_nozomi', (app) async {
       await tapStop(app, '도쿄');
@@ -400,11 +442,11 @@ void main() {
   }, skip: noPack != null);
 
   testWidgets('시작일을 모르는 열차는 확인된 날 전에도 저장할 수 있고, 저장 단추 위에 경고가 남는다', (tester) async {
-    await open(tester, '/train/nt_lilac', (app) async {
+    await open(tester, '/train/nt_shinjuku_sazanami', (app) async {
       await tester.tap(pill('전 구간'));
       await app.settle(4);
       expect(caution, findsNothing);
-      app.container.read(trainSessionProvider.notifier).setDate('2017-03-03');
+      app.container.read(trainSessionProvider.notifier).setDate('1998-03-13');
       await app.settle(4);
       expect(stateOf(app).note, TrainDateNote.beforeConfirmed);
       expect(blocked, findsNothing);

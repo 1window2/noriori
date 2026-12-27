@@ -76,8 +76,8 @@ void main() {
     ];
   }
 
-  test('열차 269개의 모든 판·경로·방향이 두 끝과 가운데 역 쌍에서 법적 노선 구간으로 풀린다', () {
-    expect(network.data.trains, hasLength(269));
+  test('열차 274개의 모든 판·경로·방향이 두 끝과 가운데 역 쌍에서 법적 노선 구간으로 풀린다', () {
+    expect(network.data.trains, hasLength(274));
     final bad = <String>[];
     var checked = 0;
     final seen = <String>{};
@@ -86,6 +86,8 @@ void main() {
         for (final edition in train.editions) {
           // 날짜를 모르면 마지막 판만 푼다
           if (!date && edition != train.editions.last) continue;
+          // 기준일보다 이른 날은 날짜 모름으로 풀므로, 그 앞에서 끝난 판(1929년의 富士)은 고를 일이 없다
+          if (stateOnDay(network.floorDate, edition.period) == PeriodState.after) continue;
           for (final path in edition.paths) {
             final day = date ? dayOf(edition, path) : null;
             final span = day == null ? null : DateSpan.parse(day);
@@ -124,7 +126,7 @@ void main() {
     }
     printOnFailure('$checked쌍');
     expect(bad, isEmpty, reason: bad.take(60).join('\n'));
-    expect(seen, hasLength(269));
+    expect(seen, hasLength(274));
   }, skip: skip, timeout: const Timeout(Duration(minutes: 5)));
 
   const day = '2026-11-20'; // 금요일
@@ -180,15 +182,17 @@ void main() {
     expect((ended.note, ended.note.notRunning, ended.ways.isNotEmpty), (TrainDateNote.afterEnd, true, true));
   }, skip: skip);
 
-  test('실제로 다닌 날은 막지 않는다: 첫 판이 그 앞의 운행을 모르는 열차', () {
-    for (final (train, date) in const [
-      ('nt_tsugaru', '2005-08-01'),
-      ('nt_rakuraku', '2013-04-06'),
-      ('nt_kitami', '1988-05-01'),
-      ('nt_musashino', '2008-05-01'),
+  test('실제로 다닌 날은 막지 않는다: 앞 판을 찾은 열차와, 첫 판이 그 앞의 운행을 모르는 열차', () {
+    for (final (train, date, want) in const [
+      ('nt_tsugaru', '2005-08-01', TrainDateNote.none),
+      ('nt_rakuraku', '2013-04-06', TrainDateNote.none),
+      ('nt_kitami', '1988-05-01', TrainDateNote.none),
+      ('nt_musashino', '2008-05-01', TrainDateNote.none),
+      ('nt_unazuki', '1975-08-01', TrainDateNote.beforeConfirmed),
+      ('nt_shinjuku_sazanami', '1996-08-03', TrainDateNote.beforeConfirmed),
     ]) {
       final note = trains.editionOn(trains.train(train)!, DateSpan.parse(date)).note;
-      expect((note, note.notRunning), (TrainDateNote.beforeConfirmed, false), reason: '$train $date');
+      expect((note, note.notRunning), (want, false), reason: '$train $date');
     }
   }, skip: skip);
 
@@ -200,8 +204,8 @@ void main() {
     final legs = ask('nt_nozomi', 'n_tokyo', 'n_shin_osaka', null).initial!.legs;
     expect(trains.keeps('nt_nozomi', legs, date: DateSpan.parse('1949-12-31')), TrainRelease.notRunning);
     expect(trains.trainsBetween('n_tokyo', 'n_shin_osaka', date: DateSpan.parse('1949-12-31')), isEmpty);
-    // 전쟁 전에도 다닌 열차는 그 앞의 시작을 모를 뿐이라 막지 않는다
-    expect(trains.editionOn(trains.train('nt_kinu')!, DateSpan.parse('1940-05-01')).note, TrainDateNote.beforeConfirmed);
+    // 시작을 모르는 열차는 기준일보다 이른 날도 막지 않는다
+    expect(trains.editionOn(trains.train('nt_unazuki')!, DateSpan.parse('1940-05-01')).note, TrainDateNote.beforeConfirmed);
   }, skip: skip);
 
   test('옮기기 전의 高松역: 그날 서던 역에서 타고 내린다', () {

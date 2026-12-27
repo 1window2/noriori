@@ -50,6 +50,27 @@ void main() {
               via: journey.viaAt(i)),
       ];
 
+  test('역이 되기 전 신호장은 옛 계통에서 고를 수 없고, 역이 된 뒤의 계통에서는 고를 수 있다', () {
+    final splitter = ServiceSplitter(network);
+    Set<String> open(String id, String date) => splitter.openOn(service(id), DateSpan.parse(date));
+    final hanawa = open('s_hanawa_morioka_odate', '2000-07-01');
+    expect(hanawa, containsAll(['n_morioka', 'n_kuriyagawa', 'n_takizawa', 'n_odate']));
+    expect(hanawa.intersection({'n_aoyama_igr_iwate_galaxy', 'n_sugo'}), isEmpty);
+    final nagasaki = open('s_nagasaki_5', '1955-01-01');
+    expect(nagasaki, containsAll(['n_suishibashi', 'n_ourakaigandori']));
+    expect(nagasaki, isNot(contains('n_medical_center')));
+    expect(open('s_nagasaki_5', '2026-12-21'), contains('n_medical_center'));
+    // 모든 계통의 모든 판: 서는 역마다 그 노선에 서는 행이 있거나 행이 하나도 없다
+    for (final item in network.data.services) {
+      for (final edition in item.editions) {
+        for (final stop in splitter.halts(item, null, edition: edition)) {
+          final routes = {for (final part in edition.parts) part.routeId};
+          expect(network.hasStopRow(routes, stop.node) || !network.hasRow(routes, stop.node), isTrue, reason: '${item.id} ${stop.node}');
+        }
+      }
+    }
+  }, skip: skip);
+
   test('湖西線: 敦賀까지 늘어난 날(2006-10-21) 앞뒤 어느 날에도 山科–堅田에서 이 계통이 다닌 것이 확실하다', () {
     for (final date in ['2006-10-20', '2006-10-21', '2016-06-01', '2025-01-01']) {
       final journey = ride('n_yamashina', 'n_katata', date);

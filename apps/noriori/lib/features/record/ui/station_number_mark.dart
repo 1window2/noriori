@@ -9,7 +9,8 @@ import 'emblem_art.dart';
 import 'line_mark.dart';
 
 // 역 번호 표시 (DESIGN §8.4). 네 꼴이고 어느 것인지는 번호와 기호가 정한다.
-// - A 이은 꼴: 기호 그림 + 숫자. 테두리·바탕을 두르지 않는다. JR西日本의 JR-A47은 작은 JR 뒤에 [A] 47이다.
+// - A 이은 꼴: 기호 그림 + 숫자. 테두리·바탕을 두르지 않는다. JR西日本의 JR-A31은 [A] 뒤에 작고 흐린 JR-와 굵은 A31을 붙인다.
+//   기호 그림이 늘 맨 왼쪽이라 번호가 없는 노선의 기호와 한 세로줄에 선다.
 // - B 색 네모: 기호가 없거나 기호와 이어 그릴 수 없는 번호. 노선 색 네모 + 회사가 적는 글자 그대로. 네모가 기호와 같은 크기라 숫자가 다른 줄과 한 세로줄에 선다.
 // - C 기호만: 번호가 없는 노선의 기호. 줄표로 빈 번호를 적지 않고, 견본 번호 00이 든 그림도 쓰지 않는다. 기호도 없으면 노선 색 네모만 선다.
 // - D 옛 번호: 점선 테두리 안의 글자. 지금 기호로 보이지 않게 그림은 쓰지 않는다.
@@ -116,14 +117,20 @@ class StationNumberMark extends StatelessWidget {
         letterSpacing: 0,
       );
 
-  static TextStyle _lead(BuildContext context, double side) => TextStyle(
-        fontFamily: appFontFamily,
-        fontSize: side * 0.42,
-        height: 1,
-        fontWeight: FontWeight.w700,
-        color: context.tokens.textMuted,
-        letterSpacing: 0,
-      );
+  /// 기호 앞에 글자가 더 붙는 번호([StationNumber.lead])의 두 토막. 회사가 적는 글자를 모두 적되 덧글자는 작고 흐리게, 기호와 숫자는 옆 회사의 숫자와
+  /// 무게가 맞게 조금 작고 좁게 쓴다.
+  static TextStyle _lead(BuildContext context, double side) => _tight(context, side * 0.50, context.tokens.textMuted);
+  static TextStyle _leadCode(BuildContext context, double side) => _tight(context, side * 0.76, context.tokens.text);
+
+  static TextStyle _tight(BuildContext context, double size, Color color) =>
+      _digits(context, size).copyWith(fontSize: size, color: color, letterSpacing: size * -0.04);
+
+  /// 기호 그림 뒤에 적는 토막들. 덧글자가 없으면 숫자 하나다.
+  static List<(String, TextStyle)> _pieces(BuildContext context, StationNumber number, double side) {
+    if (number.lead == null) return [(number.body, _digits(context, side))];
+    final code = '${number.symbol ?? ''}${number.body}';
+    return [(number.text.substring(0, number.text.length - code.length), _lead(context, side)), (code, _leadCode(context, side))];
+  }
 
   static TextStyle _formerStyle(BuildContext context, double side) => TextStyle(
         fontFamily: appFontFamily,
@@ -166,10 +173,9 @@ class StationNumberMark extends StatelessWidget {
         return _measure(context, number!.text, _formerStyle(context, side)) + 12 + (until == null ? 0 : 6 + textWidth(context, until, _untilStyle(context)).ceilToDouble());
       case NumberForm.combined:
         final emblem = mark!.emblem == null ? null : numbered(mark.emblem!);
-        return (number!.lead == null ? 0 : _measure(context, number.lead!, _lead(context, side)) + side * 0.12) +
-            LineMark.widthOf(context, code: mark.code, shape: mark.shape, emblem: emblem, size: size) +
+        return LineMark.widthOf(context, code: mark.code, shape: mark.shape, emblem: emblem, size: size) +
             _gap(context, emblem, size) +
-            _measure(context, number.body, _digits(context, side));
+            [for (final (text, style) in _pieces(context, number!, side)) _measure(context, text, style)].fold(0, (sum, width) => sum + width);
     }
   }
 
@@ -216,13 +222,9 @@ class StationNumberMark extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (number!.lead case final lead?) ...[
-              Text(lead, style: _lead(context, side), textScaler: TextScaler.noScaling, maxLines: 1, softWrap: false),
-              SizedBox(width: side * 0.12),
-            ],
             LineMark(code: mark.code, shape: mark.shape, emblem: emblem, color: color, size: size),
             SizedBox(width: _gap(context, emblem, size)),
-            digits(number!.body),
+            for (final (text, style) in _pieces(context, number!, side)) Text(text, style: style, textScaler: TextScaler.noScaling, maxLines: 1, softWrap: false),
           ],
         );
       case NumberForm.tile:

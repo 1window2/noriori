@@ -169,7 +169,15 @@ List<TrainRow> _merged(Network network, List<({NetTrainPath path, TrainTrack tra
     }
     final order = flipped ? halts.reversed.toList() : halts;
     int along(TrainHalt halt) => flipped ? passed.last - passed[halt.cell] : passed[halt.cell];
-    int? origin;
+    // 거리는 바탕의 맨 위 역에서 잰다. 이미 있는 역 가운데 처음 만나는 것의 거리를 이어받는다: 이 경로가 가운데서 시작하거나 다른 역에서 시작해
+    // 도중에 만나도(名古屋와 大阪에서 떠나는 しなの) 한 기준이다
+    var origin = -along(order.first);
+    for (final halt in order) {
+      final met = find(halt.node, 0);
+      if (met < 0 || rows[met].at.length != 1) continue;
+      origin = rows[met].at.single - along(halt);
+      break;
+    }
     var at = -1;
     for (final (k, halt) in order.indexed) {
       var here = find(halt.node, at + 1);
@@ -194,16 +202,15 @@ List<TrainRow> _merged(Network network, List<({NetTrainPath path, TrainTrack tra
         rows.insert(here, (node: halt.node, ahead: {}, back: {}, at: {}, spot: spot));
       }
       final row = rows[here];
-      // 바탕의 맨 위 역에서 잰다. 이 경로가 가운데서 시작하면 처음 만난 역의 거리를 이어받는다
-      origin ??= row.at.length == 1 ? row.at.single - along(halt) : -along(halt);
       row.at.add(origin + along(halt));
       (flipped ? row.back : row.ahead).add(halt.use);
       if (!item.path.forward) (flipped ? row.ahead : row.back).add(halt.use.reversed);
       at = here;
     }
   }
+  final meters = _climbing([for (final row in rows) row.at.length == 1 ? row.at.single : null]);
   final out = [
-    for (final row in rows) TrainRow(node: row.node, ahead: row.ahead, back: row.back, meters: row.at.length == 1 ? row.at.single : null),
+    for (final (i, row) in rows.indexed) TrainRow(node: row.node, ahead: row.ahead, back: row.back, meters: meters[i]),
   ];
   if (!flippedLead) return out;
   // 기본 경로가 다니는 쪽이 위에서 아래다
@@ -212,6 +219,21 @@ List<TrainRow> _merged(Network network, List<({NetTrainPath path, TrainTrack tra
     for (final row in out.reversed)
       TrainRow(node: row.node, ahead: row._flipped.ahead, back: row._flipped.back, meters: total == null || row.meters == null ? null : total - row.meters!),
   ];
+}
+
+/// 줄마다의 거리 [meters]를 맨 위 줄에서 잰 값으로 맞추고, 아래로 갈수록 줄지 않는 것만 남긴다. 선로가 갈리는 경로(湖西線과 米原)는 한 길의 역을
+/// 모두 적고 다음 길을 적으므로, 앞뒤 줄과 차례가 어긋나는 거리는 하나로 말할 수 없어 비운다.
+List<int?> _climbing(List<int?> meters) {
+  final top = meters.firstOrNull ?? 0;
+  bool crossed(int i) {
+    final own = meters[i]!;
+    for (final (k, other) in meters.indexed) {
+      if (other != null && (k < i ? other > own : other < own)) return true;
+    }
+    return false;
+  }
+
+  return [for (final (i, own) in meters.indexed) own == null || crossed(i) ? null : own - top];
 }
 
 /// 경로의 구간 묶음 하나를 통째로 달리는 열차: 구간 [from]부터 [to]까지(둘 다 든다)의 칸이 열차의 길과 똑같다.
@@ -246,6 +268,30 @@ List<TrainRun> trainRuns(NamedTrains trains, Journey journey) {
     }
   }
   return found;
+}
+
+/// 여정이 한 노선에서 달린 거리와, 그 가운데 본선이 아닌 공식 계통(梅田貨物線)에서 달린 거리.
+typedef LineShare = ({String lineId, int meters, List<({String routeId, int meters})> branches});
+
+/// 여정 [journey]가 달린 노선마다의 거리. 노선도 지선도 처음 달린 차례로 한 번씩만이라, 수가 요약의 「노선 n」이다: 같은 노선을 떠났다가 다시 타거나
+/// (室蘭本線–千歳線–函館本線) 지선을 지나도 줄이 늘지 않는다.
+List<LineShare> lineShares(Network network, Journey journey) {
+  final lines = <String, int>{};
+  final branches = <String, Map<String, int>>{};
+  for (final leg in journey.legs) {
+    lines[leg.lineId] = (lines[leg.lineId] ?? 0) + leg.meters;
+    if (network.routes[leg.routeId]?.role == 'main') continue;
+    final own = branches[leg.lineId] ??= {};
+    own[leg.routeId] = (own[leg.routeId] ?? 0) + leg.meters;
+  }
+  return [
+    for (final MapEntry(key: line, value: meters) in lines.entries)
+      (
+        lineId: line,
+        meters: meters,
+        branches: [for (final MapEntry(key: route, value: meters) in (branches[line] ?? const <String, int>{}).entries) (routeId: route, meters: meters)],
+      ),
+  ];
 }
 
 /// 단락선으로 지나 타지 않은 선로 하나.

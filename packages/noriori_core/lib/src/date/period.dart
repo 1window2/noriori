@@ -93,6 +93,13 @@ Sure precedes(NetPeriod a, NetPeriod b) {
   return _le(a.toLo, b.fromHi) ? Sure.maybe : Sure.no;
 }
 
+/// 차례로 바뀐 두 기간에서 [b]가 [a]의 뒤인가. 잇닿을 수 있고([follows]) 더 늦게 시작한 쪽이다. 시작을 모르는 [b]는 [follows]로 가릴 수 없으므로,
+/// 끝을 아는 [a]보다 늦게 끝나고 [a]가 끝날 때 이미 시작했을 수 있으면 이어받은 것으로 본다.
+bool succeeds(NetPeriod a, NetPeriod b) {
+  if (b.startUnknown) return a.ended && _lt(a.toHi, b.toHi) && _le(a.toLo, b.fromHi);
+  return follows(a, b).possible && (_lt(a.fromLo, b.fromLo) || a.fromLo == b.fromLo && _lt(a.toHi, b.toHi));
+}
+
 /// 두 기간이 겹치는가. 좁게 보아도 겹치면 확실, 넓게 보아야 겹치면 아마다.
 Sure overlap(NetPeriod a, NetPeriod b) {
   if (!(_lt(a.fromLo, b.toHi) && _lt(b.fromLo, a.toHi))) return Sure.no;

@@ -368,7 +368,10 @@ RouteMark? numberMark(RouteMarks marks, StationNumber number, Iterable<String> n
     ],
     if (rows.any((row) => row.running)) ..._numbers(network, unit.nodes, day),
   ]);
-  if (current.isNotEmpty || rows.any((row) => row.running)) return (numbers: current, former: false);
+  if (current.isNotEmpty || rows.any((row) => row.running)) {
+    // `JR-`가 붙는 번호를 앞에 모은다. 다른 회사의 짧은 번호 사이에 긴 번호가 끼지 않는다
+    return (numbers: [...current.where((number) => number.lead != null), ...current.where((number) => number.lead == null)], former: false);
+  }
   return (numbers: _distinct([for (final row in rows) ...row.former]), former: true);
 }
 

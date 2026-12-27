@@ -61,13 +61,28 @@ void main() {
     expect(tester.widget<Text>(find.text('17')).style!.fontSize, closeTo(24 * 5 / 6, 0.01));
   });
 
-  testWidgets('A JR西日本: 작은 JR을 앞에 두고 기호와 숫자를 잇는다', (tester) async {
-    await _pump(tester, StationNumberMark(number: _number('JR-A47', lead: 'JR', symbol: 'A', body: '47'), mark: const RouteMark(owner: 'l', code: 'A'), color: 0x0072BC));
-    expect(_texts(tester), ['JR', '47']);
-    final lead = tester.widget<Text>(find.text('JR')).style!;
-    expect(lead.fontSize, closeTo(22 * 0.42, 0.01));
-    expect(tester.getTopLeft(find.text('JR')).dx, lessThan(tester.getTopLeft(find.byType(LineMark)).dx));
-    expect(tester.getTopLeft(find.byType(LineMark)).dx, lessThan(tester.getTopLeft(find.text('47')).dx));
+  testWidgets('A JR西日本: 기호가 맨 왼쪽이고 그 뒤에 작고 흐린 JR-와 굵은 A47을 붙인다', (tester) async {
+    await _pump(tester, StationNumberMark(number: _number('JR-A47', lead: 'JR', symbol: 'A', body: '47'), mark: const RouteMark(owner: 'l', code: 'A'), color: 0x0072BC, label: '비와코선, 역 번호 JR-A47'));
+    expect(_texts(tester), ['JR-', 'A47']);
+    final tokens = tester.element(find.text('JR-')).tokens;
+    final lead = tester.widget<Text>(find.text('JR-')).style!, code = tester.widget<Text>(find.text('A47')).style!;
+    expect((lead.fontSize, lead.fontWeight, lead.color), (22 * 0.50, FontWeight.w700, tokens.textMuted));
+    expect((code.fontSize, code.fontWeight, code.color), (22 * 0.76, FontWeight.w700, tokens.text));
+    expect(lead.letterSpacing, lessThan(0));
+    expect(code.letterSpacing, lessThan(0));
+    final (whole, mark) = (tester.getRect(find.byType(StationNumberMark)), tester.getRect(find.byType(LineMark)));
+    expect(mark.left, closeTo(whole.left, 0.01), reason: '번호가 없는 노선의 기호와 같은 세로줄이다');
+    expect(tester.getRect(find.text('JR-')).left, greaterThan(mark.right));
+    expect(tester.getRect(find.text('A47')).left, closeTo(tester.getRect(find.text('JR-')).right, 0.01));
+    expect(find.bySemanticsLabel('비와코선, 역 번호 JR-A47'), findsOneWidget);
+  });
+
+  testWidgets('JR-가 붙는 번호만 넓어진다', (tester) async {
+    await _pump(tester, const SizedBox());
+    final context = tester.element(find.byType(SizedBox).last);
+    double width(StationNumber number, String code) => StationNumberMark.widthOf(context, number: number, mark: RouteMark(owner: 'l', code: code));
+    expect(width(_number('B01', symbol: 'B', body: '01'), 'B'), lessThanOrEqualTo(64));
+    expect(width(_number('JR-A31', lead: 'JR', symbol: 'A', body: '31'), 'A'), inInclusiveRange(66, 84));
   });
 
   testWidgets('B 색 네모: 기호와 맞지 않는 번호는 기호와 같은 크기의 네모 뒤에 회사가 적는 글자 그대로다', (tester) async {

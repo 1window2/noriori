@@ -162,9 +162,10 @@ final class ServiceSplitter {
     return stops;
   }
 
-  /// 계통 [route]의 열차가 [node]에 [on]에(없으면 판 [edition]의 기간에) 서는가. 그 노선의 정차 행이 없는 역은 판의 정차역 목록을 따른다.
+  /// 계통 [route]의 열차가 [node]에 [on]에(없으면 판 [edition]의 기간에) 서는가. 그 노선의 행이 하나도 없는 역은 판의 정차역 목록을 따른다. 행은 있는데
+  /// 서지 않는 행뿐이면(신호장이던 때의 青山·巣子) 역이 아니다.
   bool _served(String route, String node, DateSpan? on, NetServiceEdition edition) {
-    if (!network.hasStopRow([route], node)) return true;
+    if (!network.hasRow([route], node)) return true;
     if (on != null) return network.stopsOn(route, node, on);
     return network.stops(route).any((stop) => stop.node == node && stop.isStop && overlap(stop.period, edition.period).possible);
   }

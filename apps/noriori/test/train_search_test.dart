@@ -50,7 +50,7 @@ void main() {
       expect(haruka.tag, '특급');
       expect(haruka.subtitle, '야스–간사이 공항');
       final sakura = [for (final row in await rows(app, '사쿠라')) if (row.trainId != null && row.title == '사쿠라') row];
-      expect([for (final row in sakura) row.tag], unorderedEquals(['신칸센', '야간']));
+      expect([for (final row in sakura) row.tag], unorderedEquals(['신칸센', '야간', '특급']));
       expect(sakura.singleWhere((row) => row.tag == '야간').subtitle, contains('~20'));
       // 이름이 곧 구간인 유료 특급은 구간을 되풀이하지 않는다
       final namba = (await rows(app, '오사카난바–카시코지마')).firstWhere((row) => row.trainId != null);

@@ -55,6 +55,62 @@ void main() {
     }
   }, skip: skip);
 
+  test('모든 열차·판·갈래: 역 목록의 거리는 맨 위에서 0이고 아래로 갈수록 줄지 않는다', () {
+    var seen = 0;
+    for (final train in network.data.trains) {
+      for (final (i, edition) in train.editions.indexed) {
+        final last = edition.period.ended ? dayBefore(edition.period.toLo) : network.data.asOf!;
+        for (final date in {if (!edition.period.startUnknown) edition.period.fromHi, last}) {
+          for (final branch in trainBranches(trains, edition, date: DateSpan.parse(date))) {
+            final meters = [for (final row in branch.rows) ?row.meters];
+            expect(branch.rows.first.meters, anyOf(isNull, 0), reason: '${train.id}#$i $date');
+            for (var k = 1; k < meters.length; k++) {
+              expect(meters[k], greaterThanOrEqualTo(meters[k - 1]), reason: '${train.id}#$i $date ${branch.rows.first.node}');
+            }
+            seen++;
+          }
+        }
+      }
+    }
+    expect(seen, greaterThan(2000));
+  }, skip: skip);
+
+  test('다른 역에서 떠나 도중에 만나는 경로도 한 기준에서 잰다: 大阪에서 떠나는 しなの', () {
+    final train = trains.train('nt_shinano')!;
+    final date = DateSpan.parse('1990-01-01');
+    final branch = trainBranches(trains, train.editions[trains.editionOn(train, date).index], date: date).firstWhere((branch) => branch.rowOf('n_osaka') != null);
+    int? km(String node) => branch.rows[branch.rowOf(node)!].meters;
+    expect((km('n_osaka'), km('n_nagoya')), (0, 190400));
+    final way = trains.resolve('nt_shinano', 'n_osaka', 'n_nagano', date: date).initial!;
+    expect(km('n_nagano'), way.meters);
+  }, skip: skip);
+
+  test('노선마다의 거리: 줄 수가 달린 노선의 수이고, 합이 전체 거리이며 지선은 그 노선 안에 든다', () {
+    var folded = 0;
+    for (final train in network.data.trains) {
+      for (final (i, edition) in train.editions.indexed) {
+        final date = edition.period.ended ? dayBefore(edition.period.toLo) : network.data.asOf!;
+        final span = DateSpan.parse(date);
+        for (final branch in trainBranches(trains, edition, date: span)) {
+          final whole = branch.whole;
+          if (whole == null) continue;
+          final way = trains.resolve(train.id, branch.rows[whole.from].node, branch.rows[whole.to].node, date: span, among: branch.among).initial;
+          if (way == null) continue;
+          final journey = storedJourney(network, way.legs, date: date, seams: false);
+          final shares = lineShares(network, journey);
+          final reason = '${train.id}#$i';
+          expect([for (final share in shares) share.lineId], {for (final leg in journey.legs) leg.lineId}.toList(), reason: reason);
+          expect(shares.fold(0, (sum, share) => sum + share.meters), journey.legs.fold(0, (sum, leg) => sum + leg.meters), reason: reason);
+          for (final share in shares) {
+            expect(share.branches.fold(0, (sum, branch) => sum + branch.meters), lessThanOrEqualTo(share.meters), reason: reason);
+          }
+          if (journey.legs.length > shares.length) folded++;
+        }
+      }
+    }
+    expect(folded, greaterThan(50));
+  }, skip: skip);
+
   test('끝이 갈라지는 열차는 갈래가 여럿이고, 선로만 갈리는 열차는 하나다', () {
     expect(branches('nt_odoriko').length, greaterThan(1));
     expect(branches('nt_haruka'), hasLength(1));

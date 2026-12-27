@@ -333,6 +333,11 @@ M=[
  ('잠깐 읽지 못한 판은 지우지 않음',STORE+'startup/cold_start.dart',"        FileSystemException(:final osError) => osError != null,\n","        FileSystemException() => false,\n"),
  ('있는데 읽지 못한 매니페스트의 판은 지우지 않음',STORE+'pack/pack_folder.dart',"        if (error is FileSystemException && error is! PathNotFoundException) rethrow;\n",""),
  ('기준일보다 이른 날도 첫 판 앞이면 다니기 전',CORE+'network/named_trains.dart',"if (date != null && stateOfPeriod(date, ","if (date != null && network.rideDate(date) != null && stateOfPeriod(date, "),
+ ('역이 되기 전 신호장은 고를 수 없음',CORE+'network/service_splitter.dart',"    if (!network.hasRow([route], node)) return true;","    if (!network.hasStopRow([route], node)) return true;"),
+ ('차례로 바뀐 두 번호가 모두 아마면 새 번호만',CORE+'network/station_number.dart',"other.value == PeriodState.maybe && succeeds(row.period, other.key.period)","other.value == PeriodState.yes && succeeds(row.period, other.key.period)"),
+ ('언제부터인지 모르는 번호는 확인된 날부터',CORE+'network/station_number.dart',"    if (!row.period.startUnknown) return true;","    if (row.node.isNotEmpty) return true;"),
+ ('머리글은 JR- 번호가 먼저',CORE+'network/station_rows.dart',"return (numbers: [...current.where((number) => number.lead != null), ...current.where((number) => number.lead == null)], former: false);","return (numbers: current, former: false);"),
+ ('역 목록의 거리는 줄지 않음',CORE+'network/train_board.dart',"own == null || crossed(i) ? null","own == null ? null"),
  ('안내 구간에도 노선 전체의 그림',CORE+'network/route_marks.dart',"emblem: whole?.emblem, ",""),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을
