@@ -74,6 +74,28 @@ void main() {
       expect(journeyParts(legs, [true]), hasLength(2));
     });
 
+    test('애칭 열차가 같고 내리지 않았으면 노선이 달라도 한 기록이고, 다르거나 내렸으면 같은 노선도 나눈다 (DESIGN §2.13)', () {
+      final legs = [_leg('l1', 'r1', 'a', 'x'), _leg('l2', 'r2', 'x2', 'y'), _leg('l2', 'r2', 'y', 'z')];
+      List<(int, String?, bool, bool, int)> shape(List<bool> alight, List<String?> trains) => [
+            for (final p in journeyParts(legs, alight, trains: trains)) (p.legs.length, p.namedTrainId, p.fromAlighted, p.toAlighted, p.transferNodes.length),
+          ];
+      expect(shape([false, false], ['t', 't', 't']), [(3, 't', true, true, 0)]);
+      expect(shape([false, true], ['t', 't', 't']), [(2, 't', true, true, 0), (1, 't', true, true, 0)], reason: '같은 노선에서 내렸다');
+      expect(shape([false, false], ['t', 't', 'u']), [(2, 't', true, false, 0), (1, 'u', false, true, 0)]);
+      expect(shape([false, false], ['t', 't', null]), [(2, 't', true, false, 0), (1, null, false, true, 0)]);
+      // 열차가 없으면 지금 규칙 그대로다
+      expect(shape([false, true], const []), shape([false, true], [null, null, null]));
+      expect(shape([false, true], const []), [(1, null, true, false, 0), (2, null, false, true, 1)]);
+      expect(journeyParts(legs, [false, false], trains: ['t', 't', 't']).single.draft(dateInput: null).namedTrainId, 't');
+    });
+
+    test('경유에서 쪼갠 두 구간은 열차가 같을 때만 붙인다', () {
+      final legs = [_leg('l1', 'r1', 'a', 'x'), _leg('l1', 'r1', 'x', 'b')];
+      const splits = [ViaSplit(0, glue: true, change: false)];
+      expect(journeyParts(legs, [false], viaSplits: splits, trains: ['t', 't']).single.legs.single.to, 'b');
+      expect(journeyParts(legs, [false], viaSplits: splits, trains: ['t', null]), hasLength(2));
+    });
+
     test('경계 수가 맞지 않으면 받지 않는다', () {
       expect(() => journeyParts([_leg('l1', 'r1', 'a', 'x')], [true]), throwsArgumentError);
     });

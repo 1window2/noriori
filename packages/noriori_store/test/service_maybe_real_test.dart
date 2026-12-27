@@ -246,18 +246,17 @@ void main() {
                   empty.add('${service.id} ${day ?? '날짜 모름'} ${stops[a].node}~${stops[b].node} $up');
                   continue;
                 }
-                final status = legs == null
-                    ? null
-                    : interpreter.ride(Ride.draft(legs: legs, dateInput: day)).status;
+                final derived = legs == null ? null : interpreter.ride(Ride.draft(legs: legs, dateInput: day));
+                final status = derived?.status;
                 // 한 방향 열차만 서는 역(偕楽園, 富山軌道線 中町, 長崎의 한쪽 정류장)은 반대쪽으로 타고 내리지 못하는 것이 맞다
                 final oneSided = legs != null &&
-                    status == ResolveStatus.invalid &&
+                    status != ResolveStatus.ok &&
                     legs.any((l) =>
                         RouteResolver(network)
                             .record(l.routeId.value, l.fromNode.value, l.toNode.value, date: date, direction: l.direction)
                             .reason ==
                         ExpandReason.stopDirection);
-                if (status == ResolveStatus.ok || status == ResolveStatus.needsInput) {
+                if (status == ResolveStatus.ok || (derived?.awaitsAnswer ?? false)) {
                   ok++;
                 } else if (oneSided) {
                   sided.addAll([

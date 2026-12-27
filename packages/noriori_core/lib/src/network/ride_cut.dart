@@ -50,11 +50,14 @@ final class CutDone extends CutOutcome {
 }
 
 /// 펼친 경로의 한 칸. [at]은 기록 전체에서의 칸 번호다(같은 칸을 두 번 지나는 고리·올가미도 자리로 가른다).
-typedef _Hop = ({int at, int leg, String route, String line, String from, String to, String edge, bool off});
+/// [broken]은 풀지 못한 구간이다: 칸을 모르므로 구간 전체가 끊을 수 없는 한 덩어리다.
+typedef _Hop = ({int at, int leg, String route, String line, String from, String to, String edge, bool off, bool broken});
 
 typedef _Walked = ({List<_Hop> hops, List<Expansion> expansions});
 
 /// 기록을 칸 줄로 펼친다. 펼칠 수 없으면 그 까닭이 둘째 값이다.
+///
+/// 일부 구간만 풀지 못한 기록(`partial`)은 그 구간을 통째로 한 덩어리로 두고 나머지를 끊는다. 고장 난 구간만 떼어 낼 수 있다.
 (_Walked?, CutOutcome?) _walk(
   Ride ride,
   RideInterpreter interpreter, {
@@ -63,7 +66,21 @@ typedef _Walked = ({List<_Hop> hops, List<Expansion> expansions});
   final expansions = interpreter.expansions(ride);
   final hops = <_Hop>[];
   for (final (index, expansion) in expansions.indexed) {
-    if (!expansion.saved) return (null, const CutMissed());
+    if (!expansion.saved) {
+      final leg = ride.legs[index];
+      hops.add((
+        at: hops.length,
+        leg: index,
+        route: leg.routeId.value,
+        line: leg.lineId.value,
+        from: leg.fromNode.value,
+        to: leg.toNode.value,
+        edge: '',
+        off: false,
+        broken: true,
+      ));
+      continue;
+    }
     // 일부만 아는 이설 구간은 노드와 구간이 짝이 맞지 않아 자를 수 없다
     if (expansion.nodes.length != expansion.edges.length + 1) {
       return (null, const CutBlocked(CutBlock.changesPath));
@@ -83,10 +100,11 @@ typedef _Walked = ({List<_Hop> hops, List<Expansion> expansions});
         to: expansion.nodes[at + 1],
         edge: edge,
         off: off(leg, edge),
+        broken: false,
       ));
     }
   }
-  if (hops.isEmpty) return (null, const CutMissed());
+  if (hops.every((hop) => hop.broken)) return (null, const CutMissed());
   return ((hops: hops, expansions: expansions), null);
 }
 
@@ -197,7 +215,7 @@ SplitCandidates splittableStops(Ride ride, Network network) {
   final hops = walked.hops;
   final expansions = walked.expansions;
   final transfers = {for (final node in ride.transferNodes) node.value};
-  int metersOf(_Hop hop) => network.metersOf([hop.edge], lineId: hop.line, date: expansions[hop.leg].date);
+  int metersOf(_Hop hop) => hop.broken ? 0 : network.metersOf([hop.edge], lineId: hop.line, date: expansions[hop.leg].date);
   final seen = <String, int>{hops.first.from: 1};
   final stops = <SplitStop>[];
   var hidden = 0;
@@ -360,7 +378,7 @@ SplitPreview previewSplit(Ride ride, Network network, {required Set<int> cutAt, 
 /// - 맨 앞의 남는 조각이 원래 ID, 나머지는 새 ID다. 끈 조각([deleted])은 삭제 표시다.
 /// - 가져온 원문(`import_raw`)은 버리고 출처(`import_source`)는 둔다. 원문은 나누기 전 한 줄이다.
 /// - `created_at`은 같은 JST 날 안에서 경로 차례로 커지고 이미 있는 조각([kin])과 겹치지 않는다([pieceTimes]).
-/// - 한 노선만 남는 조각은 운행 계통을 지운다. 두 노선 이상이면 둔다.
+/// - 한 노선만 남는 조각은 운행 계통을 지운다. 두 노선 이상이면 둔다. 애칭 열차는 조각마다 그대로 둔다: 같은 열차로 탄 것이다.
 /// - 환승한 역은 그 역이 안쪽 역인 조각에만 남긴다. 끊는 역은 끝이 되므로 빼고, 대신 그 끝을 내린 것으로 적는다.
 /// - 끊는 역은 [alightAtCuts]면 내린 역, 아니면 통과다. 그날 서지 않는 노드는 늘 통과다.
 /// - 조각을 다시 펼쳐 칸과 날짜가 같아야 한다. 내린 끝 때문에 날짜가 달라지는 조각은 그 끝을 통과로 다시 해 본다.
@@ -397,6 +415,8 @@ CutOutcome _partition(
     alight.add((alightAtCuts || transfer) && _alightable(network, arrive, depart, expansions[arrive.leg].date));
   }
   final before = interpreter.ride(ride);
+  // 날짜가 맞아 기록의 날짜를 받치는 구간. 이런 구간이 든 조각만 날짜를 지켜야 한다
+  final onDay = {for (final leg in before.legs) if (leg.resolved && !leg.demoted) leg.input};
   final n = runs.length;
   final times = pieceTimes(ride, n, kin: kin);
   // ID는 한 번만 받는다. 다시 만들어도 같은 조각은 같은 ID다
@@ -433,9 +453,9 @@ CutOutcome _partition(
         dropImportRaw: true,
       );
       final derived = interpreter.ride(piece);
-      final same = derived.status == ResolveStatus.ok &&
+      final same = (derived.status == ResolveStatus.ok || run.any((hop) => hop.broken)) &&
           _sameEdges(network, derived, run) &&
-          (before.date == null || derived.date == before.date);
+          (before.date == null || !run.any((hop) => onDay.contains(hop.leg)) || derived.date == before.date);
       if (!same) failed.add(at);
       after.add(piece);
     }
@@ -474,7 +494,7 @@ bool _alightable(Network network, _Hop arrive, _Hop depart, DateSpan? day) =>
 
 bool _sameEdges(Network network, RideDerived derived, List<_Hop> run) {
   final got = [for (final hit in derived.edges) hit.edge]..sort();
-  final want = [for (final hop in run) network.edges[hop.edge]!.n]..sort();
+  final want = [for (final hop in run) if (!hop.broken) network.edges[hop.edge]!.n]..sort();
   if (got.length != want.length) return false;
   for (var i = 0; i < got.length; i++) {
     if (got[i] != want[i]) return false;

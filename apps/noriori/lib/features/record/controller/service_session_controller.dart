@@ -416,6 +416,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     Set<int> edgesOf(List<RideLeg>? legs, String? dateInput) {
       if (legs == null || legs.isEmpty) return const {};
       final derived = interpreter.ride(Ride.draft(legs: legs, dateInput: dateInput));
+      // 한 구간이라도 풀지 못했으면 그 칸 사이는 모자란 답이다
+      if (derived.legs.any((leg) => !leg.resolved)) return const {};
       return {for (final hit in derived.edges) hit.edge};
     }
 
@@ -619,7 +621,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (legs == null) return null;
     final derived = RideInterpreter(_network).ride(Ride.draft(legs: legs, dateInput: state.dateInput));
     // 경로가 둘 이상이면 역 선택기처럼 저장하고 수정 화면에서 답한다 (DESIGN §2.8 상태표 needs_input)
-    return derived.status == ResolveStatus.ok || derived.status == ResolveStatus.needsInput ? derived : null;
+    return derived.status == ResolveStatus.ok || derived.awaitsAnswer ? derived : null;
   }
 
   void _pick(ServiceStop from, ServiceStop to, bool? chosen, int laps) {

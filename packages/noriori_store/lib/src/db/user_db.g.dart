@@ -682,6 +682,17 @@ class $RideTableTable extends RideTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _namedTrainIdMeta = const VerificationMeta(
+    'namedTrainId',
+  );
+  @override
+  late final GeneratedColumn<String> namedTrainId = GeneratedColumn<String>(
+    'named_train_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -704,6 +715,7 @@ class $RideTableTable extends RideTable
     importRaw,
     journeyId,
     journeySeq,
+    namedTrainId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -860,6 +872,15 @@ class $RideTableTable extends RideTable
         journeySeq.isAcceptableOrUnknown(data['journey_seq']!, _journeySeqMeta),
       );
     }
+    if (data.containsKey('named_train_id')) {
+      context.handle(
+        _namedTrainIdMeta,
+        namedTrainId.isAcceptableOrUnknown(
+          data['named_train_id']!,
+          _namedTrainIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -949,6 +970,10 @@ class $RideTableTable extends RideTable
         DriftSqlType.int,
         data['${effectivePrefix}journey_seq'],
       ),
+      namedTrainId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}named_train_id'],
+      ),
     );
   }
 
@@ -986,6 +1011,9 @@ class RideRow extends DataClass implements Insertable<RideRow> {
   /// 인덱스는 다른 원본 인덱스처럼 열 때 만든다(`recordIndexesAt`).
   final String? journeyId;
   final int? journeySeq;
+
+  /// 사용자가 고른 애칭 열차(스키마 7). 표시용이고 해석·집계는 보지 않는다. 고르지 않았으면 NULL이다.
+  final String? namedTrainId;
   const RideRow({
     required this.id,
     required this.createdAt,
@@ -1007,6 +1035,7 @@ class RideRow extends DataClass implements Insertable<RideRow> {
     this.importRaw,
     this.journeyId,
     this.journeySeq,
+    this.namedTrainId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1055,6 +1084,9 @@ class RideRow extends DataClass implements Insertable<RideRow> {
     if (!nullToAbsent || journeySeq != null) {
       map['journey_seq'] = Variable<int>(journeySeq);
     }
+    if (!nullToAbsent || namedTrainId != null) {
+      map['named_train_id'] = Variable<String>(namedTrainId);
+    }
     return map;
   }
 
@@ -1102,6 +1134,9 @@ class RideRow extends DataClass implements Insertable<RideRow> {
       journeySeq: journeySeq == null && nullToAbsent
           ? const Value.absent()
           : Value(journeySeq),
+      namedTrainId: namedTrainId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(namedTrainId),
     );
   }
 
@@ -1131,6 +1166,7 @@ class RideRow extends DataClass implements Insertable<RideRow> {
       importRaw: serializer.fromJson<String?>(json['importRaw']),
       journeyId: serializer.fromJson<String?>(json['journeyId']),
       journeySeq: serializer.fromJson<int?>(json['journeySeq']),
+      namedTrainId: serializer.fromJson<String?>(json['namedTrainId']),
     );
   }
   @override
@@ -1157,6 +1193,7 @@ class RideRow extends DataClass implements Insertable<RideRow> {
       'importRaw': serializer.toJson<String?>(importRaw),
       'journeyId': serializer.toJson<String?>(journeyId),
       'journeySeq': serializer.toJson<int?>(journeySeq),
+      'namedTrainId': serializer.toJson<String?>(namedTrainId),
     };
   }
 
@@ -1181,6 +1218,7 @@ class RideRow extends DataClass implements Insertable<RideRow> {
     Value<String?> importRaw = const Value.absent(),
     Value<String?> journeyId = const Value.absent(),
     Value<int?> journeySeq = const Value.absent(),
+    Value<String?> namedTrainId = const Value.absent(),
   }) => RideRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1202,6 +1240,7 @@ class RideRow extends DataClass implements Insertable<RideRow> {
     importRaw: importRaw.present ? importRaw.value : this.importRaw,
     journeyId: journeyId.present ? journeyId.value : this.journeyId,
     journeySeq: journeySeq.present ? journeySeq.value : this.journeySeq,
+    namedTrainId: namedTrainId.present ? namedTrainId.value : this.namedTrainId,
   );
   RideRow copyWithCompanion(RideTableCompanion data) {
     return RideRow(
@@ -1237,6 +1276,9 @@ class RideRow extends DataClass implements Insertable<RideRow> {
       journeySeq: data.journeySeq.present
           ? data.journeySeq.value
           : this.journeySeq,
+      namedTrainId: data.namedTrainId.present
+          ? data.namedTrainId.value
+          : this.namedTrainId,
     );
   }
 
@@ -1262,13 +1304,14 @@ class RideRow extends DataClass implements Insertable<RideRow> {
           ..write('importSource: $importSource, ')
           ..write('importRaw: $importRaw, ')
           ..write('journeyId: $journeyId, ')
-          ..write('journeySeq: $journeySeq')
+          ..write('journeySeq: $journeySeq, ')
+          ..write('namedTrainId: $namedTrainId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -1289,7 +1332,8 @@ class RideRow extends DataClass implements Insertable<RideRow> {
     importRaw,
     journeyId,
     journeySeq,
-  );
+    namedTrainId,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1313,7 +1357,8 @@ class RideRow extends DataClass implements Insertable<RideRow> {
           other.importSource == this.importSource &&
           other.importRaw == this.importRaw &&
           other.journeyId == this.journeyId &&
-          other.journeySeq == this.journeySeq);
+          other.journeySeq == this.journeySeq &&
+          other.namedTrainId == this.namedTrainId);
 }
 
 class RideTableCompanion extends UpdateCompanion<RideRow> {
@@ -1337,6 +1382,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
   final Value<String?> importRaw;
   final Value<String?> journeyId;
   final Value<int?> journeySeq;
+  final Value<String?> namedTrainId;
   final Value<int> rowid;
   const RideTableCompanion({
     this.id = const Value.absent(),
@@ -1359,6 +1405,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
     this.importRaw = const Value.absent(),
     this.journeyId = const Value.absent(),
     this.journeySeq = const Value.absent(),
+    this.namedTrainId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RideTableCompanion.insert({
@@ -1382,6 +1429,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
     this.importRaw = const Value.absent(),
     this.journeyId = const Value.absent(),
     this.journeySeq = const Value.absent(),
+    this.namedTrainId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1411,6 +1459,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
     Expression<String>? importRaw,
     Expression<String>? journeyId,
     Expression<int>? journeySeq,
+    Expression<String>? namedTrainId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1434,6 +1483,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
       if (importRaw != null) 'import_raw': importRaw,
       if (journeyId != null) 'journey_id': journeyId,
       if (journeySeq != null) 'journey_seq': journeySeq,
+      if (namedTrainId != null) 'named_train_id': namedTrainId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1459,6 +1509,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
     Value<String?>? importRaw,
     Value<String?>? journeyId,
     Value<int?>? journeySeq,
+    Value<String?>? namedTrainId,
     Value<int>? rowid,
   }) {
     return RideTableCompanion(
@@ -1482,6 +1533,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
       importRaw: importRaw ?? this.importRaw,
       journeyId: journeyId ?? this.journeyId,
       journeySeq: journeySeq ?? this.journeySeq,
+      namedTrainId: namedTrainId ?? this.namedTrainId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1549,6 +1601,9 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
     if (journeySeq.present) {
       map['journey_seq'] = Variable<int>(journeySeq.value);
     }
+    if (namedTrainId.present) {
+      map['named_train_id'] = Variable<String>(namedTrainId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1578,6 +1633,7 @@ class RideTableCompanion extends UpdateCompanion<RideRow> {
           ..write('importRaw: $importRaw, ')
           ..write('journeyId: $journeyId, ')
           ..write('journeySeq: $journeySeq, ')
+          ..write('namedTrainId: $namedTrainId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4480,6 +4536,33 @@ class $RideLegCacheTableTable extends RideLegCacheTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _resolveStatusMeta = const VerificationMeta(
+    'resolveStatus',
+  );
+  @override
+  late final GeneratedColumn<String> resolveStatus = GeneratedColumn<String>(
+    'resolve_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ok'),
+  );
+  static const VerificationMeta _demotedMeta = const VerificationMeta(
+    'demoted',
+  );
+  @override
+  late final GeneratedColumn<bool> demoted = GeneratedColumn<bool>(
+    'demoted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("demoted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     rideId,
@@ -4488,6 +4571,8 @@ class $RideLegCacheTableTable extends RideLegCacheTable
     routeId,
     km10,
     shownLineId,
+    resolveStatus,
+    demoted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4550,6 +4635,21 @@ class $RideLegCacheTableTable extends RideLegCacheTable
         ),
       );
     }
+    if (data.containsKey('resolve_status')) {
+      context.handle(
+        _resolveStatusMeta,
+        resolveStatus.isAcceptableOrUnknown(
+          data['resolve_status']!,
+          _resolveStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('demoted')) {
+      context.handle(
+        _demotedMeta,
+        demoted.isAcceptableOrUnknown(data['demoted']!, _demotedMeta),
+      );
+    }
     return context;
   }
 
@@ -4583,6 +4683,14 @@ class $RideLegCacheTableTable extends RideLegCacheTable
         DriftSqlType.string,
         data['${effectivePrefix}shown_line_id'],
       ),
+      resolveStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolve_status'],
+      )!,
+      demoted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}demoted'],
+      )!,
     );
   }
 
@@ -4602,6 +4710,12 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
   /// 화면 노선. 그날 구간 한정 소속(只見線 会津若松–会津坂下 1971년 전 = 会津線)이면 그 소속 노선이고, 같으면 NULL이다.
   /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, ARCHITECTURE §3.8).
   final String? shownLineId;
+
+  /// 이 구간의 해석 상태(스키마 7). `ok`·`partial`이 아니면 이 구간만 풀지 못한 것이고 노선은 입력 값, 거리는 0이다.
+  final String resolveStatus;
+
+  /// 기록의 날짜가 이 구간에만 맞지 않아 이 구간만 날짜 모름으로 센다 (스키마 7).
+  final bool demoted;
   const RideLegCacheRow({
     required this.rideId,
     required this.seq,
@@ -4609,6 +4723,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
     required this.routeId,
     required this.km10,
     this.shownLineId,
+    required this.resolveStatus,
+    required this.demoted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4621,6 +4737,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
     if (!nullToAbsent || shownLineId != null) {
       map['shown_line_id'] = Variable<String>(shownLineId);
     }
+    map['resolve_status'] = Variable<String>(resolveStatus);
+    map['demoted'] = Variable<bool>(demoted);
     return map;
   }
 
@@ -4634,6 +4752,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       shownLineId: shownLineId == null && nullToAbsent
           ? const Value.absent()
           : Value(shownLineId),
+      resolveStatus: Value(resolveStatus),
+      demoted: Value(demoted),
     );
   }
 
@@ -4649,6 +4769,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       routeId: serializer.fromJson<String>(json['routeId']),
       km10: serializer.fromJson<int>(json['km10']),
       shownLineId: serializer.fromJson<String?>(json['shownLineId']),
+      resolveStatus: serializer.fromJson<String>(json['resolveStatus']),
+      demoted: serializer.fromJson<bool>(json['demoted']),
     );
   }
   @override
@@ -4661,6 +4783,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       'routeId': serializer.toJson<String>(routeId),
       'km10': serializer.toJson<int>(km10),
       'shownLineId': serializer.toJson<String?>(shownLineId),
+      'resolveStatus': serializer.toJson<String>(resolveStatus),
+      'demoted': serializer.toJson<bool>(demoted),
     };
   }
 
@@ -4671,6 +4795,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
     String? routeId,
     int? km10,
     Value<String?> shownLineId = const Value.absent(),
+    String? resolveStatus,
+    bool? demoted,
   }) => RideLegCacheRow(
     rideId: rideId ?? this.rideId,
     seq: seq ?? this.seq,
@@ -4678,6 +4804,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
     routeId: routeId ?? this.routeId,
     km10: km10 ?? this.km10,
     shownLineId: shownLineId.present ? shownLineId.value : this.shownLineId,
+    resolveStatus: resolveStatus ?? this.resolveStatus,
+    demoted: demoted ?? this.demoted,
   );
   RideLegCacheRow copyWithCompanion(RideLegCacheTableCompanion data) {
     return RideLegCacheRow(
@@ -4689,6 +4817,10 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       shownLineId: data.shownLineId.present
           ? data.shownLineId.value
           : this.shownLineId,
+      resolveStatus: data.resolveStatus.present
+          ? data.resolveStatus.value
+          : this.resolveStatus,
+      demoted: data.demoted.present ? data.demoted.value : this.demoted,
     );
   }
 
@@ -4700,14 +4832,24 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
           ..write('lineId: $lineId, ')
           ..write('routeId: $routeId, ')
           ..write('km10: $km10, ')
-          ..write('shownLineId: $shownLineId')
+          ..write('shownLineId: $shownLineId, ')
+          ..write('resolveStatus: $resolveStatus, ')
+          ..write('demoted: $demoted')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(rideId, seq, lineId, routeId, km10, shownLineId);
+  int get hashCode => Object.hash(
+    rideId,
+    seq,
+    lineId,
+    routeId,
+    km10,
+    shownLineId,
+    resolveStatus,
+    demoted,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4717,7 +4859,9 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
           other.lineId == this.lineId &&
           other.routeId == this.routeId &&
           other.km10 == this.km10 &&
-          other.shownLineId == this.shownLineId);
+          other.shownLineId == this.shownLineId &&
+          other.resolveStatus == this.resolveStatus &&
+          other.demoted == this.demoted);
 }
 
 class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
@@ -4727,6 +4871,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
   final Value<String> routeId;
   final Value<int> km10;
   final Value<String?> shownLineId;
+  final Value<String> resolveStatus;
+  final Value<bool> demoted;
   final Value<int> rowid;
   const RideLegCacheTableCompanion({
     this.rideId = const Value.absent(),
@@ -4735,6 +4881,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     this.routeId = const Value.absent(),
     this.km10 = const Value.absent(),
     this.shownLineId = const Value.absent(),
+    this.resolveStatus = const Value.absent(),
+    this.demoted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RideLegCacheTableCompanion.insert({
@@ -4744,6 +4892,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     required String routeId,
     required int km10,
     this.shownLineId = const Value.absent(),
+    this.resolveStatus = const Value.absent(),
+    this.demoted = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : rideId = Value(rideId),
        seq = Value(seq),
@@ -4757,6 +4907,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     Expression<String>? routeId,
     Expression<int>? km10,
     Expression<String>? shownLineId,
+    Expression<String>? resolveStatus,
+    Expression<bool>? demoted,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4766,6 +4918,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
       if (routeId != null) 'route_id': routeId,
       if (km10 != null) 'km10': km10,
       if (shownLineId != null) 'shown_line_id': shownLineId,
+      if (resolveStatus != null) 'resolve_status': resolveStatus,
+      if (demoted != null) 'demoted': demoted,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4777,6 +4931,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     Value<String>? routeId,
     Value<int>? km10,
     Value<String?>? shownLineId,
+    Value<String>? resolveStatus,
+    Value<bool>? demoted,
     Value<int>? rowid,
   }) {
     return RideLegCacheTableCompanion(
@@ -4786,6 +4942,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
       routeId: routeId ?? this.routeId,
       km10: km10 ?? this.km10,
       shownLineId: shownLineId ?? this.shownLineId,
+      resolveStatus: resolveStatus ?? this.resolveStatus,
+      demoted: demoted ?? this.demoted,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4811,6 +4969,12 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     if (shownLineId.present) {
       map['shown_line_id'] = Variable<String>(shownLineId.value);
     }
+    if (resolveStatus.present) {
+      map['resolve_status'] = Variable<String>(resolveStatus.value);
+    }
+    if (demoted.present) {
+      map['demoted'] = Variable<bool>(demoted.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4826,6 +4990,8 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
           ..write('routeId: $routeId, ')
           ..write('km10: $km10, ')
           ..write('shownLineId: $shownLineId, ')
+          ..write('resolveStatus: $resolveStatus, ')
+          ..write('demoted: $demoted, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4885,6 +5051,17 @@ class $RideEdgeTableTable extends RideEdgeTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _effectiveLoMeta = const VerificationMeta(
+    'effectiveLo',
+  );
+  @override
+  late final GeneratedColumn<String> effectiveLo = GeneratedColumn<String>(
+    'effective_lo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _effectiveHiMeta = const VerificationMeta(
     'effectiveHi',
   );
@@ -4903,6 +5080,7 @@ class $RideEdgeTableTable extends RideEdgeTable
     legSeq,
     unitOn,
     unitOff,
+    effectiveLo,
     effectiveHi,
   ];
   @override
@@ -4957,6 +5135,15 @@ class $RideEdgeTableTable extends RideEdgeTable
     } else if (isInserting) {
       context.missing(_unitOffMeta);
     }
+    if (data.containsKey('effective_lo')) {
+      context.handle(
+        _effectiveLoMeta,
+        effectiveLo.isAcceptableOrUnknown(
+          data['effective_lo']!,
+          _effectiveLoMeta,
+        ),
+      );
+    }
     if (data.containsKey('effective_hi')) {
       context.handle(
         _effectiveHiMeta,
@@ -4995,6 +5182,10 @@ class $RideEdgeTableTable extends RideEdgeTable
         DriftSqlType.int,
         data['${effectivePrefix}unit_off'],
       )!,
+      effectiveLo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_lo'],
+      ),
       effectiveHi: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}effective_hi'],
@@ -5014,6 +5205,9 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
   final int legSeq;
   final int unitOn;
   final int unitOff;
+
+  /// 이 칸의 유효 날짜 범위. 보통 기록([RideCacheTable])과 같고, 날짜가 맞지 않는 구간의 칸만 하한이 NULL이다(날짜 모름, 스키마 7).
+  final String? effectiveLo;
   final String? effectiveHi;
   const RideEdgeRow({
     required this.edge,
@@ -5021,6 +5215,7 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
     required this.legSeq,
     required this.unitOn,
     required this.unitOff,
+    this.effectiveLo,
     this.effectiveHi,
   });
   @override
@@ -5031,6 +5226,9 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
     map['leg_seq'] = Variable<int>(legSeq);
     map['unit_on'] = Variable<int>(unitOn);
     map['unit_off'] = Variable<int>(unitOff);
+    if (!nullToAbsent || effectiveLo != null) {
+      map['effective_lo'] = Variable<String>(effectiveLo);
+    }
     if (!nullToAbsent || effectiveHi != null) {
       map['effective_hi'] = Variable<String>(effectiveHi);
     }
@@ -5044,6 +5242,9 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
       legSeq: Value(legSeq),
       unitOn: Value(unitOn),
       unitOff: Value(unitOff),
+      effectiveLo: effectiveLo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effectiveLo),
       effectiveHi: effectiveHi == null && nullToAbsent
           ? const Value.absent()
           : Value(effectiveHi),
@@ -5061,6 +5262,7 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
       legSeq: serializer.fromJson<int>(json['legSeq']),
       unitOn: serializer.fromJson<int>(json['unitOn']),
       unitOff: serializer.fromJson<int>(json['unitOff']),
+      effectiveLo: serializer.fromJson<String?>(json['effectiveLo']),
       effectiveHi: serializer.fromJson<String?>(json['effectiveHi']),
     );
   }
@@ -5073,6 +5275,7 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
       'legSeq': serializer.toJson<int>(legSeq),
       'unitOn': serializer.toJson<int>(unitOn),
       'unitOff': serializer.toJson<int>(unitOff),
+      'effectiveLo': serializer.toJson<String?>(effectiveLo),
       'effectiveHi': serializer.toJson<String?>(effectiveHi),
     };
   }
@@ -5083,6 +5286,7 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
     int? legSeq,
     int? unitOn,
     int? unitOff,
+    Value<String?> effectiveLo = const Value.absent(),
     Value<String?> effectiveHi = const Value.absent(),
   }) => RideEdgeRow(
     edge: edge ?? this.edge,
@@ -5090,6 +5294,7 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
     legSeq: legSeq ?? this.legSeq,
     unitOn: unitOn ?? this.unitOn,
     unitOff: unitOff ?? this.unitOff,
+    effectiveLo: effectiveLo.present ? effectiveLo.value : this.effectiveLo,
     effectiveHi: effectiveHi.present ? effectiveHi.value : this.effectiveHi,
   );
   RideEdgeRow copyWithCompanion(RideEdgeTableCompanion data) {
@@ -5099,6 +5304,9 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
       legSeq: data.legSeq.present ? data.legSeq.value : this.legSeq,
       unitOn: data.unitOn.present ? data.unitOn.value : this.unitOn,
       unitOff: data.unitOff.present ? data.unitOff.value : this.unitOff,
+      effectiveLo: data.effectiveLo.present
+          ? data.effectiveLo.value
+          : this.effectiveLo,
       effectiveHi: data.effectiveHi.present
           ? data.effectiveHi.value
           : this.effectiveHi,
@@ -5113,14 +5321,22 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
           ..write('legSeq: $legSeq, ')
           ..write('unitOn: $unitOn, ')
           ..write('unitOff: $unitOff, ')
+          ..write('effectiveLo: $effectiveLo, ')
           ..write('effectiveHi: $effectiveHi')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(edge, rideId, legSeq, unitOn, unitOff, effectiveHi);
+  int get hashCode => Object.hash(
+    edge,
+    rideId,
+    legSeq,
+    unitOn,
+    unitOff,
+    effectiveLo,
+    effectiveHi,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5130,6 +5346,7 @@ class RideEdgeRow extends DataClass implements Insertable<RideEdgeRow> {
           other.legSeq == this.legSeq &&
           other.unitOn == this.unitOn &&
           other.unitOff == this.unitOff &&
+          other.effectiveLo == this.effectiveLo &&
           other.effectiveHi == this.effectiveHi);
 }
 
@@ -5139,6 +5356,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
   final Value<int> legSeq;
   final Value<int> unitOn;
   final Value<int> unitOff;
+  final Value<String?> effectiveLo;
   final Value<String?> effectiveHi;
   final Value<int> rowid;
   const RideEdgeTableCompanion({
@@ -5147,6 +5365,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
     this.legSeq = const Value.absent(),
     this.unitOn = const Value.absent(),
     this.unitOff = const Value.absent(),
+    this.effectiveLo = const Value.absent(),
     this.effectiveHi = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -5156,6 +5375,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
     required int legSeq,
     required int unitOn,
     required int unitOff,
+    this.effectiveLo = const Value.absent(),
     this.effectiveHi = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : edge = Value(edge),
@@ -5169,6 +5389,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
     Expression<int>? legSeq,
     Expression<int>? unitOn,
     Expression<int>? unitOff,
+    Expression<String>? effectiveLo,
     Expression<String>? effectiveHi,
     Expression<int>? rowid,
   }) {
@@ -5178,6 +5399,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
       if (legSeq != null) 'leg_seq': legSeq,
       if (unitOn != null) 'unit_on': unitOn,
       if (unitOff != null) 'unit_off': unitOff,
+      if (effectiveLo != null) 'effective_lo': effectiveLo,
       if (effectiveHi != null) 'effective_hi': effectiveHi,
       if (rowid != null) 'rowid': rowid,
     });
@@ -5189,6 +5411,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
     Value<int>? legSeq,
     Value<int>? unitOn,
     Value<int>? unitOff,
+    Value<String?>? effectiveLo,
     Value<String?>? effectiveHi,
     Value<int>? rowid,
   }) {
@@ -5198,6 +5421,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
       legSeq: legSeq ?? this.legSeq,
       unitOn: unitOn ?? this.unitOn,
       unitOff: unitOff ?? this.unitOff,
+      effectiveLo: effectiveLo ?? this.effectiveLo,
       effectiveHi: effectiveHi ?? this.effectiveHi,
       rowid: rowid ?? this.rowid,
     );
@@ -5221,6 +5445,9 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
     if (unitOff.present) {
       map['unit_off'] = Variable<int>(unitOff.value);
     }
+    if (effectiveLo.present) {
+      map['effective_lo'] = Variable<String>(effectiveLo.value);
+    }
     if (effectiveHi.present) {
       map['effective_hi'] = Variable<String>(effectiveHi.value);
     }
@@ -5238,6 +5465,7 @@ class RideEdgeTableCompanion extends UpdateCompanion<RideEdgeRow> {
           ..write('legSeq: $legSeq, ')
           ..write('unitOn: $unitOn, ')
           ..write('unitOff: $unitOff, ')
+          ..write('effectiveLo: $effectiveLo, ')
           ..write('effectiveHi: $effectiveHi, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5278,8 +5506,19 @@ class $RideNodeTableTable extends RideNodeTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _effectiveHiMeta = const VerificationMeta(
+    'effectiveHi',
+  );
   @override
-  List<GeneratedColumn> get $columns => [node, rideId, role];
+  late final GeneratedColumn<String> effectiveHi = GeneratedColumn<String>(
+    'effective_hi',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [node, rideId, role, effectiveHi];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5316,6 +5555,15 @@ class $RideNodeTableTable extends RideNodeTable
     } else if (isInserting) {
       context.missing(_roleMeta);
     }
+    if (data.containsKey('effective_hi')) {
+      context.handle(
+        _effectiveHiMeta,
+        effectiveHi.isAcceptableOrUnknown(
+          data['effective_hi']!,
+          _effectiveHiMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5337,6 +5585,10 @@ class $RideNodeTableTable extends RideNodeTable
         DriftSqlType.string,
         data['${effectivePrefix}role'],
       )!,
+      effectiveHi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_hi'],
+      ),
     );
   }
 
@@ -5350,10 +5602,14 @@ class RideNodeRow extends DataClass implements Insertable<RideNodeRow> {
   final String node;
   final String rideId;
   final String role;
+
+  /// 이 역을 지난 구간들의 유효 날짜 범위 상한 (스키마 7).
+  final String? effectiveHi;
   const RideNodeRow({
     required this.node,
     required this.rideId,
     required this.role,
+    this.effectiveHi,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5361,6 +5617,9 @@ class RideNodeRow extends DataClass implements Insertable<RideNodeRow> {
     map['node'] = Variable<String>(node);
     map['ride_id'] = Variable<String>(rideId);
     map['role'] = Variable<String>(role);
+    if (!nullToAbsent || effectiveHi != null) {
+      map['effective_hi'] = Variable<String>(effectiveHi);
+    }
     return map;
   }
 
@@ -5369,6 +5628,9 @@ class RideNodeRow extends DataClass implements Insertable<RideNodeRow> {
       node: Value(node),
       rideId: Value(rideId),
       role: Value(role),
+      effectiveHi: effectiveHi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effectiveHi),
     );
   }
 
@@ -5381,6 +5643,7 @@ class RideNodeRow extends DataClass implements Insertable<RideNodeRow> {
       node: serializer.fromJson<String>(json['node']),
       rideId: serializer.fromJson<String>(json['rideId']),
       role: serializer.fromJson<String>(json['role']),
+      effectiveHi: serializer.fromJson<String?>(json['effectiveHi']),
     );
   }
   @override
@@ -5390,20 +5653,29 @@ class RideNodeRow extends DataClass implements Insertable<RideNodeRow> {
       'node': serializer.toJson<String>(node),
       'rideId': serializer.toJson<String>(rideId),
       'role': serializer.toJson<String>(role),
+      'effectiveHi': serializer.toJson<String?>(effectiveHi),
     };
   }
 
-  RideNodeRow copyWith({String? node, String? rideId, String? role}) =>
-      RideNodeRow(
-        node: node ?? this.node,
-        rideId: rideId ?? this.rideId,
-        role: role ?? this.role,
-      );
+  RideNodeRow copyWith({
+    String? node,
+    String? rideId,
+    String? role,
+    Value<String?> effectiveHi = const Value.absent(),
+  }) => RideNodeRow(
+    node: node ?? this.node,
+    rideId: rideId ?? this.rideId,
+    role: role ?? this.role,
+    effectiveHi: effectiveHi.present ? effectiveHi.value : this.effectiveHi,
+  );
   RideNodeRow copyWithCompanion(RideNodeTableCompanion data) {
     return RideNodeRow(
       node: data.node.present ? data.node.value : this.node,
       rideId: data.rideId.present ? data.rideId.value : this.rideId,
       role: data.role.present ? data.role.value : this.role,
+      effectiveHi: data.effectiveHi.present
+          ? data.effectiveHi.value
+          : this.effectiveHi,
     );
   }
 
@@ -5412,37 +5684,42 @@ class RideNodeRow extends DataClass implements Insertable<RideNodeRow> {
     return (StringBuffer('RideNodeRow(')
           ..write('node: $node, ')
           ..write('rideId: $rideId, ')
-          ..write('role: $role')
+          ..write('role: $role, ')
+          ..write('effectiveHi: $effectiveHi')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(node, rideId, role);
+  int get hashCode => Object.hash(node, rideId, role, effectiveHi);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is RideNodeRow &&
           other.node == this.node &&
           other.rideId == this.rideId &&
-          other.role == this.role);
+          other.role == this.role &&
+          other.effectiveHi == this.effectiveHi);
 }
 
 class RideNodeTableCompanion extends UpdateCompanion<RideNodeRow> {
   final Value<String> node;
   final Value<String> rideId;
   final Value<String> role;
+  final Value<String?> effectiveHi;
   final Value<int> rowid;
   const RideNodeTableCompanion({
     this.node = const Value.absent(),
     this.rideId = const Value.absent(),
     this.role = const Value.absent(),
+    this.effectiveHi = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RideNodeTableCompanion.insert({
     required String node,
     required String rideId,
     required String role,
+    this.effectiveHi = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : node = Value(node),
        rideId = Value(rideId),
@@ -5451,12 +5728,14 @@ class RideNodeTableCompanion extends UpdateCompanion<RideNodeRow> {
     Expression<String>? node,
     Expression<String>? rideId,
     Expression<String>? role,
+    Expression<String>? effectiveHi,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (node != null) 'node': node,
       if (rideId != null) 'ride_id': rideId,
       if (role != null) 'role': role,
+      if (effectiveHi != null) 'effective_hi': effectiveHi,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5465,12 +5744,14 @@ class RideNodeTableCompanion extends UpdateCompanion<RideNodeRow> {
     Value<String>? node,
     Value<String>? rideId,
     Value<String>? role,
+    Value<String?>? effectiveHi,
     Value<int>? rowid,
   }) {
     return RideNodeTableCompanion(
       node: node ?? this.node,
       rideId: rideId ?? this.rideId,
       role: role ?? this.role,
+      effectiveHi: effectiveHi ?? this.effectiveHi,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5487,6 +5768,9 @@ class RideNodeTableCompanion extends UpdateCompanion<RideNodeRow> {
     if (role.present) {
       map['role'] = Variable<String>(role.value);
     }
+    if (effectiveHi.present) {
+      map['effective_hi'] = Variable<String>(effectiveHi.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5499,6 +5783,7 @@ class RideNodeTableCompanion extends UpdateCompanion<RideNodeRow> {
           ..write('node: $node, ')
           ..write('rideId: $rideId, ')
           ..write('role: $role, ')
+          ..write('effectiveHi: $effectiveHi, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6215,6 +6500,7 @@ typedef $$RideTableTableCreateCompanionBuilder = RideTableCompanion Function({
   Value<String?> importRaw,
   Value<String?> journeyId,
   Value<int?> journeySeq,
+  Value<String?> namedTrainId,
   Value<int> rowid,
 });
 typedef $$RideTableTableUpdateCompanionBuilder = RideTableCompanion Function({
@@ -6238,6 +6524,7 @@ typedef $$RideTableTableUpdateCompanionBuilder = RideTableCompanion Function({
   Value<String?> importRaw,
   Value<String?> journeyId,
   Value<int?> journeySeq,
+  Value<String?> namedTrainId,
   Value<int> rowid,
 });
 
@@ -6382,6 +6669,11 @@ class $$RideTableTableFilterComposer
 
   ColumnFilters<int> get journeySeq => $composableBuilder(
     column: $table.journeySeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get namedTrainId => $composableBuilder(
+    column: $table.namedTrainId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6538,6 +6830,11 @@ class $$RideTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get namedTrainId => $composableBuilder(
+    column: $table.namedTrainId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TripTableTableOrderingComposer get tripId {
     final $$TripTableTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6640,6 +6937,11 @@ class $$RideTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get namedTrainId => $composableBuilder(
+    column: $table.namedTrainId,
+    builder: (column) => column,
+  );
+
   $$TripTableTableAnnotationComposer get tripId {
     final $$TripTableTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -6737,6 +7039,7 @@ class $$RideTableTableTableManager
                 Value<String?> importRaw = const Value.absent(),
                 Value<String?> journeyId = const Value.absent(),
                 Value<int?> journeySeq = const Value.absent(),
+                Value<String?> namedTrainId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideTableCompanion(
                 id: id,
@@ -6759,6 +7062,7 @@ class $$RideTableTableTableManager
                 importRaw: importRaw,
                 journeyId: journeyId,
                 journeySeq: journeySeq,
+                namedTrainId: namedTrainId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6783,6 +7087,7 @@ class $$RideTableTableTableManager
                 Value<String?> importRaw = const Value.absent(),
                 Value<String?> journeyId = const Value.absent(),
                 Value<int?> journeySeq = const Value.absent(),
+                Value<String?> namedTrainId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideTableCompanion.insert(
                 id: id,
@@ -6805,6 +7110,7 @@ class $$RideTableTableTableManager
                 importRaw: importRaw,
                 journeyId: journeyId,
                 journeySeq: journeySeq,
+                namedTrainId: namedTrainId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8505,6 +8811,8 @@ typedef $$RideLegCacheTableTableCreateCompanionBuilder =
       required String routeId,
       required int km10,
       Value<String?> shownLineId,
+      Value<String> resolveStatus,
+      Value<bool> demoted,
       Value<int> rowid,
     });
 typedef $$RideLegCacheTableTableUpdateCompanionBuilder =
@@ -8515,6 +8823,8 @@ typedef $$RideLegCacheTableTableUpdateCompanionBuilder =
       Value<String> routeId,
       Value<int> km10,
       Value<String?> shownLineId,
+      Value<String> resolveStatus,
+      Value<bool> demoted,
       Value<int> rowid,
     });
 
@@ -8554,6 +8864,16 @@ class $$RideLegCacheTableTableFilterComposer
 
   ColumnFilters<String> get shownLineId => $composableBuilder(
     column: $table.shownLineId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolveStatus => $composableBuilder(
+    column: $table.resolveStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get demoted => $composableBuilder(
+    column: $table.demoted,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8596,6 +8916,16 @@ class $$RideLegCacheTableTableOrderingComposer
     column: $table.shownLineId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get resolveStatus => $composableBuilder(
+    column: $table.resolveStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get demoted => $composableBuilder(
+    column: $table.demoted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RideLegCacheTableTableAnnotationComposer
@@ -8626,6 +8956,14 @@ class $$RideLegCacheTableTableAnnotationComposer
     column: $table.shownLineId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get resolveStatus => $composableBuilder(
+    column: $table.resolveStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get demoted =>
+      $composableBuilder(column: $table.demoted, builder: (column) => column);
 }
 
 class $$RideLegCacheTableTableTableManager
@@ -8670,6 +9008,8 @@ class $$RideLegCacheTableTableTableManager
                 Value<String> routeId = const Value.absent(),
                 Value<int> km10 = const Value.absent(),
                 Value<String?> shownLineId = const Value.absent(),
+                Value<String> resolveStatus = const Value.absent(),
+                Value<bool> demoted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideLegCacheTableCompanion(
                 rideId: rideId,
@@ -8678,6 +9018,8 @@ class $$RideLegCacheTableTableTableManager
                 routeId: routeId,
                 km10: km10,
                 shownLineId: shownLineId,
+                resolveStatus: resolveStatus,
+                demoted: demoted,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8688,6 +9030,8 @@ class $$RideLegCacheTableTableTableManager
                 required String routeId,
                 required int km10,
                 Value<String?> shownLineId = const Value.absent(),
+                Value<String> resolveStatus = const Value.absent(),
+                Value<bool> demoted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideLegCacheTableCompanion.insert(
                 rideId: rideId,
@@ -8696,6 +9040,8 @@ class $$RideLegCacheTableTableTableManager
                 routeId: routeId,
                 km10: km10,
                 shownLineId: shownLineId,
+                resolveStatus: resolveStatus,
+                demoted: demoted,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8739,6 +9085,7 @@ typedef $$RideEdgeTableTableCreateCompanionBuilder =
       required int legSeq,
       required int unitOn,
       required int unitOff,
+      Value<String?> effectiveLo,
       Value<String?> effectiveHi,
       Value<int> rowid,
     });
@@ -8749,6 +9096,7 @@ typedef $$RideEdgeTableTableUpdateCompanionBuilder =
       Value<int> legSeq,
       Value<int> unitOn,
       Value<int> unitOff,
+      Value<String?> effectiveLo,
       Value<String?> effectiveHi,
       Value<int> rowid,
     });
@@ -8784,6 +9132,11 @@ class $$RideEdgeTableTableFilterComposer
 
   ColumnFilters<int> get unitOff => $composableBuilder(
     column: $table.unitOff,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effectiveLo => $composableBuilder(
+    column: $table.effectiveLo,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8827,6 +9180,11 @@ class $$RideEdgeTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get effectiveLo => $composableBuilder(
+    column: $table.effectiveLo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get effectiveHi => $composableBuilder(
     column: $table.effectiveHi,
     builder: (column) => ColumnOrderings(column),
@@ -8856,6 +9214,11 @@ class $$RideEdgeTableTableAnnotationComposer
 
   GeneratedColumn<int> get unitOff =>
       $composableBuilder(column: $table.unitOff, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveLo => $composableBuilder(
+    column: $table.effectiveLo,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get effectiveHi => $composableBuilder(
     column: $table.effectiveHi,
@@ -8899,6 +9262,7 @@ class $$RideEdgeTableTableTableManager
                 Value<int> legSeq = const Value.absent(),
                 Value<int> unitOn = const Value.absent(),
                 Value<int> unitOff = const Value.absent(),
+                Value<String?> effectiveLo = const Value.absent(),
                 Value<String?> effectiveHi = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideEdgeTableCompanion(
@@ -8907,6 +9271,7 @@ class $$RideEdgeTableTableTableManager
                 legSeq: legSeq,
                 unitOn: unitOn,
                 unitOff: unitOff,
+                effectiveLo: effectiveLo,
                 effectiveHi: effectiveHi,
                 rowid: rowid,
               ),
@@ -8917,6 +9282,7 @@ class $$RideEdgeTableTableTableManager
                 required int legSeq,
                 required int unitOn,
                 required int unitOff,
+                Value<String?> effectiveLo = const Value.absent(),
                 Value<String?> effectiveHi = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideEdgeTableCompanion.insert(
@@ -8925,6 +9291,7 @@ class $$RideEdgeTableTableTableManager
                 legSeq: legSeq,
                 unitOn: unitOn,
                 unitOff: unitOff,
+                effectiveLo: effectiveLo,
                 effectiveHi: effectiveHi,
                 rowid: rowid,
               ),
@@ -8964,6 +9331,7 @@ typedef $$RideNodeTableTableCreateCompanionBuilder =
       required String node,
       required String rideId,
       required String role,
+      Value<String?> effectiveHi,
       Value<int> rowid,
     });
 typedef $$RideNodeTableTableUpdateCompanionBuilder =
@@ -8971,6 +9339,7 @@ typedef $$RideNodeTableTableUpdateCompanionBuilder =
       Value<String> node,
       Value<String> rideId,
       Value<String> role,
+      Value<String?> effectiveHi,
       Value<int> rowid,
     });
 
@@ -8995,6 +9364,11 @@ class $$RideNodeTableTableFilterComposer
 
   ColumnFilters<String> get role => $composableBuilder(
     column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effectiveHi => $composableBuilder(
+    column: $table.effectiveHi,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9022,6 +9396,11 @@ class $$RideNodeTableTableOrderingComposer
     column: $table.role,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get effectiveHi => $composableBuilder(
+    column: $table.effectiveHi,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RideNodeTableTableAnnotationComposer
@@ -9041,6 +9420,11 @@ class $$RideNodeTableTableAnnotationComposer
 
   GeneratedColumn<String> get role =>
       $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveHi => $composableBuilder(
+    column: $table.effectiveHi,
+    builder: (column) => column,
+  );
 }
 
 class $$RideNodeTableTableTableManager
@@ -9077,11 +9461,13 @@ class $$RideNodeTableTableTableManager
                 Value<String> node = const Value.absent(),
                 Value<String> rideId = const Value.absent(),
                 Value<String> role = const Value.absent(),
+                Value<String?> effectiveHi = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideNodeTableCompanion(
                 node: node,
                 rideId: rideId,
                 role: role,
+                effectiveHi: effectiveHi,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9089,11 +9475,13 @@ class $$RideNodeTableTableTableManager
                 required String node,
                 required String rideId,
                 required String role,
+                Value<String?> effectiveHi = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideNodeTableCompanion.insert(
                 node: node,
                 rideId: rideId,
                 role: role,
+                effectiveHi: effectiveHi,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -141,7 +141,8 @@ class JourneyCommands {
   /// (DESIGN §6.1).
   ///
   /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(고르지 않았으면 null, 「정하지 않음」 = 법적 노선 그대로).
-  /// 기록 구간의 `shownServiceId`로 옮긴다 (DESIGN §6.1).
+  /// 기록 구간의 `shownServiceId`로 옮긴다 (DESIGN §6.1). [trains]는 구간마다 고른 애칭 열차이고, 한 열차로 이어 탄 구간은 한 기록이 된다
+  /// (DESIGN §2.13).
   ///
   /// [back]을 주면 「왕복」이다(DESIGN §6.1): 돌아오는 길을 제 여정과 제 묶음으로 만들어 가는 길과 한 변경으로 쓴다. 손으로 두 번
   /// 적은 것과 같고, 되돌리기 한 번에 둘 다 없어진다. 가는 길과 똑같이 펼쳐지지 않으면 아무것도 쓰지 않고 [StateError]다.
@@ -151,14 +152,15 @@ class JourneyCommands {
     required String? date,
     required List<bool> alight,
     List<String?> services = const [],
+    List<String?> trains = const [],
     WayBack? back,
   }) async {
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
     final now = _ref.read(nowProvider)();
     // 가는 길의 만든 시각을 당긴다. 돌아오는 길을 앞날로 밀면 자정 앞에서 등록일이 내일이 된다
-    final out = await _make(journey, title: title, date: date, alight: alight, services: services, at: back == null ? now : now - wayBackGapMs);
-    final home = back == null ? null : await _make(back.journey, date: date, alight: back.alight, services: back.services, at: now);
+    final out = await _make(journey, title: title, date: date, alight: alight, services: services, trains: trains, at: back == null ? now : now - wayBackGapMs);
+    final home = back == null ? null : await _make(back.journey, date: date, alight: back.alight, services: back.services, trains: back.trains, at: now);
     final rides = [...out.rides, ...?home?.rides];
     final interpreter = RideInterpreter(network);
     if (rides.any(interpreter.unridable)) return null;
@@ -175,6 +177,7 @@ class JourneyCommands {
     required String? date,
     required List<bool> alight,
     required List<String?> services,
+    required List<String?> trains,
     required int at,
   }) async {
     final edition = _ref.read(sessionProvider).pack.edition;
@@ -192,7 +195,7 @@ class JourneyCommands {
     );
     final made = [
       for (final part in journeyParts(journey.legs, alight,
-          viaSplits: journey.viaSplits, services: services.any((s) => s != null) ? services : const []))
+          viaSplits: journey.viaSplits, services: services.any((s) => s != null) ? services : const [], trains: trains))
         Ride(
           rideId: RideId(id()),
           datasetVersion: edition,
@@ -205,6 +208,7 @@ class JourneyCommands {
           toAlighted: part.toAlighted,
           transferNodes: [for (final node in part.transferNodes) NodeId(node)],
           legs: [for (final (seq, leg) in part.legs.indexed) legOf(seq, leg, part.serviceAt(seq))],
+          namedTrainId: part.namedTrainId == null ? null : NamedTrainId(part.namedTrainId!),
         ),
     ];
     // 한 번에 기록 묶음은 첫 기록의 ID, 차례는 합친 뒤 기록의 차례다(출발 노선부터, DESIGN §6.1)
@@ -297,6 +301,7 @@ class JourneyCommands {
           updatedAt: ride.updatedAt,
           deletedAt: ride.deletedAt,
         );
+        changed = NamedTrains.of(network).settle(ride, changed);
         if (dateTouched && interpreter.unridable(changed)) return const JourneyEditUnridable();
         if (_sameRide(ride, changed)) continue;
         before.add(ride);
@@ -394,7 +399,7 @@ class JourneyCommands {
       final toAlighted =
           j == parts.length - 1 && legs.last.toNode == lastOld.legs.last.toNode ? lastOld.toAlighted : part.toAlighted;
       final transfers = [for (final node in part.transferNodes) NodeId(node)];
-      final Ride ride;
+      Ride ride;
       if (old != null) {
         ride = Ride(
           rideId: old.rideId,
@@ -415,7 +420,9 @@ class JourneyCommands {
           importSource: old.importSource,
           journeyId: RideId(seed.key),
           journeySeq: j,
+          namedTrainId: old.namedTrainId,
         );
+        ride = NamedTrains.of(network).settle(old, ride);
         lastTrip = old.tripId;
       } else {
         ride = Ride(
@@ -500,6 +507,7 @@ bool _sameRide(Ride a, Ride b) {
   if (a.dateInput != b.dateInput ||
       a.fromAlighted != b.fromAlighted ||
       a.toAlighted != b.toAlighted ||
+      a.namedTrainId != b.namedTrainId ||
       a.legs.length != b.legs.length ||
       {for (final n in a.transferNodes) n.value}.length != {for (final n in b.transferNodes) n.value}.length ||
       !{for (final n in a.transferNodes) n.value}.containsAll({for (final n in b.transferNodes) n.value})) {

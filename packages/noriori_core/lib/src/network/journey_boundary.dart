@@ -1,6 +1,7 @@
 import '../date/date_span.dart';
 import '../date/period.dart';
 import 'journey_finder.dart';
+import 'named_trains.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -36,7 +37,7 @@ enum BoundaryKind {
 
 /// 경계 하나의 판정. [toggle]이면 화면이 「내려서 환승」 스위치를 단다.
 final class BoundaryCall {
-  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this._service = Sure.no});
+  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this.namedTrain, this._service = Sure.no});
 
   final BoundaryKind kind;
 
@@ -45,6 +46,10 @@ final class BoundaryCall {
 
   /// 이관 이음매로 이어 달린 경계면 그 정보([Journey.seams]). 판정(`kind`)은 그대로 두고 기본값과 글만 바꾼다 (DESIGN §6.1).
   final SeamInfo? seam;
+
+  /// 두 구간을 갈아타지 않고 잇는 것으로 사용자가 고른 애칭 열차 (DESIGN §2.13). 서는 역이면 직통(C)이고, 서지 않으면 통과(P)다. 처음 값이
+  /// 꺼진다.
+  final String? namedTrain;
 
   final Sure _service;
 
@@ -77,6 +82,7 @@ final class BoundaryCall {
   /// 한 열차로 이어 달린 경계인지는 앞뒤 구간까지 보아야 안다. 화면과 요약의 처음 값은 경로 전체를 보는 [defaultAlightedFlags]다.
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;
+    if (namedTrain != null) return false;
     if (seam != null) return false;
     if (kind == BoundaryKind.via) return viaChange;
     return true;
@@ -84,13 +90,13 @@ final class BoundaryCall {
 
   @override
   bool operator ==(Object other) =>
-      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.byService == byService;
+      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.namedTrain == namedTrain && other.byService == byService;
 
   @override
-  int get hashCode => Object.hash(kind, seam, viaChange, byService);
+  int get hashCode => Object.hash(kind, seam, viaChange, namedTrain, byService);
 
   @override
-  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}'
+  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}${namedTrain == null ? '' : ', train $namedTrain'}'
       '${kind != BoundaryKind.service && byService.possible ? ', service ${byService.name}' : ''})';
 }
 
@@ -98,7 +104,7 @@ final class BoundaryCall {
 /// 고정(P·W·X)은 기간 전체에서 확실할 때만 일어난다.
 bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(day, period).possible;
 
-/// 선로 연결 없이 정할 수 있는 판정(역 묶음이 다른 W·P·S). 없으면 null이다. 화면은 연결을 읽는 동안 이것만으로 경계를 보인다.
+/// 선로 연결 없이 정할 수 있는 판정(역 묶음이 다른 W·P·S, [train]이 잇는 C). 없으면 null이다. 화면은 연결을 읽는 동안 이것만으로 경계를 보인다.
 ///
 /// [dated]가 거짓이면(날짜 모름, [Journey.dated]) [day]는 길을 찾은 망의 날일 뿐이다. 통과 고정의 정차는 날짜 없이
 /// 구조로 본다. 오늘의 정차 공백으로 통과를 잠그지 않는다 (DESIGN §6.1).
@@ -106,8 +112,21 @@ bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(
 /// [seam]은 이 경계의 이음매([Journey.seamAt])다. 판정 결과에 그대로 붙는다.
 ///
 /// [via]는 이 경계가 경유 쪼갬([Journey.viaAt])이면 그것이다. P·S가 아니면 V를 돌려준다(DESIGN §6.1).
+///
+/// [train]은 두 구간을 함께 탄 것으로 사용자가 고른 애칭 열차다. 그 열차의 경로가 경계를 덮으면([NamedTrains.joins]) 직통이다: 다른 근거로 정해진
+/// 통과와 계통은 판정을 지키고, 나머지는 C다(특급은 계통 표가 말하지 않는 노선 사이도 이어 달린다). 덮지 않으면 열차가 없는 것과 같다.
 BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
-    {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via}) {
+    {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via, String? train}) {
+  final found = _judgeEarly(net, a, b, day: day, dated: dated, seam: seam, via: via);
+  if (train == null || found?.kind == BoundaryKind.via || !NamedTrains.of(net).joins(train, a, b, dated ? day : null)) return found;
+  return switch (found?.kind) {
+    BoundaryKind.passed || BoundaryKind.service => BoundaryCall(found!.kind, seam: seam, namedTrain: train, service: found.byService),
+    _ => BoundaryCall(BoundaryKind.through, seam: seam, namedTrain: train, service: _inService(net, a, b, day)),
+  };
+}
+
+BoundaryCall? _judgeEarly(Network net, JourneyLeg a, JourneyLeg b,
+    {required DateSpan? day, required bool dated, required SeamInfo? seam, required ViaSplit? via}) {
   final x = a.to;
   final y = b.from;
   final stopDay = dated ? day : null;
@@ -128,7 +147,7 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
 }
 
 /// 경계 판정 (DESIGN §6.1). [linksA]·[linksB]는 두 계통의 선로 연결(`PackReader.routeLinks`)이다.
-/// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6). [dated]는 [judgeBoundaryEarly]와 같다.
+/// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6). [dated]와 [train]은 [judgeBoundaryEarly]와 같다.
 BoundaryCall judgeBoundary(
   Network net,
   JourneyLeg a,
@@ -139,8 +158,9 @@ BoundaryCall judgeBoundary(
   bool dated = true,
   SeamInfo? seam,
   ViaSplit? via,
+  String? train,
 }) {
-  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via);
+  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via, train: train);
   if (early != null) return early;
   return BoundaryCall(judgeTrack(net, a, b, linksA: linksA, linksB: linksB, day: day), seam: seam, service: _inService(net, a, b, day));
 }

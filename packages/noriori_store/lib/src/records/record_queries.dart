@@ -42,13 +42,15 @@ final class RecordQueries {
 
   Stream<List<RideSummary>> watchRides() => _db.customSelect(
         '''
-        SELECT r.id, r.date_input, r.service_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
+        SELECT r.id, r.date_input, r.service_id, r.named_train_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
                r.created_at, r.updated_at, r.import_source, r.from_alighted, r.to_alighted,
                r.journey_id, r.journey_seq,
+               (SELECT count(*) FROM ride_leg_cache k WHERE k.ride_id = r.id AND k.resolve_status NOT IN ('ok', 'partial')) AS broken_legs,
+               (SELECT count(*) FROM ride_leg_cache k WHERE k.ride_id = r.id AND k.demoted) AS demoted_legs,
                (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = first.from_node) AS from_role,
                (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = last.to_node) AS to_role,
                json_array_length(r.transfer_nodes) AS transfer_count,
-               -- 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다. 입력에 남은 이관 전 노선(江差線)으로
+               -- 해석한 기록은 해석 노선만(풀지 못한 구간은 캐시에 입력 노선으로 있다), 펼치지 못한 기록만 입력 노선도 본다. 입력에 남은 이관 전 노선(江差線)으로
                -- 이관 뒤 기록이 걸러지지 않게 한다 (DESIGN §6.1)
                CASE WHEN c.resolve_status IN ('ok', 'partial')
                     THEN (SELECT group_concat(DISTINCT k.line_id) FROM ride_leg_cache k WHERE k.ride_id = r.id)
@@ -97,6 +99,12 @@ final class RecordQueries {
                   final id? => ServiceId(id),
                   null => null,
                 },
+                namedTrainId: switch (row.readNullable<String>('named_train_id')) {
+                  final id? => NamedTrainId(id),
+                  null => null,
+                },
+                brokenLegs: row.read('broken_legs'),
+                demotedLegs: row.read('demoted_legs'),
                 createdAtMs: row.read('created_at'),
                 updatedAtMs: row.read('updated_at'),
                 importSource: row.readNullable('import_source'),
@@ -196,23 +204,23 @@ final class RecordQueries {
     }
   }
 
-  // 기록의 해. 유효 날짜 범위(`effective_lo`~`effective_hi`)의 두 끝이 같은 해일 때만 안다.
+  // 칸의 해. 유효 날짜 범위(`effective_lo`~`effective_hi`)의 두 끝이 같은 해일 때만 안다. 범위는 기록이 아니라 칸의 것이다:
+  // 여러 노선에 걸친 기록에서 날짜가 맞지 않는 구간만 날짜 모름이다 (DESIGN §2.8 구간별 해석).
   // 연대만 아는 기록도 폐지일이 범위를 한 해로 좁히면 든다. 날짜 모름은 하한이 없어 빠진다.
   // 입력 원문(`date`)의 글자를 자르지 않는다: 원문의 꼴이 무엇이든 쿼리가 죽지 않는다 (9회차 점검 A01).
-  static const _rideYear = 'CAST(substr(c.effective_lo, 1, 4) AS INTEGER)';
+  static const _rideYear = 'CAST(substr(e.effective_lo, 1, 4) AS INTEGER)';
   static const _yearKnown =
-      'c.effective_lo IS NOT NULL AND c.effective_hi IS NOT NULL '
-      'AND substr(c.effective_lo, 1, 4) = substr(c.effective_hi, 1, 4)';
+      'e.effective_lo IS NOT NULL AND e.effective_hi IS NOT NULL '
+      'AND substr(e.effective_lo, 1, 4) = substr(e.effective_hi, 1, 4)';
 
   /// 구간을 처음 탄 해. 해를 모르는 기록은 들지 않는다. 타임 슬라이더가 쓴다.
   Stream<Map<int, int>> watchRiddenEdgeYears({required String today}) {
     final ridden = _riddenClause('e.ride_id', today: today);
     return _db.customSelect(
       'SELECT e.edge, min($_rideYear) AS first FROM ride_edge e '
-      'JOIN ride_cache c ON c.ride_id = e.ride_id '
       'WHERE $_yearKnown AND ${ridden.sql} GROUP BY e.edge',
       variables: ridden.vars,
-      readsFrom: {_db.rideEdgeTable, _db.rideCacheTable, _db.rideTable},
+      readsFrom: {_db.rideEdgeTable, _db.rideTable},
     ).watch().map((rows) => {
           for (final row in rows) row.read<int>('edge'): row.read<int>('first'),
         });
@@ -224,10 +232,9 @@ final class RecordQueries {
     final ridden = _riddenClause('e.ride_id', today: today);
     final rows = await _db.customSelect(
       'SELECT e.$unit AS unit, max($_rideYear) AS last FROM ride_edge e '
-      'JOIN ride_cache c ON c.ride_id = e.ride_id '
       'WHERE $_yearKnown AND ${ridden.sql} GROUP BY e.$unit',
       variables: ridden.vars,
-      readsFrom: {_db.rideEdgeTable, _db.rideCacheTable, _db.rideTable},
+      readsFrom: {_db.rideEdgeTable, _db.rideTable},
     ).get();
     return {for (final row in rows) row.read<int>('unit'): row.read<int>('last')};
   }
@@ -249,10 +256,9 @@ final class RecordQueries {
   Stream<Map<String, String?>> watchRiddenNodeHis({required String today}) {
     final ridden = _riddenClause('n.ride_id', today: today);
     return _db.customSelect(
-      'SELECT n.node AS node, min(c.effective_hi) AS hi FROM ride_node n '
-      'LEFT JOIN ride_cache c ON c.ride_id = n.ride_id WHERE ${ridden.sql} GROUP BY n.node',
+      'SELECT n.node AS node, min(n.effective_hi) AS hi FROM ride_node n WHERE ${ridden.sql} GROUP BY n.node',
       variables: ridden.vars,
-      readsFrom: {_db.rideNodeTable, _db.rideCacheTable, _db.rideTable},
+      readsFrom: {_db.rideNodeTable, _db.rideTable},
     ).watch().map((rows) => {for (final row in rows) row.read<String>('node'): row.readNullable<String>('hi')});
   }
 
@@ -403,7 +409,7 @@ final class RecordQueries {
   /// 최근에 탄 노선. "이어서 타기"가 쓴다.
   Stream<List<String>> watchRecentLines({int limit = 40}) => _db.customSelect(
         'SELECT l.line_id, max(r.created_at) AS at FROM ride_leg_cache l '
-        'JOIN ride r ON r.id = l.ride_id WHERE r.deleted_at IS NULL '
+        "JOIN ride r ON r.id = l.ride_id WHERE r.deleted_at IS NULL AND l.resolve_status IN ('ok', 'partial') "
         'GROUP BY 1 ORDER BY at DESC LIMIT $limit',
         readsFrom: {_db.rideLegCacheTable, _db.rideTable},
       ).watch().map((rows) => [for (final row in rows) row.read<String>('line_id')]);
@@ -486,14 +492,14 @@ final class RecordQueries {
     return [for (final row in rows) RideId(row.read<String>('ride_id'))];
   }
 
-  /// 날짜 모름 기록으로 탄 단위. 판이 바뀌어 날짜 모름으로 내려간 예정 기록(캐시 날짜는 없고 입력은 앞날)은 들지 않는다.
+  /// 날짜 모름으로 탄 단위(날짜 모름 기록의 칸과, 날짜가 맞지 않아 그 구간만 날짜 모름인 칸). 판이 바뀌어 날짜 모름으로 내려간 예정 기록(캐시 날짜는 없고 입력은 앞날)은 들지 않는다.
   Stream<Set<int>> watchUndatedUnits({bool carryover = true, required String today}) {
     final ridden = _riddenClause('e.ride_id', today: today);
     return _db.customSelect(
       'SELECT DISTINCT e.${_unit(carryover)} AS unit FROM ride_edge e '
-      'JOIN ride_cache c ON c.ride_id = e.ride_id WHERE c.date IS NULL AND ${ridden.sql}',
+      'WHERE e.effective_lo IS NULL AND ${ridden.sql}',
       variables: ridden.vars,
-      readsFrom: {_db.rideEdgeTable, _db.rideCacheTable, _db.rideTable},
+      readsFrom: {_db.rideEdgeTable, _db.rideTable},
     ).watch().map((rows) => {for (final row in rows) row.read<int>('unit')});
   }
 

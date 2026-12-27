@@ -13,7 +13,9 @@ part 'user_db.g.dart';
 /// 5(2026-12-21): 해석 캐시에 화면 노선 칸(`ride_leg_cache.shown_line_id`)을 더했다. 원본 표는 그대로이고, 올릴 때
 /// 캐시 표를 새 꼴로 다시 만든다. 이미 4를 깐 기기도 새 칸을 받으려면 버전이 올라야 한다.
 /// 6(2026-12-22, 1.1.0): 기록 구간에 표시용 운행 계통 칸(`ride_leg.shown_service_id`)을 더했다. 옛 구간은 NULL(고르지 않음)이다.
-const userSchemaVersion = 6;
+/// 7(2026-12-27, 1.3.0): 기록에 애칭 열차 칸(`ride.named_train_id`)을 더했다. 옛 기록은 NULL(고르지 않음)이다. 해석 캐시는 구간마다의
+/// 상태·날짜 범위 칸(`ride_leg_cache`·`ride_edge`·`ride_node`)을 받아 새 꼴로 다시 만든다.
+const userSchemaVersion = 7;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
 ///
@@ -28,7 +30,13 @@ const Map<int, SchemaStep> schemaSteps = {
   3: _addJourney,
   4: _cacheShownLine,
   5: _addShownService,
+  6: _addNamedTrain,
 };
+
+/// 6 → 7. 기록에 애칭 열차 칸을 더한다. 있는 행은 NULL(고르지 않음)로 남는다.
+/// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
+Future<void> _addNamedTrain(UserDb db, Migrator migrator) =>
+    db.customStatement('ALTER TABLE "ride" ADD COLUMN "named_train_id" TEXT NULL');
 
 /// 5 → 6. 기록 구간에 표시용 운행 계통 칸을 더한다. 있는 행은 NULL(고르지 않음)로 남는다.
 /// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.

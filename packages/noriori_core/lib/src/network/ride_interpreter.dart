@@ -47,33 +47,61 @@ final class RideInterpreter implements RecordInterpreter {
     ];
   }
 
+  /// 구간마다 따로 해석한다 (DESIGN §2.8 구간별 해석).
+  ///
+  /// - 풀지 못한 구간만 그 자리에 제 상태로 남고, 나머지는 칸·거리를 그대로 갖는다. 기록은 `partial`이다. 한 구간도 풀지 못하면 가장 나쁜
+  ///   구간의 상태가 기록의 상태다.
+  /// - 날짜가 맞지 않는 구간만 날짜 모름으로 센다. 맞는 구간이 하나라도 있으면 기록은 날짜를 지킨다.
   @override
   RideDerived ride(Ride ride) {
     final raw = ride.dateInput;
     final input = raw == null ? null : DateSpan.parse(raw);
-    var status = ResolveStatus.ok;
+    var worst = ResolveStatus.ok;
     final expansions = this.expansions(ride);
     for (final expansion in expansions) {
-      if (_order.indexOf(expansion.status) > _order.indexOf(status)) status = expansion.status;
+      if (_order.indexOf(expansion.status) > _order.indexOf(worst)) worst = expansion.status;
     }
+    final alive = expansions.any((e) => e.saved);
+    final status = alive && worst != ResolveStatus.ok ? ResolveStatus.partial : worst;
     // 통계의 「확인 필요」 합계가 기록을 다시 펼치지 않게 캐시에 함께 싣는다 (9회차 점검 B09)
     final pending = status == ResolveStatus.ok ? 0 : expansions.fold(0, (sum, e) => sum + e.pendingMeters);
-    if (status != ResolveStatus.ok && status != ResolveStatus.partial) {
-      return RideDerived(status: status, pendingMeters: pending);
-    }
-    var dated = expansions.every((e) => !e.demoted) ? network.rideDate(input) : null;
-    // 입력과 멤버십, 정차 기간의 교집합이 비면 날짜 모름이다 (DESIGN §2.8 J)
-    if (dated != null && !_fits(ride, dated, expansions)) dated = null;
-    final hi = _effectiveHi(ride, dated, expansions);
+    if (expansions.isNotEmpty && !alive) return RideDerived(status: status, pendingMeters: pending);
+    // 입력과 멤버십, 정차 기간의 교집합이 비면 날짜 모름이다 (DESIGN §2.8 J). 구간마다 본다
+    final day = network.rideDate(input);
+    final fits = [
+      for (final (i, expansion) in expansions.indexed)
+        day != null && expansion.saved && !expansion.demoted && _fits(ride, day, expansions, only: {i}),
+    ];
+    final onDay = {for (final (i, fit) in fits.indexed) if (fit) i};
+    final offDay = {for (final (i, expansion) in expansions.indexed) if (expansion.saved && !fits[i]) i};
+    final dated = onDay.isEmpty && expansions.isNotEmpty ? null : day;
+    // 한 기록은 한날이라 날짜가 맞는 구간들의 범위는 함께 줄인다. 날짜 모름으로 세는 구간들도 저희끼리 그렇다
+    final hi = _effectiveHi(ride, dated, expansions, only: dated == null || expansions.isEmpty ? null : onDay);
+    final loose = dated == null || offDay.isEmpty ? null : (lo: null, hi: _effectiveHi(ride, null, expansions, only: offDay));
     final legs = <LegDerived>[];
     final edges = <EdgeHit>[];
-    final nodes = <String, NodeRole>{};
+    final nodes = <String, ({NodeRole role, String hi})>{};
     // 환승한 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
     final transfers = {for (final node in ride.transferNodes) _id(node)};
-    // 탑승 거리는 유효 날짜 범위의 끝 날 km다. 날짜 모름이면 지금 km다 (DESIGN §2.8 C)
-    final kmDay = dated == null ? null : DateSpan.parse(hi);
     var meters = 0;
     for (final (index, expansion) in expansions.indexed) {
+      if (!expansion.saved) {
+        final leg = ride.legs[index];
+        legs.add(LegDerived(
+          seq: legs.length,
+          input: index,
+          lineId: LineId(_id(leg.lineId)),
+          routeId: RouteId(_id(leg.routeId)),
+          km10: 0,
+          status: expansion.status,
+        ));
+        continue;
+      }
+      final demoted = dated != null && !fits[index];
+      final range = demoted ? loose : null;
+      final legDay = demoted ? null : dated;
+      // 탑승 거리는 유효 날짜 범위의 끝 날 km다. 날짜 모름이면 지금 km다 (DESIGN §2.8 C)
+      final kmDay = legDay == null ? null : DateSpan.parse(hi);
       // 구간마다 그날 노선의 그날 길이다
       if (expansion.meters != null) {
         meters += expansion.legs.fold(0, (sum, leg) => sum + network.metersOf(leg.edges, lineId: leg.lineId, date: kmDay));
@@ -85,14 +113,17 @@ final class RideInterpreter implements RecordInterpreter {
           leg.lineId,
           leg.routeId,
           {for (final edge in leg.edges) ...[network.edges[edge]!.from, network.edges[edge]!.to]},
-          dated,
+          legDay,
         );
         legs.add(LegDerived(
           seq: seq,
+          input: index,
           lineId: LineId(leg.lineId),
           routeId: RouteId(leg.routeId),
           km10: km10(network.metersOf(leg.edges, lineId: leg.lineId, date: kmDay)),
           shownLineId: shown == leg.lineId ? null : LineId(shown),
+          status: expansion.status,
+          demoted: demoted,
         ));
         for (final edge in leg.edges) {
           edges.add(EdgeHit(
@@ -100,11 +131,13 @@ final class RideInterpreter implements RecordInterpreter {
             legSeq: seq,
             unitOn: network.unitOf(leg.lineId, edge, carryover: true)?.n ?? 0,
             unitOff: network.unitOf(leg.lineId, edge, carryover: false)?.n ?? 0,
+            range: range,
           ));
         }
       }
       final path = expansion.nodes;
       final route = _id(ride.legs[index].routeId);
+      final legHi = range?.hi ?? hi;
       for (final (at, node) in path.indexed) {
         final first = index == 0 && at == 0;
         final last = index == expansions.length - 1 && at == path.length - 1;
@@ -112,11 +145,11 @@ final class RideInterpreter implements RecordInterpreter {
         // 그 노선 계통이 구조상 서지 않는 노드(분기점·신호장)는 깃발이 켜져 있어도 내림이 아니다 (DESIGN §2.8 해석 규칙)
         final alighted = ((first && ride.fromAlighted) || (last && ride.toAlighted) || transfers.contains(node)) &&
             _endOk(expansion, route, node);
-        if (alighted) {
-          nodes[node] = NodeRole.alighted;
-        } else {
-          nodes.putIfAbsent(node, () => NodeRole.passed);
-        }
+        final was = nodes[node];
+        nodes[node] = (
+          role: alighted ? NodeRole.alighted : was?.role ?? NodeRole.passed,
+          hi: was == null ? legHi : earlier(legHi, was.hi),
+        );
       }
     }
     return RideDerived(
@@ -130,7 +163,7 @@ final class RideInterpreter implements RecordInterpreter {
       edges: edges,
       nodes: [
         for (final MapEntry(:key, :value) in nodes.entries)
-          NodeHit(node: NodeId(key), role: value),
+          NodeHit(node: NodeId(key), role: value.role, effectiveHi: value.hi == hi ? null : value.hi),
       ],
     );
   }
@@ -179,8 +212,9 @@ final class RideInterpreter implements RecordInterpreter {
   }
 
   /// 입력과 멤버십, 정차 기간의 교집합이 있는가.
-  bool _fits(Ride ride, DateSpan date, List<Expansion> expansions) =>
-      _effectiveHi(ride, date, expansions).compareTo(date.lo) >= 0 && !_beforeStop(ride, date, expansions);
+  /// [only]를 주면 그 자리의 구간만 본다.
+  bool _fits(Ride ride, DateSpan date, List<Expansion> expansions, {Set<int>? only}) =>
+      _effectiveHi(ride, date, expansions, only: only).compareTo(date.lo) >= 0 && !_beforeStop(ride, date, expansions, only: only);
 
   @override
   VisitDerived visit(Visit visit) {
@@ -190,7 +224,8 @@ final class RideInterpreter implements RecordInterpreter {
   }
 
   /// 유효 날짜 범위의 끝 (DESIGN §2.8 J). 날짜가 없는 기록만 등록일을 상한으로 쓴다.
-  String _effectiveHi(Ride ride, DateSpan? date, List<Expansion> expansions) {
+  /// [only]를 주면 그 자리의 구간(과 그 구간에 붙은 승하차 끝)만 본다.
+  String _effectiveHi(Ride ride, DateSpan? date, List<Expansion> expansions, {Set<int>? only}) {
     var hi = date?.hi ?? jstDate(ride.createdAt);
     void cap(String? end) {
       if (end == null || end.compareTo(DateSpan.maxDate) >= 0) return;
@@ -198,7 +233,8 @@ final class RideInterpreter implements RecordInterpreter {
       if (last.compareTo(hi) < 0) hi = last;
     }
 
-    for (final expansion in expansions) {
+    for (final (i, expansion) in expansions.indexed) {
+      if (only != null && !only.contains(i)) continue;
       for (final leg in expansion.legs) {
         for (final edge in leg.edges) {
           final rows = network.attrsOf(edge, leg.lineId);
@@ -206,7 +242,7 @@ final class RideInterpreter implements RecordInterpreter {
         }
       }
     }
-    for (final stops in _endStops(ride, expansions)) {
+    for (final stops in _endStops(ride, expansions, only: only)) {
       cap(_latestEnd(stops.map((stop) => stop.period)));
     }
     return hi;
@@ -216,7 +252,7 @@ final class RideInterpreter implements RecordInterpreter {
   String _latestEnd(Iterable<NetPeriod> periods) => periods.map((period) => period.toHi).reduce(later);
 
   /// 입력한 날에 아직 개업하지 않았거나 정차 기간 사이라 서지 않은 승하차역이 있는가.
-  bool _beforeStop(Ride ride, DateSpan date, List<Expansion> expansions) => _endStops(ride, expansions).any(
+  bool _beforeStop(Ride ride, DateSpan date, List<Expansion> expansions, {Set<int>? only}) => _endStops(ride, expansions, only: only).any(
         (stops) => stops.every((stop) {
           return stateOfPeriod(date, stop.period) == PeriodState.before || inStopGap(date, stop);
         }),
@@ -225,7 +261,7 @@ final class RideInterpreter implements RecordInterpreter {
   /// 승하차한 끝의 정차 행. 잘린 끝은 통과라 보지 않는다.
   ///
   /// 이관 뒤 날짜로 옛 노선 화면에서 고르면 그날 맡은 노선으로 펼쳐지므로 그 노선에서 찾는다.
-  Iterable<List<NetStop>> _endStops(Ride ride, List<Expansion> expansions) sync* {
+  Iterable<List<NetStop>> _endStops(Ride ride, List<Expansion> expansions, {Set<int>? only}) sync* {
     List<NetStop> rows(String? lineId, String route, String node) {
       List<NetStop> on(Iterable<String> ids) => [
             for (final id in ids)
@@ -236,12 +272,12 @@ final class RideInterpreter implements RecordInterpreter {
       return found.isNotEmpty ? found : on([route]);
     }
 
-    if (ride.fromAlighted) {
+    if (ride.fromAlighted && (only == null || only.contains(0))) {
       final leg = ride.legs.first;
       final found = rows(expansions.first.legs.firstOrNull?.lineId, _id(leg.routeId), _id(leg.fromNode));
       if (found.isNotEmpty) yield found;
     }
-    if (ride.toAlighted) {
+    if (ride.toAlighted && (only == null || only.contains(expansions.length - 1))) {
       final leg = ride.legs.last;
       final found = rows(expansions.last.legs.lastOrNull?.lineId, _id(leg.routeId), _id(leg.toNode));
       if (found.isNotEmpty) yield found;

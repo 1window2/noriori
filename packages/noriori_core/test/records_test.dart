@@ -299,7 +299,7 @@ void main() {
     expect([draft.tripId, draft.serviceId, draft.note, draft.deletedAt], everyElement(isNull));
   });
 
-  group('한 번에 기록 묶음', () {
+  group('한 번에 기록 묶음과 애칭 열차', () {
     const bound = Ride(
       rideId: RideId('r'),
       datasetVersion: 'e',
@@ -308,6 +308,7 @@ void main() {
       deviceId: 'd',
       journeyId: RideId('j'),
       journeySeq: 3,
+      namedTrainId: NamedTrainId('nt'),
       legs: [
         RideLeg(
           seq: 0,
@@ -322,7 +323,7 @@ void main() {
       ],
     );
 
-    test('고치기·여정·조각·시각 사본이 묶음과 차례를 물려받는다', () {
+    test('고치기·여정·조각·시각 사본이 묶음과 차례, 열차를 물려받는다', () {
       final copies = <Ride>[
         bound.edited(
           dateInput: '2020-01-01',
@@ -349,8 +350,31 @@ void main() {
         bound.stamped(7) as Ride,
       ];
       for (final copy in copies) {
-        expect([copy.journeyId, copy.journeySeq], [const RideId('j'), 3]);
+        expect([copy.journeyId, copy.journeySeq, copy.namedTrainId], [const RideId('j'), 3, const NamedTrainId('nt')]);
       }
+      // 운행 계통을 지우는 나누기도 열차는 지우지 않는다. 고친 구간이 열차의 것이 아닐 때만 부르는 쪽이 뗀다
+      final split = bound.piece(
+        id: const RideId('p'),
+        legs: bound.legs,
+        transferNodes: const [],
+        fromAlighted: true,
+        toAlighted: true,
+        updatedAt: 9,
+        deletedAt: null,
+        dropService: true,
+      );
+      expect(split.namedTrainId, const NamedTrainId('nt'));
+      final moved = bound.edited(
+        dateInput: null,
+        times: null,
+        trainName: null,
+        carNo: null,
+        note: null,
+        fromAlighted: true,
+        toAlighted: true,
+        clearNamedTrain: true,
+      );
+      expect(moved.namedTrainId, isNull);
     });
 
     test('묶음만 바꾼 사본은 나머지가 그대로다', () {

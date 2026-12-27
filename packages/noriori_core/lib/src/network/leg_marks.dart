@@ -390,8 +390,11 @@ List<LegMark> legMarks(
 /// - 한 운행 계통의 열차가 지금까지 이어 탄 구간과 다음 구간을 모두 태우는 경계. 앞에서부터 그런 계통을 좁혀 가다 하나도 남지 않는 경계에서
 ///   갈아탄 것으로 켜고, 거기서부터 다시 센다(新宿→蒲田는 中央線快速과 京浜東北線이 저마다 잇지만 둘을 다 달리는 열차는 없어 東京에서 켜진다).
 ///   계통은 그날 다닌 것이 확실하고, 이어 탄 구간을 모두 덮고, 탄 역과 내린 역에 서야 한다([_boards]).
+///   직통 띠([NetCorridor])도 같은 조건으로 함께 센다. 띠는 운행 계통 표가 말하지 않는, 선로가 이어진 경계(C)도 넘는다(江坂의 御堂筋線과
+///   北大阪急行). 띠는 이 처음 값에만 쓴다: 이름·색·고를 거리·순위([rankingTransfers])는 띠를 보지 않는다.
+/// - 경계 판정에 열차가 적혀 있다([BoundaryCall.namedTrain]).
 ///
-/// 나머지(걸어서 환승·직통 불가·방향 전환·근거 없음·선로만 이어짐·그날일 수만 있는 계통)는 켜짐이다.
+/// 나머지(걸어서 환승·직통 불가·방향 전환·근거 없음·띠 없이 선로만 이어짐·그날일 수만 있는 계통)는 켜짐이다.
 List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryCall> calls) {
   final legs = journey.legs;
   final day = journey.day;
@@ -400,6 +403,7 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
   final flags = <bool?>[
     for (final (b, call) in calls.indexed)
       () {
+        if (call.namedTrain != null) return false;
         if (!call.toggle || call.seam != null || call.kind == BoundaryKind.via) return call.defaultAlighted;
         final a = legs[b];
         final c = legs[b + 1];
@@ -407,11 +411,14 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
           if (joins.contains((node: a.to, from: a.lineId, to: c.lineId))) return false;
           if (a.lineId == c.lineId && call.kind != BoundaryKind.reversal && !journeyTurnsAt(network, journey, b)) return false;
         }
-        return call.byService == Sure.yes ? null : true;
+        if (call.byService == Sure.yes) return null;
+        return call.kind == BoundaryKind.through && network.data.corridors.isNotEmpty ? null : true;
       }(),
   ];
   if (!flags.contains(null)) return [for (final flag in flags) flag!];
   final cover = _Cover.of(network, day);
+  // 선로만 이어진 경계는 띠만 넘는다. 계통은 표가 이어 적은 경계만 넘는다
+  bool crosses(String service, int b) => flags[b] == false || calls[b].byService == Sure.yes || cover.isCorridor(service);
   bool rides(String service, int from, int to, {required bool aboard, bool onward = false}) => surelyCovered(
       day, _boards(network, journey, cover, service, (from, to), (b) => b == from - 1 ? !aboard : !onward));
   var lo = 0;
@@ -419,7 +426,10 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
   var aboard = false;
   while (lo < legs.length) {
     var services = {
-      for (final s in cover.covering(legs[lo].routeId, _edgesOf(network, journey, lo), RouteMarks.empty))
+      for (final s in [
+        ...cover.covering(legs[lo].routeId, _edgesOf(network, journey, lo), RouteMarks.empty),
+        ...cover.corridors(legs[lo].routeId, _edgesOf(network, journey, lo)),
+      ])
         if (rides(s, lo, lo, aboard: aboard, onward: true)) s,
     };
     var k = lo;
@@ -430,7 +440,7 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
       // 이 구간 끝에서 내릴 수 있는 계통이 남아 있다
       if (flag != false && services.any((s) => rides(s, lo, k, aboard: aboard))) good = k;
       if (flag ?? false) break;
-      final next = {for (final s in services) if (rides(s, lo, k + 1, aboard: aboard, onward: true)) s};
+      final next = {for (final s in services) if (crosses(s, k) && rides(s, lo, k + 1, aboard: aboard, onward: true)) s};
       if (next.isEmpty) {
         // 앉은 채 지난 경계인데 그 열차를 계통 표가 말하지 않는다. 뒤 구간부터 새로 센다
         if (flag == false) end = k;
@@ -872,7 +882,7 @@ final class _Cover {
   /// 그날일 수 있는 판들(기간 차례). [NetService.closed]는 고리 계통(山手線·大阪環状線 등)이라는 뜻이지 폐지가 아니다. 다니지 않게 된 계통은
   /// 판의 기간으로 가린다: 날짜가 있으면 그날 판이 없고, 날짜를 모르면(지금 기준) 마지막 판이 끝난 계통이다.
   List<NetServiceEdition> editions(String service) => _editions.putIfAbsent(service, () {
-        final found = _byId[service];
+        final found = _byId[service] ?? _corridors[service];
         if (found == null) return const [];
         return [
           for (final edition in _splitter.possible(found, day))
@@ -881,6 +891,20 @@ final class _Cover {
       });
 
   late final Map<String, NetService> _byId = {for (final s in network.data.services) s.id: s};
+
+  /// 직통 띠를 판 하나짜리 계통으로 본 것. 덮음과 정차를 계통과 같은 자로 잰다. 계통의 목록([covering])에는 넣지 않는다.
+  late final Map<String, NetService> _corridors = {
+    for (final c in network.data.corridors)
+      c.id: NetService(id: c.id, closed: false, editions: [NetServiceEdition(period: c.period, parts: c.parts, stops: c.stops)]),
+  };
+
+  bool isCorridor(String id) => _corridors.containsKey(id);
+
+  /// 구간을 통째로 덮는 직통 띠.
+  List<String> corridors(String routeId, List<String> edges) => [
+        for (final c in network.data.corridors)
+          if (c.parts.any((part) => part.routeId == routeId) && covers(c.id, routeId, edges)) c.id,
+      ];
 
   /// 판이 그날 덮는 `계통\u0000칸`. 부분의 한 곳이 그날 쉬어 끝에서 끝까지 이어지지 않아도([ServiceSplitter.expandPart]) 다니던 칸은 덮는다:
   /// 1995-03-20의 東海道本線은 神戸 쪽이 끊겼어도 大阪–尼崎에는 JR神戸線이 다녔다. 쉬는 칸은 덮지 않는다.

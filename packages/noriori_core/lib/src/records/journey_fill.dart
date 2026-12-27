@@ -21,6 +21,7 @@ final class FillCandidate {
     this.deletedAt,
     this.importSource,
     this.serviceId,
+    this.namedTrainId,
     this.tripId,
     this.alighted = false,
     this.journeyId,
@@ -33,6 +34,7 @@ final class FillCandidate {
   final int? deletedAt;
   final String? importSource;
   final String? serviceId;
+  final String? namedTrainId;
   final String? tripId;
 
   /// 두 끝 가운데 하나라도 승하차다(`from_alighted` 또는 `to_alighted`).
@@ -83,6 +85,7 @@ List<JourneyFill> planJourneyFill(
     for (final row in rows)
       if (row.importSource == null &&
           row.serviceId == null &&
+          row.namedTrainId == null &&
           row.legCount == 1 &&
           (row.deletedAt == null || row.deletedAt! > cutoff))
         _Row(row, groupOf(row.fromNode), groupOf(row.toNode)),

@@ -149,7 +149,7 @@ final class RecordStore {
   /// 거르기(가져옴·운행 계통·구간 수·휴지통 기간)는 [planJourneyFill]이 한다.
   Future<List<FillCandidate>> journeyCandidates() async {
     final rows = await _db.customSelect(
-      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.trip_id, r.journey_id, r.journey_seq, '
+      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.named_train_id, r.trip_id, r.journey_id, r.journey_seq, '
       'max(r.from_alighted, r.to_alighted) AS alighted, '
       'count(*) AS legs, '
       '(SELECT f.from_node FROM ride_leg f WHERE f.ride_id = r.id ORDER BY f.seq LIMIT 1) AS from_node, '
@@ -166,6 +166,7 @@ final class RecordStore {
           deletedAt: row.readNullable('deleted_at'),
           importSource: row.readNullable('import_source'),
           serviceId: row.readNullable('service_id'),
+          namedTrainId: row.readNullable('named_train_id'),
           tripId: row.readNullable('trip_id'),
           alighted: row.read('alighted'),
           legCount: row.read('legs'),
@@ -390,7 +391,8 @@ final class RecordStore {
           await _db.customUpdate(
             'UPDATE ride SET trip_id = NULL, date_input = NULL, times = NULL, train_name = NULL, car_no = NULL, '
             "note = NULL, service_id = NULL, transfer_nodes = '[]', from_alighted = 0, to_alighted = 0, "
-            "dataset_version = '', import_source = NULL, import_raw = NULL, journey_id = NULL, journey_seq = NULL "
+            "dataset_version = '', import_source = NULL, import_raw = NULL, journey_id = NULL, journey_seq = NULL, "
+            'named_train_id = NULL '
             'WHERE deleted_at <= ?',
             variables: [empty],
             updates: {_db.rideTable},
@@ -438,6 +440,7 @@ final class RecordStore {
       'OR times IS NOT NULL OR train_name IS NOT NULL OR car_no IS NOT NULL OR note IS NOT NULL '
       "OR service_id IS NOT NULL OR transfer_nodes <> '[]' OR from_alighted <> 0 OR to_alighted <> 0 "
       'OR import_source IS NOT NULL OR import_raw IS NOT NULL OR journey_id IS NOT NULL OR journey_seq IS NOT NULL '
+      'OR named_train_id IS NOT NULL '
       'OR EXISTS (SELECT 1 FROM ride_leg l WHERE l.ride_id = ride.id))';
   static const _visitHasContent =
       "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL "

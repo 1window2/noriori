@@ -1,0 +1,283 @@
+import 'dart:io';
+
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+/// 앱에 실린 판의 직통 띠와 애칭 열차가 한 번에 기록의 경계·후보·왕복에 닿는 자리 (DESIGN §2.13·§6.1).
+void main() {
+  final master = File('../../apps/noriori/assets/pack/master.sqlite');
+  final names = File('../../apps/noriori/assets/pack/names.sqlite');
+  final skip = needsPack([master, names], '앱에 실을 판이 없다');
+  const today = '2026-12-21';
+  const day = '2026-12-01';
+
+  late UserDb db;
+  late PackReader reader;
+  late Network network;
+  late Network plain;
+  late Directory folder;
+
+  setUpAll(() async {
+    if (skip != null) return;
+    db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    await db.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+    reader = PackReader(db);
+    network = Network(await NetworkReader(db).read());
+    // 띠만 비운 같은 판
+    folder = Directory.systemTemp.createTempSync('noriori_corridor');
+    final copy = master.copySync('${folder.path}/master.sqlite');
+    sqlite3.open(copy.path)
+      ..execute('DELETE FROM through_corridor_stop')
+      ..execute('DELETE FROM through_corridor_part')
+      ..execute('DELETE FROM through_corridor')
+      ..close();
+    final bare = UserDb(openDirect(File(':memory:')));
+    await bare.customStatement("ATTACH 'file:${copy.path}?mode=ro&immutable=1' AS master");
+    await bare.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+    plain = Network(await NetworkReader(bare).read());
+    await bare.close();
+  });
+
+  tearDownAll(() async {
+    if (skip != null) return;
+    await db.close();
+    folder.deleteSync(recursive: true);
+  });
+
+  List<String> routes(Journey journey) => [for (final leg in journey.legs) leg.routeId];
+
+  Future<List<BoundaryCall>> calls(Journey journey, {String? train}) async => [
+        for (var i = 0; i + 1 < journey.legs.length; i++)
+          judgeBoundary(network, journey.legs[i], journey.legs[i + 1],
+              linksA: await reader.routeLinks(journey.legs[i].routeId),
+              linksB: await reader.routeLinks(journey.legs[i + 1].routeId),
+              day: journey.day,
+              dated: journey.dated,
+              seam: journey.seamAt(i),
+              via: journey.viaAt(i),
+              train: train),
+      ];
+
+  /// 처음부터 「내려서 환승함」이 켜진 역.
+  Future<List<String>> changes(Journey journey, {Network? on}) async {
+    final flags = defaultAlightedFlags(on ?? network, journey, await calls(journey));
+    return [for (final (i, flag) in flags.indexed) if (flag) journey.legs[i].to];
+  }
+
+  Journey find(String from, String to, {String? date = day, List<String> via = const []}) =>
+      planJourney(network, from, to, date: date == null ? null : DateSpan.parse(date), today: today, via: via, viaChange: [for (final _ in via) false])
+          as Journey;
+  JourneyChoices choices(String from, String to, {String date = day}) =>
+      planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: today);
+
+  group('직통 띠와 「내려서 환승함」의 처음 값', () {
+    test('띠 81개를 읽는다. 정차역을 가리는 띠는 6개다', () {
+      expect(network.data.corridors, hasLength(81));
+      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(6));
+    }, skip: skip);
+
+    test('띠 하나를 끝까지 타면 어느 경계에서도 갈아타지 않는다', () async {
+      // 띠의 부분마다 구간 하나인 길. 운행 계통 표나 띠가 모든 이음을 말해야 한다
+      final bad = <String>[];
+      for (final corridor in network.data.corridors) {
+        final on = DateSpan.parse(corridor.period.ended ? dayBefore(corridor.period.toLo) : day);
+        final journey = Journey([
+          for (final part in corridor.parts)
+            JourneyLeg(lineId: network.routes[part.routeId]!.lineId, routeId: part.routeId, from: part.from, to: part.to, meters: 1),
+        ], day: on, dated: true);
+        final found = await calls(journey);
+        final flags = defaultAlightedFlags(network, journey, found);
+        for (final (i, flag) in flags.indexed) {
+          if (flag) bad.add('${corridor.id} ${journey.legs[i].to} ${found[i].kind.name}');
+        }
+      }
+      // 京急蒲田에서 방향을 바꾸는 직통. 방향 전환 경계는 띠가 있어도 처음에 켠다 (DESIGN §6.1)
+      expect(bad, ['tc_kq_airport_zushi n_keikyu_kamata reversal']);
+    }, skip: skip);
+
+    test('梅田→千里中央은 江坂에서, 新宿→新木場은 大崎에서 갈아타지 않는다', () async {
+      final north = find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko');
+      expect(await changes(north), isEmpty);
+      expect(await changes(north, on: plain), ['n_esaka_osaka_metro'], reason: '띠가 없으면 켜진다');
+      expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: null)), isEmpty);
+      final bay = find('n_shinjuku', 'n_shin_kiba_tokyo_waterfront_area_rapid_transit', via: const ['n_osaki']);
+      expect(routes(bay), ['r_yamanote_line', 'r_rinkai_line']);
+      expect(await changes(bay), isEmpty);
+      final back = find('n_shin_kiba_tokyo_waterfront_area_rapid_transit', 'n_shinjuku', via: const ['n_osaki_tokyo_waterfront_area_rapid_transit']);
+      expect(await changes(back), isEmpty);
+    }, skip: skip);
+
+    test('띠의 기간 밖에서는 그대로 환승이다', () async {
+      // 갈라져 있던 江坂은 2024-03-23에 이어졌다고 자료가 확인한다
+      expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: '2024-03-22')), ['n_esaka_osaka_metro']);
+      expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: '2024-03-23')), isEmpty);
+    }, skip: skip);
+
+    test('海老名→新宿三丁目: 相鉄·JR 직통으로 新宿까지 가서 한 번 갈아탄다', () async {
+      final journey = find('n_ebina_sotetsu', 'n_shinjuku_sanchome_tokyo_metro', via: const ['n_hazawa_yokohama_kokudai_sotetsu', 'n_shinjuku']);
+      expect(routes(journey), containsAllInOrder(['r_sotetsu_main_line', 'r_sotetsu_shin_yokohama_line', 'r_yamanote_line']));
+      expect(await changes(journey), ['n_shinjuku']);
+    }, skip: skip);
+
+    test('띠를 벗어나거나 서지 않는 역이면 환승이 남는다', () async {
+      Future<List<String>> along(String from, String to, List<String> lines) async {
+        for (final choice in choices(from, to).all) {
+          if (routes(choice.journey).join(',') == lines.join(',')) return changes(choice.journey);
+        }
+        fail('$from→$to $lines');
+      }
+
+      // 京成本線 열차는 北総線으로 들어가지 않는다
+      expect(await along('n_nippori_keisei', 'n_shin_kamagaya_hokuso', ['r_keisei_main_line', 'r_hokuso_line']), ['n_keisei_takasago_keisei']);
+      // 東西線 직통은 三鷹까지다
+      expect(await along('n_hachioji', 'n_otemachi_tokyo_metro', ['r_chuo_main_line', 'r_tozai_line_tokyo_metro']), ['n_nakano']);
+      expect(await along('n_mitaka', 'n_otemachi_tokyo_metro', ['r_chuo_main_line', 'r_tozai_line_tokyo_metro']), isEmpty);
+      // 埼京線은 五反田에 서지 않는다
+      expect(await along('n_shin_kiba_tokyo_waterfront_area_rapid_transit', 'n_gotanda', ['r_rinkai_line', 'r_yamanote_line']),
+          ['n_osaki_tokyo_waterfront_area_rapid_transit']);
+      // 総武線快速은 有楽町에 서지 않는다
+      expect(await along('n_yurakucho', 'n_chiba', ['r_tokaido_main_line', 'r_sobu_main_line']), ['n_tokyo']);
+      // 近鉄 직통과 山陽 직통은 서로 다른 열차다
+      expect(
+          await along('n_osaka_namba_kintetsu', 'n_sanyo_himeji',
+              ['r_hanshin_namba_line', 'r_hanshin_main_line', 'r_kobe_kosoku_line_hanshin', 'r_sanyo_main_line_sanyo']),
+          ['n_daimotsu']);
+    }, skip: skip);
+
+    test('후보·차례·순위의 환승 수는 띠를 보지 않는다', () {
+      String shape(JourneyChoices found, Network on) =>
+          [for (final choice in found.all) '${choice.slot.name} ${rankingTransfers(on, choice.journey)} ${estimatedMinutes(on, choice.journey)} ${choice.journey.pathKey}'].join('\n');
+      for (final (from, to) in const [
+        ('n_umeda', 'n_senri_chuo_kita_osaka_kyuko'),
+        ('n_shinjuku', 'n_shin_kiba_tokyo_waterfront_area_rapid_transit'),
+        ('n_ebina_sotetsu', 'n_shinjuku_sanchome_tokyo_metro'),
+        ('n_hachioji', 'n_otemachi_tokyo_metro'),
+      ]) {
+        final bare = planJourneyChoices(plain, from, to, date: DateSpan.parse(day), today: today);
+        expect(shape(choices(from, to), network), shape(bare, plain), reason: '$from→$to');
+      }
+      expect(rankingTransfers(network, find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko')), 1);
+    }, skip: skip);
+  });
+
+  group('近鉄 中川短絡線', () {
+    const link = 'r_nakagawa_connecting_line';
+    test('大阪難波↔近鉄名古屋의 후보에 伊勢中川에 들르지 않는 길이 있다', () {
+      for (final (from, to) in const [('n_osaka_namba_kintetsu', 'n_kintetsu_nagoya'), ('n_kintetsu_nagoya', 'n_osaka_namba_kintetsu')]) {
+        final way = [for (final choice in choices(from, to).all) if (routes(choice.journey).contains(link)) choice.journey];
+        expect(way, hasLength(1), reason: '$from→$to');
+        expect(way.single.meters, 188900);
+        expect([for (final leg in way.single.legs) ...[leg.from, leg.to]], isNot(contains('n_ise_nakagawa')));
+        final derived = RideInterpreter(network).ride(journeyParts(way.single.legs, List.filled(way.single.legs.length - 1, false), trains: List.filled(way.single.legs.length, 'nt_meihan')).single.draft(dateInput: day));
+        expect((derived.status, derived.km10), (ResolveStatus.ok, 1889));
+        expect({for (final hit in derived.nodes) hit.node.value}, isNot(contains('n_ise_nakagawa')));
+      }
+    }, skip: skip);
+
+    test('자리가 남으면 伊勢中川에서 갈아타는 길도 남는다. 생기기 전의 날에는 없다', () {
+      final near = choices('n_kawai_takaoka', 'n_hisai').all;
+      expect([for (final choice in near) routes(choice.journey).contains(link)], containsAll([true, false]));
+      expect([for (final choice in choices('n_osaka_uehommachi', 'n_kintetsu_nagoya', date: '1961-03-01').all) ...routes(choice.journey)], isNot(contains(link)));
+    }, skip: skip);
+  });
+
+  group('애칭 열차', () {
+    Journey trip(String train, String from, String to, {String date = day}) {
+      final way = NamedTrains.of(network).resolve(train, from, to, date: DateSpan.parse(date)).initial!;
+      final span = DateSpan.parse(date);
+      final legs = way.journeyLegs(network, day: span);
+      final resolver = RouteResolver(network);
+      return Journey(legs,
+          day: span,
+          dated: true,
+          edges: [for (final leg in legs) resolver.record(leg.routeId, leg.from, leg.to, date: span, direction: leg.direction).edges]);
+    }
+
+    test('はるか: 고른 열차가 안쪽 경계를 모두 잇고 한 기록이 된다. 고르지 않으면 그대로다', () async {
+      final journey = trip('nt_haruka', 'n_kyoto', 'n_kansai_airport');
+      expect(journey.legs, hasLength(6));
+      final with_ = await calls(journey, train: 'nt_haruka');
+      expect([for (final call in with_) call.namedTrain], everyElement('nt_haruka'));
+      expect([for (final call in with_) call.kind], everyElement(isIn([BoundaryKind.passed, BoundaryKind.service, BoundaryKind.through])));
+      expect([for (final call in with_) call.kind], contains(BoundaryKind.through));
+      expect([for (final call in with_) call.defaultAlighted], everyElement(isFalse));
+      final flags = defaultAlightedFlags(network, journey, with_);
+      expect(flags, everyElement(isFalse));
+      final parts = journeyParts(journey.legs, flags, trains: List.filled(6, 'nt_haruka'));
+      expect((parts.length, parts.single.legs.length, parts.single.namedTrainId), (1, 6, 'nt_haruka'));
+      expect(journeyParts(journey.legs, flags).length, greaterThan(1), reason: '열차가 없으면 노선마다다');
+      expect([for (final call in await calls(journey)) call.namedTrain], everyElement(isNull));
+      // 경로를 벗어나는 열차는 근거가 아니다
+      final wrong = await calls(journey, train: 'nt_shirasagi');
+      expect(wrong, await calls(journey));
+    }, skip: skip);
+
+    test('しらさぎ의 왕복: 大垣–関ヶ原은 갈 때 新垂井, 올 때 垂井다', () {
+      const branch = 'r_tokaido_main_line_ogaki_sekigahara';
+      for (final (from, to, out, home) in const [
+        ('n_nagoya', 'n_tsuruga', true, false),
+        ('n_tsuruga', 'n_nagoya', false, true),
+        ('n_ogaki', 'n_maibara', true, false),
+      ]) {
+        final journey = trip('nt_shirasagi', from, to);
+        expect(routes(journey).contains(branch), out);
+        final trains = List.filled(journey.legs.length, 'nt_shirasagi');
+        final back = planWayBack(network, journey,
+            date: day, alight: List.filled(journey.legs.length - 1, false), trains: trains);
+        expect(back.exact, isTrue, reason: '$from→$to ${back.block}');
+        expect(routes(back.journey).contains(branch), home, reason: '$from→$to');
+        expect((back.journey.legs.first.from, back.journey.legs.last.to), (to, from));
+        expect(back.alight, everyElement(isFalse));
+        expect(back.trains, List.filled(back.journey.legs.length, 'nt_shirasagi'));
+        final parts = journeyParts(back.journey.legs, back.alight, viaSplits: back.journey.viaSplits, trains: back.trains);
+        expect(parts, hasLength(1));
+        expect(RideInterpreter(network).ride(parts.single.draft(dateInput: day)).status, ResolveStatus.ok);
+        // 열차를 고르지 않으면 지금처럼 간 선로 그대로 돌아온다
+        final bare = planWayBack(network, journey, date: day, alight: List.filled(journey.legs.length - 1, false));
+        expect(routes(bare.journey), routes(journey).reversed.toList());
+      }
+    }, skip: skip);
+
+    test('열차 앞뒤로 다른 노선을 탄 왕복: 열차 구간만 바꾸고 나머지는 뒤집는다', () {
+      final train = trip('nt_shirasagi', 'n_nagoya', 'n_maibara');
+      final more = find('n_maibara', 'n_hikone');
+      final journey = Journey([...train.legs, ...more.legs], day: train.day, dated: true, edges: [...train.edges, ...more.edges]);
+      final back = planWayBack(network, journey,
+          date: day,
+          alight: [for (var i = 1; i < journey.legs.length; i++) i == train.legs.length],
+          trains: [...List.filled(train.legs.length, 'nt_shirasagi'), for (final _ in more.legs) null]);
+      expect(back.exact, isTrue, reason: '${back.block}');
+      expect(back.trains.first, isNull);
+      expect(back.trains.last, 'nt_shirasagi');
+      expect(back.alight.first, isTrue);
+      expect(routes(back.journey), isNot(contains('r_tokaido_main_line_ogaki_sekigahara')));
+      expect(back.journey.legs.last.to, 'n_nagoya');
+    }, skip: skip);
+
+    test('돌아오는 경로가 없는 열차는 왕복을 막는다', () {
+      // 한 방향 경로뿐인 열차를 판에서 찾는다
+      final span = DateSpan.parse(day);
+      final trains = NamedTrains.of(network);
+      var seen = 0;
+      for (final train in network.data.trains) {
+        final edition = train.editions.last;
+        if (edition.period.ended || edition.paths.length != 1 || !edition.paths.single.forward) continue;
+        final path = edition.paths.single;
+        final from = path.stops.first.node;
+        final to = path.stops.last.node;
+        if (trains.resolve(train.id, to, from, date: span).ways.isNotEmpty) continue;
+        final journey = trip(train.id, from, to);
+        final back = planWayBack(network, journey,
+            date: day, alight: List.filled(journey.legs.length - 1, false), trains: List.filled(journey.legs.length, train.id));
+        expect(back.block, WayBackBlock.oneWay, reason: train.id);
+        seen++;
+      }
+      expect(seen, greaterThan(0));
+    }, skip: skip);
+  });
+}

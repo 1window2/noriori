@@ -168,6 +168,17 @@ Ride ride(List<RideLeg> legs, {String? date, List<String> transfers = const []})
       transferNodes: [for (final node in transfers) NodeId(node)],
     );
 
+/// 애칭 열차 t로 탄 [ride].
+Ride _named(Ride ride) => Ride(
+      rideId: ride.rideId,
+      legs: ride.legs,
+      datasetVersion: ride.datasetVersion,
+      createdAt: ride.createdAt,
+      updatedAt: ride.updatedAt,
+      deviceId: ride.deviceId,
+      namedTrainId: const NamedTrainId('t'),
+    );
+
 CutOutcome cut(Network network, Ride target, Set<int> units) {
   var next = 0;
   return cutSection(
@@ -200,6 +211,34 @@ void main() {
     final picked = leg(0, 'rl', 'l', 'a', 'd').withShownService('s_x');
     final done = cut(network, ride([picked], date: '2020-01-02'), {3, 2}) as CutDone;
     expect([for (final r in done.after) r.legs.single.shownServiceId], ['s_x', 's_x', 's_x']);
+  });
+
+  test('애칭 열차는 한 노선만 남은 조각에도 남는다. 운행 계통은 지운다 (DESIGN §2.13)', () {
+    // a→c(l) 뒤에 h→p(m)를 이어 탄 기록. 분기점 h에서는 끊지 못하므로 l의 a–b만 끈다
+    final target = Ride(
+      rideId: const RideId('ride'),
+      legs: [leg(0, 'rl', 'l', 'a', 'h'), leg(1, 'rm', 'm', 'h', 'p')],
+      datasetVersion: 'v1',
+      createdAt: 100,
+      updatedAt: 100,
+      deviceId: 'dev',
+      serviceId: const ServiceId('s'),
+      namedTrainId: const NamedTrainId('t'),
+    );
+    final done = cut(network, target, {1}) as CutDone;
+    expect(done.after, isNotEmpty);
+    expect(done.after.map((piece) => piece.namedTrainId), everyElement('t'));
+    final single = cut(network, _named(ride([leg(0, 'rl', 'l', 'a', 'd')])), {2, 3}) as CutDone;
+    expect([for (final piece in single.after) (piece.legs.length, piece.namedTrainId)], everyElement((1, 't')));
+    expect(single.after.length, greaterThan(1));
+  });
+
+  test('풀지 못한 구간이 섞인 기록: 산 구간을 자르고 고장 난 구간은 그대로 둔다', () {
+    final dead = leg(1, 'rx', 'x', 'q', 'w');
+    final done = cut(network, ride([leg(0, 'rl', 'l', 'a', 'd'), dead]), {1}) as CutDone;
+    final kept = [for (final piece in done.after) if (piece.deletedAt == null) ...piece.legs];
+    expect([for (final leg in kept) (leg.routeId.value, leg.fromNode.value, leg.toNode.value)], [('rl', 'b', 'd'), ('rx', 'q', 'w')]);
+    expect(cut(network, ride([dead]), {1}), isA<CutMissed>());
   });
 
   test('경로 외 열은 전부 복사하고 잘린 끝만 통과가 된다', () {

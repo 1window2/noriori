@@ -161,6 +161,8 @@ final class NetworkReader {
       seasonOff: seasonOff,
       seasonRules: seasonRules,
       services: await _services(),
+      trains: await _trains(),
+      corridors: await _corridors(),
       routes: [
         for (final row in routes)
           NetRoute(
@@ -400,6 +402,87 @@ final class NetworkReader {
           id: row.read('id'),
           closed: row.read<int>('closed') == 1,
           editions: editionsOf[row.read<String>('id')] ?? const [],
+        ),
+    ];
+  }
+
+  /// 애칭 열차와 판·경로·정차역 (DESIGN §2.13).
+  Future<List<NetNamedTrain>> _trains() async {
+    String pathKey(QueryRow row) => '${row.read<String>('train_id')}|${row.read<int>('edition')}|${row.read<int>('path')}';
+    final partsOf = <String, List<NetServicePart>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, path, route_id, from_node, to_node FROM master.named_train_part ORDER BY train_id, edition, path, seq',
+    )) {
+      (partsOf[pathKey(row)] ??= []).add(NetServicePart(routeId: row.read('route_id'), from: row.read('from_node'), to: row.read('to_node')));
+    }
+    final stopsOf = <String, List<NetTrainStop>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, path, part_seq, node_id, use FROM master.named_train_stop ORDER BY train_id, edition, path, pos',
+    )) {
+      (stopsOf[pathKey(row)] ??= [])
+          .add(NetTrainStop(part: row.read('part_seq'), node: row.read('node_id'), use: TrainStopUse.parse(row.read('use'))));
+    }
+    final pathsOf = <String, List<NetTrainPath>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, path, label_ja, label_ko, label_en, direction, condition, is_default '
+      'FROM master.named_train_path ORDER BY train_id, edition, path',
+    )) {
+      (pathsOf['${row.read<String>('train_id')}|${row.read<int>('edition')}'] ??= []).add(NetTrainPath(
+        index: row.read('path'),
+        parts: partsOf[pathKey(row)] ?? const [],
+        stops: stopsOf[pathKey(row)] ?? const [],
+        forward: row.read<String>('direction') == 'forward',
+        condition: _text(row.readNullable('condition')),
+        isDefault: row.read<int>('is_default') == 1,
+        labelJa: _text(row.readNullable('label_ja')),
+        labelKo: _text(row.readNullable('label_ko')),
+        labelEn: _text(row.readNullable('label_en')),
+      ));
+    }
+    final editionsOf = <String, List<NetTrainEdition>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, $periodColumns, start_known, stops_known FROM master.named_train_edition ORDER BY train_id, edition',
+    )) {
+      (editionsOf[row.read<String>('train_id')] ??= []).add(NetTrainEdition(
+        period: periodOfRow(row),
+        startKnown: row.read<int>('start_known') == 1,
+        stopsKnown: row.read<int>('stops_known') == 1,
+        paths: pathsOf['${row.read<String>('train_id')}|${row.read<int>('edition')}'] ?? const [],
+      ));
+    }
+    return [
+      for (final row in await _rows('SELECT id, kind, cadence, $periodColumns FROM master.named_train ORDER BY rowid'))
+        NetNamedTrain(
+          id: row.read('id'),
+          kind: row.read('kind'),
+          cadence: row.read('cadence'),
+          period: periodOfRow(row),
+          editions: editionsOf[row.read<String>('id')] ?? const [],
+        ),
+    ];
+  }
+
+  /// 직통 띠 (DESIGN §2.13).
+  Future<List<NetCorridor>> _corridors() async {
+    final partsOf = <String, List<NetServicePart>>{};
+    for (final row in await _rows(
+      'SELECT corridor_id, route_id, from_node, to_node FROM master.through_corridor_part ORDER BY corridor_id, seq',
+    )) {
+      (partsOf[row.read<String>('corridor_id')] ??= [])
+          .add(NetServicePart(routeId: row.read('route_id'), from: row.read('from_node'), to: row.read('to_node')));
+    }
+    final stopsOf = <String, Set<String>>{};
+    for (final row in await _rows('SELECT corridor_id, node_id FROM master.through_corridor_stop')) {
+      (stopsOf[row.read<String>('corridor_id')] ??= {}).add(row.read('node_id'));
+    }
+    return [
+      for (final row in await _rows('SELECT id, tier, $periodColumns, stops_restricted FROM master.through_corridor ORDER BY rowid'))
+        NetCorridor(
+          id: row.read('id'),
+          tier: row.read('tier'),
+          period: periodOfRow(row),
+          parts: partsOf[row.read<String>('id')] ?? const [],
+          stops: row.read<int>('stops_restricted') == 1 ? stopsOf[row.read<String>('id')] ?? const {} : null,
         ),
     ];
   }

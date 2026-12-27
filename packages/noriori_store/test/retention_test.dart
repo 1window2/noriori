@@ -60,6 +60,7 @@ void main() {
         importRaw: '원문',
         journeyId: RideId(id),
         journeySeq: 0,
+        namedTrainId: const NamedTrainId('nt'),
       );
 
   Visit goneVisit(String id, int daysAgo, {int extra = 0}) => Visit(
@@ -124,6 +125,7 @@ void main() {
       'import_raw': null,
       'journey_id': null,
       'journey_seq': null,
+      'named_train_id': null,
     });
     final legs = await _rows(db, 'ride_leg');
     expect({for (final leg in legs) leg['ride_id']}, {'안', 'live'});

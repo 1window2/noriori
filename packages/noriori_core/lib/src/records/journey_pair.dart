@@ -12,9 +12,10 @@ final class JourneyPart {
     required this.fromAlighted,
     required this.toAlighted,
     this.services = const [],
+    this.namedTrainId,
   });
 
-  /// 이 기록의 구간. 같은 법적 노선을 이어 탄 계통이면 둘 이상이다.
+  /// 이 기록의 구간. 같은 법적 노선을 이어 탄 계통이거나 한 애칭 열차로 노선을 이어 탔으면 둘 이상이다.
   final List<JourneyLeg> legs;
 
   /// [legs]와 짝인 표시용 운행 계통(`RideLeg.shownServiceId`). 고르지 않았으면 null이고, 고른 것이 없는 경로면 비어 있다.
@@ -22,6 +23,9 @@ final class JourneyPart {
 
   /// 구간 [index]의 표시용 운행 계통.
   String? serviceAt(int index) => index < services.length ? services[index] : null;
+
+  /// 이 기록을 탄 애칭 열차. 없으면 null이다.
+  final String? namedTrainId;
 
   /// 묶음 안 경계에서 내려서 환승한 역.
   final List<String> transferNodes;
@@ -39,6 +43,7 @@ final class JourneyPart {
         fromAlighted: fromAlighted,
         toAlighted: toAlighted,
         transferNodes: [for (final node in transferNodes) NodeId(node)],
+        namedTrainId: namedTrainId == null ? null : NamedTrainId(namedTrainId!),
         legs: [
           for (final (seq, leg) in legs.indexed)
             RideLeg(
@@ -68,23 +73,32 @@ final class JourneyPart {
 ///
 /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(DESIGN §6.1). 기록의 구간으로 그대로 옮기고, 붙인
 /// 두 구간은 둘이 같을 때만 남긴다.
+///
+/// [trains]는 구간마다 사용자가 고른 애칭 열차다(DESIGN §2.13). 열차가 있으면 노선이 아니라 열차가 기록의 단위다.
+/// - 두 구간의 열차가 같고 그 경계에서 내리지 않았으면 노선이 달라도 한 기록이다.
+/// - 열차가 다르거나(한쪽만 있는 것도 다르다) 내렸으면 같은 노선이어도 다른 기록이다.
+/// - 둘 다 없으면 위의 규칙 그대로다.
 List<JourneyPart> journeyParts(
   List<JourneyLeg> legs,
   List<bool> alight, {
   List<ViaSplit> viaSplits = const [],
   List<String?> services = const [],
+  List<String?> trains = const [],
 }) {
   if (alight.length != (legs.isEmpty ? 0 : legs.length - 1)) {
     throw ArgumentError.value(alight.length, 'alight', '경계 수와 다르다');
   }
   String? serviceOf(int i) => i < services.length ? services[i] : null;
-  if (viaSplits.any((split) => split.glue && !alight[split.boundary])) {
+  String? trainOf(int i) => i < trains.length ? trains[i] : null;
+  bool glues(ViaSplit split) => split.glue && !alight[split.boundary] && trainOf(split.boundary) == trainOf(split.boundary + 1);
+  if (viaSplits.any(glues)) {
     final glued = <JourneyLeg>[];
     final gluedServices = <String?>[];
+    final gluedTrains = <String?>[];
     final kept = <bool>[];
     for (var i = 0; i < legs.length; i++) {
       final split = i == 0 ? null : _splitAt(viaSplits, i - 1);
-      if (split != null && split.glue && !alight[i - 1]) {
+      if (split != null && glues(split)) {
         final before = glued.removeLast();
         glued.add(JourneyLeg(
           lineId: before.lineId,
@@ -101,15 +115,19 @@ List<JourneyPart> journeyParts(
       if (i > 0) kept.add(alight[i - 1]);
       glued.add(legs[i]);
       gluedServices.add(serviceOf(i));
+      gluedTrains.add(trainOf(i));
     }
-    return journeyParts(glued, kept, services: gluedServices.any((s) => s != null) ? gluedServices : const []);
+    return journeyParts(glued, kept, services: gluedServices.any((s) => s != null) ? gluedServices : const [], trains: gluedTrains);
   }
   final parts = <JourneyPart>[];
   var start = 0;
   var from = true;
   var transfers = <String>[];
   for (var i = 1; i <= legs.length; i++) {
-    final merge = i < legs.length && legs[i].lineId == legs[i - 1].lineId && legs[i].from == legs[i - 1].to;
+    final train = trainOf(i - 1);
+    final merge = i < legs.length &&
+        trainOf(i) == train &&
+        (train == null ? legs[i].lineId == legs[i - 1].lineId && legs[i].from == legs[i - 1].to : !alight[i - 1]);
     if (merge) {
       if (alight[i - 1]) transfers.add(legs[i - 1].to);
       continue;
@@ -121,6 +139,7 @@ List<JourneyPart> journeyParts(
       fromAlighted: from,
       toAlighted: to,
       services: services.isEmpty ? const [] : [for (var k = start; k < i; k++) serviceOf(k)],
+      namedTrainId: train,
     ));
     start = i;
     from = to;

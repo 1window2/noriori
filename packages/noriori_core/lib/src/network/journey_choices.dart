@@ -129,6 +129,23 @@ final class JourneyChoices {
     final list = all;
     return list.isEmpty ? null : list.first.journey;
   }
+
+  /// [choice]의 갈아타는 역을 곧장 넘어가는 길 [way]를 넣는다. 자리가 있으면 바로 뒤에, 없으면 그 자리에 둔다: 같은 선로를 덜 갈아타고 더 짧게 간다.
+  /// 1번은 바꾸지 않는다.
+  JourneyChoices straightened(JourneyChoice choice, Journey way) {
+    if (all.any((other) => other.journey.pathKey == way.pathKey || other.journey.savedKey == way.savedKey)) return this;
+    final room = all.length < choiceLimit;
+    if (!room && promoted && identical(others.first, choice)) return this;
+    return JourneyChoices(
+      first: first,
+      others: [
+        for (final other in others)
+          if (!identical(other, choice)) other else ...[if (room) other, JourneyChoice(way, room ? ChoiceSlot.plain : other.slot)],
+      ],
+      viaLabels: viaLabels,
+      promoted: promoted,
+    );
+  }
 }
 
 /// 기본 후보 고르기의 결과 (DESIGN §6.1). 화면 isolate가 첫 후보를 바로 보일 때와 작업 isolate의 목록이 같은 답을 내게
@@ -362,6 +379,15 @@ final class JourneyChoiceRun {
         if (next != null && _metersWithWalks(network, next) < _metersWithWalks(network, first) && pick.sane(next)) shorter.add(next);
       }
       if (shorter.isNotEmpty) result = pick.choose(alt, trunk, [one, shorter]);
+    }
+    // 삼각선 꼴의 역에서 갈아타는 후보에는, 그 역에 들르지 않고 곧장 넘어가는 길도 있다(伊勢中川의 中川短絡線). 넓혀 찾기는 서지 않는 분기점도 갈아타기로
+    // 쳐서 곧장 가는 길이 더 비싸 놓친다. 그 후보의 선로와 두 분기점을 잇는 계통만으로 다시 찾는다
+    for (final choice in result.others) {
+      for (final corner in _cornersOf(network, choice.journey)) {
+        final way = search(altAsk.copy(only: corner))?.journey;
+        yield null;
+        if (way != null && pick.straightens(way, choice.journey)) result = result.straightened(choice, way);
+      }
     }
     _result = result;
   }
@@ -753,6 +779,32 @@ List<Set<String>> _sectionsOf(Network network, Journey journey) {
   return [for (final section in out) section.edges];
 }
 
+/// 갈아타는 역마다, 그 역이 삼각선의 꼭짓점이면 거기 들르지 않고 가는 데 쓸 칸([_Ask.only]). 들어온 노선과 나가는 노선이 모두 그 역 바로 옆의
+/// 서지 않는 분기점에서 갈라지고, 한 계통이 두 분기점을 잇는 자리다. 길의 나머지 칸에 그 계통의 칸을 더하고 그 역에 닿는 두 칸을 뺀다.
+List<Set<String>> _cornersOf(Network network, Journey journey) {
+  final day = journey.dated ? journey.day : null;
+  final nodes = _legNodes(network, journey);
+  final graph = _graphOf(network, journey.day);
+  Set<String> routesAt(String node) => {for (final seat in graph.places[node]?.boards ?? const <_Seat>[]) seat.routeId};
+  final out = <Set<String>>[];
+  for (var i = 0; i + 1 < journey.legs.length; i++) {
+    if (nodes[i].length < 3 || nodes[i + 1].length < 3 || !_changesAt(network, journey, i)) continue;
+    final before = nodes[i][nodes[i].length - 2];
+    final after = nodes[i + 1][1];
+    if (before == after || network.stopsOn(journey.legs[i].routeId, before, day) || network.stopsOn(journey.legs[i + 1].routeId, after, day)) continue;
+    final joining = routesAt(before).intersection(routesAt(after)).difference({journey.legs[i].routeId, journey.legs[i + 1].routeId});
+    if (joining.isEmpty) continue;
+    out.add({
+      for (final (k, leg) in journey.legs.indexed)
+        for (final edge in journey.edges[k])
+          if (edge != journey.edges[i].last && edge != journey.edges[i + 1].first) _onlyKey(edge, leg.routeId),
+      for (final route in joining)
+        for (final hop in network.hops(route)) _onlyKey(hop.edge, route),
+    });
+  }
+  return out;
+}
+
 /// 첫 후보를 기준으로 한 거르기·고르기.
 final class _Pick {
   _Pick(this.network, this.first, {this.lead, this.short, this.exact})
@@ -841,6 +893,14 @@ final class _Pick {
 
     final shown = {for (final choice in kept) ...ways(choice.journey)};
     return !ways(journey).every(shown.contains);
+  }
+
+  /// [way]가 [journey]와 거의 같은 선로로, 덜 갈아타고 더 짧게 간다.
+  bool straightens(Journey way, Journey journey) {
+    final theirs = {for (final edges in journey.edges) ...edges};
+    final total = _edgeMeters(way);
+    final own = [for (final edges in way.edges) for (final edge in edges) if (!theirs.contains(edge)) network.edges[edge]!.meters].fold(0, (sum, m) => sum + m);
+    return sane(way) && transfersOf(way) < transfersOf(journey) && total <= _edgeMeters(journey) && own < total * nearMinShare;
   }
 
   /// 이미 고른 후보 어느 것과도 근소한 변형이 아니다.

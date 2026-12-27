@@ -38,6 +38,36 @@ void main() {
     expect((await reader.archivePlaces(line))[line.single]?.node, isNotNull);
   }, skip: skip);
 
+  test('사슬로 이어진 열람 전용 역도 지도에 있는 역을 안다', () async {
+    final rows = await db.customSelect('SELECT id, after_id, before_id FROM master.archive_stop').get();
+    final own = {for (final row in rows) row.read<String>('id')};
+    final places = await reader.archivePlaces(own);
+    final nodes = {for (final row in await db.customSelect('SELECT id FROM master.node').get()) row.read<String>('id')};
+    expect(places.keys.toSet(), own);
+    expect([for (final MapEntry(:key, :value) in places.entries) if (!nodes.contains(value.node)) key], isEmpty);
+    // 앞 역이 지도에 있으면 그 역 그대로다
+    for (final row in rows) {
+      final near = row.readNullable<String>('after_id') ?? row.readNullable<String>('before_id');
+      if (!own.contains(near)) expect(places[row.read<String>('id')]!.node, near);
+    }
+    expect([for (final row in rows) if (own.contains(row.readNullable<String>('after_id') ?? row.readNullable<String>('before_id'))) 1], hasLength(greaterThan(43)));
+    // 都電 恵比寿線의 白金三光町: 앞뒤가 모두 열람 전용이라 노선이 갈라지는 天現寺橋
+    expect(places['a_shirokanesankouchou']!.node, 'n_tengenjibashi');
+    expect(places['a_koguro']!.node, 'n_inashi');
+  }, skip: skip);
+
+  test('애칭 열차는 달라고 할 때만 찾는다. 읽기·다른 언어·별칭으로도 찾는다', () async {
+    Future<Set<String>> trains(String text) async =>
+        {for (final hit in await reader.search(text, trains: true)) if (hit.kind == 'named_train') hit.id};
+    for (final text in ['はるか', 'ハルカ', '하루카', 'haruka']) {
+      expect(await trains(text), contains('nt_haruka'), reason: text);
+      expect(await ids(text), isNot(contains('nt_haruka')), reason: text);
+    }
+    expect(await trains('JR西日本 新快速'), contains('nt_special_rapid_west'));
+    expect(await reader.namedTrainNames(['nt_haruka', 'nt_none']), {'nt_haruka': '하루카'});
+    expect((await reader.nameTexts('named_train', ['nt_special_rapid_west'])).values.single, contains('JR 서일본 신쾌속'));
+  }, skip: skip);
+
   test('한자·히라가나·가타카나·한국어·영어로 같은 역과 노선을 찾는다', () async {
     for (final text in ['大曽根', 'おおぞね', 'オオゾネ', '오조네', 'Ozone', 'ozone']) {
       expect(await ids(text), contains('n_ozone'), reason: text);

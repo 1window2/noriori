@@ -187,6 +187,7 @@ class _FormState extends ConsumerState<_Form> {
       legs: changed ? legs ?? _legs : null,
       clearService: changed && ride.serviceId != null && !_keepService,
     );
+    after = NamedTrains.of(ref.read(networkProvider)).settle(ride, after);
     if (!answered) return after;
     for (final MapEntry(:key, value: answer) in _answers.entries) {
       after = after.answered(

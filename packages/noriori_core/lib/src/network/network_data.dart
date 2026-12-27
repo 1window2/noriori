@@ -120,6 +120,118 @@ final class NetServicePart {
   final String to;
 }
 
+/// 애칭 열차 (`named_train`, DESIGN §2.13). 노선·운행 계통·분모와 이어지지 않는 이름표이고 [NamedTrains]가 법적 노선 구간으로 푼다.
+final class NetNamedTrain {
+  const NetNamedTrain({required this.id, required this.kind, required this.cadence, required this.period, required this.editions});
+
+  final String id;
+
+  /// `shinkansen`·`ltd_exp`·`express`·`rapid`·`local`·`liner`·`airport`·`sightseeing`·`night`·`route_group`.
+  final String kind;
+
+  /// `regular`·`weekend`·`seasonal`·`historical`.
+  final String cadence;
+  final NetPeriod period;
+
+  /// 경로가 바뀐 날마다의 판. 기간 차례이고 겹치거나 비지 않는다.
+  final List<NetTrainEdition> editions;
+}
+
+/// 애칭 열차의 한 판. 그 기간의 경로들이다.
+final class NetTrainEdition {
+  const NetTrainEdition({required this.period, required this.startKnown, required this.stopsKnown, required this.paths});
+
+  /// 시작은 그 경로로 다닌 것이 확인된 첫날이다. 확인한 날짜가 없으면 [NetPeriod.startUnknown]이다.
+  final NetPeriod period;
+
+  /// 거짓이면 [period]의 시작보다 앞에도 다녔을 수 있다.
+  final bool startKnown;
+
+  /// 거짓이면 정차역을 모른다. 경로의 모든 역을 고를 수 있지만 역 상세에는 싣지 않는다.
+  final bool stopsKnown;
+  final List<NetTrainPath> paths;
+}
+
+/// 판 안에서 갈리는 경로 하나.
+final class NetTrainPath {
+  const NetTrainPath({
+    required this.index,
+    required this.parts,
+    this.stops = const [],
+    this.forward = false,
+    this.condition,
+    this.isDefault = false,
+    this.labelJa,
+    this.labelKo,
+    this.labelEn,
+  });
+
+  /// 판 안의 번호(`path`).
+  final int index;
+  final List<NetServicePart> parts;
+
+  /// 정차역. 앞에서 뒤로 가는 차례다. 비면 모른다.
+  final List<NetTrainStop> stops;
+
+  /// 참이면 [parts]의 차례로만 다닌다(되돌아오는 열차는 다른 경로다). 거짓이면 거꾸로도 다닌다.
+  final bool forward;
+
+  /// 운행일 조건의 원문(平日のみ運転 등). 없으면 null이다.
+  final String? condition;
+  final bool isDefault;
+  final String? labelJa;
+  final String? labelKo;
+  final String? labelEn;
+}
+
+/// 애칭 열차의 정차역 하나. [use]는 [NetTrainPath.parts] 차례로 갈 때의 것이고 거꾸로 가면 타기 전용과 내리기 전용이 바뀐다.
+final class NetTrainStop {
+  const NetTrainStop({required this.part, required this.node, this.use = TrainStopUse.stop});
+
+  /// 몇 번째 부분의 역인가.
+  final int part;
+  final String node;
+  final TrainStopUse use;
+}
+
+/// 애칭 열차가 역에 서는 방식 (`named_train_stop.use`).
+enum TrainStopUse {
+  stop('stop'),
+
+  /// 일부 열차만 선다. 타고 내릴 수 있다.
+  partial('partial'),
+  boardOnly('board_only'),
+  alightOnly('alight_only');
+
+  const TrainStopUse(this.wire);
+
+  final String wire;
+
+  /// 모르는 값은 보통 정차로 읽는다.
+  static TrainStopUse parse(String wire) => values.firstWhere((use) => use.wire == wire, orElse: () => stop);
+
+  bool get boards => this != alightOnly;
+  bool get alights => this != boardOnly;
+
+  /// 거꾸로 가는 열차의 것.
+  TrainStopUse get reversed => switch (this) { boardOnly => alightOnly, alightOnly => boardOnly, _ => this };
+}
+
+/// 직통 띠 (`through_corridor`, DESIGN §2.13): 노선이 갈려도 갈아타지 않고 가는, 종일 다니는 직통 구간. 이름·색·차례에는 쓰지 않는다.
+final class NetCorridor {
+  const NetCorridor({required this.id, required this.tier, required this.period, required this.parts, this.stops});
+
+  final String id;
+
+  /// `A`·`B`.
+  final String tier;
+  final NetPeriod period;
+  final List<NetServicePart> parts;
+
+  /// 직통 열차가 서는 역. 있으면 타고 내리는 역이 모두 여기 있을 때만 한 번에 탄 것이다(`stops_restricted`). null이면 가리지 않는다.
+  final Set<String>? stops;
+}
+
 final class NetStop {
   const NetStop({
     required this.routeId,
@@ -282,6 +394,8 @@ final class NetworkData {
     required this.nodeGroups,
     this.groupNumbers = const {},
     this.services = const [],
+    this.trains = const [],
+    this.corridors = const [],
     this.operators = const [],
     this.lineOrder = const [],
     this.shinkansenLines = const {},
@@ -326,6 +440,10 @@ final class NetworkData {
   final List<NetUnit> units;
   final Set<String> publicNodes;
   final List<NetService> services;
+
+  /// 애칭 열차와 직통 띠 (DESIGN §2.13). 팩의 차례다.
+  final List<NetNamedTrain> trains;
+  final List<NetCorridor> corridors;
   final Map<String, String> nodeGroups;
 
   /// 역 묶음의 정수 키. 지도 타일의 `g`와 같다.

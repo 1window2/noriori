@@ -67,7 +67,21 @@ const Map<int, BackupStep> backupSteps = {
   3: _withJourney,
   4: _withShownLineCache,
   5: _withShownService,
+  6: _withNamedTrain,
 };
+
+/// 6 → 7. 기록에 애칭 열차 칸(`named_train_id`)이 생겼다. 옛 파일의 기록마다 null(고르지 않음)을 넣는다.
+Map<String, Object?> _withNamedTrain(Map<String, Object?> tables) {
+  final rides = tables['ride'];
+  if (rides is! List<Object?>) return tables;
+  return {
+    ...tables,
+    'ride': [
+      for (final ride in rides)
+        if (ride is Map<String, Object?>) {...ride, 'named_train_id': null} else ride,
+    ],
+  };
+}
 
 /// 5 → 6. 기록 구간에 표시용 운행 계통 칸(`shown_service_id`)이 생겼다. 옛 파일의 구간마다 null(고르지 않음)을 넣는다.
 Map<String, Object?> _withShownService(Map<String, Object?> tables) {
@@ -345,6 +359,7 @@ Map<String, Object?> _rideToJson(Ride ride) => {
       'import_raw': ride.importRaw,
       'journey_id': ride.journeyId,
       'journey_seq': ride.journeySeq,
+      'named_train_id': ride.namedTrainId,
       'legs': ride.legs.map(_legToJson).toList(),
     };
 
@@ -372,6 +387,7 @@ Ride _rideFromJson(Map<String, Object?> json) => Ride(
       importRaw: json['import_raw'] as String?,
       journeyId: _map(json['journey_id'], RideId.new),
       journeySeq: json['journey_seq'] as int?,
+      namedTrainId: _map(json['named_train_id'], NamedTrainId.new),
       legs: _legs(json),
     );
 

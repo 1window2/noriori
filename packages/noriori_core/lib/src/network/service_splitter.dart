@@ -414,8 +414,8 @@ final class ServiceSplitter {
       dateInput: dateInput,
       serviceId: ServiceId(service.id),
     );
-    final status = RideInterpreter(network).ride(ride).status;
-    return status == ResolveStatus.ok || status == ResolveStatus.needsInput ? ride : null;
+    final derived = RideInterpreter(network).ride(ride);
+    return derived.status == ResolveStatus.ok || derived.awaitsAnswer ? ride : null;
   }
 }
 
