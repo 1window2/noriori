@@ -8,9 +8,9 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=10
+PACK_SCHEMA=11
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
-MIN_APP_BUILD=15
+MIN_APP_BUILD=16
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
 _TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
 Col=collections.namedtuple('Col','name type notnull pk ref read derived')
@@ -134,7 +134,7 @@ T('hub_pair','master','hub_id:T!>hub node_a:T!>node node_b:T!>node valid_from:T!
 T('track_link','master','at_node:T!>node line_a:T!>line line_b:T!>line kind:T! valid_from:T! valid_to:T! source:T',period=True)
 T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T! name_ja:T! kana:T operator_id:T>operator member_line_id:T>line valid_from:T valid_to:T! source:T!',pack=True,period=True)
 # 노선 기호·기호 꼴 (DESIGN §2.7 「노선 기호」). 구간 열(route_id·from_node·to_node)이 NULL이면 노선(계통) 전체,
-# 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). code가 NULL인 노선 구간 행은 그 구간에
+# 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). code와 emblem이 모두 NULL인 노선 구간 행은 그 구간에
 # 노선 전체의 기호를 쓰지 않는다는 뜻이다(기호 없는 안내 구간 badge는 노선 색 칩만 닮). 색은 여기 없고 아래 line_hue다.
 # shape는 꼴 어휘 JSON(없으면 공통 배지), wide는 노선 총칭인 넓은 계통(1). src는 근거 글이라 팩에 넣지 않는다.
 # line_mark.badge는 역 찾기 줄에 운행 계통 배지와 나란히 다는 구간 행(1, 스키마 7): 구간 애칭처럼 계통이 아닌 안내 구간의 기호다
@@ -147,8 +147,9 @@ T('line_hue','master','line_id:T!>line route_id:T!>route from_node:T!>node to_no
 T('service_hue','master','service_id:T!>service valid_from:T valid_to:T! hex:T! start_known:I!- src:T!-',pack=True,period=True,pk=('service_id','valid_from_lo'))
 T('line_own_hue','master','line_id:T!>line valid_from:T valid_to:T! hex:T!',pack=True,period=True,pk=('line_id','valid_from_lo'))
 # 노선 기호 그림 (docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). show는 official·vector·common_badge 가운데 방침까지 셈한 값, official·vector는 앱 자산의 이름,
-# circle은 운영사 파일에서 기호의 바깥 원(가운데 x,y,반지름. 파일의 화소), rim은 둥근 기호의 둘레에 두르는 흰 원의 폭(반지름의 배수, 0이면 없음), clear는 비워 둘 둘레(기호 높이의 배수), min_dp는 가장 작은 기호 높이. combine_vector는 견본 번호(00)가 든 그림에서 번호 칸을 뺀, 역 번호를 옆이나 아래에 이어 그릴 때 쓰는 그림(스키마 10, 없으면 vector 그대로). 두 표의 emblem은 그 기호가 확실히 쓰이던 기간의 행에만 있다
-T('emblem','master','id:T* code:T! show:T! official:T vector:T combine_vector:T aspect:R! circle:T rim:R! clear:R! min_dp:R! src:T!-',pack=True)
+# circle은 운영사 파일에서 기호의 바깥 원(가운데 x,y,반지름. 파일의 화소), rim은 둥근 기호의 둘레에 두르는 흰 원의 폭(반지름의 배수, 0이면 없음), clear는 비워 둘 둘레(기호 높이의 배수), min_dp는 가장 작은 기호 높이. combine_vector는 견본 번호(00)가 든 그림에서 번호 칸을 뺀, 역 번호를 옆이나 아래에 이어 그릴 때 쓰는 그림(스키마 10, 없으면 vector 그대로). 두 표의 emblem은 그 기호가 확실히 쓰이던 기간의 행에만 있다.
+# code가 NULL인 emblem은 글자 없는 그림 기호(신칸센, 스키마 11)이고, 그것을 단 line_mark 줄도 code가 NULL이다
+T('emblem','master','id:T* code:T show:T! official:T vector:T combine_vector:T aspect:R! circle:T rim:R! clear:R! min_dp:R! src:T!-',pack=True)
 # 역 번호 (스키마 10, DESIGN §2.7 「역 번호」). 역과 주인(노선이나 운행 계통 하나)과 기간마다 한 줄. text는 회사가 적는 글자 그대로이고 lead(JR)·symbol(기호)·body(숫자와 접미)는 그것을 나눈 값,
 # ord는 숫자(차례용), suffix는 접미(-1·A), platform은 승강장마다 번호가 다를 때의 승강장이다. 빈 값은 NULL. 원본은 data/overrides/station_number.json, 감사 K281~K288
 T('station_number','master','node_id:T!>node line_id:T>line service_id:T>service text:T! lead:T symbol:T body:T! ord:I! suffix:T platform:T valid_from:T valid_to:T! src:T!-',pack=True,period=True,pk=('node_id','line_id','service_id','text','platform','valid_from_lo'),index=['node_id'])
@@ -156,6 +157,20 @@ T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I
 # 구간 찾는 말(스키마 7, DESIGN §2.7 「운행 계통」): 노선의 한 구간에 붙은 애칭이 가리키는 법적 노선과 그 구간. 애칭이 노선 여럿에 걸치면 seq마다 한 행이다.
 # 글은 이름 DB의 alias·search(entity_type alias_section)에만 있고 화면에 보이지 않는다. 원본은 data/overrides/service_aliases.json의 sections
 T('alias_section','master','id:T! seq:I! line_id:T!>line route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('id','seq'))
+# 이름 있는 열차 (스키마 11, DESIGN §2.13). 노선·계통·분모·색 어디와도 이어지지 않는 따로 선 다섯 표다. 원본은 data/overrides/named_trains.json, 감사 K289~K300(tools/audit_named_trains.py).
+# named_train은 열차 하나, edition은 경로가 바뀐 기간(0부터), path는 그 기간의 운행 경로(1부터), part는 경로를 이루는 계통 위 두 노드 사이(차례대로), stop은 그 경로에서 서는 역이다.
+# start_known 0은 valid_from이 「다닌 것이 확인된 첫날」(NULL이면 확인한 날짜도 없음)이고 그 앞의 시작을 모른다는 뜻, stops_known 0은 정차역 줄이 없는 경로가 있다는 뜻이다.
+# label이 NULL이면 이름을 따로 붙이지 않은 기본 경로, direction은 both·forward(적은 차례로만), condition은 회사가 적은 운행일 말(일본어), use는 stop·partial(일부 편만)·board_only·alight_only
+T('named_train','master','id:T* kind:T! cadence:T! valid_from:T valid_to:T!',pack=True,period=True)
+T('named_train_edition','master','train_id:T!>named_train edition:I! valid_from:T valid_to:T! start_known:I! stops_known:I! src:T!-',pack=True,period=True,pk=('train_id','edition'))
+T('named_train_path','master','train_id:T!>named_train edition:I! path:I! label_ja:T label_ko:T label_en:T direction:T! condition:T is_default:I! src:T!-',pack=True,pk=('train_id','edition','path'))
+T('named_train_part','master','train_id:T!>named_train edition:I! path:I! seq:I! route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('train_id','edition','path','seq'))
+T('named_train_stop','master','train_id:T!>named_train edition:I! path:I! pos:I! part_seq:I! node_id:T!>node use:T!',pack=True,pk=('train_id','edition','path','pos'))
+# 직통 띠 (스키마 11, DESIGN §2.13): 노선 여러 개를 한 번에 타는 구간을 종일 다니는 직통 열차로 확인한 것. 운행 계통이 아니라서 service 표들과 섞지 않는다. 원본은 data/overrides/through_corridors.json, 감사 K301.
+# valid_from NULL은 띠 전체의 직통이 시작된 날을 모른다는 뜻이다. stops_restricted 1인 띠는 타고 내리는 역이 모두 through_corridor_stop에 있어야 한다
+T('through_corridor','master','id:T* tier:T! valid_from:T valid_to:T! stops_restricted:I! src:T!-',pack=True,period=True)
+T('through_corridor_part','master','corridor_id:T!>through_corridor seq:I! route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('corridor_id','seq'))
+T('through_corridor_stop','master','corridor_id:T!>through_corridor pos:I! part_seq:I! node_id:T!>node',pack=True,pk=('corridor_id','pos'))
 # -- names.sqlite (앱 팩에 통째로 들어간다)
 T('name','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kana:T source:T! reading_source:T source_title:T checked:T line_id:T>line valid_from:T valid_to:T',pack=True,period=True,base=('entity_type','entity_id','lang','line_id'),index=['entity_type,entity_id'])
 T('stop_mark','names','node_id:T!>node line_id:T!>line kind:T! valid_from:T! valid_to:T!',pack=True,period=True)
@@ -168,8 +183,8 @@ T('search','names','text:T entity_type:T entity_id:T',pack=True,fts='fts5(text,e
 for _db in ('master','names'):T('pack_contract',_db,'table_name:T! column_name:T! type:T! required:I!',pack=True,pk=('table_name','column_name'))
 # 뷰. 앱은 node 대신 node_public만 읽는다(한 번이라도 정차역이었던 노드)
 VIEWS={'master':{'node_public':('node','select * from node where id in (select node_id from route_stop where is_stop=1)')}}
-# entity_type 값 → 가리키는 표(이름 DB의 entity_id). archive는 열람 전용 역과 노선 둘 다고, alias_section은 구간 찾는 말이다(alias·search에만 있음)
-ENTITY={'node':('node',),'line':('line',),'route':('route',),'operator':('operator',),'service':('service',),'archive':('archive_stop','archive_line'),'alias_section':('alias_section',)}
+# entity_type 값 → 가리키는 표(이름 DB의 entity_id). named_train은 이름 있는 열차고, archive는 열람 전용 역과 노선 둘 다고, alias_section은 구간 찾는 말이다(alias·search에만 있음)
+ENTITY={'node':('node',),'line':('line',),'route':('route',),'operator':('operator',),'service':('service',),'archive':('archive_stop','archive_line'),'alias_section':('alias_section',),'named_train':('named_train',)}
 
 def contract_rows(db):
     """pack_contract 행: 그 팩 파일에 든 (표, 열, 타입, 앱이 읽는가). 뷰는 바탕 표의 열 그대로다"""

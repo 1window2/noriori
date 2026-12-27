@@ -310,7 +310,7 @@ _BP={x_['operator']:x_ for x_ in ovr('badge_policy.json')['rows']}
 for o_ in _BP:
     if o_ not in ops:err('badge_policy_operator',o_)
 _NOSHAPE={o_ for o_,x_ in _BP.items() if x_.get('allow_shape') is False}
-# 노선 기호 그림(규칙 tools/emblems.py): 행·파일의 문제는 여기서 멈춘다. 줄(대상·기호 글자) → (기호, 확실히 쓰이기 시작한 날, 끝나기 시작하는 날)
+# 노선 기호 그림(규칙 tools/emblems.py): 행·파일의 문제는 여기서 멈춘다. 줄(대상·기호 글자. 글자 없는 기호는 그 ID, _emb.key) → (기호, 확실히 쓰이기 시작한 날, 끝나기 시작하는 날)
 _EM=ovr('emblems.json')['rows']
 for x_ in _emb.problems(_EM,_BP):err('emblem_bad',x_)
 _EUSE={};_ESKIP=set()   # 그림이 붙지 않는 구간 (대상·기호 글자·구간)
@@ -318,15 +318,19 @@ for x_ in _EM:
     if x_['operator'] not in ops:err('emblem_operator',(x_['id'],x_['operator']))
     for u_ in x_.get('uses') or []:
         _,a_,b_,_=per4(u_['from'],u_.get('to') or 'ongoing')
-        for o_ in u_['of']:_EUSE[(o_,x_['code'])]=(x_['id'],a_,b_)
-        _ESKIP|={(o_,x_['code'],(s_['route'],s_['from'],s_['to'])) for o_ in u_['of'] for s_ in u_.get('except') or []}
+        for o_ in u_['of']:_EUSE[(o_,_emb.key(x_))]=(x_['id'],a_,b_)
+        _ESKIP|={(o_,_emb.key(x_),(s_['route'],s_['from'],s_['to'])) for o_ in u_['of'] for s_ in u_.get('except') or []}
 t('emblem',['id','code','show','official','vector','combine_vector','aspect','circle','rim','clear','min_dp','src'],
-  [(x_['id'],x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
+  [(x_['id'],x_.get('code'),v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
    for x_ in _EM for v_ in [_emb.effective(x_,_BP)]])
-_eused=set();_eskipped=set()
+_eused=set();_eskipped=set();_TEXTLESS={x_['id'] for x_ in _EM if x_.get('textless')}
 def _with_emblem(owner_,m_):
     """줄 하나 → 기호 그림을 단 줄들. 기호 글자가 확실한 날 가운데 그 그림이 확실히 쓰이던 날에만 단다. 그림이 글자보다 늦게(일찍) 시작(끝)하면 줄을 그날로 나눈다"""
     sec_,(f_,u_),c_,s_,w_,src_=m_
+    if isinstance(c_,tuple):
+        # 글자 없는 기호: 그림이 없는 줄은 code·emblem이 모두 NULL이라 「이 구간에는 기호를 쓰지 않음」과 뜻이 섞인다. 그림이 붙은 줄만 두고 나머지 날은 버린다(노선 색 칩)
+        if c_[1] not in _TEXTLESS:err('mark_pictogram',(owner_,sec_,c_[1]));return []
+        return [r_[:2]+(None,)+r_[3:] for r_ in _with_emblem(owner_,(sec_,(f_,u_),c_[1],s_,w_,src_)) if r_[4]]
     if c_ is None or (owner_,c_) not in _EUSE:return [m_[:4]+(None,)+m_[4:]]
     if (owner_,c_,sec_) in _ESKIP:_eskipped.add((owner_,c_,sec_));return [m_[:4]+(None,)+m_[4:]]
     e_,a_,b_=_EUSE[(owner_,c_)];_eused.add((owner_,c_))
@@ -345,6 +349,7 @@ _mark_drop=collections.Counter()
 def _mark(owner_,kind_,x_,base_=None):
     """보정 행(노선 행·계통 칸·marks 원소) 하나 → (구간 3열, 기간 2열, code, shape, wide, src) 또는 None.
     code가 비어 있는 구간 행은 「이 구간에는 노선 전체의 기호를 쓰지 않음」(no_code)이거나 기호 없는 안내 구간(badge)이다.
+    글자 없는 기호(pictogram)는 code 자리에 (None, emblem ID)를 담아 돌려주고 _with_emblem이 code를 비운 줄로 바꾼다.
     base_는 계통 행의 머리 칸(marks 원소가 적지 않은 wide를 물려받는다)"""
     sec_=(x_.get('route') or None,x_.get('from') or None,x_.get('to') or None);bb_=_colors.badge_bad(x_,kind_)
     if _colors.stray(x_):err('mark_color_field',(kind_,owner_,sec_,_colors.stray(x_)));return None
@@ -371,7 +376,7 @@ def _mark(owner_,kind_,x_,base_=None):
     if shape_ and _blocked(lines_,lo_,hi_):shape_=None
     src_=' | '.join(f'{f_}: {s_}' for f_,(_,s_) in v_.items())
     if wide_ and 'wide' not in v_:src_+=f' | wide: {wide_[1]}'
-    return (sec_,(x_.get('valid_from'),x_.get('valid_to') or 'ongoing'),v_['code'][0] if 'code' in v_ else None,_colors.shape_text(shape_[0]) if shape_ else None,int(bool(wide_)),src_)
+    return (sec_,(x_.get('valid_from'),x_.get('valid_to') or 'ongoing'),v_['code'][0] if 'code' in v_ else (None,v_['pictogram'][0]) if 'pictogram' in v_ else None,_colors.shape_text(shape_[0]) if shape_ else None,int(bool(wide_)),src_)
 def _no_overlap(kind_,rows_):
     """같은 대상·구간의 행끼리 기간이 겹치면 오류다. 그날 행이 둘이면 어느 기호인지 정할 수 없다.
     바뀐 날이 범위라 앞 행의 끝과 뒤 행의 시작이 같은 범위를 함께 쓰는 것은 겹침이 아니다(그 사이는 두 행 모두 아마)"""

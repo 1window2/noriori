@@ -706,11 +706,13 @@ for x in names:
     if x['entity_type']=='line' and x['id'] in _busl:continue
     if x['entity_type'] in('node','line','service') and not(x['entity_type']=='node' and x['id'] not in pub):
         sadd(x['entity_type'],x['id'],x['text']);sadd(x['entity_type'],x['id'],x.get('kana'))
+    # 이름 있는 열차(DESIGN §2.13)도 찾기 색인에 넣는다. 앱은 열차 화면이 생기기 전까지 이 종류를 결과에서 뺀다(pack_reader)
+    elif x['entity_type']=='named_train':sadd('named_train',x['id'],x['text']);sadd('named_train',x['id'],x.get('kana'))
     # 열람 전용 역·노선도 이름으로 찾는다. 고를 수는 없고 그 노선 화면의 자리로 간다 (사용자 결정 2026-11-08)
     elif x['entity_type']=='archive':
         sadd('archive',x['id'],x['text']);sadd('archive',x['id'],x.get('kana'))
 for x in aliases:
-    if x['entity_type'] in('node','line','service') and not(x['entity_type']=='node' and x['id'] not in pub):sadd(x['entity_type'],x['id'],x['text'])
+    if x['entity_type'] in('node','line','service','named_train') and not(x['entity_type']=='node' and x['id'] not in pub):sadd(x['entity_type'],x['id'],x['text'])
 # 노선 별칭 「鋼索線 (叡山ケーブル)」「沖縄都市モノレール線 (ゆいレール)」의 괄호 속 통칭으로도 그 노선을 찾는다. 통칭이 이 괄호에만 있어 ゆいレール·アストラムライン·ニュートラム·和田岬線·坂本ケーブル가 안 찾혔다 (기기 순회 2026-11-27).
 # 「・」로 나눈 조각 가운데 노선 이름 꼴(…線·ライン·レール·ケーブル·トラム)만 넣는다. 구간(滝川～富良野)·역 짝(碧南・吉良吉田)·옛 선로(…旧線)와, 다른 노선의 이름(秋田港線 (奥羽本線))은 넣지 않는다
 _lja_all=collections.defaultdict(set)
@@ -761,7 +763,7 @@ for id_ in sorted(_en_off&pub):
 # ん을 b·p·m 앞에서 m으로 쓰느냐 n으로 쓰느냐는 출처마다 갈린다(공식 m 161 : n 25, Wikidata는 제각각). 어느 쪽으로 쳐도 찾게 바꾼 꼴을 넣는다 (사용자 결정 2026-11-25)
 # 키보드로 ん은 n으로 친다. 옛 이름·노선 한정 이름·열람 전용 이름까지 모든 영어 이름에 건다
 for x in names:
-    if x['lang']=='en' and ((x['entity_type']=='node' and x['id'] in pub) or x['entity_type'] in ('archive','line','service')):
+    if x['lang']=='en' and ((x['entity_type']=='node' and x['id'] in pub) or x['entity_type'] in ('archive','line','service','named_train')):
         t_=x['text']
         # 공식 번역형(Atomic Bomb Museum, St. Mary's Hospital)은 영어 낱말이라 ん 꼴을 바꾸지 않는다(Bonb·Tenple 같은 꼴이 생김, 5회차 2026-11-26)
         if x['entity_type']=='node' and _enr._translated_base(t_,_ja_now.get(x['id'],'')):continue

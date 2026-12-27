@@ -944,7 +944,7 @@ final class FigureGeometry {
     // 계통 묶음 이름표가 차지하는 자리. [x]는 막대 쪽 끝이고, [lit]이면 이름 줄까지다
     List<Rect> inkOf(FigureRun run, double x, double top, {required bool left, bool lit = false, double width = 0, double? height, bool km = true}) {
       final w = LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem);
-      final h = run.code == null ? LineMark.chip : markH;
+      final h = LineMark.marked(run.code, run.emblem) ? markH : LineMark.chip;
       final room = width - markW(run);
       final whole = !lit
           ? w

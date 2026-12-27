@@ -15,7 +15,7 @@ TODAY=AS_OF;BASE=FLOOR;ON='ongoing'
 R=collections.OrderedDict()
 # 항목 단계: err(결함. NORIORI_AUDIT_STRICT=1이면 하나라도 있을 때 실패)·warn(사람이 볼 후보)·info(정보, 건수 0)
 # ids는 행에 나온 ID 전부다. 회귀 대조(tools/dev/regression)가 지적 대상이 아직 걸리는지 이것으로 본다
-IDK=re.compile(r'^(?:n|r|l|e|a|o|s|hub)_[0-9a-z_]+$')
+IDK=re.compile(r'^(?:n|r|l|e|a|o|s|nt|tc|hub)_[0-9a-z_]+$')
 def _ids(x,o):
     if isinstance(x,str):
         if IDK.match(x):o.add(x)
@@ -790,7 +790,7 @@ for (t,i),v in nm.items():
             if not any((r[3],r[4],r[5])==(li,vf,vt) for r in v.get(l,[])):_nk.append((t,i,l,x,li,vf,vt))
 put('I093 읽기 없는 이름에 한국어·영어 행 없음',_nk)
 # 이름 행이 하나도 없는 대상은 위 두 검사가 돌지 않는다. 화면에 이름이 나오는 표마다 세 언어의 기본 이름이 있는지 따로 본다
-put('I093b 기본 이름이 없는 언어',[(t,i,l) for t,q in (('line','select id from line'),('operator','select id from operator'),('service','select id from service'),('archive','select id from archive_stop union select id from archive_line'))
+put('I093b 기본 이름이 없는 언어',[(t,i,l) for t,q in (('line','select id from line'),('operator','select id from operator'),('service','select id from service'),('named_train','select id from named_train'),('archive','select id from archive_stop union select id from archive_line'))
     for (i,) in m.execute(q+' order by 1') for l in ('ja','ko','en') if not any(r[3] is None and r[4] is None and r[5] is None for r in nm.get((t,i),{}).get(l,[]))])
 # archive_fix의 읽기 열쇠(이름 또는 이름@노선)는 DB의 그 이름 열람 전용 역에 실제로 붙어야 한다. 컴파일이 노드에서 만든 열람 전용 역(1950 전 정차가 끝난 노드)은
 # 이 열쇠를 보지 않아 읽기가 조용히 버려진다(志摩町·西裏·東野田町九丁目, 5회차 2026-11-24). 그런 역의 읽기는 노드(node_fix·old_names_kana)에 둔다
@@ -2593,10 +2593,11 @@ _ring253={s_ for (s_,_),p_ in _pt253.items() if p_[0][0]==p_[-1][1] or (_g253[p_
 rows=[(s_,) for (s_,) in m.execute('select id from service where closed=1') if s_ not in _ring253]
 put('K253 고리 계통인데 고리로 도는 판이 없음',rows,30)
 # K39 이름 글자: 위키 목록 기호·위키 문법이 섞인 이름 (chubu_1-020). 정해진 표식((旧)·(old)·(臨)·（仮） 등 괄호)만 허용
+# 이름 있는 열차는 로마자 사이의 `*`·`:`가 회사가 적는 글자다(越乃Shu*Kura, Rapi:t)
 _SYM=re.compile(r'[*＊※:：\[\]{}|=<>]')
 rows=[]
 for t_,i_,l_,x_ in n.execute("select entity_type,entity_id,lang,text from name union all select entity_type,entity_id,lang,text from name_route"):
-    if x_ and _SYM.search(x_):rows.append((t_,i_,l_,x_))
+    if x_ and _SYM.search(re.sub('(?<=[A-Za-z])[*:](?=[A-Za-z])','',x_) if t_=='named_train' else x_):rows.append((t_,i_,l_,x_))
 for t_,i_,x_ in n.execute("select entity_type,entity_id,text from alias"):
     if x_ and re.search(r'^[*＊※]|[{}|=<>\[\]]',x_):rows.append((t_,i_,'alias',x_))
 put('K39 이름에 위키 목록 기호·문법 글자가 섞임',rows,30)
@@ -3527,7 +3528,7 @@ put('K228b 이름 기간이 겹칠 수 있음(경계 범위를 함께 쓰는 잇
 # K223 참조 무결성을 모든 표에서 본다 (9회차 R4A-15·B2-09). 앞의 「참조:」 35항목은 옛 표만 본다. 열 이름 규칙으로 가리키는 대상을 정한다:
 # node_id·…_node·node_a/b·병주 끝 역 → node, line_id·…line_id·line_a/b·seed_line → line, route_id·other_route_id·route_only → route, edge_id·successor_edge_id → edge,
 # operator_id·service_id, archive_line_id → archive_line, archive_id → archive_stop, hub_id → hub(station_platform은 station_hub). 이름 DB의 entity_id는 entity_type으로
-_ID223={t_:{r_[0] for r_ in m.execute(f'select id from {t_}')} for t_ in ('node','edge','line','operator','route','service','hub','archive_stop','archive_line','station_hub','station_group','alias_section')}
+_ID223={t_:{r_[0] for r_ in m.execute(f'select id from {t_}')} for t_ in ('node','edge','line','operator','route','service','hub','archive_stop','archive_line','station_hub','station_group','alias_section','named_train','through_corridor')}
 def _kind223(t_,c_):
     if c_ in ('node_id','node_a','node_b','in_next_stop','in_terminal','out_next_stop','out_terminal') or c_.endswith('_node'):return 'node'
     if c_ in ('line_id','other_line_id','member_line_id','line_a','line_b','seed_line'):return 'line'
@@ -3536,6 +3537,8 @@ def _kind223(t_,c_):
     if c_ in ('operator_id','service_id'):return c_[:-3]
     if c_=='group_id':return 'station_group'
     if c_=='archive_line_id':return 'archive_line'
+    if c_=='train_id':return 'named_train'
+    if c_=='corridor_id':return 'through_corridor'
     if c_=='archive_id':return 'archive_stop'
     if c_=='hub_id':return 'station_hub' if t_=='station_platform' else 'hub'
 rows=[]
@@ -3964,6 +3967,9 @@ import emblems as _em254
 # K282의 다른 자료 대조(위키백과·station_database)는 data/imports의 자료가 있는 곳에서만 돈다. 없으면 받지 않기로 한 번호가 들어오지 않았는지만 본다
 import audit_station_number as _asn
 for (k_,t_),rows_ in _asn.run(m,OVR('station_number.json'),_asn.candidates()):put(k_+' '+t_,rows_,30)
+# K289~K301 이름 있는 열차와 직통 띠 (팩 named_train*·through_corridor*, DESIGN §2.13). 규칙은 tools/audit_named_trains.py, 까닭 칸은 data/overrides/named_trains.json
+import audit_named_trains as _ant
+for k_,t_,rows_ in _ant.run(m,n,OVR('named_trains.json'),_asof260):put(k_+' '+t_,rows_,30)
 _rw254=OVR('emblems.json')['rows'];_pl254={x_['operator']:x_ for x_ in OVR('badge_policy.json')['rows']};_by254={x_['id']:x_ for x_ in _rw254}
 rows=[x_ for x_ in _em254.problems(_rw254,_pl254)]
 for p_,b_ in _em254.outputs(_rw254).items():
@@ -3971,7 +3977,7 @@ for p_,b_ in _em254.outputs(_rw254).items():
 put('K254a 노선 기호 그림의 행·파일 문제(없는 파일, 해시 다름, 근거 없음 등)',rows,30)
 rows=[];_db254={r_[0]:r_[1:] for r_ in m.execute('select id,code,show,official,vector,combine_vector,aspect,circle,rim,clear,min_dp from emblem')}
 for i_,x_ in _by254.items():
-    v_=_em254.effective(x_,_pl254);w_=(x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],v_['aspect'],v_['circle'],v_['rim'],v_['clear'],v_['min_dp'])
+    v_=_em254.effective(x_,_pl254);w_=(x_.get('code'),v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['combine_vector'],v_['aspect'],v_['circle'],v_['rim'],v_['clear'],v_['min_dp'])
     if _db254.get(i_)!=w_:rows.append((i_,_db254.get(i_),w_))
 rows+=[(i_,'보정에 없는 기호') for i_ in _db254 if i_ not in _by254]
 rows+=[(i_,'화면에 쓰는 기호의 combine_vector가 없음') for i_,x_ in _by254.items() if x_.get('uses') and (v_:=_em254.effective(x_,_pl254))['show']=='vector' and v_['layout'] in _em254.NUMBERED and not v_['combine_vector']]
@@ -3982,12 +3988,16 @@ for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')):
         x_=_by254.get(r_[2])
         if not x_:rows.append((r_[0],r_[2],'모르는 기호'));continue
         us_=[u_ for u_ in x_.get('uses') or [] if r_[0] in u_['of']]
-        if x_['code']!=r_[1] or not us_:rows.append((r_[0],r_[2],'이 대상·글자의 기호가 아님'));continue
+        if x_.get('code')!=r_[1] or not us_:rows.append((r_[0],r_[2],'이 대상·글자의 기호가 아님'));continue
         a_=min(lohi(u_['from'])[1] for u_ in us_);b_=max(lohi(u_.get('to') or 'ongoing')[0] for u_ in us_)
         if r_[3]<a_ or r_[4]>b_:rows.append((r_[0],r_[2],f'그림이 쓰이기 전이나 뒤의 줄 {r_[3]}~{r_[4]} (그림 {a_}~{b_})'))
 # 거꾸로: 쓰는 곳으로 적은 대상마다 그 그림이 붙은 줄이 있다(줄이나 그림 칸이 통째로 비어도 위의 검사는 지나간다)
 _got254={(r_[0],r_[1]) for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')) for r_ in m.execute(f'select {o_},emblem from {t_} where emblem is not null')}
 rows+=[(o_,x_['id'],'쓰는 곳으로 적었는데 그림이 붙은 줄이 없음') for x_ in _rw254 for u_ in x_.get('uses') or [] for o_ in u_['of'] if (o_,x_['id']) not in _got254]
+# 글자 없는 기호(신칸센)의 줄에는 글자가 없고, 글자도 그림도 없는 줄은 「이 구간에는 기호를 쓰지 않음」(no_code)이나 안내 구간(badge)뿐이다. 글자 없는 그림이 떨어진 노선 전체 줄이 남으면 뜻이 없는 줄이다
+rows_t=[(r_[0],r_[2],r_[1],'글자 없는 기호의 줄에 글자가 있거나, 글자 있는 기호의 줄에 글자가 없음') for t_,o_ in (('line_mark','line_id'),('service_mark','service_id')) for r_ in m.execute(f'select {o_},code,emblem from {t_} where emblem is not null') if (r_[1] is None)!=bool((_by254.get(r_[2]) or {}).get('textless'))]
+rows_t+=[(r_[0],None,None,'글자도 그림도 없는 노선 전체 줄') for r_ in m.execute('select line_id from line_mark where code is null and emblem is null and route_id is null and shape is null')]
+put('K254e 글자 없는 기호(textless)와 줄의 글자가 맞지 않음',rows_t,30)
 put('K254c 노선·계통 줄의 기호 그림이 모르는 것이거나 그 대상의 것이 아니거나 쓰이던 기간 밖, 또는 쓰는 대상에 붙지 않음',rows,30)
 # K280 노선 색의 결과 (docs/rules/line-colour.md). 색은 사실(color_facts.json)과 회사 색(company_colors.json)에서 규칙대로 셈한 값뿐이다. 같은 함수(tools/color_table.py)로 다시 셈해 DB와 맞추고(a),
 # 셈을 믿지 않고 줄마다 그날 유효한 자료가 있는지(b), 회사 색이 있는데 회색인지(c), 빈틈·겹침이나 정하지 못한 두 색이 있는지(d), 규칙 코드에 노선 ID나 색 값이 있는지(e) 따로 본다
@@ -4038,8 +4048,8 @@ put('K280c 회사 색이 있는데 회색',rows_n,30)
 put('K280d 노선 색의 줄이 비거나 겹치거나, 같은 자리에 색이 둘 남아 뒤 단계도 정하지 못함',_tb280.unruled(),30)
 rows=[(f_,x_) for f_ in _c251.CODE for x_ in _c251.literals(open(os.path.join(ROOT,'tools',f_),encoding='utf-8').read())]
 put('K280e 색을 셈하는 코드에 노선 ID나 색 값이 있음(예외는 사실 줄로 적을 것)',rows,30)
-# 기호 그림의 색은 그림 파일에서 읽는다(손으로 적은 색 칸은 없다). 확실도가 낮거나 운영사 자료가 아닌 그림은 회사 자료로 치지 않는다
-_pv280=_em254.vectors();_ec280={i_:_em254.main_color(_pv280[v_]) for i_,x_ in _by254.items() if (v_:=_em254.effective(x_,_pl254)['vector']) in _pv280}
+# 기호 그림의 색은 그림 파일에서 읽는다(손으로 적은 색 칸은 없다). 글자 없는 기호는 회사가 여러 노선에 같이 쓰는 그림이라 바탕색이 노선 색이 아니므로 보지 않는다. 확실도가 낮거나 운영사 자료가 아닌 그림은 회사 자료로 치지 않는다
+_pv280=_em254.vectors();_ec280={i_:_em254.main_color(_pv280[v_]) for i_,x_ in _by254.items() if not x_.get('textless') and (v_:=_em254.effective(x_,_pl254)['vector']) in _pv280}
 rows=_tb280.past_symbol([(l_,r_,a_,b_,f_,t_,_by254[e_]['operator'],_ec280[e_],_by254[e_]['confidence']!='low' and not _by254[e_]['src'].startswith('Wikimedia Commons 그림'))
     for l_,r_,a_,b_,f_,t_,e_ in m.execute('select line_id,route_id,from_node,to_node,valid_from_hi,valid_to_lo,emblem from line_mark where emblem is not null') if e_ in _ec280])
 put('K280f 목록이나 문서의 색이 회사 기호의 색을 이김(회사 자료의 노선 색이나, 여러 노선이 같이 쓰는 색이라는 shared 줄을 적을 것)',rows,30)

@@ -370,11 +370,11 @@ final class _Look {
 
   void see(StationLineRow row) {
     final on = row.lastDay ?? day;
-    if (table.line(row.lineId, day: on) case final mark? when mark.code != null) marks[row.lineId] = mark;
+    if (table.line(row.lineId, day: on) case final mark? when mark.hasMark) marks[row.lineId] = mark;
     final line = stationHue(network, table.hues, row.lineId, nodes, day: on);
     if (line != null) hues[row.lineId] = line;
     for (final id in [?row.merged, for (final child in [...row.children, ...row.folded]) child.serviceId]) {
-      if (table.service(id, day: on) case final mark? when mark.code != null) marks[id] = mark;
+      if (table.service(id, day: on) case final mark? when mark.hasMark) marks[id] = mark;
       if (table.hues.service(id, day: on) ?? hues[row.lineId] case final hue?) hues[id] = hue;
     }
   }

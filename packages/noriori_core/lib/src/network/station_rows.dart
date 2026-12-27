@@ -213,7 +213,7 @@ StationLineRow _row(
   ];
   final node = _nodeOf(network, unit, lineId, day);
   final track = lineTrack(network, unit.nodes, lineId, day);
-  final identity = own.isNotEmpty || marks.line(lineId, day: day.lo)?.code != null;
+  final identity = own.isNotEmpty || (marks.line(lineId, day: day.lo)?.hasMark ?? false);
   bool twin(String id) => sameNamed.exact[id] == lineId || sameNamed.bare[id] == lineId;
   // 노선과 이름이 같은 계통은 노선 줄 그대로다. 노선에 제 기호·번호가 없으면 하나뿐인 다른 이름의 계통도 합친다
   if (rows.length == 1 && (!identity || twin(rows.single.serviceId))) {

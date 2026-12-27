@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 # 노선 기호·기호 꼴 칸의 규칙(팩 line_mark·service_mark)과, 색 사실·회사 색 파일의 낱말 규칙(docs/rules/line-colour.md) 하나.
-# 기호는 보정 행(data/overrides/line_mark.json 행, services.json 계통 행과 그 marks 원소)의 칸 code·no_code·shape·wide와 근거 *_src를 본다. 이 행들에는 색을 적지 않는다(STRAY).
+# 기호는 보정 행(data/overrides/line_mark.json 행, services.json 계통 행과 그 marks 원소)의 칸 code·no_code·pictogram(글자 없는 기호의 emblem ID)·shape·wide와 근거 *_src를 본다. 이 행들에는 색을 적지 않는다(STRAY).
 # 컴파일(tools/compile/c5_period.py)과 감사(tools/audit_db.py)가 같은 규칙을 쓴다
 import json,re
-FIELDS=('code','no_code','shape','wide')
+FIELDS=('code','no_code','pictogram','shape','wide')
 # 기호 행에 있으면 안 되는 칸. 색은 색 사실(color_facts.json)에서만 셈한다
 STRAY=('color','color_src','color_unused','own_color','hex')
 def stray(x):
@@ -72,6 +72,7 @@ def check(x,kind):
         if not (isinstance(s,str) and s.strip()):bad='근거 없음'
         elif f=='code' and not (isinstance(v,str) and 0<len(v)<=CODE_MAX and v==v.strip()):bad=f'기호 글자(1~{CODE_MAX}자)'
         elif f=='no_code' and (v is not True or given(x,'code') or not (x.get('route') and x.get('from') and x.get('to'))):bad='no_code는 기호가 없는 구간 행의 true만'
+        elif f=='pictogram' and not (kind=='line' and isinstance(v,str) and v==v.strip() and not given(x,'code') and not given(x,'no_code') and not given(x,'shape')):bad='pictogram은 code·no_code·shape가 없는 노선 행의 emblems.json textless ID'
         elif f=='shape' and not shape_ok(v):bad='꼴 어휘 밖'
         elif f=='wide' and (kind!='service' or v not in (True,1)):bad='wide는 계통의 true(1)만'
         out.append((f,v,s.strip() if isinstance(s,str) else s,bad))

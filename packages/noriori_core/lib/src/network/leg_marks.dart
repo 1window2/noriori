@@ -536,7 +536,7 @@ bool _repeatsLine(Network network, Journey journey, SameNames names, RouteMarks 
   final mine = journey.legs[leg];
   final own = marks.serviceOver(service, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
   final legal = marks.lineOver(line, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
-  if (own.any((row) => row.code != null && !legal.any((l) => l.code == row.code))) return false;
+  if (own.any((row) => row.hasMark && !legal.any((l) => l.markKey == row.markKey))) return false;
   final hue = marks.hues.service(service, day: day);
   return hue == null ||
       _stretchesOf(network, marks.hues, mine, _edgesOf(network, journey, leg), day).any((stretch) => stretch.color == hue);

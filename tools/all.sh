@@ -87,6 +87,8 @@ check test_color_rule python3 -I tools/test_color_rule.py
 check test_audit_services python3 -I tools/test_audit_services.py
 # 역 번호 감사(tools/audit_station_number.py)도 같다
 check test_audit_station_number python3 -I tools/test_audit_station_number.py
+# 이름 있는 열차·직통 띠 감사(tools/audit_named_trains.py)도 같다
+check test_audit_named_trains python3 -I tools/test_audit_named_trains.py
 # AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가
 check test_altstore_source python3 -I tools/test_altstore_source.py
 # 앱 시뮬 시나리오와 불변식. 위반이 하나라도 있으면 실패다 (ARCHITECTURE §0.1, §4.4)

@@ -625,7 +625,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             name: nameIn(serviceNames, o.serviceId),
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
-            emblem: row?.code == null ? null : row?.emblem,
+            emblem: row?.emblem,
             color: o.color,
             span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
             passes: o.passes,

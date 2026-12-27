@@ -200,6 +200,36 @@ void main() {
     });
   });
 
+  group('글자 없는 그림 기호(신칸센)', () {
+    const east = LineEmblem(id: 'east', show: EmblemShow.vector, vector: 'o/east');
+    const west = LineEmblem(id: 'west', show: EmblemShow.vector, vector: 'o/west');
+    final marks = RouteMarks(
+      lines: const [
+        RouteMark(owner: 'l_h', routeId: 'r', fromNode: 'a', toNode: 'b', emblem: east),
+        RouteMark(owner: 'l_h', routeId: 'r', fromNode: 'b', toNode: 'd', emblem: west),
+        RouteMark(owner: 'l_s', emblem: west),
+      ],
+      seqs: const {
+        'r': {'a': [0], 'b': [1], 'c': [2], 'd': [3]},
+      },
+    );
+    ({String? code, String? shape, LineEmblem? emblem})? over(String from, String to) =>
+        marks.badgeOver(lineId: 'l_h', routeId: 'r', from: from, to: to, day: '2026-01-01');
+
+    test('기호가 있는 행이다. 글자는 없고, 가리는 값은 그림의 ID다', () {
+      final row = marks.line('l_s')!;
+      expect((row.code, row.hasMark, row.markKey), (null, true, 'west'));
+      expect(const RouteMark(owner: 'l').hasMark, isFalse);
+      expect(const RouteMark(owner: 'l', code: 'JY').markKey, 'JY');
+    });
+
+    test('구간 전체가 한 그림일 때만 그 그림이고, 두 회사에 걸치면 없다', () {
+      expect(over('a', 'b'), (code: null, shape: null, emblem: east));
+      expect(over('d', 'c'), (code: null, shape: null, emblem: west));
+      expect(over('a', 'c'), isNull);
+    });
+  });
+
   test('운행 계통 행과 넓은 계통 표식', () {
     final marks = RouteMarks(services: [
       const RouteMark(owner: 's_chuo_rapid', code: 'JC'),

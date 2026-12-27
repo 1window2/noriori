@@ -27,7 +27,8 @@ ENT={'line_mark':'line_id','service_mark':'service_id','name':'entity_id','name_
      'archive_line':'id','archive_node_link':'archive_id','route_link':'route_id','route_link_reverse':'route_id','route_link_carryover':'route_id',
      'route_parallel':'route_id','route_temp_window':'route_id','track_link':'at_node','hub_pair':'hub_id','walk_pair':'node_a','station_split':'node_a','stop_direction':'node_id',
      'service':'id','service_edition':'service_id','denominator_unit':'edge_id','route':'id','closed_section':'line_id','map_marker':'id','node_move':'old_node',
-     'bus_section':'line_id','line_hue':'line_id','service_hue':'service_id','line_own_hue':'line_id','station_number':'coalesce(line_id,service_id)'}   # 역 번호는 노선(계통)째 붙으므로 날짜도 주인 하나로 찾는다
+     'bus_section':'line_id','line_hue':'line_id','service_hue':'service_id','line_own_hue':'line_id','station_number':'coalesce(line_id,service_id)',
+     'named_train':'id','named_train_edition':'train_id','through_corridor':'id'}   # 역 번호는 노선(계통)째 붙으므로 날짜도 주인 하나로 찾는다
 # 다른 표의 기간을 옮겨 적은 파생 표
 DERIVED={'route_link','route_link_reverse','route_link_carryover','route_parallel','route_stop_select','route_stop_gap','route_stop_carryover','denominator_unit',
          'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair','walk_pair','line_hue','service_hue','line_own_hue'}
@@ -37,7 +38,8 @@ TL={'line_mark':'노선 기호','service_mark':'계통 기호','name':'이름','
     'bus_section':'대행 버스','route':'계통','route_link':'직통·이음','route_link_reverse':'직통·이음(역방향)','route_link_carryover':'직통·이음(이관)',
     'route_parallel':'병주','route_stop_select':'정차 선택','route_stop_gap':'정차 틈','route_stop_carryover':'정차(이관)','denominator_unit':'분모 단위',
     'edge_attr':'칸 속성','closed_section':'폐지 구간','map_marker':'지도 표식','stop_mark':'정차 표시','stop_mark_route':'정차 표시','name_route':'계통별 이름',
-    'archive_node_link':'열람 전용 이음','hub_pair':'환승 짝','walk_pair':'도보환승 짝','line_hue':'노선 색','service_hue':'계통 색','line_own_hue':'노선 전체 색','station_number':'역 번호'}
+    'archive_node_link':'열람 전용 이음','hub_pair':'환승 짝','walk_pair':'도보환승 짝','line_hue':'노선 색','service_hue':'계통 색','line_own_hue':'노선 전체 색','station_number':'역 번호',
+    'named_train':'이름 있는 열차','named_train_edition':'이름 있는 열차 판','through_corridor':'직통 띠'}
 CL={'valid_from':'시작','valid_to':'끝','last_service':'마지막 운행','legal_abolition':'법적 폐지','closed_from':'폐지','abolished':'폐지','moved_on':'이설일'}
 MY=collections.defaultdict(dict)   # 개체 → {(표, 칸, 값, 이름 글자): 파생인가}
 ALLV=collections.defaultdict(set)  # 개체 → 모든 기간 값(낡은 행 판정)
@@ -71,7 +73,7 @@ def needs(e):
     return any(not der for der in d.values()) or any(v not in PRIMV for (t,p,v,_),der in d.items())
 # 지금 DB에 있는 개체 ID
 U=set()
-for t in ('node','edge','line','route','archive_stop','archive_line','operator','hub','service'):U|={r[0] for r in m.execute(f'select id from {t}')}
+for t in ('node','edge','line','route','archive_stop','archive_line','operator','hub','service','named_train'):U|={r[0] for r in m.execute(f'select id from {t}')}
 U|={r[0] for r in n.execute('select distinct entity_id from name')}
 IDRE=re.compile(r'(?<![A-Za-z0-9_])(?![a-z0-9_]*\.json)(?:hub|[nelras])_[a-z0-9_]+')
 def ids_of(s):return IDRE.findall(s or '')

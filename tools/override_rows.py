@@ -88,6 +88,8 @@ def _r_extend(d):
 def _kana(d):
     ke=ov('kana_evidence.json')
     return _r_dict(d,sib={k:v for k,v in ke.items() if v.get('kana')==d.get(k)})
+def _src(s):
+    return ' '.join(str(s[k]) for k in ('url','quote','finding') if s.get(k)) or None if s else None
 ROWS={
  'stop_dates.json':_r_stop_dates,'renames_hand.json':_r_renames_hand,'old_names_fix.json':_r_stop_dates,
  'edge_dates.json':_r_dict,'lines_kana.json':_r_dict,'old_names.json':_r_dict,'node_fix.json':_r_dict,
@@ -110,7 +112,7 @@ ROWS={
  'split_period.json':lambda d:((x['a']+'|'+x['b'],x,ev(x)) for x in d),
  'services.json':lambda d:((s['id']+'/'+str(e.get('from')),e,ev(e)) for s in d for e in s['editions']),
  # 노선 기호 행: 근거는 값 있는 칸의 *_src(code_src·no_code_src·shape_src·badge_src). 칸별 근거 검사는 tools/colors.py(컴파일·감사 K251)
- 'line_mark.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('line','route','from','to','valid_from')),x,' '.join(x[k] for k in ('code_src','no_code_src','shape_src','badge_src') if x.get(k)) or None) for x in d['rows']),
+ 'line_mark.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('line','route','from','to','valid_from')),x,' '.join(x[k] for k in ('code_src','no_code_src','pictogram_src','shape_src','badge_src') if x.get(k)) or None) for x in d['rows']),
  # 역 번호: 근거는 행의 src. 번호 없음·받지 않은 번호의 표는 까닭과 src, 차례·빈 번호·경계·같은 번호의 표는 까닭(감사 K281~K287이 다시 셈함)
  'station_number.json':lambda d:[('|'.join(str(x.get(k) or '') for k in ('node','line','service','text','platform','valid_from')),x,x.get('src')) for x in d['rows']]
    +[(k_+'/'+'|'.join(str(x.get(k) or '') for k in ('line','service','operator','symbol','node','text','ords'))+'|'+','.join(x.get('nodes') or x.get('codes') or x.get('at') or x.get('texts') or ()),x,' '.join(x[k] for k in ('why','src') if x.get(k)) or None) for k_ in ('unnumbered','rejected','turns','gaps','boundary','same_code') for x in d[k_]],
@@ -121,6 +123,10 @@ ROWS={
  'operator_lists.json':lambda d:((x['operator'],x,' '.join([z['src'] for z in x['lists']]+list(x.get('unprinted') or ()))or x.get('unread')) for x in d['rows']),
  # 노선 기호 그림: 근거는 행의 src(규칙 tools/emblems.py)
  'emblems.json':lambda d:((x['id'],x,x.get('src')) for x in d['rows']),
+ # 이름 있는 열차·직통 운행 띠: 이름 줄은 name_src, 경로 줄은 판의 시작일과 판 안 차례의 src. 띠는 src 목록(칸 검사는 tools/compile/c5_train.py)
+ 'named_trains.json':lambda d:[(t['id'],{k:v for k,v in t.items() if k!='editions'},_src(t['name_src'])) for t in d['rows']]
+   +[(f"{t['id']}/{e.get('from')}/{i}",p,_src(p.get('src'))) for t in d['rows'] for e in t['editions'] for i,p in enumerate(e['paths'])],
+ 'through_corridors.json':lambda d:((x['id'],x,' '.join(filter(None,map(_src,x['src']))) or None) for x in d['rows']),
  'renames_n05.json':lambda d:((n+'|'+r[0],r,str(r[3]) if len(r)>3 and str(r[3]).startswith('E') else None) for n,v in d.items() if not n.startswith('_') for r in v),
 }
 # 그 밖의 (가): 행이 사전·목록 꼴이고 근거 칸이 다 차 있는 파일. 일반 규칙(사전 행은 근거 칸, 목록 행은 근거 글)으로 본다

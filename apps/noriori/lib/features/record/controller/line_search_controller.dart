@@ -313,11 +313,11 @@ final stationBadgesProvider =
   final nodes = network.stationNodes(key.node);
   final lineHue = stationHue(network, marks.hues, key.lineId, nodes, day: day);
   StationBadge badge(String id, RouteMark? row, int? color) =>
-      (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.code == null ? null : row?.emblem, color: color);
+      (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.emblem, color: color);
   final badges = [
     for (final id in services)
       if ((row: marks.service(id, day: day), hue: marks.hues.service(id, day: day)) case (:final row, :final hue)
-          when row?.code != null || hue != null)
+          when (row?.hasMark ?? false) || hue != null)
         badge(id, row, hue ?? lineHue),
   ];
   Object mark(StationBadge b) => b.emblem?.id ?? (b.code == null ? b.id : (b.code, b.shape, b.color));
@@ -328,7 +328,7 @@ final stationBadgesProvider =
   }
   final own = marks.line(key.lineId, day: day);
   final named = badges.any((b) => sameNamed.exact[b.id] == key.lineId);
-  if (own?.code != null || (!named && lineHue != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty))) {
+  if ((own?.hasMark ?? false) || (!named && lineHue != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty))) {
     final first = badge(key.lineId, own, lineHue);
     final twin = badges.indexWhere((b) => mark(b) == mark(first));
     badges.insert(0, twin < 0 ? first : badges.removeAt(twin));

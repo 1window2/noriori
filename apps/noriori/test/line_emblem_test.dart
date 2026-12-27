@@ -590,12 +590,40 @@ void main() {
     }
   });
 
+  testWidgets('글자 없는 그림 기호(신칸센): 그림만 그리고, 그릴 수 없으면 글자를 지어내지 않고 색 칩이다', (tester) async {
+    final textless = [for (final r in drawn) if (r['textless'] == true) r['id'] as String];
+    expect(textless.length, 6);
+    Finder text() => find.descendant(of: find.byType(LineMark), matching: find.byType(Text));
+    const chip = Size(LineMark.chip, LineMark.chip);
+    for (final id in textless) {
+      expect(data[id]!['code'], isNull, reason: id);
+      await pump(tester, LineMark(emblem: of(id), color: 0x1E3C8C));
+      expect((art().evaluate().length, text().evaluate().length), (1, 0), reason: id);
+      expect(tester.getSize(find.byType(LineMark)).height, lineMarkSize, reason: id);
+      // 좁은 자리
+      await pump(tester, LineMark(emblem: of(id), color: 0x1E3C8C, maxWidth: of(id).minSize - 2));
+      expect((art().evaluate().length, text().evaluate().length), (0, 0), reason: id);
+      expect(tester.getSize(find.byType(LineMark)), chip, reason: id);
+      // 앱보다 새 팩의 그림
+      await pump(tester, LineMark(emblem: of(id, vector: 'o_x/none'), color: 0x1E3C8C));
+      expect((art().evaluate().length, text().evaluate().length), (0, 0), reason: id);
+      expect(find.descendant(of: find.byType(LineMark), matching: find.byWidgetPredicate((w) => w is Container && w.decoration != null)), findsOneWidget, reason: id);
+      expect(tester.takeException(), isNull);
+    }
+    // 그림을 쓰지 않는 갈래면 기호가 없는 것과 같다
+    expect(LineMark.marked(null, of(textless.first)), isTrue);
+    expect(LineMark.marked(null, of(textless.first, show: EmblemShow.common)), isFalse);
+  });
+
   testWidgets('읽는 글: 기호와 노선 이름', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, LineMark(code: 'JY', emblem: of('jr_east_JY'), color: 1, name: '山手線'));
     expect(find.bySemanticsLabel('JY 山手線'), findsOneWidget);
     await pump(tester, LineMark(code: 'JY', emblem: of('jr_east_JY'), color: 1));
     expect(find.bySemanticsLabel('JY'), findsOneWidget);
+    // 글자 없는 그림은 노선 이름만 읽는다
+    await pump(tester, LineMark(emblem: of('jr_central_shinkansen'), color: 1, name: '東海道新幹線'));
+    expect(find.bySemanticsLabel('東海道新幹線'), findsOneWidget);
     handle.dispose();
   });
 

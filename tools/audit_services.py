@@ -451,7 +451,7 @@ def _evidence(S,revs,R):
     for i,h,s_ in S.m.execute('select service_id,hex,src from service_hue'):
         if h in _colors.NAMED and _colors.unpublished(s_):R['K272'].append((i,h,s_[:80]))
     for x in S.marks:
-        for f in('code','no_code','shape'):
+        for f in('code','no_code','pictogram','shape'):
             if x.get(f) is None:continue
             s_=str(x.get(f+'_src') or '');k='|'.join(str(x.get(q) or '') for q in('route','from','valid_from'))+'/'+f
             if not level(s_):R['K266e'].append((x['line'],k,'노선 행 근거에 수준 없음',s_[:60]))

@@ -105,7 +105,7 @@ class _StationLineListState extends ConsumerState<StationLineList> {
     ];
     // 이름이 모든 줄에서 같은 자리에서 시작하게 첫 칸을 가장 넓은 번호에 맞춘다. 기호도 번호도 하나 없는 역(増毛)은 첫 칸을 두지 않는다
     final numbered = all.any((mark) => mark.number != null);
-    final column = numbered || all.any((mark) => mark.mark?.code != null)
+    final column = numbered || all.any((mark) => mark.mark?.hasMark ?? false)
         ? [
             if (numbered) 64.0,
             for (final mark in all) StationNumberMark.widthOf(context, number: mark.number, mark: mark.mark, former: mark.former, size: mark.size),

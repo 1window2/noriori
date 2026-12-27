@@ -24,7 +24,7 @@ CREDITS=os.path.join(ART,'credits.txt')
 NOTICE=os.path.join(ROOT,'NOTICE')
 SHOW=('common_badge','vector','official')     # 낮은 것부터
 LAYOUT=('printed','derived','number_removed','numbered','commons','numberless','sample_00')
-KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','evidence_only','note','uses','variants','variant','combine'}
+KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','evidence_only','note','uses','variants','variant','combine','textless'}
 NUMBERED=('sample_00','numbered')   # 그림 안에 번호 칸이 있는 꼴. 역 번호와 이어 그릴 때는 번호 칸이 없는 꼴(행의 combine)을 쓴다
 VARIANT_KEYS={'name','vector','aspect','layout','src','min_dp','credit','rim'}
 # 표시 기본값. 운영사 값은 badge_policy.json, 기호 값은 emblems.json이 이긴다. 치수는 기호 높이에 대한 배수, min_dp는 기호 높이(dp)
@@ -173,6 +173,7 @@ def pack_vectors(svgs):
     return bytes(head)+b''.join(b for _,b in blobs)
 def svg_aspect(text):
     v=[float(x) for x in ET.fromstring(text).get('viewBox').replace(',',' ').split()];return v[2]/v[3]
+PICTURE=6.0    # 글자 없는 기호의 그림이 가장 작은 높이에서 이보다 낮으면 알아보기 어렵다(dp)
 LEGIBLE=4.0    # 가장 작은 높이(min_dp)에서 글자 한 줄이 이보다 낮으면 읽히지 않는다(dp). 두 줄 배지는 글자 줄과 번호 줄 가운데 낮은 쪽
 def letter_height(text):
     """가장 낮은 글자 줄(기호 letter, 번호 number)의 높이 ÷ 그림 높이. 글자 묶음이 없으면 None"""
@@ -181,6 +182,13 @@ def letter_height(text):
         ys=[y for o in ops if o['group']==g for _,p in o['path'] for y in p[1::2]]
         if ys:out.append((max(ys)-min(ys))/h)
     return min(out,default=None)
+def picture_height(text):
+    """글자 없는 기호의 그림 묶음(picture)의 높이 ÷ 그림 높이. 묶음이 없으면 None"""
+    _,h,ops=parse_svg(text);ys=[y for o in ops if o['group']=='picture' for _,p in o['path'] for y in p[1::2]]
+    return (max(ys)-min(ys))/h if ys else None
+def key(row):
+    """기호를 가리키는 값. 글자 없는 기호는 글자 대신 행의 ID를 쓴다(이 값은 도구 안에서만 쓰고 팩의 code에는 넣지 않는다)"""
+    return row['id'] if row.get('textless') else row['code']
 def jpeg_size(data):
     """JPEG 머리의 (너비, 높이)"""
     i=2
@@ -348,7 +356,8 @@ def problems(rows,pol,svgs=None):
         if r.get('show') not in SHOW:bad.append((i,f'show {r.get("show")}'));continue
         if not (isinstance(r.get('src'),str) and r['src'].strip()):bad.append((i,'근거(src) 없음'))
         elif not made(r):bad.append((i,'근거(src)가 윤곽의 출처(MADE의 말)로 시작하지 않음'))
-        if not r.get('code') or not r.get('operator'):bad.append((i,'code나 operator 없음'));continue
+        if 'textless' in r and r['textless'] is not True:bad.append((i,'textless는 true만'));continue
+        if bool(r.get('code'))==bool(r.get('textless')) or not r.get('operator'):bad.append((i,'operator와, code나 textless 가운데 하나만'));continue
         if r.get('confidence') not in CONFIDENCE:bad.append((i,f'confidence {r.get("confidence")}'))
         if 'edge' in r and not (isinstance(r['edge'],str) and r['edge'].strip()):bad.append((i,'edge는 흰 바깥의 출처 글'))
         if 'shape' in r and not (isinstance(r['shape'],str) and r['shape'].strip()):bad.append((i,'shape는 윤곽 점검의 예외로 두는 까닭'))
@@ -401,7 +410,13 @@ def problems(rows,pol,svgs=None):
             if r.get('shape') and not f:bad.append((i,'윤곽 점검에 걸리지 않는데 예외(shape)가 있음'))
         if v['show']!='common_badge' and r.get('vector') in drawn:
             l=letter_height(svgs[r['vector']])
-            if l is None:bad.append((i,f'글자 묶음(letter·number)이 없음 {r["vector"]}'))
+            if r.get('textless'):
+                if l is not None:bad.append((i,f'글자 없는 기호에 글자 묶음이 있음 {r["vector"]}'))
+                p_=picture_height(svgs[r['vector']])
+                if p_ is None:bad.append((i,f'그림 묶음(picture)이 없음 {r["vector"]}'))
+                elif p_*v['min_dp']<PICTURE:bad.append((i,f'그림 높이가 min_dp {v["min_dp"]}에서 {p_*v["min_dp"]:.1f}dp: {math.ceil(PICTURE/p_)} 이상으로'))
+                l=None
+            elif l is None:bad.append((i,f'글자 묶음(letter·number)이 없음 {r["vector"]}'))
             if l and l*v['min_dp']<LEGIBLE:bad.append((i,f'글자 높이가 min_dp {v["min_dp"]}에서 {l*v["min_dp"]:.1f}dp: {math.ceil(LEGIBLE/l)} 이상으로'))
         for x in [full]+(full.get('variants') or []):
             if x.get('credit') is not None:bad+=[(i,w) for w in credit_faults(x['credit'])]
@@ -413,8 +428,8 @@ def problems(rows,pol,svgs=None):
             for s in u.get('except') or []:
                 if not all(str(s.get(k) or '').strip() for k in ('route','from','to','why')):bad.append((i,'except(그림이 붙지 않는 구간)에는 route·from·to·why'))
             for o in u['of']:
-                if (o,r['code']) in used:bad.append((i,f'{o} {r["code"]}를 {used[(o,r["code"])]}도 씀'))
-                used[(o,r['code'])]=i
+                if (o,key(r)) in used:bad.append((i,f'{o} {key(r)}를 {used[(o,key(r))]}도 씀'))
+                used[(o,key(r))]=i
     for d,_,fs in os.walk(os.path.join(ART,'official')):
         for f in fs:
             n=os.path.relpath(os.path.join(d,f),os.path.join(ART,'official')).replace(os.sep,'/')

@@ -885,6 +885,8 @@ final class PackReader {
     final rows = await _db.customSelect(
       'SELECT entity_type, entity_id, min(length(text)) AS size, group_concat(text, char(31)) AS texts '
       'FROM names.search WHERE search MATCH ? AND (${checks.join(' OR ')}) '
+      // 이름 있는 열차(팩 스키마 11, DESIGN §2.13)는 열 화면이 아직 없어 결과에서 뺀다. 색인에는 들어 있다
+      "AND entity_type <> 'named_train' "
       'GROUP BY 1, 2 ORDER BY size, min(rowid) LIMIT ?',
       variables: [Variable.withString(query), ...values, Variable.withInt(pool)],
     ).get();

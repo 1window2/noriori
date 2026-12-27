@@ -27,7 +27,8 @@ final class RouteMark {
   final String? toNode;
   final NetPeriod period;
 
-  /// 노선 기호 글자(「JY」「M」). 없는 구간 행은 그 구간에 기호가 없다는 뜻이다(노선 전체 행의 기호를 가림).
+  /// 노선 기호 글자(「JY」「M」). [emblem]까지 없는 구간 행은 그 구간에 기호가 없다는 뜻이다(노선 전체 행의 기호를 가림).
+  /// 글자 없는 그림 기호(신칸센)의 행은 이 칸이 비고 [emblem]만 있다.
   final String? code;
 
   /// 기호 꼴(꼴 어휘 JSON 글: frame·style·ring·ink·band·fill·aspect). null이면 공통 배지다.
@@ -46,6 +47,12 @@ final class RouteMark {
 
   /// 구간 행인가.
   bool get isSection => routeId != null;
+
+  /// 기호가 있는가. 글자 기호이거나 글자 없는 그림 기호다.
+  bool get hasMark => markKey != null;
+
+  /// 어느 기호인지 가리는 값: 글자, 글자 없는 기호면 그림의 ID. 비교에만 쓰고 화면이나 낭독에 내보내지 않는다.
+  String? get markKey => code ?? emblem?.id;
 
   @override
   bool operator ==(Object other) =>
@@ -126,8 +133,8 @@ final class RouteMarks {
 
   /// 구간 전체를 덮는 하나의 기호. 노선 [lineId]와 계통 [serviceIds]의 행을 함께 본다. 구간에 걸친 기호가 하나뿐이고 그 기호의
   /// 행들이 구간의 모든 칸을 덮을 때만 있다. 일부만 덮으면(東京→米原의 CA는 熱海부터) 구간의 기호가 아니다.
-  /// 기호 그림은 그 행들의 값이 하나일 때만 준다(그림이 없는 행이 섞이면 글자 배지).
-  ({String code, String? shape, LineEmblem? emblem})? badgeOver({
+  /// 기호 그림은 그 행들의 값이 하나일 때만 준다(그림이 없는 행이 섞이면 글자 배지). 글자 없는 기호면 code가 null이고 emblem이 있다.
+  ({String? code, String? shape, LineEmblem? emblem})? badgeOver({
     String? lineId,
     Iterable<String> serviceIds = const [],
     required String routeId,
@@ -139,19 +146,19 @@ final class RouteMarks {
       if (lineId != null) _cells(_lines[lineId], routeId, from, to, day),
       for (final id in serviceIds) _cells(_services[id], routeId, from, to, day),
     ];
-    final codes = {for (final cells in layers) for (final row in cells) ?row?.code};
-    if (codes.length != 1) return null;
-    final code = codes.single;
+    final keys = {for (final cells in layers) for (final row in cells) ?row?.markKey};
+    if (keys.length != 1) return null;
+    final key = keys.single;
     // 한 칸짜리는 구간 전체를 말한다(노선 전체 행)
     final length = layers.fold(0, (most, cells) => cells.length > most ? cells.length : most);
     for (var i = 0; i < length; i++) {
-      if (!layers.any((cells) => cells[cells.length == 1 ? 0 : i]?.code == code)) return null;
+      if (!layers.any((cells) => cells[cells.length == 1 ? 0 : i]?.markKey == key)) return null;
     }
-    final rows = [for (final cells in layers) for (final row in cells) if (row?.code == code) row!];
+    final rows = [for (final cells in layers) for (final row in cells) if (row?.markKey == key) row!];
     final shapes = {for (final row in rows) ?row.shape};
     final emblems = {for (final row in rows) row.emblem};
     return (
-      code: code,
+      code: rows.first.code,
       shape: shapes.firstOrNull,
       emblem: emblems.length == 1 ? emblems.single : null,
     );
@@ -207,7 +214,7 @@ final class RouteMarks {
 
   /// 탄 구간에 걸친 안내 구간 행의 모습: 기호는 구간 전체를 덮으면([all]) 제 기호, 아니면 노선 전체 행 [whole]의 기호다.
   static RouteMark _guide(RouteMark row, RouteMark? whole, {required bool all}) {
-    if (!row.badge || (all && row.code != null)) return row;
+    if (!row.badge || (all && row.hasMark)) return row;
     return RouteMark(
         owner: row.owner, routeId: row.routeId, fromNode: row.fromNode, toNode: row.toNode, period: row.period, //
         code: whole?.code, shape: whole?.shape, wide: row.wide, badge: true);

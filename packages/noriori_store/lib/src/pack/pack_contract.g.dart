@@ -2,7 +2,7 @@
 // 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.
 
 /// 이 앱이 읽는 팩 스키마 판.
-const packSchemaVersion = 10;
+const packSchemaVersion = 11;
 
 /// master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.
 const packMasterTables = <String, List<String>>{
@@ -31,6 +31,11 @@ const packMasterTables = <String, List<String>>{
   'line_own_hue': ['line_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'hex'],
   'line_period': ['line_id', 'from_node', 'to_node', 'kind', 'name_ja', 'kana', 'operator_id', 'member_line_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'source'],
   'map_marker': ['id', 'anchor_node', 'bearing', 'line_id', 'to_node', 'km', 'abolished', 'abolished_lo', 'abolished_hi', 'edges'],
+  'named_train': ['id', 'kind', 'cadence', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
+  'named_train_edition': ['train_id', 'edition', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'start_known', 'stops_known'],
+  'named_train_part': ['train_id', 'edition', 'path', 'seq', 'route_id', 'from_node', 'to_node'],
+  'named_train_path': ['train_id', 'edition', 'path', 'label_ja', 'label_ko', 'label_en', 'direction', 'condition', 'is_default'],
+  'named_train_stop': ['train_id', 'edition', 'path', 'pos', 'part_seq', 'node_id', 'use'],
   'node': ['id', 'kind', 'group_id', 'pref', 'export_name'],
   'node_move': ['old_node', 'new_node', 'moved_on', 'moved_on_lo', 'moved_on_hi'],
   'node_position': ['node_id', 'lat', 'lon', 'quality', 'checked', 'source'],
@@ -61,6 +66,9 @@ const packMasterTables = <String, List<String>>{
   'station_number': ['node_id', 'line_id', 'service_id', 'text', 'lead', 'symbol', 'body', 'ord', 'suffix', 'platform', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
   'station_platform': ['hub_id', 'cluster_id', 'node_id', 'line_id', 'lat', 'lon'],
   'stop_direction': ['route_id', 'node_id', 'direction', 'label', 'use', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
+  'through_corridor': ['id', 'tier', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'stops_restricted'],
+  'through_corridor_part': ['corridor_id', 'seq', 'route_id', 'from_node', 'to_node'],
+  'through_corridor_stop': ['corridor_id', 'pos', 'part_seq', 'node_id'],
   'walk_pair': ['node_a', 'node_b', 'minutes', 'm', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'source'],
 };
 
@@ -142,10 +150,18 @@ const packMasterDdl = <String>[
   'CREATE TABLE line_hue (line_id TEXT NOT NULL, route_id TEXT NOT NULL, from_node TEXT NOT NULL, to_node TEXT NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, hex TEXT, PRIMARY KEY (route_id, from_node, to_node, valid_from_lo))',
   'CREATE TABLE service_hue (service_id TEXT NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, hex TEXT NOT NULL, PRIMARY KEY (service_id, valid_from_lo))',
   'CREATE TABLE line_own_hue (line_id TEXT NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, hex TEXT NOT NULL, PRIMARY KEY (line_id, valid_from_lo))',
-  'CREATE TABLE emblem (id TEXT NOT NULL PRIMARY KEY, code TEXT NOT NULL, show TEXT NOT NULL, official TEXT, vector TEXT, combine_vector TEXT, aspect REAL NOT NULL, circle TEXT, rim REAL NOT NULL, clear REAL NOT NULL, min_dp REAL NOT NULL)',
+  'CREATE TABLE emblem (id TEXT NOT NULL PRIMARY KEY, code TEXT, show TEXT NOT NULL, official TEXT, vector TEXT, combine_vector TEXT, aspect REAL NOT NULL, circle TEXT, rim REAL NOT NULL, clear REAL NOT NULL, min_dp REAL NOT NULL)',
   'CREATE TABLE station_number (node_id TEXT NOT NULL, line_id TEXT, service_id TEXT, text TEXT NOT NULL, lead TEXT, symbol TEXT, body TEXT NOT NULL, ord INTEGER NOT NULL, suffix TEXT, platform TEXT, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, PRIMARY KEY (node_id, line_id, service_id, text, platform, valid_from_lo))',
   'CREATE INDEX ix_station_number_node_id_ ON station_number(node_id)',
   'CREATE TABLE alias_section (id TEXT NOT NULL, seq INTEGER NOT NULL, line_id TEXT NOT NULL, route_id TEXT NOT NULL, from_node TEXT NOT NULL, to_node TEXT NOT NULL, PRIMARY KEY (id, seq))',
+  'CREATE TABLE named_train (id TEXT NOT NULL PRIMARY KEY, kind TEXT NOT NULL, cadence TEXT NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL)',
+  'CREATE TABLE named_train_edition (train_id TEXT NOT NULL, edition INTEGER NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, start_known INTEGER NOT NULL, stops_known INTEGER NOT NULL, PRIMARY KEY (train_id, edition))',
+  'CREATE TABLE named_train_path (train_id TEXT NOT NULL, edition INTEGER NOT NULL, path INTEGER NOT NULL, label_ja TEXT, label_ko TEXT, label_en TEXT, direction TEXT NOT NULL, condition TEXT, is_default INTEGER NOT NULL, PRIMARY KEY (train_id, edition, path))',
+  'CREATE TABLE named_train_part (train_id TEXT NOT NULL, edition INTEGER NOT NULL, path INTEGER NOT NULL, seq INTEGER NOT NULL, route_id TEXT NOT NULL, from_node TEXT NOT NULL, to_node TEXT NOT NULL, PRIMARY KEY (train_id, edition, path, seq))',
+  'CREATE TABLE named_train_stop (train_id TEXT NOT NULL, edition INTEGER NOT NULL, path INTEGER NOT NULL, pos INTEGER NOT NULL, part_seq INTEGER NOT NULL, node_id TEXT NOT NULL, use TEXT NOT NULL, PRIMARY KEY (train_id, edition, path, pos))',
+  'CREATE TABLE through_corridor (id TEXT NOT NULL PRIMARY KEY, tier TEXT NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, stops_restricted INTEGER NOT NULL)',
+  'CREATE TABLE through_corridor_part (corridor_id TEXT NOT NULL, seq INTEGER NOT NULL, route_id TEXT NOT NULL, from_node TEXT NOT NULL, to_node TEXT NOT NULL, PRIMARY KEY (corridor_id, seq))',
+  'CREATE TABLE through_corridor_stop (corridor_id TEXT NOT NULL, pos INTEGER NOT NULL, part_seq INTEGER NOT NULL, node_id TEXT NOT NULL, PRIMARY KEY (corridor_id, pos))',
   'CREATE TABLE pack_contract (table_name TEXT NOT NULL, column_name TEXT NOT NULL, type TEXT NOT NULL, required INTEGER NOT NULL, PRIMARY KEY (table_name, column_name))',
   'CREATE VIEW node_public AS select * from node where id in (select node_id from route_stop where is_stop=1)',
 ];

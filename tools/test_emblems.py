@@ -100,4 +100,17 @@ class Damage(unittest.TestCase):
             self.assertIn(r['id'],[i for i,_ in self.bad(rows=[r])],k)
         for k in ('from','to'):
             r=copy.deepcopy(next(r for r in self.rows if r.get('uses')));r['uses'][0][k]='언젠가';self.assertTrue([w for i,w in self.bad(rows=[r]) if i==r['id']],k)
+class Textless(unittest.TestCase):
+    """글자 없는 기호(textless): code와 함께 쓸 수 없고, 그림 묶음이 있어야 하고, 글자 묶음은 없어야 한다"""
+    @classmethod
+    def setUpClass(c):c.rows,c.pol,c.svgs=E.load(),E.policy(),E.vectors()
+    def bad(self,r,svgs=None):return [w for i,w in E.problems([r],self.pol,svgs or self.svgs) if i==r['id']]
+    def test_rows(self):
+        rows=[r for r in self.rows if r.get('textless')];self.assertEqual(len(rows),6)
+        for r in rows:
+            self.assertEqual(self.bad(r),[]);self.assertNotIn('code',r);self.assertEqual(E.key(r),r['id'])
+            for x in ({'code':'S'},{'textless':False},{'textless':1}):self.assertTrue(self.bad({**r,**x}),x)
+            n=E.effective(r,self.pol)['vector'];s=self.svgs[n]
+            for t in (s.replace('id="picture"','id="letter"'),s.replace('id="picture"','id="frame"')):self.assertTrue(self.bad(r,{**self.svgs,n:t}),n)
+            self.assertTrue(self.bad({**r,'min_dp':8}) or E.picture_height(s)*8>=E.PICTURE,n)
 if __name__=='__main__':unittest.main()

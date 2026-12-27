@@ -158,7 +158,7 @@ class StationNumberMark extends StatelessWidget {
     final side = lineMarkHeight(context, size);
     switch (formOf(context, number: number, mark: mark, former: former, size: size)) {
       case NumberForm.symbol:
-        if (mark?.code == null) return side;
+        if (!LineMark.marked(mark?.code, mark?.emblem)) return side;
         return LineMark.widthOf(context, code: mark!.code, shape: mark.shape, emblem: unnumbered(mark.emblem), size: size);
       case NumberForm.tile:
         return side + _gap(context, null, size) + _measure(context, number!.text, _digits(context, side));
@@ -208,7 +208,7 @@ class StationNumberMark extends StatelessWidget {
     switch (_form(context)) {
       case NumberForm.symbol:
         final mark = this.mark;
-        if (mark?.code == null) return _tile(context, side);
+        if (!LineMark.marked(mark?.code, mark?.emblem)) return _tile(context, side);
         return LineMark(code: mark!.code, shape: mark.shape, emblem: unnumbered(mark.emblem), color: color, size: size);
       case NumberForm.combined:
         final mark = this.mark!;

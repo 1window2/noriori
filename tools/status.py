@@ -72,6 +72,8 @@ out=f"""# noriori DB 현황
 | 열람 전용 | 역 {one('select count(*) from archive_stop')}, 노선 {one('select count(*) from archive_line')} |
 | 역 이전 쌍(node_move) | {one('select count(*) from node_move')} |
 | 나뉜 역(station_split) / 나눈 노드(node_split) | {one('select count(*) from station_split')} / {len(ovr('node_split.json'))} |
+| 이름 있는 열차: 열차 / 판 / 경로 / 계통 구간 / 정차 (분모·운행 계통과 따로, DESIGN §2.13) | {' / '.join(str(one('select count(*) from named_train'+t_)) for t_ in ('','_edition','_path','_part','_stop'))} |
+| 직통 운행 띠: 띠 / 계통 구간 / 정차 | {' / '.join(str(one('select count(*) from through_corridor'+t_)) for t_ in ('','_part','_stop'))} |
 | 승계 켬일 때만 보이는 행(구선로 이음 / 폐역 정차) | {one('select count(*) from route_link_carryover')} / {one('select count(*) from route_stop_carryover')} |
 | 도도부현 경계를 넘는 구간 | {one('select count(*) from (select edge_id from edge_pref group by 1 having count(*)>1)')} (선형이 없어 반씩 나눈 것 {one('select count(distinct edge_id) from edge_pref where approx=1')}) |
 
@@ -155,7 +157,7 @@ def _colors_md():
 |---|---|
 | 색을 아직 찾아보지 않음 | 노선 {len(un_[0])+len(un_[1])}개 (현행 {len(un_[0])}, 폐선 {len(un_[1])}), 회색 구간을 운영한 회사 {len(un_[2])}곳 |
 | 색 결과 줄: 노선 구간·기간 / 계통의 제 색 / 노선 전체의 색 | {one('select count(*) from line_hue')} / {one('select count(*) from service_hue')} / {one('select count(*) from line_own_hue')} |
-| 노선 기호 행 / 꼴 행 / 구간 행 | {one('select count(*) from line_mark where code is not null')} / {one('select count(*) from line_mark where shape is not null')} / {one('select count(*) from line_mark where route_id is not null')} |
+| 노선 기호 행(글자 없는 그림 {one('select count(*) from line_mark where code is null and emblem is not null')} 포함) / 꼴 행 / 구간 행 | {one('select count(*) from line_mark where code is not null or emblem is not null')} / {one('select count(*) from line_mark where shape is not null')} / {one('select count(*) from line_mark where route_id is not null')} |
 | 운행 계통 행: 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} (계통 {one('select count(*) from service')}개) |
 | 노선 기호 그림: 운영사 파일 / 벡터 / 공통 배지 | {em_.get('official',0)} / {em_.get('vector',0)} / {em_.get('common_badge',0)} (그림이 붙은 노선 행 {one('select count(*) from line_mark where emblem is not null')}, 계통 행 {one('select count(*) from service_mark where emblem is not null')}) |
 | 역 번호 줄: 지금 / 옛 번호 / 없어진 역 | {nb_[0]} / {nb_[1]} / {nb_[2]} (모두 {sum(nb_)}, 번호가 있는 현행 역 {one("select count(distinct node_id) from station_number where valid_to='ongoing'")}) |
