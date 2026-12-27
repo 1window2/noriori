@@ -29,8 +29,8 @@
 - {"date": "1969-12-01", "type": "close", "line": "l_johoku_line_iyotetsu", "edges": ["n_heiwadori_1_chome..n_kamiichiman_johoku_old"], "reason": "abolished", "source": "wikipedia"}
 - {"date": "1923-03-11", "type": "open", "operator": "o_tokyo_kyuko_electric_railway", "line": "l_meguro_line", "edges": ["e_097501"], "source": "wikipedia"}
 - {"date": "2000-08-06", "type": "close", "line": "l_meguro_line", "edges": ["e_097501"], "reason": "relocated", "source": "wikipedia"}
-- {"date": "1911-02-11", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["e_097401"], "source": "wikipedia"}
-- {"date": "1950-04-01", "type": "close", "line": "l_minomachi_line", "edges": ["e_097401"], "reason": "relocated", "source": "wikipedia"}
+- {"date": "1911-02-11", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["e_097401", "e_098038"], "source": "wikipedia"}
+- {"date": "1950-04-01", "type": "close", "line": "l_minomachi_line", "edges": ["e_097401", "e_098038"], "reason": "relocated", "source": "wikipedia"}
 - {"date": "1945-07-30", "type": "open", "operator": "o_takamatsu_kotohira_electric_railroad", "line": "l_nagao_line", "edges": ["n_kawaramachi_takamatsu_kotohira..n_hanazono_takamatsu_kotohira"], "route": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "source": "wikipedia"}
 - {"date": "1951-12-26", "type": "close", "line": "l_nagao_line", "edges": ["n_kawaramachi_takamatsu_kotohira..n_hanazono_takamatsu_kotohira"], "reason": "relocated", "route": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "source": "wikipedia"}
 - {"date": "1951-12-26", "type": "close_stop", "route": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "node": "n_kawaramachi_takamatsu_kotohira", "source": "wikipedia"}
@@ -573,3 +573,4 @@
 - {"date": "1949-11-29", "type": "open_stop", "route": "r_kanazawashinai_line_nomachihirokoji_teramachi", "node": "n_teramachi_2_chome", "source": "hand"}
 - {"date": "1962-08-06", "type": "close_stop", "route": "r_kanazawashinai_line_kenrokuenshita_nomachi", "node": "n_saigawa_ohashi", "source": "wikipedia"}
 - {"date": "1954-12-21", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_chusetsu..n_dannoshima"], "source": "wikipedia"}
+- {"date": "1933-04-XX", "type": "open_stop", "route": "r_azumada_main_line_azumadasakaue_azumada", "node": "n_honshamae_toyohashi", "source": "hand"}

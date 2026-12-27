@@ -1238,6 +1238,7 @@
 {"old": "n_kogane_joshi_old", "new": "n_kogane_joshi", "date": "1967-07-01", "note": "小金城趾 이전(옛 자리 2.5 km) (8회차 2026-12-02)"},
 {"old": "n_asunarou_yokkaichi_old", "new": "n_asunarou_yokkaichi", "date": "1974-06-29", "note": "内部線 近鉄四日市 이전(0.1 km 단축) (8회차 2026-12-02)", "km_change": "赤堀 1.1 → 1.0 km: ja.wikipedia 四日市あすなろう鉄道内部線 「1974年6月29日：内部線の近鉄四日市駅が移設、0.1 km短縮」(중간) + railforum 停車場一覧(중간)"},
 {"old": "n_chusetsu_old", "new": "n_chusetsu", "date": "1954-12-21", "note": "揖斐線 忠節 이전. 옛 자리는 따로 있던 옛 선로(忠節(旧)–近ノ島(旧)–旦ノ島)의 기점 (8회차 2026-12-02, 2026-12-27)"},
+{"old": "n_bairin_meitetsu_old", "new": "n_bairin_meitetsu", "date": "1950-04-01", "note": "美濃町線 梅林 이전. 徹明町–梅林 새 선로와 함께 동쪽으로 약 320 m 옮김 (2026-12-28)"},
 {"old": "n_gonnoshima_old", "new": "n_gonnoshima", "date": "1954-12-21", "note": "揖斐線 近ノ島 이전. 忠節 이전과 함께 선로가 바뀜(기점 km 1.1 → 0.7) (2026-12-27)"},
 {"old": "n_minami_wakkanai_old", "new": "n_minami_wakkanai", "date": "1952-11-06", "note": "南稚内 이전(옛 자리 257.7 km) (8회차 2026-12-02)"},
 {"old": "n_uedahara_old", "new": "n_uedahara", "date": "1992-11-08", "note": "上田原 이전(옛 자리 2.9 km) (8회차 2026-12-02)"},

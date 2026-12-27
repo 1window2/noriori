@@ -191,3 +191,4 @@
 - {"id": "n_teramachi_kanazawa", "kind": "station", "group": "g_teramachi_kanazawa", "pref": "17"}
 - {"id": "n_hanabusacho_kanazawa", "kind": "station", "group": "g_hanabusacho_kanazawa", "pref": "17"}
 - {"id": "n_gonnoshima_old", "kind": "station", "group": "g_gonnoshima_old", "pref": "21"}
+- {"id": "n_bairin_meitetsu_old", "kind": "station", "group": "g_bairin_meitetsu_old", "pref": "21"}

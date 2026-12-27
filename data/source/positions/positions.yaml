@@ -15089,7 +15089,7 @@
 - {"node": "n_matsubacho", "lat": 34.7639, "lon": 137.3866, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 station_b 7회차(r7:toyohashi_old_positions, 낮음): 豊橋 東田本線 옛 선로 松葉町. N05 駅前 옛 자리(34.76342,137.38267)–神明(34.76436,137.39051) 직선을 노선도 km 0.4/0.8로 나눈 보간 (W3 E1)"}
 - {"node": "n_shinzenimachi", "lat": 34.7641, "lon": 137.3886, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 station_b 7회차(r7:toyohashi_old_positions, 낮음): 豊橋 東田本線 옛 선로 新銭町. 같은 직선을 노선도 km 0.6/0.8로 나눈 보간 (W3 E1)"}
 - {"node": "n_fudagi_old", "lat": 34.766078, "lon": 137.391453, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 susp_tram T202·station_b 7회차(r7:toyohashi_fudagi): 豊橋 東田本線 옛 大手通 선로의 札木 N05 EB03_17417024 「札木 1925 1950–1950」 점(新線 札木 34.76448,137.390285와 다른 자리). 생성기가 이름으로 新線 札木 점을 고르던 것을 바로잡음 (W3 E1)"}
-- {"node": "n_honshamae_toyohashi", "lat": 34.764802, "lon": 137.410343, "quality": "approx", "checked": "2026-12-27", "source": "interpolated"}
+- {"node": "n_honshamae_toyohashi", "lat": 34.764902, "lon": 137.410035, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
 - {"node": "n_azumada_old", "lat": 34.764093, "lon": 137.412362, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
 - {"node": "n_otebashi_toyohashi", "lat": 34.762889, "lon": 137.389875, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
 - {"node": "n_kumanomae_nippori_toneri", "lat": 35.74864, "lon": 139.76997, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값. N02 2024 東京都 日暮里・舎人ライナー 「熊野前」 승강장 선분 가운데"}

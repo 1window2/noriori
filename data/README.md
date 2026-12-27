@@ -24,7 +24,7 @@ python3 -I tools/status.py
 
 결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표와 열만 넣은 배포판. 넣는 표·열은 스키마 선언 `tools/schema.py`가 정함), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고, 선형 검사는 타일을 보는 항목을 건너뜁니다. 쓴 판은 `sources.lock`에 있습니다.
 
-`tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다.
+`tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다. `km_note`는 막는 검사가 아니라 설명입니다: 영업 km와 선형 길이가 다른 까닭을 적어 두고, 두 값이 정말 0.1 km 넘게 다른지만 봅니다.
 
 `tools/status.py`는 `docs/db-status.md`를 다시 씁니다. 다른 곳에 쓰려면 경로를 인자로 줍니다.
 

@@ -111,7 +111,7 @@
 - {"node": "n_hirai_miike", "lat": 32.98697, "lon": 130.46937, "quality": "approx", "checked": "2026-11-16", "source": "hand"}
 - {"node": "n_toyamaguchi_toyamako", "lat": 36.698833, "lon": 137.220694, "quality": "approx", "checked": "2026-11-06", "source": "wikipedia"}
 - {"node": "n_hojomachi_old", "lat": 34.930003, "lon": 134.832702, "quality": "approx", "checked": "2026-11-06", "source": "n05"}
-- {"node": "n_sendai_senseki_underground", "lat": 38.261672, "lon": 140.881631, "quality": "approx", "checked": "2026-11-29", "source": "n05"}
+- {"node": "n_sendai_senseki_underground", "lat": 38.261496, "lon": 140.881741, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
 - {"node": "n_shinjuku_keio_new_line", "lat": 35.68843, "lon": 139.698615, "quality": "precise", "checked": "2026-11-24", "source": "n02_2024"}
 - {"node": "n_shinjuko", "lat": 34.306222, "lon": 136.817028, "quality": "approx", "checked": "2026-11-16", "source": "wikipedia"}
 - {"node": "n_kanazawa_ekimae", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 광장 안 선로가 약 90 m이고 근거끼리 어긋남(사진의 차는 서쪽 다리, 시가도 칸은 북서쪽, 거리표는 모퉁이 동쪽을 가리킴). 후보 오차 약 45 m"}
@@ -149,3 +149,4 @@
 - {"node": "n_teramachi_kanazawa", "lat": 36.546328, "lon": 136.65919, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_hanabusacho_kanazawa", "lat": 36.573827, "lon": 136.647816, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_gonnoshima_old", "lat": 35.432842, "lon": 136.738303, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
+- {"node": "n_bairin_meitetsu_old", "lat": 35.41771, "lon": 136.768157, "quality": "approx", "source": "hand", "checked": "2026-12-28"}

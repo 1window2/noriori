@@ -2,7 +2,7 @@
 # 완성된 DB를 설계 규칙으로 다시 검사한다. compile.py는 부르지 않고, 두 SQLite를 보정 표·data/source·ids.lock·컴파일 보고서와 맞춰 본다.
 # 색·영어 이름·스키마처럼 규칙이 하나뿐인 셈은 컴파일과 같은 모듈(color_table·en_rules·rules·schema)을 빌린다
 # 결과: build/audit.json. 항목마다 건수와 표본
-import sqlite3,json,os,re,math,collections,datetime,sys
+import sqlite3,json,os,re,math,collections,datetime,functools,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -2737,8 +2737,11 @@ _LK={i_:(x_,k_) for i_,x_,k_ in n.execute("select entity_id,text,kana from name 
 _NK=collections.defaultdict(set)
 for i_,x_,k_ in n.execute("select entity_id,text,kana from name where entity_type='node' and lang='ja' and kana is not null"):_NK[x_].add(k_)
 for i_,(x_,k_) in _LK.items():
-    for nmx,ks in _NK.items():
-        if len(nmx)>=3 and nmx in x_ and len(ks)==1:
+    # 더 긴 역 이름의 일부로만 든 글자는 그 역 이름이 아니다 (金園町九丁目의 九丁目는 다른 전차 정류장의 이름)
+    in_=[nmx for nmx in _NK if len(nmx)>=3 and nmx in x_]
+    for nmx in in_:
+        ks=_NK[nmx]
+        if len(ks)==1 and nmx in functools.reduce(lambda t_,w_:t_.replace(w_,'\0'),[w_ for w_ in in_ if nmx in w_ and w_!=nmx],x_):
             kk=next(iter(ks))
             # 노선 이름 읽기 안에 그 역 이름 글자가 있는 자리의 읽기가 역 읽기와 맞는지: 역 읽기가 노선 읽기에 없고, 같은 글자 다른 읽기 후보가 있으면
             if kk not in k_.replace(' ','').replace('～','') and nmx+'駅' not in x_:rows.append((i_,x_,k_,nmx,kk))

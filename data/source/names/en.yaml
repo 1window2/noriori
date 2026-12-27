@@ -3201,9 +3201,9 @@
 - {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "ja", "text": "田園調布～多摩川", "source": "rule"}
 - {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "ko", "text": "덴엔쵸후~타마가와", "source": "rule"}
 - {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "en", "text": "Den-en-chōfu~Tamagawa", "source": "rule"}
-- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ja", "text": "岐阜柳ヶ瀬～梅林", "source": "rule"}
-- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ko", "text": "기후야나가세~바이린", "source": "rule"}
-- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "en", "text": "Gifu Yanagase~Bairin", "source": "rule"}
+- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ja", "text": "岐阜柳ヶ瀬～金園町九丁目", "source": "rule"}
+- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ko", "text": "기후야나가세~카나조노초큐초메", "source": "rule"}
+- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "en", "text": "Gifu Yanagase~Kanazonocho 9-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_nikko_cable_line", "lang": "ja", "text": "馬返～明智平", "source": "rule"}
 - {"entity_type": "route", "id": "r_nikko_cable_line", "lang": "ko", "text": "우마가에시~아케치다이라", "source": "rule"}
 - {"entity_type": "route", "id": "r_nikko_cable_line", "lang": "en", "text": "Umagaeshi~Akechidaira", "source": "rule"}

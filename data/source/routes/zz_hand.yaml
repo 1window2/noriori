@@ -6,7 +6,7 @@
 - {"id": "r_kuroishi_line_konan", "line": "l_kuroishi_line_konan", "role": "main", "from": "n_kawabe", "to": "n_kuroishi_konan"}
 - {"id": "r_ohata_line_shimokita", "line": "l_ohata_line_shimokita", "role": "main", "from": "n_shimokita", "to": "n_ohata"}
 - {"id": "r_meguro_line_den_en_chofu_tamagawa_old", "line": "l_meguro_line", "role": "branch", "from": "n_den_en_chofu", "to": "n_tamagawa_tokyu_railways", "owned": true, "old": true}
-- {"id": "r_minomachi_line_gifu_yanagase_bairin_old", "line": "l_minomachi_line", "role": "branch", "from": "n_gifu_yanagase", "to": "n_bairin_meitetsu", "owned": true, "old": true}
+- {"id": "r_minomachi_line_gifu_yanagase_bairin_old", "line": "l_minomachi_line", "role": "branch", "from": "n_gifu_yanagase", "to": "n_kanazonocho_9_chome", "owned": true, "old": true}
 - {"id": "r_nikko_cable_line", "line": "l_nikko_cable_line", "role": "main", "from": "n_umagaeshi_nikko_cable", "to": "n_akechidaira"}
 - {"id": "r_akagi_tozan_railway", "line": "l_akagi_tozan_railway", "role": "main", "from": "n_riheijaya", "to": "n_akagi_sancho"}
 - {"id": "r_ikaho_cable_railway", "line": "l_ikaho_cable_railway", "role": "main", "from": "n_shin_ikaho", "to": "n_harunasan"}

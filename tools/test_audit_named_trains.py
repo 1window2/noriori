@@ -45,12 +45,13 @@ class Audit(unittest.TestCase):
     def move(s,t,k,a,b):
         return [(f"update named_train_part set {c}=? where train_id=? and edition=? and {c}=?",b,t,k,a) for c in('from_node','to_node') if M0.execute(f'select 1 from named_train_part where train_id=? and edition=? and {c}=?',(t,k,a)).fetchone()]
     def test_stop_gap_known(s):s.hit('K291','nt_sunrise_seto','그때 서는 역이 아님',s.NEW,sql=s.move('nt_sunrise_seto',0,s.OLD,s.NEW)+[("update named_train_stop set node_id=? where train_id='nt_sunrise_seto' and edition=0 and node_id=?",s.NEW,s.OLD)])
-    def test_stop_gap_unknown(s):s.hit('K291','nt_nanpu','정차역을 모르는 경로의 끝이 그때 서는 역이 아님',s.NEW,sql=s.move('nt_nanpu',0,s.OLD,s.NEW))
+    def test_stop_gap_unknown(s):s.hit('K291','nt_nanpu','정차역을 모르는 경로의 끝이 그때 서는 역이 아님',s.NEW,sql=s.move('nt_nanpu',5,s.OLD,s.NEW))
     def test_stop_gap_turn(s):s.hit('K291','nt_uzushio','부분의 경계가 그때 서지 않던 자리',s.NEW,sql=s.move('nt_uzushio',1,s.OLD,s.NEW))
     def test_stop_gap_inside_period(s):s.hit('K291','nt_marine_liner','그때 서는 역이 아님',s.OLD,sql=[("insert into route_stop_gap select route_id,seq,node_id,'1990-01-01','1990-01-01','1990-01-01','1991-01-01','1991-01-01','1991-01-01' from route_stop where node_id=? and route_id='r_yosan_line'",s.OLD)])
-    def test_stop_gap_outside_period(s):s.assertEqual([r for r in s.go(sql=[("insert into route_stop_gap select route_id,seq,node_id,'1960-01-01','1960-01-01','1960-01-01','1961-01-01','1961-01-01','1961-01-01' from route_stop where node_id=? and route_id='r_yosan_line'",s.OLD)])['K291']],[])
-    # 이관 앞의 국철 宮津線 계통을 적으면 칸은 같아 K290을 지나가지만 2016년에 서는 역이 없다
-    def test_unknown_stops_wrong_route(s):s.hit('K291','nt_tango_akamatsu','끝이 그때 서는 역이 아님',sql=[("update named_train_part set route_id='r_miyazu_line' where train_id='nt_tango_akamatsu' and edition=0",)])
+    def test_stop_gap_outside_period(s):s.assertEqual([r for r in s.go(sql=[("insert into route_stop_gap select route_id,seq,node_id,'2003-01-01','2003-01-01','2003-01-01','2004-01-01','2004-01-01','2004-01-01' from route_stop where node_id=? and route_id='r_yosan_line'",s.OLD)])['K291']],[])
+    # 이관 앞의 국철 宮津線 계통을 적으면 칸은 같아 K290을 지나가지만 2016년에 서는 역이 없다. 정차역을 모르는 판으로 바꾸어 본다
+    def test_unknown_stops_wrong_route(s):s.hit('K291','nt_tango_akamatsu','끝이 그때 서는 역이 아님',sql=[("update named_train_edition set stops_known=0 where train_id='nt_tango_akamatsu' and edition=0",),
+        ("delete from named_train_stop where train_id='nt_tango_akamatsu' and edition=0",),("update named_train_part set route_id='r_miyazu_line' where train_id='nt_tango_akamatsu' and edition=0",)])
     # 원본과 DB를 똑같이 틀리게 적어도 걸린다(K302가 잡아 주는 것이 아니다)
     def use(s,at,use):
         k=len(D('nt_hikari')['editions'])-1;pos=len(D('nt_hikari')['editions'][k]['paths'][0]['stops'])-1 if at else 0
@@ -139,11 +140,12 @@ class Audit(unittest.TestCase):
     def test_source_corridor(s):s.hit('K302','tc_meitetsu_unuma_kowa','띠',sql=[("update through_corridor set direction='both' where id='tc_meitetsu_unuma_kowa'",)])
     def test_source_corridor_stop(s):s.hit('K302','tc_mie','띠의 정차역',sql=[("delete from through_corridor_stop where corridor_id='tc_mie' and pos=1",)])
     # ---- K303 첫 판의 시작과 글의 모순
-    def known(s,t,k=1):
-        def edit(d):d[t]['editions'][0]['start_known']=k
+    def known(s,t,k=1,note=None):
+        def edit(d):d[t]['editions'][0]['start_known']=k;d[t].update(note=note or d[t].get('note'))
         return dict(sql=[("update named_train_edition set start_known=? where train_id=? and edition=0",k,t)],edit=edit)
     def test_start_contradiction(s):
-        for t in('nt_tsugaru','nt_rakuraku','nt_kitami','nt_musashino','nt_soya','nt_shinano','nt_izumo_sleeper','nt_aizu','nt_kinu'):s.hit('K303',t,'앞선 운행을 말하는 글',**s.known(t))
+        # 첫 판의 시작을 모르던 열차는 거의 다 풀려 글이 바뀌었다. 옛 글을 다시 넣어 본다
+        for t in('nt_tsugaru','nt_kitami','nt_shinano'):s.hit('K303',t,'앞선 운행을 말하는 글',**s.known(t,note='같은 이름의 열차가 그 앞에도 다녔다.'))
     def test_start_contradiction_texts(s):
         def said(text,k=1,quote=''):
             R=A.collections.defaultdict(list);A._starts({'nt_x':{'ja':'きたみ','note':text,'editions':[{'start_known':k,'paths':[{'src':{'quote':quote}}]}]}},R);return bool(R['K303'])

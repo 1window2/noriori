@@ -2949,8 +2949,8 @@
 - {"date": "1930-10-01", "type": "open", "operator": "o_nagoya_railroad", "line": "l_yaotsu_line", "edges": ["n_kaneyama..n_yaotsu"], "source": "wikipedia"}
 - {"date": "2001-10-01", "type": "close", "line": "l_yaotsu_line", "edges": ["n_akechi_meitetsu..n_yaotsu"], "reason": "abolished", "source": "wikipedia"}
 - {"date": "1930-04-30", "type": "open_stop", "route": "r_yaotsu_line", "node": "n_kaneyama", "source": "ndl_ichiran1943"}
-- {"date": "1950-04-01", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["n_tetsumeicho..n_bairin_meitetsu"], "source": "wikipedia"}
-- {"date": "1911-02-11", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["n_bairin_meitetsu..n_seki_meitetsu"], "source": "wikipedia"}
+- {"date": "1950-04-01", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["n_tetsumeicho..n_kanazonocho_9_chome"], "source": "wikipedia"}
+- {"date": "1911-02-11", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["n_kanazonocho_9_chome..n_seki_meitetsu"], "source": "wikipedia"}
 - {"date": "1911-02-11", "type": "open", "operator": "o_nagoya_railroad", "line": "l_minomachi_line", "edges": ["n_seki_meitetsu..n_mino_meitetsu"], "source": "wikipedia"}
 - {"date": "2005-04-01", "type": "close", "line": "l_minomachi_line", "edges": ["n_tetsumeicho..n_seki_meitetsu"], "reason": "abolished", "source": "wikipedia"}
 - {"date": "1999-04-01", "type": "close", "line": "l_minomachi_line", "edges": ["n_seki_meitetsu..n_mino_meitetsu"], "reason": "abolished", "source": "wikipedia"}

@@ -1213,3 +1213,9 @@
 - {"entity_type": "route", "id": "r_ibi_line_chusetsu_old_dannoshima_old", "lang": "ja", "text": "忠節（旧）～旦ノ島", "source": "rule"}
 - {"entity_type": "route", "id": "r_ibi_line_chusetsu_old_dannoshima_old", "lang": "ko", "text": "츄세츠(구)~단노시마", "source": "rule"}
 - {"entity_type": "route", "id": "r_ibi_line_chusetsu_old_dannoshima_old", "lang": "en", "text": "Chusetsu (old)~Dannoshima", "source": "rule"}
+- {"entity_type": "node", "id": "n_bairin_meitetsu_old", "lang": "ja", "text": "梅林（旧）", "kana": "ばいりん", "source": "hand", "reading_source": "hand"}
+- {"entity_type": "node", "id": "n_bairin_meitetsu_old", "lang": "ko", "text": "바이린(구)", "source": "rule"}
+- {"entity_type": "node", "id": "n_bairin_meitetsu_old", "lang": "en", "text": "Bairin (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "ja", "text": "車庫前", "source": "hand", "valid_to": "1934-07-XX", "kana": "しゃこまえ", "reading_source": "hand"}
+- {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "ko", "text": "샤코마에", "source": "rule", "valid_to": "1934-07-XX"}
+- {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "en", "text": "Shako-mae", "source": "rule", "valid_to": "1934-07-XX"}

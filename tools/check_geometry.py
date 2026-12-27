@@ -644,6 +644,9 @@ for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','tra
         tot[c]+=1
         if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue
         fails.append((c,t,s))
+# km_note: 위 잣대(0.5 km)에는 걸리지 않지만 영업 km와 선형 길이가 다른 까닭을 적어 둔 칸. 막는 검사가 없으므로, 그 칸에 선형과 km가 있고 정말 0.1 km 넘게 다른지만 본다
+for i,x in enumerate(exc):
+    if x.get('checks')==['km_note'] and x.get('edge') in geo and km.get(x['edge']) and abs(L(geo[x['edge']]['coords'])-km[x['edge']])>.1:used.add(i)
 for i,x in enumerate(exc):
     if i not in used and (os.path.exists(_tf[0]) or not set(x.get('checks') or ())<=TILE_CHECKS):bad.append(f"쓰이지 않는 예외: {x.get('edge') or x.get('node')} {x.get('checks')}")
 # 폐선은 재기만 한다
