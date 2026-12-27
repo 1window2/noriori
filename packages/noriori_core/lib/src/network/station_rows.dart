@@ -16,7 +16,8 @@ import 'station_unit.dart';
 // - 계통이 둘 이상이면 노선은 머리글이 되고 계통이 아래 줄이 된다. 노선이 제 기호나 번호를 가지면(京葉線 JE와 武蔵野線, 阪急宝塚本線과 京都線)
 //   그것도 보여야 하므로 노선 줄을 그대로 두고 아래에 계통을 단다.
 // - 여럿 가운데 이름이 노선과 똑같은 계통(山手線)은 아래 줄이 아니라 노선 줄에 합친다. 같은 이름이 두 번 나오지 않는다.
-// - 번호 없는 계통이 둘 이상이면 하나로 접는다(新幹線의 직통 계통들).
+// - 번호 있는 계통이 먼저고 번호 없는 계통이 그 뒤에 이어진다. 번호 없는 계통만 둘 이상이면(新幹線의 직통 계통들) 노선 줄을 머리글로 바꾸지 않는다:
+//   그 노선의 띠가 이 역의 유일한 노선 표시다.
 
 /// 운행 계통 한 줄.
 final class StationServiceRow {
@@ -27,7 +28,8 @@ final class StationServiceRow {
   /// 이 역에서 이 계통이 서는 노드. 계통 화면을 출발역을 고른 채로 열 때 쓴다.
   final String node;
 
-  /// 이 역에서 이 계통이 쓰는 번호. 같은 기호를 쓰는 다른 계통에만 적힌 번호(京都의 A31)도 든다.
+  /// 이 역에서 이 계통이 쓰는 번호. 같은 기호를 쓰는 다른 계통에만 적힌 번호(京都의 A31)와, 제 번호가 없는 계통이 지나는 노선의
+  /// 번호(函館市電 2系統의 DY01)도 든다.
   final List<StationNumber> numbers;
   final StationTrack track;
 }
@@ -43,7 +45,6 @@ final class StationLineRow {
     this.merged,
     this.opensService = false,
     this.children = const [],
-    this.folded = const [],
     this.header = false,
     this.here = false,
     this.lastDay,
@@ -68,11 +69,8 @@ final class StationLineRow {
   /// 눌렀을 때 [merged]의 계통 화면을 연다. 이름이 같은 계통이 법적 노선을 다 덮어 노선 화면으로는 갈 수 없는 역이 생기는 노선(山手線)이다.
   final bool opensService;
 
-  /// 아래에 다는 계통.
+  /// 아래에 다는 계통. 번호 있는 계통이 먼저다.
   final List<StationServiceRow> children;
-
-  /// 하나로 접은 번호 없는 계통.
-  final List<StationServiceRow> folded;
 
   /// 이름만 적는 머리글 줄(기호·띠가 없다).
   final bool header;
@@ -207,7 +205,7 @@ StationLineRow _row(
       StationServiceRow(
         serviceId: id,
         node: _serviceNodeOf(network, unit, id, day),
-        numbers: _serviceNumbers(network, unit.nodes, id, day, marks: marks),
+        numbers: _serviceNumbers(network, unit.nodes, id, day, marks: marks, lineId: lineId),
         track: serviceTrack(network, unit.nodes, id, day, lineId: lineId),
       ),
   ];
@@ -232,9 +230,8 @@ StationLineRow _row(
   final same = rows.where((row) => sameNamed.exact[row.serviceId] == lineId).firstOrNull;
   final rest = [for (final row in rows) if (row != same) row];
   final bare = [for (final row in rest) if (row.numbers.isEmpty) row];
-  final folded = bare.length >= 2 ? bare : const <StationServiceRow>[];
-  final children = [for (final row in rest) if (!folded.contains(row)) row];
-  final header = !identity && same == null && children.isNotEmpty;
+  final numbered = [for (final row in rest) if (row.numbers.isNotEmpty) row];
+  final header = !identity && same == null && (numbered.isNotEmpty || bare.length == 1);
   final opens = same != null && _covers(network, same.serviceId, lineId, day);
   return StationLineRow(
     line: line,
@@ -243,8 +240,7 @@ StationLineRow _row(
     track: header ? StationTrack.none : opens && !same.track.isEmpty ? same.track : track,
     merged: same?.serviceId,
     opensService: opens,
-    children: children,
-    folded: folded,
+    children: [...numbered, ...bare],
     header: header,
     here: here,
   );
@@ -295,18 +291,42 @@ bool _covers(Network network, String serviceId, String lineId, DateSpan day) {
 List<StationNumber> _numbers(Network network, Iterable<String> nodes, DateSpan day, {String? lineId, String? serviceId}) =>
     _distinct([for (final node in nodes) ...network.stationNumbers(node, day: day.lo, lineId: lineId, serviceId: serviceId)]);
 
-/// 계통이 매긴 번호. 없으면 같은 기호 그림을 쓰는 다른 주인의 번호다: 한 역에 번호가 하나라 자료에는 한 계통에만 적혀 있다(京都 A31은 琵琶湖線).
-List<StationNumber> _serviceNumbers(Network network, Iterable<String> nodes, String serviceId, DateSpan day, {required RouteMarks marks}) {
+/// 계통이 매긴 번호. 없으면 같은 기호 그림을 쓰는 다른 주인의 번호이고(한 역에 번호가 하나라 자료에는 한 계통에만 적혀 있다. 京都 A31은
+/// 琵琶湖線), 그것도 없으면 이 역에서 지나는 노선의 번호다([_lineNumbersOf]).
+List<StationNumber> _serviceNumbers(Network network, Iterable<String> nodes, String serviceId, DateSpan day, {required RouteMarks marks, required String lineId}) {
   final own = _numbers(network, nodes, day, serviceId: serviceId);
   if (own.isNotEmpty) return own;
   final mark = marks.service(serviceId, day: day.lo);
-  final emblem = mark?.emblem?.id;
-  if (emblem == null) return const [];
-  return _distinct([
-    for (final node in nodes)
-      for (final row in network.stationNumbers(node, day: day.lo))
-        if (row.symbol == mark!.code && numberMark(marks, row, nodes, day: day.lo)?.emblem?.id == emblem) row,
-  ]);
+  if (mark?.emblem?.id case final emblem?) {
+    final shared = _distinct([
+      for (final node in nodes)
+        for (final row in network.stationNumbers(node, day: day.lo))
+          if (row.symbol == mark!.code && numberMark(marks, row, nodes, day: day.lo)?.emblem?.id == emblem) row,
+    ]);
+    if (shared.isNotEmpty) return shared;
+  }
+  return _lineNumbersOf(network, nodes, serviceId, day, code: mark?.code, lineId: lineId);
+}
+
+/// 제 번호가 없는 계통이 이 역에서 쓰는 노선의 번호. 노선마다 번호를 매기는 노면전차의 계통(函館市電 2系統·5系統의 DY01·D21·Y24)이 그렇다.
+/// 계통을 단 노선 [lineId]의 것이 먼저고, 없으면 이 역에서 그 계통이 지나는 다른 노선의 것이다(宝来・谷地頭線 줄의 2系統이 本線 十字街의 DY20을 쓴다).
+///
+/// 노면전차는 정류장마다 번호가 하나라 어느 계통이든 그 번호다. 철도는 계통에 다른 글자의 기호가 있으면(京葉線 JE01 아래의 武蔵野線 JM) 그 노선의
+/// 번호는 이 계통의 번호가 아니다. 숫자만의 기호(広島電鉄 2号線)는 系統 번호이지 역 번호의 기호가 아니다.
+List<StationNumber> _lineNumbersOf(Network network, Iterable<String> nodes, String serviceId, DateSpan day, {required String? code, required String lineId}) {
+  final stops = ServiceSplitter(network).stops(network.data.services.firstWhere((item) => item.id == serviceId), day);
+  final groups = {for (final node in nodes) network.groupOf(node)};
+  final beside = {
+    for (final (at, stop) in stops.indexed)
+      if (groups.contains(network.groupOf(stop.node)))
+        for (final near in [stop, ?stops.elementAtOrNull(at + 1)]) ?network.routes[near.route]?.lineId,
+  };
+  List<StationNumber> of(Iterable<String> lines) => _distinct([for (final line in lines) ..._numbers(network, nodes, day, lineId: line)]);
+  final home = of([lineId]);
+  final found = home.isNotEmpty ? home : of(beside);
+  final letter = code != null && int.tryParse(code) == null;
+  bool ownStyle(StationNumber row) => letter && row.symbol != null && row.symbol != code && network.data.lineTypes[row.lineId] != 'tram';
+  return [for (final row in found) if (!ownStyle(row)) row];
 }
 
 /// 그 노선이 이 역에서 마지막으로 쓴 번호.
@@ -342,7 +362,6 @@ RouteMark? numberMark(RouteMarks marks, StationNumber number, Iterable<String> n
     for (final row in rows) ...[
       ...row.numbers,
       for (final service in row.children) ...service.numbers,
-      for (final service in row.folded) ...service.numbers,
     ],
     if (rows.any((row) => row.running)) ..._numbers(network, unit.nodes, day),
   ]);

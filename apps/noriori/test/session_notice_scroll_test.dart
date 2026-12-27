@@ -132,7 +132,7 @@ Future<(ProviderContainer, GoRouter)> _screen(WidgetTester tester, _Rig rig, Str
 Object? _field(Widget widget, String name) {
   final value = widget as dynamic;
   // ignore: avoid_dynamic_calls
-  return name == 'stop' ? value.stop : value.line;
+  return name == 'meters' ? value.meters : value.line;
 }
 
 Finder _tile(String type, bool Function(Object? value) test, {String field = 'line'}) =>
@@ -326,8 +326,8 @@ void main() {
       expect(closed.length, greaterThanOrEqualTo(2), reason: '$serviceId $date');
       await _replaces(
         tester,
-        _tile('_StopRow', (s) => identical(s, closed[0]), field: 'stop'),
-        _tile('_StopRow', (s) => identical(s, closed[1]), field: 'stop'),
+        _tile('PickStopRow', (at) => at == closed[0].meters, field: 'meters'),
+        _tile('PickStopRow', (at) => at == closed[1].meters, field: 'meters'),
       );
     });
 

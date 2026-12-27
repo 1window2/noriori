@@ -200,9 +200,11 @@ List<DisplaySegment> displaySegments(
   Map<String, String> serviceNames = const {},
   LineNaming? naming,
   Map<String, String> routeNames = const {},
+  RouteTrains? trains,
 }) {
   final legs = journey.legs;
   bool joined(int b) {
+    if (trains != null && (trains.nameAt(b) != null || trains.nameAt(b + 1) != null)) return trains.joined(b);
     final a = marks[b];
     final c = marks[b + 1];
     if (a.serviceId != null || c.serviceId != null) return a.serviceId != null && a.serviceId == c.serviceId && a.run == c.run;
@@ -223,18 +225,43 @@ List<DisplaySegment> displaySegments(
       first: i,
       last: k,
       name: shownLineName(
+        train: trains?.nameAt(i),
         service: serviceNames[service],
         line: naming?.of(legal, routeNames[legs[i].routeId]) ?? legal,
       ).name,
       mark: mark,
       meters: [for (var j = i; j <= k; j++) legs[j].meters].fold(0, (sum, m) => sum + m),
       hues: joinHues([for (var j = i; j <= k; j++) ...marks[j].stretches.hues]),
-      key: '${network.groupOf(legs[i].from)}|${service ?? legs[i].lineId}|${network.groupOf(legs[k].to)}|'
+      key: '${network.groupOf(legs[i].from)}|${_unitOf(legs[i], service, trains, i)}|${network.groupOf(legs[k].to)}|'
           '${[for (var j = i; j <= k && j < journey.edges.length; j++) ...journey.edges[j]].join(',')}',
     ));
     i = k + 1;
   }
   return out;
+}
+
+/// 표시 구간을 견줄 때의 탄 것: 고른 열차, 계통, 노선의 차례다. 화면에 적지 않는다.
+String _unitOf(JourneyLeg leg, String? service, RouteTrains? trains, int i) {
+  if (trains != null && trains.nameAt(i) != null) return trains.trains[i]!;
+  return switch (service) { final id? => id, null => leg.lineId };
+}
+
+/// 경로 하나에 사용자가 고른 열차와, 그것으로 다시 판정한 경계 (DESIGN §6.1). 열차를 고르지 않은 경로에는 없다.
+final class RouteTrains {
+  const RouteTrains({required this.trains, required this.names, required this.alight, required this.calls});
+
+  /// 구간마다의 열차.
+  final List<String?> trains;
+
+  /// 열차의 이름. 이 판에 없는 열차는 이름이 없고, 화면은 열차가 없는 것처럼 노선을 적는다.
+  final Map<String, String> names;
+  final List<bool> alight;
+  final List<BoundaryCall> calls;
+
+  String? nameAt(int leg) => leg < trains.length ? names[trains[leg]] : null;
+
+  /// 경계 [b]를 같은 열차로 앉은 채 지난다.
+  bool joined(int b) => b + 1 < trains.length && trains[b] != null && trains[b] == trains[b + 1] && b < alight.length && !alight[b];
 }
 
 /// 갈아타는 자리에 적는 이름. 다른 역까지 걸어서 갈아타면(간접환승·도보환승) 이름 뒤에 걷는 표시를 그린다. 표시는 글자가 아니라 그림이라 여기에 글자로 넣지 않는다
@@ -492,8 +519,9 @@ ChoiceView _viewOf(
   required Map<String, String> operators,
   required EndWalks ends,
   int? stopCount,
+  RouteTrains? trains,
 }) {
-  final segments = displaySegments(network, journey, marks, labels, serviceNames: serviceNames, naming: naming, routeNames: routeNames);
+  final segments = displaySegments(network, journey, marks, labels, serviceNames: serviceNames, naming: naming, routeNames: routeNames, trains: trains);
   return ChoiceView(
     index: index,
     journey: journey,
@@ -506,13 +534,16 @@ ChoiceView _viewOf(
     combined: combined,
     estimated: estimated,
     steps: steps,
-    stopCount: stopCount ?? [for (final stops in stopsOfLegs(network, journey, marks)) stops.stopCount].fold(0, (sum, n) => sum + n),
+    stopCount: stopCount ?? [for (final stops in stopsOfLegs(network, journey, marks, trains: trains)) stops.stopCount].fold(0, (sum, n) => sum + n),
   );
 }
 
 /// 구간마다 열차가 서는 역 ([legStops]).
-List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks) =>
-    [for (final (i, mark) in marks.indexed) legStops(network, journey, i, mark)];
+List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks, {RouteTrains? trains}) => [
+      for (final (i, mark) in marks.indexed)
+        legStops(network, journey, i, mark,
+            halts: trains?.nameAt(i) == null ? null : NamedTrains.of(network).stopGroups(trains!.trains[i]!, date: journey.dated ? journey.day : null)),
+    ];
 
 /// 2번부터 1번과 견준 결과를 채운다.
 List<ChoiceView> _compared(List<ChoiceView> choices) {
@@ -741,10 +772,11 @@ final class JourneyDisplay {
   /// 그림·상세가 이 하나를 쓰므로 고른 계통의 이름·기호·색이 어디서나 같다.
   JourneyDisplay applied(
     Map<String, List<LegMark>> marks, {
+    Map<String, RouteTrains> trains = const {},
     ({Journey journey, List<BoundaryCall> calls, List<LegMark> marks, List<({String line, String from, String to})> labels})? stored,
   }) {
     final other = stored != null && indexOf(stored.journey) < 0 ? stored : null;
-    if (other == null && !choices.any((c) => marks.containsKey(c.journey.pathKey))) return this;
+    if (other == null && !choices.any((c) => marks.containsKey(c.journey.pathKey) || trains.containsKey(c.journey.pathKey))) return this;
     final naming = other == null
         ? this.naming
         : LineNaming([
@@ -755,14 +787,15 @@ final class JourneyDisplay {
           network,
           index: c.index,
           journey: c.journey,
-          calls: c.calls,
+          calls: trains[c.journey.pathKey]?.calls ?? c.calls,
+          trains: trains[c.journey.pathKey],
           labels: c.labels,
           marks: marks,
           combined: c.combined,
           estimated: c.estimated,
           steps: c.steps,
           ends: c.ends,
-          stopCount: identical(marks, c.marks) ? c.stopCount : null,
+          stopCount: identical(marks, c.marks) && !trains.containsKey(c.journey.pathKey) ? c.stopCount : null,
           serviceNames: serviceNames,
           naming: naming,
           routeNames: routeNames,
@@ -791,6 +824,7 @@ final class JourneyDisplay {
               index: storedIndex,
               journey: other.journey,
               calls: other.calls,
+              trains: trains[other.journey.pathKey],
               labels: other.labels,
               marks: other.marks,
               combined: false,

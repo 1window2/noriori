@@ -267,8 +267,8 @@
   },
   "search": {
     "showOnMap": "地図で見る",
-    "hint": "路線名・駅名",
-    "prompt": "路線・駅を検索",
+    "hint": "路線・駅・列車名",
+    "prompt": "路線・駅・列車を検索",
     "none": "検索結果なし",
     "archive": "閲覧のみ",
     "formerly": "旧 $name",
@@ -278,7 +278,8 @@
     "recentCleared": "履歴を消去済み",
     "removeRecent": "履歴から削除",
     "recentRemoved": "履歴から削除済み",
-    "stationIdleNow": "現在停車なし"
+    "stationIdleNow": "現在停車なし",
+    "notRecordable": "記録不可"
   },
   "session": {
     "laps": {
@@ -785,6 +786,48 @@
     "none": "この日は運行していない運転系統",
     "failed": "記録できない区間・日付の確認が必要"
   },
+  "train": {
+    "kind": "列車",
+    "kinds": {
+      "shinkansen": "新幹線",
+      "ltdExp": "特急",
+      "express": "急行",
+      "rapid": "快速",
+      "local": "普通",
+      "liner": "ライナー",
+      "sightseeing": "観光",
+      "night": "夜行"
+    },
+    "stopsUnknown": "停車駅 未確認",
+    "partial": "一部停車",
+    "boardOnly": "乗車専用",
+    "alightOnly": "降車専用",
+    "cannotAlight": "乗車専用 · 到着駅に選択不可",
+    "cannotBoard": "降車専用 · 出発駅に選択不可",
+    "noWay": "この方向の停車なし",
+    "fullRoute": "全区間",
+    "chooseRoute": "経路を選択",
+    "via": "$name経由",
+    "elsewhere": "ほかの駅で乗り降り · 複数路線をまとめて記録",
+    "missedLine": "$line $km km",
+    "missed": "$lines 未乗車",
+    "through": {
+      "other": "$n路線 · 同じ列車で直通"
+    },
+    "notRunning": "その日の運転なし",
+    "maybeRunning": "その日の運転 未確認",
+    "none": "その日は乗れない区間",
+    "atStation": "この駅に停まる列車",
+    "all": "全$n件",
+    "onLine": "この路線を走る列車 · $n",
+    "onLineTitle": "この路線を走る列車",
+    "pickTitle": "この区間の列車",
+    "unset": "指定なし",
+    "samePath": "今の経路と同じ · $km km",
+    "otherPath": "別の経路 · $km km ($diff)",
+    "release": "列車の指定を解除",
+    "released": "$nameの経路と不一致 · 列車表示を解除"
+  },
   "confirmDelete": {
     "ride": "記録を削除",
     "rides": {
@@ -1241,7 +1284,6 @@
     "closed": "廃駅",
     "before": "開業前",
     "otherLines": "この駅の他の路線",
-    "unnumbered": "番号のない系統 $n",
     "more": "$name 他$n",
     "nextTo": "隣の駅 $names",
     "visits": "訪問記録",

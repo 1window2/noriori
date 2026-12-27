@@ -832,6 +832,14 @@ final class Network {
     return [?attrAtEnd(rows, latest: true)?.operatorId];
   }
 
+  /// 그날 칸 [edge]를 맡은 회사들. 날짜를 모르거나 그날 맡은 회사가 없으면 마지막 회사다. 두 회사가 함께 쓰는 칸(りんくうタウン–関西空港)은
+  /// 노선 [among]의 회사만이다. 그 노선들의 칸이 아니면(이관 앞의 노선) 칸의 회사 모두다.
+  List<String> operatorsOfEdge(String edge, DateSpan? date, {Set<String> among = const {}}) {
+    final rows = attrsOfEdge(edge);
+    final own = [for (final attr in rows) if (among.contains(attr.lineId)) attr];
+    return _operatorsOf(own.isEmpty ? rows.toList() : own, date);
+  }
+
   /// 그날 [nodes]에 닿는 노선 칸을 맡은 회사들. 긴 노선을 여러 회사가 나눠 맡으면 그 역의 회사만이다(토카이도 본선 오사카는 JR 서일본).
   /// 그날 맡은 칸이 없으면 닿는 칸의 마지막 회사이고, 닿는 칸을 모르면 노선 전체로 본다.
   List<String> operatorsAt(Iterable<String> nodes, String lineId, DateSpan? date) {

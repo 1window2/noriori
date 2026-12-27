@@ -28,6 +28,7 @@ import 'line_stem.dart';
 import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
 import 'station_actions.dart';
+import 'train_list.dart' show LineTrainsLink;
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
 
@@ -451,6 +452,7 @@ class _Header extends ConsumerWidget {
           ]) inset(child),
           // 기록이 없어도 자리를 지킨다. 첫 구간을 누를 때 줄이 생기면 아래 노선도가 통째로 밀려 다음에 누를 자리가 어긋난다
           _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
+          LineTrainsLink(lineId: lineId),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [

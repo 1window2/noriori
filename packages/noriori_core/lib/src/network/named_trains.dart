@@ -149,6 +149,19 @@ final class TrainAnswer {
   TrainWay? get initial => ways.length == 1 ? ways.single : ways.where((way) => way.isDefault).firstOrNull;
 }
 
+/// 화면에 적는 열차의 종별: `kind`이되, 등급이 아닌 두 값만 등급으로 바꾼다 (DESIGN §2.13). 구간으로 부르는 유료 특급(`route_group`)은 특급이다.
+/// 공항 열차(`airport`)는 이름이나 다른 표기 [texts]에 快速이 있으면 쾌속(快速エアポート), 없으면 특급(はるか·スカイライナー)이다.
+String trainClass(String kind, Iterable<String> texts) => switch (kind) {
+      'route_group' => 'ltd_exp',
+      'airport' => texts.any((text) => text.contains('快速')) ? 'rapid' : 'ltd_exp',
+      _ => kind,
+    };
+
+/// 경로 [path]의 두 끝 역. 정차역을 알면 처음과 마지막에 서는 역이다.
+({String from, String to}) trainEnds(NetTrainPath path) => path.stops.length > 1
+    ? (from: path.stops.first.node, to: path.stops.last.node)
+    : (from: path.parts.first.from, to: path.parts.last.to);
+
 /// 경로의 역 하나.
 final class TrainStation {
   const TrainStation({required this.node, required this.use});
@@ -157,6 +170,20 @@ final class TrainStation {
 
   /// 앞에서 뒤로 갈 때의 것이다. 정차역을 모르는 판은 모두 보통 정차다.
   final TrainStopUse use;
+}
+
+/// 경로가 서는 자리 하나. `cell`은 앞에서부터 지난 칸의 수이고, `use`는 앞에서 뒤로 갈 때의 것이다.
+typedef TrainHalt = ({int cell, String node, TrainStopUse use});
+
+/// 어느 날로 펼친 경로 ([NamedTrains.trackOf]).
+final class TrainTrack {
+  const TrainTrack({required this.halts, required this.edges});
+
+  /// 서는 역(차례대로).
+  final List<TrainHalt> halts;
+
+  /// 지나는 칸(차례대로).
+  final List<String> edges;
 }
 
 /// 역에 서는 열차 하나 ([NamedTrains.trainsAtStation]).
@@ -233,16 +260,25 @@ final class NamedTrains {
     return (index: last, note: TrainDateNote.afterEnd);
   }
 
+  /// 이름 곁에 적는 대표 구간: 그날 판의 기본 경로(없으면 첫 경로)의 두 끝이다.
+  ({String from, String to})? spanOf(NetNamedTrain train, DateSpan? day) {
+    if (train.editions.isEmpty) return null;
+    final paths = train.editions[editionOn(train, day).index].paths;
+    final path = paths.where((path) => path.isDefault).firstOrNull ?? paths.firstOrNull;
+    return path == null || path.parts.isEmpty ? null : trainEnds(path);
+  }
+
   /// 열차로 [from]에서 [to]까지 가는 길 (DESIGN §2.13).
   ///
   /// 두 역은 같은 역 묶음의 어느 노드여도 된다. [date]는 기록에 적을 날짜이고 기준일보다 이르면 날짜 모름으로 본다. [path]를 주면 그 번호의
-  /// 경로만 본다. [lineName]·[nodeName]은 저장할 이름표다.
+  /// 경로만, [among]을 주면 그 번호들의 경로만 본다. [lineName]·[nodeName]은 저장할 이름표다.
   TrainAnswer resolve(
     String trainId,
     String from,
     String to, {
     DateSpan? date,
     int? path,
+    Set<int>? among,
     String Function(String lineId)? lineName,
     String Function(String node)? nodeName,
   }) {
@@ -262,7 +298,7 @@ final class NamedTrains {
 
     final ways = <({NetTrainPath path, List<RideLeg> legs, List<String> edges, int meters, Sure fits})>[];
     for (final candidate in edition.paths) {
-      if (path != null && candidate.index != path) continue;
+      if (path != null && candidate.index != path || among != null && !among.contains(candidate.index)) continue;
       final shape = _shapeOf(edition, candidate, day);
       if (shape == null) {
         miss(TrainBlock.notOnDate);
@@ -314,22 +350,79 @@ final class NamedTrains {
   }
 
   /// 판 [edition]의 경로 [path]에서 고를 수 있는 역. 앞에서 뒤로 가는 차례다. 정차역을 모르는 판은 그날 그 노선이 서는 역 모두다.
-  List<TrainStation> stationsOf(NetTrainEdition edition, NetTrainPath path, {DateSpan? date}) {
-    final day = network.rideDate(date);
-    final shape = _shapeOf(edition, path, day);
-    if (shape == null) return const [];
-    final uses = shape.uses;
-    if (uses != null) {
-      return [for (final stop in shape.stops) TrainStation(node: stop.node, use: stop.use)];
-    }
-    final out = <TrainStation>[];
+  List<TrainStation> stationsOf(NetTrainEdition edition, NetTrainPath path, {DateSpan? date}) =>
+      [for (final halt in trackOf(edition, path, date: date)?.halts ?? const <TrainHalt>[]) TrainStation(node: halt.node, use: halt.use)];
+
+  /// 판 [edition]의 경로 [path]를 그날의 선로로 펼친 것. 어느 날로도 이어지지 않으면 null이다.
+  TrainTrack? trackOf(NetTrainEdition edition, NetTrainPath path, {DateSpan? date}) {
+    final shape = _shapeOf(edition, path, network.rideDate(date));
+    if (shape == null) return null;
+    if (shape.uses != null) return TrainTrack(halts: shape.stops, edges: shape.edges);
+    final halts = <TrainHalt>[];
+    var before = 0;
     for (final (k, part) in shape.parts.indexed) {
-      for (final node in part.nodes) {
-        if (out.isNotEmpty && network.sameStation(out.last.node, node)) continue;
-        if (network.stopsOn(path.parts[k].routeId, node, shape.day)) out.add(TrainStation(node: node, use: TrainStopUse.stop));
+      for (final (i, node) in part.nodes.indexed) {
+        if (halts.isNotEmpty && network.sameStation(halts.last.node, node)) continue;
+        if (network.stopsOn(path.parts[k].routeId, node, shape.day)) halts.add((cell: before + i, node: node, use: TrainStopUse.stop));
       }
+      before += part.edges.length;
     }
-    return out;
+    return TrainTrack(halts: halts, edges: shape.edges);
+  }
+
+  /// 판 [edition]의 경로가 지나는 칸을 맡은 회사들(지나는 차례). 긴 노선을 여러 회사가 나눠 맡으면 달리는 구간의 회사만이다.
+  /// 날짜를 모르면 지금(끝난 판이면 마지막) 회사다.
+  List<String> operatorsOf(NetTrainEdition edition, {DateSpan? date}) {
+    final day = network.rideDate(date);
+    final asOf = network.data.asOf;
+    final on = day ?? (edition.period.ended || asOf == null ? null : DateSpan.parse(asOf));
+    return {
+      for (final path in edition.paths)
+        if ({for (final part in path.parts) ?network.routes[part.routeId]?.lineId} case final lines)
+          for (final edge in trackOf(edition, path, date: date)?.edges ?? const <String>[]) ...network.operatorsOfEdge(edge, on, among: lines),
+    }.toList();
+  }
+
+  /// 두 역을 잇는 열차 (한 번에 기록). 정차역을 아는 판만, 그날 다니지 않은 열차는 뺀다. 팩의 차례다. 날짜를 모르면 지금 다니는 열차다.
+  List<TrainAnswer> trainsBetween(String from, String to, {DateSpan? date}) {
+    final day = network.rideDate(date);
+    final there = {for (final train in _byStation[network.groupOf(to)] ?? const <NetNamedTrain>[]) train.id};
+    return [
+      for (final train in _byStation[network.groupOf(from)] ?? const <NetNamedTrain>[])
+        if (there.contains(train.id) && _runs(train, day))
+          if (resolve(train.id, from, to, date: date) case final answer when answer.ways.isNotEmpty) answer,
+    ];
+  }
+
+  /// 열차 [trainId]가 그날 서는 역 묶음. 정차역을 모르거나 이 판에 없는 열차면 null이다.
+  Set<String>? stopGroups(String trainId, {DateSpan? date}) {
+    final train = this.train(trainId);
+    if (train == null || train.editions.isEmpty) return null;
+    final edition = train.editions[editionOn(train, network.rideDate(date)).index];
+    if (!edition.stopsKnown) return null;
+    return {for (final path in edition.paths) for (final stop in path.stops) network.groupOf(stop.node)};
+  }
+
+  /// 노선 [lineId]를 달리는 열차 (노선 상세). 그날 다니지 않은 열차는 뺀다. 날짜를 모르면 지금 다니는 열차다.
+  List<NetNamedTrain> trainsOnLine(String lineId, {DateSpan? date}) {
+    final day = network.rideDate(date);
+    final routes = network.routesOfLine(lineId).toSet();
+    return [
+      for (final train in network.data.trains)
+        if (train.editions.isNotEmpty)
+          if (editionOn(train, day) case (:final index, :final note)
+              when !note.notRunning &&
+                  !(day == null && train.editions[index].period.ended) &&
+                  train.editions[index].paths.any((path) => path.parts.any((part) => routes.contains(part.routeId))))
+            train,
+    ];
+  }
+
+  /// 정차역을 아는 판으로 그날 다녔는가.
+  bool _runs(NetNamedTrain train, DateSpan? day) {
+    final (:index, :note) = editionOn(train, day);
+    final edition = train.editions[index];
+    return !note.notRunning && edition.stopsKnown && !(day == null && edition.period.ended);
   }
 
   /// 역 [node]에 서는 열차 (역 상세). 정차역을 모르는 판은 싣지 않는다. 그날 다니지 않은 열차도 뺀다. 팩의 차례다.
@@ -339,9 +432,9 @@ final class NamedTrains {
     final out = <TrainAtStation>[];
     final group = network.groupOf(node);
     for (final train in _byStation[group] ?? const <NetNamedTrain>[]) {
+      if (!_runs(train, day)) continue;
       final (:index, :note) = editionOn(train, day);
       final edition = train.editions[index];
-      if (note.notRunning || !edition.stopsKnown || (day == null && edition.period.ended)) continue;
       final uses = <TrainStopUse>{
         for (final path in edition.paths)
           for (final stop in path.stops)

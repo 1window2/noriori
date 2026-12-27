@@ -9,6 +9,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/pills.dart' show KindTag;
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/two_step_clear.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -19,10 +20,11 @@ import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
 import '../controller/station_detail_controller.dart' show StationTarget, stationPanelProvider;
 import 'line_mark.dart';
+import 'station_actions.dart' show openService, openTrain;
 
 /// 노선과 역 검색. 고르면 역 선택기로 간다.
 ///
-/// [onPick]을 주면 고르기 전용이다(기록 수정의 노선 변경): 여러 노선 기록·지도 단추·운행 계통을 빼고,
+/// [onPick]을 주면 고르기 전용이다(기록 수정의 노선 변경): 여러 노선 기록·지도 단추·운행 계통·열차를 빼고,
 /// 역 선택기를 열지 않고 최근 검색에도 남기지 않고 고른 줄만 넘긴다.
 class LineSearchScreen extends ConsumerStatefulWidget {
   const LineSearchScreen({super.key, this.onPick});
@@ -59,10 +61,16 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
 
   Future<void> _openSession(SearchRow row) => guarded(() async {
         final recent = ref.read(recentSearchProvider.notifier);
-        final service = row.serviceId;
-        if (service != null) {
+        final service = row.serviceId, train = row.trainId;
+        if (service != null || train != null || row.isolated) {
           unawaited(recent.record(row));
-          unawaited(context.push('/service/$service'));
+          if (service != null) {
+            openService(context, service);
+          } else if (train != null) {
+            openTrain(context, train);
+          } else {
+            await showIsolatedArchive(context, row);
+          }
           return;
         }
         await ref.read(recordSessionProvider.notifier).open(
@@ -100,10 +108,10 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     final results = _text.trim().isEmpty ? null : ref.watch(lineSearchProvider(_text.trim()));
     final theme = Theme.of(context);
     final picking = widget.onPick != null;
-    // 고르기 전용이면 운행 계통 줄은 뺀다. 기록 수정은 노선의 역을 고른다
+    // 고르기 전용이면 운행 계통·열차 줄은 뺀다. 기록 수정은 노선의 역을 고른다
     final recent = [
       for (final item in ref.watch(recentSearchProvider))
-        if (!picking || item.row.serviceId == null) item,
+        if (!picking || item.row.picksLine) item,
     ];
     return Scaffold(
       appBar: AppBar(
@@ -203,7 +211,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
           ),
         AsyncValue(hasValue: true, value: final found?) => switch ([
             for (final row in found)
-              if (!picking || row.serviceId == null) row,
+              if (!picking || row.picksLine) row,
           ]) {
             [] => _Message(t.none),
             final rows => ListView.builder(
@@ -220,6 +228,48 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     );
   }
 }
+
+/// 이름과 그 뒤의 종별 표시(하루카 「특급」). 이름은 낱말 사이에서 접히고 표시는 마지막 낱말 뒤에 붙는다.
+class TaggedTitle extends StatelessWidget {
+  const TaggedTitle(this.title, {super.key, required this.tag, this.style});
+
+  final String title;
+  final String? tag;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(children: [TextSpan(text: noWidow(title)), if (tag case final label?) KindTag.span(label)]),
+        style: style,
+      );
+}
+
+/// 이어지는 역도 노선도 없는 열람 전용 항목. 갈 화면이 없어 이름·기간·「기록 불가」만 짧은 시트로 보인다.
+Future<void> showIsolatedArchive(BuildContext context, SearchRow row) => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final t = context.t.search;
+        final text = Theme.of(context).textTheme;
+        final muted = text.bodyMedium?.copyWith(color: context.tokens.textMuted);
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                NoWidowText(row.title, style: text.titleLarge),
+                if (row.archivePeriod case final period? when period.isNotEmpty) Text(period, style: muted?.copyWith(fontFeatures: tabularFigures)),
+                Text(t.notRecordable, style: muted),
+              ],
+            ),
+          ),
+        );
+      },
+    );
 
 /// 작은 아이콘이어도 누르는 자리는 48dp다.
 final _fullTarget = IconButton.styleFrom(minimumSize: const Size.square(48), tapTargetSize: MaterialTapTargetSize.padded);
@@ -263,9 +313,15 @@ class _ResultTile extends ConsumerWidget {
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
     return ListTile(
       contentPadding: remove == null ? null : const EdgeInsetsDirectional.only(start: 24, end: 12),
-      title: NoWidowText(row.title, style: dim),
+      title: switch (row.tag) {
+        null => NoWidowText(row.title, style: dim),
+        final tag => TaggedTitle(row.title, tag: tag),
+      },
       subtitle: NamesText(
-        row.serviceId == null ? row.subtitle : [t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · '),
+        [
+          if (row.serviceId != null) t.service.kind else if (row.trainId != null) t.train.kind,
+          if (row.subtitle.isNotEmpty) row.subtitle,
+        ].join(' · '),
         style: dim,
       ),
       trailing: switch (buttons) {

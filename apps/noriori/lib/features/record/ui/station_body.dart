@@ -13,12 +13,14 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart' show VisitSummary;
 import '../controller/station_detail_controller.dart';
+import '../controller/train_catalog.dart' show StationTrain, stationTrainsProvider;
 import 'browse_screens.dart' show categoryName;
 import 'emblem_art.dart';
 import 'station_actions.dart';
 import 'station_lines.dart';
 import 'station_number_mark.dart';
 import 'station_visits.dart';
+import 'train_list.dart';
 
 // 역 상세의 내용 (DESIGN §8.4). 지도의 패널과 `/station/:id` 화면이 같은 위젯을 쓴다.
 // 위쪽([StationTop])은 접힌 패널에도 보이는 머리글·내 기록 띠·노선 줄이고, 아래([StationSections])는 펼쳤을 때의 절이다.
@@ -233,8 +235,12 @@ class StationSections extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final visits = ref.watch(stationVisitsProvider(detail.unit)).visits;
+    // 정차역을 아는 열차만이다. 읽는 동안과 지금 서는 열차가 없는 역에는 절이 없다 (DESIGN §8.4)
+    final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <StationTrain>[];
     final sections = [
       if (visits.isNotEmpty) _Section(title: t.station.visits, child: _VisitList(visits: visits)),
+      if (trains.isNotEmpty)
+        _Section(title: t.train.atStation, child: StationTrainList(key: const ValueKey('station-trains'), trains: trains, gutter: stationGutter)),
       if (more.transfers.isNotEmpty) _Section(title: t.transferKind.indirect, child: _Transfers(transfers: more.transfers)),
       if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(detail: detail, more: more)),
       if (more.hasInfo || detail.pref != null) _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref)),

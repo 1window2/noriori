@@ -110,12 +110,16 @@ final rideSearchIndexProvider = FutureProvider.autoDispose<RideSearchIndex>((ref
   final lines = {
     for (final ride in rides) ...{...ride.lineIds, ?ride.lineId},
   };
+  // 은퇴한 열차 ID로 적힌 기록도 지금 이름으로 찾는다
+  final trains = {for (final ride in rides) if (ride.namedTrainId case final id?) id.value: network.resolveId(id.value).id};
+  final trainTexts = trains.isEmpty ? const <String, List<String>>{} : await reader.nameTexts('named_train', trains.values.toSet());
   return RideSearchIndex(
     nodes: nodes,
     nodeNames: await reader.nameTexts('node', shown),
     lineNames: await reader.nameTexts('line', lines),
     services: services,
     serviceNames: await reader.nameTexts('service', services.values.expand((ids) => ids)),
+    trainNames: {for (final MapEntry(key: id, value: now) in trains.entries) id: trainTexts[now] ?? const []},
     sections: await reader.lineSections(lines),
   );
 });

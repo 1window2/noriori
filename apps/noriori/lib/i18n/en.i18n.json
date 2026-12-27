@@ -275,8 +275,8 @@
   },
   "search": {
     "showOnMap": "Show on map",
-    "hint": "Line or station name",
-    "prompt": "Search lines and stations",
+    "hint": "Line, station or train",
+    "prompt": "Search lines, stations and trains",
     "none": "No results",
     "archive": "View only",
     "formerly": "formerly $name",
@@ -286,7 +286,8 @@
     "recentCleared": "History cleared",
     "removeRecent": "Remove from history",
     "recentRemoved": "Removed from history",
-    "stationIdleNow": "No stop now"
+    "stationIdleNow": "No stop now",
+    "notRecordable": "Not recordable"
   },
   "session": {
     "laps": {
@@ -812,6 +813,49 @@
     "none": "Not running on this date",
     "failed": "Can't be logged. Check the date"
   },
+  "train": {
+    "kind": "Named train",
+    "kinds": {
+      "shinkansen": "Shinkansen",
+      "ltdExp": "Ltd. Exp.",
+      "express": "Express",
+      "rapid": "Rapid",
+      "local": "Local",
+      "liner": "Liner",
+      "sightseeing": "Scenic",
+      "night": "Night"
+    },
+    "stopsUnknown": "Stops unconfirmed",
+    "partial": "Some trains",
+    "boardOnly": "Board only",
+    "alightOnly": "Exit only",
+    "cannotAlight": "Board only · not a destination",
+    "cannotBoard": "Exit only · not an origin",
+    "noWay": "No stop in this direction",
+    "fullRoute": "Full route",
+    "chooseRoute": "Choose route",
+    "via": "via $name",
+    "elsewhere": "Other stations · log several lines at once",
+    "missedLine": "$line $km km",
+    "missed": "Not ridden: $lines",
+    "through": {
+      "one": "$n line · same train",
+      "other": "$n lines · same train"
+    },
+    "notRunning": "Not running that day",
+    "maybeRunning": "Service that day unconfirmed",
+    "none": "Not rideable that day",
+    "atStation": "Trains stopping here",
+    "all": "All $n",
+    "onLine": "Trains on this line · $n",
+    "onLineTitle": "Trains on this line",
+    "pickTitle": "Train for this section",
+    "unset": "Not set",
+    "samePath": "Same route · $km km",
+    "otherPath": "Other route · $km km ($diff)",
+    "release": "Remove train",
+    "released": "Off the $name route · train label removed"
+  },
   "confirmDelete": {
     "ride": "Delete ride?",
     "rides": {
@@ -1292,7 +1336,6 @@
     "closed": "Closed",
     "before": "Not open yet",
     "otherLines": "Other lines at this station",
-    "unnumbered": "Unnumbered services: $n",
     "more": "$name +$n",
     "nextTo": "Next to $names",
     "visits": "Visits",

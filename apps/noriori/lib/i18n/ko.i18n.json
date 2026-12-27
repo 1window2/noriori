@@ -267,8 +267,8 @@
   },
   "search": {
     "showOnMap": "지도에서 보기",
-    "hint": "노선이나 역 이름",
-    "prompt": "노선·역 검색",
+    "hint": "노선·역·열차 이름",
+    "prompt": "노선·역·열차 검색",
     "none": "검색 결과 없음",
     "archive": "열람 전용",
     "formerly": "옛 이름 $name",
@@ -278,7 +278,8 @@
     "recentCleared": "검색 기록 지움",
     "removeRecent": "검색 기록에서 삭제",
     "recentRemoved": "검색 기록에서 삭제함",
-    "stationIdleNow": "지금 정차 없음"
+    "stationIdleNow": "지금 정차 없음",
+    "notRecordable": "기록 불가"
   },
   "session": {
     "laps": {
@@ -785,6 +786,48 @@
     "none": "해당일 운행하지 않은 운행 계통",
     "failed": "기록할 수 없는 구간 · 날짜 확인 필요"
   },
+  "train": {
+    "kind": "열차",
+    "kinds": {
+      "shinkansen": "신칸센",
+      "ltdExp": "특급",
+      "express": "급행",
+      "rapid": "쾌속",
+      "local": "보통",
+      "liner": "라이너",
+      "sightseeing": "관광",
+      "night": "야간"
+    },
+    "stopsUnknown": "정차역 미확인",
+    "partial": "일부 정차",
+    "boardOnly": "승차 전용",
+    "alightOnly": "하차 전용",
+    "cannotAlight": "승차 전용 · 도착역으로 선택 불가",
+    "cannotBoard": "하차 전용 · 출발역으로 선택 불가",
+    "noWay": "이 방향 정차 없음",
+    "fullRoute": "전 구간",
+    "chooseRoute": "경로 선택",
+    "via": "$name 경유",
+    "elsewhere": "다른 역에서 승하차 · 여러 노선 한 번에 기록",
+    "missedLine": "$line $km km",
+    "missed": "$lines 미승차",
+    "through": {
+      "other": "노선 $n · 같은 열차로 직통"
+    },
+    "notRunning": "그날 운행 없음",
+    "maybeRunning": "그날 운행 여부 미확인",
+    "none": "그날 탈 수 없는 구간",
+    "atStation": "이 역에 서는 열차",
+    "all": "전체 $n",
+    "onLine": "이 노선을 달리는 열차 · $n",
+    "onLineTitle": "이 노선을 달리는 열차",
+    "pickTitle": "이 구간의 열차",
+    "unset": "정하지 않음",
+    "samePath": "지금 경로와 같음 · $km km",
+    "otherPath": "다른 경로 · $km km ($diff)",
+    "release": "열차 지정 해제",
+    "released": "$name 경로와 다름 · 열차 표시 해제"
+  },
   "confirmDelete": {
     "ride": "기록 삭제",
     "rides": {
@@ -1241,7 +1284,6 @@
     "closed": "폐역",
     "before": "개업 전",
     "otherLines": "이 역의 다른 노선",
-    "unnumbered": "번호 없는 계통 $n",
     "more": "$name 외 $n",
     "nextTo": "이웃 역 $names",
     "visits": "방문 기록",

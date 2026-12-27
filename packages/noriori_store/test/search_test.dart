@@ -68,6 +68,26 @@ void main() {
     expect((await reader.nameTexts('named_train', ['nt_special_rapid_west'])).values.single, contains('JR 서일본 신쾌속'));
   }, skip: skip);
 
+  test('이름이 똑같이 맞으면 열차가 역보다 먼저다', () async {
+    for (final name in ['하루카', '하야부사', '히카리', '사쿠라', '미즈호', '카이지', '미도리']) {
+      final hits = await reader.search(name, trains: true);
+      final station = hits.indexWhere((hit) => hit.kind == 'node');
+      expect(hits.first.kind, 'named_train', reason: name);
+      if (station >= 0) expect(hits.take(station).any((hit) => hit.kind == 'named_train'), isTrue, reason: name);
+    }
+  }, skip: skip);
+
+  test('열람 전용 항목의 문을 연 해와 닫은 해를 안다. 이어지는 자리가 없는 것은 노선뿐이다', () async {
+    final all = {for (final table in ['archive_stop', 'archive_line']) for (final row in await db.customSelect('SELECT id FROM master.$table').get()) row.read<String>('id'): table};
+    final places = await reader.archivePlaces(all.keys);
+    final alone = [for (final MapEntry(:key, :value) in places.entries) if (value.node == null) key];
+    expect(alone, isNotEmpty);
+    expect({for (final id in alone) all[id]}, {'archive_line'});
+    for (final id in alone) {
+      expect(places[id]!.closeYear, isNotNull, reason: id);
+    }
+  }, skip: skip);
+
   test('한자·히라가나·가타카나·한국어·영어로 같은 역과 노선을 찾는다', () async {
     for (final text in ['大曽根', 'おおぞね', 'オオゾネ', '오조네', 'Ozone', 'ozone']) {
       expect(await ids(text), contains('n_ozone'), reason: text);

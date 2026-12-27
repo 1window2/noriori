@@ -28,6 +28,7 @@ export 'src/network/network_news.dart';
 export 'src/network/display_lines.dart';
 export 'src/network/display_rules.dart';
 export 'src/network/named_trains.dart';
+export 'src/network/train_board.dart';
 export 'src/network/network.dart';
 export 'src/network/network_data.dart';
 export 'src/network/line_diagram.dart';

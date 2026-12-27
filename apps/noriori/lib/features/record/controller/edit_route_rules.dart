@@ -53,6 +53,10 @@ bool canEditRoute(Network network, Ride ride) {
   return _anchorRoute(network, legs) != null;
 }
 
+/// 기록 수정에서 구간을 노선부터 다시 골라 고치는가. 운행 계통 없이 여러 노선에 걸친 기록이다: 애칭 열차를 떼었거나 그 열차가 판에서 빠진 기록이 이렇게
+/// 남는다. 한 노선의 역 선택기가 품을 수 없어도 잠그지 않는다 (DESIGN §2.13).
+bool repicksLine(Network network, Ride ride) => ride.serviceId == null && !canEditRoute(network, ride);
+
 /// 역 선택기로 고칠 수 없는 운행 계통 기록을 계통 입력 화면으로 다시 고를 수 있는가. 그 계통이 지금 판에 있어야 한다.
 bool canRepickService(Network network, Ride ride) {
   final id = ride.serviceId;

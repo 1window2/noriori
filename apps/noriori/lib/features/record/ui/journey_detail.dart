@@ -14,6 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 import 'journey_choice_tile.dart' show kmStopsText;
 import 'line_mark.dart';
+import 'line_search_screen.dart' show TaggedTitle;
 import 'walk_text.dart';
 
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
@@ -506,6 +507,8 @@ class JourneyLegBand extends StatelessWidget {
     this.onToggle,
     this.note = '',
     this.options = 0,
+    this.trains = 0,
+    this.train = false,
     this.onPick,
     this.forks = 0,
     this.onFork,
@@ -535,6 +538,12 @@ class JourneyLegBand extends StatelessWidget {
 
   /// 고를 수 있는 계통 수.
   final int options;
+
+  /// 고를 수 있는 애칭 열차 수.
+  final int trains;
+
+  /// [name]이 사용자가 고른 애칭 열차의 이름이다.
+  final bool train;
   final VoidCallback? onPick;
 
   /// 이 구간 가운데서 갈라지는 다른 후보 수.
@@ -551,7 +560,9 @@ class JourneyLegBand extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final motion = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
     // 계통 이름이 기록 노선 이름과 같으면 같은 말을 되풀이하지 않는다
-    final recorded = mark.serviceId == null || sameShownName(name, legal)
+    final recorded = train
+        ? t.recordedAs(line: legal)
+        : mark.serviceId == null || sameShownName(name, legal)
         ? null
         : switch (mark.source) {
             LegMarkSource.auto => '${t.autoService} · ${t.recordedAs(line: legal)}',
@@ -573,7 +584,8 @@ class JourneyLegBand extends StatelessWidget {
             Row(
               spacing: LineMark.gapBeside(context, mark.emblem, 8),
               children: [
-                LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
+                // 기호는 보이는 이름의 것만이다. 열차에는 기호가 없어 색 칩만 둔다
+                train ? LineMark(code: null, color: mark.color) : LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
                 Flexible(
                   child: Text.rich(TextSpan(children: [
                     TextSpan(text: namesOf(context, '$name$note'), style: text.bodyMedium?.copyWith(color: tokens.text)),
@@ -636,7 +648,11 @@ class JourneyLegBand extends StatelessWidget {
                         Icon(Icons.tune, size: iconSize, color: accent),
                         Flexible(
                           child: Text(
-                            mark.source == LegMarkSource.picked ? t.changeService : '${t.pickService} · ${t.servicesCount(n: options)}',
+                            train || mark.source == LegMarkSource.picked
+                                ? t.changeService
+                                : options == 0
+                                ? '${context.t.train.pickTitle} · $trains'
+                                : '${t.pickService} · ${t.servicesCount(n: options)}',
                             style: text.labelSmall?.copyWith(color: accent),
                           ),
                         ),
@@ -710,16 +726,36 @@ class _StopDotPainter extends CustomPainter {
 /// 운행 계통 고르기 시트의 한 줄.
 typedef ServiceRow = ({String id, String name, String? code, String? shape, LineEmblem? emblem, int? color, String span, int passes, String? also});
 
+/// 고르기 시트의 열차 한 줄. [value]는 고르면 돌려줄 값이다.
+typedef TrainPickRow = ({String value, String name, String? tag, String note});
+
 /// 겹치는 구간의 운행 계통 고르기 (DESIGN §6.1). 맨 위 「정하지 않음 · 법적 노선」(고정, 고르면 기록 노선 그대로), 아래는 이 구간을 달리는
 /// 계통: 기호·이름, 계통 전체 범위, 이 구간 통과 역 수, 이웃 구간까지 이어지는지. 계통이 많으면 시트가 화면 70%까지 늘고 제목 아래만 스크롤한다.
 /// 고르면 그 계통 ID, 「정하지 않음」이면 빈 글을 돌려준다.
+///
+/// 이 구간과 선로가 똑같은 애칭 열차([trains])는 계통 아래 「열차」 묶음이다. 계통이나 열차 하나만 고른다. 「열차」 줄이 여는 시트도 같은 틀이다:
+/// [heading]과 [none]을 주고 계통 없이 연다.
 class ServicePickSheet extends StatelessWidget {
-  const ServicePickSheet({super.key, required this.title, required this.legal, required this.current, required this.rows});
+  const ServicePickSheet({
+    super.key,
+    required this.title,
+    required this.legal,
+    required this.current,
+    required this.rows,
+    this.trains = const [],
+    this.heading,
+    this.none,
+  });
 
   final String title;
   final String legal;
+
+  /// 지금 고른 값. 어느 것도 아니면(구간마다 다른 열차) 줄에 없는 값이다.
   final String? current;
   final List<ServiceRow> rows;
+  final List<TrainPickRow> trains;
+  final String? heading;
+  final String? none;
 
   @override
   Widget build(BuildContext context) {
@@ -728,11 +764,11 @@ class ServicePickSheet extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final small = text.bodySmall?.copyWith(color: tokens.textMuted);
-    Widget row(String value, Widget mark, String label, List<String> notes, {LineEmblem? emblem}) {
+    Widget row(String value, Widget? mark, String label, List<String> notes, {LineEmblem? emblem, String? tag}) {
       final on = (current ?? '') == value;
       void pick() => Navigator.pop(context, value);
       return TapSemantics(
-        label: [label, ...notes].join(', '),
+        label: [label, ?tag, ...notes].join(', '),
         selected: on,
         inMutuallyExclusiveGroup: true,
         onTap: pick,
@@ -752,7 +788,10 @@ class ServicePickSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: NamesText(label, style: text.bodyLarge))]),
+                      if (mark == null)
+                        TaggedTitle(label, tag: tag, style: text.bodyLarge)
+                      else
+                        Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: NamesText(label, style: text.bodyLarge))]),
                       for (final note in notes) NamesText(note, style: small),
                     ],
                   ),
@@ -771,16 +810,16 @@ class ServicePickSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: Text(t.serviceTitle, style: text.titleMedium)),
+            Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: Text(heading ?? (rows.isEmpty ? context.t.train.pickTitle : t.serviceTitle), style: text.titleMedium)),
             // 큰 글자·낮은 화면에서도 넘치지 않게 제목 아래는 한 목록이다. 「정하지 않음」은 늘 목록 맨 위다
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 0), child: Text(title, style: text.bodyMedium)),
-                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: NoticeText(t.serviceNote, style: small)),
+                  Padding(padding: EdgeInsets.fromLTRB(24, 2, 24, rows.isEmpty ? 8 : 0), child: Text(title, style: text.bodyMedium)),
+                  if (rows.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: NoticeText(t.serviceNote, style: small)),
                   Divider(height: 1, color: tokens.hairline),
-                  row('', Icon(Icons.horizontal_rule, size: 18, color: tokens.textMuted), t.serviceNone(line: legal), const []),
+                  row('', Icon(Icons.horizontal_rule, size: 18, color: tokens.textMuted), none ?? t.serviceNone(line: legal), const []),
                   Divider(height: 1, color: tokens.hairline),
                   for (final r in rows)
                     row(
@@ -790,6 +829,15 @@ class ServicePickSheet extends StatelessWidget {
                       [r.span, if (r.passes > 0) t.servicePasses(n: r.passes), if (r.also != null) t.serviceAlso(range: r.also!)],
                       emblem: r.emblem,
                     ),
+                  if (rows.isNotEmpty && trains.isNotEmpty) ...[
+                    Divider(height: 1, color: tokens.hairline),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+                      child: Semantics(header: true, child: Text(context.t.train.kind, style: small)),
+                    ),
+                  ],
+                  // 열차는 기호·색 없이 글만이다 (DESIGN §2.13)
+                  for (final r in trains) row(r.value, null, r.name, [r.note], tag: r.tag),
                 ],
               ),
             ),

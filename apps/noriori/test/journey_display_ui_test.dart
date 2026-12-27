@@ -233,6 +233,7 @@ class _AskingCommands extends JourneyCommands {
           required bool dateTouched,
           required List<bool> alight,
           List<String?> services = const [],
+          List<String?>? trains,
           bool confirmed = false}) async =>
       JourneyEditConfirm(lost: rides, moved: rides);
 }

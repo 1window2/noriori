@@ -1,0 +1,648 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:noriori_core/noriori_core.dart';
+
+import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
+import '../../../i18n/strings.g.dart';
+import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
+import 'record_session_controller.dart' show DraftBusy, DraftFailed, DraftOutcome, DraftReady, DraftUnridable, RideTicketData;
+import 'service_session_controller.dart' show ServiceSaved, ServiceOutcome, ServiceUnridable;
+import 'train_catalog.dart';
+
+/// 고른 두 역 사이를 가는 길 하나와 화면에 적을 말.
+final class TrainChoice {
+  const TrainChoice({required this.way, required this.via});
+
+  final TrainWay way;
+
+  /// 길을 가르는 말(「코세이선 경유」, 다른 길에만 경유지가 있으면 「본선」). 말할 것이 없으면 null이다.
+  final String? via;
+}
+
+/// 열차로 기록의 상태 (DESIGN §2.13·§8.5). 갈래의 역 목록에서 두 역을 고른다.
+final class TrainSessionState {
+  const TrainSessionState({
+    this.train,
+    this.title = '',
+    this.tag,
+    this.subtitle = '',
+    this.dateInput,
+    this.note = TrainDateNote.none,
+    this.stopsKnown = true,
+    this.branches = const [],
+    this.branch = 0,
+    this.open = const {},
+    this.gapEdges = const [],
+    this.names = const {},
+    this.japanese = const {},
+    this.readings = const {},
+    this.lines = const {},
+    this.from,
+    this.to,
+    this.reachable = const {},
+    this.choices = const [],
+    this.chosen,
+    this.stops = const {},
+    this.summary = const [],
+    this.meters,
+    this.missed = const [],
+  });
+
+  final NetNamedTrain? train;
+  final String title;
+
+  /// 이름 뒤의 종별 표시.
+  final String? tag;
+
+  /// 사업자와 대표 구간.
+  final String subtitle;
+  final String? dateInput;
+
+  /// 고른 날짜와 열차 판의 사이. 알리기만 하고 저장을 막지 않는다.
+  final TrainDateNote note;
+
+  /// 거짓이면 정차역을 몰라 지나는 역을 모두 적었다.
+  final bool stopsKnown;
+  final List<TrainBranch> branches;
+
+  /// 보이는 갈래의 자리.
+  final int branch;
+
+  /// 그날 영업하는 줄.
+  final Set<int> open;
+
+  /// 줄 사이(`rows[g]`–`rows[g + 1]`)마다 지나는 구간(판 안의 정수 키). 이미 탄 칸을 옅게 칠한다. 알 수 없으면 비어 있다.
+  final List<Set<int>> gapEdges;
+  final Map<String, String> names;
+  final Map<String, String> japanese;
+  final Map<String, String> readings;
+  final Map<String, String> lines;
+
+  /// 고른 두 역의 줄.
+  final int? from;
+  final int? to;
+
+  /// 출발역만 골랐을 때 도착역으로 고를 수 있는 줄.
+  final Set<int> reachable;
+
+  /// 고른 두 역 사이의 길. 둘 이상이면 [chosen]을 사용자가 정할 때까지 저장하지 않는다.
+  final List<TrainChoice> choices;
+  final int? chosen;
+
+  /// 고른 길이 서는 줄(두 끝도 든다).
+  final Set<int> stops;
+
+  /// 법적 노선마다의 거리.
+  final List<ServiceLegSummary> summary;
+  final int? meters;
+
+  /// 단락선으로 지나 타지 않은 선로 (名阪特急의 中川短絡線).
+  final List<MissedTrack> missed;
+
+  List<TrainRow> get rows => branches.isEmpty ? const [] : branches[branch].rows;
+  TrainChoice? get choice => chosen == null || chosen! >= choices.length ? null : choices[chosen!];
+  List<RideLeg>? get legs => choice?.way.legs;
+
+  /// 두 역을 골랐는데 길을 아직 정하지 않았다.
+  bool get asksWay => choices.length > 1 && chosen == null;
+
+  /// 위에서 아래로 가는가. 두 역을 고르기 전이면 null이다.
+  bool? get down => from == null || to == null ? null : from! < to!;
+
+  String nameOf(int row) => nameIn(names, rows[row].node);
+
+  /// 출발역에서 [row]까지 몇 역인가(그 방향의 열차가 서는 역만). 갈 수 없는 줄은 null이다.
+  int? stopsAway(int row) {
+    final start = from;
+    if (start == null || to != null || !reachable.contains(row)) return null;
+    final down = start < row;
+    final lo = down ? start : row, hi = down ? row : start;
+    return [
+      for (var i = lo; i <= hi; i++)
+        if (i != start && rows[i].uses(down: down).isNotEmpty) i,
+    ].length;
+  }
+
+  /// 줄 [row]에 다는 정차 방식. 방향을 알면(출발역을 골랐거나 두 역을 다 골랐으면) 그 방향의 것이고, 모르면 두 방향이 같을 때만이다.
+  TrainStopUse? useAt(int row) {
+    final Set<TrainStopUse> uses;
+    if (down case final way?) {
+      uses = rows[row].uses(down: way);
+    } else if (from case final start? when row != start) {
+      uses = rows[row].uses(down: start < row);
+    } else {
+      uses = {...rows[row].ahead, ...rows[row].back};
+    }
+    if (uses.isEmpty) return null;
+    if (uses.contains(TrainStopUse.partial)) return TrainStopUse.partial;
+    return uses.length == 1 && uses.single != TrainStopUse.stop ? uses.single : null;
+  }
+
+  TrainSessionState copy({
+    String? dateInput,
+    bool clearDate = false,
+    Map<String, String>? names,
+    Map<String, String>? japanese,
+    Map<String, String>? readings,
+    TrainDateNote? note,
+    bool? stopsKnown,
+    List<TrainBranch>? branches,
+    int? branch,
+    Set<int>? open,
+    List<Set<int>>? gapEdges,
+    Map<String, String>? lines,
+    String? subtitle,
+  }) =>
+      TrainSessionState(
+        train: train,
+        title: title,
+        tag: tag,
+        subtitle: subtitle ?? this.subtitle,
+        dateInput: clearDate ? null : dateInput ?? this.dateInput,
+        note: note ?? this.note,
+        stopsKnown: stopsKnown ?? this.stopsKnown,
+        branches: branches ?? this.branches,
+        branch: branch ?? this.branch,
+        open: open ?? this.open,
+        gapEdges: gapEdges ?? this.gapEdges,
+        names: names ?? this.names,
+        japanese: japanese ?? this.japanese,
+        readings: readings ?? this.readings,
+        lines: lines ?? this.lines,
+      );
+
+  /// 고른 것만 바꾼 상태. 주지 않은 것은 비운다.
+  TrainSessionState picked({
+    int? from,
+    int? to,
+    Set<int> reachable = const {},
+    List<TrainChoice> choices = const [],
+    int? chosen,
+    Set<int> stops = const {},
+    List<ServiceLegSummary> summary = const [],
+    int? meters,
+    List<MissedTrack> missed = const [],
+  }) =>
+      TrainSessionState(
+        train: train,
+        title: title,
+        tag: tag,
+        subtitle: subtitle,
+        dateInput: dateInput,
+        note: note,
+        stopsKnown: stopsKnown,
+        branches: branches,
+        branch: branch,
+        open: open,
+        gapEdges: gapEdges,
+        names: names,
+        japanese: japanese,
+        readings: readings,
+        lines: lines,
+        from: from,
+        to: to,
+        reachable: reachable,
+        choices: choices,
+        chosen: chosen,
+        stops: stops,
+        summary: summary,
+        meters: meters,
+        missed: missed,
+      );
+}
+
+/// 기록 수정이 열차로 기록을 여는 값. 저장된 구간과 기록 수정 화면의 탑승일이다.
+final class TrainEditSeed {
+  const TrainEditSeed({required this.legs, required this.dateInput, this.editingRideId});
+
+  final List<RideLeg> legs;
+  final String? dateInput;
+
+  /// 고치는 기록. 이미 탄 칸을 칠할 때 이 기록은 뺀다.
+  final RideId? editingRideId;
+}
+
+/// 줄을 누른 답.
+enum TrainTap {
+  done,
+
+  /// 그날 영업하지 않는 역이다.
+  closed,
+
+  /// 내리기만 하는 역이라 출발역이 될 수 없다.
+  alightOnly,
+
+  /// 타기만 하는 역이라 도착역이 될 수 없다.
+  boardOnly,
+
+  /// 그 방향의 열차가 서지 않거나 그 사이를 달리는 열차가 없다.
+  noWay,
+}
+
+final trainSessionProvider = NotifierProvider.autoDispose<TrainSessionController, TrainSessionState>(TrainSessionController.new);
+
+final class TrainSessionController extends Notifier<TrainSessionState> {
+  @override
+  TrainSessionState build() => const TrainSessionState();
+
+  Network get _network => ref.read(networkProvider);
+  NamedTrains get _trains => NamedTrains.of(_network);
+
+  DateSpan? get _raw => state.dateInput == null ? null : DateSpan.parse(state.dateInput!);
+
+  /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6).
+  DateSpan? get _date => _network.rideDate(_raw);
+
+  /// 겹쳐 부른 열기 가운데 마지막 것만 상태를 채운다.
+  int _opens = 0;
+
+  /// 열차를 연다. 이 판에 없는 ID면(낡은 링크) 거짓이고 화면이 닫는다.
+  /// [fromNode]에서 탈 수 있으면 출발역으로 골라 둔다. 오늘 다니지 않는 열차는 날짜 모름으로 연다.
+  Future<bool> open(String trainId, {String? fromNode}) async {
+    final train = _trains.train(trainId);
+    if (train == null || train.editions.isEmpty) return false;
+    final today = ref.read(rideDefaultDateProvider);
+    final running = !_trains.editionOn(train, _network.rideDate(DateSpan.parse(today))).note.notRunning;
+    if (!await _load(train, running ? today : null)) return true;
+    if (fromNode == null) return true;
+    // 그 역에서 탈 수 있는 갈래가 먼저다. 처음 갈래에 있으면 그대로 둔다
+    final order = [state.branch, for (var i = 0; i < state.branches.length; i++) if (i != state.branch) i];
+    for (final i in order) {
+      final row = state.branches[i].rowOf(fromNode);
+      if (row == null) continue;
+      if (i != state.branch) _show(i);
+      if (tap(row) == TrainTap.done) return true;
+    }
+    if (order.isNotEmpty && state.branch != order.first) _show(order.first);
+    return true;
+  }
+
+  /// 기록 수정으로 연다. 탑승일은 기록 수정 화면의 값 그대로이고, 저장된 구간이 되는 두 역과 길을 다시 고른다.
+  /// 다시 만들 수 없으면 고르지 않고 연다(처음부터 고른다).
+  Future<bool> openForEdit(String trainId, TrainEditSeed seed) async {
+    final train = _trains.train(trainId);
+    if (train == null || train.editions.isEmpty) return false;
+    if (!await _load(train, seed.dateInput) || seed.legs.isEmpty) return true;
+    final a = seed.legs.first.fromNode.value, b = seed.legs.last.toNode.value;
+    final want = storedJourney(_network, seed.legs, date: seed.dateInput, seams: false).edges.expand((edges) => edges).toSet();
+    for (var i = 0; i < state.branches.length; i++) {
+      final from = state.branches[i].rowOf(a), to = state.branches[i].rowOf(b);
+      if (from == null || to == null || from == to) continue;
+      final before = state.branch;
+      _show(i);
+      _pick(from, to);
+      final at = state.choices.indexWhere((choice) => choice.way.edges.length == want.length && want.containsAll(choice.way.edges));
+      if (at >= 0) {
+        choose(at);
+        return true;
+      }
+      _show(before);
+    }
+    return true;
+  }
+
+  /// 이름을 읽고 [dateInput]의 판을 펼친다. 그사이 화면을 떠났거나 다른 열기가 시작됐으면 거짓이다.
+  Future<bool> _load(NetNamedTrain train, String? dateInput) async {
+    final run = ++_opens;
+    final day = _network.rideDate(dateInput == null ? null : DateSpan.parse(dateInput));
+    final (cards, texts) = await (ref.read(trainCatalogProvider.future), _names(train, day)).wait;
+    // 요약의 경로 띠가 노선 색을 쓴다. 고르기 전에 읽어 둔다
+    await (ref.read(routeMarksProvider.future), ref.read(sameNamedProvider.future)).wait;
+    if (!ref.mounted || run != _opens) return false;
+    final card = cards[train.id];
+    state = TrainSessionState(
+      train: train,
+      title: card?.name ?? nameOr(null, train.id),
+      tag: card?.tag,
+      dateInput: dateInput,
+      names: texts.names,
+      japanese: texts.japanese,
+      readings: texts.readings,
+    );
+    _lay(first: true);
+    return true;
+  }
+
+  /// 모든 판의 역 이름. 날짜를 바꾸면 판이 바뀔 수 있어 함께 읽는다. 구간이 갈리는 역(서지 않는 역)도 기록의 이름표에 쓴다.
+  Future<({Map<String, String> names, Map<String, String> japanese, Map<String, String> readings})> _names(NetNamedTrain train, DateSpan? date) async {
+    final reader = ref.read(packReaderProvider);
+    final nodes = {
+      for (final edition in train.editions)
+        for (final path in edition.paths) ...[
+          for (final part in path.parts) ...[part.from, part.to],
+          for (final stop in path.stops) stop.node,
+          if (!edition.stopsKnown)
+            for (final halt in _trains.trackOf(edition, path, date: date)?.halts ?? const <TrainHalt>[]) halt.node,
+        ],
+    };
+    final (names, japanese, readings) = await (
+      reader.nodeNames(nodes, date: date?.lo),
+      reader.nodeNames(nodes, date: date?.lo, languages: const ['ja']),
+      reader.languages.first == 'ja' ? reader.nodeReadings(nodes, date: date?.lo) : Future.value(const <String, String>{}),
+    ).wait;
+    return (names: names, japanese: japanese, readings: readings);
+  }
+
+  /// 탑승일의 판으로 갈래를 다시 만든다. 고른 역은 비운다.
+  void _lay({bool first = false}) {
+    final train = state.train!;
+    final day = _date;
+    final (:index, :note) = _trains.editionOn(train, day);
+    final edition = train.editions[index];
+    final branches = trainBranches(_trains, edition, date: day);
+    final kept = first ? -1 : branches.indexWhere((branch) => branch.paths.any((path) => state.branches[state.branch].indexes.contains(path.index)));
+    final lead = branches.indexWhere((branch) => branch.paths.any((path) => path.isDefault));
+    final lines = ref.read(nameBookOnProvider(day?.lo)).lines;
+    final operators = _trains.operatorsOf(edition, date: _raw);
+    final book = ref.read(nameBookProvider);
+    final card = ref.read(trainCatalogProvider).value?[train.id];
+    state = state.picked().copy(
+          note: note,
+          stopsKnown: edition.stopsKnown,
+          branches: branches,
+          branch: kept >= 0 ? kept : (lead < 0 ? 0 : lead),
+          lines: lines,
+          subtitle: [
+            for (final id in operators) ?book.operators[id],
+            if (card != null && card.span.isNotEmpty) card.span,
+          ].join(' · '),
+        );
+    if (branches.isNotEmpty) _show(state.branch);
+  }
+
+  /// [branch]번 갈래를 보인다. 고른 역은 비운다.
+  void _show(int branch) {
+    final shown = state.branches[branch];
+    final day = _date;
+    final routes = {for (final path in shown.paths) for (final part in path.parts) part.routeId};
+    state = state.picked().copy(
+          branch: branch,
+          open: {
+            for (final (i, row) in shown.rows.indexed)
+              if (routes.any((route) => _network.stopsOn(route, row.node, day))) i,
+          },
+          gapEdges: [
+            for (var g = 0; g + 1 < shown.rows.length; g++) {for (final edge in shown.between(g, g + 1)) ?_network.edges[edge]?.n},
+          ],
+        );
+  }
+
+  /// 갈래를 바꾼다. 두 갈래에 다 있는 역은 고른 채로 둔다.
+  void showBranch(int branch) {
+    if (branch == state.branch) return;
+    final from = state.from, to = state.to;
+    final a = from == null ? null : state.rows[from].node, b = to == null ? null : state.rows[to].node;
+    _show(branch);
+    final x = a == null ? null : state.branches[branch].rowOf(a), y = b == null ? null : state.branches[branch].rowOf(b);
+    if (x == null) return;
+    if (y != null && _answer(x, y).ways.isNotEmpty) return _pick(x, y);
+    tap(x);
+  }
+
+  TrainAnswer _answer(int from, int to) => _trains.resolve(
+        state.train!.id,
+        state.rows[from].node,
+        state.rows[to].node,
+        date: _raw,
+        among: state.branches[state.branch].indexes,
+        lineName: (id) => nameIn(state.lines, id),
+        nodeName: (node) => nameIn(state.names, node),
+      );
+
+  /// 첫 탭은 출발역, 둘째 탭은 도착역이다. 두 역을 고른 뒤 다시 누르면 처음부터다.
+  TrainTap tap(int row) {
+    if (!state.open.contains(row)) return TrainTap.closed;
+    final from = state.from;
+    if (from == null || state.to != null) {
+      if (!state.rows[row].boards(down: true) && !state.rows[row].boards(down: false)) return TrainTap.alightOnly;
+      state = state.picked(from: row, reachable: _reachableFrom(row));
+      return TrainTap.done;
+    }
+    if (from == row) {
+      state = state.picked();
+      return TrainTap.done;
+    }
+    if (!state.reachable.contains(row)) {
+      final target = state.rows[row];
+      final down = from < row;
+      return target.uses(down: down).isNotEmpty && !target.alights(down: down) ? TrainTap.boardOnly : TrainTap.noWay;
+    }
+    _pick(from, row);
+    return TrainTap.done;
+  }
+
+  /// 출발역 [from]에서 고를 수 있는 도착역. 방향·정차 방식·그날의 선로를 모두 본다.
+  Set<int> _reachableFrom(int from) => {
+        for (final row in state.open)
+          if (row != from && state.rows[from].boards(down: from < row) && state.rows[row].alights(down: from < row))
+            if (_answer(from, row).ways.isNotEmpty) row,
+      };
+
+  /// 이 갈래를 끝에서 끝까지 갈 수 있는가. 갈 수 있으면 그 두 줄이다.
+  ({int from, int to})? get whole {
+    if (state.branches.isEmpty) return null;
+    final ends = state.branches[state.branch].whole;
+    return ends == null || !state.open.contains(ends.from) || !state.open.contains(ends.to) || _answer(ends.from, ends.to).ways.isEmpty ? null : ends;
+  }
+
+  /// 「전 구간」.
+  void pickWhole() {
+    if (whole case final ends?) _pick(ends.from, ends.to);
+  }
+
+  void clear() => state = state.picked();
+
+  void _pick(int from, int to) {
+    final ways = _answer(from, to).ways;
+    final choices = _choicesOf(ways, from, to);
+    state = state.picked(from: from, to: to, choices: choices);
+    if (choices.length == 1) choose(0);
+  }
+
+  /// 길을 고른다. 길이 하나면 저절로 고른 것이다.
+  void choose(int at) {
+    final from = state.from, to = state.to;
+    if (from == null || to == null || at < 0 || at >= state.choices.length) return;
+    final way = state.choices[at].way;
+    final derived = RideInterpreter(_network).ride(Ride.draft(legs: way.legs, dateInput: state.dateInput));
+    final ok = derived.status == ResolveStatus.ok;
+    state = state.picked(
+      from: from,
+      to: to,
+      choices: state.choices,
+      chosen: at,
+      stops: state.branches[state.branch].stopsOn(way, from, to),
+      summary: ok ? summarizeLegs(derived) : const [],
+      meters: ok ? (derived.km10 ?? 0) * 100 : way.meters,
+      missed: missedAtShortcuts(_network, way.legs, _date),
+    );
+  }
+
+  /// 길마다 화면에 적을 말. 길이 하나면 반대 방향이 다른 선로로 갈 때만 경유지를 적는다(しらさぎ의 新垂井).
+  List<TrainChoice> _choicesOf(List<TrainWay> ways, int from, int to) {
+    final vias = [for (final way in ways) _viaOf(way)];
+    if (ways.length == 1) {
+      if (vias.single == null) return [TrainChoice(way: ways.single, via: null)];
+      final back = _answer(to, from).ways;
+      final here = ways.single.edges.toSet();
+      final differs = back.isNotEmpty && back.every((way) => way.edges.length != here.length || !here.containsAll(way.edges));
+      return [TrainChoice(way: ways.single, via: differs ? vias.single : null)];
+    }
+    final lines = [for (final way in ways) {for (final leg in way.legs) leg.lineId.value}];
+    return [
+      for (final (i, way) in ways.indexed)
+        TrainChoice(
+          way: way,
+          via: vias[i] ??
+              // 다른 길에만 경유지가 적혀 있으면 이 길이 본선이다(湘南의 東海道本線)
+              (vias.any((via) => via != null)
+                  ? t.session.main
+                  : [
+                      for (final line in lines[i])
+                        if ([for (final (j, other) in lines.indexed) if (j != i) other].every((other) => !other.contains(line))) nameIn(state.lines, line),
+                    ].firstOrNull),
+        ),
+    ];
+  }
+
+  String? _viaOf(TrainWay way) => trainVia(way, ref.read(packReaderProvider).languages.first);
+
+  /// 탄 역이나 내린 역의 km가 추정값이다 (DESIGN §4.5).
+  bool get kmEstimated {
+    final legs = state.legs;
+    if (legs == null) return false;
+    return rideKmEstimated(
+      _network,
+      fromLine: legs.first.lineId.value,
+      from: legs.first.fromNode.value,
+      toLine: legs.last.lineId.value,
+      to: legs.last.toNode.value,
+      date: _date,
+    );
+  }
+
+  /// 날짜를 바꾼 뒤 도는 이름 읽기. 저장은 이것이 끝나기를 기다린다.
+  Future<void>? _renaming;
+  Future<void> get renamed => _renaming ?? Future.value();
+
+  /// 탑승일을 바꾼다. 고른 구간을 그날 갈 수 없으면 바꾸지 않고 참을 돌려준다(화면이 경고한다, DESIGN §8.0.1).
+  bool setDate(String? raw) {
+    final before = state;
+    final from = before.from, to = before.to;
+    final a = from == null ? null : before.rows[from].node, b = to == null ? null : before.rows[to].node;
+    final picked = before.choice?.way.edges;
+    state = state.copy(dateInput: raw, clearDate: raw == null);
+    _lay();
+    if (a != null) {
+      // 판이 바뀌면 줄이 새로 만들어지므로 같은 역으로 다시 고른다. 보던 갈래에 없으면 두 역이 다 있는 갈래다
+      final order = [state.branch, for (var i = 0; i < state.branches.length; i++) if (i != state.branch) i];
+      var done = false;
+      for (final i in state.branches.isEmpty ? const <int>[] : order) {
+        final x = state.branches[i].rowOf(a), y = b == null ? null : state.branches[i].rowOf(b);
+        if (x == null || b != null && y == null) continue;
+        if (i != state.branch) _show(i);
+        if (y == null) {
+          done = tap(x) == TrainTap.done;
+        } else if (_answer(x, y).ways.isNotEmpty) {
+          _pick(x, y);
+          // 고른 길이 그날도 있으면 그대로다
+          final same = picked == null ? -1 : state.choices.indexWhere((choice) => choice.way.edges.join('\n') == picked.join('\n'));
+          if (same >= 0) choose(same);
+          done = true;
+        }
+        if (done) break;
+      }
+      if (!done) {
+        state = before;
+        return true;
+      }
+    }
+    unawaited(_renaming = _rename());
+    return false;
+  }
+
+  /// 날짜를 바꾼 뒤 그날의 역 이름으로 바꾼다. 고른 구간의 이름표도 그날 이름으로 다시 만든다.
+  Future<void> _rename() async {
+    final train = state.train!, input = state.dateInput;
+    final texts = await _names(train, _date);
+    if (!ref.mounted || state.train != train || state.dateInput != input) return;
+    final (:from, :to, :chosen) = (from: state.from, to: state.to, chosen: state.chosen);
+    final reachable = state.reachable;
+    state = state.copy(names: texts.names, japanese: texts.japanese, readings: texts.readings).picked(from: from, reachable: reachable);
+    if (from == null || to == null) return;
+    _pick(from, to);
+    if (chosen != null) choose(chosen);
+  }
+
+  /// 기록 수정의 「적용」. 저장하지 않고 고른 구간을 돌려준다.
+  Future<DraftOutcome> draft() async {
+    await renamed;
+    if (!ref.mounted) return const DraftBusy();
+    final legs = state.legs;
+    if (legs == null || legs.isEmpty) return const DraftFailed(null);
+    if (RideInterpreter(_network).unridable(Ride.draft(legs: legs, dateInput: state.dateInput))) return const DraftUnridable();
+    return DraftReady(
+      legs: legs,
+      fromAlighted: true,
+      toAlighted: true,
+      dateInput: state.dateInput,
+      meters: state.meters ?? 0,
+      kmEstimated: kmEstimated,
+    );
+  }
+
+  /// 기록 하나로 저장한다: 구간은 법적 노선마다이고 `named_train_id`에 열차를 적는다. 여정은 만들지 않는다.
+  Future<ServiceOutcome?> save() async {
+    await renamed;
+    if (!ref.mounted) return null;
+    final legs = state.legs, train = state.train;
+    if (legs == null || train == null) return null;
+    final session = ref.read(sessionProvider);
+    final now = ref.read(nowProvider)();
+    // 상태에서 읽을 것은 DB를 다녀오기 전에 읽는다
+    final dateInput = state.dateInput, title = state.title, meters = state.meters ?? 0, estimated = kmEstimated;
+    final ride = Ride(
+      rideId: RideId(newUuid(now)),
+      legs: legs,
+      datasetVersion: session.pack.edition,
+      createdAt: now,
+      updatedAt: now,
+      deviceId: await ref.read(deviceIdProvider.future),
+      dateInput: dateInput,
+      namedTrainId: NamedTrainId(train.id),
+    );
+    final interpreter = RideInterpreter(_network);
+    if (interpreter.unridable(ride)) return const ServiceUnridable();
+    final expansions = interpreter.expansions(ride);
+    final demoted = expansions.any((expansion) => expansion.demoted);
+    // 저장 뒤에는 탄 구간이 이미 들어가 있으니 오르는 값은 먼저 계산한다
+    final preview = previewRide(
+      _network,
+      lineIds: {for (final leg in ride.legs) leg.lineId.value}.toList(),
+      expansions: expansions,
+      hits: ref.read(unitHitsProvider).value ?? const {},
+      today: ref.read(todayProvider),
+      carryover: ref.read(carryoverProvider),
+    );
+    final change = await session.records.apply(Change(before: const [], after: [ride]));
+    final daysLeft = plannedDaysLeft(dateInput, ref.read(todayProvider));
+    return ServiceSaved(
+      change,
+      ticket: RideTicketData(
+        lineName: title,
+        fromName: ride.legs.first.shownFrom,
+        toName: ride.legs.last.shownTo,
+        dateInput: demoted ? null : dateInput,
+        meters: meters,
+        kmEstimated: estimated,
+        before: daysLeft == null ? preview.before : null,
+        after: daysLeft == null ? preview.after : null,
+        newMeters: preview.newMeters,
+        allTime: daysLeft == null && preview.allTime,
+        daysLeft: daysLeft,
+      ),
+    );
+  }
+}

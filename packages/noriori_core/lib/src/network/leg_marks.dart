@@ -804,22 +804,23 @@ final class LegStops {
 ///
 /// - 그날 그 노선이 서는 역만 센다. 날짜를 모르면 길을 찾은 망의 날([Journey.day])이라 없어진 역이 끼지 않는다.
 /// - 계통 이름으로 보이는 구간은 그 계통이 서는 역만 센다(快速이 지나는 역은 빠진다).
+/// - 애칭 열차로 탄 구간이면 그 열차가 서는 역 묶음([halts], [NamedTrains.stopGroups])만 센다. 계통보다 앞선다.
 /// - 이웃한 노드가 한 역이면 한 번만 센다. 구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다.
 ///
 /// 구간마다 칸을 걸으므로 후보를 찾는 동안에는 부르지 않고 화면에 낼 경로에만 쓴다.
-LegStops legStops(Network network, Journey journey, int leg, LegMark mark) {
+LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<String>? halts}) {
   final JourneyLeg(:routeId, :from) = journey.legs[leg];
   final edges = _ridden(network, from, _edgesOf(network, journey, leg));
   final nodes = _nodesAlong(network, from, edges);
   final cover = _Cover.of(network, journey.day);
-  final service = mark.serviceId;
+  final service = halts == null ? mark.serviceId : null;
   final edition = service == null ? null : cover._shown(service, routeId, edges);
   var last = network.groupOf(from);
   final stops = <String>[];
   for (final node in nodes.skip(1)) {
     if (!network.stopsOn(routeId, node, journey.day) || (edition != null && !cover.halts(edition, node))) continue;
     final group = network.groupOf(node);
-    if (group == last) continue;
+    if (group == last || (halts != null && !halts.contains(group))) continue;
     last = group;
     stops.add(node);
   }

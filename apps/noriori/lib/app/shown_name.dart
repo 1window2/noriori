@@ -46,8 +46,28 @@ RideSummary shownRide(RideSummary ride) {
   );
 }
 
-/// 기록 한 줄의 노선 자리: 계통으로 입력한 기록은 「계통 이름 탑승」, 아니면 노선 이름이다.
+/// 열차 이름 뒤에 다는 종별 (DESIGN §2.13). [kind]는 [trainClass]의 값이다. 모르는 값이거나 이름에 이미 있으면(홀리데이 쾌속 오쿠타마) 없다.
+String? trainTag(String? kind, String name) {
+  final kinds = t.train.kinds;
+  final tag = switch (kind) {
+    'shinkansen' => kinds.shinkansen,
+    'ltd_exp' => kinds.ltdExp,
+    'express' => kinds.express,
+    'rapid' => kinds.rapid,
+    'local' => kinds.local,
+    'liner' => kinds.liner,
+    'sightseeing' => kinds.sightseeing,
+    'night' => kinds.night,
+    _ => null,
+  };
+  if (tag == null) return null;
+  final shown = name.toLowerCase();
+  // 영어의 줄임꼴은 이름에 풀어 적혀 있다(μSKY Limited Express)
+  return shown.contains(tag.toLowerCase()) || (kind == 'ltd_exp' && shown.contains('limited express')) ? null : tag;
+}
+
+/// 기록 한 줄의 노선 자리: 고른 열차나 계통이 있으면 「이름 탑승」, 아니면 노선 이름이다.
 String rideLineText(BuildContext context, RideSummary ride) {
-  final shown = shownLineName(service: ride.serviceName, line: ride.lineLabel);
+  final shown = shownLineName(train: ride.namedTrainName, service: ride.serviceName, line: ride.lineLabel);
   return shown.service ? context.t.record.viaService(name: shown.name) : shown.name;
 }

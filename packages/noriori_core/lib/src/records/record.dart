@@ -287,6 +287,7 @@ final class Ride extends UserRecord {
     List<NodeId>? transferNodes,
     List<RideLeg>? legs,
     bool clearService = false,
+    NamedTrainId? namedTrain,
     bool clearNamedTrain = false,
   }) {
     if (legs != null && legs.isEmpty) throw ArgumentError.value(legs, 'legs', '구간이 없다');
@@ -321,7 +322,7 @@ final class Ride extends UserRecord {
       importRaw: importRaw,
       journeyId: journeyId,
       journeySeq: journeySeq,
-      namedTrainId: clearNamedTrain ? null : namedTrainId,
+      namedTrainId: clearNamedTrain ? null : namedTrain ?? namedTrainId,
     );
   }
 

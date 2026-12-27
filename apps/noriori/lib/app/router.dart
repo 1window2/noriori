@@ -30,6 +30,7 @@ import '../features/record/ui/ride_ticket.dart' show watchRideTicketRoutes;
 import '../features/record/ui/service_session_screen.dart';
 import '../features/record/ui/station_panel.dart';
 import '../features/record/ui/station_screen.dart';
+import '../features/record/ui/train_session_screen.dart';
 import '../features/record/ui/trip_screens.dart';
 import '../features/settings/ui/data_sources_screen.dart';
 import '../features/settings/ui/pack_update_screen.dart';
@@ -136,7 +137,11 @@ GoRouter _buildRouter(Widget map) => GoRouter(
           '/record/:rideId',
           (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
         ),
-        screenRoute('/journey', (context, state) => const JourneyScreen()),
+        // [from]·[to]는 고른 채로 열 역이다(열차로 기록의 「다른 역에서 승하차」)
+        screenRoute(
+          '/journey',
+          (context, state) => JourneyEntryScreen(from: state.uri.queryParameters['from'], to: state.uri.queryParameters['to']),
+        ),
         // 한 노선·한 역의 탑승 기록. 노선 상세·역 상세에서 연다 (DESIGN §8.2)
         screenRoute(
           '/rides',
@@ -159,6 +164,11 @@ GoRouter _buildRouter(Widget map) => GoRouter(
         screenRoute(
           '/service/:id',
           (context, state) => ServiceSessionScreen(serviceId: state.pathParameters['id']!, fromNode: state.uri.queryParameters['from']),
+        ),
+        // 애칭 열차로 기록 (DESIGN §2.13)
+        screenRoute(
+          '/train/:id',
+          (context, state) => TrainSessionScreen(trainId: state.pathParameters['id']!, fromNode: state.uri.queryParameters['from']),
         ),
         // 역 상세 (DESIGN §8.4). 노드·환승역·열람 전용 역의 ID를 받는다
         screenRoute(

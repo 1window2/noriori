@@ -178,7 +178,7 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
   }
   final neighbours = {
     for (final row in rows)
-      for (final track in [row.track, for (final child in [...row.children, ...row.folded]) child.track])
+      for (final track in [row.track, for (final child in row.children) child.track])
         for (final side in [track.before, track.after]) ...[?side?.node, for (final other in side?.others ?? const <TrackBranch>[]) other.node],
   };
   final main = unit.main;
@@ -214,7 +214,7 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
     },
     faces: {
       for (final row in rows) ...{
-        for (final number in [...row.numbers, for (final child in [...row.children, ...row.folded]) ...child.numbers]) number: look.face(number),
+        for (final number in [...row.numbers, for (final child in row.children) ...child.numbers]) number: look.face(number),
         // 옛 번호는 그림 없이 글자만 적는다
         for (final number in row.former) number: (number: number, mark: null, color: null, owner: nameIn(book.lines, row.lineId)),
       },
@@ -373,7 +373,7 @@ final class _Look {
     if (table.line(row.lineId, day: on) case final mark? when mark.hasMark) marks[row.lineId] = mark;
     final line = stationHue(network, table.hues, row.lineId, nodes, day: on);
     if (line != null) hues[row.lineId] = line;
-    for (final id in [?row.merged, for (final child in [...row.children, ...row.folded]) child.serviceId]) {
+    for (final id in [?row.merged, for (final child in row.children) child.serviceId]) {
       if (table.service(id, day: on) case final mark? when mark.hasMark) marks[id] = mark;
       if (table.hues.service(id, day: on) ?? hues[row.lineId] case final hue?) hues[id] = hue;
     }

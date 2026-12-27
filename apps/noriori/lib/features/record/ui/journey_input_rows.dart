@@ -266,3 +266,38 @@ class JourneyChoiceRow extends StatelessWidget {
     );
   }
 }
+
+/// 「경로」 줄 바로 아래의 「열차」 줄 (DESIGN §6.1). 이 두 역을 한 번에 잇는 열차가 있을 때만 있다. [value]가 null이면 「정하지 않음」이다.
+class JourneyTrainRow extends StatelessWidget {
+  const JourneyTrainRow({super.key, required this.label, required this.value, required this.onTap});
+
+  final String label;
+  final String? value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      key: const ValueKey('journey-train-row'),
+      contentPadding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
+      title: Row(
+        spacing: 12,
+        children: [
+          Text(label),
+          Expanded(
+            child: Text(
+              namesOf(context, value ?? context.t.train.unset),
+              semanticsLabel: spoken(value ?? context.t.train.unset),
+              textAlign: TextAlign.end,
+              style: text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text),
+            ),
+          ),
+          Icon(Icons.chevron_right, color: tokens.textMuted),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+}

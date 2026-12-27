@@ -19,10 +19,14 @@ final class PackSummary {
 
 /// 열람 전용 항목의 자리 (검색에서 그 노선 화면으로 갈 때).
 final class ArchivePlace {
-  const ArchivePlace({this.routeId, this.node});
+  const ArchivePlace({this.routeId, this.node, this.openYear, this.closeYear});
 
   final String? routeId;
   final String? node;
+
+  /// 연 해와 없어진 해. 해를 하나로 말할 수 없으면 null이다.
+  final String? openYear;
+  final String? closeYear;
 }
 
 /// 검색어가 맞은 이름의 종류.
@@ -922,7 +926,7 @@ final class PackReader {
       for (final (i, row) in rows.indexed)
         (
           // 구간 찾는 말 하나가 노선 여럿으로 갈릴 때 그 사이에 차례를 끼울 자리를 둔다
-          i: i * _sectionSlots,
+          i: (row.read<String>('entity_type') == 'named_train' ? i - rows.length : i) * _sectionSlots,
           kind: row.read<String>('entity_type'),
           id: row.read<String>('entity_id'),
           size: row.read<int>('size'),
@@ -940,8 +944,13 @@ final class PackReader {
       return 0;
     }
     // 색인 글로는 맞음새(낱말 끝에서 깨끗하게 맞았는가)를 알 수 없어 가장 좋은 값(0)으로 둔다. 그래야 아래 끊기가 이름 행의 순위를 앞지르지 않는다
-    final order = [for (final candidate in candidates) (first(candidate.indexed), 0, candidate.size, candidate.i, candidate)]
-      ..sort(_byRank);
+    // 이름이 통째로 맞은 열차는 같은 이름의 역보다 앞이다(はるか·はやぶさ·桜). 길이가 같은 다른 결과끼리도 열차가 먼저다 (DESIGN §2.13)
+    int sizeOf(int rank, String kind, int size) => rank == 0 && kind == 'named_train' ? 0 : size;
+    final order = [
+      for (final candidate in candidates)
+        if (first(candidate.indexed) case final rank)
+          (rank, 0, sizeOf(rank, candidate.kind, candidate.size), candidate.i, candidate),
+    ]..sort(_byRank);
     final ranked = <_Ranked>[];
     final sections = <_Ranked>[];
     (int, int, SearchHit)? score(({List<String> indexed, String kind, String id, int size, int i}) candidate, _SearchRead read) {
@@ -972,7 +981,7 @@ final class PackReader {
       for (final (_, _, _, _, candidate) in part) {
         final hit = score(candidate, read);
         if (hit != null) {
-          (candidate.kind == 'alias_section' ? sections : ranked).add((hit.$1, hit.$2, candidate.size, candidate.i, hit.$3));
+          (candidate.kind == 'alias_section' ? sections : ranked).add((hit.$1, hit.$2, sizeOf(hit.$1, candidate.kind, candidate.size), candidate.i, hit.$3));
         }
       }
       ranked.sort(_byRank);
@@ -1565,17 +1574,27 @@ final class PackReader {
       'UNION ALL SELECT c.id, c.back, c.hop + 1, CASE c.back WHEN 0 THEN s.after_id ELSE s.before_id END '
       'FROM chain c JOIN master.archive_stop s ON s.id = c.node WHERE c.hop < $_chainHops), '
       'met AS (SELECT * FROM chain WHERE node IS NOT NULL AND node NOT IN (SELECT id FROM master.archive_stop)) '
-      'SELECT 0 AS line, s.id, s.route_id, coalesce('
+      'SELECT 0 AS line, s.id, s.valid_from_lo, s.valid_from_hi, s.valid_to_lo, s.valid_to_hi, s.route_id, coalesce('
       '(SELECT node FROM met WHERE met.id = s.id AND hop = 0 ORDER BY back LIMIT 1), '
       '(SELECT at_node FROM master.archive_line l WHERE l.id = s.archive_line_id), '
       '(SELECT node FROM met WHERE met.id = s.id ORDER BY hop, back LIMIT 1)) AS node '
       'FROM master.archive_stop s WHERE s.id IN ($marks) '
-      'UNION ALL SELECT 1, id, NULL, at_node FROM master.archive_line WHERE id IN ($marks) ORDER BY line',
+      'UNION ALL SELECT 1, id, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi, NULL, at_node '
+      'FROM master.archive_line WHERE id IN ($marks) ORDER BY line',
       variables: [...variables, ...variables, ...variables, ...variables],
     ).get();
+    String? year(String lo, String hi) => switch (lo == NetPeriod.minDate || hi == DateSpan.maxDate ? '?' : yearLabel(lo, hi)) {
+          '?' => null,
+          final label => label,
+        };
     return {
       for (final row in rows)
-        row.read<String>('id'): ArchivePlace(routeId: row.readNullable<String>('route_id'), node: row.readNullable<String>('node')),
+        row.read<String>('id'): ArchivePlace(
+          routeId: row.readNullable<String>('route_id'),
+          node: row.readNullable<String>('node'),
+          openYear: year(row.read('valid_from_lo'), row.read('valid_from_hi')),
+          closeYear: year(row.read('valid_to_lo'), row.read('valid_to_hi')),
+        ),
     };
   }
 

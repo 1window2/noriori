@@ -297,7 +297,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('판에 없는 운행 계통 기록은 여러 노선 기록과 같이 카드가 잠기고 법적 노선 이름과 까닭을 적는다', (tester) async {
+  testWidgets('판에 없는 운행 계통 기록은 카드가 잠기고 까닭을 적는다. 계통 없이 여러 노선에 걸친 기록은 노선부터 다시 고른다', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -318,8 +318,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r2')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
-    expect(find.text(t.editRide.multiLineLocked), findsOneWidget);
+    // 애칭 열차를 뗀 기록이 이렇게 남는다. 잠그지 않는다
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.text(t.editRide.multiLineLocked), findsNothing);
     // 여러 노선은 「A → B」로 적는다
     expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -581,7 +582,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r3'), locale: locale, scale: maxTextScale));
+      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], service: const ServiceId('s'), id: 'r3'), locale: locale, scale: maxTextScale));
       await tester.pumpAndSettle();
       expect(find.text(locale.buildSync().editRide.multiLineLocked), findsOneWidget);
       expect(tester.takeException(), isNull);

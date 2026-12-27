@@ -17,6 +17,9 @@ final class SearchRow {
     this.fromNode,
     this.focusNode,
     this.serviceId,
+    this.trainId,
+    this.tag,
+    this.archivePeriod,
     this.kind,
     this.id,
     this.dim = false,
@@ -54,7 +57,22 @@ final class SearchRow {
   /// 운행 계통이면 한 줄 노선도로 간다.
   final String? serviceId;
 
-  /// 이 줄을 낸 찾기 결과의 종류(`line`·`node`·`archive`·`service`)와 ID. 최근 검색이 이것으로 다시 찾는다.
+  /// 애칭 열차면 열차로 기록하는 화면으로 간다 (DESIGN §2.13).
+  final String? trainId;
+
+  /// 제목 뒤의 종별 표시(「특급」).
+  final String? tag;
+
+  /// 이어지는 역도 노선도 없는 열람 전용 항목의 기간(`1929~1933`). 다른 줄은 null이다.
+  final String? archivePeriod;
+
+  /// 갈 화면이 없는 열람 전용 항목이다. 이름과 기간만 짧은 시트로 보인다.
+  bool get isolated => archivePeriod != null;
+
+  /// 기록할 노선의 역을 고르는 줄인가. 운행 계통·열차·갈 곳 없는 열람 전용은 아니다.
+  bool get picksLine => serviceId == null && trainId == null && !isolated;
+
+  /// 이 줄을 낸 찾기 결과의 종류(`line`·`node`·`archive`·`service`·`train`)와 ID. 최근 검색이 이것으로 다시 찾는다.
   /// 시험이 손으로 만든 줄은 비어 있을 수 있다([RecentSearchKey.of]가 나머지 칸에서 고른다)
   final String? kind;
   final String? id;
@@ -85,7 +103,10 @@ final searchRowSourcesProvider = Provider<SearchRowSources>(
 /// 찾기 DB 조회(색인·이름 행). 글자마다 기다리지 않고 바로 묻는다: 조회가 건당 수 ms라 기다리는 시간이 그대로 지연이 되던 것 (13회차 재검증).
 /// 시험이 바꿔 끼운다
 final searchHitsProvider = Provider<Future<List<SearchHit>> Function(String text)>(
-  (ref) => ref.watch(packReaderProvider).search,
+  (ref) {
+    final reader = ref.watch(packReaderProvider);
+    return (text) => reader.search(text, trains: true);
+  },
 );
 
 /// 마지막으로 시작한 검색의 차례.
@@ -153,6 +174,12 @@ Future<List<SearchRow>> searchRowsFor(
     return null;
   }
 
+  final trains = NamedTrains.of(network);
+  final trainNames = {for (final hit in hits) if (hit.kind == 'named_train') hit.id: hit.name()};
+  final spans = {
+    for (final id in trainNames.keys)
+      if (trains.train(id) case final train?) id: ?trains.spanOf(train, today),
+  };
   // 운행 계통·구간의 끝 역 이름과 열람 전용 항목의 자리는 함께 읽는다. 없으면 묻지 않는다
   final endNodes = [
     for (final hit in hits)
@@ -163,10 +190,12 @@ Future<List<SearchRow>> searchRowsFor(
         ],
     // 구간 애칭으로 찾은 노선의 구간
     for (final hit in hits) if (hit.section case final section?) ...[section.from, section.to],
+    for (final span in spans.values) ...[span.from, span.to],
   ];
-  final (ends, places) = await (
+  final (ends, places, trainTexts) = await (
     endNodes.isEmpty ? Future.value(const <String, String>{}) : reader.nodeNames(endNodes),
     archiveNames.isEmpty ? Future.value(const <String, ArchivePlace>{}) : reader.archivePlaces(archiveNames.keys),
+    trainNames.isEmpty ? Future.value(const <String, List<String>>{}) : reader.nameTexts('named_train', trainNames.keys),
   ).wait;
   if (cancelled()) return const [];
   final lineNames = book.lines.values.toSet();
@@ -209,6 +238,29 @@ Future<List<SearchRow>> searchRowsFor(
           kind: hit.kind,
           id: hit.id,
         ));
+      // 애칭 열차는 대표 구간을 둘째 줄에 적는다. 끝난 열차는 마지막 해까지 적어 같은 이름의 지금 열차와 가른다(桜)
+      case 'named_train':
+        final train = trains.train(hit.id);
+        if (train == null) continue;
+        final name = nameOr(trainNames[hit.id], hit.id);
+        final span = switch (spans[hit.id]) {
+          final at? => '${nameIn(ends, at.from)}–${nameIn(ends, at.to)}',
+          null => '',
+        };
+        final sub = [
+          // 이름이 곧 구간인 유료 특급(오사카난바–킨테츠나라)은 되풀이하지 않는다
+          if (span.isNotEmpty && span != name) span,
+          if (train.period.ended) t.session.state.until(year: yearLabel(train.period.toLo, train.period.toHi)),
+        ].join(' · ');
+        rows.add(SearchRow(
+          title: name,
+          subtitle: _withReason(sub, hit, name, matcher),
+          lineId: '',
+          trainId: train.id,
+          tag: trainTag(trainClass(train.kind, trainTexts[hit.id] ?? const []), name),
+          kind: 'train',
+          id: train.id,
+        ));
       // 열람 전용 역은 그 계통, 열람 전용 노선은 갈라지는 역을 지나는 노선마다 한 줄이다 (사용자 결정 2026-11-08)
       case 'archive':
         final place = places[hit.id];
@@ -217,11 +269,24 @@ Future<List<SearchRow>> searchRowsFor(
           if (place?.routeId case final route? when network.routes.containsKey(route)) route
           else if (node != null) ...network.routesAt(node),
         ];
+        final title = nameOr(archiveNames[hit.id], hit.id);
+        // 이어지는 역도 노선도 없으면(沖縄県営鉄道, 善光寺白馬電鉄) 갈 화면이 없다. 기간을 적은 한 줄이고 누르면 짧은 시트다
+        if (routeIds.isEmpty) {
+          final period = '${place?.openYear ?? ''}~${place?.closeYear ?? ''}';
+          rows.add(SearchRow(
+            title: title,
+            subtitle: _withReason([t.search.archive, if (period != '~') period].join(' · '), hit, title, matcher),
+            lineId: '',
+            archivePeriod: period == '~' ? '' : period,
+            kind: hit.kind,
+            id: hit.id,
+          ));
+          continue;
+        }
         final seen = <String>{};
         for (final routeId in routeIds) {
           final route = network.routes[routeId]!;
           if (!seen.add(route.lineId)) continue;
-          final title = nameOr(archiveNames[hit.id], hit.id);
           rows.add(SearchRow(
             title: title,
             subtitle: _withReason('${nameIn(book.lines, route.lineId)} · ${t.search.archive}', hit, title, matcher),

@@ -127,6 +127,7 @@ final class RideSearchIndex {
     this.lineNames = const {},
     this.services = const {},
     this.serviceNames = const {},
+    this.trainNames = const {},
     this.sections = const [],
   });
 
@@ -144,6 +145,9 @@ final class RideSearchIndex {
 
   /// 운행 계통마다 모든 언어의 이름·읽기·옛 이름·별칭.
   final Map<String, List<String>> serviceNames;
+
+  /// 기록에 적힌 애칭 열차(`Ride.namedTrainId` 그대로)마다 모든 언어의 이름·별칭(「로망스카」).
+  final Map<String, List<String>> trainNames;
 
   /// 기록에 나온 노선의 구간 애칭(찾는 말). 그 구간을 탄 기록이 맞는다.
   final List<LineSection> sections;
@@ -166,6 +170,10 @@ final class RideTextHits {
       for (final MapEntry(key: service, value: names) in index.serviceNames.entries)
         if (names.any(matcher.matches)) service,
     };
+    trains = {
+      for (final MapEntry(key: train, value: names) in index.trainNames.entries)
+        if (names.any(matcher.matches)) train,
+    };
     sections = [for (final section in index.sections) if (section.texts.any(matcher.matches)) section];
   }
 
@@ -174,6 +182,7 @@ final class RideTextHits {
   late final Set<String> nodes;
   late final Set<String> lines;
   late final Set<String> services;
+  late final Set<String> trains;
   late final List<LineSection> sections;
 
   /// 역 하나(노드 [node], 저장 이름표 [label])가 검색어에 맞는가. 연결 역 강조가 쓴다.
@@ -187,11 +196,13 @@ final class RideTextHits {
         : nodeMatches(at?.fromNode ?? ride.fromNode, ride.fromLabel);
   }
 
-  /// 기록 하나가 검색어에 맞는가. 노선·운행 계통 이름은 늘 보고, 역은 [filter]가 고른 범위만 본다.
+  /// 기록 하나가 검색어에 맞는가. 노선·운행 계통·열차 이름은 늘 보고, 역은 [filter]가 고른 범위만 본다.
   /// 이름을 다시 읽지 못한(판에 없는) 기록은 저장 당시 라벨로 견준다.
   bool matches(RideSummary ride, RideFilter filter) {
     if (matcher.matches(ride.lineLabel)) return true;
     if (ride.serviceName case final name? when matcher.matches(name)) return true;
+    if (ride.namedTrainName case final name? when matcher.matches(name)) return true;
+    if (trains.contains(ride.namedTrainId?.value)) return true;
     if (ride.lineIds.any(lines.contains)) return true;
     if (_index.services[ride.rideId]?.any(services.contains) ?? false) return true;
     final at = _index.nodes[ride.rideId];
@@ -319,7 +330,7 @@ final class RideJourney {
   late final List<String> lines = () {
     final out = <String>[];
     for (final ride in members) {
-      final name = shownLineName(service: ride.serviceName, line: ride.lineLabel).name;
+      final name = shownLineName(train: ride.namedTrainName, service: ride.serviceName, line: ride.lineLabel).name;
       if (out.isEmpty || out.last != name) out.add(name);
     }
     return out;
