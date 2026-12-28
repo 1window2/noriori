@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -76,6 +77,9 @@ final class PackFolder {
   static const _sqliteHeader = 'SQLite format 3';
   static const _tilesHeader = 'PMTiles';
 
+  /// 내용이 깨진 것으로 드러난 판에 두는 표시 파일([verify]).
+  static const brokenMark = '.broken';
+
   final Directory root;
   final PackAssets assets;
 
@@ -137,6 +141,20 @@ final class PackFolder {
 
   /// 읽다가 깨진 것이 드러난 판을 버린다. 크기와 헤더만으로는 알 수 없다.
   void discard(InstalledPack pack) => pack.directory.deleteSync(recursive: true);
+
+  /// 첫 화면이 뜬 뒤에 부른다. 모든 파일을 매니페스트의 해시와 견주어, 가운데가 깨진 판이면 [brokenMark]를 두고 false를 준다. 여는 중인
+  /// 파일은 지우지 않는다: 다음 고르기가 표시를 보고 그 판을 버린다. 읽지 못한 것(권한, 파일 손잡이 부족)은 깨진 근거가 아니라 true다.
+  Future<bool> verify(InstalledPack pack) async {
+    final path = pack.directory.path;
+    final expected = {for (final MapEntry(:key, :value) in pack.manifest.files.entries) key: value.sha256};
+    if (await Isolate.run(() => _contentIntact(path, expected))) return true;
+    try {
+      File(pack.file(brokenMark)).writeAsStringSync('', flush: true);
+    } on FileSystemException {
+      // 표시를 두지 못했다. 다음 시작이 다시 견준다
+    }
+    return false;
+  }
 
   /// 고르다가 예외가 난 뒤 한 번 부른다: 임시 폴더(`.tmp-`)를 뺀 모든 판을 지운다. 다음 고르기는 앱 자산을 새로 복사한다
   /// (ARCHITECTURE §3.6 S9). 기록 파일은 건드리지 않는다.
@@ -249,8 +267,9 @@ final class PackFolder {
     }
   }
 
-  /// 시작할 때는 해시를 다시 계산하지 않는다. 크기와 헤더만 본다.
+  /// 시작할 때는 해시를 다시 계산하지 않는다. 깨졌다는 표시와 크기, 헤더만 본다. 내용은 첫 화면 뒤에 [verify]가 본다.
   bool _isIntact(InstalledPack pack) {
+    if (File(pack.file(brokenMark)).existsSync()) return false;
     for (final name in PackManifest.required) {
       final expected = pack.manifest.files[name];
       final file = File(pack.file(name));
@@ -270,4 +289,18 @@ final class PackFolder {
       handle.closeSync();
     }
   }
+}
+
+/// 파일마다 해시를 견준다. 백그라운드 아이솔레이트에서 돈다. 없는 파일은 깨진 것, 읽지 못한 파일은 이번에 알 수 없는 것이다.
+Future<bool> _contentIntact(String folder, Map<String, String> expected) async {
+  for (final MapEntry(key: name, value: hash) in expected.entries) {
+    try {
+      if ((await sha256.bind(File(p.join(folder, name)).openRead()).first).toString() != hash) return false;
+    } on PathNotFoundException {
+      return false;
+    } on FileSystemException {
+      continue;
+    }
+  }
+  return true;
 }

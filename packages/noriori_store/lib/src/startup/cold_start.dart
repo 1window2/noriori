@@ -141,6 +141,9 @@ final class AppSession {
     if (!bundledOnly) _packs.deleteOthers(pack);
   }
 
+  /// 6단계 뒤. 쓰는 판의 내용이 깨졌는지 본다. 깨졌으면 false이고, 다음 시작이 그 판을 버리고 다시 고른다.
+  Future<bool> verifyPack() => _packs.verify(pack);
+
   /// 앱이 백그라운드로 갈 때 부른다. OS 백업이 `-wal`을 놓쳐도 본체에 들어 있게 한다.
   Future<void> checkpoint() => db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
 

@@ -376,6 +376,13 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref.read(sessionProvider).deleteUnusedPacks(),
     );
+    // 첫 화면 뒤에 데이터 팩의 내용을 해시로 본다. 깨졌으면 다음 시작이 새로 고른다
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ref.read(sessionProvider).verifyPack().then<void>(
+            (intact) => intact ? null : logFailure('데이터 팩 내용이 깨짐', ref.read(sessionProvider).pack.edition),
+            onError: (Object error) => logFailure('데이터 팩 확인 실패', error),
+          ),
+    );
     // 첫 화면 뒤에 삭제한 기록을 정리한다. 실패해도 앱은 그대로 돌고 다음 시작이 다시 한다
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref.read(retentionProvider.future).then<void>((_) {}, onError: (Object error) => logFailure('삭제한 기록 정리 실패', error)),

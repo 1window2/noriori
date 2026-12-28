@@ -329,6 +329,50 @@ void main() {
       });
     });
 
+    // 크기와 헤더가 맞고 시작할 때 읽지 않는 자리라 여는 데는 문제가 없다
+    group('가운데가 깨진 판', () {
+      void damage(String edition) {
+        final file = File(p.join(paths.datasets.path, edition, 'rail.pmtiles'));
+        final bytes = file.readAsBytesSync();
+        bytes[bytes.length - 1] ^= 0xff;
+        file.writeAsBytesSync(bytes);
+      }
+
+      test('첫 화면 뒤에 드러나면 다음 시작이 버리고 앱에 든 판으로 연다', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        damage('2027-01-01');
+        final session = await ready();
+        expect(session.pack.edition, '2027-01-01');
+        expect(await session.verifyPack(), isFalse);
+        expect(File(session.pack.railTiles).existsSync(), isTrue, reason: '쓰는 중인 판은 지우지 않는다');
+        await session.close();
+        final next = await ready();
+        expect((next.pack.edition, next.bundledOnly), ('2026-11-02', false));
+        expect(packFolders(), ['2026-11-02']);
+        expect(await next.verifyPack(), isTrue);
+      });
+
+      test('앱에 든 판의 폴더면 새로 복사한다', () async {
+        await (await ready()).close();
+        damage('2026-11-02');
+        final session = await ready();
+        expect(await session.verifyPack(), isFalse);
+        await session.close();
+        final next = await ready();
+        expect(File(next.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
+        expect(await next.verifyPack(), isTrue);
+      });
+
+      test('성한 판과 이번에 읽지 못한 판에는 표시를 두지 않는다', testOn: 'posix', () async {
+        final session = await ready();
+        expect(await session.verifyPack(), isTrue);
+        Process.runSync('chmod', ['000', session.pack.railTiles]);
+        expect(await session.verifyPack(), isTrue);
+        Process.runSync('chmod', ['644', session.pack.railTiles]);
+        expect(File(session.pack.file(PackFolder.brokenMark)).existsSync(), isFalse);
+      });
+    });
+
     test('다시 고른 팩도 같은 예외면 분류하지 못한 예외(S9)로 알린다', () async {
       final start = ColdStart(
         paths: paths,
