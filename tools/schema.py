@@ -72,7 +72,8 @@ def tables(db,pack=None):
 T('operator','master','id:T* category:T!',pack=True)
 T('line','master','id:T* type:T! rule_class:T',pack=True)
 T('station_group','master','id:T* n:I!',pack=True)
-T('node','master','id:T* kind:T! group_id:T!>station_group pref:T! export_name:T',pack=True,index=['group_id'])
+# site: 지도 자리 번호. 역 묶음의 점에서 30 m 넘게 떨어져 그려지는 폐역만 있고, 비면 묶음 번호(station_group.n)가 그 역의 자리다. 두 번호는 겹치지 않는다
+T('node','master','id:T* kind:T! group_id:T!>station_group pref:T! export_name:T site:I',pack=True,index=['group_id'])
 T('hub','master','id:T* source:T! verified:I!')
 T('hub_member','master','hub_id:T!>hub node_id:T!>node',pk=('hub_id','node_id'))
 T('junction','master','line_id:T!>line other_line_id:T!>line other_route_id:T>route node_id:T!>node edge_id:T>edge side:T is_continue:I! valid_from:T! valid_to:T! source:T! verified:I!',period=True)

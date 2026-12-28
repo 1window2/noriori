@@ -299,7 +299,8 @@ Future<List<SearchRow>> searchRowsFor(
         }
       case 'node':
         // 노선마다 한 줄이다. 차례는 검색어 직접 맞음 → 오늘 상태(서는 노선·운휴 → 지금 안 섬 → 폐선) → 노선 표 차례다
-        final kinds = {for (final line in stationLinesOn(network, hit.id, today)) line.lineId: line};
+        // 상태는 역 묶음이 아니라 이 노드의 것이다: 옮긴 역의 옛 노드를 새 역처럼 지금 서는 줄로 적지 않는다
+        final kinds = {for (final line in stationLinesOn(network, hit.id, today, nodes: [hit.id])) line.lineId: line};
         int rankOf((String, String, String) line) => kinds[line.$1]?.kind.index ?? StationLineKind.values.length;
         final lines = [
           for (final (lineId, routeId) in stationLines[hit.id] ?? const <(String, String)>[])
@@ -372,10 +373,11 @@ final stationBadgesProvider =
     FutureProvider.autoDispose.family<List<StationBadge>, ({String node, String lineId, bool dim})>((ref, key) async {
   final network = ref.watch(networkProvider);
   final (marks, sameNamed) = await (ref.watch(routeMarksProvider.future), ref.watch(sameNamedProvider.future)).wait;
-  final String? day = key.dim ? stationLineLastDay(network, key.node, key.lineId) : ref.watch(todayProvider);
+  // 흐린 줄은 그 노드만 본다. 묶음으로 보면 옮긴 역의 옛 노드가 지금도 서는 새 역의 계통을 단다
+  final nodes = key.dim ? {key.node} : network.stationNodes(key.node);
+  final String? day = key.dim ? stationLineLastDay(network, key.node, key.lineId, nodes: nodes) : ref.watch(todayProvider);
   if (day == null) return const [];
-  final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed);
-  final nodes = network.stationNodes(key.node);
+  final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed, nodes: nodes);
   final lineHue = stationHue(network, marks.hues, key.lineId, nodes, day: day);
   StationBadge badge(String id, RouteMark? row, int? color) =>
       (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.emblem, color: color);

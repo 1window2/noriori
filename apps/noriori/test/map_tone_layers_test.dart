@@ -226,7 +226,7 @@ void main() {
 
     test('일반 역은 갈래대로 고르고 환승역 배치의 역(sh)은 뺀다. 번호는 문자열로 맞춘다', () {
       final filters = markFilters(
-        const StationPaints(groups: {
+        const StationPaints(sites: {
           12: MarkPaint(StationMark.passed, jr: StationMark.passed),
           3: MarkPaint(StationMark.stepped, other: StationMark.stepped),
           7: MarkPaint(StationMark.passed, jr: StationMark.passed, other: StationMark.stepped),
@@ -246,7 +246,7 @@ void main() {
 
     test('폐선만 탄 지금 역은 폐선을 켜면 빨강, 끄면 칠하지 않고, 폐역도 칠하지 않는다', () {
       const paints = StationPaints(
-        groups: {5: MarkPaint(StationMark.passed)},
+        sites: {5: MarkPaint(StationMark.passed)},
         hubs: {'sh_x': MarkPaint(StationMark.stepped)},
         platforms: {'n_x': MarkPaint(StationMark.passed)},
       );

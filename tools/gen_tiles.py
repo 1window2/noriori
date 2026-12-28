@@ -4,15 +4,10 @@ import sys,os,json,sqlite3,subprocess,collections,math,shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from common import file_sha256
+from map_points import MapPoints,nearest,apart
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
-geo={x['edge']:x for x in load_geo()}
-osm={x['edge']:x for x in load('geometry') if x.get('source')=='osm'}
-life={}
-# 원문이 범위일 수 있어 하한·상한 칸으로 비교한다. 끝이 열려 있으면 ongoing
-for e,f,t in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1"):life[e]=(f,'ongoing' if t=='9999-12-31' else t)
-hub={r[0] for r in m.execute('select node_id from hub_member')}
 def year(v,i=0):
     """날짜 원문의 해. 범위·불확실한 날은 가장 이른 해(i=0)나 가장 늦은 해(i=1)"""
     if not v or v in ('ongoing','9999'):return None
@@ -20,27 +15,9 @@ def year(v,i=0):
 # 역 이름: 기간 없는 기본 이름. 표시 이름 규칙은 앱의 NameLookup과 같다
 label=collections.defaultdict(dict)
 for e,l,x in nm.execute("select entity_id,lang,text from name where entity_type='node' and line_id is null and valid_from is null and (valid_to is null or valid_to='ongoing')"):label[e].setdefault(l,x)
-# 역의 기간: 정차 행 전체의 처음과 끝
-span={}
-# 원문이 범위([A..B])일 수 있어 비교는 하한·상한 칸으로 한다
-for nd,f,t in m.execute("select node_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999' else valid_to_hi end) from route_stop where is_stop=1 group by 1"):span[nd]=(f,t)
-pos={r[0]:r[1:] for r in m.execute('select node_id,lat,lon from node_position where lat is not null')}
 gn=dict(m.execute('select id,n from station_group'))
 # 역 점은 선 위에 그린다. 역 좌표와 선로는 다른 자료라 그대로 두면 점이 선에서 떨어지고 끝 역은 선 끝과 어긋난다.
-# 그리는 위치만 옮기고 node_position은 그대로 둔다. 선의 출처와 상관없이 규칙은 하나이고, OSM 선에 맞춘 점만 OSM 파일로 간다
-at=collections.defaultdict(set)
-ENDS={}   # 칸 -> (시작 노드, 끝 노드)
-for e,a,b in m.execute('select id,from_node,to_node from edge'):at[a].add(e);at[b].add(e);ENDS[e]=(a,b)
-# 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 원본 선형에 없다. 컴파일과 같은 함수로 끼운 노드 자리에서 잘라 원래 칸과 새 칸이 각자 제 길이로 그려지게 한다.
-# 원본이 N02·지리원 선형인 칸만 끼울 수 있으므로(OSM이면 컴파일이 멈춤) 나눈 선형도 rail.pmtiles 몫이다 (11회차 D2)
-from rules import edge_insert_geo
-geo.update(edge_insert_geo(geo,{n_:(lo_,la_) for n_,(la_,lo_) in pos.items()},ENDS))
-lines_of=collections.defaultdict(set)
-for l,e in m.execute('select distinct line_id,edge_id from edge_attr'):lines_of[e].add(l)
-# 노선별 승강장 자리(platform_line)가 있는 (노드, 노선). 그 노선은 제 승강장 자리에 그리므로 일반 역 점은 나머지 노선 위에서 고른다 (14회차 핫픽스: 厚狭)
-PL_OWN={(nd,l) for nd,l in m.execute('select node_id,line_id from platform_line')}
-IN_SH={nd for (nd,) in m.execute('select node_id from station_platform')}   # 환승역 배치에 든 노드 (그 역 묶음은 일반 역 점을 숨긴다)
-SNAP_KM=1.0
+# 그리는 위치만 옮기고 node_position은 그대로 둔다. 선의 출처와 상관없이 규칙은 하나이고, OSM 선에 맞춘 점만 OSM 파일로 간다. 셈은 tools/map_points.py에 있다
 snap_moved=[]
 # 지도 렌더링 전수 점검 (build/map_audit.json). 선 위에 서지 못한 점과 크게 옮긴 점을 남긴다
 # edge_end_overrun: 선이 역 점을 지나쳐 더 나가 잇지 않은 칸(끊김은 아님, 길게 나간 선을 살펴보는 목록). map_join_unused: 쓰이지 않은 map_join 행
@@ -49,71 +26,14 @@ snap_moved=[]
 # overrun_trimmed: 노선별 승강장 점을 지나 되돌아 나간 선 끝 바늘을 자른 곳(참고). platform_own: 승강장 묶음 점이 아니라 제 노선 위 승강장 자리에 선 끝을 이은 노선(참고).
 # walk_osm: 끝이 OSM 선 위 역 점이라 rail-osm의 walk 층에 쓴 간접환승 선(참고)
 AUDIT={'station_off_line':[],'station_moved_far':[],'platform_off_line':[],'platform_moved':[],'hub_far':[],'edge_end_far':[],'edge_end_overrun':[],'map_join_unused':[],'join_osm_skipped':[],'hook_trimmed':[],'overrun_trimmed':[],'platform_own':[],'walk_osm':[],'osm_drawn':[],'end_on_line_kept':[],'end_tapered':[],'platform_on':{}}
-def nearest(lat,lon,coords):
-    kx=math.cos(math.radians(lat))*111.32;ky=110.57;best=None
-    for p,q in zip(coords,coords[1:]):
-        ax,ay=(p[0]-lon)*kx,(p[1]-lat)*ky;dx,dy=(q[0]-p[0])*kx,(q[1]-p[1])*ky
-        l=dx*dx+dy*dy;t=0 if l==0 else max(0,min(1,-(ax*dx+ay*dy)/l))
-        x,y=ax+t*dx,ay+t*dy;d=math.hypot(x,y)
-        if best is None or d<best[0]:best=(d,lat+y/ky,lon+x/kx)
-    return best
-def apart(p,q):return math.hypot((p[2]-q[2])*math.cos(math.radians(p[1]))*111.32,(p[1]-q[1])*110.57)
+MP=MapPoints(m,AUDIT,snap_moved)
+geo,osm,life,hub,span,pos,at,ENDS,lines_of,IN_SH=MP.geo,MP.osm,MP.life,MP.hub,MP.span,MP.pos,MP.at,MP.ends,MP.lines_of,MP.in_sh
+SITE=dict(m.execute('select id,site from node where site is not null'))   # 묶음 점이 아니라 제 자리에 점을 두는 폐역 -> 자리 번호 (compile/c5_site.py)
 def on_line(nodes,lat,lon):
-    """역 하나의 선 위 위치. 환승역은 노선마다 역 좌표를 그 노선 위로 옮긴 뒤 가운데 있는 점을 고른다.
-    평균을 내면 선 사이 빈 곳에 떠 보이고, 가까운 선 하나를 고르면 큰 역에서 한쪽으로 쏠린다"""
-    # 옮긴 역(野内와 野内（旧）)처럼 한 묶음에 지금 역과 옛 역이 함께 있으면 지금 역 자리에 그린다. 옛 역 선이 지금 선과 겹치면 옛 자리로 튄다
-    hid_=any(n in IN_SH for n in nodes)
-    now=[n for n in nodes if span.get(n,(None,''))[1]=='9999']
-    if now:nodes=now;lat,lon=pos[nodes[0]] if nodes[0] in pos else (lat,lon)
-    # 칸·노선 모음(set)은 문자열 해시 차례라 실행마다 돈다. 아래 합(sum)의 더하는 차례가 바뀌면 반올림 경계에서 고르는 점이 달라져 rail.pmtiles가 흔들렸다(忠節). 정렬해 돈다 (10-2회차)
-    edges=[(n,e) for n in nodes if n in pos for e in sorted(at[n]) if e in geo or e in osm]
-    cur=[x for x in edges if life.get(x[1],(None,None))[1]=='ongoing']
-    per={};per_all={};kes=collections.defaultdict(list);kea=collections.defaultdict(list)
-    for n,e in cur or edges:
-        hit=nearest(*pos[n],(geo.get(e) or osm[e])['coords'])+(e in osm,)
-        # 같은 노선에 묶음의 여러 노드가 있으면(土居下와 土居下（仮）) 대표 노드의 자리를 쓴다
-        # 노선마다 N02·지리원 선 쪽과 OSM 선 쪽을 따로 둔다. 하나로 두면 더 가까운 OSM 칸이 그 노선의 N02 칸 후보를 지운다 (폐선 역: N05 칸과 OSM 칸 사이)
-        for l in sorted(lines_of[e]):
-            k_=(l,e in osm)
-            kea[k_].append((n,e))
-            if (n,l) not in PL_OWN:kes[k_].append((n,e))
-            for d_ in ((per_all,) if (n,l) in PL_OWN else (per,per_all)):
-                if k_ not in d_ or (n==nodes[0])>(d_[k_][4]==nodes[0]) or ((n==nodes[0])==(d_[k_][4]==nodes[0]) and hit<d_[k_][:4]):d_[k_]=hit+(n,)
-    def pick_(pp_):
-        near_=[p for p in pp_.values() if p[0]<=SNAP_KM]
-        # N02·지리원 선이 가까이 있으면 그 선 위에서만 고른다. OSM 선 위 점은 ODbL 파일(rail-osm)로 가므로, OSM 선만 있는 역만 OSM 선에 그린다 (11회차 ODbL 분리)
-        if any(not p[3] for p in near_):near_=[p for p in near_ if not p[3]]
-        return near_
-    near=pick_(per_all)
-    # 노선별 승강장 자리(PL_OWN)가 있는 노선은 그 자리에 따로 선 끝을 잇는다. 모든 노선을 보고 고른 역 점에서 자리 없이 지나가는 지금 노선(그 노드에 지금 칸 둘 이상)의
-    # 선로가 50 m 넘게 떨어지면 그 노선에는 제 점이 없어 보인다(厚狭 山陽新幹線 52 m). 그때만 자리 없는 노선만으로 다시 고른다 (14회차 핫픽스).
-    # 그렇게 고른 점에서 이번에는 자리 있는 지나는 노선이 50 m 넘게 떨어지면(厚狭: 두 선로가 52 m 떨어져 어느 한 선 위 점도 둘을 다 50 m 안에 두지 못함)
-    # 기본 점·다시 고른 점·노드 좌표 가운데 지나는 노선들에서 가장 먼 거리가 가장 작은 점을 쓴다. 환승역 배치가 대신 그리는 역 묶음(숨긴 역 점)과 그 역에서 끝나는 노선은 보지 않는다
-    def thru(kk_):return [k_ for k_ in kk_ if not k_[1] and cur and max(collections.Counter(n for n,_ in kk_[k_]).values(),default=0)>=2]
-    thru_=thru(kes);thru_all=thru(kea)
-    def far_(y_,x_,ks_,src_):return max((min(nearest(y_,x_,(geo.get(e) or osm[e])['coords'])[0] for _,e in src_[k_]) for k_ in ks_),default=0)
-    def mid_(nn_):return min(nn_,key=lambda p:(round(sum(apart(p,q) for q in nn_),3),apart(p,(0,lat,lon))))
-    if near and thru_ and len(per)<len(per_all) and not hid_:
-        y0_,x0_=mid_(near)[1:3]
-        if far_(y0_,x0_,thru_,kes)>0.05:
-            near2_=pick_(per)
-            if near2_:
-                y1_,x1_=mid_(near2_)[1:3]
-                if far_(y1_,x1_,thru_all,kea)<=0.05:near=near2_
-                else:
-                    c_=min(((far_(y0_,x0_,thru_all,kea),0),(far_(y1_,x1_,thru_all,kea),1),(far_(lat,lon,thru_all,kea),2)))
-                    if c_[1]==1:near=near2_
-                    elif c_[1]==2:near=[(0.0,lat,lon,False,nodes[0])]
-    if not near:
-        AUDIT['station_off_line'].append(dict(nodes=sorted(nodes),nearest_km=round(min((p[0] for p in per_all.values()),default=-1),3)))
-        return lat,lon,False
-    here=(0,lat,lon)
-    d,y,x,on_osm,_=min(near,key=lambda p:(round(sum(apart(p,q) for q in near),3),apart(p,here)))
-    mv=apart((0,y,x),here);snap_moved.append(mv)
-    if mv>0.3:AUDIT['station_moved_far'].append(dict(nodes=sorted(nodes),moved_km=round(mv,3)))
+    y,x,on_osm=MP.on_line(nodes,lat,lon)
     # OSM 선 위로 옮긴 점. 그 값이 N02·지리원·N05 선의 꼭짓점이나 노드 좌표와 같으면(혼합 계열 이음점은 역 좌표) OSM에서 온 값이 아니다
-    if on_osm and (round(x,6),round(y,6)) not in _GEO_PTS:OSM_PTS.add((round(x,6),round(y,6)))
-    return round(y,6),round(x,6),on_osm
+    if on_osm and (x,y) not in _GEO_PTS:OSM_PTS.add((x,y))
+    return y,x,on_osm
 def feature(eid,num,g):
     vf,vt=life.get(eid,(None,None))
     p=dict(n=num,closed=int(vt!='ongoing'))
@@ -365,51 +285,53 @@ def tail_taper(out,i,m):
     return new if i==0 else new[::-1]
 gj=os.path.join(BUILD,'rail.geojsonl')
 def station_points(f):
-    """역 점. (일반 역 점을 숨긴 역 묶음, 역 묶음마다 그린 점, OSM 선 위에 그린 역 묶음, rail-osm에 쓸 역 점 줄들)"""
+    """역 점. (일반 역 점을 숨긴 역 묶음, 역 묶음마다 그린 점, 제 자리에 그린 폐역의 점, OSM 선 위에 그린 묶음·자리, rail-osm에 쓸 역 점 줄들)"""
     osm_points=[]
-    # 지도 점은 역 묶음 단위다 (ARCHITECTURE §2.6). 묶음의 대표는 지금 역(정차 기간이 끝나지 않은 노드)을 먼저, 그다음 환승역, 그다음 사업자 표의 순서다.
-    # ID는 영어 이름이라 그 순서로 고르면 회사 이름의 알파벳 순이 된다.
-    # 환승역을 먼저 두면 옮긴 역(node_move)의 옛 노드가 폐지된 노면전차 등과 옛 환승역(hub_member)으로 묶여 있을 때 지금 역 대신 옛 노드가 뽑혀
-    # 오늘 지도에 지금 역이 옛 자리·옛 이름표로 그려졌다(宇多津 1,055 m, 三河知立 949 m 등 8곳, 11회차 I1). 대표 점 감사는 tools/check_geometry.py(station_rep)
-    oprank={o:i for i,(o,) in enumerate(m.execute('select id from operator order by rowid'))}
-    noderank={}
-    for e,o in m.execute('select distinct edge_id,operator_id from edge_attr'):
-        for nd in ENDS[e]:noderank[nd]=min(noderank.get(nd,len(oprank)),oprank[o])
+    # 지도 점은 지도 자리마다 하나다 (ARCHITECTURE §2.6): 역 묶음의 점 하나와, 그 점에서 30 m 넘게 떨어진 폐역(node.site)의 제 점.
+    # 묶음의 대표는 MapPoints.groups의 차례가 정한다
     HIDG=set();HIDE_MISS=[]   # 일반 역 점을 숨긴(sh) 역 묶음, 그 묶음에서 환승역 배치에 빠진 노드
     GPT={}   # 역 묶음마다 지도에 그린 역 점 (간접환승 선의 끝)
-    GOSM=set()   # 역 점을 OSM 선 위에 그린 역 묶음 (rail-osm에만 있음)
-    groups=collections.defaultdict(list)
-    for nid,grp in m.execute('select id,group_id from node_public'):groups[grp].append(nid)
-    for grp,members in groups.items():
-        members=[x for x in sorted(members,key=lambda x:(span.get(x,(None,''))[1]!='9999',x not in hub,noderank.get(x,len(oprank)),x)) if x in pos]
-        if not members:continue
-        top=members[0]
-        lat,lon,on_osm=on_line(members,*pos[top])
-        ends=[span[x][1] for x in members if x in span]
-        shut=int(bool(ends) and max(ends)!='9999')
-        h=int(any(x in hub for x in members))
-        p=dict(g=gn.get(grp,0),hub=h,closed=shut,node=top)
-        if any(x in IN_SH for x in members):p['sh']=1   # 환승역 배치가 대신 그린다 (§7.5)
+    SPT={}   # 제 자리에 그린 폐역 노드 -> (그 점의 대표 노드, 점) (간접환승 선의 끝)
+    GOSM=set()   # 점을 OSM 선 위에 그린 역 묶음('g')·떨어진 폐역('site') (rail-osm에만 있음)
+    def dot(nodes,key,lat,lon,on_osm,number,h,**more):
+        """nodes(대표 먼저)의 역 점 하나를 쓴다. 기간과 폐선은 그 노드들만 본다"""
+        top=nodes[0];ends=[span[x][1] for x in nodes if x in span]
+        p=dict(g=number,hub=h,closed=int(bool(ends) and max(ends)!='9999'),node=top,**more)
         if ends:p['ty']=9999 if max(ends)=='9999' else year(max(ends),1)
-        starts=[year(span[x][0]) for x in members if x in span and span[x][0]]
+        starts=[year(span[x][0]) for x in nodes if x in span and span[x][0]]
         if starts:p['fy']=min(starts)
         for l in ('ja','ko','en'):
             if l in label[top]:p[l]=label[top][l]
+        if on_osm:GOSM.add(key)
+        for x in nodes:
+            if x not in IN_SH:DRAWN.setdefault(x,[]).append((None,(lat,lon),on_osm))
+            if on_osm:AUDIT['osm_drawn'].append(x)
+        point=dict(type='Feature',tippecanoe=dict(layer='station',minzoom=8 if h else 10),properties=p,geometry=dict(type='Point',coordinates=[lon,lat]))
+        (osm_points.append(json.dumps(point,ensure_ascii=False)+'\n') if on_osm else put(f,point))
+    sites=collections.defaultdict(list)
+    for grp,members in MP.groups.items():
+        if not members:continue
+        # 묶음 점의 자리는 묶음 전체로 고르고(자리 번호를 정한 컴파일과 같은 셈), 이름·기간·폐선은 이 점에 그리는 노드만 본다
+        lat,lon,on_osm=on_line(members,*pos[members[0]])
+        here=[x for x in members if x not in SITE]
+        for x in members:
+            if x in SITE:sites[SITE[x]].append(x)
+        if not here:raise SystemExit(f'역 묶음 {grp}의 노드가 모두 제 자리(node.site)입니다. 묶음의 점이 없습니다')
         # 간접환승 선 끝은 언제나 그린 역 점 그대로다. 끝이 OSM 선 위 점이면 그 선은 rail-osm에 쓴다(아래 walk).
         # 전에는 rail.pmtiles에 쓰려고 OSM 선 위 점 대신 노드 좌표를 써 선 끝이 역 점에서 최대 150 m 떨어졌다(品川駅前–品川 등 13곳, 11회차 시각 검수)
         GPT[grp]=(lat,lon)
-        if on_osm:GOSM.add(grp)
-        for x in members:
-            if x not in IN_SH:DRAWN.setdefault(x,[]).append((None,(lat,lon),on_osm))
-            if on_osm:AUDIT['osm_drawn'].append(x)
-        if p.get('sh'):
-            HIDG.add(grp);HIDE_MISS.extend(x for x in members if x not in IN_SH)
-        point=dict(type='Feature',tippecanoe=dict(layer='station',minzoom=8 if h else 10),properties=p,geometry=dict(type='Point',coordinates=[lon,lat]))
-        (osm_points.append(json.dumps(point,ensure_ascii=False)+'\n') if on_osm else put(f,point))
+        sh=any(x in IN_SH for x in here)   # 환승역 배치가 대신 그린다 (§7.5)
+        if sh:HIDG.add(grp);HIDE_MISS.extend(x for x in here if x not in IN_SH)
+        dot(here,('g',grp),lat,lon,on_osm,gn.get(grp,0),int(any(x in hub for x in members)),**({'sh':1} if sh else {}))
+    for n_,nodes in sorted(sites.items()):
+        lat,lon,on_osm=on_line(nodes[:1],*pos[nodes[0]])
+        for x in nodes:SPT[x]=(nodes[0],(lat,lon))
+        dot(nodes,('site',nodes[0]),lat,lon,on_osm,n_,0)
+    print('역 점',len(GPT),'떨어진 옛 자리',len(sites),'노드',len(SPT))
     # 숨긴 역 점 가드 (14회차 핫픽스 hidden_cover). 환승역 배치에 든 역 묶음은 일반 역 점을 숨기고(sh) 승강장 점이 대신 그린다.
     # 그 묶음의 서는 노드(좌표 있음)가 하나라도 승강장 행(station_platform)에 없으면 그 노드는 지도에 점이 없다(難波 南海·市ヶ谷 都営 등 53노드). 하나라도 있으면 멈춘다
     if HIDE_MISS:raise SystemExit(f'숨긴 역 점(sh)의 역 묶음에 환승역 배치에 들지 않은 노드가 {len(HIDE_MISS)}개 있습니다(hidden_cover): {sorted(HIDE_MISS)[:20]}')
-    return HIDG,GPT,GOSM,osm_points
+    return HIDG,GPT,SPT,GOSM,osm_points
 def marker_points(f):
     """위치 미확인 표식. rail-osm에 쓸 줄들을 돌려준다"""
     osm_points=[]
@@ -563,16 +485,18 @@ def hub_layers(f):
         top_=next(nd for hh,c,nd in sp_rows if hh==h and (hh,c) in op_)
         hub_(h,ola,olo,top_,op_,0,k,sc='o',**({'one':1} if len(op_)==1 else {}))
     return SH,SC_O,shut_of
-def walk_layer(f,SH,SC_O,HIDG,GPT,GOSM):
+def walk_layer(f,SH,SC_O,HIDG,GPT,SPT,GOSM):
     """간접환승 선. rail-osm에 쓸 줄들을 돌려준다"""
     # 간접환승(徒歩連絡): 채택된 환승 쌍 가운데 지도에서 서로 다른 역 점으로 그려지는 쌍은 대표 점끼리 잇는다 (DESIGN §7.5, 사용자 결정 2026-11-08 주황 점선).
     # 쌍마다 손으로 고르지 않고 이 규칙 하나로 모든 쌍에 적용한다. 함께 서던 기간이 모두 끝났으면 closed
     # 끝점은 그 역의 대표 점이다: 환승역 배치(station_hub)에 든 노드는 그 묶음 중심, 아니면 그 역 묶음의 역 점 (DESIGN §7.5 「대표 노드, 없으면 그 역 노드」).
-    # 양쪽이 같은 점이면(같은 환승역 배치·같은 역 묶음) 잇지 않는다 (11회차 메인: 환승역 배치끼리만 잇던 것을 바로잡음)
+    # 떨어진 옛 자리(node.site)의 폐역은 제 점이다. 새 역 점에 이으면 苗穂–苗穂駅前의 옛 걷는 길이 옮긴 뒤의 역에 닿았다.
+    # 양쪽이 같은 점이면(같은 환승역 배치·같은 역 묶음) 잇지 않는다. 자리가 갈린 같은 묶음의 두 노드도 옮긴 역이지 갈아타는 두 역이 아니라 잇지 않는다 (11회차 메인: 환승역 배치끼리만 잇던 것을 바로잡음)
     hub_at={nd:h for h,nd in m.execute('select hub_id,node_id from station_platform')}
     grp_of=dict(m.execute('select id,group_id from node_public'))
     WALK_HID=[]   # 숨긴 역 점에 닿으려던 간접환승 선 끝 (walk_hidden)
     def _wpt(nd):
+        if nd in SPT:return ('site',SPT[nd][0]),SPT[nd][1]
         if nd in hub_at and hub_at[nd] in SH:return ('sh',hub_at[nd]),(SH[hub_at[nd]][0],SH[hub_at[nd]][1])
         g_=grp_of.get(nd)
         if g_ in HIDG:WALK_HID.append((nd,g_));return None,None
@@ -583,7 +507,7 @@ def walk_layer(f,SH,SC_O,HIDG,GPT,GOSM):
     walks={};wpt={};walk_y={};osm_walks=[]
     for a_,b_,f_,u_ in m.execute('select node_a,node_b,valid_from,valid_to from hub_pair'):
         ka,pa=_wpt(a_);kb,pb=_wpt(b_)
-        if not ka or not kb or ka==kb:continue
+        if not ka or not kb or ka==kb or grp_of[a_]==grp_of[b_]:continue
         k_=tuple(sorted((ka,kb)));walks[k_]=walks.get(k_,True) and bool(u_ and u_!='ongoing');wpt[ka]=pa;wpt[kb]=pb
         fs_,ts_=walk_y.setdefault(k_,([],[]));fs_.append(year(f_));ts_.append(year(u_,1) or 9999)
     # 숨긴 역 점 끝 가드 (14회차 핫픽스 walk_hidden). 간접환승 선 끝이 숨긴 역 점(sh)이면 지도에 없는 점에 선이 닿는다. 하나라도 있으면 멈춘다
@@ -601,7 +525,7 @@ def walk_layer(f,SH,SC_O,HIDG,GPT,GOSM):
             (la1,lo1),(la2,lo2)=wend(ka,sc_),wend(kb,sc_)
             wf_=dict(type='Feature',tippecanoe=dict(layer='walk',minzoom=11),properties=dict(a=ka[1],b=kb[1],closed=int(shut),**({'fy':min(walk_y[(ka,kb)][0])} if all(walk_y[(ka,kb)][0]) else {}),ty=max(walk_y[(ka,kb)][1]),**({'sc':sc_} if sc_ else {})),geometry=dict(type='LineString',coordinates=[[lo1,la1],[lo2,la2]]))
             WALK_OUT.append((ka,kb,sc_,((la1,lo1),(la2,lo2))))
-            if any(k_[0]=='g' and k_[1] in GOSM for k_ in (ka,kb)):
+            if any(k_ in GOSM for k_ in (ka,kb)):
                 osm_walks.append(json.dumps(wf_,ensure_ascii=False)+'\n');AUDIT['walk_osm'].append(dict(a=ka[1],b=kb[1]))
             else:put(f,wf_)
     # 간접환승 선 끝 가드: 두 끝이 그 화면(sc)에서 그 역의 그린 점(환승역 배치 통합 노드 또는 역 묶음 점)과 같아야 한다. 어긋나면 빌드를 멈춘다.
@@ -609,7 +533,7 @@ def walk_layer(f,SH,SC_O,HIDG,GPT,GOSM):
     for ka,kb,sc_,ends2_ in WALK_OUT:
         for k_,pt_ in zip((ka,kb),ends2_):
             if k_[0]=='sh':ref_=SC_O[k_[1]][:2] if sc_=='o' and k_[1] in SC_O else (SH[k_[1]][0],SH[k_[1]][1])
-            else:ref_=GPT[k_[1]]
+            else:ref_=SPT[k_[1]][1] if k_[0]=='site' else GPT[k_[1]]
             if apart((0,*pt_),(0,*ref_))>0.001:raise SystemExit(f'간접환승 선 끝이 역 점과 어긋납니다: {k_} sc={sc_} {pt_} {ref_}')
     WALK_SC=sum(1 for x in WALK_OUT if x[2]=='o')
     print('간접환승 선',len(walks),'끝난 것',sum(walks.values()),'rail-osm',len(osm_walks),'폐선 끈 화면 따로(sc=o)',WALK_SC)
@@ -625,10 +549,10 @@ def edge_layer(f):
     return n
 with open(gj,'w',encoding='utf-8') as f:
     # 차례를 바꾸지 않는다. 앞 단계가 그린 점(DRAWN·ALT)에 뒤의 선 끝을 잇는다
-    HIDG,GPT,GOSM,osm_points=station_points(f)
+    HIDG,GPT,SPT,GOSM,osm_points=station_points(f)
     osm_points+=marker_points(f)
     SH,SC_O,shut_of=hub_layers(f)
-    osm_walks=walk_layer(f,SH,SC_O,HIDG,GPT,GOSM)
+    osm_walks=walk_layer(f,SH,SC_O,HIDG,GPT,SPT,GOSM)
     n=edge_layer(f)
 # rail.pmtiles에 OSM이 하나라도 섞이면 여기서 멈춘다 (ODbL, DESIGN §2.11)
 if LEAK:raise SystemExit(f'rail.geojsonl에 OSM 칸·좌표가 {len(LEAK)}개 들어갔습니다(ODbL): {LEAK[:10]}')

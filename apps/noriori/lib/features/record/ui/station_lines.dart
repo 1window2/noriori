@@ -150,7 +150,8 @@ class StationLineList extends ConsumerWidget {
         if (!row.running && row.lastDay != null) t.station.until(year: row.lastDay!.substring(0, 4)),
       ].join(' · ');
       add(_Row(
-        key: ValueKey('station-line-${row.lineId}'),
+        // 떨어진 옛 자리로 연 역은 같은 노선이 그 자리와 지금 역에 한 줄씩 나온다
+        key: ValueKey(row.here && detail.unit.site.isNotEmpty ? 'station-site-${row.lineId}' : 'station-line-${row.lineId}'),
         name: name,
         note: note.isEmpty ? null : note,
         marks: row.header || column == null ? const [] : marks[row]!,

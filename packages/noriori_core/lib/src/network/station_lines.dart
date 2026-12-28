@@ -41,11 +41,12 @@ final class StationLine {
 
 /// [node]의 역 묶음 전체에 정차 행이 있는 노선들의 그날 상태. 노선마다 가장 앞 갈래 하나이고, 갈래 다음 노선 표 차례다.
 /// 날짜는 늘 준다(찾기·지도는 오늘, 한 번에 기록은 그 날). 범위 날짜는 그 안 어느 날이든 가능하면 본다.
+/// [nodes]를 주면 역 묶음 대신 그 노드들만 본다: 옮긴 역의 옛 노드를 새 역의 상태로 적지 않는 찾기 줄과 역 상세의 자리별 줄이 쓴다.
 /// 생성 흐름이라 같은 사슬의 다른 노선 칸은 보지 않는다([Network.edgeOwned]).
-List<StationLine> stationLinesOn(Network net, String node, DateSpan day) {
+List<StationLine> stationLinesOn(Network net, String node, DateSpan day, {Iterable<String>? nodes}) {
   final open = _openLines(net, day);
   final best = <String, StationLine>{};
-  for (final n in net.stationNodes(node)) {
+  for (final n in nodes ?? net.stationNodes(node)) {
     for (final route in net.routesAt(n)) {
       if (!net.stops(route).any((stop) => stop.node == n && stop.isStop)) continue;
       final line = net.routes[route]!.lineId;

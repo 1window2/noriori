@@ -13,5 +13,6 @@ import compile.c5_period     # 재설계 표·line_period
 import compile.c5_number     # 역 번호
 import compile.c5_train      # 이름 있는 열차·직통 띠
 import compile.c5_color      # 노선 색 결과 표, master 커밋
+import compile.c5_site       # 지도 자리(node.site)
 import compile.c6_names      # 이름 정리와 names.sqlite
 import compile.c7_report     # 참조 검사·보고서·멈춤·바꿔치기

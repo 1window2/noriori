@@ -452,7 +452,7 @@ class _HistoryState extends ConsumerState<_History> {
     final folded = !_all && rows.length > _History.most;
     final shown = folded ? [rows.first, ...rows.skip(rows.length - 4)] : rows;
     // 지금도 여는 역이면 선이 마지막 일 아래로 이어진다
-    final open = widget.detail.status != StationStatus.closed;
+    final open = widget.detail.status != StationStatus.closed || widget.detail.rows.any((row) => row.running);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

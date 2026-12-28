@@ -168,7 +168,7 @@ void main() {
 void markTests() {
   test('폐선 섞인 환승역의 탄 표시도 그 화면의 한 벌(sc)에만 칠해 두 자리에 겹치지 않는다 (13회차 핫픽스)', () {
     const paints = StationPaints(
-      groups: {7: MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
+      sites: {7: MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
       hubs: {'sh_a': MarkPaint(StationMark.passed, jr: StationMark.passed, other: StationMark.passed)},
       platforms: {'n_a': MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
     );

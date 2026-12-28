@@ -6,6 +6,7 @@ import sys,os,re,json,math,sqlite3,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from common import decode_polyline,open_ro
+from map_points import nearest
 GAP_LINE=.02   # 같은 노선의 이웃 끝 간격 (km)
 GAP_ANY=.3     # 다른 노선까지 포함한 이웃 끝 간격 (km)
 END=.3         # 끝점과 역의 거리 (km)
@@ -127,7 +128,9 @@ TILE_TURN={} # 현행 칸 -> z14 앞뒤 35 m 창에서 가장 크게 꺾인 [각
 TILE_NEEDLE={}  # 「칸|꼭짓점 번호」 또는 「노드|칸|칸」 -> z14 겹쳐 되돌아오는 바늘 [겹친 m, 되돌아간 각] (3 m 넘는 곳만). 12회차 바늘 감사(tile_needle)
 TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
 TILE_ST={}   # 역 점 노드 -> z14 타일 station 층 [경도, 위도, ja, ko, en] (타일 안쪽 점만, 버퍼 점 제외)
-TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 대표 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
+TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 묶음 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
+TILE_CLOSED={}  # 폐역 점(closed 1, 숨기지 않음)의 대표 노드 -> z14 점 [경도, 위도]. 회귀 대조(closeddot)가 읽는다
+TILE_STP={}  # 역 점 노드 -> z14 station 속성
 TILE_HUB={}  # (환승역 배치, sc) -> z14 hubnode 점 (경위도, 파일). sc는 폐선 섞인 환승역의 두 벌('a' 모든 승강장, 'o' 지금 승강장만), 섞이지 않으면 ''
 TILE_HUBP={} # (환승역 배치, sc) -> z14 hubnode 속성
 TILE_PLAT={} # (환승역 배치, 승강장 묶음) -> z14 platform 속성
@@ -151,7 +154,7 @@ if os.path.exists(_tf[0]):
                     if gt_!=1 or 'node' not in pr_:continue
                     for q_ in ps_:
                         if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:
-                            TILE_ST[pr_['node']]=[*mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_.get('ja'),pr_.get('ko'),pr_.get('en')];TILE_STF[pr_['node']]=os.path.basename(p_)
+                            TILE_ST[pr_['node']]=[*mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_.get('ja'),pr_.get('ko'),pr_.get('en')];TILE_STF[pr_['node']]=os.path.basename(p_);TILE_STP[pr_['node']]=pr_
                             if pr_.get('sh'):TILE_STSH.add(pr_['node'])
                             TILE_DOT.append(('station',mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_['node'],pr_.get('closed',0),pr_.get('sc') or '',pr_.get('sh',0)))
             if dec_.get('hubnode'):
@@ -469,7 +472,8 @@ if os.path.exists(_tf[0]):
             # 그 노드의 역 자리: 노드 좌표, z14 역 점(묶음 대표), 환승역 승강장 점
             sp_=[x_ for x_ in [_MP.get(n_),tuple(TILE_ST[n_][:2]) if n_ in TILE_ST else None]+_SPL.get(n_,[]) if x_]
             _needle((n_,e1_,e2_),f"{ja.get(n_,n_)} 칸 {_MN[e1_]}→{_MN[e2_]} 이음",_leg(PA_,cA_,0,1),_leg(PB_,cB_,0,1),_plane(sp_,o_))
-    # 역 묶음 대표 점 (11회차 독립 전수 점검 I1). 지도 역 점은 역 묶음(node_public.group_id)마다 하나이고, 그 점의 node·ja·ko·en은 대표 노드의 것이다.
+    # 역 점 (11회차 독립 전수 점검 I1). 지도 역 점은 지도 자리마다 하나다: 역 묶음(node_public.group_id)의 점과, 그 점에서 30 m 넘게 떨어진 폐역(node.site)의 제 점.
+    # 그 점의 node·ja·ko·en은 대표 노드의 것이다.
     # 대표를 환승역 먼저 고르면 옮긴 역(node_move)의 옛 노드가 옛 환승역(hub_member)에 들어 있을 때 지금 역 대신 옛 노드가 뽑혀 오늘 지도에 옛 이름표가 붙었다(宇多津 등 10묶음).
     # 지금 노드(정차 기간이 끝나지 않은 노드, 좌표 있음)가 있는 묶음은 z14 station 층(rail.pmtiles·rail-osm.pmtiles)에 점이 있어야 하고, 그 점의 대표 노드가 지금 노드여야 하며,
     # ja·ko·en이 그 노드의 오늘 이름(기간·노선 없는 이름 행, gen_tiles와 같은 행)과 같아야 한다(station_rep, 빌드 실패 등급)
@@ -480,28 +484,41 @@ if os.path.exists(_tf[0]):
     _GM=collections.defaultdict(list)
     for n_,g_ in m.execute('select id,group_id from node_public'):_GM[g_].append(n_)
     _NG={n_:g_ for g_,ns_ in _GM.items() for n_ in ns_}
+    _SITE=dict(m.execute('select id,site from node_public where site is not null'))
+    _GN=dict(m.execute('select id,n from station_group'))
     _SG2=collections.defaultdict(list)
     for n_ in TILE_ST:
-        if n_ in _NG:_SG2[_NG[n_]].append(n_)
+        if n_ in _NG and n_ not in _SITE:_SG2[_NG[n_]].append(n_)
     for g_ in sorted(_GM):
         now_=sorted(x_ for x_ in _GM[g_] if x_ in stop and x_ in _MP)
         tn_=_SG2.get(g_) or []
         if len(_GM[g_])>1 and tn_:TILE_STATION[g_]=[tn_[0],round(TILE_ST[tn_[0]][0],7),round(TILE_ST[tn_[0]][1],7),TILE_ST[tn_[0]][2]]
+        at_=[x_ for x_ in _GM[g_] if x_ in _MP and x_ not in _SITE]
+        if at_ and len(tn_)!=1:F['station_rep'].append((g_,f"역 묶음 {g_} ({ja.get(at_[0],at_[0])}) z14 묶음 점이 {len(tn_)}개: {', '.join(sorted(tn_))}"))
+        for t_ in tn_:
+            if TILE_STP[t_].get('g')!=_GN.get(g_):F['station_rep'].append((g_,f"역 묶음 {g_} 점 {t_}의 g {TILE_STP[t_].get('g')}가 묶음 번호 {_GN.get(g_)}와 다름"))
         if not now_:continue
-        if not tn_:F['station_rep'].append((g_,f"역 묶음 {g_} ({ja.get(now_[0],now_[0])}) 지금 노드가 있는데 z14 역 점이 없음"));continue
         for t_ in tn_:
             if t_ not in now_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점이 지금 노드가 아닌 {t_} ({TILE_ST[t_][2]}), 지금 노드 {', '.join(now_)}"));continue
             bad_=[l_ for i_,l_ in enumerate(('ja','ko','en')) if TILE_ST[t_][2+i_]!=_LB.get(t_,{}).get(l_)]
             if bad_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점 {t_} 이름표 {','.join(bad_)}가 오늘 이름과 다름: {[TILE_ST[t_][2+('ja','ko','en').index(l_)] for l_ in bad_]} ≠ {[_LB.get(t_,{}).get(l_) for l_ in bad_]}"))
-        if len(tn_)>1:F['station_rep'].append((g_,f"역 묶음 {g_} z14 역 점이 {len(tn_)}개: {', '.join(sorted(tn_))}"))
+    TILE_CLOSED.update({n_:[round(v_[0],7),round(v_[1],7)] for n_,v_ in sorted(TILE_ST.items()) if TILE_STP[n_].get('closed')==1 and n_ not in TILE_STSH})
+    # 떨어진 폐역의 자리: 번호마다 점이 하나이고, g가 그 번호, closed 1이다. 번호는 묶음 번호와 겹치지 않고 한 묶음의 지금 서지 않는 노드만 가진다
+    _SN=collections.defaultdict(list)
+    for n_,k_ in sorted(_SITE.items()):_SN[k_].append(n_)
+    for k_,ns_ in sorted(_SN.items()):
+        t_=[x_ for x_ in ns_ if x_ in TILE_ST];who_=f"자리 {k_} ({', '.join(ja.get(x_,x_) for x_ in ns_)})"
+        if k_ in _GN.values() or len({_NG[x_] for x_ in ns_})>1 or any(x_ in stop for x_ in ns_):F['station_rep'].append((ns_[0],f"{who_}: 번호가 묶음 번호와 겹치거나, 여러 묶음·지금 서는 노드가 듦"))
+        if len(t_)!=1:F['station_rep'].append((ns_[0],f"{who_} z14 역 점이 {len(t_)}개"));continue
+        if TILE_STP[t_[0]].get('g')!=k_ or TILE_STP[t_[0]].get('closed')!=1 or t_[0] in TILE_STSH:F['station_rep'].append((ns_[0],f"{who_} 점의 속성이 자리와 다름: {TILE_STP[t_[0]]}"))
     # 간접환승 선 끝 (11회차 핫픽스). walk 선(rail.pmtiles·rail-osm.pmtiles)의 두 끝은 그 역의 지도 표식 위에 있어야 한다: 환승역 배치(sh_)면 z14 hubnode 점,
-    # 아니면 그 역 묶음의 z14 station 점. 5 m 넘게 떨어지면 실패다(walk_end). OSM 선 위 역 점에 닿는 선이 rail.pmtiles에 있으면 OSM 좌표가 섞인 것이라 실패다(ODbL)
+    # 떨어진 폐역이면 그 노드의 z14 station 점, 아니면 그 역 묶음의 z14 station 점. 5 m 넘게 떨어지면 실패다(walk_end). OSM 선 위 역 점에 닿는 선이 rail.pmtiles에 있으면 OSM 좌표가 섞인 것이라 실패다(ODbL)
     def _mark(k_,sc_=''):
         # 폐선 섞인 환승역은 선과 같은 sc의 통합 노드에 닿아야 한다. sc 없는 선(끝난 선)은 폐선을 켠 화면의 통합 노드(sc='a')다. 섞이지 않은 끝은 sc 없는 한 벌이다
         for s_ in ((sc_,'') if sc_ else ('','a')):
             if (k_,s_) in TILE_HUB:return TILE_HUB[(k_,s_)]
         # 숨긴 역 점(sh=1)은 지도에 보이지 않으므로 간접환승 선 끝 표식이 될 수 없다 (14회차 핫픽스: 숨긴 역 점에 닿던 선 44개)
-        for n_ in sorted(_GM.get(k_,())):
+        for n_ in [k_] if k_ in _SITE else sorted(x_ for x_ in _GM.get(k_,()) if x_ not in _SITE):
             if n_ in TILE_ST and n_ not in TILE_STSH:return (tuple(TILE_ST[n_][:2]),TILE_STF[n_])
         return None
     for (a_,b_,fn_,wsc_),es_ in sorted(TILE_WALK.items()):
@@ -539,15 +556,17 @@ if os.path.exists(_tf[0]):
         if mixed_ and (sum(1 for s_ in st_ if not s_)==1)!=(TILE_HUBP[(h_,'o')].get('one')==1):F['hub_sc'].append((h_,f"환승역 {h_} 지금 승강장 하나인데 one 표시가 맞지 않음"))
     # 제 점 가드 (14회차 핫픽스 own_dot·dot_cover). 환승역 배치에 든 역 묶음은 일반 역 점을 숨기는데(sh) 그 묶음 노드가 배치에 빠지거나(難波 南海·市ヶ谷 都営·高島町 横浜市営),
     # 지나가는 노선 선로가 역 점·승강장 점에서 50 m 넘게 떨어지면(厚狭 山陽新幹線·池袋 有楽町線) 그 노선에 역 표시 없이 선만 지나갔다.
-    # 보이는 점: 숨기지 않은 일반 역 점(그 역 묶음 노드 모두의 점), 승강장 점·통합 노드(nodes에 그 노드). 폐선을 끈 화면(OFF)은 closed=0이고 sc!='a', 폐선을 켠 화면(ON)은 sc!='o'.
+    # 보이는 점: 숨기지 않은 일반 역 점(그 지도 자리의 노드 모두의 점), 승강장 점·통합 노드(nodes에 그 노드). 폐선을 끈 화면(OFF)은 closed=0이고 sc!='a', 폐선을 켠 화면(ON)은 sc!='o'.
     # own_dot: 지금 서는 (노드, 노선) 가운데 그 노선이 그 노드를 지나는 것(그 노선 지금 칸 둘 이상)은 두 화면 모두에서 보이는 제 점이 그 노선 z14 선(그 노드에 닿는 칸)에서 50 m 안에 있어야 한다.
-    # dot_cover: 지금 서는 노드(좌표 있음)는 OFF 화면에, 한 번이라도 선 노드(좌표 있음)는 ON 화면에 보이는 점이 하나 이상 있어야 한다
+    # dot_cover: 지금 서는 노드(좌표 있음)는 OFF 화면에, 한 번이라도 선 노드(좌표 있음)는 ON 화면에 보이는 점이 하나 이상 있어야 한다.
+    # 폐역은 그 점이 제 노선 가운데 하나의 선로 위 제 자리(그 노드에 닿는 칸의 z14 선에서 노드 좌표에 가장 가까운 곳)에서 50 m 안이어야 한다. 묶음의 점을 거리 없이 모든 노드의 점으로 세면
+    # 옮긴 역의 옛 자리에 점이 없는 것을 놓친다(南稚内（旧） 961 m 등 302노드). 칸의 선이 없는 폐역은 견줄 자리가 없어 보지 않는다
     OWN_M=50.0
     _DOTN=collections.defaultdict(list)   # 노드 -> [(경위도, OFF에 보임, ON에 보임)]
     for ly_,pt_,ns_,cl_,sc_,sh_ in TILE_DOT:
         if ly_=='station':
             if sh_:continue
-            ns_=_GM.get(_NG.get(ns_),[ns_])
+            ns_=_SN[_SITE[ns_]] if ns_ in _SITE else [x_ for x_ in _GM.get(_NG.get(ns_),[ns_]) if x_ not in _SITE]
         for n_ in ns_:
             if n_:_DOTN[n_].append((pt_,not cl_ and sc_!='a',sc_!='o'))
     _LIVE=collections.defaultdict(set)   # (노드, 노선) -> 그 노드에 닿는 그 노선 지금 칸
@@ -570,11 +589,26 @@ if os.path.exists(_tf[0]):
             if len(es_)<2:break
             if best_[i_] is None or best_[i_]>OWN_M:F['own_dot'].append((n_,f"{ja.get(n_,n_)} {ln.get(l_,l_)} {v_}에서 그 노선 z14 선 {OWN_M:.0f} m 안에 보이는 제 점이 없음 (가장 가까운 점 {'없음' if best_[i_] is None else f'{best_[i_]:.1f} m'})"))
     _EVER={r[0] for r in m.execute('select distinct node_id from route_stop where is_stop=1')}
+    _EOF=collections.defaultdict(list)
+    for e_,ab_ in _ME.items():
+        for n_ in set(ab_):_EOF[n_].append(e_)
+    _EL=collections.defaultdict(set)
+    for e_,l_ in m.execute('select distinct edge_id,line_id from edge_attr'):_EL[e_].add(l_)
     for n_ in sorted(_EVER):
         if n_ not in _MP:continue
         ds_=_DOTN.get(n_,())
         if n_ in stop and not any(o_ for _,o_,_ in ds_):F['dot_cover'].append((n_,f"{ja.get(n_,n_)} 지금 서는 노드인데 폐선을 끈 화면에 보이는 점이 없음"))
-        if not any(o_ for _,_,o_ in ds_):F['dot_cover'].append((n_,f"{ja.get(n_,n_)} 선 적이 있는 노드인데 폐선을 켠 화면에 보이는 점이 없음"))
+        if not any(o_ for _,_,o_ in ds_):F['dot_cover'].append((n_,f"{ja.get(n_,n_)} 선 적이 있는 노드인데 폐선을 켠 화면에 보이는 점이 없음"));continue
+        if n_ in stop:continue
+        own_={}
+        for e_ in _EOF.get(n_,()):
+            for pc_ in TPC.get(_MN.get(e_),()):
+                if len(pc_)<2:continue
+                hit_=nearest(_MP[n_][1],_MP[n_][0],pc_)
+                for l_ in _EL.get(e_,('',)):own_[l_]=min(hit_,own_.get(l_,hit_))
+        if not own_:continue
+        far_=min(d(pt_,(lo_,la_)) for _,la_,lo_ in own_.values() for pt_,_,o_ in ds_ if o_)*1000
+        if far_>OWN_M:F['dot_cover'].append((n_,f"{ja.get(n_,n_)} 폐역의 점이 제 선로 위 자리에서 {far_:.0f} m"))
 else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_gap_old·tile_back·tile_turn·tile_needle·station_rep·walk_end·platform_closed·hub_sc·own_dot·dot_cover)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
@@ -654,9 +688,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_gap_old=TILE_GAP_OLD,tile_end=TILE_END,tile_back=TILE_BACK,tile_turn=TILE_TURN,tile_needle=TILE_NEEDLE,tile_station=TILE_STATION,walk_end=WALK_END,own_dot=OWN_DOT)
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_gap_old=TILE_GAP_OLD,tile_end=TILE_END,tile_back=TILE_BACK,tile_turn=TILE_TURN,tile_needle=TILE_NEEDLE,tile_station=TILE_STATION,tile_closed=TILE_CLOSED,walk_end=WALK_END,own_dot=OWN_DOT)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_gap_old','tile_end','tile_back','tile_turn','tile_needle','tile_station','walk_end','own_dot')})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_gap_old','tile_end','tile_back','tile_turn','tile_needle','tile_station','tile_closed','walk_end','own_dot')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

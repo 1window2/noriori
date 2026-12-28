@@ -144,8 +144,8 @@ void main() {
     // 승하차 a1·a2(같은 묶음)와 b, 역 방문 b(겹침)·c
     final network = Network(data);
     final marks = stationMarks(network, alighted: const ['a1', 'a2', 'b'], visited: const ['b', 'c'], ridden: const []);
-    final boarded = boardedCount(data, const ['a1', 'a2', 'b'], marks.stepped);
-    final visits = VisitsData(total: marks.stepped.length, closed: 0, byPref: const [], boarded: boarded);
+    final boarded = boardedCount(data, const ['a1', 'a2', 'b'], marks.steppedGroups);
+    final visits = VisitsData(total: marks.steppedGroups.length, closed: 0, byPref: const [], boarded: boarded);
     expect((visits.boarded, visits.visitedOnly, visits.total), (2, 1, 3));
     expect(visits.boarded + visits.visitedOnly, visits.total);
   });

@@ -189,7 +189,8 @@ _hidg-={n_.get('group') for k_,n_ in nodes.items() if not (adj.get(k_) and all(_
 _usedg={n['group'] for n in nodes.values() if n.get('group')}
 _gl=[x for x in groups if x['id'] in _usedg]
 t('station_group',['id','n'],[(g['id'],i+1) for i,g in enumerate([x for x in _gl if x['id'] not in _hidg]+[x for x in _gl if x['id'] in _hidg])])
-t('node',['id','kind','group_id','pref','export_name'],[(n['id'],n['kind'],n.get('group'),n.get('pref'),n.get('export_name')) for n in nodes.values()])
+# 지도 자리(site)는 배치와 선형을 다 쓴 뒤 compile/c5_site.py가 채운다
+t('node',['id','kind','group_id','pref','export_name','site'],[(n['id'],n['kind'],n.get('group'),n.get('pref'),n.get('export_name'),None) for n in nodes.values()])
 t('hub',['id','source','verified'],[(h['id'],json.dumps(h.get('source'),ensure_ascii=False),int(bool(h.get('verified')))) for h in hubs])
 t('hub_member',['hub_id','node_id'],[(h['id'],n) for h in hubs for n in h['nodes']])
 _ATTR_OF=collections.defaultdict(list)
@@ -604,8 +605,13 @@ for _i in range(6):
     _ho,_po=_layout(_SUP,_FORCE)
 _left,_=_sup_pass(_po)
 if _left:raise SystemExit(f'환승역 배치 보완 뒤에도 배치에 빠진 노드가 있습니다: {_left}')
-WARN['station_platform_supplement']=sorted(_SUPN)
-print('환승역 배치 보완',len(_SUPN),'옛 노드를 새 노드 묶음에',len(_FORCE),sorted(_SUPN)[:80])
+# 새 노드의 묶음에 넣은 옛 노드 가운데 제 좌표가 그 승강장에서 30 m 넘게 떨어진 것은 배치에서 뺀다. 거리와 상관없이 넣으면 새 역만 탄 기록이 옛 자리까지 칠하고 옛 선로 끝에는 점이 없다.
+# 뺀 노드는 제 자리(node.site)에 점을 찍는다(compile/c5_site.py). 새 노드가 남으므로 승강장 묶음과 통합 노드는 그대로다
+SITE_M=30.0
+_AWAY={n_ for _,_,n_,_,la_,lo_ in _po if (n_,None) in _FORCE and math.hypot((_pos[n_][1]-lo_)*math.cos(math.radians(la_))*111320,(_pos[n_][0]-la_)*110570)>SITE_M}
+_po=[r_ for r_ in _po if r_[2] not in _AWAY]
+WARN['station_platform_supplement']=sorted(set(_SUPN)-_AWAY)
+print('환승역 배치 보완',len(_SUPN),'옛 노드를 새 노드 묶음에',len(_FORCE),'떨어져 있어 뺀 옛 노드',len(_AWAY),sorted(_AWAY))
 t('station_hub',['id','lat','lon','kind','clusters'],_ho)
 t('station_platform',['hub_id','cluster_id','node_id','line_id','lat','lon'],_po)
 print('환승역 배치',len(_ho),'승강장 묶음',len({(h,c) for h,c,_,_,_,_ in _po}),'대표 역을 쓴 곳',sum(1 for x in _ho if x[3]=='representative'))

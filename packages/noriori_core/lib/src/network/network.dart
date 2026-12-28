@@ -527,6 +527,26 @@ final class Network {
   /// 그 역의 묶음 ID. 묶음이 없는 역은 자기 ID다.
   String groupOf(String node) => data.nodeGroups[node] ?? node;
 
+  /// 지도에서 그 역을 그리는 점의 번호(타일 `g`). 떨어진 옛 자리의 폐역은 제 번호([NetworkData.nodeSites]), 나머지는 역 묶음 번호다.
+  int? siteOf(String node) => data.nodeSites[node] ?? data.groupNumbers[data.nodeGroups[node]];
+
+  /// 그 폐역과 같은 떨어진 자리에 그리는 노드. 역 묶음의 점에 그리는 역이면 비어 있다.
+  Set<String> ownSiteNodes(String node) {
+    final site = data.nodeSites[node];
+    return {if (site != null) for (final other in stationNodes(node)) if (data.nodeSites[other] == site) other};
+  }
+
+  /// 노드 → 환승역. 지도의 승강장 배치([NetworkData.hubs])에, 새 역이 환승역 배치에 든 떨어진 폐역을 더한 것이다.
+  /// 역 상세·방문·기록 목록이 한 역으로 보는 단위다. 지도의 칠은 [NetworkData.hubs]를 본다.
+  late final Map<String, String> stationHubs = withSites(data.hubs);
+
+  /// [hubs]에 떨어진 폐역을 더한다([stationHubs]).
+  Map<String, String> withSites(Map<String, String> hubs) => {
+        ...hubs,
+        for (final node in data.nodeSites.keys)
+          if (!hubs.containsKey(node)) node: ?stationNodes(node).map((other) => hubs[other]).nonNulls.firstOrNull,
+      };
+
   /// 같은 역인가. 묶음이 있으면 묶음으로 본다 (DESIGN §2.8 B).
   bool sameStation(String a, String b) {
     final groups = data.nodeGroups;
@@ -550,7 +570,7 @@ final class Network {
   /// 지운 여정의 두 끝, 선로만 이어졌던 두 역).
   TransferKind? transferKind(String a, String b, DateSpan? day) {
     if (sameStation(a, b)) return TransferKind.direct;
-    if (data.hubs[a] case final hub? when hub == data.hubs[b]) return TransferKind.direct;
+    if (stationHubs[a] case final hub? when hub == stationHubs[b]) return TransferKind.direct;
     final rows = [...?_walks[a]?[b]?.where((row) => !row.track)];
     if (rows.isEmpty) return null;
     final open = day == null ? rows : [for (final row in rows) if (stateOfPeriod(day, row.period).possible) row];

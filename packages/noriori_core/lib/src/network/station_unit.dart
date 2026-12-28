@@ -3,8 +3,9 @@ import 'network.dart';
 import 'network_data.dart';
 
 /// 역 기준 화면이 보는 노드. 환승역에 든 역이면 그 환승역의 모든 노드, 아니면 역 묶음의 모든 노드다.
-/// [hubOf]는 노드 → 환승역(`sh_` + 노드 ID)이다.
-Set<String> stationScopeNodes(Network network, Map<String, String> hubOf, String station) {
+/// [hubs]는 노드 → 환승역(`sh_` + 노드 ID)이다. 새 역이 환승역에 든 떨어진 폐역([Network.withSites])도 그 환승역의 노드다.
+Set<String> stationScopeNodes(Network network, Map<String, String> hubs, String station) {
+  final hubOf = identical(hubs, network.stationHubs) ? hubs : network.withSites(hubs);
   final hub = station.startsWith(_hubPrefix) ? station : hubOf[station];
   final seeds = {
     if (!station.startsWith(_hubPrefix)) station,
@@ -23,7 +24,7 @@ const _archivePrefix = 'a_';
 /// 역 상세가 한 역으로 다루는 단위 (DESIGN §8.4). 지도의 환승역이 있으면 그 환승역, 없으면 역 묶음이다.
 /// 열람 전용 역(`a_…`)은 노드 없이 [archive]만 가진다.
 final class StationUnit {
-  const StationUnit({required this.key, required this.nodes, required this.main, this.hub, this.platform, this.archive});
+  const StationUnit({required this.key, required this.nodes, required this.main, this.hub, this.platform, this.archive, this.site = const {}});
 
   /// 같은 역인지 가리는 열쇠. 어느 노드로 열었든 같은 역이면 같다.
   final String key;
@@ -43,6 +44,17 @@ final class StationUnit {
   /// 열람 전용 역 ID.
   final String? archive;
 
+  /// 떨어진 옛 자리의 폐역(東名（旧）)으로 열었을 때 그 자리의 노드. 머리글(상태·번호)과 앞의 노선 줄(이웃 역·마지막 해)은 이 노드들만의 것이고,
+  /// [nodes]의 나머지 노선은 「이 역의 다른 노선」이다. 연혁·방문·기록은 [nodes] 전부다. 다른 역은 비어 있다.
+  final Set<String> site;
+
+  /// [site]만의 단위와 그 나머지의 단위. [site]가 비면 null이다.
+  (StationUnit here, StationUnit rest)? get split {
+    if (site.isEmpty) return null;
+    final others = nodes.difference(site);
+    return (StationUnit(key: key, nodes: site, main: main), StationUnit(key: key, nodes: others, main: others.firstOrNull ?? main));
+  }
+
   bool get viewOnly => archive != null;
 
   /// 역 기준 기록 목록(`/rides?station=`)과 방문을 묻는 ID.
@@ -61,7 +73,7 @@ final class StationUnit {
 /// 환승역이 아닌 역을 노드로 열면 [StationUnit.platform]은 없다: 역 하나를 연 것이지 그 안의 승강장을 고른 것이 아니다.
 StationUnit? stationUnitOf(Network network, String id) {
   if (id.startsWith(_archivePrefix)) return StationUnit(key: id, nodes: const {}, main: id, archive: id);
-  final hubOf = network.data.hubs;
+  final hubOf = network.stationHubs;
   final isHub = id.startsWith(_hubPrefix);
   final nodes = {
     for (final node in stationScopeNodes(network, hubOf, id))
@@ -70,13 +82,15 @@ StationUnit? stationUnitOf(Network network, String id) {
   if (nodes.isEmpty) return null;
   if (!isHub && !nodes.contains(id)) return null;
   final hub = isHub ? id : (hubOf[id] ?? nodes.map((node) => hubOf[node]).nonNulls.firstOrNull);
+  final site = isHub ? const <String>{} : network.ownSiteNodes(id);
   final main = isHub ? (nodes.contains(id.substring(_hubPrefix.length)) ? id.substring(_hubPrefix.length) : nodes.first) : id;
   return StationUnit(
     key: hub ?? network.groupOf(id),
     nodes: nodes,
     main: main,
     hub: hub,
-    platform: !isHub && hub != null && nodes.length > 1 ? id : null,
+    platform: !isHub && hub != null && nodes.length > 1 && site.isEmpty ? id : null,
+    site: site,
   );
 }
 
@@ -104,7 +118,7 @@ List<StationTransfer> stationTransfers(Network network, StationUnit unit, DateSp
       if (unit.nodes.contains(other) || network.transferKind(node, other, day) != TransferKind.indirect) continue;
       // 그날 서는 역만 갈아탈 수 있다
       if (!network.routesAt(other).any((route) => network.stopsOn(route, other, day))) continue;
-      final key = network.data.hubs[other] ?? network.groupOf(other);
+      final key = network.stationHubs[other] ?? network.groupOf(other);
       final meters = network.walkMeters(node, other);
       final held = found[key];
       if (held == null || (meters ?? _far) < (held.meters ?? _far)) found[key] = StationTransfer(node: other, meters: meters);

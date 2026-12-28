@@ -398,6 +398,7 @@ final class NetworkData {
     required this.publicNodes,
     required this.nodeGroups,
     this.groupNumbers = const {},
+    this.nodeSites = const {},
     this.services = const [],
     this.trains = const [],
     this.corridors = const [],
@@ -451,8 +452,12 @@ final class NetworkData {
   final List<NetCorridor> corridors;
   final Map<String, String> nodeGroups;
 
-  /// 역 묶음의 정수 키. 지도 타일의 `g`와 같다.
+  /// 역 묶음의 정수 키. 그 묶음의 점이 지도 타일에서 쓰는 `g`다.
   final Map<String, int> groupNumbers;
+
+  /// 노드 → 제 지도 자리 번호(`node.site`). 역 묶음의 점에서 떨어진 자리에 제 점이 있는 폐역(東名（旧）)만 있다. [groupNumbers]와 겹치지 않는다.
+  /// 자리는 지도 표시만 가른다: 길찾기·열차 정차·방문 역 수·기록 묶기는 [nodeGroups]를 본다. 읽을 때는 [Network.siteOf]를 쓴다.
+  final Map<String, int> nodeSites;
   final List<NetOperator> operators;
 
   /// 팩에 든 노선 순서. 시드의 순서라 한 회사의 간선이 먼저 온다.

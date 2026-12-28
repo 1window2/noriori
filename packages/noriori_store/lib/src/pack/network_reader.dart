@@ -44,7 +44,7 @@ final class NetworkReader {
       SELECT n, unit_key, carryover, edge_id, m, class, $periodColumns
       FROM master.denominator_unit ORDER BY rowid
     ''');
-    final nodes = await _rows('SELECT id, group_id FROM master.node_public');
+    final nodes = await _rows('SELECT id, group_id, site FROM master.node_public');
     final operators = await _rows('SELECT id, category FROM master.operator ORDER BY rowid');
     final lines = await _rows('SELECT id, type, rule_class FROM master.line ORDER BY rowid');
     final prefs = await _rows('SELECT edge_id, pref, km FROM master.edge_pref');
@@ -244,6 +244,7 @@ final class NetworkReader {
         for (final row in await _rows('SELECT id, n FROM master.station_group'))
           row.read<String>('id'): row.read<int>('n'),
       },
+      nodeSites: {for (final row in nodes) row.read<String>('id'): ?row.readNullable<int>('site')},
       // 걸어서 갈아타는 다른 이름 역 쌍과, 그 두 역의 선로가 이어진 기간. 상대 역은 이름이 다를 때만 적혀 있다 (DESIGN §14.1).
       // route_link에는 환승으로 인정한 쌍만 있어 갈래가 늘 간접환승이다. 노선 화면·지도의 환승 표시와 같은 행이다. walk_pair는 도보환승이고 걷는 시간을 함께 가진다
       walks: [

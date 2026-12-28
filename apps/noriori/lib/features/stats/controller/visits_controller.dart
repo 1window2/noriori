@@ -28,7 +28,7 @@ int boardedCount(NetworkData data, Iterable<String> alighted, Set<int> stepped) 
 
 /// 방문 역 수는 역 방문과 승하차역의 합이다. 완주율과 별도 지표다 (DESIGN §5.2).
 final visitsDataProvider = FutureProvider.autoDispose<VisitsData>((ref) async {
-  final stepped = ref.watch(stationMarksProvider).stepped;
+  final stepped = ref.watch(stationMarksProvider).steppedGroups;
   final network = ref.watch(networkProvider);
   final alighted = ref.watch(alightedNodesProvider).value ?? const <String>{};
   final prefs = await ref.watch(packReaderProvider).groupPrefs(stepped);

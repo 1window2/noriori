@@ -14,7 +14,7 @@ import 'service_splitter.dart';
 // - 노선 이름 그대로 안내하는 노선(京葉線 등)은 계통 행이 없다. 그 노선 자체의 기호는 화면이 맨 앞에 더한다
 //   (앱 `stationBadgesProvider`).
 
-/// 역 [node](같은 역 묶음 포함)에서 법적 노선 [lineId]를 달리고 [day]에 그 역에 서는 운행 계통(차례대로).
+/// 역 [node](같은 역 묶음 포함, [nodes]를 주면 그 노드들만)에서 법적 노선 [lineId]를 달리고 [day]에 그 역에 서는 운행 계통(차례대로).
 /// [day]가 null이면 지금 판이고 끝난 계통은 뺀다. [sameNamed]는 법적 노선과 이름이 같은 계통(계통 → 노선)이다.
 /// 검색 결과 줄마다 부르므로 그날의 「노선 → 노드 → 계통」 색인을 선로망·날마다 한 번 만들어 기억한다.
 List<String> stationServices(
@@ -24,13 +24,14 @@ List<String> stationServices(
   required DateSpan? day,
   RouteMarks? marks,
   SameNames sameNamed = SameNames.none,
+  Iterable<String>? nodes,
 }) {
   final index = _StationIndex.of(network, day);
   final rows = marks ?? RouteMarks.empty;
   final byNode = index.byLine[lineId];
   if (byNode == null) return const [];
   final ids = <String>{
-    for (final n in network.stationNodes(node)) ...?byNode[n],
+    for (final n in nodes ?? network.stationNodes(node)) ...?byNode[n],
   };
   final found = [
     for (final id in ids)
@@ -105,10 +106,11 @@ final class _StationIndex {
 /// 역 [node]에서 법적 노선 [lineId]가 마지막으로 그 역에 선 날. 그 역 묶음의 그 노선 계통 정차 행과, 그 역에 닿는 그 노선 소속 칸
 /// 가운데 끝이 가장 늦은 것의 전날이다(끝이 범위면 확실한 쪽, 늦은 시작 `toLo`). 아직 다니면(끝이 열림) null이다.
 /// 정차 기간이 열려 있어도 재개가 정해지지 않은 공백(大沢 2024-12~) 중이면 그 공백이 시작될 때가 끝이다.
-String? stationLineLastDay(Network network, String node, String lineId) {
+/// [nodes]를 주면 역 묶음 대신 그 노드들만 본다.
+String? stationLineLastDay(Network network, String node, String lineId, {Iterable<String>? nodes}) {
   String? latest;
   var open = false;
-  for (final n in network.stationNodes(node)) {
+  for (final n in nodes ?? network.stationNodes(node)) {
     for (final route in network.routesAt(n)) {
       if (network.routes[route]?.lineId != lineId) continue;
       final stops = [for (final stop in network.stops(route)) if (stop.node == n && stop.isStop) stop];

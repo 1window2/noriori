@@ -391,6 +391,13 @@ def judge(c):
         r_=TS_.get(c['group']);q_=POS.get(c['node'])
         if not r_ or not q_ or r_[0]!=c['node'] or r_[3]!=c['ja']:return False
         return math.hypot((r_[1]-q_[1])*111320*math.cos(math.radians(q_[0])),(r_[2]-q_[0])*110570)<=c.get('m',50.0)
+    # 폐역 점(옮긴 역의 옛 자리): {node, lat, lon, m?}. z14 station 층에 node가 대표인 폐역 점이 있고 그 자리에서 m(기본 50) m 안인가.
+    # 선형 검사 결과(check_geometry.json의 tile_closed)를 읽는다. 결과가 없으면 판정 자료 없음
+    if k=='closeddot':
+        TC_=_doc('check_geometry.json').get('tile_closed')
+        if not TC_:return None
+        r_=TC_.get(c['node'])
+        return bool(r_) and math.hypot((r_[0]-c['lon'])*111320*math.cos(math.radians(c['lat'])),(r_[1]-c['lat'])*110570)<=c.get('m',50.0)
     # 간접환승 선 끝(11회차 핫픽스): {a, b, m?}. z14 walk 선(rail.pmtiles·rail-osm.pmtiles) a–b의 두 끝이 그 역 지도 표식(hubnode 또는 역 묶음 점)에서 m(기본 5) m 안인가.
     # 선형 검사 결과(check_geometry.json의 walk_end)를 읽는다. 결과가 없으면 판정 자료 없음
     if k=='walkend':

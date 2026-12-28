@@ -189,11 +189,11 @@ final class MarkPaint {
   String toString() => 'MarkPaint($state, jr: $jr, other: $other)';
 }
 
-/// 지도 점의 칠. 일반 역은 역 묶음 번호(타일 `g`), 환승역은 통합 노드(`sh`), 승강장 노드는 노드(`node`)가 열쇠다.
+/// 지도 점의 칠. 일반 역은 지도 자리 번호(타일 `g`, [Network.siteOf]), 환승역은 통합 노드(`sh`), 승강장 노드는 노드(`node`)가 열쇠다.
 final class StationPaints {
-  const StationPaints({this.groups = const {}, this.hubs = const {}, this.platforms = const {}});
+  const StationPaints({this.sites = const {}, this.hubs = const {}, this.platforms = const {}});
 
-  final Map<int, MarkPaint> groups;
+  final Map<int, MarkPaint> sites;
   final Map<String, MarkPaint> hubs;
 
   /// 승강장 노드는 작아서 반반으로 가르지 않는다. 둘 다 탔으면 JR이다.
@@ -293,14 +293,14 @@ StationPaints stationPaints(
     return MarkPaint(state, jr: of(jr), other: of(other));
   }
 
-  final groupNodes = <int, List<String>>{};
-  for (final MapEntry(key: node, value: group) in data.nodeGroups.entries) {
-    if (data.groupNumbers[group] case final number?) (groupNodes[number] ??= []).add(node);
+  final siteNodes = <int, List<String>>{};
+  for (final node in data.nodeGroups.keys) {
+    if (network.siteOf(node) case final site?) (siteNodes[site] ??= []).add(node);
   }
-  final groups = <int, MarkPaint>{
+  final sites = <int, MarkPaint>{
     for (final (set, state) in [(marks.stepped, StationMark.stepped), (marks.passed, StationMark.passed)])
-      for (final group in set)
-        if (groupNodes[group] case final nodes?) group: paint(nodes, state),
+      for (final site in set)
+        if (siteNodes[site] case final nodes?) site: paint(nodes, state),
   };
 
   final hubNodes = <String, List<String>>{};
@@ -322,7 +322,7 @@ StationPaints stationPaints(
     for (final node in hubOf.keys)
       if (stateOf(node) case final state?) node: paint([node], state, single: true),
   };
-  return StationPaints(groups: groups, hubs: hubs, platforms: platforms);
+  return StationPaints(sites: sites, hubs: hubs, platforms: platforms);
 }
 
 /// 환승역 「이 역에 가 봤음」에 쓰는 방문 한 건. [tone]이 null이면 역 전체 방문이다.

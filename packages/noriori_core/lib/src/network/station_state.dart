@@ -1,11 +1,12 @@
 import 'network.dart';
 import 'rail_tone.dart';
 
-/// 지도 점의 상태 (DESIGN §5.3). 값은 역 묶음의 정수 키다.
+/// 지도 점의 상태 (DESIGN §5.3). [stepped]·[passed]의 값은 지도 자리 번호([Network.siteOf])다. 새 역만 탄 기록이 떨어진 옛 역의 점을 칠하지 않는다.
 final class StationMarks {
   const StationMarks({
     this.stepped = const {},
     this.passed = const {},
+    this.steppedGroups = const {},
     this.steppedNodes = const {},
     this.passedNodes = const {},
     this.visitTones = const {},
@@ -23,6 +24,9 @@ final class StationMarks {
   /// 지나가기만 한 역. 뚫린 원이다.
   final Set<int> passed;
 
+  /// 승하차했거나 방문한 역 묶음의 번호. 방문 역 수는 이것을 센다: 옮긴 역은 어느 자리를 밟았든 한 역이다 (DESIGN §5.2).
+  final Set<int> steppedGroups;
+
   /// 노드 → 그 노드에 남긴, 갈래를 고른 방문의 갈래. 환승역의 그 갈래 반쪽만 꽉 찬다.
   final Map<String, Set<RailTone>> visitTones;
 
@@ -31,16 +35,15 @@ final class StationMarks {
   final Set<String> tonedOnlyNodes;
 
   StationMark of(Network network, String node) {
-    final data = network.data;
-    final group = data.groupNumbers[data.nodeGroups[node]];
-    if (stepped.contains(group)) return StationMark.stepped;
-    return passed.contains(group) ? StationMark.passed : StationMark.none;
+    final site = network.siteOf(node);
+    if (stepped.contains(site)) return StationMark.stepped;
+    return passed.contains(site) ? StationMark.passed : StationMark.none;
   }
 
-  /// [groups]·[nodes] 안의 점만 남긴다. 노선 단독 보기가 쓴다.
-  StationMarks within({required Set<int> groups, required Set<String> nodes}) => StationMarks(
-        stepped: stepped.intersection(groups),
-        passed: passed.intersection(groups),
+  /// [sites]·[nodes] 안의 점만 남긴다. 노선 단독 보기의 지도가 쓰고, 역 수([steppedGroups])는 비운다.
+  StationMarks within({required Set<int> sites, required Set<String> nodes}) => StationMarks(
+        stepped: stepped.intersection(sites),
+        passed: passed.intersection(sites),
         steppedNodes: steppedNodes.intersection(nodes),
         passedNodes: passedNodes.intersection(nodes),
         visitTones: {
@@ -54,7 +57,7 @@ final class StationMarks {
 /// 역 원 하나의 상태.
 enum StationMark { stepped, passed, none }
 
-/// 같은 역 묶음에서 한 곳이라도 밟았으면 그 묶음은 밟은 역이다.
+/// 같은 지도 자리(대개 역 묶음)에서 한 곳이라도 밟았으면 그 점은 밟은 역이다.
 ///
 /// [visited]는 역 전체 방문(`tone == null`)의 노드, [tonedVisits]는 갈래를 고른 방문의 (노드, 갈래)다.
 /// 갈래를 고른 방문도 그 노드와 역 묶음을 밟은 것으로 센다. 반쪽 칠은 [stationPaints]가 가린다.
@@ -66,20 +69,17 @@ StationMarks stationMarks(
   Iterable<(String, RailTone)> tonedVisits = const [],
 }) {
   final data = network.data;
-  int? group(String node) => data.groupNumbers[data.nodeGroups[node]];
   final visitTones = <String, Set<RailTone>>{};
   for (final (node, tone) in tonedVisits) {
     (visitTones[node] ??= {}).add(tone);
   }
   final whole = {...alighted, ...visited};
-  final stepped = {
-    for (final node in whole) ?group(node),
-    for (final node in visitTones.keys) ?group(node),
-  };
   final steppedNodes = {...whole, ...visitTones.keys};
+  final stepped = {for (final node in steppedNodes) ?network.siteOf(node)};
   return StationMarks(
     stepped: stepped,
-    passed: {for (final node in ridden) ?group(node)}.difference(stepped),
+    passed: {for (final node in ridden) ?network.siteOf(node)}.difference(stepped),
+    steppedGroups: {for (final node in steppedNodes) ?data.groupNumbers[data.nodeGroups[node]]},
     steppedNodes: steppedNodes,
     passedNodes: ridden.toSet().difference(steppedNodes),
     visitTones: visitTones,

@@ -20350,6 +20350,13 @@ null
 {"id": "v130-old-azumada-line-east", "round": 15, "cause": "v130-old-track", "kind": "geomsrc", "a": "n_honshamae_toyohashi", "b": "n_azumada_old", "source": "hand", "basis": "판 2026-12-27.5: 東田本線 옛 종점까지의 선로"},
 {"id": "v130-old-azumada-pos", "round": 15, "cause": "v130-old-track", "kind": "pos", "node": "n_azumada_old", "lat": 34.764093, "lon": 137.412362, "basis": "판 2026-12-27.5: 1945년 시가도의 선로 끝(오차 20 m)"},
 {"id": "v130-old-sendai-pos", "round": 15, "cause": "v130-old-track", "kind": "pos", "node": "n_sendai_senseki_old", "lat": 38.261755, "lon": 140.883719, "basis": "판 2026-12-27.5: 지상 仙石線 仙台의 실제 자리(1952-11-02 공중사진). 전 좌표는 지금 지하선 위라 530 m 어긋남"},
+{"id": "v130-site-minami-wakkanai", "round": 15, "cause": "v130-site", "kind": "closeddot", "node": "n_minami_wakkanai_old", "lat": 45.4047, "lon": 141.67528, "m": 30, "basis": "판 2026-12-28.3: 南稚内（旧） 점은 제 옛 선로 위에 선다(묶음 점과 961 m)"},
+{"id": "v130-site-tona", "round": 15, "cause": "v130-site", "kind": "closeddot", "node": "n_tona_old", "lat": 38.37027, "lon": 141.14225, "m": 30, "basis": "판 2026-12-28.3: 東名（旧） 점은 제 옛 선로 위에 선다(묶음 점과 577 m)"},
+{"id": "v130-site-shiojiri", "round": 15, "cause": "v130-site", "kind": "closeddot", "node": "n_shiojiri_old", "lat": 36.11014, "lon": 137.95164, "m": 30, "basis": "판 2026-12-28.3: 塩尻（旧） 점은 제 옛 선로 위에 선다(묶음 점과 575 m)"},
+{"id": "v130-site-matsuida", "round": 15, "cause": "v130-site", "kind": "closeddot", "node": "n_matsuida_old", "lat": 36.31611, "lon": 138.78666, "m": 30, "basis": "판 2026-12-28.3: 松井田（旧） 점은 제 옛 선로 위에 선다(묶음 점과 899 m)"},
+{"id": "v130-site-hakata", "round": 15, "cause": "v130-site", "kind": "closeddot", "node": "n_hakata_old", "lat": 33.59314, "lon": 130.41605, "m": 30, "basis": "판 2026-12-28.3: 博多（旧） 점은 제 옛 선로 위에 선다(환승역 배치에서 새 역 승강장에 묶여 있던 옛 노드)"},
+{"id": "v130-site-sendai", "round": 15, "cause": "v130-site", "kind": "closeddot", "node": "n_sendai_senseki_old", "lat": 38.26175, "lon": 140.88372, "m": 30, "basis": "판 2026-12-28.3: 仙台（旧） 점은 제 옛 선로 위에 선다(지금 선로로 178 m 끌려가던 점)"},
+{"id": "v130-site-nosh-hakata", "round": 15, "cause": "v130-site", "kind": "nosh", "node": "n_hakata_old", "basis": "판 2026-12-28.3: 새 역 승강장에서 30 m 넘게 떨어진 옛 노드는 환승역 배치에 두지 않음"},
 {"id": "v130-old-echizen-name", "round": 15, "cause": "v130-old-track", "kind": "nmrow", "etype": "service", "node": "s_echizen_mikuni", "lang": "ja", "text": "三国芦原線（福井–三国港）", "valid_to": "2003-02-01", "basis": "판 2026-12-27.5: 운행 계통 이름의 기간을 세 언어가 같게 가짐"}
 ]
 }

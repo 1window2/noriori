@@ -9,10 +9,12 @@ import '../../../app/session_providers.dart';
 final hubVisitProvider = Provider.autoDispose.family<HubVisitState?, String>((ref, hub) {
   final hubOf = ref.watch(stationHubsProvider).value;
   if (hubOf == null) return null;
+  final network = ref.watch(networkProvider);
   return hubVisitState(
-    ref.watch(networkProvider),
+    network,
     hub: hub,
-    hubOf: hubOf,
+    // 환승역에 든 새 역의 떨어진 옛 자리도 같은 역의 방문이다
+    hubOf: network.withSites(hubOf),
     visits: [
       for (final visit in ref.watch(visitsProvider).value ?? const <VisitSummary>[])
         (id: visit.visitId.value, node: visit.node, tone: visit.tone),

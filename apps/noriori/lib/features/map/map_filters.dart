@@ -94,7 +94,7 @@ List<Object> railFilter({required bool closed, Set<int>? only, int? year}) => [
         if (only.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', only),
     ];
 
-/// 역 점. [ridden]을 주면 그 역 묶음만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
+/// 역 점. [ridden]을 주면 그 지도 자리만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
 List<Object> stationFilter({required bool closed, Set<int>? ridden, int? year}) => [
       'all',
       // 환승역 배치에 들어간 역은 통합 노드·승강장 노드가 대신 그린다 (§7.5)
@@ -130,13 +130,13 @@ List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int?
 /// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
 const noneFilter = ['==', ['get', 'closed'], -1];
 
-/// 고른 일반 역(역 묶음 번호 [groups])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
-List<Object> selectedStationFilter(Set<int> groups) => groups.isEmpty
+/// 고른 일반 역(지도 자리 번호 [sites])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
+List<Object> selectedStationFilter(Set<int> sites) => sites.isEmpty
     ? noneFilter
     : [
         'all',
         ['!', ['has', 'sh']],
-        _matchInts('g', groups),
+        _matchInts('g', sites),
       ];
 
 /// 고른 환승역([hub])의 고리. 두 벌 가운데 그 화면에 선 통합 노드만이다([scFilter]).
@@ -200,7 +200,7 @@ Map<String, List<Object>> markFilters(StationPaints paints, {required bool showC
     }
   }
 
-  place<int>(stationMarkBase, stationSplitLayer, paints.groups, (values) => _matchInts('g', values), station: true);
+  place<int>(stationMarkBase, stationSplitLayer, paints.sites, (values) => _matchInts('g', values), station: true);
   place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => _matchStrings('sh', values));
   place<String>(platformMarkBase, null, paints.platforms, (values) => _matchStrings('node', values));
   return out;

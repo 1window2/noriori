@@ -82,10 +82,26 @@ final class StationLineRow {
   final String? lastDay;
 
   bool get running => line.kind == StationLineKind.stops || line.kind == StationLineKind.suspended;
+
+  /// 연 자리의 노선([here])으로 표시한 같은 줄.
+  StationLineRow asHere() => StationLineRow(
+        line: line,
+        node: node,
+        numbers: numbers,
+        former: former,
+        track: track,
+        merged: merged,
+        opensService: opensService,
+        children: children,
+        header: header,
+        here: true,
+        lastDay: lastDay,
+      );
 }
 
 /// [unit]의 노선 줄. 누른 승강장의 노선이 먼저고, 그다음은 [stationLinesOn]의 차례다.
 /// 한 노드가 여러 승강장을 함께 맡는 역(東京의 JR)은 지도가 승강장마다의 노선을 알려 준다([hereLines]).
+/// 떨어진 옛 자리의 폐역으로 열었으면([StationUnit.site]) 그 자리의 노선이 먼저고, 같은 노선이라도 나머지 노드의 것은 따로 뒤에 온다.
 List<StationLineRow> stationLineRows(
   Network network,
   StationUnit unit,
@@ -94,11 +110,17 @@ List<StationLineRow> stationLineRows(
   SameNames sameNamed = SameNames.none,
   Set<String> hereLines = const {},
 }) {
+  if (unit.split case (final site, final rest)) {
+    return [
+      for (final row in stationLineRows(network, site, day, marks: marks, sameNamed: sameNamed)) row.asHere(),
+      ...stationLineRows(network, rest, day, marks: marks, sameNamed: sameNamed),
+    ];
+  }
   // 환승역은 역 묶음이 여럿일 수 있다. 묶음마다 하나씩 물어 합친다
   final groups = <String, String>{for (final node in unit.nodes) network.groupOf(node): node}.values.toList();
   final byLine = <String, StationLine>{};
   for (final node in groups) {
-    for (final line in stationLinesOn(network, node, day)) {
+    for (final line in stationLinesOn(network, node, day, nodes: _within(network, unit, node))) {
       final held = byLine[line.lineId];
       if (held == null || line.kind.index < held.kind.index) byLine[line.lineId] = line;
     }
@@ -108,7 +130,7 @@ List<StationLineRow> stationLineRows(
       final kind = a.kind.index.compareTo(b.kind.index);
       return kind != 0 ? kind : network.lineRankOf(a.lineId).compareTo(network.lineRankOf(b.lineId));
     });
-  final services = _assign(network, groups, lines, day, marks: marks, sameNamed: sameNamed);
+  final services = _assign(network, unit, groups, lines, day, marks: marks, sameNamed: sameNamed);
   final platform = unit.platform;
   bool here(String lineId) => hereLines.isNotEmpty ? hereLines.contains(lineId) : platform != null &&
       network.routesAt(platform).any((route) =>
@@ -120,9 +142,13 @@ List<StationLineRow> stationLineRows(
   return [...rows.where((row) => row.here), ...rows.where((row) => !row.here)];
 }
 
+/// [node]의 역 묶음 가운데 [unit]에 든 노드. 대개 묶음 전부이고, 떨어진 자리로 나눈 단위([StationUnit.split])면 그 자리의 것만이다.
+List<String> _within(Network network, StationUnit unit, String node) => [for (final other in network.stationNodes(node)) if (unit.nodes.contains(other)) other];
+
 /// 계통마다 노선 하나를 고른다: 이름이 같은 노선 → 그 계통이 더 길게 달리는 노선 → 앞선 노선.
 Map<String, List<String>> _assign(
   Network network,
+  StationUnit unit,
   List<String> groups,
   List<StationLine> lines,
   DateSpan day, {
@@ -134,7 +160,7 @@ Map<String, List<String>> _assign(
       if (line.kind == StationLineKind.stops || line.kind == StationLineKind.suspended)
         line.lineId: {
           for (final node in groups)
-            ...stationServices(network, node, line.lineId, day: day, marks: marks, sameNamed: sameNamed),
+            ...stationServices(network, node, line.lineId, day: day, marks: marks, sameNamed: sameNamed, nodes: _within(network, unit, node)),
         }.toList(),
   };
   final candidates = <String, List<String>>{};
@@ -187,7 +213,7 @@ StationLineRow _row(
   final lineId = line.lineId;
   if (line.kind == StationLineKind.notHere || line.kind == StationLineKind.closed) {
     final last = [
-      for (final node in {for (final node in unit.nodes) network.groupOf(node): node}.values) ?stationLineLastDay(network, node, lineId),
+      for (final node in {for (final node in unit.nodes) network.groupOf(node): node}.values) ?stationLineLastDay(network, node, lineId, nodes: _within(network, unit, node)),
     ];
     final lastDay = last.isEmpty ? null : last.reduce(later);
     return StationLineRow(
@@ -360,7 +386,9 @@ RouteMark? numberMark(RouteMarks marks, StationNumber number, Iterable<String> n
 }
 
 /// 머리글에 적는 번호. 노선 줄의 차례(누른 승강장이 먼저)이고 같은 글자는 한 번만 적는다. 지금 번호가 없는 폐역은 옛 번호다([former]).
+/// 떨어진 옛 자리의 폐역으로 열었으면 그 자리의 번호만이다.
 ({List<StationNumber> numbers, bool former}) stationHeaderNumbers(Network network, StationUnit unit, List<StationLineRow> rows, DateSpan day) {
+  if (unit.split case (final site, _)) return stationHeaderNumbers(network, site, [for (final row in rows) if (row.here) row], day);
   final current = _distinct([
     for (final row in rows) ...[
       ...row.numbers,
@@ -384,10 +412,11 @@ Set<String> linesSharingName(Iterable<String> lineIds, String? Function(String l
   return {for (final ids in byName.values) if (ids.length > 1) ...ids};
 }
 
-/// 역의 그날 상태. 화면은 [open]이 아닐 때만 알약으로 적는다.
+/// 역의 그날 상태. 화면은 [open]이 아닐 때만 알약으로 적는다. 떨어진 옛 자리의 폐역으로 열었으면 그 자리만 본다.
 enum StationStatus { open, suspended, offSeason, closed, before }
 
 StationStatus stationStatusOf(Network network, StationUnit unit, List<StationLineRow> rows, DateSpan day) {
+  if (unit.split case (final site, _)) return stationStatusOf(network, site, [for (final row in rows) if (row.here) row], day);
   if (rows.any((row) => row.line.kind == StationLineKind.stops)) return StationStatus.open;
   final paused = [for (final row in rows) if (row.line.kind == StationLineKind.suspended) row];
   if (paused.isNotEmpty) return paused.every((row) => row.line.offSeason) ? StationStatus.offSeason : StationStatus.suspended;

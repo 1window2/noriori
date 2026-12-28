@@ -126,20 +126,20 @@ final class _MapClosed implements Exception {
 
 /// 지도에서 고른 역(역 상세 패널이 연 역). 고리를 두르고, 패널에 가리면 지도를 밀어 보인다.
 final class MapSelection {
-  const MapSelection({required this.node, this.group, this.hub});
+  const MapSelection({required this.node, this.site, this.hub});
 
   /// 자리를 재는 노드.
   final String node;
 
-  /// 역 묶음 번호. 환승역이면 쓰지 않는다.
-  final int? group;
+  /// 지도 자리 번호(타일 `g`). 환승역이면 쓰지 않는다.
+  final int? site;
   final String? hub;
 
   @override
-  bool operator ==(Object other) => other is MapSelection && other.node == node && other.group == group && other.hub == hub;
+  bool operator ==(Object other) => other is MapSelection && other.node == node && other.site == site && other.hub == hub;
 
   @override
-  int get hashCode => Object.hash(node, group, hub);
+  int get hashCode => Object.hash(node, site, hub);
 }
 
 /// 패널 위 끝에서 이만큼 안쪽이면 고른 역이 가린 것으로 본다.
@@ -435,7 +435,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final map = _map;
     if (map == null || _painter == null) return;
     final solo = ref.read(soloLineProvider);
-    final ridden = solo?.groups ?? (_onlyRidden ? _riddenGroups() : null);
+    final ridden = solo?.sites ?? (_onlyRidden ? _riddenSites() : null);
     final hubs = solo == null && _onlyRidden ? await _riddenHubs() : null;
     _checkOpen(map);
     final year = _year;
@@ -512,7 +512,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ? const StationMarks()
         : solo == null
             ? marks
-            : marks.within(groups: solo.groups, nodes: solo.nodes);
+            : marks.within(sites: solo.sites, nodes: solo.nodes);
     // 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다(JR 녹색·그 밖 파랑·둘 다 반반, DESIGN §5.3·§7.2)
     final filters = markFilters(
       stationPaints(
@@ -527,7 +527,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final selected = widget.selected;
     await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year));
     for (final suffix in _suffixes) {
-      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.group}));
+      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.site}));
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
@@ -551,7 +551,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setFilter(
         map,
         '$stationSoloNameLayer$suffix',
-        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.groups, year: year, solo: true),
+        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.sites, year: year, solo: true),
       );
     }
   }
@@ -649,12 +649,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     });
   }
 
-  Set<int> _riddenGroups() {
-    final data = ref.read(networkProvider).data;
-    return {
-      for (final node in ref.read(riddenNodesProvider).value ?? const <String>{})
-        ?data.groupNumbers[data.nodeGroups[node]],
-    };
+  /// 탄 역의 지도 자리.
+  Set<int> _riddenSites() {
+    final network = ref.read(networkProvider);
+    return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?network.siteOf(node)};
   }
 
   /// 탄 역이 든 환승역.

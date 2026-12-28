@@ -222,7 +222,8 @@ StationTarget? stationTargetOf(Network network, MapFeature feature) {
 MapSelection? mapSelectionOf(Network network, StationTarget? target) {
   final unit = target == null ? null : stationUnitOf(network, target.id);
   if (unit == null || unit.viewOnly) return null;
-  return MapSelection(node: unit.main, group: network.data.groupNumbers[network.groupOf(unit.main)], hub: unit.hub);
+  // 떨어진 옛 자리의 폐역은 환승역에 든 새 역이 아니라 제 점에 고리를 두른다
+  return MapSelection(node: unit.main, site: network.siteOf(unit.main), hub: unit.site.isEmpty ? unit.hub : null);
 }
 
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.

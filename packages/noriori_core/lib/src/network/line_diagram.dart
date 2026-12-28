@@ -403,7 +403,7 @@ final class SoloLine {
   const SoloLine({
     required this.edges,
     required this.ridden,
-    required this.groups,
+    required this.sites,
     required this.nodes,
     this.closedNodes = const {},
     this.endNodes = const {},
@@ -412,7 +412,9 @@ final class SoloLine {
 
   final Set<int> edges;
   final Set<int> ridden;
-  final Set<int> groups;
+
+  /// 이 노선 역들의 지도 자리 번호(타일 `g`, [Network.siteOf]).
+  final Set<int> sites;
   final Set<String> nodes;
 
   /// 이 노선에서 오늘 서지 않는 폐역 노드. 단독 보기의 저배율 GeoJSON 이름표가 폐선 끄기·흐림 표시에 쓴다.
@@ -434,7 +436,7 @@ SoloLine soloLine(
 }) {
   final edges = <int>{};
   final ridden = <int>{};
-  final groups = <int>{};
+  final sites = <int>{};
   final nodes = <String>{};
   final openNodes = <String>{};
   final data = network.data;
@@ -442,8 +444,7 @@ SoloLine soloLine(
     for (final stop in route.stops) {
       nodes.add(stop.node);
       if (!stop.gone) openNodes.add(stop.node);
-      final group = data.groupNumbers[data.nodeGroups[stop.node]];
-      if (group != null) groups.add(group);
+      if (network.siteOf(stop.node) case final site?) sites.add(site);
     }
     for (final section in route.sections) {
       for (final id in section.edges) {
@@ -479,7 +480,7 @@ SoloLine soloLine(
   return SoloLine(
     edges: edges,
     ridden: ridden,
-    groups: groups,
+    sites: sites,
     nodes: nodes,
     closedNodes: nodes.difference(openNodes),
     endNodes: endNodes,
