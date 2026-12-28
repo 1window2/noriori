@@ -60,6 +60,28 @@ void main() {
       expect(unknown.legs.single.resolveUnknown, isTrue);
     });
 
+    test('小湊鉄道: 운휴가 끝난 2026-11-21부터 高滝까지 고르고 기록한다. 그 너머는 그대로 운휴다', () async {
+      final session = await open('l_kominato_railway_line', dated: true);
+      const start = 'n_goi_kominato';
+      for (final (day, last, meters, closed) in const [
+        ('2026-09-20', 'n_kazusa_nakano_kominato', 39100, <String>[]),
+        ('2026-09-21', 'n_kazusa_ushiku', 16400, ['n_kazusa_kawama', 'n_takataki', 'n_satomi', 'n_kazusa_nakano_kominato']),
+        ('2026-11-20', 'n_kazusa_ushiku', 16400, ['n_kazusa_kawama', 'n_takataki', 'n_satomi', 'n_kazusa_nakano_kominato']),
+        ('2026-11-21', 'n_takataki', 23800, ['n_satomi', 'n_kazusa_nakano_kominato']),
+      ]) {
+        session.clearPicks();
+        expect(await session.setDate(day), isFalse, reason: day);
+        final open = {for (final row in rows()) row.node};
+        expect(open.intersection(closed.toSet()), isEmpty, reason: day);
+        expect({for (final row in state().visible) if (row.state == StopState.suspended) row.node}, containsAll(closed), reason: day);
+        pick(session, start, last);
+        final ready = await session.draft() as DraftReady;
+        expect((ready.dateInput, ready.meters, ready.legs.single.toNode.value), (day, meters, last));
+        final read = RideInterpreter(rig.network).expansions(Ride.draft(legs: ready.legs, dateInput: day)).single;
+        expect((read.status, read.meters), (ResolveStatus.ok, meters), reason: day);
+      }
+    });
+
     test('날짜 모름에서 지나지 않는 옛 역이 사이에 끼어도 고른 구간이 끊기지 않고 칠해진다', () async {
       final session = await open('l_ikawa_line', dated: false);
       pick(session, 'n_okuizumi', 'n_okuoikojo');
