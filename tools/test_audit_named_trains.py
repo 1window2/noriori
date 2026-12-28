@@ -86,7 +86,7 @@ class Audit(unittest.TestCase):
         s.hit('K294','nt_ozora','기본 경로가 둘',sql=[both]);s.hit('K294','nt_ozora','기본 경로가 둘',sql=[both,*s.blank('nt_ozora',9)])
     # 小倉에서 되돌아 나오며 西小倉에 두 번 서면 두 선로(鹿児島本線·日豊本線)가 다 1칸이라 앱이 고른 쪽이 맞는지 알 수 없다
     def test_return_path_tie(s):
-        at='nt_sonic',4;pos=M0.execute("select pos from named_train_stop where train_id=? and edition=? and path=0 and node_id='n_kokura'",at).fetchone()[0]
+        at='nt_sonic',6;pos=M0.execute("select pos from named_train_stop where train_id=? and edition=? and path=0 and node_id='n_kokura'",at).fetchone()[0]
         s.hit('K294','nt_sonic','칸 수가 같은',sql=[("delete from named_train_stop where train_id=? and edition=? and path=0 and pos in(?,?)",*at,pos-1,pos+1),
             ("insert into named_train_stop values(?,?,0,?,0,'n_nishi_kokura','stop')",*at,pos-1),("insert into named_train_stop values(?,?,0,?,1,'n_nishi_kokura','stop')",*at,pos+1)])
     # ---- K295 상하행이 갈리는 본선
