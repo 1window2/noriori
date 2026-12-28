@@ -414,7 +414,8 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     // 그날 펼치지 못한 구간은 쪽을 말하지 못하므로 막지 않는다
     if (path.length <= 2 && !_adjacent(net, part.routeId, path, day)) return true;
     final side = serviceSide(net, part, day);
-    return side == null || side.contains(next);
+    // 옆 역으로 넘어가는 계통(伊予鉄 6号線)은 그 계통이 다니는 안에서만 탄 길이어야 한다: 道後温泉에서 온 열차는 西堀端에서 本町線으로 들어가지 않는다
+    return side == null || (net.sameStation(a.to, b.from) ? side.contains(next) : side.containsAll(path));
   }
 
   for (final service in net.data.services) {

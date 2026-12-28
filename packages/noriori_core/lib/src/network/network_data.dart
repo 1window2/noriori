@@ -406,6 +406,7 @@ final class NetworkData {
     this.lineOrder = const [],
     this.shinkansenLines = const {},
     this.lineTypes = const {},
+    this.edgeTypes = const {},
     this.edgePrefs = const [],
     this.eraMeters = const {},
     this.oneWays = const [],
@@ -469,6 +470,9 @@ final class NetworkData {
   /// 노선 종별(`master.line.type`: rail·subway·tram 등). 1번을 고르는 일반화 시간 G가 쓴다(DESIGN §6.1).
   /// 손으로 만든 선로망은 비어 있고 그때는 재래선으로 본다.
   final Map<String, String> lineTypes;
+
+  /// 노선 종별과 다른 종별로 달리는 칸(`master.edge_type`, 福武線의 鉄道 구간). G의 속도만 읽는다.
+  final Map<String, String> edgeTypes;
   final List<NetEdgePref> edgePrefs;
 
   /// 3섹 전환 때 営業キロ를 다시 정한 구간의 국철·JR 시대 길이. 키는 `노선\u0000edge` (DESIGN §2.8 E)

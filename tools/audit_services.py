@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276~K278). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276~K279). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import hashlib,bisect,collections,datetime,json,os,re,sys,unicodedata
@@ -528,6 +528,11 @@ def directions(S):
                     if k in done or any(g in (None,y[0]) and f<=d<t and (nx in out or way(y[0],y[1],nx)&side) for g,nx,f,t in lk[x[0],S.st(x[2]),S.line_of[y[0]]]):continue
                     done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
     return R
+def colourless(S):
+    """K279 다니는 노면전차 계통은 화면에서 색으로 고르므로 제 색(service_hue)이 있어야 한다"""
+    kind=dict(tuple(r) for r in S.m.execute('select id,type from line'));on=lambda a,b:a<=S.as_of<b
+    lit={i for i,a,b in [tuple(r) for r in S.m.execute('select service_id,valid_from_lo,valid_to_hi from service_hue')] if on(a,b)}
+    return {'K279':[(i,S.ja('service',i)) for i,es in sorted(S.ed.items()) if i not in lit and any(on(e['fl'],e['th']) and any(kind[S.line_of[p[0]]]=='tram' for p in e['parts']) for e in es)]}
 def unverified(us):
     """확인 못 했다는 표시를 종류(이름·색·기호·날·그 밖)로 가른다. 기준선의 행 열쇠에 쓴다(open_notes)"""
     out={}
@@ -838,6 +843,7 @@ TITLES=collections.OrderedDict([
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
  ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),('K273i','애칭을 검색어로만 둔 노선에 2나를 물어본 결과(through)나 정식 이름의 계통이 없음'),
  ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
+ ('K279','다니는 노면전차 계통에 제 색이 없음'),
  ('K277a','회사의 노선 목록 행이 없거나 비었거나 쓰이지 않음(data/overrides/operator_lists.json)'),('K277b','회사 목록의 항목이 노선·계통·검색어도 아니고 까닭도 없음'),('K277c','회사 목록에 없는 노선인데 까닭이 없음'),('K277d','회사 목록의 항목이 그 이름의 노선·계통보다 멀리 감'),
  ('K278','번호 계통의 도시에서 열린 선로를 어느 계통의 판도 덮지 않음(기준선 tools/dev/audit_warn_baseline.json이 행으로 견줌)'),
  ('K276','노선 전체의 기호 행이 근거 없이 가지까지 덮음(가지의 구간 행이나 같은 기호라는 근거가 필요)'),
@@ -848,7 +854,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_mark.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
+    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(colourless(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

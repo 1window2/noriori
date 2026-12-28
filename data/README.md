@@ -37,6 +37,7 @@ python3 -I tools/status.py
 | `overrides/edge_dates.json` | 구간 시작일 (`노드|노드` → EDTF) |
 | `overrides/stop_dates.json`, `moved.json`, `extend.json`, `hub_pairs.json`, `hub_not.json`, `junction_side.json` | 역 기간, 역 이전, 끝 이어짐 방면(그 방면 첫 역, DESIGN §2.7), 환승 묶음, 분기 방향 |
 | `overrides/kana.json`, `kana_est.json`, `kana_evidence.json` (생성기가 읽음) | 역 읽기(`node:이름` → 가나). `kana.json`은 근거가 있는 읽기, `kana_est.json`은 근거가 모자란 읽기(출처 `estimated`, 한자로 추정했거나 근거가 중간 하나뿐인 조사 값)다. 조사한 읽기의 근거(공식 정거장 목록 쪽, railforum 행 등)는 `kana_evidence.json`에 행마다 남기고, 확정 규칙(높음 하나, 또는 서로 독립인 중간 둘. railforum의 두 목록은 하나로, 현행 지명 읽기는 세지 않음)을 넘은 것만 `confirmed: true`로 `kana.json`에 둔다 |
+| `overrides/edge_type.json` | 노선 종류와 다른 종류로 달리는 구간(노면전차 노선의 鉄道 구간). 계통, 두 끝 역, 종류, 근거. 길찾기의 어림 시간만 읽는다 (DESIGN §6.1) |
 | `overrides/one_way.json`, `stop_direction.json` | 한 방향 운행 구간(운행 순서의 역 목록)과 한 방향 정차·하차전용 역(`direction`, `label`, `use`). 기간과 근거(`why`)를 행마다 적는다 (DESIGN §8) |
 | `overrides/stop_status.json` | 仮乗降場·臨時駅이던 기간(`node`, `kind` kari/rinji, `from`, `to`). `line`이 있으면 그 노선에서만 표시한다(없으면 그 기간에 서는 모든 노선) |
 | `overrides/invariant_exceptions.json` | 날짜별 도달성 검사 예외. `provisional: true`는 재생성이나 자료 보강으로 지울 임시 예외. `start_after_end`·`gauge_current`는 감사(K214·K217)가 사실 조사를 기다리며 남겨 둔 행으로, 값이 정해지면 지운다(쓰이지 않으면 오류) |

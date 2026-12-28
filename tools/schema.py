@@ -118,6 +118,8 @@ T('denominator','master','scope:T! basis:T! carryover:T! km:R! unit_count:I',pk=
 T('denominator_unit','master','n:I* unit_key:T! carryover:T! edge_id:T!>edge km:R! m:I! class:T! valid_from:T! valid_to:T! certainty:T!',pack=True,period=True,index=['carryover,unit_key'])
 T('closed_section','master','line_id:T!>line from_node:T!>node to_node:T!>node km:R! abolished:D! last_service:D map_visible:I!',pack=True)
 T('map_marker','master','id:I* anchor_node:T!>node bearing:R! line_id:T!>line to_node:T!>node km:R! abolished:D! edges:T!',pack=True)
+# 노선 종류(line.type)와 다른 속도로 달리는 칸(노면전차 노선의 鉄道 구간). 길찾기의 어림 시간만 읽는다
+T('edge_type','master','edge_id:T*>edge type:T!',pack=True)
 T('edge_pref','master','edge_id:T!>edge pref:T! km:R! approx:I!',pack=True,pk=('edge_id','pref'))
 T('edge_shape','master','edge_id:T*>edge polyline:T!')
 T('coverage','master','line_id:T*>line grade:T! routes:T!')

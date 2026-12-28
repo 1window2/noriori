@@ -413,6 +413,18 @@ def judge(c):
         es_=set(_between(c['a'],c['b']))
         if not es_:return False
         return all(x_['offset_m']<=c.get('m',30.0) for x_ in MA_['hook_trimmed'] if x_['edge'] in es_ and x_['node']==c['node'])
+    # 선로 접속 지키기(v1.3.0): {pair: 「역 묶음|노선|노선」, m}. 선로로 이어지는 두 노선의 그린 선이 그 역에서 m m 안인가. 지도 점검(map_audit.json의 link_gap)을 읽는다
+    if k=='linkgap':
+        MA_=_doc('map_audit.json')
+        if not MA_:return None
+        v_=MA_.get('link_gap',{}).get(c['pair'])
+        return v_ is not None and v_[1]<=c['m']
+    # 없는 합류(v1.3.0): {node, a, b}. a–b 칸의 node 쪽 끝을 선로로 이어지지 않는 노선 위로 15 m 넘게 덧긋지 않았는가 (map_audit.json의 join_far)
+    if k=='falsejoin':
+        MA_=_doc('map_audit.json')
+        if not MA_:return None
+        es_=set(_between(c['a'],c['b']))
+        return bool(es_) and not any(x_['edge'] in es_ and x_['node']==c['node'] and x_['kind']=='false' for x_ in MA_.get('join_far',[]))
     if k=='tilegap':
         TG_=_doc('check_geometry.json').get('tile_gap')
         if not TG_:return None

@@ -114,7 +114,7 @@ F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id 
 # 컴파일한 DB의 현행 칸(edge_attr 영업 중, 운휴 포함) 가운데 0 km 칸(나뉜 역 같은 km 점)을 뺀 모든 칸 번호 n이 rail.pmtiles나 rail-osm.pmtiles의 z14 edge 층에 있어야 한다(tile).
 # 배포 선형(edge_shape, OSM 제외)이 있는 칸은 z14 타일에서 잰 길이가 그 선형 길이와 맞아야 한다(tile_len): 선 끝을 역 점까지 잇는 몫(한쪽 0.35 km)과 단순화를 넘게 다르면 다른 선형이 그려진 것이다.
 # 타일이 없으면(tippecanoe 없음) 재지 않고 알린다. 그때는 타일 검사에만 쓰는 예외도 쓰이지 않은 것으로 세지 않는다
-TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover'}
+TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam'}
 TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
 TILE_RATIO=.05
 TILES={}
@@ -123,6 +123,7 @@ TEND=collections.defaultdict(list)   # 칸 번호 -> 조각 끝 [(경위도, 타
 TILE_END={}  # 현행 칸 -> z14 타일 [앞 노드 쪽 끝, 뒤 노드 쪽 끝] (경위도)
 TILE_GAP_OLD={}  # 옛 칸이 낀 쌍의 같은 값(12회차 2-2, tile_gap_old)
 TILE_GAP={}  # 「노드|칸|상대 칸」 -> 그 칸의 그 노드 쪽 z14 끝이 상대 칸 z14 선에서 떨어진 거리(m). 회귀 대조(tilegap)가 읽는다
+TSEAM=collections.defaultdict(list)  # (축, 경계 번호, 가로 타일 번호, 칸 번호) -> [(경계의 어느 쪽 타일인가, 경계 위 자리(타일 폭 = 1), 경계와의 각)] (tile_seam)
 TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
 TILE_TURN={} # 현행 칸 -> z14 앞뒤 35 m 창에서 가장 크게 꺾인 [각, 위도, 경도] (45° 넘는 칸만). 12회차 급꺾임 감사(tile_turn)
 TILE_NEEDLE={}  # 「칸|꼭짓점 번호」 또는 「노드|칸|칸」 -> z14 겹쳐 되돌아오는 바늘 [겹친 m, 되돌아간 각] (3 m 넘는 곳만). 12회차 바늘 감사(tile_needle)
@@ -187,6 +188,14 @@ if os.path.exists(_tf[0]):
             for gt_,pr_,ls_ in fs_:
                 if gt_!=2:continue
                 TILES.setdefault(pr_['n'],0.0)
+                # 타일 가장자리(버퍼까지 그린 선이 0·1을 지나는 자리)
+                for l_ in ls_:
+                    for (u0_,v0_),(u1_,v1_) in zip(l_,l_[1:]):
+                        for ax_,(a0_,a1_,c0_,c1_) in enumerate(((u0_,u1_,v0_,v1_),(v0_,v1_,u0_,u1_))):
+                            for sd_ in (0,1):
+                                if (a0_-sd_*ext_)*(a1_-sd_*ext_)<0 or (a0_!=sd_*ext_ and a1_==sd_*ext_):
+                                    c2_=(c0_+(sd_*ext_-a0_)/(a1_-a0_)*(c1_-c0_))/ext_
+                                    if 0<=c2_<=1:TSEAM[(ax_,(x_ if ax_==0 else y_)+sd_,y_ if ax_==0 else x_,pr_['n'])].append((1-sd_,c2_,math.atan2(abs(a1_-a0_),abs(c1_-c0_))))
                 for l_ in ls_:
                     for pc_ in mvt.clip_line(l_,ext_):
                         ll_=[mvt.to_lonlat(z_,x_,y_,ext_,*q_) for q_ in pc_];l0_=L(ll_);TILES[pr_['n']]+=l0_
@@ -636,6 +645,34 @@ for e in sorted(edges):
     if not k or not A or not B:continue
     l=L(geo[e]['coords']);D=d(A,B)
     if l>1.4*D+.15 and l>1.2*k+.2:F['detour'].append((e,f"{name(e)} 폐선 영업 {k} 직선 {D:.2f} 길이 {l:.2f} {geo[e]['source']}"))
+# 다듬기·이음의 상시 감사 (v1.3.0). gen_tiles가 그린 선으로 잰 값(build/map_audit.json, 셈은 tools/line_gaps.py)을 판정한다. 규칙과 한도는 docs/DESIGN.md §7.5
+#   link_gap   선로로 이어지는 두 노선이 원본에서 20 m 안인데 그린 선이 3 m 넘게 더 벌어짐: 갈고리·바늘을 접속점이 아니라 역 점에서 잘랐다
+#   join_far   선로로 이어지지 않는 다른 노선 위로 30 m 넘게 덧그은 지금 이음: 없는 합류로 보인다
+#   cross_gap  이름이 갈린 교차로(西堀端 ↔ 本町一丁目)의 지금 직통이 15 m 넘게 벌어짐
+#   shared_gap 한 점으로 그린 지금 역에서 선로로 이어지는 칸들이 5 m 넘게 벌어짐. 원본 선형부터 떨어진 승강장만 예외 표에 둔다
+# 타일 경계(tile_seam): 이웃한 두 z14 타일이 같은 칸을 경계에서 0.3 m 넘게 어긋나게 그림(gen_tiles의 --full-detail)
+LINK_NEAR,LINK_LOSS,FALSE_JOIN,CROSS_GAP,SEAM=20.0,3.0,30.0,15.0,.3
+_ma=os.path.join(BUILD,'map_audit.json');SEAM_MAX=0.0
+if TILES:
+    MA_=json.load(open(_ma,encoding='utf-8')) if os.path.exists(_ma) else {}
+    LN_=lambda l_:ln.get(l_,l_)
+    for x_ in ('link_gap','join_far','cross_gap','shared_gap'):
+        if x_ not in MA_:F[x_].append((x_,'build/map_audit.json에 이 감사가 없음'))
+    for k_,(r_,d_,_) in sorted(MA_.get('link_gap',{}).items()):
+        if r_<=LINK_NEAR and d_>r_+LINK_LOSS:F['link_gap'].append((k_,f"{' × '.join(LN_(l_) for l_ in k_.split('|')[1:])} 원본 {r_} m, 그린 선 {d_} m"))
+    for r_ in MA_.get('join_far',[]):
+        if r_['kind']=='false' and r_['current'] and r_['off_m']>FALSE_JOIN:F['join_far'].append((r_['edge'],f"{name(r_['edge']) if r_['edge'] in edges else r_['edge']} {ja.get(r_['node'],r_['node'])} 끝이 이어지지 않는 {'·'.join(LN_(l_) for l_ in r_['onto'])} 위로 {r_['off_m']} m 덧그어짐"))
+    for r_ in MA_.get('cross_gap',[]):
+        if r_['gap_m']>CROSS_GAP:F['cross_gap'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} ↔ {ja.get(r_['other'],r_['other'])} {' × '.join(LN_(l_) for l_ in r_['lines'])} {r_['gap_m']} m"))
+    for r_ in MA_.get('shared_gap',[]):F['shared_gap'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} 이어지는 칸 사이 {r_['gap_m']} m"))
+    _NE={n_:e_ for e_,n_ in m.execute('select id,n from edge')}
+    for (ax_,k_,o_,n_),v_ in sorted(TSEAM.items()):
+        a_=sorted(x_[1:] for x_ in v_ if x_[0]==0);b_=sorted(x_[1:] for x_ in v_ if x_[0]==1)
+        if not a_ or len(a_)!=len(b_):continue   # 경계를 스치기만 하는 선은 한쪽 타일에만 통과 자리가 있다
+        # 타일 폭(m)은 그 위도에서 잰다. 어긋남은 선에 수직으로 잰 값이다
+        mt_=40075016.686*math.cos(math.atan(math.sinh(math.pi*(1-2*((o_+.5) if ax_==0 else k_)/2**14))))/2**14
+        w_=max(abs(p_[0]-q_[0])*mt_*math.sin(p_[1]) for p_,q_ in zip(a_,b_));SEAM_MAX=max(SEAM_MAX,w_)
+        if w_>SEAM:F['tile_seam'].append((_NE.get(n_,n_),f"칸 {n_} 타일 경계에서 {w_:.2f} m 어긋남"))
 # 옛 칸 영업 km ↔ 선형 길이 (12회차 2차 동결 독립 감사 1회차 F3). 현행 칸의 ratio 잣대(0.8k−0.2 ≤ L ≤ 1.2k+0.2)를 폐선·옛 구간 칸(비-OSM 선형)에도 걸고,
 # 그 차가 0.5 km를 넘는 칸은 원인을 밝혀 두어야 한다: 명목 km(이설 차분·付替 뒤 옛 km 그대로)·선형 자체의 예외는 geometry_exceptions.json(checks ratio_old)에,
 # 역 자리·km 근거가 더 필요한 칸은 미해결 목록(docs/research/audit9-open.csv의 「E 자리」·「H 옛 영업 거리」 행, id 칸에 그 칸 번호)에 둔다. 어디에도 없으면 실패다
@@ -673,7 +710,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover'):
+for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam'):
     for t,s in F[c]:
         tot[c]+=1
         if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue
@@ -688,7 +725,7 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_gap_old=TILE_GAP_OLD,tile_end=TILE_END,tile_back=TILE_BACK,tile_turn=TILE_TURN,tile_needle=TILE_NEEDLE,tile_station=TILE_STATION,tile_closed=TILE_CLOSED,walk_end=WALK_END,own_dot=OWN_DOT)
+rep=dict(current=len(cur),tile_edges=len(TILES),tile_seam_max=round(SEAM_MAX,3),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_gap_old=TILE_GAP_OLD,tile_end=TILE_END,tile_back=TILE_BACK,tile_turn=TILE_TURN,tile_needle=TILE_NEEDLE,tile_station=TILE_STATION,tile_closed=TILE_CLOSED,walk_end=WALK_END,own_dot=OWN_DOT)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_gap_old','tile_end','tile_back','tile_turn','tile_needle','tile_station','tile_closed','walk_end','own_dot')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)

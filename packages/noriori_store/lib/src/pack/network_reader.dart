@@ -47,6 +47,7 @@ final class NetworkReader {
     final nodes = await _rows('SELECT id, group_id, site FROM master.node_public');
     final operators = await _rows('SELECT id, category FROM master.operator ORDER BY rowid');
     final lines = await _rows('SELECT id, type, rule_class FROM master.line ORDER BY rowid');
+    final edgeTypes = await _rows('SELECT edge_id, type FROM master.edge_type');
     final prefs = await _rows('SELECT edge_id, pref, km FROM master.edge_pref');
     // 기간별 노선 소속 (DESIGN §8.3)
     final members = await _rows(
@@ -337,6 +338,7 @@ final class NetworkReader {
           if (row.readNullable<String>('rule_class') == 'shinkansen') row.read<String>('id'),
       },
       lineTypes: {for (final row in lines) row.read<String>('id'): row.read<String>('type')},
+      edgeTypes: {for (final row in edgeTypes) row.read<String>('edge_id'): row.read<String>('type')},
       oneWays: oneWays,
       stopDirections: stopDirections,
       members: [

@@ -265,6 +265,7 @@ PLAT={x['node']:x for x in _rows_plat() if x['node'] in nodes and (x.get('source
 # 木古内처럼 新幹線 선로가 역 점에서 떨어져 그려져 역 표시 없이 지나가 보이던 것 (13회차 2026-11-19 사용자 지적). 시각 표시일 뿐 기록·km와 무관하다
 def _auto_plat():
     geo_={g['edge']:g['coords'] for g in load_geo()}
+    NG_=dict(db.execute('select id,group_id from node'))
     pos_={p_['node']:(p_['lat'],p_['lon']) for p_ in positions if p_.get('lat') is not None}
     cur_=collections.defaultdict(set)
     for a_ in attr:
@@ -273,6 +274,8 @@ def _auto_plat():
     for s_ in stops:
         if s_['is_stop'] and s_['valid_to']=='ongoing':nl_[s_['node_id']].add(routes[s_['route_id']]['line'])
     out_={};term_={};pass_={}
+    # 그 역에서 지금 선로로 이어지는 노선 쌍 (junction). 어느 노선과도 이어지지 않는 종착 노선은 각도와 상관없이 제 승강장을 따로 둔다(MAP-GAP 추가 A: 本町六丁目 本町線 53 m 44°)
+    lk_={(NG_[n_],frozenset((a_,b_))) for n_,a_,b_ in db.execute("select node_id,line_id,other_line_id from junction where valid_to='ongoing' and node_id is not null")}
     for n_,ls_ in sorted(nl_.items()):
         if len(ls_)<2 or n_ not in pos_ or n_ not in nodes:continue
         o_=pos_[n_];cx_=math.cos(math.radians(o_[0]))
@@ -327,7 +330,8 @@ def _auto_plat():
             if nn_==0:continue
             ang_=math.degrees(math.acos(max(-1,min(1,(ux_*vx_+uy_*vy_)/nn_))))
             b_=near_([e_])
-            if b_ and b_[0]>0.03 and ang_>45:tm_[l_]=b_
+            free_=not any((NG_.get(n_),frozenset((l_,o2_))) in lk_ for o2_ in ls_ if o2_!=l_)
+            if b_ and b_[0]>0.03 and (ang_>45 or free_):tm_[l_]=b_
         far_={l_:v_ for l_,v_ in per_.items() if v_ and v_[0]>0.03}
         ll_=lambda v_:(round(o_[0]+v_[2]/110.57,6),round(o_[1]+v_[1]/(111.32*cx_),6))
         if n_ in PLAT:
@@ -1581,10 +1585,10 @@ t('route_stop_carryover',['route_id','seq','node_id','valid_from','valid_to'],_c
 print('승계 켬 국철 시대 구선로',len(_cl),'폐역',len(_cs))
 # 한 방향 운행 칸과 한 방향 정차 (DESIGN §8 한 방향 운행·한 방향 정차, 사용자 결정 2026-11-12)
 # one_way.json의 path는 운행 순서의 역이다. 이웃한 두 역 사이의 그 계통 칸(숨은 노드를 거쳐도)을 모두 그 방향으로만 지나게 한다
-def _route_between(rid,a,b):
+def _route_between(rid,a,b,across=False):
     g_=collections.defaultdict(list)
     for e in route_edges.get(rid,[]):g_[e['a']].append((e['b'],e));g_[e['b']].append((e['a'],e))
-    stops_={x['node_id'] for x in by_route.get(rid,[]) if x['is_stop']}-{a,b}
+    stops_={x['node_id'] for x in by_route.get(rid,[]) if x['is_stop']}-{a,b} if not across else ()
     prev={a:None};q=collections.deque([a])
     while q:
         n_=q.popleft()
@@ -1605,6 +1609,13 @@ for o_ in ovr('one_way.json'):
         if not hops_:err('one_way_edge',{'route':o_['route'],'from':a_,'to':b_});continue
         for f_,t_,e_ in hops_:_ow.append((o_['route'],e_,f_,t_,o_['from'],o_.get('to') or 'ongoing'))
 t('edge_one_way',['route_id','edge_id','from_node','to_node','valid_from','valid_to'],_ow)
+# 노선 종류와 다른 종류로 달리는 칸 (data/overrides/edge_type.json). 노면전차 노선의 鉄道 구간을 15 km/h로 재면 먼 길로 돌아간다(福武線 スポーツ公園 → 福井駅)
+_et={}
+for o_ in ovr('edge_type.json'):
+    hops_=_route_between(o_['route'],o_['from'],o_['to'],across=True) if o_['route'] in route_edges else None
+    if not hops_ or o_['type'] not in ('rail','subway','tram','cable') or o_['type']==lines[routes[o_['route']]['line']]['type']:err('edge_type_row',{'route':o_['route'],'from':o_['from'],'to':o_['to'],'type':o_['type']});continue
+    for _,_,e_ in hops_:_et[e_]=o_['type']
+t('edge_type',['edge_id','type'],sorted(_et.items()))
 _sd=[]
 for s_ in ovr('stop_direction.json'):
     if not any(x['node_id']==s_['node'] and x['is_stop'] for x in by_route.get(s_['route'],[])):err('stop_direction_stop',{'route':s_['route'],'node':s_['node']});continue

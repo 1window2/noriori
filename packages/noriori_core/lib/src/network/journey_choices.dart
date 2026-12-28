@@ -190,16 +190,26 @@ double estimatedMinutes(Network network, Journey journey) {
   var walked = ends.fold(0, (sum, walk) => sum + walk.minutes);
   for (final (i, leg) in journey.legs.indexed) {
     if (i > 0) walked += network.walkMinutes(journey.legs[i - 1].to, leg.from) ?? 0;
-    metersAt.update(_kmhOf(network, leg.lineId), (meters) => meters + leg.meters, ifAbsent: () => leg.meters);
+    // 노선과 다른 속도로 달리는 칸(福武線의 鉄道 구간)은 따로 잰다. 나머지는 구간 거리 그대로다
+    var rest = leg.meters;
+    for (final edge in i < journey.edges.length ? journey.edges[i] : const <String>[]) {
+      if (network.data.edgeTypes[edge] == null) continue;
+      final whole = network.edges[edge]!.meters;
+      final meters = whole < rest ? whole : rest;
+      rest -= meters;
+      metersAt.update(_kmhOf(network, leg.lineId, edge), (sum) => sum + meters, ifAbsent: () => meters);
+    }
+    if (rest > 0) metersAt.update(_kmhOf(network, leg.lineId), (sum) => sum + rest, ifAbsent: () => rest);
   }
   final minutes = metersAt.entries.fold(0.0, (sum, at) => sum + at.value / 1000 / at.key * 60);
   return minutes + rankingTransfers(network, journey) * transferMinutes + walked * walkWeight;
 }
 
-/// 노선 종별 속도. 종별을 모르는 노선(손으로 만든 선로망)은 재래선으로 본다.
-int _kmhOf(Network network, String lineId) {
+/// 노선 종별 속도. [edge]가 노선과 다른 종별로 적힌 칸([NetworkData.edgeTypes])이면 그 종별이다. 종별을 모르는 노선(손으로 만든 선로망)은
+/// 재래선으로 본다.
+int _kmhOf(Network network, String lineId, [String? edge]) {
   if (network.data.shinkansenLines.contains(lineId)) return shinkansenKmh;
-  return switch (network.data.lineTypes[lineId]) {
+  return switch (network.data.edgeTypes[edge] ?? network.data.lineTypes[lineId]) {
     null || 'rail' => railKmh,
     'subway' => subwayKmh,
     'monorail' || 'agt' || 'guideway_bus' || 'maglev' => transitKmh,
@@ -471,7 +481,7 @@ final class _ShortRuns {
       viaSplits: [
         for (var i = 0; i + 1 < legs.length; i++)
           if (was(i) case (final of, final at))
-            if (of.viaAt(at) case final split?) ViaSplit(i, glue: split.glue, change: split.change),
+            if (of.viaAt(at) case final split?) ViaSplit(i, glue: split.glue, change: split.change, turned: split.turned),
       ],
       edges: [...journey.edges.take(first), ...plain.edges, ...journey.edges.skip(last + 1)],
       entry: journey.entry,
@@ -1198,7 +1208,8 @@ int rankingTransfers(Network network, Journey journey) {
 bool _changesAt(Network network, Journey journey, int i) {
   final a = journey.legs[i];
   final b = journey.legs[i + 1];
-  if (journey.viaAt(i) != null || journey.seamAt(i) != null) return false;
+  if (journey.viaAt(i) case final split?) return split.turned;
+  if (journey.seamAt(i) != null) return false;
   if (a.to == b.from && a.lineId == b.lineId) return journeyTurnsAt(network, journey, i);
   final early = judgeBoundaryEarly(network, a, b, day: journey.day, dated: journey.dated);
   if (early != null && early.kind != BoundaryKind.walk) return false;

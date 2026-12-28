@@ -3960,7 +3960,7 @@ put('K251a 노선 기호의 꼴이 어휘 밖',rows,30)
 put('K251b 같은 노선·계통·구간의 기호 행끼리 기간이 겹침',rows_p,30)
 put('K251c 기호·꼴 칸에 근거 없음(또는 칸 값이 규칙 밖, tools/colors.py)',rows_s,30)
 put('K251d 노선 기호 꼴을 막은 운영사(badge_policy.json)의 노선·계통 행에 꼴이 남음',rows_b,30)
-# K260~K270·K272~K274·K276~K278 운행 계통·노선 기호의 무결성(판의 선로·정차역·기간, 겹치는 계통, 기호·색, 이름, 근거, 잠금). 규칙과 예외는 tools/audit_services.py와 service_audit_ok.json
+# K260~K270·K272~K274·K276~K279 운행 계통·노선 기호의 무결성(판의 선로·정차역·기간, 겹치는 계통, 기호·색, 이름, 근거, 잠금). 규칙과 예외는 tools/audit_services.py와 service_audit_ok.json
 import audit_services as _asv
 from lib import AS_OF as _asof260
 _lock260=json.load(open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8'))['ids']['service']
@@ -4119,6 +4119,25 @@ for s_ in sorted({x_[1] for x_ in _nm280 if x_[0]=='service'}-_has254):
         name_=set().union(*(x_ for x_ in of_ if x_!={None}))
         if len(name_)==1 and None not in name_:rows.append((s_,J('service',s_),next(iter(name_))[0],d_,'이름의 기호가 하나인데 줄이 없음'));break
 put('K254d 기호 줄이 없는 계통이 제 이름의 기호를 받지 않았거나, 받은 줄이 규칙과 다름',rows,30)
+# K305~K309 노면전차와 환승역 (DESIGN §2.9·§7.5). 규칙은 tools/interchange_rules.py, 사실이 다른 곳은 까닭과 함께 invariant_exceptions.json의 ekimae_group·eki_apart·joint_unused에 적는다
+import interchange_rules as _ir305
+_net305=_ir305.Net(m,n,TODAY);_exc305=OVR('invariant_exceptions.json')
+def _unused305(title,found,known):put(title,sorted(map(str,known-found)),20)
+_f305=list(_ir305.ekimae_together(_net305,{x_['old'] for x_ in OVR('moved.json')}));_ok305={frozenset(x_['nodes']) for x_ in _exc305['ekimae_group']}
+put('K305a 함께 영업한 X와 X駅前이 한 묶음(정류장은 따로 묶고 공식 환승으로 이을 것)',[x_ for x_ in _f305 if frozenset(x_[1:3]) not in _ok305],30)
+_unused305('I305a 쓰이지 않는 예외 행(invariant_exceptions ekimae_group)',{frozenset(x_[1:3]) for x_ in _f305},_ok305)
+_f305=list(_ir305.eki_apart(_net305));_ok305={frozenset(x_['nodes']) for x_ in _exc305['eki_apart']}
+put('K305b 현행 정류장 X駅이 가까운 철도역 X와 다른 묶음(X駅은 그 역 자체라 한 묶음)',[x_ for x_ in _f305 if frozenset(x_[:2]) not in _ok305],30)
+_unused305('I305b 쓰이지 않는 예외 행(invariant_exceptions eki_apart)',{frozenset(x_[:2]) for x_ in _f305},_ok305)
+_f305=list(_ir305.open_joints(_net305));_ok305={(x_['group'],*sorted(x_['lines'])) for x_ in _exc305['joint_unused']}
+put('K306 선로가 이어진 현행 노면전차 분기인데 이어 달리는 계통도 직통 띠도 확인 기록도 없음',[x_ for x_ in _f305 if x_[:3] not in _ok305],30)
+_unused305('I306 쓰이지 않는 예외 행(invariant_exceptions joint_unused)',{x_[:3] for x_ in _f305},_ok305)
+with open(os.path.join(ROOT,'docs','research','transfer-pairs-out.csv'),encoding='utf-8') as f_:_out305={frozenset((x_['node_a'],x_['node_b'])) for x_ in _csv275.DictReader(f_)}
+put('K307 300 m 안의 현행 노면전차·철도 쌍인데 판정(한 묶음, 공식 환승, 도보환승, transfer-pairs-out.csv)이 없음',_ir305.unjudged(_net305,_out305),30)
+_sfx305=collections.defaultdict(dict)
+for i_,l_,x_,s_,*k_ in n.execute("select entity_id,lang,text,source,line_id,valid_from,valid_to from name where entity_type='node'"):_sfx305[(i_,*k_)][l_]=(x_,s_)
+put('K308 일본어 역 이름의 괄호 덧이름이 한국어나 규칙으로 옮긴 영어에 없음',_ir305.suffix_dropped(_sfx305),30)
+put('K309 색 자료(color_facts.json)의 confidence는 high인데 src에 적은 등급은 그보다 낮음',_ir305.grade_differs(OVR('color_facts.json')['rows']),30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

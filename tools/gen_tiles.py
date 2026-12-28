@@ -5,6 +5,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from common import file_sha256
 from map_points import MapPoints,nearest,apart
+from line_ends import gap_m,cut_at_contact
+from line_gaps import measure
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
@@ -21,7 +23,7 @@ snap_moved=[]
 # osm_drawn: OSM 선 위에 그린 역 점의 노드(rail-osm에만 있음), platform_on: 승강장 점이 N02·지리원 선 위로 옮겨졌나(line) 원래 자리인가(off). 회귀 대조(mapclean)가 읽는다
 # overrun_trimmed: 노선별 승강장 점을 지나 되돌아 나간 선 끝 바늘을 자른 곳(참고). platform_own: 승강장 묶음 점이 아니라 제 노선 위 승강장 자리에 선 끝을 이은 노선(참고).
 # walk_osm: 끝이 OSM 선 위 역 점이라 rail-osm의 walk 층에 쓴 간접환승 선(참고)
-AUDIT={'station_off_line':[],'station_moved_far':[],'platform_off_line':[],'platform_moved':[],'hub_far':[],'edge_end_far':[],'edge_end_overrun':[],'map_join_unused':[],'join_osm_skipped':[],'hook_trimmed':[],'overrun_trimmed':[],'platform_own':[],'walk_osm':[],'osm_drawn':[],'end_on_line_kept':[],'end_tapered':[],'platform_on':{}}
+AUDIT={'station_off_line':[],'station_moved_far':[],'platform_off_line':[],'platform_moved':[],'hub_far':[],'edge_end_far':[],'edge_end_overrun':[],'map_join_unused':[],'join_osm_skipped':[],'hook_trimmed':[],'overrun_trimmed':[],'platform_own':[],'walk_osm':[],'osm_drawn':[],'end_on_line_kept':[],'end_tapered':[],'link_kept':[],'platform_on':{}}
 MP=MapPoints(m,AUDIT,snap_moved)
 geo,osm,life,hub,span,pos,at,ENDS,lines_of,IN_SH=MP.geo,MP.osm,MP.life,MP.hub,MP.span,MP.pos,MP.at,MP.ends,MP.lines_of,MP.in_sh
 SITE=dict(m.execute('select id,site from node where site is not null'))   # 묶음 점이 아니라 제 자리에 점을 두는 폐역 -> 자리 번호 (compile/c5_site.py)
@@ -179,8 +181,65 @@ def overrun_needle(out,i,q):
     new=[[round(a[0]+(b[0]-a[0])*t,6),round(a[1]+(b[1]-a[1])*t,6)]]+list(seq[j+1:])
     if h>3.0:new=[[round(q[1],6),round(q[0],6)]]+new
     return (new if i==0 else new[::-1]),s_
-def joined(eid,coords,is_osm=False):
+# 선로 접속 지키기 (MAP-GAP). 갈고리·바늘을 자르면 그 역에서 선로로 이어지는(track_link) 다른 노선과 닿던 끝이 떨어질 수 있다: 역 점이 자르는 선 위에 있고 상대 노선은 역 점을 옆으로 지나가면
+# (교차로에서 갈라지는 노면전차 지선: 南堀端 花園線 15 m·十日市町 横川線 15 m) 역 점과 교차점 사이가 빈다. through는 같은 노선만 보고, 먼 바늘의 되돌아가는 각(HOOK_BACK)은 역 점이
+# 선 위(이음 0 m)면 선이 굽었든 곧든 언제나 180도라 막지 못한다. 자른 뒤 상대 노선과의 간격이 LINK_NEAR 안에서 LINK_LOSS 넘게 벌어지면 역 점이 아니라 접속점에서 자른다
+LINK_NEAR,LINK_LOSS=TOUCH_KM*1000,3.0
+NODE_GRP=dict(m.execute('select id,group_id from node'))
+GRP_EDGES=collections.defaultdict(set)
+for e_,ab_ in ENDS.items():
+    for n_ in ab_:GRP_EDGES[NODE_GRP[n_]].add(e_)
+LINKS=collections.defaultdict(set)      # (역 묶음, 노선) -> {(상대 노선, 시작 해, 끝 해)}
+for n_,a_,b_,f_,t_ in m.execute('select at_node,line_a,line_b,valid_from_lo,valid_to_hi from track_link'):
+    y_=(first_year(f_) or -1,9999 if t_.startswith('9999') else last_year(t_) or 9999)
+    if a_!=b_:LINKS[(NODE_GRP[n_],a_)].add((b_,*y_));LINKS[(NODE_GRP[n_],b_)].add((a_,*y_))
+FAR_NODE=collections.defaultdict(set)   # (역 묶음, 노선, 상대 노선) -> 상대 노선이 선 다른 역 묶음 (이름이 갈린 한 교차로: 本町一丁目 ↔ 西堀端)
+for n_,a_,b_,o_ in m.execute("select s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.other_node is not null"):
+    FAR_NODE[(NODE_GRP[n_],a_,b_)].add(NODE_GRP[o_]);FAR_NODE[(NODE_GRP[o_],b_,a_)].add(NODE_GRP[n_])
+def linked(eid,nd):
+    """이 칸의 이 역에서 선로로 이어지는 다른 노선마다 [(상대 노선, 기간이 겹치는 칸들)]. 지금도 이어지는 노선은 지금 칸만으로 한 번 더 본다
+    (개업·이설 해에 끝난 옛 칸이 아직 닿아 있어 지금 칸의 끊김을 가리지 않게: 西代 1968)"""
+    g_=NODE_GRP[nd];r=collections.defaultdict(set);lo,hi=life.get(eid,(None,None));lo=first_year(lo) or -1;hi=last_year(hi) or 9999
+    for l_ in lines_of[eid]:
+        for o_,f_,t_ in LINKS.get((g_,l_),()):
+            if f_>hi or t_<lo or o_ in lines_of[eid]:continue
+            es=[x for h_ in {g_}|FAR_NODE.get((g_,l_,o_),set()) for x in GRP_EDGES[h_] if o_ in lines_of[x]]
+            es={x for x in es if x!=eid and shape(x) and overlaps(eid,x)}
+            r[(o_,0)]|=es
+            if t_==hi==9999:r[(o_,1)]|={x for x in es if life[x][1]=='ongoing'}
+    return [(o_,sorted(es)) for (o_,_),es in sorted(r.items()) if es]
+DRAFT={}
+def draft(x):
+    """상대 칸 x를 접속 지키기 없이 그린 선 (이음·다듬기만). 두 칸이 서로를 부르며 돌지 않게 접속 판정은 이 선으로 한다"""
+    if x not in DRAFT:DRAFT[x]=joined(x,shape(x),x in osm,draft_=True)
+    return DRAFT[x]
+def lost_links(eid,nd,old,new,q):
+    """old를 new로 바꾸면 선로로 이어지는 상대 노선에서 떨어지는가. [(상대 노선, 칸들, 원래 간격, 바뀐 간격)]"""
+    lost=[]
+    for o_,es in linked(eid,nd):
+        was=gap_m(old,[shape(x) for x in es],q)
+        if was>LINK_NEAR:continue
+        now=gap_m(new,[draft(x) for x in es],q)
+        if now>was+LINK_LOSS:lost.append((o_,es,was,now))
+    return lost
+def keep_links(eid,nd,i,old,new,s_,q):
+    """old의 끝 i를 s_ m 자른 new가 선로로 이어지는 상대 노선에서 떨어지면 접속점에서 자른 (선, 자른 길이), 아니면 None"""
+    lost=lost_links(eid,nd,old,new,q)
+    if not lost:return None
+    # 여러 노선이 떨어지면 가장 바깥 접속점까지 남긴다
+    kept=[(cut_at_contact(old,i,s_,[shape(x) for x in es],q),o_,was,now) for o_,es,was,now in lost]
+    (line,c_),o_,was,now=min(kept,key=lambda x:x[0][1])
+    if abs(c_-s_)<1.0:return None   # 접속점이 자르려던 자리 그대로(상대 칸 쪽이 접속을 지킨다)
+    return line,c_,o_,was,now
+def joined(eid,coords,is_osm=False,draft_=False):
     if eid not in ENDS or not DRAWN:return coords
+    AUDIT,joined_n,passed_n,JOIN_USED=(collections.defaultdict(list),[0],[0],set()) if draft_ else _SINK
+    def held(old,new,s_,nd,q):
+        """자르기 하나를 받아 (선, 접속을 지켜 다르게 잘랐나)"""
+        k_=None if draft_ else keep_links(eid,nd,i,old,new,s_,q)
+        if not k_:return None
+        AUDIT['link_kept'].append(dict(edge=eid,node=nd,line=k_[2],trim_m=round(k_[1],1),was_trim_m=round(s_,1),gap_raw_m=round(k_[3],1),gap_cut_m=round(k_[4],1)))
+        return k_[:2]
     out=list(coords);cut=0.0
     # 선형은 앞 노드(from)에서 뒤 노드(to)로 그려져 있다. 노드에 해당하는 끝은 그 차례로 정한다(앞 노드면 0, 뒤 노드면 -1).
     # 역 점에 가까운 끝을 고르면 옛 자리 노드(*_old)가 지금 역 점으로 묶여 그려질 때 엉뚱한 끝(지금 역 쪽)을 잘라
@@ -200,7 +259,8 @@ def joined(eid,coords,is_osm=False):
         # 승강장 묶음 점까지의 이음이 선 끝 진행 방향에서 45도 넘게 옆으로 꺾이면(옆 노선 승강장으로 가로지르는 L자) 제 노선 위 승강장 자리에 잇는다.
         # 大阪梅田 阪急 神戸本線: 묶음 점(宝塚本線 선 위)까지 47 m 92°로 가로질렀다(11회차 시각 검수). 곧게 이어지는 이음(横浜 根岸線 등)은 그대로 묶음 점이다
         alt_=next((ALT[(nd,l_)] for l_ in sorted(lines_of[eid]) if (nd,l_) in ALT and ALT[(nd,l_)][1]==q),None)
-        if alt_ and side_turn(out,i,q)>SIDE_DEG:
+        # 이 역에서 다른 노선과 선로로 이어지지 않는 종착 노선은 각도와 상관없이 제 승강장 자리에서 끝난다. 다른 노선 위의 역 점까지 그은 덧선은 없는 합류로 보인다(本町六丁目)
+        if alt_ and (side_turn(out,i,q)>SIDE_DEG or not linked(eid,nd)):
             q=alt_[0];d=apart((0,out[i][1],out[i][0]),(0,*q))
             AUDIT['platform_own'].append(dict(edge=eid,node=nd,apart_m=round(apart((0,*alt_[0]),(0,*alt_[1]))*1000,1)))
         lim_=JOIN_PRECISE_KM if quality.get(nd)=='precise' else JOIN_KM
@@ -208,6 +268,7 @@ def joined(eid,coords,is_osm=False):
             # 끝이 이미 역 점에 있어도 원본 선형이 역을 지나쳐 갔다 되돌아오면 끝 점에서 자른다
             if eid not in JOIN_ALLOW:
                 sp_=spike(out,i,cut,lim_*1000)
+                if sp_ and held(out,sp_[0],sp_[1],nd,q):sp_=None   # 되돌아온 토막이 접속이면 원본 그대로
                 if sp_:out,c_,h_=sp_;cut+=c_;AUDIT['hook_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(c_,1),offset_m=round(h_,1)))
             continue
         # 그 노선 승강장 점(노선별 승강장)이 선 위에 있는데 선 끝이 그 점을 지나 되돌아 나간 바늘이면 승강장 점에서 자른다(overrun_needle).
@@ -215,6 +276,7 @@ def joined(eid,coords,is_osm=False):
         if mine and d>JOIN_KM and eid not in JOIN_ALLOW and touches(*q,out):
             ov_=overrun_needle(out,i,q)
             if ov_:
+                ov_=held(out,ov_[0],ov_[1],nd,q) or ov_
                 out,c_=ov_;cut+=c_;AUDIT['overrun_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(c_,1)));joined_n[0]+=1;continue
         # 두 끝 노드가 같은 점에 그려지는 칸(지금 역과 옛 자리 노드 사이 X—X（旧）, 한 승강장 묶음에 든 두 노드)은 두 끝을 모두 그 점에 이으면
         # 선이 그 점에서 나갔다 되돌아온다. 노드 좌표가 그 점에 더 가까운 끝만 잇고, 먼 끝(다른 묶음 구성원의 점에 묶인 노드)은 원래 선 끝에 둔다
@@ -242,12 +304,16 @@ def joined(eid,coords,is_osm=False):
             # 이웃 칸으로 이어지는 끝도 원본 선형이 그 끝을 지나쳐 갔다 되돌아오면 끝 점에서 자른다(岸里玉出 高野線 N02: 역에서 北 234 m 南海本線 선로를 거슬러 갔다 곡선으로 되돌아옴)
             if eid not in JOIN_ALLOW:
                 sp_=spike(out,i,cut,lim_*1000)
+                if sp_ and held(out,sp_[0],sp_[1],nd,q):sp_=None   # 되돌아온 토막이 접속이면 원본 그대로
                 if sp_:out,c_,h_=sp_;cut+=c_;AUDIT['hook_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(c_,1),offset_m=round(h_,1)))
             continue
         pt=[round(q[1],6),round(q[0],6)]
         if eid not in JOIN_ALLOW:
             hk=hook(out,i,q,cut,far_off=lim_*1000)
             if hk:
+                k_=held(out,([pt]+hk[0] if i==0 else hk[0]+[pt]),hk[1],nd,q)   # 자른 뒤 역 점까지 이은 선으로 잰다
+                # 접속점에서 자른 선은 역 점을 지나 접속점까지 간다. 역 점은 선 위(이음 3 m 안)거나 옆이라 덧선을 긋지 않는다
+                if k_:out,s_=k_;cut+=s_;joined_n[0]+=1;continue
                 out,s_,h_=hk;cut+=s_;AUDIT['hook_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(s_,1),offset_m=round(h_,1)))
                 # 투영점과 역 점이 3 m 안이면 역 점을 더하지 않는다(그 투영점이 끝)
                 end_=out[0] if i==0 else out[-1]
@@ -261,6 +327,9 @@ def joined(eid,coords,is_osm=False):
             # 끝에서 T(덧선 길이의 2.5배, 100 m 이상, 칸 길이의 45 % 이하) 안의 꼭짓점을 거리에 따라 덜 옮긴다. gen_geometry 규칙 2의 긴 테이퍼와 같다. T가 덧선의 1.2배보다 짧으면 예전처럼 덧선을 긋는다
             if d2_*1000>HOOK_OFF and side_turn(out,i,q)>SIDE_DEG:
                 tp_=tail_taper(out,i,pt)
+                lo_=lost_links(eid,nd,out,tp_,q) if tp_ and not draft_ else None
+                # 휘면 접속이 풀리는 끝은 그대로 둔다(飯田橋 お茶の水線 × 牛込線)
+                if lo_:AUDIT['link_kept'].append(dict(edge=eid,node=nd,line=lo_[0][0],trim_m=0.0,was_trim_m=0.0,gap_raw_m=round(lo_[0][2],1),gap_cut_m=round(lo_[0][3],1)));continue
                 if tp_:out=tp_;AUDIT['end_tapered'].append(dict(edge=eid,node=nd,gap_m=round(d2_*1000,1)));joined_n[0]+=1;continue
         out=[pt]+out if i==0 else out+[pt]
         joined_n[0]+=1
@@ -279,6 +348,7 @@ def tail_taper(out,i,m):
         f=max(0.0,1-acc/T);new.append([round(c[0]+dx*f,6),round(c[1]+dy*f,6)] if f>0 else c)
     new[0]=list(m)
     return new if i==0 else new[::-1]
+_SINK=(AUDIT,joined_n,passed_n,JOIN_USED)
 gj=os.path.join(BUILD,'rail.geojsonl')
 def station_points(f):
     """역 점. (일반 역 점을 숨긴 역 묶음, 역 묶음마다 그린 점, 제 자리에 그린 폐역의 점, OSM 선 위에 그린 묶음·자리, rail-osm에 쓸 역 점 줄들)"""
@@ -534,13 +604,14 @@ def walk_layer(f,SH,SC_O,HIDG,GPT,SPT,GOSM):
     WALK_SC=sum(1 for x in WALK_OUT if x[2]=='o')
     print('간접환승 선',len(walks),'끝난 것',sum(walks.values()),'rail-osm',len(osm_walks),'폐선 끈 화면 따로(sc=o)',WALK_SC)
     return osm_walks
+LINE_OUT={}   # 칸 -> 그린 선. 다 그린 뒤 간격 감사(line_gaps.measure)가 읽는다
 def edge_layer(f):
     """칸의 선. 쓴 칸 수를 돌려준다"""
     n=0
     for eid,num in m.execute('select id,n from edge'):
         g=geo.get(eid)
         if not g:continue
-        put(f,feature(eid,num,g),eid);n+=1
+        x_=feature(eid,num,g);LINE_OUT[eid]=x_['geometry']['coordinates'];put(f,x_,eid);n+=1
     print('선 끝 이음',joined_n[0],'지나는 선이라 안 이음',passed_n[0],'멀어서 안 이음',len(AUDIT['edge_end_far']),'갈고리 다듬음',len(AUDIT['hook_trimmed']),'OSM 점이라 안 이음',len(AUDIT['join_osm_skipped']))
     return n
 with open(gj,'w',encoding='utf-8') as f:
@@ -563,8 +634,9 @@ out=os.path.join(BUILD,'rail.pmtiles')
 if os.path.exists(out):os.remove(out)
 # 선형 출처 표시. 지리원 최적화 벡터 타일은 그 선형을 쓴 칸이 있을 때만 적는다 (国土地理院コンテンツ利用規約, 가공 표시)
 RAIL_ATTR='「国土数値情報（鉄道データ）」（国土交通省）を加工して作成'+('／「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成' if any(g_.get('source','').startswith('GSI-RailCL') for g_ in geo.values()) else '')
-# 메타데이터에 경로가 남지 않게 build/ 안에서 상대 경로로 부른다
-subprocess.run(['tippecanoe','-q','-o','rail.pmtiles','-Z3','-z14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail','-A',RAIL_ATTR,'rail.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
+# 메타데이터에 경로가 남지 않게 build/ 안에서 상대 경로로 부른다.
+# --full-detail=14: 가장 큰 줌(z14) 타일의 격자를 4096칸(약 0.5 m)에서 16384칸으로 늘린다. 이웃한 두 타일이 경계를 지나는 선을 따로 반올림해 어긋나던 것이 최대 0.98 → 0.25 m로 준다(파일 +1.8 %). 낮은 줌은 그대로다
+subprocess.run(['tippecanoe','-q','-o','rail.pmtiles','-Z3','-z14','--full-detail=14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail','-A',RAIL_ATTR,'rail.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
 os.remove(gj)
 # OSM 선형과 그 선에 맞춘 점은 ODbL이라 다른 파일과 섞지 않는다 (설계 §2.11). 레이어와 속성은 rail.pmtiles와 같다
 oj=os.path.join(BUILD,'rail-osm.geojsonl');oo=os.path.join(BUILD,'rail-osm.pmtiles');no=0
@@ -573,14 +645,15 @@ if osm:
     with open(oj,'w',encoding='utf-8') as f:
         for eid,num in m.execute('select id,n from edge'):
             g=osm.get(eid)
-            if g:f.write(json.dumps(feature(eid,num,g),ensure_ascii=False)+'\n');no+=1
+            if g:x_=feature(eid,num,g);LINE_OUT[eid]=x_['geometry']['coordinates'];f.write(json.dumps(x_,ensure_ascii=False)+'\n');no+=1
         f.writelines(osm_points)
         f.writelines(osm_walks)
-    subprocess.run(['tippecanoe','-q','-o','rail-osm.pmtiles','-Z3','-z14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail osm','-A','© OpenStreetMap contributors','rail-osm.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
+    subprocess.run(['tippecanoe','-q','-o','rail-osm.pmtiles','-Z3','-z14','--full-detail=14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail osm','-A','© OpenStreetMap contributors','rail-osm.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
     os.remove(oj)
 # 선 끝 이음 점검은 OSM 선까지 쓴 뒤에 남긴다. 한도를 넘어 잇는 행이 한 번도 쓰이지 않았으면(노드가 칸 끝이 아님, 이미 가까움) 알린다
 AUDIT['map_join_unused']=sorted(set(JOIN_ALLOW)-JOIN_USED)
 AUDIT['osm_drawn']=sorted(set(AUDIT['osm_drawn']))
+AUDIT.update(measure(m,{e_:shape(e_) for e_ in LINE_OUT},LINE_OUT,ENDS,lines_of,life,pos))
 json.dump(AUDIT,open(os.path.join(BUILD,'map_audit.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print('지도 점검',{k:len(v) for k,v in AUDIT.items() if k not in ('osm_drawn','platform_on')})
 # 기본 배경은 앱에 넣는다. 인터넷이 없어도 일본 윤곽과 도도부현 경계가 보인다 (설계 §13). 원본은 tools/gen_base.sh

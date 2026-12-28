@@ -20371,6 +20371,14 @@ null
 {"id": "v130-mark-iyotetsu3-none", "round": 15, "cause": "v130-marks", "kind": "svmark", "service": "s_iyotetsu_3", "day": "1961-01-03", "code": null, "basis": "판 2026-12-29.1: 1961-01-03에는 계통 번호가 없음(촬영자 글)"},
 {"id": "v130-mark-nagasaki4-end", "round": 15, "cause": "v130-marks", "kind": "svmark", "service": "s_nagasaki_4", "day": "2026-02-18", "code": null, "basis": "판 2026-12-29.1: 4号系統의 기호는 계통이 쉬는 2026-02-18에 끝남"},
 {"id": "v130-span-hiroden5", "round": 15, "cause": "v130-marks", "kind": "svcspan", "service": "s_hiroden_5", "day": "1975-01-01", "valid_from": "[1967-10-01..1974-09-30]", "valid_to": "2025-08-03", "basis": "판 2026-12-29.1: 1974년 9월 사진의 앞면 판 5"},
-{"id": "v130-span-hakodate7", "round": 15, "cause": "v130-marks", "kind": "svcspan", "service": "s_hakodate_tram_7_old", "day": "1973-09-30", "valid_from": "1951-07-01", "valid_to": "1973-10-01", "basis": "판 2026-12-29.1: 函館市電 1973-10-01 개편(鉄道ピクトリアル 1976-04)"}
+{"id": "v130-span-hakodate7", "round": 15, "cause": "v130-marks", "kind": "svcspan", "service": "s_hakodate_tram_7_old", "day": "1973-09-30", "valid_from": "1951-07-01", "valid_to": "1973-10-01", "basis": "판 2026-12-29.1: 函館市電 1973-10-01 개편(鉄道ピクトリアル 1976-04)"},
+{"id": "v130-linkgap-minamihoribata", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_minamihoribata|l_hanazono_line|l_jonan_line", "m": 3, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-linkgap-honmachi_1_chome", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_honmachi_1_chome|l_honmachi_line|l_jonan_line", "m": 3, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-linkgap-nishihoribata", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_nishihoribata|l_honmachi_line|l_jonan_line", "m": 3, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-linkgap-tokaichimachi", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_tokaichimachi|l_hiroden_main_line|l_yokogawa_line", "m": 3, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-linkgap-hatchobori_hiroden", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_hatchobori_hiroden|l_hakushima_line|l_hiroden_main_line", "m": 3, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-linkgap-aizu_wakamatsu", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_aizu_wakamatsu|l_banetsu_west_line|l_tadami_line", "m": 6.5, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-linkgap-tateno", "round": 15, "cause": "v130-map-joins", "kind": "linkgap", "pair": "g_tateno|l_hohi_main_line|l_takamori_line_minami_aso", "m": 11, "basis": "선로로 이어지는 두 노선의 선 끝을 접속점에서 자름 (docs/DESIGN.md §7.5)"},
+{"id": "v130-falsejoin-honmachi6", "round": 15, "cause": "v130-map-joins", "kind": "falsejoin", "node": "n_honmachi_6_chome", "a": "n_honmachi_5_chome", "b": "n_honmachi_6_chome", "basis": "本町六丁目의 本町線 승강장과 城北線 승강장은 따로 있고 선로가 이어지지 않음 (회사 노선도: 09와 29)"}
 ]
 }

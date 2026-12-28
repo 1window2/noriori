@@ -1,0 +1,4 @@
+[
+ {"route": "r_fukubu_line", "from": "n_takefu_shin", "to": "n_sekijujimae", "type": "rail", "why": "福武線의 鉄道事業法 구간 たけふ新–赤十字前 (18.1 km). 赤十字前부터 田原町·福井駅까지가 軌道法 구간이다 (https://ja.wikipedia.org/wiki/福井鉄道福武線, 2026-12-29 노면전차 감사 N-03)"},
+ {"route": "r_toyamako_line_toyama_chiho", "from": "n_okudachugakkomae", "to": "n_iwasehama", "type": "rail", "why": "富山港線의 鉄道事業法 구간 奥田中学校前–岩瀬浜 (6.5 km). 富山駅–奥田中学校前은 2006년에 새로 놓은 軌道法 구간이다 (https://ja.wikipedia.org/wiki/富山地方鉄道富山港線, 2026-12-29 노면전차 감사 N-03)"}
+]

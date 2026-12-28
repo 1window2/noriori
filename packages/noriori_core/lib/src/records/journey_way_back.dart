@@ -79,7 +79,7 @@ Journey mirrorJourney(Journey journey) {
     seams: journey.seams.reversed.toList(),
     detour: journey.detour,
     viaSplits: [
-      for (final split in journey.viaSplits.reversed) ViaSplit(last - 1 - split.boundary, glue: split.glue, change: split.change),
+      for (final split in journey.viaSplits.reversed) ViaSplit(last - 1 - split.boundary, glue: split.glue, change: split.change, turned: split.turned),
     ],
     cost: journey.cost,
     edges: [for (final edges in journey.edges.reversed) edges.reversed.toList()],
@@ -172,7 +172,7 @@ String? _sharedTrain(List<String?> trains, int boundary) {
       // 토막 사이의 경계는 뒤집은 값 그대로다
       kept.add(flags[lo - 1]);
       seams.add(mirrored.seamAt(lo - 1));
-      if (mirrored.viaAt(lo - 1) case final split?) splits.add(ViaSplit(legs.length - 1, glue: split.glue, change: split.change));
+      if (mirrored.viaAt(lo - 1) case final split?) splits.add(ViaSplit(legs.length - 1, glue: split.glue, change: split.change, turned: split.turned));
     }
     TrainWay? way;
     if (train != null) {
@@ -198,7 +198,7 @@ String? _sharedTrain(List<String?> trains, int boundary) {
         if (i > lo) {
           kept.add(flags[i - 1]);
           seams.add(mirrored.seamAt(i - 1));
-          if (mirrored.viaAt(i - 1) case final split?) splits.add(ViaSplit(legs.length - 1, glue: split.glue, change: split.change));
+          if (mirrored.viaAt(i - 1) case final split?) splits.add(ViaSplit(legs.length - 1, glue: split.glue, change: split.change, turned: split.turned));
         }
         add(mirrored.legs[i], i < mirrored.edges.length ? mirrored.edges[i] : const [], train, origins[i]);
       }

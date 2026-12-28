@@ -1,0 +1,95 @@
+# -*- coding: utf-8 -*-
+# 그린 선의 상시 감사 셈 (gen_tiles.py가 선을 다 그린 뒤 부르고 결과를 build/map_audit.json에 남긴다. 실패 판정은 check_geometry.py)
+#   link_gap   선로로 이어지는(track_link) 두 노선이 그 역에서 떨어진 거리 [원본 선형, 그린 선]. 다듬기·이음이 원본보다 벌리면 안 된다 (G1)
+#   join_far   원본 선 끝에서 그린 끝까지 덧그은 길이가 15 m를 넘는 끝과, 그 끝이 닿은 다른 노선이 선로로 이어지는가 (G2)
+#   cross_gap  이름이 갈린 한 교차로(직통 상대 역이 다른 역 묶음)를 지나는 지금 직통의 간격 (G3)
+#   shared_gap 한 점으로 그린 역에서 선로로 이어지는(또는 같은 노선의) 지금 칸들이 5 m 넘게 떨어진 곳 (G3)
+# 간격은 그 역의 다른 선을 거쳐서라도 이어지는 길에서 가장 큰 빈틈(병목)이다. 두 선이 바로 닿지 않아도 셋째 선이 이으면 화면에서는 이어져 보인다
+import collections,math
+from line_ends import gap_m,point_gap_m
+JOIN_FAR,SHARED_GAP,REACH=15.0,5.0,400.0
+TOUCH=3.0
+def bottleneck(lines,one,two,q):
+    """선 묶음 one과 two가 lines(칸 -> 선)의 칸을 거쳐 이어지는 길의 가장 큰 빈틈(m). q(위도, 경도) 둘레 REACH m 안만 본다. 길이 없으면 None"""
+    if set(one)&set(two):return 0.0
+    par={e:e for e in lines}
+    def root(e):
+        while par[e]!=e:par[e]=par[par[e]];e=par[e]
+        return e
+    for es in (one,two):
+        for e in es:par[root(e)]=root(es[0])
+    es=sorted(lines);D=[]
+    for i,a in enumerate(es):
+        for b in es[i+1:]:
+            if root(a)==root(b):continue
+            g=gap_m(lines[a],[lines[b]],q,REACH)
+            if g<math.inf:D.append((g,a,b))
+    for g,a,b in sorted(D):
+        par[root(a)]=root(b)
+        if root(one[0])==root(two[0]):return g
+    return None
+def measure(m,raw,final,ends,lines_of,life,pos):
+    """raw·final은 칸 -> [[경도, 위도]…], ends는 칸 -> (앞 노드, 뒤 노드), lines_of는 칸 -> 노선들, life는 칸 -> (개업, 폐지), pos는 노드 -> (위도, 경도)"""
+    grp=dict(m.execute('select id,group_id from node'))
+    at=collections.defaultdict(set)
+    for e in final:
+        for n in ends.get(e,()):at[grp[n]].add(e)
+    now=lambda e:life.get(e,(None,None))[1]=='ongoing'
+    def days(e):
+        f,t=life.get(e,(None,None));return f or '0000',(t if t and t!='ongoing' else '9999-12-31')
+    def meet(a,b):
+        x,y=days(a),days(b);return x[0]<y[1] and y[0]<x[1]
+    link=collections.defaultdict(list);seat={}
+    for n,a,b,t in m.execute('select at_node,line_a,line_b,valid_to from track_link order by valid_to desc,at_node'):
+        if a!=b:k=(grp[n],*sorted((a,b)));link[k].append(t.startswith('9999') or t=='ongoing');seat.setdefault(k,n) if n in pos else None
+    far=collections.defaultdict(set);cross=set()
+    for n,a,b,o in m.execute("select distinct s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.valid_to='ongoing' and k.other_node is not null"):
+        far[(grp[n],*sorted((a,b)))].add(grp[o])
+        if grp[n]!=grp[o] and a!=b:cross.add((n,o,*sorted((a,b))))
+    out=dict(link_gap={},join_far=[],cross_gap=[],shared_gap=[])
+    for k in sorted(link):
+        g,l1,l2=k
+        if k not in seat:continue
+        q=pos[seat[k]]
+        for cur in (True,False):
+            if cur!=any(link[k]):continue
+            es={e for h in {g}|far.get(k,set()) for e in at[h] if not cur or now(e)}
+            one=[e for e in es if l1 in lines_of[e]];two=[e for e in es if l2 in lines_of[e]]
+            if not cur:
+                one=[e for e in one if any(meet(e,x) for x in two)];two=[e for e in two if any(meet(e,x) for x in one)]
+                es={e for e in es if any(meet(e,x) for x in one) and any(meet(e,x) for x in two)}|set(one)|set(two)
+            if not one or not two:continue
+            r=[bottleneck({e:s[e] for e in es},sorted(one),sorted(two),q) for s in (raw,final)]
+            if None not in r:out['link_gap'][f'{g}|{l1}|{l2}']=[round(x,1) for x in r]+[int(cur)]
+    done=set()
+    for n,o,l1,l2 in sorted(cross):
+        ks=(frozenset((grp[n],grp[o])),l1,l2)
+        if ks in done:continue
+        done.add(ks);v=[out['link_gap'].get(f'{g}|{l1}|{l2}') for g in (grp[n],grp[o])];v=[x for x in v if x and x[2]]
+        if v:out['cross_gap'].append(dict(node=n,other=o,lines=[l1,l2],gap_m=v[0][1]))
+    for e in sorted(final):
+        a,b=ends[e]
+        if a==b:continue
+        for i,n in ((0,a),(-1,b)):
+            z=final[e][i];off=point_gap_m(z,raw[e])
+            if off<=JOIN_FAR:continue
+            hit=[x for x in at[grp[n]] if x!=e and meet(e,x) and not lines_of[x]&lines_of[e] and point_gap_m(z,final[x])<=TOUCH]
+            # 원본 끝도 이미 닿는 노선이면 덧선이 만든 합류가 아니다
+            tied=any((grp[n],*sorted((l,o))) in link for x in hit for l in lines_of[e] for o in lines_of[x]) or any(point_gap_m(raw[e][i],raw[x])<=TOUCH for x in hit)
+            kind='none' if not hit else 'linked' if tied else 'false'
+            out['join_far'].append(dict(edge=e,node=n,off_m=round(off,1),kind=kind,current=int(now(e) and (not hit or any(now(x) for x in hit))),onto=sorted({l for x in hit for l in lines_of[x]})))
+    hub={n for (n,) in m.execute('select node_id from station_platform')}
+    by=collections.defaultdict(set)
+    for e in final:
+        if now(e) and ends[e][0]!=ends[e][1]:
+            for n in ends[e]:by[n].add(e)
+    for n in sorted(by):
+        if n in hub or n not in pos or len(by[n])<2:continue
+        es=sorted(by[n]);worst=0.0
+        for i,a in enumerate(es):
+            for b in es[i+1:]:
+                if not (lines_of[a]&lines_of[b] or any(True in link.get((grp[n],*sorted((x,y))),()) for x in lines_of[a] for y in lines_of[b] if x!=y)):continue
+                g=bottleneck({e:final[e] for e in es},[a],[b],pos[n])
+                if g is not None:worst=max(worst,g)
+        if worst>=SHARED_GAP:out['shared_gap'].append(dict(node=n,gap_m=round(worst,1)))
+    return out
