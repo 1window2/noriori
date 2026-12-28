@@ -53,8 +53,8 @@ TITLES={
  'K304a':'백과 단독 판의 정차역 목록이 빠지거나 베껴진 것으로 보이는데 까닭(stops_why)이 없거나, 근거 등급이 없거나, 쓰이지 않는 까닭이 있음',
  'K304b':'전사·개인 자료에만 기댄 판의 정차역 목록이 빠진 것으로 보임(확인 목록)',
 }
-# 건수만 알리는 항목(보고 모드). 나머지는 모두 오류다
-LEVEL={'K304a':'info','K304b':'info'}
+# 오류가 아닌 항목. 확인 목록이라 기준선(tools/dev/audit_warn_baseline.json)보다 늘 때만 멈춘다
+LEVEL={'K304b':'warn'}
 # 정차역 목록의 근거 등급(원본의 stops_evidence_tier). 공식 자료·당시 시각표 지면, 전 편을 옮겨 적은 표, 그 밖의 개인 정리물, 백과 단독
 TIERS=('verified_primary','verified_transcription','personal_supported','wiki_only')
 # K304의 문턱. 이웃 정차역 사이가 FAR_KM보다 멀거나 역을 FAR_STOPS개 이상 지나치면 정차 간격, 이웃 판의 LESS 이하면 정차역 급감, 같은 목록이 COPIES판 이상이거나 COPY_YEARS년 이상이면 베낀 목록

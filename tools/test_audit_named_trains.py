@@ -24,7 +24,7 @@ class Audit(unittest.TestCase):
         s.assertTrue(rows,(key,who,{k:v[:2] for k,v in got.items() if v}))
         for t in said:s.assertTrue(any(t in str(r) for r in rows),(t,rows))
     def path(s,t,p=0,k=0):return lambda d:d[t]['editions'][k]['paths'][p]
-    def test_clean(s):s.assertEqual({k:v[:3] for k,v in s.go().items() if v and not k.startswith('K304')},{})
+    def test_clean(s):s.assertEqual({k:v[:3] for k,v in s.go().items() if v and k!='K304b'},{})
     # ---- K289 이음
     def test_gap(s):s.hit('K289','nt_kodama','이어지지 않음',sql=[("update named_train_part set to_node='n_nagoya' where train_id='nt_kodama' and seq=0",)])
     def test_no_track_link(s):s.hit('K289','nt_super_hakuto','이어지지 않음',sql=[("delete from track_link where at_node in('n_kamigori','n_kamigori_chizu_express')",)])
@@ -173,7 +173,39 @@ class Audit(unittest.TestCase):
         for q in('「きたみ」の名称が復活。','2024年に「きたみ」を再設定。','急行「きたみ」を特急に格上げ。','臨時列車時代から'):s.assertTrue(said('',quote=q),q)
         # 다른 열차와 가르는 글, 다른 이름의 부활, 구간을 뺀 말, 선로가 달랐던 앞 열차는 모순이 아니다
         for t in('신칸센 きたみ(nt_y)와 다른 열차라 ID를 가름.','豊岡 발착은 2016-03-26 없어짐, 2017-03-04 부활.','성수기 임시편은 넣지 않음.','같은 이름의 열차가 1950~1965년에도 다녔으나 선로가 달라 그대로 둠.','「おおぞら」의 부활'):s.assertFalse(said(t),t)
+    # ---- K304 정차역 목록의 등급과 의심스러운 꼴. 전사 자료로 확인된 진짜 목록의 등급만 바꾸어 네 규칙과 등급마다의 동작을 본다
+    def tier(s,t,ks,tier,why=None):
+        def edit(d):
+            for k in ks:
+                e=d[t]['editions'][k];e.update(stops_evidence_tier=tier);e.pop('stops_why',None)
+                if tier is None:e.pop('stops_evidence_tier')
+                if why:e['stops_why']=why
+        return edit
+    SUSPECT=(('nt_hamakaze',(0,),'A 정차 간격'),('nt_hokuetsu',(1,),'B 정차역 급감'),('nt_kamome_conventional',(12,),'C 정차 구멍'),('nt_izumo_sleeper',(4,5,6),'D 베낀 목록'))
+    def test_lists_wiki_only(s):
+        for t,ks,rule in s.SUSPECT:s.hit('K304a',t,rule,edit=s.tier(t,ks,'wiki_only'))
+    def test_lists_transcribed(s):
+        for t,ks,rule in s.SUSPECT[:3]:
+            for tier in('verified_transcription','personal_supported'):
+                s.hit('K304b',t,rule,edit=s.tier(t,ks,tier));s.assertEqual(s.go(edit=s.tier(t,ks,tier),only=(t,))['K304a'],[])
+    def test_lists_primary(s):
+        for t,ks,_ in s.SUSPECT:
+            got=s.go(edit=s.tier(t,ks,'verified_primary'),only=(t,));s.assertEqual([r for k in('K304a','K304b') for r in got[k] if r[1] in ks],[])
+    def test_lists_with_reason(s):
+        for t,ks,_ in s.SUSPECT:
+            got=s.go(edit=s.tier(t,ks,'wiki_only','시험: 정말 이렇게 섰다'),only=(t,));s.assertEqual([r for k in('K304a','K304b') for r in got[k] if r[1] in ks],[])
+    # 베낀 목록은 이어진 판이 모두 백과 단독일 때만이다. 하나라도 따로 확인했으면 그 목록은 받친 것이다
+    def test_copied_list_checked_once(s):s.assertEqual([r for r in s.go(edit=s.tier('nt_izumo_sleeper',(4,6),'wiki_only'),only=('nt_izumo_sleeper',))['K304a'] if 'D 베낀' in str(r)],[])
+    # 1차 자료로 확인한 판이 같은 두 역 사이를 똑같이 지나치면 정차 간격이 아니다
+    def test_gap_seen_in_primary(s):
+        def edit(d):s.tier('nt_hamakaze',(0,),'wiki_only')(d);s.tier('nt_hamakaze',(1,),'verified_primary')(d)
+        s.assertEqual([r for r in s.go(edit=edit,only=('nt_hamakaze',))['K304a'] if 'A 정차' in str(r)],[])
+    def test_stale_reason(s):s.hit('K304a','nt_nozomi','걸리는 것이 없는데',edit=lambda d:d['nt_nozomi']['editions'][-1].update(stops_why='시험'))
+    def test_tier_missing(s):
+        for tier in(None,'verified'):s.hit('K304a','nt_nozomi','근거 등급이 없거나',edit=s.tier('nt_nozomi',(0,),tier))
+    def test_tier_without_stops(s):s.hit('K304a','nt_marine_liner','정차역을 모르는 판에',edit=s.tier('nt_marine_liner',(0,),'wiki_only'))
+    def test_levels(s):s.assertEqual(A.LEVEL,{'K304b':'warn'})
     def test_every_rule_has_a_case(s):
         with open(os.path.abspath(__file__),encoding='utf-8') as f:src=f.read()
-        s.assertEqual([k for k in A.TITLES if f"hit('{k}'" not in src and not k.startswith('K304')],[])
+        s.assertEqual([k for k in A.TITLES if f"hit('{k}'" not in src],[])
 if __name__=='__main__':unittest.main()
