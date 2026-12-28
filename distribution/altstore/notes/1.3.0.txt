@@ -5,7 +5,7 @@ NEW
 Named Trains
 • Log a ride by its train, such as the Nozomi, Haruka or Thunderbird, and find trains by name in Search
 • Each train follows the timetable of the day you rode. Dates before its first run or after its last can't be saved, and you're told when a stop or route has changed
-• Station pages list the trains that stop there, and which run only on weekends, weekdays or certain days
+• Station pages list the trains that stop there by operator, and which run only on weekends, weekdays or certain days
 • Stations a train passes are marked and can't be set as a transfer
 
 Line Symbols
@@ -20,6 +20,7 @@ IMPROVED
 Map
 • Track added for 21 closed sections, 53 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway and the original route of the Meitetsu Ibi Line
 • City names now appear in three steps as you zoom in, major cities first
+• 299 former station sites away from today's station now have their own dot, and open with their own lines and closing year
 
 Services and Lines
 • Logging a service from a station now opens the stop list at that station
@@ -43,7 +44,7 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-28.2
+Data Edition 2026-12-28.3
 • Past timetables added for 274 named trains, nearly 1,300 editions in all
 • Start dates of about 2,100 station numbers corrected or narrowed down
 • 39 open questions about services, station numbers, symbols and former names resolved
