@@ -983,10 +983,10 @@
 "keep_lines": ["l_takahama_line"],
 "move_lines": ["l_otemachi_line"],
 "new_id": "n_otemachi_ekimae_iyotetsu",
-"new_group": "g_otemachi_iyotetsu",
+"new_group": "g_otemachi_ekimae_iyotetsu",
 "name_ja": "大手町",
 "pref": "38",
-"why": "c1:n_otemachi_iyotetsu: 동시 영업했지만 다른 시설(노면 정류장 vs 역). 지하철/철도 쪽이 현행(ongoing)이라 기존 ID 유지, 노면전차 쪽 새 노드. 좌표 N05 EB03_21414004(大手町線), 지금 노드에서 66 m. group: 함께 영업한 기간이 있어 같은 group 유지(겹침 1927-04-03~9999-12-31). 근거: line.type: l_otemachi_line=tram, l_takahama_line=rail; N05 EB03_21414004 大手町線 점이 현재 노드 좌표에서 66 m"
+"why": "c1:n_otemachi_iyotetsu: 동시 영업했지만 다른 시설(노면 정류장 vs 역). 지하철/철도 쪽이 현행(ongoing)이라 기존 ID 유지, 노면전차 쪽 새 노드. 좌표 N05 EB03_21414004(大手町線), 지금 노드에서 66 m. group: 지금 이름이 大手町와 大手町駅前인 현행 두 곳이라 福井駅·広島駅·富山駅처럼 따로 두고, 환승은 hub_official로 잇는다(2026-12-29). 근거: line.type: l_otemachi_line=tram, l_takahama_line=rail; N05 EB03_21414004 大手町線 점이 현재 노드 좌표에서 66 m"
 },
 {
 "node": "n_gomenmachi_tosaden_kotsu",

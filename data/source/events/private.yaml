@@ -1285,8 +1285,8 @@
 - {"date": "1983-03-22", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_meinohama_fukuoka_subway..n_muromi"], "source": "noritsubushi"}
 - {"date": "1981-07-26", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_muromi..n_tenjin"], "source": "noritsubushi"}
 - {"date": "1982-04-20", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_tenjin..n_nakasu_kawabata"], "source": "noritsubushi"}
-- {"date": "1983-03-22", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_nakasu_kawabata..n_gion_fukuoka_subway"], "source": "noritsubushi"}
-- {"date": "1985-03-03", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_gion_fukuoka_subway..n_hakata_fukuoka_subway"], "source": "noritsubushi"}
+- {"date": "1983-03-22", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_nakasu_kawabata..n_hakata_fukuoka_subway_old"], "source": "noritsubushi"}
+- {"date": "1985-03-03", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_hakata_fukuoka_subway_old..n_hakata_fukuoka_subway"], "source": "noritsubushi"}
 - {"date": "1993-03-03", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_fukuoka_subway_airport_line", "edges": ["n_hakata_fukuoka_subway..n_fukuoka_airport"], "source": "noritsubushi"}
 - {"date": "1982-04-20", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_hakozaki_line", "edges": ["n_nakasu_kawabata..n_gofukumachi_fukuoka_subway"], "source": "noritsubushi"}
 - {"date": "1984-04-27", "type": "open", "operator": "o_fukuoka_city_transportation_bureau", "line": "l_hakozaki_line", "edges": ["n_gofukumachi_fukuoka_subway..n_maidashi_kyudai_byoin_mae"], "source": "noritsubushi"}

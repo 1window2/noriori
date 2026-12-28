@@ -259,6 +259,9 @@ def phantoms(A):
     moved={frozenset(x) for x in A.db.execute("select old_node,new_node from node_move")}
     gaps=collections.defaultdict(list)
     for r_,n_,g0,g1 in A.db.execute("select route_id,node_id,valid_from,valid_to from route_stop_gap"):gaps[(r_,n_)].append((wide(g0),wide(g1,True)))
+    # 불통인 동안 본역 가까이에 세운 仮乗降場은 본역과 같은 이름이어도 다른 자리다(1978년 新川橋梁이 끊긴 동안의 内野仮乗降場과 内野). 표식 기간이 겹침을 다 덮을 때만
+    kari=collections.defaultdict(list)
+    for n_,f_,u_ in A.db.execute("select node_id,valid_from,valid_to from stop_mark where kind='kari'"):kari[n_].append((wide(f_),wide(u_,True)))
     bad=[]
     for rid,st in A._stops.items():
         S=[x for x in st if x['is_stop']];ln=A.routes[rid]['line_id']
@@ -273,6 +276,7 @@ def phantoms(A):
                 same=sorted({t for t,f,u,l in texts[a['node_id']] for t2,f2,u2,l2 in texts[b['node_id']]
                              if t==t2 and l in (None,ln) and l2 in (None,ln) and max(f0,f,f2)<min(u0,u,u2)
                              and not any(g0<=max(f0,f,f2) and min(u0,u,u2)<=g1 for g0,g1 in gaps.get((rid,a['node_id']),[])+gaps.get((rid,b['node_id']),[]))})
+                if same and sum(any(g0<=f0 and u0<=g1 for g0,g1 in kari.get(n_,[])) for n_ in (a['node_id'],b['node_id']))==1:continue
                 if same:bad.append((rid,a['node_id'],b['node_id'],same[:2]))
     print('[가짜 역] 한 계통의 같은 이름 겹친 정차 쌍',len(bad),bad[:6])
     if bad:FAIL['가짜 역(같은 역 두 노드)']+=len(bad)

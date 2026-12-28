@@ -1660,23 +1660,23 @@ void main() {
     expect(service.title, contains('~'));
   });
 
-  testWidgets('검색: 노선 한정 이름 浜町アーケード는 그 노선 줄이 맨 위이고, 다른 노선 줄에는 맞은 이름을 붙인다 (E1·E4)', skip: _skip != null,
+  testWidgets('검색: 노선 한정 이름 新一宮는 그 노선 줄이 맨 위이고, 다른 노선 줄에는 맞은 이름을 붙인다 (E1·E4)', skip: _skip != null,
       (tester) async {
     for (final (locale, text, title, line) in [
-      (AppLocale.ja, '浜町アーケード', '浜町アーケード', '西浜町'),
-      (AppLocale.ko, '하마노마치아케이드', '하마노마치아케이드', '니시하마노마치'),
-      (AppLocale.ko, '浜町アーケード', '하마노마치아케이드', '니시하마노마치'),
-      (AppLocale.en, 'Hamano-machi Arcade', 'Hamano-machi Arcade', 'Nishihamano-machi'),
+      (AppLocale.ja, '新一宮', '新一宮', '名鉄一宮'),
+      (AppLocale.ko, '신이치노미야', '신이치노미야', '메이테츠이치노미야'),
+      (AppLocale.ko, '新一宮', '신이치노미야', '메이테츠이치노미야'),
+      (AppLocale.en, 'Shin-ichinomiya', 'Shin-Ichinomiya', 'Meitetsu Ichinomiya'),
     ]) {
       LocaleSettings.setLocaleSync(locale);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
       final container = rig.container(locale: locale);
       addTearDown(container.dispose);
       final rows = (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!
-          .where((row) => row.fromNode == 'n_nishihamanomachi')
+          .where((row) => row.fromNode == 'n_meitetsu_ichinomiya')
           .toList();
       expect(rows.first.title, title, reason: '$locale');
-      expect(rows.first.lineId, 'l_hotarujaya_branch_line', reason: '$locale');
+      expect(rows.first.lineId, 'l_okoshi_line', reason: '$locale');
       expect(rows.first.subtitle, isNot(contains(title)), reason: '$locale 제목이 곧 맞은 이름');
       final others = rows.skip(1).toList();
       expect(others, isNotEmpty, reason: '$locale');

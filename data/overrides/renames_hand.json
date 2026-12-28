@@ -180,7 +180,7 @@ null,
 "2017-04-01"
 ]
 ],
-"n_shiritsumojibyoimmae": [["市民病院前", null, "1963-09-23"]],
+"n_shiritsumojibyoimmae": [["門司市民病院前", null, "1963-09-23"]],
 "n_shiritsutaiikukanmae": [["砂取", null, "1958-XX-XX"], ["体育館前", "1958-XX-XX", "[1969-04-01..1969-12-31]"]],
 "n_inaeicho_tsukiji_line_nagoya_city": [
 [
@@ -1498,7 +1498,7 @@ null,
 "n_ikegawa": [["犀ヶ崖", null, "1950-04-26"]],
 "n_shiminkaikammae": [["深志公園前", null, "1959-11-XX"]],
 "n_asama_onsen": [["浅間", null, "[1956-01-01..1956-12-31]"]],
-"n_hiroohashi": [["弥生", null, "[1951-01-01..1951-12-31]"]],
+"n_hiroohashi": [["弥生", null, "[1951-01-01..1951-12-04]"]],
 "n_narutani": [["成谷", null, "1955-06-11"]],
 "n_nishitetsuguraundohoterumae": [["西鉄本社前", null, "1958-XX-XX"], ["万町", "1958-XX-XX", "1964-XX-XX"], ["天神二丁目", "1964-XX-XX", "1969-XX-XX"]],
 "n_arato_1_chome": [["衛戍病院前", null, "[1950-01-01..1958-12-31]"], ["荒戸町", "[1950-01-01..1958-12-31]", "1966-XX-XX"]],
@@ -1799,5 +1799,6 @@ null,
 "n_tsukiyominomiyamae": [["中村", null, "1956-04-XX"]],
 "n_ueno_zoo_west_garden": [["分園", null, "1985-04-02"]],
 "n_yobikomae": [["西十三丁目", null, "1961-12-24"]],
-"n_yokohamaekinishiguchi": [["横浜駅裏口", null, "1958-XX-XX"]]
+"n_yokohamaekinishiguchi": [["横浜駅裏口", null, "1958-XX-XX"]],
+"n_okurayama_kobe_tram": [["大倉山公園", null, "[1950-01-01..1955-04-30]"]]
 }

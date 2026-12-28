@@ -22,6 +22,8 @@ import compile.c4_write as _wt_c4_write
 # 仮乗降場·臨時駅이던 기간의 이름 (사용자 결정 2026-11-06, data/overrides/stop_status.json).
 # 그 노선, 그 기간에만 쓰는 이름 행이다. 기간 안에 이름이 바뀌었으면 바뀐 날마다 나눠 그때 이름에 표시를 붙인다.
 # 일본어 괄호는 전각이다(（臨）〇〇: 일본어 이름의 （旧）·（〇〇）와 같은 꼴, 10-2회차 C5). 한국어·영어는 반각이다
+# 바로 옆 본역과 가르려고 기본 이름에 붙인 （仮）(内野（仮）)는 표식과 같은 말이라 떼고 표식을 붙인다
+_KARI_TAIL=re.compile(r'(?:（仮）|\(임시\)| \(temp\.\))$')
 MARK={'kari':{'ja':'{}仮乗降場','ko':'{} 가승강장','en':'{} (temp.)'},'rinji':{'ja':'（臨）{}','ko':'(임){}','en':'{} (seasonal)'}}
 # 표식 이름의 읽기는 바탕 이름 읽기에 꼬리 읽기를 붙인다(越路仮乗降場 こしじかりじょうこうじょう). 臨時駅의 「(臨)」은 표기 머리라 읽지 않는다.
 # 바탕 이름 읽기가 없으면 표식 이름도 일본어 표기 그대로(ja_as_is)다 (명세 결정 6, 2회차 종합 K14)
@@ -157,7 +159,7 @@ for st_ in ovr('stop_status.json'):
                         import ko as _ko2,en_rules as _en2
                         _bt_=ja_['text']
                         base_=dict(text=_ko2.station(_bk_,_bt_) if lang_=='ko' else (_en2.fix_station(_bt_,_bk_,_en2.station_reading(_bk_,_bt_),{}) or _en2.station_reading(_bk_,_bt_)));src_='rule'
-                out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=fmt_.format(base_['text']),kana=kana_,reading_source=_brs_ if lang_=='ja' else None,source=src_,line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
+                out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=fmt_.format(_KARI_TAIL.sub('',base_['text']) if kd_=='kari' else base_['text']),kana=kana_,reading_source=_brs_ if lang_=='ja' else None,source=src_,line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
     # 어느 노선에도 표식을 달지 못한 행은 노드를 옛 자리로 나눈 뒤 새 노드에 남았거나 서지 않은 때의 것이다
     if len(out_marks_)==_nm0:_MARK_NONE.append((nd_,kd_,f_,u_))
 names+=_marked

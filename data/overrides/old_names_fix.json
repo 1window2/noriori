@@ -366,11 +366,6 @@ null,
 "n_kenchodori|県庁通": null,
 "n_yasunoya|安野屋町": null,
 "n_yubinkyokumae|岡山郵便局前": null,
-"n_nishigahara_1_chome|上中里町": [
-"上中里",
-null,
-"[1960-09-20..1961-11-17]"
-],
 "n_ujina_5_chome|4丁目": [
 "四丁目",
 null,
@@ -486,7 +481,6 @@ null,
 null,
 "2010-03-25"
 ],
-"n_ekimae_4_chome|人参町": null,
 "n_hida_kamioka|飛驒船津": null,
 "n_kusatsuminami|中央魚市場前": ["中央魚市場前", "1951-09-01", "1979-11-01"],
 "n_kusatsuminami|中央市場前": null,

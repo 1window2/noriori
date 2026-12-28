@@ -210,3 +210,8 @@
 - {"id": "n_ikinomatsubara", "kind": "station", "group": "g_ikinomatsubara", "pref": "40"}
 - {"id": "n_louvre_ten", "kind": "station", "group": "g_louvre_ten", "pref": "26"}
 - {"id": "n_hokuchu_enshu", "kind": "station", "group": "g_hokuchu_enshu", "pref": "22"}
+- {"id": "n_uchino_kari", "kind": "station", "group": "g_uchino_kari", "pref": "15"}
+- {"id": "n_hakata_fukuoka_subway_old", "kind": "station", "group": "g_hakata", "pref": "40"}
+- {"id": "n_nango_yamanaka", "kind": "station", "group": "g_nango_yamanaka", "pref": "17"}
+- {"id": "n_rosaibyoin", "kind": "station", "group": "g_rosaibyoin", "pref": "34"}
+- {"id": "n_hamanomachi_arcade", "kind": "station", "group": "g_hamanomachi_arcade", "pref": "42"}

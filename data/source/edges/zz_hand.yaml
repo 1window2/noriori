@@ -214,3 +214,4 @@
 - {"id": "e_098044", "a": "n_hatsudenshomae_ube", "b": "n_okinoyama_shinko", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_minatomachi_okinoyama_shinko"}
 - {"id": "e_098045", "a": "n_nishi_okiyama", "b": "n_sukeda", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_nishi_okiyama_ino"}
 - {"id": "e_098046", "a": "n_sukeda", "b": "n_ino_onoda", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_nishi_okiyama_ino"}
+- {"id": "e_098047", "a": "n_rosaibyoin", "b": "n_hiroshishomae", "seed_line": "l_kogai_line"}

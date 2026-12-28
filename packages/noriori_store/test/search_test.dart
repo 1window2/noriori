@@ -170,19 +170,31 @@ void main() {
     }
   });
 
-  test('지금 이어지는 노선 한정 이름은 지금 이름이다: 浜町アーケード가 맨 위', () async {
-    for (final text in ['浜町アーケード', 'はまのまちあーけーど', '하마노마치아케이드', 'Hamano-machi Arcade', 'hamanomachi arcade']) {
+  test('지금 이어지는 노선 한정 이름은 지금 이름이다: 新線新宿는 京王線·都営新宿線의 新宿역', () async {
+    for (final text in ['新線新宿', 'しんせんしんじゅく', '신센신주쿠']) {
       final hits = await reader.search(text);
-      expect(hits.first.id, 'n_nishihamanomachi', reason: text);
+      expect(hits.first.id, 'n_shinjuku_keio_new_line', reason: text);
       expect(hits.first.match, SearchMatchKind.current, reason: text);
       expect(hits.first.matchedOld, isFalse, reason: text);
-      expect(hits.first.matchedLines, {'l_hotarujaya_branch_line'}, reason: text);
-      expect(hits.first.matchedText, '하마노마치아케이드', reason: text);
+      expect(hits.first.matchedLines, {'l_keio_line', 'l_shinjuku_line_toei'}, reason: text);
+      expect(hits.first.matchedText, '신센신주쿠', reason: text);
     }
     // 노선 공통 지금 이름으로 맞으면 까닭이 없다
-    final plain = (await reader.search('西浜町')).firstWhere((hit) => hit.id == 'n_nishihamanomachi');
+    final plain = (await reader.search('新宿')).firstWhere((hit) => hit.id == 'n_shinjuku_keio_new_line');
     expect(plain.matchedText, isNull);
     expect(plain.matchedLines, isEmpty);
+  }, skip: skip);
+
+  test('나뉜 정류장은 제 이름으로 따로 찾는다: 浜町アーケード와 西浜町', () async {
+    for (final text in ['浜町アーケード', 'はまのまちあーけーど', '하마노마치아케이드', 'Hamano-machi Arcade', 'hamanomachi arcade']) {
+      final hits = await reader.search(text);
+      expect(hits.first.id, 'n_hamanomachi_arcade', reason: text);
+      expect(hits.first.match, SearchMatchKind.current, reason: text);
+      expect(hits.first.matchedText, isNull, reason: text);
+    }
+    final found = await ids('西浜町');
+    expect(found, contains('n_nishihamanomachi'));
+    expect(found, isNot(contains('n_hamanomachi_arcade')));
   }, skip: skip);
 
   test('검색어의 붙임표는 글자다: Nishi-는 Nishiu·Nishi에 맞지 않는다', () async {
@@ -273,7 +285,7 @@ void main() {
       // 일본어
       '新宿', '上野', 'おおぞね', '山手線', '駅', '東', '大蔵',
       // 옛 이름·별칭·노선 한정 이름
-      '西成線', '営団銀座線', 'ゆいレール', '浜町アーケード', '稚内桟橋',
+      '西成線', '営団銀座線', 'ゆいレール', '新線新宿', '稚内桟橋',
     ];
     String key(SearchHit hit) =>
         '${hit.kind}|${hit.id}|${hit.match.name}|${hit.matchedText}|${(hit.matchedLines.toList()..sort()).join(',')}';
@@ -346,7 +358,7 @@ void main() {
     expect(hits, containsAll(['l_tokaido_main_line', 'n_tokai_dori']));
     expect(hits.indexOf('l_tokaido_main_line'), lessThan(hits.indexOf('n_tokai_dori')));
     // 부호를 건너뛰는 찾기와 붙임표 규칙(E3)은 그대로다
-    expect(await ids('hamanomachi'), contains('n_nishihamanomachi'));
+    expect(await ids('hamanomachi'), contains('n_hamanomachi_arcade'));
     expect(await ids('Nishi-'), isNot(contains('n_nishi')));
   }, skip: skip);
 

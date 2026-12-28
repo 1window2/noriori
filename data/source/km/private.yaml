@@ -7113,7 +7113,7 @@
 - {"edge": "e_013548", "km": 0.3, "source": "wikipedia:105517988"}
 - {"edge": "e_013549", "km": 0.4, "source": "wikipedia:105517988"}
 - {"edge": "e_013550", "km": 0.4, "source": "wikipedia:105517988"}
-- {"edge": "e_013551", "km": 0.4, "source": "n05_estimate"}
+- {"edge": "e_013551", "km": 0.3, "source": "n05_estimate"}
 - {"edge": "e_013552", "km": 0.2, "source": "n05_estimate"}
 - {"edge": "e_013553", "km": 0.6, "source": "n05_estimate"}
 - {"edge": "e_013554", "km": 0.3, "source": "research_r5"}

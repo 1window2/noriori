@@ -7113,7 +7113,7 @@
 - {"id": "e_013548", "a": "n_kokura_kure_city_transportation_bureau", "b": "n_aga_ekimae", "seed_line": "l_kogai_line"}
 - {"id": "e_013549", "a": "n_aga_ekimae", "b": "n_sakiogura", "seed_line": "l_kogai_line"}
 - {"id": "e_013550", "a": "n_sakiogura", "b": "n_hiroohashi", "seed_line": "l_kogai_line"}
-- {"id": "e_013551", "a": "n_hiroohashi", "b": "n_hiroshishomae", "seed_line": "l_kogai_line"}
+- {"id": "e_013551", "a": "n_hiroohashi", "b": "n_rosaibyoin", "seed_line": "l_kogai_line"}
 - {"id": "e_013552", "a": "n_hiroshishomae", "b": "n_nikyubashi", "seed_line": "l_kogai_line"}
 - {"id": "e_013553", "a": "n_nikyubashi", "b": "n_hirokosaten", "seed_line": "l_kogai_line"}
 - {"id": "e_013554", "a": "n_hirokosaten", "b": "n_rinkoichibamae", "seed_line": "l_nagahama_line"}

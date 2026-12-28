@@ -223,6 +223,34 @@
    "new_edge": "e_096633",
    "km": 0.8,
    "why": "[北中] railforum 『昭和時代 私鉄国鉄停車場一覧』 통번 33450·33453 「1950.04.26~」 + ja.wikipedia 遠州鉄道鉄道線 oldid=111841785 노선도 12.8 km·「廃止日不明」. 끝: 1951-04-01 전 행에 遠州小林의 앞 역까지 2.1 km(北中 없음)로 적힘. km 12.8(美薗中央公園 12.0에서 0.8)"
+  },
+  {
+   "node": "n_uchino_kari",
+   "edge": "e_002466",
+   "new_edge": "e_096634",
+   "why": "[内野仮乗降場] 新潟鉄道管理局 전단(53-7-4) 「内野仮乗降場の設置と越後線・運転列車のお知らせ」 「実施日 7月10日から当分の間」 https://murakamikomachi.sakura.ne.jp/train/jr_jnr/1978/uchino/jikoku1.html , 뒷면 시각표 https://murakamikomachi.sakura.ne.jp/train/jr_jnr/1978/uchino/jikoku2.html , 1978-08-06 현지 사진의 안내판 「内野仮乗降場」 https://murakamikomachi.sakura.ne.jp/train/jr_jnr/1978/uchino/karieki.html . 1978-08-10 복구는 『鉄道総合年表』 https://dl.ndl.go.jp/pid/13224825/1/28. 공식 km가 없어 선로 길이 비율로 추정"
+  },
+  {
+   "node": "n_hakata_fukuoka_subway_old",
+   "edge": "e_008976",
+   "new_edge": "e_096635",
+   "km": 0.4,
+   "why": "[博多（仮）] 福岡市交通局 연혁 「昭和58.3.22 …中洲川端～博多（仮）」 https://subway.city.fukuoka.lg.jp/subway/about/pdf/subway_12.pdf + 『福岡市高速鉄道建設史』(1990) 「本駅の手前300mに建設した仮駅」 https://dl.ndl.go.jp/pid/13412453/1/61 + 『福岡市史 第10巻』 姪浜–博多仮駅 9.5 km https://dl.ndl.go.jp/pid/3027778/1/325 , 中洲川端–仮駅 1.4 km https://dl.ndl.go.jp/pid/3027778/1/329. 祇園 9.1 km에서 0.4"
+  },
+  {
+   "node": "n_nango_yamanaka",
+   "edge": "e_011603",
+   "new_edge": "e_096636",
+   "km": 0.6,
+   "at": 0.4,
+   "why": "[南郷] 『全国社会福祉名鑑』(1965) 「〔最寄駅〕北陸本線大聖寺駅から加南線南郷駅」(1951-04-01에 생긴 시설의 칸) https://dl.ndl.go.jp/pid/3040730/1/476 + railforum 『昭和時代 私鉄国鉄停車場一覧』 「南郷 旅客 1913.03.18」 8.0 km, 1952-03-01 뒤까지 + 국토수치정보 N05-24 EB03_16434000 1950년. 1961년 노선도에는 없음. 帝国繊維前 7.4 km에서 0.6. 자리를 몰라 선은 km 비율로 나눔"
+  },
+  {
+   "node": "n_hamanomachi_arcade",
+   "edge": "e_010285",
+   "new_edge": "e_096637",
+   "km": 0.1,
+   "why": "[浜町アーケード] 長崎電気軌道 공지 「２０１８年８月１日に１３停留場の停留場名称を変更しました」 「乗り場が分かれている同名停留場を別停留場として混乱を解消します。（西浜町）」 「12.西浜町（ｱｰｹｰﾄﾞ入口）→ 浜町アーケード（はまのまちあーけーど）※新地中華街寄り1･5系停留場は｢西浜町｣で変更なし」 https://web.archive.org/web/2018id_/http://www.naga-den.com/publics/index/579/ + https://trafficnews.jp/post/80118. 西浜町–めがね橋 0.4 km를 0.1과 0.3으로 나눔"
   }
  ]
 }

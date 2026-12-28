@@ -168,3 +168,8 @@
 - {"node": "n_ikinomatsubara", "lat": 33.57945, "lon": 130.29442, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
 - {"node": "n_louvre_ten", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 東山三条–蹴上 사이라는 것만 확인. 옛 神宮道역(三条에서 1.0 km)과 같은 자리라는 근거 없음. 지도에 점을 그리지 않음"}
 - {"node": "n_hokuchu_enshu", "lat": 34.80458, "lon": 137.79397, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_uchino_kari", "lat": 37.854566, "lon": 138.931124, "quality": "approx", "checked": "2026-12-29", "source": "hand"}
+- {"node": "n_hakata_fukuoka_subway_old", "lat": 33.59146, "lon": 130.41799, "quality": "approx", "checked": "2026-12-29", "source": "hand"}
+- {"node": "n_nango_yamanaka", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-29", "source": "nopos", "why": "자리 모름: N05 점은 帝国繊維前에서 선로로 449 m인데 km로는 0.6이라 약 120 m 어긋남. 지도에 점을 그리지 않음"}
+- {"node": "n_rosaibyoin", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-29", "source": "nopos", "why": "자리 모름: N05는 추정 자리이고 km와 약 65 m 어긋나며, 1960년대 항공사진에서도 승강장이 보이지 않음. 지도에 점을 그리지 않음"}
+- {"node": "n_hamanomachi_arcade", "lat": 32.74466, "lon": 129.876785, "quality": "precise", "checked": "2026-12-29", "source": "n02"}

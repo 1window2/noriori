@@ -140,7 +140,7 @@ Future<List<SearchRow>> searchRowsFor(
   bool Function() cancelled = _never,
 }) async {
   final SearchRowSources(:reader, :network, :book, :today) = sources;
-  // 역은 노선마다 이름이 다를 수 있다(西浜町은 螢茶屋支線에서 浜町アーケード). 노선별 이름을 한 번에 읽는다
+  // 역은 노선마다 이름이 다를 수 있다(名鉄一宮은 起線에서 新一宮). 노선별 이름을 한 번에 읽는다
   final stationLines = <String, List<(String, String)>>{};
   for (final hit in hits) {
     if (hit.kind != 'node') continue;
@@ -309,7 +309,7 @@ Future<List<SearchRow>> searchRowsFor(
             final kind = rankOf(a).compareTo(rankOf(b));
             return kind != 0 ? kind : network.lineRankOf(a.$1).compareTo(network.lineRankOf(b.$1));
           });
-        // 그 노선의 역 이름이 검색어에 맞는 줄이 먼저다(浜町アーケード로 찾으면 다른 언어 UI에서도 螢茶屋支線 줄이 本線 줄 위)
+        // 그 노선의 역 이름이 검색어에 맞는 줄이 먼저다(新一宮로 찾으면 다른 언어 UI에서도 起線 줄이 名古屋本線 줄 위)
         final direct = [for (final line in lines) if (hit.matchedLines.contains(line.$1) || (matcher?.matches(line.$3) ?? false)) line];
         for (final (lineId, routeId, title) in [...direct, for (final line in lines) if (!direct.contains(line)) line]) {
           final state = kinds[lineId];

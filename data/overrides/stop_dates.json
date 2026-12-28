@@ -3276,7 +3276,7 @@ null
 "r_asama_line|n_keisatsushomae_alpico": ["1924-04-19", "1946-03-XX"],
 "r_asama_line|n_hinodecho_alpico": ["1924-04-19", "1946-03-XX"],
 "r_haranomachi_line|n_odawara_1_chome": ["[1951-10-24..1952-12-31]", null],
-"r_kogai_line|n_hiroohashi": [["1930-12-30", "[1951-01-01..1951-12-31]"], ["[1952-01-01..1962-12-31]", null]],
+"r_kogai_line|n_hiroohashi": [["1930-12-30", "[1951-01-01..1951-12-04]"], ["[1952-01-01..1962-12-31]", null]],
 "r_senmo_main_line|n_hosooka": [["1927-09-15","2023-03-18"],["2023-04-25","2023-12-01"],["2024-04-25","2024-12-01"],["2025-04-25","2025-12-01"],["2026-04-25",null]],
 "r_uno_line|n_bitchu_mishima": [["1939-01-01", "1940-11-01"], ["1950-11-15", null]],
 "r_uno_line|n_bizen_kataoka": [["1939-01-01", "1940-11-01"], ["1950-11-15", null]],
@@ -3389,5 +3389,12 @@ null
 "r_enshu_railway_line|n_hokuchu_enshu": ["1950-04-26", "[1950-04-27..1951-04-01]"],
 "r_shijo_line|n_shijosakaimachi": ["1950-08-15", null],
 "r_sendai_rinkai_railway_main_line|n_rikuzen_sanno": [["1987-07-18", "1987-09-24"], ["1997-07-19", "1997-09-30"]],
-"r_sendai_rinkai_railway_main_line|n_sendaiko": [["1987-07-18", "1987-09-24"], ["1997-07-19", "1997-09-30"]]
+"r_sendai_rinkai_railway_main_line|n_sendaiko": [["1987-07-18", "1987-09-24"], ["1997-07-19", "1997-09-30"]],
+"r_echigo_line|n_uchino_kari": ["1978-07-10", "1978-08-10"],
+"r_fukuoka_subway_airport_line|n_hakata_fukuoka_subway_old": ["1983-03-22", "1985-03-03"],
+"r_yamanaka_line|n_nango_yamanaka": ["1913-03-18", "[1952-03-02..1971-07-11]"],
+"r_kogai_line|n_rosaibyoin": ["1951-12-04", "[1960-01-01..1967-12-18]"],
+"r_hotarujaya_branch_line|n_hamanomachi_arcade": ["2018-08-01", null],
+"r_kokudo_line|n_morigu": [["1927-07-01", "[1946-01-01..1951-12-31]"], ["1952-06-XX", "1974-03-17"]],
+"r_matsusaka_line|n_shinodayama_mie": ["1951-XX-XX", null]
 }

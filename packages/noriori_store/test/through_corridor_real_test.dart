@@ -76,9 +76,9 @@ void main() {
       planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: today);
 
   group('직통 띠와 「내려서 환승함」의 처음 값', () {
-    test('띠 101개를 읽는다. 정차역을 가리는 띠는 32개다', () {
-      expect(network.data.corridors, hasLength(101));
-      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(32));
+    test('띠 153개를 읽는다. 정차역을 가리는 띠는 47개다', () {
+      expect(network.data.corridors, hasLength(153));
+      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(47));
     }, skip: skip);
 
     test('띠 하나를 끝까지 타면 어느 경계에서도 갈아타지 않는다', () async {
@@ -145,7 +145,7 @@ void main() {
       // 둘 다 그때 직통이 있었다는 자료를 찾지 못했다. 확인된 뒤의 날에는 한 번에 간다
       for (final (from, to, old, line) in const [
         ('n_naruto_naruto', 'n_tokushima', '1965-06-01', 'r_naruto_line'),
-        ('n_naruto_naruto', 'n_tokushima', '1988-03-12', 'r_naruto_line'),
+        ('n_naruto_naruto', 'n_tokushima', '1970-02-28', 'r_naruto_line'),
       ]) {
         final before = find(from, to, date: old);
         expect(routes(before), contains(line), reason: '$from→$to');
@@ -154,7 +154,7 @@ void main() {
         expect(await changes(now), isEmpty, reason: '$from→$to 지금');
       }
       final unknown = [for (final c in network.data.corridors) if (c.period.startUnknown) c];
-      expect(unknown, hasLength(7));
+      expect(unknown, hasLength(20));
       expect([for (final c in unknown) if (c.period.fromHi == NetPeriod.minDate) c.id], isEmpty);
     }, skip: skip);
 

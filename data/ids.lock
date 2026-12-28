@@ -1,6 +1,6 @@
 {
 "설명": "공개·기록 ID 잠금 (ARCHITECTURE §4.2, §7.3 #1, DESIGN §2.10). 시드 동결 때 data/ids/id_map.json·data/source/redirects로 만들었다. ids: 종류별 추가 전용 목록(노드·노선·계통·운행 계통·사업자·열람 전용). retired: 은퇴 ID → by(id_map: 동결 전 생성기 은퇴, id_rename:rename·merge: 동결 전 개명·합침, redirect:redirect·split·tombstone: 동결 뒤 data/source/redirects/post_freeze.json), to(옮겨 간 ID). 은퇴 ID는 다시 쓰지 않는다. edges: edge 번호(범위로 접음), edge_retired: 은퇴 edge 번호(재사용 금지), edge_insert: 끼운 칸 번호 → 그 행(data/overrides/edge_insert.json new_edge). fingerprints: 노드 좌표·일본어 이름, 계통의 노선, 노선·운행 계통·사업자·열람 전용의 일본어 이름. 1 km 이동·이름 전면 변경·계통의 노선 변경은 tools/check_ids.py가 막고 사람이 확인하면 --accept. 손으로 고치지 않는다: python3 -I tools/check_ids.py --lock / --accept <ID>",
-"edition": "2026-12-29.2",
+"edition": "2026-12-29.3",
 "ids": {
 "archive": [
 "a_abe_railway",
@@ -5028,6 +5028,7 @@
 "n_hakata",
 "n_hakata_ekimae",
 "n_hakata_fukuoka_subway",
+"n_hakata_fukuoka_subway_old",
 "n_hakata_minami",
 "n_hakata_old",
 "n_hakatachikkomae",
@@ -5126,6 +5127,7 @@
 "n_hamanakakaisuiyokujo",
 "n_hamanako_sakume",
 "n_hamano",
+"n_hamanomachi_arcade",
 "n_hamanomiya",
 "n_hamanomiya_nankai",
 "n_hamaokacho",
@@ -11697,6 +11699,7 @@
 "n_nango_13_chome",
 "n_nango_18_chome",
 "n_nango_7_chome",
+"n_nango_yamanaka",
 "n_naniwabashi",
 "n_naniwacho",
 "n_nanjai",
@@ -13574,6 +13577,7 @@
 "n_ropponmatsu",
 "n_ropponmatsu_ikaho",
 "n_ropponmatsu_nishi_nippon",
+"n_rosaibyoin",
 "n_rosaibyoinmae",
 "n_royce_town",
 "n_rubeshibe",
@@ -17082,6 +17086,7 @@
 "n_uchinada",
 "n_uchinada_old",
 "n_uchino",
+"n_uchino_kari",
 "n_uchino_nishigaoka",
 "n_uchinoda",
 "n_uchinomaki",
@@ -20908,7 +20913,7 @@
 "e_096301..e_096306",
 "e_096401",
 "e_096501",
-"e_096601..e_096633",
+"e_096601..e_096637",
 "e_097001..e_097048",
 "e_097101..e_097110",
 "e_097201..e_097202",
@@ -20917,7 +20922,7 @@
 "e_097401..e_097402",
 "e_097501",
 "e_097601",
-"e_098001..e_098046"
+"e_098001..e_098047"
 ],
 "edge_retired": [
 "e_000721",
@@ -20957,7 +20962,11 @@
 "e_096630": {"edge": "e_004840", "node": "n_ikinomatsubara"},
 "e_096631": {"edge": "e_004532", "node": "n_higashi_kokura"},
 "e_096632": {"edge": "e_090102", "node": "n_louvre_ten"},
-"e_096633": {"edge": "e_010608", "node": "n_hokuchu_enshu"}
+"e_096633": {"edge": "e_010608", "node": "n_hokuchu_enshu"},
+"e_096634": {"edge": "e_002466", "node": "n_uchino_kari"},
+"e_096635": {"edge": "e_008976", "node": "n_hakata_fukuoka_subway_old"},
+"e_096636": {"edge": "e_011603", "node": "n_nango_yamanaka"},
+"e_096637": {"edge": "e_010285", "node": "n_hamanomachi_arcade"}
 },
 "fingerprints": {
 "archive": {
@@ -25986,6 +25995,7 @@
 "n_hakata": {"lat": 33.590002, "lon": 130.420622, "name_ja": "博多"},
 "n_hakata_ekimae": {"lat": 33.590042, "lon": 130.418813, "name_ja": "博多駅前"},
 "n_hakata_fukuoka_subway": {"lat": 33.590002, "lon": 130.420622, "name_ja": "博多"},
+"n_hakata_fukuoka_subway_old": {"lat": 33.59146, "lon": 130.41799, "name_ja": "博多（仮）"},
 "n_hakata_minami": {"lat": 33.517955, "lon": 130.436997, "name_ja": "博多南"},
 "n_hakata_old": {"lat": 33.593144, "lon": 130.416052, "name_ja": "博多（旧）"},
 "n_hakatachikkomae": {"lat": 33.604421, "lon": 130.40753, "name_ja": "博多築港前"},
@@ -26084,6 +26094,7 @@
 "n_hamanakakaisuiyokujo": {"lat": 43.9203, "lon": 141.629, "name_ja": "浜中海水浴場"},
 "n_hamanako_sakume": {"lat": 34.789146, "lon": 137.599286, "name_ja": "浜名湖佐久米"},
 "n_hamano": {"lat": 35.551876, "lon": 140.132089, "name_ja": "浜野"},
+"n_hamanomachi_arcade": {"lat": 32.74466, "lon": 129.876785, "name_ja": "浜町アーケード"},
 "n_hamanomiya": {"lat": 34.74091, "lon": 134.83397, "name_ja": "浜の宮"},
 "n_hamanomiya_nankai": {"lat": 34.16409, "lon": 135.188873, "name_ja": "浜の宮"},
 "n_hamaokacho": {"lat": 34.635764, "lon": 138.12667, "name_ja": "浜岡町"},
@@ -32655,6 +32666,7 @@
 "n_nango_13_chome": {"lat": 43.035783, "lon": 141.422697, "name_ja": "南郷13丁目"},
 "n_nango_18_chome": {"lat": 43.030229, "lon": 141.435196, "name_ja": "南郷18丁目"},
 "n_nango_7_chome": {"lat": 43.040091, "lon": 141.411759, "name_ja": "南郷7丁目"},
+"n_nango_yamanaka": {"lat": null, "lon": null, "name_ja": "南郷"},
 "n_naniwabashi": {"lat": 34.692829, "lon": 135.506594, "name_ja": "なにわ橋"},
 "n_naniwacho": {"lat": 34.656159, "lon": 135.488159, "name_ja": "浪速町"},
 "n_nanjai": {"lat": 36.23826, "lon": 138.813838, "name_ja": "南蛇井"},
@@ -34532,6 +34544,7 @@
 "n_ropponmatsu": {"lat": 33.577678, "lon": 130.377287, "name_ja": "六本松"},
 "n_ropponmatsu_ikaho": {"lat": 36.496991, "lon": 138.95266, "name_ja": "六本松"},
 "n_ropponmatsu_nishi_nippon": {"lat": 33.578286, "lon": 130.37968, "name_ja": "六本松"},
+"n_rosaibyoin": {"lat": null, "lon": null, "name_ja": "労災病院"},
 "n_rosaibyoinmae": {"lat": 35.107471, "lon": 136.890668, "name_ja": "労災病院前"},
 "n_royce_town": {"lat": 43.179589, "lon": 141.436236, "name_ja": "ロイズタウン"},
 "n_rubeshibe": {"lat": 43.785534, "lon": 143.621394, "name_ja": "留辺蘂"},
@@ -38040,6 +38053,7 @@
 "n_uchinada": {"lat": 36.63336, "lon": 136.63416, "name_ja": "内灘"},
 "n_uchinada_old": {"lat": 36.63284, "lon": 136.63519, "name_ja": "粟ヶ崎遊園前"},
 "n_uchino": {"lat": 37.85824, "lon": 138.936615, "name_ja": "内野"},
+"n_uchino_kari": {"lat": 37.854566, "lon": 138.931124, "name_ja": "内野"},
 "n_uchino_nishigaoka": {"lat": 37.846355, "lon": 138.926647, "name_ja": "内野西が丘"},
 "n_uchinoda": {"lat": 31.642551, "lon": 131.372594, "name_ja": "内之田"},
 "n_uchinomaki": {"lat": 32.942136, "lon": 131.043648, "name_ja": "内牧"},
