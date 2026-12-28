@@ -35,7 +35,7 @@ SystemUiOverlayStyle overlayStyle(Brightness brightness) {
 /// 배치는 따로 두지 않는다 (사용자 결정 2026-12-22, 1.4에서 낮춤). 넘침 시험은 이 값으로 본다.
 const double maxTextScale = 1.2;
 
-/// 글자 배율 상한을 건다. 작게 쓰는 설정은 그대로 둔다
+/// 글자 배율 상한을 건다. 작게 쓰는 설정은 그대로 둔다(노선 기호만은 기본 높이 아래로 줄지 않는다, `lineMarkHeight`)
 Widget withTextScaleCap(BuildContext context, Widget child) {
   final media = MediaQuery.of(context);
   return MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: maxTextScale)), child: child);

@@ -162,6 +162,28 @@ void main() {
     }
   });
 
+  testWidgets('역 상세: 떨어진 옛 자리의 폐역에는 옮겨 간 역의 열차가 없다', skip: noPack != null, (tester) async {
+    final network = rig.network;
+    for (final (old, now) in const [('n_shiojiri_old', 'n_shiojiri'), ('n_hakata_old', 'n_hakata'), ('n_minami_wakkanai_old', 'n_minami_wakkanai')]) {
+      expect(network.groupOf(old), network.groupOf(now), reason: '$old: 새 역과 한 묶음이다');
+      expect(await groupsAt(tester, now), isNotEmpty, reason: now);
+      expect(await groupsAt(tester, old), isEmpty, reason: old);
+    }
+    for (final node in network.data.nodeSites.keys) {
+      if (stationUnitOf(network, node) == null) continue;
+      expect(await groupsAt(tester, node), isEmpty, reason: node);
+    }
+    await openAt(tester, rig, '/station/n_shiojiri_old', size: tall, (app) async {
+      await app.settle(20);
+      expect(chips(), findsNothing);
+      expect(shown(t.train.atStation, exact: true), findsNothing);
+    });
+    await openAt(tester, rig, '/station/n_shiojiri', size: tall, (app) async {
+      await app.settle(20);
+      expect(ids(tester), contains('nt_shinano'));
+    });
+  });
+
   testWidgets('역 상세: 주말 열차는 평일에 「휴일」을 달고, 토요일에는 달지 않는다. 평일만 다니는 열차는 토요일에 없다', skip: noPack != null, (tester) async {
     final network = rig.network;
     final trains = NamedTrains.of(network);

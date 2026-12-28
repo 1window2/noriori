@@ -143,6 +143,16 @@ def lohi(e):
     return (e,e)
 
 MIND='0000-01-01';MAXD='9999-12-31'
+def first_year(v):
+    """시작 날짜 원문의 해. 범위면 가장 이른 해, 모르면 None"""
+    if not v or v in ('ongoing','9999'):return None
+    return int((v if len(v)==4 else lohi(v)[0])[:4])
+def last_year(v):
+    """끝 날짜(운행하지 않는 첫날) 원문으로 마지막으로 다닌 해. 1월 1일자로 끝나면 앞 해다. 범위면 가장 늦은 해, 끝나지 않았으면 None"""
+    if not v or v in ('ongoing','9999'):return None
+    if len(v)==4:return int(v)
+    hi=lohi(v)[1]
+    return int(hi[:4])-(hi[5:]=='01-01')
 def rows_by(rows,key,into=None):
     """행을 열쇠별 목록으로 모은다(차례 유지). 같은 표를 열쇠 하나로 거듭 훑지 않게 한다. into가 있으면 거기에 더한다.
     만든 뒤 names·attr·stops 같은 원래 목록에 행을 더하면 이 색인은 따라오지 않으므로 색인에도 함께 더해야 한다"""

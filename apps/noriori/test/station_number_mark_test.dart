@@ -145,7 +145,7 @@ void main() {
       const StationNumberMark(color: 1),
       StationNumberMark(number: _number('N69', symbol: 'N', body: '69'), former: true),
     ];
-    for (final scale in [1.0, maxTextScale]) {
+    for (final scale in [0.85, 0.94, 1.0, maxTextScale]) {
       for (final mark in marks) {
         await _pump(tester, mark, scale: scale);
         final context = tester.element(find.byType(StationNumberMark));
@@ -177,6 +177,26 @@ void main() {
         // 번호 없이 기호만 다는 자리(C)도 00이 없는 그림이다. TB 00은 역 번호 TB00으로 읽힌다
         await _pump(tester, StationNumberMark(mark: mark, color: 0xD7193F));
         expect(tester.widget<LineMark>(find.byType(LineMark)).emblem!.vector, emblem.combineVector, reason: mark.owner);
+      }
+    });
+
+    testWidgets('글자를 작게 쓰는 설정: 번호의 꼴이 기본 크기와 같다', (tester) async {
+      await tester.runAsync(EmblemArts.instance.load);
+      final marks = [for (final mark in (await tester.runAsync(() => _marks(rig)))!) if (mark.emblem != null) mark];
+      expect(marks, isNotEmpty);
+      Future<List<NumberForm>> forms(double scale) async {
+        await _pump(tester, const SizedBox(), scale: scale);
+        final context = tester.element(find.byType(SizedBox).last);
+        return [
+          for (final size in const [NumberSize.header, NumberSize.row, NumberSize.headerGrid, NumberSize.transfer])
+            for (final mark in marks) StationNumberMark.formOf(context, number: _number('${mark.code}01', symbol: mark.code, body: '01'), mark: mark, size: size),
+        ];
+      }
+
+      final usual = await forms(1);
+      expect(usual, contains(NumberForm.combined));
+      for (final scale in const [0.85, 0.94]) {
+        expect(await forms(scale), usual, reason: '$scale');
       }
     });
 

@@ -80,9 +80,11 @@ typedef StationTrainGroup = ({String? operator, List<ListedTrain> trains});
 /// 역 [unit]에 오늘 서는 열차를 회사로 묶은 것 (DESIGN §8.5). 묶음의 차례는 묶음의 첫 열차가 팩에 나오는 차례이고, 묶음 안은 신칸센이 먼저, 나머지는
 /// 팩의 차례다. 정차역을 모르는 열차는 없다. 오늘 요일에 다니지 않는 열차도 없고, 다닐 수도 있는 열차(휴일일지 모르는 평일의 주말 열차)는 운행일을 적어 둔다.
 /// 걸어서 갈아타는 다른 역(간접환승)의 열차는 넣지 않는다.
+///
+/// 떨어진 옛 자리의 폐역(塩尻（旧）)에는 오늘 서는 열차가 없다. 정차역은 역 묶음으로 견주므로 그대로 물으면 옮겨 간 역의 열차가 나온다.
 final stationTrainsProvider = FutureProvider.autoDispose.family<List<StationTrainGroup>, StationUnit>((ref, unit) async {
   final network = ref.watch(networkProvider);
-  if (network.data.trains.isEmpty || unit.viewOnly) return const [];
+  if (network.data.trains.isEmpty || unit.viewOnly || unit.site.isNotEmpty) return const [];
   final trains = NamedTrains.of(network);
   final today = DateSpan.parse(ref.watch(todayProvider));
   final here = <String, ({String node, TrainDays? days})>{};

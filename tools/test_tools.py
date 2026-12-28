@@ -28,6 +28,14 @@ class FuzzyDate(unittest.TestCase):
     """rules.fuzzy_date: 모호한 날짜 머리말"""
     def test_decade_is_not_its_first_year(self):
         self.assertEqual(rules.fuzzy_date('1970年代'),'197X-XX-XX');self.assertEqual(rules.fuzzy_date('1970年'),'1970-XX-XX')
+class MapYears(unittest.TestCase):
+    """lib.first_year·last_year: 지도 연도 필터의 처음 해·마지막 해. 끝 날짜는 운행하지 않는 첫날이다"""
+    def test_january_first_end_is_the_year_before(self):
+        for end,want in(('1966-01-01',1965),('1966-01-02',1966),('1966-12-31',1966),('1967-01-01',1966),('1966-XX-XX',1966),('[1965-10-01..1966-01-01]',1965),('1966',1966)):self.assertEqual(lib.last_year(end),want,end)
+    def test_start_keeps_its_year(self):
+        for start,want in(('1966-01-01',1966),('[1965-12-01..1966-01-01]',1965),('196X-XX-XX',1960)):self.assertEqual(lib.first_year(start),want,start)
+    def test_open_ends(self):
+        for v in(None,'','ongoing','9999'):self.assertEqual((lib.first_year(v),lib.last_year(v)),(None,None))
 class WikiPages(unittest.TestCase):
     """common.wiki_pages: 넘겨주기와 그 대상을 한 묶음에 물은 답"""
     def test_title_and_its_redirect_in_one_batch(self):

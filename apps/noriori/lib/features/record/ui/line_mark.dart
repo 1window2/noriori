@@ -146,10 +146,13 @@ Color? _hex(String? value) {
 const lineMarkSize = 18.0;
 
 /// 글자 배율을 반영한 배지 높이. 배율의 한도는 앱 전체의 것(maxTextScale)이고, 글자만 따로 키우지 않고 그림을 통째로 키운다.
-double lineMarkHeight(BuildContext context, [double size = lineMarkSize]) => MediaQuery.textScalerOf(context).scale(size);
+///
+/// 글자를 작게 쓰는 설정에서도 [size] 아래로는 줄지 않는다. 그림의 가장 작은 높이([LineEmblem.minSize])는 기본 크기에 맞춘 값이라, 함께 줄이면 모든 기호가
+/// 색 칩이 된다. 기호마다 제 가장 작은 높이까지만 줄이면 한 목록에서 높이가 갈리므로 모두 기본 높이로 둔다.
+double lineMarkHeight(BuildContext context, [double size = lineMarkSize]) => math.max(size, MediaQuery.textScalerOf(context).scale(size));
 
 /// 노선 기호 배지 또는 색 칩. 글자([code])도 그릴 그림([emblem])도 없으면 8×8 색 칩(색이 없으면 중립 [neutral]번째 톤)이다.
-/// 배지는 본문 글자 높이를 따라 커진다(글자 배율 반영). 칩은 크기가 고정이다.
+/// 배지는 본문 글자 높이를 따라 커진다(글자 배율 반영, [lineMarkHeight]). 칩은 크기가 고정이다.
 ///
 /// [emblem]이 있으면 그 그림이다. 그림의 가장 작은 높이보다 작게 그려야 하면(좁은 자리 [maxWidth] 포함) 읽히지 않는 그림 대신 색 칩이다.
 /// 글자 없는 그림 기호(신칸센)는 [code] 없이 [emblem]만 온다. 그림을 그릴 수 없으면 글자를 지어내지 않고 색 칩이다.

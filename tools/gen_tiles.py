@@ -8,10 +8,6 @@ from map_points import MapPoints,nearest,apart
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
-def year(v,i=0):
-    """날짜 원문의 해. 범위·불확실한 날은 가장 이른 해(i=0)나 가장 늦은 해(i=1)"""
-    if not v or v in ('ongoing','9999'):return None
-    return int((lohi(v)[i] if len(v)!=4 else v)[:4])
 # 역 이름: 기간 없는 기본 이름. 표시 이름 규칙은 앱의 NameLookup과 같다
 label=collections.defaultdict(dict)
 for e,l,x in nm.execute("select entity_id,lang,text from name where entity_type='node' and line_id is null and valid_from is null and (valid_to is null or valid_to='ongoing')"):label[e].setdefault(l,x)
@@ -37,8 +33,8 @@ def on_line(nodes,lat,lon):
 def feature(eid,num,g):
     vf,vt=life.get(eid,(None,None))
     p=dict(n=num,closed=int(vt!='ongoing'))
-    if year(vf) is not None:p['fy']=year(vf)
-    p['ty']=year(vt,1) if year(vt,1) is not None else 9999
+    if first_year(vf) is not None:p['fy']=first_year(vf)
+    p['ty']=last_year(vt) or 9999
     return dict(type='Feature',tippecanoe=dict(layer='edge'),properties=p,geometry=dict(type='LineString',coordinates=joined(eid,g['coords'],g.get('source')=='osm')))
 # ODbL 가드: rail.geojsonl(→ rail.pmtiles, CC BY·PDL 계열)에 OSM에서 온 좌표나 OSM 칸이 하나라도 들어가면 빌드를 멈춘다.
 # OSM_PTS는 OSM 선의 꼭짓점(N02·지리원 선의 꼭짓점과 노드 좌표에도 있는 점은 뺌)과 OSM 선 위로 옮긴 역 점이다. 좌표는 소수 6자리로 견준다
@@ -82,8 +78,8 @@ def touches(lat,lon,coords):
 def overlaps(a,b):
     """두 칸의 기간이 겹치나. 지도는 연도로 거르므로 연도로 본다. 모르는 끝은 열린 것으로 둔다"""
     (fa,ta),(fb,tb)=life.get(a,(None,None)),life.get(b,(None,None))
-    lo=lambda v:year(v) if year(v) is not None else -1
-    hi=lambda v:year(v,1) if v!='ongoing' and year(v,1) is not None else 9999
+    lo=lambda v:first_year(v) if first_year(v) is not None else -1
+    hi=lambda v:last_year(v) or 9999
     return lo(fa)<=hi(tb) and lo(fb)<=hi(ta)
 joined_n=[0]
 passed_n=[0]
@@ -297,8 +293,8 @@ def station_points(f):
         """nodes(대표 먼저)의 역 점 하나를 쓴다. 기간과 폐선은 그 노드들만 본다"""
         top=nodes[0];ends=[span[x][1] for x in nodes if x in span]
         p=dict(g=number,hub=h,closed=int(bool(ends) and max(ends)!='9999'),node=top,**more)
-        if ends:p['ty']=9999 if max(ends)=='9999' else year(max(ends),1)
-        starts=[year(span[x][0]) for x in nodes if x in span and span[x][0]]
+        if ends:p['ty']=9999 if max(ends)=='9999' else last_year(max(ends))
+        starts=[first_year(span[x][0]) for x in nodes if x in span and span[x][0]]
         if starts:p['fy']=min(starts)
         for l in ('ja','ko','en'):
             if l in label[top]:p[l]=label[top][l]
@@ -387,9 +383,9 @@ def hub_layers(f):
         sp=[pspan(*x) for x in prs];sp=[x for x in sp if x[1]]
         p_={}
         if sp:
-            fs=[year(a) for a,_ in sp if a]
+            fs=[first_year(a) for a,_ in sp if a]
             if fs:p_['fy']=min(fs)
-            p_['ty']=9999 if any(b=='9999' for _,b in sp) else max(year(b,1) for _,b in sp)
+            p_['ty']=9999 if any(b=='9999' for _,b in sp) else max(last_year(b) for _,b in sp)
         return p_
     pts=collections.defaultdict(list)
     PAIRS=collections.defaultdict(list)   # 승강장 묶음 -> [(노드, 노선)]
@@ -509,7 +505,7 @@ def walk_layer(f,SH,SC_O,HIDG,GPT,SPT,GOSM):
         ka,pa=_wpt(a_);kb,pb=_wpt(b_)
         if not ka or not kb or ka==kb or grp_of[a_]==grp_of[b_]:continue
         k_=tuple(sorted((ka,kb)));walks[k_]=walks.get(k_,True) and bool(u_ and u_!='ongoing');wpt[ka]=pa;wpt[kb]=pb
-        fs_,ts_=walk_y.setdefault(k_,([],[]));fs_.append(year(f_));ts_.append(year(u_,1) or 9999)
+        fs_,ts_=walk_y.setdefault(k_,([],[]));fs_.append(first_year(f_));ts_.append(last_year(u_) or 9999)
     # 숨긴 역 점 끝 가드 (14회차 핫픽스 walk_hidden). 간접환승 선 끝이 숨긴 역 점(sh)이면 지도에 없는 점에 선이 닿는다. 하나라도 있으면 멈춘다
     if WALK_HID:raise SystemExit(f'간접환승 선 끝이 숨긴 역 점(sh)입니다(walk_hidden) {len(WALK_HID)}건: {sorted(set(WALK_HID))[:20]}')
     # 끝이 폐선 섞인 환승역(SC_O)인 지금 선은 통합 노드처럼 두 벌이다: sc='a'는 모든 승강장의 무게중심, sc='o'는 지금 승강장 자리에 잇는다.
