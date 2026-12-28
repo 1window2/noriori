@@ -123,7 +123,11 @@ class Audit(unittest.TestCase):
     def test_corridor_stop_not_served(s):s.hit('K301','tc_hanshin_sanyo','그때 서는 역이 아님',sql=[("update route_stop set valid_to='2024-01-01',valid_to_lo='2024-01-01',valid_to_hi='2024-01-01' where node_id='n_nishinomiya_hanshin'",)])
     def test_corridor_stop_order(s):s.hit('K301','tc_mie','정차역이 띠에',sql=[("update through_corridor_stop set pos=-1 where corridor_id='tc_mie' and pos=2",)])
     def test_corridor_link_after_start(s):s.hit('K301','tc_chuo_keihanna','이어지지 않음',sql=[("update track_link set valid_from='2026-01-01',valid_from_lo='2026-01-01',valid_from_hi='2026-01-01' where at_node in('n_nagata_osaka_metro','n_nagata_kintetsu')",)])
-    def test_corridor_unknown_start(s):s.hit('K301','tc_hachiko_kawagoe','확인된 첫날이 없음',sql=[("update through_corridor set confirmed_from=null where id='tc_hachiko_kawagoe'",)])
+    def test_corridor_unknown_start(s):s.hit('K301','tc_nippo_kokura','확인된 첫날이 없음',sql=[("update through_corridor set confirmed_from=null where id='tc_nippo_kokura'",)])
+    # 志摩線 白木–五知는 1993-09-11에 새 선로로 옮겼다: 그 앞은 옛 선로가 이어 주므로 흠이 아니고, 옛 선로가 없으면 흠이다
+    def test_corridor_moved_track(s):s.hit('K301','tc_kintetsu_ise_kashikojima','다니지 않음',sql=[("delete from edge_life where edge_id='e_008010'",)])
+    # 近鉄 丹波橋의 1945~1968년은 적어 둔 정차 틈이라 흠이 아니고, 틈 기록 없이 서지 않으면 흠이다
+    def test_corridor_unwritten_pause(s):s.hit('K301','tc_kintetsu_kyoto_nara','그때 서는 역이 아님',sql=[("delete from route_stop_gap where node_id='n_kintetsu_tambabashi'",),("update route_stop set valid_to_lo='1945-12-21',valid_to_hi='1945-12-21' where node_id='n_kintetsu_tambabashi'",)])
     def test_corridor_confirmed_too_early(s):s.hit('K301','tc_naruto_tokushima','다니지 않음',sql=[("update through_corridor set confirmed_from='1965-06-01' where id='tc_naruto_tokushima'",)])
     def test_corridor_direction(s):s.hit('K301','tc_meitetsu_unuma_kowa','방향',sql=[("update through_corridor set direction='' where id='tc_meitetsu_unuma_kowa'",)])
     # ---- K302 원본과 DB

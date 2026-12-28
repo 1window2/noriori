@@ -75,8 +75,15 @@ class Rails:
                 a=max(a,y)
             if a<b:s.halt[r,n].append((a,b))
         s.paused={(r,n) for (r,_,n),z in gap.items() if z}
+        s.pause=collections.defaultdict(list)
+        for (r,_,n),z in gap.items():s.pause[r,n]+=z
         s.extra=collections.defaultdict(list)
         for e,a,b in q("select edge_id,valid_from_lo,valid_to_hi from edge_attr where denominator_class='extra'"):s.extra[e].append((a,b))
+        # 같은 노선의 같은 두 끝을 잇는 다른 계통의 칸: 이설로 바뀌기 앞이나 뒤의 선로(近鉄 志摩線 白木–五知는 1993-09-11에 새 선로로)
+        by_line=collections.defaultdict(set)
+        for r,v in s.route.items():
+            for e in s.redge[r]:by_line[v[0],frozenset(s.ends[e])].add(e)
+        s.twin={e:v-{e} for v in by_line.values() for e in v}
         s.link=collections.defaultdict(list)
         for n,x,y,a,b in q('select at_node,line_a,line_b,valid_from_lo,valid_to_hi from track_link'):s.link[n,frozenset((x,y))].append((a,b))
         # 지선과 나란한 본선: 같은 노선의 다른 계통이 두 끝을 다른 칸으로 잇는 곳
@@ -123,6 +130,9 @@ class Rails:
             cur=max(cur,y)
         if cur<b:out.append((cur,b,'없음'))
         return out
+    def moved(s,e,a,b):
+        """[a, b)에 그 칸 대신 같은 노선의 옛 선로가 같은 두 역을 이었는가"""
+        return any(all(st=='suspended' for *_,st in s.holes(o,a,b)) for o in s.twin.get(e,()))
     def stoppable(s,r,n,a,b):
         """[a, b) 내내 그 계통에서 서는 역인가. 한 역의 정차 기간이 여러 줄이면 이어 붙여 본다"""
         cur=a
@@ -131,8 +141,9 @@ class Rails:
         return cur>=b
     def served(s,r,n,a,b):
         """[a, b)의 마지막 날까지 그 역(묶음)에 서는가. 직통 띠의 정차역은 앱이 역 묶음으로 본다: 阪神 西宮는 2001년에 노드가 바뀌었어도 한 역이다.
-        띠가 생긴 뒤에 연 역(2009년 西大宮)은 연 날부터 서면 된다: 그 앞에는 고를 수 없는 역이다"""
-        rows=sorted(z for o in {n,*s.kin.get(s.group.get(n),())} for z in s.halt.get((r,o),()) if z[1]>a)
+        띠가 생긴 뒤에 연 역(2009년 西大宮)은 연 날부터 서면 된다: 그 앞에는 고를 수 없는 역이다.
+        정차 틈으로 적힌 동안(近鉄 丹波橋는 1945~1968년에 京阪 역을 함께 씀)도 고를 수 없는 역이라 흠이 아니다"""
+        rows=sorted(z for o in {n,*s.kin.get(s.group.get(n),())} for z in (*s.halt.get((r,o),()),*s.pause.get((r,o),())) if z[1]>a)
         cur=max(a,rows[0][0]) if rows else a
         for x,y in rows:
             if x<=cur<y:cur=y
@@ -379,8 +390,9 @@ def _corridors(S,m,R):
         ws,bad=S.unroll(pt,d)
         if ws is None:R['K301'].append((i,'그날 갈 수 있는 선로가 없음',*bad));continue
         es=[e for w in ws for e in w[0]];
-        # 끝난 운휴(2005년 尼崎 사고)는 흠이 아니다: 앱은 그날 쉬는 칸을 띠가 덮지 않는 것으로 본다. 기준일에도 쉬는 칸은 흠이다
-        gap=[(e,*z) for e in es for z in S.holes(e,a,b) if z[2]!='suspended' or z[1]>=b]
+        # 끝난 운휴(2005년 尼崎 사고)는 흠이 아니다: 앱은 그날 쉬는 칸을 띠가 덮지 않는 것으로 본다. 기준일에도 쉬는 칸은 흠이다.
+        # 이설 앞의 날에 그 자리를 옛 선로가 이었으면 열차는 끊기지 않았다
+        gap=[(e,*z) for e in es for z in S.holes(e,a,b) if (z[2]!='suspended' or z[1]>=b) and not (z[2]=='없음' and S.moved(e,z[0],z[1]))]
         if gap:R['K301'].append((i,f'{len(gap)}칸이 다니지 않음',*gap[0]))
         if len(set(es))<len(es):R['K301'].append((i,'같은 칸을 두 번 지남'))
         at,miss=S.place(pt,ws,sp)

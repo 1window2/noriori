@@ -118,12 +118,25 @@ void main() {
       expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: '2024-03-23')), isEmpty);
     }, skip: skip);
 
+    test('직통이 시작된 날을 아는 띠: 그 전날은 환승이고 그날부터 한 번에 간다', () async {
+      for (final (from, to, before, first, at) in const [
+        ('n_hachioji', 'n_kawagoe', '1996-03-15', '1996-03-16', 'n_komagawa'),
+        ('n_himeji', 'n_banshu_ako', null, '1951-12-26', null),
+        ('n_hanno_seibu', 'n_seibu_chichibu', null, '1969-10-14', null),
+        // 志摩線 白木–五知는 1993-09-11에 새 선로로 옮겼다: 그 앞에는 옛 선로로 이어 간다
+        ('n_ujiyamada', 'n_kashikojima', null, '1980-06-01', null),
+      ]) {
+        if (before != null) expect(await changes(find(from, to, date: before)), [at], reason: '$from→$to $before');
+        expect(await changes(find(from, to, date: first)), isEmpty, reason: '$from→$to $first');
+      }
+    }, skip: skip);
+
     test('직통이 시작된 날을 모르는 띠는 확인된 첫날 앞의 날에 환승을 끄지 않는다', () async {
-      // 셋 다 그때 직통이 있었다는 자료가 없다. 확인된 뒤의 날에는 한 번에 간다
+      // 둘 다 그때 직통이 있었다는 자료를 찾지 못했다. 확인된 뒤의 날에는 한 번에 간다
       for (final (from, to, old, line) in const [
-        ('n_hachioji', 'n_kawagoe', '1955-06-01', 'r_hachiko_line'),
         ('n_naruto_naruto', 'n_tokushima', '1965-06-01', 'r_naruto_line'),
-        ('n_hanno_seibu', 'n_seibu_chichibu', '1975-06-01', 'r_ikebukuro_line'),
+        ('n_naruto_naruto', 'n_tokushima', '1988-03-12', 'r_naruto_line'),
+        ('n_asunarou_yokkaichi', 'n_nishihino', '1986-02-27', 'r_hachioji_line'),
       ]) {
         final before = find(from, to, date: old);
         expect(routes(before), contains(line), reason: '$from→$to');
@@ -132,7 +145,7 @@ void main() {
         expect(await changes(now), isEmpty, reason: '$from→$to 지금');
       }
       final unknown = [for (final c in network.data.corridors) if (c.period.startUnknown) c];
-      expect(unknown, hasLength(38));
+      expect(unknown, hasLength(6));
       expect([for (final c in unknown) if (c.period.fromHi == NetPeriod.minDate) c.id], isEmpty);
     }, skip: skip);
 

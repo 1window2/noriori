@@ -19,6 +19,7 @@ IMPROVED
 
 Map
 • Track added for 21 closed sections, 53 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway and the original route of the Meitetsu Ibi Line
+• Lines and stations that closed on 1 January no longer stay on the map for that year
 • City names now appear in three steps as you zoom in, major cities first
 • 299 former station sites away from today's station now have their own dot, and open with their own lines and closing year
 
@@ -26,6 +27,7 @@ Services and Lines
 • Logging a service from a station now opens the stop list at that station
 • Transfer names and station labels on the line screen wrap without a stray dot
 • Rides in Activity now show the same service names as in the ride list
+• Line symbols keep their shape when the system text size is set to small
 • Search results and station pages now show every line symbol used there, including the Hokuriku Shinkansen's
 • Stations a service can't reach from your boarding station are dimmed
 • JR West station numbers are written in full, such as JR-A31, and come first on station pages
@@ -44,9 +46,10 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-28.3
-• Past timetables added for 274 named trains, nearly 1,300 editions in all
-• Start dates of about 2,100 station numbers corrected or narrowed down
-• 39 open questions about services, station numbers, symbols and former names resolved
+Data Edition 2026-12-28.4
+• Past timetables added for 274 named trains, over 1,300 editions in all
+• Start dates of about 2,400 station numbers corrected or narrowed down
+• Through trains between lines are recognised from the day they began, known for 75 of the 81 routes
+• 42 open questions about services, station numbers, symbols and former names resolved
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
 • Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin and Keihan Otsu lines, the Osaka Monorail and others

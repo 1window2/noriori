@@ -294,7 +294,7 @@
    }
   ],
   "code": "JS",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JS」 湘南新宿ライン 逗子~大宮(久里浜 기점 번호); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JS」 湘南新宿ライン 逗子~大宮(久里浜 기점 번호); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-08-27] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 池袋 JS21 역명판 사진(촬영 2016-08-27) https://ekimeihyo.kurikomisan.com/jr_east/tohoku1/ikebukuro.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -302,7 +302,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-27]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -962,7 +962,7 @@
    }
   ],
   "code": "JK",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JK」 京浜東北線・根岸線 大船~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JK」 京浜東北線・根岸線 大船~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-08-27] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 品川 JK20 역명판 사진(촬영 2016-08-27) https://ekimeihyo.kurikomisan.com/jr_east/keihin_tohoku/shinagawa.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -970,7 +970,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-27]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -1182,7 +1182,7 @@
    }
   ],
   "code": "JY",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JY」 東京~有楽町(東京 JY01, 반시계 일주 JY30); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JY」 東京~有楽町(東京 JY01, 반시계 일주 JY30); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 2016-08-20 (재조사 2026-12-28, high): 東京支社 2016-08-04 발표 「8/20(土)初電 山手線・目黒駅を皮切りに」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -1190,7 +1190,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "2016-08-20",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -1396,7 +1396,7 @@
    }
   ],
   "code": "JC",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JC」 中央線快速・青梅線・五日市線 東京~高尾; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JC」 中央線快速・青梅線・五日市線 東京~高尾; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-08-27] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 四ツ谷 JC04 역명판 사진(촬영 2016-08-27) https://ekimeihyo.kurikomisan.com/jr_east/chuo/yotsuya.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -1404,7 +1404,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-27]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -1965,7 +1965,7 @@
    }
   ],
   "code": "JB",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JB」 中央線・総武線各駅停車 三鷹~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JB」 中央線・総武線各駅停車 三鷹~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-08-27] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 四ツ谷 JB14 역명판 사진(촬영 2016-08-27) https://ekimeihyo.kurikomisan.com/jr_east/chuo_sobu_local/yotsuya.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -1973,7 +1973,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-27]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2300,7 +2300,7 @@
    }
   ],
   "code": "JA",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JA」 埼京線 大崎~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JA」 埼京線 大崎~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-08-27] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 池袋 JA12 역명판 사진(촬영 2016-08-27) https://ekimeihyo.kurikomisan.com/jr_east/saikyo/ikebukuro.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -2308,7 +2308,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-27]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠",
@@ -2584,7 +2584,7 @@
    }
   ],
   "code": "JO",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JO」 横須賀線・総武線快速 久里浜~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JO」 横須賀線・総武線快速 久里浜~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-08-31] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 新小岩 快速 승강장에서 봤다는 2016-08-31 글. 9-03 新小岩 JO23, 9-10 品川 JO17 역명판 사진이 있음 https://web.archive.org/web/20251104id_/https://blog.goo.ne.jp/kurikomisan/e/a1f9d7ab3c680487d3333fff4afbe4ef ; https://ekimeihyo.kurikomisan.com/jr_east/sobu/shin-koiwa.html ; https://ekimeihyo.kurikomisan.com/jr_east/yokosuka/shinagawa.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -2592,7 +2592,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-31]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2690,7 +2690,7 @@
    }
   ],
   "code": "JJ",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JJ」 常磐線快速 上野~取手; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JJ」 常磐線快速 上野~取手; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-03] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 日暮里 JJ02 역명판 사진(촬영 2016-09-03) https://ekimeihyo.kurikomisan.com/jr_east/joban/nippori.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -2698,7 +2698,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-09-03]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -3903,7 +3903,7 @@
    }
   ],
   "code": "JO",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JO」 横須賀線・総武線快速 久里浜~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터); 千葉 너머 JO29~37은 千葉支社 2018-01-26 https://web.archive.org/web/20180127004443/http://www.jreast.co.jp/chiba/news/pdf/pre1801_number.pdf (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JO」 横須賀線・総武線快速 久里浜~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터); 千葉 너머 JO29~37은 千葉支社 2018-01-26 https://web.archive.org/web/20180127004443/http://www.jreast.co.jp/chiba/news/pdf/pre1801_number.pdf (기호 시작 [2016-08-20..2016-08-31] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 新小岩 快速 승강장에서 봤다는 2016-08-31 글. 9-03 新小岩 JO23, 9-10 品川 JO17 역명판 사진이 있음 https://web.archive.org/web/20251104id_/https://blog.goo.ne.jp/kurikomisan/e/a1f9d7ab3c680487d3333fff4afbe4ef ; https://ekimeihyo.kurikomisan.com/jr_east/sobu/shin-koiwa.html ; https://ekimeihyo.kurikomisan.com/jr_east/yokosuka/shinagawa.html . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -3911,7 +3911,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-08-31]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -4034,7 +4034,7 @@
    }
   ],
   "code": "JL",
-  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JL」 常磐線各駅停車 綾瀬~取手; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JL」 常磐線各駅停車 綾瀬~取手; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-08] 가운데 하루 (재조사 2026-12-28, high): 역 번호의 시작과 같음. 앞 끝은 회사가 「8/20(土)初電 山手線・目黒駅を皮切りに順次」로 밝힌 개시일 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf . 뒤 끝은 亀有에서 봤다는 2016-09-08 글 https://web.archive.org/web/20251104id_/https://blog.goo.ne.jp/kurikomisan/e/0002b4c9051c5d3247db1c9fb82f9c02 . 앞서 적은 값은 [2016-08-20..2016-09-30])",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -4042,7 +4042,7 @@
    "ink": "000000"
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
-  "valid_from": "[2016-08-20..2016-09-30]",
+  "valid_from": "[2016-08-20..2016-09-08]",
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -10670,8 +10670,8 @@
    }
   ],
   "code": "NK",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=111835359 infobox 路線記号 NK (NK51 帝塚山 등) (medium) / 도입일: https://ja.wikipedia.org/w/index.php?title=阪堺電気軌道&oldid=112012208 「2012年（平成24年）3月 全停留場に順次駅ナンバリングを導入（南海各線・泉北高速鉄道も同時導入）」 (medium) (기호 시작 [2012-03-01..2012-03-31] 가운데 하루)",
-  "valid_from": "[2012-03-01..2012-03-31]",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=111835359 infobox 路線記号 NK (NK51 帝塚山 등) (medium) / 도입일: https://ja.wikipedia.org/w/index.php?title=阪堺電気軌道&oldid=112012208 「2012年（平成24年）3月 全停留場に順次駅ナンバリングを導入（南海各線・泉北高速鉄道も同時導入）」 (medium) (기호 시작 2012-04-01 (재조사 2026-12-28, high): 南海 2012-02-23 발표의 전 역 공식 도입일. 역명판 부착은 3월 5일부터 먼저 진행 https://web.archive.org/web/2012id_/http://www.nankai.co.jp/library/company/news/pdf/120223_1.pdf . 앞서 적은 값은 [2012-03-01..2012-03-31])",
+  "valid_from": "2012-04-01",
   "operator": "南海電気鉄道",
   "_level": "high",
   "_unverified": [
@@ -12534,7 +12534,7 @@
    }
   ],
   "code": "1",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「1系統」 ; 2018-04-01부터의 기호는 I(marks) (medium)",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「1系統」 ; 2018-04-01부터의 기호는 I(marks) (medium) ; 시작 [1975-03-01..1975-03-31] (재조사 2026-12-28, medium): 옛 11계통이 1계통이 되고 3계통만 남은 1975년 3월 노선 재편(鉄道ピクトリアル 688호) https://trolley.net/annex/kagoshima.html ; http://g-reiki.city.kagoshima.lg.jp/kagoshima2/reiki_honbun/q702RG00000805.html",
   "valid_to": "2018-04-01",
   "operator": "鹿児島市交通局",
   "_level": "medium",
@@ -12568,7 +12568,8 @@
     },
     "shape_src": "공식 노선도 https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/08/26f955d9c0c60509f50632aab8aef077.pdf (2026-08-01): 파랑 #0994DC 원 안 흰 글자 (high)"
    }
-  ]
+  ],
+  "valid_from": "[1975-03-01..1975-03-31]"
  },
  {
   "id": "s_kagoshima_2",
@@ -38184,14 +38185,14 @@
    "목록이 두 구간으로 나뉜 날을 모름(시작은 범위로 적음)"
   ],
   "code": "MY",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 ; 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) / https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf (2026-12-22 열람) 「【三河線】」 역 이름 옆 기호 MY(猿投–三河知立)·MU(重原–碧南) (high) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 ; 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) / https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf (2026-12-22 열람) 「【三河線】」 역 이름 옆 기호 MY(猿投–三河知立)·MU(重原–碧南) (high) (medium; 기호 시작 [2016-03-14..2016-03-20] 가운데 하루 (재조사 2026-12-28, high): 공식 「3月中旬より順次」. 발표일 3월 14일부터 중순 끝까지 https://web.archive.org/web/20210726140039/http://www.meitetsu.co.jp/profile/news/2015/__icsFiles/afieldfile/2016/03/15/release160314numbering.pdf ; https://web.archive.org/web/20170130014651/http://www.meitetsu.co.jp/train/station_info/rosenzu.pdf . 앞서 적은 값은 [2016-03-14..2016-03-31])",
   "shape": {
    "frame": "rounded",
    "style": "fill",
    "ink": "FFFFFF"
   },
   "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
-  "valid_from": "[2016-03-14..2016-03-31]",
+  "valid_from": "[2016-03-14..2016-03-20]",
   "naming": {
    "step": "3",
    "kind": [
@@ -38246,14 +38247,14 @@
    "목록이 두 구간으로 나뉜 날을 모름(시작은 범위로 적음)"
   ],
   "code": "MU",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 ; 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) / https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf (2026-12-22 열람) 「【三河線】」 역 이름 옆 기호 MY(猿投–三河知立)·MU(重原–碧南) (high) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 ; 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) / https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf (2026-12-22 열람) 「【三河線】」 역 이름 옆 기호 MY(猿投–三河知立)·MU(重原–碧南) (high) (medium; 기호 시작 [2016-03-14..2016-03-20] 가운데 하루 (재조사 2026-12-28, high): 공식 「3月中旬より順次」. 발표일 3월 14일부터 중순 끝까지 https://web.archive.org/web/20210726140039/http://www.meitetsu.co.jp/profile/news/2015/__icsFiles/afieldfile/2016/03/15/release160314numbering.pdf ; https://web.archive.org/web/20170130014651/http://www.meitetsu.co.jp/train/station_info/rosenzu.pdf . 앞서 적은 값은 [2016-03-14..2016-03-31])",
   "shape": {
    "frame": "rounded",
    "style": "fill",
    "ink": "FFFFFF"
   },
   "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
-  "valid_from": "[2016-03-14..2016-03-31]",
+  "valid_from": "[2016-03-14..2016-03-20]",
   "naming": {
    "step": "3",
    "kind": [
@@ -38929,9 +38930,9 @@
     "route": "r_hakubi_line",
     "from": "n_niimi",
     "to": "n_bitchu_kojiro",
-    "valid_from": "[2016-03-26..2020-09-01]",
+    "valid_from": "[2020-04-28..2020-09-01]",
     "code": "P",
-    "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2016-03-26..2020-09-01] 가운데 하루)",
+    "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2020-04-28..2020-09-01] 가운데 하루 (재조사 2026-12-28, medium-high): 広島 공식 노선도(PDF 작성 2020-04-27)는 P가 備後落合에서 끝나고 그 너머는 회색. 2020-07-28 岡山支社 번호표에도 芸備線 없음. 2020-09-01 현재 노선도에는 있음 https://www.westjr.co.jp/press/article/items/200728_04_ekinumber.pdf ; https://web.archive.org/web/20200523032921/https://www.jr-odekake.net/eki/pdf/cnh.pdf . 앞서 적은 값은 [2016-03-26..2020-09-01])",
     "shape": {
      "frame": "square",
      "style": "fill",
@@ -38943,9 +38944,9 @@
     "route": "r_geibi_line",
     "from": "n_bitchu_kojiro",
     "to": "n_bingo_ochiai",
-    "valid_from": "[2016-03-26..2020-09-01]",
+    "valid_from": "[2020-04-28..2020-09-01]",
     "code": "P",
-    "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2016-03-26..2020-09-01] 가운데 하루)",
+    "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2020-04-28..2020-09-01] 가운데 하루 (재조사 2026-12-28, medium-high): 広島 공식 노선도(PDF 작성 2020-04-27)는 P가 備後落合에서 끝나고 그 너머는 회색. 2020-07-28 岡山支社 번호표에도 芸備線 없음. 2020-09-01 현재 노선도에는 있음 https://www.westjr.co.jp/press/article/items/200728_04_ekinumber.pdf ; https://web.archive.org/web/20200523032921/https://www.jr-odekake.net/eki/pdf/cnh.pdf . 앞서 적은 값은 [2016-03-26..2020-09-01])",
     "shape": {
      "frame": "square",
      "style": "fill",
@@ -40656,9 +40657,9 @@
     "route": "r_chuo_main_line",
     "from": "n_kobuchizawa",
     "to": "n_shiojiri",
-    "valid_from": "[2025-02-01..2026-03-14]",
+    "valid_from": "[2025-02-01..2025-03-22]",
     "code": "CO",
-    "code_src": "JR東日本 八王子支社 2020-03-23 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf (「記号は中央本線のCOを使用」「路線カラー（青色）」); 長野支社 2024-12-13 https://web.archive.org/web/20241213055515/https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf (기호 시작 [2025-02-01..2026-03-14] 가운데 하루: 長野支社 확대 발표의 시작 달부터 공식 노선도 2026.3.14까지)",
+    "code_src": "JR東日本 八王子支社 2020-03-23 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf (「記号は中央本線のCOを使用」「路線カラー（青色）」); 長野支社 2024-12-13 https://web.archive.org/web/20241213055515/https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf (기호 시작 [2025-02-01..2025-03-22] 가운데 하루 (재조사 2026-12-28, medium-high): 역 번호의 시작과 같음. 회사 발표 「2025年2月以降順次」. 뒤 끝은 공식 역 정보 쪽에 信濃境 CO52가 나온 2025-03-22 보관본. 역마다 붙인 날은 모름 https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf ; https://web.archive.org/web/20250321180952/https://www.jreast.co.jp/estation/station/info.aspx?StationCd=794 . 앞서 적은 값은 [2025-02-01..2026-03-14]: 長野支社 확대 발표의 시작 달부터 공식 노선도 2026.3.14까지)",
     "shape": {
      "frame": "rounded",
      "style": "ring",
@@ -40671,9 +40672,9 @@
     "route": "r_chuo_main_line",
     "from": "n_otsuki",
     "to": "n_kobuchizawa",
-    "valid_from": "[2019-03-29..2020-03-23]",
+    "valid_from": "[2020-02-11..2020-02-20]",
     "code": "CO",
-    "code_src": "JR東日本 八王子支社 2020-03-23 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf (「記号は中央本線のCOを使用」「路線カラー（青色）」); 長野支社 2024-12-13 https://web.archive.org/web/20241213055515/https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf (기호 시작 [2019-03-29..2020-03-23] 가운데 하루)",
+    "code_src": "JR東日本 八王子支社 2020-03-23 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf (「記号は中央本線のCOを使用」「路線カラー（青色）」); 長野支社 2024-12-13 https://web.archive.org/web/20241213055515/https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf (기호 시작 [2020-02-11..2020-02-20] 가운데 하루 (재조사 2026-12-28, high): railf 「2020年2月中旬から」 교체 시작, 완료는 공식 3월 23일까지 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf ; https://railf.jp/news/2020/03/01/200500.html . 앞서 적은 값은 [2019-03-29..2020-03-23])",
     "shape": {
      "frame": "rounded",
      "style": "ring",
@@ -40686,9 +40687,9 @@
     "route": "r_chuo_main_line",
     "from": "n_takao",
     "to": "n_otsuki",
-    "valid_from": "[2019-01-23..2019-03-13]",
+    "valid_from": "2019-01-23",
     "code": "JC",
-    "code_src": "JR東日本 八王子支社 2019-03-29 「中央本線 相模湖～大月駅間へ「駅ナンバリング」を拡大」 https://web.archive.org/web/20201214060351/https://www.jreast.co.jp/hachioji/info/20190329/20190329_info001.pdf (「記号は中央本線のJCを使用」, 導入時期 2019-01-23~2019-03-13) (기호 시작 [2019-01-23..2019-03-13] 가운데 하루)",
+    "code_src": "JR東日本 八王子支社 2019-03-29 「中央本線 相模湖～大月駅間へ「駅ナンバリング」を拡大」 https://web.archive.org/web/20201214060351/https://www.jreast.co.jp/hachioji/info/20190329/20190329_info001.pdf (「記号は中央本線のJCを使用」, 導入時期 2019-01-23~2019-03-13) (기호 시작 2019-01-23 (재조사 2026-12-28, medium-high): 역 번호의 시작과 같음. 회사가 이 구간의 도입 기간을 「2019年1月23日～2019年3月13日」로 밝힘. 묶음의 공식 개시일이고, 역마다 붙인 날은 3-13까지 이어짐 https://web.archive.org/web/20201214060351/https://www.jreast.co.jp/hachioji/info/20190329/20190329_info001.pdf . 앞서 적은 값은 [2019-01-23..2019-03-13])",
     "shape": {
      "frame": "rounded",
      "style": "ring",
