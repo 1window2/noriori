@@ -18,10 +18,10 @@ Map
 IMPROVED
 
 Map
-• Track added for 21 closed sections, 53 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway and the original route of the Meitetsu Ibi Line
+• Track added for 31 closed sections, 70 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway, the Sendai Rinkai Railway and the original route of the Meitetsu Ibi Line
 • Lines and stations that closed on 1 January no longer stay on the map for that year
 • City names now appear in three steps as you zoom in, major cities first
-• 299 former station sites away from today's station now have their own dot, and open with their own lines and closing year
+• 303 former station sites away from today's station now have their own dot, and open with their own lines and closing year
 
 Services and Lines
 • Logging a service from a station now opens the stop list at that station
@@ -46,10 +46,12 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-28.4
-• Past timetables added for 274 named trains, over 1,300 editions in all
-• Start dates of about 2,400 station numbers corrected or narrowed down
-• Through trains between lines are recognised from the day they began, known for 75 of the 81 routes
-• 42 open questions about services, station numbers, symbols and former names resolved
+Data Edition 2026-12-29.5
+• Past timetables added for 274 named trains, over 1,450 editions in all, with full stop lists for 1,170
+• Start dates of about 2,300 station numbers corrected or narrowed down
+• Through trains between lines are recognised from the day they began, known for 138 of the 157 routes
+• 49 open questions about services, station numbers, symbols and former names resolved
+• 21 closed stations missing since 1950 added, such as Shiodome and Sendaiko
+• Kominato Railway trains run to Takataki again from 21 November 2026
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
 • Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin and Keihan Otsu lines, the Osaka Monorail and others
