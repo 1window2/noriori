@@ -158,7 +158,7 @@ T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I
 # 구간 찾는 말(스키마 7, DESIGN §2.7 「운행 계통」): 노선의 한 구간에 붙은 애칭이 가리키는 법적 노선과 그 구간. 애칭이 노선 여럿에 걸치면 seq마다 한 행이다.
 # 글은 이름 DB의 alias·search(entity_type alias_section)에만 있고 화면에 보이지 않는다. 원본은 data/overrides/service_aliases.json의 sections
 T('alias_section','master','id:T! seq:I! line_id:T!>line route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('id','seq'))
-# 이름 있는 열차 (스키마 11, DESIGN §2.13). 노선·계통·분모·색 어디와도 이어지지 않는 따로 선 다섯 표다. 원본은 data/overrides/named_trains.json, 감사 K289~K300·K303(tools/audit_named_trains.py).
+# 이름 있는 열차 (스키마 11, DESIGN §2.13). 노선·계통·분모·색 어디와도 이어지지 않는 따로 선 다섯 표다. 원본은 data/overrides/named_trains.json, 감사 K289~K300·K303·K304(tools/audit_named_trains.py).
 # named_train은 열차 하나, edition은 경로가 바뀐 기간(0부터), path는 그 기간의 운행 경로(1부터), part는 경로를 이루는 계통 위 두 노드 사이(차례대로), stop은 그 경로에서 서는 역이다.
 # start_known 0은 valid_from이 「다닌 것이 확인된 첫날」(NULL이면 확인한 날짜도 없음)이고 그 앞의 시작을 모른다는 뜻, stops_known 0은 정차역 줄이 없는 경로가 있다는 뜻이다.
 # label이 NULL이면 이름을 따로 붙이지 않은 기본 경로, direction은 both·forward(적은 차례로만), condition은 회사가 적은 운행일 말(일본어), use는 stop·partial(일부 편만)·board_only·alight_only
