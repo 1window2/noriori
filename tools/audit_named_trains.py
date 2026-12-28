@@ -35,7 +35,7 @@ EARLIER=(r'같은 이름의 열차가',r'(?<![0-9A-Za-z_)])\d{4}[^.|]*다른 열
 APART='선로가 달라'
 KINDS={'shinkansen','ltd_exp','express','rapid','local','liner','airport','sightseeing','night','route_group'}
 TITLES={
- 'K289':'열차 경로의 부분이 이어지지 않음(같은 역이 아니거나 선로 연결이 없음)',
+ 'K289':'열차 경로의 부분이 이어지지 않음(같은 역이 아니거나 선로 연결이 없음, 또는 그때 없던 자리로 건너뜀)',
  'K290':'열차 경로의 칸이 판의 기간에 없거나 다니지 않음',
  'K291':'열차 정차역이 경로에 없거나 차례가 다르거나 그때 서는 역이 아니거나, 끝 역의 타기·내리기 전용이 거꾸로임',
  'K292':'분모 밖 칸이나 본선 곁 지선을 지나는데 까닭이 없음',
@@ -222,6 +222,8 @@ def _trains(S,m,said,R,only=None):
                 if not pt:R['K289'].append((*w,'부분이 없음'));continue
                 for x,y in zip(pt,pt[1:]):
                     if z:=S.apart(x,y,a,b):R['K289'].append((*w,'부분 사이가 이어지지 않음',x[2],y[1],z))
+                    # 한 역의 두 자리가 같은 노선에 나란히 있을 때(苗穂는 2018-11-17에 옮김) 아직 없던 자리로 건너뛰면 그 사이 칸을 타지 않은 것이 되고 그 역에서 내릴 수 없다
+                    elif x[2]!=y[1] and any(S.stoppable(q,n,a,b) and not S.stoppable(q,o,a,b) for q,n,o in ((y[0],x[2],y[1]),(x[0],y[1],x[2]))):R['K289'].append((*w,'그때의 자리가 이어지는데 다른 자리로 건너뜀',x[2],y[1]))
                 ws,bad=S.unroll(pt,d)
                 if ws is None:R['K290'].append((*w,'그날 갈 수 있는 선로가 없음',*bad,d));continue
                 es_=[e for x in ws for e in x[0]]

@@ -29,6 +29,8 @@ class Audit(unittest.TestCase):
     def test_gap(s):s.hit('K289','nt_kodama','이어지지 않음',sql=[("update named_train_part set to_node='n_nagoya' where train_id='nt_kodama' and seq=0",)])
     def test_no_track_link(s):s.hit('K289','nt_super_hakuto','이어지지 않음',sql=[("delete from track_link where at_node in('n_kamigori','n_kamigori_chizu_express')",)])
     def test_link_after_start(s):s.hit('K289','nt_super_hakuto','이어지지 않음',sql=[("update track_link set valid_from='2026-04-01',valid_from_lo='2026-04-01',valid_from_hi='2026-04-01' where at_node in('n_kamigori','n_kamigori_chizu_express')",)])
+    # 苗穂는 2018-11-17에 옮겼고 두 자리가 같은 본선에 나란히 있다. 그 앞의 열차를 새 자리로 적어도 선로는 이어지지만 苗穂에서 내릴 수 없다
+    def test_later_site(s):s.hit('K289','nt_ozora','다른 자리로 건너뜀','n_naebo_old',sql=[("update named_train_part set from_node='n_naebo' where train_id='nt_ozora' and edition=4 and from_node='n_naebo_old' and route_id='r_hakodate_main_line'",)])
     # ---- K290 칸: 梅田貨物線은 1988-04-24부터라 그 앞의 판은 걸려야 하고, 휴지 구간(吹田貨物ターミナル 쪽)을 넣어도 걸려야 한다
     def test_umeda_before_opening(s):s.hit('K290','nt_haruka',sql=[("update named_train_edition set valid_from='1985-03-14',valid_from_lo='1985-03-14',valid_from_hi='1985-03-14' where train_id='nt_haruka'",),
         ("update named_train set valid_from='1985-03-14',valid_from_lo='1985-03-14',valid_from_hi='1985-03-14' where id='nt_haruka'",)])
@@ -74,6 +76,19 @@ class Audit(unittest.TestCase):
     def test_two_defaults(s):s.hit('K294','nt_special_rapid_west','기본 경로가 둘',sql=[("update named_train_path set is_default=1 where train_id='nt_special_rapid_west'",)])
     def test_opposite_defaults_ok(s):s.assertEqual([r for r in s.go()['K294'] if r[0]=='nt_shirasagi'],[]);s.hit('K294','nt_shirasagi',sql=[("update named_train_path set direction='both' where train_id='nt_shirasagi'",)])
     def test_no_label(s):s.hit('K294','nt_shonan','이름이 세 언어로',sql=[("update named_train_path set label_en=null where train_id='nt_shonan' and path=1",)])
+    # 札幌에서 방향을 바꿔 苗穂를 두 번 지나는 경로: 두 역 사이는 앱처럼 칸이 가장 적은 쪽 하나로 본다. 정차역을 몰라 그날의 역을 모두 늘어놓은 판도 지나간다
+    def blank(s,t,k):return [("update named_train_edition set stops_known=0 where train_id=? and edition=?",t,k),("delete from named_train_stop where train_id=? and edition=?",t,k)]
+    def test_return_path_ok(s):
+        for sql in([],s.blank('nt_ozora',9)):s.assertEqual(s.go(sql=sql,only=('nt_ozora',))['K294'],[])
+    # 되돌이가 있고 정차역을 몰라도 기본 경로가 정말 둘이면 걸린다
+    def test_return_path_two_defaults(s):
+        both=("update named_train_path set is_default=1,direction='both' where train_id='nt_ozora' and edition=9",)
+        s.hit('K294','nt_ozora','기본 경로가 둘',sql=[both]);s.hit('K294','nt_ozora','기본 경로가 둘',sql=[both,*s.blank('nt_ozora',9)])
+    # 小倉에서 되돌아 나오며 西小倉에 두 번 서면 두 선로(鹿児島本線·日豊本線)가 다 1칸이라 앱이 고른 쪽이 맞는지 알 수 없다
+    def test_return_path_tie(s):
+        at='nt_sonic',4;pos=M0.execute("select pos from named_train_stop where train_id=? and edition=? and path=0 and node_id='n_kokura'",at).fetchone()[0]
+        s.hit('K294','nt_sonic','칸 수가 같은',sql=[("delete from named_train_stop where train_id=? and edition=? and path=0 and pos in(?,?)",*at,pos-1,pos+1),
+            ("insert into named_train_stop values(?,?,0,?,0,'n_nishi_kokura','stop')",*at,pos-1),("insert into named_train_stop values(?,?,0,?,1,'n_nishi_kokura','stop')",*at,pos+1)])
     # ---- K295 상하행이 갈리는 본선
     def test_parallel(s):s.hit('K295','nt_shirasagi','大垣',edit=lambda d:s.path('nt_shirasagi')(d).pop('parallel'))
     def test_parallel_fujishiro(s):s.hit('K295','nt_hokutosei','七飯',edit=lambda d:s.path('nt_hokutosei')(d).pop('parallel'))

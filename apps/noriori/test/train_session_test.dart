@@ -403,11 +403,11 @@ void main() {
   }, skip: noPack != null);
 
   testWidgets('날짜 때문에 막혔을 때는 위의 띠만 보이고, 구간을 다시 고르라는 말을 겹쳐 적지 않는다', (tester) async {
-    await open(tester, '/train/nt_thunderbird', (app) async {
+    await open(tester, '/train/nt_haruka', (app) async {
       final controller = app.container.read(trainSessionProvider.notifier);
-      await tapStop(app, '오사카');
-      await tapStop(app, '카타타');
-      // 첫 판(1995년)이 서지 않던 역을 고른 채 첫 운행일 앞으로 간다
+      await tapStop(app, '교토');
+      await tapStop(app, '타카츠키');
+      // 첫 판(1994년)이 서지 않던 역을 고른 채 첫 운행일 앞으로 간다
       controller.setDate('1990-01-01');
       await app.settle(4);
       final said = stateOf(app).notice;
@@ -418,8 +418,8 @@ void main() {
       // 막히지 않은 날이면 그 말이 보인다
       controller.setDate('2026-12-01');
       await app.settle(4);
-      await tapStop(app, '카타타');
-      controller.setDate('1996-06-01');
+      await tapStop(app, '타카츠키');
+      controller.setDate('1995-06-01');
       await app.settle(4);
       expect(blocked, findsNothing);
       expect(notice, findsOneWidget);

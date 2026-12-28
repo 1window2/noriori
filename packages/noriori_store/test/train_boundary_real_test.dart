@@ -133,10 +133,21 @@ void main() {
       expect(ways('n_kanazawa', '2026-12-01'), isEmpty);
       expect(ways('n_kanazawa', '2024-XX-XX'), isNotEmpty);
       expect(ways('n_tsuruga', '2024-XX-XX'), isNotEmpty);
-      final old = trains.stopsOf('nt_thunderbird', date: DateSpan.parse('2020-02-01'))!.groups;
-      final undated = trains.stopsOf('nt_thunderbird')!.groups;
-      expect(old, contains(network.groupOf('n_kanazawa')));
-      expect(undated.containsAll(old), isTrue);
+    }, skip: skip);
+
+    test('서는 역: 날짜를 모르면 모든 판의 합이고, 정차역을 모르는 판이 섞이면 확실하지 않다', () {
+      // 오조라는 1970년에 하코다테에서 떠났고 지금은 삿포로에서 떠난다
+      final old = trains.stopsOf('nt_ozora', date: DateSpan.parse('1970-07-01'))!;
+      final present = trains.stopsOf('nt_ozora', date: today)!;
+      final undated = trains.stopsOf('nt_ozora')!;
+      final hakodate = network.groupOf('n_hakodate');
+      expect((old.certain, old.groups.contains(hakodate)), (true, true));
+      expect((present.certain, present.groups.contains(hakodate)), (true, false));
+      expect(undated.groups.containsAll({...old.groups, ...present.groups}), isTrue);
+      expect(undated.certain, isFalse);
+      // 2024-03-16 앞의 선더버드는 정차역을 모르는 판이다(라이초의 역을 옮겨 적은 목록이라 비움)
+      expect(trains.stopsOf('nt_thunderbird', date: DateSpan.parse('2020-02-01')), isNull);
+      expect(trains.stopsOf('nt_thunderbird', date: today)!.certain, isTrue);
     }, skip: skip);
   });
 

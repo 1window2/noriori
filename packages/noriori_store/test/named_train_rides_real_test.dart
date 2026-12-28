@@ -198,4 +198,76 @@ void main() {
       expect(with_[key], without[key], reason: key);
     }
   }, skip: skip);
+
+  // 苗穂는 2018-11-17에 옮겼고 두 자리가 같은 본선(白石–苗穂–札幌)에 나란히 있다. 옛 열차의 千歳線–函館本線 경계를 새 자리로 적으면
+  // 선로는 이어져 보여도 苗穂에서 타거나 내릴 수 없고, 옛 자리와 새 자리 사이의 칸을 타지 않은 것이 된다
+  group('옛 자리의 나에보를 지나는 おおぞら·北斗', () {
+    const old = 'n_naebo_old', now = 'n_naebo';
+    // 1966-12-01은 정차역을 모르는 판이라 그날 서던 역이면 다 타고 내린다. 1970-07-01은 아는 판이고 苗穂에는 서지 않는다
+    const unknown = '1966-12-01', known = '1970-07-01';
+
+    List<RideLeg> legs(String train, String from, String to, String day) => NamedTrains.of(network)
+        .resolve(train, from, to, date: DateSpan.parse(day), lineName: (id) => id, nodeName: (id) => id)
+        .ways
+        .first
+        .legs;
+
+    test('판마다 그때의 자리를 지난다', () {
+      final wrong = <String>[];
+      var seen = 0;
+      for (final train in network.data.trains) {
+        for (final (k, edition) in train.editions.indexed) {
+          final before = edition.period.toHi.compareTo('2018-11-17') <= 0;
+          for (final path in edition.paths) {
+            for (final part in path.parts) {
+              for (final end in [part.from, part.to]) {
+                if (end != old && end != now) continue;
+                seen++;
+                if ((end == old) != before) wrong.add('${train.id}#$k $end');
+              }
+            }
+          }
+        }
+      }
+      expect(wrong, isEmpty);
+      expect(seen, greaterThan(50));
+    }, skip: skip);
+
+    test('타고 내린다', () {
+      for (final (from, to) in const [('n_hakodate', old), (old, 'n_hakodate')]) {
+        final ridden = legs('nt_ozora', from, to, unknown);
+        final derived = interpreter.ride(ride(ridden, date: unknown, train: 'nt_ozora'));
+        expect((ridden.first.fromNode.value, ridden.last.toNode.value), (from, to));
+        expect((derived.status, derived.date), (ResolveStatus.ok, unknown), reason: '$from→$to');
+        expect(NamedTrains.of(network).keeps('nt_ozora', ridden, date: DateSpan.parse(unknown)), isNull, reason: '$from→$to');
+      }
+      // 札幌까지는 苗穂까지에 한 역을 더한 것이다
+      double km(String to) => interpreter.ride(ride(legs('nt_ozora', 'n_hakodate', to, unknown), date: unknown)).km10! / 10;
+      expect(km('n_sapporo') - km(old), closeTo(2.2, 0.2));
+    }, skip: skip);
+
+    test('기록을 나눈다: 노선이 바뀌는 자리이고, 서지 않던 때에 내린 것으로 나누면 열차가 떨어진다', () {
+      CutOutcome cut(Ride target, int at, {required bool alight}) {
+        var next = 0;
+        return splitRide(target, network, cutAt: {at}, alightAtCuts: alight, nameOf: (id) => id, newId: () => 'new-${next++}', now: 2000);
+      }
+
+      for (final (train, day, stops) in const [('nt_ozora', unknown, true), ('nt_ozora', known, false), ('nt_hokuto', known, false)]) {
+        final whole = ride(legs(train, 'n_hakodate', 'n_sapporo', day), date: day, train: train);
+        final at = splittableStops(whole, network).stops.where((stop) => network.sameStation(stop.node, old)).toList();
+        expect([for (final stop in at) (stop.node, stop.canCut, stop.isLineBoundary, stop.passes)], [(old, true, true, !stops)], reason: '$train $day');
+        for (final alight in [true, false]) {
+          final done = cut(whole, at.single.index, alight: alight) as CutDone;
+          final pieces = [...done.after]..sort((a, b) => a.id.compareTo(b.id));
+          expect(pieces, hasLength(2));
+          final ends = {for (final piece in pieces) ...[piece.legs.first.fromNode.value, piece.legs.last.toNode.value]};
+          expect(ends, {'n_hakodate', old, 'n_sapporo'}, reason: '$train $day $alight');
+          expect([for (final piece in pieces) interpreter.ride(piece).status], everyElement(ResolveStatus.ok));
+          expect(pieces.fold(0, (sum, piece) => sum + interpreter.ride(piece).km10!), closeTo(interpreter.ride(whole).km10!, 1));
+          final kept = [for (final piece in pieces) piece.namedTrainId?.value];
+          expect(kept, stops || !alight ? [train, train] : everyElement(isNull), reason: '$train $day $alight');
+        }
+      }
+    }, skip: skip);
+  });
 }
