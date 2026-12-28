@@ -78,17 +78,17 @@ class Audit(unittest.TestCase):
     def test_parallel(s):s.hit('K295','nt_shirasagi','大垣',edit=lambda d:s.path('nt_shirasagi')(d).pop('parallel'))
     def test_parallel_fujishiro(s):s.hit('K295','nt_hokutosei','七飯',edit=lambda d:s.path('nt_hokutosei')(d).pop('parallel'))
     # ---- K296 기간
-    def test_edition_overlap(s):s.hit('K296','nt_meihan','겹침',sql=[("update named_train_edition set valid_from_lo='1969-01-01',valid_from_hi='1969-01-01' where train_id='nt_meihan' and edition=2",)])
-    def test_edition_gap(s):s.hit('K296','nt_meihan','사이가 빔',sql=[("update named_train_edition set valid_from_lo='1971-01-01',valid_from_hi='1971-01-01' where train_id='nt_meihan' and edition=2",)])
+    def test_edition_overlap(s):s.hit('K296','nt_meihan','겹침',sql=[("update named_train_edition set valid_from_lo='1969-01-01',valid_from_hi='1969-01-01' where train_id='nt_meihan' and edition=5",)])
+    def test_edition_gap(s):s.hit('K296','nt_meihan','사이가 빔',sql=[("update named_train_edition set valid_from_lo='1971-01-01',valid_from_hi='1971-01-01' where train_id='nt_meihan' and edition=5",)])
     # 까닭(gap_why)이 있는 공백만 받는다. 까닭이 있어도 겹침과 거꾸로 된 차례는 그대로 걸린다
-    GAP=[("update named_train_edition set valid_from='1971-01-01',valid_from_lo='1971-01-01',valid_from_hi='1971-01-01' where train_id='nt_meihan' and edition=2",)]
-    def why(s,text,k=2):return lambda d:d['nt_meihan']['editions'][k].update(gap_why=text)
+    GAP=[("update named_train_edition set valid_from='1971-01-01',valid_from_lo='1971-01-01',valid_from_hi='1971-01-01' where train_id='nt_meihan' and edition=5",)]
+    def why(s,text,k=5):return lambda d:d['nt_meihan']['editions'][k].update(gap_why=text)
     def test_edition_gap_with_reason(s):s.assertEqual([r for r in s.go(sql=s.GAP,edit=s.why('시험: 재난 운휴'))['K296'] if r[0]=='nt_meihan'],[])
     def test_edition_gap_blank_reason(s):s.hit('K296','nt_meihan','사이가 빔',sql=s.GAP,edit=s.why(' '))
     def test_edition_gap_stale_reason(s):s.hit('K296','nt_meihan','공백이 없는데',edit=s.why('시험'))
     def test_first_edition_gap_reason(s):s.hit('K296','nt_meihan','첫 판에',edit=s.why('시험',0))
-    def test_overlap_with_reason(s):s.hit('K296','nt_meihan','겹침',edit=s.why('시험'),sql=[("update named_train_edition set valid_from_lo='1969-01-01',valid_from_hi='1969-01-01' where train_id='nt_meihan' and edition=2",)])
-    def test_reversed_order_with_reason(s):s.hit('K296','nt_meihan','겹침',edit=s.why('시험'),sql=[("update named_train_edition set valid_from_lo='1950-01-01',valid_from_hi='1950-01-01',valid_to_lo='1951-01-01',valid_to_hi='1951-01-01' where train_id='nt_meihan' and edition=2",)])
+    def test_overlap_with_reason(s):s.hit('K296','nt_meihan','겹침',edit=s.why('시험'),sql=[("update named_train_edition set valid_from_lo='1969-01-01',valid_from_hi='1969-01-01' where train_id='nt_meihan' and edition=5",)])
+    def test_reversed_order_with_reason(s):s.hit('K296','nt_meihan','겹침',edit=s.why('시험'),sql=[("update named_train_edition set valid_from_lo='1950-01-01',valid_from_hi='1950-01-01',valid_to_lo='1951-01-01',valid_to_hi='1951-01-01' where train_id='nt_meihan' and edition=5",)])
     # 운행 꼴: 다니는 열차는 historical이 아니고, 끝난 열차는 historical이다
     def test_running_historical(s):s.hit('K296','nt_nozomi','다니는 열차',sql=[("update named_train set cadence='historical' where id='nt_nozomi'",)],edit=lambda d:d['nt_nozomi'].update(cadence='historical'))
     def test_ended_regular(s):s.hit('K296','nt_ginga','끝난 열차',sql=[("update named_train set cadence='regular' where id='nt_ginga'",)],edit=lambda d:d['nt_ginga'].update(cadence='regular'))

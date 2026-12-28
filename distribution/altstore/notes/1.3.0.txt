@@ -39,12 +39,12 @@ Rides
 Reliability and Accessibility
 • Nearby sections can be retried when your location can't be found
 • Messages for failed deletes, restores and saves now say what went wrong
-• A brief read error no longer discards a downloaded data edition
+• A brief read error no longer discards a downloaded data edition, and a damaged one is replaced the next time the app opens
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-28.1
-• Past timetables added for 274 named trains, more than 1,200 editions in all
+Data Edition 2026-12-28.2
+• Past timetables added for 274 named trains, nearly 1,300 editions in all
 • Start dates of about 2,100 station numbers corrected or narrowed down
 • 39 open questions about services, station numbers, symbols and former names resolved
 • Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line

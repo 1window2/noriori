@@ -348,8 +348,8 @@ void main() {
 
   testWidgets('첫 운행일이 범위인 열차: 범위 앞은 막고, 범위 안은 확실하지 않다고만 하고, 뒤는 아무 말이 없다', (tester) async {
     for (final (id, before, within, after) in const [
-      ('nt_sagami', '1955-03-24', ['1955-03-25', '1955-04-01', '1955-04-29'], '1955-04-30'),
-      ('nt_hakone', '1949-12-31', ['1950-01-01', '1950-02-01', '1950-04-29'], '1950-04-30'),
+      ('nt_sagami', '1955-03-24', ['1955-03-25', '1955-04-01', '1955-04-19'], '1955-04-20'),
+      ('nt_hakone', '1950-02-19', ['1950-02-20', '1950-03-01', '1950-03-24'], '1950-03-25'),
     ]) {
       for (final locale in AppLocale.values) {
         final words = locale.buildSync().train;
@@ -359,7 +359,7 @@ void main() {
             controller.setDate(date);
             await app.settle(4);
             expect(tester.takeException(), isNull, reason: '$id $date $locale');
-            // 범위 표기([1955-03-25..1955-04-30])가 글로 새지 않는다
+            // 범위 표기([1955-03-25..1955-04-20])가 글로 새지 않는다
             expect(shown('..'), findsNothing, reason: '$id $date $locale');
             expect(shown('['), findsNothing, reason: '$id $date $locale');
           }
@@ -446,7 +446,7 @@ void main() {
       await tester.tap(pill('전 구간'));
       await app.settle(4);
       expect(caution, findsNothing);
-      app.container.read(trainSessionProvider.notifier).setDate('1998-03-13');
+      app.container.read(trainSessionProvider.notifier).setDate('1998-02-10');
       await app.settle(4);
       expect(stateOf(app).note, TrainDateNote.beforeConfirmed);
       expect(blocked, findsNothing);

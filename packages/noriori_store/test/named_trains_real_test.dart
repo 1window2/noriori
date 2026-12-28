@@ -169,7 +169,7 @@ void main() {
     for (final (date, edition, note, link) in const [
       ('1959-01-01', 0, TrainDateNote.beforeStart, false),
       ('1960-06-01', 0, TrainDateNote.none, false),
-      ('1965-01-01', 1, TrainDateNote.none, true),
+      ('1965-01-01', 2, TrainDateNote.none, true),
       (day, null, TrainDateNote.none, true),
       (null, null, TrainDateNote.undated, true),
     ]) {

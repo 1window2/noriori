@@ -13086,7 +13086,7 @@
    }
   ],
   "code": "S",
-  "code_src": "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道東山本線&oldid=111632129 「岡山駅前 - 柳川間は東山本線と清輝橋線の番号が付与」(H02/S02 꼴) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 [2017-05-01..2017-05-31] 가운데 하루)",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道東山本線&oldid=111632129 「岡山駅前 - 柳川間は東山本線と清輝橋線の番号が付与」(H02/S02 꼴) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 [2017-05-01..2017-05-10] 가운데 하루: 전 정류장의 안내판을 갈았다는 기사 https://web.archive.org/web/20170515124620/http://www.sanyonews.jp/article/529245 의 날까지)",
   "shape": {
    "frame": "circle",
    "style": "ring",
@@ -13100,7 +13100,7 @@
   "_unverified": [
    "시작일"
   ],
-  "valid_from": "[2017-05-01..2017-05-31]",
+  "valid_from": "[2017-05-01..2017-05-10]",
   "ko_source": "나무위키 「오카야마 전기궤도 세이키바시선」 https://namu.wiki/w/%EC%98%A4%EC%B9%B4%EC%95%BC%EB%A7%88%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84%20%EC%84%B8%EC%9D%B4%ED%82%A4%EB%B0%94%EC%8B%9C%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2나",
