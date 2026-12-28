@@ -74,6 +74,8 @@ check() {
 check test_checks python3 -I tools/test_checks.py
 # 도구가 함께 쓰는 함수가 틀린 입력을 말없이 지나치지 않는가
 check test_tools python3 -I tools/test_tools.py
+# N05의 해 999(모름)를 숫자로 견주어 역을 흘리지 않는가. 원본 없이 돌아 CI에서도 본다
+check test_n05_years python3 -I tools/test_n05_years.py
 check verify python3 -I tools/verify.py
 check check_geometry python3 -I tools/check_geometry.py
 # 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)

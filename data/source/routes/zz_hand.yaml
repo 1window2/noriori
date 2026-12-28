@@ -104,3 +104,9 @@
 - {"id": "r_kanazawashinai_line_nomachihirokoji_teramachi", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_nomachihirokoji", "to": "n_teramachi_kanazawa", "owned": true}
 - {"id": "r_kanazawashinai_line_shiroganecho_hanabusacho", "line": "l_kanazawashinai_line", "role": "branch", "from": "n_shiroganecho", "to": "n_kanazawa_ekimae", "owned": true}
 - {"id": "r_ibi_line_chusetsu_old_dannoshima_old", "line": "l_ibi_line", "role": "branch", "from": "n_chusetsu_old", "to": "n_dannoshima", "owned": true, "old": true}
+- {"id": "r_sendai_rinkai_railway_main_line", "line": "l_sendai_rinkai_railway_main_line", "role": "main", "from": "n_rikuzen_sanno", "to": "n_sendaiko"}
+- {"id": "r_sendai_rinkai_railway_nishiko_line", "line": "l_sendai_rinkai_railway_nishiko_line", "role": "main", "from": "n_sendaiko", "to": "n_yume_koryuhaku_mae"}
+- {"id": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae", "line": "l_sendai_rinkai_railway_nishiko_line", "role": "branch", "owned": true, "from": "n_sendaiko", "to": "n_tohoku_hakurankai_mae"}
+- {"id": "r_tokaido_main_line_shinagawa_shiodome", "line": "l_tokaido_main_line", "role": "branch", "owned": true, "extra": true, "from": "n_shinagawa", "to": "n_shiodome_jnr"}
+- {"id": "r_onoda_line_minatomachi_okinoyama_shinko", "line": "l_onoda_line", "role": "branch", "owned": true, "from": "n_minatomachi_ube", "to": "n_okinoyama_shinko"}
+- {"id": "r_onoda_line_nishi_okiyama_ino", "line": "l_onoda_line", "role": "branch", "owned": true, "from": "n_nishi_okiyama", "to": "n_ino_onoda"}

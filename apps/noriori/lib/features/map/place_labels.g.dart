@@ -407,7 +407,7 @@ const cityLabels = <({double lat, double lon, int tier, String ja, String ko, St
   (lat: 39.2758, lon: 141.8857, tier: 3, ja: '釜石市', ko: '카마이시시', en: 'Kamaishi'),
   (lat: 34.3705, lon: 131.1826, tier: 3, ja: '長門市', ko: '나가토시', en: 'Nagato'),
   (lat: 33.4629, lon: 132.4234, tier: 3, ja: '八幡浜市', ko: '야와타하마시', en: 'Yawatahama'),
-  (lat: 33.3158, lon: 129.4869, tier: 3, ja: '平戸市', ko: '히라도시', en: 'Hirado'),
+  (lat: 33.3680, lon: 129.5537, tier: 3, ja: '平戸市', ko: '히라도시', en: 'Hirado'),
   (lat: 35.4956, lon: 135.7466, tier: 3, ja: '小浜市', ko: '오바마시', en: 'Obama'),
   (lat: 34.977, lon: 133.4703, tier: 3, ja: '新見市', ko: '니미시', en: 'Niimi'),
   (lat: 36.503, lon: 137.8511, tier: 3, ja: '大町市', ko: '오마치시', en: 'Omachi'),

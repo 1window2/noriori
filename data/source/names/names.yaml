@@ -57480,12 +57480,12 @@
 - {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ja", "text": "栗原鉄道", "kana": "くりはらてつどう", "source": "line_history", "valid_from": "1942-01-08", "valid_to": "1955-11-29"}
 - {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ko", "text": "쿠리하라 철도", "source": "line_history", "valid_from": "1942-01-08", "valid_to": "1955-11-29"}
 - {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "en", "text": "Kurihara Railway", "source": "line_history", "valid_from": "1942-01-08", "valid_to": "1955-11-29"}
-- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ja", "text": "栗原電鉄", "kana": "くりはらでんてつ", "source": "line_history", "valid_from": "1955-11-29", "valid_to": "1964-06-01"}
-- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ko", "text": "쿠리하라 전철", "source": "line_history", "valid_from": "1955-11-29", "valid_to": "1964-06-01"}
-- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "en", "text": "Kurihara Electric Railway", "source": "line_history", "valid_from": "1955-11-29", "valid_to": "1964-06-01"}
-- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ja", "text": "宮城中央交通", "kana": "みやぎちゅうおうこうつう", "source": "line_history", "valid_from": "1964-06-01", "valid_to": "1969-02-25"}
-- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ko", "text": "미야기 중앙교통", "source": "line_history", "valid_from": "1964-06-01", "valid_to": "1969-02-25"}
-- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "en", "text": "Miyagi Chuo Kotsu", "source": "line_history", "valid_from": "1964-06-01", "valid_to": "1969-02-25"}
+- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ja", "text": "栗原電鉄", "kana": "くりはらでんてつ", "source": "line_history", "valid_from": "1955-11-29", "valid_to": "1964-05-01"}
+- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ko", "text": "쿠리하라 전철", "source": "line_history", "valid_from": "1955-11-29", "valid_to": "1964-05-01"}
+- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "en", "text": "Kurihara Electric Railway", "source": "line_history", "valid_from": "1955-11-29", "valid_to": "1964-05-01"}
+- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ja", "text": "宮城中央交通", "kana": "みやぎちゅうおうこうつう", "source": "line_history", "valid_from": "1964-05-01", "valid_to": "1969-02-25"}
+- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ko", "text": "미야기 중앙교통", "source": "line_history", "valid_from": "1964-05-01", "valid_to": "1969-02-25"}
+- {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "en", "text": "Miyagi Chuo Kotsu", "source": "line_history", "valid_from": "1964-05-01", "valid_to": "1969-02-25"}
 - {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ja", "text": "栗原電鉄線", "kana": "くりはらでんてつせん", "source": "line_history", "valid_from": "1969-02-25", "valid_to": "1995-04-01"}
 - {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "ko", "text": "쿠리하라 전철선", "source": "line_history", "valid_from": "1969-02-25", "valid_to": "1995-04-01"}
 - {"entity_type": "line", "id": "l_kurihara_denen_railway_line", "lang": "en", "text": "Kurihara Electric Railway Line", "source": "line_history", "valid_from": "1969-02-25", "valid_to": "1995-04-01"}

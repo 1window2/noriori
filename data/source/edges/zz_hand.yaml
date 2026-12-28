@@ -206,3 +206,11 @@
 - {"id": "e_098036", "a": "n_chusetsu_old", "b": "n_gonnoshima_old", "seed_line": "l_ibi_line", "route_only": "r_ibi_line_chusetsu_old_dannoshima_old"}
 - {"id": "e_098037", "a": "n_gonnoshima_old", "b": "n_dannoshima", "seed_line": "l_ibi_line", "route_only": "r_ibi_line_chusetsu_old_dannoshima_old"}
 - {"id": "e_098038", "a": "n_bairin_meitetsu_old", "b": "n_kanazonocho_9_chome", "seed_line": "l_minomachi_line", "route_only": "r_minomachi_line_gifu_yanagase_bairin_old"}
+- {"id": "e_098039", "a": "n_rikuzen_sanno", "b": "n_sendaiko", "seed_line": "l_sendai_rinkai_railway_main_line"}
+- {"id": "e_098040", "a": "n_sendaiko", "b": "n_yume_koryuhaku_mae", "seed_line": "l_sendai_rinkai_railway_nishiko_line", "route_only": "r_sendai_rinkai_railway_nishiko_line"}
+- {"id": "e_098041", "a": "n_sendaiko", "b": "n_tohoku_hakurankai_mae", "seed_line": "l_sendai_rinkai_railway_nishiko_line", "route_only": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae"}
+- {"id": "e_098042", "a": "n_shinagawa", "b": "n_shiodome_jnr", "seed_line": "l_tokaido_main_line", "route_only": "r_tokaido_main_line_shinagawa_shiodome"}
+- {"id": "e_098043", "a": "n_minatomachi_ube", "b": "n_hatsudenshomae_ube", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_minatomachi_okinoyama_shinko"}
+- {"id": "e_098044", "a": "n_hatsudenshomae_ube", "b": "n_okinoyama_shinko", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_minatomachi_okinoyama_shinko"}
+- {"id": "e_098045", "a": "n_nishi_okiyama", "b": "n_sukeda", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_nishi_okiyama_ino"}
+- {"id": "e_098046", "a": "n_sukeda", "b": "n_ino_onoda", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_nishi_okiyama_ino"}

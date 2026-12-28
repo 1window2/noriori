@@ -19,3 +19,6 @@
 - {"entity_type": "node", "id": "n_gonnoshima_old", "lang": "ja", "text": "近ノ島", "kind": "moved"}
 - {"entity_type": "node", "id": "n_bairin_meitetsu_old", "lang": "ja", "text": "梅林", "kind": "moved"}
 - {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "ja", "text": "車庫前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_nishigahara_machi", "lang": "ja", "text": "西ヶ原", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ikinomatsubara", "lang": "ja", "text": "生ノ松原", "kind": "alias"}
+- {"entity_type": "node", "id": "n_keirinjoiriguchi", "lang": "ja", "text": "鉄道局前", "kind": "old_title"}

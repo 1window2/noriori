@@ -3,7 +3,7 @@
 # 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다
 import os,json,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,ended_before_floor,ivs_union,ivs_minus,Traced,line_display,proj_frac,split_coords,edge_insert_id,insert_point
+from rules import FLOOR,ovr,dist_m,ended_before_floor,ivs_union,ivs_minus,Traced,line_display,proj_frac,split_coords,edge_insert_id,edge_insert_at,frac_point,insert_point
 
 TODAY=AS_OF
 ERR=collections.defaultdict(list)
@@ -319,6 +319,7 @@ for e in edges.values():
 # 칸 사이에 끼우는 노드·합치는 노드 (data/overrides/edge_insert.json, 5번 결정 junction-nodes-rule 2026-11-20).
 # insert: 본선 칸(edge) 위의 분기점을 그 칸에 끼운다. 칸을 a–node, node–b 둘로 나누고 노선(seed_line)·전용 계통(route_only)은 그대로,
 # km는 선형 위 투영 비율로 나눈다(공식 km가 아니므로 km 추정 표시. 행에 km가 있으면 그 값). 사건(개업·폐지)은 역 사이 경로로 걸리므로 나눈 칸에도 그대로 걸린다.
+# 자리를 모르는 역(좌표 none)은 행의 at(나눌 비율)으로 선형을 나눈다: 지도에는 점을 찍지 않고 이어진 선도 그대로다. km 칸이 없으면 km도 그 비율의 추정값이다(六郎·ルーブル展)
 # merge: 연락선 끝이 역 승강장에서 끝나면(西武 連絡線 御花畑, 近鉄 八木連絡線 八木西口=大和八木) 끝 노드를 그 역 노드로 합친다
 EDGE_INSERT=ovr('edge_insert.json')['rows']
 _EI_GEO={};EI_EST=set();_MERGE_PT=[]
@@ -360,12 +361,13 @@ for x_ in EDGE_INSERT:
     e_=edges[eid_];g_=_geo0.get(eid_);p_=next((p for p in positions if p['node']==n_ and p.get('lat') is not None),None)
     # 생성 중 첫 컴파일(NORIORI_GEN)에는 선형이 아직 없다. 마지막 컴파일에서 끼운다
     if (not g_ or not p_) and _nopatch:continue
-    if not g_ or not p_:err('edge_insert_no_geo',x_);continue
-    d_,fr_,i_,pp_=proj_frac(g_['coords'],(p_['lon'],p_['lat']))
+    if not g_:err('edge_insert_no_geo',x_);continue
+    at_=edge_insert_at(x_,p_ is not None)
+    d_,fr_,i_,pp_=proj_frac(g_['coords'],(p_['lon'],p_['lat'])) if at_ is None else frac_point(g_['coords'],at_)
     if d_>60:err('edge_insert_far',(n_,eid_,round(d_)))
     # 선형은 갈라지는 노선의 끝이 본선 위에 있으면 그 점에서 나눈다(rules.insert_point, 지도 타일과 같은 계산). km 비율은 노드 투영 자리 그대로다
     _oth_=[(_EI_GEO.get(o2_) or _geo0[o2_])['coords'][0 if x2_['a']==n_ else -1] for o2_,x2_ in sorted(edges.items()) if n_ in (x2_['a'],x2_['b']) and o2_!=eid_ and (o2_ in _EI_GEO or o2_ in _geo0)]
-    _,_,i_,pp_=insert_point(g_['coords'],(p_['lon'],p_['lat']),_oth_)
+    if at_ is None:_,_,i_,pp_=insert_point(g_['coords'],(p_['lon'],p_['lat']),_oth_)
     # 행에 공식 km(a–node)가 있으면 그 값을 쓰고 추정 표시를 하지 않는다
     k_=kms[eid_];ka_=dround(k_*fr_) if x_.get('km') is None else dround(x_['km'])
     new_=edge_insert_id(x_)

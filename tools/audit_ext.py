@@ -5,6 +5,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m,hav
 from common import open_ro
+from n05_years import scope as n05_scope
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
 # 기록 기준일의 해. 리터럴 1950을 두지 않는다 (9회차 R4A-16)
@@ -890,7 +891,7 @@ for t,e in W.items():
         if NK.get(x)=='signal' and re.search(r'駅(?:として)?開業',l_):sig2.append((t,wdate(m_),x))
 put('K18b 역 문서 「信号場に変更」 뒤에도 정차 기간이 이어짐',sorted(set(sig)),40,lvl='err')
 put('K18c 신호장 노드인데 역 문서 연혁에 역 개업이 있음',sorted(set(sig2)),40,lvl='warn')
-# ---- N05 역 기록 (1950~): 역 ID별 이름·첫 해·사업자
+# ---- N05 역 기록 (1950~): 역 ID별 이름·첫 해·사업자. 해 999는 「모름」이라 숫자로 견주지 않고 n05_years.scope로 가른다
 ZN=zipfile.ZipFile(os.path.join(ROOT,'data','imports','n05','N05-24_GML.zip'))
 NS=collections.defaultdict(list)
 for f in json.loads(ZN.read('UTF-8/N05-24_Station2.geojson'))['features']:
@@ -956,14 +957,14 @@ for sid,v in NS.items():
     x=N2N[sid];yb=min(r['yb'] for r in v);ye=max(r['ye'] for r in v)
     if x is None:
         pt=v[-1]['pt']
-        if ye>=FY and not arch_near({nz(r['name']) for r in v},pt):nomatch.append((sid,v[-1]['name'],v[-1]['line'],yb,ye))
+        if any(n05_scope(r['yb'],r['ye'],FY)!='before' for r in v) and not arch_near({nz(r['name']) for r in v},pt):nomatch.append((sid,v[-1]['name'],v[-1]['line'],yb,ye))
         continue
     # N05 역 ID는 노선마다 따로다. 그 노드의 어느 계통 정차 시작도 N05 첫 해보다 2년 넘게 이를 때만 본다
     if yb>=FY+1 and x not in HANDST and len(NLN[x])==1:
         f0=max((p[0] for p in SPN.get(x,[]) if p),default=None)
         if f0 and f0<f'{yb-2}-01-01':early.append((sid,v[-1]['name'],x,yb,f0))
     for r in v:
-        if r['ye']>=FY and nz(r['name']) not in anames(x):nmiss.append((sid,r['name'],r['yb'],r['ye'],x,nn(x)))
+        if n05_scope(r['yb'],r['ye'],FY)!='before' and nz(r['name']) not in anames(x):nmiss.append((sid,r['name'],r['yb'],r['ye'],x,nn(x)))
 put('K18d 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)',early,40,lvl='warn')
 # N05_004(역 개업 해)가 1950년 뒤인데 그 노드 어느 계통의 정차 시작 해와도 1년 넘게 다름
 op4=[]
@@ -1612,7 +1613,7 @@ for x_ in dropped_ja(set(_AF0.get('drop_stop',{}))):M_DROPN.add(m_nz2(x_))
 M_NS2=collections.defaultdict(set)
 for s_,v_ in NS.items():
     for rr in v_:
-        if rr['ye']>=FY:M_NS2[m_nz2(rr['name'])].add(s_)
+        if n05_scope(rr['yb'],rr['ye'],FY)!='before':M_NS2[m_nz2(rr['name'])].add(s_)
 for l in sorted(LDOC):
     R_=rows_of(l)
     if not R_:continue

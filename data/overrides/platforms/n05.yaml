@@ -2170,7 +2170,7 @@
 - {"node": "n_shinjuku_sanchome_toden", "lat": 35.689859, "lon": 139.707211, "source": "n05", "n05_line": "新宿線", "n05_operator": "東京都", "years": [1950, 1969]}
 - {"node": "n_shinsakae_machi", "lat": 35.17067, "lon": 136.920105, "source": "n05", "n05_line": "1号線東山線", "n05_operator": "名古屋市", "years": [1960, 9999]}
 - {"node": "n_shinsakae_machi_nagoya_tram", "lat": 35.16942, "lon": 136.921451, "source": "n05", "n05_line": "公園線", "n05_operator": "名古屋市", "years": [1950, 1969], "lines": {"l_aoicho_line": [35.16942, 136.921451, "葵町線"], "l_koen_line": [35.16942, 136.921451, "公園線"], "l_sakaemachi_line": [35.169553, 136.920937, "栄町線"]}}
-- {"node": "n_suidobashi_toden", "lat": 35.703313, "lon": 139.755214, "source": "n05", "n05_line": "水道橋線", "n05_operator": "東京都", "years": [1950, 1967]}
+- {"node": "n_suidobashi_toden", "lat": 35.703313, "lon": 139.755214, "source": "n05", "n05_line": "水道橋線", "n05_operator": "東京都", "years": [1950, 1967], "lines": {"l_ochanomizu_line": [35.70266, 139.754952, "御茶ノ水線"], "l_suidobashi_line": [35.703313, 139.755214, "水道橋線"]}}
 - {"node": "n_susukino_sapporo_tram", "lat": 43.055561, "lon": 141.353967, "source": "db", "db_source": "n05", "how": "db"}
 - {"node": "n_takashimacho_yokohama_tram", "lat": 35.459463, "lon": 139.623718, "source": "n05", "n05_line": "保土ヶ谷線", "n05_operator": "横浜市", "years": [1950, 1970]}
 - {"node": "n_toyamaeki_toyama_chiho", "lat": 36.701614, "lon": 137.21291, "source": "n05", "n05_line": "富山駅南北接続線", "n05_operator": "富山地方鉄道", "years": [2015, 9999]}

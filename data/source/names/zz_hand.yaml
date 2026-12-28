@@ -1219,3 +1219,87 @@
 - {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "ja", "text": "車庫前", "source": "hand", "valid_to": "1934-07-XX", "kana": "しゃこまえ", "reading_source": "hand"}
 - {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "ko", "text": "샤코마에", "source": "rule", "valid_to": "1934-07-XX"}
 - {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "en", "text": "Shako-mae", "source": "rule", "valid_to": "1934-07-XX"}
+- {"entity_type": "operator", "id": "o_sendai_rinkai_railway", "lang": "ja", "text": "仙台臨海鉄道", "source": "wikipedia"}
+- {"entity_type": "operator", "id": "o_sendai_rinkai_railway", "lang": "ko", "text": "센다이 임해철도", "source": "hand"}
+- {"entity_type": "operator", "id": "o_sendai_rinkai_railway", "lang": "en", "text": "Sendai Rinkai Railway", "source": "hand"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "ja", "text": "臨海本線", "kana": "りんかいほんせん", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "ko", "text": "임해 본선", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "en", "text": "Rinkai Main Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_nishiko_line", "lang": "ja", "text": "仙台西港線", "kana": "せんだいにしこうせん", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_nishiko_line", "lang": "ko", "text": "센다이니시코선", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_nishiko_line", "lang": "en", "text": "Sendai Nishiko Line", "source": "hand"}
+- {"entity_type": "node", "id": "n_sendaiko", "lang": "ja", "text": "仙台港", "source": "hand", "kana": "せんだいこう", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_sendaiko", "lang": "ko", "text": "센다이항", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_sendaiko", "lang": "en", "text": "Sendaiko", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_tohoku_hakurankai_mae", "lang": "ja", "text": "東北博覧会前", "source": "hand", "kana": "とうほくはくらんかいまえ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_tohoku_hakurankai_mae", "lang": "ko", "text": "도호쿠하쿠란카이마에", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_tohoku_hakurankai_mae", "lang": "en", "text": "Tohokuhakurankai-mae", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_yume_koryuhaku_mae", "lang": "ja", "text": "ゆめ交流博前", "source": "hand", "kana": "ゆめこうりゅうはくまえ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_yume_koryuhaku_mae", "lang": "ko", "text": "유메코류하쿠마에", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_yume_koryuhaku_mae", "lang": "en", "text": "Yumekoryuhaku-mae", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_main_line", "lang": "ja", "text": "陸前山王～仙台港", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_main_line", "lang": "ko", "text": "리쿠젠산노~센다이항", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_main_line", "lang": "en", "text": "Rikuzen-Sanno~Sendaiko", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_nishiko_line", "lang": "ja", "text": "仙台港～ゆめ交流博前", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_nishiko_line", "lang": "ko", "text": "센다이항~유메코류하쿠마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_nishiko_line", "lang": "en", "text": "Sendaiko~Yumekoryuhaku-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae", "lang": "ja", "text": "仙台港～東北博覧会前", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae", "lang": "ko", "text": "센다이항~도호쿠하쿠란카이마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae", "lang": "en", "text": "Sendaiko~Tohokuhakurankai-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_shiodome_jnr", "lang": "ja", "text": "汐留", "source": "hand", "kana": "しおどめ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_shiodome_jnr", "lang": "ko", "text": "시오도메", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_shiodome_jnr", "lang": "en", "text": "Shiodome", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "route", "id": "r_tokaido_main_line_shinagawa_shiodome", "lang": "ja", "text": "品川～汐留", "source": "rule"}
+- {"entity_type": "route", "id": "r_tokaido_main_line_shinagawa_shiodome", "lang": "ko", "text": "시나가와~시오도메", "source": "rule"}
+- {"entity_type": "route", "id": "r_tokaido_main_line_shinagawa_shiodome", "lang": "en", "text": "Shinagawa~Shiodome", "source": "rule"}
+- {"entity_type": "node", "id": "n_minatomachi_ube", "lang": "ja", "text": "港町", "source": "hand", "kana": "みなとまち", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_minatomachi_ube", "lang": "ko", "text": "미나토마치", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_minatomachi_ube", "lang": "en", "text": "Minatomachi", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_hatsudenshomae_ube", "lang": "ja", "text": "発電所前", "source": "hand", "kana": "はつでんしょまえ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_hatsudenshomae_ube", "lang": "ko", "text": "하츠덴쇼마에", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_hatsudenshomae_ube", "lang": "en", "text": "Hatsudensho-mae", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_okinoyama_shinko", "lang": "ja", "text": "沖ノ山新鉱", "source": "hand", "kana": "おきのやましんこう", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_okinoyama_shinko", "lang": "ko", "text": "오키노야마신코", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_okinoyama_shinko", "lang": "en", "text": "Okinoyamashinko", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "route", "id": "r_onoda_line_minatomachi_okinoyama_shinko", "lang": "ja", "text": "港町～沖ノ山新鉱", "source": "rule"}
+- {"entity_type": "route", "id": "r_onoda_line_minatomachi_okinoyama_shinko", "lang": "ko", "text": "미나토마치~오키노야마신코", "source": "rule"}
+- {"entity_type": "route", "id": "r_onoda_line_minatomachi_okinoyama_shinko", "lang": "en", "text": "Minatomachi~Okinoyamashinko", "source": "rule"}
+- {"entity_type": "node", "id": "n_nishi_okiyama", "lang": "ja", "text": "西沖山", "source": "hand", "kana": "にしおきやま", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_nishi_okiyama", "lang": "ko", "text": "니시오키야마", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_nishi_okiyama", "lang": "en", "text": "Nishiokiyama", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_sukeda", "lang": "ja", "text": "助田", "source": "hand", "kana": "すけだ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_sukeda", "lang": "ko", "text": "스케다", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_sukeda", "lang": "en", "text": "Sukeda", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "route", "id": "r_onoda_line_nishi_okiyama_ino", "lang": "ja", "text": "西沖山～居能", "source": "rule"}
+- {"entity_type": "route", "id": "r_onoda_line_nishi_okiyama_ino", "lang": "ko", "text": "니시오키야마~이노", "source": "rule"}
+- {"entity_type": "route", "id": "r_onoda_line_nishi_okiyama_ino", "lang": "en", "text": "Nishiokiyama~Inō", "source": "rule"}
+- {"entity_type": "node", "id": "n_rengeishi", "lang": "ja", "text": "蓮華石", "source": "hand", "kana": "れんげいし", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_rengeishi", "lang": "ko", "text": "렌게이시", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_rengeishi", "lang": "en", "text": "Rengeishi", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_rokuro_kamioka", "lang": "ja", "text": "六郎", "source": "hand", "kana": "ろくろう", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_rokuro_kamioka", "lang": "ko", "text": "로쿠로", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_rokuro_kamioka", "lang": "en", "text": "Rokuro", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_keirinjomae_betsudai", "lang": "ja", "text": "競輪場前", "source": "hand", "kana": "けいりんじょうまえ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_keirinjomae_betsudai", "lang": "ko", "text": "케이린죠마에", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_keirinjomae_betsudai", "lang": "en", "text": "Keirinjo-mae", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_sendai_tetsudo_mae", "lang": "ja", "text": "仙台鉄道前", "source": "hand", "kana": "せんだいてつどうまえ", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_sendai_tetsudo_mae", "lang": "ko", "text": "센다이테츠도마에", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_sendai_tetsudo_mae", "lang": "en", "text": "Sendaitetsudo-mae", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_nakacho_suihin", "lang": "ja", "text": "仲町", "source": "hand", "kana": "なかちょう", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_nakacho_suihin", "lang": "ko", "text": "나카초", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_nakacho_suihin", "lang": "en", "text": "Nakacho", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_nishigahara_machi", "lang": "ja", "text": "西ヶ原町", "source": "hand", "kana": "にしがはらまち", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_nishigahara_machi", "lang": "ko", "text": "니시가하라마치", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_nishigahara_machi", "lang": "en", "text": "Nishigaharamachi", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_ikinomatsubara", "lang": "ja", "text": "生の松原", "source": "hand", "kana": "いきのまつばら", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_ikinomatsubara", "lang": "ko", "text": "이키노마츠바라", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_ikinomatsubara", "lang": "en", "text": "Ikinomatsubara", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_louvre_ten", "lang": "ja", "text": "ルーブル展", "source": "hand", "kana": "るーぶるてん", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_louvre_ten", "lang": "ko", "text": "루브르텐", "source": "hand", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_louvre_ten", "lang": "en", "text": "Louvre-ten", "source": "hand", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_hokuchu_enshu", "lang": "ja", "text": "北中", "source": "hand", "kana": "ほくちゅう", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_hokuchu_enshu", "lang": "ko", "text": "호쿠츄", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_hokuchu_enshu", "lang": "en", "text": "Hokuchu", "source": "rule", "checked": "2026-12-28"}
+- {"entity_type": "node", "id": "n_keirinjoiriguchi", "lang": "ja", "text": "鉄道局前", "source": "hand", "valid_to": "[1952-01-01..1952-12-31]", "kana": "てつどうきょくまえ", "reading_source": "hand"}
+- {"entity_type": "node", "id": "n_keirinjoiriguchi", "lang": "ko", "text": "테츠도쿄쿠마에", "source": "rule", "valid_to": "[1952-01-01..1952-12-31]"}
+- {"entity_type": "node", "id": "n_keirinjoiriguchi", "lang": "en", "text": "Tetsudokyoku-mae", "source": "rule", "valid_to": "[1952-01-01..1952-12-31]"}

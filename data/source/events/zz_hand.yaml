@@ -1,6 +1,6 @@
 # 사건. 시드 동결 때 data/overrides(source_patch·events_fix)에서 흡수한 손 보정 행. 행마다 근거는 data/source/provenance/hand_rows.json
-- {"date": "1912-08-15", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_keishin_line", "edges": ["e_090101", "e_090102", "e_090103", "e_090104", "e_090105"], "source": "wikipedia"}
-- {"date": "1997-10-12", "type": "close", "line": "l_keishin_line", "edges": ["e_090101", "e_090102", "e_090103", "e_090104", "e_090105"], "reason": "abolished", "source": "wikipedia"}
+- {"date": "1912-08-15", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_keishin_line", "edges": ["e_090101", "e_090102", "e_096632", "e_090103", "e_090104", "e_090105"], "source": "wikipedia"}
+- {"date": "1997-10-12", "type": "close", "line": "l_keishin_line", "edges": ["e_090101", "e_090102", "e_096632", "e_090103", "e_090104", "e_090105"], "reason": "abolished", "source": "wikipedia"}
 - {"date": "1936-06-25", "type": "open_stop", "route": "r_keishin_line", "node": "n_kujoyama", "source": "wikipedia"}
 - {"date": "1953-12-28", "type": "open_stop", "route": "r_keishin_line", "node": "n_hinooka", "source": "wikipedia"}
 - {"date": "1916-08-30", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_ishikawa_line", "edges": ["e_090106"], "source": "wikipedia"}
@@ -574,3 +574,19 @@
 - {"date": "1962-08-06", "type": "close_stop", "route": "r_kanazawashinai_line_kenrokuenshita_nomachi", "node": "n_saigawa_ohashi", "source": "wikipedia"}
 - {"date": "1954-12-21", "type": "open", "operator": "o_nagoya_railroad", "line": "l_ibi_line", "edges": ["n_chusetsu..n_dannoshima"], "source": "wikipedia"}
 - {"date": "1933-04-XX", "type": "open_stop", "route": "r_azumada_main_line_azumadasakaue_azumada", "node": "n_honshamae_toyohashi", "source": "hand"}
+- {"date": "1987-07-18", "type": "open", "operator": "o_sendai_rinkai_railway", "line": "l_sendai_rinkai_railway_main_line", "edges": ["e_098039"], "source": "wikipedia"}
+- {"date": "1987-09-24", "type": "close", "line": "l_sendai_rinkai_railway_main_line", "edges": ["e_098039"], "reason": "no_regular_service", "source": "wikipedia", "last_service": "1987-09-23"}
+- {"date": "1987-07-18", "type": "open", "operator": "o_sendai_rinkai_railway", "line": "l_sendai_rinkai_railway_nishiko_line", "edges": ["e_098041"], "source": "wikipedia", "route": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae"}
+- {"date": "1987-09-24", "type": "close", "line": "l_sendai_rinkai_railway_nishiko_line", "edges": ["e_098041"], "reason": "no_regular_service", "source": "wikipedia", "last_service": "1987-09-23", "route": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae"}
+- {"date": "1997-07-19", "type": "open", "operator": "o_jr_east", "line": "l_sendai_rinkai_railway_main_line", "edges": ["e_098039"], "source": "wikipedia"}
+- {"date": "1997-09-30", "type": "close", "line": "l_sendai_rinkai_railway_main_line", "edges": ["e_098039"], "reason": "no_regular_service", "source": "wikipedia", "last_service": "1997-09-29"}
+- {"date": "1997-07-19", "type": "open", "operator": "o_jr_east", "line": "l_sendai_rinkai_railway_nishiko_line", "edges": ["e_098040"], "source": "wikipedia", "route": "r_sendai_rinkai_railway_nishiko_line"}
+- {"date": "1997-09-30", "type": "close", "line": "l_sendai_rinkai_railway_nishiko_line", "edges": ["e_098040"], "reason": "no_regular_service", "source": "wikipedia", "last_service": "1997-09-29", "route": "r_sendai_rinkai_railway_nishiko_line"}
+- {"date": "1985-07-27", "type": "open", "operator": "o_japanese_national_railways", "line": "l_tokaido_main_line", "edges": ["e_098042"], "route": "r_tokaido_main_line_shinagawa_shiodome", "source": "hand"}
+- {"date": "1986-10-15", "type": "close", "line": "l_tokaido_main_line", "edges": ["e_098042"], "route": "r_tokaido_main_line_shinagawa_shiodome", "reason": "no_regular_service", "source": "hand", "last_service": "1986-10-14", "legal_abolition": "1986-11-01"}
+- {"date": "1930-04-29", "type": "open", "operator": "o_japanese_national_railways", "line": "l_onoda_line", "edges": ["e_098043", "e_098044"], "route": "r_onoda_line_minatomachi_okinoyama_shinko", "source": "hand"}
+- {"date": "1944-04-01", "type": "suspend", "line": "l_onoda_line", "edges": ["e_098043", "e_098044"], "route": "r_onoda_line_minatomachi_okinoyama_shinko", "source": "hand"}
+- {"date": "1946-04-01", "type": "resume", "line": "l_onoda_line", "edges": ["e_098043", "e_098044"], "route": "r_onoda_line_minatomachi_okinoyama_shinko", "source": "hand"}
+- {"date": "1950-05-01", "type": "close", "line": "l_onoda_line", "edges": ["e_098043", "e_098044"], "route": "r_onoda_line_minatomachi_okinoyama_shinko", "reason": "no_regular_service", "source": "hand", "last_service": "1950-04-30", "legal_abolition": "1952-04-20"}
+- {"date": "1929-05-16", "type": "open", "operator": "o_japanese_national_railways", "line": "l_onoda_line", "edges": ["e_098045", "e_098046"], "route": "r_onoda_line_nishi_okiyama_ino", "source": "wikipedia"}
+- {"date": "1952-04-20", "type": "close", "line": "l_onoda_line", "edges": ["e_098045", "e_098046"], "route": "r_onoda_line_nishi_okiyama_ino", "reason": "abolished", "source": "hand", "last_service": "1952-04-19", "legal_abolition": "1952-04-20"}

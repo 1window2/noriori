@@ -150,3 +150,21 @@
 - {"node": "n_hanabusacho_kanazawa", "lat": 36.573827, "lon": 136.647816, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_gonnoshima_old", "lat": 35.432842, "lon": 136.738303, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
 - {"node": "n_bairin_meitetsu_old", "lat": 35.41771, "lon": 136.768157, "quality": "approx", "source": "hand", "checked": "2026-12-28"}
+- {"node": "n_sendaiko", "lat": 38.276694, "lon": 141.014167, "quality": "approx", "checked": "2026-12-28", "source": "wikipedia"}
+- {"node": "n_tohoku_hakurankai_mae", "lat": 38.27518, "lon": 140.99255, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
+- {"node": "n_yume_koryuhaku_mae", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 공식 2.2 km를 선로에 놓은 값(38.275426,140.992572)은 선로 방향 오차 약 60 m라 25 m 규칙 밖. 지도에 점을 그리지 않음"}
+- {"node": "n_shiodome_jnr", "lat": 35.66242, "lon": 139.75911, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
+- {"node": "n_minatomachi_ube", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
+- {"node": "n_hatsudenshomae_ube", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
+- {"node": "n_okinoyama_shinko", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
+- {"node": "n_nishi_okiyama", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 居能에서 0.9·1.5 km를 선로에 놓은 값은 0.1 km 반올림과 居能역 이동 때문에 오차 약 100 m. 지도에 점을 그리지 않음"}
+- {"node": "n_sukeda", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 居能에서 0.9·1.5 km를 선로에 놓은 값은 0.1 km 반올림과 居能역 이동 때문에 오차 약 100 m. 지도에 점을 그리지 않음. 宇部鉄道의 옛 助田(1916~1941)과 다른 자리"}
+- {"node": "n_rengeishi", "lat": 36.751866, "lon": 139.587176, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_rokuro_kamioka", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: N05 점은 神岡町에서 선로 약 0.38 km인데 공식 거리는 0.9~1.1 km라 약 0.5 km 어긋남. 지도에 점을 그리지 않음"}
+- {"node": "n_keirinjomae_betsudai", "lat": 33.320994, "lon": 131.498035, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_sendai_tetsudo_mae", "lat": 38.280662, "lon": 140.869979, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_nakacho_suihin", "lat": 36.314058, "lon": 140.577135, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_nishigahara_machi", "lat": 35.746656, "lon": 139.741719, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_ikinomatsubara", "lat": 33.57945, "lon": 130.29442, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_louvre_ten", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 東山三条–蹴上 사이라는 것만 확인. 옛 神宮道역(三条에서 1.0 km)과 같은 자리라는 근거 없음. 지도에 점을 그리지 않음"}
+- {"node": "n_hokuchu_enshu", "lat": 34.80458, "lon": 137.79397, "quality": "approx", "checked": "2026-12-28", "source": "n05"}

@@ -3375,7 +3375,8 @@
 - {"date": "1964-08-11", "type": "open", "operator": "o_mitsui_miike_port_authority", "line": "l_miike_railway_main_line", "edges": ["n_miikeko..n_manda"], "source": "wikipedia"}
 - {"date": "1973-08-01", "type": "close", "line": "l_miike_railway_main_line", "edges": ["n_miikeko..n_manda"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1973-08-01"}
 - {"date": "1949-10-01", "type": "open", "operator": "o_mitsui_mining_and_smelting", "line": "l_kamioka_railway_line", "edges": ["n_inotani_mitsui_mining_and_smelting..n_kamiokacho"], "source": "wikipedia"}
-- {"date": "1962-01-25", "type": "close", "line": "l_kamioka_railway_line", "edges": ["n_inotani_mitsui_mining_and_smelting..n_kamiokacho"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1962-01-25"}
+- {"date": "1962-01-25", "type": "close", "line": "l_kamioka_railway_line", "edges": ["n_inotani_mitsui_mining_and_smelting..n_shikama_mitsui_mining_and_smelting", "n_rokuro_kamioka..n_kamiokacho"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1962-01-25"}
+- {"date": "[1966-04-01..1966-06-30]", "type": "close", "line": "l_kamioka_railway_line", "edges": ["n_shikama_mitsui_mining_and_smelting..n_rokuro_kamioka"], "reason": "abolished", "source": "hand"}
 - {"date": "1914-11-05", "type": "open", "operator": "o_mitsubishi_mining", "line": "l_bibai_railway_line", "edges": ["n_bibai_mitsubishi_mining..n_bibaitanzan"], "source": "wikipedia"}
 - {"date": "1924-12-15", "type": "open", "operator": "o_mitsubishi_mining", "line": "l_bibai_railway_line", "edges": ["n_bibaitanzan..n_tokiwadai"], "source": "wikipedia"}
 - {"date": "1972-06-01", "type": "close", "line": "l_bibai_railway_line", "edges": ["n_bibai_mitsubishi_mining..n_tokiwadai"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1972-06-01"}
