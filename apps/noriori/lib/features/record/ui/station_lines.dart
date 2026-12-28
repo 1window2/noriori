@@ -91,6 +91,12 @@ class StationLineList extends ConsumerWidget {
     final t = context.t;
     final network = ref.watch(networkProvider);
     final visits = ref.watch(stationVisitsProvider(detail.unit));
+    final visitNodes = visitNodesOf(network, detail.unit);
+    // 떨어진 옛 자리와 지금 역의 노선이 한 화면에 함께 나온다. 줄의 역 점은 그 줄이 서는 자리의 방문을 본다
+    StationVisits visitsOf(StationLineRow row) => switch (visitNodes.contains(row.node) ? null : stationUnitOf(network, row.node)) {
+          final other? => ref.watch(stationVisitsProvider(other)),
+          null => visits,
+        };
     final scores = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine;
     final marks = {for (final row in detail.rows) row: _marksOf(context, row)};
     final serviceMarks = {
@@ -133,7 +139,7 @@ class StationLineList extends ConsumerWidget {
       }
       final name = nameIn(detail.lineNames, row.lineId);
       final tones = lineTones(network, row.lineId, date: DateSpan.parse(row.lastDay ?? detail.day));
-      final stepped = visits.stepped(tones);
+      final stepped = visitsOf(row).stepped(tones);
       final score = !row.running || scores == null ? null : scores[row.lineId];
       final merged = row.merged == null ? null : _serviceName(row.merged!);
       final status = switch (row.line.kind) {

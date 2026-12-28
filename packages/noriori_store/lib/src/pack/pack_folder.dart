@@ -21,6 +21,9 @@ abstract interface class PackAssets {
   Future<Uint8List> fileBytes(String name);
 }
 
+/// 저장 공간이 모자라다는 운영체제 오류 번호인가: ENOSPC, iOS의 EDQUOT, Android의 EDQUOT.
+bool isNoSpaceCode(int? code) => const {28, 69, 122}.contains(code);
+
 /// 쓸 수 있는 팩이 하나도 없다. 앱 자산까지 깨진 경우다.
 final class PackUnavailable implements Exception {
   const PackUnavailable(this.reason);
@@ -131,7 +134,7 @@ final class PackFolder {
         appBuild: appBuild,
       );
       final pack = choice.fromAssets
-          ? await _copyFromAssets(bundled, text: bundledText, signature: bundledSignature)
+          ? await _copyMakingRoom(bundled, text: bundledText, signature: bundledSignature)
           : installed.firstWhere((pack) => pack.edition == choice.edition);
       if ((choice.fromAssets || await _folderTrusted(pack, bundled: bundled, assetSigned: bundledSignature != null)) && _isIntact(pack)) return pack;
       pack.directory.deleteSync(recursive: true);
@@ -223,6 +226,21 @@ final class PackFolder {
       latin1.decode(signature.readAsBytesSync()),
       keys: publicKeys,
     );
+  }
+
+  /// [_copyFromAssets]와 같되, 공간이 모자라 실패했으면 이 앱이 읽지 못하는 스키마의 판(올리기 전의 옛 판)을 지우고 한 번만 더 복사한다. 옛 판은 시작에 성공한
+  /// 뒤에야 지우므로([deleteOthers]) 스키마가 오른 업데이트에서는 다시 시도해도 같은 자리에서 막힌다. 읽을 수 있는 판은 남긴다.
+  Future<InstalledPack> _copyMakingRoom(PackManifest manifest, {required String text, required String? signature}) async {
+    try {
+      return await _copyFromAssets(manifest, text: text, signature: signature);
+    } on FileSystemException catch (error) {
+      final unusable = [for (final pack in _installed()) if (pack.manifest.schemaVersion != supportedSchema) pack];
+      if (!isNoSpaceCode(error.osError?.errorCode) || unusable.isEmpty) rethrow;
+      for (final pack in unusable) {
+        pack.directory.deleteSync(recursive: true);
+      }
+    }
+    return _copyFromAssets(manifest, text: text, signature: signature);
   }
 
   /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 실패하면 임시 폴더를 바로 지우고, 앱이 도중에 죽으면 다음 시작이 지운다.

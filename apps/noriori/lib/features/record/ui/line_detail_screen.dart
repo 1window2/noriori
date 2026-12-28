@@ -131,7 +131,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final t = context.t.lineDetail;
     final commands = ref.read(recordCommandsProvider);
     final network = ref.read(networkProvider);
-    bool same(String node) => network.sameStation(node, stop.node);
+    // 떨어진 옛 자리와 지금 역은 점이 따로라 서로의 방문을 지우지 않는다 (DESIGN §8.4)
+    bool same(String node) => network.sameStation(node, stop.node) && network.siteOf(node) == network.siteOf(stop.node);
     final visits = [
       for (final visit in ref.read(visitsProvider).value ?? const <VisitSummary>[])
         if (same(visit.node)) visit,

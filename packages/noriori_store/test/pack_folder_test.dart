@@ -48,6 +48,84 @@ void main() {
     expect(blocked.written, assets.files.length - 1);
     expect(names(), isEmpty);
   });
+
+  group('스키마가 오른 업데이트에서 공간이 모자랄 때', () {
+    /// 옛 앱이 깔아 둔 판. [schema]가 지금과 다르면 이 앱은 읽지 못한다.
+    void install(String edition, int schema) {
+      final dir = Directory(p.join(root.path, edition))..createSync(recursive: true);
+      File(p.join(dir.path, PackManifest.fileName)).writeAsStringSync(manifestOf(assets.files, edition: edition, schema: schema));
+      for (final MapEntry(:key, :value) in assets.files.entries) {
+        File(p.join(dir.path, key)).writeAsBytesSync(value);
+      }
+    }
+
+    PackFolder on(_LeanDisk disk) => PackFolder(root, assets: disk, appBuild: 1, publicKeys: const []);
+
+    test('읽지 못하는 옛 스키마의 판을 지우고 한 번 더 복사해 시작한다', () async {
+      install('2026-10-01', packSchemaVersion - 1);
+      final disk = _LeanDisk(assets, root: root, old: '2026-10-01');
+      final pack = await on(disk).select();
+      expect(pack.edition, '2026-11-02');
+      expect(disk.failures, 1);
+      expect(names(), ['2026-11-02']);
+    });
+
+    test('옛 판을 지워도 모자라면 한 번만 더 해 보고 그 오류를 알린다', () async {
+      install('2026-10-01', packSchemaVersion - 1);
+      final disk = _LeanDisk(assets, root: root, old: null);
+      await expectLater(on(disk).select(), throwsA(isA<FileSystemException>().having((e) => e.osError?.errorCode, 'errorCode', 28)));
+      expect(disk.failures, 2);
+      expect(names(), isEmpty);
+    });
+
+    test('지울 옛 스키마의 판이 없으면 다시 하지 않고, 읽을 수 있는 판은 지우지 않는다', () async {
+      install('2026-10-01', packSchemaVersion);
+      final disk = _LeanDisk(assets, root: root, old: null);
+      await expectLater(on(disk).select(), throwsA(isA<FileSystemException>()));
+      expect(disk.failures, 1);
+      expect(names(), ['2026-10-01']);
+    });
+
+    test('공간 부족이 아닌 오류에는 옛 스키마의 판도 지우지 않는다', () async {
+      install('2026-10-01', packSchemaVersion - 1);
+      final disk = _LeanDisk(assets, root: root, old: null, code: 13);
+      await expectLater(on(disk).select(), throwsA(isA<FileSystemException>()));
+      expect(disk.failures, 1);
+      expect(names(), ['2026-10-01']);
+    });
+
+    test('앱에 든 판만 쓰는 길에서는 다른 판을 지우지 않는다', () async {
+      install('2026-10-01', packSchemaVersion - 1);
+      final disk = _LeanDisk(assets, root: root, old: '2026-10-01');
+      await expectLater(on(disk).select(bundledOnly: true), throwsA(isA<FileSystemException>()));
+      expect(disk.failures, 1);
+      expect(names(), ['2026-10-01']);
+    });
+  });
+}
+
+/// 옛 판([old])의 폴더가 있는 동안 복사가 [code] 오류로 실패하는 디스크. [old]가 null이면 늘 실패한다.
+final class _LeanDisk implements PackAssets {
+  _LeanDisk(this.inner, {required this.root, required this.old, this.code = 28});
+
+  final PackAssets inner;
+  final Directory root;
+  final String? old;
+  final int code;
+  int failures = 0;
+
+  @override
+  Future<Uint8List> fileBytes(String name) async {
+    if (old case final folder? when !Directory(p.join(root.path, folder)).existsSync()) return inner.fileBytes(name);
+    failures++;
+    throw FileSystemException('writeFrom failed', 'pack', OSError('write', code));
+  }
+
+  @override
+  Future<String> manifestText() => inner.manifestText();
+
+  @override
+  Future<String?> signatureText() => inner.signatureText();
 }
 
 /// 마지막 파일에서 저장 공간이 바닥난다(ENOSPC). [blockWrite]이면 읽기는 되고 쓰기가 실패하게 그 이름의 폴더를 먼저 만든다.

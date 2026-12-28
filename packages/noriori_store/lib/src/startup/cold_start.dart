@@ -329,7 +329,7 @@ final class ColdStart {
 
   /// 공간 부족은 파일 쪽과 SQLite 쪽 두 곳에서 온다.
   bool _isNoSpace(Object error) => switch (_cause(error)) {
-        FileSystemException(:final osError?) => _noSpaceCodes.contains(osError.errorCode),
+        FileSystemException(:final osError?) => isNoSpaceCode(osError.errorCode),
         s3.SqliteException(:final resultCode) => resultCode == s3.SqlError.SQLITE_FULL,
         _ => false,
       };
@@ -355,7 +355,4 @@ final class ColdStart {
           }.contains(resultCode),
         _ => false,
       };
-
-  /// ENOSPC, iOS의 EDQUOT, Android의 EDQUOT.
-  static const _noSpaceCodes = {28, 69, 122};
 }

@@ -45,7 +45,7 @@ final class StationUnit {
   final String? archive;
 
   /// 떨어진 옛 자리의 폐역(東名（旧）)으로 열었을 때 그 자리의 노드. 머리글(상태·번호)과 앞의 노선 줄(이웃 역·마지막 해)은 이 노드들만의 것이고,
-  /// [nodes]의 나머지 노선은 「이 역의 다른 노선」이다. 연혁·방문·기록은 [nodes] 전부다. 다른 역은 비어 있다.
+  /// [nodes]의 나머지 노선은 「이 역의 다른 노선」이다. 연혁·기록은 [nodes] 전부고, 방문은 이 자리만이다([visitNodesOf]). 다른 역은 비어 있다.
   final Set<String> site;
 
   /// [site]만의 단위와 그 나머지의 단위. [site]가 비면 null이다.
@@ -93,6 +93,11 @@ StationUnit? stationUnitOf(Network network, String id) {
     site: site,
   );
 }
+
+/// 이 역 화면의 「가 봤음」이 보는 노드 (DESIGN §8.4). 떨어진 옛 자리로 열었으면 그 자리만, 아니면 떨어진 옛 자리를 뺀 나머지다.
+/// 지도의 점이 자리마다라서, 한쪽 화면의 켜짐·끄기·잠금이 다른 자리의 방문과 승하차를 건드리지 않게 한다. 방문한 역 수는 역 묶음으로 센다.
+Set<String> visitNodesOf(Network network, StationUnit unit) =>
+    unit.site.isNotEmpty ? unit.site : {for (final node in unit.nodes) if (!network.data.nodeSites.containsKey(node)) node};
 
 /// 두 역 ID가 같은 역 단위인가.
 bool sameStationUnit(Network network, String a, String b) {

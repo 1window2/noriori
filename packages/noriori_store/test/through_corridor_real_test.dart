@@ -76,9 +76,9 @@ void main() {
       planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: today);
 
   group('직통 띠와 「내려서 환승함」의 처음 값', () {
-    test('띠 81개를 읽는다. 정차역을 가리는 띠는 20개다', () {
-      expect(network.data.corridors, hasLength(81));
-      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(20));
+    test('띠 101개를 읽는다. 정차역을 가리는 띠는 32개다', () {
+      expect(network.data.corridors, hasLength(101));
+      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(32));
     }, skip: skip);
 
     test('띠 하나를 끝까지 타면 어느 경계에서도 갈아타지 않는다', () async {
@@ -113,8 +113,15 @@ void main() {
     }, skip: skip);
 
     test('띠의 기간 밖에서는 그대로 환승이다', () async {
-      // 갈라져 있던 江坂은 2024-03-23에 이어졌다고 자료가 확인한다
-      expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: '2024-03-22')), ['n_esaka_osaka_metro']);
+      // 江坂은 1970-02-24부터 이어졌고, 다닌 구간만 때마다 다르다
+      for (final date in const ['1970-09-14', '1987-04-17', '1987-04-18', '2024-03-22']) {
+        expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: date)), isEmpty, reason: date);
+      }
+      // 上野東京ライン은 2015-03-14에 이어졌다
+      expect(await changes(find('n_utsunomiya', 'n_yokohama', date: '2015-03-13')), isNotEmpty);
+      expect(await changes(find('n_utsunomiya', 'n_yokohama', date: '2015-03-14')), isEmpty);
+      // 湖西線 新快速은 밤에 한 편도 없어 띠를 넣지 않았다
+      expect(await changes(find('n_omi_imazu', 'n_osaka')), ['n_yamashina']);
       expect(await changes(find('n_umeda', 'n_senri_chuo_kita_osaka_kyuko', date: '2024-03-23')), isEmpty);
     }, skip: skip);
 
@@ -125,6 +132,9 @@ void main() {
         ('n_hanno_seibu', 'n_seibu_chichibu', null, '1969-10-14', null),
         // 志摩線 白木–五知는 1993-09-11에 새 선로로 옮겼다: 그 앞에는 옛 선로로 이어 간다
         ('n_ujiyamada', 'n_kashikojima', null, '1980-06-01', null),
+        // 日永–西日野는 수해로 쉬다가 이날 다시 열렸고, 그날 첫차부터 四日市로 이어졌다
+        ('n_asunarou_yokkaichi', 'n_nishihino', null, '1976-04-01', null),
+        ('n_asunarou_yokkaichi', 'n_nishihino', null, '1986-02-27', null),
       ]) {
         if (before != null) expect(await changes(find(from, to, date: before)), [at], reason: '$from→$to $before');
         expect(await changes(find(from, to, date: first)), isEmpty, reason: '$from→$to $first');
@@ -136,7 +146,6 @@ void main() {
       for (final (from, to, old, line) in const [
         ('n_naruto_naruto', 'n_tokushima', '1965-06-01', 'r_naruto_line'),
         ('n_naruto_naruto', 'n_tokushima', '1988-03-12', 'r_naruto_line'),
-        ('n_asunarou_yokkaichi', 'n_nishihino', '1986-02-27', 'r_hachioji_line'),
       ]) {
         final before = find(from, to, date: old);
         expect(routes(before), contains(line), reason: '$from→$to');
@@ -145,7 +154,7 @@ void main() {
         expect(await changes(now), isEmpty, reason: '$from→$to 지금');
       }
       final unknown = [for (final c in network.data.corridors) if (c.period.startUnknown) c];
-      expect(unknown, hasLength(6));
+      expect(unknown, hasLength(7));
       expect([for (final c in unknown) if (c.period.fromHi == NetPeriod.minDate) c.id], isEmpty);
     }, skip: skip);
 

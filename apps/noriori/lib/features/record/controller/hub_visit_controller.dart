@@ -13,8 +13,8 @@ final hubVisitProvider = Provider.autoDispose.family<HubVisitState?, String>((re
   return hubVisitState(
     network,
     hub: hub,
-    // 환승역에 든 새 역의 떨어진 옛 자리도 같은 역의 방문이다
-    hubOf: network.withSites(hubOf),
+    // 떨어진 옛 자리(博多（旧）)의 방문은 넣지 않는다. 그 자리의 화면이 따로 본다 ([stationVisitsProvider])
+    hubOf: hubOf,
     visits: [
       for (final visit in ref.watch(visitsProvider).value ?? const <VisitSummary>[])
         (id: visit.visitId.value, node: visit.node, tone: visit.tone),

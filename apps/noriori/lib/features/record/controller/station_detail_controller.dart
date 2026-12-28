@@ -408,6 +408,7 @@ final class _Look {
 }
 
 /// 역에 남긴 방문과 승하차 (DESIGN §5.2). 머리글 아래의 띠, 노선 줄의 역 점, 방문 기록 절이 같은 값을 본다.
+/// 떨어진 옛 자리와 지금 역은 서로의 방문·승하차를 보지 않는다([visitNodesOf], DESIGN §8.4).
 final class StationVisits {
   const StationVisits({required this.visits, required this.tones, required this.whole, required this.toned, required this.locked, this.hub});
 
@@ -445,7 +446,8 @@ final stationVisitsProvider = Provider.autoDispose.family<StationVisits, Station
   final network = ref.watch(networkProvider);
   final day = ref.watch(todayProvider);
   final all = ref.watch(visitsProvider).value ?? const <VisitSummary>[];
-  final hub = unit.hub == null ? null : ref.watch(hubVisitProvider(unit.hub!));
+  // 환승역에 든 떨어진 옛 자리는 환승역 상태가 아니라 그 자리만 본다. 옛 자리에는 한 갈래의 선만 닿아 토글이 하나다(old_site_test)
+  final hub = unit.hub == null || unit.site.isNotEmpty ? null : ref.watch(hubVisitProvider(unit.hub!));
   if (hub != null) {
     final ids = {for (final visit in hub.visits) visit.id};
     return StationVisits(
@@ -457,9 +459,10 @@ final stationVisitsProvider = Provider.autoDispose.family<StationVisits, Station
       hub: hub,
     );
   }
-  final visits = [for (final visit in all) if (unit.nodes.contains(visit.node)) visit];
-  final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{}).any(unit.nodes.contains);
-  final tones = {for (final node in unit.nodes) ...servingTones(network, node, day: day)};
+  final nodes = visitNodesOf(network, unit);
+  final visits = [for (final visit in all) if (nodes.contains(visit.node)) visit];
+  final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{}).any(nodes.contains);
+  final tones = {for (final node in nodes) ...servingTones(network, node, day: day)};
   return StationVisits(
     visits: visits,
     tones: tones,
