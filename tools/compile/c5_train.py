@@ -2,7 +2,7 @@
 # compile 구획 5-4: 이름 있는 열차(팩 named_train*)와 직통 띠(through_corridor*) (DESIGN §2.13). 원본은 data/overrides/named_trains.json·through_corridors.json.
 # 두 표 묶음은 노선·계통·분모·색과 이어지지 않는다. 여기서 만든 행을 다른 구획이 읽지 않고, 이름만 이름 DB로 간다.
 # 행 하나하나의 꼴(아는 값인지, 계통과 역이 있는지)은 여기서 멈춘다. 그날 달릴 수 있는 선로인지, 정차역 차례가 맞는지는 감사 K289~K303(tools/audit_named_trains.py)이 본다
-import re
+import re,urllib.parse
 from lib import per4
 from rules import ovr
 from compile.c1_overrides import aliases,err
@@ -26,6 +26,9 @@ def _parts(who_,ps_):
     for p_ in ps_:
         if len(p_)!=3 or p_[0] not in _routes or p_[1]==p_[2] or any((p_[0],n_) not in _on for n_ in p_[1:]):err('train_part',(who_,p_));ok_=False
     return ok_
+def _is_wikipedia(url_):
+    host_=(urllib.parse.urlparse(url_).hostname or '').lower()
+    return host_=='wikipedia.org' or host_.endswith('.wikipedia.org')
 def _src(s_):
     """근거 {url, read_on, quote}를 글 하나로"""
     if not s_.get('url') or not s_.get('read_on'):return None
@@ -55,7 +58,7 @@ for x_ in ovr('named_trains.json')['rows']:
         _ed.append((i_,k_,e_['from'],e_['to'],e_['start_known'],int(all(p_['stops'] for p_ in e_['paths'])),' | '.join(dict.fromkeys(p_['src']['url'] for p_ in e_['paths']))+''.join(f' | 운휴 {z_["from"]}~{z_["to"]}: {z_["why"]}' for z_ in e_.get('suspended',()))+(' | 앞 판과의 공백: '+e_['gap_why'] if e_.get('gap_why') else '')))
     _tr.append((i_,x_['kind'],x_['cadence'],x_['editions'][0]['from'],x_['editions'][-1]['to']))
     # 이름과 찾는 말. 한국어·영어 이름의 source는 어디서 온 표기인가(official·namuwiki·rule)다. 일본어는 회사가 적는 이름이다
-    names+=[dict(entity_type='named_train',id=i_,lang='ja',text=x_['ja'],kana=x_['kana'],source='official' if 'wikipedia.org' not in x_['name_src']['url'] else 'wikipedia'),
+    names+=[dict(entity_type='named_train',id=i_,lang='ja',text=x_['ja'],kana=x_['kana'],source='wikipedia' if _is_wikipedia(x_['name_src']['url']) else 'official'),
             dict(entity_type='named_train',id=i_,lang='ko',text=x_['ko'],source=x_['ko_source']),dict(entity_type='named_train',id=i_,lang='en',text=x_['en'],source=x_['en_source'])]
     for a_ in x_['aliases']:
         if a_['lang'] not in('ja','ko','en') or a_['kind'] not in('alias','brand') or not a_['text']:err('train_alias',(i_,a_));continue

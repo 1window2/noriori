@@ -2,7 +2,7 @@
 # 이름 있는 열차(K289~K300·K303)와 직통 띠(K301), 두 원본과 DB의 대조(K302) 무결성 감사 (DESIGN §2.13). 완성된 DB(build/master.sqlite·names.sqlite)의 모든 경로를 선로로 펼쳐 보고,
 # 까닭이 있어야 받는 것(분모 밖 칸, 되돌이, 상하행이 갈리는 본선, 재난 운휴)은 원본(data/overrides/named_trains.json)의 까닭 칸과 맞춘다. 쓰이지 않는 까닭도 지적이다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_named_trains.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다. 규칙이 정말 걸리는지는 tools/test_audit_named_trains.py가 본다
-import collections,datetime,functools,hashlib,itertools,json,os,re,sqlite3,sys
+import collections,datetime,functools,hashlib,itertools,json,os,re,sqlite3,sys,urllib.parse
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import per4
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -414,7 +414,10 @@ def _same(m,n,said,lanes,R):
     match('판의 기간',{(i,k):span(e) for i,k,e in E},by(m,f'select train_id,edition,{LH} from named_train_edition',2))
     match('띠의 기간',{i:span(x) for i,x in lanes.items()},by(m,f'select id,{LH} from through_corridor',1))
     match('이름',{(i,l):[(x[l],x['kana'] if l=='ja' else None)] for i,x in said.items() for l in('ja','ko','en')},by(n,"select entity_id,lang,text,kana from name where entity_type='named_train'",2))
-    match('이름의 출처',{(i,l):[(x[l+'_source'],)] for i,x in said.items() for l in('ko','en')}|{(i,'ja'):[('wikipedia' if 'wikipedia.org' in x['name_src']['url'] else 'official',)] for i,x in said.items()},by(n,"select entity_id,lang,source from name where entity_type='named_train'",2))
+    def _is_wikipedia(url):
+        host=(urllib.parse.urlparse(url).hostname or '').lower()
+        return host=='wikipedia.org' or host.endswith('.wikipedia.org')
+    match('이름의 출처',{(i,l):[(x[l+'_source'],)] for i,x in said.items() for l in('ko','en')}|{(i,'ja'):[('wikipedia' if _is_wikipedia(x['name_src']['url']) else 'official',)] for i,x in said.items()},by(n,"select entity_id,lang,source from name where entity_type='named_train'",2))
     match('별칭',{i:sorted((a['lang'],a['text'],a['kind']) for a in x['aliases']) for i,x in said.items() if x['aliases']},{i:sorted(v) for i,v in by(n,"select entity_id,lang,text,kind from alias where entity_type='named_train'",1).items()})
     match('띠',{i:[(x['tier'],x.get('direction','both'),x['from'],x['to'],x.get('confirmed_from'),int(bool(x['stops'])))] for i,x in lanes.items()},by(m,'select id,tier,direction,valid_from,valid_to,confirmed_from,stops_restricted from through_corridor',1))
     match('띠의 부분',{i:[tuple(z) for z in x['parts']] for i,x in lanes.items()},by(m,'select corridor_id,route_id,from_node,to_node from through_corridor_part order by corridor_id,seq',1))
