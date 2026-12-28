@@ -843,6 +843,9 @@
     "holidays": "주말·휴일 운행",
     "weekdays": "평일 운행",
     "someDays": "특정일 운행",
+    "holidaysTag": "휴일",
+    "weekdaysTag": "평일",
+    "someDaysTag": "특정일",
     "labelOff": "$name 표시 해제"
   },
   "confirmDelete": {

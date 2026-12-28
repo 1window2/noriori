@@ -552,6 +552,48 @@ final class NamedTrains {
     return out;
   }
 
+  /// 역 [node]에 서는 열차 [train]을 어느 회사 아래에 적는가 (역 상세의 묶음, DESIGN §8.5). 그 역에 서는 경로를 모르면 null이다.
+  ///
+  /// 1. 그 역에서 열차가 지나는 칸을 맡은 회사다.
+  /// 2. 회사의 경계역이라 둘이면 경로의 앞쪽 회사다. 경로는 기본 경로이고, 기본 경로가 이 역에 서지 않으면 서는 것 가운데 첫 경로다.
+  /// 3. 그 회사가 JR이 아니고 열차가 달리는 거리의 절반이 안 되면, 가장 긴 거리를 맡은 회사다. 남의 선로를 잠깐 빌려 지나는 열차(가나자와의
+  ///    能登かがり火, 伊豆急行 구간의 踊り子)가 선로 주인의 열차로 보이지 않는다.
+  String? operatorAtStation(NetNamedTrain train, String node, {DateSpan? date}) {
+    final day = network.rideDate(date);
+    final asOf = network.data.asOf;
+    final group = network.groupOf(node);
+    final calling = [
+      for (final index in editionsOn(train, date))
+        if (train.editions[index] case final edition when edition.stopsKnown && !(day == null && edition.period.ended))
+          for (final path in edition.paths)
+            if (path.stops.any((stop) => network.groupOf(stop.node) == group && _callsOn(path, stop, day)) && trainRunsOn(train, path, day).possible)
+              (edition: edition, path: path),
+    ];
+    for (final (:edition, :path) in [...calling.where((at) => at.path.isDefault), ...calling.where((at) => !at.path.isDefault)]) {
+      final track = trackOf(edition, path, date: date);
+      final cell = track?.halts.where((halt) => network.groupOf(halt.node) == group).firstOrNull?.cell;
+      if (track == null || cell == null || track.edges.isEmpty) continue;
+      final on = day ?? (asOf == null ? null : DateSpan.parse(asOf));
+      final lines = {for (final part in path.parts) ?network.routes[part.routeId]?.lineId};
+      String? holder(String edge) => network.operatorsOfEdge(edge, on, among: lines).firstOrNull;
+      final here = holder(track.edges[cell > 0 ? cell - 1 : 0]);
+      if (here != null && _jr.contains(here)) return here;
+      final meters = <String, int>{};
+      var all = 0;
+      for (final edge in track.edges) {
+        final length = network.edges[edge]?.meters ?? 0;
+        all += length;
+        if (holder(edge) case final id?) meters[id] = (meters[id] ?? 0) + length;
+      }
+      if (here != null && meters[here]! * 2 >= all) return here;
+      // 같은 거리면 앞쪽 회사다
+      return meters.entries.fold<MapEntry<String, int>?>(null, (best, at) => best == null || at.value > best.value ? at : best)?.key;
+    }
+    return null;
+  }
+
+  late final Set<String> _jr = {for (final operator in network.data.operators) if (operator.category == 'jr') operator.id};
+
   /// 경로 [path]의 열차가 정차역 [stop]에 그날 설 수 있는가. 날짜를 모르면 보지 않는다.
   bool _callsOn(NetTrainPath path, NetTrainStop stop, DateSpan? day) {
     if (day == null) return true;

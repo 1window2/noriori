@@ -963,6 +963,9 @@ class _Translations$train$ja implements Translations$train$ko {
 	@override String get holidays => '土休日運転';
 	@override String get weekdays => '平日運転';
 	@override String get someDays => '特定日運転';
+	@override String get holidaysTag => '休日';
+	@override String get weekdaysTag => '平日';
+	@override String get someDaysTag => '特定日';
 	@override String labelOff({required Object name}) => '${name}の表示を解除';
 }
 
@@ -2570,6 +2573,9 @@ extension on TranslationsJa {
 			'train.holidays' => '土休日運転',
 			'train.weekdays' => '平日運転',
 			'train.someDays' => '特定日運転',
+			'train.holidaysTag' => '休日',
+			'train.weekdaysTag' => '平日',
+			'train.someDaysTag' => '特定日',
 			'train.labelOff' => ({required Object name}) => '${name}の表示を解除',
 			'confirmDelete.ride' => '記録を削除',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除', ), 
@@ -2892,11 +2898,11 @@ extension on TranslationsJa {
 			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
 			'pack.installedHint' => '次回起動時に自動で適用',
 			'pack.apply' => '今すぐ適用',
+			_ => null,
+		} ?? switch (path) {
 			'pack.refusedSignature' => '署名を確認できず・ダウンロードせず',
 			'pack.refusedFormat' => 'データ形式エラー・ダウンロードせず',
 			'pack.refusedDowngrade' => '以前より古いデータ・ダウンロードせず',
-			_ => null,
-		} ?? switch (path) {
 			'pack.needsApp' => '新しいデータにはアプリの更新が必要',
 			'pack.noSpace' => ({required Object size}) => '空き容量不足・${size} MB必要',
 			'pack.failed' => 'ダウンロード失敗・使用中のデータはそのまま',

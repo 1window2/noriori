@@ -13,7 +13,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart' show VisitSummary;
 import '../controller/station_detail_controller.dart';
-import '../controller/train_catalog.dart' show ListedTrain, stationTrainsProvider;
+import '../controller/train_catalog.dart' show StationTrainGroup, stationTrainsProvider;
 import 'browse_screens.dart' show categoryName;
 import 'emblem_art.dart';
 import 'station_actions.dart';
@@ -149,7 +149,7 @@ class StationHeader extends StatelessWidget {
   }
 }
 
-/// 머리글의 번호들. 한 줄에 다 들면 크게 한 줄이고, 넘치면 작게 줄여 칸을 맞춘 표다.
+/// 머리글의 번호들. 한 줄에 다 들면 크게 한 줄이고, 작게 줄여 한 줄에 들면 작은 한 줄이고, 그래도 넘치면 작은 번호를 칸에 맞춘 표다.
 ///
 /// 표의 칸은 모두 가장 넓은 번호의 폭이고, 칸 사이를 벌려 줄의 양 끝이 좌우 여백에 닿는다. 마지막 줄은 덜 차도 같은 칸에 선다.
 /// 번호가 한 줄의 칸 수보다 적으면 벌리지 않는다.
@@ -159,7 +159,7 @@ class StationNumberGrid extends StatelessWidget {
   final List<StationNumberFace> numbers;
   final bool former;
 
-  /// 한 줄일 때의 사이와, 표의 가장 좁은 칸 사이·줄 사이.
+  /// 큰 번호 한 줄의 사이와, 작은 번호 한 줄의 사이·표의 가장 좁은 칸 사이·줄 사이.
   static const _rowGap = 14.0, _gridGap = 10.0;
 
   @override
@@ -183,7 +183,12 @@ class StationNumberGrid extends StatelessWidget {
     if (single <= width) {
       return Row(spacing: _rowGap, children: [for (final face in numbers) _mark(context, face, NumberSize.header)]);
     }
-    final cell = widths(NumberSize.headerGrid).reduce(math.max);
+    final small = widths(NumberSize.headerGrid);
+    // 표로 나누기 전에 작은 번호 한 줄을 본다. 칸 폭을 맞추지 않으면 드는 번호가 있다(天王寺의 다섯)
+    if (small.reduce((a, b) => a + b) + _gridGap * (numbers.length - 1) <= width) {
+      return Row(spacing: _gridGap, children: [for (final face in numbers) _mark(context, face, NumberSize.headerGrid)]);
+    }
+    final cell = small.reduce(math.max);
     final columns = math.max(1, ((width + _gridGap) / (cell + _gridGap)).floor());
     final gap = numbers.length < columns ? _gridGap : (columns > 1 ? (width - columns * cell) / (columns - 1) : 0.0);
     return Column(
@@ -236,11 +241,11 @@ class StationSections extends ConsumerWidget {
     final t = context.t;
     final visits = ref.watch(stationVisitsProvider(detail.unit)).visits;
     // 정차역을 아는 열차만이다. 읽는 동안과 지금 서는 열차가 없는 역에는 절이 없다 (DESIGN §8.4)
-    final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <ListedTrain>[];
+    final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <StationTrainGroup>[];
     final sections = [
       if (visits.isNotEmpty) _Section(title: t.station.visits, child: _VisitList(visits: visits)),
       if (trains.isNotEmpty)
-        _Section(title: t.train.atStation, child: StationTrainList(key: const ValueKey('station-trains'), trains: trains, gutter: stationGutter)),
+        _Section(title: t.train.atStation, child: StationTrainList(key: const ValueKey('station-trains'), groups: trains, gutter: stationGutter)),
       if (more.transfers.isNotEmpty) _Section(title: t.transferKind.indirect, child: _Transfers(transfers: more.transfers)),
       if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(detail: detail, more: more)),
       if (more.hasInfo || detail.pref != null) _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref)),

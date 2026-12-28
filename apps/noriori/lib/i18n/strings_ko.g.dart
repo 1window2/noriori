@@ -2137,6 +2137,15 @@ class Translations$train$ko {
 	/// ko: '특정일 운행'
 	String get someDays => '특정일 운행';
 
+	/// ko: '휴일'
+	String get holidaysTag => '휴일';
+
+	/// ko: '평일'
+	String get weekdaysTag => '평일';
+
+	/// ko: '특정일'
+	String get someDaysTag => '특정일';
+
 	/// ko: '$name 표시 해제'
 	String labelOff({required Object name}) => '${name} 표시 해제';
 }
@@ -4618,6 +4627,9 @@ extension on Translations {
 			'train.holidays' => '주말·휴일 운행',
 			'train.weekdays' => '평일 운행',
 			'train.someDays' => '특정일 운행',
+			'train.holidaysTag' => '휴일',
+			'train.weekdaysTag' => '평일',
+			'train.someDaysTag' => '특정일',
 			'train.labelOff' => ({required Object name}) => '${name} 표시 해제',
 			'confirmDelete.ride' => '기록 삭제',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
@@ -4940,11 +4952,11 @@ extension on Translations {
 			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
 			'pack.installedHint' => '다음 시작 때 자동 적용',
 			'pack.apply' => '지금 적용',
+			_ => null,
+		} ?? switch (path) {
 			'pack.refusedSignature' => '서명 확인 실패 · 받지 않음',
 			'pack.refusedFormat' => '데이터 형식 오류 · 받지 않음',
 			'pack.refusedDowngrade' => '이전에 본 것보다 오래된 데이터 · 받지 않음',
-			_ => null,
-		} ?? switch (path) {
 			'pack.needsApp' => '새 데이터는 앱 업데이트 필요',
 			'pack.noSpace' => ({required Object size}) => '저장 공간 부족 · ${size} MB 필요',
 			'pack.failed' => '내려받기 실패 · 사용 중인 데이터는 그대로',

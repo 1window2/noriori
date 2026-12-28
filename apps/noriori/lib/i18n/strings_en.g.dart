@@ -990,6 +990,9 @@ class _Translations$train$en implements Translations$train$ko {
 	@override String get holidays => 'Weekends & holidays';
 	@override String get weekdays => 'Weekdays';
 	@override String get someDays => 'Selected days';
+	@override String get holidaysTag => 'Weekends';
+	@override String get weekdaysTag => 'Weekdays';
+	@override String get someDaysTag => 'Select days';
 	@override String labelOff({required Object name}) => '${name} label removed';
 }
 
@@ -2621,6 +2624,9 @@ extension on TranslationsEn {
 			'train.holidays' => 'Weekends & holidays',
 			'train.weekdays' => 'Weekdays',
 			'train.someDays' => 'Selected days',
+			'train.holidaysTag' => 'Weekends',
+			'train.weekdaysTag' => 'Weekdays',
+			'train.someDaysTag' => 'Select days',
 			'train.labelOff' => ({required Object name}) => '${name} label removed',
 			'confirmDelete.ride' => 'Delete ride?',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
@@ -2943,11 +2949,11 @@ extension on TranslationsEn {
 			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
 			'pack.installedHint' => 'Applied automatically on next launch',
 			'pack.apply' => 'Apply now',
+			_ => null,
+		} ?? switch (path) {
 			'pack.refusedSignature' => 'Signature check failed. Not downloaded',
 			'pack.refusedFormat' => 'Invalid data format. Not downloaded',
 			'pack.refusedDowngrade' => 'Older than data seen before. Not downloaded',
-			_ => null,
-		} ?? switch (path) {
 			'pack.needsApp' => 'New data needs an app update',
 			'pack.noSpace' => ({required Object size}) => 'Not enough storage. Needs ${size} MB',
 			'pack.failed' => 'Download failed. Current data unchanged',

@@ -72,6 +72,28 @@ void main() {
     await app.close();
   });
 
+  // 텐노지의 다섯은 작은 번호로 한 줄에 들고, 교토의 여섯은 그래도 넘쳐 전처럼 표다
+  for (final (node, rows) in [('n_tennoji', 1), ('n_kyoto', 2)]) {
+    testWidgets('큰 번호로 넘치면 작은 번호 한 줄을 먼저 본다: $node는 340dp에서 $rows줄', skip: noPack != null, (tester) async {
+      final app = await open(tester, node, width: 340 + _gutter * 2);
+      final marks = _in(StationNumberGrid, find.byType(StationNumberMark));
+      final rects = [for (var i = 0; i < marks.evaluate().length; i++) tester.getRect(marks.at(i))];
+      expect(rects, hasLength(rows == 1 ? 5 : 6));
+      expect({for (final mark in tester.widgetList<StationNumberMark>(marks)) mark.size}, {NumberSize.headerGrid});
+      expect({for (final rect in rects) rect.center.dy.roundToDouble()}, hasLength(rows));
+      if (rows == 1) {
+        // 칸 폭을 맞추지 않고 사이는 10이다
+        for (var i = 1; i < rects.length; i++) {
+          expect(rects[i].left - rects[i - 1].right, moreOrLessEquals(10, epsilon: 0.01));
+        }
+        expect(rects.first.left, _gutter);
+        expect(rects.last.right, lessThanOrEqualTo(340 + _gutter));
+      }
+      expect(tester.takeException(), isNull);
+      await app.close();
+    });
+  }
+
   testWidgets('머리글 둘째 줄: 읽기는 한자 뒤 괄호에 적고, 가나뿐인 이름에는 적지 않는다', skip: noPack != null, (tester) async {
     final app = await open(tester, 'n_shinjuku');
     expect(_in(StationHeader, findShown('新宿 (しんじゅく)')), findsOneWidget);

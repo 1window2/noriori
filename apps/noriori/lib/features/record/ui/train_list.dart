@@ -11,7 +11,7 @@ import '../controller/train_catalog.dart';
 import 'line_search_screen.dart' show TaggedTitle;
 import 'station_actions.dart';
 
-// 애칭 열차의 목록 (DESIGN §2.13·§8.5). 역 상세의 「이 역에 서는 열차」와 노선 상세의 「이 노선을 달리는 열차」가 같은 줄을 쓴다.
+// 애칭 열차의 목록 (DESIGN §2.13·§8.5). 역 상세의 「이 역에 서는 열차」는 회사로 묶은 칩이고, 노선 상세의 「이 노선을 달리는 열차」는 시트의 줄이다.
 // 열차는 노선보다 한 단계 낮은 정보라 글만 적는다: 기호·색 띠·아이콘을 달지 않는다.
 
 /// 열차 한 줄: 이름과 종별, 그 아래 대표 구간.
@@ -56,42 +56,86 @@ class TrainRowTile extends StatelessWidget {
   }
 }
 
-/// 역 상세의 「이 역에 서는 열차」. [most]개까지 보이고, 더 있으면 「전체 n ›」이 모두를 시트로 연다.
+/// 역 상세의 「이 역에 서는 열차」. 회사 이름 아래에 열차 이름을 칩으로 늘어놓는다. 접지 않고 모두 보인다.
 class StationTrainList extends StatelessWidget {
-  const StationTrainList({super.key, required this.trains, required this.gutter});
+  const StationTrainList({super.key, required this.groups, required this.gutter});
 
-  static const most = 5;
-
-  final List<ListedTrain> trains;
+  final List<StationTrainGroup> groups;
   final double gutter;
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final train in trains.take(most))
-            TrainRowTile(
-              key: ValueKey('station-train-${train.card.id}'),
-              card: train.card,
-              days: train.days,
-              gutter: gutter,
-              onTap: () => openTrain(context, train.card.id, from: train.node),
-            ),
-          if (trains.length > most)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: gutter - 12),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  key: const ValueKey('station-trains-all'),
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: 12)),
-                  onPressed: () => showTrainSheet(context, title: context.t.train.atStation, trains: trains),
-                  child: Text('${context.t.train.all(n: trains.length)} ›'),
-                ),
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: gutter),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final group in groups)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
+                children: [
+                  if (group.operator case final name?) Semantics(header: true, child: NamesText(name, style: Theme.of(context).textTheme.labelMedium)),
+                  // 칩은 누르는 곳이 위아래로 4씩 넓다. 보이는 줄 사이는 8이다
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final train in group.trains)
+                        TrainChip(
+                          key: ValueKey('station-train-${train.card.id}'),
+                          card: train.card,
+                          days: train.days,
+                          onTap: () => openTrain(context, train.card.id, from: train.node),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-        ],
+          ],
+        ),
       );
+}
+
+/// 열차 이름 하나의 칩. 종별과 대표 구간은 화면 읽기에만 있다. 고르는 칩([FilterPill])이 아니라 화면을 여는 단추라 모서리가 다르다.
+class TrainChip extends StatelessWidget {
+  const TrainChip({super.key, required this.card, this.days, required this.onTap});
+
+  final TrainCard card;
+
+  /// 오늘 다니는지 확실하지 않은 열차의 운행일. 이름 뒤에 짧게 적는다.
+  final TrainDays? days;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = trainDaysTag(days);
+    return TapSemantics(
+      container: true,
+      label: [card.name, ?card.tag, if (card.span.isNotEmpty) card.span, ?trainDaysText(days)].join(', '),
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: context.tokens.hairline)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 6,
+              children: [
+                Flexible(child: NamesText(card.name, maxLines: 2, style: Theme.of(context).textTheme.bodyMedium)),
+                if (tag != null) KindTag(tag),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// 노선 상세의 「이 노선을 달리는 열차 · n ›」. 없으면 줄이 없다.

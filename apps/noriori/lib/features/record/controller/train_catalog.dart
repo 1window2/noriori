@@ -66,10 +66,21 @@ String? trainDaysText(TrainDays? days) => switch (days) {
       TrainDays.any || null => null,
     };
 
-/// 역 [unit]에 오늘 서는 열차. 내가 탄 열차가 먼저이고 나머지는 팩의 차례다. 정차역을 모르는 열차는 없다. 오늘 요일에 다니지 않는 열차도 없고, 다닐 수도
-/// 있는 열차(휴일일지 모르는 평일의 주말 열차)는 운행일을 적어 둔다.
+/// 칩 안에 적는 짧은 운행일(「휴일」).
+String? trainDaysTag(TrainDays? days) => switch (days) {
+      TrainDays.holiday => t.train.holidaysTag,
+      TrainDays.weekday => t.train.weekdaysTag,
+      TrainDays.other => t.train.someDaysTag,
+      TrainDays.any || null => null,
+    };
+
+/// 역에 서는 열차를 회사로 묶은 것. [operator]는 회사의 이름이고, 회사를 모르면 null이다.
+typedef StationTrainGroup = ({String? operator, List<ListedTrain> trains});
+
+/// 역 [unit]에 오늘 서는 열차를 회사로 묶은 것 (DESIGN §8.5). 묶음의 차례는 묶음의 첫 열차가 팩에 나오는 차례이고, 묶음 안은 신칸센이 먼저, 나머지는
+/// 팩의 차례다. 정차역을 모르는 열차는 없다. 오늘 요일에 다니지 않는 열차도 없고, 다닐 수도 있는 열차(휴일일지 모르는 평일의 주말 열차)는 운행일을 적어 둔다.
 /// 걸어서 갈아타는 다른 역(간접환승)의 열차는 넣지 않는다.
-final stationTrainsProvider = FutureProvider.autoDispose.family<List<ListedTrain>, StationUnit>((ref, unit) async {
+final stationTrainsProvider = FutureProvider.autoDispose.family<List<StationTrainGroup>, StationUnit>((ref, unit) async {
   final network = ref.watch(networkProvider);
   if (network.data.trains.isEmpty || unit.viewOnly) return const [];
   final trains = NamedTrains.of(network);
@@ -83,11 +94,18 @@ final stationTrainsProvider = FutureProvider.autoDispose.family<List<ListedTrain
     }
   }
   if (here.isEmpty) return const [];
-  final ridden = ref.watch(riddenTrainsProvider);
+  final book = ref.watch(nameBookProvider);
   final cards = await ref.watch(trainCatalogProvider.future);
+  final groups = <String?, List<ListedTrain>>{};
+  for (final train in network.data.trains) {
+    final (at, card) = (here[train.id], cards[train.id]);
+    if (at == null || card == null) continue;
+    groups.putIfAbsent(trains.operatorAtStation(train, at.node, date: today), () => []).add((card: card, node: at.node, days: at.days));
+  }
+  bool bullet(ListedTrain train) => train.card.kind == 'shinkansen';
   return [
-    for (final id in _mineFirst(network.data.trains.map((train) => train.id).where(here.containsKey), ridden))
-      if (cards[id] case final card?) (card: card, node: here[id]!.node, days: here[id]!.days),
+    for (final MapEntry(key: id, value: trains) in groups.entries)
+      (operator: id == null ? null : nameIn(book.operators, id), trains: [...trains.where(bullet), ...trains.where((train) => !bullet(train))]),
   ];
 });
 

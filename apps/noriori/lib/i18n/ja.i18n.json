@@ -843,6 +843,9 @@
     "holidays": "土休日運転",
     "weekdays": "平日運転",
     "someDays": "特定日運転",
+    "holidaysTag": "休日",
+    "weekdaysTag": "平日",
+    "someDaysTag": "特定日",
     "labelOff": "$nameの表示を解除"
   },
   "confirmDelete": {

@@ -870,6 +870,9 @@
     "holidays": "Weekends & holidays",
     "weekdays": "Weekdays",
     "someDays": "Selected days",
+    "holidaysTag": "Weekends",
+    "weekdaysTag": "Weekdays",
+    "someDaysTag": "Select days",
     "labelOff": "$name label removed"
   },
   "confirmDelete": {
