@@ -235,14 +235,14 @@ void main() {
 
     test('타고 내린다', () {
       for (final (from, to) in const [('n_hakodate', old), (old, 'n_hakodate')]) {
-        final ridden = legs('nt_ozora', from, to, unknown);
-        final derived = interpreter.ride(ride(ridden, date: unknown, train: 'nt_ozora'));
+        final ridden = legs('nt_suzuran', from, to, unknown);
+        final derived = interpreter.ride(ride(ridden, date: unknown, train: 'nt_suzuran'));
         expect((ridden.first.fromNode.value, ridden.last.toNode.value), (from, to));
         expect((derived.status, derived.date), (ResolveStatus.ok, unknown), reason: '$from→$to');
-        expect(NamedTrains.of(network).keeps('nt_ozora', ridden, date: DateSpan.parse(unknown)), isNull, reason: '$from→$to');
+        expect(NamedTrains.of(network).keeps('nt_suzuran', ridden, date: DateSpan.parse(unknown)), isNull, reason: '$from→$to');
       }
       // 札幌까지는 苗穂까지에 한 역을 더한 것이다
-      double km(String to) => interpreter.ride(ride(legs('nt_ozora', 'n_hakodate', to, unknown), date: unknown)).km10! / 10;
+      double km(String to) => interpreter.ride(ride(legs('nt_suzuran', 'n_hakodate', to, unknown), date: unknown)).km10! / 10;
       expect(km('n_sapporo') - km(old), closeTo(2.2, 0.2));
     }, skip: skip);
 
@@ -252,7 +252,7 @@ void main() {
         return splitRide(target, network, cutAt: {at}, alightAtCuts: alight, nameOf: (id) => id, newId: () => 'new-${next++}', now: 2000);
       }
 
-      for (final (train, day, stops) in const [('nt_ozora', unknown, true), ('nt_ozora', known, false), ('nt_hokuto', known, false)]) {
+      for (final (train, day, stops) in const [('nt_suzuran', unknown, true), ('nt_ozora', known, false), ('nt_hokuto', known, false)]) {
         final whole = ride(legs(train, 'n_hakodate', 'n_sapporo', day), date: day, train: train);
         final at = splittableStops(whole, network).stops.where((stop) => network.sameStation(stop.node, old)).toList();
         expect([for (final stop in at) (stop.node, stop.canCut, stop.isLineBoundary, stop.passes)], [(old, true, true, !stops)], reason: '$train $day');

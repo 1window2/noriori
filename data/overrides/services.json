@@ -12668,7 +12668,7 @@
    },
    {
     "from": "1985-10-01",
-    "to": "[1991-01-01..1991-12-31]",
+    "to": "1991-12-01",
     "parts": [
      [
       "第一期線",
@@ -12689,16 +12689,17 @@
       "r_toso_line"
      ]
     ],
-    "why": "1985-10-01 上町線 폐지로 2系統은 市役所前 발착이 됨(上町線 문서 歴史 「2系統は市役所前発着となる」). 끝 [1991-01-01..1991-12-31]: 1991년에 鹿児島駅前 발착으로 바뀜(2系統 문서). 정확한 날은 모름. 근거 수준 medium. 上町線·伊敷線 폐지일은 市交通局 연표로 확인.",
+    "why": "1985-10-01 上町線 폐지로 2系統은 市役所前 발착이 됨(上町線 문서 歴史 「2系統は市役所前発着となる」). 끝 1991-12-01: 1991년에 鹿児島駅前 발착으로 바뀜(2系統 문서). 근거 수준 medium. 上町線·伊敷線 폐지일은 市交通局 연표로 확인. 市役所前 발착이 鹿児島駅前 발착으로 바뀐 날 1991-12-01: 市 규정(鹿児島市電車乗車料条例施行規程) 제2조(운전 계통)의 개정 平3 交通局規程 11호가 1991-12-01 시행 http://g-reiki.city.kagoshima.lg.jp/kagoshima2/reiki_honbun/q702RG00000805.html",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290",
      "https://ja.wikipedia.org/w/index.php?title=鹿児島市電上町線&oldid=110118776",
      "https://ja.wikipedia.org/w/index.php?title=鹿児島市電2系統&oldid=109909111",
-     "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2025/11/9ccb976b8eb2cb242bf899dc64bc2782.pdf"
+     "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2025/11/9ccb976b8eb2cb242bf899dc64bc2782.pdf",
+     "http://g-reiki.city.kagoshima.lg.jp/kagoshima2/reiki_honbun/q702RG00000805.html"
     ]
    },
    {
-    "from": "[1991-01-01..1991-12-31]",
+    "from": "1991-12-01",
     "to": "ongoing",
     "parts": [
      [
@@ -12720,11 +12721,12 @@
       "r_toso_line"
      ]
     ],
-    "why": "鹿児島駅前–高見馬場–鹿児島中央駅前–唐湊–郡元. 시작 [1991-01-01..1991-12-31]: 2系統 문서가 1991년에 市役所前에서 鹿児島駅前 발착으로 바뀌었다고 적음. 정확한 날은 모름. 근거 수준 medium.",
+    "why": "鹿児島駅前–高見馬場–鹿児島中央駅前–唐湊–郡元. 시작 1991-12-01: 2系統 문서가 1991년에 市役所前에서 鹿児島駅前 발착으로 바뀌었다고 적음. 근거 수준 medium. 市役所前 발착이 鹿児島駅前 발착으로 바뀐 날 1991-12-01: 市 규정(鹿児島市電車乗車料条例施行規程) 제2조(운전 계통)의 개정 平3 交通局規程 11호가 1991-12-01 시행 http://g-reiki.city.kagoshima.lg.jp/kagoshima2/reiki_honbun/q702RG00000805.html",
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290",
      "https://ja.wikipedia.org/w/index.php?title=鹿児島市電上町線&oldid=110118776",
-     "https://ja.wikipedia.org/w/index.php?title=鹿児島市電2系統&oldid=109909111"
+     "https://ja.wikipedia.org/w/index.php?title=鹿児島市電2系統&oldid=109909111",
+     "http://g-reiki.city.kagoshima.lg.jp/kagoshima2/reiki_honbun/q702RG00000805.html"
     ]
    }
   ],

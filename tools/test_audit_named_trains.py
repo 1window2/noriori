@@ -181,7 +181,7 @@ class Audit(unittest.TestCase):
                 if tier is None:e.pop('stops_evidence_tier')
                 if why:e['stops_why']=why
         return edit
-    SUSPECT=(('nt_hamakaze',(0,),'A 정차 간격'),('nt_hokuetsu',(1,),'B 정차역 급감'),('nt_kamome_conventional',(12,),'C 정차 구멍'),('nt_izumo_sleeper',(4,5,6),'D 베낀 목록'))
+    SUSPECT=(('nt_hamakaze',(0,),'A 정차 간격'),('nt_hokuetsu',(1,),'B 정차역 급감'),('nt_kamome_conventional',(16,),'C 정차 구멍'),('nt_izumo_sleeper',(8,9,10),'D 베낀 목록'))
     def test_lists_wiki_only(s):
         for t,ks,rule in s.SUSPECT:s.hit('K304a',t,rule,edit=s.tier(t,ks,'wiki_only'))
     def test_lists_transcribed(s):
@@ -195,7 +195,7 @@ class Audit(unittest.TestCase):
         for t,ks,_ in s.SUSPECT:
             got=s.go(edit=s.tier(t,ks,'wiki_only','시험: 정말 이렇게 섰다'),only=(t,));s.assertEqual([r for k in('K304a','K304b') for r in got[k] if r[1] in ks],[])
     # 베낀 목록은 이어진 판이 모두 백과 단독일 때만이다. 하나라도 따로 확인했으면 그 목록은 받친 것이다
-    def test_copied_list_checked_once(s):s.assertEqual([r for r in s.go(edit=s.tier('nt_izumo_sleeper',(4,6),'wiki_only'),only=('nt_izumo_sleeper',))['K304a'] if 'D 베낀' in str(r)],[])
+    def test_copied_list_checked_once(s):s.assertEqual([r for r in s.go(edit=s.tier('nt_izumo_sleeper',(8,10),'wiki_only'),only=('nt_izumo_sleeper',))['K304a'] if 'D 베낀' in str(r)],[])
     # 1차 자료로 확인한 판이 같은 두 역 사이를 똑같이 지나치면 정차 간격이 아니다
     def test_gap_seen_in_primary(s):
         def edit(d):s.tier('nt_hamakaze',(0,),'wiki_only')(d);s.tier('nt_hamakaze',(1,),'verified_primary')(d)
