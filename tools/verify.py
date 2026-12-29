@@ -74,7 +74,7 @@ if os.path.exists(_w):
 else:print('data/candidates가 없어 위키 km 대조를 건너뜁니다')
 # 꺼진 출처의 값이 남지 않았는지 (data/sources.json, DESIGN §2.10). data/source의 모든 출처 태그를 +로 나눠 본다
 # 위치의 n02는 2024판과 2008판(node_fix)이 섞여 판을 가를 수 없어 보지 않는다. 읽는 쪽(n02_stations, gen_source)이 스위치를 본다
-TAG={'N02-24':'n02_2024','N02-20':'n02_2020','N02-15':'n02_2015','N02-08':'n02_2008','N02-05':'n02_2005','N05-24':'n05'}
+TAG={'N02-25':'n02_2025','N02-24':'n02_2024','N02-20':'n02_2020','N02-15':'n02_2015','N02-08':'n02_2008','N02-05':'n02_2005','N05-24':'n05'}
 _tags=collections.Counter()
 for f in glob.glob(os.path.join(SRC,'**','*.*'),recursive=True):
     for t in re.findall(r'"source": *"([^"]*)"',open(f,encoding='utf-8').read()):_tags[t]+=1

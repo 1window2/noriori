@@ -16,6 +16,10 @@ from compile.c2_hubs import (
 from compile.c4_write import (
     BUS,ENDPT,VIEWN,_NFIRST,_NLAST,_NLASTHI,_finish_db,_rl,archive,by_route,check_dates,mp,names,np_,pub,t,
 )
+# 구획 5(c5_period)에서 받는 이름
+from compile.c5_period import (
+    ERA_PARTS,
+)
 import compile.c1_overrides as _wt_c1_overrides
 import compile.c4_write as _wt_c4_write
 
@@ -403,6 +407,37 @@ for x in names:
     if _p and _p in PREFIX_KANA:x['kana']=PREFIX_KANA[_p]+_kf[k_]['kana'];_kh.add(k_)
 for k_ in sorted(set(_kf)-_kh):
     if not _nopatch:err('kana_fix_unused',(k_,_kf[k_]['text']))
+# 사업자 시대 노선 이름(c5_period _era_names)과 숨은 화물 노선 이름(c4_write)은 지금 이름에서 만든 것이라 읽기도 같은 토막으로 만든다:
+# 시대 이름 = 그때 사업자 머리 읽기 + (지금 노선 읽기 − 지금 사업자 머리 읽기), 화물 노선 = 모선 읽기 + かもつ.
+# 머리 읽기는 hand_tables PREFIX_KANA(상표 머리)나 사업자 이름의 읽기다. 토막 하나라도 읽기가 없으면 비워 둔다(井華鉱業·別子鉱業). 짐작해 채우지 않는다
+_co=lambda s:re.sub(r'^株式会社|株式会社$','',s or '')
+_opk={x['id']:(_co(x['text']),x.get('kana')) for x in names if x['entity_type']=='operator' and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')}
+_lnk={x['id']:x for x in names if x['entity_type']=='line' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+def _headk(h_,o_):
+    if not h_:return ''
+    return PREFIX_KANA.get(h_) or (_opk[o_][1] if _opk.get(o_,('',))[0]==h_ else None)
+_erk=[];_erx=[]
+for x in names:
+    if x['entity_type']!='line' or x['lang']!='ja' or x.get('kana'):continue
+    k_=None;c_=_lnk.get(x['id'])
+    if x.get('source')=='rule:operator_era':
+        h0_,o0_,h1_,o1_,only_=ERA_PARTS[(x['id'],x.get('valid_from') or '0000')];k0_,k1_=_headk(h0_,o0_),_headk(h1_,o1_)
+        if only_:k_=k1_ if x['text']==h1_ else None
+        elif c_ and c_.get('kana') and k0_ is not None and k1_ is not None and c_['text'].startswith(h0_) and c_['kana'].startswith(k0_):
+            r_,rk_=c_['text'][len(h0_):],c_['kana'][len(k0_):]
+            k_=k1_+rk_ if x['text']==h1_+r_ else rk_ if x['text']==r_ else None
+    elif x['id'].endswith('_freight') and x['text'].endswith('（貨物）') and not x.get('valid_from') and not x.get('valid_to'):
+        # 숨은 노선 이름은 모선 이름의 사업자 머리를 뗀 꼴일 수 있다(志摩線（貨物） ↔ 近鉄志摩線)
+        c_=_lnk.get(x['id'][:-len('_freight')]);b_=x['text'][:-len('（貨物）')]
+        if c_ and c_.get('kana') and c_['text'].endswith(b_):
+            h_=c_['text'][:-len(b_)];hk_=PREFIX_KANA.get(h_) if h_ else ''
+            if hk_ is not None and c_['kana'].startswith(hk_):k_=c_['kana'][len(hk_):]+'（かもつ）'
+    else:continue
+    if k_:x['kana']=k_;_erk.append(x)
+    else:_erx.append((x['id'],x['text']))
+_lpdb=sqlite3.connect(mp)
+_lpdb.executemany("update line_period set kana=? where line_id=? and name_ja=? and kana is null and source like 'rule:operator_era%'",[(x['kana'],x['id'],x['text']) for x in _erk]);_lpdb.commit();_lpdb.close()
+print('지금 이름에서 만든 노선 이름의 읽기',len(_erk),'토막 읽기가 없어 비움',len(_erx),_erx)
 print('계통 이름 읽기를 끝 노드 읽기로',_rkn,'토막을 계통 노드의 옛 이름·옛 자리 읽기로',len(_rkn2),_rkn2)
 db=sqlite3.connect(np_);_DB='names';_WROTE=set()
 _wt_c4_write._DB=_DB  # 구획 4(c4_write)의 함수가 이 이름을 나중에 읽는다

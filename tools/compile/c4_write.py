@@ -2146,7 +2146,8 @@ for line,items in sorted(_runs.items()):
             marker_rows.append((len(marker_rows)+1,n,brg,line,far,km,ab,json.dumps(sorted(int(e['id'][2:]) for e in run))))
 t('map_marker',['id','anchor_node','bearing','line_id','to_node','km','abolished','edges'],marker_rows)
 # 도도부현 경계를 넘는 구간은 선형을 경계(N03을 줄인 data/base/pref.geojson)로 잘라 km를 나눈다 (DESIGN §2.8 K).
-# 선형이 없거나 한쪽 현에만 떨어지면 양 끝 역의 현에 반씩 두고 approx로 둔다. OSM 선형은 master에 넣지 않으므로 쓰지 않는다
+# 선형이 없거나 한쪽 현에만 떨어지면 온전한 경계로 재서 적은 표(data/overrides/edge_pref.json)를 쓰고, 표에도 없으면 양 끝 역의 현에 반씩 두고 approx로 둔다.
+# OSM 선형은 master에 넣지 않으므로 쓰지 않는다. 표의 행은 칸의 두 끝·두 현·km 합이 맞아야 하고, 컴파일이 스스로 나눌 수 있는 칸에 있으면 오류다
 _PREF={}
 for _f in json.load(open(os.path.join(ROOT,'data','base','pref.geojson'),encoding='utf-8'))['features']:
     _polys=[];_g=_f['geometry']
@@ -2178,16 +2179,21 @@ def _split(coords,a,b):
             last=w or last
     return la,lb
 _geo={g['edge']:g['coords'] for g in load_geo()}
-pr=[];pref_split=collections.Counter()
+pr=[];pref_split=collections.Counter();_PH={x_['edge']:x_ for x_ in ovr('edge_pref.json')['rows']}
 for e in edges.values():
     a,b=nodes[e['a']].get('pref'),nodes[e['b']].get('pref');k=kms.get(e['id'],0)
     if a and b and a!=b:
         la,lb=_split(_geo[e['id']],a,b) if e['id'] in _geo else (0,0)
         if la>0 and lb>0:
             ka=round(k*la/(la+lb),2);pr+=[(e['id'],a,ka,0),(e['id'],b,round(k-ka,2),0)];pref_split['선형']+=1
+        elif e['id'] in _PH:
+            x_=_PH.pop(e['id']);h_=x_['km']
+            if (x_['from'],x_['to'])!=(e['a'],e['b']) or set(h_)!={a,b} or abs(sum(h_.values())-k)>0.005 or min(h_.values())<=0:err('edge_pref_bad',(e['id'],k,x_));continue
+            pr+=[(e['id'],a,h_[a],0),(e['id'],b,h_[b],0)];pref_split['표']+=1
         else:
             pr+=[(e['id'],a,round(k/2,2),1),(e['id'],b,round(k-round(k/2,2),2),1)];pref_split['반씩']+=1
     elif a or b:pr.append((e['id'],a or b,k,0))
+for e_ in _PH:err('edge_pref_unused',e_)
 t('edge_pref',['edge_id','pref','km','approx'],pr)
 # 지도의 탑승 오버레이용 선형. encoded polyline, 소수 5자리
 def _enc(v):

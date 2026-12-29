@@ -101,8 +101,11 @@ for k,r in routes.items():line_routes[r['line_id']].append(k)
 # ---- 1. 노리츠부시 현행 표: 역 순서와 km를 그대로 다시 찾는다
 NB=json.load(open(os.path.join(ROOT,'data/imports/noritsubushi/lines.json'),encoding='utf-8'))
 pair_db=collections.defaultdict(list)
+# 역 사이에 분기점 노드가 끼면(西武秩父線 横瀬–분기점–西武秩父) 이웃 행의 거리는 토막이라, 서는 역끼리의 거리도 함께 본다
+_st1={(k_,x_['node_id']) for k_,s_ in stops.items() for x_ in s_ if x_['is_stop']}
 for k,s in stops.items():
-    for a,b in zip(s,s[1:]):
+    q_=[x_ for x_ in s if (k,x_['node_id']) in _st1]
+    for a,b in list(zip(s,s[1:]))+([] if len(q_)==len(s) else list(zip(q_,q_[1:]))):
         for x in names(a['node_id']):
             for y in names(b['node_id']):
                 pair_db[x,y].append(round(b['km_cum']-a['km_cum'],1));pair_db[y,x].append(round(b['km_cum']-a['km_cum'],1))

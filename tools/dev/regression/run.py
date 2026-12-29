@@ -52,7 +52,7 @@ EGS=collections.defaultdict(set)
 for a,b,gs in m.execute('select from_node,to_node,geometry_source from edge'):EGS[frozenset((a,b))].add(gs)
 for a,b,km in m.execute('select e.from_node,e.to_node,k.km from edge e join edge_km k on k.edge_id=e.id'):EK[frozenset((a,b))].append(km)
 LP={(l,x,f_) for l,x,f_ in m.execute("select line_id,name_ja,valid_from from line_period where kind='name'")}
-POS={r[0]:(r[1],r[2]) for r in m.execute('select node_id,lat,lon from node_position where lat is not null')}
+POS={r[0]:(r[1],r[2],r[3]) for r in m.execute('select node_id,lat,lon,quality from node_position where lat is not null')}
 # 8회차 W1b 새 판정: 계통 위 역 km(stopkm), 계통의 노선(routeline), 그날 칸의 사업자(edgeop)
 SKM=collections.defaultdict(list)
 for rt,x,km in m.execute('select route_id,node_id,km_cum from route_stop'):SKM[rt,x].append(km)
@@ -215,7 +215,7 @@ def judge(c):
     # 9회차 3차 점검 새 판정. nmrow: 이름 표의 행 하나 {etype(node·line·route·archive·operator), node(그 개체 ID), lang, text, line?, valid_to?, source?}.
     # 옛 이름·노선 한정 이름의 한국어·영어 글자와 출처를 본다(nodename은 지금 이름 행만). absent면 그 글자 행이 없어야 한다
     if k=='nmrow':
-        hit=any(r[0]==c['lang'] and r[1]==c['text'] and ('line' not in c or r[3]==c['line']) and ('valid_to' not in c or r[5]==c['valid_to']) and ('source' not in c or NSRC.get((c['etype'],c['node'],r[0],r[1],r[3],r[4],r[5]))==c['source']) for r in NM[c['etype'],c['node']])
+        hit=any(r[0]==c['lang'] and r[1]==c['text'] and ('line' not in c or r[3]==c['line']) and ('kana' not in c or r[2]==c['kana']) and ('valid_to' not in c or r[5]==c['valid_to']) and ('source' not in c or NSRC.get((c['etype'],c['node'],r[0],r[1],r[3],r[4],r[5]))==c['source']) for r in NM[c['etype'],c['node']])
         return not hit if c.get('absent') else hit
     if k=='nodename':
         b=base('node',c['node'],'ja' if c['lang']=='kana' else c['lang'])
@@ -298,12 +298,17 @@ def judge(c):
     if k=='archive':
         return any(rt==c['route'] and (not c.get('after') or a==c['after']) and (not c.get('before') or b==c['before']) and (c.get('km') is None or (km is not None and abs(km-c['km'])<.05)) for rt,a,b,km in ARCH[c['name']])
     if k=='edgekm':return any(abs(x-c['km'])<.05 for x in EK[frozenset((c['a'],c['b']))])
+    # 칸의 도도부현별 km {a, b, km: {도도부현: km}}: 그 두 노드를 잇는 칸 모두가 반씩 나눈 값(approx)이 아니고 적힌 값과 같아야 함 (1.3.0 edge_pref.json)
+    if k=='edgepref':
+        es_=_between(c['a'],c['b']);w_={(p_,round(x_,2),0) for p_,x_ in c['km'].items()}
+        return bool(es_) and all({(p_,round(x_,2),q_) for p_,x_,q_ in m.execute('select pref,km,approx from edge_pref where edge_id=?',(e_,))}==w_ for e_ in es_)
     if k=='geomsrc':return c['source'] in EGS[frozenset((c['a'],c['b']))]
     if k=='linename':
         b=base('line',c['line'],c['lang']);return bool(b) and b[1]==c['text']
     if k=='lineperiod':return (c['line'],c['name'],c['valid_from']) in LP
     if k=='pos':
-        p=POS.get(c['node']);return bool(p) and math.hypot((p[0]-c['lat'])*111,(p[1]-c['lon'])*91)<.03
+        # quality가 적혀 있으면 좌표 등급도 같아야 한다 (1.3.0: 갈림점·옛 역 자리를 확인해 precise로 올린 노드)
+        p=POS.get(c['node']);return bool(p) and math.hypot((p[0]-c['lat'])*111,(p[1]-c['lon'])*91)<.03 and ('quality' not in c or p[2]==c['quality'])
     # 역 좌표가 제 노선 위에 있고 엇갈리는 다른 노선에서는 떨어져 있음 (1.3.0 大手町駅前: 엇갈리는 高浜線 위에 점이 섰다)
     if k=='online':
         def far_(l_):

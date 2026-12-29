@@ -2130,6 +2130,8 @@ put('K35d 계통 끝 정차역이 사라진 뒤에도 끝 칸이 영업 중',row
 PLAT={r[0]:(r[1],r[2]) for r in m.execute('select node_id,lat,lon from platform')}
 # 노선별 승강장 좌표(station_platform)가 있으면 그 노선 계통은 그 점으로 잰다 (東京 京葉線 승강장 등)
 PLAT_LINE={(r[0],r[1]):(r[2],r[3]) for r in m.execute('select node_id,line_id,lat,lon from station_platform where lat is not null')}
+# 제 선에서 떨어진 것이 맞는 역 점(geometry_exceptions.json의 dot_off_own: 옛 스위치백의 인입선 선형이 없는 関山（旧）)은 그 노선에서 적힌 상한(max_m)까지만 넘긴다
+_OFF37={(x_['node'],x_['line']):x_['max_m'] for x_ in OVR('geometry_exceptions.json') if x_.get('node') and x_.get('line') and x_.get('max_m') and 'dot_off_own' in x_['checks']}
 rows=[]
 for rid,s in rstop.items():
     for y in s:
@@ -2139,7 +2141,7 @@ for rid,s in rstop.items():
         if not pl:continue
         p=PLAT_LINE.get((x,routes[rid]['line_id'])) or PLAT.get(x) or pos[x][:2]
         d=min(pdist(p,q) for q in pl if len(q)>1) if any(len(q)>1 for q in pl) else 0
-        if d>.15:rows.append((round(d*1000),rid,nn(x),x))
+        if d>.15 and d*1000>_OFF37.get((x,routes[rid]['line_id']),0):rows.append((round(d*1000),rid,nn(x),x))
 put('K37a 역 점이 그 계통 선형에서 150m 넘게 떨어짐',sorted(set(rows),reverse=True),30)
 # 근거로 확정한 역 km(km_confirmed)와 계통 누계 km가 다르면 구간 길이 보정이 빠진 것이다. km_confirmed는 추정 표시만 떼므로 값은 data/source/km(옛 source_patch/km)으로 맞춰야 한다 (河和線 四海波 24.1/23.7, 7회차 2026-11-14)
 _KMC_=[x for x in OVR('km_confirmed.json')]

@@ -18,7 +18,7 @@ from compile.c3_links import (
 )
 # 구획 4(c4_write)에서 받는 이름
 from compile.c4_write import (
-    _ATTR_OF,_jvalid,by_route,db,links,names,t,
+    BUS,_ATTR_OF,_jvalid,by_route,db,links,names,t,
 )
 
 # ---- 1회차 재설계의 표 (DESIGN §14.1) ----
@@ -224,8 +224,11 @@ def _era_names():
             if len(row)<3:skip.append((l_,o_,'사업자 이름 없음'));continue
             if row['ja']==nm_[('line',l_)]['ja']:continue
             out.append((l_,o_,p_,q_,row))
+            # 읽기는 이름과 같은 토막(지금 사업자 머리, 그때 사업자 머리, 나머지)으로 만든다. 사업자·노선의 읽기가 다 정해진 뒤인 c6_names가 잇는다
+            ERA_PARTS[(l_,p_)]=((pfx(cur,'ja') or [''])[0],cur,(pfx(o_,'ja') or [''])[0],o_,bool(sec_))
     return out,skip
 BASE_DAY=FLOOR
+ERA_PARTS={}   # (노선, 시작) → (지금 머리, 지금 사업자, 그때 머리, 그때 사업자, 사업자 이름만 쓰는 때인가)
 # 사업자 시대 한국어 노선 몫: 일본어 노선 몫이 이름 없는 일반 낱말일 때의 한국어
 KO_LINE_TAIL={'線':'선','本線':'본선','支線':'지선'}
 def _all_member(l_,p_,q_,rows_,kind='member'):
@@ -292,6 +295,8 @@ for l in lines.values():
         v_=_LSPAN.get(l['id']);to_=g.get('valid_to') or 'ongoing'
         if to_=='ongoing' and v_ and v_[1]!='9999-12-31':to_=v_[2]
         _lg.append((l['id'],g.get('from_node'),g.get('to_node'),g.get('gauge'),g['system'],g.get('valid_from'),to_,g.get('source')))
+# 표시용 버스 노선(bus_through.json)은 일반 도로를 달려 궤간이 없다. 방식만 적는다
+_lg+=[(b_['line'],None,None,None,'bus',None,'ongoing','일반도로 버스 구간이라 궤간이 없음(data/overrides/bus_through.json)') for b_ in BUS]
 t('line_gauge',['line_id','from_node','to_node','gauge','system','valid_from','valid_to','source'],_lg)
 # ---- 노선 기호·기호 꼴 (팩 line_mark·service_mark, DESIGN §2.7 「노선 기호」) ----
 # 노선은 data/overrides/line_mark.json의 행, 운행 계통은 data/overrides/services.json 행의 같은 이름 칸(code·no_code·shape·wide와 근거 *_src)과 marks(구간·기간 행)다.
