@@ -13,18 +13,19 @@ def fact(about,color=None,who='operator',conf='high',**k):
     return x
 part=lambda a,b:dict(route='R',from_='n%d'%a,to='n%d'%b)
 # 노선 L, 계통 R: 역 n0..n6, 칸 0..5. 회사 A(1987-04-01까지)와 B. 운행 계통 s_all은 모든 역, s_fast는 n0·n3·n6에 선다
-def net(tram=False):
+def net(tram=False,more=()):
     d=sqlite3.connect(':memory:');E='9999-12-31';q=d.execute
-    for s in ('line(id,type,rule_class)','route(id,line_id)','route_stop(route_id,seq,node_id,is_stop,valid_from_lo,valid_to_hi)','route_edge(route_id,seq,edge_id)','edge_life(edge_id,valid_from_lo,valid_to_hi,status)',
+    for s in ('line(id,type,rule_class)','route(id,line_id)','route_stop(route_id,seq,node_id,is_stop,valid_from_lo,valid_to_hi)','route_edge(route_id,seq,edge_id)','edge(id,from_node,to_node)','edge_life(edge_id,valid_from_lo,valid_to_hi,status)',
               'edge_attr(edge_id,line_id,operator_id,valid_from_lo,valid_to_hi)','service_part(service_id,edition,seq,route_id,from_node,to_node)','service_stop(service_id,edition,node_id)','service_edition(service_id,edition,valid_from_lo,valid_to_hi,all_stops)'):q('create table '+s)
     q('insert into line values (?,?,?)',('L','tram' if tram else 'rail','normal'));q('insert into route values (?,?)',('R','L'))
     for i in range(7):q('insert into route_stop values (?,?,?,1,?,?)',('R',i,'n%d'%i,'1900-01-01',E))
     for i in range(6):
-        q('insert into route_edge values (?,?,?)',('R',i,'e%d'%i));q('insert into edge_life values (?,?,?,?)',('e%d'%i,'1900-01-01',E,'open'))
+        q('insert into route_edge values (?,?,?)',('R',i,'e%d'%i));q('insert into edge values (?,?,?)',('e%d'%i,'n%d'%i,'n%d'%(i+1)));q('insert into edge_life values (?,?,?,?)',('e%d'%i,'1900-01-01',E,'open'))
         q('insert into edge_attr values (?,?,?,?,?)',('e%d'%i,'L','A','1900-01-01','1987-04-01'));q('insert into edge_attr values (?,?,?,?,?)',('e%d'%i,'L','B','1987-04-01',E))
     for s,every in (('s_all',1),('s_fast',0)):
         q('insert into service_edition values (?,0,?,?,?)',(s,'2000-01-01',E,every));q('insert into service_part values (?,0,0,?,?,?)',(s,'R','n0','n6'))
     for n in ('n0','n3','n6'):q('insert into service_stop values (?,0,?)',('s_fast',n))
+    for s in more:q(s)
     return ct.Net(d)
 def table(rows,names=(),company=(),tram=False,called=()):return ct.Table(net(tram),dict(rows=rows,names=list(names)),dict(rows=list(company)),'1950-01-01',called=called)
 def at(t,i,day=DAY):
@@ -33,6 +34,11 @@ def at(t,i,day=DAY):
 firm=lambda op,c,**k:dict(operator=op,color='#'+c,basis='mark',mark_colors=1,own_file=True,confidence='high',src='자료',read_on='2026-12-23',**k)
 name=lambda n,a,b,**k:dict(name=n,line='L',route='R',**{'from':'n%d'%a,'to':'n%d'%b},basis='구간 이름',src='자료',**k)
 RED,BLUE,GREEN,GOLD='AA0000','0000AA','00AA00','AAAA00'
+# 칸의 순번이 정차 순번과 어긋나도(목록 끝의 옛 선로 x: n2–n4, 1960-01-01에 e2·e3으로 옮김) 양 끝 역으로 자리를 찾는다
+old=net(more=("insert into edge values ('x','n2','n4')","insert into route_edge values ('R',6,'x')","insert into edge_life values ('x','1900-01-01','1960-01-01','open')",
+    "insert into edge_attr values ('x','L','A','1900-01-01','1960-01-01')","update edge_life set valid_from_lo='1960-01-01' where edge_id in ('e2','e3')"))
+eq([old.edge['R'].get(i) for i in range(7)],[['e0'],['e1'],['e2','x'],['e3','x'],['e4'],['e5'],None],'여러 역을 건너뛴 옛 선로는 그 사이 자리 모두에')
+eq(old.owned('R',2)[0],('1900-01-01','1960-01-01','A'),'옛 선로의 때도 그 자리의 때')
 # 1단계: 구간 > 구간 이름 > 노선 전체
 t=table([fact('line',RED),fact('stretch',BLUE,**part(0,2)),fact('stretch_name',GREEN,name='X',**part(1,4))],[name('X',1,4)])
 eq([at(t,i)[0] for i in range(6)],[BLUE,BLUE,GREEN,GREEN,RED,RED],'구간, 구간 이름, 노선 전체의 차례');eq(t.unruled(),[],'모든 칸에 한 줄')
@@ -76,7 +82,8 @@ eq(at(table([dict(fact('pinned',GREEN),why='까닭',decided_on='2026-12-23'),fac
 lone=dict(fact('service',RED,service='s_fast'),map_colors_others=False);pick=lambda *v:[(x[1],x[2],x[3]) for x in table(v).services]
 eq(pick(lone),[(None,'ongoing',RED)],'노선 하나만 그린 그림이라도 다른 자료가 없으면 그 색')
 eq(pick(lone,fact('service',GREEN,service='s_fast',map_colors_others=True)),[(None,'ongoing',GREEN)],'노선 하나만 그린 그림의 색은 다른 노선까지 칠한 지도의 색을 이기지 못함')
-eq(pick(lone,fact('service',GREEN,service='s_fast',valid_to='2000-01-01'),fact('service',BLUE,service='s_fast')),[(None,'2000-01-01',GREEN),('2000-01-01','ongoing',BLUE)],'색이 바뀐 뒤에도 그림의 색은 끼어들지 않음')
+eq(pick(lone,fact('service',GREEN,service='s_fast',valid_to='2005-01-01'),fact('service',BLUE,service='s_fast')),[(None,'2005-01-01',GREEN),('2005-01-01','ongoing',BLUE)],'색이 바뀐 뒤에도 그림의 색은 끼어들지 않음')
+eq(pick(fact('service',GREEN,service='s_fast',valid_to='1999-01-01'),fact('service',BLUE,service='s_fast',valid_from='1999-01-01')),[('2000-01-01','ongoing',BLUE)],'계통이 다니기 전(2000-01-01 앞)의 색은 싣지 않고 걸친 색은 다닌 때로 자름')
 eq(at(table([dict(fact('line',RED),map_colors_others=False),fact('line',GREEN)]),0),(GREEN,'line'),'노선의 색에도 같은 규칙')
 t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.services],[('s_fast',RED)],'색을 적지 않은 계통에는 줄이 없음(달리는 구간의 색)')
 # 제 색 줄이 없는 계통은 양 끝의 괄호를 뺀 제 이름의 제 색을 전 구간에 쓴다. 이름은 노선, 구간, 다른 계통의 것이고 그 위를 실제로 달려야 한다
@@ -89,7 +96,7 @@ eq(hue(table(two,[name('甲線',0,3),name('甲線',3,6)],called=[S('甲線（一
 eq([hue(table(gap,[name('甲線',0,4)],company=c,called=[S('甲線（一–二）')])) for c in ((),[firm('A',GOLD),firm('B',GOLD)])],[[],[]],'한 구간이라도 회색이나 회사 색이면 그대로')
 eq([hue(table(r,[name('甲線',0,3)],called=[S('L線（一–二）'),L('会社L線')]+o)) for r,o in ((gap+[fact('line',GREEN)],[('official','L','L線',None,None)]),(two,[('official','L','L線',None,None)]))],[[],[]],'회사 이름을 뗀 정식 이름: 이미 그 색, 두 색')
 eq(hue(table([fact('line',RED)],called=[S('L線（一–二）'),L('L線')])),[],'이미 모두 그 색이면 줄이 없음')
-eq(hue(table(two+[fact('service',BLUE,service='s_fast',valid_to='1960-01-01')],[name('甲線',0,3)],called=[S('甲線（一–二）')])),[('s_fast',None,'1960-01-01',BLUE)],'제 색 줄이 있으면 옛 줄이라도 그것만')
+eq(hue(table(two+[fact('service',BLUE,service='s_fast',valid_to='2005-01-01')],[name('甲線',0,3)],called=[S('甲線（一–二）')])),[('s_fast',None,'2005-01-01',BLUE)],'제 색 줄이 있으면 옛 줄이라도 그것만')
 eq(hue(table([fact('line',RED,who='article',conf='low'),fact('service',BLUE,service='s_all')],[name('乙線',0,3)],called=[S('乙線（一–二）')])),[],'문서의 색 칸은 다른 노선 위까지 가져가지 않음')
 eq(hue(table(two,[name('甲線',0,3,valid_from='2005-01-01',valid_to='2010-01-01')],called=[S('甲線（一–二）')])),[('s_fast','2005-01-01','2010-01-01',GREEN)],'그 이름을 쓰는 날에만')
 eq(hue(table(two,[name('甲線',0,3)],called=[S('乙線（一–二）',None,'2008-01-01'),S('甲線（一–二）')])),[('s_fast','2008-01-01','ongoing',GREEN)],'계통이 그 이름을 쓰던 날에만')

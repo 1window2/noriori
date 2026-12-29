@@ -208,7 +208,10 @@ def _editions(S,src,said,R):
                 if not (f or b) or not S.round_trip(es_,pts,d):way=True
             # 재난·공사 운휴는 선로 기간(edge_life)의 suspended 행이 날짜와 까닭을 갖고, 앱도 그 칸을 고르지 못하게 한다. 판을 나누지 않고 건수만 알린다
             off=[x for x in bad_track if x[1]=='suspended'];bad_track=[x for x in bad_track if x[1]!='suspended']
-            if off:R['K260i'].append((i,key,off[0][0],off[-1][0]))
+            # 판의 어느 날에도 모든 부분이 이어지지 않으면 잠깐의 운휴가 아니라 그 판이 한 번도 다니지 않은 것이다. 끊긴 동안 다닌 구간으로 판을 나눠 적는다.
+            # 노선 묶음 이름(총칭)이라 범위를 그대로 적는 판만 까닭과 함께 예외로 둔다 (常磐線 2015-03-14~2019-04-20, 원전 사고 불통)
+            if off and base is None and not bad_track:R['K260m'].append((i,key,off[0][0],off[-1][0],'판 기간 내내 운휴 구간을 지나 하루도 다닐 수 없음'))
+            elif off:R['K260i'].append((i,key,off[0][0],off[-1][0]))
             if bad_track:R['K260c'].append((i,key,bad_track[0][0],bad_track[-1][0],bad_track[0][1]))
             e['_miss']=dict(miss);e['_st']=set(stops)
             for g,(x,d) in bad_stop.items():R['K260b'].append((i,key+'/'+x,S.ja('node',x),d))
@@ -236,7 +239,8 @@ def _editions(S,src,said,R):
             rs=dict.fromkeys(p[0] for p in e['parts'])
             for x in dict.fromkeys(([] if e['all'] else list(e['stops']))+[e['parts'][0][1],e['parts'][-1][2]]):
                 iv=[(v[0],v[3]) for r in rs for v in S.halt.get((r,x),())]
-                if iv and (min(v[0] for v in iv)>a or max(v[1] for v in iv)<b):R['K260l'].append((i,str(e['k'])+'/'+x,S.ja('node',x),a,b,min(v[0] for v in iv),max(v[1] for v in iv)))
+                if not iv:R['K260l'].append((i,str(e['k'])+'/'+x,S.ja('node',x),'이 판의 계통 어디에도 없는 노드'))
+                elif min(v[0] for v in iv)>a or max(v[1] for v in iv)<b:R['K260l'].append((i,str(e['k'])+'/'+x,S.ja('node',x),a,b,min(v[0] for v in iv),max(v[1] for v in iv)))
         # 이웃한 판에는 서는 역이 그날의 자리(옮긴 역의 옛 자리·새 자리)로는 목록에 없는 꼴. 판을 나누면서 놓치기 쉽다
         for x,y in zip(es,es[1:]):
             for p,q in ((x,y),(y,x)):
@@ -823,6 +827,7 @@ TITLES=collections.OrderedDict([
  ('K260j','이웃한 판에는 서는 역의 그날 자리(옮긴 역의 옛 자리·새 자리)가 판의 정차역 목록에 없음'),
  ('K260l','운행 계통 판의 역 자리가 판 기간에 없던 때가 있음(역이 옮겨진 날로 판을 나눌 것)'),
  ('K260i','운휴 구간을 지나는 판(운휴의 날과 까닭은 선로 기간이 가짐)'),
+ ('K260m','판 기간 내내 하루도 전 구간을 다닐 수 없는 판'),
  ('K261a','같은 계통의 판이 겹침'),('K261b','같은 계통의 판 사이가 비었는데 까닭 없음'),('K261c','계통 기간이 판들의 기간과 다름'),
  ('K261d','선로 일부만 폐지된 날 계통이 끝남(남은 구간의 판이나 끝난 근거가 필요)'),
  ('K261e','확실한 날이 하루도 없는 끝난 판'),('K261f','확실한 날이 하루뿐인 끝난 판'),

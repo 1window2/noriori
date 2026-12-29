@@ -97,7 +97,9 @@ def reach(A):
             report[c,cls]=miss
             if cls=='normal' and miss:FAIL[f'승계 {c} 못 채우는 분모 단위']+=len(miss)
         ks={k for k,_ in nodes}
-        out=[l_e for l_e in hits if A.unit_of(*l_e,c) not in ks]
+        # 나뉜 역 사이의 칸은 길이가 0이라 단위가 없다(station_split, 감사 K332). 그 밖에 분모에 없는 칸이 채워지면 어긋남이다
+        split={r[0] for r in A.db.execute('SELECT edge_id FROM station_split WHERE edge_id IS NOT NULL')}
+        out=[l_e for l_e in hits if A.unit_of(*l_e,c) not in ks and l_e[1] not in split]
         print(f'  승계 {c}: 분모 밖으로 떨어지는 크레딧 {len(out)}',out[:4])
         if out:FAIL[f'승계 {c} 분모 밖 크레딧']+=len(out)
     return hits,report

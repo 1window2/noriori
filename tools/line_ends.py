@@ -86,3 +86,12 @@ def judged_by(eid,others,geo):
     """칸 eid의 접속을 볼 때 견줄 상대 칸. eid가 OSM 아닌 선(geo)으로 그려지면 상대도 OSM 아닌 선이 있는 칸만이다: OSM에만 있는 선을 보고 자르면
     rail.pmtiles의 모양이 OSM 좌표에서 나온 것이 된다(ODbL, DESIGN §2.11)"""
     return {x for x in others if x in geo} if eid in geo else set(others)
+def moved_ends(rows,osm,geo):
+    """옛 끝 틈을 없애느라 이웃 칸의 선 위로 옮긴 OSM 칸의 끝(osm_moved_end.json) → (그 끝의 점들, 어긋난 행들). 이 점들만 OSM에서 온 값이 아니다.
+    적힌 끝이 그 칸(onto)의 선 0.3 m 안에 없거나, 칸이 없거나 OSM이 아니게 되었으면 표가 낡은 것이다"""
+    pts,bad=set(),[]
+    for r in rows:
+        c=osm[r['edge']]['coords'][{'a':0,'b':-1}[r['end']]] if r['edge'] in osm and r['end'] in ('a','b') else None
+        if c and r['onto'] in geo and point_gap_m(c,geo[r['onto']]['coords'])<=.3:pts.add((round(c[0],6),round(c[1],6)))
+        else:bad.append(r)
+    return pts,bad

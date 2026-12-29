@@ -79,7 +79,9 @@ final class LineHues {
 
   static bool _on(NetPeriod period, String? day) => day == null ? !period.ended : stateOnDay(day, period) == PeriodState.yes;
 
-  static int? _own(List<OwnHue>? rows, String? day) => rows?.where((row) => _on(row.period, day)).firstOrNull?.color;
+  /// 날짜를 모르는데 지금 줄이 없으면(끝난 계통의 색은 계통이 끝난 날까지다) 마지막 줄이다. 기호([RouteMarks])와 같은 규칙이다.
+  static int? _own(List<OwnHue>? rows, String? day) =>
+      (rows?.where((row) => _on(row.period, day)).firstOrNull ?? (day == null ? rows?.lastOrNull : null))?.color;
 
   /// 운행 계통의 제 색. 없으면 달리는 구간의 노선 색([cell])을 쓴다.
   int? service(String serviceId, {String? day}) => _own(_services[serviceId], day);

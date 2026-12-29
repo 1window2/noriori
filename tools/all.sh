@@ -100,6 +100,8 @@ check test_color_rule python3 -I tools/test_color_rule.py
 check test_audit_services python3 -I tools/test_audit_services.py
 # 역 번호 감사(tools/audit_station_number.py)도 같다
 check test_audit_station_number python3 -I tools/test_audit_station_number.py
+# 표 사이의 기간 감사(tools/audit_time.py)도 같고, 컴파일러의 조회 차례·스키마 키의 NULL·감사의 except도 본다
+check test_audit_time python3 -I tools/test_audit_time.py
 # 이름 있는 열차·직통 띠 감사(tools/audit_named_trains.py)도 같다
 check test_audit_named_trains python3 -I tools/test_audit_named_trains.py
 # AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가

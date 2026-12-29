@@ -875,8 +875,9 @@ def _sp_clip(rows_,f_,t_):
 for eid_,(i_,src_,mid_) in SPLITP_EDGE.items():
     x_=_SPLITP[i_];l_=edges[eid_]['seed_line'];f_,t_=(None,'9999-12-31') if mid_ else (x_.get('from'),x_['to'])
     attr[:]=[a for a in attr if a['edge_id']!=eid_];life[:]=[r_ for r_ in life if r_['edge_id']!=eid_]
+    # 길이 없는 칸은 분모의 단위가 아니다(등급 zero): 0 m 단위가 들면 단위 수만 늘어난다
     for a in _sp_clip([a for a in attr if a['edge_id']==src_ and a['line_id']==l_],f_,t_):
-        a.pop('_split_cut',None);a['edge_id']=eid_;attr.append(a)
+        a.pop('_split_cut',None);a['edge_id']=eid_;a['denominator_class']='hidden' if a['denominator_class']=='hidden' else 'zero';attr.append(a)
     for r_ in _sp_clip([r_ for r_ in life if r_['edge_id']==src_],f_,t_):
         # 나뉜 날에 끝나는 칸은 폐지가 아니라 역이 둘로 나뉜 것이다
         if r_.pop('_split_cut',None):r_.update(last_service=None,legal_abolition=None,close_reason='relocated')
@@ -1631,7 +1632,7 @@ for rid_,r_ in sorted(routes.items()):
         else:
             row_['seq']=L_[-1]['seq']+1;L_.append(row_)
         stops.append(row_)
-        route_edges[rid_]=list(route_edges.get(rid_,()))+[e_]
+        route_edges[rid_]=[e_]+list(route_edges.get(rid_,())) if side_=='start' else list(route_edges.get(rid_,()))+[e_]
         _LEAD_EIV[(rid_,e_['id'])]=(vf_,lu_)
         # 그 기간 그 칸은 이 계통 몫이다. 칸을 빌려 준 같은 노선 계통에서는 그 기간 빼서 그쪽 끝도 앞 역이 되게 한다(키쿠치선 본선 1995 전 끝 쿠로이시)
         for rid3_ in [q_ for q_ in _byr0 if q_!=rid_ and routes[q_]['line']==r_['line'] and any(e3['id']==e_['id'] for e3 in route_edges.get(q_,()))]:
@@ -1997,6 +1998,54 @@ for a_ in attr:
     if a_['denominator_class']=='normal' and ended_before_floor(a_['valid_to']):
         a_['denominator_class']='extra';_pre1950.append((a_['edge_id'],a_['line_id'],a_['valid_to']))
 print('기준일 전에 끝난 영업 행을 분모 밖으로',len(_pre1950),_pre1950[:10])
+# 계통 칸의 순서(route_edge.seq)는 어느 날로 걸러도 기점→종점으로 이어진다(감사 K35a). 본선 경로(from→to 최단 경로)에 들지 않는 칸(옮기기 전 선로, 뒤늦게 가른 칸)은
+# 목록 끝에 붙이지 않고 본선에 처음 닿는 자리에 끼운다: 닿은 역의 앞 칸과 뒤 칸 사이, 바깥 끝이 정차 순서로 더 앞이면 바깥 끝부터(塩尻(旧)→塩尻).
+# 예전에는 지선·명시 목록은 적힌 순서 그대로, 본선은 경로 뒤에 붙여 筑肥線(가른 칸 2개)·井川線(옛 선로)·中央本線(旧塩尻)이 그날 순서가 끊기고 外房線 옛 千葉은 거꾸로였다(2026-12-30)
+_oseq=collections.defaultdict(dict)
+for s in sorted(stops,key=lambda s:(s['route_id'],s['seq'])):_oseq[s['route_id']].setdefault(s['node_id'],s['seq'])
+def order_edges(r,S,sq):
+    # 같은 두 역 사이의 나란한 칸(새 선로·옛 선로)은 하나로 보고 풀 때 적힌 순서를 지킨다
+    par=collections.defaultdict(list)
+    for e in S:par[frozenset((e['a'],e['b']))].append(e)
+    by={v[0]['id']:v[0] for v in par.values()}
+    if len(by)<2 or r['from']==r['to']:return S
+    pts=[r['from']]+r.get('via',[])+[r['to']];main=[]
+    for a,b in zip(pts,pts[1:]):
+        q=path(a,b,list(by.values()))
+        if q is None:return S
+        main+=[x for x in q if x not in main]
+    # 본선의 역 차례. idx[n] = n에 닿기까지 지난 본선 칸 수
+    idx={r['from']:0};n=r['from']
+    for i,x in enumerate(main):
+        if n not in (by[x]['a'],by[x]['b']):return S   # 고리·되짚는 계통은 적힌 순서를 지킨다
+        n=other(by[x],n);idx.setdefault(n,i+1)
+    left=[e for e in by.values() if e['id'] not in set(main)];ins=collections.defaultdict(list)
+    while left:
+        # 본선 역에서 멈추며 이어진 칸 묶음 하나
+        c=[left.pop(0)];grow=True
+        while grow:
+            grow=False
+            for e in list(left):
+                if any(n_ not in idx and n_ in (y['a'],y['b']) for n_ in (e['a'],e['b']) for y in c):c.append(e);left.remove(e);grow=True
+        deg=collections.Counter(n_ for e in c for n_ in (e['a'],e['b']));an=sorted((n_ for n_ in deg if n_ in idx),key=idx.get)
+        at=idx[an[0]] if an else len(main);ends=[n_ for n_,k in deg.items() if k==1]
+        if len(deg)==len(c)+1 and max(deg.values())<=2:
+            a=an[0] if an else min(ends,key=lambda n_:sq.get(n_,10**6))
+            if a not in ends:a=min(ends,key=lambda n_:sq.get(n_,10**6))
+            b=next(n_ for n_ in ends if n_!=a)
+            if len(an)==1 and a in sq and b in sq and sq[b]<sq[a]:a,b=b,a
+            c=[by[x] for x in path(a,b,c)]
+        ins[at].append(c)
+    out=[]
+    for i in range(len(main)+1):
+        for c in ins.get(i,()):out+=c
+        if i<len(main):out.append(by[main[i]])
+    return [e for x in out for e in par[frozenset((x['a'],x['b']))]]
+_reord=[]
+for rid_ in route_edges:
+    n_=order_edges(routes[rid_],route_edges[rid_],_oseq[rid_])
+    if [e['id'] for e in n_]!=[e['id'] for e in route_edges[rid_]]:_reord.append(rid_);route_edges[rid_]=n_
+print('계통 칸 순서를 기점→종점으로',len(_reord),_reord[:20])
 # 분모
 def overlap_year(a,y):
     # 그해에 확실히 영업한 행만. 날짜가 애매하면 판정 불가로 빠진다 (DESIGN §5.4)
@@ -2012,7 +2061,7 @@ unit_rows=[]
 for (c,k,x),rows in units.items():
     cls='normal' if any(a['denominator_class']=='normal' for a in rows) else rows[0]['denominator_class']
     # 여객 영업 이력이 없는 화물선(hidden)은 DB에만 둔다. 분모 단위가 없어 목록·요약에 나오지 않는다 (사용자 결정 2026-11-09)
-    if cls=='hidden':continue
+    if cls in('hidden','zero'):continue
     # 분모 안 단위의 기간은 분모 안인 행들의 기간이다. 분모 밖 행(1950 전에 끝난 영업, 임시 운행만 남은 때, 면허가 한 회사뿐이던 때의 겹친 구간)까지 이으면
     # 닫혀 있거나 세지 않는 해의 연도 분모에 든다 (湯の川線 1950년대, 鹿島臨港線 1984~2005, 神戸高速線 1968~88, 2026-11-30)
     in_=[a for a in rows if a['denominator_class']==cls]

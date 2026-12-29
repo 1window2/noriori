@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 # 동결된 선형(data/source/geometry)에서 규칙을 어긴 칸만 찾아 다시 맞춘다. 칸 번호를 받지 않고 규칙이 스스로 고른다.
 #   theft  선로 독점: 다른 노선이 이미 쓰는 선로를 골랐는데 공식 선형(N02)에서는 두 노선이 다른 선로인 칸을, 비어 있는 제 선로로 옮긴다
+#   apart  겹침 벌리기: 지리원 선로가 한 줄뿐이라 theft가 못 옮긴 겹침을, 공식 선형에서 두 노선이 떨어진 만큼 한쪽을 비껴 그린다
 #   branch 가지 고르기: 선이 두 끝 역의 공식 역 구간(N02 Station)이 있는 가지를 벗어난 칸을 그 가지로 옮긴다
 #   spur   되돌아감: 같은 노선의 이웃 두 칸이 역까지 갔다 되돌아오면 갈라지는 자리에서 자른다(실제 스위치백·折返은 빼고)
 #   hook   끝 갈고리: 칸 끝 10 m 안의 토막이 45° 넘게 꺾이면(L자 다리) 그 토막을 버리고 역 점까지 곧게 잇는다
 #   step   원천 이음: 다른 원천을 이은 자리의 90° 단을 어긋남의 2.5배(100 m 이상) 테이퍼로 바꾼다
 #   close  끝 이음: 같은 노선에서 같은 역에 닿는 칸 끝들이 벌어졌으면 한 점으로 모은다
 #   split  칸 경계: 이웃 두 칸의 경계를 역 점의 투영 자리로 옮긴다(공식 거리에 가까워질 때, 또는 그 노선에 역 점 가까운 칸이 없을 때)
-#   shared 공용 선로 표(data/overrides/shared_track.json)를 지금 선형에서 다시 만든다
+#   sites  공식 승강장 구간 표(data/overrides/n02_station.json)를 원자료에서 다시 뽑는다
+#   shared 공용 선로 표(data/overrides/shared_track.json)를 지금 선형과 견준다. 이미 있는 행만 다시 재고 새 겹침은 후보로만 적는다
 #   links  연결 가지 표(data/overrides/track_branch.json)를 지리원 선로 중심선에서 다시 만든다
 # 쓰는 법: python3 -I tools/refit_geometry.py <규칙…> [--apply]. --apply가 없으면 무엇이 바뀌는지만 적는다.
 # theft·branch는 원자료(data/imports의 N02-24·RailCL)가 있어야 돈다. 결과가 지켜지는지는 원자료 없이 도는 check_geometry가 늘 본다
@@ -16,8 +18,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import gsi_match
 from map_points import MapPoints
-from line_audit import KY,kx_,plane,cum,at,deg,seg,off,end_leg,overlap,side_steps,Grid,samples,simplify,shift_end,split_dir,spur_of,shared_pairs,chains as chains_,SPUR_NOW,SPUR_OLD
-SRC=os.path.join(ROOT,'data/source/geometry');TODAY='2026-12-29'
+from line_audit import KY,kx_,plane,cum,at,deg,seg,off,end_leg,overlap,side_steps,Grid,samples,simplify,dense,shift_end,split_dir,spur_of,shared_pairs,chains as chains_,SPUR_NOW,SPUR_OLD
+SRC=os.path.join(ROOT,'data/source/geometry');TODAY='2026-12-30'
 OVER_TOL,OVER_DEG,OVER_MIN=2.5,10,60     # 겹침: 2.5 m·10° 안, 60 m 이상
 SHARE_TOL=6.0                            # 공식 선형에서 이만큼 안이면 진짜 공용 선로
 def con(f):return sqlite3.connect(os.path.join(BUILD,f))
@@ -56,12 +58,15 @@ class N02:
         rd=lambda f:[(x['properties'],[tuple(c[:2]) for c in x['geometry']['coordinates']]) for x in json.loads(z.read(f'UTF-8/N02-24_{f}.geojson'))['features']]
         s.sec=[(p['N02_003'],p['N02_004'],c) for p,c in rd('RailroadSection')];s.stn=[(p['N02_003'],p['N02_004'],c,p['N02_005']) for p,c in rd('Station')]
         s.bs=collections.defaultdict(list);s.bt=collections.defaultdict(list);s._o={};s._g={}
+        s.alias={r['line']:{tuple(x) for x in r['n02']} for r in json.load(open(os.path.join(ROOT,'data/overrides/n02_alias.json'),encoding='utf-8'))['rows']}
         for by,rows in ((s.bs,s.sec),(s.bt,s.stn)):
             for i,x in enumerate(rows):
                 for k in _n02names(x[0]):by[k].append(i)
     def own(s,l):
         if l not in s._o:
             L=s.net.lines[l];cs=s.net.op[l]
+            if l in s.alias:
+                s._o[l]=tuple([i for i,x in enumerate(rows) if (x[0],x[1]) in s.alias[l]] for rows in (s.sec,s.stn));return s._o[l]
             def f(by,rows):
                 out=set()
                 for k in _names(L):
@@ -241,22 +246,34 @@ def rounded(c):
 SHARED=os.path.join(ROOT,'data/overrides/shared_track.json')
 def known():
     return {frozenset(r['lines']) for r in json.load(open(SHARED,encoding='utf-8'))['lines']}
+SHARE_SLACK=20   # 표의 상한은 잰 길이에 이만큼 더한 값이다(m). 다듬기로 끝이 조금 움직여도 통과하고, 겹침이 새로 늘면 걸린다
 def shared(net,W,log):
-    """지금 60 m 넘게 겹친 다른 노선 두 칸을 모두 적은 표(shared_track.json의 edges)를 새로 만든다. check_geometry의 track_theft가 이 표에 없는 겹침을 막는다"""
-    K=known();seen={};geo={**MapPoints(con('master.sqlite')).geo,**{e:g for e,g in net.geo.items() if g['source']=='osm'}}   # 컴파일이 나눈 칸까지 감사와 같은 선으로 잰다
-    line={e:g['coords'] for e,g in geo.items()};G=Grid()
-    for (a,b),v in shared_pairs(line,net.now).items():
-        if any(frozenset((l,k)) in K for l in net.now[a] for k in net.now[b]):continue
-        G.G.clear();G.add(b,line[b]);w=collections.Counter(W.n02.shared(net.now[a],net.now[b],p,d) for _,p,d in samples(line[a],STEP) if G.near(p,OVER_TOL,d,OVER_DEG))
-        seen[(a,b)]=(v,{w.most_common(1)[0][0]} if w else {None})
-    d=json.load(open(SHARED,encoding='utf-8'));old={tuple(r['edges']):r for r in d['edges']};d['edges']=[]
-    for (a,b),(v,w) in sorted(seen.items()):
-        t='공식 선형에서도 한 선로' if True in w else '공식 선형 자료가 없어 지리원 선로를 따름' if w=={None} else '공식 선형은 나란하지만 지리원 선로 중심선에 비어 있는 제 선로가 없음'
-        o=old.get((a,b));d['edges'].append(dict(edges=[a,b],_what=f'{net.title(a)} × {net.title(b)}',why=o['why'] if o and o.get('hand') else t,**({'hand':True} if o and o.get('hand') else {})))
-    log(f'함께 쓰는 선로 {len(d["edges"])}쌍 '+str(collections.Counter(r['why'][:20] for r in d['edges'])))
+    """지금 60 m 넘게 겹친 다른 노선 두 칸을 표(shared_track.json)와 견준다. --apply는 표에 이미 있는 행의 근거와 상한을 다시 재고(줄어든 만큼 조인다) 겹치지 않게 된 행을 지울 뿐,
+    표에 없는 겹침과 상한보다 길어진 겹침은 후보로 적기만 한다. 공식 선형에서 다른 선로인 겹침은 허용할 것이 아니라 고칠 것이다(theft·apart)"""
+    geo={**MapPoints(con('master.sqlite')).geo,**{e:g for e,g in net.geo.items() if g['source']=='osm'}}   # 컴파일이 나눈 칸까지 감사와 같은 선으로 잰다
+    line={e:g['coords'] for e,g in geo.items()};d=json.load(open(SHARED,encoding='utf-8'));K={frozenset(r['lines']):[r,0] for r in d['lines']};old={tuple(r['edges']):r for r in d['edges']};E=[];new=[]
+    up=lambda v:v+SHARE_SLACK
+    for (a,b),v in sorted(shared_pairs(line,net.now).items()):
+        k=next((k for k in (frozenset((x,y)) for x in sorted(net.now[a]) for y in sorted(net.now[b])) if k in K),None)
+        if k:K[k][1]+=v;continue
+        G=Grid();G.add(b,line[b]);w=collections.Counter()
+        for _,p,q in samples(line[a],STEP):
+            if G.near(p,OVER_TOL,q,OVER_DEG):
+                P,Q=W.n02.near(net.now[a],p,q),W.n02.near(net.now[b],p,q);w['없음 '+('·'.join(sorted(net.name.get(l,l) for l in (net.now[a] if not P else net.now[b]))))  if not P or not Q else any(gap(x,y)<=SHARE_TOL for x in P for y in Q)]+=1
+        t=w.most_common(1)[0][0] if w else None
+        why='공식 선형에서도 한 선로' if t is True else f'공식 선형에 {t[3:]}의 이 구간이 없어 두 선로의 간격을 잴 수 없고, 지리원 선로 중심선도 한 줄임' if isinstance(t,str) else '비스듬한 입체 교차: 지리원 선로 중심선이 두 줄이고 두 선이 저마다 제 줄 위에서 엇갈림' if crossing(line[a],line[b]) else '미해결: 공식 선형에서는 다른 선로'
+        o=old.get((a,b));r=dict(edges=[a,b],_what=f'{net.title(a)} × {net.title(b)}',max_overlap_m=up(v),why=o['why'] if o and o.get('hand') else why,**({'hand':True} if o and o.get('hand') else {}))
+        if o and not why.startswith('미해결') and v<=o.get('max_overlap_m',1e9):E.append(r)
+        else:new.append(r);E+=[o] if o and not why.startswith('미해결') else []
+    for k,(r,v) in K.items():
+        if v>r.get('max_overlap_m',1e9):new.append(dict(r,max_overlap_m=up(v)))
+        elif v:r['max_overlap_m']=up(v)
+        why=r.pop('why');r['why']=why   # 까닭을 맨 뒤에
+    log(f'함께 쓰는 선로 {len(E)}쌍 '+str(collections.Counter(r['why'][:20] for r in E))+f', 지운 행 {len(old)-len(E)}, 겹치지 않는 노선 쌍 {sum(not v for _,v in K.values())}')
+    for r in new:log('  후보(표에 넣지 않음): '+json.dumps(r,ensure_ascii=False))
     if '--apply' in sys.argv:
         with open(SHARED,'w',encoding='utf-8') as f:
-            f.write('{\n"설명": '+json.dumps(d['설명'],ensure_ascii=False)+',\n"lines": [\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in d['lines'])+'\n],\n"edges": [\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in d['edges'])+'\n]\n}\n')
+            f.write('{\n"설명": '+json.dumps(d['설명'],ensure_ascii=False)+',\n"lines": [\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r,v in K.values() if v)+'\n],\n"edges": [\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in E)+'\n]\n}\n')
     return {}
 def theft(net,W,log):
     """겹친 칸 가운데 제 공식 선형에 더 가까운 빈 선로가 있는 칸을 옮긴다. 한 노선의 잇닿은 칸은 함께 옮겨 이음점도 새 선로 위에 둔다"""
@@ -301,6 +318,48 @@ def theft(net,W,log):
         log(f'  {e} {net.title(e)}: 겹침 {sum(hit[e].values())} → {r[0]} m, 길이 {L(g):.0f} → {L(out[e]):.0f} m')
     for e in sorted(set(hit)-move):log(f'  그대로 {e} {net.title(e)} {why.get(e,"")}: '+', '.join(f'{x} {net.title(x)} {v} m'+(' (상대가 옮김)' if x in move else '') for x,v in hit[e].items()))
     return {e:(c,f'{net.title(e)}: 다른 노선이 쓰는 선로에 겹쳐 있던 것을 지리원 선로 중심선의 비어 있는 제 선로로 옮김. 고르는 기준은 국토수치정보 N02-24의 제 노선 선형') for e,c in out.items()}
+APART=.2                                 # 겹친 길이의 이만큼은 공식 선형에서 갈라져 있어야 벌린다
+def crossing(a,b):
+    """겹친 토막의 두 끝에서 옆 거리의 부호가 반대인가(1.5 m 이상씩): 비스듬히 가로지르는 입체 교차. 두 선이 저마다 제 선로 중심선 위에 있다"""
+    v=[q[0] for _,p,d in samples(a,STEP) for q in [project(b,p,d,OVER_DEG)] if q and abs(q[0])<=OVER_TOL]
+    return len(v)>1 and v[0]*v[-1]<0 and min(abs(v[0]),abs(v[-1]))>=1.5
+def apart(net,W,log):
+    """공식 선형에서는 다른 선로인데 지리원 중심선이 한 줄뿐이라 60 m 넘게 겹친 두 칸: 제 공식 선형과 더 먼 쪽을 두 공식 선형의 간격만큼 옆으로 옮긴다. 칸 끝은 그대로 두고 간격의 5배(60 m 이상) 길이로 비스듬히 벌린다"""
+    K=known();out={};done=set()
+    for (a,b),v in sorted(shared_pairs({e:net.geo[e]['coords'] for e in net.now if e in net.geo},net.now).items()):
+        if any(frozenset((l,k)) in K for l in net.now[a] for k in net.now[b]) or 'osm' in (net.geo[a]['source'],net.geo[b]['source']):continue
+        o=W.overlaps(a,net.geo[a]['coords']).get(b,0)
+        if o<max(OVER_MIN,APART*v) or crossing(net.geo[a]['coords'],net.geo[b]['coords']):continue
+        def side(ls,p,d):
+            q=[z for l in ls for i in W.n02.grid(l)[0].near(p,80,d,25) for z in [project(W.n02.sec[i][2],p,d,25)] if z]
+            return min((z[0] for z in q),key=abs) if q else None
+        R=[]
+        for e,x in ((a,b),(b,a)):
+            c=net.geo[e]['coords'];G=Grid();G.add(x,net.geo[x]['coords']);S=[]
+            for z,p,d in samples(c,STEP):
+                if G.near(p,OVER_TOL,d,OVER_DEG):
+                    s,t=side(net.now[e],p,d),side(net.now[x],p,d)
+                    if s is not None and t is not None:S.append((z,s,s-t))
+            if S:R.append((sum(abs(s) for _,s,_ in S)/len(S),e,x,S))
+        if not R:continue
+        _,e,x,S=max(R,key=lambda r:(round(r[0],1),r[1]))
+        if e in done or x in done:log(f'  그대로 {e} {net.title(e)}: 이웃 짝을 먼저 옮김, 다시 돌릴 것');continue
+        done|={e,x};c=[tuple(q) for q in net.geo[e]['coords']];P=plane(c);L=cum(P)[-1];Z=[z for z,_,_ in S]
+        w=[sum(t for z2,_,t in S if abs(z2-z)<=25)/sum(1 for z2,_,_ in S if abs(z2-z)<=25) for z in Z]
+        def shift(z):
+            if z<=Z[0]:v,g=w[0],Z[0]-z
+            elif z>=Z[-1]:v,g=w[-1],z-Z[-1]
+            else:
+                i=next(i for i in range(1,len(Z)) if Z[i]>=z);t=(z-Z[i-1])/(Z[i]-Z[i-1]);v,g=w[i-1]+(w[i]-w[i-1])*t,0
+            T=min(max(60,5*abs(v)),L/3);return v*max(0,1-g/T)*min(1,z/T,(L-z)/T)
+        D=dense(c);s=cum(plane(D));kx=kx_(c[0][1]);r=[]
+        for i,(p,z) in enumerate(zip(D,s)):
+            u,q=D[max(0,i-1)],D[min(len(D)-1,i+1)];ex,ey=(q[0]-u[0])*kx,(q[1]-u[1])*KY;h=math.hypot(ex,ey) or 1;m=shift(z)
+            r.append((p[0]-ey/h*m/kx,p[1]+ex/h*m/KY))
+        r=[c[0]]+r[1:-1]+[c[-1]];out[e]=rounded(simplify(r,.2))
+        ov=lambda y:shared_pairs({e:y,x:net.geo[x]['coords']},net.now).get((min(e,x),max(e,x)),0)
+        log(f'  {e} {net.title(e)} × {x} {net.title(x)}: 겹침 {v} → {ov(out[e])} m, 비껴 그린 거리 최대 {max(map(abs,w)):.0f} m')
+    return {e:(c,f'{net.title(e)}: 지리원 선로 중심선이 한 줄뿐이라 다른 노선과 겹쳐 있던 토막을, 국토수치정보 N02-24에서 두 노선이 떨어진 만큼 옆으로 비껴 그림') for e,c in out.items()}
 def official(W,e,A,B):
     """두 끝 역의 공식 역 구간을 지나는 길 가운데 지금 선과 가장 가까운 것: (가장 크게 벗어난 거리, 40 m 넘게 벗어난 길이, 길)"""
     G=Grid();G.add(0,W.net.geo[e]['coords']);out=[]
@@ -315,6 +374,23 @@ def branch(net,W,log):
         r=official(W,e,net.pos.get(a),net.pos.get(b))
         if r and r[1]>=100:log(f'  {e} {net.title(e)} 최대 {r[0]:.0f} m, 40 m 넘게 {r[1]} m, {net.geo[e]["source"]}')
     return {}
+SITES=os.path.join(ROOT,'data/overrides/n02_station.json')
+def sites(net,W,log):
+    """지금 서는 (역, 노선)마다 공식 승강장 구간 자리(n02_station.json)를 원자료에서 다시 뽑는다. 원자료 없이 도는 official_site 감사가 읽는다"""
+    stop={(a,b) for a,b in con('master.sqlite').execute("select s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id where s.is_stop=1 and s.valid_to='ongoing'")};by=collections.defaultdict(dict);none=[]
+    dot={(n,l):(lo,la) for n,l,la,lo in con('master.sqlite').execute('select node_id,line_id,lat,lon from station_platform where line_id is not null')}
+    for n,l in sorted(stop):
+        es=[e for e,_ in net.at.get(n,()) if l in net.now.get(e,())]
+        if not es or n not in net.pos:continue
+        C=[c for c in W.n02.stations(l,net.name.get(n,n)) if min(gap(p,net.pos[n]) for p in c)<1500]
+        if not C:none.append(f'{net.name.get(n,n)}({l})');continue
+        # 같은 이름의 승강장이 여럿이면(新宿 京王線·京王新線, 折尾 옛 선로) 제 선 60 m 안의 것 가운데 그 노선의 승강장 점(없으면 역 자리)에 가까운 쪽. 한 노선이 승강장을 여럿 쓰면(新宿·大宮·上野) 그 가운데 어느 것도 공식 자리다
+        near=lambda c:min(off((0.0,0.0),plane(net.geo[e]['coords'],p)) for p in c for e in es);c=min(C,key=lambda c:(max(0,round(near(c)-60)),off((0.0,0.0),plane(c,dot.get((n,l),net.pos[n])))));by[l][n]=[[round(v,5) for v in p] for p in simplify(c,3)]
+    log(f'공식 승강장 구간 {sum(map(len,by.values()))}곳, 공식 자료에 없는 곳 {len(none)}: {", ".join(none)}')
+    if '--apply' in sys.argv:
+        with open(SITES,'w',encoding='utf-8') as f:
+            f.write('{\n"설명": '+json.dumps('지금 서는 역의 노선별 공식 승강장 구간 [[경도, 위도]…]. 국토수치정보 N02-24 Station(CC BY 4.0)에서 tools/refit_geometry.py sites --apply가 뽑음. 손으로 고치지 않는다. 우리 역 점·선형과 따로 온 자리라 line_audit의 official_site가 이것으로 선과 점을 잰다',ensure_ascii=False)+',\n"lines": {\n'+',\n'.join(json.dumps(l)+': '+json.dumps(v,separators=(',',':')) for l,v in sorted(by.items()))+'\n}\n}\n')
+    return {}
 def _cut(c,x):
     """선 c의 앞 x m를 자른 나머지"""
     P=plane(c);s=cum(P);q=at(P,s,x);return [(c[0][0]+q[0]/kx_(c[0][1]),c[0][1]+q[1]/KY)]+[p for p,z in zip(c,s) if z>x+.5]
@@ -324,6 +400,7 @@ def excepted(net,kind):
     """geometry_exceptions.json에 그대로 두기로 적은 칸"""
     K={r['edge_key'] for r in json.load(open(os.path.join(ROOT,'data/overrides/geometry_exceptions.json'),encoding='utf-8')) if kind in r['checks'] and 'edge_key' in r}
     return {e for e,(a,b) in net.ends.items() for l in net.ever[e] if f'{l}|{a}|{b}' in K or f'{l}|{b}|{a}' in K}
+def excepted_nodes(kind):return {r['node'] for r in json.load(open(os.path.join(ROOT,'data/overrides/geometry_exceptions.json'),encoding='utf-8')) if kind in r['checks'] and 'node' in r}
 def hook(net,W,log,least=3.0,far=40.0):
     """선 끝이 역까지 간 뒤 120° 넘게 되돌아 시작하는 갈고리: 끝을 나머지 선 위 투영점으로 옮기고, 그 점에 닿던 같은 노선 이웃 칸도 따라 옮긴다"""
     out={};geo={e:[tuple(q) for q in g['coords']] for e,g in net.geo.items()};skip=excepted(net,'tile_back')
@@ -345,13 +422,13 @@ def hook(net,W,log,least=3.0,far=40.0):
 def spur(net,W,log):
     m=con('master.sqlite');seq=collections.defaultdict(list)
     for r,k,e in m.execute('select route_id,seq,edge_id from route_edge order by route_id,seq'):seq[r].append(e)
-    pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};out={}
+    pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};out={};turns=excepted_nodes('tile_back_old')   # 진짜 스위치백(二本木)은 자르지 않는다
     for a,b in sorted(pairs):
         for n in set(net.ends.get(a,()))&set(net.ends.get(b,())):
             if a not in net.geo or b not in net.geo:continue
             i,j=(0 if net.ends[a][0]==n else -1),(0 if net.ends[b][0]==n else -1);A,B=head(net,a,i),head(net,b,j)
-            r=spur_of(A,B,SPUR_NOW if net.now.get(a) and net.now.get(b) else SPUR_OLD)   # 100 m 넘게 겹치면 역까지 들어갔다 나오는 진짜 스위치백 선로다(二本木 275 m)
-            if not r:continue
+            r=spur_of(A,B,SPUR_NOW if net.now.get(a) and net.now.get(b) else SPUR_OLD)
+            if not r or n in turns:continue
             o,g=r;w=split_dir(A,B,o)
             x,y=_cut(A,o)[0],_cut(B,o)[0];oa,ob=(net.geo[e]['source']=='osm' for e in (a,b))
             # OSM 선과 다른 선이 만나면 다른 선 쪽 점을 쓴다(OSM 좌표가 rail.pmtiles로 넘어가지 않게)
@@ -367,7 +444,7 @@ def close(net,W,log,least=1.0,far=90.0,far_moved=150.0):
     상대가 OSM 칸이면 OSM 칸 쪽을 옮긴다(OSM 좌표가 rail.pmtiles로 넘어가지 않게).
     옮긴 역의 옛 자리와 새 자리를 잇는 칸은 150 m까지 본다(高松（旧）–高松 135 m). 때가 달라 함께 있지 않던 같은 노선의 옛 칸끼리도 끝이 20 m 안이면 한 자리로 모은다(前原)"""
     moved={frozenset((r['old'],r['new'])) for r in json.load(open(os.path.join(ROOT,'data/overrides/moved.json'),encoding='utf-8')) if 'old' in r}
-    geo={e:[tuple(q) for q in g['coords']] for e,g in net.geo.items()};out={};osm=lambda e:net.geo[e]['source']=='osm';skip=excepted(net,'tile_gap_old')
+    geo={e:[tuple(q) for q in g['coords']] for e,g in net.geo.items()};out={};ends=[];osm=lambda e:net.geo[e]['source']=='osm';skip=excepted(net,'tile_gap_old')
     life={e:(f,t) for e,f,t in con('master.sqlite').execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")}
     for n in sorted(net.at):
         for e,i in net.at[n]:
@@ -381,7 +458,12 @@ def close(net,W,log,least=1.0,far=90.0,far_moved=150.0):
             v,k,w=(e,i,x) if osm(e) or not osm(x) else (x,j,e)
             c=geo[v] if k==0 else geo[v][::-1];X=project(geo[w],c[0])[1];X=(round(X[0],6),round(X[1],6));t=shift_end(c,X)
             geo[v]=t if k==0 else t[::-1];out[v]=n
+            if osm(v):ends.append(dict(edge=v,end='a' if k==0 else 'b',onto=w))
             log(f'  {net.name.get(n,n)} {v} {net.title(v)} {g:.0f} m → {w}')
+    if ends and '--apply' in sys.argv:
+        # ODbL 가드가 읽는 표: 옮긴 끝은 OSM이 아니라 상대 칸의 점이다
+        p=os.path.join(ROOT,'data/overrides/osm_moved_end.json');d=json.load(open(p,encoding='utf-8'));R={(r['edge'],r['end']):r for r in d['rows']};R.update({(r['edge'],r['end']):r for r in ends})
+        with open(p,'w',encoding='utf-8') as f:f.write('{\n"설명": '+json.dumps(d['설명'],ensure_ascii=False)+',\n"rows": [\n'+',\n'.join(json.dumps(R[k]) for k in sorted(R))+'\n]\n}\n')
     for n in sorted(net.at):
         P=[x for x in net.at[n] if not net.now.get(x[0]) and x[0] not in skip and not osm(x[0])];P.sort(key=lambda x:(x[0] not in out,x[0]))
         for k,(e,i) in enumerate(P):
@@ -537,7 +619,7 @@ def links(net,W,log,least=40.0,far=2500.0):
                 if q and (best is None or q[0]<best[0]):best=(q[0],e,n,q[1],x,y)
         log(f'  {net.name.get(sorted(ns)[0])} {net.name.get(l1)} × {net.name.get(l2)} 원본 {r} m → '+(f'{best[1]} 끝에서 {best[0]:.0f} m' if best else '없음'))
         if best and best[0]<far:rows.append(best)
-    d=json.load(open(LINKS,encoding='utf-8'));d['rows']=[]
+    d=json.load(open(LINKS,encoding='utf-8'));d['rows']=[r for r in d['rows'] if r.get('hand')]
     for _,e,n,c,x,y in rows:
         # 이미 제 선 위인 앞 토막은 뺀다. 첫 점은 제 선 위, 끝 점은 상대 선 위다
         own=[tuple(q) for q in net.geo[e]['coords']];k=max([i for i,q in enumerate(c) if abs(project(own,q)[0])<=1.5] or [0])
@@ -564,10 +646,14 @@ def write(net,out,rule):
     rows=[json.dumps(dict(module='geometry',op='replace',file=os.path.basename(where[e]),key=e,origin=f'선형 다시 맞춤({rule}) {TODAY}',why=out[e][1]),ensure_ascii=False) for e in sorted(out) if where[e].startswith(SRC)]
     k=t.rindex('\n]') if '\n]' in t else t.rindex(']')
     if rows:open(p,'w',encoding='utf-8').write(t[:k]+',\n'+',\n'.join(rows)+t[k:])
+def unmatched(net,n02):
+    """지금 다니는데 공식 선형을 이름으로도 별칭 표(n02_alias.json)로도 못 찾은 노선. 남은 채로 재면 그 노선의 겹침이 「자료 없음」으로 조용히 통과한다"""
+    return sorted(l for l in {l for e in net.now if e in net.geo for l in net.now[e]} if not n02.own(l)[0] and l not in n02.alias)
 def main():
     a=[x for x in sys.argv[1:] if not x.startswith('-')]
     for r in a:
-        net=Net();W=Walker(net,N02(net),gsi_match.RailCL(os.path.join(ROOT,'data/imports/gsi/optimal_bvmap-v1'))) if r in ('theft','branch','shared','links') else None
+        net=Net();W=Walker(net,N02(net),gsi_match.RailCL(os.path.join(ROOT,'data/imports/gsi/optimal_bvmap-v1'))) if r in ('theft','apart','branch','shared','sites','links') else None
+        if W and (u:=unmatched(net,W.n02)):raise SystemExit(f'공식 선형을 못 찾은 현행 노선(n02_alias.json에 짝이나 까닭을 적을 것): {u}')
         print('==',r);out=globals()[r](net,W,print);print(f'바뀔 칸 {len(out)}')
         if '--apply' in sys.argv:write(net,out,r)
 if __name__=='__main__':main()

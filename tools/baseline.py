@@ -2,14 +2,14 @@
 # 건수 기준선 (tools/dev/audit_warn_baseline.json). 감사·대조 도구가 「지금은 받아들인 건수」를 갈래마다 적어 두고, 어느 항목이든 그보다 늘면
 # 엄격 빌드(NORIORI_AUDIT_STRICT=1)가 멈춘다. 줄어도 멈춘다: 헐거운 기준선은 줄어든 만큼의 새 오류를 말없이 받아들인다. 고쳐서 줄었으면
 #   같은 커밋에서 기준선도 조인다(엄격이 아닌 빌드는 알리기만 한다).
-#   갈래: audit_db(경고 항목), audit_ext(경고·보고 항목: 로컬 원자료가 있을 때만 돈다), verify(독립 대조의 어긋남 수)
+#   갈래: audit_db(경고 항목), audit_ext(경고·보고 항목: 로컬 원자료가 있을 때만 돈다), geometry(선형 감사의 한도 바로 밑 틈, 행마다), verify(독립 대조의 어긋남 수)
 #   늘거나 준 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 그 도구를 돌려 그 갈래만 다시 적는다. 다른 갈래는 그대로 둔다.
 #   파일은 항목마다 한 줄(열쇠 → [건수, 제목])이라 바뀐 항목이 diff로 보인다. 제목은 읽는 사람용이고 대조는 열쇠와 건수로만 한다
 # (9회차 B2-19·결정 3-10: audit_db 경고 / 10회차 R4A-02: audit_ext 보고 단계 / RA3N-A04: verify)
 import json,os
 PATH=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dev','audit_warn_baseline.json')
-HEAD='건수 기준선. 항목이 이 수보다 늘면 엄격 빌드가 멈춘다(tools/baseline.py). 다시 적기: NORIORI_AUDIT_REBASE=1로 그 도구(audit_db.py·audit_ext.py·verify.py)를 돌린다'
-SECTIONS=('audit_db','audit_db_rows','audit_ext','verify')
+HEAD='건수 기준선. 항목이 이 수보다 늘면 엄격 빌드가 멈춘다(tools/baseline.py). 다시 적기: NORIORI_AUDIT_REBASE=1로 그 도구(audit_db.py·audit_ext.py·check_geometry.py·verify.py)를 돌린다'
+SECTIONS=('audit_db','audit_db_rows','audit_ext','geometry','geometry_rows','verify')
 # 건수뿐 아니라 행까지 견주는 항목. 하나를 풀고 다른 하나가 새로 생기면 건수로는 보이지 않는다. 행 열쇠는 「ID 종류」이고 K265d는 글의 지문을 붙인다. 갈래 「…_rows」에 한 줄씩 적는다
 ROWS=('K265d','K278')
 def load():

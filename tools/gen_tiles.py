@@ -6,7 +6,7 @@ from lib import *
 from common import file_sha256
 from map_points import MapPoints,nearest,apart
 from line_audit import end_turn,audit_all
-from line_ends import judged_by,gap_m,cut_at_contact
+from line_ends import judged_by,gap_m,cut_at_contact,moved_ends
 from line_gaps import measure
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
@@ -44,10 +44,10 @@ def feature(eid,num,g):
 OSM_PTS=set()
 _GEO_PTS={(round(c[0],6),round(c[1],6)) for g_ in geo.values() for c in g_['coords']}|{(round(v_[1],6),round(v_[0],6)) for v_ in pos.values()}
 # 옛 끝 틈을 없애느라 이웃 N02·지리원 선 위 투영점으로 옮긴 OSM 칸의 끝(refit_geometry close)은 그 선에서 온 점이다
-for e_,g_ in osm.items():
-    for i_,n_ in ((0,ENDS.get(e_,(None,None))[0]),(-1,ENDS.get(e_,(None,None))[1])):
-        c=g_['coords'][i_]
-        if any(nearest(c[1],c[0],geo[x_]['coords'])[0]<3e-4 for x_ in at.get(n_,()) if x_ in geo):_GEO_PTS.add((round(c[0],6),round(c[1],6)))
+# 그 끝은 osm_moved_end.json에 (칸, 끝, 점이 온 칸)으로 적힌 것뿐이다. 다른 선에 우연히 0.3 m 안으로 놓인 OSM 끝은 OSM 좌표로 본다. 적힌 끝이 그 칸의 선 위에 없으면 표가 낡은 것이라 멈춘다
+_mv,_bad=moved_ends(json.load(open(os.path.join(ROOT,'data','overrides','osm_moved_end.json'),encoding='utf-8'))['rows'],osm,geo)
+if _bad:raise SystemExit(f'osm_moved_end.json: 적힌 칸의 선 위에 없는 OSM 끝 {_bad[:10]}')
+_GEO_PTS|=_mv
 for g_ in osm.values():
     for c in g_['coords']:
         k_=(round(c[0],6),round(c[1],6))
@@ -706,8 +706,11 @@ spots_={n_:[(x_,y_)] for n_,(y_,x_) in pos.items()}
 for n_,y_,x_ in m.execute('select node_id,lat,lon from platform'):spots_.setdefault(n_,[]).append((x_,y_))
 AUDIT.update(audit_all(RAW,LINE_OUT,ENDS,lines_of,now_,life,DRAWN,DOTS,spots_,seq_,{n_ for n_,(_,t_) in span_.items() if t_>='9999-12-31'},span_,NODE_GRP,
     {e_ for e_ in LINE_OUT if lines_of[e_]&street_},{l_ for l_,t_ in nm.execute("select entity_id,text from name where entity_type='line' and lang='ja'") if t_.endswith('新幹線')},
-    json.load(open(os.path.join(ROOT,'data','overrides','shared_track.json'),encoding='utf-8'))))
+    json.load(open(os.path.join(ROOT,'data','overrides','shared_track.json'),encoding='utf-8')),
+    {(n_,l_):c_ for l_,v_ in json.load(open(os.path.join(ROOT,'data','overrides','n02_station.json'),encoding='utf-8'))['lines'].items() for n_,c_ in v_.items()}))
 json.dump(AUDIT,open(os.path.join(BUILD,'map_audit.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+# 그린 선과 점 그대로. 회귀(tools/dev/regression/shape.py)가 감사 결과가 아니라 이 좌표를 따로 잰다 (배포하지 않음)
+json.dump(dict(lines=LINE_OUT,raw=RAW,dots={n_:[[k_,p_[1],p_[0]] for k_,p_,_ in v_] for n_,v_ in sorted(DRAWN.items())}),open(os.path.join(BUILD,'map_lines.json'),'w',encoding='utf-8'),separators=(',',':'))
 print('지도 점검',{k:len(v) for k,v in AUDIT.items() if k not in ('osm_drawn','platform_on')})
 # 기본 배경은 앱에 넣는다. 인터넷이 없어도 일본 윤곽과 도도부현 경계가 보인다 (설계 §13). 원본은 tools/gen_base.sh
 BASE=os.path.join(ROOT,'data','base')
@@ -749,21 +752,15 @@ def build_pack(PACK):
  left join edge_km k on k.edge_id=p.edge_id where p.m is not coalesce(r.m,k.m))''')
     # 여객 영업 이력이 없는 화물선(rule_class hidden)은 DB에만 둔다(사용자 결정 2026-11-09). 앱 판에서는 그 노선·계통·칸·전용 노드를 뺀다.
     # 분모 단위·정차·이음이 없어도 칸 수명(edge_life)이 남으면 변경 소식·위치 미확인 표식에 나오기 때문이다 (9회차 F)
-    _tabs={r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")}
-    _cols=lambda t_:{c_[1] for c_ in db.execute(f'pragma table_info({t_})')}
-    HL=[r_[0] for r_ in db.execute("select id from line where rule_class='hidden'")]
-    if HL:
-        db.execute('create temp table _hl(id primary key)');db.executemany('insert into _hl values (?)',[(x,) for x in HL])
-        db.execute('create temp table _hr as select id from route where line_id in (select id from _hl)')
-        db.execute('create temp table _he as select id from edge where id in (select edge_id from edge_attr where line_id in (select id from _hl)) and id not in (select edge_id from edge_attr where line_id not in (select id from _hl))')
-        db.execute('create temp table _hn as select id from node where id in (select from_node from edge where id in (select id from _he) union select to_node from edge where id in (select id from _he)) '
-                   'and id not in (select from_node from edge where id not in (select id from _he) union select to_node from edge where id not in (select id from _he)) '
-                   'and id not in (select node_id from route_stop where route_id not in (select id from _hr))')
-        for t_ in sorted(_tabs):
-            c_=_cols(t_)
-            for col_,tmp_ in (('line_id','_hl'),('route_id','_hr'),('edge_id','_he'),('node_id','_hn'),('anchor_node','_hn')):
-                if col_ in c_:db.execute(f'delete from {t_} where {col_} in (select id from {tmp_})')
-            if t_ in ('line','route','edge','node'):db.execute(f"delete from {t_} where id in (select id from {dict(line='_hl',route='_hr',edge='_he',node='_hn')[t_]})")
+    # 지울 행은 선언한 참조 열(tools/schema.py의 >표)이 숨긴 대상을 가리키는 행이다. 열 이름을 여기 적어 두면 새 표·열(other_line_id, from_node …)을 놓친다
+    HID=schema.hidden_ids(db)
+    if HID['line']:
+        for k_,v_ in HID.items():
+            db.execute(f'create temp table _h_{k_}(id primary key)');db.executemany(f'insert into _h_{k_} values (?)',[(x_,) for x_ in sorted(v_)])
+        for t_ in schema.tables('master',pack=True):
+            if t_.name in HID:db.execute(f'delete from {t_.name} where id in (select id from _h_{t_.name})');continue
+            for c_ in t_.cols:
+                if c_.ref in HID:db.execute(f'delete from {t_.name} where {c_.name} in (select id from _h_{c_.ref})')
         db.execute('delete from station_group where id not in (select group_id from node where group_id is not null)')
     db.commit();db.close()
     # 줄인 사본에서 선언대로 새 파일을 만든다: 팩에 넣는 열만, 행은 원래 차례(rowid)대로. 색인·뷰도 선언에서 온다
@@ -781,6 +778,9 @@ def build_pack(PACK):
     if sorted(db.execute('select table_name,column_name,type,required from pack_contract'))!=schema.contract_rows('master'):_bad.append(('pack_contract가 선언과 다름',))
     if dict(db.execute('select key,value from pack_meta')).get('schema_version')!=str(schema.PACK_SCHEMA):_bad.append(('pack_meta의 스키마 판이 선언과 다름',))
     if _bad:raise SystemExit(f'팩이 스키마 선언(tools/schema.py)과 다릅니다: {_bad}')
+    # 앱이 받는 두 파일(이 사본과 names.sqlite)끼리 가리키는 대상이 모두 있는가. 컴파일 끝의 검사는 화물선을 빼기 전의 DB만 본다
+    _bad=schema.check_refs(db,nm,pack=True)
+    if _bad:raise SystemExit(f'팩에 없는 대상을 가리키는 값이 있습니다({len(_bad)}): {_bad[:20]}')
     db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp);os.remove(tmp2)
 PACK=os.path.join(BUILD,'pack-master.sqlite')
 build_pack(PACK)

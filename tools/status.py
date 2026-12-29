@@ -141,7 +141,7 @@ def _colors_md():
     for r_,a_,b_,k_ in m.execute("select route_id,from_node,to_node,kind from line_hue where valid_to='ongoing'"):
         for i_ in range(*net_.span(r_,a_,b_)):kinds_[(r_,i_)]=k_
     # 두 계통이 함께 지나는 칸은 한 번만 센다(먼저 나온 계통의 갈래)
-    at_={e_:kinds_.get((r_,i_)) for r_ in sorted(net_.edge,reverse=True) for i_,e_ in net_.edge[r_].items()}
+    at_={e_:kinds_.get((r_,i_)) for r_ in sorted(net_.edge,reverse=True) for i_,v_ in net_.edge[r_].items() for e_ in v_}
     by_=collections.Counter()
     for e_,k_ in m.execute("select a.edge_id,k.km from edge_attr a join edge_km k on k.edge_id=a.edge_id join edge_life l on l.edge_id=a.edge_id "
                            "where a.valid_to='ongoing' and l.valid_to='ongoing' and l.status='open' and a.denominator_class!='hidden' group by a.edge_id"):by_[at_.get(e_)]+=k_ or 0

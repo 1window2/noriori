@@ -86,7 +86,7 @@ t('hub_pair',['hub_id','node_a','node_b','valid_from','valid_to','overlap','basi
 # 환승 쌍이거나 같은 역이면 멈춘다: ① 같은 쌍이 겹치는 때에 hub_pair에도 있음 ② 같은 역 묶음이거나 지도가 한 역으로 그림(station_platform의 같은 hub_id).
 # hub_pair의 hub_id로 재지 않는다. 그것은 이어진 쌍을 모두 묶은 덩어리라 大江橋와 京阪 淀屋橋가 Osaka Metro 淀屋橋를 거쳐 하나다
 _mapst=collections.defaultdict(set)
-for h_,n_ in db.execute('select hub_id,node_id from station_platform'):_mapst[n_].add(h_)
+for h_,n_ in db.execute('select hub_id,node_id from station_platform order by 1,2'):_mapst[n_].add(h_)
 _hpd=collections.defaultdict(list)
 for _,a_,b_,f_,u_,_,_ in _hp:_hpd[frozenset((a_,b_))].append((f_,u_))
 _wp=[]
@@ -274,7 +274,7 @@ _lp=[r_ for r_ in _lp if _lp_live(r_)]
 t('line_period',['line_id','from_node','to_node','kind','name_ja','kana','operator_id','member_line_id','valid_from','valid_to','source'],_lp)
 # 어느 칸·노선 이력에도 쓰이지 않는 사업자는 내지 않는다 (9-2회차 사용자 결정 3-3, 2026-12-04). 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꾸면
 # 원천 쪽 ID만 표에 남는다(筑豊鉄道 → 筑豊鉱業鉄道, ドリーム開発 → ドリーム交通, 京福電気鉄道(福井) → 京福電気鉄道, 大夕張鉄道 → 三菱鉱業). 이름·별칭도 함께 뺀다
-_op_used={r_[0] for r_ in db.execute('select operator_id from edge_attr where operator_id is not null union select operator_id from line_period where operator_id is not null')}
+_op_used={r_[0] for r_ in db.execute('select operator_id from edge_attr where operator_id is not null union select operator_id from line_period where operator_id is not null order by 1')}
 _op_unused=sorted(set(ops)-_op_used)
 db.executemany('delete from operator where id=?',[(o_,) for o_ in _op_unused])
 names[:]=[x for x in names if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
@@ -299,13 +299,13 @@ t('line_gauge',['line_id','from_node','to_node','gauge','system','valid_from','v
 # 칸마다 값이 있으면 근거(*_src)가 있어야 한다. 꺼진 출처(data/sources.json의 wikidata)를 근거로 한 칸은 뺀다. 운영사가 노선 기호 꼴을 막으면(badge_policy.json)
 # 그 운영사 노선과 그 노선을 지나는 계통 행의 꼴을 비운다(앱은 공통 배지로 그림)
 import colors as _colors,emblems as _emb
-_RLINE={r_[0]:r_[1] for r_ in db.execute('select id,line_id from route')}
+_RLINE={r_[0]:r_[1] for r_ in db.execute('select id,line_id from route order by id')}
 _RNODES=collections.defaultdict(set)
-for r_ in db.execute('select route_id,node_id from route_stop'):_RNODES[r_[0]].add(r_[1])
+for r_ in db.execute('select route_id,node_id from route_stop order by route_id,seq'):_RNODES[r_[0]].add(r_[1])
 _SVROUTES=collections.defaultdict(set)
-for r_ in db.execute('select service_id,route_id from service_part'):_SVROUTES[r_[0]].add(r_[1])
+for r_ in db.execute('select service_id,route_id from service_part order by service_id,edition,seq'):_SVROUTES[r_[0]].add(r_[1])
 _LOPS=collections.defaultdict(list)
-for r_ in db.execute('select line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr where operator_id is not null'):_LOPS[r_[0]].append((r_[1],r_[2],r_[3]))
+for r_ in db.execute('select line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr where operator_id is not null order by line_id,edge_id,valid_from_lo,operator_id'):_LOPS[r_[0]].append((r_[1],r_[2],r_[3]))
 _BP={x_['operator']:x_ for x_ in ovr('badge_policy.json')['rows']}
 for o_ in _BP:
     if o_ not in ops:err('badge_policy_operator',o_)
@@ -405,7 +405,7 @@ def _named_start(s_,m_):
     if not m_ or m_[1][0] or not m_[2] or not re.search(r'(?<!\d)'+re.escape(m_[2])+r'(?:系統|号線|号系統)',s_['ja']):return m_
     f_=min((e_.get('from') for e_ in s_['editions']),key=lambda v_:lohi(v_)[0] or '0000' if v_ else '0000')
     return (m_[0],(f_,m_[1][1]))+m_[2:-1]+(m_[-1]+' | 시작: 이름의 번호라 계통의 첫 판부터',) if f_ else m_
-_sc=[];_svid={r_[0] for r_ in db.execute('select id from service')}
+_sc=[];_svid={r_[0] for r_ in db.execute('select id from service order by id')}
 for s0_ in ovr('services.json'):
     # 정의에는 있는데 컴파일한 계통(data/source/services)에 없으면 기호가 소리 없이 빠진다. 계통부터 시드에 넣는다
     if s0_['id'] not in _svid:
@@ -417,7 +417,7 @@ for s0_ in ovr('services.json'):
         m_=_named_start(s0_,_mark(s0_['id'],'service',x_,base_=s0_))
         if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
 # 기호 행이 계통이 생기기 전이나 끝난 뒤에만 걸치면 쓰일 날이 없다. 정의는 두고 DB에는 넣지 않는다(tools/audit_services.py K264b)
-_svspan={i_:(a_,b_) for i_,a_,b_ in db.execute('select id,valid_from_lo,valid_to_hi from service')}
+_svspan={i_:(a_,b_) for i_,a_,b_ in db.execute('select id,valid_from_lo,valid_to_hi from service order by id')}
 def _svlive(r_):
     lo_,_,_,hi_=per4(*r_[2]);a_,b_=_svspan[r_[0]];return a_<hi_ and lo_<b_
 _scout=[r_[0] for r_ in _sc if not _svlive(r_)];_sc=[r_ for r_ in _sc if _svlive(r_)]
@@ -428,7 +428,7 @@ _service_marks=[(o_,)+sec_+per_+(c_,s_,e_,w_,src_) for o_,sec_,per_,c_,s_,e_,w_,
 # data/overrides/service_aliases.json에서 sections를 가진 행: 노선의 한 구간에 붙은 애칭. 계통이 아니라 찾는 말이라 대상 노선과 구간만 master에 두고 글은 이름 DB가 가진다
 _as=[];_asid={}
 _rseq={}
-for r_ in db.execute('select route_id,seq,node_id from route_stop'):_rseq.setdefault(r_[0],{}).setdefault(r_[2],r_[1])
+for r_ in db.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_rseq.setdefault(r_[0],{}).setdefault(r_[2],r_[1])
 for text_,v_ in ovr('service_aliases.json').items():
     if 'sections' not in v_:continue
     i_=v_.get('id')

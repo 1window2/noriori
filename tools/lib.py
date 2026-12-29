@@ -169,12 +169,20 @@ def rows_by(rows,key,into=None):
     into=collections.defaultdict(list) if into is None else into
     for r in rows:into[key(r)].append(r)
     return into
-def per4(valid_from,valid_to,base=None):
+def base4(rows):
+    """기간 없는 기본 이름 행의 4열. rows는 같은 대상의 기간 행 (시작 이른 날, 시작 늦은 날, 끝 이른 날, 끝 늦은 날)이다 (DESIGN §14).
+    기본 이름은 기간 행이 덮지 않는 날의 이름이다: 가장 늦게 끝난 기간 행의 끝부터 앞으로 쭉이고, 끝나지 않은 기간 행이 있으면(폐역의 마지막 이름)
+    첫 기간 행이 시작하기 전까지다. 기간 행이 처음부터 끝까지 덮어 남는 날이 없으면 None"""
+    if not rows:return (MIND,MIND,MAXD,MAXD)
+    e=max((r[3],r[2]) for r in rows)
+    if e[1]<MAXD:return (e[1],e[0],MAXD,MAXD)
+    s=min((r[0],r[1]) for r in rows)
+    return (MIND,MIND)+s if s[0]>MIND else None
+def per4(valid_from,valid_to):
     """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (DESIGN §14).
-    끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31.
-    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (DESIGN §14).
+    끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31. 기간 없는 기본 이름 행은 base4다.
     DB의 기간 4열은 이 함수만 만든다(compile t()). 하루짜리 날짜 열의 _lo·_hi는 lohi 그대로다"""
-    a=lohi(valid_from) if valid_from is not None else (base or (MIND,MIND))
+    a=lohi(valid_from) if valid_from is not None else (MIND,MIND)
     b=lohi(valid_to) if valid_to is not None else (MAXD,MAXD)
     return (a[0],a[1],b[0],b[1])
 

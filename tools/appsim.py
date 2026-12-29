@@ -2081,7 +2081,8 @@ def sweep(A, R):
     for e, rows in A._attrs.items():
         for a in rows:
             # 여객 영업 이력이 없는 화물선(hidden)은 DB에만 두어 단위가 없다 (사용자 결정 2026-11-09)
-            if a["denominator_class"] == "hidden":
+            # 나뉜 역을 잇는 0 km 칸(zero)도 단위가 없다
+            if a["denominator_class"] in ("hidden", "zero"):
                 continue
             for c, k in (("on", a["lineage_id"]), ("off", a["carryover_group"])):
                 if (k + ":" + e, c) not in A.units:
@@ -2348,7 +2349,8 @@ def sweep2(A, R):
     miss = {}
     for lang in ("ja", "ko", "en"):
         miss[lang] = A.db.execute("SELECT count(*) FROM node_public p WHERE NOT EXISTS (SELECT 1 FROM nm.name n WHERE n.entity_type='node' AND n.entity_id=p.id AND n.lang=? AND n.line_id IS NULL)", (lang,)).fetchone()[0]
-    l = A.db.execute("SELECT count(*) FROM line p WHERE (SELECT count(DISTINCT lang) FROM nm.name n WHERE n.entity_type='line' AND n.entity_id=p.id AND n.line_id IS NULL)<3").fetchone()[0]
+    # 숨은 화물선은 팩에 없어 이름도 싣지 않는다(c6_names의 hidden_name)
+    l = A.db.execute("SELECT count(*) FROM line p WHERE coalesce(p.rule_class,'')<>'hidden' AND (SELECT count(DISTINCT lang) FROM nm.name n WHERE n.entity_type='line' AND n.entity_id=p.id AND n.line_id IS NULL)<3").fetchone()[0]
     R.add("S19", "공개 노드·노선 이름 언어별 빠짐", "0", f"node {miss}, line {l}", not any(miss.values()) and l == 0)
     # S20 숨은 분기의 부모 화면 표시
     miss, have = [], 0

@@ -12,9 +12,9 @@ CADENCES=('regular','weekend','seasonal','historical')
 # 정차역 목록의 근거 등급: 공식 자료·당시 시각표 지면, 전 편을 옮겨 적은 표(사라진 시각표 전사 자료실), 그 밖의 개인 정리물, 백과 단독. 감사 K304가 등급마다 다르게 본다
 TIERS=('verified_primary','verified_transcription','personal_supported','wiki_only')
 USES=('stop','partial','board_only','alight_only')
-_nodes={r_[0] for r_ in db.execute('select id from node')}
-_routes={r_[0] for r_ in db.execute('select id from route')}
-_on=set(db.execute('select r.route_id,e.from_node from route_edge r join edge e on e.id=r.edge_id'))|set(db.execute('select r.route_id,e.to_node from route_edge r join edge e on e.id=r.edge_id'))
+_nodes={r_[0] for r_ in db.execute('select id from node order by id')}
+_routes={r_[0] for r_ in db.execute('select id from route order by id')}
+_on=set(db.execute('select r.route_id,e.from_node from route_edge r join edge e on e.id=r.edge_id order by r.route_id,r.seq'))|set(db.execute('select r.route_id,e.to_node from route_edge r join edge e on e.id=r.edge_id order by r.route_id,r.seq'))
 def _keys(who_,x_,must_,may_=()):
     bad_=sorted((set(x_)-set(must_)-set(may_))|(set(must_)-set(x_)))
     if bad_:err('train_keys',(who_,bad_))

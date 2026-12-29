@@ -50,8 +50,10 @@ def overlap(a,b,tol=3.0,reach=600.0,step=1.0):
     r=max(3.0,min(ok,10.0));u=at(A,s,r);v=at(B,t,r)
     o=((A[0][0]+B[0][0])/2,(A[0][1]+B[0][1])/2)
     return ok,180.0-deg((u[0]-o[0],u[1]-o[1]),(v[0]-o[0],v[1]-o[1]))
-def side_steps(coords,lo=5.0,hi=100.0,turn=60.0,arm=15.0):
-    """옆으로 튀는 단: 짧은 토막(lo~hi m) 하나를 사이에 두고 서로 반대로 꺾여(양쪽 모두 turn도 넘게) 앞뒤가 다시 나란한 곳 [(어긋남 m, 앞 각, 뒤 각, 자리)]"""
+STEP_WIDE=40.0
+def side_steps(coords,lo=5.0,hi=100.0,turn=45.0,wide=60.0,arm=15.0):
+    """옆으로 튀는 단: 짧은 토막(lo~hi m) 하나를 사이에 두고 서로 반대로 꺾여(양쪽 모두 turn도 넘게) 앞뒤가 다시 나란한 곳 [(어긋남 m, 앞 각, 뒤 각, 자리)].
+    40 m를 넘는 토막은 산악 노선의 진짜 굽이가 45~59°로 잡히므로 wide도를 넘을 때만 단으로 본다"""
     P=plane(coords);s=cum(P);out=[];n=len(P)
     def head(i,j,sg):
         """i에서 sg 쪽으로 arm m 간 점까지의 방향"""
@@ -68,7 +70,7 @@ def side_steps(coords,lo=5.0,hi=100.0,turn=60.0,arm=15.0):
             v=(P[j][0]-P[i][0],P[j][1]-P[i][1]);a=head(i,j,-1);b=head(j,i,1)
             sg=lambda u,w:math.copysign(deg(u,w),u[0]*w[1]-u[1]*w[0])
             x,y=sg(a,v),sg(v,b)
-            if x*y<0 and abs(x)>=turn and abs(y)>=turn and deg(a,b)<75:hit=(round(l,1),round(x),round(y),tuple(coords[i]),j)
+            if x*y<0 and min(abs(x),abs(y))>=(turn if l<=STEP_WIDE else wide) and deg(a,b)<75:hit=(round(l,1),round(x),round(y),tuple(coords[i]),j)
         if hit:out.append(hit[:4]);i=hit[4]
         i+=1
     return out
@@ -161,11 +163,16 @@ def shared_pairs(line,now,step=10.0):
             if v>=SHARE_MIN:k=(min(e,x),max(e,x));out[k]=max(v,out.get(k,0))
     return out
 def track_theft(line,now,table):
-    """공용 선로 표(shared_track.json)에 없는 겹침과, 표에 있으나 이제 겹치지 않는 행"""
-    P=shared_pairs(line,now);L={frozenset(r['lines']) for r in table['lines']};T={tuple(r['edges']) for r in table['edges']}
-    ok=lambda a,b:any(frozenset((x,y)) in L for x in now[a] for y in now[b])
-    return ([dict(edge=a,other=b,m=v) for (a,b),v in sorted(P.items()) if (a,b) not in T and not ok(a,b)],
-            [list(k) for k in sorted(T) if k not in P or ok(*k)])
+    """공용 선로 표(shared_track.json)에 없는 겹침·행의 상한(max_overlap_m)보다 길어진 겹침과, 표에 있으나 이제 겹치지 않는 행. 노선 쌍(lines) 행의 길이는 그 두 노선이 겹친 모든 칸의 합이다"""
+    P=shared_pairs(line,now);L={frozenset(r['lines']):r.get('max_overlap_m',0) for r in table['lines']};T={tuple(r['edges']):r.get('max_overlap_m',0) for r in table['edges']}
+    pair=lambda a,b:next((k for k in (frozenset((x,y)) for x in sorted(now[a]) for y in sorted(now[b])) if k in L),None)
+    out=[];sums={k:[0,None] for k in L}
+    for (a,b),v in sorted(P.items()):
+        k=pair(a,b)
+        if k:sums[k][0]+=v;sums[k][1]=sums[k][1] or (a,b)
+        elif v>T.get((a,b),0):out.append(dict(edge=a,other=b,m=v,**({'limit':T[(a,b)]} if (a,b) in T else {})))
+    out+=[dict(edge=e[0],other=e[1],m=v,limit=L[k],lines=sorted(k)) for k,(v,e) in sorted(sums.items(),key=lambda x:sorted(x[0])) if v>L[k]]
+    return out,[list(k) for k in sorted(T) if k not in P or pair(*k)]+[sorted(k) for k,(v,_) in sorted(sums.items(),key=lambda x:sorted(x[0])) if not v]
 # ② 가지 고르기
 BRANCH_OFF=60.0
 def branch_station(pos,line,at,now,live):
@@ -177,10 +184,31 @@ def branch_station(pos,line,at,now,live):
         v=min(off_line(p,line[e]) for p in pos[n] for e in es)
         if v>BRANCH_OFF:out.append(dict(node=n,line=min(now[es[0]]),off_m=round(v,1)))
     return out
+# ②-2 점에 붙이기 전의 공식 자리. 여러 노선이 쓰는 역과 종착역까지 노선마다 본다
+SITE_OFF=60.0
+def official_site(sites,line,at,now,drawn,ends):
+    """(역, 노선)의 공식 승강장 구간(n02_station.json, 우리 점·선과 따로 온 자리)에서 그 노선의 그린 선까지(side), 그 노선이 끝나는 역이면 그린 선 끝까지(end), 그 노선의 역 점까지(dot) 60 m를 넘는 곳.
+    점은 이미 선에 붙인 것이라 dot_off_own만으로는 남의 가지를 탄 선, 역 앞에서 끝난 선을 못 본다. 한 노선이 지나가는 역의 dot은 선로를 따라 어긋난 역 좌표라(along) 따로 센다"""
+    out=[]
+    for (n,l),c in sorted(sites.items()):
+        es=[e for e in at.get(n,()) if l in now.get(e,())]
+        if not es:continue
+        c=[tuple(p) for p in c];D=dense(c)
+        v=dict(side=min(off_line(p,line[e]) for p in D for e in es))
+        if len(es)==1 and ends[es[0]][0]!=ends[es[0]][1]:v['end']=off_line(line[es[0]][0 if ends[es[0]][0]==n else -1],c)
+        ps=[p for k,p,_ in drawn.get(n,()) if k==l] or [p for k,p,_ in drawn.get(n,()) if k is None] or [p for _,p,_ in drawn.get(n,())]
+        if ps:v['dot']=min(off_line((p[1],p[0]),c) for p in ps)
+        # 선이 벗어난 것과 점이 어긋난 것이 함께면 선을 적는다: 점의 어긋남(along)은 막지 않으므로 그 이름으로 숨는다(初台·幡ヶ谷)
+        k=max([x for x in ('side','end') if v.get(x,0)>SITE_OFF] or v,key=v.get)
+        if k=='dot' and 'end' not in v and len({x for e in at[n] for x in now.get(e,())})==1:k='along'
+        v['along']=v.get('dot',0)
+        if v[k]>SITE_OFF:out.append(dict(node=n,line=l,off_m=round(v[k],1),kind=k))
+    return out
 # ③ 역 점이 제 선 위에 있나
-DOT_OFF,DOT_OFF_SHARED,DOT_OFF_SHIN,DOT_OFF_OLD=15.0,30.0,60.0,40.0
+DOT_GROUP=50.0   # 한 회사의 두 자리를 한 승강장 점으로 묶는 거리 (DESIGN §7.5). 컴파일(c4_write)의 묶기와 폐선 점의 한도가 이 값 하나를 쓴다: 묶어도 되는 거리면 그 점에서 제 선까지도 그만큼 떨어질 수 있다
+DOT_OFF,DOT_OFF_SHARED,DOT_OFF_SHIN,DOT_OFF_OLD=15.0,30.0,60.0,DOT_GROUP
 def dot_off_own(drawn,line,at,lines_of,now,live,shin=()):
-    """역 점(노선별 승강장, 없으면 그 역의 점)에서 제 노선 선까지. 현행 15 m, 여러 노선이 한 점을 나눠 쓰는 역 30 m, 신칸센과 한 점을 나눠 쓰는 역 60 m, 폐선 40 m"""
+    """역 점(노선별 승강장, 없으면 그 역의 점)에서 제 노선 선까지. 현행 15 m, 여러 노선이 한 점을 나눠 쓰는 역 30 m, 신칸센과 한 점을 나눠 쓰는 역 60 m, 폐선은 묶는 거리(50 m)"""
     out=[]
     for n in sorted(drawn):
         own={l for e in at.get(n,()) for l in lines_of[e]};spot={}
@@ -194,30 +222,35 @@ def dot_off_own(drawn,line,at,lines_of,now,live,shin=()):
             if v>lim:out.append(dict(node=n,line=l,off_m=round(v,1),current=int(cur)))
     return out
 # ⑤ 칸 끝 덧선
-LEG_LEAST,LEG_DEG=10.0,45.0
+LEG_LEAST,LEG_DEG,LEG_BACK=10.0,45.0,120.0
 def end_legs(raw,line,ends):
-    """원본에 없던 덧선(원본 선에서 10 m 넘게 나간 끝)이 45° 넘게 꺾여 닿는 끝. 마지막 곧은 토막이 나간 거리와 같을 때만 덧선이다(더 길면 원래 선의 굽이, 짧으면 휘게 이은 끝)"""
+    """원본에 없던 덧선이 45° 넘게 꺾여 닿는 끝. 120°까지는 원본 선에서 10 m 넘게 나간 끝이고 마지막 곧은 토막이 나간 거리와 같을 때만 덧선이다(더 길면 원래 선의 굽이, 짧으면 휘게 이은 끝).
+    120°를 넘으면 제 선 위로 되돌아온 다리라 옆 거리는 짧다. 원본 끝에서 10 m 넘게 옮겨 간 끝이 원본에 없던 되꺾임으로 닿으면 덧선이다"""
     out=[]
     for e in sorted(line):
         if ends[e][0]==ends[e][1] or len(line[e])<2:continue
         for i in (0,-1):
             v=off_line(line[e][i],raw[e])
-            if v<LEG_LEAST:continue
             l,a=end_leg(line[e],i)
+            if a>LEG_BACK:
+                if l>=LEG_LEAST and dist(line[e][i],raw[e][i])>=LEG_LEAST and end_leg(raw[e],i)[1]<=LEG_BACK:out.append(dict(edge=e,node=ends[e][i],leg_m=round(l,1),deg=round(a),off_m=round(v,1)))
+                continue
+            if v<LEG_LEAST:continue
             if l>=LEG_LEAST and a>=LEG_DEG and v*.95-1<=l<=v*1.15+3:out.append(dict(edge=e,node=ends[e][i],leg_m=round(l,1),deg=round(a),off_m=round(v,1)))
     return out
 # ⑥ 되돌아가는 곁가지
-SPUR_NOW,SPUR_OLD,SPUR_FAR=3.0,10.0,100.0
+SPUR_NOW,SPUR_OLD=3.0,10.0
 def split_dir(a,b,x,arm=60.0):
     """한 점에서 나가는 두 선이 x m 겹친 뒤 갈라져 arm m 더 간 방향 사이의 각. 크면(90° 이상) 역이 곁가지 끝에 있고, 작으면 진짜 스위치백·折返이다"""
     A=plane(a);B=plane(b,a[0]);s,t=cum(A),cum(B);u,v=at(A,s,x),at(B,t,x)
     p,q=at(A,s,min(s[-1],x+arm)),at(B,t,min(t[-1],x+arm));o=((u[0]+v[0])/2,(u[1]+v[1])/2)
     return deg((p[0]-o[0],p[1]-o[1]),(q[0]-o[0],q[1]-o[1]))
 def spur_of(a,b,least):
-    """한 역에서 나가는 두 선이 least m 넘게 겹쳐 되돌아가면 (겹친 m, 각). 100 m 넘게 겹치거나 갈라진 뒤에도 나란하면(80° 안) 실제 스위치백·折返이라 None"""
+    """한 역에서 나가는 두 선이 least m 넘게 겹쳐 되돌아가면 (겹친 m, 각). 갈라진 뒤에도 나란하면(80° 안) 실제 스위치백·折返이라 None. 길이로는 봐주지 않는다:
+    갈라지는 각이 큰 진짜 스위치백(二本木)은 예외 표에 역·노선·m로 적는다"""
     if dist(a[0],b[0])>3:return None
     o,g=overlap(a,b)
-    if o<least or g<120 or o>=SPUR_FAR or (o>=10 and split_dir(a,b,o)<80):return None
+    if o<least or g<120 or (o>=10 and split_dir(a,b,o)<80):return None
     return o,g
 def back_spurs(pairs,line,ends,now):
     """계통 경로에서 잇달아 지나는 두 칸이 역까지 갔다 되돌아오는 곳 (현행 3 m, 폐선 10 m)"""
@@ -298,11 +331,11 @@ def dot_order(drawn,line,ends,lines_of):
         x,y=spot(a),spot(b)
         if x and y and x[1]<=DOT_OFF_OLD and y[1]<=DOT_OFF_OLD and x[0]-y[0]>DOT_BACK:out.append(dict(edge=e,back_m=round(x[0]-y[0],1)))
     return out
-def audit_all(raw,line,ends,lines_of,now,life,drawn,dots,pos,seq,live,span,grp,street,shin,table):
-    """그린 선·점으로 재는 아홉 감사 가운데 두 노선 사이의 틈(line_gaps)을 뺀 것. 이름은 check_geometry의 감사 이름이다"""
+def audit_all(raw,line,ends,lines_of,now,life,drawn,dots,pos,seq,live,span,grp,street,shin,table,sites):
+    """그린 선·점으로 재는 감사 가운데 두 노선 사이의 틈(line_gaps)을 뺀 것. 이름은 check_geometry의 감사 이름이다"""
     at={}
     for e in sorted(line):
         for n in set(ends[e]):at.setdefault(n,[]).append(e)
     pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};theft,idle=track_theft(raw,now,table)
-    return dict(track_theft=theft,track_theft_idle=idle,branch_station=branch_station(pos,line,at,now,live),dot_off_own=dot_off_own(drawn,line,at,lines_of,now,live,shin),end_leg=end_legs(raw,line,ends),
+    return dict(track_theft=theft,track_theft_idle=idle,branch_station=branch_station(pos,line,at,now,live),official_site=official_site(sites,line,at,now,drawn,ends),dot_off_own=dot_off_own(drawn,line,at,lines_of,now,live,shin),end_leg=end_legs(raw,line,ends),
         back_spur=back_spurs(pairs,line,ends,now),source_step=source_steps(seq,line,ends,street),old_gap=old_ends(line,ends,lines_of,now,life),dot_overlap=dot_overlap(dots,grp,span),dot_order=dot_order(drawn,line,ends,lines_of))

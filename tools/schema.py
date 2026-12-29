@@ -49,7 +49,10 @@ class Table:
         if strict and len(self.pk)>1:d.append(f'PRIMARY KEY ({", ".join(self.pk)})')
         return f'CREATE TABLE {self.name} ({", ".join(d)})'
     def index_ddl(self):
-        return ['CREATE INDEX ix_'+re.sub(r'\W+','_',f'{self.name}({ix})')+f' ON {self.name}({ix})' for ix in self.index]
+        # sqlite는 기본 키의 NULL끼리를 서로 다르다고 보아 같은 행을 두 번 받는다. 비울 수 있는 열이 든 여러 열 키에는 NULL을 빈 글자로 본 유일 색인을 함께 만든다
+        null={c.name for c in self.cols if not c.notnull}
+        only=[f'CREATE UNIQUE INDEX ux_{self.name} ON {self.name}('+', '.join(f"COALESCE({k}, '')" if k in null else k for k in self.pk)+')'] if len(self.pk)>1 and null&set(self.pk) else []
+        return only+['CREATE INDEX ix_'+re.sub(r'\W+','_',f'{self.name}({ix})')+f' ON {self.name}({ix})' for ix in self.index]
 TABLES=collections.OrderedDict()
 def T(name,db,cols,**kw):
     if (db,name) in TABLES:raise SystemExit(f'schema: 표를 두 번 선언했습니다 {db}.{name}')
@@ -127,6 +130,8 @@ T('node_move','master','old_node:T!>node new_node:T!>node moved_on:D!',pack=True
 # 정기권·특별한 표만 인정하는 걷는 쌍 (DESIGN §6.1 「환승의 세 갈래」의 도보환승). 한 번에 기록만 읽는다. route_link·hub_pair에는 넣지 않는다
 T('walk_pair','master','node_a:T!>node node_b:T!>node minutes:I! m:I! valid_from:T! valid_to:T! source:T!',pack=True,period=True)
 T('station_split','master','node_a:T!>node node_b:T!>node valid_from:T valid_to:T! edge_id:T>edge source:T!',period=True,pk=('node_a','node_b'))
+# 나눈 역의 계통별 대응 (DEEP-A-03): 나누기 전 판의 기록이 그 계통에서 old_node를 갖고 있으면 [valid_from, valid_to)에는 new_node로 읽는다. 두 노드의 역 묶음이 달라도 된다
+T('route_node_alias','master','route_id:T!>route old_node:T!>node new_node:T!>node valid_from:T! valid_to:T!',pack=True,period=True,index=['route_id,old_node'])
 T('pack_meta','master','key:T* value:T!',pack=True)
 # 동결 뒤 은퇴한 공개·기록 ID의 redirect (DESIGN §2.10, ARCHITECTURE §7.3 #2, tools/redirects.py). split은 옛 ID마다 대상 행이 여럿, tombstone은 new_id NULL.
 # 사슬(대상이 다시 은퇴)도 그대로 싣는다: 앱이 끝까지 따라간다. 그래서 new_id는 참조 검사(>표)를 걸지 않고 컴파일 끝에서 redirects.problems로 본다
@@ -182,6 +187,8 @@ T('name_route','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T!
 T('alias','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kind:T!',pack=True,index=['entity_id','entity_type,entity_id'])
 T('import_station','names','route_id:T!>route text:T! node_id:T!>node',pack=True,pk=('route_id','text'))
 T('search','names','text:T entity_type:T entity_id:T',pack=True,fts='fts5(text,entity_type unindexed,entity_id unindexed,tokenize="unicode61 remove_diacritics 0")')
+# 팩에 넣지 않는 대상(여객 이력이 없는 화물선과 그 계통)의 이름. names.sqlite는 통째로 팩에 들어가므로 여기에 따로 둔다. 감사만 읽는다
+T('hidden_name','master','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kana:T source:T!',pk=('entity_type','entity_id','lang'))
 # -- 팩 계약: 그 파일에 든 표·열. 앱이 팩을 고를 때 한 번 읽어 필요한 표·열이 모두 있는지 본다. required=1은 앱이 읽는 열이다
 for _db in ('master','names'):T('pack_contract',_db,'table_name:T! column_name:T! type:T! required:I!',pack=True,pk=('table_name','column_name'))
 # 뷰. 앱은 node 대신 node_public만 읽는다(한 번이라도 정차역이었던 노드)
@@ -199,8 +206,18 @@ def pack_meta(edition,as_of,floor):
     """pack_meta 행. 스키마 판과 최소 앱 빌드는 이 파일이 정한다"""
     return [('edition',edition),('as_of',as_of),('floor_date',floor),('schema_version',str(PACK_SCHEMA)),('min_app_build',str(MIN_APP_BUILD))]
 
-def check_refs(master,names):
-    """선언한 참조 열(>표)의 값이 그 표의 기본 키에 있는지 두 DB에서 한 번에 본다. 돌려주는 것: [(DB, 표, 열, 없는 값)]"""
+def hidden_ids(con):
+    """팩에 넣지 않는 대상: 여객 영업 이력이 없는 화물선(rule_class hidden)과 그 계통, 그 노선에만 든 칸, 그 칸에만 닿는 노드. con은 master.sqlite"""
+    q=lambda s:{r[0] for r in con.execute(s)}
+    line=q("select id from line where rule_class='hidden'");route={r for r,l in con.execute('select id,line_id from route') if l in line}
+    hid=set();shown=set()
+    for e,l in con.execute('select edge_id,line_id from edge_attr'):(hid if l in line else shown).add(e)
+    edge=hid-shown;ends={e:{a,b} for e,a,b in con.execute('select id,from_node,to_node from edge')}
+    node=set().union(*(ends[e] for e in edge))-set().union(*(v for e,v in ends.items() if e not in edge))-{n for r,n in con.execute('select route_id,node_id from route_stop') if r not in route}
+    return dict(line=line,route=route,edge=edge,node=node)
+def check_refs(master,names,pack=False):
+    """선언한 참조 열(>표)의 값이 그 표의 기본 키에 있는지 두 DB에서 한 번에 본다. 찾기 색인(search)의 대상도 본다. pack이면 팩에 든 표와 열만 본다.
+    돌려주는 것: [(DB, 표, 열, 없는 값)]"""
     con={'master':master,'names':names};ids={}
     def key(tn):
         if tn not in ids:
@@ -208,9 +225,12 @@ def check_refs(master,names):
         return ids[tn]
     bad=[]
     for t in TABLES.values():
-        if t.fts:continue
-        for c in t.cols:
-            if not c.ref:continue
+        if pack and not t.pack:continue
+        if t.fts:
+            bad+=[(t.db,t.name,'entity_id',f'{et}:{v}') for et,v in con[t.db].execute(f'select distinct entity_type,entity_id from {t.name}') if et not in ENTITY or not any(v in key(x) for x in ENTITY[et])];continue
+        for c in t.pack_cols() if pack else t.cols:
+            # 팩에 없는 표를 가리키는 열(station_platform.hub_id)은 배포판에서 값으로만 쓴다
+            if not c.ref or pack and not c.ref.startswith('@') and not table('master',c.ref).pack:continue
             if c.ref.startswith('@'):
                 for et,v in con[t.db].execute(f'select distinct {c.ref[1:]},{c.name} from {t.name} where {c.name} is not null'):
                     if et not in ENTITY or not any(v in key(x) for x in ENTITY[et]):bad.append((t.db,t.name,c.name,f'{et}:{v}'))
@@ -230,7 +250,8 @@ def check_db(con,db,pack=False):
         exp=[(c.name,'' if t.fts else c.type) for c in (t.pack_cols() if pack else t.cols)]
         if got!=exp:bad.append(('열이 다름',n,[x for x in got if x not in exp],[x for x in exp if x not in got]))
         for d in t.index_ddl():
-            if d.split()[2] not in have:bad.append(('없는 색인',d.split()[2]))
+            n_=d.split(' INDEX ')[1].split()[0]
+            if n_ not in have:bad.append(('없는 색인',n_))
     for v in VIEWS.get(db,{}):
         if have.get(v)!='view':bad.append(('없는 뷰',v))
     return bad

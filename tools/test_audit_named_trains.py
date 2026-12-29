@@ -143,7 +143,10 @@ class Audit(unittest.TestCase):
     def test_corridor_link_after_start(s):s.hit('K301','tc_chuo_keihanna','이어지지 않음',sql=[("update track_link set valid_from='2026-01-01',valid_from_lo='2026-01-01',valid_from_hi='2026-01-01' where at_node in('n_nagata_osaka_metro','n_nagata_kintetsu')",)])
     def test_corridor_unknown_start(s):s.hit('K301','tc_nippo_kokura','확인된 첫날이 없음',sql=[("update through_corridor set confirmed_from=null where id='tc_nippo_kokura'",)])
     # 志摩線 白木–五知는 1993-09-11에 새 선로로 옮겼다: 그 앞은 옛 선로가 이어 주므로 흠이 아니고, 옛 선로가 없으면 흠이다
-    def test_corridor_moved_track(s):s.hit('K301','tc_kintetsu_ise_kashikojima','다니지 않음',sql=[("delete from edge_life where edge_id='e_008010'",)])
+    def test_corridor_moved_track(s):
+        # 옛 선로가 없던 것처럼 되면 이설 전 띠가 걸리고, 이설 뒤 띠를 이설 앞으로 늘리면 옛 선로가 같은 두 역을 이었어도 걸린다(앱은 적힌 계통의 칸만 본다)
+        s.hit('K301','tc_kintetsu_ise_kashikojima_1970','없음',sql=[("delete from edge_life where edge_id='e_008010'",)])
+        s.hit('K301','tc_kintetsu_ise_kashikojima','다니지 않음',sql=[("update through_corridor set valid_from='1970-03-01',valid_from_lo='1970-03-01',valid_from_hi='1970-03-01' where id='tc_kintetsu_ise_kashikojima'",)])
     # 近鉄 丹波橋의 1945~1968년은 적어 둔 정차 틈이라 흠이 아니고, 틈 기록 없이 서지 않으면 흠이다
     def test_corridor_unwritten_pause(s):s.hit('K301','tc_kintetsu_kyoto_nara','그때 서는 역이 아님',sql=[("delete from route_stop_gap where node_id='n_kintetsu_tambabashi'",),("update route_stop set valid_to_lo='1945-12-21',valid_to_hi='1945-12-21' where node_id='n_kintetsu_tambabashi'",)])
     def test_corridor_confirmed_too_early(s):s.hit('K301','tc_naruto_tokushima','다니지 않음',sql=[("update through_corridor set confirmed_from='1965-06-01' where id='tc_naruto_tokushima'",)])
@@ -184,7 +187,7 @@ class Audit(unittest.TestCase):
                 if tier is None:e.pop('stops_evidence_tier')
                 if why:e['stops_why']=why
         return edit
-    SUSPECT=(('nt_hamakaze',(0,),'A 정차 간격'),('nt_hokuetsu',(1,),'B 정차역 급감'),('nt_kamome_conventional',(16,),'C 정차 구멍'),('nt_izumo_sleeper',(8,9,10),'D 베낀 목록'))
+    SUSPECT=(('nt_hamakaze',(0,),'A 정차 간격'),('nt_hokuetsu',(1,),'B 정차역 급감'),('nt_kamome_conventional',(18,),'C 정차 구멍'),('nt_izumo_sleeper',(11,12,13),'D 베낀 목록'))
     def test_lists_wiki_only(s):
         for t,ks,rule in s.SUSPECT:s.hit('K304a',t,rule,edit=s.tier(t,ks,'wiki_only'))
     def test_lists_transcribed(s):
@@ -198,7 +201,7 @@ class Audit(unittest.TestCase):
         for t,ks,_ in s.SUSPECT:
             got=s.go(edit=s.tier(t,ks,'wiki_only','시험: 정말 이렇게 섰다'),only=(t,));s.assertEqual([r for k in('K304a','K304b') for r in got[k] if r[1] in ks],[])
     # 베낀 목록은 이어진 판이 모두 백과 단독일 때만이다. 하나라도 따로 확인했으면 그 목록은 받친 것이다
-    def test_copied_list_checked_once(s):s.assertEqual([r for r in s.go(edit=s.tier('nt_izumo_sleeper',(8,10),'wiki_only'),only=('nt_izumo_sleeper',))['K304a'] if 'D 베낀' in str(r)],[])
+    def test_copied_list_checked_once(s):s.assertEqual([r for r in s.go(edit=s.tier('nt_izumo_sleeper',(11,13),'wiki_only'),only=('nt_izumo_sleeper',))['K304a'] if 'D 베낀' in str(r)],[])
     # 1차 자료로 확인한 판이 같은 두 역 사이를 똑같이 지나치면 정차 간격이 아니다
     def test_gap_seen_in_primary(s):
         def edit(d):s.tier('nt_hamakaze',(0,),'wiki_only')(d);s.tier('nt_hamakaze',(1,),'verified_primary')(d)

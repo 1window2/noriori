@@ -28,13 +28,13 @@ ENT={'line_mark':'line_id','service_mark':'service_id','name':'entity_id','name_
      'route_parallel':'route_id','route_temp_window':'route_id','track_link':'at_node','hub_pair':'hub_id','walk_pair':'node_a','station_split':'node_a','stop_direction':'node_id',
      'service':'id','service_edition':'service_id','denominator_unit':'edge_id','route':'id','closed_section':'line_id','map_marker':'id','node_move':'old_node',
      'bus_section':'line_id','line_hue':'line_id','service_hue':'service_id','line_own_hue':'line_id','station_number':'coalesce(line_id,service_id)',
-     'named_train':'id','named_train_edition':'train_id','through_corridor':'id'}   # 역 번호는 노선(계통)째 붙으므로 날짜도 주인 하나로 찾는다
+     'named_train':'id','named_train_edition':'train_id','through_corridor':'id','route_node_alias':'old_node'}   # 역 번호는 노선(계통)째 붙으므로 날짜도 주인 하나로 찾는다
 # 다른 표의 기간을 옮겨 적은 파생 표
 DERIVED={'route_link','route_link_reverse','route_link_carryover','route_parallel','route_stop_select','route_stop_gap','route_stop_carryover','denominator_unit',
-         'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair','walk_pair','line_hue','service_hue','line_own_hue'}
+         'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair','walk_pair','line_hue','service_hue','line_own_hue','route_node_alias'}
 TL={'line_mark':'노선 기호','service_mark':'계통 기호','name':'이름','route_stop':'정차','route_stop_period':'정차 기간','junction':'분기','edge_life':'구간','edge_km_period':'km 기간','line_period':'노선 기간',
     'line_gauge':'궤간','archive_stop':'열람 전용 역','archive_line':'열람 전용 노선','track_link':'선로 연결','stop_direction':'편방향 정차','season_off':'계절 운휴',
-    'node_move':'이설','station_split':'나뉜 역','service':'계통','service_edition':'계통 판','route_temp_window':'임시 영업','edge_one_way':'한 방향','line_dup':'겹친 노선',
+    'node_move':'이설','station_split':'나뉜 역','route_node_alias':'나뉜 역의 계통별 대응','service':'계통','service_edition':'계통 판','route_temp_window':'임시 영업','edge_one_way':'한 방향','line_dup':'겹친 노선',
     'bus_section':'대행 버스','route':'계통','route_link':'직통·이음','route_link_reverse':'직통·이음(역방향)','route_link_carryover':'직통·이음(이관)',
     'route_parallel':'병주','route_stop_select':'정차 선택','route_stop_gap':'정차 틈','route_stop_carryover':'정차(이관)','denominator_unit':'분모 단위',
     'edge_attr':'칸 속성','closed_section':'폐지 구간','map_marker':'지도 표식','stop_mark':'정차 표시','stop_mark_route':'정차 표시','name_route':'계통별 이름',

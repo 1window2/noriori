@@ -14,6 +14,7 @@ C=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8'))['cases']
 m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.join(B,'names.sqlite'))
 NM=collections.defaultdict(list)
 for t,i,lg,x,k,li,vf,vt in n.execute('select entity_type,entity_id,lang,text,kana,line_id,valid_from,valid_to from name'):NM[t,i].append((lg,x,k,li,vf,vt))
+for t,i,lg,x,k in m.execute('select entity_type,entity_id,lang,text,kana from hidden_name'):NM[t,i].append((lg,x,k,None,None,None))   # 팩에 넣지 않는 화물선·계통의 이름
 def base(t,i,lg):return next((r for r in NM[t,i] if r[0]==lg and not r[3] and not r[4] and not r[5]),None)
 # 이름 행의 출처 (nmrow 사례의 source 칸)
 NSRC={(t,i,lg,x,li,vf,vt):s for t,i,lg,x,li,vf,vt,s in n.execute('select entity_type,entity_id,lang,text,line_id,valid_from,valid_to,source from name')}
@@ -30,6 +31,15 @@ WKP={frozenset(r_) for r_ in m.execute('select node_a,node_b from walk_pair')}
 HPP={frozenset((a,b)):(f_,t_) for a,b,f_,t_ in m.execute('select node_a,node_b,valid_from,valid_to from hub_pair')}
 # 다른 역으로 가는 환승 행: 두 역 → [(두 노선, 시작, 끝)]
 HLK=collections.defaultdict(list)
+def group_transfer(m,a,b,f,t):
+    """한 역 묶음의 두 역 a·b: 어느 한쪽의 환승 행(상대 역 빈 칸) 가운데 상대 역에 서는 노선으로 가는 행들이 [f, t)를 덮는가"""
+    lo,hi=lohi(f)[1] or '0000',lohi(t or 'ongoing')[0]
+    for x,y in ((a,b),(b,a)):
+        ls={l for (l,) in m.execute('select distinct r.line_id from route_stop s join route r on r.id=s.route_id where s.node_id=? and s.is_stop=1',(y,))};at=lo
+        for l,p,q in sorted(m.execute("select l.other_line_id,l.valid_from_lo,l.valid_to_hi from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq where l.kind='transfer' and l.other_node is null and s.node_id=?",(x,)),key=lambda r:r[1:]):
+            if l in ls and p<=at:at=max(at,q)
+        if at>=hi:return True
+    return False
 for a,b,l1_,l2_,f_,t_ in m.execute("select s.node_id,l.other_node,r.line_id,l.other_line_id,l.valid_from,l.valid_to from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq join route r on r.id=l.route_id where l.kind='transfer' and l.other_node is not null"):HLK[frozenset((a,b))].append(({l1_,l2_},f_,t_))
 ARCH=collections.defaultdict(list)
 ARCHD=collections.defaultdict(list)   # 일본어 이름 → [(계통, 개업, 폐지, km)] (5회차 flag8: 열람 전용 역 날짜 판정)
@@ -160,6 +170,36 @@ def _doc(name):
     with open(p,encoding='utf-8') as fp:return json.load(fp)
 _PAIR=collections.defaultdict(list)
 for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_PAIR[frozenset((a_,b_))].append(e_)
+@functools.lru_cache(None)
+def _shapes():
+    """그린 선과 점의 직접 재기(shape.py). build/map_lines.json이 없으면 None"""
+    M_=_doc('map_lines.json')
+    if not M_:return None
+    sys.path.insert(0,HERE)
+    from shape import Shapes
+    O_=lambda f_:json.load(open(os.path.join(ROOT,'data','overrides',f_),encoding='utf-8'))
+    ends={e_:(a_,b_) for e_,a_,b_ in m.execute('select id,from_node,to_node from edge')};of=collections.defaultdict(set);now=collections.defaultdict(set)
+    for e_,l_,t_ in m.execute('select edge_id,line_id,valid_to from edge_attr'):
+        of[e_].add(l_)
+        if t_=='ongoing':now[e_].add(l_)
+    seq=collections.defaultdict(list)
+    for r_,e_ in m.execute('select route_id,edge_id from route_edge order by route_id,seq'):seq[r_].append(e_)
+    share={}
+    T_=O_('shared_track.json');by=collections.defaultdict(set)
+    for e_,v_ in now.items():
+        for l_ in v_:by[l_].add(e_)
+    for r_ in T_['edges']:share[frozenset(r_['edges'])]=r_['max_overlap_m']
+    for r_ in T_['lines']:
+        for x_ in by[r_['lines'][0]]:
+            for y_ in by[r_['lines'][1]]:share[frozenset((x_,y_))]=r_['max_overlap_m']
+    allow={(k_,r_.get('node'),r_.get('line')):r_['max_m'] for r_ in O_('geometry_exceptions.json')+O_('geometry_open.json')['rows'] if r_.get('max_m') for k_ in r_['checks']}
+    street={l_ for (l_,) in m.execute("select id from line where type in ('tram','trolley','bus')")}
+    return Shapes(lines=M_['lines'],raw=M_['raw'],dots=M_['dots'],ends=ends,of=of,now=now,share=share,allow=allow,
+        life={e_:(f_,t_) for e_,f_,t_ in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")},
+        span={n_:(f_,t_) for n_,f_,t_ in m.execute("select node_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from route_stop where is_stop=1 group by 1")},
+        pairs={tuple(sorted(p_)) for v_ in seq.values() for p_ in zip(v_,v_[1:]) if p_[0]!=p_[1]},group=dict(m.execute('select id,group_id from node')),
+        sites={(n_,l_):c_ for l_,v_ in O_('n02_station.json')['lines'].items() for n_,c_ in v_.items()},street={e_ for e_,v_ in of.items() if v_&street},
+        wide={l_ for l_,t_ in sqlite3.connect(os.path.join(B,'names.sqlite')).execute("select entity_id,text from name where entity_type='line' and lang='ja'") if t_.endswith('新幹線')})
 def _between(a,b):
     """두 노드를 잇는 칸"""
     return _PAIR.get(frozenset((a,b)),[])
@@ -227,8 +267,9 @@ def judge(c):
     # 환승 쌍의 기간, 그리고 두 역 사이 환승 행이 모두 그 기간 안
     if k=='hubperiod':
         f_=frozenset((c['a'],c['b']));L_=HLK.get(f_,[])
-        # 한 묶음의 두 역은 환승 행에 상대 역을 비워 두므로(역 묶음이 상대) 쌍의 기간만 본다
-        return HPP.get(f_)==(c['from'],c['to']) and (bool(L_) or bool(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']))) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
+        # 한 묶음의 두 역은 환승 행에 상대 역을 비워 두므로(역 묶음이 상대), 한쪽 역에서 상대 역을 지나는 노선으로 가는 빈 상대 행이 쌍의 기간을 빈틈없이 덮는지 본다. 행이 사라지면 떨어진다
+        if not L_ and not(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']) and group_transfer(m,c['a'],c['b'],c['from'],c['to'])):return False
+        return HPP.get(f_)==(c['from'],c['to']) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
     # 두 역 사이 환승 행이 모두 정한 노선을 한쪽에 둠
     if k=='hublines':
         L_=HLK.get(frozenset((c['a'],c['b'])),[]);return bool(L_) and all(set(c['lines'])&ls_ for ls_,_,_ in L_)
@@ -443,6 +484,10 @@ def judge(c):
         if c['rule'] not in MA_:return None
         es_=set(_between(c['a'],c['b'])) if c.get('a') else None
         if es_ is not None and not es_ or c.get('node') and c['node'] not in NODES:return False
+        # 감사 결과만 읽으면 감사가 놓친 결함은 함께 통과한다. 그린 선과 점을 따로 잰 값(shape.py)도 본다
+        sh_=_shapes()
+        if sh_ is None:return None
+        if getattr(sh_,c['rule'])(node=c.get('node'),edges=sorted(es_ or ())):return False
         return not any((es_ is None or es_&({x_.get('edge'),x_.get('other')}|set(x_.get('edges',())))) and (not c.get('node') or c['node'] in (x_.get('node'),x_.get('other')) or 'node' not in x_) and c.get('line') in (None,x_.get('line')) for x_ in MA_[c['rule']])
     # 남의 선로(DESIGN §7.2 ①): {a, b, other, m?}. a–b 칸의 배포 선형이 노선 other의 현행 칸과 m(기본 60) m 넘게 겹치지 않는가
     if k=='notshared':

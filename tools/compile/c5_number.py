@@ -7,9 +7,9 @@ from rules import ovr
 from compile.c1_overrides import err,lines
 from compile.c4_write import db,t
 _NKEYS={'node','line','service','text','lead','symbol','body','ord','suffix','platform','valid_from','valid_to','src'}
-_nsv={r_[0] for r_ in db.execute('select id from service')}
+_nsv={r_[0] for r_ in db.execute('select id from service order by id')}
 _nlife=collections.defaultdict(list)   # 한 번이라도 정차역이었던 노드(node_public)와 그 기간
-for r_ in db.execute('select node_id,valid_from_lo,valid_to_hi from route_stop where is_stop=1'):_nlife[r_[0]].append((r_[1],r_[2]))
+for r_ in db.execute('select node_id,valid_from_lo,valid_to_hi from route_stop where is_stop=1 order by route_id,seq'):_nlife[r_[0]].append((r_[1],r_[2]))
 _nrows=[];_nper=collections.defaultdict(list)
 for x_ in ovr('station_number.json')['rows']:
     o_=x_.get('line') or x_.get('service');k_=(x_.get('node'),o_,x_.get('text'),x_.get('platform'),x_.get('valid_from'))

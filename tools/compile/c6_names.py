@@ -481,7 +481,7 @@ json.dump([dict(node=a,text=b,line=c,valid_from=d,valid_to_old=e,valid_to_new=f,
 # 폐역의 이름은 마지막 영업일의 이름이다. 마지막 정차일까지 이어지던 기간 이름(仮乗降場 표식·옛 이름)은 폐역 뒤 날짜에도 그 이름으로 둔다.
 # 기간이 폐역 날에 끝나 폐역 뒤 화면(오늘)에서 기본 이름으로 돌아가던 것 (函館本線 越路仮乗降場 1951–1962가 「越路」로 보임, 사용자 지적 2026-11-21).
 # 폐역 뒤에도 그 노드가 다른 것으로 남으면(신호장·분기점: 기본 이름이 信号場 등, 노드 종류, 근거 표에서 폐역 뒤 정체가 있음, 폐역 뒤 시작하는 다른 이름) 기본 이름이 지금 이름이라 늘이지 않는다
-_LASTNM=[]
+_LASTNM=[];_lastk=set()
 _bja={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
 _nmof=rows_by((x for x in names+_route_marked if x['entity_type']=='node'),lambda x:x['id'])   # 노드 → 이름 행
 for x_,b_ in _NLAST.items():
@@ -499,6 +499,11 @@ for x_,b_ in _NLAST.items():
             _LASTNM.append((x_,x['lang'],x['text'],x.get('line'),v_))
             if not x.get('valid_from'):x['valid_from']=_NFIRST[x_]
             x['valid_to']=None
+            _lastk.add((x_,x['lang'],x.get('line')))
+# 마지막 이름을 늘인 대상의 시작 없는 이름(옛 이름 「~까지」)도 첫 정차일을 시작으로 적는다. 안 그러면 기간 행이 모든 날을 덮어 기본 이름의 기간이 비는데,
+# 역이 없던 때의 이름은 옛 이름이 아니라 기본 이름이다 (広島港（旧）: 宇品終点 1951-04-01~1960-03-30)
+for x in names:
+    if x['entity_type']=='node' and x.get('valid_to') and not x.get('valid_from') and (x['id'],x['lang'],x.get('line')) in _lastk and _NFIRST[x['id']]<_lo(x['valid_to']):x['valid_from']=_NFIRST[x['id']]
 print('폐역 뒤에도 마지막 이름으로 늘인 이름 행',len(_LASTNM),[r for r in _LASTNM if r[1]=='ja'][:12])
 # 마지막 그물(이름 표를 쓰기 바로 전, 모든 읽기 채움 뒤): 읽기 없는 이름 행(역·열람 전용 역, 기간·노선 한정 포함)은 같은 (노선, 기간)의 한국어·영어 행을 반드시 갖는다. 위 규칙들(지금 이름 ja_as_is, 옛 이름 병기)이
 # 걸러 낸 꼴(같은 끝 날 다른 이름이 병기를 가져간 옛 이름 護国神社前 玉里道, 이름 행이 아예 없던 열람 전용 역 旭町·大町·武田)도 일본어 표기 그대로 둔다 (5회차 2026-11-24)
@@ -650,6 +655,11 @@ _arch_ids={a_['id'] for a_ in archive}
 # 보이기만 하는 노드(route_stop_select *_view, VIEWN)도 같다 (12회차 F1)
 _STAFFN={x_ for x_,v_ in _IDENT.items() if any(k_=='staff' for _,_,k_ in v_)}
 # 원문은 그대로 둔다(기간 없는 행 = 지금 이름, 끝 NULL = 끝 모름). 4열만 t()가 채운다: 기간 없는 행의 시작은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝 (DESIGN §14)
+# 팩에 넣지 않는 화물선·계통의 이름은 이름 DB에 싣지 않는다: names.sqlite는 통째로 팩에 들어가는데 가리키는 대상이 팩에 없다. DB에만 두는 표(hidden_name)로 옮긴다
+_hdb=sqlite3.connect(mp);_hid=schema.hidden_ids(_hdb);_ishid=lambda x:x['entity_type'] in ('line','route') and x['id'] in _hid[x['entity_type']]
+_hdb.executemany('insert into hidden_name values (?,?,?,?,?,?)',sorted((x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x['source']) for x in names if _ishid(x) and not x.get('valid_from') and not x.get('valid_to')))
+_hdb.commit();_hdb.close();_nh=len(names);names[:]=[x for x in names if not _ishid(x)];aliases[:]=[x for x in aliases if not _ishid(x)]
+print('팩에 없는 화물선·계통의 이름을 hidden_name으로',_nh-len(names))
 t('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names if (x['entity_type']!='node' or x['id'] in pub or x['id'] in ENDPT or x['id'] in VIEWN or x['id'] in _STAFFN) and (x['entity_type']!='archive' or x['id'] in _arch_ids)])
 # 역·노선별 仮乗降場·臨時駅 기간. 날짜 모름 화면의 표식에 쓴다 (사용자 결정 2026-11-07). valid_to NULL이면 지금도 仮·臨
 # 끝 없는 표식은 지금도 仮·臨이라는 뜻이다 (날짜 원칙: ongoing)
@@ -706,7 +716,7 @@ rows=[]
 _hidden_lines={i for i,l in lines.items() if l.get('rule_class')=='hidden'}
 # 열람 전용 이름은 master에 실린 열람 전용 역·노선만 싣는다. 사유를 달고 뺀 ID(archive_lines.json drop·drop_stop·exclude)의 이름이
 # 검색에 남으면 없는 역이 찾아진다 (10회차 W5-1, 9회차 판까지 115개)
-_m_=sqlite3.connect(mp);_ARCH_IDS={r_[0] for r_ in _m_.execute("select id from archive_stop union select id from archive_line")};_m_.close()
+_m_=sqlite3.connect(mp);_ARCH_IDS={r_[0] for r_ in _m_.execute("select id from archive_stop union select id from archive_line order by 1")};_m_.close()
 # 버스 구간 표시용 노선은 찾기에 넣지 않는다. 고를 계통이 없다. 이름에서 만드는 다른 꼴(영어·줄인 꼴·별칭)까지 여기 한 곳에서 막는다
 _busl={b_['line'] for b_ in BUS}
 def sadd(kind,eid,text):

@@ -145,8 +145,8 @@ void main() {
       expect((present.certain, present.groups.contains(hakodate)), (true, false));
       expect(undated.groups.containsAll({...old.groups, ...present.groups}), isTrue);
       expect(undated.certain, isFalse);
-      // 2011-03-12~2015-03-14의 선더버드는 정차역을 모르는 판이다. 시각표로 채운 판(2019-03-16~2020-03-14)은 안다
-      expect(trains.stopsOf('nt_thunderbird', date: DateSpan.parse('2012-02-01')), isNull);
+      // 2020-03-14~2022-03-12의 선더버드는 정차역을 모르는 판이다. 시각표로 채운 판(2019-03-16~2020-03-14)은 안다
+      expect(trains.stopsOf('nt_thunderbird', date: DateSpan.parse('2021-02-01')), isNull);
       expect(trains.stopsOf('nt_thunderbird', date: DateSpan.parse('2020-02-01'))!.certain, isTrue);
       expect(trains.stopsOf('nt_thunderbird', date: today)!.certain, isTrue);
     }, skip: skip);

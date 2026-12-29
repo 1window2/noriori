@@ -128,6 +128,11 @@ ROWS={
    +[(f"{t['id']}/{e.get('from')}/{i}",p,_src(p.get('src'))) for t in d['rows'] for e in t['editions'] for i,p in enumerate(e['paths'])],
  'through_corridors.json':lambda d:((x['id'],x,' '.join(filter(None,map(_src,x['src']))) or None) for x in d['rows']),
  # 공용 선로 표: 노선 쌍과 칸 쌍, 근거는 행의 why
+ # 지도 선형: 공식 자료에서 뽑은 자리는 파일 머리의 출처가 근거, 옮긴 OSM 끝은 옮겨 간 칸, 남은 결함은 까닭과 할 일 이름이 근거
+ 'n02_station.json':lambda d:((l,x,d['설명']) for l,x in d['lines'].items()),
+ 'osm_moved_end.json':lambda d:((x['edge']+'|'+x['end'],x,x.get('onto')) for x in d['rows']),
+ 'geometry_open.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('node','edge_key','line'))+'|'+'+'.join(x['checks']),x,(x.get('reason') or '')+' '+x['todo'] if x.get('reason') else None) for x in d['rows']),
+ 'n02_alias.json':lambda d:((x['line'],x,x.get('why')) for x in d['rows']),
  'shared_track.json':lambda d:((k_+'/'+'|'.join(x[k_]),x,x.get('why')) for k_ in ('lines','edges') for x in d[k_]),
  'renames_n05.json':lambda d:((n+'|'+r[0],r,str(r[3]) if len(r)>3 and str(r[3]).startswith('E') else None) for n,v in d.items() if not n.startswith('_') for r in v),
 }

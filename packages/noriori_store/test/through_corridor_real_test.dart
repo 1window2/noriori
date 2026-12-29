@@ -76,9 +76,9 @@ void main() {
       planJourneyChoices(network, from, to, date: DateSpan.parse(date), today: today);
 
   group('직통 띠와 「내려서 환승함」의 처음 값', () {
-    test('띠 157개를 읽는다. 정차역을 가리는 띠는 50개다', () {
-      expect(network.data.corridors, hasLength(157));
-      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(50));
+    test('띠 161개를 읽는다. 정차역을 가리는 띠는 53개다', () {
+      expect(network.data.corridors, hasLength(161));
+      expect([for (final c in network.data.corridors) if (c.stops != null) c.id], hasLength(53));
     }, skip: skip);
 
     test('띠 하나를 끝까지 타면 어느 경계에서도 갈아타지 않는다', () async {
@@ -154,7 +154,7 @@ void main() {
         expect(await changes(now), isEmpty, reason: '$from→$to 지금');
       }
       final unknown = [for (final c in network.data.corridors) if (c.period.startUnknown) c];
-      expect(unknown, hasLength(19));
+      expect(unknown, hasLength(22));
       expect([for (final c in unknown) if (c.period.fromHi == NetPeriod.minDate) c.id], isEmpty);
     }, skip: skip);
 
