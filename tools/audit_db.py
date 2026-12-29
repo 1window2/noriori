@@ -2444,7 +2444,12 @@ put('K66 1950-01-01 전에 끝난 연결 행',[(k['route_id'],nn(k['node']),k['k
 _REP=REPORT.get('warnings',{})
 _JS={(x['line'],x['other'],x['at']) for x in OVR('junction_side.json')}
 put('K53a 손 분기 방향(junction_side)이 선형 시작 방향과 반대',[tuple(x) for x in _REP.get('side_geo_hand',[]) if tuple(x[:3]) in _JS],30)
-put('K53b 근거 표 THROUGH 방향(*_side)이 선형과 다름(스위치백 직통 확인 목록)',[tuple(x) for x in _REP.get('side_geo_hand',[]) if tuple(x[:3]) not in _JS],30,lvl='warn')
+# 두 방향 모두 근거 행이 있는 자리(양쪽 곡선이 있는 전차 교차점)는 선형이 어느 쪽으로 기울어도 어긋남이 아니다 (판 2026-12-29.9)
+_TS=collections.defaultdict(set)
+for x_ in HT['THROUGH']['값']:
+    for p_,q_,i_ in (('a','b',0),('b','a',1)):
+        if x_.get(p_+'_side'):_TS[x_[p_],x_[q_],x_['at'][i_]].add(x_[p_+'_side'])
+put('K53b 근거 표 THROUGH 방향(*_side)이 선형과 다름(스위치백 직통 확인 목록)',[tuple(x) for x in _REP.get('side_geo_hand',[]) if tuple(x[:3]) not in _JS and len(_TS.get(tuple(x[:3]),()))<2],30,lvl='warn')
 # K207 직통 근거 행(THROUGH)의 방면과 분기 방향이 어긋남 (6회차 2026-11-29). side는 위쪽 역에서 곧장 오면 down(DESIGN §2.9)이라, 진행 방향을 바꾸지 않는 직통이면 방면 역의 반대쪽이어야 한다.
 # 교차점 조사 두 번(5회차 crossing_hist, 6회차 B_cross)이 「곧게 이어지는 쪽」을 b_side에 그대로 적어 43행이 뒤집혀 있었다. 같은 기간 행만 견주고, 같은 기간에 두 방향이 다 있는 양쪽 곡선(呉服町)은 뺀다
 rows=[]
@@ -4163,8 +4168,8 @@ put('K315 이설 쌍의 옛 역에 정차 기록이 없음(역 연혁이 빈 역
 put('K316 250 m 안의 현행 역 쌍인데 환승·도보환승·판정(transfer-pairs-out.csv, hub_not.json)이 없음',_sr310.near_unjudged(_net305,_out305|HUBNOT),30)
 put('K317 도보환승의 안내 거리가 두 역 점 직선거리의 80%보다 짧음',_sr310.short_walks(_net305,_pos310),30)
 put('K318 현행 역인데 좌표가 없음',_sr310.no_position(_net305,_pos310),30)
-_kept310={x_['node'] for x_ in OVR('geometry_exceptions.json') if 'node' in x_ and 'track' in x_['checks']}
-put('K319 제자리에 두기로 적은 역(geometry_exceptions track)의 점이 다른 곳에 그려짐',_sr310.moved_off(_dot310,_pos310,_kept310),30)
+_kept310={x_['node'] for x_ in OVR('geometry_exceptions.json') if 'node' in x_ and ('track' in x_['checks'] or x_.get('stay'))}
+put('K319 제자리에 두기로 적은 역(geometry_exceptions track·stay)의 점이 다른 곳에 그려짐',_sr310.moved_off(_dot310,_pos310,_kept310),30)
 put('K320 폐역의 점이 100 m 넘게 옮겨져 이름이 다른 현행 역의 점에 겹침',_sr310.shadowed(_net305,_dot310,_pos310),30)
 put('K321 옮긴 역의 현행 점이 새 자리보다 옛 자리에 가깝게 그려짐(선로가 새 역까지 닿는지 볼 것)',_sr310.drawn_at_old(_net305,_dot310,_pos310,_placed310),30)
 put('K322 다른 묶음의 현행 역 점 둘이 5 m 안에 겹침(하나는 누를 수 없음)',_sr310.same_dot(_net305,_dot310,_placed310),30)

@@ -8,6 +8,7 @@ sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
 from common import decode_polyline
 from line_ends import point_gap_m
+from line_audit import shared_pairs
 B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')
 C=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8'))['cases']
 m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.join(B,'names.sqlite'))
@@ -436,6 +437,19 @@ def judge(c):
         if not MA_:return None
         es_=set(_between(c['a'],c['b']))
         return bool(es_) and not any(x_['edge'] in es_ and x_['node']==c['node'] and x_['kind']=='false' for x_ in MA_.get('join_far',[]))
+    # 전국 선형 규칙(DESIGN §7.2): {rule, node?, line?, a?, b?}. 지도 점검(map_audit.json)의 그 규칙에 그 역(·그 두 노드 사이 칸)이 걸리지 않았는가. 역이나 칸이 없어졌으면 남음이다
+    if k=='maprule':
+        MA_=_doc('map_audit.json')
+        if c['rule'] not in MA_:return None
+        es_=set(_between(c['a'],c['b'])) if c.get('a') else None
+        if es_ is not None and not es_ or c.get('node') and c['node'] not in NODES:return False
+        return not any((es_ is None or es_&({x_.get('edge'),x_.get('other')}|set(x_.get('edges',())))) and (not c.get('node') or c['node'] in (x_.get('node'),x_.get('other')) or 'node' not in x_) and c.get('line') in (None,x_.get('line')) for x_ in MA_[c['rule']])
+    # 남의 선로(DESIGN §7.2 ①): {a, b, other, m?}. a–b 칸의 배포 선형이 노선 other의 현행 칸과 m(기본 60) m 넘게 겹치지 않는가
+    if k=='notshared':
+        es_=_between(c['a'],c['b']);ot_={e_ for (e_,) in m.execute("select edge_id from edge_attr where line_id=? and valid_to='ongoing'",(c['other'],))}
+        sh_={e_:[tuple(q_) for q_ in decode_polyline(g_,order='lonlat')] for e_,g_ in m.execute('select edge_id,polyline from edge_shape') if e_ in ot_ or e_ in es_}
+        own_={e_:{'own'} for e_ in es_ if e_ in sh_ and e_ not in ot_}
+        return bool(own_) and not any(v_>=c.get('m',60) for v_ in shared_pairs(sh_,{**{e_:{'other'} for e_ in ot_ if e_ in sh_},**own_}).values())
     if k=='tilegap':
         TG_=_doc('check_geometry.json').get('tile_gap')
         if not TG_:return None
@@ -457,7 +471,8 @@ def judge(c):
             es_=_between(c['a'],c['b'])
             sk_={(x['edge'],x['node']) for x in MA_.get('join_osm_skipped',[])};od_=set(MA_.get('osm_drawn',[]))
             return bool(es_) and all(n_ not in od_ or (e_,n_) in sk_ for e_ in es_ for n_ in (c['a'],c['b']))
-        return MA_.get('platform_on',{}).get(f"{c['node']}|{c.get('line') or ''}") in ('line','off')
+        # osm: OSM 선에만 서는 승강장. 점과 연결선 모두 rail-osm에 있어 rail.pmtiles에는 OSM 좌표가 없다 (판 2026-12-29.9)
+        return MA_.get('platform_on',{}).get(f"{c['node']}|{c.get('line') or ''}") in ('line','off','osm')
     # 화면 전수 검사(tools/dev/screen_check.py, 9회차 X): {checks: [S.. 제목], ids}. 렌더 JSON을 읽은 결과가 이 판(master.sqlite)보다 새로울 때만 판정한다.
     # 렌더는 빌드에 들지 않아 결과가 없거나 옛 판의 것이면 판정 자료 없음이다
     if k=='screen':

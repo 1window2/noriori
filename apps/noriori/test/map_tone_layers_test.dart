@@ -112,8 +112,9 @@ void main() {
           riddenJrLayer,
           '$riddenJrLayer$osmSuffix',
           for (final suffix in ['', osmSuffix])
-            for (final state in markStates) '${markLayer(stationMarkBase, state, 'jr')}$suffix',
-          for (final state in markStates) ...[markLayer(hubMarkBase, state, 'jr'), markLayer(platformMarkBase, state, 'jr')],
+            for (final base in [stationMarkBase, platformMarkBase])
+              for (final state in markStates) '${markLayer(base, state, 'jr')}$suffix',
+          for (final state in markStates) markLayer(hubMarkBase, state, 'jr'),
         });
         for (final level in heatLevels.indexed) {
           expect((_layer(layers, '$heatLayer${level.$1}')['paint']! as Map)['fill-color'], _hex(tokens.lineRidden));

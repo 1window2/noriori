@@ -81,6 +81,8 @@ check test_tools python3 -I tools/test_tools.py
 check test_n05_years python3 -I tools/test_n05_years.py
 # 선 끝 다듬기가 접속점을 끊지 않고, 분리 승강장 규칙이 이어지는 종점을 건드리지 않는가
 check test_line_ends python3 -I tools/test_line_ends.py
+# 전국 선형 규칙(남의 선로·가지·역 점·덧선·곁가지·이음 단·옛 틈·점 겹침·차례)이 지어낸 선에서 걸릴 것만 거는가
+check test_line_audit python3 -I tools/test_line_audit.py
 # 노면전차·환승역 규칙(tools/interchange_rules.py)을 지어낸 도시로 본다
 check test_interchange_rules python3 -I tools/test_interchange_rules.py
 # 역 묶음·환승·역 점 규칙(tools/station_rules.py)도 같다

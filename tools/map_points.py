@@ -38,8 +38,8 @@ class MapPoints:
         for l,e in m.execute('select distinct line_id,edge_id from edge_attr'):self.lines_of[e].add(l)
         # 노선별 승강장 자리(platform_line)가 있는 (노드, 노선). 그 노선은 제 승강장 자리에 그리므로 일반 역 점은 나머지 노선 위에서 고른다 (14회차 핫픽스: 厚狭)
         self.pl_own={(nd,l) for nd,l in m.execute('select node_id,line_id from platform_line')}
-        # 선로 원천이 없어 제자리에 두기로 적은 역(geometry_exceptions의 track). 선 위로 옮기면 다른 역에 겹친다(松井田（旧）가 西松井田 위로 431 m)
-        self.fixed={x['node'] for x in ovr('geometry_exceptions.json') if 'node' in x and 'track' in x['checks']}
+        # 선로 원천이 없어 제자리에 두기로 적은 역(geometry_exceptions의 track·stay). 선 위로 옮기면 다른 역에 겹친다(松井田（旧）가 西松井田 위로 431 m)
+        self.fixed={x['node'] for x in ovr('geometry_exceptions.json') if 'node' in x and ('track' in x['checks'] or x.get('stay'))}
         self.in_sh={nd for (nd,) in m.execute('select node_id from station_platform')}   # 환승역 배치에 든 노드 (그 역 묶음은 일반 역 점을 숨긴다)
         # 묶음의 노드 차례. 대표는 지금 역(정차 기간이 끝나지 않은 노드)을 먼저, 그다음 환승역, 그다음 사업자 표의 순서다.
         # ID는 영어 이름이라 그 순서로 고르면 회사 이름의 알파벳 순이 된다.
@@ -49,8 +49,8 @@ class MapPoints:
         rank={}
         for e,o in m.execute('select distinct edge_id,operator_id from edge_attr'):
             for nd in self.ends[e]:rank[nd]=min(rank.get(nd,len(oprank)),oprank[o])
-        groups=collections.defaultdict(list)
-        for nid,grp in m.execute('select id,group_id from node_public'):groups[grp].append(nid)
+        groups=collections.defaultdict(list);self.grp={}
+        for nid,grp in m.execute('select id,group_id from node_public'):groups[grp].append(nid);self.grp[nid]=grp
         # 역 묶음 -> 좌표 있는 노드, 대표 먼저
         self.groups={g_:[x for x in sorted(v_,key=lambda x:(not self.live(x),x not in self.hub,rank.get(x,len(oprank)),x)) if x in self.pos] for g_,v_ in groups.items()}
     def live(self,nd):
@@ -80,12 +80,14 @@ class MapPoints:
                 kea[k_].append((n,e))
                 if (n,l) not in self.pl_own:kes[k_].append((n,e))
                 for d_ in ((per_all,) if (n,l) in self.pl_own else (per,per_all)):
-                    if k_ not in d_ or (n==nodes[0])>(d_[k_][4]==nodes[0]) or ((n==nodes[0])==(d_[k_][4]==nodes[0]) and hit<d_[k_][:4]):d_[k_]=hit+(n,)
+                    if k_ not in d_ or (n==nodes[0])>(d_[k_][4]==nodes[0]) or ((n==nodes[0])==(d_[k_][4]==nodes[0]) and hit<d_[k_][:4]):d_[k_]=hit+(n,e)
         def pick_(pp_):
             near_=[p for p in pp_.values() if p[0]<=SNAP_KM]
             # N02·지리원 선이 가까이 있으면 그 선 위에서만 고른다. OSM 선 위 점은 ODbL 파일(rail-osm)로 가므로, OSM 선만 있는 역만 OSM 선에 그린다 (11회차 ODbL 분리)
             if any(not p[3] for p in near_):near_=[p for p in near_ if not p[3]]
-            return near_
+            # 같은 칸을 이어받은 전신·후신 노선(伊田線과 平成筑豊鉄道伊田線)은 한 표다. 노선마다 세면 한 선로가 두 표를 가져 역 점을 제 쪽으로 끌어간다(直方 140 m).
+            # 거리로 합치지는 않는다: 여러 노선이 만나는 옛 전차 교차점은 서로 다른 칸이라 표가 그대로 남는다(寺田町·川口町 등)
+            return list({p[5]:p for p in near_}.values())
         near=pick_(per_all)
         # 노선별 승강장 자리(pl_own)가 있는 노선은 그 자리에 따로 선 끝을 잇는다. 모든 노선을 보고 고른 역 점에서 자리 없이 지나가는 지금 노선(그 노드에 지금 칸 둘 이상)의
         # 선로가 50 m 넘게 떨어지면 그 노선에는 제 점이 없어 보인다(厚狭 山陽新幹線 52 m). 그때만 자리 없는 노선만으로 다시 고른다 (14회차 핫픽스).
@@ -105,16 +107,33 @@ class MapPoints:
                     else:
                         c_=min(((far_(y0_,x0_,thru_all,kea),0),(far_(y1_,x1_,thru_all,kea),1),(far_(lat,lon,thru_all,kea),2)))
                         if c_[1]==1:near=near2_
-                        elif c_[1]==2:near=[(0.0,lat,lon,False,nodes[0])]
+                        elif c_[1]==2:near=[(0.0,lat,lon,False,nodes[0],None)]
         if not near:
             if self.audit is not None:self.audit['station_off_line'].append(dict(nodes=sorted(nodes),nearest_km=round(min((p[0] for p in per_all.values()),default=-1),3)))
             return lat,lon,False
         here=(0,lat,lon)
-        d,y,x,on_osm,_=min(near,key=lambda p:(round(sum(apart(p,q) for q in near),3),apart(p,here)))
+        d,y,x,on_osm,*_=min(near,key=lambda p:(round(sum(apart(p,q) for q in near),3),apart(p,here)))
         mv=apart((0,y,x),here)
+        if len(nodes)==1 and not self.live(nodes[0]) and not on_osm:y,x=self.in_order(nodes[0],y,x)
         if self.moved is not None:self.moved.append(mv)
         if mv>0.3 and self.audit is not None:self.audit['station_moved_far'].append(dict(nodes=sorted(nodes),moved_km=round(mv,3)))
         return round(y,6),round(x,6),on_osm
+    def in_order(self,nd,y,x):
+        """옛 역 점의 순서. 새 역과 옛 역을 잇는 칸 위에서 옛 역 점이 새 역 점을 지나쳐 서면(옛 선형이 없어 지금 선에 옮긴 자리: 一の鳥居（旧） 34 m) 그 칸의 제 쪽 끝에 둔다"""
+        for e in sorted(self.at[nd]):
+            a,b=self.ends[e];o=b if a==nd else a
+            if e not in self.geo or o==nd or o not in self.pos or not self.live(o) or o in self.in_sh or self.grp.get(o)!=self.grp.get(nd):continue
+            c=self.geo[e]['coords'];c=c if a==nd else c[::-1]
+            oy,ox,_=self.on_line([o],*self.pos[o])
+            def along(la,lo):
+                h=nearest(la,lo,c);s=0
+                for p,q in zip(c,c[1:]):
+                    k=nearest(h[1],h[2],(p,q))
+                    if k[0]<1e-5:return s+apart((0,p[1],p[0]),(0,h[1],h[2]))
+                    s+=apart((0,p[1],p[0]),(0,q[1],q[0]))
+                return s
+            if nearest(oy,ox,c)[0]<.002 and along(oy,ox)<along(y,x):y,x=c[0][1],c[0][0]
+        return y,x
     def sites(self):
         """묶음의 점에 함께 그리면 안 되는 폐역 [자리의 노드들(대표 먼저)]. 묶음 점(지금 역, 없으면 대표 노드의 자리)에서 30 m 넘게 떨어져 그려지는 폐역이고,
         서로 30 m 안의 옛 자리는 한 자리다. 환승역 배치에 든 노드는 제 승강장 점이 있으므로 두지 않는다. 배치가 있는 묶음에서 배치에 없는 폐역은

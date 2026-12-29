@@ -28,8 +28,8 @@ def bottleneck(lines,one,two,q):
         par[root(a)]=root(b)
         if root(one[0])==root(two[0]):return g
     return None
-def measure(m,raw,final,ends,lines_of,life,pos):
-    """raw·final은 칸 -> [[경도, 위도]…], ends는 칸 -> (앞 노드, 뒤 노드), lines_of는 칸 -> 노선들, life는 칸 -> (개업, 폐지), pos는 노드 -> (위도, 경도)"""
+def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
+    """raw·final은 칸 -> [[경도, 위도]…], ends는 칸 -> (앞 노드, 뒤 노드), lines_of는 칸 -> 노선들, life는 칸 -> (개업, 폐지), pos는 노드 -> (위도, 경도), branch는 두 노선을 잇는 연결 가지(track_branch.json)"""
     grp=dict(m.execute('select id,group_id from node'))
     at=collections.defaultdict(set)
     for e in final:
@@ -46,6 +46,7 @@ def measure(m,raw,final,ends,lines_of,life,pos):
     for n,a,b,o in m.execute("select distinct s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.valid_to='ongoing' and k.other_node is not null"):
         far[(grp[n],*sorted((a,b)))].add(grp[o])
         if grp[n]!=grp[o] and a!=b:cross.add((n,o,*sorted((a,b))))
+    grp_near=lambda e,g:any(grp[n]==g for n in ends.get(e,()))
     out=dict(link_gap={},join_far=[],cross_gap=[],shared_gap=[])
     for k in sorted(link):
         g,l1,l2=k
@@ -60,7 +61,13 @@ def measure(m,raw,final,ends,lines_of,life,pos):
                 es={e for e in es if any(meet(e,x) for x in one) and any(meet(e,x) for x in two)}|set(one)|set(two)
             if not one or not two:continue
             r=[bottleneck({e:s[e] for e in es},sorted(one),sorted(two),q) for s in (raw,final)]
-            if None not in r:out['link_gap'][f'{g}|{l1}|{l2}']=[round(x,1) for x in r]+[int(cur)]
+            if None in r:continue
+            # 연결 가지가 있는 쌍은 가지의 두 끝이 두 노선의 그린 선에 닿은 정도가 틈이다
+            b_=[b for b in branch if grp[b['node']]==g and set(b['lines'])==({l1,l2})] if cur else []
+            if b_:
+                side=lambda l,p:min(point_gap_m(p,final[e]) for e in final if l in lines_of[e] and now(e) and grp_near(e,g))
+                r[1]=min(r[1],max(side(b_[0]['lines'][0],b_[0]['drawn'][0]),side(b_[0]['lines'][1],b_[0]['drawn'][-1])))
+            out['link_gap'][f'{g}|{l1}|{l2}']=[round(x,1) for x in r]+[int(cur)]
     done=set()
     for n,o,l1,l2 in sorted(cross):
         ks=(frozenset((grp[n],grp[o])),l1,l2)
@@ -90,6 +97,8 @@ def measure(m,raw,final,ends,lines_of,life,pos):
             for b in es[i+1:]:
                 if not (lines_of[a]&lines_of[b] or any(True in link.get((grp[n],*sorted((x,y))),()) for x in lines_of[a] for y in lines_of[b] if x!=y)):continue
                 g=bottleneck({e:final[e] for e in es},[a],[b],pos[n])
+                # 연결 가지로 이은 쌍은 가지까지 본 틈이다 (위 link_gap)
+                if any(b_['node']==n and {b_['lines'][0]}<=lines_of[x] and {b_['lines'][1]}<=lines_of[y] for b_ in branch for x,y in ((a,b),(b,a))):continue
                 if g is not None:worst=max(worst,g)
         if worst>=SHARED_GAP:out['shared_gap'].append(dict(node=n,gap_m=round(worst,1)))
     return out

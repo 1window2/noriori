@@ -7,6 +7,10 @@ const heatLayer = 'pref-heat-';
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
 const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
 
+/// [transferLayers] 가운데 OSM 파일에도 있는 층. 승강장이 OSM 선 위인 옛 노선(後免町 安芸線 등)의 승강장·연결선과 끝이 그런 역 점인 간접 환승선이다 (ODbL 분리).
+/// 통합 노드는 늘 rail에 있다
+const osmTransferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer];
+
 const railLayer = 'rail';
 
 /// 단독 보기의 미승 현행선을 굵게 덧그리는 층. 단독 보기가 아니면 아무것도 고르지 않는다

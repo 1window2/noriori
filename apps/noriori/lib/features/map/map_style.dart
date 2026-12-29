@@ -571,13 +571,14 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
 
 /// 연결선은 선로 위, 역 점 아래에 굵기 1의 글자색(`text`) 실선으로 그리고, 바로 아래에 굵기 2의 바탕색(`surface`) 테두리를 깐다.
 /// 라이트·다크 모두 선로와 지도 바탕 어디에서나 또렷하고, 주황 점선인 간접 환승선과 갈린다. 폐선 연결선은 둘 다 불투명도 0.6이다.
-/// 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다. 기록과 무관한 표시다 (§7.5)
-List<Map<String, Object>> _spokes(AppTokens tokens) => [
+/// 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다. 기록과 무관한 표시다 (§7.5).
+/// 승강장이 OSM 선 위인 묶음의 연결선은 rail-osm에 있다(ODbL 분리)
+List<Map<String, Object>> _spokes(AppTokens tokens, [String source = 'rail', String suffix = '']) => [
       for (final (id, color, width) in [(spokeCasingLayer, tokens.surface, 2), (spokeLayer, tokens.text, 1)])
         {
-          'id': id,
+          'id': '$id$suffix',
           'type': 'line',
-          'source': 'rail',
+          'source': source,
           'source-layer': 'spoke',
           'minzoom': platformMinZoom,
           'layout': {'line-cap': 'round'},
@@ -608,11 +609,12 @@ List<Map<String, Object>> _walks(AppTokens tokens, [String source = 'rail', Stri
       },
     ];
 
-List<Map<String, Object>> _transfer(AppTokens tokens) => [
+/// 환승역의 승강장 점과 그 탄 표시. 두 파일(rail·rail-osm)의 층은 모양과 필터가 같다
+List<Map<String, Object>> _platforms(AppTokens tokens, String source, String suffix) => [
       {
-        'id': platformLayer,
+        'id': '$platformLayer$suffix',
         'type': 'circle',
-        'source': 'rail',
+        'source': source,
         'source-layer': 'platform',
         'minzoom': platformMinZoom,
         'paint': {
@@ -633,14 +635,17 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
       // 승강장 노드의 탄 표시는 승강장 바탕 점 바로 위·통합 노드 아래에 두어 가까운 승강장 점이 통합 노드 반반 고리를 가리지 않게 한다
       ..._markCircles(
         base: platformMarkBase,
-        source: 'rail',
+        source: source,
         sourceLayer: 'platformmark',
-        suffix: '',
+        suffix: suffix,
         radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
         stroke: 1.5,
         minzoom: platformMinZoom,
         tokens: tokens,
       ),
+    ];
+
+List<Map<String, Object>> _transfer(AppTokens tokens) => [
       {
         'id': hubNodeLayer,
         'type': 'circle',
@@ -995,9 +1000,12 @@ String railStyle({
         ..._railStack([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
+        if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
         // 일반 역 점은 두 파일 모두 환승역 묶음 아래다. rail-osm의 점이 통합 노드를 덮지 않는다
         ..._stationDots('rail', '', tokens),
         if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),
+        ..._platforms(tokens, 'rail', ''),
+        if (osmTiles != null) ..._platforms(tokens, 'rail-osm', osmSuffix),
         ..._transfer(tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
         if (baseTiles != null) countryNames(tokens),

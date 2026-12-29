@@ -147,7 +147,7 @@ F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id 
 # 컴파일한 DB의 현행 칸(edge_attr 영업 중, 운휴 포함) 가운데 0 km 칸(나뉜 역 같은 km 점)을 뺀 모든 칸 번호 n이 rail.pmtiles나 rail-osm.pmtiles의 z14 edge 층에 있어야 한다(tile).
 # 배포 선형(edge_shape, OSM 제외)이 있는 칸은 z14 타일에서 잰 길이가 그 선형 길이와 맞아야 한다(tile_len): 선 끝을 역 점까지 잇는 몫(한쪽 0.35 km)과 단순화를 넘게 다르면 다른 선형이 그려진 것이다.
 # 타일이 없으면(tippecanoe 없음) 재지 않고 알린다. 그때는 타일 검사에만 쓰는 예외도 쓰이지 않은 것으로 세지 않는다
-TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam'}
+TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam','link_far','track_theft','branch_station','dot_off_own','end_leg','tile_back_old','source_step','dot_overlap','dot_order'}
 TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
 TILE_RATIO=.05
 TILES={}
@@ -156,6 +156,7 @@ TEND=collections.defaultdict(list)   # 칸 번호 -> 조각 끝 [(경위도, 타
 TILE_END={}  # 현행 칸 -> z14 타일 [앞 노드 쪽 끝, 뒤 노드 쪽 끝] (경위도)
 TILE_GAP_OLD={}  # 옛 칸이 낀 쌍의 같은 값(12회차 2-2, tile_gap_old)
 TILE_GAP={}  # 「노드|칸|상대 칸」 -> 그 칸의 그 노드 쪽 z14 끝이 상대 칸 z14 선에서 떨어진 거리(m). 회귀 대조(tilegap)가 읽는다
+TBR=set()   # 연결 가지가 그려진 칸 번호
 TSEAM=collections.defaultdict(list)  # (축, 경계 번호, 가로 타일 번호, 칸 번호) -> [(경계의 어느 쪽 타일인가, 경계 위 자리(타일 폭 = 1), 경계와의 각)] (tile_seam)
 TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
 TILE_TURN={} # 현행 칸 -> z14 앞뒤 35 m 창에서 가장 크게 꺾인 [각, 위도, 경도] (45° 넘는 칸만). 12회차 급꺾임 감사(tile_turn)
@@ -220,6 +221,7 @@ if os.path.exists(_tf[0]):
             ext_,fs_=lay_
             for gt_,pr_,ls_ in fs_:
                 if gt_!=2:continue
+                if pr_.get('br'):TBR.add(pr_['n']);continue   # 연결 가지(track_branch.json)는 칸의 길이·끝으로 세지 않는다
                 TILES.setdefault(pr_['n'],0.0)
                 # 타일 가장자리(버퍼까지 그린 선이 0·1을 지나는 자리)
                 for l_ in ls_:
@@ -679,25 +681,51 @@ for e in sorted(edges):
     l=L(geo[e]['coords']);D=d(A,B)
     if l>1.4*D+.15 and l>1.2*k+.2:F['detour'].append((e,f"{name(e)} 폐선 영업 {k} 직선 {D:.2f} 길이 {l:.2f} {geo[e]['source']}"))
 # 다듬기·이음의 상시 감사 (v1.3.0). gen_tiles가 그린 선으로 잰 값(build/map_audit.json, 셈은 tools/line_gaps.py)을 판정한다. 규칙과 한도는 docs/DESIGN.md §7.5
-#   link_gap   선로로 이어지는 두 노선이 원본에서 20 m 안인데 그린 선이 3 m 넘게 더 벌어짐: 갈고리·바늘을 접속점이 아니라 역 점에서 잘랐다
+#   link_gap   선로로 이어지는 두 노선이 원본에서 75 m 안인데 그린 선이 3 m 넘게 더 벌어짐: 갈고리·바늘을 접속점이 아니라 역 점에서 잘랐다
 #   join_far   선로로 이어지지 않는 다른 노선 위로 30 m 넘게 덧그은 지금 이음: 없는 합류로 보인다
 #   cross_gap  이름이 갈린 교차로(西堀端 ↔ 本町一丁目)의 지금 직통이 15 m 넘게 벌어짐
 #   shared_gap 한 점으로 그린 지금 역에서 선로로 이어지는 칸들이 5 m 넘게 벌어짐. 원본 선형부터 떨어진 승강장만 예외 표에 둔다
+#   link_far   지금 직통하는 두 노선이 40 m 넘게 떨어져 그려짐: 연결 가지(track_branch.json)로 잇거나, 이을 선로가 자료에 없으면 예외 표에 까닭을 적는다
+# 선형 규칙 9개의 상시 감사 (v1.3.0). 셈은 tools/line_audit.py, 문턱과 까닭은 docs/DESIGN.md §7.2
+#   track_theft    공용 선로 표(shared_track.json)에 없는데 다른 노선의 선로 위에 60 m 넘게 겹쳐 놓임. 이제 겹치지 않는 표의 행도 실패다
+#   branch_station 지나가는 역의 공식 자리에서 제 선이 60 m 넘게 떨어짐: 다른 가지를 탔다
+#   dot_off_own    역 점이 제 노선 선에서 벗어남(현행 15 m, 나눠 쓰는 점 30 m, 폐선 40 m)
+#   end_leg        선 끝에 10 m·45°를 넘는 덧선
+#   tile_back_old  같은 노선의 잇단 두 칸이 역까지 갔다 되돌아오는 곁가지(현행 3 m, 폐선 10 m)
+#   source_step    원천이 다른 선을 이은 자리의 90° 단
+#   tile_gap_old   폐선 칸의 끝이 그때 이어지던 칸의 선에서 3 m 넘게 떨어짐(위 타일 끝 틈과 같은 이름)
+#   dot_overlap    함께 있던 다른 두 역의 점이 5 m 안에 겹침
+#   dot_order      칸의 두 역 점이 선 위에서 거꾸로 섬
 # 타일 경계(tile_seam): 이웃한 두 z14 타일이 같은 칸을 경계에서 0.3 m 넘게 어긋나게 그림(gen_tiles의 --full-detail)
-LINK_NEAR,LINK_LOSS,FALSE_JOIN,CROSS_GAP,SEAM=20.0,3.0,30.0,15.0,.3
+LINK_FAR,LINK_LOSS,LINK_OPEN,FALSE_JOIN,CROSS_GAP,SEAM=75.0,3.0,40.0,30.0,15.0,.3
 _ma=os.path.join(BUILD,'map_audit.json');SEAM_MAX=0.0
 if TILES:
     MA_=json.load(open(_ma,encoding='utf-8')) if os.path.exists(_ma) else {}
     LN_=lambda l_:ln.get(l_,l_)
-    for x_ in ('link_gap','join_far','cross_gap','shared_gap'):
+    for x_ in ('link_gap','join_far','cross_gap','shared_gap','track_theft','branch_station','dot_off_own','end_leg','back_spur','source_step','old_gap','dot_overlap','dot_order'):
         if x_ not in MA_:F[x_].append((x_,'build/map_audit.json에 이 감사가 없음'))
+    _GN={}   # 역 묶음 -> 차례가 앞선 노드 (예외 표는 노드로 적는다)
+    for n_,g_ in m.execute('select id,group_id from node order by id'):_GN.setdefault(g_,n_)
     for k_,(r_,d_,_) in sorted(MA_.get('link_gap',{}).items()):
-        if r_<=LINK_NEAR and d_>r_+LINK_LOSS:F['link_gap'].append((k_,f"{' × '.join(LN_(l_) for l_ in k_.split('|')[1:])} 원본 {r_} m, 그린 선 {d_} m"))
+        g_=_GN.get(k_.split('|')[0],k_)
+        if _ and d_>=LINK_OPEN:F['link_far'].append((g_,f"{ja.get(g_,g_)} {' × '.join(LN_(l_) for l_ in k_.split('|')[1:])} 직통 두 노선이 {d_} m 떨어짐"))
+        if r_<=LINK_FAR and d_>r_+LINK_LOSS:F['link_gap'].append((g_,f"{' × '.join(LN_(l_) for l_ in k_.split('|')[1:])} 원본 {r_} m, 그린 선 {d_} m"))
     for r_ in MA_.get('join_far',[]):
         if r_['kind']=='false' and r_['current'] and r_['off_m']>FALSE_JOIN:F['join_far'].append((r_['edge'],f"{name(r_['edge']) if r_['edge'] in edges else r_['edge']} {ja.get(r_['node'],r_['node'])} 끝이 이어지지 않는 {'·'.join(LN_(l_) for l_ in r_['onto'])} 위로 {r_['off_m']} m 덧그어짐"))
     for r_ in MA_.get('cross_gap',[]):
         if r_['gap_m']>CROSS_GAP:F['cross_gap'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} ↔ {ja.get(r_['other'],r_['other'])} {' × '.join(LN_(l_) for l_ in r_['lines'])} {r_['gap_m']} m"))
     for r_ in MA_.get('shared_gap',[]):F['shared_gap'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} 이어지는 칸 사이 {r_['gap_m']} m"))
+    NM_=lambda e_:name(e_) if e_ in edges else e_
+    for r_ in MA_.get('track_theft',[]):F['track_theft'].append((r_['edge'],f"{NM_(r_['edge'])} 이 {NM_(r_['other'])} 의 선로 위에 {r_['m']} m 겹침 ({r_['edge']}, {r_['other']})"))
+    for a_,b_ in MA_.get('track_theft_idle',[]):F['track_theft'].append((a_,f"공용 선로 표에 있으나 겹치지 않는 행: {a_} {b_}"))
+    for r_ in MA_.get('branch_station',[]):F['branch_station'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} 공식 자리에서 {LN_(r_['line'])} 선까지 {r_['off_m']} m"))
+    for r_ in MA_.get('dot_off_own',[]):F['dot_off_own'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} 점에서 {LN_(r_['line'])} 선까지 {r_['off_m']} m ({'현행' if r_['current'] else '폐선'})"))
+    for r_ in MA_.get('end_leg',[]):F['end_leg'].append((r_['edge'],f"{NM_(r_['edge'])} {ja.get(r_['node'],r_['node'])} 끝 덧선 {r_['leg_m']} m {r_['deg']}°"))
+    for r_ in MA_.get('back_spur',[]):F['tile_back_old'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} {' / '.join(NM_(e_) for e_ in r_['edges'])} 되돌아가는 곁가지 {r_['over_m']} m {r_['deg']}°"))
+    for r_ in MA_.get('source_step',[]):F['source_step'].append((r_['edge'],f"{NM_(r_['edge'])} 옆으로 튀는 단 {r_['step_m']} m {r_['deg']} {r_['at']}"))
+    for r_ in MA_.get('old_gap',[]):F['tile_gap_old'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} {NM_(r_['edge'])} 끝이 그때 이어지던 칸에서 {r_['gap_m']} m"))
+    for r_ in MA_.get('dot_overlap',[]):F['dot_overlap'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])}({r_['node']}) 점이 함께 있던 {ja.get(r_['other'],r_['other'])}({r_['other']}) 점과 {r_['m']} m"))
+    for r_ in MA_.get('dot_order',[]):F['dot_order'].append((r_['edge'],f"{NM_(r_['edge'])} 두 역 점이 {r_['back_m']} m 거꾸로 섬"))
     _NE={n_:e_ for e_,n_ in m.execute('select id,n from edge')}
     for (ax_,k_,o_,n_),v_ in sorted(TSEAM.items()):
         a_=sorted(x_[1:] for x_ in v_ if x_[0]==0);b_=sorted(x_[1:] for x_ in v_ if x_[0]==1)
@@ -743,7 +771,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','side_spur','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam'):
+for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','side_spur','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam','link_far','track_theft','branch_station','dot_off_own','end_leg','tile_back_old','source_step','dot_overlap','dot_order'):
     for t,s in F[c]:
         tot[c]+=1
         if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue

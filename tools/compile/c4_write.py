@@ -3,6 +3,8 @@
 import os,json,sqlite3,collections,heapq,itertools,re,math
 from lib import *
 from rules import FLOOR,ovr
+from map_points import nearest
+from line_audit import end_turn
 import schema
 # 구획 1(c1_overrides)에서 받는 이름
 from compile.c1_overrides import (
@@ -259,6 +261,22 @@ t('junction',['line_id','other_line_id','other_route_id','node_id','edge_id','si
 t('node_position',['node_id','lat','lon','quality','checked','source'],[(p['node'],p.get('lat'),p.get('lon'),p.get('quality'),p.get('checked'),p.get('source')) for p in positions])
 # 환승역의 노선별 승강장과 통합 노드 (DESIGN §7.5). 시각 표시일 뿐 기록·km·분모와 무관하다
 PLAT={x['node']:x for x in _rows_plat() if x['node'] in nodes and (x.get('source')!='n05' or source_on('n05'))}
+# 옮긴 역의 새 노드와 옛 노드가 같은 N05 점을 승강장으로 갖는데 두 노드 자리가 30 m 넘게 떨어져 있으면 그 점은 가까운 쪽 하나의 자리다.
+# 둘 다 두면 옮기기 앞뒤의 역이 한 점으로 그려진다(新橋 ゆりかもめ 87 m). 먼 쪽 행을 빼면 그 노드는 제 좌표를 쓴다
+MOVED_M=30.0
+_npos={p_['node']:(p_['lat'],p_['lon']) for p_ in positions if p_.get('lat') is not None}
+def metres_between(p,q):return math.hypot((p[1]-q[1])*math.cos(math.radians(p[0]))*111320,(p[0]-q[0])*110570)
+def _moved_plat():
+    out=set()
+    for mv_ in ovr('moved.json'):
+        a_,b_=mv_['old'],mv_['new'];x_,y_=PLAT.get(a_),PLAT.get(b_)
+        if not x_ or not y_ or x_.get('source')!='n05' or y_.get('source')!='n05' or a_ not in _npos or b_ not in _npos:continue
+        at_=(x_['lat'],x_['lon'])
+        if metres_between(at_,(y_['lat'],y_['lon']))<1 and metres_between(_npos[a_],_npos[b_])>=MOVED_M:out.add(max((a_,b_),key=lambda n_:(metres_between(at_,_npos[n_]),n_)))
+    return out
+_same_n05=_moved_plat()
+for n_ in _same_n05:del PLAT[n_]
+print('옮기기 앞뒤가 같은 N05 점이라 뺀 승강장 행',len(_same_n05),sorted(_same_n05))
 # 노선별 승강장 자리가 없는 공용 노드(한 노드를 여러 노선이 씀)는 지나가는 노선마다 역 점을 그 노선 선형 위 가장 가까운 점으로 옮긴 자리를 승강장으로 둔다.
 # 그 노선이 이 역에서 끝나면(이 노드에 닿는 지금 칸이 하나) 역 점 자리다. 종점에서 갈라지는 선형 끝을 다른 승강장으로 잘못 보지 않게 한다.
 # 옮긴 자리가 역 점에서 30m 넘게 떨어진 노선이 있을 때만 만든다. 그 밖(같은 회사 50m 안, 다른 회사 승강장 공유)은 아래 배치 규칙이 한 승강장으로 묶는다.
@@ -296,7 +314,7 @@ def _auto_plat():
             es_=[e_['id'] for e_ in adj[n_] if l_ in cur_[e_['id']] and e_['id'] in geo_]
             if len(es_)>=2:
                 if n_ not in PLAT:per_[l_]=near_(es_)
-                # 승강장 행이 있는 역을 지나는 지금 노선이 제 자리 행 없이 그 승강장 점에서 50 m 넘게 떨어져 지나가면(池袋 有楽町線·広島 山陽新幹線·長野 北陸新幹線)
+                # 승강장 행이 있는 역을 지나는 지금 노선이 제 자리 행 없이 그 승강장 점에서 30 m 넘게 떨어져 지나가면(池袋 有楽町線·広島 山陽新幹線·長野 北陸新幹線)
                 # 그 노선 선로에 역 점이 없어 보였다. 승강장 점을 그 노선 선형 위로 옮긴 자리를 그 노선 행으로 둔다 (14회차 핫픽스). 거리는 노드 좌표가 아니라 승강장 점에서 잰다
                 elif l_ not in (PLAT[n_].get('lines') or {}):
                     pl_=(PLAT[n_]['lat'],PLAT[n_]['lon']);px_,py_=xy_(pl_[1],pl_[0])
@@ -308,7 +326,7 @@ def _auto_plat():
                             t_=0 if L_==0 else max(0,min(1,((px_-ax_)*dx_+(py_-ay_)*dy_)/L_));qx_,qy_=ax_+t_*dx_,ay_+t_*dy_
                             d_=math.hypot(qx_-px_,qy_-py_)
                             if b_ is None or d_<b_[0]:b_=(d_,qx_,qy_)
-                    if b_ and b_[0]>0.05:ps_[l_]=b_
+                    if b_ and b_[0]>0.03:ps_[l_]=b_
                 continue
             # 그 노선이 이 역에서 끝나는데(지금 칸 하나) 선 끝이 역 점 옆을 지나쳐 직각으로 꺾여 닿으면(선 끝 50 m의 진행 방향과 선 끝→역 점이 45도 넘게 벌어짐)
             # 역 점까지 곧게 이은 선이 선로를 가로지른다(종착 승강장이 본선 옆에 따로 있는 역). 역 점에서 30 m 넘게 떨어진 경우 그 칸 위 가장 가까운 점을 그 노선 승강장으로 둔다
@@ -360,9 +378,59 @@ _GHOST=sorted((n_,l_) for n_,x_ in PLAT.items() for l_ in (x_.get('lines') or {}
 for n_,l_ in _GHOST:
     PLAT[n_]=dict(PLAT[n_],lines={k_:v_ for k_,v_ in PLAT[n_]['lines'].items() if k_!=l_})
 WARN['platform_line_not_stopping']=_GHOST
+# 역 점에서 제 선로가 멀리 떨어진 노선의 자리. 위 _auto_plat는 노드 좌표에서 재므로 역 좌표가 두 선로 사이에 있는 역(田園調布 目黒線 53 m)과 폐선을 놓친다.
+# 여기서는 지도에 실제로 서는 역 점(map_points.on_line과 같은 셈)에서 잰다: 현행 30 m(신칸센은 재래선과 한 점을 나눠 쓰는 것이 약속이라 뺀다), 폐선 40 m 넘으면 그 노선 선형 위로 옮긴 자리를 그 노선 행으로 둔다.
+# 여러 노선이 한 노드를 나눠 쓰는 옛 전차 교차점도 같다(西五丁目 鉄北線 127 m). OSM 선형은 이 DB에 좌표를 낼 수 없어 뺀다(타일이 rail-osm 쪽에서 제 선 위로 옮긴다)
+OWN_M,OWN_OLD_M=30.0,40.0
+def _shin(l_):return (lines[l_].get('name_ja') or '').endswith('新幹線')
+def _own_plat():
+    geo_={g['edge']:g['coords'] for g in load_geo()}
+    aln_=collections.defaultdict(set);now_=collections.defaultdict(set)
+    for a_ in attr:
+        aln_[a_['edge_id']].add(a_['line_id'])
+        if a_.get('valid_to')=='ongoing':now_[a_['edge_id']].add(a_['line_id'])
+    cur_={(s_['node_id'],routes[s_['route_id']]['line']) for s_ in stops if s_['is_stop'] and s_['valid_to']=='ongoing'};live_={n_ for n_,_ in cur_}
+    out_=collections.defaultdict(dict);BASE_={}
+    # 옮긴 역의 옛 노드는 제 자리(node.site)에 점 하나로 선다. 승강장으로 나누면 새 역이 함께 서지 않는 환승역 배치에 들어 지금 역 점이 사라진다(苗穂)
+    old_={mv_['old'] for mv_ in ovr('moved.json')}
+    join_={(e_,x_['node']) for e_,x_ in ovr('map_join.json')['rows'].items()}   # 손으로 확인해 역 점까지 잇기로 한 칸은 따로 두지 않는다
+    for n_ in sorted(_NLINES):
+        if len(_NLINES[n_])<2 or n_ not in _npos or n_ in old_:continue
+        # 역 점: 노선마다 역 좌표를 옮긴 자리(같은 칸은 한 표, 지금 역이면 지금 칸만) 가운데 나머지와의 거리 합이 가장 작은 자리. 노선별 승강장 행이 있으면 그 역의 승강장 자리
+        v_={}
+        es_=[e_['id'] for e_ in adj[n_] if e_['id'] in geo_];es_=[e_ for e_ in es_ if n_ not in live_ or now_[e_]] or es_
+        for l_ in sorted({l_ for e_ in es_ for l_ in aln_[e_]}):
+            h_=min((nearest(*_npos[n_],geo_[e_])+(e_,) for e_ in es_ if l_ in aln_[e_]),default=None)
+            if h_ and h_[0]<=1:v_[h_[3]]=h_[1:3]
+        c_=[v_[k_] for k_ in sorted(v_)]
+        o_=(PLAT[n_]['lat'],PLAT[n_]['lon']) if (PLAT.get(n_) or {}).get('lines') else min(c_,key=lambda p_:(round(sum(metres_between(p_,q_) for q_ in c_),1),metres_between(p_,_npos[n_]))) if c_ else _npos[n_]
+        BASE_[n_]=(round(o_[0],6),round(o_[1],6))
+        for l_ in sorted(_NLINES[n_],key=lambda l_:((n_,l_) not in cur_,l_)):
+            cl_=(n_,l_) in cur_;own_={**((PLAT.get(n_) or {}).get('lines') or {}),**out_.get(n_,{})}
+            if l_ in ((PLAT.get(n_) or {}).get('lines') or {}) or (cl_ and _shin(l_)):continue
+            es_=[e_['id'] for e_ in adj[n_] if l_ in (now_ if cl_ else aln_)[e_['id']]]
+            # 지금 노선이 이어받은 폐선 칸은 그 노선의 자리를 따른다(伊万里 松浦線 = 西九州線)
+            heir_=next((k_ for k_ in sorted(own_) if (n_,k_) in cur_ and es_ and own_[k_] and all(k_ in aln_[e_] for e_ in es_)),None) if not cl_ else None
+            if heir_:out_[n_][l_]=tuple(own_[heir_][:2]);continue
+            if not es_ or any(e_ not in geo_ for e_ in es_) or (not cl_ and any((n_,k_) in cur_ for e_ in es_ for k_ in aln_[e_])):continue
+            if any((e_,n_) in join_ for e_ in es_):continue
+            b_=min((nearest(*o_,geo_[e_]) for e_ in es_),key=lambda x_:x_[0])
+            if len(es_)==1 and edges[es_[0]]['a']!=edges[es_[0]]['b']:
+                # 그 역에서 끝나는 노선은 타일이 선 끝을 역 점까지 곧게(150 m 안, 45도 안) 또는 휘어(60 m 안) 잇는다(gen_tiles joined·tail_taper). 지금 노선은 휘게 두지 않고, 그 밖에는 선 끝이 그 노선의 자리다(茅場町 新大橋線 138 m)
+                i_=0 if edges[es_[0]]['a']==n_ else -1;c_=geo_[es_[0]][i_];d_=metres_between(o_,(c_[1],c_[0]))/1000
+                if b_[0]<=(OWN_M if cl_ else OWN_OLD_M)/1000 or (d_<=0.06 and not cl_) or (d_<=0.15 and end_turn(geo_[es_[0]],i_,(o_[1],o_[0]))<=45):continue
+                b_=(d_,c_[1],c_[0])
+            if (OWN_M if cl_ else OWN_OLD_M)/1000<b_[0]<=0.4:out_[n_][l_]=(round(b_[1],6),round(b_[2],6))
+    return out_,BASE_
+AUTO_OWN,_own_base=_own_plat()
+for n_,v_ in AUTO_OWN.items():
+    x_=PLAT.get(n_) or dict(node=n_,lat=_own_base[n_][0],lon=_own_base[n_][1],source='auto_line_projection')
+    PLAT[n_]=dict(x_,lines={**(x_.get('lines') or {}),**v_})
+_nowl={(s_['node_id'],routes[s_['route_id']]['line']) for s_ in stops if s_['is_stop'] and s_['valid_to']=='ongoing'}
+print('역 점에서 멀리 지나는 노선의 승강장 자동: 현행',sorted((n_,l_) for n_,v_ in AUTO_OWN.items() for l_ in v_ if (n_,l_) in _nowl),'폐선',sum(1 for n_,v_ in AUTO_OWN.items() for l_ in v_ if (n_,l_) not in _nowl))
 print('서지 않는 노선의 승강장 자리라 뺌',len(_GHOST),_GHOST[:20])
 print('노선별 승강장 자동(공용 노드, 선형 투영)',len(AUTO_PLAT),sorted(AUTO_PLAT)[:80])
-print('승강장 점에서 50 m 넘게 지나는 노선 자리(auto_line_projection)',sum(len(v_) for v_ in AUTO_PASS.values()),sorted((n_,l_) for n_,v_ in AUTO_PASS.items() for l_ in v_))
+print('승강장 점에서 30 m 넘게 지나는 노선 자리(auto_line_projection)',sum(len(v_) for v_ in AUTO_PASS.values()),sorted((n_,l_) for n_,v_ in AUTO_PASS.items() for l_ in v_))
 print('종착 노선 승강장 자동(auto_line_terminal)',sum(len(v_) for v_ in AUTO_TERM.values()),sorted((n_,l_) for n_,v_ in AUTO_TERM.items() for l_ in v_))
 t('platform',['node_id','lat','lon','source'],[(n,x['lat'],x['lon'],x.get('source')) for n,x in sorted(PLAT.items())])
 # 노선별 승강장 자리 (12회차 규칙 1). 손 행(per_line_*.yaml)·N05 노선별 점·자동 행(auto_line_projection·auto_line_terminal)의 lines를 노선마다 한 행으로 낸다.
@@ -374,7 +442,7 @@ for n,x in sorted(PLAT.items()):
         if l_ not in lines or v_ is None or len(v_)<2:continue
         src_=x.get('source') or ''
         if n in AUTO_PLAT or (n in AUTO_TERM and l_ in AUTO_TERM[n]):src_='auto_line_terminal' if n in AUTO_TERM and l_ in AUTO_TERM[n] else AUTO_PLAT[n]['source']
-        elif n in AUTO_PASS and l_ in AUTO_PASS[n]:src_='auto_line_projection'
+        elif (n in AUTO_PASS and l_ in AUTO_PASS[n]) or (n in AUTO_OWN and l_ in AUTO_OWN[n]):src_='auto_line_projection'
         _PLROWS.append((n,l_,v_[0],v_[1],src_))
 t('platform_line',['node_id','line_id','lat','lon','source'],_PLROWS)
 # 지도에서 한 역으로 묶는 노드의 뿌리: 같은 역 묶음과 환승 묶음(hub)을 이은 연결 성분.
@@ -429,6 +497,18 @@ _MAPROOT=_map_roots()
 # 환승 아님 행이 구획 2~4 어디에서도 막은 것이 없으면 쓰이지 않는 행이다
 for f_,i_ in HUBNOT.items():
     if i_ not in _hn_used and not _nopatch:err('hub_not_unused',_HN[i_])
+# N05가 두 노선에 같은 점 하나를 준 역(小倉 鹿児島·日豊本線, 大宮 東北·高崎線)은 그 점이 한쪽 노선에서만 맞는다. 행마다 제 노선 선 위로 옮긴 자리로 묶는다
+_GC={g_['edge']:g_['coords'] for g_ in load_geo()}
+_nowstop={(s_['node_id'],routes[s_['route_id']]['line']) for s_ in stops if s_['is_stop'] and s_['valid_to']=='ongoing'}
+_aln=collections.defaultdict(set);_alnow=collections.defaultdict(set)
+for a_ in attr:
+    _aln[a_['edge_id']].add(a_['line_id'])
+    if a_.get('valid_to')=='ongoing':_alnow[a_['edge_id']].add(a_['line_id'])
+def _on_own(n_,l_,p_):
+    c_=(n_,l_) in _nowstop
+    if _shin(l_):return p_
+    b_=min((nearest(*p_,_GC[e_['id']]) for e_ in adj[n_] if e_['id'] in _GC and l_ in (_alnow if c_ else _aln)[e_['id']]),key=lambda x_:x_[0],default=None)
+    return (round(b_[1],6),round(b_[2],6)) if b_ and b_[0]<=0.4 else p_
 def _layout(SUP=None,FORCE=None):
     # SUP: 보완 배치 단위 -> 자리. 승강장 행이 없어 배치 단위가 없던 노드를 아래 보완 단계가 넣는다 (14회차 핫픽스)
     # FORCE: 보완 단위 -> 묶일 원래 단위. 옮긴 역(node_move)의 옛 노드는 새 노드의 승강장 묶음에 그대로 들어간다(묶음 자리·ID는 원래 단위 그대로)
@@ -459,7 +539,7 @@ def _layout(SUP=None,FORCE=None):
     for n_,x in PLAT.items():
         per={l_:v for l_,v in (x.get('lines') or {}).items() if l_ in nlines[n_]}
         rest=sorted(nlines[n_]-set(per))
-        for l_,v in per.items():U[(n_,l_)]=(v[0],v[1])
+        for l_,v in per.items():U[(n_,l_)]=_on_own(n_,l_,(v[0],v[1]))
         if rest or not per:U[(n_,None)]=(x['lat'],x['lon'])
     ORIG=set(U)
     # 옛 노드를 새 노드의 묶음에 넣을 때 그 옛 노드의 원래 단위는 빼고 보완 단위 하나만 둔다
@@ -491,6 +571,10 @@ def _layout(SUP=None,FORCE=None):
     # 승강장 묶기 문턱(50 m·1 m·250 m)은 이 식 그대로 둔다: rules.dist_m로 바꾸면 西長堀 千日前線·長堀鶴見緑地線 승강장(50.0 m)이 문턱을 넘어 갈린다 (9회차 A12, 판정 대기).
     # 선형을 1.5 m 허용 오차로 촘촘히 남긴 뒤로는(gen_geometry SIMPLIFY_M) 선형 투영 자리가 50.2 m라 이 식으로도 두 승강장으로 갈린다
     def dkm(p,q):return math.hypot((p[1]-q[1])*math.cos(math.radians(p[0]))*111.32,(p[0]-q[0])*110.57)
+    _on={(s_['node_id'],routes[s_['route_id']]['line']) for s_ in stops if s_['is_stop'] and s_['valid_to']=='ongoing'};_nw={n_ for n_,_ in _on}
+    def own_m(a_,b_):
+        if any(u_[1] and _shin(u_[1]) for u_ in (a_,b_)):return 1
+        return (OWN_M if a_[0] in _nw and all(u_[1] is None or u_ in _on for u_ in (a_,b_)) else OWN_OLD_M)/1000
     # 보완으로 옮겨 넣을 옛 노드: 묶일 원래 단위의 성분 -> [보완 단위]
     fin=collections.defaultdict(list)
     for s_,t_ in sorted(FORCE.items()):fin[(f(t_[0]),rname(t_[0]))].append(s_)
@@ -514,6 +598,8 @@ def _layout(SUP=None,FORCE=None):
                 # 함께 쓰는 역 목록은 두 단위 노드 이름 어느 쪽으로든 찾는다(배치 단위 이름이 역 묶음 대표 이름이라서)
                 pair=frozenset((opof.get(a_,(0,None))[1],opof.get(b_,(0,None))[1]))
                 nm_={base(a_[0]),base(b_[0]),root[1]}
+                # 한 노드의 노선별 자리는 위 _own_plat과 같은 문턱에서 나눈다: 50 m로 묶으면 점이 두 선로 사이에 서서 30~50 m 떨어진 노선에 점이 없어 보인다
+                if same and a_[0]==b_[0] and d>own_m(a_,b_):continue
                 if (same and d<=0.05) or (not same and d<=0.001 and (nm_&SHARED or any((x_,pair) in SHARED_PAIRS for x_ in nm_))):cp[cf(a_)]=cf(b_)
         for s_ in fs_:cp[s_]=cf(FORCE[s_])
         ms=ms+fs_
@@ -617,8 +703,9 @@ _left,_=_sup_pass(_po)
 if _left:raise SystemExit(f'환승역 배치 보완 뒤에도 배치에 빠진 노드가 있습니다: {_left}')
 # 새 노드의 묶음에 넣은 옛 노드 가운데 제 좌표가 그 승강장에서 30 m 넘게 떨어진 것은 배치에서 뺀다. 거리와 상관없이 넣으면 새 역만 탄 기록이 옛 자리까지 칠하고 옛 선로 끝에는 점이 없다.
 # 뺀 노드는 제 자리(node.site)에 점을 찍는다(compile/c5_site.py). 새 노드가 남으므로 승강장 묶음과 통합 노드는 그대로다
+# 두 노드의 좌표끼리 30 m 넘게 떨어진 것도 같다: 새 노드의 승강장 행이 옛 자리 쪽으로 치우쳐 있으면 승강장에서만 재서는 갈리지 않는다(今津 阪急 33 m)
 SITE_M=30.0
-_AWAY={n_ for _,_,n_,_,la_,lo_ in _po if (n_,None) in _FORCE and math.hypot((_pos[n_][1]-lo_)*math.cos(math.radians(la_))*111320,(_pos[n_][0]-la_)*110570)>SITE_M}
+_AWAY={n_ for _,_,n_,_,la_,lo_ in _po if (n_,None) in _FORCE and (metres_between((la_,lo_),_pos[n_])>SITE_M or (_FORCE[(n_,None)][0] in _pos and metres_between(_pos[_FORCE[(n_,None)][0]],_pos[n_])>SITE_M))}
 _po=[r_ for r_ in _po if r_[2] not in _AWAY]
 WARN['station_platform_supplement']=sorted(set(_SUPN)-_AWAY)
 print('환승역 배치 보완',len(_SUPN),'옛 노드를 새 노드 묶음에',len(_FORCE),'떨어져 있어 뺀 옛 노드',len(_AWAY),sorted(_AWAY))

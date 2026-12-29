@@ -279,7 +279,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       return;
     }
     // 환승역: 승강장 노드는 그 노선, 통합 노드는 역 전체 (DESIGN §7.5). 통합 노드 안쪽이 승강장보다 먼저다
-    final transfer = await firstTransferHit((layer, reach) => within([layer], reach));
+    if (!mounted) return;
+    final hasOsm = ref.read(osmTilesProvider) != null;
+    final transfer = await firstTransferHit((layer, reach) => within([layer, if (hasOsm && osmTransferLayers.contains(layer)) '$layer$osmSuffix'], reach));
     if (transfer case (final layer, final feature?)) {
       final props = ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>);
       List<String> split(Object? v) => v is String && v.isNotEmpty ? v.split(',') : const [];
@@ -474,8 +476,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$stationClosedNameLayer$suffix', _showNames && showClosed && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', _showNames && solo != null);
     }
-    // 간접 환승선은 rail-osm에도 같은 층이 있다(끝이 OSM 선 위 역 점인 선)
-    for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) '$walkLayer$osmSuffix']) {
+    // 승강장·연결선·간접 환승선은 rail-osm에도 같은 층이 있다
+    for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) for (final id in osmTransferLayers) '$id$osmSuffix']) {
       await _setFilter(
         map,
         id,
@@ -537,8 +539,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
+      for (final id in markLayers(platformMarkBase)) {
+        await _setFilter(map, '$id$suffix', filters[id]!);
+      }
       if (suffix.isEmpty) {
-        for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers, ...markLayers(platformMarkBase)]) {
+        for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers]) {
           await _setFilter(map, id, filters[id]!);
         }
       }
