@@ -5,7 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from common import file_sha256
 from map_points import MapPoints,nearest,apart
-from line_ends import gap_m,cut_at_contact
+from line_ends import judged_by,gap_m,cut_at_contact
 from line_gaps import measure
 import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
@@ -204,7 +204,7 @@ def linked(eid,nd):
         for o_,f_,t_ in LINKS.get((g_,l_),()):
             if f_>hi or t_<lo or o_ in lines_of[eid]:continue
             es=[x for h_ in {g_}|FAR_NODE.get((g_,l_,o_),set()) for x in GRP_EDGES[h_] if o_ in lines_of[x]]
-            es={x for x in es if x!=eid and shape(x) and overlaps(eid,x)}
+            es={x for x in judged_by(eid,es,geo) if x!=eid and shape(x) and overlaps(eid,x)}
             r[(o_,0)]|=es
             if t_==hi==9999:r[(o_,1)]|={x for x in es if life[x][1]=='ongoing'}
     return [(o_,sorted(es)) for (o_,_),es in sorted(r.items()) if es]

@@ -247,6 +247,52 @@ void main() {
     });
   }, skip: noPack != null);
 
+  testWidgets('같은 역에 두 번 서는 열차(1982년의 오오조라): 줄이 겹치지 않고, 누른 줄과 달린 줄만 고른 것으로 보인다', (tester) async {
+    // 화면이 길어야 모든 줄을 한꺼번에 그린다. 열쇠가 겹치면 여기서 터진다
+    await open(tester, '/train/nt_ozora', size: const Size(390, 2600), (app) async {
+      expect(app.container.read(trainSessionProvider.notifier).setDate('1982-06-01'), isFalse);
+      await app.settle(6);
+      expect(tester.takeException(), isNull);
+      final rows = stateOf(app).rows;
+      final airport = [for (final (i, stop) in rows.indexed) if (stop.node == 'n_minami_chitose') i];
+      final sapporo = rows.indexWhere((stop) => stop.node == 'n_sapporo');
+      expect(airport, [sapporo - 1, sapporo + 1]);
+      final drawn = tester.widgetList<PickStopRow>(find.byType(PickStopRow)).toList();
+      expect(drawn, hasLength(rows.length));
+      expect(drawn.map((row) => row.key).toSet(), hasLength(rows.length));
+
+      Finder at(int index) => find.byWidget(tester.widgetList<PickStopRow>(find.byType(PickStopRow)).elementAt(index));
+      Future<void> pick(int from, int to) async {
+        app.container.read(trainSessionProvider.notifier).clear();
+        await app.settle(2);
+        await tester.tap(at(from));
+        await app.settle(4);
+        await tester.tap(at(to));
+        await app.settle(6);
+      }
+
+      List<int> where(bool Function(PickStopRow row) test) =>
+          [for (final (i, row) in tester.widgetList<PickStopRow>(find.byType(PickStopRow)).indexed) if (test(row)) i];
+
+      // 札幌로 들어가는 길과 되돌아 나오는 길은 서로 다른 줄이다
+      for (final (from, to, start, passed) in [
+        (airport.first, sapporo, airport.first, const <int>[]),
+        (sapporo, airport.last, sapporo, const <int>[]),
+        // 釧路로는 札幌에 들르지 않는다. 위의 줄을 눌러도 아래의 줄에서 떠난다
+        (airport.first, rows.length - 1, airport.last, [for (var i = airport.last + 1; i < rows.length - 1; i++) i]),
+      ]) {
+        await pick(from, to);
+        expect(tester.takeException(), isNull);
+        final reason = '$from→$to';
+        expect((stateOf(app).from, stateOf(app).to), (start, to), reason: reason);
+        expect(where((row) => row.isFrom), [start], reason: reason);
+        expect(where((row) => row.isTo), [to], reason: reason);
+        expect(where((row) => row.passing), passed, reason: reason);
+        expect(stateOf(app).legs, isNotNull, reason: reason);
+      }
+    });
+  }, skip: noPack != null);
+
   testWidgets('?from=이 출발역을 골라 그 줄까지 옮긴다. 다른 갈래에만 있는 역이면 그 갈래로 연다', (tester) async {
     await open(tester, '/train/nt_special_rapid_west?from=n_himeji', (app) async {
       expect(row('히메지'), findsOneWidget);

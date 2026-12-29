@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # 건수 기준선 (tools/dev/audit_warn_baseline.json). 감사·대조 도구가 「지금은 받아들인 건수」를 갈래마다 적어 두고, 어느 항목이든 그보다 늘면
-# 엄격 빌드(NORIORI_AUDIT_STRICT=1)가 멈춘다. 줄어든 항목은 알리기만 한다(기준선을 내려 적을 것).
+# 엄격 빌드(NORIORI_AUDIT_STRICT=1)가 멈춘다. 줄어도 멈춘다: 헐거운 기준선은 줄어든 만큼의 새 오류를 말없이 받아들인다. 고쳐서 줄었으면
+#   같은 커밋에서 기준선도 조인다(엄격이 아닌 빌드는 알리기만 한다).
 #   갈래: audit_db(경고 항목), audit_ext(경고·보고 항목: 로컬 원자료가 있을 때만 돈다), verify(독립 대조의 어긋남 수)
-#   늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 그 도구를 돌려 그 갈래만 다시 적는다. 다른 갈래는 그대로 둔다.
+#   늘거나 준 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 그 도구를 돌려 그 갈래만 다시 적는다. 다른 갈래는 그대로 둔다.
 #   파일은 항목마다 한 줄(열쇠 → [건수, 제목])이라 바뀐 항목이 diff로 보인다. 제목은 읽는 사람용이고 대조는 열쇠와 건수로만 한다
 # (9회차 B2-19·결정 3-10: audit_db 경고 / 10회차 R4A-02: audit_ext 보고 단계 / RA3N-A04: verify)
 import json,os
@@ -25,7 +26,7 @@ def _write(d):
     with open(PATH+'.tmp','w',encoding='utf-8') as o:o.write('\n'.join(out)+'\n')
     os.replace(PATH+'.tmp',PATH)
 def check(section,now,strict,label=None,skipped=(),rows=None):
-    """now: {열쇠: (건수, 제목)}. 기준선보다 늘어난 항목을 돌려준다(없으면 빈 사전). NORIORI_AUDIT_REBASE=1이면 이 갈래를 지금 값으로 다시 적는다.
+    """now: {열쇠: (건수, 제목)}. 기준선과 어긋난 항목을 돌려준다(없으면 빈 사전). 늘어난 항목은 언제나, 줄어든 항목은 strict일 때만 든다. NORIORI_AUDIT_REBASE=1이면 이 갈래를 지금 값으로 다시 적는다.
     건수 0인 항목은 적지 않는다(없는 항목 = 0). skipped는 로컬 자료가 없어 이번에 재지 못한 열쇠다: 견주지 않고, 다시 적을 때 앞 값을 그대로 둔다.
     rows는 {열쇠: {행 열쇠: 글}}: 기준선에 없던 행이 있으면 건수가 늘지 않아도 늘어난 항목이다. 엄격 빌드에서 멈추는 일은 부른 쪽이 한다"""
     assert section in SECTIONS,section
@@ -47,6 +48,6 @@ def check(section,now,strict,label=None,skipped=(),rows=None):
         new=sorted(r for r in v if f'{k} {r}' not in b1);gone=sorted(r for r in b1 if r.startswith(k+' ') and r[len(k)+1:] not in v)
         if new:up[f'{k} 기준선에 없던 행']=(len(new),new[:20])
         if gone:dn[f'{k} 풀린 행']=(len(gone),gone[:20])
-    if dn:print(f'{label} 기준선보다 줄어든 항목',len(dn),json.dumps(dn,ensure_ascii=False)[:600])
+    if dn:print(('[실패] ' if strict else '')+f'{label} 기준선보다 줄어든 항목',len(dn),json.dumps(dn,ensure_ascii=False)[:600],'NORIORI_AUDIT_REBASE=1로 기준선을 지금 값으로 조일 것')
     if up:print(('[실패] ' if strict else '')+f'{label} 건수가 기준선보다 늘어난 항목',len(up),json.dumps(up,ensure_ascii=False)[:1200])
-    return up
+    return {**up,**(dn if strict else {})}

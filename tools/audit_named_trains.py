@@ -26,8 +26,6 @@ CONDITIONS={
  '火曜日は一般車両で運転':'other','冬期運休・水曜日を中心に運休日あり':'other','水・木曜日は「きらら」時刻表の◆印の列車で運転（他の日の時刻は要問い合わせ）':'other',
  '月1回程度運転':'other','2013年2月まで月1回程度運転':'other',
 }
-# 다른 열차의 이름을 별칭으로 써도 되는 것: 리버티 차량의 열차는 けごん·きぬ·りょうもう로도 찾는다
-SHARED_ALIAS={('nt_revaty_kegon','nt_kegon'),('nt_revaty_kinu','nt_kinu'),('nt_revaty_ryomo','nt_ryomo')}
 # 첫 판 앞에도 같은 이름으로 다녔다고 말하는 글(열차의 note와 첫 판의 경로 근거). NAME은 그 열차의 이름이다. 앱은 start_known이 1인 첫 판의 앞을 「운행 시작 전」으로 막으므로,
 # 이런 글이 있으면 0이어야 한다. 앞의 열차가 이 열차의 선로를 하나도 지나지 않았으면 같은 문장에 「선로가 달라」를 적는다
 EARLIER=(r'같은 이름의 열차가',r'(?<![0-9A-Za-z_)])\d{4}[^.|]*다른 열차',r'이전의[^.|]*다른 열차',r'(?:급행|준급)[^.|]*넣지 않음',r'(?:준급|급행|쾌속)[^.|]*특급으로 올린',r'\d{4}-\d\d-\d\d부터 임시',r'임시 열차에 쓰',r'臨時列車時代',r'の運行を再開',
@@ -366,12 +364,16 @@ def _names(S,m,n,said,R):
         if (v.get('ja') or ('',))[0] in GENERIC:R['K300'].append((i,v['ja'][0],'등급이나 차량의 이름'))
     for i,k in kind.items():
         if k not in KINDS:R['K300'].append((i,k,'모르는 종별'))
+    # 다른 열차의 이름을 별칭으로 써도 되는 짝은 원본의 shared_alias_with가 정한다. 쓰이지 않는 짝도 지적이다
+    allowed={(i,o) for i,x in said.items() for o in x.get('shared_alias_with') or ()};used=set()
     for i,l,t,k in q(n,"select entity_id,lang,text,kind from alias where entity_type='named_train'"):
         if i not in ids:R['K300'].append((i,t,'별칭의 대상이 없음'))
         if k not in('alias','brand') or not (t or '').strip():R['K300'].append((i,t,'별칭의 갈래가 틀림',k))
         for o in sorted(same.get((l,flat(t)),set())-{i}):
-            if (i,o) not in SHARED_ALIAS:R['K300'].append((i,t,'다른 열차의 이름과 같은 별칭',o))
+            if (i,o) in allowed:used.add((i,o))
+            else:R['K300'].append((i,t,'다른 열차의 이름과 같은 별칭',o))
         if flat(t) in {flat(z[0]) for z in name.get(i,{}).values()}:R['K300'].append((i,t,'제 이름과 같은 별칭'))
+    for i,o in sorted(allowed-used):R['K300'].append((i,'shared_alias_with가 가리키는 열차의 이름을 별칭으로 쓰지 않음',o))
     found={i for i, in q(n,"select distinct entity_id from search where entity_type='named_train'")}
     for i in sorted(ids^found):R['K300'].append((i,'찾기 색인과 다름'))
     for i,k,p,c in q(m,"select train_id,edition,path,condition from named_train_path where condition is not null"):

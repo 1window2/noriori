@@ -14,6 +14,7 @@ DB를 대조한다(앱보다 먼저 만든 대조용 구현). DB는 읽기 전�
 """
 import argparse
 import collections
+import datetime
 import functools
 import heapq
 import json
@@ -959,13 +960,13 @@ class App:
                     route=route_id, legs=legs,
                     direction=self.path_direction(route_id, path) if path else None)
 
-    def record(self, route_id, a, b, date=None, direction=None, as_of=None, resolve_unknown=False):
-        """저장 흐름. 그날 경로가 없으면 §4.6에 따라 날짜 모름으로 내려 저장."""
+    def record(self, route_id, a, b, date=None, direction=None, as_of=None, resolve_unknown=False, ask_direction=False):
+        """저장 흐름. 그날 경로가 없으면 §4.6에 따라 날짜 모름으로 내려 저장. ask_direction은 재해석(기록 해석 `ride`)이 쓴다."""
         d = normalize_date(date)
-        r = self.expand(route_id, a, b, d, direction, as_of, resolve_unknown)
+        r = self.expand(route_id, a, b, d, direction, as_of, resolve_unknown, ask_direction=ask_direction)
         demoted = date is not None and d is None
         if r["status"] == "invalid" and d is not None and r.get("reason") in ("no-path-on-date", "not-closed-on-date"):
-            r2 = self.expand(route_id, a, b, None, direction, as_of, resolve_unknown)
+            r2 = self.expand(route_id, a, b, None, direction, as_of, resolve_unknown, ask_direction=ask_direction)
             r2["demoted_from"] = date
             r2["demote_reason"] = r.get("blocked", [])[:1]
             r = r2
@@ -1133,31 +1134,63 @@ class App:
 
     def effective_hi(self, ride):
         """§2.8 J 유효 날짜 범위의 끝. created 상한은 입력 날짜가 없는 기록에만 쓴다."""
-        ends = self._end_stops(ride)
         date = ride.get("date")
-        # 입력한 날에 아직 개업하지 않았거나 정차 기간 사이라 서지 않은 승하차역이 있으면 교집합이 비어 날짜 모름이다
-        if date and any(all(((s["valid_from_lo"] or "") > edtf_range(date)[1] and s["valid_from_lo"]) or self.in_stop_gap(date, s) for s in rows) for rows in ends):
-            date = None
-        import datetime
-        def last_day(end):
-            return (datetime.date.fromisoformat(end) - datetime.timedelta(days=1)).isoformat()
-        def bound(date):
-            hi = edtf_range(date)[1] if date else ride.get("created", self.today)
-            for line, e in ride["edges"]:
-                rows = self.attrs_of(e, line)
-                if rows:
-                    h = max(r["valid_to_hi"] or MAXD for r in rows)
-                    if h < MAXD:
-                        hi = min(hi, last_day(h))
-            for rows in ends:
-                h = max(s["valid_to_hi"] or MAXD for s in rows)
-                if h < MAXD:
-                    hi = min(hi, last_day(h))
-            return hi
-        hi = bound(date)
-        if date and hi < edtf_range(date)[0]:
-            hi = bound(None)
-        return hi
+        caps = self._caps(ride)
+        if date and self._fits(ride, date, caps):
+            return min([edtf_range(date)[1]] + caps)
+        return min([ride.get("created", self.today)] + caps)
+
+    def _caps(self, ride):
+        """지난 칸과 승하차한 두 끝이 마지막으로 있던 날들."""
+        ends = [max(r["valid_to_hi"] or MAXD for r in rows) for rows in (self.attrs_of(e, line) for line, e in ride["edges"]) if rows]
+        ends += [max(s["valid_to_hi"] or MAXD for s in rows) for rows in self._end_stops(ride)]
+        return [(datetime.date.fromisoformat(h) - datetime.timedelta(days=1)).isoformat() for h in ends if h < MAXD]
+
+    def _fits(self, ride, date, caps):
+        """입력 날짜와 멤버십·정차 기간의 교집합이 있는가 (앱 RideInterpreter._fits). 그날 아직 개업하지 않았거나 정차 기간 사이라 서지 않은 승하차역이 있으면 빈다."""
+        lo, hi = edtf_range(date)
+        if any(all((s["valid_from_lo"] and s["valid_from_lo"] > hi) or self.in_stop_gap(date, s) for s in rows) for rows in self._end_stops(ride)):
+            return False
+        return min([hi] + caps) >= lo
+
+    RIDE_ORDER = ("ok", "partial", "needs_input", "unknown_ref", "invalid")
+
+    def ride(self, legs, date=None, created=None, alighted=(True, True)):
+        """여러 구간으로 된 기록 하나의 해석 (앱 RideInterpreter.ride, §2.8 구간별 해석). legs는 (계통, 출발, 도착) 목록이다.
+
+        - 풀지 못한 구간만 제 상태로 남고 나머지는 칸을 갖는다(partial). 한 구간도 풀지 못하면 가장 나쁜 상태가 기록의 상태다.
+        - 날짜가 맞지 않는 구간만 날짜 모름으로 센다(demoted). 맞는 구간이 하나라도 있으면 기록은 날짜를 지킨다.
+        completion에 그대로 넣는다: pieces가 날짜가 맞는 묶음과 날짜 모름 묶음이고, 묶음마다 유효 끝이 따로다."""
+        created = created or self.today
+        res = [self.record(r, a, b, date, ask_direction=True) for r, a, b in legs]
+        saved = [r["status"] in ("ok", "partial") for r in res]
+        worst = max((r["status"] for r in res), key=self.RIDE_ORDER.index, default="ok")
+        status = "partial" if worst != "ok" and any(saved) else worst
+        out = dict(status=status, input=date, date=None, hi=None, edges=[], pieces=[],
+                   legs=[dict(status=r["status"], demoted=False) for r in res])
+        if legs and not any(saved):
+            return out
+        d = normalize_date(date)
+        parts = []
+        for i, (r, leg) in enumerate(zip(res, legs)):
+            one = self.ride_of(r, None, (alighted[0] and i == 0, alighted[1] and i == len(legs) - 1)) if saved[i] else dict(edges=[], alighted=(alighted[0] and i == 0, alighted[1] and i == len(legs) - 1))
+            one["ends"] = tuple(leg)
+            parts.append(dict(ride=one, caps=self._caps(one)))
+        on = [i for i, r in enumerate(res) if d is not None and saved[i] and not r["demoted"] and self._fits(parts[i]["ride"], d, parts[i]["caps"])]
+        off = [i for i in range(len(res)) if saved[i] and i not in on]
+        out["date"] = d if on else None
+        for own, base in ((on, edtf_range(d)[1] if on else None), (off, created)):
+            if not own:
+                continue
+            # 날짜 모름 기록은 풀지 못한 구간의 승하차 끝도 유효 끝을 줄인다 (앱과 같음)
+            hi = min([base] + [c for i in (own if on else range(len(res))) for c in parts[i]["caps"]])
+            edges = [e for i in own for e in parts[i]["ride"]["edges"]]
+            out["pieces"].append(dict(date=d if own is on else None, hi=hi, edges=edges, legs=own))
+        out["hi"] = out["pieces"][0]["hi"]
+        for i in off:
+            out["legs"][i]["demoted"] = bool(on)
+        out["edges"] = [e for p in parts for e in p["ride"]["edges"]]
+        return out
 
     def open_stop_gap(self, date, s):
         """끝 없는 정차 공백(재개 미정 정차 운휴)에 드는가 (앱 openStopGap). 공백이 시작될 때 승객 미취급 정식 역(staff 구간)이면 운휴가 아니다."""
@@ -1233,15 +1266,17 @@ class App:
         hit = set()
         for r in rides:
             # 예정 기록은 그날 0시(JST)가 올 때까지 어느 기준에도 들지 않는다 (앱 RecordQueries._riddenClause)
-            if is_planned_input(r.get("date"), self.today):
+            if is_planned_input(r.get("input", r.get("date")), self.today):
                 continue
-            if basis not in ("alltime", "current"):
-                if self.effective_hi(r) > f"{basis}-12-31":
-                    continue
-            for line, e in r["edges"]:
-                k = self.unit_of(line, e, carryover)
-                if k in den:
-                    hit.add(k)
+            # 여러 구간 기록(`ride`)은 날짜가 맞는 구간과 날짜 모름으로 내린 구간의 유효 끝이 따로다
+            for piece in r.get("pieces", [r]):
+                if basis not in ("alltime", "current"):
+                    if (piece["hi"] if "pieces" in r else self.effective_hi(piece)) > f"{basis}-12-31":
+                        continue
+                for line, e in piece["edges"]:
+                    k = self.unit_of(line, e, carryover)
+                    if k in den:
+                        hit.add(k)
         return dict(num_km=round(sum(den[k]["km"] for k in hit), 1), den_km=round(sum(v["km"] for v in den.values()), 1),
                     num_units=len(hit), den_units=len(den), keys=sorted(hit))
 
@@ -1852,6 +1887,20 @@ def scenarios(A, R):
     R.add("L1", "§2.8 E 표: 국철→JR 유지, JR→타사 새 값", "o_japanese_national_railways·o_jr_east 같은 group, しなの 다른 group", [tuple(q) for q in a], len(a) == 2)
     ride = dict(date=None, edges=A.ride_of(A.record("r_sanko_line", "n_gotsu", "n_miyoshi", None))["edges"], created="2026-11-01")
     R.add("L2", "§2.8 J 날짜 없는 기록 유효 끝", "2018-03-31", A.effective_hi(ride), A.effective_hi(ride) == "2018-03-31")
+
+    # 구간별 생존 (앱 RideInterpreter.ride): 폐지된 三江線과 다니는 岩徳線을 한 기록에 담는다
+    dead, live = ("r_sanko_line", "n_gotsu", "n_miyoshi"), ("r_gantoku_line", "n_iwakuni", "n_kushigahama")
+    x = A.ride([live, dead], "2020-06-01")
+    y20, y17 = A.completion([x], "2020", "on"), A.completion([x], "2018", "on")
+    R.add("L4", "날짜가 맞지 않는 구간만 날짜 모름 (岩徳線 + 폐지된 三江線, 2020)", "기록은 2020-06-01, 三江線만 demoted·유효 끝 2018-03-31",
+          f"{x['status']} {x['date']} {[l['demoted'] for l in x['legs']]} 끝 {[p['hi'] for p in x['pieces']]} 2018 {y17['num_km']}, 2020 {y20['num_km']}",
+          x["status"] == "ok" and x["date"] == "2020-06-01" and [l["demoted"] for l in x["legs"]] == [False, True]
+          and [p["hi"] for p in x["pieces"]] == ["2020-06-01", "2018-03-31"] and y17["num_km"] == 108.1 and y20["num_km"] > 0)
+    broken = ("r_gantoku_line", "n_iwakuni", "n_gotsu")
+    x, y = A.ride([broken, live], "2020-06-01"), A.ride([broken], "2020-06-01")
+    R.add("L5", "풀지 못한 구간이 섞인 기록", "partial이고 푼 구간의 칸은 남음. 모두 못 풀면 그 상태에 칸 0",
+          f"{x['status']} {[l['status'] for l in x['legs']]} 칸 {len(x['edges'])} / {y['status']} 칸 {len(y['edges'])}",
+          x["status"] == "partial" and x["date"] == "2020-06-01" and [l["status"] for l in x["legs"]] == ["invalid", "ok"] and x["edges"] and y["status"] == "invalid" and not y["edges"])
 
     es = {e for e, rows in A._attrs.items() if any(a["line_id"] == "l_sassho_line" for a in rows)}
     c, a = A.completion([], "current", "on", es), A.completion([], "alltime", "on", es)

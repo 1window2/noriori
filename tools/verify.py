@@ -109,5 +109,5 @@ V={'V01':(_sd and _sd['db_only_n'],'현행 역 이름이 DB에만 있음(station
    'V10':(R['노선 이름 출처'].get('ja_as_is',0),'읽기 근거가 없어 일본어 표기 그대로인 노선 한국어 이름')}
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 _up=baseline.check('verify',{k:v for k,v in V.items() if v[0] is not None},STRICT,'verify 어긋남',skipped={k for k,v in V.items() if v[0] is None})
-print(f"verify 꺼진 출처 값 0, 어긋남 {len(V)}항목"+(f" 가운데 기준선보다 늘어난 {len(_up)}항목" if _up else ' 기준선 안')+f" ({'엄격' if STRICT else '보고만'})")
+print(f"verify 꺼진 출처 값 0, 어긋남 {len(V)}항목"+(f" 가운데 기준선과 다른 {len(_up)}항목" if _up else ' 기준선 안')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and _up:sys.exit(1)

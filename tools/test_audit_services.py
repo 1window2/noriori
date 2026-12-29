@@ -234,6 +234,11 @@ class Audit(unittest.TestCase):
                 baseline._write({'audit_db':{'K265d':[1,'t']},'audit_db_rows':{'K265d s_a 날':'x'}})
                 f=lambda r:baseline.check('audit_db',{'K265d':(1,'t')},True,rows={'K265d':r})
                 s.assertFalse(f({'s_a 날':'x'}));s.assertTrue(f({'s_b 날':'x'}))
+                # 줄어도 엄격 빌드가 멈춘다. 헐거운 기준선은 줄어든 만큼의 새 오류를 받아들인다. 엄격이 아니면 알리기만 한다
+                n=lambda k,strict,**kw:baseline.check('audit_db',{'K265d':(k,'t')} if k else {},strict,**kw)
+                s.assertTrue(n(0,True));s.assertFalse(n(0,False));s.assertTrue(n(2,False));s.assertFalse(n(1,True))
+                s.assertFalse(n(0,True,skipped=('K265d',)))
+                s.assertTrue(f({}))
             finally:baseline.PATH=old
     def test_sources(s):
         def no_why(o,_):s.row(o,s.now)['editions'][0]['why']=''

@@ -126,7 +126,7 @@ final class RecordSessionState {
   final Set<String> tempRoutes;
 
   /// 고른 날이 임시 열차 운행일인가. 날짜를 모르면 거짓이다
-  bool tempRunsOn(String? day) => day != null && tempWindows.any((w) => w.from.compareTo(day) <= 0 && day.compareTo(w.to) < 0);
+  bool tempRunsOn(String? day) => tempWindows.any((w) => inWindow(day, w));
 
   /// 그날 한 방향 열차만 서는 역 줄(순번) → 그 행 (DESIGN §8 한 방향 정차).
   final Map<int, NetStopDirection> stopDirections;

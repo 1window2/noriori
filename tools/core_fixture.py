@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Dart core가 파이썬 기준과 같은지 보는 대조표를 만든다. packages/noriori_store/test/core_parity_test.dart가 읽는다
 #   python3 -I tools/core_fixture.py [건수]
-import json,os,random,sys
+import collections,json,os,random,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import appsim
 N=int(sys.argv[1]) if len(sys.argv)>1 else 6000
@@ -80,6 +80,19 @@ for n in (40,400):
         for c in ('on','off'):
             r=A.completion(use,b,c)
             scores.append(dict(n=n,basis=b,carryover=c,num_units=r['num_units'],den_units=r['den_units'],den=r['den_km'],num=r['num_km']))
-json.dump(dict(expand=out,picker=pick,rides=pys,scores=scores,today=appsim.TODAY),open(os.path.join(appsim.SCRATCH,'build','core_fixture.json'),'w',encoding='utf-8'),ensure_ascii=False)
-import collections
-print(len(out),collections.Counter(x['status'] for x in out),len(pick),len(scores))
+# 여러 구간 기록의 구간별 생존(앱 RideInterpreter.ride): 풀지 못한 구간과 날짜가 맞지 않는 구간을 섞는다
+mixed=[]
+pool=collections.defaultdict(list)
+for x in out:
+    if x['route'] not in loops:pool[(x['date'],x['status'] in ('ok','partial'),x['demoted'])].append(x)
+for i in range(600):
+    date=R.choice(DATES)
+    kinds=[k for k in pool if k[0]==date]
+    legs=[R.choice(pool[R.choice(kinds)]) for _ in range(R.choice((2,2,3)))]
+    use=[(x['route'],x['a'],x['b']) for x in legs]
+    ends=(R.random()<.7,R.random()<.7)
+    x=A.ride(use,date,created='2026-11-01',alighted=ends)
+    mixed.append(dict(legs=use,date=date,ends=ends,status=x['status'],dated=x['date'] is not None,hi=x['hi'],
+        states=[[l['status'],l['demoted']] for l in x['legs']],edges=sorted([e,p['hi']] for p in x['pieces'] for _,e in p['edges'])))
+json.dump(dict(expand=out,picker=pick,rides=pys,scores=scores,mixed=mixed,today=appsim.TODAY),open(os.path.join(appsim.SCRATCH,'build','core_fixture.json'),'w',encoding='utf-8'),ensure_ascii=False)
+print(len(out),collections.Counter(x['status'] for x in out),len(pick),len(scores),collections.Counter(x['status'] for x in mixed))

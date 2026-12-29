@@ -130,7 +130,7 @@
 {"path": "data/imports/n02/N02-15_GML.zip", "size": 6353139, "sha256": "8cb4a3289c11ad1da1b95793ebf90e6b07babfde1b8bc04ac9c4060849abc6a1", "received": "2026-11-01", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-15/N02-15_GML.zip"},
 {"path": "data/imports/n02/N02-20_GML.zip", "size": 8436695, "sha256": "12fadde339dfbe3088e99dbd53da19447cd7c4bb8ba4af540e2a73c86a0458c7", "received": "2026-11-01", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-20/N02-20_GML.zip"},
 {"path": "data/imports/n02/N02-24_GML.zip", "size": 12718026, "sha256": "504eefd4411cd0fd3ad9a50f35da2f5da07949d5144ded7630df0972f8deaac7", "received": "2026-11-01", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-24/N02-24_GML.zip"},
-{"path": "data/imports/n02/stations_2024.json", "size": 1438433, "sha256": "9396e3c85c6dad011e7f9a9a80133183509f562953ff2d2598b598576ed2da35", "made_by": "tools/n02_stations.py"},
+{"path": "data/imports/n02/stations_2024.json", "size": 1451133, "sha256": "b6214916dae791f2a098b5dd8d2724240678f3ec32dd3f6c4656c382d086607f", "made_by": "tools/n02_stations.py"},
 {"path": "data/imports/n03/N03-20250101_GML.zip", "size": 632328477, "sha256": "df20ebf7193e445ef3846b41578068848bb1a79836151cc8c1ec6275cca984a5", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_GML.zip"},
 {"path": "data/imports/n05/N05-24_GML.zip", "size": 33268725, "sha256": "84ce3d3d50ad56aa53970ef2907eab32a8b7d1a2cc894c164ff4107384dff24b", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N05/N05-24/N05-24_GML.zip"},
 {"path": "data/imports/n05/lines.json", "size": 798847, "sha256": "f8a5016c9b85e4c11c2cac98c0bfb75b46444710fcc6e26f860e13e960ceb2d0", "made_by": "tools/gen_n05.py"},

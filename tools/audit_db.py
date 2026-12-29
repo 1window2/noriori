@@ -4149,8 +4149,8 @@ json.dump(R,open(os.path.join(B,'audit.json'),'w',encoding='utf-8'),ensure_ascii
 err={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='err'};warn={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='warn'}
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 # 경고 기준선 (9회차 B2-19, 9-2회차 사용자 결정 3-10, 2026-12-04). 경고 항목의 건수를 기준선 파일(tools/baseline.py)에 두고, 어느 항목이든 그보다 늘면 엄격 빌드가 멈춘다.
-# 늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 다시 적는다. 줄어든 항목은 알리기만 한다(기준선을 내려 적을 것).
+# 늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 다시 적는다. 줄어든 항목도 엄격 빌드를 멈춘다(기준선을 조일 것).
 # 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
 _up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고',skipped=NOTRUN,rows={k:R[k].get('rows',{}) for k in baseline.ROWS if k in R})
-print(f"audit_db 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건"+(f", 기준선보다 늘어난 경고 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
+print(f"audit_db 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건"+(f", 기준선과 다른 경고 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and (err or _up):sys.exit(1)

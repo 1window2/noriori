@@ -1,3 +1,4 @@
+import '../date/date_span.dart';
 import '../ids.dart';
 import '../network/journey_boundary.dart';
 import '../network/journey_finder.dart';
@@ -10,6 +11,8 @@ import 'record.dart';
 final class JourneyPart {
   const JourneyPart({
     required this.legs,
+    required this.first,
+    required this.last,
     required this.transferNodes,
     required this.fromAlighted,
     required this.toAlighted,
@@ -19,6 +22,11 @@ final class JourneyPart {
 
   /// 이 기록의 구간. 같은 법적 노선을 이어 탄 계통이거나 한 애칭 열차로 노선을 이어 탔으면 둘 이상이다.
   final List<JourneyLeg> legs;
+
+  /// 이 기록이 차지하는 원래 경로의 구간 번호(처음과 끝, 둘 다 든다). 경유에서 쪼갠 구간을 붙였으면([ViaSplit.glue]) [legs]의 수보다 넓다.
+  /// 같은 역을 두 번 지나는 경로가 있어 역 이름으로는 자리를 찾을 수 없다.
+  final int first;
+  final int last;
 
   /// [legs]와 짝인 표시용 운행 계통(`RideLeg.shownServiceId`). 고르지 않았으면 null이고, 고른 것이 없는 경로면 비어 있다.
   final List<String?> services;
@@ -90,6 +98,19 @@ List<JourneyPart> journeyParts(
   List<String?> services = const [],
   List<String?> trains = const [],
   List<ServiceHop?> hops = const [],
+}) =>
+    _partsOf(legs, alight,
+        viaSplits: viaSplits, services: services, trains: trains, hops: hops, spans: [for (var i = 0; i < legs.length; i++) (first: i, last: i)]);
+
+/// [journeyParts]의 본체. [spans]는 구간마다의 원래 구간 번호다(붙인 구간은 범위).
+List<JourneyPart> _partsOf(
+  List<JourneyLeg> legs,
+  List<bool> alight, {
+  required List<ViaSplit> viaSplits,
+  required List<String?> services,
+  required List<String?> trains,
+  required List<ServiceHop?> hops,
+  required List<({int first, int last})> spans,
 }) {
   if (alight.length != (legs.isEmpty ? 0 : legs.length - 1)) {
     throw ArgumentError.value(alight.length, 'alight', '경계 수와 다르다');
@@ -104,6 +125,7 @@ List<JourneyPart> journeyParts(
     final gluedTrains = <String?>[];
     final kept = <bool>[];
     final keptHops = <ServiceHop?>[];
+    final keptSpans = <({int first, int last})>[];
     for (var i = 0; i < legs.length; i++) {
       final split = i == 0 ? null : _splitAt(viaSplits, i - 1);
       if (split != null && glues(split)) {
@@ -118,6 +140,7 @@ List<JourneyPart> journeyParts(
           resolveAsOf: before.resolveAsOf ?? legs[i].resolveAsOf,
           resolveUnknown: before.resolveUnknown || legs[i].resolveUnknown,
         ));
+        keptSpans.add((first: keptSpans.removeLast().first, last: spans[i].last));
         final held = gluedServices.removeLast();
         gluedServices.add(held == serviceOf(i) ? held : null);
         continue;
@@ -127,10 +150,12 @@ List<JourneyPart> journeyParts(
         keptHops.add(hopOf(i - 1));
       }
       glued.add(legs[i]);
+      keptSpans.add(spans[i]);
       gluedServices.add(serviceOf(i));
       gluedTrains.add(trainOf(i));
     }
-    return journeyParts(glued, kept, services: gluedServices.any((s) => s != null) ? gluedServices : const [], trains: gluedTrains, hops: keptHops);
+    return _partsOf(glued, kept,
+        viaSplits: const [], services: gluedServices.any((s) => s != null) ? gluedServices : const [], trains: gluedTrains, hops: keptHops, spans: keptSpans);
   }
   final parts = <JourneyPart>[];
   var start = 0;
@@ -150,6 +175,8 @@ List<JourneyPart> journeyParts(
     final hop = last ? null : hopOf(i - 1);
     parts.add(JourneyPart(
       legs: legs.sublist(start, i),
+      first: spans[start].first,
+      last: spans[i - 1].last,
       transferNodes: transfers,
       fromAlighted: from,
       toAlighted: off && (hop?.haltsBefore ?? true),
@@ -161,6 +188,36 @@ List<JourneyPart> journeyParts(
     transfers = <String>[];
   }
   return parts;
+}
+
+/// 구간마다의 열차 [trains] 가운데 저장할 기록이 지킬 수 있는 것([NamedTrains.keeps]). 지킬 수 없는 기록의 구간은 null이다.
+/// 뗀 것이 없으면 [trains] 그대로다. [alight]·[services]는 [journeyParts]와 같고 [date]는 기록에 적을 탑승일이다.
+List<String?> keptTrains(
+  Network network,
+  Journey journey,
+  List<bool> alight, {
+  List<String?> services = const [],
+  required List<String?> trains,
+  required String? date,
+}) {
+  if (trains.every((train) => train == null)) return trains;
+  final named = NamedTrains.of(network);
+  final day = date == null ? null : DateSpan.parse(date);
+  final out = [...trains];
+  var dropped = false;
+  for (final part in journeyParts(journey.legs, alight,
+      viaSplits: journey.viaSplits,
+      services: services.any((s) => s != null) ? services : const [],
+      trains: trains,
+      hops: serviceHopsOf(network, journey))) {
+    final train = part.namedTrainId;
+    if (train == null) continue;
+    final why = named.keeps(train, rideLegsOf(part.legs), date: day, fromAlighted: part.fromAlighted, toAlighted: part.toAlighted);
+    if (why == null || why == TrainRelease.unknownTrain) continue;
+    out.fillRange(part.first, part.last + 1, null);
+    dropped = true;
+  }
+  return dropped ? out : trains;
 }
 
 ViaSplit? _splitAt(List<ViaSplit> splits, int boundary) {

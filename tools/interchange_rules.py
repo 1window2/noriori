@@ -22,7 +22,7 @@ def metres(p,q):
 class Net:
     """규칙들이 함께 보는 표. master·names는 완성된 DB의 연결, day는 오늘(그날 다니는 것만 현행)이다"""
     def __init__(self,master,names,day):
-        self.m,self.day=master,day
+        self.m,self.names_db,self.day=master,names,day
         self.on=lambda lo,hi:(lo or '0000')<=day<(hi or FAR)
         self.group=dict(master.execute('select id,group_id from node'))
         self.type=dict(master.execute('select id,type from line'))

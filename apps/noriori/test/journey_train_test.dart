@@ -66,6 +66,25 @@ void main() {
     return rides.where((ride) => ride.journeyId == key).toList();
   }
 
+  testWidgets('주소의 날짜가 해나 기준일 전이어도 출발·도착의 이름은 화면 본문과 같은 날의 것이다', skip: noPack != null, (tester) async {
+    // アリーナ前는 2016-03-01까지 市民会館前, 2025-12-01까지 函館アリーナ前였다. 범위 날짜는 그 끝 날, 기준일 전의 날은 날짜 모름(지금 이름)이다
+    for (final (date, name) in const [
+      ('2016-XX-XX', '하코다테아레나마에'),
+      ('2016-02-XX', '시민카이칸마에'),
+      ('201X-XX-XX', '하코다테아레나마에'),
+      ('200X-XX-XX', '시민카이칸마에'),
+      ('2025-XX-XX', '아레나마에'),
+      ('1945-XX-XX', '아레나마에'),
+      ('1945-08-15', '아레나마에'),
+      ('', '아레나마에'),
+    ]) {
+      await openAt(tester, rig, '/journey?from=n_hakodate_arena_mae&date=$date', (app) async {
+        await until(app, () => find.byType(JourneyScreen).evaluate().isNotEmpty);
+        expect(tester.widget<JourneyScreen>(find.byType(JourneyScreen)).initialFrom, (node: 'n_hakodate_arena_mae', name: name), reason: date);
+      });
+    }
+  });
+
   testWidgets('다른 경로의 열차: 저절로 붙지 않고, 고르면 그 경로로 옮기며 안쪽 환승이 꺼진다. 한 기록으로 저장된다', skip: noPack != null, (tester) async {
     RealPack.now += 60000;
     await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, (app) async {

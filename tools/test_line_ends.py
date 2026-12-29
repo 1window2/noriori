@@ -2,7 +2,7 @@
 # 선 끝 접속 지키기(line_ends)의 단위 시험. python3 -I tools/test_line_ends.py
 import os,sys,math,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from line_ends import gap_m,cut_at_contact,side_spur
+from line_ends import gap_m,cut_at_contact,judged_by,side_spur
 Q=(33.85,132.76);KX=math.cos(math.radians(Q[0]))*111320;KY=110570
 def ll(*p):return [[Q[1]+x/KX,Q[0]+y/KY] for x,y in p]
 def xy(c):return ((c[0]-Q[1])*KX,(c[1]-Q[0])*KY)
@@ -37,6 +37,11 @@ class Cut(unittest.TestCase):
         # 원본도 8 m 떨어진 상대(立野): 원본만큼만 지키고 더 벌리지 않는다
         old=ll((0,40),(0,-200));oth=[ll((-50,48),(50,48))]
         new,s=cut_at_contact(old,0,40,oth,Q);self.assertLessEqual(s,1.1);self.assertAlmostEqual(gap_m(new,oth,Q),8,delta=1.1)
+class Judged(unittest.TestCase):
+    # OSM 아닌 선은 OSM에만 있는 상대 칸을 보고 모양을 정하지 않는다. OSM 선은 둘 다 본다
+    GEO={'e_a':1,'e_b':1}
+    def test_clean_ignores_osm_only(self):self.assertEqual(judged_by('e_a',{'e_b','e_osm'},self.GEO),{'e_b'})
+    def test_osm_sees_all(self):self.assertEqual(judged_by('e_osm',{'e_b','e_osm2'},self.GEO),{'e_b','e_osm2'})
 class Spur(unittest.TestCase):
     # 동서로 곧은 본선. 역 점은 북쪽 17 m의 엇갈리는 노선 위에 있고 두 칸이 거기까지 갔다 돌아온다 (伊予鉄道 大手町駅前)
     def test_both_edges_leave_the_line(self):

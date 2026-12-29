@@ -61,7 +61,7 @@ M=[
  ('복원 세션만 격리를 넘어감',STORE+'startup/cold_start.dart',"quarantinePresent: !restoring && file.hasQuarantine","quarantinePresent: file.hasQuarantine"),
  ('사본은 하나만',STORE+'startup/cold_start.dart',"      file.pruneCopies(keep: fromVersion);\n",""),
  ('공간 부족을 구분',STORE+'pack/pack_folder.dart',"const {28, 69, 122}.contains(code)","const {29, 69, 122}.contains(code)"),
- ('공간을 비울 때 읽는 판은 남김',STORE+'pack/pack_folder.dart',"if (pack.manifest.schemaVersion != supportedSchema) pack]","if (pack.edition.isNotEmpty) pack]"),
+ ('공간을 비울 때 읽는 판은 남김',STORE+'pack/pack_folder.dart',"} else if (compareEditions(pack.edition, manifest.edition) < 0) {","} else if (pack.edition.isNotEmpty) {"),
  ('폐선은 마지막 소유자에게',CORE+'score/browse_tree.dart',"if (held == null || _end(attr).compareTo(_end(held)) > 0) last[unit] = attr;","last[unit] = attr;"),
  ('현행 구간은 폐선이 아님',CORE+'score/browse_tree.dart',"    if (unitCounts(unit, const BasisCurrent(), today: today)) continue;\n",""),
  ('현행은 오늘의 소속으로',CORE+'score/browse_tree.dart',"    if (stateOfPeriod(day, attr.period) != PeriodState.yes) continue;\n",""),
@@ -315,7 +315,7 @@ M=[
  ('짧은 新幹線 토막이 걸린 길도 뿌리',CORE+'network/journey_choices.dart',"in [alt, trunk, rawAlt, rawTrunk]","in [alt, trunk]"),
  # 1.3.0: 애칭 열차·직통 띠·구간마다의 날짜
  ('직통 띠: 시작을 모르면 확인된 첫날부터만 확실',STORE+'pack/network_reader.dart',"fromHi: confirmed,","fromHi: period.fromLo,"),
- ('직통 띠: 한 방향 띠는 그 방향만',CORE+'network/leg_marks.dart',"if (!_forward.contains(service) || edges.isEmpty) return true;","if (edges.isEmpty || edition.parts.isNotEmpty) return true;"),
+ ('직통 띠: 한 방향 띠는 그 방향만',CORE+'network/leg_marks.dart',"if (!_forward.contains(service)) return true;","if (edition.parts.isNotEmpty) return true;"),
  ('열차를 바꿔 탄 자리는 환승',CORE+'network/leg_marks.dart',"        if (call.trainChange) return call.toggle || call.defaultAlighted;\n",""),
  ('열차 전용 선로는 두 끝이 그 열차가 서는 역일 때만',CORE+'network/journey_finder.dart',"bypass.contains(edge) || ",""),
  ('역 상세의 열차: 그날 선로·정차',CORE+'network/named_trains.dart',"== group && _callsOn(path, stop, day) && runs(path)) ...","== group && runs(path)) ..."),
@@ -344,6 +344,13 @@ M=[
  ('머리글은 JR- 번호가 먼저',CORE+'network/station_rows.dart',"return (numbers: [...current.where((number) => number.lead != null), ...current.where((number) => number.lead == null)], former: false);","return (numbers: current, former: false);"),
  ('역 목록의 거리는 줄지 않음',CORE+'network/train_board.dart',"own == null || crossed(i) ? null","own == null ? null"),
  ('안내 구간에도 노선 전체의 그림',CORE+'network/route_marks.dart',"emblem: whole?.emblem, ",""),
+ ('한 방향 띠는 모든 구간의 차례를 봄',CORE+'network/leg_marks.dart',"        at = course.indexOf(want, at + 1);\n        if (at < 0) return false;\n      }\n","        at = course.indexOf(want, at + 1);\n        if (at < 0) return false;\n      }\n      break;\n"),
+ ('열차 전용 선로는 그 열차가 다닌 날에만',CORE+'network/named_trains.dart',"if (!editionOn(train, day).note.notRunning)\n","if (train.editions.isNotEmpty)\n"),
+ ('뗄 열차의 구간은 구간 번호로 정함',CORE+'records/journey_pair.dart',"out.fillRange(part.first, part.last + 1, null);","out.fillRange(0, part.last + 1, null);"),
+ ('두 번 서는 역은 그 길이 서는 줄',CORE+'network/train_board.dart',"TrainRows placed(TrainWay way, int from, int to) => _placeOf(way, from, to)?.at ?? (from: from, to: to);","TrainRows placed(TrainWay way, int from, int to) => (from: from, to: to);"),
+ ('노선별 기록은 해석한 노선',STORE+'records/record_queries.dart',"OR (c.resolve_status NOT IN ('ok', 'partial') AND EXISTS","OR (c.resolve_status IS NOT NULL AND EXISTS"),
+ ('캐시를 다시 만들 때의 잠김은 다시 시도',STORE+'startup/cold_start.dart',"      if (_isTransient(e)) return again(e, StartStage.session);\n      rethrow;","      rethrow;"),
+ ('운행 토막의 끝날은 들지 않음',CORE+'date/period.dart',"_le(window.from, day) && _lt(day, window.to)","_le(window.from, day) && _le(day, window.to)"),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을
 # 끝내고 「잡음(끝나지 않음)」으로 센다. 제한은 고치지 않은 코드에서 걸린 시간의 4배(적어도 120초)

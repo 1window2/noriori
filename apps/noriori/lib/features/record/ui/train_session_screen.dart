@@ -288,7 +288,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
               final row = rows[index];
               final name = state.nameOf(index);
               return PickStopRow(
-                key: index == _pickedRow ? _pickedKey : ValueKey('train-stop-${row.node}'),
+                key: index == _pickedRow ? _pickedKey : ValueKey('train-stop-$index-${row.node}'),
                 meters: row.meters,
                 name: name,
                 tag: switch (state.useAt(index)) {

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # noriori 데이터 파이프라인 공용 함수
-import collections,functools,json,os,re,unicodedata,hashlib
+import collections,functools,json,math,os,re,unicodedata,hashlib
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'data','source')
@@ -59,6 +59,16 @@ def _r():
     for x in t.split():ROMA[x[0]]=x[1:]
     for a,b in (('きゃ','kya'),('きゅ','kyu'),('きょ','kyo'),('しゃ','sha'),('しゅ','shu'),('しょ','sho'),('ちゃ','cha'),('ちゅ','chu'),('ちょ','cho'),('にゃ','nya'),('にゅ','nyu'),('にょ','nyo'),('ひゃ','hya'),('ひゅ','hyu'),('ひょ','hyo'),('みゃ','mya'),('みゅ','myu'),('みょ','myo'),('りゃ','rya'),('りゅ','ryu'),('りょ','ryo'),('ぎゃ','gya'),('ぎゅ','gyu'),('ぎょ','gyo'),('じゃ','ja'),('じゅ','ju'),('じょ','jo'),('ぢゃ','ja'),('ぢゅ','ju'),('ぢょ','jo'),('びゃ','bya'),('びゅ','byu'),('びょ','byo'),('ぴゃ','pya'),('ぴゅ','pyu'),('ぴょ','pyo'),('ふぁ','fa'),('ふぃ','fi'),('ふぇ','fe'),('ふぉ','fo'),('てぃ','ti'),('でぃ','di'),('うぃ','wi'),('うぇ','we'),('うぉ','wo'),('しぇ','she'),('じぇ','je'),('ちぇ','che')):ROMA[a]=b
 _r()
+def line_mid(pl):
+    """꺾은선 [[경도, 위도]…]의 길이(호길이) 50% 지점 [경도, 위도]. 가운데 꼭짓점(pl[len//2])은 두 점짜리 선분에서 끝점이 된다: N02 역의 선분은 열에 여덟이 두 점이라
+    그 셈은 승강장 길이의 절반만큼 한쪽으로 치우쳤다. 경도는 가운데 위도의 cos로 줄여 잰다"""
+    if len(pl)==1:return pl[0]
+    k=math.cos(math.radians(sum(q[1] for q in pl)/len(pl)))
+    L=[math.hypot((b[0]-a[0])*k,b[1]-a[1]) for a,b in zip(pl,pl[1:])];h=sum(L)/2
+    for a,b,l in zip(pl,pl[1:],L):
+        if l and h<=l:return [a[0]+(b[0]-a[0])*h/l,a[1]+(b[1]-a[1])*h/l]
+        h-=l
+    return pl[-1]
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
     return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))

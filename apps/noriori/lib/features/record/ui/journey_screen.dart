@@ -116,7 +116,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         final network = ref.read(networkProvider);
         final interpreter = RideInterpreter(network);
         final members = widget.edit!.members;
-        final ends = editedEnds(network, members, alight);
+        final ends = editedEnds(network, members, alight, date: (input: date));
         return members.indexed
             .any((e) => e.$2.dateInput != date && interpreter.unridable(rideOnDate(e.$2, date, network: network, ends: ends[e.$1])));
       });
@@ -1704,9 +1704,12 @@ bool _isDate(String raw) {
 
 final _entryStationsProvider =
     FutureProvider.autoDispose.family<({_Station? from, _Station? to}), ({String? from, String? to, String? date})>((ref, ends) async {
-  final known = ref.read(networkProvider).data.publicNodes;
+  final network = ref.read(networkProvider);
+  final known = network.data.publicNodes;
+  // 주소의 날짜는 적은 그대로(「2016-XX-XX」, 「198X-XX-XX」, 기준일 전의 날)라 이름을 고르는 하루로 옮긴다. 화면 본문의 역 이름과 같은 날이다
+  final day = network.rideDate(ends.date == null ? null : DateSpan.parse(ends.date!))?.hi;
   final nodes = [for (final node in [ends.from, ends.to]) if (node != null && known.contains(node)) node];
-  final names = nodes.isEmpty ? const <String, String>{} : await ref.read(nodeNamesOnProvider)(nodes, date: ends.date);
+  final names = nodes.isEmpty ? const <String, String>{} : await ref.read(nodeNamesOnProvider)(nodes, date: day);
   _Station? station(String? node) => node != null && nodes.contains(node) ? (node: node, name: nameOr(names[node], node)) : null;
   return (from: station(ends.from), to: station(ends.to));
 });

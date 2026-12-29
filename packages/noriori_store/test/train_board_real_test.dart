@@ -32,28 +32,119 @@ void main() {
   NetTrainEdition edition(String id) => trains.train(id)!.editions.last;
   List<TrainBranch> branches(String id) => trainBranches(trains, edition(id), date: day());
 
-  test('모든 열차의 갈래: 경로가 빠짐없이 한 갈래에만 들고, 역은 한 번씩이며 이웃한 줄의 차례가 경로와 같다', () {
+  test('모든 열차의 갈래: 경로가 빠짐없이 한 갈래에만 들고, 줄의 차례와 줄 사이의 칸이 경로와 같으며 역은 경로가 다시 지날 때만 되풀이된다', () {
+    /// 칸 [edges]가 [from]에서 끊기지 않고 이어져 닿는 역. 끊기면 null이다.
+    String? walk(String from, List<String> edges) {
+      String? at = network.groupOf(from);
+      for (final id in edges) {
+        final edge = network.edges[id]!;
+        final (a, b) = (network.groupOf(edge.from), network.groupOf(edge.to));
+        at = at == a ? b : at == b ? a : null;
+        if (at == null) return null;
+      }
+      return at;
+    }
+
+    final repeated = <String>{};
     for (final train in network.data.trains) {
-      for (final edition in train.editions) {
+      for (final (i, edition) in train.editions.indexed) {
+        final name = '${train.id}#$i';
         final last = edition.period.ended ? DateSpan.parse(dayBefore(edition.period.toLo)) : day();
         final all = trainBranches(trains, edition, date: last);
         final seen = [for (final branch in all) for (final path in branch.paths) path.index];
-        expect(seen.toSet().length, seen.length, reason: train.id);
+        expect(seen.toSet().length, seen.length, reason: name);
         final laid = {
           for (final path in edition.paths)
             if ((trains.trackOf(edition, path, date: last)?.halts.length ?? 0) > 1) path.index,
         };
-        expect(seen.toSet(), laid, reason: train.id);
+        expect(seen.toSet(), laid, reason: name);
         for (final branch in all) {
+          // 역마다 한 경로가 서는 횟수의 최댓값. 목록에 그보다 많이 나오면 합치며 되풀이한 것이다
+          final most = <String, int>{};
           for (final path in branch.paths) {
             final halts = trains.trackOf(edition, path, date: last)!.halts;
-            final rows = [for (final halt in halts) branch.rowOf(halt.node)];
-            expect(rows, isNot(contains(null)), reason: '${train.id} ${path.index}');
+            final rows = branch.rowsOf(path);
+            expect([for (final row in rows) network.groupOf(branch.rows[row].node)], [for (final halt in halts) network.groupOf(halt.node)], reason: '$name ${path.index}');
+            final steps = {for (var k = 1; k < rows.length; k++) (rows[k] - rows[k - 1]).sign};
+            expect(steps, hasLength(1), reason: '$name ${path.index}: 줄이 한 방향으로만 간다');
+            expect(steps, isNot(contains(0)), reason: '$name ${path.index}');
+            for (var k = 1; k < rows.length; k++) {
+              final cells = branch.between(rows[k - 1], rows[k]);
+              expect(cells, isNotEmpty, reason: '$name ${path.index} ${halts[k].node}');
+              final (a, b) = (network.groupOf(halts[k - 1].node), network.groupOf(halts[k].node));
+              expect(walk(a, cells) == b || walk(b, cells) == a, isTrue, reason: '$name ${path.index} ${halts[k - 1].node}→${halts[k].node}');
+            }
+            final visits = <String, int>{};
+            for (final halt in halts) {
+              visits.update(network.groupOf(halt.node), (n) => n + 1, ifAbsent: () => 1);
+            }
+            visits.forEach((node, n) => most[node] = n > (most[node] ?? 0) ? n : most[node]!);
           }
+          final count = <String, int>{};
+          for (final row in branch.rows) {
+            count.update(network.groupOf(row.node), (n) => n + 1, ifAbsent: () => 1);
+          }
+          expect(count, most, reason: name);
+          if (count.values.any((n) => n > 1)) repeated.add(train.id);
         }
       }
     }
+    expect(repeated, {'nt_ozora', 'nt_sonic', 'nt_nichirin'}, reason: '스위치백으로 같은 역에 다시 서는 열차');
   }, skip: skip);
+
+  group('같은 역에 두 번 서는 열차: 札幌에 들르는 1982년의 おおぞら', () {
+    // 函館 … 苫小牧 7 – 千歳空港 8 – 札幌 9 – 千歳空港 10 – 追分 11 … 釧路 18. 札幌에 들르지 않는 경로도 한 목록에 있다
+    final date = DateSpan.parse('1982-06-01');
+    late TrainBranch branch;
+    TrainWay way(int from, int to) =>
+        trains.resolve('nt_ozora', branch.rows[from].node, branch.rows[to].node, date: date, among: branch.among).initial!;
+    ({(int, int) at, Set<int> stops, Set<int> rails}) picked(int from, int to) {
+      final on = way(from, to);
+      final at = branch.placed(on, from, to);
+      return (at: (at.from, at.to), stops: branch.stopsOn(on, at.from, at.to), rails: branch.ridden(on, at.from, at.to));
+    }
+
+    Set<int> span(int a, int b) => {for (var k = a; k <= b; k++) k};
+
+    setUp(() {
+      if (skip != null) return;
+      final train = trains.train('nt_ozora')!;
+      branch = trainBranches(trains, train.editions[trains.editionOn(train, date).index], date: date).single;
+    });
+
+    test('갔다 온 역은 두 줄이고 나머지는 한 줄이다', () {
+      expect([for (final (i, row) in branch.rows.indexed) if (row.node == 'n_minami_chitose') i], [8, 10]);
+      expect((branch.rows[7].node, branch.rows[9].node, branch.rows[11].node), ('n_tomakomai', 'n_sapporo', 'n_oiwake_muroran_main'));
+      expect(branch.rows, hasLength(19));
+    }, skip: skip);
+
+    test('두 줄 사이의 칸은 고른 쪽의 것이다', () {
+      final there = branch.between(8, 9), back = branch.between(9, 10);
+      expect(there, back.reversed);
+      expect(branch.between(8, 10), [...there, ...back], reason: '갔다 온 칸을 모두 센다');
+      expect(branch.between(7, 8).toSet().intersection(there.toSet()), isEmpty);
+    }, skip: skip);
+
+    test('어느 줄을 눌러도 그 길이 실제로 달린 줄만 고르고 칠한다', () {
+      void check(int from, int to, (int, int) at, {Set<int>? stops, required Set<int> rails}) {
+        final found = picked(from, to);
+        expect(found.at, at, reason: '$from→$to');
+        expect(found.stops, stops ?? span(at.$1, at.$2), reason: '$from→$to');
+        expect(found.rails, rails, reason: '$from→$to');
+      }
+
+      // 札幌까지는 고른 쪽 그대로다
+      check(8, 9, (8, 9), rails: {8});
+      check(10, 9, (10, 9), stops: {9, 10}, rails: {9});
+      check(7, 9, (7, 9), rails: {7, 8});
+      check(9, 11, (9, 11), rails: {9, 10});
+      // 千歳空港에서 釧路로는 札幌에 들르지 않으니 위의 줄을 눌러도 아래의 줄에서 떠난다
+      check(8, 18, (10, 18), rails: span(10, 17));
+      check(10, 18, (10, 18), rails: span(10, 17));
+      // 끝에서 끝까지는 두 줄 모두 지난다. 大沼公園에는 이 경로가 서지 않는다
+      check(0, 18, (0, 18), stops: span(0, 18).difference({1}), rails: span(0, 17));
+    }, skip: skip);
+  });
 
   test('모든 열차·판·갈래: 역 목록의 거리는 맨 위에서 0이고 아래로 갈수록 줄지 않는다', () {
     var seen = 0;
@@ -251,17 +342,31 @@ void main() {
     expect(names(rails['maibara']!), isNot(contains('n_katata')));
     expect(rails['kosei']!.length + rails['maibara']!.length, lessThan((b - a).abs() * 2));
 
+    // 길의 칸을 하나씩 걸어 역의 차례를 세고, 이웃한 두 줄을 그 차례대로 모두 지났을 때만 달린 줄이다. 화면이 쓰는 셈과 따로 구한 답이다
+    List<String> walked(TrainWay way) {
+      final cells = [for (final id in way.edges) network.edges[id]!];
+      final out = [network.groupOf(way.legs.first.fromNode.value)];
+      for (final cell in cells) {
+        final (a, b) = (network.groupOf(cell.from), network.groupOf(cell.to));
+        expect({a, b}, contains(out.last), reason: '길이 끊기지 않는다');
+        out.add(out.last == a ? b : a);
+      }
+      return out;
+    }
+
     var partial = 0;
     for (final id in ['nt_special_rapid_west', 'nt_hida', 'nt_shirasagi']) {
       for (final branch in branches(id)) {
         final (from, to) = (branch.rows.first.node, branch.rows.last.node);
         for (final way in trains.resolve(id, from, to, date: day(), among: branch.among).ways) {
-          final on = {for (final edge in way.edges) ...[network.groupOf(network.edges[edge]!.from), network.groupOf(network.edges[edge]!.to)]};
+          final path = walked(way);
+          expect(path.last, network.groupOf(to));
           final rail = branch.ridden(way, 0, branch.rows.length - 1);
           for (var g = 0; g + 1 < branch.rows.length; g++) {
-            final both = [g, g + 1].every((row) => on.contains(network.groupOf(branch.rows[row].node)));
-            expect(rail.contains(g), both, reason: '$id ${branch.rows[g].node}');
-            if (!both) partial++;
+            final a = path.indexOf(network.groupOf(branch.rows[g].node)), b = path.indexOf(network.groupOf(branch.rows[g + 1].node));
+            final rode = a >= 0 && b > a;
+            expect(rail.contains(g), rode, reason: '$id ${branch.rows[g].node}');
+            if (!rode) partial++;
           }
         }
       }

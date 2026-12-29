@@ -67,18 +67,15 @@ class StationNumberMark extends StatelessWidget {
   /// 색 네모의 모서리 반지름(높이의 배수). JR東日本 기호의 바깥 꼴과 같다.
   static const tileRadius = 0.10;
 
-  /// 견본 번호(00)가 그려진 그림의 갈래. 이런 그림은 번호 칸 없는 짝([LineEmblem.combineVector])이 없으면 번호와 이어 그리지 않는다.
-  static const _sampled = 'real/o_meitetsu/';
+  /// 번호 없이 기호만 그릴 때의 기호. 견본 번호가 든 그림(TB 00)은 역 번호로 읽히므로 번호 칸 없는 짝을 쓰고, 그 짝이 앱에 없으면 null이다(글자 배지로 내려간다).
+  /// 어느 그림에 견본 번호가 들었는지는 팩이 안다: 그런 그림에는 언제나 짝([LineEmblem.combineVector])이 있다(`tools/emblems.py --check`가 지킨다).
+  static LineEmblem? unnumbered(LineEmblem? emblem) => emblem?.combineVector == null ? emblem : numbered(emblem!);
 
-  /// 번호 없이 기호만 그릴 때의 기호. 견본 번호가 든 그림(TB 00)은 역 번호로 읽히므로 번호 칸 없는 짝을 쓰고, 짝이 없으면 null이다(글자 배지로 내려간다).
-  static LineEmblem? unnumbered(LineEmblem? emblem) =>
-      emblem != null && (emblem.combineVector != null || (emblem.vector?.startsWith(_sampled) ?? false)) ? numbered(emblem) : emblem;
-
-  /// 번호와 이어 그릴 때의 기호. 견본 번호가 든 그림만 있으면 null이다(색 네모로 내려간다).
+  /// 번호와 이어 그릴 때의 기호. 번호 칸 없는 짝이 있어야 하는데 앱에 없으면 null이다(색 네모로 내려간다).
   static LineEmblem? numbered(LineEmblem emblem) {
     if (emblem.show == EmblemShow.common) return emblem;
     final vector = emblem.numberVector;
-    if (vector == null || vector.startsWith(_sampled)) return null;
+    if (vector == null) return null;
     // 앱보다 새 팩이 가리키는 그림이 없으면 00이 든 그림으로 내려가지 않는다
     if (emblem.combineVector != null && EmblemArts.instance.ready.value && EmblemArts.instance[vector] == null) return null;
     if (emblem.combineVector == null) return emblem;

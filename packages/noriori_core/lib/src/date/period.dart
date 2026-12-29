@@ -193,6 +193,9 @@ String later(String a, String b) => _le(a, b) ? b : a;
 /// 확실한 구간 [처음, 끝)들. 비면(처음 ≥ 끝) 없는 구간이다.
 typedef DaySpan = (String lo, String hi);
 
+/// 하루 [day]가 운행 토막 [from, to)에 드는가(임시 운행만 있는 계통, `route_temp_window`). 날짜를 모르면(null) 들지 않는다.
+bool inWindow(String? day, ({String from, String to}) window) => day != null && _le(window.from, day) && _lt(day, window.to);
+
 /// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, DESIGN §6.1).
 List<DaySpan> spanWithout(DaySpan span, NetPeriod gap) {
   final (lo, hi) = span;

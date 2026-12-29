@@ -806,7 +806,7 @@ class _TempNotice extends StatelessWidget {
               for (final w in state.tempWindows)
                 FilterPill(
                   label: label(w),
-                  selected: day != null && w.from.compareTo(day) <= 0 && day.compareTo(w.to) < 0,
+                  selected: inWindow(day, w),
                   onTap: () => onDay(w.from),
                 ),
             ],

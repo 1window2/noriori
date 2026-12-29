@@ -160,11 +160,11 @@ void main() {
     setUpAll(() async => rig = await RealPack.open());
     tearDownAll(() => rig.close());
 
-    testWidgets('메이테츠: 번호와 이을 때는 00이 없는 그림이고, 그 그림이 앱에 다 있다', (tester) async {
+    testWidgets('견본 번호가 든 기호(메이테츠): 번호와 이을 때는 00이 없는 그림이고, 그 그림이 앱에 다 있다', (tester) async {
       await tester.runAsync(EmblemArts.instance.load);
       final marks = (await tester.runAsync(() => _marks(rig)))!;
-      final sampled = [for (final mark in marks) if (mark.emblem?.vector?.startsWith('real/o_meitetsu/') ?? false) mark];
-      expect(sampled, isNotEmpty);
+      final sampled = [for (final mark in marks) if (mark.emblem?.combineVector != null) mark];
+      expect({for (final mark in sampled) mark.code}, containsAll(['NH', 'TB', 'MU']));
       for (final mark in sampled) {
         final emblem = mark.emblem!;
         final shown = StationNumberMark.numbered(emblem);
@@ -200,22 +200,20 @@ void main() {
       }
     });
 
-    testWidgets('00이 든 그림만 있으면 번호와 잇지 않고 색 네모로 적는다', (tester) async {
+    testWidgets('번호 칸 없는 짝이 앱에 없으면 00이 든 그림으로 내려가지 않고 색 네모로 적는다', (tester) async {
       await tester.runAsync(EmblemArts.instance.load);
       final marks = (await tester.runAsync(() => _marks(rig)))!;
-      final emblem = marks.firstWhere((mark) => mark.emblem?.vector?.startsWith('real/o_meitetsu/') ?? false).emblem!;
-      final alone = LineEmblem(id: emblem.id, show: emblem.show, vector: emblem.vector, aspect: emblem.aspect, minSize: emblem.minSize);
-      final gone = LineEmblem(id: emblem.id, show: emblem.show, vector: emblem.vector, combineVector: 'real/o_meitetsu/none', aspect: emblem.aspect, minSize: emblem.minSize);
-      for (final bad in [alone, gone]) {
-        expect(StationNumberMark.numbered(bad), isNull);
-        await _pump(tester, StationNumberMark(number: _number('NH36', symbol: 'NH', body: '36'), mark: RouteMark(owner: 'l', code: 'NH', emblem: bad), color: 0xD7193F));
-        expect(find.byType(LineMark), findsNothing);
-        expect(_texts(tester), ['NH36']);
-        // 기호만 다는 자리는 글자 배지로 내려간다
-        await _pump(tester, StationNumberMark(mark: RouteMark(owner: 'l', code: 'NH', emblem: bad), color: 0xD7193F));
-        expect(tester.widget<LineMark>(find.byType(LineMark)).emblem, isNull);
-        expect(find.text('NH'), findsOneWidget);
-      }
+      final emblem = marks.firstWhere((mark) => mark.code == 'NH' && mark.emblem?.combineVector != null).emblem!;
+      final gone = LineEmblem(id: emblem.id, show: emblem.show, vector: emblem.vector, combineVector: '${emblem.combineVector}_none', aspect: emblem.aspect, minSize: emblem.minSize);
+      expect(StationNumberMark.numbered(gone), isNull);
+      expect(StationNumberMark.unnumbered(gone), isNull);
+      await _pump(tester, StationNumberMark(number: _number('NH36', symbol: 'NH', body: '36'), mark: RouteMark(owner: 'l', code: 'NH', emblem: gone), color: 0xD7193F));
+      expect(find.byType(LineMark), findsNothing);
+      expect(_texts(tester), ['NH36']);
+      // 기호만 다는 자리는 글자 배지로 내려간다
+      await _pump(tester, StationNumberMark(mark: RouteMark(owner: 'l', code: 'NH', emblem: gone), color: 0xD7193F));
+      expect(tester.widget<LineMark>(find.byType(LineMark)).emblem, isNull);
+      expect(find.text('NH'), findsOneWidget);
     });
   });
 

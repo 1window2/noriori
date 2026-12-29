@@ -121,6 +121,69 @@ void main() {
     }
   });
 
+  test('날짜를 고쳐 저장하면 승하차는 새 날짜의 정차로 정한다', () {
+    // r1(l1): a – x, r2(l2): y – d. 계통은 2018-03-01부터 x에서 y로 넘어가고 x에는 서지 않는다. 그 전에는 두 역 사이를 걸었다
+    const always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+    const late = NetPeriod.fromRow(fromLo: '2018-03-01', fromHi: '2018-03-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+    const lines = [('r1', 'l1', 'a', 'x'), ('r2', 'l2', 'y', 'd')];
+    final network = Network(NetworkData(
+      routes: [for (final (id, line, from, to) in lines) NetRoute(id: id, lineId: line, role: 'main', fromNode: from, toNode: to, closed: false)],
+      edges: [for (final (i, (id, _, from, to)) in lines.indexed) NetEdge(id: 'e_$id', n: i + 1, from: from, to: to, meters: 1000)],
+      routeEdges: [for (final (id, _, _, _) in lines) NetRouteEdge(routeId: id, seq: 0, edgeId: 'e_$id')],
+      stops: [
+        for (final (id, _, from, to) in lines)
+          for (final (i, node) in [from, to].indexed) NetStop(routeId: id, seq: i, node: node, kmCum: i.toDouble(), isStop: true, isEndPoint: false, period: always),
+      ],
+      attrs: [for (final (id, line, _, _) in lines) NetAttr(edgeId: 'e_$id', lineId: line, operatorId: 'o', lineageId: line, carryoverGroup: line, period: always)],
+      lives: [for (final (id, _, _, _) in lines) NetLife(edgeId: 'e_$id', suspended: false, period: always)],
+      units: const [],
+      publicNodes: const {'a', 'x', 'y', 'd'},
+      nodeGroups: const {},
+      services: [
+        NetService(id: 's', closed: false, editions: [
+          NetServiceEdition(period: late, stops: const {'a', 'y', 'd'}, parts: [
+            for (final (id, _, from, to) in lines) NetServicePart(routeId: id, from: from, to: to),
+          ]),
+        ]),
+      ],
+    ));
+    List<Ride> members(String? date) => [
+          for (final (i, (route, line, from, to)) in lines.indexed)
+            Ride(
+              rideId: RideId('m$i'),
+              datasetVersion: 'v',
+              createdAt: 1,
+              updatedAt: 1,
+              deviceId: 'd',
+              dateInput: date,
+              journeyId: const RideId('m0'),
+              journeySeq: i,
+              legs: [
+                RideLeg(
+                  seq: 0,
+                  lineId: LineId(line),
+                  routeId: RouteId(route),
+                  fromNode: NodeId(from),
+                  toNode: NodeId(to),
+                  direction: seqUp,
+                  lineLabel: line,
+                  fromLabel: from,
+                  toLabel: to,
+                ),
+              ],
+            ),
+        ];
+    const both = [(from: true, to: true), (from: true, to: true)];
+    const served = [(from: true, to: false), (from: true, to: true)];
+    // 날짜를 고치지 않으면 저장된 날짜다
+    expect(editedEnds(network, members('2015-05-01'), const [true]), both);
+    expect(editedEnds(network, members('2026-12-01'), const [true]), served);
+    // 고치면 새 날짜다. 날짜 모름으로 고친 것도 고친 것이다
+    expect(editedEnds(network, members('2015-05-01'), const [true], date: (input: '2026-12-01')), served);
+    expect(editedEnds(network, members('2026-12-01'), const [true], date: (input: '2015-05-01')), both);
+    expect(editedEnds(network, members('2015-05-01'), const [true], date: (input: null)), editedEnds(network, members(null), const [true]));
+  });
+
   test('걸어서 갈아타는 두 역은 걷는 표시를 그대로 단다(코베→모지)', skip: noPack, () async {
     final container = open();
     // 三ノ宮–三宮 간접환승

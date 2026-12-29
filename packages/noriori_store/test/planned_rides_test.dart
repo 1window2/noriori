@@ -234,6 +234,18 @@ void main() {
     expect((await queries.ridesCovering({1}, carryover: true, today: '2027-01-05')).toSet(), {const RideId('past'), const RideId('plan')});
   });
 
+  test('구간을 지난 기록의 수는 예정 기록을 세지 않는다', () async {
+    await store.apply(Change(before: const [], after: [
+      _ride('past', 'a', 'c', '2015-03-14'),
+      _ride('undated', 'a', 'b', null),
+      _ride('plan', 'a', 'c', '2027-01-05'),
+    ]));
+    expect(await queries.countRidesOn({1}, today: _today), 2);
+    expect(await queries.countRidesOn({1, 2}, today: _today), 2);
+    expect(await queries.countRidesOn({1}, today: '2027-01-05'), 3, reason: '그날이 되면 센다');
+    expect(await queries.countRidesOn(const {}, today: _today), 0);
+  });
+
   test('확인한 날은 백업에 들고 병합은 늦은 날을 남긴다', () async {
     final settings = SettingStore(db);
     await settings.write(plannedAckSetting, '2026-12-21');

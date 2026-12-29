@@ -248,6 +248,42 @@ void main() {
       expect(routes(find('n_imazato_kintetsu', 'n_kuwana_kintetsu', date: null)), isNot(contains(link)), reason: '날짜 모름');
       expect([for (final choice in choices('n_osaka_uehommachi', 'n_kintetsu_nagoya', date: '1961-03-01').all) ...routes(choice.journey)], isNot(contains(link)));
     }, skip: skip);
+
+    // 선로는 1925년부터 있었지만 그리로 가는 특급은 1966-12-20부터 이듬해 新ノ口連絡線이 열리기 전날까지만 다녔다. 선로가 열린 날과 열차가 다닌 날이
+    // 어긋나는 하나뿐인 곳이다
+    test('大和八木의 八木連絡線은 京都–賢島 특급이 그리로 다닌 날에만 열린다', () {
+      const yagi = 'r_yagi_connecting_line';
+      final cells = {for (final row in network.data.routeEdges) if (row.routeId == yagi) row.edgeId};
+      expect(cells, isNotEmpty);
+      final life = [for (final cell in cells) ...network.livesOf(cell)];
+      expect(life.map((l) => (l.period.fromHi, l.period.toLo)).toSet(), {('1925-03-21', '1967-12-20')});
+      final trains = NamedTrains.of(network);
+      bool open(String? date, String from, String to) {
+        final closed = trains.closedBypasses(from, to, date == null ? null : DateSpan.parse(date)).intersection(cells);
+        expect(closed, anyOf(isEmpty, cells));
+        return closed.isEmpty;
+      }
+
+      const kyoto = 'n_kyoto_kintetsu', ujiyamada = 'n_ujiyamada';
+      expect({for (final date in ['1950-06-01', '1960-05-01', '1966-12-19', '1966-12-20', '1967-05-01', '1967-12-19', '1967-12-20', day, null]) date: open(date, kyoto, ujiyamada)}, {
+        '1950-06-01': false,
+        '1960-05-01': false,
+        '1966-12-19': false,
+        '1966-12-20': true,
+        '1967-05-01': true,
+        '1967-12-19': true,
+        '1967-12-20': false,
+        day: false,
+        null: false,
+      });
+      expect(open('1967-05-01', ujiyamada, kyoto), isTrue);
+      expect(open('1967-05-01', 'n_osaka_uehommachi', 'n_kintetsu_nagoya'), isFalse, reason: '그 특급의 역이 아니다');
+      for (final date in ['1960-05-01', '1966-12-19', day]) {
+        expect([for (final choice in choices(kyoto, ujiyamada, date: date).all) ...routes(choice.journey)], isNot(contains(yagi)), reason: date);
+      }
+      final way = trains.resolve('nt_kintetsu_kyoto_kashikojima', kyoto, ujiyamada, date: DateSpan.parse('1967-05-01')).initial!;
+      expect([for (final leg in way.legs) leg.routeId.value], contains(yagi));
+    }, skip: skip);
   });
 
   group('애칭 열차', () {

@@ -631,8 +631,8 @@ final class NamedTrains {
 
   final _closed = <String, Set<String>>{};
 
-  /// [from]에서 [to]까지 갈 때 지날 수 없는 애칭 열차 전용 선로의 칸. 그날(모르면 지금) 그 선로를 지나는 열차가 두 역에 모두 서면 지날 수 있다. 정차역을
-  /// 모르는 판은 경로의 두 끝에만 서는 것으로 본다.
+  /// [from]에서 [to]까지 갈 때 지날 수 없는 애칭 열차 전용 선로의 칸. 그날(모르면 지금) 다니며 그 선로를 지나는 열차가 두 역에 모두 서면 지날 수
+  /// 있다. 정차역을 모르는 판은 경로의 두 끝에만 서는 것으로 본다. 다니기 전·쉰 때·없어진 뒤의 날에는 [editionsOn]이 가까운 판을 주므로 먼저 거른다.
   Set<String> closedBypasses(String from, String to, DateSpan? day) {
     if (_bypasses.isEmpty) return const {};
     final a = network.groupOf(from);
@@ -642,9 +642,11 @@ final class NamedTrains {
     if (_closed.length >= _bypassesKept) _closed.clear();
     final open = <String>{
       for (final train in _bypassing)
-        for (final index in editionsOn(train, day))
-          for (final path in train.editions[index].paths)
-            if (_groupsOf(train.editions[index], path) case final groups when groups.contains(a) && groups.contains(b)) ..._bypassRoutes(path),
+        if (!editionOn(train, day).note.notRunning)
+          for (final index in editionsOn(train, day))
+            if (!(day == null && train.editions[index].period.ended))
+              for (final path in train.editions[index].paths)
+                if (_groupsOf(train.editions[index], path) case final groups when groups.contains(a) && groups.contains(b)) ..._bypassRoutes(path),
     };
     return _closed[key] = {
       for (final MapEntry(key: edge, value: route) in _bypasses.entries)

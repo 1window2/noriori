@@ -119,7 +119,7 @@ final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, 
 /// 위치 미확인 표식의 양 끝 역 이름과 그 구간을 지난 기록 수 (DESIGN §7.3).
 final markerFactsProvider = FutureProvider.autoDispose.family<(Map<String, String>, int), MapMarker>((ref, marker) async {
   final names = await ref.watch(packReaderProvider).nodeNames([marker.anchorNode, marker.toNode]);
-  final rides = await ref.watch(recordQueriesProvider).countRidesOn(marker.edges);
+  final rides = await ref.watch(recordQueriesProvider).countRidesOn(marker.edges, today: ref.watch(todayProvider));
   return (names, rides);
 });
 

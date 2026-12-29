@@ -35,7 +35,7 @@ def _ids(x,o):
         for y in x:_ids(y,o)
 # 보고서·로컬 원자료가 없어 건너뛴 검사. 끝에서 항목 하나로 남긴다 (9회차 R4A-08)
 NODATA=[]
-from lib import lohi
+from lib import line_mid,lohi
 ON='ongoing'
 def minf_(vs,default):
     """시작 날짜들 가운데 가장 이른 것(원문). 범위·달·해 날짜는 글자로 견줄 수 없어 가장 이른 날로 잰다 (9회차 R4A-09)"""
@@ -174,7 +174,7 @@ if f:
     d=json.loads(zz.read(f[0]).decode('utf-8'))
     for ft in d['features']:
         p=ft['properties'];g=ft['geometry']['coordinates']
-        c=g[len(g)//2] if isinstance(g[0],list) else g
+        c=line_mid(g) if isinstance(g[0],list) else g
         pts[nz(p.get('N02_005',''))].append((c[1],c[0],p.get('N02_003',''),p.get('N02_004','')))
 far=[];ok=0;none=0
 for r in m.execute("select p.node_id,p.lat,p.lon,p.quality,p.source from node_position p where p.lat is not null and p.node_id in (select node_id from route_stop where is_stop=1 and valid_to='ongoing')"):
@@ -2071,5 +2071,5 @@ STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 # 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
 import baseline
 _up=baseline.check('audit_ext',{k:(n,R[k]['title']) for k,n in list(warn.items())+list(rep.items()) if k!=NODATA_KEY},STRICT,'audit_ext 경고·보고')
-print(f"audit_ext 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건, 원자료 차이 보고 {len(rep)}항목 {sum(rep.values())}건"+(f", 기준선보다 늘어난 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
+print(f"audit_ext 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건, 원자료 차이 보고 {len(rep)}항목 {sum(rep.values())}건"+(f", 기준선과 다른 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and (err or _up):sys.exit(1)

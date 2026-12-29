@@ -749,6 +749,40 @@ void main() {
       expect(paths.quarantine.existsSync(), isFalse);
     });
 
+    // 판이 바뀐 직후라 잠김이 가장 잦은 단계다. 앞의 단계와 같이 다시 해 보고, 그래도 안 되면 재시도 화면이다
+    test('캐시를 다시 만드는 도중 잠깐 읽지 못하면 다시 해 보고, 계속되면 재시도 화면이다', () async {
+      await seed();
+      for (final (name, error) in <(String, Object)>[
+        ('SQLITE_BUSY', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_BUSY, message: 'locked')),
+        ('파일 손잡이 부족', const FileSystemException('열지 못함', 'user.sqlite', OSError('Too many open files', 24))),
+      ]) {
+        for (final (times, retried) in [(1, true), (99, false)]) {
+          var calls = 0;
+          final outcome = await ColdStart(
+            paths: paths,
+            assets: assets,
+            appBuild: 2,
+            interpreter: (_) async => const _AllErrors(),
+            now: () => ++calls <= times ? throw error : 1000,
+            connect: openDirect,
+            appUserVersion: 1,
+            steps: const {},
+          ).run();
+          if (retried) {
+            expect(outcome, isA<StartReady>(), reason: '$name $times번');
+            // 다음 바퀴도 다시 만들게 옛 해석과 옛 빌드로 되돌린다
+            await (outcome as StartReady).session.close();
+            await (await ready()).close();
+          } else {
+            expect(outcome, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.session), reason: '$name $times번');
+          }
+          expect(calls, greaterThan(1), reason: name);
+        }
+      }
+      expect(paths.quarantine.existsSync(), isFalse);
+      expect(await (await ready()).records.ride(const RideId('r')), isNotNull);
+    });
+
     // 손상은 팩에서 왔는데 기록 파일을 마침 열지 못한 때다. 열지 못한 것은 손상이 아니라 재시도다
     test('세션을 여는 도중 손상을 만나도 기록 파일을 잠깐 열지 못한 것뿐이면 격리하지 않는다', () async {
       await seed();

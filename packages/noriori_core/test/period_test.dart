@@ -201,4 +201,10 @@ void main() {
       expect(on(network(asOf: null), 'ab', '2028-01-15'), LifeState.open);
     });
   });
+
+  test('운행 토막은 시작일이 들고 끝날은 들지 않는다', () {
+    const window = (from: '1985-10-10', to: '1985-10-12');
+    expect({for (final day in ['1985-10-09', '1985-10-10', '1985-10-11', '1985-10-12', null]) day: inWindow(day, window)},
+        {'1985-10-09': false, '1985-10-10': true, '1985-10-11': true, '1985-10-12': false, null: false});
+  });
 }

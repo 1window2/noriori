@@ -38,7 +38,7 @@ def _src(s_):
 _tr=[];_ed=[];_pa=[];_pt=[];_st=[];_seen=set()
 for x_ in ovr('named_trains.json')['rows']:
     i_=x_.get('id')
-    if not _keys(i_,x_,('id','kind','cadence','ja','kana','ko','ko_source','en','en_source','aliases','name_src','note','editions')):continue
+    if not _keys(i_,x_,('id','kind','cadence','ja','kana','ko','ko_source','en','en_source','aliases','name_src','note','editions'),('shared_alias_with',)):continue
     if i_ in _seen or not re.fullmatch('nt_[a-z0-9_]+',i_):err('train_id',i_);continue
     _seen.add(i_)
     if x_['kind'] not in KINDS or x_['cadence'] not in CADENCES or not x_['editions']:err('train_kind',(i_,x_['kind'],x_['cadence']));continue

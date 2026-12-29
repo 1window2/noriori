@@ -161,7 +161,7 @@ class JourneyCommands {
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
     final now = _ref.read(nowProvider)();
-    final kept = _keptTrains(network, journey, alight, services, trains, date);
+    final kept = keptTrains(network, journey, alight, services: services, trains: trains, date: date);
     if (!identical(kept, trains) && back != null) {
       back = planWayBack(network, journey, date: date, alight: alight, services: services, trains: kept);
       if (!back.exact) throw StateError('열차를 뗀 길로 돌아올 수 없다');
@@ -176,33 +176,6 @@ class JourneyCommands {
       throw StateError('돌아오는 길이 가는 길과 다르다');
     }
     return session.records.apply(Change(before: const [], after: [out.trip, ...out.rides, if (home != null) ...[home.trip, ...home.rides]]));
-  }
-
-  /// 구간마다의 열차 [trains] 가운데 저장할 기록이 지킬 수 있는 것. 지킬 수 없는 기록의 구간은 null이다. 뗀 것이 없으면 [trains] 그대로다.
-  static List<String?> _keptTrains(Network network, Journey journey, List<bool> alight, List<String?> services, List<String?> trains, String? date) {
-    if (trains.every((train) => train == null)) return trains;
-    final named = NamedTrains.of(network);
-    final out = [...trains];
-    final hops = serviceHopsOf(network, journey);
-    var start = 0, dropped = false;
-    for (final part in journeyParts(journey.legs, alight,
-        viaSplits: journey.viaSplits, services: services.any((s) => s != null) ? services : const [], trains: trains, hops: hops)) {
-      var end = start;
-      while (journey.legs[end].to != part.legs.last.to) {
-        end++;
-      }
-      final train = part.namedTrainId;
-      final why = train == null
-          ? null
-          : named.keeps(train, rideLegsOf(part.legs),
-              date: date == null ? null : DateSpan.parse(date), fromAlighted: part.fromAlighted, toAlighted: part.toAlighted);
-      if (why != null && why != TrainRelease.unknownTrain) {
-        out.fillRange(start, end + 1, null);
-        dropped = true;
-      }
-      start = end + 1;
-    }
-    return dropped ? out : trains;
   }
 
   /// 경로 하나의 여정과 노선마다의 기록. [title]이 없으면 첫 구간 출발·끝 구간 도착의 이름이다.
@@ -297,7 +270,7 @@ class JourneyCommands {
     if (stored && !_trainsKeepShape(members, trains, alight)) stored = false;
     if (stored) {
       final relabel = _ref.read(rideLegLabelsProvider);
-      final ends = editedEnds(network, members, alight);
+      final ends = editedEnds(network, members, alight, date: dateTouched ? (input: date) : null);
       final before = <Ride>[];
       final after = <Ride>[];
       final released = <String>{};
@@ -580,7 +553,8 @@ Ride _onTrain(Ride ride, String? train) => ride.namedTrainId?.value == train
 
 /// 저장된 경로를 그대로 저장할 때 하위마다의 두 끝 승하차. 기록 사이 경계는 화면의 값([alight], 구간 경계 차례)을 앞 기록 도착과 뒤 기록
 /// 출발에 똑같이 쓴다. 운행 계통이 두 역에 걸쳐 넘어간 경계는 열차가 서는 쪽 끝에만 쓴다([ServiceHop]). 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니라 화면의 값(걸어서 환승)을 받지 않고 저장된 승하차 그대로 둔다.
-List<({bool from, bool to})> editedEnds(Network network, List<Ride> members, List<bool> alight) {
+/// 서는 쪽은 저장할 날짜의 판으로 가린다: [date]는 새로 적을 탑승일(날짜 모름이면 `input`이 null)이고, 날짜를 고치지 않았으면 null이라 저장된 날짜다.
+List<({bool from, bool to})> editedEnds(Network network, List<Ride> members, List<bool> alight, {({String? input})? date}) {
   final groupOf = stationGroupOf(network);
   final walks = stationWalkOf(network);
   final hops = serviceHopsBetween(network);
@@ -589,15 +563,15 @@ List<({bool from, bool to})> editedEnds(Network network, List<Ride> members, Lis
   for (var m = 0; m + 1 < members.length; m++) {
     k += members[m].legs.length;
     if (k >= alight.length || emptiedBetween(members[m], members[m + 1], groupOf, walks: walks, hops: hops)) continue;
-    final hop = members[m].legs.isEmpty || members[m + 1].legs.isEmpty ? null : _hopAt(network, members[m], members[m + 1]);
+    final hop = members[m].legs.isEmpty || members[m + 1].legs.isEmpty ? null : _hopAt(network, members[m], members[m + 1], date == null ? members[m].dateInput : date.input);
     out[m] = (from: out[m].from, to: alight[k] && (hop?.haltsBefore ?? true));
     out[m + 1] = (from: alight[k] && (hop?.haltsAfter ?? true), to: out[m + 1].to);
   }
   return out;
 }
 
-/// 이웃한 두 기록 사이에서 운행 계통이 두 역에 걸쳐 넘어간 자리.
-ServiceHop? _hopAt(Network network, Ride a, Ride b) {
+/// 이웃한 두 기록 사이에서 [date](기록에 적을 날짜)에 운행 계통이 두 역에 걸쳐 넘어간 자리.
+ServiceHop? _hopAt(Network network, Ride a, Ride b, String? date) {
   JourneyLeg on(RideLeg leg) {
     final own = JourneyLeg.of(leg);
     return JourneyLeg(
@@ -610,7 +584,7 @@ ServiceHop? _hopAt(Network network, Ride a, Ride b) {
     );
   }
 
-  return serviceHopAt(network, on(a.legs.last), on(b.legs.first), a.dateInput == null ? null : network.rideDate(DateSpan.parse(a.dateInput!)));
+  return serviceHopAt(network, on(a.legs.last), on(b.legs.first), date == null ? null : network.rideDate(DateSpan.parse(date)));
 }
 
 /// 탑승일을 [date]로 바꾼 기록(날짜가 바뀌면 경로 답은 지워진다). [network]를 주면 구간도 그날 계통이 된다([legsOnDate]).

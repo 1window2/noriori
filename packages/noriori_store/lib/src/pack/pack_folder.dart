@@ -95,8 +95,8 @@ final class PackFolder {
 
   /// 1~3단계. 깨진 판은 지우고 다시 고른다.
   ///
-  /// [bundledOnly]면 폴더의 다른 판을 보지도 지우지도 않고 앱에 든 판만 쓴다: 내려받은 판을 거듭 읽지 못할 때의 마지막 길이다. 앱에 든 판의 폴더는
-  /// 언제든 다시 만들 수 있으므로, 읽지 못하면 새로 복사한다.
+  /// [bundledOnly]면 폴더의 다른 판을 고르지 않고 앱에 든 판만 쓴다: 내려받은 판을 거듭 읽지 못할 때의 마지막 길이다. 앱에 든 판의 폴더는 언제든 다시 만들 수
+  /// 있으므로, 읽지 못하면 새로 복사한다. 다른 판은 복사할 공간이 모자랄 때만, 앱에 든 판보다 오래된 것만 지운다([_copyMakingRoom]).
   Future<InstalledPack> select({bool bundledOnly = false}) async {
     root.createSync(recursive: true);
     _clearTemp();
@@ -116,7 +116,7 @@ final class PackFolder {
       } on Object {
         // 없거나 읽지 못했다. 아래에서 새로 복사한다
       }
-      return _copyFromAssets(bundled, text: bundledText, signature: bundledSignature);
+      return _copyMakingRoom(bundled, text: bundledText, signature: bundledSignature, bundledOnly: true);
     }
     // 판 이름이 같은데 내용(파일 해시)이 다른 폴더 판은 앱이 올라오며 팩이 바뀐 것이다. 앱 자산이 이기게 지운다.
     // 그대로 두면 새 앱이 옛 내용의 팩을 계속 쓴다(9회차 점검 A22)
@@ -228,26 +228,81 @@ final class PackFolder {
     );
   }
 
-  /// [_copyFromAssets]와 같되, 공간이 모자라 실패했으면 이 앱이 읽지 못하는 스키마의 판(올리기 전의 옛 판)을 지우고 한 번만 더 복사한다. 옛 판은 시작에 성공한
-  /// 뒤에야 지우므로([deleteOthers]) 스키마가 오른 업데이트에서는 다시 시도해도 같은 자리에서 막힌다. 읽을 수 있는 판은 남긴다.
-  Future<InstalledPack> _copyMakingRoom(PackManifest manifest, {required String text, required String? signature}) async {
-    try {
-      return await _copyFromAssets(manifest, text: text, signature: signature);
-    } on FileSystemException catch (error) {
-      final unusable = [for (final pack in _installed()) if (pack.manifest.schemaVersion != supportedSchema) pack];
-      if (!isNoSpaceCode(error.osError?.errorCode) || unusable.isEmpty) rethrow;
-      for (final pack in unusable) {
-        pack.directory.deleteSync(recursive: true);
+  /// [_copyFromAssets]와 같되, 공간이 모자라 실패하면 폴더의 옛 판에서 자리를 만든다. 옛 판은 시작에 성공한 뒤에야 지우므로([deleteOthers]) 그대로 두면 다시 시도해도
+  /// 같은 자리에서 막힌다 (ARCHITECTURE §3.6).
+  ///
+  /// 1. 쓸 수 없는 판을 지우고 다시 복사한다: 스키마가 달라 읽지 못하는 판, 앱에 든 판보다 오래됐는데 믿을 수 없거나 깨진 판.
+  /// 2. 그래도 모자라면 쓸 수 있는 옛 판을 본다. 지워서 생길 자리가 넉넉하면 지우고 새 판을 복사하고, 모자라면 지우지 않고 그 판으로 연다: 새 판을 못 넣는다고 앱을
+  ///    막지 않는다.
+  ///
+  /// [bundledOnly]면 옛 판으로 열지 않으므로 오래된 판은 모두 1번이다. 앱에 든 판보다 새 판은 언제나 남긴다.
+  Future<InstalledPack> _copyMakingRoom(PackManifest manifest, {required String text, required String? signature, bool bundledOnly = false}) async {
+    var wrote = 0;
+    (FileSystemException, StackTrace)? full;
+    Future<InstalledPack?> copy() async {
+      wrote = 0;
+      try {
+        return await _copyFromAssets(manifest, text: text, signature: signature, wrote: (bytes) => wrote += bytes);
+      } on FileSystemException catch (error, stack) {
+        if (!isNoSpaceCode(error.osError?.errorCode)) rethrow;
+        full = (error, stack);
+        return null;
       }
     }
-    return _copyFromAssets(manifest, text: text, signature: signature);
+
+    if (await copy() case final pack?) return pack;
+    final useless = <InstalledPack>[], older = <InstalledPack>[];
+    for (final pack in _readable()) {
+      if (pack.manifest.schemaVersion != supportedSchema) {
+        useless.add(pack);
+      } else if (compareEditions(pack.edition, manifest.edition) < 0) {
+        final opens = !bundledOnly &&
+            pack.manifest.minAppBuild <= appBuild &&
+            await _folderTrusted(pack, bundled: manifest, assetSigned: signature != null) &&
+            _isIntact(pack);
+        (opens ? older : useless).add(pack);
+      }
+    }
+    if (useless.isNotEmpty) {
+      for (final pack in useless) {
+        pack.directory.deleteSync(recursive: true);
+      }
+      if (await copy() case final pack?) return pack;
+    }
+    if (older.isNotEmpty) {
+      final room = older.fold(wrote, (sum, pack) => sum + _bytesOf(pack.directory));
+      if (room < manifest.files.values.fold(0, (sum, file) => sum + file.size)) {
+        return older.reduce((a, b) => compareEditions(a.edition, b.edition) < 0 ? b : a);
+      }
+      for (final pack in older) {
+        pack.directory.deleteSync(recursive: true);
+      }
+      if (await copy() case final pack?) return pack;
+    }
+    Error.throwWithStackTrace(full!.$1, full!.$2);
   }
 
-  /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 실패하면 임시 폴더를 바로 지우고, 앱이 도중에 죽으면 다음 시작이 지운다.
+  /// 지금 읽히는 판. 읽지 못하는 폴더는 건드리지 않고 건너뛴다: 잠깐 읽지 못한 새 판일 수 있다.
+  List<InstalledPack> _readable() {
+    final packs = <InstalledPack>[];
+    for (final dir in _folders()) {
+      try {
+        packs.add(_read(dir));
+      } on Object {
+        continue;
+      }
+    }
+    return packs;
+  }
+
+  static int _bytesOf(Directory folder) => folder.listSync().whereType<File>().fold(0, (sum, file) => sum + file.lengthSync());
+
+  /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 파일 하나를 다 쓸 때마다 [wrote]에 그 크기를 알린다. 실패하면 임시 폴더를 바로 지우고, 앱이 도중에 죽으면 다음 시작이 지운다.
   Future<InstalledPack> _copyFromAssets(
     PackManifest manifest, {
     required String text,
     required String? signature,
+    void Function(int bytes)? wrote,
   }) async {
     final target = Directory(p.join(root.path, manifest.edition));
     // 서명이 있으면 앱에 든 공개 키 가운데 하나로 맞아야 쓴다. 서명 없는 개발판은 그대로 쓴다 (tools/sign_manifest.py)
@@ -263,6 +318,7 @@ final class PackFolder {
           throw PackUnavailable('앱 자산의 $name 해시가 다르다');
         }
         File(p.join(temp.path, name)).writeAsBytesSync(bytes, flush: true);
+        wrote?.call(bytes.length);
       }
       File(p.join(temp.path, PackManifest.fileName)).writeAsStringSync(text, flush: true);
       if (signature != null) File(p.join(temp.path, '${PackManifest.fileName}.sig')).writeAsStringSync(signature, flush: true);

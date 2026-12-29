@@ -285,7 +285,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 서비스 | 입력 → 출력 | DESIGN 근거 |
 |---|---|---|
 | `date/date_rules.dart` (`normalizeRideDate`, `parseDateInput`, `jstDate`) | 날짜 입력 → 저장 날짜. 기록 하한은 팩이 적은 값(`Network.floorDate`)이고 `defaultFloorDate`는 시험용 기본값 | §4.6 |
-| `date/period.dart` (`NetPeriod`, `stateOfPeriod`, `follows`, `precedes`, `overlap`, `ranInYear`, `nameEndDay`, `sortByPeriod`) | 기간 4칸(시작·끝의 가장 이른 날과 늦은 날)과 날짜 → 그날의 상태, 두 기간이 잇닿는가·겹치는가, 이름이 끝나는 날. 기간 판정은 이 파일 하나이고 다른 파일의 날짜 비교는 `tools/check_boundaries.py`의 허용 목록에 사유와 함께 둠 | §4.6, §5.4 |
+| `date/period.dart` (`NetPeriod`, `stateOfPeriod`, `follows`, `precedes`, `overlap`, `ranInYear`, `nameEndDay`, `inWindow`, `sortByPeriod`) | 기간 4칸(시작·끝의 가장 이른 날과 늦은 날)과 날짜 → 그날의 상태, 두 기간이 잇닿는가·겹치는가, 이름이 끝나는 날, 운행일 창에 드는가. 기간 판정은 이 파일 하나이고 다른 파일(core·store·앱의 lib 전체)의 날짜 비교는 `tools/check_boundaries.py`의 허용 목록에 사유와 함께 둠 | §4.6, §5.4 |
 | `SelectorBuilder` | `Network`, 계통, 탑승일 → `SelectorRow` 목록 | §8 |
 | `RouteResolver` | 선택 두 개, 날짜 → `Expansion`. 숨은 노드에서 leg 분할, 순환·올가미의 방향과 한 바퀴 | §2.8 D, F, G |
 | `RideInterpreter` | 기록, `Network` → `RideDerived`. 그날의 `line_id`·`route_id` 맞추기, 유효 날짜 범위, 상태. 저장과 재해석이 같은 함수 | §2.8 J, N |
@@ -397,6 +397,8 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
     판 순서는 §4.5 (compareEditions). 같은 판이면 이미 폴더에 있는 쪽. 다만 폴더의 팩이 자산 팩과 판 이름은 같은데
     내용(매니페스트의 파일 해시)이 다르면 자산 팩 쪽(개발 중에 같은 판 이름으로 다시 만든 팩)
     자산 팩이 뽑혔는데 폴더에 없으면 .tmp로 복사한 뒤 이름 변경. 복사하다 실패하면(공간 부족 등) .tmp를 바로 지움
+    공간이 모자라면 폴더의 옛 판에서 자리를 만듦: 쓸 수 없는 판(스키마가 다름, 앱에 든 판보다 오래됐는데 깨졌거나 믿을 수 없음)을 지우고 다시 복사
+    → 그래도 모자라면 쓸 수 있는 옛 판을 지워 자리가 될 때만 지우고 복사, 안 되면 지우지 않고 그 옛 판으로 엶. 앱에 든 판보다 새 판은 지우지 않음
  3. 파일 크기와 헤더 확인. 깨졌으면 그 폴더를 지우고 2번으로
  3-1. 팩을 붙이고 계약 검사 한 번(checkPackContract): 계약 표(pack_contract)에 앱이 읽는 표·열이 모두 있는가,
     pack_meta의 스키마 판·최소 앱 빌드·기준 시점·기록 하한. 어긋나거나 팩을 여는 중에 예외가 나면
@@ -411,7 +413,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 모든 단계는 다시 돌아도 같은 결과입니다. 어느 단계에서 죽어도 다음 시작이 처음부터 합니다. 마이그레이션과 4번은 트랜잭션이라 끝나지 않으면 없던 일입니다. 그래서 마이그레이션 버그는 고침 릴리스가 같은 파일을 다시 올리면 풀립니다. `PRAGMA user_version`도 같은 트랜잭션에서 씁니다 (drift 기본 동작은 따로 씀). 사본은 임시 이름으로 만들고, 남은 임시 파일은 먼저 지웁니다.
 - 언어와 테마는 작은 거울 파일에도 적어 두고 첫 화면 전에 읽습니다. 그래서 시작·차단·복원 화면도 앱의 언어와 테마로 뜹니다. OS가 그리는 시작 창만 기기의 테마를 따릅니다.
 - 복원 전용 화면은 JSON 복원, 격리 파일에서 기록 살리기, 격리 파일 내보내기를 함께 제공합니다 (§3.7).
-- 재시도 화면과 공간 부족 화면은 번역된 안내만 본문에 둡니다. 예외 원문은 번역되지 않은 글이라 「자세히」를 눌러야 보이고, 그 앞에 멈춘 단계의 분류 코드를 적습니다: S1 `user.sqlite` 열기, S2 마이그레이션, S3 팩 고르기·복사, S4 세션 열기(선로망 읽기·재해석), S9 분류하지 못한 예외(`StartStage`, `startCode`). 손상도 공간 부족도 아닌 예외는 S9로 재시도 화면에 갑니다(`ColdStart.run`은 예외를 밖으로 내지 않음). 팩을 고르다 난 예외(공간 부족 제외)는 판 폴더를 한 번 모두 비우고(`PackFolder.discardAll`, 임시 폴더 제외) 다시 고르며, 또 실패하면 S3입니다. 잠깐 읽지 못한 것(`FileSystemException`, SQLite의 BUSY·LOCKED·CANTOPEN·IOERR·NOMEM·PERM)은 판이 깨진 근거가 아니므로 판을 지우지 않고 잠깐 쉬며 3번까지 해 봅니다. 그래도 읽지 못하면 내려받은 판은 폴더에 둔 채 이번만 앱에 든 판으로 열고(`select(bundledOnly)`, 이때는 쓰지 않는 판도 지우지 않음), 그것도 안 되면 S3·S4입니다. 다음 시작은 내려받은 판부터 다시 봅니다: 읽기 오류로 새 판을 버리지 않습니다. `manifest.json`·`.sig`가 UTF-8이 아니거나 잘린 것은 잠깐의 오류가 아니라 깨진 판입니다. 바이트로 읽어 이 예외가 시작을 멈추지 않게 하고, 그 폴더만 버리고 앱에 든 판으로 엽니다. 재시도는 같은 길을 다시 가므로 안내에 「계속 실패하면 앱 업데이트 확인」을 함께 적습니다. 재시도·공간 부족·앱 업데이트 화면에는 「기록 파일 내보내기」가 있습니다: 세션 없이 `user.sqlite`(+`-wal`) 사본을 읽어 백업 JSON을 만들고(머리말의 판은 앱 자산의 판, 복원은 판을 보지 않음), 읽지 못하면 본체 사본을, 공간이 모자라면 원본 파일을 그대로 공유합니다(`rescueExport`).
+- 재시도 화면과 공간 부족 화면은 번역된 안내만 본문에 둡니다. 예외 원문은 번역되지 않은 글이라 「자세히」를 눌러야 보이고, 그 앞에 멈춘 단계의 분류 코드를 적습니다: S1 `user.sqlite` 열기, S2 마이그레이션, S3 팩 고르기·복사, S4 세션 열기(선로망 읽기·재해석), S9 분류하지 못한 예외(`StartStage`, `startCode`). 손상도 공간 부족도 아닌 예외는 S9로 재시도 화면에 갑니다(`ColdStart.run`은 예외를 밖으로 내지 않음). 팩을 고르다 난 예외(공간 부족 제외)는 판 폴더를 한 번 모두 비우고(`PackFolder.discardAll`, 임시 폴더 제외) 다시 고르며, 또 실패하면 S3입니다. 잠깐 읽지 못한 것(`FileSystemException`, SQLite의 BUSY·LOCKED·CANTOPEN·IOERR·NOMEM·PERM)은 판이 깨진 근거가 아니므로 판을 지우지 않고 잠깐 쉬며 3번까지 해 봅니다(팩 고르기, 선로망 읽기, 판이 바뀐 뒤의 재해석 모두). 그래도 읽지 못하면 내려받은 판은 폴더에 둔 채 이번만 앱에 든 판으로 열고(`select(bundledOnly)`, 이때는 쓰지 않는 판도 지우지 않음. 앱에 든 판을 복사할 공간이 모자랄 때만 그보다 오래된 판을 지움), 그것도 안 되면 S3·S4입니다. 다음 시작은 내려받은 판부터 다시 봅니다: 읽기 오류로 새 판을 버리지 않습니다. `manifest.json`·`.sig`가 UTF-8이 아니거나 잘린 것은 잠깐의 오류가 아니라 깨진 판입니다. 바이트로 읽어 이 예외가 시작을 멈추지 않게 하고, 그 폴더만 버리고 앱에 든 판으로 엽니다. 재시도는 같은 길을 다시 가므로 안내에 「계속 실패하면 앱 업데이트 확인」을 함께 적습니다. 재시도·공간 부족·앱 업데이트 화면에는 「기록 파일 내보내기」가 있습니다: 세션 없이 `user.sqlite`(+`-wal`) 사본을 읽어 백업 JSON을 만들고(머리말의 판은 앱 자산의 판, 복원은 판을 보지 않음), 읽지 못하면 본체 사본을, 공간이 모자라면 원본 파일을 그대로 공유합니다(`rescueExport`).
 - 세션 중에는 교체가 없습니다. 내려받기는 폴더에 넣는 것까지만 하고, 적용은 다음 시작입니다.
 - 앱 업데이트로 규칙이나 팩이 바뀌어도 같은 길입니다. OS 복원으로 폴더가 없어도 같은 길입니다.
 - **판은 앞으로만 갑니다.** 잘못 낸 판은 번호를 올린 고침 판으로 덮습니다. 철회와 이전 판 보관이 없습니다.
@@ -591,7 +593,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 워크플로 | 언제 | 내용 |
 |---|---|---|
 | `CI` (`ci.yml`) | PR, main 푸시 | `Data` 다음에 `Flutter`·`Android`·`iOS`. 브랜치 푸시는 PR이 있을 때 PR로만 돌아 같은 커밋을 두 번 돌리지 않음. 같은 PR에 새로 올리면 앞 실행은 멈춤. `iOS`는 저장소가 공개라 PR에서도 돎. 공개 저장소라 Actions 시간이 들지 않으므로 모든 커밋에서 CI를 돌림(커밋 메시지에 `[skip ci]`를 쓰지 않음, 2026-11-27). 로컬 깨끗한 CI(`tools/ci_local.sh`, 아래)도 푸시 전에 계속 돌림. Actions 탭에서 손으로도 돌릴 수 있음(`workflow_dispatch`) |
-| `Data` (`data.yml`) | `CI`·`Release`가 부름 | 커밋 신원(`check_identity.py`: 머지 커밋·태그·이름까지)과 개인 정보(`check_pii.py`) 검사, tippecanoe 판이 `data/sources.lock`과 같은지, 의존 방향(`check_boundaries.py`), 변이 규칙의 원본 문자열 대조(`mutate_dart.py --check`), 데이터 빌드와 검증(엄격 `all.sh`: imports 없이 컴파일 → 글리프·타일 → 아래 「검사 단계」), 팩 생성(`sync_pack.sh`). `build/`와 앱 자산 팩을 3일 보관. 배지 없음 |
+| `Data` (`data.yml`) | `CI`·`Release`가 부름 | 커밋 신원(`check_identity.py`: 머지 커밋·태그·이름까지)과 개인 정보(`check_pii.py`) 검사, tippecanoe 판이 `data/sources.lock`과 같은지, 의존 방향과 기간 비교(`check_boundaries.py`), 코드에 적힌 실체 ID(`check_no_hardcoded_ids.py`), 문서의 링크와 수(`check_docs.py`), 변이 규칙의 원본 문자열 대조(`mutate_dart.py --check`), 데이터 빌드와 검증(엄격 `all.sh`: imports 없이 컴파일 → 글리프·타일 → 아래 「검사 단계」), 팩 생성(`sync_pack.sh`). `build/`와 앱 자산 팩을 3일 보관. 배지 없음 |
 | `Flutter` (`flutter.yml`) | `Data` 잡 뒤 (`CI`·`Release`) | 같은 실행의 팩으로 생성 코드 diff(drift, slang), `flutter analyze`, core·store·앱 시험 |
 | `Android` (`android.yml`) | `Data` 잡 뒤 (`CI`) | 같은 실행의 팩으로 릴리스 빌드. 디버그 서명 APK를 3일 보관 |
 | `iOS` (`ios.yml`) | `Data` 잡 뒤 (`CI`) | 같은 실행의 팩으로 서명 없이 릴리스 빌드. 서명 안 된 IPA를 3일 보관 |
@@ -604,13 +606,17 @@ README(영어 `README.md`, 한국어 `docs/README.ko.md`, 일본어 `docs/README
 | 갈래 | 도구 |
 |---|---|
 | 컴파일 앞 | `check_override_keys.py`(보정 행의 근거·쓰임), `check_names.py`(한 이름 공간에서 함수 이름을 덮는 대입), `emblems.py --check`, `schema.py --check` |
-| 도구의 시험 | `test_checks.py`(신원·개인 정보·판 관문이 정말 걸리는가), `test_tools.py`(함께 쓰는 함수가 틀린 입력에서 멈추는가), `test_check_ids.py`, `test_color_rule.py`, `test_audit_services.py`(위반을 심은 사본에서 감사가 걸리는가), `test_altstore_source.py` |
+| 도구의 시험 | `test_checks.py`(신원·개인 정보·판·하드코딩 ID·문서 관문이 정말 걸리는가), `test_tools.py`(함께 쓰는 함수가 틀린 입력에서 멈추는가), `test_check_ids.py`, `test_color_rule.py`, `test_audit_services.py`(위반을 심은 사본에서 감사가 걸리는가), `test_altstore_source.py` |
 | 데이터 | `verify.py`, `check_geometry.py`, `check_ids.py`, `service_ends.py`, `audit_db.py`, `audit_ext.py`(`data/imports`가 있을 때만), `dev/regression/run.py`, `check_open.py`, `dev/entity_diff.py`(기준판이 있을 때만) |
 | 앱의 규칙 | `appsim.py`, `invariants.py`, `core_fixture.py` |
 
 원천 스냅샷이나 앞 단계의 결과가 없어 보지 못한 감사 항목은 0건이 아니라 「돌지 못함」으로 셉니다. 그 항목은 건수 기준선과 견주지 않고, 회귀 사례도 고쳐진 것으로 세지 않습니다.
 
-**로컬 CI** (`bash tools/ci_local.sh [작업 폴더]`, 10회차). 지금 커밋을 깨끗한 폴더에 꺼내 `Data`·`Flutter` 워크플로와 같은 12단계를 돌립니다: 커밋 신원, 개인 정보, 의존 방향, 변이 규칙 대조, `all.sh`(엄격), 팩 복사, 산출물 확인, 생성 코드 diff, `flutter analyze`, core·store·앱 시험. 단계마다 `STEP <이름> ok`를 찍고 끝에 돈 단계를 세어 `CI PASS (12단계)`를 찍습니다. 단계 수가 스크립트의 `STEPS`와 다르면 통과가 아닙니다. 커밋 신원과 개인 정보는 `Data`와 같은 도구(`check_identity.py`·`check_pii.py`)가 봅니다. tippecanoe 판이 `data/sources.lock`과 다르면 알리기만 하고(`Data`는 멈춤) 계속합니다. 커밋하지 않은 변경과 `data/imports`는 들어가지 않으므로 생성 단계는 CI와 같이 건너뜁니다.
+**로컬 CI** (`bash tools/ci_local.sh [작업 폴더]`, 10회차). 지금 커밋을 깨끗한 폴더에 꺼내 `Data`·`Flutter` 워크플로와 같은 14단계를 돌립니다: 커밋 신원, 개인 정보, 의존 방향, 하드코딩 ID, 문서, 변이 규칙 대조, `all.sh`(엄격), 팩 복사, 산출물 확인, 생성 코드 diff, `flutter analyze`, core·store·앱 시험. 단계마다 `STEP <이름> ok`를 찍고 끝에 돈 단계를 세어 `CI PASS (14단계)`를 찍습니다. 단계 수가 스크립트의 `STEPS`와 다르면 통과가 아닙니다. 커밋 신원과 개인 정보는 `Data`와 같은 도구(`check_identity.py`·`check_pii.py`)가 봅니다. tippecanoe 판이 `data/sources.lock`과 다르면 알리기만 하고(`Data`는 멈춤) 계속합니다. 커밋하지 않은 변경과 `data/imports`는 들어가지 않으므로 생성 단계는 CI와 같이 건너뜁니다.
+
+**코드의 실체 ID와 문서** (1.3.0). 노선·역·사업자의 ID를 코드에 적으면 자료를 고쳐도 코드가 따라오지 않습니다.
+- `tools/check_no_hardcoded_ids.py`: Dart(core·store·앱의 lib)에는 하나도 없어야 하고, Python 도구는 까닭을 적은 허용 목록만 받습니다. 쓰이지 않는 허용 행도 실패입니다. 예외가 필요하면 `data/overrides`의 칸으로 옮깁니다(별칭을 함께 쓰는 열차 짝은 `named_trains.json`의 `shared_alias_with`).
+- `tools/check_docs.py`: 저장소가 따라가는 Markdown의 내부 링크(파일·머리글)가 살아 있는가, `docs/TODO.md`에 적은 남은 지적의 수가 `docs/research/audit9-open.csv`의 행 수와 같은가.
 
 **생성 없이 도는 빌드가 보는 것** (10회차). CI와 로컬 CI는 원천 스냅샷이 없어 생성 단계를 돌리지 못하고 저장소의 `data/source`를 컴파일합니다. 그 틈은 지문 둘이 막습니다.
 - `data/sources.lock`: 원천 스냅샷의 sha256. `all.sh`가 생성 앞에서 `lock_sources.py --check`로 대조해, 바뀌었거나 사라졌거나 새로 생긴 스냅샷이 있으면 멈춥니다. 일부러 새로 받았으면 `python3 -I tools/lock_sources.py`로 잠금을 먼저 고쳐 적습니다. 생성 도구가 만드는 파일(`made_by`)은 달라도 알리기만 합니다.
@@ -618,13 +624,13 @@ README(영어 `README.md`, 한국어 `docs/README.ko.md`, 일본어 `docs/README
 
 **보정 행 적용 확인** (10회차 DB-13). 컴파일 단계에서 읽는 보정 가운데 행이 가리키는 역·노선·계통이 없으면 소리 없이 넘어가던 4종은 생성 중 컴파일이 아니면 오류다: `junction_side_dead`(junction_side.json의 역·노선 쌍), `moved_dead`(moved.json의 옛·새 노드), `node_identity_dead`(node_identity.json의 노드), `extend_dead`(extend.json의 계통). 손으로 고르는 개발 도구 둘은 점검 모드가 있다: `tools/dev/platforms.py --period`(승강장 점의 N05 기간이 그 노드의 정차 기간과 안 겹치는 행, `--write`면 그 행만 같은 N05 노선·사업자의 겹치는 기간 점으로. 전수 재생성은 손 행을 덮어 쓰지 않음, AF-A5), `tools/dev/kanji_readings.py --check`(한자 읽기 표가 지금 이름에서 다시 배운 표와 같은지, N13).
 
-**건수 기준선** (`tools/baseline.py`, `tools/dev/audit_warn_baseline.json`). K265d(운행 계통의 확인 못 한 표시)는 건수와 함께 행(계통 ID와 종류: 이름·색·기호·날·그 밖)도 적어, 하나를 풀고 다른 하나가 생겨도 드러납니다. K278(번호 계통이 덮지 않는 선로의 기간)도 행으로 견줍니다. 「지금은 받아들인 건수」를 갈래 셋으로 적어 두고 어느 항목이든 늘면 엄격 빌드가 멈춥니다: `audit_db` 경고, `audit_ext` 경고·보고(로컬 원자료가 있을 때), `verify` 어긋남 수(현행 역 이름 차이, 위키 km 어긋난 쌍 등 10항목. 원천이 없는 체크아웃은 잴 수 있는 것만). 늘어난 것이 맞는 변화면 까닭을 확인하고 `NORIORI_AUDIT_REBASE=1`로 그 도구를 돌려 그 갈래만 다시 적습니다. 감사 항목의 열쇠는 제목 머리의 짧은 번호(`K01a`, `X43b`, `I036`, `E12`)이고 회귀 사례의 `checks`와 기준선이 이 번호를 씁니다. 사례가 감사에 없는 번호를 적었으면 회귀 대조가 멈춥니다. 지금 감시만 하는 회귀 사례는 `cases.json`의 `감시_목록`에 ID로 적습니다(건수가 아니라 어느 사례인지를 견줌). 번호는 `audit_db.py`와 `audit_ext.py`를 통틀어 하나입니다.
+**건수 기준선** (`tools/baseline.py`, `tools/dev/audit_warn_baseline.json`). K265d(운행 계통의 확인 못 한 표시)는 건수와 함께 행(계통 ID와 종류: 이름·색·기호·날·그 밖)도 적어, 하나를 풀고 다른 하나가 생겨도 드러납니다. K278(번호 계통이 덮지 않는 선로의 기간)도 행으로 견줍니다. 「지금은 받아들인 건수」를 갈래 셋으로 적어 두고 어느 항목이든 늘거나 줄면 엄격 빌드가 멈춥니다(줄었는데 그대로 두면 그만큼의 새 오류를 말없이 받아들이므로, 고친 커밋에서 기준선도 조입니다): `audit_db` 경고, `audit_ext` 경고·보고(로컬 원자료가 있을 때), `verify` 어긋남 수(현행 역 이름 차이, 위키 km 어긋난 쌍 등 10항목. 원천이 없는 체크아웃은 잴 수 있는 것만). 바뀐 것이 맞으면 까닭을 확인하고 `NORIORI_AUDIT_REBASE=1`로 그 도구를 돌려 그 갈래만 다시 적습니다. 감사 항목의 열쇠는 제목 머리의 짧은 번호(`K01a`, `X43b`, `I036`, `E12`)이고 회귀 사례의 `checks`와 기준선이 이 번호를 씁니다. 사례가 감사에 없는 번호를 적었으면 회귀 대조가 멈춥니다. 지금 감시만 하는 회귀 사례는 `cases.json`의 `감시_목록`에 ID로 적습니다(건수가 아니라 어느 사례인지를 견줌). 번호는 `audit_db.py`와 `audit_ext.py`를 통틀어 하나입니다.
 
 **변이 시험** (`python3 -I tools/mutate_dart.py`). 규칙을 하나씩 깨뜨려 core·store 시험이 실패하는지 봅니다(규칙 수는 `--check`가 알림). 규칙마다 시험 전체를 돌려 오래 걸리므로(91개이던 때 약 20분) CI에는 원본 문자열 대조(`--check`)만 넣고 본 실행은 로컬에서 합니다. 고치지 않은 코드에서 시험이 실패하면 돌지 않습니다.
 
 **판 릴리스 절차** (로컬. 앱 릴리스는 태그를 올리면 `Release`가 IPA·정식 서명 APK·데이터 팩·매니페스트 서명·소스를 올립니다)
 1. 내용이 바뀌면 `data/overrides/as_of.json`의 `edition`을 올립니다 (§4.5). 태그 때 `Release`가 직전 태그와 비교해 다시 확인합니다.
-2. `bash tools/all.sh`를 `data/imports`가 있는 상태로 돌립니다. 원천 스냅샷과 `data/sources.lock`의 대조는 생성을 돌릴 때(`NORIORI_SEED_FORCE=1`)만 합니다. 컴파일 검사 오류, `verify.py`, `check_geometry.py`, `check_ids.py`(ID 잠금, §4.2), `appsim.py` 시나리오 FAIL, `invariants.py` 위반 중 하나라도 있으면 멈춥니다. 마지막에 `tools/audit_db.py`(설계 규칙), `tools/audit_ext.py`(원자료 대조, `data/imports`가 있을 때), `tools/dev/regression/run.py`(전수 대조 지적 회귀 대조)가 돌고 지금은 단계별 건수만 보입니다. `NORIORI_AUDIT_STRICT=1`이면 오류(err) 항목, 건수 기준선보다 늘어난 항목, 남은 회귀 사례가 있을 때 멈춥니다.
+2. `bash tools/all.sh`를 `data/imports`가 있는 상태로 돌립니다. 원천 스냅샷과 `data/sources.lock`의 대조는 생성을 돌릴 때(`NORIORI_SEED_FORCE=1`)만 합니다. 컴파일 검사 오류, `verify.py`, `check_geometry.py`, `check_ids.py`(ID 잠금, §4.2), `appsim.py` 시나리오 FAIL, `invariants.py` 위반 중 하나라도 있으면 멈춥니다. 마지막에 `tools/audit_db.py`(설계 규칙), `tools/audit_ext.py`(원자료 대조, `data/imports`가 있을 때), `tools/dev/regression/run.py`(전수 대조 지적 회귀 대조)가 돌고 지금은 단계별 건수만 보입니다. `NORIORI_AUDIT_STRICT=1`이면 오류(err) 항목, 건수 기준선과 다른 항목, 남은 회귀 사례가 있을 때 멈춥니다.
 3. 판 사이 재해석 시험(`packages/noriori_store/test/cross_edition_test.dart`, 로컬 CI의 store 시험, §7 재해석 행). 쿼리 계획 검사는 기록 DB 색인만 있고(`cold_start_test.dart`) 팩 쿼리는 미구현.
 4. `bash tools/sync_pack.sh`. `check_edition.py`가 앱 자산의 이전 manifest와 비교해, 내용이 바뀌었는데 판이 같으면 멈춥니다. 이전 팩이 없는 깨끗한 체크아웃(CI)에서는 비교할 대상이 없어 검사하지 않습니다. 자료만 고친 판도 바뀐 화면을 앞 판의 화면과 대조하고, 의도한 변화만 남았을 때 냅니다(2026-12-21, 검사 없음).
 5. 병합 뒤 `gh release create v1.0.0 --target main --notes-file <파일>`로 릴리스와 태그를 함께 만들고(태그만 올려도 됨: `v0.*`은 시험판, 그 밖은 정식으로 만들어짐) 서명 전에 `git fetch --tags`를 합니다. 시험판은 `altstore.json`을 만들지 않으므로 나중에 정식으로 바꾸면 워크플로를 다시 돌리고 다시 서명합니다. 태그를 올리면 `Release`가 IPA, 정식 서명 APK, 데이터 팩(`noriori-pack-<판>.zip`, `manifest.json`, `manifest.json.sig`)을 빌드 증명(attestation)과 함께 릴리스에 올립니다(§4.5). Environment `release`의 서명 비밀값이 비어 그 실행이 서명을 건너뛰었거나 CI를 쓸 수 없을 때만, 그 태그를 체크아웃해 `tools/all.sh`를 돌린 이 기기에서 `NORIORI_MANIFEST_KEY=<개인 키 경로> bash tools/release_pack.sh <태그> --upload`로 매니페스트에 서명해 올리고, 정식 APK는 `--into-app`으로 릴리스 팩과 서명을 앱 자산에 넣은 뒤 로컬에서 만듭니다(수동·오프라인 대안).

@@ -750,15 +750,16 @@ List<NetPeriod> _boards(
   final (lo, hi) = range;
   final boardFree = lo > 0 && !alightAt(lo - 1);
   final alightFree = hi + 1 < legs.length && !alightAt(hi);
+  final run = [
+    for (var i = lo; i <= hi; i++)
+      if (only == null || i == only) (legs[i], _edgesOf(network, journey, i)),
+  ];
   return [
     for (final edition in cover.editions(service))
       if ((boardFree || cover.halts(edition, legs[lo].from)) &&
           (alightFree || cover.halts(edition, legs[hi].to)) &&
-          cover.runsToward(service, edition, legs[lo], _edgesOf(network, journey, lo)) &&
-          [
-            for (var i = lo; i <= hi; i++)
-              if (only == null || i == only) i,
-          ].every((i) => cover.coveredBy(edition, legs[i].routeId, _edgesOf(network, journey, i))))
+          cover.runsToward(service, edition, run) &&
+          run.every((item) => cover.coveredBy(edition, item.$1.routeId, item.$2)))
         edition.period,
   ];
 }
@@ -940,17 +941,32 @@ final class _Cover {
   /// 한 방향으로만 넘어가는 띠.
   late final Set<String> _forward = {for (final c in network.data.corridors) if (c.forward) c.id};
 
-  final _entries = Map<NetServiceEdition, Map<String, String>>.identity();
+  final _course = Map<NetServiceEdition, List<String>>.identity();
 
-  /// 판이 구간 [leg](칸 [edges])를 타는 방향으로 다니는가. 한 방향 띠만 가린다: 구간의 첫 칸에 띠도 그 역 쪽에서 들어가야 한다.
-  bool runsToward(String service, NetServiceEdition edition, JourneyLeg leg, List<String> edges) {
-    if (!_forward.contains(service) || edges.isEmpty) return true;
-    final entries = _entries.putIfAbsent(edition, () => {
-          for (final part in edition.parts)
-            if (_ridden(network, part.from, _splitter.expandPart(part, day, edition).edges) case final cells)
-              for (final (i, node) in _nodesAlong(network, part.from, cells).take(cells.length).indexed) '${part.routeId}\u0000${cells[i]}': node,
-        });
-    return entries['${leg.routeId}\u0000${_ridden(network, leg.from, edges).first}'] == leg.from;
+  /// 판이 구간들 [run](구간과 그 칸, 타는 차례)을 타는 방향으로 다니는가. 한 방향 띠만 가린다: 모든 구간의 칸이 띠가 달리는 차례와 방향 그대로 있어야 한다.
+  /// 첫 구간만 맞고 다음 구간에서 되돌아가는 길은 그 띠가 아니다.
+  bool runsToward(String service, NetServiceEdition edition, Iterable<(JourneyLeg, List<String>)> run) {
+    if (!_forward.contains(service)) return true;
+    String step(String route, String cell, String node) => '$route\u0000$cell\u0000$node';
+    Iterable<String> steps(String route, String from, List<String> edges) sync* {
+      final cells = _ridden(network, from, edges);
+      final nodes = _nodesAlong(network, from, cells);
+      for (final (i, cell) in cells.indexed) {
+        yield step(route, cell, nodes[i]);
+      }
+    }
+
+    final course = _course.putIfAbsent(edition, () => [
+          for (final part in edition.parts) ...steps(part.routeId, part.from, _splitter.expandPart(part, day, edition).edges),
+        ]);
+    var at = -1;
+    for (final (leg, edges) in run) {
+      for (final want in steps(leg.routeId, leg.from, edges)) {
+        at = course.indexOf(want, at + 1);
+        if (at < 0) return false;
+      }
+    }
+    return true;
   }
 
   /// 구간을 통째로 덮는 직통 띠.

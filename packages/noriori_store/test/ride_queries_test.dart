@@ -226,6 +226,21 @@ void main() {
     expect(await queries.watchRideIdsForLine('l_none').first, isEmpty);
   });
 
+  test('노선별 기록은 이관 뒤에 탄 기록을 이관 전 노선에 걸지 않는다', () async {
+    await put([
+      _ride('handed', line: 'l_old', note: '이관'),
+      _ride('pending', line: 'l_old', note: '모름'),
+      _ride('before', line: 'l_old'),
+    ]);
+    expect(await queries.watchRideIdsForLine('l_new').first, {const RideId('handed')});
+    expect(await queries.watchRideIdsForLine('l_old').first, {const RideId('pending'), const RideId('before')});
+    // 목록의 노선 거르기와 같은 답이다
+    for (final line in ['l_old', 'l_new']) {
+      final listed = {for (final ride in await queries.watchRides().first) if (ride.lineIds.contains(line)) ride.rideId};
+      expect(await queries.watchRideIdsForLine(line).first, listed, reason: line);
+    }
+  });
+
   test('역의 기록 역할은 한 번이라도 내렸으면 승하차, 아니면 지나감이다', () async {
     await put([
       _ride('down', from: 'n_a', to: 'n_b'),

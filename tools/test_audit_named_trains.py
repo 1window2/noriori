@@ -128,6 +128,9 @@ class Audit(unittest.TestCase):
     def test_condition_korean(s):s.hit('K300','nt_nozomi','운행일 글',**s.said('일부 날만'))
     def test_condition_known(s):s.assertEqual(s.go(**s.said('平日のみ運転'))['K300'],[])
     def test_condition_table(s):s.assertEqual({t:A.days_of(t) for t in A.CONDITIONS},A.CONDITIONS)
+    # 다른 열차의 이름을 함께 써도 되는 짝은 원본의 shared_alias_with가 정한다. 적지 않았거나, 적고 쓰지 않으면 걸린다
+    def test_shared_alias_missing(s):s.hit('K300','nt_revaty_kegon','다른 열차의 이름과 같은 별칭','nt_kegon',edit=lambda d:d['nt_revaty_kegon'].pop('shared_alias_with'))
+    def test_shared_alias_unused(s):s.hit('K300','nt_revaty_aizu','별칭으로 쓰지 않음','nt_kegon',edit=lambda d:d['nt_revaty_aizu'].update(shared_alias_with=['nt_kegon']))
     def test_alias_target(s):s.hit('K300','nt_gone','대상이 없음',nsql=[("insert into alias(entity_type,entity_id,lang,text,kind) values('named_train','nt_gone','ja','ひのとり','brand')",)])
     # ---- K301 직통 띠
     def test_corridor_gap(s):s.hit('K301','tc_chuo_keihanna','이어지지 않음',sql=[("update through_corridor_part set to_node='n_morinomiya_osaka_metro' where corridor_id='tc_chuo_keihanna' and seq=0",)])

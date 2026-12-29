@@ -82,3 +82,7 @@ def side_spur(a,b):
     x,y=ahead(P[0]),ahead(P[1]);z=next(q for s,q in back if s>=s_-20)
     if deg(x,y)<=SPUR_FLAT or min(deg(z,x),deg(z,y))<=SPUR_DEG:return None
     return s_,[a[0][0]+at[0]/kx,a[0][1]+at[1]/ky]
+def judged_by(eid,others,geo):
+    """칸 eid의 접속을 볼 때 견줄 상대 칸. eid가 OSM 아닌 선(geo)으로 그려지면 상대도 OSM 아닌 선이 있는 칸만이다: OSM에만 있는 선을 보고 자르면
+    rail.pmtiles의 모양이 OSM 좌표에서 나온 것이 된다(ODbL, DESIGN §2.11)"""
+    return {x for x in others if x in geo} if eid in geo else set(others)

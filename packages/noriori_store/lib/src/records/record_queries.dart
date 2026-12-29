@@ -272,14 +272,15 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<String>('node')});
   }
 
-  /// 그 노선을 지난 기록. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)과 입력한 구간(`ride_leg`,
-  /// 해석하지 못한 기록)의 노선을 함께 본다. 노선 상세의 기록 목록과 노선 거르기가 쓴다.
+  /// 그 노선을 지난 기록. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)의 노선이고, 펼치지 못한 기록만 입력한 구간(`ride_leg`)의 노선도
+  /// 본다. [watchRides]의 `line_ids`와 같은 규칙이라 이관 전 노선(江差線)에 이관 뒤 기록이 걸리지 않는다 (DESIGN §6.1). 노선 상세의 기록 목록과 노선
+  /// 거르기가 쓴다.
   Stream<Set<RideId>> watchRideIdsForLine(String lineId) => _db.customSelect(
-        'SELECT r.id FROM ride r WHERE r.deleted_at IS NULL AND ('
+        'SELECT r.id FROM ride r JOIN ride_cache c ON c.ride_id = r.id WHERE r.deleted_at IS NULL AND ('
         'EXISTS (SELECT 1 FROM ride_leg_cache k WHERE k.ride_id = r.id AND k.line_id = ?1) '
-        'OR EXISTS (SELECT 1 FROM ride_leg g WHERE g.ride_id = r.id AND g.line_id = ?1))',
+        "OR (c.resolve_status NOT IN ('ok', 'partial') AND EXISTS (SELECT 1 FROM ride_leg g WHERE g.ride_id = r.id AND g.line_id = ?1)))",
         variables: [d.Variable.withString(lineId)],
-        readsFrom: {_db.rideTable, _db.rideLegTable, _db.rideLegCacheTable},
+        readsFrom: {_db.rideTable, _db.rideCacheTable, _db.rideLegTable, _db.rideLegCacheTable},
       ).watch().map((rows) => {for (final row in rows) RideId(row.read<String>('id'))});
 
   /// [nodes](역 묶음이나 환승역의 노드)에 닿은 기록과 그 역할. 한 기록이 그 역들에서 한 번이라도 승하차했으면
@@ -470,12 +471,13 @@ final class RecordQueries {
     ).watch().map((rows) => [for (final row in rows) RideId(row.read<String>('id'))]);
   }
 
-  /// 이 구간을 지난 기록의 수.
-  Future<int> countRidesOn(Set<int> edges) async {
+  /// 이 구간을 지난 기록의 수. 예정 기록은 아직 지나지 않았으므로 세지 않는다([ridesCovering]과 같다).
+  Future<int> countRidesOn(Set<int> edges, {required String today}) async {
     if (edges.isEmpty) return 0;
+    final ridden = _riddenClause('ride_id', today: today);
     final row = await _db.customSelect(
-      'SELECT count(DISTINCT ride_id) AS n FROM ride_edge WHERE edge IN (${_marks(edges.length)})',
-      variables: [for (final n in edges) d.Variable.withInt(n)],
+      'SELECT count(DISTINCT ride_id) AS n FROM ride_edge WHERE edge IN (${_marks(edges.length)}) AND ${ridden.sql}',
+      variables: [for (final n in edges) d.Variable.withInt(n), ...ridden.vars],
     ).getSingle();
     return row.read<int>('n');
   }

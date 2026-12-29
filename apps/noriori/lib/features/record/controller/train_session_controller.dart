@@ -527,12 +527,15 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final way = state.choices[at].way;
     final derived = RideInterpreter(_network).ride(Ride.draft(legs: way.legs, dateInput: state.dateInput));
     final ok = derived.status == ResolveStatus.ok;
+    // 한 열차가 두 번 서는 역이면 고른 길이 실제로 서는 줄로 옮긴다
+    final branch = state.branches[state.branch];
+    final rows = branch.placed(way, from, to);
     state = state.picked(
-      from: from,
-      to: to,
+      from: rows.from,
+      to: rows.to,
       choices: state.choices,
       chosen: at,
-      stops: state.branches[state.branch].stopsOn(way, from, to),
+      stops: branch.stopsOn(way, from, to),
       summary: ok ? summarizeLegs(derived) : const [],
       meters: ok ? (derived.km10 ?? 0) * 100 : way.meters,
       missed: missedAtShortcuts(_network, way.legs, _date),

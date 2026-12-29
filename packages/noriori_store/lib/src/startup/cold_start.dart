@@ -298,6 +298,8 @@ final class ColdStart {
         packs.discard(pack);
         return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly);
       }
+      // 판이 바뀐 직후라 잠김이 가장 잦은 자리다. 앞의 두 단계와 같이 다시 해 본다
+      if (_isTransient(e)) return again(e, StartStage.session);
       rethrow;
     }
   }
