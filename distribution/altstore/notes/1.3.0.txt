@@ -22,6 +22,9 @@ Map
 • Track added for 31 closed sections, 70 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway, the Sendai Rinkai Railway and the original route of the Meitetsu Ibi Line
 • Lines and stations that closed on 1 January no longer stay on the map for that year
 • City names now appear in three steps as you zoom in, major cities first
+• Lines are drawn on their own track instead of a neighbour's, such as the Saikyo Line beside the Tohoku Shinkansen and the Tokaido Line at Shimbashi
+• Station dots sit on their own line, such as Hatsudai and Hatagaya on the Keio New Line and Yoyogi on the Yamanote Line
+• Lines curve into stations without square corners or doubled-back ends, and track joining two lines is drawn at 12 stations, such as Osaka-Uehommachi and Kashiharajingu-mae
 • 299 former station sites away from today's station now have their own dot, and open with their own lines and closing year
 
 Search
@@ -55,7 +58,7 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-29.8
+Data Edition 2026-12-29.9
 • Past timetables added for 274 named trains, over 1,450 timetable versions in all, with complete stop lists for 1,179
 • Start dates of about 2,300 station numbers corrected or narrowed down
 • Through trains between lines are recognised from the day they began, known for 138 of the 157 routes
