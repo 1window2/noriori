@@ -461,6 +461,7 @@ editions:                    # 시기별 판. 기간이 겹치지 않음
   - 묶음: 같은 이름의 다른 묶음이 제 묶음보다 200 m 넘게 가까움(K311), 한 노드의 두 노선이 같은 날 다른 역 이름을 씀(K312, 한 역으로 둔 곳은 `line_names`: 銀座·西銀座, 本町·信濃橋), 같은 묶음이라는 까닭만으로 환승인데 400 m 넘게 떨어짐(K313). 都電 赤羽·千住大橋, 横浜市電 生麦, 西鉄 箱崎·姪浜은 문서가 역과 떨어진 정류장이라 적거나 환승을 적지 않아 역과 나눴습니다.
   - 환승: 끝난 환승을 다리로 현행 역들이 한 환승역으로 그려짐(K310, 阪急·阪神 春日野道), 250 m 안의 현행 쌍인데 판정이 없음(K316), 도보환승의 안내 거리가 직선거리의 80%보다 짧음(K317). 같은 묶음의 木幡·六地蔵은 JR西日本의 역 안내가 京阪을 갈아타는 노선으로 적어 환승이 맞습니다.
   - 자리: 옛 역에 정차 기록이 없는 이설 쌍(K315), 좌표 없는 현행 역(K318), 제자리에 두기로 적은 역(K319)·폐역(K320)·옮긴 역(K321)의 점이 다른 역에 그려짐, 두 역의 점이 겹침(K322). 원자료와 견주는 목록은 `audit_ext`의 K323(노선별 승강장이 N02에서 120 m)·K324(정류장이 이웃 정류장만큼 밀림)·K325·K326입니다.
+  - 표 사이의 기간(판 `2026-12-30.1`, `tools/audit_time.py`): 자식 표의 기간이 부모가 있던 때를 벗어나면 오류입니다. 선로 연결과 그 상대 역(K330), 색·기호·한 방향 칸(K331), 분모 단위의 0 km 칸(K332), 노선 이름 기간의 회사(K333), 묶음이 다른 역 이전의 판정과 열람 전용 역의 겹침(K334), 나뉜 역의 계통별 대응(K335).
 - **같은 이름의 다른 시설** (사용자 결정 2026-11-28): 한 노드에 같은 이름의 다른 시설(노면 정류장과 철도역, 또는 같은 사업자의 다른 자리 정류장 둘)이 묶여 있으면 근거(노선별 정류장 점·지도·사진·문서)로 노드를 노선별로 나눕니다(`node_split.json`). 나눈 두 노드가 같은 역(같은 group)인지는 거리가 아니라 사실로 정합니다(사용자 결정 2026-11-28). 함께 영업했고, 사업자가 한 역·정류장으로 다뤘거나(三軒茶屋·野田), 사업자가 달라도 같은 이름으로 역 앞에서 환승 지점 구실을 했으면 같은 group입니다. 같은 이름이라도 역 앞이 아닌 다른 곳의 시설이었고 역 앞에는 다른 이름의 정류장이 있었으면 다른 group(다른 역, 걸어서 갈아타는 환승)입니다(名古屋市電 大曽根는 大曽根交差点의 정류장이고 역 앞 정류장은 東大曽根). 근거가 없으면 판정 불가로 두고 사용자에게 올립니다. 함께 영업한 적이 없으면 위 규칙대로 다른 group입니다. 같은 group이라도 지도에서는 노선별 승강장 자리(§7.5)에 그립니다. 원 ID는 한쪽이 다른 쪽을 이었다는 공식 자료가 있으면 그 줄기가, 없으면 더 늦게까지 영업한 쪽이 잇습니다(東寺道·新宿駅前). 감사 K209가 의심 쌍(노면 노선 선형이 노드에서 150 m 넘고 다른 노선과 선로 연결 없음)을 알리고, 한 정류장으로 확인된 것은 `same_stop_confirmed.json`으로 닫습니다.
 - 같은 사업자의 같은 역(사업자가 한 역으로 다루는 것)은 신칸센·재래선, 떨어진 승강장까지 한 node입니다. 같은 이름이라도 따로 선 정류장은 위 「같은 이름의 다른 시설」입니다. 경로 탐색이 노선별 부분 그래프라 없는 직통 경로가 생기지 않습니다. 사업자가 다르면 별도 node + 같은 group + hub입니다 (福井의 JR·하피라인 후쿠이 역 `n_fukui`와 えちぜん鉄道 `n_fukui_echizen`). 선로와 승강장이 물리적으로 갈라져 한 노드로 두면 선로에 없는 경로가 생기는 역(京王 新宿·新線新宿, 사용자 결정 2026-11-24)은 같은 사업자라도 같은 group의 두 노드입니다. 예외로 이관으로 사업자가 바뀐 구간은 같은 노드를 씁니다(§2.12). 재래선이 3섹에 넘어가고 JR 신칸센이 남은 福井·富山·芦原温泉도 노드 하나입니다 (사용자 결정 2026-11-08).
 - 두 표에 따로 나오는 같은 역은 `hand_tables` SAME_NODE로 한 노드로 묶습니다. 노선 토막은 「노선」(그 이름의 모든 부품) 또는 「사업자:노선」이고, 같은 이름 노선이 여러 사업자에 있으면(本線·循環線) 사업자를 적습니다(長崎電気軌道 本線·赤迫支線 住吉, 10회차 D37). 합쳐 사라진 ID는 `data/source/redirects/id_rename.json` merge 행에 남습니다.
@@ -576,6 +577,7 @@ editions:                    # 시기별 판. 기간이 겹치지 않음
 | `normal` | 분모 포함 |
 | `outside` | 새로 넣는 폐선 범위를 목록과 대조하는 동안만 쓰는 등급. 기록은 되지만 분모 밖 (사용자 결정, 2026-11-04). 판 2026-11-04.2부터 0행 |
 | `extra` | 기록은 되지만 분모 밖. 별선·단락선(§4.1)과, 컴파일이 내리는 칸: ① 1950년 전에 끝난 영업 행 ② km를 모르는 仮乗降場·臨時駅이 노선 끝일 때 그 끝 칸 (`c1_overrides`). 원본에 적는 칸: ③ 임시 운행만 있는 계통, 곧 운행 토막이 모두 7일 이하인 계통(사용자 결정 2026-11-19, `route_temp_window`, 지금 4계통) ④ 면허가 한 회사뿐이던 때의 겹친 구간(2026-11-30, `real_pack_rules_test`) |
+| `zero` | 나뉜 역 둘을 잇는 0 km 칸(`station_split.edge_id`). 기록의 길에만 쓰고 분모 단위를 만들지 않음 (분모 단위의 `m`은 늘 0보다 큼) |
 | `hidden` | 여객 영업 이력이 없는 화물선·연결선. DB에만 두고 앱 판·목록·검색·분모에서 뺌 (§1.4) |
 
 - **분자 = 분모 단위 ∩ 탄 단위.** 세 기준 모두 같습니다. 분모 밖 구간의 km는 화면에 따로 보여 주지 않습니다.
@@ -1440,21 +1442,24 @@ v0.1과 v0.2에 있던 기능이 v0.3에서 표를 압축할 때 알림 없이 �
 - **지도의 표시**: 승하차·통과의 칠, 고른 역의 고리, 노선 단독 보기는 자리마다입니다. 새 역만 탄 기록은 옛 자리의 점을 칠하지 않습니다.
 - **묶음 그대로인 것**: 길찾기, 열차 정차, 환승 판정, 방문 역 수, 기록 묶기는 역 묶음을 봅니다. 두 자리를 다 밟아도 방문한 역은 하나입니다(core `StationMarks.steppedGroups`).
 - **검사**: `check_geometry`의 `station_rep`(묶음과 자리마다 점 하나, `g`와 폐역 표시), `dot_cover`(역이 서던 선마다 50 m 안에 보이는 점, 예외 3개는 까닭과 함께 `geometry_exceptions.json`), `tile_closed`. 회귀 사례는 `v130-site-*`, 시험은 `node_site_test`·`node_site_real_test`·`old_site_test`입니다.
-**선형 규칙 9개** (판 `2026-12-29.9`): 역 이름을 적은 목록 없이 전국의 모든 칸과 점에 같은 규칙을 겁니다. 고치는 도구는 `tools/refit_geometry.py`, 타일을 만들 때마다 재는 감사는 `tools/line_audit.py`(결과 `build/map_audit.json`), 실패로 세는 곳은 `check_geometry`입니다. 단위 시험은 `tools/test_line_audit.py`, 회귀 사례는 `v130-line-*`입니다. 정당한 예외는 `geometry_exceptions.json`에 까닭과 함께만 두고, 쓰이지 않게 된 예외도 실패입니다.
+**선형 규칙 9개** (판 `2026-12-29.9`, 경계와 감사는 `2026-12-30.1`에 조임): 역 이름을 적은 목록 없이 전국의 모든 칸과 점에 같은 규칙을 겁니다. 고치는 도구는 `tools/refit_geometry.py`, 타일을 만들 때마다 재는 감사는 `tools/line_audit.py`(결과 `build/map_audit.json`), 실패로 세는 곳은 `check_geometry`입니다. 단위 시험은 `tools/test_line_audit.py`, 회귀 사례는 `v130-line-*`입니다. 정당한 예외는 `geometry_exceptions.json`에 까닭과 함께만 두고, 선까지의 거리나 각을 재는 검사의 예외는 그 노선(`line`·`lines`)과 상한(`max_m`)까지 적어야 합니다. 한 역에 적은 예외가 그 역의 다른 노선이나 더 나빠진 값을 덮지 않습니다. 쓰이지 않게 된 예외도 실패입니다. 정당하지 않고 아직 못 고친 결함은 `geometry_open.json`에 할 일 이름과 함께 따로 두고 수를 알립니다.
 
 | # | 규칙 | 감사와 문턱 |
 |---|---|---|
-| 1 | **선로 독점**: 현행 칸은 제 선로에만 놓습니다. 공식 선형(국토수치정보 N02)에서 두 노선이 다른 선로면 지리원 선로 중심선의 비어 있는 제 선로로 옮깁니다. 정말 한 선로를 쓰는 곳은 `shared_track.json`에 까닭과 함께 적습니다 | `track_theft`: 다른 노선과 2.5 m·10° 안에서 60 m 넘게 겹치는데 표에 없음, 또는 표에 있으나 이제 겹치지 않음 |
-| 2 | **가지 고르기**: 두 역 사이에 길이 둘이면 공식 역 구간이 있는 가지를 탑니다(京王新線 初台·幡ヶ谷) | `branch_station`: 한 노선이 지나가는 역의 공식 자리에서 제 선까지 60 m 넘음 |
-| 3 | **역 점 고르기**: 같은 칸을 이어받은 전신·후신 노선은 한 표로 셉니다. 여러 노선이 엇갈리는 옛 전차 교차점의 점은 모든 제 노선 위에 남습니다 | `dot_off_own`: 점에서 제 노선 선까지 현행 15 m, 한 점을 나눠 쓰는 역 30 m, 신칸센과 나눠 쓰는 역 60 m, 폐선 40 m |
+| 1 | **선로 독점**: 현행 칸은 제 선로에만 놓습니다. 공식 선형(국토수치정보 N02)에서 두 노선이 다른 선로면 지리원 선로 중심선의 비어 있는 제 선로로 옮깁니다. 공식 선형의 두 선로가 나란하고 지리원에 선로가 하나뿐이면 공식 선형의 간격만큼 옆으로 옮깁니다(`refit_geometry.py apart`). 정말 한 선로를 쓰는 곳은 `shared_track.json`에 까닭과 잰 겹침 상한(`max_overlap_m`)을 함께 적습니다. 노선 이름이 공식 자료와 다르면 `n02_alias.json`으로 잇고, 짝이 없는 현행 노선이 있으면 도구가 멈춥니다 | `track_theft`: 다른 노선과 2.5 m·10° 안에서 60 m 넘게 겹치는데 표에 없음, 표의 상한을 넘음, 또는 표에 있으나 이제 겹치지 않음 |
+| 2 | **가지 고르기**: 두 역 사이에 길이 둘이면 공식 역 구간이 있는 가지를 탑니다(京王新線 初台·幡ヶ谷) | `branch_station`: 한 노선이 지나가는 역의 공식 자리에서 제 선까지 60 m 넘음. `official_site`: 여러 노선이 서는 역과 종점까지 모든 (역, 노선)의 공식 승강장 구간(`n02_station.json`)에서 그 노선의 선이나 승강장 점까지 60 m 넘음. 한 노선만 지나가는 역이 공식 안내 선형과 어긋난 것은 막지 않고 행마다 기준선으로 봅니다 |
+| 3 | **역 점 고르기**: 같은 칸을 이어받은 전신·후신 노선은 한 표로 셉니다. 여러 노선이 엇갈리는 옛 전차 교차점의 점은 모든 제 노선 위에 남습니다 | `dot_off_own`: 점에서 제 노선 선까지 현행 15 m, 한 점을 나눠 쓰는 역 30 m, 신칸센과 나눠 쓰는 역 60 m, 폐선 50 m(한 승강장 점으로 묶는 거리와 같은 값, `line_audit.DOT_GROUP`) |
 | 4 | **승강장 행**: 노선이 빈 행은 제 행이 없는 노선만 뜻합니다. 역 점에서 30 m 넘게 지나는 현행 노선과 40 m 넘게 지나는 폐선은 제 선 위에 승강장 점을 둡니다. OSM 선에만 서는 승강장은 점과 연결선 모두 `rail-osm`에 둡니다 | 위와 같은 `dot_off_own` |
-| 5 | **칸 끝 이음**: 역 점까지 10 m 이상 이어야 하는데 45° 넘게 꺾이면 직각 토막 대신 선 끝을 휘게 합니다. 휘는 길이는 어긋남의 2.5배, 100 m 이상입니다 | `end_leg`: 10 m·45°를 넘는 덧선 |
-| 6 | **되돌아감**: 잇단 두 칸이 역까지 갔다 같은 길로 돌아오면 갈라지는 자리에서 자릅니다. 갈라진 뒤에도 두 선이 나란하거나 100 m 넘게 겹치면 실제 스위치백·折返이라 둡니다 | `tile_back_old`: 현행 3 m, 폐선 10 m |
-| 7 | **원천 이음**: 원천이 다른 두 선을 이을 때도 같은 길이로 비스듬히 잇습니다 | `source_step`: 앞뒤가 나란한 5 m 이상의 90° 단 |
-| 8 | **틈**: 다듬기와 이음은 원본의 틈을 넓히지 않습니다. 선로가 이어지는데 승강장이 40 m 넘게 떨어진 두 노선은 지리원 선로 중심선의 연결 가지(`track_branch.json`)를 함께 그립니다. 가지는 칸이나 영업 거리로 세지 않습니다. 폐선의 끝은 그날 이어지던 칸끼리만 봅니다 | `link_gap`(원본 75 m 안에서 3 m 넘게 벌어짐), `link_far`(40 m 이상), `tile_gap_old`(3 m) |
+| 5 | **칸 끝 이음**: 역 점까지 10 m 이상 이어야 하는데 45° 넘게 꺾이면 직각 토막 대신 선 끝을 휘게 합니다. 휘는 길이는 어긋남의 2.5배, 100 m 이상입니다 | `end_leg`: 10 m·45°를 넘는 덧선. 120° 넘게 접혀 되돌아오는 끝은 원본에 없던 것만 |
+| 6 | **되돌아감**: 잇단 두 칸이 역까지 갔다 같은 길로 돌아오면 갈라지는 자리에서 자릅니다. 갈라진 뒤에도 두 선이 나란하면 실제 스위치백·折返이라 둡니다. 겹친 길이로는 봐주지 않고, 남길 곳은 노선과 상한을 적은 예외로만 둡니다 | `tile_back_old`: 현행 3 m, 폐선 10 m |
+| 7 | **원천 이음**: 원천이 다른 두 선을 이을 때도 같은 길이로 비스듬히 잇습니다 | `source_step`: 앞뒤가 나란한 5 m 이상의 단. 꺾임이 40 m 이하 토막은 45°, 그보다 길면 60°를 넘을 때(산악 노선의 굽이와 가르려고) |
+| 8 | **틈**: 다듬기와 이음은 원본의 틈을 넓히지 않습니다. 선로가 이어지는데 승강장이 40 m 넘게 떨어진 두 노선은 지리원 선로 중심선의 연결 가지(`track_branch.json`)를 함께 그립니다. 가지는 칸이나 영업 거리로 세지 않습니다. 폐선의 끝은 그날 이어지던 칸끼리만 봅니다 | `link_gap`(원본 75 m 안에서 3 m 넘게 벌어짐), `link_far`(40 m 이상), `tile_gap_old`(3 m). 15~40 m 틈(`link_near`)은 막지 않지만 행마다 기준선에 적어, 새로 생기거나 5 m 넘게 벌어지면 실패입니다(`audit_warn_baseline.json`의 `geometry`) |
 | 9 | **점의 겹침과 차례**: 옮긴 역의 옛 점은 새 점을 넘어가지 않습니다 | `dot_overlap`: 함께 있던 다른 두 역의 점이 5 m 안, `dot_order`: 한 칸의 두 점이 선 위에서 10 m 넘게 거꾸로 섬 |
 
 이웃한 두 칸의 경계도 역 점의 자리로 옮깁니다(`refit_geometry.py split`). 어긋남이 100 m 이상이고 옮긴 뒤 길이가 영업 거리에 더 가까울 때, 또는 그 노선의 어느 칸도 역 점 30 m(폐선 40 m) 안에 오지 않을 때입니다. 선의 모양은 바뀌지 않습니다.
+
+- **회귀가 다시 재는 법**: `v130-line-*` 회귀는 감사 결과 파일의 0을 읽지 않습니다. 타일을 만들 때 함께 낸 실제 선(`build/map_lines.json`)을 `tools/dev/regression/shape.py`가 `line_audit`과 다른 식으로 처음부터 다시 잽니다. 두 자가 어긋나면 실패입니다.
+- **옮긴 OSM 끝**: 이웃 N02·지리원 선 위로 옮긴 OSM 칸의 끝만 `rail.pmtiles`에 들어갈 수 있습니다. 그 끝은 `osm_moved_end.json`에 하나씩 적으며, 적히지 않은 OSM 꼭짓점이 섞이면 빌드가 멈춥니다(§2.11).
 
 MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 안팎, 도쿄권은 z8.5 안팎, 역 사이 1.5km가 25dp쯤 벌어지는 곳이 z10입니다. 시작 화면은 일본 전체, 범위는 최소 배율(지도 크기마다 전국 보기보다 0.5 멀리, z3.0~4.5, 아래 이동 범위)~z17.5입니다.
 
@@ -2393,12 +2398,12 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 
 4열은 `tools/lib.py`의 `per4` 하나가 만들고, 컴파일의 `t()`가 기간 표로 선언한 표에 붙입니다. 아래 표에서 「valid_from·to」는 이 6열을 뜻합니다. 하루짜리 날짜 열(`moved_on`, `abolished`, `last_service`, `legal_abolition`, `closed_from`)은 원문 + `_lo` + `_hi` 3열이고 모르면 셋 다 NULL입니다. 길이 0 기간(시작 = 끝)은 쓰지 않습니다(감사 K222).
 
-이름 DB의 `name`·`name_route`만 원문 NULL이 뜻을 가집니다: 둘 다 NULL이면 기간 없는 기본 행(지금 이름), 끝만 NULL이면 끝 모름. 기본 행의 4열은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝을 시작으로 삼고 끝은 `9999-12-31`입니다(기간 행이 없으면 시작 `0000-01-01`).
+이름 DB의 `name`·`name_route`만 원문 NULL이 뜻을 가집니다: 둘 다 NULL이면 기간 없는 기본 행(지금 이름), 끝만 NULL이면 끝 모름. 기본 행의 4열은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝을 시작으로 삼고 끝은 `9999-12-31`입니다(기간 행이 없으면 시작 `0000-01-01`). 끝나지 않은 기간 행이 있으면(폐역의 마지막 이름을 폐역 뒤로 이은 행) `0000-01-01`부터 첫 기간 행의 시작까지입니다. 셈은 `lib.base4` 하나이고, 남는 날이 없으면 컴파일이 멈춥니다. 역에 서던 확실한 날은 이름 행의 4열로 모두 덮여야 하고(감사 K228c), 이름이 바뀌었다가 돌아와 첫 개칭 앞에도 지금 이름이던 역만 `invariant_exceptions.json`의 `name_return`에 까닭과 함께 둡니다.
 
 ### 14.1 master.sqlite (읽기 전용)
 **v1에 없는 것**: `lineage_stage`, `route_edge`·`node_position`·`hub_member`·`coverage`·`denominator`의 기간 열, `denominator`의 승계 끔 현행·연도 행. 앱은 `edge_life`·`edge_attr`로 날짜를 판정하고 `denominator_unit`을 합산합니다. 필요해지면 스키마 판을 올려 넣습니다.
 
-**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `platform_line`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
+**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선·계통·칸·노드를 가리키는 행을 뺍니다. 어느 열이 가리키는지는 선언의 참조(`>표`)를 따르고, 만든 뒤 두 파일끼리 가리키는 대상이 모두 있는지 다시 봅니다(`schema.check_refs`). 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hidden_name`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `platform_line`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
 
 | 테이블 | 열 |
 |---|---|
@@ -2411,6 +2416,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `archive_node_link` | archive_id, node_id, route_id, valid_from·to — 기존 노드와 이은 열람 전용 역이 그 노드의 계통과 운행 기간이 확실히 겹친 토막. 노드 줄에 열람 전용 노선 환승처럼 단다. 겹치지 않은 계승은 행이 없다 (5회차 2026-11-26) |
 | `archive_branch` | archive_line_id, route_id — 열람 전용 노선을 갈라지게 그리는 계통. at_node를 지나는 재래선 계통 가운데 그 역 정차 기간이 열람 전용 노선의 영업 기간과 겹칠 수 있는 계통만이다(신칸센 제외, §8.1). 겹치는 계통이 없으면 그 역의 재래선 계통 모두. 앱은 화면 계통(이관 구간을 채운 계통 포함)에 걸린 행만 붙인다 (5회차 화면 대조 2026-11-25: 西武大宮線이 東北新幹線에서 갈라지는 것처럼 보이던 일) |
 | `node_position` | node_id, lat, lon, quality(precise/approx/none), checked, source — **지도 전용**. 기간 열 없음. 선로 위 km가 바뀐 역 이전은 새 노드이고, 높이만 바뀐 이동은 마지막 좌표 하나 (§2.2) |
+| `route_node_alias` | route_id, old_node, new_node, valid_from·to — 나눈 역의 계통별 대응(1.3.0). 한 노드로 묶었던 두 시설을 `node_split.json`(노선째)이나 `split_period.json`(날짜로)으로 가른 자리다. 나누기 전 판의 기록이 그 계통에서 old_node를 갖고 있으면 그 기간에는 new_node로 읽는다(小田原市内線 小田原, 真田傍陽線 上田 1955-08-08부터). 두 노드의 역 묶음이 달라도 되고, 자리가 바뀐 이설은 `node_move`다 |
 | `node_move` | old_node, new_node, moved_on — 선로 위 km가 바뀐 역 이전의 옛·새 노드 (`data/overrides/moved.json`). 화면의 이전 안내와 이력 검사에 씀. |
 | `station_split` (배포 제외) | node_a, node_b, valid_from, valid_to, edge_id, source — 나뉜 역(`data/overrides/split_period.json`, 사용자 결정 2026-11-16). 나뉘기 전 [valid_from, valid_to) 동안 node_b 자리의 정차는 node_a다(표의 행에 노선이 있으면 그 노선만). edge_id는 node_b의 노선 선로에 넣은 같은 km 점(0 km) 칸(없으면 NULL). |
 | `node_public` (뷰) | 한 번이라도 정차역이었던 노드만. **앱은 이것만 사용** |
@@ -2428,7 +2434,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `edge_km_period` | edge_id, line_id, valid_from·to, m, source — 기간 km. 앱은 지금 km와 다른 행이 있는 칸의 행을 모두 읽음(배포 팩도 그 칸만 담음) (§2.8 C) |
 | `edge_pref` | edge_id, pref, km, approx — 도도부현별 km (§2.8 K) |
 | `edge_type` | edge_id, type — 노선 종별(`line.type`)과 다른 칸의 종별. 길찾기의 타는 시간에만 씀 (§6.1). 원본 `edge_type.json` |
-| `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
+| `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/zero/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
 | `edge_link` (배포 제외) | edge_id, successor_edge_id, kind(relocate 새 자리 선로가 이어받음 / reroute 이어받는 칸이 다른 경로) |
 | `edge_shape` (배포 제외) | edge_id, polyline(encoded) — 탑승 오버레이 후보 B용. A를 채택해 팩에서 뺌 (ARCHITECTURE §2.6) |
 | `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed(고리로 도는 판이 하나라도 있음), valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to, all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
@@ -2468,6 +2474,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `pack_contract` | table_name, column_name, type, required — 팩 계약: 그 파일에 든 표·열(뷰 포함)과 앱이 읽는 열(required = 1). 선언에서 만들고 master·names 두 파일에 각각 있음. 앱이 팩을 고를 때 한 번 읽어 필요한 표·열이 다 있는지 봄 |
 | `closed_section` | 파생: line_id, from_node, to_node, km, abolished, last_service, map_visible (§2.11) |
 | `map_marker` | 파생: id, anchor_node, bearing, line_id, to_node, km, abolished, edges — 위치 미확인 표식 (§7.3). 선형이 없는 폐지 구간에만 만듦. 지금 수는 `docs/db-status.md` |
+| `hidden_name` (배포 제외) | entity_type(line/route), entity_id, lang, text, kana?, source — 팩에 넣지 않는 화물선(`rule_class: hidden`)과 그 계통의 이름. `names.sqlite`는 통째로 팩에 들어가므로 여기에 따로 둠. 감사만 읽음 |
 | `denominator` (배포 제외) | 파생: scope(all/노선), basis(current/alltime/연도), carryover(on/off), km, unit_count — 합산 검사용. `normal`만 |
 | `denominator_unit` | 파생: n, unit_key, carryover(on/off), edge_id, km, m, class(normal/outside/extra), valid_from·to(옛 date_lo·date_hi는 valid_from_lo·valid_to_hi), certainty(certain/unknown) — 단위별 km·등급. 분자와 결합. n이 기본 키 |
 | `coverage` (배포 제외) | 파생: line_id, grade(`지도 표시`/`기록 가능`), routes(계통별 map_coverage) — 노선별 수록 등급 (§4.1) |
