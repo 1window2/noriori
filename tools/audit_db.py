@@ -1765,6 +1765,8 @@ for l,ops in LOP.items():
     if len(ops)<2 or l in lpn:continue
     top=max(a['valid_to_hi'] or '' for a in LATT[l]);last={a['operator_id'] for a in LATT[l] if (a['valid_to_hi'] or '')==top}
     for o in ops-last:
+        # 앞 회사의 끝과 뒤 회사의 시작이 닿지 않으면 이관이 아니라 따로 다닌 임시 여객이다(仙台臨海鉄道: 1987 회사의 여객, 1997 JR 직통 임시 열차. 선로와 이름은 늘 그 회사의 것)
+        if not any((b['valid_from_lo'] or '')<=(a['valid_to_hi'] or '9999') for a in LATT[l] if a['operator_id']==o for b in LATT[l] if b['operator_id'] in last):continue
         w=OPJA.get(o,'')
         if len(w)>=3 and w in ln(l):rows.append((ln(l),w,sorted(last)[:2]))
 put('K15b 사업자가 바뀐 노선 이름에 옛 사업자 이름이 남고 기간 이름 없음',rows,30,lvl='warn')

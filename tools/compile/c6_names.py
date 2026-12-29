@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # compile 구획 6: 이름 행 정리(仮乗降場·臨時駅 기간 이름, 계통 이름 채움, 끝난 노선 이름), names.sqlite 쓰기와 검색 색인
-import os,json,sqlite3,collections,re
+import os,json,sqlite3,collections,re,unicodedata
 from lib import *
 from rules import ovr,STOP_TAIL
 import schema
@@ -681,17 +681,21 @@ for text_,v_ in _nm.items():
         _ist.append((v_['route'],st_,nd_))
 t('import_station',['route_id','text','node_id'],sorted(set(_ist)))
 # 검색 색인: 한 글자 토큰. trigram은 두 글자 역명을 못 찾는다. 앱의 searchQuery와 같은 정규화를 쓴다
-KOFOLD={ord('쵸'):ord('초'),ord('죠'):ord('조'),ord('쥬'):ord('주'),ord('츄'):ord('추'),ord('챠'):ord('차'),ord('쟈'):ord('자')}
+KOFOLD={ord('쵸'):ord('초'),ord('죠'):ord('조'),ord('쥬'):ord('주'),ord('츄'):ord('추'),ord('챠'):ord('차'),ord('쟈'):ord('자'),ord('쓰'):ord('츠')}
+# 장음 기호를 뗀다(ō → o, 훈령식 ô → o). 괄호는 모두 ( )로 모은다(〈原宿〉·（原宿）·(原宿))
+_LATFOLD={ord(a_):ord(b_) for a_,b_ in zip('āīūēōâîûêô','aiueoaiueo')}
+_BRFOLD={**{ord(c_):ord('(') for c_ in '〈《「『【〔'},**{ord(c_):ord(')') for c_ in '〉》」』】〕'}}
 def fold(t):
     out=[]
     for c in t.lower():
         o=ord(c)
         if o<0x20 or o==0x7F:continue  # 앱 foldSearchText와 같게 제어 문자는 뺀다
-        if 0xFF10<=o<=0xFF19 or 0xFF41<=o<=0xFF5A:o-=0xFEE0  # 전각 숫자·로마자 → 반각 (앱과 같음)
+        if 0x300<=o<=0x36F:continue  # 따로 붙은 장음·곡절 기호 (앱과 같음)
+        if 0xFF01<=o<=0xFF5E:o-=0xFEE0  # 전각 숫자·로마자·부호 → 반각 (앱과 같음)
         if 0x30A1<=o<=0x30F6:o-=0x60
         if o==0x3095:o=0x304B    # ゕ → か
         elif o==0x3096:o=0x3051  # ゖ → け
-        o=KOFOLD.get(o,o)        # 쵸→초, 죠→조, 쥬→주, 츄→추, 챠→차, 쟈→자 (앱 foldSearchText와 같음)
+        o=KOFOLD.get(o) or _LATFOLD.get(o) or _BRFOLD.get(o,o)  # 쵸→초, 죠→조, 쥬→주, 츄→추, 챠→차, 쟈→자, 쓰→츠, 장음 기호, 괄호 (앱 foldSearchText와 같음)
         c=chr(o)
         if c.isspace() or c in '・·':continue
         out.append(c)
@@ -703,16 +707,16 @@ _hidden_lines={i for i,l in lines.items() if l.get('rule_class')=='hidden'}
 # 열람 전용 이름은 master에 실린 열람 전용 역·노선만 싣는다. 사유를 달고 뺀 ID(archive_lines.json drop·drop_stop·exclude)의 이름이
 # 검색에 남으면 없는 역이 찾아진다 (10회차 W5-1, 9회차 판까지 115개)
 _m_=sqlite3.connect(mp);_ARCH_IDS={r_[0] for r_ in _m_.execute("select id from archive_stop union select id from archive_line")};_m_.close()
+# 버스 구간 표시용 노선은 찾기에 넣지 않는다. 고를 계통이 없다. 이름에서 만드는 다른 꼴(영어·줄인 꼴·별칭)까지 여기 한 곳에서 막는다
+_busl={b_['line'] for b_ in BUS}
 def sadd(kind,eid,text):
+    if kind=='line' and eid in _busl:return
     if not text or (kind=='line' and eid in _hidden_lines) or (kind=='route' and (routes.get(eid) or {}).get('line') in _hidden_lines):return
     if kind=='archive' and eid not in _ARCH_IDS:return
     f=fold(text)
     if f and (kind,eid,f) not in seen:
         seen.add((kind,eid,f));rows.append((f,kind,eid))
-_busl={b_['line'] for b_ in BUS}
 for x in names:
-    # 버스 구간 표시용 노선은 찾기에 넣지 않는다. 고를 계통이 없다
-    if x['entity_type']=='line' and x['id'] in _busl:continue
     if x['entity_type'] in('node','line','service') and not(x['entity_type']=='node' and x['id'] not in pub):
         sadd(x['entity_type'],x['id'],x['text']);sadd(x['entity_type'],x['id'],x.get('kana'))
     # 이름 있는 열차(DESIGN §2.13)도 찾기 색인에 넣는다. 앱은 열차 화면이 생기기 전까지 이 종류를 결과에서 뺀다(pack_reader)
@@ -720,8 +724,13 @@ for x in names:
     # 열람 전용 역·노선도 이름으로 찾는다. 고를 수는 없고 그 노선 화면의 자리로 간다 (사용자 결정 2026-11-08)
     elif x['entity_type']=='archive':
         sadd('archive',x['id'],x['text']);sadd('archive',x['id'],x.get('kana'))
+# 계통 한정 역 이름(name_route: 福知山線 尼崎港 지선의 神崎乗降場)으로도 그 역을 찾는다
+for x in _route_marked:
+    if x['id'] in pub:sadd(x['entity_type'],x['id'],x['text']);sadd(x['entity_type'],x['id'],x.get('kana'))
 for x in aliases:
-    if x['entity_type'] in('node','line','service','named_train') and not(x['entity_type']=='node' and x['id'] not in pub):sadd(x['entity_type'],x['id'],x['text'])
+    # 노리츠부시가 두 역을 한 줄로 묶은 이름(西浜町／浜町アーケード)은 파일을 읽고 쓸 때만 쓴다. 찾기에 넣으면 다른 역의 이름으로 이 역이 나온다
+    if x['kind']=='noritsubushi' and x['entity_type']=='node' and '／' in x['text']:continue
+    if x['entity_type'] in('node','line','service','named_train','archive') and not(x['entity_type']=='node' and x['id'] not in pub):sadd(x['entity_type'],x['id'],x['text'])
 # 노선 별칭 「鋼索線 (叡山ケーブル)」「沖縄都市モノレール線 (ゆいレール)」의 괄호 속 통칭으로도 그 노선을 찾는다. 통칭이 이 괄호에만 있어 ゆいレール·アストラムライン·ニュートラム·和田岬線·坂本ケーブル가 안 찾혔다 (기기 순회 2026-11-27).
 # 「・」로 나눈 조각 가운데 노선 이름 꼴(…線·ライン·レール·ケーブル·トラム)만 넣는다. 구간(滝川～富良野)·역 짝(碧南・吉良吉田)·옛 선로(…旧線)와, 다른 노선의 이름(秋田港線 (奥羽本線))은 넣지 않는다
 _lja_all=collections.defaultdict(set)
@@ -748,16 +757,65 @@ for x in aliases:
 _anode={a['id']:a['node'] for a in archive if a.get('kind')=='stop' and a.get('node') in pub}
 for x in names:
     if x['entity_type']=='archive' and x['id'] in _anode and x['lang']=='ja':sadd('node',_anode[x['id']],x['text']);sadd('node',_anode[x['id']],x.get('kana'))
-# 장음 기호가 든 공식 영어 이름(Ōmiya·Tōkyō)은 기호를 뺀 꼴로도 찾는다. 가나를 그대로 옮긴 꼴(oomiya·toukyou)은 공개 역 모두에 넣는다.
+# 장음 기호가 든 공식 영어 이름(Ōmiya·Tōkyō)은 기호를 뺀 꼴로도 찾는다(fold가 색인과 검색어 모두에서 뗀다). 가나를 그대로 옮긴 꼴(oomiya·toukyou)은 공개 역 모두에 넣는다.
 # 공식이 장음을 아예 적지 않는 사업자(JR東日本 Omiya)도 같은 말로 찾혀야 한다. ō가 おお인지 おう인지는 기호로 알 수 없어 읽기에서 만든다 (사용자 결정 2026-11-24, 넓힘 2026-11-25)
 import en_rules as _enr
-_MAC=str.maketrans('āīūēōĀĪŪĒŌ','aiueoAIUEO')
 _kana_now={x['id']:x.get('kana') for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to') and not x.get('line')}
-for x in names:
-    if x['entity_type']=='node' and x['lang']=='en' and x['id'] in pub and x['text']!=x['text'].translate(_MAC):
-        sadd('node',x['id'],x['text'].translate(_MAC))
 for id_,k_ in _kana_now.items():
     if id_ in pub and k_:sadd('node',id_,_enr.romaji(k_))
+# 애칭 열차도 읽기를 로마자로 쳐서 찾는다. 공식 영어 이름이 번역(TWO STARS 4047, Special Rapid)이거나 다른 철자(AMETUCHI)여도 Futatsuboshi·Ametsuchi로 찾혀야 한다.
+# 장음을 그대로 옮긴 꼴(Oozora)과 줄인 꼴(Ozora)을 모두 넣는다
+for x in names:
+    if x['entity_type']=='named_train' and x['lang']=='ja' and x.get('kana'):
+        k_=_enr.plainkana(x['kana']);sadd('named_train',x['id'],_enr.romaji(k_));sadd('named_train',x['id'],_enr.hepburn(k_,_enr.plainja(x['text'])))
+# 丁目·条·号 앞의 숫자는 한자로도 아라비아 숫자로도 친다(本町六丁目 ↔ 本町6丁目, 西4丁目 ↔ 西四丁目). 한국어 이름은 읽기로 적으므로 숫자로 친 꼴을 함께 넣는다
+# (혼마치로쿠초메 ↔ 혼마치6초메). 한 이름의 숫자 자리가 둘이면(北二十四条西二十丁目) 둘 다 바꾼다
+_KNUM='〇一二三四五六七八九'
+def _knum(n_):
+    return (_KNUM[n_] if n_<10 else ('' if n_<20 else _KNUM[n_//10])+'十'+(_KNUM[n_%10] if n_%10 else '')) if 0<n_<100 else str(n_)
+def _kint(s_):
+    a_,p_,b_=s_.partition('十')
+    if not p_:return _KNUM.index(s_) if len(s_)==1 else None
+    return (_KNUM.index(a_) if a_ else 1)*10+(_KNUM.index(b_) if b_ else 0) if len(a_)<2 and len(b_)<2 else None
+_KOONE={1:('이치','잇'),2:('니',),3:('산',),4:('욘','시','요'),5:('고',),6:('로쿠','롯'),7:('나나','시치'),8:('하치','핫'),9:('큐','쿠')}
+def _koreads(n_):
+    if not 0<n_<100:return ()
+    ten_=['주'] if 10<=n_<20 else ([r_+'주' for r_ in _KOONE[n_//10]] if n_>=20 else [''])
+    if n_%10:return tuple(t_+r_ for t_ in ten_ for r_ in _KOONE[n_%10])
+    return tuple(x_ for t_ in ten_ for x_ in (t_,t_[:-1]+'줏',t_[:-1]+'짓'))
+_CHO=('丁目','条','号');_KOCHO={'丁目':'초메','条':'조','号':'고'}
+def _digit_forms(ja_,ko_):
+    """(ja 다른 꼴, ko 다른 꼴). 바꿀 숫자가 없으면 None"""
+    nums_=[]
+    def jsub(m_):
+        s_=m_.group(1);u_=m_.group(2);n_=int(s_) if s_.isdigit() else _kint(s_)
+        if not n_:return m_.group(0)
+        nums_.append((n_,u_));return (_knum(n_) if s_.isdigit() else str(n_))+u_
+    j_=re.sub(r'([0-9]+|[一二三四五六七八九十]+)('+'|'.join(_CHO)+')',jsub,unicodedata.normalize('NFKC',ja_))
+    if not nums_ or not ko_:return (j_ if nums_ else None),None
+    k_=ko_.translate(KOFOLD);out_=k_
+    for n_,u_ in nums_:
+        s_=str(n_)+_KOCHO[u_]
+        if s_ in out_:out_=out_.replace(s_,_koreads(n_)[0]+_KOCHO[u_],1);continue
+        for r_ in sorted(_koreads(n_),key=len,reverse=True):
+            if r_+_KOCHO[u_] in out_:out_=out_.replace(r_+_KOCHO[u_],s_,1);break
+    return j_,(out_ if out_!=k_ else None)
+# 이름의 ヶ·ケ를 が로 읽으면 が로 친 꼴도, が로 적은 이름은 ヶ로 친 꼴도 넣는다(市ヶ谷 ↔ 市が谷, 霞が関 ↔ 霞ヶ関)
+def _ga_forms(ja_,kana_):
+    out_=[]
+    if re.search(r'(?<=[一-鿿々])[ヶケ](?=[一-鿿])',ja_):
+        # 한자 자리는 아무 글자, ヶ 자리는 が로 두고 읽기와 맞는지 본다(三ヶ所 みかしょ는 넣지 않는다)
+        p_=re.sub(r'[一-鿿々]+','.+',_enr.kata2hira(re.sub(r'(?<=[一-鿿々])[ヶケ](?=[一-鿿])','が',_enr.plainja(ja_))))
+        if re.fullmatch(p_,_enr.plainkana(kana_)):out_.append(re.sub(r'(?<=[一-鿿々])[ヶケ](?=[一-鿿])','が',ja_))
+    if re.search(r'(?<=[一-鿿々])が(?=[一-鿿])',ja_):out_.append(re.sub(r'(?<=[一-鿿々])が(?=[一-鿿])','ヶ',ja_))
+    return out_
+_period_key=lambda x:(x['entity_type'],x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))
+_ko_twin={_period_key(x):x['text'] for x in names if x['lang']=='ko'}
+for x in names:
+    if x['lang']!='ja' or x['entity_type'] not in('node','archive') or (x['entity_type']=='node' and x['id'] not in pub):continue
+    j_,k_=_digit_forms(x['text'],_ko_twin.get(_period_key(x)))
+    sadd(x['entity_type'],x['id'],j_);sadd(x['entity_type'],x['id'],k_)
+    for v_ in _ga_forms(x['text'],x.get('kana') or ''):sadd(x['entity_type'],x['id'],v_)
 # 공식 영어 이름이 진짜 이름이고, 우리 규칙 표기가 공식과 다르면 그 꼴로도 찾는다(사용자 결정 2026-11-25):
 # 헵번식 ん→m(公式 Shimin-byōin-mae ↔ Shimimbyoimmae), 공식이 숫자·로마자를 쓴 이름의 읽기(Tezukayama-3chōme ↔ Tezukayamasanchome, JR-Goidō ↔ Jeiarugoido),
 # 공식이 장음을 줄인 이름의 규칙 꼴(Anō ↔ Anoo). 장음 기호 뗀 꼴과 가나를 그대로 옮긴 꼴은 위에서 넣었다
@@ -794,8 +852,8 @@ if ovr('en_official.json') is not None:   # 추적하는 보정 파일: 없으�
     _eoj=json.load(open(_eo,encoding='utf-8'))
     for nd_,tx_ in _eoj.get('aliases',{}).items():
         if nd_ in pub:
-            # 장음 기호를 뗀 꼴(Ōgo → Ogo, Zōsyuku → Zosyuku)은 규칙이 만든다. 보정 파일에 손으로 겹쳐 적지 않는다 (11회차 묶음 2)
-            for t_ in ([tx_] if isinstance(tx_,str) else tx_):sadd('node',nd_,t_);sadd('node',nd_,t_.translate(_MAC))
+            # 장음 기호를 뗀 꼴(Ōgo → Ogo, Zōsyuku → Zosyuku)은 fold가 만든다. 보정 파일에 손으로 겹쳐 적지 않는다 (11회차 묶음 2)
+            for t_ in ([tx_] if isinstance(tx_,str) else tx_):sadd('node',nd_,t_)
     # 공식 표기가 여럿인 행(forms)은 이름으로 고르지 않은 꼴도 모두 별칭이다 (tools/en_rules.py pick_official, 사용자 결정 2026-11-28)
     for nd_,v_ in _eoj['rows'].items():
         if nd_ in pub:
@@ -833,7 +891,7 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
                 # 영어 표기의 ん(n·m) 꼴은 이름과 같은 규칙으로 넣는다
                 for s_ in ((re.sub(r'm(?=[bpm])','n',t_),re.sub(r'n(?=[bpm])','m',t_)) if g_=='en' else ()):
                     if s_!=t_:sadd('alias_section',tg_['id'],s_)
-            sadd('alias_section',tg_['id'],v_.get('kana'));sadd('alias_section',tg_['id'],_city(text_));sadd('alias_section',tg_['id'],(v_.get('en') or '').translate(_MAC))
+            sadd('alias_section',tg_['id'],v_.get('kana'));sadd('alias_section',tg_['id'],_city(text_))
             continue
         v_=dict(tg_,**{k_:v_[k_] for k_ in ('kana','ko','en') if k_ in v_}) if tg_ is not v_ else v_
         # 가리키는 키는 line_ids(노선 여럿을 함께 부르는 말: 嵐電, 有馬・三田線), service, route(그 계통의 노선으로 감), line_id, line(이름이나 ID) 순으로 본다
@@ -855,7 +913,6 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
 # 회사와 승객이 줄여 쓰는 노선 이름으로도 찾는다. 노선과 운행 계통의 이름 모두에 거는 규칙이고 화면에는 원래 이름이 뜬다
 # - 本線 → 線(函館本線 → 函館線, 山陰本線（益田–下関） → 山陰線（益田–下関）). 읽기가 ほんせん인 것만이다: 石山坂本線·田原本線·千本線은 本線이 아니다
 # - 「…営地下鉄」의 地下鉄을 뺀 꼴(都営地下鉄浅草線 → 都営浅草線)
-# - 영어 이름의 장음 기호를 뗀 꼴(Kosei Line (Kyōto–Tsuruga) → Kyoto)
 _hons={(x['entity_type'],x['id']) for x in names if x['entity_type'] in('line','service') and x['lang']=='ja' and re.search(r'本線(?=$|（)',x['text']) and (x.get('kana') or '').endswith('ほんせん')}
 _SHORT={'ja':((r'(?<=.)(?<!線)本線(?=$|（)','線'),),'ko':((r'(?<=\S)\s?본선(?=$| \()','선'),),'en':((r' Main Line\b',' Line'),)}
 _SUB={'ja':((r'営地下鉄','営'),),'ko':((r'(영|도에이) 지하철',r'\1'),),'en':((r'\bSubway ',''),)}
@@ -868,7 +925,6 @@ for x in names:
             v_=re.sub(p_,r_,x['text'])
             if v_!=x['text']:sadd(*k_,v_)
             if l_=='ja' and rs_ is _SHORT and (x.get('kana') or '').endswith('ほんせん'):sadd(*k_,x['kana'][:-4]+'せん')
-    if l_=='en':sadd(*k_,x['text'].translate(_MAC))
 # 운행 계통의 한국어 이름 「…시영 전차」는 줄여 부르는 「…시전」으로도 찾는다
 for x in names:
     if x['entity_type']=='service' and x['lang']=='ko' and '시영 전차' in x['text']:sadd('service',x['id'],x['text'].replace('시영 전차','시전'))

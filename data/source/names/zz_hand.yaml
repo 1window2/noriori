@@ -893,7 +893,7 @@
 - {"entity_type": "route", "id": "r_miike_railway_tamana_line", "lang": "ja", "text": "原万田～平井", "source": "rule"}
 - {"entity_type": "route", "id": "r_miike_railway_tamana_line", "lang": "ko", "text": "하라만다~히라이", "source": "rule"}
 - {"entity_type": "route", "id": "r_miike_railway_tamana_line", "lang": "en", "text": "Haramanda~Hirai", "source": "rule"}
-- {"entity_type": "line", "id": "l_miike_railway_tamana_line", "lang": "ja", "text": "三池鉄道玉名線", "source": "wikipedia"}
+- {"entity_type": "line", "id": "l_miike_railway_tamana_line", "lang": "ja", "text": "三池鉄道玉名線", "kana": "みいけてつどうたまなせん", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_miike_railway_tamana_line", "lang": "ko", "text": "미츠이 미이케 항무소 미이케 철도 다마나선", "source": "hand", "checked": "2026-11-16"}
 - {"entity_type": "line", "id": "l_miike_railway_tamana_line", "lang": "en", "text": "Miike Railway Tamana Line", "source": "hand"}
 - {"entity_type": "node", "id": "n_toyamaguchi_toyamako", "lang": "ja", "text": "富山口", "kana": "とやまぐち", "source": "wikipedia", "reading_source": "hand:patch"}
@@ -1222,9 +1222,9 @@
 - {"entity_type": "operator", "id": "o_sendai_rinkai_railway", "lang": "ja", "text": "仙台臨海鉄道", "source": "wikipedia"}
 - {"entity_type": "operator", "id": "o_sendai_rinkai_railway", "lang": "ko", "text": "센다이 임해철도", "source": "hand"}
 - {"entity_type": "operator", "id": "o_sendai_rinkai_railway", "lang": "en", "text": "Sendai Rinkai Railway", "source": "hand"}
-- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "ja", "text": "臨海本線", "kana": "りんかいほんせん", "source": "wikipedia", "reading_source": "hand:patch"}
-- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "ko", "text": "임해 본선", "source": "rule", "checked": "2026-12-28"}
-- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "en", "text": "Rinkai Main Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "ja", "text": "仙台臨海鉄道臨海本線", "kana": "せんだいりんかいてつどうりんかいほんせん", "source": "wikipedia", "reading_source": "hand:patch"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "ko", "text": "센다이 임해철도 임해 본선", "source": "rule", "checked": "2026-12-29"}
+- {"entity_type": "line", "id": "l_sendai_rinkai_railway_main_line", "lang": "en", "text": "Sendai Rinkai Railway Rinkai Main Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_sendai_rinkai_railway_nishiko_line", "lang": "ja", "text": "仙台西港線", "kana": "せんだいにしこうせん", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_sendai_rinkai_railway_nishiko_line", "lang": "ko", "text": "센다이니시코선", "source": "rule", "checked": "2026-12-28"}
 - {"entity_type": "line", "id": "l_sendai_rinkai_railway_nishiko_line", "lang": "en", "text": "Sendai Nishiko Line", "source": "hand"}

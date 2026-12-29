@@ -1,5 +1,6 @@
 {
 "_": "kana.json의 행 근거(행 열쇠 → 근거 글). 컴파일·생성은 이 폴더를 읽지 않는다. 9회차 근거 되찾기(2026-12-03)가 로컬 원자료 캐시(data/imports)·저장소 docs/research·연구 원자료에서 값을 다시 대조해 맞은 것만 넣었다(방법과 원자료: 연구 원자료 audit9/provenance, 다시 확인: 연구 원자료 audit9/apply_prov). 머리의 (낮음)·(자동 대조)·(부분)은 사람이 다시 볼 행, 「근거 중간 하나」는 railforum 단독 읽기다. 새 행은 여기나 그 파일의 근거 칸에 근거를 적어야 tools/check_override_keys.py를 지난다",
+"node:モノレール浜松町": "railforum 기간 목록(昭和) p644 「モノレール浜松町 ものれーるはままつちょう」 東京港区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ものれーるはままつちょう」 일치(railforum)〕 + ja.wikipedia 浜松町駅 oldid=111580347 「モノレール浜松町駅（モノレールはままつちょうえき）」 〔중간; 서로 다른 계통 2〕",
 "node:西仙台ハイランド": "railforum 기간 목록(昭和) p2317 「西仙台ハイランド(臨乗) にしせんだいはいらんど」 宮城宮城郡宮城町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「西仙台ハイランド駅」 정보 상자 よみがな 「にしせんだいハイランド」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「にしせんだいはいらんど」 일치(railforum·wiki_station, 서로 다른 계통 2)〕",
 "node:クロスベイ前": "(낮음) (자동 대조) 연구 원자료 audit5/r3_names/ready.json en_jawiki.json/n_cross_bay_mae 「일본어 위키백과 「第一イン新湊 クロスベイ前駅」 정보칸 로마자, 읽기 だいいちいんしんみなと くろすべいまえ 일치, 万葉線 문서. 주의: 万葉線 회사 영어 시각표는 다른 역에서 新湊=Shimminato(」 〔낮음; 대조: 읽기 「くろすべいまえ」 일치(corpus)〕",
 "node:文殊": "(자동 대조) 연구 원자료 audit5/rows_stn/node_fix.add.json n_monju 「歌志内線 文珠(もんじゅ): 위키 歌志内線 rev110117858 年表 「1946年11月1日 文珠仮乗降場を新設」, 駅一覧 [[文珠駅]], 지명 「北海道道627号文珠砂川線」(중간) + N05 EB03_」 〔중간; 대조: 읽기 「もんじゅ」 일치(corpus)〕",

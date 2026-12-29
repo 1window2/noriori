@@ -43,7 +43,7 @@
 - {"entity_type": "line", "id": "l_arima_line", "lang": "en", "text": "Arima Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asa_line", "lang": "en", "text": "Asa Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asakusa_line", "lang": "en", "text": "Asakusa Line", "source": "rule"}
-- {"entity_type": "line", "id": "l_asama_line", "lang": "en", "text": "Asama Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_asama_line", "lang": "en", "text": "Matsumoto Electric Railway Asama Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asanogawa_line", "lang": "en", "text": "Asanogawa Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asato_line", "lang": "en", "text": "Asato Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_ashio_line", "lang": "en", "text": "Ashio Line", "source": "rule"}

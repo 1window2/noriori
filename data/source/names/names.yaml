@@ -32318,8 +32318,8 @@
 - {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "ja", "text": "新鶴羽", "kana": "しんつるば", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "ko", "text": "신츠루바", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "en", "text": "Shinturuba", "source": "official"}
-- {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "ja", "text": "モノレール浜松町", "kana": "ものれーるはままつちょう", "source": "noritsubushi", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "ko", "text": "모노레일하마마츠초", "source": "estimated", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "ja", "text": "モノレール浜松町", "kana": "ものれーるはままつちょう", "source": "noritsubushi", "reading_source": "hand:patch"}
+- {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "ko", "text": "모노레일하마마츠초", "source": "rule", "checked": "2026-12-29"}
 - {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "en", "text": "Monorail Hamamatsucho", "source": "official"}
 - {"entity_type": "node", "id": "n_tennozu_isle_tokyo_monorail", "lang": "ja", "text": "天王洲アイル", "kana": "てんのうずあいる", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_tennozu_isle_tokyo_monorail", "lang": "ko", "text": "텐노즈아일", "source": "namuwiki", "checked": "2026-11-20"}
@@ -36773,7 +36773,7 @@
 - {"entity_type": "node", "id": "n_iseshi_ekimae", "lang": "ja", "text": "伊勢市駅前", "kana": "いせしえきまえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_iseshi_ekimae", "lang": "ko", "text": "이세시에키마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_iseshi_ekimae", "lang": "en", "text": "Iseshi-ekimae", "source": "rule"}
-- {"entity_type": "node", "id": "n_hommachi_mie", "lang": "ja", "text": "本町（外宮前）", "kana": "ほんまち", "source": "wikipedia+n05", "reading_source": "auto:n05_line_est"}
+- {"entity_type": "node", "id": "n_hommachi_mie", "lang": "ja", "text": "本町（外宮前）", "kana": "ほんまち（げくうまえ）", "source": "wikipedia+n05", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_hommachi_mie", "lang": "ko", "text": "혼마치(게쿠마에)", "source": "estimated", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hommachi_mie", "lang": "en", "text": "Hommachi (Geku-mae)", "source": "rule"}
 - {"entity_type": "node", "id": "n_gekumae", "lang": "ja", "text": "外宮前", "kana": "げくうまえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line_est"}
@@ -46632,15 +46632,15 @@
 - {"entity_type": "line", "id": "l_yomiuriland_monorail", "lang": "ko", "text": "요미우리랜드 모노레일", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_yokatopia_guideway_bus", "lang": "ja", "text": "よかトピアガイドウェイバス", "kana": "よかとぴあがいどうぇいばす", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_yokatopia_guideway_bus", "lang": "ko", "text": "요카토피아 가이드웨이 버스", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_genmyo_yuen_romance_car", "lang": "ja", "text": "玄妙遊園ロマンスカー", "source": "noritsubushi"}
+- {"entity_type": "line", "id": "l_genmyo_yuen_romance_car", "lang": "ja", "text": "玄妙遊園ロマンスカー", "kana": "げんみょうゆうえんろまんすかー", "source": "noritsubushi", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_genmyo_yuen_romance_car", "lang": "ko", "text": "나카야 료칸 겐묘 유원 로맨스카", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_noroshiyama_cable_car", "lang": "ja", "text": "狼煙山ケーブルカー", "source": "noritsubushi"}
+- {"entity_type": "line", "id": "l_noroshiyama_cable_car", "lang": "ja", "text": "狼煙山ケーブルカー", "kana": "のろしやまけーぶるかー", "source": "noritsubushi", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_noroshiyama_cable_car", "lang": "ko", "text": "우라시마 관광 노로시야마 케이블카", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_hyoe_ryokan_cable", "lang": "ja", "text": "兵衛旅館鋼索鉄道", "source": "noritsubushi"}
+- {"entity_type": "line", "id": "l_hyoe_ryokan_cable", "lang": "ja", "text": "兵衛旅館鋼索鉄道", "kana": "ひょうえりょかんこうさくてつどう", "source": "noritsubushi", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_hyoe_ryokan_cable", "lang": "ko", "text": "효에 료칸 강삭철도", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_shingu_kanko_lift_car", "lang": "ja", "text": "新宮観光リフトカー", "source": "noritsubushi"}
+- {"entity_type": "line", "id": "l_shingu_kanko_lift_car", "lang": "ja", "text": "新宮観光リフトカー", "kana": "しんぐうかんこうりふとかー", "source": "noritsubushi", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_shingu_kanko_lift_car", "lang": "ko", "text": "와카야마 관광 신구 관광 리프트카", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_minoo_cable", "lang": "ja", "text": "箕面鋼索鉄道", "source": "noritsubushi"}
+- {"entity_type": "line", "id": "l_minoo_cable", "lang": "ja", "text": "箕面鋼索鉄道", "kana": "みのおこうさくてつどう", "source": "noritsubushi", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_minoo_cable", "lang": "ko", "text": "오사카 관광 미노오 강삭철도", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_nambu_jukan_railway_line", "lang": "ja", "text": "南部縦貫鉄道線", "kana": "なんぶじゅうかんてつどうせん", "source": "station_database"}
 - {"entity_type": "line", "id": "l_nambu_jukan_railway_line", "lang": "ko", "text": "난부 종관철도선", "source": "hand", "checked": "2026-11-20"}
@@ -46860,7 +46860,7 @@
 - {"entity_type": "line", "id": "l_arida_railway_line", "lang": "ko", "text": "아리다 철도선", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_kato_line", "lang": "ja", "text": "河東線", "kana": "ながのでんてつかとうせん", "source": "n05"}
 - {"entity_type": "line", "id": "l_kato_line", "lang": "ko", "text": "나가노 전철 카토선", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_miike_railway_main_line", "lang": "ja", "text": "三池鉄道本線", "source": "n05"}
+- {"entity_type": "line", "id": "l_miike_railway_main_line", "lang": "ja", "text": "三池鉄道本線", "kana": "みいけてつどうほんせん", "source": "n05", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_miike_railway_main_line", "lang": "ko", "text": "미츠이 미이케 항무소 미이케 철도 본선", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_kamioka_railway_line", "lang": "ja", "text": "神岡軌道", "kana": "かみおかきどう", "source": "hand", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_kamioka_railway_line", "lang": "ko", "text": "미츠이 금속광업 카미오카 궤도", "source": "hand", "checked": "2026-11-20"}
@@ -46958,8 +46958,8 @@
 - {"entity_type": "line", "id": "l_takasaki_line_tobu", "lang": "ko", "text": "도부 타카사키선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_matsuokogyo_railway_line", "lang": "ja", "text": "松尾鉱業鉄道線", "kana": "まつおこうぎょうてつどう", "source": "n05"}
 - {"entity_type": "line", "id": "l_matsuokogyo_railway_line", "lang": "ko", "text": "마츠오 광업철도선", "source": "hand", "checked": "2026-11-20"}
-- {"entity_type": "line", "id": "l_asama_line", "lang": "ja", "text": "浅間線", "kana": "あさません", "source": "n05"}
-- {"entity_type": "line", "id": "l_asama_line", "lang": "ko", "text": "알피코 교통 아사마선", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_asama_line", "lang": "ja", "text": "松本電気鉄道浅間線", "kana": "まつもとでんきてつどうあさません", "source": "n05", "reading_source": "hand:patch"}
+- {"entity_type": "line", "id": "l_asama_line", "lang": "ko", "text": "마츠모토 전기철도 아사마선", "source": "rule", "checked": "2026-12-29"}
 - {"entity_type": "line", "id": "l_nemurotakushoku_railway_line", "lang": "ja", "text": "根室拓殖鉄道線", "kana": "ねむろたくしょくてつどうせん", "source": "n05"}
 - {"entity_type": "line", "id": "l_nemurotakushoku_railway_line", "lang": "ko", "text": "네무로 척식철도선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_kojaku_railway_line", "lang": "ja", "text": "江若鉄道線", "kana": "こうじゃくてつどう", "source": "n05"}
