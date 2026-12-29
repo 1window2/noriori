@@ -1378,3 +1378,12 @@
 - {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "ja", "text": "新博多", "source": "hand", "valid_to": "1950-05-15", "kana": "しんはかた", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "ko", "text": "신하카타", "source": "rule", "valid_to": "1950-05-15", "checked": "2026-12-29"}
 - {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "en", "text": "Shin-Hakata", "source": "rule", "valid_to": "1950-05-15"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ja", "text": "福岡", "source": "hand", "valid_from": "1924-04-12", "valid_to": "1939-07-01", "kana": "ふくおか", "reading_source": "wikipedia"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ko", "text": "후쿠오카", "source": "rule", "valid_from": "1924-04-12", "valid_to": "1939-07-01", "checked": "2026-12-30"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "en", "text": "Fukuoka", "source": "rule", "valid_from": "1924-04-12", "valid_to": "1939-07-01"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ja", "text": "九鉄福岡", "source": "hand", "valid_from": "1939-07-01", "valid_to": "1942-09-22", "kana": "きゅうてつふくおか", "reading_source": "wikipedia"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ko", "text": "큐테츠후쿠오카", "source": "rule", "valid_from": "1939-07-01", "valid_to": "1942-09-22", "checked": "2026-12-30"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "en", "text": "Kyutetsufukuoka", "source": "rule", "valid_from": "1939-07-01", "valid_to": "1942-09-22"}
+- {"entity_type": "node", "id": "n_hiroshima_hiroden", "lang": "ja", "text": "本駅前", "source": "hand", "valid_to": "1960-03-30", "kana": "ほんえきまえ", "reading_source": "wikipedia"}
+- {"entity_type": "node", "id": "n_hiroshima_hiroden", "lang": "ko", "text": "혼에키마에", "source": "rule", "valid_to": "1960-03-30", "checked": "2026-12-30"}
+- {"entity_type": "node", "id": "n_hiroshima_hiroden", "lang": "en", "text": "Hon-ekimae", "source": "rule", "valid_to": "1960-03-30"}

@@ -11503,7 +11503,7 @@
 - {"node": "n_yonchumae", "lat": 42.902279, "lon": 143.197307, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_kojomae", "lat": 42.889996, "lon": 143.196114, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_nogakkomae", "lat": 42.877395, "lon": 143.177239, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
-- {"node": "n_tokachiinada", "lat": 42.860548, "lon": 143.177176, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
+- {"node": "n_tokachiinada", "lat": 42.870922, "lon": 143.178172, "quality": "approx", "checked": "2026-12-30", "source": "hand", "why": "十勝稲田(十勝鉄道 帯広部線) 자리: 공식 km 農学校前–十勝稲田 0.7, 十勝稲田–川西 2.7(합 3.4, ja.wikipedia 十勝鉄道 rev111467266 노선표)에 따라 N05 옛 선로 農学校前→川西(3,518 m, 합 km와 맞음) 위 0.7 km 지점. 앞 N05 추정 점은 약 1.18 km 남쪽으로 밀려 있었음(農学校前에서 선로 1.91 km). 정밀도 ±100 m(25 m 기준 미달, 틀린 점을 바로잡는 값. 大夕張鉄道 農場前과 같은 규칙) / 앞 값 42.860548,143.177176"}
 - {"node": "n_kawanishi", "lat": 42.84806, "lon": 143.167146, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_toyonishi", "lat": 42.82437, "lon": 143.147495, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_fuji_tokachi", "lat": 42.802696, "lon": 143.130006, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
@@ -12005,7 +12005,7 @@
 - {"node": "n_matsubara_sanyo", "lat": 33.992475, "lon": 130.990787, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_tonoura", "lat": 33.989273, "lon": 130.991512, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_kuromon", "lat": 33.983477, "lon": 130.984527, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
-- {"node": "n_jidoshagakko", "lat": 33.981967, "lon": 130.981262, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
+- {"node": "n_jidoshagakko", "lat": 33.976367, "lon": 130.975364, "quality": "approx", "checked": "2026-12-30", "source": "hand", "why": "自動車学校(山陽電気軌道 長関線) 자리: 공식 km 黒門–自動車学校 1.2, 自動車学校–前田 0.8(합 2.0, ja.wikipedia 長関線 rev111190448 노선표)에 따라 N05 옛 선로 黒門→前田(1,981 m, 합 km와 맞음) 위 1.2 km 지점. 앞 N05 추정 점은 약 0.84 km 黒門 쪽으로 밀려 있었음(黒門에서 선로 0.35 km). 정밀도 ±100 m(25 m 기준 미달, 틀린 점을 바로잡는 값. 大夕張鉄道 農場前과 같은 규칙) / 앞 값 33.981967,130.981262"}
 - {"node": "n_maeda_sanyo", "lat": 33.972155, "lon": 130.968449, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_mimosusogawa", "lat": 33.965921, "lon": 130.956438, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_dannoura", "lat": 33.960553, "lon": 130.951154, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
