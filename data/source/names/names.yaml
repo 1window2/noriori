@@ -57570,10 +57570,10 @@
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ja", "text": "横浜新都市交通金沢シーサイドライン", "kana": "よこはましんとしこうつうかなざわしーさいどらいん", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ko", "text": "요코하마 신도시교통 카나자와 시사이드라인", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "en", "text": "Kanazawa Seaside Line", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
-- {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道江ノ口線", "source": "line_history", "valid_from": "1928-02-16", "valid_to": "[1948-06-03..1951-10-01]"}
+- {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道江ノ口線", "kana": "とさでんきてつどうえのくちせん", "source": "line_history", "valid_from": "1928-02-16", "valid_to": "[1948-06-03..1951-10-01]"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ko", "text": "토사 전기철도 에노쿠치선", "source": "line_history", "valid_from": "1928-02-16", "valid_to": "[1948-06-03..1951-10-01]"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "en", "text": "Tosa Electric Railway Enokuchi Line", "source": "line_history", "valid_from": "1928-02-16", "valid_to": "[1948-06-03..1951-10-01]"}
-- {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道江の口線", "source": "line_history", "valid_from": "[1948-06-03..1951-10-01]", "valid_to": "[1968-04-01..1969-03-31]"}
+- {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道江の口線", "kana": "とさでんきてつどうえのくちせん", "source": "line_history", "valid_from": "[1948-06-03..1951-10-01]", "valid_to": "[1968-04-01..1969-03-31]"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ko", "text": "토사 전기철도 에노쿠치선", "source": "line_history", "valid_from": "[1948-06-03..1951-10-01]", "valid_to": "[1968-04-01..1969-03-31]"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "en", "text": "Tosa Electric Railway Enokuchi Line", "source": "line_history", "valid_from": "[1948-06-03..1951-10-01]", "valid_to": "[1968-04-01..1969-03-31]"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道駅前線", "kana": "とさでんきてつどうえきまえせん", "source": "line_history", "valid_from": "[2005-04-01..2006-03-31]", "valid_to": "2014-10-01"}

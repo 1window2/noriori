@@ -5029,7 +5029,7 @@
 - {"node": "n_tamagawagakuen_mae", "lat": 35.563486, "lon": 139.463388, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_machida_odakyu", "lat": 35.542004, "lon": 139.445579, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sagami_ono", "lat": 35.532208, "lon": 139.437836, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_sagami_ono_junction", "lat": 35.5307, "lon": 139.437, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
+- {"node": "n_sagami_ono_junction", "lat": 35.531113, "lon": 139.43679, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_odakyu_sagamihara", "lat": 35.515134, "lon": 139.422571, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sobudai_mae", "lat": 35.499294, "lon": 139.408509, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_zama", "lat": 35.480913, "lon": 139.399899, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -5469,7 +5469,7 @@
 - {"node": "n_meitetsu_nagoya", "lat": 35.169252, "lon": 136.884187, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sako_meitetsu", "lat": 35.183687, "lon": 136.873051, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_higashi_biwajima", "lat": 35.189808, "lon": 136.870168, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_biwajima_junction", "lat": 35.19555556, "lon": 136.8675, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
+- {"node": "n_biwajima_junction", "lat": 35.19425, "lon": 136.868958, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_nishi_biwajima", "lat": 35.195015, "lon": 136.865685, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_futatsuiri", "lat": 35.194646, "lon": 136.859583, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shinkawabashi", "lat": 35.195701, "lon": 136.851989, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -7255,7 +7255,7 @@
 - {"node": "n_horikawakoizumi", "lat": 36.675647, "lon": 137.219281, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_omachi_toyama_chiho", "lat": 36.673066, "lon": 137.220483, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_minami_toyama_ekimae", "lat": 36.670484, "lon": 137.22044, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_toyama_chiho_branch_junction", "lat": 36.70044, "lon": 137.21244, "quality": "approx", "checked": "2026-12-16", "source": "hand"}
+- {"node": "n_toyama_chiho_branch_junction", "lat": 36.70044, "lon": 137.21244, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_shintomicho_toyama_chiho", "lat": 36.69886, "lon": 137.211256, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kenchomae_toyama_chiho", "lat": 36.695728, "lon": 137.20984, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_marunouchi_toyama_chiho", "lat": 36.692563, "lon": 137.208896, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -8523,7 +8523,7 @@
 - {"node": "n_sabae", "lat": 35.943355, "lon": 136.188852, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kita_sabae", "lat": 35.971496, "lon": 136.198452, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_odoro", "lat": 36.010546, "lon": 136.216519, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_kitafukui", "lat": 36.085, "lon": 136.23094, "quality": "approx", "checked": "2026-11-30", "source": "n05"}
+- {"node": "n_kitafukui", "lat": 36.085, "lon": 136.23094, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_morita", "lat": 36.109381, "lon": 136.222516, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_harue", "lat": 36.129004, "lon": 136.228487, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_maruoka", "lat": 36.162595, "lon": 136.233502, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -8970,8 +8970,8 @@
 - {"node": "n_kawabe_yuri_kogen", "lat": 39.248842, "lon": 140.12036, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yashima_yuri_kogen", "lat": 39.230305, "lon": 140.13897, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kumanotaira", "lat": 36.355578, "lon": 138.68453, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
-- {"node": "n_sekiyama_old", "lat": 36.936853, "lon": 138.224474, "quality": "approx", "source": "n05", "checked": "2026-12-02"}
-- {"node": "n_kasugayama_old", "lat": 37.1445, "lon": 138.2351, "quality": "approx", "checked": "2026-11-14", "source": "hand"}
+- {"node": "n_sekiyama_old", "lat": 36.936853, "lon": 138.224474, "quality": "precise", "source": "n05", "checked": "2026-12-30"}
+- {"node": "n_kasugayama_old", "lat": 37.144431, "lon": 138.235186, "quality": "precise", "checked": "2026-12-30", "source": "n05"}
 - {"node": "n_katakai", "lat": 37.370083, "lon": 138.779889, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_takanashi", "lat": 37.353306, "lon": 138.808278, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kowada_uonuma", "lat": 37.334889, "lon": 138.796167, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
@@ -9030,7 +9030,7 @@
 - {"node": "n_shime", "lat": 33.590611, "lon": 130.483917, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shimo_umi", "lat": 33.572972, "lon": 130.506139, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_chikuzen_katsuta", "lat": 33.555194, "lon": 130.528472, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_chikugogori", "lat": 33.39733, "lon": 130.54904, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_chikugogori", "lat": 33.39725, "lon": 130.54948, "quality": "precise", "checked": "2026-12-30", "source": "n05"}
 - {"node": "n_matsuzaki_amagi", "lat": 33.399654, "lon": 130.582047, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_nishitachiarai", "lat": 33.40774, "lon": 130.599153, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_tachiarai", "lat": 33.413868, "lon": 130.618768, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -9767,15 +9767,15 @@
 - {"node": "n_tabata_signal", "lat": 35.74889, "lon": 139.74274, "quality": "approx", "checked": "2026-12-16", "source": "hand"}
 - {"node": "n_akitako", "lat": 39.756306, "lon": 140.062306, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
 - {"node": "n_shin_koiwa_signal", "lat": 35.72036111, "lon": 139.8631111, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
-- {"node": "n_seibu_chichibu_through", "lat": 35.98896, "lon": 139.08262, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_seibu_chichibu_through", "lat": 35.988287, "lon": 139.082327, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_seibu_chichibu_ohanabatake_side", "lat": 35.99075, "lon": 139.08304, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_seibu_chichibu_kagemori_side", "lat": 35.9889, "lon": 139.08237, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_seibu_chichibu_kagemori_side", "lat": 35.987801, "lon": 139.081991, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_matsuda_odakyu", "lat": 35.346843, "lon": 139.137417, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_unuma_meitetsu", "lat": 35.397897, "lon": 136.945122, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_yamato_yagi_uehommachi_side", "lat": 34.51483, "lon": 135.78844, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_yamato_yagi_uehommachi_side", "lat": 34.514861, "lon": 135.78841, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_yamato_yagi_yagi_nishiguchi", "lat": 34.51334, "lon": 135.79017, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_ise_nakagawa_uehommachi_side", "lat": 34.63961, "lon": 136.47371, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_ise_nakagawa_nagoya_side", "lat": 34.64037, "lon": 136.47703, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
+- {"node": "n_ise_nakagawa_uehommachi_side", "lat": 34.639761, "lon": 136.473588, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
+- {"node": "n_ise_nakagawa_nagoya_side", "lat": 34.640433, "lon": 136.476993, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_esaka_kita_osaka_kyuko", "lat": 34.758755, "lon": 135.497106, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_ryokuchi_koen", "lat": 34.774772, "lon": 135.495278, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_momoyamadai", "lat": 34.793842, "lon": 135.497142, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}

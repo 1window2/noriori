@@ -4692,5 +4692,19 @@
 "line:l_kannabe_line": {"text": "井笠鉄道神辺線", "kana": "いかさてつどうかんなべせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: 井笠鉄道本線 읽기 いかさてつどうほんせん(n05)의 사업자 머리 + 神辺線 かんなべせん(n05, 위키 「井笠鉄道神辺線」 제목). 두 읽기 모두 근거가 있는 합성"},
 "line:l_yakage_line": {"text": "井笠鉄道矢掛線", "kana": "いかさてつどうやかげせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: 井笠鉄道 いかさてつどう(같은 사업자 本線 읽기) + 矢掛線 やかげせん(n05)"},
 "line:l_kotohira_line_kotohira_sangu": {"text": "琴平参宮電鉄琴平線", "kana": "ことひらさんぐうでんてつことひらせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: 琴平参宮電鉄 ことひらさんぐうでんてつ(같은 사업자 丸亀線 읽기) + 琴平線 ことひらせん(lines_kana·n05). 위키 琴平参宮電鉄 rev108925565 「軌道線である丸亀線・琴平線」"},
-"line:l_ekimae_line": {"text": "とさでん交通駅前線", "kana": "とさでんこうつうえきまえせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: とさでん交通 とさでんこうつう(같은 사업자 伊野線·後免線 읽기) + 駅前線 えきまえせん(노리츠부시)"}
+"line:l_ekimae_line": {"text": "とさでん交通駅前線", "kana": "とさでんこうつうえきまえせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: とさでん交通 とさでんこうつう(같은 사업자 伊野線·後免線 읽기) + 駅前線 えきまえせん(노리츠부시)"},
+"operator:o_aichi_expo_association": {"text": "2005年日本国際博覧会協会", "kana": "にせんごねんにっぽんこくさいはくらんかいきょうかい", "source": "행사 공식 이름 「日本万国博覧会(にっぽんばんこくはくらんかい)」·「2005年日本国際博覧会」 읽기 にっぽん, 같은 꼴 2025年日本国際博覧会協会 법인 등기 ニッポン(중간). 국회도서관 전거의 ニホン은 목록 관례라 단체 자신의 읽기가 아님 (공식 최우선 원칙, 사용자 결정 2026-11-24)"},
+"operator:o_akagi_tozan_railway": {"text": "赤城登山鉄道", "kana": "あかぎとざんてつどう", "source": "jawiki 赤城登山鉄道 rev110994647 첫 문장 + 桐生市 PDF(kana-evidence-archive.json)"},
+"operator:o_akita_rinkai_railway": {"text": "秋田臨海鉄道", "kana": "あきたりんかいてつどう", "source": "jawiki 秋田臨海鉄道 rev107776936 첫 문장 + 국세청 법인번호 후리가나(kana-evidence-archive.json)"},
+"operator:o_chikuma_electric_railway": {"text": "筑摩電気鉄道", "kana": "ちくまでんきてつどう", "source": "DB에 이미 실린 노선 읽기 筑摩電気鉄道島々線=ちくまでんきてつどうしましません의 사업자 몫"},
+"operator:o_hsst": {"text": "エイチ・エス・エス・ティ", "kana": "えいちえすえすてぃ", "source": "표기 자체가 가나(가타카나→히라가나 기계 변환, 가운뎃점 제거). official_lines.json 근거 『横浜博覧会公式記録』 p.238 사명 표기"},
+"operator:o_hyoe_ryokan": {"text": "兵衛旅館", "kana": "ひょうえりょかん", "source": "DB에 이미 실린 노선 읽기 兵衛旅館鋼索鉄道=ひょうえりょかんこうさくてつどう의 사업자 몫"},
+"operator:o_ikaho_cable_railway": {"text": "伊香保ケーブル鉄道", "kana": "いかほけーぶるてつどう", "source": "jawiki 伊香保ケーブル鉄道 rev109349926 첫 문장"},
+"operator:o_japan_world_exposition_association": {"text": "日本万国博覧会協会", "kana": "にっぽんばんこくはくらんかいきょうかい", "source": "행사 공식 이름 「日本万国博覧会(にっぽんばんこくはくらんかい)」·「2005年日本国際博覧会」 읽기 にっぽん, 같은 꼴 2025年日本国際博覧会協会 법인 등기 ニッポン(중간). 국회도서관 전거의 ニホン은 목록 관례라 단체 자신의 읽기가 아님 (공식 최우선 원칙, 사용자 결정 2026-11-24)"},
+"operator:o_myoken_cable_railway": {"text": "妙見鋼索鉄道", "kana": "みょうけんこうさくてつどう", "source": "DB에 이미 실린 같은 이름 노선 읽기 + jawiki 能勢電鉄妙見の森ケーブル rev108922747 첫 문장"},
+"operator:o_ryugasaki_railway": {"text": "竜崎鉄道", "kana": "りゅうがさきてつどう", "source": "jawiki 竜崎鉄道 rev106378017 첫 문장"},
+"operator:o_sendai_rinkai_railway": {"text": "仙台臨海鉄道", "kana": "せんだいりんかいてつどう", "source": "jawiki 仙台臨海鉄道 rev111852301 첫 문장"},
+"operator:o_sumitomo_metal_mining": {"text": "住友金属鉱山", "kana": "すみともきんぞくこうざん", "source": "jawiki 住友金属鉱山 rev112240414 첫 문장 + 국세청 법인번호 후리가나(kana-evidence-archive.json)"},
+"operator:o_yashima_tozan_railway": {"text": "屋島登山鉄道", "kana": "やしまとざんてつどう", "source": "jawiki 屋島登山鉄道 rev104678776 첫 문장"},
+"operator:o_yomiuriland": {"text": "よみうりランド", "kana": "よみうりらんど", "source": "国税庁 法人番号公表サイト(登記 기반 공표) 法人番号5013401002162 (evidence/nta/nta_5013401002162.html) 「商号又は名称（フリガナ） ヨミウリランド」"}
 }

@@ -1,4 +1,4 @@
-{"as_of": "2026-11-20", "tools": {"python": "3.9.6", "tippecanoe": "v2.79.0"}, "files": [
+{"as_of": "2026-11-21", "tools": {"python": "3.9.6", "tippecanoe": "v2.79.0"}, "files": [
 {"path": "data/imports/baseline_v9.json", "size": 3494492, "sha256": "25fd3fd53648a40826351f6a873c47634d551f11a8e7704a0091bbed0d5081d8", "received": "2026-11-08", "url": null},
 {"path": "data/imports/glyphs/0-255.pbf", "size": 76580, "sha256": "ef1f38a3f1978591e846e9eaddf8a54f7047f546fc6aaed7872cc53151a5de78", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf"},
 {"path": "data/imports/glyphs/12288-12543.pbf", "size": 147462, "sha256": "6bbe541b57b43364b5b707686bd992898469e5d6f66e7be31828b2d2e6f5c4f7", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/12288-12543.pbf"},
@@ -130,6 +130,7 @@
 {"path": "data/imports/n02/N02-15_GML.zip", "size": 6353139, "sha256": "8cb4a3289c11ad1da1b95793ebf90e6b07babfde1b8bc04ac9c4060849abc6a1", "received": "2026-11-01", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-15/N02-15_GML.zip"},
 {"path": "data/imports/n02/N02-20_GML.zip", "size": 8436695, "sha256": "12fadde339dfbe3088e99dbd53da19447cd7c4bb8ba4af540e2a73c86a0458c7", "received": "2026-11-01", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-20/N02-20_GML.zip"},
 {"path": "data/imports/n02/N02-24_GML.zip", "size": 12718026, "sha256": "504eefd4411cd0fd3ad9a50f35da2f5da07949d5144ded7630df0972f8deaac7", "received": "2026-11-01", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-24/N02-24_GML.zip"},
+{"path": "data/imports/n02/N02-25_GML.zip", "size": 14903774, "sha256": "aaf76af133b2e771e538fabc4646d2e443dc1d5a67b221382a28d744e706cc9f", "received": "2026-12-30", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip"},
 {"path": "data/imports/n02/stations_2024.json", "size": 1451133, "sha256": "b6214916dae791f2a098b5dd8d2724240678f3ec32dd3f6c4656c382d086607f", "made_by": "tools/n02_stations.py"},
 {"path": "data/imports/n03/N03-20250101_GML.zip", "size": 632328477, "sha256": "df20ebf7193e445ef3846b41578068848bb1a79836151cc8c1ec6275cca984a5", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_GML.zip"},
 {"path": "data/imports/n05/N05-24_GML.zip", "size": 33268725, "sha256": "84ce3d3d50ad56aa53970ef2907eab32a8b7d1a2cc894c164ff4107384dff24b", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N05/N05-24/N05-24_GML.zip"},

@@ -138,6 +138,17 @@
    "why": ""
   },
   {
+   "line": "l_akagi_tozan_railway",
+   "gauge": 1067,
+   "system": "cable",
+   "valid_from": null,
+   "valid_to": "1967-11-05",
+   "evidence": [
+    "ja.wikipedia 赤城登山鉄道 https://ja.wikipedia.org/w/index.php?oldid=110994647 「軌間：1,067 mm」(medium)"
+   ],
+   "why": ""
+  },
+  {
    "line": "l_akasako_branch_line",
    "gauge": 1435,
    "system": "tram",
@@ -237,6 +248,17 @@
     "기존 data/overrides/line_gauge.json repo 「ja.wikipedia 秋田内陸縦貫鉄道秋田内陸線 rev111364809 軌間 1067 mm」(medium)"
    ],
    "why": "기존 line_gauge.json 행: 田沢湖線 改軌 뒤 角館에서 선로가 끊김(tohoku_2-005)"
+  },
+  {
+   "line": "l_akita_rinkai_railway_line",
+   "gauge": 1067,
+   "system": "rail",
+   "valid_from": null,
+   "valid_to": "1986-08-25",
+   "evidence": [
+    "ja.wikipedia 秋田臨海鉄道線 https://ja.wikipedia.org/w/index.php?oldid=110115668 「軌間：1067mm/全線非電化」(medium)"
+   ],
+   "why": ""
   },
   {
    "line": "l_akitako_line",
@@ -2328,6 +2350,17 @@
    "why": ""
   },
   {
+   "line": "l_hakata_rinko_line",
+   "gauge": 1067,
+   "system": "rail",
+   "valid_from": null,
+   "valid_to": "[1989-08-09..1989-08-10]",
+   "evidence": [
+    "ja.wikipedia 鹿児島本線 https://ja.wikipedia.org/w/index.php?oldid=111169723 「香椎–福岡貨物ターミナル 통칭 博多臨港線 / 軌間：1067 mm」(medium)"
+   ],
+   "why": "임시 여객 구간의 전철화는 미확인"
+  },
+  {
    "line": "l_hakodate_main_line",
    "gauge": 1067,
    "system": "rail",
@@ -3744,6 +3777,17 @@
     "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「4月には先ず、福島駅前 - 長岡 - 湯野町間が完成…同年12月までに対象全区間…改軌」(medium)"
    ],
    "why": "1926-11-06 長岡–伊達駅前 改軌·電化 (구간: 聖光学院前–伊達駅前)"
+  },
+  {
+   "line": "l_ikaho_cable_railway",
+   "gauge": 1067,
+   "system": "cable",
+   "valid_from": null,
+   "valid_to": "1966-07-13",
+   "evidence": [
+    "ja.wikipedia 伊香保ケーブル鉄道 https://ja.wikipedia.org/w/index.php?oldid=109349926 「軌間：1,067 mm」(medium)"
+   ],
+   "why": ""
   },
   {
    "line": "l_ikaho_line",
@@ -5226,11 +5270,12 @@
    "gauge": 610,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "1962-01-25",
+   "valid_to": "[1966-04-01..1966-06-30]",
    "evidence": [
+    "ja.wikipedia 神岡軌道 https://ja.wikipedia.org/w/index.php?oldid=110986155 「軌間：610mm（特殊狭軌）/電化区間：なし」(medium)",
     "ja.wikipedia 神岡軌道 (관련 문서(수동 대응)) https://ja.wikipedia.org/w/index.php?oldid=111676061 「軌間：610mm（特殊狭軌） * 駅数：10（うち、貨物駅2） * 複線区間：な」(low)"
    ],
-   "why": "末期 610 mm(神岡水電 때 762→610 改軌). DB 기간(1949–1962) 전부 610으로 봄"
+   "why": "末期 610 mm(神岡水電 때 762→610 改軌). DB 기간(1949–1966) 전부 610으로 봄"
   },
   {
    "line": "l_kamiyamada_line",
@@ -6911,6 +6956,17 @@
    "why": ""
   },
   {
+   "line": "l_komagatake_cable_line",
+   "gauge": 1067,
+   "system": "cable",
+   "valid_from": null,
+   "valid_to": "2005-09-01",
+   "evidence": [
+    "ja.wikipedia 伊豆箱根鉄道駒ヶ岳鋼索線 https://ja.wikipedia.org/w/index.php?oldid=109944308 「軌間：1067 mm」(medium)"
+   ],
+   "why": ""
+  },
+  {
    "line": "l_komagome_line",
    "gauge": 1372,
    "system": "tram",
@@ -7427,6 +7483,17 @@
    "valid_to": "1984-11-01",
    "evidence": [
     "ja.wikipedia 弘南鉄道黒石線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111125380 「軌間 1067 mm / 全線非電化」(medium)"
+   ],
+   "why": ""
+  },
+  {
+   "line": "l_kuroishi_line_konan",
+   "gauge": 1067,
+   "system": "rail",
+   "valid_from": null,
+   "valid_to": "1998-04-01",
+   "evidence": [
+    "ja.wikipedia 弘南鉄道黒石線 https://ja.wikipedia.org/w/index.php?oldid=111125380 「軌間：1,067 mm/全線非電化」(medium)"
    ],
    "why": ""
   },
@@ -9202,6 +9269,17 @@
    "why": ""
   },
   {
+   "line": "l_nagoya_minato_line",
+   "gauge": 1067,
+   "system": "rail",
+   "valid_from": null,
+   "valid_to": "1994-10-09",
+   "evidence": [
+    "ja.wikipedia 東海道本線 https://ja.wikipedia.org/w/index.php?oldid=111445893 「軌間 1,067 mm」(名古屋港線은 그 貨物支線)(medium)"
+   ],
+   "why": "노선 단독 문서는 못 읽음(429). 전철화는 미확인"
+  },
+  {
    "line": "l_naiku_line",
    "gauge": 1067,
    "system": "tram",
@@ -9759,6 +9837,17 @@
    "valid_to": "1963-05-15",
    "evidence": [
     "ja.wikipedia 日本鉱業佐賀関鉄道 (관련 문서(수동 대응)) https://ja.wikipedia.org/w/index.php?oldid=111739660 「軌間：762mm * 駅数：9駅（起終点駅含む） * 複線区間：なし（全線単線）」(low)"
+   ],
+   "why": ""
+  },
+  {
+   "line": "l_nikko_cable_line",
+   "gauge": 1067,
+   "system": "cable",
+   "valid_from": null,
+   "valid_to": "1970-04-01",
+   "evidence": [
+    "ja.wikipedia 東武日光鋼索鉄道線 https://ja.wikipedia.org/w/index.php?oldid=109364850 「軌間：1067 mm」(medium)"
    ],
    "why": ""
   },
@@ -10399,6 +10488,17 @@
    "valid_to": "1985-07-01",
    "evidence": [
     "ja.wikipedia 下北交通大畑線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110559604 「軌間 1067 mm / 全線非電化」(medium)"
+   ],
+   "why": ""
+  },
+  {
+   "line": "l_ohata_line_shimokita",
+   "gauge": 1067,
+   "system": "rail",
+   "valid_from": null,
+   "valid_to": "2001-04-01",
+   "evidence": [
+    "ja.wikipedia 下北交通大畑線 https://ja.wikipedia.org/w/index.php?oldid=110559604 「軌間：1,067 mm/全線非電化」(medium)"
    ],
    "why": ""
   },
@@ -12981,6 +13081,17 @@
    "valid_to": "1971-03-14",
    "evidence": [
     "ja.wikipedia 神戸市電須磨線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=99343960 「軌間 1,435 mm / 直流600V 架空電車線方式」(medium)"
+   ],
+   "why": ""
+  },
+  {
+   "line": "l_sumitomo_metal_mining_kabu_railway",
+   "gauge": 762,
+   "system": "rail",
+   "valid_from": null,
+   "valid_to": "1955-01-01",
+   "evidence": [
+    "ja.wikipedia 住友金属鉱山下部鉄道 https://ja.wikipedia.org/w/index.php?oldid=105477333 「軌間：762mm/直流600V」(medium)"
    ],
    "why": ""
   },
@@ -15702,6 +15813,17 @@
    "valid_to": "2001-10-01",
    "evidence": [
     "ja.wikipedia 名鉄八百津線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=92029361 「軌間 1067 mm / 直流1,500 V（1984年9月23日まで）, 架空電車線」(medium)"
+   ],
+   "why": ""
+  },
+  {
+   "line": "l_yashima_cable",
+   "gauge": 1067,
+   "system": "cable",
+   "valid_from": null,
+   "valid_to": "2004-10-15",
+   "evidence": [
+    "ja.wikipedia 屋島登山鉄道屋島ケーブル https://ja.wikipedia.org/w/index.php?oldid=108130797 「軌間：1067mm」(medium)"
    ],
    "why": ""
   },

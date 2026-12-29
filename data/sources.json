@@ -4,6 +4,7 @@
 "noritsubushi": {"on": true, "required": true, "쓰는 곳": "노선·계통, 역 순서, 영업km, 개업·폐지일의 뼈대"},
 "station_database": {"on": true, "required": true, "쓰는 곳": "역 목록과 좌표의 시드, 역 묶음"},
 "wikipedia": {"on": true, "required": true, "쓰는 곳": "분기·연결, 옛 역, 폐선 구간 이력과 km, 읽기"},
+"n02_2025": {"on": true, "쓰는 곳": "2025년에 문을 연 구간의 선형 (CC BY 4.0)"},
 "n02_2024": {"on": true, "쓰는 곳": "선형, 현행 역 좌표 교정 (CC BY 4.0)"},
 "n02_2020": {"on": true, "쓰는 곳": "선형 (CC BY 4.0)"},
 "n02_2015": {"on": true, "쓰는 곳": "선형 (国土数値情報 이용 조건, 商用可)"},

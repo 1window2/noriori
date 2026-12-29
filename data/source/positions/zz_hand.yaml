@@ -55,7 +55,7 @@
 - {"node": "n_kuroishi_sumitomo", "lat": null, "lon": null, "quality": "none", "checked": "2026-11-11", "source": "hand"}
 - {"node": "n_hadeba", "lat": 33.901444, "lon": 133.3095, "quality": "approx", "checked": "2026-11-11", "source": "wikipedia"}
 - {"node": "n_akita_hakumae", "lat": 39.728056, "lon": 140.07225, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
-- {"node": "n_sanno_signal", "lat": 35.151111, "lon": 136.888333, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
+- {"node": "n_sanno_signal", "lat": 35.151004, "lon": 136.888294, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_nagoya_kyujo_seimonmae", "lat": 35.148556, "lon": 136.88825, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
 - {"node": "n_fukuoka_boat_mae", "lat": 33.597439, "lon": 130.396914, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
 - {"node": "n_tomakomai_oji", "lat": 42.6393, "lon": 141.59205, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}

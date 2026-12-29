@@ -49,6 +49,7 @@ python3 -I tools/status.py
 
 | 파일 | 내용 |
 |---|---|
+| `overrides/edge_pref.json` | 도도부현 경계를 넘는데 컴파일이 선형으로 나누지 못하는 칸의 도도부현별 km(`edge`, `from`, `to`, `km` {도도부현: km}, `at` 경계점, `why`). 합은 칸의 영업 거리와 같아야 하고(`edge_pref_bad`), 컴파일이 스스로 나눌 수 있게 된 칸의 행은 오류(`edge_pref_unused`) (DESIGN §2.8 K) |
 | `overrides/line_gauge.json` | 노선(또는 `from_node`–`to_node` 구간)의 궤간·선로 방식 기간(`gauge` mm, `system`, `valid_from`, `valid_to`, `evidence`, `why`). `gen_source.py`가 노선 행의 `gauge`로 넘기고 `compile.py`가 `line_gauge` 표로 내며 선로 이음 판정에 쓴다(궤간이나 방식 묶음이 다르면 분기·끝 이어짐을 내지 않음, 그 역에 걸리는 구간 행이 노선 전체 행보다 앞섬). `system`은 rail·tram·third_rail·agt·monorail·linear·maglev·cable·rubber_guided·guideway_bus·trolley·bus. 없는 노선을 가리키면 생성이 멈춘다 |
 | `overrides/renames_hand.json` | 손 개칭 `노드 → [[옛 이름, 시작, 끝(, 노선)]]`. 4번째 원소가 있으면 그 노선에서만 쓴 기간 이름(노선별 이름 행)이 된다 |
 
@@ -58,7 +59,7 @@ python3 -I tools/status.py
 
 | 파일 | 단계 | 내용 |
 |---|---|---|
-| `edge_dates.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
+| `edge_dates.json`, `edge_pref.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 구간의 도도부현별 km, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
 | `hub_official.json`, `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍(행마다 근거, `from`·`to`·`lines`로 기간과 노선을 좁힘, `conf`가 `중간`이면 위키백과·정류장 이름·검색 발췌처럼 회사 자료가 아닌 근거 하나뿐)과 같은 역 묶음의 판정. 싣지 않은 쌍은 `docs/research/transfer-pairs-out.csv`(판정 `아님`·`모름`·`겹침`) |
 | `station_number.json` | 컴파일 | 역 번호: 역·주인(`line`이나 `service` 하나)·기간마다 한 줄(`text` 회사가 적는 글자, `lead`·`symbol`·`body`·`ord`·`suffix`로 나눈 값, `platform`, `src`). 같은 파일에 번호가 없는 노선·역(`unnumbered`, 정하지 못한 노선은 `held`), 받지 않은 번호(`rejected`), 차례가 꺾이는 자리(`turns`), 비운 번호(`gaps`), 경계 역(`boundary`), 두 역이 함께 쓰는 번호(`same_code`)를 까닭과 함께 둔다. 뜻은 DESIGN §2.7 「역 번호」, 감사 K281~K288 |
 | `walk_pair.json` | 컴파일 | 도보환승 쌍: 정기권이나 정해진 표만 인정하는 두 역. `ticket`(표·규칙과 쓸 수 있는 사람), `words`(적힌 문구), `why`(주소와 본 날), `minutes`·`meters`·`walk_src`(지도 서비스의 도보 경로 시간·거리와 그 주소·본 날, 없으면 컴파일이 멈춤), 있으면 `from`·`to`. 뜻은 DESIGN §6.1 「환승의 세 갈래」 |
@@ -219,7 +220,7 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 | `hand` | 사람이 정한 값 (`overrides/`, 생성기 안의 표) |
 | `a+b` | 두 출처에 걸친 값. km의 `noritsubushi+wikipedia`는 표의 km를 위키 km 비율로 나눈 끼워 넣은 역 구간 |
 
-`geometry/gsi.yaml`은 국토지리원 최적화 벡터 타일의 철도 중심선 RailCL(PDL 1.0. 현행 구간 대부분과 선로가 남은 폐선 구간), `geometry/n02.yaml`은 N02 2020·2024판(CC BY 4.0), `geometry/n02_legacy.yaml`은 2005·2008·2015판(商用可 조건), `geometry/n05.yaml`은 N05 2024판(国土数値情報 이용 조건, 비상업), `geometry/osm.yaml`은 OpenStreetMap(ODbL 1.0)입니다. 손으로 뽑거나 확인한 행은 `geometry/gsi_experimental.yaml`(국토지리원 벡터 타일)과 `geometry/hand.yaml`에 있습니다. 조건이 달라 파일을 나눴고 조건은 `geometry/LICENSE.md`에 있습니다. `osm.yaml`은 `master.sqlite`, `rail.pmtiles`에 넣지 않고 `rail-osm.pmtiles`로만 만듭니다. 역의 원래 좌표에도 쓰지 않습니다. 이 선에 맞춘 역 점은 `rail-osm.pmtiles`에만 있습니다.
+`geometry/gsi.yaml`은 국토지리원 최적화 벡터 타일의 철도 중심선 RailCL(PDL 1.0. 현행 구간 대부분과 선로가 남은 폐선 구간), `geometry/n02.yaml`은 N02 2020·2024·2025판(CC BY 4.0), `geometry/n02_legacy.yaml`은 2005·2008·2015판(商用可 조건), `geometry/n05.yaml`은 N05 2024판(国土数値情報 이용 조건, 비상업), `geometry/osm.yaml`은 OpenStreetMap(ODbL 1.0)입니다. 손으로 뽑거나 확인한 행은 `geometry/gsi_experimental.yaml`(국토지리원 벡터 타일)과 `geometry/hand.yaml`에 있습니다. 조건이 달라 파일을 나눴고 조건은 `geometry/LICENSE.md`에 있습니다. `osm.yaml`은 `master.sqlite`, `rail.pmtiles`에 넣지 않고 `rail-osm.pmtiles`로만 만듭니다. 역의 원래 좌표에도 쓰지 않습니다. 이 선에 맞춘 역 점은 `rail-osm.pmtiles`에만 있습니다.
 
 폐선 구간은 OSM 폐선 조각이 경로의 절반을 넘고 끊긴 길이가 짧아야 선형을 붙입니다. 이 규칙으로 떨어진 구간 중 `overrides/closed_geometry.json`에 있는 것은 그 원천의 경로를 받아들입니다. 이 파일은 `tools/dev/n05_closed.py`가 国土数値情報 鉄道時系列(N05)과 대조해 만듭니다. 같은 노선의 N05 선형에서 경로 점의 90% 이상이 100m 안, 가장 먼 점도 150m 안이어야 합니다. 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어진 폐선 구간은 N05 선형을 씁니다 (`geometry/n05.yaml`). 같은 이름 노선의 조각 중 폐지 직전 기간의 것만 씁니다. N05는 사업자가 바뀔 때도 기간을 끊어 지금 선로의 옛 기록이 폐선처럼 보이기 때문입니다.
 
