@@ -598,7 +598,7 @@
 - {"id": "r_futami_line", "line": "l_futami_line", "role": "main", "from": "n_furuichiguchi", "to": "n_futami"}
 - {"id": "r_naiku_line", "line": "l_naiku_line", "role": "main", "from": "n_iseshi_ekimae", "to": "n_naikumae"}
 - {"id": "r_jobu_railway_line", "line": "l_jobu_railway_line", "role": "main", "from": "n_tansho_jobu", "to": "n_seibukagakumae"}
-- {"id": "r_sanadasoehi_line", "line": "l_sanadasoehi_line", "role": "main", "from": "n_ueda_ueda", "to": "n_sanada"}
+- {"id": "r_sanadasoehi_line", "line": "l_sanadasoehi_line", "role": "main", "from": "n_dentetsu_ueda", "to": "n_sanada"}
 - {"id": "r_sanadasoehi_line_soehi_branch", "line": "l_sanadasoehi_line", "role": "branch", "from": "n_motohara", "to": "n_soehi", "owned": true}
 - {"id": "r_ikasa_line", "line": "l_ikasa_line", "role": "main", "from": "n_kasaoka_ikasa", "to": "n_ibara_ikasa"}
 - {"id": "r_akiu_line", "line": "l_akiu_line", "role": "main", "from": "n_nagamachi_sennan", "to": "n_akiuonsen"}

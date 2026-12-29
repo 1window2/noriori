@@ -39,5 +39,6 @@
 "node": "n_kaminocho_bancho",
 "with": "n_shiroshita_okayama",
 "why": "나뉜 역 쌍이지만 환승 안내나 서술을 못 찾음: 같은 정류장을 옮긴 서술뿐, 두 정류장 사이 환승 서술 없음 (위키백과) (환승 쌍 대조 2026-12-23)"
-}
+},
+{"node": "n_hatta_old", "with": "n_hatta_nagoya_city", "group": true, "why": "지하철 八田(1982~)와 국철 八田 옛 자리는 500 m 떨어져 환승이 아니었음. 「2002年4月7日…JR線と乗換業務を開始」, 국철이 지하철 쪽으로 옮긴 날부터 환승 (위키백과 八田駅 (愛知県) https://ja.wikipedia.org/w/index.php?oldid=111874109). 옛 자리와 새 자리는 같은 역이라 묶음은 그대로 둔다 (역 묶음·환승 전수 감사 2026-12-29)"}
 ]

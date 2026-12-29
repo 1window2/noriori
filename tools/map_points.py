@@ -2,7 +2,7 @@
 # 역 점이 지도에 서는 자리와 지도 자리(node.site). 컴파일(compile/c5_site.py)이 자리를 정하고 타일(gen_tiles.py)이 같은 셈으로 점을 찍는다 (ARCHITECTURE §2.6, DESIGN §7.2)
 import collections,math
 from lib import *
-from rules import edge_insert_geo
+from rules import edge_insert_geo,ovr
 SNAP_KM=1.0
 SITE_KM=0.03   # 묶음의 점에서 이보다 멀리 그려지는 폐역은 제 자리에 점을 둔다 (gen_tiles HOOK_OFF와 같은 30 m)
 def nearest(lat,lon,coords):
@@ -38,6 +38,8 @@ class MapPoints:
         for l,e in m.execute('select distinct line_id,edge_id from edge_attr'):self.lines_of[e].add(l)
         # 노선별 승강장 자리(platform_line)가 있는 (노드, 노선). 그 노선은 제 승강장 자리에 그리므로 일반 역 점은 나머지 노선 위에서 고른다 (14회차 핫픽스: 厚狭)
         self.pl_own={(nd,l) for nd,l in m.execute('select node_id,line_id from platform_line')}
+        # 선로 원천이 없어 제자리에 두기로 적은 역(geometry_exceptions의 track). 선 위로 옮기면 다른 역에 겹친다(松井田（旧）가 西松井田 위로 431 m)
+        self.fixed={x['node'] for x in ovr('geometry_exceptions.json') if 'node' in x and 'track' in x['checks']}
         self.in_sh={nd for (nd,) in m.execute('select node_id from station_platform')}   # 환승역 배치에 든 노드 (그 역 묶음은 일반 역 점을 숨긴다)
         # 묶음의 노드 차례. 대표는 지금 역(정차 기간이 끝나지 않은 노드)을 먼저, 그다음 환승역, 그다음 사업자 표의 순서다.
         # ID는 영어 이름이라 그 순서로 고르면 회사 이름의 알파벳 순이 된다.
@@ -62,6 +64,7 @@ class MapPoints:
         hid_=any(n in self.in_sh for n in nodes)
         now=[n for n in nodes if self.live(n)]
         if now:nodes=now;lat,lon=pos[nodes[0]] if nodes[0] in pos else (lat,lon)
+        if nodes[0] in self.fixed and nodes[0] in pos:return (*pos[nodes[0]],False)
         # 칸·노선 모음(set)은 문자열 해시 차례라 실행마다 돈다. 아래 합(sum)의 더하는 차례가 바뀌면 반올림 경계에서 고르는 점이 달라져 rail.pmtiles가 흔들렸다(忠節). 정렬해 돈다 (10-2회차)
         edges=[(n,e) for n in nodes if n in pos for e in sorted(self.at[n]) if e in geo or e in osm]
         cur=[x for x in edges if life.get(x[1],(None,None))[1]=='ongoing']

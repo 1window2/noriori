@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # compile 구획 4: 검사, master.sqlite에 표 쓰기(t·check_dates·_finish_db), 배치·정차·연결·병주·열람 전용·분모 표
-import os,json,sqlite3,collections,heapq,re,math
+import os,json,sqlite3,collections,heapq,itertools,re,math
 from lib import *
 from rules import FLOOR,ovr
 import schema
@@ -379,7 +379,8 @@ for n,x in sorted(PLAT.items()):
 t('platform_line',['node_id','line_id','lat','lon','source'],_PLROWS)
 # 지도에서 한 역으로 묶는 노드의 뿌리: 같은 역 묶음과 환승 묶음(hub)을 이은 연결 성분.
 # 환승 아님(hub_not) 쌍은 다른 환승으로 정당하게 이어질 때만 한 성분에 남는다: 두 역이 함께 서는 마지막 때까지 이어지는 환승 쌍과 같은 역 묶음만으로 닿아야 한다.
-# 新宿 都営–丸ノ内線은 JR·京王·小田急 新宿이 지금도 둘 다와 환승이라 남고, 阪急–阪神 春日野道는 1968년에 없어진 市電 정류장만 사이에 있어 갈린다.
+# 新宿 都営–丸ノ内線은 JR·京王·小田急 新宿이 지금도 둘 다와 환승이라 남고, 1968년에 없어진 市電 정류장만 사이에 두었던 阪急–阪神 春日野道 같은 쌍은 갈린다.
+# 지금 서는 역끼리는 표에 행이 없어도 같은 규칙이다: 같은 역 묶음과 오늘 유효한 환승 쌍만으로 닿지 않으면 끝난 환승을 다리로 한 역이 되지 않는다(2026-12-29 전수 감사).
 # 갈릴 때는 같은 역 묶음을 먼저, 늦게까지 이어진 환승 쌍을 그다음으로 이으며, 막힌 쌍을 한 성분으로 만드는 이음만 버린다
 def _map_roots():
     hi={}
@@ -414,6 +415,11 @@ def _map_roots():
         (kept if g(x_[0])==g(x_[1]) else block).append(x_)
     print('지도 묶음: 다른 환승으로 이어진 환승 아님 쌍',len(kept),kept,'가른 쌍',len(block),block)
     for x_ in block:hub_not_hit(*x_)
+    now_=union(same+[(a_,b_) for e_,a_,b_ in pairs if e_>='9999-12-31']);comp_=collections.defaultdict(dict)
+    for n_ in sorted(hi):
+        if hi[n_]>='9999-12-31':comp_[f(n_)].setdefault(now_(n_),n_)
+    past_=[x_ for v_ in comp_.values() for x_ in itertools.combinations(sorted(v_.values()),2) if x_ not in block]
+    if past_:print('지도 묶음: 끝난 환승으로만 이어진 현행 역이라 가른 쌍',len(past_),past_);block+=past_
     if not block:return f
     bad={f(x_[0]) for x_ in block}
     g=union(same+[(a_,b_) for _,a_,b_ in pairs],block)
@@ -2105,8 +2111,10 @@ for l in lines:
     grade='지도 표시' if cc and all(x=='full' for x in cc) else '기록 가능'
     cov.append((l,grade,json.dumps(cc)))
 t('coverage',['line_id','grade','routes'],cov)
-# 역 이전: 선로 위 km가 바뀐 역의 옛·새 노드 (DESIGN §2.2, §14.1)
-t('node_move',['old_node','new_node','moved_on'],[(mv['old'],mv['new'],mv['date']) for mv in ovr('moved.json')])
+# 역 이전: 선로 위 km가 바뀐 역의 옛·새 노드 (DESIGN §2.2, §14.1). 기준일 앞에 옮겨 옛 역이 DB에 서지 않는 쌍은 표에만 두고 싣지 않는다(역 상세의 연혁이 빈 역으로 이어짐)
+_MVLIVE=[mv for mv in ovr('moved.json') if _NLINES[mv['old']]]
+print('옛 역이 서지 않아 싣지 않은 이설 쌍',[(mv['old'],mv['date']) for mv in ovr('moved.json') if mv not in _MVLIVE])
+t('node_move',['old_node','new_node','moved_on'],[(mv['old'],mv['new'],mv['date']) for mv in _MVLIVE])
 # 나뉜 역(split_period.json): 나뉘기 전 [valid_from, valid_to) 동안 node_b의 정차는 node_a다. edge_id는 그 노선 선로에 넣은 같은 km 점(0 km) 칸.
 # 감사·불변식이 이 칸의 0 km를 허용하고, 앱 재해석이 그 기간 node_b로 저장된 기록을 node_a로 읽을 때 쓴다 (11회차 S1)
 _ssr=[]

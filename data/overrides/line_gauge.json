@@ -4873,7 +4873,7 @@
   },
   {
    "line": "l_kaizuka_line",
-   "from_node": "n_chidoribashi_kaizuka",
+   "from_node": "n_nishitetsu_hakata",
    "to_node": "n_kaizuka_nishi_nippon",
    "gauge": 1067,
    "system": "rail",

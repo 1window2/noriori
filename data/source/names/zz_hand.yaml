@@ -1369,3 +1369,12 @@
 - {"entity_type": "node", "id": "n_nagahama_kure_city_transportation_bureau", "lang": "ja", "text": "長浜港", "source": "hand", "valid_to": "[1956-04-01..1961-07-31]", "kana": "ながはまこう", "reading_source": "hand"}
 - {"entity_type": "node", "id": "n_nagahama_kure_city_transportation_bureau", "lang": "ko", "text": "나가하마항", "source": "rule", "valid_to": "[1956-04-01..1961-07-31]", "checked": "2026-12-29"}
 - {"entity_type": "node", "id": "n_nagahama_kure_city_transportation_bureau", "lang": "en", "text": "Nagahamako", "source": "rule", "valid_to": "[1956-04-01..1961-07-31]", "checked": "2026-12-29"}
+- {"entity_type": "node", "id": "n_dentetsu_ueda", "lang": "ja", "text": "電鉄上田", "source": "hand", "kana": "でんてつうえだ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_dentetsu_ueda", "lang": "ko", "text": "덴테츠우에다", "source": "rule", "checked": "2026-12-29"}
+- {"entity_type": "node", "id": "n_dentetsu_ueda", "lang": "en", "text": "Dentetsuueda", "source": "rule"}
+- {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "ja", "text": "西鉄博多", "source": "hand", "kana": "にしてつはかた", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "ko", "text": "니시테츠하카타", "source": "rule", "checked": "2026-12-29"}
+- {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "en", "text": "Nishitetsuhakata", "source": "rule"}
+- {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "ja", "text": "新博多", "source": "hand", "valid_to": "1950-05-15", "kana": "しんはかた", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "ko", "text": "신하카타", "source": "rule", "valid_to": "1950-05-15", "checked": "2026-12-29"}
+- {"entity_type": "node", "id": "n_nishitetsu_hakata", "lang": "en", "text": "Shin-Hakata", "source": "rule", "valid_to": "1950-05-15"}

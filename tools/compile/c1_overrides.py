@@ -392,6 +392,7 @@ def load_geo():
 # b가 서는 노선의 선로(seed) 그래프에 a가 없으면 a를 그 노선 선로에 넣는다: b가 끝이면 a–b 칸을 끝에 붙이고(계통 끝을 a로),
 # b가 중간이면 a 쪽 이웃 칸의 b 끝을 a로 바꾸고 a–b 칸을 넣는다. 넣는 a–b 칸은 같은 km 점(0 km)이다: 나뉘기 전 그 노선의 공식 km는
 # 하나의 역 자리였고 두 승강장 사이 거리는 営業キロ에 없다. 칸 기간·소속은 사건 처리 뒤 이웃 칸의 행을 [from, to)로 잘라 옮긴다.
+# line이 있으면 그 노선만 a에 섰다가 b로 옮긴 것이다(西鉄 宮地岳線의 철도역 西鉄博多 → 노면 정류장 千鳥橋). b의 다른 노선은 그대로 서므로 그 기간 두 역은 다른 역이고, 환승은 표(hub_join 등)로 정한다.
 # 정차는 아래(역 이전 다음)에서 b의 [from, to)를 a로 옮긴다. a가 이미 그 노선 선로에 있으면(丹波橋 옛 경로 계통) 칸은 넣지 않고 정차만 옮긴다
 _SPLITP=ovr('split_period.json')
 SPLITP_EDGE={}   # 넣은 a–b 칸 -> (행 번호, 이웃 칸)
@@ -410,7 +411,7 @@ for i_,x_ in enumerate(_SPLITP):
     # 보정 행(source_patch)으로 더한 노드(京津三条)는 보정을 얹지 않는 생성 중 컴파일에 없다
     if (a_ not in nodes or b_ not in nodes) and _nopatch:continue
     if a_ not in nodes or b_ not in nodes or not x_.get('to') or not x_.get('why'):err('split_period_bad',(a_,b_));continue
-    sl_={e['seed_line'] for e in edges.values() if b_ in (e['a'],e['b']) and e.get('seed_line') and not e.get('alt') and not e.get('route_only')}
+    sl_={e['seed_line'] for e in edges.values() if b_ in (e['a'],e['b']) and e.get('seed_line') and not e.get('alt') and not e.get('route_only') and x_.get('line',e['seed_line'])==e['seed_line']}
     for l_ in sorted(sl_):
         se_=[e for e in edges.values() if e.get('seed_line')==l_ and not e.get('alt')]
         if any(a_ in (e['a'],e['b']) for e in se_):continue
@@ -1255,7 +1256,7 @@ for i_,x_ in enumerate(_SPLITP):
     if x_.get('normal') or a_ not in nodes or b_ not in nodes:continue
     f_,t_=x_.get('from'),x_['to'];flo_=_sp_lo(f_);tlo_=_sp_lo(t_)
     hit_=0
-    for s in [s for s in stops if s['node_id']==b_ and s['is_stop']]:
+    for s in [s for s in stops if s['node_id']==b_ and s['is_stop'] and x_.get('line') in (None,routes[s['route_id']]['line'])]:
         slo_,shi_=_sp_lo(s['valid_from']),_sp_hi(s['valid_to'])
         if not (slo_<tlo_ and flo_<shi_):continue
         hit_+=1
@@ -1690,6 +1691,9 @@ for x_ in ovr('node_split.json'):
     if new_ in nodes:err('node_split_taken',new_);continue
     hit_=[s for s in stops if s['node_id']==n_ and routes[s['route_id']]['line'] in mv_]
     if not hit_:err('node_split_unused',n_);continue
+    # 그 역에 서지 않는 노선을 옮긴다고 적은 행은 잘못이다(車道의 覚王山線)
+    for l_ in sorted(mv_-{routes[s['route_id']]['line'] for s in hit_}):
+        if not _nopatch:err('node_split_line_not_stopping',(n_,l_))
     # keep_lines는 원 노드에 남는 노선이다. 원 노드에 서는 노선은 keep_lines와 move_lines로 빠짐없이 갈려야 한다(새 노선이 서면 어느 쪽인지 정하게, 10회차 W6-B).
     # 이 자리에서 아직 정차가 없는 노선(화물선·뒤에 붙는 계통)이 keep_lines에 있는 것은 괜찮다
     kp_=set(x_.get('keep_lines') or [])
@@ -1871,7 +1875,7 @@ print('옛 이름 읽기 표를 늦게 붙인 기간 행',len(_okfill),_okfill[:
 # 나뉜 역(split_period): b의 날짜 있는 이름 가운데 합친 기간 안에 든 것(그때는 a의 이름)을 뺀다. 손 개칭(위)까지 얹은 뒤에 본다
 _spnd=0
 for x_ in _SPLITP:
-    if x_.get('normal'):continue
+    if x_.get('normal') or x_.get('line'):continue
     flo_,tlo_=_sp_lo(x_.get('from')),_sp_lo(x_['to'])
     for y in list(names):
         if y['entity_type']!='node' or y['id']!=x_['b'] or not (y.get('valid_from') or y.get('valid_to') not in (None,'ongoing')):continue

@@ -64,6 +64,24 @@ void main() {
   int charged(Journey journey) =>
       (journey.cost - [for (final edges in journey.edges) for (final edge in edges) network.edges[edge]!.meters].fold(0, (s, m) => s + m)) ~/ 3000;
 
+  test('옛 八田은 새 역과 한 묶음이지만, 역을 옮긴 날(2002-04-07) 전에는 지하철과 갈아타는 길을 내지 않는다', () {
+    bool changesAtHatta(String date) {
+      final found = planJourneyChoices(network, 'n_iwatsuka', 'n_kanie', date: DateSpan.parse(date), today: today);
+      return [
+        for (final journey in all(found))
+          for (final leg in journey.legs) ...[leg.from, leg.to],
+      ].any((node) => network.groupOf(node) == 'g_hatta');
+    }
+
+    expect(changesAtHatta('2001-06-01'), isFalse);
+    expect(changesAtHatta('2003-06-01'), isTrue);
+  });
+
+  test('阪急와 阪神의 春日野道은 다른 역이라 서로 갈아타지 않는다', () {
+    expect(network.sameStation('n_kasuganomichi_hankyu', 'n_kasuganomichi_hanshin'), isFalse);
+    expect(network.sameStation('n_kasuganomichi', 'n_kasuganomichi_hanshin'), isTrue);
+  });
+
   test('운행계통의 이음은 그 열차가 다니는 쪽에서만 환승이 아니다: 찾기의 비용과 경계 판정이 같다', () {
     for (final (from, to, transfers) in const [
       ('n_kawasaki', 'n_machida_yokohama', 1), // 東神奈川: 横浜線은 横浜 쪽으로만 간다

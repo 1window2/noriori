@@ -3284,13 +3284,10 @@
 "kana": "ますなが",
 "source": "지명 읽기(역 이름 자체 가나 아님): 日本郵便 郵便番号データ KEN_ALL (utf_ken_all.zip, 2026-11-08 取得) https://www.post.japanpost.jp/service/search/zipcode/download/utf-zip.html (3차 대조 r3 misc1, 신뢰 중간)"
 },
+"n_nishitetsu_hakata|新博多": {"kana": "しんはかた", "source": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 쪽 그림 240 https://dl.ndl.go.jp/pid/1207554/1/240 (3차 대조 r3 misc1, 신뢰 높음)"},
 "n_chidoribashi_kaizuka|新博多": {
 "kana": "しんはかた",
 "source": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 쪽 그림 240 https://dl.ndl.go.jp/pid/1207554/1/240 (3차 대조 r3 misc1, 신뢰 높음)"
-},
-"n_chidoribashi_kaizuka|西鉄博多": {
-"kana": "にしてつはかた",
-"source": "합성 읽기: 합성: 西鉄(にしてつ, 회사 약칭) + 博多(はかた). 역 이름 자체 가나 근거 못 찾음 (3차 대조 r3 misc1, 신뢰 중간)"
 },
 "n_chitetsu_building_mae|桜町": {
 "kana": "さくらまち",
@@ -3742,7 +3739,6 @@
 "n_anamizu|のと穴水": {"kana": "のとあなみず", "source": "합성 읽기: のと(히라가나 그대로) + 穴水(あなみず, 노리츠부시·같은 노드 지금 이름). 沼宮内 선례처럼 두 부분 모두 근거 있음 (10회차 G2 2026-11-16; audit4 chubu_2-004)"},
 "n_okinami|立戸の浜": {"kana": "たつどのはま", "source": "노리츠부시 能登線(国鉄) 표 「立戸の浜」 읽기 たつどのはま(같은 노드 노선 한정 행, kana.json node:立戸の浜과 같음). N05 행에 붙던 읽기를 손 개칭 행으로 옮김 (10회차 G2 2026-11-16; audit4 chubu_2-005)"},
 "n_biwako_hamaotsu|浜大津東口": {"kana": "はまおおつひがしぐち", "source": "합성 읽기: 浜大津(はまおおつ, 같은 노드 옛 이름 old_names) + 東口(ひがしぐち). 옛 n_hamaotsu 행(3차 대조 r3 misc1)의 같은 합성을 石坂線 역 노드로 옮김 (10회차 G2 2026-11-16; audit4 kinki_1-02)"},
-"n_ueda_ueda|電鉄上田": {"kana": "でんてつうえだ", "source": "ja.wikipedia 上田駅 rev110964436 上田交通 電鉄上田駅 「よみがな = でんてつうえだ」·1955-08-08 独立·1972-02-19 廃止(중간) + railforum 『昭和時代』 45117행 「電鉄上田 でんてつうえ」(가나 칸에서 잘림, 앞부분 일치) 1955.08.08~1972.02.20(중간, 독립). 끝 「だ」는 上田 うえだ (11회차 R·S1)"},
 "n_kintetsu_yokkaichi|近畿日本四日市": {"kana": "きんきにっぽんよっかいち", "source": "停車場一覧 昭和41年(NDL pid 1873236) 색인 「近畿日本四日市 きんきにつぽんよつかいち」(높음) + railforum 『昭和時代』 61471행 「近畿日本四 きんきにっぽ」·67756행 「近鉄四日市 きんてつよっ」(っ 자리, 중간). n_asunarou_yokkaichi의 같은 이름 읽기와 같음 (11회차 R·S1)"},
 "n_bunkyokuyakushomae|春日町": {"kana": "かすがちょう", "source": "『東京市統計年表』 第24回(1928, NDL pid 1448330, 인터넷 공개) 시영 전차 停留場及營業線路 표 lab 전문 page 675 「Otsukaekimai to Kasugacho」; 第25回(1929, pid 1448372) page 723 같은 구간; 第7回(1911, pid 806549) 「神保町春日町間 … Kasugacho」 + 『さむもあこんぽじしゃん』1923(NDL pid 919722, lab page 91) 「This is a Waseda … car, … you must get a Mita at Kasugacho. 此の電車は早稻田行ですから,三田へ行くには乘換切符」(전차 갈아타기 문장, lab 검색 하이라이트) + railforum 『昭和時代』 기간 목록 텍스트 29477행 「春日町 かすがちょう」 1943.07.01~1945.--.-- 이웃 富坂上 (11회차 R4)"},
 "n_mukogaoka_2_chome|本郷肴町": {"kana": "ほんごうさかなまち", "source": "『東京市統計年表』 第24回(pid 1448330) page 675 「Hongo Sakanamachi to Hakusanue」, 第20回(pid 974762, lab 검색 page 715) 「Roppongi to Aoyama 6 chome Hongo Sakanamachi」 + railforum 『昭和時代』 기간 목록 텍스트 29453행 「本郷肴町 ほんごうさか」 1943.07.01~1944.10.05 이웃 向丘一丁目 (11회차 R4)"},

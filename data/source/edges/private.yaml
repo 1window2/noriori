@@ -6125,7 +6125,7 @@
 - {"id": "e_012560", "a": "n_kamikawachugakkomae", "b": "n_aoyagi_jobu", "seed_line": "l_jobu_railway_line"}
 - {"id": "e_012561", "a": "n_aoyagi_jobu", "b": "n_yorishima", "seed_line": "l_jobu_railway_line"}
 - {"id": "e_012562", "a": "n_yorishima", "b": "n_seibukagakumae", "seed_line": "l_jobu_railway_line"}
-- {"id": "e_012563", "a": "n_ueda_ueda", "b": "n_kouenmae", "seed_line": "l_sanadasoehi_line"}
+- {"id": "e_012563", "a": "n_dentetsu_ueda", "b": "n_kouenmae", "seed_line": "l_sanadasoehi_line"}
 - {"id": "e_012564", "a": "n_kouenmae", "b": "n_kitaote", "seed_line": "l_sanadasoehi_line"}
 - {"id": "e_012565", "a": "n_kitaote", "b": "n_uedahanazono", "seed_line": "l_sanadasoehi_line"}
 - {"id": "e_012566", "a": "n_uedahanazono", "b": "n_kitaueda", "seed_line": "l_sanadasoehi_line"}

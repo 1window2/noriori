@@ -28536,9 +28536,9 @@
 - {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "ja", "text": "留萌", "kana": "るもい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "ko", "text": "루모이", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "en", "text": "Rumoi", "source": "wikidata"}
-- {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "ja", "text": "留萠", "source": "noritsubushi", "line": "l_haboro_line", "kana": "るもい", "reading_source": "auto:station_db"}
-- {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "ko", "text": "루모이", "source": "rule", "line": "l_haboro_line", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "en", "text": "Rumoi", "source": "rule", "line": "l_haboro_line"}
+- {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "ja", "text": "留萠", "source": "noritsubushi", "kana": "るもい", "reading_source": "auto:station_db", "valid_to": "1997-04-01"}
+- {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "ko", "text": "루모이", "source": "rule", "checked": "2026-11-20", "valid_to": "1997-04-01"}
+- {"entity_type": "node", "id": "n_rumoi_rumoi_main", "lang": "en", "text": "Rumoi", "source": "rule", "valid_to": "1997-04-01"}
 - {"entity_type": "node", "id": "n_segoshi", "lang": "ja", "text": "瀬越", "kana": "せごし", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_segoshi", "lang": "ko", "text": "세고시", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_segoshi", "lang": "en", "text": "Segoshi", "source": "wikidata"}
@@ -51814,9 +51814,6 @@
 - {"entity_type": "node", "id": "n_sakuramizu", "lang": "ja", "text": "前谷地", "source": "hand", "valid_to": "1951-03-30", "kana": "まえやじ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_sakuramizu", "lang": "ko", "text": "마에야지", "source": "rule", "valid_to": "1951-03-30", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sakuramizu", "lang": "en", "text": "Maeyaji", "source": "rule", "valid_to": "1951-03-30"}
-- {"entity_type": "node", "id": "n_ueda_ueda", "lang": "ja", "text": "電鉄上田", "source": "hand", "line": "l_sanadasoehi_line", "valid_from": "1955-08-08", "valid_to": "1972-02-20", "kana": "でんてつうえだ", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_ueda_ueda", "lang": "ko", "text": "덴테츠우에다", "source": "rule", "line": "l_sanadasoehi_line", "valid_from": "1955-08-08", "valid_to": "1972-02-20", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_ueda_ueda", "lang": "en", "text": "Dentetsuueda", "source": "rule", "line": "l_sanadasoehi_line", "valid_from": "1955-08-08", "valid_to": "1972-02-20"}
 - {"entity_type": "node", "id": "n_daigakumae_ueda", "lang": "ja", "text": "下本郷", "source": "wikipedia", "valid_to": "1966-06-01", "kana": "しもほんごう", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_daigakumae_ueda", "lang": "ko", "text": "시모혼고", "source": "rule", "valid_to": "1966-06-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_daigakumae_ueda", "lang": "en", "text": "Shimohongo", "source": "rule", "valid_to": "1966-06-01"}
@@ -52845,18 +52842,12 @@
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多", "source": "hand", "valid_from": "1954-03-05", "valid_to": "[1963-01-01..1963-12-31]", "kana": "しんはかた", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "신하카타", "source": "rule", "valid_from": "1954-03-05", "valid_to": "[1963-01-01..1963-12-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Shin-Hakata", "source": "rule", "valid_from": "1954-03-05", "valid_to": "[1963-01-01..1963-12-31]"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多", "source": "hand", "line": "l_kaizuka_line", "valid_to": "1950-05-15", "kana": "しんはかた", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "신하카타", "source": "rule", "line": "l_kaizuka_line", "valid_to": "1950-05-15", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Shin-Hakata", "source": "rule", "line": "l_kaizuka_line", "valid_to": "1950-05-15"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "西鉄博多", "source": "hand", "line": "l_kaizuka_line", "valid_from": "1950-05-15", "valid_to": "1954-03-05", "kana": "にしてつはかた", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "니시테츠하카타", "source": "rule", "line": "l_kaizuka_line", "valid_from": "1950-05-15", "valid_to": "1954-03-05", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Nishitetsuhakata", "source": "rule", "line": "l_kaizuka_line", "valid_from": "1950-05-15", "valid_to": "1954-03-05"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多駅前", "source": "hand", "line": "l_loop_line_nishitetsu", "valid_to": "1950-05-01", "kana": "しんはかたえきまえ", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "신하카타에키마에", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_to": "1950-05-01", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Shin-Hakata-ekimae", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_to": "1950-05-01"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "西鉄博多駅前", "source": "hand", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05", "kana": "にしてつはかたえきまえ", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "니시테츠하카타에키마에", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Nishitetsuhakata-ekimae", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多駅前", "source": "hand", "valid_to": "1950-05-01", "kana": "しんはかたえきまえ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "신하카타에키마에", "source": "rule", "valid_to": "1950-05-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Shin-Hakata-ekimae", "source": "rule", "valid_to": "1950-05-01"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "西鉄博多駅前", "source": "hand", "valid_from": "1950-05-01", "valid_to": "1954-03-05", "kana": "にしてつはかたえきまえ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "니시테츠하카타에키마에", "source": "rule", "valid_from": "1950-05-01", "valid_to": "1954-03-05", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Nishitetsuhakata-ekimae", "source": "rule", "valid_from": "1950-05-01", "valid_to": "1954-03-05"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "ja", "text": "金平", "source": "hand", "valid_to": "1975-11-02", "kana": "かねひら", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "ko", "text": "카네히라", "source": "rule", "valid_to": "1975-11-02", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "en", "text": "Kanehira", "source": "rule", "valid_to": "1975-11-02"}

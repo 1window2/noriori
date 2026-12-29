@@ -553,6 +553,43 @@ final class Network {
     return a == b || (groups[a] != null && groups[a] == groups[b]);
   }
 
+  /// 한 역 묶음의 두 노드가 서로 갈아타는 자리인가. 옛 자리와 새 자리는 한 묶음이라, 옛 자리가 떨어져 있어 갈아타지 못하던 상대도 같은 묶음에
+  /// 든다(国鉄 八田 옛 역과 지하철 八田, 2002-04-07에 역을 옮기고서야 환승). 함께 서던 때에 두 역의 노선을 잇는 행이 하나도 없으면 아니다.
+  /// 같은 노선의 두 노드(옮긴 역·새 승강장)는 묻지 않는다. 손으로 만든 선로망은 행이 없어 모두 갈아탄다.
+  bool changesInside(String a, String b) => !(_apart[a]?.contains(b) ?? false);
+  late final Map<String, Set<String>> _apart = () {
+    final out = <String, Set<String>>{};
+    if (data.changes.isEmpty) return out;
+    final changes = <String, List<NetChange>>{};
+    for (final change in data.changes) {
+      (changes[change.node] ??= []).add(change);
+    }
+    final halts = <String, List<({String line, NetPeriod period})>>{};
+    for (final stop in data.stops) {
+      if (!stop.isStop || (_groupNodes[data.nodeGroups[stop.node]]?.length ?? 0) < 2) continue;
+      (halts[stop.node] ??= []).add((line: routes[stop.routeId]!.lineId, period: stop.period));
+    }
+    for (final MapEntry(key: a, value: mine) in halts.entries) {
+      final lines = {for (final halt in mine) halt.line};
+      for (final b in _groupNodes[data.nodeGroups[a]]!) {
+        final theirs = halts[b];
+        if (theirs == null || a == b || theirs.any((halt) => lines.contains(halt.line))) continue;
+        final together = [
+          for (final x in mine)
+            for (final y in theirs)
+              if (overlap(x.period, y.period) == Sure.yes) (x, y),
+        ];
+        bool linked(String node, String line, NetPeriod x, NetPeriod y) => (changes[node] ?? const <NetChange>[])
+            .any((change) => change.line == line && overlap(change.period, x).possible && overlap(change.period, y).possible);
+        if (together.isEmpty || together.any((it) => linked(a, it.$2.line, it.$1.period, it.$2.period) || linked(b, it.$1.line, it.$1.period, it.$2.period))) {
+          continue;
+        }
+        (out[a] ??= {}).add(b);
+      }
+    }
+    return out;
+  }();
+
   /// 역 묶음이 다른 두 노드를 걸어서 갈아탈 수 있는가. 자료의 환승 쌍([NetworkData.walks])만 보고 거리로 지어내지 않는다.
   /// [day]가 null이면 어느 날이든 그 쌍이 있었으면 참이다. 그날 두 역을 잇는 선로가 있으면(1990년 鵜沼–新鵜沼) 걷지 않고 그 선로를 탄다.
   bool walkable(String a, String b, DateSpan? day) {

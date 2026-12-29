@@ -275,6 +275,16 @@ final class NetworkReader {
             kind: TransferKind.parse(row.read('transfer_kind')),
           ),
       ],
+      changes: [
+        for (final row in await _rows('''
+          SELECT DISTINCT s.node_id AS node, l.other_line_id AS line, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link l JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+            JOIN master.node_public n ON n.id = s.node_id
+          WHERE n.group_id IN (SELECT group_id FROM master.node_public GROUP BY group_id HAVING count(*) > 1)
+          ORDER BY 1, 2, 3, 4, 5, 6
+        '''))
+          NetChange(node: row.read('node'), line: row.read('line'), period: periodOfRow(row)),
+      ],
       trackLinks: [
         for (final row in await _rows('''
           SELECT DISTINCT r.line_id AS line, l.route_id, s.node_id AS node, l.other_line_id AS other_line, l.side, l.next_stop_node AS next_stop,

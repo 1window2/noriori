@@ -78,7 +78,8 @@ def _grp_split():
             for y in [x]+mates:nodes[y]['group']=ng
             if not any(gg['id']==ng for gg in groups):groups.append(dict(id=ng))
     return out
-HUBNOT_ID={frozenset((x_['node'],x_['with'])) for x_ in ovr('hub_not.json') if isinstance(x_,dict)}
+# group이 true인 행은 옮기기 전 자리와의 환승만 막는다. 옛 자리와 새 자리는 같은 역이라 묶음은 가르지 않는다(八田: 국철이 2002년에 지하철 쪽으로 옮긴 날부터 환승)
+HUBNOT_ID={frozenset((x_['node'],x_['with'])) for x_ in ovr('hub_not.json') if not x_.get('group')}
 GROUP_SPLIT=_grp_split()
 for x_ in GROUP_SPLIT:WARN['group_split_rule'].append(x_)
 print('같은 역 묶음 규칙으로 가른 노드',len(GROUP_SPLIT))
@@ -222,7 +223,9 @@ def _ov2(x,y):
     return lo_<hi_
 # 나뉜 역 쌍(split_period): 나뉘기 전은 한 역이라 환승이 아니고, 나뉜 뒤(또는 합치기 전) 두 역이 함께 선 기간만 환승이다.
 # 같은 노선이 두 노드를 다 지나도(넣은 같은 km 점 칸) 다른 기간의 두 역이라 이웃·같은 노선 규칙으로 버리지 않는다. 기간은 서지 않은 때를 뺀 토막으로 잰다
-SPLITPAIR={frozenset((x_['a'],x_['b'])):x_ for x_ in _SPLITP if not x_.get('normal')}
+# 노선을 좁힌 행(line)의 두 역은 처음부터 다른 역이라 여기 들지 않고 표의 행을 본다
+SPLITPAIR={frozenset((x_['a'],x_['b'])):x_ for x_ in _SPLITP if not x_.get('normal') and not x_.get('line')}
+SPLITLINE={frozenset((x_['a'],x_['b'])) for x_ in _SPLITP if x_.get('line')}
 def _sp_together(a,b):
     """나뉜 역 쌍이 함께 선 마지막 토막 (시작, 끝). 그 노드의 정차 원문 날짜를 돌려준다"""
     best_=None
@@ -245,7 +248,8 @@ def _hub_rule0(a,b):
         # 그 시절 두 노드에 서로 다른 노선이 함께 섰을 때만
         if not _together(a,b) or not any(_ov2(x,y) for x in _sspan[a] for y in _sspan[b] if routes[x['route_id']]['line']!=routes[y['route_id']]['line']):return None
         return 'moved'
-    if not _together(a,b) or f_ in _adjp or _nl[a]&_nl[b]:return None
+    # 한 노선만 옮긴 두 역(split_period의 line)은 옮긴 뒤 같은 노선이 서도 그 전에는 다른 역이었다
+    if not _together(a,b) or f_ not in SPLITLINE and (f_ in _adjp or _nl[a]&_nl[b]):return None
     # 같은 group은 같은 역이다. 다만 400 m 넘게 떨어진 다른 사업자 노드는 이름만 같은 다른 역일 수 있어(都電 両国–JR 両国 537 m) 다른 근거를 본다 (K07).
     # 거리는 두 좌표가 모두 정밀할 때만 근거다. 대략 좌표(노면전차 정류장의 N05 근사)의 거리로는 같은 역 묶음을 깨지 않는다 (2회차 종합 K06: 赤羽·大曽根·丹波橋)
     # 두 역이 다 다른 이전 쌍의 옛 자리이고 사업자가 다르면(京急 (初代)羽田空港–모노레일 옛 羽田, 둘 다 지금 天空橋 묶음) 옮기기 전 묶음이 같을 때만 같은 역이다

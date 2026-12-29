@@ -2168,7 +2168,6 @@
 - {"entity_type": "node", "id": "n_hirano_fukushima_transportation", "lang": "ja", "text": "明神町停留場", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_iohji_mae", "lang": "ja", "text": "仏坂上", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hanamizuzaka", "lang": "ja", "text": "飯坂", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_ueda_ueda", "lang": "ja", "text": "電鉄上田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shiroshita_ueda", "lang": "ja", "text": "三好町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_miyoshicho", "lang": "ja", "text": "三好町三丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_miyoshicho_old", "lang": "ja", "text": "三好町三丁目", "kind": "old_title"}
@@ -2664,7 +2663,6 @@
 - {"entity_type": "node", "id": "n_kobai", "lang": "ja", "text": "紅梅町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "西鉄博多", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "新博多駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "西鉄博多駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "ja", "text": "金平", "kind": "old_title"}

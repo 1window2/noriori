@@ -320,5 +320,14 @@
 "from": "n_kyobashi",
 "why": "Osaka Metro 長堀鶴見緑地線 京橋는 JR·京阪 京橋와 따로 지은 역(정밀 좌표 431 m, 사업자 다름). 같은 역 묶음에서 떼고 환승은 같은 이름 500 m 안 근거로 남는다. 감사2 C1 K07(group 안 먼 쌍)"
 },
-{"node": "n_tambabashi_kyoto_city", "from": "n_tambabashi", "why": "京都市電 伏見線 丹波橋 정류장은 竹田街道 위(丹波橋通 교차점), 京阪 丹波橋에서 서쪽 약 0.7 km 떨어진 다른 정류장(N05 점 0.76 km, 사업자 다름). 같은 역 묶음(같은 시설)이 아니라 뗀다. 환승 쌍은 옛 안내도 근거가 없어 두지 않는다 (3회차 전수 점검 kinki_1-01, 8회차 W1b)"}
+{"node": "n_tambabashi_kyoto_city", "from": "n_tambabashi", "why": "京都市電 伏見線 丹波橋 정류장은 竹田街道 위(丹波橋通 교차점), 京阪 丹波橋에서 서쪽 약 0.7 km 떨어진 다른 정류장(N05 점 0.76 km, 사업자 다름). 같은 역 묶음(같은 시설)이 아니라 뗀다. 환승 쌍은 옛 안내도 근거가 없어 두지 않는다 (3회차 전수 점검 kinki_1-01, 8회차 W1b)"},
+{"node": "n_kasuganomichi", "from": "n_kasuganomichi_hankyu", "why": "神戸市電 春日野道 정류장은 国道2号 위 阪神 春日野道 앞이고 阪急 春日野道에서 약 500 m 떨어진 다른 시설. 정류장 표의 접속도 阪神뿐 (위키백과 神戸市電東部国道線 https://ja.wikipedia.org/w/index.php?oldid=110633818) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_suita_hankyu_old", "from": "n_suita", "why": "阪急 吹田（旧）(1921~1964)는 국철 吹田에서 745 m 떨어진 다른 회사의 역. 이름만 같음. 阪急는 1964-04-10에 이 역과 市役所前을 합쳐 지금 吹田을 둠 (위키백과 吹田駅 (阪急) https://ja.wikipedia.org/w/index.php?oldid=110996836) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_akabane_toei", "from": "n_akabane", "why": "都電 赤羽 정류장은 지금의 赤羽岩淵駅 바로 위로 국철 赤羽에서 641 m. 「赤羽駅に隣接しておらず…別個の停留場」 (위키백과 王子電気軌道 https://ja.wikipedia.org/w/index.php?oldid=110425616 · 赤羽駅 https://ja.wikipedia.org/w/index.php?oldid=111879813) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_namamugi_transportation_bureau_city_of_yokohama", "from": "n_namamugi", "why": "横浜市電 生麦 정류장은 京急 生麦에서 537 m. 「京浜急行電鉄生麦駅からは離れている」 (위키백과 横浜市電 https://ja.wikipedia.org/w/index.php?oldid=112077143) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_hakozaki_nishi_nippon", "from": "n_hakozaki", "why": "西鉄 貫通線 箱崎 정류장은 筥崎宮 参道 옆으로 국철 箱崎에서 512 m. 「現在のJR箱崎駅と遠く離れた」 (위키백과 西鉄福岡市内線 https://ja.wikipedia.org/w/index.php?oldid=110542419) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_meinohama_nishi_nippon", "from": "n_meinohama", "why": "西鉄 貫通線 姪浜 정류장은 国道202号 위로 국철 姪浜에서 401 m. 「姪浜駅と離れた国道202号（唐津街道）上」 (위키백과 西鉄福岡市内線 https://ja.wikipedia.org/w/index.php?oldid=110542419) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_senjuohashi_kitasenju", "from": "n_senjuohashi", "why": "都電 千住大橋 정류장은 다리 남쪽 끝, 京成 千住大橋駅은 강 건너 북쪽으로 412 m. 두 곳의 갈아타기를 적은 자료가 없음 (국토수치정보 N05, 위키백과 千住大橋駅 https://ja.wikipedia.org/w/index.php?oldid=111964578) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_chofu_sanyo", "from": "n_chofu", "why": "山陽電気軌道 長府駅前은 국철 長府 앞 도로의 정류장. X駅前 정류장은 따로 묶고 환승 표로 잇는다 (위키백과 山陽電気軌道 https://ja.wikipedia.org/w/index.php?oldid=111190448) (역 묶음·환승 전수 감사 2026-12-29)"},
+{"node": "n_shimonoseki_sanyo", "from": "n_shimonoseki", "why": "山陽電気軌道 下関駅前은 국철 下関 앞 도로의 정류장. X駅前 정류장은 따로 묶고 환승 표로 잇는다 (위키백과 山陽電気軌道 https://ja.wikipedia.org/w/index.php?oldid=111190448) (역 묶음·환승 전수 감사 2026-12-29)"}
 ]

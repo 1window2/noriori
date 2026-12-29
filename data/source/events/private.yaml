@@ -3396,10 +3396,10 @@
 - {"date": "1947-05-01", "type": "open", "operator": "o_jobu_railway", "line": "l_jobu_railway_line", "edges": ["n_tansho_jobu..n_seibukagakumae"], "source": "wikipedia"}
 - {"date": "1973-01-01", "type": "close", "line": "l_jobu_railway_line", "edges": ["n_tansho_jobu..n_seibukagakumae"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1973-01-01"}
 - {"date": "1966-XX-XX", "type": "open_stop", "route": "r_jobu_railway_line", "node": "n_kamikawachugakkomae", "source": "wikipedia"}
-- {"date": "1927-11-20", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_sanadasoehi_line", "edges": ["n_ueda_ueda..n_iseyama"], "source": "wikipedia"}
+- {"date": "1927-11-20", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_sanadasoehi_line", "edges": ["n_dentetsu_ueda..n_iseyama"], "source": "wikipedia"}
 - {"date": "1928-01-10", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_sanadasoehi_line", "edges": ["n_iseyama..n_motohara"], "source": "wikipedia"}
 - {"date": "1928-05-01", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_sanadasoehi_line", "edges": ["n_motohara..n_sanada"], "source": "wikipedia"}
-- {"date": "1972-02-20", "type": "close", "line": "l_sanadasoehi_line", "edges": ["n_ueda_ueda..n_sanada"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1972-02-20"}
+- {"date": "1972-02-20", "type": "close", "line": "l_sanadasoehi_line", "edges": ["n_dentetsu_ueda..n_sanada"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1972-02-20"}
 - {"date": "1928-04-02", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_sanadasoehi_line", "edges": ["n_motohara..n_soehi"], "route": "r_sanadasoehi_line_soehi_branch", "source": "wikipedia"}
 - {"date": "1972-02-20", "type": "close", "line": "l_sanadasoehi_line", "edges": ["n_motohara..n_soehi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1972-02-20", "route": "r_sanadasoehi_line_soehi_branch"}
 - {"date": "1913-11-17", "type": "open", "operator": "o_ikasa_railway", "line": "l_ikasa_line", "edges": ["n_kasaoka_ikasa..n_ibara_ikasa"], "source": "wikipedia"}

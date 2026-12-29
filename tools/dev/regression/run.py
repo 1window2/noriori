@@ -226,7 +226,8 @@ def judge(c):
     # 환승 쌍의 기간, 그리고 두 역 사이 환승 행이 모두 그 기간 안
     if k=='hubperiod':
         f_=frozenset((c['a'],c['b']));L_=HLK.get(f_,[])
-        return HPP.get(f_)==(c['from'],c['to']) and bool(L_) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
+        # 한 묶음의 두 역은 환승 행에 상대 역을 비워 두므로(역 묶음이 상대) 쌍의 기간만 본다
+        return HPP.get(f_)==(c['from'],c['to']) and (bool(L_) or bool(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']))) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
     # 두 역 사이 환승 행이 모두 정한 노선을 한쪽에 둠
     if k=='hublines':
         L_=HLK.get(frozenset((c['a'],c['b'])),[]);return bool(L_) and all(set(c['lines'])&ls_ for ls_,_,_ in L_)

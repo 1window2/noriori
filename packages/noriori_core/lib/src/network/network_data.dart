@@ -419,6 +419,7 @@ final class NetworkData {
     this.carryoverStops = const {},
     this.redirects = const [],
     this.walks = const [],
+    this.changes = const [],
     this.trackLinks = const [],
     this.lineLinks = const [],
     this.hubs = const {},
@@ -507,6 +508,9 @@ final class NetworkData {
   /// 역 묶음이 다른 두 역을 걸어서 갈아타는 쌍(`route_link` transfer의 상대 역, 三ノ宮–三宮)과, 같은 쌍의 선로가 이어진 기간. 한 쌍이
   /// 여러 행일 수 있다.
   final List<NetWalk> walks;
+
+  /// 노드가 둘 이상인 역 묶음에서 그 역이 다른 노선과 이어진 기간(`route_link` 전부). 한 묶음인데 갈아타는 역이 아닌 쌍([Network.changesInside])을 가린다.
+  final List<NetChange> changes;
 
   /// 두 노선의 선로가 한 역에서 이어지는 기간(`route_link` continue·branch, `route_link_reverse`). 新幹線의 직통([shinkansenJoinsOn])과, 서지 않고
   /// 지나는 자리에서 다른 노선으로 넘어갈 선로가 있는지([runsAcross]) 본다.
@@ -607,6 +611,15 @@ enum TransferKind {
   /// 팩에 적힌 값. 모르는 값은 오류다.
   static TransferKind parse(String wire) =>
       values.firstWhere((kind) => kind.name == wire, orElse: () => throw FormatException('transfer kind: $wire'));
+}
+
+/// [node]에서 [line]으로 갈아타거나 이어지는 기간 한 행.
+final class NetChange {
+  const NetChange({required this.node, required this.line, required this.period});
+
+  final String node;
+  final String line;
+  final NetPeriod period;
 }
 
 /// 이름이 다른 두 역의 연결 한 행과 그 기간. 어느 쪽 노선에 적혔든 한 쌍이고, 두 방향 모두 읽는다([Network.walkable]).

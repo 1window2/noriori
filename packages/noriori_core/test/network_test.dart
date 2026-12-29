@@ -795,4 +795,42 @@ void main() {
       expect(derived.date, isNull);
     });
   });
+
+  test('한 묶음이라도 함께 서던 때에 두 노선을 잇는 행이 없으면 갈아타는 자리가 아니다: 옮기기 전의 옛 역과 지하철', () {
+    NetRoute route(String id) => NetRoute(id: id, lineId: 'l-$id', role: 'main', fromNode: 'x', toNode: 'y', closed: false);
+    Network build(List<NetChange> changes) => Network(NetworkData(
+          routes: [route('rail'), route('metro')],
+          edges: const [],
+          routeEdges: const [],
+          stops: [
+            stop('rail', 0, 'old', period: before2000),
+            stop('rail', 1, 'new', period: after2000),
+            stop('rail', 2, 'twin'),
+            stop('metro', 0, 'metro'),
+          ],
+          attrs: const [],
+          lives: const [],
+          units: const [],
+          publicNodes: const {'old', 'new', 'twin', 'metro'},
+          nodeGroups: const {'old': 'g', 'new': 'g', 'twin': 'g', 'metro': 'g'},
+          changes: changes,
+        ));
+
+    final moved = build(const [
+      NetChange(node: 'metro', line: 'l-rail', period: after2000),
+      NetChange(node: 'new', line: 'l-metro', period: after2000),
+    ]);
+    expect(moved.sameStation('old', 'metro'), isTrue);
+    expect(moved.changesInside('old', 'metro'), isFalse);
+    expect(moved.changesInside('metro', 'old'), isFalse);
+    expect(moved.changesInside('new', 'metro'), isTrue);
+    // 같은 노선의 옛 자리와 새 자리, 함께 서는 같은 노선의 두 승강장, 자기 자신
+    expect(moved.changesInside('old', 'twin'), isTrue);
+    expect(moved.changesInside('old', 'new'), isTrue);
+    expect(moved.changesInside('old', 'old'), isTrue);
+    // 옛 자리에서도 갈아탔으면 갈아타는 자리다
+    expect(build(const [NetChange(node: 'metro', line: 'l-rail', period: ongoing)]).changesInside('old', 'metro'), isTrue);
+    // 손으로 만든 선로망
+    expect(build(const []).changesInside('old', 'metro'), isTrue);
+  });
 }

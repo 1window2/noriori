@@ -215,3 +215,5 @@
 - {"id": "n_nango_yamanaka", "kind": "station", "group": "g_nango_yamanaka", "pref": "17"}
 - {"id": "n_rosaibyoin", "kind": "station", "group": "g_rosaibyoin", "pref": "34"}
 - {"id": "n_hamanomachi_arcade", "kind": "station", "group": "g_hamanomachi_arcade", "pref": "42"}
+- {"id": "n_dentetsu_ueda", "kind": "station", "group": "g_dentetsu_ueda", "pref": "20"}
+- {"id": "n_nishitetsu_hakata", "kind": "station", "group": "g_nishitetsu_hakata", "pref": "40"}

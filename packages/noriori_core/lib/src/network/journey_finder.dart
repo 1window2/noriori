@@ -745,7 +745,7 @@ final class _Place {
   /// 여기서 탈 수 있는(칸이 있는) 자리.
   final boards = <_Seat>[];
 
-  /// 같은 역 묶음의 노드(자신도 든다).
+  /// 같은 역 묶음에서 갈아탈 수 있는 노드([Network.changesInside]). 자신도 든다.
   late final List<_Place> here;
 
   /// 이리로 오는 칸의 앞 노드·거리·종별 속도.
@@ -1008,7 +1008,7 @@ _Graph _build(Network network, DateSpan? day) {
   for (final (i, place) in places.values.toList().indexed) {
     place
       ..index = i
-      ..here = [for (final node in network.stationNodes(place.node)) ?places[node]]
+      ..here = [for (final node in network.stationNodes(place.node)) if (network.changesInside(place.node, node)) ?places[node]]
       ..near = [
         for (final node in network.walksFrom(place.node, day))
           if (places[node] case final far?) (

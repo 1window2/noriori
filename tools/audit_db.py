@@ -1145,7 +1145,7 @@ def judged(x,a,b,f,t,ra=None,rb=None):
     sp_=list(JNOT.get((g_,a,b),()))
     for k_ in ((g_,ra,b),(g_,ra,rb),(g_,rb,a),(g_,rb,ra),(g_,a,rb),(g_,b,ra)):sp_+=JNOTR.get(k_,())
     return covers(sp_,f,t)
-HUBNOT={frozenset((x['node'],x['with'])) for x in OVR('hub_not.json')}
+HUBNOT={frozenset((x['node'],x['with'])) for x in OVR('hub_not.json')};HUBNOT_SITE={frozenset((x['node'],x['with'])) for x in OVR('hub_not.json') if x.get('group')}   # 뒤의 것은 옮기기 전 자리와의 환승만 막은 행
 MOVED={frozenset((a,b)) for a,b in m.execute('select old_node,new_node from node_move')}
 MVOLD={a:b for a,b in m.execute('select old_node,new_node from node_move')}
 HP=collections.defaultdict(list)
@@ -1596,10 +1596,12 @@ for gid,v in GR.items():
 put('K07b group 안 먼 쌍, 추정 좌표 포함(600m 초과, 확인 목록)',sorted(set(rows),key=lambda x:-x[5]),30,lvl='warn')
 put('I126 쓰이지 않는 예외 행(invariant_exceptions group_far)',[sorted(f_) for f_ in GFAR_OK-_gfar_used])
 # K07c(역 문서 근거 쌍의 거리)는 그 근거를 없애며 뺌(2026-12-23). 먼 쌍은 K205가 본다
+# 손으로 나눈 쌍(node_split의 원 노드와 새 노드, split_period)은 다른 시설로 판정한 것이라 합칠 후보가 아니다
+_apart08={frozenset((x_['node'],x_['new_id'])) for x_ in OVR('node_split.json')}|{frozenset((x_['a'],x_['b'])) for x_ in OVR('split_period.json')}
 rows=[];rows2=[]
 for i in PUB:
     for j in near_nodes(i,.1):
-        if j>=i or bj(i)!=bj(j) or not NOP[i]&NOP[j] or not cowork(i,j) or frozenset((i,j)) in HUBNOT:continue
+        if j>=i or bj(i)!=bj(j) or not NOP[i]&NOP[j] or not cowork(i,j) or frozenset((i,j)) in HUBNOT|_apart08:continue
         (rows2 if GRP.get(i)==GRP.get(j) else rows).append((nn(i),i,j,round(hav(pos[i],pos[j])*1000),sorted(NOP[i]&NOP[j])[:2]))
 put('K08a 같은 사업자·같은 이름·100m 안 노드 둘이 다른 group',rows,30)
 put('K08b 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)',rows2,30,lvl='warn')
@@ -2544,7 +2546,7 @@ for g_,ns_ in _GN.items():
     for i_,a in enumerate(ns_):
         for b in ns_[i_+1:]:
             f_=frozenset((a,b))
-            if f_ in HUBNOT:rows2.append((g_,nn(a),a,nn(b),b))
+            if f_ in HUBNOT-HUBNOT_SITE:rows2.append((g_,nn(a),a,nn(b),b))
             if f_ in MOVED:continue
             if any(r1==r2 and must(p,q) for r1,p in SP.get(a,[]) for r2,q in SP.get(b,[])):rows.append((g_,nn(a),a,nn(b),b))
             # 두 회사가 함께 쓰던 한 역의 옛 자리(海老名 小田急·相鉄 1941~73, 같은 점)는 한 묶음이 맞다
@@ -2754,7 +2756,7 @@ for (t_,i_,l_),v_ in NROWS.items():
 rows=[]
 for i in PUB:
     for j in near_nodes(i,.1):
-        if j>=i or GRP.get(i)==GRP.get(j) or not NOP[i]&NOP[j] or frozenset((i,j)) in HUBNOT or not cowork(i,j):continue
+        if j>=i or GRP.get(i)==GRP.get(j) or not NOP[i]&NOP[j] or frozenset((i,j)) in HUBNOT|_apart08 or not cowork(i,j):continue
         if _ALLJA[i]&_ALLJA[j] and bj(i)!=bj(j):rows.append((nn(i),i,nn(j),j,sorted(_ALLJA[i]&_ALLJA[j])[:2]))
 put('K08c 같은 사업자·같은 옛 이름·100m 안 노드 둘이 다른 group(지금 이름은 다름)',rows,30,lvl='warn')
 # ==== 9회차 L (연결·계통 생성기, K70–K79) ====
@@ -3166,19 +3168,22 @@ for r_,q_,nd_,a_,b_ in m.execute('select route_id,seq,node_id,valid_from,valid_t
 rows=[]
 for x_ in _SP190:
     if x_.get('normal'):continue
-    a_,b_,f_,t_=x_['a'],x_['b'],x_.get('from'),x_['to'];flo_,tlo_=_lo190(f_),_lo190(t_)
+    # line이 있는 행은 그 노선만 옮긴 것이라 다른 노선의 정차와 두 역의 환승은 남는다
+    a_,b_,f_,t_=x_['a'],x_['b'],x_.get('from'),x_['to'];flo_,tlo_=_lo190(f_),_lo190(t_);only_=x_.get('line')
     lines_b=set()
     for r_,q_,ln_,vf_,vt_ in m.execute('select s.route_id,s.seq,r.line_id,s.valid_from,s.valid_to from route_stop s join route r on r.id=s.route_id where s.node_id=? and s.is_stop=1',(b_,)):
         lo_,hi_=max(_lo190(vf_),flo_),min(_hi190(vt_),tlo_)
-        if lo_>=hi_:continue
+        if lo_>=hi_ or only_ not in (None,ln_):continue
         if any(_lo190(g0_)<=lo_ and ('9999-12-31' if g1_ in (None,'ongoing') else _lo190(g1_))>=hi_ for g0_,g1_ in _gap191[(r_,q_)]):continue
         rows.append(('그 기간 b 정차',r_,b_,lo_,hi_))
-    for ln_,vf_,vt_ in _nl190[b_]:lines_b.add(ln_)
+    for ln_,vf_,vt_ in _nl190[b_]:
+        if only_ in (None,ln_):lines_b.add(ln_)
     for ln_ in sorted(lines_b):
         st_=[(vf_,vt_) for l2_,vf_,vt_ in _nl190[a_] if l2_==ln_ and _lo190(vf_)<tlo_ and flo_<_hi190(vt_)]
         bs_=[(vf_,vt_) for l2_,vf_,vt_ in _nl190[b_] if l2_==ln_]
         # b가 그 노선에서 그 기간과 겹치게 서던 적이 있으면 a가 그 노선에 서야 한다(b가 나뉜 뒤에만 그 노선에 섰으면 뺀다)
         if not st_ and any(_lo190(vf_)<tlo_ for vf_,vt_ in bs_):rows.append(('그 기간 a가 b의 노선에 안 섬',ln_,a_,b_))
+    if only_:continue
     for hf_,ht_ in m.execute('select valid_from,valid_to from hub_pair where (node_a=? and node_b=?) or (node_a=? and node_b=?)',(a_,b_,b_,a_)):
         if _lo190(hf_)<tlo_ and flo_<_hi190(ht_):rows.append(('그 기간 a–b 환승 쌍',a_,b_,hf_,ht_))
     for r_,q_,on_,vf_,vt_ in m.execute("select l.route_id,l.seq,l.other_node,l.valid_from,l.valid_to from route_link l where l.kind='transfer' and l.other_node in (?,?)",(a_,b_)):
@@ -4125,7 +4130,7 @@ _net305=_ir305.Net(m,n,TODAY);_exc305=OVR('invariant_exceptions.json')
 def _unused305(title,found,known):put(title,sorted(map(str,known-found)),20)
 _f305=list(_ir305.ekimae_together(_net305,{x_['old'] for x_ in OVR('moved.json')}));_ok305={frozenset(x_['nodes']) for x_ in _exc305['ekimae_group']}
 put('K305a 함께 영업한 X와 X駅前이 한 묶음(정류장은 따로 묶고 공식 환승으로 이을 것)',[x_ for x_ in _f305 if frozenset(x_[1:3]) not in _ok305],30)
-_unused305('I305a 쓰이지 않는 예외 행(invariant_exceptions ekimae_group)',{frozenset(x_[1:3]) for x_ in _f305},_ok305)
+_found305=_f305
 _f305=list(_ir305.eki_apart(_net305));_ok305={frozenset(x_['nodes']) for x_ in _exc305['eki_apart']}
 put('K305b 현행 정류장 X駅이 가까운 철도역 X와 다른 묶음(X駅은 그 역 자체라 한 묶음)',[x_ for x_ in _f305 if frozenset(x_[:2]) not in _ok305],30)
 _unused305('I305b 쓰이지 않는 예외 행(invariant_exceptions eki_apart)',{frozenset(x_[:2]) for x_ in _f305},_ok305)
@@ -4138,6 +4143,29 @@ _sfx305=collections.defaultdict(dict)
 for i_,l_,x_,s_,*k_ in n.execute("select entity_id,lang,text,source,line_id,valid_from,valid_to from name where entity_type='node'"):_sfx305[(i_,*k_)][l_]=(x_,s_)
 put('K308 일본어 역 이름의 괄호 덧이름이 한국어나 규칙으로 옮긴 영어에 없음',_ir305.suffix_dropped(_sfx305),30)
 put('K309 색 자료(color_facts.json)의 confidence는 high인데 src에 적은 등급은 그보다 낮음',_ir305.grade_differs(OVR('color_facts.json')['rows']),30)
+# K310~K322 역 묶음·환승·역 점의 전수 감사 (DESIGN §2.8·§6.1·§7.2). 규칙은 tools/station_rules.py. 사실이 그런 곳은 까닭과 함께 invariant_exceptions.json의 near_namesake·line_names·ekimae_group에,
+# 환승이 아니라고 본 쌍은 transfer-pairs-out.csv나 hub_not.json에 적는다. 예외 행은 쓰이지 않아도 지적한다
+import station_rules as _sr310
+from map_points import MapPoints as _MP310
+_pos310=_sr310.positions(m);_dot310=_sr310.dots(_MP310(m));_placed310={x_ for (x_,) in m.execute('select distinct node_id from station_platform')}
+def _judged310(title,found,key,pair,code):
+    """판정 행이 없는 것만 지적하고, 걸리지 않는 판정 행도 지적한다"""
+    known_={frozenset(x_['nodes']) for x_ in _exc305[key]};put(title,[x_ for x_ in found if pair(x_) not in known_],40)
+    _unused305(f'{code} 쓰이지 않는 판정 행(invariant_exceptions {key})',{pair(x_) for x_ in found},known_)
+put('K310 한 환승역으로 그린 현행 역들이 같은 역 묶음과 오늘 유효한 환승만으로는 이어지지 않음(끝난 환승이 다리)',_sr310.split_hubs(_net305),30)
+_judged310('K311 같은 이름의 다른 묶음이 제 묶음의 역보다 200 m 넘게 가까움(묶음을 잘못 골랐는지 볼 것)',list(_sr310.nearer_namesake(_net305,_pos310)),'near_namesake',lambda x_:frozenset((x_[0],x_[3])),'I311')
+_judged310('K312 한 노드의 두 노선이 같은 날 다른 역 이름을 씀(한 역인지 나눌지 판정 행을 적을 것)',list(_sr310.split_names(_net305,FLOOR)),'line_names',lambda x_:frozenset((x_[0],)),'I312')
+put('K313 같은 역 묶음이라는 까닭만으로 환승인데 400 m 넘게 떨어짐(문서로 가르거나 환승 표에 근거를 적을 것)',_sr310.far_same_group(_net305,_pos310),30)
+_judged310('K314 함께 영업한 어느 날 이름이 X와 X駅前·X前·X駅인 두 역이 한 묶음(판정 행을 적을 것)',list(_sr310.ekimae_ever(_net305,{x_['old'] for x_ in OVR('moved.json')}))+[x_ for x_ in _found305],'ekimae_group',lambda x_:frozenset(x_[1:3]),'I314')
+put('K315 이설 쌍의 옛 역에 정차 기록이 없음(역 연혁이 빈 역으로 이어짐)',_sr310.dead_moves(_net305),30)
+put('K316 250 m 안의 현행 역 쌍인데 환승·도보환승·판정(transfer-pairs-out.csv, hub_not.json)이 없음',_sr310.near_unjudged(_net305,_out305|HUBNOT),30)
+put('K317 도보환승의 안내 거리가 두 역 점 직선거리의 80%보다 짧음',_sr310.short_walks(_net305,_pos310),30)
+put('K318 현행 역인데 좌표가 없음',_sr310.no_position(_net305,_pos310),30)
+_kept310={x_['node'] for x_ in OVR('geometry_exceptions.json') if 'node' in x_ and 'track' in x_['checks']}
+put('K319 제자리에 두기로 적은 역(geometry_exceptions track)의 점이 다른 곳에 그려짐',_sr310.moved_off(_dot310,_pos310,_kept310),30)
+put('K320 폐역의 점이 100 m 넘게 옮겨져 이름이 다른 현행 역의 점에 겹침',_sr310.shadowed(_net305,_dot310,_pos310),30)
+put('K321 옮긴 역의 현행 점이 새 자리보다 옛 자리에 가깝게 그려짐(선로가 새 역까지 닿는지 볼 것)',_sr310.drawn_at_old(_net305,_dot310,_pos310,_placed310),30)
+put('K322 다른 묶음의 현행 역 점 둘이 5 m 안에 겹침(하나는 누를 수 없음)',_sr310.same_dot(_net305,_dot310,_placed310),30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

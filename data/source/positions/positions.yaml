@@ -6168,7 +6168,7 @@
 - {"node": "n_kitahama_keihan", "lat": 34.691799, "lon": 135.50683, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_temmabashi_keihan", "lat": 34.6902, "lon": 135.516633, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_temmabashi_keihan_old", "lat": 34.6904, "lon": 135.5186, "quality": "approx", "checked": "2026-11-14", "source": "hand"}
-- {"node": "n_katamachi_keihan_main", "lat": 34.694221, "lon": 135.529082, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
+- {"node": "n_katamachi_keihan_main", "lat": 34.693693, "lon": 135.526078, "quality": "approx", "checked": "2026-12-29", "source": "hand"}
 - {"node": "n_kyobashi_keihan", "lat": 34.696047, "lon": 135.534253, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kyobashi_keihan_old", "lat": 34.69788, "lon": 135.53433, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "N05 京阪本線 선형에서 지금 점부터 野江 쪽 200 m 추정 (회귀·audit_ext 근거 조사 R6-G relocations.json, 2026-11-12)"}
 - {"node": "n_noe", "lat": 34.707223, "lon": 135.543356, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -6248,7 +6248,7 @@
 - {"node": "n_ishiba", "lat": 35.004722, "lon": 135.875606, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shimanoseki", "lat": 35.007703, "lon": 135.870937, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_hamaotsu", "lat": 35.012092, "lon": 135.862804, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
-- {"node": "n_miidera", "lat": 35.01306, "lon": 135.85967, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_miidera", "lat": 35.01286, "lon": 135.85986, "quality": "precise", "checked": "2026-12-29", "source": "n02"}
 - {"node": "n_bessho_keihan", "lat": 35.016085, "lon": 135.85572, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "수집 EB03_19407014: 이전(1967-09-24) 전 옛 자리, N05 역 점 1950–1966"}
 - {"node": "n_otsu_shiyakusho_mae", "lat": 35.018335, "lon": 135.855463, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_keihan_otsukyo", "lat": 35.02274, "lon": 135.855521, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -6614,7 +6614,7 @@
 - {"node": "n_fukaboricho", "lat": 41.787153, "lon": 140.769947, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_keibajomae_hakodate_tram", "lat": 41.784657, "lon": 140.775268, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_komabashakomae", "lat": 41.783265, "lon": 140.779216, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_hakodate_arena_mae", "lat": 41.78189, "lon": 140.78249, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_hakodate_arena_mae", "lat": 41.782, "lon": 140.78222, "quality": "precise", "checked": "2026-12-29", "source": "n02"}
 - {"node": "n_yunokawaonsen", "lat": 41.780129, "lon": 140.784881, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yunokawa", "lat": 41.781073, "lon": 140.789902, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_izumi_chuo_sendai_city", "lat": 38.323167, "lon": 140.880796, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -8179,7 +8179,7 @@
 - {"node": "n_honmachi_4_chome", "lat": 33.847982, "lon": 132.758789, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_honmachi_5_chome", "lat": 33.851047, "lon": 132.758853, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_miyatacho", "lat": 33.843948, "lon": 132.752626, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_jr_matsuyama_ekimae", "lat": 33.84094, "lon": 132.75233, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_jr_matsuyama_ekimae", "lat": 33.840725, "lon": 132.75234, "quality": "precise", "checked": "2026-12-29", "source": "n02"}
 - {"node": "n_matsuyama_city_iyotetsu_hanazono", "lat": 33.8357, "lon": 132.76143, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_harimayabashi", "lat": 33.559558, "lon": 133.542292, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_horizume", "lat": 33.559554, "lon": 133.539231, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -8342,7 +8342,7 @@
 - {"node": "n_norfolk_hiroba", "lat": 33.955973, "lon": 130.964254, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kanmonkaikyo_mekari", "lat": 33.960627, "lon": 130.967347, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_akasako", "lat": 32.79408, "lon": 129.85716, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
-- {"node": "n_sumiyoshi_nagasaki_tram_akasako_branch", "lat": 32.7922, "lon": 129.85974, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_sumiyoshi_nagasaki_tram_akasako_branch", "lat": 32.79199, "lon": 129.85988, "quality": "precise", "checked": "2026-12-29", "source": "n02"}
 - {"node": "n_showamachidori", "lat": 32.79063, "lon": 129.860694, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_chitosemachi_nagasaki_tram", "lat": 32.78962, "lon": 129.860952, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_wakabamachi", "lat": 32.787744, "lon": 129.861596, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -12983,9 +12983,9 @@
 - {"node": "n_sankoshita", "lat": 36.372211, "lon": 140.480552, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_ikkoshita", "lat": 36.371188, "lon": 140.483157, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_higashisakumachi", "lat": 36.367987, "lon": 140.487209, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_hon_1_chome", "lat": 36.36493, "lon": 140.49071, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
-- {"node": "n_hon_3_chome", "lat": 36.36562, "lon": 140.4933, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
-- {"node": "n_hon_5_chome", "lat": 36.36598, "lon": 140.49457, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
+- {"node": "n_hon_1_chome", "lat": 36.36465, "lon": 140.487524, "quality": "approx", "checked": "2026-12-29", "source": "n05"}
+- {"node": "n_hon_3_chome", "lat": 36.365009, "lon": 140.491435, "quality": "approx", "checked": "2026-12-29", "source": "n05"}
+- {"node": "n_hon_5_chome", "lat": 36.365227, "lon": 140.49317, "quality": "approx", "checked": "2026-12-29", "source": "n05"}
 - {"node": "n_hamada_suihin", "lat": 36.366635, "lon": 140.497166, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yada_suihin", "lat": 36.357528, "lon": 140.504753, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_rokutanda", "lat": 36.352768, "lon": 140.514113, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}

@@ -350,6 +350,8 @@ M=[
  ('두 번 서는 역은 그 길이 서는 줄',CORE+'network/train_board.dart',"TrainRows placed(TrainWay way, int from, int to) => _placeOf(way, from, to)?.at ?? (from: from, to: to);","TrainRows placed(TrainWay way, int from, int to) => (from: from, to: to);"),
  ('노선별 기록은 해석한 노선',STORE+'records/record_queries.dart',"OR (c.resolve_status NOT IN ('ok', 'partial') AND EXISTS","OR (c.resolve_status IS NOT NULL AND EXISTS"),
  ('캐시를 다시 만들 때의 잠김은 다시 시도',STORE+'startup/cold_start.dart',"      if (_isTransient(e)) return again(e, StartStage.session);\n      rethrow;","      rethrow;"),
+ ('길찾기: 한 묶음이라도 갈아타지 않던 옛 역으로는 갈아타지 않음',CORE+'network/journey_finder.dart',"if (network.changesInside(place.node, node)) ?places[node]]","?places[node]]"),
+ ('갈아타지 않는 쌍은 같은 노선이면 아님',CORE+'network/network.dart'," || theirs.any((halt) => lines.contains(halt.line))) continue;",") continue;"),
  ('운행 토막의 끝날은 들지 않음',CORE+'date/period.dart',"_le(window.from, day) && _lt(day, window.to)","_le(window.from, day) && _le(day, window.to)"),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을

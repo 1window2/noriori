@@ -1,5 +1,5 @@
 {
- "설명": "검사 예외. on_date는 날짜별 도달성 검사(tools/invariants.py), split_today·reading_near·km_long·start_after_end·gauge_current·group_far는 tools/audit_db.py가 읽는다(group_far는 K07: 같은 역 묶음 안에서 승강장이 실제로 400 m 넘게 떨어진 같은 이름 쌍). ekimae_group(K305a: 함께 영업한 X와 X駅前이 한 묶음)·eki_apart(K305b: X駅이 X와 다른 묶음)·joint_unused(K306: 선로는 이어졌는데 이어 달리는 열차가 없는 분기)도 audit_db가 읽는다(start_after_end·gauge_current는 사실 조사를 기다리는 행이라 값이 정해지면 지운다. 쓰이지 않으면 오류). on_date: 사실 데이터는 그대로 두고, 지금 모델로 그날 날짜를 붙여 넣을 수 없는 구간만 사유와 함께 적는다. 사용자 결정이 있어야 더한다",
+ "설명": "검사 예외. on_date는 날짜별 도달성 검사(tools/invariants.py), split_today·reading_near·km_long·start_after_end·gauge_current·group_far는 tools/audit_db.py가 읽는다(group_far는 K07: 같은 역 묶음 안에서 승강장이 실제로 400 m 넘게 떨어진 같은 이름 쌍). ekimae_group(K305a·K314: 함께 영업한 어느 날 이름이 X와 X駅前·X前·X駅인 두 역이 한 묶음)·line_names(K312: 한 노드의 두 노선이 같은 날 다른 역 이름을 쓴 곳을 한 역으로 둔 판정)·near_namesake(K311: 같은 이름의 다른 묶음이 제 묶음보다 가까운 곳의 판정)·eki_apart(K305b: X駅이 X와 다른 묶음)·joint_unused(K306: 선로는 이어졌는데 이어 달리는 열차가 없는 분기)도 audit_db가 읽는다(start_after_end·gauge_current는 사실 조사를 기다리는 행이라 값이 정해지면 지운다. 쓰이지 않으면 오류). on_date: 사실 데이터는 그대로 두고, 지금 모델로 그날 날짜를 붙여 넣을 수 없는 구간만 사유와 함께 적는다. 사용자 결정이 있어야 더한다",
  "on_date": [
 {"line": "l_kurobe_gorge_main_line", "a": "n_kuronagi", "b": "n_sasadaira", "from": "2024-04-25", "to": "2024-10-04", "why": "黒部峡谷鉄道 能登半島地震 뒤 宇奈月–猫又 折返し 운행 중 猫又·笹平에서 내릴 수 없던 때: 열차 안에서 기다렸다 돌아가 역에서 역으로 기록할 승차가 없다(tetsudo-ch.com/12951176 「猫又駅では降車できません」, trafficnews.jp/post/568688 「一般供用は2024年10月5日に始まり」). 운휴가 아니라 기록 대상 밖이다 (사용자 결정 2026-11-24)"},
 {"line": "l_kurobe_gorge_main_line", "a": "n_sasadaira", "b": "n_dashidaira", "from": "2024-04-25", "to": "2024-10-04", "why": "黒部峡谷鉄道 能登半島地震 뒤 宇奈月–猫又 折返し 운행 중 猫又·笹平에서 내릴 수 없던 때: 열차 안에서 기다렸다 돌아가 역에서 역으로 기록할 승차가 없다(tetsudo-ch.com/12951176 「猫又駅では降車できません」, trafficnews.jp/post/568688 「一般供用は2024年10月5日に始まり」). 운휴가 아니라 기록 대상 밖이다 (사용자 결정 2026-11-24)"},
@@ -35,10 +35,19 @@
   {"nodes": ["n_asakusa_toei", "n_asakusa_tokyo_metro"], "why": "浅草 都営浅草線↔銀座線 浅草: 같은 역 묶음(환승 쌍 1960-12-04~). 銀座線 노드 좌표가 東武 浅草와 같은 station_database 값이라 430 m로 재짐(실제 승강장 사이는 약 300 m) (9회차 DB-15)"}
  ],
  "ekimae_group": [
-  {"nodes": ["n_chofu", "n_chofu_sanyo"], "why": "長府(山陽本線)와 山陽電気軌道 長府駅前(~1969-10-30): 폐선 시절의 묶음이라 지금 화면·환승에 영향이 없다. 당시 회사의 환승 안내를 찾으면 나누고 공식 환승으로 잇는다 (2026-12-29)"},
-  {"nodes": ["n_shimonoseki", "n_shimonoseki_sanyo"], "why": "下関(山陽本線)와 山陽電気軌道 下関駅前(~1971-02-07): 長府와 같은 까닭 (2026-12-29)"},
   {"nodes": ["n_gomenmachi_aki_line", "n_gomenmachi_tosaden_kotsu"], "why": "土佐電気鉄道 安芸線 後免町(1974-04-01 폐선)와 軌道線 後免町駅前: 安芸線 열차가 軌道線으로 바로 들어가던 같은 회사의 역이다. 당시 역 안내를 찾으면 다시 판정한다 (2026-12-29)"},
-  {"nodes": ["n_tajimi", "n_tajimi_tono"], "why": "多治見(中央本線)와 東濃鉄道 笠原線 多治見駅前: 폐선 시절의 묶음이라 지금 화면·환승에 영향이 없다. 당시 환승 안내를 찾으면 나눈다 (2026-12-29)"}
+  {"nodes": ["n_tajimi", "n_tajimi_tono"], "why": "東濃鉄道 笠原線은 1937-06-01에 국철 多治見駅으로 들어갔고, 1958년 여객 폐지 때도 「笠原線の多治見駅が廃止」로 적혀 역 안의 승강장이라 한 묶음이 맞다. 多治見駅前은 그 승강장의 이름이다. 위키백과 笠原鉄道·笠原線 https://ja.wikipedia.org/w/index.php?oldid=110409868 · 多治見駅 https://ja.wikipedia.org/w/index.php?oldid=112317696 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_noda", "n_noda_osaka_city"], "why": "大阪市電의 정류장이 野田駅前에서 역과 같은 野田로 이름을 바꿈. 역 앞 정류장이 역과 같은 이름이 된 곳이라 한 묶음이 맞다 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_suma", "n_suma_kobe_city"], "why": "神戸市電 須磨駅: 이름이 「X駅」인 정류장은 그 역 자체라 한 묶음이 맞다 (DESIGN §2.8). 위키백과 神戸市電須磨線 https://ja.wikipedia.org/w/index.php?oldid=111147052 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_hodogaya", "n_hodogaya_idogaya"], "why": "横浜市電 保土ヶ谷駅: 「X駅」은 그 역 자체라 한 묶음이 맞다 (DESIGN §2.8) (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_fukui", "n_fukui_fukui"], "why": "福井鉄道 福井駅: 「X駅」은 그 역 자체라 한 묶음이 맞다 (DESIGN §2.8) (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_fukui_echizen", "n_fukui_fukui"], "why": "위와 같다: 福井鉄道 福井駅과 えちぜん鉄道 福井 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_takaoka", "n_takaoka_manyosen"], "why": "万葉線 高岡駅: 「X駅」은 그 역 자체라 한 묶음이 맞다 (DESIGN §2.8) (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_toyama", "n_toyamaeki_toyama_chiho"], "why": "富山地方鉄道 富山駅 정류장: 신칸센 고가 아래에 있고 「X駅」이라 한 묶음이 맞다 (DESIGN §2.8) (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_hiroshima", "n_hiroshima_hiroden"], "why": "広島電鉄의 정류장 이름이 広島駅前에서 지금의 広島駅으로 바뀜. 「X駅」은 그 역 자체라 한 묶음이 맞다 (DESIGN §2.8) (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_yokogawa", "n_yokogawa_hiroden"], "why": "広島電鉄의 정류장 이름이 横川駅前에서 지금의 横川駅으로 바뀜. 위와 같다 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_kami_kumamoto", "n_kami_kumamoto_kumamoto_city"], "why": "熊本市電의 정류장 이름이 上熊本駅前에서 역과 같은 上熊本로 바뀜. 역과 같은 이름이 된 곳이라 한 묶음이 맞다 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_kami_kumamoto_kumamoto", "n_kami_kumamoto_kumamoto_city"], "why": "위와 같다: 熊本電鉄 上熊本과 熊本市電 上熊本 (역 묶음·환승 전수 감사 2026-12-29)"}
  ],
  "eki_apart": [
   {"nodes": ["n_matsuyama_city_iyotetsu_hanazono", "n_matsuyama_city_iyotetsu_gunchu"], "why": "伊予鉄道 松山市駅(시내선)과 松山市(교외선)는 회사가 정류장 번호와 역 번호를 따로 붙인 두 역이고 공식 환승으로 이어져 있다. 묶음을 합치면 이미 기록한 방문 역 수가 줄어 따로 둔다 (결정 2026-12-29)"}
@@ -52,5 +61,17 @@
   {"group": "g_hatchobori_hiroden", "lines": ["l_hakushima_line", "l_hiroden_main_line"], "why": "広島電鉄 白島線(9号線)은 八丁堀–白島만 오간다. 本線 직통은 지금 없다 (전국 분기 대조 2026-12-29)"},
   {"group": "g_katabiranotsuji", "lines": ["l_arashiyama_main_line", "l_kitano_line"], "why": "嵐電 北野線 열차는 帷子ノ辻에서 끝나고 嵐山本線과는 갈아탄다 (전국 분기 대조 2026-12-29)"},
   {"group": "g_korimoto_kagoshima_city", "lines": ["l_taniyama_line", "l_toso_line"], "why": "鹿児島市電 2系統은 唐湊線의 郡元에서 끝난다. 谷山線의 涙橋 쪽으로 이어 달리지 않는다 (전국 분기 대조 2026-12-29)"}
+ ],
+ "line_names": [
+  {"nodes": ["n_anamizu"], "why": "穴水: のと鉄道이 1988~1991년에 能登線 쪽만 のと穴水로 부름. 같은 구내이고 七尾線과 선로가 이어짐. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 穴水駅 https://ja.wikipedia.org/w/index.php?oldid=109561597 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_ginza"], "why": "銀座: 丸ノ内線 역은 1964-08-29까지 西銀座였고 日比谷線이 열리며 한 역이 됨. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 銀座駅 https://ja.wikipedia.org/w/index.php?oldid=112296657 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_hiroden_nishi_hiroshima"], "why": "広電西広島: 市内線 정류장 己斐와 宮島線 역이 붙어 있었고 1962년부터 직통, 2001년에 합침. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 広電西広島（己斐）駅 https://ja.wikipedia.org/w/index.php?oldid=111875593 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_hommachi"], "why": "本町: 四つ橋線 역은 1969-07-01까지 信濃橋였고 中央線 역이 완성되며 한 역이 됨. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 本町駅 https://ja.wikipedia.org/w/index.php?oldid=112088041 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_kawabe"], "why": "川部: 弘南鉄道이 1984~1986년에 黒石線 쪽만 弘南川部로 부름. 같은 구내의 역. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 川部駅 https://ja.wikipedia.org/w/index.php?oldid=111942595 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_namba_osaka_metro"], "why": "なんば: 四つ橋線 역은 1970-03-11까지 難波元町였고 千日前線이 열리며 한 역이 됨. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 難波駅 (Osaka Metro) https://ja.wikipedia.org/w/index.php?oldid=111063556 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_nishi_15_chome"], "why": "西15丁目: 1965~1973년에 一条線 쪽만 医大病院前로 부름. 두 정류장이 네거리의 북쪽과 남쪽에 있음. 지금은 회사가 한 역으로 다루므로 노드를 나누지 않고, 그때의 이름은 노선 한정 이름으로 보인다. 위키백과 西15丁目停留場 https://ja.wikipedia.org/w/index.php?oldid=108278887 (역 묶음·환승 전수 감사 2026-12-29)"},
+  {"nodes": ["n_nishi_5_chome"], "why": "西五丁目: 鉄北線 정류장은 西5丁目로 적음. 숫자 표기만 다른 같은 정류장이다 (역 묶음·환승 전수 감사 2026-12-29)"}
+ ],
+ "near_namesake": [
  ]
 }
