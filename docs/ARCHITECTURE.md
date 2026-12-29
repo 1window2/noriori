@@ -199,7 +199,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | 주변국 육상 국경선·국명 자리 | 앱의 `foreign_borders.g.dart` | `tools/gen_foreign_borders.py`가 `data/base/foreign_border.geojson`(Natural Earth 10m 국경선)에서 만듦. 국명은 앱 번역 `countryNames` |
 | 지명 (일반·지형 지도) | 앱의 `place_labels.g.dart` | `tools/gen_place_labels.py`가 `data/base/pref.geojson`과 `places.csv`에서 만듦. 온라인 배경의 지명은 쓰지 않음 |
 | 온라인 배경 | OpenFreeMap | 내장 배경 위에 호수와 강을 더하고, 일반·지형 지도면 도로·건물·도로 번호를, 지형 지도면 숲·강줄기도 더함. 없어도 지도가 보여야 함. 내장 배경이 없을 때의 대역이 아님: 육지와 경계는 내장 배경에서만 오고(영토 표시), 내장 배경이 없으면 빈 바탕에 선로만 그림 |
-| 선로(`edge`), 역(`station`), 표식(`marker`) | `rail.pmtiles` | 판별 파일. `edge` 레이어는 국토지리원 RailCL(PDL 1.0, 현행 대부분), N02 2020·2024판(CC BY 4.0), N02 2005·2008·2015판(商用可), N05 2024판(非商用), 손으로 확인한 선형을 구간마다 하나씩 씀. 조건은 출처별 파일에 있음 (§4.0) |
+| 선로(`edge`), 역(`station`), 표식(`marker`) | `rail.pmtiles` | 판별 파일. `edge` 레이어는 국토지리원 RailCL(PDL 1.0, 현행 대부분), N02 2020·2024·2025판(CC BY 4.0), N02 2005·2008·2015판(商用可), N05 2024판(非商用), 손으로 확인한 선형을 구간마다 하나씩 씀. 조건은 출처별 파일에 있음 (§4.0) |
 | OSM 선로와 그 선에 맞춘 역 점 (ODbL) | `rail-osm.pmtiles` | N02에 없어 OSM으로 그린 edge. 현행 일부도 여기에만 있음. 형식상 선택 파일이지만 배포하는 모든 팩에 넣음. 라이선스 때문에 파일만 분리. 같은 edge 번호 `n`을 씀 |
 | 탑승 표시 | 필터 식 (아래) | 저장할 때 `ride_edge`에서 갱신 |
 | 위치 미확인 표식 | 빌드가 만든 `map_marker` 행 | 선이 없는 폐지 구간에만 (DESIGN §7.3). 수는 `docs/db-status.md` |
@@ -490,7 +490,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 |---|---|
 | 원본 폴더 | 출처마다 `data/imports/<출처>/` (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `gsi`, `naturalearth`, `glyphs`). git에 넣지 않습니다. 판, 받은 날, 해시는 `data/sources.lock`. 공개 ID 표는 원천이 아니라 추적 파일 `data/ids/id_map.json` |
 | 값의 출처 | `data/source`의 값마다 `source` 태그를 둡니다 (예: km `noritsubushi`, 좌표 `station_database`·`n02`·`n05`·`wikidata`·`hand`). 이름의 `source`는 근거이고, 나무위키 제목이 있으면 규칙과 같아도 `namuwiki` |
-| 선형 | 출처별 파일 `data/source/geometry/gsi.yaml`(국토지리원 RailCL, PDL 1.0), `n02.yaml`(N02 2020·2024판, CC BY 4.0), `n02_legacy.yaml`(2005·2008·2015판, 商用可), `n05.yaml`(N05 2024판, 非商用), `osm.yaml`(ODbL 1.0). 조건은 `geometry/LICENSE.md` |
+| 선형 | 출처별 파일 `data/source/geometry/gsi.yaml`(국토지리원 RailCL, PDL 1.0), `n02.yaml`(N02 2020·2024·2025판, CC BY 4.0), `n02_legacy.yaml`(2005·2008·2015판, 商用可), `n05.yaml`(N05 2024판, 非商用), `osm.yaml`(ODbL 1.0). 조건은 `geometry/LICENSE.md` |
 | 선형 고르기 | edge마다 하나. 현행은 RailCL이 먼저이고 대응이 맞지 않은 칸만 N02 → OSM (2026-12-14). 폐선은 N02 최신 판부터 → OSM → N05. 폐선의 OSM 경로는 N05와 대조해 받아들이고(`overrides/closed_geometry.json`), 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어지면 N05 (`data/README.md`) |
 | 배포 | RailCL, N02, N05, 손으로 확인한 선형은 `rail.pmtiles`의 `edge` 레이어에 함께 둡니다. OSM은 `rail-osm.pmtiles`에만 둡니다. `master.sqlite`, `names.sqlite`, 역의 원래 좌표에는 OSM 값을 넣지 않습니다 |
 | 출처 표시 | 앱의 데이터 출처 화면(`/settings/sources`)과 `data/NOTICE.md`에 출처와 파일별 조건 |

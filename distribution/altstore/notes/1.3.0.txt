@@ -58,11 +58,13 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-30.1
+Data Edition 2026-12-30.2
 • Past timetables added for 274 named trains, over 1,640 timetable versions in all, with complete stop lists for 1,350
 • Start dates of about 2,300 station numbers corrected or narrowed down
 • Through trains between lines are recognised from the day they began, known for 139 of the 161 routes
 • 50 corrections to services, station numbers, symbols and former names
+• Junctions placed on the real switches and their track redrawn, such as Biwajima and Sagami-Ono, and between the Seibu Chichibu and Chichibu lines
+• Distances by prefecture corrected for 14 sections that cross a prefectural border
 • 21 closed stations missing since 1950 added, such as Shiodome and Sendaiko
 • Stations that only shared a name, such as Hankyu and Hanshin Kasuganomichi, are now separate, and transfers that never existed there are gone
 • The Nagasaki tram stops Nishihamano-machi and Hamano-machi Arcade are now separate. A ride logged for the arcade before this update shows Nishihamano-machi, so choose the arcade again on that ride
