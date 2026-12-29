@@ -6493,7 +6493,41 @@
    "read": "2026-12-23",
    "plain": "총칭",
    "plain_src": "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  }
+  },
+  "marks": [
+   {
+    "route": "r_tohoku_shinkansen",
+    "from": "n_tokyo",
+    "to": "n_omiya",
+    "valid_from": "2015-03-14",
+    "pictogram": "jr_east_shinkansen",
+    "pictogram_src": "노선 줄(line_mark.json)과 같은 그림. JR東日本 구간. 계통의 첫날에는 이미 지금 그림: 2014-03-12 八戸駅 개찰구 https://commons.wikimedia.org/wiki/File:Hachinohe_station_ticket_gate_2014-03-12.JPG (medium)"
+   },
+   {
+    "route": "r_joetsu_shinkansen",
+    "from": "n_omiya",
+    "to": "n_takasaki",
+    "valid_from": "[2015-03-14..2016-07-16]",
+    "pictogram": "jr_east_shinkansen",
+    "pictogram_src": "노선 줄(line_mark.json)과 같은 그림. JR東日本 구간. 뒤 끝은 2016-07-16 大宮駅 개찰구의 지금 그림 https://commons.wikimedia.org/wiki/File:Omiya-Sta-CS-Gate.JPG (medium)"
+   },
+   {
+    "route": "r_hokuriku_shinkansen",
+    "from": "n_takasaki",
+    "to": "n_joetsumyoko",
+    "valid_from": "[2015-03-14..2018-03-19]",
+    "pictogram": "jr_east_shinkansen",
+    "pictogram_src": "노선 줄(line_mark.json)과 같은 그림. JR東日本 구간. 뒤 끝은 2018-03-19 長野駅 개찰구의 지금 그림 https://commons.wikimedia.org/wiki/File:Nagano_Station_Shinkansen_Gate_2018.jpg (medium)"
+   },
+   {
+    "route": "r_hokuriku_shinkansen",
+    "from": "n_joetsumyoko",
+    "to": "n_tsuruga",
+    "valid_from": "2015-03-14",
+    "pictogram": "jr_west_shinkansen",
+    "pictogram_src": "노선 줄(line_mark.json)과 같은 그림. 上越妙高 서쪽은 JR西日本 구간. 개업일에 보관된 공식 노선도의 범례 https://web.archive.org/web/20150314141746/http://www.jr-odekake.net/eki/pdf/ubn.pdf (medium-high)"
+   }
+  ]
  },
  {
   "id": "s_nagano_shinkansen",
@@ -9567,6 +9601,9 @@
     ]
    }
   ],
+  "code": "M",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2015年時点の公式ホームページの運賃表において…使用」(WILLER 이관 2015-04-01) (medium; 기호 시작 2015-04-01 (재조사 2026-12-28, high(F·M) / medium-high(T)): 회사 2015년 4월 1일 발표: 운행 개시와 함께 역 간판을 새로 바꿈. 발표에 붙은 역명판 그림에서 宮津 14·M13·F13을 눈으로 읽음 https://web.archive.org/web/20150402162347/http://trains.willer.co.jp/news/2015/0402.html ; https://web.archive.org/web/2015/http://trains.willer.co.jp/news/2015/img/20150401_2.jpg . 앞서 적은 값은 [2015-04-01..2015-12-31])",
+  "valid_from": "2015-04-01",
   "operator": "WILLER TRAINS（京都丹後鉄道）",
   "_level": "medium",
   "_unverified": [
@@ -9626,6 +9663,9 @@
     ]
    }
   ],
+  "code": "T",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2015年時点の公式ホームページの運賃表において…使用」(WILLER 이관 2015-04-01) (medium; 기호 시작 2015-04-01 (재조사 2026-12-28, high(F·M) / medium-high(T)): 회사 2015년 4월 1일 발표: 운행 개시와 함께 역 간판을 새로 바꿈. 발표에 붙은 역명판 그림에서 宮津 14·M13·F13을 눈으로 읽음 https://web.archive.org/web/20150402162347/http://trains.willer.co.jp/news/2015/0402.html ; https://web.archive.org/web/2015/http://trains.willer.co.jp/news/2015/img/20150401_2.jpg . 앞서 적은 값은 [2015-04-01..2015-12-31])",
+  "valid_from": "2015-04-01",
   "operator": "WILLER TRAINS（京都丹後鉄道）",
   "_level": "medium",
   "_unverified": [
@@ -38423,6 +38463,16 @@
     ]
    }
   ],
+  "code": "TK",
+  "code_src": "JR四国 번호 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01) 「TK26–TK40」 ; 2011-04-01 판 https://web.archive.org/web/20131031183545id_/http://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (high) ; 시작 2006-03-01은 https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium)",
+  "shape": {
+   "frame": "circle",
+   "style": "ring",
+   "ink": "000000",
+   "fill": "9C9A9B"
+  },
+  "shape_src": "JR四国 역 번호 안내의 기호 그림 https://www.jr-shikoku.co.jp/01_trainbus/st_number/index.shtm 과 번호 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01): 회색 #9C9A9B 고리 안 흰 바탕에 검은 글자 (2026-12-26 열람, high)",
+  "valid_from": "2006-03-01",
   "_level": "high",
   "_unverified": [
    "이 구간을 따로 안내하기 시작한 날을 모름(시작은 범위로 적음)"

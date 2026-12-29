@@ -7,6 +7,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dir
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
 from common import decode_polyline
+from line_ends import point_gap_m
 B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')
 C=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8'))['cases']
 m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.join(B,'names.sqlite'))
@@ -233,6 +234,8 @@ def judge(c):
     if k=='svhue':return [h for h,a_,b_ in m.execute('select hex,valid_from_lo,valid_to_hi from service_hue where service_id=?',(c['service'],)) if a_<=c['day']<b_]==([c['hex']] if c['hex'] else [])
     # 운행 계통이 그날(day) 전 구간에 다는 기호(service_mark). code가 null이면 줄이 없음
     if k=='svmark':return [h for h,a_,b_ in m.execute('select code,valid_from_lo,valid_to_hi from service_mark where service_id=? and route_id is null',(c['service'],)) if a_<=c['day']<b_]==([c['code']] if c['code'] else [])
+    # svpict: 글자 없는 기호(그림만)를 계통이 그날 가짐. 구간 행도 센다 (1.3.0 上越·北陸新幹線)
+    if k=='svpict':return any(a_<=c['day']<b_ for a_,b_ in m.execute('select valid_from_lo,valid_to_hi from service_mark where service_id=? and code is null and emblem is not null',(c['service'],)))
     # lnmark: 노선(line)의 기호(code) 행 가운데 시작이 적은 글(valid_from) 그대로인 행이 있다. 회사 자료로 좁힌 시작이 넓은 범위로 되돌아가는 것을 잡는다
     if k=='lnmark':return bool(m.execute('select 1 from line_mark where line_id=? and code=? and valid_from=?',(c['line'],c['code'],c['valid_from'])).fetchone())
     # 계통의 이웃한 두 노드 사이가 그날(day) 받는 노선 색(line_hue)
@@ -258,6 +261,13 @@ def judge(c):
     if k=='lineperiod':return (c['line'],c['name'],c['valid_from']) in LP
     if k=='pos':
         p=POS.get(c['node']);return bool(p) and math.hypot((p[0]-c['lat'])*111,(p[1]-c['lon'])*91)<.03
+    # 역 좌표가 제 노선 위에 있고 엇갈리는 다른 노선에서는 떨어져 있음 (1.3.0 大手町駅前: 엇갈리는 高浜線 위에 점이 섰다)
+    if k=='online':
+        def far_(l_):
+            p=POS.get(c['node']);kx=111320*math.cos(math.radians(p[0]));best=math.inf
+            for (g_,) in m.execute('select distinct s.polyline from edge_shape s join edge_attr a on a.edge_id=s.edge_id where a.line_id=?',(l_,)):best=min(best,point_gap_m((p[1],p[0]),decode_polyline(g_,order='lonlat')))
+            return best
+        return c['node'] in POS and far_(c['line'])<=2 and far_(c['other'])>=c['m']
     if k=='absent':return c['node'] not in NODES
     # 계통 위 역의 누적 km (공식 기점 한 줄 축: 三河線·頸城鉄道·横荘線, 시대 km: 大畑線)
     if k=='stopkm':return any(x is not None and abs(x-c['km'])<.05 for x in SKM[c['route'],c['node']])
