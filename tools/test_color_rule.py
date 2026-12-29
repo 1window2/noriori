@@ -102,6 +102,10 @@ lone=[S('L線（一–二）'),L('L線')]
 eq(marks([mk('L','X')],called=lone),[('s_fast',None,'ongoing','X','m_X')],'노선의 이름을 쓰는 계통의 기호')
 eq(marks([mk('L','X',f='[2015-01-01..2015-02-01]',u='2018-01-01')],called=lone),[('s_fast','[2015-01-01..2015-02-01]','2018-01-01','X','m_X')],'기간은 받은 줄의 글 그대로')
 eq([marks(v,called=lone) for v in ([mk('L','X'),mk('L',None,'R','n0','n2')],[mk('L','X'),mk('L','Y','R','n0','n2')],[mk('L',None)],[])],[[]]*4,'기호 없는 구간이 있거나 기호가 둘이거나 없음')
+# 글자 없는 그림 기호(신칸센)도 받는다. 1.3.0 앞에는 글자만 보아 上越新幹線 계통에 그림이 없었다
+pic=lambda i,e,*p:(i,)+(p or (None,)*3)+(None,'ongoing',None,None,e,'자료')
+eq(marks([pic('L','train')],called=lone),[('s_fast',None,'ongoing',None,'train')],'글자 없는 그림만 있는 노선의 이름')
+eq([marks(v,called=lone) for v in ([pic('L','east','R','n0','n2'),pic('L','west','R','n2','n6')],[pic('L','train'),mk('L',None,'R','n0','n2')])],[[]]*2,'그림이 둘이거나 그림 없는 구간이 있음')
 eq(marks([mk('L','X')],[mk('s_fast','Z',u='1990-01-01')],lone),[],'제 줄이 있으면 옛 줄이라도 그것만')
 eq(marks([mk('L','X')],called=[S('乙線（一–二）'),L('L線')]),[],'이름이 다름')
 eq(marks([mk('L','X','R','n0','n3')],called=[S('甲線（一–二）')],names=[name('甲線',0,3,valid_from='2005-01-01',valid_to='2010-01-01')]),[('s_fast','2005-01-01','2010-01-01','X','m_X')],'구간의 이름, 그 이름을 쓰는 날에만')
@@ -120,12 +124,16 @@ eq([bool(colors.company_bad(firm('B',RED))),bool(colors.company_bad(dict(firm('B
 # 빈 표나 칸이 빈 줄은 걸린다
 _f=dict(rows=[fact('line',RED)],names=[name('X',0,1)]);_c=dict(rows=[firm('B',RED)],not_found=[dict(operator='A',why='까닭',read_on='2026-12-23')])
 eq(colors.color_problems(_f,_c),[],'온전한 색 표')
+# 목록 문서의 列車種別案内色 표는 노선 색의 근거가 아니다(1.3.0: 西鉄 天神大牟田線에 Nライナー의 색)
+_at=lambda n:bool(colors.fact_bad(dict(fact('line',RED,who='list'),src=f'jawiki 日本の鉄道ラインカラー一覧 oldid 111206322, section X, line {n}')))
+eq([_at(2682),_at(2675),_at(2674),_at(3106)],[True,True,False,False],'열차 종별 안내색 표의 줄')
 for d,k in ((_f,'rows'),(_f,'names'),(_c,'rows'),(_c,'not_found')):e={**d,k:[]};eq(bool(colors.color_problems(*((e,_c) if d is _f else (_f,e)))),True,'빈 표 '+k)
 for k in ('operator','why','read_on'):eq(bool(colors.color_problems(_f,{**_c,'not_found':[dict(_c['not_found'][0],**{k:''})]})),True,'찾지 못한 회사 줄의 빈 칸 '+k)
 # 기호 행에는 색이 없다: 색 칸이 다시 생기면 컴파일이 멈춘다(tools/colors.py STRAY). 기호를 쓰지 않는 구간과 기호 없는 안내 구간에는 근거가 있어야 한다
 eq([colors.stray({'line':'l_a',k:'#112233'}) for k in ('code','color','color_src','color_unused','own_color')],[[],['color'],['color_src'],['color_unused'],['own_color']],'기호 행의 색 칸')
 sec=dict(route='r_a',to='n_b',no_code=True,no_code_src='노선도 (high)');sec['from']='n_a';mbad=lambda x:any(b for *_,b in colors.check(x,'line'))
 eq([mbad(sec),mbad(dict(sec,code='A',code_src='노선도 (high)')),mbad(dict(sec,no_code_src='')),mbad(dict(no_code=True,no_code_src='노선도 (high)'))],[False,True,True,True],'기호를 쓰지 않는 구간')
+eq([any(b for *_,b in colors.check(dict(x,pictogram='train',pictogram_src='안내판'),k)) for x,k in ((dict(),'line'),(dict(),'service'),(dict(route='r_a',to='n_b',**{'from':'n_a'}),'service'))],[False,True,False],'글자 없는 기호는 노선 행과 계통의 구간 행에')
 guide=dict(sec,badge=True);eq([bool(colors.badge_bad(x,k)) for x,k in ((guide,'line'),(dict(guide,badge_src='애칭 줄'),'line'),(dict(guide,code='S'),'line'),(dict(guide,code='S'),'service'))],[True,False,False,True],'안내 구간')
 # 회사 자료의 기호 색을 목록이나 문서의 색이 이기면 걸린다. 무채색, 회사 자료가 아닌 그림, 모든 노선이 같이 쓰는 색, shared 줄이 있는 색은 아니다
 mark=lambda l='L',h=BLUE,own=True,f='2010-01-01',t_='9999-12-31':(l,None,None,None,f,t_,'B',h,own)

@@ -318,9 +318,18 @@ String _folded(String name) => name
     .replaceAll(RegExp(r'[\s\u2060\u0304\u0302\-\u2010-\u2015]'), '')
     .replaceAllMapped(RegExp('[āīūēōâîûêô]'), (m) => _longVowels[m[0]]!);
 
+/// 앞 구간이 [off]에서 끝나고 뒤 구간이 [on]에서 시작하는 경계의 이름. 운행 계통이 두 역에 걸쳐 넘어갔으면([hop]) 걷지 않았으므로 열차가 서는 역의
+/// 이름만이다(伊予鉄道 6系統의 本町一丁目).
+StopTitle boundaryTitle(ServiceHop? hop, TransferKind? kind, String off, String on) =>
+    hop == null ? StopTitle.change(kind, off, on) : StopTitle(hop.atAfter ? on : off);
+
+/// 운행 계통이 두 역에 걸쳐 넘어간 경계에서 서지 않고 지난, [boundaryTitle]이 적지 않은 역의 이름. 없으면 null이다.
+String? passingAt(ServiceHop? hop, String off, String on) =>
+    hop == null || hop.haltsBefore && hop.haltsAfter ? null : (hop.atAfter ? off : on);
+
 /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 갈래는 [day]의 것이다.
 StopTitle _changeName(Network network, Map<String, String> names, String a, String b, DateSpan? day) =>
-    StopTitle.change(network.transferKind(a, b, day), nameIn(names, a), nameIn(names, b));
+    boundaryTitle(serviceHopBetween(network, a, b, day), network.transferKind(a, b, day), nameIn(names, a), nameIn(names, b));
 
 /// 한 노드에 나란히 적는 역 이름들(「大阪 · 梅田」). 같은 이름은 한 번만 적는다.
 StopTitle _together(List<String> names) {
@@ -392,13 +401,17 @@ List<ChainStop> chainStops(
       () {
         final b = segments[k].last;
         final call = b < calls.length ? calls[b] : null;
-        final transfer = network.transferKind(legs[b].to, legs[b + 1].from, journey.day);
-        final name = b < labels.length ? labels[b].to : legs[b].to;
+        final hop = call?.hop;
+        // 계통이 이어 달린 두 역은 걸은 자리가 아니라 열차가 서는 한 역이다
+        final transfer = hop != null ? TransferKind.direct : network.transferKind(legs[b].to, legs[b + 1].from, journey.day);
+        final off = b < labels.length ? labels[b].to : legs[b].to;
+        final on = b + 1 < labels.length ? labels[b + 1].from : null;
+        final name = boundaryTitle(hop, transfer, off, on ?? off).name;
         return ChainStop(
-          node: legs[b].to,
+          node: hop?.atAfter ?? false ? legs[b + 1].from : legs[b].to,
           name: name,
           transfer: transfer,
-          walkName: StopTitle.change(transfer, name, b + 1 < labels.length ? labels[b + 1].from : null).next,
+          walkName: StopTitle.change(transfer, name, on).next,
           twin: twinAt(b, transfer),
           mark: stopMarkOf(call, transfer, alighted: b < resting.length ? resting[b] : call?.defaultAlighted ?? true),
           via: journey.viaAt(b) != null || call?.kind == BoundaryKind.via,
@@ -537,14 +550,15 @@ ChoiceView _viewOf(
     combined: combined,
     estimated: estimated,
     steps: steps,
-    stopCount: stopCount ?? [for (final stops in stopsOfLegs(network, journey, marks, trains: trains)) stops.stopCount].fold(0, (sum, n) => sum + n),
+    stopCount: stopCount ?? [for (final stops in stopsOfLegs(network, journey, marks, calls: calls, trains: trains)) stops.stopCount].fold(0, (sum, n) => sum + n),
   );
 }
 
 /// 구간마다 열차가 서는 역 ([legStops]). [passes]면 정차역을 아는 애칭 열차의 구간에 지나는 역도 끼운다. 날짜를 모르고 이제 다니지 않는 열차는 언제의
-/// 역을 지났는지 몰라 끼우지 않는다. [on]은 날짜를 모르는 저장된 경로의 역을 셀 날([stopDay])이다.
-List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks, {RouteTrains? trains, bool passes = false, DateSpan? on}) {
+/// 역을 지났는지 몰라 끼우지 않는다. [calls]는 경계마다의 판정이고, 두 역에 걸쳐 넘어간 계통이 어느 역에 서는지 본다. [on]은 날짜를 모르는 저장된 경로의 역을 셀 날([stopDay])이다.
+List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks, {required List<BoundaryCall> calls, RouteTrains? trains, bool passes = false, DateSpan? on}) {
   final named = NamedTrains.of(network);
+  ServiceHop? hop(int b) => b < 0 || b >= calls.length ? null : calls[b].hop;
   // 앉은 채 지나는 구간들을 함께 보아 그 갈래와 방향의 정차역만 쓴다(ひだ의 大阪 발착은 名古屋 발착보다 적게 선다)
   List<JourneyLeg> ridden(int i) {
     var first = i, last = i;
@@ -560,14 +574,16 @@ List<LegStops> stopsOfLegs(Network network, Journey journey, List<LegMark> marks
   return [
     for (final (i, mark) in marks.indexed)
       if (trains?.nameAt(i) == null)
-        legStops(network, journey, i, mark, on: on)
+        legStops(network, journey, i, mark, on: on, before: hop(i - 1), after: hop(i))
       else if (named.stopsOf(trains!.trains[i]!, date: journey.dated ? journey.day : null, legs: rideLegsOf(ridden(i))) case final stops)
         legStops(network, journey, i, mark,
             halts: stops?.groups,
             passes: passes &&
                 (stops?.certain ?? false) &&
                 (journey.dated || named.train(trains.trains[i]!)?.editions.lastOrNull?.period.ended == false),
-            on: on),
+            on: on,
+            before: hop(i - 1),
+            after: hop(i)),
   ];
 }
 

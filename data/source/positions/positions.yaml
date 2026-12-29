@@ -15093,6 +15093,6 @@
 - {"node": "n_azumada_old", "lat": 34.764093, "lon": 137.412362, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
 - {"node": "n_otebashi_toyohashi", "lat": 34.762889, "lon": 137.389875, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
 - {"node": "n_kumanomae_nippori_toneri", "lat": 35.74864, "lon": 139.76997, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값. N02 2024 東京都 日暮里・舎人ライナー 「熊野前」 승강장 선분 가운데"}
-- {"node": "n_otemachi_ekimae_iyotetsu", "lat": 33.84032, "lon": 132.75524, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값(N05). N02 2024 伊予鉄道 大手町線 「大手町駅前」 승강장 선분 가운데"}
+- {"node": "n_otemachi_ekimae_iyotetsu", "lat": 33.840155, "lon": 132.75547, "quality": "precise", "source": "n02_2024", "checked": "2026-12-29", "why": "N02 2024 伊予鉄道 大手町線 「大手町駅前」 승강장 선분([132.7557, 33.84031]–[132.75524, 33.84032])의 가운데(N05 점과 같음)를 지리원 大手町線 선로에 내린 자리. 高浜線과 엇갈리는 곳에서 동쪽 20 m. 앞 값은 선분의 가운데가 아니라 서쪽 끝이어서, 지리원 선로가 N02보다 17 m 남쪽인 이곳에서는 高浜線 위에 놓였다"}
 - {"node": "n_sangen_jaya_den_en_toshi", "lat": 35.64349, "lon": 139.67125, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값. N02 2024 東急電鉄 田園都市線 「三軒茶屋」 승강장 선분 가운데"}
 - {"node": "n_toyamaeki_toyama_chiho", "lat": 36.701755, "lon": 137.212996, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37: 오늘 영업 역이 대략값(N05). N02 2024 富山地方鉄道 富山港線 「富山駅」 승강장 선분 가운데"}

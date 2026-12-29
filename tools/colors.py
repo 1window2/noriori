@@ -72,7 +72,7 @@ def check(x,kind):
         if not (isinstance(s,str) and s.strip()):bad='근거 없음'
         elif f=='code' and not (isinstance(v,str) and 0<len(v)<=CODE_MAX and v==v.strip()):bad=f'기호 글자(1~{CODE_MAX}자)'
         elif f=='no_code' and (v is not True or given(x,'code') or not (x.get('route') and x.get('from') and x.get('to'))):bad='no_code는 기호가 없는 구간 행의 true만'
-        elif f=='pictogram' and not (kind=='line' and isinstance(v,str) and v==v.strip() and not given(x,'code') and not given(x,'no_code') and not given(x,'shape')):bad='pictogram은 code·no_code·shape가 없는 노선 행의 emblems.json textless ID'
+        elif f=='pictogram' and not ((kind=='line' or all(given(x,k) for k in ('route','from','to'))) and isinstance(v,str) and v==v.strip() and not given(x,'code') and not given(x,'no_code') and not given(x,'shape')):bad='pictogram은 code·no_code·shape가 없는 노선 행이나 계통의 구간 행의 emblems.json textless ID'
         elif f=='shape' and not shape_ok(v):bad='꼴 어휘 밖'
         elif f=='wide' and (kind!='service' or v not in (True,1)):bad='wide는 계통의 true(1)만'
         out.append((f,v,s.strip() if isinstance(s,str) else s,bad))
@@ -98,6 +98,13 @@ def _edtf(v):
     try:return v is None or bool(_lohi(v))
     except (ValueError,TypeError,AttributeError):return False
 def _filled(x,k):return isinstance(x.get(k),str) and bool(x[k].strip())
+# 노선 색 목록 판에서 열차 종별 안내색 표가 차지한 줄(글머리에 「種別」이 있는 표). 종별의 색은 노선의 색이 아니다
+#   (1.3.0: 西鉄 天神大牟田線에 「列車種別案内色」 표 Nライナー의 색이 들어가 있었다). 새 판을 읽으면 그 판의 범위를 더한다
+TYPE_TABLES={'111206322':((1248,1279),(1450,1454),(1527,1560),(1639,1721),(1764,1804),(1825,1850),(1916,1940),(2004,2023),(2096,2131),(2147,2171),(2371,2395),(2469,2484),(2513,2535),(2552,2573),(2575,2608),(2643,2673),(2675,2696),(2769,2780),(2793,2812),(2898,2920),(3076,3092),(3573,3588),(3740,3752))}
+_LISTED=re.compile(r'日本の鉄道ラインカラー一覧 oldid (\d+)\D.*?\bline (\d+)')
+def from_type_table(src):
+    """근거로 적은 목록의 줄이 열차 종별 안내색 표 안인지"""
+    return any(a<=int(n)<=b for v,n in _LISTED.findall(str(src or '')) for a,b in TYPE_TABLES.get(v,()))
 def fact_bad(x):
     """색 사실 한 줄의 문제들"""
     a=x.get('about');o=[]
@@ -106,6 +113,7 @@ def fact_bad(x):
     if a not in('not_found','pinned') and x.get('who') not in WHO:o.append(f"who {x.get('who')}")
     if a not in('not_found','pinned') and x.get('confidence') not in CONFIDENCE:o.append(f"confidence {x.get('confidence')}")
     if not _filled(x,'src'):o.append('src 없음')
+    if from_type_table(x.get('src')):o.append('열차 종별 안내색 표의 줄을 노선 색의 근거로 씀')
     if not _DAY.fullmatch(str(x.get('read_on') or '')):o.append('read_on 없음')
     if a in('not_found','uncoloured'):
         if a=='not_found' and x.get('color'):o.append('색을 못 찾았다는 줄에 색이 있음')

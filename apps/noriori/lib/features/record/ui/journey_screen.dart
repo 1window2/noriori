@@ -105,7 +105,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   late final JourneyShape _shape =
       widget.edit == null
           ? JourneyShape.ok
-          : rideJourneyShape(widget.edit!.members, stationGroupOf(ref.read(networkProvider)), walks: stationWalkOf(ref.read(networkProvider)));
+          : rideJourneyShape(widget.edit!.members, stationGroupOf(ref.read(networkProvider)), walks: stationWalkOf(ref.read(networkProvider)), hops: serviceHopsBetween(ref.read(networkProvider)));
 
   bool get _overlapped => _shape.kind == JourneyShapeKind.overlap;
 
@@ -1228,7 +1228,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
     final stops = marks == null || journey == null
         ? null
-        : stopsOfLegs(network, journey, marks, trains: ridden, passes: true, on: stopDay(network, journey, today: today));
+        : stopsOfLegs(network, journey, marks, calls: calls!, trains: ridden, passes: true, on: stopDay(network, journey, today: today));
     final stopCount = stops?.fold(0, (sum, leg) => sum + leg.stopCount) ?? 0;
     final nodeNames = journey == null ? null : ref.watch(legNodeNamesProvider(journey)).value;
     _storedShown = !editStored || calls == null || marks == null || labels == null
@@ -1271,7 +1271,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         for (final (i, call) in calls.indexed)
           // 저장된 경로의 경계는 모두 적어 둔 값이고, 나머지는 사용자가 바꾼 것만 옮긴다
           if (editStored || (call.toggle && touched.contains(i)))
-            stations[i]: (value: settledAlight[i], user: touched.contains(i), name: labels[i].to),
+            stations[i]: (value: settledAlight[i], user: touched.contains(i), name: (call.hop?.atAfter ?? false) && i + 1 < labels.length ? labels[i + 1].from : labels[i].to),
       },
     );
     _settled = settled;
@@ -1571,7 +1571,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     if (i + 1 < legs.length)
                       JourneyStationRow(
                         key: ValueKey('journey-boundary-$i'),
-                        name: labels == null || i + 1 >= labels.length ? const StopTitle('') : StopTitle.change(transfers[i], labels[i].to, labels[i + 1].from),
+                        name: labels == null || i + 1 >= labels.length
+                            ? const StopTitle('')
+                            : boundaryTitle(states[i].call?.hop, transfers[i], labels[i].to, labels[i + 1].from),
+                        passing: labels == null || i + 1 >= labels.length ? null : passingAt(states[i].call?.hop, labels[i].to, labels[i + 1].from),
                         role: StationRole.boundary,
                         call: states[i].call,
                         transfer: transfers[i],

@@ -126,4 +126,40 @@ void main() {
     expect(missing, isEmpty);
     expect(seen, greaterThan(280));
   });
+
+  test('빌린 번호가 색 네모뿐이면 네모와 띠가 한 색이고, 기호 그림이 있는 빌린 번호는 회사의 그림 그대로다', skip: noPack, timeout: const Timeout(Duration(minutes: 5)), () async {
+    final container = rig.container();
+    addTearDown(container.dispose);
+    final units = <String>{};
+    final apart = <String>[];
+    final strips = <String, Set<int?>>{};
+    var recoloured = 0; // 번호 제 노선의 색이면 띠와 어긋났을 네모
+    var kept = 0; // 띠와 색이 달라도 회사의 그림 그대로인 번호
+    for (final node in rig.network.data.publicNodes) {
+      if (!units.add(rig.network.groupOf(node))) continue;
+      final detail = (await container.read(stationDetailProvider(StationTarget(node)).future))!;
+      for (final look in StationLineList(detail: detail).looks) {
+        if (node == 'n_hakata') (strips[look.line] ??= {}).add(look.strip);
+        if (look.borrower == null) continue;
+        for (final mark in look.marks) {
+          final face = detail.faces[mark.number]!;
+          if (face.mark == null) {
+            if (face.color != look.strip) recoloured++;
+            if (mark.color != look.strip) apart.add('$node ${look.line} ${look.borrower} ${mark.number!.text}: ${mark.color} ≠ ${look.strip}');
+          } else {
+            if (mark.color != look.strip) kept++;
+            expect(mark.mark?.emblem != null || mark.mark?.code != null, isTrue, reason: '$node ${mark.number!.text}');
+            // 제 기호의 글자가 같은 계통(難波 NK·梅田 HK)이 아니면 그림도 색도 번호의 것이다
+            if (mark.mark == face.mark) expect({face.color, look.strip}, contains(mark.color), reason: '$node ${mark.number!.text}');
+          }
+        }
+      }
+    }
+    expect(apart, isEmpty, reason: '${apart.length}줄');
+    // 판 2026-12-29.6에서 175와 359. 데이터 판마다 조금 움직이므로 견줄 줄이 사라지지 않았는지만 본다
+    expect(recoloured, greaterThan(100));
+    expect(kept, greaterThan(300));
+    // 博多: 鹿児島本線은 빨강, 篠栗線과 그 위의 福北ゆたか線은 노랑
+    expect(strips['l_kagoshima_main_line'], isNot(strips['l_sasaguri_line']));
+  });
 }

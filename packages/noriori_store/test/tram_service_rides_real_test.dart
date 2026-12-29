@@ -84,6 +84,45 @@ void main() {
     if (skipped is Journey) expect(rankingTransfers(network, skipped), greaterThan(0), reason: '${legs(skipped)}');
   }, skip: skip);
 
+  /// 처음 값으로 본 경로의 역 수와 경계의 두 역 이음.
+  (int, List<ServiceHop?>) countOf(String from, String to) {
+    final journey = go(from, to);
+    final hops = serviceHopsOf(network, journey);
+    final calls = [
+      for (var i = 0; i + 1 < journey.legs.length; i++)
+        judgeBoundaryEarly(network, journey.legs[i], journey.legs[i + 1], day: journey.day, seam: journey.seamAt(i), via: journey.viaAt(i))!,
+    ];
+    final marks = legMarks(network, journey, calls);
+    ServiceHop? hop(int i) => i < 0 || i >= hops.length ? null : hops[i];
+    return (
+      [for (var i = 0; i < marks.length; i++) legStops(network, journey, i, marks[i], before: hop(i - 1), after: hop(i)).stopCount].fold(0, (a, b) => a + b),
+      hops,
+    );
+  }
+
+  test('역 수: 松山 6号線은 어느 쪽으로 타도 6개 역(西堀端은 지나고 本町一丁目은 센다), 같은 역에서 이어지는 越後湯沢–直江津은 18개 역 그대로다', () {
+    const city = 'n_matsuyama_city_iyotetsu_hanazono', north = 'n_honmachi_6_chome';
+    for (final (from, to, hop) in const [(city, north, (haltsBefore: false, haltsAfter: true)), (north, city, (haltsBefore: true, haltsAfter: false))]) {
+      final (count, hops) = countOf(from, to);
+      expect((count, hops.nonNulls.single), (6, hop));
+    }
+    for (final (from, to) in const [('n_echigo_yuzawa', 'n_naoetsu'), ('n_naoetsu', 'n_echigo_yuzawa')]) {
+      final (count, hops) = countOf(from, to);
+      expect((count, hops.nonNulls.length), (18, 0));
+    }
+  }, skip: skip);
+
+  test('운행 계통이 넘어가는 두 역은 전국에 西堀端–本町一丁目 하나다', () {
+    final pairs = {
+      for (final service in network.data.services)
+        for (final edition in service.editions)
+          for (final (p, q) in serviceJoints(service, edition))
+            if (!network.sameStation(p.to, q.from)) '${service.id} ${p.to}>${q.from}',
+    };
+    expect(pairs, {'s_iyotetsu_6 n_nishihoribata>n_honmachi_1_chome'});
+    expect(network.walkable('n_nishihoribata', 'n_honmachi_1_chome', null), isFalse);
+  }, skip: skip);
+
   test('같은 역의 다른 노드로 이어지는 계통에는 환승이 붙지 않는다', () {
     for (final (from, to) in const [
       ('n_echigo_yuzawa', 'n_tokamachi_hokuetsu_express'), // 六日町

@@ -301,7 +301,11 @@ class JourneyStationRow extends StatelessWidget {
     this.forks = 0,
     this.onFork,
     this.walked = false,
+    this.passing,
   });
+
+  /// 경계 줄에서 열차가 서지 않고 지난 옆 역의 이름([passingAt]). 작은 글로 적는다.
+  final String? passing;
 
   /// 처음·끝 줄: 고른 역에서 걸어왔거나 고른 역까지 걸어간다.
   final bool walked;
@@ -376,6 +380,7 @@ class JourneyStationRow extends StatelessWidget {
               ? (seamDate == null ? t.seamThroughUndated : t.seamThrough(date: seamDate))
               : (seamDate == null ? t.seamUndated : t.seam(date: seamDate));
         }
+        if (passing case final name?) note = [context.t.record.passedAt(name: name), ?note].join(' · ');
         if (call.kind == BoundaryKind.walk && transfer != TransferKind.direct) {
           dot = StemDot.walk;
           final kind = transfer;

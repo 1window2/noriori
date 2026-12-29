@@ -104,7 +104,8 @@ class Marks:
             span=net.span(x[1],x[2],x[3]) if x[1] else None
             (self.line if i<len(lines) else self.svc)[x[0]].append((lohi(x[4])[0] if x[4] else START,ends(x[5]),x[1],span,i))
         self.own=set(self.svc)
-    def _value(self,i):x=self.rows[i];return (tuple(x[6:9]),'line' if x[6] else 'none',1,i)
+    # 글자 없는 그림 기호(신칸센)도 기호다. 글자만 보면 그림만 있는 노선의 이름이 기호를 말하지 않는다
+    def _value(self,i):x=self.rows[i];return (tuple(x[6:9]),'line' if x[6] or x[8] else 'none',1,i)
     def cell(self,k,day):
         v=[(q[2] is not None,q[4]) for q in self.line[self.net.line[k[0]]] if q[0]<=day<q[1] and (q[2] is None or q[2]==k[0] and q[3] and q[3][0]<=k[1]<q[3][1])]
         return self._value(max(v)[1]) if v else ((None,)*3,'none',1,-1)

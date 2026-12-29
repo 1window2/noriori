@@ -438,7 +438,7 @@ typedef ArrangedRides = ({List<RideListUnit> units, List<RideSummary> rides});
 ///    접힌 채 「k/n 구간」이다.
 /// 4. 단위를 정렬한다. 묶음은 묶음 줄 값으로 선다.
 ///
-/// [groupOf]는 역 묶음, [walks]는 걸어서 갈아타는 두 역인가다. 묶음 모양 판정(§7.2)과 연결 역 강조가 쓴다.
+/// [groupOf]는 역 묶음, [walks]는 걸어서 갈아타는 두 역, [hops]는 운행 계통이 넘어 이어 달리는 두 역인가다. 묶음 모양 판정(§7.2)과 연결 역 강조가 쓴다.
 ArrangedRides arrangeRides(
   List<RideSummary> all,
   RideQuery query, {
@@ -448,6 +448,7 @@ ArrangedRides arrangeRides(
   Set<RideId>? within,
   String Function(String node)? groupOf,
   StationWalk? walks,
+  StationWalk? hops,
 }) {
   final group = groupOf ?? (node) => node;
   final text = query.text.trim();
@@ -470,7 +471,7 @@ ArrangedRides arrangeRides(
         final x = a.toNode;
         final y = c.fromNode;
         if (x == null || y == null) continue;
-        if (group(x) != group(y) && !(walks?.call(x, y) ?? false)) continue;
+        if (group(x) != group(y) && !(walks?.call(x, y) ?? false) && !(hops?.call(x, y) ?? false)) continue;
         if (!hits.endMatches(a, toEnd: true) && !hits.endMatches(c, toEnd: false)) continue;
         if (!passes(a) || !passes(c)) continue;
         matched
@@ -485,7 +486,7 @@ ArrangedRides arrangeRides(
       shape: journeyShape([
         for (final ride in bucket)
           (seq: ride.journeySeq, createdAt: ride.createdAtMs, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
-      ], group, walks: walks),
+      ], group, walks: walks, hops: hops),
     );
     final some = matched.length < bucket.length;
     final narrow = hits != null || within != null;

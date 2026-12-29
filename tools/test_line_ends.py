@@ -2,7 +2,7 @@
 # 선 끝 접속 지키기(line_ends)의 단위 시험. python3 -I tools/test_line_ends.py
 import os,sys,math,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from line_ends import gap_m,cut_at_contact
+from line_ends import gap_m,cut_at_contact,side_spur
 Q=(33.85,132.76);KX=math.cos(math.radians(Q[0]))*111320;KY=110570
 def ll(*p):return [[Q[1]+x/KX,Q[0]+y/KY] for x,y in p]
 def xy(c):return ((c[0]-Q[1])*KX,(c[1]-Q[0])*KY)
@@ -37,4 +37,19 @@ class Cut(unittest.TestCase):
         # 원본도 8 m 떨어진 상대(立野): 원본만큼만 지키고 더 벌리지 않는다
         old=ll((0,40),(0,-200));oth=[ll((-50,48),(50,48))]
         new,s=cut_at_contact(old,0,40,oth,Q);self.assertLessEqual(s,1.1);self.assertAlmostEqual(gap_m(new,oth,Q),8,delta=1.1)
+class Spur(unittest.TestCase):
+    # 동서로 곧은 본선. 역 점은 북쪽 17 m의 엇갈리는 노선 위에 있고 두 칸이 거기까지 갔다 돌아온다 (伊予鉄道 大手町駅前)
+    def test_both_edges_leave_the_line(self):
+        s,(lon,lat)=side_spur(ll((-3,17),(0,0),(-300,2)),ll((-3,17),(0,0),(300,-2)))
+        self.assertAlmostEqual(s,17.3,delta=2.1);self.assertAlmostEqual(xy((lon,lat))[1],0,delta=2.1)   # 두 칸이 2 m 넘게 벌어지는 자리까지라 조금 지나친다
+    def test_station_on_the_line(self):
+        self.assertIsNone(side_spur(ll((0,0),(-300,2)),ll((0,0),(300,-2))))
+    def test_branching_station(self):
+        # 두 칸이 한쪽으로 나가 200 m 뒤에 갈라지는 역 (大沼·鶴見)
+        self.assertIsNone(side_spur(ll((0,0),(200,0),(500,60)),ll((0,0),(200,0),(500,-60))))
+    def test_switchback(self):
+        # 스위치백: 한 칸은 역에서 곧게 나가고 다른 칸이 중간에서 갈라진다 (二本木)
+        self.assertIsNone(side_spur(ll((0,0),(200,0),(500,0)),ll((0,0),(200,0),(190,300))))
+    def test_short_step_is_not_a_spur(self):
+        self.assertIsNone(side_spur(ll((0,6),(0,0),(-300,0)),ll((0,6),(0,0),(300,0))))
 if __name__=='__main__':unittest.main(verbosity=1)

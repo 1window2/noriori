@@ -171,10 +171,11 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
   }
   final groupOf = stationGroupOf(network);
   final walks = stationWalkOf(network);
+  final hops = serviceHopsBetween(network);
   return all.whenData((rides) {
     final within = only?.value;
     final arranged = arrangeRides(rides, query,
-        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf, walks: walks);
+        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf, walks: walks, hops: hops);
     return RideListResult(
       rides: arranged.rides,
       units: arranged.units,

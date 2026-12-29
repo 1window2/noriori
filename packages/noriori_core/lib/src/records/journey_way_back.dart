@@ -107,7 +107,7 @@ WayBack planWayBack(
               day: back.day, dated: back.dated, seam: back.seamAt(i), via: back.viaAt(i), train: kept[i] ? null : _sharedTrain(homeTrains, i)) ??
           const BoundaryCall(BoundaryKind.unknown),
   ];
-  final found = wayBackMismatch(network, _drafts(journey, alight, date, trains), _drafts(back, kept, date, homeTrains));
+  final found = wayBackMismatch(network, _drafts(network, journey, alight, date, trains), _drafts(network, back, kept, date, homeTrains));
   if (found != null) return WayBack(journey: back, alight: kept, trains: homeTrains, block: found.block, node: found.node);
   for (final (i, call) in calls.indexed) {
     // 가는 길에 내린 역인데 돌아오는 열차는 서지 않는다
@@ -351,6 +351,6 @@ String? _refusedEnd(Network network, RideLeg leg, String? date) {
 }
 
 /// 저장할 기록과 같은 모양의 판정용 기록들.
-List<Ride> _drafts(Journey journey, List<bool> alight, String? date, List<String?> trains) => [
-      for (final part in journeyParts(journey.legs, alight, viaSplits: journey.viaSplits, trains: trains)) part.draft(dateInput: date),
+List<Ride> _drafts(Network network, Journey journey, List<bool> alight, String? date, List<String?> trains) => [
+      for (final part in journeyParts(journey.legs, alight, viaSplits: journey.viaSplits, trains: trains, hops: serviceHopsOf(network, journey))) part.draft(dateInput: date),
     ];

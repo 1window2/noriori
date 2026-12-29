@@ -7,6 +7,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from common import decode_polyline,open_ro
 from map_points import nearest
+from line_ends import side_spur,point_gap_m
 GAP_LINE=.02   # 같은 노선의 이웃 끝 간격 (km)
 GAP_ANY=.3     # 다른 노선까지 포함한 이웃 끝 간격 (km)
 END=.3         # 끝점과 역의 거리 (km)
@@ -106,6 +107,38 @@ for n in sorted(adj):
     if n in pos and es:
         t=min(dline(pos[n],geo[e]['coords']) for e in es)
         if t>(PLAT if any(isplat(e,n) for e in es) else TRACK):F['track'].append((n,f"{ja.get(n,n)} 자기 선로까지 {t:.2f}km"))
+# 남의 노선 위로 나온 곁가지 (side_spur, 1.3.0). 원본의 역 좌표가 옆을 지나거나 엇갈리는 다른 노선 위에 있으면 두 칸이 함께 그 자리까지 갔다 돌아오고,
+# 역 점은 「제 노선의 칸 위」에 있으면서도 남의 노선 위에 찍힌다(伊予鉄道 大手町駅前: 엇갈리는 高浜線 위 17 m). 두 칸이 함께 나온 곁가지의 끝이 다른 노선에서 5 m 안이고
+# 그 자리를 지나는 제 노선이 달리 없으면 실패다. 여러 노선이 한 노드를 함께 쓰는 옛 전차 교차점은 제 다른 노선이 그 자리를 지나므로 걸리지 않는다.
+# 다른 노선은 때를 가리지 않는다: 지도는 폐선과 지금 선을 함께 그린다(国鉄 新湊線 吉久·中伏木가 뒤에 생긴 高岡軌道線 정류장 자리에 섰다)
+SPUR_ON=5.0
+_life={e_:(f_,t_) for e_,f_,t_ in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")}
+_own=collections.defaultdict(set)
+for l_,e_ in m.execute("select distinct a.line_id,a.edge_id from edge_attr a join line l on l.id=a.line_id where l.rule_class is not 'hidden'"):_own[e_].add(l_)
+_meet=lambda a,b:a in _life and b in _life and max(_life[a][0],_life[b][0])<min(_life[a][1],_life[b][1])
+_cell=collections.defaultdict(set)
+for e_,g_ in geo.items():
+    if e_ in _own:
+        for (x0,y0),(x1,y1) in zip(g_['coords'],g_['coords'][1:]):
+            for i_ in range(math.floor(min(x0,x1)*500),math.floor(max(x0,x1)*500)+1):
+                for j_ in range(math.floor(min(y0,y1)*500),math.floor(max(y0,y1)*500)+1):_cell[i_,j_].add(e_)
+# 칸의 두 끝은 완성 DB에서 읽는다: 컴파일이 나눈 노드(node_split)는 원본 칸 표에 없다
+_ends={e_:(a_,b_) for e_,a_,b_ in m.execute('select id,from_node,to_node from edge')}
+_touch=collections.defaultdict(list)
+for e_,(a_,b_) in sorted(_ends.items()):
+    if e_ in geo and e_ in _own and e_ in edges and a_!=b_:_touch[a_].append(e_);_touch[b_].append(e_)
+_from=lambda e_,n_:geo[e_]['coords'] if _ends[e_][0]==n_ else geo[e_]['coords'][::-1]
+for n_,es_ in sorted(_touch.items()):
+    for i_,a_ in enumerate(es_):
+        for b_ in es_[i_+1:]:
+            if not _own[a_]&_own[b_] or not _meet(a_,b_):continue
+            s_=side_spur(_from(a_,n_),_from(b_,n_))
+            if not s_:continue
+            p_=_from(a_,n_)[0];mine=set().union(*(_own[x_] for x_ in es_))
+            if any(point_gap_m(p_,geo[x_]['coords'])<=SPUR_ON for x_ in es_ if x_ not in (a_,b_)):continue
+            on_=sorted({l_ for i2 in (-1,0,1) for j2 in (-1,0,1) for x_ in _cell[math.floor(p_[0]*500)+i2,math.floor(p_[1]*500)+j2]
+                if not _own[x_]&mine and point_gap_m(p_,geo[x_]['coords'])<=SPUR_ON for l_ in _own[x_]})
+            if on_:F['side_spur'].append((n_,f"{ja.get(n_,n_)} {name(a_)} / {name(b_)} 곁가지 {s_[0]:.0f} m가 {'·'.join(ln.get(l_,l_) for l_ in on_)} 위로 나감"))
 # OSM 선형은 ODbL이라 master.sqlite에 들어가면 안 된다 (설계 §2.11)
 leak=[g['edge'] for g in geo.values() if g['source']=='osm' and m.execute('select 1 from edge_shape where edge_id=?',(g['edge'],)).fetchone()]
 F['license']=[(e,f'{name(e)} OSM 선형이 edge_shape에 있음') for e in leak]
@@ -710,7 +743,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam'):
+for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','side_spur','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam'):
     for t,s in F[c]:
         tot[c]+=1
         if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue

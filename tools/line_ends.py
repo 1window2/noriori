@@ -57,3 +57,28 @@ def cut_at_contact(out,i,s_max,others,q):
     elif (1-t)*sl<=STEP and j+2<len(seq):new=seq[j+1:];s+=(1-t)*sl
     else:new=[[round(seq[j][0]+t*(seq[j+1][0]-seq[j][0]),6),round(seq[j][1]+t*(seq[j+1][1]-seq[j][1]),6)]]+seq[j+1:]
     return (new if i==0 else new[::-1]),s
+SPUR_SAME,SPUR_MIN,SPUR_MAX,SPUR_DEG,SPUR_FLAT=2.0,12.0,500.0,45.0,140.0
+def side_spur(a,b):
+    """한 역에서 만나는 같은 노선의 두 칸 a·b([[경도, 위도]…], 둘 다 역에서 시작)가 함께 옆으로 나온 곁가지 (길이 m, 곁가지가 갈라지는 자리). 없으면 None.
+    두 칸이 역에서 같은 길(SPUR_SAME m 안)로 나가다가 거의 곧은 본선(SPUR_FLAT° 넘게 벌어짐)에 옆(SPUR_DEG° 넘게)으로 닿으면, 그 길은 본선에 없는 선이고 역 점만 본선 밖에 있다.
+    갈림역(두 칸이 한쪽으로 가다 갈라짐)과 스위치백(한 칸이 곁가지를 곧게 이어 감)은 아니다"""
+    kx=math.cos(math.radians(a[0][1]))*111320;ky=110570
+    P=[[((c[0]-a[0][0])*kx,(c[1]-a[0][1])*ky) for c in v] for v in (a,b)]
+    def walk(p):
+        s=0.0
+        for u,v in zip(p,p[1:]):
+            l=math.hypot(v[0]-u[0],v[1]-u[1]);n=max(1,int(math.ceil(l)))
+            for k in range(1,n+1):yield s+l*k/n,(u[0]+(v[0]-u[0])*k/n,u[1]+(v[1]-u[1])*k/n)
+            s+=l
+    s_=0.0;at=(0.0,0.0);back=[(0.0,at)]
+    for s,q in walk(P[0]):
+        if s>SPUR_MAX or min(_seg(q,u,v) for u,v in zip(P[1],P[1][1:]))>SPUR_SAME:break
+        s_,at=s,q;back.append((s,q))
+    if not SPUR_MIN<=s_<SPUR_MAX:return None
+    def ahead(p):return next((q for s,q in walk(p) if s>=s_+20),p[-1])
+    def deg(p,q):
+        u=(p[0]-at[0],p[1]-at[1]);v=(q[0]-at[0],q[1]-at[1]);n=math.hypot(*u)*math.hypot(*v)
+        return math.degrees(math.acos(max(-1,min(1,(u[0]*v[0]+u[1]*v[1])/n)))) if n else 0
+    x,y=ahead(P[0]),ahead(P[1]);z=next(q for s,q in back if s>=s_-20)
+    if deg(x,y)<=SPUR_FLAT or min(deg(z,x),deg(z,y))<=SPUR_DEG:return None
+    return s_,[a[0][0]+at[0]/kx,a[0][1]+at[1]/ky]

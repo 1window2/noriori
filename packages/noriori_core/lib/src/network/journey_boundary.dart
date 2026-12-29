@@ -36,9 +36,18 @@ enum BoundaryKind {
   via,
 }
 
+/// 운행 계통의 열차가 노드가 다른 두 역에 걸쳐 노선을 넘어가는 경계(伊予鉄道 6系統 西堀端–本町一丁目)의 정차. [haltsBefore]는 앞 노선이 끝나는 역,
+/// [haltsAfter]는 뒤 노선이 시작하는 역에 그날 판의 열차가 서는가다. 갈아타거나 내린 자리는 서는 쪽뿐이다 (DESIGN §6.1).
+typedef ServiceHop = ({bool haltsBefore, bool haltsAfter});
+
+extension ServiceHopStation on ServiceHop {
+  /// 경계를 한 역으로 부를 때 뒤 역인가. 서는 역이 하나면 그 역이고, 두 역이 같으면(모두 서거나 모두 서지 않음) 앞 역이다.
+  bool get atAfter => haltsAfter && !haltsBefore;
+}
+
 /// 경계 하나의 판정. [toggle]이면 화면이 「내려서 환승」 스위치를 단다.
 final class BoundaryCall {
-  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this.namedTrain, this.trainChange = false, this._service = Sure.no});
+  const BoundaryCall(this.kind, {this.seam, this.viaChange = false, this.namedTrain, this.trainChange = false, this.hop, this._service = Sure.no});
 
   final BoundaryKind kind;
 
@@ -55,8 +64,11 @@ final class BoundaryCall {
   /// 앞뒤 구간에 고른 애칭 열차가 서로 다르다(한쪽만 고른 것도 다르다). 두 구간은 한 열차가 아니다.
   final bool trainChange;
 
+  /// 운행 계통이 다른 두 역에 걸쳐 넘어가는 경계면 두 역의 정차다. 같은 역에서 맞닿는 경계면 null이다.
+  final ServiceHop? hop;
+
   /// 열차를 바꿔 탄 자리로 적은 같은 판정.
-  BoundaryCall changingTrain() => BoundaryCall(kind, seam: seam, viaChange: viaChange, trainChange: true, service: _service);
+  BoundaryCall changingTrain() => BoundaryCall(kind, seam: seam, viaChange: viaChange, trainChange: true, hop: hop, service: _service);
 
   final Sure _service;
 
@@ -98,13 +110,13 @@ final class BoundaryCall {
 
   @override
   bool operator ==(Object other) =>
-      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.namedTrain == namedTrain && other.trainChange == trainChange && other.byService == byService;
+      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange && other.namedTrain == namedTrain && other.trainChange == trainChange && other.hop == hop && other.byService == byService;
 
   @override
-  int get hashCode => Object.hash(kind, seam, viaChange, namedTrain, trainChange, byService);
+  int get hashCode => Object.hash(kind, seam, viaChange, namedTrain, trainChange, hop, byService);
 
   @override
-  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}${namedTrain == null ? '' : ', train $namedTrain'}${trainChange ? ', trainChange' : ''}'
+  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''}${namedTrain == null ? '' : ', train $namedTrain'}${trainChange ? ', trainChange' : ''}${hop == null ? '' : ', hop $hop'}'
       '${kind != BoundaryKind.service && byService.possible ? ', service ${byService.name}' : ''})';
 }
 
@@ -128,14 +140,15 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
     {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via, String? train, String? service}) {
   final found = _judgeEarly(net, a, b, day: day, dated: dated, seam: seam, via: via);
   if (train == null && service == null || found?.kind == BoundaryKind.walk) return found;
+  final joint = found == null ? _inService(net, a, b, day) : (sure: found.byService, hop: found.hop);
   final seat = rideSeam(net, a, b, dated ? day : null, train: train, service: service);
   if (seat == TrainSeam.passes) {
-    return BoundaryCall(BoundaryKind.passed, seam: seam, namedTrain: train, service: found?.byService ?? _inService(net, a, b, day));
+    return BoundaryCall(BoundaryKind.passed, seam: seam, namedTrain: train, hop: joint.hop, service: joint.sure);
   }
   if (train == null || found?.kind == BoundaryKind.via || seat == TrainSeam.apart) return found;
   return switch (found?.kind) {
-    BoundaryKind.passed || BoundaryKind.service => BoundaryCall(found!.kind, seam: seam, namedTrain: train, service: found.byService),
-    _ => BoundaryCall(BoundaryKind.through, seam: seam, namedTrain: train, service: _inService(net, a, b, day)),
+    BoundaryKind.passed || BoundaryKind.service => BoundaryCall(found!.kind, seam: seam, namedTrain: train, hop: joint.hop, service: joint.sure),
+    _ => BoundaryCall(BoundaryKind.through, seam: seam, namedTrain: train, hop: joint.hop, service: joint.sure),
   };
 }
 
@@ -156,10 +169,12 @@ BoundaryCall? _judgeEarly(Network net, JourneyLeg a, JourneyLeg b,
   final x = a.to;
   final y = b.from;
   final stopDay = dated ? day : null;
-  final service = _inService(net, a, b, day);
+  final (sure: service, :hop) = _inService(net, a, b, day);
   // 다른 역까지 걸어서 환승(三ノ宮→三宮). 두 역 사이는 타지 않았으므로 그날 직통 선로가 있었어도 환승이다(그 열차는 연락선 구간으로 탄다).
   // 운행 계통 표가 두 역을 한 열차로 적으면(伊予鉄道 6系統 西堀端→本町一丁目) 걷지 않았다
   if (!service.possible && !net.sameStation(x, y)) return const BoundaryCall(BoundaryKind.walk);
+  // 두 역에 걸쳐 넘어가는 열차가 어느 쪽에도 서지 않으면 그 사이에서 내릴 수 없다
+  if (hop case (haltsBefore: false, haltsAfter: false)) return BoundaryCall(BoundaryKind.passed, seam: seam, hop: hop, service: service);
   if (x == y) {
     final (:arrive, :depart) = _stopWays(net, a, b, day);
     if (!net.stopsOn(a.routeId, x, stopDay, departing: false, direction: arrive) ||
@@ -167,8 +182,8 @@ BoundaryCall? _judgeEarly(Network net, JourneyLeg a, JourneyLeg b,
       return BoundaryCall(BoundaryKind.passed, seam: seam, service: service);
     }
   }
-  if (service == Sure.yes) return BoundaryCall(BoundaryKind.service, seam: seam);
-  if (via != null) return BoundaryCall(BoundaryKind.via, seam: seam, viaChange: via.change, service: service);
+  if (service == Sure.yes) return BoundaryCall(BoundaryKind.service, seam: seam, hop: hop);
+  if (via != null) return BoundaryCall(BoundaryKind.via, seam: seam, viaChange: via.change, hop: hop, service: service);
   return null;
 }
 
@@ -189,7 +204,10 @@ BoundaryCall judgeBoundary(
 }) {
   final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via, train: train, service: service);
   if (early != null) return early;
-  return BoundaryCall(judgeTrack(net, a, b, linksA: linksA, linksB: linksB, day: day), seam: seam, service: _inService(net, a, b, day));
+  final (:sure, :hop) = _inService(net, a, b, day);
+  final track = judgeTrack(net, a, b, linksA: linksA, linksB: linksB, day: day);
+  // 그날일 수도 있는 계통이 두 역을 넘어가면 걸었는지 타고 갔는지 모른다. 걸은 것으로 잠그지 않는다
+  return BoundaryCall(track == BoundaryKind.walk && hop != null ? BoundaryKind.unknown : track, seam: seam, hop: hop, service: sure);
 }
 
 /// 선로 연결만 보고 정하는 판정(C·R·W·X·U). 운행 계통 표·정차·경유는 보지 않는다. [judgeBoundary]의 뒤 절반이고, 자료 시험이 운행 계통의
@@ -401,13 +419,14 @@ bool journeyTurnsAt(Network net, Journey journey, int index) {
   final before = _path(net, a, journey.day);
   final after = _path(net, b, journey.day);
   return turnsOnLine(net, a: a.routeId, before: before[before.length - 2], node: a.to, b: b.routeId, after: after[1], day: journey.day) &&
-      _inService(net, a, b, journey.day) != Sure.yes;
+      _inService(net, a, b, journey.day).sure != Sure.yes;
 }
 
 /// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 본다. 그날 다녔는지 확실한 계통이 있으면 확실, 범위 날짜에 걸친 판뿐이면 아마다.
-/// 구간이 계통의 부분이 놓인 쪽([serviceSide])에서 들어오고 나가야 한다.
-Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
-  var best = Sure.no;
+/// 구간이 계통의 부분이 놓인 쪽([serviceSide])에서 들어오고 나가야 한다. 두 구간이 다른 역에서 맞닿으면 그 판들의 정차([ServiceHop])도 준다.
+({Sure sure, ServiceHop? hop}) _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
+  var best = (sure: Sure.no, hop: null as ServiceHop?);
+  final apart = !net.sameStation(a.to, b.from);
   late final beforeA = _path(net, a, day);
   late final afterB = _path(net, b, day);
   bool covers(NetServicePart part, List<String> path, String next) {
@@ -420,6 +439,7 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
 
   for (final service in net.data.services) {
     final found = <NetPeriod>[];
+    var before = false, after = false;
     for (final edition in service.editions) {
       if (!_possible(day, edition.period)) continue;
       for (final (p, q) in serviceJoints(service, edition)) {
@@ -430,16 +450,62 @@ Sure _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
                 : (null, null);
         if (partA != null && covers(partA, beforeA, beforeA[beforeA.length - 2]) && covers(partB!, afterB, afterB[1])) {
           found.add(edition.period);
+          before = before || apart && _haltsAt(net, edition, a.to);
+          after = after || apart && _haltsAt(net, edition, b.from);
           break;
         }
       }
     }
     if (found.isEmpty) continue;
-    if (surelyCovered(day, found)) return Sure.yes;
-    best = Sure.maybe;
+    final hop = apart ? (haltsBefore: before, haltsAfter: after) : null;
+    if (surelyCovered(day, found)) return (sure: Sure.yes, hop: hop);
+    best = (sure: Sure.maybe, hop: hop);
   }
   return best;
 }
+
+/// 판의 열차가 역 [node](같은 역 묶음의 노드 포함)에 서는가. 정차역 목록이 없는 판은 모든 역에 선다.
+bool _haltsAt(Network net, NetServiceEdition edition, String node) => edition.halts(node) || net.stationNodes(node).any(edition.halts);
+
+/// 경로 [journey]의 경계마다 [ServiceHop]. 모두 같은 역에서 맞닿으면 비어 있다. 기록으로 나눌 때(`journeyParts`)와 역을 셀 때 쓴다.
+List<ServiceHop?> serviceHopsOf(Network net, Journey journey) {
+  final legs = journey.legs;
+  final hops = [for (var i = 0; i + 1 < legs.length; i++) serviceHopAt(net, legs[i], legs[i + 1], journey.day)];
+  return hops.any((hop) => hop != null) ? hops : const [];
+}
+
+/// 이웃한 두 구간 사이의 [ServiceHop]. 같은 역에서 맞닿거나 그날 잇는 계통이 없으면 null이다.
+ServiceHop? serviceHopAt(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) =>
+    net.sameStation(a.to, b.from) || !hopsBetween(net, a.to, b.from) ? null : _inService(net, a, b, day).hop;
+
+/// 두 역(이 판의 노드 ID)을 어느 때든 운행 계통이 넘어 이어 달렸는가. 어느 쪽 차례로 물어도 같다. 날짜는 보지 않는다.
+bool hopsBetween(Network net, String x, String y) => _hopEditions(net).containsKey((x, y));
+
+/// 구간 없이 두 역만 아는 자리(경로 그림)의 [ServiceHop]: [x]에서 [y]로 넘어간다. 그날 그 계통이 없거나 걸어서도 갈아타는 두 역이면 null이다.
+ServiceHop? serviceHopBetween(Network net, String x, String y, DateSpan? day) {
+  final editions = [
+    for (final edition in _hopEditions(net)[(x, y)] ?? const <NetServiceEdition>[])
+      if (_possible(day, edition.period)) edition,
+  ];
+  if (editions.isEmpty || net.transferKind(x, y, day) != null) return null;
+  return (haltsBefore: editions.any((edition) => _haltsAt(net, edition, x)), haltsAfter: editions.any((edition) => _haltsAt(net, edition, y)));
+}
+
+Map<(String, String), List<NetServiceEdition>> _hopEditions(Network net) => _hops[net] ??= () {
+      final out = <(String, String), List<NetServiceEdition>>{};
+      for (final service in net.data.services) {
+        for (final edition in service.editions) {
+          for (final (p, q) in serviceJoints(service, edition)) {
+            if (net.sameStation(p.to, q.from)) continue;
+            (out[(p.to, q.from)] ??= []).add(edition);
+            (out[(q.from, p.to)] ??= []).add(edition);
+          }
+        }
+      }
+      return out;
+    }();
+
+final _hops = Expando<Map<(String, String), List<NetServiceEdition>>>('service hops');
 
 /// 판 [edition]에서 열차가 이어 달리는 이웃한 두 부분. 고리 계통은 마지막 부분도 첫 부분으로 이어진다(山手線의 品川, 大阪環状線의 天王寺, 名城線의 大曽根).
 /// 고리가 되기 전의 판처럼 두 끝이 다른 역이면 잇지 않는다. 경계 판정과 길찾기의 그날 망이 모두 이것으로 이음을 센다.

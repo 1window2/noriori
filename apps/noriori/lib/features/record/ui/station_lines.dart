@@ -50,7 +50,11 @@ class StationLineList extends ConsumerWidget {
       if (row.former.isEmpty) return [StationNumberMark(color: context.tokens.lineClosedUnridden.toARGB32() & 0xFFFFFF)];
       return [for (final number in row.former) StationNumberMark(number: number, former: true)];
     }
-    if (row.numbers.isNotEmpty) return [for (final number in row.numbers) _numberMark(number, row.lineId == number.lineId ? null : row.merged)];
+    return _runningMarks(row);
+  }
+
+  List<StationNumberMark> _runningMarks(StationLineRow row) {
+    if (row.numbers.isNotEmpty) return [for (final number in row.numbers) _numberMark(number, row.lineId == number.lineId ? null : row.merged, _hueOf(row))];
     // 노선에 기호가 없으면 합친 계통의 기호를 쓴다
     final owner = _symbolOwner(row);
     return _symbol(owner ?? row.lineId, owner == null ? _hueOf(row) : detail.hues[owner] ?? _hueOf(row));
@@ -67,18 +71,42 @@ class StationLineList extends ConsumerWidget {
   }
 
   List<StationNumberMark> _serviceMarks(StationServiceRow row) => row.numbers.isNotEmpty
-      ? [for (final number in row.numbers) _numberMark(number, row.serviceId)]
+      ? [for (final number in row.numbers) _numberMark(number, row.serviceId, detail.hues[row.serviceId])]
       : _symbol(row.serviceId, detail.hues[row.serviceId]);
 
   /// 번호의 그림. 운행 계통 [service]가 지나는 노선의 번호를 빌려 적었고 제 기호의 글자가 같으면, 숫자만 빌리고 그림과 색은 계통의 것이다
-  /// (難波의 南海高野線은 초록 NK, 梅田의 阪急京都線은 초록 HK).
-  StationNumberMark _numberMark(StationNumber number, String? service) {
+  /// (難波의 南海高野線은 초록 NK, 梅田의 阪急京都線은 초록 HK). 기호 없이 색 네모만인 번호도 그 줄의 띠([strip])와 같은 색이다(博多의 篠栗線 00은 노랑).
+  /// 기호 그림이 있는 남의 번호(広島駅의 M12, 富山의 C10)는 회사의 그림 그대로다.
+  StationNumberMark _numberMark(StationNumber number, String? service, int? strip) {
     final face = detail.faces[number]!;
     if (service != null && number.serviceId != service) {
       final own = detail.marks[service]?.where((symbol) => symbol.mark.code != null && symbol.mark.code == number.symbol).firstOrNull;
       if (own != null) return StationNumberMark(number: number, mark: own.mark, color: own.color ?? face.color);
+      if (face.mark == null) return StationNumberMark(number: number, color: strip ?? face.color);
     }
     return StationNumberMark(number: number, mark: face.mark, color: face.color);
+  }
+
+  /// 다니는 노선 줄과 그 아래 계통 줄마다 앞에 단 표시와 띠의 색. 빌린 번호면 [borrower]가 그 계통이다. 화면을 그리지 않고 전국의 역을 견줄 때 쓴다.
+  @visibleForTesting
+  Iterable<({String line, String? borrower, List<StationNumberMark> marks, int? strip})> get looks sync* {
+    for (final row in detail.rows) {
+      if (!row.running) continue;
+      yield (
+        line: row.lineId,
+        borrower: row.numbers.any((number) => row.lineId != number.lineId && number.serviceId != row.merged) ? row.merged : null,
+        marks: _runningMarks(row),
+        strip: _hueOf(row),
+      );
+      for (final child in row.children) {
+        yield (
+          line: row.lineId,
+          borrower: child.numbers.any((number) => number.serviceId != child.serviceId) ? child.serviceId : null,
+          marks: _serviceMarks(child),
+          strip: detail.hues[child.serviceId],
+        );
+      }
+    }
   }
 
   List<StationNumberMark> _symbol(String owner, int? hue) => switch (detail.marks[owner]) {

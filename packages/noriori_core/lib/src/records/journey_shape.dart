@@ -1,3 +1,4 @@
+import '../network/journey_boundary.dart';
 import '../network/network.dart';
 import 'piece_times.dart' show cutKinMs;
 import 'record.dart';
@@ -60,12 +61,14 @@ final class JourneyShape {
 /// [groupOf]는 역 묶음, [walks]는 역 묶음이 다른 두 역을 걸어서 갈아탈 수 있는가다([stationWalkOf]). 걸어서 갈아탄 경계(같은 역 묶음의
 /// 다른 노드, 三ノ宮→三宮)와 고리 여정(출발 = 도착)은 그대로 이어진 것이다. 걷는 경계는 차례가 다른 두 하위 사이에만 있다: 같은 차례의
 /// 조각은 나누기가 만들어 늘 같은 역에서 맞닿으므로, 걸어갈 수 있어도 겹침이다.
+/// [hops]는 운행 계통이 넘어 이어 달리는 두 역인가다([serviceHopsBetween]). 걷는 두 역처럼 이어진 경계이고, 서는 쪽 끝만 승하차라 두 끝의 값이 달라도
+/// 어긋난 것이 아니다(伊予鉄道 6系統은 西堀端에 서지 않고 本町一丁目에 선다).
 /// 역을 모르는 하위(판에서 옮겨진 ID 등)의 경계는 판정하지 않는다. 결정적이라 기기마다 같은 답이다.
 ///
 /// 끊긴 자리 가운데 사용자가 비운 자리는 저장된 값으로 가른다: 두 하위 사이의 차례가 빠졌거나(가운데 기록 삭제), 같은 차례의 두
 /// 하위가 한 기록을 나눈 조각이다(만든 시각이 [cutKinMs] 안에서 서로 다름, `pieceTimes`). 차례가 바로 이어지는데 역이 다르면 병합이
 /// 어긋나게 한 것이다. [strict]면 같은 차례의 조각도 이어지지 않으면 겹침으로 본다(휴지통에서 되살릴 때 묶음에 넣을지 가림).
-JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(String node) groupOf, {StationWalk? walks, bool strict = false}) {
+JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(String node) groupOf, {StationWalk? walks, StationWalk? hops, bool strict = false}) {
   JourneyShape? gap;
   JourneyShape? emptied;
   JourneyShape? mismatch;
@@ -76,7 +79,8 @@ JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(Strin
     final y = c.from;
     if (x == null || y == null) continue;
     final split = (a.seq ?? 0) == (c.seq ?? 0);
-    final joined = groupOf(x) == groupOf(y) || (!split && (walks?.call(x, y) ?? false));
+    final hop = !split && groupOf(x) != groupOf(y) && (hops?.call(x, y) ?? false);
+    final joined = hop || groupOf(x) == groupOf(y) || (!split && (walks?.call(x, y) ?? false));
     if (!joined) {
       if (_emptied(a.seq, a.createdAt, c.seq, c.createdAt) && !(strict && split)) {
         emptied ??= JourneyShape.emptied(b);
@@ -87,7 +91,7 @@ JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(Strin
       }
       continue;
     }
-    if (a.toAlighted != c.fromAlighted) mismatch ??= JourneyShape(JourneyShapeKind.pairMismatch, b);
+    if (!hop && a.toAlighted != c.fromAlighted) mismatch ??= JourneyShape(JourneyShapeKind.pairMismatch, b);
   }
   // 비운 자리와 짝 어긋남이 함께면 확인할 끊김이다
   if (emptied != null && mismatch != null) gap ??= JourneyShape(JourneyShapeKind.gap, emptied.at);
@@ -102,13 +106,13 @@ bool _emptied(int? seqA, int createdA, int? seqB, int createdB) {
 }
 
 /// 이웃한 두 하위 [a]·[b] 사이가 사용자가 비운 자리인가. 그 두 끝은 갈아탄 경계가 아니라 서로 다른 값을 가질 수 있다. [walks]로 걸어서
-/// 갈아타는 두 역은 이어진 경계다([journeyShape]와 같은 판정).
-bool emptiedBetween(Ride a, Ride b, String Function(String node) groupOf, {StationWalk? walks}) {
+/// 갈아타는 두 역과 [hops]로 이어 달리는 두 역은 이어진 경계다([journeyShape]와 같은 판정).
+bool emptiedBetween(Ride a, Ride b, String Function(String node) groupOf, {StationWalk? walks, StationWalk? hops}) {
   if (a.legs.isEmpty || b.legs.isEmpty) return false;
   final x = a.legs.last.toNode.value;
   final y = b.legs.first.fromNode.value;
   final split = (a.journeySeq ?? 0) == (b.journeySeq ?? 0);
-  if (groupOf(x) == groupOf(y) || (!split && (walks?.call(x, y) ?? false))) return false;
+  if (groupOf(x) == groupOf(y) || (!split && ((walks?.call(x, y) ?? false) || (hops?.call(x, y) ?? false)))) return false;
   return _emptied(a.journeySeq, a.createdAt, b.journeySeq, b.createdAt);
 }
 
@@ -131,8 +135,12 @@ typedef StationWalk = bool Function(String x, String y);
 StationWalk stationWalkOf(Network network) =>
     (x, y) => network.walkable(network.resolveId(x).id, network.resolveId(y).id, null);
 
+/// 저장된 기록의, 운행 계통이 넘어 이어 달리는 두 역. [stationWalkOf]처럼 날짜는 보지 않는다.
+StationWalk serviceHopsBetween(Network network) =>
+    (x, y) => hopsBetween(network, network.resolveId(x).id, network.resolveId(y).id);
+
 /// 저장된 하위(묶음 차례로 세운 기록)의 묶음 모양.
-JourneyShape rideJourneyShape(List<Ride> ordered, String Function(String node) groupOf, {StationWalk? walks, bool strict = false}) => journeyShape([
+JourneyShape rideJourneyShape(List<Ride> ordered, String Function(String node) groupOf, {StationWalk? walks, StationWalk? hops, bool strict = false}) => journeyShape([
       for (final ride in ordered)
         (
           seq: ride.journeySeq,
@@ -142,4 +150,4 @@ JourneyShape rideJourneyShape(List<Ride> ordered, String Function(String node) g
           fromAlighted: ride.fromAlighted,
           toAlighted: ride.toAlighted,
         ),
-    ], groupOf, walks: walks, strict: strict);
+    ], groupOf, walks: walks, hops: hops, strict: strict);

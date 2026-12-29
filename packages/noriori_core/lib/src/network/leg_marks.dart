@@ -821,8 +821,11 @@ final class LegStops {
 /// - [passes]면 그날 그 노선이 서지만 그 열차는 서지 않는 역을 [LegStops.rows]에 끼운다. 수에는 들지 않는다.
 /// - 저장된 기록의 경로는 날짜를 모르면 [Journey.day]가 비어 있다. 그때는 [on]([stopDay])의 역만 센다. 저장하기 전과 같은 역이다.
 ///
+/// - [before]·[after]는 앞·뒤 경계에서 운행 계통이 두 역에 걸쳐 넘어간 자리([ServiceHop])다. 열차가 뒤 역에만 서면(本町一丁目) 그 역이 앞 구간의
+///   내린 역이라 앞 구간에서 세고, 두 역에 모두 서면 뒤 역은 뒤 구간의 첫 정차역이다. 어느 쪽으로 타도 경로의 역 수가 같다.
+///
 /// 구간마다 칸을 걸으므로 후보를 찾는 동안에는 부르지 않고 화면에 낼 경로에만 쓴다.
-LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<String>? halts, bool passes = false, DateSpan? on}) {
+LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<String>? halts, bool passes = false, DateSpan? on, ServiceHop? before, ServiceHop? after}) {
   final JourneyLeg(:routeId, :from) = journey.legs[leg];
   final edges = _ridden(network, from, _edgesOf(network, journey, leg));
   final nodes = _nodesAlong(network, from, edges);
@@ -849,8 +852,13 @@ LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<
     rows.add((node: node, skipped: skipped));
   }
   bool ends(String? node) => node != null && network.sameStation(node, nodes.last);
+  final across = after != null && after.haltsAfter && !after.haltsBefore && !ends(stops.lastOrNull);
+  if (before != null && before.haltsBefore && before.haltsAfter) {
+    stops.insert(0, from);
+    rows.insert(0, (node: from, skipped: false));
+  }
   return LegStops(
-    stopCount: stops.length,
+    stopCount: stops.length + (across ? 1 : 0),
     intermediates: ends(stops.lastOrNull) ? stops.sublist(0, stops.length - 1) : stops,
     rows: ends(rows.lastOrNull?.node) ? rows.sublist(0, rows.length - 1) : rows,
   );
