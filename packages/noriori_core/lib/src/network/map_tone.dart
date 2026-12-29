@@ -152,6 +152,18 @@ RiddenEdgeTones riddenEdgeTones(
   return RiddenEdgeTones(jr: jr, other: other, closed: closed);
 }
 
+/// 구간 번호 [edges]의 두 끝 가운데 역. 신호장 같은 숨은 노드는 뺀다.
+Set<String> publicNodesOfEdges(Network network, Set<int> edges) {
+  final byN = _ToneIndex.of(network).byN;
+  final public = network.data.publicNodes;
+  return {
+    for (final n in edges)
+      if (byN[n] case final edge?)
+        for (final node in [edge.from, edge.to])
+          if (public.contains(node)) node,
+  };
+}
+
 /// 그날 그 역에 닿는, 지금 달리는 분모 안 노선의 갈래. 역 방문만 있는 역의 색이다.
 Set<RailTone> servingTones(Network network, String node, {required String day}) {
   final index = _ToneIndex.of(network);

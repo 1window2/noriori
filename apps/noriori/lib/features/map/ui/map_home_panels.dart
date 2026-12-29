@@ -334,7 +334,14 @@ class MapSearchBar extends StatelessWidget {
                     spacing: 8,
                     children: [
                       Icon(Icons.search, size: 20, color: tokens.textMuted),
-                      Expanded(child: Text(label, style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted))),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted),
+                        ),
+                      ),
                     ],
                   ),
                 ),

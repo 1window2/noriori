@@ -131,6 +131,11 @@ final rideSummariesProvider = StreamProvider<List<RideSummary>>((ref) {
       ]);
 });
 
+/// 살아 있는 기록이 하나라도 있는가. 「첫 탑승 기록」 안내는 하나도 없을 때만 보인다.
+final anyRideProvider = Provider<AsyncValue<bool>>(
+  (ref) => ref.watch(rideSummariesProvider).whenData((rides) => rides.isNotEmpty),
+);
+
 /// 통계가 쓰는 기록. 하루까지 아는 기록만 캘린더에 찍는다.
 /// 예정 기록(「곧 탈 구간」)은 넣지 않는다: 활동·해 화면이 앞날의 해나 달로 열리지 않는다 (DESIGN §5.5).
 final rideDaysProvider = Provider<AsyncValue<List<RideDay>>>((ref) {
@@ -394,11 +399,15 @@ final unmappedLinesProvider = FutureProvider<Set<String>>(
   (ref) => ref.watch(packReaderProvider).unmappedLines(),
 );
 
-/// 날짜 모름 기록으로 탄 단위. 이번 달 km에서 뺀다.
+/// 이번 달 1일.
+String monthStart(String today) => '${today.substring(0, 7)}-01';
+
+/// 이번 달 전에 탔을 수도 있는 단위(날짜 모름, 「2026년」처럼 앞에서 시작하는 범위). 이번 달 km에서 뺀다.
 final undatedUnitsProvider = StreamProvider<Set<int>>(
   (ref) => ref.watch(recordQueriesProvider).watchUndatedUnits(
         carryover: ref.watch(carryoverProvider),
         today: ref.watch(todayProvider),
+        since: monthStart(ref.watch(todayProvider)),
       ),
 );
 
@@ -439,7 +448,7 @@ final lastChangeProvider = StreamProvider<int?>(
 
 /// 최근에 탄 노선.
 final recentLinesProvider = StreamProvider<List<String>>(
-  (ref) => ref.watch(recordQueriesProvider).watchRecentLines(),
+  (ref) => ref.watch(recordQueriesProvider).watchRecentLines(today: ref.watch(todayProvider)),
 );
 
 /// 저장 뒤 바뀐 탄 단위로 다시 계산한다. 판정은 core 하나다.

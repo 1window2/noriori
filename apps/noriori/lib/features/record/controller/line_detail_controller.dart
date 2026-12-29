@@ -114,10 +114,11 @@ final class SectionCommands {
       for (final section in sections) ...section.units,
     };
     final ids = units.isEmpty ? const <RideId>{} : await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider), today: _ref.read(todayProvider));
-    final rides = [
+    final found = await session.records.ridesOf([
       for (final id in ids)
-        if (only == null || only.contains(id)) ?await session.records.ride(id),
-    ];
+        if (only == null || only.contains(id)) id,
+    ]);
+    final rides = [for (final id in ids) ?found[id]];
     if (rides.isEmpty && !whole) return nothing;
     final interpreter = RideInterpreter(network);
     final nodes = {
@@ -170,12 +171,18 @@ final class SectionCommands {
     }
     if (whole) {
       // 확인 필요 기록은 구간을 칠하지 않아 위에서 잡히지 않는다. 「이 노선의 기록」에는 세므로 두면 다 지웠는데도 목록에 남는다.
-      // 다른 노선까지 이어진 기록은 잘라 낼 자리를 몰라 그대로 둔다
+      // 다른 노선까지 이어진 기록은 잘라 낼 자리를 몰라 그대로 둔다. 구간을 칠한 기록은 위에서 다 다뤘으므로 여기서 지우지 않는다: 이관 앞 노선으로
+      // 적힌 채 이관 뒤 노선을 칠한 기록(江差線으로 적힌 2020년 道南いさりび鉄道線)은 이 노선의 기록이 아니다
       final today = _ref.read(todayProvider);
-      for (final id in await _ref.read(recordQueriesProvider).watchRideIdsForLine(lineId).first) {
-        if (cut.contains(id) || (only != null && !only.contains(id))) continue;
-        final was = await session.records.ride(id);
+      final rest = [
+        for (final id in await _ref.read(recordQueriesProvider).watchRideIdsForLine(lineId).first)
+          if (!cut.contains(id) && (only == null || only.contains(id))) id,
+      ];
+      final found = await session.records.ridesOf(rest);
+      for (final id in rest) {
+        final was = found[id];
         if (was == null || was.isDeleted || isPlannedInput(was.dateInput, today) || was.legs.any((leg) => leg.lineId.value != lineId)) continue;
+        if (interpreter.ride(was).edges.isNotEmpty) continue;
         cut.add(id);
         before.putIfAbsent(id, () => was);
         after[id] = was.withDeletedAt(now) as Ride;
@@ -192,7 +199,9 @@ final class SectionCommands {
     final deleted = await session.records.deletedRides();
     final joined = joinSections(sections);
     final names = await _ref.read(packReaderProvider).nodeNames(
-      {for (final section in joined) ...[section.from, section.to]},
+      {
+        for (final section in joined) ...[section.from, section.to, for (final id in section.edges) ...[network.edges[id]!.from, network.edges[id]!.to]],
+      },
       lineId: lineId,
     );
     final deviceId = await _ref.read(deviceIdProvider.future);
@@ -218,8 +227,7 @@ final class SectionCommands {
         section,
         id: RideId(_id()),
         lineLabel: nameOr(book.lines[lineId], lineId),
-        fromLabel: nameOr(names[section.from], section.from),
-        toLabel: nameOr(names[section.to], section.to),
+        stationLabel: (node) => nameOr(names[node], node),
         datasetVersion: session.pack.edition,
         deviceId: deviceId,
         now: now,

@@ -44,8 +44,7 @@ final class ImportNames {
 }
 
 /// `ケ`와 `ヶ`, 전각 괄호, 띄어쓰기 차이를 없앤다.
-String importKey(String name) =>
-    foldSearchText(name.replaceAll('（', '(').replaceAll('）', ')')).replaceAll(' ', '');
+String importKey(String name) => foldSearchText(name).replaceAll(' ', '');
 
 /// 역 이름이 가리킬 수 있는 꼴의 키. 앞의 꼴이 먼저다: 그대로, 표식을 뗀 이름, 괄호를 뗀 이름, 괄호 속 옛 이름, 「／」로 묶인 역.
 ///

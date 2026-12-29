@@ -518,6 +518,14 @@ const byPeriodOrder = 'ORDER BY valid_from_lo, valid_to_hi, rowid';
 /// `IN (...)`에 넣을 자리표 [n]개.
 String sqlMarks(int n) => List.filled(n, '?').join(',');
 
+/// [ids]를 `IN (...)` 한 번에 실을 만큼씩 자른 것. 같은 값은 한 번만 든다.
+Iterable<List<T>> inChunks<T>(Iterable<T> ids, [int size = 500]) sync* {
+  final all = ids.toSet().toList();
+  for (var start = 0; start < all.length; start += size) {
+    yield all.sublist(start, start + size > all.length ? all.length : start + size);
+  }
+}
+
 /// 기간 표 행의 4열. 팩 4에서는 넷 다 비지 않는다.
 NetPeriod periodOfRow(QueryRow row) => NetPeriod.fromRow(
       fromLo: row.read('valid_from_lo'),

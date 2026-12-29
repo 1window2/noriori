@@ -55,8 +55,9 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     super.dispose();
   }
 
-  /// 위치 권한은 `가까운 곳`을 처음 누를 때만 묻는다.
+  /// 위치 권한은 `가까운 곳`을 처음 누를 때만 묻는다. 보고 있는 `가까운 곳`을 또 누르면 위치를 다시 찾는다(멀리 옮긴 뒤).
   Future<void> _near() async {
+    if (_view == _View.near && !_locating) _here = null;
     setState(() {
       _view = _View.near;
       _failed = null;
@@ -101,12 +102,15 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           if (action != null && open != null)
             OutlinedButton(
               onPressed: () async {
+                // 설정을 연 뒤에야 답이 오므로 돌아오는 일이 답보다 먼저일 수 있다. 미리 켜 두고 열지 못했으면 끈다
                 _away = true;
+                var opened = false;
                 try {
-                  await open();
+                  opened = await open();
                 } on Object catch (error) {
                   logFailure('위치 설정 열기 실패', error);
                 }
+                if (!opened) _away = false;
               },
               child: Text(action),
             ),
@@ -137,7 +141,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
       title: LongWordText(nameIn(book.lines, section.lineId)),
       subtitle: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
-      trailing: Text(trailing ?? '${kmLabel(section.meters)} km'),
+      trailing: Text(_withState(section, trailing ?? '${kmLabel(section.meters)} km')),
       onTap: () => _showOnMap(section.lineId),
     );
   }
@@ -147,9 +151,13 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: 24),
         dense: true,
         title: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
-        trailing: Text('${kmLabel(section.meters)} km'),
+        trailing: Text(_withState(section, '${kmLabel(section.meters)} km')),
         onTap: () => _showOnMap(section.lineId),
       );
+
+  /// 운휴 중인 구간은 지금 가도 탈 수 없다. 거리 앞에 그렇다고 적는다.
+  String _withState(RemainingSection section, String text) =>
+      section.suspended ? '${context.t.session.state.suspended} · $text' : text;
 
   List<Widget> _rows(RemainingData data) {
     final t = context.t.remaining;

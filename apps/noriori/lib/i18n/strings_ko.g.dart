@@ -2018,8 +2018,8 @@ class Translations$train$ko {
 
 	late final Translations$train$kinds$ko kinds = Translations$train$kinds$ko._(_root);
 
-	/// ko: '정차역 미확인'
-	String get stopsUnknown => '정차역 미확인';
+	/// ko: '정차역 미확인 · 경로의 모든 역 표시'
+	String get stopsUnknown => '정차역 미확인 · 경로의 모든 역 표시';
 
 	/// ko: '일부 정차'
 	String get partial => '일부 정차';
@@ -2065,8 +2065,11 @@ class Translations$train$ko {
 		other: '노선 ${n} · 같은 열차로 직통',
 	);
 
-	/// ko: '그날 운행 여부 미확인'
-	String get maybeRunning => '그날 운행 여부 미확인';
+	/// ko: '해당일 운행 여부 미확인'
+	String get maybeRunning => '해당일 운행 여부 미확인';
+
+	/// ko: '확인된 기간보다 앞'
+	String get beforeConfirmed => '확인된 기간보다 앞';
 
 	/// ko: '그날 탈 수 없는 구간'
 	String get none => '그날 탈 수 없는 구간';
@@ -2137,8 +2140,8 @@ class Translations$train$ko {
 	/// ko: '특정일 운행'
 	String get someDays => '특정일 운행';
 
-	/// ko: '휴일'
-	String get holidaysTag => '휴일';
+	/// ko: '주말·휴일'
+	String get holidaysTag => '주말·휴일';
 
 	/// ko: '평일'
 	String get weekdaysTag => '평일';
@@ -3308,6 +3311,9 @@ class Translations$station$ko {
 	/// ko: '도도부현'
 	String get pref => '도도부현';
 
+	/// ko: '위치'
+	String get location => '위치';
+
 	/// ko: '운영사'
 	String get operators => '운영사';
 
@@ -3644,8 +3650,8 @@ class Translations$sources$n05$ko {
 	/// ko: '国土数値情報 鉄道時系列データ (N05)'
 	String get name => '国土数値情報 鉄道時系列データ (N05)';
 
-	/// ko: 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양'
-	String get use => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양';
+	/// ko: 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치'
+	String get use => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치';
 
 	/// ko: '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。'
 	String get terms => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
@@ -3698,8 +3704,8 @@ class Translations$sources$gsi$ko {
 	/// ko: '国土地理院 ベクトルタイル・最適化ベクトルタイル'
 	String get name => '国土地理院 ベクトルタイル・最適化ベクトルタイル';
 
-	/// ko: '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부'
-	String get use => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부';
+	/// ko: '현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진'
+	String get use => '현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진';
 
 	/// ko: '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成'
 	String get terms => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
@@ -4451,7 +4457,7 @@ extension on Translations {
 			'sources.n02.use' => '선로 모양, 역 좌표 교정',
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
+			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
@@ -4460,7 +4466,7 @@ extension on Translations {
 			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양과 국경선 (배경)',
 			'sources.naturalEarth.terms' => 'Public Domain. Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
-			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
+			'sources.gsi.use' => '현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '역 목록과 좌표',
@@ -4588,7 +4594,7 @@ extension on Translations {
 			'train.kinds.liner' => '라이너',
 			'train.kinds.sightseeing' => '관광',
 			'train.kinds.night' => '야간',
-			'train.stopsUnknown' => '정차역 미확인',
+			'train.stopsUnknown' => '정차역 미확인 · 경로의 모든 역 표시',
 			'train.partial' => '일부 정차',
 			'train.boardOnly' => '승차 전용',
 			'train.alightOnly' => '하차 전용',
@@ -4603,7 +4609,8 @@ extension on Translations {
 			'train.missed' => ({required Object lines}) => '${lines} 미승차',
 			'train.oneLine' => '노선 1',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n} · 같은 열차로 직통', ), 
-			'train.maybeRunning' => '그날 운행 여부 미확인',
+			'train.maybeRunning' => '해당일 운행 여부 미확인',
+			'train.beforeConfirmed' => '확인된 기간보다 앞',
 			'train.none' => '그날 탈 수 없는 구간',
 			'train.atStation' => '이 역에 서는 열차',
 			'train.all' => ({required Object n}) => '전체 ${n}',
@@ -4627,7 +4634,7 @@ extension on Translations {
 			'train.holidays' => '주말·휴일 운행',
 			'train.weekdays' => '평일 운행',
 			'train.someDays' => '특정일 운행',
-			'train.holidaysTag' => '휴일',
+			'train.holidaysTag' => '주말·휴일',
 			'train.weekdaysTag' => '평일',
 			'train.someDaysTag' => '특정일',
 			'train.labelOff' => ({required Object name}) => '${name} 표시 해제',
@@ -4951,9 +4958,9 @@ extension on Translations {
 			'pack.verifying' => '검증하는 중',
 			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
 			'pack.installedHint' => '다음 시작 때 자동 적용',
-			'pack.apply' => '지금 적용',
 			_ => null,
 		} ?? switch (path) {
+			'pack.apply' => '지금 적용',
 			'pack.refusedSignature' => '서명 확인 실패 · 받지 않음',
 			'pack.refusedFormat' => '데이터 형식 오류 · 받지 않음',
 			'pack.refusedDowngrade' => '이전에 본 것보다 오래된 데이터 · 받지 않음',
@@ -5024,6 +5031,7 @@ extension on Translations {
 			'station.afterMove' => '이설 뒤 역',
 			'station.info' => '역 정보',
 			'station.pref' => '도도부현',
+			'station.location' => '위치',
 			'station.operators' => '운영사',
 			'station.lineTypes' => '노선 종류',
 			'station.lineNames' => '노선별 이름',

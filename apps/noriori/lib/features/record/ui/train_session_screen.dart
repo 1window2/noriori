@@ -31,7 +31,7 @@ import 'line_mark.dart' show routeNeutral;
 import 'route_strip.dart';
 import 'session_body.dart';
 import 'session_date.dart';
-import 'session_lines.dart' show StationAside, sideColumnOf;
+import 'session_lines.dart' show StationAside, sideColumnOf, spokenKm;
 import 'session_save_bar.dart' show summaryRoom;
 import 'stop_row.dart';
 
@@ -226,7 +226,8 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
       _ => null,
     };
     final unsure = switch (state.note) {
-      TrainDateNote.maybe || TrainDateNote.beforeConfirmed || TrainDateNote.startUnknown => t.maybeRunning,
+      TrainDateNote.beforeConfirmed => t.beforeConfirmed,
+      TrainDateNote.maybe || TrainDateNote.startUnknown => t.maybeRunning,
       _ => null,
     };
 
@@ -482,7 +483,7 @@ class _RouteSummary extends ConsumerWidget {
       expanded: expanded,
       label: [
         label,
-        if (expanded) for (final part in parts) ...['${part.name} ${kmLabel(part.meters)} km', ?part.sub],
+        if (expanded) for (final part in parts) ...['${part.name} ${spokenKm(context, part.meters / 1000)}', ?part.sub],
       ].join(', '),
       onTap: onToggle,
       child: InkWell(

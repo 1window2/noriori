@@ -134,7 +134,9 @@ void main() {
         'unitsOff': await queries.watchUnitHits(carryover: false, today: today).first,
         'unitsExcl': await queries.watchUnitHits(carryover: true, today: today, excludeRideId: const RideId('past')).first,
         'km': await queries.watchTotalKm10(today: today).first,
-        'undated': await queries.watchUndatedUnits(today: today).first,
+        'undated': await queries.watchUndatedUnits(carryover: true, today: today, since: '${today.substring(0, 7)}-01').first,
+        'recentLines': await queries.watchRecentLines(today: today).first,
+        'ridesOn': await queries.countRidesOn({1, 2, 3, 4}, today: today),
         'review': await queries.watchReview(today: today).first,
         'visits': [for (final v in await queries.watchVisits(today: today).first) v.visitId.value],
         'covering': await queries.ridesCovering({1, 2, 3, 4}, carryover: true, today: today),
@@ -142,6 +144,39 @@ void main() {
           for (final t in await queries.watchTrips(today: today).first) (t.title, t.km10),
         ],
       };
+
+  test('최근에 탄 노선은 예정 기록만 있는 노선을 넣지 않고, 개수로 자르지 않는다', () async {
+    await store.apply(Change(before: const [], after: [_ride('plan', 'c', 'e', '2026-12-24')]));
+    expect(await queries.watchRecentLines(today: _today).first, isEmpty);
+    expect(await queries.watchRecentLines(today: '2026-12-24').first, ['l']);
+    for (var i = 0; i < 60; i++) {
+      await db.customInsert(
+        "INSERT INTO ride_leg_cache (ride_id, seq, line_id, route_id, km10, resolve_status) VALUES ('plan', ${100 + i}, 'x$i', 'r', 0, 'ok')",
+        updates: {db.rideLegCacheTable},
+      );
+    }
+    expect(await queries.watchRecentLines(today: '2026-12-24').first, hasLength(61));
+  });
+
+  test('이번 달 새 km는 이번 달에 처음 탄 것이 확실한 구간만 센다. 해·연대만 아는 기록은 매달 되풀이해 세지 않는다', () async {
+    await store.apply(Change(before: const [], after: [
+      _ride('day', 'a', 'b', '2026-12-05'),
+      _ride('year', 'b', 'c', '2026-XX-XX'),
+      _ride('decade', 'c', 'd', '202X-XX-XX'),
+      _ride('month', 'd', 'e', '2026-12-XX'),
+    ]));
+    Future<int> fresh(String today) async => newMetersSince(
+          network,
+          hits: await queries.watchUnitHits(carryover: true, today: today).first,
+          since: '${today.substring(0, 7)}-01',
+          today: today,
+          undated: await queries.watchUndatedUnits(today: today, since: '${today.substring(0, 7)}-01').first,
+          carryover: true,
+        );
+    expect(await fresh('2026-12-31'), 2000);
+    expect(await fresh('2027-01-15'), 0);
+    expect(await fresh('2029-12-31'), 0);
+  });
 
   test('예정 기록 하나를 더해도 탄 기록의 쿼리는 모두 그대로이고, 그날이 오면 저절로 탄 기록이 된다', () async {
     const trip = TripId('t');

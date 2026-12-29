@@ -49,6 +49,17 @@ Journey _find(Network network, String from, String to, {List<String> via = const
     planJourney(network, from, to, date: DateSpan.parse(_date), today: _date, via: via, viaChange: [for (final _ in via) false]) as Journey;
 
 void main() {
+  test('기록 초안은 이설 앞뒤 선형의 답을 그대로 옮긴다', () {
+    const journey = Journey([
+      JourneyLeg(lineId: 'l1', routeId: 'r1', from: 'a', to: 'b', meters: 1, resolveAsOf: '1970-01-01'),
+      JourneyLeg(lineId: 'l2', routeId: 'r2', from: 'm', to: 'y', meters: 1, resolveUnknown: true),
+    ]);
+    final legs = [
+      for (final part in journeyParts(journey.legs, [true])) ...part.draft(dateInput: null, createdAt: 0).legs,
+    ];
+    expect([for (final leg in legs) (leg.resolveAsOf, leg.resolveUnknown)], [('1970-01-01', false), (null, true)]);
+  });
+
   test('뒤집은 경로: 구간·칸·이음매·경유 쪼갬이 거꾸로이고 고리의 방향이 바뀐다. 두 번 뒤집으면 처음과 같다', () {
     const journey = Journey(
       [

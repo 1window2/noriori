@@ -45,4 +45,29 @@ void main() {
       }
     }
   }, skip: skip);
+
+  // 단위는 마지막 노선·회사 한 곳에만 든다. 이관 앞뒤 노선에 두 번 들면 회사별 합이 전국보다 커진다
+  test('현재·역대 기준에서 회사별·노선별 분자와 분모의 합은 전국과 같다', () async {
+    final db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    final network = Network(await NetworkReader(db).read());
+    await db.close();
+    for (final carryover in const [true, false]) {
+      final hits = {for (final unit in network.data.units) if (unit.carryover == carryover && unit.n % 3 == 0) unit.n: '1970-05-05'};
+      for (final ScoreBasis basis in const [BasisCurrent(), BasisAllTime(), BasisYear(1990), BasisYear(1975)]) {
+        final table = scoreTable(network, hits: hits, basis: basis, carryover: carryover, today: '2026-12-01');
+        (int, int, int, int) sum(Iterable<Score> scores) => scores.fold(
+            (0, 0, 0, 0), (a, s) => (a.$1 + s.numMeters, a.$2 + s.denMeters, a.$3 + s.numUnits, a.$4 + s.denUnits));
+        final total = sum([table.total]);
+        expect(total.$1, greaterThan(0));
+        // 연도 기준은 그해 도중에 넘어간 구간을 앞뒤 회사 모두의 그해 노선으로 보므로 합이 전국보다 작지만 않으면 된다
+        if (basis is BasisYear) {
+          expect(sum(table.byOperator.values).$2, greaterThanOrEqualTo(total.$2), reason: '승계 $carryover, $basis');
+          continue;
+        }
+        expect(sum(table.byOperator.values), total, reason: '승계 $carryover, $basis 회사');
+        expect(sum(table.byLine.values), total, reason: '승계 $carryover, $basis 노선');
+      }
+    }
+  }, skip: skip);
 }

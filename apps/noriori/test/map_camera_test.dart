@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show CameraPosition, LatLng;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/map/map_layer_ids.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 
@@ -82,6 +84,58 @@ void main() {
     gate.complete();
     await rest(tester);
     expect(_targets(map).last, japan);
+    await close(tester);
+  });
+
+  testWidgets('좌표를 모르는 역을 찾아가면 처음 여는 지도는 전국을 맞추고, 보던 지도는 그대로 둔다', skip: noPack != null, (tester) async {
+    final map = await start(tester);
+    container.read(mapFocusProvider.notifier).focus('n_ohiguchi');
+    await rest(tester);
+    expect(map.moves, isEmpty);
+    map.styleLoaded();
+    await waitUntil(tester, () => map.moves.isNotEmpty);
+    await rest(tester);
+    final japan = _targets(map).last;
+    await tester.tap(find.byTooltip(AppLocale.ko.buildSync().map.wholeJapan));
+    await rest(tester);
+    expect(_targets(map).last, japan);
+    final moves = map.moves.length;
+    container.read(mapFocusProvider.notifier).focus('n_ohiguchi');
+    await rest(tester);
+    expect(map.moves, hasLength(moves));
+    await close(tester);
+  });
+
+  testWidgets('지금 역과 폐역이 함께 눌리면 지금 역이다', skip: noPack != null, (tester) async {
+    final map = await start(tester);
+    map.styleLoaded();
+    await waitUntil(tester, () => map.moves.isNotEmpty);
+    await rest(tester);
+    Map<Object?, Object?> station(String node, int closed) => {
+          'properties': {'node': node, 'closed': closed},
+        };
+    final tapped = <String?>[];
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: appTheme(Brightness.light),
+            home: Scaffold(body: MapHomeScreen(onFeature: (feature) => tapped.add(feature.node))),
+          ),
+        ),
+      ),
+    );
+    await rest(tester);
+    for (final (features, want) in [
+      ({stationLayer: [station('n_old', 1), station('n_now', 0)]}, 'n_now'),
+      ({stationClosedLayer: [station('n_old', 1)]}, 'n_old'),
+    ]) {
+      fakeMaps.last.features = features;
+      fakeMaps.last.onMapClickPlatform({'point': const math.Point<double>(100, 300), 'latLng': const LatLng(35, 135)});
+      await rest(tester);
+      expect(tapped.last, want);
+    }
     await close(tester);
   });
 

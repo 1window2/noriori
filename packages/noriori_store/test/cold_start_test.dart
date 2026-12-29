@@ -489,7 +489,7 @@ void main() {
       final db = s3.sqlite3.open(paths.userDb.path, mode: s3.OpenMode.readOnly);
       final names = [
         for (final row in db.select(
-          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('ride', 'visit') "
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('ride', 'ride_leg', 'visit') "
           "AND name NOT LIKE 'sqlite_%' ORDER BY name",
         ))
           row['name'] as String,
@@ -513,14 +513,16 @@ void main() {
           .customSelect("EXPLAIN QUERY PLAN SELECT id FROM ride WHERE trip_id = 't' AND deleted_at IS NULL")
           .get();
       expect(trip.map((row) => row.read<String>('detail')).join(' '), contains('ride_trip'));
+      final line = await session.db.customSelect("EXPLAIN QUERY PLAN SELECT ride_id FROM ride_leg WHERE line_id = 'l'").get();
+      expect(line.map((row) => row.read<String>('detail')).join(' '), contains('ride_leg_line'));
       await session.close();
-      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(recordIndexNames(), ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']);
     });
 
     test('인덱스가 없던 DB는 열 때 생기고 버전·기록·사본은 그대로다', () async {
       await seed();
       final old = s3.sqlite3.open(paths.userDb.path);
-      for (final name in ['ride_deleted', 'ride_trip', 'visit_node']) {
+      for (final name in ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']) {
         old.execute('DROP INDEX $name');
       }
       old.close();
@@ -532,11 +534,11 @@ void main() {
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
       expect(version.read<int>('user_version'), 1);
       await session.close();
-      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(recordIndexNames(), ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']);
       expect(File(p.join(paths.support.path, 'user.before-1.sqlite')).existsSync(), isFalse);
       // 다시 열어도 같다
       await (await ready()).close();
-      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(recordIndexNames(), ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']);
     });
 
     test('마이그레이션은 사본을 남기고 올린다', () async {

@@ -66,6 +66,7 @@ final class StationDetail {
     required this.marks,
     required this.hues,
     this.archive,
+    this.hasPosition = true,
   });
 
   final StationTarget target;
@@ -112,6 +113,9 @@ final class StationDetail {
 
   /// 열람 전용 역이면 그 역.
   final ArchiveStation? archive;
+
+  /// 지도로 보낼 역(대표 노드, 열람 전용 역은 그 자리의 역)에 좌표가 있는가. 없으면 지도에 점이 없다.
+  final bool hasPosition;
 }
 
 /// 노선 줄에 다는 기호 하나. 구간 기호는 그 구간의 색이다.
@@ -185,12 +189,13 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
         for (final side in [track.before, track.after]) ...[?side?.node, for (final other in side?.others ?? const <TrackBranch>[]) other.node],
   };
   final main = unit.main;
-  final (names, japanese, readings, english, prefs) = await (
+  final (names, japanese, readings, english, prefs, at) = await (
     reader.nodeNames({main, ...neighbours}),
     reader.nodeNames([main], languages: const ['ja']),
     reader.nodeReadings([main]),
     reader.nodeNames([main], languages: const ['en']),
     stations.prefs([main]),
+    reader.nodePositions([main]),
   ).wait;
   final name = nameOr(names[main], main);
   final shared = linesSharingName([for (final row in rows) row.lineId], (id) => book.lines[id]);
@@ -224,6 +229,7 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
     },
     marks: look.marks,
     hues: look.hues,
+    hasPosition: at.containsKey(main),
   );
 });
 
@@ -245,13 +251,14 @@ Future<StationDetail> _archiveDetail(
   final routeId = archive.routeId;
   final lineId = archive.lineId ?? network.routes[routeId]?.lineId;
   final sides = {?archive.after, ?archive.before};
-  final (own, japanese, readings, english, nodes, others) = await (
+  final (own, japanese, readings, english, nodes, others, at) = await (
     reader.archiveNames([id]),
     reader.archiveNames([id], languages: const ['ja']),
     reader.archiveReadings([id]),
     reader.archiveNames([id], languages: const ['en']),
     reader.nodeNames(sides),
     reader.archiveNames(sides),
+    reader.nodePositions([?archive.node]),
   ).wait;
   final name = nameOr(own[id], id);
   final look = _Look(network, {?archive.after, ?archive.before}, marks, day, lineNames: book.lines, serviceNames: services);
@@ -287,6 +294,7 @@ Future<StationDetail> _archiveDetail(
     marks: look.marks,
     hues: look.hues,
     archive: archive,
+    hasPosition: at.containsKey(archive.node),
   );
 }
 

@@ -6,6 +6,7 @@ import '../../../app/session_providers.dart';
 import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
 import 'ride_filter.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/time_slice.dart';
 
 export 'ride_filter.dart';
 
@@ -83,13 +84,11 @@ final rideServicesProvider = FutureProvider.autoDispose<Map<RideId, Set<String>>
   ).wait;
   final out = <RideId, Set<String>>{};
   // 날이 저마다 다르면 묶음마다 그날 계통을 펼친다. 기록이 많아도 화면이 멎지 않게 끊어 간다
-  final slice = Stopwatch()..start();
+  final slice = TimeSlice();
   for (final group in rideGroups(rides.where((ride) => !ride.isDeleted))) {
     out.addAll(rideServices(network, group, marks: marks, sameNamed: sameNamed));
-    if (slice.elapsedMilliseconds < 8) continue;
-    await Future<void>.delayed(Duration.zero);
+    await slice.rest();
     if (!ref.mounted) return out;
-    slice.reset();
   }
   return out;
 });

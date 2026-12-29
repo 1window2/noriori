@@ -30,8 +30,10 @@ String kmLabelOf(int meters, {required bool estimated}) => estimated ? '${kmLabe
 String percentLabel(Score score) {
   final numerator = score.numMeters;
   final denominator = score.denMeters;
-  if (numerator <= 0 || denominator <= 0) return '0%';
-  if (numerator >= denominator) return '100%';
+  if (denominator <= 0) return '0%';
+  if (numerator <= 0) return score.started ? '<0.01%' : '0%';
+  // 길이가 0인 구간이 남았으면 거리가 같아도 완주가 아니다([Score.complete])
+  if (numerator >= denominator) return score.complete ? '100%' : '99.9%';
   final tenths = numerator * 1000 ~/ denominator;
   if (tenths > 0) return '${tenths ~/ 10}.${tenths % 10}%';
   final hundredths = numerator * 10000 ~/ denominator;

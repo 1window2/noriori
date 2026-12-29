@@ -617,7 +617,7 @@ void main() {
   testWidgets('경유역이 가득(3곳)이면 같은 자리가 「경유역 바꾸기」이고, 고른 역이 마지막 경유역을 갈아 낀다', (tester) async {
     final setup = await _setup();
     await _pump(tester, setup, via: [for (final n in ['c', 'b', 'e']) (node: n, name: _names[n]!)], overrides: [
-      lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'F station', subtitle: '', lineId: 'l4', fromNode: 'f')]),
+      stationSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'F station', subtitle: '', lineId: 'l4', fromNode: 'f')]),
     ]);
     final t = AppLocale.ko.buildSync().journey;
     expect(find.text(t.viaAdd), findsNothing);
@@ -654,7 +654,7 @@ void main() {
         final setup = await _setup();
         final answer = Completer<List<SearchRow>>();
         await _pump(tester, setup, locale: locale, scale: maxTextScale, overrides: [
-          lineSearchProvider.overrideWith((ref, text) => answer.future),
+          stationSearchProvider.overrideWith((ref, text) => answer.future),
         ]);
         final t = locale.buildSync();
         await tester.tap(find.text(t.journey.viaAdd));
@@ -1081,7 +1081,7 @@ void main() {
 
     testWidgets('경유역을 더하면 같은 길이 다시 나와도 펼친 구간이 접힌다', (tester) async {
       await _pump(tester, await _setup(), overrides: [
-        lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'C station', subtitle: '', lineId: 'l1', fromNode: 'c')]),
+        stationSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'C station', subtitle: '', lineId: 'l1', fromNode: 'c')]),
       ]);
       final t = AppLocale.ko.buildSync().journey;
       await tester.tap(toggle(0));
@@ -1559,7 +1559,7 @@ void main() {
       testWidgets('고친 역으로 길이 없어도 저장된 경로로 돌아가거나 지울 수 있다 (${locale.languageCode})', (tester) async {
         final setup = await _setup();
         await _pump(tester, setup, edit: seedOf(plain()), locale: locale, width: 320, height: 568, scale: maxTextScale, overrides: [
-          lineSearchProvider.overrideWith((ref, text) async => const [SearchRow(title: 'Nowhere', subtitle: '', lineId: 'l4', fromNode: 'q')]),
+          stationSearchProvider.overrideWith((ref, text) async => const [SearchRow(title: 'Nowhere', subtitle: '', lineId: 'l4', fromNode: 'q')]),
         ]);
         await tester.tap(find.text(locale.buildSync().journey.to));
         await tester.pumpAndSettle();

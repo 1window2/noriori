@@ -43,6 +43,7 @@ final class RideInterpreter implements RecordInterpreter {
           asOf: leg.resolveAsOf == null ? null : DateSpan.parse(leg.resolveAsOf!),
           resolveUnknown: leg.resolveUnknown,
           askDirection: true,
+          stored: true,
         ),
     ];
   }

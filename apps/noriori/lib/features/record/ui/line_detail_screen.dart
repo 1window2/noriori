@@ -105,10 +105,11 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   Future<void> _clear(LineDiagram diagram, String name) => guarded(() async {
         final t = context.t;
         final commands = ref.read(sectionCommandsProvider);
+        // 일부만 탄 구간(숨은 분기점까지만 지난 名古屋–東枇杷島)은 탄 구간으로 그리지 않지만 그 기록도 이 노선의 것이다
         final targets = [
           for (final route in diagram.routes)
             for (final section in route.sections)
-              if (section.editable && section.ridden) section,
+              if (section.editable) section,
         ];
         final preview = await commands.previewOff(widget.lineId, targets, whole: true);
         if (!mounted) return;

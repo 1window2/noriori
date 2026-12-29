@@ -61,6 +61,26 @@ void main() {
     await app.close();
   });
 
+  testWidgets('좌표를 모르는 역은 「지도에서 보기」가 없고 역 정보에 위치를 모른다고 적는다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 3000));
+    for (final (id, located) in [('n_ohiguchi', false), ('n_hamada', true)]) {
+      app.router.go('/station/$id');
+      await app.settle(30);
+      expect(find.byTooltip(t.search.showOnMap), located ? findsOneWidget : findsNothing, reason: id);
+      expect(findShown(t.station.location), located ? findsNothing : findsOneWidget, reason: id);
+      expect(findShown(t.mapSheet.unlocated), located ? findsNothing : findsOneWidget, reason: id);
+    }
+    await app.close();
+    final container = rig.container();
+    for (final (text, id, located) in [('大樋口', 'n_ohiguchi', false), ('浜田', 'n_hamada', true)]) {
+      final keep = container.listen(lineSearchProvider(text), (_, _) {});
+      final rows = (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!;
+      expect({for (final row in rows) if (row.id == id) row.hasPosition}, {located}, reason: id);
+      keep.close();
+    }
+    container.dispose();
+  });
+
   testWidgets('「지도에서 보기」는 지도로 가서 접힌 패널을 연다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig, at: '/station/n_hamada');
     await tester.tap(find.byTooltip(t.search.showOnMap));

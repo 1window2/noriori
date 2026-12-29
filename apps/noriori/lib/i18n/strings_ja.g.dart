@@ -860,7 +860,7 @@ class _Translations$split$ja implements Translations$split$ko {
 	@override String get pickHint => '分割する駅を選択';
 	@override String get whyNoStop => 'この方向の列車が停車しない駅';
 	@override String get whyChangesPath => '分割すると経路が変わる';
-	@override String get failed => '分割できません';
+	@override String get failed => '分割不可';
 }
 
 // Path: lineDetail
@@ -922,24 +922,25 @@ class _Translations$train$ja implements Translations$train$ko {
 	// Translations
 	@override String get kind => '列車';
 	@override late final _Translations$train$kinds$ja kinds = _Translations$train$kinds$ja._(_root);
-	@override String get stopsUnknown => '停車駅 未確認';
+	@override String get stopsUnknown => '停車駅は未確認・経路の全駅を表示';
 	@override String get partial => '一部停車';
 	@override String get boardOnly => '乗車専用';
 	@override String get alightOnly => '降車専用';
-	@override String get cannotAlight => '乗車専用 · 到着駅に選択不可';
-	@override String get cannotBoard => '降車専用 · 出発駅に選択不可';
+	@override String get cannotAlight => '乗車専用・到着駅に選択不可';
+	@override String get cannotBoard => '降車専用・出発駅に選択不可';
 	@override String get noWay => 'この方向の停車なし';
 	@override String get fullRoute => '全区間';
 	@override String get chooseRoute => '経路を選択';
 	@override String via({required Object name}) => '${name}経由';
-	@override String get elsewhere => 'ほかの駅で乗り降り · 複数路線をまとめて記録';
+	@override String get elsewhere => 'ほかの駅で乗り降り・複数路線をまとめて記録';
 	@override String missedLine({required Object line, required Object km}) => '${line} ${km} km';
 	@override String missed({required Object lines}) => '${lines} 未乗車';
 	@override String get oneLine => '1路線';
 	@override String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}路線 · 同じ列車で直通',
 	);
-	@override String get maybeRunning => 'その日の運転 未確認';
+	@override String get maybeRunning => 'その日の運転は未確認';
+	@override String get beforeConfirmed => '確認できた期間より前';
 	@override String get none => 'その日は乗れない区間';
 	@override String get atStation => 'この駅に停まる列車';
 	@override String all({required Object n}) => '全${n}件';
@@ -951,19 +952,19 @@ class _Translations$train$ja implements Translations$train$ko {
 	@override String otherPath({required Object km, required Object diff}) => '別の経路 · ${km} km (${diff})';
 	@override String get release => '列車の指定を解除';
 	@override String get addFailed => '列車の経路の追加に失敗';
-	@override String released({required Object name}) => '${name}の経路と不一致 · 列車表示を解除';
-	@override String get beforeStart => '運転開始前 · 保存不可';
-	@override String get betweenEditions => '運転のない期間 · 保存不可';
-	@override String get afterEnd => '運転終了 · 保存不可';
-	@override String stopGone({required Object name}) => '${name}の停車なし · 区間を選び直し';
-	@override String get pickAgain => 'その日は行けない区間 · 選び直し';
-	@override String wayChanged({required Object via}) => '経路の変更 · ${via}';
-	@override String get wayGone => '選んだ経由なし · 選び直し';
-	@override String get routeLost => '保存した経路なし · 区間を選び直し';
+	@override String released({required Object name}) => '${name}の経路と不一致・列車表示を解除';
+	@override String get beforeStart => '運転開始前・保存不可';
+	@override String get betweenEditions => '運転のない期間・保存不可';
+	@override String get afterEnd => '運転終了・保存不可';
+	@override String stopGone({required Object name}) => '${name}の停車なし・区間を選び直し';
+	@override String get pickAgain => 'その日は行けない区間・選び直し';
+	@override String wayChanged({required Object via}) => '経路の変更・${via}';
+	@override String get wayGone => '選んだ経由なし・選び直し';
+	@override String get routeLost => '保存した経路なし・区間を選び直し';
 	@override String get holidays => '土休日運転';
 	@override String get weekdays => '平日運転';
 	@override String get someDays => '特定日運転';
-	@override String get holidaysTag => '休日';
+	@override String get holidaysTag => '土休日';
 	@override String get weekdaysTag => '平日';
 	@override String get someDaysTag => '特定日';
 	@override String labelOff({required Object name}) => '${name}の表示を解除';
@@ -1503,6 +1504,7 @@ class _Translations$station$ja implements Translations$station$ko {
 	@override String get afterMove => '移転後の駅';
 	@override String get info => '駅情報';
 	@override String get pref => '都道府県';
+	@override String get location => '位置';
 	@override String get operators => '運営会社';
 	@override String get lineTypes => '路線の種類';
 	@override String get lineNames => '路線別の駅名';
@@ -1687,7 +1689,7 @@ class _Translations$sources$n05$ja implements Translations$sources$n05$ko {
 
 	// Translations
 	@override String get name => '国土数値情報 鉄道時系列データ (N05)';
-	@override String get use => 'N02とOpenStreetMapにない廃止区間の線路形状';
+	@override String get use => 'N02とOpenStreetMapにない廃止区間の線路形状、廃駅など一部の駅の座標、乗換駅の路線別のりば位置';
 	@override String get terms => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
 }
 
@@ -1723,7 +1725,7 @@ class _Translations$sources$gsi$ja implements Translations$sources$gsi$ko {
 
 	// Translations
 	@override String get name => '国土地理院 ベクトルタイル・最適化ベクトルタイル';
-	@override String get use => '現行区間の線路形状、田端信号場付近の線路形状の一部';
+	@override String get use => '現行区間と線路の残る廃止区間の線路形状、田端信号場付近の線路形状の一部、旧線路・停留場の位置を読み取った空中写真';
 	@override String get terms => '国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
 }
 
@@ -2397,7 +2399,7 @@ extension on TranslationsJa {
 			'sources.n02.use' => '線路形状、駅座標の補正',
 			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
+			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状、廃駅など一部の駅の座標、乗換駅の路線別のりば位置',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
@@ -2406,7 +2408,7 @@ extension on TranslationsJa {
 			'sources.naturalEarth.use' => '日本の外の周辺の陸地の形と国境線（背景）',
 			'sources.naturalEarth.terms' => 'パブリックドメイン。Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
-			'sources.gsi.use' => '現行区間の線路形状、田端信号場付近の線路形状の一部',
+			'sources.gsi.use' => '現行区間と線路の残る廃止区間の線路形状、田端信号場付近の線路形状の一部、旧線路・停留場の位置を読み取った空中写真',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '駅一覧と座標',
@@ -2494,7 +2496,7 @@ extension on TranslationsJa {
 			'split.pickHint' => '分割する駅を選択',
 			'split.whyNoStop' => 'この方向の列車が停車しない駅',
 			'split.whyChangesPath' => '分割すると経路が変わる',
-			'split.failed' => '分割できません',
+			'split.failed' => '分割不可',
 			'lineDetail.soloMap' => '地図でこの路線だけ表示',
 			'lineDetail.current' => '現行',
 			'lineDetail.allTime' => '廃止区間含む',
@@ -2534,22 +2536,23 @@ extension on TranslationsJa {
 			'train.kinds.liner' => 'ライナー',
 			'train.kinds.sightseeing' => '観光',
 			'train.kinds.night' => '夜行',
-			'train.stopsUnknown' => '停車駅 未確認',
+			'train.stopsUnknown' => '停車駅は未確認・経路の全駅を表示',
 			'train.partial' => '一部停車',
 			'train.boardOnly' => '乗車専用',
 			'train.alightOnly' => '降車専用',
-			'train.cannotAlight' => '乗車専用 · 到着駅に選択不可',
-			'train.cannotBoard' => '降車専用 · 出発駅に選択不可',
+			'train.cannotAlight' => '乗車専用・到着駅に選択不可',
+			'train.cannotBoard' => '降車専用・出発駅に選択不可',
 			'train.noWay' => 'この方向の停車なし',
 			'train.fullRoute' => '全区間',
 			'train.chooseRoute' => '経路を選択',
 			'train.via' => ({required Object name}) => '${name}経由',
-			'train.elsewhere' => 'ほかの駅で乗り降り · 複数路線をまとめて記録',
+			'train.elsewhere' => 'ほかの駅で乗り降り・複数路線をまとめて記録',
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => '${lines} 未乗車',
 			'train.oneLine' => '1路線',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線 · 同じ列車で直通', ), 
-			'train.maybeRunning' => 'その日の運転 未確認',
+			'train.maybeRunning' => 'その日の運転は未確認',
+			'train.beforeConfirmed' => '確認できた期間より前',
 			'train.none' => 'その日は乗れない区間',
 			'train.atStation' => 'この駅に停まる列車',
 			'train.all' => ({required Object n}) => '全${n}件',
@@ -2561,19 +2564,19 @@ extension on TranslationsJa {
 			'train.otherPath' => ({required Object km, required Object diff}) => '別の経路 · ${km} km (${diff})',
 			'train.release' => '列車の指定を解除',
 			'train.addFailed' => '列車の経路の追加に失敗',
-			'train.released' => ({required Object name}) => '${name}の経路と不一致 · 列車表示を解除',
-			'train.beforeStart' => '運転開始前 · 保存不可',
-			'train.betweenEditions' => '運転のない期間 · 保存不可',
-			'train.afterEnd' => '運転終了 · 保存不可',
-			'train.stopGone' => ({required Object name}) => '${name}の停車なし · 区間を選び直し',
-			'train.pickAgain' => 'その日は行けない区間 · 選び直し',
-			'train.wayChanged' => ({required Object via}) => '経路の変更 · ${via}',
-			'train.wayGone' => '選んだ経由なし · 選び直し',
-			'train.routeLost' => '保存した経路なし · 区間を選び直し',
+			'train.released' => ({required Object name}) => '${name}の経路と不一致・列車表示を解除',
+			'train.beforeStart' => '運転開始前・保存不可',
+			'train.betweenEditions' => '運転のない期間・保存不可',
+			'train.afterEnd' => '運転終了・保存不可',
+			'train.stopGone' => ({required Object name}) => '${name}の停車なし・区間を選び直し',
+			'train.pickAgain' => 'その日は行けない区間・選び直し',
+			'train.wayChanged' => ({required Object via}) => '経路の変更・${via}',
+			'train.wayGone' => '選んだ経由なし・選び直し',
+			'train.routeLost' => '保存した経路なし・区間を選び直し',
 			'train.holidays' => '土休日運転',
 			'train.weekdays' => '平日運転',
 			'train.someDays' => '特定日運転',
-			'train.holidaysTag' => '休日',
+			'train.holidaysTag' => '土休日',
 			'train.weekdaysTag' => '平日',
 			'train.someDaysTag' => '特定日',
 			'train.labelOff' => ({required Object name}) => '${name}の表示を解除',
@@ -2897,9 +2900,9 @@ extension on TranslationsJa {
 			'pack.verifying' => '検証中',
 			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
 			'pack.installedHint' => '次回起動時に自動で適用',
-			'pack.apply' => '今すぐ適用',
 			_ => null,
 		} ?? switch (path) {
+			'pack.apply' => '今すぐ適用',
 			'pack.refusedSignature' => '署名を確認できず・ダウンロードせず',
 			'pack.refusedFormat' => 'データ形式エラー・ダウンロードせず',
 			'pack.refusedDowngrade' => '以前より古いデータ・ダウンロードせず',
@@ -2970,6 +2973,7 @@ extension on TranslationsJa {
 			'station.afterMove' => '移転後の駅',
 			'station.info' => '駅情報',
 			'station.pref' => '都道府県',
+			'station.location' => '位置',
 			'station.operators' => '運営会社',
 			'station.lineTypes' => '路線の種類',
 			'station.lineNames' => '路線別の駅名',

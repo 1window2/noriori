@@ -638,7 +638,7 @@
     },
     "n05": {
       "name": "国土数値情報 鉄道時系列データ (N05)",
-      "use": "Track geometry of closed sections missing from N02 and OpenStreetMap",
+      "use": "Track geometry of closed sections missing from N02 and OpenStreetMap, coordinates of closed and some other stations, platform positions of each line at interchange stations",
       "terms": "MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。"
     },
     "n03": {
@@ -653,7 +653,7 @@
     },
     "gsi": {
       "name": "GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)",
-      "use": "Track shapes of current sections, part of the track shapes around Tabata",
+      "use": "Track shapes of current sections and closed sections with tracks still in place, part of the track shapes around Tabata, aerial photographs used to place former tracks and stops",
       "terms": "GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成"
     },
     "stationDatabase": {
@@ -829,7 +829,7 @@
       "sightseeing": "Scenic",
       "night": "Night"
     },
-    "stopsUnknown": "Stops unconfirmed",
+    "stopsUnknown": "Stops unconfirmed · all stations shown",
     "partial": "Some trains",
     "boardOnly": "Board only",
     "alightOnly": "Exit only",
@@ -847,6 +847,7 @@
       "other": "$n lines · same train"
     },
     "maybeRunning": "Service that day unconfirmed",
+    "beforeConfirmed": "Before confirmed dates",
     "none": "Not rideable that day",
     "atStation": "Trains stopping here",
     "all": "All $n",
@@ -869,10 +870,10 @@
     "routeLost": "Saved route not found · choose again",
     "holidays": "Weekends & holidays",
     "weekdays": "Weekdays",
-    "someDays": "Selected days",
-    "holidaysTag": "Weekends",
+    "someDays": "Certain days",
+    "holidaysTag": "Weekend/holiday",
     "weekdaysTag": "Weekdays",
-    "someDaysTag": "Select days",
+    "someDaysTag": "Certain days",
     "labelOff": "$name label removed"
   },
   "confirmDelete": {
@@ -1379,6 +1380,7 @@
     "afterMove": "Station after relocation",
     "info": "Station info",
     "pref": "Prefecture",
+    "location": "Location",
     "operators": "Operators",
     "lineTypes": "Line types",
     "lineNames": "Names by line",

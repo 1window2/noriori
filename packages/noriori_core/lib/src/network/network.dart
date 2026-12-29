@@ -693,7 +693,11 @@ final class Network {
     return out;
   }();
 
-  int _meters(String edge, String? lineId, String? day) {
+  int _meters(String edge, String? lineId, String? day) =>
+      _periodMeters(edge, lineId, day) ?? (lineId == null ? null : data.eraMeters['$lineId\u0000$edge']) ?? edges[edge]!.meters;
+
+  /// 그날의 기간 km([NetKmPeriod]). 그날에 맞는 행이 없으면 null이다.
+  int? _periodMeters(String edge, String? lineId, String? day) {
     final rows = day == null ? null : _kmPeriods[edge];
     if (day != null && rows != null) {
       final span = DateSpan.parse(day);
@@ -707,9 +711,9 @@ final class Network {
       final hit = own.where(on).firstOrNull ??
           (lineId != null && _ownedBefore(edge, lineId, span) ? own.where((row) => stateOnDay(day, row.period) == PeriodState.after).lastOrNull : null) ??
           rows.where((row) => row.lineId == null && on(row)).firstOrNull;
-      if (hit != null) return hit.meters;
+      return hit?.meters;
     }
-    return (lineId == null ? null : data.eraMeters['$lineId\u0000$edge']) ?? edges[edge]!.meters;
+    return null;
   }
 
   /// 그 노선이 그 구간을 그날 전에 모두 내놓았는가.
@@ -747,12 +751,27 @@ final class Network {
     };
   }
 
-  /// 특정 연도 완주율의 단위 길이. 그해 마지막 영업일의 営業キロ다 (DESIGN §2.8 C). 기간 km가 없으면 지금 값이다
+  /// 특정 연도 완주율의 단위 길이. 그해 마지막 영업일의 営業キロ다 (DESIGN §2.8 C).
+  /// 그날에 맞는 기간 km가 없으면 그 단위의 길이([NetUnit.meters])다: 승계를 끈 국철·JR 단위는 지금 km가 아니라 그 시기의 km다
   int unitMeters(NetUnit unit, int year) {
     if (!_kmPeriods.containsKey(unit.edgeId)) return unit.meters;
     var day = '$year-12-31';
     if (stateOnDay(day, unit.period) == PeriodState.after) day = dayBefore(unit.period.toHi);
-    return _meters(unit.edgeId, null, day);
+    final span = DateSpan.parse(day);
+    // 그날 이 단위를 가진 노선. 같은 칸을 따로 가진 다른 노선의 km는 보지 않는다
+    final lines = {
+      for (final attr in attrsOfEdge(unit.edgeId))
+        if (stateOfPeriod(span, attr.period) == PeriodState.yes && unitOf(attr.lineId, attr.edgeId, carryover: unit.carryover)?.n == unit.n)
+          attr.lineId,
+    };
+    return _periodMeters(unit.edgeId, lines.length == 1 ? lines.single : null, day) ?? unit.meters;
+  }
+
+  /// 칸 [edge]의 [year]년 길이. 그해 말의 営業キロ이고, 그 전에 끝난 칸은 마지막 영업일의 것이다(1987-03-31 폐지면 그날)
+  int edgeMetersIn(String edge, int year) {
+    final last = '$year-12-31';
+    final end = endOf(edge);
+    return metersOf([edge], date: DateSpan.parse(end == null || end.compareTo(last) > 0 ? last : dayBefore(end)));
   }
 
   LifeState lifeOn(String edge, DateSpan? date) {
@@ -1019,23 +1038,27 @@ final class Network {
     }
   }
 
-  /// 승계 켬에서 단위마다 가장 늦게 시작한 소속 행. 사슬은 한 단위이고 지금(마지막) 노선의 것으로 센다 (DESIGN §2.8 E).
+  /// 단위마다 마지막 소속 행([attrAtEnd]와 같은 기준). 한 단위를 차례로 가진 노선이 여럿이면 지금(마지막) 노선의 것으로 센다 (DESIGN §2.8 E).
+  /// 승계를 끄면 국철·JR에서 다른 회사로 넘어간 구간만 단위가 갈리고, 국철→JR·사철→사철 이관은 여전히 한 단위라 끔에도 필요하다.
   /// 노선별 역대 집계([scoreTable])와 노선 상세([lineDiagram])가 같은 표를 써서, 넘겨준 구간을 앞 노선에서 또 세지 않는다
   /// (足尾線 桐生–間藤 → わたらせ渓谷線: 머리 7.0 km와 띠·계통 44.1·51.1 km가 어긋났다, 10-2회차 D2)
-  late final Map<int, NetAttr> latestOwners = () {
-    final latest = <int, NetAttr>{};
-    for (final attr in data.attrs) {
-      final unit = unitOf(attr.lineId, attr.edgeId, carryover: true);
-      if (unit == null) continue;
-      final held = latest[unit.n];
-      if (held == null || attr.period.fromLo.compareTo(held.period.fromLo) > 0) latest[unit.n] = attr;
-    }
-    return latest;
-  }();
+  Map<int, NetAttr> latestOwnersOf({required bool carryover}) => carryover ? _latestOn : _latestOff;
 
-  /// 승계 켬의 단위를 [lineId]가 마지막으로 가졌는가. 끄면 단위가 노선마다 따로라 늘 참이다.
+  late final Map<int, NetAttr> _latestOn = _latestOwners(carryover: true);
+  late final Map<int, NetAttr> _latestOff = _latestOwners(carryover: false);
+
+  Map<int, NetAttr> _latestOwners({required bool carryover}) {
+    final rows = <int, List<NetAttr>>{};
+    for (final attr in data.attrs) {
+      final unit = unitOf(attr.lineId, attr.edgeId, carryover: carryover);
+      if (unit != null) (rows[unit.n] ??= []).add(attr);
+    }
+    return {for (final MapEntry(:key, :value) in rows.entries) key: attrAtEnd(value, latest: true)!};
+  }
+
+  /// 단위를 [lineId]가 마지막으로 가졌는가.
   bool ownsLast(String lineId, NetUnit unit, {required bool carryover}) =>
-      !carryover || (latestOwners[unit.n]?.lineId ?? lineId) == lineId;
+      (latestOwnersOf(carryover: carryover)[unit.n]?.lineId ?? lineId) == lineId;
 
   /// 기록한 (노선, 구간)의 단위. 승계 끔의 단위는 line_id가 이미 탑승일 기준이다.
   NetUnit? unitOf(String lineId, String edge, {required bool carryover}) {

@@ -15,10 +15,9 @@
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove"/>
-        <!-- 폰은 세로뿐이다. 태블릿·펼친 접이식은 앱이 켜지며 푼다 (lib/app/phone_portrait.dart) -->
+        <!-- 방향은 여기서 정하지 않는다. 폰만 세로로 잠그는 일은 앱이 켜지며 한다 (lib/app/phone_portrait.dart). 큰 화면의 방향 고정은 Android 16이 무시하고 Google Play가 지적한다 -->
         <activity
             android:name=".MainActivity"
-            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

@@ -616,7 +616,7 @@
     },
     "n05": {
       "name": "国土数値情報 鉄道時系列データ (N05)",
-      "use": "N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양",
+      "use": "N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치",
       "terms": "국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。"
     },
     "n03": {
@@ -631,7 +631,7 @@
     },
     "gsi": {
       "name": "国土地理院 ベクトルタイル・最適化ベクトルタイル",
-      "use": "현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부",
+      "use": "현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진",
       "terms": "国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成"
     },
     "stationDatabase": {
@@ -802,7 +802,7 @@
       "sightseeing": "관광",
       "night": "야간"
     },
-    "stopsUnknown": "정차역 미확인",
+    "stopsUnknown": "정차역 미확인 · 경로의 모든 역 표시",
     "partial": "일부 정차",
     "boardOnly": "승차 전용",
     "alightOnly": "하차 전용",
@@ -819,7 +819,8 @@
     "through": {
       "other": "노선 $n · 같은 열차로 직통"
     },
-    "maybeRunning": "그날 운행 여부 미확인",
+    "maybeRunning": "해당일 운행 여부 미확인",
+    "beforeConfirmed": "확인된 기간보다 앞",
     "none": "그날 탈 수 없는 구간",
     "atStation": "이 역에 서는 열차",
     "all": "전체 $n",
@@ -843,7 +844,7 @@
     "holidays": "주말·휴일 운행",
     "weekdays": "평일 운행",
     "someDays": "특정일 운행",
-    "holidaysTag": "휴일",
+    "holidaysTag": "주말·휴일",
     "weekdaysTag": "평일",
     "someDaysTag": "특정일",
     "labelOff": "$name 표시 해제"
@@ -1328,6 +1329,7 @@
     "afterMove": "이설 뒤 역",
     "info": "역 정보",
     "pref": "도도부현",
+    "location": "위치",
     "operators": "운영사",
     "lineTypes": "노선 종류",
     "lineNames": "노선별 이름",

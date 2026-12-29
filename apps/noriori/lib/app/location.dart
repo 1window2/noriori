@@ -41,11 +41,11 @@ abstract interface class LocationSource {
   /// 처음 부를 때 권한을 묻는다.
   Future<LocationResult> current();
 
-  /// 앱 설정을 연다(영구 거절일 때).
-  Future<void> openAppSettings();
+  /// 앱 설정을 연다(영구 거절일 때). 열지 못했으면 false다.
+  Future<bool> openAppSettings();
 
-  /// 기기의 위치 설정을 연다(위치 서비스가 꺼졌을 때).
-  Future<void> openLocationSettings();
+  /// 기기의 위치 설정을 연다(위치 서비스가 꺼졌을 때). 열지 못했으면 false다.
+  Future<bool> openLocationSettings();
 }
 
 /// 위치를 찾는 데 기다리는 시간.
@@ -89,10 +89,10 @@ final class DeviceLocation implements LocationSource {
   }
 
   @override
-  Future<void> openAppSettings() => Geolocator.openAppSettings();
+  Future<bool> openAppSettings() => Geolocator.openAppSettings();
 
   @override
-  Future<void> openLocationSettings() => Geolocator.openLocationSettings();
+  Future<bool> openLocationSettings() => Geolocator.openLocationSettings();
 }
 
 final locationProvider = Provider<LocationSource>((ref) => const DeviceLocation());

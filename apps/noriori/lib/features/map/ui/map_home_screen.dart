@@ -31,7 +31,8 @@ import 'split_marker.dart';
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
 abstract interface class MapPaintPort {
   /// 탄 구간을 갈래(JR 녹색·그 밖 파랑·폐선 빨강)대로 칠한다 (DESIGN §7.2).
-  Future<void> paint(RiddenEdgeTones tones);
+  /// [year]를 주면 그해에 있던 선로만이다.
+  Future<void> paint(RiddenEdgeTones tones, {int? year});
 }
 
 final class _FilterPaint implements MapPaintPort {
@@ -43,11 +44,11 @@ final class _FilterPaint implements MapPaintPort {
 
   /// 층마다 그 층에 있는 구간만 보낸다. 식이 작을수록 저장 뒤 칠하기가 빠르다 (ARCHITECTURE §2.6).
   @override
-  Future<void> paint(RiddenEdgeTones tones) async {
+  Future<void> paint(RiddenEdgeTones tones, {int? year}) async {
     for (final suffix in _suffixes) {
-      await _setFilter(riddenOtherLayer, suffix, riddenFilter(tones.other, closed: false));
-      await _setFilter(riddenJrLayer, suffix, riddenFilter(tones.jr, closed: false));
-      await _setFilter(riddenClosedLayer, suffix, riddenFilter(tones.closed, closed: true));
+      await _setFilter(riddenOtherLayer, suffix, riddenFilter(tones.other, closed: false, year: year));
+      await _setFilter(riddenJrLayer, suffix, riddenFilter(tones.jr, closed: false, year: year));
+      await _setFilter(riddenClosedLayer, suffix, riddenFilter(tones.closed, closed: true, year: year));
     }
   }
 }
@@ -320,7 +321,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
     if (!mounted) return;
     if (stations.isNotEmpty) {
-      final node = props(stations.first)['node'];
+      // 지금 역과 폐역이 손가락 범위에 함께 들면 지금 역이다. 지도 엔진이 돌려주는 순서는 플랫폼마다 다르다
+      final node = props(stations.firstWhere((feature) => props(feature)['closed'] == 0, orElse: () => stations.first))['node'];
       if (node is String) sheet(MapFeature.station(node));
     } else if (lines.isNotEmpty) {
       final edges = {
@@ -396,6 +398,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     _checkOpen(map);
   }
 
+  /// 연도를 켰을 때 마지막으로 칠한, 그해까지 탄 구간. 「승차만」의 역이 이 구간의 것만 남는다
+  Set<int> _yearEdges = const {};
+
   /// 마지막으로 칠한 탄 구간의 갈래. 탄 점의 색이 이것을 따른다 (DESIGN §5.3)
   RiddenEdgeTones _tones = const RiddenEdgeTones();
 
@@ -420,13 +425,14 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               if (first <= year && (solo == null || solo.edges.contains(edge))) edge,
           };
     // 지금 지도는 오늘의 회사, 옛 철도망은 그해 마지막 날의 회사로 가린다. 함께 쓰는 선로는 탄 노선으로 가린다
+    if (year != null) _yearEdges = shown;
     _tones = riddenEdgeTones(
       ref.read(networkProvider),
       shown,
       day: mapToneDay(today: ref.read(todayProvider), year: year),
       riddenLines: ref.read(riddenEdgeLinesProvider).value ?? const {},
     );
-    await painter.paint(_tones);
+    await painter.paint(_tones, year: year);
     return true;
   }
 
@@ -527,7 +533,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final selected = widget.selected;
     await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year));
     for (final suffix in _suffixes) {
-      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.site}));
+      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.site}, showClosed: showClosed, year: year));
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
@@ -649,17 +655,22 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     });
   }
 
+  /// 탄 역. 연도를 켜면 그해까지 탄 구간의 두 끝만이다: 그 뒤에 탄 역이 선 없는 땅에 떠 있지 않게 한다
+  Set<String> _riddenNodes() => _year == null
+      ? ref.read(riddenNodesProvider).value ?? const {}
+      : publicNodesOfEdges(ref.read(networkProvider), _yearEdges);
+
   /// 탄 역의 지도 자리.
   Set<int> _riddenSites() {
     final network = ref.read(networkProvider);
-    return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?network.siteOf(node)};
+    return {for (final node in _riddenNodes()) ?network.siteOf(node)};
   }
 
   /// 탄 역이 든 환승역.
   Future<Set<String>> _riddenHubs() async {
     final hubs = await ref.read(stationHubsProvider.future);
     if (!mounted) throw const _MapClosed();
-    return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?hubs[node]};
+    return {for (final node in _riddenNodes()) ?hubs[node]};
   }
 
   /// 탄 구간의 표식은 빨강이다. 승차만 볼 때는 탄 것만 남긴다.
@@ -1017,7 +1028,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       return;
     }
     final at = await ref.read(mapPlacesProvider).positionOf(node);
-    if (at == null || !mounted) return;
+    if (!mounted) return;
+    if (at == null) {
+      // 좌표를 모르는 역이다. 처음 여는 지도면 빈 처음 자리에 남지 않게 전국을 맞춘다
+      if (_fitted) return;
+      _fitted = true;
+      return _fitJapan();
+    }
     _fitted = true;
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꿔 배율이 어긋난다(z4 東京 → 根室 z14가 z13.8쯤). 새 가운데로 바꾸는 newCameraPosition을 쓴다
     _focusing = true;

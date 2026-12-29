@@ -106,21 +106,7 @@ List<String?> fittingTrains(Network network, Journey journey, List<String?> trai
     while (last + 1 < out.length && out[last + 1] == train) {
       last++;
     }
-    final legs = [
-      for (final (seq, leg) in journey.legs.sublist(i, last + 1).indexed)
-        RideLeg(
-          seq: seq,
-          lineId: LineId(leg.lineId),
-          routeId: RouteId(leg.routeId),
-          fromNode: NodeId(leg.from),
-          toNode: NodeId(leg.to),
-          direction: leg.direction,
-          lineLabel: '',
-          fromLabel: '',
-          toLabel: '',
-        ),
-    ];
-    final why = named.keeps(train, legs, date: day);
+    final why = named.keeps(train, rideLegsOf(journey.legs.sublist(i, last + 1)), date: day);
     if (why != null && why != TrainRelease.unknownTrain) out.fillRange(i, last + 1, null);
     i = last;
   }

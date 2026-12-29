@@ -202,7 +202,13 @@ void main() {
     });
 
     test('다 타야 100%다', () {
-      expect(percentLabel(score(1000, 1000)), '100%');
+      const done = Score(numMeters: 1000, denMeters: 1000, numUnits: 2, denUnits: 2);
+      expect(percentLabel(done), '100%');
+      expect(done.permille, 1000);
+      // 길이가 0인 칸(역 자리만 옮긴 구간)이 남으면 거리는 다 탔어도 완주가 아니다
+      final short = score(1000, 1000);
+      expect((short.complete, short.permille, percentLabel(short)), (false, 999, '99.9%'));
+      expect(percentLabel(const Score(numMeters: 0, denMeters: 1000, numUnits: 1, denUnits: 2)), '<0.01%');
       expect(percentLabel(score(0, 0)), '0%');
     });
 

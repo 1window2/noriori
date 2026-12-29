@@ -407,13 +407,18 @@ final class RecordQueries {
               ),
           ]);
 
-  /// 최근에 탄 노선. "이어서 타기"가 쓴다.
-  Stream<List<String>> watchRecentLines({int limit = 40}) => _db.customSelect(
-        'SELECT l.line_id, max(r.created_at) AS at FROM ride_leg_cache l '
-        "JOIN ride r ON r.id = l.ride_id WHERE r.deleted_at IS NULL AND l.resolve_status IN ('ok', 'partial') "
-        'GROUP BY 1 ORDER BY at DESC LIMIT $limit',
-        readsFrom: {_db.rideLegCacheTable, _db.rideTable},
-      ).watch().map((rows) => [for (final row in rows) row.read<String>('line_id')]);
+  /// 탄 노선 전부. 최근에 기록한 것이 먼저다. "이어서 타기"가 쓴다. 예정 기록은 들지 않는다.
+  /// 수를 자르지 않는다: 다 탄 노선·폐선도 들어 있어, 앞의 몇십 개만 주면 타다 만 노선이 뒤로 밀려 빠진다.
+  Stream<List<String>> watchRecentLines({required String today}) {
+    final ridden = _riddenClause('r.id', today: today);
+    return _db.customSelect(
+      'SELECT l.line_id, max(r.created_at) AS at FROM ride_leg_cache l '
+      "JOIN ride r ON r.id = l.ride_id WHERE r.deleted_at IS NULL AND l.resolve_status IN ('ok', 'partial') AND ${ridden.sql} "
+      'GROUP BY 1 ORDER BY at DESC',
+      variables: ridden.vars,
+      readsFrom: {_db.rideLegCacheTable, _db.rideTable},
+    ).watch().map((rows) => [for (final row in rows) row.read<String>('line_id')]);
+  }
 
   /// 탄 단위와 그 단위의 최소 `effective_hi`. 완주율·배지·노선도가 모두 이것을 센다. 예정 기록은 들지 않는다.
   ///
@@ -494,13 +499,14 @@ final class RecordQueries {
     return [for (final row in rows) RideId(row.read<String>('ride_id'))];
   }
 
-  /// 날짜 모름으로 탄 단위(날짜 모름 기록의 칸과, 날짜가 맞지 않아 그 구간만 날짜 모름인 칸). 판이 바뀌어 날짜 모름으로 내려간 예정 기록(캐시 날짜는 없고 입력은 앞날)은 들지 않는다.
-  Stream<Set<int>> watchUndatedUnits({bool carryover = true, required String today}) {
+  /// [since] 전에 탔을 수도 있는 단위: 날짜 모름으로 탄 칸(날짜 모름 기록의 칸과, 날짜가 맞지 않아 그 구간만 날짜 모름인 칸)과,
+  /// 날짜 범위가 [since]를 걸친 기록(「2026년」「2020년대」)의 칸. 판이 바뀌어 날짜 모름으로 내려간 예정 기록(캐시 날짜는 없고 입력은 앞날)은 들지 않는다.
+  Stream<Set<int>> watchUndatedUnits({bool carryover = true, required String today, required String since}) {
     final ridden = _riddenClause('e.ride_id', today: today);
     return _db.customSelect(
       'SELECT DISTINCT e.${_unit(carryover)} AS unit FROM ride_edge e '
-      'WHERE e.effective_lo IS NULL AND ${ridden.sql}',
-      variables: ridden.vars,
+      'WHERE (e.effective_lo IS NULL OR (e.effective_lo < ? AND e.effective_hi >= ?)) AND ${ridden.sql}',
+      variables: [d.Variable.withString(since), d.Variable.withString(since), ...ridden.vars],
       readsFrom: {_db.rideEdgeTable, _db.rideTable},
     ).watch().map((rows) => {for (final row in rows) row.read<int>('unit')});
   }

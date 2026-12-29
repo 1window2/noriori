@@ -146,10 +146,13 @@ final class FakeMap extends MapLibrePlatform {
   @override
   Future<void> setGeoJsonSource(String sourceId, Map<String, dynamic> geojson) => _call();
 
+  /// 층 → 누른 자리에서 찾히는 것. 물은 층 차례대로 돌려준다
+  Map<String, List<Object?>> features = const {};
+
   @override
   Future<List<dynamic>> queryRenderedFeaturesInRect(Rect rect, List<String> layerIds, String? filter) async {
     await _call();
-    return const [];
+    return [for (final layer in layerIds) ...?features[layer]];
   }
 
   @override

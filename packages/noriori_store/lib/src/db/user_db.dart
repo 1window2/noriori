@@ -61,6 +61,9 @@ Future<void> _addJourney(UserDb db, Migrator migrator) async {
 /// 한 번에 기록 묶음으로 같은 묶음의 기록을 찾는 인덱스 (스키마 4).
 const rideJourneyIndex = 'CREATE INDEX IF NOT EXISTS ride_journey ON ride (journey_id)';
 
+/// 해석 캐시에서 노선의 기록을 찾는 인덱스. 캐시 표가 지금 꼴이 된 버전(스키마 7)부터 연다.
+const rideLegCacheLineIndex = 'CREATE INDEX IF NOT EXISTS ride_leg_cache_line ON ride_leg_cache (line_id)';
+
 /// 2 → 3. 방문에 갈래 칸을 더한다. 있는 행은 NULL(역 전체 방문)로 남는다.
 /// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
 Future<void> _addVisitTone(UserDb db, Migrator migrator) => db.customStatement('ALTER TABLE "visit" ADD COLUMN "tone" TEXT NULL');
@@ -113,11 +116,13 @@ Future<void> _declareForeignKeys(UserDb db, Migrator migrator) async {
 const recordIndexes = [
   'CREATE INDEX IF NOT EXISTS ride_trip ON ride (trip_id)',
   'CREATE INDEX IF NOT EXISTS visit_node ON visit (node_id)',
+  'CREATE INDEX IF NOT EXISTS ride_created ON ride (created_at)',
+  'CREATE INDEX IF NOT EXISTS ride_leg_line ON ride_leg (line_id)',
   'CREATE INDEX IF NOT EXISTS ride_deleted ON ride (deleted_at) WHERE deleted_at IS NOT NULL',
 ];
 
 /// 버전마다 [recordIndexes]에 더하는 인덱스. 그 열이 생긴 버전부터 연다(옛 버전으로 여는 시험·격리 사본 읽기).
-List<String> recordIndexesAt(int version) => [...recordIndexes, if (version >= 4) rideJourneyIndex];
+List<String> recordIndexesAt(int version) => [...recordIndexes, if (version >= 4) rideJourneyIndex, if (version >= 7) rideLegCacheLineIndex];
 
 @DriftDatabase(
   tables: [

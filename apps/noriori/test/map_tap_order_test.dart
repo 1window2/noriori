@@ -93,6 +93,15 @@ void main() {
         expect(at(hubSoloCircleBlockerLayer), lessThan(at(soloStationDotLayer)));
       });
 
+      test('${osm ? 'rail-osm 있음' : 'rail만'}: 폐역 점 < 지금 역 점 < 환승역 묶음 순이다', () {
+        for (final suffix in ['', if (osm) osmSuffix]) {
+          expect(at('$stationClosedLayer$suffix'), greaterThanOrEqualTo(0));
+          expect(at('$stationClosedLayer$suffix'), lessThan(at('$stationLayer$suffix')));
+          expect(at('$stationLayer$suffix'), lessThan(at(platformLayer)));
+          expect(at('$stationLayer$suffix'), lessThan(at(hubNodeLayer)));
+        }
+      });
+
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 폐역 이름은 지금 역 이름과 승차 선 다음에 자리를 잡고, 승차 선에 겹치면 옆으로 비킨다', () {
         final suffixes = ['', if (osm) osmSuffix];
         // 엔진은 위 층부터 자리를 잡는다: 지금 역 이름 > 승차 선 > 폐역 이름

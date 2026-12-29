@@ -25,6 +25,7 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date, bool s
       // 이설 앞뒤의 선형을 사용자가 고른 기록은 그 답으로 푼다. 답을 빼면 0 m다
       asOf: leg.resolveAsOf == null ? null : DateSpan.parse(leg.resolveAsOf!),
       resolveUnknown: leg.resolveUnknown,
+      stored: true,
     );
     out.add(JourneyLeg(
       lineId: leg.lineId.value,

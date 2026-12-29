@@ -17,6 +17,7 @@ if [ -f build/manifest.json.sig ]; then cp build/manifest.json.sig apps/noriori/
 cp build/pack-master.sqlite apps/noriori/assets/pack/master.sqlite
 # 기본 배경과 역 이름 글리프. 지도가 인터넷 없이 그려지는 데 필요하다
 cp build/base.pmtiles build/glyph-*.pbf apps/noriori/assets/pack/
-# OSM 선로는 선택 파일이다
+# OSM 선로는 선택 파일이다. 이번 빌드에 없으면 옛 판의 것도 남기지 않는다(매니페스트에 없는 파일이 앱에 들어간다)
+rm -f apps/noriori/assets/pack/rail-osm.pmtiles
 if [ -f build/rail-osm.pmtiles ]; then cp build/rail-osm.pmtiles apps/noriori/assets/pack/; fi
 ls -la apps/noriori/assets/pack | awk 'NR>3{print $5,$9}'

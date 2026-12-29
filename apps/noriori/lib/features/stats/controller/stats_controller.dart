@@ -12,7 +12,7 @@ final monthNewMetersProvider = Provider.autoDispose<int>((ref) {
   return newMetersSince(
     ref.watch(networkProvider),
     hits: ref.watch(unitHitsProvider).value ?? const <int, String?>{},
-    since: '${today.substring(0, 7)}-01',
+    since: monthStart(today),
     today: today,
     undated: ref.watch(undatedUnitsProvider).value ?? const {},
     carryover: ref.watch(carryoverProvider),
@@ -27,8 +27,8 @@ final yearlyStatsProvider = Provider.autoDispose<List<YearStat>>((ref) {
   return yearlyStats(
     ref.watch(rideDaysProvider).value ?? const <RideDay>[],
     edgeYears: ref.watch(riddenYearsProvider).value ?? const {},
-    // 그해 처음 탄 구간은 그해의 길이다
-    metersOf: (edge, year) => edges[edge] == null ? 0 : network.metersOf([edges[edge]!], date: DateSpan.parse('$year-12-31')),
+    // 그해 처음 탄 구간은 그해의 길이다. 그해에 없어진 구간은 마지막 영업일의 길이다
+    metersOf: (edge, year) => edges[edge] == null ? 0 : network.edgeMetersIn(edges[edge]!, year),
     lastYear: int.parse(today.substring(0, 4)),
   );
 });

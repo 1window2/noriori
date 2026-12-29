@@ -54,11 +54,14 @@ else
   python3 -I tools/gen_stamp.py --check
 fi
 python3 -I tools/compile.py | tail -1 | cut -c1-420
-if command -v tippecanoe >/dev/null; then
+# 타일을 못 만들면 rail.pmtiles와 manifest.json이 옛 판 그대로 남아 뒤 단계가 낡은 팩을 본다. 일부러 건너뛸 때만 NORIORI_SKIP_TILES=1
+if [ "$NORIORI_SKIP_TILES" = 1 ]; then
+  echo 'NORIORI_SKIP_TILES=1: rail.pmtiles와 manifest.json을 다시 만들지 않습니다'
+elif command -v tippecanoe >/dev/null; then
   python3 -I tools/gen_glyphs.py | tail -1
   python3 -I tools/gen_tiles.py | tail -1
 else
-  echo 'tippecanoe가 없어 rail.pmtiles와 manifest.json을 만들지 않습니다'
+  echo '[실패] tippecanoe가 없어 rail.pmtiles와 manifest.json을 만들 수 없습니다. 타일 없이 데이터만 볼 때는 NORIORI_SKIP_TILES=1을 줍니다'; exit 1
 fi
 # 검사 단계는 하나가 실패해도 끝까지 돌려 실패를 한 번에 모은다. 단계마다 전체 출력은 build/logs/<단계>.log에 남기고 화면에는 끝 줄만 보인다.
 # 빌드를 고칠 때마다 첫 실패 하나씩만 드러나 전체 빌드를 거듭하지 않게 한다 (5회차 2026-11-24)

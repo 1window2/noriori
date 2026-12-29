@@ -33,7 +33,7 @@ class _PickerState extends ConsumerState<JourneyStationPicker> {
     final t = context.t.journey;
     final tokens = context.tokens;
     final value = _text.trim();
-    final found = value.isEmpty ? null : ref.watch(lineSearchProvider(value));
+    final found = value.isEmpty ? null : ref.watch(stationSearchProvider(value));
     final rows = found?.value ?? const <SearchRow>[];
     final network = ref.watch(networkProvider);
     final raw = widget.date;
@@ -81,7 +81,7 @@ class _PickerState extends ConsumerState<JourneyStationPicker> {
         ),
       ),
       body: switch (found) {
-        AsyncValue(hasValue: false, hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(lineSearchProvider(value))),
+        AsyncValue(hasValue: false, hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(stationSearchProvider(value))),
         AsyncValue(hasValue: true) when stations.isEmpty => Center(
             child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Text(context.t.search.none, textAlign: TextAlign.center)),
           ),

@@ -949,7 +949,7 @@ class _Translations$train$en implements Translations$train$ko {
 	// Translations
 	@override String get kind => 'Named train';
 	@override late final _Translations$train$kinds$en kinds = _Translations$train$kinds$en._(_root);
-	@override String get stopsUnknown => 'Stops unconfirmed';
+	@override String get stopsUnknown => 'Stops unconfirmed · all stations shown';
 	@override String get partial => 'Some trains';
 	@override String get boardOnly => 'Board only';
 	@override String get alightOnly => 'Exit only';
@@ -967,6 +967,7 @@ class _Translations$train$en implements Translations$train$ko {
 		other: '${n} lines · same train',
 	);
 	@override String get maybeRunning => 'Service that day unconfirmed';
+	@override String get beforeConfirmed => 'Before confirmed dates';
 	@override String get none => 'Not rideable that day';
 	@override String get atStation => 'Trains stopping here';
 	@override String all({required Object n}) => 'All ${n}';
@@ -989,10 +990,10 @@ class _Translations$train$en implements Translations$train$ko {
 	@override String get routeLost => 'Saved route not found · choose again';
 	@override String get holidays => 'Weekends & holidays';
 	@override String get weekdays => 'Weekdays';
-	@override String get someDays => 'Selected days';
-	@override String get holidaysTag => 'Weekends';
+	@override String get someDays => 'Certain days';
+	@override String get holidaysTag => 'Weekend/holiday';
 	@override String get weekdaysTag => 'Weekdays';
-	@override String get someDaysTag => 'Select days';
+	@override String get someDaysTag => 'Certain days';
 	@override String labelOff({required Object name}) => '${name} label removed';
 }
 
@@ -1554,6 +1555,7 @@ class _Translations$station$en implements Translations$station$ko {
 	@override String get afterMove => 'Station after relocation';
 	@override String get info => 'Station info';
 	@override String get pref => 'Prefecture';
+	@override String get location => 'Location';
 	@override String get operators => 'Operators';
 	@override String get lineTypes => 'Line types';
 	@override String get lineNames => 'Names by line';
@@ -1738,7 +1740,7 @@ class _Translations$sources$n05$en implements Translations$sources$n05$ko {
 
 	// Translations
 	@override String get name => '国土数値情報 鉄道時系列データ (N05)';
-	@override String get use => 'Track geometry of closed sections missing from N02 and OpenStreetMap';
+	@override String get use => 'Track geometry of closed sections missing from N02 and OpenStreetMap, coordinates of closed and some other stations, platform positions of each line at interchange stations';
 	@override String get terms => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
 }
 
@@ -1774,7 +1776,7 @@ class _Translations$sources$gsi$en implements Translations$sources$gsi$ko {
 
 	// Translations
 	@override String get name => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)';
-	@override String get use => 'Track shapes of current sections, part of the track shapes around Tabata';
+	@override String get use => 'Track shapes of current sections and closed sections with tracks still in place, part of the track shapes around Tabata, aerial photographs used to place former tracks and stops';
 	@override String get terms => 'GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
 }
 
@@ -2448,7 +2450,7 @@ extension on TranslationsEn {
 			'sources.n02.use' => 'Track geometry, station coordinate corrections',
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
+			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap, coordinates of closed and some other stations, platform positions of each line at interchange stations',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
@@ -2457,7 +2459,7 @@ extension on TranslationsEn {
 			'sources.naturalEarth.use' => 'Shape and borders of neighbouring land outside Japan (background)',
 			'sources.naturalEarth.terms' => 'Public domain. Made with Natural Earth',
 			'sources.gsi.name' => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)',
-			'sources.gsi.use' => 'Track shapes of current sections, part of the track shapes around Tabata',
+			'sources.gsi.use' => 'Track shapes of current sections and closed sections with tracks still in place, part of the track shapes around Tabata, aerial photographs used to place former tracks and stops',
 			'sources.gsi.terms' => 'GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => 'Station list and coordinates',
@@ -2585,7 +2587,7 @@ extension on TranslationsEn {
 			'train.kinds.liner' => 'Liner',
 			'train.kinds.sightseeing' => 'Scenic',
 			'train.kinds.night' => 'Night',
-			'train.stopsUnknown' => 'Stops unconfirmed',
+			'train.stopsUnknown' => 'Stops unconfirmed · all stations shown',
 			'train.partial' => 'Some trains',
 			'train.boardOnly' => 'Board only',
 			'train.alightOnly' => 'Exit only',
@@ -2601,6 +2603,7 @@ extension on TranslationsEn {
 			'train.oneLine' => '1 line',
 			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, other: '${n} lines · same train', ), 
 			'train.maybeRunning' => 'Service that day unconfirmed',
+			'train.beforeConfirmed' => 'Before confirmed dates',
 			'train.none' => 'Not rideable that day',
 			'train.atStation' => 'Trains stopping here',
 			'train.all' => ({required Object n}) => 'All ${n}',
@@ -2623,10 +2626,10 @@ extension on TranslationsEn {
 			'train.routeLost' => 'Saved route not found · choose again',
 			'train.holidays' => 'Weekends & holidays',
 			'train.weekdays' => 'Weekdays',
-			'train.someDays' => 'Selected days',
-			'train.holidaysTag' => 'Weekends',
+			'train.someDays' => 'Certain days',
+			'train.holidaysTag' => 'Weekend/holiday',
 			'train.weekdaysTag' => 'Weekdays',
-			'train.someDaysTag' => 'Select days',
+			'train.someDaysTag' => 'Certain days',
 			'train.labelOff' => ({required Object name}) => '${name} label removed',
 			'confirmDelete.ride' => 'Delete ride?',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
@@ -2948,9 +2951,9 @@ extension on TranslationsEn {
 			'pack.verifying' => 'Verifying',
 			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
 			'pack.installedHint' => 'Applied automatically on next launch',
-			'pack.apply' => 'Apply now',
 			_ => null,
 		} ?? switch (path) {
+			'pack.apply' => 'Apply now',
 			'pack.refusedSignature' => 'Signature check failed. Not downloaded',
 			'pack.refusedFormat' => 'Invalid data format. Not downloaded',
 			'pack.refusedDowngrade' => 'Older than data seen before. Not downloaded',
@@ -3021,6 +3024,7 @@ extension on TranslationsEn {
 			'station.afterMove' => 'Station after relocation',
 			'station.info' => 'Station info',
 			'station.pref' => 'Prefecture',
+			'station.location' => 'Location',
 			'station.operators' => 'Operators',
 			'station.lineTypes' => 'Line types',
 			'station.lineNames' => 'Names by line',

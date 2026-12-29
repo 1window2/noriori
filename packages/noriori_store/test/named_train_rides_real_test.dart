@@ -101,7 +101,7 @@ void main() {
       final alive = {for (final hit in interpreter.ride(ride(broken(legs))).edges) hit.edge};
       expect(alive, isNotEmpty);
       expect(await queries.watchRiddenEdges(today: today).first, alive);
-      expect(await queries.watchRecentLines().first, isNot(contains('l_hanwa_line')));
+      expect(await queries.watchRecentLines(today: today).first, isNot(contains('l_hanwa_line')));
       expect((await queries.watchRiddenEdgeYears(today: today).first).values.toSet(), {2026});
     }, skip: skip);
 

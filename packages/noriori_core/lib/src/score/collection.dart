@@ -117,9 +117,13 @@ final class RemainingSection {
     required this.meters,
     this.nodes = const [],
     this.operatorId,
+    this.suspended = false,
   });
 
   final String lineId;
+
+  /// 오늘 운휴 중이라 지금은 탈 수 없는 구간(肥薩線 八代–吉松). 폐지가 아니라 남은 구간에는 든다.
+  final bool suspended;
 
   /// 이 구간을 가진 회사. 두 회사가 나눠 가진 노선은 회사 경계에서 구간이 나뉜다. 모르면 null이다.
   final String? operatorId;
@@ -133,6 +137,7 @@ final class RemainingSection {
 
 /// 노선의 안 탄 구간을 이어 붙인다. 폐지되었거나 다른 노선으로 넘어간 구간, 분모 밖(extra·outside) 구간은 뺀다.
 /// 곧 완주·회사별 순서는 분모(현행 완주율)로 정하므로 남은 km도 같은 분모로 맞춘다 (13회차)
+/// 운휴가 시작되고 끝나는 곳에서도 끊는다: 다니는 구간과 이어 붙이면 운휴라고 적을 수 없다 ([RemainingSection.suspended]).
 /// [ownerOf]를 주면 회사가 바뀌는 곳에서 구간을 끊고 [RemainingSection.operatorId]를 채운다 (14회차)
 List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(String edgeId)? ownerOf}) {
   final out = <RemainingSection>[];
@@ -140,7 +145,12 @@ List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(
     final open = route.sections
         .where((section) => !section.ridden && !section.closed && section.held && section.editable && section.normal)
         .toList();
-    for (final joined in joinSections(open, ownerOf: ownerOf)) {
+    final runs = <List<DiagramSection>>[];
+    for (final section in open) {
+      if (runs.isEmpty || runs.last.last.suspended != section.suspended) runs.add([]);
+      runs.last.add(section);
+    }
+    for (final joined in [for (final run in runs) ...joinSections(run, ownerOf: ownerOf)]) {
       final inside = <String>{joined.from, joined.to};
       final edges = joined.edges.toSet();
       for (final section in open) {
@@ -154,6 +164,7 @@ List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(
           meters: joined.meters,
           nodes: inside.toList(),
           operatorId: ownerOf == null || joined.edges.isEmpty ? null : ownerOf(joined.edges.first),
+          suspended: joined.suspended,
         ),
       );
     }

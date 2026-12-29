@@ -458,19 +458,22 @@ CutOutcome _partition(
     for (final (at, run) in runs.indexed) {
       final off = deleted[at];
       final legs = _legsOf(network, run, hops, ride, expansions, nameOf, lineNameOf);
-      final pieceEnds = {run.first.from, run.last.to};
       final inside = {
         for (var j = 0; j + 1 < run.length; j++) ...[run[j].to, run[j + 1].from],
       };
+      final fromAlighted = at == 0 ? ride.fromAlighted : alight[at - 1];
+      final toAlighted = at == n - 1 ? ride.toAlighted : alight[at];
+      // 승하차로 적는 끝만 환승한 역에서 뺀다. 여러 바퀴를 돌아 끝 역을 안쪽에서 또 지나는 조각은 끝이 통과면 그 환승을 남긴다
+      final alightedEnds = {if (fromAlighted) run.first.from, if (toAlighted) run.last.to};
       final piece = NamedTrains.of(network).carried(ride, ride.piece(
         id: ids[at],
         legs: legs,
         transferNodes: [
           for (final node in ride.transferNodes)
-            if (!pieceEnds.contains(node.value) && inside.contains(node.value)) node,
+            if (inside.contains(node.value) && !alightedEnds.contains(node.value)) node,
         ],
-        fromAlighted: at == 0 ? ride.fromAlighted : alight[at - 1],
-        toAlighted: at == n - 1 ? ride.toAlighted : alight[at],
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
         updatedAt: now,
         deletedAt: off ? now : null,
         createdAt: times.pieces[at],
@@ -601,7 +604,7 @@ String? _keptAlignment(Network network, Ride ride, List<_Hop> group, String from
   final date = raw == null ? null : DateSpan.parse(raw);
   final route = group.first.route;
   Expansion expand(String? asOf) => resolver.record(route, from, to,
-      date: date, direction: direction, asOf: asOf == null ? null : DateSpan.parse(asOf), askDirection: true);
+      date: date, direction: direction, asOf: asOf == null ? null : DateSpan.parse(asOf), askDirection: true, stored: true);
   final plain = expand(null);
   if (plain.reason != ExpandReason.relocatedParallel) return null;
   final want = {for (final hop in group) hop.edge};
@@ -616,6 +619,10 @@ String? _keptAlignment(Network network, Ride ride, List<_Hop> group, String from
 bool _refuses(Network network, _Hop hop, String node, DateSpan? day, {required bool departing}) {
   final row = network.stopDirectionOf(hop.route, node, day);
   if (row == null) return false;
+  // 고리 계통은 마지막 역에서 첫 역으로 넘어가는 칸이 있어 순번의 크기로 방향을 가리지 않는다
+  if (network.routes[hop.route]!.closed) {
+    return row.refuses(RouteResolver(network).hopDirection(hop.route, hop.from, hop.edge, hop.to), departing: departing);
+  }
   final stops = network.stops(hop.route);
   final a = stops.indexWhere((stop) => stop.node == hop.from);
   final b = stops.indexWhere((stop) => stop.node == hop.to);

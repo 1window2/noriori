@@ -313,7 +313,24 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
     ];
 
 /// 역 점. 파일마다 같은 층을 둔다. OSM 선에 맞춘 역은 OSM 파일에 있다.
+/// 폐역 점이 먼저(아래)다. 같은 자리의 지금 역 점을 덮지 않는다.
 List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens tokens) => [
+        {
+          'id': '$stationClosedLayer$suffix',
+          'type': 'circle',
+          'source': source,
+          'source-layer': 'station',
+          'minzoom': 11.5,
+          'filter': stationFilter(closed: true),
+          'paint': {
+            'circle-radius': 3,
+            'circle-color': hexColor(tokens.surface),
+            'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
+            'circle-stroke-width': 1,
+            'circle-opacity': _closedStationFade,
+            'circle-stroke-opacity': _closedStationFade,
+          },
+        },
         {
           'id': '$stationLayer$suffix',
           'type': 'circle',
@@ -335,22 +352,6 @@ List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens t
             'circle-stroke-width': 1,
             'circle-opacity': _stationFade,
             'circle-stroke-opacity': _stationFade,
-          },
-        },
-        {
-          'id': '$stationClosedLayer$suffix',
-          'type': 'circle',
-          'source': source,
-          'source-layer': 'station',
-          'minzoom': 11.5,
-          'filter': stationFilter(closed: true),
-          'paint': {
-            'circle-radius': 3,
-            'circle-color': hexColor(tokens.surface),
-            'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
-            'circle-stroke-width': 1,
-            'circle-opacity': _closedStationFade,
-            'circle-stroke-opacity': _closedStationFade,
           },
         },
     ];
@@ -871,7 +872,8 @@ String railStyle({
         'rail': {
           'type': 'vector',
           'url': 'pmtiles://file://$tiles',
-          'attribution': '「国土数値情報（鉄道データ）」（国土交通省）を加工して作成 / 「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成',
+          'attribution': '「国土数値情報（鉄道データ）」（国土交通省）を加工して作成 / 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成'
+              ' / 「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成',
         },
         if (osmTiles != null)
           'rail-osm': {
@@ -880,7 +882,11 @@ String railStyle({
             'attribution': '© OpenStreetMap contributors',
           },
         if (baseTiles != null) ...{
-          'japan': {'type': 'vector', 'url': 'pmtiles://file://$baseTiles'},
+          'japan': {
+            'type': 'vector',
+            'url': 'pmtiles://file://$baseTiles',
+            'attribution': '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成 / Made with Natural Earth',
+          },
           'dem': {
             'type': 'raster-dem',
             'tiles': [terrainDem],
@@ -989,9 +995,10 @@ String railStyle({
         ..._railStack([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
+        // 일반 역 점은 두 파일 모두 환승역 묶음 아래다. rail-osm의 점이 통합 노드를 덮지 않는다
         ..._stationDots('rail', '', tokens),
-        ..._transfer(tokens),
         if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),
+        ..._transfer(tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
         if (baseTiles != null) countryNames(tokens),
         // 지명과 도로 번호. 지도 엔진은 위 층의 글자부터 자리를 잡으므로 역 이름보다 아래에 두면 겹칠 때 늘 역 이름이 남는다

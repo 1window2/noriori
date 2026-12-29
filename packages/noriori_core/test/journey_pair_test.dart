@@ -18,7 +18,7 @@ RideLeg _rideLeg(String from, String to) => RideLeg(
     );
 
 Ride _ride(String id, String from, String to,
-        {String? journey = 'j', int? deletedAt, bool fromAlighted = true, bool toAlighted = true}) =>
+        {String? journey = 'j', int seq = 0, int? deletedAt, bool fromAlighted = true, bool toAlighted = true}) =>
     Ride(
       rideId: RideId(id),
       legs: [_rideLeg(from, to)],
@@ -28,7 +28,7 @@ Ride _ride(String id, String from, String to,
       deviceId: 'd',
       deletedAt: deletedAt,
       journeyId: journey == null ? null : RideId(journey),
-      journeySeq: 0,
+      journeySeq: seq,
       fromAlighted: fromAlighted,
       toAlighted: toAlighted,
     );
@@ -105,8 +105,8 @@ void main() {
     String group(String node) => node == 'x2' ? 'x' : node;
 
     test('같은 묶음에서 바꾼 끝과 맞닿은 기록이 하나면 그것', () {
-      final after = _ride('a', 'p', 'x');
-      final next = _ride('b', 'x2', 'q');
+      final after = _ride('a', 'p', 'x', seq: 1);
+      final next = _ride('b', 'x2', 'q', seq: 2);
       final prev = _ride('c', 'o', 'p');
       expect(journeyNeighbor(after, [after, next, prev], toEnd: true, groupOf: group)?.rideId, 'b');
       expect(journeyNeighbor(after, [after, next, prev], toEnd: false, groupOf: group)?.rideId, 'c');
@@ -114,8 +114,25 @@ void main() {
 
     test('나누기 조각처럼 후보가 둘이면 바꾸지 않는다', () {
       final after = _ride('a', 'p', 'x');
-      final siblings = [after, _ride('b', 'x', 'q'), _ride('b2', 'x', 'r')];
+      final siblings = [after, _ride('b', 'x', 'q', seq: 1), _ride('b2', 'x', 'r', seq: 1)];
       expect(journeyNeighbor(after, siblings, toEnd: true, groupOf: group), isNull);
+    });
+
+    test('세 구간 고리(A→B→C→A)는 묶음 차례로 바로 옆만 이웃이고, 처음 출발과 마지막 도착은 짝이 아니다', () {
+      final ab = _ride('a', 'A', 'B');
+      final bc = _ride('b', 'B', 'C', seq: 1);
+      final ca = _ride('c', 'C', 'A', seq: 2);
+      final all = [ca, ab, bc];
+      String? of(Ride ride, {required bool toEnd}) => journeyNeighbor(ride, all, toEnd: toEnd, groupOf: group)?.rideId.value;
+      expect([of(ab, toEnd: true), of(bc, toEnd: true), of(ca, toEnd: true)], ['b', 'c', null]);
+      expect([of(ab, toEnd: false), of(bc, toEnd: false), of(ca, toEnd: false)], [null, 'a', 'b']);
+    });
+
+    test('같은 역을 두 번 지나는 여정은 떨어진 기록이 아니라 바로 옆 기록이 이웃이다', () {
+      // p→x, x→q, q→x, x→r: 첫 기록의 도착은 둘째 출발과만 맞닿는다(넷째 출발도 x다)
+      final rides = [_ride('a', 'p', 'x'), _ride('b', 'x', 'q', seq: 1), _ride('c', 'q', 'x', seq: 2), _ride('d', 'x', 'r', seq: 3)];
+      expect(journeyNeighbor(rides[0], rides, toEnd: true, groupOf: group)?.rideId, 'b');
+      expect(journeyNeighbor(rides[3], rides, toEnd: false, groupOf: group)?.rideId, 'c');
     });
 
     test('다른 묶음·지운 기록·묶음 없는 기록은 이웃이 아니다', () {
@@ -140,16 +157,16 @@ void main() {
       expect((changed.fromAlighted, changed.toAlighted, changed.updatedAt), (false, true, 9));
     });
 
-    test('같은 이웃이 두 끝에 모두 걸리면(처음과 끝이 같은 역) 두 변경을 한 기록에 모은다', () {
-      // p→x, x→p 두 기록 묶음: a의 도착은 b의 출발, a의 출발은 b의 도착과 맞닿는다
+    test('처음과 끝이 같은 역인 두 기록은 가운데 역의 승하차만 함께 바뀐다', () {
+      // p→x, x→p 두 기록 묶음: a의 도착은 b의 출발과 맞닿는다. a의 출발(여정의 처음)과 b의 도착(여정의 끝)은 서로 다른 승하차다
       final before = _ride('a', 'p', 'x');
       final after = _ride('a', 'p', 'x', fromAlighted: false, toAlighted: false);
-      final other = _ride('b', 'x', 'p');
+      final other = _ride('b', 'x', 'p', seq: 1);
       final edits = journeyNeighborEdits(before, after, [after, other], groupOf: group, now: 9);
-      expect(edits, hasLength(1), reason: '같은 기록을 두 번 쓰지 않는다');
+      expect(edits, hasLength(1), reason: '여정의 끝은 바꾸지 않는다');
       final (old, changed) = edits.single;
       expect(old, same(other));
-      expect((changed.fromAlighted, changed.toAlighted), (false, false), reason: '둘째 끝 변경도 버리지 않는다');
+      expect((changed.fromAlighted, changed.toAlighted), (false, true));
     });
 
     test('끝을 바꾸지 않았거나 이웃이 없으면 빈 목록', () {

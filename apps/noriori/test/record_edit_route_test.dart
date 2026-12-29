@@ -9,6 +9,7 @@ import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart' show draftLegLabelsProvider;
+import 'package:noriori/features/record/controller/line_detail_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_types.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
@@ -16,6 +17,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'real_pack_rig.dart';
 import 'shown_text.dart';
 
 // 기록 수정의 구간 카드: 고칠 수 있는 기록 판정, 잠긴 카드, 그날 탈 수 없는 구간의 빨간 카드, 닫기 확인, 좁은 폭·큰 글자.
@@ -250,6 +252,83 @@ void main() {
     expect(all.passedNodes, {'b'});
     expect(editing.steppedNodes, {'d', 'e'});
     expect(editing.passedNodes, isEmpty);
+  });
+
+  // 날짜만 고치면 구간의 노선이 옛 노선으로 남아, 그 노선의 「기록 모두 삭제」가 이관된 노선의 기록을 지우던 것
+  testWidgets('이관 경계를 넘게 날짜만 고치면 그날 노선으로 저장되고, 다른 노선의 전체 삭제가 이 기록을 지우지 않는다', skip: noPack != null, (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const isaribi = 'l_donan_isaribi_railway_line', esashi = 'l_esashi_line';
+    final rig = (await tester.runAsync(RealPack.open))!;
+    final ride = Ride(
+      rideId: const RideId('handed'),
+      legs: const [
+        RideLeg(
+          seq: 0,
+          lineId: LineId(isaribi),
+          routeId: RouteId('r_donan_isaribi_railway_line'),
+          fromNode: NodeId('n_kikonai'),
+          toNode: NodeId('n_goryokaku'),
+          lineLabel: '도난 이사리비 철도선',
+          fromLabel: '기코나이',
+          toLabel: '고료카쿠',
+        ),
+      ],
+      dateInput: '2026-12-20',
+      datasetVersion: rig.session.pack.edition,
+      createdAt: 1,
+      updatedAt: 1,
+      deviceId: 'd',
+    );
+    await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: [ride])));
+    final container = rig.container();
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+    }
+
+    Future<String> on(String line) async =>
+        [for (final id in (await tester.runAsync(() => container.read(recordQueriesProvider).watchRideIdsForLine(line).first))!) id.value].join(',');
+    expect((await on(isaribi), await on(esashi)), ('handed', ''));
+
+    final router = GoRouter(initialLocation: '/edit', routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const Scaffold(body: Text('처음')),
+        routes: [GoRoute(path: 'edit', builder: (context, state) => const RecordEditScreen(rideId: 'handed'))],
+      ),
+    ]);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: TranslationProvider(child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router)),
+    ));
+    await settle();
+    final t = AppLocale.ko.buildSync();
+    await tester.enterText(find.widgetWithText(TextField, '2026-12-20'), '2016-03-25');
+    await tester.pump();
+    await tester.tap(find.text(t.editRide.save));
+    await settle();
+    expect(find.text('처음'), findsOneWidget);
+
+    final saved = (await tester.runAsync(() => rig.session.records.ride(const RideId('handed'))))!;
+    expect((saved.dateInput, saved.legs.single.lineId.value, saved.legs.single.routeId.value), ('2016-03-25', esashi, 'r_esashi_line'));
+    expect(saved.legs.single.lineLabel, rig.book.on('2016-03-25').lines[esashi]);
+    expect((await on(isaribi), await on(esashi)), ('', 'handed'));
+
+    Future<bool> alive() async => await tester.runAsync(() => rig.session.records.ride(const RideId('handed'))) != null;
+    Future<void> clear(String line) =>
+        tester.runAsync(() async => container.read(sectionCommandsProvider).turnOff(line, const <DiagramSection>[], whole: true));
+    await clear(isaribi);
+    expect(await on(esashi), 'handed');
+    expect(await alive(), isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(rig.close);
   });
 
   testWidgets('구간 카드는 목록 한 줄과 같은 꼴이고, 누를 수 있으면 오른쪽 화살표가 있다', (tester) async {

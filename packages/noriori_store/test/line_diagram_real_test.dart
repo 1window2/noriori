@@ -60,7 +60,7 @@ void main() {
     // 전국: 승계 켬에서 집계에 드는 노선은 노선 상세의 진행률 분모가 집계를 넘지 않는다(넘긴 구간을 또 세지 않는다)
     for (final MapEntry(key: line, value: score) in table.entries) {
       final diagram = lineDiagram(network, line, hits: const {}, today: today);
-      final owned = {for (final unit in network.data.units) if (unit.carryover && network.latestOwners[unit.n]?.lineId == line) unit.n};
+      final owned = {for (final unit in network.data.units) if (unit.carryover && network.latestOwnersOf(carryover: true)[unit.n]?.lineId == line) unit.n};
       for (final route in diagram.routes) {
         for (final section in route.sections) {
           if (section.counted && section.units.isNotEmpty) expect(section.units.any(owned.contains), isTrue, reason: '$line ${route.routeId}');
@@ -69,6 +69,77 @@ void main() {
       expect(score.denMeters, greaterThan(0), reason: line);
     }
   }, skip: skip);
+
+  // 구간을 켜면 그 구간이 탄 것으로 보인다. 숨은 분기점에서 끝나거나(名鉄 枇杷島分岐点) 이관으로 단위가 갈린(JR 이관 노선) 구간이 켜도 안 탄 것으로
+  // 남거나, 한쪽으로만 도는 노선·방향별 정류장이라 아예 켜지지 않던 것
+  group('모든 노선에서 고칠 수 있는 구간은 켜면 탄 구간이 된다', () {
+    for (final carryover in const [true, false]) {
+      test('승계 ${carryover ? '켬' : '끔'}', () {
+        final interpreter = RideInterpreter(network);
+        final failed = <String>[], stuck = <String>[];
+        var seen = 0;
+        for (final line in {for (final route in network.routes.values) route.lineId}) {
+          final hits = <int, String?>{};
+          final before = lineDiagram(network, line, hits: const {}, today: today, carryover: carryover);
+          for (final route in before.routes) {
+            for (final section in route.sections) {
+              if (!section.editable) continue;
+              seen++;
+              expect(section.ridden, isFalse);
+              final made = sectionRide(network, section,
+                  id: const RideId('s'), lineLabel: '', stationLabel: (_) => '', datasetVersion: '', deviceId: '', now: 1);
+              if (made == null) {
+                failed.add('${section.routeId} ${section.from}-${section.to}');
+                continue;
+              }
+              for (final hit in interpreter.ride(made).edges) {
+                hits[carryover ? hit.unitOn : hit.unitOff] = null;
+              }
+            }
+          }
+          final after = lineDiagram(network, line, hits: hits, today: today, carryover: carryover);
+          for (final route in after.routes) {
+            for (final section in route.sections) {
+              if (section.editable && !section.ridden) stuck.add('${section.routeId} ${section.from}-${section.to}');
+            }
+          }
+        }
+        expect(seen, greaterThan(10000));
+        expect((failed, stuck).toString(), '([], [])');
+      }, skip: skip);
+    }
+
+    test('枇杷島分岐点에서 갈라지는 犬山線 첫 구간과 이관 노선 한 구간은 그 구간만 켜진다', () {
+      final interpreter = RideInterpreter(network);
+      for (final (line, node) in const [
+        ('l_inuyama_line', 'n_biwajima_junction'),
+        ('l_donan_isaribi_railway_line', 'n_kikonai'),
+        ('l_disney_resort_line', 'n_resort_gateway'),
+        ('l_nagasaki_tram_main_line', 'n_showamachidori'),
+        ('l_tramway_main_line', 'n_nakamachi'),
+      ]) {
+        final sections = [
+          for (final route in lineDiagram(network, line, hits: const {}, today: today).routes)
+            for (final section in route.sections)
+              if (section.editable && (section.from == node || section.to == node || network.edges[section.edges.first]!.from == node)) section,
+        ];
+        expect(sections, isNotEmpty, reason: line);
+        for (final section in sections) {
+          final made = sectionRide(network, section, id: const RideId('s'), lineLabel: '', stationLabel: (_) => '', datasetVersion: '', deviceId: '', now: 1);
+          expect(made, isNotNull, reason: '$line ${section.from}-${section.to}');
+          final hits = <int, String?>{for (final hit in interpreter.ride(made!).edges) hit.unitOn: null};
+          expect(hits, isNotEmpty);
+          final ridden = [
+            for (final route in lineDiagram(network, line, hits: hits, today: today).routes)
+              for (final other in route.sections)
+                if (other.ridden) (other.from, other.to),
+          ];
+          expect(ridden, contains((section.from, section.to)), reason: line);
+          expect(ridden, everyElement(anyOf((section.from, section.to), (section.to, section.from))), reason: line);
+        }
+      }
+    }, skip: skip);
+  });
 
   test('단독 보기의 주요 역 가중치는 지금 서는 노선만 세고, 고리 계통도 노선이다', () {
     Map<String, int> weights(String line) =>

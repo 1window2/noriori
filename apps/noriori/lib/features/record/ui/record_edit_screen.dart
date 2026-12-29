@@ -190,7 +190,7 @@ class _FormState extends ConsumerState<_Form> {
       fromAlighted: _fromAlighted,
       toAlighted: _toAlighted,
       transferNodes: transfers,
-      legs: changed ? legs ?? _legs : null,
+      legs: legs ?? (changed ? _legs : null),
       clearService: changed && ride.serviceId != null && !_keepService,
       // 열차가 지나친 역에서 환승한 것으로 새로 고르면 그 열차로 탄 것이 아니다. 저장돼 있던 역은 열차와 함께 둔다
       clearNamedTrain: _releaseTrain ||
@@ -271,6 +271,7 @@ class _FormState extends ConsumerState<_Form> {
             date: date,
             direction: direction ?? leg.direction,
             askDirection: true,
+            stored: true,
           );
       final open = record();
       if (open.status != ResolveStatus.needsInput) continue;
@@ -481,6 +482,21 @@ class _FormState extends ConsumerState<_Form> {
     ];
   }
 
+  /// 저장할 구간. 구간을 판정한 날(고른 구간이면 선택기의 날, 아니면 저장된 날짜) 그대로면 null이다: 고칠 것이 없다.
+  ///
+  /// 날이 달라지면 이관된 구간은 그날 달린 계통으로 적고([legsOnDate], 전체 수정과 같다) 이름도 그날 이름으로 다시 적는다. 옛 노선(江差線)으로 남기면
+  /// 그 노선의 기록을 지울 때 이관 뒤(道南いさりび鉄道線) 기록까지 딸려 간다. 날짜만 고쳤고 계통이 그대로면 이름은 두고 목록이 판의 이름을 그날로 읽는다
+  /// (DESIGN §2.8 J)
+  Future<List<RideLeg>?> _legsToSave(String? date) async {
+    final changed = _legsChanged;
+    if (date == (changed ? _pickedDate : widget.ride.dateInput)) return null;
+    // 날짜만 고쳤으면 앞 날짜로 답한 선형도 함께 지운 구간에서 시작한다
+    final legs = changed ? _legs : _build(date, answered: false).legs;
+    final moved = legsOnDate(ref.read(networkProvider), legs, date);
+    final same = moved.indexed.every((item) => identical(item.$2, legs[item.$1]));
+    return same && !changed ? null : _relabel(moved, date);
+  }
+
   /// 고치는 중인 구간 [i]의 그날 이름. 아직 못 읽었으면 저장된 이름이다.
   ({String line, String from, String to}) _legName(int i) => legNameOf(ref.read(draftLegLabelsProvider((_draftDate, draftLegsKey(_legs)))).value, _legs, _legs[i]);
 
@@ -561,9 +577,7 @@ class _FormState extends ConsumerState<_Form> {
     try {
       final ride = widget.ride;
       final network = ref.read(networkProvider);
-      // 선택기가 판정한 날과 다른 날로 저장하면 구간 이름을 그날 이름으로 다시 적는다.
-      // 날짜만 고친 기록은 이름을 다시 적지 않는다: 목록은 판의 이름을 그날로 읽는다 (DESIGN §2.8 J)
-      final legs = changed && date != _pickedDate ? await _relabel(_legs, date) : _legs;
+      final legs = await _legsToSave(date);
       if (!mounted) return;
       final plain = _build(date, legs: legs);
       // 환승한 역은 고친 구간이 지나는 역만 남긴다

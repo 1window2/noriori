@@ -155,10 +155,18 @@ final class RouteResolver {
     DateSpan? asOf,
     bool resolveUnknown = false,
     bool askDirection = false,
+
+    /// 저장된 기록을 읽는다. 그 뒤 판에서 계통의 끝 역이 옛 자리 노드로 갈리거나 옛 선형이 다른 계통으로 떨어져 나갔어도 읽을 때만 이어 준다([_rerouted]).
+    bool stored = false,
   }) {
     final day = network.rideDate(date);
-    Expansion on(DateSpan? at) => expand(routeId, a, b,
-        date: at, direction: direction, asOf: asOf, resolveUnknown: resolveUnknown, askDirection: askDirection);
+    Expansion on(DateSpan? at) {
+      Expansion walk(String from, String to) => expand(routeId, from, to,
+          date: at, direction: direction, asOf: asOf, resolveUnknown: resolveUnknown, askDirection: askDirection);
+      final found = walk(a, b);
+      return stored && found.reason == ExpandReason.noPathEver ? _rerouted(routeId, a, b, at, walk) ?? found : found;
+    }
+
     var result = on(day);
     var demoted = date != null && day == null;
     if (result.status == ResolveStatus.invalid &&
@@ -169,6 +177,35 @@ final class RouteResolver {
       demoted = true;
     }
     return result.copyWith(demoted: demoted);
+  }
+
+  /// 어느 날에도 그 계통에 길이 없는 저장된 구간을 읽는 길. 저장된 원본은 고치지 않는다. 없으면 null이다.
+  ///
+  /// 1. 끝 역이 옛 자리에서 옮겨 온 역이고 그 계통은 옛 자리만 지난다: 옛 자리로 읽는다(美濃町線 옛 선형의 梅林 → 梅林(旧)).
+  /// 2. 같은 노선의 다른 계통에 끝 역이 있다: 계통을 넘어 펼친다(揖斐線 忠節(旧)가 본선에서 옛 선형 계통으로 떨어져 나감).
+  /// 3. 끝 역이 옛 자리이고 그 계통은 새 자리만 지난다: 새 자리로 읽는다.
+  Expansion? _rerouted(String routeId, String a, String b, DateSpan? date, Expansion Function(String from, String to) walk) {
+    String now(String id) => network.resolveId(id).id;
+    final (route, from, to) = (now(routeId), now(a), now(b));
+    final line = network.routes[route]?.lineId;
+    if (line == null) return null;
+    final own = {for (final hop in network.hops(route)) ...[hop.a, hop.b]};
+    Expansion? swapped(Iterable<String> Function(String node) partners) {
+      String? place(String node) => own.contains(node) ? node : partners(node).where(own.contains).firstOrNull;
+      final (x, y) = (place(from), place(to));
+      if (x == null || y == null || x == y || (x == from && y == to)) return null;
+      final found = walk(x, y);
+      return found.reason == ExpandReason.noPathEver ? null : found;
+    }
+
+    Expansion? across() {
+      final found = _expandCross(from, to, date, network.routesOfLine(line).toList());
+      return found.reason == ExpandReason.noPathEver ? null : found;
+    }
+
+    return swapped((node) => [for (final move in network.movesInto(node)) move.oldNode]) ??
+        across() ??
+        swapped((node) => [for (final move in network.movesFrom(node)) move.newNode]);
   }
 
   /// 선택기에서 고른 두 역을 펼친다. 계통 끝은 승하차 불가 끝 노드까지라 그 계통 안에서 펼친다 (5번 결정 2026-11-19).
@@ -562,6 +599,9 @@ final class RouteResolver {
     final ring = ringNodes(routeId);
     return path.any((h) => ring.contains(h.from) && ring.contains(h.to));
   }
+
+  /// 계통의 한 칸을 [from]에서 [to]로 지나는 방향. 고리의 마지막 역에서 첫 역으로 넘어가는 칸도 `seq_up`이다.
+  String hopDirection(String routeId, String from, String edge, String to) => _direction(routeId, [(from: from, edge: edge, to: to)]);
 
   /// 올가미는 고리 위의 첫 구간으로 판정한다.
   String _direction(String routeId, List<_Hop> path) {

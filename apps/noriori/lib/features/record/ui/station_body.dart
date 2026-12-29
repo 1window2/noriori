@@ -242,13 +242,16 @@ class StationSections extends ConsumerWidget {
     final visits = ref.watch(stationVisitsProvider(detail.unit)).visits;
     // 정차역을 아는 열차만이다. 읽는 동안과 지금 서는 열차가 없는 역에는 절이 없다 (DESIGN §8.4)
     final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <StationTrainGroup>[];
+    // 열람 전용 역은 모두 지도에 없어 따로 적지 않는다
+    final unlocated = !detail.unit.viewOnly && !detail.hasPosition;
     final sections = [
       if (visits.isNotEmpty) _Section(title: t.station.visits, child: _VisitList(visits: visits)),
       if (trains.isNotEmpty)
         _Section(title: t.train.atStation, child: StationTrainList(key: const ValueKey('station-trains'), groups: trains, gutter: stationGutter)),
       if (more.transfers.isNotEmpty) _Section(title: t.transferKind.indirect, child: _Transfers(transfers: more.transfers)),
       if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(detail: detail, more: more)),
-      if (more.hasInfo || detail.pref != null) _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref)),
+      if (more.hasInfo || detail.pref != null || unlocated)
+        _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref, unlocated: unlocated)),
     ];
     if (sections.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -614,12 +617,15 @@ class _TimelinePainter extends CustomPainter {
 }
 
 class _Info extends StatelessWidget {
-  const _Info({required this.more, required this.pref});
+  const _Info({required this.more, required this.pref, required this.unlocated});
 
   final StationMore more;
 
   /// 도도부현(JIS 코드). 모르면 null이다.
   final int? pref;
+
+  /// 좌표를 몰라 지도에 점이 없다.
+  final bool unlocated;
 
   @override
   Widget build(BuildContext context) {
@@ -627,6 +633,7 @@ class _Info extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final rows = [
       if (pref case final pref?) (t.pref, [context.t.prefNames[pref - 1]]),
+      if (unlocated) (t.location, [context.t.mapSheet.unlocated]),
       if (more.operators.isNotEmpty) (t.operators, more.operators),
       if (more.categories.isNotEmpty) (t.lineTypes, [for (final id in more.categories) categoryName(context, id)]),
       if (more.lineNames.isNotEmpty) (t.lineNames, [[for (final item in more.lineNames) t.listed(line: item.line, name: item.name)].join('\n')]),

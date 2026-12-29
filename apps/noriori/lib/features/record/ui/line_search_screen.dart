@@ -291,8 +291,8 @@ class _ResultTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16)
-    final map = switch (showMap ? row.fromNode ?? row.focusNode : null) {
+    // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16). 좌표를 모르는 역은 지도에 점이 없어 단추가 없다
+    final map = switch (showMap && row.hasPosition ? row.fromNode ?? row.focusNode : null) {
       null => null,
       final node => IconButton(
           tooltip: t.search.showOnMap,

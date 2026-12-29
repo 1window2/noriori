@@ -24,6 +24,7 @@ final class SearchRow {
     this.id,
     this.dim = false,
     this.plainSubtitle,
+    this.hasPosition = true,
   });
 
   final String title;
@@ -46,6 +47,7 @@ final class SearchRow {
           kind: kind,
           id: id,
           dim: dim,
+          hasPosition: hasPosition,
         );
   final String lineId;
   final String? routeId;
@@ -79,6 +81,9 @@ final class SearchRow {
 
   /// 지금 이 역에 서지 않는 노선(폐역·폐선)의 역 줄. 흐리게 아래에 두고, 누르면 날짜 모름으로 연다 (DESIGN §5.4 「그날 원칙」).
   final bool dim;
+
+  /// 이 줄의 역([fromNode]·[focusNode])에 좌표가 있는가. 없으면 지도에 점이 없어 「지도에서 보기」를 달지 않는다.
+  final bool hasPosition;
 }
 
 /// 찾기 결과를 줄로 바꿀 때 쓰는 것들. 찾기와 최근 검색이 같은 규칙으로 줄을 만든다.
@@ -109,24 +114,43 @@ final searchHitsProvider = Provider<Future<List<SearchHit>> Function(String text
   },
 );
 
+/// 역만 찾는 조회. 노선·열차·운행 계통이 앞자리를 차지해 역이 상한([stationSearchLimit]) 밖으로 밀리지 않게 한다. 시험이 바꿔 끼운다
+final stationHitsProvider = Provider<Future<List<SearchHit>> Function(String text)>(
+  (ref) {
+    final reader = ref.watch(packReaderProvider);
+    return (text) => reader.search(text, kind: 'node', limit: stationSearchLimit);
+  },
+);
+
+/// 역만 찾을 때의 상한. 목록은 역 묶음마다 한 줄로 줄고 그날 서지 않는 역은 아래로 내려가므로 노선 찾기보다 넉넉히 읽는다
+const stationSearchLimit = 200;
+
 /// 마지막으로 시작한 검색의 차례.
 var _searchTurn = 0;
 
 /// 검색어가 바뀌면 화면이 앞 검색어를 더는 보지 않아 그 검색은 버려진다(autoDispose). 버려졌고 뒤에 새 검색이 시작된 검색은
 /// 다음 DB 쿼리(끝 역 이름·열람 전용 자리)를 내지 않고 빈 결과로 끝낸다: 앞 검색어의 쿼리가 읽기 풀(2개)에 쌓여 새 검색어를 기다리게 하지 않는다 (13회차).
 /// 듣는 이 없이 한 번 읽기만 하는 곳(`read(...future)`)도 바로 버려지므로, 새 검색이 없으면 끝까지 찾는다
-final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, String>((ref, text) async {
+final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, String>(
+  (ref, text) => _searchRows(ref, text, ref.watch(searchHitsProvider)),
+);
+
+/// 역만 찾는 [lineSearchProvider]. 한 번에 기록의 역 고르기가 쓴다.
+final stationSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, String>(
+  (ref, text) => _searchRows(ref, text, ref.watch(stationHitsProvider)),
+);
+
+Future<List<SearchRow>> _searchRows(Ref ref, String text, Future<List<SearchHit>> Function(String text) search) async {
   final turn = ++_searchTurn;
   var disposed = false;
   ref.onDispose(() => disposed = true);
   bool cancelled() => disposed && turn != _searchTurn;
 
   final sources = ref.watch(searchRowSourcesProvider);
-  final search = ref.watch(searchHitsProvider);
   final hits = await search(text);
   if (cancelled()) return const [];
   return searchRowsFor(sources, hits, matcher: SearchMatcher(text), cancelled: cancelled);
-});
+}
 
 bool _never() => false;
 
@@ -197,6 +221,10 @@ Future<List<SearchRow>> searchRowsFor(
     archiveNames.isEmpty ? Future.value(const <String, ArchivePlace>{}) : reader.archivePlaces(archiveNames.keys),
     trainNames.isEmpty ? Future.value(const <String, List<String>>{}) : reader.nameTexts('named_train', trainNames.keys),
   ).wait;
+  if (cancelled()) return const [];
+  // 역 줄이 지도로 보내는 역의 좌표 유무
+  final spots = {...nodeHits.keys, for (final place in places.values) ?place.node};
+  final located = spots.isEmpty ? const <String, (double, double)>{} : await reader.nodePositions(spots);
   if (cancelled()) return const [];
   final lineNames = book.lines.values.toSet();
   final rows = <SearchRow>[];
@@ -295,6 +323,7 @@ Future<List<SearchRow>> searchRowsFor(
             focusNode: node,
             kind: hit.kind,
             id: hit.id,
+            hasPosition: node == null || located.containsKey(node),
           ));
         }
       case 'node':
@@ -328,6 +357,7 @@ Future<List<SearchRow>> searchRowsFor(
             fromNode: hit.id,
             kind: hit.kind,
             id: hit.id,
+            hasPosition: located.containsKey(hit.id),
             dim: state?.kind == StationLineKind.notHere || state?.kind == StationLineKind.closed,
           ));
         }

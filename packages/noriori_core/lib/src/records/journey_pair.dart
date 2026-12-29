@@ -5,6 +5,7 @@ import '../network/journey_finder.dart';
 import '../network/named_trains.dart';
 import '../network/network.dart';
 import '../network/ride_interpreter.dart';
+import 'journey_shape.dart';
 import 'record.dart';
 
 /// 한 번에 기록에서 기록 하나가 될 구간 묶음 (DESIGN §6.1).
@@ -54,20 +55,8 @@ final class JourneyPart {
         toAlighted: toAlighted,
         transferNodes: [for (final node in transferNodes) NodeId(node)],
         namedTrainId: namedTrainId == null ? null : NamedTrainId(namedTrainId!),
-        legs: [
-          for (final (seq, leg) in legs.indexed)
-            RideLeg(
-              seq: seq,
-              lineId: LineId(leg.lineId),
-              routeId: RouteId(leg.routeId),
-              fromNode: NodeId(leg.from),
-              toNode: NodeId(leg.to),
-              direction: leg.direction,
-              lineLabel: '',
-              fromLabel: '',
-              toLabel: '',
-            ),
-        ],
+        // 이설 앞뒤 선형의 답(resolveAsOf·resolveUnknown)도 함께 옮긴다. 빠지면 날짜 모름 이설 구간이 「답이 필요함」이 되어 왕복이 막힌다
+        legs: rideLegsOf(legs),
       );
 }
 
@@ -227,30 +216,35 @@ ViaSplit? _splitAt(List<ViaSplit> splits, int boundary) {
   return null;
 }
 
-/// 기록 수정에서 끝의 승하차를 바꾼 기록의 이웃 (DESIGN §6.1). 같은 한 번에 기록 묶음에서 살아 있고,
-/// 바꾼 끝 노드와 역 묶음이 같은 반대쪽 끝을 가진 기록이 정확히 하나면 그것이다. 없거나 둘 이상(나누기 조각 등)이면 null이다.
+/// 기록 수정에서 끝의 승하차를 바꾼 기록의 이웃 (DESIGN §6.1). 같은 한 번에 기록 묶음에서 살아 있는 기록을 묶음 차례
+/// ([compareJourneyMembers])로 세워, 바꾼 끝 쪽의 바로 옆 기록이 그 역(역 묶음)에서 맞닿으면 그것이다.
 ///
-/// [toEnd]면 도착 끝을 바꿨고 이웃은 그 역에서 출발한 기록이다. [groupOf]는 노드의 역 묶음(이 판의 ID로 옮겨 읽은 값)이다.
+/// 역만 맞는다고 이웃이 아니다: 고리 여정(A→B→C→A)의 처음 출발과 마지막 도착은 같은 역이지만 서로 다른 승하차다. 옆 기록과 같은 차례에 같은
+/// 역에서 맞닿는 기록이 또 있으면(두 기기의 재구성이 한 묶음에 모임) 어느 쪽인지 몰라 null이다.
+///
+/// [toEnd]면 도착 끝을 바꿨고 이웃은 그 역에서 출발한 뒤 기록이다. [groupOf]는 노드의 역 묶음(이 판의 ID로 옮겨 읽은 값)이다.
 Ride? journeyNeighbor(Ride after, Iterable<Ride> siblings, {required bool toEnd, required String Function(String node) groupOf}) {
   final journey = after.journeyId;
   if (journey == null || after.legs.isEmpty) return null;
-  final end = groupOf(toEnd ? after.legs.last.toNode.value : after.legs.first.fromNode.value);
-  final found = [
+  final members = [
+    after,
     for (final ride in siblings)
-      if (ride.journeyId == journey &&
-          ride.rideId != after.rideId &&
-          !ride.isDeleted &&
-          ride.legs.isNotEmpty &&
-          groupOf(toEnd ? ride.legs.first.fromNode.value : ride.legs.last.toNode.value) == end)
-        ride,
-  ];
-  return found.length == 1 ? found.single : null;
+      if (ride.journeyId == journey && ride.rideId != after.rideId && !ride.isDeleted && ride.legs.isNotEmpty) ride,
+  ]..sort(compareJourneyMembers);
+  final at = members.indexOf(after) + (toEnd ? 1 : -1);
+  if (at < 0 || at >= members.length) return null;
+  final next = members[at];
+  if (toEnd ? emptiedBetween(after, next, groupOf) : emptiedBetween(next, after, groupOf)) return null;
+  final end = groupOf(toEnd ? after.legs.last.toNode.value : after.legs.first.fromNode.value);
+  bool meets(Ride ride) => groupOf(toEnd ? ride.legs.first.fromNode.value : ride.legs.last.toNode.value) == end;
+  if (!meets(next)) return null;
+  final rivals = members.where((ride) => !identical(ride, after) && ride.journeySeq == next.journeySeq && meets(ride));
+  return rivals.length == 1 ? next : null;
 }
 
 /// 기록 수정에서 끝의 승하차를 바꿨을 때 함께 바꿀 이웃 기록들 (DESIGN §6.1). [before]→[after]에서 바뀐 끝마다
 /// [journeyNeighbor]로 이웃을 찾아, 도착 끝을 바꿨으면 이웃의 출발 끝을, 출발 끝을 바꿨으면 이웃의 도착 끝을 같은 값으로 둔다.
 ///
-/// 같은 이웃이 두 끝 모두에 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 변경을 모아 그 이웃 하나로 만든다.
 /// 바꾼 끝에 이웃의 애칭 열차가 서지 않으면 이웃에서 열차를 뗀다([NamedTrains.carried]). 돌려주는 짝은 (고치기 전, 고친 뒤)이고 고친 뒤의 `updated_at`은 [now]다.
 List<(Ride, Ride)> journeyNeighborEdits(
   Ride before,
@@ -260,34 +254,27 @@ List<(Ride, Ride)> journeyNeighborEdits(
   required int now,
   Network? network,
 }) {
-  final found = <String, ({Ride ride, bool? from, bool? to})>{};
-  void add(bool toEnd) {
-    final neighbor = journeyNeighbor(after, siblings, toEnd: toEnd, groupOf: groupOf);
-    if (neighbor == null) return;
-    final old = found[neighbor.rideId] ?? (ride: neighbor, from: null, to: null);
-    found[neighbor.rideId] = toEnd
-        ? (ride: old.ride, from: after.toAlighted, to: old.to)
-        : (ride: old.ride, from: old.from, to: after.fromAlighted);
-  }
-
-  if (after.toAlighted != before.toAlighted) add(true);
-  if (after.fromAlighted != before.fromAlighted) add(false);
   Ride settled(Ride old, Ride changed) => network == null ? changed : NamedTrains.of(network).carried(old, changed);
-  return [
-    for (final (:ride, :from, :to) in found.values)
-      (
-        ride,
-        settled(ride, ride.piece(
-          id: ride.rideId,
-          legs: ride.legs,
-          transferNodes: ride.transferNodes,
-          fromAlighted: from ?? ride.fromAlighted,
-          toAlighted: to ?? ride.toAlighted,
-          updatedAt: now,
-          deletedAt: ride.deletedAt,
-        )),
-      ),
-  ];
+  final out = <(Ride, Ride)>[];
+  for (final toEnd in const [true, false]) {
+    if (toEnd ? after.toAlighted == before.toAlighted : after.fromAlighted == before.fromAlighted) continue;
+    // 앞 이웃과 뒤 이웃은 묶음 차례가 달라 같은 기록일 수 없다
+    final ride = journeyNeighbor(after, siblings, toEnd: toEnd, groupOf: groupOf);
+    if (ride == null) continue;
+    out.add((
+      ride,
+      settled(ride, ride.piece(
+        id: ride.rideId,
+        legs: ride.legs,
+        transferNodes: ride.transferNodes,
+        fromAlighted: toEnd ? after.toAlighted : ride.fromAlighted,
+        toAlighted: toEnd ? ride.toAlighted : after.fromAlighted,
+        updatedAt: now,
+        deletedAt: ride.deletedAt,
+      )),
+    ));
+  }
+  return out;
 }
 
 /// 경로 구간마다 이름을 고를 날. 저장 뒤 기록 목록이 쓰는 날(기록의 유효 범위 끝 `effective_hi`)과 같게 한다:

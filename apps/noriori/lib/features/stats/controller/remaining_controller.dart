@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/time_slice.dart';
 
 /// 회사별로 묶은 남은 구간, 노선별 남은 구간, 남은 거리가 짧은 순서의 노선.
 typedef RemainingGroups = ({
@@ -27,13 +28,14 @@ Map<String, Map<String, String>> edgeOwners(BrowseTree tree) {
 }
 
 /// 탄 적 있는 노선(시작했고 아직 다 타지 않은 노선)의 남은 구간만 구한다. 조금 남은 노선이 먼저다.
+/// 분모 밖 노선(별선·단락선, [BrowseLine.outside])은 다 탈 대상이 아니라 들지 않는다. 곧 완주([BrowseTree.nearlyComplete])와 같다.
 /// 안 탄 노선은 [sectionsOf]를 부르지 않는다: 수백 개 노선의 노선도를 화면에 들어올 때마다 만들지 않는다.
 /// 두 회사가 나눠 가진 노선도 노선 전체로 한 번만 구하고, 회사별은 구간의 회사([RemainingSection.operatorId])로 나눈다.
 /// 회사마다 노선을 다시 펼치면 같은 구간이 두 번 나온다
 RemainingGroups remainingGroups(BrowseTree tree, List<RemainingSection> Function(String lineId) sectionsOf) {
   final lines = [
     for (final line in tree.mergedLines)
-      if (line.score.started && !line.score.complete) line,
+      if (!line.outside && line.score.started && !line.score.complete) line,
   ];
   final order = {for (final (i, line) in tree.lines.indexed) line.lineId: i};
   lines.sort((a, b) {
@@ -78,15 +80,23 @@ RemainingGroups remainingGroups(BrowseTree tree, List<RemainingSection> Function
 }
 
 /// 다 타지 않은 모든 노선의 남은 구간. 이미 구한 노선([known])은 다시 만들지 않는다. `가까운 곳`만 쓴다.
-List<RemainingSection> remainingAll(
+/// 노선도를 수백 개 만들므로 화면이 멎지 않게 끊어 간다. [alive]가 거짓이 되면(화면을 닫음) 그만둔다.
+Future<List<RemainingSection>> remainingAll(
   BrowseTree tree,
   Map<String, List<RemainingSection>> known,
-  List<RemainingSection> Function(String lineId) sectionsOf,
-) =>
-    [
-      for (final line in tree.mergedLines)
-        if (!line.score.complete) ...known[line.lineId] ?? sectionsOf(line.lineId),
-    ];
+  List<RemainingSection> Function(String lineId) sectionsOf, {
+  bool Function()? alive,
+}) async {
+  final out = <RemainingSection>[];
+  final slice = TimeSlice();
+  for (final line in tree.mergedLines) {
+    if (line.outside || line.score.complete) continue;
+    out.addAll(known[line.lineId] ?? sectionsOf(line.lineId));
+    await slice.rest();
+    if (!(alive?.call() ?? true)) break;
+  }
+  return out;
+}
 
 /// 남은 구간이 하나도 보이지 않는 까닭.
 enum RemainingEmpty {
@@ -103,7 +113,7 @@ enum RemainingEmpty {
 /// [hits]는 탄 구간, [tree]는 지금 다니는 노선이다.
 RemainingEmpty remainingEmpty(BrowseTree tree, Map<int, String?> hits) {
   if (hits.isEmpty) return RemainingEmpty.noneRidden;
-  return tree.mergedLines.every((line) => line.score.complete) ? RemainingEmpty.allDone : RemainingEmpty.noneStarted;
+  return tree.mergedLines.every((line) => line.outside || line.score.complete) ? RemainingEmpty.allDone : RemainingEmpty.noneStarted;
 }
 
 /// 남은 구간 화면이 보는 값. 탄 적 있는 노선만 든다.
@@ -187,8 +197,9 @@ final remainingProvider = FutureProvider.autoDispose<RemainingData>((ref) async 
 final remainingNearbyProvider = FutureProvider.autoDispose<NearbyData>((ref) async {
   final (tree, sectionsOf) = await ref.watch(_remainingBaseProvider.future);
   final known = (await ref.watch(remainingProvider.future)).byLine;
-  final all = remainingAll(tree, known, sectionsOf);
   final reader = ref.watch(packReaderProvider);
+  final all = await remainingAll(tree, known, sectionsOf, alive: () => ref.mounted);
+  if (!ref.mounted) return const NearbyData(all: [], names: {}, positions: {});
   final (names, positions) = await (
     reader.nodeNames({for (final section in all) ...[section.from, section.to]}),
     reader.nodePositions({for (final section in all) ...section.nodes}),

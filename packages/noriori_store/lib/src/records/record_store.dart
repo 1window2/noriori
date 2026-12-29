@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_core/noriori_core.dart' as core show previewMerge, previewRevert;
 
 import '../db/user_db.dart';
+import '../pack/network_reader.dart' show inChunks;
 import 'cache_writer.dart';
 import 'record_mapper.dart';
 
@@ -250,28 +251,32 @@ final class RecordStore {
     return row == null ? null : rideFromRow(row, await _legsOf(id));
   }
 
-  /// 한 번에 기록 묶음 [journey]의 살아 있는 기록. 기록 수정이 이웃 기록의 승하차 짝을 맞출 때 쓴다 (DESIGN §6.1).
-  Future<List<Ride>> ridesInJourney(RideId journey) async {
-    final rows = await (_db.select(_db.rideTable)
-          ..where((t) => t.journeyId.equals(journey.value) & t.deletedAt.isNull()))
-        .get();
-    return [for (final row in rows) rideFromRow(row, await _legsOf(row.id))];
+  /// [ids]의 기록. 삭제 표시한 기록도 든다. 없는 ID는 빠진다. 여러 기록을 고치는 쪽이 기록마다 [ride]를 묻지 않게 한 번에 읽는다.
+  Future<Map<RideId, Ride>> ridesOf(Iterable<RideId> ids) async {
+    final out = <RideId, Ride>{};
+    for (final chunk in inChunks([for (final id in ids) id.value])) {
+      for (final ride in await _ridesWhere(_db.rideTable.id.isIn(chunk))) {
+        out[ride.rideId] = ride;
+      }
+    }
+    return out;
   }
+
+  /// 한 번에 기록 묶음 [journey]의 살아 있는 기록. 기록 수정이 이웃 기록의 승하차 짝을 맞출 때 쓴다 (DESIGN §6.1).
+  Future<List<Ride>> ridesInJourney(RideId journey) =>
+      _ridesWhere(_db.rideTable.journeyId.equals(journey.value) & _db.rideTable.deletedAt.isNull());
 
   /// [ride]를 나눌 때 만든 시각을 비켜야 할 기록([isCutKin]). 휴지통의 조각도 든다. 구간 끄기와 기록 나누기가 조각의 차례를 정할 때 쓴다.
   Future<List<Ride>> cutKin(Ride ride) async {
     final journey = ride.journeyId?.value;
-    final rows = await (_db.select(_db.rideTable)
-          ..where((t) =>
-              t.createdAt.isBetweenValues(ride.createdAt - cutKinMs, ride.createdAt + cutKinMs) &
-              (journey == null
-                  ? t.journeyId.isNull() & t.createdAt.equals(ride.createdAt).not()
-                  : t.journeyId.equals(journey))))
-        .get();
-    return [
-      for (final row in rows)
-        if (rideFromRow(row, const []) case final bare when isCutKin(ride, bare)) rideFromRow(row, await _legsOf(row.id)),
-    ];
+    final table = _db.rideTable;
+    final near = await _ridesWhere(
+      table.createdAt.isBetweenValues(ride.createdAt - cutKinMs, ride.createdAt + cutKinMs) &
+          (journey == null
+              ? table.journeyId.isNull() & table.createdAt.equals(ride.createdAt).not()
+              : table.journeyId.equals(journey)),
+    );
+    return [for (final other in near) if (isCutKin(ride, other)) other];
   }
 
   Future<Trip?> trip(TripId id) async {
@@ -301,14 +306,15 @@ final class RecordStore {
 
   /// 되살릴 수 있는 삭제 기록(삭제 뒤 [restoreDays]일 안). 구간 켜기가 되살릴 조각을 찾고,
   /// 삭제한 기록 화면이 보여 준다. 그보다 오래된 삭제 표시는 내용을 비우므로 내주지 않는다.
-  ///
-  /// 기록마다 구간을 따로 묻지 않고 한 번에 잇는다. 차례는 넣은 차례(rowid)로 못 박는다:
-  /// 인덱스를 타면 차례가 달라질 수 있다.
-  Future<List<Ride>> deletedRides() async {
+  Future<List<Ride>> deletedRides() => _ridesWhere(_db.rideTable.deletedAt.isBiggerThanValue(restoreCutoff(now())));
+
+  /// [where]에 맞는 기록과 그 구간. 기록마다 구간을 따로 묻지 않고 한 번에 잇는다.
+  /// 차례는 넣은 차례(rowid)로 못 박는다: 인덱스를 타면 차례가 달라질 수 있다.
+  Future<List<Ride>> _ridesWhere(Expression<bool> where) async {
     final query = _db.select(_db.rideTable).join([
       leftOuterJoin(_db.rideLegTable, _db.rideLegTable.rideId.equalsExp(_db.rideTable.id)),
     ])
-      ..where(_db.rideTable.deletedAt.isBiggerThanValue(restoreCutoff(now())))
+      ..where(where)
       ..orderBy([OrderingTerm(expression: _db.rideTable.rowId), OrderingTerm(expression: _db.rideLegTable.seq)]);
     final rides = <String, RideRow>{};
     final legs = <String, List<RideLegRow>>{};

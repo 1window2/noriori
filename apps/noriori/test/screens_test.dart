@@ -267,6 +267,29 @@ void main() {
       expect(match[2], ['4', '30']);
     });
 
+    test('연도를 주면 탄 선과 고른 역의 고리도 그해에 있던 것만이다', () {
+      final year = yearFilter(1990);
+      for (final closed in [false, true]) {
+        final filter = riddenFilter({4}, closed: closed, year: 1990);
+        for (final part in year) {
+          expect(filter, contains(equals(part)));
+        }
+        expect(riddenFilter({4}, closed: closed), hasLength(filter.length - year.length));
+      }
+      const open = ['==', ['get', 'closed'], 0];
+      for (final make in [
+        ({required bool showClosed, int? year}) => selectedStationFilter({7}, showClosed: showClosed, year: year),
+        ({required bool showClosed, int? year}) => selectedHubFilter('sh_1', showClosed: showClosed, year: year),
+      ]) {
+        // 폐선을 끄면 숨은 폐역의 고리가 빈 땅에 남지 않는다
+        expect(make(showClosed: false), contains(equals(open)));
+        expect(make(showClosed: true), isNot(contains(equals(open))));
+        for (final part in year) {
+          expect(make(showClosed: true, year: 1990), contains(equals(part)));
+        }
+      }
+    });
+
     test('탄 구간이 없으면 아무것도 고르지 않는다', () {
       final filter = riddenFilter(const {}, closed: true);
       expect(filter.last, ['==', ['get', 'n'], -1]);

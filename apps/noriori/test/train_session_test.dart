@@ -497,6 +497,7 @@ void main() {
       expect(stateOf(app).note, TrainDateNote.beforeConfirmed);
       expect(blocked, findsNothing);
       expect(caution, findsOneWidget);
+      expect(find.descendant(of: caution, matching: shown('확인된 기간보다 앞')), findsOneWidget);
       expect(canSave(tester), isTrue);
       // 스낵바가 아니라 자리가 남는 띠다
       await tester.pump(const Duration(seconds: 30));

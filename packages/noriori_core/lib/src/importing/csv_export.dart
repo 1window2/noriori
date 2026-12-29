@@ -174,6 +174,7 @@ final class CsvExporter {
       direction: leg.direction,
       asOf: asOf == null ? null : DateSpan.parse(asOf),
       resolveUnknown: leg.resolveUnknown,
+      stored: true,
     );
   }
 

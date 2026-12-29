@@ -13,9 +13,11 @@ List<Object> _matchInts(String key, Set<int> values) => [
 
 /// 탄 구간만 고르는 필터. `match`의 값은 문자열로 준다. Android의 식 변환이 배열 첫 값을
 /// 연산자로 읽어 문자열로 바꾸므로, 숫자 배열은 형식이 섞여 조용히 무시된다.
-List<Object> riddenFilter(Set<int> edges, {required bool closed}) => [
+/// [year]를 주면 그해에 있던 선로만 칠한다. 그 전에 없어진 폐선을 탔어도 그해 지도에는 선로가 없다 ([railFilter]와 같다).
+List<Object> riddenFilter(Set<int> edges, {required bool closed, int? year}) => [
       'all',
       ['==', ['get', 'closed'], if (closed) 1 else 0],
+      if (year != null) ...yearFilter(year),
       if (edges.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', edges),
     ];
 
@@ -131,11 +133,14 @@ List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int?
 const noneFilter = ['==', ['get', 'closed'], -1];
 
 /// 고른 일반 역(지도 자리 번호 [sites])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
-List<Object> selectedStationFilter(Set<int> sites) => sites.isEmpty
+/// 폐선을 끄거나([showClosed]) 그해([year])에 없어 역 점이 숨으면 고리도 숨는다. 빈 땅에 고리만 남지 않게 한다.
+List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, int? year}) => sites.isEmpty
     ? noneFilter
     : [
         'all',
         ['!', ['has', 'sh']],
+        if (!showClosed) ['==', ['get', 'closed'], 0],
+        if (year != null) ...yearFilter(year),
         _matchInts('g', sites),
       ];
 
@@ -145,6 +150,8 @@ List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year
     : [
         'all',
         scFilter(showClosed: showClosed, year: year),
+        if (!showClosed) ['==', ['get', 'closed'], 0],
+        if (year != null) ...yearFilter(year),
         _matchStrings('sh', {hub}),
       ];
 

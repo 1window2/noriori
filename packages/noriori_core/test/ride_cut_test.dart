@@ -325,12 +325,52 @@ void main() {
     expect(edges, {6, 8});
   });
 
+  test('고리의 마지막 역에서 첫 역으로 넘어가는 칸도 도는 방향으로 정차 방향을 가린다', () {
+    // z → x는 순번으로는 되돌아가지만 seq_up으로 도는 칸이다. x에는 seq_up 열차만 선다
+    final up = sample(stopDirections: const [NetStopDirection(routeId: 'rr', node: 'x', direction: seqUp, period: ongoing)]);
+    final lap = ride([leg(0, 'rr', 'r', 'y', 'y', direction: seqUp)]);
+    final done = cut(up, lap, {6}) as CutDone;
+    final kept = done.after.singleWhere((r) => !r.isDeleted);
+    expect((kept.legs.single.fromNode.value, kept.legs.single.toNode.value), ('y', 'x'));
+    // seq_down 열차만 서면 x에서 끊을 수 없다
+    final down = sample(stopDirections: const [NetStopDirection(routeId: 'rr', node: 'x', direction: seqDown, period: ongoing)]);
+    expect(cut(down, lap, {6}), isA<CutBlocked>());
+  });
+
+  test('끝 역을 안쪽에서 또 지나는 조각은 그 끝이 통과면 환승을 남긴다', () {
+    // 두 바퀴 x → x → x를 타고 x에서 갈아탔으며 끝의 x는 통과다. 첫 바퀴의 y에서 나누면 뒤 조각 y → x → x가 안쪽에서 x를 지난다
+    Ride laps({required bool toAlighted}) => ride(
+          [leg(0, 'rr', 'r', 'x', 'x', direction: seqUp), leg(1, 'rr', 'r', 'x', 'x', direction: seqUp)],
+          transfers: ['x'],
+        ).edited(dateInput: null, times: null, trainName: null, carNo: null, note: null, fromAlighted: true, toAlighted: toAlighted);
+    List<String> after({required bool toAlighted}) {
+      var next = 0;
+      final done = splitRide(
+        laps(toAlighted: toAlighted),
+        network,
+        cutAt: const {1},
+        alightAtCuts: true,
+        nameOf: (node) => node,
+        newId: () => 'new-${next++}',
+        now: 500,
+      ) as CutDone;
+      return [for (final node in done.after.last.transferNodes) node.value];
+    }
+
+    expect(after(toAlighted: false), ['x']);
+    // 끝에서 내렸으면 x는 이미 승하차로 적힌다
+    expect(after(toAlighted: true), isEmpty);
+  });
+
   test('노선도는 숨은 노드를 건너 표시 역끼리 구간을 만든다', () {
     final diagram = lineDiagram(network, 'l', hits: const {2: null}, today: '2026-01-01');
     final route = diagram.routes.single;
     expect([for (final s in route.stops) s.node], ['a', 'b', 'c', 'd']);
     expect([for (final s in route.sections) s.units], [{1}, {2, 3}, {4}]);
-    expect([for (final s in route.sections) s.ridden], [false, true, false]);
+    // 숨은 분기점까지만 탄 기록(b-h에서 m 노선으로 빠짐)은 b-c를 탄 것이 아니다. 거리에는 든다
+    expect([for (final s in route.sections) s.ridden], [false, false, false]);
+    final through = lineDiagram(network, 'l', hits: const {2: null, 3: null}, today: '2026-01-01').routes.single;
+    expect([for (final s in through.sections) s.ridden], [false, true, false]);
     expect(route.current.numMeters, 2000);
     expect(route.current.denMeters, 10000);
   });
@@ -387,8 +427,7 @@ void main() {
       route.sections[1],
       id: const RideId('made'),
       lineLabel: 'L',
-      fromLabel: 'B',
-      toLabel: 'C',
+      stationLabel: (node) => node.toUpperCase(),
       datasetVersion: 'v1',
       deviceId: 'dev',
       now: 500,
@@ -396,6 +435,25 @@ void main() {
     expect(made.dateInput, isNull);
     expect((made.fromAlighted, made.toAlighted), (false, false));
     expect({for (final hit in RideInterpreter(network).ride(made).edges) hit.edge}, {2, 3});
+  });
+
+  test('차례대로는 탈 수 없는 구간은 두 역을 맞바꿔 켠다', () {
+    // b에는 거꾸로 가는 열차만 선다(富山 中町（西町北） 같은 역). b → c는 탈 수 없고 c → b는 탈 수 있다
+    final back = sample(stopDirections: const [NetStopDirection(routeId: 'rl', node: 'b', direction: seqDown, period: ongoing)]);
+    final section = lineDiagram(back, 'l', hits: const {}, today: '2026-01-01').routes.single.sections[1];
+    final made = sectionRide(
+      back,
+      section,
+      id: const RideId('made'),
+      lineLabel: 'L',
+      stationLabel: (node) => node.toUpperCase(),
+      datasetVersion: 'v1',
+      deviceId: 'dev',
+      now: 500,
+    )!;
+    final only = made.legs.single;
+    expect((only.fromNode.value, only.toNode.value, only.fromLabel, only.toLabel), ('c', 'b', 'C', 'B'));
+    expect({for (final hit in RideInterpreter(back).ride(made).edges) hit.edge}, {2, 3});
   });
 
   test('단독 보기는 그 노선 크레딧으로만 탄 구간을 고른다', () {

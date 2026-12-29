@@ -54,7 +54,8 @@ Map<int, Score> prefScores(
 }
 
 /// 이번 달에 처음 탄 km. 날짜 모름 기록은 언제 탔는지 모르므로 세지 않는다. 가져온 기록이
-/// 이번 달 값으로 잡히면 안 된다. [undated]는 날짜 모름 기록으로 탄 단위다.
+/// 이번 달 값으로 잡히면 안 된다. [undated]는 [since] 전에 탔을 수도 있는 단위다: 날짜 모름 기록이나, 날짜 범위가 [since] 앞에서 시작하는
+/// 기록(「2026년」「2020년대」)으로 탄 단위. 넣지 않으면 그 해·그 연대 내내 달마다 이번 달 거리로 다시 센다.
 int newMetersSince(
   Network network, {
   required Map<int, String?> hits,

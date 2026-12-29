@@ -58,14 +58,29 @@ final class _FakeLocation implements LocationSource {
   LocationResult result;
   final opened = <String>[];
 
-  @override
-  Future<LocationResult> current() async => result;
+  /// 설정 앱이 열리는 기기인가.
+  bool settingsOpen = true;
+
+  /// 위치를 물은 횟수.
+  int asked = 0;
 
   @override
-  Future<void> openAppSettings() async => opened.add('app');
+  Future<LocationResult> current() async {
+    asked++;
+    return result;
+  }
 
   @override
-  Future<void> openLocationSettings() async => opened.add('location');
+  Future<bool> openAppSettings() async {
+    opened.add('app');
+    return settingsOpen;
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    opened.add('location');
+    return settingsOpen;
+  }
 }
 
 Score _score(int num, int den) => Score(numMeters: num, denMeters: den, numUnits: num > 0 ? 1 : 0, denUnits: 2);
@@ -102,10 +117,10 @@ final class _SlowLocation implements LocationSource {
   }
 
   @override
-  Future<void> openAppSettings() async {}
+  Future<bool> openAppSettings() async => true;
 
   @override
-  Future<void> openLocationSettings() async {}
+  Future<bool> openLocationSettings() async => true;
 }
 
 List<Override> _remainingOverrides(LocationSource location) => [
@@ -222,6 +237,19 @@ void main() {
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(location.opened, [opened]);
+        // 설정에서 돌아오면 다시 묻는다. 설정이 열리지 않은 기기에서는 돌아온 것이 아니라 묻지 않는다
+        void resume() => tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        resume();
+        await tester.pumpAndSettle();
+        expect(location.asked, 2);
+        location.settingsOpen = false;
+        await tester.tap(find.widgetWithText(OutlinedButton, label));
+        await tester.pumpAndSettle();
+        resume();
+        await tester.pumpAndSettle();
+        expect(location.asked, 2);
       });
     }
 

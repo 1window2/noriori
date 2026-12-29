@@ -184,7 +184,7 @@ void main() {
     });
   });
 
-  testWidgets('역 상세: 주말 열차는 평일에 「휴일」을 달고, 토요일에는 달지 않는다. 평일만 다니는 열차는 토요일에 없다', skip: noPack != null, (tester) async {
+  testWidgets('역 상세: 주말 열차는 평일에 「주말·휴일」을 달고, 토요일에는 달지 않는다. 평일만 다니는 열차는 토요일에 없다', skip: noPack != null, (tester) async {
     final network = rig.network;
     final trains = NamedTrains.of(network);
     final monday = DateSpan.parse('2026-12-21');
@@ -215,7 +215,7 @@ void main() {
       await openAt(tester, rig, '/station/${weekend.node}', size: tall, (app) async {
         await app.settle(20);
         final chip = keyed('station-train-${weekend.train}');
-        expect(find.descendant(of: chip, matching: find.widgetWithText(KindTag, '휴일')), saturday ? findsNothing : findsOneWidget);
+        expect(find.descendant(of: chip, matching: find.widgetWithText(KindTag, '주말·휴일')), saturday ? findsNothing : findsOneWidget);
         expect(tester.widget<TapSemantics>(find.descendant(of: chip, matching: find.byType(TapSemantics))).label.contains('주말·휴일 운행'), !saturday);
       });
     }

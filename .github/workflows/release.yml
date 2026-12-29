@@ -166,7 +166,8 @@ jobs:
           printf '%s\n' "$MANIFEST_ED25519_KEY" > "$key"
           python3 -I tools/sign_manifest.py sign "$key" .
           test -s manifest.json.sig
-      # Gradle·Flutter 없이 SDK 빌드 도구만 쓴다. zipalign으로 4바이트·네이티브 라이브러리 페이지 정렬을 맞춘 뒤 apksigner로 서명하고 확인한다
+      # Gradle·Flutter 없이 SDK 빌드 도구만 쓴다. zipalign으로 4바이트·네이티브 라이브러리 16 KB 페이지 정렬을 맞춘 뒤 apksigner로 서명하고,
+      # 서명한 파일의 정렬과 서명을 확인한다(-p는 4 KB로 낮춰 16 KB 페이지 기기에서 앱이 안 켜진다)
       - name: APK 서명
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -182,8 +183,9 @@ jobs:
           ks=$(mktemp); aligned=$(mktemp --suffix=.apk); chmod 600 "$ks"; trap 'rm -f "$ks" "$aligned"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ks"
           bt=$(ls -1d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/* | sort -V | tail -1)
-          "$bt/zipalign" -f -p 4 unsigned-apk/app-release.apk "$aligned"
+          "$bt/zipalign" -f -P 16 4 unsigned-apk/app-release.apk "$aligned"
           "$bt/apksigner" sign --ks "$ks" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --v4-signing-enabled false --out "$APK_NAME" "$aligned"
+          "$bt/zipalign" -c -P 16 4 "$APK_NAME"
           "$bt/apksigner" verify --verbose "$APK_NAME"
       # 비밀값이 빠져 만들지 않은 파일이 있어도 빌드 증명이 실패하지 않도록, 실제로 만든 파일만 모은다
       - name: 올릴 파일

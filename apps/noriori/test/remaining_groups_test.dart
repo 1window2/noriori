@@ -52,13 +52,43 @@ void main() {
     expect(byLine.keys, unorderedEquals(['a', 'b']));
   });
 
-  test('가까운 곳은 다 타지 않은 모든 노선을 보되 이미 만든 노선은 다시 만들지 않는다', () {
+  test('가까운 곳은 다 타지 않은 모든 노선을 보되 이미 만든 노선은 다시 만들지 않는다', () async {
     final first = <String>[];
     final (groups: _, :byLine, lines: _) = remainingGroups(_tree, _counting(first));
     final asked = <String>[];
-    final all = remainingAll(_tree, byLine, _counting(asked));
+    final all = await remainingAll(_tree, byLine, _counting(asked));
     expect(asked, unorderedEquals(['c', 'e']));
     expect({for (final section in all) section.lineId}, {'a', 'b', 'c', 'e'});
+  });
+
+  test('가까운 곳: 화면을 닫으면 나머지 노선도를 만들지 않는다', () async {
+    final asked = <String>[];
+    await remainingAll(_tree, const {}, _counting(asked), alive: () => asked.length < 2);
+    expect(asked, hasLength(2));
+  });
+
+  test('분모 밖 노선은 타다 말았어도 남은 구간에 들지 않는다', () async {
+    final tree = BrowseTree(
+      era: BrowseEra.current,
+      total: _score(0, 0),
+      categories: [
+        BrowseCategory(
+          category: 'jr',
+          score: _score(0, 0),
+          operators: [
+            BrowseOperator(
+              operatorId: 'o1',
+              score: _score(0, 0),
+              lines: [BrowseLine(lineId: 'x', score: _score(1000, 2000), outside: true), BrowseLine(lineId: 'a', score: _score(1000, 2000))],
+            ),
+          ],
+        ),
+      ],
+    );
+    final asked = <String>[];
+    expect(remainingGroups(tree, _counting(asked)).byLine.keys, ['a']);
+    await remainingAll(tree, const {}, _counting(asked));
+    expect(asked, ['a', 'a']);
   });
 
   // 14회차: 두 회사가 나눠 가진 노선은 노선 전체로 한 번만 구하고, 회사별은 구간의 회사로 나눈다
@@ -139,8 +169,8 @@ void main() {
       expect(remainingEmpty(of([(0, 5), (0, 3)]), some), RemainingEmpty.noneStarted);
     });
 
-    test('가까운 곳도 노선마다 한 번이다', () {
-      final all = remainingAll(tree, const {}, sections);
+    test('가까운 곳도 노선마다 한 번이다', () async {
+      final all = await remainingAll(tree, const {}, sections);
       expect(all, hasLength(3));
     });
   });

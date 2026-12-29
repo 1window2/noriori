@@ -7,7 +7,7 @@ const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', t
 
 /// 노선 m: a – b – s – c. b–s는 신호장까지의 분모 밖 단위(extra)다(山手線 駒込–田端信号場 같은 것).
 /// 노선 x: p – q 하나뿐이고 분모 밖이다.
-Network _network() {
+Network _network({Set<String> suspended = const {}}) {
   const edges = {
     'ab': ('a', 'b', 1, 'm', true),
     'bs': ('b', 's', 2, 'm', false),
@@ -39,7 +39,7 @@ Network _network() {
         for (final MapEntry(:key, :value) in edges.entries)
           NetAttr(edgeId: key, lineId: value.$4, operatorId: 'o', lineageId: 'lg-${value.$4}', carryoverGroup: 'c-${value.$4}', period: _ongoing),
       ],
-      lives: [for (final edge in edges.keys) NetLife(edgeId: edge, suspended: false, period: _ongoing)],
+      lives: [for (final edge in edges.keys) NetLife(edgeId: edge, suspended: suspended.contains(edge), period: _ongoing)],
       units: [
         for (final MapEntry(:key, :value) in edges.entries)
           NetUnit(
@@ -73,6 +73,12 @@ void main() {
   test('분모 구간을 다 탔으면 분모 밖 구간이 남아 있어도 남은 구간이 없다', () {
     final diagram = lineDiagram(network, 'm', hits: const {1: null, 3: null}, today: _today);
     expect(remainingSections(diagram), isEmpty);
+  });
+
+  test('운휴 구간은 남은 구간에 들되 다니는 구간과 이어 붙이지 않는다', () {
+    // b-s를 분모에 넣을 수 없어 ab만 운휴로 둔다: 이어지는 두 분모 구간은 노선 m에 없으므로 아래에서 따로 본다
+    final left = remainingSections(lineDiagram(_network(suspended: {'ab'}), 'm', hits: const {}, today: _today));
+    expect([for (final section in left) ('${section.from}-${section.to}', section.suspended)], [('a-b', true), ('s-c', false)]);
   });
 
   test('전 구간이 분모 밖인 노선(outside)은 남은 구간이 없다', () {

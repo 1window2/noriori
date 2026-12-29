@@ -5,7 +5,7 @@
 #   bash tools/ci_local.sh [작업 폴더]     작업 폴더를 안 주면 임시 폴더를 새로 만든다. 단계별 출력은 <작업 폴더>/logs/<단계>.log
 #   NORIORI_CI_ONLY="identity pii"        적은 단계만 돈다(도구를 고칠 때). 부분 실행은 통과로 세지 않고 끝 줄이 「CI 부분 실행」이다
 # 단계마다 「STEP <이름> ok」를 찍고, 끝에 돈 단계 수를 세어 「CI PASS (N단계)」를 찍는다. 단계 수가 아래 STEPS와 다르면 통과가 아니다
-# (단계 하나가 조용히 빠진 채 PASS가 찍히지 않게: 끝 줄만 믿지 않는다). tippecanoe 판이 data/sources.lock과 다르면 알리기만 한다(Data 워크플로는 멈춤)
+# (단계 하나가 조용히 빠진 채 PASS가 찍히지 않게: 끝 줄만 믿지 않는다). tippecanoe 판이 data/sources.lock과 다르면 Data 워크플로처럼 멈춘다
 set -o pipefail
 STEPS=14
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -50,7 +50,7 @@ step docs python3 -I tools/check_docs.py
 step mutate_check python3 -I tools/mutate_dart.py --check
 want=$(python3 -c 'import json;print(json.load(open("data/sources.lock"))["tools"]["tippecanoe"])')
 got=$(tippecanoe --version 2>&1 | tail -1 | awk '{print $NF}')
-if [ "$got" != "$want" ]; then echo "알림: tippecanoe 판이 다릅니다: $got (sources.lock $want)"; fi
+if [ "$got" != "$want" ]; then echo "tippecanoe 판이 다릅니다: ${got:-없음} (sources.lock $want)"; leftovers; echo "CI FAIL (tippecanoe, 통과한 단계 $N/$STEPS)"; exit 1; fi
 step all env NORIORI_AUDIT_STRICT=1 bash tools/all.sh
 step pack bash tools/sync_pack.sh
 step artifacts artifacts

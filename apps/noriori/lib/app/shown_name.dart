@@ -62,9 +62,16 @@ String? trainTag(String? kind, String name) {
   };
   if (tag == null) return null;
   final shown = name.toLowerCase();
-  // 영어의 줄임꼴은 이름에 풀어 적혀 있다(μSKY Limited Express)
-  return shown.contains(tag.toLowerCase()) || (kind == 'ltd_exp' && shown.contains('limited express')) ? null : tag;
+  return [tag.toLowerCase(), ...?_kindWords[kind]].any(shown.contains) ? null : tag;
 }
+
+/// 영어 이름에 종별이 태그와 다른 말로 적힌 꼴(μSKY Limited Express, Kyushu Odan Tokkyu, Holiday-Kaisoku-Okutama).
+/// 특급의 이름에 있는 Express(Fujisan Express)도 그 특급의 종별이다
+const _kindWords = {
+  'ltd_exp': ['tokkyu', 'express'],
+  'express': ['kyuko'],
+  'rapid': ['kaisoku'],
+};
 
 /// 기록 한 줄의 노선 자리: 고른 열차나 계통이 있으면 「이름 탑승」, 아니면 노선 이름이다.
 String rideLineText(BuildContext context, RideSummary ride) {
