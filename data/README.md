@@ -41,7 +41,9 @@ python3 -I tools/status.py
 | `overrides/one_way.json`, `stop_direction.json` | 한 방향 운행 구간(운행 순서의 역 목록)과 한 방향 정차·하차전용 역(`direction`, `label`, `use`). 기간과 근거(`why`)를 행마다 적는다 (DESIGN §8) |
 | `overrides/stop_status.json` | 仮乗降場·臨時駅이던 기간(`node`, `kind` kari/rinji, `from`, `to`). `line`이 있으면 그 노선에서만 표시한다(없으면 그 기간에 서는 모든 노선) |
 | `overrides/invariant_exceptions.json` | 날짜별 도달성 검사 예외. `provisional: true`는 재생성이나 자료 보강으로 지울 임시 예외. `start_after_end`·`gauge_current`는 감사(K214·K217)가 사실 조사를 기다리며 남겨 둔 행으로, 값이 정해지면 지운다(쓰이지 않으면 오류) |
-| `overrides/geometry_exceptions.json` | 선형 검사 예외 |
+| `overrides/geometry_exceptions.json` | 선형 검사 예외. `stay: true`(또는 `track` 예외)인 역은 옛 선로의 선형이 없어 점을 지금 선으로 옮기지 않고 제자리에 둔다 |
+| `overrides/shared_track.json` | 다른 노선 두 칸이 한 선로에 60 m 넘게 겹쳐도 되는 곳(노선 쌍 `lines`, 칸 쌍 `edges`)과 그 까닭. 표에 없는 겹침과 이제 겹치지 않는 행은 `track_theft` 오류. `edges`는 `tools/refit_geometry.py shared --apply`가 다시 만든다 (DESIGN §7.2) |
+| `overrides/track_branch.json` | 선로가 이어지지만 승강장이 떨어진 두 노선 사이의 연결 가지 선형. `edge`에 적은 칸과 같은 색·번호로 그리고 구간·영업 거리로는 세지 않는다. `tools/refit_geometry.py links --apply`가 지리원 선로 중심선에서 만든다 (DESIGN §7.2) |
 
 생성기가 읽어 `source/`를 다시 만들어야 반영되는 표 가운데 칸 설명이 필요한 것:
 
@@ -74,7 +76,7 @@ python3 -I tools/status.py
 | `en_jawiki.json`, `en_fix.json`, `wikidata_labels.json`, `kanji_readings.json`, `en_prefix_split.json` | 생성·컴파일 | 영어 이름: 일본어 위키, 손 보정, Wikidata 라벨, 장음 경계용 한자별 읽기, 방위·新 머리 하이픈 판정(열쇠 「일본어|읽기」, 행마다 `split`·`why`, 근거가 모자란 행은 `unsure`로 붙인 채) |
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
-| `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
+| `map_join.json`, `shared_track.json`, `track_branch.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 공용 선로 표, 연결 가지, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
 | `named_trains.json` | 컴파일, 감사 | 이름 있는 열차(특급·급행·쾌속 등) 한 줄에 하나: 갈래 `kind`, 운행 꼴 `cadence`, 이름 3개 언어와 근거 `name_src`, 찾는 말 `aliases`, 판 `editions`(시각표 개정일부터의 기간, 앞 판과 빈 날이 있으면 까닭 `gap_why`)마다 경로 `paths`(계통 구간 `parts`, 정차 `stops`는 `[구간 차례, 노드, stop·partial]`, 근거 `src`). 노선·운행 계통·분모와 섞이지 않음. 칸의 뜻은 파일의 `설명`과 DESIGN §2.13, 검사는 `tools/compile/c5_train.py`와 감사 `tools/audit_named_trains.py`(K289~K300, 원본과 DB의 대조는 K302) |
 | `through_corridors.json` | 컴파일, 감사 | 두 노선 이상을 갈아타지 않고 지나는 직통 운행 띠: 구간 `parts`, 열차 갈래 `trains`, 통과역이 있는지 `skips_stations`와 정차 `stops`(모르면 null), 시작을 모를 때(`from` null) 직통이 확인된 첫날 `confirmed_from`, 한 방향만 넘어가면 `direction: forward`, 근거 `src`(누리집이 아닌 자료는 `url` 대신 `doc`). 이름은 두 끝이고 운행 계통이 아님(감사 K301, 원본과 DB의 대조는 K302) |
 | `service_audit_ok.json`, `source_revisions.json` | 검사 | 운행 계통 감사(`tools/audit_services.py`, K260~K270, K272~K274, K276~K278)가 걸어도 값이 맞는 행과 그 까닭, 계통·기호 근거로 쓴 위키 판(oldid)의 편집 시각. 편집 시각을 시작·끝 날짜로 쓴 행을 감사가 찾는다 |
