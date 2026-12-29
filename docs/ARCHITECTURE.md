@@ -456,7 +456,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 외래 키는 2개입니다: `ride_leg.ride_id → ride.id`(ON DELETE CASCADE), `ride.trip_id → trip.id`(ON DELETE SET NULL). SQLite는 선언만으로는 지키지 않으므로 연결마다 `PRAGMA foreign_keys = ON`을 켭니다(`configureConnection`과 `beforeOpen`). 쓰는 차례는 여정 → 기록 → 구간이고(`RecordStore`가 한 변경 안에서 여정을 앞에 둠), 지우는 차례는 그 거꾸로입니다. 없는 여정을 가리키는 기록(보존 기간이 지나 지운 여정의 기록이 옛 백업에서 올 때)은 묶음을 풀어 씁니다. 여정을 지울 때 외래 키가 하는 일과 같고 `updated_at`은 건드리지 않습니다. 이관하는 동안에는 검사를 끄고(표를 다시 만들 때 딸린 행이 지워지지 않게), 끝에 `PRAGMA foreign_key_check`로 어긋난 행이 없는지 본 뒤 커밋합니다.
 
-원본 표의 보조 인덱스는 4개입니다: `ride(trip_id)`, `visit(node_id)`, 삭제 표시된 행만 싣는 `ride(deleted_at)`, `ride(journey_id)`(스키마 4부터). 스키마 버전과 따로 DB를 열 때마다 `CREATE INDEX IF NOT EXISTS`로 만듭니다(`recordIndexes`). 인덱스는 행을 바꾸지 않고 백업 형식에도 없습니다. 표를 다시 만드는 이관 단계 뒤에도 여기서 되살아납니다.
+보조 인덱스는 7개입니다: `ride(trip_id)`, `ride(created_at)`, `ride_leg(line_id)`, `visit(node_id)`, 삭제 표시된 행만 싣는 `ride(deleted_at)`, `ride(journey_id)`(스키마 4부터), 해석 캐시의 `ride_leg_cache(line_id)`(스키마 7부터). 스키마 버전과 따로 DB를 열 때마다 `CREATE INDEX IF NOT EXISTS`로 만듭니다(`recordIndexes`). 인덱스는 행을 바꾸지 않고 백업 형식에도 없습니다. 표를 다시 만드는 이관 단계 뒤에도 여기서 되살아납니다.
 
 **원본**
 
@@ -582,6 +582,9 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 옛 선로 파일: OSM 폐선 선형을 별도 파일로 내는 일은 `rail-osm.pmtiles`로 끝났습니다.
 
 **검색**: 색인(`search`)은 한 글자 토큰이고 운행 계통도 들어 있습니다. trigram은 두 글자 역명(`新宿`)을 찾지 못해 쓰지 않습니다. 가나는 히라가나로, `ヶ`류는 한 형태로 맞춘 뒤 색인합니다.
+- **접기**: 색인(`c6_names.py` `fold`)과 검색어(`foldSearchText`)가 같은 규칙입니다. 전각은 반각으로, 장음 기호(`ō`)와 결합 기호는 떼고, 한국어 음차의 `쵸`/`초`·`쓰`/`츠`는 한 글자로 보고, 붙임표·괄호·가운뎃점 같은 부호는 건너뜁니다. 로마자 `n`은 b·p·m 앞에서 `m`과 같습니다(Honmachi = Hommachi).
+- **찾기에만 넣는 꼴**: 숫자와 한자 숫자(本町6丁目), `が`로 읽는 `ヶ`(市が谷), 노선에서만 쓰는 이름(`name_route`), 이름 있는 열차의 로마자, 근거가 갈리는 다른 읽기(`alias.kind` `reading`). 화면 이름은 바꾸지 않습니다.
+- **차례**: 이름 전체가 맞으면 지금 서는 역·노선 → 폐역·폐선 → 열람 전용이고, 그 밖은 맞은 정도가 먼저입니다. 한 번에 기록의 역 고르기는 역만 200건까지 찾습니다(`stationSearchProvider`).
 
 ### 4.4 CI
 
@@ -612,7 +615,7 @@ README(영어 `README.md`, 한국어 `docs/README.ko.md`, 일본어 `docs/README
 
 원천 스냅샷이나 앞 단계의 결과가 없어 보지 못한 감사 항목은 0건이 아니라 「돌지 못함」으로 셉니다. 그 항목은 건수 기준선과 견주지 않고, 회귀 사례도 고쳐진 것으로 세지 않습니다.
 
-**로컬 CI** (`bash tools/ci_local.sh [작업 폴더]`, 10회차). 지금 커밋을 깨끗한 폴더에 꺼내 `Data`·`Flutter` 워크플로와 같은 14단계를 돌립니다: 커밋 신원, 개인 정보, 의존 방향, 하드코딩 ID, 문서, 변이 규칙 대조, `all.sh`(엄격), 팩 복사, 산출물 확인, 생성 코드 diff, `flutter analyze`, core·store·앱 시험. 단계마다 `STEP <이름> ok`를 찍고 끝에 돈 단계를 세어 `CI PASS (14단계)`를 찍습니다. 단계 수가 스크립트의 `STEPS`와 다르면 통과가 아닙니다. 커밋 신원과 개인 정보는 `Data`와 같은 도구(`check_identity.py`·`check_pii.py`)가 봅니다. tippecanoe 판이 `data/sources.lock`과 다르면 알리기만 하고(`Data`는 멈춤) 계속합니다. 커밋하지 않은 변경과 `data/imports`는 들어가지 않으므로 생성 단계는 CI와 같이 건너뜁니다.
+**로컬 CI** (`bash tools/ci_local.sh [작업 폴더]`, 10회차). 지금 커밋을 깨끗한 폴더에 꺼내 `Data`·`Flutter` 워크플로와 같은 14단계를 돌립니다: 커밋 신원, 개인 정보, 의존 방향, 하드코딩 ID, 문서, 변이 규칙 대조, `all.sh`(엄격), 팩 복사, 산출물 확인, 생성 코드 diff, `flutter analyze`, core·store·앱 시험. 단계마다 `STEP <이름> ok`를 찍고 끝에 돈 단계를 세어 `CI PASS (14단계)`를 찍습니다. 단계 수가 스크립트의 `STEPS`와 다르면 통과가 아닙니다. 커밋 신원과 개인 정보는 `Data`와 같은 도구(`check_identity.py`·`check_pii.py`)가 봅니다. tippecanoe 판이 `data/sources.lock`과 다르면 `Data`처럼 멈춥니다. 커밋하지 않은 변경과 `data/imports`는 들어가지 않으므로 생성 단계는 CI와 같이 건너뜁니다.
 
 **코드의 실체 ID와 문서** (1.3.0). 노선·역·사업자의 ID를 코드에 적으면 자료를 고쳐도 코드가 따라오지 않습니다.
 - `tools/check_no_hardcoded_ids.py`: Dart(core·store·앱의 lib)에는 하나도 없어야 하고, Python 도구는 까닭을 적은 허용 목록만 받습니다. 쓰이지 않는 허용 행도 실패입니다. 예외가 필요하면 `data/overrides`의 칸으로 옮깁니다(별칭을 함께 쓰는 열차 짝은 `named_trains.json`의 `shared_alias_with`).
@@ -654,7 +657,7 @@ README(영어 `README.md`, 한국어 `docs/README.ko.md`, 일본어 `docs/README
 | 선택 파일 | `rail-osm.pmtiles`, `base.pmtiles`, `glyph-*.pbf`. 형식상 선택이지만 배포하는 모든 팩(앱 자산, Releases)에 넣습니다. `rail-osm.pmtiles`가 빠지면 OSM으로 그리는 구간(현행 일부와 폐선, 수는 [db-status.md](db-status.md))의 선이 사라집니다 |
 
 **앱 서명은 2026-11-03에 정했습니다.** 서명이 다른 APK로 갈아타려면 앱을 지워야 하고, 앱을 지우면 기록이 사라집니다. 앱 ID는 `app.noriori`입니다 (확정).
-- 정식 서명 키 원본은 개발자 로컬 보관소에 두고, 같은 키스토어를 GitHub Environment `release`의 비밀값(`ANDROID_KEYSTORE_B64`·`ANDROID_STORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD`)에 넣습니다(2026-12-21). `Release`의 `android` 잡은 비밀값 없이 서명 없는 APK를 만들고(`NORIORI_UNSIGNED_RELEASE=1`, Flutter가 `build/app/outputs/flutter-apk/app-release.apk`로 복사), `publish` 잡이 Gradle·Flutter 없이 `zipalign -p 4`·`apksigner sign`·`apksigner verify`만 돌려 서명합니다. CI의 `Android` 워크플로는 디버그 서명만 합니다. 로컬 `key.properties` 빌드는 수동 대안입니다.
+- 정식 서명 키 원본은 개발자 로컬 보관소에 두고, 같은 키스토어를 GitHub Environment `release`의 비밀값(`ANDROID_KEYSTORE_B64`·`ANDROID_STORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD`)에 넣습니다(2026-12-21). `Release`의 `android` 잡은 비밀값 없이 서명 없는 APK를 만들고(`NORIORI_UNSIGNED_RELEASE=1`, Flutter가 `build/app/outputs/flutter-apk/app-release.apk`로 복사), `publish` 잡이 Gradle·Flutter 없이 `zipalign -P 16 4`(16 KB 페이지 정렬)·`apksigner sign`과 정렬·서명 확인만 돌려 서명합니다. CI의 `Android` 워크플로는 디버그 서명만 합니다. 로컬 `key.properties` 빌드는 수동 대안입니다.
 - GitHub APK와 Play는 같은 키를 씁니다. Play App Signing에 그 키를 등록합니다.
 - F-Droid는 재현 빌드로 같은 서명을 유지할 수 있을 때만 올립니다. `maplibre_gl`이 `play-services-location`에 의존하므로 패치도 필요합니다. 안 되면 v1.0 뒤로 미룹니다.
 
