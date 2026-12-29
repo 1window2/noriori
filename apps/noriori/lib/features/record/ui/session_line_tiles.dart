@@ -371,6 +371,7 @@ class _ArchiveTile extends ConsumerWidget {
           node: tokens.textClosed,
           lanes: line.lanes,
           laneStyle: laneStyleOf(tokens),
+          compact: foldCompact(context, line),
         )),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 36),
@@ -510,7 +511,7 @@ class _NoticeTile extends ConsumerWidget {
     }
 
     return CustomPaint(
-      painter: foldPaint(context, line, PlainPainter(above: piece, below: piece, lanes: line.lanes, laneStyle: laneStyleOf(tokens))),
+      painter: foldPaint(context, line, PlainPainter(above: piece, below: piece, lanes: line.lanes, laneStyle: laneStyleOf(tokens), compact: foldCompact(context, line))),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(SelectorRuler.textX - 12, 6, 12, 8),
         child: InkWell(

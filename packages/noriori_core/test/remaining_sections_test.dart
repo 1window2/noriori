@@ -7,7 +7,8 @@ const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', t
 
 /// 노선 m: a – b – s – c. b–s는 신호장까지의 분모 밖 단위(extra)다(山手線 駒込–田端信号場 같은 것).
 /// 노선 x: p – q 하나뿐이고 분모 밖이다.
-Network _network({Set<String> suspended = const {}}) {
+/// [open]의 칸은 분모에 넣는다.
+Network _network({Set<String> suspended = const {}, Set<String> open = const {}}) {
   const edges = {
     'ab': ('a', 'b', 1, 'm', true),
     'bs': ('b', 's', 2, 'm', false),
@@ -48,7 +49,7 @@ Network _network({Set<String> suspended = const {}}) {
             carryover: true,
             edgeId: key,
             meters: 1600,
-            normal: value.$5,
+            normal: value.$5 || open.contains(key),
             period: _ongoing,
           ),
       ],
@@ -79,6 +80,17 @@ void main() {
     // b-s를 분모에 넣을 수 없어 ab만 운휴로 둔다: 이어지는 두 분모 구간은 노선 m에 없으므로 아래에서 따로 본다
     final left = remainingSections(lineDiagram(_network(suspended: {'ab'}), 'm', hits: const {}, today: _today));
     expect([for (final section in left) ('${section.from}-${section.to}', section.suspended)], [('a-b', true), ('s-c', false)]);
+  });
+
+  test('바로 맞닿은 두 분모 구간도 한쪽만 운휴면 그 경계에서 끊고, 둘 다 같은 상태면 잇는다', () {
+    List<(String, bool)> left(Set<String> suspended) => [
+          for (final section in remainingSections(lineDiagram(_network(suspended: suspended, open: {'bs'}), 'm', hits: const {}, today: _today)))
+            ('${section.from}-${section.to}', section.suspended),
+        ];
+    expect(left({'ab'}), [('a-b', true), ('b-c', false)]);
+    expect(left({'bs'}), [('a-b', false), ('b-s', true), ('s-c', false)]);
+    expect(left({'ab', 'bs'}), [('a-s', true), ('s-c', false)]);
+    expect(left(const {}), [('a-c', false)]);
   });
 
   test('전 구간이 분모 밖인 노선(outside)은 남은 구간이 없다', () {

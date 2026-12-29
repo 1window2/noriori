@@ -189,13 +189,16 @@ typedef TrainHalt = ({int cell, String node, TrainStopUse use});
 
 /// 어느 날로 펼친 경로 ([NamedTrains.trackOf]).
 final class TrainTrack {
-  const TrainTrack({required this.halts, required this.edges});
+  const TrainTrack({required this.halts, required this.edges, required this.lines});
 
   /// 서는 역(차례대로).
   final List<TrainHalt> halts;
 
   /// 지나는 칸(차례대로).
   final List<String> edges;
+
+  /// 칸마다 그날 맡은 노선. 길이를 그 노선 시대의 것으로 잰다(`edges`와 나란하다).
+  final List<String?> lines;
 }
 
 /// 한 열차로 이어진 두 구간의 경계에서 그 열차가 하는 일 ([NamedTrains.seamOf]).
@@ -433,7 +436,12 @@ final class NamedTrains {
   TrainTrack? trackOf(NetTrainEdition edition, NetTrainPath path, {DateSpan? date}) {
     final shape = _shapeOf(edition, path, network.rideDate(date));
     if (shape == null) return null;
-    if (shape.uses != null) return TrainTrack(halts: shape.stops, edges: shape.edges);
+    final lines = [
+      for (final (k, part) in shape.parts.indexed)
+        if (network.routes[path.parts[k].routeId]?.lineId case final line)
+          for (final edge in part.edges) line == null ? null : _resolver.lineOn(edge, line, network.rideDate(date)),
+    ];
+    if (shape.uses != null) return TrainTrack(halts: shape.stops, edges: shape.edges, lines: lines);
     final halts = <TrainHalt>[];
     var before = 0;
     for (final (k, part) in shape.parts.indexed) {
@@ -443,7 +451,7 @@ final class NamedTrains {
       }
       before += part.edges.length;
     }
-    return TrainTrack(halts: halts, edges: shape.edges);
+    return TrainTrack(halts: halts, edges: shape.edges, lines: lines);
   }
 
   /// 판 [edition]의 경로가 지나는 칸을 맡은 회사들(지나는 차례). 긴 노선을 여러 회사가 나눠 맡으면 달리는 구간의 회사만이다.

@@ -24,7 +24,7 @@ class PackUpdateScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: AppBarTitle(context.t.settings.dataEdition)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: EdgeInsets.only(top: 8, bottom: 8 + MediaQuery.paddingOf(context).bottom),
         children: [
           ListTile(
             title: Text(ref.watch(editionProvider)),

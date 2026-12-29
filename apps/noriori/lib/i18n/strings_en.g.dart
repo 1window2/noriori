@@ -821,6 +821,7 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get note => 'Note';
 	@override String get fromAlighted => 'Boarded at the departure station';
 	@override String get toAlighted => 'Got off at the arrival station';
+	@override String get endClosed => 'No boarding or alighting on this date';
 	@override String get save => 'Save';
 	@override String get delete => 'Delete';
 	@override String get unridable => 'Closed, not yet open, suspended or not stopping. No changes made';
@@ -1717,6 +1718,7 @@ class _Translations$data$preview$en implements Translations$data$preview$ko {
 	@override String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
 	@override String get noDate => 'No date';
 	@override String get none => 'No changes';
+	@override String get settings => 'Settings included';
 	@override String get unseenDevice => 'Includes records from a device not seen before';
 }
 
@@ -2355,6 +2357,7 @@ extension on TranslationsEn {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => 'No date',
 			'data.preview.none' => 'No changes',
+			'data.preview.settings' => 'Settings included',
 			'data.preview.unseenDevice' => 'Includes records from a device not seen before',
 			'data.unsaved' => 'Couldn\'t save the pre-merge copy. Nothing changed',
 			'data.reverted' => 'Reverted',
@@ -2436,9 +2439,9 @@ extension on TranslationsEn {
 			'importing.filesAlightNone' => 'Nothing to change',
 			'importing.manualMissing' => 'Import row not found',
 			'ticket.completeStamp' => '完乗',
-			'ticket.rideStamp' => '乗車',
 			_ => null,
 		} ?? switch (path) {
+			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
@@ -2503,6 +2506,7 @@ extension on TranslationsEn {
 			'editRide.note' => 'Note',
 			'editRide.fromAlighted' => 'Boarded at the departure station',
 			'editRide.toAlighted' => 'Got off at the arrival station',
+			'editRide.endClosed' => 'No boarding or alighting on this date',
 			'editRide.save' => 'Save',
 			'editRide.delete' => 'Delete',
 			'editRide.unridable' => 'Closed, not yet open, suspended or not stopping. No changes made',
@@ -2949,10 +2953,10 @@ extension on TranslationsEn {
 			'pack.downloading' => ({required Object percent}) => 'Downloading ${percent}%',
 			'pack.cancel' => 'Cancel',
 			'pack.verifying' => 'Verifying',
-			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
-			'pack.installedHint' => 'Applied automatically on next launch',
 			_ => null,
 		} ?? switch (path) {
+			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
+			'pack.installedHint' => 'Applied automatically on next launch',
 			'pack.apply' => 'Apply now',
 			'pack.refusedSignature' => 'Signature check failed. Not downloaded',
 			'pack.refusedFormat' => 'Invalid data format. Not downloaded',

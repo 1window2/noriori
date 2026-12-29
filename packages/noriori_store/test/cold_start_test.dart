@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -457,6 +458,35 @@ void main() {
       expect(state.appBuild, 1);
       expect(await session.db.select(session.db.rideCacheTable).get(), hasLength(2));
     });
+  });
+
+  test('세션을 닫으면 도는 일이 끝난 뒤 DB를 닫고, 두 번 닫아도 한 번이다', () async {
+    final session = await ready();
+    final gate = Completer<void>();
+    final done = <String>[];
+    // 화면과 상관없이 도는 쓰기(자동 백업, 병합). 도중에 다른 일을 더하기도 한다
+    final work = session.track(gate.future.then((_) async {
+      unawaited(session.track(Future<void>.delayed(const Duration(milliseconds: 20), () => SettingStore(session.db).write('theme', 'light')).then((_) => done.add('더한 일'))));
+      await SettingStore(session.db).write('theme', 'dark');
+      done.add('쓰기');
+      return 7;
+    }));
+    final failing = session.track(Future<void>.delayed(Duration.zero, () => throw StateError('백업 실패')));
+    expect(failing, throwsStateError, reason: '실패는 부른 쪽이 그대로 받는다');
+    final closing = session.close();
+    final again = session.close();
+    var closed = false;
+    unawaited(closing.then((_) => closed = true));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(closed, isFalse, reason: '도는 일이 남아 있다');
+    gate.complete();
+    expect(await work, 7);
+    await closing;
+    await again;
+    expect(done, ['쓰기', '더한 일']);
+    // 닫은 뒤 같은 파일을 다시 열어 읽는다
+    final next = await ready();
+    expect(await SettingStore(next.db).read('theme'), 'light');
   });
 
   test('OS 백업 크기는 user.sqlite와 -wal의 합이다', () async {
@@ -1175,6 +1205,27 @@ void main() {
     test('맞는 서명의 내려받은 판은 고른다', () async {
       await installPack(paths.datasets, files, edition: '2027-01-01');
       expect((await ready()).pack.edition, '2027-01-01');
+    });
+
+    test('받아 두고 아직 쓰지 않은 판을 찾는다. 다음 시작이 고를 판과 같은 검사를 본다', () async {
+      Future<String?> waiting({String current = '2026-11-02', int appBuild = 1, List<String>? keys}) =>
+          waitingEdition(paths.datasets, current: current, appBuild: appBuild, publicKeys: keys ?? [key]);
+      expect(await waiting(), isNull, reason: '폴더가 없다');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
+      expect(await waiting(), '2027-01-01');
+      expect(await waiting(current: '2027-01-01'), isNull, reason: '이미 쓰는 판이다');
+      expect(await waiting(keys: const []), isNull, reason: '확인할 키가 없다');
+      // 서명 없는 판, 더 새 앱을 요구하는 판, 다른 스키마의 판은 기다리는 판이 아니다
+      await installPack(paths.datasets, files, edition: '2027-02-01', signed: false);
+      await installPack(paths.datasets, files, edition: '2027-03-01', minAppBuild: 99);
+      await installPack(paths.datasets, files, edition: '2027-04-01', schema: packSchemaVersion + 1);
+      expect(await waiting(), '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-05-01');
+      expect(await waiting(), '2027-05-01', reason: '가장 높은 판이다');
+      File(p.join(paths.datasets.path, '2027-05-01', 'rail.pmtiles')).writeAsBytesSync(const [1, 2, 3]);
+      expect(await waiting(), '2027-01-01', reason: '잘린 판은 건너뛴다');
+      expect(packFolders(), hasLength(5), reason: '찾기만 하고 지우지 않는다');
+      expect((await ready()).pack.edition, '2027-01-01', reason: '다음 시작이 고르는 판과 같다');
     });
 
     test('서명 없는 앱 자산 판의 사본은 그대로 쓴다(CI의 IPA)', () async {

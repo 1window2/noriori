@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -147,7 +148,33 @@ final class AppSession {
   /// 앱이 백그라운드로 갈 때 부른다. OS 백업이 `-wal`을 놓쳐도 본체에 들어 있게 한다.
   Future<void> checkpoint() => db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
 
-  Future<void> close() => db.close();
+  /// 화면과 상관없이 도는 세션의 일(자동 백업, 삭제한 기록 정리, 병합)을 적어 둔다. [close]가 DB를 닫기 전에 이것들이 끝나기를 기다린다.
+  /// 돌려주는 값은 [work] 그대로다.
+  Future<T> track<T>(Future<T> work) {
+    late final Future<void> done;
+    done = work.then<void>((_) {}, onError: (Object _) {}).whenComplete(() => _working.remove(done));
+    _working.add(done);
+    return work;
+  }
+
+  final _working = <Future<void>>{};
+  Future<void>? _closing;
+
+  /// 도는 일을 기다리는 한도. 백업 폴더가 답하지 않아도 새 세션을 언제까지나 막지 않는다.
+  static const drainLimit = Duration(seconds: 20);
+
+  /// 적어 둔 일이 모두 끝나기를 기다린다. 기다리는 사이 더해진 일도 기다린다.
+  Future<void> drain() async {
+    while (_working.isNotEmpty) {
+      await Future.wait(_working.toList());
+    }
+  }
+
+  /// 도는 일이 끝난 뒤 DB를 닫는다. 두 번 불러도 한 번 닫는다.
+  Future<void> close() => _closing ??= () async {
+        if (_working.isNotEmpty) await drain().timeout(drainLimit, onTimeout: () {});
+        await db.close();
+      }();
 }
 
 /// 콜드 스타트 (ARCHITECTURE §3.6). 판단은 core가 하고 여기서는 순서대로 실행만 한다.

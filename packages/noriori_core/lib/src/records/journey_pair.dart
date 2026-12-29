@@ -17,6 +17,7 @@ final class JourneyPart {
     required this.transferNodes,
     required this.fromAlighted,
     required this.toAlighted,
+    this.spans = const [],
     this.services = const [],
     this.namedTrainId,
   });
@@ -29,6 +30,9 @@ final class JourneyPart {
   final int first;
   final int last;
 
+  /// [legs]와 짝인 원래 구간 번호의 범위(처음과 끝, 둘 다 든다). 경유 쪼갬을 붙이지 않은 구간은 처음과 끝이 같다. 이름표를 찾을 때 쓴다.
+  final List<({int first, int last})> spans;
+
   /// [legs]와 짝인 표시용 운행 계통(`RideLeg.shownServiceId`). 고르지 않았으면 null이고, 고른 것이 없는 경로면 비어 있다.
   final List<String?> services;
 
@@ -38,7 +42,7 @@ final class JourneyPart {
   /// 이 기록을 탄 애칭 열차. 없으면 null이다.
   final String? namedTrainId;
 
-  /// 묶음 안 경계에서 내려서 환승한 역.
+  /// 묶음 안 경계에서 내려서 환승한 역. 같은 역에서 두 번 갈아탔어도 한 번만 적는다.
   final List<String> transferNodes;
   final bool fromAlighted;
   final bool toAlighted;
@@ -166,7 +170,8 @@ List<JourneyPart> _partsOf(
       legs: legs.sublist(start, i),
       first: spans[start].first,
       last: spans[i - 1].last,
-      transferNodes: transfers,
+      spans: spans.sublist(start, i),
+      transferNodes: transfers.toSet().toList(),
       fromAlighted: from,
       toAlighted: off && (hop?.haltsBefore ?? true),
       services: services.isEmpty ? const [] : [for (var k = start; k < i; k++) serviceOf(k)],

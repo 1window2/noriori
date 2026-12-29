@@ -154,6 +154,10 @@ final class NetworkReader {
         for (final row in await _rows('SELECT old_node, new_node, moved_on_lo, moved_on_hi FROM master.node_move ORDER BY moved_on_lo, moved_on_hi, rowid'))
           NetNodeMove(oldNode: row.read('old_node'), newNode: row.read('new_node'), lo: row.read('moved_on_lo'), hi: row.read('moved_on_hi')),
       ],
+      nodeAliases: [
+        for (final row in await _rows('SELECT route_id, old_node, new_node, $periodColumns FROM master.route_node_alias $byPeriodOrder'))
+          NetNodeAlias(routeId: row.read('route_id'), oldNode: row.read('old_node'), newNode: row.read('new_node'), period: periodOfRow(row)),
+      ],
       floorDate: meta.floorDate,
       carryoverStops: carryoverStops,
       redirects: redirects,

@@ -514,6 +514,7 @@
       "change": "$field: $before → $after",
       "noDate": "No date",
       "none": "No changes",
+      "settings": "Settings included",
       "unseenDevice": "Includes records from a device not seen before"
     },
     "unsaved": "Couldn't save the pre-merge copy. Nothing changed",
@@ -720,6 +721,7 @@
     "note": "Note",
     "fromAlighted": "Boarded at the departure station",
     "toAlighted": "Got off at the arrival station",
+    "endClosed": "No boarding or alighting on this date",
     "save": "Save",
     "delete": "Delete",
     "unridable": "Closed, not yet open, suspended or not stopping. No changes made",

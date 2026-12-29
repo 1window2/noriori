@@ -127,7 +127,7 @@ class TrainChip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 6,
               children: [
-                Flexible(child: NamesText(card.name, maxLines: 2, style: Theme.of(context).textTheme.bodyMedium)),
+                Flexible(child: NamesText(card.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium)),
                 if (tag != null) KindTag(tag),
               ],
             ),

@@ -28,7 +28,7 @@ void main() {
       await container.read(deviceIdProvider.future);
       RealPack.now += 60000;
       final journey = planJourneyDefault(rig.network, 'n_kikonai', 'n_hakodate', date: DateSpan.parse('2026-12-20'), today: '2026-12-21').preferred as Journey;
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '묶음', date: '2026-12-20', alight: [alight]);
+      final change = (await container.read(journeyCommandsProvider).save(journey, title: '묶음', date: '2026-12-20', alight: [alight])).change;
       return change!.after.whereType<Ride>().first.journeyId!.value;
     }
 

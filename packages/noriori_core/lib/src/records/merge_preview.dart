@@ -55,6 +55,7 @@ final class MergePreview {
     this.revived = 0,
     this.diffs = const [],
     this.unseenDevices = 0,
+    this.settings = 0,
   });
 
   final int added;
@@ -64,6 +65,9 @@ final class MergePreview {
 
   /// 들어올 기록을 만든 기기 가운데 이 기기가 처음 보는 기기의 수 ([unseenDeviceIds]). 0이 아니면 화면이 한 줄로 알린다.
   final int unseenDevices;
+
+  /// 되돌리면 달라지는 설정의 수. 병합은 고른 설정을 덮지 않으므로 늘 0이다.
+  final int settings;
 
   /// 「바뀜·삭제됨」 기록. 쓰는 차례대로다.
   final List<RecordDiff> diffs;
@@ -177,18 +181,33 @@ bool _onlyFilled(UserRecord mine, UserRecord row) =>
     mine.journeyId != null &&
     sameRecordContent(mine.inJourney(null, null), row);
 
+/// [snapshot]으로 되돌릴 때 고칠 설정. 값이 null이면 스냅샷 뒤에 생긴 설정이라 지운다(병합이 채운 것이면 병합 전처럼 비운다).
+Map<String, String?> revertedSettings({required BackupContents local, required BackupContents snapshot}) => {
+      for (final key in {...snapshot.settings.keys, ...local.settings.keys})
+        if (local.settings[key] != snapshot.settings[key]) key: snapshot.settings[key],
+    };
+
 /// [snapshot]으로 되돌리면 [local]에서 달라지는 것.
 MergePreview previewRevert({
   required BackupContents local,
   required BackupContents snapshot,
   required int now,
   RecordInterpreter? interpreter,
-}) =>
-    previewWrites(
-      local: local,
-      rows: revertRows(local: local, snapshot: snapshot, now: now),
-      interpreter: interpreter,
-    );
+}) {
+  final rows = previewWrites(
+    local: local,
+    rows: revertRows(local: local, snapshot: snapshot, now: now),
+    interpreter: interpreter,
+  );
+  return MergePreview(
+    added: rows.added,
+    changed: rows.changed,
+    deleted: rows.deleted,
+    revived: rows.revived,
+    diffs: rows.diffs,
+    settings: revertedSettings(local: local, snapshot: snapshot).length,
+  );
+}
 
 /// [rows]를 쓰면 [local]에서 달라지는 것을 넷으로 나눈다. 내용이 같은 행과 변경 내역은 세지 않는다.
 MergePreview previewWrites({

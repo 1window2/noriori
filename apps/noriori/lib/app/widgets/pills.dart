@@ -117,6 +117,7 @@ class SlidingChoice<T> extends StatelessWidget {
   static const _inset = 8.0;
 
   void _drag(double x, double width) {
+    if (width <= 0 || values.length < 2) return;
     final index = (x / width * values.length).floor().clamp(0, values.length - 1);
     if (values[index] != selected) onChanged(values[index]);
   }
@@ -142,7 +143,7 @@ class SlidingChoice<T> extends StatelessWidget {
                 child: AnimatedAlign(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
-                  alignment: Alignment(-1 + 2 * at / (values.length - 1), 0),
+                  alignment: Alignment(values.length < 2 ? 0 : -1 + 2 * at / (values.length - 1), 0),
                   child: FractionallySizedBox(
                     widthFactor: 1 / values.length,
                     heightFactor: 1,

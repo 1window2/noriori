@@ -115,7 +115,10 @@ final packReaderProvider = Provider<PackReader>(
 /// 먼저 쓰면 비우기 전의 내용이 한 번 더 백업에 실린다.
 /// 실패해도 다시 하지 않는다: 다시 하는 동안(기본값이면 38초까지) 기다리는 자동 백업이 늦어진다. 다음에 앱을 켤 때 또 돈다.
 final retentionProvider = FutureProvider<TidyReport>(
-  (ref) => ref.watch(sessionProvider).records.tidy(),
+  (ref) {
+    final session = ref.watch(sessionProvider);
+    return session.track(session.records.tidy());
+  },
   retry: (_, _) => null,
 );
 
@@ -504,6 +507,7 @@ final heldBadgesProvider = FutureProvider<Set<String>>((ref) async {
     lines: table.byLine,
     operators: table.byOperator,
     prefs: ref.watch(prefScoresProvider(const BasisCurrent())),
+    rode: riddenBadges(ref.watch(networkProvider), hits: ref.watch(unitHitsProvider).value!, carryover: ref.watch(carryoverProvider)),
   );
   final pending = ref.watch(pendingGraduatedRidesProvider).value;
   final confirmed = ref.watch(confirmedUnitHitsProvider).value;
@@ -530,6 +534,7 @@ Set<String> _badgesFrom(Ref ref, Set<String> earned, Map<int, String?> hits) {
     lines: table.byLine,
     operators: table.byOperator,
     prefs: prefScores(network, hits: hits, basis: const BasisCurrent(), today: today, carryover: carryover),
+    rode: riddenBadges(network, hits: hits, carryover: carryover),
   );
 }
 

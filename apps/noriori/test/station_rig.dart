@@ -60,6 +60,7 @@ Future<StationApp> pumpStationApp(
   double scale = 1,
   Brightness brightness = Brightness.light,
   double statusBar = 0,
+  double homeBar = 0,
   List<Override> overrides = const [],
 }) async {
   useFakeMap();
@@ -67,8 +68,8 @@ Future<StationApp> pumpStationApp(
   addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  tester.view.padding = FakeViewPadding(top: statusBar);
-  tester.view.viewPadding = FakeViewPadding(top: statusBar);
+  tester.view.padding = FakeViewPadding(top: statusBar, bottom: homeBar);
+  tester.view.viewPadding = FakeViewPadding(top: statusBar, bottom: homeBar);
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

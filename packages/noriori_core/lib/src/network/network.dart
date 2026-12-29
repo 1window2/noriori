@@ -443,6 +443,20 @@ final class Network {
   List<NetNodeMove> movesInto(String node) => _moves.$1[node] ?? const [];
   List<NetNodeMove> movesFrom(String node) => _moves.$2[node] ?? const [];
 
+  late final Map<(String, String), List<NetNodeAlias>> _aliases = () {
+    final out = <(String, String), List<NetNodeAlias>>{};
+    for (final alias in data.nodeAliases) {
+      (out[(alias.routeId, alias.oldNode)] ??= []).add(alias);
+    }
+    return out;
+  }();
+
+  /// 나뉘기 전 판의 기록이 계통 [route]에서 [node]로 적은 역이 지금 가리키는 노드들. [date]를 알면 그날일 수 있는 것만이다.
+  Iterable<String> aliasesOf(String route, String node, DateSpan? date) => [
+        for (final alias in _aliases[(route, node)] ?? const <NetNodeAlias>[])
+          if (date == null || stateOfPeriod(date, alias.period).possible) alias.newNode,
+      ];
+
   late final Map<String, List<NetTrackLink>> _trackLinks = () {
     final out = <String, List<NetTrackLink>>{};
     for (final link in data.trackLinks) {
@@ -677,6 +691,14 @@ final class Network {
   };
 
   List<NetAttr> attrsOfEdge(String edge) => _attrs[edge] ?? const [];
+
+  /// 나뉜 역의 두 자리를 잇는 0 km 칸인가. 길이가 0이고 분모 단위가 없는 칸은 그것뿐이다 (DESIGN §2.8, 감사 K332).
+  bool isSplitCell(String edge) => _splitCells.contains(edge);
+
+  late final Set<String> _splitCells = () {
+    final units = {for (final unit in data.units) unit.edgeId};
+    return {for (final edge in data.edges) if (edge.meters == 0 && !units.contains(edge.id)) edge.id};
+  }();
 
   /// 구간들의 길이. 노선을 주면 그 노선 시대의 길이다. 3섹 전환 때 km가 바뀐 구간은 국철·JR 노선에서 옛 km다.
   ///

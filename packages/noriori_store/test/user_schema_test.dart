@@ -536,6 +536,24 @@ void main() {
     });
   });
 
+  test('판 번호가 지워진 스키마 1의 격리 사본도 옛 백업과 같은 단계로 올려 살린다', () {
+    Salvaged read(String name, {required int version}) {
+      final file = File(p.join(scratch.path, name, 'user.sqlite'))..parent.createSync();
+      _writeSchema1(file);
+      final raw = s3.sqlite3.open(file.path);
+      raw.execute('PRAGMA user_version = $version');
+      raw.close();
+      final own = UserDbFile(file, quarantine: Directory(p.join(scratch.path, name, 'quarantine')))..moveToQuarantine(1000);
+      return const QuarantineSalvage().read(own.openCopies);
+    }
+
+    final whole = read('whole', version: 1);
+    final got = read('blank', version: 0);
+    expect(got.unreadable, isEmpty);
+    expect(got.contents.rides, isNotEmpty);
+    expect(got.contents.sameAs(whole.contents), isTrue);
+  });
+
   group('외래 키', () {
     Future<int> enforced(UserDb db) async =>
         (await db.customSelect('PRAGMA foreign_keys').getSingle()).read<int>('foreign_keys');

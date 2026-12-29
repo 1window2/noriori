@@ -87,6 +87,22 @@ final class DiagramSection {
 
   /// 집계 단위가 없는 구간은 고칠 수 없다.
   bool get editable => units.isNotEmpty;
+
+  DiagramSection _rode() => DiagramSection(
+        routeId: routeId,
+        from: from,
+        to: to,
+        edges: edges,
+        units: units,
+        meters: meters,
+        ridden: true,
+        closed: closed,
+        suspended: suspended,
+        endYear: endYear,
+        held: held,
+        counted: counted,
+        normal: normal,
+      );
 }
 
 final class RouteDiagram {
@@ -198,6 +214,7 @@ LineDiagram lineDiagram(
     }
     Score of(Iterable<NetUnit> units, ScoreBasis basis) =>
         computeScore(units: units, hits: hits, basis: basis, today: today);
+    _fillSplits(network, sections);
     if (raw.length < 2) continue; // 표시 역이 없는 연결 계통은 그릴 것이 없다
     // 오늘 모든 칸이 폐지된 지선·옛 선형만 본선 km에 맞춘다
     final stops = routeId == main || main == null || !sections.every((section) => section.closed) ? raw : _alignKm(network, main, raw);
@@ -229,6 +246,26 @@ LineDiagram lineDiagram(
     routes: diagrams,
     selfScore: Score(numMeters: done, denMeters: total, numUnits: doneUnits, denUnits: seen.length),
   );
+}
+
+/// 나뉜 역의 두 자리를 잇는 0 km 칸([Network.isSplitCell])뿐인 구간은 분모 단위가 없어 탄 기록이 쌓이지 않는다. 옆 구간을 탔으면 그 역까지 온 것이므로 탄 것으로
+/// 그린다: 그대로 두면 다 탄 노선에도 안 탄 칸이 하나 남는다. 진행률·남은 구간에는 들지 않고 고칠 수도 없다([DiagramSection.editable])
+void _fillSplits(Network network, List<DiagramSection> sections) {
+  final split = [
+    for (final section in sections)
+      section.edges.isNotEmpty && section.edges.every(network.isSplitCell),
+  ];
+  // 이어진 0 km 칸 너머의 첫 구간을 탔는가
+  bool rode(int at, int step) {
+    for (var i = at + step; i >= 0 && i < sections.length; i += step) {
+      if (!split[i]) return sections[i].ridden;
+    }
+    return false;
+  }
+
+  for (final (i, section) in sections.indexed.toList()) {
+    if (split[i] && (rode(i, -1) || rode(i, 1))) sections[i] = section._rode();
+  }
 }
 
 /// 탄 칸만으로 [from]에서 [to]까지 이어지는가. 이 구간의 `탐` 판정이다. 뒤 노선이 이어받은 단위도 같은 선로라 함께 본다.
@@ -481,7 +518,7 @@ SoloLine soloLine(
         final edge = network.edges[id]!;
         edges.add(edge.n);
         final unit = network.unitOf(diagram.lineId, id, carryover: carryover);
-        if (unit != null && hits.containsKey(unit.n)) ridden.add(edge.n);
+        if (unit != null ? hits.containsKey(unit.n) : section.ridden && network.isSplitCell(id)) ridden.add(edge.n);
       }
     }
   }

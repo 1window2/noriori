@@ -27,10 +27,11 @@ String kmLabelOf(int meters, {required bool estimated}) => estimated ? '${kmLabe
 /// 완주율 글자. 내림이라 다 타기 전에는 100%가 아니다.
 ///
 /// 탄 구간이 있으면 0%로 보이지 않게 소수를 늘린다. 막 시작한 사람에게 0.0%는 틀린 말이다.
+/// 거리가 0인 것뿐이어도(역을 나눈 칸만 남은 노선) 다 탔으면 100%다.
 String percentLabel(Score score) {
   final numerator = score.numMeters;
   final denominator = score.denMeters;
-  if (denominator <= 0) return '0%';
+  if (denominator <= 0) return score.complete ? '100%' : score.started ? '<0.01%' : '0%';
   if (numerator <= 0) return score.started ? '<0.01%' : '0%';
   // 길이가 0인 구간이 남았으면 거리가 같아도 완주가 아니다([Score.complete])
   if (numerator >= denominator) return score.complete ? '100%' : '99.9%';

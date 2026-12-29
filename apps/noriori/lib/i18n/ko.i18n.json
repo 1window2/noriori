@@ -499,6 +499,7 @@
       "change": "$field: $before → $after",
       "noDate": "날짜 모름",
       "none": "바뀌는 기록 없음",
+      "settings": "설정 포함",
       "unseenDevice": "처음 보는 기기의 기록 포함"
     },
     "unsaved": "병합 전 기록 저장 실패 · 기록 변경 없음",
@@ -698,6 +699,7 @@
     "note": "메모",
     "fromAlighted": "출발역에서 실제로 탔음",
     "toAlighted": "도착역에서 실제로 내렸음",
+    "endClosed": "해당일 승하차 불가",
     "save": "저장",
     "delete": "삭제",
     "unridable": "폐지·개업 전·운휴 또는 미정차 · 기록 변경 없음",

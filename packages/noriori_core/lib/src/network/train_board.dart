@@ -63,6 +63,13 @@ final class TrainBranch {
     return near < 0 ? null : near;
   }
 
+  /// 역 [node]의 모든 줄(위에서부터). 두 번 서는 역이면 둘이다. 노드가 같은 줄이 있으면 그것들이고, 없으면 같은 역 묶음의 줄이다([rowOf]와 같은 잣대).
+  List<int> rowsAt(String node) {
+    List<int> where(bool Function(TrainRow row) test) => [for (final (i, row) in rows.indexed) if (test(row)) i];
+    final own = where((row) => row.node == node);
+    return own.isNotEmpty ? own : where((row) => _network.sameStation(row.node, node));
+  }
+
   /// 경로 [path]가 서는 줄들(경로 차례). 이 갈래의 경로가 아니면 비어 있다.
   List<int> rowsOf(NetTrainPath path) => _tracks.where((item) => item.path == path).firstOrNull?.rows ?? const [];
 
@@ -176,7 +183,7 @@ List<TrainBranch> trainBranches(NamedTrains trains, NetTrainEdition edition, {Da
   }
   return [
     for (final group in groups)
-      if (_merged(network, group) case (:final rows, :final at))
+      if (_merged(network, group, network.rideDate(date)) case (:final rows, :final at))
         TrainBranch._(network, [for (final item in laid) if (at[item.path] case final own?) (path: item.path, track: item.track, rows: own)], rows),
   ];
 }
@@ -192,7 +199,8 @@ final class _Row {
   final at = <int>{};
 }
 
-({List<TrainRow> rows, Map<NetTrainPath, List<int>> at}) _merged(Network network, List<({NetTrainPath path, TrainTrack track})> group) {
+/// 거리는 고른 날 [date]의 営業キロ다. 저장하는 기록의 거리와 같은 잣대([Network.metersOf])라, 옛 판의 역 목록과 요약의 km가 어긋나지 않는다.
+({List<TrainRow> rows, Map<NetTrainPath, List<int>> at}) _merged(Network network, List<({NetTrainPath path, TrainTrack track})> group, DateSpan? date) {
   // 가장 많이 서는 경로를 바탕으로 두고 나머지의 역을 끼워 넣는다
   final base = group.reduce((a, b) => b.track.halts.length > a.track.halts.length ? b : a);
   final rows = <_Row>[];
@@ -217,8 +225,8 @@ final class _Row {
     final flipped = first >= 0 && last >= 0 ? first > last : known.length > 1 && known.first > known.last;
     if (identical(item, lead)) flippedLead = flipped;
     final passed = [0];
-    for (final edge in item.track.edges) {
-      passed.add(passed.last + (network.edges[edge]?.meters ?? 0));
+    for (final (i, edge) in item.track.edges.indexed) {
+      passed.add(passed.last + (network.edges.containsKey(edge) ? network.metersOf([edge], lineId: item.track.lines[i], date: date) : 0));
     }
     final down = flipped ? halts.reversed.toList() : halts;
     int along(TrainHalt halt) => flipped ? passed.last - passed[halt.cell] : passed[halt.cell];

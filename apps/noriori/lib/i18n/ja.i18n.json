@@ -499,6 +499,7 @@
       "change": "$field: $before → $after",
       "noDate": "日付不明",
       "none": "変更される記録なし",
+      "settings": "設定を含む",
       "unseenDevice": "初めて見る端末の記録を含む"
     },
     "unsaved": "統合前の記録を保存できず・記録は変更なし",
@@ -698,6 +699,7 @@
     "note": "メモ",
     "fromAlighted": "始点の駅で実際に乗車した",
     "toAlighted": "終点の駅で実際に降車した",
+    "endClosed": "この日は乗降不可",
     "save": "保存",
     "delete": "削除",
     "unridable": "廃止・開業前・運休または通過・記録の変更なし",

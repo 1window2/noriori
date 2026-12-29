@@ -197,6 +197,7 @@ final class TripSummary {
     this.lastDate,
     this.plannedRides = 0,
     this.plannedKm10 = 0,
+    this.undatedRides = 0,
   });
 
   final TripId tripId;
@@ -211,8 +212,13 @@ final class TripSummary {
   /// 묶인 예정 기록과 그 거리. 화면은 「탄 km (+예정 km)」로 따로 보인다.
   final int plannedRides;
   final int plannedKm10;
+
+  /// 가장 이른 기록과 가장 늦은 기록의 날짜. 기록에 적힌 정밀도 그대로다(`2019-XX-XX`). 모두 모르면 null이다.
   final String? firstDate;
   final String? lastDate;
+
+  /// 날짜를 모르는 기록 수.
+  final int undatedRides;
 }
 
 /// 역 방문 한 줄.

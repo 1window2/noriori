@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -56,20 +57,32 @@ class _CompleteCard extends ConsumerStatefulWidget {
 class _CompleteCardState extends ConsumerState<_CompleteCard> {
   final _card = GlobalKey();
 
+  /// 보내는 중이다. 거듭 눌러도 공유 시트는 하나다
+  bool _sharing = false;
+
   /// 보이는 카드를 그대로 이미지로 만들어 보낸다.
   Future<void> _share() async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.t.data.exportFailed;
     final name = 'noriori-${ref.read(todayProvider)}.png';
+    final share = ref.read(fileShareProvider);
     try {
       final boundary = _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3);
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      await ref.read(fileShareProvider).share(name, bytes!.buffer.asUint8List());
+      final ByteData? bytes;
+      try {
+        bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      } finally {
+        image.dispose();
+      }
+      await share.share(name, bytes!.buffer.asUint8List());
     } on Object catch (error) {
       logFailure('공유 실패', error);
       showNotice(messenger, failed);
+    } finally {
+      if (mounted) setState(() => _sharing = false);
     }
   }
 
@@ -85,7 +98,8 @@ class _CompleteCardState extends ConsumerState<_CompleteCard> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
+      // 가로 화면과 큰 글자에서는 굴린다
+      child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -116,14 +130,14 @@ class _CompleteCardState extends ConsumerState<_CompleteCard> {
               ),
             ),
           ),
-          FilledButton(onPressed: _share, child: Text(t.complete.share)),
+          FilledButton(onPressed: _sharing ? null : _share, child: Text(t.complete.share)),
           TextButton(
             style: TextButton.styleFrom(backgroundColor: tokens.paper),
             onPressed: () => Navigator.pop(context),
             child: Text(t.complete.close),
           ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -257,7 +257,15 @@ class LineMark extends StatelessWidget {
           },
         );
     if (emblem case LineEmblem(show: EmblemShow.official, :final official?, :final circle?)) {
-      return _Photo(asset: 'assets/emblems/official/$official', circle: circle, rim: rimOf(EmblemArts.instance[emblem.vector]), side: side, otherwise: vector);
+      // 어두운 화면의 흰 띠는 같은 기호의 벡터 그림을 보고 정한다. 아직 읽지 않았으면 읽게 하고 다 읽으면 다시 그린다
+      return ListenableBuilder(
+        listenable: EmblemArts.instance.ready,
+        builder: (context, _) {
+          if (!EmblemArts.instance.ready.value) EmblemArts.instance.load();
+          return _Photo(
+              asset: 'assets/emblems/official/$official', circle: circle, rim: rimOf(EmblemArts.instance[emblem.vector]), side: side, otherwise: vector);
+        },
+      );
     }
     return vector();
   }
@@ -287,6 +295,10 @@ class LineMark extends StatelessWidget {
       _ => ring ? Colors.black : inkOn(band ? bandColor : ground),
     };
     final edge = ring || band ? null : edgeFor(ground, tokens);
+    // 고리·띠 꼴은 어두운 화면에서 그림 기호처럼 바깥에 흰 띠를 두른다([emblemRim]). 바깥이 이미 희면 두르지 않는다
+    final halo = (ring || band) && Theme.of(context).brightness == Brightness.dark && contrastOf(ground, Colors.white) >= 1.1
+        ? [BoxShadow(color: Colors.white, spreadRadius: side / 2 * emblemRim)]
+        : null;
     final label = Text(
       code,
       textScaler: TextScaler.noScaling,
@@ -306,7 +318,7 @@ class LineMark extends StatelessWidget {
       return Container(
         width: width,
         height: side,
-        decoration: BoxDecoration(color: ground, borderRadius: radius),
+        decoration: BoxDecoration(color: ground, borderRadius: radius, boxShadow: halo),
         padding: EdgeInsets.fromLTRB(rim, rim, rim, rim),
         child: Container(
           alignment: Alignment.center,
@@ -322,6 +334,7 @@ class LineMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: ring ? Colors.white : ground,
         borderRadius: radius,
+        boxShadow: halo,
         border: ring ? Border.all(color: ground, width: side * (shape?.ring ?? 0.14)) : (edge == null ? null : Border.all(color: edge)),
       ),
       child: FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1), child: label)),

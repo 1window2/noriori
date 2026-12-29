@@ -322,6 +322,7 @@ void main() {
       List<HubVisitRow> visits = const [],
       List<String> alighted = const [],
       Set<int> edges = const {},
+      Map<String, Set<int>>? rodeAt,
       Map<int, Set<String>> lines = const {},
       String hub = 'sh_c',
       Map<String, String> hubOf = _hubs,
@@ -332,6 +333,8 @@ void main() {
           hubOf: hubOf,
           visits: visits,
           alighted: alighted,
+          // 따로 주지 않으면 탄 구간 모두 거기서 내린 기록의 것이다
+          rodeAt: rodeAt ?? {for (final node in alighted) node: edges},
           edges: riddenEdgeTones(network, edges, day: _today, riddenLines: lines),
           day: _today,
         );
@@ -399,6 +402,17 @@ void main() {
       expect(s.locked, {RailTone.jr});
       expect(s.isOn(RailTone.jr), isTrue);
       expect(s.isOn(RailTone.other), isFalse);
+    });
+
+    test('두 갈래가 함께 쓰는 역을 한 갈래로 지나기만 했으면 내린 갈래만 잠긴다', () {
+      // b에는 JR 선(e1)과 그 밖의 선(e2)이 닿는다. e1로 와서 b에서 내렸고, 다른 기록이 e2를 탔지만 b에서 내리지 않았다
+      const hubOf = {'b': 'sh_b'};
+      HubVisitState at(Set<int> rode) =>
+          state(hub: 'sh_b', hubOf: hubOf, alighted: const ['b'], edges: const {1, 2}, rodeAt: {'b': rode});
+      expect(at(const {1}).locked, {RailTone.jr});
+      expect(at(const {2}).locked, {RailTone.other});
+      expect(at(const {1, 2}).locked, {RailTone.jr, RailTone.other});
+      expect(edgesTouching(network, const ['b']), {1, 2});
     });
 
     test('갈래가 하나인 역은 한 줄 스위치로 역 전체 방문을 남기고 모두 지운다', () {

@@ -249,7 +249,7 @@ class StationSections extends ConsumerWidget {
       if (trains.isNotEmpty)
         _Section(title: t.train.atStation, child: StationTrainList(key: const ValueKey('station-trains'), groups: trains, gutter: stationGutter)),
       if (more.transfers.isNotEmpty) _Section(title: t.transferKind.indirect, child: _Transfers(transfers: more.transfers)),
-      if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(detail: detail, more: more)),
+      if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(key: ValueKey(detail.unit.key), detail: detail, more: more)),
       if (more.hasInfo || detail.pref != null || unlocated)
         _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref, unlocated: unlocated)),
     ];
@@ -410,7 +410,7 @@ class _WalkBarPainter extends CustomPainter {
 
 /// 연혁. 6건이 넘으면 처음 1건과 최근 4건만 보이고 펼친다.
 class _History extends ConsumerStatefulWidget {
-  const _History({required this.detail, required this.more});
+  const _History({super.key, required this.detail, required this.more});
 
   final StationDetail detail;
   final StationMore more;

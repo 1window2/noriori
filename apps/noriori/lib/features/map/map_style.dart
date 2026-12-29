@@ -499,21 +499,21 @@ List<Map<String, Object>> _closedNames(List<(String, String)> files, AppTokens t
         _stationNameLayer(source, '$stationClosedNameLayer$suffix', closedNameMinZoom,
             stationNameFilter(showClosed: true, closed: true), tokens, dodge: true),
       for (final (source, suffix) in files)
-        for (final line in rideLineLayers) _rideBlocker(source, '${rideBlockerLayer(line)}$suffix'),
+        for (final line in rideLineLayers) _rideBlocker(source, '${rideBlockerLayer(line)}$suffix', dark: isDarkMapTokens(tokens)),
     ];
 
 /// 승차 선 하나를 따라 투명 아이콘을 촘촘히 놓는다. 아이콘은 가장 굵은 승차 선보다 조금 넓다
-Map<String, Object> _rideBlocker(String source, String id) => {
+Map<String, Object> _rideBlocker(String source, String id, {required bool dark}) => {
       'id': id,
       'type': 'symbol',
       'source': source,
       'source-layer': 'edge',
       'minzoom': closedNameMinZoom,
       'filter': plannedFilter(const {}),
-      'layout': const {
+      'layout': {
         'symbol-placement': 'line',
         'symbol-spacing': rideBlockerSize,
-        'icon-image': hubBlockerImage,
+        'icon-image': hubBlockerImage(dark: dark),
         'icon-size': rideBlockerSize / (2 * (hubNodeMaxRadius + hubNodeStroke)),
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
@@ -617,6 +617,10 @@ List<Map<String, Object>> _platforms(AppTokens tokens, String source, String suf
         'source': source,
         'source-layer': 'platform',
         'minzoom': platformMinZoom,
+        // 지금 승강장을 폐역 승강장 위에 그린다(큰 값이 위). 탭도 지금 승강장이 먼저다([firstTransferHit])
+        'layout': const {
+          'circle-sort-key': ['-', 0, ['coalesce', ['get', 'closed'], 0]],
+        },
         'paint': {
           // 환승역의 승강장 점은 보통 역 점보다 작고, 통합 노드는 크다 (목업 C, 사용자 결정 2026-11-07)
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
@@ -700,13 +704,13 @@ List<Map<String, Object>> _hubNames(AppTokens tokens) => [
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
-      _hubCircleBlocker(hubCircleBlockerLayer, null, null),
-      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter),
+      _hubCircleBlocker(hubCircleBlockerLayer, null, null, dark: isDarkMapTokens(tokens)),
+      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter, dark: isDarkMapTokens(tokens)),
     ];
 
 /// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
 /// 필터와 배율은 원을 그리는 [hubNodeLayer]와 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
-Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter) => {
+Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter, {required bool dark}) => {
       'id': id,
       'type': 'symbol',
       'source': 'rail',
@@ -714,7 +718,7 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
       'minzoom': ?minzoom,
       'filter': ?filter,
       'layout': {
-        'icon-image': hubBlockerImage,
+        'icon-image': hubBlockerImage(dark: dark),
         // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7, `one` 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
         'icon-size': [
           'interpolate',
@@ -775,7 +779,7 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
       };
 
 List<Map<String, Object>> _markers(String source, String suffix, AppTokens tokens) => [
-      for (final (id, image) in const [(markerLayer, markerImage), (markerRiddenLayer, markerRiddenImage)])
+      for (final (id, ridden) in const [(markerLayer, false), (markerRiddenLayer, true)])
         {
           'id': '$id$suffix',
           'type': 'symbol',
@@ -784,7 +788,7 @@ List<Map<String, Object>> _markers(String source, String suffix, AppTokens token
           'minzoom': 9,
           'filter': markerFilter(const {}),
           'layout': {
-            'icon-image': image,
+            'icon-image': markerImage(dark: isDarkMapTokens(tokens), ridden: ridden),
             'icon-rotate': ['get', 'bearing'],
             'icon-rotation-alignment': 'map',
             'icon-anchor': 'bottom',

@@ -420,4 +420,43 @@ void main() {
       expect(legStops(network, journey, 0, mark).stopCount, greaterThan(most), reason: '$route: 모든 날의 역');
     }
   }, skip: skip);
+
+  test('모든 열차·판·갈래: 역 목록의 거리는 그날 그 구간을 저장한 기록의 거리와 같다', () {
+    final interpreter = RideInterpreter(network);
+    final wrong = <String>[];
+    var seen = 0;
+    for (final train in network.data.trains) {
+      for (final (i, edition) in train.editions.indexed) {
+        final last = edition.period.ended ? dayBefore(edition.period.toLo) : network.data.asOf!;
+        final date = DateSpan.parse(last);
+        if (network.rideDate(date) == null) continue;
+        for (final branch in trainBranches(trains, edition, date: date)) {
+          for (final path in branch.paths) {
+            final rows = branch.rowsOf(path);
+            final (a, b) = (branch.rows[rows.first], branch.rows[rows.last]);
+            if (a.meters == null || b.meters == null) continue;
+            // 같은 역에 두 번 서는 열차는 짧은 쪽을 고르므로 줄의 거리와 견줄 수 없다
+            if (rows.map((row) => network.groupOf(branch.rows[row].node)).toSet().length != rows.length) continue;
+            for (final way in trains.resolve(train.id, a.node, b.node, date: date, among: {path}).ways) {
+              final saved = interpreter.ride(Ride.draft(legs: way.legs, dateInput: last));
+              if (saved.status != ResolveStatus.ok) continue;
+              seen++;
+              final shown = (b.meters! - a.meters!).abs();
+              if ((shown + 50) ~/ 100 != saved.km10) wrong.add('${train.id}#$i $last ${a.node}–${b.node}: $shown / ${saved.km10}');
+            }
+          }
+        }
+      }
+    }
+    expect(seen, greaterThan(1000));
+    expect(wrong, isEmpty, reason: '${wrong.length}/$seen');
+  }, skip: skip);
+
+  test('두 번 서는 역은 줄이 둘이다: 1982년 おおぞら의 千歳空港', () {
+    final train = trains.train('nt_ozora')!;
+    final date = DateSpan.parse('1982-06-01');
+    final branch = trainBranches(trains, train.editions[trains.editionOn(train, date).index], date: date).single;
+    expect(branch.rowsAt('n_minami_chitose'), [8, 10]);
+    expect(branch.rowsAt('n_sapporo'), [9]);
+  }, skip: skip);
 }

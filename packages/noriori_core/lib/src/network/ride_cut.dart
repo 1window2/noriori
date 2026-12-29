@@ -426,6 +426,13 @@ CutOutcome _partition(
   final transfers = {for (final node in ride.transferNodes) node.value};
   final alight = <bool>[];
   final transferCut = <bool>[];
+  // 나뉜 역에서 끊으면 그날 서는 자리를 끝으로 삼는다: 두 자리 사이의 0 km 칸을 그 자리가 끝이 되는 조각으로 옮긴다
+  bool closed(_Hop hop, String node) =>
+      network.isSplitCell(hop.edge) && expansions[hop.leg].date != null && !network.stopsOn(hop.route, node, expansions[hop.leg].date);
+  for (var k = 1; k < runs.length; k++) {
+    if (runs[k].length > 1 && closed(runs[k].first, runs[k].first.from)) runs[k - 1].add(runs[k].removeAt(0));
+    if (runs[k - 1].length > 1 && closed(runs[k - 1].last, runs[k - 1].last.to)) runs[k].insert(0, runs[k - 1].removeLast());
+  }
   for (var k = 1; k < runs.length; k++) {
     final arrive = runs[k - 1].last;
     final depart = runs[k].first;

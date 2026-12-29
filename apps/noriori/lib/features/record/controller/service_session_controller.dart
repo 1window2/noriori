@@ -32,6 +32,7 @@ final class ServiceSessionState {
     this.legs,
     this.summary = const [],
     this.meters,
+    this.hops = const {},
   });
 
   final NetService? service;
@@ -84,7 +85,14 @@ final class ServiceSessionState {
 
   String nameOf(String node) => nameIn(names, node);
 
-  bool get isLap => from != null && from?.node == to?.node;
+  /// 고리의 「+N역」: 출발역을 고를 때 한 번 센 값이다(전체 목록의 자리 → 역 수). 고르면 처음에 도는 쪽으로 센다. 고리가 아니면 비어 있다
+  final Map<int, int> hops;
+
+  /// 한 바퀴를 골랐는가. 같은 역이 두 번 나오는 고리에서는 자리가 같아야 한 바퀴다.
+  bool get isLap => switch ((from, to)) {
+        (final from?, final to?) => ServiceSplitter.samePlace(all, from, to),
+        _ => false,
+      };
 
   /// 출발역을 고른 뒤 도착역 후보까지 몇 역인가. 그 계통이 서는 역만 센다 (DESIGN §1.5 거리 힌트).
   int? stopsAway(ServiceStop stop) {
@@ -94,18 +102,19 @@ final class ServiceSessionState {
     }
     // 그 방향으로 갈 수 없는 역(한 방향 운행·정차)에는 거리를 달지 않는다
     if (reachable case final ok? when !ok.contains(stop.index)) return null;
+    if (hops[stop.index] case final n?) return n;
     final lo = start.index < stop.index ? start.index : stop.index;
     final hi = start.index < stop.index ? stop.index : start.index;
     return stops.where((s) => s.index > lo && s.index <= hi && open.contains(s.node)).length;
   }
 
-  /// `stops[index]`와 다음 역 사이가 고른 구간에 드는가.
+  /// `stops[index]`와 다음 역 사이가 고른 구간에 드는가. 역이 아니라 자리로 본다: 같은 역이 두 번 나오면 지난 자리만 칠한다.
   bool covers(int index) {
+    if (index < 0 || index + 1 >= stops.length) return false;
+    int place(ServiceStop stop) => ServiceSplitter.placeOf(all, stop);
+    final p = place(stops[index]), q = place(stops[index + 1]);
     for (var at = 0; at + 1 < path.length; at++) {
-      final a = path[at].node;
-      final b = path[at + 1].node;
-      final p = stops[index].node;
-      final q = stops[index + 1].node;
+      final a = place(path[at]), b = place(path[at + 1]);
       if ((a == p && b == q) || (a == q && b == p)) return true;
     }
     return false;
@@ -114,7 +123,8 @@ final class ServiceSessionState {
   /// 고를 수 있는 역인가. 출발역만 골랐으면 그 방향의 열차로 갈 수 있는 역만이다.
   bool selects(ServiceStop stop) => to != null || stop.index == from?.index || (reachable?.contains(stop.index) ?? true);
 
-  bool passes(String node) => path.any((stop) => stop.node == node);
+  /// `stops[index]`를 지나가는가. 위나 아래 칸이 고른 구간에 들면 지난다. 고리의 처음과 끝은 같은 역이지만 지난 쪽 줄만이다.
+  bool passes(int index) => covers(index - 1) || covers(index);
 }
 
 /// 기록 수정이 운행 계통 입력을 여는 값. 저장된 구간과 기록 수정 화면의 탑승일이다 (ARCHITECTURE §2.3 `/record/:rideId`).
@@ -251,7 +261,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       final want = [for (final leg in stored) key(leg)];
       for (final from in froms) {
         for (final to in tos) {
-          final lap = from.node == to.node;
+          final lap = ServiceSplitter.samePlace(state.all, from, to);
           if (lap && !closed) continue;
           for (final up in _splitter.turns(state.service!, state.all, _date)) {
             final once = _legs(from, lap ? from : to, up);
@@ -290,7 +300,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final found = <({ServiceStop from, ServiceStop to, bool? up, int laps})>[];
     for (final from in froms) {
       for (final to in tos) {
-        final lap = from.node == to.node;
+        final lap = ServiceSplitter.samePlace(state.all, from, to);
         if (lap && !closed) continue;
         for (final up in _splitter.turns(state.service!, state.all, _date)) {
           final once = _legs(from, lap ? from : to, up);
@@ -380,6 +390,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       legs: s.legs,
       summary: s.summary,
       meters: s.meters,
+      hops: s.hops,
     );
     // 고른 구간의 이름표는 고르는 순간의 이름으로 구워진다. 날짜를 바꾸며 다시 고른 구간은 바꾸기 전 날짜의 이름을 달고 있으므로
     // 그날 이름이 온 지금 다시 굽는다. 날짜를 먼저 바꾸고 고른 것과 같은 이름이 저장된다 (9회차 4차 점검 R4B-04)
@@ -462,14 +473,37 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     };
   }
 
+  /// 고리에서 출발역 [from]부터 다른 역까지의 역 수. 도착역을 누르면 처음에 도는 쪽([_pick]과 같은 쪽)으로 센다. 고리가 아니면 비어 있다.
+  Map<int, int> _hopsFrom(ServiceStop from) {
+    if (!_loops) return const {};
+    final both = _bothWays;
+    final out = <int, int>{};
+    for (final stop in state.stops) {
+      if (stop.index == from.index || !state.open.contains(stop.node)) continue;
+      final up = !both || _shorterUp(_km(_legs(from, stop, true)), _km(_legs(from, stop, false)));
+      final path = _splitter.path(state.service!, state.all, from, stop, date: _date, up: up);
+      out[stop.index] = path.skip(1).where((s) => s.halts && state.open.contains(s.node)).length;
+    }
+    return out;
+  }
+
+  /// 저장하면 남을 거리(0.1 km). 길이 하나로 정해지지 않으면 null이다.
+  int? _km(List<RideLeg>? legs) => switch (_derive(legs)) {
+        RideDerived(status: ResolveStatus.ok, :final km10) => km10,
+        _ => null,
+      };
+
+  /// 방향을 고르지 않았을 때 역 순서대로 도는가. 짧은 쪽이고, 한쪽으로만 갈 수 있으면 그쪽이다.
+  static bool _shorterUp(int? up, int? down) => down == null || (up != null && up <= down);
+
   /// 판이 바뀌었으면 고른 역을 새 행의 같은 역으로 옮긴다. 새 판에 없으면 null이다.
   ServiceStop? _carry(ServiceStop stop, List<ServiceStop> before) {
     // 판이 같으면 행도 같다. 고리의 처음과 끝처럼 같은 역이 두 번 나와도 고른 자리를 그대로 둔다
     if (identical(before, state.stops)) return stop;
-    for (final candidate in state.stops) {
-      if (candidate.node == stop.node) return candidate;
-    }
-    return null;
+    // 같은 역이 두 번 나오면 몇 번째로 나온 자리인지까지 맞춘다. 새 판에 그만큼 나오지 않으면 마지막 자리다
+    final nth = before.where((other) => other.node == stop.node && other.index < stop.index).length;
+    final same = [for (final candidate in state.stops) if (candidate.node == stop.node) candidate];
+    return same.elementAtOrNull(nth) ?? same.lastOrNull;
   }
 
   /// 탑승일을 바꾸면 고를 수 있는 역을 다시 정한다.
@@ -507,7 +541,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       state = current;
       return true;
     }
-    if (to == null) state = _with(state, from: from, reachable: _reachableFrom(from));
+    if (to == null) state = _with(state, from: from, reachable: _reachableFrom(from), hops: _hopsFrom(from));
     return false;
   }
 
@@ -531,6 +565,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     int? meters,
     List<Set<int>>? gapEdges,
     Set<int>? reachable,
+    Map<int, int> hops = const {},
   }) =>
       ServiceSessionState(
         service: base.service,
@@ -555,11 +590,16 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         legs: legs,
         summary: summary ?? const [],
         meters: meters,
+        hops: hops,
       );
 
-  /// 고리에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8).
+  /// 고리에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8). 그 역에서 한 바퀴를 돌 수 없으면 묻지 않고 해제한다.
   bool asksLap(ServiceStop stop) =>
-      state.service != null && _loops && state.from?.index == stop.index && state.to == null;
+      state.service != null &&
+      _loops &&
+      state.from?.index == stop.index &&
+      state.to == null &&
+      _splitter.turns(state.service!, state.all, _date).any((up) => _derive(_legs(stop, stop, up)) != null);
 
   void pickLap() {
     final from = state.from;
@@ -571,7 +611,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (!state.open.contains(stop.node)) return;
     final from = state.from;
     if (from == null || state.to != null) {
-      state = _with(state, from: stop, reachable: _reachableFrom(stop));
+      state = _with(state, from: stop, reachable: _reachableFrom(stop), hops: _hopsFrom(stop));
     } else if (from.index == stop.index) {
       state = _with(state);
     } else {
@@ -631,18 +671,15 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final closed = _loops;
     final upLegs = _legs(from, to, true);
     final downLegs = _bothWays ? _legs(from, to, false) : null;
-    int? km(List<RideLeg>? legs) => switch (_derive(legs)) {
-          RideDerived(status: ResolveStatus.ok, :final km10) => km10,
-          _ => null,
-        };
-    final upKm = km(upLegs);
-    final downKm = km(downLegs);
-    final ways = upKm != null && downKm != null && from.node != to.node
+    final upKm = _km(upLegs);
+    final downKm = _km(downLegs);
+    final lap = ServiceSplitter.samePlace(state.all, from, to);
+    final ways = upKm != null && downKm != null && !lap
         ? (up: upKm * 100, down: downKm * 100)
         : null;
-    final up = chosen ?? (ways == null || ways.up <= ways.down);
+    final up = chosen ?? _shorterUp(upKm, downKm);
     final once = up || !_bothWays ? upLegs : downLegs;
-    final repeat = closed && from.node == to.node ? laps : 1;
+    final repeat = closed && lap ? laps : 1;
     final legs = once == null
         ? null
         : [

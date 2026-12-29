@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:noriori_core/noriori_core.dart' show compareEditions;
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/log.dart';
@@ -24,6 +27,13 @@ final packDownloaderProvider = Provider.autoDispose<PackDownloader>((ref) {
     freeBytes: () => freeBytesAt(session.paths.support.path),
   );
 });
+
+/// 받아 두고 아직 적용하지 않은 새 판. 없으면 null이다. 화면을 나갔다 와도 「지금 적용」이 남고 같은 판을 다시 받지 않게 한다.
+/// 시험이 바꿔 끼운다.
+final waitingPackProvider = FutureProvider.autoDispose<String?>((ref) {
+  final session = ref.watch(sessionProvider);
+  return waitingEdition(session.paths.datasets, current: ref.watch(editionProvider), appBuild: session.appBuild);
+}, retry: (_, _) => null);
 
 /// 데이터 버전 화면의 단계 (ARCHITECTURE §4.5 P1). 사용자가 누를 때만 받는다.
 sealed class PackStep {
@@ -95,7 +105,25 @@ class PackUpdateController extends Notifier<PackStep> {
   PackDownloader? _running;
 
   @override
-  PackStep build() => const PackIdle();
+  PackStep build() {
+    unawaited(_resume());
+    return const PackIdle();
+  }
+
+  /// 앞서 받아 둔 판이 있으면 「지금 적용」부터 보인다. 그사이 확인을 눌렀으면 그쪽이 상태를 맡는다.
+  Future<void> _resume() async {
+    final waiting = await _waiting();
+    if (ref.mounted && waiting != null && state is PackIdle) state = PackReady(waiting);
+  }
+
+  Future<String?> _waiting() async {
+    try {
+      return await ref.read(waitingPackProvider.future);
+    } on Object catch (error) {
+      logFailure('받아 둔 데이터 확인 실패', error);
+      return null;
+    }
+  }
 
   Future<void> check() async {
     if (state is PackChecking || state is PackDownloading || state is PackVerifying) return;
@@ -106,8 +134,13 @@ class PackUpdateController extends Notifier<PackStep> {
     final sub = ref.listen(packDownloaderProvider, (_, _) {});
     try {
       final result = await sub.read().check(currentEdition: ref.read(editionProvider));
+      if (!ref.mounted) return;
+      final waiting = result is PackAvailable ? await _waiting() : null;
+      if (!ref.mounted) return;
       state = switch (result) {
         PackUpToDate() => const PackCurrent(),
+        // 이미 받아 둔 판이면 다시 받지 않는다
+        PackAvailable() when waiting != null && compareEditions(waiting, result.edition) >= 0 => PackReady(waiting),
         PackAvailable() => PackOffer(result),
         PackNeedsAppUpdate() => const PackStopped(PackStopReason.needsApp),
         PackRefused(reason: PackRefusal.signature, :final detail) => PackStopped(PackStopReason.signature, detail: detail),
@@ -118,6 +151,7 @@ class PackUpdateController extends Notifier<PackStep> {
       };
     } on Object catch (error) {
       logFailure('데이터 확인 실패', error);
+      if (!ref.mounted) return;
       state = PackStopped(PackStopReason.checkFailed, detail: '$error');
     } finally {
       sub.close();
@@ -143,7 +177,8 @@ class PackUpdateController extends Notifier<PackStep> {
         ready.offer,
         onProgress: (received, total) {
           if (!ref.mounted) return;
-          if (received >= total) {
+          // 전체 크기를 모르면(0) 다 받았는지 알 수 없다. 받는 중으로 두어 취소할 수 있게 한다
+          if (total > 0 && received >= total) {
             state = const PackVerifying();
             return;
           }

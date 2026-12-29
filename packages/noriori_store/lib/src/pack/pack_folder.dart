@@ -66,6 +66,38 @@ final class InstalledPack {
   }
 }
 
+/// 폴더 [root]에 받아 두고 아직 쓰지 않은 판: 지금 판([current])보다 높고, 이 앱이 읽을 수 있고, 서명과 파일이 온전한 것 가운데 가장 높은 판.
+/// 다음 시작이 고를 판과 같은 검사를 본다. 없으면 null이다. 아무것도 지우거나 고치지 않는다.
+Future<String?> waitingEdition(
+  Directory root, {
+  required String current,
+  required int appBuild,
+  int supportedSchema = packSchemaVersion,
+  List<String> publicKeys = manifestPublicKeys,
+}) async {
+  if (publicKeys.isEmpty || !root.existsSync()) return null;
+  final found = <InstalledPack>[];
+  for (final dir in root.listSync().whereType<Directory>()) {
+    if (p.basename(dir.path).startsWith(PackFolder._tempPrefix)) continue;
+    try {
+      final pack = PackFolder._read(dir);
+      if (pack.manifest.schemaVersion == supportedSchema && pack.manifest.minAppBuild <= appBuild && compareEditions(pack.edition, current) > 0) found.add(pack);
+    } on Object {
+      continue;
+    }
+  }
+  found.sort((a, b) => compareEditions(b.edition, a.edition));
+  for (final pack in found) {
+    if (p.basename(pack.directory.path) != pack.edition) continue;
+    try {
+      if (PackFolder._isIntact(pack) && await PackFolder._signed(pack, publicKeys)) return pack.edition;
+    } on FileSystemException {
+      continue;
+    }
+  }
+  return null;
+}
+
 /// `datasets/` 폴더. 활성 판을 저장하지 않고 시작할 때마다 폴더에서 고른다 (ARCHITECTURE §3.6).
 final class PackFolder {
   PackFolder(
@@ -191,7 +223,7 @@ final class PackFolder {
   }
 
   /// 폴더의 판을 읽는다. 바이트로 읽고 따로 푼다: `readAsStringSync`는 UTF-8이 아닌 바이트도 [FileSystemException]으로 알려, 깨진 판이 잠깐 읽지 못한 판으로 보인다.
-  InstalledPack _read(Directory dir) =>
+  static InstalledPack _read(Directory dir) =>
       InstalledPack(dir, PackManifest.parse(utf8.decode(File(p.join(dir.path, PackManifest.fileName)).readAsBytesSync())));
 
   /// 매니페스트가 없거나 풀 수 없는 폴더(깨진 글자, JSON이 아닌 글, 모자란 칸)는 팩이 아니므로 지운다. 있는데 읽지 못한 것(권한, 파일 손잡이 부족)은
@@ -220,11 +252,18 @@ final class PackFolder {
     final bundledCopy = !assetSigned && pack.edition == bundled.edition && pack.manifest.sameFiles(bundled);
     if (!signature.existsSync()) return bundledCopy;
     if (publicKeys.isEmpty) return false;
+    return _signed(pack, publicKeys);
+  }
+
+  /// 그 판의 매니페스트에 [keys] 가운데 하나로 맞는 서명이 있는가.
+  static Future<bool> _signed(InstalledPack pack, List<String> keys) async {
+    final signature = File(pack.file('${PackManifest.fileName}.sig'));
+    if (!signature.existsSync()) return false;
     return manifestSignatureValid(
       File(pack.file(PackManifest.fileName)).readAsBytesSync(),
       // 서명은 base64 한 줄이다. 깨진 바이트는 글자로 바뀌어 맞지 않는 서명이 된다
       latin1.decode(signature.readAsBytesSync()),
-      keys: publicKeys,
+      keys: keys,
     );
   }
 
@@ -342,7 +381,7 @@ final class PackFolder {
   }
 
   /// 시작할 때는 해시를 다시 계산하지 않는다. 깨졌다는 표시와 크기, 헤더만 본다. 내용은 첫 화면 뒤에 [verify]가 본다.
-  bool _isIntact(InstalledPack pack) {
+  static bool _isIntact(InstalledPack pack) {
     if (File(pack.file(brokenMark)).existsSync()) return false;
     for (final name in PackManifest.required) {
       final expected = pack.manifest.files[name];
@@ -355,7 +394,7 @@ final class PackFolder {
     return true;
   }
 
-  bool _startsWith(File file, String header) {
+  static bool _startsWith(File file, String header) {
     final handle = file.openSync();
     try {
       return String.fromCharCodes(handle.readSync(header.length)) == header;

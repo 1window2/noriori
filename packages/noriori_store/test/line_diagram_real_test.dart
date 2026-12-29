@@ -201,4 +201,34 @@ void main() {
     // 옮긴 역의 옛 자리(仙石線 本塩釜(旧)·東塩釜(旧))는 날짜 없는 역대 그림이라 남는다
     expect(nodes('l_senseki_line', 'r_senseki_line'), containsAll(['n_hon_shiogama_old', 'n_higashi_shiogama_old', 'n_sendai_senseki_old']));
   }, skip: skip);
+
+  test('나뉜 역의 0 km 칸: 다 탄 노선에 안 탄 칸이 남지 않고, 안 탔으면 그대로 안 탄 것이다', () {
+    final zero = [
+      for (final edge in network.edges.values)
+        if (edge.meters == 0 && network.data.units.every((unit) => unit.edgeId != edge.id)) edge.id,
+    ];
+    expect(zero, isNotEmpty);
+    final lines = {for (final attr in network.data.attrs) if (zero.contains(attr.edgeId)) attr.lineId};
+    final all = <int, String?>{for (final unit in network.data.units) unit.n: null};
+    var seen = 0;
+    for (final line in lines) {
+      for (final carryover in [true, false]) {
+        final done = lineDiagram(network, line, hits: all, today: today, carryover: carryover);
+        for (final route in done.routes) {
+          for (final section in route.sections) {
+            expect(section.ridden, isTrue, reason: '$line ${section.from}–${section.to}');
+            if (section.edges.every(zero.contains)) {
+              seen++;
+              expect((section.editable, section.meters), (false, 0));
+            }
+          }
+        }
+        expect(soloLine(network, done, hits: all, carryover: carryover).ridden, soloLine(network, done, hits: all, carryover: carryover).edges, reason: line);
+        for (final route in lineDiagram(network, line, hits: const {}, today: today, carryover: carryover).routes) {
+          expect(route.sections.any((section) => section.ridden), isFalse, reason: line);
+        }
+      }
+    }
+    expect(seen, greaterThan(0), reason: '0 km 칸만으로 된 구간이 노선 상세에 있다');
+  }, skip: skip);
 }

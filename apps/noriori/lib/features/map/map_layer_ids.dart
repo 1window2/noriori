@@ -42,8 +42,9 @@ String rideBlockerLayer(String line) => '$line-blocker';
 const osmSuffix = '-osm';
 const markerLayer = 'marker';
 const markerRiddenLayer = 'marker-ridden';
-const markerImage = 'tail';
-const markerRiddenImage = 'tail-ridden';
+
+/// 위치 미확인 표식의 그림 이름. 테마마다 이름이 다르다: 테마를 거듭 바꿀 때 앞 테마의 그림이 늦게 올라와도 지금 테마의 그림을 덮지 않는다
+String markerImage({required bool dark, bool ridden = false}) => 'tail${ridden ? '-ridden' : ''}${dark ? '-dark' : '-light'}';
 const stationLayer = 'station';
 const stationNameLayer = 'station-name';
 
@@ -70,7 +71,7 @@ const hubSoloNameLayer = 'hubnode-name-solo';
 /// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 단독 보기 짝, 그 그림 (13회차)
 const hubCircleBlockerLayer = 'hubnode-blocker';
 const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
-const hubBlockerImage = 'hub-blocker';
+String hubBlockerImage({required bool dark}) => 'hub-blocker${dark ? '-dark' : '-light'}';
 
 const platformLayer = 'platform';
 

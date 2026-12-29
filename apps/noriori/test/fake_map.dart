@@ -37,6 +37,9 @@ final class FakeMap extends MapLibrePlatform {
   final filters = <String, Object?>{};
   final visible = <String, bool>{};
   final images = <String>[];
+
+  /// 층에 보낸 보임과 필터. 보낸 차례다
+  final sent = <(String layer, Object? value)>[];
   final moves = <Object?>[];
   bool gone = false;
 
@@ -135,12 +138,14 @@ final class FakeMap extends MapLibrePlatform {
     await _call();
     if (filterGate case final gate?) await gate.future;
     filters[layerId] = filter;
+    sent.add((layerId, filter));
   }
 
   @override
   Future<void> setLayerVisibility(String layerId, bool visible) async {
     await _call();
     this.visible[layerId] = visible;
+    sent.add((layerId, visible));
   }
 
   @override

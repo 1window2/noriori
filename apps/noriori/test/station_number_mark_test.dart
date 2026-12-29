@@ -18,14 +18,14 @@ StationNumber _number(String text, {String? lead, String? symbol, required Strin
 
 const _plain = RouteMark(owner: 'l', code: 'JY');
 
-Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1, Brightness brightness = Brightness.light}) async {
+Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1, bool bold = false, Brightness brightness = Brightness.light}) async {
   await tester.runAsync(EmblemArts.instance.load);
   await tester.pumpWidget(TranslationProvider(
     child: MaterialApp(
       key: UniqueKey(),
       theme: appTheme(brightness),
       home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        data: MediaQueryData(textScaler: TextScaler.linear(scale), boldText: bold),
         child: Material(child: Center(child: child)),
       ),
     ),
@@ -145,12 +145,12 @@ void main() {
       const StationNumberMark(color: 1),
       StationNumberMark(number: _number('N69', symbol: 'N', body: '69'), former: true),
     ];
-    for (final scale in [0.85, 0.94, 1.0, maxTextScale]) {
+    for (final (scale, bold) in [(0.85, false), (0.94, false), (1.0, false), (maxTextScale, false), (1.0, true), (maxTextScale, true)]) {
       for (final mark in marks) {
-        await _pump(tester, mark, scale: scale);
+        await _pump(tester, mark, scale: scale, bold: bold);
         final context = tester.element(find.byType(StationNumberMark));
         final width = StationNumberMark.widthOf(context, number: mark.number, mark: mark.mark, former: mark.former, size: mark.size);
-        expect(tester.getSize(find.byType(StationNumberMark)).width, inInclusiveRange(width - 2.1, width + 0.1), reason: '${mark.number?.text} × $scale');
+        expect(tester.getSize(find.byType(StationNumberMark)).width, inInclusiveRange(width - 2.1, width + 0.1), reason: '${mark.number?.text} × $scale $bold');
       }
     }
   });

@@ -349,6 +349,7 @@ class _NearlyRow extends StatelessWidget {
         spacing: 3,
         children: [
           Row(
+            spacing: 8,
             children: [
               Expanded(
                 child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),

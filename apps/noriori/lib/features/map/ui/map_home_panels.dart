@@ -217,7 +217,8 @@ class MapHeatLegend extends StatelessWidget {
             label: context.t.map.legendHeat,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
+              // 좁은 화면과 큰 글자에서는 줄째 줄인다
+              child: FittedBox(fit: BoxFit.scaleDown, child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 3,
                 children: [
@@ -234,7 +235,7 @@ class MapHeatLegend extends StatelessWidget {
                     ),
                   Text('50%+', style: Theme.of(context).textTheme.labelSmall),
                 ],
-              ),
+              )),
             ),
           ),
         ),
@@ -257,7 +258,11 @@ class MapYearPanel extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    // 수록 기준일의 해가 올해거나(고를 해가 하나) 기기의 날짜가 뒤로 가면 해가 범위를 벗어난다. 막대가 받는 값은 늘 범위 안이다
+    final single = last <= first;
+    final shown = single ? first : year.clamp(first, last);
+    return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: MapFloating(
           child: Padding(
@@ -267,15 +272,15 @@ class MapYearPanel extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(context.t.stats.yearLabel(year: year), style: Theme.of(context).textTheme.titleMedium),
+                    Text(context.t.stats.yearLabel(year: shown), style: Theme.of(context).textTheme.titleMedium),
                     Expanded(
                       child: Slider(
-                        value: year.toDouble(),
+                        value: shown.toDouble(),
                         min: first.toDouble(),
-                        max: last.toDouble(),
-                        divisions: last - first,
+                        max: single ? first + 1.0 : last.toDouble(),
+                        divisions: single ? null : last - first,
                         semanticFormatterCallback: (value) => context.t.stats.yearLabel(year: value.round()),
-                        onChanged: (value) => onChanged(value.round()),
+                        onChanged: single ? null : (value) => onChanged(value.round()),
                       ),
                     ),
                   ],
@@ -286,6 +291,7 @@ class MapYearPanel extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 /// 맨 위 검색 막대. 왼쪽은 찾기 화면을 여는 자리, 오른쪽 끝은 지금 완주율이다. 완주율은 찾기를 열지 않고 탄 거리의 말풍선([MapTopBar])을 여닫는다.

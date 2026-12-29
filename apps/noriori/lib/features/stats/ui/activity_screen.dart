@@ -51,10 +51,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       thisYear,
     }.toList()
       ..sort((a, b) => b.compareTo(a));
-    final year = _year ?? years.first;
+    // 고른 해의 기록을 모두 지우고 돌아오면 그 해는 목록에 없다. 남은 해로 옮기고 고른 날도 버린다
+    final kept = _year == null || years.contains(_year);
+    final year = kept ? _year ?? years.first : years.first;
     final days = dailyActivity(rides, year);
     final latest = days.isEmpty ? null : days.keys.reduce((a, b) => a.compareTo(b) > 0 ? a : b);
-    final picked = _day ?? latest;
+    final picked = (kept ? _day : null) ?? latest;
     final detail = picked == null ? null : days[picked];
     final summaries = ref.watch(rideSummariesProvider).value ?? const [];
     final network = ref.watch(networkProvider);
@@ -84,7 +86,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               days: days,
               picked: picked,
               focus: year == thisYear ? today : (latest ?? '$year-01-01'),
-              onPick: (day) => setState(() => _day = day),
+              onPick: (day) => setState(() {
+                _year = year;
+                _day = day;
+              }),
             ),
           ),
           Padding(

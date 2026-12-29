@@ -484,7 +484,7 @@ void _bend(Path path, Offset from, Offset to) {
 /// 그림의 폭과 두 줄로 적는 노드, 경로마다의 이름표 모양, 처음 보이는 왼쪽 끝.
 typedef _Layout = ({double width, Set<(int, int)> tall, Map<int, Map<int, _Plan>> plans, Map<int, double> starts});
 
-final _layouts = Expando<Map<(double, double, Locale?), _Layout>>('figure layouts');
+final _layouts = Expando<Map<(double, double, Locale?, bool), _Layout>>('figure layouts');
 
 /// 이름을 놓을 자리의 나쁨: 넘겨 보아도 읽을 수 없는 이름(잘리거나 다른 것과 겹침) 하나, 처음 화면 안에 다 보이지 않는 이름 하나, 두 줄을
 /// 넘는 이름 하나. 줄 바꿈 하나는 10이다.
@@ -868,7 +868,7 @@ final class FigureGeometry {
     }
 
     // 고른 경로와 상관없는 값이라 한 번만 찾는다
-    final layout = (_layouts[display] ??= {})[(maxWidth, s, Localizations.maybeLocaleOf(context))] ??= fit();
+    final layout = (_layouts[display] ??= {})[(maxWidth, s, Localizations.maybeLocaleOf(context), MediaQuery.boldTextOf(context))] ??= fit();
     lit = layout.plans;
     width = layout.width;
     laneW = width / lanes;
@@ -1246,7 +1246,9 @@ final class FigureGeometry {
       final (a, b) = (tree.branches[cross.a], tree.branches[cross.b]);
       final a0 = barX(a, a.rowX[cross.band - a.top - 1]), a1 = barX(a, a.bandX[cross.band - a.top]);
       final b0 = barX(b, b.rowX[cross.band - b.top - 1]), b1 = barX(b, b.bandX[cross.band - b.top]);
-      final f = ((b0 - a0) / ((a1 - a0) - (b1 - b0))).clamp(0.0, 1.0);
+      // 폭이 0에 가까우면 두 막대가 나란해 만나는 높이가 없다. 가운데로 둔다
+      final apart = (a1 - a0) - (b1 - b0);
+      final f = apart.abs() < 1e-6 ? 0.5 : ((b0 - a0) / apart).clamp(0.0, 1.0);
       var lo = 0.0, hi = 1.0;
       for (var i = 0; i < 24; i++) {
         final t = (lo + hi) / 2;

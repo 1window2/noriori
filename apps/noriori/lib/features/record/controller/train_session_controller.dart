@@ -318,13 +318,20 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final a = seed.legs.first.fromNode.value, b = seed.legs.last.toNode.value;
     final want = storedJourney(_network, seed.legs, date: seed.dateInput, seams: false).edges.expand((edges) => edges).toSet();
     for (var i = 0; i < state.branches.length; i++) {
-      final from = state.branches[i].rowOf(a), to = state.branches[i].rowOf(b);
-      if (from == null || to == null || from == to) continue;
+      final shown = state.branches[i];
       final before = state.branch;
       _show(i);
-      _pick(from, to);
-      final at = state.choices.indexWhere((choice) => choice.way.edges.length == want.length && want.containsAll(choice.way.edges));
-      if (at >= 0) {
+      // 두 번 서는 역이면 줄의 짝마다 견준다: 저장된 칸을 달리는 짝이 그 기록이다. 드나드는 칸이 같은 역(札幌 앞뒤의 南千歳)은 두 짝이 다
+      // 맞으므로 목록의 차례대로 달리는 짝부터 본다
+      final pairs = [
+        for (final from in shown.rowsAt(a))
+          for (final to in shown.rowsAt(b))
+            if (from != to) (from, to),
+      ];
+      for (final (from, to) in [...pairs.where((pair) => pair.$1 < pair.$2), ...pairs.where((pair) => pair.$1 > pair.$2)]) {
+        _pick(from, to);
+        final at = state.choices.indexWhere((choice) => choice.way.edges.length == want.length && want.containsAll(choice.way.edges));
+        if (at < 0) continue;
         choose(at);
         return true;
       }
@@ -357,6 +364,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   }
 
   /// 모든 판의 역 이름. 날짜를 바꾸면 판이 바뀔 수 있어 함께 읽는다. 구간이 갈리는 역(서지 않는 역)도 기록의 이름표에 쓴다.
+  /// 정차역을 모르는 판은 경로의 역을 모두 보이므로, 고른 날짜뿐 아니라 그 판의 첫날과 마지막 날로도 펼친다: 그 뒤에 없어진 역의 이름이 빠지지 않는다.
   Future<({Map<String, String> names, Map<String, String> japanese, Map<String, String> readings})> _names(NetNamedTrain train, DateSpan? date) async {
     final reader = ref.read(packReaderProvider);
     final nodes = {
@@ -365,7 +373,9 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
           for (final part in path.parts) ...[part.from, part.to],
           for (final stop in path.stops) stop.node,
           if (!edition.stopsKnown)
-            for (final halt in _trains.trackOf(edition, path, date: date)?.halts ?? const <TrainHalt>[]) halt.node,
+            for (final day in {date, _firstDay(edition), _finalDay(edition)})
+              for (final edge in _trains.trackOf(edition, path, date: day)?.edges ?? const <String>[])
+                if (_network.edges[edge] case final at?) ...[at.from, at.to],
         ],
     };
     final (names, japanese, readings) = await (
@@ -375,6 +385,9 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     ).wait;
     return (names: names, japanese: japanese, readings: readings);
   }
+
+  static DateSpan? _firstDay(NetTrainEdition edition) => edition.period.startUnknown ? null : DateSpan.parse(edition.period.fromHi);
+  static DateSpan? _finalDay(NetTrainEdition edition) => edition.period.ended ? DateSpan.parse(dayBefore(edition.period.toLo)) : null;
 
   /// 탑승일의 판으로 갈래를 다시 만든다. 고른 역은 비운다.
   void _lay({bool first = false}) {
@@ -446,8 +459,9 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     if (branch == state.branch) return;
     final from = state.from, to = state.to;
     final a = from == null ? null : state.rows[from].node, b = to == null ? null : state.rows[to].node;
+    final before = state;
     _show(branch);
-    final x = a == null ? null : state.branches[branch].rowOf(a), y = b == null ? null : state.branches[branch].rowOf(b);
+    final x = a == null ? null : _sameRow(before.rows, from!, state.branches[branch]), y = b == null ? null : _sameRow(before.rows, to!, state.branches[branch]);
     if (x == null) return;
     if (y != null && _answer(x, y).ways.isNotEmpty) return _pick(x, y);
     tap(x);
@@ -609,7 +623,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
       final order = [state.branch, for (var i = 0; i < state.branches.length; i++) if (i != state.branch) i];
       var done = false;
       for (final i in state.branches.isEmpty ? const <int>[] : order) {
-        final x = state.branches[i].rowOf(a), y = b == null ? null : state.branches[i].rowOf(b);
+        final x = _sameRow(before.rows, from!, state.branches[i]), y = b == null ? null : _sameRow(before.rows, to!, state.branches[i]);
         if (x == null || b != null && y == null) continue;
         if (i != state.branch) _show(i);
         if (y == null) {
@@ -634,6 +648,16 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     return false;
   }
 
+  /// 목록 [before]의 줄 [row]와 같은 역의 줄을 [branch]에서 찾는다. 두 번 서는 역(되돌아 나온 南千歳)이면 같은 번째 줄이고, 새 목록에 그 번째가 없으면 마지막
+  /// 줄이다. 역이 없으면 null이다.
+  int? _sameRow(List<TrainRow> before, int row, TrainBranch branch) {
+    final node = before[row].node;
+    final found = branch.rowsAt(node);
+    if (found.isEmpty) return null;
+    final nth = [for (final other in before.take(row)) if (_network.sameStation(other.node, node)) other].length;
+    return found[nth < found.length ? nth : found.length - 1];
+  }
+
   /// 두 역을 다시 고른 뒤 전에 고른 길 [picked]를 잇는다. 그날도 있거나 선로만 옮긴 같은 길이면 말이 없고, 다른 길로 바뀌면 그 말을 돌려준다.
   String? _follow(TrainWay picked) {
     String shape(TrainWay way) => [for (final leg in way.legs) '${leg.routeId.value}/${leg.direction}'].join(' ');
@@ -652,7 +676,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     bool stops(String node) => state.branches.any((branch) => branch.rowOf(node) != null);
     final gone = [a, ?b].where((node) => !stops(node)).firstOrNull;
     for (final i in [if (state.branches.isNotEmpty) state.branch, for (var i = 0; i < state.branches.length; i++) if (i != state.branch) i]) {
-      final row = state.branches[i].rowOf(a);
+      final row = _sameRow(before.rows, before.from!, state.branches[i]);
       if (row == null) continue;
       if (i != state.branch) _show(i);
       if (tap(row) == TrainTap.done) break;

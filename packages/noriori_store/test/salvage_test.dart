@@ -173,6 +173,20 @@ void main() {
       expect(got.unreadable, QuarantineSalvage.tables);
     });
 
+    test('판 번호 자리가 지워진 사본은 표의 꼴로 판을 알아내 모두 읽는다', () async {
+      await seed(rides: 20);
+      final raw = s3.sqlite3.open(userDb.path);
+      raw.execute('PRAGMA user_version = 0');
+      raw.close();
+      file.moveToQuarantine(1000);
+      final got = const QuarantineSalvage().read(file.openCopies);
+      expect(got.unreadable, isEmpty);
+      expect((got.dropped, got.tooNew), (0, false));
+      expect((got.contents.rides.length, got.contents.visits.length, got.contents.trips.length, got.contents.changeNotes.length), (21, 30, 1, 1));
+      expect(got.contents.settings['theme'], 'dark');
+      expect(got.contents.rides.firstWhere((ride) => ride.id == 'r0003').legs, hasLength(2));
+    });
+
     test('앱보다 새 스키마의 사본은 읽지 않는다', () async {
       await seed(rides: 3);
       final raw = s3.sqlite3.open(userDb.path);

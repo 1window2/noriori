@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -199,13 +200,23 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     });
   }
 
+  /// 보이는 계통을 바꾼다. 끌던 구간은 앞 계통의 것이라 푼다
+  void _showRoute(String id) => setState(() {
+        _routeId = id;
+        _sectionKeys.clear();
+        _dragFrom = _dragTo = null;
+      });
+
   Future<void> _dragEnded(RouteDiagram route) async {
     final from = _dragFrom;
     final to = _dragTo ?? from;
     _dragCleared();
     if (from == null || to == null) return;
-    final lo = from < to ? from : to;
-    final hi = from < to ? to : from;
+    // 끄는 사이 판이나 기록이 바뀌어 구간이 줄었을 수 있다
+    final last = route.sections.length - 1;
+    if (from > last) return;
+    final lo = math.min(from, to);
+    final hi = math.min(math.max(from, to), last);
     await _toggle(route.sections.sublist(lo, hi + 1), off: route.sections[from].ridden);
   }
 
@@ -219,7 +230,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
     // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
-    final titleRoom = MediaQuery.sizeOf(context).width - 56 - 16 * 2 - 48 * 2;
+    final titleRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - 56 - 16 * 2 - 48 * 2;
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge;
     final title = noWidowWithin(context, nameIn(book.lines, widget.lineId), titleStyle, titleRoom);
     // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다
@@ -276,7 +287,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         child: GestureDetector(
         onLongPressStart: (details) {
           final at = _sectionAt(details.globalPosition);
-          if (at == null) return;
+          // 켜고 끌 수 없는 구간(다른 노선으로 넘어간 구간 등)에서는 고르기를 시작하지 않는다
+          if (at == null || at >= route.sections.length || !route.sections[at].editable) return;
           setState(() {
             _dragFrom = at;
             _dragTo = at;
@@ -296,7 +308,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                 routeId: route.routeId,
                 names: names,
                 onRecord: () => _record(route.routeId),
-                onRoute: (id) => setState(() => _routeId = id),
+                onRoute: _showRoute,
               ),
             ),
             SliverList.builder(
@@ -332,11 +344,11 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                   onNode: () => _toggleVisit(stop, nameIn(names, stop.node)),
                   // 신호장·분기점은 역이 아니라 상세가 없다
                   onName: network.isShown(stop.node) ? () => openStation(context, ref, stop.node) : null,
-                  onRoute: (id) => setState(() => _routeId = id),
+                  onRoute: _showRoute,
                 );
               },
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
+            SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
           ],
         ),
         ),

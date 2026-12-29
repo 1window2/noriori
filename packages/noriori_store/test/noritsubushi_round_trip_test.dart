@@ -213,8 +213,9 @@ void main() {
       for (final (a, b) in pairs) {
         for (final raw in days) {
           final date = raw == null ? null : DateSpan.parse(raw);
+          // 정차 틈에는 서지 않은 것이다: 그때의 기록은 나뉜 역의 다른 자리로 읽는다(1957~2019년의 ケーブル八幡宮口는 八幡市)
           bool open(String node) => network.stops(route.id).any((s) =>
-              s.node == node && s.isStop && (date == null ? !s.period.ended : stateOfPeriod(date, s.period) == PeriodState.yes));
+              s.node == node && s.isStop && (date == null ? !s.period.ended : stateOfPeriod(date, s.period) == PeriodState.yes && network.stopsOn(route.id, node, date)));
           if (!open(a) || !open(b)) continue;
           final expansion = resolver.record(route.id, a, b, date: date);
           if (!expansion.saved || expansion.demoted || expansion.edges.isEmpty || expansion.legs.length != 1) continue;

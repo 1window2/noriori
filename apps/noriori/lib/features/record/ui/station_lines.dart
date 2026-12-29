@@ -12,6 +12,7 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/station_detail_controller.dart';
+import 'emblem_art.dart';
 import 'line_mark.dart';
 import 'station_actions.dart';
 import 'station_number_mark.dart';
@@ -114,8 +115,12 @@ class StationLineList extends ConsumerWidget {
         null => [StationNumberMark(color: hue)],
       };
 
+  /// 기호 그림을 다 읽으면 번호의 꼴(기호 + 숫자, 색 네모 + 숫자)이 바뀔 수 있어 첫 칸의 폭을 다시 잰다
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ListenableBuilder(listenable: EmblemArts.instance.ready, builder: (context, _) => _lines(context, ref));
+
+  Widget _lines(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final network = ref.watch(networkProvider);
     final visits = ref.watch(stationVisitsProvider(detail.unit));

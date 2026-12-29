@@ -18,7 +18,7 @@ Future<ui.Image> splitMarkerImage({
   required bool leftSolid,
   required bool rightSolid,
   required double pixelRatio,
-}) {
+}) async {
   final outer = (tier.radius + tier.stroke) * pixelRatio;
   final inner = tier.radius * pixelRatio;
   var size = (outer * 2).ceil();
@@ -38,7 +38,12 @@ Future<ui.Image> splitMarkerImage({
 
   half(Rect.fromLTWH(0, 0, middle.toDouble(), size.toDouble()), left, leftSolid);
   half(Rect.fromLTWH(middle.toDouble(), 0, middle.toDouble(), size.toDouble()), right, rightSolid);
-  return recorder.endRecording().toImage(size, size);
+  final picture = recorder.endRecording();
+  try {
+    return await picture.toImage(size, size);
+  } finally {
+    picture.dispose();
+  }
 }
 
 /// [splitMarkerImage]의 PNG.

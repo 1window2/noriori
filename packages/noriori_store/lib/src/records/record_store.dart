@@ -140,9 +140,20 @@ final class RecordStore {
   /// 스냅샷에 있는 기록은 그 내용으로, 스냅샷에 없고 살아 있는 기록은 삭제 표시로 쓴다([revertRows]).
   /// 모두 [apply]와 같이 `updated_at`을 지금으로 찍으므로, 잘못 합친 값이 든 백업을 다시 합쳐도
   /// 되돌린 값이 이긴다. 쓴 행 수를 돌려준다. 한 트랜잭션이라 도중에 죽으면 없던 일이다.
+  ///
+  /// 백업에 드는 설정([backedUpSettings])도 스냅샷의 값으로 되돌린다: 병합이 채운 설정이 되돌린 뒤에 남지 않는다.
   Future<int> revertTo(BackupContents to) => _db.transaction(() async {
-        final rows = revertRows(local: await snapshot(), snapshot: to, now: now());
+        final local = await snapshot();
+        final rows = revertRows(local: local, snapshot: to, now: now());
         final change = await apply(Change(before: const [], after: rows));
+        for (final MapEntry(:key, :value) in revertedSettings(local: local, snapshot: to).entries) {
+          if (!backedUpSettings.contains(key)) continue;
+          if (value == null) {
+            await (_db.delete(_db.settingTable)..where((t) => t.key.equals(key))).go();
+          } else {
+            await _db.into(_db.settingTable).insertOnConflictUpdate(SettingTableCompanion.insert(key: key, value: value));
+          }
+        }
         return change.after.length;
       });
 

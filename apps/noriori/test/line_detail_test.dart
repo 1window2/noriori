@@ -587,8 +587,9 @@ void main() {
     await _frames(tester, 3);
     final state = container.read(serviceSessionProvider);
     expect(state.covers(0), isTrue);
-    expect(state.passes('n_kanda_chuo_main'), isTrue);
-    expect(state.passes('n_takao'), isFalse);
+    int rowOf(String node) => state.stops.indexWhere((s) => s.node == node);
+    expect(state.passes(rowOf('n_kanda_chuo_main')), isTrue);
+    expect(state.passes(rowOf('n_takao')), isFalse);
     expect(findShownContaining('1.3 km'), findsOneWidget);
     expect(findShownContaining('8.3 km'), findsOneWidget);
     await tester.tap(find.text('기록하기'));
@@ -933,7 +934,7 @@ void main() {
     addTearDown(container.dispose);
     await container.read(deviceIdProvider.future);
     final alight = List.filled(journey!.legs.length - 1, true);
-    final change = await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight);
+    final change = (await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight)).change;
     expect(change, isNotNull);
     final rides = change!.after.whereType<Ride>().toList();
     // 이어진 같은 노선 구간은 한 기록이다(DESIGN §6.1)
@@ -991,7 +992,7 @@ void main() {
       final state = await boundary(container, journey, 0);
       expect(state.call?.kind, BoundaryKind.through);
       expect([state.call!.toggle, state.call!.defaultAlighted, state.call!.through], [true, true, true]);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '1999-06-01', alight: [false]);
+      final change = (await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '1999-06-01', alight: [false])).change;
       final rides = change!.after.whereType<Ride>().toList();
       expect(rides, hasLength(2));
       expect([rides[0].fromAlighted, rides[0].toAlighted, rides[1].fromAlighted, rides[1].toAlighted], [true, false, false, true]);
@@ -1039,7 +1040,7 @@ void main() {
       final state = container.read(boundaryCallProvider((journey: journey, index: 0)));
       expect(state.loading, isFalse);
       expect(state.call?.kind, BoundaryKind.passed);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '名古屋→岩倉', date: '2026-11-02', alight: [state.call!.defaultAlighted]);
+      final change = (await container.read(journeyCommandsProvider).save(journey, title: '名古屋→岩倉', date: '2026-11-02', alight: [state.call!.defaultAlighted])).change;
       final rides = change!.after.whereType<Ride>().toList();
       expect([rides[0].toAlighted, rides[1].fromAlighted], [false, false]);
       expect(roles(rides[0])['n_biwajima_junction'], NodeRole.passed);
@@ -1095,7 +1096,7 @@ void main() {
       expect(state.call!.toggle, isTrue);
       expect(state.call!.defaultAlighted, isTrue);
       for (final alight in [true, false]) {
-        final change = await container.read(journeyCommandsProvider).save(journey, title: '神戸→和田岬', date: '2026-11-02', alight: [alight]);
+        final change = (await container.read(journeyCommandsProvider).save(journey, title: '神戸→和田岬', date: '2026-11-02', alight: [alight])).change;
         final ride = change!.after.whereType<Ride>().single;
         expect([for (final leg in ride.legs) (leg.seq, leg.routeId.value)], [(0, 'r_sanyo_main_line'), (1, 'r_sanyo_main_line_hyogo_wadamisaki')]);
         expect([ride.fromAlighted, ride.toAlighted], [true, true]);
@@ -1131,7 +1132,7 @@ void main() {
     Future<(JourneyCommands, JourneyEditSeed)> saved(ProviderContainer container, Journey journey, {String? date = today, bool notes = true}) async {
       await container.read(deviceIdProvider.future);
       final commands = container.read(journeyCommandsProvider);
-      final change = await commands.save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true));
+      final change = (await commands.save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true))).change;
       final rides = change!.after.whereType<Ride>().toList();
       final key = rides.first.journeyId!;
       if (notes) {

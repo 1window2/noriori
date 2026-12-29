@@ -188,6 +188,14 @@ final class ServiceSplitter {
   bool loops(NetService service, List<ServiceStop> stops) =>
       service.closed && stops.length > 1 && network.sameStation(stops.first.node, stops.last.node);
 
+  /// 고리를 도는 목록에서 [stop]의 자리. 고리의 끝 역은 첫 역과 같은 자리다. 그 밖의 역은 같은 역이 두 번 나와도(伊予鉄 1号線의 南堀端)
+  /// 저마다 제 자리다.
+  static int placeOf(List<ServiceStop> stops, ServiceStop stop) =>
+      stop.index == stops.length - 1 && stops.first.node == stops.last.node ? 0 : stop.index;
+
+  /// 두 자리가 같은 자리인가. 고리에서 출발과 도착이 같은 자리면 한 바퀴다.
+  static bool samePlace(List<ServiceStop> stops, ServiceStop a, ServiceStop b) => placeOf(stops, a) == placeOf(stops, b);
+
   /// 고리를 도는 방향. 고리가 아니면 한 가지다. 고리에 한 방향 칸이 있으면(富山 3系統의 富山都心線) 그 계통은 그쪽으로만 돈다.
   List<bool> turns(NetService service, List<ServiceStop> stops, DateSpan? date) {
     if (!loops(service, stops)) return const [true];
@@ -380,10 +388,10 @@ final class ServiceSplitter {
     final ring = stops.first.node == stops.last.node ? stops.sublist(0, stops.length - 1) : stops;
     final size = ring.length;
     final step = up ? 1 : size - 1;
-    int position(ServiceStop stop) => ring.indexWhere((s) => s.node == stop.node);
-    final path = <ServiceStop>[ring[position(from)]];
-    var at = position(from);
-    final end = position(to);
+    // 같은 역이 두 번 나오는 고리(伊予鉄 1号線의 南堀端)가 있어 역이 아니라 자리로 찾는다
+    var at = placeOf(stops, from);
+    final end = placeOf(stops, to);
+    final path = <ServiceStop>[ring[at]];
     do {
       at = (at + step) % size;
       path.add(ring[at]);

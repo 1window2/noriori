@@ -100,6 +100,23 @@ void main() {
     await app.close();
   });
 
+  testWidgets('패널이 내려가는 사이에 고른 역은 닫히지 않는다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    await app.tapStation(_shinjuku);
+    for (final (i, wait) in const [1, 3, 5, 7, 9, 12].indexed) {
+      final (next, name) = i.isEven ? (_hamada, '하마다') : (_shinjuku, '신주쿠');
+      await tester.tap(_close);
+      await app.settle(wait);
+      await app.tapStation(next);
+      await app.settle(20);
+      expect(find.byType(StationPanel), findsOneWidget, reason: '$wait');
+      expect(findShown(name), findsWidgets, reason: '$wait');
+      expect(app.top, lessThan(800), reason: '$wait');
+      expect(app.home.sheetHeight, closeTo(tester.getRect(find.byType(MapHomeScreen)).bottom - app.top!, 0.5), reason: '$wait');
+    }
+    await app.close();
+  });
+
   testWidgets('지도의 빈 곳을 누르면 닫히고, 선로를 누르면 닫히면서 노선 고르기가 뜬다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig);
     await app.tapStation(_hamada);

@@ -48,7 +48,7 @@ M=[
  ('완주율 표시는 내림',CORE+'score/scorer.dart',"numMeters * 1000 ~/ denMeters","(numMeters * 1000 / denMeters).round()"),
  ('하루로 정한 날짜가 as_of를 이김',CORE+'network/route_resolver.dart',"date != null && date.isDay ? date : (asOf ?? date)","asOf ?? date"),
  ('그날 경로가 없으면 날짜 모름',CORE+'network/route_resolver.dart',"      demoted = true;\n",""),
- ('그날 노선으로 맞춤',CORE+'network/route_resolver.dart',"(byLine[_lineOn(edge, line, date)] ??= []).add(edge);","(byLine[line] ??= []).add(edge);"),
+ ('그날 노선으로 맞춤',CORE+'network/route_resolver.dart',"(byLine[lineOn(edge, line, date)] ??= []).add(edge);","(byLine[line] ??= []).add(edge);"),
  ('영업 중단은 탈 수 없음',CORE+'network/network.dart',"      LifeState.suspended => Usable.suspended,\n      LifeState.offSeason => Usable.offSeason,\n      LifeState.maybeSuspended => Usable.maybe,\n      LifeState.before || LifeState.closed => Usable.no,\n      _ when attr == null","      LifeState.suspended => Usable.ok,\n      LifeState.offSeason => Usable.offSeason,\n      LifeState.maybeSuspended => Usable.maybe,\n      LifeState.before || LifeState.closed => Usable.no,\n      _ when attr == null"),
  ('이관 전 역은 앞 노선으로',CORE+'network/selector.dart',"if (savedAs != null) (state, selectable) = _savedState(savedAs, around, day);",""),
  ('유효 범위는 승하차역까지',CORE+'network/ride_interpreter.dart',"      cap(_latestEnd(stops.map((stop) => stop.period)));\n",""),

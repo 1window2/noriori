@@ -163,10 +163,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 마지막으로 본 돌아오는 길과 그 열쇠. 같은 경로·날짜·경계·계통이면 다시 펼치지 않는다.
   ((Journey, String?, String), WayBack)? _wayBackMemo;
 
+  /// 고른 경로 [journey]로 돌아오는 길. 저장할 때 떨어질 열차([keptTrains])는 미리 떼고 본다: 화면이 된다고 한 왕복은 그대로 저장된다.
   WayBack _wayBack(Journey journey, String? date, List<bool> alight, List<String?> services, List<String?> trains) {
     final key = (journey, date, '${alight.join(',')}|${services.join(',')}|${trains.join(',')}');
     if (_wayBackMemo case (final held, final back)? when held == key) return back;
-    final back = planWayBack(ref.read(networkProvider), journey, date: date, alight: alight, services: services, trains: trains);
+    final network = ref.read(networkProvider);
+    final back = planWayBack(network, journey,
+        date: date, alight: alight, services: services, trains: keptTrains(network, journey, alight, services: services, trains: trains, date: date));
     _wayBackMemo = (key, back);
     return back;
   }
@@ -256,8 +259,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       }
     }
     _services[key] = services;
-    for (var b = 0; b + 1 < legs.length; b++) {
-      final boundary = _keyOf(legs[b], legs[b + 1]);
+    for (final (b, boundary) in _keysOf(legs).indexed) {
       final now = _joinedTrain(next, b);
       if (now != null) {
         if (now != _joinedTrain(before, b)) _trainAlight[(key, boundary)] = false;
@@ -320,8 +322,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     void attach(Journey journey, List<String?> trains) {
       _applyTrains(journey, trains);
       if (trip.picked) _trainsPicked.add(journey.pathKey);
+      final keys = _keysOf(journey.legs);
       for (final (b, station) in _stationKeys(network, journey.legs).indexed) {
-        final key = (journey.pathKey, _keyOf(journey.legs[b], journey.legs[b + 1]));
+        final key = (journey.pathKey, keys[b]);
         if (trip.on.contains(station) && _trainAlight.containsKey(key)) _trainAlight[key] = true;
       }
       _fitted[journey] = true;
@@ -409,8 +412,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       final stored = _stored(_date);
       final legs = stored.legs;
       // 짝이 어긋났으면(§7.2) 내린 것으로 연다. 저장하면 두 끝을 같은 값으로 쓴다
+      final keys = _keysOf(legs);
       for (final (k, alighted) in storedAlights(edit.members).indexed) {
-        _storedAlight[_keyOf(legs[k], legs[k + 1])] = alighted;
+        _storedAlight[keys[k]] = alighted;
       }
       _services[stored.pathKey] = [for (final leg in edit.legs) leg.shownServiceId];
       // 저장된 경로가 기준이다(엔진 검증 없음). 겹쳤으면 고르지 않은 상태로 연다
@@ -642,16 +646,24 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final daysLeft = plannedDaysLeft(_date, ref.read(todayProvider));
     // 여정 제목은 첫 구간 출발·끝 구간 도착의 그날 이름이다
     final labels = await ref.read(legLabelsProvider(journey).future);
-    final change = await commands.save(journey,
+    final outcome = await commands.save(journey,
         title: '${labels.first.from} → ${labels.last.to}', date: _date, alight: alight, services: services, trains: trains, back: back);
-    if (change == null) {
-      if (mounted) await showUnridable(context, t.session.unridableSave);
-      return;
+    final Change change;
+    switch (outcome) {
+      case JourneySaveUnridable():
+        if (mounted) await showUnridable(context, t.session.unridableSave);
+        return;
+      case JourneySaveNoWayBack():
+        showNotice(messenger, t.journey.wayBackOther);
+        if (mounted) setState(() => _roundTrip = false);
+        return;
+      case JourneySaved(change: final saved):
+        change = saved;
     }
     final rides = change.after.whereType<Ride>().toList();
     // 앞날이면 노선 선택기와 같이 「예정 추가」와 곧 탈 승차권이다. 되돌리기는 승차권에 있다 (DESIGN §5.5)
     if (daysLeft != null && mounted) {
-      final ticket = _plannedTicket(journey, rides, name: name ?? nameOr(labels.first.line, journey.legs.first.lineId), labels: labels, daysLeft: daysLeft, roundTrip: back != null);
+      final ticket = _plannedTicket(journey, rides, name: name ?? nameOr(labels.first.line, journey.legs.first.lineId), labels: labels, daysLeft: daysLeft, back: back);
       await showSavedRide(context, messenger, ticket, change, ref.read(recordCommandsProvider));
       if (mounted) router.go('/record');
       return;
@@ -671,7 +683,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
 
   /// 앞날로 저장한 경로의 곧 탈 승차권. 여러 노선이면 「첫 노선 외 n」이고 왕복이면 두 길을 더한 km다.
   RideTicketData _plannedTicket(Journey journey, List<Ride> rides,
-      {required String name, required List<({String line, String from, String to})> labels, required int daysLeft, required bool roundTrip}) {
+      {required String name, required List<({String line, String from, String to})> labels, required int daysLeft, required WayBack? back}) {
     final network = ref.read(networkProvider);
     final interpreter = RideInterpreter(network);
     final preview = previewRide(
@@ -683,12 +695,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       carryover: ref.read(carryoverProvider),
     );
     return RideTicketData(
-      lineName: roundTrip ? '$name · ${context.t.journey.roundTrip}' : name,
+      lineName: back != null ? '$name · ${context.t.journey.roundTrip}' : name,
       fromName: labels.first.from,
       toName: labels.last.to,
       dateInput: _date,
-      meters: journey.meters * (roundTrip ? 2 : 1),
-      kmEstimated: _estimated(network, journey),
+      meters: journey.meters + (back?.journey.meters ?? 0),
+      kmEstimated: _estimated(network, journey) || back != null && _estimated(network, back.journey),
       newMeters: preview.newMeters,
       daysLeft: daysLeft,
     );
@@ -738,12 +750,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       held = _defaults[journey] = (calls: calls, flags: defaultAlightedFlags(ref.read(networkProvider), journey, calls));
     }
     final resting = held.flags;
-    return [for (final (i, call) in calls.indexed) _alightOf(journey, i, call, resting[i], bound: bound, aboard: aboard)];
+    final keys = _keysOf(journey.legs);
+    return [for (final (i, call) in calls.indexed) _alightOf(journey, keys[i], call, resting[i], bound: bound, aboard: aboard)];
   }
 
-  bool _alightOf(Journey journey, int i, BoundaryCall call, bool resting, {required bool bound, required bool aboard}) {
+  bool _alightOf(Journey journey, _BoundaryKey key, BoundaryCall call, bool resting, {required bool bound, required bool aboard}) {
     if (!call.toggle) return resting;
-    final key = _keyOf(journey.legs[i], journey.legs[i + 1]);
     final train = _trainAlight[(journey.pathKey, key)];
     if (train != null && (aboard || train)) return train;
     return _alight[key] ?? (bound ? _bound[key] : null) ?? _storedAlight[key] ?? _carriedAlight[key] ?? resting;
@@ -937,13 +949,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final service = chosen.isEmpty ? null : chosen;
     final result = pickLegService(network, journey, calls,
         leg: leg, serviceId: service, picks: picks, alighted: alight, resting: resting, touched: touched, day: day);
-    final legs = journey.legs;
+    final keys = _keysOf(journey.legs);
     setState(() {
       _touched = true;
       _services[journey.pathKey] = result.picks;
       for (final MapEntry(key: b, value: v) in result.boundaries.entries) {
-        if (b + 1 >= legs.length) continue;
-        final key = _keyOf(legs[b], legs[b + 1]);
+        if (b >= keys.length) continue;
+        final key = keys[b];
         v == null ? _bound.remove(key) : _bound[key] = v;
       }
     });
@@ -959,20 +971,20 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final read = await journeyCalls(network, ref.read(journeyLinksProvider), journey);
     if (!mounted) return;
     final calls = _judged(journey, read);
-    final legs = journey.legs;
+    final keys = _keysOf(journey.legs);
     final result = pickLegService(network, journey, calls,
         leg: leg,
         serviceId: service,
         picks: _services[journey.pathKey] ?? const [],
         alighted: _alightsOf(journey, calls),
         resting: _alightsOf(journey, calls, bound: false, aboard: false),
-        touched: {for (var b = 0; b + 1 < legs.length; b++) if (_userSet(journey, _keyOf(legs[b], legs[b + 1]))) b},
+        touched: {for (final (b, key) in keys.indexed) if (_userSet(journey, key)) b},
         day: day);
     setState(() {
       _services[journey.pathKey] = result.picks;
       for (final MapEntry(key: b, value: v) in result.boundaries.entries) {
-        if (b + 1 >= legs.length) continue;
-        final key = _keyOf(legs[b], legs[b + 1]);
+        if (b >= keys.length) continue;
+        final key = keys[b];
         v == null ? _bound.remove(key) : _bound[key] = v;
       }
     });
@@ -1166,7 +1178,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
           return (call: call, loading: call == null && read.loading);
         }(),
     ];
-    final keys = [for (var i = 0; i + 1 < legs.length; i++) _keyOf(legs[i], legs[i + 1])];
+    final keys = _keysOf(legs);
     // 질의가 바뀌고 고른 후보가 정해지면 그 후보에 없는 열쇠는 버린다. 화면에 보이는 값에는 영향이 없어 그리기 중에 지운다
     if (query != _tidied && journey != null && !waiting && (listed || query?.via.isEmpty == true)) {
       _tidied = query;
@@ -1512,9 +1524,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                           spacing: 12,
                           children: [
                             Text(kmStopsText(context, '${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', stopCount), style: text.titleLarge),
-                            if (_roundTrip)
+                            // 돌아오는 길이 다른 선로일 수 있어(新垂井) 두 길의 거리를 더한다
+                            if (_roundTrip && wayBack != null)
                               Text(
-                                t.roundTripKm(km: kmLabelOf(journey.meters * 2, estimated: _estimated(network, journey))),
+                                t.roundTripKm(
+                                    km: kmLabelOf(journey.meters + wayBack.journey.meters,
+                                        estimated: _estimated(network, journey) || _estimated(network, wayBack.journey))),
                                 key: const ValueKey('journey-round-trip-km'),
                                 style: text.titleMedium?.copyWith(color: tokens.textMuted),
                               ),
@@ -1874,9 +1889,21 @@ _LegKey _legKey(JourneyLeg leg) => (leg.routeId, leg.from, leg.to, leg.direction
 /// 고른 후보 하나의 열차: 경로, 구간마다의 열차, 사용자가 골랐는가, 열차 안에서 내린 것으로 켠 역.
 typedef _TrainTrip = ({Journey journey, List<String?> trains, bool picked, Set<_StationKey> on});
 
-typedef _BoundaryKey = (String x, String y, String routeA, String routeB);
+/// 경계의 열쇠: 앞 구간이 끝난 역, 뒤 구간이 시작한 역, 두 계통, 그런 경계 가운데 몇 번째인가. 경유로 같은 곳을 두 번 갈아타는 경로에서 두 경계를 가른다.
+typedef _BoundaryKey = (String x, String y, String routeA, String routeB, int nth);
 
-_BoundaryKey _keyOf(JourneyLeg a, JourneyLeg b) => (a.to, b.from, a.routeId, b.routeId);
+List<_BoundaryKey> _keysOf(List<JourneyLeg> legs) {
+  final seen = <(String, String, String, String), int>{};
+  return [
+    for (var i = 0; i + 1 < legs.length; i++)
+      () {
+        final at = (legs[i].to, legs[i + 1].from, legs[i].routeId, legs[i + 1].routeId);
+        final nth = seen[at] ?? 0;
+        seen[at] = nth + 1;
+        return (at.$1, at.$2, at.$3, at.$4, nth);
+      }(),
+  ];
+}
 
 /// 노선을 보지 않는 경계의 열쇠: 앞 구간이 끝난 역, 뒤 구간이 시작한 역(역 묶음), 그 역을 몇 번째 지나는가.
 typedef _StationKey = (String x, String y, int nth);

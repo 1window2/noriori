@@ -1742,6 +1742,9 @@ class Translations$editRide$ko {
 	/// ko: '도착역에서 실제로 내렸음'
 	String get toAlighted => '도착역에서 실제로 내렸음';
 
+	/// ko: '해당일 승하차 불가'
+	String get endClosed => '해당일 승하차 불가';
+
 	/// ko: '저장'
 	String get save => '저장';
 
@@ -3617,6 +3620,9 @@ class Translations$data$preview$ko {
 	/// ko: '바뀌는 기록 없음'
 	String get none => '바뀌는 기록 없음';
 
+	/// ko: '설정 포함'
+	String get settings => '설정 포함';
+
 	/// ko: '처음 보는 기기의 기록 포함'
 	String get unseenDevice => '처음 보는 기기의 기록 포함';
 }
@@ -4362,6 +4368,7 @@ extension on Translations {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => '날짜 모름',
 			'data.preview.none' => '바뀌는 기록 없음',
+			'data.preview.settings' => '설정 포함',
 			'data.preview.unseenDevice' => '처음 보는 기기의 기록 포함',
 			'data.unsaved' => '병합 전 기록 저장 실패 · 기록 변경 없음',
 			'data.reverted' => '되돌림 완료',
@@ -4443,9 +4450,9 @@ extension on Translations {
 			'importing.filesAlightNone' => '바꿀 기록 없음',
 			'importing.manualMissing' => '가져올 행 없음',
 			'ticket.completeStamp' => '完乗',
-			'ticket.rideStamp' => '乗車',
 			_ => null,
 		} ?? switch (path) {
+			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
 			'ticket.noDate' => '날짜 모름',
@@ -4510,6 +4517,7 @@ extension on Translations {
 			'editRide.note' => '메모',
 			'editRide.fromAlighted' => '출발역에서 실제로 탔음',
 			'editRide.toAlighted' => '도착역에서 실제로 내렸음',
+			'editRide.endClosed' => '해당일 승하차 불가',
 			'editRide.save' => '저장',
 			'editRide.delete' => '삭제',
 			'editRide.unridable' => '폐지·개업 전·운휴 또는 미정차 · 기록 변경 없음',
@@ -4956,10 +4964,10 @@ extension on Translations {
 			'pack.downloading' => ({required Object percent}) => '내려받는 중 ${percent}%',
 			'pack.cancel' => '취소',
 			'pack.verifying' => '검증하는 중',
-			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
-			'pack.installedHint' => '다음 시작 때 자동 적용',
 			_ => null,
 		} ?? switch (path) {
+			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
+			'pack.installedHint' => '다음 시작 때 자동 적용',
 			'pack.apply' => '지금 적용',
 			'pack.refusedSignature' => '서명 확인 실패 · 받지 않음',
 			'pack.refusedFormat' => '데이터 형식 오류 · 받지 않음',

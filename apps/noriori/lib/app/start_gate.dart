@@ -73,13 +73,20 @@ class _StartGateState extends State<StartGate> {
   Widget _bare(Widget child) => _Bare(themeMode: _theme.mode, child: child);
 
   void _again({bool restoring = false}) => setState(() {
+        _restarting = false;
         _restoring = restoring;
         _restored = null;
         _start = _run(restoring: restoring);
       });
 
-  /// 받은 데이터를 지금 적용한다: 세션 앱을 내리고 세션을 닫은 뒤 처음부터 시작한다. 새 시작이 높은 판을 고른다.
+  /// 세션을 닫고 다시 시작하는 중이다. 「지금 적용」을 거듭 눌러도 시작은 한 번이다: 두 번 돌면 같은 기록 파일과 팩 폴더를 함께 연다.
+  bool _restarting = false;
+
+  /// 받은 데이터를 지금 적용한다: 세션 앱을 내리고 도는 백업·정리가 끝나면([AppSession.close]) 세션을 닫은 뒤 처음부터 시작한다.
+  /// 새 시작이 높은 판을 고른다.
   Future<void> _restart(AppSession session) async {
+    if (_restarting) return;
+    _restarting = true;
     setState(() {
       _restoring = false;
       _start = Completer<AppStart>().future;

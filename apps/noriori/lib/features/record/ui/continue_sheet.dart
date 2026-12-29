@@ -77,11 +77,15 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         if (mounted) unawaited(context.push('/record/session?back=1'));
       }, failed: context.t.app.loadFailed);
 
-  void _toggle(double rest, double full) => _sheet.animateTo(
-        _open ? rest : full,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-      );
+  void _toggle(double rest, double full) {
+    // 시트가 붙기 전이나 떼어진 뒤의 누름은 옮길 것이 없다
+    if (!_sheet.isAttached) return;
+    unawaited(_sheet.animateTo(
+      _open ? rest : full,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    ));
+  }
 
   /// 잰 값을 고친다. 다시 지으며 접힌 높이를 알린다
   void _measured(void Function() change) {

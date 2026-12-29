@@ -133,25 +133,23 @@ List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int?
 const noneFilter = ['==', ['get', 'closed'], -1];
 
 /// 고른 일반 역(지도 자리 번호 [sites])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
-/// 폐선을 끄거나([showClosed]) 그해([year])에 없어 역 점이 숨으면 고리도 숨는다. 빈 땅에 고리만 남지 않게 한다.
-List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, int? year}) => sites.isEmpty
+/// 폐선을 끄거나([showClosed]) 그해([year])에 없거나 「승차만」·단독 보기([ridden])로 역 점이 숨으면 고리도 숨는다. 빈 땅에 고리만 남지 않게 한다.
+List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, int? year, Set<int>? ridden}) =>
+    sites.isEmpty || (ridden != null && !sites.any(ridden.contains))
     ? noneFilter
     : [
         'all',
         ['!', ['has', 'sh']],
         if (!showClosed) ['==', ['get', 'closed'], 0],
         if (year != null) ...yearFilter(year),
-        _matchInts('g', sites),
+        _matchInts('g', ridden == null ? sites : sites.intersection(ridden)),
       ];
 
-/// 고른 환승역([hub])의 고리. 두 벌 가운데 그 화면에 선 통합 노드만이다([scFilter]).
-List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year}) => hub == null
+/// 고른 환승역([hub])의 고리. 통합 노드 층이 고르는 것([transferFilter]) 가운데 그 환승역만이라, 노드가 숨으면 고리도 숨는다.
+List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year, Set<String>? hubs, Set<String>? soloNodes}) => hub == null
     ? noneFilter
     : [
-        'all',
-        scFilter(showClosed: showClosed, year: year),
-        if (!showClosed) ['==', ['get', 'closed'], 0],
-        if (year != null) ...yearFilter(year),
+        ...transferFilter(showClosed: showClosed, year: year, hubs: hubs, soloNodes: soloNodes),
         _matchStrings('sh', {hub}),
       ];
 

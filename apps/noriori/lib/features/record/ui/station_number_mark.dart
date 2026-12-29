@@ -144,7 +144,8 @@ class StationNumberMark extends StatelessWidget {
 
   static double _measure(BuildContext context, String text, TextStyle style) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
+      // 굵은 텍스트 설정이면 굵게 그려진다. 같은 꼴로 재야 폭이 모자라지 않는다
+      text: TextSpan(text: text, style: drawnStyle(context, style)),
       textDirection: TextDirection.ltr,
       locale: Localizations.maybeLocaleOf(context),
       maxLines: 1,

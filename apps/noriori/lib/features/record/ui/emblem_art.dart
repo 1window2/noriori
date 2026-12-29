@@ -39,6 +39,7 @@ final class EmblemArt {
   void paintRim(Canvas canvas, Size size, double width) {
     if (_rimWidth != width) {
       _rimWidth = width;
+      _rim?.dispose();
       _rim = _recordRim(width * _unit);
     }
     canvas

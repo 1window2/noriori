@@ -290,6 +290,20 @@ void main() {
       }
     });
 
+    test('고른 역의 고리는 「승차만」·단독 보기로 역 점이 숨으면 함께 숨는다', () {
+      final shown = selectedStationFilter({7}, showClosed: true);
+      expect(selectedStationFilter({7}, showClosed: true, ridden: const {7, 8}), shown);
+      expect(selectedStationFilter({7}, showClosed: true, ridden: const {8}), selectedStationFilter(const {}, showClosed: true));
+      expect(selectedStationFilter({7}, showClosed: true, ridden: const {}), selectedStationFilter(const {}, showClosed: true));
+      // 환승역의 고리는 통합 노드가 고르는 조건을 그대로 품는다
+      for (final (hubs, solo) in const [(<String>{'sh_1'}, null), (<String>{}, null), (null, <String>{'n_a'})]) {
+        final ring = jsonEncode(selectedHubFilter('sh_1', showClosed: false, year: 1990, hubs: hubs, soloNodes: solo));
+        for (final part in transferFilter(showClosed: false, year: 1990, hubs: hubs, soloNodes: solo).skip(1)) {
+          expect(ring, contains(jsonEncode(part)));
+        }
+      }
+    });
+
     test('탄 구간이 없으면 아무것도 고르지 않는다', () {
       final filter = riddenFilter(const {}, closed: true);
       expect(filter.last, ['==', ['get', 'n'], -1]);

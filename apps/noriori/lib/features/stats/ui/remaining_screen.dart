@@ -136,7 +136,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   }
 
   Widget _tile(Map<String, String> names, RemainingSection section, {String? trailing}) {
-    final book = ref.read(nameBookProvider);
+    final book = ref.watch(nameBookProvider);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
       title: LongWordText(nameIn(book.lines, section.lineId)),
@@ -171,7 +171,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         final rows = data.byShortest;
         if (rows.isEmpty) return [center(_emptyText(data.empty))];
         // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다
-        final book = ref.read(nameBookProvider);
+        final book = ref.watch(nameBookProvider);
         return [
           for (final (line, sections) in rows) ...[
             _LineHead(
@@ -206,7 +206,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         ];
       case _View.operators:
         if (data.groups.isEmpty) return [center(_emptyText(data.empty))];
-        final book = ref.read(nameBookProvider);
+        final book = ref.watch(nameBookProvider);
         return [
           for (final (operator, sections) in data.groups) ...[
             Padding(

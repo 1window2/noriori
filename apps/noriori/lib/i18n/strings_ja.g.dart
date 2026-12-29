@@ -799,6 +799,7 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get note => 'メモ';
 	@override String get fromAlighted => '始点の駅で実際に乗車した';
 	@override String get toAlighted => '終点の駅で実際に降車した';
+	@override String get endClosed => 'この日は乗降不可';
 	@override String get save => '保存';
 	@override String get delete => '削除';
 	@override String get unridable => '廃止・開業前・運休または通過・記録の変更なし';
@@ -1666,6 +1667,7 @@ class _Translations$data$preview$ja implements Translations$data$preview$ko {
 	@override String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
 	@override String get noDate => '日付不明';
 	@override String get none => '変更される記録なし';
+	@override String get settings => '設定を含む';
 	@override String get unseenDevice => '初めて見る端末の記録を含む';
 }
 
@@ -2304,6 +2306,7 @@ extension on TranslationsJa {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => '日付不明',
 			'data.preview.none' => '変更される記録なし',
+			'data.preview.settings' => '設定を含む',
 			'data.preview.unseenDevice' => '初めて見る端末の記録を含む',
 			'data.unsaved' => '統合前の記録を保存できず・記録は変更なし',
 			'data.reverted' => '元に戻し済',
@@ -2385,9 +2388,9 @@ extension on TranslationsJa {
 			'importing.filesAlightNone' => '変更する記録なし',
 			'importing.manualMissing' => '取り込む行なし',
 			'ticket.completeStamp' => '完乗',
-			'ticket.rideStamp' => '乗車',
 			_ => null,
 		} ?? switch (path) {
+			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
 			'ticket.noDate' => '日付不明',
@@ -2452,6 +2455,7 @@ extension on TranslationsJa {
 			'editRide.note' => 'メモ',
 			'editRide.fromAlighted' => '始点の駅で実際に乗車した',
 			'editRide.toAlighted' => '終点の駅で実際に降車した',
+			'editRide.endClosed' => 'この日は乗降不可',
 			'editRide.save' => '保存',
 			'editRide.delete' => '削除',
 			'editRide.unridable' => '廃止・開業前・運休または通過・記録の変更なし',
@@ -2898,10 +2902,10 @@ extension on TranslationsJa {
 			'pack.downloading' => ({required Object percent}) => 'ダウンロード中 ${percent}%',
 			'pack.cancel' => 'キャンセル',
 			'pack.verifying' => '検証中',
-			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
-			'pack.installedHint' => '次回起動時に自動で適用',
 			_ => null,
 		} ?? switch (path) {
+			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
+			'pack.installedHint' => '次回起動時に自動で適用',
 			'pack.apply' => '今すぐ適用',
 			'pack.refusedSignature' => '署名を確認できず・ダウンロードせず',
 			'pack.refusedFormat' => 'データ形式エラー・ダウンロードせず',

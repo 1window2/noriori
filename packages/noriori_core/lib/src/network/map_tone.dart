@@ -432,15 +432,23 @@ String? hubToneNode(Network network, String hub, Iterable<String> nodes, RailTon
 
 String _hubSelf(String hub) => hub.startsWith('sh_') ? hub.substring(3) : hub;
 
+/// 노드 [nodes]에 닿는 구간의 번호. 그 역에서 내린 기록이 탄 구간을 물을 때 쓴다([hubVisitState]의 `rodeAt`).
+Set<int> edgesTouching(Network network, Iterable<String> nodes) {
+  final index = _ToneIndex.of(network);
+  return {for (final node in nodes) for (final edge in index.at[node] ?? const <NetEdge>[]) edge.n};
+}
+
 /// 환승역 [hub]의 방문 상태. [hubOf]는 승강장 노드 → 환승역, [visits]는 모든 방문, [alighted]는 승하차한 노드,
-/// [edges]는 지금 칠한 탄 구간의 갈래다. 내린 노드의 갈래는 그 노드에 닿는 탄 선의 갈래이고, 닿는 탄 선이
-/// 없으면 그 노드에 서는 갈래다.
+/// [rodeAt]은 그 노드에서 승하차한 기록들이 탄 구간, [edges]는 지금 칠한 탄 구간의 갈래다. 내린 노드의 갈래는 그 노드에 닿는, 거기서 내린 기록이
+/// 탄 선의 갈래이고, 그런 선이 없으면 그 노드에 서는 갈래다. JR과 다른 회사가 함께 쓰는 노드(富山)를 한 갈래로 지나기만 하고 다른 갈래에서 내렸으면
+/// 내린 갈래만이다.
 HubVisitState hubVisitState(
   Network network, {
   required String hub,
   required Map<String, String> hubOf,
   required Iterable<HubVisitRow> visits,
   required Iterable<String> alighted,
+  required Map<String, Set<int>> rodeAt,
   required RiddenEdgeTones edges,
   required String day,
 }) {
@@ -467,8 +475,10 @@ HubVisitState hubVisitState(
   final locked = <RailTone>{};
   for (final node in alighted) {
     if (hubOf[node] != hub) continue;
+    final taken = rodeAt[node] ?? const <int>{};
     final rode = {
-      for (final edge in index.at[node] ?? const <NetEdge>[]) ?edges.of(edge.n),
+      for (final edge in index.at[node] ?? const <NetEdge>[])
+        if (taken.contains(edge.n)) ?edges.of(edge.n),
     };
     final at = rode.isNotEmpty ? rode : servingTones(network, node, day: day);
     locked.addAll(at.isEmpty ? const {RailTone.other} : at);

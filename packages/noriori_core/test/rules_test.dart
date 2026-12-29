@@ -196,6 +196,14 @@ void main() {
       expect(percentLabel(score(0, 100)), '0%');
     });
 
+    test('거리가 0인 구간뿐이어도 다 탔으면 100%다', () {
+      Score zero(int ridden, int all) => Score(numMeters: 0, denMeters: 0, numUnits: ridden, denUnits: all);
+      expect((percentLabel(zero(2, 2)), zero(2, 2).ratio, zero(2, 2).permille), ('100%', 1.0, 1000));
+      expect((percentLabel(zero(1, 2)), zero(1, 2).ratio, zero(1, 2).permille), ('<0.01%', 0.0, 0));
+      expect((percentLabel(zero(0, 2)), zero(0, 2).ratio, zero(0, 2).permille), ('0%', 0.0, 0));
+      expect((percentLabel(zero(0, 0)), zero(0, 0).permille), ('0%', 0));
+    });
+
     test('보통은 소수 한 자리이고 내림이다', () {
       expect(percentLabel(score(7500, 20600)), '36.4%');
       expect(percentLabel(score(999999, 1000000)), '99.9%');

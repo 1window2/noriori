@@ -264,7 +264,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                   isFrom: stop.index == state.from?.index,
                   isTo: stop.index == state.to?.index,
                   mark: marks.of(network, stop.node),
-                  passing: state.passes(stop.node),
+                  passing: state.passes(index),
                   away: state.stopsAway(stop),
                   above: stem(index - 1),
                   below: stem(index),

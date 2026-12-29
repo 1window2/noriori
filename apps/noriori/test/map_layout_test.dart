@@ -551,6 +551,74 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
+    testWidgets('느린 엔진에서 갱신 하나는 시작할 때의 상태를 끝까지 그리고, 그사이 바뀐 것은 다음 갱신이 처음부터 그린다', (tester) async {
+      useFakeMap();
+      await _pump(tester, _container(), size: const Size(390, 844));
+      final map = fakeMaps.single;
+      map.styleLoaded();
+      await _untilPainted(tester, map);
+      final chip = pill(AppLocale.ko.buildSync().map.chip.ridden);
+      Future<List<String>> sentBy(Future<void> Function() act) async {
+        map.sent.clear();
+        await act();
+        await _settle(tester);
+        return [for (final (id, value) in map.sent) '$id ${jsonEncode(value)}'];
+      }
+
+      final on = await sentBy(() => tester.tap(chip));
+      final off = await sentBy(() => tester.tap(chip));
+      expect(on, isNotEmpty);
+      expect(off, isNotEmpty);
+      final both = await sentBy(() async {
+        final gate = map.filterGate = Completer<void>();
+        await tester.tap(chip);
+        await _settle(tester);
+        await tester.tap(chip);
+        await tester.pump();
+        map.filterGate = null;
+        gate.complete();
+      });
+      expect(both, [...on, ...off]);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('테마를 거듭 바꾸면 앞 테마의 늦은 그림이 지금 테마의 이름으로 올라오지 않고, 새 스타일이 올라올 때까지 층에 보내지 않는다', (tester) async {
+      useFakeMap();
+      final container = _container();
+      await _pump(tester, container, size: const Size(390, 844));
+      final map = fakeMaps.single;
+      final gate = map.imageGate = Completer<void>();
+      map.styleLoaded();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await _settle(tester);
+      // 앞 테마의 그림을 올리는 사이에 어두운 테마가 된다
+      await _pump(tester, container, size: const Size(390, 844), brightness: Brightness.dark);
+      map.sent.clear();
+      map.imageGate = null;
+      gate.complete();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await _settle(tester);
+      await tester.tap(pill(AppLocale.ko.buildSync().map.chip.ridden));
+      await _settle(tester);
+      expect(map.sent, isEmpty, reason: '스타일이 올라오는 동안');
+      expect(map.images.where((name) => name.endsWith('-dark')), isEmpty);
+
+      map.images.clear();
+      map.filters.clear();
+      map.styleLoaded();
+      await _untilPainted(tester, map);
+      final style = map.updates.lastWhere((update) => update.containsKey('styleString'))['styleString'] as String;
+      final named = RegExp(r'"icon-image":"([^"]+)"').allMatches(style).map((match) => match.group(1)!).where((name) => name.startsWith('tail') || name.startsWith('hub-blocker')).toSet();
+      expect(named, {'tail-dark', 'tail-ridden-dark', 'hub-blocker-dark'});
+      expect(map.images.toSet(), containsAll(named));
+      expect(map.images.where((name) => name.endsWith('-light')), isEmpty);
+      expect(map.visible[railLayer], isFalse, reason: '올라오는 사이에 누른 「승차만」도 그린다');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('히트맵을 켠 채 테마가 바뀌고 새 스타일을 읽는 사이에 꺼도 히트맵이 남지 않는다', (tester) async {
       useFakeMap();
       final container = _container();

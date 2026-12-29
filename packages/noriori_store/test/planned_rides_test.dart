@@ -300,4 +300,65 @@ void main() {
     final back = BackupFile.decode(file.encode());
     expect(back.contents.settings[plannedAckSetting], '2027-01-02');
   });
+
+  test('여정의 앞뒤 날짜는 그 날짜가 될 수 있는 첫날과 끝날로 견주고, 적힌 정밀도 그대로 보인다', () async {
+    Trip trip(String id, int at) => Trip(tripId: TripId(id), title: id, createdAt: at, updatedAt: at, deviceId: 'dev');
+    await store.apply(Change(before: const [], after: [
+      for (final (i, id) in const ['month', 'decade', 'none', 'mixed', 'later'].indexed) trip(id, _saved + i),
+      // 5월의 어느 날과 5월 20일: 끝날은 31일인 「2026-05-XX」가 뒤다
+      _ride('m1', 'a', 'b', '2026-05-XX', trip: const TripId('month')),
+      _ride('m2', 'b', 'c', '2026-05-20', trip: const TripId('month')),
+      _ride('m3', 'c', 'd', '2026-04-30', trip: const TripId('month')),
+      _ride('d1', 'a', 'b', '2019-XX-XX', trip: const TripId('decade')),
+      _ride('d2', 'b', 'c', '2019-07-01', trip: const TripId('decade')),
+      _ride('n1', 'a', 'b', null, trip: const TripId('none')),
+      _ride('x1', 'a', 'b', '2026-05-25', trip: const TripId('mixed')),
+      _ride('x2', 'b', 'c', null, trip: const TripId('mixed')),
+      _ride('l1', 'a', 'b', '2026-06-01', trip: const TripId('later')),
+    ]));
+    final trips = await queries.watchTrips(today: _today).first;
+    expect(
+      [for (final t in trips) (t.title, t.firstDate, t.lastDate, t.undatedRides)],
+      [
+        ('later', '2026-06-01', '2026-06-01', 0),
+        ('month', '2026-04-30', '2026-05-XX', 0),
+        ('mixed', '2026-05-25', '2026-05-25', 1),
+        ('decade', '2019-XX-XX', '2019-XX-XX', 0),
+        ('none', null, null, 1),
+      ],
+    );
+  });
+
+  test('내린 역에 닿는 탄 선은 거기서 내린 기록의 것만 잇는다', () async {
+    // b에서 내린 기록은 a–b이고, b를 지나기만 한 기록은 a–c다
+    await store.apply(Change(before: const [], after: [
+      _ride('off', 'a', 'b', '2015-03-14'),
+      _ride('plan', 'b', 'c', '2027-03-14'),
+    ]));
+    Future<Map<String, Set<int>>> at(Set<String> nodes, Set<int> edges) => queries.watchAlightedEdges(today: _today, nodes: nodes, edges: edges).first;
+    expect(await at({'b'}, {1, 2}), {'b': {1}}, reason: '예정 기록은 들지 않는다');
+    await store.apply(Change(before: const [], after: [_ride('pass', 'a', 'd', '2016-03-14')]));
+    expect(await at({'b'}, {1, 2}), {'b': {1}}, reason: '지나기만 한 기록의 b–c는 들지 않는다');
+    await store.apply(Change(before: const [], after: [_ride('on', 'b', 'c', '2017-03-14')]));
+    expect(await at({'b', 'd'}, {1, 2, 3}), {'b': {1, 2}, 'd': {1, 2, 3}}, reason: '그 역에 닿는지는 부른 쪽이 본다');
+    expect(await at(const {}, {1}), isEmpty);
+    expect(await at({'b'}, const {}), isEmpty);
+  });
+
+  test('되돌리면 백업에 드는 설정도 스냅샷의 값이고, 기기 설정은 그대로다', () async {
+    final settings = SettingStore(db);
+    await settings.write('theme', 'light');
+    await settings.write('device_id', '이 기기');
+    final snapshot = await store.snapshot();
+    // 병합이 채운 설정과 그 뒤에 바꾼 설정
+    await settings.write('theme', 'dark');
+    await settings.write('carryover', 'off');
+    await settings.write('device_id', '그대로');
+    expect((await store.previewRevert(snapshot)).settings, 2);
+    await store.revertTo(snapshot);
+    expect(await settings.read('theme'), 'light');
+    expect(await settings.read('carryover'), isNull);
+    expect(await settings.read('device_id'), '그대로');
+    expect((await store.previewRevert(snapshot)).settings, 0);
+  });
 }

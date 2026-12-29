@@ -37,8 +37,8 @@ void main() {
   Future<(RideId, List<Ride>)> saved() async {
     later();
     final found = await journey('n_yokohama', 'n_omiya');
-    final change = await container.read(journeyCommandsProvider).save(found,
-        title: '한 번에', date: '2026-05-02', alight: List.filled(found.legs.length - 1, true));
+    final change = (await container.read(journeyCommandsProvider).save(found,
+        title: '한 번에', date: '2026-05-02', alight: List.filled(found.legs.length - 1, true))).change;
     final rides = change!.after.whereType<Ride>().toList();
     return (rides.first.rideId, rides);
   }

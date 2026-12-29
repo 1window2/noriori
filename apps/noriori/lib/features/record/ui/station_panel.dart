@@ -178,6 +178,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   bool _gone = false;
   int _pointers = 0;
 
+  /// 고른 역이 바뀐 차례. 다 내려간 뒤의 마무리([_dismissed])가 그사이 새로 고른 역을 닫지 않게 견준다
+  int _targets = 0;
+
   /// 프로그램이 옮기는 중인 차례. 0이면 옮기지 않는다.
   int _moving = 0;
   int _moves = 0;
@@ -211,7 +214,10 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     }
     if (target != old.target) {
       _target = target;
+      _targets++;
       _full = false;
+      // 다 내려간 그 프레임에 새 역을 골랐다. 바닥에서 다시 올라온다
+      if (_gone) _gone = _opened = false;
       // 같은 역을 다시 눌렀거나 닫히던 중에 다시 열었으면 새로 잴 것이 없어 바로 접힌 자리로 간다
       WidgetsBinding.instance.addPostFrameCallback((_) => _retarget());
     }
@@ -266,8 +272,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   void _dismissed() {
     if (_gone) return;
     _gone = true;
+    final closing = _targets;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || closing != _targets) return;
       if (widget.target != null) ref.read(stationPanelProvider.notifier).close();
       widget.onClosed();
     });
@@ -291,7 +298,8 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     }
     if (!mounted || turn != _moving) return;
     _moving = 0;
-    if (px == 0) return _dismissed();
+    // 내려가는 사이 새 역을 골랐으면 그 역의 자리로 간다([didUpdateWidget])
+    if (px == 0) return widget.target == null ? _dismissed() : null;
     _followed();
   }
 

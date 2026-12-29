@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart' show spoken;
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
@@ -169,6 +170,51 @@ void main() {
       final rides = (await savedRides(app, rig)).where((ride) => ride.createdAt > RealPack.now - 30000).toList();
       expect([for (final ride in rides) ride.namedTrainId?.value], ['nt_hamakaze', 'nt_hamakaze']);
       expect({rides.first.legs.first.fromNode.value, rides.last.legs.first.fromNode.value}, {'n_osaka', 'n_himeji'});
+    });
+  });
+
+  test('저장할 때 열차가 떨어지는 왕복: 떨어질 열차를 떼고 본 돌아오는 길은 그대로 저장되고, 떼지 않고 본 길은 오류가 아니라 결과로 알린다', () async {
+    final container = rig.container();
+    addTearDown(container.dispose);
+    await container.read(deviceIdProvider.future);
+    const day = '2026-12-20';
+    // 하루카가 서지 않는 新今宮에서 내린 길
+    final journey = planJourney(rig.network, 'n_kyoto', 'n_kansai_airport', date: DateSpan.parse(day), today: '2026-12-21', via: const ['n_tennoji']) as Journey;
+    final trains = List<String?>.filled(journey.legs.length, 'nt_haruka');
+    var dropped = 0;
+    for (var at = 0; at + 1 < journey.legs.length; at++) {
+      final alight = [for (var i = 0; i + 1 < journey.legs.length; i++) i == at];
+      final kept = keptTrains(rig.network, journey, alight, services: const [], trains: trains, date: day);
+      if (kept.every((train) => train != null)) continue;
+      final back = planWayBack(rig.network, journey, date: day, alight: alight, trains: kept);
+      // 그 역에 한 방향만 서면(福島) 돌아올 수 없고 화면이 왕복을 막는다
+      if (!back.exact) continue;
+      dropped++;
+      RealPack.now += 60000;
+      final outcome = await container.read(journeyCommandsProvider).save(journey, title: '왕복', date: day, alight: alight, trains: trains, back: back);
+      expect(outcome, isA<JourneySaved>(), reason: journey.legs[at].to);
+      final raw = planWayBack(rig.network, journey, date: day, alight: alight, trains: trains);
+      expect(await container.read(journeyCommandsProvider).save(journey, title: '왕복', date: day, alight: alight, trains: trains, back: raw), isA<JourneySaveOutcome>());
+    }
+    expect(dropped, greaterThan(0));
+  }, skip: noPack);
+
+  testWidgets('왕복 거리는 두 길의 합이다: 시라사기는 내려갈 때 新垂井, 올라올 때 垂井를 지난다', skip: noPack != null, (tester) async {
+    RealPack.now += 60000;
+    await openAt(tester, rig, '/journey?from=n_nagoya&to=n_maibara', size: tall, (app) async {
+      await until(app, () => trainRow().evaluate().isNotEmpty);
+      await tap(app, trainRow());
+      await tap(app, optionOf('시라사기'));
+      expect(rowValue(tester), '시라사기');
+      await tap(app, find.byType(JourneyRoundTripBox));
+      await until(app, () => keyed('journey-round-trip-km').evaluate().isNotEmpty);
+      final told = spoken(tester.widget<Text>(keyed('journey-round-trip-km')).data!);
+      await save(app);
+      final rides = (await savedRides(app, rig)).where((ride) => ride.createdAt > RealPack.now - 30000).toList();
+      final interpreter = RideInterpreter(rig.network);
+      final km = [for (final ride in rides) interpreter.ride(ride).km10!];
+      expect(km, hasLength(2));
+      expect(told, contains(kmLabel((km[0] + km[1]) * 100)));
     });
   });
 
@@ -380,11 +426,11 @@ void main() {
             ...trains.resolve(second, 'n_shin_osaka', to, date: day).initial!.legs,
           ];
           final journey = storedJourney(rig.network, legs, date: date);
-          final change = await app.container.read(journeyCommandsProvider).save(journey, title: '묶음', date: date, alight: [
+          final change = (await app.container.read(journeyCommandsProvider).save(journey, title: '묶음', date: date, alight: [
             for (var i = 0; i + 1 < legs.length; i++) i == 0,
           ], trains: [
             for (var i = 0; i < legs.length; i++) i == 0 ? 'nt_nozomi' : second,
-          ]);
+          ])).change;
           return change!.after.whereType<Ride>().first.journeyId!.value;
         }))!;
 
@@ -498,8 +544,8 @@ void main() {
         ...trains.resolve('nt_nozomi', 'n_tokyo', 'n_shin_osaka', date: day).initial!.legs,
         ...trains.resolve('nt_haruka', 'n_shin_osaka', 'n_kansai_airport', date: day).initial!.legs,
       ];
-      final change = await container.read(journeyCommandsProvider).save(storedJourney(rig.network, legs, date: date),
-          title: '묶음', date: date, alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0], trains: [first, for (var i = 1; i < legs.length; i++) second]);
+      final change = (await container.read(journeyCommandsProvider).save(storedJourney(rig.network, legs, date: date),
+          title: '묶음', date: date, alight: [for (var i = 0; i + 1 < legs.length; i++) i == 0], trains: [first, for (var i = 1; i < legs.length; i++) second])).change;
       return (change!.after.whereType<Ride>().first.journeyId!.value, legs);
     }
 
@@ -551,8 +597,8 @@ void main() {
         addTearDown(container.dispose);
         await container.read(deviceIdProvider.future);
         RealPack.now += 60000;
-        final change = await container.read(journeyCommandsProvider).save(storedJourney(rig.network, legs, date: date),
-            title: '묶음', date: date, alight: [for (var i = 0; i + 1 < legs.length; i++) legs[i].toNode.value == station], trains: List.filled(legs.length, 'nt_haruka'));
+        final change = (await container.read(journeyCommandsProvider).save(storedJourney(rig.network, legs, date: date),
+            title: '묶음', date: date, alight: [for (var i = 0; i + 1 < legs.length; i++) legs[i].toNode.value == station], trains: List.filled(legs.length, 'nt_haruka'))).change;
         final rides = change!.after.whereType<Ride>().toList();
         expect(rides.any((ride) => ride.legs.last.toNode.value == station && ride.toAlighted), isTrue, reason: station);
         expect({for (final ride in rides) ride.namedTrainId?.value}, {kept ? 'nt_haruka' : null}, reason: station);
@@ -627,7 +673,7 @@ void main() {
           seq: 0, lineId: leg.lineId, routeId: leg.routeId, fromNode: NodeId(from), toNode: NodeId(to), direction: leg.direction, lineLabel: '', fromLabel: '', toLabel: '');
       final legs = [found.first, part(found.last, found.last.fromNode.value, 'n_akashi'), part(found.last, 'n_akashi', 'n_himeji')];
       final journey = storedJourney(rig.network, legs, date: date);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '묶음', date: date, alight: [true, true]);
+      final change = (await container.read(journeyCommandsProvider).save(journey, title: '묶음', date: date, alight: [true, true])).change;
       final made = change!.after.whereType<Ride>().toList();
       expect([for (final ride in made) [for (final node in ride.transferNodes) node.value]], [<String>[], ['n_akashi']]);
       final key = made.first.journeyId!.value;

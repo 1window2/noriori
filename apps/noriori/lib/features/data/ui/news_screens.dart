@@ -14,7 +14,7 @@ import '../controller/news_controller.dart';
 
 String _describe(BuildContext context, WidgetRef ref, NewsItem item, NewsData data) {
   final t = context.t.news;
-  final line = nameIn(ref.read(nameBookProvider).lines, item.lineId);
+  final line = nameIn(ref.watch(nameBookProvider).lines, item.lineId);
   final station = nameIn(data.names, item.node);
   final km = kmLabel(item.meters);
   // 다 탔던 노선이 연장되면 남은 거리가 새 구간과 같다
@@ -68,7 +68,8 @@ class _NewsGateState extends ConsumerState<NewsGate> {
 
 String _changed(BuildContext context, WidgetRef ref, RideChange change) {
   final t = context.t.news;
-  final line = ref.read(nameBookProvider).lines[change.lineId] ?? change.label;
+  // 이 판에서 사라진 노선은 저장된 이름이다. 그것도 내부 ID나 다른 언어의 「이름 없음」이면 지금 언어의 「이름 없음」이다
+  final line = ref.watch(nameBookProvider).lines[change.lineId] ?? savedName(change.label, change.lineId);
   final before = change.before;
   final after = change.after;
   if (change.statusChanged || change.dateChanged || before == null || after == null) {
@@ -144,7 +145,7 @@ class NewsHistoryScreen extends ConsumerWidget {
       appBar: AppBar(title: AppBarTitle(t.history)),
       body: switch (ref.watch(newsHistoryProvider)) {
         AsyncValue(hasValue: true, value: final data?) => ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               // 기록 변경이 없으면 갈래째 숨긴다
               if (data.changes.isNotEmpty) ...[

@@ -36,8 +36,14 @@ abstract final class SelectorRuler {
   /// 접힌 선형 안의 분기·끝 이어짐은 폭을 절반으로 줄여 그린다. 글자 칸을 침범하지 않는다 (DESIGN §8.3).
   /// 줄을 지을 때 정해 그림판에 넘긴다([FoldAware.compact]). 그리는 동안 뒤집는 전역 값을 두지 않는다.
   static double stem(bool compact) => compact ? 84.0 : stemX;
-  static double node(bool compact) => compact ? 93.0 : nodeX;
   static double curve(bool compact) => compact ? 4.0 : bend;
+
+  /// 분기 줄의 원. 접힌 선형 안에서 병주 선이 함께 지나는 줄([lane])은 병주 선에서 나온 곡선이 들어가게 조금 더 바깥이다.
+  /// 언제나 병주 선 + 곡선이 원의 왼쪽 끝 안이고, 병주 선은 분기 줄기보다 4 바깥이다
+  static double node(bool compact, {bool lane = false}) => compact ? (lane ? 97.0 : 93.0) : nodeX;
+  static double lane(bool compact) => compact ? 88.0 : laneX;
+  static double laneCurve(bool compact) => compact ? 4.0 : laneBend;
+  static double laneDot(bool compact) => compact ? 3.0 : laneDotRadius;
 }
 
 /// 접힌 선형 안에서 폭을 줄여 그리는 그림판. 접힌 선형 칸으로 옮기는 쪽(FoldPainter)이 값이 맞는지 본다.
@@ -225,13 +231,14 @@ List<LaneMark> laneDots(List<LaneMark> lanes) => [
     ];
 
 /// 줄을 지나는 병주 선. 상대의 기점·종점에서는 역 노드에서 점까지 짧게 이어지고 점에서 꺾인다 (사용자 결정 2026-12-01).
-void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style, double centerY) {
+/// 접힌 선형 안의 줄([compact])은 그 선형의 폭에 맞춘 자리에 긋는다.
+void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style, double centerY, {bool compact = false}) {
   if (style == null || lanes.isEmpty) return;
   final y = centerY;
+  final lx = SelectorRuler.lane(compact);
   // 병주 선은 겹치는 칸에서 하나라 같은 자리에 여러 상대가 지날 수 있다. 흐린(끝난) 상대를 먼저 그려 현행 선이 위에 오게 한다
   final ordered = [...lanes.where((mark) => mark.gone), ...lanes.where((mark) => !mark.gone)];
   for (final mark in ordered) {
-    const lx = SelectorRuler.laneX;
     final paint = _stroke(mark.gone ? style.gone : style.color, 2.5);
     final (from, to) = switch (mark.role) {
       LaneRole.pass || LaneRole.stop => (mark.up ? 0.0 : y, mark.down ? size.height : y),
@@ -244,7 +251,7 @@ void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style
     }
   }
   for (final mark in laneDots(lanes)) {
-    _dot(canvas, Offset(SelectorRuler.laneX, y), SelectorRuler.laneDotRadius, mark.gone ? style.gone : style.color, style.background);
+    _dot(canvas, Offset(lx, y), SelectorRuler.laneDot(compact), mark.gone ? style.gone : style.color, style.background);
   }
 }
 
@@ -340,7 +347,7 @@ class StopPainter extends CustomPainter implements FoldAware {
     final sx = SelectorRuler.stem(compact);
     // 끝 역 너머로 줄기가 이어지면(폐지 구간·열람 전용 줄) 끝 이어짐은 분기처럼 어깨로 비켜 나간다
     final up = stemUp ?? (above != null ? eu : null);
-    final r = laneStyle != null && laneDots(lanes).isNotEmpty ? SelectorRuler.laneBend : SelectorRuler.curve(compact);
+    final r = laneStyle != null && laneDots(lanes).isNotEmpty ? SelectorRuler.laneCurve(compact) : SelectorRuler.curve(compact);
     void shoulder(Color color, double sign) => canvas.drawPath(
           Path()
             ..moveTo(x, y)
@@ -352,7 +359,7 @@ class StopPainter extends CustomPainter implements FoldAware {
     if (up != null) shoulder(up, -1);
     final down = stemDown ?? (below != null ? ed : null);
     if (down != null) shoulder(down, 1);
-    paintLanes(canvas, size, lanes, laneStyle, y);
+    paintLanes(canvas, size, lanes, laneStyle, y, compact: compact);
     final n = dots.length;
     if (n > 0) {
       final gap = _dotGap;
@@ -402,7 +409,7 @@ class StopPainter extends CustomPainter implements FoldAware {
     if (dots.isEmpty && stops.isEmpty) return null;
     const x = SelectorRuler.trunkX, cr = SelectorRuler.capsuleRadius;
     final left = dots.isEmpty ? x : x - SelectorRuler.nodeGap - _dotGap * (dots.length - 1);
-    final right = stops.isEmpty ? x : SelectorRuler.laneX;
+    final right = stops.isEmpty ? x : SelectorRuler.lane(compact);
     return Rect.fromLTRB(left - cr, y - cr, right + cr, y + cr);
   }
 
@@ -498,17 +505,17 @@ class BranchPainter extends CustomPainter implements FoldAware {
     }
     final sx = SelectorRuler.stem(compact);
     final r = SelectorRuler.curve(compact);
-    final q = SelectorRuler.node(compact);
+    final q = SelectorRuler.node(compact, lane: parallel || (laneStyle != null && lanes.isNotEmpty));
     final y = centerY;
     // 흐린(끝난) 상대의 갈래는 현행 병주 선보다 먼저 그려 덮지 않는다 (高速神戸 山陽 ~2010이 阪神 선을 덮었다, 2026-11-30)
-    if (!parallel || color != goneColor) paintLanes(canvas, size, lanes, laneStyle, y);
+    if (!parallel || color != goneColor) paintLanes(canvas, size, lanes, laneStyle, y, compact: compact);
     if (parallel) {
-      const lx = SelectorRuler.laneX;
+      final lx = SelectorRuler.lane(compact);
       final past = stemPast;
       if (past != null) canvas.drawLine(Offset(sx, 0), Offset(sx, size.height), _stroke(past, 2.5));
       // 바깥 줄로 가는 다른 병주 상대는 같은 병주 선을 그대로 지나간다(병주 선은 겹치는 칸에서 하나다, 사용자 결정 2026-11-20)
       void throughLine() {
-        if (stacked) canvas.drawLine(const Offset(lx, 0), Offset(lx, size.height), _stroke(through, 2.5));
+        if (stacked) canvas.drawLine(Offset(lx, 0), Offset(lx, size.height), _stroke(through, 2.5));
       }
 
       if (color != goneColor) throughLine();
@@ -526,7 +533,7 @@ class BranchPainter extends CustomPainter implements FoldAware {
       canvas.drawPath(path, _stroke(color, 2.5));
       if (color == goneColor) {
         throughLine();
-        paintLanes(canvas, size, lanes, laneStyle, y);
+        paintLanes(canvas, size, lanes, laneStyle, y, compact: compact);
       }
       canvas.drawCircle(Offset(q, y), 5, Paint()..color = background);
       canvas.drawCircle(Offset(q, y), 5, _stroke(color, 1.5));
@@ -622,13 +629,13 @@ class EndPainter extends CustomPainter implements FoldAware {
     paintTrunk(canvas, trunk, 0, size.height);
     final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem(compact);
     final y = size.height / 2;
-    paintLanes(canvas, size, lanes, laneStyle, y);
+    paintLanes(canvas, size, lanes, laneStyle, y, compact: compact);
     Offset at(double d) => Offset(x, up ? size.height - d : d);
     if (parallel) {
       // 끝 너머로 이어지는 병주 상대(오사카 순환선 신이마미야 → 간사이 본선 텐노지)는 끝 이어짐이다. 이어지는 것은 그 병주 노선뿐이라
       // 병주 선만 곧게 내어 옅어지게 그리고, 이 계통의 줄기는 끝 역에서 끝난다. 줄기까지 내리면 두 노선이 따로 직통하는 것처럼 보였다
       // (사용자 지적 2026-11-21: 병주 선만 꺾여 길이가 달랐던 것 → 줄기도 내렸던 것 → 줄기는 내리지 않음). 바깥의 다른 끝 이어짐으로 가는 줄기는 그대로 긋는다
-      const lx = SelectorRuler.laneX;
+      final lx = SelectorRuler.lane(compact);
       final len = math.min(size.height, 40.0);
       Offset lat(double d) => Offset(lx, up ? size.height - d : d);
       if (trunkThrough) {
@@ -649,7 +656,7 @@ class EndPainter extends CustomPainter implements FoldAware {
       // 접힌 선형 안의 끝 이어짐은 곧게 옅어지는 선만 두면 이어지는 글줄이 선형 칸에서 떠 보였다(r_utsube_line 諏訪–赤堀).
       // 분기 줄([BranchPainter])과 같이 줄기에서 글줄 쪽으로 꺾어 작은 고리로 끝맺는다 (10-2회차 A5)
       final r = SelectorRuler.curve(compact);
-      final q = SelectorRuler.node(compact);
+      final q = SelectorRuler.node(compact, lane: laneStyle != null && lanes.isNotEmpty);
       final mid = size.height / 2;
       final path = up
           ? (Path()
@@ -680,14 +687,18 @@ class EndPainter extends CustomPainter implements FoldAware {
 }
 
 /// 열람 전용 역과 안내 상자의 그림.
-class PlainPainter extends CustomPainter {
+class PlainPainter extends CustomPainter implements FoldAware {
   const PlainPainter({
     required this.above,
     required this.below,
     this.node,
     this.lanes = const [],
     this.laneStyle,
+    this.compact = false,
   });
+
+  @override
+  final bool compact;
 
   /// 열람 전용 역 줄의 원 높이. 그 줄에 걸리는 괄호 갈고리도 이 값을 쓴다.
   static const nodeY = 18.0;
@@ -703,7 +714,7 @@ class PlainPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     paintTrunk(canvas, above, 0, nodeY);
     paintTrunk(canvas, below, nodeY, size.height);
-    paintLanes(canvas, size, lanes, laneStyle, nodeY);
+    paintLanes(canvas, size, lanes, laneStyle, nodeY, compact: compact);
     final color = node;
     if (color != null) {
       canvas.drawCircle(const Offset(SelectorRuler.trunkX, nodeY), 4.5,

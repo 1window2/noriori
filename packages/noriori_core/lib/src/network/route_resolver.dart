@@ -158,13 +158,28 @@ final class RouteResolver {
 
     /// 저장된 기록을 읽는다. 그 뒤 판에서 계통의 끝 역이 옛 자리 노드로 갈리거나 옛 선형이 다른 계통으로 떨어져 나갔어도 읽을 때만 이어 준다([_rerouted]).
     bool stored = false,
+
+    /// 저장된 기록의 끝 역이 그날 서지 않으면 같은 역의 다른 노드로도 읽는가. 날짜를 고칠 수 있는지 볼 때([RideInterpreter.unridable])는 끈다:
+    /// 옮기기 전 자리를 고른 기록의 날짜를 옮긴 뒤로 고치면 그날 탈 수 없는 것이다.
+    bool siblings = true,
   }) {
     final day = network.rideDate(date);
     Expansion on(DateSpan? at) {
       Expansion walk(String from, String to) => expand(routeId, from, to,
           date: at, direction: direction, asOf: asOf, resolveUnknown: resolveUnknown, askDirection: askDirection);
       final found = walk(a, b);
-      return stored && found.reason == ExpandReason.noPathEver ? _rerouted(routeId, a, b, at, walk) ?? found : found;
+      if (!stored) return found;
+      final seen = at != null && at.isDay ? at : network.rideDate(asOf) ?? at;
+      if (_moved(routeId, a, b, seen) case (final x, final y)?) {
+        final there = walk(x, y);
+        if (there.status != ResolveStatus.invalid && there.status != ResolveStatus.unknownRef) return there;
+      }
+      return switch (found.reason) {
+            ExpandReason.noPathEver => _rerouted(routeId, a, b, at, seen, walk),
+            ExpandReason.noPathOnDate => _divided(routeId, a, b, seen, walk, siblings: siblings),
+            _ => null,
+          } ??
+          found;
     }
 
     var result = on(day);
@@ -181,10 +196,12 @@ final class RouteResolver {
 
   /// 어느 날에도 그 계통에 길이 없는 저장된 구간을 읽는 길. 저장된 원본은 고치지 않는다. 없으면 null이다.
   ///
-  /// 1. 끝 역이 옛 자리에서 옮겨 온 역이고 그 계통은 옛 자리만 지난다: 옛 자리로 읽는다(美濃町線 옛 선형의 梅林 → 梅林(旧)).
-  /// 2. 같은 노선의 다른 계통에 끝 역이 있다: 계통을 넘어 펼친다(揖斐線 忠節(旧)가 본선에서 옛 선형 계통으로 떨어져 나감).
-  /// 3. 끝 역이 옛 자리이고 그 계통은 새 자리만 지난다: 새 자리로 읽는다.
-  Expansion? _rerouted(String routeId, String a, String b, DateSpan? date, Expansion Function(String from, String to) walk) {
+  /// 1. 끝 역이 두 시설로 나뉘었다: 그 계통의 시설로 읽는다(小田原市内線 小田原, [Network.aliasesOf]).
+  /// 2. 끝 역이 옛 자리에서 옮겨 온 역이고 그 계통은 옛 자리만 지난다: 옛 자리로 읽는다(美濃町線 옛 선형의 梅林 → 梅林(旧)).
+  /// 3. 같은 노선의 다른 계통에 끝 역이 있다: 계통을 넘어 펼친다(揖斐線 忠節(旧)가 본선에서 옛 선형 계통으로 떨어져 나감).
+  /// 4. 끝 역이 옛 자리이고 그 계통은 새 자리만 지난다: 새 자리로 읽는다.
+  /// 5. 그 계통이 같은 역의 다른 노드를 지난다: 그 노드로 읽는다.
+  Expansion? _rerouted(String routeId, String a, String b, DateSpan? date, DateSpan? on, Expansion Function(String from, String to) walk) {
     String now(String id) => network.resolveId(id).id;
     final (route, from, to) = (now(routeId), now(a), now(b));
     final line = network.routes[route]?.lineId;
@@ -203,9 +220,51 @@ final class RouteResolver {
       return found.reason == ExpandReason.noPathEver ? null : found;
     }
 
-    return swapped((node) => [for (final move in network.movesInto(node)) move.oldNode]) ??
+    return _divided(routeId, a, b, on, walk, siblings: false) ??
+        swapped((node) => [for (final move in network.movesInto(node)) move.oldNode]) ??
         across() ??
-        swapped((node) => [for (final move in network.movesFrom(node)) move.newNode]);
+        swapped((node) => [for (final move in network.movesFrom(node)) move.newNode]) ??
+        swapped(network.stationNodes) ??
+        // 나뉜 역이 그 기간 밖의 날짜로 적혔다: 그날에는 없는 길이라고 알리고, 부른 쪽이 날짜 모름으로 다시 읽는다
+        swapped((node) => network.aliasesOf(route, node, null));
+  }
+
+  /// 두 시설이 모두 그 계통에 있는 나뉜 역(真田傍陽線의 上田과 電鉄上田): 저장된 끝 역이 그날 서지 않고 대응하는 시설이 서면 그 시설이다. 두 자리 사이의
+  /// 0 km 칸으로 길은 이어지지만, 그대로 읽으면 그날 서지 않는 역에서 탄 것이 되어 날짜를 잃는다. 바꿀 것이 없으면 null이다.
+  (String, String)? _moved(String routeId, String a, String b, DateSpan? on) {
+    if (on == null) return null;
+    String now(String id) => network.resolveId(id).id;
+    final (route, from, to) = (now(routeId), now(a), now(b));
+    String at(String node) =>
+        network.stopsOn(route, node, on) ? node : network.aliasesOf(route, node, on).where((other) => network.stopsOn(route, other, on)).firstOrNull ?? node;
+    final (x, y) = (at(from), at(to));
+    return x == y || (x == from && y == to) ? null : (x, y);
+  }
+
+  /// 나뉜 역으로 저장된 구간을 읽는 길. 끝 역을 그날 그 계통의 시설([Network.aliasesOf])로 바꿔 보고, [siblings]면 그 계통이 지나는 같은 역의 다른
+  /// 노드로도 바꿔 본다(그날 옛 자리나 새 자리에 섰다). 바꾼 길이 그날 있을 때만이고, 없으면 null이다.
+  Expansion? _divided(String routeId, String a, String b, DateSpan? on, Expansion Function(String from, String to) walk, {required bool siblings}) {
+    String now(String id) => network.resolveId(id).id;
+    final (route, from, to) = (now(routeId), now(a), now(b));
+    if (!network.routes.containsKey(route)) return null;
+    Set<String> aliases(String node) => {...network.aliasesOf(route, node, on), node};
+    // 다른 날에 그 노드를 지나 저장된 끝까지 가는 길이 있으면(小島新田에서 小島新田(旧)로 이어지는 옛 선로) 자리를 바꾼 것이 아니라 더 간 것이다
+    final passed = siblings ? expand(routeId, a, b, askDirection: true).nodes.toSet() : const <String>{};
+    Set<String> near(String node) => {
+          ...aliases(node),
+          for (final other in network.stationNodes(node))
+            if (network.hasRow([route], other) && !passed.contains(other)) other,
+        };
+    for (final places in [aliases, if (siblings) near]) {
+      for (final x in places(from)) {
+        for (final y in places(to)) {
+          if (x == y || (x == from && y == to)) continue;
+          final found = walk(x, y);
+          if (found.status != ResolveStatus.invalid && found.status != ResolveStatus.unknownRef) return found;
+        }
+      }
+    }
+    return null;
   }
 
   /// 선택기에서 고른 두 역을 펼친다. 계통 끝은 승하차 불가 끝 노드까지라 그 계통 안에서 펼친다 (5번 결정 2026-11-19).
@@ -373,9 +432,10 @@ final class RouteResolver {
   bool _refusesAt(String routeId, String node, String direction, DateSpan? day, {required bool departing}) =>
       network.stopDirectionOf(routeId, node, day)?.refuses(direction, departing: departing) ?? false;
 
-  /// 닫힌 계통 한 바퀴. 올가미는 고리 부분만 돈다 (DESIGN §2.8 G).
+  /// 닫힌 계통 한 바퀴. 올가미는 고리 부분만 돈다 (DESIGN §2.8 G). 고리 밖 줄기역([start])에서는 돌 수 없다(大江戸線 光が丘).
   Expansion lap(String routeId, String start, {DateSpan? date, String direction = seqUp}) {
     final ring = ringNodes(routeId);
+    if (!ring.contains(start)) return const Expansion(status: ResolveStatus.invalid, reason: ExpandReason.sameNode, meters: 0);
     final stops = network.stops(routeId);
     final edges = <String>[];
     final nodes = <String>[];
@@ -626,7 +686,7 @@ final class RouteResolver {
     final line = network.routes[routeId]!.lineId;
     final byLine = <String, List<String>>{};
     for (final edge in edges) {
-      (byLine[_lineOn(edge, line, date)] ??= []).add(edge);
+      (byLine[lineOn(edge, line, date)] ??= []).add(edge);
     }
     return [
       for (final MapEntry(:key, :value) in byLine.entries)
@@ -635,7 +695,7 @@ final class RouteResolver {
   }
 
   /// 그날의 노선. 이관 날짜에 걸친 범위 날짜면 입력한 노선을 유지한다 (DESIGN §2.8 J).
-  String _lineOn(String edge, String line, DateSpan? date) {
+  String lineOn(String edge, String line, DateSpan? date) {
     if (date == null) return line;
     final (attr, state) = network.attrOn(edge, line, date);
     if (attr == null) return line;

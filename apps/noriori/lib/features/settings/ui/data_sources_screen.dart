@@ -15,7 +15,7 @@ class DataSourcesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: EdgeInsets.fromLTRB(24, 8, 24, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           NoticeText(t.intro, style: text.bodyMedium),
           const SizedBox(height: 16),

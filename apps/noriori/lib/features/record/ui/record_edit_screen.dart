@@ -554,6 +554,15 @@ class _FormState extends ConsumerState<_Form> {
         ]);
   }
 
+  /// [after]로 저장하면 그날 탈 수 없는 기록이 되는가. 날짜나 구간을 바꿨으면 늘 보고, 승하차만 바꿨으면 고치기 전에는 탈 수 있던 기록만 본다:
+  /// 이미 그날과 맞지 않던 기록도 메모와 승하차는 고칠 수 있다 (DESIGN §2.8 J).
+  bool _refused(RideInterpreter interpreter, Ride after) {
+    final ride = widget.ride;
+    if (after.dateInput != ride.dateInput || _legsChanged) return interpreter.unridable(after);
+    if (after.fromAlighted == ride.fromAlighted && after.toAlighted == ride.toAlighted) return false;
+    return interpreter.unridable(after) && !interpreter.unridable(ride);
+  }
+
   Future<void> _save() async {
     final String? date;
     try {
@@ -596,8 +605,8 @@ class _FormState extends ConsumerState<_Form> {
             if (stops == null || stops.containsKey(node)) NodeId(node),
         ],
       );
-      // 날짜나 구간을 바꿔 그날 탈 수 없게 되면 고치지 않는다. 적은 값은 그대로 두고 빨간 카드와 경고로 알린다 (DESIGN §2.8 J)
-      if ((date != ride.dateInput || changed) && RideInterpreter(network).unridable(after)) {
+      // 날짜·구간·승하차를 바꿔 그날 탈 수 없게 되면 고치지 않는다. 적은 값은 그대로 두고 빨간 카드와 경고로 알린다 (DESIGN §2.8 J)
+      if (_refused(RideInterpreter(network), after)) {
         setState(() => _saving = false);
         await showUnridable(context, refused);
         return;
@@ -710,10 +719,18 @@ class _FormState extends ConsumerState<_Form> {
     final picked = {..._transfers, for (final node in ride.transferNodes) node.value};
     final offered = [for (final MapEntry(:key, :value) in stops.entries) if (value.present || picked.contains(key)) (node: key, name: value.name)];
     final passes = _releaseTrain ? (String _) => false : _passes(ride, draftDate);
-    // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
-    final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
+    final interpreter = RideInterpreter(network);
+    // 날짜·구간·승하차를 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
+    final unridable = _refused(interpreter, draft);
     // 두 끝이 구조상 설 수 있는 노드인가. 승하차 스위치와 구간 카드의 점이 쓴다
-    final ends = RideInterpreter(network).endStops(draft);
+    final ends = interpreter.endStops(draft);
+    // 그날 내리고 탈 수 있던 역인가. 스위치는 막지 않고 아래에 알린다: 잘못 켜 둔 값을 끌 수 있어야 한다
+    final open = interpreter.endsOpen(draft);
+    Widget? endNote({required bool stops, required bool open, TransferKind? walk}) {
+      if (!stops) return NoticeText(context.t.journey.boundaryPassed);
+      if (!open) return NoticeText(t.endClosed, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title));
+      return walk == null ? null : Text(transferWord(context, walk));
+    }
     final editable = canEditRoute(network, ride) || repicksLine(network, ride);
     final trainId = _trainId;
     final cards = ref.watch(trainCatalogProvider).value ?? const <String, TrainCard>{};
@@ -773,7 +790,7 @@ class _FormState extends ConsumerState<_Form> {
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               if (member)
                 EditJourneyHeader(
@@ -907,18 +924,14 @@ class _FormState extends ConsumerState<_Form> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.fromAlighted),
-                subtitle: !ends.from
-                    ? NoticeText(context.t.journey.boundaryPassed)
-                    : (walkFrom != null ? Text(transferWord(context, walkFrom)) : null),
+                subtitle: endNote(stops: ends.from, open: open.from, walk: walkFrom),
                 value: ends.from && (_fromAlighted || walkFrom != null),
                 onChanged: ends.from && walkFrom == null ? (value) => setState(() => _fromAlighted = value) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
-                subtitle: !ends.to
-                    ? NoticeText(context.t.journey.boundaryPassed)
-                    : (walkTo != null ? Text(transferWord(context, walkTo)) : null),
+                subtitle: endNote(stops: ends.to, open: open.to, walk: walkTo),
                 value: ends.to && (_toAlighted || walkTo != null),
                 onChanged: ends.to && walkTo == null ? (value) => setState(() => _toAlighted = value) : null,
               ),

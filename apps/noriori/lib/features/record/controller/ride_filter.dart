@@ -546,6 +546,22 @@ List<List<RideSummary>> _buckets(List<RideSummary> rides, Object? Function(RideS
   return buckets;
 }
 
+/// 탄 날짜가 이른 것부터. 날짜를 모르는 기록은 늘 맨 뒤다. 날짜는 될 수 있는 첫날, 끝날로 견주고(`2026-05-XX`는 5월 1일부터) 같으면 만든 차례다.
+List<RideSummary> oldestFirst(List<RideSummary> rides) {
+  final spans = {for (final ride in rides) if (ride.shownDate case final raw?) ride.rideId: DateSpan.parse(raw)};
+  return [...rides]..sort((a, b) {
+      final (x, y) = (spans[a.rideId], spans[b.rideId]);
+      for (final order in [
+        _nullsLast(x?.lo, y?.lo, descending: false),
+        _nullsLast(x?.hi, y?.hi, descending: false),
+        a.createdAtMs.compareTo(b.createdAtMs),
+      ]) {
+        if (order != 0) return order;
+      }
+      return a.rideId.value.compareTo(b.rideId.value);
+    });
+}
+
 int _inJourney(RideSummary a, RideSummary b) {
   final seq = (a.journeySeq ?? 0).compareTo(b.journeySeq ?? 0);
   if (seq != 0) return seq;

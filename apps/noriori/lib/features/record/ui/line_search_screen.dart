@@ -308,7 +308,7 @@ class _ResultTile extends ConsumerWidget {
     };
     // 역 줄은 그 역에 서는 운행 계통 기호를 지도 단추 왼쪽에 오른쪽 맞춤으로 단다 (1.1.0 검색 배지)
     final node = row.serviceId == null ? row.fromNode ?? row.focusNode : null;
-    final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim);
+    final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim, most: remove == null ? 3 : 1);
     final buttons = [?badges, ?map, ?remove];
     // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (DESIGN §5.4 「그날 원칙」). 누를 수 있는 줄이라 이름은 읽히는 색이다
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
@@ -336,13 +336,13 @@ class _ResultTile extends ConsumerWidget {
   }
 }
 
-/// 역 줄의 기호(노선 자신의 것 먼저, 다음은 운행 계통): 3개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
+/// 역 줄의 기호(노선 자신의 것 먼저, 다음은 운행 계통): [most]개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
 /// 나머지를 「+n」에 센다. 흐린 줄은 기호도 흐리게 둔다. 읽는 동안·계통이 없으면 아무것도 그리지 않는다.
 class _StationBadges extends ConsumerWidget {
-  const _StationBadges({required this.node, required this.lineId, required this.dim});
+  const _StationBadges({required this.node, required this.lineId, required this.dim, required this.most});
 
-  /// 한 줄에 보일 기호의 최대 수.
-  static const most = 3;
+  /// 한 줄에 보일 기호의 최대 수. 지우기 단추까지 붙는 최근 검색의 줄은 하나만 보여 역 이름의 자리를 남긴다.
+  final int most;
 
   final String node;
   final String lineId;

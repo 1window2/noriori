@@ -425,6 +425,7 @@ final class NetworkData {
     this.hubs = const {},
     this.stationNumbers = const [],
     this.nodeMoves = const [],
+    this.nodeAliases = const [],
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -528,6 +529,19 @@ final class NetworkData {
 
   /// 역의 이설 (`node_move`): 옛 자리 노드가 새 자리 노드로 이어진 날. 역 상세의 연혁이 쓴다.
   final List<NetNodeMove> nodeMoves;
+
+  /// 나뉜 역의 계통별 대응 (`route_node_alias`). 앞 판에 저장된 기록을 읽을 때만 쓴다([RouteResolver.record]의 `stored`).
+  final List<NetNodeAlias> nodeAliases;
+}
+
+/// 한 노드이던 두 시설을 나눈 뒤 한 계통에서 옛 노드가 가리키는 지금 노드. 그 기간의 기록만이다.
+final class NetNodeAlias {
+  const NetNodeAlias({required this.routeId, required this.oldNode, required this.newNode, required this.period});
+
+  final String routeId;
+  final String oldNode;
+  final String newNode;
+  final NetPeriod period;
 }
 
 /// 이설 하나. 옮긴 날은 범위일 수 있다([lo]부터 [hi]까지).

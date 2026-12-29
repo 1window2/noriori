@@ -330,6 +330,15 @@ void main() {
       expect([for (final row in rows) row.id], ['kept']);
     });
 
+    test('되돌리면 달라지는 설정을 센다. 스냅샷 뒤에 생긴 설정은 지운다', () {
+      BackupContents settings(Map<String, String> values) => BackupContents(trips: const [], rides: const [], visits: const [], settings: values);
+      final local = settings(const {'theme': 'dark', 'carryover': 'on', 'new': '1'});
+      final snapshot = settings(const {'theme': 'light', 'carryover': 'on', 'gone': 'x'});
+      expect(revertedSettings(local: local, snapshot: snapshot), {'theme': 'light', 'gone': 'x', 'new': null});
+      expect(previewRevert(local: local, snapshot: snapshot, now: 100).settings, 3);
+      expect(previewRevert(local: local, snapshot: local, now: 100).settings, 0);
+    });
+
     test('되돌린 뒤 어떤 옛 백업을 합쳐도 되돌린 값이 유지된다', () {
       final device = _Device();
       device.save(ride('a', note: '내 기록'));

@@ -272,6 +272,27 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<String>('node')});
   }
 
+  /// 역 [nodes]마다 거기서 승하차한 기록이 탄 구간 가운데 [edges]에 드는 것. 같은 기록 안에서만 잇는다: 한 기록이 지나가기만 한 역에서 다른 기록이
+  /// 내렸으면 지나간 기록의 선은 들지 않는다. 환승역 방문 토글이 어느 갈래(JR·JR 외)에서 내렸는지 가릴 때 쓴다.
+  Stream<Map<String, Set<int>>> watchAlightedEdges({required String today, required Set<String> nodes, required Set<int> edges}) {
+    if (nodes.isEmpty || edges.isEmpty) return Stream.value(const {});
+    final ridden = _riddenClause('n.ride_id', today: today);
+    // 구간 번호는 SQL 글자로 적는다. 큰 역은 닿는 구간이 많아 변수 수의 한도에 걸릴 수 있고, 정수라 섞일 글자가 없다
+    return _db.customSelect(
+      'SELECT DISTINCT n.node AS node, e.edge AS edge FROM ride_node n '
+      "JOIN ride_edge e ON e.ride_id = n.ride_id AND e.edge IN (${edges.join(',')}) "
+      "WHERE n.role = 'alighted' AND n.node IN (${_marks(nodes.length)}) AND ${ridden.sql}",
+      variables: [for (final node in nodes) d.Variable.withString(node), ...ridden.vars],
+      readsFrom: {_db.rideNodeTable, _db.rideEdgeTable, _db.rideTable},
+    ).watch().map((rows) {
+      final out = <String, Set<int>>{};
+      for (final row in rows) {
+        (out[row.read<String>('node')] ??= {}).add(row.read<int>('edge'));
+      }
+      return out;
+    });
+  }
+
   /// 그 노선을 지난 기록. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)의 노선이고, 펼치지 못한 기록만 입력한 구간(`ride_leg`)의 노선도
   /// 본다. [watchRides]의 `line_ids`와 같은 규칙이라 이관 전 노선(江差線)에 이관 뒤 기록이 걸리지 않는다 (DESIGN §6.1). 노선 상세의 기록 목록과 노선
   /// 거르기가 쓴다.
@@ -346,33 +367,75 @@ final class RecordQueries {
 
   /// 여정 목록. 최근에 탄 것이 먼저다. 기록이 없는 여정은 뺀다.
   /// 거리는 탄 기록과 예정 기록(「곧 탈 구간」)을 나눠 센다: 예정 거리가 탄 거리에 들지 않는다.
-  Stream<List<TripSummary>> watchTrips({required String today}) {
-    final planned = '(r.date_input IS NOT NULL AND ${plannedLo('r.date_input')} > ?1)';
-    return _db.customSelect(
-      'SELECT t.id, t.title, count(r.id) AS rides, '
-      'coalesce(sum(CASE WHEN $planned THEN 0 ELSE c.km10 END), 0) AS km10, '
-      'coalesce(sum(CASE WHEN $planned THEN 1 ELSE 0 END), 0) AS planned_rides, '
-      'coalesce(sum(CASE WHEN $planned THEN c.km10 ELSE 0 END), 0) AS planned_km10, '
-      'min(c.date) AS first_date, max(c.date) AS last_date FROM trip t '
-      'JOIN ride r ON r.trip_id = t.id AND r.deleted_at IS NULL '
-      'LEFT JOIN ride_cache c ON c.ride_id = r.id '
-      'WHERE t.deleted_at IS NULL GROUP BY t.id '
-      'ORDER BY last_date IS NULL, last_date DESC, t.created_at DESC',
-      variables: [d.Variable.withString(today)],
-      readsFrom: {_db.tripTable, _db.rideTable, _db.rideCacheTable},
-    ).watch().map((rows) => [
-          for (final row in rows)
-            TripSummary(
-              tripId: TripId(row.read('id')),
-              title: row.read('title'),
-              rides: row.read('rides'),
-              km10: row.read('km10'),
-              plannedRides: row.read('planned_rides'),
-              plannedKm10: row.read('planned_km10'),
-              firstDate: row.readNullable('first_date'),
-              lastDate: row.readNullable('last_date'),
-            ),
-        ]);
+  ///
+  /// 날짜는 글자가 아니라 그 날짜가 될 수 있는 첫날과 끝날로 견준다: `2026-05-XX`는 5월 1일부터 31일이다. 보이는 값은 그 기록의 날짜 그대로다.
+  Stream<List<TripSummary>> watchTrips({required String today}) => _db.customSelect(
+        'SELECT t.id, t.title, c.km10, '
+        '(r.date_input IS NOT NULL AND ${plannedLo('r.date_input')} > ?1) AS planned, '
+        "CASE WHEN c.resolve_status IN ('ok', 'partial') THEN c.date ELSE coalesce(c.date, r.date_input) END AS shown, "
+        'CASE WHEN c.date IS NOT NULL THEN c.effective_lo END AS lo, '
+        'CASE WHEN c.date IS NOT NULL THEN c.effective_hi END AS hi FROM trip t '
+        'JOIN ride r ON r.trip_id = t.id AND r.deleted_at IS NULL '
+        'LEFT JOIN ride_cache c ON c.ride_id = r.id '
+        'WHERE t.deleted_at IS NULL ORDER BY t.created_at DESC, t.id, r.created_at, r.id',
+        variables: [d.Variable.withString(today)],
+        readsFrom: {_db.tripTable, _db.rideTable, _db.rideCacheTable},
+      ).watch().map((rows) {
+        final trips = <String, List<d.QueryRow>>{};
+        for (final row in rows) {
+          (trips[row.read<String>('id')] ??= []).add(row);
+        }
+        final out = [for (final rides in trips.values) _tripOf(rides)];
+        // 만든 차례(늦은 것이 먼저)로 읽었다. 날짜가 같으면 그 차례를 지키게 자리까지 견준다
+        final order = [for (var i = 0; i < out.length; i++) i]
+          ..sort((a, b) {
+            final (x, y) = (out[a].dates, out[b].dates);
+            if (x == null || y == null) return x == y ? a - b : (x == null ? 1 : -1);
+            final last = y.hi.compareTo(x.hi);
+            if (last != 0) return last;
+            final first = y.lastLo.compareTo(x.lastLo);
+            return first != 0 ? first : a - b;
+          });
+        return [for (final i in order) out[i].trip];
+      });
+
+  /// 여정 하나의 줄(기록마다 한 행)을 모은다. 앞 날짜는 첫날이 가장 이른 기록, 뒤 날짜는 끝날이 가장 늦은 기록의 날짜 원문이다.
+  /// 첫날(끝날)이 같으면 폭이 넓은 쪽이다: 「2026-05-01」과 「2026-05-XX」의 범위는 5월이다.
+  static ({TripSummary trip, ({String hi, String lastLo})? dates}) _tripOf(List<d.QueryRow> rides) {
+    var km10 = 0, plannedKm10 = 0, planned = 0;
+    final spans = <({String raw, String lo, String hi})>[];
+    for (final row in rides) {
+      final km = row.readNullable<int>('km10') ?? 0;
+      if (row.read<int>('planned') != 0) {
+        planned++;
+        plannedKm10 += km;
+      } else {
+        km10 += km;
+      }
+      if (row.readNullable<String>('shown') case final raw?) {
+        final span = DateSpan.parse(raw);
+        spans.add((raw: raw, lo: row.readNullable<String>('lo') ?? span.lo, hi: row.readNullable<String>('hi') ?? span.hi));
+      }
+    }
+    ({String raw, String lo, String hi})? first, last;
+    for (final span in spans) {
+      if (first == null || span.lo.compareTo(first.lo) < 0 || span.lo == first.lo && span.hi.compareTo(first.hi) > 0) first = span;
+      if (last == null || span.hi.compareTo(last.hi) > 0 || span.hi == last.hi && span.lo.compareTo(last.lo) < 0) last = span;
+    }
+    return (
+      trip: TripSummary(
+        tripId: TripId(rides.first.read('id')),
+        title: rides.first.read('title'),
+        rides: rides.length,
+        km10: km10,
+        plannedRides: planned,
+        plannedKm10: plannedKm10,
+        firstDate: first?.raw,
+        lastDate: last?.raw,
+        undatedRides: rides.length - spans.length,
+      ),
+      dates: last == null ? null : (hi: last.hi, lastLo: spans.map((span) => span.lo).reduce(later)),
+    );
   }
 
   /// 여정에 묶인 기록.

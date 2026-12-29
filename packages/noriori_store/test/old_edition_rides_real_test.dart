@@ -88,4 +88,53 @@ void main() {
     expect((await RecordQueries(db).watchReview(today: '2026-12-29').first).rides, 0);
     expect(await RecordQueries(db).watchTotalKm10(today: '2026-12-29').first, greaterThan(150));
   }, skip: skip);
+
+  test('나뉜 역의 대응표 전부: 나뉘기 전 노드로 적힌 기록이 그 기간에도 날짜 모름으로도 그 계통의 시설로 읽힌다', () {
+    final interpreter = RideInterpreter(network);
+    final aliases = network.data.nodeAliases;
+    expect(aliases, hasLength(greaterThan(150)));
+    final wrong = <String>[];
+    for (final alias in aliases) {
+      final line = network.routes[alias.routeId]?.lineId;
+      if (line == null) {
+        wrong.add('${alias.routeId}: 계통 없음');
+        continue;
+      }
+      // 그 시설이 서던 첫날에 이웃까지 탄 기록
+      final day = later(alias.period.fromHi, network.floorDate);
+      if (day.compareTo(alias.period.toLo) >= 0) continue;
+      for (final date in [null, day]) {
+        final span = date == null ? null : DateSpan.parse(date);
+        final next = [
+          for (final hop in network.hops(alias.routeId))
+            if (hop.a == alias.newNode || hop.b == alias.newNode)
+              if (span == null || network.edgeUsable(alias.routeId, hop.edge, span).ridable) hop.a == alias.newNode ? hop.b : hop.a,
+        ].where((node) => node != alias.oldNode).firstOrNull;
+        if (next == null) continue;
+        final want = interpreter.ride(ride(line, alias.routeId, alias.newNode, next, date));
+        if (want.status != ResolveStatus.ok) continue;
+        final got = interpreter.ride(ride(line, alias.routeId, alias.oldNode, next, date));
+        if (got.status != ResolveStatus.ok || got.date != want.date) wrong.add('${alias.routeId} ${alias.oldNode} $date: ${got.status} ${got.date}');
+      }
+    }
+    expect(wrong, isEmpty);
+  }, skip: skip);
+
+  test('1.2.0에서 한 노드이던 역의 기록: 小田原市内線의 小田原, 真田傍陽線의 上田', () {
+    final interpreter = RideInterpreter(network);
+    for (final (line, route, old, now, to, date) in const [
+      ('l_odawarashinai_line', 'r_odawarashinai_line', 'n_odawara_odakyu_hakone', 'n_odawara_shinai', 'n_saiwaicho_odawarashinai', '1955-05-01'),
+      ('l_sanadasoehi_line', 'r_sanadasoehi_line', 'n_dentetsu_ueda', 'n_ueda_ueda', 'n_kitaote', '1953-05-01'),
+      ('l_sanadasoehi_line', 'r_sanadasoehi_line', 'n_ueda_ueda', 'n_dentetsu_ueda', 'n_kitaote', '1965-05-01'),
+    ]) {
+      for (final (at, back) in [(date, false), (date, true), (null, false)]) {
+        final want = interpreter.ride(back ? ride(line, route, to, now, at) : ride(line, route, now, to, at));
+        final got = interpreter.ride(back ? ride(line, route, to, old, at) : ride(line, route, old, to, at));
+        expect((got.status, got.date), (ResolveStatus.ok, at), reason: '$route $old $at $back');
+        // 날짜를 모르면 上田의 두 자리 사이 0 km 칸이 더 들 수 있다. 거리는 같다
+        expect(got.km10, want.km10, reason: '$route $old $at $back');
+        if (at != null) expect({for (final hit in got.edges) hit.edge}, {for (final hit in want.edges) hit.edge}, reason: '$route $old $at $back');
+      }
+    }
+  }, skip: skip);
 }

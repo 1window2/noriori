@@ -21,7 +21,7 @@ void main() {
           for (final (fx, fy) in features[layer] ?? const <(double, double)>[])
             if (math.max((fx - x).abs(), (fy - y).abs()) <= reach) layer,
         ];
-      });
+      }, isClosed: (_) => false);
       return hit?.$1;
     }
 
@@ -41,6 +41,31 @@ void main() {
 
     test('둘 다 범위 밖이면 없다', () async {
       expect(await tap(40, 40), isNull);
+    });
+
+    test('한 층에서 폐역과 지금 역이 함께 맞으면 돌려준 차례와 상관없이 지금 역이고, 폐역뿐이면 폐역이다', () async {
+      Future<String?> first(List<String> hits) async {
+        final hit = await firstTransferHit<String>((layer, reach) async => layer == platformLayer ? hits : const [], isClosed: (hit) => hit.startsWith('폐'));
+        return hit?.$2;
+      }
+
+      expect(await first(const ['폐역', '지금 역']), '지금 역');
+      expect(await first(const ['지금 역', '폐역']), '지금 역');
+      expect(await first(const ['폐역 1', '폐역 2']), '폐역 1');
+      expect(await first(const []), isNull);
+    });
+
+    test('승강장은 지금 역을 폐역 위에 그린다. OSM 층도 같다', () {
+      final layers = jsonDecode(railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', tokens: AppTokens.light)) as Map<String, dynamic>;
+      final platforms = [
+        for (final layer in (layers['layers'] as List<dynamic>).cast<Map<String, dynamic>>())
+          if (const [platformLayer, '$platformLayer$osmSuffix'].contains(layer['id'])) layer,
+      ];
+      expect(platforms, hasLength(2));
+      for (final layer in platforms) {
+        // 큰 값이 위에 그려진다: 지금 0, 폐역 -1
+        expect((layer['layout'] as Map?)?['circle-sort-key'], ['-', 0, ['coalesce', ['get', 'closed'], 0]], reason: '${layer['id']}');
+      }
     });
 
     test('차례와 범위는 통합 노드 12dp → 승강장 16dp → 통합 노드 16dp다', () {
@@ -120,7 +145,7 @@ void main() {
           expect(blocker['source-layer'], 'edge');
           expect(blocker['minzoom'], closedNameMinZoom);
           expect(layout['symbol-placement'], 'line');
-          expect(layout['icon-image'], hubBlockerImage);
+          expect(layout['icon-image'], hubBlockerImage(dark: false));
           expect(layout['icon-allow-overlap'], isTrue);
           expect(layout['icon-ignore-placement'], isFalse);
         }
@@ -139,7 +164,7 @@ void main() {
           expect(blocker['source'], hub['source']);
           expect(blocker['source-layer'], hub['source-layer']);
           final layout = blocker['layout']! as Map;
-          expect(layout['icon-image'], hubBlockerImage);
+          expect(layout['icon-image'], hubBlockerImage(dark: false));
           expect(layout['icon-allow-overlap'], isTrue);
           expect(layout['icon-ignore-placement'], isFalse);
           expect(layout['icon-padding'], 0);

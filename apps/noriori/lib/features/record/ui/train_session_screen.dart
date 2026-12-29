@@ -231,6 +231,42 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
       _ => null,
     };
 
+    // 저장 막대에서 요약·취소·저장 단추 위에 놓이는 것들
+    final extras = <Widget>[
+      if (unsure != null) _DateBand(key: const ValueKey('train-date-note'), text: unsure, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
+      // 그날 다니지 않는다는 띠가 위에 있으면 날짜부터 고쳐야 하므로, 구간을 다시 고르라는 말은 겹쳐 적지 않는다
+      if (state.notice case final notice? when blocked == null)
+        _DateBand(key: const ValueKey('train-notice'), text: notice, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
+      if (whole != null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilterPill(key: const ValueKey('train-whole'), label: t.fullRoute, selected: false, onTap: controller.pickWhole),
+        ),
+      if (state.choices.length > 1)
+        Wrap(
+          key: const ValueKey('train-ways'),
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final (i, choice) in state.choices.indexed)
+              FilterPill(
+                label: [?choice.via, '${kmLabelOf(choice.way.meters, estimated: controller.estimatedWay(choice.way))} km'].join(' · '),
+                selected: i == state.chosen,
+                onTap: () => controller.choose(i),
+              ),
+          ],
+        ),
+      if (state.choice != null) ...[
+        _RouteSummary(state: state, expanded: _expanded, onToggle: () => setState(() => _expanded = !_expanded)),
+        if (state.missed.isNotEmpty)
+          NamesText(
+            key: const ValueKey('train-missed'),
+            t.missed(lines: [for (final gap in state.missed) t.missedLine(line: nameIn(state.lines, gap.lineId), km: kmLabel(gap.meters))].join(' · ')),
+            style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title),
+          ),
+      ],
+    ];
+
     return ScaffoldMessenger(
       key: _messenger,
       child: Scaffold(
@@ -325,48 +361,13 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 4,
                 children: [
-                  if (unsure != null) _DateBand(key: const ValueKey('train-date-note'), text: unsure, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
-                  // 그날 다니지 않는다는 띠가 위에 있으면 날짜부터 고쳐야 하므로, 구간을 다시 고르라는 말은 겹쳐 적지 않는다
-                  if (state.notice case final notice? when blocked == null)
-                    _DateBand(key: const ValueKey('train-notice'), text: notice, tone: tokens.noticeSuspended, inset: EdgeInsets.zero),
-                  if (whole != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FilterPill(key: const ValueKey('train-whole'), label: t.fullRoute, selected: false, onTap: controller.pickWhole),
-                    ),
-                  if (state.choices.length > 1)
-                    Wrap(
-                      key: const ValueKey('train-ways'),
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final (i, choice) in state.choices.indexed)
-                          FilterPill(
-                            label: [?choice.via, '${kmLabelOf(choice.way.meters, estimated: controller.estimatedWay(choice.way))} km'].join(' · '),
-                            selected: i == state.chosen,
-                            onTap: () => controller.choose(i),
-                          ),
-                      ],
-                    ),
-                  // 노선마다의 거리를 펼치면 이 안에서 굴린다. 낮은 화면에서도 역 목록의 자리가 남는다
-                  if (state.choice != null)
+                  // 알림·길·노선마다의 거리는 이 안에서만 굴린다. 무엇이 겹쳐 떠도 역 목록과 요약·저장 단추의 자리가 남는다
+                  if (extras.isNotEmpty)
                     ConstrainedBox(
                       key: const ValueKey('train-route-room'),
-                      constraints: BoxConstraints(maxHeight: _expanded ? MediaQuery.sizeOf(context).height * .24 : double.infinity),
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .3),
                       child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 4,
-                          children: [
-                            _RouteSummary(state: state, expanded: _expanded, onToggle: () => setState(() => _expanded = !_expanded)),
-                            if (state.missed.isNotEmpty)
-                              NamesText(
-                                key: const ValueKey('train-missed'),
-                                t.missed(lines: [for (final gap in state.missed) t.missedLine(line: nameIn(state.lines, gap.lineId), km: kmLabel(gap.meters))].join(' · ')),
-                                style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title),
-                              ),
-                          ],
-                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: extras),
                       ),
                     ),
                   SummaryActions(

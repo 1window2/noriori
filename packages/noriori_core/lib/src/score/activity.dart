@@ -142,7 +142,13 @@ List<ClosedRide> closedRides(
   for (final lineId in lines) {
     final diagram = lineDiagram(network, lineId, hits: hits, today: today, carryover: carryover);
     for (final route in diagram.routes) {
-      for (final section in joinSections(route.sections.where((s) => s.ridden && s.closed))) {
+      final gone = [for (final section in route.sections) if (section.ridden && section.closed) section];
+      // 나뉜 역의 0 km 칸은 앞뒤의 탄 구간을 잇는 자리에만 둔다. 끝에 붙이거나 그것만으로 한 줄이 되면 탄 적 없는 구간이 생긴다
+      final bridged = [
+        for (final (i, section) in gone.indexed)
+          if (section.editable || i > 0 && i + 1 < gone.length && gone[i - 1].to == section.from && gone[i + 1].from == section.to) section,
+      ];
+      for (final section in joinSections(bridged)) {
         if (!seen.add('$lineId|${(section.edges.toList()..sort()).join(',')}')) continue;
         // 구간의 칸 가운데 가장 늦게 끝난 것이 그 구간의 폐지다
         final ends = section.edges.map(network.endSpanOf).nonNulls.toList()..sort((a, b) => a.hi.compareTo(b.hi));

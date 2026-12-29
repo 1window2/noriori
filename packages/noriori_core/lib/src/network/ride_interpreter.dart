@@ -28,7 +28,9 @@ final class RideInterpreter implements RecordInterpreter {
   ///
   /// 구간이 가리키는 노선 ID도 redirect로 본다: 노선이 묘비면 invalid, 나뉘었으면 needs_input이다. 계통·역 ID는 [RouteResolver]가 옮겨 읽는다.
   /// 저장된 기록의 ID는 고치지 않는다 (DESIGN §2.10).
-  List<Expansion> expansions(Ride ride) {
+  ///
+  /// [siblings]가 거짓이면 끝 역이 그날 서지 않을 때 같은 역의 다른 노드로 읽지 않는다([RouteResolver.record]).
+  List<Expansion> expansions(Ride ride, {bool siblings = true}) {
     final raw = ride.dateInput;
     final input = raw == null ? null : DateSpan.parse(raw);
     return [
@@ -44,9 +46,15 @@ final class RideInterpreter implements RecordInterpreter {
           resolveUnknown: leg.resolveUnknown,
           askDirection: true,
           stored: true,
+          siblings: siblings,
         ),
     ];
   }
+
+  /// 구간의 두 끝이 실제로 읽힌 노드. 나뉜 역·옮긴 역은 저장된 노드와 다를 수 있다. 펼치지 못한 구간은 이 판의 ID로 옮겨 읽은 저장값이다.
+  (String, String) _ends(RideLeg leg, Expansion expansion) => expansion.saved && expansion.nodes.isNotEmpty
+      ? (expansion.nodes.first, expansion.nodes.last)
+      : (_id(leg.fromNode), _id(leg.toNode));
 
   /// 구간마다 따로 해석한다 (DESIGN §2.8 구간별 해석).
   ///
@@ -84,6 +92,11 @@ final class RideInterpreter implements RecordInterpreter {
     final nodes = <String, ({NodeRole role, String hi})>{};
     // 환승한 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
     final transfers = {for (final node in ride.transferNodes) _id(node)};
+    for (final (i, leg) in ride.legs.indexed) {
+      final (from, to) = _ends(leg, expansions[i]);
+      if (transfers.contains(_id(leg.fromNode))) transfers.add(from);
+      if (transfers.contains(_id(leg.toNode))) transfers.add(to);
+    }
     var meters = 0;
     for (final (index, expansion) in expansions.indexed) {
       if (!expansion.saved) {
@@ -177,8 +190,8 @@ final class RideInterpreter implements RecordInterpreter {
     final first = ride.legs.first;
     final last = ride.legs.last;
     return (
-      from: _endOk(expansions.first, _id(first.routeId), _id(first.fromNode), fallbackLine: first.lineId),
-      to: _endOk(expansions.last, _id(last.routeId), _id(last.toNode), fallbackLine: last.lineId),
+      from: _endOk(expansions.first, _id(first.routeId), _ends(first, expansions.first).$1, fallbackLine: first.lineId),
+      to: _endOk(expansions.last, _id(last.routeId), _ends(last, expansions.last).$2, fallbackLine: last.lineId),
     );
   }
 
@@ -196,17 +209,33 @@ final class RideInterpreter implements RecordInterpreter {
 
   /// 입력한 날에 그 구간을 탈 수 없는가 (DESIGN §2.8 J, ARCHITECTURE §3.4).
   ///
-  /// 폐지 뒤, 개업 전, 운휴, 정차하지 않는 역, 범위 날짜에서 유효 범위가 비는 경우다. 저장과 날짜 수정은
+  /// 폐지 뒤, 개업 전, 운휴, 정차하지 않는 역, 그날 한 방향 운행·정차로 막힌 방향, 범위 날짜에서 유효 범위가 비는 경우다. 저장과 날짜 수정은
   /// 참이면 경고하고 저장하지 않는다. 기준일 이전은 기록 범위 밖이라 거짓이다. 날짜 없이도 경로가 없으면
   /// 날짜 탓이 아니므로 거짓이다. 구간마다 본다: 풀지 못한 구간이 섞여도 나머지 구간이 그날과 맞지 않으면 참이다.
   bool unridable(Ride ride) {
     final raw = ride.dateInput;
     final day = raw == null ? null : network.rideDate(DateSpan.parse(raw));
     if (day == null) return false;
-    final expansions = this.expansions(ride);
+    final expansions = this.expansions(ride, siblings: false);
     final saved = {for (final (i, e) in expansions.indexed) if (e.saved) i};
-    if (expansions.any((e) => e.demoted)) return true;
+    if (expansions.any((e) => e.demoted || e.reason == ExpandReason.oneWay || e.reason == ExpandReason.stopDirection)) return true;
     return saved.isNotEmpty && !_fits(ride, day, expansions, only: saved);
+  }
+
+  /// 두 끝이 탑승일에 내리고 탈 수 있던 역인가. 구조([endStops])가 아니라 그날의 정차를 본다: 그날 아직 열지 않았거나 닫혀 있던 역이면 거짓이다.
+  /// 승하차를 켜면 그 기록이 [unridable]이 되는 끝이다. 날짜를 모르거나 승하차와 상관없이 탈 수 없는 기록이면 둘 다 참이다.
+  ({bool from, bool to}) endsOpen(Ride ride) {
+    bool open({required bool from, required bool to}) => !unridable(ride.edited(
+          dateInput: ride.dateInput,
+          times: ride.times,
+          trainName: ride.trainName,
+          carNo: ride.carNo,
+          note: ride.note,
+          fromAlighted: from,
+          toAlighted: to,
+        ));
+    if (ride.legs.isEmpty || ride.dateInput == null || !open(from: false, to: false)) return (from: true, to: true);
+    return (from: open(from: true, to: false), to: open(from: false, to: true));
   }
 
   /// 입력과 멤버십, 정차 기간의 교집합이 있는가.
@@ -272,12 +301,12 @@ final class RideInterpreter implements RecordInterpreter {
 
     if (ride.fromAlighted && (only == null || only.contains(0))) {
       final leg = ride.legs.first;
-      final found = rows(expansions.first.legs.firstOrNull?.lineId, _id(leg.routeId), _id(leg.fromNode));
+      final found = rows(expansions.first.legs.firstOrNull?.lineId, _id(leg.routeId), _ends(leg, expansions.first).$1);
       if (found.isNotEmpty) yield found;
     }
     if (ride.toAlighted && (only == null || only.contains(expansions.length - 1))) {
       final leg = ride.legs.last;
-      final found = rows(expansions.last.legs.lastOrNull?.lineId, _id(leg.routeId), _id(leg.toNode));
+      final found = rows(expansions.last.legs.lastOrNull?.lineId, _id(leg.routeId), _ends(leg, expansions.last).$2);
       if (found.isNotEmpty) yield found;
     }
   }

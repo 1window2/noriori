@@ -307,6 +307,14 @@ class App:
         for r in self.db.execute("SELECT * FROM stop_direction"):
             self._stop_direction[(r["route_id"], r["node_id"])].append(dict(r))
         self.public = {r[0] for r in self.db.execute("SELECT id FROM node_public")}
+        # 나뉜 역의 계통별 대응(앱 Network.aliasesOf)과 역 묶음(앱 Network.stationNodes). 앞 판에 저장된 기록을 읽을 때만 쓴다
+        self._aliases = collections.defaultdict(list)
+        for r in self.db.execute("SELECT * FROM route_node_alias ORDER BY valid_from_lo,valid_to_hi,rowid"):
+            self._aliases[(r["route_id"], r["old_node"])].append(dict(r))
+        self._group = {r[0]: r[1] for r in self.db.execute("SELECT id,coalesce(group_id,id) FROM node")}
+        self._members = collections.defaultdict(list)
+        for n, g in self._group.items():
+            self._members[g].append(n)
         self.node_kind = {r[0]: r[1] for r in self.db.execute("SELECT id,kind FROM node")}
         self.units = {}
         for r in self.db.execute("SELECT * FROM denominator_unit"):
@@ -960,13 +968,78 @@ class App:
                     route=route_id, legs=legs,
                     direction=self.path_direction(route_id, path) if path else None)
 
-    def record(self, route_id, a, b, date=None, direction=None, as_of=None, resolve_unknown=False, ask_direction=False):
-        """저장 흐름. 그날 경로가 없으면 §4.6에 따라 날짜 모름으로 내려 저장. ask_direction은 재해석(기록 해석 `ride`)이 쓴다."""
+    def _serves(self, route_id, node, d):
+        """그날 그 계통의 열차가 서는 역인가 (앱 Network.stopsOn)"""
+        return node in self.public and any(
+            s["node_id"] == node and s["is_stop"] and state_on(d, s["valid_from_lo"], s["valid_from_hi"], s["valid_to_lo"], s["valid_to_hi"]) in ("yes", "maybe")
+            and not self.in_stop_gap(d, s) for s in self._stops[route_id])
+
+    def moved(self, route_id, a, b, on):
+        """두 시설이 모두 그 계통에 있는 나뉜 역: 저장된 끝 역이 그날 서지 않고 대응하는 시설이 서면 그 시설 (앱 RouteResolver._moved)"""
+        if on is None:
+            return None
+
+        def at(node):
+            if self._serves(route_id, node, on):
+                return node
+            for x in self._aliases.get((route_id, node), ()):
+                if state_on(on, x["valid_from_lo"], x["valid_from_hi"], x["valid_to_lo"], x["valid_to_hi"]) in ("yes", "maybe") and self._serves(route_id, x["new_node"], on):
+                    return x["new_node"]
+            return node
+        x, y = at(a), at(b)
+        return None if x == y or (x, y) == (a, b) else (x, y)
+
+    def divided(self, route_id, a, b, on, walk, siblings):
+        """나뉜 역으로 저장된 구간을 읽는 길 (앱 RouteResolver._divided). 끝 역을 그날 그 계통의 시설로 바꿔 보고, siblings면 그 계통이 지나는
+        같은 역의 다른 노드로도 바꿔 본다. 바꾼 길이 그날 있을 때만이고, 없으면 None이다."""
+        own = {s["node_id"] for s in self._stops[route_id]}
+        # 다른 날에 그 노드를 지나 저장된 끝까지 가는 길이 있으면 자리를 바꾼 것이 아니라 더 간 것이다
+        passed = set(self.expand(route_id, a, b, None, ask_direction=True).get("nodes") or ()) if siblings else set()
+
+        def aliases(node):
+            rows = [x["new_node"] for x in self._aliases.get((route_id, node), ())
+                    if on is None or state_on(on, x["valid_from_lo"], x["valid_from_hi"], x["valid_to_lo"], x["valid_to_hi"]) in ("yes", "maybe")]
+            return list(dict.fromkeys(rows + [node]))
+
+        def near(node):
+            return list(dict.fromkeys(aliases(node) + [n for n in self._members[self._group.get(node, node)] if n in own and n not in passed]))
+
+        for places in [aliases] + ([near] if siblings else []):
+            for x in places(a):
+                for y in places(b):
+                    if x == y or (x, y) == (a, b):
+                        continue
+                    r = walk(x, y)
+                    if r["status"] not in ("invalid", "unknown_ref"):
+                        return dict(r, read=(x, y))
+        return None
+
+    def record(self, route_id, a, b, date=None, direction=None, as_of=None, resolve_unknown=False, ask_direction=False, stored=False):
+        """저장 흐름. 그날 경로가 없으면 §4.6에 따라 날짜 모름으로 내려 저장. ask_direction은 재해석(기록 해석 `ride`)이 쓴다.
+        stored는 저장된 기록을 읽는 것이다: 끝 역이 나뉘었거나 그날 같은 역의 다른 노드에 섰으면 그 노드로 읽는다(divided). 옮긴 역과 떨어져 나간
+        옛 선형(앱 RouteResolver._rerouted의 나머지)은 대조하지 않는다."""
         d = normalize_date(date)
-        r = self.expand(route_id, a, b, d, direction, as_of, resolve_unknown, ask_direction=ask_direction)
+
+        def on(day):
+            walk = lambda x, y: self.expand(route_id, x, y, day, direction, as_of, resolve_unknown, ask_direction=ask_direction)
+            if not stored:
+                return walk(a, b)
+            one_day = day is not None and edtf_range(day)[0] == edtf_range(day)[1]
+            seen = day if one_day else (normalize_date(as_of) or day)
+            there = self.moved(route_id, a, b, seen)
+            if there:
+                r = walk(*there)
+                if r["status"] not in ("invalid", "unknown_ref"):
+                    return dict(r, read=there)
+            r = walk(a, b)
+            if r["status"] == "invalid" and r.get("reason") in ("no-path-ever", "no-path-on-date"):
+                return self.divided(route_id, a, b, seen, walk, r["reason"] == "no-path-on-date") or r
+            return r
+
+        r = on(d)
         demoted = date is not None and d is None
         if r["status"] == "invalid" and d is not None and r.get("reason") in ("no-path-on-date", "not-closed-on-date"):
-            r2 = self.expand(route_id, a, b, None, direction, as_of, resolve_unknown, ask_direction=ask_direction)
+            r2 = on(None)
             r2["demoted_from"] = date
             r2["demote_reason"] = r.get("blocked", [])[:1]
             r = r2
@@ -1162,7 +1235,7 @@ class App:
         - 날짜가 맞지 않는 구간만 날짜 모름으로 센다(demoted). 맞는 구간이 하나라도 있으면 기록은 날짜를 지킨다.
         completion에 그대로 넣는다: pieces가 날짜가 맞는 묶음과 날짜 모름 묶음이고, 묶음마다 유효 끝이 따로다."""
         created = created or self.today
-        res = [self.record(r, a, b, date, ask_direction=True) for r, a, b in legs]
+        res = [self.record(r, a, b, date, ask_direction=True, stored=True) for r, a, b in legs]
         saved = [r["status"] in ("ok", "partial") for r in res]
         worst = max((r["status"] for r in res), key=self.RIDE_ORDER.index, default="ok")
         status = "partial" if worst != "ok" and any(saved) else worst
@@ -1174,7 +1247,8 @@ class App:
         parts = []
         for i, (r, leg) in enumerate(zip(res, legs)):
             one = self.ride_of(r, None, (alighted[0] and i == 0, alighted[1] and i == len(legs) - 1)) if saved[i] else dict(edges=[], alighted=(alighted[0] and i == 0, alighted[1] and i == len(legs) - 1))
-            one["ends"] = tuple(leg)
+            # 다른 노드로 읽은 구간은 읽은 노드가 끝이다 (앱 RideInterpreter._ends)
+            one["ends"] = (leg[0], *r.get("read", leg[1:]))
             parts.append(dict(ride=one, caps=self._caps(one)))
         on = [i for i, r in enumerate(res) if d is not None and saved[i] and not r["demoted"] and self._fits(parts[i]["ride"], d, parts[i]["caps"])]
         off = [i for i in range(len(res)) if saved[i] and i not in on]

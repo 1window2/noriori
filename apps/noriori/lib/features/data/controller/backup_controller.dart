@@ -94,7 +94,7 @@ class BackupController extends Notifier<BackupState> {
 
   @override
   BackupState build() {
-    unawaited(_load());
+    unawaited(ref.read(sessionProvider).track(_load()));
     return const BackupState();
   }
 
@@ -107,11 +107,16 @@ class BackupController extends Notifier<BackupState> {
     } on Object catch (e) {
       // 폴더 상태를 못 읽으면 백업이 도는지 알 수 없다. 지도 홈에 실패로 알린다
       logFailure('백업 폴더 상태 실패', e);
+      if (!ref.mounted) return;
       state = const BackupState(failed: true);
       return;
     }
-    final last = await _settings.read(_lastAtKey);
-    final failed = await _settings.read(_failedKey);
+    // 읽는 사이마다 세션이 내려갈 수 있다(받은 데이터 「지금 적용」). 내려간 뒤에는 상태를 쓰지 않는다
+    if (!ref.mounted) return;
+    final settings = _settings;
+    final last = await settings.read(_lastAtKey);
+    final failed = await settings.read(_failedKey);
+    if (!ref.mounted) return;
     state = BackupState(
       folder: folder,
       lastAt: last == null ? null : int.parse(last),
@@ -119,6 +124,7 @@ class BackupController extends Notifier<BackupState> {
     );
     // 보관 기간이 지난 스냅샷과 닫은 격리 사본을 지운다. 세션에 한 번이고, 실패해도 다음 시작이 다시 한다
     await tidyKept().then<void>((_) {}, onError: (Object error) => logFailure('보관 기간 정리 실패', error));
+    if (!ref.mounted) return;
     if (folder != null && folder.granted) await run();
   }
 
@@ -141,18 +147,23 @@ class BackupController extends Notifier<BackupState> {
     final folders = ref.read(backupFolderProvider);
     final picked = await folders.pick();
     if (picked == null || picked.insideApp) return picked;
-    state = state.copyWith(folder: await folders.status());
+    if (!ref.mounted) return picked;
+    final status = await folders.status();
+    if (!ref.mounted) return picked;
+    state = state.copyWith(folder: status);
     await _runAfresh();
     return picked;
   }
 
   /// 겹쳐 돌지 않는다. 앱이 백그라운드로 갈 때와 사용자가 누를 때 부른다.
-  Future<void> run() => _running ??= _run().whenComplete(() => _running = null);
+  /// 세션이 닫히기 전에 끝나기를 기다린다([AppSession.track]).
+  Future<void> run() => _running ??= ref.read(sessionProvider).track(_run().whenComplete(() => _running = null));
 
   /// 도는 백업이 있으면 끝나기를 기다렸다가 새로 돈다. 도는 것은 앞 폴더나 합치기 전 기록을 보고 시작했다
   /// (폴더 고르는 창이 뜨면 Android는 앱을 백그라운드로 보내 백업이 돈다).
   Future<void> _runAfresh() async {
     await _running;
+    if (!ref.mounted) return;
     await run();
   }
 
@@ -161,6 +172,8 @@ class BackupController extends Notifier<BackupState> {
     if (folder == null || !folder.granted) return;
     final session = ref.read(sessionProvider);
     final folders = ref.read(backupFolderProvider);
+    // 도는 사이에 화면이 내려가도 쓴 백업의 시각은 남긴다. 세션은 이 일이 끝난 뒤에 닫힌다
+    final settings = _settings;
     state = state.copyWith(running: true);
     final now = ref.read(nowProvider);
     try {
@@ -177,8 +190,9 @@ class BackupController extends Notifier<BackupState> {
       );
       final ok = report.written || report.upToDate;
       final lastAt = report.written ? now() : report.heldAt;
-      if (lastAt != null) await _settings.write(_lastAtKey, '$lastAt');
-      await _settings.write(_failedKey, '${!ok}');
+      if (lastAt != null) await settings.write(_lastAtKey, '$lastAt');
+      await settings.write(_failedKey, '${!ok}');
+      if (!ref.mounted) return;
       state = state.copyWith(
         lastAt: lastAt,
         failed: !ok,
@@ -189,9 +203,9 @@ class BackupController extends Notifier<BackupState> {
     } on Object catch (error) {
       logFailure('백업 실패', error);
       // 먼저 상태를 푼다. 기록까지 실패하면 `지금 백업`이 꺼진 채로 남는다
-      state = state.copyWith(failed: true, running: false);
+      if (ref.mounted) state = state.copyWith(failed: true, running: false);
       try {
-        await _settings.write(_failedKey, 'true');
+        await settings.write(_failedKey, 'true');
       } on Object {
         // 다음 실행이 다시 쓴다
       }
@@ -211,13 +225,17 @@ class BackupController extends Notifier<BackupState> {
     );
   }
 
-  BackupRestore get _restore => BackupRestore(
-        folder: ref.read(backupFolderProvider),
-        records: ref.read(sessionProvider).records,
-        premerge: _premerge,
-        // 병합·되돌리기 뒤 옛 한 번에 기록 묶음을 다시 채운다 (DESIGN §6.1)
-        afterWrite: () => runJourneyFill(ref.read(sessionProvider).records, ref.read(networkProvider)),
-      );
+  BackupRestore get _restore {
+    final records = ref.read(sessionProvider).records;
+    final network = ref.read(networkProvider);
+    return BackupRestore(
+      folder: ref.read(backupFolderProvider),
+      records: records,
+      premerge: _premerge,
+      // 병합·되돌리기 뒤 옛 한 번에 기록 묶음을 다시 채운다 (DESIGN §6.1). 쓰는 사이에 화면이 내려가도 돈다
+      afterWrite: () => runJourneyFill(records, network),
+    );
+  }
 
   Future<List<BackupCandidate>> candidates() => _restore.candidates();
 
@@ -260,9 +278,11 @@ class BackupController extends Notifier<BackupState> {
   /// 함께 들어온 설정(언어·테마·표시)은 그 자리에서 적용한다. 끝나면 자동 백업이 다시 돌아 안내를 지운다.
   Future<RestoreOutcome> commit(MergeOffer offer) async {
     final restore = _restore;
-    final outcome = offer.revert ? await restore.revertTo(offer.contents) : await restore.mergeContents(offer.contents);
+    final outcome = await ref.read(sessionProvider).track(offer.revert ? restore.revertTo(offer.contents) : restore.mergeContents(offer.contents));
+    if (!ref.mounted) return outcome;
     // 설정을 못 읽어도 합친 결과는 그대로 알린다. 다음 시작이 다시 읽는다
     await reloadSettings(ref).then<void>((_) {}, onError: (Object error) => logFailure('복원한 설정 적용 실패', error));
+    if (!ref.mounted) return outcome;
     await _runAfresh();
     return outcome;
   }

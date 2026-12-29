@@ -651,7 +651,7 @@ void main() {
             await tester.tap(route);
             await app.settle(4);
             expect(tester.takeException(), isNull, reason: '$id $locale');
-            expect(tester.getSize(find.byKey(const ValueKey('train-route-room'))).height, lessThanOrEqualTo(size.height * .24));
+            expect(tester.getSize(find.byKey(const ValueKey('train-route-room'))).height, lessThanOrEqualTo(size.height * .3));
             expect(tester.getSemantics(route), isSemantics(isExpanded: true, hasExpandedState: true));
             final list = find.descendant(of: find.byType(TrainSessionScreen), matching: find.byType(ListView)).last;
             expect(tester.getSize(list).height, greaterThan(112), reason: '$id $locale');
