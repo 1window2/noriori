@@ -311,6 +311,8 @@ void main() {
     final ends = endWalksProvider.overrideWith((ref, journey) async => broken ? throw StateError('읽지 못함') : noEndWalks);
     await openAt(tester, rig, '/journey?from=n_kyoto&to=n_kansai_airport', size: tall, overrides: [ends], (app) async {
       await until(app, () => trainRow().evaluate().isNotEmpty);
+      // 열차 줄은 후보를 다 찾기 전에도 뜬다. 느린 기기에서 찾는 중에 고장 내면 알림이 제때 뜨지 않는다
+      await until(app, () => tester.widget<JourneyChoiceRow>(find.byType(JourneyChoiceRow)).count != null);
       final before = bands(tester);
       broken = true;
       await tap(app, trainRow());
