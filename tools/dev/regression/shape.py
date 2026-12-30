@@ -27,8 +27,9 @@ def walk(line,step):
 class Shapes:
     """lines: 칸 -> 그린 선, raw: 칸 -> 원본 선, dots: 역 -> [[노선 또는 None, 경도, 위도]…], ends: 칸 -> (앞, 뒤), of: 칸 -> 노선들, now: 칸 -> 지금 노선들, life: 칸 -> (처음, 끝), pairs: 계통에서 잇단 두 칸들,
     group: 역 -> 묶음, sites: (역, 노선) -> 공식 승강장 구간, allow: 규칙·역(또는 칸)·노선 -> 예외 표의 상한 m, share: 두 칸 -> 공용 선로 상한 m, share_line: 두 노선 -> 겹친 모든 칸을 더한 상한 m, street: 노면 노선의 칸, wide: 신칸센"""
+    # branch: 두 노선을 잇는 연결 가지 [{edge, node, coords}]. 그 edge가 있던 날에 함께 그린다
     def __init__(s,**k):
-        s.share_line={};s.sums={};s.__dict__.update(k);s.at=collections.defaultdict(list)
+        s.share_line={};s.sums={};s.branch=[];s.__dict__.update(k);s.at=collections.defaultdict(list)
         for e in sorted(s.lines):
             for n in dict.fromkeys(s.ends[e]):s.at[n].append(e)
     def from_(s,e,n):return s.lines[e] if s.ends[e][0]==n else s.lines[e][::-1]
@@ -57,7 +58,7 @@ class Shapes:
         for e in s.at[node]:
             if s.ends[e][0]==s.ends[e][1] or e not in s.raw:continue
             c=s.from_(e,node);v=foot(c[0],s.raw[e])[0]
-            if v<10:continue
+            if v<3:continue
             W=walk(c,1.0);at=lambda z:min(W,key=lambda x:abs(x[0]-z))[1];q=at(v*1.2)
             if foot(q,s.raw[e])[0]>=v*.15:continue
             # 곧게 더 간 끝(역 점까지 늘인 것)은 덧선이 아니다. 끝 토막과 그 앞 30 m의 방향이 벌어진 것만
@@ -98,18 +99,22 @@ class Shapes:
             v=[min(foot(s.from_(e,node)[0],s.lines[x])[0],foot(s.from_(x,node)[0],s.lines[e])[0]) for x in s.at[node] if x!=e and s.of[x]&s.of[e] and s.life[x][0]<s.life[e][1] and s.life[e][0]<s.life[x][1]]
             if v and min(v)>s.cap('tile_gap_old',node,None,3)+.1:out.append((e,round(min(v),1)))
         return out
-    def apart(s,x,y,m):
+    def apart(s,x,y,m,lines=None):
         """두 칸의 선이 m m 안에 닿는가. 끝점이 아니라 선끼리 재므로 상대가 중간에서 갈라져 나와도 닿은 것이다"""
-        return any(foot(p,s.lines[b])[0]<=m for a,b in ((x,y),(y,x)) for _,p in [*walk(s.lines[a],2.0),*((0,q) for q in s.lines[a])])
+        L=lines or s.lines;return any(foot(p,L[b])[0]<=m for a,b in ((x,y),(y,x)) for _,p in [*walk(L[a],2.0),*((0,q) for q in L[a])])
     def link_days(s,node,a,b,m):
         """두 노선 a·b가 그 역 묶음에 함께 있던 날마다, 그날 있던 칸들만 m m 안의 이음으로 따라가 서로 닿지 않는 날들. 함께 있던 날이 없으면 None"""
-        es=[e for n,g in s.group.items() if g==s.group.get(node) for e in s.at.get(n,()) if e in s.life];days=sorted({d for e in es for d in s.life[e]});near={};out=[];met=False
+        es=[e for n,g in s.group.items() if g==s.group.get(node) for e in s.at.get(n,()) if e in s.life]
+        lines,life,of=dict(s.lines),dict(s.life),dict(s.of)
+        for i,x in enumerate(s.branch):
+            if s.group.get(x['node'])==s.group.get(node) and x['edge'] in s.life:k=f'가지{i}';lines[k]=x['coords'];life[k]=s.life[x['edge']];of[k]=set();es.append(k)
+        days=sorted({d for e in es for d in life[e]});near={};out=[];met=False
         def touch(x,y):
             k=frozenset((x,y))
-            if k not in near:near[k]=s.apart(x,y,m)
+            if k not in near:near[k]=s.apart(x,y,m,lines)
             return near[k]
         for d in days:
-            L=[e for e in es if s.life[e][0]<=d<s.life[e][1]];A={e for e in L if a in s.of[e]};B={e for e in L if b in s.of[e]}
+            L=[e for e in es if life[e][0]<=d<life[e][1]];A={e for e in L if a in of[e]};B={e for e in L if b in of[e]}
             if not A or not B:continue
             met=True;q=list(A);seen=set(A)
             while q:
@@ -123,6 +128,33 @@ class Shapes:
         at=lambda c,z:min(walk(c,1.0),key=lambda q:abs(q[0]-z))[1]
         p,q=xy(at(A,u+arm),at(A,u)),xy(at(B,v+arm),at(B,v));k=(p[0]*q[0]+p[1]*q[1])/((math.hypot(*p)*math.hypot(*q)) or 1)
         return 180-math.degrees(math.acos(max(-1.0,min(1.0,k))))
+    def ends_apart(s,node,x,y):
+        """역 node에서 두 칸의 원본 끝점 사이 m"""
+        g=s.group.get(node);p,q=((s.raw[e][0] if s.group.get(s.ends[e][0])==g else s.raw[e][-1]) for e in (x,y));return math.hypot(*xy(p,q))
+    def turns(s,line,arm):
+        """2 m마다 앞뒤 arm m의 방향이 벌어진 각 [(간 m, °)]"""
+        W=walk(line,1.0);out=[]
+        for i in range(arm,len(W)-arm,2):
+            (ax,ay),(bx,by)=xy(W[i][1],W[i-arm][1]),xy(W[i+arm][1],W[i][1]);k=(ax*bx+ay*by)/((math.hypot(ax,ay)*math.hypot(bx,by)) or 1)
+            out.append((W[i][0],math.degrees(math.acos(max(-1.0,min(1.0,k))))))
+        return out
+    def hook(s,e,node,near=40.0):
+        """칸 e의 node 쪽 끝에서 near m 안에 선이 가장 크게 꺾이는 각(°). 처음과 끝의 3 m는 방향을 재는 팔이다"""
+        return max((a for z,a in s.turns(s.from_(e,node),3) if z<=near),default=0.0)
+    def kink(s,ch):
+        """역 차례대로 이은 칸들 ch에서 되꺾임(앞뒤 12 m가 100° 넘게 벌어짐)과 불룩함(200 m 안에서 5 m 넘게 나갔다 15° 안의 같은 방향으로 돌아오며 40° 넘게 꺾임) [(간 m, 값)]"""
+        c=[]
+        for e,n in ch:c+=[p for p in s.from_(e,n) if not c or tuple(p)!=tuple(c[-1])]
+        T=s.turns(c,10);out=[(z,round(a)) for z,a in s.turns(c,12) if a>100];W=[p for _,p in walk(c,5.0)];n=len(W)
+        ang=lambda u,v:math.degrees(math.acos(max(-1.0,min(1.0,(u[0]*v[0]+u[1]*v[1])/((math.hypot(*u)*math.hypot(*v)) or 1)))))
+        for i in range(4,n-6):
+            u=xy(W[i],W[i-4])
+            for j in range(i+2,min(n-4,i+40)):
+                v,w=xy(W[j],W[i]),xy(W[j+4],W[j])
+                if ang(u,v)>15 or ang(v,w)>15 or ang(u,w)>15:continue
+                o=max(foot(q,[W[i],W[j]])[0] for q in W[i+1:j])
+                if o>5 and max((a for z,a in T if i*5<=z<=j*5),default=0)>40:out.append((i*5,round(o,1)));break
+        return out
     def dot_overlap(s,node=None,**_):
         P=[(x,y) for _,x,y in s.dots.get(node,())]
         return [(n,round(math.hypot(*xy(q[1:],p)),1)) for p in P for n,v in s.dots.items() if s.group.get(n)!=s.group.get(node) and s.span.get(n) and s.span.get(node) and s.span[n][0]<s.span[node][1] and s.span[node][0]<s.span[n][1] for q in v if abs(q[2]-p[1])<1e-4 and math.hypot(*xy(q[1:],p))<=5]

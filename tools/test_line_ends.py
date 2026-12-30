@@ -67,17 +67,17 @@ class MovedEnds(unittest.TestCase):
         self.assertEqual(moved_ends(R,self.OSM,self.GEO),(set(),R))
 class LinkDays(unittest.TestCase):
     """날짜별 선로 접속 간격(line_gaps.Links). 역 s에서 본선 x(칸 w·e)와 지선 y(칸 b)가 이어지고, 셋째 노선 z(칸 c)는 1920년까지 그 사이를 메운다"""
-    def links(self):
+    def links(self,branch=(),own={}):
         import sqlite3
         from line_gaps import Links
         m=sqlite3.connect(':memory:')
-        m.executescript("""create table node(id,group_id);create table node_position(node_id,lat,lon);create table edge(id,from_node,to_node);create table edge_attr(edge_id,line_id);
+        m.executescript("""create table node(id,group_id);create table node_position(node_id,lat,lon);create table edge(id,from_node,to_node);create table edge_attr(edge_id,line_id,valid_from_lo,valid_to_hi,valid_to);
         create table edge_life(edge_id,valid_from_lo,valid_to,valid_to_hi);create table track_link(at_node,line_a,line_b,valid_from_lo,valid_to_hi);
         create table route(id,line_id);create table route_stop(route_id,node_id,seq);create table route_link(route_id,seq,kind,other_line_id,other_node);""")
         m.executemany('insert into node values(?,?)',[(n,n) for n in 'spqrt']);m.executemany('insert into node_position values(?,?,?)',[(n,*Q) for n in 'spqrt'])
         for e,l,o,f,t in (('w','x','p','1900-01-01','1950-01-01'),('e','x','q','1900-01-01','ongoing'),('b','y','r','1910-01-01','1950-01-01'),('c','z','t','1900-01-01','1920-01-01')):
-            m.execute('insert into edge values(?,?,?)',(e,'s',o));m.execute('insert into edge_attr values(?,?)',(e,l));m.execute('insert into edge_life values(?,?,?,?)',(e,f,t,t))
-        m.execute("insert into track_link values('s','y','x','1910-01-01','1950-01-01')");return Links(m)
+            m.execute('insert into edge values(?,?,?)',(e,'s',o));m.executemany('insert into edge_attr values(?,?,?,?,?)',[(e,l_,f_,t_,t_) for l_,f_,t_ in own.get(e,[(l,f,t)])]);m.execute('insert into edge_life values(?,?,?,?)',(e,f,t,t))
+        m.execute("insert into track_link values('s','y','x','1910-01-01','1950-01-01')");return Links(m,branch)
     MAIN=dict(w=ll((0,0),(-300,0)),e=ll((0,0),(300,0)))
     def test_worst_day_is_not_hidden_by_another_era(self):
         g={**self.MAIN,'b':ll((0,40),(0,300)),'c':ll((0,-50),(0,60))};r=self.links().worst('s',g)
@@ -89,4 +89,43 @@ class LinkDays(unittest.TestCase):
         K=self.links();old={**self.MAIN,'b':ll((0,0),(0,300)),'c':ll((0,-50),(0,-60))}
         self.assertEqual(K.severed('s',old,{**old,'b':ll((0,41),(0,300))}),[('s','x','y')]);self.assertEqual(K.severed('s',old,{**old,'b':ll((0,2),(0,300))}),[])
         far={**old,'b':ll((0,90),(0,300))};self.assertEqual(K.severed('s',far,{**far,'b':ll((0,120),(0,300))}),[])
+    def test_line_of_the_day(self):
+        # 칸 b는 1930년에 노선 x에서 y로 갈렸다(盛岡 東北本線 → IGR). 지난 소속까지 한데 모으면 「한 노선」이라 0 m로 셈해져 틈이 숨는다
+        K=self.links(own={'b':[('x','1910-01-01','1930-01-01'),('y','1930-01-01','1950-01-01')]});r=K.worst('s',{**self.MAIN,'b':ll((0,17),(0,300)),'c':ll((0,-50),(0,-60))})
+        v,day,one,two=r['s','x','y'];self.assertAlmostEqual(v,17,delta=.1);self.assertEqual((day,one,two),('1930-01-01',['e','w'],['b']))
+    def test_branch_counts_while_its_edge_lives(self):
+        g={**self.MAIN,'b':ll((0,40),(0,300)),'c':ll((0,-50),(0,-60))};B=lambda e:[dict(edge=e,node='s',coords=ll((0,40),(0,0)))]
+        self.assertAlmostEqual(self.links(B('b')).worst('s',g)['s','x','y'][0],0,delta=.01);self.assertAlmostEqual(self.links(B('c')).worst('s',g)['s','x','y'][0],40,delta=.1)
+class Owned(unittest.TestCase):
+    OWN=[('x','1900-01-01','2002-12-01'),('y','2002-12-01','9999-12-31')]
+    def test_day_and_period(self):
+        from line_gaps import owned,TODAY
+        self.assertEqual(owned(self.OWN,'2002-11-30'),{'x'});self.assertEqual(owned(self.OWN,'2002-12-01'),{'y'});self.assertEqual(owned(self.OWN,TODAY),{'y'})
+        self.assertEqual(owned(self.OWN,'1990-01-01','2010-01-01'),{'x','y'});self.assertEqual(owned(self.OWN,'1990-01-01','2002-12-01'),{'x'})
+class Apart(unittest.TestCase):
+    """승강장이 원래 떨어진 두 노선은 끊긴 것이 아니다"""
+    def seats(self,sites,street='rail'):
+        import sqlite3
+        from line_gaps import Seats
+        m=sqlite3.connect(':memory:');m.executescript('create table node(id,group_id);create table line(id,type);create table platform_line(node_id,line_id,lat,lon);create table station_platform(node_id,line_id,lat,lon);')
+        m.execute("insert into node values('s','g')");m.executemany('insert into line values(?,?)',[('x','rail'),('y',street)]);return Seats(m,sites)
+    def test_platform_distance(self):
+        T={'x':{'s':ll((0,0),(200,0))},'y':{'s':ll((0,20),(200,20))}};S=self.seats(T)
+        self.assertAlmostEqual(S.gap('g','x','y'),20,delta=.1);self.assertTrue(S.apart('g','x','y',22));self.assertFalse(S.apart('g','x','y',50))
+        self.assertFalse(self.seats(T,'tram').apart('g','x','y',22));self.assertFalse(self.seats({}).apart('g','x','y',22))
+        near={'x':T['x'],'y':{'s':ll((0,5),(200,5))}};self.assertFalse(self.seats(near).apart('g','x','y',17))      # 盛岡 IGR: 승강장이 붙어 있으면 17 m는 끊긴 것이다
+class Refit(unittest.TestCase):
+    def test_blend_moves_both_ends_without_a_step(self):
+        from refit_geometry import blend
+        from line_audit import end_leg,dist
+        P,Q_=ll((0,4),(300,-4));t=blend(ll((0,0),(100,0),(200,0),(300,0)),P,Q_);self.assertLess(dist(t[0],P),.05);self.assertLess(dist(t[-1],Q_),.05)
+        self.assertLess(end_leg(t)[1],20);self.assertLess(end_leg(t[::-1])[1],20)
+    def test_severed_skips_platforms_apart(self):
+        from refit_geometry import severed
+        class K:
+            def severed(s,g,a,b):return [('n','x','y'),('n','x','z')]
+            def worst(s,g,b):return {('n','x','y'):(20.0,),('n','x','z'):(20.0,)}
+        class S:
+            def apart(s,g,a,b,v):return b=='y'
+        self.assertEqual(severed(None,K(),S(),'g',{},{}),[('n','x','z')])
 if __name__=='__main__':unittest.main(verbosity=1)

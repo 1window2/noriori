@@ -223,10 +223,10 @@ def dot_off_own(drawn,line,at,lines_of,now,live,shin=()):
             if v>lim:out.append(dict(node=n,line=l,off_m=round(v,1),current=int(cur)))
     return out
 # ⑤ 칸 끝 덧선
-LEG_LEAST,LEG_DEG,LEG_BACK=10.0,45.0,120.0
+LEG_LEAST,LEG_DEG,LEG_BACK=3.0,45.0,120.0
 def end_legs(raw,line,ends):
-    """원본에 없던 덧선이 45° 넘게 꺾여 닿는 끝. 120°까지는 원본 선에서 10 m 넘게 나간 끝이고 마지막 곧은 토막이 나간 거리와 같을 때만 덧선이다(더 길면 원래 선의 굽이, 짧으면 휘게 이은 끝).
-    120°를 넘으면 제 선 위로 되돌아온 다리라 옆 거리는 짧다. 원본 끝에서 10 m 넘게 옮겨 간 끝이 원본에 없던 되꺾임으로 닿으면 덧선이다"""
+    """원본에 없던 덧선이 45° 넘게 꺾여 닿는 끝. 120°까지는 원본 선에서 3 m 넘게 나간 끝이고 마지막 곧은 토막이 나간 거리와 같을 때만 덧선이다(더 길면 원래 선의 굽이, 짧으면 휘게 이은 끝).
+    120°를 넘으면 제 선 위로 되돌아온 다리라 옆 거리는 짧다. 원본 끝에서 3 m 넘게 옮겨 간 끝이 원본에 없던 되꺾임으로 닿으면 덧선이다"""
     out=[]
     for e in sorted(line):
         if ends[e][0]==ends[e][1] or len(line[e])<2:continue
@@ -283,8 +283,8 @@ def back_spurs(pairs,line,ends,now):
     return out
 # ⑦ 원천이 다른 선의 이음
 STEP_LEAST=5.0
-def chains(seq,line,ends):
-    """계통 경로마다 잇닿은 칸을 한 선으로 [(칸, 방향 1·-1)…]. 두 칸 끝이 3 m 넘게 떨어지면 끊는다"""
+def chains(seq,line,ends,apart=3.0):
+    """계통 경로마다 잇닿은 칸을 한 선으로 [(칸, 방향 1·-1)…]. 두 칸 끝이 apart m 넘게 떨어지면 끊는다"""
     seen=set();H=lambda e,i:line[e][i]
     for r in sorted(seq):
         es=[e for e in seq[r] if e in line];cur=[]
@@ -295,7 +295,7 @@ def chains(seq,line,ends):
             u,v=ends[a]
             if cur:
                 w,k=cur[-1];last=ends[w][1 if k==1 else 0]
-                if last in (u,v) and dist(H(a,0 if u==last else -1),H(w,-1 if k==1 else 0))<3:cur.append((a,1 if u==last else -1));continue
+                if last in (u,v) and dist(H(a,0 if u==last else -1),H(w,-1 if k==1 else 0))<apart:cur.append((a,1 if u==last else -1));continue
                 if flush():yield cur
                 cur=[]
             nx=ends[es[n+1]] if n+1<len(es) else ()
@@ -309,6 +309,78 @@ def source_steps(seq,line,ends,street=()):
         c=[];own=[]
         for e,d in ch:c+=[tuple(p) for p in line[e][::d]];own+=[e]*len(line[e])
         for m,a,b,p in side_steps(c,STEP_LEAST):out.setdefault(p,dict(edge=own[c.index(p)],step_m=m,deg=[a,b],at=[round(p[0],6),round(p[1],6)]))
+    return [out[k] for k in sorted(out)]
+# ⑦-2 되꺾임과 불룩함. 이음매뿐 아니라 칸 안쪽도 본다
+TURN_DEG,TURN_ARM=100.0,12.0
+def turn_backs(coords,least=TURN_DEG,arm=TURN_ARM):
+    """선이 한 자리에서 least° 넘게 꺾여 되돌아가는 곳 [(각, 자리, 간 m)]. 앞뒤 arm m의 방향으로 재므로 짧은 토막 둘로 나눠 꺾은 것도 잡고, 반지름이 있는 회차선·급곡선은 잡지 않는다. 가까운(2 arm 안) 것은 가장 큰 하나로 센다"""
+    P=plane(coords);s=cum(P);out=[]
+    for i in range(1,len(P)-1):
+        if s[i]<2 or s[-1]-s[i]<2:continue
+        u,v=at(P,s,max(0.0,s[i]-arm)),at(P,s,min(s[-1],s[i]+arm));a=deg((P[i][0]-u[0],P[i][1]-u[1]),(v[0]-P[i][0],v[1]-P[i][1]))
+        if a<least:continue
+        if out and s[i]-out[-1][2]<2*arm:
+            if a>out[-1][0]:out[-1]=(a,tuple(coords[i]),s[i])
+        else:out.append((a,tuple(coords[i]),s[i]))
+    return out
+BULGE_OFF,BULGE_LEN,BULGE_DEG,BULGE_TURN=5.0,200.0,15.0,40.0
+def bulges(coords,least=BULGE_OFF,far=BULGE_LEN,par=BULGE_DEG,turn=BULGE_TURN,arm=20.0):
+    """곧은 선이 far m 안에서 옆으로 least m 넘게 나갔다 같은 선 위로 되돌아오는 곳 [(옆 m, 가장 크게 꺾인 각, 자리, 시작 m, 끝 m)]. 나가기 앞과 돌아온 뒤의 방향이 두 자리를 이은 곧은 줄과 par° 안으로 나란하다.
+    섬식 승강장·교행역에서 선로가 몇 m 부풀었다 돌아오는 것은 진짜라 한 자리에서 turn° 안으로 부드럽게 휜다. turn°를 넘게 꺾이는 것만 지어낸 불룩함이다"""
+    P=plane(coords);s=cum(P);n=len(P);out=[];i=1
+    bend=[0.0]*n
+    for k in range(1,n-1):
+        u,v=at(P,s,max(0.0,s[k]-arm/2)),at(P,s,min(s[-1],s[k]+arm/2));bend[k]=deg((P[k][0]-u[0],P[k][1]-u[1]),(v[0]-P[k][0],v[1]-P[k][1]))
+    while i<n-2:
+        hit=None
+        if s[i]>=5:
+            a=at(P,s,max(0.0,s[i]-arm));a=(P[i][0]-a[0],P[i][1]-a[1])
+            for j in range(i+2,n-1):
+                if s[j]-s[i]>far:break
+                if s[-1]-s[j]<5:continue
+                c=(P[j][0]-P[i][0],P[j][1]-P[i][1])
+                if deg(a,c)>par:continue
+                b=at(P,s,min(s[-1],s[j]+arm));b=(b[0]-P[j][0],b[1]-P[j][1])
+                if deg(c,b)>par or deg(a,b)>par:continue
+                o,k=max((seg(P[k],P[i],P[j]),k) for k in range(i+1,j))
+                w=max(bend[i:j+1])
+                if o>least and w>=turn and (hit is None or o>hit[0]):hit=(o,w,tuple(coords[k]),s[i],s[j],j)
+        if hit:out.append(hit[:5]);i=hit[5]
+        i+=1
+    return out
+def strung(ch,line):
+    """잇닿은 칸 [(칸, 방향)…]을 한 선으로: (점들, 점마다의 칸, 이음매 자리들)"""
+    c=[];own=[];cut=[]
+    for e,d in ch:
+        q=[tuple(p) for p in line[e][::d]]
+        if c:
+            cut.append(len(c)-1)
+            if dist(c[-1],q[0])<.05:q=q[1:]
+        c+=q;own+=[e]*len(q)
+    return c,own,cut
+def kinks_of(ch,line):
+    """한 줄로 이은 칸들의 되꺾임과 불룩함 [(kind, 각, 옆 m, 점 번호, 시작 m, 끝 m)]. 칸의 이음매에서 두 칸이 같은 선로로 10 m 넘게 나가 80° 안으로 나란히 가면 열차가 정말 되돌아 나가는 역(折返·스위치백)이라 세지 않는다"""
+    c,own,cut=strung(ch,line);S=cum(plane(c));out=[]
+    for a,p,s in turn_backs(c):
+        i=min(range(len(c)),key=lambda k:abs(S[k]-s));k=min(cut,key=lambda x:abs(S[x]-s),default=None)
+        if k is not None and abs(S[k]-s)<=2:
+            A,B=c[max(0,k-400):k+1][::-1],c[k:k+400];o,_=overlap(A,B)
+            if o>=10 and split_dir(A,B,o)<80:continue
+        out.append(('turn',a,0.0,i,s,s))
+    return out+[('bulge',w,o,c.index(p),x,y) for o,w,p,x,y in bulges(c)]
+def runs(seq,line,ends,apart=3.0):
+    """계통이 달리는 차례로 이은 칸들과, 계통이 없는 칸 하나씩"""
+    done=set()
+    for ch in chains(seq,line,ends,apart):done.update(e for e,_ in ch);yield ch
+    for e in sorted(line):
+        if e not in done:yield [(e,1)]
+def kinks(seq,line,ends):
+    """되꺾임(turn)과 불룩함(bulge)을 [{edge, kind, deg, off_m, at}]. 이음매뿐 아니라 칸 안쪽도 본다. 진짜 스위치백·길모퉁이는 예외 표에 근거와 함께 적는다"""
+    out={}
+    for ch in runs(seq,line,ends):
+        c,own,_=strung(ch,line)
+        for kind,a,o,i,_,_ in kinks_of(ch,line):
+            p=[round(v,6) for v in c[i]];out.setdefault((kind,*p),dict(edge=own[i],kind=kind,deg=round(a),off_m=round(o,1),at=p))
     return [out[k] for k in sorted(out)]
 # ⑧ 틈: 옛 끝. 두 노선 사이의 틈은 line_gaps.py가 잰다
 OLD_GAP=3.0
@@ -358,4 +430,4 @@ def audit_all(raw,line,ends,lines_of,now,life,drawn,dots,pos,seq,live,span,grp,s
         for n in set(ends[e]):at.setdefault(n,[]).append(e)
     pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};theft,idle=track_theft(raw,now,table)
     return dict(track_theft=theft,track_theft_idle=idle,branch_station=branch_station(pos,line,at,now,live),official_site=official_site(sites,line,at,now,drawn,ends),dot_off_own=dot_off_own(drawn,line,at,lines_of,now,live,shin),end_leg=end_legs(raw,line,ends),
-        back_spur=back_spurs(pairs,line,ends,now),source_step=source_steps(seq,line,ends,street),old_gap=old_ends(line,ends,lines_of,now,life),dot_overlap=dot_overlap(dots,grp,span),dot_order=dot_order(drawn,line,ends,lines_of))
+        back_spur=back_spurs(pairs,line,ends,now),source_step=source_steps(seq,line,ends,street),old_gap=old_ends(line,ends,lines_of,now,life),dot_overlap=dot_overlap(dots,grp,span),dot_order=dot_order(drawn,line,ends,lines_of),kink=kinks(seq,line,ends))

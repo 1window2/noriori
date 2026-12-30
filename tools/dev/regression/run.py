@@ -188,7 +188,7 @@ def _shapes():
     T_=O_('shared_track.json');share={frozenset(r_['edges']):r_['max_overlap_m'] for r_ in T_['edges']};share_line={frozenset(r_['lines']):r_['max_overlap_m'] for r_ in T_['lines']}
     allow={(k_,r_.get('node'),r_.get('line')):r_['max_m'] for r_ in O_('geometry_exceptions.json')+O_('geometry_open.json')['rows'] if r_.get('max_m') for k_ in r_['checks']}
     street={l_ for (l_,) in m.execute("select id from line where type in ('tram','trolley','bus')")}
-    return Shapes(lines=M_['lines'],raw=M_['raw'],dots=M_['dots'],ends=ends,of=of,now=now,share=share,share_line=share_line,allow=allow,
+    return Shapes(lines=M_['lines'],raw=M_['raw'],dots=M_['dots'],branch=M_.get('branch',[]),ends=ends,of=of,now=now,share=share,share_line=share_line,allow=allow,
         life={e_:(f_,t_) for e_,f_,t_ in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")},
         span={n_:(f_,t_) for n_,f_,t_ in m.execute("select node_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from route_stop where is_stop=1 group by 1")},
         pairs={tuple(sorted(p_)) for v_ in seq.values() for p_ in zip(v_,v_[1:]) if p_[0]!=p_[1]},group=dict(m.execute('select id,group_id from node')),
@@ -498,6 +498,20 @@ def judge(c):
         if sh_ is None:return None
         x_,y_=_between(c['a'],c['node']),_between(c['node'],c['b'])
         return bool(x_ and y_) and min(sh_.bend(c['node'],p_,q_) for p_ in x_ for q_ in y_)<=c['deg']
+    # 이웃 칸의 끝(v1.4.0): {node, a, b, m}. a–node 칸과 node–b 칸의 끝점이 m m 안에서 만나는가. 두 선이 옆으로 나란히 겹쳐 있으면 linkday는 이어진 것으로 보므로 끝점을 따로 잰다
+    if k=='edgejoin':
+        sh_=_shapes()
+        if sh_ is None:return None
+        x_,y_=_between(c['a'],c['node']),_between(c['node'],c['b'])
+        return bool(x_ and y_) and min(sh_.ends_apart(c['node'],p_,q_) for p_ in x_ for q_ in y_)<=c['m']
+    # 선 끝의 갈고리(v1.4.0): {node, a, deg}. node–a 칸이 node에서 40 m 안에 deg° 넘게 꺾이지 않는가
+    if k=='endhook':
+        sh_=_shapes();es_=_between(c['node'],c['a'])
+        return None if sh_ is None else bool(es_) and all(sh_.hook(e_,c['node'])<=c['deg'] for e_ in es_)
+    # 되꺾임·불룩함(v1.4.0): {nodes: [역, 역, …]}. 그 역들을 차례로 잇는 칸을 한 선으로 보아 100° 넘는 되꺾임도, 옆으로 나갔다 되돌아오는 불룩함도 없는가
+    if k=='nokink':
+        sh_=_shapes();ch_=[(_between(a_,b_),a_) for a_,b_ in zip(c['nodes'],c['nodes'][1:])]
+        return None if sh_ is None else all(e_ for e_,_ in ch_) and not sh_.kink([(e_[0],n_) for e_,n_ in ch_])
     # 남의 선로(DESIGN §7.2 ①): {a, b, other, m?}. a–b 칸의 배포 선형이 노선 other의 현행 칸과 m(기본 60) m 넘게 겹치지 않는가
     if k=='notshared':
         es_=_between(c['a'],c['b']);ot_={e_ for (e_,) in m.execute("select edge_id from edge_attr where line_id=? and valid_to='ongoing'",(c['other'],))}

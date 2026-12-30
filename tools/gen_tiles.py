@@ -7,7 +7,7 @@ from common import file_sha256
 from map_points import MapPoints,nearest,apart
 from line_audit import end_turn,audit_all
 from line_ends import judged_by,gap_m,cut_at_contact,moved_ends
-from line_gaps import measure
+from line_gaps import measure,owners,owned,TODAY
 import schema,pmtiles
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
@@ -197,9 +197,10 @@ NODE_GRP=dict(m.execute('select id,group_id from node'))
 GRP_EDGES=collections.defaultdict(set)
 for e_,ab_ in ENDS.items():
     for n_ in ab_:GRP_EDGES[NODE_GRP[n_]].add(e_)
-LINKS=collections.defaultdict(set)      # (역 묶음, 노선) -> {(상대 노선, 시작 해, 끝 해)}
+OWN=owners(m)
+LINKS=collections.defaultdict(set)      # (역 묶음, 노선) -> {(상대 노선, 시작, 끝)}
 for n_,a_,b_,f_,t_ in m.execute('select at_node,line_a,line_b,valid_from_lo,valid_to_hi from track_link'):
-    y_=(first_year(f_) or -1,9999 if t_.startswith('9999') else last_year(t_) or 9999)
+    y_=(f_ or '0000',t_ or '9999-12-31')
     if a_!=b_:LINKS[(NODE_GRP[n_],a_)].add((b_,*y_));LINKS[(NODE_GRP[n_],b_)].add((a_,*y_))
 FAR_NODE=collections.defaultdict(set)   # (역 묶음, 노선, 상대 노선) -> 상대 노선이 선 다른 역 묶음 (이름이 갈린 한 교차로: 本町一丁目 ↔ 西堀端)
 for n_,a_,b_,o_ in m.execute("select s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.other_node is not null"):
@@ -207,14 +208,16 @@ for n_,a_,b_,o_ in m.execute("select s.node_id,r.line_id,k.other_line_id,k.other
 def linked(eid,nd):
     """이 칸의 이 역에서 선로로 이어지는 다른 노선마다 [(상대 노선, 기간이 겹치는 칸들)]. 지금도 이어지는 노선은 지금 칸만으로 한 번 더 본다
     (개업·이설 해에 끝난 옛 칸이 아직 닿아 있어 지금 칸의 끊김을 가리지 않게: 西代 1968)"""
-    g_=NODE_GRP[nd];r=collections.defaultdict(set);lo,hi=life.get(eid,(None,None));lo=first_year(lo) or -1;hi=last_year(hi) or 9999
+    g_=NODE_GRP[nd];r=collections.defaultdict(set)
+    # 칸의 노선은 접속이 있던 동안의 것만 본다. 지난 소속까지 보면 회사가 갈린 두 칸(盛岡 東北本線 × IGR)이 한 노선이라 접속이 없는 것으로 넘어간다
+    had=lambda x,f_,t_:owned(OWN[x],f_,t_)
     for l_ in lines_of[eid]:
         for o_,f_,t_ in LINKS.get((g_,l_),()):
-            if f_>hi or t_<lo or o_ in lines_of[eid]:continue
-            es=[x for h_ in {g_}|FAR_NODE.get((g_,l_,o_),set()) for x in GRP_EDGES[h_] if o_ in lines_of[x]]
+            if l_ not in had(eid,f_,t_) or o_ in had(eid,f_,t_):continue
+            es=[x for h_ in {g_}|FAR_NODE.get((g_,l_,o_),set()) for x in GRP_EDGES[h_] if o_ in had(x,f_,t_)]
             es={x for x in judged_by(eid,es,geo) if x!=eid and shape(x) and overlaps(eid,x)}
             r[(o_,0)]|=es
-            if t_==hi==9999:r[(o_,1)]|={x for x in es if life[x][1]=='ongoing'}
+            if t_>TODAY and l_ in had(eid,TODAY,None):r[(o_,1)]|={x for x in es if o_ in had(x,TODAY,None)}
     return [(o_,sorted(es)) for (o_,_),es in sorted(r.items()) if es]
 DRAFT={}
 def draft(x):
@@ -331,7 +334,7 @@ def joined(eid,coords,is_osm=False,draft_=False):
             e2_=out[0] if i==0 else out[-1];d2_=apart((0,e2_[1],e2_[0]),(0,*q))
             if touches(*q,out) and side_turn(out,i,q)>RETRACE_DEG:
                 AUDIT['end_on_line_kept'].append(dict(edge=eid,node=nd,gap_m=round(d2_*1000,1)));continue
-            # 덧선이 10 m(LEG_MIN) 이상이고 선 끝 진행 방향에서 45° 넘게 옆으로 꺾이면(제 노선 승강장 자리 ALT도 없음) 직각 덧선 대신 선 끝 쪽을 역 점으로 휘게 한다(羽沢横浜国大 689: 화물 측선 끝에서 85° 덧선).
+            # 덧선이 3 m(LEG_MIN) 이상이고 선 끝 진행 방향에서 45° 넘게 옆으로 꺾이면(제 노선 승강장 자리 ALT도 없음) 직각 덧선 대신 선 끝 쪽을 역 점으로 휘게 한다(羽沢横浜国大 689: 화물 측선 끝에서 85° 덧선).
             # 각은 20·35·50 m 창 가운데 가장 큰 값이다. 50 m 창 하나로 재면 굽은 선 끝의 덧선이 문턱 밑으로 비켜 가고(塚口 伊丹線 48.5 m), 30 m 문턱은 10~30 m 덧선을 모두 놓친다(현행 16곳, 1.3.0)
             # 끝에서 T(덧선 길이의 2.5배, 100 m 이상, 칸 길이의 45 % 이하) 안의 꼭짓점을 거리에 따라 덜 옮긴다. gen_geometry 규칙 2의 긴 테이퍼와 같다. T가 덧선의 1.2배보다 짧으면 예전처럼 덧선을 긋는다
             if d2_*1000>=LEG_MIN and end_turn(out,i,(q[1],q[0]))>SIDE_DEG:
@@ -345,7 +348,7 @@ def joined(eid,coords,is_osm=False,draft_=False):
     return out
 TAPER_K,TAPER_FRAC,TAPER_MIN=2.5,.45,1.2
 RETRACE_DEG=120.0
-LEG_MIN=10.0
+LEG_MIN=3.0   # 1.4.0: 10 m이던 문턱 밑으로 3~10 m 직각 갈고리가 빠져나갔다(新松田·高岡·信貴山口)
 TAPER_SHORT,TAPER_SHORT_OFF=.9,60.0   # 짧은 칸(藤崎宮前–広町 120 m)은 덧선이 60 m 안이면 칸 거의 전체에 걸쳐 휜다
 def tail_taper(out,i,m,frac=TAPER_FRAC):
     """out의 끝 i(0 앞, -1 뒤)를 m([경도, 위도])으로 옮기고 끝에서 선을 따라 d만큼 들어간 꼭짓점은 (m-끝)×(1-d/T)만큼 옮긴 새 선. T가 모자라면 None"""
@@ -712,7 +715,7 @@ AUDIT.update(audit_all(RAW,LINE_OUT,ENDS,lines_of,now_,life,DRAWN,DOTS,spots_,se
     {(n_,l_):c_ for l_,v_ in json.load(open(os.path.join(ROOT,'data','overrides','n02_station.json'),encoding='utf-8'))['lines'].items() for n_,c_ in v_.items()}))
 json.dump(AUDIT,open(os.path.join(BUILD,'map_audit.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 그린 선과 점 그대로. 회귀(tools/dev/regression/shape.py)가 감사 결과가 아니라 이 좌표를 따로 잰다 (배포하지 않음)
-json.dump(dict(lines=LINE_OUT,raw=RAW,dots={n_:[[k_,p_[1],p_[0]] for k_,p_,_ in v_] for n_,v_ in sorted(DRAWN.items())}),open(os.path.join(BUILD,'map_lines.json'),'w',encoding='utf-8'),separators=(',',':'))
+json.dump(dict(lines=LINE_OUT,raw=RAW,branch=[dict(edge=b_['edge'],node=b_['node'],coords=b_['drawn']) for b_ in BRANCH],dots={n_:[[k_,p_[1],p_[0]] for k_,p_,_ in v_] for n_,v_ in sorted(DRAWN.items())}),open(os.path.join(BUILD,'map_lines.json'),'w',encoding='utf-8'),separators=(',',':'))
 print('지도 점검',{k:len(v) for k,v in AUDIT.items() if k not in ('osm_drawn','platform_on')})
 # 기본 배경은 앱에 넣는다. 인터넷이 없어도 일본 윤곽과 도도부현 경계가 보인다 (설계 §13). 원본은 tools/gen_base.sh
 BASE=os.path.join(ROOT,'data','base')

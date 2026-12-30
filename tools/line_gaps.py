@@ -30,30 +30,54 @@ def bottleneck(lines,one,two,q):
         par[root(a)]=root(b)
         if root(one[0])==root(two[0]):return g
     return None
+END='9999-12-31';TODAY='9999-12-30'   # 끝나지 않은 행의 끝, 그 행만 드는 날
+def owners(m):
+    """칸 -> [(노선, 시작, 끝)]. 칸의 노선은 때에 따라 바뀐다(東北本線 盛岡–青山 → IGR 2002). 지난 소속까지 한데 모으면 회사가 갈린 두 칸이 「한 노선」으로 보여 그 사이의 틈이 0 m로 셈해진다"""
+    o=collections.defaultdict(list)
+    for e,l,f,t,c in m.execute('select edge_id,line_id,valid_from_lo,valid_to_hi,valid_to from edge_attr order by edge_id,valid_from_lo,line_id'):o[e].append((l,f or '0000',END if c=='ongoing' or not t else t))
+    return o
+def owned(own,f,t=None):
+    """한 칸의 소속 줄에서 [f, t) 동안(t가 없으면 f 그날) 그 칸을 가진 노선들"""
+    return {l for l,a,b in own if (a<=f<b if t is None else a<t and f<b)}
+class Seats:
+    """두 노선의 승강장이 원래 떨어진 거리. 공식 승강장 구간(n02_station.json)끼리 재고, 어느 한쪽이 없으면 승강장 점끼리 잰다. 그만큼 벌어진 두 선은 끊긴 것이 아니다(盛岡 田沢湖線 × 東北本線)"""
+    def __init__(s,m,sites):
+        s.grp=dict(m.execute('select id,group_id from node'));s.mem=collections.defaultdict(list);s.dot=collections.defaultdict(set);s.sites=sites;s.street={l for l,t in m.execute('select id,type from line') if t in ('tram','trolley','bus')}
+        for n,g in s.grp.items():s.mem[g].append(n)
+        for q in ('platform_line','station_platform'):
+            for n,l,la,lo in m.execute(f'select node_id,line_id,lat,lon from {q}'):s.dot[s.grp.get(n),l].add((lo,la))
+    def gap(s,g,a,b):
+        """역 묶음 g에서 두 노선 승강장의 거리 m. 근거가 없으면 None"""
+        A,B=([s.sites[l][n] for n in s.mem[g] if n in s.sites.get(l,())] for l in (a,b))
+        if A and B:return min(gap_m(p,[q],p[0][::-1],1000) for p in A for q in B)
+        return min((point_gap_m(p,[q]) for p in s.dot[g,a] for q in s.dot[g,b]),default=None)
+    def apart(s,g,a,b,v):
+        """간격 v m가 승강장이 떨어진 만큼인가. 노면전차는 선로가 이어지는 자리에 승강장이 따로 없어 보지 않는다"""
+        d=None if {a,b}&s.street else s.gap(g,a,b);return d is not None and d>=LINK_SPLIT and v<=d+LINK_SPLIT
 class Links:
     """선로 접속(track_link)을 날짜별로 잰다. 선 끝을 자르는 규칙(refit_geometry의 spur·split)과 전국 감사(link_split)가 같은 셈을 쓴다"""
-    END='9999-12-31'
-    def __init__(s,m):
+    def __init__(s,m,branch=()):
+        """branch는 두 노선을 잇는 연결 가지(track_branch.json). 그 가지를 그리는 칸이 있던 날에는 가지도 선으로 센다"""
         s.grp=dict(m.execute('select id,group_id from node'));s.pos={n:(a,b) for n,a,b in m.execute('select node_id,lat,lon from node_position where lat is not null')}
-        s.lines=collections.defaultdict(set);s.at=collections.defaultdict(set);s.links=collections.defaultdict(list);far=collections.defaultdict(set)
-        for e,l in m.execute('select edge_id,line_id from edge_attr'):s.lines[e].add(l)
+        s.own=owners(m);s.at=collections.defaultdict(set);s.links=collections.defaultdict(list);far=collections.defaultdict(set)
+        s.br=collections.defaultdict(list)
+        for i,b in enumerate(branch):s.br[s.grp[b['node']]].append((f'가지{i}',b['edge'],b.get('drawn') or b['coords']))
         for e,a,b in m.execute('select id,from_node,to_node from edge'):s.at[s.grp[a]].add(e);s.at[s.grp[b]].add(e)
         s.span={e:(f or '0000',t) for e,f,t in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")}
         for n,a,b,o in m.execute("select distinct s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.other_node is not null"):
             far[(s.grp[n],*sorted((a,b)))].add(s.grp[o])
         # 두 노선이 서로를 적은 행은 하나로 본다. 이름이 갈린 한 교차로는 두 역 묶음의 칸을 함께 본다
         for n,a,b,f,t in m.execute('select at_node,line_a,line_b,valid_from_lo,valid_to_hi from track_link order by at_node'):
-            if a!=b and n in s.pos:s.links[s.grp[n]].append((n,*sorted((a,b)),f or '0000',t if t and t!='ongoing' else s.END,frozenset({s.grp[n]}|far[(s.grp[n],*sorted((a,b)))])))
+            if a!=b and n in s.pos:s.links[s.grp[n]].append((n,*sorted((a,b)),f or '0000',t if t and t!='ongoing' else END,frozenset({s.grp[n]}|far[(s.grp[n],*sorted((a,b)))])))
     def worst(s,g,shape):
         """역 묶음 g의 접속마다 {(노드, 노선, 노선): (가장 큰 간격 m, 그날, 그날의 두 노선 칸들)}. shape는 칸 -> [[경도, 위도]…]"""
         out={};memo={}
         for n,a,b,f,t,gs in s.links.get(g,()):
             es=[e for h in gs for e in s.at[h] if e in shape and e in s.span]
-            for d in sorted({f}|{x for e in es for x in s.span[e] if f<=x<t}):
-                live=sorted({e for e in es if s.span[e][0]<=d<s.span[e][1]});k=(n,a,b,tuple(live))
+            for d in sorted({f}|{x for e in es for x in (*s.span[e],*(y for o in s.own[e] for y in o[1:])) if f<=x<t}):
+                live=sorted({e for e in es if s.span[e][0]<=d<s.span[e][1]});one,two=([e for e in live if l in owned(s.own[e],d)] for l in (a,b));k=(n,a,b,tuple(live),tuple(one),tuple(two))
                 if k not in memo:
-                    one,two=([e for e in live if l in s.lines[e]] for l in (a,b))
-                    memo[k]=(bottleneck({e:shape[e] for e in live},one,two,s.pos[n]) if one and two else None,one,two)
+                    memo[k]=(bottleneck({**{e:shape[e] for e in live},**{b:c for h in gs for b,e,c in s.br.get(h,()) if e in live}},one,two,s.pos[n]) if one and two else None,one,two)
                 v,one,two=memo[k]
                 if v is not None and v>out.get((n,a,b),(-1,))[0]:out[(n,a,b)]=(v,d,one,two)
         return out
@@ -71,9 +95,10 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
         f,t=life.get(e,(None,None));return f or '0000',(t if t and t!='ongoing' else '9999-12-31')
     def meet(a,b):
         x,y=days(a),days(b);return x[0]<y[1] and y[0]<x[1]
-    link=collections.defaultdict(list);seat={}
-    for n,a,b,t in m.execute('select at_node,line_a,line_b,valid_to from track_link order by valid_to desc,at_node'):
-        if a!=b:k=(grp[n],*sorted((a,b)));link[k].append(t.startswith('9999') or t=='ongoing');seat.setdefault(k,n) if n in pos else None
+    K=Links(m,branch);link=collections.defaultdict(list);seat={}   # (역 묶음, 노선, 노선) -> [(처음, 끝)]
+    for n,a,b,f,t in m.execute("select at_node,line_a,line_b,valid_from_lo,case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end from track_link order by valid_to desc,at_node"):
+        if a!=b:k=(grp[n],*sorted((a,b)));link[k].append((f or '0000',t or END));seat.setdefault(k,n) if n in pos else None
+    today=lambda k:any(t==END for _,t in link.get(k,()))
     far=collections.defaultdict(set);cross=set()
     for n,a,b,o in m.execute("select distinct s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.valid_to='ongoing' and k.other_node is not null"):
         far[(grp[n],*sorted((a,b)))].add(grp[o])
@@ -85,9 +110,10 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
         if k not in seat:continue
         q=pos[seat[k]]
         for cur in (True,False):
-            if cur!=any(link[k]):continue
+            if cur!=today(k):continue
             es={e for h in {g}|far.get(k,set()) for e in at[h] if not cur or now(e)}
-            one=[e for e in es if l1 in lines_of[e]];two=[e for e in es if l2 in lines_of[e]]
+            # 접속이 있던 동안(지금이면 오늘) 그 노선의 것이던 칸만 센다
+            one,two=([e for e in es if any(l in owned(K.own[e],*w) for w in ([(TODAY,)] if cur else link[k]))] for l in (l1,l2))
             if not cur:
                 one=[e for e in one if any(meet(e,x) for x in two)];two=[e for e in two if any(meet(e,x) for x in one)]
                 es={e for e in es if any(meet(e,x) for x in one) and any(meet(e,x) for x in two)}|set(one)|set(two)
@@ -97,10 +123,9 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
             # 연결 가지가 있는 쌍은 가지의 두 끝이 두 노선의 그린 선에 닿은 정도가 틈이다
             b_=[b for b in branch if grp[b['node']]==g and set(b['lines'])==({l1,l2})] if cur else []
             if b_:
-                side=lambda l,p:min(point_gap_m(p,final[e]) for e in final if l in lines_of[e] and now(e) and grp_near(e,g))
+                side=lambda l,p:min(point_gap_m(p,final[e]) for e in final if l in owned(K.own[e],TODAY) and grp_near(e,g))
                 r[1]=min(r[1],max(side(b_[0]['lines'][0],b_[0]['drawn'][0]),side(b_[0]['lines'][1],b_[0]['drawn'][-1])))
             out['link_gap'][f'{g}|{l1}|{l2}']=[round(x,1) for x in r]+[int(cur)]
-    K=Links(m)
     for g in sorted(K.links):
         r,d=K.worst(g,raw),K.worst(g,final)
         for k in sorted(r):
@@ -132,7 +157,8 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
         es=sorted(by[n]);worst=0.0
         for i,a in enumerate(es):
             for b in es[i+1:]:
-                if not (lines_of[a]&lines_of[b] or any(True in link.get((grp[n],*sorted((x,y))),()) for x in lines_of[a] for y in lines_of[b] if x!=y)):continue
+                A,B=(owned(K.own[e],TODAY) for e in (a,b))
+                if not (A&B or any(today((grp[n],*sorted((x,y)))) for x in A for y in B if x!=y)):continue
                 g=bottleneck({e:final[e] for e in es},[a],[b],pos[n])
                 # 연결 가지로 이은 쌍은 가지까지 본 틈이다 (위 link_gap)
                 if any(b_['node']==n and {b_['lines'][0]}<=lines_of[x] and {b_['lines'][1]}<=lines_of[y] for b_ in branch for x,y in ((a,b),(b,a))):continue

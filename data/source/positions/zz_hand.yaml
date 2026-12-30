@@ -92,7 +92,7 @@
 - {"node": "n_kawarayu_onsen_old", "lat": 36.553683, "lon": 138.707668, "quality": "approx", "checked": "2026-11-08", "source": "n05"}
 - {"node": "n_haneda_tokyo_monorail", "lat": 35.54863, "lon": 139.760836, "quality": "approx", "checked": "2026-11-08", "source": "n05"}
 - {"node": "n_tona_old", "lat": 38.37025, "lon": 141.14225, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
-- {"node": "n_tomidanishiguchi", "lat": 35.01195, "lon": 136.65333, "quality": "approx", "checked": "2026-11-09", "source": "n02"}
+- {"node": "n_tomidanishiguchi", "lat": 35.01178, "lon": 136.651468, "quality": "approx", "checked": "2026-12-31", "source": "n05"}
 - {"node": "n_yotsuyama_miike", "lat": 33.006794, "lon": 130.424076, "quality": "approx", "checked": "2026-11-23", "source": "n05"}
 - {"node": "n_takadahonzan_old", "lat": 34.756912, "lon": 136.511966, "quality": "approx", "checked": "2026-11-13", "source": "n05"}
 - {"node": "n_misasagi_keihan_old", "lat": 34.994573, "lon": 135.804333, "quality": "approx", "checked": "2026-11-13", "source": "n05"}
