@@ -2363,6 +2363,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('분모 밖 계통의 줄은 0.0 / 0.0 km가 아니라 자체 거리이고, 노선은 집계에 들면 까닭을 적는다', skip: _skip != null, (tester) async {
+      // 임시 열차만 다닌 노선: 까닭은 머리에 한 번만 적는다
+      lineId = 'l_sendai_rinkai_railway_nishiko_line';
+      await show(tester);
+      expect(findShownContaining('/ 0.0 km'), findsNothing);
+      expect(findShownContaining('0.0 / 2.2 km'), findsOneWidget);
+      expect(findShown('전체 통계 제외 노선 · 이 노선 거리만으로 집계'), findsOneWidget);
+      expect(findShown('전체 통계 제외 구간 · 이 구간 거리만으로 집계'), findsNothing);
+      expect(tester.takeException(), isNull);
+      // 집계에 드는 노선의 별선: 그 계통의 줄 아래에 적는다
+      await tester.pumpWidget(const SizedBox());
+      lineId = 'l_yamanote_line';
+      await show(tester);
+      expect(findShown('전체 통계 제외 구간 · 이 구간 거리만으로 집계'), findsNothing);
+      await tester.tap(find.byType(FilterPill).last);
+      await _frames(tester, 6);
+      expect(findShownContaining('/ 0.0 km'), findsNothing);
+      expect(findShownContaining('/ 1.6 km'), findsOneWidget);
+      expect(findShown('전체 통계 제외 구간 · 이 구간 거리만으로 집계'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     // 14회차: 지선 화면의 이어짐 단추가 계통 이름표(「浜川崎支線」 쪽 이름)가 아니라 칩과 같은 「본선 →」이다. 칩 줄은 화면 여백 16에 붙는다(32 아님)
     testWidgets('이어짐 단추의 계통 이름은 칩 이름과 같고(본선 →), 칩 줄 왼쪽은 화면 여백 16이다', skip: _skip != null, (tester) async {
       await show(tester);

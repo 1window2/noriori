@@ -112,6 +112,7 @@ final class RouteDiagram {
     required this.sections,
     required this.current,
     required this.allTime,
+    required this.selfScore,
     this.successorLineId,
   });
 
@@ -122,6 +123,12 @@ final class RouteDiagram {
   final List<DiagramSection> sections;
   final Score current;
   final Score allTime;
+
+  /// 분모 밖(extra) 구간도 센 이 계통 자체의 진행률. 분모에 드는 구간이 없는 계통([outside])이 쓴다
+  final Score selfScore;
+
+  /// 이 노선이 가진 구간이 모두 분모 밖이다(임시 운행만 있던 仙台西港線, 별선·단락선 지선). 화면은 [allTime](0 / 0) 대신 [selfScore]를 보인다 (DESIGN §2.8 O)
+  bool get outside => allTime.denUnits == 0 && selfScore.denUnits > 0;
 
   /// 승계 켬에서 이 계통의 구간이 모두 뒤 노선 것이면 그 노선. 화면은 진행률(0 / 0) 대신 그 노선으로 가는 안내를 보인다 (10-2회차 D2)
   final String? successorLineId;
@@ -228,24 +235,18 @@ LineDiagram lineDiagram(
       sections: sections,
       current: of(heldUnits.values, const BasisCurrent()),
       allTime: of(routeUnits.values, const BasisAllTime()),
+      selfScore: _selfScore(routeUnits.values, hits),
       successorLineId: successor,
     ));
   }
-  var done = 0;
-  var total = 0;
-  var doneUnits = 0;
-  for (final unit in seen.values) {
-    total += unit.meters;
-    if (hits.containsKey(unit.n)) {
-      done += unit.meters;
-      doneUnits++;
-    }
-  }
-  return LineDiagram(
-    lineId: lineId,
-    routes: diagrams,
-    selfScore: Score(numMeters: done, denMeters: total, numUnits: doneUnits, denUnits: seen.length),
-  );
+  return LineDiagram(lineId: lineId, routes: diagrams, selfScore: _selfScore(seen.values, hits));
+}
+
+/// 분모 등급과 상관없이 [units] 자체의 거리로 센 진행률
+Score _selfScore(Iterable<NetUnit> units, Map<int, String?> hits) {
+  final ridden = units.where((unit) => hits.containsKey(unit.n));
+  int meters(Iterable<NetUnit> some) => some.fold(0, (sum, unit) => sum + unit.meters);
+  return Score(numMeters: meters(ridden), denMeters: meters(units), numUnits: ridden.length, denUnits: units.length);
 }
 
 /// 나뉜 역의 두 자리를 잇는 0 km 칸([Network.isSplitCell])뿐인 구간은 분모 단위가 없어 탄 기록이 쌓이지 않는다. 옆 구간을 탔으면 그 역까지 온 것이므로 탄 것으로

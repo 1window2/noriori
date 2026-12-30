@@ -254,9 +254,9 @@ class _Cell extends StatelessWidget {
               Flexible(
                 child: LayoutBuilder(builder: (context, box) {
                   // 좁은 칸이라 낱말 가운데서 끊긴 이름이 눈에 띈다. 긴 로마자 낱말은 줄이고, 한국어는 낱말이 다 들어가면 낱말 단위로 접는다
-                  final style = fitLongWord(context, name, text.bodySmall?.copyWith(fontWeight: done ? FontWeight.w700 : FontWeight.w500), box.maxWidth);
+                  final (shown, style) = fitNameWithin(context, name, text.bodySmall?.copyWith(fontWeight: done ? FontWeight.w700 : FontWeight.w500), box.maxWidth, maxLines: 3);
                   return Text(
-                    nameWithin(context, name, style, box.maxWidth, maxLines: 3),
+                    shown,
                     textAlign: TextAlign.center,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,

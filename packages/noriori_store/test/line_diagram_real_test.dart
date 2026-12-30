@@ -231,4 +231,27 @@ void main() {
     }
     expect(seen, greaterThan(0), reason: '0 km 칸만으로 된 구간이 노선 상세에 있다');
   }, skip: skip);
+
+  test('분모 밖 계통의 진행률은 0 / 0이 아니라 자체 거리다 (仙台西港線 두 계통, 藤城線 같은 지선)', () {
+    final nishiko = lineDiagram(network, 'l_sendai_rinkai_railway_nishiko_line', hits: const {}, today: today);
+    expect(nishiko.routes, hasLength(2));
+    for (final route in nishiko.routes) {
+      expect((route.outside, route.allTime.denMeters, route.selfScore.denMeters), (true, 0, 2200), reason: route.routeId);
+    }
+    expect(routeOf(lineDiagram(network, 'l_hakodate_main_line', hits: const {}, today: today), 'r_fujishiro_line').outside, isTrue);
+    // 전국: 탈 수 있는 구간이 있는 계통은 분모(현행·역대), 자체 거리, 넘어간 노선 가운데 하나를 늘 보인다
+    final empty = <String>[];
+    var outside = 0;
+    for (final carryover in [true, false]) {
+      for (final line in {for (final route in network.routes.values) route.lineId}) {
+        for (final route in lineDiagram(network, line, hits: const {}, today: today, carryover: carryover).routes) {
+          if (route.outside) outside++;
+          if (route.sections.every((section) => !section.editable) || route.successorLineId != null) continue;
+          if ((route.outside ? route.selfScore : route.allTime).denMeters == 0) empty.add('${route.routeId} (승계 $carryover)');
+        }
+      }
+    }
+    expect(empty, isEmpty);
+    expect(outside, greaterThan(20));
+  }, skip: skip);
 }

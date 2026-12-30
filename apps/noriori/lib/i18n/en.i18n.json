@@ -789,6 +789,7 @@
     "km": "$num / $den km",
     "completeCurrent": "Completed (current)",
     "selfScore": "Not in your totals. Progress is for this line alone",
+    "selfScoreRoute": "Not in your totals. Progress is for this branch alone",
     "open": "Line details",
     "record": "Log a ride on this line",
     "clear": "Clear all rides on this line",

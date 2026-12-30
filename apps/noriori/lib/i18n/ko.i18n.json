@@ -763,6 +763,7 @@
     "km": "$num / $den km",
     "completeCurrent": "현재 구간 완주",
     "selfScore": "전체 통계 제외 노선 · 이 노선 거리만으로 집계",
+    "selfScoreRoute": "전체 통계 제외 구간 · 이 구간 거리만으로 집계",
     "open": "노선 상세",
     "record": "이 노선 기록하기",
     "clear": "이 노선 탑승 기록 모두 지우기",

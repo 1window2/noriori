@@ -293,6 +293,37 @@ void main() {
     });
   }, skip: noPack != null);
 
+  testWidgets('머리글의 구간은 고른 길을 따른다: 1982년 오오조라의 하코다테 편을 고르면 삿포로–쿠시로로 남지 않는다', (tester) async {
+    await open(tester, '/train/nt_ozora', size: const Size(390, 2600), (app) async {
+      final controller = app.container.read(trainSessionProvider.notifier);
+      expect(controller.setDate('1982-06-01'), isFalse);
+      await app.settle(6);
+      int at(String node) => stateOf(app).branches.single.rowOf(node)!;
+      Future<void> pick(String from, String to) async {
+        controller
+          ..clear()
+          ..tap(at(from))
+          ..tap(at(to));
+        await app.settle(4);
+        expect(stateOf(app).choice, isNotNull, reason: '$from→$to');
+      }
+
+      expect(shown('삿포로–쿠시로'), findsOneWidget);
+      await pick('n_hakodate', 'n_kushiro_nemuro_main');
+      expect(shown('하코다테–쿠시로'), findsOneWidget);
+      expect(shown('삿포로–쿠시로'), findsNothing);
+      // 거꾸로 달려도 역 목록의 차례로 적는다
+      await pick('n_kushiro_nemuro_main', 'n_hakodate');
+      expect(shown('하코다테–쿠시로'), findsOneWidget);
+      // 대표 구간의 열차로 갈 수 있는 길과 고르기 전은 대표 구간이다
+      await pick('n_sapporo', 'n_kushiro_nemuro_main');
+      expect(shown('삿포로–쿠시로'), findsOneWidget);
+      controller.clear();
+      await app.settle(2);
+      expect(shown('삿포로–쿠시로'), findsOneWidget);
+    });
+  }, skip: noPack != null);
+
   testWidgets('?from=이 출발역을 골라 그 줄까지 옮긴다. 다른 갈래에만 있는 역이면 그 갈래로 연다', (tester) async {
     await open(tester, '/train/nt_special_rapid_west?from=n_himeji', (app) async {
       expect(row('히메지'), findsOneWidget);

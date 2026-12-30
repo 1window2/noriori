@@ -27,7 +27,6 @@ final class TrainSessionState {
     this.train,
     this.title = '',
     this.tag,
-    this.subtitle = '',
     this.dateInput,
     this.note = TrainDateNote.none,
     this.edition = 0,
@@ -58,8 +57,6 @@ final class TrainSessionState {
   /// 이름 뒤의 종별 표시.
   final String? tag;
 
-  /// 보이는 갈래의 사업자와 구간.
-  final String subtitle;
   final String? dateInput;
 
   /// 고른 날짜와 열차 판의 사이.
@@ -165,13 +162,11 @@ final class TrainSessionState {
     Set<int>? open,
     List<Set<int>>? gapEdges,
     Map<String, String>? lines,
-    String? subtitle,
   }) =>
       TrainSessionState(
         train: train,
         title: title,
         tag: tag,
-        subtitle: subtitle ?? this.subtitle,
         dateInput: clearDate ? null : dateInput ?? this.dateInput,
         note: note ?? this.note,
         edition: edition ?? this.edition,
@@ -203,7 +198,6 @@ final class TrainSessionState {
         train: train,
         title: title,
         tag: tag,
-        subtitle: subtitle,
         dateInput: dateInput,
         note: note,
         edition: edition,
@@ -409,7 +403,6 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
           branches: branches,
           branch: kept >= 0 ? kept : (lead < 0 ? 0 : lead),
           lines: lines,
-          subtitle: '',
         );
     if (branches.isNotEmpty) _show(state.branch);
   }
@@ -423,17 +416,29 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
             _network.sameStation(branch.rows.first.node, shown.rows.first.node) && _network.sameStation(branch.rows.last.node, shown.rows.last.node));
   }
 
-  /// 이름 아래의 둘째 줄: 그날 갈래 [shown]을 달리는 회사와 그 갈래의 두 끝. 갈래가 하나면 그날 판의 대표 구간이다.
-  String _subtitleOf(TrainBranch shown) {
-    final train = state.train!;
+  /// 이름 아래의 둘째 줄: 그날 보이는 갈래를 달리는 회사와 그 갈래의 두 끝. 갈래가 하나면 [_spanOf]다.
+  String get subtitle {
+    final train = state.train;
+    if (train == null || state.branches.isEmpty) return '';
+    final shown = state.branches[state.branch];
     final book = ref.read(nameBookProvider);
-    final ends = state.branches.length == 1 ? _trains.spanOf(train, _raw) : null;
-    final (from, to) = ends == null ? (shown.rows.first.node, shown.rows.last.node) : (ends.from, ends.to);
-    final span = '${nameIn(state.names, from)}–${nameIn(state.names, to)}';
+    final ends = state.branches.length == 1 ? _spanOf(train, shown) : (from: shown.rows.first.node, to: shown.rows.last.node);
+    final span = '${nameIn(state.names, ends.from)}–${nameIn(state.names, ends.to)}';
     return [
       for (final id in _trains.operatorsOf(train.editions[state.edition], date: _raw, paths: shown.paths)) ?book.operators[id],
       if (span != state.title) span,
     ].join(' · ');
+  }
+
+  /// 하나뿐인 갈래 [shown]의 구간: 그날 판의 대표 구간이다. 고른 길이 대표 구간의 열차로는 갈 수 없으면(1982년 札幌–釧路 おおぞら의 函館 편) 그 길을 달리는 경로의 두 끝이다.
+  /// 차례는 역 목록의 위아래를 따른다.
+  ({String from, String to}) _spanOf(NetNamedTrain train, TrainBranch shown) {
+    final usual = _trains.spanOf(train, _raw) ?? (from: shown.rows.first.node, to: shown.rows.last.node);
+    final taken = [for (final path in state.choice?.way.paths ?? const <NetTrainPath>[]) trainEnds(path)];
+    bool same(({String from, String to}) a, ({String from, String to}) b) => _network.sameStation(a.from, b.from) && _network.sameStation(a.to, b.to);
+    if (taken.isEmpty || taken.any((ends) => same(ends, usual) || same((from: ends.to, to: ends.from), usual))) return usual;
+    final ends = taken.first;
+    return (shown.rowOf(ends.from) ?? 0) <= (shown.rowOf(ends.to) ?? 0) ? ends : (from: ends.to, to: ends.from);
   }
 
   /// [branch]번 갈래를 보인다. 고른 역은 비운다.
@@ -443,7 +448,6 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final routes = {for (final path in shown.paths) for (final part in path.parts) part.routeId};
     state = state.picked().copy(
           branch: branch,
-          subtitle: _subtitleOf(shown),
           open: {
             for (final (i, row) in shown.rows.indexed)
               if (routes.any((route) => _network.stopsOn(route, row.node, day))) i,
@@ -692,7 +696,6 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     final (:from, :to, :chosen) = (from: state.from, to: state.to, chosen: state.chosen);
     final (:away, :notice) = (away: state.away, notice: state.notice);
     state = state.copy(names: texts.names, japanese: texts.japanese, readings: texts.readings).picked(from: from, away: away);
-    if (state.branches.isNotEmpty) state = state.copy(subtitle: _subtitleOf(state.branches[state.branch])).picked(from: from, away: away);
     if (from != null && to != null) {
       _pick(from, to);
       if (chosen != null) choose(chosen);

@@ -903,6 +903,7 @@ class _Translations$lineDetail$en implements Translations$lineDetail$ko {
 	@override String km({required Object num, required Object den}) => '${num} / ${den} km';
 	@override String get completeCurrent => 'Completed (current)';
 	@override String get selfScore => 'Not in your totals. Progress is for this line alone';
+	@override String get selfScoreRoute => 'Not in your totals. Progress is for this branch alone';
 	@override String get open => 'Line details';
 	@override String get record => 'Log a ride on this line';
 	@override String get clear => 'Clear all rides on this line';
@@ -2558,6 +2559,7 @@ extension on TranslationsEn {
 			'lineDetail.km' => ({required Object num, required Object den}) => '${num} / ${den} km',
 			'lineDetail.completeCurrent' => 'Completed (current)',
 			'lineDetail.selfScore' => 'Not in your totals. Progress is for this line alone',
+			'lineDetail.selfScoreRoute' => 'Not in your totals. Progress is for this branch alone',
 			'lineDetail.open' => 'Line details',
 			'lineDetail.record' => 'Log a ride on this line',
 			'lineDetail.clear' => 'Clear all rides on this line',
@@ -2952,9 +2954,9 @@ extension on TranslationsEn {
 			'pack.download' => 'Download',
 			'pack.downloading' => ({required Object percent}) => 'Downloading ${percent}%',
 			'pack.cancel' => 'Cancel',
-			'pack.verifying' => 'Verifying',
 			_ => null,
 		} ?? switch (path) {
+			'pack.verifying' => 'Verifying',
 			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
 			'pack.installedHint' => 'Applied automatically on next launch',
 			'pack.apply' => 'Apply now',

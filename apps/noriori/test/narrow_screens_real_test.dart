@@ -62,6 +62,55 @@ void main() {
     if (noPack == null) await rig.close();
   });
 
+  // 수집의 칸은 화면의 3분의 1이라 가장 좁다. 묶은 끝 두 낱말(「Yurakucho Line」)이 칸을 넘어 「L / ine」으로 끊기던 것 (345dp, 1.2배)
+  for (final locale in AppLocale.values) {
+    testWidgets('수집의 모든 노선 칸에서 낱말이 끊기지 않는다 (${locale.languageCode})', skip: noPack != null, (tester) async {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      rig.book = (await tester.runAsync(() => PackReader(rig.session.db, languages: nameLanguages(locale)).nameBook()))!;
+      // 모든 노선을 한 칸씩 탔다
+      final hits = {for (final (i, unit) in rig.network.data.units.indexed) if (i.isEven) unit.n: null as String?};
+      final broken = <String>{};
+      for (final (width, scale) in const [(320.0, maxTextScale), (345.0, 1.0), (345.0, maxTextScale), (360.0, maxTextScale), (390.0, maxTextScale)]) {
+        tester.view.physicalSize = Size(width, 30000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(TranslationProvider(
+          child: ProviderScope(
+            key: ValueKey((width, scale)),
+            overrides: [...rig.overrides, initialLanguageProvider.overrideWithValue(locale), unitHitsProvider.overrideWith((ref) => Stream.value(hits))],
+            child: MaterialApp(
+              theme: appTheme(Brightness.light),
+              locale: Locale(locale.languageCode),
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
+              home: const CollectionScreen(),
+            ),
+          ),
+        ));
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+          await tester.pump(const Duration(milliseconds: 40));
+        }
+        final all = paragraphs(tester).toList();
+        expect(all.length, greaterThan(600), reason: '모든 노선의 칸이 그려졌다');
+        for (final p in all) {
+          if (brokenWord(p) case final word?) broken.add('$width×$scale: $word');
+        }
+        expect(tester.takeException(), isNull);
+        if (locale == AppLocale.en && width == 345 && scale == maxTextScale) {
+          final lines = {for (final p in all) p.text.toPlainText(): drawnLines(p)};
+          expect(lines['Yamanote Line'], ['Yamanote', 'Line']);
+          expect(lines['Tokyo Metro Yurakucho Line'], ['Tokyo Metro', 'Yurakucho', 'Line']);
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      expect(broken, isEmpty);
+    });
+  }
+
   for (final locale in AppLocale.values) {
     for (final (width, scale) in const [(320.0, maxTextScale), (390.0, 1.0)]) {
       testWidgets('낱말 가운데서 끊긴 글이 없다 (${locale.languageCode}, $width×$scale)', skip: noPack != null, (tester) async {

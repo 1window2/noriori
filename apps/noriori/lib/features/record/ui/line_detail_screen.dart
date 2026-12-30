@@ -484,6 +484,8 @@ class _Header extends ConsumerWidget {
                 final next? => _SuccessorLink(lineId: next),
                 // 다 폐지된 계통은 현행 분모가 없다
                 _ when route.current.denMeters > 0 => _ScoreRow(label: label(routeId), score: route.current, badge: t.completeCurrent),
+                // 구간이 모두 분모 밖인 계통은 역대 분모도 없다. 0 / 0 대신 계통 자체의 거리로 센다. 노선째 분모 밖이면 까닭은 위에 이미 적혀 있다
+                _ when route.outside => _ScoreRow(label: label(routeId), score: route.selfScore, note: outside ? null : t.selfScoreRoute),
                 _ => _ScoreRow(label: label(routeId), score: route.allTime),
               },
             ),
@@ -551,7 +553,7 @@ class _SuccessorLink extends ConsumerWidget {
 }
 
 class _ScoreRow extends StatelessWidget {
-  const _ScoreRow({required this.label, required this.score, this.badge, this.held = false});
+  const _ScoreRow({required this.label, required this.score, this.badge, this.held = false, this.note});
 
   final String label;
   final Score score;
@@ -561,6 +563,9 @@ class _ScoreRow extends StatelessWidget {
 
   /// 전에 얻은 배지라 100%가 아니어도 보인다.
   final bool held;
+
+  /// 줄 아래의 작은 설명.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -600,6 +605,7 @@ class _ScoreRow extends StatelessWidget {
           ],
         ),
         Meter(ratio: score.ratio),
+        if (note case final note?) NoticeText(note, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
       ],
     );
   }

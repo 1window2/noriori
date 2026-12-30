@@ -320,12 +320,12 @@ class NoticeText extends StatelessWidget {
 }
 
 /// [width] 안에 [maxLines]줄까지 접는 짧은 이름(수집 칸처럼 좁은 자리). 한국어 이름의 모든 낱말이 한 줄에 들고 줄 수도 넘지 않으면 낱말
-/// 단위로 접고(「미나미아소 철도 타 / 카모리선」 방지), 아니면 [noWidow]다
+/// 단위로 접고(「미나미아소 철도 타 / 카모리선」 방지), 아니면 [noWidowWithin]이다(영어의 묶은 마지막 두 낱말이 칸보다 넓어 「Yamanote Li / ne」가 되지 않게)
 String nameWithin(BuildContext context, String name, TextStyle? style, double width, {required int maxLines}) {
-  if (Localizations.maybeLocaleOf(context)?.languageCode != 'ko' || !name.contains(' ')) return noWidow(name);
-  if (name.split(' ').any((word) => textWidth(context, word, style) > width)) return noWidow(name);
+  if (Localizations.maybeLocaleOf(context)?.languageCode != 'ko' || !name.contains(' ')) return noWidowWithin(context, name, style, width);
+  if (name.split(' ').any((word) => textWidth(context, word, style) > width)) return noWidowWithin(context, name, style, width);
   final words = keepKoreanWords(name);
-  return textLines(context, words, style, width) <= maxLines ? words : noWidow(name);
+  return textLines(context, words, style, width) <= maxLines ? words : noWidowWithin(context, name, style, width);
 }
 
 /// 사이 빈칸은 줄 안 바뀌는 빈칸으로, 빈칸이 없으면 폭 없는 이음표로

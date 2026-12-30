@@ -877,6 +877,7 @@ class _Translations$lineDetail$ja implements Translations$lineDetail$ko {
 	@override String km({required Object num, required Object den}) => '${num} / ${den} km';
 	@override String get completeCurrent => '完乗';
 	@override String get selfScore => '全体の集計対象外・この路線内のみで集計';
+	@override String get selfScoreRoute => '全体の集計対象外・この区間内のみで集計';
 	@override String get open => '路線詳細';
 	@override String get record => 'この路線を記録する';
 	@override String get clear => 'この路線の記録をすべて消す';
@@ -2507,6 +2508,7 @@ extension on TranslationsJa {
 			'lineDetail.km' => ({required Object num, required Object den}) => '${num} / ${den} km',
 			'lineDetail.completeCurrent' => '完乗',
 			'lineDetail.selfScore' => '全体の集計対象外・この路線内のみで集計',
+			'lineDetail.selfScoreRoute' => '全体の集計対象外・この区間内のみで集計',
 			'lineDetail.open' => '路線詳細',
 			'lineDetail.record' => 'この路線を記録する',
 			'lineDetail.clear' => 'この路線の記録をすべて消す',
@@ -2901,9 +2903,9 @@ extension on TranslationsJa {
 			'pack.download' => 'ダウンロード',
 			'pack.downloading' => ({required Object percent}) => 'ダウンロード中 ${percent}%',
 			'pack.cancel' => 'キャンセル',
-			'pack.verifying' => '検証中',
 			_ => null,
 		} ?? switch (path) {
+			'pack.verifying' => '検証中',
 			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
 			'pack.installedHint' => '次回起動時に自動で適用',
 			'pack.apply' => '今すぐ適用',

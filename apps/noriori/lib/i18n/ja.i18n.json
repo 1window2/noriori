@@ -763,6 +763,7 @@
     "km": "$num / $den km",
     "completeCurrent": "完乗",
     "selfScore": "全体の集計対象外・この路線内のみで集計",
+    "selfScoreRoute": "全体の集計対象外・この区間内のみで集計",
     "open": "路線詳細",
     "record": "この路線を記録する",
     "clear": "この路線の記録をすべて消す",

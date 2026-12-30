@@ -361,4 +361,29 @@ void main() {
       expect(lineAbolished(network, 'l_unknown', today: _today), isFalse);
     });
   });
+
+  group('변경 소식', () {
+    // 노선 r은 a–b가 다니고, 나뉜 역의 두 자리 b–b2(0 km)를 잇던 칸이 1990년에 끝났다. b2에는 1990년까지 섰다
+    final network = _network(
+      const {
+        'r': [('1', 'a', 'b', 1000), ('2', 'b', 'b2', 0)],
+        'q': [('3', 'x', 'y', 0), ('4', 'y', 'z', 500)],
+      },
+      groups: const {'b': 'b', 'b2': 'b'},
+      lives: const {'2': _until1990, '3': _until1990, '4': _until1990},
+      served: const {('r', 'b2'): _until1990},
+    );
+    final news = networkNews(network, _today);
+
+    test('거리가 0인 칸은 노선의 개업·폐지가 아니다', () {
+      expect(news.where((item) => item.node == null && item.lineId == 'l_r' && item.kind == NewsKind.lineClosed), isEmpty);
+      expect(news.where((item) => item.node == null).every((item) => item.meters > 0), isTrue);
+      // 같은 날 끝난 선로가 있으면 그 거리만 센다
+      expect(news.singleWhere((item) => item.lineId == 'l_q' && item.kind == NewsKind.lineClosed).meters, 500);
+    });
+
+    test('그날 없어진 역은 노선 소식에 묻히지 않고 역의 소식으로 남는다', () {
+      expect(news.where((item) => item.kind == NewsKind.stationClosed).map((item) => (item.node, item.date)), [('b2', '1990-01-01')]);
+    });
+  });
 }

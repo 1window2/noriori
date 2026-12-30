@@ -177,6 +177,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
     // 칩과 이름의 앞 글자 곁에 종별 표시를 둘 자리가 없으면(폭 320의 영어) 둘째 줄 맨 앞에 적는다
     final tagRoom = titleRoom + (chipFits ? 0 : NavigationToolbar.kMiddleSpacing * 2) - SessionDateChip.widthOf(context, chipFits || !known ? dateChip : dateText(context.t, raw));
     final tag = state.tag;
+    final subtitle = controller.subtitle;
     final tagFits = tag == null || textWidth(context, tag, text.labelSmall?.copyWith(fontWeight: FontWeight.w700)) + 16 <= tagRoom - MediaQuery.textScalerOf(context).scale(48);
     final rows = state.rows;
     final editing = widget.edit?.editingRideId;
@@ -282,7 +283,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                   if (tag != null && tagFits) KindTag(tag),
                 ],
               ),
-              if ([if (!tagFits) tag, if (state.subtitle.isNotEmpty) state.subtitle] case final sub when sub.isNotEmpty) MarqueeText(sub.join(' · '), style: muted),
+              if ([if (!tagFits) tag, if (subtitle.isNotEmpty) subtitle] case final sub when sub.isNotEmpty) MarqueeText(sub.join(' · '), style: muted),
             ],
           ),
           titleSpacing: chipFits ? null : 0,

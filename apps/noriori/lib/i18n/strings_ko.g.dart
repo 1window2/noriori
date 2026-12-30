@@ -1924,6 +1924,9 @@ class Translations$lineDetail$ko {
 	/// ko: '전체 통계 제외 노선 · 이 노선 거리만으로 집계'
 	String get selfScore => '전체 통계 제외 노선 · 이 노선 거리만으로 집계';
 
+	/// ko: '전체 통계 제외 구간 · 이 구간 거리만으로 집계'
+	String get selfScoreRoute => '전체 통계 제외 구간 · 이 구간 거리만으로 집계';
+
 	/// ko: '노선 상세'
 	String get open => '노선 상세';
 
@@ -4569,6 +4572,7 @@ extension on Translations {
 			'lineDetail.km' => ({required Object num, required Object den}) => '${num} / ${den} km',
 			'lineDetail.completeCurrent' => '현재 구간 완주',
 			'lineDetail.selfScore' => '전체 통계 제외 노선 · 이 노선 거리만으로 집계',
+			'lineDetail.selfScoreRoute' => '전체 통계 제외 구간 · 이 구간 거리만으로 집계',
 			'lineDetail.open' => '노선 상세',
 			'lineDetail.record' => '이 노선 기록하기',
 			'lineDetail.clear' => '이 노선 탑승 기록 모두 지우기',
@@ -4963,9 +4967,9 @@ extension on Translations {
 			'pack.download' => '내려받기',
 			'pack.downloading' => ({required Object percent}) => '내려받는 중 ${percent}%',
 			'pack.cancel' => '취소',
-			'pack.verifying' => '검증하는 중',
 			_ => null,
 		} ?? switch (path) {
+			'pack.verifying' => '검증하는 중',
 			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
 			'pack.installedHint' => '다음 시작 때 자동 적용',
 			'pack.apply' => '지금 적용',

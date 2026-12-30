@@ -104,6 +104,9 @@ List<NewsItem> networkNews(Network network, String today) {
     final held = attrs[edge];
     if (held == null || held.isEmpty) continue;
     final meters = network.edges[edge]?.meters ?? 0;
+    // 거리가 없는 칸(나뉜 역의 두 자리를 잇는 0 km 칸)은 선로가 생기거나 없어진 일이 아니다. 「0.0 km 폐지」라는 소식이 되지 않게 뺀다.
+    // 그날 역이 생기거나 없어졌으면 아래에서 역의 소식으로 나온다
+    if (meters <= 0) continue;
     // 신설은 그 칸을 처음 가진 노선, 폐지는 마지막으로 가진 노선의 소식이다. 표의 첫·마지막 행으로 고르지 않는다
     final firstLine = Network.attrAtEnd(held, latest: false)!.lineId;
     final lastLine = Network.attrAtEnd(held, latest: true)!.lineId;
