@@ -36817,7 +36817,7 @@
 "n_takamatsu_nankai": {"lat": 34.206971, "lon": 135.17112, "name_ja": "高松"},
 "n_takamatsu_tokyo_tama_intercity_monorail": {"lat": 35.710158, "lon": 139.413242, "name_ja": "高松"},
 "n_takamatsucho": {"lat": 35.515408, "lon": 133.23985, "name_ja": "高松町"},
-"n_takamatsukaisuiyokujo": {"lat": 31.4666, "lon": 131.15527, "name_ja": "高松海水浴場"},
+"n_takamatsukaisuiyokujo": {"lat": null, "lon": null, "name_ja": "高松海水浴場"},
 "n_takami": {"lat": 35.457598, "lon": 136.775778, "name_ja": "高見"},
 "n_takamibaba": {"lat": 31.588726, "lon": 130.550977, "name_ja": "高見馬場"},
 "n_takamibashi": {"lat": 31.58593, "lon": 130.545162, "name_ja": "高見橋"},

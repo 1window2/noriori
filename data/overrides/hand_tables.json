@@ -11,12 +11,12 @@
    ]
   },
   "NODE_PREF": {
-   "설명": "주소도 좌표 이웃도 없어 도도부현을 정할 수 없는 노드의 도도부현 번호",
+   "설명": "주소도 좌표 이웃도 없어 도도부현을 정할 수 없거나, 공식 역 일람의 소재지와 다르게 정해지는(国境平: 1937년 일람은 長野県 軽井沢町) 노드의 도도부현 번호",
    "쓰는 곳": "tools/gen_source.py",
    "값": {
     "n_daikanbo": "16", "n_murodo": "16", "n_raiden": "16", "n_kurobe_dam": "16", "n_ogizawa": "20",
     "n_ueno_zoo_east_garden": "13", "n_ueno_zoo_west_garden": "13", "n_seibu_chichibu_through": "11",
-    "n_ise_nakagawa_uehommachi_side": "24", "n_ise_nakagawa_nagoya_side": "24"
+    "n_ise_nakagawa_uehommachi_side": "24", "n_ise_nakagawa_nagoya_side": "24", "n_kokkyodaira": "20"
    }
   },
   "LINE_ALIAS": {

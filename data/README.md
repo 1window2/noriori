@@ -49,7 +49,7 @@ python3 -I tools/status.py
 
 | 파일 | 내용 |
 |---|---|
-| `overrides/edge_pref.json` | 도도부현 경계를 넘는데 컴파일이 선형으로 나누지 못하는 칸의 도도부현별 km(`edge`, `from`, `to`, `km` {도도부현: km}, `at` 경계점, `why`). 합은 칸의 영업 거리와 같아야 하고(`edge_pref_bad`), 컴파일이 스스로 나눌 수 있게 된 칸의 행은 오류(`edge_pref_unused`) (DESIGN §2.8 K) |
+| `overrides/edge_pref.json` | 도도부현 경계를 넘는데 컴파일이 선형으로 나누지 못하는 칸의 도도부현별 km(`edge`, `from`, `to`, `km` {도도부현: km}, `at` 경계점, `measured`, `why`). 합은 칸의 영업 거리와 같아야 하고(`edge_pref_bad`), 컴파일이 스스로 나눌 수 있게 된 칸의 행은 오류(`edge_pref_unused`). 줄인 경계가 0.05 km 넘게 어긋나는 칸은 `measured: true`로 잰 값이 이기게 한다 (DESIGN §2.8 K) |
 | `overrides/line_gauge.json` | 노선(또는 `from_node`–`to_node` 구간)의 궤간·선로 방식 기간(`gauge` mm, `system`, `valid_from`, `valid_to`, `evidence`, `why`). `gen_source.py`가 노선 행의 `gauge`로 넘기고 `compile.py`가 `line_gauge` 표로 내며 선로 이음 판정에 쓴다(궤간이나 방식 묶음이 다르면 분기·끝 이어짐을 내지 않음, 그 역에 걸리는 구간 행이 노선 전체 행보다 앞섬). `system`은 rail·tram·third_rail·agt·monorail·linear·maglev·cable·rubber_guided·guideway_bus·trolley·bus. 없는 노선을 가리키면 생성이 멈춘다 |
 | `overrides/renames_hand.json` | 손 개칭 `노드 → [[옛 이름, 시작, 끝(, 노선)]]`. 4번째 원소가 있으면 그 노선에서만 쓴 기간 이름(노선별 이름 행)이 된다 |
 

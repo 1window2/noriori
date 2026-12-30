@@ -37342,8 +37342,12 @@
 - {"entity_type": "node", "id": "n_kamishibetsu", "lang": "ja", "text": "上士別", "kana": "かみしべつ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_kamishibetsu", "lang": "ko", "text": "카미시베츠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kamishibetsu", "lang": "en", "text": "Kamishibetsu", "source": "rule"}
-- {"entity_type": "node", "id": "n_nijunisen", "lang": "ja", "text": "二十二線", "source": "wikipedia+n05"}
-- {"entity_type": "node", "id": "n_nijunanasen", "lang": "ja", "text": "二十七線", "source": "wikipedia+n05"}
+- {"entity_type": "node", "id": "n_nijunisen", "lang": "ja", "text": "二十二線", "kana": "にじゅうにせん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_nijunisen", "lang": "ko", "text": "니주니센", "source": "rule", "checked": "2026-12-30"}
+- {"entity_type": "node", "id": "n_nijunisen", "lang": "en", "text": "Nijunisen", "source": "rule"}
+- {"entity_type": "node", "id": "n_nijunanasen", "lang": "ja", "text": "二十七線", "kana": "にじゅうななせん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_nijunanasen", "lang": "ko", "text": "니주나나센", "source": "rule", "checked": "2026-12-30"}
+- {"entity_type": "node", "id": "n_nijunanasen", "lang": "en", "text": "Nijunanasen", "source": "rule"}
 - {"entity_type": "node", "id": "n_okushibetsu", "lang": "ja", "text": "奥士別", "kana": "おくしべつ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_okushibetsu", "lang": "ko", "text": "오쿠시베츠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_okushibetsu", "lang": "en", "text": "Okushibetsu", "source": "rule"}

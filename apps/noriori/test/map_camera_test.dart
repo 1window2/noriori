@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('좌표를 모르는 역을 찾아가면 처음 여는 지도는 전국을 맞추고, 보던 지도는 그대로 둔다', skip: noPack != null, (tester) async {
     final map = await start(tester);
-    container.read(mapFocusProvider.notifier).focus('n_ohiguchi');
+    container.read(mapFocusProvider.notifier).focus('n_louvre_ten');
     await rest(tester);
     expect(map.moves, isEmpty);
     map.styleLoaded();
@@ -100,7 +100,7 @@ void main() {
     await rest(tester);
     expect(_targets(map).last, japan);
     final moves = map.moves.length;
-    container.read(mapFocusProvider.notifier).focus('n_ohiguchi');
+    container.read(mapFocusProvider.notifier).focus('n_louvre_ten');
     await rest(tester);
     expect(map.moves, hasLength(moves));
     await close(tester);

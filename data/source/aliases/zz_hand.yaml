@@ -55,9 +55,3 @@
 - {"entity_type": "node", "id": "n_fujihomae", "lang": "ja", "text": "ふじほまえ", "kind": "reading"}
 - {"entity_type": "node", "id": "n_fujihomae", "lang": "ko", "text": "후지호마에", "kind": "reading"}
 - {"entity_type": "node", "id": "n_fujihomae", "lang": "en", "text": "Fujiho-mae", "kind": "reading"}
-- {"entity_type": "node", "id": "n_nijunisen", "lang": "ja", "text": "にじゅうにせん", "kind": "reading"}
-- {"entity_type": "node", "id": "n_nijunisen", "lang": "ko", "text": "니주니센", "kind": "reading"}
-- {"entity_type": "node", "id": "n_nijunisen", "lang": "en", "text": "Nijunisen", "kind": "reading"}
-- {"entity_type": "node", "id": "n_nijunanasen", "lang": "ja", "text": "にじゅうななせん", "kind": "reading"}
-- {"entity_type": "node", "id": "n_nijunanasen", "lang": "ko", "text": "니주나나센", "kind": "reading"}
-- {"entity_type": "node", "id": "n_nijunanasen", "lang": "en", "text": "Nijunanasen", "kind": "reading"}
