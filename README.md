@@ -15,7 +15,7 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 
 <br>
 
-<img src="distribution/readme/en/01-map.webp" width="144" alt="Map with ridden lines in colour and the rest in grey"> <img src="distribution/readme/en/02-routes.webp" width="144" alt="Route candidates between 2 stations with a route map"> <img src="distribution/readme/en/03-rides.webp" width="144" alt="Ride list with connected rides grouped under one row"> <img src="distribution/readme/en/04-stats.webp" width="144" alt="Stats with the overall completion rate and nearly complete lines">
+<img src="distribution/readme/en/01-map.webp" width="144" alt="Map with ridden lines in colour and the rest in grey"> <img src="distribution/readme/en/02-routes.webp" width="144" alt="Route candidates between 2 stations with a route map"> <img src="distribution/readme/en/03-rides.webp" width="144" alt="Ride list with upcoming rides and rides logged by train or service"> <img src="distribution/readme/en/04-stats.webp" width="144" alt="Stats with the overall completion rate and nearly complete lines">
 
 </div>
 
@@ -26,6 +26,7 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 - Pick a line and 2 stations. For a trip over several lines, give the start and end and choose from up to 5 routes. The first is picked by riding time, transfers and walking.
 - The route map shows where the routes split and join. If the one you took is missing, add a via station.
 - Mark where you changed trains and where you stayed on a through service, and choose the service you took, such as the Ueno-Tokyo Line. 417 past and present rail services appear in their own colours and line symbols where known.
+- Log a ride by its train, such as the Haruka or the Kuroshio. 274 named trains, past and present, follow the timetable of the day you rode where it is known, and every line a train runs through is logged at once.
 - Rides logged in one go stay together in the list and can be edited as one.
 - Upcoming rides can be logged up to 1 year ahead. They are drawn faded and count only from the day of travel.
 
@@ -34,11 +35,13 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 - Completion by line, operator, prefecture and year.
 - Badges for completed lines, operators and prefectures, and for station milestones.
 - Lines you have nearly finished, and unridden sections near you.
+- Station pages show each line's official symbol and station number, and the trains that stop there.
 - Plain, Standard and Terrain maps, each in light and dark. The railway network and line diagrams work offline. Lakes, rivers, roads, buildings and terrain load when you are online.
 
 ### Ride the past as well
 
-- Every passenger line open on or after 1 January 1950, including those that have since closed: JR and the former JNR, private railways, subways, trams, monorails and cable cars.
+- Every passenger line open on or after 1 January 1950, including those that have since closed: JR and the former JNR, private railways, subways, trams, monorails and cable cars. Data edition 2026-12-30.2 holds 1,211 lines and 15,304 stations.
+- Closed track is drawn where it ran, and a station that moved keeps a dot at its old site.
 - Give a ride a date, and stations, distances, transfers and through services follow the network of that day.
 - Transfers follow the operators' own guidance, not just matching station names. Routes can include a walk between 2 stations, such as Karasuma and Shijo in Kyoto.
 

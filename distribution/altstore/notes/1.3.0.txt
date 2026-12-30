@@ -37,6 +37,8 @@ Services and Lines
 • Rides in Activity now show the same service names as in the ride list
 • Line symbols keep their shape when the system text size is set to small
 • Search results and station pages now show every line symbol used there, including the Hokuriku Shinkansen's
+• Branches left out of your totals show progress over their own distance instead of 0.0 / 0.0 km
+• Line names in Collection no longer break in the middle of a word
 • Stations a service can't reach from your boarding station are dimmed
 • Station numbers shown for a through service now use that service's colour
 • Matsuyama tram Route 6 is one ride with the same number of stations in both directions
