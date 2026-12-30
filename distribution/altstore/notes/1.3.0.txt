@@ -52,6 +52,9 @@ Rides
 • Marking a section as ridden works on every line, including one-way loops and stops served in one direction
 • Editing one part of a journey keeps the trains on its other parts
 • Stations the train passed are marked when choosing transfers or splitting a ride
+• Rides on trains that reverse on the way, such as the Hokutosei and Aoniyoshi, open for editing with their stations still picked
+• Rides dated only by month or year now sort in the right place among exact dates
+• Loop lines no longer offer a full lap for dates before the loop was completed
 
 Reliability and Accessibility
 • Nearby sections can be retried when your location can't be found
@@ -60,13 +63,14 @@ Reliability and Accessibility
 • Transfer switches and station dots are read with their names and state
 • Walking transfers and planned rides are easier to read in the light theme
 
-Data Edition 2026-12-30.2
+Data Edition 2026-12-30.3
 • Past timetables added for 274 named trains, over 1,640 timetable versions in all, with complete stop lists for 1,350
 • Start dates of about 2,300 station numbers corrected or narrowed down
 • Through trains between lines are recognised from the day they began, known for 139 of the 161 routes
 • 50 corrections to services, station numbers, symbols and former names
 • Junctions placed on the real switches and their track redrawn, such as Biwajima and Sagami-Ono, and between the Seibu Chichibu and Chichibu lines
-• Distances by prefecture corrected for 14 sections that cross a prefectural border
+• Distances by prefecture corrected for 16 sections that cross a prefectural border
+• Readings added for 35 former stops, lines and companies
 • 21 closed stations missing since 1950 added, such as Shiodome and Sendaiko
 • Stations that only shared a name, such as Hankyu and Hanshin Kasuganomichi, are now separate, and transfers that never existed there are gone
 • The Nagasaki tram stops Nishihamano-machi and Hamano-machi Arcade are now separate. A ride logged for the arcade before this update shows Nishihamano-machi, so choose the arcade again on that ride

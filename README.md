@@ -40,7 +40,7 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 
 ### Ride the past as well
 
-- Every passenger line open on or after 1 January 1950, including those that have since closed: JR and the former JNR, private railways, subways, trams, monorails and cable cars. Data edition 2026-12-30.2 holds 1,211 lines and 15,304 stations.
+- Every passenger line open on or after 1 January 1950, including those that have since closed: JR and the former JNR, private railways, subways, trams, monorails and cable cars. Data edition 2026-12-30.3 holds 1,211 lines and 15,304 stations.
 - Closed track is drawn where it ran, and a station that moved keeps a dot at its old site.
 - Give a ride a date, and stations, distances, transfers and through services follow the network of that day.
 - Transfers follow the operators' own guidance, not just matching station names. Routes can include a walk between 2 stations, such as Karasuma and Shijo in Kyoto.
@@ -95,7 +95,7 @@ Lines and operators follow official records such as 鉄道要覧, the handbook o
 
 ### Help wanted
 
-Some facts could not be settled from public sources: dates of tram stops from the 1940s to 1960s, wartime closures, old station readings, and a few official English names. They are kept as ranges, estimates or blanks in [this list](docs/research/audit9-open.csv).
+Some facts could not be settled from public sources: stops of named trains in old timetables, the first day of some through services, sites of a few closed stations, and tram stops and wartime closures of the 1940s to 1960s. They are kept as ranges, estimates or blanks. [Help wanted](docs/help-wanted.md) lists what is missing and how to send a source.
 
 If you have a company history, timetable, official notice, old route map or station sign photo that settles one, please open an [issue](https://github.com/1window2/noriori/issues). The title, year and page alone help a lot.
 
