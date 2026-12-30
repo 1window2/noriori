@@ -130,9 +130,6 @@ final class RecordSessionState {
   /// 이 노선의 계통 가운데 임시 운행만 있는 것(칩의 「임시」 표시)
   final Set<String> tempRoutes;
 
-  /// 고른 날이 임시 열차 운행일인가. 날짜를 모르면 거짓이다
-  bool tempRunsOn(String? day) => tempWindows.any((w) => inWindow(day, w));
-
   /// 그날 한 방향 열차만 서는 역 줄(순번) → 그 행 (DESIGN §8 한 방향 정차).
   final Map<int, NetStopDirection> stopDirections;
 
@@ -738,7 +735,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     if (_network.rideDate(_date) == null) return false;
     final result = _record(from, to, direction: direction);
     // 그날 그 방향으로 다니지 않거나 서지 않아 막혔다. 날짜를 지운다고 탈 수 있게 되는 것이 아니다
-    if (result.reason == ExpandReason.oneWay || result.reason == ExpandReason.stopDirection) return true;
+    if (result.reason?.wrongWay ?? false) return true;
     if (result.status == ResolveStatus.invalid) return false;
     if (result.demoted) return true;
     if (!result.saved) return false;
@@ -1031,7 +1028,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     if (way != null && isLoop && state.ways != null) {
       final flipped = way == seqUp ? seqDown : seqUp;
       final reason = _record(picked, reached, direction: flipped).reason;
-      if (reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection) {
+      if (!(reason?.wrongWay ?? false)) {
         setDirection(flipped);
         return null;
       }
@@ -1040,9 +1037,13 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     return note;
   }
 
-  /// 순환에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8). 올가미의 고리 밖 줄기역에서는 한 바퀴를 돌 수 없어 묻지 않고 해제한다.
+  /// 순환에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8). 올가미의 고리 밖 줄기역과 고리가 이어지지 않은 날(2000-12-12 앞의 大江戸線)에는
+  /// 한 바퀴를 돌 수 없어 묻지 않고 해제한다.
   bool asksLap(SelectorRow row) =>
-      isLoop && row.selectable && state.from?.seq == row.seq && state.to == null && _resolver.ringNodes(state.routeId!).contains(row.node);
+      isLoop && row.selectable && state.from?.seq == row.seq && state.to == null && _resolver.ringNodes(state.routeId!).contains(row.node) && _lapsOn(row.node);
+
+  bool _lapsOn(String node) =>
+      _date == null || const [seqUp, seqDown].any((direction) => _resolver.lap(state.routeId!, node, date: _date, direction: direction).saved);
 
   void pickLap() {
     final from = state.from;
@@ -1122,7 +1123,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       for (final row in state.rows)
         if (row.selectable && row.seq != from.seq)
           if (_record(from, StopPick(row.seq, row.node)).reason case final reason
-              when reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection)
+              when !(reason?.wrongWay ?? false))
             row.seq,
     };
   }

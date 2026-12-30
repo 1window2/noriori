@@ -3,7 +3,7 @@
 # 컴파일(tools/compile/c5_color.py)이 이 결과를 쓰고, 감사 K280이 같은 함수로 다시 셈해 맞춘다. 여기에도 노선 ID나 색 값은 없다
 import bisect,collections
 from color_rule import Place,Rule,every_stop,FAR
-from lib import lohi
+from lib import clip_period,lohi
 from service_ends import bare
 START='0000-01-01'
 class Called:
@@ -59,7 +59,8 @@ class Net:
         if not v:return None
         first,last=min(x[0] for x in v),max(x[1] for x in v)
         if f is not None and lohi(f)[0]>=last or ends(t)<=first:return None
-        return (first if f is not None and lohi(f)[0]<first else f),(last if (lohi(t)[1] or FAR)>last else t)
+        a,b=clip_period(f,t,first,last)
+        return (None if f is None else a),b
     def span(self,r,a,b):
         """두 노드 사이의 칸 (첫 칸, 끝 칸+1). 한 노드가 여러 번 서는 고리는 가장 짧은 쪽"""
         best=None

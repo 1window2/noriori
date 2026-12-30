@@ -10,6 +10,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/widgets/marquee_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -97,11 +98,8 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   }
 
   Future<void> _editDate(String? current) async {
-    final result = await showDialog<DateAnswer>(
-      context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
-    );
-    if (result == null) return;
+    final result = await askRideDate(context, ref, current);
+    if (result == null || !mounted) return;
     // 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일)
     final refused = ref.read(serviceSessionProvider.notifier).setDate(result.value);
     if (refused && mounted) await showUnridable(context, context.t.session.unridableDate);
@@ -184,7 +182,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
             ? session.today
             : rideDateText(context, raw, today);
     // 폭 320에서 예정 날짜의 칩이 계통 이름 자리를 다 차지하면 「예정」을 뺀 날짜만 보인다. 예정은 저장 단추(「예정 저장」)도 알린다
-    final titleRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight - NavigationToolbar.kMiddleSpacing * 2 - 8;
+    final titleRoom = appBarTitleWidth(context, extra: NavigationToolbar.kMiddleSpacing * 2 + 8);
     final chipFits = titleRoom - SessionDateChip.widthOf(context, dateChip) >= SessionDateChip.minTitle(context);
     final ways = state.ways;
     final summary = state.summary;

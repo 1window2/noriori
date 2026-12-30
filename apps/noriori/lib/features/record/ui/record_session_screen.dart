@@ -10,6 +10,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/marquee_text.dart';
@@ -273,11 +274,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   }
 
   Future<void> _editDate(RecordSessionController controller, String? current) async {
-    final result = await showDialog<DateAnswer>(
-      context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
-    );
-    if (result == null) return;
+    final result = await askRideDate(context, ref, current);
+    if (result == null || !mounted) return;
     await _setDate(controller, result.value);
   }
 
@@ -427,7 +425,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final big = scaler.scale(1) > 1.0;
     final minTitle = SessionDateChip.minTitle(context);
     // 뒤로 단추를 뺀 머리글 폭. 가로 화면의 노치 여백은 머리글이 스스로 비운다
-    final headRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight;
+    final headRoom = appBarTitleWidth(context);
     double besideRow(String label) => headRoom - 8 - SessionDateChip.widthOf(context, label) - kMinInteractiveDimension * 2 - 4;
     double besideStack(String label) => headRoom - 8 - 4 - math.max(SessionDateChip.widthOf(context, label), _stackButtons * 2);
     final cramped = !big && besideRow(chipDay) < minTitle;

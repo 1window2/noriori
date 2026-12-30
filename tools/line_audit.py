@@ -163,16 +163,17 @@ def shared_pairs(line,now,step=10.0):
             if v>=SHARE_MIN:k=(min(e,x),max(e,x));out[k]=max(v,out.get(k,0))
     return out
 def track_theft(line,now,table):
-    """공용 선로 표(shared_track.json)에 없는 겹침·행의 상한(max_overlap_m)보다 길어진 겹침과, 표에 있으나 이제 겹치지 않는 행. 노선 쌍(lines) 행의 길이는 그 두 노선이 겹친 모든 칸의 합이다"""
-    P=shared_pairs(line,now);L={frozenset(r['lines']):r.get('max_overlap_m',0) for r in table['lines']};T={tuple(r['edges']):r.get('max_overlap_m',0) for r in table['edges']}
-    pair=lambda a,b:next((k for k in (frozenset((x,y)) for x in sorted(now[a]) for y in sorted(now[b])) if k in L),None)
+    """공용 선로 표(shared_track.json)에 없는 겹침·행의 상한(max_overlap_m)보다 길어진 겹침과, 표에 있으나 이제 겹치지 않는 행. 노선 쌍(lines) 행의 길이는 그 두 노선이 겹친 모든 칸의 합이다.
+    표의 칸 차례는 따지지 않는다. 한 칸이 여러 노선의 것이면 맞는 노선 쌍마다 센다"""
+    P=shared_pairs(line,now);L={frozenset(r['lines']):r.get('max_overlap_m',0) for r in table['lines']};T={tuple(sorted(r['edges'])):r.get('max_overlap_m',0) for r in table['edges']}
+    pairs=lambda a,b:[k for k in dict.fromkeys(frozenset((x,y)) for x in sorted(now[a]) for y in sorted(now[b])) if k in L]
     out=[];sums={k:[0,None] for k in L}
     for (a,b),v in sorted(P.items()):
-        k=pair(a,b)
-        if k:sums[k][0]+=v;sums[k][1]=sums[k][1] or (a,b)
-        elif v>T.get((a,b),0):out.append(dict(edge=a,other=b,m=v,**({'limit':T[(a,b)]} if (a,b) in T else {})))
+        ks=pairs(a,b)
+        for k in ks:sums[k][0]+=v;sums[k][1]=sums[k][1] or (a,b)
+        if not ks and v>T.get((a,b),0):out.append(dict(edge=a,other=b,m=v,**({'limit':T[(a,b)]} if (a,b) in T else {})))
     out+=[dict(edge=e[0],other=e[1],m=v,limit=L[k],lines=sorted(k)) for k,(v,e) in sorted(sums.items(),key=lambda x:sorted(x[0])) if v>L[k]]
-    return out,[list(k) for k in sorted(T) if k not in P or pair(*k)]+[sorted(k) for k,(v,_) in sorted(sums.items(),key=lambda x:sorted(x[0])) if not v]
+    return out,[list(k) for k in sorted(T) if k not in P or pairs(*k)]+[sorted(k) for k,(v,_) in sorted(sums.items(),key=lambda x:sorted(x[0])) if not v]
 # ② 가지 고르기
 BRANCH_OFF=60.0
 def branch_station(pos,line,at,now,live):

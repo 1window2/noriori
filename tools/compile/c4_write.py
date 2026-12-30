@@ -1707,9 +1707,7 @@ for o_ in ovr('one_way.json'):
         for f_,t_,e_ in hops_:
             # 칸이 있던 때로 자른다. 한 바퀴가 통째로 없어진 노선(万博 모노레일 1970-09-14)은 표에 끝을 적지 않아도 된다
             v_=[r9 for r9 in life if r9['edge_id']==e_];b0_=min((r9['valid_from'] for r9 in v_),key=lambda x:lohi(x)[0] or '');b1_=max((r9['valid_to'] for r9 in v_),key=lambda x:lohi(x)[1] or '9999-12-31')
-            c0_,c1_=o_['from'],o_.get('to') or 'ongoing'
-            if (lohi(b0_)[0] or '')>(lohi(c0_)[0] or ''):c0_=b0_
-            if (lohi(b1_)[1] or '9999-12-31')<(lohi(c1_)[1] or '9999-12-31'):c1_=b1_
+            c0_,c1_=clip_period(o_['from'],o_.get('to') or 'ongoing',b0_,b1_)
             if (lohi(c0_)[0] or '')>=(lohi(c1_)[1] or '9999-12-31'):err('one_way_never',{'route':o_['route'],'edge':e_});continue
             _ow.append((o_['route'],e_,f_,t_,c0_,c1_))
 t('edge_one_way',['route_id','edge_id','from_node','to_node','valid_from','valid_to'],_ow)
@@ -2147,7 +2145,8 @@ for line,items in sorted(_runs.items()):
 t('map_marker',['id','anchor_node','bearing','line_id','to_node','km','abolished','edges'],marker_rows)
 # 도도부현 경계를 넘는 구간은 선형을 경계(N03을 줄인 data/base/pref.geojson)로 잘라 km를 나눈다 (DESIGN §2.8 K).
 # 선형이 없거나 한쪽 현에만 떨어지면 온전한 경계로 재서 적은 표(data/overrides/edge_pref.json)를 쓰고, 표에도 없으면 양 끝 역의 현에 반씩 두고 approx로 둔다.
-# OSM 선형은 master에 넣지 않으므로 쓰지 않는다. 표의 행은 칸의 두 끝·두 현·km 합이 맞아야 하고, 컴파일이 스스로 나눌 수 있는 칸에 있으면 오류다
+# OSM 선형은 master에 넣지 않으므로 쓰지 않는다. 표의 행은 칸의 두 끝·두 현·km 합이 맞아야 하고, 컴파일이 스스로 나눌 수 있는 칸에 있으면 오류다.
+# 줄인 경계가 0.05 km 넘게 어긋나는 칸(高松海水浴場–大隅夏井 0.12 km)만 행에 measured를 적어 잰 값을 쓴다
 _PREF={}
 for _f in json.load(open(os.path.join(ROOT,'data','base','pref.geojson'),encoding='utf-8'))['features']:
     _polys=[];_g=_f['geometry']
@@ -2184,8 +2183,9 @@ for e in edges.values():
     a,b=nodes[e['a']].get('pref'),nodes[e['b']].get('pref');k=kms.get(e['id'],0)
     if a and b and a!=b:
         la,lb=_split(_geo[e['id']],a,b) if e['id'] in _geo else (0,0)
-        if la>0 and lb>0:
-            ka=round(k*la/(la+lb),2);pr+=[(e['id'],a,ka,0),(e['id'],b,round(k-ka,2),0)];pref_split['선형']+=1
+        ka=round(k*la/(la+lb),2) if la>0 and lb>0 else None;x_=_PH.get(e['id'])
+        if ka is not None and not(x_ and x_.get('measured') and abs(x_['km'].get(a,ka)-ka)>0.05):
+            pr+=[(e['id'],a,ka,0),(e['id'],b,round(k-ka,2),0)];pref_split['선형']+=1
         elif e['id'] in _PH:
             x_=_PH.pop(e['id']);h_=x_['km']
             if (x_['from'],x_['to'])!=(e['a'],e['b']) or set(h_)!={a,b} or abs(sum(h_.values())-k)>0.005 or min(h_.values())<=0:err('edge_pref_bad',(e['id'],k,x_));continue
@@ -2242,15 +2242,14 @@ for x_ in _SPLITP:
     for r_ in routes:
         if (r_,x_['a']) not in _byrn or (r_,x_['b']) not in _byrn:continue
         # 하나이던 때 [from, to)는 a, 그 앞과 뒤는 b다(a로 합쳤다가 다시 나뉜 곳: 岡山 上之町 1954-12-20~1968-06-01)
-        cut_=lambda v_,lo_,hi_:(lo_ if (lohi(v_[0])[0] or '')<(lohi(lo_)[0] or '') else v_[0],hi_ if (lohi(v_[1])[1] or '9999-12-31')>(lohi(hi_)[1] or '9999-12-31') else v_[1])
         for s_ in _byrn[(r_,x_['b'])]:
             for lo_,hi_ in ((None,x_.get('from')),(x_['to'],'ongoing')):
                 # 합치기 전에 a도 제자리에 따로 섰으면 그때의 a는 a다
                 if hi_ is None or lo_ is None and any((lohi(z_['valid_from'])[0] or '')<(lohi(hi_)[0] or '') for z_ in _byrn[(r_,x_['a'])]):continue
-                p_=cut_((s_['valid_from'],s_['valid_to']),lo_,hi_)
+                p_=clip_period(s_['valid_from'],s_['valid_to'],lo_,hi_)
                 if (lohi(p_[0])[0] or '')<(lohi(p_[1])[1] or '9999-12-31'):_rna.add((r_,x_['a'],x_['b'])+p_)
         for s_ in _byrn[(r_,x_['a'])]:
-            p_=cut_((s_['valid_from'],s_['valid_to']),x_.get('from'),x_['to'])
+            p_=clip_period(s_['valid_from'],s_['valid_to'],x_.get('from'),x_['to'])
             if (lohi(p_[0])[0] or '')<(lohi(p_[1])[1] or '9999-12-31'):_rna.add((r_,x_['b'],x_['a'])+p_)
 t('route_node_alias',['route_id','old_node','new_node','valid_from','valid_to'],sorted(_rna,key=lambda x_:(x_[0],x_[1],x_[2],lohi(x_[3])[0] or '')))
 print('나눈 역의 계통별 대응',len(_rna))

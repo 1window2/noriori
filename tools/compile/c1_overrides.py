@@ -384,9 +384,6 @@ for e_,k_,n_ in _MERGE_PT:
     if not g_ or n_ not in _pos_mg:continue
     pt_=list(_pos_mg[n_]);c_=g_['coords']
     _EI_GEO[e_]=dict(g_,coords=([pt_]+c_) if k_=='a' else (c_+[pt_]))
-_load_geo_ei=load_geo
-def load_geo():
-    return [_EI_GEO.get(x['edge'],x) for x in _load_geo_ei()]+[v for k,v in _EI_GEO.items() if k not in _geo0]
 # 나뉜 역 (data/overrides/split_period.json, 사용자 결정 2026-11-16, 11회차 S1): 한 역이 나중에 둘로 나뉘면 나뉘기 전 기간은 한 노드다.
 # 행 {a: 그 기간의 역(같이 쓰던 노드), b: 나뉜 뒤의 역, from: 한 역이 된 날(없으면 처음부터), to: 나뉜 날}. [from, to) 동안 b에 서던 계통은 a에 선다.
 # b가 서는 노선의 선로(seed) 그래프에 a가 없으면 a를 그 노선 선로에 넣는다: b가 끝이면 a–b 칸을 끝에 붙이고(계통 끝을 a로),
@@ -434,10 +431,10 @@ for i_,x_ in enumerate(_SPLITP):
         SPLITP_EDGE[eid_]=(i_,src_['id'],len(nb_)>1)
         if a_ in _pos0 and b_ in _pos0:_SPLITP_GEO.append(dict(edge=eid_,source='split_period',coords=[[_pos0[a_]['lon'],_pos0[a_]['lat']],[_pos0[b_]['lon'],_pos0[b_]['lat']]]))
 print('나뉜 역 기간 칸',len(SPLITP_EDGE),sorted((k_,)+v_[1:] for k_,v_ in SPLITP_EDGE.items()))
-# 넣은 칸의 선형은 두 노드 좌표를 잇는 직선이다(같은 km 점, 생성 선형이 있으면 그것)
-_load_geo0=load_geo
+# 이 뒤의 선형은 원본에 위 두 가지를 얹은 것이다: 끼운 노드로 나눈 칸(_EI_GEO)과, 나뉜 역 사이에 넣은 칸(두 노드 좌표를 잇는 직선. 같은 km 점이고, 생성 선형이 있으면 그것)
+_load_geo_src=load_geo
 def load_geo():
-    g_=_load_geo0();have_={x['edge'] for x in g_}
+    g_=[_EI_GEO.get(x['edge'],x) for x in _load_geo_src()]+[v for k,v in _EI_GEO.items() if k not in _geo0];have_={x['edge'] for x in g_}
     return g_+[x for x in _SPLITP_GEO if x['edge'] not in have_]
 
 adj=collections.defaultdict(list)

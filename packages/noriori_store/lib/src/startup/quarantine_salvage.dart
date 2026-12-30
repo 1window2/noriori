@@ -148,6 +148,9 @@ final class QuarantineSalvage {
         return {for (final row in db.select('PRAGMA table_info("$table")')) '${row['name']}'};
       } on s3.SqliteException {
         return const {};
+      } on FormatException {
+        // 칸 이름의 글자가 깨졌다(UTF-8이 아님)
+        return const {};
       }
     }
 

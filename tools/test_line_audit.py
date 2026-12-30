@@ -36,6 +36,12 @@ class Theft(unittest.TestCase):
         L={'a':ll((0,0),(500,0)),'b':ll((0,0),(500,0)),'c':ll((600,0),(1100,0)),'d':ll((600,0),(1100,0))};N={'a':{'x'},'b':{'y'},'c':{'x'},'d':{'y'}}
         self.assertEqual(A.track_theft(L,N,dict(lines=[dict(lines=['x','y'],max_overlap_m=1020)],edges=[]))[0],[])
         self.assertEqual(A.track_theft(L,N,dict(lines=[dict(lines=['x','y'],max_overlap_m=900)],edges=[]))[0][0]['m'],1000)
+    def test_row_order_does_not_matter(self):
+        L={'a':ll((0,0),(500,0)),'b':ll((0,0),(500,0))};self.assertEqual(A.track_theft(L,self.NOW,dict(lines=[],edges=[dict(edges=['b','a'],max_overlap_m=520)])),([],[]))
+    def test_every_line_pair_of_a_section_counts(self):
+        # 칸 a를 두 노선 x·z가 쓰면 x-y와 z-y의 행에 모두 센다
+        L={'a':ll((0,0),(500,0)),'b':ll((0,0),(500,0))};N={'a':{'x','z'},'b':{'y'}};T=lambda m:dict(lines=[dict(lines=['x','y'],max_overlap_m=520),dict(lines=['z','y'],max_overlap_m=m)],edges=[])
+        self.assertEqual(A.track_theft(L,N,T(520)),([],[]));self.assertEqual([r['lines'] for r in A.track_theft(L,N,T(100))[0]],[['y','z']])
     def test_unused_table_row_fails(self):
         self.assertEqual(A.track_theft({'a':ll((0,0),(500,0)),'b':ll((0,30),(500,30))},self.NOW,dict(lines=[],edges=[dict(edges=['a','b'],max_overlap_m=520)]))[1],[['a','b']])
         self.assertEqual(A.track_theft({'a':ll((0,0),(500,0)),'b':ll((0,30),(500,30))},self.NOW,dict(lines=[dict(lines=['x','y'],max_overlap_m=520)],edges=[]))[1],[['x','y']])
@@ -158,7 +164,7 @@ class Remeasure(unittest.TestCase):
         sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'dev','regression'))
         from shape import Shapes
         ends=ends or {'a':('p','s'),'b':('s','q')};of=k.pop('of',{e:{'x'} for e in lines})
-        s=Shapes(lines=lines,raw=raw or lines,dots=dots or {},ends=ends,of=of,now=of if now else {},share={},allow=k.pop('allow',{}),life={e:('1950','1980') for e in lines},span={n:('1950','1980') for v in ends.values() for n in v},pairs={('a','b')},group={n:n for v in ends.values() for n in v},sites=k.pop('sites',{}),street=set(),wide=set())
+        s=Shapes(lines=lines,raw=raw or lines,dots=dots or {},ends=ends,of=of,now=of if now else {},share=k.pop('share',{}),share_line=k.pop('share_line',{}),allow=k.pop('allow',{}),life={e:('1950','1980') for e in lines},span={n:('1950','1980') for v in ends.values() for n in v},pairs={('a','b')},group={n:n for v in ends.values() for n in v},sites=k.pop('sites',{}),street=set(),wide=set())
         return getattr(s,rule)(node='s',edges=edges)
     def test_dot(self):
         L={'a':ll((-500,0),(0,0)),'b':ll((0,0),(500,0))};p=pt(0,45)
@@ -177,6 +183,11 @@ class Remeasure(unittest.TestCase):
         self.assertTrue(self.f('dot_overlap',{'a':ll((-300,0),(0,0))},dots={'s':[[None,*pt(0,0)]],'p':[[None,*pt(3,0)]]}));self.assertFalse(self.f('dot_overlap',{'a':ll((-300,0),(0,0))},dots={'s':[[None,*pt(0,0)]],'p':[[None,*pt(9,0)]]}))
     def test_theft(self):
         L={'a':ll((-300,0),(0,0)),'b':ll((-300,1),(0,1))};self.assertTrue(self.f('track_theft',L,ends={'a':('p','s'),'b':('s','q')},of={'a':{'x'},'b':{'y'}},edges=['a']));self.assertFalse(self.f('track_theft',{**L,'b':ll((-300,6),(0,6))},of={'a':{'x'},'b':{'y'}},edges=['a']))
+    def test_theft_limits(self):
+        # 노선 쌍의 상한은 겹친 모든 칸의 합이다. 칸 짝에 제 상한이 있으면 노선 쌍의 큰 상한이 그것을 덮지 않는다
+        L={'a':ll((-300,0),(0,0)),'b':ll((-300,1),(0,1)),'c':ll((600,0),(900,0)),'d':ll((600,1),(900,1))};E={'a':('p','s'),'b':('s','q'),'c':('t','u'),'d':('u','v')};O_={'a':{'x'},'b':{'y'},'c':{'x'},'d':{'y'}};K=frozenset
+        go=lambda **k:self.f('track_theft',L,ends=E,of=O_,edges=['a'],**k)
+        self.assertFalse(go(share_line={K('xy'):640}));self.assertTrue(go(share_line={K('xy'):400}));self.assertFalse(go(share={K('ab'):320}));self.assertTrue(go(share={K('ab'):100},share_line={K('xy'):9000}))
 class OfficialName(unittest.TestCase):
     """공식 선형을 못 찾은 현행 노선은 조용히 넘기지 않는다(refit_geometry.unmatched)"""
     def test_unmatched_line_is_named(self):

@@ -252,7 +252,9 @@ void main() {
       final sql = await queries.watchPendingGraduatedRides(today: today, ackThrough: ack).first;
       final dart = [
         for (final r in rides)
-          if (isPendingGraduation(r, today: today, ackThrough: ack)) r.rideId,
+          if (pendingGraduation(
+              dateInput: r.dateInput, createdAt: r.createdAt, updatedAt: r.updatedAt, deleted: r.isDeleted, today: today, ackThrough: ack))
+            r.rideId,
       ];
       expect(sql.toSet(), dart.toSet(), reason: '$today / $ack');
     }

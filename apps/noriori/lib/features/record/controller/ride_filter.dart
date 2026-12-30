@@ -235,18 +235,18 @@ final class _SortKey {
   const _SortKey({required this.date, required this.km10, required this.created, required this.updated, required this.id});
 
   _SortKey.ofRide(RideSummary ride)
-      : this(date: ride.shownDate, km10: ride.km10, created: ride.createdAtMs, updated: ride.updatedAtMs, id: ride.rideId.value);
+      : this(date: _spanOf(ride.shownDate), km10: ride.km10, created: ride.createdAtMs, updated: ride.updatedAtMs, id: ride.rideId.value);
 
   _SortKey.ofJourney(RideJourney journey)
       : this(
-          date: journey.sortDate,
+          date: _spanOf(journey.sortDate),
           km10: journey.km10,
           created: journey.createdAtMs,
           updated: journey.updatedAtMs,
           id: journey.key.value,
         );
 
-  final String? date;
+  final DateSpan? date;
   final int? km10;
   final int created;
   final int updated;
@@ -259,8 +259,8 @@ final class _SortKey {
   static int compare(_SortKey a, _SortKey b, RideSort sort) {
     int first() {
       final order = switch (sort.key) {
-        RideSortKey.rideDate => _nullsLast(a.date, b.date, descending: sort.descending),
-        RideSortKey.distance => _nullsLast(a.km10, b.km10, descending: sort.descending),
+        RideSortKey.rideDate => _nullsLast(a.date, b.date, compareDateSpans, descending: sort.descending),
+        RideSortKey.distance => _nullsLast(a.km10, b.km10, Comparable.compare, descending: sort.descending),
         RideSortKey.added => a.created.compareTo(b.created),
         RideSortKey.updated => a.updated.compareTo(b.updated),
       };
@@ -273,10 +273,10 @@ final class _SortKey {
 
     final steps = <int Function()>[
       first,
-      () => _nullsLast(a.date, b.date, descending: true),
+      () => _nullsLast(a.date, b.date, compareDateSpans, descending: true),
       () => b.created.compareTo(a.created),
       () => b.updated.compareTo(a.updated),
-      () => _nullsLast(a.km10, b.km10, descending: true),
+      () => _nullsLast(a.km10, b.km10, Comparable.compare, descending: true),
       () => a.id.compareTo(b.id),
     ];
     for (final step in steps) {
@@ -288,10 +288,20 @@ final class _SortKey {
 }
 
 /// 값이 없는 쪽이 방향과 상관없이 뒤다.
-int _nullsLast(Comparable<dynamic>? a, Comparable<dynamic>? b, {required bool descending}) {
+int _nullsLast<T extends Object>(T? a, T? b, int Function(T a, T b) compare, {required bool descending}) {
   if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
-  final order = a.compareTo(b);
+  final order = compare(a, b);
   return descending ? -order : order;
+}
+
+/// 날짜 원문의 폭. 읽을 수 없는 원문은 날짜 모름과 같다.
+DateSpan? _spanOf(String? raw) {
+  if (raw == null) return null;
+  try {
+    return DateSpan.parse(raw);
+  } on FormatException {
+    return null;
+  }
 }
 
 /// 이어 탄 기록 묶음의 열쇠(`journey_id`). 기록 ID와 같은 집합에 넣지 않는다 (DESIGN §6.1).
@@ -345,8 +355,8 @@ final class RideJourney {
   bool get kmPartial => km10 != null && members.any((ride) => ride.km10 == null);
 
   /// 날짜가 가장 이른·늦은 하위의 날짜 원문(하위 `shownDate`를 펼친 lo 최소·hi 최대). 모두 모르면 null이다.
-  late final String? dateFrom = _dateEnd(lo: true);
-  late final String? dateTo = _dateEnd(lo: false);
+  String? get dateFrom => _dates.first?.raw;
+  String? get dateTo => _dates.last?.raw;
 
   /// 하위마다 날짜가 같다(모르는 하위 없음).
   bool get sameDate => members.every((ride) => ride.shownDate != null && ride.shownDate == first.shownDate);
@@ -372,26 +382,10 @@ final class RideJourney {
   late final ResolveStatus status =
       members.map((ride) => ride.status).reduce((a, b) => _statusRank(a) >= _statusRank(b) ? a : b);
 
-  String? _dateEnd({required bool lo}) {
-    String? best;
-    String? bestKey;
-    for (final ride in members) {
-      final raw = ride.shownDate;
-      if (raw == null) continue;
-      final DateSpan span;
-      try {
-        span = DateSpan.parse(raw);
-      } on FormatException {
-        continue;
-      }
-      final key = lo ? span.lo : span.hi;
-      if (bestKey == null || (lo ? key.compareTo(bestKey) < 0 : key.compareTo(bestKey) > 0)) {
-        best = raw;
-        bestKey = key;
-      }
-    }
-    return best;
-  }
+  late final ({DatedRaw? first, DatedRaw? last}) _dates = dateSpanBounds([
+    for (final ride in members)
+      if (_spanOf(ride.shownDate) case final span?) (raw: span.raw, lo: span.lo, hi: span.hi),
+  ]);
 }
 
 /// 목록 한 단위: 기록 하나이거나 이어 탄 기록 묶음 하나 (DESIGN §6.1).
@@ -548,12 +542,10 @@ List<List<RideSummary>> _buckets(List<RideSummary> rides, Object? Function(RideS
 
 /// 탄 날짜가 이른 것부터. 날짜를 모르는 기록은 늘 맨 뒤다. 날짜는 될 수 있는 첫날, 끝날로 견주고(`2026-05-XX`는 5월 1일부터) 같으면 만든 차례다.
 List<RideSummary> oldestFirst(List<RideSummary> rides) {
-  final spans = {for (final ride in rides) if (ride.shownDate case final raw?) ride.rideId: DateSpan.parse(raw)};
+  final spans = {for (final ride in rides) ride.rideId: _spanOf(ride.shownDate)};
   return [...rides]..sort((a, b) {
-      final (x, y) = (spans[a.rideId], spans[b.rideId]);
       for (final order in [
-        _nullsLast(x?.lo, y?.lo, descending: false),
-        _nullsLast(x?.hi, y?.hi, descending: false),
+        _nullsLast(spans[a.rideId], spans[b.rideId], compareDateSpans, descending: false),
         a.createdAtMs.compareTo(b.createdAtMs),
       ]) {
         if (order != 0) return order;

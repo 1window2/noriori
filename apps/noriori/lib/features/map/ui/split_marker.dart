@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
+import '../../../app/graphics.dart';
 import '../map_style.dart';
 
 /// 반반 표식 그림 (DESIGN §7.2). 왼쪽 반은 JR(녹색), 오른쪽 반은 그 밖(파랑)이고, 반쪽마다 뚫린 테(지나감)나 꽉 찬 반원(밟음)이다.
@@ -18,32 +19,26 @@ Future<ui.Image> splitMarkerImage({
   required bool leftSolid,
   required bool rightSolid,
   required double pixelRatio,
-}) async {
+}) {
   final outer = (tier.radius + tier.stroke) * pixelRatio;
   final inner = tier.radius * pixelRatio;
   var size = (outer * 2).ceil();
   if (size.isOdd) size++;
   final middle = size ~/ 2;
   final at = Offset(middle.toDouble(), middle.toDouble());
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  void half(Rect clip, Color color, bool solid) {
-    canvas
-      ..save()
-      ..clipRect(clip)
-      ..drawCircle(at, outer, Paint()..color = color);
-    if (!solid) canvas.drawCircle(at, inner, Paint()..color = center);
-    canvas.restore();
-  }
+  return recordToImage(size, size, (canvas) {
+    void half(Rect clip, Color color, bool solid) {
+      canvas
+        ..save()
+        ..clipRect(clip)
+        ..drawCircle(at, outer, Paint()..color = color);
+      if (!solid) canvas.drawCircle(at, inner, Paint()..color = center);
+      canvas.restore();
+    }
 
-  half(Rect.fromLTWH(0, 0, middle.toDouble(), size.toDouble()), left, leftSolid);
-  half(Rect.fromLTWH(middle.toDouble(), 0, middle.toDouble(), size.toDouble()), right, rightSolid);
-  final picture = recorder.endRecording();
-  try {
-    return await picture.toImage(size, size);
-  } finally {
-    picture.dispose();
-  }
+    half(Rect.fromLTWH(0, 0, middle.toDouble(), size.toDouble()), left, leftSolid);
+    half(Rect.fromLTWH(middle.toDouble(), 0, middle.toDouble(), size.toDouble()), right, rightSolid);
+  });
 }
 
 /// [splitMarkerImage]의 PNG.
@@ -55,17 +50,13 @@ Future<Uint8List> splitMarkerPng({
   required bool leftSolid,
   required bool rightSolid,
   required double pixelRatio,
-}) async {
-  final image = await splitMarkerImage(
-    tier: tier,
-    left: left,
-    right: right,
-    center: center,
-    leftSolid: leftSolid,
-    rightSolid: rightSolid,
-    pixelRatio: pixelRatio,
-  );
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  image.dispose();
-  return bytes!.buffer.asUint8List();
-}
+}) async =>
+    imageToPng(await splitMarkerImage(
+      tier: tier,
+      left: left,
+      right: right,
+      center: center,
+      leftSolid: leftSolid,
+      rightSolid: rightSolid,
+      pixelRatio: pixelRatio,
+    ));

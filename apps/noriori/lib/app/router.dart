@@ -255,7 +255,7 @@ class _Map extends ConsumerWidget {
     final at = feature.at;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(context, ref, at: at, lines: lines);
+      await showLinePicker(context, at: at, lines: lines);
       return;
     }
     await showModalBottomSheet<void>(

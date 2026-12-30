@@ -124,6 +124,13 @@ final class TrainWay {
   /// 처음 보일 길이다.
   final bool isDefault;
 
+  /// 이 길이 칸 [want]를 빠짐없이, 그것만 지나는가. 되돌아가는 열차(函館에서 방향을 바꾼 北斗星)는 같은 칸을 두 번 지나 [edges]에 두 번 있으므로
+  /// 수가 아니라 집합으로 견준다.
+  bool covers(Set<String> want) {
+    final mine = edges.toSet();
+    return mine.length == want.length && want.containsAll(mine);
+  }
+
   /// 한 번에 기록의 구간 꼴. 구간마다의 거리는 [network]의 [day] 값이다.
   List<JourneyLeg> journeyLegs(Network network, {DateSpan? day}) {
     final resolver = RouteResolver(network);
@@ -791,10 +798,7 @@ final class NamedTrains {
     return why(before) == null && why(after) != null ? after.withoutTrain() : after;
   }
 
-  /// 그 열차가 구간 [a]와 [b]를 갈아타지 않고 잇는가. 경계 판정의 직통 근거다 (DESIGN §6.1). 방향까지 본다.
-  bool joins(String trainId, JourneyLeg a, JourneyLeg b, DateSpan? day) => seamOf(trainId, a, b, day) != TrainSeam.apart;
-
-  /// 그 열차가 구간 [a]와 [b]의 경계에서 하는 일. 경계를 덮는 경로 가운데 하나라도 거기 서서 타고 내릴 수 있으면 [TrainSeam.calls]다.
+  /// 그 열차가 구간 [a]와 [b]의 경계에서 하는 일. 갈아타지 않고 잇는가는 경계 판정의 직통 근거다 (DESIGN §6.1). 방향까지 본다. 경계를 덮는 경로 가운데 하나라도 거기 서서 타고 내릴 수 있으면 [TrainSeam.calls]다.
   TrainSeam seamOf(String trainId, JourneyLeg a, JourneyLeg b, DateSpan? day) {
     final train = this.train(trainId);
     if (train == null || train.editions.isEmpty || editionOn(train, day).note.notRunning) return TrainSeam.apart;

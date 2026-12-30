@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart' show NameBook;
 
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
@@ -324,7 +325,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
       ];
       for (final (from, to) in [...pairs.where((pair) => pair.$1 < pair.$2), ...pairs.where((pair) => pair.$1 > pair.$2)]) {
         _pick(from, to);
-        final at = state.choices.indexWhere((choice) => choice.way.edges.length == want.length && want.containsAll(choice.way.edges));
+        final at = state.choices.indexWhere((choice) => choice.way.covers(want));
         if (at < 0) continue;
         choose(at);
         return true;
@@ -417,11 +418,11 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   }
 
   /// 이름 아래의 둘째 줄: 그날 보이는 갈래를 달리는 회사와 그 갈래의 두 끝. 갈래가 하나면 [_spanOf]다.
-  String get subtitle {
+  /// 회사 이름은 화면이 지켜보는 이름 책 [book]에서 읽는다.
+  String subtitleOf(NameBook book) {
     final train = state.train;
     if (train == null || state.branches.isEmpty) return '';
     final shown = state.branches[state.branch];
-    final book = ref.read(nameBookProvider);
     final ends = state.branches.length == 1 ? _spanOf(train, shown) : (from: shown.rows.first.node, to: shown.rows.last.node);
     final span = '${nameIn(state.names, ends.from)}–${nameIn(state.names, ends.to)}';
     return [
@@ -567,7 +568,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
       if (vias.single == null) return [TrainChoice(way: ways.single, via: null)];
       final back = _answer(to, from).ways;
       final here = ways.single.edges.toSet();
-      final differs = back.isNotEmpty && back.every((way) => way.edges.length != here.length || !here.containsAll(way.edges));
+      final differs = back.isNotEmpty && back.every((way) => !way.covers(here));
       return [TrainChoice(way: ways.single, via: differs ? vias.single : null)];
     }
     final lines = [for (final way in ways) {for (final leg in way.legs) leg.lineId.value}];
@@ -590,14 +591,7 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
   /// 길 [way]의 두 끝 가운데 km가 추정값인 역이 있다 (DESIGN §4.5).
   bool estimatedWay(TrainWay way) => _estimated(way.legs);
 
-  bool _estimated(List<RideLeg> legs) => rideKmEstimated(
-        _network,
-        fromLine: legs.first.lineId.value,
-        from: legs.first.fromNode.value,
-        toLine: legs.last.lineId.value,
-        to: legs.last.toNode.value,
-        date: _date,
-      );
+  bool _estimated(List<RideLeg> legs) => legsKmEstimated(_network, legs, date: _date);
 
   String? _viaOf(TrainWay way) => trainVia(way, ref.read(packReaderProvider).languages.first);
 

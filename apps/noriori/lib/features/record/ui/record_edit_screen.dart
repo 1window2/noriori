@@ -31,7 +31,7 @@ import 'record_edit_parts.dart';
 import 'record_split_screen.dart';
 import 'service_session_screen.dart';
 import 'train_session_screen.dart';
-import 'session_date.dart' show DateAnswer, SessionDateDialog, rideDateRefusal, showUnridable;
+import 'session_date.dart' show askRideDate, rideDateRefusal, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
 import '../../../app/widgets/app_bar_title.dart';
@@ -308,10 +308,7 @@ class _FormState extends ConsumerState<_Form> {
     } on FormatException {
       current = null;
     }
-    final result = await showDialog<DateAnswer>(
-      context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
-    );
+    final result = await askRideDate(context, ref, current);
     if (result == null || !mounted) return;
     setState(() {
       _date.text = dateFieldText(result.value) ?? '';

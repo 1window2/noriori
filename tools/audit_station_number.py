@@ -4,7 +4,6 @@
 # 규칙에서 벗어나는 자리는 정의의 표(unnumbered·rejected·turns·gaps·boundary·same_code)에 까닭과 함께 적는다. 적힌 자리가 사실이 아니게 되면 그것도 오류다.
 import collections,json,os,re,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lib import lohi
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 번호를 쓰는 노선이 하나도 없는 현: 岩手·秋田·山形·福島·新潟·鳥取·大分·宮崎
 EMPTY_PREF=(3,5,6,7,15,31,44,45)

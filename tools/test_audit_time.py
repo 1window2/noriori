@@ -28,11 +28,21 @@ class Audit(unittest.TestCase):
     def test_hue_after_close(s):s.hit('K331','s_hakodate_tram_1_old',"update service_hue set valid_to='ongoing',valid_to_lo='9999-12-31',valid_to_hi='9999-12-31' where service_id='s_hakodate_tram_1_old'")
     def test_mark_before_open(s):s.hit('K331','s_geibi_miyoshi_hiroshima',"update service_mark set valid_from='2015-03-14',valid_from_lo='2015-03-14',valid_from_hi='2015-03-14' where service_id='s_geibi_miyoshi_hiroshima'")
     def test_one_way_after_close(s):s.hit('K331','e_011348',"update edge_one_way set valid_to='ongoing',valid_to_lo='9999-12-31',valid_to_hi='9999-12-31' where edge_id='e_011348'")
+    def test_hue_over_before_open(s):
+        # 시작을 모르는 줄도 부모가 시작하기 전(또는 바로 그날)에 끝났으면 틀린 줄이다
+        i,a=s.m0.execute("select h.service_id,min(e.valid_from_lo) from service_hue h join service_edition e on e.service_id=h.service_id group by 1 having min(e.valid_from_lo)>'1950-01-01' order by 1 limit 1").fetchone()
+        for d in ('1949-12-31',a):s.hit('K331',i,f"update service_hue set valid_from=null,valid_from_lo='0000-01-01',valid_from_hi='0000-01-01',valid_to='{d}',valid_to_lo='{d}',valid_to_hi='{d}' where service_id='{i}'")
     def test_zero_unit(s):s.hit('K332','e_000001',"update denominator_unit set m=0 where edge_id='e_000001'")
     def test_operator(s):s.hit('K333','l_ryugasaki_line',"delete from edge_attr where line_id='l_ryugasaki_line' and operator_id='o_ryugasaki_railway'")
     def test_move_group(s):
         s.hit('K334a','n_hatagaoka',"update node_move set moved_on='1951-05-01' where old_node='n_hatagaoka'",moves=[x for x in s.moves if x[0]!='n_hatagaoka'])
         s.hit('K334a','n_gone',"update node_move set moved_on='1951-05-01' where old_node='n_hatagaoka'",moves=s.moves+[('n_gone','n_new','까닭')])
+    def test_move_without_group(s):
+        # 묶음이 빈 노드는 제 자신이 묶음이다. NULL끼리의 비교로 빠지면 안 된다
+        m=sqlite3.connect(':memory:');s.m0.backup(m);m.execute('create table bare as select * from node');m.execute('drop table node');m.execute('alter table bare rename to node')
+        old,new=m.execute("select old_node,new_node from node_move v join node x on x.id=v.old_node join node y on y.id=v.new_node where x.group_id=y.group_id order by 1 limit 1").fetchone()
+        s.assertEqual(m.execute('update node set group_id=null where id=?',(old,)).rowcount,1)
+        s.assertIn((old,new),[r[:2] for r in A.run(m,s.moves)['K334a']]);m.close()
     def test_archive_overlap(s):
         i,r,n=s.m0.execute("select a.id,a.route_id,s.node_id from archive_stop a join route_stop s on s.route_id=a.route_id and s.is_stop=1 and s.valid_from_hi<a.valid_to_lo and s.valid_to_hi>a.valid_from_hi where a.valid_from_hi<a.valid_to_lo order by 1 limit 1").fetchone()
         s.hit('K334b',i,f"update archive_stop set node_id='{n}' where id='{i}'")

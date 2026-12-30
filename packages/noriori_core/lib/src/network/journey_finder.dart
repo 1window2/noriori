@@ -1986,7 +1986,7 @@ bool _glues(RouteResolver resolver, JourneyLeg a, JourneyLeg b, List<String> edg
   return walked.saved && _sameEdges(walked.edges, [...edgesA, ...edgesB]);
 }
 
-/// 그날 망의 이관 이음 칸 목록(이음 노드, 앞 계통, 뒤 계통, 이관일 꼴). 시험·점검이 이음매 전수를 본다.
+/// 그날 망의 이관 이음 칸 목록(이음 노드, 앞 계통, 뒤 계통, 이관일 꼴). 시험 전용이다: 이음매 전수를 본다. 앱은 부르지 않는다.
 List<({String node, String fromRoute, String toRoute, String? raw})> debugJourneySeams(Network network, DateSpan day) => [
   for (final seat in _graphOf(network, day).seats)
     for (final seam in seat.seams) (node: seat.node, fromRoute: seat.routeId, toRoute: seam.to.routeId, raw: seam.info.raw),

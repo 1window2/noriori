@@ -55,4 +55,26 @@ void main() {
       expect([for (final leg in state().legs!) (leg.routeId, leg.fromNode, leg.toNode)], [for (final leg in legs) (leg.routeId, leg.fromNode, leg.toNode)]);
     }
   }, skip: noPack);
+
+  for (final (id, day, from, to) in [
+    ('nt_ozora', '1982-06-01', 'n_hakodate', 'n_kushiro_nemuro_main'),
+    ('nt_aoniyoshi', '2026-11-21', 'n_osaka_namba_kintetsu', 'n_kyoto_kintetsu'),
+    ('nt_hokutosei', '2015-03-14', 'n_minami_chitose', 'n_utsunomiya'),
+    ('nt_hokutosei', '2015-03-14', 'n_ueno', 'n_sapporo'),
+  ]) {
+    test('방향을 바꿔 같은 칸을 두 번 지나는 구간도 다시 열면 그대로다: $id $from→$to', () async {
+      await session().open(id);
+      expect(session().setDate(day), isFalse);
+      expect([rowsAt(from).length, rowsAt(to).length], [1, 1]);
+      session()
+        ..tap(rowsAt(from).single)
+        ..tap(rowsAt(to).single);
+      if (state().choice == null) session().choose(0);
+      final legs = state().legs!, edges = state().choice!.way.edges;
+      expect(edges.toSet().length, lessThan(edges.length), reason: '되돌아가는 구간이다');
+      expect(await session().openForEdit(id, TrainEditSeed(legs: legs, dateInput: day)), isTrue);
+      expect((state().from, state().to), (rowsAt(from).single, rowsAt(to).single));
+      expect([for (final leg in state().legs!) (leg.routeId, leg.fromNode, leg.toNode)], [for (final leg in legs) (leg.routeId, leg.fromNode, leg.toNode)]);
+    }, skip: noPack);
+  }
 }

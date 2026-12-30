@@ -26,9 +26,9 @@ def walk(line,step):
     return out or [(0.0,tuple(line[0]))]
 class Shapes:
     """lines: 칸 -> 그린 선, raw: 칸 -> 원본 선, dots: 역 -> [[노선 또는 None, 경도, 위도]…], ends: 칸 -> (앞, 뒤), of: 칸 -> 노선들, now: 칸 -> 지금 노선들, life: 칸 -> (처음, 끝), pairs: 계통에서 잇단 두 칸들,
-    group: 역 -> 묶음, sites: (역, 노선) -> 공식 승강장 구간, allow: 규칙·역(또는 칸)·노선 -> 예외 표의 상한 m, share: 두 칸 -> 공용 선로 상한 m, street: 노면 노선의 칸, wide: 신칸센"""
+    group: 역 -> 묶음, sites: (역, 노선) -> 공식 승강장 구간, allow: 규칙·역(또는 칸)·노선 -> 예외 표의 상한 m, share: 두 칸 -> 공용 선로 상한 m, share_line: 두 노선 -> 겹친 모든 칸을 더한 상한 m, street: 노면 노선의 칸, wide: 신칸센"""
     def __init__(s,**k):
-        s.__dict__.update(k);s.at=collections.defaultdict(list)
+        s.share_line={};s.sums={};s.__dict__.update(k);s.at=collections.defaultdict(list)
         for e in sorted(s.lines):
             for n in dict.fromkeys(s.ends[e]):s.at[n].append(e)
     def from_(s,e,n):return s.lines[e] if s.ends[e][0]==n else s.lines[e][::-1]
@@ -108,15 +108,31 @@ class Shapes:
             v=[min((foot(p,s.lines[e]) for l in s.of[e] for p in s.spots(n,l)),default=(1e9,0)) for n in s.ends[e]]
             if max(v[0][0],v[1][0])<=40 and v[0][1]-v[1][1]>10:out.append((e,round(v[0][1]-v[1][1],1)))
         return out
+    def over(s,e,of):
+        """칸 e가 of의 칸마다 1.5 m 안에 겹쳐 놓인 길이 {칸: m}. 60 m 이상만"""
+        W=walk(s.lines[e],10.0);box=lambda c:(min(p[0] for p in c)-1e-4,max(p[0] for p in c)+1e-4,min(p[1] for p in c)-1e-4,max(p[1] for p in c)+1e-4);x0,x1,y0,y1=box(s.lines[e]);out={}
+        for x in of:
+            a,b,c,d=box(s.lines[x])
+            if b<x0 or a>x1 or d<y0 or c>y1:continue
+            n=10*sum(foot(p,s.lines[x])[0]<1.5 for _,p in W)
+            if n>=60:out[x]=n
+        return out
+    def line_over(s,k):
+        """두 노선 k가 겹친 모든 칸을 더한 길이. 칸 짝마다 긴 쪽으로 센다"""
+        if k not in s.sums:
+            l,m=sorted(k);A,B=([e for e in sorted(s.lines) if x in s.now.get(e,()) and y not in s.now[e]] for x,y in ((l,m),(m,l)));v={}
+            for X,Y in ((A,B),(B,A)):
+                for e in X:
+                    for x,n in s.over(e,Y).items():p=frozenset((e,x));v[p]=max(v.get(p,0),n)
+            s.sums[k]=sum(v.values())
+        return s.sums[k]
     def track_theft(s,edges=(),**_):
         out=[]
         for e in edges:
             if not s.now.get(e):continue
-            W=walk(s.lines[e],10.0);box=lambda c:(min(p[0] for p in c)-1e-4,max(p[0] for p in c)+1e-4,min(p[1] for p in c)-1e-4,max(p[1] for p in c)+1e-4);x0,x1,y0,y1=box(s.lines[e])
-            for x in sorted(s.lines):
-                if x==e or not s.now.get(x) or s.now[x]&s.now[e]:continue
-                a,b,c,d=box(s.lines[x])
-                if b<x0 or a>x1 or d<y0 or c>y1:continue
-                n=10*sum(foot(p,s.lines[x])[0]<1.5 for _,p in W)
-                if n>=60 and n>s.share.get(frozenset((e,x)),0):out.append((e,x,n))
+            for x,n in s.over(e,[x for x in sorted(s.lines) if x!=e and s.now.get(x) and not s.now[x]&s.now[e]]).items():
+                k=frozenset((e,x));ks=[p for p in s.share_line if any(frozenset((a,b))==p for a in s.now[e] for b in s.now[x])]
+                if k in s.share or not ks:
+                    if n>s.share.get(k,0):out.append((e,x,n))
+                else:out+=[(e,x,s.line_over(p)) for p in ks if s.line_over(p)>s.share_line[p]]
         return out

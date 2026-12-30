@@ -218,7 +218,7 @@ final class RideInterpreter implements RecordInterpreter {
     if (day == null) return false;
     final expansions = this.expansions(ride, siblings: false);
     final saved = {for (final (i, e) in expansions.indexed) if (e.saved) i};
-    if (expansions.any((e) => e.demoted || e.reason == ExpandReason.oneWay || e.reason == ExpandReason.stopDirection)) return true;
+    if (expansions.any((e) => e.demoted || (e.reason?.wrongWay ?? false))) return true;
     return saved.isNotEmpty && !_fits(ride, day, expansions, only: saved);
   }
 

@@ -1,6 +1,3 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/file_share.dart';
+import '../../../app/graphics.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
@@ -70,14 +68,7 @@ class _CompleteCardState extends ConsumerState<_CompleteCard> {
     final share = ref.read(fileShareProvider);
     try {
       final boundary = _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 3);
-      final ByteData? bytes;
-      try {
-        bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      } finally {
-        image.dispose();
-      }
-      await share.share(name, bytes!.buffer.asUint8List());
+      await share.share(name, await imageToPng(await boundary.toImage(pixelRatio: 3)));
     } on Object catch (error) {
       logFailure('공유 실패', error);
       showNotice(messenger, failed);

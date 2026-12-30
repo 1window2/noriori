@@ -399,11 +399,10 @@ final class RecordQueries {
         return [for (final i in order) out[i].trip];
       });
 
-  /// 여정 하나의 줄(기록마다 한 행)을 모은다. 앞 날짜는 첫날이 가장 이른 기록, 뒤 날짜는 끝날이 가장 늦은 기록의 날짜 원문이다.
-  /// 첫날(끝날)이 같으면 폭이 넓은 쪽이다: 「2026-05-01」과 「2026-05-XX」의 범위는 5월이다.
+  /// 여정 하나의 줄(기록마다 한 행)을 모은다. 앞뒤 날짜는 [dateSpanBounds]가 고른 기록의 날짜 원문이다.
   static ({TripSummary trip, ({String hi, String lastLo})? dates}) _tripOf(List<d.QueryRow> rides) {
     var km10 = 0, plannedKm10 = 0, planned = 0;
-    final spans = <({String raw, String lo, String hi})>[];
+    final spans = <DatedRaw>[];
     for (final row in rides) {
       final km = row.readNullable<int>('km10') ?? 0;
       if (row.read<int>('planned') != 0) {
@@ -417,11 +416,7 @@ final class RecordQueries {
         spans.add((raw: raw, lo: row.readNullable<String>('lo') ?? span.lo, hi: row.readNullable<String>('hi') ?? span.hi));
       }
     }
-    ({String raw, String lo, String hi})? first, last;
-    for (final span in spans) {
-      if (first == null || span.lo.compareTo(first.lo) < 0 || span.lo == first.lo && span.hi.compareTo(first.hi) > 0) first = span;
-      if (last == null || span.hi.compareTo(last.hi) > 0 || span.hi == last.hi && span.lo.compareTo(last.lo) < 0) last = span;
-    }
+    final (:first, :last) = dateSpanBounds(spans);
     return (
       trip: TripSummary(
         tripId: TripId(rides.first.read('id')),

@@ -54,10 +54,7 @@ BoundaryCall? callWithTrain(Network network, Journey journey, int boundary, List
 }
 
 /// 열차의 길 [way]가 지금 경로 [journey]와 같은 선로인가.
-bool sameTrack(TrainWay way, Journey journey) {
-  final mine = {for (final edges in journey.edges) ...edges};
-  return mine.length == way.edges.toSet().length && mine.containsAll(way.edges);
-}
+bool sameTrack(TrainWay way, Journey journey) => way.covers({for (final edges in journey.edges) ...edges});
 
 /// 다른 선로로 가는 열차의 길이 지금 경로와 다르게 지나는 곳(「한와선, 간사이 공항선 경유」). 경로 이름표에 경유지가 있으면 그것이고, 없으면 지금 경로에 없는
 /// 노선을 많이 타는 것부터 둘까지다. 노선이 같고 지선만 다르면 그 지선이다.

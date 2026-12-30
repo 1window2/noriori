@@ -2287,6 +2287,26 @@ void main() {
       expect((await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted), isEmpty);
     });
 
+    testWidgets('켜고 끌 수 없는 자리에서 길게 눌러 끌면 목록이 움직이지 않고 아무 구간도 고르지 않는다', skip: _skip != null, (tester) async {
+      await show(tester);
+      await settle(tester);
+      final rows = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionRow');
+      double offset() => tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      final before = offset(), top = tester.getTopLeft(rows.at(0));
+      final gesture = await tester.startGesture(Offset(top.dx + 40, top.dy - 6));
+      await tester.pump(const Duration(milliseconds: 600));
+      final bottom = tester.getBottomLeft(find.byType(Scaffold).first).dy;
+      for (final y in [tester.getCenter(rows.at(1)).dy, bottom - 20, bottom - 10]) {
+        await gesture.moveTo(Offset(top.dx + 40, y));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(offset(), before);
+      expect([for (final row in tester.widgetList(rows)) (row as dynamic).picked as bool], everyElement(isFalse));
+      await gesture.up();
+      await settle(tester);
+      expect((await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted), isEmpty);
+    });
+
     testWidgets('끝 역 이름은 칸 반을 다 써 오른쪽 끝에 붙고, 접힌 이어짐 단추는 역 이름 왼쪽 끝에 맞으며 km는 첫 줄에 남는다', skip: _skip != null, (tester) async {
       // 좁은 폭·큰 글자로 이어짐 단추가 다음 줄로 접히게 한다
       tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;

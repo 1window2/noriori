@@ -21,7 +21,11 @@ final class ServiceStop {
     this.halts = true,
     this.onward,
     this.jumped = false,
+    this.closes = false,
   });
+
+  /// 고리의 끝 줄이다. 첫 줄과 같은 역이라 자리도 같다 ([ServiceSplitter.placeOf]).
+  final bool closes;
 
   /// 앞 역(다른 역)에서 선로 연결로 곧장 넘어왔다 (伊予鉄 6号線: 城南線 西堀端 → 本町線 本町一丁目). 두 역 사이는 어느 부분의 구간도 아니다.
   final bool jumped;
@@ -45,8 +49,17 @@ final class ServiceStop {
   /// 그날(날짜를 모르면 그 판의 기간에) 계통 열차가 서는 역이다. 화면은 선 역만 보이고, 구간 분해는 서지 않는 역까지 넣은 목록으로 한다.
   final bool halts;
 
-  ServiceStop _halting() =>
-      ServiceStop(index: index, node: node, part: part, meters: meters, route: route, onward: onward, jumped: jumped);
+  ServiceStop _with({bool? halts, String? onward, bool? closes}) => ServiceStop(
+        index: index,
+        node: node,
+        part: part,
+        meters: meters,
+        route: route,
+        halts: halts ?? this.halts,
+        onward: onward ?? this.onward,
+        jumped: jumped,
+        closes: closes ?? this.closes,
+      );
 }
 
 /// 운행 계통을 공식 구간으로 나눈다 (ARCHITECTURE `ServiceSplitter`, DESIGN §2.8 H).
@@ -131,21 +144,13 @@ final class ServiceSplitter {
         if (!shown && !joint) continue;
         if (stops.isNotEmpty && stops.last.node == node) {
           // 부분이 바뀌는 역은 앞뒤 어느 노선이든 서면 선다
-          if (!stops.last.halts && halts(part.routeId, node)) stops.add(stops.removeLast()._halting());
+          if (!stops.last.halts && halts(part.routeId, node)) stops.add(stops.removeLast()._with(halts: true));
           continue;
         }
         // 부분이 같은 역 묶음의 다른 노드로 넘어가면 한 역 줄로 두고, 다음 부분이 쓸 노드만 적는다
         if (at == 0 && stops.isNotEmpty && stops.last.part != index && network.sameStation(stops.last.node, node)) {
           final last = stops.removeLast();
-          stops.add(ServiceStop(
-            index: last.index,
-            node: last.node,
-            part: last.part,
-            meters: last.meters,
-            route: last.route,
-            halts: last.halts || halts(part.routeId, node),
-            onward: node,
-          ));
+          stops.add(last._with(halts: last.halts || halts(part.routeId, node), onward: node));
           continue;
         }
         stops.add(ServiceStop(
@@ -157,6 +162,14 @@ final class ServiceSplitter {
           halts: halts(part.routeId, node),
           jumped: at == 0 && index > 0 && stops.isNotEmpty,
         ));
+      }
+    }
+    if (stops.length > 1) {
+      final first = stops.first, last = stops.last;
+      if (first.node == last.node || (service.closed && network.sameStation(first.node, last.node))) {
+        stops[stops.length - 1] = last._with(closes: true);
+        // 고리의 두 끝이 같은 역의 다른 노드면 마지막 부분은 첫 줄에서 그 노드로 탄다. 부분이 바뀌는 자리와 같은 꼴이다
+        if (first.node != last.node && first.onward == null) stops[0] = first._with(onward: last.node);
       }
     }
     return stops;
@@ -186,12 +199,12 @@ final class ServiceSplitter {
   /// [stops]의 판이 고리로 도는가. 고리 계통([NetService.closed])도 고리가 되기 전 판(2004년 앞의 名城線)은 끝에서 끝까지 가는 한 줄이라,
   /// 판의 처음과 끝이 같은 역인지까지 본다.
   bool loops(NetService service, List<ServiceStop> stops) =>
-      service.closed && stops.length > 1 && network.sameStation(stops.first.node, stops.last.node);
+      service.closed && stops.length > 1 && stops.last.closes;
 
   /// 고리를 도는 목록에서 [stop]의 자리. 고리의 끝 역은 첫 역과 같은 자리다. 그 밖의 역은 같은 역이 두 번 나와도(伊予鉄 1号線의 南堀端)
   /// 저마다 제 자리다.
   static int placeOf(List<ServiceStop> stops, ServiceStop stop) =>
-      stop.index == stops.length - 1 && stops.first.node == stops.last.node ? 0 : stop.index;
+      stop.index == stops.length - 1 && stops.last.closes ? 0 : stop.index;
 
   /// 두 자리가 같은 자리인가. 고리에서 출발과 도착이 같은 자리면 한 바퀴다.
   static bool samePlace(List<ServiceStop> stops, ServiceStop a, ServiceStop b) => placeOf(stops, a) == placeOf(stops, b);
@@ -339,6 +352,22 @@ final class ServiceSplitter {
     return legs;
   }
 
+  /// 고른 두 끝이 [legs]의 두 끝인가. 끝이 선로 연결로 곧장 넘어간 칸의 바깥쪽이면(伊予鉄 6号線: 南堀端 → 本町一丁目) 그 칸은 구간이 아니라 [legs]는
+  /// 그 앞 역(西堀端)에서 끝난다. 그 역은 지나갔을 뿐 타거나 내린 역이 아니므로 그 끝은 거짓이다.
+  ({bool from, bool to}) endsRidden(
+    NetService service,
+    List<ServiceStop> stops,
+    ServiceStop from,
+    ServiceStop to, {
+    required DateSpan? date,
+    bool up = true,
+  }) {
+    final path = _way(service, stops, from, to, date: date, up: up);
+    if (path.length < 2) return (from: true, to: true);
+    bool rides(ServiceStop a, ServiceStop b) => a.node == b.node || _hop(a, b, stops.last.part) != _jump;
+    return (from: rides(path[0], path[1]), to: rides(path[path.length - 2], path.last));
+  }
+
   /// 구간이 아닌 칸(선로 연결로 곧장 넘어간 [ServiceStop.jumped], 같은 역의 다른 자리)의 부분 번호.
   static const _jump = -1;
 
@@ -385,7 +414,7 @@ final class ServiceSplitter {
       return from.index < to.index ? slice : slice.reversed.toList();
     }
     // 고리의 끝 역은 첫 역과 같으므로 한 번만 돈다
-    final ring = stops.first.node == stops.last.node ? stops.sublist(0, stops.length - 1) : stops;
+    final ring = stops.last.closes ? stops.sublist(0, stops.length - 1) : stops;
     final size = ring.length;
     final step = up ? 1 : size - 1;
     // 같은 역이 두 번 나오는 고리(伊予鉄 1号線의 南堀端)가 있어 역이 아니라 자리로 찾는다
@@ -412,10 +441,16 @@ final class ServiceSplitter {
     required String datasetVersion,
     required String deviceId,
     required int now,
+
+    /// 두 끝에서 타고 내렸는가 ([endsRidden]).
+    bool fromAlighted = true,
+    bool toAlighted = true,
   }) {
     final ride = Ride(
       rideId: id,
       legs: legs,
+      fromAlighted: fromAlighted,
+      toAlighted: toAlighted,
       datasetVersion: datasetVersion,
       createdAt: now,
       updatedAt: now,

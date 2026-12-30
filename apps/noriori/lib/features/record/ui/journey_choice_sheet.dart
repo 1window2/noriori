@@ -128,11 +128,6 @@ final class RoutePick extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setHighlight(Set<int> value) {
-    highlight = value;
-    notifyListeners();
-  }
-
   /// 질의가 바뀌었다: 선택 해제·검증·알림을 비운다(고른 칸 열은 남겨 같은 길이 다시 나오면 고른다).
   void resetForQuery() {
     cleared = false;

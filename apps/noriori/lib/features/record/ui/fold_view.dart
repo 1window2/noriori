@@ -32,7 +32,6 @@ final class FoldCtx {
     required this.fold,
     required this.trunk,
     required this.mainPass,
-    required this.color,
     this.lanes = const [],
   });
 
@@ -41,7 +40,6 @@ final class FoldCtx {
 
   /// 그 자리를 지나가는 본선 줄기.
   final TrunkPiece? mainPass;
-  final Color color;
 
   /// 그 자리를 지나가는 병주 선.
   final List<LaneMark> lanes;
@@ -171,10 +169,9 @@ FoldLayout layoutFolds(
       tokens,
       line,
       color: color,
-      rejoins: f.rejoin != null,
     );
     FoldCtx c(SelectorLine l, TrunkPiece? pass, List<LaneMark> lanes) =>
-        FoldCtx(fold: line, trunk: trunk, mainPass: pass, color: color, lanes: lanes);
+        FoldCtx(fold: line, trunk: trunk, mainPass: pass, lanes: lanes);
     final inner = line.lines;
     if (!isOpen) {
       // 닫힌 머리: 머리만. 돌아오는 선형이면 머리부터 돌아오는 역까지 옆을 지나간다
@@ -356,12 +353,10 @@ class FoldTrunk extends TrunkStyle {
     AppTokens tokens,
     this.fold, {
     required this.color,
-    required this.rejoins,
   }) : super(state, const [], tokens);
 
   final FoldLine fold;
   final Color color;
-  final bool rejoins;
 
   /// 역 하나뿐인 선형이 분기 줄기를 따라 들어온다([FoldDecor.enter]). 붙는 역에 닿는 칸은 긋지 않는다.
   /// 그으면 붙는 역 줄과 이 역 줄 사이의 분기 줄을 건너뛴 토막이 선형 칸에 떠 있었다.

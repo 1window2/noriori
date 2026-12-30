@@ -223,6 +223,16 @@ void main() {
     }
   }, skip: skip);
 
+  test('방향을 바꿔 같은 칸을 두 번 지나는 열차도 찾는다: 2015-03-14 北斗星 上野–札幌', () {
+    const on = '2015-03-14';
+    final way = trains.resolve('nt_hokutosei', 'n_ueno', 'n_sapporo', date: DateSpan.parse(on)).initial!;
+    expect(way.edges.toSet().length, lessThan(way.edges.length), reason: '函館에서 되돌아간다');
+    expect(way.covers(way.edges.toSet()), isTrue);
+    expect(way.covers({...way.edges.skip(1)}..remove(way.edges.first)), isFalse);
+    final journey = storedJourney(network, way.legs, date: on);
+    expect(trainRuns(trains, journey), contains((trainId: 'nt_hokutosei', from: 0, to: way.legs.length - 1)));
+  }, skip: skip);
+
   test('노조미가 서는 역만 센다', () {
     final leg = trains.resolve('nt_nozomi', 'n_tokyo', 'n_shin_osaka', date: day()).initial!.legs;
     final journey = storedJourney(network, leg, date: network.data.asOf);

@@ -73,3 +73,23 @@ final class DateSpan {
   @override
   String toString() => raw;
 }
+
+/// 날짜의 앞뒤. 될 수 있는 첫날로 견주고 같으면 끝날로 견준다: `2026-05-XX`는 5월 1일부터라 `2026-05-15`보다 앞이다.
+/// 원문 글자로 견주면 X가 숫자보다 뒤라 거꾸로 선다.
+int compareDateSpans(DateSpan a, DateSpan b) {
+  final first = a.lo.compareTo(b.lo);
+  return first != 0 ? first : a.hi.compareTo(b.hi);
+}
+
+/// 날짜 원문과 그 첫날·끝날. 캐시가 유효 날짜로 좁힌 값이면 원문의 폭과 다를 수 있다.
+typedef DatedRaw = ({String raw, String lo, String hi});
+
+/// 여러 날짜 가운데 첫날이 가장 이른 것과 끝날이 가장 늦은 것. 첫날(끝날)이 같으면 폭이 넓은 쪽이다: 「2026-05-01」과 「2026-05-XX」의 범위는 5월이다.
+({DatedRaw? first, DatedRaw? last}) dateSpanBounds(Iterable<DatedRaw> spans) {
+  DatedRaw? first, last;
+  for (final span in spans) {
+    if (first == null || span.lo.compareTo(first.lo) < 0 || span.lo == first.lo && span.hi.compareTo(first.hi) > 0) first = span;
+    if (last == null || span.hi.compareTo(last.hi) > 0 || span.hi == last.hi && span.lo.compareTo(last.lo) < 0) last = span;
+  }
+  return (first: first, last: last);
+}

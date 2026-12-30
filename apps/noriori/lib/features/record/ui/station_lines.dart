@@ -425,7 +425,7 @@ class _Row extends StatelessWidget {
 /// 선은 이름이 한 줄에 들 만큼만 양쪽에서 똑같이 줄어 점이 늘 화면 가운데에 선다. 가장 짧게 줄여도 들지 않는 이름은 세 줄까지 접는다.
 /// 갈라지는 쪽은 갈래의 이름이 위, 본선의 이름이 곧은 선 끝이다. 갈래가 둘 이상이면 위에 「이름 외 n」으로 적는다.
 final class _StripPlan {
-  const _StripPlan._({required this.strip, required this.label, required this.up, required this.down, required this.rise, required this.line, required this.before, required this.after, required this.style});
+  const _StripPlan._({required this.strip, required this.label, required this.up, required this.down, required this.rise, required this.line, required this.before, required this.after});
 
   factory _StripPlan.of(BuildContext context, _TrackLook look, double width) {
     final style = Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.3);
@@ -463,7 +463,7 @@ final class _StripPlan {
         down = math.max(down, main / 2);
       }
     }
-    return _StripPlan._(strip: strip, label: label, up: up, down: down, rise: rise, line: line, before: left, after: right, style: style);
+    return _StripPlan._(strip: strip, label: label, up: up, down: down, rise: rise, line: line, before: left, after: right);
   }
 
   /// 선의 가장 긴 폭과 가장 짧은 폭. 갈라지는 선은 굽을 자리가 있어야 해 덜 줄인다.
@@ -490,7 +490,6 @@ final class _StripPlan {
   final double line;
   final ({_Label? main, _Label? upper}) before;
   final ({_Label? main, _Label? upper}) after;
-  final TextStyle? style;
 
   double get height => up + down;
 }

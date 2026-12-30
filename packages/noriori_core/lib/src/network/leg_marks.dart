@@ -779,7 +779,7 @@ List<NetPeriod> _boards(
 }
 
 /// 정차역 목록이 없는 계통 판의 수. 그런 판은 모든 역에 선다고 보고(덮음만으로 판정) 정차 조건이 걸러 내지 못한다.
-/// 자료 보강의 크기를 시험이 적어 둔다.
+/// 시험 전용이다: 자료 보강의 크기를 시험이 적어 둔다. 앱은 부르지 않는다.
 int servicesWithoutStops(Network network) => [
       for (final service in network.data.services)
         for (final edition in service.editions)

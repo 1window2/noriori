@@ -131,6 +131,77 @@ void main() {
     });
   });
 
+  group('끝 역이 두 노드로 나뉜 고리 계통', () {
+    // a에서 b, c를 지나 같은 역의 다른 노드 a2로 돌아온다
+    const service = NetService(id: 's', closed: true, editions: [
+      NetServiceEdition(
+        parts: [NetServicePart(routeId: 'r1', from: 'a', to: 'b'), NetServicePart(routeId: 'r2', from: 'b', to: 'a2')],
+        stops: null,
+        period: _always,
+      ),
+    ]);
+    final network = _network(
+      const {
+        'r1': [('ab', 'a', 'b', 500)],
+        'r2': [('bc', 'b', 'c', 700), ('ca', 'c', 'a2', 900)],
+      },
+      groups: const {'a': 'g', 'a2': 'g'},
+      services: const [service],
+    );
+    final splitter = ServiceSplitter(network);
+    final stops = splitter.stops(service, null);
+    List<String> way(int from, int to, {bool up = true}) =>
+        [for (final stop in splitter.path(service, stops, stops[from], stops[to], up: up)) stop.node];
+    List<(String, String, String)> legs(int from, int to, {bool up = true}) => [
+          for (final leg in splitter.legs(service, stops, stops[from], stops[to], date: null, up: up, lineName: (id) => id, nodeName: (id) => id)!)
+            (leg.routeId.value, leg.fromNode.value, leg.toNode.value),
+        ];
+
+    test('두 끝은 한 자리이고 한 바퀴는 세 칸이다', () {
+      expect(splitter.loops(service, stops), isTrue);
+      expect(ServiceSplitter.placeOf(stops, stops.last), 0);
+      expect(ServiceSplitter.samePlace(stops, stops.first, stops.last), isTrue);
+      expect(way(0, 0), ['a', 'b', 'c', 'a']);
+      expect(way(2, 1), ['c', 'a', 'b'], reason: '고리를 넘어가며 같은 역을 두 번 세지 않는다');
+      expect(way(1, 2, up: false), ['b', 'a', 'c']);
+    });
+
+    test('고리를 넘어가는 구간은 부분마다 제 노드로 탄다', () {
+      expect(legs(0, 0), [('r1', 'a', 'b'), ('r2', 'b', 'a2')]);
+      expect(legs(2, 1), [('r2', 'c', 'a2'), ('r1', 'a', 'b')]);
+      expect(legs(1, 2, up: false), [('r1', 'b', 'a'), ('r2', 'a2', 'c')]);
+    });
+  });
+
+  group('선로 연결로 곧장 넘어가는 계통', () {
+    // r1의 b와 r2의 c는 다른 역이고 선로만 이어진다. 그 사이는 어느 노선의 구간도 아니다 (伊予鉄 6号線)
+    const service = NetService(id: 's', closed: false, editions: [
+      NetServiceEdition(
+        parts: [NetServicePart(routeId: 'r1', from: 'a', to: 'b'), NetServicePart(routeId: 'r2', from: 'c', to: 'd')],
+        stops: {'a', 'c', 'd'},
+        period: _always,
+      ),
+    ]);
+    final network = _network(
+      const {
+        'r1': [('ab', 'a', 'b', 500)],
+        'r2': [('cd', 'c', 'd', 700)],
+      },
+      services: const [service],
+    );
+    final splitter = ServiceSplitter(network);
+    final stops = splitter.stops(service, null);
+    ({bool from, bool to}) ends(int from, int to) => splitter.endsRidden(service, stops, stops[from], stops[to], date: null);
+
+    test('넘어간 칸의 바깥쪽을 고른 끝만 타거나 내린 역이 아니다', () {
+      expect([for (final stop in stops) stop.node], ['a', 'b', 'c', 'd']);
+      expect(ends(0, 2), (from: true, to: false), reason: '구간은 a–b에서 끝나고 b에는 서지 않는다');
+      expect(ends(2, 0), (from: false, to: true));
+      expect(ends(0, 3), (from: true, to: true));
+      expect(ends(2, 3), (from: true, to: true));
+    });
+  });
+
   group('올가미의 줄기역', () {
     final network = _network(
       const {

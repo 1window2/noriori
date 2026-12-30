@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/graphics.dart';
+
 // 노선 기호 벡터의 묶음(assets/emblems/vectors.bin, 쓰는 쪽은 tools/emblems.py)을 읽어 그린다 (docs/research/v1.1.0-line-emblems.md §4).
 // 묶음은 앱이 켜진 뒤 한 번만 읽고, 그림은 처음 그릴 때 한 번만 풀어 [ui.Picture]로 기억한다. 다시 그릴 때는 크기만 바꿔 그 그림을 놓는다.
 
@@ -331,38 +333,40 @@ final class EmblemPhotos {
     if (pixels < 1) throw ArgumentError.value(pixels, 'pixels', '그림의 변은 1화소 이상');
     final data = await rootBundle.load(asset);
     final codec = await ui.instantiateImageCodec(Uint8List.sublistView(data));
-    final file = (await codec.getNextFrame()).image;
-    codec.dispose();
+    final ui.Image file;
+    try {
+      file = (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
+    }
     // 둘레 흰 원이 있으면 그 바깥까지다. 파일에 흰 바탕이 모자란 쪽(위아래)은 같은 흰색이 잇는다
     final radius = rim > 0 ? circle.radius * (1 + rim) : circle.radius - inset;
     var side = math.max(1, (2 * radius).round());
-    var image = await _draw(side, (canvas) {
-      final k = side / (2 * radius);
-      canvas
-        ..scale(k)
-        ..translate(radius - circle.x, radius - circle.y)
-        ..clipPath(Path()..addOval(Rect.fromCircle(center: Offset(circle.x, circle.y), radius: radius)));
-      if (rim > 0) canvas.drawColor(const Color(0xFFFFFFFF), BlendMode.src);
-      canvas.drawImage(file, Offset.zero, Paint()..filterQuality = FilterQuality.low);
-    });
-    file.dispose();
+    ui.Image image;
+    try {
+      image = await recordToImage(side, side, (canvas) {
+        final k = side / (2 * radius);
+        canvas
+          ..scale(k)
+          ..translate(radius - circle.x, radius - circle.y)
+          ..clipPath(Path()..addOval(Rect.fromCircle(center: Offset(circle.x, circle.y), radius: radius)));
+        if (rim > 0) canvas.drawColor(const Color(0xFFFFFFFF), BlendMode.src);
+        canvas.drawImage(file, Offset.zero, Paint()..filterQuality = FilterQuality.low);
+      });
+    } finally {
+      file.dispose();
+    }
     while (side != pixels) {
       final next = side > 2 * pixels ? (side / 2).round() : pixels;
       final from = image;
-      image = await _draw(next, (canvas) => canvas.drawImageRect(from, Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
-          Rect.fromLTWH(0, 0, next.toDouble(), next.toDouble()), Paint()..filterQuality = FilterQuality.low));
-      from.dispose();
+      try {
+        image = await recordToImage(next, next, (canvas) => canvas.drawImageRect(from, Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
+            Rect.fromLTWH(0, 0, next.toDouble(), next.toDouble()), Paint()..filterQuality = FilterQuality.low));
+      } finally {
+        from.dispose();
+      }
       side = next;
     }
-    return image;
-  }
-
-  static Future<ui.Image> _draw(int side, void Function(Canvas canvas) paint) async {
-    final recorder = ui.PictureRecorder();
-    paint(Canvas(recorder));
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(side, side);
-    picture.dispose();
     return image;
   }
 }

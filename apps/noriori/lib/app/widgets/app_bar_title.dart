@@ -47,6 +47,11 @@ import 'text_rules.dart';
   return (lines: lines, toolbarHeight: grown < kToolbarHeight ? kToolbarHeight : grown, style: style);
 }
 
+/// 머리글에서 제목 줄이 쓸 수 있는 폭: 화면 폭에서 양옆 여백(가로 화면의 노치), 뒤로 단추, 오른쪽 단추 [actions]개를 뺀 나머지다.
+/// [extra]는 제목 양옆 간격처럼 화면마다 더 비우는 폭이다.
+double appBarTitleWidth(BuildContext context, {int actions = 0, double extra = 0}) =>
+    MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight - kMinInteractiveDimension * actions - extra;
+
 /// 정해진 화면 제목. 줄을 바꾸거나 자르지 않고, 좁은 폭·큰 글자에서 넘칠 때만 한 줄에 들도록 줄인다(「Log several lines at on…」).
 /// 노선·여정처럼 길이가 정해지지 않은 이름에는 [fitAppBarTitle]을 쓴다
 class AppBarTitle extends StatelessWidget {

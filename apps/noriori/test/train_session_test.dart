@@ -18,6 +18,7 @@ import 'package:noriori/features/record/ui/stop_row.dart';
 import 'package:noriori/features/record/ui/train_session_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart' show NameBook;
 
 import 'real_pack_rig.dart';
 import 'station_rig.dart';
@@ -126,6 +127,29 @@ void main() {
     expect(rides.single.serviceId, isNull);
     });
   }, skip: noPack != null);
+
+  testWidgets('이름 아래의 회사 이름은 이름 책이 바뀌면 따라 바뀐다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    try {
+      unawaited(app.router.push<void>('/train/nt_haruka'));
+      await app.settle();
+      expect(shown('JR 서일본'), findsWidgets);
+      final book = rig.book;
+      app.container.read(rigBookProvider.notifier).put(NameBook(
+          lines: book.lines,
+          routes: book.routes,
+          operators: {for (final id in book.operators.keys) id: '바뀐 회사'},
+          lineRows: book.lineRows,
+          members: book.members,
+          languages: book.languages,
+          floor: book.floor));
+      await app.settle(4);
+      expect(shown('바뀐 회사'), findsWidgets);
+      expect(shown('JR 서일본'), findsNothing);
+    } finally {
+      await app.close();
+    }
+  });
 
   testWidgets('오도리코: 끝이 갈리는 갈래를 칩으로 바꾸고, 두 갈래에 다 있는 역은 고른 채로 둔다', (tester) async {
     await open(tester, '/train/nt_odoriko', (app) async {

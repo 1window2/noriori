@@ -292,6 +292,9 @@ def ivs_union(iv):
         if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
         else:out.append((a,b))
     return out
+def name_days(rows,line,route):
+    """이름 행 (노선, 계통, 시작, 끝) 가운데 그 노선·계통에서 쓰는 행의 기간. 노선이나 계통이 빈 행은 어디서나 쓰고, 적힌 행은 그 노선·계통에서만 쓴다"""
+    return [(a,b) for l,r,a,b in rows if l in (None,line) and r in (None,route)]
 def ivs_minus(A,B):
     """A 기간들에서 B(합집합)를 뺀 토막들"""
     out=[]

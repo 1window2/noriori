@@ -180,6 +180,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   }
 
   void _dragMoved(Offset global) {
+    // 켜고 끌 수 없는 자리(머리글, 역 줄, 다른 노선으로 넘어간 구간)에서 누르기 시작했다. 고르는 것이 없으니 목록도 옮기지 않는다
+    if (_dragFrom == null) return;
     final at = _sectionAt(global);
     if (at != null && at != _dragTo) setState(() => _dragTo = at);
     final box = context.findRenderObject() as RenderBox?;
@@ -193,7 +195,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   }
 
   void _dragCleared() {
-    if (_dragFrom == null) return;
+    if (_dragFrom == null && _dragTo == null) return;
     setState(() {
       _dragFrom = null;
       _dragTo = null;
@@ -229,8 +231,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
-    // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
-    final titleRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - 56 - 16 * 2 - 48 * 2;
+    final titleRoom = appBarTitleWidth(context, actions: 2, extra: NavigationToolbar.kMiddleSpacing * 2);
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge;
     final title = noWidowWithin(context, nameIn(book.lines, widget.lineId), titleStyle, titleRoom);
     // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다

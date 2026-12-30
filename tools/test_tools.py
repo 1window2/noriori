@@ -15,6 +15,16 @@ class Rows(unittest.TestCase):
         for bad in(' - {"id": "b"}','-{"id": "b"}','{"id": "b"}'):
             with self.assertRaises(SystemExit) as e:self.read('- {"id": "a"}\n'+bad+'\n')
             self.assertIn('a.yaml:2',str(e.exception))
+class Period(unittest.TestCase):
+    """lib.clip_period: 기간 자르기, rules.name_days: 계통에서 쓰는 이름의 기간"""
+    def test_clip(self):
+        c=lib.clip_period
+        self.assertEqual(c('1950-XX-XX','ongoing','1950-01-01','1970-04-01'),('1950-XX-XX','1970-04-01'))
+        self.assertEqual(c('1948-01-01','1960-01-01','1950-01-01','1970-04-01'),('1950-01-01','1960-01-01'))
+        self.assertEqual(c(None,'ongoing',None,'ongoing'),(None,'ongoing'));self.assertEqual(c('1955-01-01','ongoing',None,'1955-01-01')[1],'1955-01-01')
+    def test_name_days(self):
+        R=[(None,None,'1','2'),('l',None,'2','3'),('l','r_a','3','4'),('m',None,'4','5')]
+        self.assertEqual(rules.name_days(R,'l','r_a'),[('1','2'),('2','3'),('3','4')]);self.assertEqual(rules.name_days(R,'l','r_b'),[('1','2'),('2','3')])
 class PairEdges(unittest.TestCase):
     """lib.pair_edges: 두 노드로 적은 열쇠로 칸 찾기"""
     def setUp(self):

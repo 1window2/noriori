@@ -5,7 +5,7 @@
 #   Python(tools, 시험·tools/dev·appsim 제외): data/ids.lock에 있는 ID(은퇴한 것까지)와 칸 번호·열차·직통 띠의 ID를 글자로 적으면 걸린다. 아직 자료로 옮기지 못한 것만 ALLOW에 까닭과 함께 있다
 # ALLOW의 행이 코드에 없으면 그것도 실패다(풀린 예외가 남아 새 땜질을 가리지 않게)
 #   python3 -I tools/check_no_hardcoded_ids.py      (tools/ci_local.sh의 hardcoded_ids 단계)
-import ast,json,os,re,sys
+import ast,os,re,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 노드·노선·계통·운행 계통·회사·역 묶음·칸·열차·직통 띠의 ID 꼴
 ID=re.compile(r'(?<![A-Za-z0-9_])(?:nt|tc|n|l|r|s|o|g|e)_[a-z0-9][a-z0-9_]*')

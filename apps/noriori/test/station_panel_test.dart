@@ -100,6 +100,23 @@ void main() {
     await app.close();
   });
 
+  testWidgets('연혁을 다 펼친 뒤 다른 역을 누르면 그 역의 연혁은 접힌 채다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 3000));
+    final more = find.byWidgetPredicate((widget) => widget is Text && RegExp(r'^전체 \d+건$').hasMatch(widget.data ?? ''));
+    await app.tapStation(_shinjuku);
+    await app.expand();
+    expect(more, findsOneWidget);
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await app.settle(4);
+    expect(more, findsNothing);
+    await app.tapStation('n_shibuya');
+    await app.expand();
+    expect(findShown('시부야'), findsWidgets);
+    expect(more, findsOneWidget, reason: '앞 역에서 펼친 것이 남지 않는다');
+    await app.close();
+  });
+
   testWidgets('패널이 내려가는 사이에 고른 역은 닫히지 않는다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig);
     await app.tapStation(_shinjuku);

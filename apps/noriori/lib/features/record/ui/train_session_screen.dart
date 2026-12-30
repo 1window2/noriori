@@ -11,6 +11,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart' show NoticeTone;
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/marquee_text.dart';
@@ -101,11 +102,8 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
   }
 
   Future<void> _editDate(String? current) async {
-    final result = await showDialog<DateAnswer>(
-      context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
-    );
-    if (result == null) return;
+    final result = await askRideDate(context, ref, current);
+    if (result == null || !mounted) return;
     final refused = ref.read(trainSessionProvider.notifier).setDate(result.value);
     if (refused && mounted) await showUnridable(context, context.t.session.unridableDate);
   }
@@ -172,12 +170,12 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
         : raw == today
             ? session.today
             : rideDateText(context, raw, today);
-    final titleRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight - NavigationToolbar.kMiddleSpacing * 2 - 8;
+    final titleRoom = appBarTitleWidth(context, extra: NavigationToolbar.kMiddleSpacing * 2 + 8);
     final chipFits = titleRoom - SessionDateChip.widthOf(context, dateChip) >= SessionDateChip.minTitle(context);
     // 칩과 이름의 앞 글자 곁에 종별 표시를 둘 자리가 없으면(폭 320의 영어) 둘째 줄 맨 앞에 적는다
     final tagRoom = titleRoom + (chipFits ? 0 : NavigationToolbar.kMiddleSpacing * 2) - SessionDateChip.widthOf(context, chipFits || !known ? dateChip : dateText(context.t, raw));
     final tag = state.tag;
-    final subtitle = controller.subtitle;
+    final subtitle = controller.subtitleOf(ref.watch(nameBookProvider));
     final tagFits = tag == null || textWidth(context, tag, text.labelSmall?.copyWith(fontWeight: FontWeight.w700)) + 16 <= tagRoom - MediaQuery.textScalerOf(context).scale(48);
     final rows = state.rows;
     final editing = widget.edit?.editingRideId;

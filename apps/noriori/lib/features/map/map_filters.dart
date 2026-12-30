@@ -49,12 +49,12 @@ List<Object> transferFilter({required bool showClosed, int? year, Set<String>? s
       if (names && soloNodes == null) _closedNameZoom,
       if (hubs != null)
         if (walk || hubs.isEmpty)
-          ['==', ['get', 'closed'], -1]
+          noneFilter
         else
           ['match', ['get', 'sh'], hubs.toList()..sort(), true, false],
       if (soloNodes != null)
         if (walk || soloNodes.isEmpty)
-          ['==', ['get', 'closed'], -1]
+          noneFilter
         else
           [
             'any',
@@ -167,7 +167,7 @@ List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(S
   return [
     'all',
     if (station) ['!', ['has', 'sh']] else scFilter(showClosed: showClosed),
-    if (parts.isEmpty) ['==', ['get', 'closed'], -1] else if (parts.length == 1) parts.single else ['any', ...parts],
+    if (parts.isEmpty) noneFilter else if (parts.length == 1) parts.single else ['any', ...parts],
   ];
 }
 

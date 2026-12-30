@@ -50,10 +50,6 @@ final class TrainBranch {
   /// 이 갈래의 경로들. [NamedTrains.resolve]의 `among`에 준다.
   Set<NetTrainPath> get among => paths.toSet();
 
-  /// 위에서 아래로, 아래에서 위로 다니는가.
-  bool get goesDown => rows.any((row) => row.ahead.isNotEmpty);
-  bool get goesUp => rows.any((row) => row.back.isNotEmpty);
-
   /// 역 [node]의 줄 번호. 노드가 같은 줄이 먼저이고 없으면 같은 역 묶음의 줄이다. 없으면 null이다. 두 번 서는 역이면 위의 줄이고, 고른 길이 어느 쪽인지는
   /// [placed]가 정한다.
   int? rowOf(String node) {
@@ -330,7 +326,7 @@ List<TrainRun> trainRuns(NamedTrains trains, Journey journey) {
       for (final answer in trains.trainsBetween(legs[from].from, legs[to].to, date: day)) {
         final id = answer.train!.id;
         if (found.any((run) => run.trainId == id && run.from <= from && run.to >= to)) continue;
-        if (answer.ways.any((way) => way.edges.length == want.length && want.containsAll(way.edges))) {
+        if (answer.ways.any((way) => way.covers(want))) {
           found.add((trainId: id, from: from, to: to));
         }
       }

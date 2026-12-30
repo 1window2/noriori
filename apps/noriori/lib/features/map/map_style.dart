@@ -550,24 +550,16 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
             // 이름이 겹치면 지금 역 이름이 먼저 자리를 잡는다. 폐역(都電 岩本町)이 현행 역(都営 岩本町)의 이름을 가리지 않게 (11회차 시뮬레이터 시험)
             'symbol-sort-key': ['get', 'closed'],
           },
-          'paint': {
-            // 폐역은 노드뿐 아니라 이름도 현행과 확연히 구분되게 흐리다 (사용자 지시)
-            'text-color': [
-              'case',
-              ['==', ['get', 'closed'], 1],
-              hexColor(tokens.lineClosedUnridden),
-              hexColor(tokens.text),
-            ],
-            'text-opacity': [
-              'case',
-              ['==', ['get', 'closed'], 1],
-              0.75,
-              1,
-            ],
-            'text-halo-color': hexColor(tokens.land),
-            'text-halo-width': 1.2,
-          },
+          'paint': _stationNamePaint(tokens),
         };
+
+/// 역 이름의 색. 일반 역, 환승역, 위치 확인이 안 된 역의 층이 함께 쓴다. 폐역은 노드뿐 아니라 이름도 현행과 확연히 구분되게 흐리다 (사용자 지시)
+Map<String, Object> _stationNamePaint(AppTokens tokens) => {
+      'text-color': ['case', ['==', ['get', 'closed'], 1], hexColor(tokens.lineClosedUnridden), hexColor(tokens.text)],
+      'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
+      'text-halo-color': hexColor(tokens.land),
+      'text-halo-width': 1.2,
+    };
 
 /// 연결선은 선로 위, 역 점 아래에 굵기 1의 글자색(`text`) 실선으로 그리고, 바로 아래에 굵기 2의 바탕색(`surface`) 테두리를 깐다.
 /// 라이트·다크 모두 선로와 지도 바탕 어디에서나 또렷하고, 주황 점선인 간접 환승선과 갈린다. 폐선 연결선은 둘 다 불투명도 0.6이다.
@@ -765,17 +757,7 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
             ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
           ],
         },
-        'paint': {
-          'text-color': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            hexColor(tokens.lineClosedUnridden),
-            hexColor(tokens.text),
-          ],
-          'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
-          'text-halo-color': hexColor(tokens.land),
-          'text-halo-width': 1.2,
-        },
+        'paint': _stationNamePaint(tokens),
       };
 
 List<Map<String, Object>> _markers(String source, String suffix, AppTokens tokens) => [
@@ -836,22 +818,7 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
           'text-anchor': 'top',
           'symbol-sort-key': ['get', 'rank'],
         },
-        'paint': {
-          'text-color': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            hexColor(tokens.lineClosedUnridden),
-            hexColor(tokens.text),
-          ],
-          'text-opacity': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            0.75,
-            1,
-          ],
-          'text-halo-color': hexColor(tokens.land),
-          'text-halo-width': 1.2,
-        },
+        'paint': _stationNamePaint(tokens),
       },
     ];
 

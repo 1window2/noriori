@@ -184,17 +184,11 @@ def _shapes():
         if t_=='ongoing':now[e_].add(l_)
     seq=collections.defaultdict(list)
     for r_,e_ in m.execute('select route_id,edge_id from route_edge order by route_id,seq'):seq[r_].append(e_)
-    share={}
-    T_=O_('shared_track.json');by=collections.defaultdict(set)
-    for e_,v_ in now.items():
-        for l_ in v_:by[l_].add(e_)
-    for r_ in T_['edges']:share[frozenset(r_['edges'])]=r_['max_overlap_m']
-    for r_ in T_['lines']:
-        for x_ in by[r_['lines'][0]]:
-            for y_ in by[r_['lines'][1]]:share[frozenset((x_,y_))]=r_['max_overlap_m']
+    # 칸 짝의 상한과 노선 쌍의 상한(겹친 모든 칸의 합)은 따로 넘긴다. 노선 쌍의 합을 칸마다의 상한으로 쓰면 한 칸이 그 합만큼 늘어도 지나친다
+    T_=O_('shared_track.json');share={frozenset(r_['edges']):r_['max_overlap_m'] for r_ in T_['edges']};share_line={frozenset(r_['lines']):r_['max_overlap_m'] for r_ in T_['lines']}
     allow={(k_,r_.get('node'),r_.get('line')):r_['max_m'] for r_ in O_('geometry_exceptions.json')+O_('geometry_open.json')['rows'] if r_.get('max_m') for k_ in r_['checks']}
     street={l_ for (l_,) in m.execute("select id from line where type in ('tram','trolley','bus')")}
-    return Shapes(lines=M_['lines'],raw=M_['raw'],dots=M_['dots'],ends=ends,of=of,now=now,share=share,allow=allow,
+    return Shapes(lines=M_['lines'],raw=M_['raw'],dots=M_['dots'],ends=ends,of=of,now=now,share=share,share_line=share_line,allow=allow,
         life={e_:(f_,t_) for e_,f_,t_ in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")},
         span={n_:(f_,t_) for n_,f_,t_ in m.execute("select node_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from route_stop where is_stop=1 group by 1")},
         pairs={tuple(sorted(p_)) for v_ in seq.values() for p_ in zip(v_,v_[1:]) if p_[0]!=p_[1]},group=dict(m.execute('select id,group_id from node')),

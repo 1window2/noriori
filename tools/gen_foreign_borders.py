@@ -6,7 +6,7 @@
 #   python3 -I tools/gen_foreign_borders.py --check   파일이 다르거나, 국경선이 일본 둘레(가림막 구멍)에 들거나, 국명 자리가 주변국 땅 밖이면 멈춘다
 # 원본: https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_boundary_lines_land.zip (Natural Earth 5.1.0, Public Domain).
 #   지금 지배하는 경계를 그은 자료다. 받은 판의 sha256은 foreign_border.geojson의 속성에 적는다
-import json,math,os,struct,sys,zipfile
+import json,os,struct,sys,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base_exclude import BASE,in_rings,load_polys,outside_holes,simplify_line
 from common import file_sha256 as sha

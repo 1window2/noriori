@@ -3,7 +3,7 @@
 import sqlite3,json,os,re,math,collections,csv,functools,itertools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m,hav
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,hav
 from common import open_ro
 from n05_years import scope as n05_scope
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build

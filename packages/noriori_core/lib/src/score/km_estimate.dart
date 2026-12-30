@@ -1,5 +1,6 @@
 import '../date/date_span.dart';
 import '../network/network.dart';
+import '../records/record.dart';
 
 /// 기록의 km에 `?`를 붙이는가 (DESIGN §4.5). 탄 역이나 내린 역의 km가 추정값이면 붙인다.
 ///
@@ -15,3 +16,15 @@ bool rideKmEstimated(
   DateSpan? date,
 }) =>
     network.kmEstimatedOn(fromLine, from, date: date) || network.kmEstimatedOn(toLine ?? fromLine, to, date: date);
+
+/// 구간 여럿으로 된 기록의 [rideKmEstimated]. 구간이 없으면 거짓이다.
+bool legsKmEstimated(Network network, List<RideLeg> legs, {DateSpan? date}) =>
+    legs.isNotEmpty &&
+    rideKmEstimated(
+      network,
+      fromLine: legs.first.lineId.value,
+      from: legs.first.fromNode.value,
+      toLine: legs.last.lineId.value,
+      to: legs.last.toNode.value,
+      date: date,
+    );

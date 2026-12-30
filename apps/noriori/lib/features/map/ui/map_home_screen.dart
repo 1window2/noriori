@@ -588,7 +588,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     for (final suffix in _suffixes) {
       await _setFilter(map, '$railLayer$suffix', railFilter(closed: false, only: solo?.edges, year: year));
       await _setFilter(map, '$railClosedLayer$suffix', railFilter(closed: true, only: solo?.edges, year: year));
-      await _setFilter(map, '$railSoloLayer$suffix', solo == null ? const ['==', ['get', 'n'], -1] : railFilter(closed: false, only: solo.edges, year: year));
+      await _setFilter(map, '$railSoloLayer$suffix', solo == null ? noneFilter : railFilter(closed: false, only: solo.edges, year: year));
       await _setVisible(map, '$railLayer$suffix', !shot.onlyRidden);
       await _setVisible(map, '$railSoloLayer$suffix', solo != null && !shot.onlyRidden);
       await _setVisible(map, '$railClosedLayer$suffix', showClosed && !shot.onlyRidden);
@@ -1337,7 +1337,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             // Android의 지도 면은 첫 그림 전에 검다. 엔진이 그동안 보일 색(기본값은 투명)도 덮개와 같게 준다
             foregroundLoadColor: ground,
             trackCameraPosition: true,
-            onMapCreated: (map) => _map = map,
+            // 새 지도의 스타일은 아직 올라오지 않았다. 앞 지도에 매인 것을 놓고 스타일이 올라온 뒤에 처음부터 보낸다
+            onMapCreated: (map) {
+              _map = map;
+              _painter = null;
+              _styleReady = false;
+              _styleGen++;
+            },
             onMapClick: (point, _) => unawaited(_send(() => _tapped(point))),
             // 쓰지 않는 핀·선 주석 층은 만들지 않는다
             annotationOrder: const [],

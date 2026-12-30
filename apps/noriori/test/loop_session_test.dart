@@ -42,6 +42,22 @@ void main() {
       expect(session().asksLap(inside), isTrue);
     });
 
+    test('고리가 이어지기 전의 날에는 한 바퀴를 묻지 않고 해제한다', () async {
+      // 大江戸線은 2000-12-12에 고리가 이어졌다. 그 앞에는 光が丘–国立競技場만 다녔다
+      final route = rig.network.routes['r_oedo_line']!;
+      await session().open(lineId: route.lineId, routeId: route.id);
+      final ring = RouteResolver(rig.network).ringNodes(route.id);
+      SelectorRow inside() => state().rows.firstWhere((row) => row.selectable && ring.contains(row.node));
+      for (final (day, asks) in [('2000-12-12', true), ('2000-06-01', false), (null, true)]) {
+        session().clearPicks();
+        expect(await session().setDate(day), isFalse, reason: '$day');
+        session().tap(inside());
+        expect(session().asksLap(inside()), asks, reason: '$day');
+        session().tap(inside());
+        expect(state().from, isNull, reason: '다시 누르면 해제한다');
+      }
+    });
+
     test('순환 노선 전부: 「+N역」은 그 역을 누르면 처음에 도는 쪽의 역 수다', () async {
       var compared = 0;
       for (final route in rig.network.routes.values.where((route) => route.closed && route.role == 'main').take(6)) {
@@ -81,6 +97,62 @@ void main() {
       expect(state().covers(at(before)), isTrue);
       expect((state().passes(at(both.last)), state().passes(at(both.first))), (true, false));
       expect([for (var i = 0; i < rows.length; i++) if (state().covers(i)) i], [at(before)]);
+    });
+
+    test('한 바퀴를 고른 채 고리가 이어지기 전의 날로는 바꾸지 않는다', () async {
+      for (final id in ['s_meijo_loop', 's_sapporo_streetcar']) {
+        await session().open(id);
+        final before = rig.network.data.services.firstWhere((service) => service.id == id).editions.first;
+        // 두 판에 모두 있는 역
+        final old = {for (final stop in ServiceSplitter(rig.network).halts(state().service!, null, edition: before)) stop.node};
+        final start = state().stops.firstWhere((stop) => old.contains(stop.node) && state().open.contains(stop.node));
+        session().tap(start);
+        expect(session().asksLap(start), isTrue, reason: id);
+        session().pickLap();
+        final legs = state().legs, day = state().dateInput, names = session().renamed;
+        expect(legs, isNotNull);
+        expect(session().setDate('2000-01-01'), isTrue, reason: '$id: 그날은 한 바퀴를 돌 수 없다');
+        expect((state().dateInput, state().isLap, identical(state().legs, legs)), (day, true, true), reason: id);
+        await names;
+        await session().renamed;
+        expect(state().dateInput, day);
+        session().clear();
+        expect(session().setDate('2000-01-01'), isFalse, reason: '고른 구간이 없으면 바꾼다');
+        await session().renamed;
+      }
+    });
+
+    test('伊予鉄 6号線: 선로 연결 너머의 역을 고르면 서지 않는 역에서 내린 것으로 적지 않고, 다시 열면 고른 역이다', () async {
+      const day = '2026-11-21', far = 'n_honmachi_1_chome';
+      ServiceStop at(String node) => state().stops.firstWhere((stop) => stop.node == node);
+      final splitter = ServiceSplitter(rig.network);
+      for (final near in ['n_matsuyama_city_iyotetsu_hanazono', 'n_minamihoribata']) {
+        for (final (from, to) in [(near, far), (far, near)]) {
+          await session().open('s_iyotetsu_6');
+          session().setDate(day);
+          session()
+            ..tap(at(from))
+            ..tap(at(to));
+          final draft = await session().draft() as DraftReady;
+          expect((draft.fromAlighted, draft.toAlighted), (from == near, to == near), reason: '$from→$to');
+          final ends = {draft.legs.first.fromNode.value, draft.legs.last.toNode.value};
+          expect(ends, isNot(contains(far)));
+          final ride = splitter.ride(state().service!, draft.legs,
+              id: const RideId('x'),
+              dateInput: day,
+              datasetVersion: 'v',
+              deviceId: 'd',
+              now: 1,
+              fromAlighted: draft.fromAlighted,
+              toAlighted: draft.toAlighted)!;
+          final alighted = {for (final hit in RideInterpreter(rig.network).ride(ride).nodes) if (hit.role != NodeRole.passed) hit.node.value};
+          expect(alighted, {near}, reason: '서지 않는 역은 방문이 아니다');
+          final saved = await session().save() as ServiceSaved;
+          expect((saved.ticket.fromName, saved.ticket.toName), (state().nameOf(from), state().nameOf(to)));
+          expect(await session().openForEdit('s_iyotetsu_6', ServiceEditSeed(legs: draft.legs, dateInput: day)), isTrue);
+          expect((state().from?.node, state().to?.node), (from, to), reason: '다시 열기');
+        }
+      }
     });
 
     test('고리 계통의 「+N역」은 고르면 처음에 도는 쪽의 역 수다', () async {

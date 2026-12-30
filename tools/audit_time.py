@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 # 표와 표 사이의 기간이 서로 맞는지 보는 감사 (K330~K335). 한 표 안의 순서와 겹침은 audit_db.py가 보고, 여기서는 자식 표의 기간이 부모가 있던 때를 벗어나는 꼴을 본다.
 # DB만 읽는 순수 함수라 test_audit_time.py가 값을 하나씩 망가뜨려 시험한다. 앱은 1950-01-01 앞의 날을 받지 않으므로 그 뒤만 본다
-import collections
+import collections,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from rules import ivs_minus
 FLOOR='1950-01-01';FAR='9999-12-31'
 TITLES={
  'K330a':'선로 연결(route_link·route_link_reverse)의 기간에 제 역이 서지도 않고 지나는 자리(route_stop_select)도 아님',
@@ -14,11 +16,6 @@ TITLES={
  'K334b':'열람 전용 역의 기간에 같은 계통의 같은 노드가 공개 정차로도 있음',
  'K335':'나뉜 역의 계통별 대응(route_node_alias)이 그날 그 계통의 역을 가리키지 않거나 옛 역도 그날 그 계통에 있음',
 }
-def sub(iv,cov):
-    """[f, t)에서 cov의 구간들을 뺀 나머지"""
-    out=[iv]
-    for a,b in cov:out=[p for f,t in out for p in((f,min(t,a)),(max(f,b),t)) if p[0]<p[1]]
-    return out
 def run(m,moves=()):
     """{열쇠: [행]}. moves: 묶음이 다른 이설 쌍의 판정 [(옛 역, 새 역, 까닭)]"""
     q=lambda c,*a:[tuple(r) for r in m.execute(c,a)]
@@ -28,7 +25,7 @@ def run(m,moves=()):
     for r,s,f,t in q('select route_id,seq,valid_from_hi,valid_to_lo from route_stop_gap'):gap[r,s].append((f,t))
     for r,s,n,i,f,t in q('select route_id,seq,node_id,is_stop,valid_from_lo,valid_to_hi from route_stop'):
         at[r,s]=n;v=[(f,t)]
-        for g in gap[r,s]:v=[p for x in v for p in sub(x,[g])]
+        for g in gap[r,s]:v=[p for x in v for p in ivs_minus([x],[g])]
         here[r,s]+=v;node[n]+=v;cov[r,n]+=v;stops[r,n]+=[p+(i,) for p in v]
     # 서지 않는 때의 정체. none·moved는 화면에 없는 자리라 연결도 있을 수 없다. 끝 역 검사에서는 그 자리가 없다고 적은 것도 답이다
     for r,s,n,f,t,style in q('select route_id,seq,node_id,valid_from_lo,valid_to_hi,style from route_stop_select'):
@@ -39,8 +36,8 @@ def run(m,moves=()):
         for r,s,l,k,n,f,t in q(f'select route_id,seq,other_line_id,{kind},{o},valid_from_hi,valid_to_lo from {tb} order by 1,2,3'):
             f=max(f,FLOOR)
             if f>=t:continue
-            if x:=sub((f,t),here.get((r,s),())):R['K330a'].append((r,s,at.get((r,s)),k,l,*x[0]))
-            if n and (x:=sub((f,t),node.get(n,()))):R['K330b'].append((r,s,k,l,n,*x[0]))
+            if x:=ivs_minus([(f,t)],here.get((r,s),())):R['K330a'].append((r,s,at.get((r,s)),k,l,*x[0]))
+            if n and (x:=ivs_minus([(f,t)],node.get(n,()))):R['K330b'].append((r,s,k,l,n,*x[0]))
     # ---- 끝 역
     own=collections.defaultdict(list);cells=collections.defaultdict(list);near=collections.defaultdict(list)
     for e,f,t in q("select edge_id,valid_from_hi,valid_to_lo from edge_life where status='open'"):life[e].append((f,t))
@@ -68,8 +65,8 @@ def run(m,moves=()):
     for tb,k,par in(('service_hue','service_id',ed),('service_mark','service_id',ed),('edge_one_way','edge_id',el)):
         for i,vf,f,t in q(f'select {k},valid_from,valid_from_lo,valid_to_hi from {tb} order by 1,3'):
             a,b=par.get(i,(FAR,''))
-            # 시작을 모르는 줄(NULL)은 처음부터라는 뜻이라 끝만 본다
-            if vf is not None and f<a or t>b or f>=b:R['K331'].append((i,tb,f,t,a,b))
+            # 시작을 모르는 줄(NULL)은 처음부터라는 뜻이라 끝만 본다. 부모가 시작하기 전에 끝난 줄은 시작을 몰라도 틀린 줄이다
+            if vf is not None and f<a or t>b or f>=b or t<=a:R['K331'].append((i,tb,f,t,a,b))
     R['K332']+=q("select unit_key,edge_id,m,class from denominator_unit where m<=0 or km<=0 or edge_id in (select edge_id from station_split where edge_id is not null) order by 1")
     ops=collections.defaultdict(list)
     for e,l,o,f,t in q('select edge_id,line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr'):ops[l,o].append((f,t))
@@ -77,7 +74,7 @@ def run(m,moves=()):
         if not any(a<t and f<b for a,b in ops.get((l,o),())):R['K333'].append((l,name,o,f,t))
     # ---- 이전 쌍의 묶음, 열람 전용 역
     said={(a,b):w for a,b,w in moves};used=set()
-    for a,b,d,g,h in q('select v.old_node,v.new_node,v.moved_on,x.group_id,y.group_id from node_move v join node x on x.id=v.old_node join node y on y.id=v.new_node where x.group_id<>y.group_id order by 1'):
+    for a,b,d,g,h in q('select v.old_node,v.new_node,v.moved_on,coalesce(x.group_id,x.id) g,coalesce(y.group_id,y.id) h from node_move v join node x on x.id=v.old_node join node y on y.id=v.new_node where g<>h order by 1'):
         used.add((a,b))
         if not str(said.get((a,b)) or '').strip():R['K334a'].append((a,b,d,g,h))
     R['K334a']+=[k+('쓰지 않는 판정',) for k in sorted(set(said)-used)]
@@ -86,12 +83,11 @@ def run(m,moves=()):
             if s and max(f or '',a)<min(t or FAR,b):R['K334b'].append((i,r,n,f,t,a,b))
     for r,o,n,f,t in q('select route_id,old_node,new_node,valid_from_hi,valid_to_lo from route_node_alias order by 1,2,3'):
         if f>=t:continue
-        if x:=sub((f,t),[p[:2] for p in stops.get((r,n),())]):R['K335'].append((r,o,n,'새 역이 그때 없음',*x[0]))
+        if x:=ivs_minus([(f,t)],[p[:2] for p in stops.get((r,n),())]):R['K335'].append((r,o,n,'새 역이 그때 없음',*x[0]))
         if any(max(f,a)<min(t,b) for a,b,_ in stops.get((r,o),()) if b>a):R['K335'].append((r,o,n,'옛 역도 그때 있음',f,t))
     return R
 if __name__=='__main__':
-    import json,os,sys
-    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    import json
     from common import open_ro
     ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')

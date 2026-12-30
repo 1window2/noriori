@@ -10,7 +10,7 @@ from common import decode_polyline,open_ro
 m=open_ro(os.path.join(B,'master.sqlite'));n=open_ro(os.path.join(B,'names.sqlite'))
 m.row_factory=sqlite3.Row
 from lib import AS_OF,base4,lohi,rows_by,znorm as znorm_
-from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,hav,NEAR,junction_not,covers,ivs_union,ivs_minus
+from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,hav,NEAR,junction_not,covers,ivs_union,ivs_minus,name_days
 TODAY=AS_OF;BASE=FLOOR;ON='ongoing'
 R=collections.OrderedDict()
 # 항목 단계: err(결함. NORIORI_AUDIT_STRICT=1이면 하나라도 있을 때 실패)·warn(사람이 볼 후보)·info(정보, 건수 0)
@@ -3576,14 +3576,15 @@ put('K228b 이름 기간이 겹칠 수 있음(경계 범위를 함께 쓰는 잇
 # 아니면 그때 이름 행을 넣는다(西鉄福岡（旧） 1924~1942가 비어 있던 것)
 rows=[];_nr_ok={(x_['node'],x_['to']) for x_ in OVR('invariant_exceptions.json')['name_return']};_nr_used=set()
 _nrow=collections.defaultdict(list)
-for e_,l_,ln_,a_,b_ in n.execute("select entity_id,lang,line_id,valid_from_lo,valid_to_hi from name where entity_type='node'"):_nrow[e_,l_].append((ln_,a_,b_))
-for e_,l_,ln_,a_,b_ in n.execute("select entity_id,lang,line_id,valid_from_lo,valid_to_hi from name_route where entity_type='node'"):_nrow[e_,l_].append((ln_,a_,b_))
+for e_,l_,ln_,a_,b_ in n.execute("select entity_id,lang,line_id,valid_from_lo,valid_to_hi from name where entity_type='node'"):_nrow[e_,l_].append((ln_,None,a_,b_))
+# 계통 한정 이름은 그 계통만 덮는다. 같은 노선의 다른 계통까지 덮는다고 보면 그 계통의 빈 때를 놓친다
+for e_,l_,ln_,rt_,a_,b_ in n.execute("select entity_id,lang,line_id,route_id,valid_from_lo,valid_to_hi from name_route where entity_type='node'"):_nrow[e_,l_].append((ln_,rt_,a_,b_))
 _nrl=dict(m.execute('select id,line_id from route'));_ngap=collections.defaultdict(list)
 for r_,q_,a_,b_ in m.execute('select route_id,seq,valid_from_lo,valid_to_hi from route_stop_gap'):_ngap[r_,q_].append((a_,b_))
 for r_,q_,x_,a_,b_ in m.execute('select route_id,seq,node_id,valid_from_hi,valid_to_lo from route_stop where is_stop=1 order by route_id,seq,valid_from_lo'):
     for iv_ in ivs_minus([(max(a_,FLOOR),b_)],_ngap[r_,q_]) if max(a_,FLOOR)<b_ else ():
         for l_ in ('ja','ko','en'):
-            for g_ in ivs_minus([tuple(iv_)],[(c_,d_) for ln_,c_,d_ in _nrow[x_,l_] if ln_ in (None,_nrl[r_])]):
+            for g_ in ivs_minus([tuple(iv_)],name_days(_nrow[x_,l_],_nrl[r_],r_)):
                 if (x_,g_[1]) in _nr_ok:_nr_used.add((x_,g_[1]))
                 else:rows.append((x_,nn(x_),r_,l_)+tuple(g_))
 put('K228c 역에 서던 날의 이름이 이름 행으로 덮이지 않음(그때도 지금 이름이었으면 name_return에 까닭)',rows,300)

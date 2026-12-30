@@ -186,6 +186,10 @@ def per4(valid_from,valid_to):
     b=lohi(valid_to) if valid_to is not None else (MAXD,MAXD)
     return (a[0],a[1],b[0],b[1])
 
+def clip_period(f,t,lo,hi):
+    """기간 원문 [f, t)를 [lo, hi)로 자른 것. 넷 다 EDTF이고, 자르지 않은 끝은 원문 그대로 둔다. 겹치지 않으면 앞뒤가 뒤집힌 기간이 나오므로 부르는 쪽이 본다"""
+    return (lo if (lohi(lo)[0] or '')>(lohi(f)[0] or '') else f,hi if (lohi(hi)[1] or MAXD)<(lohi(t)[1] or MAXD) else t)
+
 def year_status(valid_from,valid_to,y):
     """Y년 분모 판정 (DESIGN §5.4). 'yes' 확실히 영업, 'unknown' 판정 불가, None 영업 안 함.
     애매한 단위는 분모·분자 모두에서 빼고 판정 불가로 센다. 폐지 연도만 아는 구간은 그해에 영업한 것으로 친다"""

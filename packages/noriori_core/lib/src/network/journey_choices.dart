@@ -1251,16 +1251,9 @@ final class SummaryLeg {
 
 /// 후보 요약의 노선 사이 경계.
 final class SummaryStop {
-  const SummaryStop({required this.node, required this.walkTo, required this.kind, required this.via});
+  const SummaryStop({required this.node});
 
   final String node;
-
-  /// 다른 노드로 걸어 갈아탔으면 그 노드.
-  final String? walkTo;
-  final BoundaryKind kind;
-
-  /// 경유 쪼갬 경계다.
-  final bool via;
 }
 
 /// 후보 요약. 판정·이름 읽기 없이 만들 수 있는 것만 core가 만든다. 화면의 표시 방식은 이 모델만 본다.
@@ -1326,18 +1319,7 @@ JourneySummary summarize(Network network, Journey journey, {required List<Bounda
       }(),
   ];
   final changes = [
-    for (var k = 0; k + 1 < merged.length; k++)
-      () {
-        final at = merged[k].legs.last;
-        final a = journey.legs[at];
-        final b = journey.legs[at + 1];
-        return SummaryStop(
-          node: a.to,
-          walkTo: b.from == a.to ? null : b.from,
-          kind: at < calls.length ? calls[at].kind : BoundaryKind.unknown,
-          via: journey.viaAt(at) != null,
-        );
-      }(),
+    for (var k = 0; k + 1 < merged.length; k++) SummaryStop(node: journey.legs[merged[k].legs.last].to),
   ];
   var alights = 0;
   var throughs = 0;

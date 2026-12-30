@@ -423,7 +423,7 @@
     "leaveTitle": "Clear selection?",
     "leaveBody": "Switching lines clears the stations you picked",
     "leave": "Switch",
-    "unridableTitle": "Not ridable on this date",
+    "unridableTitle": "Not rideable on this date",
     "unridableSave": "Closed, not yet open, suspended or not stopping. Not saved",
     "unridableDate": "Closed, not yet open, suspended or not stopping. Date unchanged",
     "unridableOk": "OK",

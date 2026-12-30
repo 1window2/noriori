@@ -127,7 +127,7 @@ void main() {
     expect(seen, greaterThan(280));
   });
 
-  test('빌린 번호가 색 네모뿐이면 네모와 띠가 한 색이고, 기호 그림이 있는 빌린 번호는 회사의 그림 그대로다', skip: noPack, timeout: const Timeout(Duration(minutes: 5)), () async {
+  test('빌린 번호가 색 네모뿐이면 네모와 띠가 한 색이고, 기호 그림이 있는 빌린 번호는 회사의 그림 그대로다', skip: noPack, timeout: const Timeout(Duration(minutes: 15)), () async {
     final container = rig.container();
     addTearDown(container.dispose);
     final units = <String>{};

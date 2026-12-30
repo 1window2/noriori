@@ -185,7 +185,7 @@ M=[
  ('노선 기호는 그날 행이 먼저',CORE+'network/route_marks.dart',"      if (state == PeriodState.yes) return row;\n",""),
  ('바뀐 날이 불확실하면 기호를 보이지 않음',CORE+'network/route_marks.dart',"    return maybe == null ? null : _bare(maybe);","    return maybe;"),
  ('정차 행이 끝난 분기점도 선로 연결을 봄',CORE+'network/journey_boundary.dart',"    return open.isEmpty ? {for (final stop in rows) stop.seq} : open;","    return open;"),
- ('고리가 되기 전 판은 고리로 돌지 않음',CORE+'network/service_splitter.dart',"service.closed && stops.length > 1 && network.sameStation(stops.first.node, stops.last.node);","service.closed;"),
+ ('고리가 되기 전 판은 고리로 돌지 않음',CORE+'network/service_splitter.dart',"service.closed && stops.length > 1 && stops.last.closes;","service.closed;"),
  ('한 방향 고리는 한쪽으로만 돔',CORE+'network/service_splitter.dart',"      if (!_passes(stops[at + 1], stops[at], routeOf, stops.last.part, date)) return const [true];\n",""),
  ('한 방향 칸을 거스르면 돌아가는 길',CORE+'network/service_splitter.dart',"    if (!refused) return straight;","    return straight;"),
  ('화면에 없는 점도 부분이 바뀌면 남김',CORE+'network/service_splitter.dart',"        if (!shown && !joint) continue;","        if (!shown) continue;"),

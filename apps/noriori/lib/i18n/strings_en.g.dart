@@ -578,7 +578,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get leaveTitle => 'Clear selection?';
 	@override String get leaveBody => 'Switching lines clears the stations you picked';
 	@override String get leave => 'Switch';
-	@override String get unridableTitle => 'Not ridable on this date';
+	@override String get unridableTitle => 'Not rideable on this date';
 	@override String get unridableSave => 'Closed, not yet open, suspended or not stopping. Not saved';
 	@override String get unridableDate => 'Closed, not yet open, suspended or not stopping. Date unchanged';
 	@override String get unridableOk => 'OK';
@@ -2278,7 +2278,7 @@ extension on TranslationsEn {
 			'session.leaveTitle' => 'Clear selection?',
 			'session.leaveBody' => 'Switching lines clears the stations you picked',
 			'session.leave' => 'Switch',
-			'session.unridableTitle' => 'Not ridable on this date',
+			'session.unridableTitle' => 'Not rideable on this date',
 			'session.unridableSave' => 'Closed, not yet open, suspended or not stopping. Not saved',
 			'session.unridableDate' => 'Closed, not yet open, suspended or not stopping. Date unchanged',
 			'session.unridableOk' => 'OK',

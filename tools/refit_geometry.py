@@ -13,7 +13,7 @@
 #   links  연결 가지 표(data/overrides/track_branch.json)를 지리원 선로 중심선에서 다시 만든다
 # 쓰는 법: python3 -I tools/refit_geometry.py <규칙…> [--apply]. --apply가 없으면 무엇이 바뀌는지만 적는다.
 # theft·branch는 원자료(data/imports의 N02-24·RailCL)가 있어야 돈다. 결과가 지켜지는지는 원자료 없이 도는 check_geometry가 늘 본다
-import os,sys,json,math,re,zipfile,heapq,sqlite3,itertools,collections
+import os,sys,json,math,re,zipfile,heapq,sqlite3,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import gsi_match

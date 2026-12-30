@@ -252,9 +252,17 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   /// 고리는 두 방향과 바퀴 수를 맞춰 본다. 방향까지 같은 것이 먼저이고, 없으면 계통·두 끝만 같은 것이다.
   void _restore(List<RideLeg> stored) {
     if (stored.isEmpty || state.stops.isEmpty) return;
-    bool at(ServiceStop stop, NodeId node) => stop.node == node.value || stop.onward == node.value;
-    final froms = [for (final stop in state.stops) if (at(stop, stored.first.fromNode)) stop];
-    final tos = [for (final stop in state.stops) if (at(stop, stored.last.toNode)) stop];
+    // 고른 끝이 선로 연결로 곧장 넘어간 칸의 바깥쪽이었으면 저장된 끝은 그 칸의 안쪽 역이다([ServiceSplitter.endsRidden], 伊予鉄 6号線). 제 역이 먼저다
+    bool across(ServiceStop stop, NodeId node) {
+      final all = state.all, at = stop.index;
+      return (stop.jumped && all[at - 1].node == node.value) || (at + 1 < all.length && all[at + 1].jumped && all[at + 1].node == node.value);
+    }
+
+    List<ServiceStop> ends(NodeId node) => [
+          for (final stop in state.stops) if (stop.node == node.value || stop.onward == node.value) stop,
+          for (final stop in state.stops) if (across(stop, node)) stop,
+        ];
+    final froms = ends(stored.first.fromNode), tos = ends(stored.last.toNode);
     final closed = _loops;
     for (final strict in const [true, false]) {
       String key(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}|${strict ? leg.direction : ''}';
@@ -325,10 +333,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final legs = state.legs;
     if (legs == null || legs.isEmpty) return const DraftFailed(null);
     if (_unridable()) return const DraftUnridable();
+    final ends = _ends;
     return DraftReady(
       legs: legs,
-      fromAlighted: true,
-      toAlighted: true,
+      fromAlighted: ends.from,
+      toAlighted: ends.to,
       dateInput: state.dateInput,
       meters: state.meters ?? 0,
       kmEstimated: kmEstimated,
@@ -460,7 +469,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         final reason = resolver
             .record(leg.routeId.value, leg.fromNode.value, leg.toNode.value, date: date, direction: leg.direction)
             .reason;
-        if (reason == ExpandReason.oneWay || reason == ExpandReason.stopDirection) return true;
+        if (reason?.wrongWay ?? false) return true;
       }
       return false;
     }
@@ -525,8 +534,10 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       lines: current.lines,
     );
     _applyDate();
-    unawaited(_renaming = _rename());
-    if (current.from == null) return false;
+    if (current.from == null) {
+      unawaited(_renaming = _rename());
+      return false;
+    }
     // 판이 바뀌면 행이 새로 만들어지므로 고른 역을 새 행의 같은 역으로 옮긴다
     final from = _carry(current.from!, current.stops);
     final to = current.to == null ? null : _carry(current.to!, current.stops);
@@ -537,13 +548,22 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       return true;
     }
     if (to != null) _pick(from, to, current.up, current.laps);
-    if (_unridable()) {
+    // 고리가 이어지기 전 판의 한 바퀴처럼 그날 구간이 아예 나오지 않는 것도 탈 수 없는 것이다
+    if ((to != null && state.legs == null) || _unridable()) {
       state = current;
       return true;
     }
     if (to == null) state = _with(state, from: from, reachable: _reachableFrom(from), hops: _hopsFrom(from));
+    // 받지 않은 날짜의 이름은 읽지 않는다
+    unawaited(_renaming = _rename());
     return false;
   }
+
+  /// 저장할 구간의 두 끝이 고른 두 역인가 ([ServiceSplitter.endsRidden]). 아닌 끝은 서지 않고 지나간 역이라 타고 내린 역으로 적지 않는다.
+  ({bool from, bool to}) get _ends => switch ((state.from, state.to)) {
+        (final from?, final to?) => _splitter.endsRidden(state.service!, state.all, from, to, date: _date, up: state.up ?? true),
+        _ => (from: true, to: true),
+      };
 
   /// 고른 구간을 탑승일에 탈 수 없는가. 기준일 이전은 기록 범위 밖이라 아니다.
   bool _unridable() {
@@ -634,16 +654,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   /// 탄 역이나 내린 역의 km가 추정값이다. 승차 km는 숫자 뒤에 `?`를 붙인다 (DESIGN §4.5).
   bool get kmEstimated {
     final legs = state.legs;
-    if (legs == null || legs.isEmpty) return false;
-    final first = legs.first, last = legs.last;
-    return rideKmEstimated(
-      _network,
-      fromLine: first.lineId.value,
-      from: first.fromNode.value,
-      toLine: last.lineId.value,
-      to: last.toNode.value,
-      date: _date,
-    );
+    return legs != null && legsKmEstimated(_network, legs, date: _date);
   }
 
   void clear() => state = _with(state);
@@ -727,6 +738,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     // 상태에서 읽을 것은 DB를 다녀오기 전에 읽는다
     final service = state.service!, dateInput = state.dateInput, title = state.title, meters = state.meters ?? 0;
     final estimated = kmEstimated;
+    final ends = _ends, fromName = state.nameOf(state.from!.node), toName = state.nameOf(state.to!.node);
     final ride = _splitter.ride(
       service,
       legs,
@@ -735,6 +747,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       datasetVersion: session.pack.edition,
       deviceId: await ref.read(deviceIdProvider.future),
       now: now,
+      fromAlighted: ends.from,
+      toAlighted: ends.to,
     );
     if (ride == null) return null;
     final interpreter = RideInterpreter(_network);
@@ -759,8 +773,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       change,
       ticket: RideTicketData(
         lineName: title,
-        fromName: ride.legs.first.shownFrom,
-        toName: ride.legs.last.shownTo,
+        fromName: ends.from ? ride.legs.first.shownFrom : fromName,
+        toName: ends.to ? ride.legs.last.shownTo : toName,
         dateInput: demoted ? null : dateInput,
         meters: meters,
         kmEstimated: estimated,
