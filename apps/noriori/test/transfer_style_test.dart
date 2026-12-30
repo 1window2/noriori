@@ -81,39 +81,32 @@ void main() {
     }
   });
 
-  test('지금 승강장 하나만 남은 환승역의 폐선 끈 통합 노드(one 1)는 일반 역 점 크기다 (13회차 핫픽스)', () {
-    const one = ['==', ['coalesce', ['get', 'one'], 0], 1];
-    final station = (layers[indexOf(stationLayer)]['paint'] as Map)['circle-radius'] as List;
-    // 일반 역 점: z9 1.5 → z14 4
-    expect(station, ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 4]);
-    final radius = (layers[indexOf(hubNodeLayer)]['paint'] as Map)['circle-radius'];
-    expect(radius, [
-      'interpolate', ['linear'], ['zoom'],
-      9, ['case', one, 1.5, 2.8],
-      14, ['case', one, 4.0, hubNodeMaxRadius],
-    ]);
-    expect((layers[indexOf(hubNodeLayer)]['paint'] as Map)['circle-stroke-width'], ['case', one, 1, hubNodeStroke]);
-    // 탄 표시 원도 같은 크기
-    for (final id in markLayers(hubMarkBase)) {
-      expect((layers[indexOf(id)]['paint'] as Map)['circle-radius'], equals(radius), reason: id);
+  test('통합 노드는 어느 배율에서나 일반 역 점과 같은 크기다. 탄 표시·반반 표식·고른 역 고리도 같다', () {
+    Map<String, Object?> layer(String id) => layers[indexOf(id)];
+    Object? paint(String id, String key) => (layer(id)['paint'] as Map)[key];
+    Object? layout(String id, String key) => (layer(id)['layout'] as Map)[key];
+    // z9 1.5 → z14 4. 그 밖의 배율은 양 끝 값이라 z8~z10에서도 끊기지 않는다
+    expect(paint(hubNodeLayer, 'circle-radius'), ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 4.0]);
+    for (final (hub, station) in [
+      (hubNodeLayer, stationLayer),
+      (selectedHubLayer, selectedStationLayer),
+      for (final (i, id) in markLayers(hubMarkBase).indexed) (id, markLayers(stationMarkBase).elementAt(i)),
+    ]) {
+      expect(paint(hub, 'circle-radius'), paint(station, 'circle-radius'), reason: hub);
+      expect(paint(hub, 'circle-stroke-width'), paint(station, 'circle-stroke-width'), reason: hub);
     }
-    // 원 자리 차단 그림도 원과 같은 비율
-    final blocker = (layers[indexOf(hubCircleBlockerLayer)]['layout'] as Map)['icon-size'] as List;
-    expect(blocker[4], ['case', one, 1.5 / hubNodeMaxRadius, 2.8 / hubNodeMaxRadius]);
-    expect(blocker[6], ['case', one, 4.0 / hubNodeMaxRadius, 1]);
-    // 반반 표식은 one이면 일반 역 그림을 일반 역 점 크기로 띄운다
-    for (final id in hubSplitLayers) {
-      final layout = layers[indexOf(id)]['layout'] as Map;
-      final image = layout['icon-image'] as List;
-      expect(image[2], isA<List<Object?>>().having((c) => c[0], 'case', 'case').having((c) => c[1], 'cond', one), reason: id);
-      expect(((image[2] as List)[2] as String).startsWith('split-station-'), isTrue, reason: id);
-      expect(((image[2] as List)[3] as String).startsWith('split-hub-'), isTrue, reason: id);
-      final size = layout['icon-size'] as List;
-      for (final i in [4, 6, 8, 10]) {
-        expect(size[i], isA<List<Object?>>().having((c) => c[0], 'case', 'case'), reason: '$id $i');
-        expect(((size[i] as List)[2] as num) < ((size[i] as List)[3] as num), isTrue, reason: '$id $i');
+    for (final (i, id) in hubSplitLayers.indexed) {
+      for (final key in const ['icon-image', 'icon-size']) {
+        expect(layout(id, key), layout(stationSplitLayers.elementAt(i), key), reason: '$id $key');
       }
     }
+    // 원 자리 차단 그림은 탄 표시와 같은 비율로 는다
+    final mark = paint(markLayers(hubMarkBase).first, 'circle-radius')! as List, blocker = layout(hubCircleBlockerLayer, 'icon-size')! as List;
+    for (final i in const [4, 6]) {
+      expect(blocker[i], (mark[i] as num) / hubBlockerRadius);
+    }
+    // 승강장 점은 그대로 더 작다
+    expect(paint(platformLayer, 'circle-radius'), ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8]);
   });
 
   test('간접 환승 선은 주황 점선으로 선로 아래에 그린다 (§7.5)', () {

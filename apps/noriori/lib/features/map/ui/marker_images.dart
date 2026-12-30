@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../app/graphics.dart';
 import '../../../app/theme/app_theme.dart' show appFontFamily;
 import '../../../app/theme/tokens.dart';
-import '../map_style.dart' show SpotRing, hubNodeMaxRadius, hubNodeStroke, spotPillFontSize, spotRingImageRadius;
+import '../map_style.dart' show SpotRing, hubBlockerRadius, markStroke, spotPillFontSize, spotRingImageRadius;
 
 /// 꼬리 그림. 위로 갈수록 사라지는 점선이다. 16dp를 세 배로 그린다.
 /// 지도 라이브러리가 PNG를 화면 배율로 읽으므로 3배 화면에서 제 크기다.
@@ -28,7 +28,7 @@ Future<Uint8List> markerTailImage(Color color) {
 
 /// 통합 노드 원 자리 차단 그림. 지름에 테를 더한 크기의 투명한 정사각형이다. 기기 배율로 그린다
 Future<Uint8List> hubBlankImage(double ratio) {
-  final side = ((hubNodeMaxRadius * 2 + hubNodeStroke) * ratio).ceil();
+  final side = ((hubBlockerRadius * 2 + markStroke) * ratio).ceil();
   return recordToPng(side, side, (_) {});
 }
 

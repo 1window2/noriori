@@ -27,13 +27,13 @@ const spotHaloWidths = [4.6, 5.4, 6.2, 7.4, 8.8];
 const spotAltScale = 0.8;
 const spotDash = [3.2, 1.8];
 
-/// 역 점의 반지름
+/// 역 점의 반지름. 일반 역과 환승역이 같고, z14에서 평소 지도의 탄 표시([markRadius])와 만난다
 const spotPassRadius = 2.0;
 const _stopRadius = [2.6, 3.0, 4.2, 5.0, 5.6];
 const _endRadius = [3.6, 4.2, 5.2, 6.0, 6.4];
 const spotPartialScale = 0.82;
 
-/// 기준역 고리의 반지름
+/// 기준역 고리의 반지름. 역 점에서 평소 지도의 고른 역 고리만큼(4~6) 떨어진다
 const spotRingRadii = [6.5, 7.5, 9.0, 10.5, 11.5];
 
 /// 고리 그림의 반지름. 작은 그림은 GeoJSON 층(z10 미만), 큰 그림은 타일 층이 쓴다. 넓은 배율에 한 그림을 늘이면 테 굵기가 달라진다

@@ -212,26 +212,20 @@ Map<String, Object> soloLabelsGeoJson(
   };
 }
 
-/// 통합 노드 원의 가장 큰 반지름(z14 이상)과 테 두께. 원 자리 차단 그림이 이 크기다
-const hubNodeMaxRadius = 7.0;
-const hubNodeStroke = 2.0;
+/// 통합 노드 원 자리 차단 그림의 반지름. 가장 큰 탄 표시와 같다
+const hubBlockerRadius = 5.0;
 
-/// 지금 승강장이 하나뿐인 환승역의 폐선 끈 통합 노드(타일 `one` 1)는 일반 역 점과 같은 크기다: 반지름 z9 1.5 → z14 4 (DESIGN §7.5)
-const oneRadius = (1.5, 4.0);
+/// 역 점의 반지름(z9, z14)과 테. 일반 역과 환승역의 통합 노드가 함께 쓴다. 환승역은 크기가 아니라 이름 차례와 연결선이 알린다 (DESIGN §7.5)
+const stationRadius = (1.5, 4.0);
+const stationStroke = 1.0;
 
-/// `one`이 1인 통합 노드면 [one], 아니면 [hub]
-List<Object> _ifOne(Object one, Object hub) => ['case', ['==', ['coalesce', ['get', 'one'], 0], 1], one, hub];
+/// 탄 표시의 반지름(z9, z14)과 테. 역 점보다 한 겹 크다
+const markRadius = (2.0, 5.0);
+const markStroke = 1.5;
 
-/// 통합 노드 자리의 반지름(z9 [r9] → z14 [r14]). `one` 1이면 일반 역 점 크기([oneRadius])다
-List<Object> _hubRadius(num r9, num r14) => [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      9,
-      _ifOne(oneRadius.$1, r9),
-      14,
-      _ifOne(oneRadius.$2, r14),
-    ];
+/// 배율을 따라 늘어나는 반지름. z9 아래와 z14 위는 양 끝 값이다. [grow]만큼 바깥으로 넓힌다
+List<Object> _radiusByZoom((double, double) radius, {(double, double) grow = (0, 0)}) =>
+    ['interpolate', ['linear'], ['zoom'], 9, radius.$1 + grow.$1, 14, radius.$2 + grow.$2];
 
 const platformMinZoom = 13.0;
 
@@ -239,29 +233,26 @@ const platformMinZoom = 13.0;
 typedef SplitTier = ({double radius, double stroke});
 
 /// 크기는 둘이다. 한 그림을 넓은 배율에 걸쳐 늘이면 테 굵기가 함께 늘어 원과 어긋난다.
-/// 통합 노드는 원 반지름 z9 2.8 → z14 7, 테 2. 일반 역은 z9 2 → z14 5, 테 1.5다
-const hubSplitTiers = (small: (radius: 4.0, stroke: 2.0), large: (radius: 7.0, stroke: 2.0));
-const stationSplitTiers = (small: (radius: 3.0, stroke: 1.5), large: (radius: 5.0, stroke: 1.5));
+/// 일반 역과 환승역이 같은 그림을 쓴다
+const splitTiers = (small: (radius: 3.0, stroke: markStroke), large: (radius: 5.0, stroke: markStroke));
 
 /// 큰 그림으로 바꾸는 배율. 그림 고르기(`icon-image`)는 타일 배율(정수)에서 정해지므로 정수에 둔다.
 const splitTierZoom = 12.0;
 
-/// 반반 표식 그림의 이름. [kind]는 `hub`·`station`이다. 테마마다 이름을 갈라 스타일 전환 시 스프라이트 캐시 충돌을 막는다
-String splitImage(String kind, String code, {required bool large, bool dark = false}) =>
-    'split-$kind-${large ? 'l' : 's'}-$code-${dark ? 'd' : 'l'}';
+/// 반반 표식 그림의 이름. 테마마다 이름을 갈라 스타일 전환 시 스프라이트 캐시 충돌을 막는다
+String splitImage(String code, {required bool large, bool dark = false}) =>
+    'split-${large ? 'l' : 's'}-$code-${dark ? 'd' : 'l'}';
 
 /// 지도에 띄울 반반 표식 그림 전부: 이름, 크기, 반쪽마다 꽉 찼는가(왼쪽 JR, 오른쪽 그 밖).
 Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> splitImages({bool dark = false}) sync* {
-  for (final (kind, tiers) in [('hub', hubSplitTiers), ('station', stationSplitTiers)]) {
-    for (final (large, tier) in [(false, tiers.small), (true, tiers.large)]) {
-      for (final code in splitCodes) {
-        yield (
-          name: splitImage(kind, code, large: large, dark: dark),
-          tier: tier,
-          leftSolid: code[0] == 'd',
-          rightSolid: code[1] == 'd',
-        );
-      }
+  for (final (large, tier) in [(false, splitTiers.small), (true, splitTiers.large)]) {
+    for (final code in splitCodes) {
+      yield (
+        name: splitImage(code, large: large, dark: dark),
+        tier: tier,
+        leftSolid: code[0] == 'd',
+        rightSolid: code[1] == 'd',
+      );
     }
   }
 }
@@ -464,33 +455,22 @@ List<Map<String, Object>> _markCircles({
     ];
 
 /// 반반 표식 층 넷. 왼쪽 녹색·오른쪽 파랑의 그림(그림마다 크기 둘)을 바탕 원과 같은 크기로 띄운다.
-/// [radius]는 바탕 원의 z9·z14 반지름이다. 그림 크기는 배율 [splitTierZoom]에서 큰 그림으로 바뀌고,
-/// 그 사이는 바탕 원 반지름에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다.
-/// [one]이면(통합 노드) 지금 승강장이 하나뿐인 환승역의 폐선 끈 통합 노드(`one` 1)는 일반 역 그림([stationSplitTiers])을 일반 역 점 크기([oneRadius])로 띄운다
+/// 그림 크기는 배율 [splitTierZoom]에서 큰 그림으로 바뀌고,
+/// 그 사이는 바탕 원 반지름([markRadius])에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다.
 List<Map<String, Object>> _splitLayers({
   required String Function(String code) id,
-  required String kind,
   required String source,
   required String sourceLayer,
   required String suffix,
-  required ({SplitTier small, SplitTier large}) tiers,
-  required (double, double) radius,
   required Object opacity,
   required bool dark,
-  bool one = false,
 }) {
-  double ratio(double zoom, SplitTier tier, (double, double) radius, ({SplitTier small, SplitTier large}) tiers) {
-    final (r9, r14) = radius;
-    final outer = r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + tiers.small.stroke;
+  double size(double zoom, SplitTier tier) {
+    final (r9, r14) = markRadius;
+    final outer = r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + markStroke;
     return double.parse((outer / (tier.radius + tier.stroke)).toStringAsFixed(4));
   }
 
-  Object size(double zoom, SplitTier Function(({SplitTier small, SplitTier large}) tiers) tier) => one
-      ? _ifOne(ratio(zoom, tier(stationSplitTiers), oneRadius, stationSplitTiers), ratio(zoom, tier(tiers), radius, tiers))
-      : ratio(zoom, tier(tiers), radius, tiers);
-  Object image(String code, {required bool large}) => one
-      ? _ifOne(splitImage('station', code, large: large, dark: dark), splitImage(kind, code, large: large, dark: dark))
-      : splitImage(kind, code, large: large, dark: dark);
   return [
     for (final code in splitCodes)
       {
@@ -503,22 +483,22 @@ List<Map<String, Object>> _splitLayers({
           'icon-image': [
             'step',
             ['zoom'],
-            image(code, large: false),
+            splitImage(code, large: false, dark: dark),
             splitTierZoom,
-            image(code, large: true),
+            splitImage(code, large: true, dark: dark),
           ],
           'icon-size': [
             'interpolate',
             ['linear'],
             ['zoom'],
             9,
-            size(9, (t) => t.small),
+            size(9, splitTiers.small),
             splitTierZoom - 0.001,
-            size(splitTierZoom, (t) => t.small),
+            size(splitTierZoom, splitTiers.small),
             splitTierZoom,
-            size(splitTierZoom, (t) => t.large),
+            size(splitTierZoom, splitTiers.large),
             14,
-            size(14, (t) => t.large),
+            size(14, splitTiers.large),
           ],
           // 지도를 돌려도 왼쪽이 늘 JR이다
           'icon-rotation-alignment': 'viewport',
@@ -538,19 +518,16 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
           source: source,
           sourceLayer: 'station',
           suffix: suffix,
-          radius: const ['interpolate', ['linear'], ['zoom'], 9, 2, 14, 5],
-          stroke: 1.5,
+          radius: _radiusByZoom(markRadius),
+          stroke: markStroke,
           opacity: _stationFade,
           tokens: tokens,
         ),
         ..._splitLayers(
           id: stationSplitLayer,
-          kind: 'station',
           source: source,
           sourceLayer: 'station',
           suffix: suffix,
-          tiers: stationSplitTiers,
-          radius: (2, 5),
           opacity: _stationFade,
           dark: isDarkMapTokens(tokens),
         ),
@@ -581,7 +558,7 @@ Map<String, Object> _rideBlocker(String source, String id, {required bool dark})
         'symbol-placement': 'line',
         'symbol-spacing': rideBlockerSize,
         'icon-image': hubBlockerImage(dark: dark),
-        'icon-size': rideBlockerSize / (2 * (hubNodeMaxRadius + hubNodeStroke)),
+        'icon-size': rideBlockerSize / (2 * (hubBlockerRadius + markStroke)),
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
         'icon-padding': 0,
@@ -681,7 +658,7 @@ List<Map<String, Object>> _platforms(AppTokens tokens, String source, String suf
           'circle-sort-key': ['-', 0, ['coalesce', ['get', 'closed'], 0]],
         },
         'paint': {
-          // 환승역의 승강장 점은 보통 역 점보다 작고, 통합 노드는 크다 (목업 C, 사용자 결정 2026-11-07)
+          // 환승역의 승강장 점은 역 점보다 작고, 통합 노드는 역 점과 같은 크기다 (§7.5)
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
           'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
@@ -715,7 +692,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'source': 'rail',
         'source-layer': 'hubnode',
         'paint': {
-          'circle-radius': _hubRadius(2.8, hubNodeMaxRadius),
+          'circle-radius': _radiusByZoom(stationRadius),
           'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
             'case',
@@ -723,8 +700,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
             hexColor(tokens.lineClosedUnridden),
             hexColor(tokens.lineUnridden),
           ],
-          // 일반 역 점 크기(`one` 1)면 테도 일반 역 점과 같다
-          'circle-stroke-width': _ifOne(1, hubNodeStroke),
+          'circle-stroke-width': stationStroke,
           'circle-opacity': _stationFade,
           'circle-stroke-opacity': _stationFade,
         },
@@ -735,23 +711,18 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         source: 'rail',
         sourceLayer: 'hubnode',
         suffix: '',
-        radius: _hubRadius(2.8, 7),
-        // 일반 역 점 크기(`one` 1)면 테도 일반 역 탄 표시와 같다
-        stroke: _ifOne(1.5, 2),
+        radius: _radiusByZoom(markRadius),
+        stroke: markStroke,
         opacity: _hubFade,
         tokens: tokens,
       ),
       ..._splitLayers(
         id: hubSplitLayer,
-        kind: 'hub',
         source: 'rail',
         sourceLayer: 'hubnode',
         suffix: '',
-        tiers: hubSplitTiers,
-        radius: (2.8, 7),
         opacity: _hubFade,
         dark: isDarkMapTokens(tokens),
-        one: true,
       ),
     ];
 
@@ -779,15 +750,15 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
       'filter': ?filter,
       'layout': {
         'icon-image': hubBlockerImage(dark: dark),
-        // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7, `one` 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
+        // 그림은 가장 큰 표시([markRadius]의 z14)와 테를 더한 지름이다. 탄 표시의 반지름을 그대로 따른다
         'icon-size': [
           'interpolate',
           ['linear'],
           ['zoom'],
           9,
-          _ifOne(oneRadius.$1 / hubNodeMaxRadius, 2.8 / hubNodeMaxRadius),
+          markRadius.$1 / hubBlockerRadius,
           14,
-          _ifOne(oneRadius.$2 / hubNodeMaxRadius, 1),
+          markRadius.$2 / hubBlockerRadius,
         ],
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
@@ -812,11 +783,11 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
           ],
           'text-font': ['Noto Sans Regular'],
           'text-size': 11,
-          // 커진 통합 노드(반지름 7, 테 2)와 겹치지 않게 원 둘레에서 띄운다. 아래가 막히면 위·왼쪽·오른쪽으로 비켜
+          // 통합 노드와 겹치지 않게 원 둘레에서 띄운다. 아래가 막히면 위·왼쪽·오른쪽으로 비켜
           // 이웃 환승역(新宿–新宿三丁目, 東京–大手町)끼리 서로 밀어내지 않는다 (13회차 재검증)
           'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-          // z14 원 반지름 9px(테 포함)+글자 여백 2px = 11px. 1.15em(12.65px)이면 제 원 차단 그림에 닿지 않는다 (14회차)
-          'text-radial-offset': 1.15,
+          // 일반 역 이름과 같은 거리다. z14 탄 표시의 바깥 반지름 6.5px+글자 여백 2px = 8.5px이고 0.9em은 9.9px이라 제 원 차단 그림에 닿지 않는다
+          'text-radial-offset': 0.9,
           // 폐역은 뒤로, 같은 갈래에서는 노드가 많은 큰 환승역이 먼저 자리를 잡는다(작은 값이 먼저).
           // 작은 환승역(新宿三丁目)이 큰 환승역(新宿)을 밀어내던 것 (13회차 재검증)
           'symbol-sort-key': [
@@ -1089,17 +1060,7 @@ Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {b
       'source-layer': hub ? 'hubnode' : 'station',
       'filter': noneFilter,
       'paint': {
-        'circle-radius': hub
-            ? [
-                'interpolate',
-                ['linear'],
-                ['zoom'],
-                9,
-                _ifOne(oneRadius.$1 + 4, 2.8 + 4),
-                14,
-                _ifOne(oneRadius.$2 + 5, hubNodeMaxRadius + 5),
-              ]
-            : ['interpolate', ['linear'], ['zoom'], 9, oneRadius.$1 + 4, 14, oneRadius.$2 + 5],
+        'circle-radius': _radiusByZoom(stationRadius, grow: (4, 5)),
         'circle-color': hexColor(tokens.text),
         'circle-opacity': 0,
         'circle-stroke-color': hexColor(tokens.text),
