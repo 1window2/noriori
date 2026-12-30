@@ -60,12 +60,7 @@ void main() {
 
   Future<Ride> stored(StationApp app, Ride ride) async => (await app.tester.runAsync(() => rig.session.records.ride(ride.rideId)))!;
 
-  Future<void> tap(StationApp app, Finder target) async {
-    await app.tester.ensureVisible(target);
-    await app.settle(2);
-    await app.tester.tap(target);
-    await app.settle(30);
-  }
+  const tap = tapShown;
 
   void noIds() => expect(find.textContaining('nt_', findRichText: true), findsNothing);
 

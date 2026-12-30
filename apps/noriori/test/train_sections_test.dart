@@ -16,7 +16,6 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import 'real_pack_rig.dart';
-import 'station_rig.dart';
 import 'train_rig.dart';
 import 'whole_words.dart';
 
@@ -36,12 +35,7 @@ void main() {
   Finder chips() => find.byType(TrainChip);
   List<String> ids(WidgetTester tester) => [for (final chip in tester.widgetList<TrainChip>(chips())) chip.card.id];
 
-  Future<void> tap(StationApp app, Finder target) async {
-    await app.tester.ensureVisible(target);
-    await app.settle(2);
-    await app.tester.tap(target);
-    await app.settle(20);
-  }
+  const tap = tapShown;
 
   Future<List<StationTrainGroup>> groupsAt(WidgetTester tester, String node) async {
     final container = rig.container();

@@ -37,12 +37,7 @@ void main() {
   List<bool> switches(WidgetTester tester) => [for (final row in tester.widgetList<JourneyStationRow>(find.byType(JourneyStationRow, skipOffstage: false))) if (row.role == StationRole.boundary) row.value];
   List<String> bands(WidgetTester tester) => [for (final band in tester.widgetList<JourneyLegBand>(find.byType(JourneyLegBand, skipOffstage: false))) band.name];
 
-  Future<void> tap(StationApp app, Finder target) async {
-    await app.tester.ensureVisible(target);
-    await app.settle(2);
-    await app.tester.tap(target);
-    await app.settle();
-  }
+  const tap = tapShown;
 
   const tall = Size(390, 2400);
 

@@ -32,6 +32,26 @@ Finder shown(String text, {bool exact = false}) => find.byWidgetPredicate((widge
       return data != null && (exact ? spoken(data) == text : spoken(data).contains(text));
     });
 
+/// [target]이 나올 때까지 기다렸다가 누른다. 앞서 누른 것의 답을 다시 읽는 동안에는 없을 수 있고, 느린 기기에서는 그 사이가 길다.
+Future<void> tapShown(StationApp app, Finder target) async {
+  bool there() {
+    try {
+      return target.evaluate().isNotEmpty;
+    } on StateError {
+      // `.first`는 하나도 없으면 던진다
+      return false;
+    }
+  }
+
+  for (var i = 0; i < 40 && !there(); i++) {
+    await app.settle(10);
+  }
+  await app.tester.ensureVisible(target);
+  await app.settle(2);
+  await app.tester.tap(target);
+  await app.settle(30);
+}
+
 Finder keyed(String key) => find.byKey(ValueKey(key));
 
 /// 살아 있는 기록을 모두 읽는다. 이어 탄 차례다.
