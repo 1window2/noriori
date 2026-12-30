@@ -382,15 +382,6 @@
 "reason": "옛 역 자리(N05)는 1973년 복선화 앞의 옛 선로 위라 지금 선에서 101 m 떨어져 있고, 그대로 투영하면 새 역보다 平野 쪽에 거꾸로 선다. 영업 거리(새 역에서 妙見口 쪽 0.1 km) 차례에 맞게 두 역을 잇는 칸의 끝에 둔다 (2026-12-29)"
 },
 {
-"node": "n_hakodate_ekimae",
-"checks": [
-"dot_off_own"
-],
-"line": "l_hakodate_tram_main_line",
-"max_m": 32,
-"reason": "函館駅前 정류장은 本線과 大森線이 모퉁이에서 갈라지는 한 정류장이고 점은 정류장이 있는 쪽 선로에 있다. 本線 칸의 경계는 모퉁이(31.4 m)다 (2026-12-29)"
-},
-{
 "node": "n_ikebukuro",
 "checks": [
 "dot_off_own"
@@ -398,24 +389,6 @@
 "line": "l_akabane_line",
 "max_m": 33,
 "reason": "山手線·赤羽線(埼京線)은 한 구내의 나란한 승강장(32.4 m)이고 N05 승강장 점도 하나다. 赤羽線의 시작은 山手線과의 접속을 지킨다 (2026-12-29)"
-},
-{
-"node": "n_sumiyoshi_hankai",
-"checks": [
-"dot_off_own"
-],
-"line": "l_uemachi_line",
-"max_m": 39,
-"reason": "阪堺線과 上町線이 직각으로 만나는 교차점 정류장이다. 점은 阪堺線 승강장에 있고 上町線의 끝은 교차점과의 접속을 지키느라 점까지 잇지 않는다 (2026-12-29)"
-},
-{
-"node": "n_meinohama",
-"checks": [
-"dot_off_own"
-],
-"line": "l_chikuhi_line",
-"max_m": 20,
-"reason": "JR 筑肥線과 福岡市 空港線이 한 승강장을 나눠 쓰는 경계 역이다. 선 끝은 두 회사 선로의 접속점(역 점에서 19.1 m)에서 끝난다 (2026-12-29)"
 },
 {
 "edge_key": "l_chuo_main_line|n_shiojiri_old|n_shiojiri",
@@ -534,7 +507,6 @@
 "reason": "京王新線의 지하 구간은 공식 자료(N02)의 선과 승강장이 대략의 스케치라 실제 선로에서 벗어나 있다. 우리 선은 지리원 선로 중심선을 따르고 京王本線의 지상 옛 선로와는 떨어져 있다 (2026-12-30)"
 },
 {"node": "n_ashiharabashi", "checks": ["link_split"], "lines": ["l_hankai_line_osaka_city", "l_nishidotomboritennoji_line"], "max_m": 69, "reason": "大阪市電阪堺線 × 大阪市電西道頓堀天王寺線: 국토수치정보 N05-24에서도 두 노선의 선로가 69 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_asukayama", "checks": ["link_split"], "lines": ["l_arakawa_line", "l_asukayama_line"], "max_m": 20, "reason": "都電荒川線 × 都電飛鳥山線: 1928-04-01 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 19.4 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_ata", "checks": ["link_split"], "lines": ["l_chiran_line", "l_makurazaki_line"], "max_m": 19, "reason": "南薩鉄道知覧線 × 南薩鉄道枕崎線: N05에서 知覧線은 역을 지나 枕崎線과 18 m 간격으로 70 m쯤 나란히 간 뒤 북쪽에서 합친다. 역을 지나친 그 토막은 역 간 선로가 아니어서 그리지 않는다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_chofu_keio", "checks": ["link_split"], "lines": ["l_keio_line", "l_sagamihara_line"], "max_m": 16, "reason": "京王線 × 京王多摩川支線: 1953-12-10 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 15.5 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_daikokucho", "checks": ["link_split"], "lines": ["l_nambakizu_line", "l_nishidotomboritennoji_line"], "max_m": 18, "reason": "大阪市電難波木津線 × 大阪市電西道頓堀天王寺線: 국토수치정보 N05-24에서도 두 노선의 선로가 57 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
@@ -543,7 +515,6 @@
 {"node": "n_ebishima", "checks": ["link_split"], "lines": ["l_rumoi_main_line", "l_rumoi_railway"], "max_m": 20, "reason": "留萌本線 × 留萠鉄道炭礦線: 두 노선의 원자료 선형이 19.9 m 떨어져 있고(N02-20·osm), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_echizen_hanando", "checks": ["link_split"], "lines": ["l_etsumi_hoku_line", "l_hokuriku_main_line"], "max_m": 37, "reason": "越美北線 × 北陸本線: 越美北線 승강장은 北陸本線 승강장과 떨어져 있고, 지리원 선로 중심선에 역 안에서 두 선을 잇는 조각이 없다(N05에서도 15 m). 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_gomenmachi_aki_line", "checks": ["link_split"], "lines": ["l_aki_line", "l_gomen_line"], "max_m": 48, "reason": "土佐電気鉄道安芸線 × 土佐電気鉄道後免線: 두 노선의 원자료 선형이 31.3 m 떨어져 있고(GSI-RailCL-2026-12-14·osm), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_hayato_hisatsu", "checks": ["link_split"], "lines": ["l_hisatsu_line", "l_nippo_main_line"], "max_m": 18, "reason": "肥薩線 × 日豊本線: 1929-11-24 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 17.6 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_imari", "checks": ["link_split"], "lines": ["l_chikuhi_line", "l_matsuura_line"], "max_m": 77, "reason": "筑肥線 × 松浦線: N05의 옛 판에서는 두 노선이 맞닿지만 지금은 선로가 끊겨 역이 둘로 나뉘었다. 지금도 다니는 칸은 오늘 선로 하나로 그리므로 옛 이음 자리를 함께 그릴 수 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_imari", "checks": ["link_split"], "lines": ["l_chikuhi_line", "l_nishi_kyushu_line"], "max_m": 77, "reason": "筑肥線 × 松浦鉄道西九州線: N05의 옛 판에서는 두 노선이 맞닿지만 지금은 선로가 끊겨 역이 둘로 나뉘었다. 지금도 다니는 칸은 오늘 선로 하나로 그리므로 옛 이음 자리를 함께 그릴 수 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_imazato", "checks": ["link_split"], "lines": ["l_tamatsukuriimazato_line", "l_tsuruhashi_line"], "max_m": 69, "reason": "大阪市電玉造今里線 × 大阪市電鶴橋線: N05에서도 玉造今里線과 鶴橋線의 선로는 69 m 떨어져 끝나고, 그 사이를 잇는 곡선이 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
@@ -552,14 +523,10 @@
 {"node": "n_kawaramachi_kumamoto_city", "checks": ["link_split"], "lines": ["l_kawashiri_line", "l_trunk_line"], "max_m": 63, "reason": "熊本市電川尻線 × 熊本市電幹線: 국토수치정보 N05-24에서도 두 노선의 선로가 58 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_kawaramachi_takamatsu_kotohira", "checks": ["link_split"], "lines": ["l_kotohira_line", "l_shido_line"], "max_m": 90, "reason": "高松琴平電気鉄道琴平線 × 高松琴平電気鉄道志度線: 직통이 끝난 1994-06-26 뒤의 志度線 승강장은 따로 있다. 지금도 다니는 칸은 오늘 선로 하나로 그리므로 옛 이음 자리를 함께 그릴 수 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_kawaramachi_takamatsu_kotohira", "checks": ["link_split"], "lines": ["l_nagao_line", "l_shido_line"], "max_m": 90, "reason": "高松琴平電気鉄道長尾線 × 高松琴平電気鉄道志度線: 직통이 끝난 1994-06-26 뒤의 志度線 승강장은 따로 있다. 지금도 다니는 칸은 오늘 선로 하나로 그리므로 옛 이음 자리를 함께 그릴 수 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_kizu", "checks": ["link_split"], "lines": ["l_kansai_main_line", "l_katamachi_line"], "max_m": 41, "reason": "関西本線 × 片町線: 1907-08-21 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 40.1 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_kizu", "checks": ["link_split"], "lines": ["l_kansai_main_line", "l_nara_line"], "max_m": 41, "reason": "関西本線 × 奈良線: 1907-08-21 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 40.1 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_kohoku_nagasaki_main", "checks": ["link_split"], "lines": ["l_nagasaki_main_line", "l_sasebo_line"], "max_m": 25, "reason": "長崎本線 × 佐世保線: 1930-03-09 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 24.1 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_kyoto", "checks": ["link_split"], "lines": ["l_nara_line", "l_tokaido_main_line"], "max_m": 76, "reason": "奈良線 × 東海道本線: 1988-06-11 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 75.3 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_minami_kumamoto", "checks": ["link_split"], "lines": ["l_hohi_main_line", "l_yuen_railway_line"], "max_m": 31, "reason": "豊肥本線 × 熊延鉄道線: 국토수치정보 N05-24에서도 두 노선의 선로가 34 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_minami_toyama", "checks": ["link_split"], "lines": ["l_sasazu_line", "l_tramway_main_line"], "max_m": 16, "reason": "富山地方鉄道笹津線 × 富山地方鉄道富山軌道線本線: N05에서도 軌道線의 끝은 鉄道線 승강장 앞에서 멈추고 둘을 잇는 곡선이 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_minami_toyama_ekimae", "checks": ["link_split"], "lines": ["l_sasazu_line", "l_tramway_main_line"], "max_m": 16, "reason": "富山地方鉄道笹津線 × 富山地方鉄道富山軌道線本線: N05에서도 軌道線의 끝은 鉄道線 승강장 앞에서 멈추고 둘을 잇는 곡선이 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_nakasu_kawabata", "checks": ["link_split"], "lines": ["l_fukuoka_subway_airport_line", "l_hakozaki_line"], "max_m": 17, "reason": "福岡市地下鉄1号線 × 福岡市地下鉄2号線: 1983-03-22 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 16.4 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_nishihanamaki", "checks": ["link_split"], "lines": ["l_hanamakionsen_line", "l_namari_line"], "max_m": 114, "reason": "花巻電鉄花巻温泉線 × 花巻電鉄西鉛線: 국토수치정보 N05-24에서도 두 노선의 선로가 113 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_obuke", "checks": ["link_split"], "lines": ["l_hanawa_line", "l_matsuokogyo_railway_line"], "max_m": 23, "reason": "花輪線 × 松尾鉱業鉄道線: 국토수치정보 N05-24에서도 두 노선의 선로가 29 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_omiya", "checks": ["link_split"], "lines": ["l_takasaki_line", "l_tohoku_main_line"], "max_m": 50, "reason": "高崎線 × 東北本線: 두 노선의 원자료 선형이 49.4 m 떨어져 있고(GSI-RailCL-2026-12-14), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
@@ -570,10 +537,8 @@
 {"node": "n_senjudo", "checks": ["link_split"], "lines": ["l_gifushinai_line", "l_kagashima_line"], "max_m": 59, "reason": "名鉄岐阜市内線 × 名鉄鏡島線: 국토수치정보 N05-24에서도 두 노선의 선로가 59 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_shin_yubari", "checks": ["link_split"], "lines": ["l_sekisho_line", "l_yubari_line_noborikawa_branch"], "max_m": 69, "reason": "石勝線 × 夕張線登川支線: 국토수치정보 N05-24에서도 두 노선의 선로가 61 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_shinsakae_machi", "checks": ["link_split"], "lines": ["l_koen_line", "l_sakaemachi_line"], "max_m": 16, "reason": "名古屋市電公園線 × 名古屋市電栄町線: 1915-11-04 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 15.4 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_shinshunakano", "checks": ["link_split"], "lines": ["l_kato_line", "l_nagano_line_nagano"], "max_m": 29, "reason": "長野電鉄河東線 × 長野電鉄長野線: 1927-04-28 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 28.6 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_shintoyama", "checks": ["link_split"], "lines": ["l_toyamachitetsuimizu_line", "l_tramway_kureha_line"], "max_m": 41, "reason": "富山地方鉄道射水線 × 富山地方鉄道富山軌道線呉羽線: 국토수치정보 N05-24에서도 두 노선의 선로가 40 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_taishobashi", "checks": ["link_split"], "lines": ["l_kujokozu_line", "l_matsushimaminamiokajima_line"], "max_m": 41, "reason": "大阪市電九条高津線 × 大阪市電松島南恩加島線: 1922-10-15 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 40.8 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_takada", "checks": ["link_split"], "lines": ["l_sakurai_line", "l_wakayama_line"], "max_m": 57, "reason": "桜井線 × 和歌山線: 1896-05-10 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 56.7 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_takanosu", "checks": ["link_split"], "lines": ["l_akita_nairiku_line", "l_ou_main_line"], "max_m": 17, "reason": "秋田内陸縦貫鉄道秋田内陸線 × 奥羽本線: 두 노선의 원자료 선형이 16.7 m 떨어져 있고(GSI-RailCL-2026-12-14), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_takaoka", "checks": ["link_split"], "lines": ["l_hokuriku_main_line", "l_johana_line"], "max_m": 43, "reason": "北陸本線 × 城端線: 1900-12-29 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 42.2 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_tamafunebashi", "checks": ["link_split"], "lines": ["l_kujokozu_line", "l_matsushimaajigawa_line"], "max_m": 69, "reason": "大阪市電九条高津線 × 大阪市電松島安治川線: 국토수치정보 N05-24에서도 두 노선의 선로가 69 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
@@ -581,15 +546,12 @@
 {"node": "n_toyama", "checks": ["link_split"], "lines": ["l_hokuriku_main_line", "l_toyama_chiho_main_line"], "max_m": 48, "reason": "北陸本線 × 富山地方鉄道本線: 두 노선의 원자료 선형이 47.1 m 떨어져 있고(GSI-RailCL-2026-12-14·hand), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_toyama", "checks": ["link_split"], "lines": ["l_takayama_main_line", "l_toyama_chiho_main_line"], "max_m": 48, "reason": "高山本線 × 富山地方鉄道本線: 두 노선의 원자료 선형이 47.1 m 떨어져 있고(GSI-RailCL-2026-12-14·hand), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_toyota_mobility_toyama_g_square_gofuku_mae", "checks": ["link_split"], "lines": ["l_toyamachitetsuimizu_line", "l_tramway_kureha_line"], "max_m": 41, "reason": "富山地方鉄道射水線 × 富山地方鉄道富山軌道線呉羽線: 국토수치정보 N05-24에서도 두 노선의 선로가 40 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_tsuge", "checks": ["link_split"], "lines": ["l_kansai_main_line", "l_kusatsu_line"], "max_m": 42, "reason": "関西本線 × 草津線: 1897-01-15 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 41.6 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_ueki", "checks": ["link_split"], "lines": ["l_kagoshima_main_line", "l_yamaga_onsen_railway_line"], "max_m": 61, "reason": "鹿児島本線 × 鹿本鉄道線: 두 노선의 원자료 선형이 61.0 m 떨어져 있고(GSI-RailCL-2026-12-14·osm), 역 안에서 둘을 잇는 선로가 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_uenokoen", "checks": ["link_split"], "lines": ["l_dozaka_line", "l_ueno_line"], "max_m": 47, "reason": "都電動坂線 × 都電上野線: 국토수치정보 N05-24에서도 두 노선의 선로가 46 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_urafunecho", "checks": ["link_split"], "lines": ["l_hanazonobashi_line", "l_kuboyama_line"], "max_m": 44, "reason": "横浜市電花園橋線 × 横浜市電久保山線: 국토수치정보 N05-24에서도 두 노선의 선로가 43 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_wakayamashi", "checks": ["link_split"], "lines": ["l_kitajima_branch_line", "l_nankai_main_line"], "max_m": 57, "reason": "南海北島支線 × 南海本線: 국토수치정보 N05-24에서도 두 노선의 선로가 59 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_yashiro_nagano", "checks": ["link_split"], "lines": ["l_shinetsu_main_line", "l_yashiro_line"], "max_m": 20, "reason": "信越本線 × 長野電鉄屋代線: 국토수치정보 N05-24에서도 두 노선의 선로가 19 m 떨어져 있고, 잇는 선로가 적혀 있지 않다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"node": "n_yonejimaguchi", "checks": ["link_split"], "lines": ["l_fushiki_line", "l_takaoka_tramway_line"], "max_m": 19, "reason": "富山地方鉄道伏木線 × 加越能鉄道高岡軌道線: 1951-04-01 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 18.1 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_yotsuyamitsuke", "checks": ["link_split"], "lines": ["l_shinjuku_line_toden", "l_ushigome_line"], "max_m": 50, "reason": "都電新宿線 × 都電牛込線: N05에서 두 노선을 잇던 선로는 1967-12-10에 끝난 溜池線과 1968-02-25에 끝난 新宿線 동쪽에만 적혀 있고, 그 뒤의 이음 곡선은 원자료에 없다. 그 전에는 6 m 안에서 이어진다. 새 자리를 지어내지 않는다 (2026-12-31)"},
-{"node": "n_yukuhashi", "checks": ["link_split"], "lines": ["l_nippo_main_line", "l_tagawa_line"], "max_m": 44, "reason": "日豊本線 × 田川線: 1897-09-25 앞에는 두 선 사이를 메우는 칸(반대 방향 칸이나 셋째 노선)이 이 역에 아직 없어 그린 선이 43.1 m 떨어진다. 그날부터는 0 m로 이어진다. 앞 시기의 이음 선로는 자료에 없다. 새 자리를 지어내지 않는다 (2026-12-31)"},
 {"edge_key": "l_shinetsu_main_line|n_sekiyama_old|n_nihongi", "checks": ["kink"], "at": [138.232712, 36.989845], "reason": "えちごトキめき鉄道妙高はねうまライン 関山（旧）–二本木: 되꺾임 180°. 열차가 정말 되돌아 나가는 스위치백이다. 二本木駅은 본선에서 갈라진 막다른 선에 승강장이 있다. 국토지리원 선로 중심선을 그대로 따른다 (2026-12-31)"},
 {"edge_key": "l_fukuchiyama_line|n_tsukaguchi|n_amagasaki", "checks": ["kink"], "at": [135.43168, 34.73179], "reason": "福知山線 塚口–尼崎: 되꺾임 106°. 尼崎港線은 지금의 尼崎駅 승강장이 아니라 서쪽에 따로 있던 승강장을 지났고 N05-24의 선로도 340 m 서쪽이다. 두 승강장이 역 하나(노드 하나)로 묶여 있어 선이 지금의 역 점까지 왔다 되돌아간다. 노선 구성의 문제라 선형만 고치지 않는다 (2026-12-31)"},
 {"edge_key": "l_kisuki_line|n_izumo_sakane|n_miinohara", "checks": ["kink"], "at": [133.113826, 35.10592], "reason": "木次線 出雲坂根–三井野原: 되꺾임 115°. 열차가 정말 되돌아 나가는 스위치백이다. 木次線 出雲坂根 3단 스위치백. 국토지리원 선로 중심선을 그대로 따른다 (2026-12-31)"},
@@ -615,5 +577,7 @@
 {"edge_key": "l_noda_line_osaka_city|n_tamagawacho_3_chome|n_tamagawacho_4_chome", "checks": ["kink"], "at": [135.475494, 34.689427], "reason": "大阪市電野田線 玉川町三丁目–玉川町四丁目: 불룩함 128°. 국토수치정보 N05-24의 선로도 같은 자리에서 똑같이 꺾인다. 野田線이 玉川町四丁目 네거리로 들어갔다 나오는 길모퉁이다 (2026-12-31)"},
 {"edge_key": "l_kanazawashinai_line|n_owaricho|n_hashibacho", "checks": ["kink"], "at": [136.663981, 36.571058], "reason": "北陸鉄道金沢市内線 尾張町–橋場町: 되꺾임 111°. 旧版地形図에서 읽은 橋場町의 길모퉁이다. 金沢市内線이 尾張町에서 와서 橋場町 네거리에서 꺾는다. N05에는 이 노선의 선로가 없다 (2026-12-31)"},
 {"node": "n_minatogawakoennishiguchi", "checks": ["dot_off_own"], "line": "l_yamatekamisawa_line", "max_m": 52, "reason": "神戸市電山手・上沢線 湊川公園西口: 湊川線과 山手・上沢線의 정류장이 네거리의 다른 길에 따로 있었는데 역 하나로 묶었다. N05-24에서도 두 노선의 정류장 점이 따로 찍혀 있다. 역 점은 湊川線 쪽이다 (2026-12-31)"},
-{"node": "n_sotokanda_2_chome", "checks": ["dot_off_own"], "line": "l_ochanomizu_line", "max_m": 58, "reason": "都電お茶の水線 外神田二丁目: 淡路町線과 お茶の水線의 정류장이 89 m 떨어진 다른 길에 있었는데 역 하나로 묶었다. N05-24에서도 두 노선의 정류장 점이 따로 찍혀 있다. 역 점은 淡路町線 쪽이다 (2026-12-31)"}
+{"node": "n_sotokanda_2_chome", "checks": ["dot_off_own"], "line": "l_ochanomizu_line", "max_m": 58, "reason": "都電お茶の水線 外神田二丁目: 淡路町線과 お茶の水線의 정류장이 89 m 떨어진 다른 길에 있었는데 역 하나로 묶었다. N05-24에서도 두 노선의 정류장 점이 따로 찍혀 있다. 역 점은 淡路町線 쪽이다 (2026-12-31)"},
+{"edge_key": "l_enshu_railway_line|n_enshu_hamamatsu|n_enshu_byoin", "checks": ["kink"], "at": [137.733286, 34.710657], "reason": "遠州鉄道 옛 遠州浜松–遠州病院: N05 선형의 끝이 지금 역 점과 달라 옛 선로 끝을 역 점까지 이은 자리다. 칸 경계를 역 점에 맞추면서 드러났을 뿐 선 모양은 그대로다. 옛 선로의 더 자세한 선형 자료가 없어 곧게 고쳐 그리지 않는다 (2026-12-31)"},
+{"edge_key": "l_enshu_railway_line|n_enshu_hamamatsu|n_enshu_byoin", "checks": ["source_step"], "reason": "遠州鉄道 옛 遠州浜松–遠州病院: N05 선형의 끝이 지금 역 점과 달라 옛 선로 끝을 역 점까지 이은 자리다. 칸 경계를 역 점에 맞추면서 드러났을 뿐 선 모양은 그대로다. 옛 선로의 더 자세한 선형 자료가 없어 곧게 고쳐 그리지 않는다 (2026-12-31)"}
 ]

@@ -128,4 +128,62 @@ class Refit(unittest.TestCase):
         class S:
             def apart(s,g,a,b,v):return b=='y'
         self.assertEqual(severed(None,K(),S(),'g',{},{}),[('n','x','z')])
+class Seat(unittest.TestCase):
+    """칸 경계를 역 점에 맞추기(line_seat). 역 점은 (0,0)이고 본선은 남북, 원천의 칸 경계는 (0,53)이다 (泉佐野)"""
+    DOT=(Q[1],Q[0])
+    def run_(s,cells,tied=(),now=None,same=None,free=None,together=None,during=None):
+        import line_seat as L
+        c={k:(ll(*v),s.DOT) for k,v in cells.items()};t={frozenset(x) for x in tied};same=same or (lambda a,b:a[0]==b[0])
+        do,log,stay=L.seat(c,together or (lambda a,b:True),lambda a,b:frozenset((a,b)) in t,same,free or (lambda a,b:True),set(c) if now is None else set(now),during=during or (lambda y,a,b:True))
+        return {k:[xy(p) for p in (L.done(c[k][0],do[k]) if k in do else c[k][0])] for k in c},log,stay
+    N=((0,53),(0,900));S_=((0,53),(0,0),(0,-900));B=((0,0),(300,-300))
+    def near(s,p,q,m=.2):s.assertLess(math.hypot(p[0]-q[0],p[1]-q[1]),m,(p,q))
+    def test_boundary_moves_to_dot(self):
+        out,log,stay=self.run_({'m1':self.N,'m2':self.S_,'k':self.B},[('m1','k'),('m1','m2')])
+        self.near(out['m1'][0],(0,0));self.near(out['m2'][0],(0,0));self.near(out['m1'][-1],(0,900));self.near(out['m2'][-1],(0,-900))
+        self.assertEqual((log,stay),([dict(edge='m2',cut_m=53.0,to=['m1'])],[]))
+    def test_track_is_kept_when_nobody_takes_it(self):
+        # 종점 너머의 선로는 다른 칸이 그리지 않는다. 자르면 선로가 사라진다
+        out,log,stay=self.run_({'m2':self.S_,'k':self.B});self.near(out['m2'][0],(0,53));self.assertEqual([x['why'] for x in stay],['alone'])
+    def test_osm_piece_never_enters_other_cell(self):
+        # OSM 칸(m2)의 토막을 OSM이 아닌 칸(m1)에 붙이지 않는다. 그러면 m2도 자르지 않아 선로가 남는다
+        out,log,_=self.run_({'m1':self.N,'m2':self.S_},free=lambda a,b:a!='m2');self.near(out['m1'][0],(0,53));self.near(out['m2'][0],(0,53));self.assertEqual(log,[])
+    def test_short_rest_is_not_cut(self):
+        out,_,stay=self.run_({'m1':self.N,'m2':((0,53),(0,-15))});self.near(out['m2'][0],(0,53));self.assertEqual([x['why'] for x in stay],['rest'])
+    def test_other_line_gets_no_piece(self):
+        # 노선이 다르고 이어 타지도 않는 칸은 토막을 받지 않는다 (伏見: 직각으로 지나는 지하철)
+        out,_,_=self.run_({'x1':self.N,'m2':self.S_});self.near(out['x1'][0],(0,53))
+    def test_branch_point_is_kept(self):
+        # 갈래가 역 점 앞 30 m에서 갈라지면, 갈래가 그 토막을 받아 역 점까지 온다
+        out,_,_=self.run_({'m1':self.N,'m2':self.S_,'k':((0,30),(300,300))},[('m2','k')]);self.near(out['k'][0],(0,0));self.near(out['m2'][0],(0,0))
+        # 받으면 되돌아 꺾이는 갈래면 이어 타는 칸이 갈라지는 자리까지 남는다 (米原)
+        out,_,stay=self.run_({'m1':self.N,'m2':self.S_,'k':((0,30),(300,-300))},[('m2','k')])
+        self.near(out['m2'][0],(0,30),1.6);self.near(out['m1'][0],(0,0));self.assertIn(('m2','link','k'),[(x['edge'],x['why'],x.get('by')) for x in stay])
+    def test_goes_past_dot_to_crossing(self):
+        # 갈래가 역 점 너머 네거리에서 갈라지면 같은 노선의 셋째 칸을 따라 거기까지 간다 (十日市町·烏丸今出川)
+        c={'m1':((0,0),(0,900)),'m2':((0,0),(0,-900)),'k':((0,-50),(300,-50))}
+        out,_,stay=self.run_(c,[('m1','k')]);self.near(out['m1'][0],(0,-50),2.5);self.near(out['m2'][0],(0,0));self.assertEqual([x['why'] for x in stay],['link'])
+        # 셋째 칸이 그동안 내내 있지 않았거나, 이어 타지 않거나, 되돌아 나가야 하면 그대로다
+        for k in (dict(tied=[('m1','k')],during=lambda y,a,b:False),dict(tied=[])):self.near(self.run_(c,**k)[0]['m1'][0],(0,0))
+        self.near(self.run_({'m1':((0,0),(0,900)),'m2':((0,0),(3,40),(3,900)),'k':((3,60),(300,60))},[('m1','k')])[0]['m1'][0],(0,0))
+    def test_live_cell_needs_live_donor(self):
+        # 토막을 받을 칸이 이미 없어진 칸뿐이면 지금 칸을 자르지 않는다
+        out,_,_=self.run_({'m1':self.N,'m2':self.S_},now=['m2']);self.near(out['m2'][0],(0,53))
+class SeatAudit(unittest.TestCase):
+    G={'n':'n','a':'a','b':'b','c':'c'};E={'m1':('a','n'),'m2':('n','b'),'k':('n','c')}
+    L={'m1':ll((0,900),(0,53)),'m2':ll((0,53),(0,0),(0,-900)),'k':ll((0,0),(300,-300))}
+    def test_offsets_count_both_ways(self):
+        from line_seat import end_offsets
+        got={(x['edge'],x['off_m']) for x in end_offsets(self.L,self.E,lambda e,n,c:(Q[1],Q[0]) if n=='n' else None)}
+        self.assertEqual(got,{('m1',-53.0),('m2',53.0)})
+    def test_third_cell_does_not_hide_the_hole(self):
+        from line_seat import ride_gaps
+        r={('m1','k'):('n',1),('m1','m2'):('n',1)};got=ride_gaps(self.L,self.L,self.E,self.G,r,lambda a,b:True)
+        self.assertEqual([(x['edges'],x['gap_m'],x['now']) for x in got],[(['m1','k'],53.0,1)])
+        self.assertEqual(ride_gaps(self.L,self.L,self.E,self.G,r,lambda a,b:True,[dict(edge='m1',node='n',drawn=ll((0,53),(0,0)))]),[])
+        self.assertEqual(ride_gaps(self.L,self.L,self.E,self.G,r,lambda a,b:False),[])
+    def test_lost_track_is_reported(self):
+        from line_seat import lost
+        cut=dict(self.L,m2=ll((0,0),(0,-900)));self.assertEqual({x['edge'] for x in lost(self.L,cut,self.E,self.G,lambda a,b:True)},{'m2'})
+        self.assertEqual(lost(self.L,dict(cut,m1=ll((0,900),(0,0))),self.E,self.G,lambda a,b:True),[])
 if __name__=='__main__':unittest.main(verbosity=1)

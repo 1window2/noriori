@@ -84,8 +84,39 @@ class Links:
     def severed(s,g,old,new,loss=3.0,far=75.0):
         """선을 old에서 new로 바꾸면 벌어지는 접속 [(노드, 노선, 노선)]. 원래 far m 넘게 떨어진 것은 이 바꿈이 끊은 것이 아니다"""
         a,b=s.worst(g,old),s.worst(g,new);return sorted(k for k,v in b.items() if k in a and a[k][0]<=far and v[0]>a[k][0]+loss)
-def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
-    """raw·final은 칸 -> [[경도, 위도]…], ends는 칸 -> (앞 노드, 뒤 노드), lines_of는 칸 -> 노선들, life는 칸 -> (개업, 폐지), pos는 노드 -> (위도, 경도), branch는 두 노선을 잇는 연결 가지(track_branch.json)"""
+def rides(m):
+    """한 번에 이어 타는 두 칸 {(칸, 칸): (역 노드, 지금도 이어 타나)}. 한 계통에서 잇단 칸, 노선이 이어지는 자리(route_link continue·branch)의 온 쪽 칸과 가는 쪽 칸,
+    운행 계통·이름 있는 열차·직통 띠의 구간이 바뀌는 자리의 두 칸이다. 노선끼리가 아니라 칸끼리라서 셋째 칸이 메운 틈도 드러난다(泉佐野 井原里–泉佐野 × 空港線)"""
+    grp=dict(m.execute('select id,group_id from node'));ends={e:(a,b) for e,a,b in m.execute('select id,from_node,to_node from edge')}
+    E=collections.defaultdict(list);S=collections.defaultdict(list);out={}
+    for r,e in m.execute('select route_id,edge_id from route_edge order by route_id,seq'):E[r].append(e)
+    for r,q,n in m.execute('select distinct route_id,seq,node_id from route_stop order by route_id,seq'):S[r].append((q,n))
+    live={e for e,in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")}
+    def add(a,b,now):
+        if a is None or b is None or a==b or ends[a][0]==ends[a][1] or ends[b][0]==ends[b][1]:return
+        n=next((x for x in ends[a] for y in ends[b] if grp[x]==grp[y]),None)
+        if n is not None:k=(min(a,b),max(a,b));out[k]=(n,out.get(k,(n,False))[1] or now and a in live and b in live)
+    def cell(r,q,down):
+        i=q if down else q-1;return E[r][i] if 0<=i<len(E[r]) else None
+    for r in sorted(E):
+        for a,b in zip(E[r],E[r][1:]):add(a,b,True)
+    for r,q,o,side,on,nx,tn,t in m.execute("select route_id,seq,other_route_id,side,other_node,next_stop_node,terminal_node,valid_to from route_link where kind in ('continue','branch') and other_route_id is not null order by rowid"):
+        g={grp[n] for x,n in S[r] if x==q} if on is None else {grp[on]}
+        at=[x for x,n in S[o] if grp[n] in g];to=[x for x,n in S[o] if n==(nx or tn)]
+        if not at or not to:continue
+        for down in ((False,) if side=='down' else (True,) if side=='up' else (False,True)):add(cell(r,q,down),cell(o,at[0],to[0]>at[0]),t=='ongoing')
+    def joints(rows):
+        pre=None
+        for k,r,a,b,now in rows:
+            q={n:x for x,n in reversed(S[r])};v=(k,r,q.get(a),q.get(b))
+            if pre and pre[0]==k and None not in pre+v:add(cell(pre[1],pre[3],pre[3]<pre[2]),cell(r,v[2],v[3]>v[2]),now)
+            pre=v
+    joints(((s,i),r,a,b,t=='ongoing') for s,i,r,a,b,t in m.execute('select p.service_id,p.edition,p.route_id,p.from_node,p.to_node,e.valid_to from service_part p join service_edition e using(service_id,edition) order by 1,2,p.seq'))
+    joints(((s,i,k),r,a,b,t=='ongoing') for s,i,k,r,a,b,t in m.execute('select p.train_id,p.edition,p.path,p.route_id,p.from_node,p.to_node,e.valid_to from named_train_part p join named_train_edition e using(train_id,edition) order by 1,2,3,p.seq'))
+    joints(((s,),r,a,b,t=='ongoing') for s,r,a,b,t in m.execute('select p.corridor_id,p.route_id,p.from_node,p.to_node,c.valid_to from through_corridor_part p join through_corridor c on c.id=p.corridor_id order by 1,p.seq'))
+    return out
+def measure(m,raw,final,ends,lines_of,life,pos,branch=(),source=None):
+    """source는 칸 경계를 역 점에 맞추기 전의 선(두 노선의 원본 간격은 이것으로 잰다). raw·final은 칸 -> [[경도, 위도]…], ends는 칸 -> (앞 노드, 뒤 노드), lines_of는 칸 -> 노선들, life는 칸 -> (개업, 폐지), pos는 노드 -> (위도, 경도), branch는 두 노선을 잇는 연결 가지(track_branch.json)"""
     grp=dict(m.execute('select id,group_id from node'))
     at=collections.defaultdict(set)
     for e in final:
@@ -118,7 +149,7 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
                 one=[e for e in one if any(meet(e,x) for x in two)];two=[e for e in two if any(meet(e,x) for x in one)]
                 es={e for e in es if any(meet(e,x) for x in one) and any(meet(e,x) for x in two)}|set(one)|set(two)
             if not one or not two:continue
-            r=[bottleneck({e:s[e] for e in es},sorted(one),sorted(two),q) for s in (raw,final)]
+            r=[bottleneck({e:s[e] for e in es},sorted(one),sorted(two),q) for s in (source or raw,final)]
             if None in r:continue
             # 연결 가지가 있는 쌍은 가지의 두 끝이 두 노선의 그린 선에 닿은 정도가 틈이다
             b_=[b for b in branch if grp[b['node']]==g and set(b['lines'])==({l1,l2})] if cur else []
@@ -127,7 +158,7 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
                 r[1]=min(r[1],max(side(b_[0]['lines'][0],b_[0]['drawn'][0]),side(b_[0]['lines'][1],b_[0]['drawn'][-1])))
             out['link_gap'][f'{g}|{l1}|{l2}']=[round(x,1) for x in r]+[int(cur)]
     for g in sorted(K.links):
-        r,d=K.worst(g,raw),K.worst(g,final)
+        r,d=K.worst(g,source or raw),K.worst(g,final)
         for k in sorted(r):
             if k in d and d[k][0]>LINK_SPLIT:out['link_split'].append(dict(node=k[0],lines=list(k[1:]),raw_m=round(r[k][0],1),gap_m=round(d[k][0],1),day=d[k][1],edges=[d[k][2],d[k][3]]))
     done=set()

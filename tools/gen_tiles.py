@@ -7,7 +7,8 @@ from common import file_sha256
 from map_points import MapPoints,nearest,apart
 from line_audit import end_turn,audit_all
 from line_ends import judged_by,gap_m,cut_at_contact,moved_ends
-from line_gaps import measure,owners,owned,TODAY
+from line_gaps import measure,owners,owned,rides,TODAY
+from line_seat import seat_all,end_offsets,ride_gaps,lost,foot as foot_m
 import schema,pmtiles
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
@@ -38,7 +39,7 @@ def feature(eid,num,g):
     p=dict(n=num,closed=int(vt!='ongoing'))
     if first_year(vf) is not None:p['fy']=first_year(vf)
     p['ty']=last_year(vt) or 9999
-    return dict(type='Feature',tippecanoe=dict(layer='edge'),properties=p,geometry=dict(type='LineString',coordinates=joined(eid,g['coords'],g.get('source')=='osm')))
+    return dict(type='Feature',tippecanoe=dict(layer='edge'),properties=p,geometry=dict(type='LineString',coordinates=joined(eid,shape(eid),g.get('source')=='osm')))
 # ODbL 가드: rail.geojsonl(→ rail.pmtiles, CC BY·PDL 계열)에 OSM에서 온 좌표나 OSM 칸이 하나라도 들어가면 빌드를 멈춘다.
 # OSM_PTS는 OSM 선의 꼭짓점(N02·지리원 선의 꼭짓점과 노드 좌표에도 있는 점은 뺌)과 OSM 선 위로 옮긴 역 점이다. 좌표는 소수 6자리로 견준다
 OSM_PTS=set()
@@ -79,7 +80,9 @@ quality=dict(m.execute('select node_id,quality from node_position'))
 edges_of_line=collections.defaultdict(set)
 for e_,ls_ in lines_of.items():
     for l_ in ls_:edges_of_line[l_].add(e_)
+SEAT={}      # 칸 -> 경계를 역 점에 맞춘 선 (reseat). 뒤의 이음·다듬기·감사는 모두 이 선을 원본으로 본다
 def shape(e):
+    if e in SEAT:return SEAT[e]
     g=geo.get(e) or osm.get(e)
     return g['coords'] if g else None
 def touches(lat,lon,coords):
@@ -219,6 +222,12 @@ def linked(eid,nd):
             r[(o_,0)]|=es
             if t_>TODAY and l_ in had(eid,TODAY,None):r[(o_,1)]|={x for x in es if o_ in had(x,TODAY,None)}
     return [(o_,sorted(es)) for (o_,_),es in sorted(r.items()) if es]
+# 한 번에 이어 타는 두 칸. 노선끼리만 보면 상대 노선의 다른 칸이 닿아 있어 정작 이어 타는 칸이 떨어진 것을 놓친다(泉佐野: 空港線은 羽倉崎 쪽 칸에 닿고 井原里 쪽 칸에서 53 m 떨어짐)
+RIDES=rides(m);MATES=collections.defaultdict(set)
+for a_,b_ in RIDES:MATES[a_].add(b_);MATES[b_].add(a_)
+def mates(eid,nd):
+    """이 역에서 칸 eid와 이어 타는 칸들 (기간이 겹치고, OSM 아닌 칸은 OSM 아닌 칸만)"""
+    g_=NODE_GRP[nd];return sorted(x for x in judged_by(eid,MATES[eid],geo) if x!=eid and shape(x) and overlaps(eid,x) and any(NODE_GRP[n_]==g_ for n_ in ENDS[x]))
 DRAFT={}
 def draft(x):
     """상대 칸 x를 접속 지키기 없이 그린 선 (이음·다듬기만). 두 칸이 서로를 부르며 돌지 않게 접속 판정은 이 선으로 한다"""
@@ -232,6 +241,11 @@ def lost_links(eid,nd,old,new,q):
         if was>LINK_FAR:continue
         now=gap_m(new,[draft(x) for x in es],q)
         if now>was+LINK_LOSS:lost.append((o_,es,was,now))
+    for x in mates(eid,nd):
+        was=gap_m(old,[shape(x)],q)
+        if was>LINK_FAR:continue
+        now=gap_m(new,[draft(x)],q)
+        if now>was+LINK_LOSS:lost.append((min(lines_of[x]),[x],was,now))
     return lost
 def keep_links(eid,nd,i,old,new,s_,q):
     """old의 끝 i를 s_ m 자른 new가 선로로 이어지는 상대 노선에서 떨어지면 접속점에서 자른 (선, 자른 길이), 아니면 None"""
@@ -346,6 +360,26 @@ def joined(eid,coords,is_osm=False,draft_=False):
         out=[pt]+out if i==0 else out+[pt]
         joined_n[0]+=1
     return out
+def seat_dot(e,nd,c):
+    """칸 e(역 nd에서 시작하는 선 c)의 경계를 맞출 역 점 (경도, 위도). 고르는 차례는 joined와 같다. 다른 자리에 그려진 옛 노드면 제 끝 그대로다"""
+    cs=[x for x in DRAWN.get(nd,()) if e in osm or not x[2]]
+    if not cs:return None
+    mine=[q for l_,q,_ in cs if l_ in lines_of[e]];own=mine or [q for l_,q,_ in cs if l_ is None] or [q for _,q,_ in cs]
+    q=min(own,key=lambda q_:apart((0,c[0][1],c[0][0]),(0,*q_)))
+    alt_=next((ALT[(nd,l_)][0] for l_ in sorted(lines_of[e]) if (nd,l_) in ALT and ALT[(nd,l_)][1]==q),None)
+    if alt_ and foot_m(c,alt_[::-1])[1]+3<foot_m(c,q[::-1])[1]:q=alt_
+    if not mine and not MP.live(nd) and nd in pos and apart((0,*pos[nd]),(0,*q))>JOIN_KM:return tuple(c[0])
+    return q[1],q[0]
+def reseat():
+    """칸의 경계를 역 점에 맞춘다 (tools/line_seat.py). 역 점을 다 그린 뒤, 선 끝을 잇기 앞에 한 번 부른다"""
+    now=set(m_ for (m_,) in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'"))
+    until=lambda e:'9999-12-31' if life[e][1] in ('ongoing',None) else life[e][1]
+    src={e:shape(e) for e in sorted(ENDS) if shape(e) and len(shape(e))>1}
+    new,log,stay=seat_all(src,ENDS,NODE_GRP,RIDES,seat_dot,overlaps,lambda a,b:bool(lines_of[a]&lines_of[b]),lambda a,b:a not in osm or b in osm,now,
+        lambda a,b,g:any(o_ in lines_of[b] for l_ in lines_of[a] for o_,_,_ in LINKS.get((g,l_),())),
+        lambda y,a,b:(life[y][0] or '')<=max(life[a][0] or '',life[b][0] or '') and until(y)>=min(until(a),until(b)))
+    SEAT.update({e:c for e,c in new.items() if c!=src[e]});AUDIT['seat_cut'],AUDIT['seat_stay']=log,stay
+    print('역 점에 맞춘 칸 경계',len(log),'다 맞추지 못한 끝',dict(collections.Counter(x['why'] for x in stay)))
 TAPER_K,TAPER_FRAC,TAPER_MIN=2.5,.45,1.2
 RETRACE_DEG=120.0
 LEG_MIN=3.0   # 1.4.0: 10 m이던 문턱 밑으로 3~10 m 직각 갈고리가 빠져나갔다(新松田·高岡·信貴山口)
@@ -642,7 +676,7 @@ BRANCH=json.load(open(os.path.join(ROOT,'data','overrides','track_branch.json'),
 LINE_OUT={}   # 칸 -> 그린 선. 다 그린 뒤 간격 감사(line_gaps.measure)가 읽는다
 def edge_layer(f):
     """칸의 선. 쓴 칸 수를 돌려준다"""
-    n=0
+    n=0;reseat()
     for eid,num in m.execute('select id,n from edge'):
         g=geo.get(eid)
         if not g:continue
@@ -700,7 +734,11 @@ if osm:
 AUDIT['map_join_unused']=sorted(set(JOIN_ALLOW)-JOIN_USED)
 AUDIT['osm_drawn']=sorted(set(AUDIT['osm_drawn']))
 RAW={e_:shape(e_) for e_ in LINE_OUT}
-AUDIT.update(measure(m,RAW,LINE_OUT,ENDS,lines_of,life,pos,BRANCH))
+SRC_={e_:(geo.get(e_) or osm[e_])['coords'] for e_ in LINE_OUT}   # 칸 경계를 맞추기 전의 원천 선
+AUDIT.update(measure(m,RAW,LINE_OUT,ENDS,lines_of,life,pos,BRANCH,SRC_))
+AUDIT['end_at_dot']=end_offsets(LINE_OUT,ENDS,seat_dot)
+AUDIT['seat_lost']=lost({e_:SRC_[e_] for e_ in SEAT},RAW,ENDS,NODE_GRP,overlaps)
+AUDIT['ride_gap']=ride_gaps(LINE_OUT,SRC_,ENDS,NODE_GRP,RIDES,overlaps,BRANCH)
 # 선로 독점·가지·역 점·덧선·곁가지·원천 이음·점 겹침·순서 감사 (line_audit.py). 실패 여부는 예외 표와 함께 check_geometry가 정한다
 now_=collections.defaultdict(set);seq_=collections.defaultdict(list)
 for e_,l_ in m.execute("select edge_id,line_id from edge_attr where valid_to='ongoing'"):now_[e_].add(l_)
@@ -712,10 +750,10 @@ for n_,y_,x_ in m.execute('select node_id,lat,lon from platform'):spots_.setdefa
 AUDIT.update(audit_all(RAW,LINE_OUT,ENDS,lines_of,now_,life,DRAWN,DOTS,spots_,seq_,{n_ for n_,(_,t_) in span_.items() if t_>='9999-12-31'},span_,NODE_GRP,
     {e_ for e_ in LINE_OUT if lines_of[e_]&street_},{l_ for l_,t_ in nm.execute("select entity_id,text from name where entity_type='line' and lang='ja'") if t_.endswith('新幹線')},
     json.load(open(os.path.join(ROOT,'data','overrides','shared_track.json'),encoding='utf-8')),
-    {(n_,l_):c_ for l_,v_ in json.load(open(os.path.join(ROOT,'data','overrides','n02_station.json'),encoding='utf-8'))['lines'].items() for n_,c_ in v_.items()}))
+    {(n_,l_):c_ for l_,v_ in json.load(open(os.path.join(ROOT,'data','overrides','n02_station.json'),encoding='utf-8'))['lines'].items() for n_,c_ in v_.items()},SRC_))
 json.dump(AUDIT,open(os.path.join(BUILD,'map_audit.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 그린 선과 점 그대로. 회귀(tools/dev/regression/shape.py)가 감사 결과가 아니라 이 좌표를 따로 잰다 (배포하지 않음)
-json.dump(dict(lines=LINE_OUT,raw=RAW,branch=[dict(edge=b_['edge'],node=b_['node'],coords=b_['drawn']) for b_ in BRANCH],dots={n_:[[k_,p_[1],p_[0]] for k_,p_,_ in v_] for n_,v_ in sorted(DRAWN.items())}),open(os.path.join(BUILD,'map_lines.json'),'w',encoding='utf-8'),separators=(',',':'))
+json.dump(dict(lines=LINE_OUT,raw=RAW,source={e_:SRC_[e_] for e_ in sorted(SEAT)},branch=[dict(edge=b_['edge'],node=b_['node'],coords=b_['drawn']) for b_ in BRANCH],dots={n_:[[k_,p_[1],p_[0]] for k_,p_,_ in v_] for n_,v_ in sorted(DRAWN.items())}),open(os.path.join(BUILD,'map_lines.json'),'w',encoding='utf-8'),separators=(',',':'))
 print('지도 점검',{k:len(v) for k,v in AUDIT.items() if k not in ('osm_drawn','platform_on')})
 # 기본 배경은 앱에 넣는다. 인터넷이 없어도 일본 윤곽과 도도부현 경계가 보인다 (설계 §13). 원본은 tools/gen_base.sh
 BASE=os.path.join(ROOT,'data','base')

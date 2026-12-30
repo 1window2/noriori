@@ -417,14 +417,15 @@ def judge(c):
     # 지도 타일 끝 틈(11회차 1차 동결 재계산 F1·F2): {node, e1: [a, b], e2: [a, b], m?}. 두 끝 노드로 고른 현행 칸 e1의 그 노드 쪽 z14 타일 끝이
     # 현행 칸 e2의 z14 타일 선에서 m(기본 1) m 안인가. 선형 검사 결과(check_geometry.json의 tile_gap)를 읽는다. 결과가 없으면 판정 자료 없음
     # 지도 타일 선 끝(11회차 1차 동결 재계산 F1): {node, a, b, m?}. 그 두 노드 사이 현행 칸의 그 노드 쪽 z14 끝이 제 배포 선형(edge_shape) 끝에서 m(기본 2) m 안인가.
+    # 타일을 만들 때 경계를 역 점으로 옮긴 칸(판 2026-12-31.3)은 옮긴 선의 끝과 견준다. 옮긴 끝이 역 점에 오는지는 enddot이 본다.
     # 옛 자리 노드가 지금 역 점으로 묶여 그 노드 쪽이 아닌 끝을 잇던 칸은 선 끝이 역 점까지 갔다 되돌아왔다(岡田 87 m). 결과(check_geometry.json의 tile_end)가 없으면 판정 자료 없음
     if k=='tileend':
         TE_=_doc('check_geometry.json').get('tile_end')
         if not TE_:return None
-        ok_=[]
+        ok_=[];ML_=_doc('map_lines.json') or {};mv_=ML_.get('source') or {}
         for e_,a_,b_,s_ in m.execute('select e.id,e.from_node,e.to_node,s.polyline from edge e join edge_shape s on s.edge_id=e.id'):
             if {a_,b_}!={c['a'],c['b']} or e_ not in TE_:continue
-            out_=decode_polyline(s_,order='lonlat')
+            out_=ML_['raw'][e_] if e_ in mv_ else decode_polyline(s_,order='lonlat')
             j_=0 if a_==c['node'] else 1;p1_=TE_[e_][j_];p2_=out_[0 if j_==0 else -1]
             ok_.append(math.hypot((p1_[0]-p2_[0])*111320*math.cos(math.radians(p1_[1])),(p1_[1]-p2_[1])*110570)<=c.get('m',2.0))
         return bool(ok_) and any(ok_)
@@ -504,6 +505,16 @@ def judge(c):
         if sh_ is None:return None
         x_,y_=_between(c['a'],c['node']),_between(c['node'],c['b'])
         return bool(x_ and y_) and min(sh_.ends_apart(c['node'],p_,q_) for p_ in x_ for q_ in y_)<=c['m']
+    # 이어 탄 두 칸(v1.4.0): {node, a, b, m}. a–node 칸과 node–b 칸만 그렸을 때 두 선이 m m 안에 닿는가. linkday와 달리 셋째 칸이 메운 틈도 끊긴 것으로 센다(泉佐野). node는 역 하나나 [a 쪽, b 쪽] 두 노드
+    if k=='ridejoin':
+        sh_=_shapes();n1_,n2_=c['node'] if isinstance(c['node'],list) else (c['node'],)*2
+        if sh_ is None:return None
+        x_,y_=_between(c['a'],n1_),_between(n2_,c['b'])
+        return bool(x_ and y_) and any(sh_.apart(p_,q_,c['m']) for p_ in x_ for q_ in y_)
+    # 칸의 끝과 역 점(v1.4.0): {node, a, m}. node–a 칸의 끝이 그 역의 점에서 m m 안인가
+    if k=='enddot':
+        sh_=_shapes();es_=_between(c['node'],c['a'])
+        return None if sh_ is None else bool(es_) and all(sh_.end_dot(e_,c['node'])<=c['m'] for e_ in es_)
     # 선 끝의 갈고리(v1.4.0): {node, a, deg}. node–a 칸이 node에서 40 m 안에 deg° 넘게 꺾이지 않는가
     if k=='endhook':
         sh_=_shapes();es_=_between(c['node'],c['a'])

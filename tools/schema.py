@@ -8,21 +8,21 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=11
+PACK_SCHEMA=12
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
-MIN_APP_BUILD=16
+MIN_APP_BUILD=17
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
 _TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
-Col=collections.namedtuple('Col','name type notnull pk ref read derived')
+Col=collections.namedtuple('Col','name type notnull pk ref read derived oneof',defaults=((),))
 class Table:
     def __init__(self,name,db,cols,pack=False,period=False,base=None,pk=None,index=(),fts=None,unread=()):
         self.name=name;self.db=db;self.pack=pack;self.period=period;self.base=base;self.index=tuple(index);self.fts=fts
         self.cols=[];self.given=[];self.dates=[]
         for c in cols.split():
-            m=re.fullmatch(r'(\w+):([TIRD])([*!-]*)(?:>(@?\w+))?',c)
+            m=re.fullmatch(r'(\w+):([TIRD])([*!-]*)(?:=(\w+(?:\|\w+)+))?(?:>(@?\w+))?',c)
             if not m:raise SystemExit(f'schema: 열 선언을 읽을 수 없습니다 {name} {c}')
-            n,ty,fl,ref=m.groups();rd='-' not in fl
-            self.given.append(n);self.cols.append(Col(n,_TYPE[ty],'!' in fl or '*' in fl,'*' in fl,ref,rd,None))
+            n,ty,fl,oneof,ref=m.groups();rd='-' not in fl
+            self.given.append(n);self.cols.append(Col(n,_TYPE[ty],'!' in fl or '*' in fl,'*' in fl,ref,rd,None,tuple(oneof.split('|')) if oneof else ()))
             # 기간 표의 원문 2열 뒤에는 4열, 하루짜리 날짜 열(D) 뒤에는 2열이 선다. 값은 t()가 lib.per4·lohi로 채운다
             if period and n in ('valid_from','valid_to'):
                 self.cols+=[Col(n+x,'TEXT',True,False,None,True,n) for x in ('_lo','_hi')]
@@ -45,7 +45,7 @@ class Table:
         """create table 문. strict가 아니면 NOT NULL·기본 키를 걸지 않는다(생성 도중의 컴파일). pack이면 팩에 복사하는 열만"""
         if self.fts:return f'CREATE VIRTUAL TABLE {self.name} USING {self.fts}'
         cols=self.pack_cols() if pack else self.cols;one=len(self.pk)==1 and strict
-        d=[f'{c.name} {c.type}'+(' NOT NULL' if strict and c.notnull and not (one and c.name==self.pk[0] and c.type=='INTEGER') else '')+(' PRIMARY KEY' if one and c.name==self.pk[0] else '') for c in cols]
+        d=[f'{c.name} {c.type}'+(' NOT NULL' if strict and c.notnull and not (one and c.name==self.pk[0] and c.type=='INTEGER') else '')+(' PRIMARY KEY' if one and c.name==self.pk[0] else '')+(f" DEFAULT '{c.oneof[0]}' CHECK ({c.name} IN ("+', '.join(f"'{v}'" for v in c.oneof)+'))' if strict and c.oneof else '') for c in cols]
         if strict and len(self.pk)>1:d.append(f'PRIMARY KEY ({", ".join(self.pk)})')
         return f'CREATE TABLE {self.name} ({", ".join(d)})'
     def index_ddl(self):
@@ -67,6 +67,7 @@ def tables(db,pack=None):
 # ---- 열 선언: 이름:타입[표시][>가리키는 표]
 #   타입 T 글자, I 정수, R 실수, D 하루짜리 날짜(EDTF 원문. 뒤에 _lo·_hi 2열이 따라 선다. 모르면 셋 다 NULL)
 #   표시 * 기본 키, ! NOT NULL, - 앱이 읽지 않는 열(master 팩에서 뺀다)
+#   =값|값 = 이 가운데 하나만 받는 글자 열(첫 값이 기본값). DEFAULT와 CHECK로 건다
 #   >표 = 이 열의 값은 그 표의 기본 키다(sqlite 제약이 아니라 컴파일 끝의 check_refs가 본다). >@entity_type = 가리키는 표를 그 행의 entity_type 열이 정한다
 # period=True: 기간 표. valid_from·valid_to(EDTF 원문) 뒤에 valid_from_lo·_hi, valid_to_lo·_hi가 선다(NOT NULL, lib.per4).
 #   원문의 열린 끝은 ongoing, 모르는 시작은 NULL이다. 이름 DB의 name·name_route만 원문 NULL/NULL이 「지금 이름」이고, base에 적은 열이 같은 행들 안에서 4열을 정한다(§2.2)
@@ -110,7 +111,7 @@ T('route_stop_carryover','master','route_id:T!>route seq:I! node_id:T!>node vali
 T('edge_one_way','master','route_id:T!>route edge_id:T!>edge from_node:T!>node to_node:T!>node valid_from:T! valid_to:T!',pack=True,period=True)
 T('stop_direction','master','route_id:T!>route node_id:T!>node direction:T! label:T! use:T valid_from:T! valid_to:T!',pack=True,period=True)
 T('service','master','id:T* closed:I! valid_from:T valid_to:T!',pack=True,period=True)
-T('service_edition','master','service_id:T!>service edition:I! valid_from:T valid_to:T! all_stops:I!',pack=True,period=True,pk=('service_id','edition'))
+T('service_edition','master','service_id:T!>service edition:I! valid_from:T valid_to:T! all_stops:I! direction:T!=both|forward',pack=True,period=True,pk=('service_id','edition'))
 T('service_part','master','service_id:T!>service edition:I! seq:I! route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('service_id','edition','seq'))
 T('service_stop','master','service_id:T!>service edition:I! seq:I! node_id:T!>node',pack=True,pk=('service_id','edition','seq'))
 T('archive_stop','master','id:T* line_id:T>line route_id:T>route after_id:T before_id:T valid_from:T valid_to:T! km:R source:T! legal_abolition:D archive_line_id:T>archive_line seq:I! node_id:T>node',pack=True,period=True,index=['line_id','route_id','node_id'])

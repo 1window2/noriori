@@ -74,6 +74,7 @@ class Shapes:
                 if foot(p,B)[0]>1.5:break
                 n=d
             if n>=min(walk(A,1.0)[-1][0],walk(B,1.0)[-1][0])-2:continue   # 짧은 쪽이 통째로 겹침: 같은 선로의 다른 칸
+            if foot(A[0],B)[1]>n*.5 and foot(B[0],A)[1]>n*.5:continue   # 한 칸이 역을 지나 다음 칸 위로 곧게 더 간 것(네거리까지 남긴 끝). 되돌아온 선은 두 칸이 같은 자리에서 시작한다
             lim=s.cap('tile_back_old',node,None,5 if s.now.get(a) and s.now.get(b) else 12)
             # 갈라진 뒤에도 같은 쪽으로 나란히 가면 진짜 되돌이 운전이다
             u,v,o=(min(walk(x,1.0),key=lambda q:abs(q[0]-z))[1] for x,z in ((A,n+60),(B,n+60),(A,n)))
@@ -128,6 +129,9 @@ class Shapes:
         at=lambda c,z:min(walk(c,1.0),key=lambda q:abs(q[0]-z))[1]
         p,q=xy(at(A,u+arm),at(A,u)),xy(at(B,v+arm),at(B,v));k=(p[0]*q[0]+p[1]*q[1])/((math.hypot(*p)*math.hypot(*q)) or 1)
         return 180-math.degrees(math.acos(max(-1.0,min(1.0,k))))
+    def end_dot(s,e,node):
+        """칸 e의 node 쪽 끝점에서 그 역의 점(그 칸의 노선 점이 있으면 그 점)까지 m"""
+        c=s.from_(e,node);return min(math.hypot(*xy(c[0],q)) for l in s.of[e] for q in s.spots(node,l))
     def ends_apart(s,node,x,y):
         """역 node에서 두 칸의 원본 끝점 사이 m"""
         g=s.group.get(node);p,q=((s.raw[e][0] if s.group.get(s.ends[e][0])==g else s.raw[e][-1]) for e in (x,y));return math.hypot(*xy(p,q))

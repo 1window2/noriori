@@ -423,11 +423,11 @@ def dot_order(drawn,line,ends,lines_of):
         x,y=spot(a),spot(b)
         if x and y and x[1]<=DOT_OFF_OLD and y[1]<=DOT_OFF_OLD and x[0]-y[0]>DOT_BACK:out.append(dict(edge=e,back_m=round(x[0]-y[0],1)))
     return out
-def audit_all(raw,line,ends,lines_of,now,life,drawn,dots,pos,seq,live,span,grp,street,shin,table,sites):
-    """그린 선·점으로 재는 감사 가운데 두 노선 사이의 틈(line_gaps)을 뺀 것. 이름은 check_geometry의 감사 이름이다"""
+def audit_all(raw,line,ends,lines_of,now,life,drawn,dots,pos,seq,live,span,grp,street,shin,table,sites,source=None):
+    """source는 칸 경계를 역 점에 맞추기 전의 선이다. 남의 선로를 탔는지는 원천의 칸으로 본다. 그린 선·점으로 재는 감사 가운데 두 노선 사이의 틈(line_gaps)을 뺀 것. 이름은 check_geometry의 감사 이름이다"""
     at={}
     for e in sorted(line):
         for n in set(ends[e]):at.setdefault(n,[]).append(e)
-    pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};theft,idle=track_theft(raw,now,table)
+    pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};theft,idle=track_theft(source or raw,now,table)
     return dict(track_theft=theft,track_theft_idle=idle,branch_station=branch_station(pos,line,at,now,live),official_site=official_site(sites,line,at,now,drawn,ends),dot_off_own=dot_off_own(drawn,line,at,lines_of,now,live,shin),end_leg=end_legs(raw,line,ends),
         back_spur=back_spurs(pairs,line,ends,now),source_step=source_steps(seq,line,ends,street),old_gap=old_ends(line,ends,lines_of,now,life),dot_overlap=dot_overlap(dots,grp,span),dot_order=dot_order(drawn,line,ends,lines_of),kink=kinks(seq,line,ends))

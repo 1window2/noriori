@@ -1049,17 +1049,22 @@ class App:
         return r
 
     # ------------ 운행 계통 -------------
-    def service_parts(self, service_id, d=None):
-        """그날 판의 부분. 앱처럼 그날이 확실한 판이 먼저, 없으면 날짜와 겹치는 판 중 마지막, 날짜 모름이면 마지막 판이다."""
+    def service_pick(self, service_id, d=None):
+        """그날의 판 행. 앱처럼 그날이 확실한 판이 먼저, 없으면 날짜와 겹치는 판 중 마지막, 날짜 모름이면 마지막 판이다."""
         eds = self.db.execute("SELECT * FROM service_edition WHERE service_id=? ORDER BY edition", (service_id,)).fetchall()
-        pick = eds[-1]["edition"] if eds else 0
+        pick = eds[-1] if eds else None
         if d is not None:
             lo, hi = edtf_range(d)
-            hit = [e["edition"] for e in eds if (e["valid_from_lo"] or "0000-01-01") <= hi and lo < (e["valid_to_hi"] or MAXD)]
-            hit = [e["edition"] for e in eds if (e["valid_from_hi"] or "0000-01-01") <= lo and hi < (e["valid_to_lo"] or MAXD)] or hit
+            hit = [e for e in eds if (e["valid_from_lo"] or "0000-01-01") <= hi and lo < (e["valid_to_hi"] or MAXD)]
+            hit = [e for e in eds if (e["valid_from_hi"] or "0000-01-01") <= lo and hi < (e["valid_to_lo"] or MAXD)] or hit
             if hit:
                 pick = hit[-1]
-        return self.db.execute("SELECT * FROM service_part WHERE service_id=? AND edition=? ORDER BY seq", (service_id, pick)).fetchall()
+        return pick
+
+    def service_parts(self, service_id, d=None):
+        """그날 판의 부분"""
+        pick = self.service_pick(service_id, d)
+        return self.db.execute("SELECT * FROM service_part WHERE service_id=? AND edition=? ORDER BY seq", (service_id, pick["edition"] if pick else 0)).fetchall()
 
     def part_joined(self, prev, part):
         """앞 부분의 끝에서 뒤 부분의 처음으로 이어지는가: 같은 노드, 같은 역 묶음의 노드, 또는 두 노드를 잇는 선로 연결 행 (compile _sv_grp·_sv_linked와 같음)"""
@@ -1094,6 +1099,8 @@ class App:
         closed = self.db.execute("SELECT closed FROM service WHERE id=?", (service_id,)).fetchone()[0]
         if gaps:
             return dict(status="invalid", reason="service-gap", gaps=gaps, km=None)
+        if direction == "seq_down" and self.service_pick(service_id, normalize_date(date))["direction"] == "forward":
+            return dict(status="invalid", reason="one-way", km=None)   # 부분을 적은 차례로만 달리는 판 (伊予鉄 1·2号線)
         if closed and direction == "seq_down":
             hops = [(r, y, e, x) for r, x, e, y in reversed(hops)]
         if full_lap:

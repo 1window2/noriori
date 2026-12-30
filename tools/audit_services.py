@@ -57,8 +57,8 @@ class Services:
         s.links=collections.defaultdict(set)
         for r,n_,o in q("select l.route_id,s.node_id,l.other_node from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq where l.kind in ('continue','branch') and l.other_node is not null"):s.links[n_].add(o)
         s.ed=collections.defaultdict(list)
-        for i,k,a,b,c,d,al in q('select service_id,edition,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,all_stops from service_edition order by service_id,edition'):
-            s.ed[i].append(dict(k=k,fl=a,fh=b,tl=c,th=d,all=al,parts=[],stops=[]))
+        for i,k,a,b,c,d,al,way in q('select service_id,edition,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,all_stops,direction from service_edition order by service_id,edition'):
+            s.ed[i].append(dict(k=k,fl=a,fh=b,tl=c,th=d,all=al,way=way,parts=[],stops=[]))
         for i,k,r,a,b in q('select service_id,edition,route_id,from_node,to_node from service_part order by service_id,edition,seq'):s.ed[i][k]['parts'].append((r,a,b))
         for i,k,x in q('select service_id,edition,node_id from service_stop order by service_id,edition,seq'):s.ed[i][k]['stops'].append(x)
         s.svc={i:(c,a,b,x,y) for i,c,a,b,x,y in q('select id,closed,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi from service')}
@@ -532,6 +532,33 @@ def directions(S):
                     if k in done or any(g in (None,y[0]) and f<=d<t and (nx in out or way(y[0],y[1],nx)&side) for g,nx,f,t in lk[x[0],S.st(x[2]),S.line_of[y[0]]]):continue
                     done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
     return R
+def one_ways(S):
+    """K260n 도는 쪽마다 번호가 다른 고리(伊予鉄 1·2号線, 富山 1960년대 3·4系統)는 저마다 한 방향이다. 두 판이 같은 때 같은 선로를 서로 거꾸로 도는데 어느 한쪽이라도 두 방향(both)이면
+    같은 열차를 두 계통으로 고를 수 있고, 다니지 않는 방향도 기록된다. DB의 방향이 정의(services.json)와 다른 판도 여기서 건다(시드만 또는 정의만 고친 것)"""
+    R={'K260n':[]};loops=[];said={x['id']:sorted(x['editions'],key=lambda e:lohi(e.get('from'))[0] or '') for x in S.src}
+    for i,es in S.ed.items():
+        for e in es:
+            v=said.get(i) or [];w=(v[e['k']].get('direction') or 'both') if e['k']<len(v) else None
+            if w is not None and w!=e['way']:R['K260n'].append((i,str(e['k']),'정의와 DB의 방향이 다름',w,e['way']))
+            if e['parts'] and S.st(e['parts'][0][1])==S.st(e['parts'][-1][2]):loops.append((i,e))
+    def ring(e,d):
+        """그날 판이 달리는 차례대로의 (칸, 떠난 역, 닿은 역)"""
+        out=[]
+        for p in e['parts']:
+            w=S.walk(p,d,False)
+            if w is None or len(w[1])!=len(w[0])+1:return None
+            out+=[(x,S.st(a),S.st(b)) for x,a,b in zip(w[0],w[1],w[1][1:])]
+        return out
+    for n_,(i,a) in enumerate(loops):
+        for j,b in loops[n_+1:]:
+            lo,hi=max(a['fl'],b['fl'],FLOOR),min(a['th'],b['th'])
+            if i==j or lo>=hi or a['way']==b['way']=='forward':continue
+            # 두 판이 함께 다닌 것이 확실한 첫날. 확실한 날이 없으면 늦어도 다니기 시작한 날
+            d=max(a['fh'],b['fh'],FLOOR);d=d if d<hi else lo;x,y=ring(a,d),ring(b,d)
+            if not x or not y or len(x)!=len(y):continue
+            z=[(e_,q,p) for e_,p,q in reversed(y)]
+            if any(x==z[k:]+z[:k] for k in range(len(z))) and x!=y:R['K260n'].append((i,str(a['k']),'같은 선로를 거꾸로 도는 고리가 따로 있는데 두 방향임',j,str(b['k']),d,a['way'],b['way']))
+    return R
 def colourless(S):
     """K279 다니는 노면전차 계통은 화면에서 색으로 고르므로 제 색(service_hue)이 있어야 한다"""
     kind=dict(tuple(r) for r in S.m.execute('select id,type from line'));on=lambda a,b:a<=S.as_of<b
@@ -817,6 +844,7 @@ def listed(S,data,aliases):
     return R
 TITLES=collections.OrderedDict([
  ('K260a','운행 계통 판의 정차역이 2곳 미만이거나 차례가 선로와 다름'),
+ ('K260n','서로 거꾸로 도는 두 고리 계통이 두 방향(both)으로 적힘, 또는 정의와 DB의 방향이 다름'),
  ('K260b','운행 계통 판의 정차역이 판 기간의 어느 날 서지 않음(판을 나눌 것)'),
  ('K260c','운행 계통 판의 선로가 판 기간의 어느 날 열려 있지 않음(판을 나누거나 끝낼 것)'),
  ('K260d','운행 계통 판의 부분 사이에 틈이 있거나 같은 칸을 두 번 지남'),
@@ -859,7 +887,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_mark.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(colourless(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
+    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(one_ways(S));R.update(colourless(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

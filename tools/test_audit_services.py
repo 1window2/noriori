@@ -35,6 +35,20 @@ class Audit(unittest.TestCase):
     def row(s,o,i):return next(x for x in o['services.json'] if x['id']==i)
     def test_clean(s):
         got=s.run_();s.assertEqual({k:v[:3] for k,v in got.items() if v and k not in A.WARN|A.INFO},{})
+    def test_one_way(s):
+        # 서로 거꾸로 도는 두 고리(伊予鉄 1·2号線)가 두 방향으로 적히면 건다. 한쪽만 고쳐도, 정의와 DB가 어긋나도 건다
+        both=lambda i:("update service_edition set direction='both' where service_id=?",i)
+        def edit(o,_):
+            for i in ('s_iyotetsu_1','s_iyotetsu_2'):
+                for e in s.row(o,i)['editions']:e.pop('direction',None)
+        got=[r for r in s.run_(sql=[both('s_iyotetsu_1'),both('s_iyotetsu_2')],edit=edit)['K260n']];s.assertEqual([(r[0],r[3]) for r in got],[('s_iyotetsu_1','s_iyotetsu_2')])
+        s.assertEqual([r[0] for r in s.run_(sql=[both('s_iyotetsu_2')],edit=lambda o,_:s.row(o,'s_iyotetsu_2')['editions'][0].pop('direction'))['K260n']],['s_iyotetsu_1'])
+        s.hit('K260n','s_iyotetsu_2',sql=[both('s_iyotetsu_2')]);s.hit('K260n','s_toyama_tram_5',edit=lambda o,_:s.row(o,'s_toyama_tram_5')['editions'][0].pop('direction'))
+        # 방향 열은 두 값만 받고, 적지 않으면 두 방향이다
+        m=sqlite3.connect(':memory:');s.m0.backup(m)
+        with s.assertRaises(sqlite3.IntegrityError):m.execute("update service_edition set direction='back' where service_id='s_iyotetsu_1'")
+        m.execute("insert into service_edition(service_id,edition,valid_from_lo,valid_from_hi,valid_to,valid_to_lo,valid_to_hi,all_stops) values('s_iyotetsu_1',9,'','','ongoing','','',1)")
+        s.assertEqual(m.execute("select direction from service_edition where edition=9 and service_id='s_iyotetsu_1'").fetchone()[0],'both')
     def test_stop_order(s):
         a,b=[r[0] for r in s.m0.execute('select seq from service_stop where service_id=? order by seq limit 2 offset 2',(s.now,))]
         s.hit('K260a',s.now,sql=[('update service_stop set seq=-1 where service_id=? and seq=?',s.now,a),('update service_stop set seq=? where service_id=? and seq=?',a,s.now,b),('update service_stop set seq=? where service_id=? and seq=-1',b,s.now)])
