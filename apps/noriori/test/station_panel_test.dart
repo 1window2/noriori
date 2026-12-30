@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/router.dart' show stationTargetOf;
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/map/map_filters.dart' show noneFilter;
 import 'package:noriori/features/map/map_layer_ids.dart';
-import 'package:noriori/features/map/ui/map_home_panels.dart' show MapFilterChips;
+import 'package:noriori/features/map/ui/map_home_panels.dart' show MapFilterChips, MapFloating;
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/map_panel_look.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart' show LinePicker, LineSheet;
 import 'package:noriori/features/record/ui/station_panel.dart';
+import 'package:noriori/features/record/ui/station_panel_detent.dart';
+import 'package:noriori/features/record/ui/station_visits.dart' show StationRecordStrip;
 import 'package:noriori/i18n/strings.g.dart';
 
 import 'real_pack_rig.dart';
@@ -41,6 +45,20 @@ extension on StationApp {
     await settle(30);
   }
 
+  double get bottom => tester.getRect(find.byType(MapHomeScreen)).bottom;
+
+  /// 패널의 높이.
+  double get height => bottom - top!;
+
+  /// 머리글을 잡고 [dy]만큼 [speed](dp/s)로 튕긴다. 아래가 양수다.
+  Future<void> flick(double dy, double speed, {Finder? on}) async {
+    await tester.fling(on ?? findShown('신주쿠').first, Offset(0, dy), speed, warnIfMissed: false);
+    await settle(30);
+  }
+
+  /// 전국 보기 단추의 아래 끝.
+  double get toolBottom => tester.getRect(find.ancestor(of: find.byIcon(Icons.zoom_out_map), matching: find.byType(MapFloating))).bottom;
+
   double radius() {
     final box = tester.widgetList<DecoratedBox>(find.descendant(of: find.byType(StationPanel), matching: find.byType(DecoratedBox))).firstWhere((b) => (b.decoration as BoxDecoration).boxShadow != null);
     return ((box.decoration as BoxDecoration).borderRadius! as BorderRadius).topLeft.x;
@@ -70,7 +88,7 @@ void main() {
     expect(find.byType(LineSheet), findsNothing);
     // 지도의 60%까지만 차지하고, 지도는 그 높이만큼 비켜 앉는다
     final map = tester.getRect(find.byType(MapHomeScreen));
-    expect(map.bottom - app.top!, lessThanOrEqualTo(map.height * StationPanel.peekShare + 0.5));
+    expect(map.bottom - app.top!, lessThanOrEqualTo(map.height * StationPanel.halfShare + 0.5));
     expect(app.home.sheetHeight, closeTo(map.bottom - app.top!, 0.5));
     expect(app.radius(), mapPanelRadius);
     // 막이 없다: 위의 지도를 그대로 누를 수 있다
@@ -159,7 +177,7 @@ void main() {
     await app.tapStation(_shinjuku);
     final peek = app.top!;
     await app.expand();
-    expect(app.top!, lessThan(peek - StationPanel.minReach));
+    expect(app.top!, lessThan(peek - detentFullReach));
     expect(app.home.sheetHeight, closeTo(tester.getRect(find.byType(MapHomeScreen)).bottom - peek, 0.5), reason: '펼쳐도 지도는 접힌 높이 그대로다');
     // 굴린 내용은 접기 전에 맨 위로 돌아온다
     await tester.drag(find.descendant(of: find.byType(StationPanel), matching: find.byType(CustomScrollView)), const Offset(0, -300));
@@ -243,6 +261,163 @@ void main() {
     await app.close();
   });
 
+  group('세 자리: 요약·접힘·펼침', () {
+    /// 손끝 알림의 수.
+    List<String> clicks(WidgetTester tester) {
+      final out = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') out.add('${call.arguments}');
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      return out;
+    }
+
+    testWidgets('튕긴 세기대로 자리를 옮기고 그때마다 손끝에 한 번 알린다. 닫힘은 알리지 않는다', skip: noPack != null, (tester) async {
+      final clicked = clicks(tester);
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      expect(clicked, isEmpty, reason: '눌러서 연 것은 알리지 않는다');
+
+      await app.flick(80, 900);
+      final peek = app.height;
+      expect(half - peek, greaterThanOrEqualTo(detentPeekReach));
+      expect(find.byType(StationRecordStrip).hitTestable(), findsOneWidget, reason: '내 기록 띠까지 보인다');
+      expect(tester.getRect(find.byType(StationRecordStrip)).bottom, closeTo(app.bottom, 1));
+      expect(app.home.sheetHeight, closeTo(peek, 0.5));
+      expect(clicked, hasLength(1));
+
+      await app.flick(-80, 900);
+      expect(app.height, closeTo(half, 1));
+      await app.flick(80, 900);
+      expect(clicked, hasLength(3));
+
+      // 세게 위로: 펼침까지 한 번에. 지도는 요약 높이를 지킨다
+      await app.flick(-100, 2600);
+      expect(app.top, 24);
+      expect(app.home.sheetHeight, closeTo(peek, 0.5));
+      expect(clicked, hasLength(4));
+
+      await app.flick(100, 2600);
+      expect(app.height, closeTo(peek, 1), reason: '세게 아래로: 요약까지');
+      expect(clicked, hasLength(5));
+
+      await app.flick(80, 900);
+      expect(app.top, isNull);
+      expect(clicked, hasLength(5));
+      await app.close();
+    });
+
+    testWidgets('접힘에서 세게 내리면 닫히고, 조금 끌다 놓으면 제자리로 돌아온다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      await tester.timedDrag(findShown('신주쿠').first, const Offset(0, 40), const Duration(milliseconds: 600));
+      await app.settle(30);
+      expect(app.height, closeTo(half, 1));
+      await app.flick(120, 2600);
+      expect(app.top, isNull);
+      await app.close();
+    });
+
+    testWidgets('굴러간 목록을 세게 끌어 내려도 한 자리이고, 위 막대로도 접힌다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      final scroll = tester.state<ScrollableState>(find.descendant(of: find.byType(StationPanel), matching: find.byType(Scrollable)).first);
+      for (final byBar in const [false, true]) {
+        await app.expand();
+        await tester.drag(app._surface, const Offset(0, -260));
+        await app.settle();
+        final offset = scroll.position.pixels;
+        expect(offset, greaterThan(100));
+        if (byBar) {
+          await app.flick(160, 2600, on: find.byTooltip('역 상세 접기'));
+        } else {
+          await app.flick(offset + 160, 2600, on: app._surface);
+        }
+        expect(app.height, closeTo(half, 1), reason: '막대 $byBar');
+        expect(scroll.position.pixels, 0);
+        expect(find.byTooltip('역 상세 접기'), findsNothing);
+      }
+      await app.close();
+    });
+
+    testWidgets('요약에서 다른 역을 누르면 요약이고, 요약 자리가 없는 역이면 접힘이다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig);
+      await app.tapStation(_shinjuku);
+      await app.flick(80, 900);
+      await app.tapStation('n_ueno');
+      expect(findShown('우에노'), findsWidgets);
+      expect(tester.getRect(find.byType(StationRecordStrip)).bottom, closeTo(app.bottom, 1), reason: '요약으로 뜬다');
+      // 노선이 하나인 역
+      await app.tapStation('n_harajuku');
+      expect(app.height, greaterThan(tester.getRect(find.byType(StationRecordStrip)).bottom - app.top! + 20));
+      expect(find.bySemanticsLabel('요약만 보기'), findsNothing);
+      await app.close();
+    });
+
+    testWidgets('안드로이드 뒤로: 요약에서는 닫힌다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig);
+      await app.tapStation(_shinjuku);
+      await app.flick(80, 900);
+      expect(await app.back(), isTrue);
+      expect(app.top, isNull);
+      await app.close();
+    });
+
+    testWidgets('화면 읽기는 손잡이의 동작으로 요약을 보고, 손잡이로 다시 편다', skip: noPack != null, (tester) async {
+      final handle = tester.ensureSemantics();
+      final app = await pumpStationApp(tester, rig);
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      final grip = find.bySemanticsLabel('역 상세 펼치기');
+      final action = CustomSemanticsAction.getIdentifier(const CustomSemanticsAction(label: '요약만 보기'));
+      expect(tester.getSemantics(grip).getSemanticsData().customSemanticsActionIds, contains(action));
+      tester.binding.performSemanticsAction(
+          SemanticsActionEvent(type: SemanticsAction.customAction, nodeId: tester.getSemantics(grip).id, viewId: tester.view.viewId, arguments: action));
+      await app.settle(30);
+      expect(app.height, lessThan(half - detentPeekReach + 1));
+      expect(tester.getSemantics(grip).getSemanticsData().customSemanticsActionIds ?? const [], isEmpty);
+      await app.expand();
+      expect(app.height, closeTo(half, 1), reason: '한 자리씩 편다');
+      await app.close();
+      handle.dispose();
+    });
+
+    testWidgets('끄는 동안 오른쪽 단추가 패널 위 끝을 따라가고, 이어서 타기는 그보다 낮을 때만 비친다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      final rest = app.home.sheetHeight;
+      await app.tapStation(_shinjuku);
+      final half = app.height, gap = app.top! - app.toolBottom;
+      final builds = app.home;
+      bool bare() => tester.widget<Visibility>(find.ancestor(of: find.byType(ContinueSheet, skipOffstage: false), matching: find.byType(Visibility, skipOffstage: false)).first).visible;
+      final finger = await tester.startGesture(tester.getCenter(findShown('신주쿠').first));
+      await finger.moveBy(const Offset(0, 20));
+      for (var i = 0; i < 6; i++) {
+        await finger.moveBy(const Offset(0, 25));
+        await tester.pump();
+        expect(app.top! - app.toolBottom, closeTo(gap, 0.5), reason: '$i');
+        expect(bare(), app.height < rest, reason: '$i');
+      }
+      expect(app.home, same(builds), reason: '지도를 다시 짓지 않는다');
+      expect(app.home.sheetHeight, closeTo(half, 0.5), reason: '멈추기 전에는 카메라 여백이 그대로다');
+      while (app.height > rest - 40) {
+        await finger.moveBy(const Offset(0, 25));
+        await tester.pump();
+      }
+      expect(bare(), isTrue);
+      expect(app.bottom - app.toolBottom, closeTo(rest + gap, 0.5), reason: '이어서 타기 밑으로 들어가지 않는다');
+      await finger.moveBy(const Offset(0, -600));
+      await tester.pump();
+      expect(app.bottom - app.toolBottom, closeTo(half + gap, 0.5), reason: '접힌 높이를 넘지 않는다');
+      await finger.up();
+      await app.settle(30);
+      await app.close();
+    });
+  });
+
   testWidgets('내용이 접힌 높이에 거의 다 들면 멈추는 자리는 하나이고 펼치기가 없다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig, size: const Size(390, 1400));
     await app.tapStation('n_tochomae');
@@ -252,7 +427,7 @@ void main() {
     expect(reach, isTrue);
     await app.expand();
     final full = tester.getRect(find.byType(MapHomeScreen)).bottom - app.top!;
-    expect(full - all, greaterThanOrEqualTo(StationPanel.minReach));
+    expect(full - all, greaterThanOrEqualTo(detentFullReach));
     expect(app.radius(), mapPanelRadius, reason: '화면을 채우지 않으면 모서리는 그대로다');
     await app.close();
   });

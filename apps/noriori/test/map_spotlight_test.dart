@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math' show Point;
 
@@ -18,10 +19,13 @@ import 'package:noriori/features/record/controller/station_detail_controller.dar
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/map_spotlight_card.dart';
 import 'package:noriori/features/record/ui/station_panel.dart';
+import 'package:noriori/features/record/ui/station_panel_detent.dart';
+import 'package:noriori/features/record/ui/station_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import 'real_pack_rig.dart';
+import 'shown_text.dart';
 import 'station_rig.dart';
 import 'train_rig.dart';
 import 'whole_words.dart';
@@ -225,6 +229,35 @@ void main() {
       expect(find.byType(StationPanel), findsOneWidget);
     });
   });
+
+  for (final detent in StationPanelDetent.values) {
+    testWidgets('역 상세에서 연 화면으로 스포트라이트에 다녀오면 패널이 있던 자리로 바로 돌아온다 (${detent.name})', skip: noPack != null, (tester) async {
+      await onMap(tester, (app) async {
+        final panel = find.byType(StationPanel);
+        double top() => tester.getTopLeft(find.descendant(of: panel, matching: find.byType(CustomScrollView))).dy;
+        tester.widget<MapHomeScreen>(find.byType(MapHomeScreen)).onFeature!(const MapFeature.platform(['n_shinjuku'], at: Offset(100, 100)));
+        await app.settle(30);
+        final half = top();
+        final name = find.descendant(of: panel, matching: findShown('신주쿠')).first;
+        if (detent != StationPanelDetent.half) await tester.fling(name, Offset(0, detent == StationPanelDetent.peek ? 80 : -80), 900);
+        await app.settle(30);
+        final before = top();
+        detent == StationPanelDetent.half ? expect(before, half) : expect((before - half).abs(), greaterThan(48));
+        unawaited(app.router.push<void>('/station/n_shinjuku'));
+        await app.settle();
+        openSpotlight(tester.element(find.byType(StationScreen)), tester.state<ConsumerState>(find.byType(StationScreen)).ref, const MapSpotlightTarget(ref: _sanyo));
+        await app.settle(30);
+        expect(app.path, '/map');
+        expect(await app.back(), isTrue);
+        await app.settle();
+        expect(app.path, '/station/n_shinjuku');
+        expect(await app.back(), isTrue);
+        await app.settle(30);
+        expect(app.path, '/map');
+        expect(top(), closeTo(before, 1));
+      });
+    });
+  }
 
   testWidgets('카드: 노선은 기호와 역 수, 열차는 기호 없이 정차·통과 수. 좌표 없는 기준역은 다시 맞추지 않는다', skip: noPack != null, (tester) async {
     await onMap(tester, (app) async {

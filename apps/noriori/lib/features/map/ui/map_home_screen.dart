@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,6 +222,7 @@ class MapHomeScreen extends ConsumerStatefulWidget {
     this.notice,
     this.sheet,
     this.sheetHeight = 0,
+    this.liveHeight,
     this.onFeature,
     this.onEmpty,
     this.selected,
@@ -232,6 +234,9 @@ class MapHomeScreen extends ConsumerStatefulWidget {
   final Widget? notice;
   final Widget? sheet;
   final double sheetHeight;
+
+  /// 끄는 동안에도 따라가는 시트 높이. 오른쪽 단추만 본다.
+  final ValueListenable<double>? liveHeight;
 
   /// 역이나 선로를 눌렀다. 시트는 앱이 끼워 준다.
   final void Function(MapFeature feature)? onFeature;
@@ -1457,8 +1462,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted || widget.selected != selected || _focusing || _hides(shot, selected)) return;
     // 같은 역·같은 높이에서 한 번만 본다. 패널을 끌 때마다 보면 손으로 옮긴 지도를 되돌린다
     final seen = (selected, widget.sheetHeight);
-    if (seen == _revealed) return;
+    final before = _revealed;
+    if (seen == before) return;
     _revealed = seen;
+    // 같은 역에서 패널 높이만 바뀌었다. 바로 앞 화면에 보이던 역이 아니면 사용자가 지도를 옮긴 것이라 되돌리지 않는다
+    if (before != null &&
+        before.$1 == selected &&
+        !pointShown(
+          lat: at.$1,
+          lon: at.$2,
+          centerLat: camera.target.latitude,
+          centerLon: camera.target.longitude,
+          zoom: camera.zoom,
+          width: size.width,
+          height: size.height,
+          bottom: before.$2,
+        )) {
+      return;
+    }
     final to = revealTarget(
       lat: at.$1,
       center: camera.target.latitude,
@@ -1923,6 +1944,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     return MapOverlay(
       key: _overlayKey,
       sheetHeight: widget.sheetHeight,
+      liveHeight: widget.liveHeight,
       padding: padding,
       legendBottom: MapLegendButton.bottomOf(platform),
       // iOS의 지도 엔진은 출처(i)를 안전 여백만큼 안으로 들여 그린다. 범례 단추도 같은 축에 둔다

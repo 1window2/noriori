@@ -1511,6 +1511,7 @@ class _Translations$station$ja implements Translations$station$ko {
 	@override String get open => '駅の詳細';
 	@override String get expand => '駅の詳細を開く';
 	@override String get collapse => '駅の詳細を閉じる';
+	@override String get summary => '概要だけ表示';
 	@override String get close => '閉じる';
 	@override String get missing => '駅なし';
 	@override String number({required Object line, required Object number}) => '${line}、駅番号 ${number}';
@@ -3013,6 +3014,7 @@ extension on TranslationsJa {
 			'station.open' => '駅の詳細',
 			'station.expand' => '駅の詳細を開く',
 			'station.collapse' => '駅の詳細を閉じる',
+			'station.summary' => '概要だけ表示',
 			'station.close' => '閉じる',
 			'station.missing' => '駅なし',
 			'station.number' => ({required Object line, required Object number}) => '${line}、駅番号 ${number}',

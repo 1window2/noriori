@@ -8,6 +8,7 @@ import '../../../app/date_text.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/measure_size.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -27,7 +28,7 @@ import 'train_list.dart';
 
 /// 머리글, 내 기록 띠, 노선 줄.
 class StationTop extends StatelessWidget {
-  const StationTop({super.key, required this.detail, this.titleKey, this.titleTop = 8, this.closeRoom = 0, this.onHeaderTap});
+  const StationTop({super.key, required this.detail, this.titleKey, this.titleTop = 8, this.closeRoom = 0, this.onHeaderTap, this.onSummarySize});
 
   final StationDetail detail;
 
@@ -43,21 +44,33 @@ class StationTop extends StatelessWidget {
   /// 접힌 패널의 머리글을 눌렀다. 화면 읽기의 펼치기는 손잡이가 맡으므로 여기는 읽히지 않는다.
   final VoidCallback? onHeaderTap;
 
+  /// 머리글과 내 기록 띠의 크기. 패널의 요약 자리가 이 높이다.
+  final ValueChanged<Size>? onSummarySize;
+
   @override
-  Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: onHeaderTap,
-            child: StationHeader(detail: detail, titleKey: titleKey, top: titleTop, closeRoom: closeRoom),
-          ),
-          if (!detail.unit.viewOnly) StationRecordStrip(unit: detail.unit, name: detail.name) else const Divider(height: 1),
-          StationLineList(detail: detail),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final summary = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: onHeaderTap,
+          child: StationHeader(detail: detail, titleKey: titleKey, top: titleTop, closeRoom: closeRoom),
+        ),
+        if (!detail.unit.viewOnly) StationRecordStrip(unit: detail.unit, name: detail.name) else const Divider(height: 1),
+      ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (onSummarySize case final onSize?) MeasureSize(onSize: onSize, child: summary) else summary,
+        StationLineList(detail: detail),
+      ],
+    );
+  }
 }
 
 /// 역 이름, 한자(읽기)·영어, 상태와 번호.

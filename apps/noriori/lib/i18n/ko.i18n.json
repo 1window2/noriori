@@ -1329,6 +1329,7 @@
     "open": "역 상세",
     "expand": "역 상세 펼치기",
     "collapse": "역 상세 접기",
+    "summary": "요약만 보기",
     "close": "닫기",
     "missing": "역 없음",
     "number": "$line, 역 번호 $number",

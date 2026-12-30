@@ -199,6 +199,23 @@ double? revealTarget({required double lat, required double center, required doub
   return _lat((cy + y - edge) / world);
 }
 
+/// 점 ([lat], [lon])이 지도에서 아래쪽 [bottom]을 뺀 곳 안에 보이는가.
+bool pointShown({
+  required double lat,
+  required double lon,
+  required double centerLat,
+  required double centerLon,
+  required double zoom,
+  required double width,
+  required double height,
+  required double bottom,
+}) {
+  final world = 512 * math.pow(2, zoom).toDouble();
+  final x = (lon - centerLon) / 360 * world + width / 2;
+  final y = (_my(lat) - _my(centerLat)) * world + height / 2;
+  return x >= 0 && x <= width && y >= 0 && y <= height - bottom;
+}
+
 /// 손을 뗀 지도에 일본 땅이 보이는지 보고, 안 보이면 지금 배율 그대로 가장 가까운 땅 상자를 화면에 들이는 가운데를 돌려준다.
 /// 그대로 두면 null이다. 지도 가시 띠는 위 [top](검색·칩·알림 띠 아래 끝)부터 아래 [bottom](시트 높이)을 뺀 곳까지, 가로는 지도 폭 전체다.
 /// [nudgeMaxZoom] 이상이면 보지 않는다.

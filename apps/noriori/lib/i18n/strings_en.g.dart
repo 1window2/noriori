@@ -1565,6 +1565,7 @@ class _Translations$station$en implements Translations$station$ko {
 	@override String get open => 'Station details';
 	@override String get expand => 'Expand station details';
 	@override String get collapse => 'Collapse station details';
+	@override String get summary => 'Show summary only';
 	@override String get close => 'Close';
 	@override String get missing => 'Station not found';
 	@override String number({required Object line, required Object number}) => '${line}, station number ${number}';
@@ -3069,6 +3070,7 @@ extension on TranslationsEn {
 			'station.open' => 'Station details',
 			'station.expand' => 'Expand station details',
 			'station.collapse' => 'Collapse station details',
+			'station.summary' => 'Show summary only',
 			'station.close' => 'Close',
 			'station.missing' => 'Station not found',
 			'station.number' => ({required Object line, required Object number}) => '${line}, station number ${number}',

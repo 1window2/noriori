@@ -1383,6 +1383,7 @@
     "open": "Station details",
     "expand": "Expand station details",
     "collapse": "Collapse station details",
+    "summary": "Show summary only",
     "close": "Close",
     "missing": "Station not found",
     "number": "$line, station number $number",

@@ -1329,6 +1329,7 @@
     "open": "駅の詳細",
     "expand": "駅の詳細を開く",
     "collapse": "駅の詳細を閉じる",
+    "summary": "概要だけ表示",
     "close": "閉じる",
     "missing": "駅なし",
     "number": "$line、駅番号 $number",

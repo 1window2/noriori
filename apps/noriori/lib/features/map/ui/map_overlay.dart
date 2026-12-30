@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -33,6 +34,7 @@ class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, Ren
     required this.whole,
     required this.legend,
     required this.sheetHeight,
+    this.liveHeight,
     required this.legendBottom,
     required this.legendLeft,
     required this.legendVisible,
@@ -56,6 +58,9 @@ class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, Ren
 
   /// 접힌 시트의 높이. 단추와 판은 이 위에만 놓인다
   final double sheetHeight;
+
+  /// 끄는 동안의 시트 높이. 오른쪽 단추는 시트가 멈추기를 기다리지 않고 이 높이를 따라간다. 다시 짓지 않고 배치만 한다
+  final ValueListenable<double>? liveHeight;
 
   /// 시트 위 끝에서 범례 단추 아래 끝까지. 그 밑은 지도 엔진이 그리는 출처(i) 자리다
   final double legendBottom;
@@ -81,10 +86,12 @@ class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, Ren
       };
 
   @override
-  RenderMapOverlay createRenderObject(BuildContext context) => RenderMapOverlay(_values);
+  RenderMapOverlay createRenderObject(BuildContext context) => RenderMapOverlay(_values, liveHeight);
 
   @override
-  void updateRenderObject(BuildContext context, RenderMapOverlay renderObject) => renderObject.values = _values;
+  void updateRenderObject(BuildContext context, RenderMapOverlay renderObject) => renderObject
+    ..values = _values
+    ..liveHeight = liveHeight;
 
   MapOverlayValues get _values => (sheetHeight: sheetHeight, legendBottom: legendBottom, legendLeft: legendLeft, legendVisible: legendVisible, padding: padding);
 }
@@ -92,7 +99,7 @@ class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, Ren
 typedef MapOverlayValues = ({double sheetHeight, double legendBottom, double legendLeft, bool legendVisible, EdgeInsets padding});
 
 class RenderMapOverlay extends RenderBox with SlottedContainerRenderObjectMixin<MapOverlaySlot, RenderBox> {
-  RenderMapOverlay(this._values);
+  RenderMapOverlay(this._values, [this._liveHeight]);
 
   /// 화면 가장자리와의 틈: 위, 옆(검색창), 단추
   static const _top = MapOverlay.topGap, _side = 16.0, _edge = 14.0;
@@ -105,6 +112,29 @@ class RenderMapOverlay extends RenderBox with SlottedContainerRenderObjectMixin<
     if (value == _values) return;
     _values = value;
     markNeedsLayout();
+  }
+
+  ValueListenable<double>? _liveHeight;
+  set liveHeight(ValueListenable<double>? value) {
+    if (value == _liveHeight) return;
+    if (attached) {
+      _liveHeight?.removeListener(markNeedsLayout);
+      value?.addListener(markNeedsLayout);
+    }
+    _liveHeight = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _liveHeight?.addListener(markNeedsLayout);
+  }
+
+  @override
+  void detach() {
+    _liveHeight?.removeListener(markNeedsLayout);
+    super.detach();
   }
 
   /// 위쪽 묶음(검색창·칩·판)이 차지한 아래 끝. 지도가 이 밑에 노선과 전국을 맞춘다
@@ -131,11 +161,13 @@ class RenderMapOverlay extends RenderBox with SlottedContainerRenderObjectMixin<
     final padding = _values.padding;
     final bottom = math.max(0.0, size.height - _values.sheetHeight);
     final top = padding.top + _top;
+    // 오른쪽 단추만 끄는 시트를 따라간다. 범례 단추는 지도 엔진이 그리는 출처(i)와 한 묶음이라 시트가 멈춘 뒤 함께 옮긴다
+    final live = math.max(0.0, size.height - (_liveHeight?.value ?? _values.sheetHeight));
 
     for (final child in [whole, legend, ...stacked]) {
       child.layout(BoxConstraints.loose(size), parentUsesSize: true);
     }
-    final wholeAt = Offset(size.width - padding.right - _edge - whole.size.width, bottom - _edge - whole.size.height);
+    final wholeAt = Offset(size.width - padding.right - _edge - whole.size.width, live - _edge - whole.size.height);
     _place(whole, wholeAt);
     var tools = wholeAt & whole.size;
     // 위로 쌓을 자리가 없으면 모두 옆에 나란히 둔다

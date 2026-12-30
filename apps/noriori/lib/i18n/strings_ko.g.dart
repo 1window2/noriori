@@ -3300,6 +3300,9 @@ class Translations$station$ko {
 	/// ko: '역 상세 접기'
 	String get collapse => '역 상세 접기';
 
+	/// ko: '요약만 보기'
+	String get summary => '요약만 보기';
+
 	/// ko: '닫기'
 	String get close => '닫기';
 
@@ -5127,6 +5130,7 @@ extension on Translations {
 			'station.open' => '역 상세',
 			'station.expand' => '역 상세 펼치기',
 			'station.collapse' => '역 상세 접기',
+			'station.summary' => '요약만 보기',
 			'station.close' => '닫기',
 			'station.missing' => '역 없음',
 			'station.number' => ({required Object line, required Object number}) => '${line}, 역 번호 ${number}',
