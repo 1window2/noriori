@@ -943,6 +943,9 @@ class _FormState extends ConsumerState<_Form> {
                   key: const PageStorageKey('transfers'),
                   tilePadding: EdgeInsets.zero,
                   minTileHeight: 56,
+                  // 펼치면 제 위아래에 긋는 기본 테를 뺀다. 아래의 구분선과 두 줄이 된다
+                  shape: const Border(),
+                  collapsedShape: const Border(),
                   title: Text(t.transfers),
                   subtitle: NoticeText(t.transfersHint),
                   children: [

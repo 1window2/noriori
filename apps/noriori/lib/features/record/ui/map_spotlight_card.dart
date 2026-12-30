@@ -21,10 +21,13 @@ import 'station_actions.dart';
 ///
 /// 뒤로는 세 걸음이다: 고른 역을 놓고, 펼친 노선 목록을 접고, 스포트라이트를 끝낸다.
 class MapSpotlightCard extends ConsumerStatefulWidget {
-  const MapSpotlightCard({super.key, required this.height});
+  const MapSpotlightCard({super.key, required this.height, required this.shownHeight});
 
   /// 노선 목록을 접은 카드의 높이. 목록을 펼치고 접을 때는 바뀌지 않아 지도가 움직이지 않는다.
   final ValueNotifier<double> height;
+
+  /// 지금 보이는 카드의 높이. 펼친 노선 목록도 든다. 지도 위의 단추와 출처(i)가 이 위로 비켜선다.
+  final ValueNotifier<double> shownHeight;
 
   /// 카드가 차지할 수 있는 가장 큰 몫. 넘으면 안에서 굴린다.
   static const maxShare = 0.6;
@@ -43,7 +46,9 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
   }
 
   void _measured(Size size) {
-    if (mounted && !_open) widget.height.value = size.height;
+    if (!mounted) return;
+    widget.shownHeight.value = size.height;
+    if (!_open) widget.height.value = size.height;
   }
 
   @override
@@ -264,12 +269,12 @@ class _Counts extends StatelessWidget {
     final stops = branch.stops.length + branch.partialStops.length, passes = branch.passes.length;
     final km = '${kmLabel((branch.totalKm * 1000).round())} km';
     final style = text.bodySmall?.copyWith(color: tokens.textMuted);
-    // 기호는 지도의 점과 같은 뜻이다. 화면 읽기에서는 빼고 읽는다
+    // 기호는 지도의 점과 같은 뜻이다. 화면 읽기에서는 빼고 읽는다. 통과의 점 앞에는 가운뎃점 대신 빈칸(U+2003)만 둔다: 점 둘이 나란해진다
     final (shown, said) = !card.shape.stopsKnown
         ? ([t.stations(n: stops + passes), t.unknown, km], null)
         : card.shape.ref is SpotLine
             ? ([t.stations(n: stops), km], null)
-            : (['○ ${t.stops(n: stops)}', if (passes > 0) '• ${t.passes(n: passes)}', km], [t.stops(n: stops), if (passes > 0) t.passes(n: passes), km]);
+            : (['○ ${t.stops(n: stops)}${passes > 0 ? '\u2003• ${t.passes(n: passes)}' : ''}', km], [t.stops(n: stops), if (passes > 0) t.passes(n: passes), km]);
     final lines = card.lines.length;
     return Wrap(
       spacing: 12,

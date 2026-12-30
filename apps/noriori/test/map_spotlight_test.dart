@@ -282,8 +282,10 @@ void main() {
 
       await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto', recordable: false));
       expect(within('하루카'), findsWidgets);
-      expect(within('○ ${t.spotlight.stops(n: app.shape.active.stops.length + app.shape.active.partialStops.length)}'), findsOneWidget);
-      expect(within('• ${t.spotlight.passes(n: app.shape.active.passes.length)}'), findsOneWidget);
+      final stops = t.spotlight.stops(n: app.shape.active.stops.length + app.shape.active.partialStops.length);
+      final passes = t.spotlight.passes(n: app.shape.active.passes.length);
+      expect(within('○ $stops\u2003• $passes · '), findsOneWidget, reason: '두 수 사이는 빈칸만 둔다');
+      expect(within('· •'), findsNothing);
       expect(keyed('spotlight-record'), findsNothing);
       expect(find.descendant(of: card, matching: find.byIcon(Icons.info_outline)), findsNothing);
       expect(keyed('spotlight-strip'), findsOneWidget);
@@ -302,6 +304,86 @@ void main() {
       expect(keyed('spotlight-anchor'), findsNothing);
       expect(app.map.sources[spotAnchorSource]!['features'], isEmpty);
     });
+  });
+
+  for (final platform in const [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('출처(i)·범례·오른쪽 단추는 노선 목록을 펼친 카드 위로도 비켜서고 지도는 움직이지 않는다 (${platform.name})',
+        skip: noPack != null, variant: TargetPlatformVariant.only(platform), (tester) async {
+      const homeBar = 34.0;
+      final app = await pumpStationApp(tester, rig, statusBar: 59, homeBar: homeBar);
+      try {
+        // 지도 엔진이 그리는 (i). iOS의 엔진은 지도가 홈 막대에 걸친 만큼 스스로 올려 그린다
+        Rect info() {
+          final map = tester.getRect(find.byType(MapHomeScreen));
+          final options = [app.map.created['options'] ?? app.map.created, ...app.map.updates].cast<Map<Object?, Object?>>();
+          final margins = options.lastWhere((options) => options.containsKey('attributionButtonMargins'))['attributionButtonMargins']! as List;
+          final inset = platform == TargetPlatform.iOS ? (map.bottom - (844 - homeBar)).clamp(0.0, homeBar) : 0.0;
+          final mark = MapInfoMark.of(platform);
+          return Rect.fromCircle(center: Offset(mark.center.dx, map.bottom - inset - (margins[1] as num) + 10 - mark.center.dy), radius: mark.size / 2);
+        }
+
+        void apart(String when, {double? cardTop}) {
+          final legend = tester.getRect(find.byType(MapLegendButton)), at = info();
+          expect(tester.widget<MapLegendButton>(find.byType(MapLegendButton)).visible, isTrue, reason: when);
+          expect(at.top - legend.bottom, closeTo(1, .01), reason: '$when: 누름 자리는 (i) 바로 위에서 끝난다');
+          if (cardTop == null) return;
+          expect(at.bottom, lessThan(cardTop), reason: when);
+          for (final tip in [t.map.wholeJapan, t.map.mapStyle, t.spotlight.fit]) {
+            final button = find.byTooltip(tip);
+            if (button.evaluate().isNotEmpty) expect(tester.getRect(button).bottom, lessThan(cardTop), reason: '$when $tip');
+          }
+        }
+
+        double cardTop() => tester.getRect(find.descendant(of: find.byType(MapSpotlightCard), matching: find.byType(DecoratedBox)).first).top;
+        apart('보통 지도');
+        await app.spot(const MapSpotlightTarget(ref: SpotTrain('nt_odoriko'), anchorNodeId: 'n_atami'));
+        final folded = cardTop(), moves = app.map.moves.length;
+        apart('스포트라이트', cardTop: folded);
+        await tester.tap(keyed('spotlight-lines'));
+        await app.settle(20);
+        expect(cardTop(), lessThan(folded - 20));
+        apart('펼침', cardTop: cardTop());
+        await tester.tap(keyed('spotlight-lines'));
+        await app.settle(20);
+        expect(cardTop(), folded);
+        apart('다시 접음', cardTop: folded);
+        expect(app.map.moves.length, moves, reason: '펼치고 접어도 카메라는 그대로다');
+        await tester.tap(keyed('spotlight-close'));
+        await app.settle(20);
+        apart('끝낸 뒤');
+      } finally {
+        await app.close();
+      }
+    });
+  }
+
+  testWidgets('펼친 역 상세를 바닥까지 굴리고 스포트라이트에 다녀와도 굴린 자리가 그대로다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 59, homeBar: 34);
+    try {
+      tester.widget<MapHomeScreen>(find.byType(MapHomeScreen)).onFeature!(const MapFeature.platform(['n_atami'], at: Offset(100, 100)));
+      await app.settle(30);
+      final panel = find.byType(StationPanel);
+      await tester.fling(find.descendant(of: panel, matching: findShown('아타미')).first, const Offset(0, -80), 900);
+      await app.settle(30);
+      ScrollPosition list() => tester.state<ScrollableState>(find.descendant(of: panel, matching: find.byType(Scrollable, skipOffstage: false), skipOffstage: false).first).position;
+      list().jumpTo(list().maxScrollExtent);
+      await app.settle(10);
+      final at = list().pixels, tall = tester.getSize(find.byType(MapHomeScreen)).height;
+      expect(at, greaterThan(100));
+      for (var i = 0; i < 2; i++) {
+        await app.spot(const MapSpotlightTarget(ref: SpotTrain('nt_odoriko'), anchorNodeId: 'n_atami'));
+        expect(tester.getSize(find.byType(MapHomeScreen)).height, greaterThan(tall + 50), reason: '아래 탭이 사라졌다');
+        await tester.tap(keyed('spotlight-close'));
+        // 돌아온 첫 프레임부터 제자리다
+        await tester.pump();
+        expect(list().pixels, at);
+        await app.settle(30);
+        expect(list().pixels, at);
+        expect(list().maxScrollExtent, at);
+      }
+    } finally {
+      await app.close();
+    }
   });
 
   testWidgets('카드의 회사는 비춘 구간을 맡은 회사만이다: 다른 갈래나 노선의 다른 구간만 맡은 회사는 없다', skip: noPack != null, (tester) async {

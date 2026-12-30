@@ -32,13 +32,16 @@ import 'station_panel_motion.dart';
 /// 지도 아래 패널의 자리. 하나만 살아 있다: 역 상세가 뜨면 이어서 타기는 접히고 누름과 화면 읽기에서 빠진다.
 /// 스포트라이트 동안에는 둘 다 그대로 둔 채 감춘다: 끝내면 펼친 높이와 굴린 자리까지 앞의 모습이다.
 class MapPanelHost extends ConsumerStatefulWidget {
-  const MapPanelHost({super.key, required this.height, this.liveHeight, this.settled, this.overlay});
+  const MapPanelHost({super.key, required this.height, this.liveHeight, this.marksHeight, this.settled, this.overlay});
 
   /// 지도가 비켜 앉을 높이. 패널이 멈춘 뒤에만 바뀌고, 다 펼쳤을 때도 펼치기 전 높이 그대로다(지도가 뒤에서 움직이지 않게).
   final ValueNotifier<double> height;
 
   /// 끄는 동안에도 따라가는 높이. 지도의 오른쪽 단추가 패널 위 끝을 따라간다. 접힌 높이를 넘지 않는다.
   final ValueNotifier<double>? liveHeight;
+
+  /// 멈춘 패널이 지금 가린 높이. 범례 단추와 출처(i)가 이 위에 앉는다. 스포트라이트 카드에서 노선 목록을 펼친 동안만 [height]와 다르다.
+  final ValueNotifier<double>? marksHeight;
 
   /// 역 상세가 다른 역이나 다른 높이로 멈출 때마다 하나씩 는다. 지도가 고른 역이 가렸는지 다시 본다.
   final ValueNotifier<int>? settled;
@@ -55,6 +58,9 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
 
   /// 스포트라이트 카드의 높이. 아직 재지 않았으면 0이다.
   final _card = ValueNotifier<double>(0);
+
+  /// 펼친 노선 목록까지 든 카드의 높이.
+  final _cardShown = ValueNotifier<double>(0);
   bool _spot = false;
 
   /// 역 상세 패널이 자리에 있다. 닫히는 동안에도 참이다.
@@ -74,6 +80,7 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
     super.initState();
     _continue.addListener(_tell);
     _card.addListener(_tell);
+    _cardShown.addListener(_tell);
     _spot = ref.read(spotlightProvider) != null;
     _mounted = ref.read(stationPanelProvider) != null;
   }
@@ -82,13 +89,16 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
   void dispose() {
     _continue.dispose();
     _card.dispose();
+    _cardShown.dispose();
     super.dispose();
   }
 
   void _tell() {
     if (_spot && _card.value == 0) return;
     widget.height.value = _spot ? _card.value : (_mounted ? _rest : null) ?? _continue.value;
-    widget.liveHeight?.value = widget.height.value;
+    final shown = _spot ? _cardShown.value : widget.height.value;
+    widget.liveHeight?.value = shown;
+    widget.marksHeight?.value = shown;
   }
 
   /// 스포트라이트를 켜고 껐다. 짓는 도중이라 높이는 이 프레임이 끝난 뒤 알린다.
@@ -97,7 +107,7 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
     _spot = on;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!_spot) _card.value = 0;
+      if (!_spot) _card.value = _cardShown.value = 0;
       _tell();
     });
   }
@@ -151,7 +161,7 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
           maintainSize: true,
           child: ExcludeSemantics(
             excluding: busy || spot,
-            child: IgnorePointer(ignoring: busy || spot, child: ContinueSheet(height: _continue, suspended: busy, hidden: spot)),
+            child: IgnorePointer(ignoring: busy || spot, child: _Kept(held: spot, child: ContinueSheet(height: _continue, suspended: busy, hidden: spot))),
           ),
         ),
         if (busy)
@@ -160,17 +170,63 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
             maintainState: true,
             maintainAnimation: true,
             maintainSize: true,
-            child: StationPanel(
-              target: target,
-              overlay: widget.overlay,
-              hidden: spot,
-              onSettled: _settled,
-              onMoving: _moved,
-              onClosed: _closed,
+            child: _Kept(
+              held: spot,
+              child: StationPanel(
+                target: target,
+                overlay: widget.overlay,
+                hidden: spot,
+                onSettled: _settled,
+                onMoving: _moved,
+                onClosed: _closed,
+              ),
             ),
           ),
-        if (spot) MapSpotlightCard(height: _card),
+        if (spot) MapSpotlightCard(height: _card, shownHeight: _cardShown),
       ],
+    );
+  }
+}
+
+/// 스포트라이트에 가려진 동안([held]) [child]를 가려지기 전의 크기와 안전 여백으로 둔다.
+///
+/// 스포트라이트는 아래 탭을 걷어 지도 자리가 그만큼 길어진다. 감춘 패널까지 따라 길어지면 굴릴 거리가 줄어 바닥까지 굴린 자리가 당겨지고,
+/// 탭이 돌아와도 당겨진 채였다.
+class _Kept extends StatefulWidget {
+  const _Kept({required this.held, required this.child});
+
+  final bool held;
+  final Widget child;
+
+  @override
+  State<_Kept> createState() => _KeptState();
+}
+
+class _KeptState extends State<_Kept> {
+  Size? _size;
+  EdgeInsets? _padding, _viewPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (!widget.held || _size == null) {
+          _size = box.biggest;
+          _padding = media.padding;
+          _viewPadding = media.viewPadding;
+        }
+        final size = _size!;
+        // 감싸는 꼴은 늘 같다. 바뀌면 안의 상태를 잃는다
+        return OverflowBox(
+          alignment: Alignment.topCenter,
+          minWidth: size.width,
+          maxWidth: size.width,
+          minHeight: size.height,
+          maxHeight: size.height,
+          child: MediaQuery(data: media.copyWith(padding: _padding, viewPadding: _viewPadding), child: widget.child),
+        );
+      },
     );
   }
 }

@@ -109,6 +109,33 @@ void main() {
     }
   });
 
+  testWidgets('기록 수정의 환승한 역을 펼쳐도 목록 아래 구분선은 한 줄이다', skip: noPack != null, (tester) async {
+    final it = ride('nt_haruka', 'n_kyoto', 'n_kansai_airport');
+    await put(tester, [it]);
+    await openAt(tester, rig, '/record/${it.rideId.value}', size: const Size(390, 6000), (app) async {
+      await app.settle(20);
+      final tile = find.byKey(const PageStorageKey<String>('transfers'));
+      // 모양을 주면 Material이, 주지 않으면 DecoratedBox가 테를 그린다
+      Iterable<Border> edges() => [
+            for (final widget in tester.widgetList(find.descendant(of: tile, matching: find.byWidgetPredicate((widget) => widget is Material || widget is DecoratedBox))))
+              switch (widget) {
+                Material(:final shape) => shape,
+                DecoratedBox(decoration: ShapeDecoration(:final shape)) => shape,
+                _ => null,
+              },
+          ].whereType<Border>();
+      for (final open in [false, true]) {
+        if (open) await tap(app, tile);
+        expect(find.descendant(of: tile, matching: find.byType(CheckboxListTile)), open ? findsWidgets : findsNothing);
+        expect(edges(), isNotEmpty);
+        expect(edges().every((edge) => edge.top.style == BorderStyle.none && edge.bottom.style == BorderStyle.none), isTrue, reason: '펼침 $open');
+        final bottom = tester.getRect(tile).bottom;
+        final below = find.byType(Divider).evaluate().where((line) => (tester.getRect(find.byWidget(line.widget)).top - bottom).abs() < 30);
+        expect(below, hasLength(1), reason: '펼침 $open');
+      }
+    });
+  });
+
   for (final (locale, text) in const [(AppLocale.ko, '하루카 탑승'), (AppLocale.ja, 'はるか'), (AppLocale.en, 'Haruka')]) {
     testWidgets('기록 목록과 활동은 여러 노선에 걸친 열차 기록을 열차 이름 한 줄로 적는다 (${locale.languageCode})', skip: noPack != null, (tester) async {
       await put(tester, [ride('nt_haruka', 'n_kyoto', 'n_kansai_airport')]);

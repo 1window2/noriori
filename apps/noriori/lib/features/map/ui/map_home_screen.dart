@@ -259,12 +259,13 @@ class MapHomeScreen extends ConsumerStatefulWidget {
     this.sheet,
     this.sheetHeight = 0,
     this.liveHeight,
+    double? marksHeight,
     this.onFeature,
     this.onEmpty,
     this.selected,
     this.settled = 0,
     this.overlay,
-  });
+  }) : marksHeight = marksHeight ?? sheetHeight;
 
   /// 기능끼리 직접 만나지 않도록 안내와 시트는 앱이 끼워 준다.
   final Widget? notice;
@@ -273,6 +274,9 @@ class MapHomeScreen extends ConsumerStatefulWidget {
 
   /// 끄는 동안에도 따라가는 시트 높이. 오른쪽 단추만 본다.
   final ValueListenable<double>? liveHeight;
+
+  /// 범례 단추와 출처(i)가 앉는 높이. 스포트라이트 카드에서 노선 목록을 펼치면 [sheetHeight]보다 높다. 바뀌어도 카메라는 움직이지 않는다.
+  final double marksHeight;
 
   /// 역이나 선로를 눌렀다. 시트는 앱이 끼워 준다.
   final void Function(MapFeature feature)? onFeature;
@@ -1764,7 +1768,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             compassEnabled: false,
             attributionButtonPosition: AttributionButtonPosition.bottomLeft,
             // 여백을 바꾸면 범례 단추의 자리([MapInfoMark])도 다시 잰다
-            attributionButtonMargins: math.Point(10, widget.sheetHeight + 10),
+            attributionButtonMargins: math.Point(10, widget.marksHeight + 10 - _engineInset(context)),
             attributionButtonColor: tokens.textMuted,
             // Android의 지도 면은 첫 그림 전에 검다. 엔진이 그동안 보일 색(기본값은 투명)도 덮개와 같게 준다
             foregroundLoadColor: ground,
@@ -1839,6 +1843,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     });
   }
 
+  /// iOS의 지도 엔진이 출처(i)의 아래 여백에 스스로 더하는 안전 여백. 아래 탭이 없는 스포트라이트에서만 0이 아니다. 시트 높이에 이미 들어 있어 뺀다
+  double _engineInset(BuildContext context) => Theme.of(context).platform == TargetPlatform.iOS ? MediaQuery.paddingOf(context).bottom : 0;
+
   /// 지도 위의 검색창·칩·판·단추 ([MapOverlay])
   Widget _overlay(BoxConstraints constraints, {required Score? score, required bool showClosed}) {
     final t = context.t.map;
@@ -1886,11 +1893,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
       ?widget.notice,
     ];
-    final short = constraints.maxHeight - widget.sheetHeight - padding.top < MapOverlay.shortHeight;
-    final legendVisible = legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight);
+    final short = constraints.maxHeight - widget.marksHeight - padding.top < MapOverlay.shortHeight;
+    final legendVisible = legendButtonVisible(sheetHeight: widget.marksHeight, mapHeight: constraints.maxHeight);
     return MapOverlay(
       key: _overlayKey,
-      sheetHeight: widget.sheetHeight,
+      sheetHeight: widget.marksHeight,
       liveHeight: widget.liveHeight,
       padding: padding,
       legendBottom: MapLegendButton.bottomOf(platform),
