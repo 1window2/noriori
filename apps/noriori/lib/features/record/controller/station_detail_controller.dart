@@ -5,7 +5,7 @@ import 'package:noriori_store/noriori_store.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import 'hub_visit_controller.dart';
-import 'journey_display.dart' show routeMarksProvider, sameNamedProvider, serviceNamesProvider;
+import 'journey_display.dart' show sameNamedProvider, serviceNamesProvider;
 
 // 역 상세의 자료 (DESIGN §8.4). 지도의 패널과 `/station/:id` 화면이 같은 것을 본다.
 // 접힌 패널에 보이는 것([stationDetailProvider])과 아래 절([stationMoreProvider])을 나눠 읽는다: 패널은 첫 것이 오면 바로 올라오고,

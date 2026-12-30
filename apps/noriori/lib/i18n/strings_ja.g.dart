@@ -43,6 +43,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$tabs$ja tabs = _Translations$tabs$ja._(_root);
 	@override late final _Translations$start$ja start = _Translations$start$ja._(_root);
 	@override late final _Translations$map$ja map = _Translations$map$ja._(_root);
+	@override late final _Translations$spotlight$ja spotlight = _Translations$spotlight$ja._(_root);
 	@override late final _Translations$record$ja record = _Translations$record$ja._(_root);
 	@override late final _Translations$stats$ja stats = _Translations$stats$ja._(_root);
 	@override late final _Translations$settings$ja settings = _Translations$settings$ja._(_root);
@@ -248,6 +249,45 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get legendHeat => '都道府県の乗車率';
 	@override late final _Translations$map$chip$ja chip = _Translations$map$chip$ja._(_root);
 	@override String completion({required Object percent}) => '完乗率 ${percent}';
+}
+
+// Path: spotlight
+class _Translations$spotlight$ja implements Translations$spotlight$ko {
+	_Translations$spotlight$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get mode => '路線色の地図・乗車記録は非表示';
+	@override String get close => '路線色の地図を閉じる';
+	@override String get fit => '対象に合わせる';
+	@override String mapFrom({required Object station}) => '地図で見る、${station}基準';
+	@override String mapOf({required Object name}) => '${name}を地図で見る';
+	@override String get stop => '停車';
+	@override String get pass => '通過';
+	@override String get anchor => '基準駅';
+	@override String get outside => '経路外';
+	@override String get unknown => '停車駅未確認';
+	@override String get noPosition => '位置不明';
+	@override String asOf({required Object year}) => '${year}年時点';
+	@override String refocus({required Object name}) => '${name}に地図を合わせる';
+	@override String get linesOpen => '路線一覧を開く';
+	@override String get linesClose => '路線一覧を閉じる';
+	@override String get legendPartial => '一部の列車・方向のみ停車';
+	@override String get legendClosed => '廃線区間';
+	@override String get legendAlt => '別の経路';
+	@override String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '停車 ${n}',
+	);
+	@override String passes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '通過 ${n}',
+	);
+	@override String stations({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '駅 ${n}',
+	);
+	@override String lines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '路線 ${n}',
+	);
 }
 
 // Path: record
@@ -1513,6 +1553,11 @@ class _Translations$station$ja implements Translations$station$ko {
 	@override String get aliases => '別名';
 	@override String get formerNames => '旧駅名';
 	@override String listed({required Object line, required Object name}) => '${line}：${name}';
+	@override String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '運転系統',
+	);
+	@override String runsAs({required Object name}) => '運転系統 ${name}';
+	@override String runsSpan({required Object span}) => '運転系統 ${span}';
 }
 
 // Path: map.chip
@@ -1954,6 +1999,28 @@ extension on TranslationsJa {
 			'map.chip.heat' => '都道府県',
 			'map.chip.year' => '年',
 			'map.completion' => ({required Object percent}) => '完乗率 ${percent}',
+			'spotlight.mode' => '路線色の地図・乗車記録は非表示',
+			'spotlight.close' => '路線色の地図を閉じる',
+			'spotlight.fit' => '対象に合わせる',
+			'spotlight.mapFrom' => ({required Object station}) => '地図で見る、${station}基準',
+			'spotlight.mapOf' => ({required Object name}) => '${name}を地図で見る',
+			'spotlight.stop' => '停車',
+			'spotlight.pass' => '通過',
+			'spotlight.anchor' => '基準駅',
+			'spotlight.outside' => '経路外',
+			'spotlight.unknown' => '停車駅未確認',
+			'spotlight.noPosition' => '位置不明',
+			'spotlight.asOf' => ({required Object year}) => '${year}年時点',
+			'spotlight.refocus' => ({required Object name}) => '${name}に地図を合わせる',
+			'spotlight.linesOpen' => '路線一覧を開く',
+			'spotlight.linesClose' => '路線一覧を閉じる',
+			'spotlight.legendPartial' => '一部の列車・方向のみ停車',
+			'spotlight.legendClosed' => '廃線区間',
+			'spotlight.legendAlt' => '別の経路',
+			'spotlight.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '停車 ${n}', ), 
+			'spotlight.passes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '通過 ${n}', ), 
+			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '駅 ${n}', ), 
+			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '路線 ${n}', ), 
 			'record.viaService' => ({required Object name}) => '${name}で乗車',
 			'record.empty' => '記録なし',
 			'record.emptyHint' => '路線一覧や検索から最初の乗車を記録',
@@ -2367,6 +2434,8 @@ extension on TranslationsJa {
 			'importing.duplicateOf' => ({required Object what}) => '既存: ${what}',
 			'importing.manualBadge' => '手動で選択',
 			'importing.manualClear' => '選択を解除',
+			_ => null,
+		} ?? switch (path) {
 			'importing.manualPick' => '手動で選ぶ',
 			'importing.manualTitle' => '路線・駅を選択',
 			'importing.manualOriginal' => 'ファイルの原文',
@@ -2389,8 +2458,6 @@ extension on TranslationsJa {
 			'importing.filesAlightNone' => '変更する記録なし',
 			'importing.manualMissing' => '取り込む行なし',
 			'ticket.completeStamp' => '完乗',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
@@ -2881,6 +2948,8 @@ extension on TranslationsJa {
 			'prefNames.45' => '鹿児島',
 			'prefNames.46' => '沖縄',
 			'date.months.0' => '1',
+			_ => null,
+		} ?? switch (path) {
 			'date.months.1' => '2',
 			'date.months.2' => '3',
 			'date.months.3' => '4',
@@ -2903,8 +2972,6 @@ extension on TranslationsJa {
 			'pack.download' => 'ダウンロード',
 			'pack.downloading' => ({required Object percent}) => 'ダウンロード中 ${percent}%',
 			'pack.cancel' => 'キャンセル',
-			_ => null,
-		} ?? switch (path) {
 			'pack.verifying' => '検証中',
 			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
 			'pack.installedHint' => '次回起動時に自動で適用',
@@ -2986,6 +3053,9 @@ extension on TranslationsJa {
 			'station.aliases' => '別名',
 			'station.formerNames' => '旧駅名',
 			'station.listed' => ({required Object line, required Object name}) => '${line}：${name}',
+			'station.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '運転系統', ), 
+			'station.runsAs' => ({required Object name}) => '運転系統 ${name}',
+			'station.runsSpan' => ({required Object span}) => '運転系統 ${span}',
 			_ => null,
 		};
 	}

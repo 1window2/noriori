@@ -13,28 +13,21 @@ import 'emblem_art.dart';
 // 기호는 운영사 파일 → 원본의 윤곽을 옮긴 벡터 → 공통 글자 배지 차례이고, 어느 것인지는 팩의 값([LineEmblem])이 정한다 (docs/research/v1.1.0-line-emblems.md).
 // 노선 색은 경로 표시(후보 띠·타일·경로 그림·상세 구간 칩·배지·찾기 줄 배지)에만 쓴다.
 
-/// 경로 중립 두 톤(라이트·다크). 색이 없는 구간을 번갈아 칠한다. 둘 다 카드와 3:1을 넘는다.
-const routeNeutralLight = [Color(0xFF4F5A66), Color(0xFF5F7F7A)];
-const routeNeutralDark = [Color(0xFFC3C9D1), Color(0xFF86A1A8)];
+/// 경로 중립의 둘째 톤(라이트·다크). 첫째 톤은 토큰([AppTokens.routeNeutral])이다. 색이 없는 구간을 번갈아 칠한다. 둘 다 카드와 3:1을 넘는다.
+const _routeNeutralSecond = (light: Color(0xFF5F7F7A), dark: Color(0xFF86A1A8));
 
 /// [i]번째 중립 톤.
-Color routeNeutral(BuildContext context, int i) =>
-    (Theme.of(context).brightness == Brightness.dark ? routeNeutralDark : routeNeutralLight)[i.isEven ? 0 : 1];
+Color routeNeutral(BuildContext context, int i) => i.isEven
+    ? context.tokens.routeNeutral
+    : Theme.of(context).brightness == Brightness.dark
+        ? _routeNeutralSecond.dark
+        : _routeNeutralSecond.light;
 
 /// `0xRRGGBB` 값의 색. null이면 null.
 Color? colorOfHex(int? rgb) => rgb == null ? null : Color(0xFF000000 | rgb);
 
-double _luminance(Color c) {
-  double ch(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
-}
-
-/// WCAG 대비.
-double contrastOf(Color a, Color b) {
-  final x = _luminance(a);
-  final y = _luminance(b);
-  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-}
+/// WCAG 대비. 식은 지도 스포트라이트와 같은 core의 [contrastRatio]다.
+double contrastOf(Color a, Color b) => contrastRatio(a.toARGB32(), b.toARGB32());
 
 /// 칩·배지 테두리: 카드와 3:1 미만이면 그 색을 글자 쪽으로 3:1이 될 때까지 섞은 색, 아니면 null.
 Color? edgeFor(Color fill, AppTokens tokens) {
@@ -54,24 +47,10 @@ const lineEdgeDistance = 22.0;
 /// 노선을 그리는 선(띠·경로 그림·미니 그림)의 테두리. 어두운 화면에서 바탕([AppTokens.paper])과 거의 같은 색에만 두르고 색은 칩과 같다
 /// ([edgeFor]). 다른 짙은 색은 테두리 없이도 잘 보인다(사용자 결정 2026-12-23). 밝은 화면에는 두르지 않는다.
 Color? lineEdgeFor(Color line, AppTokens tokens) =>
-    _luminance(tokens.paper) < 0.5 && labDistance(line, tokens.paper) < lineEdgeDistance ? edgeFor(line, tokens) : null;
+    tokens.paper.computeLuminance() < 0.5 && colorDistance(line, tokens.paper) < lineEdgeDistance ? edgeFor(line, tokens) : null;
 
-/// 두 색의 CIE76 거리(CIELAB, D65).
-double labDistance(Color a, Color b) {
-  (double, double, double) lab(Color c) {
-    double ch(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-    double f(double v) => v > 216 / 24389 ? math.pow(v, 1 / 3).toDouble() : (24389 / 27 * v + 16) / 116;
-    final (r, g, b) = (ch(c.r), ch(c.g), ch(c.b));
-    final x = f((0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047);
-    final y = f(0.2126729 * r + 0.7151522 * g + 0.0721750 * b);
-    final z = f((0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883);
-    return (116 * y - 16, 500 * (x - y), 200 * (y - z));
-  }
-
-  final (l1, a1, b1) = lab(a);
-  final (l2, a2, b2) = lab(b);
-  return math.sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
-}
+/// 두 색의 CIE76 거리(CIELAB, D65). 식은 core의 [labDistance]다.
+double colorDistance(Color a, Color b) => labDistance(a.toARGB32(), b.toARGB32());
 
 /// 어두운 화면에서 기호 둘레에 두르는 흰 띠의 폭(기호 높이 절반의 배수). 東京メトロ 지침의 흰 원(팩의 `rim`)과 같은 굵기다.
 const emblemRim = 0.054;

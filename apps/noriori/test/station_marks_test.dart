@@ -3,7 +3,6 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
-import 'package:noriori/features/record/controller/journey_display.dart' show routeMarksProvider;
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/station_lines.dart';

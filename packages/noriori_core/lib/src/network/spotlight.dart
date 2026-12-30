@@ -297,7 +297,7 @@ const _metersPerDp = 40075016.68557849 / 512;
 
 /// 대상을 [SpotlightShape]로 푼다.
 ///
-/// [places]는 팩의 좌표 전부다. 없으면 통과역 배율은 선로 길이로 재고 [SpotlightShape.anchorHasPosition]은 거짓이다.
+/// [places]는 팩의 좌표 전부다. 없으면 역 사이를 잴 수 없어 통과역 배율은 바닥([passingZoomFloor])이고 [SpotlightShape.anchorHasPosition]은 거짓이다.
 final class SpotlightResolver {
   SpotlightResolver(this.network, this.hues, {this.places});
 
@@ -488,7 +488,7 @@ final class SpotlightResolver {
           ends: ends,
           runs: [for (final item in runs) item.run],
           from: ends.firstOrNull ?? stops.firstOrNull,
-          to: ends.length > 1 ? ends[1] : stops.firstOrNull,
+          to: ends.lastOrNull ?? stops.firstOrNull,
           loop: network.routes[routes.first]!.closed,
           date: dated,
         ),
@@ -859,8 +859,8 @@ SpotStationKeys spotStationKeys(Network network, Iterable<String> nodes) {
 
 /// 타일의 역 점과 같은 자리의 좌표(저배율 GeoJSON과 기준역 이름표). 모르면 null이다.
 ///
-/// 환승역은 승강장 묶음마다의 자리를 평균한다. 폐선이 섞인 환승역은 타일이 두 벌이라([SpotlightShape.excludedSc]), [hasClosedContent]면 모든 승강장,
-/// 아니면 지금 승강장만 본다. 지금 승강장이 없는 환승역은 모든 승강장이다. 나머지 역은 노드의 좌표다.
+/// 환승역은 승강장 묶음마다 첫 승강장 하나씩을 골라 평균한다. 폐선이 섞인 환승역은 타일이 두 벌이라([SpotlightShape.excludedSc]), [hasClosedContent]면
+/// 모든 묶음, 아니면 지금 쓰는 승강장이 하나라도 있는 묶음만 센다. 그런 묶음이 없는 환승역은 모든 묶음이다. 승강장 좌표가 없는 환승역과 나머지 역은 노드의 좌표다.
 (double lat, double lon)? spotStationPosition(Network network, String node, SpotPlaces places, {required bool hasClosedContent}) {
   final hub = spotHubOf(network, node);
   final rows = hub == null ? const <StationPlatform>[] : places.platformsOf(hub);

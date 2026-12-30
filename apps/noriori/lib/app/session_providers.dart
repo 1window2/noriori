@@ -340,6 +340,9 @@ StationMarks _stationMarks(Ref ref, {required Set<String>? alighted, required Se
 /// 환승역 방문 토글이 쓴다 (DESIGN §7.5)
 final stationHubsProvider = FutureProvider<Map<String, String>>((ref) => ref.watch(packReaderProvider).stationHubs());
 
+/// 팩의 노선·계통 색·기호 표. 표가 빈 팩이면 빈 것이다. 경로 표시와 지도 스포트라이트가 같은 색을 쓴다.
+final routeMarksProvider = FutureProvider<RouteMarks>((ref) => ref.watch(packReaderProvider).routeMarks());
+
 /// 오늘 지도의 탄 구간 갈래(JR·JR 외·폐선). 환승역 방문 토글이 승하차한 갈래를 가린다.
 final riddenEdgeTonesProvider = Provider<RiddenEdgeTones>(
   (ref) => riddenEdgeTones(

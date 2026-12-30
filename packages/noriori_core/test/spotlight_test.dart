@@ -262,6 +262,15 @@ void main() {
       expect(_spot(network, const SpotLine('l1'), day: '2020-05-05').editionDay, isNull, reason: '지금과 같은 모습이면 날짜를 적지 않는다');
     });
 
+    test('세 토막으로 끊긴 노선(信越本線)의 구간 이름은 첫 토막의 처음과 마지막 토막의 끝이다', () {
+      final long = _route('r1', 'l1', 1, 'a b c d e f g h');
+      final gone = [('l1', _during('1900-01-01', '1997-10-01')), ('l2', _during('1997-10-01'))];
+      final spot = _spot(_network([long, _route('r2', 'l2', 90, 'x y')], owners: {'r1-1': gone, 'r1-4': gone}), const SpotLine('l1'));
+      expect([for (final run in spot.active.runs) [for (final station in run.stations) station.node]], [['a', 'b'], ['c', 'd', 'e'], ['f', 'g', 'h']]);
+      expect(spot.active.label((node) => node), 'a–h');
+      expect(spot.active.ends, {'a', 'b', 'c', 'e', 'f', 'h'});
+    });
+
     test('판에 없는 대상은 null이다', () {
       final resolver = SpotlightResolver(_network([abc]), LineHues.empty);
       expect([resolver.resolve(const SpotLine('x')), resolver.resolve(const SpotService('x')), resolver.resolve(const SpotTrain('x'))], everyElement(isNull));

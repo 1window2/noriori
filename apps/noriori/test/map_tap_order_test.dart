@@ -177,8 +177,8 @@ void main() {
             14, ['case', one, 4 / 7, 1],
           ]);
         }
-        // 일반 짝은 원 층과 같이 배율 제한·필터 없이 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
-        expect(plain.containsKey('minzoom'), hub.containsKey('minzoom'));
+        // 일반 짝은 원이 보이기 시작하는 배율부터 원과 같은 필터로 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
+        expect(plain['minzoom'], 8.5);
         expect(plain['filter'], hub['filter']);
         expect(solo['minzoom'], soloTileMinZoom);
         expect(solo['filter'], noneFilter);

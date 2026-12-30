@@ -320,7 +320,7 @@ class _StopRow extends StatelessWidget {
   /// 같은 역을 다시 지난 자리의 「n번째」와, 서지 않고 지난 역의 「통과」. 없으면 빈 글이다.
   final String note;
 
-  /// 열차나 계통이 서지 않고 지난 역이라 이름을 흐리게 적는다.
+  /// 열차나 계통이 서지 않고 지난 역이라 이름을 한 단계 작고 흐리게 적는다. 끊는 자리로 고르면 서는 역과 같은 글자다.
   final bool passes;
   final String km;
   final bool end;
@@ -335,7 +335,8 @@ class _StopRow extends StatelessWidget {
     final t = context.t.split;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final color = !enabled ? tokens.textClosed : passes ? tokens.textMuted : tokens.text;
+    final passing = passes && !cut;
+    final color = !enabled ? tokens.textClosed : passing ? tokens.textPassing : tokens.text;
     final spoken = [
       name,
       if (note.isNotEmpty) note,
@@ -372,9 +373,13 @@ class _StopRow extends StatelessWidget {
                     TextSpan(children: [
                       TextSpan(text: name),
                       if (note.isNotEmpty)
-                        TextSpan(text: '  $note', style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                        TextSpan(text: '  $note', style: text.bodySmall?.copyWith(color: passing ? tokens.textPassing : tokens.textMuted)),
                     ]),
-                    style: text.titleMedium?.copyWith(fontWeight: end || cut ? FontWeight.w700 : FontWeight.w500, color: color),
+                    style: text.titleMedium?.copyWith(
+                      fontSize: passing ? 14 : null,
+                      fontWeight: end || cut ? FontWeight.w700 : FontWeight.w500,
+                      color: color,
+                    ),
                   ),
                 ),
                 if (cut) Icon(Icons.content_cut, size: 18, color: tokens.lineRidden),

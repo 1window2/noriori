@@ -1,0 +1,494 @@
+import 'dart:convert';
+import 'dart:math' show Point;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/spotlight_provider.dart';
+import 'package:noriori/app/theme/tokens.dart';
+import 'package:noriori/features/map/map_filters.dart';
+import 'package:noriori/features/map/map_layer_ids.dart';
+import 'package:noriori/features/map/spotlight_layers.dart';
+import 'package:noriori/features/map/ui/map_home_screen.dart';
+import 'package:noriori/features/map/ui/map_legend_sheet.dart';
+import 'package:noriori/features/record/controller/station_detail_controller.dart' show stationPanelProvider;
+import 'package:noriori/features/record/ui/continue_sheet.dart';
+import 'package:noriori/features/record/ui/map_spotlight_card.dart';
+import 'package:noriori/features/record/ui/station_panel.dart';
+import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart';
+
+import 'real_pack_rig.dart';
+import 'station_rig.dart';
+import 'train_rig.dart';
+import 'whole_words.dart';
+
+// 지도 스포트라이트 (DESIGN §7.2 「지도 스포트라이트」). 실제 판과 실제 경로로 돌고 지도 엔진만 가짜다.
+
+const _sanyo = SpotLine('l_sanyo_main_line');
+const _haruka = SpotTrain('nt_haruka');
+
+extension on StationApp {
+  /// 지도에서 바로 [target]을 비춘다.
+  Future<void> spot(MapSpotlightTarget target) async {
+    openSpotlight(tester.element(find.byType(MapHomeScreen)), tester.state<ConsumerState>(find.byType(MapHomeScreen)).ref, target);
+    await settle(50);
+  }
+
+  MapSpotlightTarget? get target => container.read(spotlightProvider);
+  SpotlightShape get shape => container.read(spotlightShapeProvider).value!;
+
+  /// 지도의 [at]을 누른다. 그 자리의 [layer]에 [properties]의 점이 있다.
+  Future<void> tapMap(Map<String, Object?>? properties, {String layer = spotStopLayer}) async {
+    map.features = {if (properties != null) layer: [{'properties': properties}]};
+    map.asked.clear();
+    map.onMapClickPlatform({'point': const Point<double>(180, 200), 'latLng': const LatLng(35, 135)});
+    await settle(10);
+  }
+}
+
+/// 필터가 고르는 구간·역의 정수 열쇠.
+Set<int> _numbers(Object? filter) => {for (final hit in RegExp(r'"(\d+)"').allMatches(jsonEncode(filter))) int.parse(hit.group(1)!)};
+
+/// 이 층은 아무것도 고르지 않는다.
+bool _empty(Object? filter) => filter == null || jsonEncode(filter) == jsonEncode(noneFilter);
+
+void main() {
+  late RealPack rig;
+  setUpAll(() async {
+    await loadAppFont();
+    if (noPack == null) rig = await RealPack.open();
+  });
+  tearDownAll(() async {
+    if (noPack == null) await rig.close();
+  });
+
+  final t = AppLocale.ko.buildSync();
+
+  Future<void> onMap(WidgetTester tester, Future<void> Function(StationApp app) body,
+      {Size size = const Size(390, 844), AppLocale locale = AppLocale.ko, double scale = 1}) async {
+    final app = await pumpStationApp(tester, rig, size: size, locale: locale, scale: scale);
+    try {
+      await body(app);
+    } finally {
+      await app.close();
+    }
+  }
+
+  testWidgets('비추면 배경을 흐린 철도망으로 바꾸고 역·이름·승차를 숨기며, 끝내면 모두 되돌린다', skip: noPack != null, (tester) async {
+    // 山陽本線의 앞 한 구간을 탄 기록이 있다
+    final route = rig.network.routes.values.firstWhere((route) => route.lineId == 'l_sanyo_main_line');
+    final stops = [for (final stop in rig.network.stops(route.id)) if (rig.network.isShown(stop.node)) stop.node];
+    final ride = Ride(
+      rideId: const RideId('spot-1'),
+      legs: [
+        RideLeg(
+          seq: 0,
+          lineId: LineId(route.lineId),
+          routeId: RouteId(route.id),
+          fromNode: NodeId(stops[0]),
+          toNode: NodeId(stops[1]),
+          direction: null,
+          lineLabel: 'x',
+          fromLabel: 'a',
+          toLabel: 'b',
+        ),
+      ],
+      dateInput: '2024-05-01',
+      datasetVersion: rig.session.pack.edition,
+      createdAt: 1,
+      updatedAt: 1,
+      deviceId: 'd',
+    );
+    await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: [ride])));
+    await onMap(tester, (app) async {
+      // 단독 보기를 켠 채 들어온다. 값은 그대로이고 지도에서만 걷는다
+      app.container.read(soloLineIdProvider.notifier).set('l_yamanote_line');
+      await app.settle(30);
+      final painted = _numbers([for (final layer in rideLineLayers) app.map.filters[layer]]);
+      expect(_empty(app.map.filters[railSoloLayer]), isFalse);
+
+      await app.spot(const MapSpotlightTarget(ref: _sanyo, anchorNodeId: 'n_hiroshima'));
+      expect(app.container.read(soloLineIdProvider), 'l_yamanote_line');
+      expect(_empty(app.map.filters[railSoloLayer]), isTrue);
+      expect(_numbers([for (final layer in rideLineLayers) app.map.filters[layer]]), isEmpty, reason: '내 기록은 숨긴다');
+      expect(app.map.visible[railDimLayer], isTrue);
+      for (final (layer, _) in spotHiddenLayers) {
+        expect(app.map.visible[layer], isFalse, reason: layer);
+      }
+      expect(_numbers(app.map.filters[spotCoreLayer]), app.shape.active.edges.keys.toSet().difference(app.shape.active.closedEdges));
+      expect(_empty(app.map.filters[spotStopLayer]), isFalse);
+
+      await tester.tap(keyed('spotlight-close'));
+      await app.settle(50);
+      expect(app.target, isNull);
+      expect(app.map.visible[railDimLayer], isFalse);
+      expect(app.map.visible[stationLayer], isTrue);
+      expect(_empty(app.map.filters[spotCoreLayer]), isTrue);
+      expect(_empty(app.map.filters[railSoloLayer]), isFalse, reason: '단독 보기가 돌아온다');
+      expect(_numbers([for (final layer in rideLineLayers) app.map.filters[layer]]), painted);
+      app.container.read(soloLineIdProvider.notifier).set(null);
+      await app.settle(30);
+      expect(_numbers([for (final layer in rideLineLayers) app.map.filters[layer]]), isNotEmpty);
+    });
+  });
+
+  testWidgets('기준역 그림을 다 올린 뒤에 그 이름을 쓰는 출처를 채운다. 스타일을 다시 실으면 그림도 다시 올린다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      app.map.fed.clear();
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      void ordered() {
+        final source = app.map.fed.lastIndexOf(spotAnchorSource);
+        final feature = (app.map.sources[spotAnchorSource]!['features'] as List).single as Map;
+        for (final name in (feature['properties'] as Map).values) {
+          expect(app.map.fed.indexOf(name as String), inInclusiveRange(0, source - 1), reason: name);
+        }
+      }
+
+      ordered();
+      app.map.fed.clear();
+      app.map.styleLoaded();
+      await app.settle(50);
+      ordered();
+      // 통합 노드·승강장·역의 필터는 겹쳐 그리지 않는 조건을 지킨다
+      for (final layer in spotStationLayers) {
+        final hub = app.map.filters[spotHubLayer(layer)], own = app.map.filters[layer];
+        if (!_empty(hub)) expect(jsonEncode(hub), contains('"sc"'), reason: layer);
+        if (!_empty(own)) expect(jsonEncode(own), contains(jsonEncode(['!', ['has', 'sh']])), reason: layer);
+      }
+    });
+  });
+
+  testWidgets('뒤로는 세 걸음이다: 고른 역을 놓고, 노선 목록을 접고, 끝낸다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      expect(find.byType(MapSpotlightCard), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing, reason: '아래 탭을 숨긴다');
+      await tester.tap(keyed('spotlight-lines'));
+      await app.settle(4);
+      expect(keyed('spotlight-line-list'), findsOneWidget);
+
+      final stop = app.shape.active.stops.firstWhere((node) => node != 'n_kyoto' && !app.shape.active.ends.contains(node));
+      final hub = rig.network.data.hubs[stop];
+      await app.tapMap(hub == null ? {'g': rig.network.siteOf(stop)} : {'sh': hub}, layer: hub == null ? spotStopLayer : spotHubLayer(spotStopLayer));
+      expect(app.container.read(spotlightPickProvider), stop);
+      expect(keyed('spotlight-station'), findsOneWidget);
+      expect(keyed('spotlight-anchor'), findsNothing);
+      // 스포트라이트의 역 층만 묻는다
+      expect(app.map.asked.expand((layers) => layers).every((layer) => layer.startsWith('spot-')), isTrue);
+
+      expect(await app.back(), isTrue);
+      expect(app.container.read(spotlightPickProvider), isNull);
+      expect(keyed('spotlight-anchor'), findsOneWidget);
+      expect(keyed('spotlight-line-list'), findsOneWidget);
+      expect(await app.back(), isTrue);
+      expect(keyed('spotlight-line-list'), findsNothing);
+      expect(app.target, isNotNull);
+      expect(await app.back(), isTrue);
+      expect(app.target, isNull);
+      expect(find.byType(MapSpotlightCard), findsNothing);
+      expect(app.path, '/map');
+    });
+  });
+
+  testWidgets('빈 곳이나 대상 밖을 누르면 고른 역을 놓는다. 노선·역 시트는 열리지 않는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      final stop = app.shape.active.ends.firstWhere((node) => node != 'n_kyoto');
+      await app.tapMap({'node': stop}, layer: spotFarDotLayer);
+      expect(app.container.read(spotlightPickProvider), stop);
+      await app.tapMap(null);
+      expect(app.container.read(spotlightPickProvider), isNull);
+      app.map.features = {railLayer: [{'properties': {'n': 1}}]};
+      app.map.onMapClickPlatform({'point': const Point<double>(100, 100), 'latLng': const LatLng(35, 135)});
+      await app.settle(10);
+      expect(app.container.read(stationPanelProvider), isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+  });
+
+  testWidgets('밑에 있던 역 상세 패널은 스포트라이트 동안 숨고 뒤로에 끼어들지 않으며, 끝나면 그대로 있다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      tester.widget<MapHomeScreen>(find.byType(MapHomeScreen)).onFeature!(const MapFeature.platform(['n_hamada'], at: Offset(100, 100)));
+      await app.settle(30);
+      expect(find.byType(StationPanel), findsOneWidget);
+      await app.spot(const MapSpotlightTarget(ref: _sanyo));
+      expect(find.byType(MapSpotlightCard), findsOneWidget);
+      expect(find.byType(StationPanel).hitTestable(), findsNothing);
+      expect(find.byType(ContinueSheet).hitTestable(), findsNothing);
+      expect(await app.back(), isTrue);
+      expect(app.target, isNull);
+      expect(app.container.read(stationPanelProvider), isNotNull, reason: '패널은 닫히지 않았다');
+      expect(find.byType(StationPanel), findsOneWidget);
+    });
+  });
+
+  testWidgets('카드: 노선은 기호와 역 수, 열차는 기호 없이 정차·통과 수. 좌표 없는 기준역은 다시 맞추지 않는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      await app.spot(const MapSpotlightTarget(ref: _sanyo, anchorNodeId: 'n_hiroshima'));
+      final card = find.byType(MapSpotlightCard);
+      Finder within(String text) => find.descendant(of: card, matching: shown(text));
+      expect(within(t.spotlight.mode), findsOneWidget);
+      expect(within('산요 본선'), findsWidgets);
+      expect(within(t.spotlight.stations(n: app.shape.active.stops.length)), findsOneWidget);
+      expect(within('○'), findsNothing, reason: '노선은 모든 역에 선다');
+      expect(within('히로시마 · ${t.spotlight.anchor}'), findsOneWidget);
+      expect(keyed('spotlight-record'), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byTooltip(t.mapSheet.lineInfo(line: '산요 본선'))), findsOneWidget);
+
+      final before = app.map.moves.length;
+      await tester.tap(keyed('spotlight-anchor'));
+      await app.settle(10);
+      expect(app.map.moves.length, greaterThan(before));
+
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto', recordable: false));
+      expect(within('하루카'), findsWidgets);
+      expect(within('○ ${t.spotlight.stops(n: app.shape.active.stops.length + app.shape.active.partialStops.length)}'), findsOneWidget);
+      expect(within('• ${t.spotlight.passes(n: app.shape.active.passes.length)}'), findsOneWidget);
+      expect(keyed('spotlight-record'), findsNothing);
+      expect(find.descendant(of: card, matching: find.byIcon(Icons.info_outline)), findsNothing);
+      expect(keyed('spotlight-strip'), findsOneWidget);
+
+      // 하루카가 서지 않고 지나는 역
+      await app.spot(MapSpotlightTarget(ref: _haruka, anchorNodeId: app.shape.active.passes.first));
+      expect(within('${t.spotlight.anchor} · ${t.spotlight.pass}'), findsOneWidget);
+      // 경로 밖의 역
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_hamada'));
+      expect(within('${t.spotlight.anchor} · ${t.spotlight.outside}'), findsOneWidget);
+      expect(app.shape.anchorHasPosition, isTrue);
+      // 좌표를 모르는 역
+      await app.spot(const MapSpotlightTarget(ref: _sanyo, anchorNodeId: 'n_louvre_ten'));
+      expect(app.shape.anchorHasPosition, isFalse);
+      expect(within(t.spotlight.noPosition), findsOneWidget);
+      expect(keyed('spotlight-anchor'), findsNothing);
+      expect(app.map.sources[spotAnchorSource]!['features'], isEmpty);
+    });
+  });
+
+  testWidgets('카드의 회사는 비춘 구간을 맡은 회사만이다: 다른 갈래나 노선의 다른 구간만 맡은 회사는 없다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      final card = find.byType(MapSpotlightCard);
+      Finder sub(String text) => find.descendant(of: card, matching: shown(text, exact: true));
+      await app.spot(const MapSpotlightTarget(ref: SpotTrain('nt_odoriko'), anchorNodeId: 'n_atami'));
+      expect(sub('JR 동일본 · 이즈큐 · 도쿄–이즈큐시모다'), findsOneWidget);
+      final shuzenji = app.shape.branches.indexWhere((branch) => branch.ends.contains('n_shuzenji'));
+      app.container.read(spotlightProvider.notifier).showBranch(shuzenji);
+      await app.settle(40);
+      expect(find.descendant(of: card, matching: shown('이즈하코네 철도')), findsOneWidget);
+      expect(find.descendant(of: card, matching: shown('이즈큐 ·')), findsNothing);
+      // 비와코선은 도카이도 본선의 JR 서일본 구간이다
+      await app.spot(const MapSpotlightTarget(ref: SpotService('s_biwako')));
+      expect(find.descendant(of: card, matching: shown('JR 서일본')), findsOneWidget);
+      expect(find.descendant(of: card, matching: shown('JR 도카이')), findsNothing);
+      expect(find.descendant(of: card, matching: shown('JR 동일본')), findsNothing);
+    });
+  });
+
+  testWidgets('범례는 지금 대상에 나오는 기호만 적고, 대상 맞춤 단추는 스포트라이트에만 있다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      expect(find.byTooltip(t.spotlight.fit), findsNothing);
+      await app.spot(const MapSpotlightTarget(ref: _sanyo));
+      final button = find.byTooltip(t.spotlight.fit);
+      expect(tester.getSize(find.ancestor(of: button, matching: find.byType(IconButton))), const Size(48, 48));
+      expect(tester.getRect(button).bottom, lessThanOrEqualTo(tester.getRect(find.byTooltip(t.map.wholeJapan)).top));
+      final moves = app.map.moves.length;
+      await tester.tap(button);
+      await app.settle(10);
+      expect(app.map.moves.length, greaterThan(moves));
+
+      SpotlightMarks marks() => tester.widget<MapLegendAnchor>(find.byType(MapLegendAnchor)).spot!;
+      expect((marks().pass, marks().anchor, marks().alt), (false, false, false));
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      expect((marks().stop, marks().pass, marks().anchor), (true, true, true));
+      await tester.tap(keyed('spotlight-close'));
+      await app.settle(30);
+      expect(tester.widget<MapLegendAnchor>(find.byType(MapLegendAnchor)).spot, isNull);
+    });
+  });
+
+  testWidgets('역 상세의 지도 단추: 돌아오면 역 상세이고, 스포트라이트 위에 연 역 상세에서는 대상만 바꾸며 처음 화면으로 돌아간다', skip: noPack != null, (tester) async {
+    await openAt(tester, rig, '/station/n_kyoto', (app) async {
+      Finder mapOf(String key) => find.descendant(of: keyed(key), matching: find.byIcon(Icons.map_outlined));
+      await tester.tap(mapOf('station-line-l_nara_line'));
+      await app.settle(50);
+      expect(app.path, '/map');
+      expect(app.target!.ref, const SpotLine('l_nara_line'));
+      expect(app.target!.anchorNodeId, isNotNull);
+      final stop = app.shape.active.ends.firstWhere((node) => node != app.shape.matchedAnchorNodeId);
+      await app.tapMap({'node': stop}, layer: spotFarDotLayer);
+      await tester.tap(keyed('spotlight-station'));
+      await app.settle(50);
+      expect(app.path, '/station/$stop');
+      final other = find.byIcon(Icons.map_outlined).at(1);
+      await tester.ensureVisible(other);
+      await app.settle(4);
+      await tester.tap(other);
+      await app.settle(50);
+      expect(app.path, '/map');
+      expect(app.target!.anchorNodeId, stop);
+      await tester.tap(keyed('spotlight-close'));
+      await app.settle(50);
+      expect(app.path, '/station/n_kyoto', reason: '처음 돌아갈 화면이 남아 있다');
+
+      // 머리글의 지도 단추는 역으로 옮기는 것이라 스포트라이트를 끝내고 돌아갈 화면도 버린다
+      await tester.tap(mapOf('station-line-l_nara_line'));
+      await app.settle(50);
+      await app.tapMap({'node': stop}, layer: spotFarDotLayer);
+      await tester.tap(keyed('spotlight-station'));
+      await app.settle(50);
+      await tester.tap(find.byTooltip(t.search.showOnMap).first);
+      await app.settle(50);
+      expect(app.path, '/map');
+      expect(app.target, isNull);
+      expect(app.container.read(spotlightReturnProvider).hasRoute, isFalse);
+      expect(app.container.read(stationPanelProvider), isNotNull);
+    });
+  });
+
+  testWidgets('찾기의 노선·계통·열차 줄에 지도 단추가 있고, 돌아오면 찾기다. 고르기만 하는 찾기에는 없다', skip: noPack != null, (tester) async {
+    await openAt(tester, rig, '/search', (app) async {
+      for (final (text, kind) in [('산요 본선', SpotLine), ('사이쿄선', SpotService), ('하루카', SpotTrain)]) {
+        await tester.enterText(find.byType(TextField), text);
+        await app.settle(40);
+        await tester.tap(find.byIcon(Icons.map_outlined).first);
+        await app.settle(50);
+        expect(app.path, '/map', reason: text);
+        expect(app.target?.ref.runtimeType, kind, reason: text);
+        expect(app.target?.recordable, isTrue, reason: text);
+        await tester.tap(keyed('spotlight-close'));
+        await app.settle(40);
+        expect(app.path, '/search', reason: text);
+      }
+    });
+  });
+
+  for (final (size, scale) in const [(Size(320, 568), 1.2), (Size(844, 390), 1.0)]) {
+    testWidgets('카드는 지도의 60%를 넘지 않고 넘치지 않는다. 단추 셋은 카드 위에 있다 (${size.width.toInt()}×${size.height.toInt()})', skip: noPack != null, (tester) async {
+      for (final locale in AppLocale.values) {
+        await onMap(tester, size: size, scale: scale, locale: locale, (app) async {
+          for (final target in const [
+            MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'),
+            MapSpotlightTarget(ref: SpotTrain('nt_shonan'), anchorNodeId: 'n_hamada'),
+            MapSpotlightTarget(ref: _sanyo, anchorNodeId: 'n_louvre_ten'),
+            MapSpotlightTarget(ref: SpotService('s_saikyo')),
+          ]) {
+            await app.spot(target);
+            expect(tester.takeException(), isNull, reason: '$locale ${target.ref}');
+            if (keyed('spotlight-lines').evaluate().isNotEmpty) {
+              await tester.ensureVisible(keyed('spotlight-lines'));
+              await app.settle(2);
+              await tester.tap(keyed('spotlight-lines'));
+              await app.settle(6);
+            }
+            expect(tester.takeException(), isNull, reason: '$locale ${target.ref} 펼침');
+            final card = tester.getRect(find.descendant(of: find.byType(MapSpotlightCard), matching: find.byType(DecoratedBox)).first);
+            expect(card.height, lessThanOrEqualTo(size.height * MapSpotlightCard.maxShare + .5), reason: '$locale');
+            expect(tester.getSize(keyed('spotlight-close')), const Size(48, 48));
+            await tester.tap(keyed('spotlight-close'));
+            await app.settle(20);
+          }
+        });
+      }
+    });
+  }
+
+  testWidgets('화면 읽기: 카드의 역 줄과 노선 수는 누를 수 있는 이름을 갖는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      final handle = tester.ensureSemantics();
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      final anchor = find.bySemanticsLabel(RegExp('^교토, ${t.spotlight.anchor}, .*'));
+      expect(anchor, findsOneWidget);
+      expect(tester.getSemantics(anchor).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(find.bySemanticsLabel(RegExp(RegExp.escape(t.spotlight.linesOpen))), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  group('층 하나와 그림의 실패', () {
+    testWidgets('필터 하나가 실패해도 나머지 층은 갱신된다', skip: noPack != null, (tester) async {
+      await onMap(tester, (app) async {
+        app.map.broken.add(stationLayer);
+        app.map.filters.clear();
+        app.container.read(soloLineIdProvider.notifier).set('l_yamanote_line');
+        await app.settle(40);
+        expect(app.map.filters, isNot(contains(stationLayer)));
+        expect(_empty(app.map.filters[railSoloLayer]), isFalse);
+        expect(app.map.filters, contains(hubNodeLayer));
+        // 고쳐지면 다음 갱신이 못 보낸 것을 다시 보낸다
+        app.map.broken.clear();
+        app.container.read(soloLineIdProvider.notifier).set('l_nara_line');
+        await app.settle(40);
+        expect(app.map.filters, contains(stationLayer));
+      });
+    });
+
+    for (final (failures, tries) in const [(2, true), (50, false)]) {
+      testWidgets('표식 그림이 $failures번 실패하면 ${tries ? '다시 올려 채운다' : '세 번만 해 보고 지도는 그대로 그린다'}', skip: noPack != null, (tester) async {
+        await onMap(tester, (app) async {
+          app.map
+            ..images.clear()
+            ..filters.clear()
+            ..imageFailures = failures;
+          app.map.styleLoaded();
+          await app.settle(60);
+          expect(app.map.images, tries ? isNotEmpty : isEmpty);
+          if (!tries) expect(app.map.imageFailures, failures - 3);
+          expect(app.map.filters, contains(stationLayer));
+        });
+      });
+    }
+  });
+
+  testWidgets('단독 보기와 「승차만」을 함께 켜면 그 노선의 탄 역만 남는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      // 앞 시험이 저장한 山陽本線 두 역이 탄 역의 전부다
+      await tester.tap(find.text(t.map.chip.ridden));
+      await app.settle(40);
+      final ridden = _numbers(app.map.filters[stationLayer]);
+      expect(ridden, isNotEmpty);
+      app.container.read(soloLineIdProvider.notifier).set('l_sanyo_main_line');
+      await app.settle(40);
+      expect(_numbers(app.map.filters[stationLayer]), ridden, reason: '탄 역이 모두 이 노선에 있다');
+      expect((app.map.sources[soloLabelsSource]!['features'] as List).length, lessThanOrEqualTo(2));
+      app.container.read(soloLineIdProvider.notifier).set('l_yamanote_line');
+      await app.settle(40);
+      expect(_numbers(app.map.filters[stationLayer]), isEmpty, reason: '이 노선에는 탄 역이 없다');
+      expect(app.map.sources[soloLabelsSource]!['features'], isEmpty);
+    });
+  });
+
+  testWidgets('단독 보기에 연도를 켜면 저배율에도 그해에 있던 역만 남고, 역 이름을 꺼도 점은 남는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      Set<String> dots() => {
+            for (final feature in app.map.sources[soloLabelsSource]!['features'] as List) ((feature as Map)['properties'] as Map)['name'] as String,
+          };
+      // 留萌本線의 留萌–増毛는 2016년에 없어졌다
+      app.container.read(soloLineIdProvider.notifier).set('l_rumoi_main_line');
+      await app.settle(40);
+      expect(dots(), contains('마시케'));
+      await tester.tap(find.text(t.map.chip.year));
+      await app.settle(40);
+      void slide(int year) => tester.widget<Slider>(find.byType(Slider)).onChanged!(year.toDouble());
+      slide(2010);
+      await app.settle(40);
+      expect(dots(), contains('마시케'));
+      slide(2020);
+      await app.settle(40);
+      expect(dots(), isNot(contains('마시케')));
+      expect(dots(), isNotEmpty);
+      expect(app.map.visible[soloStationDotLayer], isTrue);
+    });
+  });
+
+  test('스포트라이트의 색: 정차역은 글자색 테, 통과역은 흐린 점이고 테가 없다', () {
+    for (final tokens in [AppTokens.light, AppTokens.dark]) {
+      final pass = spotPassProperties(tokens);
+      expect(pass['circle-radius'], 2);
+      expect(pass.keys, isNot(contains('circle-stroke-width')));
+      expect(pass['circle-color'], isNot(spotLineProperties(spotCoreLayer, tokens)['line-color']));
+    }
+  });
+}

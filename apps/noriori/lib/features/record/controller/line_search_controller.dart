@@ -5,7 +5,7 @@ import 'package:noriori_store/noriori_store.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../i18n/strings.g.dart';
-import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
+import 'journey_display.dart' show sameNamedProvider;
 
 /// 검색 결과 한 줄. 역을 찾으면 그 역을 지나는 노선마다 한 줄이다.
 final class SearchRow {

@@ -44,6 +44,7 @@ import '../features/stats/ui/years_screen.dart';
 import '../i18n/strings.g.dart';
 import 'log.dart';
 import 'session_providers.dart';
+import 'spotlight_provider.dart';
 import 'theme/app_theme.dart';
 import 'widgets/notice_snack.dart';
 
@@ -363,6 +364,8 @@ class _TabShell extends ConsumerWidget {
       (Icons.bar_chart_outlined, tabs.stats),
       (Icons.tune, tabs.settings),
     ];
+    // 스포트라이트는 카드 하나로 닫는다. 탭을 옮길 수 없어 감춘 대상이 다른 화면 뒤에 남지 않는다
+    final spotlit = shell.currentIndex == 0 && ref.watch(spotlightProvider) != null;
     // Android 뒤로: 다른 탭에서는 지도 탭으로 돌아가고(탭마다 보던 화면은 그대로) 지도 탭에서는 앱을 나간다.
     // 탭 안에 쌓인 화면·시트·펼친 이어서 타기 목록은 안쪽 내비게이터가 먼저 닫는다
     return PopScope(
@@ -374,7 +377,7 @@ class _TabShell extends ConsumerWidget {
       body: shell,
       // 안쪽 화면이 아니라 셸에 달아 셸의 스낵바(되돌리기 등)가 뜨면 단추가 그 위로 비켜선다 (13회차)
       floatingActionButton: shell.currentIndex == 1 && location == '/record' ? const RecordAddButton() : null,
-      bottomNavigationBar: DecoratedBox(
+      bottomNavigationBar: spotlit ? null : DecoratedBox(
         decoration: BoxDecoration(
           color: tokens.paper,
           border: Border(top: BorderSide(color: tokens.hairline)),

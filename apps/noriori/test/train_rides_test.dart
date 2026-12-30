@@ -32,7 +32,7 @@ void main() {
   var made = 0;
 
   /// [train]의 [from]에서 [to]까지 탄 기록. [as]를 주면 그 ID로 적는다(판에서 빠진 열차).
-  Ride ride(String train, String from, String to, {String date = '2026-12-20', String? as, RideId? journey, int? seq}) {
+  Ride ride(String train, String from, String to, {String date = '2026-12-20', String? as, RideId? journey, int? seq, List<NodeId> transfers = const []}) {
     final legs = NamedTrains.of(rig.network).resolve(train, from, to, date: DateSpan.parse(date)).initial!.legs;
     final names = rig.book;
     final id = RideId('ride-${made++}');
@@ -50,6 +50,7 @@ void main() {
       dateInput: date,
       journeyId: journey,
       journeySeq: seq,
+      transferNodes: transfers,
       namedTrainId: NamedTrainId(as ?? train),
     );
   }
@@ -289,22 +290,89 @@ void main() {
       });
     });
 
-    testWidgets('환승한 역: 열차가 지나친 역은 통과라고 적고, 고르면 저장 전에 알리고 열차를 뗀다', skip: noPack != null, (tester) async {
-      final it = ride('nt_haruka', 'n_shin_osaka', 'n_kansai_airport');
-      await edit(tester, it, (app) async {
-        await tap(app, find.byKey(const PageStorageKey<String>('transfers')));
-        Finder box(String name) => find.byWidgetPredicate((w) => w is CheckboxListTile && w.title is Text && (w.title! as Text).data!.startsWith(name));
-        Finder passed(String name, [String text = '통과']) => find.descendant(of: box(name), matching: shown(text, exact: true));
-        expect(passed('신이마미야'), findsOneWidget);
-        expect(passed('텐노지'), findsNothing);
-        await tap(app, box('텐노지'));
-        expect(passed('신이마미야'), findsOneWidget);
-        await tap(app, box('신이마미야'));
-        expect(passed('신이마미야', '통과 · 하루카 표시 해제'), findsOneWidget);
-        await tap(app, box('신이마미야'));
-        expect(passed('신이마미야'), findsOneWidget);
-        await tap(app, saveButton());
-        expect((await stored(app, it)).namedTrainId?.value, 'nt_haruka');
+    group('환승한 역과 열차의 통과역', () {
+      Finder box(String name) => find.byWidgetPredicate((w) => w is CheckboxListTile && w.title is Text && (w.title! as Text).data == name);
+      Finder passed(String name, [String text = '통과']) => find.descendant(of: box(name), matching: shown(text, exact: true));
+      Future<void> expand(StationApp app) => tap(app, find.byKey(const PageStorageKey<String>('transfers')));
+
+      testWidgets('열차가 지나친 역은 목록에 없고, 열차 지정을 해제하면 바로 보인다. 그 역을 고른 채 원래대로 돌리면 열차 표시 해제를 알린다', skip: noPack != null, (tester) async {
+        final it = ride('nt_haruka', 'n_shin_osaka', 'n_kansai_airport');
+        await edit(tester, it, size: const Size(390, 6000), (app) async {
+          await expand(app);
+          expect(box('텐노지'), findsOneWidget);
+          expect(box('신이마미야'), findsNothing);
+          await tap(app, keyed('ride-train-release'));
+          expect(box('신이마미야'), findsOneWidget);
+          expect(passed('신이마미야'), findsNothing, reason: '열차를 떼면 지나친 역이 없다');
+          await tap(app, box('신이마미야'));
+          await tap(app, find.text(t.editRide.reset));
+          expect(keyed('ride-train-released'), findsOneWidget);
+          expect(passed('신이마미야', '통과 · 하루카 표시 해제'), findsOneWidget);
+          await tap(app, box('신이마미야'));
+          expect(keyed('ride-train-released'), findsNothing);
+          expect(box('신이마미야'), findsNothing, reason: '저장된 적 없는 통과역은 풀면 다시 숨는다');
+          await tap(app, saveButton());
+          expect((await stored(app, it)).namedTrainId?.value, 'nt_haruka');
+        });
+      });
+
+      testWidgets('저장된 통과역은 열차가 정해져 있어도 남고, 풀 수 있다', skip: noPack != null, (tester) async {
+        final it = ride('nt_haruka', 'n_shin_osaka', 'n_kansai_airport', transfers: const [NodeId('n_shin_imamiya')]);
+        await edit(tester, it, size: const Size(390, 6000), (app) async {
+          await expand(app);
+          expect(tester.widget<CheckboxListTile>(box('신이마미야')).value, isTrue);
+          expect(passed('신이마미야'), findsOneWidget);
+          await tap(app, box('신이마미야'));
+          expect(tester.widget<CheckboxListTile>(box('신이마미야')).value, isFalse);
+        });
+      });
+
+      testWidgets('정차역을 모르는 열차는 지나친 역도 모르므로 역이 모두 남는다', skip: noPack != null, (tester) async {
+        const date = '2023-05-05';
+        final trains = NamedTrains.of(rig.network);
+        final train = trains.train('nt_unazuki')!;
+        final edition = train.editions[trains.editionOn(train, DateSpan.parse(date)).index];
+        expect(edition.stopsKnown, isFalse);
+        final it = ride(train.id, edition.paths.first.parts.first.from, edition.paths.first.parts.last.to, date: date);
+        await edit(tester, it, size: const Size(390, 6000), (app) async {
+          await expand(app);
+          expect(find.byType(CheckboxListTile), findsWidgets);
+          expect(find.descendant(of: find.byType(CheckboxListTile), matching: shown('통과', exact: true)), findsNothing);
+        });
+      });
+
+      testWidgets('일부 열차만 서는 역은 지나친 역이 아니라 남는다', skip: noPack != null, (tester) async {
+        final day = DateSpan.parse('2026-12-20');
+        final trains = NamedTrains.of(rig.network);
+        final azusa = trains.train('nt_azusa')!;
+        final paths = azusa.editions[trains.editionOn(azusa, day).index].paths;
+        final path = paths.firstWhere((path) => path.stops.skip(1).take(path.stops.length - 2).any((stop) => stop.use == TrainStopUse.partial));
+        final partial = path.stops.skip(1).firstWhere((stop) => stop.use == TrainStopUse.partial).node;
+        final it = ride(azusa.id, path.stops.first.node, path.stops.last.node);
+        final name = (await tester.runAsync(() => nameOfNode(rig, partial, AppLocale.ko)))!;
+        await edit(tester, it, size: const Size(390, 6000), (app) async {
+          await expand(app);
+          expect(box(name), findsOneWidget, reason: partial);
+          expect(passed(name), findsNothing);
+        });
+      });
+
+      testWidgets('가운데 역을 모두 지나친 열차는 목록을 아예 두지 않는다', skip: noPack != null, (tester) async {
+        final it = ride('nt_nozomi', 'n_shin_yokohama', 'n_nagoya');
+        await edit(tester, it, size: const Size(390, 6000), (app) async {
+          expect(find.byKey(const PageStorageKey<String>('transfers')), findsNothing);
+          await tap(app, keyed('ride-train-release'));
+          expect(find.byKey(const PageStorageKey<String>('transfers')), findsOneWidget);
+        });
+      });
+
+      testWidgets('줄은 한 줄이든 두 줄이든 48dp 이상이고, 두 줄도 64dp를 넘지 않는다', skip: noPack != null, (tester) async {
+        final it = ride('nt_haruka', 'n_shin_osaka', 'n_kansai_airport', transfers: const [NodeId('n_shin_imamiya')]);
+        await edit(tester, it, size: const Size(390, 6000), (app) async {
+          await expand(app);
+          expect(tester.getSize(box('텐노지')).height, 48);
+          expect(tester.getSize(box('신이마미야')).height, inInclusiveRange(48, 64));
+        });
       });
     });
 

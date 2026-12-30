@@ -6,6 +6,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/tap_semantics.dart';
@@ -14,6 +15,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/station_detail_controller.dart';
 import 'emblem_art.dart';
 import 'line_mark.dart';
+import 'spotlight_button.dart';
 import 'station_actions.dart';
 import 'station_number_mark.dart';
 
@@ -22,7 +24,7 @@ import 'station_number_mark.dart';
 /// 역 상세의 좌우 여백.
 const stationGutter = 20.0;
 
-/// 노선 줄 전부. 회사별 제목은 두지 않고 줄 사이를 가는 선으로만 가른다.
+/// 노선 줄 전부. 회사별 제목은 두지 않는다. 노선에 딸린 운행 계통은 그 노선 밑에 세로 줄기로 묶고, 가는 선은 노선 묶음 사이에만 긋는다.
 class StationLineList extends ConsumerWidget {
   const StationLineList({super.key, required this.detail});
 
@@ -44,6 +46,28 @@ class StationLineList extends ConsumerWidget {
       dateUnknown: !row.running,
     );
   }
+
+  /// 줄을 누르면 열리는 것을 지도에 비춘다. 닫힌 노선은 이 역에 서던 마지막 날의 모습이다. 열람 전용 역은 지도에 점이 없어 기준역이 없다.
+  void _showOnMap(BuildContext context, WidgetRef ref, SpotlightRef target, {required String node, String? lastDay}) => openSpotlight(
+        context,
+        ref,
+        MapSpotlightTarget(
+          ref: target,
+          day: lastDay == null ? null : DateSpan.parse(lastDay),
+          anchorNodeId: detail.unit.viewOnly ? null : node,
+        ),
+      );
+
+  /// 한 줄로 합친 운행 계통 [merged]의 말. 노선 이름과 구간만 다른 이름(게이비선 (미요시–히로시마))이면 구간만 적는다. 노선과 같은 이름이면 없다.
+  static String? _mergedNote(BuildContext context, String line, String merged) {
+    if (merged.isEmpty || merged == line) return null;
+    final t = context.t.station;
+    final match = _spanned.firstMatch(merged);
+    if (match != null && line.endsWith(match.group(1)!)) return t.runsSpan(span: match.group(2)!.replaceAll(RegExp('[~〜～]'), '–'));
+    return t.runsAs(name: merged);
+  }
+
+  static final _spanned = RegExp(r'^(.+?)\s*[(（]([^()（）]+[–~〜～][^()（）]+)[)）]$');
 
   /// 줄 첫 칸의 기호와 번호. 둘 다 없으면 띠와 같은 색의 네모다.
   List<StationNumberMark> _marksOf(BuildContext context, StationLineRow row) {
@@ -134,21 +158,23 @@ class StationLineList extends ConsumerWidget {
     final marks = {for (final row in detail.rows) row: _marksOf(context, row)};
     final serviceMarks = {
       for (final row in detail.rows)
-        for (final child in row.children) child: _serviceMarks(child),
+        for (final child in row.children) child: [for (final mark in _serviceMarks(child)) mark.sized(NumberSize.transfer)],
     };
     final all = [
-      for (final row in detail.rows) if (!row.header) ...marks[row]!,
-      ...serviceMarks.values.expand((list) => list),
+      for (final row in detail.rows) if (!row.header) for (final mark in marks[row]!) (mark, 0.0),
+      for (final mark in serviceMarks.values.expand((list) => list)) (mark, _serviceIndent),
     ];
-    // 이름이 모든 줄에서 같은 자리에서 시작하게 첫 칸을 가장 넓은 번호에 맞춘다. 기호도 번호도 하나 없는 역(増毛)은 첫 칸을 두지 않는다
-    final numbered = all.any((mark) => mark.number != null);
-    final column = numbered || all.any((mark) => mark.mark?.hasMark ?? false)
+    // 이름이 모든 줄에서 같은 자리에서 시작하게 첫 칸을 가장 넓은 번호에 맞춘다. 계통의 번호는 작고 안으로 들어간다. 기호도 번호도 하나 없는 역(増毛)은 첫 칸을 두지 않는다
+    final numbered = all.any((item) => item.$1.number != null);
+    final column = numbered || all.any((item) => item.$1.mark?.hasMark ?? false)
         ? [
             if (numbered) 64.0,
-            for (final mark in all) StationNumberMark.widthOf(context, number: mark.number, mark: mark.mark, former: mark.former, size: mark.size),
+            for (final (mark, indent) in all)
+              indent + StationNumberMark.widthOf(context, number: mark.number, mark: mark.mark, former: mark.former, size: mark.size),
           ].reduce(math.max)
         : null;
     final state = t.session.state;
+    final unmapped = ref.watch(unmappedLinesProvider).value ?? const <String>{};
     final children = <Widget>[];
     // 바로 위가 소제목이면 선을 긋지 않는다
     var bare = false;
@@ -183,21 +209,31 @@ class StationLineList extends ConsumerWidget {
       };
       final operator = detail.operatorNotes[row.lineId];
       final note = [
-        if (merged != null && merged.isNotEmpty && merged != name) merged,
+        if (score != null) percentLabel(score),
         ?operator,
+        if (merged != null) ?_mergedNote(context, name, merged),
         ?status,
         if (!row.running && row.lastDay != null) t.station.until(year: row.lastDay!.substring(0, 4)),
       ].join(' · ');
-      add(_Row(
+      final line = _Row(
         // 떨어진 옛 자리로 연 역은 같은 노선이 그 자리와 지금 역에 한 줄씩 나온다
         key: ValueKey(row.here && detail.unit.site.isNotEmpty ? 'station-site-${row.lineId}' : 'station-line-${row.lineId}'),
         name: name,
-        note: note.isEmpty ? null : note,
+        // 완주율이 오기 전에도 둘째 줄의 자리를 지킨다. 읽고 나서 줄이 높아지면 누르려던 줄이 밀린다
+        note: note.isNotEmpty ? note : row.running && scores == null ? '\u00A0' : null,
         marks: row.header || column == null ? const [] : marks[row]!,
         column: row.header ? null : column,
         header: row.header,
-        percent: score == null ? null : percentLabel(score),
         info: () => openLine(context, row.lineId),
+        map: unmapped.contains(row.lineId)
+            ? null
+            : () => _showOnMap(
+                  context,
+                  ref,
+                  row.opensService ? SpotService(row.merged!) : SpotLine(row.lineId),
+                  node: row.node,
+                  lastDay: row.running ? null : row.lastDay,
+                ),
         dim: !row.running,
         track: row.header || row.track.isEmpty
             ? null
@@ -209,7 +245,7 @@ class StationLineList extends ConsumerWidget {
                 stepped: stepped,
               ),
         onTap: () => _openRow(context, ref, row),
-      ));
+      );
       _Row service(StationServiceRow child) => _Row(
             key: ValueKey('station-service-${row.lineId}-${child.serviceId}'),
             name: _serviceName(child.serviceId),
@@ -219,13 +255,62 @@ class StationLineList extends ConsumerWidget {
             track: child.track.isEmpty
                 ? null
                 : _TrackLook(child.track, names: detail.nodeNames, color: colorOfHex(detail.hues[child.serviceId]), closed: false, stepped: stepped),
+            map: () => _showOnMap(context, ref, SpotService(child.serviceId), node: child.node),
             onTap: () => openService(context, child.serviceId, from: child.node),
           );
-      for (final child in row.children) {
-        add(service(child));
-      }
+      add(row.children.isEmpty
+          ? line
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [line, _ServiceGroup(key: ValueKey('station-services-${row.lineId}'), children: [for (final child in row.children) service(child)])],
+            ));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children);
+  }
+}
+
+/// 계통 줄의 번호를 노선의 번호보다 안으로 들이는 폭.
+const _serviceIndent = 12.0;
+
+/// 한 노선에 딸린 운행 계통 줄들. 왼쪽 여백의 세로 줄기가 묶고, 줄기 위 끝 바로 옆에 「운행 계통」을 적는다. 낱낱의 줄이 읽기 글에 「운행 계통」을 넣으므로
+/// 이 글은 읽지 않는다.
+class _ServiceGroup extends StatelessWidget {
+  const _ServiceGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Stack(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(stationGutter, 2, stationGutter, 0),
+              child: ExcludeSemantics(
+                child: Text(
+                  context.t.station.services(n: children.length),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.textMuted, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            ...children,
+          ],
+        ),
+        Positioned(
+          key: const ValueKey('station-services-stem'),
+          left: 8,
+          top: 3,
+          bottom: 10,
+          width: 2,
+          child: DecoratedBox(decoration: BoxDecoration(color: tokens.textClosed, borderRadius: BorderRadius.circular(1))),
+        ),
+      ],
+    );
   }
 }
 
@@ -265,7 +350,7 @@ final class _TrackLook {
       ];
 }
 
-/// 노선 줄·계통 줄 하나. 첫 줄은 번호·이름·완주율이고 둘째 줄은 역명판 띠다.
+/// 노선 줄·계통 줄 하나. 번호·이름과 덧말(완주율이 맨 앞) 아래에 역명판 띠가 있고, 오른쪽에 노선 상세와 지도 단추가 선다.
 class _Row extends StatelessWidget {
   const _Row({
     super.key,
@@ -274,8 +359,8 @@ class _Row extends StatelessWidget {
     required this.marks,
     required this.column,
     this.header = false,
-    this.percent,
     this.info,
+    this.map,
     this.dim = false,
     this.service = false,
     required this.track,
@@ -291,8 +376,10 @@ class _Row extends StatelessWidget {
 
   /// 이름만 적는 머리글 줄.
   final bool header;
-  final String? percent;
   final VoidCallback? info;
+
+  /// 지도 단추. 노선 상세 단추가 없는 계통 줄에서도 같은 세로줄에 선다.
+  final VoidCallback? map;
   final bool dim;
   final bool service;
   final _TrackLook? track;
@@ -311,8 +398,9 @@ class _Row extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final color = dim ? tokens.textMuted : tokens.text;
-    final nameStyle = text.titleMedium?.copyWith(fontSize: service ? 15 : 16, fontWeight: FontWeight.w500, height: 1.3, color: color);
-    final line = lineMarkHeight(context, NumberSize.row);
+    final nameStyle = text.titleMedium?.copyWith(fontSize: service ? 15 : 16, fontWeight: service ? FontWeight.w400 : FontWeight.w500, height: 1.3, color: color);
+    final line = lineMarkHeight(context, service ? NumberSize.transfer : NumberSize.row);
+    final buttonTop = header ? 0.0 : math.max(-3.0, 10 + line / 2 - 24);
     final sides = track?.neighbours ?? const <String>[];
     final numbers = [for (final mark in marks) ?mark.number?.text];
     // 갈라진 선로나 여러 줄로 접힌 이웃 역 이름만큼 줄이 높아진다
@@ -328,17 +416,17 @@ class _Row extends StatelessWidget {
               t.station.formerNumber(line: name, number: numbers.join(' · '))
             else
               t.station.number(line: name, number: numbers.join(' · ')),
-            ?note,
-            ?percent,
+            if (service) t.service.kind,
+            if (note case final note? when note.trim().isNotEmpty) note,
             if (sides.isNotEmpty) t.station.nextTo(names: sides.join(', ')),
           ].join(', '),
           onTap: onTap,
           child: InkWell(
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: header ? 48 : (service ? 63 : (note == null ? 68 : 76)) + taller, minWidth: double.infinity),
+              constraints: BoxConstraints(minHeight: header ? 48 : (service ? 63 : (note == null && dim ? 68 : 76)) + taller, minWidth: double.infinity),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(stationGutter, header ? 12 : service ? 9 : 10, info == null ? stationGutter : 52, header ? 12 : 0),
+                padding: EdgeInsets.fromLTRB(stationGutter, header ? 12 : service ? 9 : 10, info != null ? 100 : map != null ? 52 : stationGutter, header ? 12 : 0),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -350,12 +438,15 @@ class _Row extends StatelessWidget {
                         if (column case final width?) ...[
                           SizedBox(
                             width: width,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 4,
-                              children: [
-                                for (final mark in marks) SizedBox(height: line, child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: mark)),
-                              ],
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(start: service ? _serviceIndent : 0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 4,
+                                children: [
+                                  for (final mark in marks) SizedBox(height: line, child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: mark)),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -368,18 +459,11 @@ class _Row extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 LongWordText(name, style: nameStyle),
-                                if (note case final note?) NamesText(note, style: text.bodySmall?.copyWith(color: dim ? tokens.textClosed : null)),
+                                if (note case final note?) NamesText(note, style: text.bodySmall?.copyWith(color: dim ? tokens.textClosed : null, fontFeatures: tabularFigures)),
                               ],
                             ),
                           ),
                         ),
-                        if (percent case final percent?)
-                          Container(
-                            height: line,
-                            padding: const EdgeInsetsDirectional.only(start: 8),
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: Text(percent, style: text.bodySmall?.copyWith(fontFeatures: tabularFigures)),
-                          ),
                       ],
                     ),
                     if (plan != null) ...[
@@ -404,8 +488,8 @@ class _Row extends StatelessWidget {
           ),
         if (info != null)
           Positioned(
-            right: 4,
-            top: header ? 0 : 10 + line / 2 - 24,
+            right: 52,
+            top: buttonTop,
             child: IconButton(
               tooltip: t.mapSheet.lineInfo(line: name),
               constraints: const BoxConstraints.tightFor(width: 48, height: 48),
@@ -414,6 +498,12 @@ class _Row extends StatelessWidget {
               icon: Icon(Icons.info_outline, color: dim ? tokens.textClosed : tokens.textMuted),
               onPressed: info,
             ),
+          ),
+        if (map != null)
+          Positioned(
+            right: 4,
+            top: buttonTop,
+            child: SpotlightButton(label: t.spotlight.mapOf(name: name), size: 20, color: dim ? tokens.textClosed : tokens.textMuted, onPressed: map),
           ),
       ],
     );

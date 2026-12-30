@@ -281,7 +281,8 @@ void main() {
 
         // 지도 단추는 최근 검색에 남기지 않는다
         await search(tester);
-        await tester.tap(find.byIcon(Icons.map_outlined));
+        expect(find.byIcon(Icons.map_outlined), findsNWidgets(3), reason: '역 하나와 운행 계통 둘');
+        await tester.tap(find.byIcon(Icons.map_outlined).first);
         await tester.pumpAndSettle();
         expect(find.text('MAP'), findsOneWidget);
         expect(container.read(recentSearchProvider), isEmpty);
@@ -360,9 +361,9 @@ void main() {
         ]));
         final t = locale.buildSync();
         expect(_shown('JR京都線'), findsOneWidget, reason: '맞은 까닭 없는 기본 부제');
-        expect(find.byIcon(Icons.map_outlined), findsOneWidget);
+        expect(find.byIcon(Icons.map_outlined), findsNWidgets(2), reason: '운행 계통과 역');
         expect(find.byTooltip(t.search.removeRecent), findsNWidgets(2));
-        await tester.tap(find.byIcon(Icons.map_outlined));
+        await tester.tap(find.byIcon(Icons.map_outlined).last);
         await tester.pumpAndSettle();
         expect(find.text('MAP'), findsOneWidget);
         expect(container.read(mapFocusProvider)?.node, 'n_yamazaki');
@@ -491,8 +492,12 @@ void main() {
           }
           expect(tester.getRect(find.byIcon(Icons.alt_route)).left, left);
           // 지도 단추는 × 왼쪽 제 세로줄이고 글이 그 밑으로 들어가지 않는다
-          expect(tester.getCenter(find.byIcon(Icons.map_outlined)).dx, axis - 48);
-          expect(tester.getRect(_shown('山崎')).right, lessThanOrEqualTo(axis - 72));
+          for (final at in [0, 1, 2]) {
+            expect(tester.getCenter(find.byIcon(Icons.map_outlined).at(at)).dx, axis - 48);
+          }
+          for (final name in ['Service One', '山崎', 'Service Two']) {
+            expect(tester.getRect(_shown(name)).right, lessThanOrEqualTo(axis - 72));
+          }
 
           final heading = tester.getRect(find.text(names.search.recent));
           final row = tester.getRect(_shown('Service One'));

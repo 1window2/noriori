@@ -7,7 +7,7 @@ import 'package:noriori_store/noriori_store.dart' show NameBook;
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../i18n/strings.g.dart';
-import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
+import 'journey_display.dart' show sameNamedProvider;
 import 'record_session_controller.dart' show DraftBusy, DraftFailed, DraftOutcome, DraftReady, DraftUnridable, RideTicketData;
 import 'service_session_controller.dart' show ServiceSaved, ServiceOutcome, ServiceUnridable;
 import 'train_catalog.dart';
@@ -302,6 +302,14 @@ final class TrainSessionController extends Notifier<TrainSessionState> {
     }
     if (order.isNotEmpty && state.branch != order.first) _show(order.first);
     return true;
+  }
+
+  /// 지도에서 돌아온 화면이 떠날 때의 상태 [saved]를 한 번에 되돌린다. 하나씩 고르면 없어진 역을 푸는 규칙이 끼어든다.
+  /// 떠 있는 열기([_load])가 뒤늦게 끝나도 이 상태를 덮지 않는다. 그사이 앱 언어가 바뀌었을 수 있어 이름만 다시 읽는다.
+  void restoreSnapshot(TrainSessionState saved) {
+    _opens++;
+    state = saved;
+    if (saved.train != null) unawaited(_renaming = _rename());
   }
 
   /// 기록 수정으로 연다. 탑승일은 기록 수정 화면의 값 그대로이고, 저장된 구간이 되는 두 역과 길을 다시 고른다.

@@ -88,6 +88,38 @@
     },
     "completion": "완주율 $percent"
   },
+  "spotlight": {
+    "mode": "노선 색 지도 · 내 기록 숨김",
+    "close": "노선 색 지도 닫기",
+    "fit": "대상 맞춤",
+    "mapFrom": "지도에서 보기, $station 기준",
+    "mapOf": "$name 지도에서 보기",
+    "stop": "정차",
+    "pass": "통과",
+    "anchor": "기준역",
+    "outside": "경로 밖",
+    "unknown": "정차역 미확인",
+    "noPosition": "위치 미상",
+    "asOf": "$year년 기준",
+    "refocus": "$name에 지도 맞춤",
+    "linesOpen": "노선 목록 펼치기",
+    "linesClose": "노선 목록 접기",
+    "legendPartial": "일부 열차·방향 정차",
+    "legendClosed": "폐선 구간",
+    "legendAlt": "다른 갈래",
+    "stops": {
+      "other": "정차 $n"
+    },
+    "passes": {
+      "other": "통과 $n"
+    },
+    "stations": {
+      "other": "역 $n"
+    },
+    "lines": {
+      "other": "노선 $n"
+    }
+  },
   "record": {
     "viaService": "$name 탑승",
     "empty": "기록 없음",
@@ -1338,6 +1370,11 @@
     "lineNames": "노선별 이름",
     "aliases": "다른 이름",
     "formerNames": "옛 이름",
-    "listed": "$line: $name"
+    "listed": "$line: $name",
+    "services": {
+      "other": "운행 계통"
+    },
+    "runsAs": "운행 계통 $name",
+    "runsSpan": "운행 계통 $span"
   }
 }

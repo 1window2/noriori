@@ -9,6 +9,7 @@ import '../../i18n/strings.g.dart';
 import 'map_base_layers.dart';
 import 'map_filters.dart';
 import 'map_layer_ids.dart';
+import 'spotlight_layers.dart';
 
 export 'map_base_layers.dart'
     show
@@ -26,6 +27,7 @@ export 'map_base_layers.dart'
         prefNameMinZoom;
 export 'map_filters.dart';
 export 'map_layer_ids.dart';
+export 'spotlight_layers.dart';
 
 /// 역 이름표가 보이기 시작하는 배율. 단독 보기를 맞출 때 이 배율 아래면 이름표 폭을 셈하지 않는다 (F5 2026-12-07)
 const stationLabelMinZoom = 9.5;
@@ -45,15 +47,8 @@ const soloStationLabelMinZoom = 5.0;
 /// 벡터 타일에 모든 역(일반·환승)이 실리기 시작하는 배율. 단독 보기 GeoJSON은 여기 미만에서만, 타일 단독 층은 여기 이상에서 보인다.
 const soloTileMinZoom = 10.0;
 
-/// 선 굵기. 미승은 얇게, 탄 선은 굵게 해서 탄 구간이 지도에서 먼저 보이게 한다.
-/// 탄 폐선은 탄 선의 0.8배이고, 안 탄 폐선은 따로 둔다([_closedUnridden]).
-List<Object> _width(List<num> widths, {double scale = 1}) => [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      for (final (i, zoom) in const [4, 8, 11, 14, 17].indexed) ...[zoom, widths[i] * scale],
-    ];
-
+// 선 굵기. 미승은 얇게, 탄 선은 굵게 해서 탄 구간이 지도에서 먼저 보이게 한다.
+// 탄 폐선은 탄 선의 0.8배이고, 안 탄 폐선은 따로 둔다([_closedUnridden]).
 const _unridden = [0.4, 0.8, 1.4, 2.2, 3.6];
 const _ridden = [1.8, 2.4, 3.2, 4.4, 6.0];
 
@@ -66,6 +61,9 @@ const _closedUnridden = [1.0, 1.3, 1.6, 2.2, 3.2];
 /// 단독 보기의 미승 현행선. 노선 하나만 남는 화면이라 도도부현 경계선보다 굵어야 보인다. 폐선 이상, 탄 선 이하다.
 /// 전국 굵기(_unridden)로는 긴 노선(常磐線·上越新幹線)이 경계선과 구별되지 않았다 (기기 순회 2026-11-26)
 const _soloUnridden = [1.4, 1.8, 2.0, 2.6, 3.6];
+
+/// 스포트라이트 배경의 철도망. 보통 지도의 미승 선보다 얇다
+const _dimRail = [0.4, 0.75, 1.2, 1.8, 2.6];
 
 /// 이보다 확대하면 히트맵이 사라지고 선로가 보인다.
 const heatMaxZoom = 9.5;
@@ -98,6 +96,41 @@ const _stationFade = [
   1,
 ];
 
+/// 단독 보기 끝 역 점은 타일의 점이 나타나는 만큼 사라진다: 환승역은 통합 노드가 다 보이는 z9.5, 일반 역은 z10~11이다.
+/// 9.5에서 모두 끄면 일반 역은 타일의 점이 나타나는 z10까지 끝 역이 없었다
+const _soloDotFade = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  9.4,
+  1,
+  9.5,
+  ['case', ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  10,
+  ['case', ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  11,
+  0,
+];
+
+/// 고른 역 고리는 두르는 점과 함께 나타난다. 점이 없는 배율에 고리만 뜨지 않는다.
+const _selectedFade = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  8.5,
+  0,
+  9.5,
+  ['case', ['==', ['get', 'hub'], 1], 1, 0],
+  10,
+  ['case', ['==', ['get', 'hub'], 1], 1, 0],
+  11,
+  ['case', ['==', ['get', 'closed'], 1], ['case', ['==', ['get', 'hub'], 1], 1, 0], 1],
+  11.5,
+  ['case', ['==', ['get', 'closed'], 1], ['case', ['==', ['get', 'hub'], 1], 1, 0], 1],
+  12,
+  1,
+];
+
 /// 폐역은 z11.5~12에 서서히 나타난다.
 const _closedStationFade = [
   'interpolate',
@@ -126,13 +159,27 @@ const emptyGeoJson = <String, Object>{
   'features': <Object>[],
 };
 
+/// 온 세계를 덮는 면([stencilGuardLayer])
+const _wholeWorld = {
+  'type': 'Feature',
+  'properties': <String, Object>{},
+  'geometry': {
+    'type': 'Polygon',
+    'coordinates': [
+      [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]],
+    ],
+  },
+};
+
 /// 단독 보기 저배율 GeoJSON을 만든다.
+/// [hubNodes]는 환승역에 든 노드다: 끝 역 점을 통합 노드가 이어받는 배율이 일반 역보다 낮다.
 /// 겹침 우선순위(`rank`, 작을수록 먼저 표시): 양 끝 역 0 → 주요 역(가중치 합이 클수록 낮음: 1..99, 신칸센 3점·일반 1점) → 일반 현행 역 100 → 폐역 200.
 Map<String, Object> soloLabelsGeoJson(
   Iterable<({String node, double lat, double lon, String name})> labels, {
   Set<String> closedNodes = const {},
   Set<String> endNodes = const {},
   Map<String, int> hubWeights = const {},
+  Set<String> hubNodes = const {},
   bool showClosed = true,
 }) {
   int rankOf(String node) {
@@ -158,6 +205,7 @@ Map<String, Object> soloLabelsGeoJson(
               'name': label.name,
               'closed': closedNodes.contains(label.node) ? 1 : 0,
               'rank': rankOf(label.node),
+              if (hubNodes.contains(label.node)) 'hub': 1,
             },
           },
     ],
@@ -242,7 +290,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'butt', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineClosedUnridden),
-          'line-width': _width(_closedUnridden),
+          'line-width': widthByZoom(_closedUnridden),
           'line-dasharray': const [3, 2],
         },
       },
@@ -255,7 +303,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineUnridden),
-          'line-width': _width(_unridden),
+          'line-width': widthByZoom(_unridden),
         },
       },
       {
@@ -267,7 +315,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineUnridden),
-          'line-width': _width(_soloUnridden),
+          'line-width': widthByZoom(_soloUnridden),
         },
       },
       // 곧 탈 구간 흐린 실선. 그 밖(파랑) 위에 JR(녹색)이고 탄 선(폐선 포함)보다 아래다
@@ -281,7 +329,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
             'line-color': hexColor(color),
-            'line-width': _width(plannedWidths),
+            'line-width': widthByZoom(plannedWidths),
           },
         },
       {
@@ -293,7 +341,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineClosedRidden),
-          'line-width': _width(_ridden, scale: 0.8),
+          'line-width': widthByZoom(_ridden, scale: 0.8),
         },
       },
       // 그 밖(파랑) 위에 JR(녹색). 같은 선로를 함께 쓰는 구간은 한 갈래로만 칠하므로 둘이 겹치지 않는다
@@ -307,9 +355,28 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
             'line-color': hexColor(color),
-            'line-width': _width(_ridden),
+            'line-width': widthByZoom(_ridden),
           },
         },
+    ];
+
+/// 스포트라이트의 배경 철도망. 땅에 미리 섞은 불투명 색이라 선이 겹치는 자리가 진해지지 않는다. 꺼진 채로 넣고 스포트라이트 동안만 켠다
+List<Map<String, Object>> _dimRails(List<(String, String)> files, AppTokens tokens) => [
+      for (final (id, closed, color) in [(railClosedDimLayer, true, tokens.mapRailDimClosed), (railDimLayer, false, tokens.mapRailDim)])
+        for (final (source, suffix) in files)
+          {
+            'id': '$id$suffix',
+            'type': 'line',
+            'source': source,
+            'source-layer': 'edge',
+            'filter': railFilter(closed: closed),
+            'layout': {'visibility': 'none', 'line-cap': closed ? 'butt' : 'round', 'line-join': 'round'},
+            'paint': {
+              'line-color': hexColor(color),
+              'line-width': widthByZoom(_dimRail),
+              if (closed) 'line-dasharray': const [3, 2],
+            },
+          },
     ];
 
 /// 역 점. 파일마다 같은 층을 둔다. OSM 선에 맞춘 역은 OSM 파일에 있다.
@@ -696,7 +763,8 @@ List<Map<String, Object>> _hubNames(AppTokens tokens) => [
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
-      _hubCircleBlocker(hubCircleBlockerLayer, null, null, dark: isDarkMapTokens(tokens)),
+      // 통합 노드가 나타나는 배율부터다. 그 아래에서 막으면 보이지 않는 원이 지명을 밀어냈다
+      _hubCircleBlocker(hubCircleBlockerLayer, 8.5, null, dark: isDarkMapTokens(tokens)),
       _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter, dark: isDarkMapTokens(tokens)),
     ];
 
@@ -787,8 +855,9 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
         'type': 'circle',
         'source': soloLabelsSource,
         'minzoom': soloStationLabelMinZoom,
-        'maxzoom': 9.5,
-        // 저배율에서는 양 끝 역 점만 찍어 긴 노선(東海道本線 등)이 구슬처럼 뭉치지 않게 하고, 중간 역 점은 타일이 뜨는 z9.5부터 그린다
+        // 타일의 역 점이 다 나타나는 배율까지 그린다([_soloDotFade])
+        'maxzoom': 11,
+        // 저배율에서는 양 끝 역 점만 찍어 긴 노선(東海道本線 등)이 구슬처럼 뭉치지 않게 하고, 중간 역 점은 타일의 것만 그린다
         'filter': ['==', ['get', 'rank'], 0],
         'layout': {'visibility': 'none'},
         'paint': {
@@ -801,6 +870,8 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
             hexColor(tokens.lineUnridden),
           ],
           'circle-stroke-width': 1.2,
+          'circle-opacity': _soloDotFade,
+          'circle-stroke-opacity': _soloDotFade,
         },
       },
       {
@@ -836,8 +907,10 @@ String railStyle({
   required AppTokens tokens,
   Map<String, bool> visible = const {},
   Map<String, Object?> filters = const {},
-}) =>
-    jsonEncode({
+  Map<String, Map<String, Object>> properties = const {},
+}) {
+  final files = [('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)];
+  return jsonEncode({
       'version': 8,
       'glyphs': glyphs == null
           ? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
@@ -872,13 +945,14 @@ String railStyle({
             'attribution': '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>'
                 ' (Mapzen; SRTM, GMTED2010: U.S. Geological Survey; ETOPO1: NOAA)',
           },
+          stencilGuardLayer: const {'type': 'geojson', 'maxzoom': 0, 'buffer': 0, 'data': _wholeWorld},
           isletSource: {'type': 'geojson', 'data': isletGeoJson},
           placeLabelsSource: {'type': 'geojson', 'data': placeLabelsGeoJson()},
           foreignBorderSource: {'type': 'geojson', 'data': foreignBorderGeoJson},
         },
-        soloLabelsSource: {'type': 'geojson', 'data': emptyGeoJson},
+        for (final source in [soloLabelsSource, spotFarSource, spotAnchorSource]) source: {'type': 'geojson', 'data': emptyGeoJson},
       },
-      'layers': startLayers(visible: visible, filters: filters, [
+      'layers': startLayers(visible: visible, filters: filters, properties: properties, [
         {
           'id': 'land',
           'type': 'background',
@@ -892,6 +966,13 @@ String railStyle({
             'type': 'background',
             'layout': {'visibility': 'none'},
             'paint': {'background-color': hexColor(tokens.mapTerrainWater)},
+          },
+          // 앞서 그린 타일의 스텐실이 남은 자리에는 뒤의 면이 그려지지 않는다. 온라인 배경이 덜 온 화면에서 땅이 빠진 채 남던 것을 온 세계 면 하나로 새로 채워 막는다
+          const {
+            'id': stencilGuardLayer,
+            'type': 'fill',
+            'source': stencilGuardLayer,
+            'paint': {'fill-color': '#000000', 'fill-opacity': 0, 'fill-antialias': false},
           },
           {
             'id': 'japan-land',
@@ -968,7 +1049,8 @@ String railStyle({
         ],
         ..._walks(tokens),
         if (osmTiles != null) ..._walks(tokens, 'rail-osm', osmSuffix),
-        ..._railStack([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
+        ..._railStack(files, tokens),
+        ..._dimRails(files, tokens),
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
         if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
@@ -978,6 +1060,7 @@ String railStyle({
         ..._platforms(tokens, 'rail', ''),
         if (osmTiles != null) ..._platforms(tokens, 'rail-osm', osmSuffix),
         ..._transfer(tokens),
+        ...spotGroundLayers(files, tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
         if (baseTiles != null) countryNames(tokens),
         // 지명과 도로 번호. 지도 엔진은 위 층의 글자부터 자리를 잡으므로 역 이름보다 아래에 두면 겹칠 때 늘 역 이름이 남는다
@@ -985,7 +1068,7 @@ String railStyle({
         // 위치 미확인 구간은 짧게 사라지는 꼬리만 남긴다 (DESIGN §7.3)
         ..._markers('rail', '', tokens),
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),
-        ..._closedNames([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
+        ..._closedNames(files, tokens),
         ..._stationMarks('rail', '', tokens),
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
         ..._hubNames(tokens),
@@ -993,8 +1076,10 @@ String railStyle({
         _selectedRing('rail', selectedStationLayer, tokens),
         if (osmTiles != null) _selectedRing('rail-osm', '$selectedStationLayer$osmSuffix', tokens),
         _selectedRing('rail', selectedHubLayer, tokens, hub: true),
+        ...spotTopLayers(files, tokens),
       ]),
     });
+}
 
 /// 역 상세 패널이 연 역의 고리: 역 점 둘레를 조금 떼어 두르는 먹색 테다. 처음에는 아무 역도 고르지 않는다.
 Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {bool hub = false}) => {
@@ -1019,10 +1104,11 @@ Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {b
         'circle-opacity': 0,
         'circle-stroke-color': hexColor(tokens.text),
         'circle-stroke-width': 2.5,
+        'circle-stroke-opacity': hub ? _hubFade : _selectedFade,
       },
     };
 
-/// [layers]의 보임과 필터를 처음부터 [visible]·[filters]대로 둔다.
+/// [layers]의 보임과 필터, 속성(스포트라이트의 선 색)을 처음부터 [visible]·[filters]·[properties]대로 둔다.
 ///
 /// 글자·그림(symbol) 층은 건드리지 않는다. 쓰는 그림(표식·도로 번호판·반반 점)은 스타일이 올라온 뒤에 넣는데, 그림 없이 먼저
 /// 배치한 타일은 그림을 넣어도 다시 배치하지 않아 빠진 채 남는다. 그림을 넣은 뒤 화면이 켠다
@@ -1030,6 +1116,7 @@ List<Map<String, Object>> startLayers(
   List<Map<String, Object>> layers, {
   required Map<String, bool> visible,
   required Map<String, Object?> filters,
+  Map<String, Map<String, Object>> properties = const {},
 }) =>
     [
       for (final layer in layers)
@@ -1037,7 +1124,7 @@ List<Map<String, Object>> startLayers(
           layer
         else
           {
-            ...layer,
+            ...switch (properties[layer['id']]) { final own? => withProperties(layer, own), _ => layer },
             'filter': ?filters[layer['id']],
             if (visible[layer['id']] case final on?)
               'layout': {...?(layer['layout'] as Map<String, Object>?), 'visibility': on ? 'visible' : 'none'},

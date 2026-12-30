@@ -3,7 +3,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart' show RideNodeIndex, RideSummary;
 
 import '../../../app/session_providers.dart';
-import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
+import 'journey_display.dart' show sameNamedProvider;
 import 'ride_filter.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/time_slice.dart';

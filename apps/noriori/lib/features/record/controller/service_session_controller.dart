@@ -214,6 +214,14 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     return true;
   }
 
+  /// 지도에서 돌아온 화면이 떠날 때의 상태 [saved]를 한 번에 되돌린다. 떠 있는 열기가 뒤늦게 끝나도 이 상태를 덮지 않는다.
+  /// 그사이 앱 언어가 바뀌었을 수 있어 이름만 다시 읽는다.
+  void restoreSnapshot(ServiceSessionState saved) {
+    _opens++;
+    state = saved;
+    if (saved.service != null) unawaited(_renaming = _rename());
+  }
+
   /// [node]의 역을 출발역으로 고른다. 노드가 같은 줄이 먼저이고, 없으면 같은 역·같은 환승역의 줄이다.
   void _pickFrom(String node) {
     final open = [for (final stop in state.stops) if (state.open.contains(stop.node)) stop];

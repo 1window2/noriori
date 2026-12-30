@@ -43,6 +43,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$tabs$en tabs = _Translations$tabs$en._(_root);
 	@override late final _Translations$start$en start = _Translations$start$en._(_root);
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
+	@override late final _Translations$spotlight$en spotlight = _Translations$spotlight$en._(_root);
 	@override late final _Translations$record$en record = _Translations$record$en._(_root);
 	@override late final _Translations$stats$en stats = _Translations$stats$en._(_root);
 	@override late final _Translations$settings$en settings = _Translations$settings$en._(_root);
@@ -248,6 +249,49 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get legendHeat => 'Prefecture ridden share';
 	@override late final _Translations$map$chip$en chip = _Translations$map$chip$en._(_root);
 	@override String completion({required Object percent}) => 'Completion ${percent}';
+}
+
+// Path: spotlight
+class _Translations$spotlight$en implements Translations$spotlight$ko {
+	_Translations$spotlight$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mode => 'Line colors · rides hidden';
+	@override String get close => 'Close line-color map';
+	@override String get fit => 'Fit route';
+	@override String mapFrom({required Object station}) => 'Show on map from ${station}';
+	@override String mapOf({required Object name}) => 'Show ${name} on map';
+	@override String get stop => 'Stop';
+	@override String get pass => 'Pass';
+	@override String get anchor => 'Reference station';
+	@override String get outside => 'Off route';
+	@override String get unknown => 'Stops unverified';
+	@override String get noPosition => 'Location unknown';
+	@override String asOf({required Object year}) => 'As of ${year}';
+	@override String refocus({required Object name}) => 'Center map on ${name}';
+	@override String get linesOpen => 'Expand lines';
+	@override String get linesClose => 'Collapse lines';
+	@override String get legendPartial => 'Some trains or directions stop';
+	@override String get legendClosed => 'Closed section';
+	@override String get legendAlt => 'Other branches';
+	@override String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} stop',
+		other: '${n} stops',
+	);
+	@override String passes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} passed',
+		other: '${n} passed',
+	);
+	@override String stations({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} station',
+		other: '${n} stations',
+	);
+	@override String lines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} line',
+		other: '${n} lines',
+	);
 }
 
 // Path: record
@@ -1564,6 +1608,12 @@ class _Translations$station$en implements Translations$station$ko {
 	@override String get aliases => 'Other names';
 	@override String get formerNames => 'Former names';
 	@override String listed({required Object line, required Object name}) => '${line}: ${name}';
+	@override String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Service',
+		other: 'Services',
+	);
+	@override String runsAs({required Object name}) => 'Runs as ${name}';
+	@override String runsSpan({required Object span}) => '${span} service';
 }
 
 // Path: map.chip
@@ -2005,6 +2055,28 @@ extension on TranslationsEn {
 			'map.chip.heat' => 'Prefs',
 			'map.chip.year' => 'Year',
 			'map.completion' => ({required Object percent}) => 'Completion ${percent}',
+			'spotlight.mode' => 'Line colors · rides hidden',
+			'spotlight.close' => 'Close line-color map',
+			'spotlight.fit' => 'Fit route',
+			'spotlight.mapFrom' => ({required Object station}) => 'Show on map from ${station}',
+			'spotlight.mapOf' => ({required Object name}) => 'Show ${name} on map',
+			'spotlight.stop' => 'Stop',
+			'spotlight.pass' => 'Pass',
+			'spotlight.anchor' => 'Reference station',
+			'spotlight.outside' => 'Off route',
+			'spotlight.unknown' => 'Stops unverified',
+			'spotlight.noPosition' => 'Location unknown',
+			'spotlight.asOf' => ({required Object year}) => 'As of ${year}',
+			'spotlight.refocus' => ({required Object name}) => 'Center map on ${name}',
+			'spotlight.linesOpen' => 'Expand lines',
+			'spotlight.linesClose' => 'Collapse lines',
+			'spotlight.legendPartial' => 'Some trains or directions stop',
+			'spotlight.legendClosed' => 'Closed section',
+			'spotlight.legendAlt' => 'Other branches',
+			'spotlight.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} stop', other: '${n} stops', ), 
+			'spotlight.passes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} passed', other: '${n} passed', ), 
+			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} station', other: '${n} stations', ), 
+			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line', other: '${n} lines', ), 
 			'record.viaService' => ({required Object name}) => 'Via ${name}',
 			'record.empty' => 'No rides yet',
 			'record.emptyHint' => 'Log your first ride from the line list or search',
@@ -2418,6 +2490,8 @@ extension on TranslationsEn {
 			'importing.duplicateOf' => ({required Object what}) => 'Existing: ${what}',
 			'importing.manualBadge' => 'Picked',
 			'importing.manualClear' => 'Clear',
+			_ => null,
+		} ?? switch (path) {
 			'importing.manualPick' => 'Pick manually',
 			'importing.manualTitle' => 'Pick line and stations',
 			'importing.manualOriginal' => 'Original row',
@@ -2440,8 +2514,6 @@ extension on TranslationsEn {
 			'importing.filesAlightNone' => 'Nothing to change',
 			'importing.manualMissing' => 'Import row not found',
 			'ticket.completeStamp' => '完乗',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
@@ -2932,6 +3004,8 @@ extension on TranslationsEn {
 			'prefNames.45' => 'Kagoshima',
 			'prefNames.46' => 'Okinawa',
 			'date.months.0' => 'Jan',
+			_ => null,
+		} ?? switch (path) {
 			'date.months.1' => 'Feb',
 			'date.months.2' => 'Mar',
 			'date.months.3' => 'Apr',
@@ -2954,8 +3028,6 @@ extension on TranslationsEn {
 			'pack.download' => 'Download',
 			'pack.downloading' => ({required Object percent}) => 'Downloading ${percent}%',
 			'pack.cancel' => 'Cancel',
-			_ => null,
-		} ?? switch (path) {
 			'pack.verifying' => 'Verifying',
 			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
 			'pack.installedHint' => 'Applied automatically on next launch',
@@ -3037,6 +3109,9 @@ extension on TranslationsEn {
 			'station.aliases' => 'Other names',
 			'station.formerNames' => 'Former names',
 			'station.listed' => ({required Object line, required Object name}) => '${line}: ${name}',
+			'station.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Service', other: 'Services', ), 
+			'station.runsAs' => ({required Object name}) => 'Runs as ${name}',
+			'station.runsSpan' => ({required Object span}) => '${span} service',
 			_ => null,
 		};
 	}

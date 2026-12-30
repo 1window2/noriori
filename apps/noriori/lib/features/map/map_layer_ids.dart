@@ -163,6 +163,9 @@ const trunkNumberLayer = 'road-number-trunk';
 /// 일반 지도의 글자. 아래에서 위로. 선로 위·역 표식과 이름 아래라 자리가 겹치면 역 이름 > 도도부현·시 > 도로 번호 차례로 남는다 (DESIGN §7.2)
 const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, minorCityNameLayer, cityNameLayer, majorCityNameLayer, prefNameLayer];
 
+/// 온 세계를 덮는 투명한 면. 일본 땅([japan-land]) 바로 앞에서 스텐실을 새로 채운다: 온라인 배경의 타일이 덜 온 화면에서 땅이 통째로 빠진 채 남지 않게 한다.
+const stencilGuardLayer = 'stencil-guard';
+
 /// 지형 지도의 숲과 산 음영. 일본 땅 바로 위, 히트맵과 물 아래다
 const woodLayer = 'terrain-wood';
 
@@ -203,3 +206,87 @@ const terrainMapLayers = [
 /// 도로 번호판 그림. 글자 수(1~4, 넘으면 4)마다 폭이 다르고, 테마마다 이름을 갈라 옛 테마 그림을 다시 쓰지 않게 한다
 const roadNumberSizes = [1, 2, 3, 4];
 String roadNumberImage(int length, {required bool dark}) => 'road-number-$length-${dark ? 'd' : 'l'}';
+
+// ── 지도 스포트라이트 (DESIGN §7.2 「지도 스포트라이트」) ──────────────────────────
+// 층의 이름은 타일 출처마다 꼬리로 갈린다: 선과 일반 역은 rail과 rail-osm([osmSuffix]) 짝, 환승역은 [spotHubLayer].
+
+/// 스포트라이트의 배경 철도망. 보통 지도의 선로 층은 끄고 이 층을 켠다. 색을 바꾸는 대신 층을 갈아 끼워, 스타일을 다시 실어도 그대로다
+const railDimLayer = 'rail-dim';
+const railClosedDimLayer = 'rail-closed-dim';
+
+/// 고르지 않은 갈래. 폐선은 파선이다
+const spotAltLayer = 'spot-alt';
+const spotAltClosedLayer = 'spot-alt-closed';
+const spotHaloLayer = 'spot-halo';
+const spotCasingLayer = 'spot-casing';
+const spotCoreLayer = 'spot-core';
+
+/// 대상의 폐선 구간. z11 미만에서는 파선이 실선으로 보여 얇은 선으로 가른다
+const spotCoreClosedFarLayer = 'spot-core-closed-far';
+const spotCoreClosedLayer = 'spot-core-closed';
+
+/// 스포트라이트의 선. 아래에서 위로.
+const spotLineLayers = [
+  spotAltLayer,
+  spotAltClosedLayer,
+  spotHaloLayer,
+  spotCasingLayer,
+  spotCoreLayer,
+  spotCoreClosedFarLayer,
+  spotCoreClosedLayer,
+];
+
+const spotPassLayer = 'spot-pass';
+const spotPartialLayer = 'spot-stop-partial';
+const spotStopLayer = 'spot-stop';
+const spotEndLayer = 'spot-end';
+
+/// 스포트라이트의 역 점. 아래에서 위로.
+const spotDotLayers = [spotPassLayer, spotPartialLayer, spotStopLayer, spotEndLayer];
+
+/// 타일에 역이 없는 배율(z10 미만)의 정차역
+const spotFarSource = 'spot-far';
+const spotFarDotLayer = 'spot-far-dot';
+const spotFarLabelLayer = 'spot-far-label';
+
+/// 역 이름. 위의 층부터 자리를 잡는다
+const spotPassNameLayer = 'spot-name-pass';
+const spotNameLayer = 'spot-name';
+const spotEndNameLayer = 'spot-name-end';
+const spotNameLayers = [spotPassNameLayer, spotNameLayer, spotEndNameLayer];
+
+/// 누른 역의 얇은 고리
+const spotPickedLayer = 'spot-picked';
+const spotPickedFarLayer = 'spot-picked-far';
+
+/// 기준역의 고리·이름 캡슐·과녁 점과, 승강장이 하나로 정해질 때의 승강장 고리
+const spotAnchorSource = 'spot-anchor';
+const spotAnchorRingLayer = 'spot-anchor-ring';
+const spotAnchorPillLayer = 'spot-anchor-pill';
+const spotAnchorFarRingLayer = 'spot-anchor-ring-far';
+const spotAnchorFarPillLayer = 'spot-anchor-pill-far';
+const spotAnchorDotLayer = 'spot-anchor-dot';
+const spotAnchorPlatformLayer = 'spot-anchor-platform';
+
+/// 일반 역과 환승역에 짝으로 있는 층
+const spotStationLayers = [...spotDotLayers, ...spotNameLayers, spotPickedLayer, spotAnchorRingLayer, spotAnchorPillLayer];
+
+/// [layer]의 환승역(타일 `hubnode`) 짝
+String spotHubLayer(String layer) => '$layer-hub';
+
+/// 스포트라이트 동안 끄는 배경 층(꼬리 없는 이름). 선로·이름·폐선처럼 보통 지도도 켜고 끄는 층은 화면이 따로 다룬다.
+/// 뒤의 값은 rail-osm에도 있는가다
+const spotHiddenLayers = [
+  (stationLayer, true),
+  (spokeCasingLayer, true),
+  (spokeLayer, true),
+  (walkLayer, true),
+  (platformLayer, true),
+  (hubNodeLayer, false),
+];
+
+/// 기준역 고리 그림의 꼴
+enum SpotRing { stop, pass, outside }
+
+/// 기준역 고리의 그림 이름. 테마마다 다르다
+String spotRingImage(SpotRing ring, {required bool large, required bool dark}) => 'spot-ring-${ring.name}-${large ? 'l' : 's'}-${dark ? 'd' : 'l'}';

@@ -25,6 +25,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.text,
     required this.textMuted,
     required this.textClosed,
+    required this.textPassing,
+    required this.routeNeutral,
     required this.hairline,
     required this.track,
     required this.lineUnridden,
@@ -41,6 +43,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.linePlannedText,
     required this.mapLinePlannedJr,
     required this.mapLinePlanned,
+    required this.mapRailDim,
+    required this.mapRailDimClosed,
     required this.onAccent,
     required this.noticeHand,
     required this.noticeClosed,
@@ -76,6 +80,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     text: Color(0xFF1F2328),
     textMuted: Color(0xFF5C6066),
     textClosed: Color(0xFF8A8478),
+    textPassing: Color(0xFF8C8F93),
+    routeNeutral: Color(0xFF4F5A66),
     hairline: Color(0xFFE6DFD1),
     track: Color(0xFFDDD6C7),
     lineUnridden: Color(0xFF7A7F86),
@@ -92,6 +98,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     linePlannedText: Color(0xFF3F5FC4),
     mapLinePlannedJr: Color(0xFF62B180),
     mapLinePlanned: Color(0xFF75A3E9),
+    mapRailDim: Color(0xFFC1C1BE),
+    mapRailDimClosed: Color(0xFFDED7CC),
     onAccent: Color(0xFFFFFFFF),
     noticeHand: NoticeTone(bracket: Color(0xFF5C6066), box: Color(0xFFEDE6D8), title: Color(0xFF1F2328), body: Color(0xFF5C6066)),
     noticeClosed: NoticeTone(bracket: Color(0xFFB9675B), box: Color(0xFFF6E2DD), title: Color(0xFF8E3324), body: Color(0xFF7E4A41)),
@@ -127,6 +135,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     text: Color(0xFFE8EAED),
     textMuted: Color(0xFFA7ADB5),
     textClosed: Color(0xFF8E949D),
+    textPassing: Color(0xFF666C75),
+    routeNeutral: Color(0xFFC3C9D1),
     hairline: Color(0xFF333A44),
     track: Color(0xFF3A414C),
     lineUnridden: Color(0xFF8A919B),
@@ -143,6 +153,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     linePlannedText: Color(0xFF7DA7FF),
     mapLinePlannedJr: Color(0xFF2C9155),
     mapLinePlanned: Color(0xFF4981C8),
+    mapRailDim: Color(0xFF373C42),
+    mapRailDimClosed: Color(0xFF262A31),
     onAccent: Color(0xFF0B1320),
     noticeHand: NoticeTone(bracket: Color(0xFFA7ADB5), box: Color(0xFF2B2F36), title: Color(0xFFE8EAED), body: Color(0xFFA7ADB5)),
     noticeClosed: NoticeTone(bracket: Color(0xFFD98A80), box: Color(0xFF3A2624), title: Color(0xFFFFB3A8), body: Color(0xFFD9A59D)),
@@ -181,6 +193,13 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   final Color text;
   final Color textMuted;
   final Color textClosed;
+
+  /// 열차가 서지 않고 지나는 역의 이름과 점. 서는 역([text])과 한눈에 갈리게 [textMuted]보다도 흐리다. 바탕([surface])과 3:1을 넘는 불투명 색이라
+  /// 투명도를 겹쳐 쓰지 않는다.
+  final Color textPassing;
+
+  /// 노선 색이 없는 구간의 색. 경로 띠와 지도 스포트라이트의 선이 같은 값을 쓴다.
+  final Color routeNeutral;
 
   /// 구분선.
   final Color hairline;
@@ -225,6 +244,10 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   /// 탄 선보다 덜 진하고 미승 선(먹)보다는 분명하다. 시험이 ΔE·대비로 지킨다
   final Color mapLinePlannedJr;
   final Color mapLinePlanned;
+
+  /// 지도 스포트라이트의 배경 철도망(현행·폐선, DESIGN §7.2). 미승 선 색을 땅([land])에 섞은 불투명 색이다.
+  final Color mapRailDim;
+  final Color mapRailDimClosed;
 
   /// 파랑 위의 글자.
   final Color onAccent;

@@ -57,14 +57,14 @@ void main() {
   });
 
   test('OKLab 섞기: 두 끝은 그대로이고, 주황→청록 가운데가 두 색보다 어둡지 않다', () {
-    expect(mixHues(_orange, _teal, 0), _orange);
-    expect(mixHues(_orange, _teal, 1), _teal);
+    expect(mixColors(_orange, _teal, 0), _orange);
+    expect(mixColors(_orange, _teal, 1), _teal);
     for (final (a, b) in const [(_orange, _teal), (_grey, _teal)]) {
       final low = [a, b].map((c) => c.computeLuminance()).reduce((x, y) => x < y ? x : y);
       for (var t = 0.0; t <= 1; t += 0.1) {
-        expect(mixHues(a, b, t).computeLuminance(), greaterThanOrEqualTo(low - 0.005), reason: '$t');
+        expect(mixColors(a, b, t).computeLuminance(), greaterThanOrEqualTo(low - 0.005), reason: '$t');
       }
-      expect(Color.lerp(_orange, _teal, 0.5)!.computeLuminance(), lessThan(mixHues(_orange, _teal, 0.5).computeLuminance()));
+      expect(Color.lerp(_orange, _teal, 0.5)!.computeLuminance(), lessThan(mixColors(_orange, _teal, 0.5).computeLuminance()));
     }
   });
 

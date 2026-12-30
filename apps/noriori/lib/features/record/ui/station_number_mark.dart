@@ -64,6 +64,9 @@ class StationNumberMark extends StatelessWidget {
   /// 화면 읽기 글(「야마노테선, 역 번호 JY17」). 없으면 읽지 않는다: 곁의 줄이 한 덩이로 읽는 자리다.
   final String? label;
 
+  /// 크기만 다른 같은 표시.
+  StationNumberMark sized(double size) => StationNumberMark(number: number, mark: mark, color: color, former: former, until: until, size: size, label: label);
+
   /// 색 네모의 모서리 반지름(높이의 배수). JR東日本 기호의 바깥 꼴과 같다.
   static const tileRadius = 0.10;
 

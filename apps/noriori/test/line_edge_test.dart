@@ -26,9 +26,9 @@ void main() {
     }
     // 밝은 바탕과 거의 같은 색도 밝은 화면에서는 그대로다
     expect(lineEdgeFor(tokens(Brightness.light).paper, tokens(Brightness.light)), isNull);
-    expect(labDistance(const Color(0xFF232927), const Color(0xFF232830)), closeTo(7.1, 0.1));
-    expect(labDistance(const Color(0xFF003149), const Color(0xFF232830)), closeTo(14.3, 0.1));
-    expect(labDistance(const Color(0xFF1B2A51), const Color(0xFF232830)), closeTo(21.5, 0.1));
+    expect(colorDistance(const Color(0xFF232927), const Color(0xFF232830)), closeTo(7.1, 0.1));
+    expect(colorDistance(const Color(0xFF003149), const Color(0xFF232830)), closeTo(14.3, 0.1));
+    expect(colorDistance(const Color(0xFF1B2A51), const Color(0xFF232830)), closeTo(21.5, 0.1));
   });
 
   test('실제 판의 색 가운데 테두리가 드는 것은 정해 둔 것뿐이다', skip: noPack, () async {

@@ -398,9 +398,10 @@ void main() {
           .style
           ?.color;
       expect(colorOf('산노미야'), tokens.text);
-      expect(colorOf('아시야'), tokens.textMuted);
+      expect(colorOf('아시야'), tokens.textPassing);
       final passed = find.byWidgetPredicate((w) => w is JourneyStopRow && w.name == '아시야');
-      expect(tester.getSize(passed).height, inInclusiveRange(24, 27));
+      expect(tester.getSize(passed).height, inInclusiveRange(22, 24));
+      expect(tester.widget<Text>(find.descendant(of: passed, matching: find.byType(Text))).style?.fontSize, 12);
       final handle = tester.ensureSemantics();
       await app.settle(2);
       expect(find.bySemanticsLabel(RegExp('^아시야 통과\$', multiLine: true)), findsOneWidget);

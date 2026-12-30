@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/measure_size.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -14,15 +15,17 @@ import '../../../i18n/strings.g.dart';
 import '../controller/station_detail_controller.dart';
 import 'continue_sheet.dart';
 import 'map_panel_look.dart';
+import 'map_spotlight_card.dart';
 import 'station_body.dart';
 
-// 지도 아래의 패널 자리 (DESIGN §7.5·§8.4). 이어서 타기 패널과 역 상세 패널이 한 자리를 나눠 쓴다.
+// 지도 아래의 패널 자리 (DESIGN §7.2·§7.5·§8.4). 이어서 타기 패널·역 상세 패널·스포트라이트 카드가 한 자리를 나눠 쓴다.
 //
 // 역 상세 패널은 지도를 막지 않는다. 뜬 채로 다른 역을 누르면 내용만 바뀌고, 지도의 빈 곳이나 선로를 누르면 닫힌다.
 // 멈추는 자리는 셋이다: 닫힘(0), 접힘(머리글·내 기록·노선 줄이 다 보이는 높이, 지도의 60%까지), 펼침(내용 전부, 검색창·칩에 걸리면 상태 표시줄 아래까지).
 // 접힌 패널은 펼친 내용의 맨 위 그대로라 끄는 동안 내용이 다시 놓이지 않는다. 아래 절은 접힌 채로 미리 읽어 둔다.
 
 /// 지도 아래 패널의 자리. 하나만 살아 있다: 역 상세가 뜨면 이어서 타기는 접히고 누름과 화면 읽기에서 빠진다.
+/// 스포트라이트 동안에는 둘 다 그대로 둔 채 감춘다: 끝내면 펼친 높이와 굴린 자리까지 앞의 모습이다.
 class MapPanelHost extends ConsumerStatefulWidget {
   const MapPanelHost({super.key, required this.height, this.settled, this.overlay});
 
@@ -42,6 +45,10 @@ class MapPanelHost extends ConsumerStatefulWidget {
 class _MapPanelHostState extends ConsumerState<MapPanelHost> {
   final _continue = ValueNotifier<double>(continueSheetHeight);
 
+  /// 스포트라이트 카드의 높이. 아직 재지 않았으면 0이다.
+  final _card = ValueNotifier<double>(0);
+  bool _spot = false;
+
   /// 역 상세 패널이 자리에 있다. 닫히는 동안에도 참이다.
   bool _mounted = false;
 
@@ -55,16 +62,33 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
   void initState() {
     super.initState();
     _continue.addListener(_tell);
+    _card.addListener(_tell);
+    _spot = ref.read(spotlightProvider) != null;
     _mounted = ref.read(stationPanelProvider) != null;
   }
 
   @override
   void dispose() {
     _continue.dispose();
+    _card.dispose();
     super.dispose();
   }
 
-  void _tell() => widget.height.value = (_mounted ? _peek : null) ?? _continue.value;
+  void _tell() {
+    if (_spot && _card.value == 0) return;
+    widget.height.value = _spot ? _card.value : (_mounted ? _peek : null) ?? _continue.value;
+  }
+
+  /// 스포트라이트를 켜고 껐다. 짓는 도중이라 높이는 이 프레임이 끝난 뒤 알린다.
+  void _spotlit(bool on) {
+    if (_spot == on) return;
+    _spot = on;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_spot) _card.value = 0;
+      _tell();
+    });
+  }
 
   void _cover(bool on) {
     if (_covering != on) setState(() => _covering = on);
@@ -88,30 +112,40 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
 
   @override
   Widget build(BuildContext context) {
+    _spotlit(ref.watch(spotlightProvider) != null);
     final target = ref.watch(stationPanelProvider);
     if (target != null) _mounted = true;
     final busy = _mounted;
+    final spot = _spot;
     return Stack(
       fit: StackFit.expand,
       children: [
         Visibility(
-          visible: !_covering,
+          visible: !_covering && !spot,
           maintainState: true,
           maintainAnimation: true,
           maintainSize: true,
           child: ExcludeSemantics(
-            excluding: busy,
-            child: IgnorePointer(ignoring: busy, child: ContinueSheet(height: _continue, suspended: busy)),
+            excluding: busy || spot,
+            child: IgnorePointer(ignoring: busy || spot, child: ContinueSheet(height: _continue, suspended: busy, hidden: spot)),
           ),
         ),
         if (busy)
-          StationPanel(
-            target: target,
-            overlay: widget.overlay,
-            onSettled: _settled,
-            onMoving: () => _cover(false),
-            onClosed: _closed,
+          Visibility(
+            visible: !spot,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: StationPanel(
+              target: target,
+              overlay: widget.overlay,
+              hidden: spot,
+              onSettled: _settled,
+              onMoving: () => _cover(false),
+              onClosed: _closed,
+            ),
           ),
+        if (spot) MapSpotlightCard(height: _card),
       ],
     );
   }
@@ -119,12 +153,15 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
 
 /// 역 상세 패널. [target]이 없어지면 내려가고 다 내려간 뒤 [onClosed]를 부른다.
 class StationPanel extends ConsumerStatefulWidget {
-  const StationPanel({super.key, required this.target, this.overlay, required this.onSettled, required this.onMoving, required this.onClosed});
+  const StationPanel({super.key, required this.target, this.overlay, this.hidden = false, required this.onSettled, required this.onMoving, required this.onClosed});
 
   final StationTarget? target;
 
   /// 지도 위쪽 검색창·필터 칩의 아래 끝(안전 여백에서, dp). 펼친 높이가 여기에 걸리면 화면 끝까지 펼친다.
   final ValueNotifier<double>? overlay;
+
+  /// 스포트라이트가 가렸다. 뒤로를 받지 않는다.
+  final bool hidden;
 
   /// 접히거나 펼친 자리에 멈췄다. 접힌 높이(dp)를 알린다.
   final ValueChanged<double> onSettled;
@@ -393,9 +430,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     final detail = _detail;
     if (detail == null) return const SizedBox.shrink();
     return PopScope(
-      canPop: widget.target == null,
+      canPop: widget.target == null || widget.hidden,
       onPopInvokedWithResult: (popped, _) {
-        if (popped || widget.target == null) return;
+        if (popped || widget.target == null || widget.hidden) return;
         if (_expanded) {
           unawaited(_collapse());
         } else {
