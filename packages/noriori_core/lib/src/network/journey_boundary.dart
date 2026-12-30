@@ -422,7 +422,7 @@ bool journeyTurnsAt(Network net, Journey journey, int index) {
       _inService(net, a, b, journey.day).sure != Sure.yes;
 }
 
-/// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 본다. 그날 다녔는지 확실한 계통이 있으면 확실, 범위 날짜에 걸친 판뿐이면 아마다.
+/// 운행 계통 표가 두 구간을 이어 적는가. 어느 쪽 차례로 적었든 보되, 적힌 차례로만 다니는 판은 그 차례만 본다. 그날 다녔는지 확실한 계통이 있으면 확실, 범위 날짜에 걸친 판뿐이면 아마다.
 /// 구간이 계통의 부분이 놓인 쪽([serviceSide])에서 들어오고 나가야 한다. 두 구간이 다른 역에서 맞닿으면 그 판들의 정차([ServiceHop])도 준다.
 ({Sure sure, ServiceHop? hop}) _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
   var best = (sure: Sure.no, hop: null as ServiceHop?);
@@ -445,7 +445,7 @@ bool journeyTurnsAt(Network net, Journey journey, int index) {
       for (final (p, q) in serviceJoints(service, edition)) {
         final (partA, partB) = p.routeId == a.routeId && p.to == a.to && q.routeId == b.routeId && q.from == b.from
             ? (p, q)
-            : p.routeId == b.routeId && p.to == b.from && q.routeId == a.routeId && q.from == a.to
+            : !edition.isForward && p.routeId == b.routeId && p.to == b.from && q.routeId == a.routeId && q.from == a.to
                 ? (q, p)
                 : (null, null);
         if (partA != null && covers(partA, beforeA, beforeA[beforeA.length - 2]) && covers(partB!, afterB, afterB[1])) {
@@ -478,7 +478,8 @@ List<ServiceHop?> serviceHopsOf(Network net, Journey journey) {
 ServiceHop? serviceHopAt(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) =>
     net.sameStation(a.to, b.from) || !hopsBetween(net, a.to, b.from) ? null : _inService(net, a, b, day).hop;
 
-/// 두 역(이 판의 노드 ID)을 어느 때든 운행 계통이 넘어 이어 달렸는가. 어느 쪽 차례로 물어도 같다. 날짜는 보지 않는다.
+/// 두 역(이 판의 노드 ID)을 어느 때든 운행 계통이 [x]에서 [y]로 넘어 이어 달렸는가. 적힌 차례로만 다니는 판이 아니면 어느 쪽 차례로 물어도 같다.
+/// 날짜는 보지 않는다.
 bool hopsBetween(Network net, String x, String y) => _hopEditions(net).containsKey((x, y));
 
 /// 구간 없이 두 역만 아는 자리(경로 그림)의 [ServiceHop]: [x]에서 [y]로 넘어간다. 그날 그 계통이 없거나 걸어서도 갈아타는 두 역이면 null이다.
@@ -498,7 +499,7 @@ Map<(String, String), List<NetServiceEdition>> _hopEditions(Network net) => _hop
           for (final (p, q) in serviceJoints(service, edition)) {
             if (net.sameStation(p.to, q.from)) continue;
             (out[(p.to, q.from)] ??= []).add(edition);
-            (out[(q.from, p.to)] ??= []).add(edition);
+            if (!edition.isForward) (out[(q.from, p.to)] ??= []).add(edition);
           }
         }
       }

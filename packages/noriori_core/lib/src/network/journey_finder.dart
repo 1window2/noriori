@@ -11,6 +11,7 @@ import 'named_trains.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
+import 'service_course.dart';
 import 'shinkansen_joins.dart';
 
 part 'journey_choices.dart';
@@ -1069,12 +1070,14 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
         final a = graph.seatAt(p.to, p.routeId);
         final b = graph.seatAt(q.from, q.routeId);
         if (a == null || b == null) continue;
+        // 적힌 차례로만 다니는 판은 거꾸로 이어 달리지 않는다
+        final both = !edition.isForward;
         if (p.to != q.from) {
           (jumps[(a, p, b, q)] ??= []).add((edition: edition, period: edition.period));
-          (jumps[(b, q, a, p)] ??= []).add((edition: edition, period: edition.period));
+          if (both) (jumps[(b, q, a, p)] ??= []).add((edition: edition, period: edition.period));
           continue;
         }
-        for (final (from, part, onto, next) in [(a, p, b, q), (b, q, a, p)]) {
+        for (final (from, part, onto, next) in [(a, p, b, q), if (both) (b, q, a, p)]) {
           final hops = [for (final hop in onto.hops) if (runs(next, hop.to.node)) hop];
           for (final node in _around(network, from).where((node) => runs(part, node))) {
             for (final hop in hops) {

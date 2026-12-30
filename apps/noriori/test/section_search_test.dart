@@ -75,7 +75,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(Directory.systemTemp.createTempSync('section')),
       assets: _FileAssets(),
-      appBuild: 16,
+      appBuild: 17,
       connect: openDirect,
       interpreter: (db) async {
         network = Network(await NetworkReader(db).read());

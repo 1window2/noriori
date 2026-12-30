@@ -267,6 +267,8 @@ void main() {
                   empty.add('${service.id} ${day ?? '날짜 모름'} ${stops[a].node}~${stops[b].node} $up');
                   continue;
                 }
+                // 적힌 차례로만 다니는 판(1969년의 富山 5系統)은 거꾸로 가는 길이 없다
+                if (legs == null && edition.isForward && !ring && b < a) continue;
                 final derived = legs == null ? null : interpreter.ride(Ride.draft(legs: legs, dateInput: day));
                 final status = derived?.status;
                 // 한 방향 열차만 서는 역(偕楽園, 富山軌道線 中町, 長崎의 한쪽 정류장)은 반대쪽으로 타고 내리지 못하는 것이 맞다

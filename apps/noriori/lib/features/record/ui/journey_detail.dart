@@ -302,7 +302,11 @@ class JourneyStationRow extends StatelessWidget {
     this.onFork,
     this.walked = false,
     this.passing,
+    this.nominal = false,
   });
+
+  /// 서류로만 나뉜 경계([nominalBoundaries]). 역 이름과 빈 고리만 두고 스위치를 숨긴다.
+  final bool nominal;
 
   /// 경계 줄에서 열차가 서지 않고 지난 옆 역의 이름([passingAt]). 작은 글로 적는다.
   final String? passing;
@@ -394,6 +398,8 @@ class JourneyStationRow extends StatelessWidget {
           // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
           final beside = room - 8 - stopTitleWidth(context, name, nameStyle).ceilToDouble() - 1;
           if (textWidth(context, word, style) > beside) sideMax = math.min(sideMax, math.max(width * .36, beside));
+        } else if (nominal) {
+          dot = StemDot.ring;
         } else if (call.toggle) {
           dot = value ? StemDot.filled : StemDot.ring;
           // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」

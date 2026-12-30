@@ -9,6 +9,7 @@ import 'network.dart';
 import 'network_data.dart';
 import 'route_marks.dart';
 import 'route_resolver.dart';
+import 'service_course.dart';
 import 'service_splitter.dart';
 import 'shinkansen_joins.dart';
 
@@ -941,32 +942,16 @@ final class _Cover {
   /// 한 방향으로만 넘어가는 띠.
   late final Set<String> _forward = {for (final c in network.data.corridors) if (c.forward) c.id};
 
-  final _course = Map<NetServiceEdition, List<String>>.identity();
+  final _course = Map<NetServiceEdition, ServiceCourse>.identity();
 
-  /// 판이 구간들 [run](구간과 그 칸, 타는 차례)을 타는 방향으로 다니는가. 한 방향 띠만 가린다: 모든 구간의 칸이 띠가 달리는 차례와 방향 그대로 있어야 한다.
-  /// 첫 구간만 맞고 다음 구간에서 되돌아가는 길은 그 띠가 아니다.
+  /// 판이 구간들 [run](구간과 그 칸, 타는 차례)을 타는 방향으로 다니는가. 적힌 차례로만 다니는 판과 한 방향 띠만 가린다. 첫 구간만 맞고 다음 구간에서
+  /// 되돌아가는 길은 그 열차가 아니다. 계통은 그 구간들을 사이에 다른 칸 없이 이어 달려야 한다([ServiceCourse.carries]).
   bool runsToward(String service, NetServiceEdition edition, Iterable<(JourneyLeg, List<String>)> run) {
-    if (!_forward.contains(service)) return true;
-    String step(String route, String cell, String node) => '$route\u0000$cell\u0000$node';
-    Iterable<String> steps(String route, String from, List<String> edges) sync* {
-      final cells = _ridden(network, from, edges);
-      final nodes = _nodesAlong(network, from, cells);
-      for (final (i, cell) in cells.indexed) {
-        yield step(route, cell, nodes[i]);
-      }
-    }
-
-    final course = _course.putIfAbsent(edition, () => [
-          for (final part in edition.parts) ...steps(part.routeId, part.from, _splitter.expandPart(part, day, edition).edges),
-        ]);
-    var at = -1;
-    for (final (leg, edges) in run) {
-      for (final want in steps(leg.routeId, leg.from, edges)) {
-        at = course.indexOf(want, at + 1);
-        if (at < 0) return false;
-      }
-    }
-    return true;
+    final corridor = _forward.contains(service);
+    if (!corridor && !edition.isForward) return true;
+    final course = _course.putIfAbsent(edition, () => ServiceCourse.of(network, edition, day, closed: _byId[service]?.closed ?? false));
+    final ride = [for (final (leg, edges) in run) ...courseSteps(network, leg.routeId, leg.from, edges)];
+    return corridor ? course.ordered(ride) : course.carries(ride);
   }
 
   /// 구간을 통째로 덮는 직통 띠.

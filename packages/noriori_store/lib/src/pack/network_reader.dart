@@ -403,7 +403,7 @@ final class NetworkReader {
     }
     final editionsOf = <String, List<NetServiceEdition>>{};
     for (final row in await _rows('''
-      SELECT service_id, edition, $periodColumns, all_stops
+      SELECT service_id, edition, $periodColumns, all_stops, direction
       FROM master.service_edition ORDER BY service_id, edition
     ''')) {
       final key = '${row.read<String>('service_id')}|${row.read<int>('edition')}';
@@ -411,6 +411,7 @@ final class NetworkReader {
         period: periodOfRow(row),
         parts: partsOf[key] ?? const [],
         stops: row.read<int>('all_stops') == 1 ? null : (stopsOf[key] ?? const {}),
+        direction: row.read('direction'),
       ));
     }
     return [

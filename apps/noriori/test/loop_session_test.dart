@@ -99,6 +99,20 @@ void main() {
       expect([for (var i = 0; i < rows.length; i++) if (state().covers(i)) i], [at(before)]);
     });
 
+    test('적힌 쪽으로만 도는 伊予鉄 1·2号線은 그 방향의 거리만 보이고, 고를 방향이 없다', () async {
+      for (final (id, meters) in [('s_iyotetsu_1', 6000), ('s_iyotetsu_2', 1300)]) {
+        await session().open(id);
+        // 방향을 적지 않은 팩이면 볼 것이 없다
+        if (!state().edition!.isForward) return markTestSkipped('$id: 두 방향');
+        final stops = state().stops;
+        session().tap(stops.firstWhere((stop) => stop.node == 'n_jr_matsuyama_ekimae'));
+        // 두 끝이 같은 역(松山市駅)이다
+        session().tap(stops.last);
+        expect(state().ways, isNull, reason: '$id: 방향 단추가 없다');
+        expect(state().meters, meters, reason: id);
+      }
+    });
+
     test('한 바퀴를 고른 채 고리가 이어지기 전의 날로는 바꾸지 않는다', () async {
       for (final id in ['s_meijo_loop', 's_sapporo_streetcar']) {
         await session().open(id);

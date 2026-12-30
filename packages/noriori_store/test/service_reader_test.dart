@@ -52,8 +52,8 @@ void main() {
             });
           }
           putRow(db, 'service', {'id': 's', 'closed': 0, ...period6('1985-09-30')});
-          putRow(db, 'service_edition', {'service_id': 's', 'edition': 0, 'all_stops': 0, ...period6('1985-09-30', '1986-03-03')});
-          putRow(db, 'service_edition', {'service_id': 's', 'edition': 1, 'all_stops': 1, ...period6('1986-03-03')});
+          putRow(db, 'service_edition', {'service_id': 's', 'edition': 0, 'all_stops': 0, 'direction': 'forward', ...period6('1985-09-30', '1986-03-03')});
+          putRow(db, 'service_edition', {'service_id': 's', 'edition': 1, 'all_stops': 1, 'direction': 'both', ...period6('1986-03-03')});
           putRow(db, 'service_part', {'service_id': 's', 'edition': 0, 'seq': 0, 'route_id': 'r', 'from_node': 'a', 'to_node': 'c'});
           putRow(db, 'service_part', {'service_id': 's', 'edition': 1, 'seq': 0, 'route_id': 'r', 'from_node': 'a', 'to_node': 'd'});
           putRow(db, 'service_stop', {'service_id': 's', 'edition': 0, 'seq': 0, 'node_id': 'a'});
@@ -78,6 +78,7 @@ void main() {
     expect((first.period.fromLo, first.period.toHi), ('1985-09-30', '1986-03-03'));
     expect((last.period.fromLo, last.period.ended), ('1986-03-03', false));
     expect(first.stops, {'a', 'c'});
+    expect([for (final edition in service.editions) (edition.direction, edition.isForward)], [('forward', true), ('both', false)]);
     expect(last.stops, isNull, reason: '정차역을 적지 않은 판은 모든 역');
     expect([for (final part in first.parts) (part.from, part.to)], [('a', 'c')]);
     expect([for (final part in last.parts) (part.from, part.to)], [('a', 'd')]);
