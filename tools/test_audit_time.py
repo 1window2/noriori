@@ -39,7 +39,7 @@ class Audit(unittest.TestCase):
         s.hit('K334a','n_gone',"update node_move set moved_on='1951-05-01' where old_node='n_hatagaoka'",moves=s.moves+[('n_gone','n_new','까닭')])
     def test_move_without_group(s):
         # 묶음이 빈 노드는 제 자신이 묶음이다. NULL끼리의 비교로 빠지면 안 된다
-        m=sqlite3.connect(':memory:');s.m0.backup(m);m.execute('create table bare as select * from node');m.execute('drop table node');m.execute('alter table bare rename to node')
+        m=sqlite3.connect(':memory:');s.m0.backup(m);m.execute('drop view if exists node_public');m.execute('create table bare as select * from node');m.execute('drop table node');m.execute('alter table bare rename to node')
         old,new=m.execute("select old_node,new_node from node_move v join node x on x.id=v.old_node join node y on y.id=v.new_node where x.group_id=y.group_id order by 1 limit 1").fetchone()
         s.assertEqual(m.execute('update node set group_id=null where id=?',(old,)).rowcount,1)
         s.assertIn((old,new),[r[:2] for r in A.run(m,s.moves)['K334a']]);m.close()

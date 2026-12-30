@@ -74,7 +74,7 @@ def run(m,moves=()):
         if not any(a<t and f<b for a,b in ops.get((l,o),())):R['K333'].append((l,name,o,f,t))
     # ---- 이전 쌍의 묶음, 열람 전용 역
     said={(a,b):w for a,b,w in moves};used=set()
-    for a,b,d,g,h in q('select v.old_node,v.new_node,v.moved_on,coalesce(x.group_id,x.id) g,coalesce(y.group_id,y.id) h from node_move v join node x on x.id=v.old_node join node y on y.id=v.new_node where g<>h order by 1'):
+    for a,b,d,g,h in q('select v.old_node,v.new_node,v.moved_on,coalesce(x.group_id,x.id),coalesce(y.group_id,y.id) from node_move v join node x on x.id=v.old_node join node y on y.id=v.new_node where coalesce(x.group_id,x.id)<>coalesce(y.group_id,y.id) order by 1'):
         used.add((a,b))
         if not str(said.get((a,b)) or '').strip():R['K334a'].append((a,b,d,g,h))
     R['K334a']+=[k+('쓰지 않는 판정',) for k in sorted(set(said)-used)]
