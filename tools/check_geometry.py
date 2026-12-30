@@ -8,6 +8,8 @@ from lib import *
 from common import decode_polyline,open_ro
 from map_points import nearest
 from line_ends import side_spur,point_gap_m
+from line_gaps import Seats
+from line_audit import dist as dist_m
 GAP_LINE=.02   # 같은 노선의 이웃 끝 간격 (km)
 GAP_ANY=.3     # 다른 노선까지 포함한 이웃 끝 간격 (km)
 END=.3         # 끝점과 역의 거리 (km)
@@ -147,7 +149,7 @@ F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id 
 # 컴파일한 DB의 현행 칸(edge_attr 영업 중, 운휴 포함) 가운데 0 km 칸(나뉜 역 같은 km 점)을 뺀 모든 칸 번호 n이 rail.pmtiles나 rail-osm.pmtiles의 z14 edge 층에 있어야 한다(tile).
 # 배포 선형(edge_shape, OSM 제외)이 있는 칸은 z14 타일에서 잰 길이가 그 선형 길이와 맞아야 한다(tile_len): 선 끝을 역 점까지 잇는 몫(한쪽 0.35 km)과 단순화를 넘게 다르면 다른 선형이 그려진 것이다.
 # 타일이 없으면(tippecanoe 없음) 재지 않고 알린다. 그때는 타일 검사에만 쓰는 예외도 쓰이지 않은 것으로 세지 않는다
-TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam','link_far','track_theft','branch_station','official_site','dot_off_own','end_leg','tile_back_old','source_step','dot_overlap','dot_order'}
+TILE_CHECKS={'tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam','link_far','track_theft','branch_station','official_site','dot_off_own','end_leg','tile_back_old','source_step','dot_overlap','dot_order','bounds','link_split','kink','end_at_dot','ride_gap','seat_lost'}
 TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
 TILE_RATIO=.05
 TILES={}
@@ -241,6 +243,11 @@ if os.path.exists(_tf[0]):
                         for j_,q_ in ((0,pc_[0]),(-1,pc_[-1])):TEND[pr_['n']].append((ll_[j_],0<q_[0]<ext_ and 0<q_[1]<ext_))
         r_.close()
     _shape={e_:decode_polyline(s_,order='lonlat') for e_,s_ in m.execute('select edge_id,polyline from edge_shape')}
+    # 타일을 만들 때 칸 경계를 역 점으로 옮긴 칸(tools/line_seat.py)은 옮긴 선과 견준다. 옮기면서 선로가 사라지지 않았는지는 seat_lost가 본다
+    _ml=os.path.join(BUILD,'map_lines.json');_seat={}
+    if os.path.exists(_ml):
+        _seat=json.load(open(_ml,encoding='utf-8'));_seat={e_:_seat['raw'][e_] for e_ in _seat.get('source',())}
+        _shape.update({e_:_seat[e_] for e_ in _seat if e_ in _shape})
     for e_,n_,k_ in m.execute("select e.id,e.n,k.m from edge e left join edge_km k on k.edge_id=e.id where e.id in (select edge_id from edge_attr where valid_to='ongoing') order by e.n"):
         if not k_:continue
         if n_ in TILES:TILE_KM[e_]=round(TILES[n_],3)
@@ -248,7 +255,8 @@ if os.path.exists(_tf[0]):
         if e_ in _shape:
             s_=L(_shape[e_]);t_=TILES[n_]
             if abs(t_-s_)>TILE_EXTRA+TILE_RATIO*s_:F['tile_len'].append((e_,f"칸 {n_} 선형 {s_:.3f} km, 타일 {t_:.3f} km"))
-    # 지도 타일 끝 틈 (11회차 1차 동결 재계산 F1·F2). 현행 칸 쌍이 한 노드에서 만나면 z14 타일에서 한 칸의 그 노드 쪽 끝이 상대 칸 선에서 1 m 안이어야 한다(tile_gap).
+    # 지도 타일 끝 틈 (11회차 1차 동결 재계산 F1·F2). 현행 칸 쌍이 한 노드에서 만나면 z14 타일에서 두 칸 가운데 하나의 그 노드 쪽 끝이 상대 칸 선에서 1 m 안이어야 한다(tile_gap).
+    # 본선은 역 점까지 가고 갈래는 그 앞에서 갈라지는 역(松島: 高城町 쪽)이 있어 양쪽 모두에 묻지 않는다. 이어 타는 쌍의 틈은 ride_gap이, 끝과 역 점은 end_at_dot이 따로 본다
     # 대상은 (1) 지금 노선을 함께 하는 같은 노선 칸 쌍 (2) 분기점·신호장 노드(kind junction·signal)의 모든 현행 칸 쌍이다. 0 km 칸(나뉜 역 같은 km 점)은 뺀다.
     # 칸의 두 타일 끝은 원본 선형(컴파일이 나눈 칸은 같은 함수로 나눈 선형)의 앞·뒤 끝에 짝지어 정한다. 타일 좌표 단위(z14 약 0.6 m)라 1 m를 문턱으로 둔다
     from rules import edge_insert_geo
@@ -270,7 +278,7 @@ if os.path.exists(_tf[0]):
             # 참 끝이 타일 경계에 딱 놓이면 안쪽 끝으로 잡히지 않는다. 경계 끝 가운데 이웃 타일 조각 끝과 짝이 없는 것도 참 끝이다
             bd_=[p_ for p_,ins_ in te_ if not ins_]
             c_+=[p_ for i_,p_ in enumerate(bd_) if not any(j_!=i_ and d(p_,q_)<2e-4 for j_,q_ in enumerate(bd_))]
-        src_=(_SG.get(e_) or {}).get('coords')
+        src_=_seat.get(e_) or (_SG.get(e_) or {}).get('coords')
         if len(c_)<1 or not src_:return None
         if len(c_)==1:return (c_[0],c_[0])
         return min(((p_,q_) for i_,p_ in enumerate(c_) for j_,q_ in enumerate(c_) if i_!=j_),key=lambda x_:d(x_[0],src_[0])+d(x_[1],src_[-1]))
@@ -294,10 +302,11 @@ if os.path.exists(_tf[0]):
             p_=_TE[e1_][0 if _ME[e1_][0]==n_ else 1]
             for e2_ in es_:
                 if e2_==e1_ or not (jn_ or _CL[e1_]&_CL[e2_]):continue
-                g_=_dl(p_,e2_);TILE_GAP[f'{n_}|{e1_}|{e2_}']=round(g_,1)
+                if e2_ not in _TE:_TE[e2_]=_tends(e2_)
+                g_=min([_dl(p_,e2_)]+([_dl(_TE[e2_][0 if _ME[e2_][0]==n_ else 1],e1_)] if _TE[e2_] else []));TILE_GAP[f'{n_}|{e1_}|{e2_}']=round(g_,1)
                 if g_>1.0:F['tile_gap'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e1_]} 끝이 칸 {_MN[e2_]} 선에서 {g_:.1f} m ({'분기점·신호장' if jn_ else '같은 노선'})"))
     # 옛 칸 끝 틈 (12회차 2-2). 위 잣대를 옛 칸(폐선·옛 구간, 지금 영업하지 않는 칸)이 낀 쌍에도 건다: 한 노드에서 만나는 두 칸이
-    # 어느 시기든 같은 노선을 함께 했거나 그 노드가 분기점·신호장이면, 한 칸의 그 노드 쪽 z14 끝이 상대 칸 선에서 1 m 안이어야 한다(tile_gap_old).
+    # 어느 시기든 같은 노선을 함께 했거나 그 노드가 분기점·신호장이면, 두 칸 가운데 하나의 그 노드 쪽 z14 끝이 상대 칸 선에서 1 m 안이어야 한다(tile_gap_old).
     # 대상은 옛 칸끼리의 쌍이다. 현행 칸과 만나는 옛 칸 끝은 그 역 노드 점에서 끝나고 현행 칸은 제 승강장 끝에서 끝나 자리가 달라도 정상이라 뺀다.
     # 현행 칸끼리의 쌍은 위 tile_gap 몫이다. 결과는 check_geometry.json의 tile_gap_old에 남긴다
     _AL=collections.defaultdict(set)
@@ -315,7 +324,9 @@ if os.path.exists(_tf[0]):
             p_=_TE[e1_][0 if _ME[e1_][0]==n_ else 1]
             for e2_ in es_:
                 if e2_==e1_ or e1_ in _CL or e2_ in _CL or not (jn_ or _AL[e1_]&_AL[e2_]):continue
-                g_=_dl(p_,e2_);TILE_GAP_OLD[f'{n_}|{e1_}|{e2_}']=round(g_,1)
+                # 상대 칸이 이 칸의 선 중간에서 갈라져 나오면 끝이 멀어도 이어져 있다(교차점에서 다른 노선으로 가는 접속 곡선)
+                if e2_ not in _TE:_TE[e2_]=_tends(e2_)
+                g_=min([_dl(p_,e2_)]+([_dl(_TE[e2_][0 if _ME[e2_][0]==n_ else 1],e1_)] if _TE[e2_] else []));TILE_GAP_OLD[f'{n_}|{e1_}|{e2_}']=round(g_,1)
                 if g_>1.0:F['tile_gap_old'].append((n_,f"{ja.get(n_,n_)} 옛 칸 {_MN[e1_]} 끝이 칸 {_MN[e2_]} 선에서 {g_:.1f} m ({'분기점·신호장' if jn_ else '같은 노선'})"))
     # 현행 칸의 z14 타일 두 끝(앞 노드 쪽, 뒤 노드 쪽). 회귀 대조(tileend)가 제 선형 끝과 견준다(역 점까지 갔다 되돌아오는 끝)
     for e_ in sorted(_CL):
@@ -664,6 +675,13 @@ for x in exc:
     if x.get('edge_key'):
         if x['edge_key'] not in EKEY:raise SystemExit(f"geometry_exceptions.json의 구간이 없습니다: {x['edge_key']}")
         x['edge']=EKEY[x['edge_key']]
+# 역 점에 맞추지 못한 칸 끝과 이어 타는 두 칸의 틈 (seat_limits.json)
+SEATS_=json.load(open(os.path.join(ROOT,'data','overrides','seat_limits.json'),encoding='utf-8'));_EALL={e_ for e_, in m.execute('select id from edge')}
+for k_ in ('end_at_dot','ride_gap'):
+    for x in SEATS_[k_]:
+        v_=x['edges'] if k_=='ride_gap' else [x['edge']];lost_=[y for y in v_ if y not in _EALL]
+        if lost_:raise SystemExit(f'seat_limits.json의 구간이 없습니다: {lost_}')
+        exc.append(dict(node='|'.join((x['node'],*sorted(v_))),checks=[k_],max_m=x['max_m'],reason=x['reason']))
 used=set();allow=collections.defaultdict(set)
 # 폐선 구간이 다른 선로로 돌아간 고리(영업km와 두 역 직선을 모두 크게 넘음). 생성기는 이런 선을 두 역 점 직선으로 바꾸므로 남으면 보정 행이 고리다 (6회차 2026-11-28)
 # 끝점·좌표는 컴파일한 최종 값(build/master.sqlite: 나뉜 역·사람이 고친 좌표 반영)으로 잰다. 생성기가 곧게 이은 기준과 같아야 거짓 실패가 없다(6회차 리뷰)
@@ -688,6 +706,9 @@ for e in sorted(edges):
 #   cross_gap  이름이 갈린 교차로(西堀端 ↔ 本町一丁目)의 지금 직통이 15 m 넘게 벌어짐
 #   shared_gap 한 점으로 그린 지금 역에서 선로로 이어지는 칸들이 5 m 넘게 벌어짐. 원본 선형부터 떨어진 승강장만 예외 표에 둔다
 #   link_far   지금 직통하는 두 노선이 40 m 넘게 떨어져 그려짐: 연결 가지(track_branch.json)로 잇거나, 이을 선로가 자료에 없으면 예외 표에 까닭을 적는다
+#   link_split 함께 있던 날에 선로로 이어지는 두 노선(폐선 포함)의 그린 선과 선 사이가 15 m 넘게 벌어짐(v1.4.0: 곁가지 자르기가 ガス会社前 宮前線–本線을 41 m 끊음). 넘겨도 되는 것은 근거 자료가 있는 셋뿐이다:
+#              연결 가지(track_branch.json)가 잇는 쌍, 공식 승강장 구간(n02_station.json, 없으면 노선마다 둔 승강장 점)도 그만큼 떨어진 철도역, 오늘도 같은 폭이라 link_near·link_far가 이미 판정하는 쌍. 나머지는 예외 표에 노선쌍·상한·까닭을 적는다
+#   bounds     배포하는 pmtiles 셋(base·rail·rail-osm)이 있고 머리의 경계가 온 세계(-180,-85,180,85)인가. 한 원천이라도 좁으면 iOS 지도에서 이웃 타일의 육지가 잘린다(까닭은 tools/pmtiles.py)
 # 선형 규칙 9개의 상시 감사 (v1.3.0). 셈은 tools/line_audit.py, 문턱과 까닭은 docs/DESIGN.md §7.2
 #   track_theft    공용 선로 표(shared_track.json)에 없는데 다른 노선의 선로 위에 60 m 넘게 겹쳐 놓임. 이제 겹치지 않는 표의 행도 실패다
 #   branch_station 지나가는 역의 공식 자리에서 제 선이 60 m 넘게 떨어짐: 다른 가지를 탔다
@@ -696,20 +717,26 @@ for e in sorted(edges):
 # 막지는 않지만 늘면 멈추는 것 (행마다 견주는 기준선, tools/dev/audit_warn_baseline.json의 geometry 갈래)
 #   link_near  지금 직통하는 두 노선이 15~40 m 떨어짐: 한도(link_far 40 m) 바로 밑에 몰린 틈
 #   site_along 한 노선이 지나가는 역의 점이 공식 승강장 구간에서 선로를 따라 60 m 넘게 어긋남
-#   end_leg        선 끝에 10 m·45°를 넘는 덧선
+#   end_leg        선 끝에 3 m·45°를 넘는 덧선
 #   tile_back_old  같은 노선의 잇단 두 칸이 역까지 갔다 되돌아오는 곁가지(현행 3 m, 폐선 10 m)
 #   source_step    원천이 다른 선을 이은 자리의 90° 단
 #   tile_gap_old   폐선 칸의 끝이 그때 이어지던 칸의 선에서 3 m 넘게 떨어짐(위 타일 끝 틈과 같은 이름)
 #   dot_overlap    함께 있던 다른 두 역의 점이 5 m 안에 겹침
 #   dot_order      칸의 두 역 점이 선 위에서 거꾸로 섬
+#   kink           칸 안쪽까지 본 되꺾임(12 m 앞뒤 방향이 100° 넘게 바뀜)과 불룩함(200 m 안에서 옆으로 5 m 넘게 나갔다 15° 안의 같은 방향으로 돌아오며 40° 넘게 꺾임). 진짜 스위치백·길모퉁이는 예외 표에 그 자리(at)와 근거를 적는다
+#   end_at_dot     칸 끝이 역 점에 3 m 넘게 못 미치거나 지나침(v1.4.0, tools/line_seat.py). 선로가 정말 더 나가는 종점, 접속을 지키려고 남긴 끝, 너무 짧은 칸만 data/overrides/seat_limits.json에 까닭과 상한을 적어 둔다
+#   ride_gap       한 번에 이어 타는 두 칸을 그 두 칸만으로 재어 5 m 넘게 떨어짐. 셋째 칸이 메운 틈도 센다(泉佐野 53 m). 원천 선형부터 떨어진 승강장만 같은 표에 둔다. 원천에서 이어진 지금 쌍은 표로도 봐주지 않는다
+#   seat_lost      칸 경계를 역 점에 맞추면서 원천 선로의 어느 자리가 어느 칸에도 남지 않음
 # 타일 경계(tile_seam): 이웃한 두 z14 타일이 같은 칸을 경계에서 0.3 m 넘게 어긋나게 그림(gen_tiles의 --full-detail)
-LINK_WARN=15.0;NEAR=collections.defaultdict(dict)
+LINK_WARN=15.0;KINK_NEAR=30.0;NEAR=collections.defaultdict(dict)
 LINK_FAR,LINK_LOSS,LINK_OPEN,FALSE_JOIN,CROSS_GAP,SEAM=75.0,3.0,40.0,30.0,15.0,.3
 _ma=os.path.join(BUILD,'map_audit.json');SEAM_MAX=0.0
 if TILES:
+    import pmtiles
+    F['bounds']=pmtiles.bad_bounds(BUILD)
     MA_=json.load(open(_ma,encoding='utf-8')) if os.path.exists(_ma) else {}
     LN_=lambda l_:ln.get(l_,l_)
-    for x_ in ('link_gap','join_far','cross_gap','shared_gap','track_theft','branch_station','official_site','dot_off_own','end_leg','back_spur','source_step','old_gap','dot_overlap','dot_order'):
+    for x_ in ('link_gap','join_far','cross_gap','shared_gap','track_theft','branch_station','official_site','dot_off_own','end_leg','back_spur','source_step','old_gap','dot_overlap','dot_order','link_split','kink','end_at_dot','ride_gap','seat_lost'):
         if x_ not in MA_:F[x_].append((x_,'build/map_audit.json에 이 감사가 없음'))
     _GN={}   # 역 묶음 -> 차례가 앞선 노드 (예외 표는 노드로 적는다)
     for n_,g_ in m.execute('select id,group_id from node order by id'):_GN.setdefault(g_,n_)
@@ -718,6 +745,17 @@ if TILES:
         if _ and d_>=LINK_OPEN:F['link_far'].append((g_,f"{ja.get(g_,g_)} {' × '.join(LN_(l_) for l_ in k_.split('|')[1:])} 직통 두 노선이 {d_} m 떨어짐",k_.split('|')[1:],d_))
         elif _ and d_>=LINK_WARN:NEAR['link_near'][f"{k_}"]=d_
         if r_<=LINK_FAR and d_>r_+LINK_LOSS:F['link_gap'].append((g_,f"{' × '.join(LN_(l_) for l_ in k_.split('|')[1:])} 원본 {r_} m, 그린 선 {d_} m",k_.split('|')[1:],round(d_-r_,1)))
+    # link_split: 역 묶음과 노선쌍마다 가장 크게 벌어진 날 하나만 본다
+    _SG=dict(m.execute('select id,group_id from node'));_SEAT=Seats(m,json.load(open(os.path.join(ROOT,'data','overrides','n02_station.json'),encoding='utf-8'))['lines'])
+    _SPL={}
+    for r_ in MA_.get('link_split',[]):
+        k_=(_SG[r_['node']],*sorted(r_['lines']))
+        if k_ not in _SPL or r_['gap_m']>_SPL[k_]['gap_m']:_SPL[k_]=r_
+    for k_,r_ in sorted(_SPL.items()):
+        g_,a_,b_=k_;v_=r_['gap_m'];now_=MA_.get('link_gap',{}).get('|'.join(k_))
+        if now_ and now_[2] and now_[1]>=LINK_WARN and v_<=now_[1]+LINK_LOSS:continue
+        if _SEAT.apart(g_,a_,b_,v_):continue
+        F['link_split'].append((_GN.get(g_,r_['node']),f"{ja.get(r_['node'],r_['node'])} {LN_(a_)} × {LN_(b_)} 선로로 이어지는데 {r_['day']}에 {v_} m 벌어짐 (원본 {r_['raw_m']} m)",[a_,b_],v_))
     for r_ in MA_.get('join_far',[]):
         if r_['kind']=='false' and r_['current'] and r_['off_m']>FALSE_JOIN:F['join_far'].append((r_['edge'],f"{name(r_['edge']) if r_['edge'] in edges else r_['edge']} {ja.get(r_['node'],r_['node'])} 끝이 이어지지 않는 {'·'.join(LN_(l_) for l_ in r_['onto'])} 위로 {r_['off_m']} m 덧그어짐",None,r_['off_m']))
     for r_ in MA_.get('cross_gap',[]):
@@ -737,6 +775,12 @@ if TILES:
     for r_ in MA_.get('source_step',[]):F['source_step'].append((r_['edge'],f"{NM_(r_['edge'])} 옆으로 튀는 단 {r_['step_m']} m {r_['deg']} {r_['at']}"))
     for r_ in MA_.get('old_gap',[]):F['tile_gap_old'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])} {NM_(r_['edge'])} 끝이 그때 이어지던 칸에서 {r_['gap_m']} m",sorted(_own.get(r_['edge'],())),r_['gap_m']))
     for r_ in MA_.get('dot_overlap',[]):F['dot_overlap'].append((r_['node'],f"{ja.get(r_['node'],r_['node'])}({r_['node']}) 점이 함께 있던 {ja.get(r_['other'],r_['other'])}({r_['other']}) 점과 {r_['m']} m"))
+    for r_ in MA_.get('end_at_dot',[]):F['end_at_dot'].append((f"{r_['node']}|{r_['edge']}",f"{NM_(r_['edge'])} 끝이 {ja.get(r_['node'],r_['node'])} 역 점에 {abs(r_['off_m'])} m {'지나침' if r_['off_m']>0 else '못 미침'}",None,abs(r_['off_m'])))
+    for r_ in MA_.get('ride_gap',[]):
+        whole_=r_['now'] and r_['raw_m']<=5   # 원천에서 이어진 지금 쌍의 틈은 그리면서 만든 것이다
+        F['ride_gap'].append((('이어진 쌍 ' if whole_ else '')+'|'.join((r_['node'],*r_['edges'])),f"{ja.get(r_['node'],r_['node'])} {' → '.join(NM_(e_) for e_ in r_['edges'])} 이어 타는데 {r_['gap_m']} m 떨어짐 (원천 {r_['raw_m']} m)",None,r_['gap_m']))
+    for r_ in MA_.get('seat_lost',[]):F['seat_lost'].append((r_['edge'],f"{NM_(r_['edge'])} {ja.get(r_['node'],r_['node'])}에서 {r_['m']} m 자리의 선로가 어느 칸에도 없음 ({r_['off_m']} m)"))
+    for r_ in MA_.get('kink',[]):F['kink'].append((r_['edge'],f"{NM_(r_['edge'])} {'되꺾임' if r_['kind']=='turn' else '불룩함'} {r_['deg']}° {r_['off_m']} m {r_['at']}",None,r_['at']))
     for r_ in MA_.get('dot_order',[]):F['dot_order'].append((r_['edge'],f"{NM_(r_['edge'])} 두 역 점이 {r_['back_m']} m 거꾸로 섬"))
     _NE={n_:e_ for e_,n_ in m.execute('select id,n from edge')}
     for (ax_,k_,o_,n_),v_ in sorted(TSEAM.items()):
@@ -778,7 +822,7 @@ for n_,la_,lo_ in m.execute("select node_id,lat,lon from node_position where sou
     dd_,e_=min((dline((lo_,la_),_SH[e_]),e_) for e_ in es_)
     if dd_>INTERP:F['interp'].append((n_,f"{ja.get(n_,n_)} 보간 좌표가 닿는 칸 {e_} 선형에서 {dd_*1000:.0f} m"))
 bad=[]
-LINED={'gap','link_far','link_gap','cross_gap','branch_station','official_site','dot_off_own'};SCOPED=LINED|{'shared_gap','join_far','tile_back_old','tile_gap_old'}
+LINED={'gap','link_split','link_far','link_gap','cross_gap','branch_station','official_site','dot_off_own'};SCOPED=LINED|{'end_at_dot','ride_gap','shared_gap','join_far','tile_back_old','tile_gap_old'}
 _TODO=open(os.path.join(ROOT,'docs','TODO.md'),encoding='utf-8').read()
 for i,x in enumerate(exc):
     if not str(x.get('reason','')).strip() or not x.get('checks') or not (x.get('edge') or x.get('node')):bad.append(f'예외 {i}: 사유, 검사, 대상 중 빠진 것이 있음')
@@ -787,10 +831,12 @@ for i,x in enumerate(exc):
     sc_=set(x.get('checks',()))&SCOPED
     if sc_ and not isinstance(x.get('max_m'),(int,float)):bad.append(f"예외 {i} {x.get('edge') or x.get('node')}: {sorted(sc_)}에는 max_m이 있어야 함")
     if sc_&LINED and not (x.get('line') or x.get('lines')):bad.append(f"예외 {i} {x.get('edge') or x.get('node')}: {sorted(sc_&LINED)}에는 line이나 lines가 있어야 함")
+    if 'kink' in x.get('checks',()) and not (isinstance(x.get('at'),list) and len(x['at'])==2):bad.append(f"예외 {i} {x.get('edge')}: kink에는 꺾인 자리 at [경도, 위도]가 있어야 함")
     if x in OPEN_ and (not x.get('todo') or x['todo'] not in _TODO):bad.append(f"미해결 {x.get('edge') or x.get('node')}: docs/TODO.md에 「{x.get('todo')}」 항목이 없음")
 def allowed(t,c,ls=None,v=None):
     """이 결함을 덮는 예외 행의 번호. 노선·크기를 재는 규칙은 노선이 같고 상한 안일 때만"""
     o=allow.get((t,c),())
+    if c=='kink':return {i for i in o if i!='open' and exc[i].get('at') and dist_m(exc[i]['at'],v)<=KINK_NEAR}   # 한 칸에 새로 생긴 다른 꺾임까지 덮지 않는다
     if c not in SCOPED:return set(o)
     hit=set()
     for i in o:
@@ -800,7 +846,7 @@ def allowed(t,c,ls=None,v=None):
     return hit
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','side_spur','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam','link_far','track_theft','branch_station','official_site','dot_off_own','end_leg','tile_back_old','source_step','dot_overlap','dot_order'):
+for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','side_spur','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc','own_dot','dot_cover','link_gap','join_far','cross_gap','shared_gap','tile_seam','link_far','track_theft','branch_station','official_site','dot_off_own','end_leg','tile_back_old','source_step','dot_overlap','dot_order','bounds','link_split','kink','end_at_dot','ride_gap','seat_lost'):
     for t,s,*x_ in F[c]:
         tot[c]+=1;hit_=allowed(t,c,*x_)
         if hit_:used|={i_ for i_ in hit_ if i_!='open'};continue
@@ -809,7 +855,7 @@ for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','tra
 for i,x in enumerate(exc):
     if x.get('checks')==['km_note'] and x.get('edge') in geo and km.get(x['edge']) and abs(L(geo[x['edge']]['coords'])-km[x['edge']])>.1:used.add(i)
 for i,x in enumerate(exc):
-    if i not in used and (os.path.exists(_tf[0]) or not set(x.get('checks') or ())<=TILE_CHECKS):bad.append(f"쓰이지 않는 예외: {x.get('edge') or x.get('node')} {x.get('checks')}")
+    if i not in used and (os.path.exists(_tf[0]) or not set(x.get('checks') or ())<=TILE_CHECKS):bad.append(f"쓰이지 않는 예외: {x.get('edge') or x.get('node')} {x.get('checks')} {'|'.join(x.get('lines') or [x.get('line') or ''])}")
 # 폐선은 재기만 한다
 closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)

@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/location.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/spotlight_provider.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
@@ -131,6 +132,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   }
 
   void _showOnMap(String lineId) {
+    exitSpotlight(ref);
     ref.read(soloLineIdProvider.notifier).set(lineId);
     context.go('/map');
   }

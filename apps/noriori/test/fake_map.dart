@@ -38,6 +38,27 @@ final class FakeMap extends MapLibrePlatform {
   final visible = <String, bool>{};
   final images = <String>[];
 
+  /// 층마다 마지막으로 보낸 속성
+  final properties = <String, Map<String, dynamic>>{};
+
+  /// 출처마다 마지막으로 채운 GeoJSON
+  final sources = <String, Map<String, dynamic>>{};
+
+  /// 누른 자리에서 물은 층들. 물은 차례다
+  final asked = <List<String>>[];
+
+  /// 이 층에 보내는 필터는 실패한다
+  final broken = <String>{};
+
+  /// 이 층의 보임·속성, 이 출처, 이 그림은 보내도 실패한다
+  final refused = <String>{};
+
+  /// 앞으로 이만큼의 [addImage]가 실패한다
+  int imageFailures = 0;
+
+  /// 그림을 올리고 출처를 채운 차례
+  final fed = <String>[];
+
   /// 층에 보낸 보임과 필터. 보낸 차례다
   final sent = <(String layer, Object? value)>[];
   final moves = <Object?>[];
@@ -65,6 +86,10 @@ final class FakeMap extends MapLibrePlatform {
 
   Future<void> _call() async {
     if (gone) throw MissingPluginException('지도가 닫혔다');
+  }
+
+  void _refuse(String id) {
+    if (refused.contains(id)) throw PlatformException(code: 'layer', message: id);
   }
 
   @override
@@ -130,13 +155,20 @@ final class FakeMap extends MapLibrePlatform {
     await _call();
     if (imageGate case final gate?) await gate.future;
     await _call();
+    _refuse(name);
+    if (imageFailures > 0) {
+      imageFailures--;
+      throw PlatformException(code: 'image', message: name);
+    }
     images.add(name);
+    fed.add(name);
   }
 
   @override
   Future<void> setFilter(String layerId, dynamic filter) async {
     await _call();
     if (filterGate case final gate?) await gate.future;
+    if (broken.contains(layerId)) throw PlatformException(code: 'layer', message: layerId);
     filters[layerId] = filter;
     sent.add((layerId, filter));
   }
@@ -144,12 +176,25 @@ final class FakeMap extends MapLibrePlatform {
   @override
   Future<void> setLayerVisibility(String layerId, bool visible) async {
     await _call();
+    _refuse(layerId);
     this.visible[layerId] = visible;
     sent.add((layerId, visible));
   }
 
   @override
-  Future<void> setGeoJsonSource(String sourceId, Map<String, dynamic> geojson) => _call();
+  Future<void> setLayerProperties(String layerId, Map<String, dynamic> properties) async {
+    await _call();
+    _refuse(layerId);
+    this.properties[layerId] = properties;
+  }
+
+  @override
+  Future<void> setGeoJsonSource(String sourceId, Map<String, dynamic> geojson) async {
+    await _call();
+    _refuse(sourceId);
+    sources[sourceId] = geojson;
+    fed.add(sourceId);
+  }
 
   /// 층 → 누른 자리에서 찾히는 것. 물은 층 차례대로 돌려준다
   Map<String, List<Object?>> features = const {};
@@ -157,6 +202,7 @@ final class FakeMap extends MapLibrePlatform {
   @override
   Future<List<dynamic>> queryRenderedFeaturesInRect(Rect rect, List<String> layerIds, String? filter) async {
     await _call();
+    asked.add(layerIds);
     return [for (final layer in layerIds) ...?features[layer]];
   }
 

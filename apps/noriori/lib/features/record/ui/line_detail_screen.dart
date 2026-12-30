@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/spotlight_provider.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
@@ -267,6 +268,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
             tooltip: t.soloMap,
             icon: const Icon(Icons.map_outlined),
             onPressed: () {
+              exitSpotlight(ref);
               ref.read(soloLineIdProvider.notifier).set(widget.lineId);
               context.go('/map');
             },

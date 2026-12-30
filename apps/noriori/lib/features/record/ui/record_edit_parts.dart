@@ -10,7 +10,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
 import '../controller/journey_controller.dart' show draftLegLabelsProvider;
-import '../controller/journey_display.dart' show routeMarksProvider, sameNamedProvider, serviceNamesProvider;
+import '../controller/journey_display.dart' show sameNamedProvider, serviceNamesProvider;
 import '../controller/record_list_controller.dart';
 import 'line_mark.dart';
 import 'ride_tile.dart' show EndDot;

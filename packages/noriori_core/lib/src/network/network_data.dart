@@ -100,6 +100,7 @@ final class NetServiceEdition {
     this.period = NetPeriod.always,
     required this.parts,
     this.stops,
+    this.direction = 'both',
   });
 
   /// 판의 기간. 범위로 적힌 날짜는 넓게 본다(겹치는 판이 둘이면 늦은 판, ServiceSplitter.edition).
@@ -108,6 +109,11 @@ final class NetServiceEdition {
 
   /// 그 계통 열차가 서는 역. null이면 경로의 모든 역에 선다.
   final Set<String>? stops;
+
+  /// `both`·`forward`. `forward`면 [parts]에 적힌 차례로만 다닌다(伊予鉄 1号線은 시계 방향, 2号線은 그 반대 방향의 고리다).
+  final String direction;
+
+  bool get isForward => direction == 'forward';
 
   bool halts(String node) => stops?.contains(node) ?? true;
 }

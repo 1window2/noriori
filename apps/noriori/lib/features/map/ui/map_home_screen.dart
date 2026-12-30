@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/measure_size.dart';
@@ -21,12 +23,14 @@ import '../layer_memo.dart';
 import '../fit_camera.dart';
 import '../japan_land_boxes.g.dart';
 import '../map_style.dart';
+import '../mercator.dart';
 import 'map_home_panels.dart';
 import 'map_legend_sheet.dart';
 import 'map_overlay.dart';
 import 'map_style_picker.dart';
 import 'marker_images.dart';
 import 'split_marker.dart';
+import 'spotlight_painter.dart';
 
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
 abstract interface class MapPaintPort {
@@ -103,7 +107,7 @@ final class MapFeature {
   final String? name;
 }
 
-/// 손가락 범위(반폭, dp). 통합 노드의 안쪽 범위는 원 반지름 7 + 테 + 여유 4dp다.
+/// 손가락 범위(반폭, dp). 통합 노드의 안쪽 범위는 가장 큰 탄 표시의 바깥 반지름 6.5(반지름 5 + 테 1.5, [markRadius]·[markStroke])에 여유 5.5를 더한 것이다.
 const tapReach = 16.0;
 const hubCoreReach = 12.0;
 
@@ -171,6 +175,7 @@ final class _MapShot {
     required this.markers,
     required this.hubs,
     required this.scores,
+    this.spot,
   });
 
   final int? year;
@@ -201,10 +206,47 @@ final class _MapShot {
   /// 승강장 노드 → 환승역.
   final Map<String, String> hubs;
   final Map<int, Score> scores;
+
+  /// 지도 스포트라이트. 이것이 있으면 다른 값은 모두 비어 있다 ([_MapHomeScreenState._spotShot]). 아직 읽는 중이면 꼴이 null이다
+  final ({SpotlightShape? shape, SpotPlaces? places, String? picked})? spot;
 }
 
 /// 마지막으로 칠한 해와 구간, 그 갈래. 탄 점의 색과 「승차만」의 역이 이것을 따른다 (DESIGN §5.3)
 typedef _Painted = ({int? year, Set<int> edges, RiddenEdgeTones tones});
+
+/// [SpotlightPainter]가 지금 지도에 닿는 길
+final class _SpotCanvas implements SpotlightCanvas {
+  const _SpotCanvas(this._screen, this._map);
+
+  final _MapHomeScreenState _screen;
+  final MapLibreMapController _map;
+
+  @override
+  Future<bool> filter(String layer, Object filter) => _screen._setFilter(_map, layer, filter);
+
+  @override
+  Future<bool> visible(String layer, bool on) => _screen._setVisible(_map, layer, on);
+
+  @override
+  Future<bool> properties(String layer, Map<String, Object> properties) =>
+      _screen._sendLayer(_map, () => _screen._sent.paint(layer, properties, () => _map.setLayerProperties(layer, _typed(properties))));
+
+  @override
+  Future<bool> source(String id, Map<String, Object> geojson) => _screen._sendLayer(_map, () => _map.setGeoJsonSource(id, geojson));
+
+  @override
+  Future<bool> image(String name, Future<Uint8List> Function() draw) => _screen._sendLayer(_map, () async {
+        final png = await draw();
+        _screen._checkStyle(_map);
+        await _map.addImage(name, png);
+      });
+
+  static LayerProperties _typed(Map<String, Object> properties) => switch (properties.keys.first.split('-').first) {
+        'line' => LineLayerProperties.fromJson(properties),
+        'circle' => CircleLayerProperties.fromJson(properties),
+        _ => SymbolLayerProperties.fromJson(properties),
+      };
+}
 
 /// 패널 위 끝에서 이만큼 안쪽이면 고른 역이 가린 것으로 본다.
 const revealMargin = 40.0;
@@ -216,17 +258,25 @@ class MapHomeScreen extends ConsumerStatefulWidget {
     this.notice,
     this.sheet,
     this.sheetHeight = 0,
+    this.liveHeight,
+    double? marksHeight,
     this.onFeature,
     this.onEmpty,
     this.selected,
     this.settled = 0,
     this.overlay,
-  });
+  }) : marksHeight = marksHeight ?? sheetHeight;
 
   /// 기능끼리 직접 만나지 않도록 안내와 시트는 앱이 끼워 준다.
   final Widget? notice;
   final Widget? sheet;
   final double sheetHeight;
+
+  /// 끄는 동안에도 따라가는 시트 높이. 오른쪽 단추만 본다.
+  final ValueListenable<double>? liveHeight;
+
+  /// 범례 단추와 출처(i)가 앉는 높이. 스포트라이트 카드에서 노선 목록을 펼치면 [sheetHeight]보다 높다. 바뀌어도 카메라는 움직이지 않는다.
+  final double marksHeight;
 
   /// 역이나 선로를 눌렀다. 시트는 앱이 끼워 준다.
   final void Function(MapFeature feature)? onFeature;
@@ -265,8 +315,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Timer? _refreshTimer;
 
   @override
+  void initState() {
+    super.initState();
+    // 지도 탭을 처음 여는 길이 스포트라이트였다. 돌아갈 자리는 없다
+    _wantSpotFit = _spotlit;
+  }
+
+  @override
   void didUpdateWidget(MapHomeScreen old) {
     super.didUpdateWidget(old);
+    if (widget.sheetHeight != old.sheetHeight) _refitSpot();
     if (widget.selected != old.selected) {
       if (widget.selected == null) _revealed = null;
       _refreshMap();
@@ -306,12 +364,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!_open(map) || !_styleReady || _flushGen != _styleGen) throw const _MapClosed();
   }
 
-  /// 지도에 보내는 일을 돌린다. 보내는 중에 지도가 닫힌 것은 실패가 아니고, 그 밖의 실패는 남기기만 한다
-  Future<void> _send(Future<void> Function() work) async {
+  /// 지도에 보내는 일을 돌린다. 보내는 중에 지도가 닫힌 것은 실패가 아니고, 그 밖의 실패는 남기기만 한다.
+  /// 끝까지 보냈으면 참이다
+  Future<bool> _send(Future<void> Function() work) async {
     try {
       await work();
+      return true;
     } on Object catch (error) {
       if (mounted && error is! _MapClosed) logFailure('지도 갱신 실패', error);
+      return false;
     }
   }
 
@@ -346,6 +407,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       return (await map.queryRenderedFeaturesInRect(box, layers, null)).cast<Object?>();
     }
 
+    if (_spotlit) return _tappedSpot(map, within);
     Future<List<Object?>> at(List<String> layers) => within(layers, tapReach);
     final markers = await at([
       for (final suffix in _suffixes) ...['$markerLayer$suffix', '$markerRiddenLayer$suffix'],
@@ -418,6 +480,35 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     }
   }
 
+  /// 스포트라이트의 역만 고른다. 대상이 아닌 역·선로와 빈 곳을 누르면 고른 역을 놓는다
+  Future<void> _tappedSpot(MapLibreMapController map, Future<List<Object?>> Function(List<String> layers, double reach) within) async {
+    final shape = _spotlight.shown;
+    if (shape == null) return;
+    final hits = _spotlight.hitNodes;
+    final zoom = map.cameraPosition?.zoom ?? 0;
+    final layers = [
+      for (final layer in [spotEndLayer, spotStopLayer, spotPartialLayer, if (zoom >= shape.active.passingMinZoom) spotPassLayer]) ...[
+        spotHubLayer(layer),
+        for (final suffix in _suffixes) '$layer$suffix',
+      ],
+      spotFarDotLayer,
+    ];
+    String? node;
+    // 가까운 것부터: 촘촘한 역에서 손가락 범위의 옆 역이 먼저 잡히지 않는다
+    for (final reach in const [hubCoreReach / 2, tapReach]) {
+      for (final feature in await within(layers, reach)) {
+        final props = (feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>;
+        node ??= hits[switch (props['sh'] ?? props['g']) { final num site => site.toInt(), final other => other }] ??
+            switch (props['node']) { final String far when hits.containsValue(far) => far, _ => null };
+      }
+      if (node != null) break;
+    }
+    if (!mounted || !_spotlit) return;
+    final anchor = shape.matchedAnchorNodeId;
+    final own = node != null && anchor != null && ref.read(networkProvider).sameStation(node, anchor);
+    ref.read(spotlightPickProvider.notifier).pick(own ? null : node);
+  }
+
   List<String> get _suffixes => [
         '',
         if (ref.read(osmTilesProvider) != null) osmSuffix,
@@ -454,7 +545,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           _wantImages = false;
           // 탄 선은 그림이 필요 없어 먼저 칠한다. 표식 그림을 다 올릴 때까지 안 탄 지도로 비치지 않는다
           await _send(() async => _paintLines(await _shoot()));
-          await _send(_addMarkerImages);
+          // 그림 없이 배치한 타일은 뒤에 그림을 넣어도 비어 있어, 층을 켜기 전에 몇 번만 다시 올린다
+          if (!await _send(_addMarkerImages) && mounted && _styleReady && _flushGen == _styleGen && ++_imageTries < _maxImageTries) {
+            _wantImages = true;
+            await Future<void>.delayed(const Duration(milliseconds: 120) * _imageTries);
+          }
           continue;
         }
         final paint = _wantPaint;
@@ -463,6 +558,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         // 스타일을 다시 싣는 동안처럼 플랫폼 호출이 던질 수 있다. 여기서 풀지 않으면 그 뒤의 갱신이
         // 모두 맨 위에서 돌아가 앱을 다시 켤 때까지 지도가 멈춘다. 못 보낸 값은 다음 갱신이 다시 보낸다
         await _send(() async => _draw(await _shoot(), paint: paint));
+        if (_layerFailure case final error?) {
+          _layerFailure = null;
+          if (mounted) logFailure('지도 층 갱신 실패', error);
+        }
       }
     } finally {
       _flushing = false;
@@ -481,11 +580,31 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 새 스타일의 표식 그림을 올려야 한다
   bool _wantImages = false;
 
-  Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) async {
+  /// 지금 스타일에서 그림 올리기가 실패한 횟수
+  int _imageTries = 0;
+  static const _maxImageTries = 3;
+
+  /// 이번 갱신에서 층 하나가 받지 않은 첫 까닭. 갱신이 끝나면 한 번만 적는다
+  Object? _layerFailure;
+
+  /// 층 하나에 보낸다. 그 층이 실패해도 나머지 층은 이어서 보낸다. 지도가 닫혔거나 스타일이 바뀐 때만 멈춘다.
+  /// 지도가 받았으면 참이다
+  Future<bool> _sendLayer(MapLibreMapController map, Future<void> Function() send) async {
     _checkStyle(map);
-    await _sent.filter(layer, filter, () => map.setFilter(layer, filter));
+    var sent = true;
+    try {
+      await send();
+    } on Object catch (error) {
+      _checkStyle(map);
+      _layerFailure ??= error;
+      sent = false;
+    }
     _checkStyle(map);
+    return sent;
   }
+
+  Future<bool> _setFilter(MapLibreMapController map, String layer, Object filter) =>
+      _sendLayer(map, () => _sent.filter(layer, filter, () => map.setFilter(layer, filter)));
 
   /// 승차 선의 필터. 폐역 이름이 비킬 자리([rideBlockerLayer])도 같은 선을 고른다
   Future<void> _setRideFilter(MapLibreMapController map, String line, String suffix, Object filter) async {
@@ -493,17 +612,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setFilter(map, '${rideBlockerLayer(line)}$suffix', filter);
   }
 
-  Future<void> _setVisible(MapLibreMapController map, String layer, bool on) async {
-    _checkStyle(map);
-    await _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
-    _checkStyle(map);
-  }
+  Future<bool> _setVisible(MapLibreMapController map, String layer, bool on) =>
+      _sendLayer(map, () => _sent.visible(layer, on, () => map.setLayerVisibility(layer, on)));
 
   /// 마지막으로 칠한 것. 아직 칠하지 않았으면 null이다
   _Painted? _painted;
 
   /// 지금 상태를 한 장으로 뜬다
   Future<_MapShot> _shoot() async {
+    if (_spotlit) return _spotShot();
     // 「승차만」의 환승역은 승강장 노드 → 환승역이 있어야 고른다. 뜨기 전에 읽어 둔다
     if (_onlyRidden && !ref.read(stationHubsProvider).hasValue) {
       await ref.read(stationHubsProvider.future);
@@ -533,6 +650,36 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       scores: _heat ? ref.read(prefScoresProvider(const BasisCurrent())) : const {},
     );
   }
+
+  /// 스포트라이트의 한 장. 칩·연도·단독 보기의 값은 그대로 두고 여기서만 비운다: 끝내면 [_shoot]이 그때의 기록으로 새로 뜬다.
+  /// 탄 구간은 null이 아니라 빈 묶음이다. null이면 칠하기가 쉬어 앞의 승차 선이 남는다
+  _MapShot _spotShot() => _MapShot(
+        year: null,
+        onlyRidden: false,
+        showNames: false,
+        heat: false,
+        showClosed: ref.read(displayOptionsProvider).showClosed,
+        style: ref.read(mapStyleChoiceProvider),
+        today: ref.read(todayProvider),
+        selected: null,
+        solo: null,
+        soloLine: null,
+        ridden: const {},
+        riddenLines: const {},
+        riddenNodes: const {},
+        years: null,
+        planned: const {},
+        plannedLines: const {},
+        marks: const StationMarks(),
+        markers: const [],
+        hubs: ref.read(stationHubsProvider).value ?? const {},
+        scores: const {},
+        spot: (
+          shape: ref.read(spotlightShapeProvider).value,
+          places: ref.read(spotPlacesProvider).value,
+          picked: ref.read(spotlightPickProvider),
+        ),
+      );
 
   /// [shot]을 그린다. [paint]가 아니면 탄 선은 그대로 두고 층만 고친다. 마지막으로 칠한 해가 다르면 언제나 칠한다
   Future<void> _draw(_MapShot shot, {required bool paint}) async {
@@ -573,6 +720,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final map = _map;
     if (map == null || _painter == null) return;
     final _MapShot(:solo, :year, :showClosed) = shot;
+    // 스포트라이트는 철도망을 흐린 층으로 갈아 끼우고 역·승강장·연결선을 끈다
+    final spot = shot.spot != null;
     final ridden = _shownSites(shot);
     final hubs = _shownHubs(shot);
     // 「곧 탈 구간」 흐린 실선: 탄 구간이 이긴다. 해 보기·승차만 보기에서는 그리지 않고 단독 보기는 그 노선만이다 (DESIGN §5.5)
@@ -589,12 +738,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setFilter(map, '$railLayer$suffix', railFilter(closed: false, only: solo?.edges, year: year));
       await _setFilter(map, '$railClosedLayer$suffix', railFilter(closed: true, only: solo?.edges, year: year));
       await _setFilter(map, '$railSoloLayer$suffix', solo == null ? noneFilter : railFilter(closed: false, only: solo.edges, year: year));
-      await _setVisible(map, '$railLayer$suffix', !shot.onlyRidden);
+      await _setVisible(map, '$railLayer$suffix', !shot.onlyRidden && !spot);
       await _setVisible(map, '$railSoloLayer$suffix', solo != null && !shot.onlyRidden);
-      await _setVisible(map, '$railClosedLayer$suffix', showClosed && !shot.onlyRidden);
+      await _setVisible(map, '$railClosedLayer$suffix', showClosed && !shot.onlyRidden && !spot);
       await _setVisible(map, '$riddenClosedLayer$suffix', showClosed);
       await _setVisible(map, '${rideBlockerLayer(riddenClosedLayer)}$suffix', showClosed);
-      await _setVisible(map, '$stationClosedLayer$suffix', showClosed);
+      await _setVisible(map, '$stationClosedLayer$suffix', showClosed && !spot);
       await _setRideFilter(map, plannedOtherLayer, suffix, plannedFilter(planned.other));
       await _setRideFilter(map, plannedJrLayer, suffix, plannedFilter(planned.jr));
       // 단독 보기는 이름을 멀리서도 다는 따로 된 층이다. 전국 지도의 층(DESIGN §7.2 배율)은 단독 보기에서 끈다 (10-2회차 A2)
@@ -602,6 +751,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$stationClosedNameLayer$suffix', shot.showNames && showClosed && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', shot.showNames && solo != null);
     }
+    await _spotlight.backdrop(_SpotCanvas(this, map), spot: spot, showClosed: showClosed, suffixes: _suffixes);
     // 승강장·연결선·간접 환승선은 rail-osm에도 같은 층이 있다
     for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) for (final id in osmTransferLayers) '$id$osmSuffix']) {
       await _setFilter(
@@ -620,7 +770,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setFilter(
       map,
       hubSoloNameLayer,
-      solo == null ? noneFilter : transferFilter(showClosed: showClosed, year: year, soloNodes: solo.nodes, names: true),
+      solo == null ? noneFilter : transferFilter(showClosed: showClosed, year: year, soloNodes: solo.nodes, hubs: hubs, names: true),
     );
     await _setVisible(map, hubNameLayer, shot.showNames && solo == null);
     await _setVisible(map, hubSoloNameLayer, shot.showNames && solo != null);
@@ -628,12 +778,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final hubCircles = transferFilter(showClosed: showClosed, year: year, soloNodes: solo?.nodes, hubs: hubs);
     await _setFilter(map, hubCircleBlockerLayer, solo == null ? hubCircles : noneFilter);
     await _setFilter(map, hubSoloCircleBlockerLayer, solo == null ? noneFilter : hubCircles);
-    await _setVisible(map, hubCircleBlockerLayer, solo == null);
+    await _setVisible(map, hubCircleBlockerLayer, solo == null && !spot);
     await _setVisible(map, hubSoloCircleBlockerLayer, solo != null);
     // 일반·지형 지도의 층. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
       for (final id in [...standardMapLayers, ...terrainMapLayers]) {
-        await _setVisible(map, id, mapLayerShown(id, shot.style));
+        await _setVisible(map, id, mapLayerShown(id, shot.style) && !(spot && _roadNumbers.contains(id)));
       }
     }
     await _applySoloLabels(map, shot);
@@ -689,9 +839,47 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setFilter(
         map,
         '$stationSoloNameLayer$suffix',
-        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.sites, year: year, solo: true),
+        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: ridden, year: year, solo: true),
       );
     }
+    await _applySpot(map, shot);
+  }
+
+  static const _roadNumbers = {trunkNumberLayer, motorwayNumberLayer};
+
+  /// 지도에 스포트라이트를 보내고 무엇이 남았는지 기억한다
+  final _spotlight = SpotlightPainter();
+
+  /// 대상의 선·역·기준역을 그린다. 다 읽지 못했거나 끝났으면 비운다
+  Future<void> _applySpot(MapLibreMapController map, _MapShot shot) async {
+    final canvas = _SpotCanvas(this, map);
+    final shape = shot.spot?.shape, places = shot.spot?.places;
+    if (shape == null || places == null) {
+      await _spotlight.clear(canvas, suffixes: _suffixes);
+      if (shot.spot == null) _dropSpotImages();
+      return;
+    }
+    final tokens = _styleTokens ?? context.tokens;
+    final language = LocaleSettings.currentLocale;
+    final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
+    final network = ref.read(networkProvider);
+    final anchor = shape.anchorHasPosition ? shape.matchedAnchorNodeId ?? shape.anchorNodeId : null;
+    final names = await ref.read(mapPlacesProvider).namesOf({...shape.active.stops, ...shape.active.partialStops, ?anchor});
+    _checkStyle(map);
+    await _spotlight.draw(
+      canvas,
+      (shape: shape, places: places, picked: shot.spot?.picked, network: network, names: names, tokens: tokens, language: language, ratio: ratio),
+      suffixes: _suffixes,
+    );
+  }
+
+  /// 기준역 그림을 비우려고 스타일을 다시 실은 횟수. 스타일 글에 들어가 엔진이 새 스타일로 본다
+  int _styleRevision = 0;
+
+  /// 쌓인 기준역 그림이 상한을 넘었으면 스포트라이트가 꺼진 지금 스타일을 다시 실어 비운다. 층의 보임과 필터는 새 스타일이 이어받는다
+  void _dropSpotImages() {
+    if (!mounted || _spotlit || !_styleReady || !_spotlight.crowded) return;
+    setState(() => _styleRevision++);
   }
 
   /// 마지막으로 GeoJSON 출처에 채운 단독 보기 상태 키. 같은 값이면 DB를 다시 읽지 않는다.
@@ -700,8 +888,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 단독 보기 저배율(z5~z10 미만) 역 점과 이름표 GeoJSON을 갱신한다 (10-2회차 A2).
   Future<void> _applySoloLabels(MapLibreMapController map, _MapShot shot) async {
     final _MapShot(:solo, :showClosed) = shot;
-    final active = solo != null && shot.showNames && shot.year == null;
-    if (!active) {
+    if (solo == null) {
       await _setVisible(map, soloStationDotLayer, false);
       await _setVisible(map, soloStationLabelLayer, false);
       if (_soloLabelsKey != null) {
@@ -715,15 +902,17 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       }
       return;
     }
-    final key = '${shot.soloLine}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${solo.nodes.length}';
+    final nodes = _soloNodes(shot, solo);
+    final key = '${shot.soloLine}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${nodes.length}|${Object.hashAllUnordered(nodes)}|${shot.hubs.length}';
     if (_soloLabelsKey != key) {
-      final labels = await ref.read(mapPlacesProvider).labelled(solo.nodes);
+      final labels = await ref.read(mapPlacesProvider).labelled(nodes);
       _checkStyle(map);
       final geojson = soloLabelsGeoJson(
         labels,
         closedNodes: solo.closedNodes,
         endNodes: solo.endNodes,
         hubWeights: solo.hubWeights,
+        hubNodes: {for (final node in nodes) if (shot.hubs.containsKey(node)) node},
         showClosed: showClosed,
       );
       try {
@@ -735,8 +924,23 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         logFailure('단독 이름표 소스 실패', e);
       }
     }
+    // 끝 역의 점은 「역 이름」과 상관없다
     await _setVisible(map, soloStationDotLayer, true);
-    await _setVisible(map, soloStationLabelLayer, true);
+    await _setVisible(map, soloStationLabelLayer, shot.showNames);
+  }
+
+  /// 단독 보기의 저배율에 남길 역: 「승차만」이면 탄 역, 연도를 켜면 그해 그 노선에 있던 역이다
+  Set<String> _soloNodes(_MapShot shot, SoloLine solo) {
+    final sites = shot.onlyRidden ? _shownSites(shot) : null, hubs = _shownHubs(shot), year = shot.year;
+    if (sites == null && year == null) return solo.nodes;
+    final network = ref.read(networkProvider);
+    bool there(String node) => network.routesAt(node).any((route) =>
+        network.routes[route]!.lineId == shot.soloLine &&
+        network.stops(route).any((stop) => stop.node == node && stop.isStop && ranInYear(stop.period, year!) != Sure.no));
+    return {
+      for (final node in solo.nodes)
+        if ((sites == null || (shot.hubs[node] == null ? sites.contains(network.siteOf(node)) : hubs!.contains(shot.hubs[node]))) && (year == null || there(node))) node,
+    };
   }
 
   /// 통계의 타일 지도와 같은 값으로 칠한다.
@@ -786,23 +990,32 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Set<String> _riddenNodes(_MapShot shot) =>
       shot.year == null ? shot.riddenNodes : publicNodesOfEdges(ref.read(networkProvider), _painted?.edges ?? const {});
 
-  /// 역 점을 남길 지도 자리: 단독 보기의 역이나 「승차만」의 역. 가리지 않으면 null이다
+  /// 역 점을 남길 지도 자리: 단독 보기의 역이나 「승차만」의 역. 둘 다면 그 노선의 탄 역이다. 가리지 않으면 null이다
   Set<int>? _shownSites(_MapShot shot) {
-    if (shot.solo case final solo?) return solo.sites;
-    if (!shot.onlyRidden) return null;
+    final solo = shot.solo;
+    if (!shot.onlyRidden) return solo?.sites;
     final network = ref.read(networkProvider);
-    return {for (final node in _riddenNodes(shot)) ?network.siteOf(node)};
+    final ridden = {for (final node in _riddenNodes(shot)) ?network.siteOf(node)};
+    return solo == null ? ridden : ridden.intersection(solo.sites);
   }
 
-  /// 통합 노드를 남길 환승역: 「승차만」의 탄 역이 든 것. 가리지 않거나 단독 보기면(역으로 가린다) null이다
-  Set<String>? _shownHubs(_MapShot shot) =>
-      shot.solo != null || !shot.onlyRidden ? null : {for (final node in _riddenNodes(shot)) ?shot.hubs[node]};
+  /// 통합 노드를 남길 환승역: 「승차만」의 탄 역이 든 것. 단독 보기도 켰으면 그 노선의 역으로 탄 것만이다. 「승차만」이 아니면 null이다
+  /// (단독 보기는 역으로 가린다)
+  Set<String>? _shownHubs(_MapShot shot) {
+    if (!shot.onlyRidden) return null;
+    final solo = shot.solo;
+    return {
+      for (final node in _riddenNodes(shot))
+        if (solo == null || solo.nodes.contains(node)) ?shot.hubs[node],
+    };
+  }
 
   /// 고른 역 [selected]의 점이 「승차만」이나 단독 보기로 숨었는가
   bool _hides(_MapShot shot, MapSelection selected) {
     if (selected.hub case final hub?) {
-      if (shot.solo case final solo?) {
-        return !shot.hubs.entries.any((entry) => entry.value == hub && solo.nodes.contains(entry.key)) && !solo.nodes.contains(selected.node);
+      if (shot.solo case final solo?
+          when !shot.hubs.entries.any((entry) => entry.value == hub && solo.nodes.contains(entry.key)) && !solo.nodes.contains(selected.node)) {
+        return true;
       }
       return !(_shownHubs(shot)?.contains(hub) ?? true);
     }
@@ -881,6 +1094,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       ref.watch(glyphsProvider),
       tokens,
       ref.watch(languageProvider),
+      _styleRevision,
     );
     if (key == _styleKey) return _style;
     _styleKey = key;
@@ -907,6 +1121,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ..._seedShown,
       },
       filters: _seedFilters,
+      properties: switch (_spotlit ? ref.read(spotlightShapeProvider).value : null) {
+        final shape? => SpotlightPlan.of(shape, network: ref.read(networkProvider), tokens: tokens).properties,
+        _ => const {},
+      },
+      revision: _styleRevision,
     );
   }
 
@@ -1055,7 +1274,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     try {
       final seen = await map.getVisibleRegion();
       final width = seen.northeast.longitude - seen.southwest.longitude;
-      final want = size.width / (512 * math.pow(2, camera.zoom)) * 360;
+      final want = size.width / worldSize(camera.zoom) * 360;
       if (!latest()) return null;
       if (width <= 0) return moved;
       final off = math.log(want / width) / math.ln2;
@@ -1122,7 +1341,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       top: _overlayBottom(),
       bottom: widget.sheetHeight,
       // 오른쪽 아래 지도 스타일·전국 보기 단추 줄(오른쪽 14 + 단추 48 + 틈 8). 넓게 본 지도에서 일본이 그 뒤에만 걸치면 보정한다
-      right: 14 + 48 + 8,
+      right: MapOverlay.toolsWidth,
       boxes: japanLandBoxes,
     );
     if (to == null) return;
@@ -1144,7 +1363,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       final now = await map.queryCameraPosition();
       if (!latest() || now == null || _touches != touched) return;
       // 목표 배율에서 4포인트·배율 0.05 넘게 어긋나면 끊긴 것이다
-      final slack = 4 / (512 * math.pow(2, to.zoom)) * 360;
+      final slack = 4 / worldSize(to.zoom) * 360;
       final off = (now.target.latitude - to.target.latitude).abs() > slack ||
           (now.target.longitude - to.target.longitude).abs() > slack ||
           (now.zoom - to.zoom).abs() > 0.05;
@@ -1200,7 +1419,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Future<void> _revealSelected() async {
     final selected = widget.selected;
     final size = _mapSize;
-    if (selected == null || _focusing || size == null || _map == null) return;
+    if (selected == null || _focusing || size == null || _map == null || _spotlit) return;
     final at = await ref.read(mapPlacesProvider).positionOf(selected.node);
     final camera = _map?.cameraPosition;
     if (at == null || camera == null || !mounted || widget.selected != selected || _focusing) return;
@@ -1209,8 +1428,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted || widget.selected != selected || _focusing || _hides(shot, selected)) return;
     // 같은 역·같은 높이에서 한 번만 본다. 패널을 끌 때마다 보면 손으로 옮긴 지도를 되돌린다
     final seen = (selected, widget.sheetHeight);
-    if (seen == _revealed) return;
+    final before = _revealed;
+    if (seen == before) return;
     _revealed = seen;
+    // 같은 역에서 패널 높이만 바뀌었다. 바로 앞 화면에 보이던 역이 아니면 사용자가 지도를 옮긴 것이라 되돌리지 않는다
+    if (before != null &&
+        before.$1 == selected &&
+        !pointShown(
+          lat: at.$1,
+          lon: at.$2,
+          centerLat: camera.target.latitude,
+          centerLon: camera.target.longitude,
+          zoom: camera.zoom,
+          width: size.width,
+          height: size.height,
+          bottom: before.$2,
+        )) {
+      return;
+    }
     final to = revealTarget(
       lat: at.$1,
       center: camera.target.latitude,
@@ -1244,6 +1479,196 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (moved != null) _japanCamera = moved;
   }
 
+  // ── 지도 스포트라이트의 자리 (DESIGN §7.2 「지도 스포트라이트」)
+
+  bool get _spotlit => ref.read(spotlightProvider) != null;
+
+  /// 들어올 때 보던 자리. 끝내면 여기로 돌아온다
+  CameraPosition? _spotReturn;
+
+  /// 새 대상을 아직 맞추지 않았다
+  bool _wantSpotFit = false;
+
+  /// 대상을 맞춘 자리·지도 크기·카드 높이와, 그때까지 손이 닿은 횟수
+  ({CameraPosition? at, Size size, double sheet, int touches})? _spotFitted;
+
+  /// 마지막으로 맞춘 대상의 갈래
+  int? _spotBranch;
+
+  /// 지도 위 단추·검색창이 보이는가. 끝낸 뒤 지도가 앞 자리로 돌아올 때까지 감추었다가 서서히 켠다
+  bool _overlayShown = true;
+
+  void _spotlightChanged(MapSpotlightTarget? before, MapSpotlightTarget? next) {
+    if (next != null) {
+      if (before == null) _spotReturn = _map?.cameraPosition;
+      if (!next.sameSubject(before)) {
+        _wantSpotFit = true;
+        _spotFitted = null;
+        _spotBranch = null;
+      }
+      _fitSpotSoon();
+    } else {
+      _wantSpotFit = false;
+      _spotFitted = null;
+      unawaited(_send(_returnFromSpot));
+    }
+    _repaintNow();
+  }
+
+  /// 보통 지도로 돌아온다. 하단 탭이 돌아와 지도 크기가 정해진 뒤에 앞 자리로 옮긴다. 다른 역이나 노선으로 가는 길이면 옮기지 않는다
+  Future<void> _returnFromSpot() async {
+    final back = _spotReturn, discarded = ref.read(spotlightProvider.notifier).discarded;
+    _spotReturn = null;
+    if (discarded || _map == null) return;
+    // 듣는 쪽이 그리는 도중에 불릴 수도 있다
+    await Future<void>.value();
+    if (!mounted) return;
+    setState(() => _overlayShown = false);
+    try {
+      for (var frame = 0; frame < 2; frame++) {
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      final map = _map;
+      if (map == null || !mounted || _spotlit) return;
+      if (back == null) {
+        _fitted = true;
+        await _fitJapan();
+        return;
+      }
+      _moveTurn++;
+      _programMove();
+      await map.moveCamera(CameraUpdate.newCameraPosition(back));
+      _programMove();
+    } finally {
+      if (mounted) setState(() => _overlayShown = true);
+    }
+  }
+
+  /// 다음 프레임에 대상을 맞춘다. 하단 탭과 카드가 자리를 잡은 뒤의 지도 크기로 셈한다
+  void _fitSpotSoon() {
+    if (!_spotlit || _painter == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_spotlit) return;
+      final shape = ref.read(spotlightShapeProvider).value;
+      if (shape == null) return;
+      if (_wantSpotFit) {
+        _wantSpotFit = false;
+        _fitted = true;
+        unawaited(_send(_fitSpot));
+      } else if (_spotBranch != null && _spotBranch != shape.active.branchIndex) {
+        _spotBranch = shape.active.branchIndex;
+        unawaited(_send(() => _showBranch(shape)));
+      }
+    });
+  }
+
+  /// 맞춘 뒤 지도 크기나 카드 높이가 바뀌었고 손대지 않았으면 다시 맞춘다
+  void _refitSpot() {
+    if (_spotFitted == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final fitted = _spotFitted;
+      if (!mounted || !_spotlit || fitted == null || (fitted.size == _mapSize && fitted.sheet == widget.sheetHeight)) return;
+      if (fitted.touches == _touches || _stillAt(fitted.at)) unawaited(_send(_fitSpot));
+    });
+  }
+
+  /// 대상의 역들. 좌표를 모르는 역은 뺀다
+  Future<List<({String node, double lat, double lon})>> _spotSpots(SpotlightShape shape, Iterable<String> nodes) async {
+    final places = await ref.read(spotPlacesProvider.future);
+    if (!mounted) throw const _MapClosed();
+    final network = ref.read(networkProvider);
+    return [
+      for (final node in nodes)
+        if (spotStationPosition(network, node, places, hasClosedContent: shape.hasClosedContent) case (final lat, final lon)) (node: node, lat: lat, lon: lon),
+    ];
+  }
+
+  /// 활성 갈래를 위 안전 여백과 카드 사이에 맞춘다. 끝 역이나 기준역이 오른쪽 단추 뒤에 들면 그만큼 비우고 다시 맞춘다
+  Future<void> _fitSpot() async {
+    final shape = ref.read(spotlightShapeProvider).value;
+    if (shape == null) return;
+    final branch = shape.active;
+    final spots = await _spotSpots(shape, {...branch.stops, ...branch.partialStops, ...branch.passes, ...branch.ends});
+    if (spots.isEmpty || !mounted || !_spotlit) return;
+    final anchor = shape.matchedAnchorNodeId;
+    final labelled = [for (final spot in spots) if (branch.ends.contains(spot.node) || spot.node == anchor) spot];
+    final names = await ref.read(mapPlacesProvider).namesOf([for (final spot in labelled) spot.node]);
+    if (!mounted || !_spotlit) return;
+    final size = _mapSize ?? MediaQuery.sizeOf(context);
+    final sheet = widget.sheetHeight;
+    _spotBranch = branch.branchIndex;
+    _spotFitted = (at: null, size: size, sheet: sheet, touches: _touches);
+    final lats = [for (final spot in spots) spot.lat], lons = [for (final spot in spots) spot.lon];
+    ({double lat, double lon, double zoom}) fit(double right) => fitCamera(
+          south: lats.reduce(math.min),
+          north: lats.reduce(math.max),
+          west: lons.reduce(math.min),
+          east: lons.reduce(math.max),
+          width: size.width,
+          height: size.height,
+          left: 16,
+          right: right,
+          top: MediaQuery.paddingOf(context).top + 24,
+          bottom: sheet + 24,
+          minZoom: _limitsFor(size).minZoom,
+          // 150m도 안 되는 노선이 골목 하나로 가득 차지 않게 한다
+          maxZoom: 15,
+          marks: [for (final spot in labelled) _labelMark((node: spot.node, lat: spot.lat, lon: spot.lon, name: names[spot.node] ?? ''))],
+        );
+    var camera = fit(16);
+    final tools = Rect.fromLTRB(size.width - MapOverlay.toolsWidth, size.height - sheet - MapOverlay.toolsHeight(3), size.width, size.height - sheet);
+    if (labelled.any((spot) => tools.contains(screenPoint(spot.lat, spot.lon, camera, size)))) camera = fit(MapOverlay.toolsWidth);
+    final at = await _moveTo(camera, size);
+    if (at != null && _spotFitted != null) _spotFitted = (at: at, size: size, sheet: sheet, touches: _touches);
+  }
+
+  /// 갈래를 바꿨다. 그 갈래만의 역이 하나라도 보이면 지도를 그대로 둔다
+  Future<void> _showBranch(SpotlightShape shape) async {
+    final others = {for (final branch in shape.branches) if (branch != shape.active) ...branch.stops};
+    final own = shape.active.stops.difference(others);
+    final spots = await _spotSpots(shape, own.isEmpty ? shape.active.stops : own);
+    final now = _map?.cameraPosition, size = _mapSize;
+    if (!mounted || !_spotlit || now == null || size == null) return;
+    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width, size.height - widget.sheetHeight);
+    final camera = (lat: now.target.latitude, lon: now.target.longitude, zoom: now.zoom);
+    if (spots.any((spot) => view.contains(screenPoint(spot.lat, spot.lon, camera, size)))) return;
+    await _fitSpot();
+  }
+
+  /// 기준역과 앞뒤 정차역이 보이게 옮긴다(z9~14). 경로 밖의 기준역은 그 역만 본다. 좌표를 모르면 그대로 둔다
+  Future<void> _focusAnchor() async {
+    final shape = ref.read(spotlightShapeProvider).value;
+    if (shape == null || !shape.anchorHasPosition) return;
+    final spots = await _spotSpots(shape, anchorRefocusNodes(ref.read(networkProvider), shape));
+    final size = _mapSize;
+    if (spots.isEmpty || size == null || !mounted || !_spotlit) return;
+    final outside = shape.matchedAnchorNodeId == null;
+    final lats = [for (final spot in spots) spot.lat], lons = [for (final spot in spots) spot.lon];
+    final camera = fitCamera(
+      south: lats.reduce(math.min),
+      north: lats.reduce(math.max),
+      west: lons.reduce(math.min),
+      east: lons.reduce(math.max),
+      width: size.width,
+      height: size.height,
+      left: 48,
+      right: MapOverlay.toolsWidth,
+      top: MediaQuery.paddingOf(context).top + 48,
+      bottom: widget.sheetHeight + 48,
+      minZoom: outside ? outsideAnchorZoom : 9,
+      maxZoom: outside ? outsideAnchorZoom : 14,
+    );
+    // 이웃이 아주 멀어 다 들지 않으면 기준역이 가운데다
+    final anchor = spots.where((spot) => spot.node == shape.matchedAnchorNodeId).firstOrNull;
+    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width - MapOverlay.toolsWidth, size.height - widget.sheetHeight - 32);
+    final keep = anchor == null || view.contains(screenPoint(anchor.lat, anchor.lon, camera, size));
+    _spotFitted = null;
+    await _animateTo(
+      CameraPosition(target: keep ? LatLng(camera.lat, camera.lon) : LatLng(anchor.lat, anchor.lon), zoom: camera.zoom),
+      const Duration(milliseconds: 400),
+    );
+  }
+
   void _toggle(void Function() change) {
     setState(change);
     _repaintNow();
@@ -1270,11 +1695,21 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     ref.listen(mapFocusProvider, (_, next) {
       if (next != null) unawaited(_send(() => _focusNode(next.node)));
     });
+    ref.listen(spotlightProvider, (before, next) => _spotlightChanged(before, next));
+    // 대상이 없으면 팩을 읽지 않는다
+    ref.listen(spotlightShapeProvider, (_, next) {
+      if (!_spotlit) return;
+      _refreshMap(paint: true);
+      _fitSpotSoon();
+    });
+    ref.listen(spotlightPickProvider, (_, next) => _refreshMap());
+    ref.listen(spotlightRefocusProvider, (_, next) => unawaited(_send(_focusAnchor)));
     ref.listen(soloLineProvider, (before, next) {
       _repaintNow();
       // 단독 보기의 노선이 바뀔 때마다 맞춘다. 기록으로 탄 구간만 바뀐 때는 그대로 둔다
       // (켜져 있는 채로 다른 노선으로 바꾸면 앞 노선 자리에 남던 것, 7회차 화면 시험 2026-11-14)
       final lineId = ref.read(soloLineIdProvider);
+      if (_spotlit) return;
       if (next == null) {
         _fittedLine = null;
       } else if (lineId != _fittedLine) {
@@ -1298,11 +1733,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       final limits = _limitsFor(size);
       if (size != _mapSize) {
         _mapSize = size;
+        _refitSpot();
         // 단독 보기를 맞춘 뒤 지도 크기가 바뀌었으면(화면 전환 중에 맞춘 경우) 새 크기로 다시 맞춘다.
         // 손으로 옮긴 지도는 그대로 둔다: 검색을 열면 키보드가 지도 높이를 줄였다 늘인다
         final solo = ref.read(soloLineProvider);
         final untouched = _touches == _lineTouches || _stillAt(_lineCamera);
-        if (solo != null && _fittedLine != null && _fitSize != null && _fitSize != size && untouched) {
+        if (solo != null && _fittedLine != null && _fitSize != null && _fitSize != size && untouched && !_spotlit) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) unawaited(_send(() => _fitLine(solo)));
           });
@@ -1332,7 +1768,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             compassEnabled: false,
             attributionButtonPosition: AttributionButtonPosition.bottomLeft,
             // 여백을 바꾸면 범례 단추의 자리([MapInfoMark])도 다시 잰다
-            attributionButtonMargins: math.Point(10, widget.sheetHeight + 10),
+            attributionButtonMargins: math.Point(10, widget.marksHeight + 10 - _engineInset(context)),
             attributionButtonColor: tokens.textMuted,
             // Android의 지도 면은 첫 그림 전에 검다. 엔진이 그동안 보일 색(기본값은 투명)도 덮개와 같게 준다
             foregroundLoadColor: ground,
@@ -1369,13 +1805,17 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               _styleReady = true;
               _sent = LayerMemo();
               _soloLabelsKey = null;
+              _spotlight.styleLoaded();
+              _imageTries = 0;
               _heatPainted = true;
               unawaited(_sendLabels());
               _painter = _FilterPaint((line, suffix, filter) => _setRideFilter(map, line, suffix, filter), _suffixes);
               // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
               final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
               _pendingFocus = null;
-              if (pending != null) {
+              if (_spotlit) {
+                _fitSpotSoon();
+              } else if (pending != null) {
                 unawaited(_send(() => _focusNode(pending)));
               } else if (!_fitted) {
                 _fitted = true;
@@ -1391,7 +1831,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
         MapStartCover(color: ground, covered: _drawnRatio != ratio),
         const MapTopScrim(),
-        _overlay(constraints, score: score, showClosed: showClosed),
+        AnimatedOpacity(
+          opacity: _overlayShown ? 1 : 0,
+          duration: _overlayShown && !MediaQuery.disableAnimationsOf(context) ? const Duration(milliseconds: 150) : Duration.zero,
+          child: _overlay(constraints, score: score, showClosed: showClosed),
+        ),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다
         ?sheet,
       ],
@@ -1399,12 +1843,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     });
   }
 
+  /// iOS의 지도 엔진이 출처(i)의 아래 여백에 스스로 더하는 안전 여백. 아래 탭이 없는 스포트라이트에서만 0이 아니다. 시트 높이에 이미 들어 있어 뺀다
+  double _engineInset(BuildContext context) => Theme.of(context).platform == TargetPlatform.iOS ? MediaQuery.paddingOf(context).bottom : 0;
+
   /// 지도 위의 검색창·칩·판·단추 ([MapOverlay])
   Widget _overlay(BoxConstraints constraints, {required Score? score, required bool showClosed}) {
     final t = context.t.map;
     final tokens = context.tokens;
     final padding = MediaQuery.paddingOf(context);
     final platform = Theme.of(context).platform;
+    final spot = ref.watch(spotlightProvider) != null;
     final bar = MapTopBar(
       label: t.search,
       score: score,
@@ -1445,26 +1893,38 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
       ?widget.notice,
     ];
-    final short = constraints.maxHeight - widget.sheetHeight - padding.top < MapOverlay.shortHeight;
-    final legendVisible = legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight);
+    final short = constraints.maxHeight - widget.marksHeight - padding.top < MapOverlay.shortHeight;
+    final legendVisible = legendButtonVisible(sheetHeight: widget.marksHeight, mapHeight: constraints.maxHeight);
     return MapOverlay(
       key: _overlayKey,
-      sheetHeight: widget.sheetHeight,
+      sheetHeight: widget.marksHeight,
+      liveHeight: widget.liveHeight,
       padding: padding,
       legendBottom: MapLegendButton.bottomOf(platform),
       // iOS의 지도 엔진은 출처(i)를 안전 여백만큼 안으로 들여 그린다. 범례 단추도 같은 축에 둔다
       legendLeft: platform == TargetPlatform.iOS ? padding.left : 0,
       legendVisible: legendVisible,
+      // 스포트라이트는 검색창·칩·안내를 걷는다. 칩의 값은 그대로다
       bar: MapPanelColumn(children: [
-        MeasureSize(
-          onSize: (size) {
-            if (mounted) widget.overlay?.value = MapOverlay.topGap + size.height;
-          },
-          child: bar,
-        ),
-        if (short) ...cards,
+        if (!spot)
+          MeasureSize(
+            onSize: (size) {
+              if (mounted) widget.overlay?.value = MapOverlay.topGap + size.height;
+            },
+            child: bar,
+          ),
+        if (short && !spot) ...cards,
       ]),
-      cards: MapPanelColumn(children: short ? const [] : cards),
+      cards: MapPanelColumn(children: short || spot ? const [] : cards),
+      fit: !spot
+          ? null
+          : MapFloating(
+              child: IconButton(
+                tooltip: context.t.spotlight.fit,
+                icon: Icon(Icons.center_focus_strong_outlined, size: 22, color: tokens.text),
+                onPressed: () => unawaited(_send(_fitSpot)),
+              ),
+            ),
       // 일반·지형 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
       style: ref.watch(baseTilesProvider) == null
           ? null
@@ -1481,7 +1941,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
       ),
       // 범례 단추. 왼쪽 아래 지도 출처(i) 바로 위에 크기와 세로 축을 맞춘다([MapInfoMark]). 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
-      legend: MapLegendAnchor(visible: legendVisible, showClosed: showClosed, heat: _heat, year: _year),
+      legend: MapLegendAnchor(
+        visible: legendVisible,
+        showClosed: showClosed,
+        heat: _heat,
+        year: _year,
+        spot: switch (spot ? ref.watch(spotlightShapeProvider).value : null) { final shape? => spotlightMarksOf(shape), _ => null },
+      ),
     );
   }
 }

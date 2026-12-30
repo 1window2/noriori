@@ -320,7 +320,7 @@ void main() {
       final outcome = await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 16,
+        appBuild: 17,
         connect: openDirect,
         interpreter: (db) async {
           final network = Network(await NetworkReader(db).read());
@@ -389,6 +389,7 @@ void main() {
     });
 
     // 붙는 역에 같은 쪽 분기 줄이 있는 접힌 선형 (13회차): 돌아오지 않는 다섯 노선과 돌아오는 두 노선
+    // 豊橋鉄道 神明는 柳生橋支線의 선을 바로잡은 판(2026-12-31.2)부터 분기가 접힌 줄의 반대쪽이라 뺐다
     for (final (name, date, at) in [
       ('越後線', null, '関屋'),
       ('越後線', '1965-06-01', '関屋'),
@@ -397,7 +398,6 @@ void main() {
       ('石勝線', '1965-06-01', '新夕張'),
       ('名鉄岐阜市内線', '2000-06-01', '徹明町'),
       ('名古屋市電東郊線', '1972-06-01', '高辻'),
-      ('豊橋鉄道東田本線', null, '神明'),
       ('予讃線', null, '坂出'),
     ]) {
       test('$name ${date ?? '날짜 모름'} $at: 접힌 줄은 분기 줄 바깥이고 펴도 접어도 분기가 역과 붙고 줄기가 이어진다', () async {

@@ -26,6 +26,7 @@ class PickStopRow extends StatelessWidget {
     required this.isTo,
     required this.mark,
     required this.passing,
+    this.skipped = false,
     required this.away,
     required this.above,
     required this.below,
@@ -56,6 +57,9 @@ class PickStopRow extends StatelessWidget {
 
   /// 고른 구간이 지나는 역이다.
   final bool passing;
+
+  /// 고른 길이 서지 않고 지나는 역이다. 이름을 한 단계 작고 흐리게 적는다.
+  final bool skipped;
   final int? away;
   final Color? above;
   final Color? below;
@@ -109,15 +113,16 @@ class PickStopRow extends StatelessWidget {
                     TextSpan(text: name),
                     // 역 선택기와 같이 일본어 이름(다른 언어판)·읽기(일본어판)를 이름 뒤에 작게 단다
                     if (aside case final note?)
-                      StationAside.span(note, text.bodySmall?.copyWith(color: open ? tokens.textMuted : tokens.textClosed, fontWeight: FontWeight.w400)),
+                      StationAside.span(note, text.bodySmall?.copyWith(color: !open ? tokens.textClosed : (skipped ? tokens.textPassing : tokens.textMuted), fontWeight: FontWeight.w400)),
                     if (tag case final mark?) KindTag.span(mark, color: open ? null : tokens.textClosed),
                   ]),
                   style: fitLongWord(
                     context,
                     name,
                     text.titleMedium?.copyWith(
+                      fontSize: skipped ? 14 : null,
                       fontWeight: end ? FontWeight.w700 : FontWeight.w500,
-                      color: !open ? tokens.textClosed : (selectable ? tokens.text : tokens.textMuted),
+                      color: !open ? tokens.textClosed : (skipped ? tokens.textPassing : (selectable ? tokens.text : tokens.textMuted)),
                     ),
                     box.maxWidth,
                   ),

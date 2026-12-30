@@ -330,7 +330,7 @@ void main() {
           'water',
         ]);
         // 지형 지도의 물 색은 덧칠하는 층 바로 위에 같은 모양으로 든다. 하나라도 빠지면 바다에 두 가지 색이 보인다
-        expect(ids.indexOf(terrainGroundLayer), land - 1);
+        expect(ids.sublist(land - 2, land), [terrainGroundLayer, stencilGuardLayer]);
         expect(layer(layers, terrainGroundLayer)['paint'], {'background-color': _hex(tokens.mapTerrainWater)});
         for (final (under, over) in [(inlandWaterLayer, terrainInlandWaterLayer), ('water', terrainWaterLayer), (outsideMaskLayer, terrainMaskLayer)]) {
           expect(ids.indexOf(over), ids.indexOf(under) + 1);
@@ -547,6 +547,26 @@ void main() {
       }
     });
 
+    test('일본 땅 바로 앞에 온 세계를 덮는 투명한 면이 있다: 타일이 덜 온 화면에서 땅이 빠진 채 남지 않게 한다', () {
+      final style = jsonDecode(_bundled(AppTokens.light)) as Map<String, Object?>;
+      final source = (style['sources']! as Map)[stencilGuardLayer] as Map;
+      expect([source['type'], source['maxzoom'], source['buffer']], ['geojson', 0, 0]);
+      final ring = (((source['data'] as Map)['geometry'] as Map)['coordinates'] as List).single as List;
+      expect({for (final at in ring) (at as List).first}, {-180, 180});
+      expect(ring.first, ring.last);
+      final layers = _layers(_bundled(AppTokens.light));
+      final at = layers.indexWhere((l) => l['id'] == stencilGuardLayer);
+      expect(layers[at + 1]['id'], 'japan-land');
+      expect(layers[at], {
+        'id': stencilGuardLayer,
+        'type': 'fill',
+        'source': stencilGuardLayer,
+        'paint': {'fill-color': '#000000', 'fill-opacity': 0, 'fill-antialias': false},
+      });
+      // 내장 배경이 없으면 채울 땅도 없다
+      expect(jsonEncode(jsonDecode(railStyle(tiles: '/x/rail.pmtiles', tokens: AppTokens.light))), isNot(contains(stencilGuardLayer)));
+    });
+
     test('지도 스타일은 쌓인다: 플레인 ⊂ 일반 ⊂ 지형', () {
       List<String> shown(MapStyleChoice style) => [
         for (final id in [...standardMapLayers, ...terrainMapLayers])
@@ -555,9 +575,9 @@ void main() {
       expect(shown(MapStyleChoice.plain), isEmpty);
       expect(shown(MapStyleChoice.standard), standardMapLayers);
       expect(shown(MapStyleChoice.terrain), [...standardMapLayers, ...terrainMapLayers]);
-      // 스타일이 꺼진 채로 드는 층은 단독 보기 층 말고 모두 여기서 켠다
+      // 스타일이 꺼진 채로 드는 층은 단독 보기 층과 스포트라이트의 흐린 철도망 말고 모두 여기서 켠다
       for (final l in _layers(_bundled(AppTokens.light))) {
-        if ((l['layout'] as Map?)?['visibility'] != 'none' || l['source'] == soloLabelsSource) continue;
+        if ((l['layout'] as Map?)?['visibility'] != 'none' || l['source'] == soloLabelsSource || '${l['id']}'.startsWith(RegExp('$railDimLayer|$railClosedDimLayer'))) continue;
         expect(mapLayerShown(l['id']! as String, MapStyleChoice.terrain), isTrue, reason: '${l['id']}');
       }
     });
@@ -829,7 +849,7 @@ void main() {
       final outcome = await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 16,
+        appBuild: 17,
         connect: openDirect,
         interpreter: (db) async => RideInterpreter(Network(await NetworkReader(db).read())),
         now: () => DateTime.now().millisecondsSinceEpoch,

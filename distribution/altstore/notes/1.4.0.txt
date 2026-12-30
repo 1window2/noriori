@@ -1,0 +1,33 @@
+See one line, service or named train on the map in its own colours, and glance at a station without covering the map.
+
+NEW
+
+Map Spotlight
+• Show a single line, service or named train in its line colours while the rest of the network fades back
+• Open it with the map button in Search, on station pages and on the train and service screens
+• The station you came from is marked, and stops, passed stations and branches are told apart
+• Start logging a ride from the card, or go back to the screen you left with your picks and scroll position kept
+
+Station Summary
+• Pull the station panel down to a short summary with the station's name and your own record
+• A light flick moves the panel one step, and a hard flick moves it two
+
+IMPROVED
+
+Map
+• Transfer stations are now the same size as other stations, so they no longer cover nearby stations and lines
+• Single-line view works together with the ridden-only and year filters
+• Land no longer disappears while only part of the online map has loaded
+
+Stations and Rides
+• Services are grouped under the line they run on
+• Stations your train passes are shown smaller and lighter, and are left out of the transfer list
+• The transfer switch is hidden where a line changes in name only and every train runs straight through
+• Multi-line routes no longer suggest going the long way round a loop when it is more than 1.5 times the shorter way. Add a via station to choose it
+
+Data Edition 2026-12-31.3
+• Services that run in one direction only, such as Iyotetsu lines 1 and 2, now match rides in that direction only
+• Track redrawn where lines were cut short, kinked or folded back, such as at Morioka, Himeji and Sumiyoshi
+• Ridden track now meets the station dot, so taking a branch no longer leaves a gap, such as at Izumisano
+• Every Chichibuji train of 2021 now stops at Kagemori
+• Stops of the Rakuraku Harima and the Skyliner confirmed with the operators' own announcements

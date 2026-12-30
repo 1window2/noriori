@@ -7,6 +7,7 @@ import '../network/network.dart';
 import '../network/network_data.dart';
 import '../network/ride_interpreter.dart';
 import '../network/route_resolver.dart';
+import '../network/service_course.dart';
 import 'derived.dart';
 import 'journey_pair.dart';
 import 'record.dart';
@@ -44,7 +45,7 @@ final class WayBack {
   /// 경계마다의 「내려서 환승」. 같은 역의 값을 그대로 옮긴 것이다.
   final List<bool> alight;
 
-  /// 구간마다의 표시용 운행 계통. 돌아오는 구간을 덮지 않는 계통은 null이다.
+  /// 구간마다의 표시용 운행 계통. 한 방향으로만 다니는 계통은 돌아오는 방향의 계통([returningService])으로 바꾸고, 돌아오는 구간을 덮지 않는 계통은 null이다.
   final List<String?> services;
 
   /// 구간마다의 애칭 열차. 하나도 없으면 비어 있다.
@@ -115,6 +116,8 @@ WayBack planWayBack(
       return WayBack(journey: back, alight: kept, trains: homeTrains, block: WayBackBlock.stopDirection, node: back.legs[i].to);
     }
   }
+  final returning = <String, String?>{};
+  String? homeward(String? service) => service == null ? null : returning.putIfAbsent(service, () => returningService(network, service, back.day));
   return WayBack(
     journey: back,
     alight: kept,
@@ -123,7 +126,7 @@ WayBack planWayBack(
         ? const []
         : [
             for (final mark in legMarks(network, back, calls, alighted: kept, picks: [
-              for (final i in origins) i != null && i < services.length ? services[i] : null,
+              for (final i in origins) i != null && i < services.length ? homeward(services[i]) : null,
             ]))
               mark.source == LegMarkSource.picked ? mark.serviceId : null,
           ],

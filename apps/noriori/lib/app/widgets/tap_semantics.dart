@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'text_rules.dart';
@@ -21,6 +22,7 @@ class TapSemantics extends StatelessWidget {
     this.inMutuallyExclusiveGroup,
     this.toggled,
     this.hint,
+    this.actions,
   });
 
   final String label;
@@ -44,6 +46,9 @@ class TapSemantics extends StatelessWidget {
   /// 이름 뒤에 읽는 설명. 이름(`label`)은 짧게 두고 풀이는 여기에 둔다(iOS VoiceOver는 잠시 뒤 읽는다).
   final String? hint;
 
+  /// 누름 말고 화면 읽기에서 고를 수 있는 동작.
+  final Map<CustomSemanticsAction, VoidCallback>? actions;
+
   @override
   Widget build(BuildContext context) => Semantics(
         container: container,
@@ -60,6 +65,7 @@ class TapSemantics extends StatelessWidget {
           null => null,
         },
         onTap: onTap,
+        customSemanticsActions: actions,
         excludeSemantics: true,
         child: child,
       );

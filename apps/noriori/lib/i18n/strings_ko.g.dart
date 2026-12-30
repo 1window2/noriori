@@ -46,6 +46,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$tabs$ko tabs = Translations$tabs$ko._(_root);
 	late final Translations$start$ko start = Translations$start$ko._(_root);
 	late final Translations$map$ko map = Translations$map$ko._(_root);
+	late final Translations$spotlight$ko spotlight = Translations$spotlight$ko._(_root);
 	late final Translations$record$ko record = Translations$record$ko._(_root);
 	late final Translations$stats$ko stats = Translations$stats$ko._(_root);
 	late final Translations$settings$ko settings = Translations$settings$ko._(_root);
@@ -396,6 +397,89 @@ class Translations$map$ko {
 
 	/// ko: '완주율 $percent'
 	String completion({required Object percent}) => '완주율 ${percent}';
+}
+
+// Path: spotlight
+class Translations$spotlight$ko {
+	Translations$spotlight$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '노선 색 지도 · 내 기록 숨김'
+	String get mode => '노선 색 지도 · 내 기록 숨김';
+
+	/// ko: '노선 색 지도 닫기'
+	String get close => '노선 색 지도 닫기';
+
+	/// ko: '대상 맞춤'
+	String get fit => '대상 맞춤';
+
+	/// ko: '지도에서 보기, $station 기준'
+	String mapFrom({required Object station}) => '지도에서 보기, ${station} 기준';
+
+	/// ko: '$name 지도에서 보기'
+	String mapOf({required Object name}) => '${name} 지도에서 보기';
+
+	/// ko: '정차'
+	String get stop => '정차';
+
+	/// ko: '통과'
+	String get pass => '통과';
+
+	/// ko: '기준역'
+	String get anchor => '기준역';
+
+	/// ko: '경로 밖'
+	String get outside => '경로 밖';
+
+	/// ko: '정차역 미확인'
+	String get unknown => '정차역 미확인';
+
+	/// ko: '위치 미상'
+	String get noPosition => '위치 미상';
+
+	/// ko: '$year년 기준'
+	String asOf({required Object year}) => '${year}년 기준';
+
+	/// ko: '$name에 지도 맞춤'
+	String refocus({required Object name}) => '${name}에 지도 맞춤';
+
+	/// ko: '노선 목록 펼치기'
+	String get linesOpen => '노선 목록 펼치기';
+
+	/// ko: '노선 목록 접기'
+	String get linesClose => '노선 목록 접기';
+
+	/// ko: '일부 열차·방향 정차'
+	String get legendPartial => '일부 열차·방향 정차';
+
+	/// ko: '폐선 구간'
+	String get legendClosed => '폐선 구간';
+
+	/// ko: '다른 갈래'
+	String get legendAlt => '다른 갈래';
+
+	/// ko: '(other) {정차 $n}'
+	String stops({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '정차 ${n}',
+	);
+
+	/// ko: '(other) {통과 $n}'
+	String passes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '통과 ${n}',
+	);
+
+	/// ko: '(other) {역 $n}'
+	String stations({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '역 ${n}',
+	);
+
+	/// ko: '(other) {노선 $n}'
+	String lines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '노선 ${n}',
+	);
 }
 
 // Path: record
@@ -3216,6 +3300,9 @@ class Translations$station$ko {
 	/// ko: '역 상세 접기'
 	String get collapse => '역 상세 접기';
 
+	/// ko: '요약만 보기'
+	String get summary => '요약만 보기';
+
 	/// ko: '닫기'
 	String get close => '닫기';
 
@@ -3337,6 +3424,17 @@ class Translations$station$ko {
 
 	/// ko: '$line: $name'
 	String listed({required Object line, required Object name}) => '${line}: ${name}';
+
+	/// ko: '(other) {운행 계통}'
+	String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '운행 계통',
+	);
+
+	/// ko: '운행 계통 $name'
+	String runsAs({required Object name}) => '운행 계통 ${name}';
+
+	/// ko: '운행 계통 $span'
+	String runsSpan({required Object span}) => '운행 계통 ${span}';
 }
 
 // Path: map.chip
@@ -4018,6 +4116,28 @@ extension on Translations {
 			'map.chip.heat' => '도도부현',
 			'map.chip.year' => '연도',
 			'map.completion' => ({required Object percent}) => '완주율 ${percent}',
+			'spotlight.mode' => '노선 색 지도 · 내 기록 숨김',
+			'spotlight.close' => '노선 색 지도 닫기',
+			'spotlight.fit' => '대상 맞춤',
+			'spotlight.mapFrom' => ({required Object station}) => '지도에서 보기, ${station} 기준',
+			'spotlight.mapOf' => ({required Object name}) => '${name} 지도에서 보기',
+			'spotlight.stop' => '정차',
+			'spotlight.pass' => '통과',
+			'spotlight.anchor' => '기준역',
+			'spotlight.outside' => '경로 밖',
+			'spotlight.unknown' => '정차역 미확인',
+			'spotlight.noPosition' => '위치 미상',
+			'spotlight.asOf' => ({required Object year}) => '${year}년 기준',
+			'spotlight.refocus' => ({required Object name}) => '${name}에 지도 맞춤',
+			'spotlight.linesOpen' => '노선 목록 펼치기',
+			'spotlight.linesClose' => '노선 목록 접기',
+			'spotlight.legendPartial' => '일부 열차·방향 정차',
+			'spotlight.legendClosed' => '폐선 구간',
+			'spotlight.legendAlt' => '다른 갈래',
+			'spotlight.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '정차 ${n}', ), 
+			'spotlight.passes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '통과 ${n}', ), 
+			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '역 ${n}', ), 
+			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
 			'record.viaService' => ({required Object name}) => '${name} 탑승',
 			'record.empty' => '기록 없음',
 			'record.emptyHint' => '노선별 목록이나 검색에서 첫 탑승 기록',
@@ -4431,6 +4551,8 @@ extension on Translations {
 			'importing.duplicateOf' => ({required Object what}) => '기존: ${what}',
 			'importing.manualBadge' => '직접 선택',
 			'importing.manualClear' => '선택 해제',
+			_ => null,
+		} ?? switch (path) {
 			'importing.manualPick' => '직접 선택하기',
 			'importing.manualTitle' => '노선·역 직접 선택',
 			'importing.manualOriginal' => '파일 원문',
@@ -4453,8 +4575,6 @@ extension on Translations {
 			'importing.filesAlightNone' => '바꿀 기록 없음',
 			'importing.manualMissing' => '가져올 행 없음',
 			'ticket.completeStamp' => '完乗',
-			_ => null,
-		} ?? switch (path) {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
@@ -4945,6 +5065,8 @@ extension on Translations {
 			'prefNames.45' => '가고시마',
 			'prefNames.46' => '오키나와',
 			'date.months.0' => '1',
+			_ => null,
+		} ?? switch (path) {
 			'date.months.1' => '2',
 			'date.months.2' => '3',
 			'date.months.3' => '4',
@@ -4967,8 +5089,6 @@ extension on Translations {
 			'pack.download' => '내려받기',
 			'pack.downloading' => ({required Object percent}) => '내려받는 중 ${percent}%',
 			'pack.cancel' => '취소',
-			_ => null,
-		} ?? switch (path) {
 			'pack.verifying' => '검증하는 중',
 			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
 			'pack.installedHint' => '다음 시작 때 자동 적용',
@@ -5010,6 +5130,7 @@ extension on Translations {
 			'station.open' => '역 상세',
 			'station.expand' => '역 상세 펼치기',
 			'station.collapse' => '역 상세 접기',
+			'station.summary' => '요약만 보기',
 			'station.close' => '닫기',
 			'station.missing' => '역 없음',
 			'station.number' => ({required Object line, required Object number}) => '${line}, 역 번호 ${number}',
@@ -5050,6 +5171,9 @@ extension on Translations {
 			'station.aliases' => '다른 이름',
 			'station.formerNames' => '옛 이름',
 			'station.listed' => ({required Object line, required Object name}) => '${line}: ${name}',
+			'station.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '운행 계통', ), 
+			'station.runsAs' => ({required Object name}) => '운행 계통 ${name}',
+			'station.runsSpan' => ({required Object span}) => '운행 계통 ${span}',
 			_ => null,
 		};
 	}

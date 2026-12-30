@@ -88,6 +88,38 @@
     },
     "completion": "完乗率 $percent"
   },
+  "spotlight": {
+    "mode": "路線色の地図・乗車記録は非表示",
+    "close": "路線色の地図を閉じる",
+    "fit": "対象に合わせる",
+    "mapFrom": "地図で見る、$station基準",
+    "mapOf": "$nameを地図で見る",
+    "stop": "停車",
+    "pass": "通過",
+    "anchor": "基準駅",
+    "outside": "経路外",
+    "unknown": "停車駅未確認",
+    "noPosition": "位置不明",
+    "asOf": "$year年時点",
+    "refocus": "$nameに地図を合わせる",
+    "linesOpen": "路線一覧を開く",
+    "linesClose": "路線一覧を閉じる",
+    "legendPartial": "一部の列車・方向のみ停車",
+    "legendClosed": "廃線区間",
+    "legendAlt": "別の経路",
+    "stops": {
+      "other": "停車 $n"
+    },
+    "passes": {
+      "other": "通過 $n"
+    },
+    "stations": {
+      "other": "駅 $n"
+    },
+    "lines": {
+      "other": "路線 $n"
+    }
+  },
   "record": {
     "viaService": "$nameで乗車",
     "empty": "記録なし",
@@ -1297,6 +1329,7 @@
     "open": "駅の詳細",
     "expand": "駅の詳細を開く",
     "collapse": "駅の詳細を閉じる",
+    "summary": "概要だけ表示",
     "close": "閉じる",
     "missing": "駅なし",
     "number": "$line、駅番号 $number",
@@ -1338,6 +1371,11 @@
     "lineNames": "路線別の駅名",
     "aliases": "別名",
     "formerNames": "旧駅名",
-    "listed": "$line：$name"
+    "listed": "$line：$name",
+    "services": {
+      "other": "運転系統"
+    },
+    "runsAs": "運転系統 $name",
+    "runsSpan": "運転系統 $span"
   }
 }

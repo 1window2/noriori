@@ -496,6 +496,17 @@ final class SoloLine {
   final Map<String, int> hubWeights;
 }
 
+/// 역 [node](같은 역 묶음 포함)에 지금 서는 노선의 무게: 신칸센 3점, 그 밖 1점. 저배율에서 먼저 보일 역을 고른다.
+int stationLineWeight(Network network, String node) {
+  // [NetRoute.closed]는 폐선이 아니라 고리 계통이라는 뜻이다. 현행은 끝나지 않은 정차 행으로 본다
+  final lines = {
+    for (final n in network.stationNodes(node))
+      for (final r in network.routesAt(n))
+        if (network.stops(r).any((stop) => stop.node == n && stop.isStop && !stop.period.ended)) network.routes[r]!.lineId,
+  };
+  return lines.fold(0, (sum, line) => sum + (network.data.shinkansenLines.contains(line) ? 3 : 1));
+}
+
 SoloLine soloLine(
   Network network,
   LineDiagram diagram, {
@@ -507,7 +518,6 @@ SoloLine soloLine(
   final sites = <int>{};
   final nodes = <String>{};
   final openNodes = <String>{};
-  final data = network.data;
   for (final route in diagram.routes) {
     for (final stop in route.stops) {
       nodes.add(stop.node);
@@ -530,19 +540,9 @@ SoloLine soloLine(
     final ends = active.isNotEmpty ? active : main.stops;
     endNodes..add(ends.first.node)..add(ends.last.node);
   }
-  final shinkansen = data.shinkansenLines;
   final hubWeights = <String, int>{};
   for (final node in openNodes) {
-    // [NetRoute.closed]는 폐선이 아니라 고리 계통이라는 뜻이다. 현행은 끝나지 않은 정차 행으로 본다
-    final lines = {
-      for (final n in network.stationNodes(node))
-        for (final r in network.routesAt(n))
-          if (network.stops(r).any((stop) => stop.node == n && stop.isStop && !stop.period.ended)) network.routes[r]!.lineId,
-    };
-    var weight = 0;
-    for (final line in lines) {
-      weight += shinkansen.contains(line) ? 3 : 1;
-    }
+    final weight = stationLineWeight(network, node);
     if (weight >= 2) hubWeights[node] = weight;
   }
   return SoloLine(

@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:noriori_core/noriori_core.dart' show SpotLine, SpotService, SpotTrain, SpotlightRef;
 
 import '../../../app/session_providers.dart';
+import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
@@ -20,6 +22,7 @@ import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
 import '../controller/station_detail_controller.dart' show StationTarget, stationPanelProvider;
 import 'line_mark.dart';
+import 'spotlight_button.dart';
 import 'station_actions.dart' show openService, openTrain;
 
 /// 노선과 역 검색. 고르면 역 선택기로 간다.
@@ -35,17 +38,48 @@ class LineSearchScreen extends ConsumerStatefulWidget {
   ConsumerState<LineSearchScreen> createState() => _LineSearchScreenState();
 }
 
+/// 지도로 떠날 때 뜨는 검색 화면의 상태.
+typedef _Left = ({String text, double offset});
+
 class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with GuardedWrite {
-  String _text = '';
+  late String _text = _left?.text ?? '';
 
   /// 검색 입력 칸. 지우기 단추가 쓴다
-  final _field = TextEditingController();
+  late final _field = TextEditingController(text: _left?.text);
+
+  /// 지도에서 돌아왔으면 떠날 때의 검색어와 굴린 자리다. 키보드는 올리지 않는다.
+  _Left? _left;
+  VoidCallback? _release;
+
+  /// 결과 목록과 최근 검색 목록은 하나만 떠 있다. 검색어가 바뀌면 맨 위부터 본다.
+  late ScrollController _list = ScrollController(initialScrollOffset: _left?.offset ?? 0);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.onPick != null) return;
+    final back = ref.read(spotlightReturnProvider);
+    _left = back.take('search');
+    _release = back.keep('search', () => (text: _field.text, offset: _list.hasClients ? _list.offset : 0.0));
+  }
+
+  void _type(String text) {
+    // 옛 목록은 이 프레임까지 붙어 있다
+    final before = _list;
+    WidgetsBinding.instance.addPostFrameCallback((_) => before.dispose());
+    setState(() {
+      _text = text;
+      _list = ScrollController();
+    });
+  }
 
   /// 최근 검색을 모두 비우는 휴지통. 다른 일을 하면 묻던 것을 거둔다
   final _clear = GlobalKey<TwoStepClearState>();
 
   @override
   void dispose() {
+    _release?.call();
+    _list.dispose();
     _field.dispose();
     super.dispose();
   }
@@ -117,7 +151,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
       appBar: AppBar(
         title: TextField(
           controller: _field,
-          autofocus: true,
+          autofocus: _left == null,
           autocorrect: false,
           // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
           // 글을 치면 지우기 단추가 생겨 칸이 높아진다. 위 정렬(기본)이면 글이 그만큼 위로 튄다
@@ -135,13 +169,13 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
                     icon: const Icon(Icons.close),
                     onPressed: () {
                       _field.clear();
-                      setState(() => _text = '');
+                      _type('');
                     },
                   ),
           ),
           onChanged: (value) {
             _clear.currentState?.cancel();
-            setState(() => _text = value);
+            _type(value);
           },
         ),
       ),
@@ -186,6 +220,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
                       return false;
                     },
                     child: ListView.builder(
+                      controller: _list,
                       itemCount: recent.length,
                       itemBuilder: (context, index) {
                         final item = recent[index];
@@ -215,6 +250,8 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
           ]) {
             [] => _Message(t.none),
             final rows => ListView.builder(
+                key: ObjectKey(_list),
+                controller: _list,
                 itemCount: rows.length,
                 itemBuilder: (context, index) {
                   final row = rows[index];
@@ -275,7 +312,7 @@ Future<void> showIsolatedArchive(BuildContext context, SearchRow row) => showMod
 /// 작은 아이콘이어도 누르는 자리는 48dp다.
 final _fullTarget = IconButton.styleFrom(minimumSize: const Size.square(48), tapTargetSize: MaterialTapTargetSize.padded);
 
-/// 찾기 결과와 최근 검색이 같이 쓰는 한 줄. 역(열람 전용 역은 그 자리)은 지도 단추가 붙는다.
+/// 찾기 결과와 최근 검색이 같이 쓰는 한 줄. 역(열람 전용 역은 그 자리)은 그 역으로 가는 지도 단추가, 노선·운행 계통·열차는 스포트라이트 단추가 붙는다.
 class _ResultTile extends ConsumerWidget {
   const _ResultTile({super.key, required this.row, required this.onTap, this.remove, this.showMap = true});
 
@@ -288,17 +325,34 @@ class _ResultTile extends ConsumerWidget {
   /// 최근 검색의 지우기 단추. 있으면 줄 끝 여백을 머리줄과 같게 해 ×가 휴지통과 한 세로줄에 선다.
   final Widget? remove;
 
+  /// 이 줄이 노선·운행 계통·열차면 지도에 비출 대상이다. 지도에 선이 없는 노선에는 단추를 달지 않는다.
+  SpotlightRef? _spotOf(WidgetRef ref) {
+    if (!showMap || row.isolated) return null;
+    if (row.serviceId case final id?) return SpotService(id);
+    if (row.trainId case final id?) return SpotTrain(id);
+    if (row.fromNode != null || row.focusNode != null || row.lineId.isEmpty) return null;
+    return ref.watch(unmappedLinesProvider).value?.contains(row.lineId) ?? true ? null : SpotLine(row.lineId);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16). 좌표를 모르는 역은 지도에 점이 없어 단추가 없다
-    final map = switch (showMap && row.hasPosition ? row.fromNode ?? row.focusNode : null) {
+    final spot = _spotOf(ref);
+    final map = spot != null
+        ? SpotlightButton(
+            label: t.spotlight.mapOf(name: row.title),
+            size: 24,
+            onPressed: () => openSpotlight(context, ref, MapSpotlightTarget(ref: spot)),
+          )
+        : switch (showMap && row.hasPosition ? row.fromNode ?? row.focusNode : null) {
       null => null,
       final node => IconButton(
           tooltip: t.search.showOnMap,
           style: _fullTarget,
           icon: const Icon(Icons.map_outlined),
           onPressed: () {
+            exitSpotlight(ref);
             ref.read(mapFocusProvider.notifier).focus(node);
             // 열람 전용 역은 자리만 가까운 역이고, 상세는 그 역의 것이다
             ref.read(stationPanelProvider.notifier).open(StationTarget(row.kind == 'archive' ? row.id ?? node : node));

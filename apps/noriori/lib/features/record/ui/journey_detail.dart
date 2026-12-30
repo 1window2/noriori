@@ -102,8 +102,8 @@ class _StemPainter extends CustomPainter {
       old.tokens != tokens;
 }
 
-/// 서지 않고 지나는 역의 점. 줄기 한가운데의 작은 흰 점이고, 펼친 구간의 통과역과 경계의 통과역이 같은 것을 쓴다.
-void _passDot(Canvas canvas, Offset at, Color hole) => canvas.drawCircle(at, 2, Paint()..color = hole);
+/// 서지 않고 지나는 역의 점. 줄기 한가운데의 작고 옅은 점이고, 펼친 구간의 통과역과 경계의 통과역이 같은 것을 쓴다.
+void _passDot(Canvas canvas, Offset at, Color hole) => canvas.drawCircle(at, 2, Paint()..color = hole.withValues(alpha: 0.6));
 
 /// 끝에서 걷기의 세로 점선: 줄기 칸 가운데를 [from]부터 [to]까지.
 void _dotted(Canvas canvas, double from, double to, Color color) {
@@ -302,7 +302,11 @@ class JourneyStationRow extends StatelessWidget {
     this.onFork,
     this.walked = false,
     this.passing,
+    this.nominal = false,
   });
+
+  /// 서류로만 나뉜 경계([nominalBoundaries]). 역 이름과 빈 고리만 두고 스위치를 숨긴다.
+  final bool nominal;
 
   /// 경계 줄에서 열차가 서지 않고 지난 옆 역의 이름([passingAt]). 작은 글로 적는다.
   final String? passing;
@@ -344,9 +348,11 @@ class JourneyStationRow extends StatelessWidget {
     // 오른쪽 말을 낱말 가운데서 끊지 않고 그리는 데 드는 폭(스위치 포함)
     var sideNeed = 0.0;
     final sideStyle = text.bodyMedium?.copyWith(color: tokens.textMuted);
-    Widget sideWord(String word) {
-      sideNeed = textWidth(context, word, sideStyle).ceilToDouble();
-      return Text(word, style: sideStyle);
+    // 통과역의 이름과 「통과」. 펼친 구간의 통과역([JourneyStopRow])과 같은 글자다
+    final passedStyle = text.bodySmall?.copyWith(color: tokens.textPassing);
+    Widget sideWord(String word, {TextStyle? style}) {
+      sideNeed = textWidth(context, word, style ?? sideStyle).ceilToDouble();
+      return Text(word, style: style ?? sideStyle);
     }
 
     StemDot dot;
@@ -392,6 +398,8 @@ class JourneyStationRow extends StatelessWidget {
           // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
           final beside = room - 8 - stopTitleWidth(context, name, nameStyle).ceilToDouble() - 1;
           if (textWidth(context, word, style) > beside) sideMax = math.min(sideMax, math.max(width * .36, beside));
+        } else if (nominal) {
+          dot = StemDot.ring;
         } else if (call.toggle) {
           dot = value ? StemDot.filled : StemDot.ring;
           // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」
@@ -429,7 +437,7 @@ class JourneyStationRow extends StatelessWidget {
           );
         } else if (call.kind == BoundaryKind.passed) {
           dot = StemDot.pass;
-          side = sideWord(t.boundaryPassed);
+          side = sideWord(t.boundaryPassed, style: passedStyle);
         } else {
           dot = StemDot.filled;
           side = sideWord(transferWord(context, TransferKind.direct));
@@ -442,7 +450,7 @@ class JourneyStationRow extends StatelessWidget {
     final chipBelow = chip != null && room - 8 - OtherRoutesChip.widthOf(context, forks) < sideNeed;
     if (chip != null && !chipBelow) sideMax = math.min(sideMax, math.max(width * .3, room - 8 - OtherRoutesChip.widthOf(context, forks)));
     // 줄 전체보다 긴 낱말은 다른 제목처럼 글자를 줄인다
-    final shownStyle = fitLongWord(context, name.name, passed ? sideStyle : nameStyle, room);
+    final shownStyle = fitLongWord(context, name.name, passed ? passedStyle : nameStyle, room);
     final piece = [name.name, ?name.next].map((part) => longestPieceWidth(context, part, shownStyle, letters: 5)).reduce(math.max).ceilToDouble();
     final left = room - 8 - piece;
     final sideBelow = left < sideNeed;
@@ -732,7 +740,7 @@ class JourneyLegBand extends StatelessWidget {
 }
 
 /// 펼친 구간의 역 한 줄. 누를 수 없다. 표시는 줄기([_RailPainter]) 위에 그린다: 서는 역은 고리이고, 애칭 열차가 지나는 역([skipped])은 고리 없이
-/// 작은 점과 흐린 이름이다. 폐역의 색([AppTokens.textClosed])은 쓰지 않는다.
+/// 작은 점과 한 단계 작고 흐린 이름([AppTokens.textPassing])이다. 폐역의 색([AppTokens.textClosed])은 쓰지 않는다.
 class JourneyStopRow extends StatelessWidget {
   const JourneyStopRow({super.key, required this.name, this.skipped = false});
 
@@ -742,10 +750,11 @@ class JourneyStopRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
     return CustomPaint(
       painter: _StopDotPainter(ring: skipped ? null : tokens.lineRidden, hole: tokens.surface),
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: skipped ? 24 : 28),
+        constraints: BoxConstraints(minHeight: skipped ? 22 : 28),
         child: Padding(
           padding: EdgeInsets.fromLTRB(stemWidth, skipped ? 3 : 5, 16, skipped ? 3 : 5),
           child: Align(
@@ -753,7 +762,7 @@ class JourneyStopRow extends StatelessWidget {
             heightFactor: 1,
             child: LongWordText(
               name,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: skipped ? tokens.textMuted : tokens.text, fontWeight: FontWeight.w400),
+              style: skipped ? text.bodySmall?.copyWith(color: tokens.textPassing) : text.bodyMedium?.copyWith(color: tokens.text, fontWeight: FontWeight.w400),
               semanticsLabel: skipped ? context.t.record.passedAt(name: name) : null,
             ),
           ),

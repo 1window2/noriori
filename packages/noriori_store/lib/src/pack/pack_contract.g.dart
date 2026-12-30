@@ -2,7 +2,7 @@
 // 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.
 
 /// 이 앱이 읽는 팩 스키마 판.
-const packSchemaVersion = 11;
+const packSchemaVersion = 12;
 
 /// master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.
 const packMasterTables = <String, List<String>>{
@@ -59,7 +59,7 @@ const packMasterTables = <String, List<String>>{
   'season_off': ['line_id', 'route_id', 'edge_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
   'season_rule': ['line_id', 'route_id', 'from_month', 'to_month', 'source'],
   'service': ['id', 'closed', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
-  'service_edition': ['service_id', 'edition', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'all_stops'],
+  'service_edition': ['service_id', 'edition', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'all_stops', 'direction'],
   'service_hue': ['service_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'hex'],
   'service_mark': ['service_id', 'route_id', 'from_node', 'to_node', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'code', 'shape', 'emblem', 'wide'],
   'service_part': ['service_id', 'edition', 'seq', 'route_id', 'from_node', 'to_node'],
@@ -133,7 +133,7 @@ const packMasterDdl = <String>[
   'CREATE TABLE edge_one_way (route_id TEXT NOT NULL, edge_id TEXT NOT NULL, from_node TEXT NOT NULL, to_node TEXT NOT NULL, valid_from TEXT NOT NULL, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL)',
   'CREATE TABLE stop_direction (route_id TEXT NOT NULL, node_id TEXT NOT NULL, direction TEXT NOT NULL, label TEXT NOT NULL, use TEXT, valid_from TEXT NOT NULL, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL)',
   'CREATE TABLE service (id TEXT NOT NULL PRIMARY KEY, closed INTEGER NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL)',
-  'CREATE TABLE service_edition (service_id TEXT NOT NULL, edition INTEGER NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, all_stops INTEGER NOT NULL, PRIMARY KEY (service_id, edition))',
+  'CREATE TABLE service_edition (service_id TEXT NOT NULL, edition INTEGER NOT NULL, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, all_stops INTEGER NOT NULL, direction TEXT NOT NULL DEFAULT \'both\' CHECK (direction IN (\'both\', \'forward\')), PRIMARY KEY (service_id, edition))',
   'CREATE TABLE service_part (service_id TEXT NOT NULL, edition INTEGER NOT NULL, seq INTEGER NOT NULL, route_id TEXT NOT NULL, from_node TEXT NOT NULL, to_node TEXT NOT NULL, PRIMARY KEY (service_id, edition, seq))',
   'CREATE TABLE service_stop (service_id TEXT NOT NULL, edition INTEGER NOT NULL, seq INTEGER NOT NULL, node_id TEXT NOT NULL, PRIMARY KEY (service_id, edition, seq))',
   'CREATE TABLE archive_stop (id TEXT NOT NULL PRIMARY KEY, line_id TEXT, route_id TEXT, after_id TEXT, before_id TEXT, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, km REAL, source TEXT NOT NULL, legal_abolition TEXT, legal_abolition_lo TEXT, legal_abolition_hi TEXT, archive_line_id TEXT, seq INTEGER NOT NULL, node_id TEXT)',

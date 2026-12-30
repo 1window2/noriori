@@ -1,8 +1,31 @@
 # -*- coding: utf-8 -*-
-# PMTiles v3 읽기. 외부 모듈 없이 머리·디렉터리(gzip)·타일 자리를 푼다. 빌드한 rail.pmtiles·rail-osm.pmtiles를 감사(check_geometry)와 회귀 대조가 직접 디코드한다
+# PMTiles v3 읽기와 머리의 경계 고치기. 외부 모듈 없이 머리·디렉터리(gzip)·타일 자리를 푼다. 빌드한 rail.pmtiles·rail-osm.pmtiles를 감사(check_geometry)와 회귀 대조가 직접 디코드한다
 # 형식: https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md (머리 127바이트, 디렉터리는 varint 열 네 개, 타일 ID는 줌별 힐베르트 순서)
-import gzip,struct
+import gzip,os,struct
 from mvt import varint
+# 배포하는 지도 파일 셋은 머리의 경계(102~117바이트, 서·남·동·북 순서의 int32 LE, 1e-7도)를 온 세계로 통일한다. 경계가 화면보다 좁은 원천이 있으면 MapLibre(iOS Metal)가
+# 그 원천의 타일 몇 장으로만 스텐실을 그려, 이웃 타일의 육지까지 통째로 잘린다(maplibre-native #4804: 沖縄~奄美 z6 타일 6/54/26). 타일이 없는 자리는 디렉터리가 그대로 알려 준다
+FILES=('base.pmtiles','rail.pmtiles','rail-osm.pmtiles')
+WORLD=(-180,-85,180,85);BOUNDS_AT,BOUNDS=102,struct.Struct('<4i')
+def head(path):
+    with open(path,'rb') as f:h=f.read(127)
+    if len(h)<127 or h[:7]!=b'PMTiles' or h[7]!=3:raise ValueError(f'PMTiles v3가 아닙니다: {path}')
+    return h
+def bounds(path):
+    """머리의 경계 (서, 남, 동, 북) 도"""
+    return tuple(v/1e7 for v in BOUNDS.unpack_from(head(path),BOUNDS_AT))
+def set_bounds(path,box=WORLD):
+    """머리의 경계 16바이트만 바꿔 쓴다. 매니페스트의 해시를 세기 전에 부른다"""
+    head(path)
+    with open(path,'r+b') as f:f.seek(BOUNDS_AT);f.write(BOUNDS.pack(*(round(v*1e7) for v in box)))
+def bad_bounds(folder):
+    """지도 파일 셋 가운데 없거나 경계가 온 세계가 아닌 것 [(파일, 까닭)]"""
+    out=[]
+    for x in FILES:
+        p=os.path.join(folder,x)
+        if not os.path.exists(p):out.append((x,'파일이 없음'))
+        elif bounds(p)!=WORLD:out.append((x,f'머리의 경계 {bounds(p)}가 온 세계 {WORLD}가 아님'))
+    return out
 
 def _unz(b,comp):
     if comp in (0,1):return b

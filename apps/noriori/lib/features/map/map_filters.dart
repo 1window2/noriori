@@ -3,7 +3,8 @@ import 'package:noriori_core/noriori_core.dart' show MarkPaint, Network, Station
 
 import 'map_layer_ids.dart';
 
-List<Object> _matchInts(String key, Set<int> values) => [
+/// 정수 열쇠 [key]가 [values]에 드는 것. 값은 문자열로 견준다([riddenFilter]). [values]가 비면 안 된다: 빈 배열은 iOS의 지도 엔진이 앱을 끝낸다.
+List<Object> matchInts(String key, Set<int> values) => [
       'match',
       ['to-string', ['get', key]],
       [for (final value in values.toList()..sort()) '$value'],
@@ -18,12 +19,12 @@ List<Object> riddenFilter(Set<int> edges, {required bool closed, int? year}) => 
       'all',
       ['==', ['get', 'closed'], if (closed) 1 else 0],
       if (year != null) ...yearFilter(year),
-      if (edges.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', edges),
+      if (edges.isEmpty) ['==', ['get', 'n'], -1] else matchInts('n', edges),
     ];
 
 /// 그 단계에 드는 도도부현만 고른다.
 List<Object> heatFilter(Set<int> prefs) =>
-    prefs.isEmpty ? ['==', ['get', 'pref'], -1] : _matchInts('pref', prefs);
+    prefs.isEmpty ? ['==', ['get', 'pref'], -1] : matchInts('pref', prefs);
 
 /// 그해에 있던 것만 남긴다. 그해 안에 생기거나 없어진 것도 든다 (타임 슬라이더).
 List<Object> yearFilter(int year) => [
@@ -63,7 +64,7 @@ List<Object> transferFilter({required bool showClosed, int? year, Set<String>? s
     ];
 
 /// 「곧 탈 구간」 흐린 실선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
-List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : _matchInts('n', edges);
+List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : matchInts('n', edges);
 
 /// 지도에 그릴 예정 구간과 그 갈래 (DESIGN §5.5).
 ///
@@ -93,7 +94,7 @@ List<Object> railFilter({required bool closed, Set<int>? only, int? year}) => [
       ['==', ['get', 'closed'], if (closed) 1 else 0],
       if (year != null) ...yearFilter(year),
       if (only != null)
-        if (only.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', only),
+        if (only.isEmpty) ['==', ['get', 'n'], -1] else matchInts('n', only),
     ];
 
 /// 역 점. [ridden]을 주면 그 지도 자리만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
@@ -104,12 +105,12 @@ List<Object> stationFilter({required bool closed, Set<int>? ridden, int? year}) 
       ['==', ['get', 'closed'], if (closed) 1 else 0],
       if (year != null) ...yearFilter(year),
       if (ridden != null)
-        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
+        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else matchInts('g', ridden),
     ];
 
 /// 위치 미확인 표식. 비면 아무것도 고르지 않는다.
 List<Object> markerFilter(Set<int> ids) =>
-    ids.isEmpty ? ['==', ['get', 'm'], -1] : _matchInts('m', ids);
+    ids.isEmpty ? ['==', ['get', 'm'], -1] : matchInts('m', ids);
 
 /// 폐역 이름은 z13부터다 (DESIGN §7.2). 환승역 이름도 같다.
 const _closedNameZoom = ['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]];
@@ -126,7 +127,7 @@ List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int?
       if (!solo) ['any', ['==', ['get', 'closed'], 1], ['==', ['get', 'hub'], 1], ['>=', ['zoom'], 12]],
       if (!showClosed) ['==', ['get', 'closed'], 0],
       if (ridden != null)
-        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
+        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else matchInts('g', ridden),
     ];
 
 /// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
@@ -142,7 +143,7 @@ List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, in
         ['!', ['has', 'sh']],
         if (!showClosed) ['==', ['get', 'closed'], 0],
         if (year != null) ...yearFilter(year),
-        _matchInts('g', ridden == null ? sites : sites.intersection(ridden)),
+        matchInts('g', ridden == null ? sites : sites.intersection(ridden)),
       ];
 
 /// 고른 환승역([hub])의 고리. 통합 노드 층이 고르는 것([transferFilter]) 가운데 그 환승역만이라, 노드가 숨으면 고리도 숨는다.
@@ -150,11 +151,11 @@ List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year
     ? noneFilter
     : [
         ...transferFilter(showClosed: showClosed, year: year, hubs: hubs, soloNodes: soloNodes),
-        _matchStrings('sh', {hub}),
+        matchStrings('sh', {hub}),
       ];
 
 /// 열쇠 [key]의 값이 [values]에 드는 점. 문자열 열쇠다.
-List<Object> _matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
+List<Object> matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
 
 /// 탄 점 층 하나의 필터. [live]는 지금 역(`closed` 0) 가운데, [closed]는 폐역(`closed` 1) 가운데 칠할 열쇠다.
 /// 둘 다 비면 아무것도 고르지 않는다. 일반 역 층은 환승역 배치에 든 역(`sh`)을 뺀다 (§7.5).
@@ -205,8 +206,8 @@ Map<String, List<Object>> markFilters(StationPaints paints, {required bool showC
     }
   }
 
-  place<int>(stationMarkBase, stationSplitLayer, paints.sites, (values) => _matchInts('g', values), station: true);
-  place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => _matchStrings('sh', values));
-  place<String>(platformMarkBase, null, paints.platforms, (values) => _matchStrings('node', values));
+  place<int>(stationMarkBase, stationSplitLayer, paints.sites, (values) => matchInts('g', values), station: true);
+  place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => matchStrings('sh', values));
+  place<String>(platformMarkBase, null, paints.platforms, (values) => matchStrings('node', values));
   return out;
 }

@@ -362,6 +362,7 @@ void main() {
               if (at == 0 || at == all.length - 1 || at % 3 == 0) stop.node,
           },
           period: edition.period,
+          direction: edition.direction,
         ),
       ]);
       final thinAll = splitter.stops(thin, null);

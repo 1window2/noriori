@@ -23,6 +23,7 @@ import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/session_date.dart';
 import 'package:noriori/features/record/ui/route_mini_map.dart';
 import 'package:noriori/features/record/ui/route_strip.dart';
+import 'package:noriori/features/record/ui/walk_text.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -42,7 +43,7 @@ const _routes = [
   ('r4', 'l4', ['b', 'f', 'z'], [3000, 3000]),
 ];
 
-Network _network() {
+Network _network({List<NetService> services = const []}) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
   final stops = <NetStop>[];
@@ -71,6 +72,7 @@ Network _network() {
     units: const [],
     publicNodes: const {'a', 'b', 'c', 'd', 'e', 'f', 'z'},
     nodeGroups: const {},
+    services: services,
   ));
 }
 
@@ -118,8 +120,8 @@ Future<List<BoundaryCall>> _calls(Network network, Journey journey) =>
 
 typedef _Setup = ({Network network, Journey first, Journey second, Journey third});
 
-Future<_Setup> _setup() async {
-  final network = _network();
+Future<_Setup> _setup({List<NetService> services = const []}) async {
+  final network = _network(services: services);
   final first = planJourney(network, 'a', 'z', today: '2026-12-21') as Journey;
   return (network: network, first: first, second: _pair(first, 1, 2), third: _pair(first, 0, 3));
 }
@@ -1319,6 +1321,70 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    // l1과 l3은 b에서 서류로만 나뉘고 모든 열차가 그대로 지나 달린다
+    const through = NetService(id: 's_through', closed: false, editions: [
+      NetServiceEdition(period: _ongoing, parts: [NetServicePart(routeId: 'r1', from: 'a', to: 'b'), NetServicePart(routeId: 'r3', from: 'b', to: 'z')]),
+    ]);
+    const local = NetService(id: 's_local', closed: false, editions: [
+      NetServiceEdition(period: _ongoing, parts: [NetServicePart(routeId: 'r1', from: 'a', to: 'b')]),
+    ]);
+    for (final locale in AppLocale.values) {
+      testWidgets('명목상 경계는 역 이름과 빈 고리만 두고 스위치를 숨긴다. 시종착하는 계통이 있거나 「전체 수정」이면 보인다 (${locale.languageCode})', (tester) async {
+        final row = find.byKey(const ValueKey('journey-boundary-0'));
+        final toggle = find.descendant(of: row, matching: find.byType(Switch));
+        for (final (services, edited, shown) in [
+          (const [through], false, false),
+          (const [through, local], false, true),
+          (const [through], true, true),
+        ]) {
+          final setup = await _setup(services: services);
+          final stored = [member('j', 0, 0, 'a', 'b', toAlighted: false), member('k', 1, 2, 'b', 'z', fromAlighted: false)];
+          await _pump(tester, setup, single: true, edit: edited ? seedOf(stored) : null, locale: locale, width: 320, scale: maxTextScale);
+          expect(tester.takeException(), isNull);
+          final why = '${services.length} $edited';
+          expect(row, findsOneWidget, reason: why);
+          expect(tester.widget<JourneyStationRow>(row).value, isFalse, reason: '$why: 저장하는 값은 꺼짐 그대로다');
+          expect(toggle, shown ? findsOneWidget : findsNothing, reason: why);
+          expect(find.descendant(of: row, matching: find.byType(WalkText)), findsOneWidget, reason: '$why: 역 이름은 늘 있다');
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+    }
+
+    testWidgets('명목상 경계: 앞뒤 구간에 서로 다른 계통을 고르면 갈아탄 것일 수 있어 스위치가 다시 보이고, 같은 계통으로 되돌리면 숨는다', (tester) async {
+      // 앞 구간의 가운데 역 c에서 떠나 b를 그대로 지나간다. 앞 구간을 다 덮지 않아 뒤 구간에서만 고른다
+      const express = NetService(id: 's_express', closed: false, editions: [
+        NetServiceEdition(period: _ongoing, parts: [NetServicePart(routeId: 'r1', from: 'c', to: 'b'), NetServicePart(routeId: 'r3', from: 'b', to: 'z')]),
+      ]);
+      // 두 구간을 다 달리는 계통이 둘이면 저절로 정하지 않고 구간마다 고르게 한다
+      const other = NetService(id: 's_other', closed: false, editions: [
+        NetServiceEdition(period: _ongoing, parts: [NetServicePart(routeId: 'r1', from: 'a', to: 'b'), NetServicePart(routeId: 'r3', from: 'b', to: 'z')]),
+      ]);
+      await _pump(tester, await _setup(services: const [through, other, express]), single: true);
+      final row = find.byKey(const ValueKey('journey-boundary-0'));
+      final toggle = find.descendant(of: row, matching: find.byType(Switch));
+      Future<void> pick(int leg, String service) async {
+        final line = find.descendant(
+            of: find.byType(JourneyLegBand).at(leg),
+            matching: find.byWidgetPredicate((widget) => switch (widget.key) { ValueKey<String>(:final value) => value.startsWith('leg-service-'), _ => false }));
+        await tester.ensureVisible(line);
+        await tester.tap(line);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('service-option-$service')));
+        await tester.pumpAndSettle();
+      }
+
+      expect(toggle, findsNothing);
+      await pick(1, 's_express');
+      expect(toggle, findsNothing, reason: '한쪽만 골랐다');
+      await pick(0, 's_through');
+      expect(toggle, findsOneWidget, reason: '앞은 직통, 뒤는 급행이다');
+      expect(tester.widget<Switch>(toggle).value, isFalse, reason: '값은 바뀌지 않는다');
+      await pick(1, 's_through');
+      expect(toggle, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('시트 첫 자리는 「저장된 경로」(칸 열이 같은 후보를 합침). 다른 후보 → 저장된 경로로 → 같은 후보를 다시 고를 수 있다', (tester) async {
       final setup = await _setup();

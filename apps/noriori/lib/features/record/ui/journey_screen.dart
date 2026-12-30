@@ -1211,6 +1211,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final transfers = [for (var i = 0; i + 1 < legs.length; i++) network.transferKind(legs[i].to, legs[i + 1].from, journey?.day)];
     final picks = journey == null ? const <String?>[] : (_services[journey.pathKey] ?? const <String?>[]);
     final touched = {for (var i = 0; i < keys.length; i++) if (_userSet(journey!, keys[i])) i};
+    // 서류로만 나뉜 경계는 스위치를 숨긴다. 「전체 수정」은 저장된 값을 고치는 화면이라 모두 보인다
+    final nominal = edit != null || journey == null || calls == null ? const <int>{} : nominalBoundaries(network, journey, calls, alighted: alight, picks: picks);
     // 열차가 끈 환승은 날짜를 고쳐도 옮기지 않는다. 열차를 떼면 돌아갈 값이다
     final settledAlight = calls == null ? alight : _alightsOf(journey!, calls, aboard: false);
     final marks = calls == null || journey == null
@@ -1596,6 +1598,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         // 스위치의 처음 값은 경로 전체로 정한다. 다 읽기 전에 보이면 켜졌다가 꺼진다
                         loading: states[i].loading || calls == null && states[i].call!.toggle,
                         value: alight[i],
+                        nominal: nominal.contains(i),
                         onChanged: (value) => setState(() {
                           final aboard = (journey.pathKey, keys[i]);
                           _trainAlight.containsKey(aboard) ? _trainAlight[aboard] = value : _alight[keys[i]] = value;

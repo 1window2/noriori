@@ -2354,11 +2354,11 @@
    "gauge": 1067,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "[1989-08-09..1989-08-10]",
+   "valid_to": "1989-08-10",
    "evidence": [
     "ja.wikipedia 鹿児島本線 https://ja.wikipedia.org/w/index.php?oldid=111169723 「香椎–福岡貨物ターミナル 통칭 博多臨港線 / 軌間：1067 mm」(medium)"
    ],
-   "why": "임시 여객 구간의 전철화는 미확인"
+   "why": "임시 여객 구간의 전철화는 미확인. 끝 [1989-08-09..1989-08-10] → 1989-08-10(2026-12-31): 여객 영업 끝(마지막 운행 1989-08-09의 다음 날)과 맞춤. ja.wikipedia 博多臨港線 oldid=110481586 「1989年8月3日から8月9日の間は」"
   },
   {
    "line": "l_hakodate_main_line",
@@ -2889,11 +2889,11 @@
    "gauge": 1435,
    "system": "tram",
    "valid_from": null,
-   "valid_to": "1968-05-01",
+   "valid_to": "1969-04-01",
    "evidence": [
     "ja.wikipedia 大阪市電 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=111485449 「軌間は標準軌(1435mm)、電圧は直流600V」(medium)"
    ],
-   "why": ""
+   "why": "끝 1968-05-01 → 1969-04-01(2026-12-31): 마지막 구간 都島本通–都島車庫前을 폐지한 날과 맞춤"
   },
   {
    "line": "l_higashirinko_line",
@@ -10726,11 +10726,11 @@
    "gauge": 1435,
    "system": "tram",
    "valid_from": null,
-   "valid_to": "[1951-03-20..1951-05-17]",
+   "valid_to": "1952-01-06",
    "evidence": [
     "ja.wikipedia 西鉄大牟田市内線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=106808324 「軌間 1435 mm / 直流600 V 架空電車線方式」(medium)"
    ],
-   "why": ""
+   "why": "끝 [1951-03-20..1951-05-17] → 1952-01-06(2026-12-31): 폐선한 날(마지막 구간 大牟田駅前–四ツ山의 영업 끝)과 맞춤: 官報 1952-02-02 고시 https://dl.ndl.go.jp/pid/2964072"
   },
   {
    "line": "l_onaridori_line",
@@ -11500,11 +11500,11 @@
    "gauge": 914,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "1962-09-07",
+   "valid_to": "1962-09-08",
    "evidence": [
     "ja.wikipedia 西大寺鉄道 (회사 문서) https://ja.wikipedia.org/w/index.php?oldid=109417111 「軌間 914 mm / 全線非電化」(medium)"
    ],
-   "why": ""
+   "why": "끝 1962-09-07 → 1962-09-08(2026-12-31): 노선의 폐지일과 맞춤: 마지막 운행 1962-09-07의 다음 날"
   },
   {
    "line": "l_saitama_rapid_railway_line",
@@ -12657,11 +12657,11 @@
    "gauge": 1067,
    "system": "tram",
    "valid_from": "1922-01-21",
-   "valid_to": "[1950-09-01..1952-04-01]",
+   "valid_to": "1959-04-01",
    "evidence": [
     "ja.wikipedia 秋田市電 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=108630770 「軌間1391mmの馬車鉄道が、後に秋田電気軌道と改称して軌間を1067mmに改め」(low)"
    ],
-   "why": ""
+   "why": "끝 [1950-09-01..1952-04-01] → 1959-04-01(2026-12-31): 노선을 폐지한 날과 맞춤: 『私鉄統計年報』 昭和33年度 https://dl.ndl.go.jp/pid/2473341"
   },
   {
    "line": "l_shinetsu_main_line",

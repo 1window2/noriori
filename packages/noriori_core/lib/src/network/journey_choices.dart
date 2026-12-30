@@ -71,6 +71,10 @@ const shortRunMeters = 100000;
 /// 사람이 고를 자리다. 상한이 없으면 上今市→日光에 小山을 도는 124 km 길이 붙는다.
 const exactMinutes = 60;
 
+/// 고리 계통의 선로를 환승 없이 한쪽으로 도는 후보는, 같은 고리를 반대쪽으로 도는 열차의 거리보다 이 배수를 넘게 길면 목록에 두지 않는다. 이 안이면 자리 하나를
+/// 보장한다. 경유역이 있으면 이 규칙을 보지 않는다: 먼 쪽의 역을 골랐으면 먼 쪽으로 가려는 것이다.
+const loopFarShare = 1.5;
+
 /// 후보가 목록에 든 까닭.
 enum ChoiceSlot {
   /// 첫 후보(기본 길).
@@ -110,7 +114,7 @@ final class JourneyChoices {
   /// 다른 후보. 목록 차례다. [promoted]면 맨 앞이 1번으로 올린 新幹線 줄기다.
   final List<JourneyChoice> others;
 
-  /// 화면에서 같아 보이는 후보를 가를 「갈림 역」 노드. 열쇠는 [Journey.pathKey]다.
+  /// 화면에서 같아 보이는 후보와, 한 고리를 서로 반대쪽으로 도는 후보를 가를 「갈림 역」 노드. 열쇠는 [Journey.pathKey]다.
   final Map<String, String> viaLabels;
 
   /// 新幹線 줄기를 1번(기본 후보)으로 올렸다 ([planJourneyDefault]와 같은 판정). 첫 후보는 2번이 된다.
@@ -300,7 +304,8 @@ final class JourneyChoiceRun {
       search: (a, b, ask) => _search(network, a, b, day, date, dated: first.dated, allowSuspended: allow, ask: ask),
     );
     final lead = _promoted ? _fast : null;
-    final pick = _Pick(network, first, lead: lead, short: short, exact: _exactOf(lead ?? first));
+    final loops = via.isEmpty ? _Loops(network, day!) : null;
+    final pick = _Pick(network, first, lead: lead, short: short, exact: _exactOf(lead ?? first), loops: loops);
     // 짧은 新幹線 토막이 걸리면 길째 버리지 않고 그 칸만 빼고 다시 찾는다. 긴 토막은 남는다(中山→上野의 新横浜–東京)
     Journey? firm(Journey? way, _Ask ask) {
       final cut = <String>{};
@@ -367,6 +372,18 @@ final class JourneyChoiceRun {
     // 첫 자리를 내준 길은 환승·거리 상한으로 빼지 않는다: 그 상한은 바뀐 첫 후보에서 잰 것이다
     final pushed = _pushed.where((journey) => !_revisits(network, journey));
     yield* widen(budget);
+    // 고리의 한쪽만 찾았으면 반대쪽도 찾는다. 노면전차처럼 갈림목이 많은 곳에서는 넓혀 찾기가 닿기 전에 찾기 수가 끝난다
+    if (loops != null) {
+      for (final near in {first, ...found}.toList()) {
+        final ride = loops.rideOf(near);
+        final far = ride?.opposite;
+        if (ride == null || far == null || loops.metersOf(far) < ride.meters || loops.metersOf(far) > ride.meters * loopFarShare) continue;
+        final way = search(altAsk.copy(only: {for (final step in far) _onlyKey(step.edge, step.route)}))?.journey;
+        yield null;
+        if (way != null && pick.sane(way) && loops.rideOf(way) != null && !found.any((other) => other.pathKey == way.pathKey)) found.add(way);
+        break;
+      }
+    }
     final one = [...found, ...pushed];
     var result = pick.choose(alt, trunk, [one]);
     // 자리가 남으면 아는 길만 되가져온 찾기만큼 더 찾는다. 앞에서 찾은 길이 자리를 먼저 받는다. 다만 新幹線 거리가 더 긴 형제가 새로 나오면
@@ -817,7 +834,7 @@ List<Set<String>> _cornersOf(Network network, Journey journey) {
 
 /// 첫 후보를 기준으로 한 거르기·고르기.
 final class _Pick {
-  _Pick(this.network, this.first, {this.lead, this.short, this.exact})
+  _Pick(this.network, this.first, {this.lead, this.short, this.exact, this.loops})
       : t0 = rankingTransfers(network, first),
         cap = first.cost + _capOf(first.cost),
         trunkCap = first.cost + _trunkCapOf(first.cost);
@@ -833,6 +850,9 @@ final class _Pick {
 
   /// 1번이 끝에서 걸을 때, 목록에 남길 걷지 않는 길.
   final Journey? exact;
+
+  /// 고리의 두 방향을 견준다. 경유역이 있으면 null이다.
+  final _Loops? loops;
 
   /// 첫 후보의 구조 환승 수.
   final int t0;
@@ -928,8 +948,9 @@ final class _Pick {
 
   /// [rounds]는 찾은 차례의 묶음들이다. 앞 묶음의 길이 먼저 자리를 받고, 묶음 안에서는 싼 길이 먼저다.
   JourneyChoices choose(Journey? alt, Journey? trunk, List<List<Journey>> all) {
-    // 1번 말고는 짧은 新幹線 토막이 걸리면 어느 자리도 받지 못한다. 그 자리는 다른 길이 받는다
-    bool firm(Journey journey) => journey.pathKey == lead?.pathKey || (short?.weakIn(journey).isEmpty ?? true);
+    // 1번 말고는 짧은 新幹線 토막이 걸리거나 고리를 멀리 도는 길이면 어느 자리도 받지 못한다. 그 자리는 다른 길이 받는다
+    bool firm(Journey journey) =>
+        journey.pathKey == lead?.pathKey || ((short?.weakIn(journey).isEmpty ?? true) && !(loops?.rideOf(journey)?.far ?? false));
     if (alt != null && !firm(alt)) alt = null;
     if (trunk != null && !firm(trunk)) trunk = null;
     final rounds = [for (final found in all) found.where(firm).toList()];
@@ -976,7 +997,9 @@ final class _Pick {
       if (_diverse(journey, kept)) kept.add(JourneyChoice(journey, ChoiceSlot.plain));
     }
     if (waits()) kept.add(JourneyChoice(exact!, ChoiceSlot.plain));
+    _keepOtherWay(kept, sorted.where((journey) => !has(journey)));
     final labels = _split(kept, keep: promote);
+    _labelLoops(kept, labels);
     final others = kept.skip(1).toList();
     if (promote != null) {
       // 목록 차례 [줄기, 첫 후보, (첫 후보의 형제), 나머지…]: 줄기를 others 맨 앞으로 옮긴다
@@ -989,6 +1012,41 @@ final class _Pick {
       viaLabels: labels,
       promoted: promote != null && others.isNotEmpty && others.first.journey.pathKey == promote,
     );
+  }
+
+  /// 고리의 한쪽으로 도는 후보가 있는데 반대쪽 길 [left]가 자리를 받지 못했으면 자리 하나를 준다. 자리가 없으면 맨 뒤의 다른 후보를 뺀다.
+  void _keepOtherWay(List<JourneyChoice> kept, Iterable<Journey> left) {
+    final loops = this.loops;
+    if (loops == null) return;
+    for (final journey in left) {
+      final ride = loops.rideOf(journey);
+      if (ride?.opposite == null || !kept.any((choice) => ride!.loop.turnsBack(journey, choice.journey))) continue;
+      if (kept.length >= choiceLimit) {
+        final out = kept.lastIndexWhere((choice) =>
+            choice.slot != ChoiceSlot.first &&
+            choice.journey.pathKey != lead?.pathKey &&
+            choice.journey.pathKey != exact?.pathKey &&
+            !ride!.loop.turnsBack(journey, choice.journey));
+        if (out < 0) return;
+        kept.removeAt(out);
+      }
+      kept.add(JourneyChoice(journey, ChoiceSlot.plain));
+      return;
+    }
+  }
+
+  /// 한 고리를 서로 반대쪽으로 도는 후보에 「갈림 역」을 단다. 지나는 노선이 달라도 두 끝이 같아 어느 쪽으로 도는지 이름만으로는 알기 어렵다.
+  void _labelLoops(List<JourneyChoice> kept, Map<String, String> labels) {
+    for (final JourneyChoice(:journey) in kept) {
+      final ride = loops?.rideOf(journey);
+      if (ride?.opposite == null) continue;
+      for (final JourneyChoice(journey: other) in kept) {
+        if (!ride!.loop.turnsBack(journey, other)) continue;
+        for (final (a, b) in [(journey, other), (other, journey)]) {
+          if (_forkNode(network, a, b) case final node?) labels.putIfAbsent(a.pathKey, () => node);
+        }
+      }
+    }
   }
 
   /// 화면에서 같은 후보(합친 노선 열·경계 역 묶음·구간 계통이 같음)를 「갈림 역」으로 가른다. 갈림 역까지 같으면 싼 쪽만 남긴다
@@ -1029,6 +1087,96 @@ final class _Pick {
     }
     return labels;
   }
+}
+
+/// 선로 하나를 도는 고리 계통들이 달리는 방향마다의 칸 열.
+final class _Loop {
+  _Loop(this.cells, this.courses);
+
+  /// 고리의 칸.
+  final Set<String> cells;
+  final List<ServiceCourse> courses;
+
+  /// [other]가 이 고리의 칸만으로, 고리를 도는 [journey]의 반대쪽으로 가는가. 같은 두 끝을 잇는 다른 길이면 반대쪽이다.
+  bool turnsBack(Journey journey, Journey other) =>
+      other.pathKey != journey.pathKey && other.edges.every((edges) => edges.every(cells.contains)) && !_nested(journey, other);
+
+  /// 한쪽의 칸이 다른 쪽의 칸을 품는다: 고리 밖 줄기에 들렀는지만 다르다.
+  static bool _nested(Journey a, Journey b) {
+    final x = {for (final edges in a.edges) ...edges};
+    final y = {for (final edges in b.edges) ...edges};
+    return x.containsAll(y) || y.containsAll(x);
+  }
+}
+
+/// 고리 계통의 선로를 한쪽으로만 도는 길. 그 열차가 들르는 줄기(伊予鉄 1号線의 松山市駅)를 건너뛴 길도 도는 쪽은 같다.
+final class _LoopRide {
+  const _LoopRide(this.loop, this.meters, this.opposite, {required this.far});
+
+  final _Loop loop;
+  final int meters;
+
+  /// 같은 고리를 반대쪽으로 도는 열차가 같은 두 역 사이를 가는 칸. 그런 열차가 없으면(富山 3系統) null이다.
+  final List<CourseStep>? opposite;
+
+  /// 반대쪽보다 [loopFarShare]배를 넘게 멀다.
+  final bool far;
+}
+
+/// 그날 다닌 것이 확실한 고리 계통들. 같은 칸을 도는 계통은 한 고리로 묶는다(伊予鉄 1号線·2号線). 두 방향으로 다니는 계통은 방향마다 칸 열이 있다.
+final class _Loops {
+  _Loops(this.network, DateSpan day) : _all = _on(network, day);
+
+  final Network network;
+  final List<_Loop> _all;
+
+  /// 질의 하나의 길마다의 답. 두 끝이 같으므로 칸 열이 열쇠다.
+  final _rides = <String, _LoopRide?>{};
+
+  static final _memo = Expando<({DateSpan day, List<_Loop> loops})>('loop services');
+
+  static List<_Loop> _on(Network network, DateSpan day) {
+    if (_memo[network] case final kept? when kept.day == day) return kept.loops;
+    final out = <String, _Loop>{};
+    for (final service in network.data.services) {
+      if (!service.closed) continue;
+      for (final edition in service.editions) {
+        if (stateOfPeriod(day, edition.period) != PeriodState.yes) continue;
+        final course = ServiceCourse.of(network, edition, day, closed: true);
+        if (!course.loops) continue;
+        final cells = {for (final step in course.steps) step.edge};
+        (out[(cells.toList()..sort()).join(',')] ??= _Loop(cells, []))
+            .courses
+            .addAll([course, if (!edition.isForward) course.reversed(network)]);
+      }
+    }
+    final loops = out.values.toList();
+    _memo[network] = (day: day, loops: loops);
+    return loops;
+  }
+
+  int metersOf(Iterable<CourseStep> steps) => steps.fold(0, (sum, step) => sum + network.edges[step.edge]!.meters);
+
+  /// [journey]가 고리 하나를 환승 없이 한쪽으로 도는 길이면 그것, 아니면 null이다.
+  _LoopRide? rideOf(Journey journey) => _rides.putIfAbsent(journey.pathKey, () {
+        if (journey.walksEnds || _all.isEmpty || rankingTransfers(network, journey) > 0) return null;
+        final steps = [
+          for (final (i, leg) in journey.legs.indexed) ...courseSteps(network, leg.routeId, leg.from, journey.edges[i]),
+        ];
+        final meters = metersOf(steps);
+        for (final loop in _all) {
+          bool along(ServiceCourse course) => steps.every(course.steps.contains);
+          if (!steps.every((step) => loop.cells.contains(step.edge)) || !loop.courses.any(along)) continue;
+          List<CourseStep>? opposite;
+          for (final course in loop.courses) {
+            if (along(course)) continue;
+            final way = course.between(network, journey.legs.first.from, journey.legs.last.to);
+            if (way != null && (opposite == null || metersOf(way) < metersOf(opposite))) opposite = way;
+          }
+          return _LoopRide(loop, meters, opposite, far: opposite != null && meters > metersOf(opposite) * loopFarShare);
+        }
+        return null;
+      });
 }
 
 /// 같은 노선을 이어 탄(같은 노드에서 맞닿은) 구간을 합친 노선 열.

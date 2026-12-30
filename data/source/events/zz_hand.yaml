@@ -59,7 +59,7 @@
 - {"date": "1987-07-01", "type": "open", "operator": "o_jr_central", "line": "l_nagoya_minato_line", "edges": ["e_092013"], "source": "wikipedia"}
 - {"date": "1994-10-09", "type": "close", "line": "l_nagoya_minato_line", "edges": ["e_092013"], "reason": "no_regular_service", "source": "wikipedia", "last_service": "1994-10-08"}
 - {"date": "1989-08-03", "type": "open", "operator": "o_jr_kyushu", "line": "l_hakata_rinko_line", "edges": ["e_092014"], "source": "wikipedia"}
-- {"date": "[1989-08-09..1989-08-10]", "type": "close", "line": "l_hakata_rinko_line", "edges": ["e_092014"], "reason": "no_regular_service", "source": "wikipedia"}
+- {"date": "1989-08-10", "type": "close", "line": "l_hakata_rinko_line", "edges": ["e_092014"], "reason": "no_regular_service", "source": "wikipedia", "last_service": "1989-08-09"}
 - {"date": "1922-04-01", "type": "open", "operator": "o_tomakomai_seishi", "line": "l_oji_keiben_railway", "edges": ["e_097101", "e_097102", "e_097103", "e_097104", "e_097105", "e_097106", "e_097107", "e_097108", "e_097109", "e_097110"], "source": "wikipedia"}
 - {"date": "1950-04-XX", "type": "close", "line": "l_oji_keiben_railway", "edges": ["e_097104", "e_097105", "e_097106", "e_097107", "e_097108", "e_097109", "e_097110"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1951-05-10"}
 - {"date": "[1951-05-10..1951-08-31]", "type": "close", "line": "l_oji_keiben_railway", "edges": ["e_097101", "e_097102", "e_097103"], "reason": "abolished", "source": "wikipedia"}

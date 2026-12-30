@@ -2601,6 +2601,7 @@ for sv in SV:
         x_=dict(valid=[ed.get('from'),ed.get('to') or 'ongoing'],parts=sparts)
         if ed.get('stops') is not None:x_['stops_ja']=list(ed['stops'])
         if ed.get('closed') is not None:x_['closed']=bool(ed['closed'])
+        if ed.get('direction'):x_['direction']=ed['direction']
         eds.append(x_)
     eds.sort(key=lambda e:lohi(e['valid'][0])[0] or '')
     x=dict(id=sv['id'],editions=eds)

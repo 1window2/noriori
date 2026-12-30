@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:noriori_core/noriori_core.dart' show TransferKind;
+import 'package:noriori_core/noriori_core.dart' show TransferKind, spotlightAltBranchColor;
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -18,7 +18,7 @@ bool legendButtonVisible({required double sheetHeight, required double mapHeight
 
 /// 지도 범례 시트를 연다 (DESIGN §7.2). 화면 높이의 7할까지다.
 /// 내용이 길어 안에서 굴러가므로 끌기가 시트로 가지 않는다. 손잡이와 고정된 제목을 두어 그곳을 끌어 닫는다. 화면 읽기에서는 손잡이를 눌러 닫는다
-Future<void> showMapLegend(BuildContext context, {required bool showClosed, required bool heat, int? year, bool planned = false}) =>
+Future<void> showMapLegend(BuildContext context, {required bool showClosed, required bool heat, int? year, bool planned = false, SpotlightMarks? spot}) =>
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.tokens.paper,
@@ -26,25 +26,28 @@ Future<void> showMapLegend(BuildContext context, {required bool showClosed, requ
       isScrollControlled: true,
       showDragHandle: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-      builder: (_) => MapLegend(showClosed: showClosed, heat: heat, year: year, planned: planned),
+      builder: (_) => spot != null ? SpotlightLegend(marks: spot) : MapLegend(showClosed: showClosed, heat: heat, year: year, planned: planned),
     );
 
 /// 지도의 범례 단추. 예정 기록이 있는가를 처음부터 지켜본다. 누를 때 한 번 읽으면 통계 탭을 열기 전에는
 /// 아직 값이 없어, 앱을 켜고 처음 누른 범례에 「곧 탈 구간」이 빠졌다(v1.0.4 시뮬레이터 시험 2026-12-21)
 class MapLegendAnchor extends ConsumerWidget {
-  const MapLegendAnchor({super.key, required this.visible, required this.showClosed, required this.heat, this.year});
+  const MapLegendAnchor({super.key, required this.visible, required this.showClosed, required this.heat, this.year, this.spot});
 
   final bool visible;
   final bool showClosed;
   final bool heat;
   final int? year;
 
+  /// 스포트라이트의 대상에 나오는 기호. 있으면 보통 지도의 범례 대신 이것만 보인다
+  final SpotlightMarks? spot;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final planned = ref.watch(plannedSummaryProvider.select((summary) => (summary.value?.rides ?? 0) > 0));
     return MapLegendButton(
       visible: visible,
-      onPressed: () => showMapLegend(context, showClosed: showClosed, heat: heat, year: year, planned: planned),
+      onPressed: () => showMapLegend(context, showClosed: showClosed, heat: heat, year: year, planned: planned, spot: spot),
     );
   }
 }
@@ -186,24 +189,7 @@ class MapLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.map;
     final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    return SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Semantics(header: true, child: Text(t.legend, style: text.titleMedium)),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return _LegendBody(groups: [
                   _Group(
                     title: t.legendLines,
                     rows: [
@@ -243,14 +229,76 @@ class MapLegend extends StatelessWidget {
                     ],
                     note: year == null ? null : t.yearHint,
                   ),
-                ],
-              ),
-            ),
-          ),
+    ]);
+  }
+}
+
+/// 스포트라이트의 범례. 지금 대상에 실제로 나오는 기호만 적는다 (DESIGN §7.2 「지도 스포트라이트」).
+class SpotlightLegend extends StatelessWidget {
+  const SpotlightLegend({super.key, required this.marks});
+
+  final SpotlightMarks marks;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.spotlight;
+    final tokens = context.tokens;
+    final ink = tokens.routeNeutral;
+    return _LegendBody(groups: [
+      _Group(
+        title: context.t.map.legendStations,
+        rows: [
+          if (marks.stop) _Row(label: t.stop, swatch: _DotSwatch(color: tokens.text, center: tokens.paper, radius: 4.2, stroke: 2)),
+          if (marks.partial)
+            _Row(label: t.legendPartial, swatch: _DotSwatch(color: tokens.textMuted, center: tokens.paper, radius: 4.2 * spotPartialScale, stroke: 1.5)),
+          if (marks.pass) _Row(label: t.pass, swatch: _DotSwatch(color: tokens.textPassing, center: tokens.textPassing, radius: spotPassRadius, stroke: 0)),
+          if (marks.anchor) _Row(label: t.anchor, swatch: _RingSwatch(color: tokens.text, center: tokens.paper)),
         ],
       ),
-    );
+      if (marks.closed || marks.alt)
+        _Group(
+          title: context.t.map.legendLines,
+          rows: [
+            if (marks.closed) _Row(label: t.legendClosed, swatch: _LineSwatch(color: ink, width: spotCoreWidths[2], dash: spotDash)),
+            if (marks.alt) _Row(label: t.legendAlt, swatch: _LineSwatch(color: _alt(tokens), width: spotCoreWidths[2] * spotAltScale)),
+          ],
+        ),
+    ]);
   }
+
+  /// 색이 없는 노선의 고르지 않은 갈래와 같은 색
+  static Color _alt(AppTokens tokens) {
+    int rgb(Color color) => color.toARGB32() & 0xFFFFFF;
+    return Color(0xFF000000 | spotlightAltBranchColor(rgb(tokens.routeNeutral), rgb(tokens.text), rgb(tokens.land)));
+  }
+}
+
+/// 제목을 고정하고 묶음만 굴린다.
+class _LegendBody extends StatelessWidget {
+  const _LegendBody({required this.groups});
+
+  final List<Widget> groups;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Semantics(header: true, child: Text(context.t.map.legend, style: Theme.of(context).textTheme.titleMedium)),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: groups),
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
 class _Group extends StatelessWidget {
@@ -422,6 +470,33 @@ class _DotSwatch extends CustomPainter {
 
   @override
   bool shouldRepaint(_DotSwatch old) => old.color != color || old.center != center || old.radius != radius || old.stroke != stroke;
+}
+
+/// 기준역 견본: 역 점을 조금 떼어 두른 고리.
+class _RingSwatch extends CustomPainter {
+  const _RingSwatch({required this.color, required this.center});
+
+  final Color color;
+  final Color center;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = size.center(Offset.zero);
+    canvas
+      ..drawCircle(at, 5.2, Paint()..color = color)
+      ..drawCircle(at, 3.4, Paint()..color = center)
+      ..drawCircle(
+        at,
+        9,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_RingSwatch old) => old.color != color || old.center != center;
 }
 
 /// 반반 표식 견본: 왼쪽 JR 녹색, 오른쪽 그 밖 파랑의 꽉 찬 반원.

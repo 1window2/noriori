@@ -50,7 +50,11 @@ void main() {
       final dot = layer(layers, soloStationDotLayer);
       expect(dot['source'], soloLabelsSource);
       expect(dot['minzoom'], soloStationLabelMinZoom);
-      expect(dot['maxzoom'], 9.5);
+      expect(dot['maxzoom'], 11);
+      // 환승역은 통합 노드가 이어받는 z9.5에서 끄고, 일반 역은 타일의 점이 나타나는 z10~11에 서서히 끈다
+      final fade = (dot['paint'] as Map)['circle-opacity'] as List;
+      expect([for (var i = 3; i < fade.length; i += 2) fade[i]], [9.4, 9.5, 10, 11]);
+      expect(fade.last, 0);
       expect((dot['layout'] as Map)['visibility'], 'none');
 
       final lbl = layer(layers, soloStationLabelLayer);

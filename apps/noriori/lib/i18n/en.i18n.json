@@ -88,6 +88,42 @@
     },
     "completion": "Completion $percent"
   },
+  "spotlight": {
+    "mode": "Line colors · rides hidden",
+    "close": "Close line-color map",
+    "fit": "Fit route",
+    "mapFrom": "Show on map from $station",
+    "mapOf": "Show $name on map",
+    "stop": "Stop",
+    "pass": "Pass",
+    "anchor": "Reference station",
+    "outside": "Off route",
+    "unknown": "Stops unverified",
+    "noPosition": "Location unknown",
+    "asOf": "As of $year",
+    "refocus": "Center map on $name",
+    "linesOpen": "Expand lines",
+    "linesClose": "Collapse lines",
+    "legendPartial": "Some trains or directions stop",
+    "legendClosed": "Closed section",
+    "legendAlt": "Other branches",
+    "stops": {
+      "one": "$n stop",
+      "other": "$n stops"
+    },
+    "passes": {
+      "one": "$n passed",
+      "other": "$n passed"
+    },
+    "stations": {
+      "one": "$n station",
+      "other": "$n stations"
+    },
+    "lines": {
+      "one": "$n line",
+      "other": "$n lines"
+    }
+  },
   "record": {
     "viaService": "Via $name",
     "empty": "No rides yet",
@@ -1347,6 +1383,7 @@
     "open": "Station details",
     "expand": "Expand station details",
     "collapse": "Collapse station details",
+    "summary": "Show summary only",
     "close": "Close",
     "missing": "Station not found",
     "number": "$line, station number $number",
@@ -1389,6 +1426,12 @@
     "lineNames": "Names by line",
     "aliases": "Other names",
     "formerNames": "Former names",
-    "listed": "$line: $name"
+    "listed": "$line: $name",
+    "services": {
+      "one": "Service",
+      "other": "Services"
+    },
+    "runsAs": "Runs as $name",
+    "runsSpan": "$span service"
   }
 }

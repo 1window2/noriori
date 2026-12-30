@@ -171,7 +171,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   /// 지금 판이 고리로 도는가. 고리 계통도 고리가 되기 전 판은 한 줄이다([ServiceSplitter.loops]).
   bool get _loops => _splitter.loops(state.service!, state.all);
 
-  /// 고리를 두 방향으로 도는가. 한 방향으로만 도는 계통(富山 3系統)은 방향을 묻지 않는다.
+  /// 고리를 두 방향으로 도는가. 한 방향으로만 도는 계통(伊予鉄 1号線, 富山 3系統)은 방향을 묻지 않는다.
   bool get _bothWays => _splitter.turns(state.service!, state.all, _date).length > 1;
 
   /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6).
@@ -212,6 +212,14 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     _applyDate();
     if (fromNode != null) _pickFrom(fromNode);
     return true;
+  }
+
+  /// 지도에서 돌아온 화면이 떠날 때의 상태 [saved]를 한 번에 되돌린다. 떠 있는 열기가 뒤늦게 끝나도 이 상태를 덮지 않는다.
+  /// 그사이 앱 언어가 바뀌었을 수 있어 이름만 다시 읽는다.
+  void restoreSnapshot(ServiceSessionState saved) {
+    _opens++;
+    state = saved;
+    if (saved.service != null) unawaited(_renaming = _rename());
   }
 
   /// [node]의 역을 출발역으로 고른다. 노드가 같은 줄이 먼저이고, 없으면 같은 역·같은 환승역의 줄이다.
@@ -455,16 +463,17 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   }
 
   /// 출발역 [from]에서 갈 수 있는 역. 역 선택기의 tap과 같은 판정이다: 나눈 구간을 그 계통으로 펼쳐 한 방향 운행·정차로 막히면 갈 수 없다.
-  /// 고리는 어느 한 방향으로 닿으면 갈 수 있다. 지나는 계통에 한 방향 칸·정차가 없으면 펼쳐 보지 않고 null(모두 갈 수 있다)이다
+  /// 고리는 어느 한 방향으로 닿으면 갈 수 있다. 적힌 차례로만 다니는 판은 그 차례로만 간다. 한 방향 판도, 지나는 계통의 한 방향 칸·정차도 없으면 펼쳐 보지
+  /// 않고 null(모두 갈 수 있다)이다
   Set<int>? _reachableFrom(ServiceStop from) {
     final network = _network;
     final routes = {for (final stop in state.all) if (stop.route.isNotEmpty) stop.route};
-    final directional = routes.any(network.isDirectional);
-    if (!directional) return null;
+    final forward = state.edition?.isForward ?? false;
+    if (!forward && !routes.any(network.isDirectional)) return null;
     final resolver = RouteResolver(network);
     final date = _date;
     bool blocked(List<RideLeg>? legs) {
-      if (legs == null) return false;
+      if (legs == null) return forward;
       for (final leg in legs) {
         final reason = resolver
             .record(leg.routeId.value, leg.fromNode.value, leg.toNode.value, date: date, direction: leg.direction)
@@ -474,11 +483,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       return false;
     }
 
-    final closed = _loops;
+    final both = _bothWays;
     return {
       for (final stop in state.stops)
         if (stop.index != from.index && state.open.contains(stop.node))
-          if (!blocked(_legs(from, stop, true)) || (closed && !blocked(_legs(from, stop, false)))) stop.index,
+          if (!blocked(_legs(from, stop, true)) || (both && !blocked(_legs(from, stop, false)))) stop.index,
     };
   }
 
@@ -681,15 +690,17 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   void _pick(ServiceStop from, ServiceStop to, bool? chosen, int laps) {
     final closed = _loops;
     final upLegs = _legs(from, to, true);
-    final downLegs = _bothWays ? _legs(from, to, false) : null;
+    final both = _bothWays;
+    final downLegs = both ? _legs(from, to, false) : null;
     final upKm = _km(upLegs);
     final downKm = _km(downLegs);
     final lap = ServiceSplitter.samePlace(state.all, from, to);
     final ways = upKm != null && downKm != null && !lap
         ? (up: upKm * 100, down: downKm * 100)
         : null;
-    final up = chosen ?? _shorterUp(upKm, downKm);
-    final once = up || !_bothWays ? upLegs : downLegs;
+    // 한 방향으로만 도는 계통은 고를 방향이 없다. 두 방향이던 날에서 날짜를 바꿔 왔으면 고른 방향이 남아 있다
+    final up = !both || (chosen ?? _shorterUp(upKm, downKm));
+    final once = up ? upLegs : downLegs;
     final repeat = closed && lap ? laps : 1;
     final legs = once == null
         ? null
@@ -713,7 +724,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       state,
       from: from,
       to: to,
-      up: chosen ?? (closed ? up : null),
+      up: chosen == null && !closed ? null : up,
       ways: ways,
       laps: laps,
       // 갈 길이 없으면 아무 칸도 타지 않았다. 두 끝만 골라 둔다

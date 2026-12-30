@@ -24,7 +24,7 @@ python3 -I tools/status.py
 
 결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표와 열만 넣은 배포판. 넣는 표·열은 스키마 선언 `tools/schema.py`가 정함), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고, 선형 검사는 타일을 보는 항목을 건너뜁니다. 쓴 판은 `sources.lock`에 있습니다.
 
-`tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다. `km_note`는 막는 검사가 아니라 설명입니다: 영업 km와 선형 길이가 다른 까닭을 적어 두고, 두 값이 정말 0.1 km 넘게 다른지만 봅니다.
+`tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 함께 있던 날에 선로로 이어지는 두 노선(폐선 포함)의 그린 선 사이가 15m 넘게 벌어진 곳(`link_split`), 칸 끝이 역 점에 못 미치거나 지나친 곳(`end_at_dot`), 한 번에 이어 타는 두 칸만 그렸을 때 5m 넘게 비는 곳(`ride_gap`), 경계를 옮기며 사라진 선로(`seat_lost`), 칸 안쪽까지 본 되꺾임(100° 넘음)과 옆으로 5m 넘게 나갔다 같은 방향으로 되돌아오는 불룩함(`kink`. 진짜 스위치백·길모퉁이는 예외 표에 꺾인 자리 `at`까지 적습니다), 배포하는 지도 파일 셋의 머리 경계가 온 세계가 아닌 것(`bounds`)도 실패입니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다. `km_note`는 막는 검사가 아니라 설명입니다: 영업 km와 선형 길이가 다른 까닭을 적어 두고, 두 값이 정말 0.1 km 넘게 다른지만 봅니다.
 
 `tools/status.py`는 `docs/db-status.md`를 다시 씁니다. 다른 곳에 쓰려면 경로를 인자로 줍니다.
 
@@ -42,8 +42,9 @@ python3 -I tools/status.py
 | `overrides/stop_status.json` | 仮乗降場·臨時駅이던 기간(`node`, `kind` kari/rinji, `from`, `to`). `line`이 있으면 그 노선에서만 표시한다(없으면 그 기간에 서는 모든 노선) |
 | `overrides/invariant_exceptions.json` | 날짜별 도달성 검사 예외. `provisional: true`는 재생성이나 자료 보강으로 지울 임시 예외. `start_after_end`·`gauge_current`는 감사(K214·K217)가 사실 조사를 기다리며 남겨 둔 행으로, 값이 정해지면 지운다(쓰이지 않으면 오류). `name_return`은 이름이 바뀌었다가 지금 이름으로 돌아온 역(감사 K228c), `move_group`은 이전한 옛 역과 새 역을 일부러 다른 묶음에 둔 쌍(K334a) |
 | `overrides/geometry_exceptions.json` | 선형 검사 예외. `stay: true`(또는 `track` 예외)인 역은 옛 선로의 선형이 없어 점을 지금 선으로 옮기지 않고 제자리에 둔다 |
+| `overrides/seat_limits.json` | 칸 끝을 역 점에 맞추지 못한 곳(`end_at_dot`)과 한 번에 이어 타는 두 칸이 원천부터 떨어진 곳(`ride_gap`)의 상한 m(`max_m`)와 까닭. 칸 경계는 타일을 만들 때 `tools/line_seat.py`가 역 점으로 옮긴다(선 모양은 그대로, OSM 토막은 OSM이 아닌 칸에 넣지 않음). 상한을 넘은 끝, 이제 쓰이지 않는 행은 `tools/check_geometry.py`가 실패로 알리고, 원천에서 이어진 지금 쌍의 틈은 이 표로 넘기지 못한다 |
 | `overrides/shared_track.json` | 다른 노선 두 칸이 한 선로에 60 m 넘게 겹쳐도 되는 곳(노선 쌍 `lines`, 칸 쌍 `edges`)과 그 까닭. 표에 없는 겹침과 이제 겹치지 않는 행은 `track_theft` 오류. `edges`는 `tools/refit_geometry.py shared --apply`가 다시 만든다 (DESIGN §7.2) |
-| `overrides/track_branch.json` | 선로가 이어지지만 승강장이 떨어진 두 노선 사이의 연결 가지 선형. `edge`에 적은 칸과 같은 색·번호로 그리고 구간·영업 거리로는 세지 않는다. `tools/refit_geometry.py links --apply`가 지리원 선로 중심선에서 만든다 (DESIGN §7.2) |
+| `overrides/track_branch.json` | 선로가 이어지지만 승강장이 떨어진 두 노선 사이의 연결 가지 선형. `edge`에 적은 칸과 같은 색·번호로 그리고 구간·영업 거리로는 세지 않는다. `tools/refit_geometry.py links --apply`가 지리원 선로 중심선에서 만들고, 사이를 메우는 셋째 노선이 없던 날에만 비는 옛 접속은 `bridge --apply`가 그 셋째 노선의 선을 따라 만든다 (DESIGN §7.2) |
 
 생성기가 읽어 `source/`를 다시 만들어야 반영되는 표 가운데 칸 설명이 필요한 것:
 

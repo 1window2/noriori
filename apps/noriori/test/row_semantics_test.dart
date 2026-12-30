@@ -89,7 +89,7 @@ void main() {
         paints
           ..rect(color: tokens.lineRidden)
           ..rect(color: tokens.lineRidden)
-          ..circle(x: stemWidth / 2, y: name.center.dy - row.top, radius: 2, color: tokens.surface),
+          ..circle(x: stemWidth / 2, y: name.center.dy - row.top, radius: 2, color: tokens.surface.withValues(alpha: .6)),
       );
     }
   });

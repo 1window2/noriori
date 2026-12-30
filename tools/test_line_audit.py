@@ -102,7 +102,9 @@ class Leg(unittest.TestCase):
             c=math.cos(math.radians(d)),math.sin(math.radians(d));L=40
             self.assertEqual(len(self.f(ll((0,0),(600,0)),ll((-c[0]*L,c[1]*L),(0,0),(600,0)))),1,d)
         self.assertEqual(self.f(ll((30,5),(0,0),(600,0)),ll((30,5),(0,0),(600,0))),[])   # 원본에 있던 되꺾임은 덧선이 아니다
-    def test_short_leg_passes(self):self.assertEqual(self.f(ll((0,0),(600,0)),ll((0,8),(0,0),(600,0))),[])
+    def test_short_leg(self):
+        # 3 m부터 본다. 지금 노선 10곳의 3~10 m 갈고리(青山一丁目·久屋大通)가 10 m 문턱 밑에 남아 있었다
+        self.assertEqual(len(self.f(ll((0,0),(600,0)),ll((0,4),(0,0),(600,0)))),1);self.assertEqual(self.f(ll((0,0),(600,0)),ll((0,2),(0,0),(600,0))),[])
     def test_taper_passes(self):self.assertEqual(self.f(ll((0,0),(600,0)),ll((0,20),(100,0),(600,0))),[])
     def test_bend_of_the_source_passes(self):self.assertEqual(self.f(ll((0,20),(0,0),(600,0)),ll((0,20),(0,0),(600,0))),[])
     def test_shift_end_leaves_no_leg(self):
@@ -158,6 +160,30 @@ class Between(unittest.TestCase):
         self.assertEqual(A.dot_order({'s':[dot(60,0)],'t':[dot(20,0)]},L,E,LO),[dict(edge='a',back_m=40.0)])
         self.assertEqual(A.dot_order({'s':[dot(0,0)],'t':[dot(500,0)]},L,E,LO),[])
         self.assertEqual(A.dot_order({'s':[dot(25,0)],'t':[dot(20,0)]},L,E,LO),[])
+class Kink(unittest.TestCase):
+    ENDS={'a':('p','s'),'b':('s','q')};SEQ={'r':['a','b']}
+    def f(self,a,b=None):
+        L={'a':a,**({'b':b} if b else {})};return [(r['edge'],r['kind']) for r in A.kinks({'r':sorted(L)},L,self.ENDS)]
+    def test_fold_inside_an_edge(self):
+        # 칸 안쪽에서 갔다가 되돌아온 토막(神明–大手橋). 이음매만 보는 감사는 못 본다
+        self.assertIn(('a','turn'),self.f(ll((-300,0),(0,0),(-40,3),(-40,30),(300,30))))
+    def test_fold_in_two_short_steps(self):
+        # 짧은 토막 둘로 나눠 꺾어도 앞뒤 12 m의 방향으로 잰다
+        self.assertEqual(len(A.turn_backs(ll((-300,0),(0,0),(2,2),(0,4),(-300,4)))),1)
+    def test_corner_and_loop_pass(self):
+        self.assertEqual(self.f(ll((-300,0),(0,0),(0,300))),[])
+        R=[(30*math.sin(math.radians(d)),30-30*math.cos(math.radians(d))) for d in range(0,181,10)]
+        self.assertEqual(A.turn_backs(ll((-300,0),*R,(-300,60))),[])                     # 반지름 30 m의 회차선
+    def test_bulge(self):
+        B=ll((-300,0),(0,0),(40,20),(80,0),(300,0));self.assertEqual(len(A.bulges(B)),1);self.assertAlmostEqual(A.bulges(B)[0][0],20,delta=.5)
+        self.assertEqual(A.bulges(ll((-300,0),(0,0),(40,4),(80,0),(300,0))),[])              # 5 m 안
+        self.assertEqual(A.bulges(ll((-300,0),(0,0),(80,12),(160,0),(300,0))),[])            # 섬식 승강장에서 부드럽게 부푼 선로
+        self.assertEqual(A.bulges(ll((-300,0),(0,0),(40,20),(300,20))),[])                   # 돌아오지 않음
+    def test_bulge_over_the_seam(self):
+        # 이음매에서 나갔다 되돌아온 것(岩下)은 두 칸을 이어 보아야 보인다
+        self.assertEqual(self.f(ll((-300,0),(-40,0),(0,24)),ll((0,24),(40,0),(300,0))),[('a','bulge')])
+    def test_real_reversal_at_a_station_passes(self):
+        self.assertEqual(self.f(ll((-600,20),(-200,0),(0,0)),ll((0,0),(-200,0),(-600,-20))),[])
 class Remeasure(unittest.TestCase):
     """회귀의 직접 재기(dev/regression/shape.py): 감사와 따로 셈해도 같은 결함을 잡는가"""
     def f(self,rule,lines,raw=None,ends=None,dots=None,now=True,edges=(),**k):
@@ -188,6 +214,19 @@ class Remeasure(unittest.TestCase):
         L={'a':ll((-300,0),(0,0)),'b':ll((-300,1),(0,1)),'c':ll((600,0),(900,0)),'d':ll((600,1),(900,1))};E={'a':('p','s'),'b':('s','q'),'c':('t','u'),'d':('u','v')};O_={'a':{'x'},'b':{'y'},'c':{'x'},'d':{'y'}};K=frozenset
         go=lambda **k:self.f('track_theft',L,ends=E,of=O_,edges=['a'],**k)
         self.assertFalse(go(share_line={K('xy'):640}));self.assertTrue(go(share_line={K('xy'):400}));self.assertFalse(go(share={K('ab'):320}));self.assertTrue(go(share={K('ab'):100},share_line={K('xy'):9000}))
+class Junction(unittest.TestCase):
+    """곁가지를 자를 때의 분기점(leave·through_start)과, 접속 곡선이 남은 끝(old_ends)"""
+    # 본선은 x축. 역 점 (0,-40)은 본선에서 비켜난 자리이고, 두 칸 모두 (0,-5)까지 같은 곁가지를 따라 역까지 간다
+    WEST=ll((0,-40),(0,-5),(-8,-4),(-20,0),(-300,0));EAST=ll((0,-40),(0,-5),(20,0),(60,0),(300,0))
+    def test_leave(self):
+        self.assertLess(A.leave(ll((0,0),(50,0),(100,0)),50),1);self.assertAlmostEqual(A.leave(ll((0,0),(50,0),(50,50)),50),90,delta=1)
+    def test_through_start_is_a_tangent_vertex(self):
+        u,v=A.through_start(self.WEST,self.EAST,35.0);p=A.at(A.plane(self.WEST),A.cum(A.plane(self.WEST)),u);q=A.at(A.plane(self.EAST),A.cum(A.plane(self.EAST)),v)
+        k=lambda z:(round(z[0]),round(z[1]));self.assertEqual((k(p),k(q)),((-20,40),(20,40)))   # 역 점에서 잰 자리
+    def test_curve_left_on_one_side_is_joined(self):
+        L={'w':self.WEST,'e':ll((-20,0),(20,0),(300,0))};E={'w':('s','a'),'e':('s','b')};O_={'w':{'x'},'e':{'x'}};T={'w':('1900','1950'),'e':('1900','1950')}
+        self.assertEqual(A.old_ends(L,E,O_,{},T),[])
+        L['e']=ll((20,0),(300,0));self.assertEqual({r['edge'] for r in A.old_ends(L,E,O_,{},T)},{'w','e'})
 class OfficialName(unittest.TestCase):
     """공식 선형을 못 찾은 현행 노선은 조용히 넘기지 않는다(refit_geometry.unmatched)"""
     def test_unmatched_line_is_named(self):
@@ -195,4 +234,20 @@ class OfficialName(unittest.TestCase):
         from refit_geometry import unmatched
         net=N(now={'e1':{'a'},'e2':{'b'},'e3':{'c'},'e4':{'d'}},geo={'e1':1,'e2':1,'e3':1});n02=N(own=lambda l:([1],[]) if l=='a' else ([],[]),alias={'c':set()})
         self.assertEqual(unmatched(net,n02),['b'])   # c는 자료 없음을 적어 둔 노선, d는 선형이 없는 칸
+class RemeasureShape(unittest.TestCase):
+    """회귀의 되꺾임·갈고리·연결 가지 재기"""
+    def s(self,lines,**k):
+        sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'dev','regression'))
+        from shape import Shapes
+        ends={'a':('p','s'),'b':('s','q')};return Shapes(lines=lines,raw=lines,dots={},ends=ends,of={'a':{'x'},'b':{'y'}},now={},life={e:('1950-01-01','1980-01-01') for e in lines},group={n:n for n in 'psq'},**k)
+    def test_kink(self):
+        k=lambda *p:self.s({'a':ll(*p)}).kink([('a','p')])
+        self.assertTrue(k((-300,0),(0,0),(-40,3),(-40,30),(300,30)));self.assertTrue(k((-300,0),(0,0),(40,20),(80,0),(300,0)))
+        self.assertEqual(k((-300,0),(0,0),(0,300)),[]);self.assertEqual(k((-300,0),(0,0),(80,12),(160,0),(300,0)),[])
+    def test_hook(self):
+        self.assertGreater(self.s({'a':ll((-300,0),(0,0),(0,6))}).hook('a','s'),60);self.assertLess(self.s({'a':ll((-300,0),(-60,0),(0,6))}).hook('a','s'),10)
+    def test_branch_joins_two_lines(self):
+        L={'a':ll((-300,0),(0,0)),'b':ll((21,0),(300,0))}
+        self.assertEqual(self.s(L).link_days('s','x','y',3),['1950-01-01']);self.assertEqual(self.s(L,branch=[dict(edge='a',node='s',coords=ll((0,0),(21,0)))]).link_days('s','x','y',3),[])
+        self.assertAlmostEqual(self.s(L).ends_apart('s','a','b'),21,delta=.2)
 if __name__=='__main__':unittest.main()

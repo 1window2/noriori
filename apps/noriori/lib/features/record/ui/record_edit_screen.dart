@@ -17,7 +17,7 @@ import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
 import '../controller/journey_controller.dart' show draftLegLabelsProvider, rideLegLabelsProvider;
-import '../controller/journey_display.dart' show routeMarksProvider, sameNamedProvider, serviceNamesProvider;
+import '../controller/journey_display.dart' show sameNamedProvider, serviceNamesProvider;
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -714,8 +714,13 @@ class _FormState extends ConsumerState<_Form> {
     _lastStops = stops;
     // 그날 없던 역은 이미 고른 것만 보인다. 저장된 것을 풀어도 다시 고를 수 있게 남긴다
     final picked = {..._transfers, for (final node in ride.transferNodes) node.value};
-    final offered = [for (final MapEntry(:key, :value) in stops.entries) if (value.present || picked.contains(key)) (node: key, name: value.name)];
     final passes = _releaseTrain ? (String _) => false : _passes(ride, draftDate);
+    // 열차가 정해진 기록에서는 그 열차가 지나는 역을 고를 일이 없어 목록에 두지 않는다. 이미 고른 역은 풀 수 있게 남기고, 열차를 떼면 모두 다시 보인다
+    final hidesPassed = draft.namedTrainId != null;
+    final offered = [
+      for (final MapEntry(:key, :value) in stops.entries)
+        if (picked.contains(key) || (value.present && !(hidesPassed && passes(key)))) (node: key, name: value.name),
+    ];
     final interpreter = RideInterpreter(network);
     // 날짜·구간·승하차를 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
     final unridable = _refused(interpreter, draft);
@@ -937,28 +942,38 @@ class _FormState extends ConsumerState<_Form> {
                   // 펼친 상태를 기억한다. 구간을 바꿔 칸을 다시 그려도 접히지 않는다
                   key: const PageStorageKey('transfers'),
                   tilePadding: EdgeInsets.zero,
+                  minTileHeight: 56,
+                  // 펼치면 제 위아래에 긋는 기본 테를 뺀다. 아래의 구분선과 두 줄이 된다
+                  shape: const Border(),
+                  collapsedShape: const Border(),
                   title: Text(t.transfers),
                   subtitle: NoticeText(t.transfersHint),
                   children: [
                     for (final (:node, :name) in offered)
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(name, style: passes(node) ? TextStyle(color: tokens.textMuted) : null),
-                        // 고르면 열차가 떨어진다. 위의 알림은 접힌 목록 밖이라 누른 자리에도 적는다
-                        subtitle: passes(node)
-                            ? NoticeText([
-                                context.t.journey.boundaryPassed,
-                                if (released != null && _transfers.contains(node)) context.t.train.labelOff(name: released),
-                              ].join(' · '))
-                            : null,
-                        value: _transfers.contains(node),
-                        onChanged: (on) => setState(() {
-                          if (on ?? false) {
-                            _transfers.add(node);
-                          } else {
-                            _transfers.remove(node);
-                          }
-                        }),
+                      // 두 줄인 줄도 위아래를 6만 띄우고, 한 줄이어도 누르는 높이는 48이다
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          minTileHeight: 48,
+                          minVerticalPadding: 6,
+                          title: Text(name, style: passes(node) ? TextStyle(color: tokens.textMuted) : null),
+                          // 고르면 열차가 떨어진다. 위의 알림은 접힌 목록 밖이라 누른 자리에도 적는다
+                          subtitle: passes(node)
+                              ? NoticeText([
+                                  context.t.journey.boundaryPassed,
+                                  if (released != null && _transfers.contains(node)) context.t.train.labelOff(name: released),
+                                ].join(' · '))
+                              : null,
+                          value: _transfers.contains(node),
+                          onChanged: (on) => setState(() {
+                            if (on ?? false) {
+                              _transfers.add(node);
+                            } else {
+                              _transfers.remove(node);
+                            }
+                          }),
+                        ),
                       ),
                   ],
                 ),

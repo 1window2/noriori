@@ -9,6 +9,7 @@ import '../../i18n/strings.g.dart';
 import 'map_base_layers.dart';
 import 'map_filters.dart';
 import 'map_layer_ids.dart';
+import 'spotlight_layers.dart';
 
 export 'map_base_layers.dart'
     show
@@ -26,6 +27,7 @@ export 'map_base_layers.dart'
         prefNameMinZoom;
 export 'map_filters.dart';
 export 'map_layer_ids.dart';
+export 'spotlight_layers.dart';
 
 /// 역 이름표가 보이기 시작하는 배율. 단독 보기를 맞출 때 이 배율 아래면 이름표 폭을 셈하지 않는다 (F5 2026-12-07)
 const stationLabelMinZoom = 9.5;
@@ -45,15 +47,8 @@ const soloStationLabelMinZoom = 5.0;
 /// 벡터 타일에 모든 역(일반·환승)이 실리기 시작하는 배율. 단독 보기 GeoJSON은 여기 미만에서만, 타일 단독 층은 여기 이상에서 보인다.
 const soloTileMinZoom = 10.0;
 
-/// 선 굵기. 미승은 얇게, 탄 선은 굵게 해서 탄 구간이 지도에서 먼저 보이게 한다.
-/// 탄 폐선은 탄 선의 0.8배이고, 안 탄 폐선은 따로 둔다([_closedUnridden]).
-List<Object> _width(List<num> widths, {double scale = 1}) => [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      for (final (i, zoom) in const [4, 8, 11, 14, 17].indexed) ...[zoom, widths[i] * scale],
-    ];
-
+// 선 굵기. 미승은 얇게, 탄 선은 굵게 해서 탄 구간이 지도에서 먼저 보이게 한다.
+// 탄 폐선은 탄 선의 0.8배이고, 안 탄 폐선은 따로 둔다([_closedUnridden]).
 const _unridden = [0.4, 0.8, 1.4, 2.2, 3.6];
 const _ridden = [1.8, 2.4, 3.2, 4.4, 6.0];
 
@@ -66,6 +61,9 @@ const _closedUnridden = [1.0, 1.3, 1.6, 2.2, 3.2];
 /// 단독 보기의 미승 현행선. 노선 하나만 남는 화면이라 도도부현 경계선보다 굵어야 보인다. 폐선 이상, 탄 선 이하다.
 /// 전국 굵기(_unridden)로는 긴 노선(常磐線·上越新幹線)이 경계선과 구별되지 않았다 (기기 순회 2026-11-26)
 const _soloUnridden = [1.4, 1.8, 2.0, 2.6, 3.6];
+
+/// 스포트라이트 배경의 철도망. 보통 지도의 미승 선보다 얇다
+const _dimRail = [0.4, 0.75, 1.2, 1.8, 2.6];
 
 /// 이보다 확대하면 히트맵이 사라지고 선로가 보인다.
 const heatMaxZoom = 9.5;
@@ -98,6 +96,41 @@ const _stationFade = [
   1,
 ];
 
+/// 단독 보기 끝 역 점은 타일의 점이 나타나는 만큼 사라진다: 환승역은 통합 노드가 다 보이는 z9.5, 일반 역은 z10~11이다.
+/// 9.5에서 모두 끄면 일반 역은 타일의 점이 나타나는 z10까지 끝 역이 없었다
+const _soloDotFade = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  9.4,
+  1,
+  9.5,
+  ['case', ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  10,
+  ['case', ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  11,
+  0,
+];
+
+/// 고른 역 고리는 두르는 점과 함께 나타난다. 점이 없는 배율에 고리만 뜨지 않는다.
+const _selectedFade = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  8.5,
+  0,
+  9.5,
+  ['case', ['==', ['get', 'hub'], 1], 1, 0],
+  10,
+  ['case', ['==', ['get', 'hub'], 1], 1, 0],
+  11,
+  ['case', ['==', ['get', 'closed'], 1], ['case', ['==', ['get', 'hub'], 1], 1, 0], 1],
+  11.5,
+  ['case', ['==', ['get', 'closed'], 1], ['case', ['==', ['get', 'hub'], 1], 1, 0], 1],
+  12,
+  1,
+];
+
 /// 폐역은 z11.5~12에 서서히 나타난다.
 const _closedStationFade = [
   'interpolate',
@@ -126,13 +159,27 @@ const emptyGeoJson = <String, Object>{
   'features': <Object>[],
 };
 
+/// 온 세계를 덮는 면([stencilGuardLayer])
+const _wholeWorld = {
+  'type': 'Feature',
+  'properties': <String, Object>{},
+  'geometry': {
+    'type': 'Polygon',
+    'coordinates': [
+      [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]],
+    ],
+  },
+};
+
 /// 단독 보기 저배율 GeoJSON을 만든다.
+/// [hubNodes]는 환승역에 든 노드다: 끝 역 점을 통합 노드가 이어받는 배율이 일반 역보다 낮다.
 /// 겹침 우선순위(`rank`, 작을수록 먼저 표시): 양 끝 역 0 → 주요 역(가중치 합이 클수록 낮음: 1..99, 신칸센 3점·일반 1점) → 일반 현행 역 100 → 폐역 200.
 Map<String, Object> soloLabelsGeoJson(
   Iterable<({String node, double lat, double lon, String name})> labels, {
   Set<String> closedNodes = const {},
   Set<String> endNodes = const {},
   Map<String, int> hubWeights = const {},
+  Set<String> hubNodes = const {},
   bool showClosed = true,
 }) {
   int rankOf(String node) {
@@ -158,32 +205,30 @@ Map<String, Object> soloLabelsGeoJson(
               'name': label.name,
               'closed': closedNodes.contains(label.node) ? 1 : 0,
               'rank': rankOf(label.node),
+              if (hubNodes.contains(label.node)) 'hub': 1,
             },
           },
     ],
   };
 }
 
-/// 통합 노드 원의 가장 큰 반지름(z14 이상)과 테 두께. 원 자리 차단 그림이 이 크기다
-const hubNodeMaxRadius = 7.0;
-const hubNodeStroke = 2.0;
+/// 통합 노드 원 자리 차단 그림의 반지름(테 [markStroke]는 뺌). 가장 큰 탄 표시와 같다
+const hubBlockerRadius = 5.0;
 
-/// 지금 승강장이 하나뿐인 환승역의 폐선 끈 통합 노드(타일 `one` 1)는 일반 역 점과 같은 크기다: 반지름 z9 1.5 → z14 4 (DESIGN §7.5)
-const oneRadius = (1.5, 4.0);
+/// 그 그림의 한 변. 테는 반지름의 바깥이라 두 번 더한다
+const hubBlockerSide = 2 * (hubBlockerRadius + markStroke);
 
-/// `one`이 1인 통합 노드면 [one], 아니면 [hub]
-List<Object> _ifOne(Object one, Object hub) => ['case', ['==', ['coalesce', ['get', 'one'], 0], 1], one, hub];
+/// 역 점의 반지름(z9, z14)과 테. 일반 역과 환승역의 통합 노드가 함께 쓴다. 환승역은 크기가 아니라 이름 차례와 연결선이 알린다 (DESIGN §7.5)
+const stationRadius = (1.5, 4.0);
+const stationStroke = 1.0;
 
-/// 통합 노드 자리의 반지름(z9 [r9] → z14 [r14]). `one` 1이면 일반 역 점 크기([oneRadius])다
-List<Object> _hubRadius(num r9, num r14) => [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      9,
-      _ifOne(oneRadius.$1, r9),
-      14,
-      _ifOne(oneRadius.$2, r14),
-    ];
+/// 탄 표시의 반지름(z9, z14)과 테. 역 점보다 한 겹 크다
+const markRadius = (2.0, 5.0);
+const markStroke = 1.5;
+
+/// 배율을 따라 늘어나는 반지름. z9 아래와 z14 위는 양 끝 값이다. [grow]만큼 바깥으로 넓힌다
+List<Object> _radiusByZoom((double, double) radius, {(double, double) grow = (0, 0)}) =>
+    ['interpolate', ['linear'], ['zoom'], 9, radius.$1 + grow.$1, 14, radius.$2 + grow.$2];
 
 const platformMinZoom = 13.0;
 
@@ -191,29 +236,26 @@ const platformMinZoom = 13.0;
 typedef SplitTier = ({double radius, double stroke});
 
 /// 크기는 둘이다. 한 그림을 넓은 배율에 걸쳐 늘이면 테 굵기가 함께 늘어 원과 어긋난다.
-/// 통합 노드는 원 반지름 z9 2.8 → z14 7, 테 2. 일반 역은 z9 2 → z14 5, 테 1.5다
-const hubSplitTiers = (small: (radius: 4.0, stroke: 2.0), large: (radius: 7.0, stroke: 2.0));
-const stationSplitTiers = (small: (radius: 3.0, stroke: 1.5), large: (radius: 5.0, stroke: 1.5));
+/// 일반 역과 환승역이 같은 그림을 쓴다
+const splitTiers = (small: (radius: 3.0, stroke: markStroke), large: (radius: 5.0, stroke: markStroke));
 
 /// 큰 그림으로 바꾸는 배율. 그림 고르기(`icon-image`)는 타일 배율(정수)에서 정해지므로 정수에 둔다.
 const splitTierZoom = 12.0;
 
-/// 반반 표식 그림의 이름. [kind]는 `hub`·`station`이다. 테마마다 이름을 갈라 스타일 전환 시 스프라이트 캐시 충돌을 막는다
-String splitImage(String kind, String code, {required bool large, bool dark = false}) =>
-    'split-$kind-${large ? 'l' : 's'}-$code-${dark ? 'd' : 'l'}';
+/// 반반 표식 그림의 이름. 테마마다 이름을 갈라 스타일 전환 시 스프라이트 캐시 충돌을 막는다
+String splitImage(String code, {required bool large, bool dark = false}) =>
+    'split-${large ? 'l' : 's'}-$code-${dark ? 'd' : 'l'}';
 
 /// 지도에 띄울 반반 표식 그림 전부: 이름, 크기, 반쪽마다 꽉 찼는가(왼쪽 JR, 오른쪽 그 밖).
 Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> splitImages({bool dark = false}) sync* {
-  for (final (kind, tiers) in [('hub', hubSplitTiers), ('station', stationSplitTiers)]) {
-    for (final (large, tier) in [(false, tiers.small), (true, tiers.large)]) {
-      for (final code in splitCodes) {
-        yield (
-          name: splitImage(kind, code, large: large, dark: dark),
-          tier: tier,
-          leftSolid: code[0] == 'd',
-          rightSolid: code[1] == 'd',
-        );
-      }
+  for (final (large, tier) in [(false, splitTiers.small), (true, splitTiers.large)]) {
+    for (final code in splitCodes) {
+      yield (
+        name: splitImage(code, large: large, dark: dark),
+        tier: tier,
+        leftSolid: code[0] == 'd',
+        rightSolid: code[1] == 'd',
+      );
     }
   }
 }
@@ -242,7 +284,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'butt', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineClosedUnridden),
-          'line-width': _width(_closedUnridden),
+          'line-width': widthByZoom(_closedUnridden),
           'line-dasharray': const [3, 2],
         },
       },
@@ -255,7 +297,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineUnridden),
-          'line-width': _width(_unridden),
+          'line-width': widthByZoom(_unridden),
         },
       },
       {
@@ -267,7 +309,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineUnridden),
-          'line-width': _width(_soloUnridden),
+          'line-width': widthByZoom(_soloUnridden),
         },
       },
       // 곧 탈 구간 흐린 실선. 그 밖(파랑) 위에 JR(녹색)이고 탄 선(폐선 포함)보다 아래다
@@ -281,7 +323,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
             'line-color': hexColor(color),
-            'line-width': _width(plannedWidths),
+            'line-width': widthByZoom(plannedWidths),
           },
         },
       {
@@ -293,7 +335,7 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
         'layout': {'line-cap': 'round', 'line-join': 'round'},
         'paint': {
           'line-color': hexColor(tokens.lineClosedRidden),
-          'line-width': _width(_ridden, scale: 0.8),
+          'line-width': widthByZoom(_ridden, scale: 0.8),
         },
       },
       // 그 밖(파랑) 위에 JR(녹색). 같은 선로를 함께 쓰는 구간은 한 갈래로만 칠하므로 둘이 겹치지 않는다
@@ -307,9 +349,28 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'layout': {'line-cap': 'round', 'line-join': 'round'},
           'paint': {
             'line-color': hexColor(color),
-            'line-width': _width(_ridden),
+            'line-width': widthByZoom(_ridden),
           },
         },
+    ];
+
+/// 스포트라이트의 배경 철도망. 땅에 미리 섞은 불투명 색이라 선이 겹치는 자리가 진해지지 않는다. 꺼진 채로 넣고 스포트라이트 동안만 켠다
+List<Map<String, Object>> _dimRails(List<(String, String)> files, AppTokens tokens) => [
+      for (final (id, closed, color) in [(railClosedDimLayer, true, tokens.mapRailDimClosed), (railDimLayer, false, tokens.mapRailDim)])
+        for (final (source, suffix) in files)
+          {
+            'id': '$id$suffix',
+            'type': 'line',
+            'source': source,
+            'source-layer': 'edge',
+            'filter': railFilter(closed: closed),
+            'layout': {'visibility': 'none', 'line-cap': closed ? 'butt' : 'round', 'line-join': 'round'},
+            'paint': {
+              'line-color': hexColor(color),
+              'line-width': widthByZoom(_dimRail),
+              if (closed) 'line-dasharray': const [3, 2],
+            },
+          },
     ];
 
 /// 역 점. 파일마다 같은 층을 둔다. OSM 선에 맞춘 역은 OSM 파일에 있다.
@@ -397,33 +458,22 @@ List<Map<String, Object>> _markCircles({
     ];
 
 /// 반반 표식 층 넷. 왼쪽 녹색·오른쪽 파랑의 그림(그림마다 크기 둘)을 바탕 원과 같은 크기로 띄운다.
-/// [radius]는 바탕 원의 z9·z14 반지름이다. 그림 크기는 배율 [splitTierZoom]에서 큰 그림으로 바뀌고,
-/// 그 사이는 바탕 원 반지름에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다.
-/// [one]이면(통합 노드) 지금 승강장이 하나뿐인 환승역의 폐선 끈 통합 노드(`one` 1)는 일반 역 그림([stationSplitTiers])을 일반 역 점 크기([oneRadius])로 띄운다
+/// 그림 크기는 배율 [splitTierZoom]에서 큰 그림으로 바뀌고,
+/// 그 사이는 바탕 원 반지름([markRadius])에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다.
 List<Map<String, Object>> _splitLayers({
   required String Function(String code) id,
-  required String kind,
   required String source,
   required String sourceLayer,
   required String suffix,
-  required ({SplitTier small, SplitTier large}) tiers,
-  required (double, double) radius,
   required Object opacity,
   required bool dark,
-  bool one = false,
 }) {
-  double ratio(double zoom, SplitTier tier, (double, double) radius, ({SplitTier small, SplitTier large}) tiers) {
-    final (r9, r14) = radius;
-    final outer = r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + tiers.small.stroke;
+  double size(double zoom, SplitTier tier) {
+    final (r9, r14) = markRadius;
+    final outer = r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + markStroke;
     return double.parse((outer / (tier.radius + tier.stroke)).toStringAsFixed(4));
   }
 
-  Object size(double zoom, SplitTier Function(({SplitTier small, SplitTier large}) tiers) tier) => one
-      ? _ifOne(ratio(zoom, tier(stationSplitTiers), oneRadius, stationSplitTiers), ratio(zoom, tier(tiers), radius, tiers))
-      : ratio(zoom, tier(tiers), radius, tiers);
-  Object image(String code, {required bool large}) => one
-      ? _ifOne(splitImage('station', code, large: large, dark: dark), splitImage(kind, code, large: large, dark: dark))
-      : splitImage(kind, code, large: large, dark: dark);
   return [
     for (final code in splitCodes)
       {
@@ -436,22 +486,22 @@ List<Map<String, Object>> _splitLayers({
           'icon-image': [
             'step',
             ['zoom'],
-            image(code, large: false),
+            splitImage(code, large: false, dark: dark),
             splitTierZoom,
-            image(code, large: true),
+            splitImage(code, large: true, dark: dark),
           ],
           'icon-size': [
             'interpolate',
             ['linear'],
             ['zoom'],
             9,
-            size(9, (t) => t.small),
+            size(9, splitTiers.small),
             splitTierZoom - 0.001,
-            size(splitTierZoom, (t) => t.small),
+            size(splitTierZoom, splitTiers.small),
             splitTierZoom,
-            size(splitTierZoom, (t) => t.large),
+            size(splitTierZoom, splitTiers.large),
             14,
-            size(14, (t) => t.large),
+            size(14, splitTiers.large),
           ],
           // 지도를 돌려도 왼쪽이 늘 JR이다
           'icon-rotation-alignment': 'viewport',
@@ -471,19 +521,16 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
           source: source,
           sourceLayer: 'station',
           suffix: suffix,
-          radius: const ['interpolate', ['linear'], ['zoom'], 9, 2, 14, 5],
-          stroke: 1.5,
+          radius: _radiusByZoom(markRadius),
+          stroke: markStroke,
           opacity: _stationFade,
           tokens: tokens,
         ),
         ..._splitLayers(
           id: stationSplitLayer,
-          kind: 'station',
           source: source,
           sourceLayer: 'station',
           suffix: suffix,
-          tiers: stationSplitTiers,
-          radius: (2, 5),
           opacity: _stationFade,
           dark: isDarkMapTokens(tokens),
         ),
@@ -514,7 +561,7 @@ Map<String, Object> _rideBlocker(String source, String id, {required bool dark})
         'symbol-placement': 'line',
         'symbol-spacing': rideBlockerSize,
         'icon-image': hubBlockerImage(dark: dark),
-        'icon-size': rideBlockerSize / (2 * (hubNodeMaxRadius + hubNodeStroke)),
+        'icon-size': rideBlockerSize / hubBlockerSide,
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
         'icon-padding': 0,
@@ -614,7 +661,7 @@ List<Map<String, Object>> _platforms(AppTokens tokens, String source, String suf
           'circle-sort-key': ['-', 0, ['coalesce', ['get', 'closed'], 0]],
         },
         'paint': {
-          // 환승역의 승강장 점은 보통 역 점보다 작고, 통합 노드는 크다 (목업 C, 사용자 결정 2026-11-07)
+          // 환승역의 승강장 점은 역 점보다 작고, 통합 노드는 역 점과 같은 크기다 (§7.5)
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
           'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
@@ -648,7 +695,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'source': 'rail',
         'source-layer': 'hubnode',
         'paint': {
-          'circle-radius': _hubRadius(2.8, hubNodeMaxRadius),
+          'circle-radius': _radiusByZoom(stationRadius),
           'circle-color': hexColor(tokens.surface),
           'circle-stroke-color': [
             'case',
@@ -656,8 +703,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
             hexColor(tokens.lineClosedUnridden),
             hexColor(tokens.lineUnridden),
           ],
-          // 일반 역 점 크기(`one` 1)면 테도 일반 역 점과 같다
-          'circle-stroke-width': _ifOne(1, hubNodeStroke),
+          'circle-stroke-width': stationStroke,
           'circle-opacity': _stationFade,
           'circle-stroke-opacity': _stationFade,
         },
@@ -668,23 +714,18 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         source: 'rail',
         sourceLayer: 'hubnode',
         suffix: '',
-        radius: _hubRadius(2.8, 7),
-        // 일반 역 점 크기(`one` 1)면 테도 일반 역 탄 표시와 같다
-        stroke: _ifOne(1.5, 2),
+        radius: _radiusByZoom(markRadius),
+        stroke: markStroke,
         opacity: _hubFade,
         tokens: tokens,
       ),
       ..._splitLayers(
         id: hubSplitLayer,
-        kind: 'hub',
         source: 'rail',
         sourceLayer: 'hubnode',
         suffix: '',
-        tiers: hubSplitTiers,
-        radius: (2.8, 7),
         opacity: _hubFade,
         dark: isDarkMapTokens(tokens),
-        one: true,
       ),
     ];
 
@@ -696,7 +737,8 @@ List<Map<String, Object>> _hubNames(AppTokens tokens) => [
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
-      _hubCircleBlocker(hubCircleBlockerLayer, null, null, dark: isDarkMapTokens(tokens)),
+      // 통합 노드가 나타나는 배율부터다. 그 아래에서 막으면 보이지 않는 원이 지명을 밀어냈다
+      _hubCircleBlocker(hubCircleBlockerLayer, 8.5, null, dark: isDarkMapTokens(tokens)),
       _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter, dark: isDarkMapTokens(tokens)),
     ];
 
@@ -711,15 +753,15 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
       'filter': ?filter,
       'layout': {
         'icon-image': hubBlockerImage(dark: dark),
-        // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7, `one` 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
+        // 그림은 가장 큰 표시([markRadius]의 z14)에 테를 더한 지름이다. 테 굵기는 배율을 따르지 않으므로 반지름에 테를 더한 값끼리 견준다
         'icon-size': [
           'interpolate',
           ['linear'],
           ['zoom'],
           9,
-          _ifOne(oneRadius.$1 / hubNodeMaxRadius, 2.8 / hubNodeMaxRadius),
+          (markRadius.$1 + markStroke) / (hubBlockerRadius + markStroke),
           14,
-          _ifOne(oneRadius.$2 / hubNodeMaxRadius, 1),
+          (markRadius.$2 + markStroke) / (hubBlockerRadius + markStroke),
         ],
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
@@ -744,11 +786,11 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
           ],
           'text-font': ['Noto Sans Regular'],
           'text-size': 11,
-          // 커진 통합 노드(반지름 7, 테 2)와 겹치지 않게 원 둘레에서 띄운다. 아래가 막히면 위·왼쪽·오른쪽으로 비켜
+          // 통합 노드와 겹치지 않게 원 둘레에서 띄운다. 아래가 막히면 위·왼쪽·오른쪽으로 비켜
           // 이웃 환승역(新宿–新宿三丁目, 東京–大手町)끼리 서로 밀어내지 않는다 (13회차 재검증)
           'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-          // z14 원 반지름 9px(테 포함)+글자 여백 2px = 11px. 1.15em(12.65px)이면 제 원 차단 그림에 닿지 않는다 (14회차)
-          'text-radial-offset': 1.15,
+          // 일반 역 이름과 같은 거리다. z14 탄 표시의 바깥 반지름 6.5px+글자 여백 2px = 8.5px이고 0.9em은 9.9px이라 제 원 차단 그림에 닿지 않는다
+          'text-radial-offset': 0.9,
           // 폐역은 뒤로, 같은 갈래에서는 노드가 많은 큰 환승역이 먼저 자리를 잡는다(작은 값이 먼저).
           // 작은 환승역(新宿三丁目)이 큰 환승역(新宿)을 밀어내던 것 (13회차 재검증)
           'symbol-sort-key': [
@@ -787,8 +829,9 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
         'type': 'circle',
         'source': soloLabelsSource,
         'minzoom': soloStationLabelMinZoom,
-        'maxzoom': 9.5,
-        // 저배율에서는 양 끝 역 점만 찍어 긴 노선(東海道本線 등)이 구슬처럼 뭉치지 않게 하고, 중간 역 점은 타일이 뜨는 z9.5부터 그린다
+        // 타일의 역 점이 다 나타나는 배율까지 그린다([_soloDotFade])
+        'maxzoom': 11,
+        // 저배율에서는 양 끝 역 점만 찍어 긴 노선(東海道本線 등)이 구슬처럼 뭉치지 않게 하고, 중간 역 점은 타일의 것만 그린다
         'filter': ['==', ['get', 'rank'], 0],
         'layout': {'visibility': 'none'},
         'paint': {
@@ -801,6 +844,8 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
             hexColor(tokens.lineUnridden),
           ],
           'circle-stroke-width': 1.2,
+          'circle-opacity': _soloDotFade,
+          'circle-stroke-opacity': _soloDotFade,
         },
       },
       {
@@ -836,9 +881,14 @@ String railStyle({
   required AppTokens tokens,
   Map<String, bool> visible = const {},
   Map<String, Object?> filters = const {},
-}) =>
-    jsonEncode({
+  Map<String, Map<String, Object>> properties = const {},
+  int revision = 0,
+}) {
+  final files = [('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)];
+  return jsonEncode({
       'version': 8,
+      // 나머지가 같아도 번호가 다르면 엔진이 스타일을 새로 싣는다. 올려 둔 그림을 비울 때 쓴다
+      if (revision > 0) 'metadata': {'noriori:revision': revision},
       'glyphs': glyphs == null
           ? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
           : 'file://$glyphs',
@@ -872,13 +922,14 @@ String railStyle({
             'attribution': '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>'
                 ' (Mapzen; SRTM, GMTED2010: U.S. Geological Survey; ETOPO1: NOAA)',
           },
+          stencilGuardLayer: const {'type': 'geojson', 'maxzoom': 0, 'buffer': 0, 'data': _wholeWorld},
           isletSource: {'type': 'geojson', 'data': isletGeoJson},
           placeLabelsSource: {'type': 'geojson', 'data': placeLabelsGeoJson()},
           foreignBorderSource: {'type': 'geojson', 'data': foreignBorderGeoJson},
         },
-        soloLabelsSource: {'type': 'geojson', 'data': emptyGeoJson},
+        for (final source in [soloLabelsSource, spotFarSource, spotAnchorSource]) source: {'type': 'geojson', 'data': emptyGeoJson},
       },
-      'layers': startLayers(visible: visible, filters: filters, [
+      'layers': startLayers(visible: visible, filters: filters, properties: properties, [
         {
           'id': 'land',
           'type': 'background',
@@ -892,6 +943,13 @@ String railStyle({
             'type': 'background',
             'layout': {'visibility': 'none'},
             'paint': {'background-color': hexColor(tokens.mapTerrainWater)},
+          },
+          // 앞서 그린 타일의 스텐실이 남은 자리에는 뒤의 면이 그려지지 않는다. 온라인 배경이 덜 온 화면에서 땅이 빠진 채 남던 것을 온 세계 면 하나로 새로 채워 막는다
+          const {
+            'id': stencilGuardLayer,
+            'type': 'fill',
+            'source': stencilGuardLayer,
+            'paint': {'fill-color': '#000000', 'fill-opacity': 0, 'fill-antialias': false},
           },
           {
             'id': 'japan-land',
@@ -968,7 +1026,8 @@ String railStyle({
         ],
         ..._walks(tokens),
         if (osmTiles != null) ..._walks(tokens, 'rail-osm', osmSuffix),
-        ..._railStack([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
+        ..._railStack(files, tokens),
+        ..._dimRails(files, tokens),
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
         if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
@@ -978,6 +1037,7 @@ String railStyle({
         ..._platforms(tokens, 'rail', ''),
         if (osmTiles != null) ..._platforms(tokens, 'rail-osm', osmSuffix),
         ..._transfer(tokens),
+        ...spotGroundLayers(files, tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
         if (baseTiles != null) countryNames(tokens),
         // 지명과 도로 번호. 지도 엔진은 위 층의 글자부터 자리를 잡으므로 역 이름보다 아래에 두면 겹칠 때 늘 역 이름이 남는다
@@ -985,7 +1045,7 @@ String railStyle({
         // 위치 미확인 구간은 짧게 사라지는 꼬리만 남긴다 (DESIGN §7.3)
         ..._markers('rail', '', tokens),
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),
-        ..._closedNames([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
+        ..._closedNames(files, tokens),
         ..._stationMarks('rail', '', tokens),
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
         ..._hubNames(tokens),
@@ -993,8 +1053,10 @@ String railStyle({
         _selectedRing('rail', selectedStationLayer, tokens),
         if (osmTiles != null) _selectedRing('rail-osm', '$selectedStationLayer$osmSuffix', tokens),
         _selectedRing('rail', selectedHubLayer, tokens, hub: true),
+        ...spotTopLayers(files, tokens),
       ]),
     });
+}
 
 /// 역 상세 패널이 연 역의 고리: 역 점 둘레를 조금 떼어 두르는 먹색 테다. 처음에는 아무 역도 고르지 않는다.
 Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {bool hub = false}) => {
@@ -1004,25 +1066,16 @@ Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {b
       'source-layer': hub ? 'hubnode' : 'station',
       'filter': noneFilter,
       'paint': {
-        'circle-radius': hub
-            ? [
-                'interpolate',
-                ['linear'],
-                ['zoom'],
-                9,
-                _ifOne(oneRadius.$1 + 4, 2.8 + 4),
-                14,
-                _ifOne(oneRadius.$2 + 5, hubNodeMaxRadius + 5),
-              ]
-            : ['interpolate', ['linear'], ['zoom'], 9, oneRadius.$1 + 4, 14, oneRadius.$2 + 5],
+        'circle-radius': _radiusByZoom(stationRadius, grow: (4, 5)),
         'circle-color': hexColor(tokens.text),
         'circle-opacity': 0,
         'circle-stroke-color': hexColor(tokens.text),
         'circle-stroke-width': 2.5,
+        'circle-stroke-opacity': hub ? _hubFade : _selectedFade,
       },
     };
 
-/// [layers]의 보임과 필터를 처음부터 [visible]·[filters]대로 둔다.
+/// [layers]의 보임과 필터, 속성(스포트라이트의 선 색)을 처음부터 [visible]·[filters]·[properties]대로 둔다.
 ///
 /// 글자·그림(symbol) 층은 건드리지 않는다. 쓰는 그림(표식·도로 번호판·반반 점)은 스타일이 올라온 뒤에 넣는데, 그림 없이 먼저
 /// 배치한 타일은 그림을 넣어도 다시 배치하지 않아 빠진 채 남는다. 그림을 넣은 뒤 화면이 켠다
@@ -1030,6 +1083,7 @@ List<Map<String, Object>> startLayers(
   List<Map<String, Object>> layers, {
   required Map<String, bool> visible,
   required Map<String, Object?> filters,
+  Map<String, Map<String, Object>> properties = const {},
 }) =>
     [
       for (final layer in layers)
@@ -1037,7 +1091,7 @@ List<Map<String, Object>> startLayers(
           layer
         else
           {
-            ...layer,
+            ...switch (properties[layer['id']]) { final own? => withProperties(layer, own), _ => layer },
             'filter': ?filters[layer['id']],
             if (visible[layer['id']] case final on?)
               'layout': {...?(layer['layout'] as Map<String, Object>?), 'visibility': on ? 'visible' : 'none'},

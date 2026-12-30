@@ -1864,9 +1864,10 @@ for s_ in services:
     for e0_,e1_ in zip(s_['editions'],s_['editions'][1:]):
         if (lohi(e1_['valid'][0])[0] or '')<(lohi(e0_['valid'][1] or 'ongoing')[0] or ''):err('service_edition_overlap',(s_['id'],e0_['valid'],e1_['valid']))
     for ei_,ed_ in enumerate(s_['editions']):
+        if ed_.get('direction') not in (None,'both','forward'):err('service_direction',(s_['id'],ed_.get('valid'),ed_['direction']))
         f_,to_=ed_.get('valid') or [None,'ongoing']
         ed_['valid']=[f_,to_ or 'ongoing']
-        _sv_ed.append((s_['id'],ei_,f_,to_ or 'ongoing',int(ed_.get('stops') is None and ed_.get('stops_ja') is None)))
+        _sv_ed.append((s_['id'],ei_,f_,to_ or 'ongoing',int(ed_.get('stops') is None and ed_.get('stops_ja') is None),ed_.get('direction') or 'both'))
         parts_,on_,stops_=_sv_resolve(s_,ei_,ed_)
         for i_,p_ in enumerate(parts_):_sv_part.append((s_['id'],ei_,i_,p_.get('route'),p_.get('from'),p_.get('to')))
         # 부분이 이어지지 않으면 한 줄로 그릴 수 없다. 같은 역 묶음이거나, 판 기간에 두 노드를 잇는 선로 연결 행(이어짐·분기)이 있어야 한다
@@ -1890,8 +1891,8 @@ for s_ in services:
     if len({bool(e_['closed']) for e_ in s_['editions'] if e_.get('closed') is not None})>1:err('service_loop_mixed',(s_['id'],[e_.get('closed') for e_ in s_['editions']]))
 # service의 기간은 첫 판의 시작부터 마지막 판의 끝까지다. 판별 기간은 service_edition에 있다. closed는 고리로 도는 판이 하나라도 있다는 뜻(파생)
 t('service',['id','closed','valid_from','valid_to'],[(s['id'],int(any(e_.get('closed') for e_ in s['editions'])),(s['editions'][0].get('valid') or [None])[0] if s['editions'] else None,((s['editions'][-1].get('valid') or [None,None])[1] or 'ongoing') if s['editions'] else 'ongoing') for s in services])
-# all_stops=1이면 정차역을 적지 않은 판이라 경로의 모든 역에 선다
-t('service_edition',['service_id','edition','valid_from','valid_to','all_stops'],_sv_ed)
+# all_stops=1이면 정차역을 적지 않은 판이라 경로의 모든 역에 선다. direction은 forward면 부분을 적은 차례로만 달리는 판(伊予鉄 1·2号線처럼 도는 쪽마다 번호가 다른 계통), 적지 않으면 두 방향(both)이다
+t('service_edition',['service_id','edition','valid_from','valid_to','all_stops','direction'],_sv_ed)
 t('service_part',['service_id','edition','seq','route_id','from_node','to_node'],_sv_part)
 t('service_stop',['service_id','edition','seq','node_id'],_sv_stop)
 # legal_abolition: 휴지로 끝난 열람 전용의 법적 폐지일(closed는 휴지 시작, 결정 128). 앱은 아직 읽지 않는다

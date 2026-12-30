@@ -19,9 +19,6 @@ import '../../../app/shown_name.dart';
 // - 1번 대비: 표시 구간 열쇠(역 묶음|계통 또는 노선|역 묶음|칸 열)의 가장 긴 공통 부분 열로 짝짓고, 짝이 2구간 이상 이어지면 접는다.
 // - 갈림: 고른 후보가 다른 후보의 칸에서 벗어나는 첫 칸의 출발 역(상세의 「다른 경로 n」).
 
-/// 팩의 노선·계통 색·기호 표. 표가 빈 팩이면 빈 것이다.
-final routeMarksProvider = FutureProvider<RouteMarks>((ref) => ref.watch(packReaderProvider).routeMarks());
-
 /// 법적 노선과 이름이 같은 운행 계통(계통 → 노선). 이름은 일본어로 견준다(공식 이름이 같은 것).
 final sameNamedProvider = FutureProvider<SameNames>((ref) async {
   final network = ref.watch(networkProvider);

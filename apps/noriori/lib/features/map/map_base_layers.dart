@@ -20,6 +20,14 @@ bool isDarkMapTokens(AppTokens tokens) => tokens.land.computeLuminance() < 0.5;
 /// 바탕(`land` 배경)이 이미 바다 색이라, 그 아래는 호수·강만 긋는 [inlandWaterLayer]가 대신한다 (DESIGN §7.2)
 const oceanMinZoom = 8.0;
 
+/// 철도선의 굵기와 역 점의 크기. [sizes]는 배율 4·8·11·14·17의 값이다.
+List<Object> widthByZoom(List<num> sizes, {double scale = 1}) => [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      for (final (i, zoom) in const [4, 8, 11, 14, 17].indexed) ...[zoom, sizes[i] * scale],
+    ];
+
 /// 도로 굵기. 철도선(map_style.dart)보다 옅은 종이색이라 굵어도 선로를 누르지 않는다.
 /// 처음 보이는 배율에서 가늘게 시작해 거리 배율(z17.5)에서 길 폭이 된다
 List<Object> _roadWidth(List<(num, num)> stops) => [

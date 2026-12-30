@@ -30,13 +30,16 @@ const continueSheetDragMin = 3;
 /// 그 이상이면 끌어 올려 기록 탭처럼 목록으로 펼치고, 펼친 높이는 목록 내용을 넘지 않는다.
 /// 접힌 패널의 실제 높이를 [height]로 알린다. 지도가 카메라 여백·범례·축척·출처 자리를 맞춘다
 class ContinueSheet extends ConsumerStatefulWidget {
-  const ContinueSheet({super.key, this.height, this.suspended = false});
+  const ContinueSheet({super.key, this.height, this.suspended = false, this.hidden = false});
 
   /// 접힌 패널의 잰 높이를 받는 곳.
   final ValueNotifier<double>? height;
 
   /// 역 상세 패널이 앞에 떠 있다. 펼친 목록을 접고, 뒤로를 받지 않는다. 누름과 화면 읽기는 [MapPanelHost]가 막는다.
   final bool suspended;
+
+  /// 스포트라이트가 가렸다. 펼친 목록은 그대로 두고 뒤로만 받지 않는다.
+  final bool hidden;
 
   @override
   ConsumerState<ContinueSheet> createState() => _ContinueSheetState();
@@ -150,10 +153,10 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
         final content = tile == null || _head == null ? null : _head! + rows.length * tile;
         final full = content == null ? _full : (content / box.maxHeight).clamp(rest, _full);
         return PopScope(
-          canPop: !_open || widget.suspended,
+          canPop: !_open || widget.suspended || widget.hidden,
           onPopInvokedWithResult: (popped, _) {
             // 앞에 뜬 역 상세가 뒤로를 막았을 때도 불린다
-            if (!popped && !widget.suspended) _toggle(rest, full);
+            if (!popped && !widget.suspended && !widget.hidden) _toggle(rest, full);
           },
           child: NotificationListener<DraggableScrollableNotification>(
             onNotification: (note) {

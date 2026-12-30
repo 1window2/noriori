@@ -22,7 +22,11 @@ final class ServiceStop {
     this.onward,
     this.jumped = false,
     this.closes = false,
+    this.forward = false,
   });
+
+  /// 이 목록의 판은 적힌 차례로만 다닌다([NetServiceEdition.isForward]). 목록의 모든 줄이 같다.
+  final bool forward;
 
   /// 고리의 끝 줄이다. 첫 줄과 같은 역이라 자리도 같다 ([ServiceSplitter.placeOf]).
   final bool closes;
@@ -59,6 +63,7 @@ final class ServiceStop {
         onward: onward ?? this.onward,
         jumped: jumped,
         closes: closes ?? this.closes,
+        forward: forward,
       );
 }
 
@@ -161,6 +166,7 @@ final class ServiceSplitter {
           route: part.routeId,
           halts: halts(part.routeId, node),
           jumped: at == 0 && index > 0 && stops.isNotEmpty,
+          forward: chosen.isForward,
         ));
       }
     }
@@ -209,9 +215,10 @@ final class ServiceSplitter {
   /// 두 자리가 같은 자리인가. 고리에서 출발과 도착이 같은 자리면 한 바퀴다.
   static bool samePlace(List<ServiceStop> stops, ServiceStop a, ServiceStop b) => placeOf(stops, a) == placeOf(stops, b);
 
-  /// 고리를 도는 방향. 고리가 아니면 한 가지다. 고리에 한 방향 칸이 있으면(富山 3系統의 富山都心線) 그 계통은 그쪽으로만 돈다.
+  /// 고리를 도는 방향. 고리가 아니면 한 가지다. 적힌 차례로만 다니는 판([NetServiceEdition.isForward], 伊予鉄 1号線)과 한 방향 칸이 있는 고리(富山
+  /// 3系統의 富山都心線)는 그쪽으로만 돈다.
   List<bool> turns(NetService service, List<ServiceStop> stops, DateSpan? date) {
-    if (!loops(service, stops)) return const [true];
+    if (!loops(service, stops) || stops.first.forward) return const [true];
     final routeOf = {for (final stop in stops) stop.part: stop.route};
     for (var at = 0; at + 1 < stops.length; at++) {
       if (!_passes(stops[at + 1], stops[at], routeOf, stops.last.part, date)) return const [true];
@@ -219,8 +226,9 @@ final class ServiceSplitter {
     return const [true, false];
   }
 
-  /// 이웃한 두 자리를 [a]에서 [b]로 지날 수 있는가. 한 방향 칸을 거스르면 거짓이다.
+  /// 이웃한 두 자리를 [a]에서 [b]로 지날 수 있는가. 한 방향 칸이나 적힌 차례로만 다니는 판을 거스르면 거짓이다.
   bool _passes(ServiceStop a, ServiceStop b, Map<int, String> routeOf, int lastPart, DateSpan? date) {
+    if (a.forward && b.index < a.index) return false;
     final part = _hop(a, b, lastPart);
     final route = routeOf[part];
     if (route == null || !network.hasOneWay(route)) return true;
@@ -244,6 +252,7 @@ final class ServiceSplitter {
 
   /// 두 역 사이의 자리들. 한 방향 칸을 거스르면 그 계통이 실제로 도는 쪽으로 돌아간다: 고리는 도는 방향([turns])이고,
   /// 고리가 아니면 같은 역을 두 번 지나는 자리에서 갈아타며 잇는 가장 짧은 길이다 (大阪市電 21系統의 大阪港, 富山 6系統의 都心線).
+  /// 적힌 차례로만 다니는 판으로 갈 수 없으면 길이 없다(비어 있다).
   List<ServiceStop> _way(
     NetService service,
     List<ServiceStop> stops,
@@ -290,7 +299,7 @@ final class ServiceSplitter {
         if (same.index != at && same.node == stops[at].node) queue.add((stop: same.index, before: at, cost: cost));
       }
     }
-    return straight;
+    return from.forward ? const [] : straight;
   }
 
   /// 고른 두 역을 공식 구간 legs로 나눈다. 고리면 [up]이 역 순서 방향이다.

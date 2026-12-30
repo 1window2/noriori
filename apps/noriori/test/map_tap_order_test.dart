@@ -70,8 +70,8 @@ void main() {
 
     test('차례와 범위는 통합 노드 12dp → 승강장 16dp → 통합 노드 16dp다', () {
       expect(transferTapSteps, [(hubNodeLayer, 12.0), (platformLayer, 16.0), (hubNodeLayer, 16.0)]);
-      // 안쪽 범위(반폭 12dp)는 원 반지름 7과 테를 덮고 조금 남는다. 승강장 노드 범위(16dp)보다 좁다
-      expect(hubCoreReach, greaterThan(hubNodeMaxRadius + hubNodeStroke));
+      // 안쪽 범위(반폭 12dp)는 탄 표시의 원과 테를 덮고 조금 남는다. 승강장 노드 범위(16dp)보다 좁다
+      expect(hubCoreReach, greaterThan(markRadius.$2 + markStroke));
       expect(hubCoreReach, lessThan(tapReach));
     });
   });
@@ -169,28 +169,28 @@ void main() {
           expect(layout['icon-ignore-placement'], isFalse);
           expect(layout['icon-padding'], 0);
           expect(layout.keys.where((key) => '$key'.startsWith('text-')), isEmpty);
-          // 그림은 z14 원 크기(반지름 7 + 테)이고 원 반지름 보간(z9 2.8 → z14 7, one 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
-          const one = ['==', ['coalesce', ['get', 'one'], 0], 1];
+          // 그림은 z14 탄 표시의 크기(반지름 5 + 테)이고 어느 배율에서나 탄 표시의 바깥 테까지 덮는다(z9 2 + 테 → z14 5 + 테)
           expect(layout['icon-size'], [
             'interpolate', ['linear'], ['zoom'],
-            9, ['case', one, 1.5 / 7, 2.8 / 7],
-            14, ['case', one, 4 / 7, 1],
+            9, (2 + markStroke) / (5 + markStroke),
+            14, 1.0,
           ]);
         }
-        // 일반 짝은 원 층과 같이 배율 제한·필터 없이 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
-        expect(plain.containsKey('minzoom'), hub.containsKey('minzoom'));
+        // 일반 짝은 원이 보이기 시작하는 배율부터 원과 같은 필터로 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
+        expect(plain['minzoom'], 8.5);
         expect(plain['filter'], hub['filter']);
         expect(solo['minzoom'], soloTileMinZoom);
         expect(solo['filter'], noneFilter);
-        expect((((hub['paint']! as Map)['circle-radius']! as List).last as List).last, hubNodeMaxRadius);
-        expect(((hub['paint']! as Map)['circle-stroke-width'] as List).last, hubNodeStroke);
+        expect(hubBlockerRadius, markRadius.$2);
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 환승역 이름은 큰 환승역이 먼저이고 막히면 네 방향으로 비킨다', () {
         for (final id in [hubNameLayer, hubSoloNameLayer]) {
           final layout = layer(id)['layout']! as Map;
           expect(layout['text-variable-anchor'], ['top', 'bottom', 'left', 'right'], reason: id);
-          expect(layout['text-radial-offset'], 1.15, reason: id);
+          expect(layout['text-radial-offset'], ((layer(stationNameLayer)['layout']! as Map)['text-offset'] as List).last, reason: '$id: 일반 역 이름과 같은 거리');
+          // 제 원 차단 그림(11px 글자)에 닿지 않는다
+          expect((layout['text-radial-offset'] as num) * 11, greaterThan(hubBlockerRadius + markStroke + 2));
           expect(layout.containsKey('text-anchor'), isFalse, reason: id);
           expect(layout.containsKey('text-offset'), isFalse, reason: id);
           final sort = jsonEncode(layout['symbol-sort-key']);

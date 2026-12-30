@@ -3,7 +3,6 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
-import 'package:noriori/features/record/controller/journey_display.dart' show routeMarksProvider;
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/station_lines.dart';
@@ -51,6 +50,22 @@ void main() {
       });
     });
   }
+
+  testWidgets('노선·계통 줄의 정보와 지도 단추는 48dp가 다 줄 안에 있어 위아래 끝까지 눌린다', skip: noPack != null, (tester) async {
+    for (final node in const ['n_kyoto', 'n_fukagawa', 'n_shinjuku']) {
+      await open(tester, node, (_) {
+        final buttons = find.descendant(of: find.byType(StationLineList), matching: find.byType(IconButton));
+        expect(buttons, findsWidgets, reason: node);
+        for (final element in buttons.evaluate()) {
+          final box = element.renderObject! as RenderBox, rect = box.localToGlobal(Offset.zero) & box.size;
+          expect(rect.size, const Size(48, 48), reason: node);
+          for (final at in [rect.topCenter + const Offset(0, 1), rect.bottomCenter - const Offset(0, 1)]) {
+            expect(tester.hitTestOnBinding(at).path.any((entry) => entry.target == box), isTrue, reason: '$node $at');
+          }
+        }
+      });
+    }
+  });
 
   testWidgets('오카야마: 만나는 두 구간의 기호 S와 W를 둘 다 단다', skip: noPack != null, (tester) async {
     await open(tester, 'n_okayama', (marksOf) {
