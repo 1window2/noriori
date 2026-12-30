@@ -13,9 +13,11 @@ List<Object> _matchInts(String key, Set<int> values) => [
 
 /// 탄 구간만 고르는 필터. `match`의 값은 문자열로 준다. Android의 식 변환이 배열 첫 값을
 /// 연산자로 읽어 문자열로 바꾸므로, 숫자 배열은 형식이 섞여 조용히 무시된다.
-List<Object> riddenFilter(Set<int> edges, {required bool closed}) => [
+/// [year]를 주면 그해에 있던 선로만 칠한다. 그 전에 없어진 폐선을 탔어도 그해 지도에는 선로가 없다 ([railFilter]와 같다).
+List<Object> riddenFilter(Set<int> edges, {required bool closed, int? year}) => [
       'all',
       ['==', ['get', 'closed'], if (closed) 1 else 0],
+      if (year != null) ...yearFilter(year),
       if (edges.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', edges),
     ];
 
@@ -47,12 +49,12 @@ List<Object> transferFilter({required bool showClosed, int? year, Set<String>? s
       if (names && soloNodes == null) _closedNameZoom,
       if (hubs != null)
         if (walk || hubs.isEmpty)
-          ['==', ['get', 'closed'], -1]
+          noneFilter
         else
           ['match', ['get', 'sh'], hubs.toList()..sort(), true, false],
       if (soloNodes != null)
         if (walk || soloNodes.isEmpty)
-          ['==', ['get', 'closed'], -1]
+          noneFilter
         else
           [
             'any',
@@ -94,7 +96,7 @@ List<Object> railFilter({required bool closed, Set<int>? only, int? year}) => [
         if (only.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', only),
     ];
 
-/// 역 점. [ridden]을 주면 그 역 묶음만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
+/// 역 점. [ridden]을 주면 그 지도 자리만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
 List<Object> stationFilter({required bool closed, Set<int>? ridden, int? year}) => [
       'all',
       // 환승역 배치에 들어간 역은 통합 노드·승강장 노드가 대신 그린다 (§7.5)
@@ -130,21 +132,24 @@ List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int?
 /// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
 const noneFilter = ['==', ['get', 'closed'], -1];
 
-/// 고른 일반 역(역 묶음 번호 [groups])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
-List<Object> selectedStationFilter(Set<int> groups) => groups.isEmpty
+/// 고른 일반 역(지도 자리 번호 [sites])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
+/// 폐선을 끄거나([showClosed]) 그해([year])에 없거나 「승차만」·단독 보기([ridden])로 역 점이 숨으면 고리도 숨는다. 빈 땅에 고리만 남지 않게 한다.
+List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, int? year, Set<int>? ridden}) =>
+    sites.isEmpty || (ridden != null && !sites.any(ridden.contains))
     ? noneFilter
     : [
         'all',
         ['!', ['has', 'sh']],
-        _matchInts('g', groups),
+        if (!showClosed) ['==', ['get', 'closed'], 0],
+        if (year != null) ...yearFilter(year),
+        _matchInts('g', ridden == null ? sites : sites.intersection(ridden)),
       ];
 
-/// 고른 환승역([hub])의 고리. 두 벌 가운데 그 화면에 선 통합 노드만이다([scFilter]).
-List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year}) => hub == null
+/// 고른 환승역([hub])의 고리. 통합 노드 층이 고르는 것([transferFilter]) 가운데 그 환승역만이라, 노드가 숨으면 고리도 숨는다.
+List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year, Set<String>? hubs, Set<String>? soloNodes}) => hub == null
     ? noneFilter
     : [
-        'all',
-        scFilter(showClosed: showClosed, year: year),
+        ...transferFilter(showClosed: showClosed, year: year, hubs: hubs, soloNodes: soloNodes),
         _matchStrings('sh', {hub}),
       ];
 
@@ -162,7 +167,7 @@ List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(S
   return [
     'all',
     if (station) ['!', ['has', 'sh']] else scFilter(showClosed: showClosed),
-    if (parts.isEmpty) ['==', ['get', 'closed'], -1] else if (parts.length == 1) parts.single else ['any', ...parts],
+    if (parts.isEmpty) noneFilter else if (parts.length == 1) parts.single else ['any', ...parts],
   ];
 }
 
@@ -200,7 +205,7 @@ Map<String, List<Object>> markFilters(StationPaints paints, {required bool showC
     }
   }
 
-  place<int>(stationMarkBase, stationSplitLayer, paints.groups, (values) => _matchInts('g', values), station: true);
+  place<int>(stationMarkBase, stationSplitLayer, paints.sites, (values) => _matchInts('g', values), station: true);
   place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => _matchStrings('sh', values));
   place<String>(platformMarkBase, null, paints.platforms, (values) => _matchStrings('node', values));
   return out;

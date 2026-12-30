@@ -18,14 +18,14 @@ StationNumber _number(String text, {String? lead, String? symbol, required Strin
 
 const _plain = RouteMark(owner: 'l', code: 'JY');
 
-Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1, Brightness brightness = Brightness.light}) async {
+Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1, bool bold = false, Brightness brightness = Brightness.light}) async {
   await tester.runAsync(EmblemArts.instance.load);
   await tester.pumpWidget(TranslationProvider(
     child: MaterialApp(
       key: UniqueKey(),
       theme: appTheme(brightness),
       home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        data: MediaQueryData(textScaler: TextScaler.linear(scale), boldText: bold),
         child: Material(child: Center(child: child)),
       ),
     ),
@@ -61,13 +61,28 @@ void main() {
     expect(tester.widget<Text>(find.text('17')).style!.fontSize, closeTo(24 * 5 / 6, 0.01));
   });
 
-  testWidgets('A JR西日本: 작은 JR을 앞에 두고 기호와 숫자를 잇는다', (tester) async {
-    await _pump(tester, StationNumberMark(number: _number('JR-A47', lead: 'JR', symbol: 'A', body: '47'), mark: const RouteMark(owner: 'l', code: 'A'), color: 0x0072BC));
-    expect(_texts(tester), ['JR', '47']);
-    final lead = tester.widget<Text>(find.text('JR')).style!;
-    expect(lead.fontSize, closeTo(22 * 0.42, 0.01));
-    expect(tester.getTopLeft(find.text('JR')).dx, lessThan(tester.getTopLeft(find.byType(LineMark)).dx));
-    expect(tester.getTopLeft(find.byType(LineMark)).dx, lessThan(tester.getTopLeft(find.text('47')).dx));
+  testWidgets('A JR西日本: 기호가 맨 왼쪽이고 그 뒤에 작고 흐린 JR-와 굵은 A47을 붙인다', (tester) async {
+    await _pump(tester, StationNumberMark(number: _number('JR-A47', lead: 'JR', symbol: 'A', body: '47'), mark: const RouteMark(owner: 'l', code: 'A'), color: 0x0072BC, label: '비와코선, 역 번호 JR-A47'));
+    expect(_texts(tester), ['JR-', 'A47']);
+    final tokens = tester.element(find.text('JR-')).tokens;
+    final lead = tester.widget<Text>(find.text('JR-')).style!, code = tester.widget<Text>(find.text('A47')).style!;
+    expect((lead.fontSize, lead.fontWeight, lead.color), (22 * 0.50, FontWeight.w700, tokens.textMuted));
+    expect((code.fontSize, code.fontWeight, code.color), (22 * 0.76, FontWeight.w700, tokens.text));
+    expect(lead.letterSpacing, lessThan(0));
+    expect(code.letterSpacing, lessThan(0));
+    final (whole, mark) = (tester.getRect(find.byType(StationNumberMark)), tester.getRect(find.byType(LineMark)));
+    expect(mark.left, closeTo(whole.left, 0.01), reason: '번호가 없는 노선의 기호와 같은 세로줄이다');
+    expect(tester.getRect(find.text('JR-')).left, greaterThan(mark.right));
+    expect(tester.getRect(find.text('A47')).left, closeTo(tester.getRect(find.text('JR-')).right, 0.01));
+    expect(find.bySemanticsLabel('비와코선, 역 번호 JR-A47'), findsOneWidget);
+  });
+
+  testWidgets('JR-가 붙는 번호만 넓어진다', (tester) async {
+    await _pump(tester, const SizedBox());
+    final context = tester.element(find.byType(SizedBox).last);
+    double width(StationNumber number, String code) => StationNumberMark.widthOf(context, number: number, mark: RouteMark(owner: 'l', code: code));
+    expect(width(_number('B01', symbol: 'B', body: '01'), 'B'), lessThanOrEqualTo(64));
+    expect(width(_number('JR-A31', lead: 'JR', symbol: 'A', body: '31'), 'A'), inInclusiveRange(66, 84));
   });
 
   testWidgets('B 색 네모: 기호와 맞지 않는 번호는 기호와 같은 크기의 네모 뒤에 회사가 적는 글자 그대로다', (tester) async {
@@ -130,12 +145,12 @@ void main() {
       const StationNumberMark(color: 1),
       StationNumberMark(number: _number('N69', symbol: 'N', body: '69'), former: true),
     ];
-    for (final scale in [1.0, maxTextScale]) {
+    for (final (scale, bold) in [(0.85, false), (0.94, false), (1.0, false), (maxTextScale, false), (1.0, true), (maxTextScale, true)]) {
       for (final mark in marks) {
-        await _pump(tester, mark, scale: scale);
+        await _pump(tester, mark, scale: scale, bold: bold);
         final context = tester.element(find.byType(StationNumberMark));
         final width = StationNumberMark.widthOf(context, number: mark.number, mark: mark.mark, former: mark.former, size: mark.size);
-        expect(tester.getSize(find.byType(StationNumberMark)).width, inInclusiveRange(width - 2.1, width + 0.1), reason: '${mark.number?.text} × $scale');
+        expect(tester.getSize(find.byType(StationNumberMark)).width, inInclusiveRange(width - 2.1, width + 0.1), reason: '${mark.number?.text} × $scale $bold');
       }
     }
   });
@@ -145,11 +160,11 @@ void main() {
     setUpAll(() async => rig = await RealPack.open());
     tearDownAll(() => rig.close());
 
-    testWidgets('메이테츠: 번호와 이을 때는 00이 없는 그림이고, 그 그림이 앱에 다 있다', (tester) async {
+    testWidgets('견본 번호가 든 기호(메이테츠): 번호와 이을 때는 00이 없는 그림이고, 그 그림이 앱에 다 있다', (tester) async {
       await tester.runAsync(EmblemArts.instance.load);
       final marks = (await tester.runAsync(() => _marks(rig)))!;
-      final sampled = [for (final mark in marks) if (mark.emblem?.vector?.startsWith('real/o_meitetsu/') ?? false) mark];
-      expect(sampled, isNotEmpty);
+      final sampled = [for (final mark in marks) if (mark.emblem?.combineVector != null) mark];
+      expect({for (final mark in sampled) mark.code}, containsAll(['NH', 'TB', 'MU']));
       for (final mark in sampled) {
         final emblem = mark.emblem!;
         final shown = StationNumberMark.numbered(emblem);
@@ -165,22 +180,40 @@ void main() {
       }
     });
 
-    testWidgets('00이 든 그림만 있으면 번호와 잇지 않고 색 네모로 적는다', (tester) async {
+    testWidgets('글자를 작게 쓰는 설정: 번호의 꼴이 기본 크기와 같다', (tester) async {
+      await tester.runAsync(EmblemArts.instance.load);
+      final marks = [for (final mark in (await tester.runAsync(() => _marks(rig)))!) if (mark.emblem != null) mark];
+      expect(marks, isNotEmpty);
+      Future<List<NumberForm>> forms(double scale) async {
+        await _pump(tester, const SizedBox(), scale: scale);
+        final context = tester.element(find.byType(SizedBox).last);
+        return [
+          for (final size in const [NumberSize.header, NumberSize.row, NumberSize.headerGrid, NumberSize.transfer])
+            for (final mark in marks) StationNumberMark.formOf(context, number: _number('${mark.code}01', symbol: mark.code, body: '01'), mark: mark, size: size),
+        ];
+      }
+
+      final usual = await forms(1);
+      expect(usual, contains(NumberForm.combined));
+      for (final scale in const [0.85, 0.94]) {
+        expect(await forms(scale), usual, reason: '$scale');
+      }
+    });
+
+    testWidgets('번호 칸 없는 짝이 앱에 없으면 00이 든 그림으로 내려가지 않고 색 네모로 적는다', (tester) async {
       await tester.runAsync(EmblemArts.instance.load);
       final marks = (await tester.runAsync(() => _marks(rig)))!;
-      final emblem = marks.firstWhere((mark) => mark.emblem?.vector?.startsWith('real/o_meitetsu/') ?? false).emblem!;
-      final alone = LineEmblem(id: emblem.id, show: emblem.show, vector: emblem.vector, aspect: emblem.aspect, minSize: emblem.minSize);
-      final gone = LineEmblem(id: emblem.id, show: emblem.show, vector: emblem.vector, combineVector: 'real/o_meitetsu/none', aspect: emblem.aspect, minSize: emblem.minSize);
-      for (final bad in [alone, gone]) {
-        expect(StationNumberMark.numbered(bad), isNull);
-        await _pump(tester, StationNumberMark(number: _number('NH36', symbol: 'NH', body: '36'), mark: RouteMark(owner: 'l', code: 'NH', emblem: bad), color: 0xD7193F));
-        expect(find.byType(LineMark), findsNothing);
-        expect(_texts(tester), ['NH36']);
-        // 기호만 다는 자리는 글자 배지로 내려간다
-        await _pump(tester, StationNumberMark(mark: RouteMark(owner: 'l', code: 'NH', emblem: bad), color: 0xD7193F));
-        expect(tester.widget<LineMark>(find.byType(LineMark)).emblem, isNull);
-        expect(find.text('NH'), findsOneWidget);
-      }
+      final emblem = marks.firstWhere((mark) => mark.code == 'NH' && mark.emblem?.combineVector != null).emblem!;
+      final gone = LineEmblem(id: emblem.id, show: emblem.show, vector: emblem.vector, combineVector: '${emblem.combineVector}_none', aspect: emblem.aspect, minSize: emblem.minSize);
+      expect(StationNumberMark.numbered(gone), isNull);
+      expect(StationNumberMark.unnumbered(gone), isNull);
+      await _pump(tester, StationNumberMark(number: _number('NH36', symbol: 'NH', body: '36'), mark: RouteMark(owner: 'l', code: 'NH', emblem: gone), color: 0xD7193F));
+      expect(find.byType(LineMark), findsNothing);
+      expect(_texts(tester), ['NH36']);
+      // 기호만 다는 자리는 글자 배지로 내려간다
+      await _pump(tester, StationNumberMark(mark: RouteMark(owner: 'l', code: 'NH', emblem: gone), color: 0xD7193F));
+      expect(tester.widget<LineMark>(find.byType(LineMark)).emblem, isNull);
+      expect(find.text('NH'), findsOneWidget);
     });
   });
 

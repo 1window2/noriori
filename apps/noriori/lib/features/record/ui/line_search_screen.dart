@@ -9,6 +9,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/pills.dart' show KindTag;
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/two_step_clear.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -19,10 +20,11 @@ import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
 import '../controller/station_detail_controller.dart' show StationTarget, stationPanelProvider;
 import 'line_mark.dart';
+import 'station_actions.dart' show openService, openTrain;
 
 /// 노선과 역 검색. 고르면 역 선택기로 간다.
 ///
-/// [onPick]을 주면 고르기 전용이다(기록 수정의 노선 변경): 여러 노선 기록·지도 단추·운행 계통을 빼고,
+/// [onPick]을 주면 고르기 전용이다(기록 수정의 노선 변경): 여러 노선 기록·지도 단추·운행 계통·열차를 빼고,
 /// 역 선택기를 열지 않고 최근 검색에도 남기지 않고 고른 줄만 넘긴다.
 class LineSearchScreen extends ConsumerStatefulWidget {
   const LineSearchScreen({super.key, this.onPick});
@@ -59,10 +61,16 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
 
   Future<void> _openSession(SearchRow row) => guarded(() async {
         final recent = ref.read(recentSearchProvider.notifier);
-        final service = row.serviceId;
-        if (service != null) {
+        final service = row.serviceId, train = row.trainId;
+        if (service != null || train != null || row.isolated) {
           unawaited(recent.record(row));
-          unawaited(context.push('/service/$service'));
+          if (service != null) {
+            openService(context, service);
+          } else if (train != null) {
+            openTrain(context, train);
+          } else {
+            await showIsolatedArchive(context, row);
+          }
           return;
         }
         await ref.read(recordSessionProvider.notifier).open(
@@ -75,7 +83,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
         // 연 결과만 최근 검색에 남는다. 지도 단추와 여러 노선 기록은 남기지 않는다
         unawaited(recent.record(row));
         if (mounted) unawaited(context.push('/record/session'));
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.app.loadFailed);
 
   void _remove(RecentSearch item) {
     _clear.currentState?.cancel();
@@ -100,10 +108,10 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     final results = _text.trim().isEmpty ? null : ref.watch(lineSearchProvider(_text.trim()));
     final theme = Theme.of(context);
     final picking = widget.onPick != null;
-    // 고르기 전용이면 운행 계통 줄은 뺀다. 기록 수정은 노선의 역을 고른다
+    // 고르기 전용이면 운행 계통·열차 줄은 뺀다. 기록 수정은 노선의 역을 고른다
     final recent = [
       for (final item in ref.watch(recentSearchProvider))
-        if (!picking || item.row.serviceId == null) item,
+        if (!picking || item.row.picksLine) item,
     ];
     return Scaffold(
       appBar: AppBar(
@@ -203,7 +211,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
           ),
         AsyncValue(hasValue: true, value: final found?) => switch ([
             for (final row in found)
-              if (!picking || row.serviceId == null) row,
+              if (!picking || row.picksLine) row,
           ]) {
             [] => _Message(t.none),
             final rows => ListView.builder(
@@ -220,6 +228,49 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     );
   }
 }
+
+/// 이름과 그 뒤의 종별 표시(하루카 「특급」). 이름은 낱말 사이에서 접히고 표시는 마지막 낱말 뒤에 붙는다.
+class TaggedTitle extends StatelessWidget {
+  const TaggedTitle(this.title, {super.key, required this.tag, this.style});
+
+  final String title;
+  final String? tag;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(children: [TextSpan(text: noWidow(title)), if (tag case final label?) KindTag.span(label)]),
+        style: style,
+      );
+}
+
+/// 이어지는 역도 노선도 없는 열람 전용 항목. 갈 화면이 없어 이름·기간·「기록 불가」만 짧은 시트로 보인다.
+Future<void> showIsolatedArchive(BuildContext context, SearchRow row) => showModalBottomSheet<void>(
+      context: context,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      showDragHandle: true,
+      builder: (context) {
+        final t = context.t.search;
+        final text = Theme.of(context).textTheme;
+        final muted = text.bodyMedium?.copyWith(color: context.tokens.textMuted);
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                NoWidowText(row.title, style: text.titleLarge),
+                if (row.archivePeriod case final period? when period.isNotEmpty) Text(period, style: muted?.copyWith(fontFeatures: tabularFigures)),
+                Text(t.notRecordable, style: muted),
+              ],
+            ),
+          ),
+        );
+      },
+    );
 
 /// 작은 아이콘이어도 누르는 자리는 48dp다.
 final _fullTarget = IconButton.styleFrom(minimumSize: const Size.square(48), tapTargetSize: MaterialTapTargetSize.padded);
@@ -240,8 +291,8 @@ class _ResultTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16)
-    final map = switch (showMap ? row.fromNode ?? row.focusNode : null) {
+    // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16). 좌표를 모르는 역은 지도에 점이 없어 단추가 없다
+    final map = switch (showMap && row.hasPosition ? row.fromNode ?? row.focusNode : null) {
       null => null,
       final node => IconButton(
           tooltip: t.search.showOnMap,
@@ -257,15 +308,22 @@ class _ResultTile extends ConsumerWidget {
     };
     // 역 줄은 그 역에 서는 운행 계통 기호를 지도 단추 왼쪽에 오른쪽 맞춤으로 단다 (1.1.0 검색 배지)
     final node = row.serviceId == null ? row.fromNode ?? row.focusNode : null;
-    final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim);
+    final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim, most: remove == null ? 3 : 1);
     final buttons = [?badges, ?map, ?remove];
-    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (DESIGN §5.4 「그날 원칙」)
+    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (DESIGN §5.4 「그날 원칙」). 누를 수 있는 줄이라 이름은 읽히는 색이다
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
+    final dimName = row.dim ? TextStyle(color: context.tokens.textMuted) : null;
     return ListTile(
       contentPadding: remove == null ? null : const EdgeInsetsDirectional.only(start: 24, end: 12),
-      title: NoWidowText(row.title, style: dim),
+      title: switch (row.tag) {
+        null => NoWidowText(row.title, style: dimName),
+        final tag => TaggedTitle(row.title, tag: tag),
+      },
       subtitle: NamesText(
-        row.serviceId == null ? row.subtitle : [t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · '),
+        [
+          if (row.serviceId != null) t.service.kind else if (row.trainId != null) t.train.kind,
+          if (row.subtitle.isNotEmpty) row.subtitle,
+        ].join(' · '),
         style: dim,
       ),
       trailing: switch (buttons) {
@@ -278,13 +336,13 @@ class _ResultTile extends ConsumerWidget {
   }
 }
 
-/// 역 줄의 기호(노선 자신의 것 먼저, 다음은 운행 계통): 3개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
+/// 역 줄의 기호(노선 자신의 것 먼저, 다음은 운행 계통): [most]개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
 /// 나머지를 「+n」에 센다. 흐린 줄은 기호도 흐리게 둔다. 읽는 동안·계통이 없으면 아무것도 그리지 않는다.
 class _StationBadges extends ConsumerWidget {
-  const _StationBadges({required this.node, required this.lineId, required this.dim});
+  const _StationBadges({required this.node, required this.lineId, required this.dim, required this.most});
 
-  /// 한 줄에 보일 기호의 최대 수.
-  static const most = 3;
+  /// 한 줄에 보일 기호의 최대 수. 지우기 단추까지 붙는 최근 검색의 줄은 하나만 보여 역 이름의 자리를 남긴다.
+  final int most;
 
   final String node;
   final String lineId;

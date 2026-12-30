@@ -1,5 +1,4 @@
 import 'dart:collection';
-
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
@@ -8,6 +7,7 @@ import '../records/record.dart';
 import 'journey_boundary.dart';
 import 'leg_line.dart';
 import 'leg_marks.dart';
+import 'named_trains.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -25,7 +25,21 @@ final class JourneyLeg {
     required this.to,
     required this.meters,
     this.direction,
+    this.resolveAsOf,
+    this.resolveUnknown = false,
   });
+
+  /// 저장된 구간 [leg]. 거리는 재지 않는다. [answers]가 거짓이면 이설 선형의 답을 버린다(날짜를 고치면 옛 날짜의 답이다).
+  factory JourneyLeg.of(RideLeg leg, {bool answers = true}) => JourneyLeg(
+        lineId: leg.lineId.value,
+        routeId: leg.routeId.value,
+        from: leg.fromNode.value,
+        to: leg.toNode.value,
+        meters: 0,
+        direction: leg.direction,
+        resolveAsOf: answers ? leg.resolveAsOf : null,
+        resolveUnknown: answers && leg.resolveUnknown,
+      );
 
   /// 그날 이 구간 모든 칸의 주인 노선(계통의 노선). 날짜가 정해진 흐름은 그날 소속만 쓴다 (DESIGN §6.1).
   final String lineId;
@@ -38,6 +52,10 @@ final class JourneyLeg {
   /// 펼치기·경계 판정·이름·저장이 같은 칸을 보게 한다 (DESIGN §6.1).
   final String? direction;
 
+  /// 저장된 기록이 이설 앞뒤의 선형을 고른 답([RideLeg.resolveAsOf]·[RideLeg.resolveUnknown]). 찾은 경로에는 없다.
+  final String? resolveAsOf;
+  final bool resolveUnknown;
+
   @override
   bool operator ==(Object other) =>
       other is JourneyLeg &&
@@ -46,15 +64,30 @@ final class JourneyLeg {
       other.from == from &&
       other.to == to &&
       other.meters == meters &&
-      other.direction == direction;
+      other.direction == direction &&
+      other.resolveAsOf == resolveAsOf &&
+      other.resolveUnknown == resolveUnknown;
 
   @override
-  int get hashCode => Object.hash(lineId, routeId, from, to, meters, direction);
+  int get hashCode => Object.hash(lineId, routeId, from, to, meters, direction, resolveAsOf, resolveUnknown);
+}
+
+extension JourneyLegRecord on RouteResolver {
+  /// 구간 [leg]를 저장된 기록과 같게 펼친다. 저장된 선형 답이 있으면 그 답으로 푼다. 경로 구간을 펼치는 곳은 모두 이것을 쓴다.
+  Expansion recordLeg(JourneyLeg leg, {DateSpan? date}) => record(
+        leg.routeId,
+        leg.from,
+        leg.to,
+        date: date,
+        direction: leg.direction,
+        asOf: leg.resolveAsOf == null ? null : DateSpan.parse(leg.resolveAsOf!),
+        resolveUnknown: leg.resolveUnknown,
+      );
 }
 
 /// 경유역이 한 계통 구간 가운데라 같은 계통을 두 구간으로 쪼갠 경계 (DESIGN §6.1).
 final class ViaSplit {
-  const ViaSplit(this.boundary, {required this.glue, required this.change});
+  const ViaSplit(this.boundary, {required this.glue, required this.change, this.turned = false});
 
   /// 경계 번호(앞 구간 boundary, 뒤 구간 boundary + 1).
   final int boundary;
@@ -66,11 +99,16 @@ final class ViaSplit {
   /// 그 경유에서 「여기서 환승」을 켰다. V 경계 스위치의 처음 값이다.
   final bool change;
 
-  @override
-  bool operator ==(Object other) => other is ViaSplit && other.boundary == boundary && other.glue == glue && other.change == change;
+  /// 사용자의 경유가 아니라 같은 노선의 다른 열차로 갈아타야 하는 자리다: 한 방향만 서는 역의 다음 역에서 돌아 탐, 옆 역으로 넘어가는 계통(伊予鉄 6号線)으로
+  /// 그 계통이 갈라지는 역에서 갈아탐. 환승으로 센다([rankingTransfers]).
+  final bool turned;
 
   @override
-  int get hashCode => Object.hash(boundary, glue, change);
+  bool operator ==(Object other) =>
+      other is ViaSplit && other.boundary == boundary && other.glue == glue && other.change == change && other.turned == turned;
+
+  @override
+  int get hashCode => Object.hash(boundary, glue, change, turned);
 }
 
 /// 이관 이음매(같은 옛 노선의 칸이 그날 두 노선으로 나뉜 자리)에서 이어 달린 경계. [raw]는 이관일의 EDTF 꼴이다.
@@ -303,6 +341,8 @@ final class _Step {
     this.onto,
     this.seam,
     this.walk,
+    this.jump,
+    this.bound,
   });
 
   final _Cost cost;
@@ -339,6 +379,12 @@ final class _Step {
 
   /// 끝에서 걷기의 고른 역: 앞 상태가 없으면 출발역(거기서 [seat]의 노드로 걸어와 탔다), 있으면 도착역(앞 상태에서 내려 걸어갔다).
   final _Place? walk;
+
+  /// 열차가 앞 자리에서 이 자리로 칸 없이 넘어왔으면(두 노드가 다른 운행계통 이음) 그 이음이다.
+  final _Jump? jump;
+
+  /// 옆 역으로 넘어가는 운행계통([_Jump.side])의 열차에 타고 있으면 그 계통이 지금 노선에서 다니는 노드. 그 밖으로는 갈아타야 나간다.
+  final Set<String>? bound;
 
   /// 힙에서 꺼냈다. 비용은 늘기만 하므로 꺼낸 상태는 더 싸지지 않는다.
   bool taken = false;
@@ -421,6 +467,9 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// 도보환승([TransferKind.walk])이 든 길은 그날 그것 없이 갈 수 있으면 1번이 아니다. 정기권이나 특별한 표로만 이어지는 두 역이라 대개는 운임을 다시
 /// 낸다. G를 견주지 않고, 그 쌍이 없는 것처럼 찾은 답이 1번이다. 간접환승만 든 길은 G로만 견준다.
 ///
+/// 서는 역이 하나도 없고 애칭 열차만 지나는 선로(伊勢中川의 中川短絡線)는 두 끝이 모두 그 열차가 서는 역일 때만 지난다
+/// ([NamedTrains.closedBypasses]): 今里→桑名를 그리로 가는 열차는 없다.
+///
 /// 짜임: 그날 망([_Graph], 날마다 한 번 만들고 기억), 그날 노드 상태([_Rules]), 한 망 찾기([_search])로 나눈다.
 /// 경로 후보([JourneyChoiceRun])는 같은 망·같은 규칙 위에 뺀 칸·비용 종류만 바꿔 찾는다.
 JourneyResult planJourney(
@@ -501,10 +550,11 @@ bool _worthShinkansen(Network network, Journey fast, Journey plain) =>
 
 bool _ridesShinkansen(Network network, Journey journey) => journey.legs.any((leg) => network.data.shinkansenLines.contains(leg.lineId));
 
-/// 도보환승([TransferKind.walk])으로 갈아타는 자리나 끝에서 걷기가 있다. 길찾기는 자료의 쌍만 걸으므로 갈래가 늘 있다.
+/// 도보환승([TransferKind.walk])으로 갈아타는 자리나 끝에서 걷기가 있다.
 bool _walksUnjoined(Network network, Journey journey) => [
       journey.entry?.kind,
-      for (var i = 1; i < journey.legs.length; i++) network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, journey.day)!,
+      // 운행계통이 옆 역으로 넘어간 자리(伊予鉄 6号線)는 걷지 않아 갈래가 없다
+      for (var i = 1; i < journey.legs.length; i++) network.transferKind(journey.legs[i - 1].to, journey.legs[i].from, journey.day),
       journey.exit?.kind,
     ].contains(TransferKind.walk);
 
@@ -565,7 +615,7 @@ extension on Journey {
 List<String> _suspendedLines(Network network, Journey journey, DateSpan day) {
   final lines = <String>{};
   for (final leg in journey.legs) {
-    final edges = RouteResolver(network).record(leg.routeId, leg.from, leg.to, date: day, direction: leg.direction).edges;
+    final edges = RouteResolver(network).recordLeg(leg, date: day).edges;
     for (final edge in edges) {
       if (_suspendedOn(network.edgeOwned(leg.routeId, edge, day))) lines.add(leg.lineId);
     }
@@ -619,25 +669,28 @@ List<DaySpan> _standSpans(Network network, String node) {
 
 /// 탐색 그래프의 한 칸 이웃. [suspended]는 그날 운휴·비시즌이라 운휴를 지나는 찾기에서만 쓰는 칸(1)이다.
 /// [edge]는 그 칸의 ID다(후보 찾기가 칸을 뺀다).
-/// 자리에서 한 칸 달림: 그 계통의 건너편 자리와 거리.
-typedef _Hop = ({_Seat to, String edge, int meters, int stale, int shink, int suspended});
+/// 자리에서 한 칸 달림: 그 계통의 건너편 자리와 거리, G의 종별 속도([_kmhOf]).
+typedef _Hop = ({_Seat to, String edge, int meters, int kmh, int stale, int shink, int suspended});
 
 /// 이관 이음 칸: (X, A)에서 B로 e2([edge])를 타고 Y로 나간다([to] = (Y, B)). e2가 빠지면 이 이음도 못 쓴다.
-typedef _Seam = ({_Seat to, String edge, int meters, int stale, int shink, int suspended, SeamInfo info});
+typedef _Seam = ({_Seat to, String edge, int meters, int kmh, int stale, int shink, int suspended, SeamInfo info});
+
+/// 두 노드가 다른 운행계통 이음: 그 열차는 앞 자리에서 [to]로 칸 없이 넘어와 [hops]로만 나간다. 다른 역이면 그 열차가 다니는 노드(앞 노선의 [own], 뒤 노선의 [side]) 안에서만 달린다:
+/// 6号線은 南堀端에서 松山市駅으로 가므로 道後温泉에서 온 사람은 南堀端에서 갈아탄다(같은 역의 두 노드면 null이고 [_Seat.joins]처럼 온 쪽만 본다). 선로 연결로 옆 역에 곧장 들어가거나
+/// (伊予鉄 6号線: 城南線 西堀端 → 本町線 本町一丁目) 같은 역의 다른 노드로 이어진다(ほくほく線의 六日町). [boards]는 앞 역에, [alights]는 뒤 역에
+/// 그 열차가 서는가이다: 西堀端에는 서지 않으므로 거기서 타거나 내리지 못한다.
+typedef _Jump = ({_Seat to, Set<String> hops, Set<String>? own, Set<String>? side, bool boards, bool alights});
 
 /// 그날 망의 한 자리: 노드에서 그 계통에 타고 있다. 찾기는 상태를 글자 열쇠가 아니라 [index]로 가린다. 한 찾기가 자리를 만 번 넘게
 /// 보므로 열쇠를 이어 붙이고 되찾는 일이 찾기 시간의 대부분이었다.
 final class _Seat {
-  _Seat(this.place, this.routeId, this.rank, this.kmh, {required this.shinkansen});
+  _Seat(this.place, this.routeId, this.rank, {required this.shinkansen});
 
   final _Place place;
   final String routeId;
 
   /// 노선 표 자리([Network.lineRankOf]).
   final int rank;
-
-  /// G의 종별 속도([_kmhOf]).
-  final int kmh;
 
   /// 新幹線 노선의 자리([NetworkData.shinkansenLines]).
   final bool shinkansen;
@@ -661,6 +714,12 @@ final class _Seat {
   /// 이웃 노드 → 그 열차가 이어 달리는 저 계통의 칸. 두 쪽 모두 계통의 부분이 놓인 쪽([serviceSide])이다. 두 新幹線이 한 줄로 이어지는
   /// 자리([shinkansenJoinsOn])도 같은 이음이다. 두 노선이 모두 거기서 끝나므로 쪽을 볼 것이 없다.
   final joins = <String, Set<_Hop>>{};
+
+  /// 두 노드가 다른 운행계통 이음([_Jump]): 타고 온 이웃 노드 → 넘어갈 자리. 그 열차를 이 역에서 처음 타는 것은 빈 글자에 둔다.
+  final jumps = <String, List<_Jump>>{};
+
+  /// 이 자리가 옆 역으로 넘어가는 계통의 부분이 노선에서 갈라지는 끝이고 그 열차가 서면, 그 계통이 다니는 노드들. 다른 열차로 온 사람이 여기서 그 열차로 갈아탄다.
+  final binds = <Set<String>>[];
 
   /// 같은 노선의 다른 계통으로 이어 달리는 자리: 타고 온 이웃 노드 → 방향을 바꾸지 않고 나가는 저 계통의 칸([turnsOnLine]의 반대). G로 찾을 때만
   /// 환승 무게가 없다.
@@ -686,7 +745,7 @@ final class _Place {
   /// 여기서 탈 수 있는(칸이 있는) 자리.
   final boards = <_Seat>[];
 
-  /// 같은 역 묶음의 노드(자신도 든다).
+  /// 같은 역 묶음에서 갈아탈 수 있는 노드([Network.changesInside]). 자신도 든다.
   late final List<_Place> here;
 
   /// 이리로 오는 칸의 앞 노드·거리·종별 속도.
@@ -870,13 +929,14 @@ _Graph _build(Network network, DateSpan? day) {
   final byRoute = <String, Map<String, _Seat>>{};
   _Seat seatOf(String route, String node) => (byRoute[route] ??= {}).putIfAbsent(node, () {
         final line = network.routes[route]!.lineId;
-        return _Seat(places[node] ??= _Place(node), route, network.lineRankOf(line), _kmhOf(network, line),
+        return _Seat(places[node] ??= _Place(node), route, network.lineRankOf(line),
             shinkansen: shinkansen.contains(line));
       });
 
   for (final route in network.routes.keys) {
     final oneWay = network.hasOneWay(route);
-    final shink = shinkansen.contains(network.routes[route]!.lineId) ? 1 : 0;
+    final line = network.routes[route]!.lineId;
+    final shink = shinkansen.contains(line) ? 1 : 0;
     for (final hop in network.hops(route)) {
       final state = network.edgeOwned(route, hop.edge, day);
       final suspended = _suspendedOn(state) ? 1 : 0;
@@ -889,7 +949,7 @@ _Graph _build(Network network, DateSpan? day) {
         if (oneWay && !network.passable(route, hop.edge, from, to, day)) continue;
         final seat = seatOf(route, from);
         if (seat.hops.isEmpty) seat.place.boards.add(seat);
-        seat.hops.add((to: seatOf(route, to), edge: hop.edge, meters: meters, stale: stale, shink: shink, suspended: suspended));
+        seat.hops.add((to: seatOf(route, to), edge: hop.edge, meters: meters, kmh: _kmhOf(network, line, hop.edge), stale: stale, shink: shink, suspended: suspended));
       }
     }
   }
@@ -912,11 +972,33 @@ _Graph _build(Network network, DateSpan? day) {
   for (final seat in graph.seats) {
     for (final hop in seat.hops) {
       hop.to.arrivals.putIfAbsent(seat.node, () => hop.to.arrivals.length);
-      hop.to.place.into.add((from: seat.place, meters: hop.meters, kmh: hop.to.kmh));
+      hop.to.place.into.add((from: seat.place, meters: hop.meters, kmh: hop.kmh));
     }
     for (final seam in seat.seams) {
       seam.to.arrivals.putIfAbsent(seat.node, () => seam.to.arrivals.length);
-      seam.to.place.into.add((from: seat.place, meters: seam.meters, kmh: seam.to.kmh));
+      seam.to.place.into.add((from: seat.place, meters: seam.meters, kmh: seam.kmh));
+    }
+  }
+  // 넘어온 상태는 나가는 쪽이 정해져 있어 칸으로 온 상태와 섞지 않는다. 칸으로 오는 쪽을 다 센 뒤에 번호를 준다
+  for (final seat in graph.seats) {
+    for (final jump in {for (final list in seat.jumps.values) ...list}) {
+      jump.to.arrivals.putIfAbsent(_jumpFrom(seat), () => jump.to.arrivals.length);
+      jump.to.place.into.add((from: seat.place, meters: 0, kmh: railKmh));
+    }
+  }
+  // 옆 역으로 넘어가는 계통의 열차에 탄 상태는 같은 자리의 다른 열차와 갈 수 있는 곳이 달라 따로 센다
+  for (final seat in graph.seats) {
+    final sides = [...seat.binds, for (final list in seat.jumps.values) for (final jump in list) ?jump.side];
+    if (sides.isEmpty) continue;
+    for (final side in sides) {
+      for (final node in side) {
+        for (final other in graph.places[node]?.boards ?? const <_Seat>[]) {
+          other.arrivals.putIfAbsent(_boundFrom(null), () => other.arrivals.length);
+          for (final hop in other.hops) {
+            hop.to.arrivals.putIfAbsent(_boundFrom(node), () => hop.to.arrivals.length);
+          }
+        }
+      }
     }
   }
   for (final seat in graph.seats) {
@@ -926,7 +1008,7 @@ _Graph _build(Network network, DateSpan? day) {
   for (final (i, place) in places.values.toList().indexed) {
     place
       ..index = i
-      ..here = [for (final node in network.stationNodes(place.node)) ?places[node]]
+      ..here = [for (final node in network.stationNodes(place.node)) if (network.changesInside(place.node, node)) ?places[node]]
       ..near = [
         for (final node in network.walksFrom(place.node, day))
           if (places[node] case final far?) (
@@ -938,6 +1020,12 @@ _Graph _build(Network network, DateSpan? day) {
   }
   return graph;
 }
+
+/// [_Seat.arrivals]에서 이 자리로부터 넘어온 상태([_Jump])의 열쇠. 노드 ID와 섞이지 않는다.
+String _jumpFrom(_Seat seat) => '\u0000${seat.routeId}\u0000${seat.node}';
+
+/// [_Seat.arrivals]에서 옆 역으로 넘어가는 계통의 열차([_Step.bound])로 [node]에서 온 상태의 열쇠. null이면 그 열차에 막 탔다.
+String _boundFrom(String? node) => '\u0001${node ?? ''}';
 
 /// 같은 노선의 두 계통이 만나는 노드에서 이어 달리는 칸([_Seat.sameLine])을 단다.
 void _addLineJoins(Network network, DateSpan? day, _Graph graph) {
@@ -973,13 +1061,19 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
   bool runs(NetServicePart part, String node) => sideOf(part)?.contains(node) ?? true;
   for (final service in network.data.services) {
     final joins = <(_Seat, String, _Hop), List<NetPeriod>>{};
+    final jumps = <(_Seat, NetServicePart, _Seat, NetServicePart), List<({NetServiceEdition edition, NetPeriod period})>>{};
     for (final edition in service.editions) {
       if (day != null && !stateOfPeriod(day, edition.period).possible) continue;
       for (final (p, q) in serviceJoints(service, edition)) {
-        if (p.to != q.from || p.routeId == q.routeId) continue;
+        if (p.routeId == q.routeId) continue;
         final a = graph.seatAt(p.to, p.routeId);
-        final b = graph.seatAt(p.to, q.routeId);
+        final b = graph.seatAt(q.from, q.routeId);
         if (a == null || b == null) continue;
+        if (p.to != q.from) {
+          (jumps[(a, p, b, q)] ??= []).add((edition: edition, period: edition.period));
+          (jumps[(b, q, a, p)] ??= []).add((edition: edition, period: edition.period));
+          continue;
+        }
         for (final (from, part, onto, next) in [(a, p, b, q), (b, q, a, p)]) {
           final hops = [for (final hop in onto.hops) if (runs(next, hop.to.node)) hop];
           for (final node in _around(network, from).where((node) => runs(part, node))) {
@@ -992,6 +1086,48 @@ void _addServiceJoins(Network network, DateSpan? day, _Graph graph) {
     }
     for (final MapEntry(key: (from, node, hop), value: periods) in joins.entries) {
       if (surelyCovered(day, periods)) (from.joins[node] ??= {}).add(hop);
+    }
+    for (final MapEntry(key: (from, part, to, next), value: found) in jumps.entries) {
+      if (!surelyCovered(day, [for (final one in found) one.period])) continue;
+      final onward = {for (final hop in to.hops) if (runs(next, hop.to.node)) hop.to.node};
+      final far = !network.sameStation(from.node, to.node);
+      // 넘어가는 부분의 반대쪽 끝
+      if ((far, sideOf(part)) case (true, final side?)) {
+        final end = part.from == from.node ? part.to : part.from;
+        if (graph.seatAt(end, part.routeId) case final seat? when found.every((one) => one.edition.halts(end))) seat.binds.add(side);
+      }
+      final jump = (
+        to: to,
+        hops: onward,
+        own: far ? sideOf(part) : null,
+        side: far ? sideOf(next) : null,
+        boards: found.every((one) => one.edition.halts(from.node)),
+        alights: found.every((one) => one.edition.halts(to.node)),
+      );
+      void add(String came) {
+        final kept = from.jumps[came] ??= [];
+        final same = kept.indexWhere((one) => identical(one.to, to));
+        if (same < 0) {
+          kept.add(jump);
+        } else {
+          // 두 계통이 같은 이음을 쓰면 한쪽이라도 서는 역이면 선다
+          final one = kept[same];
+          kept[same] = (
+            to: to,
+            hops: {...one.hops, ...onward},
+            own: one.own == null || jump.own == null ? null : {...one.own!, ...jump.own!},
+            side: one.side == null || jump.side == null ? null : {...one.side!, ...jump.side!},
+            boards: one.boards || jump.boards,
+            alights: one.alights || jump.alights,
+          );
+        }
+      }
+
+      for (final node in _around(network, from).where((node) => runs(part, node))) {
+        add(node);
+      }
+      // 같은 역이면 두 노드 모두 출발 자리라 넘어가며 탈 까닭이 없다
+      if (jump.boards && far) add('');
     }
   }
 }
@@ -1053,6 +1189,7 @@ void _addSeams(
                 to: seatOf(b, y),
                 edge: h2.edge,
                 meters: network.edges[h2.edge]!.meters,
+                kmh: _kmhOf(network, o2, h2.edge),
                 stale: staleOf(b, h2.edge),
                 shink: shinkansen.contains(o2) ? 1 : 0,
                 suspended: _suspendedOn(state) ? 1 : 0,
@@ -1300,8 +1437,9 @@ _Found? _search(
   final within = timed ? ask.within : null;
   final banned = ask.banned;
   final bannedWays = ask.bannedWays;
+  final bypass = NamedTrains.of(network).closedBypasses(from, to, day);
   bool blocked(String edge, _Seat to) =>
-      (!ask.shinkansen && to.shinkansen) || banned.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
+      (!ask.shinkansen && to.shinkansen) || banned.contains(edge) || bypass.contains(edge) || (bannedWays.isNotEmpty && bannedWays.contains((edge: edge, to: to.node)));
   final via = ask.via;
   final viaChange = ask.viaChange;
   final cap = kind == _CostKind.trunk || kind == _CostKind.alt ? ask.cap : null;
@@ -1326,8 +1464,9 @@ _Found? _search(
   // 수 있는 쪽으로 온 길을, 반대쪽에서 더 싸게 와 거기서 돌아서야 하는 길이 지우지 않는다(大崎→松戸의 日暮里)
   final span = graph.slots;
   final layers = via.length + 1;
-  int state(_Seat seat, int layer, int changes, {String? from}) =>
-      (changes * layers + layer) * span + seat.slot + (from == null ? 0 : 1 + (timed ? seat.arrivals[from]! : 0));
+  // [own]이면 온 쪽을 어느 찾기에서나 가른다(운행계통 열차에 정해진 상태)
+  int state(_Seat seat, int layer, int changes, {String? from, bool own = false}) =>
+      (changes * layers + layer) * span + seat.slot + (from == null ? 0 : 1 + (timed || own ? seat.arrivals[from]! : 0));
   bool usable(int suspended) => allowSuspended || suspended == 0;
   // 끝에서 걷기 ([EndpointWalk]). 고른 두 역이 서로 갈아타는 역이면(さっぽろ–札幌) 걷기만 하면 되므로 끝에서 걷는 길을 내지 않는다. 고른 역도 그날
   // 영업해야 한다
@@ -1373,6 +1512,27 @@ _Found? _search(
       start(far, walk: place, far: meters);
     }
   }
+  // 바로 앞 역이 한 방향만 서는 역이고, 거기서 떠난 출발역이거나 내리지 못하고 지난 도착역이다. 그 역에서 이리로 오는 칸을 같은 계통으로 탔을 때만이다
+  bool turns(_Step step) {
+    final last = step.before!;
+    final stop = last.seat;
+    if (stop.routeId != step.seat.routeId || !rules.stands(stop) || network.stopDirectionOf(stop.routeId, stop.node, day) == null) return false;
+    if (last.before == null) return last.walk == null;
+    final before = last.before!.seat;
+    return !last.fresh && step.layer == via.length && goal.contains(stop.place) && !rules.arrives(stop, before.node);
+  }
+
+  // 지금 탄 열차를 [own] 안에서 탔다(그 계통의 열차일 수 있다)
+  bool ridesWithin(_Step step, Set<String>? own) {
+    if (own == null || step.bound != null) return true;
+    for (var at = step; at.edge != null; at = at.before!) {
+      final last = at.before!.seat;
+      if (!own.contains(last.node)) return false;
+      if (last.routeId != step.seat.routeId) return true;
+    }
+    return true;
+  }
+
   _Step? arrived;
   while (!heap.isEmpty) {
     final step = heap.take();
@@ -1385,15 +1545,25 @@ _Found? _search(
     }
     final seat = step.seat;
     final place = seat.place;
-    if (fixed?.exit == null && !step.fresh && step.layer == via.length && goal.contains(place) && rules.stands(seat)) {
+    if (fixed?.exit == null && !step.fresh && step.layer == via.length && goal.contains(place) && (step.jump?.alights ?? true) && !(step.jump != null && step.before!.fresh) && rules.arrives(seat, step.before?.seat.node)) {
       arrived = step;
       break;
     }
     final t = step.tally;
-    void go(_Seat to, _Tally tally, int suspended, int layer, {int? onto, SeamInfo? seam, String? edge, bool fresh = false, bool change = false}) {
+    // 출발하거나 경유에서 다시 탄 상태면 떠나는 방향도 한 방향 정차에 막히지 않아야 한다
+    final came = step.before;
+    final again = step.fresh && came != null && identical(came.seat, seat);
+    // 한 방향만 서는 역 때문에 다음 역에서 돌아 탄 자리([turns])
+    final turned = again && step.layer == came.layer;
+    void go(_Seat to, _Tally tally, int suspended, int layer, {int? onto, SeamInfo? seam, String? edge, bool fresh = false, bool change = false, _Jump? jump, Set<String>? bound}) {
       final changes = within != null && change ? step.changes + 1 : step.changes;
       if ((within != null && changes > within.transfers) || !reaches(to.place, tally)) return;
-      final at = state(to, layer, changes, from: fresh ? null : seat.node);
+      final from = jump != null
+          ? _jumpFrom(seat)
+          : bound != null
+              ? _boundFrom(fresh ? null : seat.node)
+              : (fresh ? null : seat.node);
+      final at = state(to, layer, changes, from: from, own: jump != null || bound != null);
       final held = best[at]?.cost;
       if (held != null && held.$1 < tally.weighted) return;
       final cost = _costOf(kind, tally);
@@ -1404,17 +1574,17 @@ _Found? _search(
       }
       // 탄 자리로 같은 계통을 타고 되돌아오지 않는다. 되돌아온 구간은 길이 0이라 빠지고, 그날 서지 않는 자리에서
       // 갈아탄 것처럼 보이게 된다(1960 佃: 土讃線으로 나갔다 돌아와 徳島線)
-      if (!fresh && (best[state(to, layer, changes)]?.taken ?? false)) return;
+      if (!fresh && !turned && (best[state(to, layer, changes)]?.taken ?? false)) return;
       // 다른 계통으로 갈아타면 비용에서 이긴 자리만 정차를 본다
       if (fresh && !identical(to, seat) && !rules.canChange(seat, to)) return;
       heap.add(best[at] = _Step(cost, tally, step.suspended + suspended, to,
-          at: at, fresh: fresh, layer: layer, changes: changes, edge: edge, before: step, onto: onto, seam: seam));
+          at: at, fresh: fresh, layer: layer, changes: changes, edge: edge, before: step, onto: onto, seam: seam, jump: jump, bound: bound));
     }
 
-    _Tally ride(_Seat to, int meters, int stale, int shink) => (
+    _Tally ride(int meters, int kmh, int stale, int shink) => (
       weighted: t.weighted +
           switch (kind) {
-            _CostKind.timed => meters * railKmh ~/ to.kmh,
+            _CostKind.timed => meters * railKmh ~/ kmh,
             _CostKind.trunk when shink > 0 => 0,
             _ => meters,
           },
@@ -1425,15 +1595,14 @@ _Found? _search(
       crossed: t.crossed,
     );
 
-    // 경유에서 다시 탄 상태면 떠나는 방향도 한 방향 정차에 막히지 않아야 한다
-    final came = step.before;
-    final again = step.fresh && came != null && identical(came.seat, seat);
     // 이 노드에 닿으며 경유 층이 오른 상태(경유역을 막 지남)
     final passed = step.layer > 0 && (step.onto ?? came?.layer) == step.layer - 1;
     for (final hop in seat.hops) {
       if (!usable(hop.suspended) || blocked(hop.edge, hop.to)) continue;
       if (only != null && !only.contains(_onlyKey(hop.edge, seat.routeId))) continue;
-      if (again && !rules.leaves(seat, hop.to.node)) continue;
+      if (step.jump case final jump? when !jump.hops.contains(hop.to.node)) continue;
+      if (step.bound case final side? when !side.contains(hop.to.node)) continue;
+      if ((again || (step.fresh && came == null)) && !rules.leaves(seat, hop.to.node)) continue;
       // 타고 온 칸을 바로 되짚기는 막 지난 경유역에서만 된다. 그 계통이 끝나는 막다른 곳이면 열차가 돌아 나가 무게가 없고, 계통 가운데면 내려서
       // 반대 방향을 다시 타는 것이라 환승 무게가 붙는다. 경유가 아닌 곳에서 되짚으면 되돌 수 없는 갈림목을 끝 역까지 갔다 와서 환승 없이 넘어가게 된다
       // (西調布→調布→京王多摩川을 相模原線만으로). 그래야 닫힌 계통에서 경유역까지 갔다 무게 없이
@@ -1441,7 +1610,7 @@ _Found? _search(
       final back = hop.edge == step.edge;
       if (back && !passed) continue;
       final turn = back && seat.hops.length > 1;
-      final rode = ride(hop.to, hop.meters, hop.stale, hop.shink);
+      final rode = ride(hop.meters, hop.kmh, hop.stale, hop.shink);
       go(
         hop.to,
         turn
@@ -1458,19 +1627,30 @@ _Found? _search(
         up(step.layer, hop.to.place, changing: false),
         edge: hop.edge,
         change: turn,
+        bound: step.bound,
       );
+    }
+    // 두 노드가 다른 운행계통 이음: 그 열차가 온 쪽에서 왔으면 내리지 않고 옆 노드의 계통으로 넘어간다. 나가는 쪽은 넘어간 자리에서 [_Jump.hops]만이다
+    if (step.jump == null) {
+      for (final jump in seat.jumps[step.fresh ? '' : came!.seat.node] ?? const <_Jump>[]) {
+        if (rules.idle(seat) || rules.idle(jump.to)) continue;
+        if (!ridesWithin(step, jump.own)) continue;
+        go(jump.to, t, 0, up(step.layer, jump.to.place, changing: false), jump: jump, bound: jump.side);
+      }
     }
     // 막 탄 상태에서는 다시 갈아타지 않는다: 길이 0인 구간이 빠지면서 그날 서지 않는 자리에서 출발·환승하는 것처럼 보인다
     if (step.fresh) continue;
+    // 넘어온 역에 서지 않는 열차(6号線의 西堀端)에서는 내리지도 갈아타지도 못한다
+    if (step.jump case final jump? when !jump.alights) continue;
     // 이관 이음매에서 이어 달린다. 환승 무게 없이 뒤 칸을 실제로 타고 나갈 때만이다
-    for (final seam in seat.seams) {
+    for (final seam in step.bound == null ? seat.seams : const <_Seam>[]) {
       if (!usable(seam.suspended) || blocked(seam.edge, seam.to)) continue;
       if (only != null && !only.contains(_onlyKey(seam.edge, seam.to.routeId))) continue;
       final onto = graph.seatAt(place.node, seam.to.routeId);
       if (rules.idle(seat) || onto == null || rules.idle(onto)) continue;
       go(
         seam.to,
-        ride(seam.to, seam.meters, seam.stale, seam.shink),
+        ride(seam.meters, seam.kmh, seam.stale, seam.shink),
         seam.suspended,
         up(step.layer, seam.to.place, changing: false),
         onto: step.layer,
@@ -1503,7 +1683,7 @@ _Found? _search(
       if (only != null && !only.contains(_onlyKey(hop.edge, hop.to.routeId))) return;
       final onto = graph.seatAt(place.node, hop.to.routeId);
       if (onto == null || !rules.canChange(seat, onto)) return;
-      final rode = ride(hop.to, hop.meters, hop.stale, hop.shink);
+      final rode = ride(hop.meters, hop.kmh, hop.stale, hop.shink);
       go(
         hop.to,
         counted
@@ -1529,7 +1709,7 @@ _Found? _search(
       runOn(hop, counted: false);
     }
     // 같은 노선의 계통 바꿈: 방향을 바꾸지 않고 나갈 때만 G의 환승이 아니다. 다른 후보를 넓혀 찾는 비용(`C_alt`)은 늘 갈아타기로 친다
-    if (timed) {
+    if (timed && step.bound == null) {
       for (final hop in seat.sameLine[came.seat.node] ?? const <_Hop>[]) {
         runOn(hop, counted: true);
       }
@@ -1554,6 +1734,36 @@ _Found? _search(
         change: true,
       );
     }
+    // 한 방향 열차만 서는 역(長崎 昭和町通은 赤迫 방면만)에 반대쪽에서 가거나 그 역에서 반대쪽으로 떠나는 사람은 다음 역에서 내려 돌아 탄다. 그 역 바로 다음 역에서만이다:
+    // 막아 두면 길이 없거나(昭和町通 → 若葉町), 있는 길이 고리를 한 바퀴 돌아(住吉 → 市役所 → 昭和町通) 반대 방향 열차로 온다
+    // 옆 역으로 넘어가는 계통(6号線)은 노선에서 갈라지는 역에서 다른 열차와 갈아탄다: 그 계통의 열차로([_Step.bound]), 또는 그 열차에서 내려 노선을 더 간다
+    void reboard({Set<String>? bound}) => go(
+        seat,
+        (
+          weighted: t.weighted + change,
+          real: t.real,
+          stale: t.stale,
+          shink: t.shink,
+          alt: t.alt + _transferMeters,
+          crossed: t.crossed,
+        ),
+        0,
+        step.layer,
+        fresh: true,
+        change: true,
+        bound: bound,
+      );
+    if (step.edge != null && rules.arrives(seat, came.seat.node)) {
+      final side = step.bound;
+      if (side != null) {
+        if (seat.binds.any((own) => own.containsAll(side)) && seat.hops.any((hop) => !side.contains(hop.to.node))) reboard();
+      } else {
+        for (final own in seat.binds) {
+          if (!own.contains(came.seat.node)) reboard(bound: own);
+        }
+        if (turns(step)) reboard();
+      }
+    }
     // 줄기 찾기의 상한은 비용과 다른 값(alt)을 보므로 그 값도 작아야 대신한다
     final before = left[(step.changes * layers + layer) * graph.places.length + place.index] ??= [];
     String? first;
@@ -1572,6 +1782,7 @@ _Found? _search(
         if (to.routeId == seat.routeId) continue;
         // 서지 않는 자리에서는 갈아타지 못한다. 선로가 이어져 있으면 앉은 채 넘어가고, 되돌지 않는지는 나가는 쪽까지 보아야 하므로 뒤 칸을 함께 탄다
         if (seated(seat, to)) {
+          if (step.jump != null || step.bound != null) continue;
           for (final hop in to.hops) {
             if (rules.crosses(seat, to, before: came.seat.node, after: hop.to.node, dated: dated)) runOn(hop, counted: true, crossed: true);
           }
@@ -1658,8 +1869,8 @@ Journey? _journeyOf(
   final legs = <JourneyLeg>[];
   final legEdges = <List<String>>[];
   final seams = <SeamInfo?>[];
-  final splits = <({int boundary, bool change})>[];
-  ({bool change})? pending;
+  final splits = <({int boundary, bool change, bool turned})>[];
+  ({bool change, bool turned})? pending;
   var start = 0;
   bool close(int end) {
     final first = ordered[start];
@@ -1675,7 +1886,7 @@ Journey? _journeyOf(
       seams.add(first.seam);
       // 경유가 노선(계통)이 바뀌는 자리와 같으면 쪼갬이 아니다. 그 경계의 판정·기본값 그대로다 (DESIGN §6.1)
       if (pending != null && legs.last.routeId == first.route) {
-        splits.add((boundary: legs.length - 1, change: pending!.change));
+        splits.add((boundary: legs.length - 1, change: pending!.change, turned: pending!.turned));
       }
     }
     pending = null;
@@ -1702,13 +1913,20 @@ Journey? _journeyOf(
         if (mark.edge != null) {
           // 경유를 타고 지나감: 그 노드까지가 앞 구간이고 그 노드에서 뒤 구간이 시작한다
           if (!close(at)) return null;
-          pending = (change: via[previous.layer]);
+          pending = (change: via[previous.layer], turned: false);
           start = at;
           continue;
         }
         // 경유에서 같은 계통을 다시 탐
         if (!close(at - 1)) return null;
-        pending = (change: via[previous.layer]);
+        pending = (change: via[previous.layer], turned: false);
+        start = at;
+        continue;
+      }
+      if (mark.route == previous.route && mark.edge == null && mark.seam == null) {
+        // 같은 계통의 다른 열차로 갈아탐(돌아 타기·갈라지는 역의 갈아타기). 경유에서 「여기서 환승」을 켠 것과 같은 쪼갬이다
+        if (!close(at - 1)) return null;
+        pending = (change: true, turned: true);
         start = at;
         continue;
       }
@@ -1726,10 +1944,11 @@ Journey? _journeyOf(
     dated: dated,
     seams: seams.any((seam) => seam != null) ? seams : const [],
     viaSplits: [
-      for (final (:boundary, :change) in splits)
+      for (final (:boundary, :change, :turned) in splits)
         ViaSplit(
           boundary,
           change: change,
+          turned: turned,
           glue: _glues(resolver, legs[boundary], legs[boundary + 1], legEdges[boundary], legEdges[boundary + 1], on),
         ),
     ],
@@ -1767,7 +1986,7 @@ bool _glues(RouteResolver resolver, JourneyLeg a, JourneyLeg b, List<String> edg
   return walked.saved && _sameEdges(walked.edges, [...edgesA, ...edgesB]);
 }
 
-/// 그날 망의 이관 이음 칸 목록(이음 노드, 앞 계통, 뒤 계통, 이관일 꼴). 시험·점검이 이음매 전수를 본다.
+/// 그날 망의 이관 이음 칸 목록(이음 노드, 앞 계통, 뒤 계통, 이관일 꼴). 시험 전용이다: 이음매 전수를 본다. 앱은 부르지 않는다.
 List<({String node, String fromRoute, String toRoute, String? raw})> debugJourneySeams(Network network, DateSpan day) => [
   for (final seat in _graphOf(network, day).seats)
     for (final seam in seat.seams) (node: seat.node, fromRoute: seat.routeId, toRoute: seam.to.routeId, raw: seam.info.raw),

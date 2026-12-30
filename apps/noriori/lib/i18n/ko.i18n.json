@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "불러오기 실패 · 앱 다시 열기 필요"
+    "loadFailed": "불러오기 실패",
+    "reopen": "불러오기 실패 · 앱 다시 열기 필요"
   },
   "common": {
     "jr": "JR",
@@ -84,7 +85,8 @@
       "names": "역 이름",
       "heat": "도도부현",
       "year": "연도"
-    }
+    },
+    "completion": "완주율 $percent"
   },
   "record": {
     "viaService": "$name 탑승",
@@ -267,8 +269,8 @@
   },
   "search": {
     "showOnMap": "지도에서 보기",
-    "hint": "노선이나 역 이름",
-    "prompt": "노선·역 검색",
+    "hint": "노선·역·열차 이름",
+    "prompt": "노선·역·열차 검색",
     "none": "검색 결과 없음",
     "archive": "열람 전용",
     "formerly": "옛 이름 $name",
@@ -278,7 +280,8 @@
     "recentCleared": "검색 기록 지움",
     "removeRecent": "검색 기록에서 삭제",
     "recentRemoved": "검색 기록에서 삭제함",
-    "stationIdleNow": "지금 정차 없음"
+    "stationIdleNow": "지금 정차 없음",
+    "notRecordable": "기록 불가"
   },
   "session": {
     "laps": {
@@ -496,6 +499,7 @@
       "change": "$field: $before → $after",
       "noDate": "날짜 모름",
       "none": "바뀌는 기록 없음",
+      "settings": "설정 포함",
       "unseenDevice": "처음 보는 기기의 기록 포함"
     },
     "unsaved": "병합 전 기록 저장 실패 · 기록 변경 없음",
@@ -517,7 +521,9 @@
     "closedCopiesHint": "닫은 뒤 $days일간 보관",
     "salvageShort": "살리기",
     "exportShort": "내보내기",
-    "exportShareHint": "다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장"
+    "exportShareHint": "다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장",
+    "restoreFailed": "복원 실패 · 기록 변경 없음",
+    "deleteFailed": "삭제 실패"
   },
   "importing": {
     "title": "노리츠부시 기록 가져오기",
@@ -611,7 +617,7 @@
     },
     "n05": {
       "name": "国土数値情報 鉄道時系列データ (N05)",
-      "use": "N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양",
+      "use": "N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치",
       "terms": "국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。"
     },
     "n03": {
@@ -626,7 +632,7 @@
     },
     "gsi": {
       "name": "国土地理院 ベクトルタイル・最適化ベクトルタイル",
-      "use": "현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부",
+      "use": "현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진",
       "terms": "国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成"
     },
     "stationDatabase": {
@@ -693,6 +699,7 @@
     "note": "메모",
     "fromAlighted": "출발역에서 실제로 탔음",
     "toAlighted": "도착역에서 실제로 내렸음",
+    "endClosed": "해당일 승하차 불가",
     "save": "저장",
     "delete": "삭제",
     "unridable": "폐지·개업 전·운휴 또는 미정차 · 기록 변경 없음",
@@ -756,6 +763,7 @@
     "km": "$num / $den km",
     "completeCurrent": "현재 구간 완주",
     "selfScore": "전체 통계 제외 노선 · 이 노선 거리만으로 집계",
+    "selfScoreRoute": "전체 통계 제외 구간 · 이 구간 거리만으로 집계",
     "open": "노선 상세",
     "record": "이 노선 기록하기",
     "clear": "이 노선 탑승 기록 모두 지우기",
@@ -785,6 +793,65 @@
     "none": "해당일 운행하지 않은 운행 계통",
     "failed": "기록할 수 없는 구간 · 날짜 확인 필요"
   },
+  "train": {
+    "kind": "열차",
+    "kinds": {
+      "shinkansen": "신칸센",
+      "ltdExp": "특급",
+      "express": "급행",
+      "rapid": "쾌속",
+      "local": "보통",
+      "liner": "라이너",
+      "sightseeing": "관광",
+      "night": "야간"
+    },
+    "stopsUnknown": "정차역 미확인 · 경로의 모든 역 표시",
+    "partial": "일부 정차",
+    "boardOnly": "승차 전용",
+    "alightOnly": "하차 전용",
+    "cannotAlight": "승차 전용 · 도착역으로 선택 불가",
+    "cannotBoard": "하차 전용 · 출발역으로 선택 불가",
+    "noWay": "이 방향 정차 없음",
+    "fullRoute": "전 구간",
+    "chooseRoute": "경로 선택",
+    "via": "$name 경유",
+    "elsewhere": "다른 역에서 승하차 · 여러 노선 한 번에 기록",
+    "missedLine": "$line $km km",
+    "missed": "$lines 미승차",
+    "oneLine": "노선 1",
+    "through": {
+      "other": "노선 $n · 같은 열차로 직통"
+    },
+    "maybeRunning": "해당일 운행 여부 미확인",
+    "beforeConfirmed": "확인된 기간보다 앞",
+    "none": "그날 탈 수 없는 구간",
+    "atStation": "이 역에 서는 열차",
+    "all": "전체 $n",
+    "onLine": "이 노선을 달리는 열차 · $n",
+    "onLineTitle": "이 노선을 달리는 열차",
+    "pickTitle": "이 구간의 열차",
+    "unset": "정하지 않음",
+    "samePath": "지금 경로와 같음 · $km km",
+    "otherPath": "다른 경로 · $km km ($diff)",
+    "release": "열차 지정 해제",
+    "addFailed": "열차 경로 추가 실패",
+    "released": "$name 경로와 다름 · 열차 표시 해제",
+    "beforeStart": "운행 시작 전 · 저장 불가",
+    "betweenEditions": "운행하지 않은 기간 · 저장 불가",
+    "afterEnd": "운행 종료 · 저장 불가",
+    "stopGone": "$name 정차 없음 · 구간 다시 선택",
+    "pickAgain": "그날 갈 수 없는 구간 · 다시 선택",
+    "wayChanged": "경로 바뀜 · $via",
+    "wayGone": "고른 경유 없음 · 다시 선택",
+    "routeLost": "저장된 경로 없음 · 구간 다시 선택",
+    "holidays": "주말·휴일 운행",
+    "weekdays": "평일 운행",
+    "someDays": "특정일 운행",
+    "holidaysTag": "주말·휴일",
+    "weekdaysTag": "평일",
+    "someDaysTag": "특정일",
+    "labelOff": "$name 표시 해제"
+  },
   "confirmDelete": {
     "ride": "기록 삭제",
     "rides": {
@@ -799,7 +866,8 @@
     "line": "노선 기록 삭제",
     "lineTrimmed": {
       "other": "그중 $n건은 이 노선 구간만 삭제, 나머지 유지"
-    }
+    },
+    "failed": "삭제 실패 · 기록 변경 없음"
   },
   "deleted": {
     "fileOldest": "예전에 가져온 기록",
@@ -874,7 +942,8 @@
     "nearAway": "$km km",
     "openSettings": "설정 열기",
     "openLocation": "위치 설정 열기",
-    "nearOff": "위치 서비스 꺼짐 · 기기 설정에서 켜기 필요"
+    "nearOff": "위치 서비스 꺼짐 · 기기 설정에서 켜기 필요",
+    "nearFailed": "위치 찾기 실패 · 신호 약함"
   },
   "news": {
     "title": "철도망 변경",
@@ -1241,7 +1310,6 @@
     "closed": "폐역",
     "before": "개업 전",
     "otherLines": "이 역의 다른 노선",
-    "unnumbered": "번호 없는 계통 $n",
     "more": "$name 외 $n",
     "nextTo": "이웃 역 $names",
     "visits": "방문 기록",
@@ -1264,6 +1332,7 @@
     "afterMove": "이설 뒤 역",
     "info": "역 정보",
     "pref": "도도부현",
+    "location": "위치",
     "operators": "운영사",
     "lineTypes": "노선 종류",
     "lineNames": "노선별 이름",

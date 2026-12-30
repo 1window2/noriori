@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/bootstrap.dart';
 import 'package:noriori/app/session_providers.dart';
@@ -73,6 +74,39 @@ void main() {
       expect(ios, contains(RegExp('"red": "0x${value.substring(2, 4)}",\\s*"green": "0x${value.substring(4, 6)}",\\s*"blue": "0x${value.substring(6)}"')));
     }
     expect(File('ios/Runner/Base.lproj/LaunchScreen.storyboard').readAsStringSync(), contains('<color key="backgroundColor" name="LaunchBackground"/>'));
+  });
+
+  testWidgets('데이터 팩 확인이 끝나기 전에 세션 앱이 내려가도, 깨진 팩의 로그가 남고 처리되지 않은 오류가 없다', (tester) async {
+    final hash = Completer<bool>();
+    final lines = <String?>[];
+    final print = debugPrint;
+    debugPrint = (message, {wrapWidth}) => lines.add(message);
+    addTearDown(() => debugPrint = print);
+    late Future<void> checking;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [packCheckProvider.overrideWithValue((edition: '2026-12-29.1', verify: () => hash.future))],
+      child: Consumer(builder: (context, ref, _) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => checking = checkPack(ref));
+        return const SizedBox();
+      }),
+    ));
+    await tester.pumpWidget(const SizedBox());
+    hash.complete(false);
+    await checking;
+    await tester.pump();
+    debugPrint = print;
+    expect(tester.takeException(), isNull);
+    expect(lines.single, allOf(contains('깨짐'), contains('2026-12-29.1')));
+  });
+
+  test('iOS 개인정보 명세는 앱이 부르는 필요 사유 API를 모두 적는다', () {
+    final manifest = File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+    String reasonsOf(String api) => RegExp('NSPrivacyAccessedAPICategory$api</string>\\s*<key>NSPrivacyAccessedAPITypeReasons</key>\\s*<array>(.*?)</array>', dotAll: true).firstMatch(manifest)?.group(1) ?? '';
+    // 데이터 팩을 받기 전에 남은 공간을 본다(쓰기 전 확인: E174.1)
+    expect(File('ios/Runner/AppDelegate.swift').readAsStringSync(), contains('volumeAvailableCapacityForImportantUsageKey'));
+    expect(reasonsOf('DiskSpace'), contains('<string>E174.1</string>'));
+    expect(reasonsOf('UserDefaults'), contains('<string>CA92.1</string>'));
+    expect(File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(), contains('PrivacyInfo.xcprivacy in Resources'));
   });
 
   group('백그라운드로 갈 때', () {

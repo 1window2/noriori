@@ -22,17 +22,7 @@ import 'session_date.dart' show PlannedPill, plannedLabel;
 Journey shownJourney(List<RideLeg> legs, String? date) {
   final day = date == null ? null : DateSpan.parse(date);
   return Journey(
-    [
-      for (final leg in legs)
-        JourneyLeg(
-          lineId: leg.lineId.value,
-          routeId: leg.routeId.value,
-          from: leg.fromNode.value,
-          to: leg.toNode.value,
-          meters: 0,
-          direction: leg.direction,
-        ),
-    ],
+    [for (final leg in legs) JourneyLeg.of(leg)],
     day: day,
     dated: day != null,
   );
@@ -116,8 +106,12 @@ class EditRouteCard extends ConsumerWidget {
     required this.today,
     this.ends = (from: true, to: true),
     this.byService = false,
+    this.trainName,
     this.locked,
   });
+
+  /// 고치는 중인 기록의 애칭 열차 이름. 열차가 없거나 이 판에 없는 열차면 null이고 노선 이름을 적는다.
+  final String? trainName;
 
   /// 이어 탄 기록의 가운데 하위라 잠겼으면 그 까닭(§5.2). 누르면 선택기 대신 까닭을 알린다.
   final String? locked;
@@ -195,7 +189,7 @@ class EditRouteCard extends ConsumerWidget {
           date: span,
         );
     // 계통 이름을 읽는 동안과 판에서 뺀 계통으로 남은 기록은 노선 이름이다
-    final shown = shownLineName(service: serviceName, line: lineNames.join(' → '));
+    final shown = shownLineName(train: trainName, service: serviceName, line: lineNames.join(' → '));
     final lineText = shown.service ? t.record.viaService(name: shown.name) : shown.name;
     final kmText = meters == null ? null : t.record.km(km: kmLabelOf(meters, estimated: estimated));
     final meta = [

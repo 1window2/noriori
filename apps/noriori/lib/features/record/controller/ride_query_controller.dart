@@ -6,6 +6,7 @@ import '../../../app/session_providers.dart';
 import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
 import 'ride_filter.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/time_slice.dart';
 
 export 'ride_filter.dart';
 
@@ -83,13 +84,11 @@ final rideServicesProvider = FutureProvider.autoDispose<Map<RideId, Set<String>>
   ).wait;
   final out = <RideId, Set<String>>{};
   // 날이 저마다 다르면 묶음마다 그날 계통을 펼친다. 기록이 많아도 화면이 멎지 않게 끊어 간다
-  final slice = Stopwatch()..start();
+  final slice = TimeSlice();
   for (final group in rideGroups(rides.where((ride) => !ride.isDeleted))) {
     out.addAll(rideServices(network, group, marks: marks, sameNamed: sameNamed));
-    if (slice.elapsedMilliseconds < 8) continue;
-    await Future<void>.delayed(Duration.zero);
+    await slice.rest();
     if (!ref.mounted) return out;
-    slice.reset();
   }
   return out;
 });
@@ -110,12 +109,16 @@ final rideSearchIndexProvider = FutureProvider.autoDispose<RideSearchIndex>((ref
   final lines = {
     for (final ride in rides) ...{...ride.lineIds, ?ride.lineId},
   };
+  // 은퇴한 열차 ID로 적힌 기록도 지금 이름으로 찾는다
+  final trains = {for (final ride in rides) if (ride.namedTrainId case final id?) id.value: network.resolveId(id.value).id};
+  final trainTexts = trains.isEmpty ? const <String, List<String>>{} : await reader.nameTexts('named_train', trains.values.toSet());
   return RideSearchIndex(
     nodes: nodes,
     nodeNames: await reader.nameTexts('node', shown),
     lineNames: await reader.nameTexts('line', lines),
     services: services,
     serviceNames: await reader.nameTexts('service', services.values.expand((ids) => ids)),
+    trainNames: {for (final MapEntry(key: id, value: now) in trains.entries) id: trainTexts[now] ?? const []},
     sections: await reader.lineSections(lines),
   );
 });
@@ -167,10 +170,11 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
   }
   final groupOf = stationGroupOf(network);
   final walks = stationWalkOf(network);
+  final hops = serviceHopsBetween(network);
   return all.whenData((rides) {
     final within = only?.value;
     final arranged = arrangeRides(rides, query,
-        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf, walks: walks);
+        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf, walks: walks, hops: hops);
     return RideListResult(
       rides: arranged.rides,
       units: arranged.units,

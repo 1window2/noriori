@@ -183,6 +183,26 @@ void main() {
       expect(plan('n_mine', 'n_nagatoshi', today), const JourneyMiss(from: JourneyMissReason.suspended, suspendedLines: ['l_mine_line']));
     });
 
+    test('小湊鉄道: 2026년 9월 호우의 운휴는 上総牛久–高滝이 2026-11-21에 끝나고 高滝–上総中野는 이어진다', () {
+      const line = 'l_kominato_railway_line';
+      const stopped = JourneyMiss(from: JourneyMissReason.suspended, to: JourneyMissReason.suspended, suspendedLines: [line]);
+      const beyond = ('n_takataki', 'n_kazusa_nakano_kominato');
+      // 호우 전날: 전 구간이 다닌다
+      expect(legs(find('n_goi_kominato', beyond.$2, '2026-09-20')), ['$line:n_goi_kominato>${beyond.$2}']);
+      for (final day in const ['2026-09-21', '2026-11-20', '2026-11-21']) {
+        expect(legs(find('n_goi_kominato', 'n_kazusa_ushiku', day)), ['$line:n_goi_kominato>n_kazusa_ushiku'], reason: day);
+        expect(plan(beyond.$1, beyond.$2, day), isA<JourneyMiss>(), reason: day);
+      }
+      for (final day in const ['2026-09-21', '2026-11-20']) {
+        expect(plan('n_goi_kominato', 'n_takataki', day), isA<JourneyMiss>(), reason: day);
+      }
+      expect(plan('n_kazusa_kubo', 'n_takataki', '2026-11-20'), stopped);
+      // 재개한 날: 五井에서 高滝까지 한 구간이다
+      final resumed = find('n_goi_kominato', 'n_takataki', '2026-11-21');
+      expect(legs(resumed), ['$line:n_goi_kominato>n_takataki']);
+      expect(resumed.edges.single.fold(0, (sum, edge) => sum + network.edges[edge]!.meters), 23800);
+    });
+
     test('東幡豆→弥富口 날짜 모름: 두 역이 함께 선 마지막 날(①½)의 망이라 三河線 폐지 구간을 쓰지 않는다', () {
       final journey = find('n_higashi_hazu', 'n_yatomiguchi', null);
       expect(journey.day, DateSpan.parse('2006-12-15'));

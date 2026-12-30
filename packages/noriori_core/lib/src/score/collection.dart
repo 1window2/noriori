@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import '../date/period.dart';
 import '../network/line_diagram.dart';
+import '../network/network.dart';
 import '../network/network_data.dart';
 import 'scorer.dart';
 
@@ -50,12 +52,14 @@ String prefBadge(int pref) => 'pref:$pref';
 ///
 /// 지금 완주한 것과 전에 얻은 것의 합이다. 한 번 얻으면 새 역·연장으로 100%가 아니게 되어도 남고,
 /// 그 노선(회사, 도도부현)의 탄 기록을 모두 지우면 사라진다. 노선이 다 폐지되어 현행 점수가 없어져도 남는다.
+/// 현행 점수가 없는 것은 [rode]로 탄 기록이 남았는지 본다([riddenBadges]). 거기에도 없으면(이 판에 없는 ID) 판정할 수 없어 남긴다.
 /// 역대 완주 배지는 없다.
 Set<String> heldBadges(
   Set<String> earned, {
   required Map<String, Score> lines,
   required Map<String, Score> operators,
   required Map<int, Score> prefs,
+  Map<String, bool> rode = const {},
 }) {
   final scores = {
     for (final MapEntry(:key, :value) in lines.entries) lineBadge(key): value,
@@ -66,8 +70,33 @@ Set<String> heldBadges(
     for (final MapEntry(:key, :value) in scores.entries)
       if (value.complete || (value.started && earned.contains(key))) key,
     for (final key in earned)
-      if (!scores.containsKey(key)) key,
+      if (!scores.containsKey(key) && (rode[key] ?? true)) key,
   };
+}
+
+/// 이 판에 있는 노선·회사마다 탄 기록이 남아 있는가(배지의 열쇠로). 지금 없어진 것도 든다.
+/// 넘겨받은 노선이 아니라 그 노선이 가졌던 모든 단위로 본다: 역대 표는 마지막 노선에만 세어, 넘긴 쪽의 기록이 없는 것으로 보인다.
+Map<String, bool> riddenBadges(Network network, {required Map<int, String?> hits, required bool carryover}) {
+  final out = <String, bool>{};
+  for (final attr in network.data.attrs) {
+    final unit = network.unitOf(attr.lineId, attr.edgeId, carryover: carryover);
+    if (unit == null) continue;
+    final rode = hits.containsKey(unit.n);
+    for (final key in [lineBadge(attr.lineId), operatorBadge(attr.operatorId)]) {
+      out[key] = rode || (out[key] ?? false);
+    }
+  }
+  return out;
+}
+
+/// 노선 [lineId]의 구간이 [today]까지 모두 폐지되었는가. 다른 회사로 넘어가 선로가 살아 있으면 폐선이 아니다. 이 판에 없는 노선은 모른다(거짓).
+bool lineAbolished(Network network, String lineId, {required String today}) {
+  final edges = {
+    for (final attr in network.data.attrs)
+      if (attr.lineId == lineId) attr.edgeId,
+  };
+  bool closed(String? end) => end != null && later(end, today) == today;
+  return edges.isNotEmpty && edges.every((edge) => closed(network.endOf(edge)));
 }
 
 /// 지나간 역 수(역 묶음 단위). [nodeHis]는 역과 그 역을 지난 기록의 최소 `effective_hi`다.
@@ -117,9 +146,13 @@ final class RemainingSection {
     required this.meters,
     this.nodes = const [],
     this.operatorId,
+    this.suspended = false,
   });
 
   final String lineId;
+
+  /// 오늘 운휴 중이라 지금은 탈 수 없는 구간(肥薩線 八代–吉松). 폐지가 아니라 남은 구간에는 든다.
+  final bool suspended;
 
   /// 이 구간을 가진 회사. 두 회사가 나눠 가진 노선은 회사 경계에서 구간이 나뉜다. 모르면 null이다.
   final String? operatorId;
@@ -133,6 +166,7 @@ final class RemainingSection {
 
 /// 노선의 안 탄 구간을 이어 붙인다. 폐지되었거나 다른 노선으로 넘어간 구간, 분모 밖(extra·outside) 구간은 뺀다.
 /// 곧 완주·회사별 순서는 분모(현행 완주율)로 정하므로 남은 km도 같은 분모로 맞춘다 (13회차)
+/// 운휴가 시작되고 끝나는 곳에서도 끊는다: 다니는 구간과 이어 붙이면 운휴라고 적을 수 없다 ([RemainingSection.suspended]).
 /// [ownerOf]를 주면 회사가 바뀌는 곳에서 구간을 끊고 [RemainingSection.operatorId]를 채운다 (14회차)
 List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(String edgeId)? ownerOf}) {
   final out = <RemainingSection>[];
@@ -140,7 +174,12 @@ List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(
     final open = route.sections
         .where((section) => !section.ridden && !section.closed && section.held && section.editable && section.normal)
         .toList();
-    for (final joined in joinSections(open, ownerOf: ownerOf)) {
+    final runs = <List<DiagramSection>>[];
+    for (final section in open) {
+      if (runs.isEmpty || runs.last.last.suspended != section.suspended) runs.add([]);
+      runs.last.add(section);
+    }
+    for (final joined in [for (final run in runs) ...joinSections(run, ownerOf: ownerOf)]) {
       final inside = <String>{joined.from, joined.to};
       final edges = joined.edges.toSet();
       for (final section in open) {
@@ -154,6 +193,7 @@ List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(
           meters: joined.meters,
           nodes: inside.toList(),
           operatorId: ownerOf == null || joined.edges.isEmpty ? null : ownerOf(joined.edges.first),
+          suspended: joined.suspended,
         ),
       );
     }

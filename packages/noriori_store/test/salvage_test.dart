@@ -173,6 +173,36 @@ void main() {
       expect(got.unreadable, QuarantineSalvage.tables);
     });
 
+    test('판 번호 자리가 지워진 사본은 표의 꼴로 판을 알아내 모두 읽는다', () async {
+      await seed(rides: 20);
+      final raw = s3.sqlite3.open(userDb.path);
+      raw.execute('PRAGMA user_version = 0');
+      raw.close();
+      file.moveToQuarantine(1000);
+      final got = const QuarantineSalvage().read(file.openCopies);
+      expect(got.unreadable, isEmpty);
+      expect((got.dropped, got.tooNew), (0, false));
+      expect((got.contents.rides.length, got.contents.visits.length, got.contents.trips.length, got.contents.changeNotes.length), (21, 30, 1, 1));
+      expect(got.contents.settings['theme'], 'dark');
+      expect(got.contents.rides.firstWhere((ride) => ride.id == 'r0003').legs, hasLength(2));
+    });
+
+    test('판 번호도 칸 이름의 글자도 깨진 표가 있으면 그 표만 빼고 읽는다', () async {
+      await seed(rides: 5);
+      final raw = s3.sqlite3.open(userDb.path);
+      raw
+        ..execute('PRAGMA user_version = 0')
+        ..execute('PRAGMA writable_schema = ON')
+        ..execute("UPDATE sqlite_master SET sql = replace(sql, 'node_label', CAST(x'41ff42' AS TEXT)) WHERE name = 'visit'")
+        ..execute('PRAGMA writable_schema = OFF')
+        ..close();
+      file.moveToQuarantine(1000);
+      final got = const QuarantineSalvage().read(file.openCopies);
+      expect(got.contents.rides, hasLength(6));
+      expect(got.contents.trips, hasLength(1));
+      expect(got.unreadable, ['visit']);
+    });
+
     test('앱보다 새 스키마의 사본은 읽지 않는다', () async {
       await seed(rides: 3);
       final raw = s3.sqlite3.open(userDb.path);

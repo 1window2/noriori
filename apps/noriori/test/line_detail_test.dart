@@ -116,7 +116,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 15,
+    appBuild: 16,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
@@ -587,8 +587,9 @@ void main() {
     await _frames(tester, 3);
     final state = container.read(serviceSessionProvider);
     expect(state.covers(0), isTrue);
-    expect(state.passes('n_kanda_chuo_main'), isTrue);
-    expect(state.passes('n_takao'), isFalse);
+    int rowOf(String node) => state.stops.indexWhere((s) => s.node == node);
+    expect(state.passes(rowOf('n_kanda_chuo_main')), isTrue);
+    expect(state.passes(rowOf('n_takao')), isFalse);
     expect(findShownContaining('1.3 km'), findsOneWidget);
     expect(findShownContaining('8.3 km'), findsOneWidget);
     await tester.tap(find.text('기록하기'));
@@ -933,7 +934,7 @@ void main() {
     addTearDown(container.dispose);
     await container.read(deviceIdProvider.future);
     final alight = List.filled(journey!.legs.length - 1, true);
-    final change = await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight);
+    final change = (await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight)).change;
     expect(change, isNotNull);
     final rides = change!.after.whereType<Ride>().toList();
     // 이어진 같은 노선 구간은 한 기록이다(DESIGN §6.1)
@@ -982,8 +983,8 @@ void main() {
     }
 
     // 小倉–下関 계통을 확인한 날(2018-09-30) 앞이라 계통이 아니라 선로 근거(C)다
-    test('小倉→下関(2003): 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
-      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('2003-06-01'), today: '2026-11-02')!;
+    test('小倉→下関(1999): 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
+      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('1999-06-01'), today: '2026-11-02')!;
       expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line']);
       final container = rig.container();
       addTearDown(container.dispose);
@@ -991,7 +992,7 @@ void main() {
       final state = await boundary(container, journey, 0);
       expect(state.call?.kind, BoundaryKind.through);
       expect([state.call!.toggle, state.call!.defaultAlighted, state.call!.through], [true, true, true]);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '2003-06-01', alight: [false]);
+      final change = (await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '1999-06-01', alight: [false])).change;
       final rides = change!.after.whereType<Ride>().toList();
       expect(rides, hasLength(2));
       expect([rides[0].fromAlighted, rides[0].toAlighted, rides[1].fromAlighted, rides[1].toAlighted], [true, false, false, true]);
@@ -1039,7 +1040,7 @@ void main() {
       final state = container.read(boundaryCallProvider((journey: journey, index: 0)));
       expect(state.loading, isFalse);
       expect(state.call?.kind, BoundaryKind.passed);
-      final change = await container.read(journeyCommandsProvider).save(journey, title: '名古屋→岩倉', date: '2026-11-02', alight: [state.call!.defaultAlighted]);
+      final change = (await container.read(journeyCommandsProvider).save(journey, title: '名古屋→岩倉', date: '2026-11-02', alight: [state.call!.defaultAlighted])).change;
       final rides = change!.after.whereType<Ride>().toList();
       expect([rides[0].toAlighted, rides[1].fromAlighted], [false, false]);
       expect(roles(rides[0])['n_biwajima_junction'], NodeRole.passed);
@@ -1095,7 +1096,7 @@ void main() {
       expect(state.call!.toggle, isTrue);
       expect(state.call!.defaultAlighted, isTrue);
       for (final alight in [true, false]) {
-        final change = await container.read(journeyCommandsProvider).save(journey, title: '神戸→和田岬', date: '2026-11-02', alight: [alight]);
+        final change = (await container.read(journeyCommandsProvider).save(journey, title: '神戸→和田岬', date: '2026-11-02', alight: [alight])).change;
         final ride = change!.after.whereType<Ride>().single;
         expect([for (final leg in ride.legs) (leg.seq, leg.routeId.value)], [(0, 'r_sanyo_main_line'), (1, 'r_sanyo_main_line_hyogo_wadamisaki')]);
         expect([ride.fromAlighted, ride.toAlighted], [true, true]);
@@ -1131,7 +1132,7 @@ void main() {
     Future<(JourneyCommands, JourneyEditSeed)> saved(ProviderContainer container, Journey journey, {String? date = today, bool notes = true}) async {
       await container.read(deviceIdProvider.future);
       final commands = container.read(journeyCommandsProvider);
-      final change = await commands.save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true));
+      final change = (await commands.save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true))).change;
       final rides = change!.after.whereType<Ride>().toList();
       final key = rides.first.journeyId!;
       if (notes) {
@@ -1660,23 +1661,23 @@ void main() {
     expect(service.title, contains('~'));
   });
 
-  testWidgets('검색: 노선 한정 이름 浜町アーケード는 그 노선 줄이 맨 위이고, 다른 노선 줄에는 맞은 이름을 붙인다 (E1·E4)', skip: _skip != null,
+  testWidgets('검색: 노선 한정 이름 新一宮는 그 노선 줄이 맨 위이고, 다른 노선 줄에는 맞은 이름을 붙인다 (E1·E4)', skip: _skip != null,
       (tester) async {
     for (final (locale, text, title, line) in [
-      (AppLocale.ja, '浜町アーケード', '浜町アーケード', '西浜町'),
-      (AppLocale.ko, '하마노마치아케이드', '하마노마치아케이드', '니시하마노마치'),
-      (AppLocale.ko, '浜町アーケード', '하마노마치아케이드', '니시하마노마치'),
-      (AppLocale.en, 'Hamano-machi Arcade', 'Hamano-machi Arcade', 'Nishihamano-machi'),
+      (AppLocale.ja, '新一宮', '新一宮', '名鉄一宮'),
+      (AppLocale.ko, '신이치노미야', '신이치노미야', '메이테츠이치노미야'),
+      (AppLocale.ko, '新一宮', '신이치노미야', '메이테츠이치노미야'),
+      (AppLocale.en, 'Shin-ichinomiya', 'Shin-Ichinomiya', 'Meitetsu Ichinomiya'),
     ]) {
       LocaleSettings.setLocaleSync(locale);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
       final container = rig.container(locale: locale);
       addTearDown(container.dispose);
       final rows = (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!
-          .where((row) => row.fromNode == 'n_nishihamanomachi')
+          .where((row) => row.fromNode == 'n_meitetsu_ichinomiya')
           .toList();
       expect(rows.first.title, title, reason: '$locale');
-      expect(rows.first.lineId, 'l_hotarujaya_branch_line', reason: '$locale');
+      expect(rows.first.lineId, 'l_okoshi_line', reason: '$locale');
       expect(rows.first.subtitle, isNot(contains(title)), reason: '$locale 제목이 곧 맞은 이름');
       final others = rows.skip(1).toList();
       expect(others, isNotEmpty, reason: '$locale');
@@ -2286,6 +2287,26 @@ void main() {
       expect((await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted), isEmpty);
     });
 
+    testWidgets('켜고 끌 수 없는 자리에서 길게 눌러 끌면 목록이 움직이지 않고 아무 구간도 고르지 않는다', skip: _skip != null, (tester) async {
+      await show(tester);
+      await settle(tester);
+      final rows = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionRow');
+      double offset() => tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      final before = offset(), top = tester.getTopLeft(rows.at(0));
+      final gesture = await tester.startGesture(Offset(top.dx + 40, top.dy - 6));
+      await tester.pump(const Duration(milliseconds: 600));
+      final bottom = tester.getBottomLeft(find.byType(Scaffold).first).dy;
+      for (final y in [tester.getCenter(rows.at(1)).dy, bottom - 20, bottom - 10]) {
+        await gesture.moveTo(Offset(top.dx + 40, y));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(offset(), before);
+      expect([for (final row in tester.widgetList(rows)) (row as dynamic).picked as bool], everyElement(isFalse));
+      await gesture.up();
+      await settle(tester);
+      expect((await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted), isEmpty);
+    });
+
     testWidgets('끝 역 이름은 칸 반을 다 써 오른쪽 끝에 붙고, 접힌 이어짐 단추는 역 이름 왼쪽 끝에 맞으며 km는 첫 줄에 남는다', skip: _skip != null, (tester) async {
       // 좁은 폭·큰 글자로 이어짐 단추가 다음 줄로 접히게 한다
       tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
@@ -2359,6 +2380,28 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Text && plain(w.data).contains('와타라세 계곡선 →')), findsOneWidget);
       expect(findShownContaining('/ 44.1 km'), findsNothing);
       expect(findShownContaining('/ 7.0 km'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('분모 밖 계통의 줄은 0.0 / 0.0 km가 아니라 자체 거리이고, 노선은 집계에 들면 까닭을 적는다', skip: _skip != null, (tester) async {
+      // 임시 열차만 다닌 노선: 까닭은 머리에 한 번만 적는다
+      lineId = 'l_sendai_rinkai_railway_nishiko_line';
+      await show(tester);
+      expect(findShownContaining('/ 0.0 km'), findsNothing);
+      expect(findShownContaining('0.0 / 2.2 km'), findsOneWidget);
+      expect(findShown('전체 통계 제외 노선 · 이 노선 거리만으로 집계'), findsOneWidget);
+      expect(findShown('전체 통계 제외 구간 · 이 구간 거리만으로 집계'), findsNothing);
+      expect(tester.takeException(), isNull);
+      // 집계에 드는 노선의 별선: 그 계통의 줄 아래에 적는다
+      await tester.pumpWidget(const SizedBox());
+      lineId = 'l_yamanote_line';
+      await show(tester);
+      expect(findShown('전체 통계 제외 구간 · 이 구간 거리만으로 집계'), findsNothing);
+      await tester.tap(find.byType(FilterPill).last);
+      await _frames(tester, 6);
+      expect(findShownContaining('/ 0.0 km'), findsNothing);
+      expect(findShownContaining('/ 1.6 km'), findsOneWidget);
+      expect(findShown('전체 통계 제외 구간 · 이 구간 거리만으로 집계'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

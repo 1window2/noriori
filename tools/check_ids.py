@@ -7,7 +7,7 @@
 # 검사: ① 삭제 금지(잠금의 ID가 사라지면 실패. 은퇴 목록에 redirect·split·묘비로 옮겨진 ID만 통과) ② 재사용 금지(은퇴한 ID·edge가 다시 나오면 실패)
 #   ③ 지문(같은 노드의 좌표가 1 km 이상 옮겨짐, 같은 ID의 일본어 이름이 완전히 바뀜, 계통이 다른 노선으로 옮겨짐) ④ redirect 순환·대상 없음(tools/redirects.py)
 #   ⑤ 이름 규칙(공개·기록 ID에 해시·임시 ID·이름에 없는 숫자나 글자 꼬리) ⑥ 잠금에 없는 새 ID·edge(--lock을 돌릴 것) ⑦ 끼운 칸 번호(edge_insert.json new_edge)가 다른 행으로 옮겨짐
-# 잠금에 드는 것: 노드·노선·계통·운행 계통·사업자·열람 전용 ID(추가 전용 목록과 지문), 은퇴 목록, edge 번호(범위로 접음)와 은퇴 edge, 끼운 칸 번호.
+# 잠금에 드는 것: 노드·노선·계통·운행 계통·사업자·열람 전용·이름 있는 열차 ID(추가 전용 목록과 지문), 은퇴 목록, edge 번호(범위로 접음)와 은퇴 edge, 끼운 칸 번호.
 # 역 묶음·환승 묶음·내부 ID는 사용자 기록에 저장하지 않아 잠그지 않는다(꼴·겹침만 본다)
 import sys,os,re,json,math,sqlite3,collections,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ def _json(p):
     with open(p,encoding='utf-8') as f:return json.load(f)
 LOCK=os.path.join(ROOT,'data','ids.lock')
 # 기록 ID 종류 → 그 ID가 사는 master 표
-TABLES={'node':('node',),'line':('line',),'route':('route',),'service':('service',),'operator':('operator',),'archive':('archive_stop','archive_line')}
+TABLES={'node':('node',),'line':('line',),'route':('route',),'service':('service',),'operator':('operator',),'archive':('archive_stop','archive_line'),'named_train':('named_train',)}
 PREFIX=redirects.KINDS
 # 꼴과 겹침만 보는 내부·비기록 ID
 OTHER={'hub':'hub_','station_group':'g_','edge':'e_'}

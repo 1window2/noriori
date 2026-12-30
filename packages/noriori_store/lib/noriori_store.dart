@@ -10,7 +10,7 @@ export 'src/db/user_db.dart' show SchemaStep, UserDb, userSchemaVersion;
 export 'src/pack/network_reader.dart' show NetworkReader;
 export 'src/pack/pack_contract.g.dart';
 export 'src/pack/pack_downloader.dart';
-export 'src/pack/pack_folder.dart' show InstalledPack, PackAssets, PackFolder, PackUnavailable;
+export 'src/pack/pack_folder.dart' show InstalledPack, PackAssets, PackFolder, PackUnavailable, waitingEdition;
 export 'src/pack/pack_manifest.dart' show PackFile, PackManifest;
 export 'src/pack/pack_meta.dart' show PackMeta, checkPackContract;
 export 'src/pack/pack_unzip.dart' show packArchiveLimit, packArchiveName, unsafeEntryName;

@@ -9,6 +9,9 @@ extension type const RouteId(String value) implements String {}
 
 extension type const ServiceId(String value) implements String {}
 
+/// 애칭 열차(`named_train.id`). 운행 계통([ServiceId])과 다른 종류다.
+extension type const NamedTrainId(String value) implements String {}
+
 extension type const TripId(String value) implements String {}
 
 extension type const RideId(String value) implements String {}

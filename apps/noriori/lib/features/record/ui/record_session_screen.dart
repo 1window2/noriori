@@ -10,7 +10,9 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/marquee_text.dart';
 import '../../../app/widgets/name_value_text.dart';
 import '../../../app/widgets/pills.dart';
@@ -192,7 +194,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     _restoreRun = run;
     try {
       double? lastMax;
-      for (var step = 0; step < _revealSteps; step++) {
+      for (var step = 0; step < revealSteps; step++) {
         await WidgetsBinding.instance.endOfFrame;
         if (!mounted || run != _revealRun || !_lines.hasClients) return;
         final max = _lines.position.maxScrollExtent;
@@ -216,7 +218,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     return mounted && run == _revealRun;
   }
 
-  /// 고른 역까지 옮긴다. 줄 높이가 제각각이라 그릴 때까지 다가간다.
+  /// 고른 역까지 옮긴다 ([revealRow]).
   Future<void> _reveal(int seq) async {
     final run = ++_revealRun;
     // 먼저 한 프레임을 그려 받은 줄이 화면 목록(_shown)에 들어오게 한다. 노선을 넘어가면 옮기라는 요청이 새 줄의 그리기보다 먼저 와서
@@ -237,29 +239,17 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     }
     if (target < 0) return;
     setState(() => _focusLine = target);
-    for (var step = 0; step < _revealSteps; step++) {
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || run != _revealRun || !_lines.hasClients) return;
-      final found = _focusKey.currentContext;
-      if (found != null) {
-        await Scrollable.ensureVisible(found, alignment: 0.3, duration: Duration.zero);
-        return;
-      }
-      // 줄 높이는 그려 본 줄의 평균으로 어림한다(역 줄·분기 줄·안내 상자의 높이가 다르다). 아직 재지 못했으면 역 줄 높이다
-      final position = _lines.position;
-      final row = _lastBuilt > 0 ? (position.pixels + position.viewportDimension) / (_lastBuilt + 1) : 56.0;
-      final jump = (target - _lastBuilt) * row;
-      _lines.jumpTo((_lines.offset + jump).clamp(0.0, position.maxScrollExtent));
-    }
-    // 다가가기를 다 쓰고도 그 줄을 그리지 못했다. 조용히 끝내지 않고 남긴다 (9회차 앱 2차 점검 B11과 같은 꼴)
-    LimitWatch.hit('역으로 옮기기: $_revealSteps번 안에 줄 $target을 그리지 못함');
+    await revealRow(
+      scroll: _lines,
+      rowKey: _focusKey,
+      target: target,
+      lastBuilt: () => _lastBuilt,
+      alive: () => mounted && run == _revealRun,
+    );
   }
 
   /// 두 줄 머리글의 작은 단추 하나의 폭.
   static const _stackButtons = 40.0;
-
-  /// 옮기기가 다가가는 횟수의 한도. 닿으면 [LimitWatch]에 남는다.
-  static const _revealSteps = 12;
 
   @override
   void dispose() {
@@ -284,11 +274,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   }
 
   Future<void> _editDate(RecordSessionController controller, String? current) async {
-    final result = await showDialog<DateAnswer>(
-      context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
-    );
-    if (result == null) return;
+    final result = await askRideDate(context, ref, current);
+    if (result == null || !mounted) return;
     await _setDate(controller, result.value);
   }
 
@@ -438,7 +425,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final big = scaler.scale(1) > 1.0;
     final minTitle = SessionDateChip.minTitle(context);
     // 뒤로 단추를 뺀 머리글 폭. 가로 화면의 노치 여백은 머리글이 스스로 비운다
-    final headRoom = MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal - kToolbarHeight;
+    final headRoom = appBarTitleWidth(context);
     double besideRow(String label) => headRoom - 8 - SessionDateChip.widthOf(context, label) - kMinInteractiveDimension * 2 - 4;
     double besideStack(String label) => headRoom - 8 - 4 - math.max(SessionDateChip.widthOf(context, label), _stackButtons * 2);
     final cramped = !big && besideRow(chipDay) < minTitle;
@@ -817,7 +804,7 @@ class _TempNotice extends StatelessWidget {
               for (final w in state.tempWindows)
                 FilterPill(
                   label: label(w),
-                  selected: day != null && w.from.compareTo(day) <= 0 && day.compareTo(w.to) < 0,
+                  selected: inWindow(day, w),
                   onTap: () => onDay(w.from),
                 ),
             ],

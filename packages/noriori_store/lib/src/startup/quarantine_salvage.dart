@@ -90,7 +90,7 @@ final class QuarantineSalvage {
     }
     try {
       final version = _userVersion(db);
-      if (version != null && version > appUserVersion) {
+      if (version > appUserVersion) {
         return const Salvaged(contents: _nothing, unreadable: [], dropped: 0, tooNew: true);
       }
       final unreadable = <String>[];
@@ -114,7 +114,7 @@ final class QuarantineSalvage {
         'change_report': read['change_report'],
       };
       // 옛 스키마의 파일은 백업과 같은 단계로 올린다. 단계가 없으면 읽지 못한 파일이다
-      for (var at = version ?? appUserVersion; at < appUserVersion; at++) {
+      for (var at = version < 1 ? _shapeVersion(db) : version; at < appUserVersion; at++) {
         final step = steps[at];
         if (step == null) return const Salvaged(contents: _nothing, unreadable: tables, dropped: 0);
         shaped = step(shaped);
@@ -129,15 +129,45 @@ final class QuarantineSalvage {
     }
   }
 
-  /// 머리말도 못 읽는 파일은 버전을 모른다. 지금 스키마로 보고 표를 읽어 본다.
-  static int? _userVersion(s3.Database db) {
+  /// 파일이 적은 스키마 판. 머리말을 못 읽거나 그 자리가 지워졌으면 0이다. 우리 앱의 판은 1부터라 0은 모르는 것이다.
+  static int _userVersion(s3.Database db) {
     try {
-      return db.select('PRAGMA user_version').single.values.first as int?;
+      return db.select('PRAGMA user_version').single.values.first as int? ?? 0;
     } on s3.SqliteException {
-      return null;
+      return 0;
     } on FormatException {
-      return null;
+      return 0;
     }
+  }
+
+  /// 판을 모르는 파일의 판을 표의 꼴로 찾는다. 판마다 더한 칸이 있으면 적어도 그 판이다(마이그레이션 `user_db.dart`와 같은 차례).
+  /// 칸 목록도 못 읽으면 지금 판으로 보고 표를 읽은 그대로 쓴다.
+  int _shapeVersion(s3.Database db) {
+    Set<String> columns(String table) {
+      try {
+        return {for (final row in db.select('PRAGMA table_info("$table")')) '${row['name']}'};
+      } on s3.SqliteException {
+        return const {};
+      } on FormatException {
+        // 칸 이름의 글자가 깨졌다(UTF-8이 아님)
+        return const {};
+      }
+    }
+
+    final ride = columns('ride'), leg = columns('ride_leg'), visit = columns('visit');
+    if (ride.isEmpty && leg.isEmpty && visit.isEmpty) return appUserVersion;
+    final version = ride.contains('named_train_id')
+        ? 7
+        : leg.contains('shown_service_id')
+            ? 6
+            : ride.contains('journey_id')
+                ? 4
+                : visit.contains('tone')
+                    ? 3
+                    : columns('photo').isEmpty
+                        ? 2
+                        : 1;
+    return version < appUserVersion ? version : appUserVersion;
   }
 
   /// 읽은 데까지의 행과, 끝까지 읽었는가. UTF-8이 아닌 글자가 든 행도 거기서 끊긴 것으로 본다.

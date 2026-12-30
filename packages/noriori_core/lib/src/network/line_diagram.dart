@@ -87,6 +87,22 @@ final class DiagramSection {
 
   /// 집계 단위가 없는 구간은 고칠 수 없다.
   bool get editable => units.isNotEmpty;
+
+  DiagramSection _rode() => DiagramSection(
+        routeId: routeId,
+        from: from,
+        to: to,
+        edges: edges,
+        units: units,
+        meters: meters,
+        ridden: true,
+        closed: closed,
+        suspended: suspended,
+        endYear: endYear,
+        held: held,
+        counted: counted,
+        normal: normal,
+      );
 }
 
 final class RouteDiagram {
@@ -96,6 +112,7 @@ final class RouteDiagram {
     required this.sections,
     required this.current,
     required this.allTime,
+    required this.selfScore,
     this.successorLineId,
   });
 
@@ -106,6 +123,12 @@ final class RouteDiagram {
   final List<DiagramSection> sections;
   final Score current;
   final Score allTime;
+
+  /// 분모 밖(extra) 구간도 센 이 계통 자체의 진행률. 분모에 드는 구간이 없는 계통([outside])이 쓴다
+  final Score selfScore;
+
+  /// 이 노선이 가진 구간이 모두 분모 밖이다(임시 운행만 있던 仙台西港線, 별선·단락선 지선). 화면은 [allTime](0 / 0) 대신 [selfScore]를 보인다 (DESIGN §2.8 O)
+  bool get outside => allTime.denUnits == 0 && selfScore.denUnits > 0;
 
   /// 승계 켬에서 이 계통의 구간이 모두 뒤 노선 것이면 그 노선. 화면은 진행률(0 / 0) 대신 그 노선으로 가는 안내를 보인다 (10-2회차 D2)
   final String? successorLineId;
@@ -147,11 +170,10 @@ LineDiagram lineDiagram(
     final routeUnits = <int, NetUnit>{};
     final sections = <DiagramSection>[];
     final heldUnits = <int, NetUnit>{};
-    // 뒤 노선이 이어받은 단위 → 그 노선 (승계 켬)
+    // 뒤 노선이 이어받은 단위 → 그 노선
     final handed = <String, int>{};
     for (final (at, cell) in cells.indexed) {
       final units = <int>{};
-      final liveUnits = <int>{};
       var held = false;
       var counted = false;
       var normal = false;
@@ -161,9 +183,9 @@ LineDiagram lineDiagram(
         final unit = network.unitOf(lineId, edge, carryover: carryover);
         if (unit == null) continue;
         units.add(unit.n);
-        // 승계 켬에서 단위는 마지막으로 가진 노선의 것이다. 노선별 집계와 같은 표로 거른다 (Network.latestOwners)
+        // 단위는 마지막으로 가진 노선의 것이다. 노선별 집계와 같은 표로 거른다 (Network.latestOwnersOf)
         if (!network.ownsLast(lineId, unit, carryover: carryover)) {
-          final to = network.latestOwners[unit.n]!.lineId;
+          final to = network.latestOwnersOf(carryover: carryover)[unit.n]!.lineId;
           handed[to] = (handed[to] ?? 0) + unit.meters;
           continue;
         }
@@ -172,7 +194,6 @@ LineDiagram lineDiagram(
         routeUnits[unit.n] = unit;
         seen[unit.n] = unit;
         if (!live.contains(edge)) continue;
-        liveUnits.add(unit.n);
         if (network.attrsOf(edge, lineId).any((attr) => stateOfPeriod(day, attr.period) == PeriodState.yes)) {
           held = true;
           heldUnits[unit.n] = unit;
@@ -186,7 +207,10 @@ LineDiagram lineDiagram(
         units: units,
         // 이 노선 시대의 길이다. 이관 때 km가 바뀐 칸은 앞 노선에서 옛 km다
         meters: network.metersOf(live.isEmpty ? cell : live, lineId: lineId),
-        ridden: (live.isEmpty ? units : liveUnits).any(hits.containsKey),
+        ridden: _covered(raw[at].node, raw[at + 1].node, [
+          for (final edge in live.isEmpty ? cell : live)
+            if (network.unitOf(lineId, edge, carryover: carryover) case final unit?) (network.edges[edge]!, unit),
+        ], hits),
         closed: live.isEmpty,
         suspended: live.isNotEmpty && live.every((edge) => network.lifeOn(edge, day) == LifeState.suspended),
         endYear: live.isEmpty ? _endYear(network, lineId, cell) : null,
@@ -197,6 +221,7 @@ LineDiagram lineDiagram(
     }
     Score of(Iterable<NetUnit> units, ScoreBasis basis) =>
         computeScore(units: units, hits: hits, basis: basis, today: today);
+    _fillSplits(network, sections);
     if (raw.length < 2) continue; // 표시 역이 없는 연결 계통은 그릴 것이 없다
     // 오늘 모든 칸이 폐지된 지선·옛 선형만 본선 km에 맞춘다
     final stops = routeId == main || main == null || !sections.every((section) => section.closed) ? raw : _alignKm(network, main, raw);
@@ -210,24 +235,67 @@ LineDiagram lineDiagram(
       sections: sections,
       current: of(heldUnits.values, const BasisCurrent()),
       allTime: of(routeUnits.values, const BasisAllTime()),
+      selfScore: _selfScore(routeUnits.values, hits),
       successorLineId: successor,
     ));
   }
-  var done = 0;
-  var total = 0;
-  var doneUnits = 0;
-  for (final unit in seen.values) {
-    total += unit.meters;
-    if (hits.containsKey(unit.n)) {
-      done += unit.meters;
-      doneUnits++;
+  return LineDiagram(lineId: lineId, routes: diagrams, selfScore: _selfScore(seen.values, hits));
+}
+
+/// 분모 등급과 상관없이 [units] 자체의 거리로 센 진행률
+Score _selfScore(Iterable<NetUnit> units, Map<int, String?> hits) {
+  final ridden = units.where((unit) => hits.containsKey(unit.n));
+  int meters(Iterable<NetUnit> some) => some.fold(0, (sum, unit) => sum + unit.meters);
+  return Score(numMeters: meters(ridden), denMeters: meters(units), numUnits: ridden.length, denUnits: units.length);
+}
+
+/// 나뉜 역의 두 자리를 잇는 0 km 칸([Network.isSplitCell])뿐인 구간은 분모 단위가 없어 탄 기록이 쌓이지 않는다. 옆 구간을 탔으면 그 역까지 온 것이므로 탄 것으로
+/// 그린다: 그대로 두면 다 탄 노선에도 안 탄 칸이 하나 남는다. 진행률·남은 구간에는 들지 않고 고칠 수도 없다([DiagramSection.editable])
+void _fillSplits(Network network, List<DiagramSection> sections) {
+  final split = [
+    for (final section in sections)
+      section.edges.isNotEmpty && section.edges.every(network.isSplitCell),
+  ];
+  // 이어진 0 km 칸 너머의 첫 구간을 탔는가
+  bool rode(int at, int step) {
+    for (var i = at + step; i >= 0 && i < sections.length; i += step) {
+      if (!split[i]) return sections[i].ridden;
+    }
+    return false;
+  }
+
+  for (final (i, section) in sections.indexed.toList()) {
+    if (split[i] && (rode(i, -1) || rode(i, 1))) sections[i] = section._rode();
+  }
+}
+
+/// 탄 칸만으로 [from]에서 [to]까지 이어지는가. 이 구간의 `탐` 판정이다. 뒤 노선이 이어받은 단위도 같은 선로라 함께 본다.
+///
+/// 칸 하나라도 탔는지로 보면 숨은 분기점을 낀 구간이 틀린다: 名鉄名古屋–犬山 기록은 名古屋–枇杷島分岐点만 지나는데 名古屋–東枇杷島를
+/// 탄 구간으로 봐 남은 구간에서 사라졌다. 칸을 모두 탔는지로 보면 끝 역 밖의 숨은 분기점까지 붙은 첫 칸(犬山線 枇杷島分岐点–下小田井–中小田井)과
+/// 차례로 갈아 끼운 옛 선형(松戸線 前原–新津田沼(旧))은 그 구간을 타도 탄 구간이 되지 않는다.
+/// 분모에 드는 칸이 있으면 그것만 본다. 모두 타도 두 역이 이어지지 않는 구간(옮긴 역의 옛 자리에서 지금 역까지, 中央本線 みどり湖–塩尻(旧))은 걸친 칸을
+/// 하나라도 탔으면 탄 구간이다
+bool _covered(String from, String to, List<(NetEdge, NetUnit)> edges, Map<int, String?> hits) {
+  final normal = [for (final item in edges) if (item.$2.normal) item];
+  final cells = normal.isEmpty ? edges : normal;
+  final open = [for (final (edge, unit) in cells) if (hits.containsKey(unit.n)) edge];
+  if (open.isEmpty) return false;
+  return _joined(from, to, open) || !_joined(from, to, [for (final (edge, _) in cells) edge]);
+}
+
+/// [edges]만 밟아 [from]에서 [to]까지 갈 수 있는가.
+bool _joined(String from, String to, List<NetEdge> edges) {
+  final seen = {from};
+  for (var grew = true; grew;) {
+    grew = false;
+    for (final edge in edges) {
+      if (seen.contains(edge.from) == seen.contains(edge.to)) continue;
+      seen.addAll([edge.from, edge.to]);
+      grew = true;
     }
   }
-  return LineDiagram(
-    lineId: lineId,
-    routes: diagrams,
-    selfScore: Score(numMeters: done, denMeters: total, numUnits: doneUnits, denUnits: seen.length),
-  );
+  return seen.contains(to);
 }
 
 /// 본선을 갈아 끼운 옛 선형(오늘 모든 칸이 폐지된 계통)의 km를 본선 km에 맞춘다. 계통 km는 그 계통 기점에서 잰 값이라 본선 옆에 그대로 적으면
@@ -403,7 +471,7 @@ final class SoloLine {
   const SoloLine({
     required this.edges,
     required this.ridden,
-    required this.groups,
+    required this.sites,
     required this.nodes,
     this.closedNodes = const {},
     this.endNodes = const {},
@@ -412,7 +480,9 @@ final class SoloLine {
 
   final Set<int> edges;
   final Set<int> ridden;
-  final Set<int> groups;
+
+  /// 이 노선 역들의 지도 자리 번호(타일 `g`, [Network.siteOf]).
+  final Set<int> sites;
   final Set<String> nodes;
 
   /// 이 노선에서 오늘 서지 않는 폐역 노드. 단독 보기의 저배율 GeoJSON 이름표가 폐선 끄기·흐림 표시에 쓴다.
@@ -434,7 +504,7 @@ SoloLine soloLine(
 }) {
   final edges = <int>{};
   final ridden = <int>{};
-  final groups = <int>{};
+  final sites = <int>{};
   final nodes = <String>{};
   final openNodes = <String>{};
   final data = network.data;
@@ -442,15 +512,14 @@ SoloLine soloLine(
     for (final stop in route.stops) {
       nodes.add(stop.node);
       if (!stop.gone) openNodes.add(stop.node);
-      final group = data.groupNumbers[data.nodeGroups[stop.node]];
-      if (group != null) groups.add(group);
+      if (network.siteOf(stop.node) case final site?) sites.add(site);
     }
     for (final section in route.sections) {
       for (final id in section.edges) {
         final edge = network.edges[id]!;
         edges.add(edge.n);
         final unit = network.unitOf(diagram.lineId, id, carryover: carryover);
-        if (unit != null && hits.containsKey(unit.n)) ridden.add(edge.n);
+        if (unit != null ? hits.containsKey(unit.n) : section.ridden && network.isSplitCell(id)) ridden.add(edge.n);
       }
     }
   }
@@ -479,7 +548,7 @@ SoloLine soloLine(
   return SoloLine(
     edges: edges,
     ridden: ridden,
-    groups: groups,
+    sites: sites,
     nodes: nodes,
     closedNodes: nodes.difference(openNodes),
     endNodes: endNodes,
@@ -545,34 +614,33 @@ Ride? restorableRide(
 
 /// 켜기에서 되살릴 조각이 없을 때: 그 구간만 있는 날짜 없는 기록. 끝은 통과다 (DESIGN §8.2).
 ///
-/// 어느 방향으로도 그 구간이 나오지 않으면 null이다.
+/// 어느 방향으로도 그 구간이 나오지 않으면 null이다. 끝 역이 구간의 두 역이 아닐 수 있어 이름표는 [stationLabel]로 묻는다.
 Ride? sectionRide(
   Network network,
   DiagramSection section, {
   required RideId id,
   required String lineLabel,
-  required String fromLabel,
-  required String toLabel,
+  required String Function(String node) stationLabel,
   required String datasetVersion,
   required String deviceId,
   required int now,
 }) {
   final interpreter = RideInterpreter(network);
   final route = network.routes[section.routeId]!;
-  Ride build(String? direction, String? asOf) => Ride(
+  Ride build(String? direction, String? asOf, (String, String) ends, {required bool back}) => Ride(
         rideId: id,
         legs: [
           RideLeg(
             seq: 0,
             lineId: LineId(route.lineId),
             routeId: RouteId(route.id),
-            fromNode: NodeId(section.from),
-            toNode: NodeId(section.to),
+            fromNode: NodeId(back ? ends.$2 : ends.$1),
+            toNode: NodeId(back ? ends.$1 : ends.$2),
             direction: direction,
             resolveAsOf: asOf,
             lineLabel: lineLabel,
-            fromLabel: fromLabel,
-            toLabel: toLabel,
+            fromLabel: stationLabel(back ? ends.$2 : ends.$1),
+            toLabel: stationLabel(back ? ends.$1 : ends.$2),
           ),
         ],
         datasetVersion: datasetVersion,
@@ -586,17 +654,38 @@ Ride? sectionRide(
     final derived = interpreter.ride(ride);
     if (derived.status != ResolveStatus.ok || derived.edges.isEmpty) return false;
     final want = {for (final edge in section.edges) network.edges[edge]!.n};
-    return derived.edges.every((hit) => want.contains(hit.edge));
+    // 구간의 단위(지금 다니는 선로)를 타야 켜진다. 없어진 선로만 지나는 기록(塩尻(旧)–塩尻)은 켜도 안 탄 것으로 남는다
+    return derived.edges.every((hit) => want.contains(hit.edge)) &&
+        derived.edges.any((hit) => section.units.contains(hit.unitOn) || section.units.contains(hit.unitOff));
   }
 
-  for (final direction in route.closed ? const [seqUp, seqDown] : const <String?>[null]) {
-    final plain = build(direction, null);
-    if (covers(plain)) return plain;
-    // 평행 구간이면 가장 최근 경로로 잡는다
-    final options = interpreter.expansions(plain).first.options;
-    if (options.isNotEmpty) {
-      final latest = build(direction, options.last.asOf);
-      if (covers(latest)) return latest;
+  // 옮긴 역의 옛 자리와 새 역은 함께 있던 날이 없어 두 역 사이를 탈 수 없다(中央本線 みどり湖–塩尻(旧), 井川線 ダム 수몰 구간).
+  // 그때는 구간에 든 선로 하나의 두 끝으로 켠다. 지금 다니는 선로가 먼저다
+  final stops = {for (final stop in network.stops(route.id)) stop.node};
+  final pieces = [
+    for (final closed in const [false, true])
+      for (final edge in section.edges.map((id) => network.edges[id]!))
+        if (network.closedEdges.contains(edge.n) == closed) edge,
+  ];
+  final spans = [
+    (section.from, section.to),
+    for (final edge in pieces)
+      if (stops.contains(edge.from) && stops.contains(edge.to)) (edge.from, edge.to),
+  ];
+  for (final ends in spans) {
+    // 계통 차례대로는 탈 수 없는 구간이 있다: 거꾸로만 도는 고리(ディズニーリゾートライン), 한 방향 열차만 서는 역(長崎 昭和町通, 富山 中町（西町北）).
+    // 그때는 두 역을 맞바꿔 한 번 더 본다
+    for (final back in const [false, true]) {
+      for (final direction in route.closed ? const [seqUp, seqDown] : const <String?>[null]) {
+        final plain = build(direction, null, ends, back: back);
+        if (covers(plain)) return plain;
+        // 평행 구간이면 가장 최근 경로로 잡는다
+        final options = interpreter.expansions(plain).first.options;
+        if (options.isNotEmpty) {
+          final latest = build(direction, options.last.asOf, ends, back: back);
+          if (covers(latest)) return latest;
+        }
+      }
     }
   }
   return null;

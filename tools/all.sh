@@ -54,11 +54,14 @@ else
   python3 -I tools/gen_stamp.py --check
 fi
 python3 -I tools/compile.py | tail -1 | cut -c1-420
-if command -v tippecanoe >/dev/null; then
+# 타일을 못 만들면 rail.pmtiles와 manifest.json이 옛 판 그대로 남아 뒤 단계가 낡은 팩을 본다. 일부러 건너뛸 때만 NORIORI_SKIP_TILES=1
+if [ "$NORIORI_SKIP_TILES" = 1 ]; then
+  echo 'NORIORI_SKIP_TILES=1: rail.pmtiles와 manifest.json을 다시 만들지 않습니다'
+elif command -v tippecanoe >/dev/null; then
   python3 -I tools/gen_glyphs.py | tail -1
   python3 -I tools/gen_tiles.py | tail -1
 else
-  echo 'tippecanoe가 없어 rail.pmtiles와 manifest.json을 만들지 않습니다'
+  echo '[실패] tippecanoe가 없어 rail.pmtiles와 manifest.json을 만들 수 없습니다. 타일 없이 데이터만 볼 때는 NORIORI_SKIP_TILES=1을 줍니다'; exit 1
 fi
 # 검사 단계는 하나가 실패해도 끝까지 돌려 실패를 한 번에 모은다. 단계마다 전체 출력은 build/logs/<단계>.log에 남기고 화면에는 끝 줄만 보인다.
 # 빌드를 고칠 때마다 첫 실패 하나씩만 드러나 전체 빌드를 거듭하지 않게 한다 (5회차 2026-11-24)
@@ -74,6 +77,16 @@ check() {
 check test_checks python3 -I tools/test_checks.py
 # 도구가 함께 쓰는 함수가 틀린 입력을 말없이 지나치지 않는가
 check test_tools python3 -I tools/test_tools.py
+# N05의 해 999(모름)를 숫자로 견주어 역을 흘리지 않는가. 원본 없이 돌아 CI에서도 본다
+check test_n05_years python3 -I tools/test_n05_years.py
+# 선 끝 다듬기가 접속점을 끊지 않고, 분리 승강장 규칙이 이어지는 종점을 건드리지 않는가
+check test_line_ends python3 -I tools/test_line_ends.py
+# 전국 선형 규칙(남의 선로·가지·역 점·덧선·곁가지·이음 단·옛 틈·점 겹침·차례)이 지어낸 선에서 걸릴 것만 거는가
+check test_line_audit python3 -I tools/test_line_audit.py
+# 노면전차·환승역 규칙(tools/interchange_rules.py)을 지어낸 도시로 본다
+check test_interchange_rules python3 -I tools/test_interchange_rules.py
+# 역 묶음·환승·역 점 규칙(tools/station_rules.py)도 같다
+check test_station_rules python3 -I tools/test_station_rules.py
 check verify python3 -I tools/verify.py
 check check_geometry python3 -I tools/check_geometry.py
 # 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)
@@ -87,6 +100,10 @@ check test_color_rule python3 -I tools/test_color_rule.py
 check test_audit_services python3 -I tools/test_audit_services.py
 # 역 번호 감사(tools/audit_station_number.py)도 같다
 check test_audit_station_number python3 -I tools/test_audit_station_number.py
+# 표 사이의 기간 감사(tools/audit_time.py)도 같고, 컴파일러의 조회 차례·스키마 키의 NULL·감사의 except도 본다
+check test_audit_time python3 -I tools/test_audit_time.py
+# 이름 있는 열차·직통 띠 감사(tools/audit_named_trains.py)도 같다
+check test_audit_named_trains python3 -I tools/test_audit_named_trains.py
 # AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가
 check test_altstore_source python3 -I tools/test_altstore_source.py
 # 앱 시뮬 시나리오와 불변식. 위반이 하나라도 있으면 실패다 (ARCHITECTURE §0.1, §4.4)

@@ -5218,7 +5218,6 @@
 - {"edge": "e_011652", "km": 2.8, "source": "wikipedia:107417276"}
 - {"edge": "e_011653", "km": 1.6, "source": "wikipedia:107417276"}
 - {"edge": "e_011654", "km": 1.3, "source": "wikipedia:107417276"}
-- {"edge": "e_011655", "km": 0.4, "source": "wikipedia:105491115"}
 - {"edge": "e_011656", "km": 0.7, "source": "wikipedia:105491115"}
 - {"edge": "e_011657", "km": 1.3, "source": "wikipedia:105491115"}
 - {"edge": "e_011658", "km": 1.2, "source": "wikipedia:105491115"}
@@ -7114,7 +7113,7 @@
 - {"edge": "e_013548", "km": 0.3, "source": "wikipedia:105517988"}
 - {"edge": "e_013549", "km": 0.4, "source": "wikipedia:105517988"}
 - {"edge": "e_013550", "km": 0.4, "source": "wikipedia:105517988"}
-- {"edge": "e_013551", "km": 0.4, "source": "n05_estimate"}
+- {"edge": "e_013551", "km": 0.3, "source": "n05_estimate"}
 - {"edge": "e_013552", "km": 0.2, "source": "n05_estimate"}
 - {"edge": "e_013553", "km": 0.6, "source": "n05_estimate"}
 - {"edge": "e_013554", "km": 0.3, "source": "research_r5"}

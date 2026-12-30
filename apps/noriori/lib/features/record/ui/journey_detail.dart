@@ -14,11 +14,12 @@ import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 import 'journey_choice_tile.dart' show kmStopsText;
 import 'line_mark.dart';
+import 'line_search_screen.dart' show TaggedTitle;
 import 'walk_text.dart';
 
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (DESIGN §6.1 「경로 상세」).
 // 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
-// - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 점 없음, 도보 = 줄기를 끊고 주황 점선.
+// - 점: 내림·처음·끝 = 꽉 찬 점, 직통(내리지 않음) = 빈 고리, 통과 고정 = 펼친 통과역과 같은 작은 흰 점, 도보 = 줄기를 끊고 주황 점선.
 // - 출발·도착에서 걷기: 기록되지 않는 자리라 줄기 밖이다. 고른 역은 흐린 고리([JourneyEndStationRow]), 그 사이는 주황 점선 한 줄
 //   ([JourneyEndWalkBand])이고 누를 수 없다.
 // - 역 사이 구간 띠: 배지(없으면 색 칩) + 이름 · km · n개 역. 누르면 그 사이에 서는 역이 작은 고리로 펼쳐진다. 계통 이름이면 아래 작은 글 「기록 노선 …」(두 이름이 같으면 없음).
@@ -29,10 +30,10 @@ import 'walk_text.dart';
 /// 줄기 칸 폭.
 const stemWidth = 56.0;
 
-enum StemDot { filled, ring, none, walk }
+enum StemDot { filled, ring, pass, walk }
 
 class _StemPainter extends CustomPainter {
-  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens, this.walkAbove = false, this.walkBelow = false});
+  _StemPainter({required this.above, required this.below, required this.dot, required this.tokens, this.walkAbove = false, this.walkBelow = false, this.dotY});
 
   final bool above;
   final bool below;
@@ -41,13 +42,16 @@ class _StemPainter extends CustomPainter {
   final bool walkAbove;
   final bool walkBelow;
   final StemDot dot;
+
+  /// 점의 세로 자리. null이면 줄 가운데다.
+  final double? dotY;
   final AppTokens tokens;
 
   @override
   void paint(Canvas canvas, Size size) {
     const x = stemWidth / 2;
     const w = 6.0;
-    final y = size.height / 2;
+    final y = dotY ?? size.height / 2;
     final blue = Paint()..color = tokens.lineRidden;
     if (walkAbove) _dotted(canvas, y - 14, 0, tokens.walkTransfer);
     if (walkBelow) _dotted(canvas, y + 14, size.height, tokens.walkTransfer);
@@ -80,7 +84,8 @@ class _StemPainter extends CustomPainter {
               ..color = tokens.lineRidden
               ..style = PaintingStyle.stroke
               ..strokeWidth = 3);
-      case StemDot.none:
+      case StemDot.pass:
+        _passDot(canvas, Offset(x, y), tokens.surface);
       case StemDot.walk:
         break;
     }
@@ -93,8 +98,12 @@ class _StemPainter extends CustomPainter {
       old.walkAbove != walkAbove ||
       old.walkBelow != walkBelow ||
       old.dot != dot ||
+      old.dotY != dotY ||
       old.tokens != tokens;
 }
+
+/// 서지 않고 지나는 역의 점. 줄기 한가운데의 작은 흰 점이고, 펼친 구간의 통과역과 경계의 통과역이 같은 것을 쓴다.
+void _passDot(Canvas canvas, Offset at, Color hole) => canvas.drawCircle(at, 2, Paint()..color = hole);
 
 /// 끝에서 걷기의 세로 점선: 줄기 칸 가운데를 [from]부터 [to]까지.
 void _dotted(Canvas canvas, double from, double to, Color color) {
@@ -183,7 +192,7 @@ class JourneyEndWalkBand extends StatelessWidget {
             alignment: Alignment.centerLeft,
             heightFactor: 1,
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: transferWord(context, kind), style: style?.copyWith(color: tokens.walkTransfer)),
+              TextSpan(text: transferWord(context, kind), style: style?.copyWith(color: tokens.walkTransferText)),
               TextSpan(text: ' · ${context.t.journey.notRecorded}', style: style?.copyWith(color: tokens.textMuted)),
             ])),
           ),
@@ -224,34 +233,49 @@ class OtherRoutesChip extends StatelessWidget {
     final tokens = context.tokens;
     final accent = Theme.of(context).colorScheme.primary;
     final size = MediaQuery.textScalerOf(context).scale(13);
-    return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 4),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Ink(
-            padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: accent.withValues(alpha: 0.5)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                Icon(Icons.call_split, size: size, color: accent),
-                Flexible(
-                  // 좁은 폭에서 낱말 가운데(「다른 경/로 1」)로 접지 않고 한 줄에 들도록 줄인다
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(context.t.journey.otherRoutes(n: count),
-                        maxLines: 1, softWrap: false, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+    final label = context.t.journey.otherRoutes(n: count);
+    // 보이는 칩은 작아도 누르고 읽는 자리는 위아래의 빈 곳까지 48이다
+    return TapSemantics(
+      container: true,
+      label: label,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Ink(
+                  padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: accent.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4,
+                    children: [
+                      Icon(Icons.call_split, size: size, color: accent),
+                      Flexible(
+                        // 좁은 폭에서 낱말 가운데(「다른 경/로 1」)로 접지 않고 한 줄에 들도록 줄인다
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, maxLines: 1, softWrap: false, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, size: size, color: tokens.textMuted),
+                    ],
                   ),
                 ),
-                Icon(Icons.chevron_right, size: size, color: tokens.textMuted),
-              ],
+              ),
             ),
           ),
         ),
@@ -277,7 +301,11 @@ class JourneyStationRow extends StatelessWidget {
     this.forks = 0,
     this.onFork,
     this.walked = false,
+    this.passing,
   });
+
+  /// 경계 줄에서 열차가 서지 않고 지난 옆 역의 이름([passingAt]). 작은 글로 적는다.
+  final String? passing;
 
   /// 처음·끝 줄: 고른 역에서 걸어왔거나 고른 역까지 걸어간다.
   final bool walked;
@@ -299,6 +327,9 @@ class JourneyStationRow extends StatelessWidget {
   /// 이 역에서 갈라지는 다른 후보 수.
   final int forks;
   final VoidCallback? onFork;
+
+  /// 통과역 줄의 가장 낮은 높이.
+  static const _passedHeight = 36.0;
 
   @override
   Widget build(BuildContext context) {
@@ -349,12 +380,13 @@ class JourneyStationRow extends StatelessWidget {
               ? (seamDate == null ? t.seamThroughUndated : t.seamThrough(date: seamDate))
               : (seamDate == null ? t.seamUndated : t.seam(date: seamDate));
         }
+        if (passing case final name?) note = [context.t.record.passedAt(name: name), ?note].join(' · ');
         if (call.kind == BoundaryKind.walk && transfer != TransferKind.direct) {
           dot = StemDot.walk;
           final kind = transfer;
           if (kind == null) break;
           final word = transferWord(context, kind);
-          final style = text.bodyMedium?.copyWith(color: tokens.walkTransfer);
+          final style = text.bodyMedium?.copyWith(color: tokens.walkTransferText);
           side = NoWidowText(word, textAlign: TextAlign.end, style: style);
           sideNeed = longestPieceWidth(context, noWidow(word), style).ceilToDouble();
           // 이름과 말이 한 줄에 다 들어가지 않으면 말이 먼저 줄을 바꾼다. 이름 뒤의 걷는 표시만 다음 줄로 떨어지지 않게
@@ -370,32 +402,40 @@ class JourneyStationRow extends StatelessWidget {
           final need = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : textWidth(context, state, small)).ceilToDouble() + 68;
           if (need <= width * .6) sideMax = math.max(sideMax, need);
           sideNeed = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : longestPieceWidth(context, noWidow(state), small)).ceilToDouble() + 68;
-          side = Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    NoWidowText(label, textAlign: TextAlign.end, style: labelStyle),
-                    if (state != null) NoWidowText(state, textAlign: TextAlign.end, style: small),
-                  ],
+          // 스위치가 무엇을 켜는지 역 이름까지 함께 읽는다. 아래 작은 줄(직통 가능)은 그 상태의 설명이다
+          side = TapSemantics(
+            container: true,
+            toggled: value,
+            enabled: onChanged != null,
+            label: [name.name, label, ?state].join(' · '),
+            onTap: onChanged == null ? null : () => onChanged!(!value),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      NoWidowText(label, textAlign: TextAlign.end, style: labelStyle),
+                      if (state != null) NoWidowText(state, textAlign: TextAlign.end, style: small),
+                    ],
+                  ),
                 ),
+                Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              ],
               ),
-              Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
-            ],
           );
         } else if (call.kind == BoundaryKind.passed) {
-          dot = StemDot.none;
+          dot = StemDot.pass;
           side = sideWord(t.boundaryPassed);
         } else {
           dot = StemDot.filled;
           side = sideWord(transferWord(context, TransferKind.direct));
         }
     }
-    final passed = dot == StemDot.none;
+    final passed = dot == StemDot.pass;
     final chip = forks > 0 && onFork != null ? OtherRoutesChip(count: forks, onTap: onFork!) : null;
     // 폭 나누기: 오른쪽 말은 낱말이 끊기지 않을 폭을 늘 받고(스위치 이름표는 한 줄) 남는 폭이 역 이름 칸이다. 그 칸에 칩이 안 들어가면 칩이,
     // 이름의 낱말(붙여 쓰는 글은 다섯 글자)이 안 들어가면 오른쪽 말이 아랫줄로 내려간다
@@ -408,6 +448,9 @@ class JourneyStationRow extends StatelessWidget {
     final sideBelow = left < sideNeed;
     sideMax = sideBelow ? room : math.max(sideNeed, math.min(sideMax, left));
     final sideBox = ConstrainedBox(constraints: BoxConstraints(maxWidth: sideMax), child: side);
+    // 통과역은 「통과」와 점이 역 이름의 첫 줄에 선다. 이름 아래에 「다른 경로」 칩이 붙어도 가운데로 처지지 않는다
+    final line = passed ? textHeight(context, shownStyle) : 0.0;
+    final passedTop = math.max(4.0, (_passedHeight - line) / 2);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,21 +464,23 @@ class JourneyStationRow extends StatelessWidget {
                 walkAbove: walked && role == StationRole.board,
                 walkBelow: walked && role == StationRole.exit,
                 dot: dot,
+                dotY: passed ? passedTop + line / 2 : null,
                 tokens: tokens,
               ),
             ),
           ),
           Expanded(
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: passed ? 36 : 48),
+              constraints: BoxConstraints(minHeight: passed ? _passedHeight : 48),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 4, 16, 4),
+                padding: EdgeInsets.fromLTRB(0, passed ? passedTop : 4, 16, 4),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: passed ? MainAxisAlignment.start : MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       spacing: 8,
+                      crossAxisAlignment: passed ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Column(
@@ -506,6 +551,8 @@ class JourneyLegBand extends StatelessWidget {
     this.onToggle,
     this.note = '',
     this.options = 0,
+    this.trains = 0,
+    this.train = false,
     this.onPick,
     this.forks = 0,
     this.onFork,
@@ -526,8 +573,8 @@ class JourneyLegBand extends StatelessWidget {
   /// 타고 나서 서는 역의 수(「n개 역」).
   final int stopCount;
 
-  /// 탄 역과 내린 역 사이에 서는 역의 이름. 비어 있으면 펼칠 것이 없다.
-  final List<String> stops;
+  /// 탄 역과 내린 역 사이에 서는 역과 애칭 열차가 지나는 역의 이름. 비어 있으면 펼칠 것이 없다.
+  final List<({String name, bool skipped})> stops;
 
   /// [stops]를 펼쳤다.
   final bool open;
@@ -535,11 +582,20 @@ class JourneyLegBand extends StatelessWidget {
 
   /// 고를 수 있는 계통 수.
   final int options;
+
+  /// 고를 수 있는 애칭 열차 수.
+  final int trains;
+
+  /// [name]이 사용자가 고른 애칭 열차의 이름이다.
+  final bool train;
   final VoidCallback? onPick;
 
   /// 이 구간 가운데서 갈라지는 다른 후보 수.
   final int forks;
   final VoidCallback? onFork;
+
+  /// 펼친 역 목록과 다음 역 줄 사이의 틈.
+  static const listGap = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -551,7 +607,9 @@ class JourneyLegBand extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final motion = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
     // 계통 이름이 기록 노선 이름과 같으면 같은 말을 되풀이하지 않는다
-    final recorded = mark.serviceId == null || sameShownName(name, legal)
+    final recorded = train
+        ? t.recordedAs(line: legal)
+        : mark.serviceId == null || sameShownName(name, legal)
         ? null
         : switch (mark.source) {
             LegMarkSource.auto => '${t.autoService} · ${t.recordedAs(line: legal)}',
@@ -561,6 +619,7 @@ class JourneyLegBand extends StatelessWidget {
     final iconSize = scaler.scale(13);
     final folds = stops.isNotEmpty && onToggle != null;
     final amount = kmStopsText(context, km, stopCount);
+    final skipped = stops.where((stop) => stop.skipped).length;
     final head = ConstrainedBox(
       constraints: BoxConstraints(minHeight: folds ? 44 : 30, minWidth: double.infinity),
       child: Padding(
@@ -573,7 +632,8 @@ class JourneyLegBand extends StatelessWidget {
             Row(
               spacing: LineMark.gapBeside(context, mark.emblem, 8),
               children: [
-                LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
+                // 기호는 보이는 이름의 것만이다. 열차에는 기호가 없어 색 칩만 둔다
+                train ? LineMark(code: null, color: mark.color) : LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
                 Flexible(
                   child: Text.rich(TextSpan(children: [
                     TextSpan(text: namesOf(context, '$name$note'), style: text.bodyMedium?.copyWith(color: tokens.text)),
@@ -603,7 +663,11 @@ class JourneyLegBand extends StatelessWidget {
     final listed = open
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final stop in stops) JourneyStopRow(name: stop)],
+            children: [
+              for (final stop in stops) JourneyStopRow(name: stop.name, skipped: stop.skipped),
+              // 다음 경계의 역도 통과역이면 같은 모양이라, 띄우지 않으면 이 구간의 역으로 읽힌다
+              const SizedBox(height: listGap),
+            ],
           )
         : const SizedBox(width: double.infinity);
     return CustomPaint(
@@ -614,7 +678,7 @@ class JourneyLegBand extends StatelessWidget {
         children: [
           if (folds)
             TapSemantics(
-              label: ['$name$note', amount, ?recorded].join(', '),
+              label: ['$name$note', amount, if (skipped > 0) t.servicePasses(n: skipped), ?recorded].join(', '),
               expanded: open,
               onTap: onToggle,
               child: InkWell(key: ValueKey('leg-stops-${mark.run}-$name'), onTap: onToggle, child: head),
@@ -636,7 +700,11 @@ class JourneyLegBand extends StatelessWidget {
                         Icon(Icons.tune, size: iconSize, color: accent),
                         Flexible(
                           child: Text(
-                            mark.source == LegMarkSource.picked ? t.changeService : '${t.pickService} · ${t.servicesCount(n: options)}',
+                            train || mark.source == LegMarkSource.picked
+                                ? t.changeService
+                                : options == 0
+                                ? '${context.t.train.pickTitle} · $trains'
+                                : '${t.pickService} · ${t.servicesCount(n: options)}',
                             style: text.labelSmall?.copyWith(color: accent),
                           ),
                         ),
@@ -663,25 +731,31 @@ class JourneyLegBand extends StatelessWidget {
   }
 }
 
-/// 펼친 구간의 서는 역 한 줄. 누를 수 없다. 고리는 줄기([_RailPainter]) 위에 그린다.
+/// 펼친 구간의 역 한 줄. 누를 수 없다. 표시는 줄기([_RailPainter]) 위에 그린다: 서는 역은 고리이고, 애칭 열차가 지나는 역([skipped])은 고리 없이
+/// 작은 점과 흐린 이름이다. 폐역의 색([AppTokens.textClosed])은 쓰지 않는다.
 class JourneyStopRow extends StatelessWidget {
-  const JourneyStopRow({super.key, required this.name});
+  const JourneyStopRow({super.key, required this.name, this.skipped = false});
 
   final String name;
+  final bool skipped;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return CustomPaint(
-      painter: _StopDotPainter(ring: tokens.lineRidden, hole: tokens.surface),
+      painter: _StopDotPainter(ring: skipped ? null : tokens.lineRidden, hole: tokens.surface),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 28),
+        constraints: BoxConstraints(minHeight: skipped ? 24 : 28),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(stemWidth, 5, 16, 5),
+          padding: EdgeInsets.fromLTRB(stemWidth, skipped ? 3 : 5, 16, skipped ? 3 : 5),
           child: Align(
             alignment: Alignment.centerLeft,
             heightFactor: 1,
-            child: LongWordText(name, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: tokens.textMuted, fontWeight: FontWeight.w400)),
+            child: LongWordText(
+              name,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: skipped ? tokens.textMuted : tokens.text, fontWeight: FontWeight.w400),
+              semanticsLabel: skipped ? context.t.record.passedAt(name: name) : null,
+            ),
           ),
         ),
       ),
@@ -689,18 +763,20 @@ class JourneyStopRow extends StatelessWidget {
   }
 }
 
+/// 서는 역의 고리([ring])나 지나는 역의 점([ring]이 null).
 class _StopDotPainter extends CustomPainter {
   const _StopDotPainter({required this.ring, required this.hole});
 
-  final Color ring;
+  final Color? ring;
   final Color hole;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(stemWidth / 2, size.height / 2);
-    canvas
-      ..drawCircle(center, 5, Paint()..color = ring)
-      ..drawCircle(center, 3, Paint()..color = hole);
+    final ring = this.ring;
+    if (ring == null) return _passDot(canvas, center, hole);
+    canvas.drawCircle(center, 5, Paint()..color = ring);
+    canvas.drawCircle(center, 3, Paint()..color = hole);
   }
 
   @override
@@ -710,16 +786,36 @@ class _StopDotPainter extends CustomPainter {
 /// 운행 계통 고르기 시트의 한 줄.
 typedef ServiceRow = ({String id, String name, String? code, String? shape, LineEmblem? emblem, int? color, String span, int passes, String? also});
 
+/// 고르기 시트의 열차 한 줄. [value]는 고르면 돌려줄 값이다.
+typedef TrainPickRow = ({String value, String name, String? tag, String note});
+
 /// 겹치는 구간의 운행 계통 고르기 (DESIGN §6.1). 맨 위 「정하지 않음 · 법적 노선」(고정, 고르면 기록 노선 그대로), 아래는 이 구간을 달리는
 /// 계통: 기호·이름, 계통 전체 범위, 이 구간 통과 역 수, 이웃 구간까지 이어지는지. 계통이 많으면 시트가 화면 70%까지 늘고 제목 아래만 스크롤한다.
 /// 고르면 그 계통 ID, 「정하지 않음」이면 빈 글을 돌려준다.
+///
+/// 이 구간과 선로가 똑같은 애칭 열차([trains])는 계통 아래 「열차」 묶음이다. 계통이나 열차 하나만 고른다. 「열차」 줄이 여는 시트도 같은 틀이다:
+/// [heading]과 [none]을 주고 계통 없이 연다.
 class ServicePickSheet extends StatelessWidget {
-  const ServicePickSheet({super.key, required this.title, required this.legal, required this.current, required this.rows});
+  const ServicePickSheet({
+    super.key,
+    required this.title,
+    required this.legal,
+    required this.current,
+    required this.rows,
+    this.trains = const [],
+    this.heading,
+    this.none,
+  });
 
   final String title;
   final String legal;
+
+  /// 지금 고른 값. 어느 것도 아니면(구간마다 다른 열차) 줄에 없는 값이다.
   final String? current;
   final List<ServiceRow> rows;
+  final List<TrainPickRow> trains;
+  final String? heading;
+  final String? none;
 
   @override
   Widget build(BuildContext context) {
@@ -728,11 +824,11 @@ class ServicePickSheet extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final small = text.bodySmall?.copyWith(color: tokens.textMuted);
-    Widget row(String value, Widget mark, String label, List<String> notes, {LineEmblem? emblem}) {
+    Widget row(String value, Widget? mark, String label, List<String> notes, {LineEmblem? emblem, String? tag}) {
       final on = (current ?? '') == value;
       void pick() => Navigator.pop(context, value);
       return TapSemantics(
-        label: [label, ...notes].join(', '),
+        label: [label, ?tag, ...notes].join(', '),
         selected: on,
         inMutuallyExclusiveGroup: true,
         onTap: pick,
@@ -752,7 +848,10 @@ class ServicePickSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: NamesText(label, style: text.bodyLarge))]),
+                      if (mark == null)
+                        TaggedTitle(label, tag: tag, style: text.bodyLarge)
+                      else
+                        Row(spacing: LineMark.gapBeside(context, emblem, 8), children: [mark, Flexible(child: NamesText(label, style: text.bodyLarge))]),
                       for (final note in notes) NamesText(note, style: small),
                     ],
                   ),
@@ -771,16 +870,16 @@ class ServicePickSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: Text(t.serviceTitle, style: text.titleMedium)),
+            Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: Text(heading ?? (rows.isEmpty ? context.t.train.pickTitle : t.serviceTitle), style: text.titleMedium)),
             // 큰 글자·낮은 화면에서도 넘치지 않게 제목 아래는 한 목록이다. 「정하지 않음」은 늘 목록 맨 위다
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 0), child: Text(title, style: text.bodyMedium)),
-                  Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: NoticeText(t.serviceNote, style: small)),
+                  Padding(padding: EdgeInsets.fromLTRB(24, 2, 24, rows.isEmpty ? 8 : 0), child: Text(title, style: text.bodyMedium)),
+                  if (rows.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 2, 24, 8), child: NoticeText(t.serviceNote, style: small)),
                   Divider(height: 1, color: tokens.hairline),
-                  row('', Icon(Icons.horizontal_rule, size: 18, color: tokens.textMuted), t.serviceNone(line: legal), const []),
+                  row('', Icon(Icons.horizontal_rule, size: 18, color: tokens.textMuted), none ?? t.serviceNone(line: legal), const []),
                   Divider(height: 1, color: tokens.hairline),
                   for (final r in rows)
                     row(
@@ -790,6 +889,15 @@ class ServicePickSheet extends StatelessWidget {
                       [r.span, if (r.passes > 0) t.servicePasses(n: r.passes), if (r.also != null) t.serviceAlso(range: r.also!)],
                       emblem: r.emblem,
                     ),
+                  if (rows.isNotEmpty && trains.isNotEmpty) ...[
+                    Divider(height: 1, color: tokens.hairline),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+                      child: Semantics(header: true, child: Text(context.t.train.kind, style: small)),
+                    ),
+                  ],
+                  // 열차는 기호·색 없이 글만이다 (DESIGN §2.13)
+                  for (final r in trains) row(r.value, null, r.name, [r.note], tag: r.tag),
                 ],
               ),
             ),

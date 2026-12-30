@@ -6160,7 +6160,7 @@
 - {"id": "n_tsurudamari", "kind": "station", "group": "g_tsurudamari", "pref": "20"}
 - {"id": "n_kose_onsen", "kind": "station", "group": "g_kose_onsen", "pref": "20"}
 - {"id": "n_nagahinata", "kind": "station", "group": "g_nagahinata", "pref": "20"}
-- {"id": "n_kokkyodaira", "kind": "station", "group": "g_kokkyodaira", "pref": "10"}
+- {"id": "n_kokkyodaira", "kind": "station", "group": "g_kokkyodaira", "pref": "20"}
 - {"id": "n_nidoage", "kind": "station", "group": "g_nidoage", "pref": "10"}
 - {"id": "n_kuridaira", "kind": "station", "group": "g_kuridaira", "pref": "10"}
 - {"id": "n_yuzawa_kusakaru", "kind": "station", "group": "g_yuzawa_kusakaru", "pref": "10"}

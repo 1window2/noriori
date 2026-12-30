@@ -37,8 +37,8 @@ void main() {
   Future<(RideId, List<Ride>)> saved() async {
     later();
     final found = await journey('n_yokohama', 'n_omiya');
-    final change = await container.read(journeyCommandsProvider).save(found,
-        title: '한 번에', date: '2026-05-02', alight: List.filled(found.legs.length - 1, true));
+    final change = (await container.read(journeyCommandsProvider).save(found,
+        title: '한 번에', date: '2026-05-02', alight: List.filled(found.legs.length - 1, true))).change;
     final rides = change!.after.whereType<Ride>().toList();
     return (rides.first.rideId, rides);
   }
@@ -109,7 +109,7 @@ void main() {
     expect([for (final ride in await live(key)) ride.rideId], order);
 
     final text = BackupFile(
-      header: BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 15, exportedAt: RealPack.now),
+      header: BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 16, exportedAt: RealPack.now),
       contents: await rig.session.records.snapshot(),
     ).encode();
     final other = await RealPack.open();

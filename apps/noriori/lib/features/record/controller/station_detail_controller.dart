@@ -66,6 +66,7 @@ final class StationDetail {
     required this.marks,
     required this.hues,
     this.archive,
+    this.hasPosition = true,
   });
 
   final StationTarget target;
@@ -104,15 +105,21 @@ final class StationDetail {
   /// 노선 줄에 나오는 번호의 그림. 머리글의 번호와 같은 규칙이다.
   final Map<StationNumber, StationNumberFace> faces;
 
-  /// 노선·계통(주인 ID) → 그날 기호.
-  final Map<String, RouteMark> marks;
+  /// 노선·계통(주인 ID) → 그날 이 역에서 쓰는 기호. 구간 기호가 만나는 역(岡山의 S와 W)은 여럿이다.
+  final Map<String, List<StationSymbol>> marks;
 
   /// 노선·계통(주인 ID) → 이 역에서의 색.
   final Map<String, int> hues;
 
   /// 열람 전용 역이면 그 역.
   final ArchiveStation? archive;
+
+  /// 지도로 보낼 역(대표 노드, 열람 전용 역은 그 자리의 역)에 좌표가 있는가. 없으면 지도에 점이 없다.
+  final bool hasPosition;
 }
+
+/// 노선 줄에 다는 기호 하나. 구간 기호는 그 구간의 색이다.
+typedef StationSymbol = ({RouteMark mark, int? color});
 
 /// 간접환승 한 줄.
 typedef StationTransferView = ({String node, String name, List<StationNumberFace> numbers});
@@ -178,16 +185,17 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
   }
   final neighbours = {
     for (final row in rows)
-      for (final track in [row.track, for (final child in [...row.children, ...row.folded]) child.track])
+      for (final track in [row.track, for (final child in row.children) child.track])
         for (final side in [track.before, track.after]) ...[?side?.node, for (final other in side?.others ?? const <TrackBranch>[]) other.node],
   };
   final main = unit.main;
-  final (names, japanese, readings, english, prefs) = await (
+  final (names, japanese, readings, english, prefs, at) = await (
     reader.nodeNames({main, ...neighbours}),
     reader.nodeNames([main], languages: const ['ja']),
     reader.nodeReadings([main]),
     reader.nodeNames([main], languages: const ['en']),
     stations.prefs([main]),
+    reader.nodePositions([main]),
   ).wait;
   final name = nameOr(names[main], main);
   final shared = linesSharingName([for (final row in rows) row.lineId], (id) => book.lines[id]);
@@ -214,13 +222,14 @@ final stationDetailProvider = FutureProvider.autoDispose.family<StationDetail?, 
     },
     faces: {
       for (final row in rows) ...{
-        for (final number in [...row.numbers, for (final child in [...row.children, ...row.folded]) ...child.numbers]) number: look.face(number),
+        for (final number in [...row.numbers, for (final child in row.children) ...child.numbers]) number: look.face(number),
         // 옛 번호는 그림 없이 글자만 적는다
         for (final number in row.former) number: (number: number, mark: null, color: null, owner: nameIn(book.lines, row.lineId)),
       },
     },
     marks: look.marks,
     hues: look.hues,
+    hasPosition: at.containsKey(main),
   );
 });
 
@@ -242,13 +251,14 @@ Future<StationDetail> _archiveDetail(
   final routeId = archive.routeId;
   final lineId = archive.lineId ?? network.routes[routeId]?.lineId;
   final sides = {?archive.after, ?archive.before};
-  final (own, japanese, readings, english, nodes, others) = await (
+  final (own, japanese, readings, english, nodes, others, at) = await (
     reader.archiveNames([id]),
     reader.archiveNames([id], languages: const ['ja']),
     reader.archiveReadings([id]),
     reader.archiveNames([id], languages: const ['en']),
     reader.nodeNames(sides),
     reader.archiveNames(sides),
+    reader.nodePositions([?archive.node]),
   ).wait;
   final name = nameOr(own[id], id);
   final look = _Look(network, {?archive.after, ?archive.before}, marks, day, lineNames: book.lines, serviceNames: services);
@@ -284,6 +294,7 @@ Future<StationDetail> _archiveDetail(
     marks: look.marks,
     hues: look.hues,
     archive: archive,
+    hasPosition: at.containsKey(archive.node),
   );
 }
 
@@ -365,26 +376,35 @@ final class _Look {
   final Map<String, String> lineNames;
   final Map<String, String> serviceNames;
 
-  final marks = <String, RouteMark>{};
+  final marks = <String, List<StationSymbol>>{};
   final hues = <String, int>{};
 
   void see(StationLineRow row) {
     final on = row.lastDay ?? day;
-    if (table.line(row.lineId, day: on) case final mark? when mark.code != null) marks[row.lineId] = mark;
-    final line = stationHue(network, table.hues, row.lineId, nodes, day: on);
-    if (line != null) hues[row.lineId] = line;
-    for (final id in [?row.merged, for (final child in [...row.children, ...row.folded]) child.serviceId]) {
-      if (table.service(id, day: on) case final mark? when mark.code != null) marks[id] = mark;
+    final own = stationHue(network, table.hues, row.lineId, nodes, day: on);
+    if (table.marksAt(row.lineId, nodes, day: on) case final rows when rows.isNotEmpty) {
+      marks[row.lineId] = [
+        for (final mark in rows) (mark: mark, color: stationHue(network, table.hues, row.lineId, nodes, day: on, section: _sectionOf(mark)) ?? own),
+      ];
+    }
+    if (own != null) hues[row.lineId] = own;
+    for (final id in [?row.merged, for (final child in row.children) child.serviceId]) {
       if (table.hues.service(id, day: on) ?? hues[row.lineId] case final hue?) hues[id] = hue;
+      if (table.marksAt(id, nodes, day: on) case final rows when rows.isNotEmpty) {
+        marks[id] = [for (final mark in rows) (mark: mark, color: hues[id])];
+      }
     }
   }
+
+  static ({String routeId, String from, String to})? _sectionOf(RouteMark? mark) =>
+      mark == null || !mark.isSection ? null : (routeId: mark.routeId!, from: mark.fromNode!, to: mark.toNode!);
 
   StationNumberFace face(StationNumber number) {
     final mark = numberMark(table, number, nodes, day: day);
     // 구간 기호의 번호(山陽本線 S·W)는 그 구간의 색이다
     final color = number.serviceId == null
         ? stationHue(network, table.hues, number.lineId!, nodes,
-            day: day, section: mark == null || !mark.isSection ? null : (routeId: mark.routeId!, from: mark.fromNode!, to: mark.toNode!))
+            day: day, section: _sectionOf(mark))
         : table.hues.service(number.serviceId!, day: day) ?? hues[number.serviceId!];
     return (
       number: number,
@@ -396,6 +416,7 @@ final class _Look {
 }
 
 /// 역에 남긴 방문과 승하차 (DESIGN §5.2). 머리글 아래의 띠, 노선 줄의 역 점, 방문 기록 절이 같은 값을 본다.
+/// 떨어진 옛 자리와 지금 역은 서로의 방문·승하차를 보지 않는다([visitNodesOf], DESIGN §8.4).
 final class StationVisits {
   const StationVisits({required this.visits, required this.tones, required this.whole, required this.toned, required this.locked, this.hub});
 
@@ -433,7 +454,8 @@ final stationVisitsProvider = Provider.autoDispose.family<StationVisits, Station
   final network = ref.watch(networkProvider);
   final day = ref.watch(todayProvider);
   final all = ref.watch(visitsProvider).value ?? const <VisitSummary>[];
-  final hub = unit.hub == null ? null : ref.watch(hubVisitProvider(unit.hub!));
+  // 환승역에 든 떨어진 옛 자리는 환승역 상태가 아니라 그 자리만 본다. 옛 자리에는 한 갈래의 선만 닿아 토글이 하나다(old_site_test)
+  final hub = unit.hub == null || unit.site.isNotEmpty ? null : ref.watch(hubVisitProvider(unit.hub!));
   if (hub != null) {
     final ids = {for (final visit in hub.visits) visit.id};
     return StationVisits(
@@ -445,9 +467,10 @@ final stationVisitsProvider = Provider.autoDispose.family<StationVisits, Station
       hub: hub,
     );
   }
-  final visits = [for (final visit in all) if (unit.nodes.contains(visit.node)) visit];
-  final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{}).any(unit.nodes.contains);
-  final tones = {for (final node in unit.nodes) ...servingTones(network, node, day: day)};
+  final nodes = visitNodesOf(network, unit);
+  final visits = [for (final visit in all) if (nodes.contains(visit.node)) visit];
+  final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{}).any(nodes.contains);
+  final tones = {for (final node in nodes) ...servingTones(network, node, day: day)};
   return StationVisits(
     visits: visits,
     tones: tones,

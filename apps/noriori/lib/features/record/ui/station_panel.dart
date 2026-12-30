@@ -178,6 +178,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   bool _gone = false;
   int _pointers = 0;
 
+  /// 고른 역이 바뀐 차례. 다 내려간 뒤의 마무리([_dismissed])가 그사이 새로 고른 역을 닫지 않게 견준다
+  int _targets = 0;
+
   /// 프로그램이 옮기는 중인 차례. 0이면 옮기지 않는다.
   int _moving = 0;
   int _moves = 0;
@@ -211,7 +214,10 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     }
     if (target != old.target) {
       _target = target;
+      _targets++;
       _full = false;
+      // 다 내려간 그 프레임에 새 역을 골랐다. 바닥에서 다시 올라온다
+      if (_gone) _gone = _opened = false;
       // 같은 역을 다시 눌렀거나 닫히던 중에 다시 열었으면 새로 잴 것이 없어 바로 접힌 자리로 간다
       WidgetsBinding.instance.addPostFrameCallback((_) => _retarget());
     }
@@ -266,8 +272,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   void _dismissed() {
     if (_gone) return;
     _gone = true;
+    final closing = _targets;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || closing != _targets) return;
       if (widget.target != null) ref.read(stationPanelProvider.notifier).close();
       widget.onClosed();
     });
@@ -291,7 +298,8 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     }
     if (!mounted || turn != _moving) return;
     _moving = 0;
-    if (px == 0) return _dismissed();
+    // 내려가는 사이 새 역을 골랐으면 그 역의 자리로 간다([didUpdateWidget])
+    if (px == 0) return widget.target == null ? _dismissed() : null;
     _followed();
   }
 
@@ -444,10 +452,14 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   }
 
   /// 화면 위 끝까지 펼치는 마지막 15%에서 0→1. 검색창·칩 아래에서 멈추는 짧은 내용이면 늘 0이다.
+  ///
+  /// 다 펼친 자리는 꼭 1이다. 시트는 높이를 비율로 들고 있어 되돌린 높이가 [_Stops.full]보다 아주 조금 모자랄 수 있고, 그대로 두면 0.9999…에 멈춰
+  /// 위 막대와 뒤의 지도를 막는 일이 켜지지 않는다. 멈춘 것으로 보는 폭은 [_followed]와 같다.
   double _morph(_Stops stops) {
     if (!stops.toTop || stops.full - stops.peek < 1) return 0;
     final span = (stops.full - stops.peek) * 0.15;
-    return ((_px - (stops.full - span)) / span).clamp(0.0, 1.0);
+    final morph = ((_px - (stops.full - span)) / span).clamp(0.0, 1.0);
+    return morph >= 0.999 || stops.full - _px < 0.5 ? 1 : morph;
   }
 
   Widget _surface(BuildContext context, ScrollController scroll, StationDetail detail, _Stops stops) {

@@ -3,7 +3,7 @@
 # 컴파일(tools/compile/c5_color.py)이 이 결과를 쓰고, 감사 K280이 같은 함수로 다시 셈해 맞춘다. 여기에도 노선 ID나 색 값은 없다
 import bisect,collections
 from color_rule import Place,Rule,every_stop,FAR
-from lib import lohi
+from lib import clip_period,lohi
 from service_ends import bare
 START='0000-01-01'
 class Called:
@@ -31,9 +31,12 @@ class Net:
             self.node[r][s]=n
             if on:self.stops[r][s].append((n,lo,hi))
         self.edge=collections.defaultdict(dict)
-        for r,s,e in q('select route_id,seq,edge_id from route_edge'):
-            # 끝 역 뒤에 덧붙은 칸(뒤에 역이 끼워진 자리의 옛 선로)은 역 둘로 가리킬 수 없다. 같은 역 사이의 다른 칸이 그 자리를 말한다
-            if r in self.line and s in self.node[r] and s+1 in self.node[r]:self.edge[r][s]=e
+        for r,s,e,x,y in q('select r.route_id,r.seq,r.edge_id,e.from_node,e.to_node from route_edge r join edge e on e.id=r.edge_id order by 1,2'):
+            # 자리 i는 정차 i와 i+1 사이다. 칸의 순번은 정차 순번과 어긋날 수 있어(옮기기 전 선로·끼워진 옛 역) 양 끝 역으로 자리를 찾고, 여러 역을 건너뛴 칸은 그 사이 모든 자리에 든다.
+            # 그래서 한 자리에 때가 다른 칸이 여럿일 수 있다
+            if r not in self.line:continue
+            p=(s,s+1) if {self.node[r].get(s),self.node[r].get(s+1)}=={x,y} else self.span(r,x,y)
+            for i in range(*(p or (0,0))):self.edge[r].setdefault(i,[]).append(e)
         self.life=collections.defaultdict(list)
         for e,lo,hi,st in q('select edge_id,valid_from_lo,valid_to_hi,status from edge_life'):
             if st not in('closed','abolished'):self.life[e].append((lo,hi))
@@ -49,6 +52,15 @@ class Net:
             for r,a,b in parts[s,e]:
                 p=(min(self.edge[r]),max(self.edge[r])+1) if a==b and self.edge.get(r) else self.span(r,a,b)
                 if p:self.over[r].append((lo,hi,s,e)+p)
+    def within(self,s,f,t):
+        """운행 계통 s의 색이나 기호의 기간 글 (f, t)를 계통이 다닌 때(첫 판의 시작 ~ 마지막 판의 끝)로 자른 것. 겹치지 않으면 None.
+        시작을 모르는 줄(None)은 그대로 둔다: 계통이 시작한 때부터라는 뜻이다"""
+        v=self.editions.get(s)
+        if not v:return None
+        first,last=min(x[0] for x in v),max(x[1] for x in v)
+        if f is not None and lohi(f)[0]>=last or ends(t)<=first:return None
+        a,b=clip_period(f,t,first,last)
+        return (None if f is None else a),b
     def span(self,r,a,b):
         """두 노드 사이의 칸 (첫 칸, 끝 칸+1). 한 노드가 여러 번 서는 고리는 가장 짧은 쪽"""
         best=None
@@ -59,13 +71,14 @@ class Net:
         return best if best and best[0]<best[1] else None
     def owned(self,r,i):
         """그 칸이 살아 있고 이 노선에 속한 때와 그때의 회사 [(시작, 끝, 회사)]"""
-        e=self.edge[r][i];out=[]
-        for lo,hi in self.life[e]:
-            for a,b,o in self.ops.get((e,self.line[r]),()):
-                if max(lo,a)<min(hi,b):out.append((max(lo,a),min(hi,b),o))
+        out=[]
+        for e in self.edge[r][i]:
+            for lo,hi in self.life[e]:
+                for a,b,o in self.ops.get((e,self.line[r]),()):
+                    if max(lo,a)<min(hi,b):out.append((max(lo,a),min(hi,b),o))
         return sorted(out)
     def last_operator(self,r,i):
-        v=self.ops.get((self.edge[r][i],self.line[r]))
+        v=[x for e in self.edge[r][i] for x in self.ops.get((e,self.line[r]),())]
         return max(v,key=lambda z:z[1])[2] if v else None
     def stations(self,r,a,b,day):return [n for q in range(a,b+1) for n,lo,hi in self.stops[r].get(q,()) if lo<=day<hi]
     def stops_at(self,s,e,nodes):
@@ -104,7 +117,8 @@ class Marks:
             span=net.span(x[1],x[2],x[3]) if x[1] else None
             (self.line if i<len(lines) else self.svc)[x[0]].append((lohi(x[4])[0] if x[4] else START,ends(x[5]),x[1],span,i))
         self.own=set(self.svc)
-    def _value(self,i):x=self.rows[i];return (tuple(x[6:9]),'line' if x[6] else 'none',1,i)
+    # 글자 없는 그림 기호(신칸센)도 기호다. 글자만 보면 그림만 있는 노선의 이름이 기호를 말하지 않는다
+    def _value(self,i):x=self.rows[i];return (tuple(x[6:9]),'line' if x[6] or x[8] else 'none',1,i)
     def cell(self,k,day):
         v=[(q[2] is not None,q[4]) for q in self.line[self.net.line[k[0]]] if q[0]<=day<q[1] and (q[2] is None or q[2]==k[0] and q[3] and q[3][0]<=k[1]<q[3][1])]
         return self._value(max(v)[1]) if v else ((None,)*3,'none',1,-1)
@@ -247,16 +261,16 @@ class Table:
             # 자료 줄이 달라도 글이 같으면 한 줄로 잇는다
             for a,b,v in _merge([(a,b,(h,known,f'이름 「{t}」의 제 색: '+self.source(key))) for a,b,t,(h,_,known,key) in self._by_name(s,hues)]):
                 o.append((s,None if a==self.floor else a,'ongoing' if b==FAR else b)+v)
-        return sorted(o,key=lambda x:(x[0],x[1] or ''))
+        # 계통이 다니지 않은 때의 색은 적지 않는다
+        return sorted((x[:1]+p+x[3:] for x in o if (p:=self.net.within(*x[:3]))),key=lambda x:(x[0],x[1] or ''))
     def marks_by_name(self,lines,services):
         """기호 줄이 없는 계통이 제 이름에서 받는 기호. 색과 같은 규칙이다. lines·services: (대상, 계통, 첫 노드, 끝 노드, 시작, 끝, 기호, 꼴, 그림) →
         [(운행 계통, 시작, 끝, 기호, 꼴, 그림, 이름, 받은 줄)]. 시작과 끝은 받은 줄에 적힌 글 그대로다"""
         look=Marks(self.net,lines,services);o=[]
         for s in sorted(set(self.net.editions)-look.own):
-            first,last=min(x[0] for x in self.net.editions[s]),max(x[1] for x in self.net.editions[s])
             for a,b,t,(v,_,_,key) in self._by_name(s,look):
-                if a>=last or b<=first:continue      # 계통이 다니기 전이나 끝난 뒤의 기호
-                x=look.rows[key];o.append((s,None if a==self.floor else x[4] if lohi(x[4])[0]==a else a,x[5] if ends(x[5])==b else b)+v+(t,x))
+                x=look.rows[key];p=self.net.within(s,None if a==self.floor else x[4] if lohi(x[4])[0]==a else a,x[5] if ends(x[5])==b else 'ongoing' if b==FAR else b)
+                if p:o.append((s,)+p+v+(t,x))      # 계통이 다니기 전이나 끝난 뒤의 기호는 없다
         return o
     def _by_name(self,s,look):
         """제 줄이 없는 계통이 제 이름(양 끝의 괄호를 뺀 것)의 색이나 기호를 쓰는 때(Rule.of_name) → [(시작, 끝, 이름, 값)]. 그 이름의 노선·구간·계통은

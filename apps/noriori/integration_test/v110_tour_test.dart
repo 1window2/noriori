@@ -216,7 +216,7 @@ void main() {
       final journey = journeyOf(from, to, day);
       final calls = await callsOf(journey);
       final values = alight ?? [for (final call in calls) call.toggle ? true : call.defaultAlighted];
-      final change = await commands.save(journey, title: '$from → $to', date: day, alight: values);
+      final change = (await commands.save(journey, title: '$from → $to', date: day, alight: values)).change;
       if (change == null) {
         _check(
           '저장 거절 $from→$to $day',
@@ -612,8 +612,8 @@ void main() {
       if (_want('d6')) {
         final combo = combined;
         if (combo != null) {
-          final change = await commands.save(combo.journey,
-              title: 'd6', date: date, alight: [for (final call in combo.calls) call.toggle ? true : call.defaultAlighted]);
+          final change = (await commands.save(combo.journey,
+              title: 'd6', date: date, alight: [for (final call in combo.calls) call.toggle ? true : call.defaultAlighted])).change;
           if (change != null) made.add(change);
           final saved = [
             for (final ride in change?.after.whereType<Ride>() ?? const <Ride>[])

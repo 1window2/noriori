@@ -50,6 +50,9 @@ class RideTable extends Table with RecordColumns {
   /// 인덱스는 다른 원본 인덱스처럼 열 때 만든다(`recordIndexesAt`).
   TextColumn get journeyId => text().nullable()();
   IntColumn get journeySeq => integer().nullable()();
+
+  /// 사용자가 고른 애칭 열차(스키마 7). 표시용이고 해석·집계는 보지 않는다. 고르지 않았으면 NULL이다.
+  TextColumn get namedTrainId => text().nullable()();
 }
 
 @DataClassName('RideLegRow')
@@ -168,6 +171,12 @@ class RideLegCacheTable extends Table {
   /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, ARCHITECTURE §3.8).
   TextColumn get shownLineId => text().nullable()();
 
+  /// 이 구간의 해석 상태(스키마 7). `ok`·`partial`이 아니면 이 구간만 풀지 못한 것이고 노선은 입력 값, 거리는 0이다.
+  TextColumn get resolveStatus => text().withDefault(const Constant('ok'))();
+
+  /// 기록의 날짜가 이 구간에만 맞지 않아 이 구간만 날짜 모름으로 센다 (스키마 7).
+  BoolColumn get demoted => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {rideId, seq};
 }
@@ -186,6 +195,9 @@ class RideEdgeTable extends Table {
   IntColumn get legSeq => integer()();
   IntColumn get unitOn => integer()();
   IntColumn get unitOff => integer()();
+
+  /// 이 칸의 유효 날짜 범위. 보통 기록([RideCacheTable])과 같고, 날짜가 맞지 않는 구간의 칸만 하한이 NULL이다(날짜 모름, 스키마 7).
+  TextColumn get effectiveLo => text().nullable()();
   TextColumn get effectiveHi => text().nullable()();
 }
 
@@ -199,6 +211,9 @@ class RideNodeTable extends Table {
   TextColumn get node => text()();
   TextColumn get rideId => text()();
   TextColumn get role => text()();
+
+  /// 이 역을 지난 구간들의 유효 날짜 범위 상한 (스키마 7).
+  TextColumn get effectiveHi => text().nullable()();
 }
 
 @DataClassName('VisitCacheRow')

@@ -134,7 +134,9 @@ void main() {
         'unitsOff': await queries.watchUnitHits(carryover: false, today: today).first,
         'unitsExcl': await queries.watchUnitHits(carryover: true, today: today, excludeRideId: const RideId('past')).first,
         'km': await queries.watchTotalKm10(today: today).first,
-        'undated': await queries.watchUndatedUnits(today: today).first,
+        'undated': await queries.watchUndatedUnits(carryover: true, today: today, since: '${today.substring(0, 7)}-01').first,
+        'recentLines': await queries.watchRecentLines(today: today).first,
+        'ridesOn': await queries.countRidesOn({1, 2, 3, 4}, today: today),
         'review': await queries.watchReview(today: today).first,
         'visits': [for (final v in await queries.watchVisits(today: today).first) v.visitId.value],
         'covering': await queries.ridesCovering({1, 2, 3, 4}, carryover: true, today: today),
@@ -142,6 +144,39 @@ void main() {
           for (final t in await queries.watchTrips(today: today).first) (t.title, t.km10),
         ],
       };
+
+  test('최근에 탄 노선은 예정 기록만 있는 노선을 넣지 않고, 개수로 자르지 않는다', () async {
+    await store.apply(Change(before: const [], after: [_ride('plan', 'c', 'e', '2026-12-24')]));
+    expect(await queries.watchRecentLines(today: _today).first, isEmpty);
+    expect(await queries.watchRecentLines(today: '2026-12-24').first, ['l']);
+    for (var i = 0; i < 60; i++) {
+      await db.customInsert(
+        "INSERT INTO ride_leg_cache (ride_id, seq, line_id, route_id, km10, resolve_status) VALUES ('plan', ${100 + i}, 'x$i', 'r', 0, 'ok')",
+        updates: {db.rideLegCacheTable},
+      );
+    }
+    expect(await queries.watchRecentLines(today: '2026-12-24').first, hasLength(61));
+  });
+
+  test('이번 달 새 km는 이번 달에 처음 탄 것이 확실한 구간만 센다. 해·연대만 아는 기록은 매달 되풀이해 세지 않는다', () async {
+    await store.apply(Change(before: const [], after: [
+      _ride('day', 'a', 'b', '2026-12-05'),
+      _ride('year', 'b', 'c', '2026-XX-XX'),
+      _ride('decade', 'c', 'd', '202X-XX-XX'),
+      _ride('month', 'd', 'e', '2026-12-XX'),
+    ]));
+    Future<int> fresh(String today) async => newMetersSince(
+          network,
+          hits: await queries.watchUnitHits(carryover: true, today: today).first,
+          since: '${today.substring(0, 7)}-01',
+          today: today,
+          undated: await queries.watchUndatedUnits(today: today, since: '${today.substring(0, 7)}-01').first,
+          carryover: true,
+        );
+    expect(await fresh('2026-12-31'), 2000);
+    expect(await fresh('2027-01-15'), 0);
+    expect(await fresh('2029-12-31'), 0);
+  });
 
   test('예정 기록 하나를 더해도 탄 기록의 쿼리는 모두 그대로이고, 그날이 오면 저절로 탄 기록이 된다', () async {
     const trip = TripId('t');
@@ -217,7 +252,9 @@ void main() {
       final sql = await queries.watchPendingGraduatedRides(today: today, ackThrough: ack).first;
       final dart = [
         for (final r in rides)
-          if (isPendingGraduation(r, today: today, ackThrough: ack)) r.rideId,
+          if (pendingGraduation(
+              dateInput: r.dateInput, createdAt: r.createdAt, updatedAt: r.updatedAt, deleted: r.isDeleted, today: today, ackThrough: ack))
+            r.rideId,
       ];
       expect(sql.toSet(), dart.toSet(), reason: '$today / $ack');
     }
@@ -232,6 +269,18 @@ void main() {
     ]));
     expect(await queries.ridesCovering({1}, carryover: true, today: _today), [const RideId('past')]);
     expect((await queries.ridesCovering({1}, carryover: true, today: '2027-01-05')).toSet(), {const RideId('past'), const RideId('plan')});
+  });
+
+  test('구간을 지난 기록의 수는 예정 기록을 세지 않는다', () async {
+    await store.apply(Change(before: const [], after: [
+      _ride('past', 'a', 'c', '2015-03-14'),
+      _ride('undated', 'a', 'b', null),
+      _ride('plan', 'a', 'c', '2027-01-05'),
+    ]));
+    expect(await queries.countRidesOn({1}, today: _today), 2);
+    expect(await queries.countRidesOn({1, 2}, today: _today), 2);
+    expect(await queries.countRidesOn({1}, today: '2027-01-05'), 3, reason: '그날이 되면 센다');
+    expect(await queries.countRidesOn(const {}, today: _today), 0);
   });
 
   test('확인한 날은 백업에 들고 병합은 늦은 날을 남긴다', () async {
@@ -252,5 +301,66 @@ void main() {
     );
     final back = BackupFile.decode(file.encode());
     expect(back.contents.settings[plannedAckSetting], '2027-01-02');
+  });
+
+  test('여정의 앞뒤 날짜는 그 날짜가 될 수 있는 첫날과 끝날로 견주고, 적힌 정밀도 그대로 보인다', () async {
+    Trip trip(String id, int at) => Trip(tripId: TripId(id), title: id, createdAt: at, updatedAt: at, deviceId: 'dev');
+    await store.apply(Change(before: const [], after: [
+      for (final (i, id) in const ['month', 'decade', 'none', 'mixed', 'later'].indexed) trip(id, _saved + i),
+      // 5월의 어느 날과 5월 20일: 끝날은 31일인 「2026-05-XX」가 뒤다
+      _ride('m1', 'a', 'b', '2026-05-XX', trip: const TripId('month')),
+      _ride('m2', 'b', 'c', '2026-05-20', trip: const TripId('month')),
+      _ride('m3', 'c', 'd', '2026-04-30', trip: const TripId('month')),
+      _ride('d1', 'a', 'b', '2019-XX-XX', trip: const TripId('decade')),
+      _ride('d2', 'b', 'c', '2019-07-01', trip: const TripId('decade')),
+      _ride('n1', 'a', 'b', null, trip: const TripId('none')),
+      _ride('x1', 'a', 'b', '2026-05-25', trip: const TripId('mixed')),
+      _ride('x2', 'b', 'c', null, trip: const TripId('mixed')),
+      _ride('l1', 'a', 'b', '2026-06-01', trip: const TripId('later')),
+    ]));
+    final trips = await queries.watchTrips(today: _today).first;
+    expect(
+      [for (final t in trips) (t.title, t.firstDate, t.lastDate, t.undatedRides)],
+      [
+        ('later', '2026-06-01', '2026-06-01', 0),
+        ('month', '2026-04-30', '2026-05-XX', 0),
+        ('mixed', '2026-05-25', '2026-05-25', 1),
+        ('decade', '2019-XX-XX', '2019-XX-XX', 0),
+        ('none', null, null, 1),
+      ],
+    );
+  });
+
+  test('내린 역에 닿는 탄 선은 거기서 내린 기록의 것만 잇는다', () async {
+    // b에서 내린 기록은 a–b이고, b를 지나기만 한 기록은 a–c다
+    await store.apply(Change(before: const [], after: [
+      _ride('off', 'a', 'b', '2015-03-14'),
+      _ride('plan', 'b', 'c', '2027-03-14'),
+    ]));
+    Future<Map<String, Set<int>>> at(Set<String> nodes, Set<int> edges) => queries.watchAlightedEdges(today: _today, nodes: nodes, edges: edges).first;
+    expect(await at({'b'}, {1, 2}), {'b': {1}}, reason: '예정 기록은 들지 않는다');
+    await store.apply(Change(before: const [], after: [_ride('pass', 'a', 'd', '2016-03-14')]));
+    expect(await at({'b'}, {1, 2}), {'b': {1}}, reason: '지나기만 한 기록의 b–c는 들지 않는다');
+    await store.apply(Change(before: const [], after: [_ride('on', 'b', 'c', '2017-03-14')]));
+    expect(await at({'b', 'd'}, {1, 2, 3}), {'b': {1, 2}, 'd': {1, 2, 3}}, reason: '그 역에 닿는지는 부른 쪽이 본다');
+    expect(await at(const {}, {1}), isEmpty);
+    expect(await at({'b'}, const {}), isEmpty);
+  });
+
+  test('되돌리면 백업에 드는 설정도 스냅샷의 값이고, 기기 설정은 그대로다', () async {
+    final settings = SettingStore(db);
+    await settings.write('theme', 'light');
+    await settings.write('device_id', '이 기기');
+    final snapshot = await store.snapshot();
+    // 병합이 채운 설정과 그 뒤에 바꾼 설정
+    await settings.write('theme', 'dark');
+    await settings.write('carryover', 'off');
+    await settings.write('device_id', '그대로');
+    expect((await store.previewRevert(snapshot)).settings, 2);
+    await store.revertTo(snapshot);
+    expect(await settings.read('theme'), 'light');
+    expect(await settings.read('carryover'), isNull);
+    expect(await settings.read('device_id'), '그대로');
+    expect((await store.previewRevert(snapshot)).settings, 0);
   });
 }

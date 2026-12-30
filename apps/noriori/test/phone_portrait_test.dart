@@ -58,9 +58,9 @@ void main() {
     expect(sent, hasLength(3));
   });
 
-  test('매니페스트와 Info.plist도 폰을 세로로 둔다', () {
+  test('Android는 매니페스트에 방향을 고정하지 않고, iOS는 Info.plist가 iPhone만 세로로 둔다', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-    expect(manifest, contains('android:screenOrientation="portrait"'));
+    expect(manifest, isNot(contains('android:screenOrientation')));
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     List<String> of(String key) {
       final array = RegExp('<key>${RegExp.escape(key)}</key>\\s*<array>(.*?)</array>', dotAll: true).firstMatch(plist)!.group(1)!;

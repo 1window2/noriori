@@ -4239,11 +4239,6 @@
 "kana": "ほんまちいっちょうめ～ほんまちろくちょうめ",
 "source": "names.sqlite node kana: n_honmachi_1_chome=ほんまちいっちょうめ; n_honmachi_6_chome=ほんまちろくちょうめ"
 },
-"route:r_ibi_line": {
-"text": "忠節～本揖斐",
-"kana": "ちゅうせつ～ほんいび",
-"source": "names.sqlite node kana: n_chusetsu=ちゅうせつ; n_hon_ibi=ほんいび"
-},
 "route:r_ibusuki_makurazaki_line": {
 "text": "鹿児島中央～枕崎",
 "kana": "かごしまちゅうおう～まくらざき",
@@ -4697,5 +4692,30 @@
 "line:l_kannabe_line": {"text": "井笠鉄道神辺線", "kana": "いかさてつどうかんなべせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: 井笠鉄道本線 읽기 いかさてつどうほんせん(n05)의 사업자 머리 + 神辺線 かんなべせん(n05, 위키 「井笠鉄道神辺線」 제목). 두 읽기 모두 근거가 있는 합성"},
 "line:l_yakage_line": {"text": "井笠鉄道矢掛線", "kana": "いかさてつどうやかげせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: 井笠鉄道 いかさてつどう(같은 사업자 本線 읽기) + 矢掛線 やかげせん(n05)"},
 "line:l_kotohira_line_kotohira_sangu": {"text": "琴平参宮電鉄琴平線", "kana": "ことひらさんぐうでんてつことひらせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: 琴平参宮電鉄 ことひらさんぐうでんてつ(같은 사업자 丸亀線 읽기) + 琴平線 ことひらせん(lines_kana·n05). 위키 琴平参宮電鉄 rev108925565 「軌道線である丸亀線・琴平線」"},
-"line:l_ekimae_line": {"text": "とさでん交通駅前線", "kana": "とさでんこうつうえきまえせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: とさでん交通 とさでんこうつう(같은 사업자 伊野線·後免線 읽기) + 駅前線 えきまえせん(노리츠부시)"}
+"line:l_ekimae_line": {"text": "とさでん交通駅前線", "kana": "とさでんこうつうえきまえせん", "source": "10회차 G1 chugoku_shikoku_1-017 같은 사업자 노선 이름 머리 맞춤: とさでん交通 とさでんこうつう(같은 사업자 伊野線·後免線 읽기) + 駅前線 えきまえせん(노리츠부시)"},
+"operator:o_aichi_expo_association": {"text": "2005年日本国際博覧会協会", "kana": "にせんごねんにっぽんこくさいはくらんかいきょうかい", "source": "행사 공식 이름 「日本万国博覧会(にっぽんばんこくはくらんかい)」·「2005年日本国際博覧会」 읽기 にっぽん, 같은 꼴 2025年日本国際博覧会協会 법인 등기 ニッポン(중간). 국회도서관 전거의 ニホン은 목록 관례라 단체 자신의 읽기가 아님 (공식 최우선 원칙, 사용자 결정 2026-11-24)"},
+"operator:o_akagi_tozan_railway": {"text": "赤城登山鉄道", "kana": "あかぎとざんてつどう", "source": "jawiki 赤城登山鉄道 rev110994647 첫 문장 + 桐生市 PDF(kana-evidence-archive.json)"},
+"operator:o_akita_rinkai_railway": {"text": "秋田臨海鉄道", "kana": "あきたりんかいてつどう", "source": "jawiki 秋田臨海鉄道 rev107776936 첫 문장 + 국세청 법인번호 후리가나(kana-evidence-archive.json)"},
+"operator:o_chikuma_electric_railway": {"text": "筑摩電気鉄道", "kana": "ちくまでんきてつどう", "source": "DB에 이미 실린 노선 읽기 筑摩電気鉄道島々線=ちくまでんきてつどうしましません의 사업자 몫"},
+"operator:o_hsst": {"text": "エイチ・エス・エス・ティ", "kana": "えいちえすえすてぃ", "source": "표기 자체가 가나(가타카나→히라가나 기계 변환, 가운뎃점 제거). official_lines.json 근거 『横浜博覧会公式記録』 p.238 사명 표기"},
+"operator:o_hyoe_ryokan": {"text": "兵衛旅館", "kana": "ひょうえりょかん", "source": "DB에 이미 실린 노선 읽기 兵衛旅館鋼索鉄道=ひょうえりょかんこうさくてつどう의 사업자 몫"},
+"operator:o_ikaho_cable_railway": {"text": "伊香保ケーブル鉄道", "kana": "いかほけーぶるてつどう", "source": "jawiki 伊香保ケーブル鉄道 rev109349926 첫 문장"},
+"operator:o_japan_world_exposition_association": {"text": "日本万国博覧会協会", "kana": "にっぽんばんこくはくらんかいきょうかい", "source": "행사 공식 이름 「日本万国博覧会(にっぽんばんこくはくらんかい)」·「2005年日本国際博覧会」 읽기 にっぽん, 같은 꼴 2025年日本国際博覧会協会 법인 등기 ニッポン(중간). 국회도서관 전거의 ニホン은 목록 관례라 단체 자신의 읽기가 아님 (공식 최우선 원칙, 사용자 결정 2026-11-24)"},
+"operator:o_myoken_cable_railway": {"text": "妙見鋼索鉄道", "kana": "みょうけんこうさくてつどう", "source": "DB에 이미 실린 같은 이름 노선 읽기 + jawiki 能勢電鉄妙見の森ケーブル rev108922747 첫 문장"},
+"operator:o_ryugasaki_railway": {"text": "竜崎鉄道", "kana": "りゅうがさきてつどう", "source": "jawiki 竜崎鉄道 rev106378017 첫 문장"},
+"operator:o_sendai_rinkai_railway": {"text": "仙台臨海鉄道", "kana": "せんだいりんかいてつどう", "source": "jawiki 仙台臨海鉄道 rev111852301 첫 문장"},
+"operator:o_sumitomo_metal_mining": {"text": "住友金属鉱山", "kana": "すみともきんぞくこうざん", "source": "jawiki 住友金属鉱山 rev112240414 첫 문장 + 국세청 법인번호 후리가나(kana-evidence-archive.json)"},
+"operator:o_yashima_tozan_railway": {"text": "屋島登山鉄道", "kana": "やしまとざんてつどう", "source": "jawiki 屋島登山鉄道 rev104678776 첫 문장"},
+"operator:o_yomiuriland": {"text": "よみうりランド", "kana": "よみうりらんど", "source": "国税庁 法人番号公表サイト(登記 기반 공표) 法人番号5013401002162 (evidence/nta/nta_5013401002162.html) 「商号又は名称（フリガナ） ヨミウリランド」"},
+"operator:o_asian_pacific_expo_association": {"text": "アジア太平洋博覧会協会", "kana": "あじあたいへいようはくらんかいきょうかい", "source": "국립국회도서관 저자명 전거 https://id.ndl.go.jp/auth/ndlna/00276990 「アジア タイヘイヨウ ハクランカイ キョウカイ」(이름 전체); ja.wikipedia 「アジア太平洋博覧会」 oldid=110241832 https://ja.wikipedia.org/w/index.php?oldid=110241832 「アジアたいへいようはくらんかい」"},
+"operator:o_okinawa_ocean_expo_association": {"text": "沖縄国際海洋博覧会協会", "kana": "おきなわこくさいかいようはくらんかいきょうかい", "source": "국립국회도서관 저자명 전거 https://id.ndl.go.jp/auth/ndlna/00698827 「オキナワ コクサイ カイヨウ ハクランカイ キョウカイ」(이름 전체); ja.wikipedia 「沖縄国際海洋博覧会」 oldid=111028361 https://ja.wikipedia.org/w/index.php?oldid=111028361 「おきなわこくさいかいようはくらんかい」"},
+"operator:o_yokohama_exposition_association": {"text": "横浜博覧会協会", "kana": "よこはまはくらんかいきょうかい", "source": "국립국회도서관 저자명 전거 https://id.ndl.go.jp/auth/ndlna/00309159 「ヨコハマ ハクランカイ キョウカイ」(이름 전체); ja.wikipedia 「横浜博覧会」 oldid=111438114 https://ja.wikipedia.org/w/index.php?oldid=111438114 「よこはまはくらんかい」"},
+"operator:o_besshi_kogyo": {"text": "別子鉱業", "kana": "べっしこうぎょう", "source": "日本大百科全書(코토방크) 「住友金属鉱山」 https://kotobank.jp/word/%E4%BD%8F%E5%8F%8B%E9%87%91%E5%B1%9E%E9%89%B1%E5%B1%B1-84998 : 「井華(せいか)鉱業（旧住友鉱業）の第二会社別子(べっし)鉱業」; NDL 서지 읽기 「ベッシ コウギョウ」(kana-evidence-archive.json)"},
+"operator:o_seika_kogyo": {"text": "井華鉱業", "kana": "せいかこうぎょう", "source": "日本大百科全書(코토방크) 「住友金属鉱山」 https://kotobank.jp/word/%E4%BD%8F%E5%8F%8B%E9%87%91%E5%B1%9E%E9%89%B1%E5%B1%B1-84998 : 「井華(せいか)鉱業（旧住友鉱業）の第二会社別子(べっし)鉱業」; ja.wikipedia 「アルソシア建設」 oldid=112313919 https://ja.wikipedia.org/w/index.php?oldid=112313919 「井華（せいか）鉱業株式会社」; ja.wikipedia 「齋藤武幸」 oldid=111676129 https://ja.wikipedia.org/w/index.php?oldid=111676129 「井華（せいか）鉱業（株）と改称」; 반대 근거: NDL 기사 제목 읽기 하나 「イカ コウギョウ」. 회사 역사 서술 셋이 せいか라 오독으로 봄"},
+"operator:o_tomakomai_seishi": {"text": "苫小牧製紙", "kana": "とまこまいせいし", "source": "ja.wikipedia 「王子ホールディングス」 oldid=111054492 https://ja.wikipedia.org/w/index.php?oldid=111054492 「苫小牧製紙株式会社（とまこまいせいし）」; NDL 서지 읽기 「トマコマイ セイシ カブシキ ガイシャ」(kana-evidence-archive.json)"},
+"operator:o_osaka_kanko": {"text": "大阪観光", "kana": "おおさかかんこう", "source": "경제산업성 gBizINFO 법인번호 9120901028160 후리가나 「オオサカカンコウ」 https://info.gbiz.go.jp/hojin/ichiran?hojinBango=9120901028160 (箕面市温泉町1-1, 1951 설립); ja.wikipedia 「箕面温泉」 oldid=111507904 https://ja.wikipedia.org/w/index.php?oldid=111507904 「大阪観光株式会社（1951年5月設立）が運営」 — 같은 회사"},
+"operator:o_urashima_kanko": {"text": "浦島観光", "kana": "うらしまかんこう", "source": "읽기(높음): 회사 공식 연혁 https://urashimaresortsandspa.jp/company/ 「1995年 浦島観光(株)を浦島観光ホテル(株)へ商号変更」(같은 법인) + gBizINFO 법인번호 2190001004269 「ウラシマカンコウホテル」"},
+"operator:o_mitsui_miike_port_authority": {"text": "三井三池港務所", "kana": "みついみいけこうむしょ", "source": "읽기(독립 중간 둘): 『消えた鉄路へのレクイエム』1999 NDL 13944062 コマ71 「三井三池港務所専用鉄道(みついみいけこうむしょせんようてつどう)」 + 日本観光協会 『全国観光情報ファイル』1991 NDL 13060962 コマ40 「ミツイコウザン ミイケコウムショ」"},
+"operator:o_yakuri_tozan_railway": {"text": "八栗登山鉄道", "kana": "やくりとざんてつどう", "source": "읽기(높음): 『官報』 영문판 1947-10-16 p.13(NDL PID 2893413 コマ7, 퍼블릭 도메인 쪽 그림) 「Yakuri Tozan Tetsudo Co., Ltd., Mure-mura, Kita-gun, Kagawa-ken」"},
+"operator:o_nakaya_ryokan": {"text": "なかや旅館", "kana": "なかやりょかん", "source": "근거 중간 하나: Japan Trade Guide 1955(NDL 1676312 コマ267) 「Nakaya (Amanohashidate)」. 旅館은 같은 표기 다른 법인 gBizINFO 7070001023482 「ナカヤリョカン」로 보조"}
 }

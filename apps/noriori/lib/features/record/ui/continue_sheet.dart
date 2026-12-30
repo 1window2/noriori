@@ -75,13 +75,17 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
   Future<void> _go(String lineId) => guarded(() async {
         await ref.read(recordSessionProvider.notifier).open(lineId: lineId);
         if (mounted) unawaited(context.push('/record/session?back=1'));
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.app.loadFailed);
 
-  void _toggle(double rest, double full) => _sheet.animateTo(
-        _open ? rest : full,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-      );
+  void _toggle(double rest, double full) {
+    // 시트가 붙기 전이나 떼어진 뒤의 누름은 옮길 것이 없다
+    if (!_sheet.isAttached) return;
+    unawaited(_sheet.animateTo(
+      _open ? rest : full,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    ));
+  }
 
   /// 잰 값을 고친다. 다시 지으며 접힌 높이를 알린다
   void _measured(void Function() change) {
@@ -103,7 +107,9 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
     final loaded = ref.watch(continueRowsProvider);
     final rows = loaded.value ?? const <LineRow>[];
     // 읽는 동안은 「첫 탑승 기록」 안내를 보이지 않는다. 기록이 있는데도 안내가 잠깐 비쳤다 (13회차)
-    final loading = !loaded.hasValue && !loaded.hasError;
+    // 타는 중인 노선이 없어도 기록이 있으면(다 탄 노선이나 폐선만 탐) 첫 탑승이 아니다
+    final any = rows.isEmpty ? ref.watch(anyRideProvider) : const AsyncData(true);
+    final loading = !loaded.hasValue && !loaded.hasError || !any.hasValue && !any.hasError;
     if (loading || rows.length < continueSheetDragMin) {
       _open = false;
       final fixed = _fixed;
@@ -124,7 +130,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
                   // 안내와 같은 높이의 빈자리. 패널 높이가 읽기 전후로 출렁이지 않는다
                   Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: _firstRide())
                 else if (rows.isEmpty)
-                  _firstRide()
+                  any.value ?? false ? _noneStarted() : _firstRide()
                 else
                   _cardRow(rows),
               ],
@@ -188,6 +194,12 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
       ),
     );
   }
+
+  /// 기록은 있으나 타는 중인 노선이 없을 때. 남은 구간 화면과 같은 말이다
+  Widget _noneStarted() => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        child: NoticeText(context.t.remaining.noneStarted, style: Theme.of(context).textTheme.bodyMedium),
+      );
 
   /// 「이어서 타기」 제목과 추가 단추
   Widget _header() {

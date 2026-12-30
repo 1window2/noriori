@@ -101,7 +101,9 @@ def wdday(v):
 
 SIGNALISH=re.compile(r'(信号場|分岐点|信号所|貨物ターミナル|貨物駅|操車場|接続点)$')
 def prx_op(p):
-    return IDM['operator'].get(PRX[p.name],PRX[p.name]) if p.name in PRX else 'o_tokyu_railways'
+    # 모르는 노선을 아무 회사에나 붙이지 않는다. 소리 없이 틀린 소속이 되느니 멈춘다
+    if p.name not in PRX:raise ValueError(f'회사 코드가 없는 노선의 사업자를 모릅니다: {p.name} (hand_tables.json의 PRXN에 적을 것)')
+    return IDM['operator'].get(PRX[p.name],PRX[p.name])
 # 공개 ID 표(data/ids/id_map.json, 추적 파일). 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)다: 노드는 묶음 대표 열쇠(station_database 번호·
 # 원천 표 사업자+이름), 노선은 「계열|노선 이름」, 계통은 「노선 열쇠|main 또는 첫 부품 번호」, 사업자는 회사 코드. 읽기는 내부 키에 들지 않아
 # 읽기를 고쳐도 공개 ID가 바뀌지 않는다 (10회차 결정 3-1, DESIGN §2.10)
@@ -156,6 +158,8 @@ for x in N:
     p.n05subsec=bool(x.get('subsec'))
     # 여객 영업 km가 따로 없는 화물·연결선을 모선의 지선 계통으로 둘 때, 그 계통의 칸은 분모 밖이다 (official_lines.json route_extra, 사용자 결정 2026-11-09)
     p.route_extra=bool(x.get('route_extra'))
+    # 역으로는 JR 여섯 회사를 가릴 수 없는 노선(지금 역이 하나도 없는 화물 지선)의 회사 번호. 없는데 역으로도 못 가리면 멈춘다
+    p.jr_company=x.get('jr_company')
     # 여객 영업 이력이 없는 화물선. DB에만 두고 목록·검색·분모에서 뺀다 (official_lines.json no_passenger, 사용자 결정 2026-11-09)
     p.no_passenger=bool(x.get('no_passenger'))
     # 값의 출처. 노리츠부시 표가 기본이고 옛 폐선 표(gen_old)는 부품마다 적혀 있다
@@ -703,15 +707,18 @@ def jr_of(p):
             for x in o.sd['comp']:
                 if x in('1','2','3','4','5','6'):c[int(x)]+=1
             if not o.sd['comp']&{'1','2','3','4','5','6'} and o.sd['prefecture'].isdigit():
-                c[PREF_JR.get(int(o.sd['prefecture']),2)]+=.5
-    return JRCO[_most(c)] if c else 'o_jr_east'
+                c[PREF_JR[int(o.sd['prefecture'])]]+=.5
+    if not c:raise ValueError(f'JR 여섯 회사 가운데 어느 회사의 노선인지 정할 역이 없습니다: {p.name}')
+    return JRCO[_most(c)]
 def jrx_co(p):
+    if p.jr_company:return int(p.jr_company)
     c=collections.Counter()
     for o in p.st:
         if o.sd:
             for x in o.sd['comp']:
                 if x in('1','2','3','4','5','6'):c[int(x)]+=1
-    return _most(c) if c else 2
+    if not c:raise ValueError(f'JR 여섯 회사 가운데 어느 회사의 노선인지 정할 역이 없습니다: {p.name} (official_lines.json의 jr_company에 적을 것)')
+    return _most(c)
 kana_line={}
 for l in SL:
     if l['name_kana'] not in('','NULL'):
@@ -2604,7 +2611,8 @@ for sv in SV:
     # 옛 안내 이름(長野行新幹線)은 기간 붙은 이름이라 검색에 걸리고 화면 이름은 지금 이름 그대로다. 읽기·한국어·영어도 같은 기간 행으로 둔다
     # (이름 행에 읽기를 두면 같은 기간 한국어·영어 이름 행이 있어야 한다, audit_db I092. 12회차 판 .35 독립 점검: 일본어만 있던 기간 이름 행)
     for h_ in sv.get('name_history') or []:
-        if h_.get('ja') and h_['ja']!=sv['ja']:
+        # 셋 가운데 하나라도 지금 이름과 다르면 세 언어를 같은 기간으로 적는다
+        if h_.get('ja') and any(h_.get(l_) and h_[l_]!=sv.get(l_) for l_ in ('ja','ko','en')):
             p_=dict(source='hand',valid_from=h_.get('from'),valid_to=h_.get('to'))
             names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=h_['ja'],**({'kana':h_['kana']} if h_.get('kana') else {}),**p_))
             for lg_ in ('ko','en'):

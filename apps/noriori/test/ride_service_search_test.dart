@@ -28,11 +28,11 @@ void main() {
       RealPack.now += 60000;
       final found = planJourney(rig.network, from, to,
           date: date == null ? null : DateSpan.parse(date), today: '2026-12-21', via: const [], viaChange: const []) as Journey;
-      final change = await container.read(journeyCommandsProvider).save(found,
+      final change = (await container.read(journeyCommandsProvider).save(found,
           title: '$from-$to',
           date: date,
           alight: List.filled(found.legs.length - 1, true),
-          services: [for (var i = 0; i < found.legs.length; i++) i == leg ? pick : null]);
+          services: [for (var i = 0; i < found.legs.length; i++) i == leg ? pick : null])).change;
       return {for (final ride in change!.after.whereType<Ride>()) ride.rideId};
     }
 

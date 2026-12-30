@@ -64,6 +64,24 @@ void main() {
   int charged(Journey journey) =>
       (journey.cost - [for (final edges in journey.edges) for (final edge in edges) network.edges[edge]!.meters].fold(0, (s, m) => s + m)) ~/ 3000;
 
+  test('옛 八田은 새 역과 한 묶음이지만, 역을 옮긴 날(2002-04-07) 전에는 지하철과 갈아타는 길을 내지 않는다', () {
+    bool changesAtHatta(String date) {
+      final found = planJourneyChoices(network, 'n_iwatsuka', 'n_kanie', date: DateSpan.parse(date), today: today);
+      return [
+        for (final journey in all(found))
+          for (final leg in journey.legs) ...[leg.from, leg.to],
+      ].any((node) => network.groupOf(node) == 'g_hatta');
+    }
+
+    expect(changesAtHatta('2001-06-01'), isFalse);
+    expect(changesAtHatta('2003-06-01'), isTrue);
+  });
+
+  test('阪急와 阪神의 春日野道은 다른 역이라 서로 갈아타지 않는다', () {
+    expect(network.sameStation('n_kasuganomichi_hankyu', 'n_kasuganomichi_hanshin'), isFalse);
+    expect(network.sameStation('n_kasuganomichi', 'n_kasuganomichi_hanshin'), isTrue);
+  });
+
   test('운행계통의 이음은 그 열차가 다니는 쪽에서만 환승이 아니다: 찾기의 비용과 경계 판정이 같다', () {
     for (final (from, to, transfers) in const [
       ('n_kawasaki', 'n_machida_yokohama', 1), // 東神奈川: 横浜線은 横浜 쪽으로만 간다
@@ -139,7 +157,7 @@ void main() {
     expect(lines(on('n_komagome', 'n_kami_nakazato', '2026-12-21')), ['l_yamanote_line', 'l_tohoku_main_line']);
     expect(lines(on('n_tokyo', 'n_kakegawa', '1987-06-01')), ['l_tokaido_shinkansen', 'l_tokaido_main_line']);
     expect(lines(on('n_tokyo', 'n_shinagawa', '1987-06-01')), ['l_tokaido_main_line']);
-  });
+  }, skip: skip);
 
   test('JR難波: 今宮으로 되돌아오지 않는 新幹線 줄기가 1번이다', () {
     for (final (from, to, date) in [
@@ -183,12 +201,15 @@ void main() {
   }, skip: skip);
 
   /// 지난 역 묶음의 차례. 한 구간 안에서 옛 자리와 새 자리를 지난 것은 하나다.
+  /// 분기점은 역이 아니라, 갈아타고 되돌아 나오면 두 번 지난다(京成成田에서 갈아타는 成田湯川→東成田의 駒井野). 한 구간 안에서 두 번 지나는 것만 센다.
+  /// 西堀端도 그렇다: 2018-03-01부터 本町線의 전차(6号線)는 西堀端에 서지 않고 지나, 南堀端에서 갈아타고 되돌아온다(本町三丁目→大手町駅前).
   List<String> stations(Journey journey) {
     final out = <String>[];
     for (final (i, leg) in journey.legs.indexed) {
       final inLeg = <String, String>{};
       void add(String node) {
-        final group = network.data.nodeGroups[node] ?? node;
+        final own = network.data.nodeGroups[node];
+        final group = own == null || own == 'g_nishihoribata' ? '$node#$i' : own;
         final before = inLeg[group];
         inLeg[group] = node;
         if ((before == null || before == node) && (out.isEmpty || out.last != group)) out.add(group);

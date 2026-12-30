@@ -279,11 +279,21 @@ void main() {
       expect(interpreter.ride(ride([leg('l_split', 'r_main', 'n_a', 'n_c')])).status, ResolveStatus.needsInput);
     });
 
-    test('여러 구간 중 하나라도 나뉘면 기록 전체가 needs_input', () {
+    test('여러 구간 중 하나가 나뉘거나 묘비면 그 구간만 풀지 못하고 나머지는 산다', () {
       final split = ride([leg('l_main', 'r_main', 'n_a', 'n_c'), leg('l_other', 'r_other', 'n_split', 'n_d', seq: 1)]);
-      expect(interpreter.ride(split).status, ResolveStatus.needsInput);
+      final asked = interpreter.ride(split);
+      expect((asked.status, asked.awaitsAnswer), (ResolveStatus.partial, true));
+      expect([for (final leg in asked.legs) (leg.input, leg.status)], [(0, ResolveStatus.ok), (1, ResolveStatus.needsInput)]);
+      expect(asked.edges, isNotEmpty);
+      expect(asked.edges.map((hit) => hit.legSeq).toSet(), {0});
       final dead = ride([leg('l_main', 'r_main', 'n_a', 'n_c'), leg('l_other', 'r_other', 'n_c', 'n_dead', seq: 1)]);
-      expect(interpreter.ride(dead).status, ResolveStatus.invalid);
+      final broken = interpreter.ride(dead);
+      expect((broken.status, broken.awaitsAnswer), (ResolveStatus.partial, false));
+      expect(broken.legs.last.status, ResolveStatus.invalid);
+      expect(broken.edges.length, asked.edges.length);
+      // 한 구간도 풀지 못하면 그 까닭이 기록의 상태다
+      final gone = interpreter.ride(ride([leg('l_other', 'r_other', 'n_c', 'n_dead'), leg('l_other', 'r_other', 'n_split', 'n_d', seq: 1)]));
+      expect((gone.status, gone.legs.length, gone.edges.length), (ResolveStatus.invalid, 0, 0));
     });
 
     test('방문 기록의 역도 옮겨 읽는다', () {

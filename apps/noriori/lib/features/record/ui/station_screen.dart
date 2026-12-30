@@ -22,20 +22,20 @@ class StationScreen extends ConsumerWidget {
     final detail = ref.watch(stationDetailProvider(target));
     final more = ref.watch(stationMoreProvider(target)).value ?? StationMore.none;
     final found = detail.value;
-    // 열람 전용 역은 지도에 점이 없다. 같은 자리에 기록할 수 있는 역이 있으면 그 역을 보인다
+    // 열람 전용 역은 지도에 점이 없다. 같은 자리에 기록할 수 있는 역이 있으면 그 역을 보인다. 좌표를 모르는 역도 점이 없다
     final node = found == null ? null : (found.unit.viewOnly ? found.archive?.node : found.unit.main);
     return Scaffold(
       backgroundColor: context.tokens.paper,
       appBar: AppBar(
         backgroundColor: context.tokens.paper,
         actions: [
-          if (node != null)
+          if (node != null && found!.hasPosition)
             IconButton(
               tooltip: context.t.search.showOnMap,
               icon: const Icon(Icons.map_outlined),
               onPressed: () {
                 ref.read(mapFocusProvider.notifier).focus(node);
-                ref.read(stationPanelProvider.notifier).open(StationTarget(found!.unit.viewOnly ? node : id));
+                ref.read(stationPanelProvider.notifier).open(StationTarget(found.unit.viewOnly ? node : id));
                 context.go('/map');
               },
             ),

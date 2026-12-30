@@ -9,14 +9,16 @@ import 'package:noriori/features/record/ui/hue_fade.dart';
 import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/route_strip.dart';
 
+import 'real_pack_rig.dart';
+
 /// 노선을 그리는 선의 테두리: 어두운 화면에서 바탕과 거의 같은 색에만 두른다(docs/rules/line-colour.md 「화면」).
-const _near = {'熊本 田崎線': 0x232927, '伊予鉄 本町線': 0x231F20, '広島電鉄': 0x44403F, '真岡線': 0x003149};
+const _near = {'熊本 田崎線': 0x232927, '伊予鉄 本町線': 0x231F20, '広島電鉄': 0x44403F, '真岡線': 0x003149, '大井川本線': 0x1B2A51};
 const _dark = {'相鉄': 0x041452, '東京モノレール': 0x002A74, 'わたらせ': 0x651327};
 
 void main() {
   AppTokens tokens(Brightness brightness) => appTheme(brightness).extension<AppTokens>()!;
 
-  test('어두운 화면에서 바탕과 거의 같은 4색에만 테두리가 있고, 밝은 화면에는 없다', () {
+  test('어두운 화면에서 바탕과 거의 같은 5색에만 테두리가 있고, 밝은 화면에는 없다', () {
     for (final MapEntry(key: name, value: rgb) in {..._near, ..._dark}.entries) {
       final color = colorOfHex(rgb)!;
       expect(lineEdgeFor(color, tokens(Brightness.dark)) != null, _near.containsKey(name), reason: name);
@@ -26,6 +28,26 @@ void main() {
     expect(lineEdgeFor(tokens(Brightness.light).paper, tokens(Brightness.light)), isNull);
     expect(labDistance(const Color(0xFF232927), const Color(0xFF232830)), closeTo(7.1, 0.1));
     expect(labDistance(const Color(0xFF003149), const Color(0xFF232830)), closeTo(14.3, 0.1));
+    expect(labDistance(const Color(0xFF1B2A51), const Color(0xFF232830)), closeTo(21.5, 0.1));
+  });
+
+  test('실제 판의 색 가운데 테두리가 드는 것은 정해 둔 것뿐이다', skip: noPack, () async {
+    final rig = await RealPack.open();
+    addTearDown(rig.close);
+    Future<Map<int, Set<String>>> edged(String owner) async {
+      final out = <int, Set<String>>{};
+      final rows = await rig.session.db.customSelect('SELECT ${owner}_id AS id, hex FROM ${owner}_hue WHERE hex IS NOT NULL').get();
+      for (final row in rows) {
+        final rgb = int.parse(row.read<String>('hex'), radix: 16);
+        if (lineEdgeFor(colorOfHex(rgb)!, tokens(Brightness.dark)) != null) (out[rgb] ??= {}).add(row.read<String>('id'));
+      }
+      return out;
+    }
+
+    final lines = await edged('line');
+    expect(lines.keys.toSet(), _near.values.toSet());
+    expect(lines[0x1B2A51], {'l_oigawa_main_line'});
+    expect((await edged('service')).keys.toSet(), {0x232927, 0x231F20, 0x1F211F, 0x363738, 0x20211B, 0x191813, 0x0B0B08, 0x3E232B});
   });
 
   test('색이 바뀌는 띠에서는 그 토막만 테두리 색이 다르다', () {

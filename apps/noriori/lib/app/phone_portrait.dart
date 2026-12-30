@@ -13,8 +13,8 @@ List<DeviceOrientation> orientationsFor(Size screen) =>
 
 /// 폰에서만 화면을 세로로 고정한다. 지도 위 단추와 시트가 폰을 눕힌 높이(360~430dp)에는 다 들어가지 않는다.
 ///
-/// Android는 매니페스트가 처음부터 세로로 잠그고(폰이 누운 채 켜져도 한 번 돌았다 서지 않는다) 여기서 큰 화면만 푼다.
-/// 매니페스트에만 두면 Android 15까지는 태블릿도 세로에 갇힌다. iOS는 Info.plist가 iPhone만 세로로 두고 iPad는 네 방향이다.
+/// Android는 매니페스트에 방향을 적지 않고 여기서만 정한다. 매니페스트의 고정은 Android 15까지 태블릿도 세로에 가두고,
+/// Android 16은 큰 화면에서 무시하며 Google Play의 큰 화면 검사에 걸린다. iOS는 Info.plist가 iPhone만 세로로 두고 iPad는 네 방향이다.
 /// 창이 아니라 화면 전체의 크기로 가린다: 분할 화면의 좁은 창을 폰으로 보지 않는다. 접이식을 펴고 접으면 크기가 바뀔 때 다시 정한다
 class PhonePortrait extends StatefulWidget {
   const PhonePortrait({super.key, required this.child});

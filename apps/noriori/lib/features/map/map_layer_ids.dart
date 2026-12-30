@@ -7,6 +7,10 @@ const heatLayer = 'pref-heat-';
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
 const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
 
+/// [transferLayers] 가운데 OSM 파일에도 있는 층. 승강장이 OSM 선 위인 옛 노선(後免町 安芸線 등)의 승강장·연결선과 끝이 그런 역 점인 간접 환승선이다 (ODbL 분리).
+/// 통합 노드는 늘 rail에 있다
+const osmTransferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer];
+
 const railLayer = 'rail';
 
 /// 단독 보기의 미승 현행선을 굵게 덧그리는 층. 단독 보기가 아니면 아무것도 고르지 않는다
@@ -38,8 +42,9 @@ String rideBlockerLayer(String line) => '$line-blocker';
 const osmSuffix = '-osm';
 const markerLayer = 'marker';
 const markerRiddenLayer = 'marker-ridden';
-const markerImage = 'tail';
-const markerRiddenImage = 'tail-ridden';
+
+/// 위치 미확인 표식의 그림 이름. 테마마다 이름이 다르다: 테마를 거듭 바꿀 때 앞 테마의 그림이 늦게 올라와도 지금 테마의 그림을 덮지 않는다
+String markerImage({required bool dark, bool ridden = false}) => 'tail${ridden ? '-ridden' : ''}${dark ? '-dark' : '-light'}';
 const stationLayer = 'station';
 const stationNameLayer = 'station-name';
 
@@ -66,7 +71,7 @@ const hubSoloNameLayer = 'hubnode-name-solo';
 /// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 단독 보기 짝, 그 그림 (13회차)
 const hubCircleBlockerLayer = 'hubnode-blocker';
 const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
-const hubBlockerImage = 'hub-blocker';
+String hubBlockerImage({required bool dark}) => 'hub-blocker${dark ? '-dark' : '-light'}';
 
 const platformLayer = 'platform';
 
@@ -149,13 +154,14 @@ const placeLabelsSource = 'place-labels';
 const prefNameLayer = 'place-pref';
 const majorCityNameLayer = 'place-city-major';
 const cityNameLayer = 'place-city';
+const minorCityNameLayer = 'place-city-minor';
 
 /// 도로 번호판. 고속도로가 자동차 전용도로·국도보다 위다
 const motorwayNumberLayer = 'road-number-motorway';
 const trunkNumberLayer = 'road-number-trunk';
 
 /// 일반 지도의 글자. 아래에서 위로. 선로 위·역 표식과 이름 아래라 자리가 겹치면 역 이름 > 도도부현·시 > 도로 번호 차례로 남는다 (DESIGN §7.2)
-const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, cityNameLayer, majorCityNameLayer, prefNameLayer];
+const standardLabelLayers = [trunkNumberLayer, motorwayNumberLayer, minorCityNameLayer, cityNameLayer, majorCityNameLayer, prefNameLayer];
 
 /// 지형 지도의 숲과 산 음영. 일본 땅 바로 위, 히트맵과 물 아래다
 const woodLayer = 'terrain-wood';

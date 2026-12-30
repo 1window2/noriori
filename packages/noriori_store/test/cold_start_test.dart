@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -38,6 +39,7 @@ void main() {
         interpreter: (_) async => interpreter,
         now: () => 1000,
         connect: openDirect,
+        retryDelay: Duration.zero,
         appUserVersion: version,
         steps: steps ?? const {},
         packKeys: [key],
@@ -212,6 +214,166 @@ void main() {
       expect(outcome.session.pack.edition, '2026-11-02', reason: '읽지 못한 폴더 판을 버리고 앱 자산의 팩을 골랐다');
     });
 
+    group('잠깐 읽지 못한 것으로 내려받은 판을 지우지 않는다', () {
+      const tooMany = FileSystemException('열지 못함', 'master.sqlite', OSError('Too many open files', 24));
+      ColdStart failing(Object error, {required int times}) {
+        var calls = 0;
+        return ColdStart(
+          paths: paths,
+          assets: assets,
+          appBuild: 1,
+          interpreter: (_) async => ++calls <= times ? throw error : interpreter,
+          now: () => 1000,
+          connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
+          packKeys: [key],
+        );
+      }
+
+      for (final (name, error) in [
+        ('파일 손잡이 부족', tooMany),
+        ('SQLITE_BUSY', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_BUSY, message: 'locked')),
+        ('SQLITE_CANTOPEN', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_CANTOPEN, message: 'open')),
+        ('SQLITE_IOERR', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_IOERR | (1 << 8), message: 'read')),
+      ]) {
+        test('$name: 세 번 안에 읽히면 그 판을, 그래도 안 되면 앱에 든 판을 열고, 그것도 안 되면 재시도 화면이며 판은 남는다', () async {
+          await installPack(paths.datasets, files, edition: '2027-01-01');
+          for (final (times, edition) in [(1, '2027-01-01'), (2, '2027-01-01'), (3, '2026-11-02')]) {
+            final outcome = await failing(error, times: times).run();
+            final session = (outcome as StartReady).session;
+            expect((session.pack.edition, session.bundledOnly), (edition, times == 3), reason: '$times번 실패');
+            await session.close();
+          }
+          expect(
+            await failing(error, times: 99).run(),
+            isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.session).having((s) => s.noSpace, 'noSpace', isFalse),
+          );
+          expect(packFolders(), contains('2027-01-01'));
+        });
+      }
+
+      test('매니페스트를 계속 읽지 못하면 그 판을 둔 채 앱에 든 판으로 연다. 읽을 수 있게 되면 그 판으로 연다', testOn: 'posix', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        final manifest = File(p.join(paths.datasets.path, '2027-01-01', PackManifest.fileName));
+        Process.runSync('chmod', ['000', manifest.path]);
+        for (var start = 0; start < 2; start++) {
+          final session = await ready();
+          expect((session.pack.edition, session.bundledOnly), ('2026-11-02', true));
+          session.deleteUnusedPacks();
+          expect(packFolders(), ['2026-11-02', '2027-01-01'], reason: '읽지 못한 판을 첫 화면 뒤에도 지우지 않는다');
+          await session.close();
+        }
+        Process.runSync('chmod', ['644', manifest.path]);
+        final session = await ready();
+        expect((session.pack.edition, session.bundledOnly), ('2027-01-01', false));
+        session.deleteUnusedPacks();
+        expect(packFolders(), ['2027-01-01']);
+      });
+
+      test('앱에 든 판의 폴더를 읽지 못하면 새로 복사해 연다', testOn: 'posix', () async {
+        await (await ready()).close();
+        Process.runSync('chmod', ['000', p.join(paths.datasets.path, '2026-11-02', PackManifest.fileName)]);
+        expect((await ready()).pack.edition, '2026-11-02');
+      });
+    });
+
+    // Dart는 UTF-8이 아닌 바이트도 파일 오류로 알린다. 잠깐 읽지 못한 것으로 보면 재시도 화면에서 나올 길이 없다
+    group('깨진 판은 버리고 앱에 든 판으로 연다', () {
+      const manifest = PackManifest.fileName, signature = '${PackManifest.fileName}.sig';
+      const garbage = [0xff, 0xfe, 0x80, 0xc3, 0x28];
+      for (final (name, file, bytes) in [
+        ('UTF-8이 아닌 매니페스트', manifest, garbage),
+        ('0으로 채워진 매니페스트', manifest, List.filled(64, 0)),
+        ('빈 매니페스트', manifest, <int>[]),
+        ('JSON이 잘린 매니페스트', manifest, utf8.encode('{"edition": "2027-')),
+        ('칸이 없는 매니페스트', manifest, utf8.encode('{}')),
+        ('UTF-8이 아닌 서명', signature, garbage),
+        ('base64가 아닌 서명', signature, utf8.encode('서명이 아님')),
+        ('빈 서명', signature, <int>[]),
+        ('다른 내용의 서명', signature, utf8.encode(base64.encode(List.filled(64, 7)))),
+      ]) {
+        test(name, () async {
+          await installPack(paths.datasets, files, edition: '2027-01-01');
+          File(p.join(paths.datasets.path, '2027-01-01', file)).writeAsBytesSync(bytes);
+          final session = await ready();
+          expect((session.pack.edition, session.bundledOnly), ('2026-11-02', false));
+          expect(packFolders(), ['2026-11-02']);
+        });
+        test('$name: 앱에 든 판의 폴더여도 새로 복사한다', () async {
+          assets = MemoryAssets(files, edition: '2026-11-02', signed: true);
+          await (await ready()).close();
+          File(p.join(paths.datasets.path, '2026-11-02', file)).writeAsBytesSync(bytes);
+          final session = await ready();
+          expect(session.pack.edition, '2026-11-02');
+          expect(File(session.pack.file(manifest)).readAsStringSync(), await assets.manifestText());
+          expect(File(session.pack.file(signature)).readAsStringSync(), await assets.signatureText());
+        });
+      }
+
+      test('번호 없는 파일 오류는 읽은 내용이 틀린 것이라 거듭하지 않고 판을 버린다', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        var calls = 0;
+        final outcome = await ColdStart(
+          paths: paths,
+          assets: assets,
+          appBuild: 1,
+          interpreter: (_) async => ++calls == 1 ? throw const FileSystemException("Failed to decode data using encoding 'utf-8'", 'x') : interpreter,
+          now: () => 1000,
+          connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
+          packKeys: [key],
+        ).run();
+        addTearDown((outcome as StartReady).session.close);
+        expect((calls, outcome.session.pack.edition), (2, '2026-11-02'));
+      });
+    });
+
+    // 크기와 헤더가 맞고 시작할 때 읽지 않는 자리라 여는 데는 문제가 없다
+    group('가운데가 깨진 판', () {
+      void damage(String edition) {
+        final file = File(p.join(paths.datasets.path, edition, 'rail.pmtiles'));
+        final bytes = file.readAsBytesSync();
+        bytes[bytes.length - 1] ^= 0xff;
+        file.writeAsBytesSync(bytes);
+      }
+
+      test('첫 화면 뒤에 드러나면 다음 시작이 버리고 앱에 든 판으로 연다', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        damage('2027-01-01');
+        final session = await ready();
+        expect(session.pack.edition, '2027-01-01');
+        expect(await session.verifyPack(), isFalse);
+        expect(File(session.pack.railTiles).existsSync(), isTrue, reason: '쓰는 중인 판은 지우지 않는다');
+        await session.close();
+        final next = await ready();
+        expect((next.pack.edition, next.bundledOnly), ('2026-11-02', false));
+        expect(packFolders(), ['2026-11-02']);
+        expect(await next.verifyPack(), isTrue);
+      });
+
+      test('앱에 든 판의 폴더면 새로 복사한다', () async {
+        await (await ready()).close();
+        damage('2026-11-02');
+        final session = await ready();
+        expect(await session.verifyPack(), isFalse);
+        await session.close();
+        final next = await ready();
+        expect(File(next.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
+        expect(await next.verifyPack(), isTrue);
+      });
+
+      test('성한 판과 이번에 읽지 못한 판에는 표시를 두지 않는다', testOn: 'posix', () async {
+        final session = await ready();
+        expect(await session.verifyPack(), isTrue);
+        Process.runSync('chmod', ['000', session.pack.railTiles]);
+        expect(await session.verifyPack(), isTrue);
+        Process.runSync('chmod', ['644', session.pack.railTiles]);
+        expect(File(session.pack.file(PackFolder.brokenMark)).existsSync(), isFalse);
+      });
+    });
+
     test('다시 고른 팩도 같은 예외면 분류하지 못한 예외(S9)로 알린다', () async {
       final start = ColdStart(
         paths: paths,
@@ -298,6 +460,35 @@ void main() {
     });
   });
 
+  test('세션을 닫으면 도는 일이 끝난 뒤 DB를 닫고, 두 번 닫아도 한 번이다', () async {
+    final session = await ready();
+    final gate = Completer<void>();
+    final done = <String>[];
+    // 화면과 상관없이 도는 쓰기(자동 백업, 병합). 도중에 다른 일을 더하기도 한다
+    final work = session.track(gate.future.then((_) async {
+      unawaited(session.track(Future<void>.delayed(const Duration(milliseconds: 20), () => SettingStore(session.db).write('theme', 'light')).then((_) => done.add('더한 일'))));
+      await SettingStore(session.db).write('theme', 'dark');
+      done.add('쓰기');
+      return 7;
+    }));
+    final failing = session.track(Future<void>.delayed(Duration.zero, () => throw StateError('백업 실패')));
+    expect(failing, throwsStateError, reason: '실패는 부른 쪽이 그대로 받는다');
+    final closing = session.close();
+    final again = session.close();
+    var closed = false;
+    unawaited(closing.then((_) => closed = true));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(closed, isFalse, reason: '도는 일이 남아 있다');
+    gate.complete();
+    expect(await work, 7);
+    await closing;
+    await again;
+    expect(done, ['쓰기', '더한 일']);
+    // 닫은 뒤 같은 파일을 다시 열어 읽는다
+    final next = await ready();
+    expect(await SettingStore(next.db).read('theme'), 'light');
+  });
+
   test('OS 백업 크기는 user.sqlite와 -wal의 합이다', () async {
     expect(await paths.osBackupBytes(), 0);
     paths.support.createSync(recursive: true);
@@ -328,7 +519,7 @@ void main() {
       final db = s3.sqlite3.open(paths.userDb.path, mode: s3.OpenMode.readOnly);
       final names = [
         for (final row in db.select(
-          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('ride', 'visit') "
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('ride', 'ride_leg', 'visit') "
           "AND name NOT LIKE 'sqlite_%' ORDER BY name",
         ))
           row['name'] as String,
@@ -352,14 +543,16 @@ void main() {
           .customSelect("EXPLAIN QUERY PLAN SELECT id FROM ride WHERE trip_id = 't' AND deleted_at IS NULL")
           .get();
       expect(trip.map((row) => row.read<String>('detail')).join(' '), contains('ride_trip'));
+      final line = await session.db.customSelect("EXPLAIN QUERY PLAN SELECT ride_id FROM ride_leg WHERE line_id = 'l'").get();
+      expect(line.map((row) => row.read<String>('detail')).join(' '), contains('ride_leg_line'));
       await session.close();
-      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(recordIndexNames(), ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']);
     });
 
     test('인덱스가 없던 DB는 열 때 생기고 버전·기록·사본은 그대로다', () async {
       await seed();
       final old = s3.sqlite3.open(paths.userDb.path);
-      for (final name in ['ride_deleted', 'ride_trip', 'visit_node']) {
+      for (final name in ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']) {
         old.execute('DROP INDEX $name');
       }
       old.close();
@@ -371,11 +564,11 @@ void main() {
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
       expect(version.read<int>('user_version'), 1);
       await session.close();
-      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(recordIndexNames(), ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']);
       expect(File(p.join(paths.support.path, 'user.before-1.sqlite')).existsSync(), isFalse);
       // 다시 열어도 같다
       await (await ready()).close();
-      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(recordIndexNames(), ['ride_created', 'ride_deleted', 'ride_leg_line', 'ride_trip', 'visit_node']);
     });
 
     test('마이그레이션은 사본을 남기고 올린다', () async {
@@ -586,6 +779,40 @@ void main() {
       expect(await broken.run(), isA<StartRetryLater>());
       expect(paths.userDb.existsSync(), isTrue);
       expect(paths.quarantine.existsSync(), isFalse);
+    });
+
+    // 판이 바뀐 직후라 잠김이 가장 잦은 단계다. 앞의 단계와 같이 다시 해 보고, 그래도 안 되면 재시도 화면이다
+    test('캐시를 다시 만드는 도중 잠깐 읽지 못하면 다시 해 보고, 계속되면 재시도 화면이다', () async {
+      await seed();
+      for (final (name, error) in <(String, Object)>[
+        ('SQLITE_BUSY', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_BUSY, message: 'locked')),
+        ('파일 손잡이 부족', const FileSystemException('열지 못함', 'user.sqlite', OSError('Too many open files', 24))),
+      ]) {
+        for (final (times, retried) in [(1, true), (99, false)]) {
+          var calls = 0;
+          final outcome = await ColdStart(
+            paths: paths,
+            assets: assets,
+            appBuild: 2,
+            interpreter: (_) async => const _AllErrors(),
+            now: () => ++calls <= times ? throw error : 1000,
+            connect: openDirect,
+            appUserVersion: 1,
+            steps: const {},
+          ).run();
+          if (retried) {
+            expect(outcome, isA<StartReady>(), reason: '$name $times번');
+            // 다음 바퀴도 다시 만들게 옛 해석과 옛 빌드로 되돌린다
+            await (outcome as StartReady).session.close();
+            await (await ready()).close();
+          } else {
+            expect(outcome, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.session), reason: '$name $times번');
+          }
+          expect(calls, greaterThan(1), reason: name);
+        }
+      }
+      expect(paths.quarantine.existsSync(), isFalse);
+      expect(await (await ready()).records.ride(const RideId('r')), isNotNull);
     });
 
     // 손상은 팩에서 왔는데 기록 파일을 마침 열지 못한 때다. 열지 못한 것은 손상이 아니라 재시도다
@@ -978,6 +1205,27 @@ void main() {
     test('맞는 서명의 내려받은 판은 고른다', () async {
       await installPack(paths.datasets, files, edition: '2027-01-01');
       expect((await ready()).pack.edition, '2027-01-01');
+    });
+
+    test('받아 두고 아직 쓰지 않은 판을 찾는다. 다음 시작이 고를 판과 같은 검사를 본다', () async {
+      Future<String?> waiting({String current = '2026-11-02', int appBuild = 1, List<String>? keys}) =>
+          waitingEdition(paths.datasets, current: current, appBuild: appBuild, publicKeys: keys ?? [key]);
+      expect(await waiting(), isNull, reason: '폴더가 없다');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
+      expect(await waiting(), '2027-01-01');
+      expect(await waiting(current: '2027-01-01'), isNull, reason: '이미 쓰는 판이다');
+      expect(await waiting(keys: const []), isNull, reason: '확인할 키가 없다');
+      // 서명 없는 판, 더 새 앱을 요구하는 판, 다른 스키마의 판은 기다리는 판이 아니다
+      await installPack(paths.datasets, files, edition: '2027-02-01', signed: false);
+      await installPack(paths.datasets, files, edition: '2027-03-01', minAppBuild: 99);
+      await installPack(paths.datasets, files, edition: '2027-04-01', schema: packSchemaVersion + 1);
+      expect(await waiting(), '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-05-01');
+      expect(await waiting(), '2027-05-01', reason: '가장 높은 판이다');
+      File(p.join(paths.datasets.path, '2027-05-01', 'rail.pmtiles')).writeAsBytesSync(const [1, 2, 3]);
+      expect(await waiting(), '2027-01-01', reason: '잘린 판은 건너뛴다');
+      expect(packFolders(), hasLength(5), reason: '찾기만 하고 지우지 않는다');
+      expect((await ready()).pack.edition, '2027-01-01', reason: '다음 시작이 고르는 판과 같다');
     });
 
     test('서명 없는 앱 자산 판의 사본은 그대로 쓴다(CI의 IPA)', () async {

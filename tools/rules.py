@@ -229,6 +229,20 @@ def insert_point(coords,node_pt,others):
         r=proj_frac(coords,p)
         if r[0]<=1.0 and (best is None or abs(r[1]-d0[1])<best[0]):best=(abs(r[1]-d0[1]),r)
     return best[1] if best else d0
+def frac_point(coords,fr):
+    """선형 길이의 fr(0~1) 비율 자리: proj_frac과 같은 꼴 (0, 비율, 선분 번호, (경도, 위도))"""
+    kx,ky=plane(coords[0][1]);seg=[math.hypot((x2-x1)*kx,(y2-y1)*ky) for (x1,y1),(x2,y2) in zip(coords,coords[1:])]
+    want=sum(seg)*fr;acc=0.0
+    for i,L in enumerate(seg):
+        if acc+L>=want or i==len(seg)-1:
+            t=0.0 if L==0 else max(0.0,min(1.0,(want-acc)/L));(x1,y1),(x2,y2)=coords[i],coords[i+1]
+            return (0.0,fr,i,(x1+(x2-x1)*t,y1+(y2-y1)*t))
+        acc+=L
+def edge_insert_at(x,has_pos):
+    """자리를 모르는 역을 끼우는 행의 at(나눌 비율, 0~1). 좌표가 있으면 None. 좌표가 있는데 at을 적거나 둘 다 없으면 멈춘다: 어느 쪽으로 나눴는지 흐려진다"""
+    at=x.get('at')
+    if has_pos==(at is not None) or (at is not None and not 0<at<1):raise SystemExit(f"edge_insert: 끼울 노드에 좌표나 at(0~1) 가운데 하나만 있어야 합니다: {x.get('node')} {x.get('edge')}")
+    return at
 def edge_insert_id(x):
     """끼우기 행 x가 만드는 뒤쪽 칸의 ID. 행의 new_edge에 적혀 있다(ID 잠금 때 행에 적음, data/ids.lock의 edge_insert).
     전에는 행 차례(k번째 → e_0966kk)로 매겨 앞에 행을 더하면 뒤 번호가 밀렸다"""
@@ -244,9 +258,10 @@ def edge_insert_geo(geo,pos,ends):
         old,nd,new=x['edge'],x['node'],edge_insert_id(x)
         if ends.get(old,(None,None))[1]!=nd or ends.get(new,(None,None))[0]!=nd:raise SystemExit(f'edge_insert: {old}·{new}의 끝이 끼운 노드 {nd}와 맞지 않습니다(컴파일 번호와 어긋남)')
         g=geo.get(old)
-        if not g or nd not in pos:raise SystemExit(f'edge_insert: {old} 선형이나 {nd} 좌표가 없습니다')
+        if not g:raise SystemExit(f'edge_insert: {old} 선형이 없습니다')
+        at=edge_insert_at(x,nd in pos)
         oth=[(out.get(e_) or geo[e_])['coords'][0 if ab_[0]==nd else -1] for e_,ab_ in sorted(ends.items()) if nd in ab_ and e_ not in (old,new) and (e_ in out or e_ in geo)]
-        _,_,i,p=insert_point(g['coords'],pos[nd],oth)
+        _,_,i,p=insert_point(g['coords'],pos[nd],oth) if at is None else frac_point(g['coords'],at)
         a,b=split_coords(g['coords'],i,p)
         out[old]=dict(g,coords=a);out[new]=dict(g,edge=new,coords=b)
     return out
@@ -277,6 +292,9 @@ def ivs_union(iv):
         if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
         else:out.append((a,b))
     return out
+def name_days(rows,line,route):
+    """이름 행 (노선, 계통, 시작, 끝) 가운데 그 노선·계통에서 쓰는 행의 기간. 노선이나 계통이 빈 행은 어디서나 쓰고, 적힌 행은 그 노선·계통에서만 쓴다"""
+    return [(a,b) for l,r,a,b in rows if l in (None,line) and r in (None,route)]
 def ivs_minus(A,B):
     """A 기간들에서 B(합집합)를 뺀 토막들"""
     out=[]

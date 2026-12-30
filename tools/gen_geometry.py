@@ -73,7 +73,7 @@ LICENSE='''# 선형의 이용 조건
 
 | 파일 | 원 자료 | 조건 |
 |---|---|---|
-| `n02.yaml` | 国土数値情報 鉄道データ (N02) 2020·2024판 | CC BY 4.0 |
+| `n02.yaml` | 国土数値情報 鉄道データ (N02) 2020·2024·2025판 | CC BY 4.0 |
 | `n02_legacy.yaml` | 国土数値情報 鉄道データ (N02) 2005·2008·2015판 | 国土数値情報 이용 조건 (商用可). CC BY 4.0 아님 |
 | `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02·OSM·RailCL에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
 | `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집(2026-12-21 보충 타일 449장 추가). 전국 현행 구간 가운데 대응이 맞은 것과, 선로가 지금도 남아 RailCL에 그려진 폐선 구간 가운데 대응이 맞은 것 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
@@ -1411,7 +1411,7 @@ for nd,p_ in pos.items():
 os.makedirs(os.path.join(SRC,'geometry'),exist_ok=True)
 out=[rows[k] for k in sorted(rows)]
 # 2019년 이전 판은 CC BY 4.0이 아니라 "商用可" 조건이라 다시 허락할 수 없다. 파일을 나눠 조건을 구분한다
-dump('geometry/n02.yaml',[x for x in out if x['source'] not in LEGACY and x['source'] not in ('osm','N05-24',GSI_TAG)],'N02 선로에서 뽑은 edge별 선형. 2020·2024판 (CC BY 4.0)')
+dump('geometry/n02.yaml',[x for x in out if x['source'] not in LEGACY and x['source'] not in ('osm','N05-24',GSI_TAG)],'N02 선로에서 뽑은 edge별 선형. 2020·2024·2025판 (CC BY 4.0)')
 dump('geometry/gsi.yaml',[x for x in out if x['source']==GSI_TAG],'国土地理院最適化ベクトルタイル 鉄道中心線(RailCL, 2026-12-14 수집)에서 뽑은 현행 구간 선형. 国土地理院コンテンツ利用規約(公共データ利用規約 第1.0版)')
 dump('geometry/n02_legacy.yaml',[x for x in out if x['source'] in LEGACY],'N02 선로에서 뽑은 edge별 선형. 2005·2008·2015판 (商用可 조건, CC BY 4.0 아님)')
 dump('geometry/n05.yaml',[x for x in out if x['source']=='N05-24'],'国土数値情報 鉄道時系列(N05) 2024판에서 뽑은 폐선 구간 선형. 非商用 조건, CC BY 4.0 아님')

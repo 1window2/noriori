@@ -21,6 +21,7 @@ String previewCounts(Translations t, MergePreview preview) {
     ])
       if (count > 0) '$label $count',
   ];
+  if (preview.settings > 0) parts.add(p.settings);
   return parts.isEmpty ? p.none : parts.join(' · ');
 }
 
@@ -52,7 +53,7 @@ Future<bool> mergeWithPreview(BuildContext context, MergeOffer offer, {String Fu
     outcome = await backup.commit(offer);
   } on Object catch (error) {
     logFailure('병합 실패', error); // 한 트랜잭션이라 기록은 그대로다
-    showNotice(messenger, _textsNow.data.refused);
+    showNotice(messenger, _textsNow.data.restoreFailed);
     return false;
   }
   final t = _textsNow;
@@ -129,7 +130,7 @@ class MergePreviewDialog extends StatelessWidget {
     final preview = offer.preview;
     final text = Theme.of(context).textTheme;
     // 되돌려도 달라지는 것이 없으면 할 일이 없다
-    final idle = offer.revert && preview.total == 0;
+    final idle = offer.revert && preview.total == 0 && preview.settings == 0;
     return Dialog.fullscreen(
       child: Scaffold(
         appBar: AppBar(
@@ -161,6 +162,12 @@ class MergePreviewDialog extends StatelessWidget {
                 ],
               ),
             ),
+            // 되돌리면 설정(언어·테마·표시)도 그때의 값으로 돌아간다
+            if (preview.settings > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: NoticeText(t.settings, style: text.bodyMedium),
+              ),
             // 처음 보는 기기에서 만든 기록이 들어온다. 남에게 받은 파일일 수 있다
             if (preview.unseenDevices > 0)
               Padding(

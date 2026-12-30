@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart' show ridesLocation;
@@ -9,11 +10,13 @@ import 'package:noriori/features/record/controller/service_session_controller.da
 import 'package:noriori/features/record/controller/station_detail_controller.dart';
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/line_mark.dart' show colorOfHex;
+import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/features/record/ui/station_body.dart';
 import 'package:noriori/features/record/ui/station_lines.dart' show StationTrackPainter;
 import 'package:noriori/features/record/ui/station_number_mark.dart';
 import 'package:noriori/features/record/ui/station_panel.dart';
 import 'package:noriori/features/record/ui/station_screen.dart';
+import 'package:noriori/features/record/ui/stop_row.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -56,6 +59,26 @@ void main() {
       expect(tester.takeException(), isNull);
     }
     await app.close();
+  });
+
+  testWidgets('좌표를 모르는 역은 「지도에서 보기」가 없고 역 정보에 위치를 모른다고 적는다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 3000));
+    for (final (id, located) in [('n_louvre_ten', false), ('n_hamada', true)]) {
+      app.router.go('/station/$id');
+      await app.settle(30);
+      expect(find.byTooltip(t.search.showOnMap), located ? findsOneWidget : findsNothing, reason: id);
+      expect(findShown(t.station.location), located ? findsNothing : findsOneWidget, reason: id);
+      expect(findShown(t.mapSheet.unlocated), located ? findsNothing : findsOneWidget, reason: id);
+    }
+    await app.close();
+    final container = rig.container();
+    for (final (text, id, located) in [('ルーブル展', 'n_louvre_ten', false), ('浜田', 'n_hamada', true)]) {
+      final keep = container.listen(lineSearchProvider(text), (_, _) {});
+      final rows = (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!;
+      expect({for (final row in rows) if (row.id == id) row.hasPosition}, {located}, reason: id);
+      keep.close();
+    }
+    container.dispose();
   });
 
   testWidgets('「지도에서 보기」는 지도로 가서 접힌 패널을 연다', skip: noPack != null, (tester) async {
@@ -110,6 +133,98 @@ void main() {
     app.router.pop();
     await app.settle();
     await other;
+    await app.close();
+  });
+
+  testWidgets('운행 계통: 출발역에서 갈 수 없는 역은 흐리고 눌러도 고르지 않으며, 갈 길이 없는 칸은 칠하지 않는다', skip: noPack != null, (tester) async {
+    // 나가사키 전차 쇼와마치도리 정류장에서는 아카사코 쪽으로만 탄다
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 2400));
+    final done = app.router.push<void>('/service/s_nagasaki_1?from=n_showamachidori');
+    await app.settle();
+    ServiceSessionState state() => app.container.read(serviceSessionProvider);
+    final messages = AppLocale.ko.buildSync();
+    expect(state().from?.node, 'n_showamachidori');
+    final rows = tester.widgetList<PickStopRow>(find.byType(PickStopRow)).toList();
+    expect(rows, hasLength(state().stops.length));
+    final no = [for (final (i, stop) in state().stops.indexed) if (!state().selects(stop)) i];
+    expect(no.length, greaterThan(10));
+    for (final (i, row) in rows.indexed) {
+      expect(row.selectable, state().open.contains(state().stops[i].node) && !no.contains(i), reason: row.name);
+      // 폐역으로 그리지는 않는다
+      expect(row.open, state().open.contains(state().stops[i].node), reason: row.name);
+    }
+    final target = find.byWidget(rows[no.first]);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await app.settle(4);
+    expect(state().to, isNull);
+    expect(findShown(messages.train.noWay), findsOneWidget);
+    // 길이 없는 두 역이 골라져도 레일은 칠하지 않는다
+    app.container.read(serviceSessionProvider.notifier).tap(state().stops[no.first]);
+    await app.settle(4);
+    expect(state().legs, isNull);
+    expect([for (var i = 0; i + 1 < state().stops.length; i++) if (state().covers(i)) i], isEmpty);
+    expect(tester.widgetList<PickStopRow>(find.byType(PickStopRow)).every((row) => row.below != AppTokens.light.lineRidden), isTrue);
+    app.router.pop();
+    await app.settle();
+    await done;
+    await app.close();
+  });
+
+  testWidgets('/service/:id?from=: 목록이 그 역으로 옮겨져 출발역이 화면에 보인다. 기록 수정으로 열어도 같다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    final list = find.descendant(of: find.byType(ServiceSessionScreen), matching: find.byType(ListView));
+    ServiceSessionState state() => app.container.read(serviceSessionProvider);
+    double offset() => tester.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable))).position.pixels;
+    void visible(String node) {
+      final name = find.descendant(of: list, matching: findShownWhere((text) => text.startsWith(state().nameOf(node))));
+      final view = tester.getRect(list);
+      expect(
+        [for (final e in name.evaluate()) tester.getRect(find.byWidget(e.widget))].where((r) => r.top >= view.top && r.bottom <= view.bottom),
+        isNotEmpty,
+        reason: node,
+      );
+    }
+
+    const service = 's_yamanote_loop';
+    var done = app.router.push<void>('/service/$service');
+    await app.settle();
+    final stops = state().stops;
+    expect(offset(), 0, reason: '고르지 않고 열면 맨 위다');
+    expect(stops.length, greaterThan(25));
+    app.router.pop();
+    await app.settle();
+    await done;
+
+    // 맨 위, 가운데, 맨 끝의 역. 맨 위 역은 옮길 것이 없다. 고리의 마지막 줄은 첫 역이라 그 앞 줄을 쓴다
+    for (final (row, moved) in [(1, false), (stops.length ~/ 2, true), (stops.length - 2, true)]) {
+      done = app.router.push<void>('/service/$service?from=${stops[row].node}');
+      await app.settle();
+      expect(state().from?.node, stops[row].node);
+      expect(offset(), moved ? greaterThan(100) : 0, reason: '$row');
+      visible(stops[row].node);
+      expect(tester.takeException(), isNull);
+      app.router.pop();
+      await app.settle();
+      await done;
+    }
+
+    // 기록 수정: 저장된 구간의 출발역으로 옮긴다
+    done = app.router.push<void>('/service/$service?from=${stops[18].node}');
+    await app.settle();
+    app.container.read(serviceSessionProvider.notifier).tap(stops[22]);
+    final seed = ServiceEditSeed(legs: state().legs!, dateInput: state().dateInput);
+    app.router.pop();
+    await app.settle();
+    await done;
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => ServiceSessionScreen(serviceId: service, edit: seed))));
+    await app.settle();
+    expect(state().from?.node, stops[18].node);
+    expect(offset(), greaterThan(100));
+    visible(stops[18].node);
+    navigator.pop();
+    await app.settle();
     await app.close();
   });
 

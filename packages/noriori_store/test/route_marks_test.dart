@@ -97,7 +97,7 @@ void main() {
       // 松戸線: 新京成 때 SL, 2025-04-01부터 KS
       expect((code('l_matsudo_line', '2025-03-31'), code('l_matsudo_line', '2025-04-01')), ('SL', 'KS'));
       // 시작을 모르는 기호는 확인한 날부터만 (湘南モノレール SMR)
-      expect((code('l_enoshima_line_shonan_monorail', '2020-01-01'), code('l_enoshima_line_shonan_monorail', '2026-12-14')), (null, 'SMR'));
+      expect((code('l_enoshima_line_shonan_monorail', '2018-03-17'), code('l_enoshima_line_shonan_monorail', '2018-03-18')), (null, 'SMR'));
     }, skip: skip);
 
     test('기호 바탕이 노선 색과 다르면 기호 꼴이 바탕 색을 가진다 (道南いさりび鉄道線)', () {

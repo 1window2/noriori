@@ -178,4 +178,34 @@ void main() {
     // 그리는 역만 바뀌고 세는 구간은 같다
     expect(hidden.allTime.denMeters, shown.allTime.denMeters);
   });
+
+  test('구간이 모두 분모 밖인 계통은 자체 거리로 센다. 분모에 드는 계통과 노선별 집계는 그대로다', () {
+    // 본선 m(a–b 1 km, 분모 안)과 별선 f(b–c 2 km, 분모 밖)
+    NetUnit unit(int n, String edge, int meters, {required bool normal}) =>
+        NetUnit(n: n, key: 'lg:$edge', carryover: true, edgeId: edge, meters: meters, normal: normal, period: ongoing);
+    NetAttr attr(String edge) => NetAttr(edgeId: edge, lineId: 'l', operatorId: 'o', lineageId: 'lg', carryoverGroup: 'c', period: ongoing);
+    final spur = Network(NetworkData(
+      routes: const [
+        NetRoute(id: 'm', lineId: 'l', role: 'main', fromNode: 'a', toNode: 'b', closed: false),
+        NetRoute(id: 'f', lineId: 'l', role: 'branch', fromNode: 'b', toNode: 'c', closed: false),
+      ],
+      edges: const [NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1000), NetEdge(id: 'bc', n: 2, from: 'b', to: 'c', meters: 2000)],
+      routeEdges: const [NetRouteEdge(routeId: 'm', seq: 1, edgeId: 'ab'), NetRouteEdge(routeId: 'f', seq: 1, edgeId: 'bc')],
+      stops: [stop('m', 1, 'a', 0), stop('m', 2, 'b', 1), stop('f', 1, 'b', 0), stop('f', 2, 'c', 2)],
+      attrs: [attr('ab'), attr('bc')],
+      lives: const [NetLife(edgeId: 'ab', suspended: false, period: ongoing), NetLife(edgeId: 'bc', suspended: false, period: ongoing)],
+      units: [unit(1, 'ab', 1000, normal: true), unit(2, 'bc', 2000, normal: false)],
+      publicNodes: const {'a', 'b', 'c'},
+      nodeGroups: const {},
+    ));
+    for (final (hits, ridden) in const [(<int, String?>{}, 0), (<int, String?>{2: null}, 2000)]) {
+      final diagram = lineDiagram(spur, 'l', hits: hits, today: today);
+      final main = routeOf(diagram, 'm'), freight = routeOf(diagram, 'f');
+      expect((main.outside, freight.outside), (false, true));
+      expect((freight.allTime.denMeters, freight.current.denMeters), (0, 0));
+      expect((freight.selfScore.numMeters, freight.selfScore.denMeters), (ridden, 2000));
+      expect(freight.selfScore.complete, ridden == 2000);
+      expect(scoreTable(spur, hits: hits, basis: const BasisAllTime(), carryover: true, today: today).total.denMeters, 1000);
+    }
+  });
 }

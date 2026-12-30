@@ -150,17 +150,20 @@ class StationRecordStrip extends ConsumerWidget {
 
   static const height = 48.0;
 
+  /// 저장 중·되돌리기를 가리는 열쇠. 떨어진 옛 자리는 지금 역과 따로다.
+  String get _key => unit.site.isEmpty ? unit.key : '${unit.key}@${(unit.site.toList()..sort()).first}';
+
   /// 저장하는 동안에도 화면은 그대로다. 토글이 곧 바뀌고 지도 점도 그 자리에서 갱신된다. 끄면 날짜까지 지워지므로 되돌리기를 띄운다
   /// (DESIGN §8.2). 저장이 끝나기 전의 거듭 누름은 무시한다.
   Future<void> _toggle(BuildContext context, WidgetRef ref, StationVisits state, RailTone? tone, bool on) {
-    if (_visitsInFlight.containsKey(unit.key)) return Future.value();
+    if (_visitsInFlight.containsKey(_key)) return Future.value();
     final deviceId = ref.read(deviceIdProvider.future);
     final hub = state.hub;
     if (hub == null) {
       return _saveVisits(
         context,
         ref,
-        unit.key,
+        _key,
         on: on,
         save: (commands) => on
             ? commands.addVisitNow(node: unit.main, label: name, deviceId: deviceId)
@@ -170,7 +173,7 @@ class StationRecordStrip extends ConsumerWidget {
     final edit = hubVisitToggle(hub, tone: tone, on: on);
     if (edit.isEmpty) return Future.value();
     final stationName = ref.read(stationNameProvider);
-    return _saveVisits(context, ref, unit.key, on: on, tone: tone, save: (commands) async {
+    return _saveVisits(context, ref, _key, on: on, tone: tone, save: (commands) async {
       final add = edit.add;
       final label = add == null ? null : await stationName(add.node);
       return commands.editVisitsNow(

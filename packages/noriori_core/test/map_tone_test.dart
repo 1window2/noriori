@@ -158,17 +158,17 @@ void main() {
 
     test('한 갈래만 탄 역은 그 색의 원이다', () {
       final out = paints(edges: const {1}, ridden: const ['a', 'b'], alighted: const ['a']);
-      expect(out.groups[1], const MarkPaint(StationMark.stepped, jr: StationMark.stepped));
-      expect(out.groups[2], const MarkPaint(StationMark.passed, jr: StationMark.passed));
+      expect(out.sites[1], const MarkPaint(StationMark.stepped, jr: StationMark.stepped));
+      expect(out.sites[2], const MarkPaint(StationMark.passed, jr: StationMark.passed));
     });
 
     test('JR과 그 밖을 함께 탄 역은 반반이고 반쪽마다 밟음을 따로 안다', () {
       // a에서 b를 지나 c1(JR 노드)까지는 지나갔고 c2(그 밖 노드)에서 내렸다
       final out = paints(edges: const {1, 2, 3}, ridden: const ['a', 'b', 'c1', 'c2', 'd'], alighted: const ['c2']);
-      final b = out.groups[2]!;
+      final b = out.sites[2]!;
       expect(b.split, isTrue);
       expect((b.jr, b.other), (StationMark.passed, StationMark.passed));
-      final c = out.groups[3]!;
+      final c = out.sites[3]!;
       expect(c.state, StationMark.stepped);
       expect((c.jr, c.other), (StationMark.passed, StationMark.stepped));
       // 환승역은 통합 노드 하나로 같은 칠, 승강장 노드는 반반 없이 노드마다 한 색
@@ -185,37 +185,37 @@ void main() {
 
     test('폐선만 탄 지금 역은 폐선 칠이다 (폐선을 끄면 화면이 칠하지 않음)', () {
       final out = paints(edges: const {7}, ridden: const ['g', 'h']);
-      expect(out.groups[7]!.closedOnly, isTrue);
-      expect(out.groups[8]!.closedOnly, isTrue);
+      expect(out.sites[7]!.closedOnly, isTrue);
+      expect(out.sites[8]!.closedOnly, isTrue);
     });
 
     test('지금 선을 하나라도 탔으면 폐선보다 그 색이 먼저다', () {
       final out = paints(edges: const {6, 7}, ridden: const ['f', 'g', 'h']);
-      expect(out.groups[7], const MarkPaint(StationMark.passed, other: StationMark.passed));
+      expect(out.sites[7], const MarkPaint(StationMark.passed, other: StationMark.passed));
     });
 
     test('방문만 한 역은 그날 그 역에 서는 분모 안 노선의 갈래다', () {
       final out = paints(visited: const ['a', 'd', 'f']);
-      expect(out.groups[1], const MarkPaint(StationMark.stepped, jr: StationMark.stepped));
+      expect(out.sites[1], const MarkPaint(StationMark.stepped, jr: StationMark.stepped));
       // d에는 JR·그 밖 공용선(e3)과 3섹(e4)이 선다
-      expect(out.groups[4], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped));
+      expect(out.sites[4], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped));
       // f에는 그 밖(e5 lo)만 선다: 분모 밖 JR 연결선(lx)과 분모 밖 사철(e6)은 세지 않는다
-      expect(out.groups[6], const MarkPaint(StationMark.stepped, other: StationMark.stepped));
+      expect(out.sites[6], const MarkPaint(StationMark.stepped, other: StationMark.stepped));
     });
 
     test('탄 선이 닿지 않는 노드를 방문하면 그 노드에 서는 갈래의 반쪽이 꽉 찬다', () {
       // b를 지나 c2에서 내리지 않고 지나갔다(그 밖). 같은 역의 JR 노드 c1은 방문만 했다
       // c1에는 JR·그 밖 공용선(e3)이 서므로 타지 않은 JR 반쪽도 더해 반반이다
       final out = paints(edges: const {1, 2}, ridden: const ['a', 'b', 'c2'], visited: const ['c1']);
-      expect(out.groups[3], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped));
+      expect(out.sites[3], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped));
       // 두 노드 모두 탄 선이 닿으면 방문은 그 노드의 갈래만 꽉 채운다
       final both = paints(edges: const {1, 2, 3}, ridden: const ['a', 'b', 'c1', 'c2', 'd'], visited: const ['c1'], lines: const {3: {'lj'}});
-      expect(both.groups[3], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.passed));
+      expect(both.sites[3], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.passed));
     });
 
     test('표시가 없는 역은 칠하지 않는다', () {
       final out = paints();
-      expect(out.groups, isEmpty);
+      expect(out.sites, isEmpty);
       expect(out.hubs, isEmpty);
       expect(out.platforms, isEmpty);
     });
@@ -322,6 +322,7 @@ void main() {
       List<HubVisitRow> visits = const [],
       List<String> alighted = const [],
       Set<int> edges = const {},
+      Map<String, Set<int>>? rodeAt,
       Map<int, Set<String>> lines = const {},
       String hub = 'sh_c',
       Map<String, String> hubOf = _hubs,
@@ -332,6 +333,8 @@ void main() {
           hubOf: hubOf,
           visits: visits,
           alighted: alighted,
+          // 따로 주지 않으면 탄 구간 모두 거기서 내린 기록의 것이다
+          rodeAt: rodeAt ?? {for (final node in alighted) node: edges},
           edges: riddenEdgeTones(network, edges, day: _today, riddenLines: lines),
           day: _today,
         );
@@ -399,6 +402,17 @@ void main() {
       expect(s.locked, {RailTone.jr});
       expect(s.isOn(RailTone.jr), isTrue);
       expect(s.isOn(RailTone.other), isFalse);
+    });
+
+    test('두 갈래가 함께 쓰는 역을 한 갈래로 지나기만 했으면 내린 갈래만 잠긴다', () {
+      // b에는 JR 선(e1)과 그 밖의 선(e2)이 닿는다. e1로 와서 b에서 내렸고, 다른 기록이 e2를 탔지만 b에서 내리지 않았다
+      const hubOf = {'b': 'sh_b'};
+      HubVisitState at(Set<int> rode) =>
+          state(hub: 'sh_b', hubOf: hubOf, alighted: const ['b'], edges: const {1, 2}, rodeAt: {'b': rode});
+      expect(at(const {1}).locked, {RailTone.jr});
+      expect(at(const {2}).locked, {RailTone.other});
+      expect(at(const {1, 2}).locked, {RailTone.jr, RailTone.other});
+      expect(edgesTouching(network, const ['b']), {1, 2});
     });
 
     test('갈래가 하나인 역은 한 줄 스위치로 역 전체 방문을 남기고 모두 지운다', () {

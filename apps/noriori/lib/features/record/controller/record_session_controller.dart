@@ -50,6 +50,7 @@ final class RecordSessionState {
     this.mainRoute,
     this.foreignKm = const {},
     this.reachable,
+    this.hops = const {},
     this.editPristine = false,
     this.editReselect = false,
     this.editingRideId,
@@ -68,6 +69,10 @@ final class RecordSessionState {
   /// 출발역만 골랐을 때 그 역에서 갈 수 있는 역 줄(순번). 한 방향 운행·정차로 [RecordSessionController.tap]이 받지 않을 역은 빠진다.
   /// null이면 막는 것이 없다(모두 갈 수 있다). 「+N」 힌트가 갈 수 없는 반대 방향 역에 붙지 않게 한다
   final Set<int>? reachable;
+
+  /// 순환 노선의 「+N역」(줄 순번 → 역 수). 출발역만 골랐을 때 한 번 센 값이고, 고르면 처음에 도는 쪽(짧은 쪽, 한쪽으로만 갈 수 있으면 그쪽)으로 센다.
+  /// 고리 밖 줄기의 역은 갈림역을 거친다. 순환 노선이 아니면 비어 있다
+  final Map<int, int> hops;
 
   /// 팩이 정한 기준일. 이보다 이른 날짜는 날짜 모름과 같다.
   final String floorDate;
@@ -124,9 +129,6 @@ final class RecordSessionState {
 
   /// 이 노선의 계통 가운데 임시 운행만 있는 것(칩의 「임시」 표시)
   final Set<String> tempRoutes;
-
-  /// 고른 날이 임시 열차 운행일인가. 날짜를 모르면 거짓이다
-  bool tempRunsOn(String? day) => day != null && tempWindows.any((w) => w.from.compareTo(day) <= 0 && day.compareTo(w.to) < 0);
 
   /// 그날 한 방향 열차만 서는 역 줄(순번) → 그 행 (DESIGN §8 한 방향 정차).
   final Map<int, NetStopDirection> stopDirections;
@@ -216,6 +218,7 @@ final class RecordSessionState {
     Set<int>? foreignKm,
     List<({String lineId, int meters})>? split,
     Set<int>? reachable,
+    Map<int, int>? hops,
     bool? editPristine,
     bool? editReselect,
   }) =>
@@ -256,6 +259,7 @@ final class RecordSessionState {
         mainRoute: mainRoute ?? this.mainRoute,
         foreignKm: foreignKm ?? this.foreignKm,
         reachable: clearPicks ? null : reachable ?? this.reachable,
+        hops: clearPicks ? const {} : hops ?? this.hops,
         editPristine: editPristine ?? this.editPristine,
         editReselect: editReselect ?? this.editReselect,
         editingRideId: editingRideId,
@@ -330,6 +334,7 @@ final class RecordSessionState {
     if (start == null || to != null || !row.selectable || row.seq == start.seq) return null;
     // 그 방향으로 갈 수 없는 역(한 방향 운행·정차)에는 거리를 달지 않는다. 눌러도 받지 않는다
     if (reachable case final open? when !open.contains(row.seq)) return null;
+    if (hops[row.seq] case final n?) return n;
     final between = rowsBetween(start.seq, row.seq);
     return between.isEmpty ? null : between.where((r) => r.selectable && r.seq != start.seq).length;
   }
@@ -729,6 +734,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   bool _unridable(StopPick from, StopPick to, String? direction) {
     if (_network.rideDate(_date) == null) return false;
     final result = _record(from, to, direction: direction);
+    // 그날 그 방향으로 다니지 않거나 서지 않아 막혔다. 날짜를 지운다고 탈 수 있게 되는 것이 아니다
+    if (result.reason?.wrongWay ?? false) return true;
     if (result.status == ResolveStatus.invalid) return false;
     if (result.demoted) return true;
     if (!result.saved) return false;
@@ -1021,7 +1028,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     if (way != null && isLoop && state.ways != null) {
       final flipped = way == seqUp ? seqDown : seqUp;
       final reason = _record(picked, reached, direction: flipped).reason;
-      if (reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection) {
+      if (!(reason?.wrongWay ?? false)) {
         setDirection(flipped);
         return null;
       }
@@ -1030,9 +1037,13 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     return note;
   }
 
-  /// 순환에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8).
+  /// 순환에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8). 올가미의 고리 밖 줄기역과 고리가 이어지지 않은 날(2000-12-12 앞의 大江戸線)에는
+  /// 한 바퀴를 돌 수 없어 묻지 않고 해제한다.
   bool asksLap(SelectorRow row) =>
-      isLoop && row.selectable && state.from?.seq == row.seq && state.to == null;
+      isLoop && row.selectable && state.from?.seq == row.seq && state.to == null && _resolver.ringNodes(state.routeId!).contains(row.node) && _lapsOn(row.node);
+
+  bool _lapsOn(String node) =>
+      _date == null || const [seqUp, seqDown].any((direction) => _resolver.lap(state.routeId!, node, date: _date, direction: direction).saved);
 
   void pickLap() {
     final from = state.from;
@@ -1074,6 +1085,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           split: _split(preview),
           laps: laps,
           reachable: to == null ? _reachableFrom(from) : null,
+          hops: to == null ? _hopsFrom(from) : null,
         );
   }
 
@@ -1111,9 +1123,23 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       for (final row in state.rows)
         if (row.selectable && row.seq != from.seq)
           if (_record(from, StopPick(row.seq, row.node)).reason case final reason
-              when reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection)
+              when !(reason?.wrongWay ?? false))
             row.seq,
     };
+  }
+
+  /// 순환 노선에서 출발역 [from]부터 다른 역까지 몇 역인가. 도착역을 누르면 펼쳐질 길([_record])이 지나는, 고를 수 있는 역을 센다.
+  /// 순환이 아니면 줄의 차례로 세므로 비어 있다.
+  Map<int, int> _hopsFrom(StopPick from) {
+    if (!isLoop) return const {};
+    final open = {for (final row in state.rows) if (row.selectable) row.node};
+    final out = <int, int>{};
+    for (final row in state.rows) {
+      if (!row.selectable || row.seq == from.seq) continue;
+      final way = _record(from, StopPick(row.seq, row.node));
+      if (way.saved && way.nodes.length > 1) out[row.seq] = way.nodes.skip(1).where(open.contains).length;
+    }
+    return out;
   }
 
   List<({String lineId, int meters})> _split(Expansion? expansion) {

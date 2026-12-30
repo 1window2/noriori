@@ -310,7 +310,7 @@ void main() {
         ),
       ],
     );
-    expect(backupSteps.keys, [1, 2, 3, 4, 5]);
+    expect(backupSteps.keys, [1, 2, 3, 4, 5, 6]);
     final text = const BackupFile(
       header: BackupHeader(userVersion: 4, edition: 'e', appBuild: 1, exportedAt: 1),
       contents: BackupContents(trips: [], rides: [bound], visits: []),
@@ -506,6 +506,34 @@ void main() {
       for (final bad in ['-1', '9223372036854775807', '${maxRecordStamp + 1}']) {
         expect(() => BackupFile.decode(good.replaceFirst('"updated_at":1', '"updated_at":$bad')), throwsFormatException, reason: bad);
       }
+    });
+
+    test('구간의 칸은 전체판 CSV와 같은 규칙으로 본다', () {
+      final good = file('2015-03-14');
+      for (final (from, to) in const [
+        ('"seq":0', '"seq":-1'),
+        ('"direction":null', '"direction":"sideways"'),
+        ('"resolve_as_of":null', '"resolve_as_of":"2015"'),
+        ('"resolve_as_of":null', '"resolve_as_of":"그날"'),
+        ('"line_id":"l"', '"line_id":""'),
+        ('"route_id":"r"', '"route_id":""'),
+        ('"from_node":"a"', '"from_node":""'),
+        ('"to_node":"b"', '"to_node":""'),
+      ]) {
+        expect(good.contains(from), isTrue, reason: from);
+        expect(() => BackupFile.decode(good.replaceFirst(from, to)), throwsFormatException, reason: to);
+      }
+      final kept = BackupFile.decode(good.replaceFirst('"resolve_as_of":null', '"resolve_as_of":"2015-03-14"').replaceFirst('"direction":null', '"direction":"seq_up"'));
+      expect(kept.contents.rides.single.legs.single.resolveAsOf, '2015-03-14');
+    });
+
+    test('구간의 차례 번호가 겹치면 거부하고, 섞여 있으면 번호 순으로 세운다', () {
+      final good = file('2015-03-14');
+      final leg = RegExp(r'\{"seq":0.*?\}').firstMatch(good)!.group(0)!;
+      String legs(int first, int second) =>
+          good.replaceFirst(leg, '${leg.replaceFirst('"seq":0', '"seq":$first').replaceFirst('"line_id":"l"', '"line_id":"x"')},${leg.replaceFirst('"seq":0', '"seq":$second')}');
+      expect(() => BackupFile.decode(legs(0, 0)), throwsFormatException);
+      expect([for (final item in BackupFile.decode(legs(1, 0)).contents.rides.single.legs) item.lineId.value], ['l', 'x']);
     });
 
     test('구간 없는 기록은 파일을 거부한다', () {

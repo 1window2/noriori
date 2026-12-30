@@ -453,7 +453,45 @@ void main() {
           expect(name, matches(pattern));
         }
       }
-      expect(cityLabels.where((c) => c.major).length, greaterThanOrEqualTo(47));
+      // 1단계의 맨 앞은 현청 소재지·정령시 52곳이다
+      expect(cityLabels.where((c) => c.tier == 1).length, greaterThanOrEqualTo(52));
+    });
+
+    test('시 이름표는 3단계다: 시마다 층이 하나이고, 큰 시부터 나타나며, 2단계는 역 이름보다 먼저 다 보인다', () {
+      final layers = _layers(_bundled(AppTokens.light));
+      Map<String, Object?> of(String id) => layers.singleWhere((l) => l['id'] == id);
+      final tiers = [majorCityNameLayer, cityNameLayer, minorCityNameLayer];
+      expect([for (final id in tiers) of(id)['minzoom']], [8.3, 9.0, 10.0]);
+      expect([for (final id in tiers) of(id)['maxzoom']], [13.5, 13.5, 13.5]);
+      expect([for (final id in tiers) (of(id)['layout']! as Map)['text-size']], [12, 11, 10.5]);
+      expect(cityNameMinZoom + 0.3, lessThan(stationLabelMinZoom));
+      // 겹치면 위 층이 먼저 자리를 잡으므로 아래부터 3·2·1단계다
+      final ids = [for (final l in layers) l['id']];
+      expect([for (final id in tiers.reversed) ids.indexOf(id)], [for (var i = 0; i < 3; i++) ids.indexOf(minorCityNameLayer) + i]);
+
+      final cities = [
+        for (final f in (placeLabelsGeoJson()['features']! as List<Object?>).cast<Map<String, Object?>>())
+          if (!const ['pref', 'country'].contains((f['properties']! as Map)['kind'])) (f['properties']! as Map)['kind'],
+      ];
+      expect(cities, [for (final c in cityLabels) const ['major', 'city', 'minor'][c.tier - 1]]);
+      for (final (id, kind) in [(majorCityNameLayer, 'major'), (cityNameLayer, 'city'), (minorCityNameLayer, 'minor')]) {
+        expect(of(id)['filter'], ['==', ['get', 'kind'], kind]);
+      }
+
+      // 표의 차례가 곧 자리를 잡는 차례다: 현청 소재지·정령시 > 지방 거점 > 외딴 소거점
+      final order = [for (final c in cityLabels) c.ja];
+      expect([for (final c in cityLabels) c.tier], orderedEquals([for (final c in cityLabels) c.tier]..sort()));
+      expect(order.indexOf('富山市'), lessThan(order.indexOf('姫路市')));
+      for (final small in ['滝川市', '富良野市', '室蘭市']) {
+        expect(order.indexOf('旭川市'), lessThan(order.indexOf(small)), reason: small);
+        expect(order.indexOf('函館市'), lessThan(order.indexOf(small)), reason: small);
+      }
+    });
+
+    test('일반·지형 지도는 시 이름표의 세 층을 모두 켜고 플레인은 켜지 않는다', () {
+      for (final id in [majorCityNameLayer, cityNameLayer, minorCityNameLayer]) {
+        expect([for (final s in MapStyleChoice.values) mapLayerShown(id, s)], [for (final s in MapStyleChoice.values) s != MapStyleChoice.plain], reason: id);
+      }
     });
 
     test('국명은 세 언어 모두 일본을 뺀 6개국이고 접사를 붙이지 않는다', () {
@@ -791,7 +829,7 @@ void main() {
       final outcome = await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 15,
+        appBuild: 16,
         connect: openDirect,
         interpreter: (db) async => RideInterpreter(Network(await NetworkReader(db).read())),
         now: () => DateTime.now().millisecondsSinceEpoch,

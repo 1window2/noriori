@@ -73,13 +73,20 @@ class _StartGateState extends State<StartGate> {
   Widget _bare(Widget child) => _Bare(themeMode: _theme.mode, child: child);
 
   void _again({bool restoring = false}) => setState(() {
+        _restarting = false;
         _restoring = restoring;
         _restored = null;
         _start = _run(restoring: restoring);
       });
 
-  /// 받은 데이터를 지금 적용한다: 세션 앱을 내리고 세션을 닫은 뒤 처음부터 시작한다. 새 시작이 높은 판을 고른다.
+  /// 세션을 닫고 다시 시작하는 중이다. 「지금 적용」을 거듭 눌러도 시작은 한 번이다: 두 번 돌면 같은 기록 파일과 팩 폴더를 함께 연다.
+  bool _restarting = false;
+
+  /// 받은 데이터를 지금 적용한다: 세션 앱을 내리고 도는 백업·정리가 끝나면([AppSession.close]) 세션을 닫은 뒤 처음부터 시작한다.
+  /// 새 시작이 높은 판을 고른다.
   Future<void> _restart(AppSession session) async {
+    if (_restarting) return;
+    _restarting = true;
     setState(() {
       _restoring = false;
       _start = Completer<AppStart>().future;
@@ -352,6 +359,24 @@ Future<void> pauseSession({required Future<void> Function() checkpoint, required
   await backup();
 }
 
+/// 열린 세션의 판과 그 내용을 해시로 보는 일. 시험이 바꿔 끼운다.
+@visibleForTesting
+final packCheckProvider = Provider<({String edition, Future<bool> Function() verify})>((ref) {
+  final session = ref.watch(sessionProvider);
+  return (edition: session.pack.edition, verify: session.verifyPack);
+});
+
+/// 데이터 팩의 내용을 해시로 보고, 깨졌으면 로그를 남긴다.
+/// 해시가 끝나기 전에 세션 앱이 내려갈 수 있다(받은 데이터 적용·복원). 그 뒤에는 [ref]를 읽지 못하므로 필요한 것을 먼저 다 읽는다.
+@visibleForTesting
+Future<void> checkPack(WidgetRef ref) {
+  final (:edition, :verify) = ref.read(packCheckProvider);
+  return verify().then<void>(
+    (intact) => intact ? null : logFailure('데이터 팩 내용이 깨짐', edition),
+    onError: (Object error) => logFailure('데이터 팩 확인 실패', error),
+  );
+}
+
 /// 앱이 백그라운드로 갈 때 체크포인트와 자동 백업을 한다. 돌아올 때 날짜를 다시 세는 일은 [DayOnResume]이 한다.
 class _Lifecycle extends ConsumerStatefulWidget {
   const _Lifecycle({required this.child, required this.router});
@@ -375,6 +400,10 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
     ref.read(backupControllerProvider);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref.read(sessionProvider).deleteUnusedPacks(),
+    );
+    // 첫 화면 뒤에 데이터 팩의 내용을 해시로 본다. 깨졌으면 다음 시작이 새로 고른다
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => checkPack(ref),
     );
     // 첫 화면 뒤에 삭제한 기록을 정리한다. 실패해도 앱은 그대로 돌고 다음 시작이 다시 한다
     WidgetsBinding.instance.addPostFrameCallback(

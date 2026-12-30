@@ -66,7 +66,9 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
         ? null
         : stats.firstWhere((stat) => stat.year == _picked, orElse: () => stats.last);
     final top = stats.isEmpty ? 1 : stats.map(_value).reduce((a, b) => a > b ? a : b);
-    final busiest = stats.isEmpty ? null : stats.reduce((a, b) => b.km10 > a.km10 ? b : a);
+    final most = stats.isEmpty ? null : stats.reduce((a, b) => b.km10 > a.km10 ? b : a);
+    // 모든 해가 0 km면 가장 많이 탄 해가 없다
+    final busiest = most == null || most.km10 <= 0 ? null : most;
     return Scaffold(
       appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(

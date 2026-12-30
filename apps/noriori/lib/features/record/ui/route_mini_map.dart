@@ -128,7 +128,7 @@ class _MiniRouteMapState extends State<MiniRouteMap> with SingleTickerProviderSt
 List<double> miniCuts(double length, List<int> meters) {
   final total = math.max(1, meters.fold(0, (sum, m) => sum + m));
   final apart = math.min(9.0, length / (meters.length + 1));
-  final slack = length - apart * meters.length;
+  final slack = math.max(0.0, length - apart * meters.length);
   final cuts = <double>[];
   var moved = 0.0;
   var sum = 0;
@@ -228,7 +228,9 @@ class _MiniPainter extends CustomPainter {
     for (final b in order) {
       final lit = _lit(b.id);
       if (lit <= 0.001) continue;
-      final metric = paths[b.id]!.computeMetrics().first;
+      // 자리가 아주 좁으면 선의 길이가 0이다
+      final metric = paths[b.id]!.computeMetrics().firstOrNull;
+      if (metric == null || metric.length <= 0) continue;
       final list = pieces[b.id];
       final cuts = miniCuts(metric.length, [for (final piece in list) piece.meters]);
       for (final (i, piece) in list.indexed) {
@@ -314,7 +316,7 @@ class _MiniPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MiniPainter old) => old.t != t || old.from != from || old.to != to || old.tree != tree || old.pieces != pieces;
+  bool shouldRepaint(_MiniPainter old) => old.t != t || old.from != from || old.to != to || old.tree != tree || old.pieces != pieces || old.tokens != tokens;
 }
 
 /// 미니 그림을 담은 입구. 접힌 시트 머리와 상세 경로 줄 아래가 같은 꼴을 쓴다.

@@ -65,6 +65,12 @@ final class DateAnswer {
   final String? value;
 }
 
+/// 탑승일 대화상자를 열어 답을 받는다. 닫기만 하면 null이다. 부른 화면은 답이 온 뒤에도 떠 있는지(mounted) 본다.
+Future<DateAnswer?> askRideDate(BuildContext context, WidgetRef ref, String? current) => showDialog<DateAnswer>(
+      context: context,
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
+    );
+
 /// 하루, 달, 해를 받는다. 달력에 없는 날짜는 받지 않는다.
 ///
 /// [allowFuture]면 1년 뒤까지의 앞날을 하루로 받는다(「곧 탈 구간」, DESIGN §5.5). 아니면 오늘까지다(역 방문).
@@ -278,7 +284,7 @@ class PlannedPill extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlannedText, fontWeight: FontWeight.w700),
       ),
     );
   }

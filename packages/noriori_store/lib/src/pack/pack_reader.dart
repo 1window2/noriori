@@ -5,7 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../db/user_db.dart';
 import '../records/record_summaries.dart';
-import 'network_reader.dart' show byPeriodOrder, periodColumns, periodOfRow, sqlMarks;
+import 'network_reader.dart' show byPeriodOrder, inChunks, periodColumns, periodOfRow, sqlMarks;
 import 'pack_export_names.dart';
 import 'pack_meta.dart';
 
@@ -19,10 +19,14 @@ final class PackSummary {
 
 /// 열람 전용 항목의 자리 (검색에서 그 노선 화면으로 갈 때).
 final class ArchivePlace {
-  const ArchivePlace({this.routeId, this.node});
+  const ArchivePlace({this.routeId, this.node, this.openYear, this.closeYear});
 
   final String? routeId;
   final String? node;
+
+  /// 연 해와 없어진 해. 해를 하나로 말할 수 없으면 null이다.
+  final String? openYear;
+  final String? closeYear;
 }
 
 /// 검색어가 맞은 이름의 종류.
@@ -51,7 +55,7 @@ final class SearchHit {
     this.section,
   });
 
-  /// `line`, `node`, `service`, `archive`.
+  /// `line`, `node`, `service`, `archive`, `named_train`.
   final String kind;
   final String id;
 
@@ -62,7 +66,7 @@ final class SearchHit {
   /// 지금 이름이나 그 읽기로 맞았으면 null이다.
   final String? matchedText;
 
-  /// 지금 노선 한정 이름으로만 맞았을 때 그 노선들(西浜町의 浜町アーケード → 螢茶屋支線).
+  /// 지금 노선 한정 이름으로만 맞았을 때 그 노선들(新宿의 新線新宿 → 京王線·都営新宿線).
   final Set<String> matchedLines;
 
   /// 노선 한 구간의 애칭(구간 찾는 말)으로만 맞은 노선이면 그 구간의 두 끝 역. 화면은 부제에 이 구간을 적는다.
@@ -436,28 +440,33 @@ final class PackReader {
 
   /// 역 좌표. 좌표가 없는 역은 뺀다.
   Future<Map<String, (double, double)>> nodePositions(Iterable<String> nodes) async {
-    final want = nodes.toSet();
-    final rows = await _db.customSelect(
-      'SELECT node_id, lat, lon FROM master.node_position WHERE lat IS NOT NULL',
-    ).get();
-    return {
-      for (final row in rows)
-        if (want.contains(row.read<String>('node_id')))
-          row.read<String>('node_id'): (row.read<double>('lat'), row.read<double>('lon')),
-    };
+    final out = <String, (double, double)>{};
+    for (final part in inChunks(nodes)) {
+      final rows = await _db.customSelect(
+        'SELECT node_id, lat, lon FROM master.node_position WHERE lat IS NOT NULL AND node_id IN (${sqlMarks(part.length)})',
+        variables: [for (final id in part) Variable.withString(id)],
+      ).get();
+      for (final row in rows) {
+        out[row.read('node_id')] = (row.read('lat'), row.read('lon'));
+      }
+    }
+    return out;
   }
 
   /// 역 묶음의 도도부현 번호. 한 묶음의 역은 모두 같은 도도부현이다.
   Future<Map<int, int>> groupPrefs(Iterable<int> groups) async {
-    final want = groups.toSet();
-    final rows = await _db.customSelect(
-      'SELECT g.n AS n, node.pref AS pref FROM master.station_group g '
-      'JOIN master.node_public node ON node.group_id = g.id WHERE node.pref IS NOT NULL',
-    ).get();
-    return {
-      for (final row in rows)
-        if (want.contains(row.read<int>('n'))) row.read<int>('n'): row.read<int>('pref'),
-    };
+    final out = <int, int>{};
+    for (final part in inChunks(groups)) {
+      final rows = await _db.customSelect(
+        'SELECT g.n AS n, node.pref AS pref FROM master.station_group g '
+        'JOIN master.node_public node ON node.group_id = g.id WHERE node.pref IS NOT NULL AND g.n IN (${sqlMarks(part.length)})',
+        variables: [for (final n in part) Variable.withInt(n)],
+      ).get();
+      for (final row in rows) {
+        out[row.read('n')] = row.read('pref');
+      }
+    }
+    return out;
   }
 
   /// 노선 기호·기호 꼴·기호 그림과 노선 색 (팩 `line_mark`·`service_mark`·`emblem`과 `line_hue`·`service_hue`·`line_own_hue`). 표들을 한 번 읽어 DB마다 들고 있다.
@@ -549,6 +558,26 @@ final class PackReader {
     };
   }
 
+  /// 애칭 열차의 화면 이름 (DESIGN §2.13). 은퇴한 ID는 읽을 때만 옮겨 찾고, 답의 열쇠는 물은 ID 그대로다. 이 판에 없는 ID는 답에 없다.
+  /// 별칭·브랜드 이름까지 든 모든 글은 [nameTexts]의 `named_train`이다.
+  Future<Map<String, String>> namedTrainNames(Iterable<String> ids) async {
+    final list = ids.toSet().toList();
+    if (list.isEmpty) return const {};
+    final now = {for (final id in list) id: id};
+    for (final row in await _db.customSelect(
+      'WITH RECURSIVE moved(old, id, hop) AS ('
+      "SELECT old_id, new_id, 0 FROM master.id_redirect WHERE mode = 'redirect' AND old_id IN (${sqlMarks(list.length)}) "
+      "UNION ALL SELECT m.old, r.new_id, m.hop + 1 FROM moved m JOIN master.id_redirect r ON r.old_id = m.id AND r.mode = 'redirect' WHERE m.hop < $_chainHops) "
+      'SELECT old, id FROM moved ORDER BY hop',
+      variables: [for (final id in list) Variable.withString(id)],
+    ).get()) {
+      now[row.read('old')] = row.read('id');
+    }
+    final grouped = await _nameRows('named_train', now.values.toSet().toList());
+    final floor = await _floor();
+    return {for (final MapEntry(key: asked, value: id) in now.entries) asked: ?_pick(grouped[id], languages, floor: floor)};
+  }
+
   /// 그날의 역 이름. [routeId]를 주면 그 계통 한정 이름(names.name_route, 尼崎港線의 尼崎仮乗降場)이
   /// 언어마다 노선 이름보다 먼저다.
   Future<Map<String, String>> nodeNames(
@@ -605,8 +634,8 @@ final class PackReader {
     final all = {for (final ask in asks) ...ask.ids}.toList();
     final grouped = <String, Map<String, List<NameRow>>>{};
     // SQLite는 한 문장의 변수 수에 한도가 있다
-    for (var start = 0; start < all.length; start += 500) {
-      grouped.addAll(await _nameRows('node', all.sublist(start, start + 500 > all.length ? all.length : start + 500)));
+    for (final part in inChunks(all)) {
+      grouped.addAll(await _nameRows('node', part));
     }
     final floor = await _floor();
     return [
@@ -785,6 +814,7 @@ final class PackReader {
     final services = await serviceNames([
       for (final ride in rides) ?ride.serviceId?.value,
     ]);
+    final trains = await namedTrainNames([for (final ride in rides) ?ride.namedTrainId?.value]);
     final floor = await _floor();
     return [
       for (final ride in rides)
@@ -801,6 +831,7 @@ final class PackReader {
             from: node(ride.fromNode),
             to: node(ride.toNode),
             service: services[ride.serviceId?.value],
+            namedTrain: trains[ride.namedTrainId?.value],
           );
         }(),
     ];
@@ -853,14 +884,17 @@ final class PackReader {
   /// 노선·역 찾기. 한 글자 토큰 색인으로 후보를 넉넉히 모으고, 이름마다 맞은 꼴을 가려 순위를 매긴다 (E1~E4).
   ///
   /// 순위: 지금 이름 전체 > 지금 이름 첫머리(로마자는 낱말 첫머리)·별칭 첫머리 > 그 밖의 지금 이름·별칭 > 옛 이름(전체 > 첫머리 > 그 밖).
-  /// 같은 순위는 맞은 색인 글이 짧은 것, 그다음 색인 차례다(上野로 찾으면 上野 역이 옛 이름 上野였던 手取温泉보다 먼저).
-  /// 지금 이름은 기본 행과 끝나지 않은 기간 행(지금 이어지는 노선 한정 이름 浜町アーケード)이다. 끝난 기간 행만 옛 이름이다.
+  /// 같은 순위에서 이름이 통째로 맞았으면 지금 다니는 것 > 폐역·폐선 > 열람 전용이다([_tier]).
+  /// 그다음은 맞은 색인 글이 짧은 것, 그다음 색인 차례다(上野로 찾으면 上野 역이 옛 이름 上野였던 手取温泉보다 먼저).
+  /// 지금 이름은 기본 행과 끝나지 않은 기간 행(지금 이어지는 노선 한정 이름 新線新宿)이다. 끝난 기간 행만 옛 이름이다.
   /// 상한([limit])은 순위를 매긴 뒤에 자른다: 길이로 먼저 자르면 맞는 이름이 잘려 나간다.
   /// 후보는 색인 글로 먼저 매긴 위 [narrow]개(기본 약 100개)부터 이름 행을 읽는다. 이름 행·노선 한정 이름·별칭은 한 문장으로 읽고,
   /// 읽은 이름 행을 결과에 실어 화면이 이름을 다시 읽지 않게 한다 (13회차 찾기 50 ms).
   /// 구간 찾는 말(노선 한 구간의 애칭)로 맞으면 결과는 그 법적 노선이고 [SearchHit.section]에 구간을 싣는다. 순위는 별칭과 같다.
   /// 노선이 제 이름이나 별칭으로도 맞으면 구간을 싣지 않고, 한 노선에 여러 구간이 맞으면 가장 잘 맞은 구간 하나다.
-  Future<List<SearchHit>> search(String text, {int limit = 60, int narrow = 100}) async {
+  /// [trains]면 애칭 열차(`named_train`, 이름·별칭·브랜드)도 찾는다 (DESIGN §2.13). 열차 화면이 없는 곳은 켜지 않는다.
+  /// [kind]를 주면 그 종류만 찾는다(역만 고르는 화면이 노선·계통·열람 전용에 자리를 빼앗기지 않게).
+  Future<List<SearchHit>> search(String text, {int limit = 60, int narrow = 100, bool trains = false, String? kind}) async {
     final query = searchQuery(text);
     if (query == null) return const [];
     final variants = searchFoldedVariants(text);
@@ -885,8 +919,10 @@ final class PackReader {
     final rows = await _db.customSelect(
       'SELECT entity_type, entity_id, min(length(text)) AS size, group_concat(text, char(31)) AS texts '
       'FROM names.search WHERE search MATCH ? AND (${checks.join(' OR ')}) '
+      "${trains ? '' : "AND entity_type <> 'named_train' "}"
+      "${kind == null ? '' : 'AND entity_type = ? '}"
       'GROUP BY 1, 2 ORDER BY size, min(rowid) LIMIT ?',
-      variables: [Variable.withString(query), ...values, Variable.withInt(pool)],
+      variables: [Variable.withString(query), ...values, if (kind != null) Variable.withString(kind), Variable.withInt(pool)],
     ).get();
     if (rows.isEmpty) return const [];
     final matcher = SearchMatcher(text);
@@ -894,11 +930,16 @@ final class PackReader {
     final initials = SearchMatcher.initialVariants(text);
     final floor = await _floor();
     final typed = text.trim();
+    final running = trains ? await _runningTrains() : const <String>{};
+    final idle = await _idleRanks([for (final row in rows) (row.read<String>('entity_type'), row.read<String>('entity_id'))]);
+    int idleOf(String kind, String id) => kind == 'named_train' ? (running.contains(id) ? 0 : 1) : idle[(kind, id)] ?? 0;
+    // 지금 다니는 열차는 다른 결과보다, 이제 다니지 않는 열차는 다른 결과 뒤다
+    int lead(String kind, String id) => kind != 'named_train' ? 0 : (running.contains(id) ? -rows.length : rows.length);
     final candidates = [
       for (final (i, row) in rows.indexed)
         (
           // 구간 찾는 말 하나가 노선 여럿으로 갈릴 때 그 사이에 차례를 끼울 자리를 둔다
-          i: i * _sectionSlots,
+          i: (i + lead(row.read<String>('entity_type'), row.read<String>('entity_id'))) * _sectionSlots,
           kind: row.read<String>('entity_type'),
           id: row.read<String>('entity_id'),
           size: row.read<int>('size'),
@@ -916,8 +957,14 @@ final class PackReader {
       return 0;
     }
     // 색인 글로는 맞음새(낱말 끝에서 깨끗하게 맞았는가)를 알 수 없어 가장 좋은 값(0)으로 둔다. 그래야 아래 끊기가 이름 행의 순위를 앞지르지 않는다
-    final order = [for (final candidate in candidates) (first(candidate.indexed), 0, candidate.size, candidate.i, candidate)]
-      ..sort(_byRank);
+    // 이름이 통째로 맞은 지금 열차는 같은 이름의 역보다 앞이다(はるか·はやぶさ·桜). 길이가 같은 다른 결과끼리도 먼저다. 이제 다니지 않는 열차(富士)는
+    // 앞세우지 않는다 (DESIGN §2.13)
+    int sizeOf(int rank, String kind, String id, int size) => rank == 0 && kind == 'named_train' && running.contains(id) ? 0 : size;
+    final order = [
+      for (final candidate in candidates)
+        if (first(candidate.indexed) case final rank)
+          (rank, _tier(rank, 0, idleOf(candidate.kind, candidate.id)), sizeOf(rank, candidate.kind, candidate.id, candidate.size), candidate.i, candidate),
+    ]..sort(_byRank);
     final ranked = <_Ranked>[];
     final sections = <_Ranked>[];
     (int, int, SearchHit)? score(({List<String> indexed, String kind, String id, int size, int i}) candidate, _SearchRead read) {
@@ -948,12 +995,13 @@ final class PackReader {
       for (final (_, _, _, _, candidate) in part) {
         final hit = score(candidate, read);
         if (hit != null) {
-          (candidate.kind == 'alias_section' ? sections : ranked).add((hit.$1, hit.$2, candidate.size, candidate.i, hit.$3));
+          (candidate.kind == 'alias_section' ? sections : ranked)
+              .add((hit.$1, _tier(hit.$1, hit.$2, idleOf(candidate.kind, candidate.id)), sizeOf(hit.$1, candidate.kind, candidate.id, candidate.size), candidate.i, hit.$3));
         }
       }
       ranked.sort(_byRank);
       if (done >= order.length || ranked.length < limit) continue;
-      // 상한의 마지막 후보가 아직 읽지 않은 첫 후보보다 (순위, 맞음새, 길이, 차례)로 앞서면 끝낸다
+      // 상한의 마지막 후보가 아직 읽지 않은 첫 후보보다 (순위, 맞음새와 상태, 길이, 차례)로 앞서면 끝낸다
       if (_byRank(ranked[limit - 1], order[done]) < 0) break;
     }
     if (sections.isNotEmpty) {
@@ -967,6 +1015,12 @@ final class PackReader {
     }
     return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
   }
+
+  /// 끝나지 않은 판이 있는 애칭 열차.
+  Future<Set<String>> _runningTrains() async => {
+        for (final row in await _db.customSelect("SELECT DISTINCT train_id FROM master.named_train_edition WHERE valid_to_hi = '9999-12-31'").get())
+          row.read<String>('train_id'),
+      };
 
   /// 구간 찾는 말로 맞은 줄([sections])을 그 법적 노선의 줄로 바꿔 [ranked]에 넣는다. 노선이 제 이름·별칭으로 더 잘 맞았으면 그대로 둔다.
   /// [rankOf]는 읽은 이름으로 매긴 노선의 순위이고, 맞지 않으면 null이다.
@@ -1059,13 +1113,12 @@ final class PackReader {
     ];
   }
 
-  /// [kind](`node`·`line`·`service`) 항목마다 이름이 될 수 있는 모든 글: 모든 언어의 이름·읽기, 노선·계통 한정 이름, 옛 이름, 별칭.
+  /// [kind](`node`·`line`·`service`·`named_train`) 항목마다 이름이 될 수 있는 모든 글: 모든 언어의 이름·읽기, 노선·계통 한정 이름, 옛 이름, 별칭.
   /// 기록 목록의 실시간 찾기가 내 기록에 나온 항목만 한 번 읽어 앱 안에서 견준다([search]의 상한을 피한다).
   Future<Map<String, List<String>>> nameTexts(String kind, Iterable<String> ids) async {
     final all = ids.toSet().toList();
     final texts = <String, Set<String>>{};
-    for (var start = 0; start < all.length; start += 500) {
-      final part = all.sublist(start, start + 500 > all.length ? all.length : start + 500);
+    for (final part in inChunks(all)) {
       // 세 표가 같은 ID 목록을 쓴다. 번호 붙은 자리(?2…)로 한 번만 싣는다
       final marks = [for (var i = 0; i < part.length; i++) '?${i + 2}'].join(',');
       final variables = [for (final id in part) Variable.withString(id)];
@@ -1097,12 +1150,45 @@ final class PackReader {
     ];
   }
 
-  /// (순위, 맞음새, 길이, 차례) 순서. 맞음새는 같은 순위 안에서 낱말 끝에서 깨끗하게 맞은 이름이 먼저다 (14회차)
+  /// (순위, 맞음새와 상태, 길이, 차례) 순서 ([_tier])
   static int _byRank((int, int, int, int, Object?) a, (int, int, int, int, Object?) b) {
     if (a.$1 != b.$1) return a.$1 - b.$1;
     if (a.$2 != b.$2) return a.$2 - b.$2;
     if (a.$3 != b.$3) return a.$3 - b.$3;
     return a.$4 - b.$4;
+  }
+
+  /// 같은 순위 안의 차례. 이름이 통째로 맞았으면 지금 다니는 것이 먼저고(五反田는 지금 역 > 폐역 > 열람 전용), 그다음 맞음새다.
+  /// 일부만 맞았으면 낱말 끝에서 깨끗하게 맞은 이름이 먼저고 (14회차), 그다음 상태다. [idle]은 [_idleRanks]의 값이다
+  static int _tier(int rank, int fit, int idle) => rank % 10 % 3 == 0 ? idle * 2 + fit : fit * 3 + idle;
+
+  /// 후보마다 지금 다니는가: 다니면 0, 폐역·폐선·끝난 계통이면 1, 1950년 전에 없어진 열람 전용이면 2. 구간 찾는 말은 0이다.
+  /// 열차는 끝나지 않은 판이 있는가([_runningTrains])로 부르는 쪽이 정한다
+  Future<Map<(String, String), int>> _idleRanks(Iterable<(String, String)> keys) async {
+    final byKind = <String, List<String>>{};
+    for (final (kind, id) in keys) {
+      (byKind[kind] ??= []).add(id);
+    }
+    const open = "valid_to_hi = '${DateSpan.maxDate}'";
+    const sources = {
+      'node': ('route_stop', 'node_id', 'is_stop = 1 AND $open'),
+      'line': ('edge_attr', 'line_id', open),
+      'service': ('service', 'id', open),
+    };
+    final out = <(String, String), int>{for (final id in byKind['archive'] ?? const <String>[]) ('archive', id): 2};
+    for (final MapEntry(key: kind, value: (table, column, where)) in sources.entries) {
+      for (final part in inChunks(byKind[kind] ?? const <String>[])) {
+        final rows = await _db.customSelect(
+          'SELECT DISTINCT $column AS id FROM master.$table WHERE $column IN (${sqlMarks(part.length)}) AND $where',
+          variables: [for (final id in part) Variable.withString(id)],
+        ).get();
+        final live = {for (final row in rows) row.read<String>('id')};
+        for (final id in part) {
+          if (!live.contains(id)) out[(kind, id)] = 1;
+        }
+      }
+    }
+    return out;
   }
 
   /// 맞은 꼴 하나의 비교 값. 순위가 먼저고 같으면 맞음새다. [_rankOf]·[_fitOf]로 되돌린다
@@ -1230,8 +1316,7 @@ final class PackReader {
     final want = keys.toSet();
     final ids = {for (final (_, id) in keys) id}.toList();
     final kinds = {for (final (kind, _) in keys) kind}.toList();
-    for (var start = 0; start < ids.length; start += 300) {
-      final part = ids.sublist(start, start + 300 > ids.length ? ids.length : start + 300);
+    for (final part in inChunks(ids, 300)) {
       final marks = sqlMarks(part.length);
       final kindMarks = sqlMarks(kinds.length);
       final variables = [for (final id in part) Variable.withString(id)];
@@ -1525,6 +1610,9 @@ final class PackReader {
   }
 
   /// 열람 전용 항목이 놓인 자리. 역이면 그 계통과 앞 역, 노선이면 갈라지는 역이다.
+  ///
+  /// 앞 역도 열람 전용이면(사슬로 이어진 역) 지도에 있는 역이 아니다. 뒤 역, 그 열람 전용 노선이 갈라지는 역, 사슬을 따라가 처음 만나는 역의
+  /// 차례로 찾는다.
   Future<Map<String, ArchivePlace>> archivePlaces(Iterable<String> ids) async {
     final list = ids.toSet().toList();
     if (list.isEmpty) return const {};
@@ -1532,13 +1620,33 @@ final class PackReader {
     final variables = [for (final id in list) Variable.withString(id)];
     // 역과 노선을 한 문장으로 읽는다. 같은 ID면 노선 행이 뒤라 앞 것을 덮는다(두 문장으로 읽던 때와 같다)
     final rows = await _db.customSelect(
-      "SELECT 0 AS line, id, route_id, coalesce(after_id, before_id) AS node FROM master.archive_stop WHERE id IN ($marks) "
-      "UNION ALL SELECT 1, id, NULL, at_node FROM master.archive_line WHERE id IN ($marks) ORDER BY line",
-      variables: [...variables, ...variables],
+      'WITH RECURSIVE chain(id, back, hop, node) AS ('
+      'SELECT id, 0, 0, after_id FROM master.archive_stop WHERE id IN ($marks) '
+      'UNION ALL SELECT id, 1, 0, before_id FROM master.archive_stop WHERE id IN ($marks) '
+      'UNION ALL SELECT c.id, c.back, c.hop + 1, CASE c.back WHEN 0 THEN s.after_id ELSE s.before_id END '
+      'FROM chain c JOIN master.archive_stop s ON s.id = c.node WHERE c.hop < $_chainHops), '
+      'met AS (SELECT * FROM chain WHERE node IS NOT NULL AND node NOT IN (SELECT id FROM master.archive_stop)) '
+      'SELECT 0 AS line, s.id, s.valid_from_lo, s.valid_from_hi, s.valid_to_lo, s.valid_to_hi, s.route_id, coalesce('
+      '(SELECT node FROM met WHERE met.id = s.id AND hop = 0 ORDER BY back LIMIT 1), '
+      '(SELECT at_node FROM master.archive_line l WHERE l.id = s.archive_line_id), '
+      '(SELECT node FROM met WHERE met.id = s.id ORDER BY hop, back LIMIT 1)) AS node '
+      'FROM master.archive_stop s WHERE s.id IN ($marks) '
+      'UNION ALL SELECT 1, id, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi, NULL, at_node '
+      'FROM master.archive_line WHERE id IN ($marks) ORDER BY line',
+      variables: [...variables, ...variables, ...variables, ...variables],
     ).get();
+    String? year(String lo, String hi) => switch (lo == NetPeriod.minDate || hi == DateSpan.maxDate ? '?' : yearLabel(lo, hi)) {
+          '?' => null,
+          final label => label,
+        };
     return {
       for (final row in rows)
-        row.read<String>('id'): ArchivePlace(routeId: row.readNullable<String>('route_id'), node: row.readNullable<String>('node')),
+        row.read<String>('id'): ArchivePlace(
+          routeId: row.readNullable<String>('route_id'),
+          node: row.readNullable<String>('node'),
+          openYear: year(row.read('valid_from_lo'), row.read('valid_from_hi')),
+          closeYear: year(row.read('valid_to_lo'), row.read('valid_to_hi')),
+        ),
     };
   }
 
@@ -1557,7 +1665,10 @@ final class PackReader {
   }
 }
 
-/// 순위를 매긴 결과: 순위, 맞음새, 길이, 색인 차례. 앞의 넷이 [PackReader._byRank]의 차례다.
+/// 열람 전용 역의 사슬을 따라가는 상한. 자료가 고리로 이어져도 멈춘다.
+const _chainHops = 64;
+
+/// 순위를 매긴 결과: 순위, 맞음새와 상태([PackReader._tier]), 길이, 색인 차례. 앞의 넷이 [PackReader._byRank]의 차례다.
 typedef _Ranked = (int, int, int, int, SearchHit);
 
 /// 찾기 후보의 이름 행·별칭 행·기본 이름 행 ([PackReader._searchRows]).

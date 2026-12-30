@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -30,7 +31,8 @@ import 'split_marker.dart';
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
 abstract interface class MapPaintPort {
   /// 탄 구간을 갈래(JR 녹색·그 밖 파랑·폐선 빨강)대로 칠한다 (DESIGN §7.2).
-  Future<void> paint(RiddenEdgeTones tones);
+  /// [year]를 주면 그해에 있던 선로만이다.
+  Future<void> paint(RiddenEdgeTones tones, {int? year});
 }
 
 final class _FilterPaint implements MapPaintPort {
@@ -42,11 +44,11 @@ final class _FilterPaint implements MapPaintPort {
 
   /// 층마다 그 층에 있는 구간만 보낸다. 식이 작을수록 저장 뒤 칠하기가 빠르다 (ARCHITECTURE §2.6).
   @override
-  Future<void> paint(RiddenEdgeTones tones) async {
+  Future<void> paint(RiddenEdgeTones tones, {int? year}) async {
     for (final suffix in _suffixes) {
-      await _setFilter(riddenOtherLayer, suffix, riddenFilter(tones.other, closed: false));
-      await _setFilter(riddenJrLayer, suffix, riddenFilter(tones.jr, closed: false));
-      await _setFilter(riddenClosedLayer, suffix, riddenFilter(tones.closed, closed: true));
+      await _setFilter(riddenOtherLayer, suffix, riddenFilter(tones.other, closed: false, year: year));
+      await _setFilter(riddenJrLayer, suffix, riddenFilter(tones.jr, closed: false, year: year));
+      await _setFilter(riddenClosedLayer, suffix, riddenFilter(tones.closed, closed: true, year: year));
     }
   }
 }
@@ -109,37 +111,100 @@ const hubCoreReach = 12.0;
 /// 통합 노드 안쪽(작은 사각형) → 승강장 노드(손가락 범위) → 통합 노드 가장자리(손가락 범위).
 const transferTapSteps = [(hubNodeLayer, hubCoreReach), (platformLayer, tapReach), (hubNodeLayer, tapReach)];
 
-/// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 첫 기능을 돌려준다. 하나도 없으면 null이다.
-Future<(String layer, T feature)?> firstTransferHit<T>(Future<List<T>> Function(String layer, double reach) query) async {
+/// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
+/// ([isClosed]): 지도 엔진이 돌려주는 순서는 플랫폼과 선형 파일마다 다르다.
+Future<(String layer, T feature)?> firstTransferHit<T>(
+  Future<List<T>> Function(String layer, double reach) query, {
+  required bool Function(T feature) isClosed,
+}) async {
   for (final (layer, reach) in transferTapSteps) {
     final hits = await query(layer, reach);
-    if (hits.isNotEmpty) return (layer, hits.first);
+    if (hits.isNotEmpty) return (layer, hits.firstWhere((hit) => !isClosed(hit), orElse: () => hits.first));
   }
   return null;
 }
 
-/// 보내던 지도가 닫혔다. 이어지던 갱신을 그 자리에서 멈추게 한다
+/// 보내던 지도가 닫혔거나 그 스타일이 바뀌었다. 이어지던 갱신을 그 자리에서 멈추게 한다
 final class _MapClosed implements Exception {
   const _MapClosed();
 }
 
 /// 지도에서 고른 역(역 상세 패널이 연 역). 고리를 두르고, 패널에 가리면 지도를 밀어 보인다.
 final class MapSelection {
-  const MapSelection({required this.node, this.group, this.hub});
+  const MapSelection({required this.node, this.site, this.hub});
 
   /// 자리를 재는 노드.
   final String node;
 
-  /// 역 묶음 번호. 환승역이면 쓰지 않는다.
-  final int? group;
+  /// 지도 자리 번호(타일 `g`). 환승역이면 쓰지 않는다.
+  final int? site;
   final String? hub;
 
   @override
-  bool operator ==(Object other) => other is MapSelection && other.node == node && other.group == group && other.hub == hub;
+  bool operator ==(Object other) => other is MapSelection && other.node == node && other.site == site && other.hub == hub;
 
   @override
-  int get hashCode => Object.hash(node, group, hub);
+  int get hashCode => Object.hash(node, site, hub);
 }
+
+/// 지도 갱신 한 번이 그리는 상태. 갱신 하나는 플랫폼 호출 수십 번을 기다리는데, 그동안 연도나 칩이 바뀌어도 끝까지 같은 상태를 그린다. 바뀐 것은 다음
+/// 갱신이 처음부터 다시 그린다: 앞 해의 선과 뒤 해의 역이 한 화면에 섞이지 않는다.
+final class _MapShot {
+  const _MapShot({
+    required this.year,
+    required this.onlyRidden,
+    required this.showNames,
+    required this.heat,
+    required this.showClosed,
+    required this.style,
+    required this.today,
+    required this.selected,
+    required this.solo,
+    required this.soloLine,
+    required this.ridden,
+    required this.riddenLines,
+    required this.riddenNodes,
+    required this.years,
+    required this.planned,
+    required this.plannedLines,
+    required this.marks,
+    required this.markers,
+    required this.hubs,
+    required this.scores,
+  });
+
+  final int? year;
+  final bool onlyRidden;
+  final bool showNames;
+  final bool heat;
+
+  /// 폐선 표시. 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
+  final bool showClosed;
+  final MapStyleChoice style;
+  final String today;
+  final MapSelection? selected;
+  final SoloLine? solo;
+  final String? soloLine;
+
+  /// 탄 구간. 아직 읽지 못했으면 null이다.
+  final Set<int>? ridden;
+  final Map<int, Set<String>> riddenLines;
+  final Set<String> riddenNodes;
+
+  /// 구간마다 처음 탄 해. 연도를 켜지 않았으면 null이다.
+  final AsyncValue<Map<int, int>>? years;
+  final Set<int> planned;
+  final Map<int, Set<String>> plannedLines;
+  final StationMarks marks;
+  final List<MapMarker> markers;
+
+  /// 승강장 노드 → 환승역.
+  final Map<String, String> hubs;
+  final Map<int, Score> scores;
+}
+
+/// 마지막으로 칠한 해와 구간, 그 갈래. 탄 점의 색과 「승차만」의 역이 이것을 따른다 (DESIGN §5.3)
+typedef _Painted = ({int? year, Set<int> edges, RiddenEdgeTones tones});
 
 /// 패널 위 끝에서 이만큼 안쪽이면 고른 역이 가린 것으로 본다.
 const revealMargin = 40.0;
@@ -226,6 +291,21 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!_open(map)) throw const _MapClosed();
   }
 
+  /// 스타일의 차례. 새 스타일을 줄 때([_styleFor])와 다 올라왔을 때 하나씩 는다
+  int _styleGen = 0;
+
+  /// 지금 스타일이 다 올라왔는가. 올라오는 동안에는 층에 보내지 않는다
+  bool _styleReady = false;
+
+  /// 도는 갱신([_flushMap])이 시작할 때의 스타일. 갱신은 한 번에 하나만 돈다
+  int _flushGen = 0;
+
+  /// 층에 보내도 되는가. 지도가 닫혔거나, 보내는 사이에 테마·언어를 바꿔 스타일이 달라졌으면 멈춘다: 옛 스타일에 보낸 값은 새 스타일에 없고, 새 스타일은 다
+  /// 올라온 뒤 처음부터 다시 그린다
+  void _checkStyle(MapLibreMapController map) {
+    if (!_open(map) || !_styleReady || _flushGen != _styleGen) throw const _MapClosed();
+  }
+
   /// 지도에 보내는 일을 돌린다. 보내는 중에 지도가 닫힌 것은 실패가 아니고, 그 밖의 실패는 남기기만 한다
   Future<void> _send(Future<void> Function() work) async {
     try {
@@ -249,7 +329,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Future<void> _tapped(math.Point<double> point) async {
     final map = _map;
     final sheet = widget.onFeature;
-    if (map == null || sheet == null) return;
+    if (map == null || sheet == null || !_styleReady) return;
     // Android는 눌린 자리와 사각형이 물리 픽셀이고 iOS는 논리 픽셀이다
     final android = Theme.of(context).platform == TargetPlatform.android;
     final scale = android ? MediaQuery.devicePixelRatioOf(context) : 1.0;
@@ -277,7 +357,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       return;
     }
     // 환승역: 승강장 노드는 그 노선, 통합 노드는 역 전체 (DESIGN §7.5). 통합 노드 안쪽이 승강장보다 먼저다
-    final transfer = await firstTransferHit((layer, reach) => within([layer], reach));
+    if (!mounted) return;
+    final hasOsm = ref.read(osmTilesProvider) != null;
+    final transfer = await firstTransferHit(
+      (layer, reach) => within([layer, if (hasOsm && osmTransferLayers.contains(layer)) '$layer$osmSuffix'], reach),
+      isClosed: (feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1,
+    );
     if (transfer case (final layer, final feature?)) {
       final props = ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>);
       List<String> split(Object? v) => v is String && v.isNotEmpty ? v.split(',') : const [];
@@ -319,7 +404,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
     if (!mounted) return;
     if (stations.isNotEmpty) {
-      final node = props(stations.first)['node'];
+      // 지금 역과 폐역이 손가락 범위에 함께 들면 지금 역이다. 지도 엔진이 돌려주는 순서는 플랫폼마다 다르다
+      final node = props(stations.firstWhere((feature) => props(feature)['closed'] == 0, orElse: () => stations.first))['node'];
       if (node is String) sheet(MapFeature.station(node));
     } else if (lines.isNotEmpty) {
       final edges = {
@@ -361,13 +447,22 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (_flushing) return;
     _flushing = true;
     try {
-      while (_refreshing && mounted) {
+      // 스타일이 올라오는 동안은 쉰다. 다 올라오면 [onStyleLoadedCallback]이 다시 부른다
+      while (_refreshing && mounted && _styleReady) {
+        _flushGen = _styleGen;
+        if (_wantImages) {
+          _wantImages = false;
+          // 탄 선은 그림이 필요 없어 먼저 칠한다. 표식 그림을 다 올릴 때까지 안 탄 지도로 비치지 않는다
+          await _send(() async => _paintLines(await _shoot()));
+          await _send(_addMarkerImages);
+          continue;
+        }
         final paint = _wantPaint;
         _refreshing = false;
         _wantPaint = false;
         // 스타일을 다시 싣는 동안처럼 플랫폼 호출이 던질 수 있다. 여기서 풀지 않으면 그 뒤의 갱신이
         // 모두 맨 위에서 돌아가 앱을 다시 켤 때까지 지도가 멈춘다. 못 보낸 값은 다음 갱신이 다시 보낸다
-        await _send(paint ? _repaint : _applyLayers);
+        await _send(() async => _draw(await _shoot(), paint: paint));
       }
     } finally {
       _flushing = false;
@@ -375,12 +470,21 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   }
 
   /// 층마다 마지막으로 보낸 값. 달라진 필터와 보임만 보낸다.
-  final _sent = LayerMemo();
+  ///
+  /// 새 스타일이 올라오면 새것으로 바꾼다. 옛 스타일에 보내던 값이 늦게 끝나도 새 기억에 적히지 않는다
+  LayerMemo _sent = LayerMemo();
+
+  /// 새 스타일에 처음부터 담는 보임과 필터. 스타일을 거듭 바꾸면 [_sent]는 아직 조금만 보낸 것이라 앞에 담은 것 위에 덧쓴다
+  final _seedShown = <String, bool>{};
+  final _seedFilters = <String, Object?>{};
+
+  /// 새 스타일의 표식 그림을 올려야 한다
+  bool _wantImages = false;
 
   Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) async {
-    _checkOpen(map);
+    _checkStyle(map);
     await _sent.filter(layer, filter, () => map.setFilter(layer, filter));
-    _checkOpen(map);
+    _checkStyle(map);
   }
 
   /// 승차 선의 필터. 폐역 이름이 비킬 자리([rideBlockerLayer])도 같은 선을 고른다
@@ -390,28 +494,62 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   }
 
   Future<void> _setVisible(MapLibreMapController map, String layer, bool on) async {
-    _checkOpen(map);
+    _checkStyle(map);
     await _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
-    _checkOpen(map);
+    _checkStyle(map);
   }
 
-  /// 마지막으로 칠한 탄 구간의 갈래. 탄 점의 색이 이것을 따른다 (DESIGN §5.3)
-  RiddenEdgeTones _tones = const RiddenEdgeTones();
+  /// 마지막으로 칠한 것. 아직 칠하지 않았으면 null이다
+  _Painted? _painted;
 
-  Future<void> _repaint() async {
-    if (await _paintLines()) await _applyLayers();
+  /// 지금 상태를 한 장으로 뜬다
+  Future<_MapShot> _shoot() async {
+    // 「승차만」의 환승역은 승강장 노드 → 환승역이 있어야 고른다. 뜨기 전에 읽어 둔다
+    if (_onlyRidden && !ref.read(stationHubsProvider).hasValue) {
+      await ref.read(stationHubsProvider.future);
+      if (!mounted) throw const _MapClosed();
+    }
+    final year = _year;
+    return _MapShot(
+      year: year,
+      onlyRidden: _onlyRidden,
+      showNames: _showNames,
+      heat: _heat,
+      showClosed: year != null || ref.read(displayOptionsProvider).showClosed,
+      style: ref.read(mapStyleChoiceProvider),
+      today: ref.read(todayProvider),
+      selected: widget.selected,
+      solo: ref.read(soloLineProvider),
+      soloLine: ref.read(soloLineIdProvider),
+      ridden: ref.read(riddenEdgesProvider).value,
+      riddenLines: ref.read(riddenEdgeLinesProvider).value ?? const {},
+      riddenNodes: ref.read(riddenNodesProvider).value ?? const {},
+      years: year == null ? null : ref.read(riddenYearsProvider),
+      planned: ref.read(plannedEdgesProvider).value ?? const {},
+      plannedLines: ref.read(plannedEdgeLinesProvider).value ?? const {},
+      marks: ref.read(stationMarksProvider),
+      markers: ref.read(mapMarkersProvider).value ?? const [],
+      hubs: ref.read(stationHubsProvider).value ?? const {},
+      scores: _heat ? ref.read(prefScoresProvider(const BasisCurrent())) : const {},
+    );
+  }
+
+  /// [shot]을 그린다. [paint]가 아니면 탄 선은 그대로 두고 층만 고친다. 마지막으로 칠한 해가 다르면 언제나 칠한다
+  Future<void> _draw(_MapShot shot, {required bool paint}) async {
+    if (paint || _painted?.year != shot.year) {
+      if (!await _paintLines(shot)) return;
+    }
+    await _applyLayers(shot);
   }
 
   /// 탄 선만 칠한다. 아직 칠할 수 없으면 거짓이다
-  Future<bool> _paintLines() async {
+  Future<bool> _paintLines(_MapShot shot) async {
     final painter = _painter;
-    final edges = ref.read(riddenEdgesProvider).value;
+    final edges = shot.ridden;
     if (painter == null || edges == null) return false;
-    final year = _year;
-    final years = year == null ? null : ref.read(riddenYearsProvider);
+    final year = shot.year, years = shot.years, solo = shot.solo;
     // 연도를 막 켜서 아직 읽는 중이면 지금 칠을 그대로 둔다. 다 읽으면 듣는 곳(build)이 다시 부른다
     if (years != null && !years.hasValue && !years.hasError) return false;
-    final solo = ref.read(soloLineProvider);
     final shown = year == null
         ? solo?.ridden ?? edges
         : {
@@ -419,56 +557,53 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               if (first <= year && (solo == null || solo.edges.contains(edge))) edge,
           };
     // 지금 지도는 오늘의 회사, 옛 철도망은 그해 마지막 날의 회사로 가린다. 함께 쓰는 선로는 탄 노선으로 가린다
-    _tones = riddenEdgeTones(
+    final tones = riddenEdgeTones(
       ref.read(networkProvider),
       shown,
-      day: mapToneDay(today: ref.read(todayProvider), year: year),
-      riddenLines: ref.read(riddenEdgeLinesProvider).value ?? const {},
+      day: mapToneDay(today: shot.today, year: year),
+      riddenLines: shot.riddenLines,
     );
-    await painter.paint(_tones);
+    _painted = (year: year, edges: shown, tones: tones);
+    await painter.paint(tones, year: year);
     return true;
   }
 
   /// 칠하기 뒤에 언제나 돈다. 저장으로 다시 칠해도 끈 층이 되살아나면 안 된다.
-  Future<void> _applyLayers() async {
+  Future<void> _applyLayers(_MapShot shot) async {
     final map = _map;
     if (map == null || _painter == null) return;
-    final solo = ref.read(soloLineProvider);
-    final ridden = solo?.groups ?? (_onlyRidden ? _riddenGroups() : null);
-    final hubs = solo == null && _onlyRidden ? await _riddenHubs() : null;
-    _checkOpen(map);
-    final year = _year;
-    // 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
-    final showClosed = year != null || ref.read(displayOptionsProvider).showClosed;
+    final _MapShot(:solo, :year, :showClosed) = shot;
+    final ridden = _shownSites(shot);
+    final hubs = _shownHubs(shot);
     // 「곧 탈 구간」 흐린 실선: 탄 구간이 이긴다. 해 보기·승차만 보기에서는 그리지 않고 단독 보기는 그 노선만이다 (DESIGN §5.5)
     final planned = plannedPaint(
       ref.read(networkProvider),
-      planned: ref.read(plannedEdgesProvider).value ?? const {},
-      ridden: ref.read(riddenEdgesProvider).value ?? const {},
-      plannedLines: ref.read(plannedEdgeLinesProvider).value ?? const {},
-      today: ref.read(todayProvider),
+      planned: shot.planned,
+      ridden: shot.ridden ?? const {},
+      plannedLines: shot.plannedLines,
+      today: shot.today,
       soloEdges: solo?.edges,
-      hidden: year != null || _onlyRidden,
+      hidden: year != null || shot.onlyRidden,
     );
     for (final suffix in _suffixes) {
       await _setFilter(map, '$railLayer$suffix', railFilter(closed: false, only: solo?.edges, year: year));
       await _setFilter(map, '$railClosedLayer$suffix', railFilter(closed: true, only: solo?.edges, year: year));
-      await _setFilter(map, '$railSoloLayer$suffix', solo == null ? const ['==', ['get', 'n'], -1] : railFilter(closed: false, only: solo.edges, year: year));
-      await _setVisible(map, '$railLayer$suffix', !_onlyRidden);
-      await _setVisible(map, '$railSoloLayer$suffix', solo != null && !_onlyRidden);
-      await _setVisible(map, '$railClosedLayer$suffix', showClosed && !_onlyRidden);
+      await _setFilter(map, '$railSoloLayer$suffix', solo == null ? noneFilter : railFilter(closed: false, only: solo.edges, year: year));
+      await _setVisible(map, '$railLayer$suffix', !shot.onlyRidden);
+      await _setVisible(map, '$railSoloLayer$suffix', solo != null && !shot.onlyRidden);
+      await _setVisible(map, '$railClosedLayer$suffix', showClosed && !shot.onlyRidden);
       await _setVisible(map, '$riddenClosedLayer$suffix', showClosed);
       await _setVisible(map, '${rideBlockerLayer(riddenClosedLayer)}$suffix', showClosed);
       await _setVisible(map, '$stationClosedLayer$suffix', showClosed);
       await _setRideFilter(map, plannedOtherLayer, suffix, plannedFilter(planned.other));
       await _setRideFilter(map, plannedJrLayer, suffix, plannedFilter(planned.jr));
       // 단독 보기는 이름을 멀리서도 다는 따로 된 층이다. 전국 지도의 층(DESIGN §7.2 배율)은 단독 보기에서 끈다 (10-2회차 A2)
-      await _setVisible(map, '$stationNameLayer$suffix', _showNames && solo == null);
-      await _setVisible(map, '$stationClosedNameLayer$suffix', _showNames && showClosed && solo == null);
-      await _setVisible(map, '$stationSoloNameLayer$suffix', _showNames && solo != null);
+      await _setVisible(map, '$stationNameLayer$suffix', shot.showNames && solo == null);
+      await _setVisible(map, '$stationClosedNameLayer$suffix', shot.showNames && showClosed && solo == null);
+      await _setVisible(map, '$stationSoloNameLayer$suffix', shot.showNames && solo != null);
     }
-    // 간접 환승선은 rail-osm에도 같은 층이 있다(끝이 OSM 선 위 역 점인 선)
-    for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) '$walkLayer$osmSuffix']) {
+    // 승강장·연결선·간접 환승선은 rail-osm에도 같은 층이 있다
+    for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) for (final id in osmTransferLayers) '$id$osmSuffix']) {
       await _setFilter(
         map,
         id,
@@ -487,8 +622,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       hubSoloNameLayer,
       solo == null ? noneFilter : transferFilter(showClosed: showClosed, year: year, soloNodes: solo.nodes, names: true),
     );
-    await _setVisible(map, hubNameLayer, _showNames && solo == null);
-    await _setVisible(map, hubSoloNameLayer, _showNames && solo != null);
+    await _setVisible(map, hubNameLayer, shot.showNames && solo == null);
+    await _setVisible(map, hubSoloNameLayer, shot.showNames && solo != null);
     // 원 자리 차단 층은 원을 그리는 통합 노드 층과 같은 것을 고른다. 이름을 꺼도 원 자리는 지킨다
     final hubCircles = transferFilter(showClosed: showClosed, year: year, soloNodes: solo?.nodes, hubs: hubs);
     await _setFilter(map, hubCircleBlockerLayer, solo == null ? hubCircles : noneFilter);
@@ -497,41 +632,45 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setVisible(map, hubSoloCircleBlockerLayer, solo != null);
     // 일반·지형 지도의 층. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
-      final style = ref.read(mapStyleChoiceProvider);
       for (final id in [...standardMapLayers, ...terrainMapLayers]) {
-        await _setVisible(map, id, mapLayerShown(id, style));
+        await _setVisible(map, id, mapLayerShown(id, shot.style));
       }
     }
-    await _applySoloLabels(map, solo, showClosed: showClosed, year: year);
-    await _applyMarkers(map, solo, showClosed);
-    await _applyHeat(map);
-    final marks = ref.read(stationMarksProvider);
+    await _applySoloLabels(map, shot);
+    await _applyMarkers(map, shot);
+    await _applyHeat(map, shot);
+    final marks = shot.marks;
     // 탄 역 표시는 지금 기준이라 과거 화면에서는 비운다. 단독 보기는 그 노선의 역만 남긴다
     final shownMarks = year != null
         ? const StationMarks()
         : solo == null
             ? marks
-            : marks.within(groups: solo.groups, nodes: solo.nodes);
+            : marks.within(sites: solo.sites, nodes: solo.nodes);
     // 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다(JR 녹색·그 밖 파랑·둘 다 반반, DESIGN §5.3·§7.2)
     final filters = markFilters(
       stationPaints(
         ref.read(networkProvider),
         shownMarks,
-        _tones,
-        day: ref.read(todayProvider),
-        hubOf: ref.read(stationHubsProvider).value ?? const {},
+        _painted?.tones ?? const RiddenEdgeTones(),
+        day: shot.today,
+        hubOf: shot.hubs,
       ),
       showClosed: showClosed,
     );
-    final selected = widget.selected;
-    await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year));
+    // 고리는 역 점과 같은 것을 고른다. 「승차만」이나 단독 보기로 점이 숨으면 고리도 숨는다(패널은 열린 채다)
+    final selected = shot.selected;
+    await _setFilter(map, selectedHubLayer,
+        selectedHubFilter(selected?.hub, showClosed: showClosed, year: year, hubs: hubs, soloNodes: solo?.nodes));
     for (final suffix in _suffixes) {
-      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.group}));
+      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.site}, showClosed: showClosed, year: year, ridden: ridden));
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
+      for (final id in markLayers(platformMarkBase)) {
+        await _setFilter(map, '$id$suffix', filters[id]!);
+      }
       if (suffix.isEmpty) {
-        for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers, ...markLayers(platformMarkBase)]) {
+        for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers]) {
           await _setFilter(map, id, filters[id]!);
         }
       }
@@ -550,7 +689,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setFilter(
         map,
         '$stationSoloNameLayer$suffix',
-        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.groups, year: year, solo: true),
+        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.sites, year: year, solo: true),
       );
     }
   }
@@ -559,13 +698,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   String? _soloLabelsKey;
 
   /// 단독 보기 저배율(z5~z10 미만) 역 점과 이름표 GeoJSON을 갱신한다 (10-2회차 A2).
-  Future<void> _applySoloLabels(
-    MapLibreMapController map,
-    SoloLine? solo, {
-    required bool showClosed,
-    required int? year,
-  }) async {
-    final active = solo != null && _showNames && year == null;
+  Future<void> _applySoloLabels(MapLibreMapController map, _MapShot shot) async {
+    final _MapShot(:solo, :showClosed) = shot;
+    final active = solo != null && shot.showNames && shot.year == null;
     if (!active) {
       await _setVisible(map, soloStationDotLayer, false);
       await _setVisible(map, soloStationLabelLayer, false);
@@ -574,16 +709,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         try {
           await map.setGeoJsonSource(soloLabelsSource, emptyGeoJson);
         } catch (e) {
-          _checkOpen(map);
+          _checkStyle(map);
           logFailure('단독 이름표 소스 실패', e);
         }
       }
       return;
     }
-    final key = '${ref.read(soloLineIdProvider)}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${solo.nodes.length}';
+    final key = '${shot.soloLine}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${solo.nodes.length}';
     if (_soloLabelsKey != key) {
       final labels = await ref.read(mapPlacesProvider).labelled(solo.nodes);
-      if (!mounted || !identical(_map, map)) return;
+      _checkStyle(map);
       final geojson = soloLabelsGeoJson(
         labels,
         closedNodes: solo.closedNodes,
@@ -593,9 +728,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       );
       try {
         await map.setGeoJsonSource(soloLabelsSource, geojson);
+        _checkStyle(map);
         _soloLabelsKey = key;
       } catch (e) {
-        _checkOpen(map);
+        _checkStyle(map);
         logFailure('단독 이름표 소스 실패', e);
       }
     }
@@ -604,21 +740,19 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   }
 
   /// 통계의 타일 지도와 같은 값으로 칠한다.
-  Future<void> _applyHeat(MapLibreMapController map) async {
+  Future<void> _applyHeat(MapLibreMapController map, _MapShot shot) async {
     if (ref.read(baseTilesProvider) == null) return;
     // 꺼진 채로 있으면 고칠 것이 없다. 저장마다 필터 네 개를 보내지 않는다
-    if (!_heat && !_heatPainted) return;
+    if (!shot.heat && !_heatPainted) return;
     _heatPainted = true;
     final levels = List.generate(heatLevels.length, (_) => <int>{});
-    if (_heat) {
-      for (final MapEntry(key: pref, value: score) in ref.read(prefScoresProvider(const BasisCurrent())).entries) {
-        if (heatLevel(score.ratio) case final level?) levels[level].add(pref);
-      }
+    for (final MapEntry(key: pref, value: score) in shot.scores.entries) {
+      if (heatLevel(score.ratio) case final level?) levels[level].add(pref);
     }
     for (final (level, prefs) in levels.indexed) {
       await _setFilter(map, '$heatLayer$level', heatFilter(prefs));
     }
-    _heatPainted = _heat;
+    _heatPainted = shot.heat;
   }
 
   void _toggleYear(int thisYear) {
@@ -648,35 +782,48 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     });
   }
 
-  Set<int> _riddenGroups() {
-    final data = ref.read(networkProvider).data;
-    return {
-      for (final node in ref.read(riddenNodesProvider).value ?? const <String>{})
-        ?data.groupNumbers[data.nodeGroups[node]],
-    };
+  /// 「승차만」에 남는 역. 연도를 켜면 그해까지 탄 구간의 두 끝만이다: 그 뒤에 탄 역이 선 없는 땅에 떠 있지 않게 한다
+  Set<String> _riddenNodes(_MapShot shot) =>
+      shot.year == null ? shot.riddenNodes : publicNodesOfEdges(ref.read(networkProvider), _painted?.edges ?? const {});
+
+  /// 역 점을 남길 지도 자리: 단독 보기의 역이나 「승차만」의 역. 가리지 않으면 null이다
+  Set<int>? _shownSites(_MapShot shot) {
+    if (shot.solo case final solo?) return solo.sites;
+    if (!shot.onlyRidden) return null;
+    final network = ref.read(networkProvider);
+    return {for (final node in _riddenNodes(shot)) ?network.siteOf(node)};
   }
 
-  /// 탄 역이 든 환승역.
-  Future<Set<String>> _riddenHubs() async {
-    final hubs = await ref.read(stationHubsProvider.future);
-    if (!mounted) throw const _MapClosed();
-    return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?hubs[node]};
+  /// 통합 노드를 남길 환승역: 「승차만」의 탄 역이 든 것. 가리지 않거나 단독 보기면(역으로 가린다) null이다
+  Set<String>? _shownHubs(_MapShot shot) =>
+      shot.solo != null || !shot.onlyRidden ? null : {for (final node in _riddenNodes(shot)) ?shot.hubs[node]};
+
+  /// 고른 역 [selected]의 점이 「승차만」이나 단독 보기로 숨었는가
+  bool _hides(_MapShot shot, MapSelection selected) {
+    if (selected.hub case final hub?) {
+      if (shot.solo case final solo?) {
+        return !shot.hubs.entries.any((entry) => entry.value == hub && solo.nodes.contains(entry.key)) && !solo.nodes.contains(selected.node);
+      }
+      return !(_shownHubs(shot)?.contains(hub) ?? true);
+    }
+    final site = selected.site;
+    return site != null && !(_shownSites(shot)?.contains(site) ?? true);
   }
 
   /// 탄 구간의 표식은 빨강이다. 승차만 볼 때는 탄 것만 남긴다.
-  Future<void> _applyMarkers(MapLibreMapController map, SoloLine? solo, bool showClosed) async {
-    final soloLine = ref.read(soloLineIdProvider);
+  Future<void> _applyMarkers(MapLibreMapController map, _MapShot shot) async {
+    final soloLine = shot.soloLine;
     final markers = [
-      for (final marker in ref.read(mapMarkersProvider).value ?? const <MapMarker>[])
+      for (final marker in shot.markers)
         if (soloLine == null || marker.lineId == soloLine) marker,
     ];
-    final ridden = ref.read(riddenEdgesProvider).value ?? const <int>{};
+    final ridden = shot.ridden ?? const <int>{};
     final hit = {
       for (final marker in markers)
         if (marker.edges.any(ridden.contains)) marker.id,
     };
-    final rest = _onlyRidden ? const <int>{} : {for (final marker in markers) marker.id}.difference(hit);
-    final visible = showClosed && _year == null;
+    final rest = shot.onlyRidden ? const <int>{} : {for (final marker in markers) marker.id}.difference(hit);
+    final visible = shot.showClosed && shot.year == null;
     for (final suffix in _suffixes) {
       await _setFilter(map, '$markerLayer$suffix', markerFilter(visible ? rest : const {}));
       await _setFilter(map, '$markerRiddenLayer$suffix', markerFilter(visible ? hit : const {}));
@@ -738,6 +885,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (key == _styleKey) return _style;
     _styleKey = key;
     _styleTokens = tokens;
+    // 새 스타일이 다 올라올 때까지 층에 보내지 않는다. 도는 갱신은 다음 부름에서 멈춘다
+    _styleGen++;
+    _styleReady = false;
+    _seedShown.addAll(_sent.shown);
+    _seedFilters.addAll(_sent.filters);
     // 지켜보지 않는다. 지도 스타일을 바꿀 때는 층 보임만 바꾸고 스타일은 다시 싣지 않는다 (DESIGN §7.2)
     final choice = ref.read(mapStyleChoiceProvider);
     return _style = railStyle(
@@ -752,9 +904,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         if (!ref.read(displayOptionsProvider).showClosed)
           for (final suffix in _suffixes)
             for (final layer in _closedLayers) '$layer$suffix': false,
-        ..._sent.shown,
+        ..._seedShown,
       },
-      filters: _sent.filters,
+      filters: _seedFilters,
     );
   }
 
@@ -770,11 +922,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
   AppTokens? _styleTokens;
 
-  Future<void> _addMarkerImages(MapLibreMapController map) async {
+  Future<void> _addMarkerImages() async {
+    final map = _map;
+    if (map == null) return;
     Future<void> add(String name, Uint8List png) async {
-      _checkOpen(map);
+      _checkStyle(map);
       await map.addImage(name, png);
-      _checkOpen(map);
+      _checkStyle(map);
     }
 
     final tokens = _styleTokens ?? context.tokens;
@@ -782,10 +936,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
     final plain = await markerTailImage(tokens.lineClosedUnridden);
     final red = await markerTailImage(tokens.lineClosedRidden);
-    await add(markerImage, plain);
-    await add(markerRiddenImage, red);
-    await add(hubBlockerImage, await hubBlankImage(ratio));
     final dark = isDarkMapTokens(tokens);
+    await add(markerImage(dark: dark), plain);
+    await add(markerImage(dark: dark, ridden: true), red);
+    await add(hubBlockerImage(dark: dark), await hubBlankImage(ratio));
     for (final length in roadNumberSizes) {
       final png = await roadNumberPng(length: length, fill: tokens.surface, border: tokens.lineClosedUnridden, ratio: ratio);
       await add(roadNumberImage(length, dark: dark), png);
@@ -1018,7 +1172,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       return;
     }
     final at = await ref.read(mapPlacesProvider).positionOf(node);
-    if (at == null || !mounted) return;
+    if (!mounted) return;
+    if (at == null) {
+      // 좌표를 모르는 역이다. 처음 여는 지도면 빈 처음 자리에 남지 않게 전국을 맞춘다
+      if (_fitted) return;
+      _fitted = true;
+      return _fitJapan();
+    }
     _fitted = true;
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꿔 배율이 어긋난다(z4 東京 → 根室 z14가 z13.8쯤). 새 가운데로 바꾸는 newCameraPosition을 쓴다
     _focusing = true;
@@ -1044,6 +1204,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final at = await ref.read(mapPlacesProvider).positionOf(selected.node);
     final camera = _map?.cameraPosition;
     if (at == null || camera == null || !mounted || widget.selected != selected || _focusing) return;
+    // 「승차만」이나 단독 보기로 점이 숨은 역으로는 지도를 옮기지 않는다
+    final shot = await _shoot();
+    if (!mounted || widget.selected != selected || _focusing || _hides(shot, selected)) return;
     // 같은 역·같은 높이에서 한 번만 본다. 패널을 끌 때마다 보면 손으로 옮긴 지도를 되돌린다
     final seen = (selected, widget.sheetHeight);
     if (seen == _revealed) return;
@@ -1174,7 +1337,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             // Android의 지도 면은 첫 그림 전에 검다. 엔진이 그동안 보일 색(기본값은 투명)도 덮개와 같게 준다
             foregroundLoadColor: ground,
             trackCameraPosition: true,
-            onMapCreated: (map) => _map = map,
+            // 새 지도의 스타일은 아직 올라오지 않았다. 앞 지도에 매인 것을 놓고 스타일이 올라온 뒤에 처음부터 보낸다
+            onMapCreated: (map) {
+              _map = map;
+              _painter = null;
+              _styleReady = false;
+              _styleGen++;
+            },
             onMapClick: (point, _) => unawaited(_send(() => _tapped(point))),
             // 쓰지 않는 핀·선 주석 층은 만들지 않는다
             annotationOrder: const [],
@@ -1195,8 +1364,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                   if (mounted) setState(() => _drawnRatio = ratio);
                 }));
               }
-              // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
-              _sent.clear();
+              // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다. 앞 스타일에 보내던 갱신은 멈춘다
+              _styleGen++;
+              _styleReady = true;
+              _sent = LayerMemo();
               _soloLabelsKey = null;
               _heatPainted = true;
               unawaited(_sendLabels());
@@ -1212,12 +1383,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                 final solo = ref.read(soloLineProvider);
                 unawaited(_send(() => solo == null ? _fitJapan() : _fitLine(solo)));
               }
-              // 탄 선은 그림이 필요 없어 먼저 칠한다. 표식 그림을 다 올릴 때까지 안 탄 지도로 비치지 않는다
-              unawaited(_send(_paintLines));
-              // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
-              unawaited(_send(() => _addMarkerImages(map)).then((_) {
-                if (_open(map)) _refreshMap(paint: true);
-              }));
+              // 그림 올리기도 묶음 갱신이 맡는다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
+              _wantImages = true;
+              _repaintNow();
             },
           ),
         ),
@@ -1237,9 +1405,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final tokens = context.tokens;
     final padding = MediaQuery.paddingOf(context);
     final platform = Theme.of(context).platform;
-    final bar = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      MapSearchBar(label: t.search, score: score),
-      MapFilterChips(
+    final bar = MapTopBar(
+      label: t.search,
+      score: score,
+      onSearch: () => context.push('/search'),
+      chips: MapFilterChips(
         onlyRidden: _onlyRidden,
         showClosed: showClosed,
         showNames: _showNames,
@@ -1255,7 +1425,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         },
         onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
       ),
-    ]);
+    );
     final cards = [
       if (ref.watch(soloLineIdProvider) case final solo?)
         FilterPill(

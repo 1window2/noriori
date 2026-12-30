@@ -23,6 +23,16 @@ final class _FileAssets implements PackAssets {
   Future<Uint8List> fileBytes(String name) => File('assets/pack/$name').readAsBytes();
 }
 
+/// 화면이 떠 있는 동안 바꿔 끼울 이름 책. 비어 있으면 [RealPack.book]이다.
+final rigBookProvider = NotifierProvider<RigBook, NameBook?>(RigBook.new);
+
+class RigBook extends Notifier<NameBook?> {
+  @override
+  NameBook? build() => null;
+
+  void put(NameBook book) => state = book;
+}
+
 /// 빈 폴더(또는 [dir]에 있던 `user.sqlite`)로 연 세션. 시계는 [now]다.
 final class RealPack {
   RealPack._(this.dir, this.session, this.network, this.book);
@@ -35,6 +45,9 @@ final class RealPack {
   /// 앱과 시험이 함께 보는 시계(UTC 밀리초).
   static int now = DateTime.utc(2026, 12, 21, 3).millisecondsSinceEpoch;
 
+  /// 앱이 보는 오늘.
+  String today = '2026-12-21';
+
   static Future<RealPack> open({Directory? dir}) async {
     final folder = dir ?? Directory.systemTemp.createTempSync('realpack');
     late Network network;
@@ -42,7 +55,7 @@ final class RealPack {
     final outcome = await ColdStart(
       paths: StorePaths(folder),
       assets: _FileAssets(),
-      appBuild: 15,
+      appBuild: 16,
       connect: openDirect,
       interpreter: (db) async {
         network = Network(await NetworkReader(db).read());
@@ -57,9 +70,9 @@ final class RealPack {
   List<Override> get overrides => [
         sessionProvider.overrideWithValue(session),
         networkProvider.overrideWithValue(network),
-        nameBookProvider.overrideWithValue(book),
+        nameBookProvider.overrideWith((ref) => ref.watch(rigBookProvider) ?? book),
         editionProvider.overrideWithValue(session.pack.edition),
-        todayProvider.overrideWithValue('2026-12-21'),
+        todayProvider.overrideWithValue(today),
         nowProvider.overrideWithValue(() => now),
       ];
 

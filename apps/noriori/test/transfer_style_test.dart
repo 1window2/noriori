@@ -139,6 +139,25 @@ void main() {
     expect(indexOf('$walkLayer$osmSuffix'), -1);
   });
 
+  test('OSM 선 위 승강장의 점·탄 표시·연결선(rail-osm)도 같은 모양이고 통합 노드 아래다 (ODbL 분리)', () {
+    final osm = [
+      for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: 'rail-osm.pmtiles', tokens: AppTokens.light)) as Map)['layers'] as List)
+        layer as Map<String, Object?>,
+    ];
+    expect(osmTransferLayers.toSet().difference(transferLayers.toSet()), isEmpty);
+    final hub = osm.indexWhere((layer) => layer['id'] == hubNodeLayer);
+    for (final id in [...osmTransferLayers, ...markLayers(platformMarkBase)]) {
+      final plain = osm.firstWhere((layer) => layer['id'] == id);
+      final other = osm.firstWhere((layer) => layer['id'] == '$id$osmSuffix', orElse: () => fail('$id$osmSuffix 없음'));
+      expect(other['source'], 'rail-osm', reason: id);
+      for (final key in ['type', 'source-layer', 'minzoom', 'layout', 'paint']) {
+        expect(other[key], equals(plain[key]), reason: '$id $key');
+      }
+      expect(osm.indexOf(other), lessThan(hub), reason: id);
+      expect(indexOf('$id$osmSuffix'), -1, reason: id);
+    }
+  });
+
   test('통합 노드는 줌 제한 없이 역 점 위에 그린다', () {
     final hub = layers[indexOf(hubNodeLayer)];
     expect(hub.containsKey('minzoom'), isFalse);
@@ -168,7 +187,7 @@ void main() {
 void markTests() {
   test('폐선 섞인 환승역의 탄 표시도 그 화면의 한 벌(sc)에만 칠해 두 자리에 겹치지 않는다 (13회차 핫픽스)', () {
     const paints = StationPaints(
-      groups: {7: MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
+      sites: {7: MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
       hubs: {'sh_a': MarkPaint(StationMark.passed, jr: StationMark.passed, other: StationMark.passed)},
       platforms: {'n_a': MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
     );

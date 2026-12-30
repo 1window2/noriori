@@ -285,6 +285,54 @@ void main() {
     expect(wrong.take(10).toList(), isEmpty, reason: '${wrong.length}/${seen.length} 불일치');
   }, skip: skip);
 
+  test('여러 구간 기록의 구간별 생존이 같다: 풀지 못한 구간·날짜가 맞지 않는 구간만 빠지고 유효 끝이 따로다', () {
+    final interpreter = RideInterpreter(network);
+    final rows = (table['mixed']! as List<Object?>).cast<Map<String, Object?>>();
+    final edges = {for (final MapEntry(:key, :value) in network.edges.entries) value.n: key};
+    final wrong = <String>[];
+    for (final (i, row) in rows.indexed) {
+      final ends = (row['ends']! as List<Object?>).cast<bool>();
+      final one = interpreter.ride(Ride(
+        rideId: RideId('m$i'),
+        datasetVersion: 'e',
+        createdAt: DateTime.utc(2026, 10, 31, 16).millisecondsSinceEpoch,
+        updatedAt: 1,
+        deviceId: 'd',
+        dateInput: row['date'] as String?,
+        fromAlighted: ends.first,
+        toAlighted: ends.last,
+        legs: [
+          for (final (seq, leg) in (row['legs']! as List<Object?>).cast<List<Object?>>().indexed)
+            RideLeg(
+              seq: seq,
+              lineId: LineId(network.routes[leg[0]! as String]!.lineId),
+              routeId: RouteId(leg[0]! as String),
+              fromNode: NodeId(leg[1]! as String),
+              toNode: NodeId(leg[2]! as String),
+              lineLabel: '',
+              fromLabel: '',
+              toLabel: '',
+            ),
+        ],
+      ));
+      final states = [
+        for (var leg = 0; leg < (row['legs']! as List<Object?>).length; leg++)
+          if (one.legs.where((derived) => derived.input == leg).firstOrNull case final derived?) [derived.status.wire, derived.demoted],
+      ];
+      final hits = [for (final hit in one.edges) '${edges[hit.edge]} ${hit.range?.hi ?? one.effectiveHi}']..sort();
+      final want = [for (final hit in (row['edges']! as List<Object?>).cast<List<Object?>>()) '${hit[0]} ${hit[1]}']..sort();
+      // 한 구간도 풀지 못한 기록은 구간을 남기지 않는다
+      final same = one.status.wire == row['status'] &&
+          (one.date != null) == row['dated'] &&
+          (one.legs.isEmpty || jsonEncode(states) == jsonEncode(row['states'])) &&
+          (want.isEmpty || one.effectiveHi == row['hi']) &&
+          jsonEncode(hits) == jsonEncode(want);
+      if (!same) wrong.add('$row → ${one.status.wire} ${one.date} ${one.effectiveHi} $states ${hits.length}/${want.length}');
+    }
+    expect(rows.where((row) => row['status'] == 'partial'), hasLength(greaterThan(50)));
+    expect(wrong.take(5).toList(), isEmpty, reason: '${wrong.length}/${rows.length} 불일치');
+  }, skip: skip);
+
   test('분모와 완주율이 같다', () {
     final interpreter = RideInterpreter(network);
     final rides = (table['rides']! as List<Object?>).cast<Map<String, Object?>>();

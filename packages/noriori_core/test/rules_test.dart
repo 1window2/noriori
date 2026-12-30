@@ -196,13 +196,27 @@ void main() {
       expect(percentLabel(score(0, 100)), '0%');
     });
 
+    test('거리가 0인 구간뿐이어도 다 탔으면 100%다', () {
+      Score zero(int ridden, int all) => Score(numMeters: 0, denMeters: 0, numUnits: ridden, denUnits: all);
+      expect((percentLabel(zero(2, 2)), zero(2, 2).ratio, zero(2, 2).permille), ('100%', 1.0, 1000));
+      expect((percentLabel(zero(1, 2)), zero(1, 2).ratio, zero(1, 2).permille), ('<0.01%', 0.0, 0));
+      expect((percentLabel(zero(0, 2)), zero(0, 2).ratio, zero(0, 2).permille), ('0%', 0.0, 0));
+      expect((percentLabel(zero(0, 0)), zero(0, 0).permille), ('0%', 0));
+    });
+
     test('보통은 소수 한 자리이고 내림이다', () {
       expect(percentLabel(score(7500, 20600)), '36.4%');
       expect(percentLabel(score(999999, 1000000)), '99.9%');
     });
 
     test('다 타야 100%다', () {
-      expect(percentLabel(score(1000, 1000)), '100%');
+      const done = Score(numMeters: 1000, denMeters: 1000, numUnits: 2, denUnits: 2);
+      expect(percentLabel(done), '100%');
+      expect(done.permille, 1000);
+      // 길이가 0인 칸(역 자리만 옮긴 구간)이 남으면 거리는 다 탔어도 완주가 아니다
+      final short = score(1000, 1000);
+      expect((short.complete, short.permille, percentLabel(short)), (false, 999, '99.9%'));
+      expect(percentLabel(const Score(numMeters: 0, denMeters: 1000, numUnits: 1, denUnits: 2)), '<0.01%');
       expect(percentLabel(score(0, 0)), '0%');
     });
 

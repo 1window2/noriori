@@ -746,7 +746,6 @@ while _ch:
     _ch=False
     for fl,tl,_,_ in chain:
         if (fl in JRC)!=(tl in JRC) and lines[fl].get('type')==lines[tl].get('type')=='rail':JRC|={fl,tl};_ch=True
-CHP={frozenset((fl,tl)) for fl,tl,_,_ in chain}
 def same_track(a,b,x):
     """a·b가 이관 앞뒤 노선이고 x에서 두 노선의 칸이 모두 넘겨진 구간이면 같은 선로의 다른 시기다(明知線 국철→明知鉄道).
     한쪽이라도 x 너머에 제 칸이 있으면(北陸本線 敦賀, 阿佐東線 海部) 함께 영업한 기간의 연결 후보다"""

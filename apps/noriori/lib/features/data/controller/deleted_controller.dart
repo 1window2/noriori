@@ -57,8 +57,9 @@ final class DeletedCommands {
         final network = _ref.read(networkProvider);
         final groupOf = stationGroupOf(network);
         final walks = stationWalkOf(network);
-        final before = rideJourneyShape([...live]..sort(compareJourneyMembers), groupOf, walks: walks, strict: true);
-        final after = rideJourneyShape([...live, record]..sort(compareJourneyMembers), groupOf, walks: walks, strict: true);
+        final hops = serviceHopsBetween(network);
+        final before = rideJourneyShape([...live]..sort(compareJourneyMembers), groupOf, walks: walks, hops: hops, strict: true);
+        final after = rideJourneyShape([...live, record]..sort(compareJourneyMembers), groupOf, walks: walks, hops: hops, strict: true);
         if (after.kind == JourneyShapeKind.overlap && before.kind != JourneyShapeKind.overlap) {
           restored = record.inJourney(null, null);
           outside = true;

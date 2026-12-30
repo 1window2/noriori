@@ -174,6 +174,31 @@ void main() {
       expect(nodes(split.stops(plain, day('2020-01-01'))), ['a', 'b', 'c', 'd', 'e', 'f']);
     });
 
+    test('행은 있는데 서지 않는 행뿐인 자리(역이 되기 전 신호장)에는 서지 않는다', () {
+      final plain = _service(withStops: false);
+      final base = _network(plain).data;
+      final split = ServiceSplitter(Network(NetworkData(
+        routes: base.routes,
+        edges: base.edges,
+        routeEdges: base.routeEdges,
+        stops: [
+          for (final s in base.stops) NetStop(routeId: s.routeId, seq: s.seq, node: s.node, kmCum: null, isStop: s.node != 'b', period: s.period),
+          // 다른 노선(이관 뒤의 회사)에서는 역이다
+          _stop('r2', 9, 'b'),
+        ],
+        attrs: base.attrs,
+        lives: base.lives,
+        units: base.units,
+        publicNodes: base.publicNodes,
+        nodeGroups: base.nodeGroups,
+        services: [plain],
+      )));
+      for (final date in [day('2020-01-01'), null]) {
+        expect(split.openOn(plain, date), {'a', 'c', 'd', 'e', 'f'}, reason: '$date');
+        expect(nodes(split.stops(plain, date)), ['a', 'b', 'c', 'd', 'e', 'f'], reason: '$date');
+      }
+    });
+
     test('정차역의 자리와 거리는 전체 경로의 값이다', () {
       final halts = splitter.halts(service, null);
       expect([for (final stop in halts) stop.index], [0, 2, 5]);

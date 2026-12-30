@@ -11,7 +11,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
-import '../controller/ride_filter.dart' show orderJourneys;
+import '../controller/ride_filter.dart' show oldestFirst, orderJourneys;
 import '../controller/trip_controller.dart';
 import 'ride_tile.dart';
 import 'record_layout.dart';
@@ -79,6 +79,8 @@ String _meta(BuildContext context, TripSummary trip) {
       : (first == last ? dateText(t, first) : '${dateText(t, first)} – ${dateText(t, last!)}');
   return [
     ?dates,
+    // 날짜를 모르는 기록이 섞이면 그 범위가 전부는 아니다. 이어 탄 기록의 묶음 줄과 같은 말이다 (DESIGN §6.1)
+    if (dates != null && trip.undatedRides > 0) t.record.journeyDateSome,
     t.trip.rides(n: trip.rides),
     // 예정 기록(「곧 탈 구간」)이 섞이면 탄 거리와 예정 거리를 나눠 적는다 (DESIGN §5.5)
     if (trip.plannedRides > 0)
@@ -171,7 +173,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       }
       if (!mounted) return;
       _ending = true;
-      ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()));
+      ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()), failed: context.t.confirmDelete.failed);
     } else {
       _ending = true;
       ok = await guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId));
@@ -209,7 +211,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     }
     // 오래된 기록부터. 한 번에 기록 묶음 안은 출발 노선부터 세운다(괄호는 그리지 않는다, DESIGN §6.1)
     final list = ref.watch(rideListProvider).value ?? const <RideSummary>[];
-    final rides = last?.$2 ?? orderJourneys(list.where((ride) => ride.tripId?.value == widget.tripId).toList().reversed.toList());
+    final rides = last?.$2 ?? orderJourneys(oldestFirst([for (final ride in list) if (ride.tripId?.value == widget.tripId) ride]));
     _shown = (trip, rides);
     return Scaffold(
       appBar: AppBar(title: Text(trip.title)),

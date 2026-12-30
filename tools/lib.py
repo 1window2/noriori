@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # noriori 데이터 파이프라인 공용 함수
-import collections,functools,json,os,re,unicodedata,hashlib
+import collections,functools,json,math,os,re,unicodedata,hashlib
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'data','source')
@@ -59,6 +59,16 @@ def _r():
     for x in t.split():ROMA[x[0]]=x[1:]
     for a,b in (('きゃ','kya'),('きゅ','kyu'),('きょ','kyo'),('しゃ','sha'),('しゅ','shu'),('しょ','sho'),('ちゃ','cha'),('ちゅ','chu'),('ちょ','cho'),('にゃ','nya'),('にゅ','nyu'),('にょ','nyo'),('ひゃ','hya'),('ひゅ','hyu'),('ひょ','hyo'),('みゃ','mya'),('みゅ','myu'),('みょ','myo'),('りゃ','rya'),('りゅ','ryu'),('りょ','ryo'),('ぎゃ','gya'),('ぎゅ','gyu'),('ぎょ','gyo'),('じゃ','ja'),('じゅ','ju'),('じょ','jo'),('ぢゃ','ja'),('ぢゅ','ju'),('ぢょ','jo'),('びゃ','bya'),('びゅ','byu'),('びょ','byo'),('ぴゃ','pya'),('ぴゅ','pyu'),('ぴょ','pyo'),('ふぁ','fa'),('ふぃ','fi'),('ふぇ','fe'),('ふぉ','fo'),('てぃ','ti'),('でぃ','di'),('うぃ','wi'),('うぇ','we'),('うぉ','wo'),('しぇ','she'),('じぇ','je'),('ちぇ','che')):ROMA[a]=b
 _r()
+def line_mid(pl):
+    """꺾은선 [[경도, 위도]…]의 길이(호길이) 50% 지점 [경도, 위도]. 가운데 꼭짓점(pl[len//2])은 두 점짜리 선분에서 끝점이 된다: N02 역의 선분은 열에 여덟이 두 점이라
+    그 셈은 승강장 길이의 절반만큼 한쪽으로 치우쳤다. 경도는 가운데 위도의 cos로 줄여 잰다"""
+    if len(pl)==1:return pl[0]
+    k=math.cos(math.radians(sum(q[1] for q in pl)/len(pl)))
+    L=[math.hypot((b[0]-a[0])*k,b[1]-a[1]) for a,b in zip(pl,pl[1:])];h=sum(L)/2
+    for a,b,l in zip(pl,pl[1:],L):
+        if l and h<=l:return [a[0]+(b[0]-a[0])*h/l,a[1]+(b[1]-a[1])*h/l]
+        h-=l
+    return pl[-1]
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
     return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
@@ -143,20 +153,42 @@ def lohi(e):
     return (e,e)
 
 MIND='0000-01-01';MAXD='9999-12-31'
+def first_year(v):
+    """시작 날짜 원문의 해. 범위면 가장 이른 해, 모르면 None"""
+    if not v or v in ('ongoing','9999'):return None
+    return int((v if len(v)==4 else lohi(v)[0])[:4])
+def last_year(v):
+    """끝 날짜(운행하지 않는 첫날) 원문으로 마지막으로 다닌 해. 1월 1일자로 끝나면 앞 해다. 범위면 가장 늦은 해, 끝나지 않았으면 None"""
+    if not v or v in ('ongoing','9999'):return None
+    if len(v)==4:return int(v)
+    hi=lohi(v)[1]
+    return int(hi[:4])-(hi[5:]=='01-01')
 def rows_by(rows,key,into=None):
     """행을 열쇠별 목록으로 모은다(차례 유지). 같은 표를 열쇠 하나로 거듭 훑지 않게 한다. into가 있으면 거기에 더한다.
     만든 뒤 names·attr·stops 같은 원래 목록에 행을 더하면 이 색인은 따라오지 않으므로 색인에도 함께 더해야 한다"""
     into=collections.defaultdict(list) if into is None else into
     for r in rows:into[key(r)].append(r)
     return into
-def per4(valid_from,valid_to,base=None):
+def base4(rows):
+    """기간 없는 기본 이름 행의 4열. rows는 같은 대상의 기간 행 (시작 이른 날, 시작 늦은 날, 끝 이른 날, 끝 늦은 날)이다 (DESIGN §14).
+    기본 이름은 기간 행이 덮지 않는 날의 이름이다: 가장 늦게 끝난 기간 행의 끝부터 앞으로 쭉이고, 끝나지 않은 기간 행이 있으면(폐역의 마지막 이름)
+    첫 기간 행이 시작하기 전까지다. 기간 행이 처음부터 끝까지 덮어 남는 날이 없으면 None"""
+    if not rows:return (MIND,MIND,MAXD,MAXD)
+    e=max((r[3],r[2]) for r in rows)
+    if e[1]<MAXD:return (e[1],e[0],MAXD,MAXD)
+    s=min((r[0],r[1]) for r in rows)
+    return (MIND,MIND)+s if s[0]>MIND else None
+def per4(valid_from,valid_to):
     """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (DESIGN §14).
-    끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31.
-    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (DESIGN §14).
+    끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31. 기간 없는 기본 이름 행은 base4다.
     DB의 기간 4열은 이 함수만 만든다(compile t()). 하루짜리 날짜 열의 _lo·_hi는 lohi 그대로다"""
-    a=lohi(valid_from) if valid_from is not None else (base or (MIND,MIND))
+    a=lohi(valid_from) if valid_from is not None else (MIND,MIND)
     b=lohi(valid_to) if valid_to is not None else (MAXD,MAXD)
     return (a[0],a[1],b[0],b[1])
+
+def clip_period(f,t,lo,hi):
+    """기간 원문 [f, t)를 [lo, hi)로 자른 것. 넷 다 EDTF이고, 자르지 않은 끝은 원문 그대로 둔다. 겹치지 않으면 앞뒤가 뒤집힌 기간이 나오므로 부르는 쪽이 본다"""
+    return (lo if (lohi(lo)[0] or '')>(lohi(f)[0] or '') else f,hi if (lohi(hi)[1] or MAXD)<(lohi(t)[1] or MAXD) else t)
 
 def year_status(valid_from,valid_to,y):
     """Y년 분모 판정 (DESIGN §5.4). 'yes' 확실히 영업, 'unknown' 판정 불가, None 영업 안 함.

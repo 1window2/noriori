@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 # 완성된 DB를 원자료와 전수 대조한다. 파이프라인의 판정 코드는 쓰지 않는다. 빌리는 것은 노선도 HTML 해석(tools/wparse.py), data/source 읽기, 뜻이 하나뿐인 규칙(tools/rules.py의 꺾임 한도·방향·모호한 날짜·글자 대응)이다. 결과: build/audit_ext.json
-import sqlite3,json,os,re,math,collections,csv,functools,zipfile,unicodedata,sys
+import sqlite3,json,os,re,math,collections,csv,functools,itertools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,dist_m,hav
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,way_of,service_turns,passed_turns,fuzzy_date,FUZZY_TAIL,hav
 from common import open_ro
+from n05_years import scope as n05_scope
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
 # 기록 기준일의 해. 리터럴 1950을 두지 않는다 (9회차 R4A-16)
@@ -34,7 +35,7 @@ def _ids(x,o):
         for y in x:_ids(y,o)
 # 보고서·로컬 원자료가 없어 건너뛴 검사. 끝에서 항목 하나로 남긴다 (9회차 R4A-08)
 NODATA=[]
-from lib import lohi
+from lib import line_mid,lohi
 ON='ongoing'
 def minf_(vs,default):
     """시작 날짜들 가운데 가장 이른 것(원문). 범위·달·해 날짜는 글자로 견줄 수 없어 가장 이른 날로 잰다 (9회차 R4A-09)"""
@@ -100,8 +101,11 @@ for k,r in routes.items():line_routes[r['line_id']].append(k)
 # ---- 1. 노리츠부시 현행 표: 역 순서와 km를 그대로 다시 찾는다
 NB=json.load(open(os.path.join(ROOT,'data/imports/noritsubushi/lines.json'),encoding='utf-8'))
 pair_db=collections.defaultdict(list)
+# 역 사이에 분기점 노드가 끼면(西武秩父線 横瀬–분기점–西武秩父) 이웃 행의 거리는 토막이라, 서는 역끼리의 거리도 함께 본다
+_st1={(k_,x_['node_id']) for k_,s_ in stops.items() for x_ in s_ if x_['is_stop']}
 for k,s in stops.items():
-    for a,b in zip(s,s[1:]):
+    q_=[x_ for x_ in s if (k,x_['node_id']) in _st1]
+    for a,b in list(zip(s,s[1:]))+([] if len(q_)==len(s) else list(zip(q_,q_[1:]))):
         for x in names(a['node_id']):
             for y in names(b['node_id']):
                 pair_db[x,y].append(round(b['km_cum']-a['km_cum'],1));pair_db[y,x].append(round(b['km_cum']-a['km_cum'],1))
@@ -173,7 +177,7 @@ if f:
     d=json.loads(zz.read(f[0]).decode('utf-8'))
     for ft in d['features']:
         p=ft['properties'];g=ft['geometry']['coordinates']
-        c=g[len(g)//2] if isinstance(g[0],list) else g
+        c=line_mid(g) if isinstance(g[0],list) else g
         pts[nz(p.get('N02_005',''))].append((c[1],c[0],p.get('N02_003',''),p.get('N02_004','')))
 far=[];ok=0;none=0
 for r in m.execute("select p.node_id,p.lat,p.lon,p.quality,p.source from node_position p where p.lat is not null and p.node_id in (select node_id from route_stop where is_stop=1 and valid_to='ongoing')"):
@@ -890,7 +894,7 @@ for t,e in W.items():
         if NK.get(x)=='signal' and re.search(r'駅(?:として)?開業',l_):sig2.append((t,wdate(m_),x))
 put('K18b 역 문서 「信号場に変更」 뒤에도 정차 기간이 이어짐',sorted(set(sig)),40,lvl='err')
 put('K18c 신호장 노드인데 역 문서 연혁에 역 개업이 있음',sorted(set(sig2)),40,lvl='warn')
-# ---- N05 역 기록 (1950~): 역 ID별 이름·첫 해·사업자
+# ---- N05 역 기록 (1950~): 역 ID별 이름·첫 해·사업자. 해 999는 「모름」이라 숫자로 견주지 않고 n05_years.scope로 가른다
 ZN=zipfile.ZipFile(os.path.join(ROOT,'data','imports','n05','N05-24_GML.zip'))
 NS=collections.defaultdict(list)
 for f in json.loads(ZN.read('UTF-8/N05-24_Station2.geojson'))['features']:
@@ -952,18 +956,21 @@ for i_,af_,bf_ in m.execute('select id,after_id,before_id from archive_stop'):
 for x_ in dropped_ja():ARCHPT[nz(x_)].append(None)
 def arch_near(nms,pt):
     return any(q is None or hav(q,pt)<10 for nm_ in nms for q in ARCHPT.get(nm_,()))
+SPLIT05=collections.defaultdict(list)
+for a_,b_ in m.execute('select node_a,node_b from station_split'):SPLIT05[a_].append(b_);SPLIT05[b_].append(a_)
 for sid,v in NS.items():
     x=N2N[sid];yb=min(r['yb'] for r in v);ye=max(r['ye'] for r in v)
     if x is None:
         pt=v[-1]['pt']
-        if ye>=FY and not arch_near({nz(r['name']) for r in v},pt):nomatch.append((sid,v[-1]['name'],v[-1]['line'],yb,ye))
+        if any(n05_scope(r['yb'],r['ye'],FY)!='before' for r in v) and not arch_near({nz(r['name']) for r in v},pt):nomatch.append((sid,v[-1]['name'],v[-1]['line'],yb,ye))
         continue
     # N05 역 ID는 노선마다 따로다. 그 노드의 어느 계통 정차 시작도 N05 첫 해보다 2년 넘게 이를 때만 본다
     if yb>=FY+1 and x not in HANDST and len(NLN[x])==1:
         f0=max((p[0] for p in SPN.get(x,[]) if p),default=None)
         if f0 and f0<f'{yb-2}-01-01':early.append((sid,v[-1]['name'],x,yb,f0))
+    # 어느 날 갈라졌거나 합쳐진 역은 N05가 한 ID로 적는다. 짝의 이름도 본다(上田·電鉄上田, 千鳥橋·西鉄博多)
     for r in v:
-        if r['ye']>=FY and nz(r['name']) not in anames(x):nmiss.append((sid,r['name'],r['yb'],r['ye'],x,nn(x)))
+        if n05_scope(r['yb'],r['ye'],FY)!='before' and not any(nz(r['name']) in anames(y_) for y_ in (x,*SPLIT05[x])):nmiss.append((sid,r['name'],r['yb'],r['ye'],x,nn(x)))
 put('K18d 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)',early,40,lvl='warn')
 # N05_004(역 개업 해)가 1950년 뒤인데 그 노드 어느 계통의 정차 시작 해와도 1년 넘게 다름
 op4=[]
@@ -1612,7 +1619,7 @@ for x_ in dropped_ja(set(_AF0.get('drop_stop',{}))):M_DROPN.add(m_nz2(x_))
 M_NS2=collections.defaultdict(set)
 for s_,v_ in NS.items():
     for rr in v_:
-        if rr['ye']>=FY:M_NS2[m_nz2(rr['name'])].add(s_)
+        if n05_scope(rr['yb'],rr['ye'],FY)!='before':M_NS2[m_nz2(rr['name'])].add(s_)
 for l in sorted(LDOC):
     R_=rows_of(l)
     if not R_:continue
@@ -2052,6 +2059,48 @@ for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,
     elif rv!=1 and not ps_ and a1 is not None and a1<th and (routes[rid]['line_id'],ol,x) not in _RVJ:rows197.setdefault((rid,x,ol),(rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
 put('K196 스위치백 표식(route_link_reverse) 끝 역 이어짐의 선형 각이 되돌아가는 각이 아님(옛 역 배선, 확인 목록)',rows196,40,lvl='warn')
 put('K197 되돌아가는 끝 역 이어짐(선형 각 기준 미만)인데 근거 표에 스위치백 직통 판정(THROUGH reverse 칸)이 없음(확인 목록)',sorted(rows197.values()),80,lvl='warn')
+# K323~K326 역 자리와 원자료 (역 묶음·환승 전수 감사 2026-12-29). 규칙과 갈래는 DESIGN §2.8·§7.5
+# K323 환승역 배치의 노선별 승강장이 N02의 같은 역·같은 노선 승강장 선분에서 120 m 넘게 떨어짐: 노선별 자리 행(platforms/per_line_*.yaml)이 없는 노선이 다른 노선 승강장에 그려진다(池袋 副都心線)
+from map_points import nearest as _near323
+from interchange_rules import bare as _bare323
+_n02k=lambda t_:re.sub(r'(本線|線)$','',re.sub(r'^.*号線(?=.)','',unicodedata.normalize('NFKC',t_ or '')))
+_by323=collections.defaultdict(list)
+for k_,v_ in json.load(open(os.path.join(ROOT,'data','imports','n02','stations_2024.json'),encoding='utf-8')).items():_by323[_bare323(k_)]+=v_
+_pl323=collections.defaultdict(dict)
+for x_,l_,la_,lo_ in m.execute('select node_id,line_id,lat,lon from station_platform'):_pl323[x_][l_]=(la_,lo_)
+_cur323={tuple(r_) for r_ in m.execute("select distinct s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id where s.is_stop=1 and s.valid_to='ongoing'")}
+rows=[]
+for x_,l_ in sorted(_cur323):
+    p_=_pl323[x_].get(l_) or _pl323[x_].get(None) if x_ in _pl323 else None
+    k_=_n02k(re.sub(r'^.*(メトロ|地下鉄|電鉄|鉄道|電気軌道)','',ln(l_)))
+    c_=[y_ for y_ in _by323.get(_bare323(nn(x_)),()) if k_ and _n02k(y_[3])==k_] if p_ else []
+    if c_ and (d_:=min(_near323(*p_,y_[4])[0] for y_ in c_))>.12:rows.append((x_,nn(x_),l_,ln(l_),round(d_*1000)))
+put('K323 환승역의 노선별 승강장 자리가 N02 승강장 선분에서 120 m 넘게 떨어짐',rows,30,lvl='warn')
+# K324 정류장의 N05 점에 같은 노선의 다른 정류장이 더 가까움: 사이를 나눈 추정 자리가 한 정류장만큼 밀린 것이다(水浜線 本1丁目)
+rows=[];_on324=collections.defaultdict(set)
+for x_,v_ in NLN.items():
+    for l_ in v_:_on324[l_].add(x_)
+for sid_,x_ in sorted(N2N.items()):
+    if x_ not in pos:continue
+    p_=NS[sid_][-1]['pt'];d_=hav(pos[x_],p_)
+    if d_<=.05 or d_>1:continue
+    o_=min(((hav(pos[y_],p_),y_) for l_ in NLN[x_] for y_ in _on324[l_] if y_!=x_ and y_ in pos and not anames(y_)&anames(x_)),default=None)
+    if o_ and o_[0]+.02<d_:rows.append((x_,nn(x_),round(d_*1000),o_[1],nn(o_[1]),round(o_[0]*1000)))
+put('K324 정류장의 N05 점에 제 자리보다 같은 노선의 다른 정류장이 더 가까움(확인 목록)',sorted(set(rows)),40,lvl='warn')
+# K325 한 노드의 노면 노선과 다른 노선이 N05에서 60 m 넘게 떨어짐. K209a의 문턱(150 m) 아래라 참고로만 보인다
+_n05l=collections.defaultdict(lambda:collections.defaultdict(list))
+for sid_,x_ in N2N.items():
+    if x_:
+        for y_ in NS[sid_]:_n05l[x_][y_['line']].append((y_['pt'],y_['yb'],y_['ye']))
+rows=[]
+for x_,v_ in sorted(_n05l.items()):
+    if not any(LTY.get(l_)=='tram' for l_ in NLN[x_]) or len(NLN[x_])<2:continue
+    d_=max((hav(p_,q_) for a_,b_ in itertools.combinations(sorted(v_),2) for p_,f_,t_ in v_[a_] for q_,g_,u_ in v_[b_] if max(f_,g_)<=min(t_,u_)),default=0)
+    if d_>.06:rows.append((x_,nn(x_),round(d_*1000),sorted(v_)))
+put('K325 한 노드의 노면 노선과 다른 노선이 N05에서 60 m 넘게 떨어짐(참고)',rows,60)
+# K326 현행 환승역의 대표 좌표가 제 승강장에서 150 m 넘게 떨어짐. 거리를 재는 감사는 승강장 좌표(interchange_rules Net.spots)를 쓴다
+rows=[(x_,nn(x_),round(min(hav(pos[x_],p_) for p_ in v_.values())*1000)) for x_,v_ in sorted(_pl323.items()) if x_ in pos and any(x_==y_ for y_,_ in _cur323) and min(hav(pos[x_],p_) for p_ in v_.values())>.15]
+put('K326 현행 환승역의 대표 좌표가 제 승강장에서 150 m 넘게 떨어짐(참고)',rows,80)
 for v in R.values():v.setdefault('lvl','report')
 NODATA_KEY='E20'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 원자료가 없어 건너뛴 검사)',NODATA,20,lvl='warn')
@@ -2070,5 +2119,5 @@ STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 # 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
 import baseline
 _up=baseline.check('audit_ext',{k:(n,R[k]['title']) for k,n in list(warn.items())+list(rep.items()) if k!=NODATA_KEY},STRICT,'audit_ext 경고·보고')
-print(f"audit_ext 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건, 원자료 차이 보고 {len(rep)}항목 {sum(rep.values())}건"+(f", 기준선보다 늘어난 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
+print(f"audit_ext 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건, 원자료 차이 보고 {len(rep)}항목 {sum(rep.values())}건"+(f", 기준선과 다른 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and (err or _up):sys.exit(1)

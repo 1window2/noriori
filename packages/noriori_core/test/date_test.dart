@@ -2,6 +2,16 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
 // 기준: tools/appsim.py의 edtf_range, state_on, normalize_date.
+/// 기록 하나로 묻는 [pendingGraduation].
+bool _graduates(Ride ride, {required String today, required String? ackThrough}) => pendingGraduation(
+      dateInput: ride.dateInput,
+      createdAt: ride.createdAt,
+      updatedAt: ride.updatedAt,
+      deleted: ride.isDeleted,
+      today: today,
+      ackThrough: ackThrough,
+    );
+
 void main() {
   group('DateSpan', () {
     test('하루, 달, 해, 연대', () {
@@ -221,30 +231,50 @@ void main() {
             deletedAt: deleted,
           );
       // 아직 그날이 아니다
-      expect(isPendingGraduation(ride('2026-12-22'), today: today, ackThrough: null), isFalse);
+      expect(_graduates(ride('2026-12-22'), today: today, ackThrough: null), isFalse);
       // 그날이 왔다
-      expect(isPendingGraduation(ride('2026-12-21'), today: today, ackThrough: null), isTrue);
-      expect(isPendingGraduation(ride('2026-12-21'), today: '2026-12-30', ackThrough: null), isTrue);
+      expect(_graduates(ride('2026-12-21'), today: today, ackThrough: null), isTrue);
+      expect(_graduates(ride('2026-12-21'), today: '2026-12-30', ackThrough: null), isTrue);
       // 확인한 날까지는 다시 묻지 않는다
-      expect(isPendingGraduation(ride('2026-12-21'), today: today, ackThrough: '2026-12-21'), isFalse);
-      expect(isPendingGraduation(ride('2026-12-21'), today: today, ackThrough: '2026-12-20'), isTrue);
+      expect(_graduates(ride('2026-12-21'), today: today, ackThrough: '2026-12-21'), isFalse);
+      expect(_graduates(ride('2026-12-21'), today: today, ackThrough: '2026-12-20'), isTrue);
       // 그날 뒤에 저장한 기록은 탄 뒤에 적은 것이다
-      expect(isPendingGraduation(ride('2026-12-20'), today: today, ackThrough: null), isFalse);
-      expect(isPendingGraduation(ride('2015-03-14'), today: today, ackThrough: null), isFalse);
+      expect(_graduates(ride('2026-12-20'), today: today, ackThrough: null), isFalse);
+      expect(_graduates(ride('2015-03-14'), today: today, ackThrough: null), isFalse);
       // 날짜 모름·지운 기록은 묻지 않는다
-      expect(isPendingGraduation(ride(null), today: today, ackThrough: null), isFalse);
-      expect(isPendingGraduation(ride('2026-12-21', deleted: saved), today: today, ackThrough: null), isFalse);
+      expect(_graduates(ride(null), today: today, ackThrough: null), isFalse);
+      expect(_graduates(ride('2026-12-21', deleted: saved), today: today, ackThrough: null), isFalse);
       // 그날 0시(JST) 직전에 저장해도 예정이었다. 0시 이후면 아니다
       final eve = DateTime.utc(2026, 12, 20, 14, 59).millisecondsSinceEpoch;
       final midnight = DateTime.utc(2026, 12, 20, 15).millisecondsSinceEpoch;
-      expect(isPendingGraduation(ride('2026-12-21', at: eve), today: today, ackThrough: null), isTrue);
-      expect(isPendingGraduation(ride('2026-12-21', at: midnight), today: today, ackThrough: null), isFalse);
+      expect(_graduates(ride('2026-12-21', at: eve), today: today, ackThrough: null), isTrue);
+      expect(_graduates(ride('2026-12-21', at: midnight), today: today, ackThrough: null), isFalse);
       // 전체판 CSV로 들어와 고친 시각이 0인 옛 기록은 만든 시각을 본다
       final old = DateTime.utc(2015, 3, 20).millisecondsSinceEpoch;
       expect(
         pendingGraduation(dateInput: '2015-03-14', createdAt: old, updatedAt: 0, today: today, ackThrough: null),
         isFalse,
       );
+    });
+  });
+
+  group('범위 날짜의 앞뒤', () {
+    List<String> sorted(List<String> raws) => ([for (final raw in raws) DateSpan.parse(raw)]..sort(compareDateSpans)).map((span) => span.raw).toList();
+
+    test('글자가 아니라 될 수 있는 첫날, 끝날로 선다', () {
+      expect(sorted(['2026-12-01', '2026-XX-XX', '2026-05-15', '2026-05-XX']), ['2026-XX-XX', '2026-05-XX', '2026-05-15', '2026-12-01']);
+      expect(sorted(['2026-05-XX', '2026-05-01']), ['2026-05-01', '2026-05-XX'], reason: '첫날이 같으면 끝날이 이른 쪽이 앞이다');
+    });
+
+    test('가장 이른 것과 늦은 것: 끝이 같으면 폭이 넓은 쪽이다', () {
+      ({String? first, String? last}) ends(List<String> raws) {
+        final found = dateSpanBounds([for (final raw in raws) if (DateSpan.parse(raw) case final span) (raw: raw, lo: span.lo, hi: span.hi)]);
+        return (first: found.first?.raw, last: found.last?.raw);
+      }
+
+      expect(ends(['2026-05-01', '2026-05-XX', '2026-05-31']), (first: '2026-05-XX', last: '2026-05-XX'));
+      expect(ends(['2026-05-15', '2026-06-02', '2026-05-20']), (first: '2026-05-15', last: '2026-06-02'));
+      expect(ends(const []), (first: null, last: null));
     });
   });
 }

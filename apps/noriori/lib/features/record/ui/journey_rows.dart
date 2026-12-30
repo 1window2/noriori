@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -164,12 +165,6 @@ class _PiecePainter extends CustomPainter {
   bool shouldRepaint(_PiecePainter old) => old.piece != piece || old.fill != fill || old.edge != edge || old.tint != tint;
 }
 
-/// 기록 한 줄의 노선 자리: 계통으로 입력한 기록은 「계통 이름 탑승」, 아니면 노선 이름이다.
-String rideLineText(BuildContext context, RideSummary ride) {
-  final shown = shownLineName(service: ride.serviceName, line: ride.lineLabel);
-  return shown.service ? context.t.record.viaService(name: shown.name) : shown.name;
-}
-
 /// 기록 [ride]의 km 글(추정이면 `?`). 없으면 null이다.
 String? rideKmText(BuildContext context, Network network, RideSummary ride) {
   final km = ride.km10;
@@ -323,7 +318,7 @@ class _RideMeta extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final tokens = context.tokens;
         final style = Theme.of(context).textTheme.bodySmall?.copyWith(fontFeatures: tabularFigures);
-        final plannedStyle = TextStyle(color: tokens.linePlanned, fontWeight: FontWeight.w700);
+        final plannedStyle = TextStyle(color: tokens.linePlannedText, fontWeight: FontWeight.w700);
         final lead = planned == null ? null : '$planned · ';
         final room = box.maxWidth;
         double widthOf(String text, [TextStyle? own]) => textWidth(context, text, style?.merge(own)).ceilToDouble() + 1;

@@ -24,7 +24,7 @@ python3 -I tools/status.py
 
 결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표와 열만 넣은 배포판. 넣는 표·열은 스키마 선언 `tools/schema.py`가 정함), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고, 선형 검사는 타일을 보는 항목을 건너뜁니다. 쓴 판은 `sources.lock`에 있습니다.
 
-`tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다.
+`tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다. `km_note`는 막는 검사가 아니라 설명입니다: 영업 km와 선형 길이가 다른 까닭을 적어 두고, 두 값이 정말 0.1 km 넘게 다른지만 봅니다.
 
 `tools/status.py`는 `docs/db-status.md`를 다시 씁니다. 다른 곳에 쓰려면 경로를 인자로 줍니다.
 
@@ -37,15 +37,19 @@ python3 -I tools/status.py
 | `overrides/edge_dates.json` | 구간 시작일 (`노드|노드` → EDTF) |
 | `overrides/stop_dates.json`, `moved.json`, `extend.json`, `hub_pairs.json`, `hub_not.json`, `junction_side.json` | 역 기간, 역 이전, 끝 이어짐 방면(그 방면 첫 역, DESIGN §2.7), 환승 묶음, 분기 방향 |
 | `overrides/kana.json`, `kana_est.json`, `kana_evidence.json` (생성기가 읽음) | 역 읽기(`node:이름` → 가나). `kana.json`은 근거가 있는 읽기, `kana_est.json`은 근거가 모자란 읽기(출처 `estimated`, 한자로 추정했거나 근거가 중간 하나뿐인 조사 값)다. 조사한 읽기의 근거(공식 정거장 목록 쪽, railforum 행 등)는 `kana_evidence.json`에 행마다 남기고, 확정 규칙(높음 하나, 또는 서로 독립인 중간 둘. railforum의 두 목록은 하나로, 현행 지명 읽기는 세지 않음)을 넘은 것만 `confirmed: true`로 `kana.json`에 둔다 |
+| `overrides/edge_type.json` | 노선 종류와 다른 종류로 달리는 구간(노면전차 노선의 鉄道 구간). 계통, 두 끝 역, 종류, 근거. 길찾기의 어림 시간만 읽는다 (DESIGN §6.1) |
 | `overrides/one_way.json`, `stop_direction.json` | 한 방향 운행 구간(운행 순서의 역 목록)과 한 방향 정차·하차전용 역(`direction`, `label`, `use`). 기간과 근거(`why`)를 행마다 적는다 (DESIGN §8) |
 | `overrides/stop_status.json` | 仮乗降場·臨時駅이던 기간(`node`, `kind` kari/rinji, `from`, `to`). `line`이 있으면 그 노선에서만 표시한다(없으면 그 기간에 서는 모든 노선) |
-| `overrides/invariant_exceptions.json` | 날짜별 도달성 검사 예외. `provisional: true`는 재생성이나 자료 보강으로 지울 임시 예외. `start_after_end`·`gauge_current`는 감사(K214·K217)가 사실 조사를 기다리며 남겨 둔 행으로, 값이 정해지면 지운다(쓰이지 않으면 오류) |
-| `overrides/geometry_exceptions.json` | 선형 검사 예외 |
+| `overrides/invariant_exceptions.json` | 날짜별 도달성 검사 예외. `provisional: true`는 재생성이나 자료 보강으로 지울 임시 예외. `start_after_end`·`gauge_current`는 감사(K214·K217)가 사실 조사를 기다리며 남겨 둔 행으로, 값이 정해지면 지운다(쓰이지 않으면 오류). `name_return`은 이름이 바뀌었다가 지금 이름으로 돌아온 역(감사 K228c), `move_group`은 이전한 옛 역과 새 역을 일부러 다른 묶음에 둔 쌍(K334a) |
+| `overrides/geometry_exceptions.json` | 선형 검사 예외. `stay: true`(또는 `track` 예외)인 역은 옛 선로의 선형이 없어 점을 지금 선으로 옮기지 않고 제자리에 둔다 |
+| `overrides/shared_track.json` | 다른 노선 두 칸이 한 선로에 60 m 넘게 겹쳐도 되는 곳(노선 쌍 `lines`, 칸 쌍 `edges`)과 그 까닭. 표에 없는 겹침과 이제 겹치지 않는 행은 `track_theft` 오류. `edges`는 `tools/refit_geometry.py shared --apply`가 다시 만든다 (DESIGN §7.2) |
+| `overrides/track_branch.json` | 선로가 이어지지만 승강장이 떨어진 두 노선 사이의 연결 가지 선형. `edge`에 적은 칸과 같은 색·번호로 그리고 구간·영업 거리로는 세지 않는다. `tools/refit_geometry.py links --apply`가 지리원 선로 중심선에서 만든다 (DESIGN §7.2) |
 
 생성기가 읽어 `source/`를 다시 만들어야 반영되는 표 가운데 칸 설명이 필요한 것:
 
 | 파일 | 내용 |
 |---|---|
+| `overrides/edge_pref.json` | 도도부현 경계를 넘는데 컴파일이 선형으로 나누지 못하는 칸의 도도부현별 km(`edge`, `from`, `to`, `km` {도도부현: km}, `at` 경계점, `measured`, `why`). 합은 칸의 영업 거리와 같아야 하고(`edge_pref_bad`), 컴파일이 스스로 나눌 수 있게 된 칸의 행은 오류(`edge_pref_unused`). 줄인 경계가 0.05 km 넘게 어긋나는 칸은 `measured: true`로 잰 값이 이기게 한다 (DESIGN §2.8 K) |
 | `overrides/line_gauge.json` | 노선(또는 `from_node`–`to_node` 구간)의 궤간·선로 방식 기간(`gauge` mm, `system`, `valid_from`, `valid_to`, `evidence`, `why`). `gen_source.py`가 노선 행의 `gauge`로 넘기고 `compile.py`가 `line_gauge` 표로 내며 선로 이음 판정에 쓴다(궤간이나 방식 묶음이 다르면 분기·끝 이어짐을 내지 않음, 그 역에 걸리는 구간 행이 노선 전체 행보다 앞섬). `system`은 rail·tram·third_rail·agt·monorail·linear·maglev·cable·rubber_guided·guideway_bus·trolley·bus. 없는 노선을 가리키면 생성이 멈춘다 |
 | `overrides/renames_hand.json` | 손 개칭 `노드 → [[옛 이름, 시작, 끝(, 노선)]]`. 4번째 원소가 있으면 그 노선에서만 쓴 기간 이름(노선별 이름 행)이 된다 |
 
@@ -55,7 +59,7 @@ python3 -I tools/status.py
 
 | 파일 | 단계 | 내용 |
 |---|---|---|
-| `edge_dates.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
+| `edge_dates.json`, `edge_pref.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 구간의 도도부현별 km, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
 | `hub_official.json`, `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍(행마다 근거, `from`·`to`·`lines`로 기간과 노선을 좁힘, `conf`가 `중간`이면 위키백과·정류장 이름·검색 발췌처럼 회사 자료가 아닌 근거 하나뿐)과 같은 역 묶음의 판정. 싣지 않은 쌍은 `docs/research/transfer-pairs-out.csv`(판정 `아님`·`모름`·`겹침`) |
 | `station_number.json` | 컴파일 | 역 번호: 역·주인(`line`이나 `service` 하나)·기간마다 한 줄(`text` 회사가 적는 글자, `lead`·`symbol`·`body`·`ord`·`suffix`로 나눈 값, `platform`, `src`). 같은 파일에 번호가 없는 노선·역(`unnumbered`, 정하지 못한 노선은 `held`), 받지 않은 번호(`rejected`), 차례가 꺾이는 자리(`turns`), 비운 번호(`gaps`), 경계 역(`boundary`), 두 역이 함께 쓰는 번호(`same_code`)를 까닭과 함께 둔다. 뜻은 DESIGN §2.7 「역 번호」, 감사 K281~K288 |
 | `walk_pair.json` | 컴파일 | 도보환승 쌍: 정기권이나 정해진 표만 인정하는 두 역. `ticket`(표·규칙과 쓸 수 있는 사람), `words`(적힌 문구), `why`(주소와 본 날), `minutes`·`meters`·`walk_src`(지도 서비스의 도보 경로 시간·거리와 그 주소·본 날, 없으면 컴파일이 멈춤), 있으면 `from`·`to`. 뜻은 DESIGN §6.1 「환승의 세 갈래」 |
@@ -64,8 +68,8 @@ python3 -I tools/status.py
 | `kana_fix.json`, `archive_lines.json`, `archive_node.json`, `service_aliases.json`, `noritsubushi_map.json` | 컴파일 | 읽기 고침(계통 읽기는 컴파일이 끝 노드 읽기를 이어 만들고, 이름 토막이나 읽기가 그와 다른 계통만 route 행으로 둠), 열람 전용 노선, 열람 전용 역과 기존 노드 잇기, 찾기 별칭(노선·운행 계통, 노선 한 구간의 애칭은 `sections`, 같은 대상의 다른 표기는 `alias_of`), 노리츠부시 대응표 |
 | `color_facts.json`, `company_colors.json` | 컴파일 | 노선 색의 사실(누가, 무엇에 대해, 언제 말한 색인지 한 줄씩. `names`는 구간을 부르는 공식 이름)과 회사 색. 칸의 뜻과 색을 고르는 규칙은 `docs/rules/line-colour.md` 하나에만 있음. 칸 검사는 `tools/colors.py`. 셈하기 전에 손으로 적혀 있던 색은 `provenance/_color_before.json`(읽는 코드 없음), 문서의 색 칸을 모은 Wikidata 사본은 `data/source/colors/wikidata_p465.json`(근거 보관용, 빌드는 읽지 않음) |
 | `company_short_names.json`, `operator_lists.json` | 컴파일, 감사 | 회사 이름의 줄임말(그 회사의 모든 노선·계통 이름에 붙여 찾는 말로 넣음)과 회사마다의 노선 목록 항목(감사 K277만 읽음). 칸은 `docs/rules/service-name.md` |
-| `line_mark.json`, `badge_policy.json` | 컴파일 | 노선 기호와 기호 꼴(행마다 `code`·`shape`와 근거 `*_src`, 구간 행은 `route`·`from`·`to`, 노선 전체의 기호를 쓰지 않는 구간은 `no_code: true`, 역 찾기 줄에도 다는 안내 구간 행은 `badge: true`, 기간 `valid_from`·`valid_to`). 색은 적지 않음(색 칸이 있으면 컴파일이 멈춤). 운영사별 노선 기호 꼴 허용(조항 근거)과 기호 그림의 가장 높은 갈래·옆 간격·둘레 흰 원·고른 꼴. 운행 계통의 같은 칸은 `services.json` 행(컴파일이 직접 읽음, DESIGN §2.7 「노선 기호」) |
-| `emblems.json` | 컴파일 | 노선 기호 그림(엠블럼) 한 줄에 하나: 보이는 갈래 `show`, 운영사 파일·벡터 이름, 너비 비율, 오릴 원, 흰 바깥의 출처, 근거 `src`, 윤곽을 옮긴 사진·공개 그림의 만든이 `credit`, 쓰는 노선·계통과 기간 `uses`(기준일 뒤에 본 것은 `[..기준일]`로 적고 본 날은 `src`에). 그림은 앱 자산 `apps/noriori/assets/emblems/`에 있고 규칙·생성은 `tools/emblems.py`(고친 뒤 `--write`). 갈래·그림을 바꾸는 데 앱 코드는 필요 없음 (docs/research/v1.1.0-line-emblems.md) |
+| `line_mark.json`, `badge_policy.json` | 컴파일 | 노선 기호와 기호 꼴(행마다 `code`·`shape`와 근거 `*_src`, 구간 행은 `route`·`from`·`to`, 노선 전체의 기호를 쓰지 않는 구간은 `no_code: true`, 글자 없는 그림 기호는 `pictogram`(기호 ID)과 `pictogram_src`, 역 찾기 줄에도 다는 안내 구간 행은 `badge: true`, 기간 `valid_from`·`valid_to`). 색은 적지 않음(색 칸이 있으면 컴파일이 멈춤). 운영사별 노선 기호 꼴 허용(조항 근거)과 기호 그림의 가장 높은 갈래·옆 간격·둘레 흰 원·고른 꼴. 운행 계통의 같은 칸은 `services.json` 행(컴파일이 직접 읽음, DESIGN §2.7 「노선 기호」) |
+| `emblems.json` | 컴파일 | 노선 기호 그림(엠블럼) 한 줄에 하나(글자 없는 그림은 `code` 대신 `textless: true`): 보이는 갈래 `show`, 운영사 파일·벡터 이름, 너비 비율, 오릴 원, 흰 바깥의 출처, 근거 `src`, 윤곽을 옮긴 사진·공개 그림의 만든이 `credit`, 쓰는 노선·계통과 기간 `uses`(기준일 뒤에 본 것은 `[..기준일]`로 적고 본 날은 `src`에). 그림은 앱 자산 `apps/noriori/assets/emblems/`에 있고 규칙·생성은 `tools/emblems.py`(고친 뒤 `--write`). 갈래·그림을 바꾸는 데 앱 코드는 필요 없음 (docs/research/v1.1.0-line-emblems.md) |
 | `as_of.json`, `hand_tables.json`, `suspended.json` | 둘 다 | 기준일과 판과 기록 기준일(`floor_date`), 손 표 묶음(`THROUGH`·`JUNCTION_NOT`·`NOCONT`·`RENAME`·`LINETYPE` 등), 불통 기간 표(컴파일이 suspend·resume 사건으로 펼침. 생성기는 노선 ID만 읽음) |
 | `moved.json`, `split_period.json`, `node_split.json`, `node_identity.json`, `node_fix.json`, `edge_insert.json`, `stop_status.json`, `hub_pairs.json`, `line_gauge.json` | 둘 다 | 역 이전, 나뉜 역, 같은 이름의 다른 시설, 끝 노드의 정체, 노드 값, 칸에 끼우는 노드, 仮·臨 기간, 환승 쌍, 궤간 |
 | `lines_ja.json`, `lines_en.json`, `line_history.json`, `old_names_fix.json`, `old_names_kana.json`, `renames_hand.json`, `renames_n05.json`, `en_official.json`, `services.json` | 둘 다 | 노선 일본어·영어 표시 이름(머리 표 `prefix` + 노선 행 `lines`. 영어는 컴파일만 읽음), 노선 이름·사업자·소속 기간, 옛 이름과 읽기, 개칭(손·N05), 공식 영어, 운행 계통(계통 행의 `color`·`code`·`shape`·`wide`와 근거 `*_src`, 구간·기간 행 `marks`는 컴파일만 읽음. 수록과 이름의 까닭 `naming`은 감사만 읽음, `docs/rules/service-name.md`) |
@@ -73,7 +77,13 @@ python3 -I tools/status.py
 | `en_jawiki.json`, `en_fix.json`, `wikidata_labels.json`, `kanji_readings.json`, `en_prefix_split.json` | 생성·컴파일 | 영어 이름: 일본어 위키, 손 보정, Wikidata 라벨, 장음 경계용 한자별 읽기, 방위·新 머리 하이픈 판정(열쇠 「일본어|읽기」, 행마다 `split`·`why`, 근거가 모자란 행은 `unsure`로 붙인 채) |
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
-| `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
+| `map_join.json`, `shared_track.json`, `track_branch.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 공용 선로 표(행마다 까닭과 겹침 상한 `max_overlap_m`), 연결 가지, 선형·도달성 검사 예외(거리를 재는 선형 검사는 `line`·`lines`와 `max_m`까지), 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
+| `geometry_open.json` | 검사 | 아직 고치지 못한 선형 결함. 꼴은 `geometry_exceptions.json`과 같고 `todo`(그 이름의 항목이 `docs/TODO.md`에 있어야 함)가 더 붙는다. 정당한 모양의 예외와 섞지 않고 수를 따로 알린다 |
+| `n02_alias.json` | 도구 | 국토수치정보 N02의 노선·회사 이름과 우리 이름이 달라 이름만으로 이어지지 않는 현행 노선의 짝(`n02`, 자료가 없으면 빈 목록과 까닭 `why`). 짝이 없는 현행 노선이 생기면 `tools/refit_geometry.py`가 멈춘다 |
+| `n02_station.json` | 검사 | 역·노선마다의 공식 승강장 구간(N02 Station). `tools/refit_geometry.py sites --apply`가 뽑고 손으로 고치지 않는다. `tools/line_audit.py`의 `official_site`가 이것으로 선과 점을 잰다 |
+| `osm_moved_end.json` | 타일 | N02·지리원·N05 선 위의 점으로 옮긴 OSM 칸의 끝(`edge`·`end`·`onto`). `gen_tiles.py`의 ODbL 분리 검사는 여기 적힌 끝만 받는다 |
+| `named_trains.json` | 컴파일, 감사 | 이름 있는 열차(특급·급행·쾌속 등) 한 줄에 하나: 갈래 `kind`, 운행 꼴 `cadence`, 이름 3개 언어와 근거 `name_src`, 찾는 말 `aliases`, 판 `editions`(시각표 개정일부터의 기간, 앞 판과 빈 날이 있으면 까닭 `gap_why`)마다 경로 `paths`(계통 구간 `parts`, 정차 `stops`는 `[구간 차례, 노드, stop·partial]`, 근거 `src`). 노선·운행 계통·분모와 섞이지 않음. 칸의 뜻은 파일의 `설명`과 DESIGN §2.13, 검사는 `tools/compile/c5_train.py`와 감사 `tools/audit_named_trains.py`(K289~K300, 원본과 DB의 대조는 K302) |
+| `through_corridors.json` | 컴파일, 감사 | 두 노선 이상을 갈아타지 않고 지나는 직통 운행 띠: 구간 `parts`, 열차 갈래 `trains`, 통과역이 있는지 `skips_stations`와 정차 `stops`(모르면 null), 시작을 모를 때(`from` null) 직통이 확인된 첫날 `confirmed_from`, 한 방향만 넘어가면 `direction: forward`, 근거 `src`(누리집이 아닌 자료는 `url` 대신 `doc`). 이름은 두 끝이고 운행 계통이 아님(감사 K301, 원본과 DB의 대조는 K302) |
 | `service_audit_ok.json`, `source_revisions.json` | 검사 | 운행 계통 감사(`tools/audit_services.py`, K260~K270, K272~K274, K276~K278)가 걸어도 값이 맞는 행과 그 까닭, 계통·기호 근거로 쓴 위키 판(oldid)의 편집 시각. 편집 시각을 시작·끝 날짜로 쓴 행을 감사가 찾는다 |
 | `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 펼친 행은 시드 동결 때 `source/`에 흡수됨), 읽기의 근거 기록(읽기 행이 있는 열쇠만. 읽기 행이 없어진 근거는 `docs/research/kana-evidence-archive.json`) |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
@@ -210,7 +220,7 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 | `hand` | 사람이 정한 값 (`overrides/`, 생성기 안의 표) |
 | `a+b` | 두 출처에 걸친 값. km의 `noritsubushi+wikipedia`는 표의 km를 위키 km 비율로 나눈 끼워 넣은 역 구간 |
 
-`geometry/gsi.yaml`은 국토지리원 최적화 벡터 타일의 철도 중심선 RailCL(PDL 1.0. 현행 구간 대부분과 선로가 남은 폐선 구간), `geometry/n02.yaml`은 N02 2020·2024판(CC BY 4.0), `geometry/n02_legacy.yaml`은 2005·2008·2015판(商用可 조건), `geometry/n05.yaml`은 N05 2024판(国土数値情報 이용 조건, 비상업), `geometry/osm.yaml`은 OpenStreetMap(ODbL 1.0)입니다. 손으로 뽑거나 확인한 행은 `geometry/gsi_experimental.yaml`(국토지리원 벡터 타일)과 `geometry/hand.yaml`에 있습니다. 조건이 달라 파일을 나눴고 조건은 `geometry/LICENSE.md`에 있습니다. `osm.yaml`은 `master.sqlite`, `rail.pmtiles`에 넣지 않고 `rail-osm.pmtiles`로만 만듭니다. 역의 원래 좌표에도 쓰지 않습니다. 이 선에 맞춘 역 점은 `rail-osm.pmtiles`에만 있습니다.
+`geometry/gsi.yaml`은 국토지리원 최적화 벡터 타일의 철도 중심선 RailCL(PDL 1.0. 현행 구간 대부분과 선로가 남은 폐선 구간), `geometry/n02.yaml`은 N02 2020·2024·2025판(CC BY 4.0), `geometry/n02_legacy.yaml`은 2005·2008·2015판(商用可 조건), `geometry/n05.yaml`은 N05 2024판(国土数値情報 이용 조건, 비상업), `geometry/osm.yaml`은 OpenStreetMap(ODbL 1.0)입니다. 손으로 뽑거나 확인한 행은 `geometry/gsi_experimental.yaml`(국토지리원 벡터 타일)과 `geometry/hand.yaml`에 있습니다. 조건이 달라 파일을 나눴고 조건은 `geometry/LICENSE.md`에 있습니다. `osm.yaml`은 `master.sqlite`, `rail.pmtiles`에 넣지 않고 `rail-osm.pmtiles`로만 만듭니다. 역의 원래 좌표에도 쓰지 않습니다. 이 선에 맞춘 역 점은 `rail-osm.pmtiles`에만 있습니다.
 
 폐선 구간은 OSM 폐선 조각이 경로의 절반을 넘고 끊긴 길이가 짧아야 선형을 붙입니다. 이 규칙으로 떨어진 구간 중 `overrides/closed_geometry.json`에 있는 것은 그 원천의 경로를 받아들입니다. 이 파일은 `tools/dev/n05_closed.py`가 国土数値情報 鉄道時系列(N05)과 대조해 만듭니다. 같은 노선의 N05 선형에서 경로 점의 90% 이상이 100m 안, 가장 먼 점도 150m 안이어야 합니다. 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어진 폐선 구간은 N05 선형을 씁니다 (`geometry/n05.yaml`). 같은 이름 노선의 조각 중 폐지 직전 기간의 것만 씁니다. N05는 사업자가 바뀔 때도 기간을 끊어 지금 선로의 옛 기록이 폐선처럼 보이기 때문입니다.
 

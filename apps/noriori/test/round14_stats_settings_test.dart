@@ -55,17 +55,32 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
 final class _FakeLocation implements LocationSource {
   _FakeLocation(this.result);
 
-  final LocationResult result;
+  LocationResult result;
   final opened = <String>[];
 
-  @override
-  Future<LocationResult> current() async => result;
+  /// 설정 앱이 열리는 기기인가.
+  bool settingsOpen = true;
+
+  /// 위치를 물은 횟수.
+  int asked = 0;
 
   @override
-  Future<void> openAppSettings() async => opened.add('app');
+  Future<LocationResult> current() async {
+    asked++;
+    return result;
+  }
 
   @override
-  Future<void> openLocationSettings() async => opened.add('location');
+  Future<bool> openAppSettings() async {
+    opened.add('app');
+    return settingsOpen;
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    opened.add('location');
+    return settingsOpen;
+  }
 }
 
 Score _score(int num, int den) => Score(numMeters: num, denMeters: den, numUnits: num > 0 ? 1 : 0, denUnits: 2);
@@ -102,10 +117,10 @@ final class _SlowLocation implements LocationSource {
   }
 
   @override
-  Future<void> openAppSettings() async {}
+  Future<bool> openAppSettings() async => true;
 
   @override
-  Future<void> openLocationSettings() async {}
+  Future<bool> openLocationSettings() async => true;
 }
 
 List<Override> _remainingOverrides(LocationSource location) => [
@@ -144,8 +159,8 @@ void main() {
     // 승하차 a1·a2(같은 묶음)와 b, 역 방문 b(겹침)·c
     final network = Network(data);
     final marks = stationMarks(network, alighted: const ['a1', 'a2', 'b'], visited: const ['b', 'c'], ridden: const []);
-    final boarded = boardedCount(data, const ['a1', 'a2', 'b'], marks.stepped);
-    final visits = VisitsData(total: marks.stepped.length, closed: 0, byPref: const [], boarded: boarded);
+    final boarded = boardedCount(data, const ['a1', 'a2', 'b'], marks.steppedGroups);
+    final visits = VisitsData(total: marks.steppedGroups.length, closed: 0, byPref: const [], boarded: boarded);
     expect((visits.boarded, visits.visitedOnly, visits.total), (2, 1, 3));
     expect(visits.boarded + visits.visitedOnly, visits.total);
   });
@@ -222,15 +237,46 @@ void main() {
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(location.opened, [opened]);
+        // 설정에서 돌아오면 다시 묻는다. 설정이 열리지 않은 기기에서는 돌아온 것이 아니라 묻지 않는다
+        void resume() => tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        resume();
+        await tester.pumpAndSettle();
+        expect(location.asked, 2);
+        location.settingsOpen = false;
+        await tester.tap(find.widgetWithText(OutlinedButton, label));
+        await tester.pumpAndSettle();
+        resume();
+        await tester.pumpAndSettle();
+        expect(location.asked, 2);
       });
     }
 
-    testWidgets('남은 구간 가까운 곳: 한 번 거절이면 단추 없이 안내만 ($code)', (tester) async {
+    testWidgets('남은 구간 가까운 곳: 한 번 거절이면 설정 단추 없이 안내와 다시 시도만 ($code)', (tester) async {
       final t = locale.buildSync();
       await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(_FakeLocation(const LocationDenied())));
       await _openNear(tester, t);
       expect(findShown(t.remaining.nearDenied), findsOneWidget);
-      expect(find.byType(OutlinedButton), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, t.start.retry), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsOneWidget);
+    });
+
+    testWidgets('남은 구간 가까운 곳: 시간 안에 찾지 못하면 권한 탓을 하지 않고, 다시 시도로 찾는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final location = _FakeLocation(const LocationUnavailable());
+      await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(location));
+      await _openNear(tester, t);
+      expect(tester.takeException(), isNull);
+      expect(findShown(t.remaining.nearFailed), findsOneWidget);
+      expect(findShown(t.remaining.nearDenied), findsNothing);
+      final retry = find.byKey(const ValueKey('near-retry'));
+      expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+      location.result = const LocationOk(35.68, 139.76);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(findShown(t.remaining.nearFailed), findsNothing);
+      expect(retry, findsNothing);
     });
 
     testWidgets('설정: 기록·통계와 같은 제목 줄과 폐역·폐선 표시의 적용 범위 ($code)', (tester) async {

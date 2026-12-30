@@ -37,6 +37,9 @@ final class FakeMap extends MapLibrePlatform {
   final filters = <String, Object?>{};
   final visible = <String, bool>{};
   final images = <String>[];
+
+  /// 층에 보낸 보임과 필터. 보낸 차례다
+  final sent = <(String layer, Object? value)>[];
   final moves = <Object?>[];
   bool gone = false;
 
@@ -135,21 +138,26 @@ final class FakeMap extends MapLibrePlatform {
     await _call();
     if (filterGate case final gate?) await gate.future;
     filters[layerId] = filter;
+    sent.add((layerId, filter));
   }
 
   @override
   Future<void> setLayerVisibility(String layerId, bool visible) async {
     await _call();
     this.visible[layerId] = visible;
+    sent.add((layerId, visible));
   }
 
   @override
   Future<void> setGeoJsonSource(String sourceId, Map<String, dynamic> geojson) => _call();
 
+  /// 층 → 누른 자리에서 찾히는 것. 물은 층 차례대로 돌려준다
+  Map<String, List<Object?>> features = const {};
+
   @override
   Future<List<dynamic>> queryRenderedFeaturesInRect(Rect rect, List<String> layerIds, String? filter) async {
     await _call();
-    return const [];
+    return [for (final layer in layerIds) ...?features[layer]];
   }
 
   @override

@@ -136,7 +136,7 @@ Widget _app(_Rig rig, {required Widget home, AppLocale locale = AppLocale.ko, do
       nowProvider.overrideWithValue(() => rig.clock),
       nameBookProvider.overrideWithValue(const NameBook(lines: {'l': '노선 엘', 'k': '노선 케이'}, routes: {}, operators: {})),
       rideProvider.overrideWith((ref, id) => rig.store.ride(RideId(id))),
-      draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+      draftStopsProvider.overrideWith((ref, key) async => const <String, DraftStop>{}),
       rideNodeNamesProvider.overrideWith((ref, ride) async => _names),
       recordCommandsProvider.overrideWithValue(RecordCommands(rig.store, clock ?? () => rig.clock)),
     ],
@@ -243,6 +243,42 @@ void main() {
     await _settle(tester, 5);
     expect(tester.widget<TextButton>(split).onPressed, isNull);
     expect(find.text(t.editRide.saveBeforeSplit), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('한 구간을 풀지 못한 기록도 나머지 구간의 역에서 나눈다. 모두 풀지 못하면 단추가 없다', (tester) async {
+    _phone(tester);
+    Ride broken({required bool all}) => _ride().piece(
+          id: const RideId('r1'),
+          legs: [all ? _leg(0, 'l', 'gone', 'a', 'e') : _leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'gone', 'e', 'f')],
+          transferNodes: const [],
+          fromAlighted: true,
+          toAlighted: true,
+          updatedAt: 1000,
+          deletedAt: null,
+        );
+    expect(RideInterpreter(_network()).ride(broken(all: false)).status, ResolveStatus.partial);
+    final rig = await _open(tester, broken(all: false));
+    await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(TextButton, t.editRide.split));
+    await _settle(tester);
+    await tester.tap(find.text('나역'));
+    await _settle(tester, 5);
+    await tester.tap(find.widgetWithText(FilledButton, t.split.apply(n: 2)));
+    await _settle(tester, 60);
+    final after = (await tester.runAsync(rig.live))!;
+    expect([for (final ride in after) [for (final leg in ride.legs) (leg.routeId.value, leg.fromNode.value, leg.toNode.value)]], unorderedEquals([
+      [('o', 'a', 'b')],
+      [('o', 'b', 'e'), ('gone', 'e', 'f')],
+    ]));
+
+    final lost = await _open(tester, broken(all: true));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(lost, home: const RecordEditScreen(rideId: 'r1')));
+    await _settle(tester);
+    expect(find.byType(RecordEditScreen), findsOneWidget);
+    expect(find.widgetWithText(TextButton, t.editRide.split), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -386,7 +422,7 @@ void main() {
       held.complete();
       await _settle(tester);
       expect(find.byType(RecordEditScreen), findsOneWidget);
-      expect(findShown(t.editRide.failed), findsOneWidget);
+      expect(findShown(t.confirmDelete.failed), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

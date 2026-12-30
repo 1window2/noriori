@@ -168,7 +168,7 @@ class _Body extends StatelessWidget {
     // 올해를 골라도 연도 기준이면 숨긴다: 연도 화면의 숫자는 모두 그해 말까지의 기록이다
     final lifetime = basis is! BasisYear;
     // 방문 역 수는 역 방문과 승하차역의 합이다. 완주율과 별도 지표다 (DESIGN §5.2)
-    final stepped = ref.watch(stationMarksProvider).stepped;
+    final stepped = ref.watch(stationMarksProvider).steppedGroups;
     final visited = lifetime ? stepped.length : 0;
     final visitedClosed = stepped.difference(network.openGroups).length;
     // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다
@@ -349,6 +349,7 @@ class _NearlyRow extends StatelessWidget {
         spacing: 3,
         children: [
           Row(
+            spacing: 8,
             children: [
               Expanded(
                 child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),

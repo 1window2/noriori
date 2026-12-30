@@ -43,7 +43,7 @@
 | [国土数値情報 鉄道時系列データ (N05)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html), 일본 국토교통성 | N02와 OSM에 없는 폐선 구간의 선로 모양 (`source/geometry/n05.yaml`), OSM 폐선 경로의 대조 (`overrides/closed_geometry.json`) | 国土数値情報 이용 조건 (非商用). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成 |
 | [station_database](https://github.com/Seo-4d696b75/station_database), Seo-4d696b75 | 역 목록과 좌표의 시드 | CC BY-SA 4.0 |
 | [일본어 위키백과](https://ja.wikipedia.org/) | 노선도, 분기와 연결, 폐선 구간의 이력과 거리, 역명의 옛 표기와 읽기 | CC BY-SA 4.0 |
-| [Wikidata](https://www.wikidata.org/) | 영어 이름, 일부 역 좌표, 지도 시 이름표의 좌표·인구·영어 이름(`base/places.csv`, 2026-12-23 받음), 회사 자료와 노선 색 목록에 색이 없는 노선의 색(P465, 근사. 사본 `source/colors/wikidata_p465.json` → `overrides/color_facts.json`의 `who: article` 줄 → `master.sqlite`의 `line_hue`) | CC0 1.0 |
+| [Wikidata](https://www.wikidata.org/) | 영어 이름, 일부 역 좌표, 지도 시 이름표의 좌표·인구·영어 이름(`base/places.csv`, 2026-12-23·27 받음. 8개 시의 좌표는 이 DB의 대표역 자리, 青森市 인구는 青森県 2025년 국세조사 확정값), 회사 자료와 노선 색 목록에 색이 없는 노선의 색(P465, 근사. 사본 `source/colors/wikidata_p465.json` → `overrides/color_facts.json`의 `who: article` 줄 → `master.sqlite`의 `line_hue`) | CC0 1.0 |
 | [나무위키](https://namu.wiki/) | 한국어 표제어 표기. 문서 본문은 쓰지 않음 | 사이트 라이선스 CC BY-NC-SA 2.0 KR. 표제어 표기는 사실 정보로 취급 |
 | [노리츠부시](https://www.noritsubushi.org/) (乗りつぶし) | 영업거리, 역 순서, 개업일과 폐지일의 뼈대, 일본어 표기 | 사실 정보로 취급. 사이트의 문장과 이미지는 쓰지 않음 |
 | [영어 위키백과](https://en.wikipedia.org/) | 일부 영어 이름의 대조 | CC BY-SA 4.0 |

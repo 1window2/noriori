@@ -46,9 +46,15 @@ final class Score {
   final int undecidedUnits;
 
   /// 0.1% 단위. 내림이라 99.95%가 100.0%로 보이지 않고, 전 구간을 탔을 때만 1000이다.
-  int get permille => denMeters == 0 ? 0 : numMeters * 1000 ~/ denMeters;
+  /// 길이가 0인 구간(나뉜 역의 두 승강장 사이)만 남아 거리가 같아도 다 탄 것이 아니면 999다.
+  int get permille {
+    if (denMeters == 0) return complete ? 1000 : 0;
+    final value = numMeters * 1000 ~/ denMeters;
+    return value >= 1000 && !complete ? 999 : value;
+  }
 
-  double get ratio => denMeters == 0 ? 0 : numMeters / denMeters;
+  /// 거리가 0이어도 다 탔으면 1이다.
+  double get ratio => denMeters == 0 ? (complete ? 1 : 0) : numMeters / denMeters;
 
   int get remainingMeters => denMeters - numMeters;
 
@@ -138,8 +144,9 @@ ScoreTable scoreTable(
   required String today,
 }) {
   final day = DateSpan.parse(today);
-  // 승계 켬에서 사슬은 한 단위이고 지금 노선의 이름으로 보인다 (DESIGN §2.8 E). 노선 상세와 같은 표다 (Network.latestOwners)
-  final latest = basis is BasisAllTime && carryover ? network.latestOwners : const <int, NetAttr>{};
+  // 한 단위는 지금(마지막) 노선과 회사의 것으로 한 번만 센다 (DESIGN §2.8 E). 승계를 꺼도 국철→JR·사철→사철은 한 단위다.
+  // 노선 상세와 같은 표다 (Network.latestOwnersOf)
+  final latest = basis is BasisAllTime ? network.latestOwnersOf(carryover: carryover) : null;
   final byLine = <String, Set<NetUnit>>{};
   final byOperator = <String, Set<NetUnit>>{};
   for (final attr in network.data.attrs) {
@@ -151,7 +158,7 @@ ScoreTable scoreTable(
     if (!member) continue;
     final unit = network.unitOf(attr.lineId, attr.edgeId, carryover: carryover);
     if (unit == null || !unitCounts(unit, basis, today: today)) continue;
-    if (latest.isNotEmpty && !identical(latest[unit.n], attr)) continue;
+    if (latest != null && !identical(latest[unit.n], attr)) continue;
     (byLine[attr.lineId] ??= {}).add(unit);
     (byOperator[attr.operatorId] ??= {}).add(unit);
   }

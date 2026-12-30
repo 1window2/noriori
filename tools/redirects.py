@@ -13,7 +13,7 @@ DIR=os.path.join(ROOT,'data','source','redirects')
 POST=os.path.join(DIR,'post_freeze.json')
 RENAME=os.path.join(DIR,'id_rename.json')
 # 기록 ID 종류 → 접두사. archive는 열람 전용 역과 노선(a_) 둘 다다 (tools/schema.py ENTITY와 같은 이름)
-KINDS={'node':'n_','line':'l_','route':'r_','service':'s_','operator':'o_','archive':'a_'}
+KINDS={'node':'n_','line':'l_','route':'r_','service':'s_','operator':'o_','archive':'a_','named_train':'nt_'}
 MODES=('redirect','split','tombstone')
 def load(path=POST):
     """redirect 입력 행. 파일이 없으면 빈 목록. 행: old, kind, mode, new(목록), why"""

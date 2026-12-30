@@ -38,6 +38,17 @@ void main() {
       expect(matchesStationQuery('미나미 센주', const ['미나미센주']), isTrue);
       // 쵸/초처럼 갈리는 음차는 같은 글자로 본다
       expect(matchesStationQuery('쵸시', const ['조시', '초시']), isTrue);
+      for (final (query, name) in const [
+        ('쓰바사', '츠바사'),
+        ('쓰쿠바', '츠쿠바'),
+        ('마쓰모토', '마츠모토'),
+        ('하마마쓰', '하마마츠'),
+        ('메이테쓰', '메이테츠 나고야'),
+        ('소테쓰', '소테츠 본선'),
+        ('긴테쓰나고야', '긴테츠나고야'),
+      ]) {
+        expect(matchesStationQuery(query, [name]), isTrue, reason: query);
+      }
     });
 
     test('영어 이름의 장음 기호는 붙여 쳐도 떼고 쳐도 맞는다', () {
@@ -91,6 +102,41 @@ void main() {
       expect(SearchMatcher('ゆいレール').match('ゆ い れ ー る', spaced: true)?.exact, isTrue);
       expect(SearchMatcher('하마마츠쵸').matches('하마마츠초'), isTrue);
       expect(SearchMatcher('Mt. Takao').matches('Takaosanguchi'), isTrue);
+    });
+
+    test('장음·곡절 기호와 전각 부호, 괄호 꼴이 달라도 같은 글이다', () {
+      for (final (a, b) in const [
+        ('Tōkyō', 'Tokyo'),
+        ('Okuôi Kozyô', 'Okuoi Kozyo'),
+        ('To\u0304kyo\u0304', 'Tokyo'),
+        ('（臨）張碓', '(臨)張碓'),
+        ('あそぼーい！', 'あそぼーい!'),
+        ('明治神宮前〈原宿〉', '明治神宮前（原宿）'),
+        ('【旧】高岡駅前', '(旧)高岡駅前'),
+        ('쓰쿠바', '츠쿠바'),
+      ]) {
+        expect(foldSearchText(a), foldSearchText(b), reason: a);
+      }
+      // 부호 없이 치면 이름 쪽 부호를 건너뛴다
+      expect(SearchMatcher('rapit').match('Rapi:t')?.exact, isTrue);
+      expect(SearchMatcher('Koshino ShuKura').match('Koshino Shu*Kura')?.exact, isTrue);
+      expect(SearchMatcher('明治神宮前原宿').match('明治神宮前〈原宿〉')?.exact, isTrue);
+      expect(SearchMatcher('大阪難波賢島').match('大阪難波⇔賢島')?.exact, isTrue);
+      expect(SearchMatcher('のはなし').match('○○のはなし')?.exact, isTrue);
+    });
+
+    test('로마자 b·p·m 앞의 ん은 m·n 어느 쪽으로 쳐도 맞고, 맞음새만 한 칸 뒤다', () {
+      final honmachi = SearchMatcher('Honmachi');
+      expect((honmachi.match('Hommachi')!.rank, honmachi.match('Hommachi')!.fit), (0, 1));
+      expect((honmachi.match('Honmachi')!.rank, honmachi.match('Honmachi')!.fit), (0, 0));
+      for (final (typed, name) in const [('Nanba', 'Namba'), ('Shinbashi', 'Shimbashi'), ('Nihonbashi', 'Nihombashi'), ('Hommachi', 'Honmachi')]) {
+        expect(SearchMatcher(typed).match(name)?.exact, isTrue, reason: typed);
+      }
+      // 치는 도중에도 맞는다
+      expect(SearchMatcher('Hon').match('Hommachi')?.prefix, isTrue);
+      // b·p·m 앞이 아니면 다른 글자다
+      expect(SearchMatcher('Mamao').match('Manao'), isNull);
+      expect(SearchMatcher('Kamamura').match('Kanamura'), isNull);
     });
 
     test('로마자만 친 검색어를 가린다', () {

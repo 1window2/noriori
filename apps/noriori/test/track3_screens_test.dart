@@ -601,6 +601,7 @@ void main() {
 
     List<Override> overrides(PackDownloader downloader, {void Function()? restart}) => [
           packDownloaderProvider.overrideWithValue(downloader),
+          waitingPackProvider.overrideWith((ref) async => null),
           editionProvider.overrideWithValue('2026-11-02'),
           packFactsProvider.overrideWith((ref) async => const PackFacts(stations: 9000, lines: 600)),
           restartProvider.overrideWithValue(restart ?? () {}),

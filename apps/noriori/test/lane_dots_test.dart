@@ -67,6 +67,18 @@ void main() {
       expect(bracketX, x - SelectorRuler.nodeGap - SelectorRuler.dotGap * 1.5);
     });
 
+    test('접힌 선형 안의 자리: 병주 선에서 나온 곡선이 원에 닿기 전에 끝나고, 분기 줄기와 병주 선이 겹치지 않는다', () {
+      for (final compact in [true, false]) {
+        final lane = SelectorRuler.lane(compact), curve = SelectorRuler.laneCurve(compact);
+        if (compact) expect(lane + curve, lessThanOrEqualTo(SelectorRuler.node(compact, lane: true) - 5));
+        expect(lane - SelectorRuler.stem(compact), greaterThanOrEqualTo(4), reason: '$compact');
+      }
+      expect((SelectorRuler.stem(true), SelectorRuler.lane(true), SelectorRuler.node(true, lane: true)), (84, 88, 97));
+      expect((SelectorRuler.curve(true), SelectorRuler.laneCurve(true), SelectorRuler.laneDot(true)), (4, 4, 3));
+      // 접히지 않은 화면은 그대로다
+      expect((SelectorRuler.lane(false), SelectorRuler.node(false), SelectorRuler.node(false, lane: true)), (96, SelectorRuler.nodeX, SelectorRuler.nodeX));
+    });
+
     test('병주 점은 큰 어깨 곡선에 닿지 않는다', () {
       // 어깨: 중심 (stem−10, 10), 반지름 10, 굵기 2.5. 점: 반지름 4, 테 1.6
       final gap = (const Offset(SelectorRuler.laneX, 0) - const Offset(SelectorRuler.stemX - SelectorRuler.laneBend, SelectorRuler.laneBend)).distance - SelectorRuler.laneBend - 1.25 - SelectorRuler.laneDotRadius - SelectorRuler.dotWidth / 2;

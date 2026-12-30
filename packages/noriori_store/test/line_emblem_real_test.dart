@@ -42,8 +42,24 @@ void main() {
     expect(marks.line('l_midosuji_line', day: '2004-06-30')?.emblem, isNull);
   }, skip: skip);
 
-  test('그림이 붙은 행에는 기호가 있다', () async {
-    final rows = await db.customSelect('SELECT count(*) AS n FROM master.line_mark WHERE emblem IS NOT NULL AND code IS NULL').getSingle();
+  test('그림이 붙은 행의 글자는 그림의 글자다. 글자 없는 행은 글자 없는 그림(신칸센)뿐이다', () async {
+    final rows = await db.customSelect('SELECT count(*) AS n FROM master.line_mark l JOIN master.emblem e ON e.id = l.emblem WHERE l.code IS NOT e.code').getSingle();
     expect(rows.read<int>('n'), 0);
+    final textless = await db.customSelect('SELECT DISTINCT line_id FROM master.line_mark WHERE emblem IS NOT NULL AND code IS NULL').get();
+    expect({for (final row in textless) row.read<String>('line_id')}, {
+      'l_tokaido_shinkansen', 'l_sanyo_shinkansen', 'l_tohoku_shinkansen', 'l_joetsu_shinkansen', //
+      'l_hokuriku_shinkansen', 'l_hokkaido_shinkansen', 'l_kyushu_shinkansen', 'l_nishi_kyushu_shinkansen', //
+      'l_keishin_line', 'l_ishiyama_sakamoto_line',
+    });
+  }, skip: skip);
+
+  test('신칸센: 글자 없이 그림만 있고, 北陸新幹線은 上越妙高에서 그림이 갈린다', () {
+    final row = marks.line('l_tokaido_shinkansen', day: '2026-11-20')!;
+    expect((row.code, row.emblem?.id, row.hasMark), (null, 'jr_central_shinkansen', true));
+    String? over(String from, String to) =>
+        marks.badgeOver(lineId: 'l_hokuriku_shinkansen', routeId: 'r_hokuriku_shinkansen', from: from, to: to, day: '2026-11-20')?.emblem?.id;
+    expect(over('n_nagano', 'n_takasaki'), 'jr_east_shinkansen');
+    expect(over('n_toyama', 'n_kanazawa'), 'jr_west_shinkansen');
+    expect(over('n_nagano', 'n_toyama'), isNull, reason: '두 그림에 걸친 구간');
   }, skip: skip);
 }

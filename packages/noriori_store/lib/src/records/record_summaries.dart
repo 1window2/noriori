@@ -20,6 +20,10 @@ final class RideSummary {
     this.km10,
     this.serviceId,
     this.serviceName,
+    this.namedTrainId,
+    this.namedTrainName,
+    this.brokenLegs = 0,
+    this.demotedLegs = 0,
     this.createdAtMs = 0,
     this.updatedAtMs = 0,
     this.importSource,
@@ -59,6 +63,16 @@ final class RideSummary {
   /// 운행 계통으로 입력한 기록. 표시용이다 (DESIGN §2.7).
   final ServiceId? serviceId;
   final String? serviceName;
+
+  /// 애칭 열차로 입력한 기록(`ride.named_train_id`)과 그 이름. 표시용이다 (DESIGN §2.13).
+  final NamedTrainId? namedTrainId;
+  final String? namedTrainName;
+
+  /// 풀지 못한 구간 수. 나머지 구간은 살아 있다(기록은 `partial`). 기록 전체를 풀지 못했으면 0이고 [status]가 답이다.
+  final int brokenLegs;
+
+  /// 탑승일이 맞지 않아 날짜 모름으로 세는 구간 수. 기록의 날짜는 나머지 구간의 것이다.
+  final int demotedLegs;
 
   /// 기록을 만든 시각과 마지막으로 고친 시각(`ride.created_at`·`updated_at`, 밀리초).
   final int createdAtMs;
@@ -106,7 +120,7 @@ final class RideSummary {
       ? date
       : date ?? dateInput;
 
-  RideSummary named({String? line, String? from, String? to, String? service}) => RideSummary(
+  RideSummary named({String? line, String? from, String? to, String? service, String? namedTrain}) => RideSummary(
         rideId: rideId,
         status: status,
         lineLabel: line ?? lineLabel,
@@ -124,6 +138,10 @@ final class RideSummary {
         km10: km10,
         serviceId: serviceId,
         serviceName: service ?? serviceName,
+        namedTrainId: namedTrainId,
+        namedTrainName: namedTrain ?? namedTrainName,
+        brokenLegs: brokenLegs,
+        demotedLegs: demotedLegs,
         createdAtMs: createdAtMs,
         updatedAtMs: updatedAtMs,
         importSource: importSource,
@@ -179,6 +197,7 @@ final class TripSummary {
     this.lastDate,
     this.plannedRides = 0,
     this.plannedKm10 = 0,
+    this.undatedRides = 0,
   });
 
   final TripId tripId;
@@ -193,8 +212,13 @@ final class TripSummary {
   /// 묶인 예정 기록과 그 거리. 화면은 「탄 km (+예정 km)」로 따로 보인다.
   final int plannedRides;
   final int plannedKm10;
+
+  /// 가장 이른 기록과 가장 늦은 기록의 날짜. 기록에 적힌 정밀도 그대로다(`2019-XX-XX`). 모두 모르면 null이다.
   final String? firstDate;
   final String? lastDate;
+
+  /// 날짜를 모르는 기록 수.
+  final int undatedRides;
 }
 
 /// 역 방문 한 줄.

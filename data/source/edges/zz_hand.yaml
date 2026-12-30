@@ -22,7 +22,7 @@
 - {"id": "e_090118", "a": "n_senri_chuo_kari", "b": "n_bankokuhaku_chuoguchi", "seed_line": "l_namboku_line_kita_osaka_kyuko", "route_only": "r_namboku_line_kita_osaka_kyuko_kaijo"}
 - {"id": "e_090002", "a": "n_heiwadori_1_chome", "b": "n_kamiichiman_johoku_old", "seed_line": "l_johoku_line_iyotetsu"}
 - {"id": "e_097501", "a": "n_den_en_chofu", "b": "n_tamagawa_tokyu_railways", "seed_line": "l_meguro_line", "route_only": "r_meguro_line_den_en_chofu_tamagawa_old"}
-- {"id": "e_097401", "a": "n_gifu_yanagase", "b": "n_bairin_meitetsu", "seed_line": "l_minomachi_line", "route_only": "r_minomachi_line_gifu_yanagase_bairin_old"}
+- {"id": "e_097401", "a": "n_gifu_yanagase", "b": "n_bairin_meitetsu_old", "seed_line": "l_minomachi_line", "route_only": "r_minomachi_line_gifu_yanagase_bairin_old"}
 - {"id": "e_090001", "a": "n_kawaramachi_takamatsu_kotohira", "b": "n_hanazono_takamatsu_kotohira", "seed_line": "l_nagao_line", "route_only": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi"}
 - {"id": "e_092001", "a": "n_umagaeshi_nikko_cable", "b": "n_akechidaira", "seed_line": "l_nikko_cable_line"}
 - {"id": "e_092002", "a": "n_riheijaya", "b": "n_akagi_sancho", "seed_line": "l_akagi_tozan_railway"}
@@ -203,3 +203,15 @@
 - {"id": "e_098033", "a": "n_teramachi_2_chome", "b": "n_teramachi_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_nomachihirokoji_teramachi"}
 - {"id": "e_098034", "a": "n_shiroganecho", "b": "n_hanabusacho_kanazawa", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_shiroganecho_hanabusacho"}
 - {"id": "e_098035", "a": "n_hanabusacho_kanazawa", "b": "n_kanazawa_ekimae", "seed_line": "l_kanazawashinai_line", "route_only": "r_kanazawashinai_line_shiroganecho_hanabusacho"}
+- {"id": "e_098036", "a": "n_chusetsu_old", "b": "n_gonnoshima_old", "seed_line": "l_ibi_line", "route_only": "r_ibi_line_chusetsu_old_dannoshima_old"}
+- {"id": "e_098037", "a": "n_gonnoshima_old", "b": "n_dannoshima", "seed_line": "l_ibi_line", "route_only": "r_ibi_line_chusetsu_old_dannoshima_old"}
+- {"id": "e_098038", "a": "n_bairin_meitetsu_old", "b": "n_kanazonocho_9_chome", "seed_line": "l_minomachi_line", "route_only": "r_minomachi_line_gifu_yanagase_bairin_old"}
+- {"id": "e_098039", "a": "n_rikuzen_sanno", "b": "n_sendaiko", "seed_line": "l_sendai_rinkai_railway_main_line"}
+- {"id": "e_098040", "a": "n_sendaiko", "b": "n_yume_koryuhaku_mae", "seed_line": "l_sendai_rinkai_railway_nishiko_line", "route_only": "r_sendai_rinkai_railway_nishiko_line"}
+- {"id": "e_098041", "a": "n_sendaiko", "b": "n_tohoku_hakurankai_mae", "seed_line": "l_sendai_rinkai_railway_nishiko_line", "route_only": "r_sendai_rinkai_railway_nishiko_line_tohoku_hakurankai_mae"}
+- {"id": "e_098042", "a": "n_shinagawa", "b": "n_shiodome_jnr", "seed_line": "l_tokaido_main_line", "route_only": "r_tokaido_main_line_shinagawa_shiodome"}
+- {"id": "e_098043", "a": "n_minatomachi_ube", "b": "n_hatsudenshomae_ube", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_minatomachi_okinoyama_shinko"}
+- {"id": "e_098044", "a": "n_hatsudenshomae_ube", "b": "n_okinoyama_shinko", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_minatomachi_okinoyama_shinko"}
+- {"id": "e_098045", "a": "n_nishi_okiyama", "b": "n_sukeda", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_nishi_okiyama_ino"}
+- {"id": "e_098046", "a": "n_sukeda", "b": "n_ino_onoda", "seed_line": "l_onoda_line", "route_only": "r_onoda_line_nishi_okiyama_ino"}
+- {"id": "e_098047", "a": "n_rosaibyoin", "b": "n_hiroshishomae", "seed_line": "l_kogai_line"}

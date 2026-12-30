@@ -127,6 +127,7 @@ final class RideSearchIndex {
     this.lineNames = const {},
     this.services = const {},
     this.serviceNames = const {},
+    this.trainNames = const {},
     this.sections = const [],
   });
 
@@ -144,6 +145,9 @@ final class RideSearchIndex {
 
   /// 운행 계통마다 모든 언어의 이름·읽기·옛 이름·별칭.
   final Map<String, List<String>> serviceNames;
+
+  /// 기록에 적힌 애칭 열차(`Ride.namedTrainId` 그대로)마다 모든 언어의 이름·별칭(「로망스카」).
+  final Map<String, List<String>> trainNames;
 
   /// 기록에 나온 노선의 구간 애칭(찾는 말). 그 구간을 탄 기록이 맞는다.
   final List<LineSection> sections;
@@ -166,6 +170,10 @@ final class RideTextHits {
       for (final MapEntry(key: service, value: names) in index.serviceNames.entries)
         if (names.any(matcher.matches)) service,
     };
+    trains = {
+      for (final MapEntry(key: train, value: names) in index.trainNames.entries)
+        if (names.any(matcher.matches)) train,
+    };
     sections = [for (final section in index.sections) if (section.texts.any(matcher.matches)) section];
   }
 
@@ -174,16 +182,13 @@ final class RideTextHits {
   late final Set<String> nodes;
   late final Set<String> lines;
   late final Set<String> services;
+  late final Set<String> trains;
   late final List<LineSection> sections;
 
   /// 역 하나(노드 [node], 저장 이름표 [label])가 검색어에 맞는가. 연결 역 강조가 쓴다.
   bool nodeMatches(String? node, String label) => matcher.matches(label) || (node != null && nodes.contains(node));
 
   /// 기록 [ride]의 도착 역(또는 [toEnd]가 거짓이면 출발 역)이 검색어에 맞는가.
-  ///
-  /// 인라인을 막는 것은 Dart 3.13 AOT 컴파일러 오류(LICM, dart-lang/sdk#63413) 때문이다. [arrangeRides]에 인라인되면 `_index` 읽기가
-  /// null 검사 앞으로 옮겨져, 검색어가 비었을 때 릴리스 앱이 죽는다. Dart 3.14(Flutter 3.50) 이상으로 올린 뒤 뺀다.
-  @pragma('vm:never-inline')
   bool endMatches(RideSummary ride, {required bool toEnd}) {
     final at = _index.nodes[ride.rideId];
     return toEnd
@@ -191,11 +196,13 @@ final class RideTextHits {
         : nodeMatches(at?.fromNode ?? ride.fromNode, ride.fromLabel);
   }
 
-  /// 기록 하나가 검색어에 맞는가. 노선·운행 계통 이름은 늘 보고, 역은 [filter]가 고른 범위만 본다.
+  /// 기록 하나가 검색어에 맞는가. 노선·운행 계통·열차 이름은 늘 보고, 역은 [filter]가 고른 범위만 본다.
   /// 이름을 다시 읽지 못한(판에 없는) 기록은 저장 당시 라벨로 견준다.
   bool matches(RideSummary ride, RideFilter filter) {
     if (matcher.matches(ride.lineLabel)) return true;
     if (ride.serviceName case final name? when matcher.matches(name)) return true;
+    if (ride.namedTrainName case final name? when matcher.matches(name)) return true;
+    if (trains.contains(ride.namedTrainId?.value)) return true;
     if (ride.lineIds.any(lines.contains)) return true;
     if (_index.services[ride.rideId]?.any(services.contains) ?? false) return true;
     final at = _index.nodes[ride.rideId];
@@ -228,18 +235,18 @@ final class _SortKey {
   const _SortKey({required this.date, required this.km10, required this.created, required this.updated, required this.id});
 
   _SortKey.ofRide(RideSummary ride)
-      : this(date: ride.shownDate, km10: ride.km10, created: ride.createdAtMs, updated: ride.updatedAtMs, id: ride.rideId.value);
+      : this(date: _spanOf(ride.shownDate), km10: ride.km10, created: ride.createdAtMs, updated: ride.updatedAtMs, id: ride.rideId.value);
 
   _SortKey.ofJourney(RideJourney journey)
       : this(
-          date: journey.sortDate,
+          date: _spanOf(journey.sortDate),
           km10: journey.km10,
           created: journey.createdAtMs,
           updated: journey.updatedAtMs,
           id: journey.key.value,
         );
 
-  final String? date;
+  final DateSpan? date;
   final int? km10;
   final int created;
   final int updated;
@@ -252,8 +259,8 @@ final class _SortKey {
   static int compare(_SortKey a, _SortKey b, RideSort sort) {
     int first() {
       final order = switch (sort.key) {
-        RideSortKey.rideDate => _nullsLast(a.date, b.date, descending: sort.descending),
-        RideSortKey.distance => _nullsLast(a.km10, b.km10, descending: sort.descending),
+        RideSortKey.rideDate => _nullsLast(a.date, b.date, compareDateSpans, descending: sort.descending),
+        RideSortKey.distance => _nullsLast(a.km10, b.km10, Comparable.compare, descending: sort.descending),
         RideSortKey.added => a.created.compareTo(b.created),
         RideSortKey.updated => a.updated.compareTo(b.updated),
       };
@@ -266,10 +273,10 @@ final class _SortKey {
 
     final steps = <int Function()>[
       first,
-      () => _nullsLast(a.date, b.date, descending: true),
+      () => _nullsLast(a.date, b.date, compareDateSpans, descending: true),
       () => b.created.compareTo(a.created),
       () => b.updated.compareTo(a.updated),
-      () => _nullsLast(a.km10, b.km10, descending: true),
+      () => _nullsLast(a.km10, b.km10, Comparable.compare, descending: true),
       () => a.id.compareTo(b.id),
     ];
     for (final step in steps) {
@@ -281,10 +288,20 @@ final class _SortKey {
 }
 
 /// 값이 없는 쪽이 방향과 상관없이 뒤다.
-int _nullsLast(Comparable<dynamic>? a, Comparable<dynamic>? b, {required bool descending}) {
+int _nullsLast<T extends Object>(T? a, T? b, int Function(T a, T b) compare, {required bool descending}) {
   if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
-  final order = a.compareTo(b);
+  final order = compare(a, b);
   return descending ? -order : order;
+}
+
+/// 날짜 원문의 폭. 읽을 수 없는 원문은 날짜 모름과 같다.
+DateSpan? _spanOf(String? raw) {
+  if (raw == null) return null;
+  try {
+    return DateSpan.parse(raw);
+  } on FormatException {
+    return null;
+  }
 }
 
 /// 이어 탄 기록 묶음의 열쇠(`journey_id`). 기록 ID와 같은 집합에 넣지 않는다 (DESIGN §6.1).
@@ -323,7 +340,7 @@ final class RideJourney {
   late final List<String> lines = () {
     final out = <String>[];
     for (final ride in members) {
-      final name = shownLineName(service: ride.serviceName, line: ride.lineLabel).name;
+      final name = shownLineName(train: ride.namedTrainName, service: ride.serviceName, line: ride.lineLabel).name;
       if (out.isEmpty || out.last != name) out.add(name);
     }
     return out;
@@ -338,8 +355,8 @@ final class RideJourney {
   bool get kmPartial => km10 != null && members.any((ride) => ride.km10 == null);
 
   /// 날짜가 가장 이른·늦은 하위의 날짜 원문(하위 `shownDate`를 펼친 lo 최소·hi 최대). 모두 모르면 null이다.
-  late final String? dateFrom = _dateEnd(lo: true);
-  late final String? dateTo = _dateEnd(lo: false);
+  String? get dateFrom => _dates.first?.raw;
+  String? get dateTo => _dates.last?.raw;
 
   /// 하위마다 날짜가 같다(모르는 하위 없음).
   bool get sameDate => members.every((ride) => ride.shownDate != null && ride.shownDate == first.shownDate);
@@ -365,26 +382,10 @@ final class RideJourney {
   late final ResolveStatus status =
       members.map((ride) => ride.status).reduce((a, b) => _statusRank(a) >= _statusRank(b) ? a : b);
 
-  String? _dateEnd({required bool lo}) {
-    String? best;
-    String? bestKey;
-    for (final ride in members) {
-      final raw = ride.shownDate;
-      if (raw == null) continue;
-      final DateSpan span;
-      try {
-        span = DateSpan.parse(raw);
-      } on FormatException {
-        continue;
-      }
-      final key = lo ? span.lo : span.hi;
-      if (bestKey == null || (lo ? key.compareTo(bestKey) < 0 : key.compareTo(bestKey) > 0)) {
-        best = raw;
-        bestKey = key;
-      }
-    }
-    return best;
-  }
+  late final ({DatedRaw? first, DatedRaw? last}) _dates = dateSpanBounds([
+    for (final ride in members)
+      if (_spanOf(ride.shownDate) case final span?) (raw: span.raw, lo: span.lo, hi: span.hi),
+  ]);
 }
 
 /// 목록 한 단위: 기록 하나이거나 이어 탄 기록 묶음 하나 (DESIGN §6.1).
@@ -431,7 +432,7 @@ typedef ArrangedRides = ({List<RideListUnit> units, List<RideSummary> rides});
 ///    접힌 채 「k/n 구간」이다.
 /// 4. 단위를 정렬한다. 묶음은 묶음 줄 값으로 선다.
 ///
-/// [groupOf]는 역 묶음, [walks]는 걸어서 갈아타는 두 역인가다. 묶음 모양 판정(§7.2)과 연결 역 강조가 쓴다.
+/// [groupOf]는 역 묶음, [walks]는 걸어서 갈아타는 두 역, [hops]는 운행 계통이 넘어 이어 달리는 두 역인가다. 묶음 모양 판정(§7.2)과 연결 역 강조가 쓴다.
 ArrangedRides arrangeRides(
   List<RideSummary> all,
   RideQuery query, {
@@ -441,6 +442,7 @@ ArrangedRides arrangeRides(
   Set<RideId>? within,
   String Function(String node)? groupOf,
   StationWalk? walks,
+  StationWalk? hops,
 }) {
   final group = groupOf ?? (node) => node;
   final text = query.text.trim();
@@ -463,7 +465,7 @@ ArrangedRides arrangeRides(
         final x = a.toNode;
         final y = c.fromNode;
         if (x == null || y == null) continue;
-        if (group(x) != group(y) && !(walks?.call(x, y) ?? false)) continue;
+        if (group(x) != group(y) && !(walks?.call(x, y) ?? false) && !(hops?.call(x, y) ?? false)) continue;
         if (!hits.endMatches(a, toEnd: true) && !hits.endMatches(c, toEnd: false)) continue;
         if (!passes(a) || !passes(c)) continue;
         matched
@@ -478,7 +480,7 @@ ArrangedRides arrangeRides(
       shape: journeyShape([
         for (final ride in bucket)
           (seq: ride.journeySeq, createdAt: ride.createdAtMs, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
-      ], group, walks: walks),
+      ], group, walks: walks, hops: hops),
     );
     final some = matched.length < bucket.length;
     final narrow = hits != null || within != null;
@@ -536,6 +538,20 @@ List<List<RideSummary>> _buckets(List<RideSummary> rides, Object? Function(RideS
     if (bucket.length > 1) bucket.sort(_inJourney);
   }
   return buckets;
+}
+
+/// 탄 날짜가 이른 것부터. 날짜를 모르는 기록은 늘 맨 뒤다. 날짜는 될 수 있는 첫날, 끝날로 견주고(`2026-05-XX`는 5월 1일부터) 같으면 만든 차례다.
+List<RideSummary> oldestFirst(List<RideSummary> rides) {
+  final spans = {for (final ride in rides) ride.rideId: _spanOf(ride.shownDate)};
+  return [...rides]..sort((a, b) {
+      for (final order in [
+        _nullsLast(spans[a.rideId], spans[b.rideId], compareDateSpans, descending: false),
+        a.createdAtMs.compareTo(b.createdAtMs),
+      ]) {
+        if (order != 0) return order;
+      }
+      return a.rideId.value.compareTo(b.rideId.value);
+    });
 }
 
 int _inJourney(RideSummary a, RideSummary b) {

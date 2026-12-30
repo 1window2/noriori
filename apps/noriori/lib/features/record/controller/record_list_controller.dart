@@ -65,20 +65,28 @@ List<RideLeg> draftLegsOf(String key) => [
           },
     ];
 
-/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 환승`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
-final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
+/// 구간 위의 역 하나: 그날 이름과, 그날 있던 역인가([presentOn]).
+typedef DraftStop = ({String name, bool present});
+
+/// 고치는 중인 구간 위의 표시 역. `여기서 환승`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
+/// 그날 없던 역도 표시만 달아 준다: 이미 고른 역이면 화면이 보여 풀 수 있게 한다. 날짜를 모르면 [stopDay]의 역이다.
+final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, DraftStop>, DraftStopsKey>((ref, key) async {
   final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);
   final draft = Ride.draft(legs: draftLegsOf(legsKey), dateInput: dateInput);
-  final nodes = [
-    for (final expansion in RideInterpreter(network).expansions(draft))
-      for (final node in expansion.nodes)
-        if (network.isShown(node)) node,
-  ];
+  final day = stopDay(network, storedJourney(network, draft.legs, date: dateInput, seams: false), today: ref.watch(todayProvider));
+  final nodes = <({String node, bool present})>[];
+  for (final (i, expansion) in RideInterpreter(network).expansions(draft).indexed) {
+    final routes = {network.resolveId(draft.legs[i].routeId.value).id, for (final leg in expansion.legs) leg.routeId};
+    for (final node in expansion.nodes) {
+      if (network.isShown(node)) nodes.add((node: node, present: routes.any((route) => presentOn(network, route, node, day))));
+    }
+  }
   if (nodes.length < 3) return const {};
   final inside = nodes.sublist(1, nodes.length - 1);
-  final day = network.rideDayOf(dateInput);
-  return ref.watch(packReaderProvider).nodeNames(inside, date: day);
+  final names = await ref.watch(packReaderProvider).nodeNames([for (final row in inside) row.node], date: network.rideDayOf(dateInput));
+  final present = {for (final row in inside) if (row.present) row.node};
+  return {for (final MapEntry(:key, :value) in names.entries) key: (name: value, present: present.contains(key))};
 });
 
 /// 고치는 중인 기록의 한 끝: 그 끝 구간의 노선·계통과 역.
@@ -111,7 +119,7 @@ final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, 
 /// 위치 미확인 표식의 양 끝 역 이름과 그 구간을 지난 기록 수 (DESIGN §7.3).
 final markerFactsProvider = FutureProvider.autoDispose.family<(Map<String, String>, int), MapMarker>((ref, marker) async {
   final names = await ref.watch(packReaderProvider).nodeNames([marker.anchorNode, marker.toNode]);
-  final rides = await ref.watch(recordQueriesProvider).countRidesOn(marker.edges);
+  final rides = await ref.watch(recordQueriesProvider).countRidesOn(marker.edges, today: ref.watch(todayProvider));
   return (names, rides);
 });
 
@@ -289,7 +297,7 @@ final class RecordCommands {
     }
     final siblings = await _records.ridesInJourney(journey);
     // 같은 이웃이 두 끝에 모두 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 끝 변경을 모아 하나로 만든다
-    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: stationGroupOf(network), now: _now());
+    final pairs = journeyNeighborEdits(before, after, siblings, groupOf: stationGroupOf(network), now: _now(), network: network);
     return _records.apply(Change(
       before: [before, for (final (old, _) in pairs) old],
       after: [after, for (final (_, changed) in pairs) changed],

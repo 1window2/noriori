@@ -4,7 +4,7 @@
 #   기능끼리 직접 import하지 않고, 화면은 저장소를 모른다
 #   화면과 라우터는 저장소 객체를 내주는 provider도 직접 쓰지 않는다. controller가 감싼 값만 본다
 #   팩의 `node` 표는 pack_export_names.dart만 읽는다. 나머지는 `node_public`이다 (DESIGN §14.1)
-#   기간 판정은 core의 date/period.dart에만 둔다. core와 store의 팩 읽기(CMP_DIRS)에서 그 밖의 `compareTo`는 아래 허용 목록의 개수와 꼭 같아야 한다 (ARCHITECTURE §3.3)
+#   기간 판정은 core의 date/period.dart에만 둔다. core·store·앱(CMP_DIRS)에서 그 밖의 `compareTo`는 아래 허용 목록의 개수와 꼭 같아야 한다 (ARCHITECTURE §3.3)
 #   기준일 상수(defaultFloorDate)는 시험 기본값이다. 앱 코드는 팩이 정한 값을 쓴다
 import os,re,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -79,8 +79,7 @@ for part in (('packages','noriori_core','lib'),('packages','noriori_store','lib'
 CMP={
  'packages/noriori_core/lib/src/backup/backup_codec.dart':(1,'백업 파일 이름 정렬'),
  'packages/noriori_core/lib/src/date/date_rules.dart':(8,'기준일과의 앞뒤 2, 탑승일이 오늘·1년 뒤인지 2, 예정인지 1, 지난 예정(그날이 왔는가·그 전에 저장했는가·확인한 날 뒤인가) 3'),
- 'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
- 'packages/noriori_core/lib/src/importing/csv_export.dart':(1,'순번 정렬'),
+ 'packages/noriori_core/lib/src/date/date_span.dart':(7,'범위 원문이 거꾸로인지 1, 날짜의 앞뒤(정렬) 2, 가장 이른·늦은 날짜 고르기 4'),
  'packages/noriori_core/lib/src/network/leg_marks.dart':(1,'고를 계통 정렬(계통 ID)'),
  'packages/noriori_core/lib/src/network/route_tree.dart':(1,'경로 그림 한 띠의 노드 정렬(자리)'),
  'packages/noriori_core/lib/src/network/route_figure_layout.dart':(2,'경로 그림 한 띠의 차례 정렬(레인 평균, 번호)'),
@@ -106,6 +105,7 @@ CMP={
  'packages/noriori_core/lib/src/records/journey_fill.dart':(4,'채움 후보·사슬 시작점 정렬(만든 시각, 기록 ID)'),
  'packages/noriori_core/lib/src/records/journey_shape.dart':(3,'이어 탄 기록 하위의 묶음 차례 정렬(seq, 만든 시각, 기록 ID)'),
  'packages/noriori_core/lib/src/records/ride_services.dart':(1,'이어 볼 묶음을 탑승일 원문 차례로 세움(같은 날을 모으는 정렬)'),
+ 'packages/noriori_core/lib/src/records/leg_rules.dart':(1,'구간의 순번 정렬'),
  'packages/noriori_core/lib/src/score/activity.dart':(3,'폐지 해·노선 ID 정렬'),
  'packages/noriori_core/lib/src/score/browse_tree.dart':(3,'남은 거리·노선 순서 정렬 2, 가장 늦게 끝난 소속 행 1'),
  'packages/noriori_core/lib/src/score/collection.dart':(5,'완주율·순서·거리 정렬'),
@@ -114,8 +114,29 @@ CMP={
  'packages/noriori_store/lib/src/pack/pack_folder.dart':(1,'폴더 이름 정렬'),
  'packages/noriori_store/lib/src/pack/pack_unzip.dart':(1,'묶음 항목을 파일 안 자리(로컬 머리 오프셋) 순서로 정렬'),
  'packages/noriori_store/lib/src/pack/pack_reader.dart':(3,'臨·仮 표식이 끝난 뒤에도 서는 기간이 있는지 1, 통합 찾기 이름 행 기간 정렬(byPeriodOrder와 같은 차례) 2'),
+ 'packages/noriori_store/lib/src/backup/backup_restore.dart':(1,'백업 정렬(내보낸 시각)'),
+ 'packages/noriori_store/lib/src/backup/premerge_snapshot.dart':(1,'병합 전 사본 정렬(만든 시각)'),
+ 'packages/noriori_store/lib/src/records/record_queries.dart':(2,'탑승일로 여정 정렬'),
+ 'packages/noriori_store/lib/src/records/record_store.dart':(1,'확인한 날 설정은 늦은 쪽을 남김(하루와 하루)'),
+ 'packages/noriori_store/lib/src/startup/quarantine_salvage.dart':(1,'구간 정렬(순번)'),
+ 'packages/noriori_store/lib/src/startup/user_db_file.dart':(5,'격리·사본 파일 정렬(경로·이름·시각)'),
+ 'apps/noriori/lib/app/session_providers.dart':(1,'확인한 날이 오늘보다 앞인지(하루와 하루)'),
+ 'apps/noriori/lib/features/data/controller/deleted_controller.dart':(1,'지운 기록 정렬(지운 시각)'),
+ 'apps/noriori/lib/features/record/controller/line_search_controller.dart':(2,'찾기 결과 정렬(갈래·노선 순서)'),
+ 'apps/noriori/lib/features/record/controller/record_session_controller.dart':(3,'이설 시점 고르기(시점 이하 가운데 마지막) 1, 역마다 고른 날 뒤의 첫 개업일 고르기 2'),
+ 'apps/noriori/lib/features/record/controller/record_session_types.dart':(1,'두 역의 짝 열쇠(ID 사전순)'),
+ 'apps/noriori/lib/features/record/controller/ride_filter.dart':(10,'기록 정렬(시각·ID·순번)'),
+ 'apps/noriori/lib/features/record/ui/route_figure.dart':(4,'경로 그림의 배치 정렬(화면 자리, ID)'),
+ 'apps/noriori/lib/features/record/ui/route_mini_map.dart':(1,'그리는 차례 정렬(켜진 가지)'),
+ 'apps/noriori/lib/features/record/ui/session_date.dart':(1,'적은 날짜가 예정 한도보다 뒤인지(하루와 하루)'),
+ 'apps/noriori/lib/features/record/ui/session_line_tiles.dart':(1,'지나간 구간 표식의 줄 정렬'),
+ 'apps/noriori/lib/features/record/ui/session_save_bar.dart':(2,'이설 선택지의 시점끼리 앞뒤(가장 이른 것인지, 옛 선로인지)'),
+ 'apps/noriori/lib/features/stats/controller/remaining_controller.dart':(4,'남은 거리·노선 순서 정렬'),
+ 'apps/noriori/lib/features/stats/ui/activity_screen.dart':(2,'날짜 정렬 1, 마지막 탑승일 고르기 1'),
+ 'apps/noriori/lib/features/stats/ui/collection_screen.dart':(1,'없어진 노선·회사 배지의 이름순 정렬'),
+ 'apps/noriori/lib/features/stats/ui/stats_screen.dart':(1,'완주율 줄 정렬(탄 거리)'),
 }
-CMP_DIRS=(('packages','noriori_core','lib'),('packages','noriori_store','lib','src','pack'))
+CMP_DIRS=(('packages','noriori_core','lib'),('packages','noriori_store','lib'),('apps','noriori','lib'))
 for part in CMP_DIRS:
     for f in dart_files(*part):
         rel=os.path.relpath(f,ROOT).replace(os.sep,'/')

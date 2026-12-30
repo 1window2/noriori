@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,7 @@ import 'line_stem.dart';
 import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
 import 'station_actions.dart';
+import 'train_list.dart' show LineTrainsLink;
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
 
@@ -104,10 +106,11 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   Future<void> _clear(LineDiagram diagram, String name) => guarded(() async {
         final t = context.t;
         final commands = ref.read(sectionCommandsProvider);
+        // 일부만 탄 구간(숨은 분기점까지만 지난 名古屋–東枇杷島)은 탄 구간으로 그리지 않지만 그 기록도 이 노선의 것이다
         final targets = [
           for (final route in diagram.routes)
             for (final section in route.sections)
-              if (section.editable && section.ridden) section,
+              if (section.editable) section,
         ];
         final preview = await commands.previewOff(widget.lineId, targets, whole: true);
         if (!mounted) return;
@@ -121,7 +124,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         }
         if (!mounted) return;
         _report(await commands.turnOff(widget.lineId, targets, only: preview.rides, whole: true), cleared: true);
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.confirmDelete.failed);
 
   Future<void> _toggleVisit(DiagramStop stop, String name) =>
       guarded(() => _writeVisit(stop, name), failed: context.t.session.saveFailed);
@@ -130,7 +133,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final t = context.t.lineDetail;
     final commands = ref.read(recordCommandsProvider);
     final network = ref.read(networkProvider);
-    bool same(String node) => network.sameStation(node, stop.node);
+    // 떨어진 옛 자리와 지금 역은 점이 따로라 서로의 방문을 지우지 않는다 (DESIGN §8.4)
+    bool same(String node) => network.sameStation(node, stop.node) && network.siteOf(node) == network.siteOf(stop.node);
     final visits = [
       for (final visit in ref.read(visitsProvider).value ?? const <VisitSummary>[])
         if (same(visit.node)) visit,
@@ -162,7 +166,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         // 줄을 읽는 사이 떠났으면 다른 화면 위에 띄우지 않는다
         if (!mounted) return;
         unawaited(router.push('/record/session?back=1'));
-      }, failed: context.t.session.saveFailed);
+      }, failed: context.t.app.loadFailed);
 
   /// 길게 눌러 끄는 동안 손가락 아래의 구간. 행 높이가 글자 크기를 따라가므로 실제 상자를 본다.
   int? _sectionAt(Offset global) {
@@ -176,6 +180,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   }
 
   void _dragMoved(Offset global) {
+    // 켜고 끌 수 없는 자리(머리글, 역 줄, 다른 노선으로 넘어간 구간)에서 누르기 시작했다. 고르는 것이 없으니 목록도 옮기지 않는다
+    if (_dragFrom == null) return;
     final at = _sectionAt(global);
     if (at != null && at != _dragTo) setState(() => _dragTo = at);
     final box = context.findRenderObject() as RenderBox?;
@@ -189,20 +195,30 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   }
 
   void _dragCleared() {
-    if (_dragFrom == null) return;
+    if (_dragFrom == null && _dragTo == null) return;
     setState(() {
       _dragFrom = null;
       _dragTo = null;
     });
   }
 
+  /// 보이는 계통을 바꾼다. 끌던 구간은 앞 계통의 것이라 푼다
+  void _showRoute(String id) => setState(() {
+        _routeId = id;
+        _sectionKeys.clear();
+        _dragFrom = _dragTo = null;
+      });
+
   Future<void> _dragEnded(RouteDiagram route) async {
     final from = _dragFrom;
     final to = _dragTo ?? from;
     _dragCleared();
     if (from == null || to == null) return;
-    final lo = from < to ? from : to;
-    final hi = from < to ? to : from;
+    // 끄는 사이 판이나 기록이 바뀌어 구간이 줄었을 수 있다
+    final last = route.sections.length - 1;
+    if (from > last) return;
+    final lo = math.min(from, to);
+    final hi = math.min(math.max(from, to), last);
     await _toggle(route.sections.sublist(lo, hi + 1), off: route.sections[from].ridden);
   }
 
@@ -215,8 +231,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
-    // 제목 폭: 뒤로 단추(56)와 제목 양옆 간격(16×2), 단추 둘(48×2)을 뺀 나머지
-    final titleRoom = MediaQuery.sizeOf(context).width - 56 - 16 * 2 - 48 * 2;
+    final titleRoom = appBarTitleWidth(context, actions: 2, extra: NavigationToolbar.kMiddleSpacing * 2);
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? Theme.of(context).textTheme.titleLarge;
     final title = noWidowWithin(context, nameIn(book.lines, widget.lineId), titleStyle, titleRoom);
     // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다
@@ -273,7 +288,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
         child: GestureDetector(
         onLongPressStart: (details) {
           final at = _sectionAt(details.globalPosition);
-          if (at == null) return;
+          // 켜고 끌 수 없는 구간(다른 노선으로 넘어간 구간 등)에서는 고르기를 시작하지 않는다
+          if (at == null || at >= route.sections.length || !route.sections[at].editable) return;
           setState(() {
             _dragFrom = at;
             _dragTo = at;
@@ -293,7 +309,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                 routeId: route.routeId,
                 names: names,
                 onRecord: () => _record(route.routeId),
-                onRoute: (id) => setState(() => _routeId = id),
+                onRoute: _showRoute,
               ),
             ),
             SliverList.builder(
@@ -329,11 +345,11 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                   onNode: () => _toggleVisit(stop, nameIn(names, stop.node)),
                   // 신호장·분기점은 역이 아니라 상세가 없다
                   onName: network.isShown(stop.node) ? () => openStation(context, ref, stop.node) : null,
-                  onRoute: (id) => setState(() => _routeId = id),
+                  onRoute: _showRoute,
                 );
               },
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
+            SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
           ],
         ),
         ),
@@ -451,6 +467,7 @@ class _Header extends ConsumerWidget {
           ]) inset(child),
           // 기록이 없어도 자리를 지킨다. 첫 구간을 누를 때 줄이 생기면 아래 노선도가 통째로 밀려 다음에 누를 자리가 어긋난다
           _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
+          LineTrainsLink(lineId: lineId),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [
@@ -468,6 +485,8 @@ class _Header extends ConsumerWidget {
                 final next? => _SuccessorLink(lineId: next),
                 // 다 폐지된 계통은 현행 분모가 없다
                 _ when route.current.denMeters > 0 => _ScoreRow(label: label(routeId), score: route.current, badge: t.completeCurrent),
+                // 구간이 모두 분모 밖인 계통은 역대 분모도 없다. 0 / 0 대신 계통 자체의 거리로 센다. 노선째 분모 밖이면 까닭은 위에 이미 적혀 있다
+                _ when route.outside => _ScoreRow(label: label(routeId), score: route.selfScore, note: outside ? null : t.selfScoreRoute),
                 _ => _ScoreRow(label: label(routeId), score: route.allTime),
               },
             ),
@@ -535,7 +554,7 @@ class _SuccessorLink extends ConsumerWidget {
 }
 
 class _ScoreRow extends StatelessWidget {
-  const _ScoreRow({required this.label, required this.score, this.badge, this.held = false});
+  const _ScoreRow({required this.label, required this.score, this.badge, this.held = false, this.note});
 
   final String label;
   final Score score;
@@ -545,6 +564,9 @@ class _ScoreRow extends StatelessWidget {
 
   /// 전에 얻은 배지라 100%가 아니어도 보인다.
   final bool held;
+
+  /// 줄 아래의 작은 설명.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -584,6 +606,7 @@ class _ScoreRow extends StatelessWidget {
           ],
         ),
         Meter(ratio: score.ratio),
+        if (note case final note?) NoticeText(note, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
       ],
     );
   }
@@ -649,6 +672,8 @@ class _StopRow extends StatelessWidget {
         children: [
           Semantics(
             button: true,
+            // 방문했거나 승하차한 역이 켜진 것이다. 색으로만 보이던 상태를 읽는다
+            toggled: mark != StationMark.none,
             label: t.stopNode(name: name),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,

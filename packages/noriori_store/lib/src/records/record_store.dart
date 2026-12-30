@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_core/noriori_core.dart' as core show previewMerge, previewRevert;
 
 import '../db/user_db.dart';
+import '../pack/network_reader.dart' show inChunks;
 import 'cache_writer.dart';
 import 'record_mapper.dart';
 
@@ -139,9 +140,20 @@ final class RecordStore {
   /// 스냅샷에 있는 기록은 그 내용으로, 스냅샷에 없고 살아 있는 기록은 삭제 표시로 쓴다([revertRows]).
   /// 모두 [apply]와 같이 `updated_at`을 지금으로 찍으므로, 잘못 합친 값이 든 백업을 다시 합쳐도
   /// 되돌린 값이 이긴다. 쓴 행 수를 돌려준다. 한 트랜잭션이라 도중에 죽으면 없던 일이다.
+  ///
+  /// 백업에 드는 설정([backedUpSettings])도 스냅샷의 값으로 되돌린다: 병합이 채운 설정이 되돌린 뒤에 남지 않는다.
   Future<int> revertTo(BackupContents to) => _db.transaction(() async {
-        final rows = revertRows(local: await snapshot(), snapshot: to, now: now());
+        final local = await snapshot();
+        final rows = revertRows(local: local, snapshot: to, now: now());
         final change = await apply(Change(before: const [], after: rows));
+        for (final MapEntry(:key, :value) in revertedSettings(local: local, snapshot: to).entries) {
+          if (!backedUpSettings.contains(key)) continue;
+          if (value == null) {
+            await (_db.delete(_db.settingTable)..where((t) => t.key.equals(key))).go();
+          } else {
+            await _db.into(_db.settingTable).insertOnConflictUpdate(SettingTableCompanion.insert(key: key, value: value));
+          }
+        }
         return change.after.length;
       });
 
@@ -149,7 +161,7 @@ final class RecordStore {
   /// 거르기(가져옴·운행 계통·구간 수·휴지통 기간)는 [planJourneyFill]이 한다.
   Future<List<FillCandidate>> journeyCandidates() async {
     final rows = await _db.customSelect(
-      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.trip_id, r.journey_id, r.journey_seq, '
+      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.named_train_id, r.trip_id, r.journey_id, r.journey_seq, '
       'max(r.from_alighted, r.to_alighted) AS alighted, '
       'count(*) AS legs, '
       '(SELECT f.from_node FROM ride_leg f WHERE f.ride_id = r.id ORDER BY f.seq LIMIT 1) AS from_node, '
@@ -166,6 +178,7 @@ final class RecordStore {
           deletedAt: row.readNullable('deleted_at'),
           importSource: row.readNullable('import_source'),
           serviceId: row.readNullable('service_id'),
+          namedTrainId: row.readNullable('named_train_id'),
           tripId: row.readNullable('trip_id'),
           alighted: row.read('alighted'),
           legCount: row.read('legs'),
@@ -249,28 +262,32 @@ final class RecordStore {
     return row == null ? null : rideFromRow(row, await _legsOf(id));
   }
 
-  /// 한 번에 기록 묶음 [journey]의 살아 있는 기록. 기록 수정이 이웃 기록의 승하차 짝을 맞출 때 쓴다 (DESIGN §6.1).
-  Future<List<Ride>> ridesInJourney(RideId journey) async {
-    final rows = await (_db.select(_db.rideTable)
-          ..where((t) => t.journeyId.equals(journey.value) & t.deletedAt.isNull()))
-        .get();
-    return [for (final row in rows) rideFromRow(row, await _legsOf(row.id))];
+  /// [ids]의 기록. 삭제 표시한 기록도 든다. 없는 ID는 빠진다. 여러 기록을 고치는 쪽이 기록마다 [ride]를 묻지 않게 한 번에 읽는다.
+  Future<Map<RideId, Ride>> ridesOf(Iterable<RideId> ids) async {
+    final out = <RideId, Ride>{};
+    for (final chunk in inChunks([for (final id in ids) id.value])) {
+      for (final ride in await _ridesWhere(_db.rideTable.id.isIn(chunk))) {
+        out[ride.rideId] = ride;
+      }
+    }
+    return out;
   }
+
+  /// 한 번에 기록 묶음 [journey]의 살아 있는 기록. 기록 수정이 이웃 기록의 승하차 짝을 맞출 때 쓴다 (DESIGN §6.1).
+  Future<List<Ride>> ridesInJourney(RideId journey) =>
+      _ridesWhere(_db.rideTable.journeyId.equals(journey.value) & _db.rideTable.deletedAt.isNull());
 
   /// [ride]를 나눌 때 만든 시각을 비켜야 할 기록([isCutKin]). 휴지통의 조각도 든다. 구간 끄기와 기록 나누기가 조각의 차례를 정할 때 쓴다.
   Future<List<Ride>> cutKin(Ride ride) async {
     final journey = ride.journeyId?.value;
-    final rows = await (_db.select(_db.rideTable)
-          ..where((t) =>
-              t.createdAt.isBetweenValues(ride.createdAt - cutKinMs, ride.createdAt + cutKinMs) &
-              (journey == null
-                  ? t.journeyId.isNull() & t.createdAt.equals(ride.createdAt).not()
-                  : t.journeyId.equals(journey))))
-        .get();
-    return [
-      for (final row in rows)
-        if (rideFromRow(row, const []) case final bare when isCutKin(ride, bare)) rideFromRow(row, await _legsOf(row.id)),
-    ];
+    final table = _db.rideTable;
+    final near = await _ridesWhere(
+      table.createdAt.isBetweenValues(ride.createdAt - cutKinMs, ride.createdAt + cutKinMs) &
+          (journey == null
+              ? table.journeyId.isNull() & table.createdAt.equals(ride.createdAt).not()
+              : table.journeyId.equals(journey)),
+    );
+    return [for (final other in near) if (isCutKin(ride, other)) other];
   }
 
   Future<Trip?> trip(TripId id) async {
@@ -300,14 +317,15 @@ final class RecordStore {
 
   /// 되살릴 수 있는 삭제 기록(삭제 뒤 [restoreDays]일 안). 구간 켜기가 되살릴 조각을 찾고,
   /// 삭제한 기록 화면이 보여 준다. 그보다 오래된 삭제 표시는 내용을 비우므로 내주지 않는다.
-  ///
-  /// 기록마다 구간을 따로 묻지 않고 한 번에 잇는다. 차례는 넣은 차례(rowid)로 못 박는다:
-  /// 인덱스를 타면 차례가 달라질 수 있다.
-  Future<List<Ride>> deletedRides() async {
+  Future<List<Ride>> deletedRides() => _ridesWhere(_db.rideTable.deletedAt.isBiggerThanValue(restoreCutoff(now())));
+
+  /// [where]에 맞는 기록과 그 구간. 기록마다 구간을 따로 묻지 않고 한 번에 잇는다.
+  /// 차례는 넣은 차례(rowid)로 못 박는다: 인덱스를 타면 차례가 달라질 수 있다.
+  Future<List<Ride>> _ridesWhere(Expression<bool> where) async {
     final query = _db.select(_db.rideTable).join([
       leftOuterJoin(_db.rideLegTable, _db.rideLegTable.rideId.equalsExp(_db.rideTable.id)),
     ])
-      ..where(_db.rideTable.deletedAt.isBiggerThanValue(restoreCutoff(now())))
+      ..where(where)
       ..orderBy([OrderingTerm(expression: _db.rideTable.rowId), OrderingTerm(expression: _db.rideLegTable.seq)]);
     final rides = <String, RideRow>{};
     final legs = <String, List<RideLegRow>>{};
@@ -390,7 +408,8 @@ final class RecordStore {
           await _db.customUpdate(
             'UPDATE ride SET trip_id = NULL, date_input = NULL, times = NULL, train_name = NULL, car_no = NULL, '
             "note = NULL, service_id = NULL, transfer_nodes = '[]', from_alighted = 0, to_alighted = 0, "
-            "dataset_version = '', import_source = NULL, import_raw = NULL, journey_id = NULL, journey_seq = NULL "
+            "dataset_version = '', import_source = NULL, import_raw = NULL, journey_id = NULL, journey_seq = NULL, "
+            'named_train_id = NULL '
             'WHERE deleted_at <= ?',
             variables: [empty],
             updates: {_db.rideTable},
@@ -438,6 +457,7 @@ final class RecordStore {
       'OR times IS NOT NULL OR train_name IS NOT NULL OR car_no IS NOT NULL OR note IS NOT NULL '
       "OR service_id IS NOT NULL OR transfer_nodes <> '[]' OR from_alighted <> 0 OR to_alighted <> 0 "
       'OR import_source IS NOT NULL OR import_raw IS NOT NULL OR journey_id IS NOT NULL OR journey_seq IS NOT NULL '
+      'OR named_train_id IS NOT NULL '
       'OR EXISTS (SELECT 1 FROM ride_leg l WHERE l.ride_id = ride.id))';
   static const _visitHasContent =
       "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL "

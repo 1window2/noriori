@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../date/date_rules.dart';
 import '../ids.dart';
 import '../network/rail_tone.dart';
+import '../records/leg_rules.dart';
 import '../records/record.dart';
 import '../records/retention.dart';
 import 'backup_envelope.dart';
@@ -67,7 +68,21 @@ const Map<int, BackupStep> backupSteps = {
   3: _withJourney,
   4: _withShownLineCache,
   5: _withShownService,
+  6: _withNamedTrain,
 };
+
+/// 6 → 7. 기록에 애칭 열차 칸(`named_train_id`)이 생겼다. 옛 파일의 기록마다 null(고르지 않음)을 넣는다.
+Map<String, Object?> _withNamedTrain(Map<String, Object?> tables) {
+  final rides = tables['ride'];
+  if (rides is! List<Object?>) return tables;
+  return {
+    ...tables,
+    'ride': [
+      for (final ride in rides)
+        if (ride is Map<String, Object?>) {...ride, 'named_train_id': null} else ride,
+    ],
+  };
+}
 
 /// 5 → 6. 기록 구간에 표시용 운행 계통 칸(`shown_service_id`)이 생겼다. 옛 파일의 구간마다 null(고르지 않음)을 넣는다.
 Map<String, Object?> _withShownService(Map<String, Object?> tables) {
@@ -273,7 +288,7 @@ Map<String, Object?> _noteToJson(ChangeNote note) => {
     };
 
 ChangeNote _noteFromJson(Map<String, Object?> json) => ChangeNote(
-      noteId: json['id']! as String,
+      noteId: _key(json, 'id'),
       edition: json['edition']! as String,
       body: json['body']! as String,
       createdAt: _stamp(json, 'created_at')!,
@@ -289,7 +304,7 @@ Map<String, Object?> _tripToJson(Trip trip) => {
     };
 
 Trip _tripFromJson(Map<String, Object?> json) => Trip(
-      tripId: TripId(json['id']! as String),
+      tripId: TripId(_key(json, 'id')),
       title: json['title']! as String,
       note: json['note'] as String?,
       createdAt: _stamp(json, 'created_at')!,
@@ -313,20 +328,25 @@ Map<String, Object?> _legToJson(RideLeg leg) => {
       'shown_service_id': leg.shownServiceId,
     };
 
-RideLeg _legFromJson(Map<String, Object?> json) => RideLeg(
-      seq: json['seq']! as int,
-      lineId: LineId(json['line_id']! as String),
-      routeId: RouteId(json['route_id']! as String),
-      fromNode: NodeId(json['from_node']! as String),
-      toNode: NodeId(json['to_node']! as String),
-      direction: json['direction'] as String?,
-      resolveAsOf: json['resolve_as_of'] as String?,
-      resolveUnknown: json['resolve_unknown']! as bool,
-      lineLabel: json['line_label']! as String,
-      fromLabel: json['from_label']! as String,
-      toLabel: json['to_label']! as String,
-      shownServiceId: json['shown_service_id'] as String?,
-    );
+RideLeg _legFromJson(Map<String, Object?> json, {required String where}) {
+  final seq = json['seq']! as int;
+  final direction = json['direction'] as String?;
+  final asOf = checkLegCells(seq: seq, direction: direction, resolveAsOf: json['resolve_as_of'] as String?, where: where);
+  return RideLeg(
+    seq: seq,
+    lineId: LineId(json['line_id']! as String),
+    routeId: RouteId(json['route_id']! as String),
+    fromNode: NodeId(json['from_node']! as String),
+    toNode: NodeId(json['to_node']! as String),
+    direction: direction,
+    resolveAsOf: asOf,
+    resolveUnknown: json['resolve_unknown']! as bool,
+    lineLabel: json['line_label']! as String,
+    fromLabel: json['from_label']! as String,
+    toLabel: json['to_label']! as String,
+    shownServiceId: json['shown_service_id'] as String?,
+  );
+}
 
 Map<String, Object?> _rideToJson(Ride ride) => {
       ..._meta(ride),
@@ -345,11 +365,12 @@ Map<String, Object?> _rideToJson(Ride ride) => {
       'import_raw': ride.importRaw,
       'journey_id': ride.journeyId,
       'journey_seq': ride.journeySeq,
+      'named_train_id': ride.namedTrainId,
       'legs': ride.legs.map(_legToJson).toList(),
     };
 
 Ride _rideFromJson(Map<String, Object?> json) => Ride(
-      rideId: RideId(json['id']! as String),
+      rideId: RideId(_key(json, 'id')),
       createdAt: _stamp(json, 'created_at')!,
       updatedAt: _stamp(json, 'updated_at')!,
       deletedAt: _stamp(json, 'deleted_at', optional: true),
@@ -372,17 +393,19 @@ Ride _rideFromJson(Map<String, Object?> json) => Ride(
       importRaw: json['import_raw'] as String?,
       journeyId: _map(json['journey_id'], RideId.new),
       journeySeq: json['journey_seq'] as int?,
+      namedTrainId: _map(json['named_train_id'], NamedTrainId.new),
       legs: _legs(json),
     );
 
 /// 살아 있는 기록에 구간이 없으면 파일이 잘못된 것이다. 앱은 그런 기록을 만들지 않는다.
 /// 삭제 표시 행은 구간이 비어도 된다: 삭제 뒤 [restoreDays]일이 지나면 내용을 비운다 (형식 2).
 List<RideLeg> _legs(Map<String, Object?> json) {
+  final where = '${json['id']}';
   final legs = [
-    for (final leg in json['legs']! as List<Object?>) _legFromJson(leg! as Map<String, Object?>),
+    for (final leg in json['legs']! as List<Object?>) _legFromJson(leg! as Map<String, Object?>, where: where),
   ];
-  if (legs.isEmpty && json['deleted_at'] == null) throw FormatException('구간이 없는 기록이다: ${json['id']}');
-  return legs;
+  if (legs.isEmpty && json['deleted_at'] == null) throw FormatException('구간이 없는 기록이다: $where');
+  return checkedLegs(legs, where: where);
 }
 
 Map<String, Object?> _visitToJson(Visit visit) => {
@@ -396,8 +419,9 @@ Map<String, Object?> _visitToJson(Visit visit) => {
     };
 
 Visit _visitFromJson(Map<String, Object?> json) => Visit(
-      visitId: VisitId(json['id']! as String),
-      nodeId: NodeId(json['node_id']! as String),
+      visitId: VisitId(_key(json, 'id')),
+      // 삭제 표시 행은 내용을 비워 역도 비어 있다
+      nodeId: NodeId(json['deleted_at'] == null ? _key(json, 'node_id') : json['node_id']! as String),
       nodeLabel: json['node_label']! as String,
       nodeExplicit: json['node_explicit']! as bool,
       createdAt: _stamp(json, 'created_at')!,
@@ -415,6 +439,13 @@ RailTone? _tone(Object? value) => value is String ? RailTone.parse(value) : null
 /// 시각 도장의 상한(9999-12-31, 밀리초). 병합은 도장이 큰 쪽이 이기고 수정은 도장에 1을 더한다.
 /// 음수나 터무니없이 큰 값이 든 파일은 우리 앱이 쓴 것이 아니다(보안 점검 2026-12-03)
 const maxRecordStamp = 253402300799999;
+
+/// 비면 안 되는 ID 칸. 빈 ID는 다른 행과 겹치거나 어느 역인지 알 수 없다.
+String _key(Map<String, Object?> json, String key) {
+  final value = json[key]! as String;
+  if (value.isEmpty) throw FormatException('$key가 비었다: ${json['id']}');
+  return value;
+}
 
 int? _stamp(Map<String, Object?> json, String key, {bool optional = false}) {
   final value = json[key];

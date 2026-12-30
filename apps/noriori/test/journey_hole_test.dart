@@ -27,8 +27,8 @@ void main() {
         .all
         .map((choice) => choice.journey)
         .firstWhere((j) => journeyParts(j.legs, List.filled(j.legs.length - 1, true), viaSplits: j.viaSplits).length >= 3);
-    final change = await container.read(journeyCommandsProvider).save(found,
-        title: '한 번에', date: '2026-05-02', alight: List.filled(found.legs.length - 1, true));
+    final change = (await container.read(journeyCommandsProvider).save(found,
+        title: '한 번에', date: '2026-05-02', alight: List.filled(found.legs.length - 1, true))).change;
     return change!.after.whereType<Ride>().toList();
   }
 

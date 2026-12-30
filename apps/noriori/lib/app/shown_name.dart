@@ -1,4 +1,5 @@
-import 'package:noriori_core/noriori_core.dart' show RideLeg;
+import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:noriori_core/noriori_core.dart' show RideLeg, shownLineName;
 import 'package:noriori_store/noriori_store.dart' show RideSummary;
 
 import '../i18n/strings.g.dart';
@@ -43,4 +44,37 @@ RideSummary shownRide(RideSummary ride) {
     from: savedName(ride.fromLabel, ride.fromNode),
     to: savedName(ride.toLabel, ride.toNode),
   );
+}
+
+/// 열차 이름 뒤에 다는 종별 (DESIGN §2.13). [kind]는 [trainClass]의 값이다. 모르는 값이거나 이름에 이미 있으면(홀리데이 쾌속 오쿠타마) 없다.
+String? trainTag(String? kind, String name) {
+  final kinds = t.train.kinds;
+  final tag = switch (kind) {
+    'shinkansen' => kinds.shinkansen,
+    'ltd_exp' => kinds.ltdExp,
+    'express' => kinds.express,
+    'rapid' => kinds.rapid,
+    'local' => kinds.local,
+    'liner' => kinds.liner,
+    'sightseeing' => kinds.sightseeing,
+    'night' => kinds.night,
+    _ => null,
+  };
+  if (tag == null) return null;
+  final shown = name.toLowerCase();
+  return [tag.toLowerCase(), ...?_kindWords[kind]].any(shown.contains) ? null : tag;
+}
+
+/// 영어 이름에 종별이 태그와 다른 말로 적힌 꼴(μSKY Limited Express, Kyushu Odan Tokkyu, Holiday-Kaisoku-Okutama).
+/// 특급의 이름에 있는 Express(Fujisan Express)도 그 특급의 종별이다
+const _kindWords = {
+  'ltd_exp': ['tokkyu', 'express'],
+  'express': ['kyuko'],
+  'rapid': ['kaisoku'],
+};
+
+/// 기록 한 줄의 노선 자리: 고른 열차나 계통이 있으면 「이름 탑승」, 아니면 노선 이름이다.
+String rideLineText(BuildContext context, RideSummary ride) {
+  final shown = shownLineName(train: ride.namedTrainName, service: ride.serviceName, line: ride.lineLabel);
+  return shown.service ? context.t.record.viaService(name: shown.name) : shown.name;
 }

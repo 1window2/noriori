@@ -233,6 +233,7 @@ class _AskingCommands extends JourneyCommands {
           required bool dateTouched,
           required List<bool> alight,
           List<String?> services = const [],
+          List<String?>? trains, Set<String> announced = const {},
           bool confirmed = false}) async =>
       JourneyEditConfirm(lost: rides, moved: rides);
 }
@@ -616,7 +617,7 @@ void main() {
   testWidgets('경유역이 가득(3곳)이면 같은 자리가 「경유역 바꾸기」이고, 고른 역이 마지막 경유역을 갈아 낀다', (tester) async {
     final setup = await _setup();
     await _pump(tester, setup, via: [for (final n in ['c', 'b', 'e']) (node: n, name: _names[n]!)], overrides: [
-      lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'F station', subtitle: '', lineId: 'l4', fromNode: 'f')]),
+      stationSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'F station', subtitle: '', lineId: 'l4', fromNode: 'f')]),
     ]);
     final t = AppLocale.ko.buildSync().journey;
     expect(find.text(t.viaAdd), findsNothing);
@@ -653,7 +654,7 @@ void main() {
         final setup = await _setup();
         final answer = Completer<List<SearchRow>>();
         await _pump(tester, setup, locale: locale, scale: maxTextScale, overrides: [
-          lineSearchProvider.overrideWith((ref, text) => answer.future),
+          stationSearchProvider.overrideWith((ref, text) => answer.future),
         ]);
         final t = locale.buildSync();
         await tester.tap(find.text(t.journey.viaAdd));
@@ -1080,7 +1081,7 @@ void main() {
 
     testWidgets('경유역을 더하면 같은 길이 다시 나와도 펼친 구간이 접힌다', (tester) async {
       await _pump(tester, await _setup(), overrides: [
-        lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'C station', subtitle: '', lineId: 'l1', fromNode: 'c')]),
+        stationSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'C station', subtitle: '', lineId: 'l1', fromNode: 'c')]),
       ]);
       final t = AppLocale.ko.buildSync().journey;
       await tester.tap(toggle(0));
@@ -1128,6 +1129,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('펼친 목록의 끝과 다음 역 줄 사이는 목록 안의 줄 사이보다 넓다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      const passing = ['노다', '니시쿠조', '이마미야'];
+      await tester.pumpWidget(TranslationProvider(
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: Scaffold(
+            body: Column(mainAxisSize: MainAxisSize.min, children: [
+              JourneyLegBand(
+                mark: const LegMark(run: 0, source: LegMarkSource.legal, lineId: 'l1', shownLineId: 'l1'),
+                name: '오사카 순환선',
+                legal: '오사카 순환선',
+                km: '6.5 km',
+                stopCount: 1,
+                stops: [for (final name in passing) (name: name, skipped: true)],
+                open: true,
+                onToggle: () {},
+              ),
+              const JourneyStationRow(name: StopTitle('신이마미야'), role: StationRole.boundary, call: BoundaryCall(BoundaryKind.passed)),
+            ]),
+          ),
+        ),
+      ));
+      double center(String name) => tester.getCenter(findShown(name)).dy;
+      final inside = center(passing[2]) - center(passing[1]);
+      expect(center('신이마미야') - center(passing[2]), greaterThanOrEqualTo(inside + 16));
+      // 줄기는 끊기지 않는다
+      expect(tester.getRect(find.byType(JourneyLegBand)).bottom, tester.getRect(find.byType(JourneyStationRow)).top);
+    });
+
     testWidgets('사이에 서는 역이 없으면 화살표가 없고 누를 수 없다. 서는 역이 없으면 수도 적지 않는다', (tester) async {
       Future<void> pump(int count, List<String> names, {VoidCallback? onPick}) => tester.pumpWidget(TranslationProvider(
             child: MaterialApp(
@@ -1141,7 +1174,7 @@ void main() {
                     legal: '메구로선',
                     km: '6.5 km',
                     stopCount: count,
-                    stops: names,
+                    stops: [for (final name in names) (name: name, skipped: false)],
                     onToggle: () {},
                     options: 2,
                     onPick: onPick,
@@ -1526,7 +1559,7 @@ void main() {
       testWidgets('고친 역으로 길이 없어도 저장된 경로로 돌아가거나 지울 수 있다 (${locale.languageCode})', (tester) async {
         final setup = await _setup();
         await _pump(tester, setup, edit: seedOf(plain()), locale: locale, width: 320, height: 568, scale: maxTextScale, overrides: [
-          lineSearchProvider.overrideWith((ref, text) async => const [SearchRow(title: 'Nowhere', subtitle: '', lineId: 'l4', fromNode: 'q')]),
+          stationSearchProvider.overrideWith((ref, text) async => const [SearchRow(title: 'Nowhere', subtitle: '', lineId: 'l4', fromNode: 'q')]),
         ]);
         await tester.tap(find.text(locale.buildSync().journey.to));
         await tester.pumpAndSettle();

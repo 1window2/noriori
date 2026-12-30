@@ -1,0 +1,12 @@
+# 환승역에 붙은 폐역의 제 승강장 자리. 앞 값은 이웃 현행역의 묶음 좌표를 베낀 것이었다
+- {"node": "n_odate_kosaka", "lat": 40.2866, "lon": 140.55648, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "小坂線 승강장. 앞 값은 奥羽本線 大館의 좌표를 그대로 쓴 것(0.0 m). 1974~78년 항공사진에서 N05 점이 구내 남동쪽 지붕 있는 승강장 위"}
+- {"node": "n_tennoji_nankai", "lat": 34.646409, "lon": 135.515326, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "天王寺支線 승강장(역의 가장 남쪽 줄). 앞 값은 JR 天王寺와 같은 좌표(0.0 m)로 교차로 위. 1974~78년 항공사진에서 N05 점이 승강장 위"}
+- {"node": "n_obihiro_tokachi", "lat": 42.919158, "lon": 143.19996, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "十勝鉄道 帯広. 앞 값은 JR 帯広와 같은 좌표(0.0 m). N05 점과 선 끝. 1961년 항공사진은 폐지 뒤라 승강장을 확인하지 못함(확신 중간)"}
+- {"node": "n_nagaoka_echigo_kotsu", "lat": 37.446589, "lon": 138.854263, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "栃尾線 승강장(信越本線 동쪽). 앞 값은 JR 長岡와 같은 좌표(0.0 m). 1974~78년 항공사진에서 N05 점이 栃尾線 선로 옆"}
+- {"node": "n_takashimacho_tokyu_railways", "lat": 35.460615, "lon": 139.622685, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "東横線 高架 위. 앞 값은 横浜市営 高島町와 같은 좌표(0.0 m)로 246 m 남쪽. 1987~90년 항공사진에서 N05 점이 東横線 고가 위"}
+- {"node": "n_sakuragicho_tokyu_railways", "lat": 35.450309, "lon": 139.631033, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "東横線 승강장(根岸線 승강장의 서쪽). 앞 값은 JR 桜木町와 같은 좌표(0.0 m). 1987~90년 항공사진에서 N05 점이 서쪽 승강장 위"}
+- {"node": "n_kanayamabashi", "lat": 35.141493, "lon": 136.90372, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "金山橋 승강장 가운데(跨線橋 옆). 앞 값은 북동쪽 비탈. 1974~78년 항공사진"}
+- {"node": "n_kumagaya_tobu", "lat": 36.1386, "lon": 139.39099, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "熊谷線이 닿던 남쪽 승강장. 앞 값은 JR 熊谷와 같은 좌표(0.0 m). 1974~83년 항공사진에서 N05 점이 남쪽 승강장 끝"}
+- {"node": "n_shibetsu_shibetsu_kido", "lat": 44.175226, "lon": 142.389665, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "士別軌道 起点. 앞 값은 JR 士別와 같은 좌표(0.0 m). N05 점과 선 끝. 1961년 항공사진은 폐지 뒤라 승강장을 확인하지 못함(확신 중간)"}
+- {"node": "n_haramachida", "lat": 35.54017, "lon": 139.44924, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "原町田 승강장. 앞 값은 승강장 끝에서 동쪽 약 60 m. 1974~78년 항공사진에서 N05 점이 승강장 위"}
+- {"node": "n_odate_hanaoka", "lat": 40.2866, "lon": 140.55648, "quality": "approx", "source": "n05", "checked": "2026-12-28", "why": "花岡線은 小坂線과 같은 승강장에서 떠났다(N05 花岡線 끝점이 小坂線과 같고 이 노선의 선 끝도 이미 그 점). 앞 값은 奥羽本線 大館와 같은 좌표(0.0 m)"}

@@ -313,6 +313,13 @@ void main() {
       }
     });
 
+    test('「0.0 km 개업·폐지」인 노선 소식이 없다. 나뉜 역의 0 km 칸이 끝난 날에는 역의 소식만 있다', () {
+      expect(network.edges.values.where((edge) => edge.meters == 0), isNotEmpty, reason: '0 km 칸이 있어야 시험이 뜻이 있다');
+      expect([for (final item in news) if (item.node == null && kmLabel(item.meters) == '0.0') item.key], isEmpty);
+      // 西鉄博多는 1954-03-05에 문을 닫았다. 전에는 같은 날의 「0.0 km 폐지」에 묻혔다
+      expect(news.where((item) => item.node == 'n_nishitetsu_hakata' && item.kind == NewsKind.stationClosed).map((item) => item.date), ['1954-03-05']);
+    });
+
     test('이관한 날에 역이 폐지되거나 신설되지 않는다', () {
       final sameDay = news.where(
         (item) => item.date == '2024-03-16' && (item.kind == NewsKind.stationClosed || item.kind == NewsKind.stationOpened),

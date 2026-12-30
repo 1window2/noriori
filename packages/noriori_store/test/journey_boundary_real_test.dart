@@ -59,8 +59,8 @@ void main() {
   String describe(Journey journey) => [for (final leg in journey.legs) '${leg.routeId}:${leg.from}>${leg.to}'].join(' | ');
 
   // 지금은 공식 안내가 小倉–下関을 山陽本線 한 계통으로 적어 S다. 그 안내를 확인한 날(2004-10-30) 앞은 계통이 아마라 선로 판정(C) 그대로다
-  test('小倉→下関(2003): 門司에서 鹿児島本線→山陽本線은 직통 근거(C)라 토글, 처음 켜짐, 「직통 가능」', () async {
-    final journey = find('n_kokura', 'n_shimonoseki', '2003-06-01');
+  test('小倉→下関(1999): 門司에서 鹿児島本線→山陽本線은 직통 근거(C)라 토글, 처음 켜짐, 「직통 가능」', () async {
+    final journey = find('n_kokura', 'n_shimonoseki', '1999-06-01');
     expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line'], reason: describe(journey));
     expect(journey.legs.first.to, 'n_moji');
     final call = (await calls(journey)).single;
@@ -69,7 +69,7 @@ void main() {
     expect(call.defaultAlighted, isTrue);
     expect(call.through, isTrue);
     expect(call.byService, Sure.maybe);
-    for (final day in ['2004-10-30', '2010-06-01', '2026-12-01']) {
+    for (final day in ['2000-09-01', '2004-10-30', '2010-06-01', '2026-12-01']) {
       final sure = (await calls(find('n_kokura', 'n_shimonoseki', day))).single;
       expect((sure.kind, sure.byService, sure.toggle, sure.defaultAlighted), (BoundaryKind.service, Sure.yes, true, true), reason: day);
     }
@@ -409,7 +409,8 @@ void main() {
     expect(junctions, greaterThan(400));
     expect(wrong, isEmpty);
     // 예외가 조용히 늘지 않게 적어 둔다
-    expect(joined, isEmpty);
+    // 옛 선로가 서지 않는 점에서 지금 선로에 붙던 長崎 5号系統의 1961년 앞 판(千馬町–石橋)
+    expect(joined, {'s_nagasaki_5 n_medical_center'});
     expect(turned, {
       's_toyama_tram_2 n_toyamaeki_toyama_chiho', 's_toyama_tram_3 n_toyamaeki_toyama_chiho', 's_toyama_tram_6 n_iwasehama', //
       // 京都駅前에 들렀다 되돌아 나온 1963년 앞 京都市電 18系統, 弘明寺를 돌아 나온 横浜市電 1·12系統, 五稜郭駅前·函館ドック前에서 되돌아 돈 函館市電

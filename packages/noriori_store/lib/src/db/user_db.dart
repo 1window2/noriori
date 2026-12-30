@@ -13,7 +13,9 @@ part 'user_db.g.dart';
 /// 5(2026-12-21): 해석 캐시에 화면 노선 칸(`ride_leg_cache.shown_line_id`)을 더했다. 원본 표는 그대로이고, 올릴 때
 /// 캐시 표를 새 꼴로 다시 만든다. 이미 4를 깐 기기도 새 칸을 받으려면 버전이 올라야 한다.
 /// 6(2026-12-22, 1.1.0): 기록 구간에 표시용 운행 계통 칸(`ride_leg.shown_service_id`)을 더했다. 옛 구간은 NULL(고르지 않음)이다.
-const userSchemaVersion = 6;
+/// 7(2026-12-27, 1.3.0): 기록에 애칭 열차 칸(`ride.named_train_id`)을 더했다. 옛 기록은 NULL(고르지 않음)이다. 해석 캐시는 구간마다의
+/// 상태·날짜 범위 칸(`ride_leg_cache`·`ride_edge`·`ride_node`)을 받아 새 꼴로 다시 만든다.
+const userSchemaVersion = 7;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
 ///
@@ -28,7 +30,13 @@ const Map<int, SchemaStep> schemaSteps = {
   3: _addJourney,
   4: _cacheShownLine,
   5: _addShownService,
+  6: _addNamedTrain,
 };
+
+/// 6 → 7. 기록에 애칭 열차 칸을 더한다. 있는 행은 NULL(고르지 않음)로 남는다.
+/// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
+Future<void> _addNamedTrain(UserDb db, Migrator migrator) =>
+    db.customStatement('ALTER TABLE "ride" ADD COLUMN "named_train_id" TEXT NULL');
 
 /// 5 → 6. 기록 구간에 표시용 운행 계통 칸을 더한다. 있는 행은 NULL(고르지 않음)로 남는다.
 /// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
@@ -52,6 +60,9 @@ Future<void> _addJourney(UserDb db, Migrator migrator) async {
 
 /// 한 번에 기록 묶음으로 같은 묶음의 기록을 찾는 인덱스 (스키마 4).
 const rideJourneyIndex = 'CREATE INDEX IF NOT EXISTS ride_journey ON ride (journey_id)';
+
+/// 해석 캐시에서 노선의 기록을 찾는 인덱스. 캐시 표가 지금 꼴이 된 버전(스키마 7)부터 연다.
+const rideLegCacheLineIndex = 'CREATE INDEX IF NOT EXISTS ride_leg_cache_line ON ride_leg_cache (line_id)';
 
 /// 2 → 3. 방문에 갈래 칸을 더한다. 있는 행은 NULL(역 전체 방문)로 남는다.
 /// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
@@ -105,11 +116,13 @@ Future<void> _declareForeignKeys(UserDb db, Migrator migrator) async {
 const recordIndexes = [
   'CREATE INDEX IF NOT EXISTS ride_trip ON ride (trip_id)',
   'CREATE INDEX IF NOT EXISTS visit_node ON visit (node_id)',
+  'CREATE INDEX IF NOT EXISTS ride_created ON ride (created_at)',
+  'CREATE INDEX IF NOT EXISTS ride_leg_line ON ride_leg (line_id)',
   'CREATE INDEX IF NOT EXISTS ride_deleted ON ride (deleted_at) WHERE deleted_at IS NOT NULL',
 ];
 
 /// 버전마다 [recordIndexes]에 더하는 인덱스. 그 열이 생긴 버전부터 연다(옛 버전으로 여는 시험·격리 사본 읽기).
-List<String> recordIndexesAt(int version) => [...recordIndexes, if (version >= 4) rideJourneyIndex];
+List<String> recordIndexesAt(int version) => [...recordIndexes, if (version >= 4) rideJourneyIndex, if (version >= 7) rideLegCacheLineIndex];
 
 @DriftDatabase(
   tables: [
@@ -161,7 +174,7 @@ class UserDb extends _$UserDb {
           if (broken.isNotEmpty) {
             throw StateError('올린 뒤 외래 키가 어긋난 행 ${broken.length}개');
           }
-          await _dropCaches(m);
+          await _dropCaches(m, from: from);
           await _writeVersion(to);
         }),
         // 연결 설정([configureConnection])을 거치지 않은 연결(메모리 DB)도 여기서 켠다
@@ -182,15 +195,26 @@ class UserDb extends _$UserDb {
         visitCacheTable,
       ];
 
-  Future<void> _dropCaches(Migrator m) async {
+  /// 캐시 표를 새 꼴로 다시 만든다.
+  ///
+  /// 기록 캐시(`ride_cache`)는 6부터 꼴이 같아 값을 남긴다: 다음 시작의 [CacheRebuild]가 옛 판의 거리·날짜·상태와 견주어 변경 내역을 적는다. 비우면 앱을
+  /// 올리며 함께 바뀐 데이터의 내역이 조용히 사라진다. `cache_state`는 어느 판과도 다른 값으로 낡았다고 적어 반드시 다시 만들게 한다.
+  Future<void> _dropCaches(Migrator m, {required int from}) async {
+    final kept = from >= _rideCacheSince ? {cacheStateTable.actualTableName, rideCacheTable.actualTableName} : const <String>{};
     for (final table in cacheTables) {
+      if (kept.contains(table.actualTableName)) continue;
       await customStatement('DROP TABLE IF EXISTS ${table.actualTableName}');
       await m.createTable(table);
     }
+    if (kept.isNotEmpty) await customStatement("UPDATE cache_state SET edition = ''");
     for (final index in allSchemaEntities.whereType<Index>()) {
+      await customStatement('DROP INDEX IF EXISTS ${index.entityName}');
       await m.createIndex(index);
     }
   }
+
+  /// `ride_cache`가 지금 꼴이 된 스키마.
+  static const _rideCacheSince = 6;
 
   Future<void> _writeVersion(int version) =>
       customStatement('PRAGMA user_version = $version');

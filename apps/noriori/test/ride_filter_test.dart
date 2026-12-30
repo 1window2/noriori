@@ -52,6 +52,35 @@ List<RideSummary> _sorted(List<RideSummary> rides, RideSort sort) =>
     arrangeRides(rides, RideQuery(sort: sort), tonesOf: _none).rides;
 
 void main() {
+  test('탑승일 정렬은 글자가 아니라 될 수 있는 첫날과 끝날로 견준다. 읽을 수 없는 날짜는 모름과 같다', () {
+    final rides = [
+      _ride('5월15일', date: '2026-05-15'),
+      _ride('5월', date: '2026-05-XX'),
+      _ride('12월1일', date: '2026-12-01'),
+      _ride('그해', date: '2026-XX-XX'),
+      _ride('이상', date: '2026-5'),
+    ];
+    expect(_ids(_sorted(rides, const RideSort(descending: false))), ['그해', '5월', '5월15일', '12월1일', '이상']);
+    expect(_ids(_sorted(rides, const RideSort())), ['12월1일', '5월15일', '5월', '그해', '이상']);
+    // 같은 거리면 최근에 탄 것부터다. 이때도 같은 비교다
+    expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.distance))), ['12월1일', '5월15일', '5월', '그해', '이상']);
+    expect(_ids(oldestFirst(rides)), ['그해', '5월', '5월15일', '12월1일', '이상']);
+  });
+
+  test('여정의 기록은 될 수 있는 첫날이 이른 것부터이고, 같으면 끝날과 만든 차례, 날짜를 모르면 만든 차례와 상관없이 맨 뒤다', () {
+    final rides = [
+      _ride('모름', created: 1),
+      _ride('여름', date: '2019-07-01', created: 9),
+      _ride('그해', date: '2019-XX-XX', created: 8),
+      _ride('첫날', date: '2019-01-01', created: 7),
+      _ride('첫날 나중', date: '2019-01-01', created: 12),
+      _ride('앞 해', date: '2018-12-31', created: 20),
+      _ride('모름 나중', created: 30),
+    ];
+    expect(_ids(oldestFirst(rides)), ['앞 해', '첫날', '첫날 나중', '그해', '여름', '모름', '모름 나중']);
+    expect(_ids(oldestFirst(rides.reversed.toList())), ['앞 해', '첫날', '첫날 나중', '그해', '여름', '모름', '모름 나중']);
+  });
+
   group('정렬', () {
     final rides = [
       _ride('a', date: '2024-03-02', km10: 100, created: 3, updated: 30),

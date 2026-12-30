@@ -3061,5 +3061,10 @@
 "node": "n_susukino_sapporo_city",
 "with": "n_tanukikoji",
 "why": "札幌市交通事業振興公社 路面電車旅客営業規則 第20条·別表3: 「別表３乗継ぎする駅等の指定」 (https://www.stsp.or.jp/wp-content/uploads/2024/11/eigyokisoku202412.pdf) (환승 쌍 재대조 2026-12-23)"
+},
+{
+"node": "n_otemachi_ekimae_iyotetsu",
+"with": "n_otemachi_iyotetsu",
+"why": "정류장「大手町駅前」, 같은 사업자가 그 역(高浜線 大手町駅) 앞 정류장으로 이름 붙이고 노선도에서 高浜線 IY09 大手町와 맞닿게 그림 (https://www.iyotetsu.co.jp/railbus/timetable/map/railway.pdf, 2026-12-29 열람)"
 }
 ]

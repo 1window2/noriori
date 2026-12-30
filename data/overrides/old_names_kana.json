@@ -3284,13 +3284,10 @@
 "kana": "ますなが",
 "source": "지명 읽기(역 이름 자체 가나 아님): 日本郵便 郵便番号データ KEN_ALL (utf_ken_all.zip, 2026-11-08 取得) https://www.post.japanpost.jp/service/search/zipcode/download/utf-zip.html (3차 대조 r3 misc1, 신뢰 중간)"
 },
+"n_nishitetsu_hakata|新博多": {"kana": "しんはかた", "source": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 쪽 그림 240 https://dl.ndl.go.jp/pid/1207554/1/240 (3차 대조 r3 misc1, 신뢰 높음)"},
 "n_chidoribashi_kaizuka|新博多": {
 "kana": "しんはかた",
 "source": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 쪽 그림 240 https://dl.ndl.go.jp/pid/1207554/1/240 (3차 대조 r3 misc1, 신뢰 높음)"
-},
-"n_chidoribashi_kaizuka|西鉄博多": {
-"kana": "にしてつはかた",
-"source": "합성 읽기: 합성: 西鉄(にしてつ, 회사 약칭) + 博多(はかた). 역 이름 자체 가나 근거 못 찾음 (3차 대조 r3 misc1, 신뢰 중간)"
 },
 "n_chitetsu_building_mae|桜町": {
 "kana": "さくらまち",
@@ -3742,7 +3739,6 @@
 "n_anamizu|のと穴水": {"kana": "のとあなみず", "source": "합성 읽기: のと(히라가나 그대로) + 穴水(あなみず, 노리츠부시·같은 노드 지금 이름). 沼宮内 선례처럼 두 부분 모두 근거 있음 (10회차 G2 2026-11-16; audit4 chubu_2-004)"},
 "n_okinami|立戸の浜": {"kana": "たつどのはま", "source": "노리츠부시 能登線(国鉄) 표 「立戸の浜」 읽기 たつどのはま(같은 노드 노선 한정 행, kana.json node:立戸の浜과 같음). N05 행에 붙던 읽기를 손 개칭 행으로 옮김 (10회차 G2 2026-11-16; audit4 chubu_2-005)"},
 "n_biwako_hamaotsu|浜大津東口": {"kana": "はまおおつひがしぐち", "source": "합성 읽기: 浜大津(はまおおつ, 같은 노드 옛 이름 old_names) + 東口(ひがしぐち). 옛 n_hamaotsu 행(3차 대조 r3 misc1)의 같은 합성을 石坂線 역 노드로 옮김 (10회차 G2 2026-11-16; audit4 kinki_1-02)"},
-"n_ueda_ueda|電鉄上田": {"kana": "でんてつうえだ", "source": "ja.wikipedia 上田駅 rev110964436 上田交通 電鉄上田駅 「よみがな = でんてつうえだ」·1955-08-08 独立·1972-02-19 廃止(중간) + railforum 『昭和時代』 45117행 「電鉄上田 でんてつうえ」(가나 칸에서 잘림, 앞부분 일치) 1955.08.08~1972.02.20(중간, 독립). 끝 「だ」는 上田 うえだ (11회차 R·S1)"},
 "n_kintetsu_yokkaichi|近畿日本四日市": {"kana": "きんきにっぽんよっかいち", "source": "停車場一覧 昭和41年(NDL pid 1873236) 색인 「近畿日本四日市 きんきにつぽんよつかいち」(높음) + railforum 『昭和時代』 61471행 「近畿日本四 きんきにっぽ」·67756행 「近鉄四日市 きんてつよっ」(っ 자리, 중간). n_asunarou_yokkaichi의 같은 이름 읽기와 같음 (11회차 R·S1)"},
 "n_bunkyokuyakushomae|春日町": {"kana": "かすがちょう", "source": "『東京市統計年表』 第24回(1928, NDL pid 1448330, 인터넷 공개) 시영 전차 停留場及營業線路 표 lab 전문 page 675 「Otsukaekimai to Kasugacho」; 第25回(1929, pid 1448372) page 723 같은 구간; 第7回(1911, pid 806549) 「神保町春日町間 … Kasugacho」 + 『さむもあこんぽじしゃん』1923(NDL pid 919722, lab page 91) 「This is a Waseda … car, … you must get a Mita at Kasugacho. 此の電車は早稻田行ですから,三田へ行くには乘換切符」(전차 갈아타기 문장, lab 검색 하이라이트) + railforum 『昭和時代』 기간 목록 텍스트 29477행 「春日町 かすがちょう」 1943.07.01~1945.--.-- 이웃 富坂上 (11회차 R4)"},
 "n_mukogaoka_2_chome|本郷肴町": {"kana": "ほんごうさかなまち", "source": "『東京市統計年表』 第24回(pid 1448330) page 675 「Hongo Sakanamachi to Hakusanue」, 第20回(pid 974762, lab 검색 page 715) 「Roppongi to Aoyama 6 chome Hongo Sakanamachi」 + railforum 『昭和時代』 기간 목록 텍스트 29453행 「本郷肴町 ほんごうさか」 1943.07.01~1944.10.05 이웃 向丘一丁目 (11회차 R4)"},
@@ -4028,7 +4024,7 @@
 "n_ogura_nishi_nippon|中町": {"kana": "なかまち", "source": "railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92296 「なかまち」(春ノ町/緑町 사이) (중간, 같은 사이트 목록은 하나로 셈) (5회차 2026-11-23) / 둘째 근거로 유지 확정(서로 독립인 중간 둘): 『車内サービス研究』1934 (NDL PID 1224434, 정류장 이름 가나 나열) 北九州 「中町-なかまち」(コマ156), 北九州線 줄 「…にしまえだ みどりまち なかまち はるのまち…」(コマ157) ; railforum 私鉄・国鉄停車場一覧(기존 근거, 『停車場変遷大事典』과 한 계통) (12회차 B3 2026-12-15)"},
 "n_seitetsunishimommae|緑町": {"kana": "みどりまち", "source": "railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92297 「みどりまち」(中町/西前田 사이) (중간, 같은 사이트 목록은 하나로 셈) (5회차 2026-11-23) / 둘째 근거로 유지 확정(서로 독립인 중간 둘): 『車内サービス研究』1934 (NDL PID 1224434, 정류장 이름 가나 나열) 北九州線 줄 「…にしまえだ みどりまち なかまち…」(コマ157) ; railforum 私鉄・国鉄停車場一覧(기존 근거, 『停車場変遷大事典』과 한 계통) (12회차 B3 2026-12-15)"},
 "n_shikadaigakumae|運動場前": {"kana": "うんどうじょうまえ", "source": "railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92459 「うんどうじょうまえ」(グラウンド前/遊園前 사이) (중간, 같은 사이트 목록은 하나로 셈) (5회차 2026-11-23) / 고정 합성어 읽기 확정 규칙(2026-12-15, 12회차, DESIGN §9.1.1 「X駅前」 선례 확장): 이름 전체가 보통 낱말·시설명·숫자로 된 고정 합성어 정류장은 표준 사전 읽기를 둘째 근거로 세어 정류장 자료 하나와 맞으면 확정 → 단독 근거 표시를 걷음"},
-"n_shiritsumojibyoimmae|市民病院前": {"kana": "しみんびょういんまえ", "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음 — 5회차 사용자 결정으로 반영): railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92516 「しみんびょういんまえ」(小森江/門司市民病院前 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거: NAIST IPADIC 낱말 읽기(단일) 「市民 シミン·病院」(참고(사전)) + 전국 GTFS 같은 이름 정류장 읽기가 하나뿐 — 보통 낱말이라 사전 읽기 하나를 둘째로 셈 (8회차 2026-12-01)"},
+"n_shiritsumojibyoimmae|門司市民病院前": {"kana": "もじしみんびょういんまえ", "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음 — 5회차 사용자 결정으로 반영): railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92516 「しみんびょういんまえ」(小森江/門司市民病院前 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거: NAIST IPADIC 낱말 읽기(단일) 「市民 シミン·病院」(참고(사전)) + 전국 GTFS 같은 이름 정류장 읽기가 하나뿐 — 보통 낱말이라 사전 읽기 하나를 둘째로 셈 (8회차 2026-12-01)"},
 "n_showa_nishi_nippon|昭和町": {"kana": "しょうわまち", "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음 — 5회차 사용자 결정으로 반영): railforum: railforum 『私鉄・国鉄停車場一覧1953.09.30』(railforum.jp/ftrain/public/dl/sk_teishajo/停車場一覧19530930.pdf) 「しょうわまち」(到津車庫前/七条 사이); railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92277 「しょうわまち」(到津車庫前/七条 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23)"},
 "n_tatemachi_nishi_nippon|田町裏": {"kana": "たまちうら", "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음 — 5회차 사용자 결정으로 반영): railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92250 「たまちうら」(大門/竪町 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거(7회차 2026-11-29): OpenStreetMap 카나 표기 「田町 たまち」(OSM node/8487501929 田町 quarter たまち Tamachi (0.35 km)) ; 주소 베이스 레지스트리(ABR, Geolonia v2 사본) 「田町 タマチ」(아드레스·베이스·레지스트리(Geolonia v2 사본) 福岡県_北九州市小倉北区 田町 (0.36 km)) ; GeoNames 「田町 Tamachi」(GeoNames 1850765 Tamachi (P.PPL) (0.23 km))"},
 "n_yuemmaebasueigyosho|到津車庫前": {"kana": "いとうづしゃこまえ", "source": "근거 둘(8회차): railforum: railforum 『私鉄・国鉄停車場一覧1953.09.30』(railforum.jp/ftrain/public/dl/sk_teishajo/停車場一覧19530930.pdf) 「いとうづしゃこまえ」(遊園前/昭和町 사이); railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행92268 「いとうづしゃこまえ」(到津橋/昭和町 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거: 주소 베이스 레지스트리(디지털청, Geolonia v2 사본) 福岡県_北九州市小倉北区 「上到津 カミイトウヅ」 「到津 いとうず (0.3 km)」 ; GeoNames 10316667 「上到津 かみいとうづ」 「到津 いとうず (0.57 km)」 (8회차 B)"},
@@ -4442,5 +4438,6 @@
 "n_shimoishibikimachi|中石引町": {"kana": "なかいしびきまち", "source": "railforum 昭和時代 停車場一覧 金沢市内線 읽기"},
 "n_ohiguchi|小坂町": {"kana": "こさかまち", "source": "railforum 昭和時代 停車場一覧 金沢市内線 읽기"},
 "n_ichibanchoyubinkyokumae|一番町中央郵便局前": {"kana": "いちばんちょうちゅうおうゆうびんきょくまえ", "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음): 私鉄国鉄停車場一覧 昭和時代(railforum) p.126 「一番町中央郵便局前 いちばんちょうちゅうおうゆうびんきょくまえ」"},
-"n_gurando_dori|グランド前": {"kana": "ぐらんどまえ", "source": "글자 그대로(カタカナ + 前). 이웃 이름 グランド通 ぐらんどどおり, 다른 쪽 이름 『高知年鑑』 1953 NDL 2975748 「電停グラウンド前」"}
+"n_gurando_dori|グランド前": {"kana": "ぐらんどまえ", "source": "글자 그대로(カタカナ + 前). 이웃 이름 グランド通 ぐらんどどおり, 다른 쪽 이름 『高知年鑑』 1953 NDL 2975748 「電停グラウンド前」"},
+"n_okurayama_kobe_tram|大倉山公園": {"kana": "おおくらやまこうえん", "source": "지금 이름 大倉山(おおくらやま)과 公園(こうえん)의 보통 읽기. 정류장 앞 공원의 이름 (2026-12-29)"}
 }

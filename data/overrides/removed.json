@@ -166,6 +166,8 @@
  "line_stop:l_otemachi_line|n_otemachi_iyotetsu": "노드 나눔(node_split.json): l_otemachi_line 정차는 새 노드 n_otemachi_ekimae_iyotetsu(大手町)로 옮김. 원 노드는 l_takahama_line 쪽",
  "line_stop:l_aki_line|n_gomenmachi_tosaden_kotsu": "노드 나눔(node_split.json): l_aki_line 정차는 새 노드 n_gomenmachi_aki_line(後免町)로 옮김. 원 노드는 l_gomen_line 쪽",
  "line_stop:l_shimizushinai_line|n_shin_shimizu": "노드 나눔(node_split.json): l_shimizushinai_line 정차는 새 노드 n_shin_shimizu_shinai(新清水)로 옮김. 원 노드는 l_shizuoka_shimizu_line 쪽",
+ "archive_line:a_kitakyushu_railway": "열람 전용 중복 회사 행: 北九州鉄道의 노선은 기록 노선 l_chikuhi_line로 들어감 (archive_lines.json drop, 2026-12-27)",
+ "archive_line:a_kyushudento_railway": "열람 전용 중복 회사 행: 九州電灯鉄道의 노선은 기록 노선 l_kantsu_line 등으로 들어감 (archive_lines.json drop, 2026-12-27)",
  "archive_line:a_ikasa_railway_kannabe_line": "열람 전용 중복: 기록 노선 l_kannabe_line로 들어감 (archive_lines.json drop)",
  "archive_line:a_tobunikkokosaku_railway_line": "열람 전용 중복: 기록 노선 l_nikko_cable_line로 들어감 (archive_lines.json drop)",
  "archive_line:a_akagitozan_railway": "열람 전용 중복: 기록 노선 l_akagi_tozan_railway로 들어감 (archive_lines.json drop)",
@@ -616,7 +618,6 @@
  "line_stop:l_kitakyushu_line|n_kurosaki_ekimae_nishi_nippon": "北九州線 黒崎駅前는 합친 노드 n_kurosaki_ekimae로 (7회차 구조 2026-11-14; r6out/B kyushu_1-001·kyushu_2-015)",
  "line_stop:l_kitakyushu_line|n_nishi_kurosaki_nishi_nippon": "北九州線 西黒崎는 합친 노드 n_nishi_kurosaki로 (7회차 구조 2026-11-14; r6out/B kyushu_1-001·kyushu_2-015)",
  "line_stop:l_kitakyushu_line|n_kumanishi_nishi_nippon": "北九州線 熊西는 합친 노드 n_kumanishi로 (7회차 구조 2026-11-14; r6out/B kyushu_1-001·kyushu_2-015)",
- "hub:hub_chidoribashi_kaizuka": "千鳥橋 세 노드를 n_chidoribashi_kaizuka 하나로 합쳐 환승 묶음이 필요 없어짐(한 노드, U04) (7회차 구조 2026-11-14)",
  "hub:hub_hakatachikkomae": "博多築港前 두 노드를 n_hakatachikkomae 하나로 합쳐 환승 묶음이 필요 없어짐(한 노드, U04) (7회차 구조 2026-11-14)",
  "hub:hub_kumanishi": "熊西 두 노드(北九州線·筑豊電気鉄道)를 n_kumanishi 하나로 합쳐 환승 묶음이 필요 없어짐(공용 선로 한 벌, U03·U04) (7회차 구조 2026-11-14)",
  "node:n_honmachi_2_chome": "공개 ID 개명 → n_honmachi_3_chome_takasaki_line_tobu: 東武 高崎線(伊香保軌道) 本町三丁目의 ID가 2_chome(옆 本町二丁目은 n_honmachi_2_chome_takasaki_line_tobu). n_honmachi_3_chome은 다른 本町三丁目이 써서 같은 노선 꼬리 (3회차 전수 점검 kanto_3-17, 2회차 kanto_3-23·결정 U12)",
@@ -915,5 +916,10 @@
  "hub:hub_shitennoji_mae_yuhigaoka": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
  "hub:hub_sotokanda_5_chome": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
  "hub:hub_toyocho": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
- "hub:hub_yoyogi_hachiman": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)"
+ "hub:hub_yoyogi_hachiman": "환승 쌍 대조(2026-12-23)로 이 묶음의 쌍이 모두 빠졌거나 묶음의 대표 역이 바뀜(docs/research/transfer-pairs-out.csv)",
+ "line_stop:l_odawarashinai_line|n_odawara_odakyu_hakone": "노드 나눔(node_split.json): 小田原市内線의 小田原은 역 앞 도로의 정류장이라 새 노드 n_odawara_shinai로 옮김 (역 묶음·환승 전수 감사 2026-12-29)",
+ "hub:hub_akabane": "JR 赤羽와 都電 赤羽는 떨어진 다른 시설이고 환승의 근거가 없어 쌍을 뺌(hub_split.json) (역 묶음·환승 전수 감사 2026-12-29)",
+ "hub:hub_namamugi": "京急 生麦와 横浜市電 生麦는 떨어진 다른 시설이고 환승의 근거가 없어 쌍을 뺌(hub_split.json) (역 묶음·환승 전수 감사 2026-12-29)",
+ "hub:hub_chofu": "長府와 山陽電気軌道 長府駅前의 묶음을 갈라 묶음의 이름이 hub_chofu_sanyo로 바뀜(쌍은 그대로) (역 묶음·환승 전수 감사 2026-12-29)",
+ "hub:hub_kasuganomichi": "阪急와 阪神의 春日野道 묶음을 갈라 묶음의 이름이 hub_kasuganomichi_2로 바뀜(市電–阪神 쌍은 그대로) (역 묶음·환승 전수 감사 2026-12-29)"
 }

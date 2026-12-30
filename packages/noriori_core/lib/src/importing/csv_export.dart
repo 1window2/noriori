@@ -8,8 +8,8 @@ import '../ids.dart';
 import '../name/name_lookup.dart';
 import '../network/leg_line.dart';
 import '../network/network.dart';
-import '../network/network_data.dart';
 import '../network/route_resolver.dart';
+import '../records/leg_rules.dart';
 import '../records/record.dart';
 import 'cp932.dart';
 import 'csv_import.dart';
@@ -174,6 +174,7 @@ final class CsvExporter {
       direction: leg.direction,
       asOf: asOf == null ? null : DateSpan.parse(asOf),
       resolveUnknown: leg.resolveUnknown,
+      stored: true,
     );
   }
 
@@ -554,19 +555,10 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
       );
       continue;
     }
-    // 구간 칸도 날짜·ID와 같이 꼴을 본다: 차례 번호는 0 이상, 방향은 두 값, 경로 기준일은 하루 (9회차 4차 점검 R4B-11).
-    // 틀린 값을 그대로 넣으면 저장은 되고 뒤의 해석·내보내기가 그 값을 날짜로 읽다 던진다
+    // 구간 칸도 날짜·ID와 같이 꼴을 본다. 백업 파일과 같은 검사다 (9회차 4차 점검 R4B-11)
     final seq = int.parse(cell(row, 'leg_seq') ?? '0');
-    if (seq < 0) throw FormatException('leg_seq가 음수다: $at행');
     final direction = cell(row, 'direction');
-    if (direction != null && direction != seqUp && direction != seqDown) throw FormatException('direction을 읽을 수 없다: $at행', direction);
-    final String? asOf;
-    try {
-      asOf = fileDate(cell(row, 'resolve_as_of'));
-    } on FormatException catch (error) {
-      throw FormatException('resolve_as_of를 읽을 수 없다: $at행', error.source);
-    }
-    if (asOf != null && !DateSpan.parse(asOf).isDay) throw FormatException('resolve_as_of가 하루가 아니다: $at행', asOf);
+    final asOf = checkLegCells(seq: seq, direction: direction, resolveAsOf: cell(row, 'resolve_as_of'), where: '$at행');
     (legs[id] ??= []).add((
       row,
       RideLeg(
@@ -590,22 +582,16 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
     rides: [
       for (final MapEntry(:key, :value) in legs.entries)
         () {
-          // 표 계산 앱에서 행을 정렬해 저장한 파일도 구간 순서는 leg_seq다. 겹치는 번호와 빈 ID는 파일이 잘못된 것이다(9회차 점검 A21)
-          value.sort((a, b) => a.$2.seq.compareTo(b.$2.seq));
-          for (var i = 0; i < value.length; i++) {
-            final leg = value[i].$2;
-            if (i > 0 && leg.seq == value[i - 1].$2.seq) throw FormatException('leg_seq가 겹친다: $key');
-            if (leg.lineId.value.isEmpty || leg.routeId.value.isEmpty || leg.fromNode.value.isEmpty || leg.toNode.value.isEmpty) {
-              throw FormatException('구간의 ID가 비었다: $key');
-            }
-          }
-          final row = value.first.$1;
+          // 겹치는 번호와 빈 ID는 파일이 잘못된 것이다(9회차 점검 A21)
+          final sorted = checkedLegs([for (final (_, leg) in value) leg], where: key);
+          // 기록의 칸은 첫 구간의 행에 있는 값이다
+          final row = value.firstWhere((pair) => identical(pair.$2, sorted.first)).$1;
           final created = _created(cell(row, 'created_at'));
           final transfers = cell(row, 'transfer_nodes');
           final service = cell(row, 'service_id');
           return Ride(
             rideId: RideId(key),
-            legs: [for (final (_, leg) in value) leg],
+            legs: sorted,
             datasetVersion: cell(row, 'dataset_version') ?? '',
             createdAt: created,
             updatedAt: _beforeAnyBackup,

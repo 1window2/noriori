@@ -76,7 +76,7 @@ void main() {
       testWidgets('앱 안 ($brightness)', (tester) async {
         await tester.pumpWidget(_app(const Scaffold(body: WidgetErrorFallback()), brightness: brightness));
         expect(find.byIcon(Icons.error_outline), findsOneWidget);
-        expect(findShown(t.app.loadFailed), findsOneWidget);
+        expect(findShown(t.app.reopen), findsOneWidget);
         _expectClean(tester);
       });
     }
@@ -122,6 +122,9 @@ void main() {
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       await tester.tap(button);
       expect(tapped, 1);
+      // 여기서 다시 할 수 있으므로 앱을 다시 열라고 하지 않는다
+      expect(findShown(t.app.loadFailed), findsOneWidget);
+      expect(findShown(t.app.reopen), findsNothing);
       _expectClean(tester);
     });
 

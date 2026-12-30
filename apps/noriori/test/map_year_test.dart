@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/map/map_filters.dart';
 import 'package:noriori/features/map/map_layer_ids.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -154,6 +155,11 @@ void main() {
     slide(2024);
     await waitUntil(tester, () => map.ridden.isNotEmpty);
     expect(map.ridden, first.edges);
+    final year2024 = jsonEncode(yearFilter(2024).last);
+    // 그해에 없던 선로는 칠하지 않는다: 탄 선의 필터도 그해 조건을 갖는다
+    for (final layer in [riddenJrLayer, riddenOtherLayer, riddenClosedLayer]) {
+      expect(jsonEncode(map.filters[layer]), contains(year2024), reason: layer);
+    }
 
     // 켜 둔 채 기록이 늘면 따라온다
     slide(2026);
@@ -161,6 +167,21 @@ void main() {
     await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: [second.ride])));
     await waitUntil(tester, () => map.ridden.length > first.edges.length);
     expect(map.ridden, {...first.edges, ...second.edges});
+    slide(2024);
+    await waitUntil(tester, () => map.ridden.length == first.edges.length);
+
+    // 「승차만」의 역도 그해까지 탄 구간의 것만이다. 이듬해 탄 역이 선 없는 땅에 떠 있지 않다
+    Set<int> sites(Set<int> edges) => {for (final node in publicNodesOfEdges(network, edges)) ?network.siteOf(node)};
+    final chip = find.text(AppLocale.ko.buildSync().map.chip.ridden);
+    await tester.tap(chip);
+    await waitUntil(tester, () => _FakeMap._numbers(map.filters[stationLayer]).isNotEmpty);
+    expect(sites(first.edges), isNotEmpty);
+    expect(_FakeMap._numbers(map.filters[stationLayer]), sites(first.edges));
+    expect(sites(second.edges).difference(sites(first.edges)), isNotEmpty);
+    slide(2026);
+    await waitUntil(tester, () => _FakeMap._numbers(map.filters[stationLayer]).length > sites(first.edges).length);
+    expect(_FakeMap._numbers(map.filters[stationLayer]), sites({...first.edges, ...second.edges}));
+    await tester.tap(chip);
     slide(2024);
     await waitUntil(tester, () => map.ridden.length == first.edges.length);
 

@@ -13,4 +13,4 @@
 | 옮긴 근거 | 읽기 행이 없는 근거 행은 [../kana-evidence-archive.json](../kana-evidence-archive.json), 곁 파일로 못 옮긴 근거는 [../override-evidence-archive.json](../override-evidence-archive.json), 규칙상 정상으로 닫은 회귀 사례는 [../regression-cases-archive.json](../regression-cases-archive.json) | 2026-12-04 | 9회차 | 도구가 읽거나 쓰는 파일(이름 고정) |
 | 지운 보정 행 | 묶음마다 규칙 한 줄·커밋·건수만 색인에 두고 원문은 git 기록으로 | 2026-12-08 | 10-2회차 | [../removed-override-rows.md](../removed-override-rows.md) |
 | 생성기 정리 | 재생성으로 원본에 생긴 보정 행은 지움(행의 why가 「재생성으로 원본에 생기면 지움」인 것). 위키 판 번호를 가진 행은 출처를 위해 남김 | 2026-11-28 | 6회차 | [docs/TODO.md](../../TODO.md) |
-| 저장소 정리 | 중복·낡은 파일은 지우고, 파일·줄끼리 어긋나면 논리적으로 더 타당한 최신 결정만 남김. 회차 기록도 항목마다 가장 근거가 센 사항과 최신 결정만 둠. 원본은 git 기록과 연구 원자료에 있음. 연구 원자료 자체는 출시 직전에 정리 | 2026-12-07 | 10-2회차 | 이 폴더와 [../README.md](../README.md). 대신함: 「연구 원자료는 docs/research에도 영구 보관」 |
+| 저장소 정리 | 중복·낡은 파일은 지우고, 파일·줄끼리 어긋나면 논리적으로 더 타당한 최신 결정만 남김. 회차 기록도 항목마다 가장 근거가 센 사항과 최신 결정만 둠. 원본은 git 기록과 연구 원자료에 있음. 연구 원자료는 2026-12-28에 정확한 중복을 정리함(지운 자리와 남긴 자리의 표는 연구 원자료 `90_quarantine/removed_2026-12-28/`) | 2026-12-07 | 10-2회차 | 이 폴더와 [../README.md](../README.md). 대신함: 「연구 원자료는 docs/research에도 영구 보관」 |

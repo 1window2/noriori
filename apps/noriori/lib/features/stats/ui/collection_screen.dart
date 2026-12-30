@@ -49,20 +49,41 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     final held = ref.watch(heldBadgesProvider).value ?? const <String>{};
     final nodes = ref.watch(riddenNodesProvider).value ?? const <String>{};
     final stations = nodes.map(network.groupOf).toSet().length;
+    final today = ref.watch(todayProvider);
+    // 배지는 남았는데 현행 점수가 없는 것(다 폐지되었거나 다른 회사로 넘어감). 통계의 배지 수와 칸 수가 맞도록 완주한 칸 뒤에 이름순으로 둔다
+    List<_Cell> withGone(List<CollectionItem<String>> items, _Cell Function(CollectionItem<String> item) cell, List<_Cell> gone) => [
+          for (final item in items) if (item.complete) cell(item),
+          ...gone..sort((a, b) => a.name.compareTo(b.name)),
+          for (final item in items) if (!item.complete) cell(item),
+        ];
+    Iterable<String> goneOf(String Function(String id) badge, Map<String, Score> scores) {
+      final prefix = badge('');
+      return [for (final key in held) if (key.startsWith(prefix)) key.substring(prefix.length)].where((id) => !scores.containsKey(id));
+    }
+
     final cells = switch (_group) {
-      _Group.lines => [
-          for (final item in collectionItems(current.byLine, held: {for (final key in current.byLine.keys) if (held.contains(lineBadge(key))) key}))
-            _Cell(
-              name: nameIn(book.lines, item.key),
-              score: item.score,
-              complete: item.complete,
-              onTap: () => context.push('/line/${item.key}'),
-            ),
-        ],
-      _Group.operators => [
-          for (final item in collectionItems(current.byOperator, held: {for (final key in current.byOperator.keys) if (held.contains(operatorBadge(key))) key}))
-            _Cell(name: nameIn(book.operators, item.key), score: item.score, complete: item.complete),
-        ],
+      _Group.lines => withGone(
+          collectionItems(current.byLine, held: {for (final key in current.byLine.keys) if (held.contains(lineBadge(key))) key}),
+          (item) => _Cell(
+            name: nameIn(book.lines, item.key),
+            score: item.score,
+            complete: item.complete,
+            onTap: () => context.push('/line/${item.key}'),
+          ),
+          [
+            for (final id in goneOf(lineBadge, current.byLine))
+              _Cell(
+                name: nameIn(book.lines, id),
+                note: lineAbolished(network, id, today: today) ? t.closed : null,
+                onTap: network.routesOfLine(id).isEmpty ? null : () => context.push('/line/$id'),
+              ),
+          ],
+        ),
+      _Group.operators => withGone(
+          collectionItems(current.byOperator, held: {for (final key in current.byOperator.keys) if (held.contains(operatorBadge(key))) key}),
+          (item) => _Cell(name: nameIn(book.operators, item.key), score: item.score, complete: item.complete),
+          [for (final id in goneOf(operatorBadge, current.byOperator)) _Cell(name: nameIn(book.operators, id))],
+        ),
       _Group.prefs => [
           for (final item in collectionItems(prefs, held: {for (final key in prefs.keys) if (held.contains(prefBadge(key))) key}))
             _Cell(name: context.t.prefNames[item.key - 1], score: item.score, complete: item.complete),
@@ -113,9 +134,10 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                       // 칸은 정사각이되, 큰 글자에서는 이름 3줄과 퍼센트가 들어갈 만큼 높인다. 못 박으면 셋째 줄이 잘린다
                       final text = Theme.of(context).textTheme;
                       final scaler = MediaQuery.textScalerOf(context);
-                      double lineOf(TextStyle? style, double size) => scaler.scale((style?.fontSize ?? size) * (style?.height ?? 1.3));
+                      // 줄은 정수 높이로 놓인다. 올려 세지 않으면 큰 글자에서 1~2dp가 모자란다
+                      double lineOf(TextStyle? style, double size) => scaler.scale((style?.fontSize ?? size) * (style?.height ?? 1.3)).ceilToDouble();
                       final side = (box.maxWidth - 16 * 2 - 8 * 2) / 3;
-                      final need = 8 * 2 + lineOf(text.bodySmall, 12) * 3 + 4 + lineOf(text.labelSmall, 11);
+                      final need = _Cell.inset.vertical + lineOf(text.bodySmall, 12) * 3 + 4 + lineOf(text.labelSmall, 11);
                       return GridView.count(
                         crossAxisCount: 3,
                         mainAxisSpacing: 8,
@@ -187,10 +209,18 @@ class _ClosedList extends ConsumerWidget {
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({required this.name, required this.score, this.complete, this.onTap});
+  const _Cell({required this.name, this.score, this.complete, this.note, this.onTap});
+
+  /// 다 타지 않은 칸의 안쪽 여백. 아래에 가는 막대가 들어갈 자리를 둔다. 칸의 높이도 이것으로 셈한다
+  static const inset = EdgeInsets.fromLTRB(8, 8, 8, 14);
 
   final String name;
-  final Score score;
+
+  /// 현행 점수. 없으면 지금은 없어진 노선·회사의 배지라 완주 테두리도 막대도 없다
+  final Score? score;
+
+  /// 없어진 노선의 이름 아래 글(「폐선」)
+  final String? note;
 
   /// 배지를 지녔는가. 정하지 않으면 지금 완주했는지로 본다
   final bool? complete;
@@ -200,9 +230,11 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final done = complete ?? score.complete;
+    final score = this.score;
+    final done = score != null && (complete ?? score.complete);
+    final under = score == null ? note : done ? null : percentLabel(score);
     // 완주한 칸은 퍼센트 글이 없고 테두리만 달라진다. 읽는 글에는 상태를 적는다
-    final spoken = '$name, ${done ? context.t.stats.kpi.complete : percentLabel(score)}';
+    final spoken = [name, if (done) context.t.stats.kpi.complete else ?under].join(', ');
     final tap = onTap;
     final cell = Material(
       color: tokens.paper,
@@ -214,8 +246,7 @@ class _Cell extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          // 다 타지 않은 칸은 아래에 가는 막대가 들어갈 자리를 둔다
-          padding: done ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(8, 8, 8, 14),
+          padding: done || score == null ? const EdgeInsets.all(8) : inset,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 4,
@@ -223,9 +254,9 @@ class _Cell extends StatelessWidget {
               Flexible(
                 child: LayoutBuilder(builder: (context, box) {
                   // 좁은 칸이라 낱말 가운데서 끊긴 이름이 눈에 띈다. 긴 로마자 낱말은 줄이고, 한국어는 낱말이 다 들어가면 낱말 단위로 접는다
-                  final style = fitLongWord(context, name, text.bodySmall?.copyWith(fontWeight: done ? FontWeight.w700 : FontWeight.w500), box.maxWidth);
+                  final (shown, style) = fitNameWithin(context, name, text.bodySmall?.copyWith(fontWeight: done ? FontWeight.w700 : FontWeight.w500), box.maxWidth, maxLines: 3);
                   return Text(
-                    nameWithin(context, name, style, box.maxWidth, maxLines: 3),
+                    shown,
                     textAlign: TextAlign.center,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
@@ -233,15 +264,15 @@ class _Cell extends StatelessWidget {
                   );
                 }),
               ),
-              if (!done)
-                Text(percentLabel(score), style: text.labelSmall?.copyWith(color: tokens.textMuted)),
+              if (under != null)
+                Text(under, style: text.labelSmall?.copyWith(color: tokens.textMuted)),
             ],
           ),
         ),
       ),
     );
     // 다 타지 않은 칸은 맨 아래에 다른 화면과 같은 진행 막대를 가늘게 깐다
-    final body = done
+    final body = done || score == null
         ? cell
         : Stack(
             children: [

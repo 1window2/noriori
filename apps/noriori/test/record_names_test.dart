@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/shown_name.dart' show trainTag;
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/controller/import_controller.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -22,6 +23,25 @@ final class _Ready extends ImportController {
 }
 
 void main() {
+  test('열차 이름에 종별이 다른 말로 이미 있으면 태그를 붙이지 않는다', () {
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+    for (final (locale, kind, name, tag) in const [
+      (AppLocale.en, 'ltd_exp', 'Kyushu Odan Tokkyu', null),
+      (AppLocale.en, 'ltd_exp', 'Fujisan Express', null),
+      (AppLocale.en, 'ltd_exp', 'Morning Express Takamatsu', null),
+      (AppLocale.en, 'ltd_exp', 'μSKY Limited Express', null),
+      (AppLocale.en, 'rapid', 'Holiday-Kaisoku-Okutama', null),
+      (AppLocale.en, 'ltd_exp', 'Haruka', 'Ltd. Exp.'),
+      (AppLocale.en, 'rapid', 'Miyako', 'Rapid'),
+      (AppLocale.ko, 'ltd_exp', '하루카', '특급'),
+      (AppLocale.ja, 'rapid', 'ホリデー快速おくたま', null),
+      (AppLocale.ja, 'ltd_exp', 'はるか', '特急'),
+    ]) {
+      LocaleSettings.setLocaleSync(locale);
+      expect(trainTag(kind, name), tag, reason: '$locale $name');
+    }
+  });
+
   for (final locale in [AppLocale.ko, AppLocale.en, AppLocale.ja]) {
     test('삭제한 기록·역 방문·가져오기 중복의 이름은 기록 목록과 같다 (${locale.languageCode})', skip: noPack, () async {
       final rig = await RealPack.open();

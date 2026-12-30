@@ -7,11 +7,14 @@ HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dir
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
 from common import decode_polyline
+from line_ends import point_gap_m
+from line_audit import shared_pairs
 B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')
 C=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8'))['cases']
 m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.join(B,'names.sqlite'))
 NM=collections.defaultdict(list)
 for t,i,lg,x,k,li,vf,vt in n.execute('select entity_type,entity_id,lang,text,kana,line_id,valid_from,valid_to from name'):NM[t,i].append((lg,x,k,li,vf,vt))
+for t,i,lg,x,k in m.execute('select entity_type,entity_id,lang,text,kana from hidden_name'):NM[t,i].append((lg,x,k,None,None,None))   # 팩에 넣지 않는 화물선·계통의 이름
 def base(t,i,lg):return next((r for r in NM[t,i] if r[0]==lg and not r[3] and not r[4] and not r[5]),None)
 # 이름 행의 출처 (nmrow 사례의 source 칸)
 NSRC={(t,i,lg,x,li,vf,vt):s for t,i,lg,x,li,vf,vt,s in n.execute('select entity_type,entity_id,lang,text,line_id,valid_from,valid_to,source from name')}
@@ -28,6 +31,15 @@ WKP={frozenset(r_) for r_ in m.execute('select node_a,node_b from walk_pair')}
 HPP={frozenset((a,b)):(f_,t_) for a,b,f_,t_ in m.execute('select node_a,node_b,valid_from,valid_to from hub_pair')}
 # 다른 역으로 가는 환승 행: 두 역 → [(두 노선, 시작, 끝)]
 HLK=collections.defaultdict(list)
+def group_transfer(m,a,b,f,t):
+    """한 역 묶음의 두 역 a·b: 어느 한쪽의 환승 행(상대 역 빈 칸) 가운데 상대 역에 서는 노선으로 가는 행들이 [f, t)를 덮는가"""
+    lo,hi=lohi(f)[1] or '0000',lohi(t or 'ongoing')[0]
+    for x,y in ((a,b),(b,a)):
+        ls={l for (l,) in m.execute('select distinct r.line_id from route_stop s join route r on r.id=s.route_id where s.node_id=? and s.is_stop=1',(y,))};at=lo
+        for l,p,q in sorted(m.execute("select l.other_line_id,l.valid_from_lo,l.valid_to_hi from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq where l.kind='transfer' and l.other_node is null and s.node_id=?",(x,)),key=lambda r:r[1:]):
+            if l in ls and p<=at:at=max(at,q)
+        if at>=hi:return True
+    return False
 for a,b,l1_,l2_,f_,t_ in m.execute("select s.node_id,l.other_node,r.line_id,l.other_line_id,l.valid_from,l.valid_to from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq join route r on r.id=l.route_id where l.kind='transfer' and l.other_node is not null"):HLK[frozenset((a,b))].append(({l1_,l2_},f_,t_))
 ARCH=collections.defaultdict(list)
 ARCHD=collections.defaultdict(list)   # 일본어 이름 → [(계통, 개업, 폐지, km)] (5회차 flag8: 열람 전용 역 날짜 판정)
@@ -40,7 +52,7 @@ EGS=collections.defaultdict(set)
 for a,b,gs in m.execute('select from_node,to_node,geometry_source from edge'):EGS[frozenset((a,b))].add(gs)
 for a,b,km in m.execute('select e.from_node,e.to_node,k.km from edge e join edge_km k on k.edge_id=e.id'):EK[frozenset((a,b))].append(km)
 LP={(l,x,f_) for l,x,f_ in m.execute("select line_id,name_ja,valid_from from line_period where kind='name'")}
-POS={r[0]:(r[1],r[2]) for r in m.execute('select node_id,lat,lon from node_position where lat is not null')}
+POS={r[0]:(r[1],r[2],r[3]) for r in m.execute('select node_id,lat,lon,quality from node_position where lat is not null')}
 # 8회차 W1b 새 판정: 계통 위 역 km(stopkm), 계통의 노선(routeline), 그날 칸의 사업자(edgeop)
 SKM=collections.defaultdict(list)
 for rt,x,km in m.execute('select route_id,node_id,km_cum from route_stop'):SKM[rt,x].append(km)
@@ -158,6 +170,30 @@ def _doc(name):
     with open(p,encoding='utf-8') as fp:return json.load(fp)
 _PAIR=collections.defaultdict(list)
 for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_PAIR[frozenset((a_,b_))].append(e_)
+@functools.lru_cache(None)
+def _shapes():
+    """그린 선과 점의 직접 재기(shape.py). build/map_lines.json이 없으면 None"""
+    M_=_doc('map_lines.json')
+    if not M_:return None
+    sys.path.insert(0,HERE)
+    from shape import Shapes
+    O_=lambda f_:json.load(open(os.path.join(ROOT,'data','overrides',f_),encoding='utf-8'))
+    ends={e_:(a_,b_) for e_,a_,b_ in m.execute('select id,from_node,to_node from edge')};of=collections.defaultdict(set);now=collections.defaultdict(set)
+    for e_,l_,t_ in m.execute('select edge_id,line_id,valid_to from edge_attr'):
+        of[e_].add(l_)
+        if t_=='ongoing':now[e_].add(l_)
+    seq=collections.defaultdict(list)
+    for r_,e_ in m.execute('select route_id,edge_id from route_edge order by route_id,seq'):seq[r_].append(e_)
+    # 칸 짝의 상한과 노선 쌍의 상한(겹친 모든 칸의 합)은 따로 넘긴다. 노선 쌍의 합을 칸마다의 상한으로 쓰면 한 칸이 그 합만큼 늘어도 지나친다
+    T_=O_('shared_track.json');share={frozenset(r_['edges']):r_['max_overlap_m'] for r_ in T_['edges']};share_line={frozenset(r_['lines']):r_['max_overlap_m'] for r_ in T_['lines']}
+    allow={(k_,r_.get('node'),r_.get('line')):r_['max_m'] for r_ in O_('geometry_exceptions.json')+O_('geometry_open.json')['rows'] if r_.get('max_m') for k_ in r_['checks']}
+    street={l_ for (l_,) in m.execute("select id from line where type in ('tram','trolley','bus')")}
+    return Shapes(lines=M_['lines'],raw=M_['raw'],dots=M_['dots'],ends=ends,of=of,now=now,share=share,share_line=share_line,allow=allow,
+        life={e_:(f_,t_) for e_,f_,t_ in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")},
+        span={n_:(f_,t_) for n_,f_,t_ in m.execute("select node_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from route_stop where is_stop=1 group by 1")},
+        pairs={tuple(sorted(p_)) for v_ in seq.values() for p_ in zip(v_,v_[1:]) if p_[0]!=p_[1]},group=dict(m.execute('select id,group_id from node')),
+        sites={(n_,l_):c_ for l_,v_ in O_('n02_station.json')['lines'].items() for n_,c_ in v_.items()},street={e_ for e_,v_ in of.items() if v_&street},
+        wide={l_ for l_,t_ in sqlite3.connect(os.path.join(B,'names.sqlite')).execute("select entity_id,text from name where entity_type='line' and lang='ja'") if t_.endswith('新幹線')})
 def _between(a,b):
     """두 노드를 잇는 칸"""
     return _PAIR.get(frozenset((a,b)),[])
@@ -173,7 +209,7 @@ def judge(c):
     # 9회차 3차 점검 새 판정. nmrow: 이름 표의 행 하나 {etype(node·line·route·archive·operator), node(그 개체 ID), lang, text, line?, valid_to?, source?}.
     # 옛 이름·노선 한정 이름의 한국어·영어 글자와 출처를 본다(nodename은 지금 이름 행만). absent면 그 글자 행이 없어야 한다
     if k=='nmrow':
-        hit=any(r[0]==c['lang'] and r[1]==c['text'] and ('line' not in c or r[3]==c['line']) and ('valid_to' not in c or r[5]==c['valid_to']) and ('source' not in c or NSRC.get((c['etype'],c['node'],r[0],r[1],r[3],r[4],r[5]))==c['source']) for r in NM[c['etype'],c['node']])
+        hit=any(r[0]==c['lang'] and r[1]==c['text'] and ('line' not in c or r[3]==c['line']) and ('kana' not in c or r[2]==c['kana']) and ('valid_to' not in c or r[5]==c['valid_to']) and ('source' not in c or NSRC.get((c['etype'],c['node'],r[0],r[1],r[3],r[4],r[5]))==c['source']) for r in NM[c['etype'],c['node']])
         return not hit if c.get('absent') else hit
     if k=='nodename':
         b=base('node',c['node'],'ja' if c['lang']=='kana' else c['lang'])
@@ -225,7 +261,9 @@ def judge(c):
     # 환승 쌍의 기간, 그리고 두 역 사이 환승 행이 모두 그 기간 안
     if k=='hubperiod':
         f_=frozenset((c['a'],c['b']));L_=HLK.get(f_,[])
-        return HPP.get(f_)==(c['from'],c['to']) and bool(L_) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
+        # 한 묶음의 두 역은 환승 행에 상대 역을 비워 두므로(역 묶음이 상대), 한쪽 역에서 상대 역을 지나는 노선으로 가는 빈 상대 행이 쌍의 기간을 빈틈없이 덮는지 본다. 행이 사라지면 떨어진다
+        if not L_ and not(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']) and group_transfer(m,c['a'],c['b'],c['from'],c['to'])):return False
+        return HPP.get(f_)==(c['from'],c['to']) and all(lohi(a_)[0]>=c['from'] and lohi(u_ or 'ongoing')[1]<=lohi(c['to'])[1] for _,a_,u_ in L_)
     # 두 역 사이 환승 행이 모두 정한 노선을 한쪽에 둠
     if k=='hublines':
         L_=HLK.get(frozenset((c['a'],c['b'])),[]);return bool(L_) and all(set(c['lines'])&ls_ for ls_,_,_ in L_)
@@ -233,6 +271,8 @@ def judge(c):
     if k=='svhue':return [h for h,a_,b_ in m.execute('select hex,valid_from_lo,valid_to_hi from service_hue where service_id=?',(c['service'],)) if a_<=c['day']<b_]==([c['hex']] if c['hex'] else [])
     # 운행 계통이 그날(day) 전 구간에 다는 기호(service_mark). code가 null이면 줄이 없음
     if k=='svmark':return [h for h,a_,b_ in m.execute('select code,valid_from_lo,valid_to_hi from service_mark where service_id=? and route_id is null',(c['service'],)) if a_<=c['day']<b_]==([c['code']] if c['code'] else [])
+    # svpict: 글자 없는 기호(그림만)를 계통이 그날 가짐. 구간 행도 센다 (1.3.0 上越·北陸新幹線)
+    if k=='svpict':return any(a_<=c['day']<b_ for a_,b_ in m.execute('select valid_from_lo,valid_to_hi from service_mark where service_id=? and code is null and emblem is not null',(c['service'],)))
     # lnmark: 노선(line)의 기호(code) 행 가운데 시작이 적은 글(valid_from) 그대로인 행이 있다. 회사 자료로 좁힌 시작이 넓은 범위로 되돌아가는 것을 잡는다
     if k=='lnmark':return bool(m.execute('select 1 from line_mark where line_id=? and code=? and valid_from=?',(c['line'],c['code'],c['valid_from'])).fetchone())
     # 계통의 이웃한 두 노드 사이가 그날(day) 받는 노선 색(line_hue)
@@ -252,12 +292,24 @@ def judge(c):
     if k=='archive':
         return any(rt==c['route'] and (not c.get('after') or a==c['after']) and (not c.get('before') or b==c['before']) and (c.get('km') is None or (km is not None and abs(km-c['km'])<.05)) for rt,a,b,km in ARCH[c['name']])
     if k=='edgekm':return any(abs(x-c['km'])<.05 for x in EK[frozenset((c['a'],c['b']))])
+    # 칸의 도도부현별 km {a, b, km: {도도부현: km}}: 그 두 노드를 잇는 칸 모두가 반씩 나눈 값(approx)이 아니고 적힌 값과 같아야 함 (1.3.0 edge_pref.json)
+    if k=='edgepref':
+        es_=_between(c['a'],c['b']);w_={(p_,round(x_,2),0) for p_,x_ in c['km'].items()}
+        return bool(es_) and all({(p_,round(x_,2),q_) for p_,x_,q_ in m.execute('select pref,km,approx from edge_pref where edge_id=?',(e_,))}==w_ for e_ in es_)
     if k=='geomsrc':return c['source'] in EGS[frozenset((c['a'],c['b']))]
     if k=='linename':
         b=base('line',c['line'],c['lang']);return bool(b) and b[1]==c['text']
     if k=='lineperiod':return (c['line'],c['name'],c['valid_from']) in LP
     if k=='pos':
-        p=POS.get(c['node']);return bool(p) and math.hypot((p[0]-c['lat'])*111,(p[1]-c['lon'])*91)<.03
+        # quality가 적혀 있으면 좌표 등급도 같아야 한다 (1.3.0: 갈림점·옛 역 자리를 확인해 precise로 올린 노드)
+        p=POS.get(c['node']);return bool(p) and math.hypot((p[0]-c['lat'])*111,(p[1]-c['lon'])*91)<.03 and ('quality' not in c or p[2]==c['quality'])
+    # 역 좌표가 제 노선 위에 있고 엇갈리는 다른 노선에서는 떨어져 있음 (1.3.0 大手町駅前: 엇갈리는 高浜線 위에 점이 섰다)
+    if k=='online':
+        def far_(l_):
+            p=POS.get(c['node']);kx=111320*math.cos(math.radians(p[0]));best=math.inf
+            for (g_,) in m.execute('select distinct s.polyline from edge_shape s join edge_attr a on a.edge_id=s.edge_id where a.line_id=?',(l_,)):best=min(best,point_gap_m((p[1],p[0]),decode_polyline(g_,order='lonlat')))
+            return best
+        return c['node'] in POS and far_(c['line'])<=2 and far_(c['other'])>=c['m']
     if k=='absent':return c['node'] not in NODES
     # 계통 위 역의 누적 km (공식 기점 한 줄 축: 三河線·頸城鉄道·横荘線, 시대 km: 大畑線)
     if k=='stopkm':return any(x is not None and abs(x-c['km'])<.05 for x in SKM[c['route'],c['node']])
@@ -391,6 +443,13 @@ def judge(c):
         r_=TS_.get(c['group']);q_=POS.get(c['node'])
         if not r_ or not q_ or r_[0]!=c['node'] or r_[3]!=c['ja']:return False
         return math.hypot((r_[1]-q_[1])*111320*math.cos(math.radians(q_[0])),(r_[2]-q_[0])*110570)<=c.get('m',50.0)
+    # 폐역 점(옮긴 역의 옛 자리): {node, lat, lon, m?}. z14 station 층에 node가 대표인 폐역 점이 있고 그 자리에서 m(기본 50) m 안인가.
+    # 선형 검사 결과(check_geometry.json의 tile_closed)를 읽는다. 결과가 없으면 판정 자료 없음
+    if k=='closeddot':
+        TC_=_doc('check_geometry.json').get('tile_closed')
+        if not TC_:return None
+        r_=TC_.get(c['node'])
+        return bool(r_) and math.hypot((r_[0]-c['lon'])*111320*math.cos(math.radians(c['lat'])),(r_[1]-c['lat'])*110570)<=c.get('m',50.0)
     # 간접환승 선 끝(11회차 핫픽스): {a, b, m?}. z14 walk 선(rail.pmtiles·rail-osm.pmtiles) a–b의 두 끝이 그 역 지도 표식(hubnode 또는 역 묶음 점)에서 m(기본 5) m 안인가.
     # 선형 검사 결과(check_geometry.json의 walk_end)를 읽는다. 결과가 없으면 판정 자료 없음
     if k=='walkend':
@@ -406,6 +465,35 @@ def judge(c):
         es_=set(_between(c['a'],c['b']))
         if not es_:return False
         return all(x_['offset_m']<=c.get('m',30.0) for x_ in MA_['hook_trimmed'] if x_['edge'] in es_ and x_['node']==c['node'])
+    # 선로 접속 지키기(v1.3.0): {pair: 「역 묶음|노선|노선」, m}. 선로로 이어지는 두 노선의 그린 선이 그 역에서 m m 안인가. 지도 점검(map_audit.json의 link_gap)을 읽는다
+    if k=='linkgap':
+        MA_=_doc('map_audit.json')
+        if not MA_:return None
+        v_=MA_.get('link_gap',{}).get(c['pair'])
+        return v_ is not None and v_[1]<=c['m']
+    # 없는 합류(v1.3.0): {node, a, b}. a–b 칸의 node 쪽 끝을 선로로 이어지지 않는 노선 위로 15 m 넘게 덧긋지 않았는가 (map_audit.json의 join_far)
+    if k=='falsejoin':
+        MA_=_doc('map_audit.json')
+        if not MA_:return None
+        es_=set(_between(c['a'],c['b']))
+        return bool(es_) and not any(x_['edge'] in es_ and x_['node']==c['node'] and x_['kind']=='false' for x_ in MA_.get('join_far',[]))
+    # 전국 선형 규칙(DESIGN §7.2): {rule, node?, line?, a?, b?}. 지도 점검(map_audit.json)의 그 규칙에 그 역(·그 두 노드 사이 칸)이 걸리지 않았는가. 역이나 칸이 없어졌으면 남음이다
+    if k=='maprule':
+        MA_=_doc('map_audit.json')
+        if c['rule'] not in MA_:return None
+        es_=set(_between(c['a'],c['b'])) if c.get('a') else None
+        if es_ is not None and not es_ or c.get('node') and c['node'] not in NODES:return False
+        # 감사 결과만 읽으면 감사가 놓친 결함은 함께 통과한다. 그린 선과 점을 따로 잰 값(shape.py)도 본다
+        sh_=_shapes()
+        if sh_ is None:return None
+        if getattr(sh_,c['rule'])(node=c.get('node'),edges=sorted(es_ or ())):return False
+        return not any((es_ is None or es_&({x_.get('edge'),x_.get('other')}|set(x_.get('edges',())))) and (not c.get('node') or c['node'] in (x_.get('node'),x_.get('other')) or 'node' not in x_) and c.get('line') in (None,x_.get('line')) for x_ in MA_[c['rule']])
+    # 남의 선로(DESIGN §7.2 ①): {a, b, other, m?}. a–b 칸의 배포 선형이 노선 other의 현행 칸과 m(기본 60) m 넘게 겹치지 않는가
+    if k=='notshared':
+        es_=_between(c['a'],c['b']);ot_={e_ for (e_,) in m.execute("select edge_id from edge_attr where line_id=? and valid_to='ongoing'",(c['other'],))}
+        sh_={e_:[tuple(q_) for q_ in decode_polyline(g_,order='lonlat')] for e_,g_ in m.execute('select edge_id,polyline from edge_shape') if e_ in ot_ or e_ in es_}
+        own_={e_:{'own'} for e_ in es_ if e_ in sh_ and e_ not in ot_}
+        return bool(own_) and not any(v_>=c.get('m',60) for v_ in shared_pairs(sh_,{**{e_:{'other'} for e_ in ot_ if e_ in sh_},**own_}).values())
     if k=='tilegap':
         TG_=_doc('check_geometry.json').get('tile_gap')
         if not TG_:return None
@@ -427,7 +515,8 @@ def judge(c):
             es_=_between(c['a'],c['b'])
             sk_={(x['edge'],x['node']) for x in MA_.get('join_osm_skipped',[])};od_=set(MA_.get('osm_drawn',[]))
             return bool(es_) and all(n_ not in od_ or (e_,n_) in sk_ for e_ in es_ for n_ in (c['a'],c['b']))
-        return MA_.get('platform_on',{}).get(f"{c['node']}|{c.get('line') or ''}") in ('line','off')
+        # osm: OSM 선에만 서는 승강장. 점과 연결선 모두 rail-osm에 있어 rail.pmtiles에는 OSM 좌표가 없다 (판 2026-12-29.9)
+        return MA_.get('platform_on',{}).get(f"{c['node']}|{c.get('line') or ''}") in ('line','off','osm')
     # 화면 전수 검사(tools/dev/screen_check.py, 9회차 X): {checks: [S.. 제목], ids}. 렌더 JSON을 읽은 결과가 이 판(master.sqlite)보다 새로울 때만 판정한다.
     # 렌더는 빌드에 들지 않아 결과가 없거나 옛 판의 것이면 판정 자료 없음이다
     if k=='screen':

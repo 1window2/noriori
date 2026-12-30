@@ -16,6 +16,7 @@ export 'map_base_layers.dart'
         cityNameMinZoom,
         countryNameMaxZoom,
         isDarkMapTokens,
+        majorCityNameMinZoom,
         mapGroundColor,
         mapLayerShown,
         minorCityNameMinZoom,
@@ -312,7 +313,24 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
     ];
 
 /// 역 점. 파일마다 같은 층을 둔다. OSM 선에 맞춘 역은 OSM 파일에 있다.
+/// 폐역 점이 먼저(아래)다. 같은 자리의 지금 역 점을 덮지 않는다.
 List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens tokens) => [
+        {
+          'id': '$stationClosedLayer$suffix',
+          'type': 'circle',
+          'source': source,
+          'source-layer': 'station',
+          'minzoom': 11.5,
+          'filter': stationFilter(closed: true),
+          'paint': {
+            'circle-radius': 3,
+            'circle-color': hexColor(tokens.surface),
+            'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
+            'circle-stroke-width': 1,
+            'circle-opacity': _closedStationFade,
+            'circle-stroke-opacity': _closedStationFade,
+          },
+        },
         {
           'id': '$stationLayer$suffix',
           'type': 'circle',
@@ -334,22 +352,6 @@ List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens t
             'circle-stroke-width': 1,
             'circle-opacity': _stationFade,
             'circle-stroke-opacity': _stationFade,
-          },
-        },
-        {
-          'id': '$stationClosedLayer$suffix',
-          'type': 'circle',
-          'source': source,
-          'source-layer': 'station',
-          'minzoom': 11.5,
-          'filter': stationFilter(closed: true),
-          'paint': {
-            'circle-radius': 3,
-            'circle-color': hexColor(tokens.surface),
-            'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
-            'circle-stroke-width': 1,
-            'circle-opacity': _closedStationFade,
-            'circle-stroke-opacity': _closedStationFade,
           },
         },
     ];
@@ -497,21 +499,21 @@ List<Map<String, Object>> _closedNames(List<(String, String)> files, AppTokens t
         _stationNameLayer(source, '$stationClosedNameLayer$suffix', closedNameMinZoom,
             stationNameFilter(showClosed: true, closed: true), tokens, dodge: true),
       for (final (source, suffix) in files)
-        for (final line in rideLineLayers) _rideBlocker(source, '${rideBlockerLayer(line)}$suffix'),
+        for (final line in rideLineLayers) _rideBlocker(source, '${rideBlockerLayer(line)}$suffix', dark: isDarkMapTokens(tokens)),
     ];
 
 /// 승차 선 하나를 따라 투명 아이콘을 촘촘히 놓는다. 아이콘은 가장 굵은 승차 선보다 조금 넓다
-Map<String, Object> _rideBlocker(String source, String id) => {
+Map<String, Object> _rideBlocker(String source, String id, {required bool dark}) => {
       'id': id,
       'type': 'symbol',
       'source': source,
       'source-layer': 'edge',
       'minzoom': closedNameMinZoom,
       'filter': plannedFilter(const {}),
-      'layout': const {
+      'layout': {
         'symbol-placement': 'line',
         'symbol-spacing': rideBlockerSize,
-        'icon-image': hubBlockerImage,
+        'icon-image': hubBlockerImage(dark: dark),
         'icon-size': rideBlockerSize / (2 * (hubNodeMaxRadius + hubNodeStroke)),
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
@@ -548,34 +550,27 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
             // 이름이 겹치면 지금 역 이름이 먼저 자리를 잡는다. 폐역(都電 岩本町)이 현행 역(都営 岩本町)의 이름을 가리지 않게 (11회차 시뮬레이터 시험)
             'symbol-sort-key': ['get', 'closed'],
           },
-          'paint': {
-            // 폐역은 노드뿐 아니라 이름도 현행과 확연히 구분되게 흐리다 (사용자 지시)
-            'text-color': [
-              'case',
-              ['==', ['get', 'closed'], 1],
-              hexColor(tokens.lineClosedUnridden),
-              hexColor(tokens.text),
-            ],
-            'text-opacity': [
-              'case',
-              ['==', ['get', 'closed'], 1],
-              0.75,
-              1,
-            ],
-            'text-halo-color': hexColor(tokens.land),
-            'text-halo-width': 1.2,
-          },
+          'paint': _stationNamePaint(tokens),
         };
+
+/// 역 이름의 색. 일반 역, 환승역, 위치 확인이 안 된 역의 층이 함께 쓴다. 폐역은 노드뿐 아니라 이름도 현행과 확연히 구분되게 흐리다 (사용자 지시)
+Map<String, Object> _stationNamePaint(AppTokens tokens) => {
+      'text-color': ['case', ['==', ['get', 'closed'], 1], hexColor(tokens.lineClosedUnridden), hexColor(tokens.text)],
+      'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
+      'text-halo-color': hexColor(tokens.land),
+      'text-halo-width': 1.2,
+    };
 
 /// 연결선은 선로 위, 역 점 아래에 굵기 1의 글자색(`text`) 실선으로 그리고, 바로 아래에 굵기 2의 바탕색(`surface`) 테두리를 깐다.
 /// 라이트·다크 모두 선로와 지도 바탕 어디에서나 또렷하고, 주황 점선인 간접 환승선과 갈린다. 폐선 연결선은 둘 다 불투명도 0.6이다.
-/// 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다. 기록과 무관한 표시다 (§7.5)
-List<Map<String, Object>> _spokes(AppTokens tokens) => [
+/// 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다. 기록과 무관한 표시다 (§7.5).
+/// 승강장이 OSM 선 위인 묶음의 연결선은 rail-osm에 있다(ODbL 분리)
+List<Map<String, Object>> _spokes(AppTokens tokens, [String source = 'rail', String suffix = '']) => [
       for (final (id, color, width) in [(spokeCasingLayer, tokens.surface, 2), (spokeLayer, tokens.text, 1)])
         {
-          'id': id,
+          'id': '$id$suffix',
           'type': 'line',
-          'source': 'rail',
+          'source': source,
           'source-layer': 'spoke',
           'minzoom': platformMinZoom,
           'layout': {'line-cap': 'round'},
@@ -606,13 +601,18 @@ List<Map<String, Object>> _walks(AppTokens tokens, [String source = 'rail', Stri
       },
     ];
 
-List<Map<String, Object>> _transfer(AppTokens tokens) => [
+/// 환승역의 승강장 점과 그 탄 표시. 두 파일(rail·rail-osm)의 층은 모양과 필터가 같다
+List<Map<String, Object>> _platforms(AppTokens tokens, String source, String suffix) => [
       {
-        'id': platformLayer,
+        'id': '$platformLayer$suffix',
         'type': 'circle',
-        'source': 'rail',
+        'source': source,
         'source-layer': 'platform',
         'minzoom': platformMinZoom,
+        // 지금 승강장을 폐역 승강장 위에 그린다(큰 값이 위). 탭도 지금 승강장이 먼저다([firstTransferHit])
+        'layout': const {
+          'circle-sort-key': ['-', 0, ['coalesce', ['get', 'closed'], 0]],
+        },
         'paint': {
           // 환승역의 승강장 점은 보통 역 점보다 작고, 통합 노드는 크다 (목업 C, 사용자 결정 2026-11-07)
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
@@ -631,14 +631,17 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
       // 승강장 노드의 탄 표시는 승강장 바탕 점 바로 위·통합 노드 아래에 두어 가까운 승강장 점이 통합 노드 반반 고리를 가리지 않게 한다
       ..._markCircles(
         base: platformMarkBase,
-        source: 'rail',
+        source: source,
         sourceLayer: 'platformmark',
-        suffix: '',
+        suffix: suffix,
         radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
         stroke: 1.5,
         minzoom: platformMinZoom,
         tokens: tokens,
       ),
+    ];
+
+List<Map<String, Object>> _transfer(AppTokens tokens) => [
       {
         'id': hubNodeLayer,
         'type': 'circle',
@@ -693,13 +696,13 @@ List<Map<String, Object>> _hubNames(AppTokens tokens) => [
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
-      _hubCircleBlocker(hubCircleBlockerLayer, null, null),
-      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter),
+      _hubCircleBlocker(hubCircleBlockerLayer, null, null, dark: isDarkMapTokens(tokens)),
+      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter, dark: isDarkMapTokens(tokens)),
     ];
 
 /// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
 /// 필터와 배율은 원을 그리는 [hubNodeLayer]와 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
-Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter) => {
+Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter, {required bool dark}) => {
       'id': id,
       'type': 'symbol',
       'source': 'rail',
@@ -707,7 +710,7 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
       'minzoom': ?minzoom,
       'filter': ?filter,
       'layout': {
-        'icon-image': hubBlockerImage,
+        'icon-image': hubBlockerImage(dark: dark),
         // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7, `one` 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
         'icon-size': [
           'interpolate',
@@ -754,21 +757,11 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
             ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
           ],
         },
-        'paint': {
-          'text-color': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            hexColor(tokens.lineClosedUnridden),
-            hexColor(tokens.text),
-          ],
-          'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
-          'text-halo-color': hexColor(tokens.land),
-          'text-halo-width': 1.2,
-        },
+        'paint': _stationNamePaint(tokens),
       };
 
 List<Map<String, Object>> _markers(String source, String suffix, AppTokens tokens) => [
-      for (final (id, image) in const [(markerLayer, markerImage), (markerRiddenLayer, markerRiddenImage)])
+      for (final (id, ridden) in const [(markerLayer, false), (markerRiddenLayer, true)])
         {
           'id': '$id$suffix',
           'type': 'symbol',
@@ -777,7 +770,7 @@ List<Map<String, Object>> _markers(String source, String suffix, AppTokens token
           'minzoom': 9,
           'filter': markerFilter(const {}),
           'layout': {
-            'icon-image': image,
+            'icon-image': markerImage(dark: isDarkMapTokens(tokens), ridden: ridden),
             'icon-rotate': ['get', 'bearing'],
             'icon-rotation-alignment': 'map',
             'icon-anchor': 'bottom',
@@ -825,22 +818,7 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
           'text-anchor': 'top',
           'symbol-sort-key': ['get', 'rank'],
         },
-        'paint': {
-          'text-color': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            hexColor(tokens.lineClosedUnridden),
-            hexColor(tokens.text),
-          ],
-          'text-opacity': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            0.75,
-            1,
-          ],
-          'text-halo-color': hexColor(tokens.land),
-          'text-halo-width': 1.2,
-        },
+        'paint': _stationNamePaint(tokens),
       },
     ];
 
@@ -870,7 +848,8 @@ String railStyle({
         'rail': {
           'type': 'vector',
           'url': 'pmtiles://file://$tiles',
-          'attribution': '「国土数値情報（鉄道データ）」（国土交通省）を加工して作成 / 「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成',
+          'attribution': '「国土数値情報（鉄道データ）」（国土交通省）を加工して作成 / 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成'
+              ' / 「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成',
         },
         if (osmTiles != null)
           'rail-osm': {
@@ -879,7 +858,11 @@ String railStyle({
             'attribution': '© OpenStreetMap contributors',
           },
         if (baseTiles != null) ...{
-          'japan': {'type': 'vector', 'url': 'pmtiles://file://$baseTiles'},
+          'japan': {
+            'type': 'vector',
+            'url': 'pmtiles://file://$baseTiles',
+            'attribution': '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成 / Made with Natural Earth',
+          },
           'dem': {
             'type': 'raster-dem',
             'tiles': [terrainDem],
@@ -988,9 +971,13 @@ String railStyle({
         ..._railStack([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
+        if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
+        // 일반 역 점은 두 파일 모두 환승역 묶음 아래다. rail-osm의 점이 통합 노드를 덮지 않는다
         ..._stationDots('rail', '', tokens),
-        ..._transfer(tokens),
         if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),
+        ..._platforms(tokens, 'rail', ''),
+        if (osmTiles != null) ..._platforms(tokens, 'rail-osm', osmSuffix),
+        ..._transfer(tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
         if (baseTiles != null) countryNames(tokens),
         // 지명과 도로 번호. 지도 엔진은 위 층의 글자부터 자리를 잡으므로 역 이름보다 아래에 두면 겹칠 때 늘 역 이름이 남는다

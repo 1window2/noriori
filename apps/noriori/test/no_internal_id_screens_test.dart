@@ -44,9 +44,9 @@ void main() {
       final journey = planJourney(rig.network, from, to,
           date: date == null ? null : DateSpan.parse(date), today: '2026-12-21', via: const [], viaChange: const []) as Journey;
       RealPack.now += 60000;
-      final change = await container
+      final change = (await container
           .read(journeyCommandsProvider)
-          .save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true));
+          .save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true))).change;
       final rides = change!.after.whereType<Ride>().toList();
       ride = rides.first;
       if (rides.length > 1) journeyKey = rides.first.journeyId!.value;

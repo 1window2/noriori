@@ -37,6 +37,20 @@ void main() {
     });
   });
 
+  test('succeeds: 차례로 바뀐 두 기간에서 어느 쪽이 뒤인가', () {
+    final old = period('2010-01-01', '2016-XX-XX'), next = period('2016-XX-XX');
+    expect((succeeds(old, next), succeeds(next, old)), (true, false));
+    expect(succeeds(period('2010-01-01', '2016-04-01'), period('2016-04-01')), isTrue);
+    expect(succeeds(period('2010-01-01', '2015-XX-XX'), next), isFalse, reason: '사이가 비면 이어받은 것이 아니다');
+    // 시작을 모르는 뒤는 끝을 아는 앞보다 늦게 끝나고, 앞이 끝날 때 이미 시작했을 수 있을 때만이다
+    NetPeriod from(String hi, [String? to]) =>
+        NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: hi, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate);
+    expect(succeeds(old, from('2018-03-18')), isTrue);
+    expect(succeeds(old, from('2015-12-31')), isFalse);
+    expect(succeeds(old, from('2018-03-18', '2016-12-31')), isFalse);
+    expect(succeeds(period('2010-01-01'), from('2018-03-18')), isFalse);
+  });
+
   test('precedes: 앞 기간이 끝난 뒤에 뒤 기간이 시작하는가', () {
     expect(precedes(period('1950-01-01', '1960-01-01'), period('1987-04-01')), Sure.yes);
     expect(precedes(period('1950-01-01', '1987-04-01'), period('1987-04-01')), Sure.yes);
@@ -186,5 +200,11 @@ void main() {
       expect(on(network(), 'bc', '2028-01-15'), LifeState.open);
       expect(on(network(asOf: null), 'ab', '2028-01-15'), LifeState.open);
     });
+  });
+
+  test('운행 토막은 시작일이 들고 끝날은 들지 않는다', () {
+    const window = (from: '1985-10-10', to: '1985-10-12');
+    expect({for (final day in ['1985-10-09', '1985-10-10', '1985-10-11', '1985-10-12', null]) day: inWindow(day, window)},
+        {'1985-10-09': false, '1985-10-10': true, '1985-10-11': true, '1985-10-12': false, null: false});
   });
 }

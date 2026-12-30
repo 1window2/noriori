@@ -260,7 +260,7 @@ Map<String, Object> placeLabelsGeoJson() {
             AppLocale.ja => city.ja,
             AppLocale.en => city.en,
           },
-          city.major ? 'major' : 'city',
+          switch (city.tier) { 1 => 'major', 2 => 'city', _ => 'minor' },
           i,
         ),
       for (final (i, (lat, lon)) in countryLabelSpots.indexed) point(lat, lon, t.countryNames[i], 'country', i),
@@ -271,8 +271,11 @@ Map<String, Object> placeLabelsGeoJson() {
 /// 도도부현 이름은 z8.3~8.6에서 사라지고 그 사이에 시 이름이 나타난다. 전국이 보이는 배율([prefNameMinZoom] 미만)에서는 지명을 달지 않는다 (DESIGN §7.2)
 const prefNameMinZoom = 5.4;
 const prefNameMaxZoom = 8.6;
-const cityNameMinZoom = 8.3;
-const minorCityNameMinZoom = 9.6;
+
+/// 시 이름의 3단계가 나타나는 배율. 환승역 이름(z9.5부터)이 시 이름보다 먼저 자리를 잡으므로 2단계는 그 전에 다 나타나게 한다
+const majorCityNameMinZoom = 8.3;
+const cityNameMinZoom = 9.0;
+const minorCityNameMinZoom = 10.0;
 
 /// 거리 배율에서는 시 이름을 뺀다. 한 점에만 달린 이름이라 그 둘레를 가리키지 못한다
 const cityNameMaxZoom = 13.5;
@@ -417,8 +420,9 @@ Map<String, Object> _roadNumbers(String id, String roadClass, double minzoom, Ap
 List<Map<String, Object>> standardLabels(AppTokens tokens) => [
       _roadNumbers(trunkNumberLayer, 'trunk', 11.5, tokens),
       _roadNumbers(motorwayNumberLayer, 'motorway', 10, tokens),
-      _placeNames(cityNameLayer, 'city', (minorCityNameMinZoom, cityNameMaxZoom), 11, tokens),
-      _placeNames(majorCityNameLayer, 'major', (cityNameMinZoom, cityNameMaxZoom), 12, tokens),
+      _placeNames(minorCityNameLayer, 'minor', (minorCityNameMinZoom, cityNameMaxZoom), 10.5, tokens),
+      _placeNames(cityNameLayer, 'city', (cityNameMinZoom, cityNameMaxZoom), 11, tokens),
+      _placeNames(majorCityNameLayer, 'major', (majorCityNameMinZoom, cityNameMaxZoom), 12, tokens),
       // 도도부현 이름은 겹쳐도 글자 반만큼만 비킨다. 더 비키면 옆 현에 얹힌다(佐賀가 長崎県에 앉음, iOS 실화면 2026-12-23). 그래도 겹치면 확대할 때까지 뺀다
       _placeNames(prefNameLayer, 'pref', (prefNameMinZoom, prefNameMaxZoom), 12.5, tokens, spacing: 0.08, offset: 0, padding: 2),
     ];

@@ -11,7 +11,7 @@ P=collections.defaultdict(list)
 for ft in json.loads(zz.read(f).decode('utf-8'))['features']:
     p=ft['properties'];g=ft['geometry']
     pl=g['coordinates'] if g['type']=='LineString' else [g['coordinates']]
-    c=pl[len(pl)//2]
+    c=line_mid(pl)
     # 끝의 선분은 역의 승강장이다. 긴 역은 가운데 점만으로 거리를 재면 크게 나온다
     x=[round(c[1],6),round(c[0],6),p['N02_004'],p['N02_003'],[[round(a,6),round(b,6)] for a,b in (q[:2] for q in pl)]]
     if x not in P[znorm(p['N02_005'])]:P[znorm(p['N02_005'])].append(x)

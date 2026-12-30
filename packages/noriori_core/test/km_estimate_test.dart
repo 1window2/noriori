@@ -54,6 +54,23 @@ void main() {
     expect(rideKmEstimated(network, fromLine: 'l1', from: 'a', toLine: null, to: 'b'), isFalse);
   });
 
+  test('구간 여럿이면 첫 구간의 탄 역과 끝 구간의 내린 역만 본다', () {
+    RideLeg leg(String line, String route, String from, String to) => RideLeg(
+          seq: 0,
+          lineId: LineId(line),
+          routeId: RouteId(route),
+          fromNode: NodeId(from),
+          toNode: NodeId(to),
+          direction: null,
+          lineLabel: '',
+          fromLabel: '',
+          toLabel: '',
+        );
+    expect(legsKmEstimated(network, [leg('l1', 'r1', 'a', 'b'), leg('l2', 'r2', 'b', 'c')]), isTrue);
+    expect(legsKmEstimated(network, [leg('l1', 'r1', 'a', 'b')]), isFalse);
+    expect(legsKmEstimated(network, const []), isFalse);
+  });
+
   test('탄 역이 추정값이어도 붙인다', () {
     expect(rideKmEstimated(network, fromLine: 'l2', from: 'c', toLine: 'l1', to: 'a'), isTrue);
     expect(rideKmEstimated(network, fromLine: null, from: null, toLine: null, to: null), isFalse);

@@ -59,6 +59,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$split$ko split = Translations$split$ko._(_root);
 	late final Translations$lineDetail$ko lineDetail = Translations$lineDetail$ko._(_root);
 	late final Translations$service$ko service = Translations$service$ko._(_root);
+	late final Translations$train$ko train = Translations$train$ko._(_root);
 	late final Translations$confirmDelete$ko confirmDelete = Translations$confirmDelete$ko._(_root);
 	late final Translations$deleted$ko deleted = Translations$deleted$ko._(_root);
 	late final Translations$complete$ko complete = Translations$complete$ko._(_root);
@@ -145,8 +146,11 @@ class Translations$app$ko {
 	/// ko: 'noriori'
 	String get name => 'noriori';
 
+	/// ko: '불러오기 실패'
+	String get loadFailed => '불러오기 실패';
+
 	/// ko: '불러오기 실패 · 앱 다시 열기 필요'
-	String get loadFailed => '불러오기 실패 · 앱 다시 열기 필요';
+	String get reopen => '불러오기 실패 · 앱 다시 열기 필요';
 }
 
 // Path: common
@@ -389,6 +393,9 @@ class Translations$map$ko {
 	String get legendHeat => '도도부현 탄 비율';
 
 	late final Translations$map$chip$ko chip = Translations$map$chip$ko._(_root);
+
+	/// ko: '완주율 $percent'
+	String completion({required Object percent}) => '완주율 ${percent}';
 }
 
 // Path: record
@@ -809,11 +816,11 @@ class Translations$search$ko {
 	/// ko: '지도에서 보기'
 	String get showOnMap => '지도에서 보기';
 
-	/// ko: '노선이나 역 이름'
-	String get hint => '노선이나 역 이름';
+	/// ko: '노선·역·열차 이름'
+	String get hint => '노선·역·열차 이름';
 
-	/// ko: '노선·역 검색'
-	String get prompt => '노선·역 검색';
+	/// ko: '노선·역·열차 검색'
+	String get prompt => '노선·역·열차 검색';
 
 	/// ko: '검색 결과 없음'
 	String get none => '검색 결과 없음';
@@ -844,6 +851,9 @@ class Translations$search$ko {
 
 	/// ko: '지금 정차 없음'
 	String get stationIdleNow => '지금 정차 없음';
+
+	/// ko: '기록 불가'
+	String get notRecordable => '기록 불가';
 }
 
 // Path: session
@@ -1421,6 +1431,12 @@ class Translations$data$ko {
 
 	/// ko: '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장'
 	String get exportShareHint => '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장';
+
+	/// ko: '복원 실패 · 기록 변경 없음'
+	String get restoreFailed => '복원 실패 · 기록 변경 없음';
+
+	/// ko: '삭제 실패'
+	String get deleteFailed => '삭제 실패';
 }
 
 // Path: importing
@@ -1726,6 +1742,9 @@ class Translations$editRide$ko {
 	/// ko: '도착역에서 실제로 내렸음'
 	String get toAlighted => '도착역에서 실제로 내렸음';
 
+	/// ko: '해당일 승하차 불가'
+	String get endClosed => '해당일 승하차 불가';
+
 	/// ko: '저장'
 	String get save => '저장';
 
@@ -1905,6 +1924,9 @@ class Translations$lineDetail$ko {
 	/// ko: '전체 통계 제외 노선 · 이 노선 거리만으로 집계'
 	String get selfScore => '전체 통계 제외 노선 · 이 노선 거리만으로 집계';
 
+	/// ko: '전체 통계 제외 구간 · 이 구간 거리만으로 집계'
+	String get selfScoreRoute => '전체 통계 제외 구간 · 이 구간 거리만으로 집계';
+
 	/// ko: '노선 상세'
 	String get open => '노선 상세';
 
@@ -1989,6 +2011,154 @@ class Translations$service$ko {
 	String get failed => '기록할 수 없는 구간 · 날짜 확인 필요';
 }
 
+// Path: train
+class Translations$train$ko {
+	Translations$train$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '열차'
+	String get kind => '열차';
+
+	late final Translations$train$kinds$ko kinds = Translations$train$kinds$ko._(_root);
+
+	/// ko: '정차역 미확인 · 경로의 모든 역 표시'
+	String get stopsUnknown => '정차역 미확인 · 경로의 모든 역 표시';
+
+	/// ko: '일부 정차'
+	String get partial => '일부 정차';
+
+	/// ko: '승차 전용'
+	String get boardOnly => '승차 전용';
+
+	/// ko: '하차 전용'
+	String get alightOnly => '하차 전용';
+
+	/// ko: '승차 전용 · 도착역으로 선택 불가'
+	String get cannotAlight => '승차 전용 · 도착역으로 선택 불가';
+
+	/// ko: '하차 전용 · 출발역으로 선택 불가'
+	String get cannotBoard => '하차 전용 · 출발역으로 선택 불가';
+
+	/// ko: '이 방향 정차 없음'
+	String get noWay => '이 방향 정차 없음';
+
+	/// ko: '전 구간'
+	String get fullRoute => '전 구간';
+
+	/// ko: '경로 선택'
+	String get chooseRoute => '경로 선택';
+
+	/// ko: '$name 경유'
+	String via({required Object name}) => '${name} 경유';
+
+	/// ko: '다른 역에서 승하차 · 여러 노선 한 번에 기록'
+	String get elsewhere => '다른 역에서 승하차 · 여러 노선 한 번에 기록';
+
+	/// ko: '$line $km km'
+	String missedLine({required Object line, required Object km}) => '${line} ${km} km';
+
+	/// ko: '$lines 미승차'
+	String missed({required Object lines}) => '${lines} 미승차';
+
+	/// ko: '노선 1'
+	String get oneLine => '노선 1';
+
+	/// ko: '(other) {노선 $n · 같은 열차로 직통}'
+	String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '노선 ${n} · 같은 열차로 직통',
+	);
+
+	/// ko: '해당일 운행 여부 미확인'
+	String get maybeRunning => '해당일 운행 여부 미확인';
+
+	/// ko: '확인된 기간보다 앞'
+	String get beforeConfirmed => '확인된 기간보다 앞';
+
+	/// ko: '그날 탈 수 없는 구간'
+	String get none => '그날 탈 수 없는 구간';
+
+	/// ko: '이 역에 서는 열차'
+	String get atStation => '이 역에 서는 열차';
+
+	/// ko: '전체 $n'
+	String all({required Object n}) => '전체 ${n}';
+
+	/// ko: '이 노선을 달리는 열차 · $n'
+	String onLine({required Object n}) => '이 노선을 달리는 열차 · ${n}';
+
+	/// ko: '이 노선을 달리는 열차'
+	String get onLineTitle => '이 노선을 달리는 열차';
+
+	/// ko: '이 구간의 열차'
+	String get pickTitle => '이 구간의 열차';
+
+	/// ko: '정하지 않음'
+	String get unset => '정하지 않음';
+
+	/// ko: '지금 경로와 같음 · $km km'
+	String samePath({required Object km}) => '지금 경로와 같음 · ${km} km';
+
+	/// ko: '다른 경로 · $km km ($diff)'
+	String otherPath({required Object km, required Object diff}) => '다른 경로 · ${km} km (${diff})';
+
+	/// ko: '열차 지정 해제'
+	String get release => '열차 지정 해제';
+
+	/// ko: '열차 경로 추가 실패'
+	String get addFailed => '열차 경로 추가 실패';
+
+	/// ko: '$name 경로와 다름 · 열차 표시 해제'
+	String released({required Object name}) => '${name} 경로와 다름 · 열차 표시 해제';
+
+	/// ko: '운행 시작 전 · 저장 불가'
+	String get beforeStart => '운행 시작 전 · 저장 불가';
+
+	/// ko: '운행하지 않은 기간 · 저장 불가'
+	String get betweenEditions => '운행하지 않은 기간 · 저장 불가';
+
+	/// ko: '운행 종료 · 저장 불가'
+	String get afterEnd => '운행 종료 · 저장 불가';
+
+	/// ko: '$name 정차 없음 · 구간 다시 선택'
+	String stopGone({required Object name}) => '${name} 정차 없음 · 구간 다시 선택';
+
+	/// ko: '그날 갈 수 없는 구간 · 다시 선택'
+	String get pickAgain => '그날 갈 수 없는 구간 · 다시 선택';
+
+	/// ko: '경로 바뀜 · $via'
+	String wayChanged({required Object via}) => '경로 바뀜 · ${via}';
+
+	/// ko: '고른 경유 없음 · 다시 선택'
+	String get wayGone => '고른 경유 없음 · 다시 선택';
+
+	/// ko: '저장된 경로 없음 · 구간 다시 선택'
+	String get routeLost => '저장된 경로 없음 · 구간 다시 선택';
+
+	/// ko: '주말·휴일 운행'
+	String get holidays => '주말·휴일 운행';
+
+	/// ko: '평일 운행'
+	String get weekdays => '평일 운행';
+
+	/// ko: '특정일 운행'
+	String get someDays => '특정일 운행';
+
+	/// ko: '주말·휴일'
+	String get holidaysTag => '주말·휴일';
+
+	/// ko: '평일'
+	String get weekdaysTag => '평일';
+
+	/// ko: '특정일'
+	String get someDaysTag => '특정일';
+
+	/// ko: '$name 표시 해제'
+	String labelOff({required Object name}) => '${name} 표시 해제';
+}
+
 // Path: confirmDelete
 class Translations$confirmDelete$ko {
 	Translations$confirmDelete$ko._(this._root);
@@ -2026,6 +2196,9 @@ class Translations$confirmDelete$ko {
 	String lineTrimmed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지',
 	);
+
+	/// ko: '삭제 실패 · 기록 변경 없음'
+	String get failed => '삭제 실패 · 기록 변경 없음';
 }
 
 // Path: deleted
@@ -2238,6 +2411,9 @@ class Translations$remaining$ko {
 
 	/// ko: '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요'
 	String get nearOff => '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요';
+
+	/// ko: '위치 찾기 실패 · 신호 약함'
+	String get nearFailed => '위치 찾기 실패 · 신호 약함';
 }
 
 // Path: news
@@ -3075,9 +3251,6 @@ class Translations$station$ko {
 	/// ko: '이 역의 다른 노선'
 	String get otherLines => '이 역의 다른 노선';
 
-	/// ko: '번호 없는 계통 $n'
-	String unnumbered({required Object n}) => '번호 없는 계통 ${n}';
-
 	/// ko: '$name 외 $n'
 	String more({required Object name, required Object n}) => '${name} 외 ${n}';
 
@@ -3143,6 +3316,9 @@ class Translations$station$ko {
 
 	/// ko: '도도부현'
 	String get pref => '도도부현';
+
+	/// ko: '위치'
+	String get location => '위치';
 
 	/// ko: '운영사'
 	String get operators => '운영사';
@@ -3447,6 +3623,9 @@ class Translations$data$preview$ko {
 	/// ko: '바뀌는 기록 없음'
 	String get none => '바뀌는 기록 없음';
 
+	/// ko: '설정 포함'
+	String get settings => '설정 포함';
+
 	/// ko: '처음 보는 기기의 기록 포함'
 	String get unseenDevice => '처음 보는 기기의 기록 포함';
 }
@@ -3480,8 +3659,8 @@ class Translations$sources$n05$ko {
 	/// ko: '国土数値情報 鉄道時系列データ (N05)'
 	String get name => '国土数値情報 鉄道時系列データ (N05)';
 
-	/// ko: 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양'
-	String get use => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양';
+	/// ko: 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치'
+	String get use => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치';
 
 	/// ko: '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。'
 	String get terms => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
@@ -3534,8 +3713,8 @@ class Translations$sources$gsi$ko {
 	/// ko: '国土地理院 ベクトルタイル・最適化ベクトルタイル'
 	String get name => '国土地理院 ベクトルタイル・最適化ベクトルタイル';
 
-	/// ko: '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부'
-	String get use => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부';
+	/// ko: '현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진'
+	String get use => '현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진';
 
 	/// ko: '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成'
 	String get terms => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
@@ -3721,6 +3900,39 @@ class Translations$sources$noto$ko {
 	String get terms => 'SIL OFL 1.1. 전문은 오픈소스 라이선스 화면';
 }
 
+// Path: train.kinds
+class Translations$train$kinds$ko {
+	Translations$train$kinds$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '신칸센'
+	String get shinkansen => '신칸센';
+
+	/// ko: '특급'
+	String get ltdExp => '특급';
+
+	/// ko: '급행'
+	String get express => '급행';
+
+	/// ko: '쾌속'
+	String get rapid => '쾌속';
+
+	/// ko: '보통'
+	String get local => '보통';
+
+	/// ko: '라이너'
+	String get liner => '라이너';
+
+	/// ko: '관광'
+	String get sightseeing => '관광';
+
+	/// ko: '야간'
+	String get night => '야간';
+}
+
 /// The flat map containing all translations for locale <ko>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3730,7 +3942,8 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.name' => 'noriori',
-			'app.loadFailed' => '불러오기 실패 · 앱 다시 열기 필요',
+			'app.loadFailed' => '불러오기 실패',
+			'app.reopen' => '불러오기 실패 · 앱 다시 열기 필요',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'JR 외',
 			'common.unnamed' => '이름 없음',
@@ -3804,6 +4017,7 @@ extension on Translations {
 			'map.chip.names' => '역 이름',
 			'map.chip.heat' => '도도부현',
 			'map.chip.year' => '연도',
+			'map.completion' => ({required Object percent}) => '완주율 ${percent}',
 			'record.viaService' => ({required Object name}) => '${name} 탑승',
 			'record.empty' => '기록 없음',
 			'record.emptyHint' => '노선별 목록이나 검색에서 첫 탑승 기록',
@@ -3950,8 +4164,8 @@ extension on Translations {
 			'settings.carryoverHint' => '끄면 JR에서 이관된 구간은 새 노선으로 집계',
 			'settings.showClosedHint' => '지도·기록 공통',
 			'search.showOnMap' => '지도에서 보기',
-			'search.hint' => '노선이나 역 이름',
-			'search.prompt' => '노선·역 검색',
+			'search.hint' => '노선·역·열차 이름',
+			'search.prompt' => '노선·역·열차 검색',
 			'search.none' => '검색 결과 없음',
 			'search.archive' => '열람 전용',
 			'search.formerly' => ({required Object name}) => '옛 이름 ${name}',
@@ -3962,6 +4176,7 @@ extension on Translations {
 			'search.removeRecent' => '검색 기록에서 삭제',
 			'search.recentRemoved' => '검색 기록에서 삭제함',
 			'search.stationIdleNow' => '지금 정차 없음',
+			'search.notRecordable' => '기록 불가',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}바퀴', ), 
 			'session.lapLess' => '한 바퀴 줄이기',
 			'session.lapMore' => '한 바퀴 늘리기',
@@ -4156,6 +4371,7 @@ extension on Translations {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => '날짜 모름',
 			'data.preview.none' => '바뀌는 기록 없음',
+			'data.preview.settings' => '설정 포함',
 			'data.preview.unseenDevice' => '처음 보는 기기의 기록 포함',
 			'data.unsaved' => '병합 전 기록 저장 실패 · 기록 변경 없음',
 			'data.reverted' => '되돌림 완료',
@@ -4175,6 +4391,8 @@ extension on Translations {
 			'data.salvageShort' => '살리기',
 			'data.exportShort' => '내보내기',
 			'data.exportShareHint' => '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장',
+			'data.restoreFailed' => '복원 실패 · 기록 변경 없음',
+			'data.deleteFailed' => '삭제 실패',
 			'importing.title' => '노리츠부시 기록 가져오기',
 			'importing.entryHint' => '내려받은 CSV를 현재 기록에 추가',
 			'importing.hint' => '노리츠부시 기록 편집 화면 하단에서 내려받은 CSV 선택. 일반판·코멘트판 모두 가능',
@@ -4235,21 +4453,21 @@ extension on Translations {
 			'importing.filesAlightNone' => '바꿀 기록 없음',
 			'importing.manualMissing' => '가져올 행 없음',
 			'ticket.completeStamp' => '完乗',
+			_ => null,
+		} ?? switch (path) {
 			'ticket.rideStamp' => '乗車',
 			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
 			'ticket.noDate' => '날짜 모름',
 			'ticket.allTime' => '역대',
 			'ticket.close' => '닫기',
-			_ => null,
-		} ?? switch (path) {
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
 			'sources.n02.use' => '선로 모양, 역 좌표 교정',
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
+			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양, 폐역 등 일부 역의 좌표, 환승역의 노선별 승강장 위치',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
@@ -4258,7 +4476,7 @@ extension on Translations {
 			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양과 국경선 (배경)',
 			'sources.naturalEarth.terms' => 'Public Domain. Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
-			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
+			'sources.gsi.use' => '현행 구간과 선로가 남은 폐선 구간의 선로 모양, 田端信号場 일대 선로 모양 일부, 옛 선로·정류장 위치를 읽은 공중사진',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '역 목록과 좌표',
@@ -4302,6 +4520,7 @@ extension on Translations {
 			'editRide.note' => '메모',
 			'editRide.fromAlighted' => '출발역에서 실제로 탔음',
 			'editRide.toAlighted' => '도착역에서 실제로 내렸음',
+			'editRide.endClosed' => '해당일 승하차 불가',
 			'editRide.save' => '저장',
 			'editRide.delete' => '삭제',
 			'editRide.unridable' => '폐지·개업 전·운휴 또는 미정차 · 기록 변경 없음',
@@ -4353,6 +4572,7 @@ extension on Translations {
 			'lineDetail.km' => ({required Object num, required Object den}) => '${num} / ${den} km',
 			'lineDetail.completeCurrent' => '현재 구간 완주',
 			'lineDetail.selfScore' => '전체 통계 제외 노선 · 이 노선 거리만으로 집계',
+			'lineDetail.selfScoreRoute' => '전체 통계 제외 구간 · 이 구간 거리만으로 집계',
 			'lineDetail.open' => '노선 상세',
 			'lineDetail.record' => '이 노선 기록하기',
 			'lineDetail.clear' => '이 노선 탑승 기록 모두 지우기',
@@ -4377,6 +4597,59 @@ extension on Translations {
 			'service.kind' => '운행 계통',
 			'service.none' => '해당일 운행하지 않은 운행 계통',
 			'service.failed' => '기록할 수 없는 구간 · 날짜 확인 필요',
+			'train.kind' => '열차',
+			'train.kinds.shinkansen' => '신칸센',
+			'train.kinds.ltdExp' => '특급',
+			'train.kinds.express' => '급행',
+			'train.kinds.rapid' => '쾌속',
+			'train.kinds.local' => '보통',
+			'train.kinds.liner' => '라이너',
+			'train.kinds.sightseeing' => '관광',
+			'train.kinds.night' => '야간',
+			'train.stopsUnknown' => '정차역 미확인 · 경로의 모든 역 표시',
+			'train.partial' => '일부 정차',
+			'train.boardOnly' => '승차 전용',
+			'train.alightOnly' => '하차 전용',
+			'train.cannotAlight' => '승차 전용 · 도착역으로 선택 불가',
+			'train.cannotBoard' => '하차 전용 · 출발역으로 선택 불가',
+			'train.noWay' => '이 방향 정차 없음',
+			'train.fullRoute' => '전 구간',
+			'train.chooseRoute' => '경로 선택',
+			'train.via' => ({required Object name}) => '${name} 경유',
+			'train.elsewhere' => '다른 역에서 승하차 · 여러 노선 한 번에 기록',
+			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
+			'train.missed' => ({required Object lines}) => '${lines} 미승차',
+			'train.oneLine' => '노선 1',
+			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n} · 같은 열차로 직통', ), 
+			'train.maybeRunning' => '해당일 운행 여부 미확인',
+			'train.beforeConfirmed' => '확인된 기간보다 앞',
+			'train.none' => '그날 탈 수 없는 구간',
+			'train.atStation' => '이 역에 서는 열차',
+			'train.all' => ({required Object n}) => '전체 ${n}',
+			'train.onLine' => ({required Object n}) => '이 노선을 달리는 열차 · ${n}',
+			'train.onLineTitle' => '이 노선을 달리는 열차',
+			'train.pickTitle' => '이 구간의 열차',
+			'train.unset' => '정하지 않음',
+			'train.samePath' => ({required Object km}) => '지금 경로와 같음 · ${km} km',
+			'train.otherPath' => ({required Object km, required Object diff}) => '다른 경로 · ${km} km (${diff})',
+			'train.release' => '열차 지정 해제',
+			'train.addFailed' => '열차 경로 추가 실패',
+			'train.released' => ({required Object name}) => '${name} 경로와 다름 · 열차 표시 해제',
+			'train.beforeStart' => '운행 시작 전 · 저장 불가',
+			'train.betweenEditions' => '운행하지 않은 기간 · 저장 불가',
+			'train.afterEnd' => '운행 종료 · 저장 불가',
+			'train.stopGone' => ({required Object name}) => '${name} 정차 없음 · 구간 다시 선택',
+			'train.pickAgain' => '그날 갈 수 없는 구간 · 다시 선택',
+			'train.wayChanged' => ({required Object via}) => '경로 바뀜 · ${via}',
+			'train.wayGone' => '고른 경유 없음 · 다시 선택',
+			'train.routeLost' => '저장된 경로 없음 · 구간 다시 선택',
+			'train.holidays' => '주말·휴일 운행',
+			'train.weekdays' => '평일 운행',
+			'train.someDays' => '특정일 운행',
+			'train.holidaysTag' => '주말·휴일',
+			'train.weekdaysTag' => '평일',
+			'train.someDaysTag' => '특정일',
+			'train.labelOff' => ({required Object name}) => '${name} 표시 해제',
 			'confirmDelete.ride' => '기록 삭제',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
 			'confirmDelete.journey' => '이어 탄 기록 삭제',
@@ -4385,6 +4658,7 @@ extension on Translations {
 			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건도 삭제', ), 
 			'confirmDelete.line' => '노선 기록 삭제',
 			'confirmDelete.lineTrimmed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '그중 ${n}건은 이 노선 구간만 삭제, 나머지 유지', ), 
+			'confirmDelete.failed' => '삭제 실패 · 기록 변경 없음',
 			'deleted.fileOldest' => '예전에 가져온 기록',
 			'deleted.title' => '삭제한 기록',
 			'deleted.empty' => '삭제한 기록 없음',
@@ -4436,6 +4710,7 @@ extension on Translations {
 			'remaining.openSettings' => '설정 열기',
 			'remaining.openLocation' => '위치 설정 열기',
 			'remaining.nearOff' => '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요',
+			'remaining.nearFailed' => '위치 찾기 실패 · 신호 약함',
 			'news.title' => '철도망 변경',
 			'news.history' => '철도망 변경 내역',
 			'news.keep' => ({required Object days}) => '최근 ${days}일 보관',
@@ -4692,6 +4967,8 @@ extension on Translations {
 			'pack.download' => '내려받기',
 			'pack.downloading' => ({required Object percent}) => '내려받는 중 ${percent}%',
 			'pack.cancel' => '취소',
+			_ => null,
+		} ?? switch (path) {
 			'pack.verifying' => '검증하는 중',
 			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
 			'pack.installedHint' => '다음 시작 때 자동 적용',
@@ -4744,7 +5021,6 @@ extension on Translations {
 			'station.closed' => '폐역',
 			'station.before' => '개업 전',
 			'station.otherLines' => '이 역의 다른 노선',
-			'station.unnumbered' => ({required Object n}) => '번호 없는 계통 ${n}',
 			'station.more' => ({required Object name, required Object n}) => '${name} 외 ${n}',
 			'station.nextTo' => ({required Object names}) => '이웃 역 ${names}',
 			'station.visits' => '방문 기록',
@@ -4755,8 +5031,6 @@ extension on Translations {
 			'station.closing' => '폐역',
 			'station.lineOpened' => ({required Object lines}) => '${lines} 정차 시작',
 			'station.lineClosed' => ({required Object lines}) => '${lines} 정차 종료',
-			_ => null,
-		} ?? switch (path) {
 			'station.lastDay' => ({required Object date}) => '마지막 영업일 ${date}',
 			'station.downgraded' => '여객 취급 종료 · 신호장·분기점',
 			'station.moved' => '이설',
@@ -4769,6 +5043,7 @@ extension on Translations {
 			'station.afterMove' => '이설 뒤 역',
 			'station.info' => '역 정보',
 			'station.pref' => '도도부현',
+			'station.location' => '위치',
 			'station.operators' => '운영사',
 			'station.lineTypes' => '노선 종류',
 			'station.lineNames' => '노선별 이름',

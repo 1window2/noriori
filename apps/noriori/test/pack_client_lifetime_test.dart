@@ -68,6 +68,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         editionProvider.overrideWithValue('2026-11-02'),
+        waitingPackProvider.overrideWith((ref) async => null),
         // 실제 공급자처럼 autoDispose로 만들고 버릴 때 닫는다
         packDownloaderProvider.overrideWith((ref) {
           ref.onDispose(fetch.close);
@@ -101,5 +102,45 @@ void main() {
     expect(fetch.opened, 2);
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(fetch.closed, isTrue);
+  });
+
+  test('받아 둔 판이 있으면 다시 열어도 「지금 적용」이고, 확인해도 같은 판을 다시 받지 않는다', () async {
+    ProviderContainer reopened(String? waiting) {
+      final container = ProviderContainer(overrides: [
+        editionProvider.overrideWithValue('2026-11-02'),
+        packDownloaderProvider.overrideWith((ref) => _SlowDownloader(root, _ClosableFetch())),
+        waitingPackProvider.overrideWith((ref) async => waiting),
+      ]);
+      addTearDown(container.dispose);
+      addTearDown(container.listen(packUpdateControllerProvider, (_, _) {}).close);
+      return container;
+    }
+
+    final kept = reopened('2027-01-01');
+    await pumpEventQueue();
+    expect((kept.read(packUpdateControllerProvider) as PackReady).edition, '2027-01-01');
+    await kept.read(packUpdateControllerProvider.notifier).check();
+    expect((kept.read(packUpdateControllerProvider) as PackReady).edition, '2027-01-01');
+
+    // 받아 둔 것이 새로 나온 판보다 낮으면 새 판을 권한다
+    final older = reopened('2026-12-01');
+    await older.read(packUpdateControllerProvider.notifier).check();
+    expect(older.read(packUpdateControllerProvider), isA<PackOffer>());
+
+    final none = reopened(null);
+    await pumpEventQueue();
+    expect(none.read(packUpdateControllerProvider), isA<PackIdle>());
+  });
+
+  test('확인하는 사이 화면을 나가면 상태를 쓰지 않는다', () async {
+    final left = ProviderContainer(overrides: [
+      editionProvider.overrideWithValue('2026-11-02'),
+      packDownloaderProvider.overrideWith((ref) => _SlowDownloader(root, _ClosableFetch())),
+      waitingPackProvider.overrideWith((ref) async => null),
+    ]);
+    left.listen(packUpdateControllerProvider, (_, _) {});
+    final checking = left.read(packUpdateControllerProvider.notifier).check();
+    left.dispose();
+    await expectLater(checking, completes);
   });
 }

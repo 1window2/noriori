@@ -100,4 +100,36 @@ class Damage(unittest.TestCase):
             self.assertIn(r['id'],[i for i,_ in self.bad(rows=[r])],k)
         for k in ('from','to'):
             r=copy.deepcopy(next(r for r in self.rows if r.get('uses')));r['uses'][0][k]='언젠가';self.assertTrue([w for i,w in self.bad(rows=[r]) if i==r['id']],k)
+    def test_only(self):
+        """한 구간에만 붙는 그림(only)은 같은 글자의 전체 그림과 함께 있을 수 있고, 같은 구간을 둘이 쓰거나 전체를 둘이 쓰면 안 된다"""
+        two=[copy.deepcopy(next(r for r in self.rows if r['id']==i)) for i in ('nankai_NK_koya','nankai_NK_gray')];both=lambda rows:[w for i,w in self.bad(rows=rows) if '도 씀' in w]
+        self.assertEqual(both(two),[]);u=next(u for u in two[1]['uses'] if u.get('only'))
+        third=copy.deepcopy(two[1]);third['id']='x';third['uses']=[copy.deepcopy(u)];self.assertTrue(both(two+[third]))
+        u.pop('only');self.assertTrue(both(two))
+class Picture(unittest.TestCase):
+    """글자 기호를 글자 없는 그림으로 보이는 행: 역 번호와 이을 글자 꼴(combine)이 꼭 있고, 같은 글자의 앞 그림과 기간이 겹치지 않는다"""
+    @classmethod
+    def setUpClass(c):c.rows,c.pol,c.svgs=E.load(),E.policy(),E.vectors()
+    def bad(self,*rows):return [w for i,w in E.problems(list(rows),self.pol,self.svgs) if i in {r['id'] for r in rows}]
+    def test_pair(self):
+        rows=[r for r in self.rows if r.get('code') and E.letter_height(self.svgs[E.chosen(r,self.pol)['vector']]) is None];self.assertEqual(len(rows),6)
+        for r in rows:
+            self.assertEqual(self.bad(r),[]);self.assertIsNotNone(E.effective(r,self.pol)['combine_vector'])
+            self.assertTrue(self.bad({k:v for k,v in r.items() if k!='combine'}),r['id']);self.assertTrue(self.bad({**r,'combine':'picture'}),r['id'])
+    def test_periods(self):
+        a,b=(copy.deepcopy(next(r for r in self.rows if r['id']==i)) for i in ('nankai_NK','nankai_line_nankai'))
+        self.assertEqual(self.bad(a,b),[]);a['uses'][0].pop('to');self.assertTrue([w for w in self.bad(a,b) if '도 씀' in w])
+class Textless(unittest.TestCase):
+    """글자 없는 기호(textless): code와 함께 쓸 수 없고, 그림 묶음이 있어야 하고, 글자 묶음은 없어야 한다"""
+    @classmethod
+    def setUpClass(c):c.rows,c.pol,c.svgs=E.load(),E.policy(),E.vectors()
+    def bad(self,r,svgs=None):return [w for i,w in E.problems([r],self.pol,svgs or self.svgs) if i==r['id']]
+    def test_rows(self):
+        rows=[r for r in self.rows if r.get('textless')];self.assertEqual(len(rows),8)
+        for r in rows:
+            self.assertEqual(self.bad(r),[]);self.assertNotIn('code',r);self.assertEqual(E.key(r),r['id'])
+            for x in ({'code':'S'},{'textless':False},{'textless':1}):self.assertTrue(self.bad({**r,**x}),x)
+            n=E.effective(r,self.pol)['vector'];s=self.svgs[n]
+            for t in (s.replace('id="picture"','id="letter"'),s.replace('id="picture"','id="frame"')):self.assertTrue(self.bad(r,{**self.svgs,n:t}),n)
+            self.assertTrue(self.bad({**r,'min_dp':8}) or E.picture_height(s)*8>=E.PICTURE,n)
 if __name__=='__main__':unittest.main()

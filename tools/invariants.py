@@ -97,7 +97,9 @@ def reach(A):
             report[c,cls]=miss
             if cls=='normal' and miss:FAIL[f'승계 {c} 못 채우는 분모 단위']+=len(miss)
         ks={k for k,_ in nodes}
-        out=[l_e for l_e in hits if A.unit_of(*l_e,c) not in ks]
+        # 나뉜 역 사이의 칸은 길이가 0이라 단위가 없다(station_split, 감사 K332). 그 밖에 분모에 없는 칸이 채워지면 어긋남이다
+        split={r[0] for r in A.db.execute('SELECT edge_id FROM station_split WHERE edge_id IS NOT NULL')}
+        out=[l_e for l_e in hits if A.unit_of(*l_e,c) not in ks and l_e[1] not in split]
         print(f'  승계 {c}: 분모 밖으로 떨어지는 크레딧 {len(out)}',out[:4])
         if out:FAIL[f'승계 {c} 분모 밖 크레딧']+=len(out)
     return hits,report
@@ -259,6 +261,9 @@ def phantoms(A):
     moved={frozenset(x) for x in A.db.execute("select old_node,new_node from node_move")}
     gaps=collections.defaultdict(list)
     for r_,n_,g0,g1 in A.db.execute("select route_id,node_id,valid_from,valid_to from route_stop_gap"):gaps[(r_,n_)].append((wide(g0),wide(g1,True)))
+    # 불통인 동안 본역 가까이에 세운 仮乗降場은 본역과 같은 이름이어도 다른 자리다(1978년 新川橋梁이 끊긴 동안의 内野仮乗降場과 内野). 표식 기간이 겹침을 다 덮을 때만
+    kari=collections.defaultdict(list)
+    for n_,f_,u_ in A.db.execute("select node_id,valid_from,valid_to from stop_mark where kind='kari'"):kari[n_].append((wide(f_),wide(u_,True)))
     bad=[]
     for rid,st in A._stops.items():
         S=[x for x in st if x['is_stop']];ln=A.routes[rid]['line_id']
@@ -273,6 +278,7 @@ def phantoms(A):
                 same=sorted({t for t,f,u,l in texts[a['node_id']] for t2,f2,u2,l2 in texts[b['node_id']]
                              if t==t2 and l in (None,ln) and l2 in (None,ln) and max(f0,f,f2)<min(u0,u,u2)
                              and not any(g0<=max(f0,f,f2) and min(u0,u,u2)<=g1 for g0,g1 in gaps.get((rid,a['node_id']),[])+gaps.get((rid,b['node_id']),[]))})
+                if same and sum(any(g0<=f0 and u0<=g1 for g0,g1 in kari.get(n_,[])) for n_ in (a['node_id'],b['node_id']))==1:continue
                 if same:bad.append((rid,a['node_id'],b['node_id'],same[:2]))
     print('[가짜 역] 한 계통의 같은 이름 겹친 정차 쌍',len(bad),bad[:6])
     if bad:FAIL['가짜 역(같은 역 두 노드)']+=len(bad)

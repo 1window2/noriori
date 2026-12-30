@@ -6662,9 +6662,10 @@
    "type": "company"
   },
   "n_hasumachi": {
-   "en": "Hasumachi",
+   "en": "Hasumachi (Baba Memorial Park mae)",
    "source": "https://chitetsu.co.jp/english/img/trams/trams-linemap.gif",
-   "type": "company"
+   "type": "company",
+   "note": "노선도에 인쇄된 괄호까지가 정류장 이름(일본어 蓮町（馬場記念公園前）과 같음, 2026-12-29)"
   },
   "n_hasune": {
    "en": "Hasune",
@@ -50520,7 +50521,7 @@
    "type": "company",
    "note": "지도에 두 줄로 인쇄된 것을 한 이름으로 이음 (10-2회차 2026-12-07)"
   },
-  "n_nishihamanomachi|浜町アーケード": {
+  "n_hamanomachi_arcade": {
    "en": "Hamano-machi Arcade",
    "source": "https://www.naga-den-spmap.com/static/js/main.9b1daaaa.js (長崎電気軌道 공식 운행 정보 지도 정류장 aria-label 「Hamano-machi Arcade」, 연구 원자료 audit10-2/RB_open/evidence/nagaden_spmap_aria_labels.txt)",
    "type": "company",
@@ -50575,7 +50576,7 @@
   "n_fukudaimae": "Fukudai-mae",
   "n_fukuoka_airport": "Fukuoka-kuko",
   "n_genbaku_dome_mae": "Genbaku Dome-mae (Atomic Bomb Dome)",
-  "n_hasumachi": "Hasumachi (Baba Memorial Park mae)",
+  "n_hasumachi": "Hasumachi",
   "n_higashiyama_okaden_chuggington_museum": "Higashiyama-Okaden Chuggington Museum",
   "n_kansai_airport": "Kansai-Airport",
   "n_keisei_owada": "Ōwada",

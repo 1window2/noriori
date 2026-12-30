@@ -16,6 +16,7 @@ Multi-Line Trips
 • Enter the start and end, then choose from up to 5 routes on a route map
 • Add via stations, and mark where you changed trains or stayed on
 • 417 past and present rail services, in their own colours and line symbols where known
+• 274 named trains, each following the timetable of the day you rode where known
 • Transfers follow official operator guidance, including walks between stations
 • Rides logged together stay grouped and can be edited as one
 

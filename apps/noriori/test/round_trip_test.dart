@@ -249,7 +249,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 15,
+    appBuild: 16,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
@@ -394,7 +394,7 @@ void main() {
         final alight = List.filled(journey.legs.length - 1, true);
         final back = planWayBack(rig.network, journey, date: date, alight: alight);
         expect(back.exact, isTrue);
-        final change = await commands.save(journey, title: await title(journey), date: date, alight: alight, back: back);
+        final change = (await commands.save(journey, title: await title(journey), date: date, alight: alight, back: back)).change;
         final once = await rig.dump();
         final queries = container.read(recordQueriesProvider);
         final km = await queries.watchTotalKm10(today: _today).first;
@@ -428,7 +428,7 @@ void main() {
       final container = rig.container();
       final journey = rig.find('n_yokohama', 'n_omiya', _today);
       final back = planWayBack(rig.network, journey, date: _today, alight: [true]);
-      final change = (await container.read(journeyCommandsProvider).save(journey, title: '가는 길', date: _today, alight: [true], back: back))!;
+      final change = ((await container.read(journeyCommandsProvider).save(journey, title: '가는 길', date: _today, alight: [true], back: back)).change)!;
       final all = await container.read(recordQueriesProvider).watchRides().first;
       final keys = [for (final ride in change.after.whereType<Ride>()) if (ride.journeySeq == 0) ride.rideId.value];
       final units =
@@ -461,7 +461,7 @@ void main() {
       expect(await rig.dump(), isEmpty);
       await rig.session.db.customStatement('DROP TRIGGER fail_back');
       final wrong = WayBack(journey: rig.find('n_omiya', 'n_ueno', _today), alight: const []);
-      await expectLater(commands.save(journey, title: '가', date: _today, alight: [true], back: wrong), throwsStateError);
+      expect(await commands.save(journey, title: '가', date: _today, alight: [true], back: wrong), isA<JourneySaveNoWayBack>());
       expect(await rig.dump(), isEmpty);
     });
 

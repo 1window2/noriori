@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "Couldn't load. Reopen the app"
+    "loadFailed": "Couldn't load",
+    "reopen": "Couldn't load. Reopen the app"
   },
   "common": {
     "jr": "JR",
@@ -84,7 +85,8 @@
       "names": "Names",
       "heat": "Prefs",
       "year": "Year"
-    }
+    },
+    "completion": "Completion $percent"
   },
   "record": {
     "viaService": "Via $name",
@@ -275,8 +277,8 @@
   },
   "search": {
     "showOnMap": "Show on map",
-    "hint": "Line or station name",
-    "prompt": "Search lines and stations",
+    "hint": "Line, station or train",
+    "prompt": "Search lines, stations and trains",
     "none": "No results",
     "archive": "View only",
     "formerly": "formerly $name",
@@ -286,7 +288,8 @@
     "recentCleared": "History cleared",
     "removeRecent": "Remove from history",
     "recentRemoved": "Removed from history",
-    "stationIdleNow": "No stop now"
+    "stationIdleNow": "No stop now",
+    "notRecordable": "Not recordable"
   },
   "session": {
     "laps": {
@@ -420,7 +423,7 @@
     "leaveTitle": "Clear selection?",
     "leaveBody": "Switching lines clears the stations you picked",
     "leave": "Switch",
-    "unridableTitle": "Not ridable on this date",
+    "unridableTitle": "Not rideable on this date",
     "unridableSave": "Closed, not yet open, suspended or not stopping. Not saved",
     "unridableDate": "Closed, not yet open, suspended or not stopping. Date unchanged",
     "unridableOk": "OK",
@@ -511,6 +514,7 @@
       "change": "$field: $before → $after",
       "noDate": "No date",
       "none": "No changes",
+      "settings": "Settings included",
       "unseenDevice": "Includes records from a device not seen before"
     },
     "unsaved": "Couldn't save the pre-merge copy. Nothing changed",
@@ -533,7 +537,9 @@
     "closedCopiesHint": "Kept for $days days after closing",
     "salvageShort": "Recover",
     "exportShort": "Export",
-    "exportShareHint": "To send to someone else, use Export CSV (full)"
+    "exportShareHint": "To send to someone else, use Export CSV (full)",
+    "restoreFailed": "Couldn't restore. No changes made",
+    "deleteFailed": "Couldn't delete"
   },
   "importing": {
     "title": "Import from Noritsubushi",
@@ -633,7 +639,7 @@
     },
     "n05": {
       "name": "国土数値情報 鉄道時系列データ (N05)",
-      "use": "Track geometry of closed sections missing from N02 and OpenStreetMap",
+      "use": "Track geometry of closed sections missing from N02 and OpenStreetMap, coordinates of closed and some other stations, platform positions of each line at interchange stations",
       "terms": "MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。"
     },
     "n03": {
@@ -648,7 +654,7 @@
     },
     "gsi": {
       "name": "GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)",
-      "use": "Track shapes of current sections, part of the track shapes around Tabata",
+      "use": "Track shapes of current sections and closed sections with tracks still in place, part of the track shapes around Tabata, aerial photographs used to place former tracks and stops",
       "terms": "GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成"
     },
     "stationDatabase": {
@@ -715,6 +721,7 @@
     "note": "Note",
     "fromAlighted": "Boarded at the departure station",
     "toAlighted": "Got off at the arrival station",
+    "endClosed": "No boarding or alighting on this date",
     "save": "Save",
     "delete": "Delete",
     "unridable": "Closed, not yet open, suspended or not stopping. No changes made",
@@ -782,6 +789,7 @@
     "km": "$num / $den km",
     "completeCurrent": "Completed (current)",
     "selfScore": "Not in your totals. Progress is for this line alone",
+    "selfScoreRoute": "Not in your totals. Progress is for this branch alone",
     "open": "Line details",
     "record": "Log a ride on this line",
     "clear": "Clear all rides on this line",
@@ -812,6 +820,65 @@
     "none": "Not running on this date",
     "failed": "Can't be logged. Check the date"
   },
+  "train": {
+    "kind": "Named train",
+    "kinds": {
+      "shinkansen": "Shinkansen",
+      "ltdExp": "Ltd. Exp.",
+      "express": "Express",
+      "rapid": "Rapid",
+      "local": "Local",
+      "liner": "Liner",
+      "sightseeing": "Scenic",
+      "night": "Night"
+    },
+    "stopsUnknown": "Stops unconfirmed · all stations shown",
+    "partial": "Some trains",
+    "boardOnly": "Board only",
+    "alightOnly": "Exit only",
+    "cannotAlight": "Board only · not a destination",
+    "cannotBoard": "Exit only · not an origin",
+    "noWay": "No stop in this direction",
+    "fullRoute": "Full route",
+    "chooseRoute": "Choose route",
+    "via": "via $name",
+    "elsewhere": "Other stations · log several lines at once",
+    "missedLine": "$line $km km",
+    "missed": "Not ridden: $lines",
+    "oneLine": "1 line",
+    "through": {
+      "other": "$n lines · same train"
+    },
+    "maybeRunning": "Service that day unconfirmed",
+    "beforeConfirmed": "Before confirmed dates",
+    "none": "Not rideable that day",
+    "atStation": "Trains stopping here",
+    "all": "All $n",
+    "onLine": "Trains on this line · $n",
+    "onLineTitle": "Trains on this line",
+    "pickTitle": "Train for this section",
+    "unset": "Not set",
+    "samePath": "Same route · $km km",
+    "otherPath": "Other route · $km km ($diff)",
+    "release": "Remove train",
+    "addFailed": "Couldn't add the train's route",
+    "released": "Off the $name route · train label removed",
+    "beforeStart": "Not started yet · can't save",
+    "betweenEditions": "Not running then · can't save",
+    "afterEnd": "Discontinued · can't save",
+    "stopGone": "No stop at $name · choose again",
+    "pickAgain": "Not reachable that day · choose again",
+    "wayChanged": "Route changed · $via",
+    "wayGone": "Route not available · choose again",
+    "routeLost": "Saved route not found · choose again",
+    "holidays": "Weekends & holidays",
+    "weekdays": "Weekdays",
+    "someDays": "Certain days",
+    "holidaysTag": "Weekend/holiday",
+    "weekdaysTag": "Weekdays",
+    "someDaysTag": "Certain days",
+    "labelOff": "$name label removed"
+  },
   "confirmDelete": {
     "ride": "Delete ride?",
     "rides": {
@@ -829,7 +896,8 @@
     "lineTrimmed": {
       "one": "$n of them: only the part on this line, the rest stays",
       "other": "$n of them: only the part on this line, the rest stays"
-    }
+    },
+    "failed": "Couldn't delete. No changes made"
   },
   "deleted": {
     "fileOldest": "Earlier imports",
@@ -911,7 +979,8 @@
     "nearAway": "$km km away",
     "openSettings": "Open Settings",
     "openLocation": "Location settings",
-    "nearOff": "Location services are off. Turn them on in Settings"
+    "nearOff": "Location services are off. Turn them on in Settings",
+    "nearFailed": "Location not found. Weak signal"
   },
   "news": {
     "title": "Network changes",
@@ -1292,7 +1361,6 @@
     "closed": "Closed",
     "before": "Not open yet",
     "otherLines": "Other lines at this station",
-    "unnumbered": "Unnumbered services: $n",
     "more": "$name +$n",
     "nextTo": "Next to $names",
     "visits": "Visits",
@@ -1315,6 +1383,7 @@
     "afterMove": "Station after relocation",
     "info": "Station info",
     "pref": "Prefecture",
+    "location": "Location",
     "operators": "Operators",
     "lineTypes": "Line types",
     "lineNames": "Names by line",

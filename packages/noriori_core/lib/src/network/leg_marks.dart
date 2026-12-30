@@ -208,7 +208,7 @@ List<LegMark> legMarks(
     for (final leg in legs)
       legLineOf(
               network,
-              resolver.record(leg.routeId, leg.from, leg.to, date: journey.dated ? on : null, direction: leg.direction),
+              resolver.recordLeg(leg, date: journey.dated ? on : null),
               leg.routeId,
               journey.dated ? on : null)
           .shown,
@@ -390,8 +390,13 @@ List<LegMark> legMarks(
 /// - 한 운행 계통의 열차가 지금까지 이어 탄 구간과 다음 구간을 모두 태우는 경계. 앞에서부터 그런 계통을 좁혀 가다 하나도 남지 않는 경계에서
 ///   갈아탄 것으로 켜고, 거기서부터 다시 센다(新宿→蒲田는 中央線快速과 京浜東北線이 저마다 잇지만 둘을 다 달리는 열차는 없어 東京에서 켜진다).
 ///   계통은 그날 다닌 것이 확실하고, 이어 탄 구간을 모두 덮고, 탄 역과 내린 역에 서야 한다([_boards]).
+///   직통 띠([NetCorridor])도 같은 조건으로 함께 센다. 띠는 운행 계통 표가 말하지 않는, 선로가 이어진 경계(C)도 넘는다(江坂의 御堂筋線과
+///   北大阪急行). 띠는 이 처음 값에만 쓴다: 이름·색·고를 거리·순위([rankingTransfers])는 띠를 보지 않는다.
+/// - 경계 판정에 열차가 적혀 있다([BoundaryCall.namedTrain]).
 ///
-/// 나머지(걸어서 환승·직통 불가·방향 전환·근거 없음·선로만 이어짐·그날일 수만 있는 계통)는 켜짐이다.
+/// 앞뒤 구간의 열차가 다르면([BoundaryCall.trainChange]) 계통이나 띠가 두 구간을 모두 덮어도 켜짐이다.
+///
+/// 나머지(걸어서 환승·직통 불가·방향 전환·근거 없음·띠 없이 선로만 이어짐·그날일 수만 있는 계통)는 켜짐이다.
 List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryCall> calls) {
   final legs = journey.legs;
   final day = journey.day;
@@ -400,6 +405,9 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
   final flags = <bool?>[
     for (final (b, call) in calls.indexed)
       () {
+        if (call.namedTrain != null) return false;
+        // 열차를 바꿔 탄 자리는 선로나 띠가 이어져도 갈아탄 것이다(はるか에서 阪和線 보통으로)
+        if (call.trainChange) return call.toggle || call.defaultAlighted;
         if (!call.toggle || call.seam != null || call.kind == BoundaryKind.via) return call.defaultAlighted;
         final a = legs[b];
         final c = legs[b + 1];
@@ -407,11 +415,14 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
           if (joins.contains((node: a.to, from: a.lineId, to: c.lineId))) return false;
           if (a.lineId == c.lineId && call.kind != BoundaryKind.reversal && !journeyTurnsAt(network, journey, b)) return false;
         }
-        return call.byService == Sure.yes ? null : true;
+        if (call.byService == Sure.yes) return null;
+        return call.kind == BoundaryKind.through && network.data.corridors.isNotEmpty ? null : true;
       }(),
   ];
   if (!flags.contains(null)) return [for (final flag in flags) flag!];
   final cover = _Cover.of(network, day);
+  // 선로만 이어진 경계는 띠만 넘는다. 계통은 표가 이어 적은 경계만 넘는다
+  bool crosses(String service, int b) => flags[b] == false || calls[b].byService == Sure.yes || cover.isCorridor(service);
   bool rides(String service, int from, int to, {required bool aboard, bool onward = false}) => surelyCovered(
       day, _boards(network, journey, cover, service, (from, to), (b) => b == from - 1 ? !aboard : !onward));
   var lo = 0;
@@ -419,7 +430,10 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
   var aboard = false;
   while (lo < legs.length) {
     var services = {
-      for (final s in cover.covering(legs[lo].routeId, _edgesOf(network, journey, lo), RouteMarks.empty))
+      for (final s in [
+        ...cover.covering(legs[lo].routeId, _edgesOf(network, journey, lo), RouteMarks.empty),
+        ...cover.corridors(legs[lo].routeId, _edgesOf(network, journey, lo)),
+      ])
         if (rides(s, lo, lo, aboard: aboard, onward: true)) s,
     };
     var k = lo;
@@ -430,7 +444,7 @@ List<bool> defaultAlightedFlags(Network network, Journey journey, List<BoundaryC
       // 이 구간 끝에서 내릴 수 있는 계통이 남아 있다
       if (flag != false && services.any((s) => rides(s, lo, k, aboard: aboard))) good = k;
       if (flag ?? false) break;
-      final next = {for (final s in services) if (rides(s, lo, k + 1, aboard: aboard, onward: true)) s};
+      final next = {for (final s in services) if (crosses(s, k) && rides(s, lo, k + 1, aboard: aboard, onward: true)) s};
       if (next.isEmpty) {
         // 앉은 채 지난 경계인데 그 열차를 계통 표가 말하지 않는다. 뒤 구간부터 새로 센다
         if (flag == false) end = k;
@@ -536,7 +550,7 @@ bool _repeatsLine(Network network, Journey journey, SameNames names, RouteMarks 
   final mine = journey.legs[leg];
   final own = marks.serviceOver(service, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
   final legal = marks.lineOver(line, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
-  if (own.any((row) => row.code != null && !legal.any((l) => l.code == row.code))) return false;
+  if (own.any((row) => row.hasMark && !legal.any((l) => l.markKey == row.markKey))) return false;
   final hue = marks.hues.service(service, day: day);
   return hue == null ||
       _stretchesOf(network, marks.hues, mine, _edgesOf(network, journey, leg), day).any((stretch) => stretch.color == hue);
@@ -736,14 +750,16 @@ List<NetPeriod> _boards(
   final (lo, hi) = range;
   final boardFree = lo > 0 && !alightAt(lo - 1);
   final alightFree = hi + 1 < legs.length && !alightAt(hi);
+  final run = [
+    for (var i = lo; i <= hi; i++)
+      if (only == null || i == only) (legs[i], _edgesOf(network, journey, i)),
+  ];
   return [
     for (final edition in cover.editions(service))
       if ((boardFree || cover.halts(edition, legs[lo].from)) &&
           (alightFree || cover.halts(edition, legs[hi].to)) &&
-          [
-            for (var i = lo; i <= hi; i++)
-              if (only == null || i == only) i,
-          ].every((i) => cover.coveredBy(edition, legs[i].routeId, _edgesOf(network, journey, i))))
+          cover.runsToward(service, edition, run) &&
+          run.every((item) => cover.coveredBy(edition, item.$1.routeId, item.$2)))
         edition.period,
   ];
 }
@@ -763,7 +779,7 @@ List<NetPeriod> _boards(
 }
 
 /// 정차역 목록이 없는 계통 판의 수. 그런 판은 모든 역에 선다고 보고(덮음만으로 판정) 정차 조건이 걸러 내지 못한다.
-/// 자료 보강의 크기를 시험이 적어 둔다.
+/// 시험 전용이다: 자료 보강의 크기를 시험이 적어 둔다. 앱은 부르지 않는다.
 int servicesWithoutStops(Network network) => [
       for (final service in network.data.services)
         for (final edition in service.editions)
@@ -774,47 +790,79 @@ int servicesWithoutStops(Network network) => [
 List<String> _edgesOf(Network network, Journey journey, int i) {
   if (i < journey.edges.length && journey.edges[i].isNotEmpty) return journey.edges[i];
   final leg = journey.legs[i];
-  return RouteResolver(network)
-      .record(leg.routeId, leg.from, leg.to, date: journey.dated ? journey.day : null, direction: leg.direction)
-      .edges;
+  return RouteResolver(network).recordLeg(leg, date: journey.dated ? journey.day : null).edges;
 }
+
+/// 탄 역과 내린 역 사이의 역 하나. [skipped]면 애칭 열차가 서지 않고 지나는 역이다.
+typedef LegStop = ({String node, bool skipped});
 
 /// 구간 하나에서 열차가 서는 역 ([legStops]).
 final class LegStops {
-  const LegStops({required this.stopCount, required this.intermediates});
+  const LegStops({required this.stopCount, required this.intermediates, required this.rows});
 
   /// 타고 나서 서는 역의 수. 내린 역은 세고 탄 역은 세지 않는다(「n개 역」). 구간마다 더하면 경로 전체의 수다.
   final int stopCount;
 
   /// 탄 역과 내린 역 사이에 서는 역의 노드(타는 차례).
   final List<String> intermediates;
+
+  /// [intermediates]에 지나는 역을 타는 차례로 끼운 것. 지나는 역을 청하지 않았으면 서는 역만이다.
+  final List<LegStop> rows;
+
+  /// 지나는 역의 수.
+  int get skipped => rows.where((row) => row.skipped).length;
 }
 
 /// 경로 [journey]의 구간 [leg]에서 열차가 서는 역 (DESIGN §6.1). [mark]는 그 구간의 표시([legMarks])다.
 ///
 /// - 그날 그 노선이 서는 역만 센다. 날짜를 모르면 길을 찾은 망의 날([Journey.day])이라 없어진 역이 끼지 않는다.
 /// - 계통 이름으로 보이는 구간은 그 계통이 서는 역만 센다(快速이 지나는 역은 빠진다).
+/// - 애칭 열차로 탄 구간이면 그 열차가 서는 역 묶음([halts], [NamedTrains.stopsOf])만 센다. 계통보다 앞선다.
 /// - 이웃한 노드가 한 역이면 한 번만 센다. 구간 끝이 서지 않는 분기점이면 그 자리는 세지 않는다.
+/// - [passes]면 그날 그 노선이 서지만 그 열차는 서지 않는 역을 [LegStops.rows]에 끼운다. 수에는 들지 않는다.
+/// - 저장된 기록의 경로는 날짜를 모르면 [Journey.day]가 비어 있다. 그때는 [on]([stopDay])의 역만 센다. 저장하기 전과 같은 역이다.
+///
+/// - [before]·[after]는 앞·뒤 경계에서 운행 계통이 두 역에 걸쳐 넘어간 자리([ServiceHop])다. 열차가 뒤 역에만 서면(本町一丁目) 그 역이 앞 구간의
+///   내린 역이라 앞 구간에서 세고, 두 역에 모두 서면 뒤 역은 뒤 구간의 첫 정차역이다. 어느 쪽으로 타도 경로의 역 수가 같다.
 ///
 /// 구간마다 칸을 걸으므로 후보를 찾는 동안에는 부르지 않고 화면에 낼 경로에만 쓴다.
-LegStops legStops(Network network, Journey journey, int leg, LegMark mark) {
+LegStops legStops(Network network, Journey journey, int leg, LegMark mark, {Set<String>? halts, bool passes = false, DateSpan? on, ServiceHop? before, ServiceHop? after}) {
   final JourneyLeg(:routeId, :from) = journey.legs[leg];
   final edges = _ridden(network, from, _edgesOf(network, journey, leg));
   final nodes = _nodesAlong(network, from, edges);
-  final cover = _Cover.of(network, journey.day);
-  final service = mark.serviceId;
+  final day = journey.day ?? on;
+  final cover = _Cover.of(network, day);
+  final service = halts == null ? mark.serviceId : null;
   final edition = service == null ? null : cover._shown(service, routeId, edges);
-  var last = network.groupOf(from);
+  final start = network.groupOf(from);
+  // 서는 역과 줄은 따로 겹침을 본다. 지나는 역을 끼워도 서는 역의 수와 차례가 바뀌지 않는다
+  var lastStop = start;
+  var lastRow = start;
   final stops = <String>[];
+  final rows = <LegStop>[];
   for (final node in nodes.skip(1)) {
-    if (!network.stopsOn(routeId, node, journey.day) || (edition != null && !cover.halts(edition, node))) continue;
+    if (!network.stopsOn(routeId, node, day) || (edition != null && !cover.halts(edition, node))) continue;
     final group = network.groupOf(node);
-    if (group == last) continue;
-    last = group;
-    stops.add(node);
+    final skipped = halts != null && !halts.contains(group);
+    if (skipped ? !passes || group == lastRow : group == lastStop) continue;
+    if (!skipped) {
+      lastStop = group;
+      stops.add(node);
+    }
+    lastRow = group;
+    rows.add((node: node, skipped: skipped));
   }
-  final arrives = stops.isNotEmpty && network.sameStation(stops.last, nodes.last);
-  return LegStops(stopCount: stops.length, intermediates: arrives ? stops.sublist(0, stops.length - 1) : stops);
+  bool ends(String? node) => node != null && network.sameStation(node, nodes.last);
+  final across = after != null && after.haltsAfter && !after.haltsBefore && !ends(stops.lastOrNull);
+  if (before != null && before.haltsBefore && before.haltsAfter) {
+    stops.insert(0, from);
+    rows.insert(0, (node: from, skipped: false));
+  }
+  return LegStops(
+    stopCount: stops.length + (across ? 1 : 0),
+    intermediates: ends(stops.lastOrNull) ? stops.sublist(0, stops.length - 1) : stops,
+    rows: ends(rows.lastOrNull?.node) ? rows.sublist(0, rows.length - 1) : rows,
+  );
 }
 
 /// 경로 [journey]의 구간 [leg]가 지나는 노드(타는 차례, 두 끝 포함). 서지 않는 역과 분기점도 든다.
@@ -872,7 +920,7 @@ final class _Cover {
   /// 그날일 수 있는 판들(기간 차례). [NetService.closed]는 고리 계통(山手線·大阪環状線 등)이라는 뜻이지 폐지가 아니다. 다니지 않게 된 계통은
   /// 판의 기간으로 가린다: 날짜가 있으면 그날 판이 없고, 날짜를 모르면(지금 기준) 마지막 판이 끝난 계통이다.
   List<NetServiceEdition> editions(String service) => _editions.putIfAbsent(service, () {
-        final found = _byId[service];
+        final found = _byId[service] ?? _corridors[service];
         if (found == null) return const [];
         return [
           for (final edition in _splitter.possible(found, day))
@@ -881,6 +929,51 @@ final class _Cover {
       });
 
   late final Map<String, NetService> _byId = {for (final s in network.data.services) s.id: s};
+
+  /// 직통 띠를 판 하나짜리 계통으로 본 것. 덮음과 정차를 계통과 같은 자로 잰다. 계통의 목록([covering])에는 넣지 않는다.
+  late final Map<String, NetService> _corridors = {
+    for (final c in network.data.corridors)
+      c.id: NetService(id: c.id, closed: false, editions: [NetServiceEdition(period: c.period, parts: c.parts, stops: c.stops)]),
+  };
+
+  bool isCorridor(String id) => _corridors.containsKey(id);
+
+  /// 한 방향으로만 넘어가는 띠.
+  late final Set<String> _forward = {for (final c in network.data.corridors) if (c.forward) c.id};
+
+  final _course = Map<NetServiceEdition, List<String>>.identity();
+
+  /// 판이 구간들 [run](구간과 그 칸, 타는 차례)을 타는 방향으로 다니는가. 한 방향 띠만 가린다: 모든 구간의 칸이 띠가 달리는 차례와 방향 그대로 있어야 한다.
+  /// 첫 구간만 맞고 다음 구간에서 되돌아가는 길은 그 띠가 아니다.
+  bool runsToward(String service, NetServiceEdition edition, Iterable<(JourneyLeg, List<String>)> run) {
+    if (!_forward.contains(service)) return true;
+    String step(String route, String cell, String node) => '$route\u0000$cell\u0000$node';
+    Iterable<String> steps(String route, String from, List<String> edges) sync* {
+      final cells = _ridden(network, from, edges);
+      final nodes = _nodesAlong(network, from, cells);
+      for (final (i, cell) in cells.indexed) {
+        yield step(route, cell, nodes[i]);
+      }
+    }
+
+    final course = _course.putIfAbsent(edition, () => [
+          for (final part in edition.parts) ...steps(part.routeId, part.from, _splitter.expandPart(part, day, edition).edges),
+        ]);
+    var at = -1;
+    for (final (leg, edges) in run) {
+      for (final want in steps(leg.routeId, leg.from, edges)) {
+        at = course.indexOf(want, at + 1);
+        if (at < 0) return false;
+      }
+    }
+    return true;
+  }
+
+  /// 구간을 통째로 덮는 직통 띠.
+  List<String> corridors(String routeId, List<String> edges) => [
+        for (final c in network.data.corridors)
+          if (c.parts.any((part) => part.routeId == routeId) && covers(c.id, routeId, edges)) c.id,
+      ];
 
   /// 판이 그날 덮는 `계통\u0000칸`. 부분의 한 곳이 그날 쉬어 끝에서 끝까지 이어지지 않아도([ServiceSplitter.expandPart]) 다니던 칸은 덮는다:
   /// 1995-03-20의 東海道本線은 神戸 쪽이 끊겼어도 大阪–尼崎에는 JR神戸線이 다녔다. 쉬는 칸은 덮지 않는다.

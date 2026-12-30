@@ -49,6 +49,11 @@ void openService(BuildContext context, String serviceId, {String? from}) => unaw
       GoRouter.of(context).push(Uri(path: '/service/$serviceId', queryParameters: from == null ? null : {'from': from}).toString()),
     );
 
+/// 열차로 기록하는 화면을 연다. [from] 역에 서면 출발역으로 골라 둔다 (DESIGN §2.13).
+void openTrain(BuildContext context, String trainId, {String? from}) => unawaited(
+      GoRouter.of(context).push(Uri(path: '/train/$trainId', queryParameters: from == null ? null : {'from': from}).toString()),
+    );
+
 /// 역 상세 화면의 주소.
 String stationLocation(String id) => '/station/$id';
 

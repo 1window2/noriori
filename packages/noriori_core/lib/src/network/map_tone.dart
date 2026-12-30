@@ -152,6 +152,18 @@ RiddenEdgeTones riddenEdgeTones(
   return RiddenEdgeTones(jr: jr, other: other, closed: closed);
 }
 
+/// 구간 번호 [edges]의 두 끝 가운데 역. 신호장 같은 숨은 노드는 뺀다.
+Set<String> publicNodesOfEdges(Network network, Set<int> edges) {
+  final byN = _ToneIndex.of(network).byN;
+  final public = network.data.publicNodes;
+  return {
+    for (final n in edges)
+      if (byN[n] case final edge?)
+        for (final node in [edge.from, edge.to])
+          if (public.contains(node)) node,
+  };
+}
+
 /// 그날 그 역에 닿는, 지금 달리는 분모 안 노선의 갈래. 역 방문만 있는 역의 색이다.
 Set<RailTone> servingTones(Network network, String node, {required String day}) {
   final index = _ToneIndex.of(network);
@@ -189,11 +201,11 @@ final class MarkPaint {
   String toString() => 'MarkPaint($state, jr: $jr, other: $other)';
 }
 
-/// 지도 점의 칠. 일반 역은 역 묶음 번호(타일 `g`), 환승역은 통합 노드(`sh`), 승강장 노드는 노드(`node`)가 열쇠다.
+/// 지도 점의 칠. 일반 역은 지도 자리 번호(타일 `g`, [Network.siteOf]), 환승역은 통합 노드(`sh`), 승강장 노드는 노드(`node`)가 열쇠다.
 final class StationPaints {
-  const StationPaints({this.groups = const {}, this.hubs = const {}, this.platforms = const {}});
+  const StationPaints({this.sites = const {}, this.hubs = const {}, this.platforms = const {}});
 
-  final Map<int, MarkPaint> groups;
+  final Map<int, MarkPaint> sites;
   final Map<String, MarkPaint> hubs;
 
   /// 승강장 노드는 작아서 반반으로 가르지 않는다. 둘 다 탔으면 JR이다.
@@ -293,14 +305,14 @@ StationPaints stationPaints(
     return MarkPaint(state, jr: of(jr), other: of(other));
   }
 
-  final groupNodes = <int, List<String>>{};
-  for (final MapEntry(key: node, value: group) in data.nodeGroups.entries) {
-    if (data.groupNumbers[group] case final number?) (groupNodes[number] ??= []).add(node);
+  final siteNodes = <int, List<String>>{};
+  for (final node in data.nodeGroups.keys) {
+    if (network.siteOf(node) case final site?) (siteNodes[site] ??= []).add(node);
   }
-  final groups = <int, MarkPaint>{
+  final sites = <int, MarkPaint>{
     for (final (set, state) in [(marks.stepped, StationMark.stepped), (marks.passed, StationMark.passed)])
-      for (final group in set)
-        if (groupNodes[group] case final nodes?) group: paint(nodes, state),
+      for (final site in set)
+        if (siteNodes[site] case final nodes?) site: paint(nodes, state),
   };
 
   final hubNodes = <String, List<String>>{};
@@ -322,7 +334,7 @@ StationPaints stationPaints(
     for (final node in hubOf.keys)
       if (stateOf(node) case final state?) node: paint([node], state, single: true),
   };
-  return StationPaints(groups: groups, hubs: hubs, platforms: platforms);
+  return StationPaints(sites: sites, hubs: hubs, platforms: platforms);
 }
 
 /// 환승역 「이 역에 가 봤음」에 쓰는 방문 한 건. [tone]이 null이면 역 전체 방문이다.
@@ -420,15 +432,23 @@ String? hubToneNode(Network network, String hub, Iterable<String> nodes, RailTon
 
 String _hubSelf(String hub) => hub.startsWith('sh_') ? hub.substring(3) : hub;
 
+/// 노드 [nodes]에 닿는 구간의 번호. 그 역에서 내린 기록이 탄 구간을 물을 때 쓴다([hubVisitState]의 `rodeAt`).
+Set<int> edgesTouching(Network network, Iterable<String> nodes) {
+  final index = _ToneIndex.of(network);
+  return {for (final node in nodes) for (final edge in index.at[node] ?? const <NetEdge>[]) edge.n};
+}
+
 /// 환승역 [hub]의 방문 상태. [hubOf]는 승강장 노드 → 환승역, [visits]는 모든 방문, [alighted]는 승하차한 노드,
-/// [edges]는 지금 칠한 탄 구간의 갈래다. 내린 노드의 갈래는 그 노드에 닿는 탄 선의 갈래이고, 닿는 탄 선이
-/// 없으면 그 노드에 서는 갈래다.
+/// [rodeAt]은 그 노드에서 승하차한 기록들이 탄 구간, [edges]는 지금 칠한 탄 구간의 갈래다. 내린 노드의 갈래는 그 노드에 닿는, 거기서 내린 기록이
+/// 탄 선의 갈래이고, 그런 선이 없으면 그 노드에 서는 갈래다. JR과 다른 회사가 함께 쓰는 노드(富山)를 한 갈래로 지나기만 하고 다른 갈래에서 내렸으면
+/// 내린 갈래만이다.
 HubVisitState hubVisitState(
   Network network, {
   required String hub,
   required Map<String, String> hubOf,
   required Iterable<HubVisitRow> visits,
   required Iterable<String> alighted,
+  required Map<String, Set<int>> rodeAt,
   required RiddenEdgeTones edges,
   required String day,
 }) {
@@ -455,8 +475,10 @@ HubVisitState hubVisitState(
   final locked = <RailTone>{};
   for (final node in alighted) {
     if (hubOf[node] != hub) continue;
+    final taken = rodeAt[node] ?? const <int>{};
     final rode = {
-      for (final edge in index.at[node] ?? const <NetEdge>[]) ?edges.of(edge.n),
+      for (final edge in index.at[node] ?? const <NetEdge>[])
+        if (taken.contains(edge.n)) ?edges.of(edge.n),
     };
     final at = rode.isNotEmpty ? rode : servingTones(network, node, day: day);
     locked.addAll(at.isEmpty ? const {RailTone.other} : at);

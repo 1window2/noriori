@@ -44,8 +44,7 @@ final class ImportNames {
 }
 
 /// `ケ`와 `ヶ`, 전각 괄호, 띄어쓰기 차이를 없앤다.
-String importKey(String name) =>
-    foldSearchText(name.replaceAll('（', '(').replaceAll('）', ')')).replaceAll(' ', '');
+String importKey(String name) => foldSearchText(name).replaceAll(' ', '');
 
 /// 역 이름이 가리킬 수 있는 꼴의 키. 앞의 꼴이 먼저다: 그대로, 표식을 뗀 이름, 괄호를 뗀 이름, 괄호 속 옛 이름, 「／」로 묶인 역.
 ///
@@ -856,7 +855,7 @@ ImportPlan planImport(
   );
 }
 
-/// 저장과 같은 해석으로 날짜가 남는지 본다. 팝업이 없으므로 묻지 않고 날짜 모름으로 넣는다 (ARCHITECTURE §3.4).
+/// 저장과 같은 해석으로 날짜가 남는지 본다. 운행 계통으로 펼친 구간 가운데 하나라도 날짜 모름이 되면 센다. 팝업이 없으므로 묻지 않고 날짜 모름으로 넣는다 (ARCHITECTURE §3.4).
 bool _undated(CsvRide row, RowMatched matched, RideInterpreter interpreter) {
   if (row.dateInput == null) return false;
   final derived = interpreter.ride(
@@ -871,7 +870,7 @@ bool _undated(CsvRide row, RowMatched matched, RideInterpreter interpreter) {
     ),
   );
   final saved = derived.status == ResolveStatus.ok || derived.status == ResolveStatus.partial;
-  return saved && derived.date == null;
+  return saved && (derived.date == null || derived.legs.any((leg) => leg.demoted));
 }
 
 /// 저장할 기록. 끝은 승하차가 아니라 통과다 (DESIGN §10.2). [alighted]이면 양 끝만 승하차로 둔다:

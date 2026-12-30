@@ -23,6 +23,7 @@ import 'package:noriori/features/record/ui/record_list_screen.dart';
 import 'package:noriori/features/record/ui/ride_ticket.dart';
 import 'package:noriori/features/record/ui/ride_tile.dart';
 import 'package:noriori/features/stats/ui/activity_screen.dart';
+import 'package:noriori/app/shown_name.dart';
 import 'package:noriori/features/stats/controller/stats_controller.dart';
 import 'package:noriori/features/stats/controller/visits_controller.dart';
 import 'package:noriori/features/stats/ui/stats_screen.dart';
@@ -264,6 +265,43 @@ void main() {
       final match = filter.last as List<Object>;
       expect(match.first, 'match');
       expect(match[2], ['4', '30']);
+    });
+
+    test('연도를 주면 탄 선과 고른 역의 고리도 그해에 있던 것만이다', () {
+      final year = yearFilter(1990);
+      for (final closed in [false, true]) {
+        final filter = riddenFilter({4}, closed: closed, year: 1990);
+        for (final part in year) {
+          expect(filter, contains(equals(part)));
+        }
+        expect(riddenFilter({4}, closed: closed), hasLength(filter.length - year.length));
+      }
+      const open = ['==', ['get', 'closed'], 0];
+      for (final make in [
+        ({required bool showClosed, int? year}) => selectedStationFilter({7}, showClosed: showClosed, year: year),
+        ({required bool showClosed, int? year}) => selectedHubFilter('sh_1', showClosed: showClosed, year: year),
+      ]) {
+        // 폐선을 끄면 숨은 폐역의 고리가 빈 땅에 남지 않는다
+        expect(make(showClosed: false), contains(equals(open)));
+        expect(make(showClosed: true), isNot(contains(equals(open))));
+        for (final part in year) {
+          expect(make(showClosed: true, year: 1990), contains(equals(part)));
+        }
+      }
+    });
+
+    test('고른 역의 고리는 「승차만」·단독 보기로 역 점이 숨으면 함께 숨는다', () {
+      final shown = selectedStationFilter({7}, showClosed: true);
+      expect(selectedStationFilter({7}, showClosed: true, ridden: const {7, 8}), shown);
+      expect(selectedStationFilter({7}, showClosed: true, ridden: const {8}), selectedStationFilter(const {}, showClosed: true));
+      expect(selectedStationFilter({7}, showClosed: true, ridden: const {}), selectedStationFilter(const {}, showClosed: true));
+      // 환승역의 고리는 통합 노드가 고르는 조건을 그대로 품는다
+      for (final (hubs, solo) in const [(<String>{'sh_1'}, null), (<String>{}, null), (null, <String>{'n_a'})]) {
+        final ring = jsonEncode(selectedHubFilter('sh_1', showClosed: false, year: 1990, hubs: hubs, soloNodes: solo));
+        for (final part in transferFilter(showClosed: false, year: 1990, hubs: hubs, soloNodes: solo).skip(1)) {
+          expect(ring, contains(jsonEncode(part)));
+        }
+      }
     });
 
     test('탄 구간이 없으면 아무것도 고르지 않는다', () {
@@ -560,6 +598,26 @@ void main() {
       expect(week.dx, greaterThan(top.dx));
       expect(findShown('출발b → 도착b'), findsOneWidget);
       expect(findShown('출발a → 도착a'), findsNothing);
+    });
+
+    testWidgets('계통으로 입력한 기록은 기록 목록과 같이 「계통 이름 탑승」, 아니면 노선 이름이다', (tester) async {
+      final service = const RideSummary(
+        rideId: RideId('s'),
+        status: ResolveStatus.ok,
+        lineLabel: '시험선 → 다른선',
+        serviceName: '시험 쾌속',
+        fromLabel: '출발s',
+        toLabel: '도착s',
+        date: '2026-11-02',
+        dateInput: '2026-11-02',
+        km10: 12,
+      );
+      await open(tester, [ride('a', '2026-11-02'), service]);
+      final context = tester.element(find.byType(ActivityScreen));
+      expect(rideLineText(context, service), isNot(service.lineLabel));
+      expect(findShown(rideLineText(context, service)), findsOneWidget);
+      expect(findShown(service.lineLabel), findsNothing);
+      expect(findShown('시험선'), findsOneWidget);
     });
 
     testWidgets('칸을 누르면 그날 기록이 나오고 없는 날은 없다고 한다', (tester) async {

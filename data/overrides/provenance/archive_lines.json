@@ -47,5 +47,7 @@
 "drop/a_miekotsushinto_line": "l_naiku_line 대응 유지: ja.wikipedia 「三重交通神都線」 rev108665796 「廃止直前の1961年1月当時のもの。; 内宮線 : 伊勢市駅…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
 "drop/a_ikasa_railway_yakage_line": "l_yakage_line 대응 유지: ja.wikipedia 「井笠鉄道矢掛線」 rev110907116 「1921年（大正10年）10月25日：北川 - 矢掛間開業。」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
 "drop/a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line": "l_aichi_expo_line 대응 유지: ja.wikipedia 「2005年日本国際博覧会協会愛・地球博線」 rev109664585 「専用道路の部分は…第1種鉄道事業の許可を受けた鉄道路線の扱い」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
-"drop/a_tokyutamagawa_line": "유지: ja.wikipedia 「東急玉川線」 rev111820057 「渋谷駅と…二子玉川園駅を結んでいた」 1969년 폐지(下高井戸線 제외) 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)"
+"drop/a_tokyutamagawa_line": "유지: ja.wikipedia 「東急玉川線」 rev111820057 「渋谷駅と…二子玉川園駅を結んでいた」 1969년 폐지(下高井戸線 제외) 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_kitakyushu_railway": "회사 이름이고 노선이 아님: 1925년부터의 같은 선로가 기록 노선 l_chikuhi_line(筑肥線)에 이미 있음. 鉄道省『鉄道停車場一覧 昭和2年版』 https://dl.ndl.go.jp/pid/1025500/1/228 의 北九州鉄道 역 표(높음), ja.wikipedia 「北九州鉄道」 oldid=108024558 「現在の…筑肥線の主要部を建設・運営した」(중간) (2026-12-27)",
+"drop/a_kyushudento_railway": "회사 이름이고 노선이 아님: 福博 시내선은 1910-03-09부터 기록 노선 l_kantsu_line(貫線)에 이미 있음. ja.wikipedia 「九州電灯鉄道」 oldid=99911639, 「西鉄福岡市内線」 oldid=110542419(중간). 1913년 합병한 唐津軌道는 별도 노선이고 수록 노선에 없음 (2026-12-27)"
 }

@@ -31,12 +31,14 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.lineClosedUnridden,
     required this.selectorGone,
     required this.walkTransfer,
+    required this.walkTransferText,
     required this.lineRidden,
     required this.lineRiddenJr,
     required this.lineRiddenSoft,
     required this.lineClosedRidden,
     required this.linePlannedJr,
     required this.linePlanned,
+    required this.linePlannedText,
     required this.mapLinePlannedJr,
     required this.mapLinePlanned,
     required this.onAccent,
@@ -80,12 +82,14 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     lineClosedUnridden: Color(0xFFA2988A),
     selectorGone: Color(0xFFE3E6E0),
     walkTransfer: Color(0xFFD2691E),
+    walkTransferText: Color(0xFFA84F10),
     lineRidden: Color(0xFF1F6FEB),
     lineRiddenJr: Color(0xFF00873C),
     lineRiddenSoft: Color(0xFFBFD6F8),
     lineClosedRidden: Color(0xFFC8352B),
     linePlannedJr: Color(0xFF4C9C6C),
     linePlanned: Color(0xFF6A88E0),
+    linePlannedText: Color(0xFF3F5FC4),
     mapLinePlannedJr: Color(0xFF62B180),
     mapLinePlanned: Color(0xFF75A3E9),
     onAccent: Color(0xFFFFFFFF),
@@ -129,12 +133,14 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     lineClosedUnridden: Color(0xFF666E7A),
     selectorGone: Color(0xFF2F3530),
     walkTransfer: Color(0xFFFF9A4D),
+    walkTransferText: Color(0xFFFF9A4D),
     lineRidden: Color(0xFF5AA2FF),
     lineRiddenJr: Color(0xFF34B868),
     lineRiddenSoft: Color(0xFF27476F),
     lineClosedRidden: Color(0xFFFF6B60),
     linePlannedJr: Color(0xFF308E55),
     linePlanned: Color(0xFF3A7AF0),
+    linePlannedText: Color(0xFF7DA7FF),
     mapLinePlannedJr: Color(0xFF2C9155),
     mapLinePlanned: Color(0xFF4981C8),
     onAccent: Color(0xFF0B1320),
@@ -189,6 +195,9 @@ final class AppTokens extends ThemeExtension<AppTokens> {
 
   /// 지도에서 다른 역 사이의 간접 환승(徒歩連絡)을 잇는 점선 (DESIGN §7.1·§7.5)
   final Color walkTransfer;
+
+  /// 걸어서 갈아타는 자리의 글. 점선보다 짙어 작은 글도 읽힌다(4.5:1 이상).
+  final Color walkTransferText;
   final Color lineRidden;
 
   /// JR·国鉄의 탄 구간과 점 (DESIGN §7.1·§7.2). 땅과의 대비는 파랑([lineRidden])과 같다(라이트 4.08, 다크 7.02).
@@ -207,6 +216,9 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   /// 기록 목록·승차권·배너·날짜 대화상자의 예정 표시(속 빈 끝 점, 「예정」 칩, 테두리)에만 쓴다. 지도는 [mapLinePlanned]를 쓴다
   final Color linePlannedJr;
   final Color linePlanned;
+
+  /// 예정 기록의 글(「예정 · D-3」).
+  final Color linePlannedText;
 
   /// 지도·범례의 「곧 탈 구간」 흐린 실선 (DESIGN §5.5·§7.1). 탄 선 색([lineRiddenJr]·[lineRidden])을 땅([land]) 쪽으로 섞은 불투명 색이다
   /// (라이트 40%, 다크 24%: 다크는 미승 회색이 밝아 40%면 전국 배율에서 회색 사이로 가라앉았다, 2026-12-22).

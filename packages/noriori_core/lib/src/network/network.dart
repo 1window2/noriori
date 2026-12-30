@@ -443,6 +443,20 @@ final class Network {
   List<NetNodeMove> movesInto(String node) => _moves.$1[node] ?? const [];
   List<NetNodeMove> movesFrom(String node) => _moves.$2[node] ?? const [];
 
+  late final Map<(String, String), List<NetNodeAlias>> _aliases = () {
+    final out = <(String, String), List<NetNodeAlias>>{};
+    for (final alias in data.nodeAliases) {
+      (out[(alias.routeId, alias.oldNode)] ??= []).add(alias);
+    }
+    return out;
+  }();
+
+  /// 나뉘기 전 판의 기록이 계통 [route]에서 [node]로 적은 역이 지금 가리키는 노드들. [date]를 알면 그날일 수 있는 것만이다.
+  Iterable<String> aliasesOf(String route, String node, DateSpan? date) => [
+        for (final alias in _aliases[(route, node)] ?? const <NetNodeAlias>[])
+          if (date == null || stateOfPeriod(date, alias.period).possible) alias.newNode,
+      ];
+
   late final Map<String, List<NetTrackLink>> _trackLinks = () {
     final out = <String, List<NetTrackLink>>{};
     for (final link in data.trackLinks) {
@@ -527,11 +541,68 @@ final class Network {
   /// 그 역의 묶음 ID. 묶음이 없는 역은 자기 ID다.
   String groupOf(String node) => data.nodeGroups[node] ?? node;
 
+  /// 지도에서 그 역을 그리는 점의 번호(타일 `g`). 떨어진 옛 자리의 폐역은 제 번호([NetworkData.nodeSites]), 나머지는 역 묶음 번호다.
+  int? siteOf(String node) => data.nodeSites[node] ?? data.groupNumbers[data.nodeGroups[node]];
+
+  /// 그 폐역과 같은 떨어진 자리에 그리는 노드. 역 묶음의 점에 그리는 역이면 비어 있다.
+  Set<String> ownSiteNodes(String node) {
+    final site = data.nodeSites[node];
+    return {if (site != null) for (final other in stationNodes(node)) if (data.nodeSites[other] == site) other};
+  }
+
+  /// 노드 → 환승역. 지도의 승강장 배치([NetworkData.hubs])에, 새 역이 환승역 배치에 든 떨어진 폐역을 더한 것이다.
+  /// 역 상세·방문·기록 목록이 한 역으로 보는 단위다. 지도의 칠은 [NetworkData.hubs]를 본다.
+  late final Map<String, String> stationHubs = withSites(data.hubs);
+
+  /// [hubs]에 떨어진 폐역을 더한다([stationHubs]).
+  Map<String, String> withSites(Map<String, String> hubs) => {
+        ...hubs,
+        for (final node in data.nodeSites.keys)
+          if (!hubs.containsKey(node)) node: ?stationNodes(node).map((other) => hubs[other]).nonNulls.firstOrNull,
+      };
+
   /// 같은 역인가. 묶음이 있으면 묶음으로 본다 (DESIGN §2.8 B).
   bool sameStation(String a, String b) {
     final groups = data.nodeGroups;
     return a == b || (groups[a] != null && groups[a] == groups[b]);
   }
+
+  /// 한 역 묶음의 두 노드가 서로 갈아타는 자리인가. 옛 자리와 새 자리는 한 묶음이라, 옛 자리가 떨어져 있어 갈아타지 못하던 상대도 같은 묶음에
+  /// 든다(国鉄 八田 옛 역과 지하철 八田, 2002-04-07에 역을 옮기고서야 환승). 함께 서던 때에 두 역의 노선을 잇는 행이 하나도 없으면 아니다.
+  /// 같은 노선의 두 노드(옮긴 역·새 승강장)는 묻지 않는다. 손으로 만든 선로망은 행이 없어 모두 갈아탄다.
+  bool changesInside(String a, String b) => !(_apart[a]?.contains(b) ?? false);
+  late final Map<String, Set<String>> _apart = () {
+    final out = <String, Set<String>>{};
+    if (data.changes.isEmpty) return out;
+    final changes = <String, List<NetChange>>{};
+    for (final change in data.changes) {
+      (changes[change.node] ??= []).add(change);
+    }
+    final halts = <String, List<({String line, NetPeriod period})>>{};
+    for (final stop in data.stops) {
+      if (!stop.isStop || (_groupNodes[data.nodeGroups[stop.node]]?.length ?? 0) < 2) continue;
+      (halts[stop.node] ??= []).add((line: routes[stop.routeId]!.lineId, period: stop.period));
+    }
+    for (final MapEntry(key: a, value: mine) in halts.entries) {
+      final lines = {for (final halt in mine) halt.line};
+      for (final b in _groupNodes[data.nodeGroups[a]]!) {
+        final theirs = halts[b];
+        if (theirs == null || a == b || theirs.any((halt) => lines.contains(halt.line))) continue;
+        final together = [
+          for (final x in mine)
+            for (final y in theirs)
+              if (overlap(x.period, y.period) == Sure.yes) (x, y),
+        ];
+        bool linked(String node, String line, NetPeriod x, NetPeriod y) => (changes[node] ?? const <NetChange>[])
+            .any((change) => change.line == line && overlap(change.period, x).possible && overlap(change.period, y).possible);
+        if (together.isEmpty || together.any((it) => linked(a, it.$2.line, it.$1.period, it.$2.period) || linked(b, it.$1.line, it.$1.period, it.$2.period))) {
+          continue;
+        }
+        (out[a] ??= {}).add(b);
+      }
+    }
+    return out;
+  }();
 
   /// 역 묶음이 다른 두 노드를 걸어서 갈아탈 수 있는가. 자료의 환승 쌍([NetworkData.walks])만 보고 거리로 지어내지 않는다.
   /// [day]가 null이면 어느 날이든 그 쌍이 있었으면 참이다. 그날 두 역을 잇는 선로가 있으면(1990년 鵜沼–新鵜沼) 걷지 않고 그 선로를 탄다.
@@ -550,7 +621,7 @@ final class Network {
   /// 지운 여정의 두 끝, 선로만 이어졌던 두 역).
   TransferKind? transferKind(String a, String b, DateSpan? day) {
     if (sameStation(a, b)) return TransferKind.direct;
-    if (data.hubs[a] case final hub? when hub == data.hubs[b]) return TransferKind.direct;
+    if (stationHubs[a] case final hub? when hub == stationHubs[b]) return TransferKind.direct;
     final rows = [...?_walks[a]?[b]?.where((row) => !row.track)];
     if (rows.isEmpty) return null;
     final open = day == null ? rows : [for (final row in rows) if (stateOfPeriod(day, row.period).possible) row];
@@ -621,6 +692,14 @@ final class Network {
 
   List<NetAttr> attrsOfEdge(String edge) => _attrs[edge] ?? const [];
 
+  /// 나뉜 역의 두 자리를 잇는 0 km 칸인가. 길이가 0이고 분모 단위가 없는 칸은 그것뿐이다 (DESIGN §2.8, 감사 K332).
+  bool isSplitCell(String edge) => _splitCells.contains(edge);
+
+  late final Set<String> _splitCells = () {
+    final units = {for (final unit in data.units) unit.edgeId};
+    return {for (final edge in data.edges) if (edge.meters == 0 && !units.contains(edge.id)) edge.id};
+  }();
+
   /// 구간들의 길이. 노선을 주면 그 노선 시대의 길이다. 3섹 전환 때 km가 바뀐 구간은 국철·JR 노선에서 옛 km다.
   ///
   /// [date]를 주면 그날의 営業キロ다. 범위 날짜는 마지막 날로 본다(탑승 거리는 `effective_hi` 시점, DESIGN §2.8 C).
@@ -636,7 +715,11 @@ final class Network {
     return out;
   }();
 
-  int _meters(String edge, String? lineId, String? day) {
+  int _meters(String edge, String? lineId, String? day) =>
+      _periodMeters(edge, lineId, day) ?? (lineId == null ? null : data.eraMeters['$lineId\u0000$edge']) ?? edges[edge]!.meters;
+
+  /// 그날의 기간 km([NetKmPeriod]). 그날에 맞는 행이 없으면 null이다.
+  int? _periodMeters(String edge, String? lineId, String? day) {
     final rows = day == null ? null : _kmPeriods[edge];
     if (day != null && rows != null) {
       final span = DateSpan.parse(day);
@@ -650,9 +733,9 @@ final class Network {
       final hit = own.where(on).firstOrNull ??
           (lineId != null && _ownedBefore(edge, lineId, span) ? own.where((row) => stateOnDay(day, row.period) == PeriodState.after).lastOrNull : null) ??
           rows.where((row) => row.lineId == null && on(row)).firstOrNull;
-      if (hit != null) return hit.meters;
+      return hit?.meters;
     }
-    return (lineId == null ? null : data.eraMeters['$lineId\u0000$edge']) ?? edges[edge]!.meters;
+    return null;
   }
 
   /// 그 노선이 그 구간을 그날 전에 모두 내놓았는가.
@@ -690,12 +773,27 @@ final class Network {
     };
   }
 
-  /// 특정 연도 완주율의 단위 길이. 그해 마지막 영업일의 営業キロ다 (DESIGN §2.8 C). 기간 km가 없으면 지금 값이다
+  /// 특정 연도 완주율의 단위 길이. 그해 마지막 영업일의 営業キロ다 (DESIGN §2.8 C).
+  /// 그날에 맞는 기간 km가 없으면 그 단위의 길이([NetUnit.meters])다: 승계를 끈 국철·JR 단위는 지금 km가 아니라 그 시기의 km다
   int unitMeters(NetUnit unit, int year) {
     if (!_kmPeriods.containsKey(unit.edgeId)) return unit.meters;
     var day = '$year-12-31';
     if (stateOnDay(day, unit.period) == PeriodState.after) day = dayBefore(unit.period.toHi);
-    return _meters(unit.edgeId, null, day);
+    final span = DateSpan.parse(day);
+    // 그날 이 단위를 가진 노선. 같은 칸을 따로 가진 다른 노선의 km는 보지 않는다
+    final lines = {
+      for (final attr in attrsOfEdge(unit.edgeId))
+        if (stateOfPeriod(span, attr.period) == PeriodState.yes && unitOf(attr.lineId, attr.edgeId, carryover: unit.carryover)?.n == unit.n)
+          attr.lineId,
+    };
+    return _periodMeters(unit.edgeId, lines.length == 1 ? lines.single : null, day) ?? unit.meters;
+  }
+
+  /// 칸 [edge]의 [year]년 길이. 그해 말의 営業キロ이고, 그 전에 끝난 칸은 마지막 영업일의 것이다(1987-03-31 폐지면 그날)
+  int edgeMetersIn(String edge, int year) {
+    final last = '$year-12-31';
+    final end = endOf(edge);
+    return metersOf([edge], date: DateSpan.parse(end == null || end.compareTo(last) > 0 ? last : dayBefore(end)));
   }
 
   LifeState lifeOn(String edge, DateSpan? date) {
@@ -832,6 +930,14 @@ final class Network {
     return [?attrAtEnd(rows, latest: true)?.operatorId];
   }
 
+  /// 그날 칸 [edge]를 맡은 회사들. 날짜를 모르거나 그날 맡은 회사가 없으면 마지막 회사다. 두 회사가 함께 쓰는 칸(りんくうタウン–関西空港)은
+  /// 노선 [among]의 회사만이다. 그 노선들의 칸이 아니면(이관 앞의 노선) 칸의 회사 모두다.
+  List<String> operatorsOfEdge(String edge, DateSpan? date, {Set<String> among = const {}}) {
+    final rows = attrsOfEdge(edge);
+    final own = [for (final attr in rows) if (among.contains(attr.lineId)) attr];
+    return _operatorsOf(own.isEmpty ? rows.toList() : own, date);
+  }
+
   /// 그날 [nodes]에 닿는 노선 칸을 맡은 회사들. 긴 노선을 여러 회사가 나눠 맡으면 그 역의 회사만이다(토카이도 본선 오사카는 JR 서일본).
   /// 그날 맡은 칸이 없으면 닿는 칸의 마지막 회사이고, 닿는 칸을 모르면 노선 전체로 본다.
   List<String> operatorsAt(Iterable<String> nodes, String lineId, DateSpan? date) {
@@ -954,23 +1060,27 @@ final class Network {
     }
   }
 
-  /// 승계 켬에서 단위마다 가장 늦게 시작한 소속 행. 사슬은 한 단위이고 지금(마지막) 노선의 것으로 센다 (DESIGN §2.8 E).
+  /// 단위마다 마지막 소속 행([attrAtEnd]와 같은 기준). 한 단위를 차례로 가진 노선이 여럿이면 지금(마지막) 노선의 것으로 센다 (DESIGN §2.8 E).
+  /// 승계를 끄면 국철·JR에서 다른 회사로 넘어간 구간만 단위가 갈리고, 국철→JR·사철→사철 이관은 여전히 한 단위라 끔에도 필요하다.
   /// 노선별 역대 집계([scoreTable])와 노선 상세([lineDiagram])가 같은 표를 써서, 넘겨준 구간을 앞 노선에서 또 세지 않는다
   /// (足尾線 桐生–間藤 → わたらせ渓谷線: 머리 7.0 km와 띠·계통 44.1·51.1 km가 어긋났다, 10-2회차 D2)
-  late final Map<int, NetAttr> latestOwners = () {
-    final latest = <int, NetAttr>{};
-    for (final attr in data.attrs) {
-      final unit = unitOf(attr.lineId, attr.edgeId, carryover: true);
-      if (unit == null) continue;
-      final held = latest[unit.n];
-      if (held == null || attr.period.fromLo.compareTo(held.period.fromLo) > 0) latest[unit.n] = attr;
-    }
-    return latest;
-  }();
+  Map<int, NetAttr> latestOwnersOf({required bool carryover}) => carryover ? _latestOn : _latestOff;
 
-  /// 승계 켬의 단위를 [lineId]가 마지막으로 가졌는가. 끄면 단위가 노선마다 따로라 늘 참이다.
+  late final Map<int, NetAttr> _latestOn = _latestOwners(carryover: true);
+  late final Map<int, NetAttr> _latestOff = _latestOwners(carryover: false);
+
+  Map<int, NetAttr> _latestOwners({required bool carryover}) {
+    final rows = <int, List<NetAttr>>{};
+    for (final attr in data.attrs) {
+      final unit = unitOf(attr.lineId, attr.edgeId, carryover: carryover);
+      if (unit != null) (rows[unit.n] ??= []).add(attr);
+    }
+    return {for (final MapEntry(:key, :value) in rows.entries) key: attrAtEnd(value, latest: true)!};
+  }
+
+  /// 단위를 [lineId]가 마지막으로 가졌는가.
   bool ownsLast(String lineId, NetUnit unit, {required bool carryover}) =>
-      !carryover || (latestOwners[unit.n]?.lineId ?? lineId) == lineId;
+      (latestOwnersOf(carryover: carryover)[unit.n]?.lineId ?? lineId) == lineId;
 
   /// 기록한 (노선, 구간)의 단위. 승계 끔의 단위는 line_id가 이미 탑승일 기준이다.
   NetUnit? unitOf(String lineId, String edge, {required bool carryover}) {

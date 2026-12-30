@@ -5,19 +5,18 @@
    "설명": "선로가 이어졌는지 근거가 없어 판정을 미룬 역. 화면은 환승이고 감사 K01은 경고로만 낸다. 근거가 나오면 THROUGH나 JUNCTION_NOT으로 옮긴다",
    "쓰는 곳": "tools/audit_db.py",
    "값": [
-    {"a": "l_odawarashinai_line", "b": "l_hakone_tozan_train", "at": "n_odawara_odakyu_hakone", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"},
     {"a": "l_odawarashinai_line", "b": "l_hakone_tozan_train", "at": "n_hakone_itabashi", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"},
     {"a": "l_yagyubashi_branch_line", "b": "l_atsumi_line", "at": "n_yagyu_bashi", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"},
     {"a": "l_shizuoka_shimizu_line", "b": "l_shizuokashinai_line", "at": "n_shin_shizuoka", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"}
    ]
   },
   "NODE_PREF": {
-   "설명": "주소도 좌표 이웃도 없어 도도부현을 정할 수 없는 노드의 도도부현 번호",
+   "설명": "주소도 좌표 이웃도 없어 도도부현을 정할 수 없거나, 공식 역 일람의 소재지와 다르게 정해지는(国境平: 1937년 일람은 長野県 軽井沢町) 노드의 도도부현 번호",
    "쓰는 곳": "tools/gen_source.py",
    "값": {
     "n_daikanbo": "16", "n_murodo": "16", "n_raiden": "16", "n_kurobe_dam": "16", "n_ogizawa": "20",
     "n_ueno_zoo_east_garden": "13", "n_ueno_zoo_west_garden": "13", "n_seibu_chichibu_through": "11",
-    "n_ise_nakagawa_uehommachi_side": "24", "n_ise_nakagawa_nagoya_side": "24"
+    "n_ise_nakagawa_uehommachi_side": "24", "n_ise_nakagawa_nagoya_side": "24", "n_kokkyodaira": "20"
    }
   },
   "LINE_ALIAS": {
@@ -3856,7 +3855,7 @@
    ]
   },
   "PREFIX_KANA": {
-   "설명": "노선 이름 사업자 머리의 읽기. 같은 가족·종류 노선 이름 머리 맞춤(compile, U08)으로 머리를 붙인 노선의 읽기 앞에 붙인다. 회사·통칭 읽기는 각 회사 위키 첫 문장(とでん·にしてつ·なんかい …) [머리, 읽기]",
+   "설명": "노선 이름 사업자 머리의 읽기. 같은 가족·종류 노선 이름 머리 맞춤(compile, U08)으로 머리를 붙인 노선의 읽기 앞에 붙이고, 사업자 시대 노선 이름(c5_period)의 읽기를 만들 때 머리를 떼고 붙인다. 회사·통칭 읽기는 각 회사 위키 첫 문장(とでん·にしてつ·なんかい …) [머리, 읽기]",
    "쓰는 곳": "tools/compile.py",
    "값": [
     [
@@ -3910,6 +3909,22 @@
     [
      "東急",
      "とうきゅう"
+    ],
+    [
+     "東京メトロ",
+     "とうきょうめとろ"
+    ],
+    [
+     "営団",
+     "えいだん"
+    ],
+    [
+     "近鉄",
+     "きんてつ"
+    ],
+    [
+     "名鉄",
+     "めいてつ"
     ]
    ]
   },

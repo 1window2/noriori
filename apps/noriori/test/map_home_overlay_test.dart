@@ -171,7 +171,36 @@ void main() {
     }
   });
 
+  group('연도 막대', () {
+    for (final (year, first, last, shown) in const [
+      (2026, 2026, 2026, 2026), // 수록 기준일의 해가 올해다
+      (2026, 1950, 2024, 2024), // 기기의 날짜가 뒤로 갔다
+      (1940, 1950, 2026, 1950),
+      (2026, 2027, 2026, 2027),
+    ]) {
+      testWidgets('$first~$last에서 $year: 범위 안의 해를 보이고 던지지 않는다', (tester) async {
+        await _pump(tester, MapYearPanel(year: year, first: first, last: last, onChanged: (_) {}));
+        expect(tester.takeException(), isNull);
+        final slider = tester.widget<Slider>(find.byType(Slider));
+        expect(slider.value, shown);
+        expect(slider.onChanged == null, last <= first, reason: '고를 해가 하나면 움직이지 않는다');
+        expect(find.text(AppLocale.ko.buildSync().stats.yearLabel(year: shown)), findsOneWidget);
+      });
+    }
+  });
+
   group('도도부현 범례', () {
+    for (final scale in const [1.0, maxTextScale]) {
+      testWidgets('좁은 자리(글자 $scale배)에서는 줄째 줄어 넘치지 않는다', (tester) async {
+        await _pump(tester, MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: const Center(child: SizedBox(width: 130, child: MapHeatLegend())),
+        ));
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(MapHeatLegend)).width, lessThanOrEqualTo(130));
+      });
+    }
+
     for (final (name, brightness, tokens) in [
       ('라이트', Brightness.light, AppTokens.light),
       ('다크', Brightness.dark, AppTokens.dark),

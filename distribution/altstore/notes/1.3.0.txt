@@ -1,0 +1,79 @@
+Rides by named train, Shinkansen symbols, more local line symbols, and more closed track on the map.
+
+NEW
+
+Named Trains
+• Log a ride by its train, such as the Nozomi, Haruka or Thunderbird, and find trains by name in Search
+• Each train follows the timetable of the day you rode. Dates before its first run or after its last can't be saved, and you're told when a stop or route has changed
+• Station pages list the trains that stop there by operator, and which run only on weekends, weekdays or certain days
+• Stations a train passes are marked and can't be set as a transfer
+
+Line Symbols
+• Each JR company's Shinkansen symbol now appears next to its lines
+• 43 more official symbols for railways, trams and subways, 15 new and 28 in place of plain lettered badges, including the Tsukuba Express, the Chichibu Railway, the Nankai lines and the Kagoshima and Sapporo trams
+
+Map
+• Tap the percentage in the search bar to see how many kilometres you've ridden
+
+IMPROVED
+
+Map
+• Looking at a past year shows only the track and stations you had ridden by then
+• Track added for 31 closed sections, 70 km in all, so every closed passenger section on the map now has a line, including the rest of the Oji Light Railway, the Sendai Rinkai Railway and the original route of the Meitetsu Ibi Line
+• Lines and stations that closed on 1 January no longer stay on the map for that year
+• City names now appear in three steps as you zoom in, major cities first
+• Lines are drawn on their own track instead of a neighbour's, such as the Saikyo Line beside the Tohoku Shinkansen, the Tokaido Line at Shimbashi and the Kansai Main Line beside the Osaka Higashi Line
+• Station dots sit on their own line, such as Hatsudai and Hatagaya on the Keio New Line and Yoyogi on the Yamanote Line
+• Lines curve into stations without square corners or doubled-back ends, and track joining two lines is drawn at 12 stations, such as Osaka-Uehommachi and Kashiharajingu-mae
+• 299 former station sites away from today's station now have their own dot, and open with their own lines and closing year
+
+Search
+• When several stations share a name, the ones open today come first
+• Full-width letters, macrons, punctuation, kanji or plain digits, and more Korean and older roman spellings all find the same station or train
+
+Services and Lines
+• Logging a service from a station now opens the stop list at that station
+• Transfer names and station labels on the line screen wrap without a stray dot
+• Rides in Activity now show the same service names as in the ride list
+• Line symbols keep their shape when the system text size is set to small
+• Search results and station pages now show every line symbol used there, including the Hokuriku Shinkansen's
+• Branches left out of your totals show progress over their own distance instead of 0.0 / 0.0 km
+• Line names in Collection no longer break in the middle of a word
+• Stations a service can't reach from your boarding station are dimmed
+• Station numbers shown for a through service now use that service's colour
+• Matsuyama tram Route 6 is one ride with the same number of stations in both directions
+• JR West station numbers are written in full, such as JR-A31, and come first on station pages
+
+Rides
+• A ride with one section the app can't read can still be split at its other stations
+• Transfers stay on for dates before a through service is confirmed to have run
+• Stations that had already closed no longer appear in station counts or the transfer list
+• Changing a ride's date to before or after a line changed hands now saves it under the line of that day
+• Marking a section as ridden works on every line, including one-way loops and stops served in one direction
+• Editing one part of a journey keeps the trains on its other parts
+• Stations the train passed are marked when choosing transfers or splitting a ride
+• Rides on trains that reverse on the way, such as the Hokutosei and Aoniyoshi, open for editing with their stations still picked
+• Rides dated only by month or year now sort in the right place among exact dates
+• Loop lines no longer offer a full lap for dates before the loop was completed
+
+Reliability and Accessibility
+• Nearby sections can be retried when your location can't be found
+• Messages for failed deletes, restores and saves now say what went wrong
+• A brief read error no longer discards a downloaded data edition, and a damaged one is replaced the next time the app opens
+• Transfer switches and station dots are read with their names and state
+• Walking transfers and planned rides are easier to read in the light theme
+
+Data Edition 2026-12-30.3
+• Past timetables added for 274 named trains, over 1,640 timetable versions in all, with complete stop lists for 1,350
+• Start dates of about 2,300 station numbers corrected or narrowed down
+• Through trains between lines are recognised from the day they began, known for 139 of the 161 routes
+• 50 corrections to services, station numbers, symbols and former names
+• Junctions placed on the real switches and their track redrawn, such as Biwajima and Sagami-Ono, and between the Seibu Chichibu and Chichibu lines
+• Distances by prefecture corrected for 16 sections that cross a prefectural border
+• Readings added for 35 former stops, lines and companies
+• 21 closed stations missing since 1950 added, such as Shiodome and Sendaiko
+• Stations that only shared a name, such as Hankyu and Hanshin Kasuganomichi, are now separate, and transfers that never existed there are gone
+• The Nagasaki tram stops Nishihamano-machi and Hamano-machi Arcade are now separate. A ride logged for the arcade before this update shows Nishihamano-machi, so choose the arcade again on that ride
+• Kominato Railway trains run to Takataki again from 21 November 2026
+• Earlier routes added for four Nagasaki tram services, and past editions of the Kintetsu Nara Line
+• Colours corrected for the Hankai Tramway, Kanazawa Seaside Line, Oigawa Railway, Hakodate tram, Iyotetsu, four Shinkansen lines, the Hanshin, Keihan and Nishitetsu lines, the Osaka Monorail, the Toyohashi tram and others

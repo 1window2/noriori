@@ -55,7 +55,7 @@ Future<void> _pump(WidgetTester tester) async {
           riddenNodeHisProvider.overrideWith((ref) => Stream.value(const {'a': '2024-05-01', 'b': '2024-05-01', 'c': '2026-10-01'})),
           monthNewMetersProvider.overrideWithValue(1500),
           totalKm10Provider.overrideWith((ref) => Stream.value(123)),
-          stationMarksProvider.overrideWithValue(const StationMarks(stepped: {1, 2})),
+          stationMarksProvider.overrideWithValue(const StationMarks(steppedGroups: {1, 2})),
         ],
         child: MaterialApp(theme: appTheme(Brightness.light), home: const Scaffold(body: StatsScreen())),
       ),

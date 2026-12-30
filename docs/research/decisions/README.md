@@ -8,6 +8,7 @@
 | [names-readings.md](names-readings.md) | 읽기 근거: 확정 기준, railforum 단독, 계통 읽기, 개별 판정 |
 | [names-display.md](names-display.md) | 화면 이름: 노선 표시 이름, 옛 이름 병기 폐지, 그날 이름, 앱 문구 |
 | [stations-nodes.md](stations-nodes.md) | 노드: 같은 이름 다른 정류장, 나뉜 역, 옛 자리, 열람 전용 역, 분기점, 임시역 |
+| [trains-numbers.md](trains-numbers.md) | 이름 있는 열차, 직통 띠, 역 번호와 노선 기호의 날짜 |
 | [suspension-relocation.md](suspension-relocation.md) | 휴지·폐지 결과 기준, 재난 운휴, 운휴 중 이설, 전쟁 중 휴지, 계절 운행 |
 | [operators.md](operators.md) | 사업자: 면허 사업자, 개업 사업자 규칙, 구간 이관, 노선 소속 |
 | [network-links.md](network-links.md) | 이음: 같은 노선 이어 그리기, 구간 소속, 끝 이어짐, 병주, 옛 교차 |

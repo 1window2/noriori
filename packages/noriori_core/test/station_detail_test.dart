@@ -24,6 +24,7 @@ Network _net(
   List<NetNodeMove> moves = const [],
   List<NetWalk> walks = const [],
   List<NetTrackLink> links = const [],
+  Map<String, String> types = const {},
 }) {
   final nodes = {for (final line in lines) ...line.nodes};
   final edgeOf = <String, NetEdge>{};
@@ -80,6 +81,7 @@ Network _net(
     nodeMoves: moves,
     walks: walks,
     trackLinks: links,
+    lineTypes: types,
     asOf: '2020-01-01',
   ));
 }
@@ -294,17 +296,40 @@ void main() {
       expect((found[0].merged, found[1].merged), ('named', 'long'));
     });
 
-    test('계통이 여럿이면 머리글과 아래 줄, 번호 없는 계통이 둘 이상이면 접는다', () {
+    test('계통이 여럿이면 머리글과 아래 줄이고, 번호 없는 계통은 접지 않고 번호 있는 계통 뒤에 잇는다', () {
       NetworkData data(int bare) => _net(lines(), services: [
             _service('s1', [('r1', 'a', 'c')]),
             for (var i = 0; i < bare; i++) _service('x$i', [('r1', 'a', 'c')]),
           ], numbers: [_number('b', 'S2', service: 's1', symbol: 'S')]).data;
-      final one = rows(Network(data(1)), 'b').first;
-      expect((one.header, one.folded.length), (true, 0));
-      expect([for (final row in one.children) row.serviceId], ['s1', 'x0']);
-      final two = rows(Network(data(2)), 'b').first;
-      expect([for (final row in two.children) row.serviceId], ['s1']);
-      expect([for (final row in two.folded) row.serviceId], ['x0', 'x1']);
+      for (final bare in [1, 2]) {
+        final row = rows(Network(data(bare)), 'b').first;
+        expect(row.header, isTrue);
+        expect([for (final child in row.children) child.serviceId], ['s1', for (var i = 0; i < bare; i++) 'x$i']);
+      }
+    });
+
+    test('번호 없는 계통만 둘 이상이면 노선 줄이 머리글이 되지 않는다: 新幹線의 띠와 픽토그램이 남는다', () {
+      NetworkData data(int bare) => _net(lines(), services: [
+            for (var i = 0; i < bare; i++) _service('x$i', [('r1', 'a', 'c')]),
+          ]).data;
+      final row = rows(Network(data(2)), 'b').first;
+      expect((row.header, _track(row.track)), (false, 'a c'));
+      expect([for (final child in row.children) child.serviceId], ['x0', 'x1']);
+    });
+
+    test('제 번호가 없는 계통은 지나는 노선의 번호를 쓴다. 다른 글자의 기호가 있는 철도 계통은 아니다', () {
+      Network net({String type = 'rail'}) => _net(
+            lines(),
+            services: [_service('s2', [('r1', 'a', 'c')]), _service('s5', [('r1', 'a', 'c')])],
+            numbers: [_number('b', 'DY01', line: 'l1', symbol: 'DY')],
+            types: {'l1': type},
+          );
+      List<List<String>> numbers(Network net, Map<String, String> codes) => [
+            for (final child in stationLineRows(net, stationUnitOf(net, 'b')!, _day, marks: RouteMarks(services: [for (final e in codes.entries) RouteMark(owner: e.key, code: e.value)])).first.children) [for (final n in child.numbers) n.text],
+          ];
+      expect(numbers(net(), const {}), [['DY01'], ['DY01']]);
+      expect(numbers(net(), const {'s2': '2', 's5': 'JM'}), [['DY01'], <String>[]]);
+      expect(numbers(net(type: 'tram'), const {'s2': '2', 's5': 'L'}), [['DY01'], ['DY01']]);
     });
 
     test('계통이 여럿이어도 이름이 노선과 똑같은 계통은 노선 줄에 합치고 나머지만 아래에 단다', () {
@@ -315,7 +340,7 @@ void main() {
       );
       final row = rows(net, 'b', same: const SameNames(exact: {'named': 'l1'})).single;
       expect((row.merged, row.opensService, row.header, row.numbers.single.text, _track(row.track)), ('named', true, false, 'Y17', 'a c'));
-      expect([for (final s in [...row.children, ...row.folded]) s.serviceId], ['other', 'short']);
+      expect([for (final s in row.children) s.serviceId], ['other', 'short']);
       // 노선을 다 덮지 않는 같은 이름의 계통도 합치되, 누르면 노선이 열린다
       final part = rows(net, 'b', same: const SameNames(exact: {'short': 'l1'})).single;
       expect((part.merged, part.opensService, part.header), ('short', false, false));
@@ -349,6 +374,23 @@ void main() {
       expect([for (final n in stationHeaderNumbers(net, unit, found, _day).numbers) n.text], ['B1', 'A1']);
       final hub = stationUnitOf(net, 'sh_b')!;
       expect([for (final row in stationLineRows(net, hub, _day, marks: RouteMarks.empty)) row.lineId], ['l1', 'l2']);
+    });
+
+    test('머리글은 JR-가 붙는 번호를 앞에 모으고, 그 안과 밖의 차례는 노선 줄 그대로다', () {
+      final ids = ['r1', 'r2', 'r3', 'r4'];
+      StationNumber number(String node, String text, String line, {String? lead}) =>
+          StationNumber(node: node, lineId: line, text: text, lead: lead, symbol: 'A', body: text.substring(text.length - 2), ord: 1, period: _p('1900-01-01'));
+      final net = _net(
+        [for (final (i, id) in ids.indexed) (id: id, line: 'l$i', nodes: ['b$i', 'c$i'], closed: false)],
+        hubs: {for (var i = 0; i < ids.length; i++) 'b$i': 'sh_b'},
+        numbers: [number('b0', 'A01', 'l0'), number('b1', 'JR-A31', 'l1', lead: 'JR'), number('b2', 'A11', 'l2'), number('b3', 'JR-A02', 'l3', lead: 'JR')],
+      );
+      final unit = stationUnitOf(net, 'sh_b')!;
+      final found = stationLineRows(net, unit, _day, marks: RouteMarks.empty);
+      expect([for (final row in found) row.lineId], ['l0', 'l1', 'l2', 'l3']);
+      final head = stationHeaderNumbers(net, unit, found, _day);
+      expect(head.former, isFalse);
+      expect([for (final n in head.numbers) n.text], ['JR-A31', 'JR-A02', 'A01', 'A11']);
     });
 
     test('폐선은 마지막 날의 이웃과 옛 번호, 폐역의 머리글은 옛 번호', () {

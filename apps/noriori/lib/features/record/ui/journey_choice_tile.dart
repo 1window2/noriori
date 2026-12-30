@@ -302,7 +302,7 @@ class _StopDotPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StopDotPainter old) => old.stop != stop;
+  bool shouldRepaint(_StopDotPainter old) => old.stop != stop || old.tokens != tokens;
 }
 
 /// 후보의 띠 조각(표시 구간 단위, 경계는 처음 값). 색이 없는 구간의 톤은 사슬의 기호·색 눈금처럼 구간 차례로 정한다.

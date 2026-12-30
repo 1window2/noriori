@@ -65,8 +65,10 @@ _two+=[('위키 로마자와 사람 영어',k,'en_jawiki·en_fix') for k in sort
 _two+=[('공식이 있는 영어',k,'node_fix') for k,v in _ov('node_fix.json').items() if v.get('en') and k in _eo|_ej and k not in _new]
 _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['with'])) for x in _ov('hub_join.json')}
 _jn,_js={frozenset((x['node'],x['with'])) for x in _ov('hub_not.json')},{frozenset((x['node'],x['from'])) for x in _ov('hub_split.json')}
+# 묶음은 가르고 환승만 잇는 쌍(X駅前 정류장)은 두 표에 다 있는 것이 맞다. 묶음까지 합치는 행(group)만 모순이다
+_jg={frozenset((x['node'],x['with'])) for x in _ov('hub_join.json') if x.get('group')}
 _jo=[frozenset((x['node'],x['with'])) for x in _ov('hub_official.json')]
-_two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj|set(_jo))&_jn)|(_jj&_js)|(set(_jo)&(_jp|_jj)),key=sorted)]
+_two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj|set(_jo))&_jn)|(_jg&_js)|(set(_jo)&(_jp|_jj)),key=sorted)]
 # 도보환승 쌍은 환승 표에 없어야 하고(컴파일은 겹치는 때만 본다) 한 쌍의 행은 기간마다 하나다
 _jw=[(frozenset((x['node'],x['with'])),x.get('from')) for x in _ov('walk_pair.json')]
 _two+=[('도보환승이 환승 표에도 있음',sorted(x),'') for x,_ in _jw if x in _jp|_jj|set(_jo)]+[('도보환승 같은 쌍 두 번',sorted(x),f_ or '') for x,f_ in sorted({x for x in _jw if _jw.count(x)>1},key=str)]

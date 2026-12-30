@@ -211,7 +211,7 @@ void main() {
       }
 
       final commands = container.read(journeyCommandsProvider);
-      final change = await commands.save(journey, title: '여정', date: '2026-12-21', alight: const []);
+      final change = (await commands.save(journey, title: '여정', date: '2026-12-21', alight: const [])).change;
       await check(rides: 1);
       await container.read(journeyCommandsProvider).undo(change!);
       final back = planWayBack(rig.network, journey, date: '2026-12-21', alight: const []);

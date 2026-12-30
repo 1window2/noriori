@@ -335,7 +335,9 @@ void main() {
         'UPDATE ride_cache SET effective_lo = ?, effective_hi = ?, date = ?',
         [lo, hi, date ?? lo],
       );
-      db.markTablesUpdated([db.rideCacheTable]);
+      // 칸의 범위는 기록의 것을 물려받는다
+      await db.customStatement('UPDATE ride_edge SET effective_lo = ?, effective_hi = ?', [lo, hi]);
+      db.markTablesUpdated([db.rideCacheTable, db.rideEdgeTable]);
     }
 
     test('연대만 아는 기록이 처음 탄 해와 마지막 해를 막지 않는다', () async {
@@ -386,9 +388,9 @@ void main() {
         ('b', '2021-07-01', '2021-07-31'),
         ('c', '199X', null),
       ]) {
-        await db.customStatement('UPDATE ride_cache SET effective_lo = ?, effective_hi = ? WHERE ride_id = ?', [lo, hi, id]);
+        await db.customStatement('UPDATE ride_edge SET effective_lo = ?, effective_hi = ? WHERE ride_id = ?', [lo, hi, id]);
       }
-      db.markTablesUpdated([db.rideCacheTable]);
+      db.markTablesUpdated([db.rideEdgeTable]);
       expect((await queries.watchRiddenEdgeYears(today: '2100-01-01').first).values.toSet(), {2009});
       expect((await queries.lastRideYears(carryover: true, today: '2100-01-01')).values.toSet(), {2021});
     });

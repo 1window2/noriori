@@ -30,6 +30,7 @@ import '../features/record/ui/ride_ticket.dart' show watchRideTicketRoutes;
 import '../features/record/ui/service_session_screen.dart';
 import '../features/record/ui/station_panel.dart';
 import '../features/record/ui/station_screen.dart';
+import '../features/record/ui/train_session_screen.dart';
 import '../features/record/ui/trip_screens.dart';
 import '../features/settings/ui/data_sources_screen.dart';
 import '../features/settings/ui/pack_update_screen.dart';
@@ -136,7 +137,14 @@ GoRouter _buildRouter(Widget map) => GoRouter(
           '/record/:rideId',
           (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
         ),
-        screenRoute('/journey', (context, state) => const JourneyScreen()),
+        // [from]·[to]·[date]는 고른 채로 열 역과 탑승일이다(열차로 기록의 「다른 역에서 승하차」)
+        screenRoute(
+          '/journey',
+          (context, state) {
+            final query = state.uri.queryParameters;
+            return JourneyEntryScreen(from: query['from'], to: query['to'], date: query['date']);
+          },
+        ),
         // 한 노선·한 역의 탑승 기록. 노선 상세·역 상세에서 연다 (DESIGN §8.2)
         screenRoute(
           '/rides',
@@ -159,6 +167,11 @@ GoRouter _buildRouter(Widget map) => GoRouter(
         screenRoute(
           '/service/:id',
           (context, state) => ServiceSessionScreen(serviceId: state.pathParameters['id']!, fromNode: state.uri.queryParameters['from']),
+        ),
+        // 애칭 열차로 기록 (DESIGN §2.13)
+        screenRoute(
+          '/train/:id',
+          (context, state) => TrainSessionScreen(trainId: state.pathParameters['id']!, fromNode: state.uri.queryParameters['from']),
         ),
         // 역 상세 (DESIGN §8.4). 노드·환승역·열람 전용 역의 ID를 받는다
         screenRoute(
@@ -209,7 +222,8 @@ StationTarget? stationTargetOf(Network network, MapFeature feature) {
 MapSelection? mapSelectionOf(Network network, StationTarget? target) {
   final unit = target == null ? null : stationUnitOf(network, target.id);
   if (unit == null || unit.viewOnly) return null;
-  return MapSelection(node: unit.main, group: network.data.groupNumbers[network.groupOf(unit.main)], hub: unit.hub);
+  // 떨어진 옛 자리의 폐역은 환승역에 든 새 역이 아니라 제 점에 고리를 두른다
+  return MapSelection(node: unit.main, site: network.siteOf(unit.main), hub: unit.site.isEmpty ? unit.hub : null);
 }
 
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.
@@ -241,7 +255,7 @@ class _Map extends ConsumerWidget {
     final at = feature.at;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(context, ref, at: at, lines: lines);
+      await showLinePicker(context, at: at, lines: lines);
       return;
     }
     await showModalBottomSheet<void>(

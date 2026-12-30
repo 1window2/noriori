@@ -12,6 +12,7 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/station_detail_controller.dart';
+import 'emblem_art.dart';
 import 'line_mark.dart';
 import 'station_actions.dart';
 import 'station_number_mark.dart';
@@ -22,27 +23,17 @@ import 'station_number_mark.dart';
 const stationGutter = 20.0;
 
 /// 노선 줄 전부. 회사별 제목은 두지 않고 줄 사이를 가는 선으로만 가른다.
-class StationLineList extends ConsumerStatefulWidget {
+class StationLineList extends ConsumerWidget {
   const StationLineList({super.key, required this.detail});
 
   final StationDetail detail;
 
-  @override
-  ConsumerState<StationLineList> createState() => _StationLineListState();
-}
+  String _serviceName(String id) => nameIn(detail.serviceNames, id);
 
-class _StationLineListState extends ConsumerState<StationLineList> {
-  /// 「번호 없는 계통」을 편 노선.
-  final _open = <String>{};
-
-  StationDetail get _detail => widget.detail;
-
-  String _serviceName(String id) => nameIn(_detail.serviceNames, id);
-
-  void _openRow(StationLineRow row) {
+  void _openRow(BuildContext context, WidgetRef ref, StationLineRow row) {
     if (row.opensService) return openService(context, row.merged!, from: row.node);
     // 열람 전용 역은 고를 수 없어 그 자리로만 옮긴다
-    final view = _detail.unit.viewOnly;
+    final view = detail.unit.viewOnly;
     recordLine(
       context,
       ref,
@@ -55,49 +46,95 @@ class _StationLineListState extends ConsumerState<StationLineList> {
   }
 
   /// 줄 첫 칸의 기호와 번호. 둘 다 없으면 띠와 같은 색의 네모다.
-  List<StationNumberMark> _marksOf(StationLineRow row) {
+  List<StationNumberMark> _marksOf(BuildContext context, StationLineRow row) {
     if (!row.running) {
       if (row.former.isEmpty) return [StationNumberMark(color: context.tokens.lineClosedUnridden.toARGB32() & 0xFFFFFF)];
       return [for (final number in row.former) StationNumberMark(number: number, former: true)];
     }
-    if (row.numbers.isNotEmpty) return [for (final number in row.numbers) _numberMark(number)];
-    // 노선에 기호가 없으면 합친 계통의 기호를 쓴다
-    final owner = _symbolOwner(row);
-    return _symbol(owner ?? row.lineId, owner == null ? _hueOf(row) : _detail.hues[owner] ?? _hueOf(row));
+    return _runningMarks(row);
   }
 
-  String? _symbolOwner(StationLineRow row) => [row.lineId, ?row.merged].where(_detail.marks.containsKey).firstOrNull;
+  List<StationNumberMark> _runningMarks(StationLineRow row) {
+    if (row.numbers.isNotEmpty) return [for (final number in row.numbers) _numberMark(number, row.lineId == number.lineId ? null : row.merged, _hueOf(row))];
+    // 노선에 기호가 없으면 합친 계통의 기호를 쓴다
+    final owner = _symbolOwner(row);
+    return _symbol(owner ?? row.lineId, owner == null ? _hueOf(row) : detail.hues[owner] ?? _hueOf(row));
+  }
+
+  String? _symbolOwner(StationLineRow row) => [row.lineId, ?row.merged].where(detail.marks.containsKey).firstOrNull;
 
   /// 노선 줄의 띠 색. 계통을 여는 줄과, 앞에 단 번호나 기호가 합친 계통의 것인 줄(도카이도 본선의 JK15)은 그 계통의 색이다. 앞의 표시와 띠가 한 색이다.
   int? _hueOf(StationLineRow row) {
     final merged = row.merged;
     final service = merged != null &&
         (row.opensService || (row.numbers.isEmpty ? _symbolOwner(row) == merged : row.numbers.first.serviceId != null));
-    return (service ? _detail.hues[merged] : null) ?? _detail.hues[row.lineId];
+    return (service ? detail.hues[merged] : null) ?? detail.hues[row.lineId];
   }
 
   List<StationNumberMark> _serviceMarks(StationServiceRow row) => row.numbers.isNotEmpty
-      ? [for (final number in row.numbers) _numberMark(number)]
-      : _symbol(row.serviceId, _detail.hues[row.serviceId]);
+      ? [for (final number in row.numbers) _numberMark(number, row.serviceId, detail.hues[row.serviceId])]
+      : _symbol(row.serviceId, detail.hues[row.serviceId]);
 
-  StationNumberMark _numberMark(StationNumber number) {
-    final face = _detail.faces[number]!;
+  /// 번호의 그림. 운행 계통 [service]가 지나는 노선의 번호를 빌려 적었고 제 기호의 글자가 같으면, 숫자만 빌리고 그림과 색은 계통의 것이다
+  /// (難波의 南海高野線은 초록 NK, 梅田의 阪急京都線은 초록 HK). 기호 없이 색 네모만인 번호도 그 줄의 띠([strip])와 같은 색이다(博多의 篠栗線 00은 노랑).
+  /// 기호 그림이 있는 남의 번호(広島駅의 M12, 富山의 C10)는 회사의 그림 그대로다.
+  StationNumberMark _numberMark(StationNumber number, String? service, int? strip) {
+    final face = detail.faces[number]!;
+    if (service != null && number.serviceId != service) {
+      final own = detail.marks[service]?.where((symbol) => symbol.mark.code != null && symbol.mark.code == number.symbol).firstOrNull;
+      if (own != null) return StationNumberMark(number: number, mark: own.mark, color: own.color ?? face.color);
+      if (face.mark == null) return StationNumberMark(number: number, color: strip ?? face.color);
+    }
     return StationNumberMark(number: number, mark: face.mark, color: face.color);
   }
 
-  List<StationNumberMark> _symbol(String owner, int? hue) => [StationNumberMark(mark: _detail.marks[owner], color: hue)];
+  /// 다니는 노선 줄과 그 아래 계통 줄마다 앞에 단 표시와 띠의 색. 빌린 번호면 [borrower]가 그 계통이다. 화면을 그리지 않고 전국의 역을 견줄 때 쓴다.
+  @visibleForTesting
+  Iterable<({String line, String? borrower, List<StationNumberMark> marks, int? strip})> get looks sync* {
+    for (final row in detail.rows) {
+      if (!row.running) continue;
+      yield (
+        line: row.lineId,
+        borrower: row.numbers.any((number) => row.lineId != number.lineId && number.serviceId != row.merged) ? row.merged : null,
+        marks: _runningMarks(row),
+        strip: _hueOf(row),
+      );
+      for (final child in row.children) {
+        yield (
+          line: row.lineId,
+          borrower: child.numbers.any((number) => number.serviceId != child.serviceId) ? child.serviceId : null,
+          marks: _serviceMarks(child),
+          strip: detail.hues[child.serviceId],
+        );
+      }
+    }
+  }
 
+  List<StationNumberMark> _symbol(String owner, int? hue) => switch (detail.marks[owner]) {
+        final symbols? => [for (final symbol in symbols) StationNumberMark(mark: symbol.mark, color: symbol.color ?? hue)],
+        null => [StationNumberMark(color: hue)],
+      };
+
+  /// 기호 그림을 다 읽으면 번호의 꼴(기호 + 숫자, 색 네모 + 숫자)이 바뀔 수 있어 첫 칸의 폭을 다시 잰다
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ListenableBuilder(listenable: EmblemArts.instance.ready, builder: (context, _) => _lines(context, ref));
+
+  Widget _lines(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final detail = _detail;
     final network = ref.watch(networkProvider);
     final visits = ref.watch(stationVisitsProvider(detail.unit));
+    final visitNodes = visitNodesOf(network, detail.unit);
+    // 떨어진 옛 자리와 지금 역의 노선이 한 화면에 함께 나온다. 줄의 역 점은 그 줄이 서는 자리의 방문을 본다
+    StationVisits visitsOf(StationLineRow row) => switch (visitNodes.contains(row.node) ? null : stationUnitOf(network, row.node)) {
+          final other? => ref.watch(stationVisitsProvider(other)),
+          null => visits,
+        };
     final scores = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine;
-    final marks = {for (final row in detail.rows) row: _marksOf(row)};
+    final marks = {for (final row in detail.rows) row: _marksOf(context, row)};
     final serviceMarks = {
       for (final row in detail.rows)
-        for (final child in [...row.children, ...row.folded]) child: _serviceMarks(child),
+        for (final child in row.children) child: _serviceMarks(child),
     };
     final all = [
       for (final row in detail.rows) if (!row.header) ...marks[row]!,
@@ -105,7 +142,7 @@ class _StationLineListState extends ConsumerState<StationLineList> {
     ];
     // 이름이 모든 줄에서 같은 자리에서 시작하게 첫 칸을 가장 넓은 번호에 맞춘다. 기호도 번호도 하나 없는 역(増毛)은 첫 칸을 두지 않는다
     final numbered = all.any((mark) => mark.number != null);
-    final column = numbered || all.any((mark) => mark.mark?.code != null)
+    final column = numbered || all.any((mark) => mark.mark?.hasMark ?? false)
         ? [
             if (numbered) 64.0,
             for (final mark in all) StationNumberMark.widthOf(context, number: mark.number, mark: mark.mark, former: mark.former, size: mark.size),
@@ -135,7 +172,7 @@ class _StationLineListState extends ConsumerState<StationLineList> {
       }
       final name = nameIn(detail.lineNames, row.lineId);
       final tones = lineTones(network, row.lineId, date: DateSpan.parse(row.lastDay ?? detail.day));
-      final stepped = visits.stepped(tones);
+      final stepped = visitsOf(row).stepped(tones);
       final score = !row.running || scores == null ? null : scores[row.lineId];
       final merged = row.merged == null ? null : _serviceName(row.merged!);
       final status = switch (row.line.kind) {
@@ -152,7 +189,8 @@ class _StationLineListState extends ConsumerState<StationLineList> {
         if (!row.running && row.lastDay != null) t.station.until(year: row.lastDay!.substring(0, 4)),
       ].join(' · ');
       add(_Row(
-        key: ValueKey('station-line-${row.lineId}'),
+        // 떨어진 옛 자리로 연 역은 같은 노선이 그 자리와 지금 역에 한 줄씩 나온다
+        key: ValueKey(row.here && detail.unit.site.isNotEmpty ? 'station-site-${row.lineId}' : 'station-line-${row.lineId}'),
         name: name,
         note: note.isEmpty ? null : note,
         marks: row.header || column == null ? const [] : marks[row]!,
@@ -170,7 +208,7 @@ class _StationLineListState extends ConsumerState<StationLineList> {
                 closed: !row.running,
                 stepped: stepped,
               ),
-        onTap: () => _openRow(row),
+        onTap: () => _openRow(context, ref, row),
       ));
       _Row service(StationServiceRow child) => _Row(
             key: ValueKey('station-service-${row.lineId}-${child.serviceId}'),
@@ -185,20 +223,6 @@ class _StationLineListState extends ConsumerState<StationLineList> {
           );
       for (final child in row.children) {
         add(service(child));
-      }
-      if (row.folded.isNotEmpty) {
-        final open = _open.contains(row.lineId);
-        add(_FoldRow(
-          label: t.station.unnumbered(n: row.folded.length),
-          open: open,
-          column: column,
-          onTap: () => setState(() => open ? _open.remove(row.lineId) : _open.add(row.lineId)),
-        ));
-        if (open) {
-          for (final child in row.folded) {
-            add(service(child));
-          }
-        }
       }
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children);
@@ -286,7 +310,7 @@ class _Row extends StatelessWidget {
     final t = context.t;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final color = dim ? tokens.textClosed : tokens.text;
+    final color = dim ? tokens.textMuted : tokens.text;
     final nameStyle = text.titleMedium?.copyWith(fontSize: service ? 15 : 16, fontWeight: FontWeight.w500, height: 1.3, color: color);
     final line = lineMarkHeight(context, NumberSize.row);
     final sides = track?.neighbours ?? const <String>[];
@@ -396,48 +420,12 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// 번호 없는 계통을 접은 줄.
-class _FoldRow extends StatelessWidget {
-  const _FoldRow({required this.label, required this.open, required this.column, required this.onTap});
-
-  final String label;
-  final bool open;
-  final double? column;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return TapSemantics(
-      container: true,
-      label: label,
-      expanded: open,
-      onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: EdgeInsets.only(left: stationGutter + (column == null ? 0 : column! + 12), right: stationGutter),
-            child: Row(
-              children: [
-                Expanded(child: NoWidowText(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: tokens.textMuted))),
-                Icon(open ? Icons.expand_less : Icons.expand_more, size: 20, color: tokens.textMuted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// 역명판 띠의 자리: 선의 폭, 이름 칸의 폭, 가운데 점의 높이.
 ///
 /// 선은 이름이 한 줄에 들 만큼만 양쪽에서 똑같이 줄어 점이 늘 화면 가운데에 선다. 가장 짧게 줄여도 들지 않는 이름은 세 줄까지 접는다.
 /// 갈라지는 쪽은 갈래의 이름이 위, 본선의 이름이 곧은 선 끝이다. 갈래가 둘 이상이면 위에 「이름 외 n」으로 적는다.
 final class _StripPlan {
-  const _StripPlan._({required this.strip, required this.label, required this.up, required this.down, required this.rise, required this.line, required this.before, required this.after, required this.style});
+  const _StripPlan._({required this.strip, required this.label, required this.up, required this.down, required this.rise, required this.line, required this.before, required this.after});
 
   factory _StripPlan.of(BuildContext context, _TrackLook look, double width) {
     final style = Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.3);
@@ -475,7 +463,7 @@ final class _StripPlan {
         down = math.max(down, main / 2);
       }
     }
-    return _StripPlan._(strip: strip, label: label, up: up, down: down, rise: rise, line: line, before: left, after: right, style: style);
+    return _StripPlan._(strip: strip, label: label, up: up, down: down, rise: rise, line: line, before: left, after: right);
   }
 
   /// 선의 가장 긴 폭과 가장 짧은 폭. 갈라지는 선은 굽을 자리가 있어야 해 덜 줄인다.
@@ -502,7 +490,6 @@ final class _StripPlan {
   final double line;
   final ({_Label? main, _Label? upper}) before;
   final ({_Label? main, _Label? upper}) after;
-  final TextStyle? style;
 
   double get height => up + down;
 }

@@ -17,7 +17,7 @@ const recentSearchLimit = 10;
 final class RecentSearchKey {
   const RecentSearchKey({required this.kind, required this.id, this.lineId, this.routeId});
 
-  /// `line`·`node`·`archive`·`service`.
+  /// `line`·`node`·`archive`·`service`·`train`.
   final String kind;
   final String id;
   final String? lineId;
@@ -26,7 +26,9 @@ final class RecentSearchKey {
   /// 찾기 줄의 열쇠. 열쇠를 정할 수 없는 줄(ID 모를 열람 전용 줄)은 null이다.
   static RecentSearchKey? of(SearchRow row) {
     final kind = row.kind ??
-        (row.serviceId != null
+        (row.trainId != null
+            ? 'train'
+            : row.serviceId != null
             ? 'service'
             : row.fromNode != null
                 ? 'node'
@@ -36,6 +38,7 @@ final class RecentSearchKey {
     final id = row.id ??
         switch (kind) {
           'service' => row.serviceId,
+          'train' => row.trainId,
           'node' => row.fromNode,
           'line' => row.lineId,
           _ => null,
@@ -99,7 +102,7 @@ final class _PackRecentSource implements RecentSearchSource {
 
   @override
   Future<Map<RecentSearchKey, SearchRow>> resolve(List<RecentSearchKey> keys) async {
-    final hits = await _sources.reader.searchHitsFor([for (final key in keys) (key.kind, key.id)]);
+    final hits = await _sources.reader.searchHitsFor([for (final key in keys) (key.kind == 'train' ? 'named_train' : key.kind, key.id)]);
     final rows = await searchRowsFor(_sources, hits);
     final keyed = [for (final row in rows) (RecentSearchKey.of(row), row)];
     final found = <RecentSearchKey, SearchRow>{};
@@ -247,7 +250,7 @@ final class RecentSearchController extends Notifier<List<RecentSearch>> {
       if (item is! Map) continue;
       final kind = item['kind'];
       final id = item['id'];
-      if (kind is! String || id is! String || !const {'line', 'node', 'archive', 'service'}.contains(kind)) continue;
+      if (kind is! String || id is! String || !const {'line', 'node', 'archive', 'service', 'train'}.contains(kind)) continue;
       final lineId = item['lineId'];
       final routeId = item['routeId'];
       final key = RecentSearchKey(

@@ -15,11 +15,8 @@ String koDirectional(BuildContext context, String name) =>
     name.isEmpty || Localizations.localeOf(context).languageCode != 'ko' ? name : withKoreanRo(name);
 
 /// 화면 읽기에 넘기는 글. 화면 줄바꿈용 폭 없는 이음표(U+2060)를 빼고 줄 안 바뀌는 빈칸(U+00A0)을 보통 빈칸으로 바꾼다.
-/// [noWidow]·[keepTogether] 등으로 묶은 글이 읽기 글에 섞여도 낱말이 끊겨 읽히지 않게 한 곳에서 거른다 (13회차)
+/// [noWidow]·[keepNames] 등으로 묶은 글이 읽기 글에 섞여도 낱말이 끊겨 읽히지 않게 한 곳에서 거른다 (13회차)
 String spoken(String text) => text.replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
-
-/// 줄을 바꾸지 않는 글. 한글·한자는 글자 사이에서 끊기므로 글자마다 폭 없는 이음표(U+2060)를 넣는다
-String keepTogether(String text) => text.replaceAll(' ', '\u00A0').split('').join('\u2060');
 
 /// 한국어 안내 문단을 낱말 단위로만 줄바꿈한다(「기기 식별자」가 「기 / 기」로 갈리지 않게, 시뮬레이터 화면 점검 S10 2026-12-16).
 /// 낱말 안 글자 사이에 폭 없는 이음표(U+2060)를 넣고, 낱말 앞 가운뎃점 「·」은 앞 낱말에 붙여 줄머리에 오지 않게 한다.
@@ -62,27 +59,121 @@ class NamesText extends StatelessWidget {
       Text(namesOf(context, text), style: style, maxLines: maxLines, overflow: overflow, semanticsLabel: spoken(text));
 }
 
-/// 가운뎃점으로 이어 적는 이름들(「JR 동일본 · 게이오」). 줄은 이름 사이에서 바뀌고, 바뀌는 자리의 가운뎃점은 적지 않는다: 줄 끝이나 줄머리에 점만
-/// 남지 않는다. 한 줄보다 긴 이름은 [namesOf]로 접는다. 화면 읽기는 줄을 나누지 않은 글이다
-class NameList extends StatelessWidget {
-  const NameList(this.names, {super.key, this.style});
+/// 이어 적는 이름 앞의 이음 부호.
+enum NameJoint {
+  /// 「 · 」. 줄이 바뀌는 자리면 적지 않는다
+  dot,
 
-  final List<String> names;
+  /// 붙여 쓴 「·」(같은 역의 같은 회사 노선 「아리마선·고베 고속선」). 앞 이름과 한 덩어리라 덩어리가 한 줄보다 길 때만 여기서 바뀌고, 그때는 적지 않는다
+  tight,
+
+  /// 「 › 」(이어지는 노선). 뜻이 있어 줄이 바뀌어도 남긴다: 앞줄 끝에 들면 거기, 아니면 새 줄 머리다
+  arrow,
+}
+
+/// 이어 적는 이름 하나와 그 색([nameLines]). 맨 앞 이름의 [joint]는 쓰지 않는다.
+final class NameItem {
+  const NameItem(this.text, {this.color, this.joint = NameJoint.dot});
+
+  final String text;
+
+  /// 글자색(폐선색 등). null이면 바탕 글꼴의 색이다
+  final Color? color;
+  final NameJoint joint;
+}
+
+/// [nameLines]가 나눈 한 줄의 글 조각. 글에는 묶음 표식이 들어 있다
+typedef NameSpan = ({String text, Color? color});
+
+/// 이어 적는 이름들을 [width]에 드는 줄로 나눈다. 줄은 이름 사이에서만 바뀌고, 바뀌는 자리의 가운뎃점은 적지 않는다: 줄 끝이나 줄머리에 점만 남지
+/// 않는다. 한 줄보다 긴 이름은 한 줄에 혼자 두고 [namesOf]로 접는다. 이름의 색은 그대로 두고 가운뎃점은 [dotColor]다.
+List<List<NameSpan>> nameLines(BuildContext context, List<NameItem> items, TextStyle? style, double width, {Color? dotColor}) {
+  NameSpan shown(NameItem item) => (text: namesOf(context, item.text), color: item.color);
+  // 덩어리를 한 줄에 이은 조각들. [inner]면 맨 앞 이음 부호도 적는다
+  List<NameSpan> joined(List<NameItem> group, {required bool inner}) => [
+        for (final (i, item) in group.indexed) ...[
+          if (i > 0 || inner)
+            switch (item.joint) {
+              NameJoint.dot => (text: '\u00A0· ', color: dotColor),
+              NameJoint.tight => (text: '·', color: item.color),
+              NameJoint.arrow => (text: '\u00A0› ', color: item.color),
+            },
+          shown(item),
+        ],
+      ];
+  bool fits(List<NameSpan> line) => textWidth(context, line.map((span) => span.text).join(), style) <= width;
+
+  final lines = <List<NameSpan>>[];
+  void add(List<NameItem> group) {
+    if (lines.isNotEmpty) {
+      final longer = [...lines.last, ...joined(group, inner: true)];
+      if (fits(longer)) {
+        lines.last = longer;
+        return;
+      }
+    }
+    if (group.length > 1 && !fits(joined(group, inner: false))) {
+      for (final item in group) {
+        add([item]);
+      }
+      return;
+    }
+    if (lines.isEmpty || group.first.joint != NameJoint.arrow) {
+      lines.add(joined(group, inner: false));
+      return;
+    }
+    final arrow = (text: '\u00A0›', color: group.first.color);
+    if (fits([...lines.last, arrow])) {
+      lines.last.add(arrow);
+      lines.add(joined(group, inner: false));
+    } else {
+      lines.add([(text: '› ', color: group.first.color), ...joined(group, inner: false)]);
+    }
+  }
+
+  var group = <NameItem>[];
+  for (final item in items) {
+    if (group.isNotEmpty && item.joint != NameJoint.tight) {
+      add(group);
+      group = [];
+    }
+    group.add(item);
+  }
+  if (group.isNotEmpty) add(group);
+  return lines;
+}
+
+/// 가운뎃점으로 이어 적는 이름들(「JR 동일본 · 게이오」). 줄은 [nameLines]로 나눈다. 화면 읽기는 줄을 나누지 않은 글이다
+class NameList extends StatelessWidget {
+  NameList(List<String> names, {super.key, this.style})
+      : items = [for (final name in names) NameItem(name)],
+        dotColor = null,
+        semanticsLabel = names.join(' · ');
+
+  /// 이름마다 색이 다르거나 이음 부호가 섞인 목록. 화면 읽기의 글([semanticsLabel])은 부르는 쪽이 준다
+  const NameList.items(this.items, {super.key, this.style, this.dotColor, required this.semanticsLabel});
+
+  final List<NameItem> items;
   final TextStyle? style;
+
+  /// 가운뎃점의 색. null이면 바탕 글꼴의 색이다
+  final Color? dotColor;
+  final String semanticsLabel;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final full = DefaultTextStyle.of(context).style.merge(style);
-        final lines = <String>[];
-        for (final name in names) {
-          final longer = lines.isEmpty ? null : '${lines.last} · $name';
-          if (longer != null && textWidth(context, namesOf(context, longer), full) <= box.maxWidth) {
-            lines.last = longer;
-          } else {
-            lines.add(name);
-          }
-        }
-        return Text([for (final line in lines) namesOf(context, line)].join('\n'), style: style, semanticsLabel: spoken(names.join(' · ')));
+        final lines = nameLines(context, items, full, box.maxWidth, dotColor: dotColor);
+        return Text.rich(
+          TextSpan(children: [
+            for (final (i, line) in lines.indexed) ...[
+              if (i > 0) const TextSpan(text: '\n'),
+              for (final span in line) TextSpan(text: span.text, style: span.color == null ? null : TextStyle(color: span.color)),
+            ],
+          ]),
+          style: style,
+          semanticsLabel: spoken(semanticsLabel),
+        );
       });
 }
 
@@ -159,7 +250,7 @@ TextSpan japaneseTextSpan(String text, {TextStyle? style, Locale? locale}) {
 /// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
 /// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
 class NoWidowText extends StatelessWidget {
-  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.japanese = false});
+  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.textWidthBasis, this.semanticsLabel, this.japanese = false});
 
   /// 일본어 글이다. 글머리의 전각 여는 괄호를 반각 폭으로 그린다([japaneseTextSpan])
   final bool japanese;
@@ -176,6 +267,9 @@ class NoWidowText extends StatelessWidget {
   /// 줄이 바뀐 글의 폭을 무엇으로 잡는가. 주지 않으면 쓸 수 있는 폭 전체다.
   final TextWidthBasis? textWidthBasis;
 
+  /// 글과 다르게 읽을 말. 주지 않으면 [text]를 읽는다.
+  final String? semanticsLabel;
+
   @override
   Widget build(BuildContext context) {
     final shown = noWidow(text);
@@ -189,7 +283,7 @@ class NoWidowText extends StatelessWidget {
         overflow: overflow,
         softWrap: softWrap,
         textWidthBasis: textWidthBasis,
-        semanticsLabel: spoken(shown),
+        semanticsLabel: semanticsLabel ?? spoken(shown),
       );
     }
     return Text(
@@ -201,7 +295,7 @@ class NoWidowText extends StatelessWidget {
       overflow: overflow,
       softWrap: softWrap,
       textWidthBasis: textWidthBasis,
-      semanticsLabel: spoken(shown),
+      semanticsLabel: semanticsLabel ?? spoken(shown),
     );
   }
 }
@@ -226,12 +320,12 @@ class NoticeText extends StatelessWidget {
 }
 
 /// [width] 안에 [maxLines]줄까지 접는 짧은 이름(수집 칸처럼 좁은 자리). 한국어 이름의 모든 낱말이 한 줄에 들고 줄 수도 넘지 않으면 낱말
-/// 단위로 접고(「미나미아소 철도 타 / 카모리선」 방지), 아니면 [noWidow]다
+/// 단위로 접고(「미나미아소 철도 타 / 카모리선」 방지), 아니면 [noWidowWithin]이다(영어의 묶은 마지막 두 낱말이 칸보다 넓어 「Yamanote Li / ne」가 되지 않게)
 String nameWithin(BuildContext context, String name, TextStyle? style, double width, {required int maxLines}) {
-  if (Localizations.maybeLocaleOf(context)?.languageCode != 'ko' || !name.contains(' ')) return noWidow(name);
-  if (name.split(' ').any((word) => textWidth(context, word, style) > width)) return noWidow(name);
+  if (Localizations.maybeLocaleOf(context)?.languageCode != 'ko' || !name.contains(' ')) return noWidowWithin(context, name, style, width);
+  if (name.split(' ').any((word) => textWidth(context, word, style) > width)) return noWidowWithin(context, name, style, width);
   final words = keepKoreanWords(name);
-  return textLines(context, words, style, width) <= maxLines ? words : noWidow(name);
+  return textLines(context, words, style, width) <= maxLines ? words : noWidowWithin(context, name, style, width);
 }
 
 /// 사이 빈칸은 줄 안 바뀌는 빈칸으로, 빈칸이 없으면 폭 없는 이음표로
@@ -327,6 +421,20 @@ double textWidth(BuildContext context, String text, TextStyle? style) {
   final width = painter.width;
   painter.dispose();
   return width;
+}
+
+/// 화면과 같은 글꼴·배율로 잰 한 줄의 높이
+double textHeight(BuildContext context, TextStyle? style) {
+  final painter = TextPainter(
+    text: TextSpan(text: '역', style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height;
 }
 
 /// [width]에 여러 줄로 접을 글의 [noWidow]. 영어의 마지막 두 낱말은 묶은 덩어리가 [width]보다 넓으면 묶지 않는다

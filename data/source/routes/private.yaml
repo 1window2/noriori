@@ -510,7 +510,7 @@
 - {"id": "r_kasahara_line", "line": "l_kasahara_line", "role": "main", "from": "n_shin_tajimi", "to": "n_kasahara"}
 - {"id": "r_kasahara_line_shin_tajimi_tajimi_tono", "line": "l_kasahara_line", "role": "branch", "from": "n_shin_tajimi", "to": "n_tajimi_tono", "owned": true}
 - {"id": "r_dachi_line", "line": "l_dachi_line", "role": "main", "from": "n_tokishi_tono", "to": "n_higashidachi"}
-- {"id": "r_ibi_line", "line": "l_ibi_line", "role": "main", "from": "n_chusetsu_old", "to": "n_hon_ibi"}
+- {"id": "r_ibi_line", "line": "l_ibi_line", "role": "main", "from": "n_chusetsu", "to": "n_hon_ibi"}
 - {"id": "r_tanigumi_line", "line": "l_tanigumi_line", "role": "main", "from": "n_kurono_meitetsu", "to": "n_tanigumi"}
 - {"id": "r_yaotsu_line", "line": "l_yaotsu_line", "role": "main", "from": "n_akechi_meitetsu", "to": "n_yaotsu"}
 - {"id": "r_minomachi_line", "line": "l_minomachi_line", "role": "main", "from": "n_tetsumeicho", "to": "n_mino_meitetsu"}
@@ -598,7 +598,7 @@
 - {"id": "r_futami_line", "line": "l_futami_line", "role": "main", "from": "n_furuichiguchi", "to": "n_futami"}
 - {"id": "r_naiku_line", "line": "l_naiku_line", "role": "main", "from": "n_iseshi_ekimae", "to": "n_naikumae"}
 - {"id": "r_jobu_railway_line", "line": "l_jobu_railway_line", "role": "main", "from": "n_tansho_jobu", "to": "n_seibukagakumae"}
-- {"id": "r_sanadasoehi_line", "line": "l_sanadasoehi_line", "role": "main", "from": "n_ueda_ueda", "to": "n_sanada"}
+- {"id": "r_sanadasoehi_line", "line": "l_sanadasoehi_line", "role": "main", "from": "n_dentetsu_ueda", "to": "n_sanada"}
 - {"id": "r_sanadasoehi_line_soehi_branch", "line": "l_sanadasoehi_line", "role": "branch", "from": "n_motohara", "to": "n_soehi", "owned": true}
 - {"id": "r_ikasa_line", "line": "l_ikasa_line", "role": "main", "from": "n_kasaoka_ikasa", "to": "n_ibara_ikasa"}
 - {"id": "r_akiu_line", "line": "l_akiu_line", "role": "main", "from": "n_nagamachi_sennan", "to": "n_akiuonsen"}

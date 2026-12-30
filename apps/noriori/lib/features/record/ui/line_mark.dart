@@ -46,10 +46,10 @@ Color? edgeFor(Color fill, AppTokens tokens) {
   return tokens.text;
 }
 
-/// 노선을 그리는 선이 바탕과 거의 같다고 보는 색 거리(CIE76). 팩의 노선 색 426개를 어두운 바탕 #232830과 견주면 4개만 14.3 이하이고
-/// (232927 7.1 · 231F20 7.3 · 44403F 13.6 · 003149 14.3) 그다음이 26.3이라, 그 빈 사이의 가운데다. 운행
-/// 계통의 제 색도 15.5(옛 노면전차의 검정 계열)와 22.1 사이가 비어 있어 같은 값으로 갈린다.
-const lineEdgeDistance = 20.0;
+/// 노선을 그리는 선이 바탕과 거의 같다고 보는 색 거리(CIE76). 어두운 바탕 #232830과 견주면 팩의 노선 색 430여 개 가운데 5개만 21.5 이하이고
+/// (232927 7.1 · 231F20 7.4 · 44403F 13.6 · 003149 14.3 · 大井川鐵道 1B2A51 21.5) 그다음은 26.3이다. 大井川의 남색은 거리에 견주어 어두워
+/// 대비가 1.06뿐이라 테두리가 없으면 거의 보이지 않는다. 운행 계통의 제 색은 15.5(옛 노면전차의 검정 계열) 다음이 22.1이라 이 값에서는 더 늘지 않는다.
+const lineEdgeDistance = 22.0;
 
 /// 노선을 그리는 선(띠·경로 그림·미니 그림)의 테두리. 어두운 화면에서 바탕([AppTokens.paper])과 거의 같은 색에만 두르고 색은 칩과 같다
 /// ([edgeFor]). 다른 짙은 색은 테두리 없이도 잘 보인다(사용자 결정 2026-12-23). 밝은 화면에는 두르지 않는다.
@@ -146,12 +146,16 @@ Color? _hex(String? value) {
 const lineMarkSize = 18.0;
 
 /// 글자 배율을 반영한 배지 높이. 배율의 한도는 앱 전체의 것(maxTextScale)이고, 글자만 따로 키우지 않고 그림을 통째로 키운다.
-double lineMarkHeight(BuildContext context, [double size = lineMarkSize]) => MediaQuery.textScalerOf(context).scale(size);
+///
+/// 글자를 작게 쓰는 설정에서도 [size] 아래로는 줄지 않는다. 그림의 가장 작은 높이([LineEmblem.minSize])는 기본 크기에 맞춘 값이라, 함께 줄이면 모든 기호가
+/// 색 칩이 된다. 기호마다 제 가장 작은 높이까지만 줄이면 한 목록에서 높이가 갈리므로 모두 기본 높이로 둔다.
+double lineMarkHeight(BuildContext context, [double size = lineMarkSize]) => math.max(size, MediaQuery.textScalerOf(context).scale(size));
 
-/// 노선 기호 배지 또는 색 칩. [code]가 없으면 8×8 색 칩(색이 없으면 중립 [neutral]번째 톤)이다.
-/// 배지는 본문 글자 높이를 따라 커진다(글자 배율 반영). 칩은 크기가 고정이다.
+/// 노선 기호 배지 또는 색 칩. 글자([code])도 그릴 그림([emblem])도 없으면 8×8 색 칩(색이 없으면 중립 [neutral]번째 톤)이다.
+/// 배지는 본문 글자 높이를 따라 커진다(글자 배율 반영, [lineMarkHeight]). 칩은 크기가 고정이다.
 ///
 /// [emblem]이 있으면 그 그림이다. 그림의 가장 작은 높이보다 작게 그려야 하면(좁은 자리 [maxWidth] 포함) 읽히지 않는 그림 대신 색 칩이다.
+/// 글자 없는 그림 기호(신칸센)는 [code] 없이 [emblem]만 온다. 그림을 그릴 수 없으면 글자를 지어내지 않고 색 칩이다.
 class LineMark extends StatelessWidget {
   const LineMark({super.key, this.code, this.shape, this.emblem, this.color, this.size = lineMarkSize, this.neutral = 0, this.name, this.maxWidth});
 
@@ -176,15 +180,18 @@ class LineMark extends StatelessWidget {
   /// 그림을 쓰는가. 자리가 좁아 가장 작은 높이에 못 미치면 [_chips]다.
   static bool _draws(LineEmblem? emblem) => emblem != null && emblem.show != EmblemShow.common;
 
+  /// 기호가 있는가. 글자가 있거나, 글자 없이 그릴 그림이 있다. 아니면 색 칩이다.
+  static bool marked(String? code, LineEmblem? emblem) => (code != null && code.isNotEmpty) || _draws(emblem);
+
   /// 기호와 옆의 이름·기호 사이에 둘 간격. 보통은 [gap]이고, 둘레를 더 비우라고 정한 기호면 그만큼(기호 밖에 두르는 흰 원이 있으면 그 원부터)이다. 줄의 맨 앞은 바탕이 이미 비어 있어
   /// 간격을 두지 않는다(기호의 왼쪽 끝이 아래 글자와 맞는다).
   static double gapBeside(BuildContext context, LineEmblem? emblem, double gap, {double size = lineMarkSize}) =>
       _draws(emblem) ? math.max(gap, (emblem!.clear + emblem.rim / 2) * lineMarkHeight(context, size)) : gap;
 
-  static double _aspectOf(String code, String? shape) => BadgeShape.parse(shape)?.aspect ?? (code.length >= 3 ? 1.3 : 1.0);
+  static double _aspectOf(String? code, String? shape) => BadgeShape.parse(shape)?.aspect ?? ((code?.length ?? 0) >= 3 ? 1.3 : 1.0);
 
   /// 기호 높이. 자리에 맞춘 그림이 가장 작은 높이에 못 미치면 null(색 칩)이다.
-  static double? _side(BuildContext context, String code, String? shape, LineEmblem? emblem, double size, double? maxWidth) {
+  static double? _side(BuildContext context, String? code, String? shape, LineEmblem? emblem, double size, double? maxWidth) {
     var side = lineMarkHeight(context, size);
     final ratio = _draws(emblem) ? emblem!.aspect : _aspectOf(code, shape);
     if (maxWidth != null && side * ratio > maxWidth) side = maxWidth / ratio;
@@ -194,7 +201,7 @@ class LineMark extends StatelessWidget {
   /// 그릴 너비(글자 배율 반영).
   static double widthOf(BuildContext context,
       {String? code, String? shape, LineEmblem? emblem, double size = lineMarkSize, double? maxWidth}) {
-    if (code == null || code.isEmpty) return chip;
+    if (!marked(code, emblem)) return chip;
     final side = _side(context, code, shape, emblem, size, maxWidth);
     if (side == null) return chip;
     return side * (_draws(emblem) ? emblem!.aspect : _aspectOf(code, shape));
@@ -203,19 +210,18 @@ class LineMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = this.code;
-    if (code == null || code.isEmpty) return _chip(context);
     final emblem = this.emblem;
+    if (!marked(code, emblem)) return _chip(context);
     final side = _side(context, code, shape, emblem, size, maxWidth);
-    return Semantics(
-      label: [code, ?name].join(' '),
-      child: ExcludeSemantics(
-        child: side == null
-            ? _chip(context)
-            : _draws(emblem)
-                ? _emblem(context, emblem!, side)
-                : _badge(context, code, side),
-      ),
+    final label = [?code, ?name].join(' ');
+    final body = ExcludeSemantics(
+      child: side == null
+          ? _chip(context)
+          : _draws(emblem)
+              ? _emblem(context, emblem!, side)
+              : _badge(context, code!, side),
     );
+    return label.isEmpty ? body : Semantics(label: label, child: body);
   }
 
   Widget _chip(BuildContext context) {
@@ -245,12 +251,21 @@ class LineMark extends StatelessWidget {
               EmblemArts.instance.load();
               return SizedBox.fromSize(size: size);
             }
-            // 팩이 가리키는 그림이 이 앱에 없다(앱보다 새 팩): 공통 글자 배지
-            return SizedBox.fromSize(size: size, child: FittedBox(child: _badge(context, code!, side)));
+            // 팩이 가리키는 그림이 이 앱에 없다(앱보다 새 팩): 공통 글자 배지, 글자 없는 기호면 색 칩
+            final code = this.code;
+            return SizedBox.fromSize(size: size, child: code == null || code.isEmpty ? Center(child: _chip(context)) : FittedBox(child: _badge(context, code, side)));
           },
         );
     if (emblem case LineEmblem(show: EmblemShow.official, :final official?, :final circle?)) {
-      return _Photo(asset: 'assets/emblems/official/$official', circle: circle, rim: rimOf(EmblemArts.instance[emblem.vector]), side: side, otherwise: vector);
+      // 어두운 화면의 흰 띠는 같은 기호의 벡터 그림을 보고 정한다. 아직 읽지 않았으면 읽게 하고 다 읽으면 다시 그린다
+      return ListenableBuilder(
+        listenable: EmblemArts.instance.ready,
+        builder: (context, _) {
+          if (!EmblemArts.instance.ready.value) EmblemArts.instance.load();
+          return _Photo(
+              asset: 'assets/emblems/official/$official', circle: circle, rim: rimOf(EmblemArts.instance[emblem.vector]), side: side, otherwise: vector);
+        },
+      );
     }
     return vector();
   }
@@ -280,6 +295,10 @@ class LineMark extends StatelessWidget {
       _ => ring ? Colors.black : inkOn(band ? bandColor : ground),
     };
     final edge = ring || band ? null : edgeFor(ground, tokens);
+    // 고리·띠 꼴은 어두운 화면에서 그림 기호처럼 바깥에 흰 띠를 두른다([emblemRim]). 바깥이 이미 희면 두르지 않는다
+    final halo = (ring || band) && Theme.of(context).brightness == Brightness.dark && contrastOf(ground, Colors.white) >= 1.1
+        ? [BoxShadow(color: Colors.white, spreadRadius: side / 2 * emblemRim)]
+        : null;
     final label = Text(
       code,
       textScaler: TextScaler.noScaling,
@@ -299,7 +318,7 @@ class LineMark extends StatelessWidget {
       return Container(
         width: width,
         height: side,
-        decoration: BoxDecoration(color: ground, borderRadius: radius),
+        decoration: BoxDecoration(color: ground, borderRadius: radius, boxShadow: halo),
         padding: EdgeInsets.fromLTRB(rim, rim, rim, rim),
         child: Container(
           alignment: Alignment.center,
@@ -315,6 +334,7 @@ class LineMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: ring ? Colors.white : ground,
         borderRadius: radius,
+        boxShadow: halo,
         border: ring ? Border.all(color: ground, width: side * (shape?.ring ?? 0.14)) : (edge == null ? null : Border.all(color: edge)),
       ),
       child: FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1), child: label)),

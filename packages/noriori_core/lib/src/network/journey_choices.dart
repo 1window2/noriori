@@ -129,6 +129,23 @@ final class JourneyChoices {
     final list = all;
     return list.isEmpty ? null : list.first.journey;
   }
+
+  /// [choice]의 갈아타는 역을 곧장 넘어가는 길 [way]를 넣는다. 자리가 있으면 바로 뒤에, 없으면 그 자리에 둔다: 같은 선로를 덜 갈아타고 더 짧게 간다.
+  /// 1번은 바꾸지 않는다.
+  JourneyChoices straightened(JourneyChoice choice, Journey way) {
+    if (all.any((other) => other.journey.pathKey == way.pathKey || other.journey.savedKey == way.savedKey)) return this;
+    final room = all.length < choiceLimit;
+    if (!room && promoted && identical(others.first, choice)) return this;
+    return JourneyChoices(
+      first: first,
+      others: [
+        for (final other in others)
+          if (!identical(other, choice)) other else ...[if (room) other, JourneyChoice(way, room ? ChoiceSlot.plain : other.slot)],
+      ],
+      viaLabels: viaLabels,
+      promoted: promoted,
+    );
+  }
 }
 
 /// 기본 후보 고르기의 결과 (DESIGN §6.1). 화면 isolate가 첫 후보를 바로 보일 때와 작업 isolate의 목록이 같은 답을 내게
@@ -173,16 +190,26 @@ double estimatedMinutes(Network network, Journey journey) {
   var walked = ends.fold(0, (sum, walk) => sum + walk.minutes);
   for (final (i, leg) in journey.legs.indexed) {
     if (i > 0) walked += network.walkMinutes(journey.legs[i - 1].to, leg.from) ?? 0;
-    metersAt.update(_kmhOf(network, leg.lineId), (meters) => meters + leg.meters, ifAbsent: () => leg.meters);
+    // 노선과 다른 속도로 달리는 칸(福武線의 鉄道 구간)은 따로 잰다. 나머지는 구간 거리 그대로다
+    var rest = leg.meters;
+    for (final edge in i < journey.edges.length ? journey.edges[i] : const <String>[]) {
+      if (network.data.edgeTypes[edge] == null) continue;
+      final whole = network.edges[edge]!.meters;
+      final meters = whole < rest ? whole : rest;
+      rest -= meters;
+      metersAt.update(_kmhOf(network, leg.lineId, edge), (sum) => sum + meters, ifAbsent: () => meters);
+    }
+    if (rest > 0) metersAt.update(_kmhOf(network, leg.lineId), (sum) => sum + rest, ifAbsent: () => rest);
   }
   final minutes = metersAt.entries.fold(0.0, (sum, at) => sum + at.value / 1000 / at.key * 60);
   return minutes + rankingTransfers(network, journey) * transferMinutes + walked * walkWeight;
 }
 
-/// 노선 종별 속도. 종별을 모르는 노선(손으로 만든 선로망)은 재래선으로 본다.
-int _kmhOf(Network network, String lineId) {
+/// 노선 종별 속도. [edge]가 노선과 다른 종별로 적힌 칸([NetworkData.edgeTypes])이면 그 종별이다. 종별을 모르는 노선(손으로 만든 선로망)은
+/// 재래선으로 본다.
+int _kmhOf(Network network, String lineId, [String? edge]) {
   if (network.data.shinkansenLines.contains(lineId)) return shinkansenKmh;
-  return switch (network.data.lineTypes[lineId]) {
+  return switch (network.data.edgeTypes[edge] ?? network.data.lineTypes[lineId]) {
     null || 'rail' => railKmh,
     'subway' => subwayKmh,
     'monorail' || 'agt' || 'guideway_bus' || 'maglev' => transitKmh,
@@ -363,6 +390,15 @@ final class JourneyChoiceRun {
       }
       if (shorter.isNotEmpty) result = pick.choose(alt, trunk, [one, shorter]);
     }
+    // 삼각선 꼴의 역에서 갈아타는 후보에는, 그 역에 들르지 않고 곧장 넘어가는 길도 있다(伊勢中川의 中川短絡線). 넓혀 찾기는 서지 않는 분기점도 갈아타기로
+    // 쳐서 곧장 가는 길이 더 비싸 놓친다. 그 후보의 선로와 두 분기점을 잇는 계통만으로 다시 찾는다
+    for (final choice in result.others) {
+      for (final corner in _cornersOf(network, choice.journey)) {
+        final way = search(altAsk.copy(only: corner))?.journey;
+        yield null;
+        if (way != null && pick.straightens(way, choice.journey)) result = result.straightened(choice, way);
+      }
+    }
     _result = result;
   }
 
@@ -445,7 +481,7 @@ final class _ShortRuns {
       viaSplits: [
         for (var i = 0; i + 1 < legs.length; i++)
           if (was(i) case (final of, final at))
-            if (of.viaAt(at) case final split?) ViaSplit(i, glue: split.glue, change: split.change),
+            if (of.viaAt(at) case final split?) ViaSplit(i, glue: split.glue, change: split.change, turned: split.turned),
       ],
       edges: [...journey.edges.take(first), ...plain.edges, ...journey.edges.skip(last + 1)],
       entry: journey.entry,
@@ -753,6 +789,32 @@ List<Set<String>> _sectionsOf(Network network, Journey journey) {
   return [for (final section in out) section.edges];
 }
 
+/// 갈아타는 역마다, 그 역이 삼각선의 꼭짓점이면 거기 들르지 않고 가는 데 쓸 칸([_Ask.only]). 들어온 노선과 나가는 노선이 모두 그 역 바로 옆의
+/// 서지 않는 분기점에서 갈라지고, 한 계통이 두 분기점을 잇는 자리다. 길의 나머지 칸에 그 계통의 칸을 더하고 그 역에 닿는 두 칸을 뺀다.
+List<Set<String>> _cornersOf(Network network, Journey journey) {
+  final day = journey.dated ? journey.day : null;
+  final nodes = _legNodes(network, journey);
+  final graph = _graphOf(network, journey.day);
+  Set<String> routesAt(String node) => {for (final seat in graph.places[node]?.boards ?? const <_Seat>[]) seat.routeId};
+  final out = <Set<String>>[];
+  for (var i = 0; i + 1 < journey.legs.length; i++) {
+    if (nodes[i].length < 3 || nodes[i + 1].length < 3 || !_changesAt(network, journey, i)) continue;
+    final before = nodes[i][nodes[i].length - 2];
+    final after = nodes[i + 1][1];
+    if (before == after || network.stopsOn(journey.legs[i].routeId, before, day) || network.stopsOn(journey.legs[i + 1].routeId, after, day)) continue;
+    final joining = routesAt(before).intersection(routesAt(after)).difference({journey.legs[i].routeId, journey.legs[i + 1].routeId});
+    if (joining.isEmpty) continue;
+    out.add({
+      for (final (k, leg) in journey.legs.indexed)
+        for (final edge in journey.edges[k])
+          if (edge != journey.edges[i].last && edge != journey.edges[i + 1].first) _onlyKey(edge, leg.routeId),
+      for (final route in joining)
+        for (final hop in network.hops(route)) _onlyKey(hop.edge, route),
+    });
+  }
+  return out;
+}
+
 /// 첫 후보를 기준으로 한 거르기·고르기.
 final class _Pick {
   _Pick(this.network, this.first, {this.lead, this.short, this.exact})
@@ -841,6 +903,14 @@ final class _Pick {
 
     final shown = {for (final choice in kept) ...ways(choice.journey)};
     return !ways(journey).every(shown.contains);
+  }
+
+  /// [way]가 [journey]와 거의 같은 선로로, 덜 갈아타고 더 짧게 간다.
+  bool straightens(Journey way, Journey journey) {
+    final theirs = {for (final edges in journey.edges) ...edges};
+    final total = _edgeMeters(way);
+    final own = [for (final edges in way.edges) for (final edge in edges) if (!theirs.contains(edge)) network.edges[edge]!.meters].fold(0, (sum, m) => sum + m);
+    return sane(way) && transfersOf(way) < transfersOf(journey) && total <= _edgeMeters(journey) && own < total * nearMinShare;
   }
 
   /// 이미 고른 후보 어느 것과도 근소한 변형이 아니다.
@@ -1138,7 +1208,8 @@ int rankingTransfers(Network network, Journey journey) {
 bool _changesAt(Network network, Journey journey, int i) {
   final a = journey.legs[i];
   final b = journey.legs[i + 1];
-  if (journey.viaAt(i) != null || journey.seamAt(i) != null) return false;
+  if (journey.viaAt(i) case final split?) return split.turned;
+  if (journey.seamAt(i) != null) return false;
   if (a.to == b.from && a.lineId == b.lineId) return journeyTurnsAt(network, journey, i);
   final early = judgeBoundaryEarly(network, a, b, day: journey.day, dated: journey.dated);
   if (early != null && early.kind != BoundaryKind.walk) return false;
@@ -1180,16 +1251,9 @@ final class SummaryLeg {
 
 /// 후보 요약의 노선 사이 경계.
 final class SummaryStop {
-  const SummaryStop({required this.node, required this.walkTo, required this.kind, required this.via});
+  const SummaryStop({required this.node});
 
   final String node;
-
-  /// 다른 노드로 걸어 갈아탔으면 그 노드.
-  final String? walkTo;
-  final BoundaryKind kind;
-
-  /// 경유 쪼갬 경계다.
-  final bool via;
 }
 
 /// 후보 요약. 판정·이름 읽기 없이 만들 수 있는 것만 core가 만든다. 화면의 표시 방식은 이 모델만 본다.
@@ -1255,18 +1319,7 @@ JourneySummary summarize(Network network, Journey journey, {required List<Bounda
       }(),
   ];
   final changes = [
-    for (var k = 0; k + 1 < merged.length; k++)
-      () {
-        final at = merged[k].legs.last;
-        final a = journey.legs[at];
-        final b = journey.legs[at + 1];
-        return SummaryStop(
-          node: a.to,
-          walkTo: b.from == a.to ? null : b.from,
-          kind: at < calls.length ? calls[at].kind : BoundaryKind.unknown,
-          via: journey.viaAt(at) != null,
-        );
-      }(),
+    for (var k = 0; k + 1 < merged.length; k++) SummaryStop(node: journey.legs[merged[k].legs.last].to),
   ];
   var alights = 0;
   var throughs = 0;

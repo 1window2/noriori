@@ -89,6 +89,18 @@ Map<String, String?> _definitions(File file) {
   }
 }
 
+/// 애칭 열차를 고른 [ride].
+Ride _withTrain(Ride ride, String train) => Ride(
+      rideId: ride.rideId,
+      legs: ride.legs,
+      datasetVersion: ride.datasetVersion,
+      createdAt: ride.createdAt,
+      updatedAt: ride.updatedAt,
+      deviceId: ride.deviceId,
+      transferNodes: ride.transferNodes,
+      namedTrainId: NamedTrainId(train),
+    );
+
 void main() {
   late Directory scratch;
   late StorePaths paths;
@@ -120,7 +132,7 @@ void main() {
 
   group('스키마 1에서 올리기', () {
     test('버전 번호와 단계가 한 쌍이다', () {
-      expect(userSchemaVersion, 6);
+      expect(userSchemaVersion, 7);
       expect(backupSteps.keys, [for (var from = 1; from < userSchemaVersion; from++) from]);
     });
 
@@ -284,7 +296,7 @@ void main() {
 
       final session = ((await cold().run()) as StartReady).session;
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 6);
+      expect(version.read<int>('user_version'), userSchemaVersion);
       expect(File(p.join(paths.support.path, 'user.before-5.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
       final store = session.records;
       final old = (await store.allRides()).firstWhere((ride) => ride.id == 's5');
@@ -331,6 +343,148 @@ void main() {
       await db.customSelect('SELECT 1').get();
       await db.close();
       expect(_definitions(paths.userDb), _definitions(fresh));
+    });
+
+    /// 스키마 6의 기록 두 개. 모든 칸이 찬 것과 비울 수 있는 칸이 다 빈 것이다.
+    Future<void> writeSix(UserDb six) async {
+      for (final statement in [
+        "INSERT INTO trip VALUES ('t6', 10, 20, NULL, 'd6', '여정', '여정 메모')",
+        "INSERT INTO ride (id, created_at, updated_at, deleted_at, device_id, trip_id, date_input, times, train_name, car_no, note, "
+            "service_id, transfer_nodes, from_alighted, to_alighted, dataset_version, import_source, import_raw, journey_id, journey_seq) "
+            "VALUES ('full6', 11, 21, NULL, 'd6', 't6', '2020-05-05', '09:00', 'はるか1号', '4', '메모', 's_x', '[\"n_c\"]', 0, 1, 'e6', "
+            "'file.csv', 'raw', 'full6', 0)",
+        "INSERT INTO ride (id, created_at, updated_at, device_id, transfer_nodes, from_alighted, to_alighted, dataset_version) "
+            "VALUES ('bare6', 12, 22, 'd6', '[]', 1, 1, 'e6')",
+        "INSERT INTO ride_leg VALUES ('full6', 0, 'l_a', 'r_a', 'n_a', 'n_c', 'seq_up', '2020-05-05', 1, '線', 'A', 'C', 's_y')",
+        "INSERT INTO ride_leg VALUES ('full6', 1, 'l_b', 'r_b', 'n_c', 'n_b', NULL, NULL, 0, '線2', 'C', 'B', NULL)",
+        "INSERT INTO ride_leg VALUES ('bare6', 0, 'l_a', 'r_a', 'n_a', 'n_b', NULL, NULL, 0, '線', 'A', 'B', NULL)",
+      ]) {
+        await six.customStatement(statement);
+      }
+    }
+
+    Future<Map<String, List<Map<String, Object?>>>> rowsOf(UserDb db) async => {
+          for (final (table, order) in [('trip', 'id'), ('ride', 'id'), ('ride_leg', 'ride_id, seq'), ('visit', 'id'), ('setting', 'key')])
+            table: [for (final row in await db.customSelect('SELECT * FROM $table ORDER BY $order').get()) row.data],
+        };
+
+    test('스키마 6(1.1.0~1.2.0)의 행은 한 칸도 바뀌지 않고, 애칭 열차 칸만 NULL로 더해진다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      final six = UserDb(openDirect(paths.userDb), version: 6);
+      expect([for (final row in await six.customSelect("SELECT name FROM pragma_table_info('ride')").get()) row.read<String>('name')],
+          isNot(contains('named_train_id')));
+      await writeSix(six);
+      final before = await rowsOf(six);
+      await six.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      expect(File(p.join(paths.support.path, 'user.before-6.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+      final after = await rowsOf(session.db);
+      expect(after['ride']!.map((row) => row.containsKey('named_train_id') && row['named_train_id'] == null), everyElement(isTrue));
+      for (final table in ['trip', 'ride', 'ride_leg', 'visit']) {
+        expect([for (final row in after[table]!) {...row}..remove('named_train_id')], before[table], reason: table);
+      }
+
+      // 고른 열차는 저장·수정·백업을 거쳐 남고, 뗄 수도 있다
+      final store = session.records;
+      final old = (await store.ride(const RideId('full6')))!;
+      Ride edited(Ride ride, {bool clear = false}) => ride.edited(
+            dateInput: ride.dateInput,
+            times: ride.times,
+            trainName: ride.trainName,
+            carNo: ride.carNo,
+            note: '고침',
+            fromAlighted: ride.fromAlighted,
+            toAlighted: ride.toAlighted,
+            clearNamedTrain: clear,
+          );
+      await store.apply(Change(before: const [], after: [_withTrain(sampleRide('n6', legs: 2), 'nt_haruka')]));
+      final named = (await store.ride(const RideId('n6')))!;
+      expect(named.namedTrainId, 'nt_haruka');
+      await store.apply(Change(before: [named], after: [edited(named)]));
+      expect((await store.ride(const RideId('n6')))!.namedTrainId, 'nt_haruka');
+      expect(old.namedTrainId, isNull);
+      final snapshot = await store.snapshot();
+      final text = BackupFile(
+        header: const BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 1, exportedAt: 1),
+        contents: snapshot,
+      ).encode();
+      final back = BackupFile.decode(text, upgradeTo: userSchemaVersion).contents;
+      expect(back.sameAs(snapshot), isTrue);
+      expect(back.rides.firstWhere((ride) => ride.id == 'n6').namedTrainId, 'nt_haruka');
+      final again = (await store.ride(const RideId('n6')))!;
+      await store.apply(Change(before: [again], after: [edited(again, clear: true)]));
+      expect((await store.ride(const RideId('n6')))!.namedTrainId, isNull);
+      await session.close();
+
+      final fresh = File(p.join(scratch.path, 'fresh7.sqlite'));
+      final db = UserDb(openDirect(fresh));
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      expect(_definitions(paths.userDb), _definitions(fresh));
+    });
+
+    test('스키마 6에서 올리며 데이터도 바뀌면 변경 내역이 남는다: 기록 캐시는 견줄 때까지 살아 있다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      final six = UserDb(openDirect(paths.userDb), version: 6);
+      await writeSix(six);
+      // 앞 판에서 잰 값. full6은 새 판의 거리와 다르고 bare6은 같다. 새 판과 이름이 같은 판이어도 올린 뒤에는 다시 만든다
+      for (final statement in [
+        'DELETE FROM cache_state',
+        'DELETE FROM ride_cache',
+        "INSERT INTO cache_state (id, edition, app_build) VALUES (1, '2026-11-02', 1)",
+        "INSERT INTO ride_cache (ride_id, resolve_status, date, km10) VALUES ('full6', 'ok', NULL, 77), ('bare6', 'ok', NULL, 1)",
+      ]) {
+        await six.customStatement(statement);
+      }
+      await six.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      final note = (await session.records.snapshot()).changeNotes.singleWhere((note) => note.noteId != 'n');
+      expect([for (final change in decodeRideChanges(note.body)) (change.lineId, change.before, change.after, change.statusChanged, change.dateChanged)],
+          [('l_a', 77, 2, false, false)]);
+      final state = await session.db.select(session.db.cacheStateTable).getSingle();
+      expect((state.edition, state.appBuild), ('2026-11-02', 1));
+      expect({for (final row in await session.db.select(session.db.rideCacheTable).get()) row.rideId: row.km10}, containsPair('full6', 2));
+      expect(await session.db.select(session.db.rideLegCacheTable).get(), isNotEmpty);
+      await session.close();
+      // 다시 열면 견줄 것이 없다
+      final again = ((await cold().run()) as StartReady).session;
+      expect((await again.records.snapshot()).changeNotes, hasLength(2));
+      await again.close();
+    });
+
+    test('스키마 6의 JSON 백업도 모든 값이 그대로 올라오고 애칭 열차는 비어 있다', () async {
+      // 지금 판의 백업에서 새 칸을 빼면 스키마 6의 백업이다
+      final db = await open('six-backup');
+      await writeSix(db);
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 9000);
+      final now = await store.snapshot();
+      final json = jsonDecode(BackupFile(
+        header: const BackupHeader(userVersion: userSchemaVersion, edition: 'e6', appBuild: 1, exportedAt: 7000),
+        contents: now,
+      ).encode()) as Map<String, Object?>;
+      json['user_version'] = 6;
+      final rides = (json['tables']! as Map<String, Object?>)['ride']! as List<Object?>;
+      expect(rides, hasLength(2));
+      for (final row in rides) {
+        final fields = row! as Map<String, Object?>;
+        expect(fields.containsKey('named_train_id'), isTrue);
+        fields.remove('named_train_id');
+      }
+      final read = BackupFile.decode(jsonEncode(json), upgradeTo: userSchemaVersion).contents;
+      expect(read.sameAs(now), isTrue);
+      final other = await open('six-merged');
+      final target = RecordStore(other, interpreter: StubInterpreter(), now: () => 9000);
+      expect(await target.merge(read), 3);
+      final merged = await rowsOf(other);
+      final source = await rowsOf(db);
+      for (final table in ['trip', 'ride', 'ride_leg']) {
+        expect(merged[table], source[table], reason: table);
+      }
+      expect(merged['ride']!.map((row) => row['named_train_id']), everyElement(isNull));
     });
 
     test('채움은 updated_at·변경 내역을 바꾸지 않고 목록 스트림에 알린다', () async {
@@ -380,6 +534,24 @@ void main() {
       expect(salvaged.contents.rides.map((ride) => ride.id), unorderedEquals(['r1', 'r2', 'r3']));
       expect(salvaged.contents.trips, hasLength(2));
     });
+  });
+
+  test('판 번호가 지워진 스키마 1의 격리 사본도 옛 백업과 같은 단계로 올려 살린다', () {
+    Salvaged read(String name, {required int version}) {
+      final file = File(p.join(scratch.path, name, 'user.sqlite'))..parent.createSync();
+      _writeSchema1(file);
+      final raw = s3.sqlite3.open(file.path);
+      raw.execute('PRAGMA user_version = $version');
+      raw.close();
+      final own = UserDbFile(file, quarantine: Directory(p.join(scratch.path, name, 'quarantine')))..moveToQuarantine(1000);
+      return const QuarantineSalvage().read(own.openCopies);
+    }
+
+    final whole = read('whole', version: 1);
+    final got = read('blank', version: 0);
+    expect(got.unreadable, isEmpty);
+    expect(got.contents.rides, isNotEmpty);
+    expect(got.contents.sameAs(whole.contents), isTrue);
   });
 
   group('외래 키', () {

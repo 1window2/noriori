@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -100,7 +101,7 @@ final class StartRestoreOnly extends StartOutcome {
 
 /// 한 세션. 세션 안에서 데이터 팩은 바뀌지 않는다 (불변식 4).
 final class AppSession {
-  AppSession._(this.db, this.pack, this.records, this.appBuild, this._packs, this._file, this._paths);
+  AppSession._(this.db, this.pack, this.records, this.appBuild, this._packs, this._file, this._paths, {required this.bundledOnly});
 
   final UserDb db;
   final InstalledPack pack;
@@ -109,6 +110,9 @@ final class AppSession {
   final PackFolder _packs;
   final UserDbFile _file;
   final StorePaths _paths;
+
+  /// 내려받은 판을 거듭 읽지 못해 앱에 든 판으로 열었다. 그 판은 지우지 않고 두어 다음 시작에 다시 본다.
+  final bool bundledOnly;
 
   /// 앱 지원 폴더. 팩 내려받기가 `datasets/`와 본 최고 판 기록을 여기에 둔다.
   StorePaths get paths => _paths;
@@ -134,12 +138,43 @@ final class AppSession {
   LocalBackupFolder get premergeFolder => LocalBackupFolder(_paths.premerge);
 
   /// 6단계. 첫 화면이 뜬 뒤에 부른다.
-  void deleteUnusedPacks() => _packs.deleteOthers(pack);
+  void deleteUnusedPacks() {
+    if (!bundledOnly) _packs.deleteOthers(pack);
+  }
+
+  /// 6단계 뒤. 쓰는 판의 내용이 깨졌는지 본다. 깨졌으면 false이고, 다음 시작이 그 판을 버리고 다시 고른다.
+  Future<bool> verifyPack() => _packs.verify(pack);
 
   /// 앱이 백그라운드로 갈 때 부른다. OS 백업이 `-wal`을 놓쳐도 본체에 들어 있게 한다.
   Future<void> checkpoint() => db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
 
-  Future<void> close() => db.close();
+  /// 화면과 상관없이 도는 세션의 일(자동 백업, 삭제한 기록 정리, 병합)을 적어 둔다. [close]가 DB를 닫기 전에 이것들이 끝나기를 기다린다.
+  /// 돌려주는 값은 [work] 그대로다.
+  Future<T> track<T>(Future<T> work) {
+    late final Future<void> done;
+    done = work.then<void>((_) {}, onError: (Object _) {}).whenComplete(() => _working.remove(done));
+    _working.add(done);
+    return work;
+  }
+
+  final _working = <Future<void>>{};
+  Future<void>? _closing;
+
+  /// 도는 일을 기다리는 한도. 백업 폴더가 답하지 않아도 새 세션을 언제까지나 막지 않는다.
+  static const drainLimit = Duration(seconds: 20);
+
+  /// 적어 둔 일이 모두 끝나기를 기다린다. 기다리는 사이 더해진 일도 기다린다.
+  Future<void> drain() async {
+    while (_working.isNotEmpty) {
+      await Future.wait(_working.toList());
+    }
+  }
+
+  /// 도는 일이 끝난 뒤 DB를 닫는다. 두 번 불러도 한 번 닫는다.
+  Future<void> close() => _closing ??= () async {
+        if (_working.isNotEmpty) await drain().timeout(drainLimit, onTimeout: () {});
+        await db.close();
+      }();
 }
 
 /// 콜드 스타트 (ARCHITECTURE §3.6). 판단은 core가 하고 여기서는 순서대로 실행만 한다.
@@ -156,6 +191,7 @@ final class ColdStart {
     this.appUserVersion = userSchemaVersion,
     this.steps = schemaSteps,
     this.packKeys = manifestPublicKeys,
+    this.retryDelay = const Duration(milliseconds: 150),
   });
 
   final StorePaths paths;
@@ -175,6 +211,12 @@ final class ColdStart {
   /// 폴더 판의 매니페스트 서명을 확인하는 공개 키 (ARCHITECTURE §4.5). 시험은 자기 키를 넣는다.
   final List<String> packKeys;
 
+  /// 잠깐 읽지 못한 뒤 다시 해 보기까지 쉬는 시간.
+  final Duration retryDelay;
+
+  /// 잠깐 읽지 못한 것으로 보고 같은 판을 여는 횟수(처음 것을 넣은 수).
+  static const _tries = 3;
+
   UserDb _open(QueryExecutor executor) =>
       UserDb(executor, version: appUserVersion, steps: steps);
 
@@ -190,7 +232,17 @@ final class ColdStart {
     }
   }
 
-  Future<StartOutcome> _run({required bool restoring, bool packReplaced = false}) async {
+  /// [tried]는 이 판을 잠깐 읽지 못해 이미 해 본 횟수, [bundledOnly]는 그 횟수를 다 써서 앱에 든 판만 쓰는 중이라는 표시다.
+  Future<StartOutcome> _run({required bool restoring, bool packReplaced = false, int tried = 0, bool bundledOnly = false}) async {
+    // 잠깐 읽지 못한 것(권한, 파일 손잡이 부족, 잠김)은 판이 깨진 것이 아니다. 내려받은 새 판을 지우지 않고 몇 번 더 해 본다. 그래도 읽지 못하면 그 판은
+    // 둔 채 앱에 든 판으로 연다. 앱에 든 판으로도 열지 못할 때만 재시도 화면이다: 읽지 못하는 판 하나가 앱을 영영 막지 않는다
+    Future<StartOutcome> again(Object error, StartStage stage) async {
+      final more = tried + 1 < _tries;
+      if (!more && bundledOnly) return StartRetryLater('$error', stage: stage);
+      if (more) await Future<void>.delayed(retryDelay);
+      return _run(restoring: restoring, packReplaced: packReplaced, tried: more ? tried + 1 : 0, bundledOnly: bundledOnly || !more);
+    }
+
     paths.support.createSync(recursive: true);
     final file = UserDbFile(paths.userDb, quarantine: paths.quarantine);
     final probe = file.probe();
@@ -219,14 +271,15 @@ final class ColdStart {
     final packs = PackFolder(paths.datasets, assets: assets, appBuild: appBuild, publicKeys: packKeys);
     final InstalledPack pack;
     try {
-      pack = await packs.select();
+      pack = await packs.select(bundledOnly: bundledOnly);
     } on Object catch (e) {
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.pack, noSpace: true);
-      // 고르다가 난 예외(복사 중단, 해시 불일치, 읽을 수 없는 폴더 등)는 판 폴더를 한 번 모두 비우고 다시 고른다.
+      if (_isTransient(e)) return again(e, StartStage.pack);
+      // 고르다가 난 그 밖의 예외(해시 불일치, 읽을 수 없는 매니페스트 등)는 판 폴더를 한 번 모두 비우고 다시 고른다.
       // 다음 고르기는 앱 자산을 새로 복사한다. 세션 단계의 다시 고르기와 같은 표시([packReplaced])를 써 한 번만 한다
-      if (!packReplaced) {
+      if (!packReplaced && !bundledOnly) {
         packs.discardAll();
-        return _run(restoring: restoring, packReplaced: true);
+        return _run(restoring: restoring, packReplaced: true, tried: tried);
       }
       return StartRetryLater('$e', stage: StartStage.pack);
     }
@@ -244,11 +297,12 @@ final class ColdStart {
         file.moveToQuarantine(now());
         return StartRestoreOnly(file.quarantined);
       }
+      if (_isTransient(e)) return again(e, StartStage.session);
       // 기록이 멀쩡하면 그 팩을 한 번 버리고 다시 고른다: 폴더의 팩이 사라졌으니 앱 자산의 팩이 새로 복사된다(해시 확인).
       // 손상뿐 아니라 계약에 어긋난 팩, 읽다가 난 그 밖의 예외도 같은 길이다 (9회차 앱 점검 B06)
       if (!packReplaced) {
         packs.discard(pack);
-        return _run(restoring: restoring, packReplaced: true);
+        return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly);
       }
       // 새로 복사한 앱 자산의 팩도 읽지 못했다
       if (e is PackUnavailable) return StartRetryLater('$e', stage: StartStage.pack);
@@ -258,7 +312,7 @@ final class ColdStart {
     try {
       final records = RecordStore(db, interpreter: reading, now: now);
       await CacheRebuild(db, records).runIfStale(edition: pack.edition, appBuild: appBuild);
-      return StartReady(AppSession._(db, pack, records, appBuild, packs, file, paths));
+      return StartReady(AppSession._(db, pack, records, appBuild, packs, file, paths, bundledOnly: bundledOnly));
     } on Object catch (e) {
       await db.close();
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.session, noSpace: true);
@@ -269,8 +323,10 @@ final class ColdStart {
         }
         if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
         packs.discard(pack);
-        return _run(restoring: restoring, packReplaced: true);
+        return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly);
       }
+      // 판이 바뀐 직후라 잠김이 가장 잦은 자리다. 앞의 두 단계와 같이 다시 해 본다
+      if (_isTransient(e)) return again(e, StartStage.session);
       rethrow;
     }
   }
@@ -302,7 +358,7 @@ final class ColdStart {
 
   /// 공간 부족은 파일 쪽과 SQLite 쪽 두 곳에서 온다.
   bool _isNoSpace(Object error) => switch (_cause(error)) {
-        FileSystemException(:final osError?) => _noSpaceCodes.contains(osError.errorCode),
+        FileSystemException(:final osError?) => isNoSpaceCode(osError.errorCode),
         s3.SqliteException(:final resultCode) => resultCode == s3.SqlError.SQLITE_FULL,
         _ => false,
       };
@@ -313,6 +369,19 @@ final class ColdStart {
         _ => false,
       };
 
-  /// ENOSPC, iOS의 EDQUOT, Android의 EDQUOT.
-  static const _noSpaceCodes = {28, 69, 122};
+  /// 파일은 멀쩡한데 이번에 읽지 못한 오류. 다시 하면 될 수 있으므로 판을 버리는 근거가 아니다.
+  bool _isTransient(Object error) => switch (_cause(error)) {
+        // 운영체제가 알린 오류만이다. 번호가 없는 것은 읽은 내용이 틀린 것(깨진 글자 등)이라 다시 해도 같다
+        FileSystemException(:final osError) => osError != null,
+        s3.SqliteException(:final resultCode) => const {
+            s3.SqlError.SQLITE_PERM,
+            s3.SqlError.SQLITE_BUSY,
+            s3.SqlError.SQLITE_LOCKED,
+            s3.SqlError.SQLITE_NOMEM,
+            s3.SqlError.SQLITE_INTERRUPT,
+            s3.SqlError.SQLITE_IOERR,
+            s3.SqlError.SQLITE_CANTOPEN,
+          }.contains(resultCode),
+        _ => false,
+      };
 }

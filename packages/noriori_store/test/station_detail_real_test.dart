@@ -43,12 +43,12 @@ void main() {
     return stationHistory(network, unit, names: await reader.nodeNameRows(stationHistoryNodes(network, unit)), languages: reader.languages);
   }
 
-  test('東京: 계통은 한 번씩만, 新幹線의 번호 없는 계통은 접고, 京葉線은 제 번호를 지킨다', () {
+  test('東京: 계통은 한 번씩만, 新幹線의 번호 없는 계통은 접지 않고 노선 줄 아래에 잇고, 京葉線은 제 번호를 지킨다', () {
     final found = rows('n_tokyo');
-    final services = [for (final row in found) ...[?row.merged, for (final s in row.children) s.serviceId, for (final s in row.folded) s.serviceId]];
+    final services = [for (final row in found) ...[?row.merged, for (final s in row.children) s.serviceId]];
     expect(services.toSet(), hasLength(services.length));
     final shinkansen = found.firstWhere((row) => row.lineId == 'l_tohoku_shinkansen');
-    expect((shinkansen.header, shinkansen.children.length, shinkansen.folded.length), (false, 0, 4));
+    expect((shinkansen.header, shinkansen.children.length), (false, 4));
     final keiyo = found.firstWhere((row) => row.lineId == 'l_keiyo_line');
     expect(texts(keiyo.numbers), ['JE01']);
     expect(keiyo.children, hasLength(1));
@@ -77,12 +77,30 @@ void main() {
     expect([for (final s in tokaido.children) if (texts(s.numbers).contains('JR-A31')) s.serviceId], hasLength(2));
   }, skip: skip);
 
+  test('函館市電: 제 번호가 없는 2系統·5系統 줄에도 정류장 번호가 나온다', () {
+    for (final (node, services, number) in const [
+      ('n_yunokawa', {'s_hakodate_2', 's_hakodate_5'}, 'DY01'),
+      ('n_jujigai', {'s_hakodate_2', 's_hakodate_5'}, 'DY20'),
+      ('n_suehirocho_hakodate_tram', {'s_hakodate_5'}, 'D21'),
+      ('n_horaicho', {'s_hakodate_2'}, 'Y24'),
+    ]) {
+      final found = {
+        for (final row in rows(node))
+          for (final (id, numbers) in [if (row.merged case final id?) (id, row.numbers), for (final s in row.children) (s.serviceId, s.numbers)]) id: texts(numbers),
+      };
+      expect(found.keys.toSet(), services, reason: node);
+      expect(found.values, everyElement([number]), reason: node);
+    }
+    // 글자 기호가 따로 있는 철도 계통은 노선의 번호를 빌리지 않는다
+    expect(row('n_tokyo', 'l_keiyo_line').children.single.numbers, isEmpty);
+  }, skip: skip);
+
   test('新宿: 야마노테선은 한 줄이고 나머지 계통만 아래에 단다', () {
     final yamanote = row('n_shinjuku', 'l_yamanote_line');
     expect((yamanote.merged, yamanote.opensService, yamanote.header), ('s_yamanote_loop', true, false));
     expect(texts(yamanote.numbers), ['JY17']);
     expect([yamanote.track.before?.node, yamanote.track.after?.node], ['n_yoyogi', 'n_shin_okubo']);
-    final rest = [for (final s in [...yamanote.children, ...yamanote.folded]) s.serviceId];
+    final rest = [for (final s in yamanote.children) s.serviceId];
     expect(rest, hasLength(3));
     expect(rest, isNot(contains('s_yamanote_loop')));
   }, skip: skip);
@@ -156,7 +174,7 @@ void main() {
       if (!seen.add(unit.key)) continue;
       for (final row in stationLineRows(network, unit, day, marks: marks, sameNamed: same)) {
         if (row.running && lineTrack(network, unit.nodes, row.lineId, day).isForked) forks++;
-        for (final (id, track) in [(row.lineId, row.track), for (final s in [...row.children, ...row.folded]) (s.serviceId, s.track)]) {
+        for (final (id, track) in [(row.lineId, row.track), for (final s in row.children) (s.serviceId, s.track)]) {
           final before = {?track.before?.node, ...?track.before?.others.map((o) => o.node)}.map(network.groupOf).toSet();
           final after = {?track.after?.node, ...?track.after?.others.map((o) => o.node)}.map(network.groupOf).toSet();
           if (before.intersection(after).isNotEmpty) twice.add('$node $id');

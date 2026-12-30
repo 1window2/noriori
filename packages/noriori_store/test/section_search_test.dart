@@ -63,6 +63,8 @@ void main() {
           alias(db, 'alias_section', 'sa_sea', '바다내음 길');
           alias(db, 'alias_section', 'sa_other', '오솔길 고개');
           name(db, 'node', 'n_2', '사랑');
+          name(db, 'named_train', 'nt_express', '바람 특급');
+          alias(db, 'named_train', 'nt_express', '사랑');
         },
       );
       db = await attachPack(pack);
@@ -105,6 +107,11 @@ void main() {
       final names = await reader.importNames();
       expect(names.lines[importKey('고원선')], {'l_sea', 'l_hill'});
       expect(names.services[importKey('고원선')], isNull);
+    });
+
+    test('이름 있는 열차는 열 화면이 없어 결과에 나오지 않는다', () async {
+      expect(await rows('바람'), isEmpty);
+      expect((await rows('사랑')).map((row) => row.$1).toSet(), {'node', 'line'});
     });
 
     test('이 판에 없는 운행 계통은 이름이 없다(ID가 화면에 나오지 않는다)', () async {
@@ -181,7 +188,7 @@ void main() {
     test('구간 기호: 予讃線 向井原–伊予大洲(伊予長浜 경유)은 S, 松山–宇和島의 나머지는 U, 둘에 걸친 구간은 기호가 없다', () async {
       final marks = await reader.routeMarks();
       const day = '2026-12-01';
-      Set<String?> badges(String node) => {for (final row in marks.badgesAt('l_yosan_line', [node], day: day)) row.code};
+      Set<String?> badges(String node) => {for (final row in marks.sectionsAt('l_yosan_line', [node], day: day)) if (row.badge) row.code};
       // 갈라지고 만나는 두 역은 번호가 둘(向井原 U·S)이라 기호도 둘이다
       const u = 'U';
       const s = 'S';

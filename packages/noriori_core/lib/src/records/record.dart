@@ -215,6 +215,7 @@ final class Ride extends UserRecord {
     this.importRaw,
     this.journeyId,
     this.journeySeq,
+    this.namedTrainId,
   });
 
   /// 판정용 기록. 저장하지 않는다: 고른 구간을 그날 탈 수 있는지, 거리가 얼마인지 해석에 물을 때만 쓴다.
@@ -224,6 +225,8 @@ final class Ride extends UserRecord {
     required String? dateInput,
     bool fromAlighted = true,
     bool toAlighted = true,
+    ServiceId? serviceId,
+    NamedTrainId? namedTrainId,
   }) : this(
           rideId: const RideId('draft'),
           legs: legs,
@@ -234,6 +237,8 @@ final class Ride extends UserRecord {
           dateInput: dateInput,
           fromAlighted: fromAlighted,
           toAlighted: toAlighted,
+          serviceId: serviceId,
+          namedTrainId: namedTrainId,
         );
 
   final RideId rideId;
@@ -261,6 +266,11 @@ final class Ride extends UserRecord {
   /// 묶음 안 차례(출발 노선 0부터). 나눈 조각은 원래 값을 물려받아 같은 값이 둘 이상일 수 있다.
   final int? journeySeq;
 
+  /// 사용자가 고른 애칭 열차(스키마 7). 이름표일 뿐이라 칸·거리·완주율·배지는 [legs]만 보고, 이 값이 있든 없든 같다 (DESIGN §2.13).
+  /// 운행 계통([serviceId])과 달리 한 노선만 남은 조각도 그 열차로 탄 것이라 나누기가 지우지 않는다. 구간·날짜를 고쳤을 때
+  /// 지킬지는 `NamedTrains.keeps`가 정한다. 사람이 적은 열차 이름은 [trainName]이다.
+  final NamedTrainId? namedTrainId;
+
   @override
   String get id => rideId;
 
@@ -268,6 +278,7 @@ final class Ride extends UserRecord {
   ///
   /// [legs]를 주면 구간을 그것으로 바꾼다. 역 선택기가 고친 날짜로 이미 펼친 구간이라 경로 답을 지우지 않는다.
   /// 빈 구간은 받지 않는다. [clearService]면 운행 계통을 지운다(구간을 바꾸면 그 계통의 기록이 아니다).
+  /// [clearNamedTrain]이면 애칭 열차를 지운다: 고친 구간·날짜가 그 열차의 것이 아닐 때 부르는 쪽이 켠다(`NamedTrains.keeps`).
   /// ID·여정·가져온 원문·만든 시각·판·기기는 그대로다.
   Ride edited({
     required String? dateInput,
@@ -280,6 +291,8 @@ final class Ride extends UserRecord {
     List<NodeId>? transferNodes,
     List<RideLeg>? legs,
     bool clearService = false,
+    NamedTrainId? namedTrain,
+    bool clearNamedTrain = false,
   }) {
     if (legs != null && legs.isEmpty) throw ArgumentError.value(legs, 'legs', '구간이 없다');
     final moved = dateInput != this.dateInput;
@@ -313,6 +326,7 @@ final class Ride extends UserRecord {
       importRaw: importRaw,
       journeyId: journeyId,
       journeySeq: journeySeq,
+      namedTrainId: clearNamedTrain ? null : namedTrain ?? namedTrainId,
     );
   }
 
@@ -362,6 +376,7 @@ final class Ride extends UserRecord {
         importRaw: importRaw,
         journeyId: journeyId,
         journeySeq: journeySeq,
+        namedTrainId: namedTrainId,
       );
 
   /// 한 번에 기록 묶음만 바꾼 사본. 저장과 옛 기록 채움이 쓴다. 기록의 내용은 그대로다.
@@ -387,6 +402,19 @@ final class Ride extends UserRecord {
         importRaw: importRaw,
         journeyId: journey,
         journeySeq: seq,
+        namedTrainId: namedTrainId,
+      );
+
+  /// 애칭 열차만 뗀 사본.
+  Ride withoutTrain() => edited(
+        dateInput: dateInput,
+        times: times,
+        trainName: trainName,
+        carNo: carNo,
+        note: note,
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
+        clearNamedTrain: true,
       );
 
   /// 만든 시각만 바꾼 사본. 나눈 조각 사이에 시각이 모자랄 때 이웃 조각을 옮긴다 (`pieceTimes`).
@@ -402,7 +430,7 @@ final class Ride extends UserRecord {
       );
 
   /// 구간 끄기·기록 나누기의 조각. ID, 시각, 구간, 잘린 끝 말고는 전부 복사한다 (ARCHITECTURE §3.4).
-  /// 한 번에 기록 묶음과 그 차례도 같은 값을 물려받는다.
+  /// 한 번에 기록 묶음과 그 차례, 애칭 열차도 같은 값을 물려받는다.
   ///
   /// 나눈 조각은 [createdAt]으로 같은 날 안에서 차례를 받고(`pieceTimes`), 한 노선만 남으면 운행 계통을 지우고([dropService]),
   /// 가져온 원문을 버린다([dropImportRaw]: 원문은 나누기 전 한 줄이라 조각마다 남기면 내보내기가 그 줄을 되풀이한다).
@@ -440,6 +468,7 @@ final class Ride extends UserRecord {
         importRaw: dropImportRaw ? null : importRaw,
         journeyId: journeyId,
         journeySeq: journeySeq,
+        namedTrainId: namedTrainId,
       );
 
   @override

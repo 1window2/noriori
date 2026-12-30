@@ -14,10 +14,10 @@ const _before = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', to
 const _after = NetPeriod.fromRow(fromLo: '2000-04-01', fromHi: '2000-04-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 /// 역 x에 모이는 노선들. 노선마다 끝 역은 제 이름이다. `l_ended`는 2000-04-01에 끝났다.
-const _lines = ['l_code', 'l_twin', 'l_plain', 'l_shin', 'l_none', 'l_same', 'l_other', 'l_shared', 'l_unknown', 'l_ended'];
+const _lines = ['l_code', 'l_twin', 'l_plain', 'l_shin', 'l_none', 'l_same', 'l_other', 'l_shared', 'l_unknown', 'l_ended', 'l_inside', 'l_ends', 'l_guide'];
 
 /// 계통마다 달리는 노선.
-const _services = {'s_code': 'l_code', 's_twin': 'l_twin', 's_plain': 'l_plain', 's_shin': 'l_shin', 's_same': 'l_same', 's_other': 'l_other', 's_shared': 'l_shared'};
+const _services = {'s_code': 'l_code', 's_twin': 'l_twin', 's_plain': 'l_plain', 's_shin': 'l_shin', 's_same': 'l_same', 's_other': 'l_other', 's_shared': 'l_shared', 's_guide': 'l_guide'};
 
 LineEmblem _emblem(String id) => LineEmblem(id: id, show: EmblemShow.vector, vector: id, aspect: 1);
 
@@ -56,6 +56,11 @@ final _marks = RouteMarks(
     RouteMark(owner: 'l_shared', code: 'S', emblem: _emblem('one_S')),
     const RouteMark(owner: 'l_ended', code: 'OLD', period: _before),
     const RouteMark(owner: 'l_ended', code: 'NEW', period: _after),
+    // 역 x를 가운데에 둔 구간, 역 x에서 만나는 두 구간
+    const RouteMark(owner: 'l_inside', code: 'W'),
+    const RouteMark(owner: 'l_inside', routeId: 'm_inside', fromNode: 'a', toNode: 'b', code: 'A'),
+    const RouteMark(owner: 'l_ends', routeId: 'm_ends', fromNode: 'a', toNode: 'x', code: 'S'),
+    const RouteMark(owner: 'l_ends', routeId: 'm_ends', fromNode: 'x', toNode: 'b', code: 'W'),
   ],
   services: [
     const RouteMark(owner: 's_code', code: 'JK'),
@@ -63,7 +68,15 @@ final _marks = RouteMarks(
     const RouteMark(owner: 's_same', code: 'JC'),
     RouteMark(owner: 's_other', code: 'S', emblem: _emblem('two_S')),
     RouteMark(owner: 's_shared', code: 'S', emblem: _emblem('one_S')),
+    const RouteMark(owner: 's_guide', code: 'G'),
+    RouteMark(owner: 's_guide', routeId: 'm_guide', fromNode: 'x', toNode: 'b', code: 'JU', emblem: _emblem('JU')),
+    const RouteMark(owner: 's_guide', routeId: 'm_guide', fromNode: 'b', toNode: 'c', code: 'FAR'),
   ],
+  seqs: const {
+    'm_inside': {'a': [0], 'x': [1], 'b': [2]},
+    'm_ends': {'a': [0], 'x': [1], 'b': [2]},
+    'm_guide': {'x': [0], 'b': [1], 'c': [2]},
+  },
   hues: LineHues(
     lines: [
       for (final (line, color, period) in const [
@@ -139,6 +152,15 @@ void main() {
   test('글자와 색이 같아도 기호 그림이 다르면 둘 다, 같은 그림이면 하나만 단다. 노선 자체의 기호가 맨 앞이다', () async {
     expect(await ids('l_other'), ['l_other', 's_other']);
     expect((await ids('l_shared')).length, 1);
+  });
+
+  test('역을 덮는 구간 기호를 모두 단다: 만나는 두 구간은 둘 다, 구간 안쪽에서는 전체 기호를 갈음한다', () async {
+    expect([for (final b in await badges('l_ends')) b.code], ['S', 'W']);
+    expect([for (final b in await badges('l_inside')) b.code], ['A']);
+  });
+
+  test('운행 계통의 구간 기호도 단다. 역을 덮지 않는 구간은 없다', () async {
+    expect([for (final b in await badges('l_guide')) (b.code, b.emblem?.id)], [('G', null), ('JU', 'JU')]);
   });
 
   test('흐린 줄(지금 서지 않는 노선)은 마지막으로 다닌 날의 노선 기호다', () async {

@@ -44,9 +44,10 @@ final class NetworkReader {
       SELECT n, unit_key, carryover, edge_id, m, class, $periodColumns
       FROM master.denominator_unit ORDER BY rowid
     ''');
-    final nodes = await _rows('SELECT id, group_id FROM master.node_public');
+    final nodes = await _rows('SELECT id, group_id, site FROM master.node_public');
     final operators = await _rows('SELECT id, category FROM master.operator ORDER BY rowid');
     final lines = await _rows('SELECT id, type, rule_class FROM master.line ORDER BY rowid');
+    final edgeTypes = await _rows('SELECT edge_id, type FROM master.edge_type');
     final prefs = await _rows('SELECT edge_id, pref, km FROM master.edge_pref');
     // 기간별 노선 소속 (DESIGN §8.3)
     final members = await _rows(
@@ -153,6 +154,10 @@ final class NetworkReader {
         for (final row in await _rows('SELECT old_node, new_node, moved_on_lo, moved_on_hi FROM master.node_move ORDER BY moved_on_lo, moved_on_hi, rowid'))
           NetNodeMove(oldNode: row.read('old_node'), newNode: row.read('new_node'), lo: row.read('moved_on_lo'), hi: row.read('moved_on_hi')),
       ],
+      nodeAliases: [
+        for (final row in await _rows('SELECT route_id, old_node, new_node, $periodColumns FROM master.route_node_alias $byPeriodOrder'))
+          NetNodeAlias(routeId: row.read('route_id'), oldNode: row.read('old_node'), newNode: row.read('new_node'), period: periodOfRow(row)),
+      ],
       floorDate: meta.floorDate,
       carryoverStops: carryoverStops,
       redirects: redirects,
@@ -161,6 +166,8 @@ final class NetworkReader {
       seasonOff: seasonOff,
       seasonRules: seasonRules,
       services: await _services(),
+      trains: await _trains(),
+      corridors: await _corridors(),
       routes: [
         for (final row in routes)
           NetRoute(
@@ -242,6 +249,7 @@ final class NetworkReader {
         for (final row in await _rows('SELECT id, n FROM master.station_group'))
           row.read<String>('id'): row.read<int>('n'),
       },
+      nodeSites: {for (final row in nodes) row.read<String>('id'): ?row.readNullable<int>('site')},
       // 걸어서 갈아타는 다른 이름 역 쌍과, 그 두 역의 선로가 이어진 기간. 상대 역은 이름이 다를 때만 적혀 있다 (DESIGN §14.1).
       // route_link에는 환승으로 인정한 쌍만 있어 갈래가 늘 간접환승이다. 노선 화면·지도의 환승 표시와 같은 행이다. walk_pair는 도보환승이고 걷는 시간을 함께 가진다
       walks: [
@@ -270,6 +278,16 @@ final class NetworkReader {
             track: row.read<int>('track') == 1,
             kind: TransferKind.parse(row.read('transfer_kind')),
           ),
+      ],
+      changes: [
+        for (final row in await _rows('''
+          SELECT DISTINCT s.node_id AS node, l.other_line_id AS line, l.valid_from_lo, l.valid_from_hi, l.valid_to_lo, l.valid_to_hi
+          FROM master.route_link l JOIN master.route_stop s ON s.route_id = l.route_id AND s.seq = l.seq
+            JOIN master.node_public n ON n.id = s.node_id
+          WHERE n.group_id IN (SELECT group_id FROM master.node_public GROUP BY group_id HAVING count(*) > 1)
+          ORDER BY 1, 2, 3, 4, 5, 6
+        '''))
+          NetChange(node: row.read('node'), line: row.read('line'), period: periodOfRow(row)),
       ],
       trackLinks: [
         for (final row in await _rows('''
@@ -334,6 +352,7 @@ final class NetworkReader {
           if (row.readNullable<String>('rule_class') == 'shinkansen') row.read<String>('id'),
       },
       lineTypes: {for (final row in lines) row.read<String>('id'): row.read<String>('type')},
+      edgeTypes: {for (final row in edgeTypes) row.read<String>('edge_id'): row.read<String>('type')},
       oneWays: oneWays,
       stopDirections: stopDirections,
       members: [
@@ -404,6 +423,93 @@ final class NetworkReader {
     ];
   }
 
+  /// 애칭 열차와 판·경로·정차역 (DESIGN §2.13).
+  Future<List<NetNamedTrain>> _trains() async {
+    String pathKey(QueryRow row) => '${row.read<String>('train_id')}|${row.read<int>('edition')}|${row.read<int>('path')}';
+    final partsOf = <String, List<NetServicePart>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, path, route_id, from_node, to_node FROM master.named_train_part ORDER BY train_id, edition, path, seq',
+    )) {
+      (partsOf[pathKey(row)] ??= []).add(NetServicePart(routeId: row.read('route_id'), from: row.read('from_node'), to: row.read('to_node')));
+    }
+    final stopsOf = <String, List<NetTrainStop>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, path, part_seq, node_id, use FROM master.named_train_stop ORDER BY train_id, edition, path, pos',
+    )) {
+      (stopsOf[pathKey(row)] ??= [])
+          .add(NetTrainStop(part: row.read('part_seq'), node: row.read('node_id'), use: TrainStopUse.parse(row.read('use'))));
+    }
+    final pathsOf = <String, List<NetTrainPath>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, path, label_ja, label_ko, label_en, direction, condition, is_default '
+      'FROM master.named_train_path ORDER BY train_id, edition, path',
+    )) {
+      (pathsOf['${row.read<String>('train_id')}|${row.read<int>('edition')}'] ??= []).add(NetTrainPath(
+        index: row.read('path'),
+        parts: partsOf[pathKey(row)] ?? const [],
+        stops: stopsOf[pathKey(row)] ?? const [],
+        forward: row.read<String>('direction') == 'forward',
+        condition: _text(row.readNullable('condition')),
+        isDefault: row.read<int>('is_default') == 1,
+        labelJa: _text(row.readNullable('label_ja')),
+        labelKo: _text(row.readNullable('label_ko')),
+        labelEn: _text(row.readNullable('label_en')),
+      ));
+    }
+    final editionsOf = <String, List<NetTrainEdition>>{};
+    for (final row in await _rows(
+      'SELECT train_id, edition, $periodColumns, start_known, stops_known FROM master.named_train_edition ORDER BY train_id, edition',
+    )) {
+      (editionsOf[row.read<String>('train_id')] ??= []).add(NetTrainEdition(
+        period: periodOfRow(row),
+        startKnown: row.read<int>('start_known') == 1,
+        stopsKnown: row.read<int>('stops_known') == 1,
+        paths: pathsOf['${row.read<String>('train_id')}|${row.read<int>('edition')}'] ?? const [],
+      ));
+    }
+    return [
+      for (final row in await _rows('SELECT id, kind, cadence, $periodColumns FROM master.named_train ORDER BY rowid'))
+        NetNamedTrain(
+          id: row.read('id'),
+          kind: row.read('kind'),
+          cadence: row.read('cadence'),
+          period: periodOfRow(row),
+          editions: editionsOf[row.read<String>('id')] ?? const [],
+        ),
+    ];
+  }
+
+  /// 직통 띠 (DESIGN §2.13).
+  Future<List<NetCorridor>> _corridors() async {
+    final partsOf = <String, List<NetServicePart>>{};
+    for (final row in await _rows(
+      'SELECT corridor_id, route_id, from_node, to_node FROM master.through_corridor_part ORDER BY corridor_id, seq',
+    )) {
+      (partsOf[row.read<String>('corridor_id')] ??= [])
+          .add(NetServicePart(routeId: row.read('route_id'), from: row.read('from_node'), to: row.read('to_node')));
+    }
+    final stopsOf = <String, Set<String>>{};
+    for (final row in await _rows('SELECT corridor_id, node_id FROM master.through_corridor_stop')) {
+      (stopsOf[row.read<String>('corridor_id')] ??= {}).add(row.read('node_id'));
+    }
+    return [
+      for (final row in await _rows('SELECT id, tier, direction, $periodColumns, confirmed_from, stops_restricted FROM master.through_corridor ORDER BY rowid'))
+        NetCorridor(
+          id: row.read('id'),
+          tier: row.read('tier'),
+          forward: row.read<String>('direction') == 'forward',
+          // 시작을 모르는 띠는 확인된 첫날부터만 확실하다. 그 앞의 날에 갈아타지 않았다고 적으면 1955년 八王子→川越도 직통이 된다
+          period: switch ((periodOfRow(row), row.read<String?>('confirmed_from'))) {
+            (final period, final confirmed?) when period.startUnknown =>
+              NetPeriod.fromRow(fromLo: period.fromLo, fromHi: confirmed, toLo: period.toLo, toHi: period.toHi),
+            (final period, _) => period,
+          },
+          parts: partsOf[row.read<String>('id')] ?? const [],
+          stops: row.read<int>('stops_restricted') == 1 ? stopsOf[row.read<String>('id')] ?? const {} : null,
+        ),
+    ];
+  }
+
   static String? _text(String? value) => value == null || value.isEmpty ? null : value;
 }
 
@@ -415,6 +521,14 @@ const byPeriodOrder = 'ORDER BY valid_from_lo, valid_to_hi, rowid';
 
 /// `IN (...)`에 넣을 자리표 [n]개.
 String sqlMarks(int n) => List.filled(n, '?').join(',');
+
+/// [ids]를 `IN (...)` 한 번에 실을 만큼씩 자른 것. 같은 값은 한 번만 든다.
+Iterable<List<T>> inChunks<T>(Iterable<T> ids, [int size = 500]) sync* {
+  final all = ids.toSet().toList();
+  for (var start = 0; start < all.length; start += size) {
+    yield all.sublist(start, start + size > all.length ? all.length : start + size);
+  }
+}
 
 /// 기간 표 행의 4열. 팩 4에서는 넷 다 비지 않는다.
 NetPeriod periodOfRow(QueryRow row) => NetPeriod.fromRow(

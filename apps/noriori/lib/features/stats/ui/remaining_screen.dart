@@ -35,8 +35,29 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   LocationResult? _failed;
   bool _locating = false;
 
-  /// 위치 권한은 `가까운 곳`을 처음 누를 때만 묻는다.
+  /// 설정을 열러 갔다. 돌아오면 한 번 다시 찾는다.
+  bool _away = false;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: () {
+      if (!_away) return;
+      _away = false;
+      if (_view == _View.near && _failed != null) _near();
+    });
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  /// 위치 권한은 `가까운 곳`을 처음 누를 때만 묻는다. 보고 있는 `가까운 곳`을 또 누르면 위치를 다시 찾는다(멀리 옮긴 뒤).
   Future<void> _near() async {
+    if (_view == _View.near && !_locating) _here = null;
     setState(() {
       _view = _View.near;
       _failed = null;
@@ -44,7 +65,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     // 찾는 동안 또 누르면 앞의 것을 기다린다
     if (_here != null || _locating) return;
     setState(() => _locating = true);
-    LocationResult result = const LocationDenied();
+    // 권한과 위치 서비스는 [LocationSource.current]가 가려 준다. 그 밖의 실패는 위치를 찾지 못한 것이다
+    LocationResult result = const LocationUnavailable();
     try {
       result = await ref.read(locationProvider).current();
     } on Object catch (error) {
@@ -68,7 +90,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final (message, action, open) = switch (failed) {
       LocationDeniedForever() => (t.nearDenied, t.openSettings, location.openAppSettings),
       LocationServiceOff() => (t.nearOff, t.openLocation, location.openLocationSettings),
-      _ => (t.nearDenied, null, null),
+      LocationDenied() => (t.nearDenied, null, null),
+      _ => (t.nearFailed, null, null),
     };
     return Padding(
       padding: const EdgeInsets.all(32),
@@ -79,14 +102,19 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           if (action != null && open != null)
             OutlinedButton(
               onPressed: () async {
+                // 설정을 연 뒤에야 답이 오므로 돌아오는 일이 답보다 먼저일 수 있다. 미리 켜 두고 열지 못했으면 끈다
+                _away = true;
+                var opened = false;
                 try {
-                  await open();
+                  opened = await open();
                 } on Object catch (error) {
                   logFailure('위치 설정 열기 실패', error);
                 }
+                if (!opened) _away = false;
               },
               child: Text(action),
             ),
+          OutlinedButton(key: const ValueKey('near-retry'), onPressed: _near, child: Text(context.t.start.retry)),
         ],
       ),
     );
@@ -108,12 +136,12 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   }
 
   Widget _tile(Map<String, String> names, RemainingSection section, {String? trailing}) {
-    final book = ref.read(nameBookProvider);
+    final book = ref.watch(nameBookProvider);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
       title: LongWordText(nameIn(book.lines, section.lineId)),
       subtitle: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
-      trailing: Text(trailing ?? '${kmLabel(section.meters)} km'),
+      trailing: Text(_withState(section, trailing ?? '${kmLabel(section.meters)} km')),
       onTap: () => _showOnMap(section.lineId),
     );
   }
@@ -123,9 +151,13 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: 24),
         dense: true,
         title: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
-        trailing: Text('${kmLabel(section.meters)} km'),
+        trailing: Text(_withState(section, '${kmLabel(section.meters)} km')),
         onTap: () => _showOnMap(section.lineId),
       );
+
+  /// 운휴 중인 구간은 지금 가도 탈 수 없다. 거리 앞에 그렇다고 적는다.
+  String _withState(RemainingSection section, String text) =>
+      section.suspended ? '${context.t.session.state.suspended} · $text' : text;
 
   List<Widget> _rows(RemainingData data) {
     final t = context.t.remaining;
@@ -139,7 +171,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         final rows = data.byShortest;
         if (rows.isEmpty) return [center(_emptyText(data.empty))];
         // 노선 머리(이름·남은 km·위치 띠) 아래에 그 노선의 구간을 들여 둔다. 정렬 기준(노선 전체의 남은 km)이 보인다
-        final book = ref.read(nameBookProvider);
+        final book = ref.watch(nameBookProvider);
         return [
           for (final (line, sections) in rows) ...[
             _LineHead(
@@ -174,7 +206,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         ];
       case _View.operators:
         if (data.groups.isEmpty) return [center(_emptyText(data.empty))];
-        final book = ref.read(nameBookProvider);
+        final book = ref.watch(nameBookProvider);
         return [
           for (final (operator, sections) in data.groups) ...[
             Padding(

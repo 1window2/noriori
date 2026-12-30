@@ -43,7 +43,7 @@
 - {"entity_type": "line", "id": "l_arima_line", "lang": "en", "text": "Arima Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asa_line", "lang": "en", "text": "Asa Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asakusa_line", "lang": "en", "text": "Asakusa Line", "source": "rule"}
-- {"entity_type": "line", "id": "l_asama_line", "lang": "en", "text": "Asama Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_asama_line", "lang": "en", "text": "Matsumoto Electric Railway Asama Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asanogawa_line", "lang": "en", "text": "Asanogawa Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_asato_line", "lang": "en", "text": "Asato Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_ashio_line", "lang": "en", "text": "Ashio Line", "source": "rule"}
@@ -1855,6 +1855,7 @@
 - {"entity_type": "service", "id": "s_kotoden_nagao", "lang": "en", "text": "Nagao Line (Takamatsu-Chikko~Nagao)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sangi", "lang": "en", "text": "Sangi Line (Kintetsu-Tomida~Nishi-Fujiwara)", "source": "hand"}
 - {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "en", "text": "Mikuni Awara Line (Fukui~Mikuniminato)", "source": "hand"}
+- {"entity_type": "service", "id": "s_echizen_mikuni", "lang": "en", "text": "Mikuni Awara Line (Fukui~Mikuniminato)", "source": "hand", "valid_from": null, "valid_to": "2003-02-01"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_sanage", "lang": "en", "text": "Mikawa Line (Chiryū~Sanage)", "source": "hand"}
 - {"entity_type": "service", "id": "s_meitetsu_mikawa_chiryu_hekinan", "lang": "en", "text": "Mikawa Line (Chiryū~Hekinan)", "source": "hand"}
 - {"entity_type": "service", "id": "s_oarai_kashima_mito_kashima_jingu", "lang": "en", "text": "Oarai Kashima Line (Mito~Kashimajingu)", "source": "hand"}
@@ -3200,9 +3201,9 @@
 - {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "ja", "text": "田園調布～多摩川", "source": "rule"}
 - {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "ko", "text": "덴엔쵸후~타마가와", "source": "rule"}
 - {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "en", "text": "Den-en-chōfu~Tamagawa", "source": "rule"}
-- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ja", "text": "岐阜柳ヶ瀬～梅林", "source": "rule"}
-- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ko", "text": "기후야나가세~바이린", "source": "rule"}
-- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "en", "text": "Gifu Yanagase~Bairin", "source": "rule"}
+- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ja", "text": "岐阜柳ヶ瀬～金園町九丁目", "source": "rule"}
+- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ko", "text": "기후야나가세~카나조노초큐초메", "source": "rule"}
+- {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "en", "text": "Gifu Yanagase~Kanazonocho 9-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_nikko_cable_line", "lang": "ja", "text": "馬返～明智平", "source": "rule"}
 - {"entity_type": "route", "id": "r_nikko_cable_line", "lang": "ko", "text": "우마가에시~아케치다이라", "source": "rule"}
 - {"entity_type": "route", "id": "r_nikko_cable_line", "lang": "en", "text": "Umagaeshi~Akechidaira", "source": "rule"}

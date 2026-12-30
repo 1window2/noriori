@@ -114,12 +114,10 @@ class LineSheet extends ConsumerWidget {
 
 /// 겹친 노선 고르기 (DESIGN §7.4). 화면을 바꾸지 않고 누른 자리 근처에 작은 카드를 띄운다.
 Future<void> showLinePicker(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required Offset at,
   required List<TappedLine> lines,
 }) {
-  final names = ref.read(nameBookProvider).lines;
   return showGeneralDialog<void>(
     context: context,
     // 시트처럼 탭 안에 띄운다. 맨 위 내비게이터에 띄우면 셸의 알림(되돌리기)이 카드의 막 아래에 깔려 눌리지 않는다
@@ -133,7 +131,8 @@ Future<void> showLinePicker(
       builder: (context, ref, _) => LinePicker(
         at: at,
         lines: lines,
-        names: names,
+        // 카드가 떠 있는 동안 이름이 늦게 읽히거나 언어가 바뀌어도 따라간다
+        names: ref.watch(nameBookProvider).lines,
         onPick: (lineId) => recordLine(context, ref, lineId: lineId, onLeave: () => Navigator.pop(context)),
         onInfo: (lineId) => openLine(context, lineId, onLeave: () => Navigator.pop(context)),
       ),
@@ -200,7 +199,7 @@ class LinePicker extends StatelessWidget {
                           TappedLineKind.partlyClosed => t.partlyClosed,
                           TappedLineKind.closed => t.closed,
                         },
-                        color: line.kind == TappedLineKind.current ? tokens.text : tokens.textClosed,
+                        color: line.kind == TappedLineKind.current ? tokens.text : tokens.textMuted,
                         infoColor: line.kind == TappedLineKind.current ? tokens.textMuted : tokens.textClosed,
                         style: text.bodyLarge,
                         noteStyle: text.bodySmall,
@@ -323,7 +322,7 @@ class VisitListView extends ConsumerWidget {
     }
     if (!context.mounted) return;
     Change? change;
-    await guardWrite(messenger, () async => change = await commands.deleteVisit(visit.visitId));
+    await guardWrite(messenger, () async => change = await commands.deleteVisit(visit.visitId), failed: context.t.confirmDelete.failed);
     final done = change;
     if (done == null) return;
     showUndoSnack(

@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+# 선 끝 접속 지키기(line_ends)의 단위 시험. python3 -I tools/test_line_ends.py
+import os,sys,math,unittest
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from line_ends import gap_m,cut_at_contact,judged_by,side_spur,moved_ends
+Q=(33.85,132.76);KX=math.cos(math.radians(Q[0]))*111320;KY=110570
+def ll(*p):return [[Q[1]+x/KX,Q[0]+y/KY] for x,y in p]
+def xy(c):return ((c[0]-Q[1])*KX,(c[1]-Q[0])*KY)
+class Gap(unittest.TestCase):
+    def test_cross_is_zero(self):
+        self.assertEqual(gap_m(ll((-50,0),(50,0)),[ll((0,-50),(0,50))],Q),0)
+    def test_parallel(self):
+        self.assertAlmostEqual(gap_m(ll((-50,0),(50,0)),[ll((-50,15),(50,15))],Q),15,delta=.1)
+    def test_vertex_far_segment_near(self):
+        # 꼭짓점은 모두 멀지만 토막이 지나는 상대 선 (南堀端 花園線처럼 긴 직선의 가운데)
+        self.assertAlmostEqual(gap_m(ll((0,0),(0,5)),[ll((-300,8),(300,8))],Q),3,delta=.1)
+    def test_outside_radius_is_inf(self):
+        self.assertEqual(gap_m(ll((0,0),(10,0)),[ll((900,0),(950,0))],Q),math.inf)
+class Cut(unittest.TestCase):
+    # 역 점 (0,0)은 선 위. 선은 역을 66 m 지나 상대 노선(y=15)을 넘어간다
+    OLD=ll((0,66),(0,15),(0,-200));OTHER=[ll((-100,15),(100,15))]
+    def test_keeps_contact_not_dot(self):
+        new,s=cut_at_contact(self.OLD,0,66,self.OTHER,Q)
+        self.assertAlmostEqual(s,51,delta=1.1);self.assertAlmostEqual(xy(new[0])[1],15,delta=1.1)
+        self.assertLessEqual(gap_m(new,self.OTHER,Q),1.1)
+    def test_back_end_is_mirror(self):
+        new,s=cut_at_contact(self.OLD[::-1],-1,66,self.OTHER,Q)
+        self.assertAlmostEqual(s,51,delta=1.1);self.assertAlmostEqual(xy(new[-1])[1],15,delta=1.1)
+    def test_shared_vertex_stays_exact(self):
+        # 상대 선과 같은 좌표를 나눠 쓰는 꼭짓점은 반올림하지 않고 그대로 남는다
+        new,_=cut_at_contact(self.OLD,0,66,self.OTHER,Q);self.assertEqual(new[0],self.OLD[1])
+    def test_contact_nearest_to_dot_wins(self):
+        # 꼬리가 상대 노선에 두 번 닿으면(위로 겹쳐 감) 역 점에 가까운 접속에서 자른다
+        old=ll((0,120),(0,-200));oth=[ll((-50,100),(50,100)),ll((-50,30),(50,30))]
+        _,s=cut_at_contact(old,0,120,oth,Q);self.assertAlmostEqual(s,90,delta=1.5)
+    def test_no_touch_uses_smallest_gap(self):
+        # 원본도 8 m 떨어진 상대(立野): 원본만큼만 지키고 더 벌리지 않는다
+        old=ll((0,40),(0,-200));oth=[ll((-50,48),(50,48))]
+        new,s=cut_at_contact(old,0,40,oth,Q);self.assertLessEqual(s,1.1);self.assertAlmostEqual(gap_m(new,oth,Q),8,delta=1.1)
+class Judged(unittest.TestCase):
+    # OSM 아닌 선은 OSM에만 있는 상대 칸을 보고 모양을 정하지 않는다. OSM 선은 둘 다 본다
+    GEO={'e_a':1,'e_b':1}
+    def test_clean_ignores_osm_only(self):self.assertEqual(judged_by('e_a',{'e_b','e_osm'},self.GEO),{'e_b'})
+    def test_osm_sees_all(self):self.assertEqual(judged_by('e_osm',{'e_b','e_osm2'},self.GEO),{'e_b','e_osm2'})
+class Spur(unittest.TestCase):
+    # 동서로 곧은 본선. 역 점은 북쪽 17 m의 엇갈리는 노선 위에 있고 두 칸이 거기까지 갔다 돌아온다 (伊予鉄道 大手町駅前)
+    def test_both_edges_leave_the_line(self):
+        s,(lon,lat)=side_spur(ll((-3,17),(0,0),(-300,2)),ll((-3,17),(0,0),(300,-2)))
+        self.assertAlmostEqual(s,17.3,delta=2.1);self.assertAlmostEqual(xy((lon,lat))[1],0,delta=2.1)   # 두 칸이 2 m 넘게 벌어지는 자리까지라 조금 지나친다
+    def test_station_on_the_line(self):
+        self.assertIsNone(side_spur(ll((0,0),(-300,2)),ll((0,0),(300,-2))))
+    def test_branching_station(self):
+        # 두 칸이 한쪽으로 나가 200 m 뒤에 갈라지는 역 (大沼·鶴見)
+        self.assertIsNone(side_spur(ll((0,0),(200,0),(500,60)),ll((0,0),(200,0),(500,-60))))
+    def test_switchback(self):
+        # 스위치백: 한 칸은 역에서 곧게 나가고 다른 칸이 중간에서 갈라진다 (二本木)
+        self.assertIsNone(side_spur(ll((0,0),(200,0),(500,0)),ll((0,0),(200,0),(190,300))))
+    def test_short_step_is_not_a_spur(self):
+        self.assertIsNone(side_spur(ll((0,6),(0,0),(-300,0)),ll((0,6),(0,0),(300,0))))
+class MovedEnds(unittest.TestCase):
+    OSM={'o':{'coords':ll((0,0),(50,40))},'u':{'coords':ll((100,0),(150,40))}};GEO={'g':{'coords':ll((-300,0),(300,0))}}
+    def test_only_listed_ends(self):
+        # u의 앞 끝도 g 위에 있지만 옮긴 끝으로 적히지 않았으면 OSM 좌표다
+        p,b=moved_ends([dict(edge='o',end='a',onto='g')],self.OSM,self.GEO);c=self.OSM['o']['coords'][0];self.assertEqual((p,b),({(round(c[0],6),round(c[1],6))},[]))
+    def test_stale_rows(self):
+        R=[dict(edge='o',end='b',onto='g'),dict(edge='x',end='a',onto='g'),dict(edge='o',end='a',onto='x'),dict(edge='o',end='c',onto='g')]
+        self.assertEqual(moved_ends(R,self.OSM,self.GEO),(set(),R))
+if __name__=='__main__':unittest.main(verbosity=1)

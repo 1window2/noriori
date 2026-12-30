@@ -44,6 +44,8 @@ final class CacheWriter {
           routeId: leg.routeId,
           km10: leg.km10,
           shownLineId: Value(leg.shownLineId),
+          resolveStatus: Value(leg.status.wire),
+          demoted: Value(leg.demoted),
         ),
     ]);
     batch.insertAll(_db.rideEdgeTable, [
@@ -54,7 +56,8 @@ final class CacheWriter {
           legSeq: hit.legSeq,
           unitOn: hit.unitOn,
           unitOff: hit.unitOff,
-          effectiveHi: Value(derived.effectiveHi),
+          effectiveLo: Value(hit.range == null ? derived.effectiveLo : hit.range!.lo),
+          effectiveHi: Value(hit.range?.hi ?? derived.effectiveHi),
         ),
     ]);
     batch.insertAll(_db.rideNodeTable, [
@@ -63,6 +66,7 @@ final class CacheWriter {
           node: hit.node,
           rideId: rideId,
           role: hit.role.wire,
+          effectiveHi: Value(hit.effectiveHi ?? derived.effectiveHi),
         ),
     ]);
   }

@@ -213,7 +213,7 @@ class RideTicket extends StatelessWidget {
                       if (daysLeft != null)
                         Text(
                           '${context.t.planned.ticket} · ${context.t.planned.daysLeft(n: daysLeft)}',
-                          style: text.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
+                          style: text.labelSmall?.copyWith(color: tokens.linePlannedText, fontWeight: FontWeight.w700),
                         ),
                       Text(data.lineName, style: text.labelMedium),
                       // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다
@@ -309,7 +309,7 @@ class RideTicket extends StatelessWidget {
                   child: RideStamp(
                     label: data.planned ? t.plannedStamp : data.completed ? t.completeStamp : t.rideStamp,
                     date: raw,
-                    color: data.planned ? tokens.linePlanned : null,
+                    color: data.planned ? tokens.linePlannedText : null,
                   ),
                 ),
               ),

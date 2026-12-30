@@ -74,7 +74,7 @@ if os.path.exists(_w):
 else:print('data/candidates가 없어 위키 km 대조를 건너뜁니다')
 # 꺼진 출처의 값이 남지 않았는지 (data/sources.json, DESIGN §2.10). data/source의 모든 출처 태그를 +로 나눠 본다
 # 위치의 n02는 2024판과 2008판(node_fix)이 섞여 판을 가를 수 없어 보지 않는다. 읽는 쪽(n02_stations, gen_source)이 스위치를 본다
-TAG={'N02-24':'n02_2024','N02-20':'n02_2020','N02-15':'n02_2015','N02-08':'n02_2008','N02-05':'n02_2005','N05-24':'n05'}
+TAG={'N02-25':'n02_2025','N02-24':'n02_2024','N02-20':'n02_2020','N02-15':'n02_2015','N02-08':'n02_2008','N02-05':'n02_2005','N05-24':'n05'}
 _tags=collections.Counter()
 for f in glob.glob(os.path.join(SRC,'**','*.*'),recursive=True):
     for t in re.findall(r'"source": *"([^"]*)"',open(f,encoding='utf-8').read()):_tags[t]+=1
@@ -109,5 +109,5 @@ V={'V01':(_sd and _sd['db_only_n'],'현행 역 이름이 DB에만 있음(station
    'V10':(R['노선 이름 출처'].get('ja_as_is',0),'읽기 근거가 없어 일본어 표기 그대로인 노선 한국어 이름')}
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 _up=baseline.check('verify',{k:v for k,v in V.items() if v[0] is not None},STRICT,'verify 어긋남',skipped={k for k,v in V.items() if v[0] is None})
-print(f"verify 꺼진 출처 값 0, 어긋남 {len(V)}항목"+(f" 가운데 기준선보다 늘어난 {len(_up)}항목" if _up else ' 기준선 안')+f" ({'엄격' if STRICT else '보고만'})")
+print(f"verify 꺼진 출처 값 0, 어긋남 {len(V)}항목"+(f" 가운데 기준선과 다른 {len(_up)}항목" if _up else ' 기준선 안')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and _up:sys.exit(1)

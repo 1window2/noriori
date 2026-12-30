@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/recent_search_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
@@ -74,7 +75,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(Directory.systemTemp.createTempSync('section')),
       assets: _FileAssets(),
-      appBuild: 15,
+      appBuild: 16,
       connect: openDirect,
       interpreter: (db) async {
         network = Network(await NetworkReader(db).read());
@@ -182,6 +183,45 @@ void main() {
 
     expect([for (final badge in await badges('n_shimonada')) (badge.code, badge.color)], [('S', 0x9BA7DC)]);
     expect([for (final badge in await badges('n_matsuyama')) badge.code], isNot(contains('S')));
+  }, skip: _skip);
+
+  test('역 줄 기호: 역을 덮는 구간 기호는 노선의 것이든 계통의 것이든 모든 역에서 보인다', () async {
+    final made = container(AppLocale.ko);
+    final network = made.read(networkProvider);
+    final day = made.read(todayProvider);
+    final (marks, named) = await (made.read(routeMarksProvider.future), made.read(sameNamedProvider.future)).wait;
+    final missing = <String>[];
+    final sections = <String>{};
+    final seen = <(String, String)>{};
+    var pairs = 0;
+    for (final route in network.routes.values) {
+      for (final stop in network.stops(route.id)) {
+        if (!stop.isStop || !network.stopsOn(route.id, stop.node, DateSpan.parse(day)) || !seen.add((route.lineId, network.groupOf(stop.node)))) continue;
+        final nodes = network.stationNodes(stop.node);
+        final want = [
+          for (final owner in [route.lineId, ...stationServices(network, stop.node, route.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: named)])
+            for (final row in marks.sectionsAt(owner, nodes, day: day))
+              if (row.hasMark) row,
+        ];
+        if (want.isEmpty) continue;
+        final provider = stationBadgesProvider((node: stop.node, lineId: route.lineId, dim: false));
+        final sub = made.listen(provider, (_, _) {});
+        final badges = await made.read(provider.future);
+        sub.close();
+        for (final row in want) {
+          pairs++;
+          sections.add('${row.owner} ${row.routeId} ${row.fromNode} ${row.toNode}');
+          if (!badges.any((badge) => row.emblem == null ? badge.code == row.code : badge.emblem?.id == row.emblem!.id)) {
+            missing.add('${route.lineId} ${stop.node} ${row.owner} ${row.code}');
+          }
+        }
+      }
+    }
+    expect(missing, isEmpty, reason: missing.take(20).join('\n'));
+    // 고치기 전에는 안내 구간만 보아 52구간, 1,000쌍 남짓이 빠졌다. 표가 비어 헛도는 일이 없게 크기를 본다
+    printOnFailure('${sections.length}구간 $pairs쌍');
+    expect(sections.length, greaterThan(100));
+    expect(pairs, greaterThan(1500));
   }, skip: _skip);
 
   Widget app(ProviderContainer made, AppLocale locale, Widget home) => UncontrolledProviderScope(

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276~K278). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276~K279). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import hashlib,bisect,collections,datetime,json,os,re,sys,unicodedata
@@ -208,7 +208,10 @@ def _editions(S,src,said,R):
                 if not (f or b) or not S.round_trip(es_,pts,d):way=True
             # 재난·공사 운휴는 선로 기간(edge_life)의 suspended 행이 날짜와 까닭을 갖고, 앱도 그 칸을 고르지 못하게 한다. 판을 나누지 않고 건수만 알린다
             off=[x for x in bad_track if x[1]=='suspended'];bad_track=[x for x in bad_track if x[1]!='suspended']
-            if off:R['K260i'].append((i,key,off[0][0],off[-1][0]))
+            # 판의 어느 날에도 모든 부분이 이어지지 않으면 잠깐의 운휴가 아니라 그 판이 한 번도 다니지 않은 것이다. 끊긴 동안 다닌 구간으로 판을 나눠 적는다.
+            # 노선 묶음 이름(총칭)이라 범위를 그대로 적는 판만 까닭과 함께 예외로 둔다 (常磐線 2015-03-14~2019-04-20, 원전 사고 불통)
+            if off and base is None and not bad_track:R['K260m'].append((i,key,off[0][0],off[-1][0],'판 기간 내내 운휴 구간을 지나 하루도 다닐 수 없음'))
+            elif off:R['K260i'].append((i,key,off[0][0],off[-1][0]))
             if bad_track:R['K260c'].append((i,key,bad_track[0][0],bad_track[-1][0],bad_track[0][1]))
             e['_miss']=dict(miss);e['_st']=set(stops)
             for g,(x,d) in bad_stop.items():R['K260b'].append((i,key+'/'+x,S.ja('node',x),d))
@@ -236,7 +239,8 @@ def _editions(S,src,said,R):
             rs=dict.fromkeys(p[0] for p in e['parts'])
             for x in dict.fromkeys(([] if e['all'] else list(e['stops']))+[e['parts'][0][1],e['parts'][-1][2]]):
                 iv=[(v[0],v[3]) for r in rs for v in S.halt.get((r,x),())]
-                if iv and (min(v[0] for v in iv)>a or max(v[1] for v in iv)<b):R['K260l'].append((i,str(e['k'])+'/'+x,S.ja('node',x),a,b,min(v[0] for v in iv),max(v[1] for v in iv)))
+                if not iv:R['K260l'].append((i,str(e['k'])+'/'+x,S.ja('node',x),'이 판의 계통 어디에도 없는 노드'))
+                elif min(v[0] for v in iv)>a or max(v[1] for v in iv)<b:R['K260l'].append((i,str(e['k'])+'/'+x,S.ja('node',x),a,b,min(v[0] for v in iv),max(v[1] for v in iv)))
         # 이웃한 판에는 서는 역이 그날의 자리(옮긴 역의 옛 자리·새 자리)로는 목록에 없는 꼴. 판을 나누면서 놓치기 쉽다
         for x,y in zip(es,es[1:]):
             for p,q in ((x,y),(y,x)):
@@ -451,7 +455,7 @@ def _evidence(S,revs,R):
     for i,h,s_ in S.m.execute('select service_id,hex,src from service_hue'):
         if h in _colors.NAMED and _colors.unpublished(s_):R['K272'].append((i,h,s_[:80]))
     for x in S.marks:
-        for f in('code','no_code','shape'):
+        for f in('code','no_code','pictogram','shape'):
             if x.get(f) is None:continue
             s_=str(x.get(f+'_src') or '');k='|'.join(str(x.get(q) or '') for q in('route','from','valid_from'))+'/'+f
             if not level(s_):R['K266e'].append((x['line'],k,'노선 행 근거에 수준 없음',s_[:60]))
@@ -528,6 +532,11 @@ def directions(S):
                     if k in done or any(g in (None,y[0]) and f<=d<t and (nx in out or way(y[0],y[1],nx)&side) for g,nx,f,t in lk[x[0],S.st(x[2]),S.line_of[y[0]]]):continue
                     done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
     return R
+def colourless(S):
+    """K279 다니는 노면전차 계통은 화면에서 색으로 고르므로 제 색(service_hue)이 있어야 한다"""
+    kind=dict(tuple(r) for r in S.m.execute('select id,type from line'));on=lambda a,b:a<=S.as_of<b
+    lit={i for i,a,b in [tuple(r) for r in S.m.execute('select service_id,valid_from_lo,valid_to_hi from service_hue')] if on(a,b)}
+    return {'K279':[(i,S.ja('service',i)) for i,es in sorted(S.ed.items()) if i not in lit and any(on(e['fl'],e['th']) and any(kind[S.line_of[p[0]]]=='tram' for p in e['parts']) for e in es)]}
 def unverified(us):
     """확인 못 했다는 표시를 종류(이름·색·기호·날·그 밖)로 가른다. 기준선의 행 열쇠에 쓴다(open_notes)"""
     out={}
@@ -818,6 +827,7 @@ TITLES=collections.OrderedDict([
  ('K260j','이웃한 판에는 서는 역의 그날 자리(옮긴 역의 옛 자리·새 자리)가 판의 정차역 목록에 없음'),
  ('K260l','운행 계통 판의 역 자리가 판 기간에 없던 때가 있음(역이 옮겨진 날로 판을 나눌 것)'),
  ('K260i','운휴 구간을 지나는 판(운휴의 날과 까닭은 선로 기간이 가짐)'),
+ ('K260m','판 기간 내내 하루도 전 구간을 다닐 수 없는 판'),
  ('K261a','같은 계통의 판이 겹침'),('K261b','같은 계통의 판 사이가 비었는데 까닭 없음'),('K261c','계통 기간이 판들의 기간과 다름'),
  ('K261d','선로 일부만 폐지된 날 계통이 끝남(남은 구간의 판이나 끝난 근거가 필요)'),
  ('K261e','확실한 날이 하루도 없는 끝난 판'),('K261f','확실한 날이 하루뿐인 끝난 판'),
@@ -838,6 +848,7 @@ TITLES=collections.OrderedDict([
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
  ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),('K273i','애칭을 검색어로만 둔 노선에 2나를 물어본 결과(through)나 정식 이름의 계통이 없음'),
  ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
+ ('K279','다니는 노면전차 계통에 제 색이 없음'),
  ('K277a','회사의 노선 목록 행이 없거나 비었거나 쓰이지 않음(data/overrides/operator_lists.json)'),('K277b','회사 목록의 항목이 노선·계통·검색어도 아니고 까닭도 없음'),('K277c','회사 목록에 없는 노선인데 까닭이 없음'),('K277d','회사 목록의 항목이 그 이름의 노선·계통보다 멀리 감'),
  ('K278','번호 계통의 도시에서 열린 선로를 어느 계통의 판도 덮지 않음(기준선 tools/dev/audit_warn_baseline.json이 행으로 견줌)'),
  ('K276','노선 전체의 기호 행이 근거 없이 가지까지 덮음(가지의 구간 행이나 같은 기호라는 근거가 필요)'),
@@ -848,7 +859,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_mark.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
+    R=checks(S,revs,lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));R.update(colourless(S));R.update(uncovered(S));R.update(listed(S,OVR('operator_lists.json')['rows'],OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

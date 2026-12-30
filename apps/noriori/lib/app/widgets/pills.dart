@@ -117,6 +117,7 @@ class SlidingChoice<T> extends StatelessWidget {
   static const _inset = 8.0;
 
   void _drag(double x, double width) {
+    if (width <= 0 || values.length < 2) return;
     final index = (x / width * values.length).floor().clamp(0, values.length - 1);
     if (values[index] != selected) onChanged(values[index]);
   }
@@ -142,7 +143,7 @@ class SlidingChoice<T> extends StatelessWidget {
                 child: AnimatedAlign(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
-                  alignment: Alignment(-1 + 2 * at / (values.length - 1), 0),
+                  alignment: Alignment(values.length < 2 ? 0 : -1 + 2 * at / (values.length - 1), 0),
                   child: FractionallySizedBox(
                     widthFactor: 1 / values.length,
                     heightFactor: 1,
@@ -267,26 +268,41 @@ class FilterPill extends StatelessWidget {
                       color: selected ? tokens.surface : tokens.textMuted,
                     ),
                   ),
-                if (badge case final mark?)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: selected ? tokens.surface : tokens.textMuted),
-                    ),
-                    child: Text(
-                      mark,
-                      style: text.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: selected ? tokens.surface : tokens.textMuted,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
+                if (badge case final mark?) KindTag(mark, color: selected ? tokens.surface : null),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 이름 뒤의 작은 네모 표시: 임시 운행 계통의 「임시」, 애칭 열차의 종별, 정차 방식(「일부 정차」·「승차 전용」).
+class KindTag extends StatelessWidget {
+  const KindTag(this.label, {super.key, this.color});
+
+  final String label;
+
+  /// 테두리와 글의 색. 없으면 흐린 글자색이다.
+  final Color? color;
+
+  /// 글 사이에 끼울 때. 이름의 마지막 낱말 뒤에 붙고, 자리가 없으면 표시째 다음 줄로 간다.
+  static InlineSpan span(String label, {Color? color}) => WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Padding(padding: const EdgeInsets.only(left: 6), child: KindTag(label, color: color)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = color ?? context.tokens.textMuted;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: ink)),
+      child: Text(
+        label,
+        maxLines: 1,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: ink, height: 1.2),
       ),
     );
   }

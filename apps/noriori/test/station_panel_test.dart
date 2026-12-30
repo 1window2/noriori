@@ -100,6 +100,40 @@ void main() {
     await app.close();
   });
 
+  testWidgets('연혁을 다 펼친 뒤 다른 역을 누르면 그 역의 연혁은 접힌 채다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, size: const Size(390, 3000));
+    final more = find.byWidgetPredicate((widget) => widget is Text && RegExp(r'^전체 \d+건$').hasMatch(widget.data ?? ''));
+    await app.tapStation(_shinjuku);
+    await app.expand();
+    expect(more, findsOneWidget);
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await app.settle(4);
+    expect(more, findsNothing);
+    await app.tapStation('n_shibuya');
+    await app.expand();
+    expect(findShown('시부야'), findsWidgets);
+    expect(more, findsOneWidget, reason: '앞 역에서 펼친 것이 남지 않는다');
+    await app.close();
+  });
+
+  testWidgets('패널이 내려가는 사이에 고른 역은 닫히지 않는다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig);
+    await app.tapStation(_shinjuku);
+    for (final (i, wait) in const [1, 3, 5, 7, 9, 12].indexed) {
+      final (next, name) = i.isEven ? (_hamada, '하마다') : (_shinjuku, '신주쿠');
+      await tester.tap(_close);
+      await app.settle(wait);
+      await app.tapStation(next);
+      await app.settle(20);
+      expect(find.byType(StationPanel), findsOneWidget, reason: '$wait');
+      expect(findShown(name), findsWidgets, reason: '$wait');
+      expect(app.top, lessThan(800), reason: '$wait');
+      expect(app.home.sheetHeight, closeTo(tester.getRect(find.byType(MapHomeScreen)).bottom - app.top!, 0.5), reason: '$wait');
+    }
+    await app.close();
+  });
+
   testWidgets('지도의 빈 곳을 누르면 닫히고, 선로를 누르면 닫히면서 노선 고르기가 뜬다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig);
     await app.tapStation(_hamada);
@@ -153,6 +187,42 @@ void main() {
     final small = tester.widgetList<Text>(findShown('신주쿠')).where((t) => t.style?.fontSize == 16);
     expect(small, hasLength(1));
     expect(_close.hitTestable(), findsOneWidget, reason: '닫기 단추는 자리를 지킨다');
+    await app.close();
+  });
+
+  testWidgets('어느 화면 높이에서든 다 펼치면 위 막대가 서고 뒤의 지도를 읽지 않는다', skip: noPack != null, (tester) async {
+    bool blocks() => tester.widgetList<BlockSemantics>(find.descendant(of: find.byType(StationPanel), matching: find.byType(BlockSemantics))).any((b) => b.blocking);
+    // 높이의 비율로 되돌린 자리는 화면마다 끝자리가 다르게 떨어진다
+    for (final (height, bar) in const [(844.0, 24.0), (852.0, 59.0), (874.0, 62.0), (915.4, 36.6), (923.3, 41.9), (667.0, 20.0)]) {
+      final app = await pumpStationApp(tester, rig, size: Size(390, height), statusBar: bar);
+      await app.tapStation(_shinjuku);
+      expect(blocks(), isFalse, reason: '접힌 패널은 지도와 함께 읽는다');
+      await app.expand();
+      final why = '$height · $bar';
+      expect(app.radius(), 0, reason: why);
+      expect(blocks(), isTrue, reason: why);
+      await tester.drag(app._surface, const Offset(0, -260));
+      await app.settle();
+      expect(find.byTooltip('역 상세 접기').hitTestable(), findsOneWidget, reason: why);
+      await app.close();
+    }
+  });
+
+  testWidgets('위 끝에서 0.1픽셀 모자라게 멈춰도 다 펼친 것이다', skip: noPack != null, (tester) async {
+    final app = await pumpStationApp(tester, rig, statusBar: 24);
+    await app.tapStation(_shinjuku);
+    await app.expand();
+    final sheet = tester.widget<DraggableScrollableSheet>(find.descendant(of: find.byType(StationPanel), matching: find.byType(DraggableScrollableSheet)));
+    final controller = sheet.controller!;
+    controller.jumpTo(controller.pixelsToSize(controller.pixels - 0.1));
+    await app.settle();
+    expect(app.radius(), 0);
+    expect(tester.widgetList<BlockSemantics>(find.descendant(of: find.byType(StationPanel), matching: find.byType(BlockSemantics))).any((b) => b.blocking), isTrue);
+    // 모자란 만큼은 첫 끌기가 패널을 올리는 데 쓴다
+    await tester.drag(app._surface, const Offset(0, -40));
+    await tester.drag(app._surface, const Offset(0, -260));
+    await app.settle();
+    expect(find.byTooltip('역 상세 접기'), findsOneWidget);
     await app.close();
   });
 

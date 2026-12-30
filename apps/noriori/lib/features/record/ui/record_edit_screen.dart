@@ -22,13 +22,16 @@ import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import '../controller/service_session_controller.dart';
+import '../controller/train_catalog.dart';
+import '../controller/train_session_controller.dart';
 import 'line_search_screen.dart';
 import 'record_session_screen.dart';
 import 'journey_detail.dart' show ServicePickSheet, ServiceRow;
 import 'record_edit_parts.dart';
 import 'record_split_screen.dart';
 import 'service_session_screen.dart';
-import 'session_date.dart' show DateAnswer, SessionDateDialog, rideDateRefusal, showUnridable;
+import 'train_session_screen.dart';
+import 'session_date.dart' show askRideDate, rideDateRefusal, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
 import '../../../app/widgets/app_bar_title.dart';
@@ -90,6 +93,9 @@ class _FormState extends ConsumerState<_Form> {
   /// 고친 구간이 운행 계통 입력에서 왔다. 저장해도 운행 계통을 지우지 않는다.
   bool _keepService = false;
 
+  /// 「열차 지정 해제」를 눌렀다. 구간은 그대로 두고 열차만 뗀다. 그 뒤에는 노선의 역 선택기로 구간을 고친다.
+  bool _releaseTrain = false;
+
   /// 읽을 수 없는 날짜로 저장을 눌렀다. 까닭은 칸의 글이 날짜로 읽히지 않는 동안만 보인다.
   bool _badDate = false;
   bool _saving = false;
@@ -111,7 +117,7 @@ class _FormState extends ConsumerState<_Form> {
   bool get _middle => _member && _at > 0 && _at < _members.length - 1;
 
   /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 환승한 역 칸이 사라졌다 나타나지 않게 한다
-  Map<String, String> _lastStops = const {};
+  Map<String, DraftStop> _lastStops = const {};
 
   @override
   void initState() {
@@ -184,9 +190,13 @@ class _FormState extends ConsumerState<_Form> {
       fromAlighted: _fromAlighted,
       toAlighted: _toAlighted,
       transferNodes: transfers,
-      legs: changed ? legs ?? _legs : null,
+      legs: legs ?? (changed ? _legs : null),
       clearService: changed && ride.serviceId != null && !_keepService,
+      // 열차가 지나친 역에서 환승한 것으로 새로 고르면 그 열차로 탄 것이 아니다. 저장돼 있던 역은 열차와 함께 둔다
+      clearNamedTrain: _releaseTrain ||
+          _transfers.any((node) => !ride.transferNodes.contains(NodeId(node)) && _passes(ride, date)(node)),
     );
+    after = NamedTrains.of(ref.read(networkProvider)).settle(ride, after);
     if (!answered) return after;
     for (final MapEntry(:key, value: answer) in _answers.entries) {
       after = after.answered(
@@ -197,6 +207,18 @@ class _FormState extends ConsumerState<_Form> {
       );
     }
     return after;
+  }
+
+  ((String?, String), bool Function(String node))? _passesMemo;
+
+  /// 저장된 열차나 계통이 고친 구간에서 지나치는 역. 구간과 날짜가 같으면 다시 풀지 않는다.
+  bool Function(String node) _passes(Ride ride, String? date) {
+    final key = (date, draftLegsKey(_legs));
+    if (_passesMemo case (final held, final passes) when held == key) return passes;
+    final passes = ridePasses(ref.read(networkProvider),
+        Ride.draft(legs: _legs, dateInput: date, serviceId: ride.serviceId, namedTrainId: ride.namedTrainId));
+    _passesMemo = (key, passes);
+    return passes;
   }
 
   Ride get _draft => _build(_draftDate);
@@ -213,10 +235,11 @@ class _FormState extends ConsumerState<_Form> {
         _toAlighted != ride.toAlighted ||
         !setEquals(_transfers, {for (final node in ride.transferNodes) node.value}) ||
         _answers.isNotEmpty ||
+        _releaseTrain ||
         _legsChanged;
   }
 
-  /// 나눌 수 있는 역이 있는 기록인가. 저장된 기록이 해석되고(ok) 끊을 수 있는 안쪽 역이 하나라도 있어야 한다.
+  /// 나눌 수 있는 역이 있는 기록인가. 저장된 기록이 한 구간이라도 해석되고(ok·partial) 끊을 수 있는 안쪽 역이 하나라도 있어야 한다.
   /// 기록마다 한 번만 펼친다.
   (Ride, bool)? _splitsCache;
   bool _splitsOf(Network network, Ride ride) {
@@ -224,7 +247,7 @@ class _FormState extends ConsumerState<_Form> {
     if (cached != null && identical(cached.$1, ride)) return cached.$2;
     var can = false;
     try {
-      can = RideInterpreter(network).ride(ride).status == ResolveStatus.ok &&
+      can = const {ResolveStatus.ok, ResolveStatus.partial}.contains(RideInterpreter(network).ride(ride).status) &&
           splittableStops(ride, network).stops.any((stop) => stop.canCut);
     } on Object catch (error) {
       logFailure('나눌 역 읽기 실패', error);
@@ -248,6 +271,7 @@ class _FormState extends ConsumerState<_Form> {
             date: date,
             direction: direction ?? leg.direction,
             askDirection: true,
+            stored: true,
           );
       final open = record();
       if (open.status != ResolveStatus.needsInput) continue;
@@ -284,10 +308,7 @@ class _FormState extends ConsumerState<_Form> {
     } on FormatException {
       current = null;
     }
-    final result = await showDialog<DateAnswer>(
-      context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
-    );
+    final result = await askRideDate(context, ref, current);
     if (result == null || !mounted) return;
     setState(() {
       _date.text = dateFieldText(result.value) ?? '';
@@ -305,7 +326,13 @@ class _FormState extends ConsumerState<_Form> {
         ),
       );
 
-  /// 구간 카드를 눌렀다. 노선을 모르는 기록은 노선부터 고른다.
+  /// 구간을 고칠 때 여는 애칭 열차. 떼었거나 이 판에 없는 열차면 null이고, 노선의 역 선택기로 고친다.
+  String? get _trainId {
+    final id = widget.ride.namedTrainId;
+    return id == null || _releaseTrain ? null : NamedTrains.of(ref.read(networkProvider)).train(id.value)?.id;
+  }
+
+  /// 구간 카드를 눌렀다. 애칭 열차로 탄 기록은 노선이 하나라도 그 열차의 화면을 연다. 노선을 모르거나 여러 노선에 걸친 기록은 노선부터 고른다.
   ///
   /// 이어 탄 기록의 하위면(§5.2): 가운데 하위는 잠겨 선택기를 열지 않고, 첫·끝 하위는 바깥 끝만 바꾼다. 결과의 안쪽 끝 역 묶음이
   /// 그대로이고 날짜가 그대로일 때만 받는다(W2: 날짜는 묶음 전체의 것).
@@ -318,7 +345,19 @@ class _FormState extends ConsumerState<_Form> {
     final network = ref.read(networkProvider);
     final date = _draftDate;
     final DraftReady? result;
-    if (needsNewLine(network, _legs)) {
+    if (_trainId case final train? when !needsNewLine(network, _legs)) {
+      result = await Navigator.of(context).push<DraftReady>(
+        MaterialPageRoute(
+          builder: (context) => ProviderScope(
+            overrides: [trainSessionProvider.overrideWith(TrainSessionController.new)],
+            child: TrainSessionScreen(
+              trainId: train,
+              edit: TrainEditSeed(legs: _legs, dateInput: date, editingRideId: widget.ride.rideId),
+            ),
+          ),
+        ),
+      );
+    } else if (needsNewLine(network, _legs) || repicksLine(network, _draft)) {
       final row = await Navigator.of(context).push<SearchRow>(
         MaterialPageRoute(builder: (context) => LineSearchScreen(onPick: (row) => Navigator.pop(context, row))),
       );
@@ -423,6 +462,7 @@ class _FormState extends ConsumerState<_Form> {
   void _reset() => setState(() {
         _legs = widget.ride.legs;
         _keepService = false;
+        _releaseTrain = false;
         _pickedDate = null;
         _fromAlighted = widget.ride.fromAlighted;
         _toAlighted = widget.ride.toAlighted;
@@ -437,6 +477,21 @@ class _FormState extends ConsumerState<_Form> {
       for (final (i, leg) in legs.indexed)
         leg.labeled(lineLabel: labels[i].line, fromLabel: labels[i].from, toLabel: labels[i].to),
     ];
+  }
+
+  /// 저장할 구간. 구간을 판정한 날(고른 구간이면 선택기의 날, 아니면 저장된 날짜) 그대로면 null이다: 고칠 것이 없다.
+  ///
+  /// 날이 달라지면 이관된 구간은 그날 달린 계통으로 적고([legsOnDate], 전체 수정과 같다) 이름도 그날 이름으로 다시 적는다. 옛 노선(江差線)으로 남기면
+  /// 그 노선의 기록을 지울 때 이관 뒤(道南いさりび鉄道線) 기록까지 딸려 간다. 날짜만 고쳤고 계통이 그대로면 이름은 두고 목록이 판의 이름을 그날로 읽는다
+  /// (DESIGN §2.8 J)
+  Future<List<RideLeg>?> _legsToSave(String? date) async {
+    final changed = _legsChanged;
+    if (date == (changed ? _pickedDate : widget.ride.dateInput)) return null;
+    // 날짜만 고쳤으면 앞 날짜로 답한 선형도 함께 지운 구간에서 시작한다
+    final legs = changed ? _legs : _build(date, answered: false).legs;
+    final moved = legsOnDate(ref.read(networkProvider), legs, date);
+    final same = moved.indexed.every((item) => identical(item.$2, legs[item.$1]));
+    return same && !changed ? null : _relabel(moved, date);
   }
 
   /// 고치는 중인 구간 [i]의 그날 이름. 아직 못 읽었으면 저장된 이름이다.
@@ -471,7 +526,7 @@ class _FormState extends ConsumerState<_Form> {
             name: nameIn(serviceNames, o.serviceId),
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
-            emblem: row?.code == null ? null : row?.emblem,
+            emblem: row?.emblem,
             color: o.color,
             span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
             passes: o.passes,
@@ -494,6 +549,15 @@ class _FormState extends ConsumerState<_Form> {
     setState(() => _legs = [
           for (final (j, item) in _legs.indexed) j == i ? item.withShownService(chosen.isEmpty ? null : chosen) : item,
         ]);
+  }
+
+  /// [after]로 저장하면 그날 탈 수 없는 기록이 되는가. 날짜나 구간을 바꿨으면 늘 보고, 승하차만 바꿨으면 고치기 전에는 탈 수 있던 기록만 본다:
+  /// 이미 그날과 맞지 않던 기록도 메모와 승하차는 고칠 수 있다 (DESIGN §2.8 J).
+  bool _refused(RideInterpreter interpreter, Ride after) {
+    final ride = widget.ride;
+    if (after.dateInput != ride.dateInput || _legsChanged) return interpreter.unridable(after);
+    if (after.fromAlighted == ride.fromAlighted && after.toAlighted == ride.toAlighted) return false;
+    return interpreter.unridable(after) && !interpreter.unridable(ride);
   }
 
   Future<void> _save() async {
@@ -519,13 +583,11 @@ class _FormState extends ConsumerState<_Form> {
     try {
       final ride = widget.ride;
       final network = ref.read(networkProvider);
-      // 선택기가 판정한 날과 다른 날로 저장하면 구간 이름을 그날 이름으로 다시 적는다.
-      // 날짜만 고친 기록은 이름을 다시 적지 않는다: 목록은 판의 이름을 그날로 읽는다 (DESIGN §2.8 J)
-      final legs = changed && date != _pickedDate ? await _relabel(_legs, date) : _legs;
+      final legs = await _legsToSave(date);
       if (!mounted) return;
       final plain = _build(date, legs: legs);
       // 환승한 역은 고친 구간이 지나는 역만 남긴다
-      Map<String, String>? stops;
+      Map<String, DraftStop>? stops;
       try {
         stops = await ref.read(draftStopsProvider((plain.dateInput, draftLegsKey(plain.legs))).future);
       } on Object catch (error) {
@@ -540,8 +602,8 @@ class _FormState extends ConsumerState<_Form> {
             if (stops == null || stops.containsKey(node)) NodeId(node),
         ],
       );
-      // 날짜나 구간을 바꿔 그날 탈 수 없게 되면 고치지 않는다. 적은 값은 그대로 두고 빨간 카드와 경고로 알린다 (DESIGN §2.8 J)
-      if ((date != ride.dateInput || changed) && RideInterpreter(network).unridable(after)) {
+      // 날짜·구간·승하차를 바꿔 그날 탈 수 없게 되면 고치지 않는다. 적은 값은 그대로 두고 빨간 카드와 경고로 알린다 (DESIGN §2.8 J)
+      if (_refused(RideInterpreter(network), after)) {
         setState(() => _saving = false);
         await showUnridable(context, refused);
         return;
@@ -592,7 +654,7 @@ class _FormState extends ConsumerState<_Form> {
       change = await commands.delete(widget.ride.rideId);
     } on Object catch (error) {
       logFailure('삭제 실패', error);
-      showNotice(messenger, all.editRide.failed);
+      showNotice(messenger, all.confirmDelete.failed);
       if (mounted) setState(() => _saving = false);
       return;
     }
@@ -650,17 +712,33 @@ class _FormState extends ConsumerState<_Form> {
     final changed = _legsChanged;
     final stops = ref.watch(draftStopsProvider((draft.dateInput, draftLegsKey(draft.legs)))).value ?? _lastStops;
     _lastStops = stops;
-    // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
-    final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
+    // 그날 없던 역은 이미 고른 것만 보인다. 저장된 것을 풀어도 다시 고를 수 있게 남긴다
+    final picked = {..._transfers, for (final node in ride.transferNodes) node.value};
+    final offered = [for (final MapEntry(:key, :value) in stops.entries) if (value.present || picked.contains(key)) (node: key, name: value.name)];
+    final passes = _releaseTrain ? (String _) => false : _passes(ride, draftDate);
+    final interpreter = RideInterpreter(network);
+    // 날짜·구간·승하차를 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
+    final unridable = _refused(interpreter, draft);
     // 두 끝이 구조상 설 수 있는 노드인가. 승하차 스위치와 구간 카드의 점이 쓴다
-    final ends = RideInterpreter(network).endStops(draft);
-    final editable = canEditRoute(network, ride);
+    final ends = interpreter.endStops(draft);
+    // 그날 내리고 탈 수 있던 역인가. 스위치는 막지 않고 아래에 알린다: 잘못 켜 둔 값을 끌 수 있어야 한다
+    final open = interpreter.endsOpen(draft);
+    Widget? endNote({required bool stops, required bool open, TransferKind? walk}) {
+      if (!stops) return NoticeText(context.t.journey.boundaryPassed);
+      if (!open) return NoticeText(t.endClosed, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title));
+      return walk == null ? null : Text(transferWord(context, walk));
+    }
+    final editable = canEditRoute(network, ride) || repicksLine(network, ride);
+    final trainId = _trainId;
+    final cards = ref.watch(trainCatalogProvider).value ?? const <String, TrainCard>{};
+    // 저장하면 열차가 떨어지는가. 직접 뗀 것은 알리지 않는다
+    final released = trainId != null && draft.namedTrainId == null ? cards[trainId]?.name : null;
     final byService = canRepickService(network, ride);
     final journeyId = ride.journeyId;
     _members = journeyId == null ? const [] : ref.watch(journeyMembersProvider(journeyId.value)).value ?? const [];
     final member = _member;
     final at = _at;
-    final shape = member ? rideJourneyShape(_members, stationGroupOf(network), walks: stationWalkOf(network)) : JourneyShape.ok;
+    final shape = member ? rideJourneyShape(_members, stationGroupOf(network), walks: stationWalkOf(network), hops: serviceHopsBetween(network)) : JourneyShape.ok;
     // 안쪽 끝이 이웃과 다른 노드면 그 끝은 켠 채 잠그고 환승의 갈래를 적는다. 이어지지 않는 두 역이면 환승이 아니라 잠그지 않는다
     TransferKind? walked(bool toEnd) {
       if (!member || ride.legs.isEmpty) return null;
@@ -709,7 +787,7 @@ class _FormState extends ConsumerState<_Form> {
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
               if (member)
                 EditJourneyHeader(
@@ -726,7 +804,8 @@ class _FormState extends ConsumerState<_Form> {
                 draft: draft,
                 stored: ride,
                 today: ref.watch(todayProvider),
-                changed: changed,
+                trainName: draft.namedTrainId == null ? null : cards[trainId]?.name,
+                changed: changed || _releaseTrain,
                 unridable: unridable,
                 ends: ends,
                 editable: editable || byService,
@@ -735,18 +814,31 @@ class _FormState extends ConsumerState<_Form> {
                 locked: _middle ? t.journeyLocked : null,
               ),
               // 겹치는 구간(고를 운행 계통이 있음)의 표시용 계통. 한 노선 기록만이다: 여정은 한 번에 기록 화면, 계통 기록은 계통 입력이 맡는다
-              if (editable && ride.serviceId == null && !needsNewLine(network, _legs))
+              if (released != null)
+                Padding(
+                  key: const ValueKey('ride-train-released'),
+                  padding: const EdgeInsets.only(top: 8),
+                  child: NoticeText(context.t.train.released(name: released), style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
+                ),
+              if (editable && ride.serviceId == null && trainId == null && !needsNewLine(network, _legs) && !repicksLine(network, draft))
                 EditShownServiceRows(legs: _legs, date: draftDate, onTap: _saving ? null : _pickShown),
-              if (changed || splits)
+              if (changed || splits || trainId != null || _releaseTrain)
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 4,
                   children: [
-                    if (changed)
+                    if (changed || _releaseTrain)
                       TextButton.icon(
                         onPressed: _saving ? null : _reset,
                         icon: const Icon(Icons.undo, size: 18),
                         label: Text(t.reset),
+                      ),
+                    if (trainId != null)
+                      TextButton.icon(
+                        key: const ValueKey('ride-train-release'),
+                        onPressed: _saving ? null : () => setState(() => _releaseTrain = true),
+                        icon: const Icon(Icons.label_off_outlined, size: 18),
+                        label: Text(context.t.train.release),
                       ),
                     // 저장하지 않은 고친 값이 있으면 나누지 않는다. 나눈 첫 조각이 고치기 전 값으로 덮어쓰지 않게 한다
                     if (splits)
@@ -829,22 +921,18 @@ class _FormState extends ConsumerState<_Form> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.fromAlighted),
-                subtitle: !ends.from
-                    ? NoticeText(context.t.journey.boundaryPassed)
-                    : (walkFrom != null ? Text(transferWord(context, walkFrom)) : null),
+                subtitle: endNote(stops: ends.from, open: open.from, walk: walkFrom),
                 value: ends.from && (_fromAlighted || walkFrom != null),
                 onChanged: ends.from && walkFrom == null ? (value) => setState(() => _fromAlighted = value) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
-                subtitle: !ends.to
-                    ? NoticeText(context.t.journey.boundaryPassed)
-                    : (walkTo != null ? Text(transferWord(context, walkTo)) : null),
+                subtitle: endNote(stops: ends.to, open: open.to, walk: walkTo),
                 value: ends.to && (_toAlighted || walkTo != null),
                 onChanged: ends.to && walkTo == null ? (value) => setState(() => _toAlighted = value) : null,
               ),
-              if (stops.isNotEmpty)
+              if (offered.isNotEmpty)
                 ExpansionTile(
                   // 펼친 상태를 기억한다. 구간을 바꿔 칸을 다시 그려도 접히지 않는다
                   key: const PageStorageKey('transfers'),
@@ -852,16 +940,23 @@ class _FormState extends ConsumerState<_Form> {
                   title: Text(t.transfers),
                   subtitle: NoticeText(t.transfersHint),
                   children: [
-                    for (final MapEntry(:key, :value) in stops.entries)
+                    for (final (:node, :name) in offered)
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(value),
-                        value: _transfers.contains(key),
+                        title: Text(name, style: passes(node) ? TextStyle(color: tokens.textMuted) : null),
+                        // 고르면 열차가 떨어진다. 위의 알림은 접힌 목록 밖이라 누른 자리에도 적는다
+                        subtitle: passes(node)
+                            ? NoticeText([
+                                context.t.journey.boundaryPassed,
+                                if (released != null && _transfers.contains(node)) context.t.train.labelOff(name: released),
+                              ].join(' · '))
+                            : null,
+                        value: _transfers.contains(node),
                         onChanged: (on) => setState(() {
                           if (on ?? false) {
-                            _transfers.add(key);
+                            _transfers.add(node);
                           } else {
-                            _transfers.remove(key);
+                            _transfers.remove(node);
                           }
                         }),
                       ),

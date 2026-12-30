@@ -34,9 +34,9 @@ void main() {
     final ride = (await tester.runAsync(() async {
       await container.read(deviceIdProvider.future);
       final journey = planJourneyDefault(rig.network, 'n_tokyo', 'n_omiya', date: DateSpan.parse('2026-12-20'), today: '2026-12-21').preferred as Journey;
-      final change = await container
+      final change = (await container
           .read(journeyCommandsProvider)
-          .save(journey, title: '묶음', date: '2026-12-20', alight: List.filled(journey.legs.length - 1, true));
+          .save(journey, title: '묶음', date: '2026-12-20', alight: List.filled(journey.legs.length - 1, true))).change;
       return change!.after.whereType<Ride>().first;
     }))!;
     await tester.pumpWidget(TranslationProvider(

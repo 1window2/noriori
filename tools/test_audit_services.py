@@ -82,6 +82,14 @@ class Audit(unittest.TestCase):
         for i,k in s.m0.execute('select a.service_id,a.edition from service_part a join service_part z on z.service_id=a.service_id and z.edition=a.edition where a.seq=0 and z.seq>0 and z.to_node=a.from_node and z.seq=(select max(seq) from service_part where service_id=a.service_id and edition=a.edition)'):ring.setdefault(i,set()).add(k)
         i=min(i for i,v in ring.items() if len(v)>1 and max(v)==s.m0.execute('select max(edition) from service_edition where service_id=?',(i,)).fetchone()[0] and s.m0.execute('select closed from service where id=?',(i,)).fetchone()[0])
         k=max(ring[i]);s.hit('K260h',i,sql=[('delete from service_part where service_id=? and edition=? and seq=(select max(seq) from service_part where service_id=? and edition=?)',i,k,i,k)])
+    def test_other_line_site(s):
+        # 같은 역이지만 이 판의 계통에는 없는 노드(댐 수몰 전 옛 선로의 比羽)를 정차역으로 적은 꼴
+        i='s_hakubi_okayama_yonago';s.hit('K260l',i,sql=[("insert into service_stop(service_id,edition,seq,node_id) values(?,0,999,'n_hiwa_hakubi')",i)])
+    def test_never_through(s):
+        # 판 기간 내내 운휴인 칸을 지나면 오류, 하루라도 전 구간이 열려 있으면 건수만
+        q="update edge_life set status='suspended' where edge_id in (select e.edge_id from route_edge e join service_part p on p.route_id=e.route_id where p.service_id=? and e.seq=1)"
+        got=s.run_(sql=[(q,s.now)]);s.assertIn(s.now,[r[0] for r in got['K260m']]);s.assertNotIn(s.now,[r[0] for r in got['K260i']])
+        s.hit('K269','s_joban',edit=lambda o,_:o['service_audit_ok.json']['rows'].append(dict(check='K260m',id='s_joban',key='15',why='지금 판')))
     def test_moved_site(s):
         # 옮긴 역의 새 자리를 옮기기 전 판에 적으면 건다(綾瀬 1968-02-01)
         s.hit('K260l','s_joban',sql=[("update service_stop set node_id='n_ayase' where service_id='s_joban' and node_id='n_ayase_old' and edition=0",)])
@@ -121,7 +129,9 @@ class Audit(unittest.TestCase):
         d=A.day(AS_OF,20)
         s.hit('K264b',s.coded,sql=[('update service_mark set valid_from_lo=?,valid_from_hi=? where service_id=? and code is not null',d,d,s.coded)])
         c=[r[1] for r in s.m0.execute('pragma table_info(service_mark)')]
-        s.hit('K264a',s.coded,sql=[(f"insert into service_mark select {','.join('?' if x=='code' else x for x in c)} from service_mark where service_id=? and code is not null",'ZZ',s.coded)])
+        # 시작까지 같은 행은 스키마의 열쇠가 막는다. 하루 늦게 시작해 겹치는 행을 넣는다
+        sel=','.join({'code':'?','valid_from_lo':"date(valid_from_lo,'+1 day')"}.get(x,x) for x in c)
+        s.hit('K264a',s.coded,sql=[(f"insert into service_mark select {sel} from service_mark where service_id=? and code is not null",'ZZ',s.coded)])
     def test_code_start(s):
         s.hit('K264e',s.coded,sql=[('update service_mark set valid_from=null where service_id=? and code is not null',s.coded)])
     def test_code_contrast(s):
@@ -167,8 +177,8 @@ class Audit(unittest.TestCase):
             for e in s.row(o,i)['editions']:e['why']=e['why'].replace(A.EARLIER,'')
         i=next(x['id'] for x in s.o0['services.json'] if A.EARLIER in (x['editions'][0].get('why') or ''));s.hit('K261h',i,edit=cut)
         # 뒤에 정류장이 옮겨졌거나 시점 하나만 아는 판이어도 앞 끝이 선로가 열린 날이면 건다
-        for i in('s_nagasaki_3','s_toden_14'):
-            # 앞 경로를 알아 예외에 적은 계통(s_nagasaki_3)도 예외 행이 없으면 걸려야 한다
+        for i in('s_nagasaki_7_old','s_toden_2'):
+            # 앞 경로를 알아 예외에 적은 계통도 예외 행이 없으면 걸려야 한다
             def cut(o,_,i=i):
                 e=s.row(o,i)['editions'][0];e['why']=e['why'].replace(A.EARLIER,'')
                 k=o['service_audit_ok.json'];k['rows']=[x for x in k['rows'] if (x['check'],x['id'])!=('K261h',i)]
@@ -234,6 +244,11 @@ class Audit(unittest.TestCase):
                 baseline._write({'audit_db':{'K265d':[1,'t']},'audit_db_rows':{'K265d s_a 날':'x'}})
                 f=lambda r:baseline.check('audit_db',{'K265d':(1,'t')},True,rows={'K265d':r})
                 s.assertFalse(f({'s_a 날':'x'}));s.assertTrue(f({'s_b 날':'x'}))
+                # 줄어도 엄격 빌드가 멈춘다. 헐거운 기준선은 줄어든 만큼의 새 오류를 받아들인다. 엄격이 아니면 알리기만 한다
+                n=lambda k,strict,**kw:baseline.check('audit_db',{'K265d':(k,'t')} if k else {},strict,**kw)
+                s.assertTrue(n(0,True));s.assertFalse(n(0,False));s.assertTrue(n(2,False));s.assertFalse(n(1,True))
+                s.assertFalse(n(0,True,skipped=('K265d',)))
+                s.assertTrue(f({}))
             finally:baseline.PATH=old
     def test_sources(s):
         def no_why(o,_):s.row(o,s.now)['editions'][0]['why']=''
@@ -308,6 +323,8 @@ class Audit(unittest.TestCase):
     def test_direction(s):
         # 삼각 분기의 한쪽 이어짐이 빠진 꼴: 4系統이 橋場町에서 尾張町 쪽으로 간 이어짐을 지운다. 반대쪽만 남아도 걸려야 한다
         s.hit('K274','s_kanazawa_tram_4',sql=[("delete from route_link where route_id='r_kanazawashinai_line_hashibacho_higashi_kanazawa' and kind='continue' and next_stop_node='n_owaricho'",)])
+    def test_tram_colour(s):
+        s.hit('K279','s_iyotetsu_1',sql=[("delete from service_hue where service_id='s_iyotetsu_1'",)])
     def test_branch_symbol(s):
         # 가지의 구간 행을 지우면 노선 전체의 기호가 가지까지 덮는다(阪和線 R와 東羽衣). 근거를 적은 예외를 지워도 건다
         s.hit('K276','l_hanwa_line',sql=[("delete from line_mark where line_id='l_hanwa_line' and route_id is not null",)])

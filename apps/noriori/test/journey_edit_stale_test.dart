@@ -25,9 +25,9 @@ void main() {
     RealPack.now += 60000;
     final journey = planJourney(rig.network, 'n_yokohama', 'n_omiya',
         date: DateSpan.parse('2026-05-02'), today: '2026-12-21', via: const [], viaChange: const []) as Journey;
-    final change = await container
+    final change = (await container
         .read(journeyCommandsProvider)
-        .save(journey, title: '묶음', date: '2026-05-02', alight: List.filled(journey.legs.length - 1, true));
+        .save(journey, title: '묶음', date: '2026-05-02', alight: List.filled(journey.legs.length - 1, true))).change;
     final first = change!.after.whereType<Ride>().first;
     RealPack.now += 60000;
     final noted = await rig.session.records.apply(Change(before: [first], after: [

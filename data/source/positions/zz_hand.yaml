@@ -17,7 +17,7 @@
 - {"node": "n_tsukinoki_hanamaki", "lat": 39.440295, "lon": 141.008483, "quality": "approx", "checked": "2026-11-30", "source": "hand"}
 - {"node": "n_ohata_hanamaki", "lat": 39.464193, "lon": 140.992536, "quality": "approx", "checked": "2026-11-30", "source": "hand"}
 - {"node": "n_fukaehama", "lat": 33.50833, "lon": 130.1227, "quality": "approx", "checked": "2026-11-30", "source": "n05"}
-- {"node": "n_takamatsukaisuiyokujo", "lat": 31.4666, "lon": 131.15527, "quality": "approx", "checked": "2026-11-30", "source": "n05"}
+- {"node": "n_takamatsukaisuiyokujo", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-30", "source": "nopos", "why": "좌표 비움: 앞 값(N05-24 점 31.4666,131.15527)은 鹿児島県 志布志市 숲 안으로, 역이 있던 宮崎県 串間市에서 현 경계를 703 m 넘어간 자리다. 해변 옆 추정(31.4594,131.1676)은 ±250 m라 25 m 안의 근거가 아님"}
 - {"node": "n_keishin_sanjo", "lat": 35.008536, "lon": 135.772716, "quality": "approx", "checked": "2026-11-07", "source": "n05"}
 - {"node": "n_higashiyama_sanjo", "lat": 35.009558, "lon": 135.778844, "quality": "approx", "checked": "2026-11-07", "source": "n05"}
 - {"node": "n_keage_keihan", "lat": 35.009319, "lon": 135.788921, "quality": "approx", "checked": "2026-11-07", "source": "n05"}
@@ -52,10 +52,10 @@
 - {"node": "n_hoshigoe", "lat": 33.950519, "lon": 133.266608, "quality": "approx", "checked": "2026-11-11", "source": "wikipedia"}
 - {"node": "n_dobashi_sumitomo", "lat": 33.93027, "lon": 133.29296, "quality": "approx", "checked": "2026-11-11", "source": "hand"}
 - {"node": "n_yamane_sumitomo", "lat": 33.92344, "lon": 133.29991, "quality": "approx", "checked": "2026-11-11", "source": "hand"}
-- {"node": "n_kuroishi_sumitomo", "lat": null, "lon": null, "quality": "none", "checked": "2026-11-11", "source": "hand"}
+- {"node": "n_kuroishi_sumitomo", "lat": 33.908474, "lon": 133.306634, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_hadeba", "lat": 33.901444, "lon": 133.3095, "quality": "approx", "checked": "2026-11-11", "source": "wikipedia"}
 - {"node": "n_akita_hakumae", "lat": 39.728056, "lon": 140.07225, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
-- {"node": "n_sanno_signal", "lat": 35.151111, "lon": 136.888333, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
+- {"node": "n_sanno_signal", "lat": 35.151004, "lon": 136.888294, "quality": "precise", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_nagoya_kyujo_seimonmae", "lat": 35.148556, "lon": 136.88825, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
 - {"node": "n_fukuoka_boat_mae", "lat": 33.597439, "lon": 130.396914, "quality": "approx", "checked": "2026-11-08", "source": "wikipedia"}
 - {"node": "n_tomakomai_oji", "lat": 42.6393, "lon": 141.59205, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
@@ -64,7 +64,7 @@
 - {"node": "n_maruyama_oji", "lat": 42.7567917, "lon": 141.4400417, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_bunkiten_oji", "lat": 42.7644722, "lon": 141.4353694, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_mizutamari_oji", "lat": 42.7857833, "lon": 141.4408611, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
-- {"node": "n_dainihatsudensho_oji", "lat": 42.78725, "lon": 141.462833, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
+- {"node": "n_dainihatsudensho_oji", "lat": 42.790803, "lon": 141.463777, "quality": "approx", "checked": "2026-12-27", "source": "hand"}
 - {"node": "n_daisanhatsudensho_oji", "lat": 42.7942139, "lon": 141.5051167, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_daiyonhatsudensho_oji", "lat": 42.8008889, "lon": 141.5521639, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
 - {"node": "n_takinoue_oji", "lat": 42.7675472, "lon": 141.4147472, "quality": "approx", "checked": "2026-11-24", "source": "wikipedia"}
@@ -111,40 +111,67 @@
 - {"node": "n_hirai_miike", "lat": 32.98697, "lon": 130.46937, "quality": "approx", "checked": "2026-11-16", "source": "hand"}
 - {"node": "n_toyamaguchi_toyamako", "lat": 36.698833, "lon": 137.220694, "quality": "approx", "checked": "2026-11-06", "source": "wikipedia"}
 - {"node": "n_hojomachi_old", "lat": 34.930003, "lon": 134.832702, "quality": "approx", "checked": "2026-11-06", "source": "n05"}
-- {"node": "n_sendai_senseki_underground", "lat": 38.261672, "lon": 140.881631, "quality": "approx", "checked": "2026-11-29", "source": "n05"}
+- {"node": "n_sendai_senseki_underground", "lat": 38.261496, "lon": 140.881741, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
 - {"node": "n_shinjuku_keio_new_line", "lat": 35.68843, "lon": 139.698615, "quality": "precise", "checked": "2026-11-24", "source": "n02_2024"}
 - {"node": "n_shinjuko", "lat": 34.306222, "lon": 136.817028, "quality": "approx", "checked": "2026-11-16", "source": "wikipedia"}
 - {"node": "n_kanazawa_ekimae", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 광장 안 선로가 약 90 m이고 근거끼리 어긋남(사진의 차는 서쪽 다리, 시가도 칸은 북서쪽, 거리표는 모퉁이 동쪽을 가리킴). 후보 오차 약 45 m"}
 - {"node": "n_shiroganecho", "lat": 36.573648, "lon": 136.651113, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_yasuecho", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 42 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_yasuecho", "lat": 36.573483, "lon": 136.653663, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_musashigatsuji", "lat": 36.572113, "lon": 136.655948, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_owaricho", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 32 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
 - {"node": "n_hashibacho", "lat": 36.571064, "lon": 136.663875, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_misoguracho", "lat": 36.568072, "lon": 136.664395, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_kenrokuenshita", "lat": 36.565541, "lon": 136.663423, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_dewamachi", "lat": 36.559968, "lon": 136.66536, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_shimoishibikimachi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 (대조 못 함) m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_shimoishibikimachi", "lat": 36.557114, "lon": 136.668511, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_kodatsuno", "lat": 36.555216, "lon": 136.670723, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_asanogawa_ohashi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 (1954판에 없음) m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
-- {"node": "n_morimotomachi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 46 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
-- {"node": "n_takamichimachi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 27 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_morimotomachi", "lat": 36.575205, "lon": 136.666926, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
+- {"node": "n_takamichimachi", "lat": 36.577217, "lon": 136.668585, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_kosakajinjamae", "lat": 36.579629, "lon": 136.670436, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_kasugamachi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 88 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_kasugamachi", "lat": 36.583558, "lon": 136.672874, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_naruwa", "lat": 36.586768, "lon": 136.675029, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_ohiguchi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 시가도 1961–1964판 밖. Commons 1961 노선도에서 옮긴 후보뿐, 오차 약 60 m"}
+- {"node": "n_ohiguchi", "lat": 36.589893, "lon": 136.675367, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_higashi_kanazawa_ekimae", "lat": 36.591611, "lon": 136.671389, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_kenchomae_kanazawa", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 39 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_kenchomae_kanazawa", "lat": 36.561643, "lon": 136.658843, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_korimbo", "lat": 36.562231, "lon": 136.653653, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_katamachi_kanazawa", "lat": 36.560665, "lon": 136.653139, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_saigawa_ohashi", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 131 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_saigawa_ohashi", "lat": 36.559046, "lon": 136.651179, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_nomachihirokoji", "lat": 36.556891, "lon": 136.648996, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
-- {"node": "n_nomachi_4_chome", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 (대조 못 함) m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_nomachi_4_chome", "lat": 36.5542, "lon": 136.647018, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_nomachi_ekimae", "lat": 36.553922, "lon": 136.644808, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_oyamajinjamae", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 34 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
 - {"node": "n_minamicho", "lat": 36.567908, "lon": 136.654176, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_tsutsumicho", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 38 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
 - {"node": "n_ozakura", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 72 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
-- {"node": "n_teramachi_3_chome", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 60 m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
+- {"node": "n_teramachi_3_chome", "lat": 36.550921, "lon": 136.655039, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
 - {"node": "n_teramachi_2_chome", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-22", "source": "nopos", "why": "25 m 안이라는 근거 없음: 1954판과 1962판의 칸 가운데가 (1954판 없음) m 어긋나거나 한 판에만 있어 25 m 안이라는 근거가 없음"}
 - {"node": "n_teramachi_kanazawa", "lat": 36.546328, "lon": 136.65919, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
 - {"node": "n_hanabusacho_kanazawa", "lat": 36.573827, "lon": 136.647816, "quality": "approx", "source": "hand", "checked": "2026-12-22"}
+- {"node": "n_gonnoshima_old", "lat": 35.432842, "lon": 136.738303, "quality": "approx", "source": "hand", "checked": "2026-12-27"}
+- {"node": "n_bairin_meitetsu_old", "lat": 35.41771, "lon": 136.768157, "quality": "approx", "source": "hand", "checked": "2026-12-28"}
+- {"node": "n_sendaiko", "lat": 38.276694, "lon": 141.014167, "quality": "approx", "checked": "2026-12-28", "source": "wikipedia"}
+- {"node": "n_tohoku_hakurankai_mae", "lat": 38.27518, "lon": 140.99255, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
+- {"node": "n_yume_koryuhaku_mae", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 공식 2.2 km를 선로에 놓은 값(38.275426,140.992572)은 선로 방향 오차 약 60 m라 25 m 규칙 밖. 지도에 점을 그리지 않음"}
+- {"node": "n_shiodome_jnr", "lat": 35.66242, "lon": 139.75911, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
+- {"node": "n_minatomachi_ube", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
+- {"node": "n_hatsudenshomae_ube", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
+- {"node": "n_okinoyama_shinko", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
+- {"node": "n_nishi_okiyama", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 居能에서 0.9·1.5 km를 선로에 놓은 값은 0.1 km 반올림과 居能역 이동 때문에 오차 약 100 m. 지도에 점을 그리지 않음"}
+- {"node": "n_sukeda", "lat": 33.960257, "lon": 131.232867, "quality": "approx", "checked": "2026-12-30", "source": "hand"}
+- {"node": "n_rengeishi", "lat": 36.751866, "lon": 139.587176, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_rokuro_kamioka", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: N05 점은 神岡町에서 선로 약 0.38 km인데 공식 거리는 0.9~1.1 km라 약 0.5 km 어긋남. 지도에 점을 그리지 않음"}
+- {"node": "n_keirinjomae_betsudai", "lat": 33.320994, "lon": 131.498035, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_sendai_tetsudo_mae", "lat": 38.280662, "lon": 140.869979, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_nakacho_suihin", "lat": 36.314058, "lon": 140.577135, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_nishigahara_machi", "lat": 35.746656, "lon": 139.741719, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_ikinomatsubara", "lat": 33.57945, "lon": 130.29442, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_louvre_ten", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 東山三条–蹴上 사이라는 것만 확인. 옛 神宮道역(三条에서 1.0 km)과 같은 자리라는 근거 없음. 지도에 점을 그리지 않음"}
+- {"node": "n_hokuchu_enshu", "lat": 34.80458, "lon": 137.79397, "quality": "approx", "checked": "2026-12-28", "source": "n05"}
+- {"node": "n_uchino_kari", "lat": 37.854566, "lon": 138.931124, "quality": "approx", "checked": "2026-12-29", "source": "hand"}
+- {"node": "n_hakata_fukuoka_subway_old", "lat": 33.59146, "lon": 130.41799, "quality": "approx", "checked": "2026-12-29", "source": "hand"}
+- {"node": "n_nango_yamanaka", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-29", "source": "nopos", "why": "자리 모름: N05 점은 帝国繊維前에서 선로로 449 m인데 km로는 0.6이라 약 120 m 어긋남. 지도에 점을 그리지 않음"}
+- {"node": "n_rosaibyoin", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-29", "source": "nopos", "why": "자리 모름: N05는 추정 자리이고 km와 약 65 m 어긋나며, 1960년대 항공사진에서도 승강장이 보이지 않음. 지도에 점을 그리지 않음"}
+- {"node": "n_hamanomachi_arcade", "lat": 32.74466, "lon": 129.876785, "quality": "precise", "checked": "2026-12-29", "source": "n02"}
+- {"node": "n_dentetsu_ueda", "lat": 36.39704, "lon": 138.24901, "quality": "approx", "checked": "2026-12-29", "source": "hand"}
+- {"node": "n_nishitetsu_hakata", "lat": 33.605079, "lon": 130.410237, "quality": "approx", "checked": "2026-12-29", "source": "n05"}

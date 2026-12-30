@@ -38,6 +38,73 @@ void main() {
     expect((await reader.archivePlaces(line))[line.single]?.node, isNotNull);
   }, skip: skip);
 
+  test('사슬로 이어진 열람 전용 역도 지도에 있는 역을 안다', () async {
+    final rows = await db.customSelect('SELECT id, after_id, before_id FROM master.archive_stop').get();
+    final own = {for (final row in rows) row.read<String>('id')};
+    final places = await reader.archivePlaces(own);
+    final nodes = {for (final row in await db.customSelect('SELECT id FROM master.node').get()) row.read<String>('id')};
+    expect(places.keys.toSet(), own);
+    expect([for (final MapEntry(:key, :value) in places.entries) if (!nodes.contains(value.node)) key], isEmpty);
+    // 앞 역이 지도에 있으면 그 역 그대로다
+    for (final row in rows) {
+      final near = row.readNullable<String>('after_id') ?? row.readNullable<String>('before_id');
+      if (!own.contains(near)) expect(places[row.read<String>('id')]!.node, near);
+    }
+    expect([for (final row in rows) if (own.contains(row.readNullable<String>('after_id') ?? row.readNullable<String>('before_id'))) 1], hasLength(greaterThan(43)));
+    // 都電 恵比寿線의 白金三光町: 앞뒤가 모두 열람 전용이라 노선이 갈라지는 天現寺橋
+    expect(places['a_shirokanesankouchou']!.node, 'n_tengenjibashi');
+    expect(places['a_koguro']!.node, 'n_inashi');
+  }, skip: skip);
+
+  test('애칭 열차는 달라고 할 때만 찾는다. 읽기·다른 언어·별칭으로도 찾는다', () async {
+    Future<Set<String>> trains(String text) async =>
+        {for (final hit in await reader.search(text, trains: true)) if (hit.kind == 'named_train') hit.id};
+    for (final text in ['はるか', 'ハルカ', '하루카', 'haruka']) {
+      expect(await trains(text), contains('nt_haruka'), reason: text);
+      expect(await ids(text), isNot(contains('nt_haruka')), reason: text);
+    }
+    expect(await trains('JR西日本 新快速'), contains('nt_special_rapid_west'));
+    expect(await reader.namedTrainNames(['nt_haruka', 'nt_none']), {'nt_haruka': '하루카'});
+    expect((await reader.nameTexts('named_train', ['nt_special_rapid_west'])).values.single, contains('JR 서일본 신쾌속'));
+  }, skip: skip);
+
+  test('이름이 똑같이 맞으면 열차가 역보다 먼저다', () async {
+    for (final name in ['하루카', '하야부사', '히카리', '사쿠라', '미즈호', '카이지', '미도리']) {
+      final hits = await reader.search(name, trains: true);
+      final station = hits.indexWhere((hit) => hit.kind == 'node');
+      expect(hits.first.kind, 'named_train', reason: name);
+      if (station >= 0) expect(hits.take(station).any((hit) => hit.kind == 'named_train'), isTrue, reason: name);
+    }
+  }, skip: skip);
+
+  test('이제 다니지 않는 열차는 앞세우지 않는다: 지금 열차와 지금 역이 먼저다', () async {
+    final running = {
+      for (final row in await db.customSelect("SELECT train_id FROM master.named_train_edition WHERE valid_to_hi = '9999-12-31'").get()) row.read<String>('train_id'),
+    };
+    final sakura = [for (final hit in await reader.search('사쿠라', trains: true)) if (hit.kind == 'named_train') hit.id];
+    expect(running, contains(sakura.first));
+    expect(sakura.where((id) => !running.contains(id)), isNotEmpty);
+    for (final name in ['후지', '하치오지', '오메']) {
+      final hits = await reader.search(name, trains: true);
+      final old = hits.indexWhere((hit) => hit.kind == 'named_train' && !running.contains(hit.id));
+      final station = hits.indexWhere((hit) => hit.kind == 'node');
+      expect(station, isNonNegative, reason: name);
+      if (old >= 0) expect(station, lessThan(old), reason: name);
+    }
+    expect((await reader.search('후지', trains: true)).any((hit) => hit.kind == 'named_train' && !running.contains(hit.id)), isTrue);
+  }, skip: skip);
+
+  test('열람 전용 항목의 문을 연 해와 닫은 해를 안다. 이어지는 자리가 없는 것은 노선뿐이다', () async {
+    final all = {for (final table in ['archive_stop', 'archive_line']) for (final row in await db.customSelect('SELECT id FROM master.$table').get()) row.read<String>('id'): table};
+    final places = await reader.archivePlaces(all.keys);
+    final alone = [for (final MapEntry(:key, :value) in places.entries) if (value.node == null) key];
+    expect(alone, isNotEmpty);
+    expect({for (final id in alone) all[id]}, {'archive_line'});
+    for (final id in alone) {
+      expect(places[id]!.closeYear, isNotNull, reason: id);
+    }
+  }, skip: skip);
+
   test('한자·히라가나·가타카나·한국어·영어로 같은 역과 노선을 찾는다', () async {
     for (final text in ['大曽根', 'おおぞね', 'オオゾネ', '오조네', 'Ozone', 'ozone']) {
       expect(await ids(text), contains('n_ozone'), reason: text);
@@ -103,20 +170,151 @@ void main() {
     }
   });
 
-  test('지금 이어지는 노선 한정 이름은 지금 이름이다: 浜町アーケード가 맨 위', () async {
-    for (final text in ['浜町アーケード', 'はまのまちあーけーど', '하마노마치아케이드', 'Hamano-machi Arcade', 'hamanomachi arcade']) {
+  test('지금 이어지는 노선 한정 이름은 지금 이름이다: 新線新宿는 京王線·都営新宿線의 新宿역', () async {
+    for (final text in ['新線新宿', 'しんせんしんじゅく', '신센신주쿠']) {
       final hits = await reader.search(text);
-      expect(hits.first.id, 'n_nishihamanomachi', reason: text);
+      expect(hits.first.id, 'n_shinjuku_keio_new_line', reason: text);
       expect(hits.first.match, SearchMatchKind.current, reason: text);
       expect(hits.first.matchedOld, isFalse, reason: text);
-      expect(hits.first.matchedLines, {'l_hotarujaya_branch_line'}, reason: text);
-      expect(hits.first.matchedText, '하마노마치아케이드', reason: text);
+      expect(hits.first.matchedLines, {'l_keio_line', 'l_shinjuku_line_toei'}, reason: text);
+      expect(hits.first.matchedText, '신센신주쿠', reason: text);
     }
     // 노선 공통 지금 이름으로 맞으면 까닭이 없다
-    final plain = (await reader.search('西浜町')).firstWhere((hit) => hit.id == 'n_nishihamanomachi');
+    final plain = (await reader.search('新宿')).firstWhere((hit) => hit.id == 'n_shinjuku_keio_new_line');
     expect(plain.matchedText, isNull);
     expect(plain.matchedLines, isEmpty);
   }, skip: skip);
+
+  test('나뉜 정류장은 제 이름으로 따로 찾는다: 浜町アーケード와 西浜町', () async {
+    for (final text in ['浜町アーケード', 'はまのまちあーけーど', '하마노마치아케이드', 'Hamano-machi Arcade', 'hamanomachi arcade']) {
+      final hits = await reader.search(text);
+      expect(hits.first.id, 'n_hamanomachi_arcade', reason: text);
+      expect(hits.first.match, SearchMatchKind.current, reason: text);
+      expect(hits.first.matchedText, isNull, reason: text);
+    }
+    final found = await ids('西浜町');
+    expect(found, contains('n_nishihamanomachi'));
+    expect(found, isNot(contains('n_hamanomachi_arcade')));
+  }, skip: skip);
+
+  group('이름 사각지대', () {
+    Future<List<SearchHit>> find(String text) => reader.search(text, trains: true);
+    Future<void> finds(Map<String, String> cases) async {
+      for (final MapEntry(key: text, value: id) in cases.entries) {
+        expect([for (final hit in await find(text)) hit.id], contains(id), reason: text);
+      }
+    }
+
+    test('이름이 똑같이 맞으면 지금 서는 역, 폐역, 열람 전용 차례다', () async {
+      final rows = await db.customSelect("""
+SELECT n.id AS id, x.text AS ja,
+  EXISTS (SELECT 1 FROM master.route_stop s WHERE s.node_id = n.id AND s.is_stop = 1 AND s.valid_to_hi = '9999-12-31') AS open
+FROM master.node n JOIN names.name x ON x.entity_type = 'node' AND x.entity_id = n.id AND x.lang = 'ja' AND x.valid_to_hi = '9999-12-31'
+WHERE n.kind = 'station'""").get();
+      final open = <String>{}, byName = <String, List<String>>{};
+      for (final row in rows) {
+        final id = row.read<String>('id');
+        if (row.read<int>('open') == 1) open.add(id);
+        (byName[row.read<String>('ja')] ??= []).add(id);
+      }
+      final mixed = [
+        for (final MapEntry(key: name, value: ids) in byName.entries)
+          if (ids.any(open.contains) && ids.any((id) => !open.contains(id))) name,
+      ];
+      expect(mixed.length, greaterThan(100));
+      final wrong = <String>[];
+      for (final name in {...mixed, '五反田', '両国', '中津', '本町', '住吉', '別府', '市役所前', '県庁前', '天神', '東大前', '東雲', '桂川', '玉出', '琴平'}) {
+        final same = (byName[name] ?? const <String>[]).toSet();
+        // 이름이 똑같은 역과 열람 전용만 견준다
+        final hits = await reader.search(name, limit: 1000);
+        final ranks = [
+          for (final hit in hits)
+            if (hit.kind == 'archive' && hit.names.values.expand((rows) => rows).any((row) => row.text == name)) 2 else if (same.contains(hit.id)) open.contains(hit.id) ? 0 : 1,
+        ];
+        for (var i = 1; i < ranks.length; i++) {
+          if (ranks[i] < ranks[i - 1]) {
+            wrong.add('$name $ranks');
+            break;
+          }
+        }
+      }
+      expect(wrong, isEmpty);
+    }, skip: skip);
+
+    test('한국어 쓰·츠는 어느 쪽으로 쳐도 같은 것을 찾는다', () async {
+      for (final (a, b) in const [
+        ('쓰바사', '츠바사'),
+        ('쓰쿠바', '츠쿠바'),
+        ('마쓰모토', '마츠모토'),
+        ('하마마쓰', '하마마츠'),
+        ('메이테쓰', '메이테츠'),
+        ('소테쓰', '소테츠'),
+        ('긴테쓰', '긴테츠'),
+      ]) {
+        final left = [for (final hit in await find(a)) hit.id], right = [for (final hit in await find(b)) hit.id];
+        expect(left, isNotEmpty, reason: a);
+        expect(left, right, reason: a);
+      }
+    }, skip: skip);
+
+    test('장음 기호·부호·전각·옛 로마자 꼴로도 찾는다', () => finds(const {
+          'Tōkyō': 'n_tokyo',
+          'Ｔｏｋｙｏ': 'n_tokyo',
+          'Ōtemachi': 'n_otemachi_tokyo_metro',
+          'Okuoi Kozyo': 'n_okuoikojo',
+          'Jikken-bashidori': 'a_jukkenbashidoori',
+          '明治神宮前': 'n_meiji_jingumae',
+          '明治神宮前〈原宿〉': 'n_meiji_jingumae',
+          '明治神宮前(原宿)': 'n_meiji_jingumae',
+          'muSKY': 'nt_mu_sky',
+          'μSKY': 'nt_mu_sky',
+          'ShuKura': 'nt_shukura',
+          '슈쿠라': 'nt_shukura',
+          '코시노 슈쿠라': 'nt_shukura',
+          'Futatsuboshi': 'nt_futatsuboshi',
+          '베르몬타': 'nt_belmonta',
+          'Belmonta': 'nt_belmonta',
+        }), skip: skip);
+
+    test('숫자와 한자 숫자, ヶ·ケ·が를 가리지 않는다', () async {
+      for (final (a, b) in const [('本町6丁目', '本町六丁目'), ('혼마치6초메', '혼마치로쿠초메'), ('西4丁目', '西四丁目'), ('市が谷', '市ケ谷'), ('茅が崎', '茅ケ崎'), ('市ヶ谷', '市ケ谷')]) {
+        final left = {for (final hit in await reader.search(a)) hit.id}, right = {for (final hit in await reader.search(b)) hit.id};
+        expect(left.intersection(right), isNotEmpty, reason: '$a / $b');
+      }
+    }, skip: skip);
+
+    test('노선에서만 쓰는 이름(仮乗降場)으로도 그 역을 찾는다', () async {
+      final rows = await db.customSelect("SELECT DISTINCT entity_id AS id, text FROM names.name_route WHERE lang = 'ja' AND entity_type = 'node'").get();
+      expect(rows, isNotEmpty);
+      for (final row in rows) {
+        final text = row.read<String>('text');
+        expect(await ids(text), contains(row.read<String>('id')), reason: text);
+      }
+      expect(await ids('神崎乗降場'), isNotEmpty);
+    }, skip: skip);
+
+    test('기록할 수 없는 버스 도로 구간은 어느 이름으로도 나오지 않는다', () async {
+      for (final text in ['ゆとりーと', 'ゆとりーとライン', '유토리토', 'Yutorito']) {
+        expect(await ids(text), isNot(contains('l_yutorito_line_bus')), reason: text);
+      }
+      expect((await db.customSelect("SELECT 1 FROM names.search WHERE entity_id = 'l_yutorito_line_bus'").get()), isEmpty);
+    }, skip: skip);
+
+    test('b·p·m 앞의 n으로 쳐도 그 역이 맨 위다', () async {
+      Future<String> first(String text) async => (await reader.search(text)).first.name()!;
+      final names = {for (final text in ['Hommachi', 'Namba', 'Shimbashi', 'Nihombashi']) text: await first(text)};
+      expect(await first('Honmachi'), names['Hommachi']);
+      expect(await first('Nanba'), names['Namba']);
+      expect(await first('Shinbashi'), names['Shimbashi']);
+      expect(await first('Nihonbashi'), names['Nihombashi']);
+    }, skip: skip);
+
+    test('종류를 주면 그 종류만, 상한까지 찾는다', () async {
+      final hits = await reader.search('ま', kind: 'node', limit: 200);
+      expect({for (final hit in hits) hit.kind}, {'node'});
+      expect(hits, hasLength(200));
+    }, skip: skip);
+  });
 
   test('검색어의 붙임표는 글자다: Nishi-는 Nishiu·Nishi에 맞지 않는다', () async {
     final found = await ids('Nishi-');
@@ -206,7 +404,7 @@ void main() {
       // 일본어
       '新宿', '上野', 'おおぞね', '山手線', '駅', '東', '大蔵',
       // 옛 이름·별칭·노선 한정 이름
-      '西成線', '営団銀座線', 'ゆいレール', '浜町アーケード', '稚内桟橋',
+      '西成線', '営団銀座線', 'ゆいレール', '新線新宿', '稚内桟橋',
     ];
     String key(SearchHit hit) =>
         '${hit.kind}|${hit.id}|${hit.match.name}|${hit.matchedText}|${(hit.matchedLines.toList()..sort()).join(',')}';
@@ -279,7 +477,7 @@ void main() {
     expect(hits, containsAll(['l_tokaido_main_line', 'n_tokai_dori']));
     expect(hits.indexOf('l_tokaido_main_line'), lessThan(hits.indexOf('n_tokai_dori')));
     // 부호를 건너뛰는 찾기와 붙임표 규칙(E3)은 그대로다
-    expect(await ids('hamanomachi'), contains('n_nishihamanomachi'));
+    expect(await ids('hamanomachi'), contains('n_hamanomachi_arcade'));
     expect(await ids('Nishi-'), isNot(contains('n_nishi')));
   }, skip: skip);
 

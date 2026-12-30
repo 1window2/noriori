@@ -50,6 +50,9 @@ jobs:
       - name: 개인 정보 검사
         run: python3 -I tools/check_pii.py
       - run: python3 -I tools/check_boundaries.py
+      # 역·노선·회사 하나를 코드에 이름으로 적어 다르게 다루지 않았는지, 문서의 링크와 남은 지적의 수가 맞는지 본다
+      - run: python3 -I tools/check_no_hardcoded_ids.py
+      - run: python3 -I tools/check_docs.py
       # 변이 시험(tools/mutate_dart.py)의 규칙마다 깨뜨릴 원본 문자열이 지금 Dart 코드에 꼭 한 번 있는지 본다. 코드를 고치고 규칙을 안 옮기면 여기서 멈춘다.
       # 변이 시험 본 실행은 규칙마다 시험 전체를 돌려 오래 걸리므로 CI에 넣지 않고 로컬에서 돌린다 (10회차 FB3-4)
       - run: python3 -I tools/mutate_dart.py --check

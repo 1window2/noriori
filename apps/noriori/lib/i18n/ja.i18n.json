@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "読み込み失敗・アプリの再起動が必要"
+    "loadFailed": "読み込み失敗",
+    "reopen": "読み込み失敗・アプリの再起動が必要"
   },
   "common": {
     "jr": "JR",
@@ -84,7 +85,8 @@
       "names": "駅名",
       "heat": "都道府県",
       "year": "年"
-    }
+    },
+    "completion": "完乗率 $percent"
   },
   "record": {
     "viaService": "$nameで乗車",
@@ -267,8 +269,8 @@
   },
   "search": {
     "showOnMap": "地図で見る",
-    "hint": "路線名・駅名",
-    "prompt": "路線・駅を検索",
+    "hint": "路線・駅・列車名",
+    "prompt": "路線・駅・列車を検索",
     "none": "検索結果なし",
     "archive": "閲覧のみ",
     "formerly": "旧 $name",
@@ -278,7 +280,8 @@
     "recentCleared": "履歴を消去済み",
     "removeRecent": "履歴から削除",
     "recentRemoved": "履歴から削除済み",
-    "stationIdleNow": "現在停車なし"
+    "stationIdleNow": "現在停車なし",
+    "notRecordable": "記録不可"
   },
   "session": {
     "laps": {
@@ -496,6 +499,7 @@
       "change": "$field: $before → $after",
       "noDate": "日付不明",
       "none": "変更される記録なし",
+      "settings": "設定を含む",
       "unseenDevice": "初めて見る端末の記録を含む"
     },
     "unsaved": "統合前の記録を保存できず・記録は変更なし",
@@ -517,7 +521,9 @@
     "closedCopiesHint": "閉じてから$days日間保管",
     "salvageShort": "復旧",
     "exportShort": "書き出し",
-    "exportShareHint": "他の人に送るときは「CSV書き出し (完全版)」がおすすめ"
+    "exportShareHint": "他の人に送るときは「CSV書き出し (完全版)」がおすすめ",
+    "restoreFailed": "復元失敗・記録の変更なし",
+    "deleteFailed": "削除失敗"
   },
   "importing": {
     "title": "乗りつぶしオンラインから取り込む",
@@ -611,7 +617,7 @@
     },
     "n05": {
       "name": "国土数値情報 鉄道時系列データ (N05)",
-      "use": "N02とOpenStreetMapにない廃止区間の線路形状",
+      "use": "N02とOpenStreetMapにない廃止区間の線路形状、廃駅など一部の駅の座標、乗換駅の路線別のりば位置",
       "terms": "国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。"
     },
     "n03": {
@@ -626,7 +632,7 @@
     },
     "gsi": {
       "name": "国土地理院 ベクトルタイル・最適化ベクトルタイル",
-      "use": "現行区間の線路形状、田端信号場付近の線路形状の一部",
+      "use": "現行区間と線路の残る廃止区間の線路形状、田端信号場付近の線路形状の一部、旧線路・停留場の位置を読み取った空中写真",
       "terms": "国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成"
     },
     "stationDatabase": {
@@ -693,6 +699,7 @@
     "note": "メモ",
     "fromAlighted": "始点の駅で実際に乗車した",
     "toAlighted": "終点の駅で実際に降車した",
+    "endClosed": "この日は乗降不可",
     "save": "保存",
     "delete": "削除",
     "unridable": "廃止・開業前・運休または通過・記録の変更なし",
@@ -747,7 +754,7 @@
     "pickHint": "分割する駅を選択",
     "whyNoStop": "この方向の列車が停車しない駅",
     "whyChangesPath": "分割すると経路が変わる",
-    "failed": "分割できません"
+    "failed": "分割不可"
   },
   "lineDetail": {
     "soloMap": "地図でこの路線だけ表示",
@@ -756,6 +763,7 @@
     "km": "$num / $den km",
     "completeCurrent": "完乗",
     "selfScore": "全体の集計対象外・この路線内のみで集計",
+    "selfScoreRoute": "全体の集計対象外・この区間内のみで集計",
     "open": "路線詳細",
     "record": "この路線を記録する",
     "clear": "この路線の記録をすべて消す",
@@ -785,6 +793,65 @@
     "none": "この日は運行していない運転系統",
     "failed": "記録できない区間・日付の確認が必要"
   },
+  "train": {
+    "kind": "列車",
+    "kinds": {
+      "shinkansen": "新幹線",
+      "ltdExp": "特急",
+      "express": "急行",
+      "rapid": "快速",
+      "local": "普通",
+      "liner": "ライナー",
+      "sightseeing": "観光",
+      "night": "夜行"
+    },
+    "stopsUnknown": "停車駅は未確認・経路の全駅を表示",
+    "partial": "一部停車",
+    "boardOnly": "乗車専用",
+    "alightOnly": "降車専用",
+    "cannotAlight": "乗車専用・到着駅に選択不可",
+    "cannotBoard": "降車専用・出発駅に選択不可",
+    "noWay": "この方向の停車なし",
+    "fullRoute": "全区間",
+    "chooseRoute": "経路を選択",
+    "via": "$name経由",
+    "elsewhere": "ほかの駅で乗り降り・複数路線をまとめて記録",
+    "missedLine": "$line $km km",
+    "missed": "$lines 未乗車",
+    "oneLine": "1路線",
+    "through": {
+      "other": "$n路線 · 同じ列車で直通"
+    },
+    "maybeRunning": "その日の運転は未確認",
+    "beforeConfirmed": "確認できた期間より前",
+    "none": "その日は乗れない区間",
+    "atStation": "この駅に停まる列車",
+    "all": "全$n件",
+    "onLine": "この路線を走る列車 · $n",
+    "onLineTitle": "この路線を走る列車",
+    "pickTitle": "この区間の列車",
+    "unset": "指定なし",
+    "samePath": "今の経路と同じ · $km km",
+    "otherPath": "別の経路 · $km km ($diff)",
+    "release": "列車の指定を解除",
+    "addFailed": "列車の経路の追加に失敗",
+    "released": "$nameの経路と不一致・列車表示を解除",
+    "beforeStart": "運転開始前・保存不可",
+    "betweenEditions": "運転のない期間・保存不可",
+    "afterEnd": "運転終了・保存不可",
+    "stopGone": "$nameの停車なし・区間を選び直し",
+    "pickAgain": "その日は行けない区間・選び直し",
+    "wayChanged": "経路の変更・$via",
+    "wayGone": "選んだ経由なし・選び直し",
+    "routeLost": "保存した経路なし・区間を選び直し",
+    "holidays": "土休日運転",
+    "weekdays": "平日運転",
+    "someDays": "特定日運転",
+    "holidaysTag": "土休日",
+    "weekdaysTag": "平日",
+    "someDaysTag": "特定日",
+    "labelOff": "$nameの表示を解除"
+  },
   "confirmDelete": {
     "ride": "記録を削除",
     "rides": {
@@ -799,7 +866,8 @@
     "line": "路線の記録を削除",
     "lineTrimmed": {
       "other": "うち$n件はこの路線の区間のみ削除、残りは保持"
-    }
+    },
+    "failed": "削除失敗・記録の変更なし"
   },
   "deleted": {
     "fileOldest": "以前に取り込んだ記録",
@@ -874,7 +942,8 @@
     "nearAway": "$km km",
     "openSettings": "設定を開く",
     "openLocation": "位置情報の設定",
-    "nearOff": "位置情報サービスがオフ・端末の設定でオンが必要"
+    "nearOff": "位置情報サービスがオフ・端末の設定でオンが必要",
+    "nearFailed": "現在地の取得失敗・電波が弱い"
   },
   "news": {
     "title": "鉄道網の変更",
@@ -1241,7 +1310,6 @@
     "closed": "廃駅",
     "before": "開業前",
     "otherLines": "この駅の他の路線",
-    "unnumbered": "番号のない系統 $n",
     "more": "$name 他$n",
     "nextTo": "隣の駅 $names",
     "visits": "訪問記録",
@@ -1264,6 +1332,7 @@
     "afterMove": "移転後の駅",
     "info": "駅情報",
     "pref": "都道府県",
+    "location": "位置",
     "operators": "運営会社",
     "lineTypes": "路線の種類",
     "lineNames": "路線別の駅名",

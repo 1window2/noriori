@@ -13,12 +13,14 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart' show VisitSummary;
 import '../controller/station_detail_controller.dart';
+import '../controller/train_catalog.dart' show StationTrainGroup, stationTrainsProvider;
 import 'browse_screens.dart' show categoryName;
 import 'emblem_art.dart';
 import 'station_actions.dart';
 import 'station_lines.dart';
 import 'station_number_mark.dart';
 import 'station_visits.dart';
+import 'train_list.dart';
 
 // 역 상세의 내용 (DESIGN §8.4). 지도의 패널과 `/station/:id` 화면이 같은 위젯을 쓴다.
 // 위쪽([StationTop])은 접힌 패널에도 보이는 머리글·내 기록 띠·노선 줄이고, 아래([StationSections])는 펼쳤을 때의 절이다.
@@ -147,7 +149,7 @@ class StationHeader extends StatelessWidget {
   }
 }
 
-/// 머리글의 번호들. 한 줄에 다 들면 크게 한 줄이고, 넘치면 작게 줄여 칸을 맞춘 표다.
+/// 머리글의 번호들. 한 줄에 다 들면 크게 한 줄이고, 작게 줄여 한 줄에 들면 작은 한 줄이고, 그래도 넘치면 작은 번호를 칸에 맞춘 표다.
 ///
 /// 표의 칸은 모두 가장 넓은 번호의 폭이고, 칸 사이를 벌려 줄의 양 끝이 좌우 여백에 닿는다. 마지막 줄은 덜 차도 같은 칸에 선다.
 /// 번호가 한 줄의 칸 수보다 적으면 벌리지 않는다.
@@ -157,7 +159,7 @@ class StationNumberGrid extends StatelessWidget {
   final List<StationNumberFace> numbers;
   final bool former;
 
-  /// 한 줄일 때의 사이와, 표의 가장 좁은 칸 사이·줄 사이.
+  /// 큰 번호 한 줄의 사이와, 작은 번호 한 줄의 사이·표의 가장 좁은 칸 사이·줄 사이.
   static const _rowGap = 14.0, _gridGap = 10.0;
 
   @override
@@ -181,7 +183,12 @@ class StationNumberGrid extends StatelessWidget {
     if (single <= width) {
       return Row(spacing: _rowGap, children: [for (final face in numbers) _mark(context, face, NumberSize.header)]);
     }
-    final cell = widths(NumberSize.headerGrid).reduce(math.max);
+    final small = widths(NumberSize.headerGrid);
+    // 표로 나누기 전에 작은 번호 한 줄을 본다. 칸 폭을 맞추지 않으면 드는 번호가 있다(天王寺의 다섯)
+    if (small.reduce((a, b) => a + b) + _gridGap * (numbers.length - 1) <= width) {
+      return Row(spacing: _gridGap, children: [for (final face in numbers) _mark(context, face, NumberSize.headerGrid)]);
+    }
+    final cell = small.reduce(math.max);
     final columns = math.max(1, ((width + _gridGap) / (cell + _gridGap)).floor());
     final gap = numbers.length < columns ? _gridGap : (columns > 1 ? (width - columns * cell) / (columns - 1) : 0.0);
     return Column(
@@ -233,11 +240,18 @@ class StationSections extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final visits = ref.watch(stationVisitsProvider(detail.unit)).visits;
+    // 정차역을 아는 열차만이다. 읽는 동안과 지금 서는 열차가 없는 역에는 절이 없다 (DESIGN §8.4)
+    final trains = ref.watch(stationTrainsProvider(detail.unit)).value ?? const <StationTrainGroup>[];
+    // 열람 전용 역은 모두 지도에 없어 따로 적지 않는다
+    final unlocated = !detail.unit.viewOnly && !detail.hasPosition;
     final sections = [
       if (visits.isNotEmpty) _Section(title: t.station.visits, child: _VisitList(visits: visits)),
+      if (trains.isNotEmpty)
+        _Section(title: t.train.atStation, child: StationTrainList(key: const ValueKey('station-trains'), groups: trains, gutter: stationGutter)),
       if (more.transfers.isNotEmpty) _Section(title: t.transferKind.indirect, child: _Transfers(transfers: more.transfers)),
-      if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(detail: detail, more: more)),
-      if (more.hasInfo || detail.pref != null) _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref)),
+      if (more.history.isNotEmpty) _Section(title: t.station.history, child: _History(key: ValueKey(detail.unit.key), detail: detail, more: more)),
+      if (more.hasInfo || detail.pref != null || unlocated)
+        _Section(title: t.station.info, child: _Info(more: more, pref: detail.pref, unlocated: unlocated)),
     ];
     if (sections.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -396,7 +410,7 @@ class _WalkBarPainter extends CustomPainter {
 
 /// 연혁. 6건이 넘으면 처음 1건과 최근 4건만 보이고 펼친다.
 class _History extends ConsumerStatefulWidget {
-  const _History({required this.detail, required this.more});
+  const _History({super.key, required this.detail, required this.more});
 
   final StationDetail detail;
   final StationMore more;
@@ -446,7 +460,7 @@ class _HistoryState extends ConsumerState<_History> {
     final folded = !_all && rows.length > _History.most;
     final shown = folded ? [rows.first, ...rows.skip(rows.length - 4)] : rows;
     // 지금도 여는 역이면 선이 마지막 일 아래로 이어진다
-    final open = widget.detail.status != StationStatus.closed;
+    final open = widget.detail.status != StationStatus.closed || widget.detail.rows.any((row) => row.running);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -603,12 +617,15 @@ class _TimelinePainter extends CustomPainter {
 }
 
 class _Info extends StatelessWidget {
-  const _Info({required this.more, required this.pref});
+  const _Info({required this.more, required this.pref, required this.unlocated});
 
   final StationMore more;
 
   /// 도도부현(JIS 코드). 모르면 null이다.
   final int? pref;
+
+  /// 좌표를 몰라 지도에 점이 없다.
+  final bool unlocated;
 
   @override
   Widget build(BuildContext context) {
@@ -616,6 +633,7 @@ class _Info extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final rows = [
       if (pref case final pref?) (t.pref, [context.t.prefNames[pref - 1]]),
+      if (unlocated) (t.location, [context.t.mapSheet.unlocated]),
       if (more.operators.isNotEmpty) (t.operators, more.operators),
       if (more.categories.isNotEmpty) (t.lineTypes, [for (final id in more.categories) categoryName(context, id)]),
       if (more.lineNames.isNotEmpty) (t.lineNames, [[for (final item in more.lineNames) t.listed(line: item.line, name: item.name)].join('\n')]),

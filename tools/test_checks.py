@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-# 저장소·팩 관문의 시험: 커밋 신원(check_identity), 개인 정보(check_pii), 판 번호와 팩 파일(check_edition).
+# 저장소·팩 관문의 시험: 커밋 신원(check_identity), 개인 정보(check_pii), 판 번호와 팩 파일(check_edition), 코드에 적힌 공개 ID(check_no_hardcoded_ids), 문서(check_docs).
 # 임시 저장소를 만들어 관문이 정말 걸리는지 본다. 걸려야 하는 글은 이 파일이 check_pii에 걸리지 않게 이어 붙여 만든다
 #   python3 -I tools/test_checks.py
 import hashlib,json,os,subprocess,sys,tempfile,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import check_edition,check_identity,check_pii
+import check_docs,check_edition,check_identity,check_no_hardcoded_ids as hard,check_pii
 GOOD=(check_identity.NAME,check_identity.MAIL)
 class Repo(unittest.TestCase):
     def setUp(self):
@@ -60,6 +60,40 @@ class Edition(Repo):
         self.write('build/names.sqlite','N');self.assertIn('names.sqlite',check_edition.before_sync(self.d))
         self.write('build/names.sqlite','n');self.write('apps/noriori/assets/pack/manifest.json',json.dumps(man(**dict(files,**{'names.sqlite':'old'}))))
         self.assertIn('edition을 올리세요',check_edition.before_sync(self.d))
+class HardcodedIds(unittest.TestCase):
+    KNOWN={'n_tokyo','l_old_line','o_jr_east'}
+    def py(self,text):return [x for _,x in hard.in_python(text,self.KNOWN)]
+    def test_python(self):
+        self.assertEqual(self.py("a='n_tokyo';b=f'{x}|l_old_line';c={'o_jr_east':1}"),['l_old_line','n_tokyo','o_jr_east'])
+        self.assertEqual(self.py("q='e_000123';t=('nt_new','tc_new')"),['e_000123','nt_new','tc_new'])
+    def test_python_leaves_out(self):
+        # 주석, 설명 글, 변수 이름, ID가 아닌 글자
+        self.assertEqual(self.py("# n_tokyo\n'n_tokyo'\ndef f(n_tokyo):\n    'l_old_line'\n    return n_tokyo\nx='n_totals.json';y='e_096'"),[])
+    def test_dart(self):
+        self.assertEqual(hard.in_dart("const a = 'real/o_x/NH'; // 'n_tokyo'\n/// 'n_tokyo'\nfinal b = \"n_any\";\nfinal on_time = x;"),[(1,'o_x'),(3,'n_any')])
+    def test_allow_must_match(self):
+        allow={'a.py':({'n_a'},'까닭')}
+        self.assertEqual(hard.judge({'a.py':[(1,'n_a'),(9,'n_a')]},allow),[])
+        self.assertEqual(len(hard.judge({'a.py':[(1,'n_a'),(2,'n_b')],'b.dart':[(3,'n_a')]},allow)),2)
+        self.assertIn('허용 목록에만',hard.judge({},allow)[0])
+class Docs(Repo):
+    def bad(self):return check_docs.problems(self.d)
+    def test_links(self):
+        self.write('docs/A.md','# 머리\n\n## 2. 이름 (읽기)\n\n[위](#2-이름-읽기) [밖](https://example.com/x) [도구](../tools/t.py) [글](b/c.md#가-나) [표](b/)\n\n`[코드](none.md)`\n\n```\n[코드](none.md)\n```\n')
+        self.write('docs/b/c.md','### 가 나\n');self.write('tools/t.py','');self.commit()
+        self.assertEqual(self.bad(),[])
+        self.write('docs/A.md','[없음](none.md)\n\n[닻](b/c.md#none)\n<img src="none.png">\n[r]: gone.md\n');self.commit()
+        self.assertEqual([(f,n) for f,n,_ in self.bad()],[('docs/A.md',1),('docs/A.md',3),('docs/A.md',4),('docs/A.md',5)])
+    def test_untracked_target_is_broken(self):
+        self.write('README.md','[그림](docs/x.png)\n');self.commit();self.write('docs/x.png','')
+        self.assertEqual(len(self.bad()),1)
+    def test_open_count(self):
+        def todo(t):self.write('docs/TODO.md',t);self.commit();return len(self.bad())
+        self.write('docs/research/audit9-open.csv','scope,id\n현행,a\n옛,b\n옛,c\n')
+        self.assertEqual(todo('[audit9-open.csv](research/audit9-open.csv) 3행(현행 1·옛 2, 그 밖)\n'),0)
+        self.assertEqual(todo('[audit9-open.csv](research/audit9-open.csv) 1,003행(현행 1·옛 2)\n'),1)
+        self.assertEqual(todo('[audit9-open.csv](research/audit9-open.csv) 3행(현행 2·옛 1)\n'),1)
+        self.assertEqual(todo('없음\n'),1)
 if __name__=='__main__':
     r=unittest.TextTestRunner(verbosity=0,stream=sys.stderr).run(unittest.defaultTestLoader.loadTestsFromModule(sys.modules['__main__']))
     print('저장소·팩 관문 시험',r.testsRun,'건, 실패',len(r.failures)+len(r.errors));sys.exit(0 if r.wasSuccessful() else 1)

@@ -219,7 +219,7 @@ void main() {
       session = (await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 15,
+        appBuild: 16,
         connect: openDirect,
         interpreter: (db) async {
           network = Network(await NetworkReader(db).read());
@@ -568,7 +568,7 @@ void main() {
         await tester.tap(find.byKey(_ok));
         await settle(tester);
         expect(tester.takeException(), isNull);
-        expect(findShown(t.session.saveFailed), findsOneWidget);
+        expect(findShown(t.confirmDelete.failed), findsOneWidget);
         expect(find.text(t.record.undo), findsNothing);
         expect(await gone(tester), isEmpty);
         tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
@@ -627,10 +627,10 @@ void main() {
         ].join();
       }
 
-      Future<void> told(String before) async {
+      Future<void> told(String before, {bool deleting = false}) async {
         await settle(tester);
         expect(tester.takeException(), isNull);
-        expect(findShown(t.session.saveFailed), findsOneWidget);
+        expect(findShown(deleting ? t.confirmDelete.failed : t.session.saveFailed), findsOneWidget);
         expect(find.text(t.record.undo), findsNothing);
         expect(await all(), before);
         tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
@@ -649,12 +649,12 @@ void main() {
       await press(find.widgetWithText(ListTile, t.trip.dissolve));
       await told(before);
       await press(find.widgetWithText(ListTile, t.trip.delete), asks: true);
-      await told(before);
+      await told(before, deleting: true);
       expect(find.byType(TripDetailScreen), findsOneWidget, reason: '화면은 열린 채다');
       unawaited(router.push('/visits'));
       await settle(tester);
       await press(find.byIcon(Icons.delete_outline), asks: true);
-      await told(before);
+      await told(before, deleting: true);
       unawaited(router.push('/deleted'));
       await settle(tester);
       await press(find.text(t.deleted.restore));
@@ -665,7 +665,7 @@ void main() {
       await told(before);
       await press(find.text(t.deleted.fileDelete));
       await tester.tap(find.widgetWithText(FilledButton, t.deleted.fileDeleteConfirm));
-      await told(before);
+      await told(before, deleting: true);
 
       // 저장은 됐는데 되돌리지 못한다
       await tester.runAsync(allow);
