@@ -15,9 +15,10 @@ List<NetServicePart> _parts(List<_Part> parts) => [for (final (route, from, to) 
 NetService _service(String id, List<_Part> parts, {bool closed = false, NetPeriod period = _always, Set<String>? stops}) =>
     NetService(id: id, closed: closed, editions: [NetServiceEdition(period: period, parts: _parts(parts), stops: stops)]);
 
-/// 노선 west(a-b-c)와 east(c-d-e)가 c에서 맞닿는다. [lines]로 선로를, [gone]으로 그날 없는 칸을 더한다.
+/// 노선 west(a-b-c)와 east(c-d-e)가 c에서 맞닿는다. [lines]로 선로를, [gone]으로 그날 없는 칸을 더한다. [shared]는 다른 노선이 함께 쓰는 칸이다
+/// (`노선_차례` → 원래 칸).
 Network _net(List<NetService> services,
-    {List<(String, List<String>)> lines = const [], List<NetCorridor> corridors = const [], List<NetNamedTrain> trains = const [], Set<String> gone = const {}}) {
+    {List<(String, List<String>)> lines = const [], List<NetCorridor> corridors = const [], List<NetNamedTrain> trains = const [], Set<String> gone = const {}, Map<String, String> shared = const {}}) {
   final all = [('west', ['a', 'b', 'c']), ('east', ['c', 'd', 'e']), ...lines];
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -28,9 +29,9 @@ Network _net(List<NetService> services,
     for (final (seq, node) in nodes.indexed) {
       stops.add(NetStop(routeId: name, seq: seq, node: node, kmCum: null, isStop: true, period: _always));
       if (seq + 1 == nodes.length) continue;
-      final id = '${name}_$seq';
+      final own = '${name}_$seq', id = shared[own] ?? own;
       final period = gone.contains(id) ? _past : _always;
-      edges.add(NetEdge(id: id, n: edges.length + 1, from: node, to: nodes[seq + 1], meters: 1000));
+      if (id == own) edges.add(NetEdge(id: id, n: edges.length + 1, from: node, to: nodes[seq + 1], meters: 1000));
       routeEdges.add(NetRouteEdge(routeId: name, seq: seq, edgeId: id));
       attrs.add(NetAttr(edgeId: id, lineId: 'l_$line', operatorId: 'o', lineageId: 'lg_$line', carryoverGroup: 'c', period: period));
     }
@@ -141,6 +142,22 @@ void main() {
   test('표가 덮지 않는 칸이 있으면 보인다. 날짜가 없으면 오늘의 망으로 정한다', () {
     expect(_hidden(_net([_through], lines: const [('west.b', ['a', 'y'])])), isEmpty);
     expect(_hidden(_net([_through]), undated: true), {0});
+  });
+
+  test('한 칸을 두 노선이 함께 쓰면 노선마다 따로 정한다. 먼저 물은 노선의 답이 남지 않는다', () {
+    // tram은 west의 b-c를 함께 쓰고 c에서 n으로 더 나간다
+    JourneyLeg leg(String line, String from, String to) => JourneyLeg(lineId: 'l_$line', routeId: line, from: from, to: to, meters: 2000);
+    final ways = {'west': [leg('west', 'a', 'c'), leg('east', 'c', 'e')], 'tram': [leg('tram', 'b', 'c'), leg('east', 'c', 'e')]};
+    for (final order in const [['west', 'tram'], ['tram', 'west']]) {
+      final network = _net([_through, _service('tram', const [('tram', 'b', 'c'), ('east', 'c', 'e')])],
+          lines: const [('tram', ['b', 'c', 'n'])], shared: const {'tram_0': 'west_1'});
+      for (final line in order) {
+        final journey = Journey(ways[line]!, day: _day, dated: true);
+        final call = judgeBoundary(network, journey.legs[0], journey.legs[1], linksA: const [], linksB: const [], day: _day, dated: true);
+        expect(call.kind, BoundaryKind.service, reason: line);
+        expect(nominalBoundaries(network, journey, [call], alighted: const [false]), line == 'west' ? {0} : isEmpty, reason: '$order $line');
+      }
+    }
   });
 
   test('날마다 따로 정한다', () {

@@ -166,6 +166,11 @@ class Seat(unittest.TestCase):
         # 셋째 칸이 그동안 내내 있지 않았거나, 이어 타지 않거나, 되돌아 나가야 하면 그대로다
         for k in (dict(tied=[('m1','k')],during=lambda y,a,b:False),dict(tied=[])):self.near(self.run_(c,**k)[0]['m1'][0],(0,0))
         self.near(self.run_({'m1':((0,0),(0,900)),'m2':((0,0),(3,40),(3,900)),'k':((3,60),(300,60))},[('m1','k')])[0]['m1'][0],(0,0))
+    def test_donor_is_not_grown_later(self):
+        # m1이 m2를 따라 늘었으면 m2는 다시 늘지 않는다. 표시해 둘 칸은 고른 셋째 칸이고, 이름이 맨 뒤인 칸(z1)이 아니다
+        c={'m1':((0,0),(0,900)),'m2':((0,0),(0,-900)),'m5':((0,0),(2,900)),'j':((0,-50),(300,-50)),'k':((0,50),(300,50)),'z1':((0,400),(300,400))}
+        out,_,_=self.run_(c,[('m1','j'),('m2','k')]);self.near(out['m1'][0],(0,-50),2.5);self.near(out['m2'][0],(0,0))
+        self.near(self.run_(c,[('m2','k')])[0]['m2'][0],(0,50),2.5)
     def test_live_cell_needs_live_donor(self):
         # 토막을 받을 칸이 이미 없어진 칸뿐이면 지금 칸을 자르지 않는다
         out,_,_=self.run_({'m1':self.N,'m2':self.S_},now=['m2']);self.near(out['m2'][0],(0,53))

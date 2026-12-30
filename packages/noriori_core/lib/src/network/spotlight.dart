@@ -292,8 +292,11 @@ const double passingZoomFloor = 10.5;
 /// 통과역 점 사이에 두는 화면 간격(dp).
 const _passingGap = 8.0;
 
+/// 적도의 둘레(m).
+const _equator = 40075016.68557849;
+
 /// 배율 0에서 1 dp의 길이(m, 적도). 타일은 512 dp다.
-const _metersPerDp = 40075016.68557849 / 512;
+const _metersPerDp = _equator / 512;
 
 /// 대상을 [SpotlightShape]로 푼다.
 ///
@@ -820,7 +823,7 @@ final class SpotlightResolver {
     final p = places?.nodes[a], q = places?.nodes[b];
     if (p == null || q == null) return null;
     final shrink = math.cos((p.$1 + q.$1) / 2 * math.pi / 180);
-    final north = (p.$1 - q.$1) * 40075016.68557849 / 360, east = (p.$2 - q.$2) * 40075016.68557849 / 360 * shrink;
+    final north = (p.$1 - q.$1) * _equator / 360, east = (p.$2 - q.$2) * _equator / 360 * shrink;
     return math.sqrt(north * north + east * east) / (_metersPerDp * shrink);
   }
 }

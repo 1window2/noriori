@@ -315,7 +315,7 @@ M=[
  ('짧은 新幹線 토막이 걸린 길도 뿌리',CORE+'network/journey_choices.dart',"in [alt, trunk, rawAlt, rawTrunk]","in [alt, trunk]"),
  # 1.3.0: 애칭 열차·직통 띠·구간마다의 날짜
  ('직통 띠: 시작을 모르면 확인된 첫날부터만 확실',STORE+'pack/network_reader.dart',"fromHi: confirmed,","fromHi: period.fromLo,"),
- ('직통 띠: 한 방향 띠는 그 방향만',CORE+'network/leg_marks.dart',"if (!_forward.contains(service)) return true;","if (edition.parts.isNotEmpty) return true;"),
+ ('직통 띠: 한 방향 띠는 그 방향만',CORE+'network/leg_marks.dart',"if (!corridor && !edition.isForward) return true;","if (!edition.isForward) return true;"),
  ('열차를 바꿔 탄 자리는 환승',CORE+'network/leg_marks.dart',"        if (call.trainChange) return call.toggle || call.defaultAlighted;\n",""),
  ('열차 전용 선로는 두 끝이 그 열차가 서는 역일 때만',CORE+'network/journey_finder.dart',"bypass.contains(edge) || ",""),
  ('역 상세의 열차: 그날 선로·정차',CORE+'network/named_trains.dart',"== group && _callsOn(path, stop, day) && runs(path)) ...","== group && runs(path)) ..."),
@@ -344,7 +344,7 @@ M=[
  ('머리글은 JR- 번호가 먼저',CORE+'network/station_rows.dart',"return (numbers: [...current.where((number) => number.lead != null), ...current.where((number) => number.lead == null)], former: false);","return (numbers: current, former: false);"),
  ('역 목록의 거리는 줄지 않음',CORE+'network/train_board.dart',"own == null || crossed(i) ? null","own == null ? null"),
  ('안내 구간에도 노선 전체의 그림',CORE+'network/route_marks.dart',"emblem: whole?.emblem, ",""),
- ('한 방향 띠는 모든 구간의 차례를 봄',CORE+'network/leg_marks.dart',"        at = course.indexOf(want, at + 1);\n        if (at < 0) return false;\n      }\n","        at = course.indexOf(want, at + 1);\n        if (at < 0) return false;\n      }\n      break;\n"),
+ ('한 방향 띠는 모든 구간의 차례를 봄',CORE+'network/leg_marks.dart',"for (final (leg, edges) in run) ...courseSteps(network, leg.routeId, leg.from, edges)];","for (final (leg, edges) in run.take(1)) ...courseSteps(network, leg.routeId, leg.from, edges)];"),
  ('열차 전용 선로는 그 열차가 다닌 날에만',CORE+'network/named_trains.dart',"if (!editionOn(train, day).note.notRunning)\n","if (train.editions.isNotEmpty)\n"),
  ('뗄 열차의 구간은 구간 번호로 정함',CORE+'records/journey_pair.dart',"out.fillRange(part.first, part.last + 1, null);","out.fillRange(0, part.last + 1, null);"),
  ('두 번 서는 역은 그 길이 서는 줄',CORE+'network/train_board.dart',"TrainRows placed(TrainWay way, int from, int to) => _placeOf(way, from, to)?.at ?? (from: from, to: to);","TrainRows placed(TrainWay way, int from, int to) => (from: from, to: to);"),

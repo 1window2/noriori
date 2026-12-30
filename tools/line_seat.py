@@ -125,9 +125,9 @@ def seat(cells,together,tied,same,free,now,linked=lambda a,b:False,during=lambda
                     U=plane(line[u]);p=at(U,cum(U),15.0)
                     if deg((-p[0],-p[1]),plane([y[-1],y[0]])[1])>AHEAD:continue
                     k=(round(l,1),(u in now)!=(z in now),u,z)
-                    if best is None or k<best[0]:best=(k,u,w,y)
+                    if best is None or k<best[0]:best=(k,u,w,y,z)
             if best:
-                (l,*_),u,w,y=best;s,o=do.get(u,(0,[]));do[u]=(s,y+o);line[u]=y+line[u];grown|={u,z};stay.append(dict(edge=u,why='link',m=l,by=w))
+                (l,*_),u,w,y,z=best;s,o=do.get(u,(0,[]));do[u]=(s,y+o);line[u]=y+line[u];grown|={u,z};stay.append(dict(edge=u,why='link',m=l,by=w))
     return do,log,stay
 def seat_all(shape,ends,grp,rides,dot,together,same,free,now,linked,during):
     """전국의 칸 경계를 역 점에 맞춘 새 선 (칸 -> 선, 역마다의 기록, 역마다 자르지 못한 칸). 역 노드마다 그 노드의 칸과, 이름이 갈린 같은 역의 다른 노드에서 이어 타는 칸을 함께 본다.

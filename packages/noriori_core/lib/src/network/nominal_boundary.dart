@@ -67,7 +67,9 @@ final class _DayTable {
 
   final Network network;
   final DateSpan day;
-  final _answers = <(String, String, String), bool>{};
+
+  /// 물은 경계의 답. 한 칸을 두 노선이 함께 쓰면 칸과 역이 같아도 노선마다 답이 다르다.
+  final _answers = <(String, String, String, String, String, String), bool>{};
   final _courses = Map<NetServiceEdition, ServiceCourse>.identity();
 
   /// 그날일 수 있는 계통의 판과 직통 띠. `sure`는 그날 다닌 것이 확실한 계통이다.
@@ -109,7 +111,8 @@ final class _DayTable {
   static final _trainEnds = Expando<Set<String>>('named train ends');
 
   /// 앞 구간의 마지막 칸 [arrive]와 뒤 구간의 첫 칸 [depart] 사이가 서류로만 나뉜 경계인가 ([nominalBoundaries]의 2~5).
-  bool nominal(CourseStep arrive, CourseStep depart, JourneyLeg a, JourneyLeg b) => _answers.putIfAbsent((arrive.edge, depart.edge, a.to), () {
+  bool nominal(CourseStep arrive, CourseStep depart, JourneyLeg a, JourneyLeg b) =>
+      _answers.putIfAbsent((arrive.edge, depart.edge, a.to, b.from, a.lineId, b.lineId), () {
         final here = {...network.stationNodes(a.to), ...network.stationNodes(b.from)};
         return _terminal(a.lineId, here, arrive.edge) &&
             _terminal(b.lineId, here, depart.edge) &&

@@ -373,11 +373,12 @@ def seat_dot(e,nd,c):
 def reseat():
     """칸의 경계를 역 점에 맞춘다 (tools/line_seat.py). 역 점을 다 그린 뒤, 선 끝을 잇기 앞에 한 번 부른다"""
     now=set(m_ for (m_,) in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'"))
-    until=lambda e:'9999-12-31' if life[e][1] in ('ongoing',None) else life[e][1]
+    # 원문끼리 견주면 1955-XX-XX가 1955-12-31보다 뒤다. overlaps처럼 시작은 가장 이른 날, 끝은 가장 늦은 날로 본다
+    since,until=lambda e:lohi(life[e][0])[0] or MIND,lambda e:lohi(life[e][1])[1] or MAXD
     src={e:shape(e) for e in sorted(ENDS) if shape(e) and len(shape(e))>1}
     new,log,stay=seat_all(src,ENDS,NODE_GRP,RIDES,seat_dot,overlaps,lambda a,b:bool(lines_of[a]&lines_of[b]),lambda a,b:a not in osm or b in osm,now,
         lambda a,b,g:any(o_ in lines_of[b] for l_ in lines_of[a] for o_,_,_ in LINKS.get((g,l_),())),
-        lambda y,a,b:(life[y][0] or '')<=max(life[a][0] or '',life[b][0] or '') and until(y)>=min(until(a),until(b)))
+        lambda y,a,b:since(y)<=max(since(a),since(b)) and until(y)>=min(until(a),until(b)))
     SEAT.update({e:c for e,c in new.items() if c!=src[e]});AUDIT['seat_cut'],AUDIT['seat_stay']=log,stay
     print('역 점에 맞춘 칸 경계',len(log),'다 맞추지 못한 끝',dict(collections.Counter(x['why'] for x in stay)))
 TAPER_K,TAPER_FRAC,TAPER_MIN=2.5,.45,1.2
