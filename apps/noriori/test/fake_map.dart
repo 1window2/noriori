@@ -50,6 +50,9 @@ final class FakeMap extends MapLibrePlatform {
   /// 이 층에 보내는 필터는 실패한다
   final broken = <String>{};
 
+  /// 이 층의 보임·속성, 이 출처, 이 그림은 보내도 실패한다
+  final refused = <String>{};
+
   /// 앞으로 이만큼의 [addImage]가 실패한다
   int imageFailures = 0;
 
@@ -83,6 +86,10 @@ final class FakeMap extends MapLibrePlatform {
 
   Future<void> _call() async {
     if (gone) throw MissingPluginException('지도가 닫혔다');
+  }
+
+  void _refuse(String id) {
+    if (refused.contains(id)) throw PlatformException(code: 'layer', message: id);
   }
 
   @override
@@ -148,6 +155,7 @@ final class FakeMap extends MapLibrePlatform {
     await _call();
     if (imageGate case final gate?) await gate.future;
     await _call();
+    _refuse(name);
     if (imageFailures > 0) {
       imageFailures--;
       throw PlatformException(code: 'image', message: name);
@@ -168,6 +176,7 @@ final class FakeMap extends MapLibrePlatform {
   @override
   Future<void> setLayerVisibility(String layerId, bool visible) async {
     await _call();
+    _refuse(layerId);
     this.visible[layerId] = visible;
     sent.add((layerId, visible));
   }
@@ -175,12 +184,14 @@ final class FakeMap extends MapLibrePlatform {
   @override
   Future<void> setLayerProperties(String layerId, Map<String, dynamic> properties) async {
     await _call();
+    _refuse(layerId);
     this.properties[layerId] = properties;
   }
 
   @override
   Future<void> setGeoJsonSource(String sourceId, Map<String, dynamic> geojson) async {
     await _call();
+    _refuse(sourceId);
     sources[sourceId] = geojson;
     fed.add(sourceId);
   }

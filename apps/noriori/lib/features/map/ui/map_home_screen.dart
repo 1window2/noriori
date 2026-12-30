@@ -23,12 +23,14 @@ import '../layer_memo.dart';
 import '../fit_camera.dart';
 import '../japan_land_boxes.g.dart';
 import '../map_style.dart';
+import '../mercator.dart';
 import 'map_home_panels.dart';
 import 'map_legend_sheet.dart';
 import 'map_overlay.dart';
 import 'map_style_picker.dart';
 import 'marker_images.dart';
 import 'split_marker.dart';
+import 'spotlight_painter.dart';
 
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
 abstract interface class MapPaintPort {
@@ -105,7 +107,7 @@ final class MapFeature {
   final String? name;
 }
 
-/// 손가락 범위(반폭, dp). 통합 노드의 안쪽 범위는 원 반지름 7 + 테 + 여유 4dp다.
+/// 손가락 범위(반폭, dp). 통합 노드의 안쪽 범위는 가장 큰 탄 표시의 바깥 반지름 6.5(반지름 5 + 테 1.5, [markRadius]·[markStroke])에 여유 5.5를 더한 것이다.
 const tapReach = 16.0;
 const hubCoreReach = 12.0;
 
@@ -211,6 +213,40 @@ final class _MapShot {
 
 /// 마지막으로 칠한 해와 구간, 그 갈래. 탄 점의 색과 「승차만」의 역이 이것을 따른다 (DESIGN §5.3)
 typedef _Painted = ({int? year, Set<int> edges, RiddenEdgeTones tones});
+
+/// [SpotlightPainter]가 지금 지도에 닿는 길
+final class _SpotCanvas implements SpotlightCanvas {
+  const _SpotCanvas(this._screen, this._map);
+
+  final _MapHomeScreenState _screen;
+  final MapLibreMapController _map;
+
+  @override
+  Future<bool> filter(String layer, Object filter) => _screen._setFilter(_map, layer, filter);
+
+  @override
+  Future<bool> visible(String layer, bool on) => _screen._setVisible(_map, layer, on);
+
+  @override
+  Future<bool> properties(String layer, Map<String, Object> properties) =>
+      _screen._sendLayer(_map, () => _screen._sent.paint(layer, properties, () => _map.setLayerProperties(layer, _typed(properties))));
+
+  @override
+  Future<bool> source(String id, Map<String, Object> geojson) => _screen._sendLayer(_map, () => _map.setGeoJsonSource(id, geojson));
+
+  @override
+  Future<bool> image(String name, Future<Uint8List> Function() draw) => _screen._sendLayer(_map, () async {
+        final png = await draw();
+        _screen._checkStyle(_map);
+        await _map.addImage(name, png);
+      });
+
+  static LayerProperties _typed(Map<String, Object> properties) => switch (properties.keys.first.split('-').first) {
+        'line' => LineLayerProperties.fromJson(properties),
+        'circle' => CircleLayerProperties.fromJson(properties),
+        _ => SymbolLayerProperties.fromJson(properties),
+      };
+}
 
 /// 패널 위 끝에서 이만큼 안쪽이면 고른 역이 가린 것으로 본다.
 const revealMargin = 40.0;
@@ -442,9 +478,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 스포트라이트의 역만 고른다. 대상이 아닌 역·선로와 빈 곳을 누르면 고른 역을 놓는다
   Future<void> _tappedSpot(MapLibreMapController map, Future<List<Object?>> Function(List<String> layers, double reach) within) async {
-    final shape = _spotShown;
+    final shape = _spotlight.shown;
     if (shape == null) return;
-    final hits = _spotPlan.hitNodes;
+    final hits = _spotlight.hitNodes;
     final zoom = map.cameraPosition?.zoom ?? 0;
     final layers = [
       for (final layer in [spotEndLayer, spotStopLayer, spotPartialLayer, if (zoom >= shape.active.passingMinZoom) spotPassLayer]) ...[
@@ -547,19 +583,23 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 이번 갱신에서 층 하나가 받지 않은 첫 까닭. 갱신이 끝나면 한 번만 적는다
   Object? _layerFailure;
 
-  /// 층 하나에 보낸다. 그 층이 실패해도 나머지 층은 이어서 보낸다. 지도가 닫혔거나 스타일이 바뀐 때만 멈춘다
-  Future<void> _sendLayer(MapLibreMapController map, Future<void> Function() send) async {
+  /// 층 하나에 보낸다. 그 층이 실패해도 나머지 층은 이어서 보낸다. 지도가 닫혔거나 스타일이 바뀐 때만 멈춘다.
+  /// 지도가 받았으면 참이다
+  Future<bool> _sendLayer(MapLibreMapController map, Future<void> Function() send) async {
     _checkStyle(map);
+    var sent = true;
     try {
       await send();
     } on Object catch (error) {
       _checkStyle(map);
       _layerFailure ??= error;
+      sent = false;
     }
     _checkStyle(map);
+    return sent;
   }
 
-  Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) =>
+  Future<bool> _setFilter(MapLibreMapController map, String layer, Object filter) =>
       _sendLayer(map, () => _sent.filter(layer, filter, () => map.setFilter(layer, filter)));
 
   /// 승차 선의 필터. 폐역 이름이 비킬 자리([rideBlockerLayer])도 같은 선을 고른다
@@ -568,7 +608,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setFilter(map, '${rideBlockerLayer(line)}$suffix', filter);
   }
 
-  Future<void> _setVisible(MapLibreMapController map, String layer, bool on) =>
+  Future<bool> _setVisible(MapLibreMapController map, String layer, bool on) =>
       _sendLayer(map, () => _sent.visible(layer, on, () => map.setLayerVisibility(layer, on)));
 
   /// 마지막으로 칠한 것. 아직 칠하지 않았으면 null이다
@@ -707,7 +747,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$stationClosedNameLayer$suffix', shot.showNames && showClosed && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', shot.showNames && solo != null);
     }
-    await _applyBackdrop(map, spot: spot, showClosed: showClosed);
+    await _spotlight.backdrop(_SpotCanvas(this, map), spot: spot, showClosed: showClosed, suffixes: _suffixes);
     // 승강장·연결선·간접 환승선은 rail-osm에도 같은 층이 있다
     for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) for (final id in osmTransferLayers) '$id$osmSuffix']) {
       await _setFilter(
@@ -803,120 +843,40 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   static const _roadNumbers = {trunkNumberLayer, motorwayNumberLayer};
 
-  /// 배경의 역·승강장·연결선이 꺼져 있을 수 있는가. 켜 둔 채면 보통 지도에서 보낼 것이 없다
-  bool _backdropHidden = false;
-
-  /// 스포트라이트의 배경: 흐린 철도망을 켜고 역 점·승강장·연결선을 끈다. 끝나면 되돌린다
-  Future<void> _applyBackdrop(MapLibreMapController map, {required bool spot, required bool showClosed}) async {
-    if (!spot && !_backdropHidden) return;
-    _backdropHidden = true;
-    for (final suffix in _suffixes) {
-      await _setVisible(map, '$railDimLayer$suffix', spot);
-      await _setVisible(map, '$railClosedDimLayer$suffix', spot && showClosed);
-      for (final (id, twin) in spotHiddenLayers) {
-        if (suffix.isEmpty || twin) await _setVisible(map, '$id$suffix', !spot);
-      }
-    }
-    _backdropHidden = spot;
-  }
-
-  /// 지금 그린 대상과 그 층의 값. 누른 점을 역으로 바꿀 때도 쓴다
-  SpotlightShape? _spotShown;
-  SpotlightPlan _spotPlan = SpotlightPlan.none;
-
-  /// 지도에 스포트라이트가 남아 있을 수 있는가
-  bool _spotDrawn = false;
-
-  /// 지금 스타일에 올린 고리·캡슐 그림의 이름
-  Set<String> _spotImages = {};
-
-  /// 저배율 역 점과 기준역 출처에 마지막으로 채운 것
-  (SpotlightShape, String)? _spotSources;
+  /// 지도에 스포트라이트를 보내고 무엇이 남았는지 기억한다
+  final _spotlight = SpotlightPainter();
 
   /// 대상의 선·역·기준역을 그린다. 다 읽지 못했거나 끝났으면 비운다
   Future<void> _applySpot(MapLibreMapController map, _MapShot shot) async {
+    final canvas = _SpotCanvas(this, map);
     final shape = shot.spot?.shape, places = shot.spot?.places;
     if (shape == null || places == null) {
-      if (!_spotDrawn) return;
-      _spotShown = null;
-      await _sendPlan(map, _spotPlan = SpotlightPlan.none);
-      for (final source in [spotFarSource, spotAnchorSource]) {
-        await _sendLayer(map, () => map.setGeoJsonSource(source, emptyGeoJson));
-      }
-      _spotSources = null;
-      _spotDrawn = false;
+      await _spotlight.clear(canvas, suffixes: _suffixes);
+      if (shot.spot == null) _dropSpotImages();
       return;
     }
-    _spotDrawn = true;
     final tokens = _styleTokens ?? context.tokens;
-    final dark = isDarkMapTokens(tokens);
     final language = LocaleSettings.currentLocale;
     final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
     final network = ref.read(networkProvider);
     final anchor = shape.anchorHasPosition ? shape.matchedAnchorNodeId ?? shape.anchorNodeId : null;
     final names = await ref.read(mapPlacesProvider).namesOf({...shape.active.stops, ...shape.active.partialStops, ?anchor});
     _checkStyle(map);
-    var pill = '';
-    if (anchor != null) {
-      pill = spotPillImage(anchor, shape.anchorRole, dark: dark, language: language.languageCode, ratio: ratio);
-      final ring = spotRingOf(shape.anchorRole);
-      // 그림을 다 올린 뒤에 그 이름을 쓰는 출처와 속성을 보낸다
-      for (final large in const [false, true]) {
-        await _addSpotImage(map, spotRingImage(ring, large: large, dark: dark), () => spotRingPng(ring, large: large, tokens: tokens, ratio: ratio));
-      }
-      await _addSpotImage(
-        map,
-        pill,
-        () => spotPillPng(names[anchor] ?? '', _pillOf(shape.anchorRole), tokens: tokens, ratio: ratio, locale: language.flutterLocale),
-      );
-    }
-    final plan = SpotlightPlan.of(shape, network: network, tokens: tokens, places: places, picked: shot.spot?.picked, pill: pill);
-    final key = (shape, pill + language.languageCode);
-    if (_spotSources != key) {
-      await _sendLayer(map, () async {
-        await map.setGeoJsonSource(spotFarSource, spotFarGeoJson(shape, network: network, places: places, names: names));
-        await map.setGeoJsonSource(spotAnchorSource, spotAnchorGeoJson(shape, network: network, places: places, pill: pill, dark: dark));
-        _spotSources = key;
-      });
-    }
-    await _sendPlan(map, plan);
-    _spotShown = shape;
-    _spotPlan = plan;
+    await _spotlight.draw(
+      canvas,
+      (shape: shape, places: places, picked: shot.spot?.picked, network: network, names: names, tokens: tokens, language: language, ratio: ratio),
+      suffixes: _suffixes,
+    );
   }
 
-  static SpotPill _pillOf(AnchorRole? role) => switch (role) {
-        AnchorRole.stop || AnchorRole.partial => SpotPill.stop,
-        AnchorRole.pass || AnchorRole.unknown => SpotPill.outlined,
-        AnchorRole.outside || null => SpotPill.faint,
-      };
+  /// 기준역 그림을 비우려고 스타일을 다시 실은 횟수. 스타일 글에 들어가 엔진이 새 스타일로 본다
+  int _styleRevision = 0;
 
-  Future<void> _addSpotImage(MapLibreMapController map, String name, Future<Uint8List> Function() draw) async {
-    if (_spotImages.contains(name)) return;
-    await _sendLayer(map, () async {
-      final png = await draw();
-      _checkStyle(map);
-      await map.addImage(name, png);
-      _spotImages.add(name);
-    });
+  /// 쌓인 기준역 그림이 상한을 넘었으면 스포트라이트가 꺼진 지금 스타일을 다시 실어 비운다. 층의 보임과 필터는 새 스타일이 이어받는다
+  void _dropSpotImages() {
+    if (!mounted || _spotlit || !_styleReady || !_spotlight.crowded) return;
+    setState(() => _styleRevision++);
   }
-
-  /// 색과 그림을 먼저, 고르는 것을 나중에 보낸다: 앞 대상의 색으로 새 선이 비치지 않는다
-  Future<void> _sendPlan(MapLibreMapController map, SpotlightPlan plan) async {
-    final osm = ref.read(osmTilesProvider) != null;
-    bool there(String id) => osm || !id.endsWith(osmSuffix);
-    for (final MapEntry(key: id, value: properties) in plan.properties.entries) {
-      if (there(id)) await _sendLayer(map, () => _sent.paint(id, properties, () => map.setLayerProperties(id, _layerProperties(properties))));
-    }
-    for (final MapEntry(key: id, value: filter) in plan.filters.entries) {
-      if (there(id)) await _setFilter(map, id, filter);
-    }
-  }
-
-  static LayerProperties _layerProperties(Map<String, Object> properties) => switch (properties.keys.first.split('-').first) {
-        'line' => LineLayerProperties.fromJson(properties),
-        'circle' => CircleLayerProperties.fromJson(properties),
-        _ => SymbolLayerProperties.fromJson(properties),
-      };
 
   /// 마지막으로 GeoJSON 출처에 채운 단독 보기 상태 키. 같은 값이면 DB를 다시 읽지 않는다.
   String? _soloLabelsKey;
@@ -1130,6 +1090,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       ref.watch(glyphsProvider),
       tokens,
       ref.watch(languageProvider),
+      _styleRevision,
     );
     if (key == _styleKey) return _style;
     _styleKey = key;
@@ -1160,6 +1121,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         final shape? => SpotlightPlan.of(shape, network: ref.read(networkProvider), tokens: tokens).properties,
         _ => const {},
       },
+      revision: _styleRevision,
     );
   }
 
@@ -1308,7 +1270,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     try {
       final seen = await map.getVisibleRegion();
       final width = seen.northeast.longitude - seen.southwest.longitude;
-      final want = size.width / (512 * math.pow(2, camera.zoom)) * 360;
+      final want = size.width / worldSize(camera.zoom) * 360;
       if (!latest()) return null;
       if (width <= 0) return moved;
       final off = math.log(want / width) / math.ln2;
@@ -1375,7 +1337,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       top: _overlayBottom(),
       bottom: widget.sheetHeight,
       // 오른쪽 아래 지도 스타일·전국 보기 단추 줄(오른쪽 14 + 단추 48 + 틈 8). 넓게 본 지도에서 일본이 그 뒤에만 걸치면 보정한다
-      right: 14 + 48 + 8,
+      right: MapOverlay.toolsWidth,
       boxes: japanLandBoxes,
     );
     if (to == null) return;
@@ -1397,7 +1359,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       final now = await map.queryCameraPosition();
       if (!latest() || now == null || _touches != touched) return;
       // 목표 배율에서 4포인트·배율 0.05 넘게 어긋나면 끊긴 것이다
-      final slack = 4 / (512 * math.pow(2, to.zoom)) * 360;
+      final slack = 4 / worldSize(to.zoom) * 360;
       final off = (now.target.latitude - to.target.latitude).abs() > slack ||
           (now.target.longitude - to.target.longitude).abs() > slack ||
           (now.zoom - to.zoom).abs() > 0.05;
@@ -1617,9 +1579,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     ];
   }
 
-  /// 오른쪽 아래 단추 줄의 폭(오른쪽 14 + 단추 48 + 틈 8)
-  static const _toolsWidth = 14.0 + 48 + 8;
-
   /// 활성 갈래를 위 안전 여백과 카드 사이에 맞춘다. 끝 역이나 기준역이 오른쪽 단추 뒤에 들면 그만큼 비우고 다시 맞춘다
   Future<void> _fitSpot() async {
     final shape = ref.read(spotlightShapeProvider).value;
@@ -1653,21 +1612,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           marks: [for (final spot in labelled) _labelMark((node: spot.node, lat: spot.lat, lon: spot.lon, name: names[spot.node] ?? ''))],
         );
     var camera = fit(16);
-    final tools = Rect.fromLTRB(size.width - _toolsWidth, size.height - sheet - 14 - 48 * 3 - 8 * 3, size.width, size.height - sheet);
-    if (labelled.any((spot) => tools.contains(_screenAt(spot.lat, spot.lon, camera, size)))) camera = fit(_toolsWidth);
+    final tools = Rect.fromLTRB(size.width - MapOverlay.toolsWidth, size.height - sheet - MapOverlay.toolsHeight(3), size.width, size.height - sheet);
+    if (labelled.any((spot) => tools.contains(screenPoint(spot.lat, spot.lon, camera, size)))) camera = fit(MapOverlay.toolsWidth);
     final at = await _moveTo(camera, size);
     if (at != null && _spotFitted != null) _spotFitted = (at: at, size: size, sheet: sheet, touches: _touches);
-  }
-
-  /// 돌리거나 기울이지 않는 지도에서 그 자리가 놓이는 화면의 점
-  static Offset _screenAt(double lat, double lon, ({double lat, double lon, double zoom}) camera, Size size) {
-    final world = 512 * math.pow(2, camera.zoom);
-    double y(double lat) {
-      final r = lat * math.pi / 180;
-      return (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2;
-    }
-
-    return size.center(Offset.zero) + Offset((lon - camera.lon) / 360 * world, (y(lat) - y(camera.lat)) * world);
   }
 
   /// 갈래를 바꿨다. 그 갈래만의 역이 하나라도 보이면 지도를 그대로 둔다
@@ -1679,7 +1627,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted || !_spotlit || now == null || size == null) return;
     final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width, size.height - widget.sheetHeight);
     final camera = (lat: now.target.latitude, lon: now.target.longitude, zoom: now.zoom);
-    if (spots.any((spot) => view.contains(_screenAt(spot.lat, spot.lon, camera, size)))) return;
+    if (spots.any((spot) => view.contains(screenPoint(spot.lat, spot.lon, camera, size)))) return;
     await _fitSpot();
   }
 
@@ -1700,7 +1648,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       width: size.width,
       height: size.height,
       left: 48,
-      right: _toolsWidth,
+      right: MapOverlay.toolsWidth,
       top: MediaQuery.paddingOf(context).top + 48,
       bottom: widget.sheetHeight + 48,
       minZoom: outside ? outsideAnchorZoom : 9,
@@ -1708,8 +1656,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     );
     // 이웃이 아주 멀어 다 들지 않으면 기준역이 가운데다
     final anchor = spots.where((spot) => spot.node == shape.matchedAnchorNodeId).firstOrNull;
-    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width - _toolsWidth, size.height - widget.sheetHeight - 32);
-    final keep = anchor == null || view.contains(_screenAt(anchor.lat, anchor.lon, camera, size));
+    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width - MapOverlay.toolsWidth, size.height - widget.sheetHeight - 32);
+    final keep = anchor == null || view.contains(screenPoint(anchor.lat, anchor.lon, camera, size));
     _spotFitted = null;
     await _animateTo(
       CameraPosition(target: keep ? LatLng(camera.lat, camera.lon) : LatLng(anchor.lat, anchor.lon), zoom: camera.zoom),
@@ -1853,8 +1801,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               _styleReady = true;
               _sent = LayerMemo();
               _soloLabelsKey = null;
-              _spotImages = {};
-              _spotSources = null;
+              _spotlight.styleLoaded();
               _imageTries = 0;
               _heatPainted = true;
               unawaited(_sendLabels());

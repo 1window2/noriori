@@ -53,6 +53,8 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
     });
     final loaded = ref.watch(spotlightCardProvider);
     final card = loaded.value;
+    final shape = ref.watch(spotlightShapeProvider);
+    final failed = loaded.hasError || shape.hasError;
     final t = context.t.spotlight;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
@@ -101,11 +103,11 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
                             if (card != null) ...[
                               Flexible(child: SingleChildScrollView(child: _Body(card: card, open: _open, onToggle: () => setState(() => _open = !_open)))),
                               _Foot(card: card, picked: picked),
-                            ] else if (!loaded.isLoading && !ref.watch(spotlightShapeProvider).isLoading)
-                              // 그릴 선로가 없는 대상이다
+                            ] else if (failed || !loaded.isLoading && !shape.isLoading)
+                              // 읽지 못했거나, 그릴 선로가 없는 대상이다
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, 16),
-                                child: NoticeText(t.noPosition, style: text.bodyMedium),
+                                child: NoticeText(failed ? context.t.app.loadFailed : t.noPosition, style: text.bodyMedium),
                               )
                             else
                               const SizedBox(height: 96),
@@ -327,9 +329,18 @@ class _Foot extends ConsumerWidget {
 
   void _record(BuildContext context, WidgetRef ref) {
     final from = card.shape.matchedAnchorNodeId;
+    final target = card.target;
     switch (card.shape.ref) {
       case SpotLine(:final lineId):
-        recordLine(context, ref, lineId: lineId, fromNode: from, dateUnknown: card.closed);
+        // 역 상세의 줄에서 왔으면 그 줄을 눌렀을 때와 같은 것을 연다
+        recordLine(
+          context,
+          ref,
+          lineId: lineId,
+          routeId: target.routeId,
+          fromNode: target.routeId == null ? from : target.anchorNodeId,
+          dateUnknown: card.closed || target.dateUnknown,
+        );
       case SpotService(:final serviceId):
         openService(context, serviceId, from: from);
       case SpotTrain(:final trainId):

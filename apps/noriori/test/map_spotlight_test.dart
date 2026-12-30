@@ -5,6 +5,7 @@ import 'dart:math' show Point;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 import 'package:noriori/app/session_providers.dart';
@@ -12,9 +13,11 @@ import 'package:noriori/app/spotlight_provider.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/map/map_filters.dart';
 import 'package:noriori/features/map/map_layer_ids.dart';
+import 'package:noriori/features/map/map_style.dart' show railStyle;
 import 'package:noriori/features/map/spotlight_layers.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/map/ui/map_legend_sheet.dart';
+import 'package:noriori/features/map/ui/spotlight_painter.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart' show stationPanelProvider;
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/map_spotlight_card.dart';
@@ -73,8 +76,8 @@ void main() {
   final t = AppLocale.ko.buildSync();
 
   Future<void> onMap(WidgetTester tester, Future<void> Function(StationApp app) body,
-      {Size size = const Size(390, 844), AppLocale locale = AppLocale.ko, double scale = 1}) async {
-    final app = await pumpStationApp(tester, rig, size: size, locale: locale, scale: scale);
+      {Size size = const Size(390, 844), AppLocale locale = AppLocale.ko, double scale = 1, List<Override> overrides = const []}) async {
+    final app = await pumpStationApp(tester, rig, size: size, locale: locale, scale: scale, overrides: overrides);
     try {
       await body(app);
     } finally {
@@ -458,6 +461,108 @@ void main() {
       });
     });
 
+    testWidgets('끝낼 때 층 몇 개가 받지 않으면 다음 갱신이 다시 되돌리고, 다 되돌린 뒤에는 보내지 않는다', skip: noPack != null, (tester) async {
+      await onMap(tester, (app) async {
+        final solo = app.container.read(soloLineIdProvider.notifier);
+        await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+        app.map.broken.add(spotCoreLayer);
+        app.map.refused.addAll([stationLayer, spotAnchorSource]);
+        await tester.tap(keyed('spotlight-close'));
+        await app.settle(50);
+        expect(app.map.visible[stationLayer], isFalse);
+        expect(_empty(app.map.filters[spotCoreLayer]), isFalse);
+        expect(app.map.sources[spotAnchorSource]!['features'], isNotEmpty);
+        expect(app.map.visible[railDimLayer], isFalse, reason: '받은 층은 바로 되돌아온다');
+
+        app.map.broken.clear();
+        app.map.refused.clear();
+        solo.set('l_nara_line');
+        await app.settle(40);
+        expect(app.map.visible[stationLayer], isTrue);
+        expect(_empty(app.map.filters[spotCoreLayer]), isTrue);
+        expect(app.map.sources[spotAnchorSource]!['features'], isEmpty);
+
+        app.map.sent.clear();
+        app.map.fed.clear();
+        solo.set(null);
+        await app.settle(40);
+        expect([for (final (layer, _) in app.map.sent) if (layer.startsWith('spot-')) layer], isEmpty);
+        expect(app.map.fed, isNot(contains(spotAnchorSource)));
+      });
+    });
+
+    for (final lost in const ['캡슐', '고리']) {
+      testWidgets('기준역의 $lost 그림을 올리지 못하면 그 그림을 쓰는 층을 비워 두고, 다음 갱신이 그림부터 다시 올려 채운다', skip: noPack != null, (tester) async {
+        await onMap(tester, (app) async {
+          final image = lost == '캡슐'
+              ? spotPillImage('n_kyoto', AnchorRole.stop, dark: false, language: 'ko', ratio: 1)
+              : spotRingImage(spotRingOf(AnchorRole.stop), large: true, dark: false);
+          bool drawn(String layer) => !_empty(app.map.filters[layer]) || !_empty(app.map.filters[spotHubLayer(layer)]);
+          app.map.refused.add(image);
+          await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+          expect(app.map.images, isNot(contains(image)));
+          expect(_empty(app.map.filters[spotCoreLayer]), isFalse, reason: '선은 그린다');
+          expect(drawn(spotAnchorPillLayer), isFalse);
+          expect(drawn(spotAnchorRingLayer), isFalse);
+
+          app.map.refused.clear();
+          app.map.fed.clear();
+          await app.tapMap({'node': app.shape.active.ends.firstWhere((node) => node != 'n_kyoto')}, layer: spotFarDotLayer);
+          await app.settle(30);
+          expect(app.map.fed.where((name) => name == image), hasLength(1), reason: '못 올린 그림만 다시 올린다');
+          expect(app.map.fed.lastIndexOf(spotAnchorSource), greaterThan(app.map.fed.indexOf(image)), reason: '그림 뒤에 출처를 다시 채운다');
+          expect(drawn(spotAnchorPillLayer), isTrue);
+          expect(drawn(spotAnchorRingLayer), isTrue);
+        });
+      });
+    }
+
+    testWidgets('기준역 그림이 상한을 넘게 쌓이면 스포트라이트를 끝낸 뒤에 스타일을 다시 실어 비운다', skip: noPack != null, (tester) async {
+      await onMap(tester, (app) async {
+        List<String> styles() => [for (final update in app.map.updates) if (update['styleString'] case final String style) style];
+        await app.spot(const MapSpotlightTarget(ref: _sanyo));
+        final stops = app.shape.active.stops.toList();
+        expect(stops.length, greaterThan(SpotlightPainter.imageLimit));
+        final spot = app.container.read(spotlightProvider.notifier);
+        for (final node in stops) {
+          spot.show(MapSpotlightTarget(ref: _sanyo, anchorNodeId: node));
+          await app.settle(4);
+        }
+        await app.settle(40);
+        expect(app.map.images.where((name) => name.startsWith('spot-')).toSet().length, greaterThan(SpotlightPainter.imageLimit));
+        expect(styles(), isEmpty, reason: '보고 있는 동안에는 다시 싣지 않는다');
+
+        await tester.tap(keyed('spotlight-close'));
+        await app.settle(50);
+        expect(styles(), hasLength(1));
+        expect(styles().single, contains('"noriori:revision":1'));
+        app.map.styleLoaded();
+        await app.settle(50);
+
+        // 새 스타일에는 그림이 없다. 다시 올리고, 끝내도 또 싣지 않는다
+        app.map.fed.clear();
+        await app.spot(MapSpotlightTarget(ref: _sanyo, anchorNodeId: stops.first));
+        expect(app.map.fed.where((name) => name.startsWith('spot-pill')), isNotEmpty);
+        await tester.tap(keyed('spotlight-close'));
+        await app.settle(50);
+        expect(styles(), hasLength(1));
+      });
+    });
+
+    testWidgets('대상을 읽지 못하면 읽지 못했다고 적는다. 그릴 선로가 없는 대상은 「위치 미상」이다', skip: noPack != null, (tester) async {
+      Finder within(String text) => find.descendant(of: find.byType(MapSpotlightCard), matching: shown(text));
+      await onMap(tester, (app) async {
+        await app.spot(const MapSpotlightTarget(ref: SpotLine('l_none')));
+        expect(within(t.spotlight.noPosition), findsOneWidget);
+        expect(within(t.app.loadFailed), findsNothing);
+      });
+      await onMap(tester, overrides: [spotlightResolverProvider.overrideWith((ref) => throw StateError('읽지 못했다'))], (app) async {
+        await app.spot(const MapSpotlightTarget(ref: _sanyo));
+        expect(within(t.app.loadFailed), findsOneWidget);
+        expect(within(t.spotlight.noPosition), findsNothing);
+      });
+    });
+
     for (final (failures, tries) in const [(2, true), (50, false)]) {
       testWidgets('표식 그림이 $failures번 실패하면 ${tries ? '다시 올려 채운다' : '세 번만 해 보고 지도는 그대로 그린다'}', skip: noPack != null, (tester) async {
         await onMap(tester, (app) async {
@@ -514,6 +619,25 @@ void main() {
       expect(dots(), isNotEmpty);
       expect(app.map.visible[soloStationDotLayer], isTrue);
     });
+  });
+
+  test('기준역 고리는 어느 배율에서나 시종착 점의 테까지 드러낸다', () {
+    double at(List<double> values, double zoom) {
+      const stops = [4.0, 8.0, 11.0, 14.0, 17.0];
+      final i = stops.lastIndexWhere((stop) => stop <= zoom).clamp(0, stops.length - 2);
+      return values[i] + (values[i + 1] - values[i]) * (zoom - stops[i]) / (stops[i + 1] - stops[i]);
+    }
+
+    final layers = (jsonDecode(railStyle(tiles: 'rail.pmtiles', tokens: AppTokens.light)) as Map)['layers'] as List;
+    final paint = layers.cast<Map<String, Object?>>().firstWhere((layer) => layer['id'] == spotEndLayer)['paint']! as Map;
+    final end = [for (final (i, value) in (paint['circle-radius']! as List).indexed) if (i > 3 && i.isEven) (value as num).toDouble()];
+    expect(end, hasLength(5));
+    for (var zoom = 4.0; zoom <= 17; zoom += 0.25) {
+      final image = zoom < spotTileMinZoom ? spotRingImageRadius.small : spotRingImageRadius.large;
+      final radius = at(spotRingRadii, zoom);
+      final inner = radius - (spotRingStroke / 2 + spotRingGap) * radius / image;
+      expect(inner, greaterThanOrEqualTo(at(end, zoom) + spotEndStroke - .001), reason: 'z$zoom');
+    }
   });
 
   test('스포트라이트의 색: 정차역은 글자색 테, 통과역은 흐린 점이고 테가 없다', () {

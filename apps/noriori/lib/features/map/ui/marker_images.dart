@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../app/graphics.dart';
 import '../../../app/theme/app_theme.dart' show appFontFamily;
 import '../../../app/theme/tokens.dart';
-import '../map_style.dart' show SpotRing, hubBlockerRadius, markStroke, spotPillFontSize, spotRingImageRadius;
+import '../map_style.dart' show SpotRing, hubBlockerSide, spotPillFontSize, spotRingGap, spotRingImageRadius, spotRingStroke;
 
 /// 꼬리 그림. 위로 갈수록 사라지는 점선이다. 16dp를 세 배로 그린다.
 /// 지도 라이브러리가 PNG를 화면 배율로 읽으므로 3배 화면에서 제 크기다.
@@ -26,9 +26,9 @@ Future<Uint8List> markerTailImage(Color color) {
   });
 }
 
-/// 통합 노드 원 자리 차단 그림. 지름에 테를 더한 크기의 투명한 정사각형이다. 기기 배율로 그린다
+/// 통합 노드 원 자리 차단 그림. 원과 그 바깥의 테가 다 드는 투명한 정사각형([hubBlockerSide])이다. 기기 배율로 그린다
 Future<Uint8List> hubBlankImage(double ratio) {
-  final side = ((hubBlockerRadius * 2 + markStroke) * ratio).ceil();
+  final side = (hubBlockerSide * ratio).ceil();
   return recordToPng(side, side, (_) {});
 }
 
@@ -54,7 +54,7 @@ Future<Uint8List> roadNumberPng({required int length, required Color fill, requi
 
 /// 기준역 고리: 종이색 분리 고리 위의 먹색 주 고리. 정차는 실선, 통과는 점선이고 경로 밖은 안 탄 선의 회색 실선이다. 기기 배율로 그린다
 Future<Uint8List> spotRingPng(SpotRing ring, {required bool large, required AppTokens tokens, required double ratio}) {
-  const stroke = 2.5, gap = 1.5;
+  const stroke = spotRingStroke, gap = spotRingGap;
   final radius = (large ? spotRingImageRadius.large : spotRingImageRadius.small) * ratio;
   var side = (2 * (radius + (stroke / 2 + gap) * ratio)).ceil() + 2;
   if (side.isOdd) side++;

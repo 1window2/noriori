@@ -1,13 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/spotlight_provider.dart';
+import 'package:noriori/features/map/ui/map_home_screen.dart';
+import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/controller/service_session_controller.dart';
 import 'package:noriori/features/record/controller/train_session_controller.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
+import 'package:noriori/features/record/ui/map_spotlight_card.dart';
 import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/features/record/ui/train_session_screen.dart';
+import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import 'real_pack_rig.dart';
@@ -209,6 +214,95 @@ void main() {
       await app.settle();
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
     });
+  });
+
+  group('스포트라이트의 「기록하기」', () {
+    /// 지도에서 바로 [target]을 비춘다.
+    Future<void> spot(StationApp app, MapSpotlightTarget target) async {
+      final home = find.byType(MapHomeScreen);
+      openSpotlight(app.tester.element(home), app.tester.state<ConsumerState>(home).ref, target);
+      await app.settle(50);
+      expect(keyed('spotlight-record'), findsOneWidget);
+    }
+
+    Future<void> onMap(WidgetTester tester, Future<void> Function(StationApp app) body) async {
+      final app = await pumpStationApp(tester, rig);
+      try {
+        await body(app);
+      } finally {
+        await app.close();
+      }
+    }
+
+    for (final (name, target, path, map) in const [
+      ('열차', MapSpotlightTarget(ref: SpotTrain('nt_haruka'), anchorNodeId: 'n_kyoto'), '/train/nt_haruka', 'train-map'),
+      ('운행 계통', MapSpotlightTarget(ref: SpotService('s_saikyo'), anchorNodeId: 'n_shinjuku'), '/service/s_saikyo', 'service-map'),
+    ]) {
+      testWidgets('$name: 연 화면에는 지도 단추가 없고, 뒤로 한 번이나 저장이면 보던 스포트라이트다', skip: noPack != null, (tester) async {
+        await onMap(tester, (app) async {
+          await spot(app, target);
+          for (final saves in const [false, true]) {
+            await tester.tap(keyed('spotlight-record'));
+            await app.settle(40);
+            expect(app.path, path);
+            expect(keyed(map), findsNothing, reason: '저장 $saves');
+            if (saves) {
+              if (name == '열차') {
+                final state = app.container.read(trainSessionProvider);
+                expect(app.container.read(trainSessionProvider.notifier).tap(state.rows.length - 1), TrainTap.done);
+              } else {
+                final state = app.container.read(serviceSessionProvider);
+                app.container.read(serviceSessionProvider.notifier).tap(state.stops.lastWhere((stop) => state.open.contains(stop.node) && stop.node != 'n_shinjuku'));
+              }
+              await app.settle(30);
+              final before = (await savedRides(app, rig)).length;
+              final save = find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save);
+              await tester.tap(name == '열차' ? keyed('train-save') : save);
+              await app.settle(60);
+              expect((await savedRides(app, rig)).length, greaterThan(before));
+            } else {
+              expect(await app.back(), isTrue);
+            }
+            await app.settle(20);
+            expect(app.path, '/map', reason: '저장 $saves');
+            expect(app.container.read(spotlightProvider), target, reason: '저장 $saves');
+            expect(find.byType(MapSpotlightCard), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        });
+      });
+    }
+
+    // 후카가와의 루모이 본선은 노선이 통째로 없어졌고, 카루이자와의 신에츠 본선은 이 구간만 없어지고 노선은 살아 있다
+    for (final (name, node, line) in const [('후카가와', 'n_fukagawa', 'l_rumoi_main_line'), ('카루이자와', 'n_karuizawa', 'l_shinetsu_main_line')]) {
+      testWidgets('이제 다니지 않는 줄에서 비춘 노선도 그 줄을 눌렀을 때와 같은 계통·출발역·날짜 모름으로 연다 ($name)', skip: noPack != null, (tester) async {
+        await openAt(tester, rig, '/station/$node', size: const Size(390, 3000), (app) async {
+          final row = keyed('station-line-$line');
+          (String?, String?, String?, String?) opened() {
+            final state = app.container.read(recordSessionProvider);
+            return (state.lineId, state.routeId, state.from?.node, state.dateInput);
+          }
+
+          await tester.tap(row);
+          await app.settle(40);
+          final direct = opened();
+          expect(direct.$1, line);
+          expect(direct.$2, isNotNull);
+          expect(direct.$3, node);
+          expect(direct.$4, isNull, reason: '날짜 모름');
+          await app.back();
+          await app.settle(20);
+
+          await tester.tap(find.descendant(of: row, matching: find.byIcon(Icons.map_outlined)));
+          await app.settle(50);
+          final target = app.container.read(spotlightProvider)!;
+          expect((target.routeId, target.dateUnknown), (direct.$2, true));
+          await tester.tap(keyed('spotlight-record'));
+          await app.settle(40);
+          expect(opened(), direct);
+        });
+      });
+    }
   });
 
   test('떠 둔 상태는 돌아온 뒤에만, 한 번만 준다', () {

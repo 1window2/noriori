@@ -2,9 +2,7 @@ import 'dart:async' show scheduleMicrotask, unawaited;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/gestures.dart' show VelocityTracker;
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -22,6 +20,7 @@ import 'map_panel_look.dart';
 import 'map_spotlight_card.dart';
 import 'station_body.dart';
 import 'station_panel_detent.dart';
+import 'station_panel_motion.dart';
 
 // 지도 아래의 패널 자리 (DESIGN §7.2·§7.5·§8.4). 이어서 타기 패널·역 상세 패널·스포트라이트 카드가 한 자리를 나눠 쓴다.
 //
@@ -41,7 +40,7 @@ class MapPanelHost extends ConsumerStatefulWidget {
   /// 끄는 동안에도 따라가는 높이. 지도의 오른쪽 단추가 패널 위 끝을 따라간다. 접힌 높이를 넘지 않는다.
   final ValueNotifier<double>? liveHeight;
 
-  /// 역 상세가 멈출 때마다 하나씩 는다. 지도가 고른 역이 가렸는지 다시 본다.
+  /// 역 상세가 다른 역이나 다른 높이로 멈출 때마다 하나씩 는다. 지도가 고른 역이 가렸는지 다시 본다.
   final ValueNotifier<int>? settled;
 
   /// 지도 위쪽 검색창·필터 칩의 아래 끝(안전 여백에서, dp). 펼친 역 상세가 칩을 자르지 않게 한다.
@@ -66,6 +65,9 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
 
   /// 마지막으로 멈춘 요약·접힘 높이.
   double? _rest;
+
+  /// 마지막으로 멈춤을 알린 역과 높이.
+  (StationTarget?, double)? _told;
 
   @override
   void initState() {
@@ -115,6 +117,10 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
     _rest = height;
     _tell();
     _cover(true);
+    // 목록만 굴러도 멈춘 것으로 온다. 역도 높이도 그대로면 지도가 다시 볼 것이 없다
+    final now = (ref.read(stationPanelProvider), height);
+    if (_told == now) return;
+    _told = now;
     if (widget.settled case final tick?) tick.value++;
   }
 
@@ -123,6 +129,7 @@ class _MapPanelHostState extends ConsumerState<MapPanelHost> {
       _mounted = false;
       _covering = false;
       _rest = null;
+      _told = null;
     });
     _tell();
   }
@@ -200,30 +207,7 @@ class StationPanel extends ConsumerStatefulWidget {
 /// 패널이 멈추는 높이(dp).
 typedef _Stops = ({double? peek, double half, double full, double box, bool toTop});
 
-/// 손이 닿은 동안의 기록. 처음 닿은 손가락만 따라간다.
-final class _Grab {
-  _Grab(PointerDownEvent event, {required this.px, required this.scrolled})
-      : pointer = event.pointer,
-        startY = event.position.dy,
-        y = event.position.dy,
-        tracker = VelocityTracker.withKind(event.kind)..addPosition(event.timeStamp, event.position);
-
-  final int pointer;
-  final double startY;
-  double y;
-  final VelocityTracker tracker;
-
-  /// 닿을 때의 높이.
-  final double px;
-
-  /// 목록이 굴러가 있었다.
-  bool scrolled;
-
-  /// 손을 뗄 때의 빠르기(dp/s, 아래가 양수).
-  double velocity = 0;
-}
-
-class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerProviderStateMixin {
+class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerProviderStateMixin implements PanelSurface {
   static const _barHeight = 56.0;
   static const _titleTop = 19.0;
 
@@ -258,8 +242,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   /// 처음으로 자리까지 올라왔다.
   bool _opened = false;
   bool _gone = false;
-  int _pointers = 0;
-  _Grab? _grab;
+  late final _motion = StationPanelMotion(this, this);
 
   /// 위 막대를 끌고 있다. 놓은 뒤 자리에 닿을 때까지 막대를 남긴다.
   bool _barHeld = false;
@@ -267,18 +250,6 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
 
   /// 고른 역이 바뀐 차례. 다 내려간 뒤의 마무리([_dismissed])가 그사이 새로 고른 역을 닫지 않게 견준다
   int _targets = 0;
-
-  /// 프로그램이 옮기는 중인 차례. 0이면 옮기지 않는다.
-  int _moving = 0;
-  int _moves = 0;
-  late final _drive = AnimationController.unbounded(vsync: this)..addListener(() => _step?.call());
-  VoidCallback? _step;
-
-  /// 손을 뗀 패널의 용수철. 임계 감쇠라 튀지 않는다.
-  static final _spring = SpringDescription.withDampingRatio(mass: 1, stiffness: 380, ratio: 1);
-
-  /// 자리에 이만큼 다가오면 손끝에 알린다.
-  static const _clickReach = 8.0;
 
   bool get _expandable => _stops != null && _stops!.full - _stops!.half > 0.5;
   bool get _summarizable => _stops?.peek != null;
@@ -321,7 +292,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     final back = old.hidden && !widget.hidden ? ref.read(spotlightReturnProvider).take<StationPanelDetent>(StationPanel.returnKey) : null;
     final target = widget.target;
     if (target == null) {
-      if (old.target != null) unawaited(_goTo(0));
+      if (old.target != null) _goTo(0);
       return;
     }
     if (back != null && back != _at) {
@@ -345,7 +316,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     noticeHeight.removeListener(_noticed);
     widget.overlay?.removeListener(_overlaid);
     _release();
-    _drive.dispose();
+    _motion.dispose();
     _sheet.dispose();
     super.dispose();
   }
@@ -358,7 +329,24 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     if (mounted) setState(() {});
   }
 
-  double get _px => _sheet.isAttached ? _sheet.pixels : 0;
+  @override
+  double get px => _sheet.isAttached ? _sheet.pixels : 0;
+
+  @override
+  void jumpTo(double px) {
+    if (_sheet.isAttached) _sheet.jumpTo((px / _stops!.box).clamp(0.0, 1.0));
+  }
+
+  @override
+  double get offset => switch (_scroll) { final scroll? when scroll.hasClients => scroll.offset, _ => 0 };
+
+  @override
+  void scrollTo(double offset) {
+    if (_scroll case final scroll? when scroll.hasClients) scroll.jumpTo(offset);
+  }
+
+  @override
+  bool get reduceMotion => MediaQuery.disableAnimationsOf(context);
 
   /// 패널이 움직였다. 손을 뗀 채 멈추는 자리에 닿으면 멈춘 것이다.
   void _followed() {
@@ -369,9 +357,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
       WidgetsBinding.instance.addPostFrameCallback((_) => _followed());
       return;
     }
-    final px = _px;
+    final px = this.px;
     void moving() => widget.onMoving(math.max(0, math.min(px, stops.half) - _notice));
-    if (_pointers > 0 || _moving != 0) return moving();
+    if (_motion.held || _motion.moving) return moving();
     if (px <= 0.5) {
       if (_opened) _dismissed();
       return;
@@ -398,72 +386,37 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     });
   }
 
-  /// 높이 [px]로 옮긴다. [flung]이면 손을 뗀 빠르기(dp/s, 위가 양수)를 이어받는 용수철이고, 목표에 다가오면 [onNear]를 한 번 부른다. 시트의 `animateTo`는 쓰지 않는다: 굴리던 관성이 끝나며 옮기기를 끊으면 중간에 선 채 끝났다는 소식도 오지 않는다.
-  Future<void> _goTo(double px, {double? flung, VoidCallback? onNear, bool dismiss = false}) async {
+  /// 높이 [px]로 옮긴다([StationPanelMotion.goTo]). 다 가면 멈춘 것을 알리고, 바닥이면 닫는다. [dismiss]면 고른 역이 있어도 닫는다.
+  void _goTo(double px, {double? flung, VoidCallback? onNear, bool dismiss = false}) {
     if (!mounted || !_sheet.isAttached || _stops == null) {
       if (px == 0 && mounted) _dismissed();
       return;
     }
-    final turn = _moving = ++_moves;
-    final from = _px;
-    var near = onNear;
-    void follow(double at) {
-      _jump(at);
-      if (near != null && (at - px).abs() <= _clickReach) {
-        near!();
-        near = null;
-      }
-    }
-
-    if (MediaQuery.disableAnimationsOf(context) || (from - px).abs() < 0.5) {
-      follow(px);
-    } else if (flung != null) {
+    unawaited(_motion.goTo(
+      px,
+      flung: flung,
       // 끌어 내린 목록은 패널과 함께 맨 위로 돌아온다
-      final scroll = _scroll, offset = scroll != null && scroll.hasClients && px < _stops!.full - 0.5 ? scroll.offset : 0.0;
-      void slide(double at) {
-        if (offset > 0 && scroll!.hasClients) scroll.jumpTo(offset * ((at - px) / (from - px)).clamp(0.0, 1.0));
-        follow(at);
-      }
-
-      _step = () {
-        final at = _drive.value;
-        // 세게 놓아도 자리를 지나치지 않는다
-        final past = from < px ? at >= px : at <= px;
-        slide(past ? px : at);
-        if (past) _drive.stop(canceled: false);
-      };
-      await _drive
-          .animateWith(SpringSimulation(_spring, from, px, flung, tolerance: const Tolerance(distance: 0.5, velocity: 20)))
-          .orCancel
-          .catchError((_) {});
-      if (mounted && turn == _moving) slide(px);
-    } else {
-      _step = () => follow(lerpDouble(from, px, Curves.easeOutCubic.transform(_drive.value))!);
-      _drive.value = 0;
-      // 손이 닿거나 다른 자리로 옮기면 여기서 끊긴다
-      await _drive.animateTo(1, duration: const Duration(milliseconds: 220)).orCancel.catchError((_) {});
-    }
-    if (!mounted || turn != _moving) return;
-    _moving = 0;
-    // 내려가는 사이 새 역을 골랐으면 그 역의 자리로 간다([didUpdateWidget])
-    if (px == 0) return dismiss || widget.target == null ? _dismissed() : null;
-    _followed();
-  }
-
-  void _jump(double px) {
-    if (_sheet.isAttached) _sheet.jumpTo((px / _stops!.box).clamp(0.0, 1.0));
+      rewind: px < _stops!.full - 0.5,
+      onNear: onNear,
+      onArrived: () {
+        if (!mounted) return;
+        // 내려가는 사이 새 역을 골랐으면 그 역의 자리로 간다([didUpdateWidget])
+        if (px == 0) return dismiss || widget.target == null ? _dismissed() : null;
+        _followed();
+      },
+    ));
   }
 
   /// 지금 가려는 자리로 맞춘다. 내용이 바뀌거나 잰 높이가 달라졌을 때 부른다.
   void _retarget() {
     final stops = _stops;
-    if (!mounted || _gone || stops == null || stops.half <= 0 || widget.target == null || _pointers > 0 || !_sheet.isAttached) return;
-    unawaited(_goTo(_heightOf(_at)));
+    if (!mounted || _gone || stops == null || stops.half <= 0 || widget.target == null || _motion.held || !_sheet.isAttached) return;
+    _goTo(_heightOf(_at));
   }
 
   void _settleAt(StationPanelDetent detent) {
     setState(() => _detent = detent);
-    unawaited(_goTo(_heightOf(_at)));
+    _goTo(_heightOf(_at));
   }
 
   /// 한 자리 펼친다.
@@ -564,14 +517,14 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
         child: LayoutBuilder(
           builder: (context, box) {
             // 끄는 동안에는 멈추는 자리를 바꾸지 않는다
-            final stops = _pointers > 0 && _stops != null && _stops!.box == box.maxHeight ? _stops! : _stopsFor(box, MediaQuery.paddingOf(context).top);
+            final stops = _motion.held && _stops != null && _stops!.box == box.maxHeight ? _stops! : _stopsFor(box, MediaQuery.paddingOf(context).top);
             if (stops != _stops) {
               _stops = stops;
               WidgetsBinding.instance.addPostFrameCallback((_) => _retarget());
             }
             return Listener(
-              onPointerDown: _touched,
-              onPointerMove: _dragged,
+              onPointerDown: _motion.touched,
+              onPointerMove: _motion.dragged,
               onPointerUp: _lifted,
               onPointerCancel: _lifted,
               child: DraggableScrollableSheet(
@@ -591,69 +544,36 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     );
   }
 
-  double get _offset => switch (_scroll) { final scroll? when scroll.hasClients => scroll.offset, _ => 0 };
-
-  void _touched(PointerDownEvent event) {
-    _pointers++;
-    _moving = 0;
-    _drive.stop();
-    if (_pointers == 1) _grab = _Grab(event, px: _px, scrolled: _offset > 0.5);
-  }
-
-  void _dragged(PointerMoveEvent event) {
-    final grab = _grab;
-    if (grab == null || event.pointer != grab.pointer) return;
-    grab
-      ..y = event.position.dy
-      ..tracker.addPosition(event.timeStamp, event.position)
-      ..scrolled |= _offset > 0.5;
-  }
-
   void _lifted(PointerEvent event) {
-    _pointers = math.max(0, _pointers - 1);
-    final grab = _grab;
-    if (grab != null && event.pointer == grab.pointer && event is PointerUpEvent) grab.velocity = grab.tracker.getVelocity().pixelsPerSecond.dy;
-    if (_pointers > 0) return;
-    _grab = null;
+    final release = _motion.lifted(event);
     // 목록의 끌기는 이 뒤에 끝나며 시트를 관성으로 민다. 그다음에 자리를 정해야 관성이 끊긴다
-    if (grab != null) scheduleMicrotask(() => _settle(grab));
+    if (release != null) scheduleMicrotask(() => _settle(release));
   }
 
   /// 손을 뗐다. 갈 자리를 정하고 그 빠르기를 이어받아 간다.
-  void _settle(_Grab grab) {
+  void _settle(PanelRelease release) {
     final stops = _stops;
-    if (!mounted || _pointers > 0 || stops == null || _gone || widget.target == null || !_sheet.isAttached) return;
+    if (!mounted || _motion.held || stops == null || _gone || widget.target == null || !_sheet.isAttached) return;
     // 끄는 동안 미뤄 둔 높이를 다시 잡는다
     setState(() {});
-    final px = _px, from = _at;
-    // 패널이 움직이지 않았거나, 다 펼친 채 목록만 굴렀다. 목록의 관성은 그대로 둔다
-    if ((px - _heightOf(from)).abs() < 0.5 && ((px - grab.px).abs() < 0.5 || _offset > 0.5)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _followed());
-      return;
+    // 손을 떼며 누른 손잡이·머리글이 이미 다른 자리로 옮기는 중이다. 지금 높이로 다시 정하면 그 자리를 되돌린다
+    if (_motion.moving) return;
+    final from = _at;
+    switch (settlePanel(heights: (peek: stops.peek, half: stops.half, full: stops.full), from: from, px: px, offset: offset, release: release)) {
+      case PanelStay():
+        WidgetsBinding.instance.addPostFrameCallback((_) => _followed());
+      case PanelDismiss():
+        _goTo(0, flung: -release.velocity, dismiss: true);
+      case PanelGo(detent: final to, :final rolling):
+        _detent = to;
+        final click = to == from ? null : HapticFeedback.selectionClick;
+        if (rolling) {
+          unawaited(click?.call());
+          WidgetsBinding.instance.addPostFrameCallback((_) => _followed());
+        } else {
+          _goTo(_heightOf(to), flung: -release.velocity, onNear: click == null ? null : () => unawaited(click()));
+        }
     }
-    final rolling = _expandable && stops.full - px < 0.5 && _offset > 0.5;
-    final to = rolling
-        ? StationPanelDetent.full
-        : resolveDetent(
-            heights: (peek: stops.peek, half: stops.half, full: stops.full),
-            from: from,
-            px: px,
-            velocity: grab.velocity,
-            travel: grab.y - grab.startY,
-            scrolled: grab.scrolled,
-          );
-    if (to == null) {
-      unawaited(_goTo(0, flung: -grab.velocity, dismiss: true));
-      return;
-    }
-    _detent = to;
-    final click = to == from ? null : HapticFeedback.selectionClick;
-    if (rolling) {
-      unawaited(click?.call());
-      WidgetsBinding.instance.addPostFrameCallback((_) => _followed());
-      return;
-    }
-    unawaited(_goTo(_heightOf(to), flung: -grab.velocity, onNear: click == null ? null : () => unawaited(click())));
   }
 
   /// 화면 위 끝까지 펼치는 마지막 15%에서 0→1. 검색창·칩 아래에서 멈추는 짧은 내용이면 늘 0이다.
@@ -663,8 +583,8 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   double _morph(_Stops stops) {
     if (!stops.toTop || stops.full - stops.half < 1) return 0;
     final span = (stops.full - stops.half) * 0.15;
-    final morph = ((_px - (stops.full - span)) / span).clamp(0.0, 1.0);
-    return morph >= 0.999 || stops.full - _px < 0.5 ? 1 : morph;
+    final morph = ((px - (stops.full - span)) / span).clamp(0.0, 1.0);
+    return morph >= 0.999 || stops.full - px < 0.5 ? 1 : morph;
   }
 
   Widget _surface(BuildContext context, ScrollController scroll, StationDetail detail, _Stops stops) {
@@ -754,7 +674,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
       onVerticalDragStart: (_) => setState(() => _barHeld = true),
-      onVerticalDragUpdate: (drag) => _jump(math.min(_px - drag.delta.dy, _stops!.full)),
+      onVerticalDragUpdate: (drag) => jumpTo(math.min(px - drag.delta.dy, _stops!.full)),
       child: DecoratedBox(
         decoration: BoxDecoration(color: tokens.paper, border: Border(bottom: BorderSide(color: tokens.hairline))),
         child: Row(

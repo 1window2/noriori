@@ -212,8 +212,11 @@ Map<String, Object> soloLabelsGeoJson(
   };
 }
 
-/// 통합 노드 원 자리 차단 그림의 반지름. 가장 큰 탄 표시와 같다
+/// 통합 노드 원 자리 차단 그림의 반지름(테 [markStroke]는 뺌). 가장 큰 탄 표시와 같다
 const hubBlockerRadius = 5.0;
+
+/// 그 그림의 한 변. 테는 반지름의 바깥이라 두 번 더한다
+const hubBlockerSide = 2 * (hubBlockerRadius + markStroke);
 
 /// 역 점의 반지름(z9, z14)과 테. 일반 역과 환승역의 통합 노드가 함께 쓴다. 환승역은 크기가 아니라 이름 차례와 연결선이 알린다 (DESIGN §7.5)
 const stationRadius = (1.5, 4.0);
@@ -558,7 +561,7 @@ Map<String, Object> _rideBlocker(String source, String id, {required bool dark})
         'symbol-placement': 'line',
         'symbol-spacing': rideBlockerSize,
         'icon-image': hubBlockerImage(dark: dark),
-        'icon-size': rideBlockerSize / (2 * (hubBlockerRadius + markStroke)),
+        'icon-size': rideBlockerSize / hubBlockerSide,
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
         'icon-padding': 0,
@@ -750,15 +753,15 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
       'filter': ?filter,
       'layout': {
         'icon-image': hubBlockerImage(dark: dark),
-        // 그림은 가장 큰 표시([markRadius]의 z14)와 테를 더한 지름이다. 탄 표시의 반지름을 그대로 따른다
+        // 그림은 가장 큰 표시([markRadius]의 z14)에 테를 더한 지름이다. 테 굵기는 배율을 따르지 않으므로 반지름에 테를 더한 값끼리 견준다
         'icon-size': [
           'interpolate',
           ['linear'],
           ['zoom'],
           9,
-          markRadius.$1 / hubBlockerRadius,
+          (markRadius.$1 + markStroke) / (hubBlockerRadius + markStroke),
           14,
-          markRadius.$2 / hubBlockerRadius,
+          (markRadius.$2 + markStroke) / (hubBlockerRadius + markStroke),
         ],
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
@@ -879,10 +882,13 @@ String railStyle({
   Map<String, bool> visible = const {},
   Map<String, Object?> filters = const {},
   Map<String, Map<String, Object>> properties = const {},
+  int revision = 0,
 }) {
   final files = [('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)];
   return jsonEncode({
       'version': 8,
+      // 나머지가 같아도 번호가 다르면 엔진이 스타일을 새로 싣는다. 올려 둔 그림을 비울 때 쓴다
+      if (revision > 0) 'metadata': {'noriori:revision': revision},
       'glyphs': glyphs == null
           ? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
           : 'file://$glyphs',

@@ -49,5 +49,36 @@ void main() {
         expect(styleOf(lo).color, tokens.text);
       });
     });
+
+    testWidgets('두 길이 한 목록에 있는 열차: 고른 길이 지나지 않는 역은 통과역이 아니라 구간 밖의 역처럼 적는다', skip: noPack != null, (tester) async {
+      await openAt(tester, rig, '/train/nt_special_rapid_west?from=n_kyoto', size: const Size(390, 9000), (app) async {
+        await app.settle(20);
+        final controller = app.container.read(trainSessionProvider.notifier);
+        TrainSessionState state() => app.container.read(trainSessionProvider);
+        final to = state().rows.indexWhere((row) => row.node == 'n_tsuruga');
+        expect(controller.tap(to), TrainTap.done);
+        expect(state().choices, hasLength(2), reason: '코세이선과 마이바라');
+        final others = <Set<String>>[];
+        for (final way in const [0, 1]) {
+          controller.choose(way);
+          await app.settle(4);
+          final lo = state().from! < to ? state().from! : to, hi = state().from! < to ? to : state().from!;
+          final rail = state().rail;
+          final rows = tester.widgetList<PickStopRow>(find.byType(PickStopRow)).toList();
+          expect(rows, hasLength(state().rows.length));
+          final other = [for (var i = lo + 1; i < hi; i++) if (!state().stops.contains(i) && !rail.contains(i - 1) && !rail.contains(i)) i];
+          expect(other, isNotEmpty);
+          others.add({for (final i in other) state().rows[i].node});
+          final tokens = tester.element(find.byType(PickStopRow).first).tokens;
+          for (final i in other) {
+            expect(rows[i].skipped, isFalse, reason: '$way ${state().rows[i].node}');
+            final style = tester.widget<Text>(find.descendant(of: find.byWidget(rows[i]), matching: find.byType(Text)).first).style!;
+            expect(style.color, tokens.textMuted, reason: '$way ${state().rows[i].node}');
+          }
+        }
+        expect(others.first.intersection(others.last), isEmpty, reason: '한 길의 역은 다른 길에서만 빠진다');
+        expect(others.expand((nodes) => nodes), containsAll(['n_katata', 'n_maibara']));
+      });
+    });
   });
 }

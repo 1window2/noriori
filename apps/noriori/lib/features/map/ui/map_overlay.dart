@@ -49,6 +49,15 @@ class MapOverlay extends SlottedMultiChildRenderObjectWidget<MapOverlaySlot, Ren
   /// 안전 여백에서 검색창까지
   static const topGap = 8.0;
 
+  /// 오른쪽 아래 단추: 화면 가장자리와의 틈, 단추 하나의 크기, 단추끼리와 판 사이의 틈
+  static const _edge = 14.0, _button = 48.0, _gap = 8.0;
+
+  /// 오른쪽 아래 단추 줄이 차지하는 폭. 지도를 맞출 때 비운다
+  static const toolsWidth = _edge + _button + _gap;
+
+  /// 시트 위 끝에서 단추 [count]개가 차지하는 높이
+  static double toolsHeight(int count) => _edge + (_button + _gap) * count;
+
   final Widget bar;
   final Widget cards;
   final Widget? fit;
@@ -102,10 +111,10 @@ class RenderMapOverlay extends RenderBox with SlottedContainerRenderObjectMixin<
   RenderMapOverlay(this._values, [this._liveHeight]);
 
   /// 화면 가장자리와의 틈: 위, 옆(검색창), 단추
-  static const _top = MapOverlay.topGap, _side = 16.0, _edge = 14.0;
+  static const _top = MapOverlay.topGap, _side = 16.0, _edge = MapOverlay._edge;
 
   /// 단추끼리, 단추와 판 사이의 틈
-  static const _gap = 8.0;
+  static const _gap = MapOverlay._gap;
 
   MapOverlayValues _values;
   set values(MapOverlayValues value) {

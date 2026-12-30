@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'mercator.dart';
+
 /// 경계 상자를 지도 크기와 여백 안에 맞추는 가운데·배율을 웹 메르카토르로 직접 구한다.
 /// MapLibre iOS의 경계 맞춤(cameraThatFitsCoordinateBounds)은 고도로 바꾸는 과정에서 배율이 9~34% 크게 나와
 /// 단독 보기의 끝 역이 화면·시트 밖으로 나갔다 (기기 순회 2026-11-26 大阪市電東野田沢上江町線·名古屋市電御黒門線).
@@ -20,12 +22,12 @@ import 'dart:math' as math;
   List<FitMark> marks = const [],
   double? marksMinZoom,
 }) {
-  final dx = (_mx(east) - _mx(west)).abs();
-  final dy = (_my(south) - _my(north)).abs();
+  final dx = (mercatorX(east) - mercatorX(west)).abs();
+  final dy = (mercatorY(south) - mercatorY(north)).abs();
   final roomW = math.max(1.0, width - left - right);
   final roomH = math.max(1.0, height - top - bottom);
-  final zx = dx == 0 ? maxZoom : math.log(roomW / (512 * dx)) / math.ln2;
-  final zy = dy == 0 ? maxZoom : math.log(roomH / (512 * dy)) / math.ln2;
+  final zx = dx == 0 ? maxZoom : math.log(roomW / (worldTile * dx)) / math.ln2;
+  final zy = dy == 0 ? maxZoom : math.log(roomH / (worldTile * dy)) / math.ln2;
   final boxZoom = math.min(zx, zy).clamp(minZoom, maxZoom).toDouble();
   // 점마다 화면 포인트로 고정된 자리(역 이름표)가 있으면 그것까지 여백 안에 들게 배율을 낮춘다.
   // 선만 맞추면 끝 역 이름표가 화면 가장자리에서 잘렸다(一畑電車北松江線 서쪽 끝 「Dentetsu Izumoshi」, 10회차 화면 순회 F5 2026-12-07).
@@ -36,10 +38,10 @@ import 'dart:math' as math;
     (lat: south, lon: east, left: 0.0, right: 0.0, up: 0.0, down: 0.0),
   ];
   ({double minX, double maxX, double minY, double maxY}) extent(double zoom, List<FitMark> points) {
-    final world = 512 * math.pow(2, zoom).toDouble();
+    final world = worldSize(zoom);
     var minX = double.infinity, maxX = -double.infinity, minY = double.infinity, maxY = -double.infinity;
     for (final p in points) {
-      final px = _mx(p.lon) * world, py = _my(p.lat) * world;
+      final px = mercatorX(p.lon) * world, py = mercatorY(p.lat) * world;
       minX = math.min(minX, px - p.left);
       maxX = math.max(maxX, px + p.right);
       minY = math.min(minY, py - p.up);
@@ -74,17 +76,15 @@ import 'dart:math' as math;
     }
   }
   // 차지하는 범위(상자, 이름표가 있으면 이름표까지)의 가운데를 여백 안쪽 가운데에 둔다. 지도 가운데는 그만큼 반대로 옮긴 자리다
-  final world = 512 * math.pow(2, zoom);
+  final world = worldSize(zoom);
   final e = extent(zoom, points);
   final cx = (e.minX + e.maxX) / 2 / world - (left - right) / 2 / world;
   final cy = (e.minY + e.maxY) / 2 / world - (top - bottom) / 2 / world;
-  return (lat: _lat(cy), lon: cx * 360 - 180, zoom: zoom);
+  return (lat: latitudeAt(cy), lon: longitudeAt(cx), zoom: zoom);
 }
 
 /// 지도 위 한 점과, 그 점에 붙어 화면 포인트로 그려지는 것(역 이름표)이 점에서 위·아래·왼쪽·오른쪽으로 차지하는 폭
 typedef FitMark = ({double lat, double lon, double left, double right, double up, double down});
-
-double _sinh(double v) => (math.exp(v) - math.exp(-v)) / 2;
 
 /// 경위도 상자(남·서·북·동, 도).
 typedef GeoBox = ({double south, double west, double north, double east});
@@ -104,15 +104,6 @@ const nudgeMinOverlap = 6.0;
 
 /// 되돌릴 때 가장 가까운 일본 땅 상자를 화면 안으로 들이는 깊이(포인트)
 const nudgeInset = 24.0;
-
-/// 경도·위도를 세계 폭 1로 본 웹 메르카토르 자리로 바꾼다. [_lat]은 그 거꾸로다
-double _mx(double lon) => (lon + 180) / 360;
-double _my(double lat) {
-  final r = lat * math.pi / 180;
-  return (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2;
-}
-
-double _lat(double y) => math.atan(_sinh(math.pi * (1 - 2 * y))) * 180 / math.pi;
 
 /// 일본 전체([japanFitBox])를 여백 안에 꽉 맞추는 배율. 하한 없이 구한다
 double fitJapanZoom({
@@ -155,15 +146,15 @@ double fitJapanZoom({
   final fit = fitJapanZoom(width: width, height: height, left: left, top: top, right: right, bottom: bottom);
   final minZoom = (fit - 0.5).clamp(3.0, 4.5).toDouble();
   if (!ios) return (minZoom: minZoom, target: cameraCenterBox);
-  final world = 512 * math.pow(2, minZoom);
+  final world = worldSize(minZoom);
   final halfX = width / 2 / world, halfY = height / 2 / world;
   const c = cameraCenterBox;
   return (
     minZoom: minZoom,
     target: (
-      south: _lat(_my(c.south) + halfY).clamp(-85.0, 85.0).toDouble(),
+      south: latitudeAt(mercatorY(c.south) + halfY).clamp(-85.0, 85.0).toDouble(),
       west: (c.west - halfX * 360).clamp(-179.9, 179.9).toDouble(),
-      north: _lat(_my(c.north) - halfY).clamp(-85.0, 85.0).toDouble(),
+      north: latitudeAt(mercatorY(c.north) - halfY).clamp(-85.0, 85.0).toDouble(),
       east: (c.east + halfX * 360).clamp(-179.9, 179.9).toDouble(),
     ),
   );
@@ -191,12 +182,12 @@ const nudgeGroupGap = 24.0;
 /// 위도 [lat]의 점이 지도 아래쪽 [bottom](패널과 여유)에 가렸으면 그 위 끝에 오게 하는 지도 가운데의 위도. 가리지 않았으면 null이다.
 /// 화면 밖에 있는 점은 가린 것이 아니라 사용자가 다른 데를 보는 것이라 그대로 둔다. 배율은 바꾸지 않는다.
 double? revealTarget({required double lat, required double center, required double zoom, required double height, required double bottom}) {
-  final world = 512 * math.pow(2, zoom).toDouble();
-  final cy = _my(center) * world;
-  final y = _my(lat) * world - cy + height / 2;
+  final world = worldSize(zoom);
+  final cy = mercatorY(center) * world;
+  final y = mercatorY(lat) * world - cy + height / 2;
   final edge = height - bottom;
   if (edge <= 0 || y <= edge || y > height) return null;
-  return _lat((cy + y - edge) / world);
+  return latitudeAt((cy + y - edge) / world);
 }
 
 /// 점 ([lat], [lon])이 지도에서 아래쪽 [bottom]을 뺀 곳 안에 보이는가.
@@ -210,9 +201,9 @@ bool pointShown({
   required double height,
   required double bottom,
 }) {
-  final world = 512 * math.pow(2, zoom).toDouble();
+  final world = worldSize(zoom);
   final x = (lon - centerLon) / 360 * world + width / 2;
-  final y = (_my(lat) - _my(centerLat)) * world + height / 2;
+  final y = (mercatorY(lat) - mercatorY(centerLat)) * world + height / 2;
   return x >= 0 && x <= width && y >= 0 && y <= height - bottom;
 }
 
@@ -245,11 +236,11 @@ bool pointShown({
   final inset = wide ? nudgeWideInset : nudgeInset;
   // 띠가 들일 깊이보다 좁으면(가로 화면의 휴대폰에서 시트를 올린 때) 보정하지 않는다
   if (bandBottom - bandTop < inset * 2 || bandRight < inset * 2) return null;
-  final world = 512 * math.pow(2, zoom).toDouble();
-  final cx = _mx(lon) * world, cy = _my(lat) * world;
+  final world = worldSize(zoom);
+  final cx = mercatorX(lon) * world, cy = mercatorY(lat) * world;
   // 화면 좌표: 지도 가운데가 (width/2, height/2)
-  double sx(double lon) => _mx(lon) * world - cx + width / 2;
-  double sy(double lat) => _my(lat) * world - cy + height / 2;
+  double sx(double lon) => mercatorX(lon) * world - cx + width / 2;
+  double sy(double lat) => mercatorY(lat) * world - cy + height / 2;
   final x0s = [for (final b in boxes) sx(b.west)], x1s = [for (final b in boxes) sx(b.east)];
   final y0s = [for (final b in boxes) sy(b.north)], y1s = [for (final b in boxes) sy(b.south)];
   double overlap(double a0, double a1, double b0, double b1) => math.min(a1, b1) - math.max(a0, b0);
@@ -258,7 +249,7 @@ bool pointShown({
     if (math.sqrt(dx * dx + dy * dy) < 1) return null;
     // 상자를 (dx, dy) 옮기려면 지도 가운데는 반대로 옮긴다
     final nx = (cx - dx) / world, ny = (cy - dy) / world;
-    return (lat: _lat(ny), lon: nx * 360 - 180);
+    return (lat: latitudeAt(ny), lon: longitudeAt(nx));
   }
 
   if (!wide) {

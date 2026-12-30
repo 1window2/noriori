@@ -7,11 +7,9 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/shown_name.dart';
-import '../../../app/spotlight_provider.dart';
 import '../../../app/widgets/marquee_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -27,6 +25,7 @@ import 'session_body.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show StationAside, askLap, sideColumnOf;
 import 'session_save_bar.dart' show LapCounter, summaryRoom;
+import 'session_spotlight.dart';
 import 'spotlight_button.dart';
 import 'stop_row.dart';
 
@@ -50,7 +49,7 @@ class ServiceSessionScreen extends ConsumerStatefulWidget {
 /// 지도로 떠날 때 뜨는 화면의 상태.
 typedef _Left = ({ServiceSessionState state, int? pickedRow, double offset});
 
-class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> with GuardedWrite {
+class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> with GuardedWrite, SpotlightSession<ServiceSessionScreen, _Left> {
   /// 이 화면의 알림 자리. 화면을 닫으면 그 알림도 함께 사라진다 (13회차 실기기).
   /// 이 State의 context는 알림 자리보다 위라 ScaffoldMessenger.of(context)는 앞 화면의 것을 찾는다. 열쇠로 집는다
   final _messenger = GlobalKey<ScaffoldMessengerState>();
@@ -58,10 +57,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   @override
   ScaffoldMessengerState get noticeMessenger => _messenger.currentState ?? super.noticeMessenger;
 
-  /// 지도에서 돌아왔으면 떠날 때의 상태다. 있으면 계통을 새로 열지 않는다.
-  _Left? _left;
-  VoidCallback? _release;
-  late final _list = ScrollController(initialScrollOffset: _left?.offset ?? 0);
+  late final _list = ScrollController(initialScrollOffset: left?.offset ?? 0);
   final _pickedKey = GlobalKey();
 
   /// 열 때 골라져 있던 출발역의 줄 번호. 그 줄로 목록을 옮긴다
@@ -71,39 +67,21 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   @override
   void initState() {
     super.initState();
-    if (widget.edit == null) {
-      final back = ref.read(spotlightReturnProvider), key = 'service/${widget.serviceId}';
-      _left = back.take(key);
-      _release = back.keep(key, _leave);
-    }
     Future.microtask(_open);
   }
 
-  /// 아직 다 열지 않았으면 떠 둘 것이 없다. 돌아오면 처음부터 연다.
-  _Left? _leave() {
+  @override
+  String? get spotlightKey => widget.edit == null ? 'service/${widget.serviceId}' : null;
+
+  @override
+  _Left? leave() {
     final state = ref.read(serviceSessionProvider);
     if (state.service == null) return null;
     return (state: state, pickedRow: _pickedRow, offset: _list.hasClients ? _list.offset : 0);
   }
 
-  /// 이 계통을 지도에 비춘다. 기준역은 고른 출발역이 아니라 이 화면을 연 역이다.
-  void _showOnMap() {
-    final raw = ref.read(serviceSessionProvider).dateInput;
-    openSpotlight(
-      context,
-      ref,
-      MapSpotlightTarget(
-        ref: SpotService(widget.serviceId),
-        day: raw == null ? null : ref.read(networkProvider).rideDate(DateSpan.parse(raw)),
-        anchorNodeId: widget.fromNode,
-        recordable: false,
-      ),
-    );
-  }
-
   @override
   void dispose() {
-    _release?.call();
     _list.dispose();
     super.dispose();
   }
@@ -111,7 +89,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   /// 이 판에 없는 운행 계통이거나(낡은 링크) 읽지 못하면 빈 화면에 머물지 않고 돌아간다. 읽지 못한 것은 앞 화면에 알린다.
   Future<void> _open() async {
     if (!mounted) return;
-    if (_left case final left?) {
+    if (left case final left?) {
       setState(() => _pickedRow = left.pickedRow);
       return ref.read(serviceSessionProvider.notifier).restoreSnapshot(left.state);
     }
@@ -221,22 +199,13 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
         : raw == today
             ? session.today
             : rideDateText(context, raw, today);
+    final onMap = mapButton(
+      key: const ValueKey('service-map'),
+      station: state.names[widget.fromNode],
+      onPressed: state.service == null ? null : () => showOnMap(SpotService(widget.serviceId), dateInput: raw, anchor: widget.fromNode),
+    );
     // 폭 320에서 예정 날짜의 칩이 계통 이름 자리를 다 차지하면 「예정」을 뺀 날짜만 보인다. 예정은 저장 단추(「예정 저장」)도 알린다
-    final wide = appBarTitleWidth(context, extra: NavigationToolbar.kMiddleSpacing * 2 + 8);
-    final onMap = widget.edit != null
-        ? null
-        : SpotlightButton(
-            key: const ValueKey('service-map'),
-            label: switch (state.names[widget.fromNode]) {
-              final station? => context.t.spotlight.mapFrom(station: station),
-              null => null,
-            },
-            onPressed: state.service == null ? null : _showOnMap,
-          );
-    // 날짜 칩까지 두고 이름이 몇 글자 남을 때만 머리글에 둔다. 좁으면 목록 위 줄의 오른쪽 끝이다
-    final mapFits = onMap != null && SpotlightButton.fits(context, wide - SessionDateChip.widthOf(context, dateChip));
-    final titleRoom = wide - (mapFits ? SpotlightButton.side : 0);
-    final chipFits = titleRoom - SessionDateChip.widthOf(context, dateChip) >= SessionDateChip.minTitle(context);
+    final (:mapFits, titleRoom: _, :chipFits) = barRoom(map: onMap != null, dateChip: dateChip);
     final ways = state.ways;
     final summary = state.summary;
     final stops = state.stops;
@@ -283,7 +252,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
         // 칩을 줄여도 좁으면 제목 양옆 여백까지 이름에 준다
         titleSpacing: chipFits ? null : 0,
         actions: [
-          if (mapFits) onMap,
+          if (mapFits) ?onMap,
           SessionDateChip(label: dateChip, shown: chipFits || !known || raw == today ? null : dateText(context.t, raw), onTap: () => _editDate(raw)),
           const SizedBox(width: 8),
         ],
@@ -300,7 +269,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
             ),
         ],
         // 되돌린 상태가 오기 전에 빈 목록을 그리면 굴린 자리가 맨 위로 돌아간다
-        list: _left != null && stops.isEmpty ? const SizedBox.expand() : ListView.builder(
+        list: left != null && stops.isEmpty ? const SizedBox.expand() : ListView.builder(
               controller: _list,
               itemCount: stops.length,
               itemBuilder: (context, index) {

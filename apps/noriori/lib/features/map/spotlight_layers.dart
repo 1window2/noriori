@@ -10,6 +10,7 @@ import '../../i18n/strings.g.dart';
 import 'map_base_layers.dart' show hexColor, isDarkMapTokens, widthByZoom;
 import 'map_filters.dart';
 import 'map_layer_ids.dart';
+import 'mercator.dart';
 
 /// 타일에 모든 역이 실리는 배율. 이 아래는 GeoJSON, 이 위는 타일이 맡고 겹치지 않는다: 환승역의 두 자리(승강장 평균과 타일의 점)가 나란히 보이지 않는다.
 const spotTileMinZoom = 10.0;
@@ -33,11 +34,18 @@ const _stopRadius = [2.6, 3.0, 4.2, 5.0, 5.6];
 const _endRadius = [3.6, 4.2, 5.2, 6.0, 6.4];
 const spotPartialScale = 0.82;
 
-/// 기준역 고리의 반지름. 역 점에서 평소 지도의 고른 역 고리만큼(4~6) 떨어진다
-const spotRingRadii = [6.5, 7.5, 9.0, 10.5, 11.5];
+/// 시종착 점의 테. 점의 바깥에 붙는다
+const spotEndStroke = 2.2;
+
+/// 기준역 고리의 반지름. 고리의 종이색 안쪽 끝이 어느 배율에서나 가장 큰 역 점(시종착 [_endRadius] + 테 [spotEndStroke])의 바깥이라, 시종착역이 기준역이어도
+/// 점의 테를 덮지 않는다
+const spotRingRadii = [8.1, 9.0, 10.3, 11.3, 11.8];
 
 /// 고리 그림의 반지름. 작은 그림은 GeoJSON 층(z10 미만), 큰 그림은 타일 층이 쓴다. 넓은 배율에 한 그림을 늘이면 테 굵기가 달라진다
-const spotRingImageRadius = (small: 7.5, large: 10.5);
+const spotRingImageRadius = (small: 10.0, large: 10.5);
+
+/// 고리 그림의 주 고리 굵기와, 그 양쪽에 두는 종이색 분리 고리의 폭(그림의 dp)
+const spotRingStroke = 2.5, spotRingGap = 1.5;
 
 /// 이름 캡슐의 글자 크기. 그림은 가장 큰 크기로 그리고 배율마다 줄인다
 const spotPillSizes = [11.0, 12.0, 12.5, 13.0, 13.5];
@@ -97,7 +105,7 @@ Map<String, Object> _stopPaint(String layer, AppTokens tokens) => switch (layer)
           'circle-radius': widthByZoom(_endRadius),
           'circle-color': hexColor(tokens.paper),
           'circle-stroke-color': hexColor(tokens.text),
-          'circle-stroke-width': 2.2,
+          'circle-stroke-width': spotEndStroke,
         },
       _ => {
           'circle-radius': widthByZoom(_stopRadius),
@@ -186,7 +194,7 @@ List<Map<String, Object>> spotGroundLayers(List<(String, String)> files, AppToke
           ],
           'circle-color': hexColor(tokens.paper),
           'circle-stroke-color': ['match', ['get', 'kind'], 'partial', hexColor(tokens.textMuted), hexColor(tokens.text)],
-          'circle-stroke-width': ['match', ['get', 'kind'], 'end', 2.2, 'partial', 1.5, 2],
+          'circle-stroke-width': ['match', ['get', 'kind'], 'end', spotEndStroke, 'partial', 1.5, 2],
         },
       },
     ];
@@ -495,12 +503,12 @@ Map<String, Object> spotFarGeoJson(SpotlightShape shape, {required Network netwo
   for (final MapEntry(key: node, value: rank) in ranked) {
     final at = spotStationPosition(network, node, places, hasClosedContent: shape.hasClosedContent);
     if (at == null) continue;
-    final (x, y) = _world(at);
+    final x = mercatorX(at.$2), y = mercatorY(at.$1);
     final end = branch.ends.contains(node);
     var from = end ? 0 : _farFrom;
     if (!end) {
       // 앞서 자리를 잡은 역과 모두 떨어지는 가장 낮은 배율
-      while (from < spotTileMinZoom && shown.any((other) => other.from <= from && math.max((other.x - x).abs(), (other.y - y).abs()) * 512 * math.pow(2, from) < _farGap)) {
+      while (from < spotTileMinZoom && shown.any((other) => other.from <= from && math.max((other.x - x).abs(), (other.y - y).abs()) * worldSize(from.toDouble()) < _farGap)) {
         from++;
       }
       if (from >= spotTileMinZoom) continue;
@@ -537,12 +545,6 @@ Map<String, Object> spotAnchorGeoJson(SpotlightShape shape, {required Network ne
         },
     ],
   };
-}
-
-/// 세계 폭을 1로 본 웹 메르카토르 자리.
-(double, double) _world((double lat, double lon) at) {
-  final r = at.$1 * math.pi / 180;
-  return ((at.$2 + 180) / 360, (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2);
 }
 
 /// 범례에 적을 것: 지금 대상에 실제로 나오는 기호만이다.

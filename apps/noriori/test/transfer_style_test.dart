@@ -100,10 +100,10 @@ void main() {
         expect(layout(id, key), layout(stationSplitLayers.elementAt(i), key), reason: '$id $key');
       }
     }
-    // 원 자리 차단 그림은 탄 표시와 같은 비율로 는다
+    // 원 자리 차단 그림은 어느 배율에서나 탄 표시의 바깥 테까지다
     final mark = paint(markLayers(hubMarkBase).first, 'circle-radius')! as List, blocker = layout(hubCircleBlockerLayer, 'icon-size')! as List;
     for (final i in const [4, 6]) {
-      expect(blocker[i], (mark[i] as num) / hubBlockerRadius);
+      expect(blocker[i], ((mark[i] as num) + markStroke) / (hubBlockerRadius + markStroke));
     }
     // 승강장 점은 그대로 더 작다
     expect(paint(platformLayer, 'circle-radius'), ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8]);

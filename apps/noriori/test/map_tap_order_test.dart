@@ -169,11 +169,11 @@ void main() {
           expect(layout['icon-ignore-placement'], isFalse);
           expect(layout['icon-padding'], 0);
           expect(layout.keys.where((key) => '$key'.startsWith('text-')), isEmpty);
-          // 그림은 z14 탄 표시의 크기(반지름 5 + 테)이고 탄 표시의 반지름 보간(z9 2 → z14 5)을 그대로 따른다
+          // 그림은 z14 탄 표시의 크기(반지름 5 + 테)이고 어느 배율에서나 탄 표시의 바깥 테까지 덮는다(z9 2 + 테 → z14 5 + 테)
           expect(layout['icon-size'], [
             'interpolate', ['linear'], ['zoom'],
-            9, 2 / 5,
-            14, 1,
+            9, (2 + markStroke) / (5 + markStroke),
+            14, 1.0,
           ]);
         }
         // 일반 짝은 원이 보이기 시작하는 배율부터 원과 같은 필터로 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다

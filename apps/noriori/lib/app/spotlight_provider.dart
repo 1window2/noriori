@@ -10,7 +10,7 @@ import 'session_providers.dart';
 /// 스포트라이트의 대상.
 @immutable
 final class MapSpotlightTarget {
-  const MapSpotlightTarget({required this.ref, this.day, this.anchorNodeId, this.recordable = true});
+  const MapSpotlightTarget({required this.ref, this.day, this.anchorNodeId, this.recordable = true, this.routeId, this.dateUnknown = false});
 
   final SpotlightRef ref;
 
@@ -23,8 +23,14 @@ final class MapSpotlightTarget {
   /// 카드에 「기록하기」를 단다. 열차·운행 계통 화면에서 들어왔으면 돌아가는 곳이 그 화면이라 달지 않는다.
   final bool recordable;
 
+  /// 들어온 줄이 가리키던 노선의 계통. 「기록하기」가 그 줄을 눌렀을 때와 같은 계통을 연다. 노선 전체를 비췄으면 null이다.
+  final String? routeId;
+
+  /// 이 역에서 이제 다니지 않는 줄이었다. 노선이 살아 있어도 「기록하기」는 날짜 모름으로 연다.
+  final bool dateUnknown;
+
   MapSpotlightTarget withRef(SpotlightRef ref) =>
-      MapSpotlightTarget(ref: ref, day: day, anchorNodeId: anchorNodeId, recordable: recordable);
+      MapSpotlightTarget(ref: ref, day: day, anchorNodeId: anchorNodeId, recordable: recordable, routeId: routeId, dateUnknown: dateUnknown);
 
   /// 카메라를 새로 맞출 만큼 다른 대상인가. 갈래만 바뀐 열차는 같은 대상이다.
   bool sameSubject(MapSpotlightTarget? other) =>
@@ -38,10 +44,16 @@ final class MapSpotlightTarget {
 
   @override
   bool operator ==(Object other) =>
-      other is MapSpotlightTarget && other.ref == ref && other.day == day && other.anchorNodeId == anchorNodeId && other.recordable == recordable;
+      other is MapSpotlightTarget &&
+      other.ref == ref &&
+      other.day == day &&
+      other.anchorNodeId == anchorNodeId &&
+      other.recordable == recordable &&
+      other.routeId == routeId &&
+      other.dateUnknown == dateUnknown;
 
   @override
-  int get hashCode => Object.hash(ref, day, anchorNodeId, recordable);
+  int get hashCode => Object.hash(ref, day, anchorNodeId, recordable, routeId, dateUnknown);
 }
 
 /// 지금 보이는 대상. 스포트라이트가 아니면 null이다.

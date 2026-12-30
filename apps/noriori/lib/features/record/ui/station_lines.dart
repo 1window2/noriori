@@ -48,13 +48,15 @@ class StationLineList extends ConsumerWidget {
   }
 
   /// 줄을 누르면 열리는 것을 지도에 비춘다. 닫힌 노선은 이 역에 서던 마지막 날의 모습이다. 열람 전용 역은 지도에 점이 없어 기준역이 없다.
-  void _showOnMap(BuildContext context, WidgetRef ref, SpotlightRef target, {required String node, String? lastDay}) => openSpotlight(
+  void _showOnMap(BuildContext context, WidgetRef ref, SpotlightRef target, {required String node, String? lastDay, String? routeId, bool dateUnknown = false}) => openSpotlight(
         context,
         ref,
         MapSpotlightTarget(
           ref: target,
           day: lastDay == null ? null : DateSpan.parse(lastDay),
           anchorNodeId: detail.unit.viewOnly ? null : node,
+          routeId: routeId,
+          dateUnknown: dateUnknown,
         ),
       );
 
@@ -233,6 +235,8 @@ class StationLineList extends ConsumerWidget {
                   row.opensService ? SpotService(row.merged!) : SpotLine(row.lineId),
                   node: row.node,
                   lastDay: row.running ? null : row.lastDay,
+                  routeId: row.opensService ? null : row.line.routeId,
+                  dateUnknown: !row.running,
                 ),
         dim: !row.running,
         track: row.header || row.track.isEmpty
@@ -400,7 +404,9 @@ class _Row extends StatelessWidget {
     final color = dim ? tokens.textMuted : tokens.text;
     final nameStyle = text.titleMedium?.copyWith(fontSize: service ? 15 : 16, fontWeight: service ? FontWeight.w400 : FontWeight.w500, height: 1.3, color: color);
     final line = lineMarkHeight(context, service ? NumberSize.transfer : NumberSize.row);
-    final buttonTop = header ? 0.0 : math.max(-3.0, 10 + line / 2 - 24);
+    // 단추(48)의 가운데를 첫 줄의 가운데에 맞춘다. 줄 밖으로 나간 단추는 그만큼 눌리지 않으므로, 위 여백을 늘려 단추가 줄 안에 다 들게 한다
+    final top = header ? 12.0 : math.max(service ? 9.0 : 10.0, info == null && map == null ? 0.0 : 24 - line / 2);
+    final buttonTop = header ? 0.0 : top + line / 2 - 24;
     final sides = track?.neighbours ?? const <String>[];
     final numbers = [for (final mark in marks) ?mark.number?.text];
     // 갈라진 선로나 여러 줄로 접힌 이웃 역 이름만큼 줄이 높아진다
@@ -426,7 +432,7 @@ class _Row extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: header ? 48 : (service ? 63 : (note == null && dim ? 68 : 76)) + taller, minWidth: double.infinity),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(stationGutter, header ? 12 : service ? 9 : 10, info != null ? 100 : map != null ? 52 : stationGutter, header ? 12 : 0),
+                padding: EdgeInsets.fromLTRB(stationGutter, top, info != null ? 100 : map != null ? 52 : stationGutter, header ? 12 : 0),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,

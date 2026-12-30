@@ -309,6 +309,98 @@ void main() {
       await app.close();
     });
 
+    for (final by in const ['손잡이', '머리글']) {
+      testWidgets('$by로 펼친 뒤 목록을 끌지 않고 바로 뒤로 가도 접힘으로 돌아온다. 누른 것은 손끝에 알리지 않는다', skip: noPack != null, (tester) async {
+        final clicked = clicks(tester);
+        final app = await pumpStationApp(tester, rig, statusBar: 24);
+        await app.tapStation(_shinjuku);
+        final half = app.height;
+        // 꺾쇠로 접은 뒤에도 같다
+        for (final round in const [1, 2]) {
+          await tester.tap(by == '손잡이' ? find.bySemanticsLabel('역 상세 펼치기') : findShown('신주쿠').first);
+          await app.settle(30);
+          expect(app.top, 24, reason: '$round');
+          expect(find.bySemanticsLabel('역 상세 펼치기'), findsNothing, reason: '$round: 다 펼친 손잡이는 접는 꺾쇠다');
+          final chevron = find.bySemanticsLabel('역 상세 접기');
+          expect(chevron, findsOneWidget, reason: '$round');
+          if (round == 1) {
+            expect(await app.back(), isTrue);
+          } else {
+            await tester.tap(chevron);
+          }
+          await app.settle(30);
+          expect(find.byType(StationPanel), findsOneWidget, reason: '$round: 닫히지 않는다');
+          expect(app.height, closeTo(half, 1), reason: '$round');
+          expect(find.bySemanticsLabel('역 상세 펼치기'), findsOneWidget, reason: '$round');
+        }
+        expect(clicked, isEmpty);
+        expect(await app.back(), isTrue);
+        expect(app.top, isNull, reason: '접힌 자리에서 뒤로는 닫기다');
+        await app.close();
+      });
+    }
+
+    testWidgets('두 손가락: 먼저 튕기고 뗀 손가락의 빠르기는 버리고, 마지막에 뗀 손가락으로 정한다', skip: noPack != null, (tester) async {
+      final clicked = clicks(tester);
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      final at = tester.getCenter(findShown('신주쿠').first);
+      Future<void> pull(TestGesture finger, int from, double dy) async {
+        for (var i = 1; i <= 5; i++) {
+          await finger.moveBy(Offset(0, dy), timeStamp: Duration(milliseconds: from + i * 8));
+          await tester.pump(const Duration(milliseconds: 8));
+        }
+      }
+
+      final first = await tester.createGesture(pointer: 31), second = await tester.createGesture(pointer: 32);
+      await first.down(at, timeStamp: Duration.zero);
+      await second.down(at + const Offset(60, 0), timeStamp: Duration.zero);
+      await pull(first, 0, -20);
+      await first.up(timeStamp: const Duration(milliseconds: 41));
+      await app.settle(4);
+      expect(app.top, greaterThan(24 + detentFullReach), reason: '남은 손가락이 쥐고 있다');
+      await second.up(timeStamp: const Duration(milliseconds: 400));
+      await app.settle(30);
+      expect(app.height, closeTo(half, 1), reason: '가만히 있던 손가락을 뗐다');
+      expect(clicked, isEmpty);
+
+      // 거꾸로 마지막 손가락이 튕기면 간다
+      await first.down(at, timeStamp: const Duration(seconds: 1));
+      await second.down(at + const Offset(60, 0), timeStamp: const Duration(seconds: 1));
+      // 조금 움직여야 머리글을 누른 것이 아니다
+      await pull(first, 1000, -6);
+      await first.up(timeStamp: const Duration(milliseconds: 1200));
+      await pull(second, 1200, -20);
+      await second.up(timeStamp: const Duration(milliseconds: 1241));
+      await app.settle(30);
+      expect(app.top, 24);
+      expect(clicked, hasLength(1));
+      await app.close();
+    });
+
+    testWidgets('펼친 채 목록만 굴리면 지도에 멈췄다고 다시 알리지 않는다. 자리나 역이 바뀌면 알린다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_shinjuku);
+      await app.expand();
+      int told() => tester.widget<MapPanelHost>(find.byType(MapPanelHost)).settled!.value;
+      final before = told();
+      for (final dy in const [-200.0, -120.0, 90.0]) {
+        await tester.drag(app._surface, Offset(0, dy));
+        await app.settle(12);
+      }
+      expect(app.top, 24);
+      expect(told(), before);
+      expect(await app.back(), isTrue);
+      await app.settle(20);
+      await app.flick(80, 900);
+      expect(told(), greaterThan(before), reason: '요약으로 내려갔다');
+      final peek = told();
+      await app.tapStation('n_ueno');
+      expect(told(), greaterThan(peek), reason: '다른 역이다');
+      await app.close();
+    });
+
     testWidgets('접힘에서 세게 내리면 닫히고, 조금 끌다 놓으면 제자리로 돌아온다', skip: noPack != null, (tester) async {
       final app = await pumpStationApp(tester, rig, statusBar: 24);
       await app.tapStation(_shinjuku);

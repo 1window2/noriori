@@ -119,7 +119,8 @@ void main() {
 
 /// 걸리지만 화면의 글이 아닌 자리가 있는 파일과 그 수. 지도 층의 ID를 잇거나, 열 역·기호의 주인·띠의 노드를 고르거나, 떠 둔 화면 상태의 이름이다.
 const _notText = {
-  'map_home_screen.dart': 6,
+  'map_home_screen.dart': 5,
+  'spotlight_painter.dart': 1,
   'router.dart': 1,
   'station_lines.dart': 1,
   'station_detail_controller.dart': 1,

@@ -9,10 +9,8 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
-import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart' show NoticeTone;
-import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/list_reveal.dart';
 import '../../../app/widgets/marquee_text.dart';
@@ -35,6 +33,7 @@ import 'session_body.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show StationAside, sideColumnOf, spokenKm;
 import 'session_save_bar.dart' show summaryRoom;
+import 'session_spotlight.dart';
 import 'spotlight_button.dart';
 import 'stop_row.dart';
 
@@ -58,17 +57,14 @@ class TrainSessionScreen extends ConsumerStatefulWidget {
 /// 지도로 떠날 때 뜨는 화면의 상태.
 typedef _Left = ({TrainSessionState state, int? pickedRow, bool expanded, double offset});
 
-class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with GuardedWrite {
+class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with GuardedWrite, SpotlightSession<TrainSessionScreen, _Left> {
   /// 이 화면의 알림 자리. 화면을 닫으면 그 알림도 함께 사라진다(운행 계통 입력과 같다).
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   ScaffoldMessengerState get noticeMessenger => _messenger.currentState ?? super.noticeMessenger;
 
-  /// 지도에서 돌아왔으면 떠날 때의 상태다. 있으면 열차를 새로 열지 않는다.
-  _Left? _left;
-  VoidCallback? _release;
-  late final _list = ScrollController(initialScrollOffset: _left?.offset ?? 0);
+  late final _list = ScrollController(initialScrollOffset: left?.offset ?? 0);
   final _pickedKey = GlobalKey();
 
   /// 열 때 골라져 있던 출발역의 줄. 그 줄로 목록을 옮긴다
@@ -81,39 +77,21 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
   @override
   void initState() {
     super.initState();
-    if (widget.edit == null) {
-      final back = ref.read(spotlightReturnProvider), key = 'train/${widget.trainId}';
-      _left = back.take(key);
-      _release = back.keep(key, _leave);
-    }
     Future.microtask(_open);
   }
 
-  /// 아직 다 열지 않았으면 떠 둘 것이 없다. 돌아오면 처음부터 연다.
-  _Left? _leave() {
+  @override
+  String? get spotlightKey => widget.edit == null ? 'train/${widget.trainId}' : null;
+
+  @override
+  _Left? leave() {
     final state = ref.read(trainSessionProvider);
     if (state.train == null) return null;
     return (state: state, pickedRow: _pickedRow, expanded: _expanded, offset: _list.hasClients ? _list.offset : 0);
   }
 
-  /// 이 열차를 지도에 비춘다. 기준역은 고른 출발역이 아니라 이 화면을 연 역이다.
-  void _showOnMap() {
-    final state = ref.read(trainSessionProvider), raw = state.dateInput;
-    openSpotlight(
-      context,
-      ref,
-      MapSpotlightTarget(
-        ref: SpotTrain(widget.trainId, branchIndex: state.branches.length > 1 ? state.branch : null),
-        day: raw == null ? null : ref.read(networkProvider).rideDate(DateSpan.parse(raw)),
-        anchorNodeId: widget.fromNode,
-        recordable: false,
-      ),
-    );
-  }
-
   @override
   void dispose() {
-    _release?.call();
     _list.dispose();
     super.dispose();
   }
@@ -121,7 +99,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
   /// 이 판에 없는 열차이거나(낡은 링크) 읽지 못하면 돌아간다. 읽지 못한 것은 앞 화면에 알린다.
   Future<void> _open() async {
     if (!mounted) return;
-    if (_left case final left?) {
+    if (left case final left?) {
       setState(() {
         _pickedRow = left.pickedRow;
         _expanded = left.expanded;
@@ -213,21 +191,12 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
         : raw == today
             ? session.today
             : rideDateText(context, raw, today);
-    final wide = appBarTitleWidth(context, extra: NavigationToolbar.kMiddleSpacing * 2 + 8);
-    final onMap = widget.edit != null
-        ? null
-        : SpotlightButton(
-            key: const ValueKey('train-map'),
-            label: switch (state.names[widget.fromNode]) {
-              final station? => context.t.spotlight.mapFrom(station: station),
-              null => null,
-            },
-            onPressed: state.train == null ? null : _showOnMap,
-          );
-    // 날짜 칩까지 두고 이름이 몇 글자 남을 때만 머리글에 둔다. 좁으면 목록 위 줄의 오른쪽 끝이다
-    final mapFits = onMap != null && SpotlightButton.fits(context, wide - SessionDateChip.widthOf(context, dateChip));
-    final titleRoom = wide - (mapFits ? SpotlightButton.side : 0);
-    final chipFits = titleRoom - SessionDateChip.widthOf(context, dateChip) >= SessionDateChip.minTitle(context);
+    final onMap = mapButton(
+      key: const ValueKey('train-map'),
+      station: state.names[widget.fromNode],
+      onPressed: state.train == null ? null : () => showOnMap(SpotTrain(widget.trainId, branchIndex: state.branches.length > 1 ? state.branch : null), dateInput: raw, anchor: widget.fromNode),
+    );
+    final (:mapFits, :titleRoom, :chipFits) = barRoom(map: onMap != null, dateChip: dateChip);
     // 칩과 이름의 앞 글자 곁에 종별 표시를 둘 자리가 없으면(폭 320의 영어) 둘째 줄 맨 앞에 적는다
     final tagRoom = titleRoom + (chipFits ? 0 : NavigationToolbar.kMiddleSpacing * 2) - SessionDateChip.widthOf(context, chipFits || !known ? dateChip : dateText(context.t, raw));
     final tag = state.tag;
@@ -356,7 +325,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
           ),
           titleSpacing: chipFits ? null : 0,
           actions: [
-            if (mapFits) onMap,
+            if (mapFits) ?onMap,
             SessionDateChip(label: dateChip, shown: chipFits || !known || raw == today ? null : dateText(context.t, raw), onTap: () => _editDate(raw)),
             const SizedBox(width: 8),
           ],
@@ -376,7 +345,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                   ),
           ],
           // 되돌린 상태가 오기 전에 빈 목록을 그리면 굴린 자리가 맨 위로 돌아간다
-          list: _left != null && rows.isEmpty ? const SizedBox.expand() : ListView.builder(
+          list: left != null && rows.isEmpty ? const SizedBox.expand() : ListView.builder(
             controller: _list,
             itemCount: rows.isEmpty ? 0 : rows.length + (widget.edit == null ? 1 : 0),
             itemBuilder: (context, index) {
@@ -402,7 +371,8 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
                 isTo: index == to,
                 mark: marks.of(network, row.node),
                 passing: state.choice != null && index > lo && index < hi && state.stops.contains(index),
-                skipped: state.choice != null && index > lo && index < hi && !state.stops.contains(index),
+                // 고른 길이 지나는 줄만이다. 갈래가 여럿인 열차는 두 역 사이의 줄에 다른 갈래의 역도 있다
+                skipped: state.choice != null && index > lo && index < hi && !state.stops.contains(index) && (rail.contains(index - 1) || rail.contains(index)),
                 away: state.stopsAway(index),
                 above: stem(index - 1),
                 below: stem(index),
