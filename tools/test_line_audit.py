@@ -188,6 +188,19 @@ class Remeasure(unittest.TestCase):
         L={'a':ll((-300,0),(0,0)),'b':ll((-300,1),(0,1)),'c':ll((600,0),(900,0)),'d':ll((600,1),(900,1))};E={'a':('p','s'),'b':('s','q'),'c':('t','u'),'d':('u','v')};O_={'a':{'x'},'b':{'y'},'c':{'x'},'d':{'y'}};K=frozenset
         go=lambda **k:self.f('track_theft',L,ends=E,of=O_,edges=['a'],**k)
         self.assertFalse(go(share_line={K('xy'):640}));self.assertTrue(go(share_line={K('xy'):400}));self.assertFalse(go(share={K('ab'):320}));self.assertTrue(go(share={K('ab'):100},share_line={K('xy'):9000}))
+class Junction(unittest.TestCase):
+    """곁가지를 자를 때의 분기점(leave·through_start)과, 접속 곡선이 남은 끝(old_ends)"""
+    # 본선은 x축. 역 점 (0,-40)은 본선에서 비켜난 자리이고, 두 칸 모두 (0,-5)까지 같은 곁가지를 따라 역까지 간다
+    WEST=ll((0,-40),(0,-5),(-8,-4),(-20,0),(-300,0));EAST=ll((0,-40),(0,-5),(20,0),(60,0),(300,0))
+    def test_leave(self):
+        self.assertLess(A.leave(ll((0,0),(50,0),(100,0)),50),1);self.assertAlmostEqual(A.leave(ll((0,0),(50,0),(50,50)),50),90,delta=1)
+    def test_through_start_is_a_tangent_vertex(self):
+        u,v=A.through_start(self.WEST,self.EAST,35.0);p=A.at(A.plane(self.WEST),A.cum(A.plane(self.WEST)),u);q=A.at(A.plane(self.EAST),A.cum(A.plane(self.EAST)),v)
+        k=lambda z:(round(z[0]),round(z[1]));self.assertEqual((k(p),k(q)),((-20,40),(20,40)))   # 역 점에서 잰 자리
+    def test_curve_left_on_one_side_is_joined(self):
+        L={'w':self.WEST,'e':ll((-20,0),(20,0),(300,0))};E={'w':('s','a'),'e':('s','b')};O_={'w':{'x'},'e':{'x'}};T={'w':('1900','1950'),'e':('1900','1950')}
+        self.assertEqual(A.old_ends(L,E,O_,{},T),[])
+        L['e']=ll((20,0),(300,0));self.assertEqual({r['edge'] for r in A.old_ends(L,E,O_,{},T)},{'w','e'})
 class OfficialName(unittest.TestCase):
     """공식 선형을 못 찾은 현행 노선은 조용히 넘기지 않는다(refit_geometry.unmatched)"""
     def test_unmatched_line_is_named(self):

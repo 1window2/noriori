@@ -488,6 +488,16 @@ def judge(c):
         if sh_ is None:return None
         if getattr(sh_,c['rule'])(node=c.get('node'),edges=sorted(es_ or ())):return False
         return not any((es_ is None or es_&({x_.get('edge'),x_.get('other')}|set(x_.get('edges',())))) and (not c.get('node') or c['node'] in (x_.get('node'),x_.get('other')) or 'node' not in x_) and c.get('line') in (None,x_.get('line')) for x_ in MA_[c['rule']])
+    # 함께 있던 날의 노선 이음(v1.4.0): {node, lines: [노선, 노선], m}. 두 노선이 그 역에 함께 있던 모든 날에 그린 선끼리 m m 안에서(그날의 다른 선을 거쳐서라도) 이어지는가. shape.py가 따로 잰다
+    if k=='linkday':
+        sh_=_shapes()
+        return None if sh_ is None else sh_.link_days(c['node'],*c['lines'],c['m'])==[]
+    # 본선의 꺾임(v1.4.0): {node, a, b, deg}. a–node 칸과 node–b 칸을 이어 달릴 때 만나는 자리의 꺾임이 deg° 안인가(접속 곡선 쪽으로 튀지 않는다)
+    if k=='linebend':
+        sh_=_shapes()
+        if sh_ is None:return None
+        x_,y_=_between(c['a'],c['node']),_between(c['node'],c['b'])
+        return bool(x_ and y_) and min(sh_.bend(c['node'],p_,q_) for p_ in x_ for q_ in y_)<=c['deg']
     # 남의 선로(DESIGN §7.2 ①): {a, b, other, m?}. a–b 칸의 배포 선형이 노선 other의 현행 칸과 m(기본 60) m 넘게 겹치지 않는가
     if k=='notshared':
         es_=_between(c['a'],c['b']);ot_={e_ for (e_,) in m.execute("select edge_id from edge_attr where line_id=? and valid_to='ongoing'",(c['other'],))}

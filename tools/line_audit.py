@@ -253,6 +253,24 @@ def spur_of(a,b,least):
     o,g=overlap(a,b)
     if o<least or g<120 or (o>=10 and split_dir(a,b,o)<80):return None
     return o,g
+def leave(c,x,arm=15.0):
+    """역에서 나가는 선 c가 x m 자리에서 꺾이는 각. 0이면 곧게 지나간다"""
+    P=plane(c);s=cum(P);o=at(P,s,x);u,v=at(P,s,max(0.0,x-arm)),at(P,s,min(s[-1],x+arm));return deg((o[0]-u[0],o[1]-u[1]),(v[0]-o[0],v[1]-o[1]))
+JOIN_REACH=80.0
+def through_start(a,b,x,reach=JOIN_REACH,arm=10.0):
+    """곁가지(역에서 x m)를 a만 역까지 가고 b는 본선으로 지나갈 때, b가 a에서 갈라져 나올 두 꼭짓점의 자리 (a 위 m, b 위 m).
+    접속 곡선은 본선에 접하므로, 두 선의 꼭짓점 가운데 이은 토막이 양쪽 진행 방향과 가장 적게 꺾이는 짝이 실제 분기점이다. 새 자리를 지어내지 않게 꼭짓점에서만 고른다"""
+    A,B=plane(a),plane(b,a[0]);s,t=cum(A),cum(B)
+    V=lambda z:[v for v in z if x<v<=min(x+reach,z[-1]-1)] or [min(x+.01,z[-1])]
+    best=None
+    for u in V(s):
+        p,q=at(A,s,u),at(A,s,min(s[-1],u+arm))
+        for v in V(t):
+            r,w=at(B,t,v),at(B,t,min(t[-1],v+arm));c=(r[0]-p[0],r[1]-p[1])
+            if math.hypot(*c)<1:continue
+            k=deg((p[0]-q[0],p[1]-q[1]),c)+deg(c,(w[0]-r[0],w[1]-r[1]))+.2*(u+v)   # 꺾임이 비슷하면(5 m에 1°) 가까운 꼭짓점
+            if best is None or k<best[0]:best=(k,u,v)
+    return best and best[1:]
 def back_spurs(pairs,line,ends,now):
     """계통 경로에서 잇달아 지나는 두 칸이 역까지 갔다 되돌아오는 곳 (현행 3 m, 폐선 10 m)"""
     out=[]
@@ -295,7 +313,8 @@ def source_steps(seq,line,ends,street=()):
 # ⑧ 틈: 옛 끝. 두 노선 사이의 틈은 line_gaps.py가 잰다
 OLD_GAP=3.0
 def old_ends(line,ends,lines_of,now,life):
-    """폐선 칸의 끝이 그때 같은 역·같은 노선이던 칸들의 선에서 3 m 넘게 떨어진 곳. 지금 선에 기대지 않고 그 날짜에 있던 칸끼리만 본다(新得 76 m처럼 지금 선이 틈을 가리던 끝)"""
+    """폐선 칸의 끝이 그때 같은 역·같은 노선이던 칸들의 선에서 3 m 넘게 떨어진 곳. 지금 선에 기대지 않고 그 날짜에 있던 칸끼리만 본다(新得 76 m처럼 지금 선이 틈을 가리던 끝).
+    상대 칸이 이 칸의 선 중간에서 갈라져 나오면 끝이 멀어도 두 선은 이어져 있다(교차점에서 다른 노선으로 가는 접속 곡선: ガス会社前)"""
     at={};out=[]
     for e in sorted(line):
         if ends[e][0]!=ends[e][1]:
@@ -303,7 +322,7 @@ def old_ends(line,ends,lines_of,now,life):
     for n in sorted(at):
         for e,i in at[n]:
             if now.get(e):continue
-            v=min((off_line(line[e][i],line[x]) for x,_ in at[n] if x!=e and lines_of[x]&lines_of[e] and meet(life[x],life[e])),default=0.0)
+            v=min((min(off_line(line[e][i],line[x]),off_line(line[x][j],line[e])) for x,j in at[n] if x!=e and lines_of[x]&lines_of[e] and meet(life[x],life[e])),default=0.0)
             if v>OLD_GAP:out.append(dict(node=n,edge=e,gap_m=round(v,1)))
     return out
 # ⑨ 역 점끼리

@@ -64,6 +64,33 @@ class WikiPages(unittest.TestCase):
         self.assertEqual(got,{'지금駅':1,'옛駅':1,'더 옛駅':1,'a駅 ':2})
     def test_redirect_loop_ends(self):
         self.assertEqual(common.wiki_pages({'redirects':[{'from':'a','to':'b'},{'from':'b','to':'a'}]},['a']),[])
+class PmtilesBounds(unittest.TestCase):
+    """배포하는 지도 파일의 머리 경계(pmtiles.set_bounds·bad_bounds)"""
+    def file(self,d,name,box):
+        import pmtiles,struct
+        p=os.path.join(d,name);h=bytearray(b'PMTiles\x03'+bytes(range(8,127)));struct.pack_into('<4i',h,102,*(round(v*1e7) for v in box))
+        with open(p,'wb') as f:f.write(bytes(h)+b'tail')
+        return p
+    def read(self,p):
+        with open(p,'rb') as f:return f.read()
+    def test_only_bounds_bytes_change(self):
+        import pmtiles
+        with tempfile.TemporaryDirectory() as d:
+            p=self.file(d,'rail.pmtiles',(127.65,26.19,145.75,45.42));old=self.read(p);pmtiles.set_bounds(p);new=self.read(p)
+            self.assertEqual(pmtiles.bounds(p),(-180,-85,180,85));self.assertEqual(new[102:118].hex(),'002eb694'+'800756cd'+'00d2496b'+'80f8a932')
+            self.assertEqual((old[:102],old[118:]),(new[:102],new[118:]))
+    def test_missing_and_narrow_files_are_named(self):
+        import pmtiles
+        with tempfile.TemporaryDirectory() as d:
+            self.file(d,'base.pmtiles',pmtiles.WORLD);p=self.file(d,'rail.pmtiles',(127.65,26.19,145.75,45.42))
+            self.assertEqual([x for x,_ in pmtiles.bad_bounds(d)],['rail.pmtiles','rail-osm.pmtiles'])
+            pmtiles.set_bounds(p);self.file(d,'rail-osm.pmtiles',pmtiles.WORLD);self.assertEqual(pmtiles.bad_bounds(d),[])
+    def test_other_files_are_refused(self):
+        import pmtiles
+        with tempfile.TemporaryDirectory() as d:
+            p=os.path.join(d,'x')
+            with open(p,'wb') as f:f.write(b'x'*200)
+            self.assertRaises(ValueError,pmtiles.set_bounds,p);self.assertEqual(self.read(p),b'x'*200)
 class RemapEdges(unittest.TestCase):
     """remap_edges.py: 둘로 나눈 새 번호가 다른 칸의 옛 번호와 같아도 한 번만 옮긴다"""
     def test_split_number_is_not_remapped_again(self):

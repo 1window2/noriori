@@ -95,9 +95,34 @@ class Shapes:
         out=[]
         for e in s.at[node]:
             if s.now.get(e) or s.ends[e][0]==s.ends[e][1]:continue
-            v=[foot(s.from_(e,node)[0],s.lines[x])[0] for x in s.at[node] if x!=e and s.of[x]&s.of[e] and s.life[x][0]<s.life[e][1] and s.life[e][0]<s.life[x][1]]
+            v=[min(foot(s.from_(e,node)[0],s.lines[x])[0],foot(s.from_(x,node)[0],s.lines[e])[0]) for x in s.at[node] if x!=e and s.of[x]&s.of[e] and s.life[x][0]<s.life[e][1] and s.life[e][0]<s.life[x][1]]
             if v and min(v)>s.cap('tile_gap_old',node,None,3)+.1:out.append((e,round(min(v),1)))
         return out
+    def apart(s,x,y,m):
+        """두 칸의 선이 m m 안에 닿는가. 끝점이 아니라 선끼리 재므로 상대가 중간에서 갈라져 나와도 닿은 것이다"""
+        return any(foot(p,s.lines[b])[0]<=m for a,b in ((x,y),(y,x)) for _,p in [*walk(s.lines[a],2.0),*((0,q) for q in s.lines[a])])
+    def link_days(s,node,a,b,m):
+        """두 노선 a·b가 그 역 묶음에 함께 있던 날마다, 그날 있던 칸들만 m m 안의 이음으로 따라가 서로 닿지 않는 날들. 함께 있던 날이 없으면 None"""
+        es=[e for n,g in s.group.items() if g==s.group.get(node) for e in s.at.get(n,()) if e in s.life];days=sorted({d for e in es for d in s.life[e]});near={};out=[];met=False
+        def touch(x,y):
+            k=frozenset((x,y))
+            if k not in near:near[k]=s.apart(x,y,m)
+            return near[k]
+        for d in days:
+            L=[e for e in es if s.life[e][0]<=d<s.life[e][1]];A={e for e in L if a in s.of[e]};B={e for e in L if b in s.of[e]}
+            if not A or not B:continue
+            met=True;q=list(A);seen=set(A)
+            while q:
+                x=q.pop();v={y for y in L if y not in seen and touch(x,y)};seen|=v;q+=v
+            if not seen&B:out.append(d)
+        return out if met else None
+    def bend(s,node,x,y,arm=25.0):
+        """역 node에서 만나는 두 칸을 이어 달릴 때 만나는 자리에서 꺾이는 각(°). 한 칸이 다른 칸의 선 중간에서 갈라져 나오면 그 갈림에서 잰다"""
+        g=s.group.get(node);near=lambda e:s.lines[e] if s.group.get(s.ends[e][0])==g else s.lines[e][::-1]
+        A,B=near(x),near(y);(da,sa),(db,sb)=foot(B[0],A),foot(A[0],B);u,v=(sa,0.0) if da<=db else (0.0,sb)
+        at=lambda c,z:min(walk(c,1.0),key=lambda q:abs(q[0]-z))[1]
+        p,q=xy(at(A,u+arm),at(A,u)),xy(at(B,v+arm),at(B,v));k=(p[0]*q[0]+p[1]*q[1])/((math.hypot(*p)*math.hypot(*q)) or 1)
+        return 180-math.degrees(math.acos(max(-1.0,min(1.0,k))))
     def dot_overlap(s,node=None,**_):
         P=[(x,y) for _,x,y in s.dots.get(node,())]
         return [(n,round(math.hypot(*xy(q[1:],p)),1)) for p in P for n,v in s.dots.items() if s.group.get(n)!=s.group.get(node) and s.span.get(n) and s.span.get(node) and s.span[n][0]<s.span[node][1] and s.span[node][0]<s.span[n][1] for q in v if abs(q[2]-p[1])<1e-4 and math.hypot(*xy(q[1:],p))<=5]

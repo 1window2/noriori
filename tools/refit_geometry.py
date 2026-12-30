@@ -3,7 +3,9 @@
 #   theft  선로 독점: 다른 노선이 이미 쓰는 선로를 골랐는데 공식 선형(N02)에서는 두 노선이 다른 선로인 칸을, 비어 있는 제 선로로 옮긴다
 #   apart  겹침 벌리기: 지리원 선로가 한 줄뿐이라 theft가 못 옮긴 겹침을, 공식 선형에서 두 노선이 떨어진 만큼 한쪽을 비껴 그린다
 #   branch 가지 고르기: 선이 두 끝 역의 공식 역 구간(N02 Station)이 있는 가지를 벗어난 칸을 그 가지로 옮긴다
-#   spur   되돌아감: 같은 노선의 이웃 두 칸이 역까지 갔다 되돌아오면 갈라지는 자리에서 자른다(실제 스위치백·折返은 빼고)
+#   spur   되돌아감: 같은 노선의 이웃 두 칸이 역까지 갔다 되돌아오면 갈라지는 자리에서 자른다(실제 스위치백·折返은 빼고).
+#          자르면 그때 선로로 이어지던(track_link) 다른 노선과 떨어지는 역은 한 칸을 역까지 남기고, 지나가는 칸만 본선의 분기점에서 시작하게 한다
+#   reach  접속 토막: 옛 노선의 끝 칸이 역 점에서 잘려 그때 이어지던 노선에 15 m 넘게 못 미치면, 그 칸의 원자료(N05) 선로가 상대 노선에 닿는 데까지 되살린다
 #   hook   끝 갈고리: 칸 끝 10 m 안의 토막이 45° 넘게 꺾이면(L자 다리) 그 토막을 버리고 역 점까지 곧게 잇는다
 #   step   원천 이음: 다른 원천을 이은 자리의 90° 단을 어긋남의 2.5배(100 m 이상) 테이퍼로 바꾼다
 #   close  끝 이음: 같은 노선에서 같은 역에 닿는 칸 끝들이 벌어졌으면 한 점으로 모은다
@@ -18,8 +20,9 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import gsi_match
 from map_points import MapPoints
-from line_audit import KY,kx_,plane,cum,at,deg,seg,off,end_leg,overlap,side_steps,Grid,samples,simplify,dense,shift_end,split_dir,spur_of,shared_pairs,chains as chains_,SPUR_NOW,SPUR_OLD
-SRC=os.path.join(ROOT,'data/source/geometry');TODAY='2026-12-30'
+from line_gaps import Links,LINK_SPLIT
+from line_audit import KY,kx_,plane,cum,at,deg,seg,off,end_leg,overlap,side_steps,Grid,samples,simplify,dense,shift_end,split_dir,spur_of,leave,through_start,shared_pairs,chains as chains_,SPUR_NOW,SPUR_OLD
+SRC=os.path.join(ROOT,'data/source/geometry');TODAY='2026-12-31'
 OVER_TOL,OVER_DEG,OVER_MIN=2.5,10,60     # 겹침: 2.5 m·10° 안, 60 m 이상
 SHARE_TOL=6.0                            # 공식 선형에서 이만큼 안이면 진짜 공용 선로
 def con(f):return sqlite3.connect(os.path.join(BUILD,f))
@@ -423,21 +426,87 @@ def spur(net,W,log):
     m=con('master.sqlite');seq=collections.defaultdict(list)
     for r,k,e in m.execute('select route_id,seq,edge_id from route_edge order by route_id,seq'):seq[r].append(e)
     pairs={tuple(sorted(p)) for v in seq.values() for p in zip(v,v[1:]) if p[0]!=p[1]};out={};turns=excepted_nodes('tile_back_old')   # 진짜 스위치백(二本木)은 자르지 않는다
+    K=Links(m);geo={e:g['coords'] for e,g in net.geo.items()}
     for a,b in sorted(pairs):
         for n in set(net.ends.get(a,()))&set(net.ends.get(b,())):
             if a not in net.geo or b not in net.geo:continue
-            i,j=(0 if net.ends[a][0]==n else -1),(0 if net.ends[b][0]==n else -1);A,B=head(net,a,i),head(net,b,j)
+            i,j=(0 if net.ends[a][0]==n else -1),(0 if net.ends[b][0]==n else -1);A,B=([tuple(q) for q in (geo[e] if k==0 else geo[e][::-1])] for e,k in ((a,i),(b,j)))
             r=spur_of(A,B,SPUR_NOW if net.now.get(a) and net.now.get(b) else SPUR_OLD)
             if not r or n in turns:continue
             o,g=r;w=split_dir(A,B,o)
             x,y=_cut(A,o)[0],_cut(B,o)[0];oa,ob=(net.geo[e]['source']=='osm' for e in (a,b))
             # OSM 선과 다른 선이 만나면 다른 선 쪽 점을 쓴다(OSM 좌표가 rail.pmtiles로 넘어가지 않게)
             X=[round(v,6) for v in (y if oa and not ob else x if ob and not oa else ((x[0]+y[0])/2,(x[1]+y[1])/2))]
-            for e,k,c in ((a,i,A),(b,j,B)):
-                c=out[e][0] if e in out and k==0 else out[e][0][::-1] if e in out else c   # 양 끝이 모두 걸린 칸
-                t=[X]+[q for q in _cut(c,o)[1:] if gap(X,q)>.5];out[e]=(rounded(t if k==0 else t[::-1]),f'{net.title(e)}: {net.name.get(n,n)}까지 갔다 {o:.0f} m 되돌아오던 토막을 두 칸이 갈라지는 자리에서 자름')
+            cur={e:(geo[e] if k==0 else geo[e][::-1]) for e,k in ((a,i),(b,j))}   # 양 끝이 모두 걸린 칸은 앞서 자른 선에서 잇는다
+            turn=lambda t,k:rounded(t if k==0 else t[::-1])
+            cut={e:turn([X]+[q for q in _cut(cur[e],o)[1:] if gap(X,q)>.5],k) for e,k in ((a,i),(b,j))};why='두 칸이 갈라지는 자리에서 자름';lost=K.severed(K.grp[n],geo,{**geo,**cut})
+            if lost:
+                # 곁가지 끝에서 다른 노선으로 이어진다: 덜 꺾이는 칸이 접속 곡선이고, 다른 칸은 본선을 곧게 지나 그 칸에서 갈라져 나온다.
+                # 그 칸이 먼저 폐지돼 접속이 끊기는 때가 있으면 다른 칸을 남긴다(大橋九丁目 1970–1971)
+                cut=None
+                for (keep,_),(go,k) in sorted((((a,i),(b,j)),((b,j),(a,i))),key=lambda z:leave(cur[z[0][0]],o)):
+                    st=through_start(cur[keep],cur[go],o) if oa==ob else None
+                    if not st:continue
+                    c={go:turn([_cut(cur[keep],st[0])[0]]+_cut(cur[go],st[1]),k)}
+                    if not K.severed(K.grp[n],geo,{**geo,**c}):cut=c;break
+                if not cut:log(f'  건너뜀(접속이 끊김) {net.name.get(n,n)} {a} {b} {lost}');continue
+                why=f'{keep}만 이어지는 노선까지 두고 본선 분기점에서 시작함';out[keep]=(rounded(geo[keep]),f'{net.title(keep)}: {net.name.get(n,n)}에서 {"·".join(sorted({net.name.get(l,l) for _,*ls in lost for l in ls}-{net.name.get(l,l) for l in net.ever[keep]}))}으로 이어지는 접속 곡선이라 역까지 둠')
+            for e,t in cut.items():geo[e]=t;out[e]=(t,f'{net.title(e)}: {net.name.get(n,n)}까지 갔다 {o:.0f} m 되돌아오던 토막을 {why}')
             third=[e for e,_ in net.at[n] if e not in (a,b) and net.ever[e]&(net.ever[a]|net.ever[b])]
             log(f'  {net.name.get(n,n)} {o:.0f} m {g:.0f}° 갈라진 각 {w:.0f}° {a} {b} {net.title(a)} {"현행" if net.now.get(a) and net.now.get(b) else "폐선"} 다른 칸 {third}')
+    return out
+N05_NEAR,N05_START,N05_LONG=10.0,30.0,2.5   # 닿았다고 보는 거리 m, 우리 끝점과 N05 선로의 어긋남 m, 틈에 견준 토막 길이(더 길면 접속 토막이 아니라 나란히 가는 다른 선로다)
+N05_STICK=2.5   # 우리 칸(5자리로 줄인 꼭짓점)이 그 N05 구간에서 나왔다고 보는 거리
+def reach(net,W,log,far=150.0):
+    """N05는 노면전차 교차점의 접속 곡선을 노선 끝에 붙여 두는데, 처음 선형을 만들 때 역 점에서 잘렸다(金杉橋 古川線 → 金杉線 62 m). 같은 N05 노선의 선로만 따라가고, 상대 노선에 닿으면 멈춘다.
+    N05 선로가 상대에 닿지 않으면 건드리지 않는다. 새 자리를 지어내지 않는다"""
+    z=zipfile.ZipFile(os.path.join(ROOT,'data/imports/n05/N05-24_GML.zip'));sec=[];G=Grid()
+    for f in json.loads(z.read('UTF-8/N05-24_RailroadSection2.geojson'))['features']:
+        g=f['geometry']
+        for c in (g['coordinates'] if g['type']=='MultiLineString' else [g['coordinates']]):G.add(len(sec),c);sec.append(((f['properties']['N05_002'],f['properties']['N05_003']),[tuple(q[:2]) for q in c]))
+    K=Links(con('master.sqlite'));geo={e:g['coords'] for e,g in net.geo.items()};out={}
+    for grp in sorted(K.links):
+        tried=set()
+        while True:
+            hit=sorted((k,v) for k,v in K.worst(grp,geo).items() if v[0]>LINK_SPLIT and (k,v[1]) not in tried)
+            if not hit:break
+            (n,a,b),(v,day,one,two)=hit[0];tried.add(((n,a,b),day));best=None
+            for mine,his in ((one,two),(two,one)):
+                # 그날 그 역에서 끝나는 노선만(지나가는 노선의 선은 본선이다). 때에 따라 지금도 다니는 칸은 다른 규칙이 본다
+                if len(mine)!=1 or net.now.get(mine[0]) or net.geo[mine[0]]['source']!='N05-24':continue   # 상대가 OSM이어도 적는 좌표는 N05 꼭짓점뿐이다
+                e=mine[0];i=0 if K.grp[net.ends[e][0]]==grp else -1;c=[tuple(q) for q in (geo[e] if i==0 else geo[e][::-1])];s=cum(plane(c));back=lambda x:(lambda q:(c[0][0]+q[0]/kx_(c[0][1]),c[0][1]+q[1]/KY))(at(plane(c),s,min(x,s[-1])))
+                names={sec[j][0] for j in G.near(c[0],N05_STICK)}&{sec[j][0] for j in G.near(back(60),6)};adj=collections.defaultdict(set)
+                near={j for x in range(0,int(min(s[-1],60))+1,20) for j in G.near(back(x),far)}
+                for j in near:
+                    if sec[j][0] in names:
+                        c_=dense(sec[j][1],2.5)   # 두 선이 꼭짓점 사이에서 엇갈리는 교차점도 찾는다
+                        for u,w in zip(c_,c_[1:]):
+                            u,w=((round(q[0],6),round(q[1],6)) for q in (u,w));adj[u].add(w);adj[w].add(u)
+                Y=[[tuple(q) for q in geo[x]] for x in his];touch=lambda p:min(abs(project(y,p)[0]) for y in Y);D={};pv={}
+                u=min(adj,key=lambda u:gap(u,c[0]),default=None)
+                if u is None or gap(u,c[0])>N05_START:continue
+                H=[(gap(u,c[0]),u,())]
+                end=None
+                while H:
+                    d,u,p=heapq.heappop(H)
+                    if u in D or d>N05_LONG*v:continue
+                    D[u]=d;pv[u]=p;y=touch(u)
+                    # 두 노선의 N05 꼭짓점이 우리 선에서는 줄어 몇 m 어긋날 수 있다. 정확히 닿는 점이 없으면 10 m 안의 가장 가까운 점까지다
+                    if y<=N05_NEAR and (end is None or y<end[0]-1):end=(y,d,u)
+                    if y<=1.5:break
+                    for w in adj[u]:
+                        # 제 칸 위로 되돌아가지 않는다
+                        if w not in D and not (abs(project(c,w)[0])<=1.5 and gap(w,c[0])>N05_STICK):heapq.heappush(H,(d+gap(u,w),w,u))
+                if end and (best is None or end[1]<best[0]):
+                    t=[end[2]]
+                    while pv[t[-1]]:t.append(pv[t[-1]])
+                    # N05 꼭짓점이 우리 끝점보다 제 칸 안쪽이면 끝점은 버린다(3~5 m 되꺾임이 남지 않게)
+                    x=_along(plane(c),plane([t[-1]],c[0])[0]);t=simplify(t,.2);best=(end[1],e,i,rounded(t+(_cut(c,x)[1:] if x>.5 else [q for q in c if gap(q,t[-1])>1])))
+            if not best:log(f'  원자료도 닿지 않음 {net.name.get(n,n)} {net.name.get(a)} × {net.name.get(b)} {v:.0f} m {day}');continue
+            d,e,i,t=best;t=t if i==0 else t[::-1];g2={**geo,e:t};w=K.worst(grp,g2).get((n,a,b),(0,))[0]
+            if K.severed(grp,geo,g2):log(f'  건너뜀(다른 접속이 끊김) {net.name.get(n,n)} {e}');continue
+            geo[e]=t;out[e]=(t,f'{net.title(e)}: {net.name.get(n,n)}의 역 점에서 잘렸던 접속 토막 {d:.0f} m를 N05 선로 그대로 되살려 {"·".join(sorted({net.name.get(x,x) for x in (a,b)}-{net.name.get(x,x) for x in net.ever[e]}))}에 닿게 함')
+            log(f'  {net.name.get(n,n)} {net.name.get(a)} × {net.name.get(b)} {v:.0f} → {w:.1f} m {e} 토막 {d:.0f} m')
     return out
 def close(net,W,log,least=1.0,far=90.0,far_moved=150.0):
     """옛 끝 틈: 폐선 칸의 끝이 같은 역·같은 노선·함께 있던 칸의 선에서 떨어져 있으면(그때 날짜로 보면 끊김) 그 선 위 가장 가까운 자리로 테이퍼를 두어 옮긴다.
@@ -451,7 +520,8 @@ def close(net,W,log,least=1.0,far=90.0,far_moved=150.0):
             if net.now.get(e) or e in skip:continue
             o=[(x,j) for x,j in net.at[n] if x!=e and net.ever[x]&net.ever[e] and life[x][0]<life[e][1] and life[e][0]<life[x][1]]
             q=min(((abs(project(geo[x],geo[e][i])[0]),x,j) for x,j in o),default=None)
-            if not q or q[0]<least:continue
+            # 상대 칸이 이 칸의 선 중간에서 갈라져 나오면 이어진 것이다(spur가 남긴 접속 곡선)
+            if not q or q[0]<least or any(abs(project(geo[e],geo[x][j])[0])<least for x,j in o):continue
             g,x,j=q
             if g>(far_moved if frozenset(net.ends[e]) in moved else far):log(f'  멂 {net.name.get(n,n)} {e} {net.title(e)} {g:.0f} m');continue
             # 옮길 칸과 그 끝, 기준 칸
@@ -469,7 +539,7 @@ def close(net,W,log,least=1.0,far=90.0,far_moved=150.0):
         for k,(e,i) in enumerate(P):
             for x,j in P[:k]:
                 g=gap(geo[e][i],geo[x][j])
-                if net.ever[e]&net.ever[x] and least<=abs(project(geo[x],geo[e][i])[0]) and g<=20:
+                if net.ever[e]&net.ever[x] and least<=min(abs(project(geo[x],geo[e][i])[0]),abs(project(geo[e],geo[x][j])[0])) and g<=20:
                     c=geo[e] if i==0 else geo[e][::-1];t=shift_end(c,geo[x][j]);geo[e]=t if i==0 else t[::-1];out[e]=n;log(f'  {net.name.get(n,n)} {e} 끝을 {x} 끝으로 {g:.0f} m');break
     return {e:(rounded(geo[e]),f'{net.title(e)}: {net.name.get(n,n)} 쪽 끝을 그때 이어지던 같은 노선 칸의 선 위로 옮겨 틈을 없앰') for e,n in out.items()}
 def dots(net):
@@ -489,7 +559,7 @@ def split(net,W,log,least=100.0,side=40.0,near_=30.0):
     역 점을 지나는 칸을 그 자리에서 자르고, 잘라 낸 토막을 반대쪽 칸들에 붙인다. 선 모양은 그대로이고 나누는 자리만 바뀐다.
     두 칸의 공식 거리(edge_km)가 옮긴 뒤에 더 잘 맞을 때만 옮긴다. 지금 경계가 공식 거리에 더 맞으면 어긋난 것은 경계가 아니라 역 좌표 쪽이다"""
     km=dict(con('master.sqlite').execute('select edge_id,m from edge_km where m is not null'));size=lambda c:sum(map(gap,c,c[1:]))
-    dot=dots(net);out={};geo={e:[tuple(q) for q in g['coords']] for e,g in net.geo.items()};osm=lambda e:net.geo[e]['source']=='osm';skip=excepted(net,'split')
+    dot=dots(net);out={};geo={e:[tuple(q) for q in g['coords']] for e,g in net.geo.items()};osm=lambda e:net.geo[e]['source']=='osm';skip=excepted(net,'split');K=Links(con('master.sqlite'))
     H=lambda e,i:geo[e] if i==0 else geo[e][::-1]
     for n in sorted(net.at):
         todo=[x for x in net.at[n] if x[0] not in skip]
@@ -519,12 +589,15 @@ def split(net,W,log,least=100.0,side=40.0,near_=30.0):
                     t=head_[::-1]+c[1:]
                 new[(e,i)]=t
             if bad:log(f'  건너뜀 {net.name.get(n,n)} {e0} {x0:.0f} m {bad}');continue
-            K=[(abs(size(t)-km[e]),abs(size(H(e,i))-km[e])) for (e,i),t in new.items() if e in km];d=(sum(b-a for a,b in K)/len(K)) if K else 0
+            Q_=[(abs(size(t)-km[e]),abs(size(H(e,i))-km[e])) for (e,i),t in new.items() if e in km];d=(sum(b-a for a,b in Q_)/len(Q_)) if Q_ else 0
             # 그 역에 닿는 칸이 모두 경계 바깥에만 있어 역 점에서 40 m(지금 노선 30 m) 넘게 떨어진 노선이 있으면 공식 거리와 상관없이 옮긴다(塩尻（旧） 篠ノ井線 178 m)
             far=[l for l in sorted({l for x,_ in near for l in net.ever[x]}) for D in [dot(n,l)] if D for now in [any(l in net.now.get(x,()) for x,_ in net.at[n])]
                  if min(abs(project(H(x,j),D)[0]) for x,j in net.at[n] if l in (net.now if now else net.ever).get(x,()))>(30 if now else side)]
             if x0<least and (not far or o>15):continue
             if d<=5 and not far:log(f'  건너뜀(지금 경계가 공식 거리에 더 맞음) {net.name.get(n,n)} {e0} {x0:.0f} m {d:.0f}');continue
+            # 잘리는 칸이 옛 경계에서 다른 노선에 닿아 있었으면, 토막을 넘겨받은 칸이 없던 때에는 접속이 끊긴다(門前仲町 月島線 1923–1930). 그 칸은 자르지 않는다
+            for (e,i),t in sorted(new.items()):
+                if size(t)<size(H(e,i)) and K.severed(K.grp[n],geo,{**geo,e:t if i==0 else t[::-1]}):new.pop((e,i));log(f'  자르지 않음(접속이 끊김) {net.name.get(n,n)} {e}')
             for (e,i),t in new.items():geo[e]=t if i==0 else t[::-1];out[e]=n
             log(f'  {net.name.get(n,n)} {x0:.0f} m 옆 {o:.0f} m {[(e,round(sum(map(gap,t,t[1:])))) for (e,_),t in new.items()]} {"현행" if net.now.get(e0) else "폐선"}')
     return {e:(rounded(geo[e]),f'{net.title(e)}: 칸 경계를 {net.name.get(n,n)}의 역 점 자리로 옮김(선 모양은 그대로)') for e,n in out.items()}
@@ -644,8 +717,13 @@ def write(net,out,rule):
         open(p,'w',encoding='utf-8').write('\n'.join(L))
     p=os.path.join(ROOT,'data/source/provenance/hand_rows.json');t=open(p,encoding='utf-8').read()
     rows=[json.dumps(dict(module='geometry',op='replace',file=os.path.basename(where[e]),key=e,origin=f'선형 다시 맞춤({rule}) {TODAY}',why=out[e][1]),ensure_ascii=False) for e in sorted(out) if where[e].startswith(SRC)]
-    k=t.rindex('\n]') if '\n]' in t else t.rindex(']')
-    if rows:open(p,'w',encoding='utf-8').write(t[:k]+',\n'+',\n'.join(rows)+t[k:])
+    # 같은 규칙으로 다시 고친 칸의 앞 근거는 지금 선형을 설명하지 않으므로 뺀다
+    drop=set(out)
+    def stale(l):
+        if f'선형 다시 맞춤({rule})' not in l or '"module": "geometry"' not in l:return False
+        r=json.loads(l.rstrip().rstrip(','));return r['key'] in drop and r['origin'].startswith(f'선형 다시 맞춤({rule})')
+    t='\n'.join(l for l in t.split('\n') if not stale(l));k=t.rindex('\n]') if '\n]' in t else t.rindex(']')
+    if rows:open(p,'w',encoding='utf-8').write(t[:k].rstrip(',')+',\n'+',\n'.join(rows)+t[k:])
 def unmatched(net,n02):
     """지금 다니는데 공식 선형을 이름으로도 별칭 표(n02_alias.json)로도 못 찾은 노선. 남은 채로 재면 그 노선의 겹침이 「자료 없음」으로 조용히 통과한다"""
     return sorted(l for l in {l for e in net.now if e in net.geo for l in net.now[e]} if not n02.own(l)[0] and l not in n02.alias)

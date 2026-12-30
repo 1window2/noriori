@@ -8,7 +8,7 @@ from map_points import MapPoints,nearest,apart
 from line_audit import end_turn,audit_all
 from line_ends import judged_by,gap_m,cut_at_contact,moved_ends
 from line_gaps import measure
-import schema
+import schema,pmtiles
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
 # 역 이름: 기간 없는 기본 이름. 표시 이름 규칙은 앱의 NameLookup과 같다
@@ -677,6 +677,7 @@ RAIL_ATTR='「国土数値情報（鉄道データ）」（国土交通省）を
 # 메타데이터에 경로가 남지 않게 build/ 안에서 상대 경로로 부른다.
 # --full-detail=14: 가장 큰 줌(z14) 타일의 격자를 4096칸(약 0.5 m)에서 16384칸으로 늘린다. 이웃한 두 타일이 경계를 지나는 선을 따로 반올림해 어긋나던 것이 최대 0.98 → 0.25 m로 준다(파일 +1.8 %). 낮은 줌은 그대로다
 subprocess.run(['tippecanoe','-q','-o','rail.pmtiles','-Z3','-z14','--full-detail=14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail','-A',RAIL_ATTR,'rail.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
+pmtiles.set_bounds(out)
 os.remove(gj)
 # OSM 선형과 그 선에 맞춘 점은 ODbL이라 다른 파일과 섞지 않는다 (설계 §2.11). 레이어와 속성은 rail.pmtiles와 같다
 oj=os.path.join(BUILD,'rail-osm.geojsonl');oo=os.path.join(BUILD,'rail-osm.pmtiles');no=0
@@ -690,6 +691,7 @@ if osm:
         f.writelines(osm_walks)
         f.writelines(osm_hub)
     subprocess.run(['tippecanoe','-q','-o','rail-osm.pmtiles','-Z3','-z14','--full-detail=14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail osm','-A','© OpenStreetMap contributors','rail-osm.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
+    pmtiles.set_bounds(oo)
     os.remove(oj)
 # 선 끝 이음 점검은 OSM 선까지 쓴 뒤에 남긴다. 한도를 넘어 잇는 행이 한 번도 쓰이지 않았으면(노드가 칸 끝이 아님, 이미 가까움) 알린다
 AUDIT['map_join_unused']=sorted(set(JOIN_ALLOW)-JOIN_USED)
@@ -784,6 +786,8 @@ def build_pack(PACK):
     db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp);os.remove(tmp2)
 PACK=os.path.join(BUILD,'pack-master.sqlite')
 build_pack(PACK)
+# 지도 파일 셋의 경계가 온 세계인지 해시를 세기 전에 본다 (tools/pmtiles.py)
+if _bad:=pmtiles.bad_bounds(BUILD):raise SystemExit(f'지도 파일의 머리 경계가 틀립니다: {_bad}')
 files={x:dict(sha256=file_sha256(os.path.join(BUILD,x)),size=os.path.getsize(os.path.join(BUILD,x))) for x in ('names.sqlite','rail.pmtiles','rail-osm.pmtiles','base.pmtiles',*GLYPHS) if os.path.exists(os.path.join(BUILD,x))}
 files['master.sqlite']=dict(sha256=file_sha256(PACK),size=os.path.getsize(PACK))
 man=dict(edition=EDITION,schema_version=schema.PACK_SCHEMA,min_app_build=schema.MIN_APP_BUILD,files=files)

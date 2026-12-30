@@ -65,4 +65,28 @@ class MovedEnds(unittest.TestCase):
     def test_stale_rows(self):
         R=[dict(edge='o',end='b',onto='g'),dict(edge='x',end='a',onto='g'),dict(edge='o',end='a',onto='x'),dict(edge='o',end='c',onto='g')]
         self.assertEqual(moved_ends(R,self.OSM,self.GEO),(set(),R))
+class LinkDays(unittest.TestCase):
+    """날짜별 선로 접속 간격(line_gaps.Links). 역 s에서 본선 x(칸 w·e)와 지선 y(칸 b)가 이어지고, 셋째 노선 z(칸 c)는 1920년까지 그 사이를 메운다"""
+    def links(self):
+        import sqlite3
+        from line_gaps import Links
+        m=sqlite3.connect(':memory:')
+        m.executescript("""create table node(id,group_id);create table node_position(node_id,lat,lon);create table edge(id,from_node,to_node);create table edge_attr(edge_id,line_id);
+        create table edge_life(edge_id,valid_from_lo,valid_to,valid_to_hi);create table track_link(at_node,line_a,line_b,valid_from_lo,valid_to_hi);
+        create table route(id,line_id);create table route_stop(route_id,node_id,seq);create table route_link(route_id,seq,kind,other_line_id,other_node);""")
+        m.executemany('insert into node values(?,?)',[(n,n) for n in 'spqrt']);m.executemany('insert into node_position values(?,?,?)',[(n,*Q) for n in 'spqrt'])
+        for e,l,o,f,t in (('w','x','p','1900-01-01','1950-01-01'),('e','x','q','1900-01-01','ongoing'),('b','y','r','1910-01-01','1950-01-01'),('c','z','t','1900-01-01','1920-01-01')):
+            m.execute('insert into edge values(?,?,?)',(e,'s',o));m.execute('insert into edge_attr values(?,?)',(e,l));m.execute('insert into edge_life values(?,?,?,?)',(e,f,t,t))
+        m.execute("insert into track_link values('s','y','x','1910-01-01','1950-01-01')");return Links(m)
+    MAIN=dict(w=ll((0,0),(-300,0)),e=ll((0,0),(300,0)))
+    def test_worst_day_is_not_hidden_by_another_era(self):
+        g={**self.MAIN,'b':ll((0,40),(0,300)),'c':ll((0,-50),(0,60))};r=self.links().worst('s',g)
+        (k,(v,day,one,two)),=r.items();self.assertEqual((k,day,one,two),(('s','x','y'),'1920-01-01',['e','w'],['b']));self.assertAlmostEqual(v,40,delta=.1)
+    def test_line_to_line_not_end_to_end(self):
+        # 지선이 본선 칸의 중간(끝에서 60 m)에서 갈라져 나와도 이어진 것이다
+        g={**self.MAIN,'b':ll((60,0),(60,300)),'c':ll((0,-50),(0,-60))};self.assertAlmostEqual(self.links().worst('s',g)['s','x','y'][0],0,delta=.01)
+    def test_severed(self):
+        K=self.links();old={**self.MAIN,'b':ll((0,0),(0,300)),'c':ll((0,-50),(0,-60))}
+        self.assertEqual(K.severed('s',old,{**old,'b':ll((0,41),(0,300))}),[('s','x','y')]);self.assertEqual(K.severed('s',old,{**old,'b':ll((0,2),(0,300))}),[])
+        far={**old,'b':ll((0,90),(0,300))};self.assertEqual(K.severed('s',far,{**far,'b':ll((0,120),(0,300))}),[])
 if __name__=='__main__':unittest.main(verbosity=1)

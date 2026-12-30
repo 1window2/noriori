@@ -4,11 +4,13 @@
 #   join_far   원본 선 끝에서 그린 끝까지 덧그은 길이가 15 m를 넘는 끝과, 그 끝이 닿은 다른 노선이 선로로 이어지는가 (G2)
 #   cross_gap  이름이 갈린 한 교차로(직통 상대 역이 다른 역 묶음)를 지나는 지금 직통의 간격 (G3)
 #   shared_gap 한 점으로 그린 역에서 선로로 이어지는(또는 같은 노선의) 지금 칸들이 5 m 넘게 떨어진 곳 (G3)
+#   link_split 선로로 이어지는 두 노선이 함께 있던 날 가운데 가장 크게 벌어진 날의 그린 선과 선 사이 간격. 끝점끼리가 아니라 선끼리 재므로 상대 칸이 중간에서 갈라져 나와도 이어진 것이다. 폐선도 본다. link_gap은 다른 때의 셋째 선이 틈을 메우면 못 본다(門前仲町 1923–1930)
 # 간격은 그 역의 다른 선을 거쳐서라도 이어지는 길에서 가장 큰 빈틈(병목)이다. 두 선이 바로 닿지 않아도 셋째 선이 이으면 화면에서는 이어져 보인다
 import collections,math
 from line_ends import gap_m,point_gap_m
 JOIN_FAR,SHARED_GAP,REACH=15.0,5.0,400.0
 TOUCH=3.0
+LINK_SPLIT=15.0
 def bottleneck(lines,one,two,q):
     """선 묶음 one과 two가 lines(칸 -> 선)의 칸을 거쳐 이어지는 길의 가장 큰 빈틈(m). q(위도, 경도) 둘레 REACH m 안만 본다. 길이 없으면 None"""
     if set(one)&set(two):return 0.0
@@ -28,6 +30,36 @@ def bottleneck(lines,one,two,q):
         par[root(a)]=root(b)
         if root(one[0])==root(two[0]):return g
     return None
+class Links:
+    """선로 접속(track_link)을 날짜별로 잰다. 선 끝을 자르는 규칙(refit_geometry의 spur·split)과 전국 감사(link_split)가 같은 셈을 쓴다"""
+    END='9999-12-31'
+    def __init__(s,m):
+        s.grp=dict(m.execute('select id,group_id from node'));s.pos={n:(a,b) for n,a,b in m.execute('select node_id,lat,lon from node_position where lat is not null')}
+        s.lines=collections.defaultdict(set);s.at=collections.defaultdict(set);s.links=collections.defaultdict(list);far=collections.defaultdict(set)
+        for e,l in m.execute('select edge_id,line_id from edge_attr'):s.lines[e].add(l)
+        for e,a,b in m.execute('select id,from_node,to_node from edge'):s.at[s.grp[a]].add(e);s.at[s.grp[b]].add(e)
+        s.span={e:(f or '0000',t) for e,f,t in m.execute("select edge_id,min(valid_from_lo),max(case when valid_to='ongoing' then '9999-12-31' else valid_to_hi end) from edge_life group by 1")}
+        for n,a,b,o in m.execute("select distinct s.node_id,r.line_id,k.other_line_id,k.other_node from route_link k join route r on r.id=k.route_id join route_stop s on s.route_id=k.route_id and s.seq=k.seq where k.kind in ('continue','branch') and k.other_node is not null"):
+            far[(s.grp[n],*sorted((a,b)))].add(s.grp[o])
+        # 두 노선이 서로를 적은 행은 하나로 본다. 이름이 갈린 한 교차로는 두 역 묶음의 칸을 함께 본다
+        for n,a,b,f,t in m.execute('select at_node,line_a,line_b,valid_from_lo,valid_to_hi from track_link order by at_node'):
+            if a!=b and n in s.pos:s.links[s.grp[n]].append((n,*sorted((a,b)),f or '0000',t if t and t!='ongoing' else s.END,frozenset({s.grp[n]}|far[(s.grp[n],*sorted((a,b)))])))
+    def worst(s,g,shape):
+        """역 묶음 g의 접속마다 {(노드, 노선, 노선): (가장 큰 간격 m, 그날, 그날의 두 노선 칸들)}. shape는 칸 -> [[경도, 위도]…]"""
+        out={};memo={}
+        for n,a,b,f,t,gs in s.links.get(g,()):
+            es=[e for h in gs for e in s.at[h] if e in shape and e in s.span]
+            for d in sorted({f}|{x for e in es for x in s.span[e] if f<=x<t}):
+                live=sorted({e for e in es if s.span[e][0]<=d<s.span[e][1]});k=(n,a,b,tuple(live))
+                if k not in memo:
+                    one,two=([e for e in live if l in s.lines[e]] for l in (a,b))
+                    memo[k]=(bottleneck({e:shape[e] for e in live},one,two,s.pos[n]) if one and two else None,one,two)
+                v,one,two=memo[k]
+                if v is not None and v>out.get((n,a,b),(-1,))[0]:out[(n,a,b)]=(v,d,one,two)
+        return out
+    def severed(s,g,old,new,loss=3.0,far=75.0):
+        """선을 old에서 new로 바꾸면 벌어지는 접속 [(노드, 노선, 노선)]. 원래 far m 넘게 떨어진 것은 이 바꿈이 끊은 것이 아니다"""
+        a,b=s.worst(g,old),s.worst(g,new);return sorted(k for k,v in b.items() if k in a and a[k][0]<=far and v[0]>a[k][0]+loss)
 def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
     """raw·final은 칸 -> [[경도, 위도]…], ends는 칸 -> (앞 노드, 뒤 노드), lines_of는 칸 -> 노선들, life는 칸 -> (개업, 폐지), pos는 노드 -> (위도, 경도), branch는 두 노선을 잇는 연결 가지(track_branch.json)"""
     grp=dict(m.execute('select id,group_id from node'))
@@ -47,7 +79,7 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
         far[(grp[n],*sorted((a,b)))].add(grp[o])
         if grp[n]!=grp[o] and a!=b:cross.add((n,o,*sorted((a,b))))
     grp_near=lambda e,g:any(grp[n]==g for n in ends.get(e,()))
-    out=dict(link_gap={},join_far=[],cross_gap=[],shared_gap=[])
+    out=dict(link_gap={},link_split=[],join_far=[],cross_gap=[],shared_gap=[])
     for k in sorted(link):
         g,l1,l2=k
         if k not in seat:continue
@@ -68,6 +100,11 @@ def measure(m,raw,final,ends,lines_of,life,pos,branch=()):
                 side=lambda l,p:min(point_gap_m(p,final[e]) for e in final if l in lines_of[e] and now(e) and grp_near(e,g))
                 r[1]=min(r[1],max(side(b_[0]['lines'][0],b_[0]['drawn'][0]),side(b_[0]['lines'][1],b_[0]['drawn'][-1])))
             out['link_gap'][f'{g}|{l1}|{l2}']=[round(x,1) for x in r]+[int(cur)]
+    K=Links(m)
+    for g in sorted(K.links):
+        r,d=K.worst(g,raw),K.worst(g,final)
+        for k in sorted(r):
+            if k in d and d[k][0]>LINK_SPLIT:out['link_split'].append(dict(node=k[0],lines=list(k[1:]),raw_m=round(r[k][0],1),gap_m=round(d[k][0],1),day=d[k][1],edges=[d[k][2],d[k][3]]))
     done=set()
     for n,o,l1,l2 in sorted(cross):
         ks=(frozenset((grp[n],grp[o])),l1,l2)
