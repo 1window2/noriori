@@ -533,12 +533,14 @@ SoloLine soloLine(
       }
     }
   }
-  final main = diagram.leading;
+  // 본선이 다 없어지고 지선만 남은 노선(筑肥線)은 남은 계통마다의 끝이다. 스포트라이트([SpotBranch.ends])와 같다
   final endNodes = <String>{};
-  if (main != null && main.stops.isNotEmpty) {
-    final active = [for (final stop in main.stops) if (!stop.gone) stop];
-    final ends = active.isNotEmpty ? active : main.stops;
-    endNodes..add(ends.first.node)..add(ends.last.node);
+  if (diagram.leading case final main?) {
+    List<DiagramStop> active(RouteDiagram route) => [for (final stop in route.stops) if (!stop.gone) stop];
+    var spans = [active(main)];
+    if (spans.single.length < 2) spans = [for (final route in diagram.routes) active(route)];
+    if (spans.every((stops) => stops.isEmpty)) spans = [main.stops];
+    endNodes.addAll([for (final stops in spans) if (stops.isNotEmpty) ...[stops.first.node, stops.last.node]]);
   }
   final hubWeights = <String, int>{};
   for (final node in openNodes) {

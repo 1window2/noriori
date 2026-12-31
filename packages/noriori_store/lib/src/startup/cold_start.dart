@@ -255,7 +255,8 @@ final class ColdStart {
       case UserDbAction.askAppUpdate:
         return StartNeedsAppUpdate((probe as UserDbReadable).userVersion);
       case UserDbAction.retryLater:
-        return StartRetryLater((probe as UserDbUnavailable).reason, stage: StartStage.userFile);
+        final failed = probe as UserDbUnavailable;
+        return StartRetryLater(failed.reason, stage: StartStage.userFile, noSpace: failed.noSpace);
       case UserDbAction.holdRestoreOnly:
         return StartRestoreOnly(file.quarantined);
       case UserDbAction.quarantine:

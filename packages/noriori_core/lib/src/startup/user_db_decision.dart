@@ -21,9 +21,12 @@ final class UserDbCorrupt extends UserDbProbe {
 
 /// 그 밖의 이유로 못 열었다. 권한이나 공간 문제일 수 있으므로 손상으로 보지 않는다.
 final class UserDbUnavailable extends UserDbProbe {
-  const UserDbUnavailable(this.reason);
+  const UserDbUnavailable(this.reason, {this.noSpace = false});
 
   final String reason;
+
+  /// 저장 공간이 모자라서다. 사본을 만들 수 없다.
+  final bool noSpace;
 }
 
 enum UserDbAction {

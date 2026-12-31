@@ -348,6 +348,16 @@ class _SessionAppState extends State<_SessionApp> {
   }
 }
 
+/// 쓰지 않는 판을 지운다. 지우지 못해도(권한·입출력 오류) 앱은 그대로 돌고 다음 시작이 다시 한다
+@visibleForTesting
+void cleanUnusedPacks(void Function() delete) {
+  try {
+    delete();
+  } on Object catch (error) {
+    logFailure('쓰지 않는 데이터 팩 정리 실패', error);
+  }
+}
+
 /// 백그라운드로 갈 때 할 일의 차례. 앞의 실패가 뒤의 백업을 막지 않는다
 @visibleForTesting
 Future<void> pauseSession({required Future<void> Function() checkpoint, required Future<void> Function() backup}) async {
@@ -399,7 +409,7 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
     WidgetsBinding.instance.addPostFrameCallback((_) => debugOpen(ref, widget.router));
     ref.read(backupControllerProvider);
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ref.read(sessionProvider).deleteUnusedPacks(),
+      (_) => cleanUnusedPacks(ref.read(sessionProvider).deleteUnusedPacks),
     );
     // 첫 화면 뒤에 데이터 팩의 내용을 해시로 본다. 깨졌으면 다음 시작이 새로 고른다
     WidgetsBinding.instance.addPostFrameCallback(

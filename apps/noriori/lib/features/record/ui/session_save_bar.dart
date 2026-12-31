@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/spotlight_provider.dart' show exitSpotlight;
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
@@ -139,6 +140,8 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
         if (widget.returnBack) {
           router.pop();
         } else {
+          // 스포트라이트의 「기록하기」로 연 화면이면 지도에 남은 대상도 끝낸다
+          exitSpotlight(ref);
           router.go('/record');
         }
       case SaveUnridable():

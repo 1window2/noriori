@@ -176,6 +176,15 @@ void main() {
       await SettingStore(rig.session.db).delete(plannedAckSetting);
     });
 
+    test('설정 표의 배지를 읽을 수 없으면 없는 것으로 보고 다시 판정한다', skip: _skip, () async {
+      for (final broken in const ['["line:a', '{"line:a":1}', '[1,2]', '']) {
+        await SettingStore(rig.session.db).write(badgeSetting, broken);
+        final container = rig.container('2026-12-21');
+        addTearDown(container.dispose);
+        expect(await _until(container, heldBadgesProvider, (_) => true), isEmpty, reason: broken);
+      }
+    });
+
     test('예정 기록은 활동·해·완주·배지에 들지 않고, 그날이 오면 탄 기록이 되지만 확인 전에는 배지를 굳히지 않는다', skip: _skip, () async {
       final badge = lineBadge(_monorail);
       await rig.session.records.apply(Change(before: const [], after: [rig.whole('plan', '2026-12-24')]));

@@ -152,6 +152,42 @@ void main() {
     await app.close();
   });
 
+  for (final (what, wait) in const [('곧바로', 0), ('60 ms 뒤', 60), ('140 ms 뒤', 140)]) {
+    testWidgets('굴린 채 펼친 패널을 접다가 $what 닫아도 끝까지 내려간다. 접힌 자리에 걸리지 않는다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      final rest = app.home.sheetHeight;
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      await app.expand();
+      await tester.drag(app._surface, const Offset(0, -260));
+      await app.settle();
+      final scroll = tester.state<ScrollableState>(find.descendant(of: find.byType(StationPanel), matching: find.byType(Scrollable)).first);
+      expect(scroll.position.pixels, greaterThan(100));
+      await tester.tap(find.byTooltip('역 상세 접기'));
+      await tester.pump();
+      if (wait > 0) await tester.pump(Duration(milliseconds: wait));
+      expect(scroll.position.isScrollingNotifier.value, isTrue, reason: '목록을 되감는 중이다');
+      // 지도의 빈 곳을 누른 것과 같이 패널에 손을 대지 않고 닫는다. 손을 대면 되감기가 먼저 멎는다
+      app.container.read(stationPanelProvider.notifier).close();
+      await app.settle(40);
+      expect(app.top, isNull);
+      expect(app.home.sheetHeight, rest);
+
+      // ✕를 눌러 닫아도 같고, 다시 열면 접힌 자리다
+      await app.tapStation(_shinjuku);
+      expect(app.height, closeTo(half, 1));
+      await app.expand();
+      await tester.drag(app._surface, const Offset(0, -260));
+      await app.settle();
+      await tester.tap(find.byTooltip('역 상세 접기'));
+      await tester.pump(Duration(milliseconds: wait));
+      await tester.tap(_close);
+      await app.settle(40);
+      expect(app.top, isNull);
+      await app.close();
+    });
+  }
+
   testWidgets('지도의 빈 곳을 누르면 닫히고, 선로를 누르면 닫히면서 노선 고르기가 뜬다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig);
     await app.tapStation(_hamada);

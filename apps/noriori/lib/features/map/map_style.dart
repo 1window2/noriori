@@ -142,7 +142,7 @@ const _closedStationFade = [
   1,
 ];
 
-/// 환승역의 탄 표시는 통합 노드와 함께 나타난다. 타일의 표시 점에는 환승역 표시가 없어 따로 적는다.
+/// 통합 노드와 그 탄 표시. 타일 `hubnode`의 점에는 `hub` 속성이 없어 [_stationFade]를 쓰면 z9.5~10에 보이지 않는다.
 const _hubFade = [
   'interpolate',
   ['linear'],
@@ -704,8 +704,8 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
             hexColor(tokens.lineUnridden),
           ],
           'circle-stroke-width': stationStroke,
-          'circle-opacity': _stationFade,
-          'circle-stroke-opacity': _stationFade,
+          'circle-opacity': _hubFade,
+          'circle-stroke-opacity': _hubFade,
         },
       },
       // 탄 환승역은 통합 노드 자리에 같은 크기의 원(지나감은 색 테, 밟음은 꽉 찬 원)이나 반반 표식으로 덧그린다 (DESIGN §5.3·§7.5)

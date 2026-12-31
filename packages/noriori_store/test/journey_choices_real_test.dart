@@ -77,6 +77,27 @@ void main() {
     expect(changesAtHatta('2003-06-01'), isTrue);
   });
 
+  test('山手線: 갈아타지 않고 도는 길은 어느 쪽으로 물어도 목록에 있다', () {
+    Set<int> rides(String from, String to) => {
+          for (final journey in all(planJourneyChoices(network, from, to, date: DateSpan.parse('2026-11-21'), today: today)))
+            if (rankingTransfers(network, journey) == 0 && !lines(journey).contains('l_chuo_main_line') && !lines(journey).contains('l_ginza_line')) journey.meters,
+        };
+    for (final (a, b, meters) in const [
+      // 두 번 갈아타는 길과 비용이 같아(15.8 km) 한쪽에서만 밀려났다
+      ('n_tokyo', 'n_shin_okubo', [15800]),
+      // 넓혀 찾기의 찾기 수가 한쪽에서만 먼저 끝났다
+      ('n_shibuya', 'n_ueno', [16900, 17600]),
+      ('n_takadanobaba', 'n_hamamatsucho', [17000, 17500]),
+    ]) {
+      expect(rides(a, b), containsAll(meters), reason: '$a→$b');
+      expect(rides(b, a), containsAll(meters), reason: '$b→$a');
+    }
+    // 나란한 선로로 같은 역들을 지나는 길을 하나 더 적지 않는다
+    for (final (a, b) in const [('n_tennoji', 'n_imamiya'), ('n_imamiya', 'n_tennoji')]) {
+      expect([for (final journey in all(find(a, b))) lines(journey).join()], isNot(contains(anyOf('l_kansai_main_linel_osaka_loop_line', 'l_osaka_loop_linel_kansai_main_line'))));
+    }
+  }, skip: skip);
+
   test('阪急와 阪神의 春日野道은 다른 역이라 서로 갈아타지 않는다', () {
     expect(network.sameStation('n_kasuganomichi_hankyu', 'n_kasuganomichi_hanshin'), isFalse);
     expect(network.sameStation('n_kasuganomichi', 'n_kasuganomichi_hanshin'), isTrue);

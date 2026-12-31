@@ -352,8 +352,9 @@ SpotRing spotRingOf(AnchorRole? role) => switch (role) {
     };
 
 /// 기준역 이름 캡슐의 그림 이름. 그림에 든 것이 하나라도 다르면 이름이 다르다: 지도 엔진은 같은 이름의 앞 그림을 다시 쓴다.
-String spotPillImage(String node, AnchorRole? role, {required bool dark, required String language, required double ratio}) =>
-    'spot-pill-$node-${role?.name}-${dark ? 'd' : 'l'}-$language-${ratio.toStringAsFixed(2)}';
+/// [day]는 역 이름을 읽은 날이다. 없으면 지금 이름이다.
+String spotPillImage(String node, AnchorRole? role, {required bool dark, required String language, required double ratio, String? day}) =>
+    'spot-pill-$node-${role?.name}-${dark ? 'd' : 'l'}-$language-${ratio.toStringAsFixed(2)}${day == null ? '' : '-$day'}';
 
 /// 대상 하나를 그리는 데 지도에 보낼 것. 층 이름은 꼬리까지 붙은 것이다.
 final class SpotlightPlan {
@@ -410,14 +411,14 @@ final class SpotlightPlan {
 
     // 폐선이 섞인 환승역의 두 벌 가운데 대상이 정한 한 벌만 고른다. 두 자리에 겹쳐 그리지 않는다
     final sc = ['!=', ['coalesce', ['get', 'sc'], ''], shape.excludedSc];
-    void stations(String layer, SpotStationKeys keys, {List<Object>? also, Map<String, Object>? props}) {
+    void stations(String layer, SpotStationKeys keys, {List<Object>? also, Map<String, Object>? props, bool closedToo = false}) {
       if (keys.sites.isNotEmpty) {
         twin(
             layer,
             [
               'all',
               ['!', ['has', 'sh']],
-              if (!shape.hasClosedContent) ['==', ['get', 'closed'], 0],
+              if (!shape.hasClosedContent && !closedToo) ['==', ['get', 'closed'], 0],
               ?also,
               matchInts('g', keys.sites),
             ],
@@ -449,13 +450,14 @@ final class SpotlightPlan {
     }
     if (anchorNode != null) {
       final dark = isDarkMapTokens(tokens);
+      // 기준역은 역 하나로 정해져 있다. 폐선이 없는 대상의 경로 밖 폐역이어도 그 고리와 캡슐은 보인다
       stations(spotAnchorRingLayer, anchor,
+          closedToo: true,
           props: spotRingProperties(spotRingImage(spotRingOf(shape.anchorRole), large: true, dark: dark), large: true));
-      stations(spotAnchorPillLayer, anchor, props: spotPillProperties(pill));
+      stations(spotAnchorPillLayer, anchor, closedToo: true, props: spotPillProperties(pill));
       if (places != null && shape.matchedAnchorNodeId != null) {
-        if (_onlyPlatform(shape, anchor, places) case final row?) {
-          List<Object> holds(String key, String value) => ['in', ',$value,', ['concat', ',', ['coalesce', ['get', key], ''], ',']];
-          twin(spotAnchorPlatformLayer, ['all', sc, holds('nodes', row.node), if (row.line case final line?) holds('lines', line)]);
+        if (_onlyPlatform(shape, network, anchor, places) case final row?) {
+          twin(spotAnchorPlatformLayer, ['all', sc, ['==', ['get', 'sh'], row.hub], ['==', ['get', 'c'], row.cluster]]);
         }
       }
     }
@@ -472,14 +474,22 @@ final class SpotlightPlan {
 }
 
 /// 기준역의 승강장이 하나로 정해지면 그것이다. 승강장 묶음이 하나뿐인 역은 통합 노드와 같은 자리라 따로 두르지 않는다.
-StationPlatform? _onlyPlatform(SpotlightShape shape, SpotStationKeys anchor, SpotPlaces places) {
+///
+/// 노선이 적힌 행은 그 노선의 승강장이고, 노선이 빈 행은 그 노드에서 제 행이 없는 나머지 노선이 함께 쓴다(지도 빌드와 같은 규칙).
+StationPlatform? _onlyPlatform(SpotlightShape shape, Network network, SpotStationKeys anchor, SpotPlaces places) {
   final hub = anchor.hubs.firstOrNull;
   if (hub == null) return null;
   final rows = places.platformsOf(hub);
   if ({for (final row in rows) row.cluster}.length < 2) return null;
+  final node = shape.matchedAnchorNodeId!;
+  final here = [for (final row in rows) if (row.node == node) row];
+  final active = shape.active.lineIds.toSet();
+  // 대상이 지나는 노선이라도 이 역에 서지 않는 것은 이 역의 승강장과 상관없다
+  final stopping = active.intersection({for (final route in network.routesAt(node)) network.routes[route]!.lineId});
+  final rest = (stopping.isEmpty ? active : stopping).difference({for (final row in here) ?row.line});
   final own = [
-    for (final row in rows)
-      if (row.node == shape.matchedAnchorNodeId && (row.line == null || shape.active.lineIds.contains(row.line))) row,
+    for (final row in here)
+      if (row.line == null ? rest.isNotEmpty : active.contains(row.line)) row,
   ];
   return {for (final row in own) row.cluster}.length == 1 ? own.first : null;
 }

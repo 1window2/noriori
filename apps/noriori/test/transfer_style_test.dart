@@ -81,6 +81,18 @@ void main() {
     }
   });
 
+  test('통합 노드는 z8.5~9.5에 나타나 그 뒤로 사라지지 않는다. 타일의 점에 없는 hub 속성을 보지 않는다', () {
+    Map<String, Object?> paint(String id) => (layers[indexOf(id)]['paint'] as Map).cast();
+    const fade = ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 1];
+    for (final key in const ['circle-opacity', 'circle-stroke-opacity']) {
+      expect(paint(hubNodeLayer)[key], fade, reason: key);
+    }
+    // 이 층이 보는 출처(hubnode)의 어느 층도 hub를 묻지 않는다. 단독 보기의 끝 역 점은 여기서 이어받는다
+    for (final layer in layers.where((layer) => layer['source-layer'] == 'hubnode')) {
+      expect(jsonEncode([layer['paint'], layer['filter']]), isNot(contains('["get","hub"]')), reason: '${layer['id']}');
+    }
+  });
+
   test('통합 노드는 어느 배율에서나 일반 역 점과 같은 크기다. 탄 표시·반반 표식·고른 역 고리도 같다', () {
     Map<String, Object?> layer(String id) => layers[indexOf(id)];
     Object? paint(String id, String key) => (layer(id)['paint'] as Map)[key];

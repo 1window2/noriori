@@ -52,6 +52,8 @@ void main() {
     test('손상이면 격리', () => expect(decide(const UserDbCorrupt()), UserDbAction.quarantine));
     test('다른 오류는 손상이 아니다', () {
       expect(decide(const UserDbUnavailable('권한')), UserDbAction.retryLater);
+      expect(decide(const UserDbUnavailable('FULL', noSpace: true)), UserDbAction.retryLater);
+      expect(const UserDbUnavailable('권한').noSpace, isFalse);
     });
     test('격리 파일이 있으면 어떤 상태든 빈 DB로 넘어가지 않는다', () {
       for (final probe in const [UserDbAbsent(), UserDbReadable(3), UserDbCorrupt()]) {
