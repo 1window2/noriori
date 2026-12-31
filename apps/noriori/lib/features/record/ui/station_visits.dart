@@ -13,6 +13,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
@@ -141,7 +142,7 @@ String visitDateText(BuildContext context, VisitSummary visit) =>
 
 /// 머리글 아래의 내 기록 띠: 왼쪽은 「가 봤음」 토글, 오른쪽은 지난 기록으로 가는 길 (DESIGN §8.4).
 ///
-/// JR과 JR 외가 함께 서는 환승역은 갈래마다 토글 하나씩이다. 승하차로 켜진 토글은 자물쇠를 달고, 누르면 기록에서 고치라고 알린다.
+/// JR과 JR 외가 함께 서는 환승역은 「가 봤음」 뒤에 갈래마다 토글 하나씩이다. 승하차로 켜진 토글은 자물쇠를 달고, 누르면 기록에서 고치라고 알린다.
 class StationRecordStrip extends ConsumerWidget {
   const StationRecordStrip({super.key, required this.unit, required this.name});
 
@@ -213,12 +214,10 @@ class StationRecordStrip extends ConsumerWidget {
       if (planned > 0) t.planned.plus(n: planned),
     ].join(' · ');
     void openRides() => unawaited(GoRouter.of(context).push(ridesLocation(station: unit.scope, title: name)));
-    return Container(
-      constraints: const BoxConstraints(minHeight: height),
-      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: tokens.hairline))),
-      child: Row(
-        children: [
-          if (!state.split)
+    final text = Theme.of(context).textTheme;
+    final ridesStyle = text.bodyMedium?.copyWith(fontFeatures: tabularFigures);
+    final toggles = !state.split
+        ? [
             _VisitToggle(
               label: t.station.visited,
               semantics: t.mapSheet.visited,
@@ -226,11 +225,10 @@ class StationRecordStrip extends ConsumerWidget {
               on: state.anyOn,
               locked: state.visits.isEmpty && state.locked.isNotEmpty,
               onTap: () => _press(context, ref, state, null),
-              first: true,
-            )
-          else
-            for (final (i, tone) in const [RailTone.jr, RailTone.other].indexed) ...[
-              if (i > 0) Container(width: 1, height: 20, color: tokens.hairline),
+            ),
+          ]
+        : [
+            for (final tone in const [RailTone.jr, RailTone.other])
               _VisitToggle(
                 label: tone == RailTone.jr ? t.common.jr : t.common.nonJr,
                 semantics: t.mapSheet.visitedTone(tone: tone == RailTone.jr ? t.common.jr : t.common.nonJr),
@@ -238,43 +236,95 @@ class StationRecordStrip extends ConsumerWidget {
                 on: state.isOn(tone),
                 locked: state.locked.contains(tone),
                 onTap: () => _press(context, ref, state, tone),
-                first: i == 0,
               ),
-            ],
-          Expanded(
-            child: rides.isEmpty
-                ? const SizedBox.shrink()
-                : Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TapSemantics(
-                      label: rides,
-                      onTap: openRides,
-                      child: InkWell(
-                        onTap: openRides,
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: height),
-                          padding: const EdgeInsetsDirectional.only(start: 12, end: 16),
-                          // 좁은 폭에서 예정까지 적히면 접지 않고 줄인다
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(rides, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontFeatures: tabularFigures)),
-                                Icon(Icons.chevron_right, size: 20, color: tokens.textMuted),
-                              ],
+          ];
+    // 갈래만 적힌 두 토글은 무엇을 켜는지 알 수 없어 앞에 「가 봤음」을 적는다. 화면 읽기는 토글마다 이미 읽는다
+    final lead = state.split ? t.station.visited : null;
+    final leadStyle = text.bodySmall?.copyWith(color: tokens.textMuted);
+    return Container(
+      constraints: const BoxConstraints(minHeight: height),
+      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: tokens.hairline))),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // 한 줄에 다 들지 않으면(320dp) 「가 봤음」은 토글 위의 작은 글로 올라간다. 지난 기록의 글을 알아보기 어렵게 줄이지 않는다
+          final leadWidth = lead == null ? 0.0 : _edge + textWidth(context, lead, leadStyle).ceilToDouble();
+          final needed = leadWidth +
+              [for (final (i, toggle) in toggles.indexed) toggle.widthOf(context, start: i == 0 && lead != null ? _afterLead : null)].fold(0.0, (a, b) => a + b) +
+              (rides.isEmpty ? 0 : _ridesPadding.horizontal + (textWidth(context, rides, ridesStyle) + _chevron) * _ridesShrink);
+          final above = lead != null && needed > box.maxWidth;
+          final top = above ? _captionRoom : 0.0;
+          final row = Row(
+            children: [
+              if (lead != null && !above)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: _edge),
+                  child: ExcludeSemantics(child: Text(lead, maxLines: 1, softWrap: false, style: leadStyle)),
+                ),
+              for (final (i, toggle) in toggles.indexed) ...[
+                if (i > 0) Container(width: 1, height: 20, margin: EdgeInsets.only(top: top), color: tokens.hairline),
+                toggle.at(start: i > 0 ? 12 : lead != null && !above ? _afterLead : _edge, top: top),
+              ],
+              Expanded(
+                child: rides.isEmpty
+                    ? const SizedBox.shrink()
+                    : Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TapSemantics(
+                          label: rides,
+                          onTap: openRides,
+                          child: InkWell(
+                            onTap: openRides,
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: height),
+                              padding: _ridesPadding.add(EdgeInsets.only(top: top)),
+                              // 좁은 폭에서 예정까지 적히면 접지 않고 줄인다
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(rides, style: ridesStyle),
+                                    Icon(Icons.chevron_right, size: _chevron, color: tokens.textMuted),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-          ),
-        ],
+              ),
+            ],
+          );
+          if (!above) return row;
+          return Stack(
+            children: [
+              row,
+              PositionedDirectional(
+                start: _edge,
+                top: 3,
+                child: IgnorePointer(child: ExcludeSemantics(child: Text(lead, maxLines: 1, softWrap: false, style: text.labelSmall?.copyWith(color: tokens.textMuted)))),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  /// 줄의 앞 여백. 머리글과 같은 선이다.
+  static const _edge = 20.0;
+
+  /// 앞의 「가 봤음」과 첫 토글의 원 사이.
+  static const _afterLead = 10.0;
+
+  /// 「가 봤음」이 토글 위로 올라갔을 때 토글과 지난 기록이 내려앉는 몫.
+  static const _captionRoom = 14.0;
+  static const _chevron = 20.0;
+  static const _ridesPadding = EdgeInsetsDirectional.only(start: 12, end: 16);
+
+  /// 지난 기록의 글은 이 비율까지만 줄이고 한 줄에 둔다.
+  static const _ridesShrink = 0.85;
 }
 
 /// 「가 봤음」 토글 하나. 원이 비면 아직, 차면 다녀온 것이다. 탑승 기록이 켠 것은 자물쇠를 단다.
@@ -286,8 +336,19 @@ class _VisitToggle extends StatelessWidget {
     required this.on,
     required this.locked,
     required this.onTap,
-    required this.first,
+    this.start = 12,
+    this.top = 0,
   });
+
+  /// 줄에 앉힌 토글. [start]는 앞 여백, [top]은 위에 적힌 글의 자리다.
+  _VisitToggle at({required double start, required double top}) =>
+      _VisitToggle(label: label, semantics: semantics, color: color, on: on, locked: locked, onTap: onTap, start: start, top: top);
+
+  TextStyle? _style(BuildContext context) => Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: on ? FontWeight.w700 : FontWeight.w400);
+
+  /// 토글의 폭. 아래 여백·원·자물쇠와 같은 값이다.
+  double widthOf(BuildContext context, {double? start}) =>
+      (start ?? this.start) + 12 + 8 + textWidth(context, label, _style(context)).ceilToDouble() + (on && locked ? 4 + 14 : 0) + 12;
 
   final String label;
   final String semantics;
@@ -296,8 +357,8 @@ class _VisitToggle extends StatelessWidget {
   final bool locked;
   final VoidCallback onTap;
 
-  /// 줄의 맨 앞이다. 원이 머리글과 같은 선에서 시작한다.
-  final bool first;
+  final double start;
+  final double top;
 
   @override
   Widget build(BuildContext context) {
@@ -312,7 +373,7 @@ class _VisitToggle extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: StationRecordStrip.height, minWidth: 48),
-          padding: EdgeInsetsDirectional.only(start: first ? 20 : 12, end: 12),
+          padding: EdgeInsetsDirectional.only(start: start, top: top, end: 12),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -328,7 +389,7 @@ class _VisitToggle extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: on ? FontWeight.w700 : FontWeight.w400),
+                style: _style(context),
               ),
               if (on && locked) ...[
                 const SizedBox(width: 4),

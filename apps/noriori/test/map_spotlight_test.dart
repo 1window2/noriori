@@ -262,6 +262,20 @@ void main() {
     });
   }
 
+  for (final (width, scale) in const [(390.0, 1.0), (320.0, 1.2)]) {
+    testWidgets('카드의 오른쪽 끝: 「기록하기」가 구분선·경로 띠와 같은 선에 선다 ($width × $scale)', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, size: Size(width, 844), scale: scale);
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      final card = tester.getRect(find.byType(MapSpotlightCard)), strip = tester.getRect(keyed('spotlight-strip'));
+      // 단추의 판을 잰다. 누르는 자리의 여백은 뺀다
+      final button = tester.getRect(find.descendant(of: keyed('spotlight-record'), matching: find.byType(Material)).first);
+      expect(button.right, closeTo(strip.right, 0.5));
+      expect(card.right - button.right, closeTo(strip.left - card.left, 0.5));
+      expect(tester.takeException(), isNull);
+      await app.close();
+    });
+  }
+
   testWidgets('카드: 노선은 기호와 역 수, 열차는 기호 없이 정차·통과 수. 좌표 없는 기준역은 다시 맞추지 않는다', skip: noPack != null, (tester) async {
     await onMap(tester, (app) async {
       await app.spot(const MapSpotlightTarget(ref: _sanyo, anchorNodeId: 'n_hiroshima'));

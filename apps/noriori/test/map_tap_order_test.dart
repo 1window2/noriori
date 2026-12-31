@@ -55,17 +55,17 @@ void main() {
       expect(await first(const []), isNull);
     });
 
-    test('승강장은 지금 역을 폐역 위에 그린다. OSM 층도 같다', () {
-      final layers = jsonDecode(railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', tokens: AppTokens.light)) as Map<String, dynamic>;
-      final platforms = [
-        for (final layer in (layers['layers'] as List<dynamic>).cast<Map<String, dynamic>>())
-          if (const [platformLayer, '$platformLayer$osmSuffix'].contains(layer['id'])) layer,
-      ];
-      expect(platforms, hasLength(2));
-      for (final layer in platforms) {
-        // 큰 값이 위에 그려진다: 지금 0, 폐역 -1
-        expect((layer['layout'] as Map?)?['circle-sort-key'], ['-', 0, ['coalesce', ['get', 'closed'], 0]], reason: '${layer['id']}');
+    test('승강장은 폐역과 지금 역을 다른 층에 나눠 싣는다. OSM 층도 같다', () {
+      final style = jsonDecode(railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', tokens: AppTokens.light)) as Map<String, dynamic>;
+      final layers = {for (final layer in (style['layers'] as List<dynamic>).cast<Map<String, dynamic>>()) layer['id']: layer};
+      for (final suffix in ['', osmSuffix]) {
+        expect(layers['$platformClosedLayer$suffix']!['filter'], ['==', ['get', 'closed'], 1]);
+        expect(layers['$platformLayer$suffix']!['filter'], ['!=', ['get', 'closed'], 1]);
       }
+      // 화면이 보내는 필터도 갈래를 지킨다. 폐선을 끄면 폐역 승강장은 하나도 남지 않는다
+      expect(transferFilter(showClosed: true, closed: true), contains(equals(closedFilter(true))));
+      expect(transferFilter(showClosed: true, closed: false), contains(equals(closedFilter(false))));
+      expect(transferFilter(showClosed: false, closed: true), containsAll([equals(closedFilter(true)), equals(['==', ['get', 'closed'], 0])]));
     });
 
     test('차례와 범위는 통합 노드 12dp → 승강장 16dp → 통합 노드 16dp다', () {

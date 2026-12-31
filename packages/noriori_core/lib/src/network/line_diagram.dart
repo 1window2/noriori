@@ -436,7 +436,8 @@ DiagramStop _diagramStop(Network network, String lineId, String routeId, NetStop
     );
 
 /// 노선 상세 위의 가로 띠. 본선부터 잇고 같은 구간은 한 번만 센다.
-/// 뒤 노선이 이어받은 구간([DiagramSection.counted]가 아님)은 머리의 진행률처럼 넣지 않는다. 양 끝 역은 띠에 드는 첫 계통의 끝이다 (10-2회차 D2)
+/// 뒤 노선이 이어받은 구간([DiagramSection.counted]가 아님)은 머리의 진행률처럼 넣지 않는다. 양 끝 역은 띠에 드는 첫 계통의 끝이다 (10-2회차 D2).
+/// 본선이 없어지고 지선만 달리면 첫 지선의 처음과 끝 지선의 끝이다([_remainingSpans])
 LineStrip diagramStrip(LineDiagram diagram) {
   final seen = <String>{};
   final segments = <StripSegment>[];
@@ -458,12 +459,28 @@ LineStrip diagramStrip(LineDiagram diagram) {
     }
   }
   final main = diagram.leading;
+  var (start, end) = (main?.stops.firstOrNull?.node, main?.stops.lastOrNull?.node);
+  // 서는 역이 통틀어 하나면(近鉄連絡線: 신호장–近鉄富田) 한 역에서 그 역으로 가는 띠가 되므로 본선의 끝을 둔다
+  if (_remainingSpans(diagram) case final left? when left.first.first.node != left.last.last.node) {
+    (start, end) = (left.first.first.node, left.last.last.node);
+  }
   return LineStrip(
     totalMeters: at,
     segments: segments,
-    startNode: main == null || main.stops.isEmpty ? null : main.stops.first.node,
-    endNode: main == null || main.stops.isEmpty ? null : main.stops.last.node,
+    startNode: start,
+    endNode: end,
   );
+}
+
+List<DiagramStop> _activeStops(RouteDiagram route) => [for (final stop in route.stops) if (!stop.gone) stop];
+
+/// 본선에 서는 역이 둘 남지 않고 지선만 달리는 노선(筑肥線: 博多–姪浜 폐지)에서, 계통마다 지금 서는 역. 본선이 달리거나 다 없어진 노선이면 null이다.
+/// 가로 띠와 단독 보기의 끝이 이것을 따른다. 스포트라이트([SpotBranch.ends])와 같다
+List<List<DiagramStop>>? _remainingSpans(LineDiagram diagram) {
+  final main = diagram.leading;
+  if (main == null || _activeStops(main).length >= 2) return null;
+  final spans = [for (final route in diagram.routes) if (_activeStops(route) case final stops when stops.isNotEmpty) stops];
+  return spans.isEmpty ? null : spans;
 }
 
 /// 노선 단독 보기 (DESIGN §2.8 L). 탄 구간은 (노선, 구간) 크레딧 기준이다.
@@ -533,13 +550,10 @@ SoloLine soloLine(
       }
     }
   }
-  // 본선이 다 없어지고 지선만 남은 노선(筑肥線)은 남은 계통마다의 끝이다. 스포트라이트([SpotBranch.ends])와 같다
   final endNodes = <String>{};
   if (diagram.leading case final main?) {
-    List<DiagramStop> active(RouteDiagram route) => [for (final stop in route.stops) if (!stop.gone) stop];
-    var spans = [active(main)];
-    if (spans.single.length < 2) spans = [for (final route in diagram.routes) active(route)];
-    if (spans.every((stops) => stops.isEmpty)) spans = [main.stops];
+    final active = _activeStops(main);
+    final spans = _remainingSpans(diagram) ?? [active.isEmpty ? main.stops : active];
     endNodes.addAll([for (final stops in spans) if (stops.isNotEmpty) ...[stops.first.node, stops.last.node]]);
   }
   final hubWeights = <String, int>{};

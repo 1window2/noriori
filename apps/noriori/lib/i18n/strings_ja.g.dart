@@ -283,10 +283,10 @@ class _Translations$spotlight$ja implements Translations$spotlight$ko {
 		other: '通過 ${n}',
 	);
 	@override String stations({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '駅 ${n}',
+		other: '${n}駅',
 	);
 	@override String lines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '路線 ${n}',
+		other: '${n}路線',
 	);
 }
 
@@ -505,7 +505,7 @@ class _Translations$session$ja implements Translations$session$ko {
 	@override String get dateUnknownHint => '日付不明・駅は全期間、直通・乗換は最後の状態';
 	@override String get datePick => 'カレンダーから選ぶ';
 	@override String get dateToday => '今日';
-	@override String get dateBad => '日付の形式エラー';
+	@override String get dateBad => '日付の形式エラー・例：2015、2015-03、2015-03-14';
 	@override String dateTooEarly({required Object year}) => '${year}年以降の日付のみ';
 	@override String get apply => '適用';
 	@override String get cancel => 'キャンセル';
@@ -1261,7 +1261,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get pickService => '運転系統を選択';
 	@override String get changeService => '変更';
 	@override String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '系統${n}',
+		other: '${n}系統',
 	);
 	@override String get serviceTitle => 'この区間の運転系統';
 	@override String get serviceNote => '表示のみ・記録路線はそのまま';
@@ -1274,7 +1274,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String serviceBundled({required Object range, required Object name}) => '${range}も${name}に';
 	@override String get noneHint => '経路未選択・経路をタップ';
 	@override String get noRoute => '経路未選択';
-	@override String otherRoutes({required Object n}) => '他の経路${n}';
+	@override String otherRoutes({required Object n}) => '他の経路${n}件';
 	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '1と同じ・${n}路線',
 	);
@@ -1480,7 +1480,7 @@ class _Translations$planned$ja implements Translations$planned$ko {
 	@override String daysLeft({required Object n}) => 'あと${n}日';
 	@override String get legend => '乗車予定';
 	@override String get dateNote => '当日0時(JST)から乗車記録';
-	@override String get exactDay => '予定は日付まで入力';
+	@override String get exactDay => '予定は年月日まで入力';
 	@override String get tooFar => '1年先まで入力';
 	@override String get save => '予定を保存';
 	@override String get added => '予定を追加';
@@ -2020,8 +2020,8 @@ extension on TranslationsJa {
 			'spotlight.legendAlt' => '別の経路',
 			'spotlight.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '停車 ${n}', ), 
 			'spotlight.passes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '通過 ${n}', ), 
-			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '駅 ${n}', ), 
-			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '路線 ${n}', ), 
+			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}駅', ), 
+			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線', ), 
 			'record.viaService' => ({required Object name}) => '${name}で乗車',
 			'record.empty' => '記録なし',
 			'record.emptyHint' => '路線一覧や検索から最初の乗車を記録',
@@ -2193,7 +2193,7 @@ extension on TranslationsJa {
 			'session.dateUnknownHint' => '日付不明・駅は全期間、直通・乗換は最後の状態',
 			'session.datePick' => 'カレンダーから選ぶ',
 			'session.dateToday' => '今日',
-			'session.dateBad' => '日付の形式エラー',
+			'session.dateBad' => '日付の形式エラー・例：2015、2015-03、2015-03-14',
 			'session.dateTooEarly' => ({required Object year}) => '${year}年以降の日付のみ',
 			'session.apply' => '適用',
 			'session.cancel' => 'キャンセル',
@@ -2795,7 +2795,7 @@ extension on TranslationsJa {
 			'journey.autoService' => '直通系統',
 			'journey.pickService' => '運転系統を選択',
 			'journey.changeService' => '変更',
-			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '系統${n}', ), 
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}系統', ), 
 			'journey.serviceTitle' => 'この区間の運転系統',
 			'journey.serviceNote' => '表示のみ・記録路線はそのまま',
 			'journey.serviceNone' => ({required Object line}) => '指定なし・${line}',
@@ -2805,7 +2805,7 @@ extension on TranslationsJa {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range}も${name}に',
 			'journey.noneHint' => '経路未選択・経路をタップ',
 			'journey.noRoute' => '経路未選択',
-			'journey.otherRoutes' => ({required Object n}) => '他の経路${n}',
+			'journey.otherRoutes' => ({required Object n}) => '他の経路${n}件',
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '1と同じ・${n}路線', ), 
 			'journey.linesShow' => '路線名を表示',
 			'journey.linesHide' => '路線名を隠す',
@@ -2994,7 +2994,7 @@ extension on TranslationsJa {
 			'planned.daysLeft' => ({required Object n}) => 'あと${n}日',
 			'planned.legend' => '乗車予定',
 			'planned.dateNote' => '当日0時(JST)から乗車記録',
-			'planned.exactDay' => '予定は日付まで入力',
+			'planned.exactDay' => '予定は年月日まで入力',
 			'planned.tooFar' => '1年先まで入力',
 			'planned.save' => '予定を保存',
 			'planned.added' => '予定を追加',

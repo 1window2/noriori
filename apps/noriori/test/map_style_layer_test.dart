@@ -52,6 +52,30 @@ Iterable<String> _strings(Object? value) sync* {
   }
 }
 
+/// 배율을 따르는 진하기 식(interpolate linear zoom)의 값. 안의 값은 수나 `case`다
+double _opacity(List<Object?> fade, double zoom, Map<String, int> props) {
+  double value(Object? out) {
+    if (out is num) return out.toDouble();
+    final parts = out! as List<Object?>;
+    expect(parts.first, 'case');
+    for (var i = 1; i + 1 < parts.length; i += 2) {
+      final [op, key, want] = parts[i]! as List<Object?>;
+      expect([op, (key! as List<Object?>).first], ['==', 'get']);
+      if (props[(key as List<Object?>).last] == want) return value(parts[i + 1]);
+    }
+    return value(parts.last);
+  }
+
+  expect(fade.take(3), ['interpolate', ['linear'], ['zoom']]);
+  final stops = [for (var i = 3; i < fade.length; i += 2) ((fade[i]! as num).toDouble(), value(fade[i + 1]))];
+  if (zoom <= stops.first.$1) return stops.first.$2;
+  for (final (i, (at, to)) in stops.indexed.skip(1)) {
+    final (before, from) = stops[i - 1];
+    if (zoom <= at) return from + (to - from) * (zoom - before) / (at - before);
+  }
+  return stops.last.$2;
+}
+
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
 final class _FileAssets implements PackAssets {
@@ -800,6 +824,43 @@ void main() {
     test('지도 스타일은 스타일 글에 들지 않는다: 고를 때 스타일을 다시 싣지 않는다', () {
       // railStyle은 지도 스타일 인자가 없고, 같은 입력이면 같은 글이다
       expect(_bundled(AppTokens.light), _bundled(AppTokens.light));
+    });
+  });
+
+  group('폐역과 지금 역', () {
+    for (final (name, osm) in [('선형 파일 둘', true), ('선형 파일 하나', false)]) {
+      test('$name: 폐역의 점·승강장 층은 모두 지금 역의 점·승강장 층보다 아래다', () {
+        final layers = _layers(railStyle(tiles: '/x/rail.pmtiles', osmTiles: osm ? '/x/rail-osm.pmtiles' : null, tokens: AppTokens.light));
+        final ids = [for (final layer in layers) layer['id']! as String];
+        final suffixes = ['', if (osm) osmSuffix];
+        List<String> both(String id) => [for (final suffix in suffixes) '$id$suffix'];
+        final order = [...both(stationClosedLayer), ...both(platformClosedLayer), ...both(stationLayer), ...both(platformLayer)];
+        expect([for (final id in ids) if (order.contains(id)) id], order);
+        // 탄 표시는 모든 바탕 점 위, 통합 노드 아래다
+        for (final id in [for (final mark in markLayers(platformMarkBase)) ...both(mark)]) {
+          expect(ids.indexOf(id), greaterThan(ids.indexOf(order.last)), reason: id);
+          expect(ids.indexOf(id), lessThan(ids.indexOf(hubNodeLayer)), reason: id);
+        }
+      });
+    }
+
+    test('고른 폐역의 고리는 환승역이었어도 폐역 점과 함께 나타나고, 지금 역의 고리는 그대로다', () {
+      final layers = _layers(_bundled(AppTokens.light));
+      Object? fade(String id) => (layers.firstWhere((l) => l['id'] == id)['paint']! as Map)['circle-stroke-opacity'];
+      double at(Object? fade, double zoom, {required int closed, required int hub}) => _opacity(fade! as List<Object?>, zoom, {'closed': closed, 'hub': hub});
+      for (final suffix in ['', osmSuffix]) {
+        final ring = fade('$selectedStationLayer$suffix');
+        for (var zoom = 8.0; zoom <= 13; zoom += 0.25) {
+          for (final hub in [0, 1]) {
+            expect(at(ring, zoom, closed: 1, hub: hub), at(fade('$stationClosedLayer$suffix'), zoom, closed: 1, hub: hub), reason: '폐역 z$zoom hub $hub');
+            expect(at(ring, zoom, closed: 0, hub: hub), at(fade('$stationLayer$suffix'), zoom, closed: 0, hub: hub), reason: '지금 역 z$zoom hub $hub');
+          }
+        }
+        expect([for (final zoom in [9.5, 11.5, 12.0]) at(ring, zoom, closed: 1, hub: 1)], [0, 0, 1]);
+        expect([for (final zoom in [8.5, 9.5, 11.0]) at(ring, zoom, closed: 0, hub: 1)], [0, 1, 1]);
+      }
+      // 환승역의 고리는 통합 노드를 따른다
+      expect(fade(selectedHubLayer), fade(hubNodeLayer));
     });
   });
 

@@ -768,7 +768,7 @@ class _FormState extends ConsumerState<_Form> {
           controller: controller,
           maxLines: lines,
           keyboardType: keyboard,
-          decoration: InputDecoration(labelText: label, errorText: error, hintText: hint, suffixIcon: suffix),
+          decoration: InputDecoration(labelText: label, errorText: error, errorMaxLines: 2, hintText: hint, suffixIcon: suffix),
         );
     // 저장은 앱 바 오른쪽에 둔다. 목록 끝에 두면 메모를 쓰는 동안 키보드에 가려 닿지 않았다 (13회차)
     return PopScope(

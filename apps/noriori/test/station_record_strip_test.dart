@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,13 +116,13 @@ Color _tone(WidgetTester tester, String label) {
   return (dot.border! as Border).top.color;
 }
 
-/// 기록이 하나도 없는 자리.
-List<Override> _bare(HubVisitState state) => [
+/// 방문도 예정도 없는 자리. [rides]는 그 역의 지난 기록이다.
+List<Override> _bare(HubVisitState state, {Map<RideId, NodeRole> rides = const {}}) => [
       networkProvider.overrideWithValue(_network),
       visitsProvider.overrideWith((ref) => Stream.value(const <VisitSummary>[])),
       alightedNodesProvider.overrideWith((ref) => Stream.value(const <String>{})),
       plannedRideIdsProvider.overrideWithValue(const {}),
-      rideRolesAtStationProvider.overrideWith((ref, station) => Stream.value(const {})),
+      rideRolesAtStationProvider.overrideWith((ref, station) => Stream.value(rides)),
       hubVisitProvider(_hub).overrideWithValue(state),
       todayProvider.overrideWithValue('2026-12-19'),
     ];
@@ -156,6 +157,37 @@ void main() {
         expect(findShownContaining('1234'), findsOneWidget);
         expect(tester.getRect(find.byIcon(Icons.chevron_right)).right, lessThanOrEqualTo(320));
       });
+    }
+  }
+
+  for (final locale in AppLocale.values) {
+    for (final width in const [390.0, 320.0]) {
+      for (final count in const [0, 99]) {
+        testWidgets('${locale.languageCode} $width × 1.2, 지난 기록 $count건: 두 토글 앞이나 위에 「가 봤음」이 온전히 보이고 겹치거나 넘치지 않는다', (tester) async {
+          await _pump(tester, const Column(children: [_strip]), locale: locale, scale: 1.2, width: width, overrides: [
+            ..._bare(_state(locked: const {RailTone.jr, RailTone.other}), rides: {for (var i = 0; i < count; i++) RideId('$i'): NodeRole.alighted}),
+          ]);
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          final t = locale.buildSync();
+          final lead = tester.getRect(find.text(t.station.visited));
+          final jr = tester.getRect(find.text(t.common.jr)), other = tester.getRect(find.text(t.common.nonJr));
+          expect(lead.left, 20);
+          expect(tester.renderObject<RenderParagraph>(find.descendant(of: find.text(t.station.visited), matching: find.byType(RichText))).size.width, lessThan(100));
+          expect(lead.right <= jr.left - 20 || lead.bottom <= jr.top + 2, isTrue, reason: '$lead $jr');
+          expect(jr.right, lessThan(other.left));
+          expect(tester.getSize(find.byType(StationRecordStrip)).height, inInclusiveRange(48, 50));
+          expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
+          if (count == 0) {
+            expect(lead.center.dy, closeTo(jr.center.dy, 1), reason: '자리가 남으면 한 줄이다');
+          } else {
+            final rides = tester.getRect(findShown(t.station.rides(n: count)));
+            expect(rides.left, greaterThan(other.right));
+            expect(rides.center.dy, closeTo(jr.center.dy, 1));
+            expect(tester.getRect(find.byIcon(Icons.chevron_right)).right, lessThanOrEqualTo(width));
+          }
+        });
+      }
     }
   }
 

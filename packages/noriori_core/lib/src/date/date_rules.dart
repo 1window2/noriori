@@ -29,6 +29,9 @@ DateSpan? normalizeRideDate(DateSpan? date, {required String floor}) {
 
 final _dateInput = RegExp(r'^\d{4}(-\d{1,2}){0,2}$');
 
+/// 숫자만 이어 쓴 하루(`20150314`)와 달(`201503`).
+final _compactInput = RegExp(r'^(\d{4})(\d{2})(\d{2})?$');
+
 /// 연대. `198X`, `1980s`, `1980년대`, `1980年代`를 받는다.
 final _decadeInput = RegExp(r'^(\d{3})(?:[xX]|0(?:s|년대|年代))$');
 
@@ -76,10 +79,15 @@ String? fileDate(String? raw) {
 
 /// 사용자가 쓴 날짜를 EDTF로. `2015`, `2015-03`, `2015-03-14`를 받고 비면 날짜 모름이다.
 ///
+/// 붙임표 없이 숫자만 쓴 `20150314`와 `201503`도 받는다. 여섯 자리를 두 자리 해의 날짜로도 읽을 수 있으면(`201211`: 2012-11이거나 2020-12-11) 받지 않는다.
 /// 해석할 수 없으면 [FormatException]. 달력에 없는 날짜도 같다.
 String? parseDateInput(String text) {
-  final value = text.trim().replaceAll('.', '-').replaceAll('/', '-');
+  var value = text.trim().replaceAll('.', '-').replaceAll('/', '-');
   if (value.isEmpty) return null;
+  if (_compactInput.firstMatch(value) case final compact?) {
+    if (compact[3] == null && _shortDay(value)) throw FormatException('해가 둘로 읽힌다', text);
+    value = [compact[1], compact[2], ?compact[3]].join('-');
+  }
   final decade = _decadeInput.firstMatch(value);
   if (decade != null) return '${decade[1]}X-XX-XX';
   if (!_dateInput.hasMatch(value)) throw FormatException('날짜 형식이 아니다', text);
@@ -94,6 +102,13 @@ String? parseDateInput(String text) {
   final date = DateTime.utc(year, month, day);
   if (date.month != month || date.day != day) throw FormatException('없는 날짜다', text);
   return '${parts.first}-$mm-${'$day'.padLeft(2, '0')}';
+}
+
+/// 여섯 자리 숫자가 두 자리 해의 날짜(YYMMDD)로도 읽히는가.
+bool _shortDay(String digits) {
+  final month = int.parse(digits.substring(2, 4)), day = int.parse(digits.substring(4));
+  final date = DateTime.utc(2000 + int.parse(digits.substring(0, 2)), month, day);
+  return date.month == month && date.day == day;
 }
 
 /// 사용자가 쓴 탑승일. [parseDateInput]에 더해 [today] 뒤의 날은 받지 않는다.

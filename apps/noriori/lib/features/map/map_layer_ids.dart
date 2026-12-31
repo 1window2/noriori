@@ -5,11 +5,11 @@ const heatLayer = 'pref-heat-';
 
 /// 환승역 배치(통합 노드·승강장·연결선)와 간접 환승 선의 층. 역 점과 같이 폐선을 끄면 끝난 것을 지우고,
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
-const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
+const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformClosedLayer, platformLayer, hubNodeLayer, hubNameLayer];
 
 /// [transferLayers] 가운데 OSM 파일에도 있는 층. 승강장이 OSM 선 위인 옛 노선(後免町 安芸線 등)의 승강장·연결선과 끝이 그런 역 점인 간접 환승선이다 (ODbL 분리).
 /// 통합 노드는 늘 rail에 있다
-const osmTransferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer];
+const osmTransferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformClosedLayer, platformLayer];
 
 const railLayer = 'rail';
 
@@ -74,6 +74,9 @@ const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
 String hubBlockerImage({required bool dark}) => 'hub-blocker${dark ? '-dark' : '-light'}';
 
 const platformLayer = 'platform';
+
+/// 폐역의 승강장 점. 지금 승강장([platformLayer]) 아래에 그리려고 나눈다
+const platformClosedLayer = 'platform-closed';
 
 /// 역 상세 패널이 연 역에 두르는 고리. 일반 역은 선형 파일마다 하나, 환승역은 통합 노드에 하나다 (DESIGN §7.5)
 const selectedStationLayer = 'station-selected';
@@ -281,6 +284,7 @@ const spotHiddenLayers = [
   (spokeCasingLayer, true),
   (spokeLayer, true),
   (walkLayer, true),
+  (platformClosedLayer, true),
   (platformLayer, true),
   (hubNodeLayer, false),
 ];

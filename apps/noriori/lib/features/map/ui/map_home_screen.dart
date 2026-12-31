@@ -113,6 +113,7 @@ const hubCoreReach = 12.0;
 
 /// 환승역 탭 판정 차례 (DESIGN §7.5, 13회차). 지도 엔진이 돌려주는 순서는 플랫폼마다 달라 층마다 따로 묻는다:
 /// 통합 노드 안쪽(작은 사각형) → 승강장 노드(손가락 범위) → 통합 노드 가장자리(손가락 범위).
+/// 승강장은 폐역 승강장 층([platformClosedLayer])도 한 번에 묻는다.
 const transferTapSteps = [(hubNodeLayer, hubCoreReach), (platformLayer, tapReach), (hubNodeLayer, tapReach)];
 
 /// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
@@ -422,7 +423,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted) return;
     final hasOsm = ref.read(osmTilesProvider) != null;
     final transfer = await firstTransferHit(
-      (layer, reach) => within([layer, if (hasOsm && osmTransferLayers.contains(layer)) '$layer$osmSuffix'], reach),
+      (layer, reach) => within([
+        for (final asked in [layer, if (layer == platformLayer) platformClosedLayer]) ...[
+          asked,
+          if (hasOsm && osmTransferLayers.contains(asked)) '$asked$osmSuffix',
+        ],
+      ], reach),
       isClosed: (feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1,
     );
     if (transfer case (final layer, final feature?)) {
@@ -768,6 +774,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           hubs: hubs,
           walk: id.startsWith(walkLayer),
           names: id == hubNameLayer,
+          closed: switch (id) {
+            platformClosedLayer || '$platformClosedLayer$osmSuffix' => true,
+            platformLayer || '$platformLayer$osmSuffix' => false,
+            _ => null,
+          },
         ),
       );
     }

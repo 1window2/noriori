@@ -112,7 +112,7 @@ const _soloDotFade = [
   0,
 ];
 
-/// 고른 역 고리는 두르는 점과 함께 나타난다. 점이 없는 배율에 고리만 뜨지 않는다.
+/// 고른 역 고리는 두르는 점과 함께 나타난다. 점이 없는 배율에 고리만 뜨지 않는다. 폐역은 환승역(`hub`)이었어도 [_closedStationFade]를 따른다.
 const _selectedFade = [
   'interpolate',
   ['linear'],
@@ -120,13 +120,13 @@ const _selectedFade = [
   8.5,
   0,
   9.5,
-  ['case', ['==', ['get', 'hub'], 1], 1, 0],
+  ['case', ['==', ['get', 'closed'], 1], 0, ['==', ['get', 'hub'], 1], 1, 0],
   10,
-  ['case', ['==', ['get', 'hub'], 1], 1, 0],
+  ['case', ['==', ['get', 'closed'], 1], 0, ['==', ['get', 'hub'], 1], 1, 0],
   11,
-  ['case', ['==', ['get', 'closed'], 1], ['case', ['==', ['get', 'hub'], 1], 1, 0], 1],
+  ['case', ['==', ['get', 'closed'], 1], 0, 1],
   11.5,
-  ['case', ['==', ['get', 'closed'], 1], ['case', ['==', ['get', 'hub'], 1], 1, 0], 1],
+  ['case', ['==', ['get', 'closed'], 1], 0, 1],
   12,
   1,
 ];
@@ -373,49 +373,48 @@ List<Map<String, Object>> _dimRails(List<(String, String)> files, AppTokens toke
           },
     ];
 
-/// 역 점. 파일마다 같은 층을 둔다. OSM 선에 맞춘 역은 OSM 파일에 있다.
-/// 폐역 점이 먼저(아래)다. 같은 자리의 지금 역 점을 덮지 않는다.
-List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens tokens) => [
-        {
-          'id': '$stationClosedLayer$suffix',
-          'type': 'circle',
-          'source': source,
-          'source-layer': 'station',
-          'minzoom': 11.5,
-          'filter': stationFilter(closed: true),
-          'paint': {
-            'circle-radius': 3,
-            'circle-color': hexColor(tokens.surface),
-            'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
-            'circle-stroke-width': 1,
-            'circle-opacity': _closedStationFade,
-            'circle-stroke-opacity': _closedStationFade,
-          },
-        },
-        {
-          'id': '$stationLayer$suffix',
-          'type': 'circle',
-          'source': source,
-          'source-layer': 'station',
-          'filter': stationFilter(closed: false),
-          'paint': {
-            'circle-radius': [
-              'interpolate',
-              ['linear'],
-              ['zoom'],
-              9,
-              1.5,
-              14,
-              4,
-            ],
-            'circle-color': hexColor(tokens.surface),
-            'circle-stroke-color': hexColor(tokens.lineUnridden),
-            'circle-stroke-width': 1,
-            'circle-opacity': _stationFade,
-            'circle-stroke-opacity': _stationFade,
-          },
-        },
-    ];
+/// 폐역 점. 파일마다 같은 층을 둔다. 두 파일의 폐역 점을 다 그린 뒤 지금 역 점([_stationDot])을 그려, 어느 파일의 폐역도 지금 역을 덮지 않는다.
+Map<String, Object> _closedStationDot(String source, String suffix, AppTokens tokens) => {
+      'id': '$stationClosedLayer$suffix',
+      'type': 'circle',
+      'source': source,
+      'source-layer': 'station',
+      'minzoom': 11.5,
+      'filter': stationFilter(closed: true),
+      'paint': {
+        'circle-radius': 3,
+        'circle-color': hexColor(tokens.surface),
+        'circle-stroke-color': hexColor(tokens.lineClosedUnridden),
+        'circle-stroke-width': 1,
+        'circle-opacity': _closedStationFade,
+        'circle-stroke-opacity': _closedStationFade,
+      },
+    };
+
+/// 지금 역 점. OSM 선에 맞춘 역은 OSM 파일에 있다.
+Map<String, Object> _stationDot(String source, String suffix, AppTokens tokens) => {
+      'id': '$stationLayer$suffix',
+      'type': 'circle',
+      'source': source,
+      'source-layer': 'station',
+      'filter': stationFilter(closed: false),
+      'paint': {
+        'circle-radius': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          9,
+          1.5,
+          14,
+          4,
+        ],
+        'circle-color': hexColor(tokens.surface),
+        'circle-stroke-color': hexColor(tokens.lineUnridden),
+        'circle-stroke-width': 1,
+        'circle-opacity': _stationFade,
+        'circle-stroke-opacity': _stationFade,
+      },
+    };
 
 /// 갈래의 색. 폐선은 빨강, 그 밖은 파랑, JR은 녹색이다
 Color _toneColor(String tone, AppTokens tokens) => switch (tone) {
@@ -648,45 +647,37 @@ List<Map<String, Object>> _walks(AppTokens tokens, [String source = 'rail', Stri
       },
     ];
 
-/// 환승역의 승강장 점과 그 탄 표시. 두 파일(rail·rail-osm)의 층은 모양과 필터가 같다
-List<Map<String, Object>> _platforms(AppTokens tokens, String source, String suffix) => [
-      {
-        'id': '$platformLayer$suffix',
-        'type': 'circle',
-        'source': source,
-        'source-layer': 'platform',
-        'minzoom': platformMinZoom,
-        // 지금 승강장을 폐역 승강장 위에 그린다(큰 값이 위). 탭도 지금 승강장이 먼저다([firstTransferHit])
-        'layout': const {
-          'circle-sort-key': ['-', 0, ['coalesce', ['get', 'closed'], 0]],
-        },
-        'paint': {
-          // 환승역의 승강장 점은 역 점보다 작고, 통합 노드는 역 점과 같은 크기다 (§7.5)
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
-          'circle-color': hexColor(tokens.surface),
-          'circle-stroke-color': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            hexColor(tokens.lineClosedUnridden),
-            hexColor(tokens.lineUnridden),
-          ],
-          'circle-stroke-width': 1,
-          'circle-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
-          'circle-stroke-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
-        },
+/// 환승역의 승강장 점. 두 파일(rail·rail-osm)의 층은 모양과 필터가 같다. 역 점처럼 두 파일의 폐역 승강장([closed])을 다 그린 뒤 지금 승강장을 그린다.
+/// 탭도 지금 승강장이 먼저다([firstTransferHit])
+Map<String, Object> _platformDot(AppTokens tokens, String source, String suffix, {required bool closed}) => {
+      'id': '${closed ? platformClosedLayer : platformLayer}$suffix',
+      'type': 'circle',
+      'source': source,
+      'source-layer': 'platform',
+      'minzoom': platformMinZoom,
+      'filter': closedFilter(closed),
+      'paint': {
+        // 환승역의 승강장 점은 역 점보다 작고, 통합 노드는 역 점과 같은 크기다 (§7.5)
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.0, 16, 2.8],
+        'circle-color': hexColor(tokens.surface),
+        'circle-stroke-color': hexColor(closed ? tokens.lineClosedUnridden : tokens.lineUnridden),
+        'circle-stroke-width': 1,
+        'circle-opacity': closed ? 0.6 : 1,
+        'circle-stroke-opacity': closed ? 0.6 : 1,
       },
-      // 승강장 노드의 탄 표시는 승강장 바탕 점 바로 위·통합 노드 아래에 두어 가까운 승강장 점이 통합 노드 반반 고리를 가리지 않게 한다
-      ..._markCircles(
-        base: platformMarkBase,
-        source: source,
-        sourceLayer: 'platformmark',
-        suffix: suffix,
-        radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
-        stroke: 1.5,
-        minzoom: platformMinZoom,
-        tokens: tokens,
-      ),
-    ];
+    };
+
+/// 승강장 노드의 탄 표시. 승강장 바탕 점 위·통합 노드 아래에 두어 가까운 승강장 점이 통합 노드 반반 고리를 가리지 않게 한다
+List<Map<String, Object>> _platformMarks(AppTokens tokens, String source, String suffix) => _markCircles(
+      base: platformMarkBase,
+      source: source,
+      sourceLayer: 'platformmark',
+      suffix: suffix,
+      radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
+      stroke: 1.5,
+      minzoom: platformMinZoom,
+      tokens: tokens,
+    );
 
 List<Map<String, Object>> _transfer(AppTokens tokens) => [
       {
@@ -1031,11 +1022,13 @@ String railStyle({
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
         if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
+        // 역 점과 승강장 점은 두 파일의 폐역이 모두 먼저(아래)고 지금 역이 그 위다. 파일마다 한 벌씩 쌓으면 rail-osm의 폐역이 rail의 지금 역을 덮는다.
         // 일반 역 점은 두 파일 모두 환승역 묶음 아래다. rail-osm의 점이 통합 노드를 덮지 않는다
-        ..._stationDots('rail', '', tokens),
-        if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),
-        ..._platforms(tokens, 'rail', ''),
-        if (osmTiles != null) ..._platforms(tokens, 'rail-osm', osmSuffix),
+        for (final (source, suffix) in files) _closedStationDot(source, suffix, tokens),
+        for (final (source, suffix) in files) _platformDot(tokens, source, suffix, closed: true),
+        for (final (source, suffix) in files) _stationDot(source, suffix, tokens),
+        for (final (source, suffix) in files) _platformDot(tokens, source, suffix, closed: false),
+        for (final (source, suffix) in files) ..._platformMarks(tokens, source, suffix),
         ..._transfer(tokens),
         ...spotGroundLayers(files, tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다

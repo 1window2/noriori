@@ -272,12 +272,13 @@ void main() {
     await commands.deleteVisits(ids);
   });
 
-  testWidgets('알림이 사라지면 패널이 제자리로 돌아온다', skip: noPack != null, (tester) async {
+  testWidgets('접힌 패널은 알림이 뜨고 사라져도 움직이지 않는다', skip: noPack != null, (tester) async {
     final rig = await start(tester, visits: [_visit('v1', _one)]);
     await rig.open(_one);
     final rest = tester.getRect(visited);
     await rig.tap(visited);
-    expect(tester.getRect(visited).top, lessThan(rest.top));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(tester.getRect(visited).top, closeTo(rest.top, 0.5));
     await tester.pump(const Duration(seconds: 6));
     await rig.app.settle();
     expect(find.byType(SnackBar), findsNothing);

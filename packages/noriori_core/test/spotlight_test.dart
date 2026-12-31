@@ -271,7 +271,12 @@ void main() {
       expect(spot.active.ends, {'a', 'b', 'c', 'e', 'f', 'h'});
     });
 
-    test('본선이 다 없어지고 지선만 달리는 노선(筑肥線)의 끝은 남은 지선마다의 끝이다. 단독 보기도 같다', () {
+    test('본선이 다 없어지고 지선만 달리는 노선(筑肥線)의 끝은 남은 지선마다의 끝이다. 단독 보기와 노선 상세의 띠도 같다', () {
+      (String?, String?) strip(Network network) {
+        final strip = diagramStrip(lineDiagram(network, 'l', hits: const {}, today: '2026-12-01'));
+        return (strip.startNode, strip.endNode);
+      }
+
       final routes = [_route('m', 'l', 1, 'a b c'), _route('e', 'l', 11, 'c d e', role: 'branch'), _route('w', 'l', 21, 'f g h', role: 'branch')];
       final gone = _network([_route('m', 'l', 1, 'a b x'), ...routes.skip(1)],
           ended: const {'m-0': '1983-03-22', 'm-1': '1983-03-22', 'a': '1983-03-22', 'b': '1983-03-22', 'x': '1983-03-22'});
@@ -285,6 +290,7 @@ void main() {
         expect(left.ends, {'c', 'e', 'f', 'h'});
         expect(left.closedEdges, {1, 2});
         expect(soloLine(network, lineDiagram(network, 'l', hits: const {}, today: '2026-12-01'), hits: const {}).endNodes, {'c', 'e', 'f', 'h'});
+        expect(strip(network), ('c', 'h'));
       }
       // 본선이 달리던 때와, 다 없어진 노선은 본선의 끝 그대로다
       final before = _spot(gone, const SpotLine('l'), day: '1980-01-01').active;
@@ -292,6 +298,10 @@ void main() {
       expect(before.ends, {'a', 'x'});
       final all = _network(routes.take(1).toList(), ended: const {'m-0': '1983-03-22', 'm-1': '1983-03-22', 'a': '1983-03-22', 'b': '1983-03-22', 'c': '1983-03-22'});
       expect(soloLine(all, lineDiagram(all, 'l', hits: const {}, today: '2026-12-01'), hits: const {}).endNodes, {'a', 'c'});
+      expect(strip(all), ('a', 'c'));
+      // 본선이 달리면 지선이 있어도 본선의 끝이고, 서는 역이 통틀어 하나면 한 역에서 그 역으로 가는 띠가 되지 않는다
+      expect(strip(_network(routes)), ('a', 'c'));
+      expect(strip(_network(routes.take(1).toList(), ended: const {'a': '1983-03-22', 'b': '1983-03-22'})), ('a', 'c'));
     });
 
     test('판에 없는 대상은 null이다', () {

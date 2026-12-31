@@ -520,7 +520,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get dateUnknownHint => 'Date unknown: stations from all eras, connections as they last were';
 	@override String get datePick => 'Pick from calendar';
 	@override String get dateToday => 'Today';
-	@override String get dateBad => 'Invalid date';
+	@override String get dateBad => 'Invalid date · e.g. 2015, 2015-03, 2015-03-14';
 	@override String dateTooEarly({required Object year}) => '${year} or later';
 	@override String get apply => 'Apply';
 	@override String get cancel => 'Cancel';
@@ -1533,7 +1533,7 @@ class _Translations$planned$en implements Translations$planned$ko {
 	@override String daysLeft({required Object n}) => 'D-${n}';
 	@override String get legend => 'Upcoming';
 	@override String get dateNote => 'Counts as ridden from 0:00 JST that day';
-	@override String get exactDay => 'Planned rides need an exact day';
+	@override String get exactDay => 'Planned rides need a full date';
 	@override String get tooFar => 'Up to 1 year ahead';
 	@override String get save => 'Save plan';
 	@override String get added => 'Plan added';
@@ -2249,7 +2249,7 @@ extension on TranslationsEn {
 			'session.dateUnknownHint' => 'Date unknown: stations from all eras, connections as they last were',
 			'session.datePick' => 'Pick from calendar',
 			'session.dateToday' => 'Today',
-			'session.dateBad' => 'Invalid date',
+			'session.dateBad' => 'Invalid date · e.g. 2015, 2015-03, 2015-03-14',
 			'session.dateTooEarly' => ({required Object year}) => '${year} or later',
 			'session.apply' => 'Apply',
 			'session.cancel' => 'Cancel',
@@ -3050,7 +3050,7 @@ extension on TranslationsEn {
 			'planned.daysLeft' => ({required Object n}) => 'D-${n}',
 			'planned.legend' => 'Upcoming',
 			'planned.dateNote' => 'Counts as ridden from 0:00 JST that day',
-			'planned.exactDay' => 'Planned rides need an exact day',
+			'planned.exactDay' => 'Planned rides need a full date',
 			'planned.tooFar' => 'Up to 1 year ahead',
 			'planned.save' => 'Save plan',
 			'planned.added' => 'Plan added',

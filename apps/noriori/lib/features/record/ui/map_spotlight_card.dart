@@ -436,7 +436,8 @@ class _Foot extends ConsumerWidget {
       children: [
         const Divider(height: 1, indent: _gutter, endIndent: _gutter),
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 4, 12, 4),
+          // 채운 단추는 위의 구분선·경로 띠와 오른쪽 끝을 맞춘다. 바탕 없는 단추는 제 안쪽 여백이 있어 글과 그림이 그 끝에 온다(닫기 단추와 같다)
+          padding: EdgeInsets.fromLTRB(0, 4, node == null && record != null ? _gutter : 8, 4),
           child: Row(children: [Expanded(child: row ?? const SizedBox(height: 48)), ...actions]),
         ),
       ],

@@ -17,6 +17,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/browse_controller.dart' show RecordView, recordViewProvider;
 import '../controller/edit_route_rules.dart';
 import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
@@ -682,9 +683,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     );
   }
 
-  /// 저장을 마치고 기록 탭으로 간다. 스포트라이트에서 연 화면이면 그 스포트라이트도 끝낸다.
+  /// 저장을 마치고 기록 탭의 「탑승 기록」으로 간다. 노선 목록이 보이면 방금 저장한 기록을 찾아야 했다. 스포트라이트에서 연 화면이면 그 스포트라이트도 끝낸다.
   void _toRecord(GoRouter router) {
     exitSpotlight(ref);
+    ref.read(recordViewProvider.notifier).set(RecordView.rides);
     router.go('/record');
   }
 

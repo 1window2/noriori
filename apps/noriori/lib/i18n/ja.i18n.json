@@ -114,10 +114,10 @@
       "other": "通過 $n"
     },
     "stations": {
-      "other": "駅 $n"
+      "other": "${n}駅"
     },
     "lines": {
-      "other": "路線 $n"
+      "other": "${n}路線"
     }
   },
   "record": {
@@ -334,7 +334,7 @@
     "dateUnknownHint": "日付不明・駅は全期間、直通・乗換は最後の状態",
     "datePick": "カレンダーから選ぶ",
     "dateToday": "今日",
-    "dateBad": "日付の形式エラー",
+    "dateBad": "日付の形式エラー・例：2015、2015-03、2015-03-14",
     "dateTooEarly": "${year}年以降の日付のみ",
     "apply": "適用",
     "cancel": "キャンセル",
@@ -1071,7 +1071,7 @@
     "pickService": "運転系統を選択",
     "changeService": "変更",
     "servicesCount": {
-      "other": "系統$n"
+      "other": "${n}系統"
     },
     "serviceTitle": "この区間の運転系統",
     "serviceNote": "表示のみ・記録路線はそのまま",
@@ -1084,7 +1084,7 @@
     "serviceBundled": "${range}も${name}に",
     "noneHint": "経路未選択・経路をタップ",
     "noRoute": "経路未選択",
-    "otherRoutes": "他の経路$n",
+    "otherRoutes": "他の経路${n}件",
     "sameAsFirst": {
       "other": "1と同じ・${n}路線"
     },
@@ -1305,7 +1305,7 @@
     "daysLeft": "あと$n日",
     "legend": "乗車予定",
     "dateNote": "当日0時(JST)から乗車記録",
-    "exactDay": "予定は日付まで入力",
+    "exactDay": "予定は年月日まで入力",
     "tooFar": "1年先まで入力",
     "save": "予定を保存",
     "added": "予定を追加",
