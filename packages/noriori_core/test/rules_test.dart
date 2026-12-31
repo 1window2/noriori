@@ -23,6 +23,21 @@ void main() {
       }
     });
 
+    test('손으로 쓴 세 자리 숫자는 연대다. 파일의 세 자리는 받지 않는다', () {
+      for (final (typed, want) in const [('198', '198X-XX-XX'), (' 202 ', '202X-XX-XX'), ('198X', '198X-XX-XX'), ('1985', '1985-XX-XX')]) {
+        expect(parseTypedDate(typed), want, reason: typed);
+        expect(parseRideInput(typed, today: '2026-12-31'), want, reason: typed);
+      }
+      expect(parseTypedDate(''), isNull);
+      // 앞날의 연대와 그 밖의 짧은 숫자는 그대로 막는다
+      expect(() => parseRideInput('203', today: '2026-12-31', horizon: '2027-12-31'), throwsFormatException);
+      for (final bad in ['19', '1', '19a', '-98']) {
+        expect(() => parseTypedDate(bad), throwsFormatException, reason: bad);
+      }
+      expect(() => parseDateInput('198'), throwsFormatException);
+      expect(() => fileDate('198'), throwsFormatException);
+    });
+
     test('화면에는 쓴 그대로 보인다', () {
       String label(String raw) => dateLabel(raw, decade: (year) => '$year년대');
       expect(label('2015-03-14'), '2015.3.14');

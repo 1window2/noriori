@@ -111,13 +111,19 @@ bool _shortDay(String digits) {
   return date.month == month && date.day == day;
 }
 
-/// 사용자가 쓴 탑승일. [parseDateInput]에 더해 [today] 뒤의 날은 받지 않는다.
+final _typedDecade = RegExp(r'^\s*\d{3}\s*$');
+
+/// 입력란에 손으로 쓴 날짜. [parseDateInput]에 더해 세 자리 숫자(`198`)를 연대(`198X`)로 받는다: 숫자 자판에는 X가 없다.
+/// 파일에서 읽는 날짜에는 쓰지 않는다. 파일의 세 자리는 잘린 해일 수 있다.
+String? parseTypedDate(String text) => parseDateInput(_typedDecade.hasMatch(text) ? '${text.trim()}X' : text);
+
+/// 사용자가 쓴 탑승일. [parseTypedDate]에 더해 [today] 뒤의 날은 받지 않는다.
 ///
 /// [horizon]을 주면 「곧 탈 구간」(DESIGN §5.5)을 받는다: 그날까지의 앞날을 받고, [exactFutureOnly]이면
 /// 앞날은 하루까지 정한 날짜만 받는다. 달·해로 적은 앞날(`2027-01`)은 D-n이 없고 그달 1일에 미리 탄 기록이 되어 버린다.
 /// [horizon]이 없으면 예전처럼 오늘까지다(역 방문).
 String? parseRideInput(String text, {required String today, String? horizon, bool exactFutureOnly = true}) {
-  final value = parseDateInput(text);
+  final value = parseTypedDate(text);
   if (value == null) return null;
   final span = DateSpan.parse(value);
   if (span.lo.compareTo(today) <= 0) return value;

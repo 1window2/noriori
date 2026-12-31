@@ -679,26 +679,26 @@ List<Map<String, Object>> _platformMarks(AppTokens tokens, String source, String
       tokens: tokens,
     );
 
-List<Map<String, Object>> _transfer(AppTokens tokens) => [
-      {
-        'id': hubNodeLayer,
-        'type': 'circle',
-        'source': 'rail',
-        'source-layer': 'hubnode',
-        'paint': {
-          'circle-radius': _radiusByZoom(stationRadius),
-          'circle-color': hexColor(tokens.surface),
-          'circle-stroke-color': [
-            'case',
-            ['==', ['get', 'closed'], 1],
-            hexColor(tokens.lineClosedUnridden),
-            hexColor(tokens.lineUnridden),
-          ],
-          'circle-stroke-width': stationStroke,
-          'circle-opacity': _hubFade,
-          'circle-stroke-opacity': _hubFade,
-        },
+/// 환승역의 통합 노드 원. 폐역 환승역([closed])은 역 점·승강장처럼 따로 나눠 지금 역 점과 승강장 아래에 그린다.
+/// 통합 노드는 z8.5부터 보여, 한 층에 두면 z11에서 폐역 환승역(都電 御成門)이 바로 옆 지금 역의 점을 덮었다
+Map<String, Object> _hubDot(AppTokens tokens, {required bool closed}) => {
+      'id': closed ? hubNodeClosedLayer : hubNodeLayer,
+      'type': 'circle',
+      'source': 'rail',
+      'source-layer': 'hubnode',
+      'filter': closedFilter(closed),
+      'paint': {
+        'circle-radius': _radiusByZoom(stationRadius),
+        'circle-color': hexColor(tokens.surface),
+        'circle-stroke-color': hexColor(closed ? tokens.lineClosedUnridden : tokens.lineUnridden),
+        'circle-stroke-width': stationStroke,
+        'circle-opacity': _hubFade,
+        'circle-stroke-opacity': _hubFade,
       },
+    };
+
+List<Map<String, Object>> _transfer(AppTokens tokens) => [
+      _hubDot(tokens, closed: false),
       // 탄 환승역은 통합 노드 자리에 같은 크기의 원(지나감은 색 테, 밟음은 꽉 찬 원)이나 반반 표식으로 덧그린다 (DESIGN §5.3·§7.5)
       ..._markCircles(
         base: hubMarkBase,
@@ -734,7 +734,7 @@ List<Map<String, Object>> _hubNames(AppTokens tokens) => [
     ];
 
 /// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
-/// 필터와 배율은 원을 그리는 [hubNodeLayer]와 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
+/// 필터와 배율은 원을 그리는 두 층([hubNodeClosedLayer]·[hubNodeLayer])을 합친 것과 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
 Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter, {required bool dark}) => {
       'id': id,
       'type': 'symbol',
@@ -1022,10 +1022,11 @@ String railStyle({
         // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
         ..._spokes(tokens),
         if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
-        // 역 점과 승강장 점은 두 파일의 폐역이 모두 먼저(아래)고 지금 역이 그 위다. 파일마다 한 벌씩 쌓으면 rail-osm의 폐역이 rail의 지금 역을 덮는다.
+        // 역 점과 승강장 점, 통합 노드는 두 파일의 폐역이 모두 먼저(아래)고 지금 역이 그 위다. 파일마다 한 벌씩 쌓으면 rail-osm의 폐역이 rail의 지금 역을 덮는다.
         // 일반 역 점은 두 파일 모두 환승역 묶음 아래다. rail-osm의 점이 통합 노드를 덮지 않는다
         for (final (source, suffix) in files) _closedStationDot(source, suffix, tokens),
         for (final (source, suffix) in files) _platformDot(tokens, source, suffix, closed: true),
+        _hubDot(tokens, closed: true),
         for (final (source, suffix) in files) _stationDot(source, suffix, tokens),
         for (final (source, suffix) in files) _platformDot(tokens, source, suffix, closed: false),
         for (final (source, suffix) in files) ..._platformMarks(tokens, source, suffix),

@@ -164,7 +164,7 @@
     "currentLabel": "現行路線網",
     "closedLabel": "廃止区間",
     "of": "$km km 中",
-    "lineCount": "路線 $num / $den",
+    "lineCount": "$num / $den路線",
     "completeCount": "完乗 $num",
     "filter": {
       "all": "すべて",
@@ -284,7 +284,7 @@
     "language": "言語",
     "version": "アプリのバージョン",
     "dataEdition": "データのバージョン",
-    "packSummary": "駅 $stations · 路線 $lines",
+    "packSummary": "$stations駅 · $lines路線",
     "data": "バックアップと復元",
     "licenses": "オープンソースライセンス",
     "sources": "データの出典",
@@ -1084,7 +1084,9 @@
     "serviceBundled": "${range}も${name}に",
     "noneHint": "経路未選択・経路をタップ",
     "noRoute": "経路未選択",
-    "otherRoutes": "他の経路${n}件",
+    "otherRoutes": {
+      "other": "他の経路${n}件"
+    },
     "sameAsFirst": {
       "other": "1と同じ・${n}路線"
     },

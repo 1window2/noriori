@@ -1131,7 +1131,10 @@
     "serviceBundled": "$range also set to $name",
     "noneHint": "No route chosen · Tap a route",
     "noRoute": "No route chosen",
-    "otherRoutes": "Other routes $n",
+    "otherRoutes": {
+      "one": "$n other route",
+      "other": "$n other routes"
+    },
     "sameAsFirst": {
       "one": "Same as 1 · $n line",
       "other": "Same as 1 · $n lines"

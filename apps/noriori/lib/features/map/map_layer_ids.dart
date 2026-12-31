@@ -5,7 +5,7 @@ const heatLayer = 'pref-heat-';
 
 /// 환승역 배치(통합 노드·승강장·연결선)와 간접 환승 선의 층. 역 점과 같이 폐선을 끄면 끝난 것을 지우고,
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
-const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformClosedLayer, platformLayer, hubNodeLayer, hubNameLayer];
+const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformClosedLayer, hubNodeClosedLayer, platformLayer, hubNodeLayer, hubNameLayer];
 
 /// [transferLayers] 가운데 OSM 파일에도 있는 층. 승강장이 OSM 선 위인 옛 노선(後免町 安芸線 등)의 승강장·연결선과 끝이 그런 역 점인 간접 환승선이다 (ODbL 분리).
 /// 통합 노드는 늘 rail에 있다
@@ -63,6 +63,9 @@ const stationClosedLayer = 'station-closed';
 
 /// 환승역 (DESIGN §7.5). 통합 노드는 늘 보이고 승강장 노드와 연결선은 많이 확대한 뒤부터다.
 const hubNodeLayer = 'hubnode';
+
+/// 노선이 모두 폐선인 환승역의 통합 노드. 지금 역 점과 승강장([stationLayer]·[platformLayer]) 아래에 그리려고 나눈다
+const hubNodeClosedLayer = 'hubnode-closed';
 const hubNameLayer = 'hubnode-name';
 
 /// 노선 단독 보기의 환승역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
@@ -286,6 +289,7 @@ const spotHiddenLayers = [
   (walkLayer, true),
   (platformClosedLayer, true),
   (platformLayer, true),
+  (hubNodeClosedLayer, false),
   (hubNodeLayer, false),
 ];
 

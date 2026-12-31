@@ -139,7 +139,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('환승역에서 폐역 승강장과 지금 승강장이 함께 눌리면 지금 승강장이고, 폐역 승강장만 눌려도 열린다', skip: noPack != null, (tester) async {
+  testWidgets('환승역에서 폐역과 지금 역의 승강장·통합 노드가 함께 눌리면 지금 것이고, 폐역 것만 눌려도 열린다', skip: noPack != null, (tester) async {
     final first = await start(tester);
     first.styleLoaded();
     await waitUntil(tester, () => first.moves.isNotEmpty);
@@ -163,6 +163,8 @@ void main() {
     for (final (features, want) in [
       ({platformClosedLayer: [platform('n_old', 1)], platformLayer: [platform('n_now', 0)]}, 'n_now'),
       ({platformClosedLayer: [platform('n_old', 1)]}, 'n_old'),
+      ({hubNodeClosedLayer: [platform('n_old', 1)], hubNodeLayer: [platform('n_now', 0)]}, 'n_now'),
+      ({hubNodeClosedLayer: [platform('n_old', 1)]}, 'n_old'),
     ]) {
       fakeMaps.last.features = features;
       fakeMaps.last.onMapClickPlatform({'point': const math.Point<double>(100, 300), 'latLng': const LatLng(35, 135)});

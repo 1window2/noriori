@@ -2,8 +2,11 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/features/record/controller/browse_controller.dart';
+import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/ui/browse_screens.dart' show LineBrowseView;
 import 'package:noriori/features/record/ui/record_list_screen.dart';
+import 'package:noriori/features/record/ui/session_save_bar.dart';
+import 'package:noriori/i18n/strings.g.dart';
 
 import 'real_pack_rig.dart';
 import 'station_rig.dart';
@@ -47,4 +50,28 @@ void main() {
       await app.close();
     });
   }
+
+  testWidgets('한 노선을 골라 저장해도 노선 목록을 보던 기록 탭이 「탑승 기록」으로 열린다', skip: noPack != null, (tester) async {
+    RealPack.now += 60000;
+    final app = await pumpStationApp(tester, rig, at: '/record');
+    expect(app.container.read(recordViewProvider), RecordView.lines);
+    final before = (await savedRides(app, rig)).length;
+    final session = app.container.read(recordSessionProvider.notifier);
+    await tester.runAsync(() => session.open(lineId: 'l_nara_line'));
+    unawaited(app.router.push<void>('/record/session'));
+    await app.settle(30);
+    final rows = [for (final row in app.container.read(recordSessionProvider).rows) if (row.selectable) row];
+    session.tap(rows[1]);
+    session.tap(rows[3]);
+    await app.settle(10);
+    await tester.tap(find.descendant(of: find.byType(SessionSaveBar), matching: find.text(t.session.save)));
+    await app.settle(50);
+    expect(app.path, '/record');
+    expect(app.container.read(recordViewProvider), RecordView.rides);
+    expect(find.byType(LineBrowseView), findsNothing);
+    expect(find.byType(RecordListScreen), findsOneWidget);
+    expect((await savedRides(app, rig)).length, before + 1);
+    expect(tester.takeException(), isNull);
+    await app.close();
+  });
 }

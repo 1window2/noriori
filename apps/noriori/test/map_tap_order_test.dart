@@ -178,7 +178,9 @@ void main() {
         }
         // 일반 짝은 원이 보이기 시작하는 배율부터 원과 같은 필터로 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
         expect(plain['minzoom'], 8.5);
-        expect(plain['filter'], hub['filter']);
+        // 원은 폐역과 지금 역의 두 층으로 나뉘어 있고 차단 층은 둘을 한꺼번에 덮는다
+        expect(plain['filter'], isNull);
+        expect([layer(hubNodeClosedLayer)['filter'], hub['filter']], [closedFilter(true), closedFilter(false)]);
         expect(solo['minzoom'], soloTileMinZoom);
         expect(solo['filter'], noneFilter);
         expect(hubBlockerRadius, markRadius.$2);

@@ -38,9 +38,9 @@ void main() {
     expect(got?.value, '2026-11-08');
   });
 
-  testWidgets('숫자 자판을 띄우고, 붙임표 없이 적은 여덟 자리·여섯 자리도 받는다', (tester) async {
+  testWidgets('숫자 자판을 띄우고, 붙임표 없이 적은 여덟 자리·여섯 자리와 X 없는 연대(198)도 받는다', (tester) async {
     await LocaleSettings.setLocale(AppLocale.ko);
-    for (final (typed, want) in const [('20150314', '2015-03-14'), ('201503', '2015-03-XX'), ('2015-03-14', '2015-03-14'), ('20261224', '2026-12-24')]) {
+    for (final (typed, want) in const [('20150314', '2015-03-14'), ('201503', '2015-03-XX'), ('2015-03-14', '2015-03-14'), ('198', '198X-XX-XX'), ('198X', '198X-XX-XX'), ('20261224', '2026-12-24')]) {
       DateAnswer? got;
       await tester.pumpWidget(TranslationProvider(
         child: MaterialApp(

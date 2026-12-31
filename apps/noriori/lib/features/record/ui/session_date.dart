@@ -256,7 +256,7 @@ String rideDateRefusal(BuildContext context, String text, {required String today
   if (allowFuture) {
     String? loose;
     try {
-      loose = parseDateInput(text);
+      loose = parseTypedDate(text);
     } on FormatException {
       loose = null;
     }

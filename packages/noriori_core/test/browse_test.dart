@@ -264,6 +264,52 @@ void main() {
       expect(result.startNode, 'a');
       expect(result.endNode, 'e');
     });
+
+    test('본선이 통째로 폐지됐으면 남은 계통들의 처음과 끝이고, 본선이 살아 있으면 비워 둔다', () {
+      LineStrip ends({required String mainUntil}) {
+        NetStop stop(String route, int seq, String node, String until) =>
+            NetStop(routeId: route, seq: seq, node: node, kmCum: null, isStop: true, period: span('1900-01-01', until));
+        NetRoute route(String id, String role, String from, String to) =>
+            NetRoute(id: id, lineId: 'l', role: role, fromNode: from, toNode: to, closed: false);
+        final network = Network(NetworkData(
+          routes: [route('b1', 'branch', 'b', 'c'), route('b2', 'branch', 'd', 'e'), route('r', 'main', 'a', 'b')],
+          edges: const [
+            NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 100),
+            NetEdge(id: 'bc', n: 2, from: 'b', to: 'c', meters: 200),
+            NetEdge(id: 'de', n: 3, from: 'd', to: 'e', meters: 300),
+          ],
+          routeEdges: const [
+            NetRouteEdge(routeId: 'r', seq: 0, edgeId: 'ab'),
+            NetRouteEdge(routeId: 'b1', seq: 0, edgeId: 'bc'),
+            NetRouteEdge(routeId: 'b2', seq: 0, edgeId: 'de'),
+          ],
+          stops: [
+            for (final (i, node) in const ['a', 'b'].indexed) stop('r', i, node, mainUntil),
+            for (final (i, node) in const ['b', 'c'].indexed) stop('b1', i, node, DateSpan.maxDate),
+            for (final (i, node) in const ['d', 'e'].indexed) stop('b2', i, node, DateSpan.maxDate),
+          ],
+          attrs: const [],
+          lives: const [],
+          units: const [],
+          publicNodes: const {'a', 'b', 'c', 'd', 'e'},
+          nodeGroups: const {},
+          operators: const [],
+        ));
+        const line = BrowseLine(
+          lineId: 'l',
+          score: Score(numMeters: 0, denMeters: 0, numUnits: 0, denUnits: 0),
+          edgeIds: {'bc', 'de'},
+          riddenEdgeIds: {},
+        );
+        return lineStrip(network, line);
+      }
+
+      final gone = ends(mainUntil: '1983-03-22');
+      expect((gone.startNode, gone.endNode), ('b', 'e'));
+      // 본선 밖의 토막만 든 줄: 떨어진 토막의 처음과 끝을 노선의 양 끝처럼 적지 않는다
+      final alive = ends(mainUntil: DateSpan.maxDate);
+      expect((alive.startNode, alive.endNode), (null, null));
+    });
   });
 
   group('저장 미리 보기', () {

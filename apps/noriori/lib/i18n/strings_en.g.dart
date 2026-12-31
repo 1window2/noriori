@@ -1321,7 +1321,10 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String serviceBundled({required Object range, required Object name}) => '${range} also set to ${name}';
 	@override String get noneHint => 'No route chosen · Tap a route';
 	@override String get noRoute => 'No route chosen';
-	@override String otherRoutes({required Object n}) => 'Other routes ${n}';
+	@override String otherRoutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} other route',
+		other: '${n} other routes',
+	);
 	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Same as 1 · ${n} line',
 		other: 'Same as 1 · ${n} lines',
@@ -2861,7 +2864,7 @@ extension on TranslationsEn {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} also set to ${name}',
 			'journey.noneHint' => 'No route chosen · Tap a route',
 			'journey.noRoute' => 'No route chosen',
-			'journey.otherRoutes' => ({required Object n}) => 'Other routes ${n}',
+			'journey.otherRoutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} other route', other: '${n} other routes', ), 
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Same as 1 · ${n} line', other: 'Same as 1 · ${n} lines', ), 
 			'journey.linesShow' => 'Show lines',
 			'journey.linesHide' => 'Hide lines',

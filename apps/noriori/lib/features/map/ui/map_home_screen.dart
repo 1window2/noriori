@@ -113,8 +113,11 @@ const hubCoreReach = 12.0;
 
 /// 환승역 탭 판정 차례 (DESIGN §7.5, 13회차). 지도 엔진이 돌려주는 순서는 플랫폼마다 달라 층마다 따로 묻는다:
 /// 통합 노드 안쪽(작은 사각형) → 승강장 노드(손가락 범위) → 통합 노드 가장자리(손가락 범위).
-/// 승강장은 폐역 승강장 층([platformClosedLayer])도 한 번에 묻는다.
+/// 승강장과 통합 노드는 폐역 층([closedTwins])도 한 번에 묻는다.
 const transferTapSteps = [(hubNodeLayer, hubCoreReach), (platformLayer, tapReach), (hubNodeLayer, tapReach)];
+
+/// 지금 역의 층 → 같은 것의 폐역 층
+const closedTwins = {platformLayer: platformClosedLayer, hubNodeLayer: hubNodeClosedLayer};
 
 /// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
 /// ([isClosed]): 지도 엔진이 돌려주는 순서는 플랫폼과 선형 파일마다 다르다.
@@ -424,7 +427,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final hasOsm = ref.read(osmTilesProvider) != null;
     final transfer = await firstTransferHit(
       (layer, reach) => within([
-        for (final asked in [layer, if (layer == platformLayer) platformClosedLayer]) ...[
+        for (final asked in [layer, ?closedTwins[layer]]) ...[
           asked,
           if (hasOsm && osmTransferLayers.contains(asked)) '$asked$osmSuffix',
         ],
@@ -775,8 +778,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           walk: id.startsWith(walkLayer),
           names: id == hubNameLayer,
           closed: switch (id) {
-            platformClosedLayer || '$platformClosedLayer$osmSuffix' => true,
-            platformLayer || '$platformLayer$osmSuffix' => false,
+            platformClosedLayer || '$platformClosedLayer$osmSuffix' || hubNodeClosedLayer => true,
+            platformLayer || '$platformLayer$osmSuffix' || hubNodeLayer => false,
             _ => null,
           },
         ),

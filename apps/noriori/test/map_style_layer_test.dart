@@ -829,18 +829,24 @@ void main() {
 
   group('폐역과 지금 역', () {
     for (final (name, osm) in [('선형 파일 둘', true), ('선형 파일 하나', false)]) {
-      test('$name: 폐역의 점·승강장 층은 모두 지금 역의 점·승강장 층보다 아래다', () {
+      test('$name: 폐역의 점·승강장·통합 노드 층은 모두 지금 역의 점·승강장 층보다 아래다', () {
         final layers = _layers(railStyle(tiles: '/x/rail.pmtiles', osmTiles: osm ? '/x/rail-osm.pmtiles' : null, tokens: AppTokens.light));
         final ids = [for (final layer in layers) layer['id']! as String];
         final suffixes = ['', if (osm) osmSuffix];
         List<String> both(String id) => [for (final suffix in suffixes) '$id$suffix'];
-        final order = [...both(stationClosedLayer), ...both(platformClosedLayer), ...both(stationLayer), ...both(platformLayer)];
+        final order = [...both(stationClosedLayer), ...both(platformClosedLayer), hubNodeClosedLayer, ...both(stationLayer), ...both(platformLayer)];
         expect([for (final id in ids) if (order.contains(id)) id], order);
         // 탄 표시는 모든 바탕 점 위, 통합 노드 아래다
         for (final id in [for (final mark in markLayers(platformMarkBase)) ...both(mark)]) {
           expect(ids.indexOf(id), greaterThan(ids.indexOf(order.last)), reason: id);
           expect(ids.indexOf(id), lessThan(ids.indexOf(hubNodeLayer)), reason: id);
         }
+        // 통합 노드 두 층은 폐역과 지금 역을 남김없이 겹침 없이 나누고, 테 색만 다르다. 한 층에 두면 z11에서 폐역 환승역(御成門)이 지금 역의 점을 덮었다
+        final [shut, open] = [for (final id in [hubNodeClosedLayer, hubNodeLayer]) layers.singleWhere((l) => l['id'] == id)];
+        expect(shut['filter'], closedFilter(true));
+        expect(open['filter'], ['!=', ['get', 'closed'], 1]);
+        final (paint, now) = (shut['paint']! as Map, open['paint']! as Map);
+        expect({for (final key in now.keys) if (jsonEncode(paint[key]) != jsonEncode(now[key])) key}, {'circle-stroke-color'});
       });
     }
 
@@ -861,6 +867,7 @@ void main() {
       }
       // 환승역의 고리는 통합 노드를 따른다
       expect(fade(selectedHubLayer), fade(hubNodeLayer));
+      expect(fade(selectedHubLayer), fade(hubNodeClosedLayer));
     });
   });
 

@@ -164,7 +164,7 @@
     "currentLabel": "현재 노선 전체",
     "closedLabel": "폐지된 구간",
     "of": "$km km 중",
-    "lineCount": "노선 $num / $den",
+    "lineCount": "노선 $num / $den개",
     "completeCount": "완주 $num",
     "filter": {
       "all": "전체",
@@ -1084,7 +1084,9 @@
     "serviceBundled": "$range 구간도 함께 $name",
     "noneHint": "경로 미선택 · 경로를 누르면 선택",
     "noRoute": "경로 미선택",
-    "otherRoutes": "다른 경로 $n개",
+    "otherRoutes": {
+      "other": "다른 경로 $n개"
+    },
     "sameAsFirst": {
       "other": "1번과 같음 · 노선 $n개"
     },

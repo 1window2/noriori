@@ -540,8 +540,8 @@ class Translations$record$ko {
 	/// ko: '$km km 중'
 	String of({required Object km}) => '${km} km 중';
 
-	/// ko: '노선 $num / $den'
-	String lineCount({required Object num, required Object den}) => '노선 ${num} / ${den}';
+	/// ko: '노선 $num / $den개'
+	String lineCount({required Object num, required Object den}) => '노선 ${num} / ${den}개';
 
 	/// ko: '완주 $num'
 	String completeCount({required Object num}) => '완주 ${num}';
@@ -2808,8 +2808,10 @@ class Translations$journey$ko {
 	/// ko: '경로 미선택'
 	String get noRoute => '경로 미선택';
 
-	/// ko: '다른 경로 $n개'
-	String otherRoutes({required Object n}) => '다른 경로 ${n}개';
+	/// ko: '(other) {다른 경로 $n개}'
+	String otherRoutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '다른 경로 ${n}개',
+	);
 
 	/// ko: '(other) {1번과 같음 · 노선 $n개}'
 	String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -4171,7 +4173,7 @@ extension on Translations {
 			'record.currentLabel' => '현재 노선 전체',
 			'record.closedLabel' => '폐지된 구간',
 			'record.of' => ({required Object km}) => '${km} km 중',
-			'record.lineCount' => ({required Object num, required Object den}) => '노선 ${num} / ${den}',
+			'record.lineCount' => ({required Object num, required Object den}) => '노선 ${num} / ${den}개',
 			'record.completeCount' => ({required Object num}) => '완주 ${num}',
 			'record.filter.all' => '전체',
 			'record.filter.riding' => '일부 탄 노선',
@@ -4921,7 +4923,7 @@ extension on Translations {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} 구간도 함께 ${name}',
 			'journey.noneHint' => '경로 미선택 · 경로를 누르면 선택',
 			'journey.noRoute' => '경로 미선택',
-			'journey.otherRoutes' => ({required Object n}) => '다른 경로 ${n}개',
+			'journey.otherRoutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '다른 경로 ${n}개', ), 
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}개', ), 
 			'journey.linesShow' => '노선 이름 보기',
 			'journey.linesHide' => '노선 이름 접기',

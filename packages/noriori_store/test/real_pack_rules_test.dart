@@ -93,6 +93,23 @@ void main() {
     expect(running.length, greaterThan(500));
   }, skip: skip);
 
+  test('본선이 폐지된 筑肥線의 양 끝은 남은 두 계통의 姪浜–伊万里이고, 본선이 살아 있는 노선은 본선의 양 끝이다', () {
+    for (final carryover in const [true, false]) {
+      final lines = {
+        for (final line in browseTree(network, era: BrowseEra.current, hits: const {}, today: today, carryover: carryover).mergedLines) line.lineId: line,
+      };
+      (String?, String?) ends(String id) {
+        final strip = lineStrip(network, lines[id]!);
+        return (strip.startNode, strip.endNode);
+      }
+
+      expect(ends('l_chikuhi_line'), ('n_meinohama', 'n_imari'));
+      expect(ends('l_nara_line'), ('n_kyoto', 'n_kizu'));
+      // 지금 다니는 노선은 어느 것도 양 끝이 비지 않는다. 숨은 분기점뿐인 연결선만 예외다
+      expect([for (final MapEntry(:key, :value) in lines.entries) if (!value.outside && ends(key).$1 == null && ends(key).$2 == null) key], isEmpty);
+    }
+  }, skip: skip);
+
   test('화물·연결선은 모선의 지선 계통이고 목록에 따로 나오지 않으며 요약 합계는 그대로다 (공식 노선 구성 2026-11-09)', () {
     final tree = browseTree(network, era: BrowseEra.current, hits: const {}, today: today);
     final shown = {for (final line in tree.lines) line.lineId};

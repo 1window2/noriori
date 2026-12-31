@@ -1,3 +1,4 @@
+import '../date/date_span.dart';
 import '../network/network.dart';
 import 'browse_tree.dart';
 
@@ -32,8 +33,12 @@ LineStrip lineStrip(Network network, BrowseLine line) {
   final routes = network.routesOfLineMainFirst(line.lineId);
   final ordered = <String>[];
   final seen = <String>{};
+  // 끝 역은 본선의 것이다. 본선이 통째로 폐지돼 이 줄에 끝 역을 내지 못하면(筑肥線: 博多–姪浜 1983년 폐지) 남은 계통의 처음과 끝이다.
+  // 본선이 살아 있는데 비는 줄(폐선 탭의 北陸本線: 옛 선로 토막들)은 비워 둔다. 떨어진 토막의 처음과 끝을 이으면 노선 전체처럼 읽힌다
   String? first;
   String? last;
+  String? restFirst;
+  String? restLast;
   for (final routeId in routes) {
     final stops = network.stops(routeId);
     for (var i = 0; i + 1 < stops.length; i++) {
@@ -46,9 +51,16 @@ LineStrip lineStrip(Network network, BrowseLine line) {
         if (routeId == routes.first) {
           if (network.isShown(p)) first ??= p;
           if (network.isShown(q)) last = q;
+        } else {
+          if (network.isShown(p)) restFirst ??= p;
+          if (network.isShown(q)) restLast = q;
         }
       }
     }
+  }
+  if (first == null && last == null && routes.isNotEmpty) {
+    final mainEnded = network.stops(routes.first).every((stop) => stop.period.toHi != DateSpan.maxDate);
+    if (mainEnded) (first, last) = (restFirst, restLast);
   }
   // 계통에 없는 구간도 분모에는 들어 있으므로 뒤에 붙인다
   for (final edge in line.edgeIds) {

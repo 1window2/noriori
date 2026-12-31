@@ -317,7 +317,7 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String get currentLabel => '現行路線網';
 	@override String get closedLabel => '廃止区間';
 	@override String of({required Object km}) => '${km} km 中';
-	@override String lineCount({required Object num, required Object den}) => '路線 ${num} / ${den}';
+	@override String lineCount({required Object num, required Object den}) => '${num} / ${den}路線';
 	@override String completeCount({required Object num}) => '完乗 ${num}';
 	@override late final _Translations$record$filter$ja filter = _Translations$record$filter$ja._(_root);
 	@override String lineSub({required Object era, required Object num, required Object den, required Object percent}) => '${era} · ${num} / ${den} km · ${percent}';
@@ -441,7 +441,7 @@ class _Translations$settings$ja implements Translations$settings$ko {
 	@override String get language => '言語';
 	@override String get version => 'アプリのバージョン';
 	@override String get dataEdition => 'データのバージョン';
-	@override String packSummary({required Object stations, required Object lines}) => '駅 ${stations} · 路線 ${lines}';
+	@override String packSummary({required Object stations, required Object lines}) => '${stations}駅 · ${lines}路線';
 	@override String get data => 'バックアップと復元';
 	@override String get licenses => 'オープンソースライセンス';
 	@override String get sources => 'データの出典';
@@ -1274,7 +1274,9 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String serviceBundled({required Object range, required Object name}) => '${range}も${name}に';
 	@override String get noneHint => '経路未選択・経路をタップ';
 	@override String get noRoute => '経路未選択';
-	@override String otherRoutes({required Object n}) => '他の経路${n}件';
+	@override String otherRoutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '他の経路${n}件',
+	);
 	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '1と同じ・${n}路線',
 	);
@@ -2055,7 +2057,7 @@ extension on TranslationsJa {
 			'record.currentLabel' => '現行路線網',
 			'record.closedLabel' => '廃止区間',
 			'record.of' => ({required Object km}) => '${km} km 中',
-			'record.lineCount' => ({required Object num, required Object den}) => '路線 ${num} / ${den}',
+			'record.lineCount' => ({required Object num, required Object den}) => '${num} / ${den}路線',
 			'record.completeCount' => ({required Object num}) => '完乗 ${num}',
 			'record.filter.all' => 'すべて',
 			'record.filter.riding' => '一部乗車',
@@ -2153,7 +2155,7 @@ extension on TranslationsJa {
 			'settings.language' => '言語',
 			'settings.version' => 'アプリのバージョン',
 			'settings.dataEdition' => 'データのバージョン',
-			'settings.packSummary' => ({required Object stations, required Object lines}) => '駅 ${stations} · 路線 ${lines}',
+			'settings.packSummary' => ({required Object stations, required Object lines}) => '${stations}駅 · ${lines}路線',
 			'settings.data' => 'バックアップと復元',
 			'settings.licenses' => 'オープンソースライセンス',
 			'settings.sources' => 'データの出典',
@@ -2805,7 +2807,7 @@ extension on TranslationsJa {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range}も${name}に',
 			'journey.noneHint' => '経路未選択・経路をタップ',
 			'journey.noRoute' => '経路未選択',
-			'journey.otherRoutes' => ({required Object n}) => '他の経路${n}件',
+			'journey.otherRoutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '他の経路${n}件', ), 
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '1と同じ・${n}路線', ), 
 			'journey.linesShow' => '路線名を表示',
 			'journey.linesHide' => '路線名を隠す',

@@ -86,6 +86,7 @@ void main() {
     const fade = ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 1];
     for (final key in const ['circle-opacity', 'circle-stroke-opacity']) {
       expect(paint(hubNodeLayer)[key], fade, reason: key);
+      expect(paint(hubNodeClosedLayer)[key], fade, reason: key);
     }
     // 이 층이 보는 출처(hubnode)의 어느 층도 hub를 묻지 않는다. 단독 보기의 끝 역 점은 여기서 이어받는다
     for (final layer in layers.where((layer) => layer['source-layer'] == 'hubnode')) {
@@ -151,6 +152,8 @@ void main() {
     ];
     expect(osmTransferLayers.toSet().difference(transferLayers.toSet()), isEmpty);
     final hub = osm.indexWhere((layer) => layer['id'] == hubNodeLayer);
+    // 통합 노드는 두 층 모두 rail에만 있다
+    expect(osmTransferLayers.toSet().intersection({hubNodeLayer, hubNodeClosedLayer}), isEmpty);
     for (final id in [...osmTransferLayers, ...markLayers(platformMarkBase)]) {
       final plain = osm.firstWhere((layer) => layer['id'] == id);
       final other = osm.firstWhere((layer) => layer['id'] == '$id$osmSuffix', orElse: () => fail('$id$osmSuffix 없음'));
