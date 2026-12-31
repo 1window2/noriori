@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # PMTiles v3 읽기와 머리의 경계 고치기. 외부 모듈 없이 머리·디렉터리(gzip)·타일 자리를 푼다. 빌드한 rail.pmtiles·rail-osm.pmtiles를 감사(check_geometry)와 회귀 대조가 직접 디코드한다
 # 형식: https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md (머리 127바이트, 디렉터리는 varint 열 네 개, 타일 ID는 줌별 힐베르트 순서)
-import gzip,os,struct
+import gzip,json,os,struct
 from mvt import varint
 # 배포하는 지도 파일 셋은 머리의 경계(102~117바이트, 서·남·동·북 순서의 int32 LE, 1e-7도)를 온 세계로 통일한다. 경계가 화면보다 좁은 원천이 있으면 MapLibre(iOS Metal)가
 # 그 원천의 타일 몇 장으로만 스텐실을 그려, 이웃 타일의 육지까지 통째로 잘린다(maplibre-native #4804: 沖縄~奄美 z6 타일 6/54/26). 타일이 없는 자리는 디렉터리가 그대로 알려 준다
@@ -70,6 +70,9 @@ class Reader:
             v,i=varint(b,i)
             os_.append(os_[k-1]+ls[k-1] if v==0 and k>0 else v-1)
         return list(zip(ids,rl,ls,os_))
+    def metadata(self):
+        """머리에 딸린 JSON. vector_layers의 fields가 층마다 실린 속성 이름이다"""
+        self.f.seek(self.meta_off);return json.loads(_unz(self.f.read(self.meta_len),self.internal))
     def entries(self):
         """(타일 ID, 데이터 자리, 길이). 같은 내용이 이어지는 타일(run length > 1)은 ID마다 하나씩 낸다"""
         st=[(self.root_off,self.root_len)]
