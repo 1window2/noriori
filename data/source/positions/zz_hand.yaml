@@ -152,7 +152,7 @@
 - {"node": "n_bairin_meitetsu_old", "lat": 35.41771, "lon": 136.768157, "quality": "approx", "source": "hand", "checked": "2026-12-28"}
 - {"node": "n_sendaiko", "lat": 38.276694, "lon": 141.014167, "quality": "approx", "checked": "2026-12-28", "source": "wikipedia"}
 - {"node": "n_tohoku_hakurankai_mae", "lat": 38.27518, "lon": 140.99255, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
-- {"node": "n_yume_koryuhaku_mae", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 공식 2.2 km를 선로에 놓은 값(38.275426,140.992572)은 선로 방향 오차 약 60 m라 25 m 규칙 밖. 지도에 점을 그리지 않음"}
+- {"node": "n_yume_koryuhaku_mae", "lat": 38.27466, "lon": 140.99251, "quality": "approx", "checked": "2026-12-31", "source": "hand"}
 - {"node": "n_shiodome_jnr", "lat": 35.66242, "lon": 139.75911, "quality": "approx", "checked": "2026-12-28", "source": "hand"}
 - {"node": "n_minatomachi_ube", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}
 - {"node": "n_hatsudenshomae_ube", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-28", "source": "nopos", "why": "자리 모름: 항공사진에서 선로는 보이지만 역이 선로 위 어디인지 못 정함(추정 오차 50~100 m). 지도에 점을 그리지 않음"}

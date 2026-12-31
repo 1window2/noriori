@@ -20,7 +20,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 阿武隈急行線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111170784 「軌間 1,067 mm / 交流20,000 V・50 Hz 架空電車線方式」(medium)"
+    "ja.wikipedia 阿武隈急行線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111170784 「軌間 1,067 mm / 交流20,000 V・50 Hz 架空電車線方式」(medium)",
+    "阿武隈急行 회사 안내 https://www.abukyu.co.jp/wp-content/uploads/2026/08/company_pdf05.pdf 궤간 1,067 mm(high)"
    ],
    "why": ""
   },
@@ -189,7 +190,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 明知鉄道明知線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111570096 「軌間 1067 mm / 全線非電化」(medium)"
+    "ja.wikipedia 明知鉄道明知線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111570096 「軌間 1067 mm / 全線非電化」(medium)",
+    "明知鉄道 회사 개요 https://www.aketetsu.co.jp/company 궤간 1,067 mm(high)"
    ],
    "why": ""
   },
@@ -245,7 +247,8 @@
    "valid_to": "ongoing",
    "evidence": [
     "ja.wikipedia 秋田内陸縦貫鉄道秋田内陸線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111364809 「軌間 1067 mm / 全線非電化」(medium)",
-    "기존 data/overrides/line_gauge.json repo 「ja.wikipedia 秋田内陸縦貫鉄道秋田内陸線 rev111364809 軌間 1067 mm」(medium)"
+    "기존 data/overrides/line_gauge.json repo 「ja.wikipedia 秋田内陸縦貫鉄道秋田内陸線 rev111364809 軌間 1067 mm」(medium)",
+    "秋田内陸縦貫鉄道 차량 소개 https://www.akita-nairiku.com/charm/train.php 차량 제원의 궤간 1,067 mm(high)"
    ],
    "why": "기존 line_gauge.json 행: 田沢湖線 改軌 뒤 角館에서 선로가 끊김(tohoku_2-005)"
   },
@@ -394,7 +397,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 丹後海陸交通天橋立鋼索鉄道 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108500455 「軌間 1067 mm」(medium)"
+    "ja.wikipedia 丹後海陸交通天橋立鋼索鉄道 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108500455 「軌間 1067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/62 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -472,7 +476,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 都電荒川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111442830 「軌間 1,372 mm / 直流600 V、架空電車線方式」(medium)"
+    "ja.wikipedia 都電荒川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111442830 「軌間 1,372 mm / 直流600 V、架空電車線方式」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 궤간 1.372 m(high)"
    ],
    "why": ""
   },
@@ -506,7 +511,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京福電気鉄道嵐山本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=107213873 「軌間 1,435 mm （標準軌） / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京福電気鉄道嵐山本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=107213873 「軌間 1,435 mm （標準軌） / 直流600 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -577,7 +583,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北陸鉄道浅野川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110436321 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 北陸鉄道浅野川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110436321 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/42 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -829,7 +836,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia ラクテンチ別府ラクテンチケーブル線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111581988 「軌間 1067 mm」(medium)"
+    "ja.wikipedia ラクテンチ別府ラクテンチケーブル線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111581988 「軌間 1067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/86 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -932,7 +940,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 千葉都市モノレール1号線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109519875 「/ 直流1,500 V （剛体複線式）」(medium)"
+    "ja.wikipedia 千葉都市モノレール1号線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109519875 「/ 直流1,500 V （剛体複線式）」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -943,7 +952,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 千葉都市モノレール2号線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109519873 「/ 直流1,500 V （剛体複線式）」(medium)"
+    "ja.wikipedia 千葉都市モノレール2号線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109519873 「/ 直流1,500 V （剛体複線式）」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -1375,7 +1385,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 舞浜リゾートラインディズニーリゾートライン (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111504904 「/ 直流1,500 V」(medium)"
+    "ja.wikipedia 舞浜リゾートラインディズニーリゾートライン (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111504904 「/ 直流1,500 V」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -1420,7 +1431,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄道明寺線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110951429 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄道明寺線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110951429 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/64 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -1533,7 +1545,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京福電気鉄道鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108629635 「軌間 1,067 mm」(medium)"
+    "ja.wikipedia 京福電気鉄道鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108629635 「軌間 1,067 mm」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -1544,7 +1557,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 叡山電鉄叡山本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110242149 「軌間 1,435 mm（標準軌） / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 叡山電鉄叡山本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110242149 「軌間 1,435 mm（標準軌） / 直流600 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -1604,7 +1618,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 湘南モノレール江の島線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109892648 「軌間 840 mm（左右の駆動車輪中心間距離） →車両のスペックであって線路（地 / 直流1,500 V （剛体複線式）」(medium)"
+    "ja.wikipedia 湘南モノレール江の島線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109892648 「軌間 840 mm（左右の駆動車輪中心間距離） →車両のスペックであって線路（地 / 直流1,500 V （剛体複線式）」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -1707,7 +1722,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道不二越線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110126288 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道不二越線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110126288 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -1754,7 +1770,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 福井鉄道福武線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110219742 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 福井鉄道福武線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110219742 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/43 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -2051,8 +2068,10 @@
    "gauge": null,
    "system": "cable",
    "valid_from": null,
-   "valid_to": "[1968-04-01..1969-03-31]",
-   "evidence": [],
+   "valid_to": "[1968-04-01..1968-12-31]",
+   "evidence": [
+    "小川功 2014 https://atomi.repo.nii.ac.jp/record/2445/files/atomi_manage18_02.pdf PDF p.16 「昭和43年には…休止」(medium)"
+   ],
    "why": "鋼索: 궤간 미상(선로 이음 판정엔 方式만으로 충분)"
   },
   {
@@ -2378,7 +2397,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/90 궤간 1.372 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -2389,7 +2409,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 小田急箱根鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110163011 「軌間 983 mm (3 ft 2 in)」(medium)"
+    "ja.wikipedia 小田急箱根鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110163011 「軌間 983 mm (3 ft 2 in)」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 궤간 0.983 m(high)"
    ],
    "why": ""
   },
@@ -3263,7 +3284,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北条鉄道北条線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111326969 「軌間 1,067 mm （狭軌） / 全線非電化」(medium)"
+    "ja.wikipedia 北条鉄道北条線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111326969 「軌間 1,067 mm （狭軌） / 全線非電化」(medium)",
+    "北条鉄道 회사 개요 https://www.hojorailway.jp/corporateinformation/outline 차량 제원의 궤간 1,067 mm(high)"
    ],
    "why": ""
   },
@@ -3274,7 +3296,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北海道新幹線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110632526 「軌間 1,435 mm（標準軌） / 交流25,000 V・50Hz 架空電車線方式」(medium)"
+    "ja.wikipedia 北海道新幹線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110632526 「軌間 1,435 mm（標準軌） / 交流25,000 V・50Hz 架空電車線方式」(medium)",
+    "JR北海道 安全報告書 2026 https://www.jrhokkaido.co.jp/corporate/safe/pdf_06/safetyreport2026_1.pdf 궤간 1,435 mm(high)"
    ],
    "why": ""
   },
@@ -3455,7 +3478,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/90 궤간 1.372 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -3634,7 +3658,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 札幌市電 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110980163 「軌間 1,067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 札幌市電 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110980163 「軌間 1,067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/89 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -3714,7 +3739,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 福島交通飯坂線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109896933 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 福島交通飯坂線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109896933 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/97 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -3864,7 +3890,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄生駒鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111398121 「軌間 1,067 mm / 200 V」(medium)"
+    "ja.wikipedia 近鉄生駒鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111398121 「軌間 1,067 mm / 200 V」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/65 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -4085,7 +4112,8 @@
    "valid_from": "1921-08-01",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北陸鉄道石川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054098 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 北陸鉄道石川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054098 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/41 궤간 1.067 m(1937년)(high)"
    ],
    "why": " (구간: 新西金沢–鶴来)"
   },
@@ -4111,7 +4139,8 @@
    "valid_from": "1922-10-01",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北陸鉄道石川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054098 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 北陸鉄道石川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054098 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/41 궤간 1.067 m(1937년)(high)"
    ],
    "why": " (구간: 野町–新西金沢)"
   },
@@ -4122,7 +4151,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北陸鉄道石川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054098 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 北陸鉄道石川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054098 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/41 궤간 1.067 m(1937년)(high)"
    ],
    "why": " (그 밖 구간)"
   },
@@ -4178,7 +4208,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪石山坂本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=107968078 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪石山坂本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=107968078 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -4360,7 +4391,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110143646 「軌間 1,067 mm」(medium)"
+    "ja.wikipedia 京阪鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110143646 「軌間 1,067 mm」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -4507,7 +4539,8 @@
    "valid_from": "1911-08-08",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 伊予鉄道城北線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108563044 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 伊予鉄道城北線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108563044 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/81 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -4552,7 +4585,8 @@
    "valid_from": "1923-06-30",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 伊予鉄道城南線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108563045 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 伊予鉄道城南線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108563045 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/125 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -5203,7 +5237,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道上滝線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110469897 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道上滝線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110469897 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -5239,7 +5274,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia アルピコ交通上高地線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111379529 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia アルピコ交通上高地線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111379529 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/45 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -5270,10 +5306,13 @@
    "gauge": 610,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "[1966-04-01..1966-06-30]",
+   "valid_to": "1966-07-01",
    "evidence": [
     "ja.wikipedia 神岡軌道 https://ja.wikipedia.org/w/index.php?oldid=110986155 「軌間：610mm（特殊狭軌）/電化区間：なし」(medium)",
-    "ja.wikipedia 神岡軌道 (관련 문서(수동 대응)) https://ja.wikipedia.org/w/index.php?oldid=111676061 「軌間：610mm（特殊狭軌） * 駅数：10（うち、貨物駅2） * 複線区間：な」(low)"
+    "ja.wikipedia 神岡軌道 (관련 문서(수동 대응)) https://ja.wikipedia.org/w/index.php?oldid=111676061 「軌間：610mm（特殊狭軌） * 駅数：10（うち、貨物駅2） * 複線区間：な」(low)",
+    "神岡鉄道 연표 http://www1.cts.ne.jp/~kimata/kamioka.html 1966-07-01 폐지(medium)",
+    "三井金属神岡軌道 답사 http://yoidore.pepper.jp/eki/10_haiseneki/05_hokuriku_toukai/mitsui-kamioka/mitsui_kamioka_rosen.htm 1966-06-30 마지막 운행(medium)",
+    "『運輸公報』 1966-07-19 https://dl.ndl.go.jp/pid/9645883 1966-06-24 폐지 허가(medium)"
    ],
    "why": "末期 610 mm(神岡水電 때 762→610 改軌). DB 기간(1949–1966) 전부 610으로 봄"
   },
@@ -5374,7 +5413,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 横浜シーサイドライン金沢シーサイドライン (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109346530 「軌間 1,700 mm / 直流750 V」(medium)"
+    "ja.wikipedia 横浜シーサイドライン金沢シーサイドライン (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109346530 「軌間 1,700 mm / 直流750 V」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -5697,7 +5737,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪交野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109403631 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪交野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109403631 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -5763,7 +5804,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia えちぜん鉄道勝山永平寺線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111511386 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia えちぜん鉄道勝山永平寺線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111511386 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/43 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -5891,7 +5933,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111466840 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111466840 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -6335,7 +6378,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪京津線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111210110 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪京津線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111210110 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -6526,7 +6570,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 和歌山電鐵貴志川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110526764 「軌間 1,067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 和歌山電鐵貴志川線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110526764 「軌間 1,067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/72 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -6549,7 +6594,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 紀州鉄道線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111329127 「軌間 1,067 mm / 非電化」(medium)"
+    "ja.wikipedia 紀州鉄道線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111329127 「軌間 1,067 mm / 非電化」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/73 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -6673,7 +6719,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京福電気鉄道北野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=107746920 「軌間 1,435 mm （標準軌） / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京福電気鉄道北野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=107746920 「軌間 1,435 mm （標準軌） / 直流600 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -6951,7 +6998,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 北九州高速鉄道小倉線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110430048 「/ 直流1,500 V（剛体複線式）」(medium)"
+    "ja.wikipedia 北九州高速鉄道小倉線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110430048 「/ 直流1,500 V（剛体複線式）」(medium)",
+    "北九州高速鉄道 安全報告書 https://www.kitakyushu-monorail.co.jp/pdf/report/anzen13.pdf 선로 방식 모노레일(high)"
    ],
    "why": ""
   },
@@ -7204,7 +7252,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 南海鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110185739 「軌間 1,067 mm」(medium)"
+    "ja.wikipedia 南海鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110185739 「軌間 1,067 mm」(medium)",
+    "南海電気鉄道 有価証券報告書 제107기(설비 상황) https://www.nankai.co.jp/lib/company/ir/library/securities/pdf/107th.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -7370,7 +7419,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 叡山電鉄鞍馬線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110244512 「軌間 1,435 mm （標準軌） / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 叡山電鉄鞍馬線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110244512 「軌間 1,435 mm （標準軌） / 直流600 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -7998,7 +8048,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia こうべ未来都市機構摩耶ケーブル線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109834079 「軌間 1,067 mm」(medium)"
+    "ja.wikipedia こうべ未来都市機構摩耶ケーブル線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109834079 「軌間 1,067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/68 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -8151,7 +8202,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia えちぜん鉄道三国芦原線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111570770 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia えちぜん鉄道三国芦原線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111570770 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/44 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -8186,7 +8238,8 @@
    "valid_to": "ongoing",
    "evidence": [
     "ja.wikipedia 近鉄南大阪線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111198142 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)",
-    "기존 data/overrides/line_gauge.json repo 「ja.wikipedia 近鉄南大阪線 rev111198142 軌間 1,067 mm」(medium)"
+    "기존 data/overrides/line_gauge.json repo 「ja.wikipedia 近鉄南大阪線 rev111198142 軌間 1,067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/64 궤간 1.067 m(1937년)(high)"
    ],
    "why": "기존 line_gauge.json 행: 橿原神宮前에서 橿原線(1435)과 궤간이 다름(kinki_2-033)"
   },
@@ -8530,7 +8583,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 水間鉄道水間線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109701912 「軌間 1,067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 水間鉄道水間線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109701912 「軌間 1,067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/65 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -8841,7 +8895,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄長野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110951420 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄長野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110951420 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/64 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -8852,7 +8907,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 長野電鉄長野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110624450 「軌間 1,067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 長野電鉄長野線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110624450 「軌間 1,067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/45 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -9353,7 +9409,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪中之島線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111124600 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪中之島線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111124600 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -9674,7 +9731,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄奈良線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110923443 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄奈良線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110923443 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/120 궤간 1.435 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -9788,7 +9846,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 埼玉新都市交通伊奈線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111188831 「/ 三相交流600V・50Hz」(medium)"
+    "ja.wikipedia 埼玉新都市交通伊奈線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111188831 「/ 三相交流600V・50Hz」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -9916,7 +9975,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 東京都交通局日暮里・舎人ライナー (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110705726 「/ 三相交流600 V・50 Hz（剛体三相三線式）」(medium)"
+    "ja.wikipedia 東京都交通局日暮里・舎人ライナー (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110705726 「/ 三相交流600 V・50 Hz（剛体三相三線式）」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -9952,7 +10012,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄西信貴鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111580551 「軌間 1,067 mm / 200 V」(medium)"
+    "ja.wikipedia 近鉄西信貴鋼索線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111580551 「軌間 1,067 mm / 200 V」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/66 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -10521,7 +10582,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 大井川鐵道大井川本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111519970 「軌間 1067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 大井川鐵道大井川本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111519970 「軌間 1067 mm（狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/51 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -10612,7 +10674,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 沖縄都市モノレール線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111467567 「/ 直流1,500 V」(medium)"
+    "ja.wikipedia 沖縄都市モノレール線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111467567 「/ 直流1,500 V」(medium)",
+    "日本モノレール協会 일본의 모노레일 2023 https://www.nihon-monorail.or.jp/wp-content/themes/nihon_monorail/assets/pdf/2023japanese.pdf 선로 방식 모노레일(high)"
    ],
    "why": ""
   },
@@ -10705,7 +10768,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/90 궤간 1.372 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -10808,7 +10872,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄大阪線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111364868 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄大阪線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111364868 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/65 궤간 1.435 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -10844,7 +10909,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 大阪モノレール本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054270 「/ 直流1,500 V」(medium)"
+    "ja.wikipedia 大阪モノレール本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054270 「/ 直流1,500 V」(medium)",
+    "大阪モノレール 공사 주의 안내 https://www.osaka-monorail.co.jp/company/construction/caution/ 선로 방식 모노레일(high)"
    ],
    "why": ""
   },
@@ -10950,7 +11016,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 伊予鉄道大手町線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108563046 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 伊予鉄道大手町線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108563046 「軌間 1067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/125 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -10972,7 +11039,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪鴨東線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110447646 「軌間 1,435 mm / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪鴨東線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110447646 「軌間 1,435 mm / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -11343,7 +11411,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 神戸六甲鉄道六甲ケーブル線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111408407 「軌間 1,067 mm」(medium)"
+    "ja.wikipedia 神戸六甲鉄道六甲ケーブル線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111408407 「軌間 1,067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/69 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -11430,8 +11499,9 @@
    "gauge": 762,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "1915-07-XX",
+   "valid_to": "1915-07-02",
    "evidence": [
+    "官報 제880호 1915-07-08 p.164 https://dl.ndl.go.jp/pid/2952986/1/7 「改築線路ヲ本月二日ヨリ使用ノ旨屆出テタリ」(high)",
     "ja.wikipedia 関東鉄道竜ヶ崎線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110936971 「軌間 1067 mm / 全線非電化」(medium)",
     "京成電鉄 有価証券報告書(2023, EDINET S100R39F) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100R39F.pdf 「関東鉄道㈱の各線…軌間は1.067ｍ、非電化」(high)"
    ],
@@ -11441,9 +11511,10 @@
    "line": "l_ryugasaki_line",
    "gauge": 1067,
    "system": "rail",
-   "valid_from": "1915-07-XX",
+   "valid_from": "1915-07-02",
    "valid_to": "ongoing",
    "evidence": [
+    "官報 제880호 1915-07-08 p.164 https://dl.ndl.go.jp/pid/2952986/1/7 「改築線路ヲ本月二日ヨリ使用ノ旨屆出テタリ」(high)",
     "ja.wikipedia 関東鉄道竜ヶ崎線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110936971 「軌間 1067 mm / 全線非電化」(medium)",
     "京成電鉄 有価証券報告書(2023, EDINET S100R39F) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100R39F.pdf 「関東鉄道㈱の各線…軌間は1.067ｍ、非電化」(high)"
    ],
@@ -11525,7 +11596,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 大阪モノレール彩都線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110412974 「/ 直流1,500 V」(medium)"
+    "ja.wikipedia 大阪モノレール彩都線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110412974 「/ 直流1,500 V」(medium)",
+    "大阪モノレール 공사 주의 안내 https://www.osaka-monorail.co.jp/company/construction/caution/ 선로 방식 모노레일(high)"
    ],
    "why": ""
   },
@@ -11604,7 +11676,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 比叡山鉄道線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109148718 「軌間 1,067 mm」(medium)"
+    "ja.wikipedia 比叡山鉄道線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109148718 「軌間 1,067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/61 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -11731,7 +11804,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 三岐鉄道三岐線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111510770 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 三岐鉄道三岐線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111510770 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/60 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -12349,6 +12423,7 @@
    "valid_from": null,
    "valid_to": "[1955-04-01..1956-04-01]",
    "evidence": [
+    "士別軌道 100년사 https://s-kido.net/img/page-top/bunko/no06.pdf p.12 1955년도 여객 317명, 1956년도 「—」(high)",
     "ja.wikipedia 士別軌道 (관련 문서(수동 대응)) https://ja.wikipedia.org/w/index.php?oldid=110659295 「軌間762mmの馬車鉄道が開通 軌間：762 mm * 駅数：11駅（起終点駅含」(low)"
    ],
    "why": ""
@@ -12416,7 +12491,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄信貴線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111457682 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄信貴線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111457682 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/65 궤간 1.435 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -12593,7 +12669,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 万葉線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111306973 「軌間 1,067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 万葉線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111306973 「軌間 1,067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "万葉線 회사 개요 https://www.manyosen.co.jp/about/ 궤간 1,067 mm(high)"
    ],
    "why": ""
   },
@@ -12680,9 +12757,11 @@
    "gauge": null,
    "system": "cable",
    "valid_from": null,
-   "valid_to": "[1980-11-02..1980-12-01]",
+   "valid_to": "[1980-11-02..1980-11-05]",
    "evidence": [
-    "ja.wikipedia 新宮城 oldid=109997589 https://ja.wikipedia.org/w/index.php?oldid=109997589 「本丸を結ぶケーブルカー…1980年に休止」(medium)"
+    "ja.wikipedia 新宮城 oldid=109997589 https://ja.wikipedia.org/w/index.php?oldid=109997589 「本丸を結ぶケーブルカー…1980年に休止」(medium)",
+    "新宮市 소식지 https://www.city.shingu.lg.jp/div/kyoudou/pdf/kyoudou/newslwtter_1.pdf p.2 황태자비 방문 때가 마지막 운행(high)",
+    "방문 기간 1980-11-01~04 https://wakanoura.exblog.jp/30821230/ (medium)"
    ],
    "why": "鋼索: 궤간 미상(선로 이음 판정엔 方式만으로 충분)"
   },
@@ -12852,7 +12931,8 @@
    "valid_from": "1920-08-02",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 静岡鉄道静岡清水線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111358147 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 静岡鉄道静岡清水線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111358147 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/110 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -13484,7 +13564,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 万葉線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111306973 「軌間 1,067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 万葉線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111306973 「軌間 1,067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "万葉線 회사 개요 https://www.manyosen.co.jp/about/ 궤간 1,067 mm(high)"
    ],
    "why": ""
   },
@@ -13634,7 +13715,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 多摩都市モノレール線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111076716 「/ 直流1,500 V（剛体複線式）」(medium)"
+    "ja.wikipedia 多摩都市モノレール線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111076716 「/ 直流1,500 V（剛体複線式）」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -13816,7 +13898,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 樽見鉄道樽見線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110813860 「軌間 1067 mm / 全線非電化」(medium)"
+    "ja.wikipedia 樽見鉄道樽見線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110813860 「軌間 1067 mm / 全線非電化」(medium)",
+    "樽見鉄道 회사 개요 https://tarumi-railway.com/company/ 궤간 1,067 mm(high)"
    ],
    "why": ""
   },
@@ -13865,7 +13948,8 @@
    "valid_from": "1936-08-18",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道立山線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110229035 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道立山線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110229035 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": " (구간: 五百石–岩峅寺)"
   },
@@ -13876,7 +13960,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道立山線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110229035 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道立山線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110229035 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": " (그 밖 구간)"
   },
@@ -14096,7 +14181,8 @@
    "valid_from": "1922-04-01",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄天理線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109562247 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄天理線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109562247 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/65 궤간 1.435 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -14317,7 +14403,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 東京モノレール羽田空港線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054461 「軌間 軌道桁幅 800 mm / 直流750 V（剛体複線式）」(medium)"
+    "ja.wikipedia 東京モノレール羽田空港線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111054461 「軌間 軌道桁幅 800 mm / 直流750 V（剛体複線式）」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -14503,7 +14590,8 @@
    "valid_from": "1931-11-06",
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111392356 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111392356 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": " (구간: 新宮川–西滑川)"
   },
@@ -14514,7 +14602,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111392356 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道本線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111392356 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": " (그 밖 구간)"
   },
@@ -14547,7 +14636,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山港線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111320508 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山港線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111320508 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -14688,7 +14778,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -14710,7 +14801,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -14721,7 +14813,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -14732,7 +14825,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -14743,7 +14837,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -14754,7 +14849,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 富山地方鉄道富山軌道線 (계통 문서) https://ja.wikipedia.org/w/index.php?oldid=109684687 「軌間 1067 mm / 直流600 V, 架空電車線方式」(medium)",
+    "富山地方鉄道 有価証券報告書(설비 상황) https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W7OZ.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -15100,7 +15196,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 京阪宇治線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109938945 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 京阪宇治線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109938945 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "京阪ホールディングス 有価証券報告書 2025(설비 상황) https://f.irbank.net/pdf/E04105/ir/S100VYHN.pdf 궤간 1.435 m(high)"
    ],
    "why": ""
   },
@@ -15302,7 +15399,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 宇都宮ライトレール宇都宮芳賀ライトレール線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111327712 「軌間 1,067 mm（狭軌） / 直流750 V、架空電車線方式」(medium)"
+    "ja.wikipedia 宇都宮ライトレール宇都宮芳賀ライトレール線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111327712 「軌間 1,067 mm（狭軌） / 直流750 V、架空電車線方式」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 궤간 1.067 m(high)"
    ],
    "why": ""
   },
@@ -15551,7 +15649,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 四国ケーブル八栗ケーブル (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=106894877 「軌間 1067 mm」(medium)"
+    "ja.wikipedia 四国ケーブル八栗ケーブル (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=106894877 「軌間 1067 mm」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/80 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -15575,7 +15674,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 近鉄山田線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111444184 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 近鉄山田線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111444184 「軌間 1,435 mm （標準軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/71 궤간 1.435 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -15620,7 +15720,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 西武山口線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109980700 「軌間 762 mm（おとぎ電車・おとぎ列車時代） / 直流750 V （剛体複線式）」(medium)"
+    "ja.wikipedia 西武山口線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=109980700 「軌間 762 mm（おとぎ電車・おとぎ列車時代） / 直流750 V （剛体複線式）」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -15642,7 +15743,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 札幌市電 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110980163 「軌間 1,067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 札幌市電 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110980163 「軌間 1,067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/89 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -15653,7 +15755,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 札幌市電 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110980163 「軌間 1,067 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 札幌市電 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110980163 「軌間 1,067 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/89 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -16064,7 +16167,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 養老鉄道養老線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111579867 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)"
+    "ja.wikipedia 養老鉄道養老線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111579867 「軌間 1,067 mm （狭軌） / 直流1,500 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/50 궤간 1.067 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -16196,7 +16300,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 山万ユーカリが丘線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111277991 「/ 直流750 V」(medium)"
+    "ja.wikipedia 山万ユーカリが丘線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111277991 「/ 直流750 V」(medium)",
+    "関東運輸局 鉄道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000314179.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },
@@ -16229,7 +16334,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)"
+    "ja.wikipedia 函館市企業局交通部 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111537183 「軌間 1372 mm / 直流600 V 架空電車線方式」(medium)",
+    "鉄道省 『地方鉄道及軌道一覧』 1937년판 https://dl.ndl.go.jp/pid/1186026/1/90 궤간 1.372 m(1937년)(high)"
    ],
    "why": ""
   },
@@ -16321,7 +16427,8 @@
    "valid_from": null,
    "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia ゆりかもめ東京臨海新交通臨海線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111674326 「/ 三相交流600 V・50 Hz（剛体三相三線式）」(medium)"
+    "ja.wikipedia ゆりかもめ東京臨海新交通臨海線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111674326 「/ 三相交流600 V・50 Hz（剛体三相三線式）」(medium)",
+    "関東運輸局 軌道 사업자 일람 https://wwwtb.mlit.go.jp/kanto/content/000364617.pdf 선로 방식(궤간 칸 없는 방식)(high)"
    ],
    "why": ""
   },

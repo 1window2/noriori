@@ -99,12 +99,15 @@ for y in ('1950','1960','1970','1980','1987','2000','2010','2020'):
     if y in ver['연도별 분모']:out+=f"| {y}년 | {km(ver['연도별 분모'][y])} |\n"
 bad={k:v for k,v in (nt or {}).items() if abs(okm.get(k,0)-v)>.15}
 SKIP='원천이 없어 건너뜀'
+# 까닭을 확인한 차이(data/overrides/km_table_diff.json)는 따로 센다. 확인한 때와 차이가 달라졌으면 설명 못 한 차이다
+_why={x_['operator']:x_['diff'] for x_ in ovr('km_table_diff.json')['rows']}
+told=[k for k,v in bad.items() if k in _why and abs(okm.get(k,0)-v-_why[k])<=.15]
 out+=f"""
 ## 검증
 
 | 검사 | 결과 |
 |---|---|
-| 사업자별 현행 km, 노리츠부시 표 대조 | {f'{len(nt)}개 중 불일치 {len(bad)}' if nt else SKIP} |
+| 사업자별 현행 km, 노리츠부시 표 대조 | {f'{len(nt)}개 중 설명된 차이 {len(told)}, 설명 못 한 차이 {len(bad)-len(told)}' if nt else SKIP} |
 | 컴파일 구조 검사 오류 | {sum(rep['errors'].values()) if rep['errors'] else 0} |
 | 해결 못 한 시드 항목 | {len(gen['pending']) if gen else SKIP} |
 | 계통 km 경고 | {f"{wcnt.get('route_km',0)}건 (폐선 계통, 이관 뒤 구간의 km를 현행값으로 쓰면서 생긴 0.5km 이내 차이)" if nt else SKIP} |

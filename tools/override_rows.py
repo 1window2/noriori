@@ -134,6 +134,8 @@ ROWS={
  'geometry_open.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('node','edge_key','line'))+'|'+'+'.join(x['checks']),x,(x.get('reason') or '')+' '+x['todo'] if x.get('reason') else None) for x in d['rows']),
  # 역 점에 맞추지 못한 칸 끝과 떨어진 채 이어 타는 두 칸: 근거는 행의 reason
  'seat_limits.json':lambda d:((k_+'/'+'|'.join((x['node'],*(x.get('edges') or [x['edge']]))),x,x.get('reason')) for k_ in ('end_at_dot','ride_gap') for x in d[k_]),
+ # 사업자 km가 대조표와 다른 까닭: 근거는 행의 why
+ 'km_table_diff.json':lambda d:((x['operator'],x,x.get('why')) for x in d['rows']),
  'n02_alias.json':lambda d:((x['line'],x,x.get('why')) for x in d['rows']),
  'shared_track.json':lambda d:((k_+'/'+'|'.join(x[k_]),x,x.get('why')) for k_ in ('lines','edges') for x in d[k_]),
  'renames_n05.json':lambda d:((n+'|'+r[0],r,str(r[3]) if len(r)>3 and str(r[3]).startswith('E') else None) for n,v in d.items() if not n.startswith('_') for r in v),

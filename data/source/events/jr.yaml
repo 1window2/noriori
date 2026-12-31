@@ -693,9 +693,9 @@
 - {"date": "2012-03-17", "type": "open_stop", "route": "r_musashino_line", "node": "n_yoshikawa_minami", "source": "wikipedia"}
 - {"date": "1985-03-14", "type": "open_stop", "route": "r_musashino_line", "node": "n_shin_misato", "source": "wikipedia"}
 - {"date": "1998-03-14", "type": "open_stop", "route": "r_musashino_line", "node": "n_higashi_matsudo", "source": "wikipedia"}
-- {"date": "1989-XX-XX", "type": "open", "operator": "o_jr_east", "line": "l_musashino_line", "edges": ["n_tsurumi..n_fuchu_hommachi"], "route": "r_musashino_south_line", "source": "noritsubushi"}
-- {"date": "1997-03-XX", "type": "open", "operator": "o_jr_east", "line": "l_musashino_line", "edges": ["n_shin_kodaira..n_kunitachi"], "route": "r_kunitachi_branch_line", "source": "noritsubushi"}
-- {"date": "1983-XX-XX", "type": "open", "operator": "o_japanese_national_railways", "line": "l_musashino_line", "edges": ["n_nishi_urawa..n_yono"], "route": "r_omiya_branch_line", "source": "noritsubushi"}
+- {"date": "1989-07-02", "type": "open", "operator": "o_jr_east", "line": "l_musashino_line", "edges": ["n_tsurumi..n_fuchu_hommachi"], "route": "r_musashino_south_line", "source": "hand"}
+- {"date": "1997-03-22", "type": "open", "operator": "o_jr_east", "line": "l_musashino_line", "edges": ["n_shin_kodaira..n_kunitachi"], "route": "r_kunitachi_branch_line", "source": "hand"}
+- {"date": "1983-07-25", "type": "open", "operator": "o_japanese_national_railways", "line": "l_musashino_line", "edges": ["n_nishi_urawa..n_yono"], "route": "r_omiya_branch_line", "source": "hand"}
 - {"date": "1987-04-01", "type": "transfer", "edges": ["n_nishi_urawa..n_yono"], "from": {"operator": "o_japanese_national_railways", "line": "l_musashino_line"}, "to": {"operator": "o_jr_east", "line": "l_musashino_line"}, "route": "r_omiya_branch_line", "source": "rule"}
 - {"date": "2001-07-20", "type": "open", "operator": "o_jr_east", "line": "l_musashino_line", "edges": ["n_musashi_urawa..n_yono"], "route": "r_nishiurawa_branch_line", "source": "noritsubushi"}
 - {"date": "2025-08-17", "type": "open", "operator": "o_jr_east", "line": "l_musashino_line", "edges": ["n_minami_nagareyama..n_mabashi"], "route": "r_mabashi_branch_line", "source": "noritsubushi"}
@@ -4512,7 +4512,7 @@
 - {"date": "1907-05-16", "type": "open", "operator": "o_japanese_national_railways", "line": "l_yubari_line_noborikawa_branch", "edges": ["n_shin_yubari..n_kaede_old"], "source": "wikipedia"}
 - {"date": "1916-07-11", "type": "open", "operator": "o_japanese_national_railways", "line": "l_yubari_line_noborikawa_branch", "edges": ["n_kaede_old..n_noborikawa"], "source": "wikipedia"}
 - {"date": "1981-07-01", "type": "close", "line": "l_yubari_line_noborikawa_branch", "edges": ["n_shin_yubari..n_noborikawa"], "reason": "abolished", "source": "wikipedia"}
-- {"date": "[1950-02-01..1950-02-10]", "type": "open", "operator": "o_japanese_national_railways", "line": "l_ashiya_line", "edges": ["n_ongagawa..n_ashiyajokojo"], "source": "wikipedia"}
+- {"date": "1950-02-01", "type": "open", "operator": "o_japanese_national_railways", "line": "l_ashiya_line", "edges": ["n_ongagawa..n_ashiyajokojo"], "source": "hand"}
 - {"date": "1961-06-01", "type": "close", "line": "l_ashiya_line", "edges": ["n_ongagawa..n_ashiyajokojo"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1961-06-01"}
 - {"date": "1951-04-14", "type": "open", "operator": "o_japanese_national_railways", "line": "l_musashino_kyogijo_line", "edges": ["n_mitaka..n_musashinokyogijomae"], "source": "wikipedia"}
 - {"date": "[1954-10-28..1955-12-31]", "type": "close", "line": "l_musashino_kyogijo_line", "edges": ["n_mitaka..n_musashinokyogijomae"], "reason": "no_regular_service", "source": "wikipedia", "legal_abolition": "1959-11-01"}

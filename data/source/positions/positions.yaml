@@ -11170,7 +11170,7 @@
 - {"node": "n_gokendo", "lat": 36.442833, "lon": 136.485694, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_nakanosho_hokuriku", "lat": 36.444083, "lon": 136.477361, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kaga_fukuoka", "lat": 36.446343, "lon": 136.472677, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_nigoriike", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-17", "source": "nopos", "why": "좌표 철회(12회차 2차 동결 독립 감사 1회차 F1, 2026-12-17): 25 m 이내 비-OSM 근거 없음. 닿는 칸(北陸鉄道能美線 加賀福岡–濁池–新寺井)이 OSM 선형뿐이라 보간 좌표 36.450171,136.462807의 근거가 없었음(선로에서 약 127 m). N05-24 EB03_16439002 能美線 「濁池」(1950–1950) 점 36.449362,136.461655는 「駅位置推定」 표지라 25 m 근거가 아님(이웃 역까지 직선 1043 m·271 m ↔ 영업 km 1.0·0.3로 어긋나지는 않음). 지도에 점을 그리지 않음(docs/research/audit9-open.csv E 자리). 좌표 없음, OSM 미사용"}
+- {"node": "n_nigoriike", "lat": 36.449449, "lon": 136.460988, "quality": "approx", "checked": "2026-12-31", "source": "hand"}
 - {"node": "n_shin_terai", "lat": 36.451319, "lon": 136.459846, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_nakabashi", "lat": 36.575611, "lon": 136.644611, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_nagatamachi", "lat": 36.57775, "lon": 136.639944, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
