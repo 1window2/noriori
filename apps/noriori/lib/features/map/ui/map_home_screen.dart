@@ -113,7 +113,11 @@ const hubCoreReach = 12.0;
 
 /// 환승역 탭 판정 차례 (DESIGN §7.5, 13회차). 지도 엔진이 돌려주는 순서는 플랫폼마다 달라 층마다 따로 묻는다:
 /// 통합 노드 안쪽(작은 사각형) → 승강장 노드(손가락 범위) → 통합 노드 가장자리(손가락 범위).
+/// 승강장과 통합 노드는 폐역 층([closedTwins])도 한 번에 묻는다.
 const transferTapSteps = [(hubNodeLayer, hubCoreReach), (platformLayer, tapReach), (hubNodeLayer, tapReach)];
+
+/// 지금 역의 층 → 같은 것의 폐역 층
+const closedTwins = {platformLayer: platformClosedLayer, hubNodeLayer: hubNodeClosedLayer};
 
 /// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
 /// ([isClosed]): 지도 엔진이 돌려주는 순서는 플랫폼과 선형 파일마다 다르다.
@@ -208,7 +212,7 @@ final class _MapShot {
   final Map<int, Score> scores;
 
   /// 지도 스포트라이트. 이것이 있으면 다른 값은 모두 비어 있다 ([_MapHomeScreenState._spotShot]). 아직 읽는 중이면 꼴이 null이다
-  final ({SpotlightShape? shape, SpotPlaces? places, String? picked})? spot;
+  final ({SpotlightShape? shape, SpotPlaces? places, String? picked, String? day})? spot;
 }
 
 /// 마지막으로 칠한 해와 구간, 그 갈래. 탄 점의 색과 「승차만」의 역이 이것을 따른다 (DESIGN §5.3)
@@ -422,7 +426,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted) return;
     final hasOsm = ref.read(osmTilesProvider) != null;
     final transfer = await firstTransferHit(
-      (layer, reach) => within([layer, if (hasOsm && osmTransferLayers.contains(layer)) '$layer$osmSuffix'], reach),
+      (layer, reach) => within([
+        for (final asked in [layer, ?closedTwins[layer]]) ...[
+          asked,
+          if (hasOsm && osmTransferLayers.contains(asked)) '$asked$osmSuffix',
+        ],
+      ], reach),
       isClosed: (feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1,
     );
     if (transfer case (final layer, final feature?)) {
@@ -678,8 +687,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           shape: ref.read(spotlightShapeProvider).value,
           places: ref.read(spotPlacesProvider).value,
           picked: ref.read(spotlightPickProvider),
+          day: _spotDay(ref.read(spotlightShapeProvider).value),
         ),
       );
+
+  /// 스포트라이트의 역 이름을 읽을 날: 보이는 모습의 날, 없으면 화면이 고른 날이다. 카드와 같다. 지금 이름이면 null이다.
+  String? _spotDay(SpotlightShape? shape) => (shape?.editionDay ?? ref.read(spotlightProvider)?.day)?.lo;
 
   /// [shot]을 그린다. [paint]가 아니면 탄 선은 그대로 두고 층만 고친다. 마지막으로 칠한 해가 다르면 언제나 칠한다
   Future<void> _draw(_MapShot shot, {required bool paint}) async {
@@ -764,6 +777,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           hubs: hubs,
           walk: id.startsWith(walkLayer),
           names: id == hubNameLayer,
+          closed: switch (id) {
+            platformClosedLayer || '$platformClosedLayer$osmSuffix' || hubNodeClosedLayer => true,
+            platformLayer || '$platformLayer$osmSuffix' || hubNodeLayer => false,
+            _ => null,
+          },
         ),
       );
     }
@@ -864,11 +882,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
     final network = ref.read(networkProvider);
     final anchor = shape.anchorHasPosition ? shape.matchedAnchorNodeId ?? shape.anchorNodeId : null;
-    final names = await ref.read(mapPlacesProvider).namesOf({...shape.active.stops, ...shape.active.partialStops, ?anchor});
+    final day = shot.spot?.day;
+    final names = await ref.read(mapPlacesProvider).namesOf({...shape.active.stops, ...shape.active.partialStops, ?anchor}, date: day);
     _checkStyle(map);
     await _spotlight.draw(
       canvas,
-      (shape: shape, places: places, picked: shot.spot?.picked, network: network, names: names, tokens: tokens, language: language, ratio: ratio),
+      (shape: shape, places: places, picked: shot.spot?.picked, network: network, names: names, day: day, tokens: tokens, language: language, ratio: ratio),
       suffixes: _suffixes,
     );
   }
@@ -1592,7 +1611,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (spots.isEmpty || !mounted || !_spotlit) return;
     final anchor = shape.matchedAnchorNodeId;
     final labelled = [for (final spot in spots) if (branch.ends.contains(spot.node) || spot.node == anchor) spot];
-    final names = await ref.read(mapPlacesProvider).namesOf([for (final spot in labelled) spot.node]);
+    final names = await ref.read(mapPlacesProvider).namesOf([for (final spot in labelled) spot.node], date: _spotDay(shape));
     if (!mounted || !_spotlit) return;
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     final sheet = widget.sheetHeight;

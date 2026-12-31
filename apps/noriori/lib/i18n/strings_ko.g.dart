@@ -471,14 +471,14 @@ class Translations$spotlight$ko {
 		other: '통과 ${n}',
 	);
 
-	/// ko: '(other) {역 $n}'
+	/// ko: '(other) {역 $n곳}'
 	String stations({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '역 ${n}',
+		other: '역 ${n}곳',
 	);
 
-	/// ko: '(other) {노선 $n}'
+	/// ko: '(other) {노선 $n개}'
 	String lines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '노선 ${n}',
+		other: '노선 ${n}개',
 	);
 }
 
@@ -540,8 +540,8 @@ class Translations$record$ko {
 	/// ko: '$km km 중'
 	String of({required Object km}) => '${km} km 중';
 
-	/// ko: '노선 $num / $den'
-	String lineCount({required Object num, required Object den}) => '노선 ${num} / ${den}';
+	/// ko: '노선 $num / $den개'
+	String lineCount({required Object num, required Object den}) => '노선 ${num} / ${den}개';
 
 	/// ko: '완주 $num'
 	String completeCount({required Object num}) => '완주 ${num}';
@@ -990,8 +990,8 @@ class Translations$session$ko {
 	/// ko: '오늘'
 	String get dateToday => '오늘';
 
-	/// ko: '날짜 형식 오류'
-	String get dateBad => '날짜 형식 오류';
+	/// ko: '날짜 형식 오류 · 예: 2015, 2015-03, 2015-03-14'
+	String get dateBad => '날짜 형식 오류 · 예: 2015, 2015-03, 2015-03-14';
 
 	/// ko: '${year}년 이후 날짜만 가능'
 	String dateTooEarly({required Object year}) => '${year}년 이후 날짜만 가능';
@@ -2147,12 +2147,12 @@ class Translations$train$ko {
 	/// ko: '$lines 미승차'
 	String missed({required Object lines}) => '${lines} 미승차';
 
-	/// ko: '노선 1'
-	String get oneLine => '노선 1';
+	/// ko: '노선 1개'
+	String get oneLine => '노선 1개';
 
-	/// ko: '(other) {노선 $n · 같은 열차로 직통}'
+	/// ko: '(other) {노선 $n개 · 같은 열차로 직통}'
 	String through({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '노선 ${n} · 같은 열차로 직통',
+		other: '노선 ${n}개 · 같은 열차로 직통',
 	);
 
 	/// ko: '해당일 운행 여부 미확인'
@@ -2774,9 +2774,9 @@ class Translations$journey$ko {
 	/// ko: '바꾸기'
 	String get changeService => '바꾸기';
 
-	/// ko: '(other) {계통 $n}'
+	/// ko: '(other) {계통 $n개}'
 	String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '계통 ${n}',
+		other: '계통 ${n}개',
 	);
 
 	/// ko: '이 구간의 운행 계통'
@@ -2808,12 +2808,14 @@ class Translations$journey$ko {
 	/// ko: '경로 미선택'
 	String get noRoute => '경로 미선택';
 
-	/// ko: '다른 경로 $n'
-	String otherRoutes({required Object n}) => '다른 경로 ${n}';
+	/// ko: '(other) {다른 경로 $n개}'
+	String otherRoutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '다른 경로 ${n}개',
+	);
 
-	/// ko: '(other) {1번과 같음 · 노선 $n}'
+	/// ko: '(other) {1번과 같음 · 노선 $n개}'
 	String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '1번과 같음 · 노선 ${n}',
+		other: '1번과 같음 · 노선 ${n}개',
 	);
 
 	/// ko: '노선 이름 보기'
@@ -2836,9 +2838,9 @@ class Translations$journey$ko {
 		other: '${n}개 역',
 	);
 
-	/// ko: '(other) {노선 $n}'
+	/// ko: '(other) {노선 $n개}'
 	String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '노선 ${n}',
+		other: '노선 ${n}개',
 	);
 
 	/// ko: '${n}번 후보'
@@ -3229,8 +3231,8 @@ class Translations$planned$ko {
 	/// ko: '그날 0시(JST)부터 탄 기록'
 	String get dateNote => '그날 0시(JST)부터 탄 기록';
 
-	/// ko: '앞으로 탈 기록은 하루까지 입력'
-	String get exactDay => '앞으로 탈 기록은 하루까지 입력';
+	/// ko: '예정은 연월일까지 입력'
+	String get exactDay => '예정은 연월일까지 입력';
 
 	/// ko: '1년 뒤까지 입력'
 	String get tooFar => '1년 뒤까지 입력';
@@ -4136,8 +4138,8 @@ extension on Translations {
 			'spotlight.legendAlt' => '다른 갈래',
 			'spotlight.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '정차 ${n}', ), 
 			'spotlight.passes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '통과 ${n}', ), 
-			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '역 ${n}', ), 
-			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
+			'spotlight.stations' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '역 ${n}곳', ), 
+			'spotlight.lines' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}개', ), 
 			'record.viaService' => ({required Object name}) => '${name} 탑승',
 			'record.empty' => '기록 없음',
 			'record.emptyHint' => '노선별 목록이나 검색에서 첫 탑승 기록',
@@ -4171,7 +4173,7 @@ extension on Translations {
 			'record.currentLabel' => '현재 노선 전체',
 			'record.closedLabel' => '폐지된 구간',
 			'record.of' => ({required Object km}) => '${km} km 중',
-			'record.lineCount' => ({required Object num, required Object den}) => '노선 ${num} / ${den}',
+			'record.lineCount' => ({required Object num, required Object den}) => '노선 ${num} / ${den}개',
 			'record.completeCount' => ({required Object num}) => '완주 ${num}',
 			'record.filter.all' => '전체',
 			'record.filter.riding' => '일부 탄 노선',
@@ -4309,7 +4311,7 @@ extension on Translations {
 			'session.dateUnknownHint' => '날짜 모름 · 역은 모든 시기, 직통·환승은 마지막 상태',
 			'session.datePick' => '달력에서 고르기',
 			'session.dateToday' => '오늘',
-			'session.dateBad' => '날짜 형식 오류',
+			'session.dateBad' => '날짜 형식 오류 · 예: 2015, 2015-03, 2015-03-14',
 			'session.dateTooEarly' => ({required Object year}) => '${year}년 이후 날짜만 가능',
 			'session.apply' => '적용',
 			'session.cancel' => '취소',
@@ -4739,8 +4741,8 @@ extension on Translations {
 			'train.elsewhere' => '다른 역에서 승하차 · 여러 노선 한 번에 기록',
 			'train.missedLine' => ({required Object line, required Object km}) => '${line} ${km} km',
 			'train.missed' => ({required Object lines}) => '${lines} 미승차',
-			'train.oneLine' => '노선 1',
-			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n} · 같은 열차로 직통', ), 
+			'train.oneLine' => '노선 1개',
+			'train.through' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}개 · 같은 열차로 직통', ), 
 			'train.maybeRunning' => '해당일 운행 여부 미확인',
 			'train.beforeConfirmed' => '확인된 기간보다 앞',
 			'train.none' => '그날 탈 수 없는 구간',
@@ -4911,7 +4913,7 @@ extension on Translations {
 			'journey.autoService' => '직통 계통',
 			'journey.pickService' => '운행 계통 고르기',
 			'journey.changeService' => '바꾸기',
-			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '계통 ${n}', ), 
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '계통 ${n}개', ), 
 			'journey.serviceTitle' => '이 구간의 운행 계통',
 			'journey.serviceNote' => '표시용 · 기록 노선은 그대로',
 			'journey.serviceNone' => ({required Object line}) => '정하지 않음 · ${line}',
@@ -4921,15 +4923,15 @@ extension on Translations {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} 구간도 함께 ${name}',
 			'journey.noneHint' => '경로 미선택 · 경로를 누르면 선택',
 			'journey.noRoute' => '경로 미선택',
-			'journey.otherRoutes' => ({required Object n}) => '다른 경로 ${n}',
-			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}', ), 
+			'journey.otherRoutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '다른 경로 ${n}개', ), 
+			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}개', ), 
 			'journey.linesShow' => '노선 이름 보기',
 			'journey.linesHide' => '노선 이름 접기',
 			'journey.viaStation' => ({required Object name}) => '${name} 경유',
 			'journey.viaHint' => '원하는 경로가 없으면 경유역 추가',
 			'journey.viaFull' => '경유역 바꾸기',
 			'journey.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개 역', ), 
-			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
+			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}개', ), 
 			'journey.candidate' => ({required Object n}) => '${n}번 후보',
 			'journey.stopBoard' => '승차',
 			'journey.stopExit' => '하차',
@@ -5110,7 +5112,7 @@ extension on Translations {
 			'planned.daysLeft' => ({required Object n}) => 'D-${n}',
 			'planned.legend' => '곧 탈 구간',
 			'planned.dateNote' => '그날 0시(JST)부터 탄 기록',
-			'planned.exactDay' => '앞으로 탈 기록은 하루까지 입력',
+			'planned.exactDay' => '예정은 연월일까지 입력',
 			'planned.tooFar' => '1년 뒤까지 입력',
 			'planned.save' => '예정 저장',
 			'planned.added' => '예정 추가',

@@ -110,7 +110,7 @@ void main() {
     expect(find.descendant(of: opened, matching: shown('스이타 화물 터미널~후쿠시마')), findsOneWidget);
     // 본선과 지선이 한 줄이라 펼친 줄의 수가 「노선 n」이다
     expect(find.descendant(of: opened, matching: shown('도카이도 본선', exact: true)), findsOneWidget);
-    expect(find.descendant(of: opened, matching: shown('노선 ${tester.widgetList(find.descendant(of: opened, matching: shown(' km'))).length - 1}')), findsOneWidget);
+    expect(find.descendant(of: opened, matching: shown('노선 ${tester.widgetList(find.descendant(of: opened, matching: shown(' km'))).length - 1}개')), findsOneWidget);
     expect(shown('환승'), findsNothing);
     await tester.tap(save());
     await app.settle();
@@ -527,8 +527,8 @@ void main() {
     });
   }, skip: noPack != null);
 
-  testWidgets('노선이 하나면 요약은 「노선 1」까지다', (tester) async {
-    for (final (locale, text) in const [(AppLocale.ko, '노선 1'), (AppLocale.ja, '1路線'), (AppLocale.en, '1 line')]) {
+  testWidgets('노선이 하나면 요약은 「노선 1개」까지다', (tester) async {
+    for (final (locale, text) in const [(AppLocale.ko, '노선 1개'), (AppLocale.ja, '1路線'), (AppLocale.en, '1 line')]) {
       await open(tester, '/train/nt_special_rapid_west', locale: locale, (app) async {
         final controller = app.container.read(trainSessionProvider.notifier);
         final rows = stateOf(app).rows;

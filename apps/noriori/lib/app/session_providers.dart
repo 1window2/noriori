@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../i18n/strings.g.dart';
+import 'log.dart';
 import 'new_uuid.dart';
 import 'settings_providers.dart';
 import 'record_names.dart';
@@ -501,7 +502,7 @@ final confirmedUnitHitsProvider = StreamProvider<Map<int, String?>>((ref) {
 final heldBadgesProvider = FutureProvider<Set<String>>((ref) async {
   final store = SettingStore(ref.watch(sessionProvider).db);
   final raw = await store.read(badgeSetting);
-  final earned = raw == null ? <String>{} : {...(jsonDecode(raw) as List<dynamic>).cast<String>()};
+  final earned = _storedBadges(raw);
   // 탄 기록을 읽기 전에는 판정하지 않는다. 빈 기록으로 판정하면 얻은 배지를 지운다
   final table = ref.watch(scoreTableProvider(const BasisCurrent())).value;
   if (table == null || ref.watch(unitHitsProvider).value == null) return earned;
@@ -526,6 +527,17 @@ final heldBadgesProvider = FutureProvider<Set<String>>((ref) async {
   }
   return held;
 });
+
+/// 설정 표에 적힌 배지. 읽을 수 없는 값이면 없는 것으로 보고 다시 판정한다.
+Set<String> _storedBadges(String? raw) {
+  if (raw == null) return {};
+  try {
+    return {...(jsonDecode(raw) as List<dynamic>).cast<String>()};
+  } on Object catch (error) {
+    logFailure('지닌 배지를 읽지 못함', error);
+    return {};
+  }
+}
 
 Set<String> _badgesFrom(Ref ref, Set<String> earned, Map<int, String?> hits) {
   final network = ref.read(networkProvider);

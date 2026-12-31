@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 이름 있는 열차(K289~K300·K303·K304)와 직통 띠(K301), 두 원본과 DB의 대조(K302) 무결성 감사 (DESIGN §2.13). 완성된 DB(build/master.sqlite·names.sqlite)의 모든 경로를 선로로 펼쳐 보고,
+# 이름 있는 열차(K289~K300·K303·K304)와 직통 띠(K301), 두 원본과 DB의 대조(K302), 정차역으로 적은 노드의 수명(K336. 운행 계통도 봄) 무결성 감사 (DESIGN §2.13). 완성된 DB(build/master.sqlite·names.sqlite)의 모든 경로를 선로로 펼쳐 보고,
 # 까닭이 있어야 받는 것(분모 밖 칸, 되돌이, 상하행이 갈리는 본선, 재난 운휴)은 원본(data/overrides/named_trains.json)의 까닭 칸과 맞춘다. 쓰이지 않는 까닭도 지적이다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_named_trains.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다. 규칙이 정말 걸리는지는 tools/test_audit_named_trains.py가 본다
 import collections,datetime,functools,hashlib,itertools,json,os,re,sqlite3,sys,urllib.parse
@@ -50,6 +50,7 @@ TITLES={
  'K303':'첫 판의 시작을 안다고 적었는데(start_known 1) 그 앞에도 다녔다는 글이 있음',
  'K304a':'백과 단독 판의 정차역 목록이 빠지거나 베껴진 것으로 보이는데 까닭(stops_why)이 없거나, 근거 등급이 없거나, 쓰이지 않는 까닭이 있음',
  'K304b':'전사·개인 자료에만 기댄 판의 정차역 목록이 빠진 것으로 보임(확인 목록)',
+ 'K336':'직통 띠·운행 계통·열차의 정차역으로 적은 노드가 그 기간에 하루도 서지 않음(옮기기 전후의 다른 노드를 적음)',
 }
 # 오류가 아닌 항목. 확인 목록이라 기준선(tools/dev/audit_warn_baseline.json)보다 늘 때만 멈춘다
 LEVEL={'K304b':'warn'}
@@ -464,6 +465,19 @@ def _corridors(S,m,R):
         if miss:R['K301'].append((i,'정차역이 띠에 없거나 차례가 다름',*miss))
         for k,n in sp:
             if 0<=k<len(pt) and not S.served(pt[k][0],n,a,b):R['K301'].append((i,'그때 서는 역이 아님',n))
+def _alive(S,m,R):
+    """K336 정차역으로 적은 노드 자체가 그 기간에 섰는가. K301의 served는 앱처럼 역 묶음으로 보아(옮긴 뒤의 새 자리도 같은 역) 1990년에 끝난 옛 자리를
+    2005년에 시작한 띠의 정차역으로 적어도 지나간다(名鉄 尾張横須賀, 2026-12-31). 기간의 일부만 선 노드(기간 가운데 옮긴 역)는 흠이 아니다. 어느 계통에서든 하루라도 서면 된다"""
+    q=lambda x:[tuple(r) for r in m.execute(x)]
+    days=collections.defaultdict(list)
+    for n,a,b in q('select node_id,valid_from_lo,valid_to_hi from route_stop where is_stop=1'):days[n].append((a,b))
+    last=day(S.as_of,1)
+    for i,k,n,a,b in q("""select s.corridor_id,null,s.node_id,coalesce(c.valid_from_lo,c.confirmed_from),c.valid_to_hi from through_corridor_stop s join through_corridor c on c.id=s.corridor_id
+          union all select s.service_id,s.edition,s.node_id,e.valid_from_lo,e.valid_to_hi from service_stop s join service_edition e on e.service_id=s.service_id and e.edition=s.edition
+          union all select distinct s.train_id,s.edition,s.node_id,e.valid_from_lo,e.valid_to_hi from named_train_stop s join named_train_edition e on e.train_id=s.train_id and e.edition=s.edition"""):
+        # 시작을 모르는 판은 끝(기준일)에 섰는지만 본다
+        b=min(b,last);a=a if a and a>'0001-01-01' else day(b,-1)
+        if a<b and not any(x<b and y>a for x,y in days[n]):R['K336'].append((i,*(() if k is None else (k,)),n,'그 기간에 선 적이 없는 노드',a,b))
 def _same(m,n,said,lanes,R):
     """K302 원본의 모든 칸이 DB에 그대로 있는가. compile이 줄을 빠뜨리거나 칸을 바꿔 적으면 앞의 규칙은 DB만 보아 알 수 없다"""
     q=lambda c,x:[tuple(r) for r in c.execute(x)]
@@ -508,7 +522,7 @@ def _same(m,n,said,lanes,R):
 def run(m,n,source,lanes,as_of,only=None):
     """[(K번호, 제목, 지적 줄, 단계)]. 단계는 err(엄격 빌드가 멈춤)·warn(기준선보다 늘면 멈춤)·info(알리기만). source는 named_trains.json, lanes는 through_corridors.json의 내용(까닭 칸과 원본 대조)"""
     S=Rails(m,as_of);R=collections.defaultdict(list);said={x['id']:x for x in source['rows']}
-    _trains(S,m,said,R,only);_names(S,m,n,said,R);_starts(said,R);_lists(S,m,said,R);_corridors(S,m,R);_same(m,n,said,{x['id']:x for x in lanes['rows']},R)
+    _trains(S,m,said,R,only);_names(S,m,n,said,R);_starts(said,R);_lists(S,m,said,R);_corridors(S,m,R);_alive(S,m,R);_same(m,n,said,{x['id']:x for x in lanes['rows']},R)
     return [(k,t,R.get(k,[]),LEVEL.get(k,'err')) for k,t in TITLES.items()]
 def load(name='named_trains.json'):
     with open(os.path.join(ROOT,'data','overrides',name),encoding='utf-8') as f:return json.load(f)

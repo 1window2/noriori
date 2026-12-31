@@ -9,6 +9,7 @@ analyzer:
     - proto/**
     - tools/**
     - data/**
+    - distribution/**
     - build/**
     - android/**
     - ios/**
@@ -23,3 +24,4 @@ linter:
     - prefer_const_constructors
     - unawaited_futures
     - avoid_dynamic_calls
+    - cancel_subscriptions

@@ -473,13 +473,16 @@ final class SpotlightResolver {
     }
     if (cells.isEmpty) return null;
 
-    // 끝은 본선의 것이다. 지선의 끝은 보통 정차역이다
+    // 끝은 본선의 것이다. 지선의 끝은 보통 정차역이다. 본선이 없거나 서는 역이 남지 않은 노선(筑肥線: 博多–姪浜 폐지)은 모든 줄의 끝이다
+    List<String> endsOf(Iterable<SpotRun> runs) => [
+          for (final run in runs)
+            if (!run.ring)
+              if ([for (final station in run.stations) if (station.halts) station.node] case final halting when halting.isNotEmpty) ...[halting.first, halting.last],
+        ];
     final mains = [for (final item in runs) if (network.routes[item.route]!.role == 'main') item.run];
-    final ends = [
-      for (final run in mains.isEmpty ? [for (final item in runs) item.run] : mains)
-        if (!run.ring)
-          if ([for (final station in run.stations) if (station.halts) station.node] case final halting when halting.isNotEmpty) ...[halting.first, halting.last],
-    ];
+    // 두 역이 남아야 달리는 본선이다. 고리인 본선은 끝이 없는 것이 맞다
+    final living = mains.any((run) => run.stations.where((station) => station.halts).length > 1);
+    final ends = endsOf(living ? mains : [for (final item in runs) item.run]);
     final measured = [for (final cell in _once(cells)) if (dated != null || !live || !network.closedEdges.contains(network.edges[cell.edge]!.n)) cell];
     return (
       branches: [
@@ -491,7 +494,7 @@ final class SpotlightResolver {
           ends: ends,
           runs: [for (final item in runs) item.run],
           from: ends.firstOrNull ?? stops.firstOrNull,
-          to: ends.lastOrNull ?? stops.firstOrNull,
+          to: ends.lastOrNull ?? stops.lastOrNull,
           loop: network.routes[routes.first]!.closed,
           date: dated,
         ),

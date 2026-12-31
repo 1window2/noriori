@@ -38,13 +38,18 @@ List<Object> yearFilter(int year) => [
 List<Object> scFilter({required bool showClosed, int? year}) =>
     ['!=', ['coalesce', ['get', 'sc'], ''], showClosed || year != null ? 'o' : 'a'];
 
+/// 폐역만([closed]), 또는 지금 역만 남긴다. 타일에 `closed`가 없으면 지금 역이다
+List<Object> closedFilter(bool closed) => [if (closed) '==' else '!=', ['get', 'closed'], 1];
+
+/// [closed]를 주면 폐역만 또는 지금 역만 남긴다(승강장 층 둘, [closedFilter]).
 /// [hubs]를 주면(승차만) 그 환승역만 남기고 간접 환승선도 끈다. 빈 땅에 역이 떠 있으면 안 된다. [names]면 폐역 이름은 z13부터다 (DESIGN §7.2).
 /// [soloNodes]를 주면(노선 단독 보기) 그 노선의 노드가 든 환승역 점·승강장·연결선만 남기고, 간접 환승선(walk)은 끈다(walkLayer에서 [walk] 참).
 /// 단독 보기의 이름([names]와 [soloNodes]를 함께 주면, [hubSoloNameLayer])은 폐역 이름의 z13 문턱 없이 [soloStationLabelMinZoom]부터다.
 /// 단독 보기에서 다른 노선의 환승역 점과 주황 도보 연결이 남던 것 (赤羽線 지도의 王子·板橋 근처, 5회차 2026-11-26)
-List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false}) => [
+List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false, bool? closed}) => [
       'all',
       scFilter(showClosed: showClosed, year: year),
+      if (closed != null) closedFilter(closed),
       if (!showClosed) ['==', ['get', 'closed'], 0],
       if (year != null) ...yearFilter(year),
       if (names && soloNodes == null) _closedNameZoom,

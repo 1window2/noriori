@@ -11,6 +11,9 @@ const _cut = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo:
 /// 2010-12-01부터 재개가 정해지지 않은 정차 공백.
 const _openGap = NetPeriod.fromRow(fromLo: '2010-12-01', fromHi: '2010-12-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
+/// 1954년 8월에 열어 그해 안에 닫은 임시역. 연 날과 닫은 날의 범위가 겹친다.
+const _summer = NetPeriod.fromRow(fromLo: '1954-08-01', fromHi: '1954-08-31', toLo: '1954-08-01', toHi: '1954-12-31');
+
 NetStop _stop(String routeId, int seq, String node, {NetPeriod period = _ongoing, List<NetPeriod> gaps = const []}) =>
     NetStop(routeId: routeId, seq: seq, node: node, kmCum: null, isStop: true, period: period, gaps: gaps);
 
@@ -19,7 +22,7 @@ NetAttr _attr(String edge, String line, {NetPeriod period = _ongoing}) =>
 
 /// 노선 l1(a-b-c-d)과 l2(d-e-f). 계통 s는 1985년 판이 a~d에서 a·c·d, 1986년 판이 a~f에서 a·c·f에 선다.
 /// 계통 loc은 l1 a~d 모든 역에 선다.
-Network _network({bool cut = false, bool gap = false}) => Network(NetworkData(
+Network _network({bool cut = false, bool gap = false, NetPeriod? b}) => Network(NetworkData(
       routes: const [
         NetRoute(id: 'r1', lineId: 'l1', role: 'main', fromNode: 'a', toNode: 'd', closed: false),
         NetRoute(id: 'r2', lineId: 'l2', role: 'main', fromNode: 'd', toNode: 'f', closed: false),
@@ -40,7 +43,7 @@ Network _network({bool cut = false, bool gap = false}) => Network(NetworkData(
       ],
       stops: [
         _stop('r1', 0, 'a'),
-        _stop('r1', 1, 'b'),
+        _stop('r1', 1, 'b', period: b ?? _ongoing),
         _stop('r1', 2, 'c', gaps: [if (gap) _openGap]),
         _stop('r1', 3, 'd', period: cut ? _cut : _ongoing),
         _stop('r2', 0, 'd'),
@@ -124,5 +127,12 @@ void main() {
     expect(stationLineLastDay(cut, 'e', 'l1'), isNull);
     // 재개가 정해지지 않은 정차 공백 중이면 공백이 시작되기 전날이다 (大沢 2024-12~)
     expect(stationLineLastDay(_network(gap: true), 'c', 'l1'), '2010-11-30');
+  });
+
+  test('연 날과 닫은 날의 범위가 겹치는 역의 마지막 날은 여는 날보다 앞서지 않는다', () {
+    final network = _network(b: _summer);
+    expect(stationLineLastDay(network, 'b', 'l1'), '1954-08-01');
+    expect(network.stopsOn('r1', 'b', DateSpan.parse('1954-08-01')), isTrue);
+    expect(network.stopsOn('r1', 'b', DateSpan.parse('1954-07-31')), isFalse);
   });
 }

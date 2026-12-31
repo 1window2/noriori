@@ -109,6 +109,15 @@ void main() {
     expect(File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(), contains('PrivacyInfo.xcprivacy in Resources'));
   });
 
+  test('쓰지 않는 데이터 팩을 지우지 못해도 예외가 밖으로 나가지 않는다', () {
+    var asked = 0;
+    cleanUnusedPacks(() {
+      asked++;
+      throw const FileSystemException('지우기 실패', 'x', OSError('Denied', 13));
+    });
+    expect(asked, 1);
+  });
+
   group('백그라운드로 갈 때', () {
     test('체크포인트가 실패해도 자동 백업은 돈다', () async {
       final calls = <String>[];

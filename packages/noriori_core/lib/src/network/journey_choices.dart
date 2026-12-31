@@ -374,6 +374,13 @@ final class JourneyChoiceRun {
     yield* widen(budget);
     // 고리의 한쪽만 찾았으면 반대쪽도 찾는다. 노면전차처럼 갈림목이 많은 곳에서는 넓혀 찾기가 닿기 전에 찾기 수가 끝난다
     if (loops != null) {
+      // 가까운 쪽을 아직 찾지 못했으면 그것부터 찾는다. 갈아타는 길이 많은 도심에서는 넓혀 찾기의 차례가 방향마다 달라, 한 방향에서만 찾기 수가 먼저 끝난다
+      for (final near in loops.missing(from, to, [first, ...found])) {
+        if (loops.metersOf(near) > pick.cap) continue;
+        final way = search(altAsk.copy(only: {for (final step in near) _onlyKey(step.edge, step.route)}))?.journey;
+        yield null;
+        if (way != null && pick.sane(way) && loops.rideOf(way) != null && !found.any((other) => other.pathKey == way.pathKey)) found.add(way);
+      }
       for (final near in {first, ...found}.toList()) {
         final ride = loops.rideOf(near);
         final far = ride?.opposite;
@@ -964,7 +971,10 @@ final class _Pick {
     // 기본 후보 고르기: 줄기를 1번으로 올리면 늘 목록에 있고, 「갈림 역」 거르기에서도 빼지 않는다(화면 isolate의 기본 후보와 같아야 한다)
     final promote = lead?.pathKey;
     if (trunk != null && !has(trunk) && (promote != null || trunkSlot(trunk))) kept.add(JourneyChoice(trunk, ChoiceSlot.trunk));
-    final sorted = [for (final found in rounds) ...[...found]..sort(_byCost)];
+    // 비용이 같으면 덜 갈아타는 길이 먼저다. 칸 열로만 가르면 거꾸로 가는 질의에서 차례가 뒤집혀, 앉아서 가는 山手線이 두 번 갈아타는 길에 마지막 자리를
+    // 내준다(新大久保→東京, 둘 다 15.8 km)
+    int byCost(Journey x, Journey y) => x.cost != y.cost || transfersOf(x) == transfersOf(y) ? _byCost(x, y) : transfersOf(x) - transfersOf(y);
+    final sorted = [for (final found in rounds) ...[...found]..sort(byCost)];
     final fewer = [...rounds.first]..sort((x, y) {
         final by = transfersOf(x) - transfersOf(y);
         return by != 0 ? by : _byCost(x, y);
@@ -1156,6 +1166,28 @@ final class _Loops {
   }
 
   int metersOf(Iterable<CourseStep> steps) => steps.fold(0, (sum, step) => sum + network.edges[step.edge]!.meters);
+
+  /// 두 역이 함께 놓인 고리마다, [found]에 가까운 쪽으로 도는 길이 없으면 그 칸 열. 환승 없이 같은 역들을 지나는 길이 있으면 나란한 선로일 뿐이라
+  /// 없는 것으로 치지 않는다(天王寺–今宮의 関西本線).
+  List<List<CourseStep>> missing(String from, String to, List<Journey> found) {
+    final out = <List<CourseStep>>[];
+    for (final loop in _all) {
+      final ways = [for (final course in loop.courses) ?course.between(network, from, to)]..sort((a, b) => metersOf(a) - metersOf(b));
+      if (ways.isEmpty) continue;
+      final known = found.map(rideOf).nonNulls.any((ride) => ride.loop == loop && (ride.opposite == null || ride.meters <= metersOf(ride.opposite!)));
+      if (known) continue;
+      final near = {
+        for (final step in ways.first)
+          for (final node in [network.edges[step.edge]!.from, network.edges[step.edge]!.to]) network.groupOf(node),
+      }.where(network.isShownGroup).toSet();
+      final beside = found.where((journey) => rankingTransfers(network, journey) == 0).any((journey) {
+        final passed = {for (final nodes in _legNodes(network, journey)) ...nodes.map(network.groupOf)}.where(network.isShownGroup).toSet();
+        return passed.length == near.length && passed.containsAll(near);
+      });
+      if (!beside) out.add(ways.first);
+    }
+    return out;
+  }
 
   /// [journey]가 고리 하나를 환승 없이 한쪽으로 도는 길이면 그것, 아니면 null이다.
   _LoopRide? rideOf(Journey journey) => _rides.putIfAbsent(journey.pathKey, () {

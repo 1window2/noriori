@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/router.dart' show stationTargetOf;
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/notice_snack.dart' show noticeHeight, showNotice;
 import 'package:noriori/features/map/map_filters.dart' show noneFilter;
 import 'package:noriori/features/map/map_layer_ids.dart';
 import 'package:noriori/features/map/ui/map_home_panels.dart' show MapFilterChips, MapFloating;
@@ -12,6 +13,7 @@ import 'package:noriori/features/record/controller/station_detail_controller.dar
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/map_panel_look.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart' show LinePicker, LineSheet;
+import 'package:noriori/features/record/ui/station_body.dart' show StationSections;
 import 'package:noriori/features/record/ui/station_panel.dart';
 import 'package:noriori/features/record/ui/station_panel_detent.dart';
 import 'package:noriori/features/record/ui/station_visits.dart' show StationRecordStrip;
@@ -151,6 +153,42 @@ void main() {
     }
     await app.close();
   });
+
+  for (final (what, wait) in const [('곧바로', 0), ('60 ms 뒤', 60), ('140 ms 뒤', 140)]) {
+    testWidgets('굴린 채 펼친 패널을 접다가 $what 닫아도 끝까지 내려간다. 접힌 자리에 걸리지 않는다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      final rest = app.home.sheetHeight;
+      await app.tapStation(_shinjuku);
+      final half = app.height;
+      await app.expand();
+      await tester.drag(app._surface, const Offset(0, -260));
+      await app.settle();
+      final scroll = tester.state<ScrollableState>(find.descendant(of: find.byType(StationPanel), matching: find.byType(Scrollable)).first);
+      expect(scroll.position.pixels, greaterThan(100));
+      await tester.tap(find.byTooltip('역 상세 접기'));
+      await tester.pump();
+      if (wait > 0) await tester.pump(Duration(milliseconds: wait));
+      expect(scroll.position.isScrollingNotifier.value, isTrue, reason: '목록을 되감는 중이다');
+      // 지도의 빈 곳을 누른 것과 같이 패널에 손을 대지 않고 닫는다. 손을 대면 되감기가 먼저 멎는다
+      app.container.read(stationPanelProvider.notifier).close();
+      await app.settle(40);
+      expect(app.top, isNull);
+      expect(app.home.sheetHeight, rest);
+
+      // ✕를 눌러 닫아도 같고, 다시 열면 접힌 자리다
+      await app.tapStation(_shinjuku);
+      expect(app.height, closeTo(half, 1));
+      await app.expand();
+      await tester.drag(app._surface, const Offset(0, -260));
+      await app.settle();
+      await tester.tap(find.byTooltip('역 상세 접기'));
+      await tester.pump(Duration(milliseconds: wait));
+      await tester.tap(_close);
+      await app.settle(40);
+      expect(app.top, isNull);
+      await app.close();
+    });
+  }
 
   testWidgets('지도의 빈 곳을 누르면 닫히고, 선로를 누르면 닫히면서 노선 고르기가 뜬다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig);
@@ -447,6 +485,74 @@ void main() {
       await app.tapStation('n_harajuku');
       expect(app.height, greaterThan(tester.getRect(find.byType(StationRecordStrip)).bottom - app.top! + 20));
       expect(find.bySemanticsLabel('요약만 보기'), findsNothing);
+      await app.close();
+    });
+
+    testWidgets('알림이 뜨면 요약만 그만큼 비켜 올라가고, 접힘과 펼침은 제자리에서 목록 끝을 비운다. 지도는 어느 때도 움직이지 않는다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_shinjuku);
+      ScrollPosition list() => tester.state<ScrollableState>(find.descendant(of: find.byType(StationPanel), matching: find.byType(Scrollable)).first).position;
+      Future<double> notice() async {
+        showNotice(ScaffoldMessenger.of(tester.element(find.byType(StationPanel))), '방문 표시 해제', duration: const Duration(minutes: 1));
+        await app.settle(20);
+        expect(noticeHeight.value, greaterThan(40));
+        return noticeHeight.value;
+      }
+
+      Future<void> clear() async {
+        ScaffoldMessenger.of(tester.element(find.byType(StationPanel))).removeCurrentSnackBar();
+        await app.settle(20);
+        expect(noticeHeight.value, 0);
+      }
+
+      // 접힘
+      final half = app.height, map = app.home.sheetHeight, tools = app.toolBottom;
+      await notice();
+      expect(app.height, closeTo(half, 0.5));
+      expect((app.home.sheetHeight, app.toolBottom), (map, tools));
+      await clear();
+      expect(app.height, closeTo(half, 0.5));
+
+      // 요약
+      await app.flick(80, 900);
+      final peek = app.height, small = app.home.sheetHeight, low = app.toolBottom;
+      expect(peek, lessThan(half));
+      final lift = await notice();
+      expect(app.height, closeTo(peek + lift, 0.5));
+      expect(tester.getRect(find.byType(StationRecordStrip)).bottom, lessThanOrEqualTo(app.bottom - lift + 0.5), reason: '내 기록 띠가 알림 위에 있다');
+      expect(app.home.sheetHeight, closeTo(small, 0.5));
+      expect(app.toolBottom, closeTo(low, 0.5));
+      // 알림이 뜬 채로 펴고 접어도 접힘은 같은 높이다
+      await app.expand();
+      expect(app.height, closeTo(half, 0.5));
+      expect(app.home.sheetHeight, closeTo(map, 0.5));
+      await app.flick(80, 900);
+      expect(app.height, closeTo(peek + lift, 0.5));
+      await clear();
+      expect(app.height, closeTo(peek, 0.5));
+
+      // 펼침: 높이는 그대로이고 끝까지 굴리면 마지막 줄이 알림 위로 온다
+      await app.expand();
+      await app.expand();
+      final full = app.height, end = list().maxScrollExtent;
+      final room = await notice();
+      expect(app.height, closeTo(full, 0.5));
+      expect(list().maxScrollExtent, closeTo(end + room, 0.5));
+      list().jumpTo(list().maxScrollExtent);
+      await app.settle(4);
+      expect(tester.getRect(find.byType(StationSections)).bottom, lessThanOrEqualTo(app.bottom - room + 0.5));
+      await clear();
+      await app.close();
+    });
+
+    testWidgets('요약 자리가 없는 역도 알림이 떴다고 올라가지 않고, 방문 토글은 알림에 가리지 않는다', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, statusBar: 24);
+      await app.tapStation(_hamada);
+      final half = app.height;
+      showNotice(ScaffoldMessenger.of(tester.element(find.byType(StationPanel))), '방문 표시 해제', duration: const Duration(minutes: 1));
+      await app.settle(20);
+      expect(app.height, closeTo(half, 0.5));
+      expect(app.bottom - tester.getRect(find.byType(StationRecordStrip)).bottom, greaterThanOrEqualTo(noticeHeight.value));
       await app.close();
     });
 

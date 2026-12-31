@@ -4,6 +4,8 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as s3;
 
+import '../pack/pack_folder.dart' show isNoSpaceCode;
+
 /// `user.sqlite` 파일 자체를 다루는 곳. 열어 보고, 사본을 만들고, 격리한다.
 final class UserDbFile {
   const UserDbFile(this.file, {required this.quarantine});
@@ -143,12 +145,12 @@ final class UserDbFile {
       if (code == s3.SqlError.SQLITE_CORRUPT || code == s3.SqlError.SQLITE_NOTADB) {
         return const UserDbCorrupt();
       }
-      return UserDbUnavailable(e.message);
+      return UserDbUnavailable(e.message, noSpace: code == s3.SqlError.SQLITE_FULL);
     } on FormatException {
       // SQLite의 답에 UTF-8이 아닌 글자가 섞였다(망가진 스키마의 표 이름 등). 권한·공간 오류의 글은 늘 ASCII다
       return const UserDbCorrupt();
     } on FileSystemException catch (e) {
-      return UserDbUnavailable(e.message);
+      return UserDbUnavailable(e.message, noSpace: isNoSpaceCode(e.osError?.errorCode));
     } finally {
       db?.close();
     }
@@ -175,6 +177,14 @@ final class UserDbFile {
     final db = s3.sqlite3.open(file.path, mode: s3.OpenMode.readWrite);
     try {
       db.execute('VACUUM INTO ?', [temp.path]);
+    } on Object {
+      // 쓰다 만 사본이 남으면 모자란 공간을 더 차지한다. 지우지 못해도 처음 오류를 알린다
+      try {
+        temp.deleteSync();
+      } on FileSystemException {
+        // 만들기도 전에 실패했거나, 다음 시도가 지운다
+      }
+      rethrow;
     } finally {
       db.close();
     }

@@ -260,8 +260,8 @@ class StationPanel extends ConsumerStatefulWidget {
   ConsumerState<StationPanel> createState() => _StationPanelState();
 }
 
-/// 패널이 멈추는 높이(dp).
-typedef _Stops = ({double? peek, double half, double full, double box, bool toTop});
+/// 패널이 멈추는 높이(dp). [lift]는 [peek] 가운데 알림을 비켜 올라간 몫이다.
+typedef _Stops = ({double? peek, double lift, double half, double full, double box, bool toTop});
 
 class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerProviderStateMixin implements PanelSurface {
   static const _barHeight = 56.0;
@@ -284,7 +284,8 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   /// 큰 역 이름의 아래 끝(내용 맨 위에서).
   double _titleBottom = 0;
 
-  /// 떠 있는 알림의 높이. 그만큼 올라가 방문 토글을 가리지 않는다.
+  /// 떠 있는 알림의 높이. 요약은 그만큼 올라가 방문 토글을 가리지 않는다. 접힘과 펼침은 제자리를 지키고 목록 끝에 그만큼의 빈 자리를 둔다:
+  /// 접힌 패널까지 올리면 지도의 고른 역이 가리고, 누르려던 줄이 손끝에서 달아난다.
   double _notice = 0;
 
   _Stops? _stops;
@@ -307,6 +308,9 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
   /// 고른 역이 바뀐 차례. 다 내려간 뒤의 마무리([_dismissed])가 그사이 새로 고른 역을 닫지 않게 견준다
   int _targets = 0;
 
+  /// 접으려고 목록을 되감는 동안([_collapse]) 닫거나 역을 바꾸거나 손을 대면 늘린다. 그 접기는 버린다
+  int _collapseGen = 0;
+
   bool get _expandable => _stops != null && _stops!.full - _stops!.half > 0.5;
   bool get _summarizable => _stops?.peek != null;
 
@@ -323,6 +327,14 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
         StationPanelDetent.half => _stops!.half,
         StationPanelDetent.full => _stops!.full,
       };
+
+  /// 높이 [px]에서 알림을 비켜 올라간 몫. 요약에서는 [_Stops.lift]이고 접힘까지 가는 동안 0으로 준다. 지도와 그 단추는 이만큼 따라 올라가지 않는다.
+  double _liftAt(double px) {
+    final stops = _stops!;
+    final peek = stops.peek;
+    if (peek == null || stops.lift == 0 || px >= stops.half) return 0;
+    return px <= peek ? stops.lift : stops.lift * (stops.half - px) / (stops.half - peek);
+  }
 
   @override
   void initState() {
@@ -347,6 +359,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     // 스포트라이트에서 돌아왔다. 감춰진 채 그대로 있었어도 떠 둔 자리를 받는다
     final back = old.hidden && !widget.hidden ? ref.read(spotlightReturnProvider).take<StationPanelDetent>(StationPanel.returnKey) : null;
     final target = widget.target;
+    if (target != old.target) _collapseGen++;
     if (target == null) {
       if (old.target != null) _goTo(0);
       return;
@@ -414,7 +427,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
       return;
     }
     final px = this.px;
-    void moving() => widget.onMoving(math.max(0, math.min(px, stops.half) - _notice));
+    void moving() => widget.onMoving(math.max(0, math.min(px, stops.half) - _liftAt(px)));
     if (_motion.held || _motion.moving) return moving();
     if (px <= 0.5) {
       if (_opened) _dismissed();
@@ -427,7 +440,8 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     _opened = true;
     if (_barHeld) setState(() => _barHeld = false);
     if (!_full) _base = _at;
-    widget.onSettled(_heightOf(_base) - _notice);
+    final height = _heightOf(_base);
+    widget.onSettled(math.max(0, height - _liftAt(height)));
   }
 
   /// 다 내려갔다. 끌어 내려 닫았으면 고른 역도 놓는다.
@@ -482,16 +496,23 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     if (_expandable && !_full) _settleAt(StationPanelDetent.full);
   }
 
-  /// 접는다. 굴린 내용을 먼저 맨 위로 되돌려 접힌 패널이 머리글부터 보이게 한다.
+  void _grab(PointerDownEvent event) {
+    _collapseGen++;
+    _motion.touched(event);
+  }
+
+  /// 접는다. 굴린 내용을 먼저 맨 위로 되돌려 접힌 패널이 머리글부터 보이게 한다. 그사이 닫혔거나 손이 닿았으면 접지 않는다:
+  /// 닫히며 내려가던 것을 끊고 접힌 자리에 세우면, 고른 역이 없어 누를 수도 닫을 수도 없는 패널이 남는다.
   Future<void> _collapse([StationPanelDetent to = StationPanelDetent.half]) async {
     final scroll = _scroll;
+    final gen = ++_collapseGen;
     if (scroll != null && scroll.hasClients && scroll.offset > 0) {
       if (MediaQuery.disableAnimationsOf(context)) {
         scroll.jumpTo(0);
       } else {
         await scroll.animateTo(0, duration: const Duration(milliseconds: 160), curve: Curves.easeOut);
       }
-      if (!mounted) return;
+      if (!mounted || gen != _collapseGen || widget.target == null || _gone || _motion.held) return;
     }
     _settleAt(to);
   }
@@ -519,17 +540,19 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
     final height = box.maxHeight;
     final cap = math.max(1.0, height - statusBar);
     final top = _top;
-    if (top == null) return (peek: null, half: 0, full: cap, box: height, toTop: false);
-    var all = math.min(top + _rest + _notice, cap);
-    var half = math.min(math.min(top, height * StationPanel.halfShare) + _notice, all);
+    if (top == null) return (peek: null, lift: 0, half: 0, full: cap, box: height, toTop: false);
+    var all = math.min(top + _rest, cap);
+    var half = math.min(math.min(top, height * StationPanel.halfShare), all);
     if (all - half < detentFullReach) {
       half = all;
     } else if (height - all < statusBar + (widget.overlay?.value ?? 0)) {
       // 검색창·칩 가운데에 걸쳐 멈추면 칩이 반으로 잘려 보인다. 위까지 다 덮는다
       all = cap;
     }
-    final peek = switch (_summary) { final summary? => math.min(summary + _notice, half), null => half };
-    return (peek: half - peek < detentPeekReach ? null : peek, half: half, full: all, box: height, toTop: all >= cap - 0.5);
+    // 요약 자리가 있는지는 알림과 상관없다. 알림이 떴다고 자리가 없어지면 패널이 접힘으로 올라간다
+    final summary = math.min(_summary ?? half, half);
+    final peek = half - summary < detentPeekReach ? null : math.min(summary + _notice, half);
+    return (peek: peek, lift: peek == null ? 0 : peek - summary, half: half, full: all, box: height, toTop: all >= cap - 0.5);
   }
 
   @override
@@ -579,7 +602,7 @@ class _StationPanelState extends ConsumerState<StationPanel> with SingleTickerPr
               WidgetsBinding.instance.addPostFrameCallback((_) => _retarget());
             }
             return Listener(
-              onPointerDown: _motion.touched,
+              onPointerDown: _grab,
               onPointerMove: _motion.dragged,
               onPointerUp: _lifted,
               onPointerCancel: _lifted,

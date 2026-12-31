@@ -471,7 +471,7 @@ class _DateBand extends StatelessWidget {
       );
 }
 
-/// 고른 구간의 요약: 노선 색 띠와 「노선 n · 같은 열차로 직통」(노선이 하나면 「노선 1」). 누르면 노선마다 한 줄씩 거리를 펼치고, 연결선·지선은 그 줄의
+/// 고른 구간의 요약: 노선 색 띠와 「노선 n개 · 같은 열차로 직통」(노선이 하나면 「노선 1개」). 누르면 노선마다 한 줄씩 거리를 펼치고, 연결선·지선은 그 줄의
 /// 덧말로 적는다.
 class _RouteSummary extends ConsumerWidget {
   const _RouteSummary({required this.state, required this.expanded, required this.onToggle});

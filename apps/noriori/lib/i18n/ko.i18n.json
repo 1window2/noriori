@@ -114,10 +114,10 @@
       "other": "통과 $n"
     },
     "stations": {
-      "other": "역 $n"
+      "other": "역 $n곳"
     },
     "lines": {
-      "other": "노선 $n"
+      "other": "노선 $n개"
     }
   },
   "record": {
@@ -164,7 +164,7 @@
     "currentLabel": "현재 노선 전체",
     "closedLabel": "폐지된 구간",
     "of": "$km km 중",
-    "lineCount": "노선 $num / $den",
+    "lineCount": "노선 $num / $den개",
     "completeCount": "완주 $num",
     "filter": {
       "all": "전체",
@@ -334,7 +334,7 @@
     "dateUnknownHint": "날짜 모름 · 역은 모든 시기, 직통·환승은 마지막 상태",
     "datePick": "달력에서 고르기",
     "dateToday": "오늘",
-    "dateBad": "날짜 형식 오류",
+    "dateBad": "날짜 형식 오류 · 예: 2015, 2015-03, 2015-03-14",
     "dateTooEarly": "${year}년 이후 날짜만 가능",
     "apply": "적용",
     "cancel": "취소",
@@ -850,9 +850,9 @@
     "elsewhere": "다른 역에서 승하차 · 여러 노선 한 번에 기록",
     "missedLine": "$line $km km",
     "missed": "$lines 미승차",
-    "oneLine": "노선 1",
+    "oneLine": "노선 1개",
     "through": {
-      "other": "노선 $n · 같은 열차로 직통"
+      "other": "노선 $n개 · 같은 열차로 직통"
     },
     "maybeRunning": "해당일 운행 여부 미확인",
     "beforeConfirmed": "확인된 기간보다 앞",
@@ -1071,7 +1071,7 @@
     "pickService": "운행 계통 고르기",
     "changeService": "바꾸기",
     "servicesCount": {
-      "other": "계통 $n"
+      "other": "계통 $n개"
     },
     "serviceTitle": "이 구간의 운행 계통",
     "serviceNote": "표시용 · 기록 노선은 그대로",
@@ -1084,9 +1084,11 @@
     "serviceBundled": "$range 구간도 함께 $name",
     "noneHint": "경로 미선택 · 경로를 누르면 선택",
     "noRoute": "경로 미선택",
-    "otherRoutes": "다른 경로 $n",
+    "otherRoutes": {
+      "other": "다른 경로 $n개"
+    },
     "sameAsFirst": {
-      "other": "1번과 같음 · 노선 $n"
+      "other": "1번과 같음 · 노선 $n개"
     },
     "linesShow": "노선 이름 보기",
     "linesHide": "노선 이름 접기",
@@ -1097,7 +1099,7 @@
       "other": "$n개 역"
     },
     "linesCount": {
-      "other": "노선 $n"
+      "other": "노선 $n개"
     },
     "candidate": "${n}번 후보",
     "stopBoard": "승차",
@@ -1305,7 +1307,7 @@
     "daysLeft": "D-$n",
     "legend": "곧 탈 구간",
     "dateNote": "그날 0시(JST)부터 탄 기록",
-    "exactDay": "앞으로 탈 기록은 하루까지 입력",
+    "exactDay": "예정은 연월일까지 입력",
     "tooFar": "1년 뒤까지 입력",
     "save": "예정 저장",
     "added": "예정 추가",

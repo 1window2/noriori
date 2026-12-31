@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/spotlight_provider.dart' show exitSpotlight;
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/confirm_delete.dart';
@@ -16,6 +17,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/browse_controller.dart' show RecordView, recordViewProvider;
 import '../controller/edit_route_rules.dart';
 import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
@@ -665,10 +667,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (daysLeft != null && mounted) {
       final ticket = _plannedTicket(journey, rides, name: name ?? nameOr(labels.first.line, journey.legs.first.lineId), labels: labels, daysLeft: daysLeft, back: back);
       await showSavedRide(context, messenger, ticket, change, ref.read(recordCommandsProvider));
-      if (mounted) router.go('/record');
+      if (mounted) _toRecord(router);
       return;
     }
-    if (mounted) router.go('/record');
+    if (mounted) _toRecord(router);
     final count = rides.length;
     // 저장하며 뗀 열차가 있으면 함께 알린다
     final kept = {for (final ride in rides) ?ride.namedTrainId?.value};
@@ -679,6 +681,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       undoLabel: t.record.undo,
       onUndo: () => commands.undo(change),
     );
+  }
+
+  /// 저장을 마치고 기록 탭의 「탑승 기록」으로 간다. 노선 목록이 보이면 방금 저장한 기록을 찾아야 했다. 스포트라이트에서 연 화면이면 그 스포트라이트도 끝낸다.
+  void _toRecord(GoRouter router) {
+    exitSpotlight(ref);
+    ref.read(recordViewProvider.notifier).set(RecordView.rides);
+    router.go('/record');
   }
 
   /// 앞날로 저장한 경로의 곧 탈 승차권. 여러 노선이면 「첫 노선 외 n」이고 왕복이면 두 길을 더한 km다.

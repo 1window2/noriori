@@ -5,12 +5,14 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
+import '../../../app/spotlight_provider.dart' show exitSpotlight;
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/browse_controller.dart' show RecordView, recordViewProvider;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'complete_card.dart';
@@ -139,6 +141,10 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
         if (widget.returnBack) {
           router.pop();
         } else {
+          // 스포트라이트의 「기록하기」로 연 화면이면 지도에 남은 대상도 끝낸다
+          exitSpotlight(ref);
+          // 노선 목록을 보던 기록 탭도 방금 저장한 기록이 있는 「탑승 기록」으로 연다. 여러 노선 한 번에 기록과 같다
+          ref.read(recordViewProvider.notifier).set(RecordView.rides);
           router.go('/record');
         }
       case SaveUnridable():

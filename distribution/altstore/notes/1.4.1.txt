@@ -1,0 +1,32 @@
+Fixes for Map Spotlight and the station panel, quicker date entry, and more dates and stops confirmed from original sources.
+
+IMPROVED
+
+Map and Spotlight
+• Transfer stations you haven't ridden to stay visible while you zoom out
+• The platform you came from is ringed at large stations with several groups of platforms
+• The Chikuhi Line now shows Meinohama and Imari as its ends, on the map and on its line page
+• Closed stations and platforms no longer cover the ones open today, and the ring around a closed station appears together with its dot
+• In Spotlight, station names match the day you're looking at
+• Spotlight ends once you save a ride you started from it
+
+Station Panel
+• Closing the panel while it is folding no longer leaves it stuck halfway
+• The half-open panel stays where it is when a message appears, so the station and the line rows don't move under your finger
+• At stations with both JR and other lines, the visit buttons are now labelled Visited
+• The Save ride button on the Spotlight card lines up with the rest of the card
+
+Rides
+• Saving a multi-line route opens the Rides tab
+• The date field opens the number keyboard and takes dates without hyphens, such as 20150314
+• When a date can't be read, the message shows how to write it
+• Yamanote Line routes take the direct way round in both directions, and equal routes prefer fewer transfers
+• Korean and Japanese counts of lines, services and routes no longer look like line numbers
+
+Data Edition 2026-12-31.4
+• The direction of all 2,013 branches and the readings of all stations open today are confirmed
+• Opening dates of 48 sections and 55 stops revised from original records
+• Original sources now back the track gauge of 93 more lines in use today
+• Start dates added for more through services, and 10 pairs of former one-way loops confirmed
+• Stops corrected for the S-TRAIN, Ai Yoshinogawa, SATONO, Tsukin Liner and Trans Kyushu, and 8 trains confirmed from original sources
+• 2 more former station sites placed on the map

@@ -48,6 +48,9 @@ class StationLineList extends ConsumerWidget {
   }
 
   /// 줄을 누르면 열리는 것을 지도에 비춘다. 닫힌 노선은 이 역에 서던 마지막 날의 모습이다. 열람 전용 역은 지도에 점이 없어 기준역이 없다.
+  ///
+  /// 그날을 쓸 수 없으면 지금 모습이고, 이 역은 경로 밖의 기준역(흐린 고리)으로 보인다: 승객을 받은 적이 해마다 잠깐뿐인 역(黒部峡谷 猫又·笹平)은
+  /// 마지막 날이 없고, 기준일 전에 끝난 역(屯鶴峰)은 [Network.rideDate]가 그날을 날짜 모름으로 읽는다.
   void _showOnMap(BuildContext context, WidgetRef ref, SpotlightRef target, {required String node, String? lastDay, String? routeId, bool dateUnknown = false}) => openSpotlight(
         context,
         ref,

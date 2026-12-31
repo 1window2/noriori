@@ -11,6 +11,33 @@ void main() {
       expect(parseDateInput('2024-02-29'), '2024-02-29');
     });
 
+    test('붙임표 없이 숫자만 쓴 하루와 달도 받는다', () {
+      expect(parseDateInput('20150314'), '2015-03-14');
+      expect(parseDateInput(' 20240229 '), '2024-02-29');
+      expect(parseDateInput('201503'), '2015-03-XX');
+      expect(parseDateInput('199812'), '1998-12-XX');
+      expect(parseRideInput('20261224', today: '2026-12-22', horizon: '2027-12-22'), '2026-12-24');
+      // 달력에 없는 날과 달, 두 자리 해로도 읽히는 여섯 자리(2012-11 또는 2020-12-11), 다른 길이는 받지 않는다
+      for (final bad in ['20230229', '20151301', '20150300', '201513', '201500', '201211', '150314', '2015031', '201503141', '2015-0314', '201503-14']) {
+        expect(() => parseDateInput(bad), throwsFormatException, reason: bad);
+      }
+    });
+
+    test('손으로 쓴 세 자리 숫자는 연대다. 파일의 세 자리는 받지 않는다', () {
+      for (final (typed, want) in const [('198', '198X-XX-XX'), (' 202 ', '202X-XX-XX'), ('198X', '198X-XX-XX'), ('1985', '1985-XX-XX')]) {
+        expect(parseTypedDate(typed), want, reason: typed);
+        expect(parseRideInput(typed, today: '2026-12-31'), want, reason: typed);
+      }
+      expect(parseTypedDate(''), isNull);
+      // 앞날의 연대와 그 밖의 짧은 숫자는 그대로 막는다
+      expect(() => parseRideInput('203', today: '2026-12-31', horizon: '2027-12-31'), throwsFormatException);
+      for (final bad in ['19', '1', '19a', '-98']) {
+        expect(() => parseTypedDate(bad), throwsFormatException, reason: bad);
+      }
+      expect(() => parseDateInput('198'), throwsFormatException);
+      expect(() => fileDate('198'), throwsFormatException);
+    });
+
     test('화면에는 쓴 그대로 보인다', () {
       String label(String raw) => dateLabel(raw, decade: (year) => '$year년대');
       expect(label('2015-03-14'), '2015.3.14');

@@ -119,7 +119,9 @@ String? stationLineLastDay(Network network, String node, String lineId, {Iterabl
       String? stopEnd;
       var stopOpen = false;
       for (final stop in stops) {
-        final end = stop.period.ended ? stop.period.toLo : openStopGap(null, stop)?.fromLo;
+        // 여닫은 때가 겹치는 범위인 역(1954-08 임시역)은 끝의 이른 쪽이 여는 날이라 그 전날에는 아직 없다. 가장 이른 첫날까지는 선 것으로 본다
+        final NetPeriod(:fromLo, :toLo, :ended, :startUnknown) = stop.period;
+        final end = !ended ? openStopGap(null, stop)?.fromLo : startUnknown ? toLo : later(toLo, dayAfter(fromLo));
         if (end == null) {
           stopOpen = true;
         } else if (stopEnd == null || end.compareTo(stopEnd) > 0) {

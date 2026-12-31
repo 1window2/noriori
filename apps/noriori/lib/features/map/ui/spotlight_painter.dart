@@ -28,6 +28,9 @@ typedef SpotlightScene = ({
   String? picked,
   Network network,
   Map<String, String> names,
+
+  /// [names]를 읽은 날. 지금 이름이면 null이다.
+  String? day,
   AppTokens tokens,
   AppLocale language,
   double ratio,
@@ -98,10 +101,10 @@ final class SpotlightPainter {
   /// 대상의 선·역·기준역을 그린다.
   Future<void> draw(SpotlightCanvas canvas, SpotlightScene scene, {required List<String> suffixes}) async {
     _drawn = true;
-    final (:shape, :places, :picked, :network, :names, :tokens, :language, :ratio) = scene;
+    final (:shape, :places, :picked, :network, :names, :day, :tokens, :language, :ratio) = scene;
     final dark = isDarkMapTokens(tokens);
     final anchor = shape.anchorHasPosition ? shape.matchedAnchorNodeId ?? shape.anchorNodeId : null;
-    final pill = anchor == null ? '' : spotPillImage(anchor, shape.anchorRole, dark: dark, language: language.languageCode, ratio: ratio);
+    final pill = anchor == null ? '' : spotPillImage(anchor, shape.anchorRole, dark: dark, language: language.languageCode, ratio: ratio, day: day);
     // 그림을 다 올린 뒤에 그 이름을 쓰는 출처와 속성을 보낸다
     var pictured = true;
     if (anchor != null) {

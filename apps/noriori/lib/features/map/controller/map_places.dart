@@ -23,8 +23,8 @@ final class MapPlaces {
     return [for (final MapEntry(:key, :value) in at.entries) (node: key, lat: value.$1, lon: value.$2, name: names[key] ?? '')];
   }
 
-  /// 지금 언어의 역 이름.
-  Future<Map<String, String>> namesOf(Iterable<String> nodes) => _ref.read(packReaderProvider).nodeNames(nodes);
+  /// 지금 언어의 역 이름. [date]를 주면 그날의 이름이다.
+  Future<Map<String, String>> namesOf(Iterable<String> nodes, {String? date}) => _ref.read(packReaderProvider).nodeNames(nodes, date: date);
 
   /// 역 하나의 좌표 (위도, 경도). 없으면 null이다.
   Future<(double, double)?> positionOf(String node) async =>

@@ -1,0 +1,18 @@
+{
+ "설명": "사업자별 현행 km가 노리츠부시 표와 다른 까닭을 확인한 회사. diff는 확인한 때의 「우리 값 − 표의 값」(km)이고, 지금 차이가 이 값과 0.15 넘게 다르면 tools/status.py가 「설명 못 한 차이」로 센다. DB 값은 바꾸지 않는다",
+ "rows": [
+  {"operator": "o_jr_east", "diff": -38.4, "why": "재난 운휴로 분모 밖인 津軽線 蟹田–三厩 28.8 + 久留里線 久留里–上総亀山 9.6. 대조표는 운휴 구간도 셈"},
+  {"operator": "o_keisei_electric_railway", "diff": -7.1, "why": "우리 값 186.3 = 회사 요람 152.3(https://www.keisei.co.jp/keisei/quality/image/youran2021.pdf) + 옛 新京成 26.5 + 두 노선이 겹쳐 요람에서 한 번만 센 7.5(東成田線 6.0, 成田空港線 1.5). 대조표는 東成田線 7.1을 두 번 셈"},
+  {"operator": "o_tobu_railway", "diff": -1.3, "why": "우리 값 463.3은 회사 요람의 영업 km와 같음(https://tobu.co.jp/pdf/corporation/book_all.pdf)"},
+  {"operator": "o_nagoya_railroad", "diff": -1.2, "why": "우리 값 444.2는 위키백과 名古屋鉄道가 회사 120년사와 민영철도협회를 인용한 영업 km와 같음"},
+  {"operator": "o_toyohashi_railroad", "diff": -0.4, "why": "우리 값 23.4 = 渥美線 18.0 + 東田本線 5.4, 회사 개요와 같음(https://www.toyotetsu.com/company/profile.html)"},
+  {"operator": "o_yokohama_exposition_association", "diff": -2.1, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_hsst", "diff": -0.5, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_yokohama_sk", "diff": -0.7, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_japan_world_exposition_association", "diff": -4.3, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_okinawa_ocean_expo_association", "diff": -1.4, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_aichi_expo_association", "diff": -1.6, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_yomiuriland", "diff": -2.9, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"},
+  {"operator": "o_asian_pacific_expo_association", "diff": -0.8, "why": "기준일에 다니는 노선이 없는 회사(끝난 박람회·유원지의 노선). 대조표는 폐지한 노선의 km를 남겨 둠"}
+ ]
+}

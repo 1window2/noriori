@@ -139,6 +139,41 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('환승역에서 폐역과 지금 역의 승강장·통합 노드가 함께 눌리면 지금 것이고, 폐역 것만 눌려도 열린다', skip: noPack != null, (tester) async {
+    final first = await start(tester);
+    first.styleLoaded();
+    await waitUntil(tester, () => first.moves.isNotEmpty);
+    await rest(tester);
+    final tapped = <List<String>>[];
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: appTheme(Brightness.light),
+            home: Scaffold(body: MapHomeScreen(onFeature: (feature) => tapped.add(feature.nodes))),
+          ),
+        ),
+      ),
+    );
+    await rest(tester);
+    Map<Object?, Object?> platform(String node, int closed) => {
+          'properties': {'nodes': node, 'closed': closed},
+        };
+    for (final (features, want) in [
+      ({platformClosedLayer: [platform('n_old', 1)], platformLayer: [platform('n_now', 0)]}, 'n_now'),
+      ({platformClosedLayer: [platform('n_old', 1)]}, 'n_old'),
+      ({hubNodeClosedLayer: [platform('n_old', 1)], hubNodeLayer: [platform('n_now', 0)]}, 'n_now'),
+      ({hubNodeClosedLayer: [platform('n_old', 1)]}, 'n_old'),
+    ]) {
+      fakeMaps.last.features = features;
+      fakeMaps.last.onMapClickPlatform({'point': const math.Point<double>(100, 300), 'latLng': const LatLng(35, 135)});
+      await rest(tester);
+      expect(tapped.last, [want]);
+    }
+    await close(tester);
+  });
+
   testWidgets('스타일을 읽는 사이에 켠 단독 보기는 전국 보기가 덮지 않는다', skip: noPack != null, (tester) async {
     final map = await start(tester);
     solo(line('야마노테선'));

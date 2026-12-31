@@ -22,8 +22,7 @@
 },
 "r_kokudo_line_kobe_city": {
 "start": [
-"n_sannomiyahanshimmae",
-"n_sannomiyahankyumae"
+"n_sannomiyahanshimmae"
 ]
 },
 "r_hobara_line": {"start": ["n_nagaokatamachi"]},

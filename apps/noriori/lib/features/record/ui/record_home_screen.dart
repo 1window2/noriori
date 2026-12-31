@@ -74,6 +74,8 @@ class RecordAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FloatingActionButton(
+        // 스포트라이트를 끝내고 돌아오는 사이에는 옛 기록 화면과 새 기록 화면이 함께 떠 있어 기본 표식이 겹친다
+        heroTag: null,
         tooltip: context.t.record.add,
         onPressed: () => context.push('/search'),
         child: const Icon(Icons.add, size: 28),

@@ -349,7 +349,7 @@
     "dateUnknownHint": "Date unknown: stations from all eras, connections as they last were",
     "datePick": "Pick from calendar",
     "dateToday": "Today",
-    "dateBad": "Invalid date",
+    "dateBad": "Invalid date · e.g. 2015, 2015-03, 2015-03-14",
     "dateTooEarly": "${year} or later",
     "apply": "Apply",
     "cancel": "Cancel",
@@ -1131,7 +1131,10 @@
     "serviceBundled": "$range also set to $name",
     "noneHint": "No route chosen · Tap a route",
     "noRoute": "No route chosen",
-    "otherRoutes": "Other routes $n",
+    "otherRoutes": {
+      "one": "$n other route",
+      "other": "$n other routes"
+    },
     "sameAsFirst": {
       "one": "Same as 1 · $n line",
       "other": "Same as 1 · $n lines"
@@ -1358,7 +1361,7 @@
     "daysLeft": "D-$n",
     "legend": "Upcoming",
     "dateNote": "Counts as ridden from 0:00 JST that day",
-    "exactDay": "Planned rides need an exact day",
+    "exactDay": "Planned rides need a full date",
     "tooFar": "Up to 1 year ahead",
     "save": "Save plan",
     "added": "Plan added",

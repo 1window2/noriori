@@ -48452,6 +48452,9 @@
 - {"entity_type": "node", "id": "n_shimotsuke_hanaoka", "lang": "ja", "text": "下野花岡", "source": "hand", "valid_to": "1990-12-01", "kana": "しもずけはなおか", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_shimotsuke_hanaoka", "lang": "ko", "text": "시모즈케하나오카", "source": "rule", "valid_to": "1990-12-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shimotsuke_hanaoka", "lang": "en", "text": "Shimozuke-Hanaoka", "source": "rule", "valid_to": "1990-12-01"}
+- {"entity_type": "node", "id": "n_meiden_kakamigahara", "lang": "ja", "text": "名電各務原", "source": "hand", "valid_to": "1965-10-01", "kana": "めいでんかがみはら", "reading_source": "hand:old_names"}
+- {"entity_type": "node", "id": "n_meiden_kakamigahara", "lang": "ko", "text": "메이덴카가미하라", "source": "rule", "valid_to": "1965-10-01", "checked": "2026-12-31"}
+- {"entity_type": "node", "id": "n_meiden_kakamigahara", "lang": "en", "text": "Meiden Kagamihara", "source": "rule", "valid_to": "1965-10-01"}
 - {"entity_type": "node", "id": "n_omoshiroyama_kogen", "lang": "ja", "text": "面白山", "source": "wikipedia", "valid_to": "1988-03-13", "kana": "おもしろやま", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_omoshiroyama_kogen", "lang": "ko", "text": "오모시로야마", "source": "rule", "valid_to": "1988-03-13", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_omoshiroyama_kogen", "lang": "en", "text": "Omoshiroyama", "source": "rule", "valid_to": "1988-03-13"}
@@ -50406,9 +50409,9 @@
 - {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "ja", "text": "大坪町", "source": "hand", "valid_to": "1951-03-28", "kana": "おおつぼまち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "ko", "text": "오츠보마치", "source": "rule", "valid_to": "1951-03-28", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "en", "text": "Otsubomachi", "source": "rule", "valid_to": "1951-03-28"}
-- {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "ja", "text": "向野", "source": "hand", "valid_from": "1951-03-28", "valid_to": "[1951-04-01..1959-03-31]", "kana": "むかいの", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "ko", "text": "무카이노", "source": "rule", "valid_from": "1951-03-28", "valid_to": "[1951-04-01..1959-03-31]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "en", "text": "Mukaino", "source": "rule", "valid_from": "1951-03-28", "valid_to": "[1951-04-01..1959-03-31]"}
+- {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "ja", "text": "向野", "source": "hand", "valid_from": "1951-03-28", "valid_to": "[1957-04-20..1959-03-31]", "kana": "むかいの", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "ko", "text": "무카이노", "source": "rule", "valid_from": "1951-03-28", "valid_to": "[1957-04-20..1959-03-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shikinochugakkomae", "lang": "en", "text": "Mukaino", "source": "rule", "valid_from": "1951-03-28", "valid_to": "[1957-04-20..1959-03-31]"}
 - {"entity_type": "node", "id": "n_nishi_namerikawa", "lang": "ja", "text": "水橋口", "source": "hand", "valid_to": "1958-10-02", "kana": "みずはしぐち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_nishi_namerikawa", "lang": "ko", "text": "미즈하시구치", "source": "rule", "valid_to": "1958-10-02", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishi_namerikawa", "lang": "en", "text": "Mizuhashiguchi", "source": "rule", "valid_to": "1958-10-02"}

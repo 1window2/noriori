@@ -262,6 +262,20 @@ void main() {
     });
   }
 
+  for (final (width, scale) in const [(390.0, 1.0), (320.0, 1.2)]) {
+    testWidgets('카드의 오른쪽 끝: 「기록하기」가 구분선·경로 띠와 같은 선에 선다 ($width × $scale)', skip: noPack != null, (tester) async {
+      final app = await pumpStationApp(tester, rig, size: Size(width, 844), scale: scale);
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kyoto'));
+      final card = tester.getRect(find.byType(MapSpotlightCard)), strip = tester.getRect(keyed('spotlight-strip'));
+      // 단추의 판을 잰다. 누르는 자리의 여백은 뺀다
+      final button = tester.getRect(find.descendant(of: keyed('spotlight-record'), matching: find.byType(Material)).first);
+      expect(button.right, closeTo(strip.right, 0.5));
+      expect(card.right - button.right, closeTo(strip.left - card.left, 0.5));
+      expect(tester.takeException(), isNull);
+      await app.close();
+    });
+  }
+
   testWidgets('카드: 노선은 기호와 역 수, 열차는 기호 없이 정차·통과 수. 좌표 없는 기준역은 다시 맞추지 않는다', skip: noPack != null, (tester) async {
     await onMap(tester, (app) async {
       await app.spot(const MapSpotlightTarget(ref: _sanyo, anchorNodeId: 'n_hiroshima'));
@@ -700,6 +714,151 @@ void main() {
       expect(dots(), isNot(contains('마시케')));
       expect(dots(), isNotEmpty);
       expect(app.map.visible[soloStationDotLayer], isTrue);
+    });
+  });
+
+  /// 노선 [line]을 [anchor]에서 비춘 것.
+  Future<(SpotlightShape, SpotlightPlan)> planOf(String line, String anchor, {String? day}) async {
+    final container = rig.container();
+    addTearDown(container.dispose);
+    final resolver = await container.read(spotlightResolverProvider.future), places = await container.read(spotPlacesProvider.future);
+    final shape = resolver.resolve(SpotLine(line), day: day == null ? null : DateSpan.parse(day), anchorNodeId: anchor)!;
+    return (shape, SpotlightPlan.of(shape, network: rig.network, tokens: AppTokens.light, places: places));
+  }
+
+  group('승강장이 여럿인 환승역의 기준역 승강장', () {
+    Object cluster(String hub, String cluster, {String sc = 'a'}) => [
+          'all',
+          ['!=', ['coalesce', ['get', 'sc'], ''], sc],
+          ['==', ['get', 'sh'], hub],
+          ['==', ['get', 'c'], cluster],
+        ];
+
+    test('제 승강장이 적힌 노선은 그 승강장, 적히지 않은 노선은 나머지가 함께 쓰는 승강장 하나만 두른다', skip: noPack, () async {
+      for (final (line, node, own) in const [
+        ('l_green_line', 'n_center_kita', '|l_green_line'),
+        ('l_yokohama_subway_line_3', 'n_center_kita', ''),
+        ('l_uetsu_main_line', 'n_akita', '|l_uetsu_main_line'),
+        ('l_ou_main_line', 'n_akita', ''),
+      ]) {
+        final (shape, plan) = await planOf(line, node);
+        final want = cluster('sh_$node', 'c_$node$own', sc: shape.excludedSc);
+        expect(plan.filters[spotAnchorPlatformLayer], want, reason: line);
+        expect(plan.filters['$spotAnchorPlatformLayer$osmSuffix'], want, reason: line);
+      }
+    });
+
+    test('노선이 적힌 행과 빈 행이 섞인 모든 역: 두르면 그 노선의 승강장 묶음이고, 묶음이 하나로 정해지는 노선은 빠짐없이 두른다', skip: noPack, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final resolver = await container.read(spotlightResolverProvider.future), places = await container.read(spotPlacesProvider.future);
+      final rows = await rig.session.db.customSelect('SELECT hub_id, cluster_id, node_id, line_id FROM master.station_platform').get();
+      final byNode = <String, List<({String hub, String cluster, String? line})>>{};
+      for (final row in rows) {
+        (byNode[row.read<String>('node_id')] ??= []).add((hub: row.read('hub_id'), cluster: row.read('cluster_id'), line: row.readNullable('line_id')));
+      }
+      var own = 0, shared = 0;
+      for (final MapEntry(key: node, value: here) in byNode.entries) {
+        if (here.every((row) => row.line == null) || here.every((row) => row.line != null)) continue;
+        for (final line in {for (final route in rig.network.routesAt(node)) rig.network.routes[route]!.lineId}) {
+          final shape = resolver.resolve(SpotLine(line), anchorNodeId: node);
+          if (shape == null || shape.matchedAnchorNodeId != node || !shape.anchorHasPosition) continue;
+          final named = here.any((row) => row.line == line);
+          final clusters = {for (final row in here) if (named ? row.line == line : row.line == null) row.cluster};
+          final filter = SpotlightPlan.of(shape, network: rig.network, tokens: AppTokens.light, places: places).filters[spotAnchorPlatformLayer];
+          if (clusters.length > 1 || places.platformsOf(here.first.hub).map((row) => row.cluster).toSet().length < 2) {
+            expect(filter, noneFilter, reason: '$line $node');
+            continue;
+          }
+          expect(filter, cluster(here.first.hub, clusters.single, sc: shape.excludedSc), reason: '$line $node');
+          named ? own++ : shared++;
+        }
+      }
+      expect(own, greaterThan(100));
+      expect(shared, greaterThan(100));
+    });
+  });
+
+  test('폐선이 없는 노선의 경로 밖 기준역이 폐역이어도 타일의 고리와 캡슐은 남는다', skip: noPack, () async {
+    // 南大阪線의 屯鶴峰: 마지막 날이 기준일 전이라 지금 모습에 경로 밖으로 보인다
+    final (shape, plan) = await planOf('l_minami_osaka_line', 'n_donzurubo', day: '1945-05-31');
+    expect((shape.anchorRole, shape.anchorHasPosition, shape.hasClosedContent), (AnchorRole.outside, true, false));
+    const open = '["==",["get","closed"],0]';
+    for (final layer in const [spotAnchorRingLayer, spotAnchorPillLayer]) {
+      final filter = plan.filters[layer];
+      expect(_numbers(filter), {rig.network.siteOf('n_donzurubo')}, reason: layer);
+      expect(jsonEncode(filter), isNot(contains(open)), reason: layer);
+    }
+    expect(jsonEncode(plan.filters[spotStopLayer]), contains(open), reason: '정차역 점은 그대로 지금 역만이다');
+  });
+
+  testWidgets('옛 모습을 비추면 기준역 캡슐과 저배율 이름표도 그날의 역 이름이다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      String? far(String node) => [
+            for (final feature in app.map.sources[spotFarSource]!['features'] as List)
+              if (((feature as Map)['properties'] as Map)['node'] == node) (feature['properties'] as Map)['name'] as String,
+          ].firstOrNull;
+      String pill() => ((((app.map.sources[spotAnchorSource]!['features'] as List).single as Map)['properties'] as Map)['pill']) as String;
+      const line = SpotLine('l_sanin_main_line');
+      final names = <String?>[];
+      final pills = <String>[];
+      for (final day in [DateSpan.parse('1955-01-01'), null]) {
+        await app.spot(MapSpotlightTarget(ref: line, day: day, anchorNodeId: 'n_matsue'));
+        names.add(far('n_izumoshi'));
+        await app.spot(MapSpotlightTarget(ref: line, day: day, anchorNodeId: 'n_izumoshi'));
+        expect(app.shape.anchorRole, AnchorRole.stop);
+        pills.add(pill());
+        expect(app.map.images, contains(pill()));
+      }
+      expect(names, ['이즈모이마이치', '이즈모시']);
+      // 이름이 다르므로 그림의 이름도 다르다. 같으면 지도 엔진이 앞 그림을 다시 쓴다
+      expect(pills.first, contains('1955-01-01'));
+      expect(pills.toSet(), hasLength(2));
+    });
+  });
+
+  for (final (what, date) in const [('지난 날', '2026-05-02'), ('앞날', '2026-12-28')]) {
+    testWidgets('스포트라이트에서 연 한 번에 기록을 저장하면($what) 기록 탭으로 가며 스포트라이트를 끝낸다', skip: noPack != null, (tester) async {
+      RealPack.now += 60000;
+      await openAt(tester, rig, '/station/n_kyoto', size: const Size(390, 2400), (app) async {
+        await tester.tap(find.descendant(of: keyed('station-line-l_nara_line'), matching: find.byIcon(Icons.map_outlined)));
+        await app.settle(50);
+        expect(app.container.read(spotlightReturnProvider).hasRoute, isTrue);
+        unawaited(app.router.push<void>('/journey?from=n_kyoto&to=n_osaka&date=$date'));
+        for (var i = 0; i < 40 && keyed('journey-save').evaluate().isEmpty; i++) {
+          await app.settle(10);
+        }
+        await app.settle(10);
+        await tester.tap(keyed('journey-save'));
+        await app.settle(50);
+        expect(app.path, '/record');
+        expect(app.target, isNull);
+        expect(app.container.read(spotlightReturnProvider).hasRoute, isFalse);
+        // 지도 탭은 보통 지도이고 아래 탭이 있다
+        await tester.tap(find.text(t.tabs.map));
+        await app.settle(50);
+        expect(app.path, '/map');
+        expect(find.byType(MapSpotlightCard), findsNothing);
+        expect(_empty(app.map.filters[spotCoreLayer]), isTrue);
+      });
+    });
+  }
+
+  testWidgets('기록 탭에서 비추고 곧바로 끝내기를 되풀이해도 「+」 단추의 표식이 겹치지 않는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      app.router.go('/record');
+      await app.settle();
+      expect(tester.widget<FloatingActionButton>(find.byType(FloatingActionButton)).heroTag, isNull);
+      final screen = tester.state<ConsumerState>(find.byType(MapHomeScreen, skipOffstage: false));
+      for (final wait in const [1, 3, 6]) {
+        openSpotlight(screen.context, screen.ref, const MapSpotlightTarget(ref: _sanyo));
+        await tester.pump(Duration(milliseconds: 16 * wait));
+        leaveSpotlight(screen.context, screen.ref);
+        await tester.pump(Duration(milliseconds: 16 * wait));
+        expect(tester.takeException(), isNull, reason: '$wait');
+      }
+      await app.settle(20);
+      expect(app.path, '/record');
     });
   });
 

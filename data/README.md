@@ -79,6 +79,7 @@ python3 -I tools/status.py
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
 | `map_join.json`, `shared_track.json`, `track_branch.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 공용 선로 표(행마다 까닭과 겹침 상한 `max_overlap_m`), 연결 가지, 선형·도달성 검사 예외(거리를 재는 선형 검사는 `line`·`lines`와 `max_m`까지), 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
+| `km_table_diff.json` | 현황 문서 | 사업자별 현행 km가 노리츠부시 표와 다른 까닭을 확인한 회사와 그때의 차이. `tools/status.py`가 「설명된 차이」와 「설명 못 한 차이」를 나눠 세는 데만 쓰고 DB 값은 바꾸지 않음 |
 | `geometry_open.json` | 검사 | 아직 고치지 못한 선형 결함. 꼴은 `geometry_exceptions.json`과 같고 `todo`(그 이름의 항목이 `docs/TODO.md`에 있어야 함)가 더 붙는다. 정당한 모양의 예외와 섞지 않고 수를 따로 알린다 |
 | `n02_alias.json` | 도구 | 국토수치정보 N02의 노선·회사 이름과 우리 이름이 달라 이름만으로 이어지지 않는 현행 노선의 짝(`n02`, 자료가 없으면 빈 목록과 까닭 `why`). 짝이 없는 현행 노선이 생기면 `tools/refit_geometry.py`가 멈춘다 |
 | `n02_station.json` | 검사 | 역·노선마다의 공식 승강장 구간(N02 Station). `tools/refit_geometry.py sites --apply`가 뽑고 손으로 고치지 않는다. `tools/line_audit.py`의 `official_site`가 이것으로 선과 점을 잰다 |

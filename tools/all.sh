@@ -77,6 +77,8 @@ check() {
 check test_checks python3 -I tools/test_checks.py
 # 도구가 함께 쓰는 함수가 틀린 입력을 말없이 지나치지 않는가
 check test_tools python3 -I tools/test_tools.py
+# 지도 스타일의 층이 타일에 없는 속성을 읽지 않는가. 방금 만든 타일의 층·속성 목록과 맞춰 본다
+check test_map_style python3 -I tools/test_map_style.py
 # N05의 해 999(모름)를 숫자로 견주어 역을 흘리지 않는가. 원본 없이 돌아 CI에서도 본다
 check test_n05_years python3 -I tools/test_n05_years.py
 # 선 끝 다듬기가 접속점을 끊지 않고, 분리 승강장 규칙이 이어지는 종점을 건드리지 않는가

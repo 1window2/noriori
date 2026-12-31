@@ -391,7 +391,7 @@ void main() {
   }
 
   // 운행 계통 하나로 보이는 구간 안의 「내려서 환승함」은 처음부터 켜져 있다(사용자 결정 2026-12-21). 상세 머리와 목록의 환승 수는 표시 구간
-  // 사이에서만 세므로 「노선 1 · 환승 없음」이고, 안쪽 스위치를 켜고 꺼도 그대로다. 다른 노선으로 넘어가는 경계는 스위치를 따라 센다
+  // 사이에서만 세므로 「노선 1개 · 환승 없음」이고, 안쪽 스위치를 켜고 꺼도 그대로다. 다른 노선으로 넘어가는 경계는 스위치를 따라 센다
   testWidgets('한 운행 계통 안의 경계는 스위치가 켜져 있어도 환승으로 세지 않고, 목록과 상세 머리가 같은 수다: 新宿→東京', (tester) async {
     final display = (await tester.runAsync(() => _packDisplays(const [('n_shinjuku', 'n_tokyo')])))!.single;
     final rapid = display.choices.firstWhere((c) => c.segments.length == 1 && c.journey.legs.length > 1);

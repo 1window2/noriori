@@ -152,6 +152,14 @@ class Audit(unittest.TestCase):
     def test_corridor_confirmed_too_early(s):s.hit('K301','tc_naruto_tokushima','다니지 않음',sql=[("update through_corridor set confirmed_from='1965-06-01' where id='tc_naruto_tokushima'",)])
     def test_corridor_direction(s):s.hit('K301','tc_meitetsu_unuma_kowa','방향',sql=[("update through_corridor set direction='' where id='tc_meitetsu_unuma_kowa'",)])
     # ---- K302 원본과 DB
+    # ---- K336 노드의 수명: 옮긴 역의 옛 자리는 묶음이 같아 K301을 지나간다
+    def test_dead_node_corridor(s):
+        sql=[("update through_corridor_stop set node_id='n_owari_yokosuka_old' where corridor_id='tc_meitetsu_centrair' and node_id='n_owari_yokosuka'",)]
+        s.hit('K336','tc_meitetsu_centrair','n_owari_yokosuka_old',sql=sql);s.assertEqual([r for r in s.go(sql=sql)['K301'] if 'n_owari' in str(r) and '그때' in str(r)],[])
+    def test_dead_node_service(s):
+        i,k,n=M0.execute("select s.service_id,s.edition,s.node_id from service_stop s join service_edition e using(service_id,edition) where e.valid_to='ongoing' limit 1").fetchone()
+        s.hit('K336',i,'n_owari_yokosuka_old',sql=[("update service_stop set node_id='n_owari_yokosuka_old' where service_id=? and edition=? and node_id=?",i,k,n)])
+    def test_dead_node_train(s):s.hit('K336','nt_nozomi','n_owari_yokosuka_old',sql=[("update named_train_stop set node_id='n_owari_yokosuka_old' where train_id='nt_nozomi' and edition=(select max(edition) from named_train_edition where train_id='nt_nozomi') and pos=1",)])
     def test_source_train(s):s.hit('K302','nt_nozomi','열차',sql=[("update named_train set cadence='seasonal' where id='nt_nozomi'",)])
     def test_source_path(s):s.hit('K302','nt_shonan','경로',sql=[("update named_train_path set condition='시험' where train_id='nt_shonan' and path=1",)])
     def test_source_stop_use(s):s.hit('K302','nt_hikari','정차역',sql=[("update named_train_stop set use='alight_only' where train_id='nt_hikari' and path=0 and pos=2",)])

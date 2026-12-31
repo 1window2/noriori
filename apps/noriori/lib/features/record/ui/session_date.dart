@@ -194,9 +194,11 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
           children: [
             TextField(
               controller: _field,
+              keyboardType: TextInputType.datetime,
               decoration: InputDecoration(
                 hintText: t.dateHint,
                 errorText: _refused?.why,
+                errorMaxLines: 2,
               ),
             ),
             // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08). 좁은 폭·큰 글자에서는 줄을 바꾼다
@@ -209,7 +211,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                 ),
               ],
             ),
-            // 앞날을 적으면 「예정」과 그날부터 탄 기록이 된다는 한 줄. 달·해로 적은 앞날은 하루까지 적으라고 알린다
+            // 앞날을 적으면 「예정」과 그날부터 탄 기록이 된다는 한 줄. 달·해로 적은 앞날은 연월일까지 적으라고 알린다
             if (_planned)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -248,13 +250,13 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   }
 }
 
-/// 탑승일 칸의 글을 받지 않은 까닭. 앞날을 받는 화면은 앞날의 꼴(하루까지)과 1년을 따로 알린다 (DESIGN §5.5).
+/// 탑승일 칸의 글을 받지 않은 까닭. 앞날을 받는 화면은 앞날의 꼴(연월일)과 1년을 따로 알린다 (DESIGN §5.5).
 String rideDateRefusal(BuildContext context, String text, {required String today, required bool allowFuture}) {
   final t = context.t;
   if (allowFuture) {
     String? loose;
     try {
-      loose = parseDateInput(text);
+      loose = parseTypedDate(text);
     } on FormatException {
       loose = null;
     }

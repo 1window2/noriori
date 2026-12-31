@@ -4031,7 +4031,7 @@ import emblems as _em254
 # K282의 다른 자료 대조(위키백과·station_database)는 data/imports의 자료가 있는 곳에서만 돈다. 없으면 받지 않기로 한 번호가 들어오지 않았는지만 본다
 import audit_station_number as _asn
 for (k_,t_),rows_ in _asn.run(m,OVR('station_number.json'),_asn.candidates()):put(k_+' '+t_,rows_,30)
-# K289~K304 이름 있는 열차와 직통 띠 (팩 named_train*·through_corridor*, DESIGN §2.13). 규칙은 tools/audit_named_trains.py, 까닭 칸은 data/overrides/named_trains.json
+# K289~K304·K336 이름 있는 열차와 직통 띠 (팩 named_train*·through_corridor*, DESIGN §2.13). 규칙은 tools/audit_named_trains.py, 까닭 칸은 data/overrides/named_trains.json
 import audit_named_trains as _ant
 for k_,t_,rows_,l_ in _ant.run(m,n,OVR('named_trains.json'),OVR('through_corridors.json'),_asof260):put(k_+' '+t_,rows_,30,l_)
 _rw254=OVR('emblems.json')['rows'];_pl254={x_['operator']:x_ for x_ in OVR('badge_policy.json')['rows']};_by254={x_['id']:x_ for x_ in _rw254}

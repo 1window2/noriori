@@ -1059,6 +1059,47 @@ void main() {
       });
     }
 
+    // 기록 파일을 들여다보는 단계. 롤백 저널을 되돌리려고 쓰다가 공간이 모자랄 수 있다
+    for (final (name, error, noSpace) in [
+      ('ENOSPC', const FileSystemException('쓰기 실패', 'x', OSError('No space', 28)), true),
+      ('SQLITE_FULL', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_FULL, message: 'database or disk is full'), true),
+      ('권한', const FileSystemException('읽기 실패', 'x', OSError('Denied', 13)), false),
+      ('SQLITE_CANTOPEN', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_CANTOPEN, message: 'unable to open'), false),
+    ]) {
+      test('기록 파일을 들여다보다 난 $name 오류: 공간 부족 $noSpace', () async {
+        await seed();
+        final journal = '${paths.userDb.path}-journal';
+        await IOOverrides.runZoned(() async {
+          final probe = UserDbFile(paths.userDb, quarantine: paths.quarantine).probe();
+          expect(probe, isA<UserDbUnavailable>().having((p) => p.noSpace, 'noSpace', noSpace));
+          final outcome = await cold().run();
+          expect(outcome, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.userFile).having((s) => s.noSpace, 'noSpace', noSpace));
+        }, createFile: (path) {
+          final file = Zone.root.run(() => File(path));
+          return path == journal ? _FailingFile(file, error) : file;
+        });
+        expect(paths.userDb.existsSync(), isTrue);
+        expect(await (await ready()).records.ride(const RideId('r')), isNotNull);
+      });
+    }
+
+    test('마이그레이션 전 사본을 만들다 실패하면 쓰다 만 임시 파일을 남기지 않는다', () async {
+      final session = await ready();
+      for (var i = 0; i < 400; i++) {
+        await session.records.apply(Change(before: const [], after: [sampleRide('r$i')]));
+      }
+      await session.checkpoint();
+      await session.close();
+      // 뒤쪽 페이지만 망가뜨려 사본을 쓰는 도중에 실패하게 한다
+      final bytes = paths.userDb.readAsBytesSync();
+      final from = bytes.length ~/ 2 ~/ 4096 * 4096;
+      bytes.fillRange(from, bytes.length, 0x5A);
+      paths.userDb.writeAsBytesSync(bytes);
+      final file = UserDbFile(paths.userDb, quarantine: paths.quarantine);
+      expect(() => file.copyBeforeMigration(1), throwsA(isA<s3.SqliteException>()));
+      expect([for (final entry in paths.support.listSync()) p.basename(entry.path)].where((name) => name.startsWith('user.before-')), isEmpty);
+    });
+
     test('공간 때문이 아닌 파일 오류는 공간 부족이라 하지 않는다', () async {
       assets.failure = const FileSystemException('쓰기 실패', 'x', OSError('Denied', 13));
       final outcome = await cold().run();
@@ -1365,4 +1406,21 @@ final class _FailOnce implements PackAssets {
 
   @override
   Future<String?> signatureText() => inner.signatureText();
+}
+
+/// 있는지 물으면 [error]를 던지는 파일.
+final class _FailingFile implements File {
+  _FailingFile(this._file, this.error);
+
+  final File _file;
+  final Exception error;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  bool existsSync() => throw error;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
