@@ -1132,10 +1132,11 @@ print('이어진 같은 연결 행 합침',_merged)
 _rclip=0;_rdrop=0;_k2=[]
 for l in links:
     f_,t_=str(l.get('valid_from') or ''),l.get('valid_to')
-    m_=re.match(r'^\[(\d{4}-\d\d-\d\d)\.\.(\d{4}-\d\d-\d\d)\]$',f_)
-    if m_ and t_ not in (None,'ongoing') and re.match(r'^\d{4}-\d\d-\d\d$',str(t_)) and m_.group(2)>t_:
-        if m_.group(1)>=t_:_rdrop+=1;continue
-        l=dict(l,valid_from=f'[{m_.group(1)}..{t_}]');_rclip+=1
+    # 해·달까지만 아는 시작(1989-XX-XX)도 범위와 같다(武蔵野線 大宮支線 1989년 재개 ↔ 府中本町–鶴見 1989-07-02 개업으로 나뉜 토막, 2026-12-31)
+    a_,b_=lohi(f_) if re.match(r'^(\[\d{4}-\d\d-\d\d\.\.\d{4}-\d\d-\d\d\]|\d{4}-(XX|\d\d)-XX)$',f_) else (None,None)
+    if a_ and t_ not in (None,'ongoing') and re.match(r'^\d{4}-\d\d-\d\d$',str(t_)) and b_>t_:
+        if a_>=t_:_rdrop+=1;continue
+        l=dict(l,valid_from=f'[{a_}..{t_}]');_rclip+=1
     _k2.append(l)
 links=_k2
 print('연결 시작 범위 상한을 행 끝으로 자름',_rclip,'뺌',_rdrop)

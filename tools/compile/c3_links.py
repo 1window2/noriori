@@ -1474,6 +1474,13 @@ _ystop=collections.defaultdict(list)
 for s_ in stops:
     if s_['is_stop']:_ystop[s_['node_id']].append(s_)
 _xt3=0;_xmiss=[]
+def _jside(rid,m,other,orr,pd):
+    """끝 이어짐의 반대 화면(지나가는 계통 rid의 역 m에서 노선 other·계통 orr로 갈라짐)에 쓸 분기 방향. 분기 표(data/source/junctions, junction_side)가 그 쌍의 방향을 적었으면 그 값이다.
+    기간이 겹치는 행의 방향이 하나로 모일 때만 쓰고, 표에 없으면 None(뒤에서 선형·역 좌표로 채움: c4_write side_of).
+    전에는 끝 이어짐이 늘 빈 방향으로 나가 표에 적힌 방향이 사라졌다 (布引線 三宮分岐点 → 東部国道線, 2026-12-31)"""
+    v_={j_['side'] for j_ in jx.get((routes[rid]['line'],m),()) if j_['other']==other and j_.get('side') and not j_.get('implied')
+        and j_.get('other_route') in (None,orr) and orr not in (j_.get('_not_routes') or ()) and _clip(pd,j_)}
+    return v_.pop() if len(v_)==1 else None
 for rid,v in sorted(_EXJ.items()):
     if rid not in routes or rid in _HID_R:continue
     L=by_route[rid];A_=routes[rid]['line']
@@ -1531,7 +1538,7 @@ for rid,v in sorted(_EXJ.items()):
                       for pd1 in _minus([pd0],have2):
                           for pd,(nx,la) in split_by_day(rid,pd1,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
                               if not nx or ended_before_floor(pd[1]):continue
-                              n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,X if m!=X else None,nx,la,None,'end_through',pd,h);_xt3+=len(links)-n0_
+                              n0_=len(links);add_link(o,A_,rid,*(('continue',None) if _oend(rid2,o,_rep_day(pd)) else ('branch',_jside(rid2,m,A_,rid,pd))),X if m!=X else None,nx,la,None,'end_through',pd,h);_xt3+=len(links)-n0_
                   if len(links)==n1_:WARN['ext_hint_trace'].append((rid,X,Y,rid2,'다음 역 없음',st2_,base[:2]))
 WARN['ext_hint_unused'].extend(_xmiss)
 # 방면 행(계통, 방면 역)이 이음을 하나도 만들지 못하면 쓰이지 않는 손 행이다. 후보 계통마다 남기는 trace·unused 경고는 다른 후보나 다른 끝 행이 이음을 만들어도
@@ -1608,7 +1615,7 @@ for rid,L in sorted(by_route.items()):
                 for pd0 in (ba_ if same_ else base):
                     for pd,(nx,la) in split_by_day(rid,pd0,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
                         if not nx or ended_before_floor(pd[1]):continue
-                        n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,group_near_e(m,X),nx,la,None,'end_through',pd,h);_xt+=len(links)-n0_
+                        n0_=len(links);add_link(o,A_,rid,*(('continue',None) if _oend(rid2,o,_rep_day(pd)) else ('branch',_jside(rid2,m,A_,rid,pd))),group_near_e(m,X),nx,la,None,'end_through',pd,h);_xt+=len(links)-n0_
 # 끝 노드 한 구간 너머의 여객 직통 근거: 계통 끝 노드 X를 지나는 다른 노선 계통에서 X 바로 옆 노드 m에, 이 노선(A)과 다른 노선(C)의 직통 근거 행(검증된 행)이 있으면
 # 그 직통은 그 한 구간을 지나 m에서 C로 이어진 것이다(都電 30系統 向島線–本所吾妻橋–吾妻橋線: 吾妻橋線 끝은 吾妻橋一丁目, 本所吾妻橋까지는 業平線 선로).
 # A 끝 행에서 C로(상대 노드 m), C의 m 행에서 A로(상대 노드 X) 잇는다. 방면은 근거 행(_toward)을 따른다. 그 한 구간의 노선(B) 자체로의 이어짐은 위에서 X에서 낸다
@@ -1652,7 +1659,7 @@ for rid,L in sorted(by_route.items()):
                     for pd0 in _minus(base,have):
                         for pd,(nx,la) in split_by_day(rid,pd0,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
                             if not nx or ended_before_floor(pd[1]):continue
-                            n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,X,nx,la,None,'end_through',pd,h);_xt2+=len(links)-n0_
+                            n0_=len(links);add_link(o,A_,rid,*(('continue',None) if _oend(rid2,o,_rep_day(pd)) else ('branch',_jside(rid2,m,A_,rid,pd))),X,nx,la,None,'end_through',pd,h);_xt2+=len(links)-n0_
 print('끝 이어짐 방면 자료',_xt3,'못 씀',len(_xmiss),'일반 규칙',_xt,'한 구간 너머 직통 근거',_xt2)
 # 끝 이어짐이 대신한 옛 연결: 계통 P의 끝 노드·분기점 행에서 상대 계통 Q로 끝 이어짐(또는 반대쪽 갈림)이 있으면, P의 다른 행에서 같은 Q로 내던
 # 갈림·이어짐(생성기가 상대 노드로 낸 연결)은 그 날들에서 뺀다. 같은 갈래가 두 번 그려지지 않게 (秩父本線 御花畑 → 연락선 갈래 계통: 分岐点（御花畑）에서 갈라짐)
