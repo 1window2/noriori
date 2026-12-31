@@ -74,17 +74,15 @@ def schema(build,gen):
         if not any(l==n for _,l in out):out['rail',n]=out.get(('rail',n),set())|p
     return out
 def missing(rows,tiles):
-    """타일에 없는 속성을 읽는 층 [(자리, 타일 층, 속성들)]"""
-    by={}
-    for (src,l),p in tiles.items():by.setdefault(l,set()).update(p)
+    """타일에 없는 속성을 읽는 층 [(자리와 원천, 타일 층, 속성들)]. 원천마다 따로 본다: rail에만 있는 속성을 rail-osm도 그리는 층이 읽으면 rail-osm 쪽이 어긋난 것이다.
+    원천을 변수로 받는 층(두 선형 파일을 도는 층)은 그 타일 층이 있는 원천을 모두 본다"""
     out=[]
     for at,src,l,used in rows:
         if src and src not in FILES:continue
-        if l not in by:
-            if src:out.append((at,l,['층이 없음']))
-            continue
-        bad=used-by[l]
-        if bad:out.append((at,l,sorted(bad)))
+        own=[(s,p) for (s,n),p in sorted(tiles.items()) if n==l and src in (None,s)]
+        if not own and src:out.append((f'{at} {src}',l,['층이 없음']))
+        for s,p in own:
+            if used-p:out.append((f'{at} {s}',l,sorted(used-p)))
     return out
 FADE="const _fade = [\n  'case', ['==', ['get', 'hub'], 1], 1, 0,\n];\n"
 def dart(layer,extra):return FADE+"List<Object> _l(String s) => [\n  {\n    'id': 'x',\n    'source': 'rail',\n    'source-layer': '"+layer+"', // ['get', 'comment']\n    'paint': {"+extra+"},\n  },\n];\n"
@@ -105,6 +103,11 @@ class Style(unittest.TestCase):
     def test_layer_and_property_picked_together(self):
         s=FADE+"const _own = ['get', 'node'];\nMap<String, Object> _r({bool hub = false}) => {\n  'source-layer': hub ? 'hubnode' : 'station',\n  'paint': {'a': hub ? %s : _fade},\n};\n"
         self.assertEqual(self.bad(s%'_own'),[]);self.assertEqual(self.bad(s%'_fade'),[('hubnode',['hub'])])
+    def test_each_source_on_its_own(self):
+        """한 원천에만 있는 속성은 다른 원천의 층을 가려 주지 않는다. 원천을 적은 층은 그 원천만 본다"""
+        tiles={('rail','station'):{'closed','hub'},('rail-osm','station'):{'closed'}};plain=dart('station',"'a': _fade")
+        def bad(src):return [(at.split()[-1],l,p) for at,l,p in missing(layers({'a.dart':src},{'station'}),tiles)]
+        self.assertEqual(bad(plain),[]);self.assertEqual(bad(plain.replace("'rail'","'rail-osm'")),[('rail-osm','station',['hub'])]);self.assertEqual(bad(plain.replace("'rail'",'source')),[('rail-osm','station',['hub'])])
     def test_unknown_layer_of_our_tiles(self):self.assertEqual(self.bad(dart('gone','')),[('gone',['층이 없음'])])
     def test_app_style(self):
         """진짜 스타일과 이 빌드의 타일"""

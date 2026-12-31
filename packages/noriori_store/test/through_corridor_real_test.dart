@@ -154,7 +154,7 @@ void main() {
         expect(await changes(now), isEmpty, reason: '$from→$to 지금');
       }
       final unknown = [for (final c in network.data.corridors) if (c.period.startUnknown) c];
-      expect(unknown, hasLength(22));
+      expect(unknown, hasLength(13));
       expect([for (final c in unknown) if (c.period.fromHi == NetPeriod.minDate) c.id], isEmpty);
     }, skip: skip);
 

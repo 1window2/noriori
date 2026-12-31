@@ -102,6 +102,9 @@ SKIP='원천이 없어 건너뜀'
 # 까닭을 확인한 차이(data/overrides/km_table_diff.json)는 따로 센다. 확인한 때와 차이가 달라졌으면 설명 못 한 차이다
 _why={x_['operator']:x_['diff'] for x_ in ovr('km_table_diff.json')['rows']}
 told=[k for k,v in bad.items() if k in _why and abs(okm.get(k,0)-v-_why[k])<=.15]
+# 이제 표와 다르지 않은 회사가 목록에 남아 있으면 낡은 행이다. 남겨 두면 뒤에 같은 크기로 다시 어긋날 때 설명된 차이로 묻힌다
+stale=sorted(set(_why)-set(bad)) if nt else []
+if stale:print(f'[경고] km_table_diff.json에 더는 다르지 않은 회사 {len(stale)}행: {", ".join(stale)}. 행을 지웁니다',file=sys.stderr)
 out+=f"""
 ## 검증
 
