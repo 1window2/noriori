@@ -126,6 +126,19 @@ const soloTapSteps = [(soloHubLayer, tapReach)];
 /// 지금 역의 층 → 같은 것의 폐역 층
 const closedTwins = {platformLayer: platformClosedLayer, hubNodeLayer: hubNodeClosedLayer, soloHubLayer: soloHubClosedLayer};
 
+/// 차례의 [layer]를 물을 때 함께 묻는 층 모두. 폐역 짝과 단독 보기의 탄 표시·반반 표식이고, [osm]이면 rail-osm의 짝도다.
+/// 탄 폐역의 표시는 폐역 점(z11.5부터)보다 먼저 보이므로 그 점만 물으면 보이는 역이 눌리지 않는다.
+List<String> tapLayersOf(String layer, {required bool osm}) => [
+      for (final asked in [
+        layer,
+        ?closedTwins[layer],
+        if (layer == soloHubLayer) ...[...markLayers(soloHubMarkBase), ...soloHubSplitLayers],
+      ]) ...[
+        asked,
+        if (osm && (osmTransferLayers.contains(asked) || soloHubLayers.contains(asked))) '$asked$osmSuffix',
+      ],
+    ];
+
 /// [steps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
 /// ([isClosed]): 지도 엔진이 돌려주는 순서는 플랫폼과 선형 파일마다 다르다.
 Future<(String layer, T feature)?> firstTransferHit<T>(
@@ -438,12 +451,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (!mounted) return;
     final hasOsm = ref.read(osmTilesProvider) != null;
     final transfer = await firstTransferHit(
-      (layer, reach) => within([
-        for (final asked in [layer, ?closedTwins[layer]]) ...[
-          asked,
-          if (hasOsm && (osmTransferLayers.contains(asked) || soloHubLayers.contains(asked))) '$asked$osmSuffix',
-        ],
-      ], reach),
+      (layer, reach) => within(tapLayersOf(layer, osm: hasOsm), reach),
       steps: ref.read(soloLineProvider) == null ? transferTapSteps : soloTapSteps,
       isClosed: (feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1,
     );
@@ -809,6 +817,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         await _setFilter(map, '$layer$suffix', filter);
       }
       await _setVisible(map, '$soloHubNameLayer$suffix', shot.showNames && solo != null);
+      await _setVisible(map, '$soloHubClosedNameLayer$suffix', shot.showNames && solo != null);
     }
     // 일반·지형 지도의 층. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
@@ -816,9 +825,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         await _setVisible(map, id, mapLayerShown(id, shot.style) && !(spot && _roadNumbers.contains(id)));
       }
     }
-    await _applySoloLabels(map, shot, soloHubs);
-    await _applyMarkers(map, shot);
-    await _applyHeat(map, shot);
     final marks = shot.marks;
     // 탄 역 표시는 지금 기준이라 과거 화면에서는 비운다. 단독 보기는 그 노선의 역만 남긴다
     final shownMarks = year != null
@@ -827,17 +833,17 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             ? marks
             : marks.within(sites: solo.sites, nodes: solo.nodes);
     // 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다(JR 녹색·그 밖 파랑·둘 다 반반, DESIGN §5.3·§7.2)
-    final filters = markFilters(
-      stationPaints(
-        ref.read(networkProvider),
-        shownMarks,
-        _painted?.tones ?? const RiddenEdgeTones(),
-        day: shot.today,
-        hubOf: shot.hubs,
-      ),
-      showClosed: showClosed,
-      solo: solo == null ? null : soloHubs,
+    final paints = stationPaints(
+      ref.read(networkProvider),
+      shownMarks,
+      _painted?.tones ?? const RiddenEdgeTones(),
+      day: shot.today,
+      hubOf: shot.hubs,
     );
+    final filters = markFilters(paints, showClosed: showClosed, solo: solo == null ? null : soloHubs);
+    await _applySoloLabels(map, shot, soloHubs, paints);
+    await _applyMarkers(map, shot);
+    await _applyHeat(map, shot);
     // 고리는 역 점과 같은 것을 고른다. 「승차만」이나 단독 보기로 점이 숨으면 고리도 숨는다(패널은 열린 채다)
     final selected = shot.selected;
     await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year, hubs: hubs));
@@ -917,8 +923,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   String? _soloLabelsKey;
 
   /// 단독 보기 저배율(z5~z10 미만) 역 점과 이름표 GeoJSON을 갱신한다 (10-2회차 A2).
-  /// [hubs]는 단독 보기의 환승역 점이다.
-  Future<void> _applySoloLabels(MapLibreMapController map, _MapShot shot, List<SoloHubDot> hubs) async {
+  /// [hubs]는 단독 보기의 환승역 점, [paints]는 그 화면의 탄 표시다.
+  Future<void> _applySoloLabels(MapLibreMapController map, _MapShot shot, List<SoloHubDot> hubs, StationPaints paints) async {
     final _MapShot(:solo, :showClosed) = shot;
     if (solo == null) {
       await _setVisible(map, soloStationDotLayer, false);
@@ -935,8 +941,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       return;
     }
     final nodes = _soloNodes(shot);
+    // 기록을 남기거나 되돌려 끝 역의 탄 표시가 바뀌면 출처도 다시 채운다. 묵은 점이 탄 표시를 덮지 않는다
+    final late = lateSoloEnds(ref.read(networkProvider), solo, hubs, paints);
     final key = '${shot.soloLine}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${nodes.length}|${Object.hashAllUnordered(nodes)}'
-        '|${Object.hashAllUnordered([for (final dot in hubs) dot.stop.key])}';
+        '|${Object.hashAllUnordered([for (final dot in hubs) dot.stop.key])}|${(late.toList()..sort()).join(',')}';
     if (_soloLabelsKey != key) {
       final (labels, places) = await (ref.read(mapPlacesProvider).labelled(nodes), ref.read(spotPlacesProvider.future)).wait;
       _checkStyle(map);
@@ -952,6 +960,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         endNodes: solo.endNodes,
         hubWeights: solo.hubWeights,
         hubNodes: {for (final dot in hubs) dot.node},
+        lateNodes: late,
         showClosed: showClosed,
       );
       try {
@@ -1462,9 +1471,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     // 「승차만」이나 단독 보기로 점이 숨은 역으로는 지도를 옮기지 않는다
     final shot = await _shoot();
     if (!mounted || widget.selected != selected || _focusing || _hides(shot, selected)) return;
-    // 단독 보기의 환승역은 고리를 두른 그 노선의 점을 본다
+    // 단독 보기의 환승역은 고리를 두른 그 노선의 점을 본다. 역의 좌표는 다른 노선의 승강장일 수 있어(大江戸線 新宿) 점이 패널에 가린 채 남았다
     final dot = shot.solo == null ? null : _soloHubOf(shot, _soloHubs(shot));
-    final at = await ref.read(mapPlacesProvider).positionOf(dot?.node ?? selected.node);
+    final at = switch (dot) {
+      final dot? => hubStopPosition(ref.read(networkProvider), dot.stop, await ref.read(spotPlacesProvider.future)),
+      _ => await ref.read(mapPlacesProvider).positionOf(selected.node),
+    };
     final camera = _map?.cameraPosition;
     if (at == null || camera == null || !mounted || widget.selected != selected || _focusing) return;
     // 같은 역·같은 높이에서 한 번만 본다. 패널을 끌 때마다 보면 손으로 옮긴 지도를 되돌린다

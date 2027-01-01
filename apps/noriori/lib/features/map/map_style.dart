@@ -96,8 +96,9 @@ const _stationFade = [
   1,
 ];
 
-/// 단독 보기 끝 역 점은 타일의 점이 나타나는 만큼 사라진다: 환승역은 그 점이 다 보이는 z9.5([_hubFade]), 일반 역은 z10~11([_stationFade]), 폐역은
-/// z11.5~12([_closedStationFade])다. 9.5에서 모두 끄면 일반 역과 폐역은 타일의 점이 나타날 때까지 끝 역이 없었다
+/// 단독 보기 끝 역 점은 타일의 점이나 탄 표시가 나타나는 만큼 사라진다: 환승역은 그 점이 다 보이는 z9.5([_hubFade]), 일반 역은 z10~11([_stationFade])이다.
+/// 9.5에서 모두 끄면 일반 역은 타일의 점이 나타날 때까지 끝 역이 없었다. 타일에 폐역 점뿐이고 타지도 않은 역(`late`, [soloLabelsGeoJson])만
+/// z11.5~12([_closedStationFade])까지 남는다. 폐역이면 모두 남기면 그 아래의 탄 표시를 가렸다
 const _soloDotFade = [
   'interpolate',
   ['linear'],
@@ -105,16 +106,17 @@ const _soloDotFade = [
   9.4,
   1,
   9.5,
-  ['case', ['==', ['get', 'closed'], 1], 1, ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  ['case', _late, 1, ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
   10,
-  ['case', ['==', ['get', 'closed'], 1], 1, ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  ['case', _late, 1, ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
   11,
-  ['case', ['==', ['get', 'closed'], 1], 1, 0],
+  ['case', _late, 1, 0],
   11.5,
-  ['case', ['==', ['get', 'closed'], 1], 1, 0],
+  ['case', _late, 1, 0],
   12,
   0,
 ];
+const _late = ['==', ['coalesce', ['get', 'late'], 0], 1];
 
 /// 고른 역 고리는 두르는 점과 함께 나타난다. 점이 없는 배율에 고리만 뜨지 않는다. 폐역은 환승역(`hub`)이었어도 [_closedStationFade]를 따른다.
 const _selectedFade = [
@@ -158,21 +160,6 @@ const _hubFade = [
   1,
 ];
 
-/// 단독 보기에서 고른 환승역의 고리. 두르는 점과 함께 나타난다: 지금 역은 [_hubFade], 폐역은 [_closedStationFade]다
-const _soloHubSelectedFade = [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  8.5,
-  0,
-  9.5,
-  ['case', ['==', ['get', 'closed'], 1], 0, 1],
-  11.5,
-  ['case', ['==', ['get', 'closed'], 1], 0, 1],
-  12,
-  1,
-];
-
 /// 빈 GeoJSON FeatureCollection.
 const emptyGeoJson = <String, Object>{
   'type': 'FeatureCollection',
@@ -193,6 +180,7 @@ const _wholeWorld = {
 
 /// 단독 보기 저배율 GeoJSON을 만든다.
 /// [hubNodes]는 환승역에 든 노드다: 끝 역 점을 통합 노드가 이어받는 배율이 일반 역보다 낮다.
+/// [lateNodes]는 끝 역 점을 z12까지 남길 역이다([lateSoloEnds], 속성 `late`).
 /// 겹침 우선순위(`rank`, 작을수록 먼저 표시): 양 끝 역 0 → 주요 역(가중치 합이 클수록 낮음: 1..99, 신칸센 3점·일반 1점) → 일반 현행 역 100 → 폐역 200.
 Map<String, Object> soloLabelsGeoJson(
   Iterable<({String node, double lat, double lon, String name})> labels, {
@@ -200,6 +188,7 @@ Map<String, Object> soloLabelsGeoJson(
   Set<String> endNodes = const {},
   Map<String, int> hubWeights = const {},
   Set<String> hubNodes = const {},
+  Set<String> lateNodes = const {},
   bool showClosed = true,
 }) {
   int rankOf(String node) {
@@ -226,6 +215,7 @@ Map<String, Object> soloLabelsGeoJson(
               'closed': closedNodes.contains(label.node) ? 1 : 0,
               'rank': rankOf(label.node),
               if (hubNodes.contains(label.node)) 'hub': 1,
+              if (lateNodes.contains(label.node)) 'late': 1,
             },
           },
     ],
@@ -629,9 +619,12 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
         };
 
 /// 역 이름의 색. 일반 역, 환승역, 위치 확인이 안 된 역의 층이 함께 쓴다. 폐역은 노드뿐 아니라 이름도 현행과 확연히 구분되게 흐리다 (사용자 지시)
-Map<String, Object> _stationNamePaint(AppTokens tokens) => {
-      'text-color': ['case', ['==', ['get', 'closed'], 1], hexColor(tokens.lineClosedUnridden), hexColor(tokens.text)],
-      'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
+/// [closed]를 주면 타일의 `closed`를 보지 않고 층 전체가 그 색이다
+Map<String, Object> _stationNamePaint(AppTokens tokens, {bool? closed}) => {
+      'text-color': closed == null
+          ? ['case', ['==', ['get', 'closed'], 1], hexColor(tokens.lineClosedUnridden), hexColor(tokens.text)]
+          : hexColor(closed ? tokens.lineClosedUnridden : tokens.text),
+      'text-opacity': closed == null ? ['case', ['==', ['get', 'closed'], 1], 0.75, 1] : closed ? 0.75 : 1,
       'text-halo-color': hexColor(tokens.land),
       'text-halo-width': 1.2,
     };
@@ -789,16 +782,18 @@ List<Map<String, Object>> _hubNames(List<(String, String)> files, AppTokens toke
         filter: transferFilter(showClosed: true, names: true),
         tokens: tokens,
       ),
-      // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
-      for (final (source, suffix) in files)
-        _hubNameLayer(
-          id: '$soloHubNameLayer$suffix',
-          source: source,
-          sourceLayer: 'linestop',
-          minzoom: soloTileMinZoom,
-          filter: noneFilter,
-          tokens: tokens,
-        ),
+      // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2). 폐역 이름이 아래라 지금 역 이름이 먼저 자리를 잡는다
+      for (final (id, closed) in const [(soloHubClosedNameLayer, true), (soloHubNameLayer, false)])
+        for (final (source, suffix) in files)
+          _hubNameLayer(
+            id: '$id$suffix',
+            source: source,
+            sourceLayer: 'linestop',
+            minzoom: soloTileMinZoom,
+            filter: noneFilter,
+            closed: closed,
+            tokens: tokens,
+          ),
       // 통합 노드가 나타나는 배율부터다. 그 아래에서 막으면 보이지 않는 원이 지명을 밀어냈다
       _hubCircleBlocker(id: hubCircleBlockerLayer, source: 'rail', sourceLayer: 'hubnode', minzoom: 8.5, dark: isDarkMapTokens(tokens)),
       for (final (source, suffix) in files)
@@ -847,13 +842,15 @@ Map<String, Object> _hubCircleBlocker({
       },
     };
 
-/// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다
+/// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다. 단독 보기는 폐역([closed])의 층이 따로라 색과 차례를 타일의 `closed`로
+/// 가르지 않는다
 Map<String, Object> _hubNameLayer({
   required String id,
   required String source,
   required String sourceLayer,
   required double minzoom,
   required List<Object> filter,
+  bool? closed,
   required AppTokens tokens,
 }) =>
       {
@@ -880,11 +877,11 @@ Map<String, Object> _hubNameLayer({
           // 작은 환승역(新宿三丁目)이 큰 환승역(新宿)을 밀어내던 것 (13회차 재검증)
           'symbol-sort-key': [
             '+',
-            ['*', ['coalesce', ['get', 'closed'], 0], 100000],
+            if (closed == null) ['*', ['coalesce', ['get', 'closed'], 0], 100000] else 0,
             ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
           ],
         },
-        'paint': _stationNamePaint(tokens),
+        'paint': _stationNamePaint(tokens, closed: closed),
       };
 
 List<Map<String, Object>> _markers(String source, String suffix, AppTokens tokens) => [
@@ -1153,8 +1150,10 @@ String railStyle({
         for (final (source, suffix) in files)
           _selectedRing(id: '$selectedStationLayer$suffix', source: source, sourceLayer: 'station', fade: _selectedFade, tokens: tokens),
         _selectedRing(id: selectedHubLayer, source: 'rail', sourceLayer: 'hubnode', fade: _hubFade, tokens: tokens),
-        for (final (source, suffix) in files)
-          _selectedRing(id: '$selectedSoloHubLayer$suffix', source: source, sourceLayer: 'linestop', fade: _soloHubSelectedFade, tokens: tokens),
+        // 단독 보기의 고리도 두르는 점과 함께 나타난다: 지금 역은 환승역의 배율, 폐역은 폐역의 배율이다
+        for (final (id, fade) in const [(selectedSoloHubClosedLayer, _closedStationFade), (selectedSoloHubLayer, _hubFade)])
+          for (final (source, suffix) in files)
+            _selectedRing(id: '$id$suffix', source: source, sourceLayer: 'linestop', fade: fade, tokens: tokens),
         ...spotTopLayers(files, tokens),
       ]),
     });

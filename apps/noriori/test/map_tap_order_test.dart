@@ -49,6 +49,15 @@ void main() {
       expect(closedTwins[soloHubLayer], soloHubClosedLayer);
     });
 
+    test('단독 보기는 폐역 점보다 먼저 보이는 탄 표시와 반반 표식도 함께 묻는다. 두 선형 파일 모두다', () {
+      final want = [soloHubLayer, soloHubClosedLayer, ...markLayers(soloHubMarkBase), ...soloHubSplitLayers];
+      expect(tapLayersOf(soloHubLayer, osm: false), want);
+      expect(tapLayersOf(soloHubLayer, osm: true), [for (final id in want) ...[id, '$id$osmSuffix']]);
+      // 보통 지도가 묻는 층은 그대로다
+      expect(tapLayersOf(hubNodeLayer, osm: true), [hubNodeLayer, hubNodeClosedLayer]);
+      expect(tapLayersOf(platformLayer, osm: true), [platformLayer, '$platformLayer$osmSuffix', platformClosedLayer, '$platformClosedLayer$osmSuffix']);
+    });
+
     test('둘 다 범위 밖이면 없다', () async {
       expect(await tap(40, 40), isNull);
     });
@@ -115,7 +124,7 @@ void main() {
         final suffixes = ['', if (osm) osmSuffix];
         final top = [
           hubNameLayer,
-          for (final suffix in suffixes) '$soloHubNameLayer$suffix',
+          for (final id in [soloHubClosedNameLayer, soloHubNameLayer]) for (final suffix in suffixes) '$id$suffix',
           hubCircleBlockerLayer,
           for (final suffix in suffixes) '$soloHubCircleBlockerLayer$suffix',
         ];
@@ -198,7 +207,7 @@ void main() {
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 환승역 이름은 큰 환승역이 먼저이고 막히면 네 방향으로 비킨다', () {
-        for (final id in [hubNameLayer, soloHubNameLayer]) {
+        for (final id in [hubNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) {
           final layout = layer(id)['layout']! as Map;
           expect(layout['text-variable-anchor'], ['top', 'bottom', 'left', 'right'], reason: id);
           expect(layout['text-radial-offset'], ((layer(stationNameLayer)['layout']! as Map)['text-offset'] as List).last, reason: '$id: 일반 역 이름과 같은 거리');
@@ -207,9 +216,9 @@ void main() {
           expect(layout.containsKey('text-anchor'), isFalse, reason: id);
           expect(layout.containsKey('text-offset'), isFalse, reason: id);
           final sort = jsonEncode(layout['symbol-sort-key']);
-          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치, 폐역은 뒤로
+          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치, 폐역은 뒤로. 단독 보기는 폐역 이름의 층이 아래라 층 안에서는 가르지 않는다
           expect(sort, contains(jsonEncode(['-', ['length', ['coalesce', ['get', 'nodes'], '']]])), reason: id);
-          expect(sort, contains('closed'), reason: id);
+          expect(sort.contains('closed'), id == hubNameLayer, reason: id);
         }
       });
     }

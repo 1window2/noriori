@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # PMTiles v3 읽기와 머리의 경계 고치기. 외부 모듈 없이 머리·디렉터리(gzip)·타일 자리를 푼다. 빌드한 rail.pmtiles·rail-osm.pmtiles를 감사(check_geometry)와 회귀 대조가 직접 디코드한다
 # 형식: https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md (머리 127바이트, 디렉터리는 varint 열 네 개, 타일 ID는 줌별 힐베르트 순서)
-import gzip,json,os,struct
+import gzip,json,os,struct,unittest
 from mvt import varint
 # 배포하는 지도 파일 셋은 머리의 경계(102~117바이트, 서·남·동·북 순서의 int32 LE, 1e-7도)를 온 세계로 통일한다. 경계가 화면보다 좁은 원천이 있으면 MapLibre(iOS Metal)가
 # 그 원천의 타일 몇 장으로만 스텐실을 그려, 이웃 타일의 육지까지 통째로 잘린다(maplibre-native #4804: 沖縄~奄美 z6 타일 6/54/26). 타일이 없는 자리는 디렉터리가 그대로 알려 준다
@@ -26,6 +26,12 @@ def bad_bounds(folder):
         if not os.path.exists(p):out.append((x,'파일이 없음'))
         elif bounds(p)!=WORLD:out.append((x,f'머리의 경계 {bounds(p)}가 온 세계 {WORLD}가 아님'))
     return out
+def need(folder,files=FILES):
+    """시험이 읽을 빌드 파일을 챙긴다. 없으면 건너뛰되, NORIORI_REQUIRE_TILES=1(tools/all.sh가 타일을 만든 뒤)이면 실패다: 읽을 것이 없어 통과한 시험은 아무것도 지키지 않는다"""
+    gone=[x for x in files if not os.path.exists(os.path.join(folder,x))]
+    if not gone:return
+    if os.environ.get('NORIORI_REQUIRE_TILES')=='1':raise AssertionError(f'NORIORI_REQUIRE_TILES=1인데 빌드 파일이 없음: {", ".join(gone)}')
+    raise unittest.SkipTest(f'빌드 파일이 없음: {", ".join(gone)}')
 
 def _unz(b,comp):
     if comp in (0,1):return b

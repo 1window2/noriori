@@ -169,6 +169,21 @@ Map<int, MarkPaint> soloHubPaints(Iterable<SoloHubDot> dots, StationPaints paint
   };
 }
 
+/// 단독 보기의 끝 역([SoloLine.endNodes]) 가운데 타일의 점이 폐역 점뿐인 것. 그 점은 z11.5~12에야 나타나므로 저배율의 점을 그때까지 남긴다.
+///
+/// 노선에서는 폐역이어도 다른 노선이 서서 지금 역의 점으로 그리는 자리와, 탄 표시([paints])가 먼저 나타나는 역은 아니다: 저배율의 점이 그 위를 덮는다.
+Set<String> lateSoloEnds(Network network, SoloLine solo, Iterable<SoloHubDot> dots, StationPaints paints) {
+  final hubs = {for (final dot in dots) dot.node: dot};
+  final marked = soloHubPaints(hubs.values, paints);
+  bool late(String node) {
+    if (hubs[node] case final dot?) return dot.closed && !marked.containsKey(dot.stop.key);
+    final site = network.siteOf(node);
+    return site != null && !network.openSites.contains(site) && !paints.sites.containsKey(site);
+  }
+
+  return {for (final node in solo.endNodes) if (late(node)) node};
+}
+
 Iterable<SoloHubDot> _marked(List<SoloHubDot> dots, StationPaints paints) {
   final own = dots.where((dot) => paints.platforms.containsKey(dot.node));
   return own.isEmpty ? dots : own;

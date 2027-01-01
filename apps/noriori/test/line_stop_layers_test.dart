@@ -5,12 +5,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
+import 'package:maplibre_gl/maplibre_gl.dart' show CameraPosition, LatLng;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/spotlight_provider.dart';
 import 'package:noriori/app/theme/tokens.dart';
+import 'package:noriori/features/map/fit_camera.dart';
+import 'package:noriori/features/map/controller/map_places.dart';
+import 'package:noriori/features/map/map_base_layers.dart' show hexColor;
 import 'package:noriori/features/map/map_style.dart';
+import 'package:noriori/features/map/mercator.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
+import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart' show StationTarget, stationPanelProvider;
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -40,6 +45,21 @@ Object? _eval(Object? expression, Map<String, Object?> properties, double zoom) 
     '>=' => (at(1)! as num) >= (at(2)! as num),
     '<=' => (at(1)! as num) <= (at(2)! as num),
     'match' => (expression[2] as List).contains(at(1)) ? at(3) : at(4),
+    'case' => () {
+        for (var i = 1; i + 1 < expression.length; i += 2) {
+          if (at(i) == true) return at(i + 1);
+        }
+        return at(expression.length - 1);
+      }(),
+    'interpolate' => () {
+        final stops = [for (var i = 3; i < expression.length; i += 2) ((expression[i] as num).toDouble(), (at(i + 1)! as num).toDouble())];
+        final next = stops.indexWhere((stop) => stop.$1 >= zoom);
+        if (next < 0) return stops.last.$2;
+        if (next == 0) return stops.first.$2;
+        final (a, from) = stops[next - 1];
+        final (b, to) = stops[next];
+        return from + (to - from) * (zoom - a) / (b - a);
+      }(),
     final other => throw UnsupportedError('$other'),
   };
 }
@@ -51,16 +71,31 @@ List<Map<String, Object?>> _layers({bool osm = true, AppTokens tokens = AppToken
         layer as Map<String, Object?>,
     ];
 
+final _style = {for (final layer in _layers()) layer['id']! as String: layer};
+
+/// [properties]의 점이 [zoom]에서 층 [id]에 보이는 진하기
+double _shown(String id, double zoom, [Map<String, Object?> properties = const {}]) {
+  final layer = _style[id]!;
+  if (zoom < ((layer['minzoom'] as num?) ?? 0) || zoom >= ((layer['maxzoom'] as num?) ?? 99)) return 0;
+  final paint = layer['paint']! as Map;
+  return (_eval(paint['circle-stroke-opacity'] ?? paint['icon-opacity'] ?? 1, properties, zoom)! as num).toDouble();
+}
+
 void main() {
   late RealPack rig;
   // 열쇠마다 타일의 점. 두 선형 파일의 것을 합쳤다
   final points = <int, Map<String, Object?>>{};
+  // 지도 자리마다 일반 역의 점이 폐역인가
+  final closedSites = <int, bool>{};
   setUpAll(() async {
     if (noPack != null) return;
     rig = await RealPack.open();
     for (final file in ['rail', 'rail-osm']) {
       for (final point in tilePoints(File('assets/pack/$file.pmtiles'), 'linestop', zoom: 14)) {
         points[point.properties['k']! as int] = point.properties;
+      }
+      for (final point in tilePoints(File('assets/pack/$file.pmtiles'), 'station', zoom: 14)) {
+        closedSites[point.properties['g']! as int] = point.properties['closed'] == 1;
       }
     }
   });
@@ -89,6 +124,7 @@ void main() {
           soloHubLayer: stationLayer,
           soloHubClosedLayer: stationClosedLayer,
           selectedSoloHubLayer: selectedStationLayer,
+          selectedSoloHubClosedLayer: selectedStationLayer,
           for (final (i, id) in markLayers(soloHubMarkBase).indexed) id: markLayers(stationMarkBase)[i],
         };
         for (final MapEntry(key: id, value: station) in twins.entries) {
@@ -117,45 +153,46 @@ void main() {
 
       final stations = {for (final layer in layers) if (layer['type'] == 'circle' && layer['source-layer'] == 'station') shape(layer)};
       final stops = [for (final layer in layers) if (layer['type'] == 'circle' && layer['source-layer'] == 'linestop') layer];
-      expect(stops, hasLength(2 * (spotDotLayers.length + 1 + 3 + markLayers(soloHubMarkBase).length)));
+      expect(stops, hasLength(2 * (spotDotLayers.length + 1 + 4 + markLayers(soloHubMarkBase).length)));
       for (final layer in stops) {
         expect(stations, contains(shape(layer)), reason: '${layer['id']}');
       }
     });
 
     test('단독 보기의 점은 통합 노드와 같이 z8.5~9.5에, 폐역은 일반 폐역과 같이 z11.5~12에 나타나 사라지지 않는다. 끝 역의 저배율 점은 그때까지 남는다', () {
-      final layers = {for (final layer in _layers()) layer['id']! as String: layer};
-      double value(Object? out, {required int closed}) {
-        if (out is num) return out.toDouble();
-        final parts = out! as List;
-        for (var i = 1; i + 1 < parts.length; i += 2) {
-          if (_picks(parts[i], {'closed': closed, 'hub': 1})) return (parts[i + 1] as num).toDouble();
-        }
-        return (parts.last as num).toDouble();
-      }
-
-      double shown(String id, double zoom, {required int closed}) {
-        final layer = layers[id]!;
-        if (zoom < ((layer['minzoom'] as num?) ?? 0) || zoom >= ((layer['maxzoom'] as num?) ?? 99)) return 0;
-        final fade = (layer['paint']! as Map)['circle-stroke-opacity'] as List;
-        final stops = [for (var i = 3; i < fade.length; i += 2) ((fade[i] as num).toDouble(), value(fade[i + 1], closed: closed))];
-        final next = stops.indexWhere((stop) => stop.$1 >= zoom);
-        if (next < 0) return stops.last.$2;
-        if (next == 0) return stops.first.$2;
-        final (a, from) = stops[next - 1];
-        final (b, to) = stops[next];
-        return from + (to - from) * (zoom - a) / (b - a);
-      }
-
       for (var zoom = 8.0; zoom <= 18; zoom += 0.125) {
-        expect(shown(soloHubLayer, zoom, closed: 0), shown(hubNodeLayer, zoom, closed: 0), reason: 'z$zoom');
-        expect(shown(soloHubClosedLayer, zoom, closed: 1), shown(stationClosedLayer, zoom, closed: 1), reason: 'z$zoom');
-        expect(shown(selectedSoloHubLayer, zoom, closed: 0), shown(soloHubLayer, zoom, closed: 0), reason: '고리 z$zoom');
-        expect(shown(selectedSoloHubLayer, zoom, closed: 1), shown(soloHubClosedLayer, zoom, closed: 1), reason: '폐역 고리 z$zoom');
-        for (final (layer, closed) in const [(soloHubLayer, 0), (soloHubClosedLayer, 1)]) {
-          expect(math.max(shown(layer, zoom, closed: closed), shown(soloStationDotLayer, zoom, closed: closed)), greaterThan(.4), reason: '끝 역 $closed z$zoom');
+        expect(_shown(soloHubLayer, zoom), _shown(hubNodeLayer, zoom), reason: 'z$zoom');
+        expect(_shown(soloHubClosedLayer, zoom), _shown(stationClosedLayer, zoom), reason: 'z$zoom');
+        expect(_shown(selectedSoloHubLayer, zoom), _shown(soloHubLayer, zoom), reason: '고리 z$zoom');
+        expect(_shown(selectedSoloHubClosedLayer, zoom), _shown(soloHubClosedLayer, zoom), reason: '폐역 고리 z$zoom');
+        for (final (layer, end) in const [
+          (soloHubLayer, {'closed': 0, 'hub': 1}),
+          (soloHubClosedLayer, {'closed': 1, 'hub': 1, 'late': 1}),
+          (stationLayer, {'closed': 0}),
+          // 노선에서는 폐역이어도 다른 노선이 서면 타일의 점은 지금 역이다
+          (stationLayer, {'closed': 1}),
+          (stationClosedLayer, {'closed': 1, 'late': 1}),
+        ]) {
+          expect(math.max(_shown(layer, zoom), _shown(soloStationDotLayer, zoom, end)), greaterThan(.4), reason: '끝 역 $end z$zoom');
         }
       }
+    });
+
+    test('저배율의 끝 역 점은 타일의 지금 역 점이나 탄 표시가 다 나타난 뒤에는 없다: 환승역 z9.5, 일반 역 z11. 타지 않은 폐역만 z12까지 남는다', () {
+      for (final closed in [0, 1]) {
+        for (var zoom = 9.5; zoom <= 18; zoom += 0.125) {
+          expect(_shown(soloStationDotLayer, zoom, {'closed': closed, 'hub': 1}), 0, reason: '환승역 $closed z$zoom');
+          for (final mark in [...markLayers(soloHubMarkBase), ...soloHubSplitLayers]) {
+            expect(_shown(mark, zoom), 1, reason: '$mark z$zoom');
+          }
+          if (zoom < 11) continue;
+          expect(_shown(soloStationDotLayer, zoom, {'closed': closed}), 0, reason: '일반 역 $closed z$zoom');
+          for (final mark in markLayers(stationMarkBase)) {
+            expect(_shown(mark, zoom), 1, reason: '$mark z$zoom');
+          }
+        }
+      }
+      expect([for (final zoom in [9.5, 11.0, 11.5, 11.75, 12.0]) _shown(soloStationDotLayer, zoom, {'closed': 1, 'late': 1})], [1, 1, 1, .5, 0]);
     });
 
     test('처음 스타일의 linestop 층은 모두 비어 있다: 보통 지도에는 하나도 보이지 않는다', () {
@@ -275,7 +312,13 @@ void main() {
             final gone = !showClosed && dot.closed;
             if (gone != (!showClosed && point['closed'] == 1)) bad.add('$line $dot 폐역');
             if ([on(soloHubLayer), on(soloHubClosedLayer)].where((on) => on).length != (gone ? 0 : 1)) bad.add('$line $year $showClosed $dot 점');
-            if (on(soloHubNameLayer) == gone || on(soloHubCircleBlockerLayer) == gone) bad.add('$line $year $showClosed $dot 이름');
+            if (on(soloHubNameLayer) != on(soloHubLayer) || on(soloHubClosedNameLayer) != on(soloHubClosedLayer) || on(soloHubCircleBlockerLayer) == gone) {
+              bad.add('$line $year $showClosed $dot 이름');
+            }
+            final rings = soloHubFilters(dots, showClosed: showClosed, ringed: dot);
+            if (_picks(rings[selectedSoloHubLayer], point) != on(soloHubLayer) || _picks(rings[selectedSoloHubClosedLayer], point) != on(soloHubClosedLayer)) {
+              bad.add('$line $year $showClosed $dot 고리');
+            }
             if (year == null && [for (final id in marks) if (_picks(painted[id], point)) id].length != (gone || !showClosed && !dot.hubOpen ? 0 : 1)) {
               bad.add('$line $showClosed $dot 탄 표시');
             }
@@ -290,6 +333,103 @@ void main() {
       printOnFailure('화면 $views, 환승역 $drawn');
       expect(bad, isEmpty);
       expect(drawn, greaterThan(10000));
+    });
+  });
+
+  group('전국: 단독 보기의 끝 역', () {
+    Iterable<(String, SoloLine)> solos() => [
+          for (final line in rig.network.data.lineOrder)
+            (line, soloLine(rig.network, lineDiagram(rig.network, line, hits: const {}, today: rig.network.data.asOf!), hits: const {})),
+        ];
+    List<SoloHubDot> dotsOf(String line, SoloLine solo, {int? year}) =>
+        soloHubDots(rig.network, line, solo, soloShownNodes(rig.network, line, solo, year: year), year: year);
+
+    test('일반 역의 점이 폐역인지는 타일과 같다', skip: noPack, () {
+      final network = rig.network;
+      final wrong = [
+        for (final node in {for (final stop in network.data.stops) if (stop.isStop) stop.node})
+          if (network.siteOf(node) case final site?)
+            if (closedSites[site] case final closed? when closed == network.openSites.contains(site)) node,
+      ];
+      expect(wrong, isEmpty);
+      expect(closedSites.length, greaterThan(8000));
+    });
+
+    test('타일의 점이 폐역이고 탄 표시가 없는 끝 역만 늦게까지 남는다. 지금 역의 점이 서는 끝 역과 탄 끝 역은 아니다', skip: noPack, () {
+      final network = rig.network;
+      const paint = MarkPaint(StationMark.passed);
+      final bad = <String>[];
+      var late = 0, open = 0;
+      for (final (line, solo) in solos()) {
+        for (final year in [null, 1950]) {
+          final dots = dotsOf(line, solo, year: year);
+          final hubs = {for (final dot in dots) dot.node: dot};
+          final shown = soloShownNodes(network, line, solo, year: year);
+          final ends = lateSoloEnds(network, solo, dots, const StationPaints());
+          final ridden = lateSoloEnds(
+            network,
+            solo,
+            dots,
+            StationPaints(
+              sites: {for (final node in solo.endNodes) ?network.siteOf(node): paint},
+              hubs: {for (final dot in dots) dot.stop.hub: paint},
+              platforms: {for (final node in solo.endNodes) if (hubs.containsKey(node)) node: paint},
+            ),
+          );
+          if (ridden.isNotEmpty) bad.add('$line $year 탄 끝 역 $ridden');
+          final features = soloLabelsGeoJson(
+            [for (final node in shown) (node: node, lat: 0, lon: 0, name: node)],
+            closedNodes: solo.closedNodes,
+            endNodes: solo.endNodes,
+            lateNodes: ends,
+          )['features']! as List;
+          for (final feature in features) {
+            final properties = (feature as Map)['properties'] as Map;
+            if (properties['rank'] != 0) continue;
+            final node = properties['name'] as String;
+            // 그리는 층: 환승역은 폐역 점의 층이 고르는가, 일반 역은 타일의 closed다
+            final dot = hubs[node];
+            final closed = dot == null ? closedSites[network.siteOf(node)] : _picks(soloHubFilters(dots, showClosed: true)[soloHubClosedLayer], points[dot.stop.key]!);
+            // 좌표를 모르는 역은 타일에도 저배율의 출처에도 없다
+            if (closed == null) continue;
+            if ((properties['late'] == 1) != closed) bad.add('$line $year $node ${properties['late']}');
+            if (year != null) continue;
+            if (closed) late++;
+            if (!closed && properties['closed'] == 1) open++;
+          }
+        }
+      }
+      printOnFailure('늦게까지 $late, 폐역인데 지금 역의 점 $open');
+      expect(bad, isEmpty);
+      expect([late, open], [greaterThan(600), greaterThan(150)]);
+    });
+
+    test('옛 철도망을 보는 해에 서던 환승역은 타일의 점이 폐역이어도 이름이 흐리지 않고 고리가 점과 함께 나타난다', skip: noPack, () {
+      final then = <(String, String)>{};
+      for (final (line, solo) in solos()) {
+        for (final year in const [1950, 1965, 1980, 1995, 2010]) {
+          final dots = dotsOf(line, solo, year: year);
+          for (final dot in dots) {
+            final point = points[dot.stop.key]!;
+            if (dot.closed || point['closed'] != 1) continue;
+            then.add((line, dot.node));
+            final filters = soloHubFilters(dots, showClosed: true, ringed: dot);
+            for (final (now, gone) in const [
+              (soloHubLayer, soloHubClosedLayer),
+              (soloHubNameLayer, soloHubClosedNameLayer),
+              (selectedSoloHubLayer, selectedSoloHubClosedLayer),
+            ]) {
+              expect([_picks(filters[now], point), _picks(filters[gone], point)], [true, false], reason: '$line $year $dot $now');
+            }
+            final name = _style[soloHubNameLayer]!['paint']! as Map;
+            expect([_eval(name['text-color'], point, 12), _eval(name['text-opacity'], point, 12)], [hexColor(AppTokens.light.text), 1]);
+            expect([for (final zoom in [9.5, 10.5, 11.5]) _shown(selectedSoloHubLayer, zoom, point)], [1, 1, 1]);
+          }
+        }
+      }
+      expect(then, containsAll([('l_tohoku_main_line', 'n_aomori'), ('l_hokuriku_main_line', 'n_tsuruga')]));
+      final gone = _style[soloHubClosedNameLayer]!['paint']! as Map;
+      expect([gone['text-color'], gone['text-opacity']], [hexColor(AppTokens.light.lineClosedUnridden), .75]);
     });
   });
 
@@ -403,7 +543,90 @@ void main() {
         app.map.features = {soloHubClosedLayer: [{'properties': points[old.stop.key]}]};
         app.map.onMapClickPlatform({'point': const math.Point<double>(180, 200), 'latLng': const LatLng(35, 135)});
         await app.settle(40);
-        expect(keys(app.map.filters[selectedSoloHubLayer]), {old.stop.key});
+        expect(keys(app.map.filters[selectedSoloHubClosedLayer]), {old.stop.key});
+        expect(keys(app.map.filters[selectedSoloHubLayer]), isEmpty);
+
+        // z11.5 아래에서는 폐역의 점이 없고 탄 표시만 보인다. 그것을 눌러도 선로가 아니라 그 역이 열린다
+        for (final id in [markLayer(soloHubMarkBase, StationMark.passed, 'closed'), soloHubSplitLayers.first]) {
+          for (final suffix in ['', osmSuffix]) {
+            app.container.read(stationPanelProvider.notifier).close();
+            app.map.features = {
+              '$id$suffix': [{'properties': points[old.stop.key]}],
+              railLayer: const [{'properties': {'n': 1}}],
+            };
+            app.map.onMapClickPlatform({'point': const math.Point<double>(180, 200), 'latLng': const LatLng(35, 135)});
+            await app.settle(40);
+            final target = app.container.read(stationPanelProvider);
+            expect([target?.id, target?.picked], [old.stop.hub, old.node], reason: '$id$suffix');
+          }
+        }
+      });
+    });
+
+    testWidgets('단독 보기에서 연 환승역이 패널에 가리면 역의 좌표가 아니라 그 노선의 점이 드러날 만큼 지도를 민다', skip: noPack != null, (tester) async {
+      await onMap(tester, (app) async {
+        const oedo = 'l_oedo_line';
+        app.container.read(soloLineIdProvider.notifier).set(oedo);
+        await app.settle(40);
+        final network = rig.network, solo = app.container.read(soloLineProvider)!;
+        final dot = soloHubDots(network, oedo, solo, solo.nodes).firstWhere((dot) => dot.node == 'n_shinjuku_toei');
+        final places = (await tester.runAsync(() => app.container.read(spotPlacesProvider.future)))!;
+        final at = hubStopPosition(network, dot.stop, places)!, station = places.nodes[dot.node]!;
+        final point = tilePoints(File('assets/pack/rail.pmtiles'), 'linestop', zoom: 14).firstWhere((point) => point.properties['k'] == dot.stop.key);
+        expect((at.$1 - point.lat).abs(), lessThan(.0003), reason: '타일의 점과 같은 자리');
+
+        app.map.features = {soloHubLayer: [{'properties': points[dot.stop.key]}]};
+        Future<void> tap() async {
+          app.map.onMapClickPlatform({'point': const math.Point<double>(180, 200), 'latLng': const LatLng(35, 135)});
+          await app.settle(40);
+        }
+
+        // 패널의 높이를 먼저 재고, 그 노선의 점만 패널 위 끝에서 20dp 아래에 오는 자리에서 다시 연다
+        await tap();
+        const zoom = 15.0;
+        final bottom = tester.widget<MapHomeScreen>(find.byType(MapHomeScreen)).sheetHeight + revealMargin;
+        final height = tester.getSize(find.byType(MapHomeScreen)).height;
+        final center = latitudeAt(mercatorY(at.$1) + (bottom - 20 - height / 2) / worldSize(zoom));
+        double? reveal(double lat) => revealTarget(lat: lat, center: center, zoom: zoom, height: height, bottom: bottom);
+        expect([reveal(at.$1), reveal(station.$1)], [isNotNull, isNull], reason: '역의 좌표로 보면 가리지 않았다');
+        app.container.read(stationPanelProvider.notifier).close();
+        await app.settle(40);
+        final camera = CameraPosition(target: LatLng(center, at.$2), zoom: zoom);
+        app.map
+          ..onCameraMovePlatform(camera)
+          ..moves.clear();
+        await tap();
+        final lats = [for (final move in app.map.moves) if (move case [_, {'target': [final double lat, _]}]) lat];
+        expect(lats, [closeTo(reveal(at.$1)!, 1e-9)]);
+      });
+    });
+
+    testWidgets('단독 보기에서 폐역인 끝 역을 기록하거나 되돌리면 저배율의 점이 바로 일찍 사라지거나 늦게까지 남는다', skip: noPack != null, (tester) async {
+      await onMap(tester, (app) async {
+        final network = rig.network;
+        for (final onHub in [true, false]) {
+          final (line, node) = [
+            for (final line in network.data.lineOrder)
+              if (soloLine(network, lineDiagram(network, line, hits: const {}, today: network.data.asOf!), hits: const {}) case final solo)
+                for (final node in lateSoloEnds(network, solo, soloHubDots(network, line, solo, solo.nodes), const StationPaints()))
+                  if (network.data.hubs.containsKey(node) == onHub) (line, node),
+          ].first;
+          app.container.read(soloLineIdProvider.notifier).set(line);
+          await app.settle(40);
+          final name = (await tester.runAsync(() => app.container.read(mapPlacesProvider).labelled({node})))!.single.name;
+          Object? late() => [
+                for (final feature in app.map.sources[soloLabelsSource]!['features'] as List)
+                  if ((feature as Map)['properties'] case final Map<Object?, Object?> end when end['name'] == name && end['rank'] == 0) end['late'],
+              ].single;
+          expect(late(), 1, reason: '$line $node');
+          final commands = app.container.read(recordCommandsProvider);
+          final change = (await tester.runAsync(() => commands.addVisitNow(node: node, label: name, deviceId: Future.value('d'))))!;
+          await app.settle(40);
+          expect(late(), isNull, reason: '$line $node');
+          await tester.runAsync(() => commands.deleteVisits([for (final row in change.after) (row as Visit).visitId]));
+          await app.settle(40);
+          expect(late(), 1, reason: '$line $node');
+        }
       });
     });
 

@@ -51,7 +51,7 @@ void main() {
       expect(dot['source'], soloLabelsSource);
       expect(dot['minzoom'], soloStationLabelMinZoom);
       expect(dot['maxzoom'], 12);
-      // 환승역은 그 점이 이어받는 z9.5에서 끄고, 일반 역은 타일의 점이 나타나는 z10~11, 폐역은 z11.5~12에 서서히 끈다
+      // 환승역은 그 점이 이어받는 z9.5에서 끄고, 일반 역은 타일의 점이 나타나는 z10~11, 폐역 점뿐인 역(late)은 z11.5~12에 서서히 끈다
       final fade = (dot['paint'] as Map)['circle-opacity'] as List;
       expect([for (var i = 3; i < fade.length; i += 2) fade[i]], [9.4, 9.5, 10, 11, 11.5, 12]);
       expect(fade.last, 0);
@@ -63,24 +63,31 @@ void main() {
       expect(lbl['maxzoom'], soloTileMinZoom);
       expect((lbl['layout'] as Map)['visibility'], 'none');
 
-      for (final id in [for (final id in [stationSoloNameLayer, soloHubNameLayer]) ...[id, '$id$osmSuffix']]) {
+      for (final id in [for (final id in [stationSoloNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) ...[id, '$id$osmSuffix']]) {
         final solo = layer(layers, id);
         expect(solo['minzoom'], soloTileMinZoom, reason: id);
         expect(solo['filter'], noneFilter, reason: id);
         expect(solo['type'], 'symbol', reason: id);
       }
-      // 이름 꼴은 전국 지도 층과 같다(배율·필터와, 환승역은 점이 서는 타일 층만 다르다)
-      for (final (normal, solo, tiles) in [(stationNameLayer, stationSoloNameLayer, 'station'), (hubNameLayer, soloHubNameLayer, 'linestop')]) {
+      // 이름 꼴은 전국 지도 층과 같다(배율·필터와, 환승역은 점이 서는 타일 층만 다르다). 환승역은 지금 역과 폐역의 층이 따로라 색과 차례만 그 갈래로 정해져 있다
+      for (final (normal, solo, tiles, closed) in [
+        (stationNameLayer, stationSoloNameLayer, 'station', null),
+        (hubNameLayer, soloHubNameLayer, 'linestop', 0),
+        (hubNameLayer, soloHubClosedNameLayer, 'linestop', 1),
+      ]) {
+        Object? pick(Object? value) => closed != null && value is List && value.first == 'case' ? value[closed == 1 ? 2 : 3] : value;
         for (final id in [solo, '$solo$osmSuffix']) {
-          expect(json(layer(layers, id)['layout']!), json(layer(layers, normal)['layout']!));
-          expect(json(layer(layers, id)['paint']!), json(layer(layers, normal)['paint']!));
+          Map<Object?, Object?> look(String id) => {...layer(layers, id)['layout']! as Map}..removeWhere((key, _) => closed != null && key == 'symbol-sort-key');
+          expect(json(look(id)), json(look(normal)));
+          expect(json(layer(layers, id)['paint']!), json({for (final MapEntry(:key, :value) in (layer(layers, normal)['paint']! as Map).entries) key: pick(value)}));
           expect(layer(layers, id)['source-layer'], tiles);
         }
       }
       // 단독 보기 층은 전국 지도 층 바로 뒤라 그리는 차례가 같은 자리다
       int at(String id) => layers.indexWhere((l) => l['id'] == id);
       expect(at(stationSoloNameLayer), at(stationNameLayer) + 1);
-      expect(at(soloHubNameLayer), at(hubNameLayer) + 1);
+      expect(at(soloHubClosedNameLayer), at(hubNameLayer) + 1);
+      expect(at(soloHubNameLayer), at('$soloHubClosedNameLayer$osmSuffix') + 1);
     });
 
     test('soloLabelsGeoJson은 양 끝 역 0, 주요 역 1..99(신칸센 3점·일반 1점 가중치 높을수록 우선), 일반 현행 100, 폐역 200이다', () {

@@ -321,6 +321,12 @@ final class Network {
       if (stop.isStop && !stop.period.ended) ?data.hubs[stop.node],
   };
 
+  /// 지금 서는 역이 하나라도 있는 지도 자리([siteOf]). 나머지의 점은 폐역이다(타일 `station`의 `closed`).
+  late final Set<int> openSites = {
+    for (final stop in data.stops)
+      if (stop.isStop && !stop.period.ended) ?siteOf(stop.node),
+  };
+
   final Map<String, NetRoute> routes = {};
   final Map<String, NetEdge> edges = {};
 

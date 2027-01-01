@@ -82,13 +82,16 @@ const selectedStationLayer = 'station-selected';
 const selectedHubLayer = 'hubnode-selected';
 const spokeLayer = 'spoke';
 
-/// 노선 단독 보기의 환승역. 통합 노드 대신 그 노선의 선 위에 선 점(타일 `linestop`, DESIGN §7.5)을 그린다: 역 점·폐역 점·이름·원 자리 차단·고른 역의 고리.
+/// 노선 단독 보기의 환승역. 통합 노드 대신 그 노선의 선 위에 선 점(타일 `linestop`, DESIGN §7.5)을 그린다: 역 점·이름·고른 역의 고리(폐역은 저마다 따로)와
+/// 원 자리 차단. 폐역인지는 타일의 `closed`가 아니라 어느 층이 그리는가로 가른다: 옛 철도망을 보는 해에는 지금 없는 점이 그해의 역이다.
 /// 모두 rail과 rail-osm([osmSuffix])에 짝이 있고, 단독 보기가 아니면 아무것도 고르지 않는다. 탄 표시는 [soloHubMarkBase]다
 const soloHubLayer = 'linestop';
 const soloHubClosedLayer = 'linestop-closed';
 const soloHubNameLayer = 'linestop-name';
+const soloHubClosedNameLayer = 'linestop-closed-name';
 const soloHubCircleBlockerLayer = 'linestop-blocker';
 const selectedSoloHubLayer = 'linestop-selected';
+const selectedSoloHubClosedLayer = 'linestop-closed-selected';
 
 /// 연결선 바로 아래 얇은 바탕색 테두리. 연결선과 같은 필터를 받는다 ([transferLayers])
 const spokeCasingLayer = 'spoke-casing';
@@ -133,8 +136,10 @@ List<String> get soloHubLayers => [
       soloHubLayer,
       ...markLayers(soloHubMarkBase),
       ...soloHubSplitLayers,
+      soloHubClosedNameLayer,
       soloHubNameLayer,
       soloHubCircleBlockerLayer,
+      selectedSoloHubClosedLayer,
       selectedSoloHubLayer,
     ];
 

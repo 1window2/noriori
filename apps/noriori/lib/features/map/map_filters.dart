@@ -66,16 +66,19 @@ List<Object> hubStopFilter(Set<int> keys, {bool showClosed = true}) => keys.isEm
         : ['all', ['==', ['get', 'closed'], 0], matchInts('k', keys)];
 
 /// 단독 보기의 환승역 점·이름·원 자리 차단·고른 역의 고리([ringed])의 필터. 열쇠는 꼬리 없는 층 이름이고, 탄 표시는 [markFilters]다.
-/// [dots]가 비면(단독 보기가 아니면) 모두 아무것도 고르지 않는다.
+/// 지금 역과 폐역의 층은 [SoloHubDot.closed]로 가른다. [dots]가 비면(단독 보기가 아니면) 모두 아무것도 고르지 않는다.
 Map<String, List<Object>> soloHubFilters(Iterable<SoloHubDot> dots, {required bool showClosed, SoloHubDot? ringed}) {
   final live = {for (final dot in dots) if (!dot.closed) dot.stop.key}, shut = {for (final dot in dots) if (dot.closed) dot.stop.key};
-  final all = hubStopFilter(live.union(shut), showClosed: showClosed);
+  final now = hubStopFilter(live, showClosed: showClosed), gone = hubStopFilter(showClosed ? shut : const {});
+  final ring = hubStopFilter({?ringed?.stop.key}, showClosed: showClosed);
   return {
-    soloHubLayer: hubStopFilter(live, showClosed: showClosed),
-    soloHubClosedLayer: hubStopFilter(showClosed ? shut : const {}),
-    soloHubNameLayer: all,
-    soloHubCircleBlockerLayer: all,
-    selectedSoloHubLayer: hubStopFilter({?ringed?.stop.key}, showClosed: showClosed),
+    soloHubLayer: now,
+    soloHubClosedLayer: gone,
+    soloHubNameLayer: now,
+    soloHubClosedNameLayer: gone,
+    soloHubCircleBlockerLayer: hubStopFilter(live.union(shut), showClosed: showClosed),
+    selectedSoloHubLayer: ringed?.closed ?? true ? noneFilter : ring,
+    selectedSoloHubClosedLayer: ringed?.closed ?? false ? ring : noneFilter,
   };
 }
 

@@ -112,10 +112,10 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.bad(lambda w,r,s:r['edges'][5].update(closed=1,ty=1970)),{'years'})
     def test_gap(self):
         self.assertAlmostEqual(gap((5,3),[[(0,0),(10,0)]],.5),1.5);self.assertEqual(gap((5,3),[],1),math.inf)
-@unittest.skipUnless(all(os.path.exists(os.path.join(BUILD,f)) for f in (*pmtiles.FILES,'pack-master.sqlite')),'build에 지도 타일이 없음')
 class Nation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        pmtiles.need(BUILD,(*pmtiles.FILES,'pack-master.sqlite'))
         # 앱이 아는 칸만 본다(화물 전용 노선은 팩에 없다)
         cls.m=sqlite3.connect('file:'+os.path.join(BUILD,'pack-master.sqlite')+'?mode=ro',uri=True);hub=dict(cls.m.execute('select node_id,hub_id from station_platform'))
         num={e:(n,a,b) for e,n,a,b in cls.m.execute('select id,n,from_node,to_node from edge')}
