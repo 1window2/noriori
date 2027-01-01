@@ -112,7 +112,7 @@ void main() {
           riddenJrLayer,
           '$riddenJrLayer$osmSuffix',
           for (final suffix in ['', osmSuffix])
-            for (final base in [stationMarkBase, platformMarkBase])
+            for (final base in [stationMarkBase, platformMarkBase, soloHubMarkBase])
               for (final state in markStates) '${markLayer(base, state, 'jr')}$suffix',
           for (final state in markStates) markLayer(hubMarkBase, state, 'jr'),
         });
@@ -266,6 +266,8 @@ void main() {
         ...markLayers(hubMarkBase),
         ...hubSplitLayers,
         ...markLayers(platformMarkBase),
+        ...markLayers(soloHubMarkBase),
+        ...soloHubSplitLayers,
       });
       expect(splitCode(const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.passed)), 'dr');
     });

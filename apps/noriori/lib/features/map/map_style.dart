@@ -41,7 +41,7 @@ const rideBlockerSize = 9.0;
 /// 노선 단독 보기의 역 이름표가 보이기 시작하는 배율. 단독 보기는 그 노선의 역만 남아 겹칠 것이 적으므로 멀리서도 이름을 단다.
 /// 전국 지도의 규칙(환승역 z9.5, 일반역 z12, 폐역 z13, DESIGN §7.2)은 그대로이고 단독 보기 전용 층만 이 배율을 쓴다.
 /// 벡터 타일의 `station`은 z8(환승)/z10(일반), `hubnode`는 z8부터만 들어가므로 z5~z10 미만은 실행 시 GeoJSON([soloLabelsSource])으로 채우고
-/// z10부터는 타일 단독 층([stationSoloNameLayer]·[hubSoloNameLayer])이 이어받는다 (10-2회차 A2).
+/// z10부터는 타일 단독 층([stationSoloNameLayer]·[soloHubNameLayer])이 이어받는다 (10-2회차 A2).
 const soloStationLabelMinZoom = 5.0;
 
 /// 벡터 타일에 모든 역(일반·환승)이 실리기 시작하는 배율. 단독 보기 GeoJSON은 여기 미만에서만, 타일 단독 층은 여기 이상에서 보인다.
@@ -96,8 +96,8 @@ const _stationFade = [
   1,
 ];
 
-/// 단독 보기 끝 역 점은 타일의 점이 나타나는 만큼 사라진다: 환승역은 통합 노드가 다 보이는 z9.5, 일반 역은 z10~11이다.
-/// 9.5에서 모두 끄면 일반 역은 타일의 점이 나타나는 z10까지 끝 역이 없었다
+/// 단독 보기 끝 역 점은 타일의 점이 나타나는 만큼 사라진다: 환승역은 그 점이 다 보이는 z9.5([_hubFade]), 일반 역은 z10~11([_stationFade]), 폐역은
+/// z11.5~12([_closedStationFade])다. 9.5에서 모두 끄면 일반 역과 폐역은 타일의 점이 나타날 때까지 끝 역이 없었다
 const _soloDotFade = [
   'interpolate',
   ['linear'],
@@ -105,10 +105,14 @@ const _soloDotFade = [
   9.4,
   1,
   9.5,
-  ['case', ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  ['case', ['==', ['get', 'closed'], 1], 1, ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
   10,
-  ['case', ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
+  ['case', ['==', ['get', 'closed'], 1], 1, ['==', ['coalesce', ['get', 'hub'], 0], 1], 0, 1],
   11,
+  ['case', ['==', ['get', 'closed'], 1], 1, 0],
+  11.5,
+  ['case', ['==', ['get', 'closed'], 1], 1, 0],
+  12,
   0,
 ];
 
@@ -142,7 +146,8 @@ const _closedStationFade = [
   1,
 ];
 
-/// 통합 노드와 그 탄 표시. 타일 `hubnode`의 점에는 `hub` 속성이 없어 [_stationFade]를 쓰면 z9.5~10에 보이지 않는다.
+/// 환승역의 점(통합 노드와 단독 보기의 노선별 역 점)과 그 탄 표시. 타일 `hubnode`·`linestop`의 점에는 `hub` 속성이 없어 [_stationFade]를 쓰면 z9.5~10에
+/// 보이지 않는다.
 const _hubFade = [
   'interpolate',
   ['linear'],
@@ -150,6 +155,21 @@ const _hubFade = [
   8.5,
   0,
   9.5,
+  1,
+];
+
+/// 단독 보기에서 고른 환승역의 고리. 두르는 점과 함께 나타난다: 지금 역은 [_hubFade], 폐역은 [_closedStationFade]다
+const _soloHubSelectedFade = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  8.5,
+  0,
+  9.5,
+  ['case', ['==', ['get', 'closed'], 1], 0, 1],
+  11.5,
+  ['case', ['==', ['get', 'closed'], 1], 0, 1],
+  12,
   1,
 ];
 
@@ -374,13 +394,14 @@ List<Map<String, Object>> _dimRails(List<(String, String)> files, AppTokens toke
     ];
 
 /// 폐역 점. 파일마다 같은 층을 둔다. 두 파일의 폐역 점을 다 그린 뒤 지금 역 점([_stationDot])을 그려, 어느 파일의 폐역도 지금 역을 덮지 않는다.
-Map<String, Object> _closedStationDot(String source, String suffix, AppTokens tokens) => {
-      'id': '$stationClosedLayer$suffix',
+/// 단독 보기의 환승역([soloHubClosedLayer])도 같은 꼴이다
+Map<String, Object> _closedStationDot({required String id, required String source, required String sourceLayer, required List<Object> filter, required AppTokens tokens}) => {
+      'id': id,
       'type': 'circle',
       'source': source,
-      'source-layer': 'station',
+      'source-layer': sourceLayer,
       'minzoom': 11.5,
-      'filter': stationFilter(closed: true),
+      'filter': filter,
       'paint': {
         'circle-radius': 3,
         'circle-color': hexColor(tokens.surface),
@@ -391,13 +412,21 @@ Map<String, Object> _closedStationDot(String source, String suffix, AppTokens to
       },
     };
 
-/// 지금 역 점. OSM 선에 맞춘 역은 OSM 파일에 있다.
-Map<String, Object> _stationDot(String source, String suffix, AppTokens tokens) => {
-      'id': '$stationLayer$suffix',
+/// 지금 역 점. OSM 선에 맞춘 역은 OSM 파일에 있다. 단독 보기의 환승역([soloHubLayer])은 나타나는 배율([fade])만 다르다
+Map<String, Object> _stationDot({
+  required String id,
+  required String source,
+  required String sourceLayer,
+  required List<Object> filter,
+  required Object fade,
+  required AppTokens tokens,
+}) =>
+    {
+      'id': id,
       'type': 'circle',
       'source': source,
-      'source-layer': 'station',
-      'filter': stationFilter(closed: false),
+      'source-layer': sourceLayer,
+      'filter': filter,
       'paint': {
         'circle-radius': [
           'interpolate',
@@ -411,8 +440,8 @@ Map<String, Object> _stationDot(String source, String suffix, AppTokens tokens) 
         'circle-color': hexColor(tokens.surface),
         'circle-stroke-color': hexColor(tokens.lineUnridden),
         'circle-stroke-width': 1,
-        'circle-opacity': _stationFade,
-        'circle-stroke-opacity': _stationFade,
+        'circle-opacity': fade,
+        'circle-stroke-opacity': fade,
       },
     };
 
@@ -720,27 +749,85 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
       ),
     ];
 
+/// 노선 단독 보기의 환승역 점과 탄 표시. 일반 역과 크기·테·색이 하나하나 같고, 통합 노드와 같은 배율에서 나타난다.
+/// 처음에는 아무것도 고르지 않는다: 보통 지도와 스포트라이트에서는 비어 있다
+List<Map<String, Object>> _soloHubs(List<(String, String)> files, AppTokens tokens) => [
+      for (final (source, suffix) in files)
+        _stationDot(id: '$soloHubLayer$suffix', source: source, sourceLayer: 'linestop', filter: noneFilter, fade: _hubFade, tokens: tokens),
+      for (final (source, suffix) in files)
+        ..._markCircles(
+          base: soloHubMarkBase,
+          source: source,
+          sourceLayer: 'linestop',
+          suffix: suffix,
+          radius: _radiusByZoom(markRadius),
+          stroke: markStroke,
+          opacity: _hubFade,
+          tokens: tokens,
+        ),
+      for (final (source, suffix) in files)
+        ..._splitLayers(
+          id: soloHubSplitLayer,
+          source: source,
+          sourceLayer: 'linestop',
+          suffix: suffix,
+          opacity: _hubFade,
+          dark: isDarkMapTokens(tokens),
+        ),
+    ];
+
 /// 환승역 이름과 원 자리 차단 층. 역 점·이름([_stationMarks], rail·rail-osm 둘 다)보다 위에 둔다.
 /// 지도 엔진은 위 층의 기호부터 자리를 잡으므로 위에서부터 원 자리 차단 > 환승역 이름 > 일반 역 이름 차례가 된다.
 /// 차단 층이 이름보다 아래면 이웃 환승역 이름(新宿–代々木, 단독 보기 z11 五反田–目黒)이 서로의 원 위에 먼저 앉아
 /// 자리가 뒤바뀐 듯 보였다. 원 자리를 모두 먼저 막고 이름은 그 둘레에만 놓는다 (14회차)
-List<Map<String, Object>> _hubNames(AppTokens tokens) => [
-      _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
+List<Map<String, Object>> _hubNames(List<(String, String)> files, AppTokens tokens) => [
+      _hubNameLayer(
+        id: hubNameLayer,
+        source: 'rail',
+        sourceLayer: 'hubnode',
+        minzoom: stationLabelMinZoom,
+        filter: transferFilter(showClosed: true, names: true),
+        tokens: tokens,
+      ),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
-      _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
+      for (final (source, suffix) in files)
+        _hubNameLayer(
+          id: '$soloHubNameLayer$suffix',
+          source: source,
+          sourceLayer: 'linestop',
+          minzoom: soloTileMinZoom,
+          filter: noneFilter,
+          tokens: tokens,
+        ),
       // 통합 노드가 나타나는 배율부터다. 그 아래에서 막으면 보이지 않는 원이 지명을 밀어냈다
-      _hubCircleBlocker(hubCircleBlockerLayer, 8.5, null, dark: isDarkMapTokens(tokens)),
-      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter, dark: isDarkMapTokens(tokens)),
+      _hubCircleBlocker(id: hubCircleBlockerLayer, source: 'rail', sourceLayer: 'hubnode', minzoom: 8.5, dark: isDarkMapTokens(tokens)),
+      for (final (source, suffix) in files)
+        _hubCircleBlocker(
+          id: '$soloHubCircleBlockerLayer$suffix',
+          source: source,
+          sourceLayer: 'linestop',
+          minzoom: soloTileMinZoom,
+          filter: noneFilter,
+          dark: isDarkMapTokens(tokens),
+        ),
     ];
 
 /// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
 /// 필터와 배율은 원을 그리는 두 층([hubNodeClosedLayer]·[hubNodeLayer])을 합친 것과 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
-Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter, {required bool dark}) => {
+Map<String, Object> _hubCircleBlocker({
+  required String id,
+  required String source,
+  required String sourceLayer,
+  required double minzoom,
+  List<Object>? filter,
+  required bool dark,
+}) =>
+    {
       'id': id,
       'type': 'symbol',
-      'source': 'rail',
-      'source-layer': 'hubnode',
-      'minzoom': ?minzoom,
+      'source': source,
+      'source-layer': sourceLayer,
+      'minzoom': minzoom,
       'filter': ?filter,
       'layout': {
         'icon-image': hubBlockerImage(dark: dark),
@@ -761,12 +848,19 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
     };
 
 /// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다
-Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter, AppTokens tokens) =>
+Map<String, Object> _hubNameLayer({
+  required String id,
+  required String source,
+  required String sourceLayer,
+  required double minzoom,
+  required List<Object> filter,
+  required AppTokens tokens,
+}) =>
       {
         'id': id,
         'type': 'symbol',
-        'source': 'rail',
-        'source-layer': 'hubnode',
+        'source': source,
+        'source-layer': sourceLayer,
         'minzoom': minzoom,
         'filter': filter,
         'layout': {
@@ -821,7 +915,7 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
         'source': soloLabelsSource,
         'minzoom': soloStationLabelMinZoom,
         // 타일의 역 점이 다 나타나는 배율까지 그린다([_soloDotFade])
-        'maxzoom': 11,
+        'maxzoom': 12,
         // 저배율에서는 양 끝 역 점만 찍어 긴 노선(東海道本線 등)이 구슬처럼 뭉치지 않게 하고, 중간 역 점은 타일의 것만 그린다
         'filter': ['==', ['get', 'rank'], 0],
         'layout': {'visibility': 'none'},
@@ -1024,13 +1118,25 @@ String railStyle({
         if (osmTiles != null) ..._spokes(tokens, 'rail-osm', osmSuffix),
         // 역 점과 승강장 점, 통합 노드는 두 파일의 폐역이 모두 먼저(아래)고 지금 역이 그 위다. 파일마다 한 벌씩 쌓으면 rail-osm의 폐역이 rail의 지금 역을 덮는다.
         // 일반 역 점은 두 파일 모두 환승역 묶음 아래다. rail-osm의 점이 통합 노드를 덮지 않는다
-        for (final (source, suffix) in files) _closedStationDot(source, suffix, tokens),
+        for (final (source, suffix) in files)
+          _closedStationDot(id: '$stationClosedLayer$suffix', source: source, sourceLayer: 'station', filter: stationFilter(closed: true), tokens: tokens),
         for (final (source, suffix) in files) _platformDot(tokens, source, suffix, closed: true),
         _hubDot(tokens, closed: true),
-        for (final (source, suffix) in files) _stationDot(source, suffix, tokens),
+        for (final (source, suffix) in files)
+          _closedStationDot(id: '$soloHubClosedLayer$suffix', source: source, sourceLayer: 'linestop', filter: noneFilter, tokens: tokens),
+        for (final (source, suffix) in files)
+          _stationDot(
+            id: '$stationLayer$suffix',
+            source: source,
+            sourceLayer: 'station',
+            filter: stationFilter(closed: false),
+            fade: _stationFade,
+            tokens: tokens,
+          ),
         for (final (source, suffix) in files) _platformDot(tokens, source, suffix, closed: false),
         for (final (source, suffix) in files) ..._platformMarks(tokens, source, suffix),
         ..._transfer(tokens),
+        ..._soloHubs(files, tokens),
         ...spotGroundLayers(files, tokens),
         // 국명은 어느 스타일에서나 보이고 모든 글자 가운데 맨 나중에 자리를 잡는다
         if (baseTiles != null) countryNames(tokens),
@@ -1042,22 +1148,24 @@ String railStyle({
         ..._closedNames(files, tokens),
         ..._stationMarks('rail', '', tokens),
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
-        ..._hubNames(tokens),
+        ..._hubNames(files, tokens),
         ..._soloLabelLayers(tokens),
-        _selectedRing('rail', selectedStationLayer, tokens),
-        if (osmTiles != null) _selectedRing('rail-osm', '$selectedStationLayer$osmSuffix', tokens),
-        _selectedRing('rail', selectedHubLayer, tokens, hub: true),
+        for (final (source, suffix) in files)
+          _selectedRing(id: '$selectedStationLayer$suffix', source: source, sourceLayer: 'station', fade: _selectedFade, tokens: tokens),
+        _selectedRing(id: selectedHubLayer, source: 'rail', sourceLayer: 'hubnode', fade: _hubFade, tokens: tokens),
+        for (final (source, suffix) in files)
+          _selectedRing(id: '$selectedSoloHubLayer$suffix', source: source, sourceLayer: 'linestop', fade: _soloHubSelectedFade, tokens: tokens),
         ...spotTopLayers(files, tokens),
       ]),
     });
 }
 
 /// 역 상세 패널이 연 역의 고리: 역 점 둘레를 조금 떼어 두르는 먹색 테다. 처음에는 아무 역도 고르지 않는다.
-Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {bool hub = false}) => {
+Map<String, Object> _selectedRing({required String id, required String source, required String sourceLayer, required Object fade, required AppTokens tokens}) => {
       'id': id,
       'type': 'circle',
       'source': source,
-      'source-layer': hub ? 'hubnode' : 'station',
+      'source-layer': sourceLayer,
       'filter': noneFilter,
       'paint': {
         'circle-radius': _radiusByZoom(stationRadius, grow: (4, 5)),
@@ -1065,7 +1173,7 @@ Map<String, Object> _selectedRing(String source, String id, AppTokens tokens, {b
         'circle-opacity': 0,
         'circle-stroke-color': hexColor(tokens.text),
         'circle-stroke-width': 2.5,
-        'circle-stroke-opacity': hub ? _hubFade : _selectedFade,
+        'circle-stroke-opacity': fade,
       },
     };
 

@@ -216,7 +216,7 @@ StationTarget? stationTargetOf(Network network, MapFeature feature) {
   if (feature.node case final node?) return StationTarget(node);
   final node = feature.nodes.firstOrNull;
   if (node == null) return null;
-  return feature.hub ? StationTarget(network.data.hubs[node] ?? node) : StationTarget(node, lines: feature.lines);
+  return feature.hub ? StationTarget(network.data.hubs[node] ?? node, picked: feature.picked) : StationTarget(node, lines: feature.lines);
 }
 
 /// 고른 역의 고리를 두를 자리.
@@ -224,7 +224,8 @@ MapSelection? mapSelectionOf(Network network, StationTarget? target) {
   final unit = target == null ? null : stationUnitOf(network, target.id);
   if (unit == null || unit.viewOnly) return null;
   // 떨어진 옛 자리의 폐역은 환승역에 든 새 역이 아니라 제 점에 고리를 두른다
-  return MapSelection(node: unit.main, site: network.siteOf(unit.main), hub: unit.site.isEmpty ? unit.hub : null);
+  final node = target!.picked ?? unit.main;
+  return MapSelection(node: node, site: network.siteOf(node), hub: unit.site.isEmpty ? unit.hub : null, whole: target.picked == null && target.id != unit.main);
 }
 
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.

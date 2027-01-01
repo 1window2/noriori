@@ -41,7 +41,7 @@ final class SpotlightPainter {
   /// 스타일 하나에 쌓아 둘 기준역 그림의 수. 지도 라이브러리에는 그림을 지우는 길이 없어, 넘으면 스타일을 다시 실어 비운다([crowded]).
   static const imageLimit = 64;
 
-  /// 배경의 역·승강장·연결선이 꺼져 있을 수 있는가. 켜 둔 채면 보통 지도에서 보낼 것이 없다
+  /// 배경의 역·환승역·승강장·연결선이 꺼져 있을 수 있는가. 켜 둔 채면 보통 지도에서 보낼 것이 없다
   bool _backdropHidden = false;
 
   /// 지도에 스포트라이트가 남아 있을 수 있는가
@@ -58,8 +58,8 @@ final class SpotlightPainter {
   SpotlightShape? _shown;
 
   /// 누른 점의 열쇠 → 대상의 노드
-  Map<Object, String> get hitNodes => _hitNodes;
-  Map<Object, String> _hitNodes = const {};
+  Map<SpotHit, String> get hitNodes => _hitNodes;
+  Map<SpotHit, String> _hitNodes = const {};
 
   /// 그림이 상한을 넘었고 지도에 스포트라이트가 없다. 스타일을 다시 실어도 되는 때다.
   bool get crowded => !_drawn && _images.length > imageLimit;
@@ -70,19 +70,21 @@ final class SpotlightPainter {
     _sources = null;
   }
 
-  /// 스포트라이트의 배경: 흐린 철도망을 켜고 역 점·승강장·연결선을 끈다. 끝나면 되돌린다. [suffixes]는 선형 파일마다의 층 꼬리다.
-  Future<void> backdrop(SpotlightCanvas canvas, {required bool spot, required bool showClosed, required List<String> suffixes}) async {
-    if (!spot && !_backdropHidden) return;
+  /// 노선 하나만 그리는 화면의 배경. 스포트라이트([spot])는 흐린 철도망을 켜고 역 점·환승역·승강장·연결선을 끈다. 노선 단독 보기([solo])는 환승역·승강장·
+  /// 연결선만 끈다. 끝나면 되돌린다. [suffixes]는 선형 파일마다의 층 꼬리다.
+  Future<void> backdrop(SpotlightCanvas canvas, {required bool spot, required bool solo, required bool showClosed, required List<String> suffixes}) async {
+    if (!spot && !solo && !_backdropHidden) return;
     _backdropHidden = true;
     var sent = true;
     for (final suffix in suffixes) {
       sent &= await canvas.visible('$railDimLayer$suffix', spot);
       sent &= await canvas.visible('$railClosedDimLayer$suffix', spot && showClosed);
-      for (final (id, twin) in spotHiddenLayers) {
-        if (suffix.isEmpty || twin) sent &= await canvas.visible('$id$suffix', !spot);
+      for (final (id, twin) in {...spotHiddenLayers, ...soloHiddenLayers}) {
+        final hidden = spot && spotHiddenLayers.contains((id, twin)) || solo && soloHiddenLayers.contains((id, twin));
+        if (suffix.isEmpty || twin) sent &= await canvas.visible('$id$suffix', !hidden);
       }
     }
-    if (sent) _backdropHidden = spot;
+    if (sent) _backdropHidden = spot || solo;
   }
 
   /// 대상을 비운다.
@@ -118,7 +120,7 @@ final class SpotlightPainter {
         () => spotPillPng(names[anchor] ?? '', _pillOf(shape.anchorRole), tokens: tokens, ratio: ratio, locale: language.flutterLocale),
       );
     }
-    final plan = SpotlightPlan.of(shape, network: network, tokens: tokens, places: places, picked: picked, pill: pill);
+    final plan = SpotlightPlan.of(shape, network: network, tokens: tokens, picked: picked, pill: pill);
     final key = (shape, pill + language.languageCode);
     if (_sources != key) {
       var filled = await canvas.source(spotFarSource, spotFarGeoJson(shape, network: network, places: places, names: names));
@@ -145,7 +147,7 @@ final class SpotlightPainter {
 
   /// 타일에서 기준역의 그림을 쓰는 층
   static final _pictureLayers = {
-    for (final layer in [spotAnchorRingLayer, spotAnchorPillLayer]) ...[layer, '$layer$osmSuffix', spotHubLayer(layer)],
+    for (final layer in spotOutsideLayers) ...[layer, '$layer$osmSuffix', spotHubLayer(layer), '${spotHubLayer(layer)}$osmSuffix', spotOutsideLayer(layer)],
   };
 
   /// 색과 그림을 먼저, 고르는 것을 나중에 보낸다: 앞 대상의 색으로 새 선이 비치지 않는다.

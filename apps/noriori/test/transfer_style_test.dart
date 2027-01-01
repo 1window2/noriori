@@ -67,9 +67,8 @@ void main() {
     expect(transferFilter(showClosed: false, year: 1960), contains(equals(onlyAll)));
     expect(transferFilter(showClosed: false), contains(equals(onlyNow)));
     expect(transferFilter(showClosed: false), isNot(contains(equals(onlyAll))));
-    // 단독 보기·승차만·이름 층도 같은 한 벌을 고른다
+    // 승차만·이름 층도 같은 한 벌을 고른다
     for (final filter in [
-      transferFilter(showClosed: false, soloNodes: const {'n_a'}),
       transferFilter(showClosed: false, hubs: const {'sh_a'}),
       transferFilter(showClosed: false, names: true),
     ]) {
@@ -173,7 +172,7 @@ void main() {
     expect(indexOf(hubNameLayer), greaterThan(indexOf(hubNodeLayer)));
   });
 
-  test('환승역 층도 해·승차만·단독 보기·폐역 이름을 따른다', () {
+  test('환승역 층도 해·승차만·폐역 이름을 따른다', () {
     expect(transferFilter(showClosed: true, hubs: const {'sh_b', 'sh_a'}), anyElement(equals(['match', ['get', 'sh'], ['sh_a', 'sh_b'], true, false])));
     // 승차만에서 탄 환승역이 없으면 아무것도 남지 않고, 간접 환승선은 늘 끈다
     for (final filter in [transferFilter(showClosed: true, hubs: const {}), transferFilter(showClosed: true, hubs: const {'sh_a'}, walk: true)]) {

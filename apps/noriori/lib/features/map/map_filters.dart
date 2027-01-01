@@ -1,5 +1,5 @@
 // 지도 층의 필터 식(MapLibre expression). 탄 구간·역·환승역·탄 점을 고르는 식을 만든다. map_style.dart가 다시 내보낸다.
-import 'package:noriori_core/noriori_core.dart' show MarkPaint, Network, StationPaints, riddenEdgeTones;
+import 'package:noriori_core/noriori_core.dart' show MarkPaint, Network, SoloHubDot, StationPaints, riddenEdgeTones, soloHubPaints;
 
 import 'map_layer_ids.dart';
 
@@ -43,30 +43,41 @@ List<Object> closedFilter(bool closed) => [if (closed) '==' else '!=', ['get', '
 
 /// [closed]를 주면 폐역만 또는 지금 역만 남긴다(승강장 층 둘, [closedFilter]).
 /// [hubs]를 주면(승차만) 그 환승역만 남기고 간접 환승선도 끈다. 빈 땅에 역이 떠 있으면 안 된다. [names]면 폐역 이름은 z13부터다 (DESIGN §7.2).
-/// [soloNodes]를 주면(노선 단독 보기) 그 노선의 노드가 든 환승역 점·승강장·연결선만 남기고, 간접 환승선(walk)은 끈다(walkLayer에서 [walk] 참).
-/// 단독 보기의 이름([names]와 [soloNodes]를 함께 주면, [hubSoloNameLayer])은 폐역 이름의 z13 문턱 없이 [soloStationLabelMinZoom]부터다.
-/// 단독 보기에서 다른 노선의 환승역 점과 주황 도보 연결이 남던 것 (赤羽線 지도의 王子·板橋 근처, 5회차 2026-11-26)
-List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false, bool? closed}) => [
+/// 노선 단독 보기에서는 이 층을 모두 끈다([soloHiddenLayers]).
+List<Object> transferFilter({required bool showClosed, int? year, Set<String>? hubs, bool walk = false, bool names = false, bool? closed}) => [
       'all',
       scFilter(showClosed: showClosed, year: year),
       if (closed != null) closedFilter(closed),
       if (!showClosed) ['==', ['get', 'closed'], 0],
       if (year != null) ...yearFilter(year),
-      if (names && soloNodes == null) _closedNameZoom,
+      if (names) _closedNameZoom,
       if (hubs != null)
         if (walk || hubs.isEmpty)
           noneFilter
         else
           ['match', ['get', 'sh'], hubs.toList()..sort(), true, false],
-      if (soloNodes != null)
-        if (walk || soloNodes.isEmpty)
-          noneFilter
-        else
-          [
-            'any',
-            for (final n in soloNodes) ['in', ',$n,', ['concat', ',', ['coalesce', ['get', 'nodes'], ''], ',']],
-          ],
     ];
+
+/// 환승역의 노선별 역 점(타일 `linestop`) 가운데 [keys]의 것. [showClosed]가 거짓이면 지금은 없는 점을 뺀다: 숨은 폐선의 자리에 점만 남지 않는다.
+List<Object> hubStopFilter(Set<int> keys, {bool showClosed = true}) => keys.isEmpty
+    ? noneFilter
+    : showClosed
+        ? matchInts('k', keys)
+        : ['all', ['==', ['get', 'closed'], 0], matchInts('k', keys)];
+
+/// 단독 보기의 환승역 점·이름·원 자리 차단·고른 역의 고리([ringed])의 필터. 열쇠는 꼬리 없는 층 이름이고, 탄 표시는 [markFilters]다.
+/// [dots]가 비면(단독 보기가 아니면) 모두 아무것도 고르지 않는다.
+Map<String, List<Object>> soloHubFilters(Iterable<SoloHubDot> dots, {required bool showClosed, SoloHubDot? ringed}) {
+  final live = {for (final dot in dots) if (!dot.closed) dot.stop.key}, shut = {for (final dot in dots) if (dot.closed) dot.stop.key};
+  final all = hubStopFilter(live.union(shut), showClosed: showClosed);
+  return {
+    soloHubLayer: hubStopFilter(live, showClosed: showClosed),
+    soloHubClosedLayer: hubStopFilter(showClosed ? shut : const {}),
+    soloHubNameLayer: all,
+    soloHubCircleBlockerLayer: all,
+    selectedSoloHubLayer: hubStopFilter({?ringed?.stop.key}, showClosed: showClosed),
+  };
+}
 
 /// 「곧 탈 구간」 흐린 실선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
 List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : matchInts('n', edges);
@@ -152,10 +163,10 @@ List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, in
       ];
 
 /// 고른 환승역([hub])의 고리. 통합 노드 층이 고르는 것([transferFilter]) 가운데 그 환승역만이라, 노드가 숨으면 고리도 숨는다.
-List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year, Set<String>? hubs, Set<String>? soloNodes}) => hub == null
+List<Object> selectedHubFilter(String? hub, {required bool showClosed, int? year, Set<String>? hubs}) => hub == null
     ? noneFilter
     : [
-        ...transferFilter(showClosed: showClosed, year: year, hubs: hubs, soloNodes: soloNodes),
+        ...transferFilter(showClosed: showClosed, year: year, hubs: hubs),
         matchStrings('sh', {hub}),
       ];
 
@@ -182,7 +193,9 @@ List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(S
 /// - 점 자체가 폐역이면 갈래와 상관없이 폐선 층(빨강)이다. 폐선을 끄면 그리지 않는다.
 /// - 지금 역은 칠의 갈래대로 JR(녹색)·그 밖(파랑) 원, 둘 다면 반반 표식이다. 승강장 노드는 반반이 없다.
 /// - 지금 역인데 폐선만 탔으면 폐선을 켰을 때만 빨강이고, 끄면 칠하지 않는다.
-Map<String, List<Object>> markFilters(StationPaints paints, {required bool showClosed}) {
+///
+/// [solo]를 주면(노선 단독 보기) 환승역의 칠을 통합 노드와 승강장이 아니라 그 노선의 점으로 옮긴다([soloHubPaints]). 색과 표식은 통합 노드의 것 그대로다.
+Map<String, List<Object>> markFilters(StationPaints paints, {required bool showClosed, Iterable<SoloHubDot>? solo}) {
   final out = <String, List<Object>>{};
   void place<K>(String base, String? Function(String code)? split, Map<K, MarkPaint> map, List<Object> Function(Set<K>) match, {bool station = false}) {
     final live = {for (final id in markLayers(base)) id: <K>{}};
@@ -212,7 +225,23 @@ Map<String, List<Object>> markFilters(StationPaints paints, {required bool showC
   }
 
   place<int>(stationMarkBase, stationSplitLayer, paints.sites, (values) => matchInts('g', values), station: true);
-  place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => matchStrings('sh', values));
-  place<String>(platformMarkBase, null, paints.platforms, (values) => matchStrings('node', values));
+  place<String>(hubMarkBase, hubSplitLayer, solo == null ? paints.hubs : const {}, (values) => matchStrings('sh', values));
+  place<String>(platformMarkBase, null, solo == null ? paints.platforms : const {}, (values) => matchStrings('node', values));
+
+  // 단독 보기의 환승역. 폐역 환승역의 점이면 빨강인 것도 통합 노드와 같다
+  final keys = {for (final id in [...markLayers(soloHubMarkBase), ...soloHubSplitLayers]) id: <int>{}};
+  final shut = {for (final dot in solo ?? const <SoloHubDot>[]) if (!dot.hubOpen) dot.stop.key};
+  for (final MapEntry(:key, value: paint) in soloHubPaints(solo ?? const [], paints).entries) {
+    if (shut.contains(key) || paint.closedOnly) {
+      if (showClosed) keys[markLayer(soloHubMarkBase, paint.state, 'closed')]!.add(key);
+    } else if (paint.split) {
+      keys[soloHubSplitLayer(splitCode(paint))]!.add(key);
+    } else {
+      keys[markLayer(soloHubMarkBase, paint.state, paint.jr != null ? 'jr' : 'other')]!.add(key);
+    }
+  }
+  for (final MapEntry(key: id, value: stops) in keys.entries) {
+    out[id] = hubStopFilter(stops, showClosed: showClosed);
+  }
   return out;
 }

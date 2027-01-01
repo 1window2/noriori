@@ -315,6 +315,12 @@ final class Network {
     };
   }();
 
+  /// 지금 서는 역이 하나라도 있는 환승역([NetworkData.hubs]의 값). 나머지는 폐역 환승역이다(타일 `hubnode`의 `closed`).
+  late final Set<String> openHubs = {
+    for (final stop in data.stops)
+      if (stop.isStop && !stop.period.ended) ?data.hubs[stop.node],
+  };
+
   final Map<String, NetRoute> routes = {};
   final Map<String, NetEdge> edges = {};
 

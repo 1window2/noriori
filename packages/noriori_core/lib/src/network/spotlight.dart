@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
+import 'hub_stops.dart';
 import 'line_diagram.dart' show stationLineWeight;
 import 'line_hues.dart';
 import 'named_trains.dart';
@@ -18,7 +19,8 @@ import 'train_board.dart';
 // - [SpotBranch]의 역 집합에는 역마다 노드 하나만 든다. 같은 역 묶음의 노드는 처음 나온 것이 대표다. 떨어진 옛 자리의 폐역(`node.site`)은 지도의 점이
 //   따로라 다른 역으로 센다.
 // - 한 역은 정차·일부 정차·통과 가운데 하나에만 든다(차례대로 앞이 이긴다). [SpotBranch.ends]는 정차의 부분집합이다.
-// - 지도 필터에는 노드가 아니라 [SpotStationKeys]를 쓴다. 환승역은 타일 `hubnode`의 `sh`, 나머지는 타일 `station`(`sh` 없음)의 `g`다.
+// - 지도 필터에는 노드가 아니라 [SpotStationKeys]를 쓴다. 환승역은 대상의 칸에서 고른 타일 `linestop`의 `k`([HubStops]), 나머지는 타일
+//   `station`(`sh` 없음)의 `g`다. 여러 노선의 가운데에 선 통합 노드(`hubnode`)는 대상의 선에서 떨어져 보인다.
 
 /// 스포트라이트의 대상.
 sealed class SpotlightRef {
@@ -118,8 +120,8 @@ final class SpotStationKeys {
   /// 타일 `station`의 `g`. `['!', ['has', 'sh']]`와 함께 쓴다.
   final Set<int> sites;
 
-  /// 타일 `hubnode`의 `sh`. [SpotlightShape.excludedSc]와 함께 쓴다.
-  final Set<String> hubs;
+  /// 타일 `linestop`의 `k`([HubStop.key]).
+  final Set<int> hubs;
 
   bool get isEmpty => sites.isEmpty && hubs.isEmpty;
 }
@@ -176,6 +178,7 @@ final class SpotBranch {
     required this.stripSegments,
     required this.lineIds,
     required this.routeIds,
+    required this.hubStops,
   });
 
   final int branchIndex;
@@ -223,6 +226,9 @@ final class SpotBranch {
 
   /// 지나는 공식 계통.
   final Set<String> routeIds;
+
+  /// 환승역마다 이 갈래의 선 위에 선 점.
+  final HubStops hubStops;
 
   Set<int> get openEdges => {for (final n in edges.keys) if (!closedEdges.contains(n)) n};
 
@@ -278,7 +284,7 @@ final class SpotlightShape {
   bool get hasMultipleBranches => branches.length > 1;
   List<String> get lineIds => active.lineIds;
 
-  /// 폐선이 섞인 환승역의 두 벌(타일 `sc`) 가운데 뺄 쪽. `hubnode`·`platform`·`spoke` 필터에
+  /// 폐선이 섞인 환승역의 두 벌(타일 `sc`) 가운데 뺄 쪽. 경로 밖 기준역의 `hubnode` 필터에
   /// `['!=', ['coalesce', ['get', 'sc'], ''], excludedSc]`로 넣는다. 사용자의 「폐선 보기」가 아니라 대상이 정한다.
   String get excludedSc => hasClosedContent ? 'o' : 'a';
 }
@@ -353,7 +359,9 @@ final class SpotlightResolver {
       matchedAnchorNodeId: anchor?.node,
       anchorRole: anchor?.role,
       anchorHasPosition:
-          anchorNodeId != null && at != null && spotStationPosition(network, anchor?.node ?? anchorNodeId, at, hasClosedContent: closed) != null,
+          anchorNodeId != null &&
+          at != null &&
+          spotStationPosition(network, anchor?.node ?? anchorNodeId, at, hasClosedContent: closed, stops: anchor?.node == null ? null : shown.hubStops) != null,
     );
   }
 
@@ -368,7 +376,8 @@ final class SpotlightResolver {
     return lead;
   }
 
-  /// 갈래에서 기준역 찾기: 같은 노드 → 같은 역 묶음 → 같은 역 단위(환승역) → 나뉘기 전 노드의 지금 노드 → 없음.
+  /// 갈래에서 기준역 찾기: 같은 노드 → 같은 역 묶음 → 같은 역 단위(환승역) → 나뉘기 전 노드의 지금 노드 → 없음. 같은 자격이면 지금 역이 폐역보다
+  /// 먼저다: 옮기기 전의 역(恵美須町·貝塚)이 지금 역과 한 묶음이어도 고리는 지금 역에 선다.
   ({String? node, AnchorRole role}) _anchorIn(SpotBranch branch, String anchor, DateSpan on, {required bool stopsKnown}) {
     final spots = [
       for (final node in branch.stops) (node: node, role: AnchorRole.stop),
@@ -379,10 +388,13 @@ final class SpotlightResolver {
           for (final station in run.stations) (node: station.node, role: AnchorRole.unknown),
     ];
     ({String? node, AnchorRole role})? where(bool Function(String node) same) {
+      ({String? node, AnchorRole role})? closed;
       for (final spot in spots) {
-        if (same(spot.node)) return spot;
+        if (!same(spot.node)) continue;
+        if (!_isClosed(spot.node)) return spot;
+        closed ??= spot;
       }
-      return null;
+      return closed;
     }
 
     ({String? node, AnchorRole role})? near(String node) => where((other) => other == node) ?? where((other) => network.sameStation(other, node));
@@ -757,10 +769,11 @@ final class SpotlightResolver {
     final halted = {for (final node in stopping.followedBy(some)) network.groupOf(node)};
     final passing = claim(passes.where((node) => !halted.contains(network.groupOf(node))));
 
-    final used = <Object>{};
+    final hubStops = HubStops(network, [for (final cell in cells) cell.edge]);
+    final usedSites = <int>{}, usedHubs = <int>{};
     SpotStationKeys keys(Set<String> nodes) {
-      final all = spotStationKeys(network, nodes);
-      return SpotStationKeys(sites: {for (final site in all.sites) if (used.add(site)) site}, hubs: {for (final hub in all.hubs) if (used.add(hub)) hub});
+      final all = spotStationKeys(network, nodes, hubStops);
+      return SpotStationKeys(sites: {for (final site in all.sites) if (usedSites.add(site)) site}, hubs: {for (final hub in all.hubs) if (usedHubs.add(hub)) hub});
     }
 
     var strip = <HueSpan>[];
@@ -786,7 +799,7 @@ final class SpotlightResolver {
       stopKeys: keys(stopping),
       partialKeys: keys(some),
       passKeys: keys(passing),
-      endKeys: spotStationKeys(network, ending),
+      endKeys: spotStationKeys(network, ending, hubStops),
       orderedStopNodes: order ?? [for (final run in runs) for (final station in run.stations) if (station.halts) station.node],
       runs: runs,
       isLoop: loop,
@@ -795,6 +808,7 @@ final class SpotlightResolver {
       stripSegments: [for (final span in strip) SpotStripSegment(meters: span.meters, hue: span.color)],
       lineIds: {for (final cell in cells) cell.line}.toList(),
       routeIds: {for (final cell in cells) cell.route},
+      hubStops: hubStops,
     );
   }
 
@@ -840,22 +854,13 @@ typedef _Found = ({List<SpotBranch> branches, int lead, bool stopsKnown, DateSpa
 /// 지도의 점 하나로 세는 역. 떨어진 옛 자리의 폐역은 새 역과 묶음이 같아도 다른 역이다.
 (String, int?) _placeOf(Network network, String node) => (network.groupOf(node), network.data.nodeSites[node]);
 
-/// 노드를 지도에서 그리는 환승역(타일 `sh`). 환승역이 아니면 null이다. 배치에 빠진 노드도 같은 역의 다른 노드가 환승역이면 그 환승역이 대신
-/// 그려진다. 떨어진 옛 자리의 폐역은 제 점이 있다.
-String? spotHubOf(Network network, String node) {
-  final hubs = network.data.hubs;
-  if (hubs[node] case final hub?) return hub;
-  if (network.data.nodeSites.containsKey(node)) return null;
-  return network.stationNodes(node).map((other) => hubs[other]).nonNulls.firstOrNull;
-}
-
-/// 역들의 지도 필터 열쇠.
-SpotStationKeys spotStationKeys(Network network, Iterable<String> nodes) {
+/// 역들의 지도 필터 열쇠. [stops]는 그 역들이 든 갈래의 환승역 점이다.
+SpotStationKeys spotStationKeys(Network network, Iterable<String> nodes, HubStops stops) {
   final sites = <int>{};
-  final hubs = <String>{};
+  final hubs = <int>{};
   for (final node in nodes) {
-    if (spotHubOf(network, node) case final hub?) {
-      hubs.add(hub);
+    if (spotHubOf(network, node) != null) {
+      if (stops.of(node) case final stop?) hubs.add(stop.key);
     } else if (network.siteOf(node) case final site?) {
       sites.add(site);
     }
@@ -863,11 +868,22 @@ SpotStationKeys spotStationKeys(Network network, Iterable<String> nodes) {
   return SpotStationKeys(sites: sites, hubs: hubs);
 }
 
-/// 타일의 역 점과 같은 자리의 좌표(저배율 GeoJSON과 기준역 이름표). 모르면 null이다.
+/// 환승역의 노선별 역 점 [stop]의 좌표: 그 칸의 노선이 서는 승강장이다. 노선이 적힌 승강장이 없으면 나머지 노선이 함께 쓰는 승강장이다(지도 빌드와
+/// 같은 규칙, tools/linestop.py의 pick). 모르면 노드의 좌표다.
+(double lat, double lon)? hubStopPosition(Network network, HubStop stop, SpotPlaces places) {
+  final rows = [for (final row in places.platformsOf(stop.hub)) if (row.node == stop.node) row];
+  final lines = {for (final attr in network.attrsOfEdge(stop.edge)) attr.lineId};
+  final row = rows.where((row) => lines.contains(row.line)).firstOrNull ?? rows.where((row) => row.line == null).firstOrNull ?? rows.firstOrNull;
+  return row == null ? places.nodes[stop.node] : (row.lat, row.lon);
+}
+
+/// 타일의 역 점과 같은 자리의 좌표(저배율 GeoJSON과 기준역 이름표, 카메라). 모르면 null이다.
 ///
-/// 환승역은 승강장 묶음마다 첫 승강장 하나씩을 골라 평균한다. 폐선이 섞인 환승역은 타일이 두 벌이라([SpotlightShape.excludedSc]), [hasClosedContent]면
-/// 모든 묶음, 아니면 지금 쓰는 승강장이 하나라도 있는 묶음만 센다. 그런 묶음이 없는 환승역은 모든 묶음이다. 승강장 좌표가 없는 환승역과 나머지 역은 노드의 좌표다.
-(double lat, double lon)? spotStationPosition(Network network, String node, SpotPlaces places, {required bool hasClosedContent}) {
+/// 대상의 경로 위의 환승역은 [stops]에서 고른 점의 좌표다([hubStopPosition]). [stops]를 주지 않으면(경로 밖 기준역) 통합 노드의 좌표로, 승강장 묶음마다 첫
+/// 승강장 하나씩을 골라 평균한다. 폐선이 섞인 환승역은 타일이 두 벌이라([SpotlightShape.excludedSc]), [hasClosedContent]면 모든 묶음, 아니면 지금 쓰는
+/// 승강장이 하나라도 있는 묶음만 센다. 그런 묶음이 없는 환승역은 모든 묶음이다. 승강장 좌표가 없는 환승역과 나머지 역은 노드의 좌표다.
+(double lat, double lon)? spotStationPosition(Network network, String node, SpotPlaces places, {required bool hasClosedContent, HubStops? stops}) {
+  if (stops?.of(node) case final stop?) return hubStopPosition(network, stop, places);
   final hub = spotHubOf(network, node);
   final rows = hub == null ? const <StationPlatform>[] : places.platformsOf(hub);
   if (rows.isEmpty) return places.nodes[node];

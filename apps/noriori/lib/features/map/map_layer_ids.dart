@@ -68,12 +68,8 @@ const hubNodeLayer = 'hubnode';
 const hubNodeClosedLayer = 'hubnode-closed';
 const hubNameLayer = 'hubnode-name';
 
-/// 노선 단독 보기의 환승역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
-const hubSoloNameLayer = 'hubnode-name-solo';
-
-/// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 단독 보기 짝, 그 그림 (13회차)
+/// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 그림 (13회차)
 const hubCircleBlockerLayer = 'hubnode-blocker';
-const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
 String hubBlockerImage({required bool dark}) => 'hub-blocker${dark ? '-dark' : '-light'}';
 
 const platformLayer = 'platform';
@@ -86,6 +82,14 @@ const selectedStationLayer = 'station-selected';
 const selectedHubLayer = 'hubnode-selected';
 const spokeLayer = 'spoke';
 
+/// 노선 단독 보기의 환승역. 통합 노드 대신 그 노선의 선 위에 선 점(타일 `linestop`, DESIGN §7.5)을 그린다: 역 점·폐역 점·이름·원 자리 차단·고른 역의 고리.
+/// 모두 rail과 rail-osm([osmSuffix])에 짝이 있고, 단독 보기가 아니면 아무것도 고르지 않는다. 탄 표시는 [soloHubMarkBase]다
+const soloHubLayer = 'linestop';
+const soloHubClosedLayer = 'linestop-closed';
+const soloHubNameLayer = 'linestop-name';
+const soloHubCircleBlockerLayer = 'linestop-blocker';
+const selectedSoloHubLayer = 'linestop-selected';
+
 /// 연결선 바로 아래 얇은 바탕색 테두리. 연결선과 같은 필터를 받는다 ([transferLayers])
 const spokeCasingLayer = 'spoke-casing';
 const walkLayer = 'walk';
@@ -96,10 +100,12 @@ const markTones = ['closed', 'other', 'jr'];
 /// 점의 두 상태. 지나감은 뚫린 원, 밟음(승하차·방문)은 꽉 찬 원이다.
 const markStates = [StationMark.passed, StationMark.stepped];
 
-/// 탄 점 층의 바탕. 일반 역(타일 `station`, 열쇠 `g`), 환승역의 통합 노드(`hubnode`, `sh`), 승강장 노드(`platformmark`, `node`)
+/// 탄 점 층의 바탕. 일반 역(타일 `station`, 열쇠 `g`), 환승역의 통합 노드(`hubnode`, `sh`), 승강장 노드(`platformmark`, `node`), 단독 보기의
+/// 환승역(`linestop`, `k`)
 const stationMarkBase = 'station';
 const hubMarkBase = 'hubnode';
 const platformMarkBase = 'platform';
+const soloHubMarkBase = 'linestop';
 
 /// 탄 점 층 하나의 이름. `station-passed-jr`처럼 바탕·상태·갈래다
 String markLayer(String base, StationMark state, String tone) => '$base-${state.name}-$tone';
@@ -113,11 +119,24 @@ List<String> markLayers(String base) => [
 /// 반반 표식의 네 꼴. 앞 글자가 왼쪽(JR 녹색), 뒤 글자가 오른쪽(그 밖 파랑)이고 r은 뚫린 반쪽(지나감), d는 꽉 찬 반쪽(밟음)이다
 const splitCodes = ['rr', 'rd', 'dr', 'dd'];
 
-/// 반반 표식 층. 일반 역은 `station-split-*`, 환승역은 `hub-split-*`다
+/// 반반 표식 층. 일반 역은 `station-split-*`, 환승역은 `hub-split-*`, 단독 보기의 환승역은 `linestop-split-*`다
 String stationSplitLayer(String code) => 'station-split-$code';
 String hubSplitLayer(String code) => 'hub-split-$code';
+String soloHubSplitLayer(String code) => 'linestop-split-$code';
 List<String> get stationSplitLayers => [for (final code in splitCodes) stationSplitLayer(code)];
 List<String> get hubSplitLayers => [for (final code in splitCodes) hubSplitLayer(code)];
+List<String> get soloHubSplitLayers => [for (final code in splitCodes) soloHubSplitLayer(code)];
+
+/// 단독 보기의 환승역 층 모두(꼬리 없는 이름).
+List<String> get soloHubLayers => [
+      soloHubClosedLayer,
+      soloHubLayer,
+      ...markLayers(soloHubMarkBase),
+      ...soloHubSplitLayers,
+      soloHubNameLayer,
+      soloHubCircleBlockerLayer,
+      selectedSoloHubLayer,
+    ];
 
 /// 그 칠의 반반 꼴.
 String splitCode(MarkPaint paint) =>
@@ -214,7 +233,7 @@ const roadNumberSizes = [1, 2, 3, 4];
 String roadNumberImage(int length, {required bool dark}) => 'road-number-$length-${dark ? 'd' : 'l'}';
 
 // ── 지도 스포트라이트 (DESIGN §7.2 「지도 스포트라이트」) ──────────────────────────
-// 층의 이름은 타일 출처마다 꼬리로 갈린다: 선과 일반 역은 rail과 rail-osm([osmSuffix]) 짝, 환승역은 [spotHubLayer].
+// 층의 이름은 타일 출처마다 꼬리로 갈린다: 선과 역은 rail과 rail-osm([osmSuffix]) 짝이고, 역은 일반 역과 환승역([spotHubLayer])의 층이 따로다.
 
 /// 스포트라이트의 배경 철도망. 보통 지도의 선로 층은 끄고 이 층을 켠다. 색을 바꾸는 대신 층을 갈아 끼워, 스타일을 다시 실어도 그대로다
 const railDimLayer = 'rail-dim';
@@ -265,25 +284,27 @@ const spotNameLayers = [spotPassNameLayer, spotNameLayer, spotEndNameLayer];
 const spotPickedLayer = 'spot-picked';
 const spotPickedFarLayer = 'spot-picked-far';
 
-/// 기준역의 고리·이름 캡슐·과녁 점과, 승강장이 하나로 정해질 때의 승강장 고리
+/// 기준역의 고리·이름 캡슐·과녁 점
 const spotAnchorSource = 'spot-anchor';
 const spotAnchorRingLayer = 'spot-anchor-ring';
 const spotAnchorPillLayer = 'spot-anchor-pill';
 const spotAnchorFarRingLayer = 'spot-anchor-ring-far';
 const spotAnchorFarPillLayer = 'spot-anchor-pill-far';
 const spotAnchorDotLayer = 'spot-anchor-dot';
-const spotAnchorPlatformLayer = 'spot-anchor-platform';
 
 /// 일반 역과 환승역에 짝으로 있는 층
 const spotStationLayers = [...spotDotLayers, ...spotNameLayers, spotPickedLayer, spotAnchorRingLayer, spotAnchorPillLayer];
 
-/// [layer]의 환승역(타일 `hubnode`) 짝
+/// [layer]의 환승역 짝. 대상의 선 위에 선 점(타일 `linestop`)이다
 String spotHubLayer(String layer) => '$layer-hub';
 
-/// 스포트라이트 동안 끄는 배경 층(꼬리 없는 이름). 선로·이름·폐선처럼 보통 지도도 켜고 끄는 층은 화면이 따로 다룬다.
-/// 뒤의 값은 rail-osm에도 있는가다
-const spotHiddenLayers = [
-  (stationLayer, true),
+/// 경로 밖 기준역이 환승역일 때의 고리와 캡슐. 대상의 선에 그 역의 점이 없어 통합 노드(타일 `hubnode`, rail에만 있음)에 선다
+String spotOutsideLayer(String layer) => '$layer-hubnode';
+const spotOutsideLayers = [spotAnchorRingLayer, spotAnchorPillLayer];
+
+/// 여러 노선이 함께 쓰는 환승역 배치의 층(꼬리 없는 이름). 노선 하나만 그리는 화면(스포트라이트·단독 보기)에서는 그 노선의 점과 겹치거나 다른 노선의
+/// 승강장이 남으므로 끈다. 뒤의 값은 rail-osm에도 있는가다
+const _hubGroundLayers = [
   (spokeCasingLayer, true),
   (spokeLayer, true),
   (walkLayer, true),
@@ -291,6 +312,16 @@ const spotHiddenLayers = [
   (platformLayer, true),
   (hubNodeClosedLayer, false),
   (hubNodeLayer, false),
+];
+
+/// 스포트라이트 동안 끄는 배경 층. 선로·이름·폐선처럼 보통 지도도 켜고 끄는 층은 화면이 따로 다룬다.
+const spotHiddenLayers = [(stationLayer, true), ..._hubGroundLayers];
+
+/// 노선 단독 보기 동안 끄는 층. 환승역 이름과 원 자리 차단([hubNameLayer]·[hubCircleBlockerLayer])은 화면이 따로 끈다.
+final soloHiddenLayers = [
+  ..._hubGroundLayers,
+  for (final id in markLayers(platformMarkBase)) (id, true),
+  for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers, selectedHubLayer]) (id, false),
 ];
 
 /// 기준역 고리 그림의 꼴

@@ -296,9 +296,9 @@ void main() {
       expect(selectedStationFilter({7}, showClosed: true, ridden: const {8}), selectedStationFilter(const {}, showClosed: true));
       expect(selectedStationFilter({7}, showClosed: true, ridden: const {}), selectedStationFilter(const {}, showClosed: true));
       // 환승역의 고리는 통합 노드가 고르는 조건을 그대로 품는다
-      for (final (hubs, solo) in const [(<String>{'sh_1'}, null), (<String>{}, null), (null, <String>{'n_a'})]) {
-        final ring = jsonEncode(selectedHubFilter('sh_1', showClosed: false, year: 1990, hubs: hubs, soloNodes: solo));
-        for (final part in transferFilter(showClosed: false, year: 1990, hubs: hubs, soloNodes: solo).skip(1)) {
+      for (final hubs in const [<String>{'sh_1'}, <String>{}, null]) {
+        final ring = jsonEncode(selectedHubFilter('sh_1', showClosed: false, year: 1990, hubs: hubs));
+        for (final part in transferFilter(showClosed: false, year: 1990, hubs: hubs).skip(1)) {
           expect(ring, contains(jsonEncode(part)));
         }
       }

@@ -66,11 +66,12 @@ final class MapFeature {
         nodes = const [],
         lines = const {},
         hub = false,
+        picked = null,
         name = null;
 
   /// 환승역의 승강장 노드나 통합 노드 (DESIGN §7.5). [lines]가 비면 [nodes]의 모든 노선이다.
-  /// [hub]면 통합 노드를 눌러 역 전체를 연 것이고 [name]은 그 역 이름이다.
-  const MapFeature.platform(this.nodes, {this.lines = const {}, this.at, this.hub = false, this.name})
+  /// [hub]면 통합 노드를 눌러 역 전체를 연 것이고 [name]은 그 역 이름이다. 단독 보기에서 노선의 점을 눌러 열었으면 [picked]가 그 역이다.
+  const MapFeature.platform(this.nodes, {this.lines = const {}, this.at, this.hub = false, this.picked, this.name})
       : node = null,
         edges = const [],
         marker = null;
@@ -82,6 +83,7 @@ final class MapFeature {
         nodes = const [],
         lines = const {},
         hub = false,
+        picked = null,
         name = null;
 
   const MapFeature.marker(int this.marker)
@@ -91,6 +93,7 @@ final class MapFeature {
         nodes = const [],
         lines = const {},
         hub = false,
+        picked = null,
         name = null;
 
   final String? node;
@@ -104,6 +107,7 @@ final class MapFeature {
 
   /// 환승역 통합 노드를 눌렀다(역 전체). 팝업 맨 위에 [name]을 단다.
   final bool hub;
+  final String? picked;
   final String? name;
 }
 
@@ -116,16 +120,20 @@ const hubCoreReach = 12.0;
 /// 승강장과 통합 노드는 폐역 층([closedTwins])도 한 번에 묻는다.
 const transferTapSteps = [(hubNodeLayer, hubCoreReach), (platformLayer, tapReach), (hubNodeLayer, tapReach)];
 
-/// 지금 역의 층 → 같은 것의 폐역 층
-const closedTwins = {platformLayer: platformClosedLayer, hubNodeLayer: hubNodeClosedLayer};
+/// 노선 단독 보기의 차례. 환승역은 그 노선의 점 하나뿐이다
+const soloTapSteps = [(soloHubLayer, tapReach)];
 
-/// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
+/// 지금 역의 층 → 같은 것의 폐역 층
+const closedTwins = {platformLayer: platformClosedLayer, hubNodeLayer: hubNodeClosedLayer, soloHubLayer: soloHubClosedLayer};
+
+/// [steps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
 /// ([isClosed]): 지도 엔진이 돌려주는 순서는 플랫폼과 선형 파일마다 다르다.
 Future<(String layer, T feature)?> firstTransferHit<T>(
   Future<List<T>> Function(String layer, double reach) query, {
   required bool Function(T feature) isClosed,
+  List<(String layer, double reach)> steps = transferTapSteps,
 }) async {
-  for (final (layer, reach) in transferTapSteps) {
+  for (final (layer, reach) in steps) {
     final hits = await query(layer, reach);
     if (hits.isNotEmpty) return (layer, hits.firstWhere((hit) => !isClosed(hit), orElse: () => hits.first));
   }
@@ -139,7 +147,7 @@ final class _MapClosed implements Exception {
 
 /// 지도에서 고른 역(역 상세 패널이 연 역). 고리를 두르고, 패널에 가리면 지도를 밀어 보인다.
 final class MapSelection {
-  const MapSelection({required this.node, this.site, this.hub});
+  const MapSelection({required this.node, this.site, this.hub, this.whole = false});
 
   /// 자리를 재는 노드.
   final String node;
@@ -148,11 +156,15 @@ final class MapSelection {
   final int? site;
   final String? hub;
 
-  @override
-  bool operator ==(Object other) => other is MapSelection && other.node == node && other.site == site && other.hub == hub;
+  /// 환승역을 통째로 골랐다. [node]는 그 대표일 뿐이라 이미 닫힌 옛 역일 수 있다
+  final bool whole;
 
   @override
-  int get hashCode => Object.hash(node, site, hub);
+  bool operator ==(Object other) =>
+      other is MapSelection && other.node == node && other.site == site && other.hub == hub && other.whole == whole;
+
+  @override
+  int get hashCode => Object.hash(node, site, hub, whole);
 }
 
 /// 지도 갱신 한 번이 그리는 상태. 갱신 하나는 플랫폼 호출 수십 번을 기다리는데, 그동안 연도나 칩이 바뀌어도 끝까지 같은 상태를 그린다. 바뀐 것은 다음
@@ -429,16 +441,17 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       (layer, reach) => within([
         for (final asked in [layer, ?closedTwins[layer]]) ...[
           asked,
-          if (hasOsm && osmTransferLayers.contains(asked)) '$asked$osmSuffix',
+          if (hasOsm && (osmTransferLayers.contains(asked) || soloHubLayers.contains(asked))) '$asked$osmSuffix',
         ],
       ], reach),
+      steps: ref.read(soloLineProvider) == null ? transferTapSteps : soloTapSteps,
       isClosed: (feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1,
     );
     if (transfer case (final layer, final feature?)) {
       final props = ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>);
       List<String> split(Object? v) => v is String && v.isNotEmpty ? v.split(',') : const [];
       final nodes = split(props['nodes']);
-      final hub = layer == hubNodeLayer;
+      final hub = layer == hubNodeLayer || layer == soloHubLayer;
       final name = hub ? (props[language] ?? props['ja']) : null;
       if (nodes.isNotEmpty && mounted) {
         sheet(MapFeature.platform(
@@ -446,6 +459,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           lines: split(props['lines']).toSet(),
           at: tap,
           hub: hub,
+          picked: layer == soloHubLayer ? props['node'] as String? : null,
           name: name is String && name.isNotEmpty ? name : null,
         ));
       }
@@ -497,8 +511,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final zoom = map.cameraPosition?.zoom ?? 0;
     final layers = [
       for (final layer in [spotEndLayer, spotStopLayer, spotPartialLayer, if (zoom >= shape.active.passingMinZoom) spotPassLayer]) ...[
-        spotHubLayer(layer),
-        for (final suffix in _suffixes) '$layer$suffix',
+        for (final suffix in _suffixes) ...['${spotHubLayer(layer)}$suffix', '$layer$suffix'],
       ],
       spotFarDotLayer,
     ];
@@ -507,7 +520,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     for (final reach in const [hubCoreReach / 2, tapReach]) {
       for (final feature in await within(layers, reach)) {
         final props = (feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>;
-        node ??= hits[switch (props['sh'] ?? props['g']) { final num site => site.toInt(), final other => other }] ??
+        node ??= switch (spotHitOf(props)) { final hit? => hits[hit], _ => null } ??
             switch (props['node']) { final String far when hits.containsValue(far) => far, _ => null };
       }
       if (node != null) break;
@@ -737,6 +750,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final spot = shot.spot != null;
     final ridden = _shownSites(shot);
     final hubs = _shownHubs(shot);
+    // 단독 보기의 환승역은 통합 노드와 승강장을 끄고 그 노선의 선 위에 선 점으로 그린다 (DESIGN §7.5)
+    final soloHubs = _soloHubs(shot);
     // 「곧 탈 구간」 흐린 실선: 탄 구간이 이긴다. 해 보기·승차만 보기에서는 그리지 않고 단독 보기는 그 노선만이다 (DESIGN §5.5)
     final planned = plannedPaint(
       ref.read(networkProvider),
@@ -764,7 +779,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$stationClosedNameLayer$suffix', shot.showNames && showClosed && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', shot.showNames && solo != null);
     }
-    await _spotlight.backdrop(_SpotCanvas(this, map), spot: spot, showClosed: showClosed, suffixes: _suffixes);
+    await _spotlight.backdrop(_SpotCanvas(this, map), spot: spot, solo: solo != null, showClosed: showClosed, suffixes: _suffixes);
     // 승강장·연결선·간접 환승선은 rail-osm에도 같은 층이 있다
     for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) for (final id in osmTransferLayers) '$id$osmSuffix']) {
       await _setFilter(
@@ -773,7 +788,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         transferFilter(
           showClosed: showClosed,
           year: year,
-          soloNodes: solo?.nodes,
           hubs: hubs,
           walk: id.startsWith(walkLayer),
           names: id == hubNameLayer,
@@ -785,26 +799,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
       );
     }
-    await _setFilter(
-      map,
-      hubSoloNameLayer,
-      solo == null ? noneFilter : transferFilter(showClosed: showClosed, year: year, soloNodes: solo.nodes, hubs: hubs, names: true),
-    );
     await _setVisible(map, hubNameLayer, shot.showNames && solo == null);
-    await _setVisible(map, hubSoloNameLayer, shot.showNames && solo != null);
     // 원 자리 차단 층은 원을 그리는 통합 노드 층과 같은 것을 고른다. 이름을 꺼도 원 자리는 지킨다
-    final hubCircles = transferFilter(showClosed: showClosed, year: year, soloNodes: solo?.nodes, hubs: hubs);
-    await _setFilter(map, hubCircleBlockerLayer, solo == null ? hubCircles : noneFilter);
-    await _setFilter(map, hubSoloCircleBlockerLayer, solo == null ? noneFilter : hubCircles);
+    await _setFilter(map, hubCircleBlockerLayer, transferFilter(showClosed: showClosed, year: year, hubs: hubs));
     await _setVisible(map, hubCircleBlockerLayer, solo == null && !spot);
-    await _setVisible(map, hubSoloCircleBlockerLayer, solo != null);
+    final soloFilters = soloHubFilters(soloHubs, showClosed: showClosed, ringed: _soloHubOf(shot, soloHubs));
+    for (final suffix in _suffixes) {
+      for (final MapEntry(key: layer, value: filter) in soloFilters.entries) {
+        await _setFilter(map, '$layer$suffix', filter);
+      }
+      await _setVisible(map, '$soloHubNameLayer$suffix', shot.showNames && solo != null);
+    }
     // 일반·지형 지도의 층. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
       for (final id in [...standardMapLayers, ...terrainMapLayers]) {
         await _setVisible(map, id, mapLayerShown(id, shot.style) && !(spot && _roadNumbers.contains(id)));
       }
     }
-    await _applySoloLabels(map, shot);
+    await _applySoloLabels(map, shot, soloHubs);
     await _applyMarkers(map, shot);
     await _applyHeat(map, shot);
     final marks = shot.marks;
@@ -824,17 +836,17 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         hubOf: shot.hubs,
       ),
       showClosed: showClosed,
+      solo: solo == null ? null : soloHubs,
     );
     // 고리는 역 점과 같은 것을 고른다. 「승차만」이나 단독 보기로 점이 숨으면 고리도 숨는다(패널은 열린 채다)
     final selected = shot.selected;
-    await _setFilter(map, selectedHubLayer,
-        selectedHubFilter(selected?.hub, showClosed: showClosed, year: year, hubs: hubs, soloNodes: solo?.nodes));
+    await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year, hubs: hubs));
     for (final suffix in _suffixes) {
       await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.site}, showClosed: showClosed, year: year, ridden: ridden));
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
-      for (final id in markLayers(platformMarkBase)) {
+      for (final id in [...markLayers(platformMarkBase), ...markLayers(soloHubMarkBase), ...soloHubSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
       if (suffix.isEmpty) {
@@ -905,7 +917,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   String? _soloLabelsKey;
 
   /// 단독 보기 저배율(z5~z10 미만) 역 점과 이름표 GeoJSON을 갱신한다 (10-2회차 A2).
-  Future<void> _applySoloLabels(MapLibreMapController map, _MapShot shot) async {
+  /// [hubs]는 단독 보기의 환승역 점이다.
+  Future<void> _applySoloLabels(MapLibreMapController map, _MapShot shot, List<SoloHubDot> hubs) async {
     final _MapShot(:solo, :showClosed) = shot;
     if (solo == null) {
       await _setVisible(map, soloStationDotLayer, false);
@@ -921,17 +934,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       }
       return;
     }
-    final nodes = _soloNodes(shot, solo);
-    final key = '${shot.soloLine}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${nodes.length}|${Object.hashAllUnordered(nodes)}|${shot.hubs.length}';
+    final nodes = _soloNodes(shot);
+    final key = '${shot.soloLine}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${nodes.length}|${Object.hashAllUnordered(nodes)}'
+        '|${Object.hashAllUnordered([for (final dot in hubs) dot.stop.key])}';
     if (_soloLabelsKey != key) {
-      final labels = await ref.read(mapPlacesProvider).labelled(nodes);
+      final (labels, places) = await (ref.read(mapPlacesProvider).labelled(nodes), ref.read(spotPlacesProvider.future)).wait;
       _checkStyle(map);
+      // 환승역은 z10부터 타일이 그리는 점([soloHubLayer])과 같은 승강장에 둔다. 이어받을 때 자리가 튀지 않는다
+      final network = ref.read(networkProvider);
+      final at = {for (final dot in hubs) dot.node: ?hubStopPosition(network, dot.stop, places)};
       final geojson = soloLabelsGeoJson(
-        labels,
+        [
+          for (final label in labels)
+            switch (at[label.node]) { (final lat, final lon) => (node: label.node, lat: lat, lon: lon, name: label.name), _ => label },
+        ],
         closedNodes: solo.closedNodes,
         endNodes: solo.endNodes,
         hubWeights: solo.hubWeights,
-        hubNodes: {for (final node in nodes) if (shot.hubs.containsKey(node)) node},
+        hubNodes: {for (final dot in hubs) dot.node},
         showClosed: showClosed,
       );
       try {
@@ -948,18 +968,29 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _setVisible(map, soloStationLabelLayer, shot.showNames);
   }
 
-  /// 단독 보기의 저배율에 남길 역: 「승차만」이면 탄 역, 연도를 켜면 그해 그 노선에 있던 역이다
-  Set<String> _soloNodes(_MapShot shot, SoloLine solo) {
-    final sites = shot.onlyRidden ? _shownSites(shot) : null, hubs = _shownHubs(shot), year = shot.year;
-    if (sites == null && year == null) return solo.nodes;
+  /// 단독 보기에 남길 역: 「승차만」이면 탄 역, 연도를 켜면 그해 그 노선에 있던 역이다. 단독 보기가 아니면 비어 있다
+  Set<String> _soloNodes(_MapShot shot) => switch ((shot.solo, shot.soloLine)) {
+        (final solo?, final line?) =>
+          soloShownNodes(ref.read(networkProvider), line, solo, riddenNodes: shot.onlyRidden ? _riddenNodes(shot) : null, year: shot.year),
+        _ => const {},
+      };
+
+  /// 단독 보기의 환승역 점. 저배율의 역([_soloNodes])과 같은 역이다
+  List<SoloHubDot> _soloHubs(_MapShot shot) => switch ((shot.solo, shot.soloLine)) {
+        (final solo?, final line?) => soloHubDots(ref.read(networkProvider), line, solo, _soloNodes(shot), year: shot.year),
+        _ => const [],
+      };
+
+  /// 고른 환승역의 점. 한 노선이 그 환승역에 두 번 들면(町田와 옛 原町田) 고른 역, 아니면 지금 역이다. 이 노선에 없거나 숨었으면 null이다
+  SoloHubDot? _soloHubOf(_MapShot shot, List<SoloHubDot> dots) {
+    final selected = shot.selected;
+    if (selected?.hub == null) return null;
     final network = ref.read(networkProvider);
-    bool there(String node) => network.routesAt(node).any((route) =>
-        network.routes[route]!.lineId == shot.soloLine &&
-        network.stops(route).any((stop) => stop.node == node && stop.isStop && ranInYear(stop.period, year!) != Sure.no));
-    return {
-      for (final node in solo.nodes)
-        if ((sites == null || (shot.hubs[node] == null ? sites.contains(network.siteOf(node)) : hubs!.contains(shot.hubs[node]))) && (year == null || there(node))) node,
-    };
+    final here = [for (final dot in dots) if (dot.stop.hub == selected!.hub) dot];
+    return here.where((dot) => dot.node == selected!.node && !(selected.whole && dot.closed)).firstOrNull ??
+        here.where((dot) => !dot.closed && network.sameStation(dot.node, selected!.node)).firstOrNull ??
+        here.where((dot) => !dot.closed).firstOrNull ??
+        here.firstOrNull;
   }
 
   /// 통계의 타일 지도와 같은 값으로 칠한다.
@@ -1018,24 +1049,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     return solo == null ? ridden : ridden.intersection(solo.sites);
   }
 
-  /// 통합 노드를 남길 환승역: 「승차만」의 탄 역이 든 것. 단독 보기도 켰으면 그 노선의 역으로 탄 것만이다. 「승차만」이 아니면 null이다
-  /// (단독 보기는 역으로 가린다)
-  Set<String>? _shownHubs(_MapShot shot) {
-    if (!shot.onlyRidden) return null;
-    final solo = shot.solo;
-    return {
-      for (final node in _riddenNodes(shot))
-        if (solo == null || solo.nodes.contains(node)) ?shot.hubs[node],
-    };
-  }
+  /// 통합 노드를 남길 환승역: 「승차만」의 탄 역이 든 것. 「승차만」이 아니면 null이다. 단독 보기는 통합 노드를 그리지 않는다([_soloHubs])
+  Set<String>? _shownHubs(_MapShot shot) => shot.onlyRidden ? {for (final node in _riddenNodes(shot)) ?shot.hubs[node]} : null;
 
   /// 고른 역 [selected]의 점이 「승차만」이나 단독 보기로 숨었는가
   bool _hides(_MapShot shot, MapSelection selected) {
     if (selected.hub case final hub?) {
-      if (shot.solo case final solo?
-          when !shot.hubs.entries.any((entry) => entry.value == hub && solo.nodes.contains(entry.key)) && !solo.nodes.contains(selected.node)) {
-        return true;
-      }
+      if (shot.solo != null) return _soloHubOf(shot, _soloHubs(shot)) == null;
       return !(_shownHubs(shot)?.contains(hub) ?? true);
     }
     final site = selected.site;
@@ -1439,12 +1459,14 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final selected = widget.selected;
     final size = _mapSize;
     if (selected == null || _focusing || size == null || _map == null || _spotlit) return;
-    final at = await ref.read(mapPlacesProvider).positionOf(selected.node);
-    final camera = _map?.cameraPosition;
-    if (at == null || camera == null || !mounted || widget.selected != selected || _focusing) return;
     // 「승차만」이나 단독 보기로 점이 숨은 역으로는 지도를 옮기지 않는다
     final shot = await _shoot();
     if (!mounted || widget.selected != selected || _focusing || _hides(shot, selected)) return;
+    // 단독 보기의 환승역은 고리를 두른 그 노선의 점을 본다
+    final dot = shot.solo == null ? null : _soloHubOf(shot, _soloHubs(shot));
+    final at = await ref.read(mapPlacesProvider).positionOf(dot?.node ?? selected.node);
+    final camera = _map?.cameraPosition;
+    if (at == null || camera == null || !mounted || widget.selected != selected || _focusing) return;
     // 같은 역·같은 높이에서 한 번만 본다. 패널을 끌 때마다 보면 손으로 옮긴 지도를 되돌린다
     final seen = (selected, widget.sheetHeight);
     final before = _revealed;
@@ -1598,7 +1620,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final network = ref.read(networkProvider);
     return [
       for (final node in nodes)
-        if (spotStationPosition(network, node, places, hasClosedContent: shape.hasClosedContent) case (final lat, final lon)) (node: node, lat: lat, lon: lon),
+        if (spotPositionOf(shape, node, network: network, places: places) case (final lat, final lon)) (node: node, lat: lat, lon: lon),
     ];
   }
 

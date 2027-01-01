@@ -119,6 +119,18 @@ class Style(unittest.TestCase):
             with open(p,encoding='utf-8') as f:srcs[os.path.basename(p)]=f.read()
         rows=layers(srcs,{l for _,l in tiles})
         # 읽는 도구가 스타일의 글꼴 변화로 말없이 아무것도 못 보게 되는 일을 막는다: 그리는 타일 층이 모두 한 번은 보여야 한다
-        self.assertEqual({'edge','station','hubnode','platform','platformmark','spoke','walk','marker'}-{l for _,_,l,_ in rows},set());self.assertGreater(sum(len(u) for *_,u in rows),40)
+        self.assertEqual({'edge','station','hubnode','linestop','platform','platformmark','spoke','walk','marker'}-{l for _,_,l,_ in rows},set());self.assertGreater(sum(len(u) for *_,u in rows),40)
         self.assertEqual(missing(rows,tiles),[])
+        # 환승역의 노선별 역 점(linestop)의 층은 모두 두 선형 파일에 짝으로 있다: 소스에 적힌 자리가 하나도 빠짐없이 보이고, 자리마다 두 파일의 속성을 다 견준다
+        twins=('rail','rail-osm');stops=[r for r in rows if r[2]=='linestop'];drawn=[r for r in stops if r[0].split(':')[0] in ('map_style.dart','spotlight_layers.dart')]
+        written=sum(len(re.findall(r"\bsourceLayer: 'linestop'",blank(s))) for s in srcs.values());loops=sum(len(re.findall(r'for \(final \([^)]*\bsourceLayer\b[^)]*\) in _stationTwins\(',blank(s))) for s in srcs.values())
+        self.assertEqual(len(drawn),written+loops);self.assertGreater(written,5);self.assertGreater(loops,1)
+        self.assertEqual({r[1] for r in stops},{None},'한 파일만 그리는 linestop 층')
+        for s in twins:
+            own=tiles[s,'linestop']
+            for at,_,_,used in stops:self.assertLessEqual(used,own,f'{at} {s}')
+            # 앱이 그때그때 보내는 필터(k·closed)와 누른 점에서 읽는 것, 이름
+            self.assertLessEqual({'k','closed','sh','node','nodes','ja','ko','en'},own,s)
+            # 일반 역에만 있는 속성을 읽으면 걸린다
+            self.assertEqual(missing([('x',s,'linestop',{'hub','sc','closed'})],tiles),[(f'x {s}','linestop',['hub','sc'])])
 if __name__=='__main__':unittest.main()

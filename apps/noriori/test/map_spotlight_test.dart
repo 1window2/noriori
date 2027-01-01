@@ -77,7 +77,7 @@ void main() {
 
   Future<void> onMap(WidgetTester tester, Future<void> Function(StationApp app) body,
       {Size size = const Size(390, 844), AppLocale locale = AppLocale.ko, double scale = 1, List<Override> overrides = const []}) async {
-    final app = await pumpStationApp(tester, rig, size: size, locale: locale, scale: scale, overrides: overrides);
+    final app = await pumpStationApp(tester, rig, size: size, locale: locale, scale: scale, overrides: [osmTilesProvider.overrideWithValue('rail-osm.pmtiles'), ...overrides]);
     try {
       await body(app);
     } finally {
@@ -160,10 +160,11 @@ void main() {
       app.map.styleLoaded();
       await app.settle(50);
       ordered();
-      // 통합 노드·승강장·역의 필터는 겹쳐 그리지 않는 조건을 지킨다
+      // 일반 역과 환승역의 필터는 겹쳐 그리지 않는 조건을 지키고, 환승역은 두 선형 파일에 같은 점을 묻는다
       for (final layer in spotStationLayers) {
         final hub = app.map.filters[spotHubLayer(layer)], own = app.map.filters[layer];
-        if (!_empty(hub)) expect(jsonEncode(hub), contains('"sc"'), reason: layer);
+        if (!_empty(hub)) expect(jsonEncode(hub), contains('"k"'), reason: layer);
+        expect(jsonEncode(app.map.filters['${spotHubLayer(layer)}$osmSuffix']), jsonEncode(hub), reason: layer);
         if (!_empty(own)) expect(jsonEncode(own), contains(jsonEncode(['!', ['has', 'sh']])), reason: layer);
       }
     });
@@ -179,8 +180,8 @@ void main() {
       expect(keyed('spotlight-line-list'), findsOneWidget);
 
       final stop = app.shape.active.stops.firstWhere((node) => node != 'n_kyoto' && !app.shape.active.ends.contains(node));
-      final hub = rig.network.data.hubs[stop];
-      await app.tapMap(hub == null ? {'g': rig.network.siteOf(stop)} : {'sh': hub}, layer: hub == null ? spotStopLayer : spotHubLayer(spotStopLayer));
+      final hub = app.shape.active.hubStops.of(stop);
+      await app.tapMap(hub == null ? {'g': rig.network.siteOf(stop)} : {'k': hub.key, 'sh': hub.hub}, layer: hub == null ? spotStopLayer : spotHubLayer(spotStopLayer));
       expect(app.container.read(spotlightPickProvider), stop);
       expect(keyed('spotlight-station'), findsOneWidget);
       expect(keyed('spotlight-anchor'), findsNothing);
@@ -548,7 +549,7 @@ void main() {
         await app.settle(40);
         expect(app.map.filters, isNot(contains(stationLayer)));
         expect(_empty(app.map.filters[railSoloLayer]), isFalse);
-        expect(app.map.filters, contains(hubNodeLayer));
+        expect(_empty(app.map.filters[soloHubLayer]), isFalse);
         // 고쳐지면 다음 갱신이 못 보낸 것을 다시 보낸다
         app.map.broken.clear();
         app.container.read(soloLineIdProvider.notifier).set('l_nara_line');
@@ -721,62 +722,44 @@ void main() {
   Future<(SpotlightShape, SpotlightPlan)> planOf(String line, String anchor, {String? day}) async {
     final container = rig.container();
     addTearDown(container.dispose);
-    final resolver = await container.read(spotlightResolverProvider.future), places = await container.read(spotPlacesProvider.future);
+    final resolver = await container.read(spotlightResolverProvider.future);
     final shape = resolver.resolve(SpotLine(line), day: day == null ? null : DateSpan.parse(day), anchorNodeId: anchor)!;
-    return (shape, SpotlightPlan.of(shape, network: rig.network, tokens: AppTokens.light, places: places));
+    return (shape, SpotlightPlan.of(shape, network: rig.network, tokens: AppTokens.light));
   }
 
-  group('승강장이 여럿인 환승역의 기준역 승강장', () {
-    Object cluster(String hub, String cluster, {String sc = 'a'}) => [
-          'all',
-          ['!=', ['coalesce', ['get', 'sc'], ''], sc],
-          ['==', ['get', 'sh'], hub],
-          ['==', ['get', 'c'], cluster],
-        ];
-
-    test('제 승강장이 적힌 노선은 그 승강장, 적히지 않은 노선은 나머지가 함께 쓰는 승강장 하나만 두른다', skip: noPack, () async {
-      for (final (line, node, own) in const [
-        ('l_green_line', 'n_center_kita', '|l_green_line'),
-        ('l_yokohama_subway_line_3', 'n_center_kita', ''),
-        ('l_uetsu_main_line', 'n_akita', '|l_uetsu_main_line'),
-        ('l_ou_main_line', 'n_akita', ''),
-      ]) {
-        final (shape, plan) = await planOf(line, node);
-        final want = cluster('sh_$node', 'c_$node$own', sc: shape.excludedSc);
-        expect(plan.filters[spotAnchorPlatformLayer], want, reason: line);
-        expect(plan.filters['$spotAnchorPlatformLayer$osmSuffix'], want, reason: line);
-      }
-    });
-
-    test('노선이 적힌 행과 빈 행이 섞인 모든 역: 두르면 그 노선의 승강장 묶음이고, 묶음이 하나로 정해지는 노선은 빠짐없이 두른다', skip: noPack, () async {
-      final container = rig.container();
-      addTearDown(container.dispose);
-      final resolver = await container.read(spotlightResolverProvider.future), places = await container.read(spotPlacesProvider.future);
-      final rows = await rig.session.db.customSelect('SELECT hub_id, cluster_id, node_id, line_id FROM master.station_platform').get();
-      final byNode = <String, List<({String hub, String cluster, String? line})>>{};
-      for (final row in rows) {
-        (byNode[row.read<String>('node_id')] ??= []).add((hub: row.read('hub_id'), cluster: row.read('cluster_id'), line: row.readNullable('line_id')));
-      }
-      var own = 0, shared = 0;
-      for (final MapEntry(key: node, value: here) in byNode.entries) {
-        if (here.every((row) => row.line == null) || here.every((row) => row.line != null)) continue;
-        for (final line in {for (final route in rig.network.routesAt(node)) rig.network.routes[route]!.lineId}) {
-          final shape = resolver.resolve(SpotLine(line), anchorNodeId: node);
-          if (shape == null || shape.matchedAnchorNodeId != node || !shape.anchorHasPosition) continue;
-          final named = here.any((row) => row.line == line);
-          final clusters = {for (final row in here) if (named ? row.line == line : row.line == null) row.cluster};
-          final filter = SpotlightPlan.of(shape, network: rig.network, tokens: AppTokens.light, places: places).filters[spotAnchorPlatformLayer];
-          if (clusters.length > 1 || places.platformsOf(here.first.hub).map((row) => row.cluster).toSet().length < 2) {
-            expect(filter, noneFilter, reason: '$line $node');
-            continue;
-          }
-          expect(filter, cluster(here.first.hub, clusters.single, sc: shape.excludedSc), reason: '$line $node');
-          named ? own++ : shared++;
+  test('환승역이 기준역이면 고리·캡슐과 역 점이 대상의 선 위 한 점이다. 통합 노드와 승강장에는 아무것도 두르지 않는다', skip: noPack, () async {
+    for (final (line, node) in const [
+      ('l_yamanote_line', 'n_shinjuku'),
+      ('l_green_line', 'n_center_kita'),
+      ('l_yokohama_subway_line_3', 'n_center_kita'),
+      ('l_uetsu_main_line', 'n_akita'),
+      ('l_ou_main_line', 'n_akita'),
+    ]) {
+      final (shape, plan) = await planOf(line, node);
+      final key = shape.active.hubStops.of(node)!.key;
+      expect(shape.active.edges, contains(key ~/ 2), reason: line);
+      for (final layer in spotOutsideLayers) {
+        for (final suffix in ['', osmSuffix]) {
+          expect(plan.filters['${spotHubLayer(layer)}$suffix'], matchInts('k', {key}), reason: line);
+          expect(plan.filters['$layer$suffix'], noneFilter, reason: line);
         }
+        expect(plan.filters[spotOutsideLayer(layer)], noneFilter, reason: line);
       }
-      expect(own, greaterThan(100));
-      expect(shared, greaterThan(100));
-    });
+      final dots = _numbers([for (final layer in const [spotEndLayer, spotStopLayer, spotPartialLayer, spotPassLayer]) plan.filters[spotHubLayer(layer)]]);
+      expect(dots, contains(key), reason: line);
+      expect(plan.hitNodes[('k', key)], node, reason: line);
+    }
+  });
+
+  test('경로 밖의 환승역이 기준역이면 고리와 캡슐만 통합 노드에 선다', skip: noPack, () async {
+    final (shape, plan) = await planOf('l_yamanote_line', 'n_kyoto');
+    expect(shape.anchorRole, AnchorRole.outside);
+    for (final layer in spotOutsideLayers) {
+      expect(plan.filters[spotOutsideLayer(layer)], ['all', ['!=', ['coalesce', ['get', 'sc'], ''], shape.excludedSc], matchStrings('sh', {'sh_n_kyoto'})]);
+      expect(plan.properties, contains(spotOutsideLayer(layer)));
+      expect(plan.filters[spotHubLayer(layer)], noneFilter);
+      expect(plan.filters[layer], noneFilter);
+    }
   });
 
   test('폐선이 없는 노선의 경로 밖 기준역이 폐역이어도 타일의 고리와 캡슐은 남는다', skip: noPack, () async {

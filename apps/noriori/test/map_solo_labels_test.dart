@@ -50,10 +50,10 @@ void main() {
       final dot = layer(layers, soloStationDotLayer);
       expect(dot['source'], soloLabelsSource);
       expect(dot['minzoom'], soloStationLabelMinZoom);
-      expect(dot['maxzoom'], 11);
-      // 환승역은 통합 노드가 이어받는 z9.5에서 끄고, 일반 역은 타일의 점이 나타나는 z10~11에 서서히 끈다
+      expect(dot['maxzoom'], 12);
+      // 환승역은 그 점이 이어받는 z9.5에서 끄고, 일반 역은 타일의 점이 나타나는 z10~11, 폐역은 z11.5~12에 서서히 끈다
       final fade = (dot['paint'] as Map)['circle-opacity'] as List;
-      expect([for (var i = 3; i < fade.length; i += 2) fade[i]], [9.4, 9.5, 10, 11]);
+      expect([for (var i = 3; i < fade.length; i += 2) fade[i]], [9.4, 9.5, 10, 11, 11.5, 12]);
       expect(fade.last, 0);
       expect((dot['layout'] as Map)['visibility'], 'none');
 
@@ -63,22 +63,24 @@ void main() {
       expect(lbl['maxzoom'], soloTileMinZoom);
       expect((lbl['layout'] as Map)['visibility'], 'none');
 
-      for (final id in [stationSoloNameLayer, '$stationSoloNameLayer$osmSuffix', hubSoloNameLayer]) {
+      for (final id in [for (final id in [stationSoloNameLayer, soloHubNameLayer]) ...[id, '$id$osmSuffix']]) {
         final solo = layer(layers, id);
         expect(solo['minzoom'], soloTileMinZoom, reason: id);
         expect(solo['filter'], noneFilter, reason: id);
         expect(solo['type'], 'symbol', reason: id);
       }
-      // 이름 꼴은 전국 지도 층과 같다(배율·필터만 다르다)
-      for (final (normal, solo) in [(stationNameLayer, stationSoloNameLayer), (hubNameLayer, hubSoloNameLayer)]) {
-        expect(json(layer(layers, solo)['layout']!), json(layer(layers, normal)['layout']!));
-        expect(json(layer(layers, solo)['paint']!), json(layer(layers, normal)['paint']!));
-        expect(layer(layers, solo)['source-layer'], layer(layers, normal)['source-layer']);
+      // 이름 꼴은 전국 지도 층과 같다(배율·필터와, 환승역은 점이 서는 타일 층만 다르다)
+      for (final (normal, solo, tiles) in [(stationNameLayer, stationSoloNameLayer, 'station'), (hubNameLayer, soloHubNameLayer, 'linestop')]) {
+        for (final id in [solo, '$solo$osmSuffix']) {
+          expect(json(layer(layers, id)['layout']!), json(layer(layers, normal)['layout']!));
+          expect(json(layer(layers, id)['paint']!), json(layer(layers, normal)['paint']!));
+          expect(layer(layers, id)['source-layer'], tiles);
+        }
       }
       // 단독 보기 층은 전국 지도 층 바로 뒤라 그리는 차례가 같은 자리다
       int at(String id) => layers.indexWhere((l) => l['id'] == id);
       expect(at(stationSoloNameLayer), at(stationNameLayer) + 1);
-      expect(at(hubSoloNameLayer), at(hubNameLayer) + 1);
+      expect(at(soloHubNameLayer), at(hubNameLayer) + 1);
     });
 
     test('soloLabelsGeoJson은 양 끝 역 0, 주요 역 1..99(신칸센 3점·일반 1점 가중치 높을수록 우선), 일반 현행 100, 폐역 200이다', () {
@@ -132,11 +134,10 @@ void main() {
       // 폐선을 끄면 단독 보기에서도 폐역 이름을 지운다
       expect(json(stationNameFilter(showClosed: false, ridden: const {7}, solo: true)), contains(json(['==', ['get', 'closed'], 0])));
 
-      final hub = json(transferFilter(showClosed: true, soloNodes: const {'n_a'}, names: true));
-      expect(hub, isNot(contains('"zoom"')));
-      expect(hub, contains(',n_a,'));
-      // 단독 보기의 환승역 점(이름 아님)은 전과 같다
-      expect(json(transferFilter(showClosed: true, soloNodes: const {'n_a'})), isNot(contains('"zoom"')));
+      // 환승역의 점과 이름은 그 노선의 점(k)만이고, 폐선을 끄면 지금은 없는 점을 뺀다
+      expect(hubStopFilter(const {9, 4}), matchInts('k', {4, 9}));
+      expect(hubStopFilter(const {4}, showClosed: false), ['all', ['==', ['get', 'closed'], 0], matchInts('k', {4})]);
+      expect(hubStopFilter(const {}), noneFilter);
     });
   });
 }
