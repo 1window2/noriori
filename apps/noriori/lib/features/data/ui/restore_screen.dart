@@ -176,8 +176,8 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
                 subtitle: entry.rideCount == null ? t.fileUnreadable : t.fileRows(n: entry.rideCount!),
                 actions: [
                   (t.snapshotRevert, _busy || entry.rideCount == null ? null : () => _revert(entry)),
-                  (t.delete, _busy ? null : () => _deleteSnapshot(entry)),
                 ],
+                onDelete: _busy ? null : () => _deleteSnapshot(entry),
               ),
           ],
           if (finish != null) ...[

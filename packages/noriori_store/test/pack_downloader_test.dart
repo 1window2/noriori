@@ -72,6 +72,7 @@ void main() {
     Future<int?> Function()? free,
     PackFetch? via,
     Duration idle = packIdleLimit,
+    void Function(String what, Object error)? warn,
   }) =>
       PackDownloader(
         support: support,
@@ -82,6 +83,7 @@ void main() {
         publicKeys: keys ?? [key],
         freeBytes: free,
         idleLimit: idle,
+        warn: warn,
       );
 
   /// 확인까지 마친 받기 제안.
@@ -164,6 +166,19 @@ void main() {
       expect(got.edition, '2027-01-01.2');
       expect(got.totalBytes, files.values.fold<int>(0, (sum, b) => sum + b.length));
       expect(jsonDecode(seen().readAsStringSync()), {'highest_seen': '2027-01-01.2'});
+    });
+
+    test('본 최고 판을 적지 못해도 확인은 이어지고, 알린 뒤 임시 파일을 남기지 않는다', () async {
+      // 그 이름의 폴더가 있어 이름을 바꾸지 못한다
+      Directory(p.join(seen().path, 'in')).createSync(recursive: true);
+      await publish(edition: '2027-01-01.2');
+      final warned = <Object>[];
+      final got = await downloader(warn: (_, error) => warned.add(error)).check(currentEdition: '2027-01-01');
+      expect(got, isA<PackAvailable>());
+      expect(warned.single, isA<FileSystemException>());
+      expect(support.listSync().map((e) => p.basename(e.path)), [packSeenFile]);
+      await publish(edition: '2027-03-01', minAppBuild: 9);
+      expect(await downloader(appBuild: 8).check(currentEdition: '2027-01-01'), isA<PackNeedsAppUpdate>());
     });
 
     test('매니페스트가 404면 공개한 판이 없다는 뜻이고 실패가 아니다. 아무것도 적지 않는다', () async {

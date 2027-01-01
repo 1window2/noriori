@@ -214,6 +214,34 @@ void main() {
       expect(outcome.session.pack.edition, '2026-11-02', reason: '읽지 못한 폴더 판을 버리고 앱 자산의 팩을 골랐다');
     });
 
+    for (final (name, error) in [
+      ('읽을 수 없는 값', const FormatException('읽을 수 없는 값')),
+      ('깨진 파일', s3.SqliteException(extendedResultCode: s3.SqlError.SQLITE_CORRUPT, message: 'malformed')),
+    ]) {
+      test('깨진 판($name)을 지우지 못해도 앱에 든 판으로 연다', testOn: 'posix', () async {
+        await installPack(paths.datasets, files, edition: '2027-01-01');
+        final folder = p.join(paths.datasets.path, '2027-01-01');
+        Process.runSync('chmod', ['500', folder]);
+        addTearDown(() => Process.runSync('chmod', ['700', folder]));
+        var calls = 0;
+        final start = ColdStart(
+          paths: paths,
+          assets: assets,
+          appBuild: 1,
+          interpreter: (_) async => ++calls == 1 ? throw error : interpreter,
+          now: () => 1000,
+          connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
+          packKeys: [key],
+        );
+        final session = ((await start.run()) as StartReady).session;
+        addTearDown(session.close);
+        expect((calls, session.pack.edition), (2, '2026-11-02'));
+        expect(packFolders(), ['2026-11-02', '2027-01-01'], reason: '지우지 못한 판은 남아 있다');
+      });
+    }
+
     group('잠깐 읽지 못한 것으로 내려받은 판을 지우지 않는다', () {
       const tooMany = FileSystemException('열지 못함', 'master.sqlite', OSError('Too many open files', 24));
       ColdStart failing(Object error, {required int times}) {

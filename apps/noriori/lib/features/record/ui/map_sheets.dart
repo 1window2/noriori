@@ -13,7 +13,9 @@ import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/line_look.dart';
 import '../controller/record_list_controller.dart';
+import 'line_mark.dart';
 import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -92,6 +94,12 @@ class LineSheet extends ConsumerWidget {
         children: [
           for (final lineId in lineIds)
             ListTile(
+              minLeadingWidth: LineMarkSlot.width,
+              horizontalTitleGap: 12,
+              leading: () {
+                final look = ref.watch(lineLookProvider(lineId));
+                return LineMarkSlot.of(look.mark, look.hue);
+              }(),
               title: Text(nameIn(book.lines, lineId)),
               subtitle: scores?[lineId] == null
                   ? null
@@ -133,6 +141,7 @@ Future<void> showLinePicker(
         lines: lines,
         // 카드가 떠 있는 동안 이름이 늦게 읽히거나 언어가 바뀌어도 따라간다
         names: ref.watch(nameBookProvider).lines,
+        looks: {for (final line in lines) line.lineId: ref.watch(lineLookProvider(line.lineId))},
         onPick: (lineId) => recordLine(context, ref, lineId: lineId, onLeave: () => Navigator.pop(context)),
         onInfo: (lineId) => openLine(context, lineId, onLeave: () => Navigator.pop(context)),
       ),
@@ -147,6 +156,7 @@ class LinePicker extends StatelessWidget {
     required this.at,
     required this.lines,
     required this.names,
+    this.looks = const {},
     required this.onPick,
     required this.onInfo,
   });
@@ -155,6 +165,9 @@ class LinePicker extends StatelessWidget {
   final Offset at;
   final List<TappedLine> lines;
   final Map<String, String> names;
+
+  /// 노선마다의 기호와 색. 없는 노선은 중립 색 칩이다.
+  final Map<String, LineLook> looks;
 
   /// 줄을 눌렀다. 그 노선의 기록 화면으로 간다.
   final void Function(String lineId) onPick;
@@ -194,6 +207,7 @@ class LinePicker extends StatelessWidget {
                     for (final line in lines)
                       _PickerRow(
                         name: nameIn(names, line.lineId),
+                        look: looks[line.lineId],
                         note: switch (line.kind) {
                           TappedLineKind.current => null,
                           TappedLineKind.partlyClosed => t.partlyClosed,
@@ -220,6 +234,7 @@ class LinePicker extends StatelessWidget {
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
     required this.name,
+    required this.look,
     required this.note,
     required this.color,
     required this.infoColor,
@@ -230,6 +245,7 @@ class _PickerRow extends StatelessWidget {
   });
 
   final String name;
+  final LineLook? look;
   final String? note;
   final Color color;
   final Color infoColor;
@@ -251,6 +267,7 @@ class _PickerRow extends StatelessWidget {
             child: Row(
               spacing: 8,
               children: [
+                LineMarkSlot.of(look?.mark, look?.hue),
                 Expanded(child: NamesText(name, style: style?.copyWith(color: color))),
                 if (note case final note?) NamesText(note, style: noteStyle?.copyWith(color: color)),
                 IconButton(

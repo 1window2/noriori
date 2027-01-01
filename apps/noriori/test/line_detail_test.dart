@@ -2405,14 +2405,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // 14회차: 지선 화면의 이어짐 단추가 계통 이름표(「浜川崎支線」 쪽 이름)가 아니라 칩과 같은 「본선 →」이다. 칩 줄은 화면 여백 16에 붙는다(32 아님)
-    testWidgets('이어짐 단추의 계통 이름은 칩 이름과 같고(본선 →), 칩 줄 왼쪽은 화면 여백 16이다', skip: _skip != null, (tester) async {
+    // 14회차: 지선 화면의 이어짐 단추가 계통 이름표(「浜川崎支線」 쪽 이름)가 아니라 칩과 같은 「본선 →」이다. 칩 줄은 화면 여백 24에 붙는다(겹치지 않음)
+    testWidgets('이어짐 단추의 계통 이름은 칩 이름과 같고(본선 →), 칩 줄 왼쪽은 화면 여백 24다', skip: _skip != null, (tester) async {
       await show(tester);
       String plain(String? text) => (text ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ').replaceAll('\u200B', '');
       final pills = tester.widgetList<FilterPill>(find.byType(FilterPill)).toList();
       final labels = [for (final pill in pills) pill.label];
       expect(labels, contains('본선'));
-      expect(tester.getRect(find.byType(FilterPill).first).left, closeTo(16, 0.5));
+      expect(tester.getRect(find.byType(FilterPill).first).left, closeTo(24, 0.5));
       // 지선 칩으로 바꾸면 갈림 역의 이어짐 단추가 본선 칩 이름 그대로다
       await tester.tap(find.byWidget(pills.firstWhere((pill) => pill.label != '본선')));
       await _frames(tester, 10);

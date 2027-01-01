@@ -9,6 +9,7 @@ import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart' show nodeNamesOnProvider;
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
+import 'package:noriori/features/record/ui/journey_input_rows.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -162,6 +163,49 @@ void main() {
     await tester.tap(switches.at(0));
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isTrue);
+  });
+
+  testWidgets('맞바꾸기: 출발과 도착, 경유 순서, 경유마다의 「여기서 환승」이 함께 뒤집히고, 한 번 더 누르면 처음으로 돌아온다', (tester) async {
+    await _pump(tester, via: [(node: 'm', name: _names['m']!), (node: 'q', name: _names['q']!)]);
+    final swap = find.byKey(const ValueKey('journey-swap'));
+    final t = AppLocale.ko.buildSync();
+    expect(tester.getSize(swap), const Size(48, 48));
+    expect(find.byTooltip(t.journey.swapEnds), findsOneWidget);
+    // 경유의 작은 스위치도 누르는 높이가 48이다. 360 폭에서는 스위치가 다음 줄로 내려가 48짜리 두 줄과 위아래 4다
+    for (final row in find.byType(JourneyViaRow).evaluate()) {
+      final at = find.byWidget(row.widget);
+      expect(tester.getSize(find.descendant(of: at, matching: find.byType(Switch))).height, 48);
+      expect(tester.getSize(at).height, 104);
+    }
+    // 첫 경유(m)에만 「여기서 환승」을 켠다
+    await tester.tap(find.byType(Switch).at(0));
+    await tester.pumpAndSettle();
+    final rows = find.byWidgetPredicate((w) => w is JourneyPickRow || w is JourneyViaRow);
+    List<(String?, bool?)> asked() => [
+          for (final row in tester.widgetList(rows))
+            if (row is JourneyViaRow) (row.name, row.change) else if (row is JourneyPickRow && {t.journey.from, t.journey.to}.contains(row.label)) (row.value, null),
+        ];
+    final forward = [(_names['a'], null), (_names['m'], true), (_names['q'], false), (_names['z'], null)];
+    expect(asked(), forward);
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
+    expect(asked(), forward.reversed.toList());
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
+    expect(asked(), forward);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('맞바꾸면 찾은 경로도 거꾸로다. 경유가 없어도 된다', (tester) async {
+    await _pump(tester);
+    final t = AppLocale.ko.buildSync().journey;
+    expect(find.text(t.routeOf(i: 1, n: 2)), findsOneWidget);
+    double top(String line) => tester.getTopLeft(find.textContaining(_book.lines[line]!).first).dy;
+    expect(top('l1'), lessThan(top('l2')));
+    await tester.tap(find.byKey(const ValueKey('journey-swap')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.routeOf(i: 1, n: 2)), findsOneWidget);
+    expect(top('l2'), lessThan(top('l1')));
   });
 
   for (final locale in AppLocale.values) {

@@ -131,18 +131,18 @@ void main() {
     expect(on.routes.single.successorLineId, 'new');
     expect(on.routes.single.allTime.denMeters, 0);
     expect(on.selfScore.denMeters, table['old']?.denMeters ?? 0);
-    expect(diagramStrip(on).totalMeters, 0);
+    expect(diagramStrip(network, on).totalMeters, 0);
     expect(on.routes.single.sections.every((s) => !s.counted && s.editable), isTrue);
     // 뒤 노선은 제 것으로 센다
     final next = lineDiagram(network, 'new', hits: const {}, today: today);
     expect(next.routes.single.successorLineId, isNull);
     expect(next.selfScore.denMeters, table['new']!.denMeters);
-    expect(diagramStrip(next).totalMeters, 2000);
+    expect(diagramStrip(network, next).totalMeters, 2000);
     // 승계 끔은 노선마다 단위가 따로라 앞 노선도 제 구간을 센다
     final off = lineDiagram(network, 'old', hits: const {}, today: today, carryover: false);
     expect(off.routes.single.successorLineId, isNull);
     expect(off.selfScore.denMeters, 2000);
-    expect(diagramStrip(off).totalMeters, 2000);
+    expect(diagramStrip(network, off).totalMeters, 2000);
   });
 
   test('오늘 다 폐지된 옛 선형의 km는 본선의 붙는 역 km에서 잰다. 밖으로 뻗는 지선과 본선은 그대로다', () {

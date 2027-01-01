@@ -131,15 +131,18 @@ class _EntryRow extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: text.titleSmall)),
-              const SizedBox(width: 8),
-              Text(value, style: text.bodySmall),
-              const Icon(Icons.chevron_right, size: 20),
-            ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                Expanded(child: Text(label, style: text.titleSmall)),
+                const SizedBox(width: 8),
+                Text(value, style: text.bodySmall),
+                const Icon(Icons.chevron_right, size: 20),
+              ],
+            ),
           ),
         ),
       ),
@@ -279,9 +282,14 @@ class _Body extends StatelessWidget {
         if (nearly.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(t.nearly, style: text.titleSmall),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           for (final line in nearly)
-            _NearlyRow(name: nameIn(book.lines, line.lineId), line: line, strip: lineStrip(network, line)),
+            _NearlyRow(
+              name: nameIn(book.lines, line.lineId),
+              line: line,
+              strip: lineStrip(network, line),
+              onTap: () => context.push('/line/${line.lineId}'),
+            ),
         ],
         const SizedBox(height: 20),
         Row(
@@ -331,37 +339,51 @@ class _BigPercent extends StatelessWidget {
   }
 }
 
-/// 다 타 가는 노선 한 줄. 남은 거리와 위치 띠.
+/// 다 타 가는 노선 한 줄. 남은 거리와 위치 띠. 누르면 그 노선의 상세다.
 class _NearlyRow extends StatelessWidget {
-  const _NearlyRow({required this.name, required this.line, required this.strip});
+  const _NearlyRow({required this.name, required this.line, required this.strip, required this.onTap});
 
   final String name;
   final BrowseLine line;
   final LineStrip strip;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 3,
-        children: [
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
-              ),
-              Text(
-                context.t.stats.left(km: kmLabel(line.score.remainingMeters)),
-                style: text.labelMedium,
-              ),
-            ],
+    final left = context.t.stats.left(km: kmLabel(line.score.remainingMeters));
+    return TapSemantics(
+      container: true,
+      label: '$name, $left',
+      onTap: onTap,
+      child: InkWell(
+        key: ValueKey('nearly-${line.lineId}'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 3,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: LongWordText(name, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(left, style: text.labelMedium?.copyWith(fontFeatures: tabularFigures)),
+                    // 위의 입구 줄과 같은 표시다
+                    Icon(Icons.chevron_right, size: 18, color: context.tokens.textMuted),
+                  ],
+                ),
+                LineStripBar(strip: strip),
+              ],
+            ),
           ),
-          LineStripBar(strip: strip),
-        ],
+        ),
       ),
     );
   }

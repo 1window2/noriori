@@ -604,6 +604,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             if (!widget.editing) LastTrainDayNote(dateInput: raw, padding: const EdgeInsets.fromLTRB(24, 8, 24, 0)),
             if (choices.length > 1)
               FilterPillRow(
+                left: 16,
                 pills: [
                   for (final choice in choices)
                     FilterPill(
@@ -800,6 +801,7 @@ class _TempNotice extends StatelessWidget {
             ),
           ),
           FilterPillRow(
+            left: 16,
             pills: [
               for (final w in state.tempWindows)
                 FilterPill(

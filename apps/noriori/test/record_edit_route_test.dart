@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
-import 'package:noriori/features/record/controller/journey_controller.dart' show draftLegLabelsProvider;
+import 'package:noriori/features/record/controller/journey_controller.dart' show draftLegLabelsProvider, rideLegLabelsProvider;
 import 'package:noriori/features/record/controller/line_detail_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_types.dart';
@@ -97,6 +97,7 @@ Widget _app(
   Future<({String? from, String? to})> Function(DraftEndsKey key)? ends,
   List<Ride>? members,
   List<({String line, String from, String to})>? labels,
+  RecordStore? store,
 }) {
   final router = GoRouter(
     initialLocation: '/edit',
@@ -121,6 +122,10 @@ Widget _app(
       draftStopsProvider.overrideWith((ref, key) async => const <String, DraftStop>{}),
       if (members != null) journeyMembersProvider(members.first.journeyId!.value).overrideWith((ref) async => members),
       if (labels != null) draftLegLabelsProvider.overrideWith((ref, key) async => labels),
+      if (store != null) ...[
+        recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
+        rideLegLabelsProvider.overrideWithValue((legs, date) async => [for (final leg in legs) (line: leg.lineLabel, from: leg.fromLabel, to: leg.toLabel)]),
+      ],
       if (ends != null) draftEndNamesProvider.overrideWith((ref, key) => ends(key)),
     ],
     child: TranslationProvider(
@@ -439,6 +444,72 @@ void main() {
     expect(selected(), isTrue);
     handle.dispose();
   });
+
+  // 선택기가 그날의 선로를 두고 답한 선형이 날짜를 또 바꾼 뒤에도 남아, 그날 없는 선형으로 저장되던 것
+  for (final (name, typed, wanted) in const [
+    ('날짜를 그대로 두면 답한 선형이 남는다', null, ('2015-01-01', true)),
+    ('날짜를 또 바꾸면 답한 선형을 지우고 저장한다', '2021-05-05', (null, false)),
+    ('바꿨다가 그날로 되돌리면 답한 선형이 남는다', '2020-05-01', ('2015-01-01', true)),
+  ]) {
+    testWidgets('선택기로 고친 구간: $name', (tester) async {
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync().editRide;
+      final dir = Directory.systemTemp.createTempSync('record-edit');
+      final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final ride = _ride([_leg(0, 'l', 'o', 'a', 'c')], date: '2019-01-01');
+      final store = RecordStore(db, interpreter: RideInterpreter(_network()), now: () => 5000);
+      await tester.runAsync(() => store.apply(Change(before: const [], after: [ride])));
+      await tester.pumpWidget(_app(ride, store: store));
+      await tester.pumpAndSettle();
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+      await tester.tap(find.textContaining('노선 엘'));
+      final picked = _leg(0, 'l', 'o', 'b', 'd');
+      navigator.pop(DraftReady(
+        legs: [
+          RideLeg(
+            seq: 0,
+            lineId: picked.lineId,
+            routeId: picked.routeId,
+            fromNode: picked.fromNode,
+            toNode: picked.toNode,
+            lineLabel: picked.lineLabel,
+            fromLabel: picked.fromLabel,
+            toLabel: picked.toLabel,
+            resolveAsOf: '2015-01-01',
+            resolveUnknown: true,
+          ),
+        ],
+        fromAlighted: true,
+        toAlighted: true,
+        dateInput: '2020-05-01',
+        meters: 2000,
+        kmEstimated: false,
+      ));
+      await tester.pumpAndSettle();
+      if (typed != null) {
+        final field = find.widgetWithText(TextField, t.date);
+        await tester.enterText(field, '2021-05-05');
+        await tester.pumpAndSettle();
+        await tester.enterText(field, typed);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.widgetWithText(TextButton, t.save));
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      final saved = (await tester.runAsync(() => store.ride(ride.rideId)))!;
+      expect((saved.dateInput, saved.legs.single.fromNode.value), (typed ?? '2020-05-01', 'b'));
+      expect((saved.legs.single.resolveAsOf, saved.legs.single.resolveUnknown), wanted);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+      await tester.runAsync(db.close);
+    });
+  }
 
   group('이어 탄 기록의 하위 (DESIGN §6.1)', () {
     Ride member(int seq, String line, String route, String from, String to, {String? date = '2020-05-01'}) => Ride(

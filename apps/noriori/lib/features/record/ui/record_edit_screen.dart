@@ -82,13 +82,15 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 고른 환승한 역. 구간을 바꿔 그 역을 지나지 않게 되어도 지우지 않는다: 원래대로 돌리면 다시 보인다. 저장은 지나는 역만이다
   late final _transfers = {for (final node in widget.ride.transferNodes) node.value};
-  final _answers = <String, _Answer>{};
+
+  /// 화면에서 고른 경로 답과, 그 답을 고를 때의 탑승일.
+  final _answers = <String, ({_Answer answer, String? date})>{};
 
   /// 고치는 중인 구간. 처음에는 저장된 구간이다.
   late List<RideLeg> _legs = widget.ride.legs;
 
-  /// 선택기가 구간을 판정한 날. 구간의 이름과 경로 답은 이 날의 것이다.
-  String? _pickedDate;
+  /// 구간을 판정한 날. 구간의 이름과 경로 답은 이 날의 것이다. 처음에는 저장된 날이고, 선택기에서 고르면 그 날이다.
+  late String? _pickedDate = widget.ride.dateInput;
 
   /// 고친 구간이 운행 계통 입력에서 왔다. 저장해도 운행 계통을 지우지 않는다.
   bool _keepService = false;
@@ -190,7 +192,7 @@ class _FormState extends ConsumerState<_Form> {
       fromAlighted: _fromAlighted,
       toAlighted: _toAlighted,
       transferNodes: transfers,
-      legs: legs ?? (changed ? _legs : null),
+      legs: legs ?? (changed ? _legsOn(date) : null),
       clearService: changed && ride.serviceId != null && !_keepService,
       // 열차가 지나친 역에서 환승한 것으로 새로 고르면 그 열차로 탄 것이 아니다. 저장돼 있던 역은 열차와 함께 둔다
       clearNamedTrain: _releaseTrain ||
@@ -198,7 +200,9 @@ class _FormState extends ConsumerState<_Form> {
     );
     after = NamedTrains.of(ref.read(networkProvider)).settle(ride, after);
     if (!answered) return after;
-    for (final MapEntry(:key, value: answer) in _answers.entries) {
+    for (final MapEntry(:key, value: (:answer, date: on)) in _answers.entries) {
+      // 선형의 답은 고를 때의 탑승일에만 맞다. 날짜를 또 바꿨으면 버리고 다시 펼친다. 도는 쪽은 날짜와 상관없다
+      if (on != date && answer.direction == null) continue;
       after = after.answered(
         (leg) => _legKey(leg) == key,
         direction: answer.direction,
@@ -208,6 +212,9 @@ class _FormState extends ConsumerState<_Form> {
     }
     return after;
   }
+
+  /// 선택기에서 고른 구간을 [date]에 쓸 꼴로. 선택기가 판정한 날과 다르면 그날의 선로를 두고 고른 답을 지운다.
+  List<RideLeg> _legsOn(String? date) => date == _pickedDate ? _legs : [for (final leg in _legs) leg.unanswered()];
 
   ((String?, String), bool Function(String node))? _passesMemo;
 
@@ -295,7 +302,7 @@ class _FormState extends ConsumerState<_Form> {
   /// 고른 답인가. 고르지 않았으면 구간에 남은 답이다. 그 답은 그 구간을 판정한 날과 탑승일이 같을 때만 유효하다
   bool _chosen(RideLeg leg, _Answer answer, String? draftDate) {
     final picked = _answers[_legKey(leg)];
-    if (picked != null) return picked == answer;
+    if (picked != null && (picked.date == draftDate || picked.answer.direction != null)) return picked.answer == answer;
     final valid = _legsChanged ? draftDate == _pickedDate : draftDate == widget.ride.dateInput;
     return valid && ((answer.unknown && leg.resolveUnknown) || (answer.asOf != null && answer.asOf == leg.resolveAsOf));
   }
@@ -463,7 +470,7 @@ class _FormState extends ConsumerState<_Form> {
         _legs = widget.ride.legs;
         _keepService = false;
         _releaseTrain = false;
-        _pickedDate = null;
+        _pickedDate = widget.ride.dateInput;
         _fromAlighted = widget.ride.fromAlighted;
         _toAlighted = widget.ride.toAlighted;
         _answers.clear();
@@ -487,8 +494,8 @@ class _FormState extends ConsumerState<_Form> {
   Future<List<RideLeg>?> _legsToSave(String? date) async {
     final changed = _legsChanged;
     if (date == (changed ? _pickedDate : widget.ride.dateInput)) return null;
-    // 날짜만 고쳤으면 앞 날짜로 답한 선형도 함께 지운 구간에서 시작한다
-    final legs = changed ? _legs : _build(date, answered: false).legs;
+    // 앞 날짜로 답한 선형은 지운 구간에서 시작한다
+    final legs = changed ? _legsOn(date) : _build(date, answered: false).legs;
     final moved = legsOnDate(ref.read(networkProvider), legs, date);
     final same = moved.indexed.every((item) => identical(item.$2, legs[item.$1]));
     return same && !changed ? null : _relabel(moved, date);
@@ -875,7 +882,7 @@ class _FormState extends ConsumerState<_Form> {
                       _ => session.directionKm(km: kmLabel(answer.meters ?? 0)),
                     };
                     final chosen = _chosen(question.leg, answer, draftDate);
-                    void choose() => setState(() => _answers[_legKey(question.leg)] = answer);
+                    void choose() => setState(() => _answers[_legKey(question.leg)] = (answer: answer, date: draftDate));
                     // 고른 답은 체크 표시뿐 아니라 「선택됨」으로도 읽힌다
                     return TapSemantics(
                       container: true,

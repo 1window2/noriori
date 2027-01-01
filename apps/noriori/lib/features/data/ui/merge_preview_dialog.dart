@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/date_text.dart';
 import '../../../app/log.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
@@ -347,7 +348,7 @@ class KeptHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(pageGutter, 16, pageGutter, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,
@@ -362,7 +363,7 @@ class KeptHeader extends StatelessWidget {
 
 /// 스냅샷이나 닫은 격리 사본 한 줄. 단추는 아래 줄에 둔다: 좁은 폭·큰 글자에서 옆에 두면 넘친다.
 class KeptTile extends StatelessWidget {
-  const KeptTile({super.key, required this.title, required this.subtitle, required this.actions});
+  const KeptTile({super.key, required this.title, required this.subtitle, required this.actions, required this.onDelete});
 
   final String title;
   final String subtitle;
@@ -370,11 +371,15 @@ class KeptTile extends StatelessWidget {
   /// 단추의 글자와 동작. 동작이 null이면 꺼진 단추다.
   final List<(String, VoidCallback?)> actions;
 
+  /// 맨 끝의 지우기. 경고 색의 글 단추다.
+  final VoidCallback? onDelete;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      // 오른쪽 8은 글 단추의 안여백을 뺀 값이다
+      padding: const EdgeInsets.fromLTRB(pageGutter, 8, 8, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -386,6 +391,11 @@ class KeptTile extends StatelessWidget {
               alignment: WrapAlignment.end,
               children: [
                 for (final (label, onPressed) in actions) TextButton(onPressed: onPressed, child: Text(label)),
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                  onPressed: onDelete,
+                  child: Text(context.t.data.delete),
+                ),
               ],
             ),
           ),

@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:noriori/app/router.dart' show screenPage;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/confirm_delete.dart';
@@ -35,6 +36,8 @@ final _skip = !File('assets/pack/manifest.json').existsSync();
 Finder _shown(String text) => find.byWidgetPredicate((w) => w is Text && spoken(w.data ?? '') == text);
 
 const _ok = ValueKey('confirm-delete');
+const _tripDissolve = ValueKey('trip-dissolve');
+const _tripDelete = ValueKey('trip-delete');
 const _today = '2026-12-21';
 final _now = DateTime.utc(2026, 12, 21, 3).millisecondsSinceEpoch;
 
@@ -300,7 +303,8 @@ void main() {
         GoRoute(path: '/visits', builder: (context, state) => const Scaffold(body: VisitListView())),
         GoRoute(path: '/deleted', builder: (context, state) => const DeletedScreen()),
         GoRoute(path: '/files', builder: (context, state) => const Scaffold(body: SingleChildScrollView(child: ImportedFilesSection()))),
-        GoRoute(path: '/trip/:id', builder: (context, state) => TripDetailScreen(tripId: state.pathParameters['id']!)),
+        // 앱과 같은 넘김 효과로 연다. builder로 두면 화면이 한순간에 사라져 밀려나는 동안의 일이 드러나지 않는다
+        GoRoute(path: '/trip/:id', pageBuilder: (context, state) => screenPage(state, TripDetailScreen(tripId: state.pathParameters['id']!))),
         GoRoute(path: '/record/journey/:key', builder: (context, state) => JourneyEditScreen(journeyKey: state.pathParameters['key']!)),
         GoRoute(path: '/record/:id', builder: (context, state) => RecordEditScreen(rideId: state.pathParameters['id']!)),
       ]);
@@ -319,6 +323,12 @@ void main() {
       ));
       unawaited(router.push(path));
       await settle(tester);
+    }
+
+    /// 여정 화면의 ⋮ 메뉴를 연다.
+    Future<void> menu(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('trip-menu')));
+      await settle(tester, 8);
     }
 
     Future<void> close(WidgetTester tester) async {
@@ -374,13 +384,13 @@ void main() {
       await settle(tester, 5);
       await tester.tap(find.textContaining('우에노 → '));
       await settle(tester, 5);
-      await tester.tap(find.widgetWithText(FilledButton, '삭제'));
+      await tester.tap(find.widgetWithText(TextButton, '삭제'));
       await settle(tester, 8);
       expect(_shown('기록 2건 삭제'), findsOneWidget);
       await tester.tap(find.text('취소').last);
       await settle(tester, 8);
       expect(find.text(t.record.picked(count: 2)), findsOneWidget, reason: '취소하면 고른 것이 남는다');
-      await tester.tap(find.widgetWithText(FilledButton, '삭제'));
+      await tester.tap(find.widgetWithText(TextButton, '삭제'));
       await settle(tester, 8);
       await tester.tap(find.byKey(_ok));
       await settle(tester);
@@ -428,15 +438,23 @@ void main() {
         ride('y', 'n_ueno', 'n_tokyo', trip: 't'),
         ride('z', 'n_ueno', 'n_tokyo'),
       ]);
-      final row = find.widgetWithText(ListTile, t.trip.delete);
-      expect(tester.widget<ListTile>(row).subtitle, isNull);
-      await tester.tap(row);
+      await menu(tester);
+      // 지우기 줄은 그림과 글이 모두 경고 색이다. 기록 줄 아래에는 따로 두지 않는다
+      final danger = Theme.of(tester.element(find.byKey(_tripDelete))).colorScheme.error;
+      expect(tester.widget<Icon>(find.descendant(of: find.byKey(_tripDelete), matching: find.byType(Icon))).color, danger);
+      expect(tester.widget<Text>(find.descendant(of: find.byKey(_tripDelete), matching: find.byType(Text))).style?.color, danger);
+      for (final key in const [ValueKey('trip-rename'), _tripDissolve, _tripDelete]) {
+        expect(tester.getSize(find.byKey(key)).height, greaterThanOrEqualTo(48));
+      }
+      expect(find.widgetWithText(ListTile, t.trip.delete), findsNothing);
+      await tester.tap(find.byKey(_tripDelete));
       await settle(tester, 8);
       expect(_shown('봄 여행 · 기록 2건도 삭제'), findsOneWidget);
       await tester.tap(find.text('취소'));
       await settle(tester, 8);
       expect(await gone(tester), isEmpty);
-      await tester.tap(row);
+      await menu(tester);
+      await tester.tap(find.byKey(_tripDelete));
       await settle(tester, 8);
       await tester.tap(find.byKey(_ok));
       await settle(tester);
@@ -447,7 +465,8 @@ void main() {
       expect(await gone(tester), isEmpty);
       unawaited(router.push('/trip/t'));
       await settle(tester);
-      await tester.tap(find.widgetWithText(ListTile, t.trip.dissolve));
+      await menu(tester);
+      await tester.tap(find.byKey(_tripDissolve));
       await settle(tester);
       expect(find.byType(AlertDialog), findsNothing);
       expect(await gone(tester), {'t'});
@@ -458,9 +477,12 @@ void main() {
       await open(tester, '/list', rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
       unawaited(router.push('/trip/t'));
       await settle(tester);
-      final row = find.widgetWithText(ListTile, t.trip.dissolve);
-      await tester.tap(row);
-      await tester.tap(row);
+      await menu(tester);
+      final at = tester.getCenter(find.byKey(_tripDissolve));
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 16));
+      // 메뉴가 닫히는 동안의 둘째 누름은 아래 화면에 떨어져도 아무것도 열지 않는다
+      await tester.tapAt(at);
       for (var i = 0; i < 30; i++) {
         await settle(tester, 1);
         expect(_shown(t.trip.missing), findsNothing);
@@ -472,6 +494,53 @@ void main() {
       await tester.tap(find.text(t.record.undo));
       await settle(tester);
       expect(await gone(tester), isEmpty);
+      await close(tester);
+    });
+
+    for (final (below, screen) in [('/list', find.byType(RecordListScreen)), ('/', find.text('처음'))]) {
+      testWidgets('여정을 푸는 동안 메뉴가 꺼지고, 뒤로 눌러도 화면은 하나만 닫힌다 (아래 $below)', (tester) async {
+        await open(tester, below == '/' ? '/trip/t' : below, rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
+        if (below != '/') {
+          unawaited(router.push('/trip/t'));
+          await settle(tester);
+        }
+        PopupMenuButton<void> button() => tester.widget(find.byKey(const ValueKey('trip-menu')));
+        await menu(tester);
+        expect(button().enabled, isTrue);
+        await tester.tap(find.byKey(_tripDissolve));
+        await settle(tester, 2);
+        expect(button().enabled, isFalse);
+        // 메뉴를 다시 열지 못한다. 열리면 화면이 닫히지 않고 남는다
+        await tester.tap(find.byKey(const ValueKey('trip-menu')), warnIfMissed: false);
+        await settle(tester, 1);
+        expect(find.byKey(_tripDissolve).hitTestable(), findsNothing);
+        // 누름을 받지 않는 300ms의 끝 무렵(240ms)에 뒤로 나간다. 화면이 밀려나는 도중에 300ms가 지난다
+        await settle(tester, 3);
+        expect(await tester.binding.handlePopRoute(), isTrue);
+        await settle(tester, 30);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(TripDetailScreen), findsNothing);
+        expect(screen, findsOneWidget, reason: '아래 화면까지 닫지 않는다');
+        expect(await gone(tester), {'t'});
+        await tester.tap(find.text(t.record.undo));
+        await settle(tester);
+        expect(await gone(tester), isEmpty);
+        await close(tester);
+      });
+    }
+
+    testWidgets('여정을 풀고 나면 메뉴를 다시 누르려 해도 화면이 남지 않는다', (tester) async {
+      await open(tester, '/trip/t', rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
+      await menu(tester);
+      await tester.tap(find.byKey(_tripDissolve));
+      for (var i = 0; i < 6; i++) {
+        await tester.tap(find.byKey(const ValueKey('trip-menu')), warnIfMissed: false);
+        await settle(tester, 1);
+      }
+      await settle(tester, 30);
+      expect(find.byType(TripDetailScreen), findsNothing);
+      expect(find.text('처음'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await close(tester);
     });
 
@@ -579,7 +648,7 @@ void main() {
       await fails(find.byTooltip(t.record.journeyDelete(from: '신주쿠', to: '요코하마')));
       await tester.longPress(find.textContaining('우에노 → '));
       await settle(tester, 5);
-      await fails(find.widgetWithText(FilledButton, '삭제'));
+      await fails(find.widgetWithText(TextButton, '삭제'));
       expect(find.text(t.record.picked(count: 1)), findsOneWidget);
       unawaited(router.push('/record/journey/j1'));
       await settle(tester);
@@ -646,9 +715,11 @@ void main() {
 
       final before = await all();
       await tester.runAsync(refuse);
-      await press(find.widgetWithText(ListTile, t.trip.dissolve));
+      await menu(tester);
+      await press(find.byKey(_tripDissolve));
       await told(before);
-      await press(find.widgetWithText(ListTile, t.trip.delete), asks: true);
+      await menu(tester);
+      await press(find.byKey(_tripDelete), asks: true);
       await told(before, deleting: true);
       expect(find.byType(TripDetailScreen), findsOneWidget, reason: '화면은 열린 채다');
       unawaited(router.push('/visits'));
@@ -722,7 +793,8 @@ void main() {
 
     testWidgets('여정 창이 떠 있는 동안 들어온 기록은 지우지 않고 여정에서 푼다', (tester) async {
       await open(tester, '/trip/t', rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
-      await tester.tap(find.widgetWithText(ListTile, t.trip.delete));
+      await menu(tester);
+      await tester.tap(find.byKey(_tripDelete));
       await settle(tester, 8);
       await tester.runAsync(() => session.records.apply(Change(before: const [], after: [ride('late', 'n_ueno', 'n_tokyo', trip: 't')])));
       await settle(tester, 8);

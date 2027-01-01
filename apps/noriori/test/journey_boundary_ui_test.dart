@@ -443,13 +443,13 @@ void main() {
         }
 
         await open(before);
-        expect(find.text(dateText(t, '2026-12-20')), findsOneWidget);
+        expect(findShown(dateText(t, '2026-12-20')), findsOneWidget);
         expect(findShown(t.session.lastTrainDay), findsOneWidget);
         expect(tester.takeException(), isNull);
         // 앞 화면의 상태가 남지 않게 한 번 비운다
         await tester.pumpWidget(const SizedBox.shrink());
         await open(at);
-        expect(find.text(dateText(t, '2026-12-21')), findsOneWidget);
+        expect(findShown(dateText(t, '2026-12-21')), findsOneWidget);
         expect(findShown(t.session.lastTrainDay), findsNothing);
       });
     }

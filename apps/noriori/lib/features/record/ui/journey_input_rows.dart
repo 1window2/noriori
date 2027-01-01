@@ -54,7 +54,7 @@ class JourneyRoundTripBox extends StatelessWidget {
 }
 
 /// 고르는 줄 하나(출발역·도착역·날짜). 고른 값은 본문 색, 아직 고르지 않았으면 흐린 「선택」이고 오른쪽에 화살표가 있다.
-/// 세 줄이 같은 꼴이라 어느 것이 눌리는 줄인지 한눈에 보인다
+/// 세 줄이 같은 꼴이라 어느 것이 눌리는 줄인지 한눈에 보인다. 긴 역 이름은 남는 폭에서 두 줄까지 쓴다
 class JourneyPickRow extends StatelessWidget {
   const JourneyPickRow({super.key, required this.label, required this.value, required this.placeholder, required this.onTap, this.option});
 
@@ -65,64 +65,44 @@ class JourneyPickRow extends StatelessWidget {
   final String placeholder;
   final VoidCallback onTap;
 
-  /// 이름 바로 오른쪽의 단추(도착 줄의 「왕복」). 있으면 역 이름은 남는 폭만 쓰고 모자라면 두 줄이다.
+  /// 이름 바로 오른쪽의 단추(도착 줄의 「왕복」).
   final Widget? option;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    if (option case final option?) {
-      return ListTile(
-        minVerticalPadding: 4,
-        title: LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              Text(label),
-              const SizedBox(width: 4),
+    final option = this.option;
+    final shown = value ?? placeholder;
+    return ListTile(
+      minVerticalPadding: 4,
+      title: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            Text(label),
+            const SizedBox(width: 4),
+            if (option != null) ...[
               // 글자가 아주 넓어도 역 이름 자리를 남긴다. 모자라면 단추 이름이 줄을 바꾼다
               ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .6), child: option),
               const SizedBox(width: 4),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, room) => Text(
-                    value == null ? placeholder : noWidow(value!),
-                    semanticsLabel: value ?? placeholder,
-                    maxLines: 2,
-                    textAlign: TextAlign.end,
-                    overflow: TextOverflow.ellipsis,
-                    // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다(「Shimonosek/i」)
-                    style: fitLongWord(context, value ?? placeholder,
-                        text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text), room.maxWidth),
-                  ),
+            ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, room) => Text(
+                  value == null ? placeholder : noWidow(value!),
+                  semanticsLabel: shown,
+                  maxLines: 2,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다(「Shimonosek/i」)
+                  style: fitLongWord(context, shown, text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text), room.maxWidth),
                 ),
               ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right, color: tokens.textMuted),
-            ],
-          ),
-        ),
-        onTap: onTap,
-      );
-    }
-    return ListTile(
-      title: Text(label),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          // 긴 역 이름이 줄 이름을 밀어내지 않게 줄 폭의 절반까지만 쓴다
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .5),
-            child: Text(
-              value ?? placeholder,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text),
             ),
-          ),
-          Icon(Icons.chevron_right, color: tokens.textMuted),
-        ],
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, color: tokens.textMuted),
+          ],
+        ),
       ),
       onTap: onTap,
     );
@@ -154,7 +134,7 @@ class JourneyViaRow extends StatelessWidget {
         spacing: 4,
         children: [
           Flexible(child: Text(t.viaChange, style: noteStyle)),
-          Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.padded),
         ],
       ),
     );

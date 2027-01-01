@@ -1,0 +1,41 @@
+Fixes for Map Spotlight, single-line view and backups, the same line ends wherever a line appears, and clearer buttons and text across the app.
+
+IMPROVED
+
+Map and Spotlight
+• The stop count on the Spotlight card leaves out closed stations, such as on the Chikuhi and Tohoku Main Lines
+• When you come from a closed station, or one on a closed section, Spotlight marks it as closed instead of as a stop
+• The ring around the station you came from always has a dot inside as you zoom
+• Names of closed transfer stations no longer cover stations open today, and a tap picks the open station first
+• A closed station you have ridden to shows its ring as soon as it appears
+• The search bar and filter chips have a thin outline, so they stand out from the map, and panels have a thin top edge in dark mode
+• Spotlight shows when it is loading and offers Try again if it cannot load
+• The notice for a failed backup or a missing backup folder stands out in amber
+
+Lines
+• A line shows the same ends in its details, the line list, single-line view and Spotlight, such as Tokyo and Morioka for the Tohoku Main Line
+• The strip in line details covers only the sections in use today, so it matches the percentage
+• Single-line view fits the stations open today when closed stations are hidden
+• Line symbols share one column in the map's line lists, so the names line up
+
+Log and Stats
+• Log several lines at once: a new button swaps From and To, along with the via stations and their transfers
+• Long station names take two lines in From as well as To
+• Rename, Ungroup and Delete for a trip are in the menu at the top, and every Delete is red
+• Filter and sort buttons show a dot when they are in use
+• Tap a line under Almost complete to open it
+• Activity shades are easier to tell apart, with a key beside the hint
+
+Reading and Tapping
+• Small text, tab names, sliders and button outlines have more contrast
+• More rows and links are at least 48 dp tall, and margins match across screens
+
+FIXED
+
+Rides and Backups
+• Changing a ride's date no longer keeps the network day chosen for the old date
+• A broken future timestamp in an imported backup can no longer spoil later backups
+• Data updates check for enough free space more carefully
+
+Data Edition 2027-01-01.2
+• The same lines, stations and track as 2027-01-01.1, rebuilt with stricter map checks

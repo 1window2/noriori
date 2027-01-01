@@ -2,6 +2,7 @@
 # 문서가 낡지 않았는가 (ARCHITECTURE §4.4).
 #   1. 저장소의 Markdown이 가리키는 파일과 제목(#닻)이 있는가. 있는지는 git이 추적하는가로 본다: 이 기기에만 있는 파일을 가리키면 다른 사람에게는 깨진 링크다
 #   2. docs/TODO.md에 적은 남은 지적의 수(전체·현행·옛)가 docs/research/audit9-open.csv의 행 수와 같은가
+#   3. README 3개 언어와 앱 소스 설명에 적은 데이터 판과 수(노선·역·운행 계통·이름 있는 열차)가 data/overrides/as_of.json·docs/db-status.md와 같은가
 # 코드로 적은 글(`…`, ``` 토막)은 링크가 아니다. 바깥 주소는 보지 않는다(네트워크를 쓰지 않는다)
 # 환승 기준판(tools/dev/regression/transfer_baseline.json)의 판이 지금 판과 다르면 알리기만 한다
 #   python3 -I tools/check_docs.py      (tools/ci_local.sh의 docs 단계)
@@ -11,6 +12,34 @@ TODO,OPEN='docs/TODO.md','docs/research/audit9-open.csv'
 INLINE=re.compile(r'\]\(\s*<?((?:[^\s()<>]|\([^\s()]*\))+)>?(?:\s+"[^"]*")?\s*\)')
 OTHER=(re.compile(r'<(?:img|a|source)\b[^>]*?\b(?:src|href|srcset)="([^"\s]+)"'),re.compile(r'^\s{0,3}\[[^\]^]+\]:\s*<?(\S+?)>?(?:\s|$)'))
 COUNT=re.compile(r'audit9-open\.csv[`)]*\s*([\d,]+)행\(현행 ([\d,]+)·옛 ([\d,]+)')
+AS_OF,STATUS='data/overrides/as_of.json','docs/db-status.md'
+# 문서의 수를 적은 꼴. 문장을 고쳐 꼴이 달라지면 「수가 없음」으로 걸리므로 여기도 함께 고친다
+HEADLINE={
+ 'README.md':dict(노선=r'([\d,]+) lines and',역=r'lines and ([\d,]+) stations',계통=r'([\d,]+) past and present rail services',열차=r'([\d,]+) named trains'),
+ 'docs/README.ko.md':dict(노선=r'노선 ([\d,]+)개',역=r'역 ([\d,]+)곳',계통=r'운행 계통 ([\d,]+)개',열차=r'애칭 열차 ([\d,]+)개'),
+ 'docs/README.ja.md':dict(노선=r'([\d,]+)路線・[\d,]+駅',역=r'路線・([\d,]+)駅',계통=r'運行系統([\d,]+)件',열차=r'列車愛称([\d,]+)件'),
+ 'distribution/altstore/description.txt':dict(계통=r'([\d,]+) past and present rail services',열차=r'([\d,]+) named trains')}
+TOTALS=dict(노선=r'^\| 앱에 실은 노선[^|]*\| ([\d,]+) /',역=r'^\| 노드 \|[^|]*공개 ([\d,]+)',계통=r'^\| 앱에 실은 노선[^|]*\| [\d,]+ / ([\d,]+)',열차=r'^\| 이름 있는 열차[^|]*\| ([\d,]+) /')
+EDITION=re.compile(r'\d{4}-\d{2}-\d{2}\.\d+')
+def headline(read,tracked):
+    """README의 데이터 판과 수가 지금 판·현황 문서와 다른 곳. 현황 문서는 tools/status.py가 빌드 결과로 쓴다"""
+    bad=[];num=lambda x:int(x.replace(',',''))
+    edition=json.loads(read(AS_OF))['edition'];status=read(STATUS) if STATUS in tracked else '';want={}
+    for k,r in TOTALS.items():
+        m=re.search(r,status,re.M)
+        if m:want[k]=num(m.group(1))
+        else:bad.append((STATUS,0,f'{k} 수가 없음'))
+    for f,rs in HEADLINE.items():
+        if f not in tracked:bad.append((f,0,'없는 파일'));continue
+        t=read(f);line=lambda i:t.count('\n',0,i)+1
+        eds=list(EDITION.finditer(t))
+        if not eds and f.endswith('.md'):bad.append((f,0,'데이터 판이 없음'))
+        bad+=[(f,line(m.start()),f'데이터 판이 {m.group()}인데 지금 판은 {edition}') for m in eds if m.group()!=edition]
+        for k,r in rs.items():
+            ms=list(re.finditer(r,t))
+            if not ms:bad.append((f,0,f'{k} 수가 없음'))
+            bad+=[(f,line(m.start()),f'{k} 수가 {m.group(1)}인데 {STATUS}는 {want[k]:,}') for m in ms if k in want and num(m.group(1))!=want[k]]
+    return bad
 def plain(text):
     """줄 수는 그대로 두고 코드 토막과 코드 글을 지운 것"""
     out=[];fence=None
@@ -64,6 +93,7 @@ def problems(root):
         found=[(i,tuple(int(x.replace(',','')) for x in m.groups())) for i,line in enumerate(read(TODO).split('\n') if TODO in tracked else [],1) for m in [COUNT.search(line)] if m]
         if not found:bad.append((TODO,0,f'남은 지적의 수가 없음. 「[audit9-open.csv](…) {now[0]:,}행(현행 {now[1]}·옛 {now[2]}…」로 적을 것'))
         bad+=[(TODO,i,f'남은 지적의 수가 목록과 다름: 문서 {got}, {OPEN} {now} (전체, 현행, 옛)') for i,got in found if got!=now]
+    if AS_OF in tracked:bad+=headline(read,tracked)
     return bad
 def main():
     bad=problems(ROOT)

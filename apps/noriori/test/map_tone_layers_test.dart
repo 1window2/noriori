@@ -393,7 +393,7 @@ void main() {
       );
       final decoration = disc.decoration as BoxDecoration;
       expect(decoration.shape, BoxShape.circle);
-      expect((decoration.border! as Border).top.color, AppTokens.light.hairline);
+      expect((decoration.border! as Border).top.color, AppTokens.light.mapEdge);
       expect(find.bySemanticsLabel('범례'), findsOneWidget);
       await tester.tap(find.byType(MapLegendButton));
       await tester.pumpAndSettle();

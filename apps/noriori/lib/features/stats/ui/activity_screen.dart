@@ -9,9 +9,11 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
@@ -79,7 +81,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(pageGutter, 16, pageGutter, 8),
             child: _YearGrid(
               key: ValueKey(year),
               year: year,
@@ -93,13 +95,19 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: NoticeText(t.activityHint, style: text.bodySmall),
+            padding: const EdgeInsets.symmetric(horizontal: pageGutter),
+            child: Row(
+              spacing: 12,
+              children: [
+                Expanded(child: NoticeText(t.activityHint, style: text.bodySmall)),
+                const _ShadeScale(),
+              ],
+            ),
           ),
           if (picked != null) ...[
             const SizedBox(height: 8),
             ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
               title: Text(dateText(context.t, picked)),
               trailing: Text(
                 detail == null ? t.noRides : '${t.rides(n: detail.rides)} · ${kmLabel(detail.km10 * 100)} km',
@@ -108,7 +116,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
             for (final ride in summaries)
               if (ride.onExactDay && ride.date == picked)
                 ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
                   title: LongWordText('${ride.fromLabel} → ${ride.toLabel}'),
                   subtitle: NoWidowText(rideLineText(context, ride)),
                   trailing: switch (ride.km10) {
@@ -124,6 +132,40 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       ),
     );
   }
+}
+
+/// 하루 칸과 진하기 눈금이 함께 쓰는 꼴. 탄 날이 없는 칸은 땅색에 구분선 테라 종이 바탕에서 빈 칸으로 보이고, 탄 날은 한 색의 진하기 셋이다.
+BoxDecoration _shade(AppTokens tokens, int level, {bool picked = false}) => BoxDecoration(
+      color: switch (level) {
+        1 => tokens.lineRidden.withValues(alpha: .35),
+        2 => tokens.lineRidden.withValues(alpha: .65),
+        3 => tokens.lineRidden,
+        _ => tokens.land,
+      },
+      borderRadius: BorderRadius.circular(3),
+      border: picked
+          ? Border.all(color: tokens.text, width: 1.5)
+          : level == 0
+              ? Border.all(color: tokens.hairline)
+              : null,
+    );
+
+/// 안내 글 옆의 진하기 눈금. 뜻은 안내 글이 말하므로 화면 읽기에서는 뺀다.
+class _ShadeScale extends StatelessWidget {
+  const _ShadeScale();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Row(
+          key: const ValueKey('activity-scale'),
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            for (var level = 0; level <= 3; level++)
+              SizedBox.square(dimension: 12, child: DecoratedBox(decoration: _shade(context.tokens, level))),
+          ],
+        ),
+      );
 }
 
 class _YearGrid extends StatefulWidget {
@@ -176,12 +218,6 @@ class _YearGridState extends State<_YearGrid> {
       _labelHeight,
       MediaQuery.textScalerOf(context).scale((labelStyle?.fontSize ?? 11) * (labelStyle?.height ?? 1.3)) + 2,
     );
-    Color shade(int level) => switch (level) {
-          1 => tokens.lineRiddenSoft,
-          2 => tokens.lineRidden.withValues(alpha: 0.6),
-          3 => tokens.lineRidden,
-          _ => tokens.track,
-        };
     final first = DateTime.utc(widget.year);
     final count = DateTime.utc(widget.year + 1).difference(first).inDays;
     final lead = first.weekday % 7;
@@ -260,7 +296,7 @@ class _YearGridState extends State<_YearGrid> {
                               null => day,
                               final ridden => '$day, ${t.years.rides(n: ridden.rides)} · ${kmLabel(ridden.km10 * 100)} km',
                             },
-                            color: shade(activityLevel(widget.days[day])),
+                            level: activityLevel(widget.days[day]),
                             picked: day == widget.picked,
                             onTap: () => widget.onPick(day),
                           ),
@@ -278,11 +314,13 @@ class _YearGridState extends State<_YearGrid> {
 }
 
 class _Day extends StatelessWidget {
-  const _Day({super.key, required this.label, required this.color, required this.picked, required this.onTap});
+  const _Day({super.key, required this.label, required this.level, required this.picked, required this.onTap});
 
   /// 화면 읽기가 읽는 날짜. 칸에는 글이 없다
   final String label;
-  final Color color;
+
+  /// 진하기 0~3([activityLevel])
+  final int level;
   final bool picked;
   final VoidCallback onTap;
 
@@ -294,13 +332,7 @@ class _Day extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(3),
-              border: picked ? Border.all(color: context.tokens.text, width: 1.5) : null,
-            ),
-          ),
+          child: DecoratedBox(decoration: _shade(context.tokens, level, picked: picked)),
         ),
       );
 }

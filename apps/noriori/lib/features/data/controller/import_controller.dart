@@ -176,7 +176,8 @@ class ImportController extends Notifier<ImportStep> {
       await work();
     } on Object catch (error) {
       logFailure('가져오기 실패', error);
-      state = const ImportFailed();
+      // 세션을 새로 열면(복원, 판 바꿈) 이 제어기도 없어진다. 없어진 뒤의 상태는 쓸 수 없다
+      if (ref.mounted) state = const ImportFailed();
     } finally {
       alive.close();
     }

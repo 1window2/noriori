@@ -29,6 +29,12 @@ def before_sync(root):
 def since(root,tag):
     git=lambda *a:subprocess.run(('git','-C',root)+a,check=True,stdout=subprocess.PIPE).stdout.decode('utf-8')
     changed=git('diff','--name-only',tag,'HEAD','--',*DATA[:4],*pack_tools(),*DATA[4:]).splitlines()
+    # 타일을 굽는 tippecanoe의 판이 바뀌면 같은 입력에서도 타일의 바이트가 달라진다. 잠금 파일의 다른 줄(받은 원자료의 해시)은 팩에 닿지 않는다
+    def tiler(rev):
+        if not git('ls-tree','--name-only',rev,'--','data/sources.lock'):return None
+        return json.loads(git('show',f'{rev}:data/sources.lock')).get('tools',{}).get('tippecanoe')
+    a,b=tiler(tag),tiler('HEAD')
+    if a!=b:changed.append(f'data/sources.lock(tippecanoe {a} → {b})')
     if not changed:return None
     ed=lambda rev:json.loads(git('show',f'{rev}:data/overrides/as_of.json'))['edition']
     if ed(tag)==ed('HEAD'):return f'{tag} 뒤 데이터나 팩을 만드는 도구가 바뀌었는데 판이 {ed(tag)} 그대로입니다: {changed[:8]}'

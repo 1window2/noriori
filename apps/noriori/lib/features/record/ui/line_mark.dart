@@ -321,6 +321,33 @@ class LineMark extends StatelessWidget {
   }
 }
 
+/// 노선 목록의 이름 앞 기호 자리. 폭이 늘 같아 기호가 있든 색 칩뿐이든 이름이 모두 같은 세로줄에서 시작한다.
+///
+/// 자리보다 넓은 기호(函館市電 DY처럼 가로가 2배인 것)는 색 칩으로 바꾸지 않고 통째로 줄여 넣는다.
+class LineMarkSlot extends StatelessWidget {
+  const LineMarkSlot({super.key, this.code, this.shape, this.emblem, this.color});
+
+  /// 노선의 기호 행과 색으로 만든다.
+  LineMarkSlot.of(RouteMark? mark, int? color, {Key? key}) : this(key: key, code: mark?.code, shape: mark?.shape, emblem: mark?.emblem, color: color);
+
+  final String? code;
+  final String? shape;
+  final LineEmblem? emblem;
+  final int? color;
+
+  static const width = 24.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: FittedBox(fit: BoxFit.scaleDown, child: LineMark(code: code, shape: shape, emblem: emblem, color: color)),
+        ),
+      );
+}
+
 class _EmblemPainter extends CustomPainter {
   const _EmblemPainter(this.art, this.rim, {required this.circle});
 

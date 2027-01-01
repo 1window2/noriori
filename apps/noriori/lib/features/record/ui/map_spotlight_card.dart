@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/session_providers.dart';
 import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/long_word.dart';
@@ -11,7 +12,9 @@ import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/journey_display.dart' show serviceNamesProvider;
 import '../controller/spotlight_card_controller.dart';
+import '../controller/train_catalog.dart';
 import 'line_mark.dart';
 import 'map_panel_look.dart';
 import 'route_strip.dart';
@@ -26,7 +29,7 @@ class MapSpotlightCard extends ConsumerStatefulWidget {
   /// 노선 목록을 접은 카드의 높이. 목록을 펼치고 접을 때는 바뀌지 않아 지도가 움직이지 않는다.
   final ValueNotifier<double> height;
 
-  /// 지금 보이는 카드의 높이. 펼친 노선 목록도 든다. 지도 위의 단추와 출처(i)가 이 위로 비켜선다.
+  /// 지금 보이는 카드의 높이. 펼친 노선 목록도 든다. 지도 위의 단추와 출처(i)가 이 위로 비켜서고, 대상이나 기준역을 맞출 때 이만큼 비운다.
   final ValueNotifier<double> shownHeight;
 
   /// 카드가 차지할 수 있는 가장 큰 몫. 넘으면 안에서 굴린다.
@@ -45,6 +48,30 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
     leaveSpotlight(context, ref);
   }
 
+  /// 꼴과 카드가 기다리는 표. 다른 화면도 쓰는 표라 실패하면 스스로 다시 읽고(38초까지), 그동안 꼴과 카드는 읽는 중으로 남는다.
+  List<AsyncValue<Object?>> _tables = const [];
+
+  /// 「다시 시도」를 누를 때 이미 알린 실패. 새로 읽은 결과가 올 때까지는 읽는 중으로 보인다.
+  Set<StackTrace> _seen = const {};
+
+  /// 읽지 못했는가. 스스로 다시 읽으며 기다리는 중([AsyncValue.retrying])이어도 실패는 바로 알린다.
+  bool _failedNow(AsyncValue<Object?> value) =>
+      value.hasError && (!value.isLoading || value.retrying) && !_seen.contains(value.stackTrace);
+
+  /// 다시 읽는다. 꼴과 카드가 함께 읽는 표부터 비운다: 실패한 표가 남아 있으면 다시 읽어도 같은 실패다.
+  void _retry() {
+    setState(() => _seen = {
+          for (final table in _tables) ?table.stackTrace,
+        });
+    ref
+      ..invalidate(routeMarksProvider)
+      ..invalidate(spotPlacesProvider)
+      ..invalidate(serviceNamesProvider)
+      ..invalidate(trainCatalogProvider)
+      ..invalidate(spotlightResolverProvider)
+      ..invalidate(spotlightCardProvider);
+  }
+
   void _measured(Size size) {
     if (!mounted) return;
     widget.shownHeight.value = size.height;
@@ -59,7 +86,13 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
     final loaded = ref.watch(spotlightCardProvider);
     final card = loaded.value;
     final shape = ref.watch(spotlightShapeProvider);
-    final failed = loaded.hasError || shape.hasError;
+    final target = ref.watch(spotlightProvider)?.ref;
+    _tables = [
+      ref.watch(routeMarksProvider),
+      if (target is SpotService) ref.watch(serviceNamesProvider),
+      if (target is SpotTrain) ref.watch(trainCatalogProvider),
+    ];
+    final failed = [loaded, shape, ..._tables].any(_failedNow);
     final t = context.t.spotlight;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
@@ -108,14 +141,29 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
                             if (card != null) ...[
                               Flexible(child: SingleChildScrollView(child: _Body(card: card, open: _open, onToggle: () => setState(() => _open = !_open)))),
                               _Foot(card: card, picked: picked),
-                            ] else if (failed || !loaded.isLoading && !shape.isLoading)
-                              // 읽지 못했거나, 그릴 선로가 없는 대상이다
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, 16),
-                                child: NoticeText(failed ? context.t.app.loadFailed : t.noPosition, style: text.bodyMedium),
+                            ] else if (!failed && (loaded.isLoading || shape.isLoading))
+                              const SizedBox(
+                                key: ValueKey('spotlight-loading'),
+                                height: 96,
+                                child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))),
                               )
                             else
-                              const SizedBox(height: 96),
+                              // 읽지 못했거나, 그릴 선로가 없는 대상이다
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(_gutter, 0, failed ? 8 : _gutter, failed ? 8 : 16),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: NoticeText(failed ? context.t.app.loadFailed : t.noPosition, style: text.bodyMedium)),
+                                    if (failed)
+                                      TextButton(
+                                        key: const ValueKey('spotlight-retry'),
+                                        style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+                                        onPressed: _retry,
+                                        child: Text(context.t.start.retry),
+                                      ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -225,9 +273,9 @@ class _Body extends ConsumerWidget {
                 children: [
                   for (final line in card.lines)
                     Row(
-                      spacing: 12,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
                       children: [
+                        LineMarkSlot.of(line.mark, line.hue),
                         Expanded(child: LongWordText(line.name, style: text.bodySmall)),
                         if (line.meters case final meters?) Text('${kmLabel(meters)} km', style: muted?.copyWith(fontFeatures: tabularFigures)),
                       ],
@@ -266,7 +314,8 @@ class _Counts extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final branch = card.branch;
-    final stops = branch.stops.length + branch.partialStops.length, passes = branch.passes.length;
+    // 이 노선이 이제 서지 않는 역은 지도에만 있고 역 수에는 들지 않는다
+    final stops = branch.stops.length - branch.closedStops.length + branch.partialStops.length, passes = branch.passes.length;
     final km = '${kmLabel((branch.totalKm * 1000).round())} km';
     final style = text.bodySmall?.copyWith(color: tokens.textMuted);
     // 기호는 지도의 점과 같은 뜻이다. 화면 읽기에서는 빼고 읽는다. 통과의 점 앞에는 가운뎃점 대신 빈칸(U+2003)만 둔다: 점 둘이 나란해진다
@@ -321,7 +370,7 @@ class _Foot extends ConsumerWidget {
   final SpotlightCard card;
   final String? picked;
 
-  String _role(BuildContext context, AnchorRole role) {
+  String _role(BuildContext context, String node, AnchorRole role) {
     final t = context.t.spotlight;
     return switch (role) {
       AnchorRole.stop => t.stop,
@@ -329,6 +378,8 @@ class _Foot extends ConsumerWidget {
       AnchorRole.pass => t.pass,
       AnchorRole.outside => t.outside,
       AnchorRole.unknown => t.unknown,
+      // 다른 노선이 지금도 서는 역(筑肥線의 博多)은 폐역이 아니라 폐선 구간의 역이다
+      AnchorRole.closed => card.closedStations.contains(node) ? context.t.station.closed : t.legendClosed,
     };
   }
 
@@ -407,14 +458,14 @@ class _Foot extends ConsumerWidget {
           )
         : null;
     final row = node != null
-        ? station(card.nameOf(node), [_role(context, card.roleOf(node))])
+        ? station(card.nameOf(node), [_role(context, node, card.roleOf(node))])
         : anchor == null
             ? null
             : station(
                 card.nameOf(anchor),
                 [
                   t.anchor,
-                  if (shape.anchorRole case final role? when role != AnchorRole.stop) _role(context, role),
+                  if (shape.anchorRole case final role? when role != AnchorRole.stop) _role(context, anchor, role),
                   if (!shape.anchorHasPosition) t.noPosition,
                 ],
                 label: t.refocus(name: card.nameOf(anchor)),

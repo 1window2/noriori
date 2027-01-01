@@ -218,6 +218,7 @@ class PackDownloader {
     this.publicKeys = manifestPublicKeys,
     this.freeBytes,
     this.idleLimit = packIdleLimit,
+    this.warn,
   });
 
   final Directory support;
@@ -233,6 +234,9 @@ class PackDownloader {
 
   /// 조각 사이를 기다리는 시간([packIdleLimit]).
   final Duration idleLimit;
+
+  /// 확인과 받기를 막지 않는 실패를 알린다. 앱이 로그를 준다.
+  final void Function(String what, Object error)? warn;
 
   bool _aborted = false;
 
@@ -255,10 +259,22 @@ class PackDownloader {
   }
 
   /// 임시 파일에 쓰고 이름을 바꾼다. 도중에 죽어도 옛 값이나 새 값 하나만 남는다.
+  ///
+  /// 적지 못해도(공간 부족, 권한) 확인은 이어진다: 서명이 맞은 새 판을 이 기록 하나 때문에 못 받게 하지 않는다. 다음 확인이 다시 적는다.
   void _writeSeen(String edition) {
-    support.createSync(recursive: true);
-    final temp = File('${_seen.path}.tmp')..writeAsStringSync(jsonEncode({'highest_seen': edition}), flush: true);
-    temp.renameSync(_seen.path);
+    final temp = File('${_seen.path}.tmp');
+    try {
+      support.createSync(recursive: true);
+      temp.writeAsStringSync(jsonEncode({'highest_seen': edition}), flush: true);
+      temp.renameSync(_seen.path);
+    } on FileSystemException catch (error) {
+      warn?.call('본 최고 판 기록 실패', error);
+      try {
+        if (temp.existsSync()) temp.deleteSync();
+      } on FileSystemException {
+        // 남은 임시 파일은 다음 쓰기가 덮는다
+      }
+    }
   }
 
   Future<PackCheck> check({required String currentEdition}) async {

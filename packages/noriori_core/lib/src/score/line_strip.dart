@@ -1,4 +1,5 @@
 import '../date/date_span.dart';
+import '../network/line_ends.dart';
 import '../network/network.dart';
 import 'browse_tree.dart';
 
@@ -29,6 +30,7 @@ final class LineStrip {
 }
 
 /// 본선부터 계통 순서로 구간을 늘어놓는다. 지선은 뒤에 잇고 같은 구간은 한 번만 센다.
+/// 지금 달리는 구간이 든 줄의 끝 역은 [lineEnds]다. 아래의 규칙은 폐지 구간뿐인 줄과 서는 역이 하나 이하인 연결선의 것이다.
 LineStrip lineStrip(Network network, BrowseLine line) {
   final routes = network.routesOfLineMainFirst(line.lineId);
   final ordered = <String>[];
@@ -61,6 +63,13 @@ LineStrip lineStrip(Network network, BrowseLine line) {
   if (first == null && last == null && routes.isNotEmpty) {
     final mainEnded = network.stops(routes.first).every((stop) => stop.period.toHi != DateSpan.maxDate);
     if (mainEnded) (first, last) = (restFirst, restLast);
+  }
+  final running = {
+    for (final id in line.edgeIds)
+      if (network.edges[id] case final edge? when !network.closedEdges.contains(edge.n)) id,
+  };
+  if (running.isNotEmpty) {
+    if (lineEnds(network, line.lineId, day: network.today, edges: running) case final ends?) (first, last) = (ends.start, ends.end);
   }
   // 계통에 없는 구간도 분모에는 들어 있으므로 뒤에 붙인다
   for (final edge in line.edgeIds) {

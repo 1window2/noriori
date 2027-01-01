@@ -6,6 +6,7 @@ import '../records/derived.dart';
 import '../records/record.dart';
 import '../score/line_strip.dart';
 import '../score/scorer.dart';
+import 'line_ends.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
@@ -52,6 +53,7 @@ final class DiagramSection {
     this.held = true,
     this.counted = true,
     this.normal = true,
+    this.scored = const [],
   });
 
   final String routeId;
@@ -85,6 +87,10 @@ final class DiagramSection {
   /// (山手線 駒込–田端信号場 1.6 km 등)은 남은 구간·곧 완주에 들지 않는다 (DESIGN §3.1, 13회차)
   final bool normal;
 
+  /// [edges] 가운데 오늘의 진행률(현행 분모)에 드는 칸. 화물선 칸(東北本線 田端操 쪽 2.8 km)과 다른 노선 몫의 칸은 들지 않는다.
+  /// 탔는지는 구간이 아니라 칸마다다: 한 구간의 일부만 탄 노선도 띠의 탄 길이가 진행률의 분자와 같다.
+  final List<({String edge, bool ridden})> scored;
+
   /// 집계 단위가 없는 구간은 고칠 수 없다.
   bool get editable => units.isNotEmpty;
 
@@ -102,6 +108,7 @@ final class DiagramSection {
         held: held,
         counted: counted,
         normal: normal,
+        scored: scored,
       );
 }
 
@@ -136,7 +143,7 @@ final class RouteDiagram {
 
 /// 노선 상세가 그리는 값 (DESIGN §2.7, §3.3).
 final class LineDiagram {
-  const LineDiagram({required this.lineId, required this.routes, required this.selfScore});
+  const LineDiagram({required this.lineId, required this.routes, required this.selfScore, this.ends, this.endNodes = const {}});
 
   final String lineId;
   final List<RouteDiagram> routes;
@@ -144,7 +151,11 @@ final class LineDiagram {
   /// 전 구간이 분모 밖인 노선은 자기 km로 진행률을 보여 준다 (DESIGN §3.1).
   final Score selfScore;
 
-  /// 노선을 대표하는 계통: 진행률에 드는 구간이 있는 첫 계통, 없으면 첫 계통이다. 띠와 단독 보기의 양 끝 역이 이 계통의 끝이다.
+  /// 오늘 달리는 구간의 두 끝 역([lineEnds])과 끝 역 점의 노드([lineEndNodes]). 달리는 구간이 없거나 서는 역이 하나 이하면 비어 있다.
+  final ({String start, String end})? ends;
+  final Set<String> endNodes;
+
+  /// 노선을 대표하는 계통: 진행률에 드는 구간이 있는 첫 계통, 없으면 첫 계통이다. [ends]가 없을 때의 띠와 단독 보기의 양 끝 역이 이 계통의 끝이다.
   RouteDiagram? get leading =>
       routes.where((route) => route.sections.any((section) => section.counted)).firstOrNull ?? routes.firstOrNull;
 }
@@ -174,6 +185,7 @@ LineDiagram lineDiagram(
     final handed = <String, int>{};
     for (final (at, cell) in cells.indexed) {
       final units = <int>{};
+      final scored = <({String edge, bool ridden})>[];
       var held = false;
       var counted = false;
       var normal = false;
@@ -197,6 +209,7 @@ LineDiagram lineDiagram(
         if (network.attrsOf(edge, lineId).any((attr) => stateOfPeriod(day, attr.period) == PeriodState.yes)) {
           held = true;
           heldUnits[unit.n] = unit;
+          if (unitCounts(unit, const BasisCurrent(), today: today)) scored.add((edge: edge, ridden: hits.containsKey(unit.n)));
         }
       }
       sections.add(DiagramSection(
@@ -217,6 +230,7 @@ LineDiagram lineDiagram(
         held: held,
         counted: counted || units.isEmpty,
         normal: normal,
+        scored: scored,
       ));
     }
     Score of(Iterable<NetUnit> units, ScoreBasis basis) =>
@@ -239,7 +253,24 @@ LineDiagram lineDiagram(
       successorLineId: successor,
     ));
   }
-  return LineDiagram(lineId: lineId, routes: diagrams, selfScore: _selfScore(seen.values, hits));
+  // 현행 분모가 없는 노선(별선만 있는 노선)의 끝은 지금 달리는 칸에서 고른다
+  final sections = [for (final route in diagrams) ...route.sections];
+  final scored = {for (final section in sections) for (final cell in section.scored) cell.edge};
+  final running = scored.isNotEmpty
+      ? scored
+      : {
+          for (final section in sections)
+            if (section.counted)
+              for (final edge in section.edges)
+                if (!const {LifeState.closed, LifeState.before}.contains(network.lifeOn(edge, day))) edge,
+        };
+  return LineDiagram(
+    lineId: lineId,
+    routes: diagrams,
+    selfScore: _selfScore(seen.values, hits),
+    ends: lineEnds(network, lineId, day: day, edges: running),
+    endNodes: lineEndNodes(network, lineId, day: day, edges: running),
+  );
 }
 
 /// 분모 등급과 상관없이 [units] 자체의 거리로 센 진행률
@@ -436,51 +467,42 @@ DiagramStop _diagramStop(Network network, String lineId, String routeId, NetStop
     );
 
 /// 노선 상세 위의 가로 띠. 본선부터 잇고 같은 구간은 한 번만 센다.
-/// 뒤 노선이 이어받은 구간([DiagramSection.counted]가 아님)은 머리의 진행률처럼 넣지 않는다. 양 끝 역은 띠에 드는 첫 계통의 끝이다 (10-2회차 D2).
-/// 본선이 없어지고 지선만 달리면 첫 지선의 처음과 끝 지선의 끝이다([_remainingSpans])
-LineStrip diagramStrip(LineDiagram diagram) {
+/// 머리의 진행률과 같은 구간이다: 오늘의 분모에 드는 칸이 있는 노선은 그 칸([DiagramSection.scored])만, 없는 노선(다 없어진 노선·별선)은 이 노선이
+/// 세는 모든 구간([DiagramSection.counted])이다. 두 끝 역도 같은 칸에서 고른다([lineEnds]). 그런 역이 없으면 대표 계통의 끝이다
+LineStrip diagramStrip(Network network, LineDiagram diagram) {
   final seen = <String>{};
   final segments = <StripSegment>[];
   var at = 0;
-  for (final route in diagram.routes) {
-    for (final section in route.sections) {
-      if (!section.counted) continue;
-      final fresh = section.edges.where(seen.add).length;
-      if (fresh == 0) continue;
-      final next = at + section.meters;
-      if (section.ridden) {
-        if (segments.isNotEmpty && segments.last.to == at) {
-          segments[segments.length - 1] = StripSegment(segments.last.from, next);
-        } else {
-          segments.add(StripSegment(at, next));
-        }
+  void add(int meters, {required bool ridden}) {
+    final next = at + meters;
+    if (ridden) {
+      if (segments.isNotEmpty && segments.last.to == at) {
+        segments[segments.length - 1] = StripSegment(segments.last.from, next);
+      } else {
+        segments.add(StripSegment(at, next));
       }
-      at = next;
+    }
+    at = next;
+  }
+
+  final sections = [for (final route in diagram.routes) ...route.sections];
+  final active = sections.any((section) => section.scored.isNotEmpty);
+  for (final section in sections) {
+    if (active) {
+      for (final (:edge, :ridden) in section.scored) {
+        if (seen.add(edge)) add(network.metersOf([edge], lineId: diagram.lineId), ridden: ridden);
+      }
+    } else if (section.counted && section.edges.where(seen.add).isNotEmpty) {
+      add(section.meters, ridden: section.ridden);
     }
   }
   final main = diagram.leading;
-  var (start, end) = (main?.stops.firstOrNull?.node, main?.stops.lastOrNull?.node);
-  // 서는 역이 통틀어 하나면(近鉄連絡線: 신호장–近鉄富田) 한 역에서 그 역으로 가는 띠가 되므로 본선의 끝을 둔다
-  if (_remainingSpans(diagram) case final left? when left.first.first.node != left.last.last.node) {
-    (start, end) = (left.first.first.node, left.last.last.node);
-  }
   return LineStrip(
     totalMeters: at,
     segments: segments,
-    startNode: start,
-    endNode: end,
+    startNode: diagram.ends?.start ?? main?.stops.firstOrNull?.node,
+    endNode: diagram.ends?.end ?? main?.stops.lastOrNull?.node,
   );
-}
-
-List<DiagramStop> _activeStops(RouteDiagram route) => [for (final stop in route.stops) if (!stop.gone) stop];
-
-/// 본선에 서는 역이 둘 남지 않고 지선만 달리는 노선(筑肥線: 博多–姪浜 폐지)에서, 계통마다 지금 서는 역. 본선이 달리거나 다 없어진 노선이면 null이다.
-/// 가로 띠와 단독 보기의 끝이 이것을 따른다. 스포트라이트([SpotBranch.ends])와 같다
-List<List<DiagramStop>>? _remainingSpans(LineDiagram diagram) {
-  final main = diagram.leading;
-  if (main == null || _activeStops(main).length >= 2) return null;
-  final spans = [for (final route in diagram.routes) if (_activeStops(route) case final stops when stops.isNotEmpty) stops];
-  return spans.isEmpty ? null : spans;
 }
 
 /// 노선 단독 보기 (DESIGN §2.8 L). 탄 구간은 (노선, 구간) 크레딧 기준이다.
@@ -550,12 +572,10 @@ SoloLine soloLine(
       }
     }
   }
-  final endNodes = <String>{};
-  if (diagram.leading case final main?) {
-    final active = _activeStops(main);
-    final spans = _remainingSpans(diagram) ?? [active.isEmpty ? main.stops : active];
-    endNodes.addAll([for (final stops in spans) if (stops.isNotEmpty) ...[stops.first.node, stops.last.node]]);
-  }
+  // 달리는 구간의 끝 역이 없으면(다 없어진 노선, 분기점–역 연결선) 대표 계통의 끝이다. 점이 하나도 없는 노선이 되지 않는다
+  final endNodes = diagram.endNodes.isNotEmpty
+      ? diagram.endNodes
+      : {if (diagram.leading?.stops case final stops? when stops.isNotEmpty) ...[stops.first.node, stops.last.node]};
   final hubWeights = <String, int>{};
   for (final node in openNodes) {
     final weight = stationLineWeight(network, node);

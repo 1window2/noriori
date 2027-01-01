@@ -431,7 +431,7 @@ class JourneyStationRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.padded),
               ],
               ),
           );
@@ -629,7 +629,7 @@ class JourneyLegBand extends StatelessWidget {
     final amount = kmStopsText(context, km, stopCount);
     final skipped = stops.where((stop) => stop.skipped).length;
     final head = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: folds ? 44 : 30, minWidth: double.infinity),
+      constraints: BoxConstraints(minHeight: folds ? 48 : 30, minWidth: double.infinity),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(stemWidth + 4, 3, 16, 3),
         child: Column(
@@ -699,7 +699,7 @@ class JourneyLegBand extends StatelessWidget {
                 key: ValueKey('leg-service-${mark.run}-$name'),
                 onTap: onPick,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(stemWidth + 4, 4, 16, 4),
                     child: Row(

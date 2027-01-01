@@ -18,6 +18,7 @@ import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -389,7 +390,7 @@ class _Header extends ConsumerWidget {
     final allTime = ref.watch(scoreTableProvider(const BasisAllTime())).value?.byLine[lineId];
     final outside = (allTime?.denMeters ?? 0) == 0;
     final big = outside ? diagram.selfScore : (current?.denMeters ?? 0) > 0 ? current! : allTime!;
-    final strip = diagramStrip(diagram);
+    final strip = diagramStrip(network, diagram);
     final route = diagram.routes.firstWhere((r) => r.routeId == routeId);
     final rideIds = ref.watch(rideIdsForLineProvider(lineId)).value ?? const <RideId>{};
     final rideCount = rideIds.length;
@@ -406,8 +407,9 @@ class _Header extends ConsumerWidget {
         allTime != null &&
         allTime.denMeters == current.denMeters &&
         allTime.numMeters == current.numMeters;
-    // 칩 줄은 제 여백(16)이 화면 여백이다. 다른 줄만 좌우 16을 두고 칩 줄은 그대로 둔다(겹치면 32가 된다)
-    Widget inset(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
+    // 칩 줄은 제 여백이 화면 여백이다. 다른 줄만 여백을 두고 칩 줄은 그대로 둔다(겹친다)
+    Widget inset(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: pageGutter), child: child);
+    TextStyle? endStyle(String? node) => text.labelSmall?.copyWith(color: node != null && network.isClosedStation(node) ? tokens.textClosed : null);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -444,7 +446,7 @@ class _Header extends ConsumerWidget {
               Expanded(
                 child: NoWidowText(
                   names[strip.startNode] ?? '',
-                  style: text.labelSmall,
+                  style: endStyle(strip.startNode),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -454,7 +456,7 @@ class _Header extends ConsumerWidget {
               Expanded(
                 child: NoWidowText(
                   names[strip.endNode] ?? '',
-                  style: text.labelSmall,
+                  style: endStyle(strip.endNode),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
@@ -514,7 +516,7 @@ class _LineRidesLink extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final name = nameIn(ref.watch(nameBookProvider).lines, lineId);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
       enabled: count + planned > 0,
       title: Text([
         context.t.record.lineRides(n: count),

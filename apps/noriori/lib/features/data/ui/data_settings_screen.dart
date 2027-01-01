@@ -9,6 +9,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
 import '../controller/export_controller.dart';
 import 'deleted_screen.dart';
+import 'backup_notice_bar.dart' show BackupWarning;
 import 'folder_tile.dart';
 import 'format.dart';
 import 'merge_preview_dialog.dart';
@@ -103,10 +104,10 @@ class DataSettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         children: [
-          BackupFolderTile(folder: folder, subtitle: NoticeText(t.folderHint), onTap: () => _pick(context, ref)),
+          BackupFolderTile(folder: folder, subtitle: folder != null && !folder.granted ? BackupWarning(t.notice.folderLost) : NoticeText(t.folderHint), onTap: () => _pick(context, ref)),
           ListTile(
             title: Text(t.lastBackup),
-            subtitle: state.failed ? NoticeText(t.lastFailed) : null,
+            subtitle: state.failed ? BackupWarning(t.lastFailed) : null,
             trailing: Text(last == null ? t.never : formatTime(last)),
           ),
           // 기록 파일이 커서 Android 클라우드 백업에 들어가지 않을 수 있다 (ARCHITECTURE §3.7)
@@ -237,8 +238,8 @@ class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
               actions: [
                 (t.salvageShort, _busy ? null : () => _work(() => salvageWithPreview(context, [copy]))),
                 (t.exportShort, _busy || !writable ? null : () => _export(copy)),
-                (t.delete, _busy ? null : () => _delete(copy, name)),
               ],
+              onDelete: _busy ? null : () => _delete(copy, name),
             );
           }(),
       ],

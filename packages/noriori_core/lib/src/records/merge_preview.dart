@@ -1,4 +1,5 @@
 import '../backup/backup_codec.dart';
+import 'change.dart';
 import 'derived.dart';
 import 'merge.dart';
 import 'record.dart';
@@ -78,14 +79,6 @@ final class MergePreview {
   int get total => added + changed + deleted + revived;
 }
 
-/// ID는 표 안에서만 하나다.
-String _key(UserRecord row) => switch (row) {
-      Ride() => 'ride:${row.id}',
-      Visit() => 'visit:${row.id}',
-      Trip() => 'trip:${row.id}',
-      ChangeNote() => 'note:${row.id}',
-    };
-
 /// 사용자가 만든 기록. 변경 내역은 미리보기와 되돌리기에 들지 않는다.
 Iterable<UserRecord> _records(BackupContents contents) sync* {
   yield* contents.trips;
@@ -104,13 +97,14 @@ MergePreview previewMerge({
   RecordInterpreter? interpreter,
   String? ownDevice,
 }) {
-  final stamps = {for (final row in local.all) _key(row): row.updatedAt};
+  final stamps = {for (final row in local.all) row.key: row.updatedAt};
   final rows = <UserRecord>[];
   for (final row in incoming.all) {
-    final key = _key(row);
+    final key = row.key;
     if (!incomingRowWins(local: stamps[key], incoming: row, now: now)) continue;
-    stamps[key] = row.updatedAt;
-    rows.add(row);
+    final taken = settledStamp(row, now: now);
+    stamps[key] = taken.updatedAt;
+    rows.add(taken);
   }
   final preview = previewWrites(local: local, rows: rows, interpreter: interpreter);
   if (ownDevice == null) return preview;
@@ -153,11 +147,11 @@ List<UserRecord> revertRows({
   required BackupContents snapshot,
   required int now,
 }) {
-  final have = {for (final row in _records(local)) _key(row): row};
-  final kept = <String>{};
+  final have = {for (final row in _records(local)) row.key: row};
+  final kept = <RecordKey>{};
   final rows = <UserRecord>[];
   for (final row in _records(snapshot)) {
-    final key = _key(row);
+    final key = row.key;
     if (!kept.add(key)) continue;
     final mine = have[key];
     if (mine == null && isExpiredTombstone(row, now: now)) continue;
@@ -166,7 +160,7 @@ List<UserRecord> revertRows({
     rows.add(row);
   }
   for (final row in _records(local)) {
-    if (row.isDeleted || kept.contains(_key(row))) continue;
+    if (row.isDeleted || kept.contains(row.key)) continue;
     rows.add(row.withDeletedAt(now));
   }
   return rows;
@@ -215,11 +209,11 @@ MergePreview previewWrites({
   required Iterable<UserRecord> rows,
   RecordInterpreter? interpreter,
 }) {
-  final have = {for (final row in _records(local)) _key(row): row};
+  final have = {for (final row in _records(local)) row.key: row};
   // 같은 행이 두 번 오면 뒤의 것이 남는다
-  final writes = <String, UserRecord>{};
+  final writes = <RecordKey, UserRecord>{};
   for (final row in rows) {
-    if (row is! ChangeNote) writes[_key(row)] = row;
+    if (row is! ChangeNote) writes[row.key] = row;
   }
   var added = 0;
   var revived = 0;

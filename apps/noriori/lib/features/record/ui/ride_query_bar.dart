@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/lead_trail_row.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -10,7 +13,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/ride_query_controller.dart';
 
 /// 탑승 기록 목록의 [필터] [정렬] [검색] 단추 (DESIGN §8.2). 기록 탭 제목 줄과 `/rides` 화면의 앱 바가 같이 쓴다.
-/// 기본값에서 벗어난 필터·정렬은 강조색으로 칠하고, 필터는 꽉 찬 깔때기가 된다.
+/// 기본값에서 벗어난 필터·정렬은 먹색의 꽉 찬 그림에 작은 점이 붙는다([_ActiveIcon]). 파랑은 탄 구간과 기록 동작의 색이라 쓰지 않는다.
 class RideQueryActions extends ConsumerWidget {
   const RideQueryActions({super.key, required this.scope});
 
@@ -21,7 +24,7 @@ class RideQueryActions extends ConsumerWidget {
     final query = ref.watch(rideQueryProvider(scope));
     final controller = ref.read(rideQueryProvider(scope).notifier);
     final t = context.t.record;
-    final accent = Theme.of(context).colorScheme.primary;
+    final ink = context.tokens.text;
     final filtered = !query.filter.isDefault;
     final sorted = !query.sort.isDefault;
     return Row(
@@ -31,7 +34,7 @@ class RideQueryActions extends ConsumerWidget {
           tooltip: filtered ? t.filterActive : t.filterButton,
           isSelected: filtered,
           icon: const Icon(Icons.filter_alt_outlined),
-          selectedIcon: Icon(Icons.filter_alt, color: accent),
+          selectedIcon: const _ActiveIcon(Icons.filter_alt),
           onPressed: () async {
             final next = await showRideFilterDialog(context, query.filter);
             if (next != null) controller.setFilter(next);
@@ -41,7 +44,7 @@ class RideQueryActions extends ConsumerWidget {
           tooltip: sorted ? t.sortActive : t.sortButton,
           isSelected: sorted,
           icon: const Icon(Icons.swap_vert),
-          selectedIcon: Icon(Icons.swap_vert, color: accent),
+          selectedIcon: const _ActiveIcon(Icons.swap_vert_circle),
           onPressed: () async {
             final next = await showRideSortDialog(context, query.sort);
             if (next != null) controller.setSort(next);
@@ -49,8 +52,38 @@ class RideQueryActions extends ConsumerWidget {
         ),
         IconButton(
           tooltip: query.searchOpen ? t.searchClose : t.search,
-          icon: Icon(Icons.search, color: query.searchOpen ? accent : null),
+          isSelected: query.searchOpen,
+          icon: const Icon(Icons.search),
+          selectedIcon: Icon(Icons.search, color: ink),
           onPressed: controller.toggleSearch,
+        ),
+      ],
+    );
+  }
+}
+
+/// 켜진 필터·정렬의 그림. 꽉 찬 먹색 그림의 오른쪽 위에 바탕색 테를 두른 점을 얹는다.
+class _ActiveIcon extends StatelessWidget {
+  const _ActiveIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(icon, color: tokens.text),
+        PositionedDirectional(
+          top: -2,
+          end: -2,
+          child: Container(
+            key: const ValueKey('query-active-dot'),
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(color: tokens.text, shape: BoxShape.circle, border: Border.all(color: tokens.surface, width: 1.5)),
+          ),
         ),
       ],
     );
@@ -85,7 +118,7 @@ class _RideSearchBarState extends ConsumerState<RideSearchBar> {
       if (text != _controller.text) _controller.text = text;
     });
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 8),
       child: TextField(
         controller: _controller,
         autofocus: true,
@@ -133,13 +166,13 @@ const _actionsPadding = EdgeInsets.fromLTRB(16, 0, 16, 24);
 /// 팝업 본문의 좌우 여백.
 const _bodyInset = 24.0;
 
-/// 방향 단추 둘을 나란히 놓을 수 있는가. 안 되면 위아래로 쌓는다(「Descen / ding」처럼 낱말 가운데서 끊기지 않게).
-/// 팝업은 본문의 제 폭을 재므로 그 안에서 폭을 물을 수 없어([LayoutBuilder]) 화면 폭에서 여백을 뺀 가장 넓은 폭으로 본다.
-bool _sideBySide(BuildContext context, List<String> labels) {
+/// 방향 단추의 폭. 팝업은 본문의 제 크기를 재는데 [SlidingChoice]는 그 물음에 답할 수 없어([LayoutBuilder]) 크기를 정해 준다:
+/// 두 이름이 줄지 않고 들어가는 폭이고, 화면에서 여백을 뺀 폭을 넘지 않는다(넘으면 이름을 줄인다).
+double _directionWidth(BuildContext context, List<String> labels) {
   final room = MediaQuery.sizeOf(context).width - _dialogInset.horizontal - _bodyInset * 2;
   final style = Theme.of(context).textTheme.labelLarge;
-  // 체크 아이콘과 그 간격(18+8), 단추 안쪽 여백(12×2), 테두리
-  return labels.every((label) => textWidth(context, label, style) + 26 + 24 + 4 <= room / labels.length);
+  final widest = labels.map((label) => textWidth(context, label, style)).reduce(math.max);
+  return math.min(room, (widest + 24) * labels.length + 8);
 }
 
 Widget _sectionHead(BuildContext context, String label) => Padding(
@@ -229,18 +262,15 @@ Future<RideSort?> showRideSortDialog(BuildContext context, RideSort current) => 
                   _sectionHead(context, t.sortOrder),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: _bodyInset, vertical: 4),
-                    child: SegmentedButton<bool>(
-                      style: SegmentedButton.styleFrom(
-                        selectedBackgroundColor: context.tokens.lineRidden.withValues(alpha: .2),
-                        selectedForegroundColor: context.tokens.lineRidden,
+                    child: SizedBox(
+                      width: _directionWidth(context, [t.descending, t.ascending]),
+                      height: SlidingChoice.height,
+                      child: SlidingChoice<bool>(
+                        values: const [true, false],
+                        label: (descending) => descending ? t.descending : t.ascending,
+                        selected: draft.descending,
+                        onChanged: (descending) => setState(() => draft = draft.copyWith(descending: descending)),
                       ),
-                      segments: [
-                        ButtonSegment(value: true, label: SegmentLabel(t.descending)),
-                        ButtonSegment(value: false, label: SegmentLabel(t.ascending)),
-                      ],
-                      direction: _sideBySide(context, [t.descending, t.ascending]) ? Axis.horizontal : Axis.vertical,
-                      selected: {draft.descending},
-                      onSelectionChanged: (picked) => setState(() => draft = draft.copyWith(descending: picked.single)),
                     ),
                   ),
                   _sectionHead(context, t.sortBy),

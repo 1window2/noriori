@@ -183,6 +183,7 @@ class ImportedFilesSection extends ConsumerWidget {
                       child: Text(context.t.importing.filesAlight),
                     ),
                     TextButton(
+                      style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                       onPressed: () => _delete(context, ref, _name(t, key), value),
                       child: Text(t.fileDelete),
                     ),

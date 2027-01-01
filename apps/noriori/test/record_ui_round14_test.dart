@@ -83,7 +83,7 @@ void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.ko));
 
   group('칩 줄', () {
-    testWidgets('가운데 맞춤 부모 안에서도 짧은 칩 줄은 화면 여백(16)에 붙는다', (tester) async {
+    testWidgets('가운데 맞춤 부모 안에서도 짧은 칩 줄은 화면 여백(24)에 붙는다', (tester) async {
       tester.view.physicalSize = const Size(390, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -94,7 +94,7 @@ void main() {
           children: [_pills(2, 0)],
         ),
       )));
-      expect(tester.getRect(find.byKey(const ValueKey('pill0'))).left, 16);
+      expect(tester.getRect(find.byKey(const ValueKey('pill0'))).left, 24);
       expect(tester.takeException(), isNull);
     });
 
@@ -327,9 +327,7 @@ void main() {
       expect(text.style?.color, tokens.textMuted);
     }
     // 날짜는 오늘로 골라져 있다: 본문 색
-    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-    final dateTile = tiles[2];
-    final value = ((dateTile.trailing! as Row).children.first as ConstrainedBox).child! as Text;
+    final value = tester.widgetList<Text>(find.descendant(of: find.byType(ListTile).at(2), matching: find.byType(Text))).last;
     expect(value.style?.color, tokens.text);
     expect(tester.takeException(), isNull);
   });

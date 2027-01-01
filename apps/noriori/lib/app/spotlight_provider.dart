@@ -108,6 +108,7 @@ final class SpotlightRefocus extends Notifier<int> {
 }
 
 /// 팩의 역 좌표 전부. 기준역·정차역의 자리와 통과역이 보이는 배율을 잰다.
+/// 스포트라이트의 provider는 실패해도 스스로 다시 하지 않는다: 다시 하는 동안(기본값이면 38초까지) 카드가 실패를 알리지 못한다. 「다시 시도」가 다시 읽는다.
 final spotPlacesProvider = FutureProvider<SpotPlaces>((ref) async {
   final db = ref.watch(sessionProvider).db;
   final (nodes, platforms) = await (
@@ -128,13 +129,13 @@ final spotPlacesProvider = FutureProvider<SpotPlaces>((ref) async {
         ),
     ],
   );
-});
+}, retry: (_, _) => null);
 
 final spotlightResolverProvider = FutureProvider<SpotlightResolver>((ref) async {
   final network = ref.watch(networkProvider);
   final (marks, places) = await (ref.watch(routeMarksProvider.future), ref.watch(spotPlacesProvider.future)).wait;
   return SpotlightResolver(network, marks.hues, places: places);
-});
+}, retry: (_, _) => null);
 
 /// 지금 대상의 꼴. 읽는 중이거나 그릴 선로가 없으면 값이 null이다.
 final spotlightShapeProvider = Provider<AsyncValue<SpotlightShape?>>((ref) {

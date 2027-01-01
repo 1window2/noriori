@@ -704,19 +704,19 @@ def linestop_points(on_osm):
 LINE_OUT={}   # 칸 -> 그린 선. 다 그린 뒤 간격 감사(line_gaps.measure)가 읽는다
 def edge_layer(f):
     """칸의 선. 쓴 칸 수를 돌려준다"""
-    n=0;reseat()
+    n=0;prop={};reseat()
     for eid,num in m.execute('select id,n from edge'):
         g=geo.get(eid)
         if not g:continue
-        x_=feature(eid,num,g);LINE_OUT[eid]=x_['geometry']['coordinates'];put(f,x_,eid);n+=1
-    num_=dict(m.execute('select id,n from edge'))
+        x_=feature(eid,num,g);LINE_OUT[eid]=x_['geometry']['coordinates'];prop[eid]=x_['properties'];put(f,x_,eid);n+=1
     for b_ in BRANCH:
         e_=b_['edge']
         if e_ not in LINE_OUT:raise SystemExit(f'track_branch.json: 그리지 않는 칸 {e_}')
         # 가지의 첫 점은 다듬은 제 선 위로 다시 붙인다(끝을 자른 선이면 그 끝까지 잇는다)
         c_=[list(x) for x in b_['coords']];h_=nearest(c_[0][1],c_[0][0],LINE_OUT[e_])
         if h_[0]>0.001:c_=[[round(h_[2],6),round(h_[1],6)]]+c_
-        x_=feature(e_,num_[e_],geo[e_]);x_['geometry']['coordinates']=c_;x_['properties']['br']=1;b_['drawn']=c_;put(f,x_,e_)
+        # 속성은 위에서 만든 칸의 것을 쓴다. feature를 다시 부르면 joined가 그 칸의 이음·감사 기록을 한 번 더 센다
+        b_['drawn']=c_;put(f,dict(type='Feature',tippecanoe=dict(layer='edge'),properties=dict(prop[e_],br=1),geometry=dict(type='LineString',coordinates=c_)),e_)
     for e_,x_ in linestop_points(False):put(f,x_,e_)
     print('선 끝 이음',joined_n[0],'지나는 선이라 안 이음',passed_n[0],'멀어서 안 이음',len(AUDIT['edge_end_far']),'갈고리 다듬음',len(AUDIT['hook_trimmed']),'OSM 점이라 안 이음',len(AUDIT['join_osm_skipped']))
     return n

@@ -34,6 +34,7 @@ class LineTile extends ConsumerWidget {
             den: kmLabel(score.denMeters),
           )
         : '${kmLabel(score.denMeters)} km';
+    TextStyle? end(bool closed) => closed ? text.labelSmall?.copyWith(color: tokens.textClosed) : text.labelSmall;
     // 한 줄이 한 버튼이다. 완주율 줄(ProgressTile)처럼 빗금을 말로 풀어 읽는다
     final label = [
       title,
@@ -109,14 +110,14 @@ class LineTile extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(row.startName ?? '', style: text.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(row.startName ?? '', style: end(row.startClosed), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(width: 8),
                   // Expanded여야 끝 이름이 칸 오른쪽 끝에 붙는다. Flexible은 글 폭만큼만 차지해 TextAlign.end가 소용없었다(13회차 실기기)
                   Expanded(
                     child: Text(
                       row.endName ?? '',
-                      style: text.labelSmall,
+                      style: end(row.endClosed),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,

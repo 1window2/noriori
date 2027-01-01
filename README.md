@@ -15,7 +15,7 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 
 <br>
 
-<img src="distribution/readme/en/01-map.webp" width="144" alt="Map with ridden lines in colour and the rest in grey"> <img src="distribution/readme/en/02-routes.webp" width="144" alt="Route candidates between 2 stations with a route map"> <img src="distribution/readme/en/03-rides.webp" width="144" alt="Ride list with upcoming rides and rides logged by train or service"> <img src="distribution/readme/en/04-stats.webp" width="144" alt="Stats with the overall completion rate and nearly complete lines">
+<img src="distribution/readme/en/01-map.webp" width="144" alt="Map of the Kansai area with ridden lines in colour and the rest in grey, 10.5% complete"> <img src="distribution/readme/en/02-spotlight.webp" width="144" alt="Map Spotlight on the Haruka in its line colours from Yasu to Kansai-airport, with the 5 lines it runs on"> <img src="distribution/readme/en/03-station.webp" width="144" alt="Osaka station panel under the map, with services grouped under the Tokaido Main Line"> <img src="distribution/readme/en/04-stats.webp" width="144" alt="Stats with the overall completion rate and nearly complete lines">
 
 </div>
 
@@ -35,12 +35,13 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 - Completion by line, operator, prefecture and year.
 - Badges for completed lines, operators and prefectures, and for station milestones.
 - Lines you have nearly finished, and unridden sections near you.
-- Station pages show each line's official symbol and station number, and the trains that stop there.
+- Map Spotlight shows one line, service or named train in its own colours while the rest of the network fades back. Solo view keeps only one line on the map, with your own rides on it. In both, transfer stations sit on the line itself.
+- The station panel opens in 3 steps, from a short summary to the full page. It shows each line's official symbol and station number, with services grouped under the line they run on, and the trains that stop there.
 - Plain, Standard and Terrain maps, each in light and dark. The railway network and line diagrams work offline. Lakes, rivers, roads, buildings and terrain load when you are online.
 
 ### Ride the past as well
 
-- Every passenger line open on or after 1 January 1950, including those that have since closed: JR and the former JNR, private railways, subways, trams, monorails and cable cars. Data edition 2026-12-30.3 holds 1,211 lines and 15,304 stations.
+- Every passenger line open on or after 1 January 1950, including those that have since closed: JR and the former JNR, private railways, subways, trams, monorails and cable cars. Data edition 2027-01-01.2 holds 1,211 lines and 15,304 stations.
 - Closed track is drawn where it ran, and a station that moved keeps a dot at its old site.
 - Give a ride a date, and stations, distances, transfers and through services follow the network of that day.
 - Transfers follow the operators' own guidance, not just matching station names. Routes can include a walk between 2 stations, such as Karasuma and Shijo in Kyoto.

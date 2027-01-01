@@ -1048,6 +1048,7 @@
     "hint": "Pick 2 stations to log the route as a trip",
     "from": "From",
     "to": "To",
+    "swapEnds": "Swap From and To",
     "choose": "Choose",
     "none": "No connecting route",
     "stationHint": "Station name",

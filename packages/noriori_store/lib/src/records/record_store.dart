@@ -59,9 +59,9 @@ final class RecordStore {
         for (var start = 0; start < rows.length; start += writeChunk) {
           await _db.batch((batch) {
             for (final row in rows.skip(start).take(writeChunk)) {
-              final stamped = _sound(row, trips).stamped(nextStamp(now: at, previous: stamps.of(row)));
+              final stamped = _sound(row, trips).stamped(nextStamp(now: at, previous: stamps[row.key]));
               // 같은 행이 한 변경에 두 번 들어오면 뒤의 것이 앞의 것보다 뒤 시각을 받는다
-              stamps.put(stamped);
+              stamps[stamped.key] = stamped.updatedAt;
               _write(batch, stamped);
               if (stamped is Trip) trips.add(stamped.id);
               written.add(stamped);
@@ -76,6 +76,7 @@ final class RecordStore {
   static const writeChunk = 100;
 
   /// 병합 복원. 시각을 새로 찍지 않는다. 찍으면 옛 파일이 뒤따르는 새 파일을 이긴다.
+  /// 도장이 터무니없이 앞선 새 행만 지금으로 당긴다([settledStamp]).
   ///
   /// 들어온 행 수를 돌려준다. 전체가 한 트랜잭션이라 도중에 죽으면 없던 일이다.
   Future<int> merge(BackupContents contents) => _db.transaction(() async {
@@ -87,9 +88,9 @@ final class RecordStore {
         for (var start = 0; start < all.length; start += writeChunk) {
           await _db.batch((batch) {
             for (final incoming in all.skip(start).take(writeChunk)) {
-              if (!incomingRowWins(local: stamps.of(incoming), incoming: incoming, now: at)) continue;
-              final row = _sound(incoming, trips);
-              stamps.put(row);
+              if (!incomingRowWins(local: stamps[incoming.key], incoming: incoming, now: at)) continue;
+              final row = _sound(settledStamp(incoming, now: at), trips);
+              stamps[row.key] = row.updatedAt;
               _write(batch, row);
               if (row is Trip) trips.add(row.id);
               taken++;
@@ -495,18 +496,18 @@ final class RecordStore {
       row is Ride && row.tripId != null && !trips.contains(row.tripId) ? row.inTrip(null) : row;
 
   /// 지금 있는 행의 `updated_at`을 표마다 한 번에 읽는다.
-  Future<_Stamps> _stampsOf(Iterable<UserRecord> rows) async {
-    final stamps = _Stamps();
-    final wanted = <_Kind, Set<String>>{};
+  Future<Map<RecordKey, int>> _stampsOf(Iterable<UserRecord> rows) async {
+    final stamps = <RecordKey, int>{};
+    final wanted = <RecordKind, Set<String>>{};
     for (final row in rows) {
-      (wanted[_Kind.of(row)] ??= {}).add(row.id);
+      (wanted[row.kind] ??= {}).add(row.id);
     }
     for (final MapEntry(key: kind, value: ids) in wanted.entries) {
       final (TableInfo<Table, Object?> table, GeneratedColumn<String> id, GeneratedColumn<int> stamp) = switch (kind) {
-        _Kind.ride => (_db.rideTable, _db.rideTable.id, _db.rideTable.updatedAt),
-        _Kind.visit => (_db.visitTable, _db.visitTable.id, _db.visitTable.updatedAt),
-        _Kind.trip => (_db.tripTable, _db.tripTable.id, _db.tripTable.updatedAt),
-        _Kind.note => (_db.changeReportTable, _db.changeReportTable.id, _db.changeReportTable.updatedAt),
+        RecordKind.ride => (_db.rideTable, _db.rideTable.id, _db.rideTable.updatedAt),
+        RecordKind.visit => (_db.visitTable, _db.visitTable.id, _db.visitTable.updatedAt),
+        RecordKind.trip => (_db.tripTable, _db.tripTable.id, _db.tripTable.updatedAt),
+        RecordKind.changeNote => (_db.changeReportTable, _db.changeReportTable.id, _db.changeReportTable.updatedAt),
       };
       final list = ids.toList();
       // SQLite는 한 문장의 변수 수에 한도가 있다
@@ -515,7 +516,7 @@ final class RecordStore {
           ..addColumns([id, stamp])
           ..where(id.isIn(list.skip(start).take(_stampChunk)));
         for (final result in await query.get()) {
-          stamps._set(kind, result.read(id)!, result.read(stamp)!);
+          stamps[(kind, result.read(id)!)] = result.read(stamp)!;
         }
       }
     }
@@ -568,29 +569,4 @@ final class TidyReport {
 
   /// 지운 변경 내역 수.
   final int notes;
-}
-
-/// ID는 표 안에서만 하나다. 시각은 표와 ID로 찾는다.
-enum _Kind {
-  ride,
-  visit,
-  trip,
-  note;
-
-  static _Kind of(UserRecord row) => switch (row) {
-        Ride() => ride,
-        Visit() => visit,
-        Trip() => trip,
-        ChangeNote() => note,
-      };
-}
-
-final class _Stamps {
-  final _byKind = <_Kind, Map<String, int>>{};
-
-  int? of(UserRecord row) => _byKind[_Kind.of(row)]?[row.id];
-
-  void put(UserRecord row) => _set(_Kind.of(row), row.id, row.updatedAt);
-
-  void _set(_Kind kind, String id, int stamp) => (_byKind[kind] ??= {})[id] = stamp;
 }

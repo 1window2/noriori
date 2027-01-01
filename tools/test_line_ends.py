@@ -174,6 +174,24 @@ class Seat(unittest.TestCase):
     def test_live_cell_needs_live_donor(self):
         # 토막을 받을 칸이 이미 없어진 칸뿐이면 지금 칸을 자르지 않는다
         out,_,_=self.run_({'m1':self.N,'m2':self.S_},now=['m2']);self.near(out['m2'][0],(0,53))
+class KeepRest(unittest.TestCase):
+    """한 매듭에 두 끝이 모두 든 칸(이름이 갈린 같은 역의 두 노드 사이)은 두 자르기를 더해서 본다"""
+    def test_larger_cut_is_taken_back(self):
+        from line_seat import keep_rest
+        do={('e','a'):(40.0,[]),('e','b'):(50.0,[]),('f','a'):(5.0,[])};self.assertEqual(keep_rest(do,{'e':100.0,'f':30.0}),[(('e','b'),50.0)]);self.assertEqual(sorted(do),[('e','a'),('f','a')])
+        do={('e','a'):(40.0,[]),('e','b'):(40.0,[])};self.assertEqual(keep_rest(do,{'e':100.0}),[]);self.assertEqual(len(do),2)      # 꼭 20 m 남으면 둔다
+        do={('e','a'):(0,[[1,2]]),('e','b'):(90.0,[])};self.assertEqual(keep_rest(do,{'e':105.0}),[])   # 늘이기만 한 끝은 자르기가 아니다
+    def test_cell_between_two_names_survives(self):
+        # 100 m 칸 e가 같은 역의 두 노드 a(y=60)·b(y=45)를 잇는다. 끝마다 보면 60 m·55 m를 남기지만 둘을 자르면 15 m도 남지 않는다
+        import line_seat as L
+        from line_audit import cum,plane
+        def run(ya,yb):
+            shape={'e':ll((0,100),(0,0)),'p':ll((0,900),(0,100)),'q':ll((0,0),(0,-900)),'s':ll((0,100),(0,0),(1,-900)),'t':ll((1,900),(0,100),(0,0))};ends={'e':('a','b'),'p':('z','a'),'q':('b','y'),'s':('a','w'),'t':('v','b')}
+            dots={'a':ll((0,ya))[0],'b':ll((0,yb))[0]};grp=dict(a='g',b='g',z='z',y='y',w='w',v='v')
+            out,log,stay=L.seat_all(shape,ends,grp,{('p','q'):('a',1)},lambda e,n,c:tuple(dots[n]) if n in dots else None,lambda a,b:True,lambda a,b:True,lambda a,b:True,set(shape),lambda a,b,g:False,lambda y,a,b:True)
+            return cum(plane(out['e']))[-1],[(x['node'],x['cut_m']) for x in log if x['edge']=='e'],[(x['node'],x['why'],x['m']) for x in stay if x['edge']=='e']
+        m,log,stay=run(60,50);self.assertAlmostEqual(m,60,delta=.5);self.assertEqual((log,stay),([('a',40.0)],[('b','rest',50.0)]))
+        m,log,stay=run(70,30);self.assertAlmostEqual(m,40,delta=.5);self.assertEqual((sorted(log),stay),([('a',30.0),('b',30.0)],[]))
 class SeatAudit(unittest.TestCase):
     G={'n':'n','a':'a','b':'b','c':'c'};E={'m1':('a','n'),'m2':('n','b'),'k':('n','c')}
     L={'m1':ll((0,900),(0,53)),'m2':ll((0,53),(0,0),(0,-900)),'k':ll((0,0),(300,-300))}
@@ -187,6 +205,26 @@ class SeatAudit(unittest.TestCase):
         self.assertEqual([(x['edges'],x['gap_m'],x['now']) for x in got],[(['m1','k'],53.0,1)])
         self.assertEqual(ride_gaps(self.L,self.L,self.E,self.G,r,lambda a,b:True,[dict(edge='m1',node='n',drawn=ll((0,53),(0,0)))]),[])
         self.assertEqual(ride_gaps(self.L,self.L,self.E,self.G,r,lambda a,b:False),[])
+    def test_ride_gap_uses_the_shared_node(self):
+        # 옛 자리 o와 새 자리 n은 한 역 묶음이고 칸 w가 둘을 잇는다. w와 m은 n에서 닿는데, 묶음으로만 고르면 o 쪽 끝에서 재어 60 m 빈 것으로 보인다 (東青山)
+        import sqlite3
+        from line_gaps import rides
+        from line_seat import ride_gaps
+        def gap(ends,line,order):
+            m=sqlite3.connect(':memory:');m.executescript('''create table node(id,group_id);create table edge(id,from_node,to_node);create table route_edge(route_id,edge_id,seq);create table route_stop(route_id,node_id,seq);create table edge_attr(edge_id,valid_to);
+            create table route_link(route_id,seq,other_route_id,side,other_node,next_stop_node,terminal_node,valid_to,kind);create table service_part(service_id,edition,route_id,from_node,to_node,seq);create table service_edition(service_id,edition,valid_to);
+            create table named_train_part(train_id,edition,path,route_id,from_node,to_node,seq);create table named_train_edition(train_id,edition,valid_to);create table through_corridor_part(corridor_id,route_id,from_node,to_node,seq);create table through_corridor(id,valid_to);''')
+            g={'o':'g','n':'g','z':'z'};m.executemany('insert into node values(?,?)',g.items());m.executemany('insert into edge values(?,?,?)',[(e,*v) for e,v in ends.items()])
+            m.executemany('insert into route_edge values(?,?,?)',[('r',e,i) for i,e in enumerate(order)]);r=rides(m);self.assertEqual([n for n,_ in r.values()],['n'])
+            return ride_gaps(line,line,ends,g,r,lambda a,b:True)
+        W,M=ll((0,900),(0,0)),ll((0,0),(0,-900))
+        for a,b in (('w','x'),('x','w')):
+            for w,wl in ((('o','n'),W),(('n','o'),W[::-1])):
+                for x,xl in ((('n','z'),M),(('z','n'),M[::-1])):self.assertEqual(gap({'w':w,'x':x},{'w':wl,'x':xl},(a,b)),[])
+        # 칸의 방향도 그 노드로 정한다: w의 n 쪽 끝이 x의 토막 한가운데에 닿는다. 묶음만 보면 w를 o 쪽 끝부터 읽어 40 m로 잰다
+        self.assertEqual(gap({'w':('o','n'),'x':('n','z')},{'w':W,'x':ll((-40,-3),(900,-3))},('w','x')),[])
+        # 정말 빈 곳은 그대로 센다
+        self.assertEqual([x['gap_m'] for x in gap({'w':('o','n'),'x':('n','z')},{'w':W,'x':ll((0,-30),(0,-900))},('w','x'))],[30.0])
     def test_lost_track_is_reported(self):
         from line_seat import lost
         cut=dict(self.L,m2=ll((0,0),(0,-900)));self.assertEqual({x['edge'] for x in lost(self.L,cut,self.E,self.G,lambda a,b:True)},{'m2'})

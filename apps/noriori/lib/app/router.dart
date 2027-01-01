@@ -413,7 +413,7 @@ class _TabShell extends ConsumerWidget {
                           Icon(
                             icon,
                             size: 23,
-                            color: index == shell.currentIndex ? tokens.text : tokens.textClosed,
+                            color: index == shell.currentIndex ? tokens.text : tokens.textMuted,
                           ),
                           Text(
                             label,
@@ -421,7 +421,7 @@ class _TabShell extends ConsumerWidget {
                               fontWeight: index == shell.currentIndex
                                   ? FontWeight.w700
                                   : FontWeight.w400,
-                              color: index == shell.currentIndex ? tokens.text : tokens.textClosed,
+                              color: index == shell.currentIndex ? tokens.text : tokens.textMuted,
                             ),
                           ),
                         ],

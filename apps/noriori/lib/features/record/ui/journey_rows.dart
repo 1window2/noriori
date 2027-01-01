@@ -537,7 +537,7 @@ class JourneyHead extends ConsumerWidget {
         fixed: fixed,
         planned: planned,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(fontFeatures: tabularFigures),
-        plannedColor: tokens.linePlanned,
+        plannedColor: tokens.linePlannedText,
         fixedColor: status == null ? null : tokens.noticeSuspended.title,
       ),
       onTap: picking ? onPick : onTap,

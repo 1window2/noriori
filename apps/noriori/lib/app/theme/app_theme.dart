@@ -74,7 +74,8 @@ ThemeData appTheme(Brightness brightness) {
     surfaceContainer: t.paper,
     surfaceContainerHigh: t.paper,
     surfaceContainerHighest: t.land,
-    outline: t.hairline,
+    // 누를 수 있는 테두리(테두리 단추·입력 칸)다. 구분선 색(대비 1.25)은 바탕에 묻혀 단추로 보이지 않아 3:1을 넘는 색을 쓴다
+    outline: t.textClosed,
     outlineVariant: t.hairline,
     inverseSurface: t.text,
     onInverseSurface: t.surface,
@@ -107,7 +108,7 @@ ThemeData appTheme(Brightness brightness) {
     bodySmall: size(base.bodySmall, 12, FontWeight.w400, t.textMuted),
     labelLarge: size(base.labelLarge, 15, FontWeight.w700, t.text),
     labelMedium: size(base.labelMedium, 13, FontWeight.w500, t.textMuted),
-    labelSmall: size(base.labelSmall, 11, FontWeight.w400, t.textClosed),
+    labelSmall: size(base.labelSmall, 11, FontWeight.w400, t.textMuted),
   );
   return ThemeData(
     brightness: brightness,
@@ -146,18 +147,30 @@ ThemeData appTheme(Brightness brightness) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: buttonMinSize)),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: buttonMinSize)),
-    // 꺼진 스위치의 테와 손잡이는 구분선 색(outline)이 아니라 흐린 글자색이다. 구분선 색은 종이 바탕에 묻혀 스위치가 없는 듯 보였다.
+    // 꺼진 스위치의 테와 손잡이는 outline과 같은 흐린 글자색(textClosed)이다. 구분선 색(outlineVariant)은 종이 바탕에 묻혀 스위치가 없는 듯 보인다.
     // 막힌 스위치와 켜진 스위치는 기본 규칙(null) 그대로다
     switchTheme: SwitchThemeData(
       thumbColor: _switchOff(t.textClosed),
       trackOutlineColor: _switchOff(t.textClosed),
     ),
+    // 파랑은 탄 구간과 기록 동작에만 쓴다 (DESIGN §7.1). 해를 고르는 막대는 먹색이다
+    sliderTheme: SliderThemeData(
+      activeTrackColor: t.text,
+      inactiveTrackColor: t.track,
+      thumbColor: t.text,
+      overlayColor: t.text.withValues(alpha: .12),
+      activeTickMarkColor: t.surface.withValues(alpha: .5),
+      inactiveTickMarkColor: t.textClosed,
+    ),
+    // 돌림 표시는 바탕 고리 없이 그대로 둔다
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: t.lineRidden, linearTrackColor: t.track),
     dialogTheme: DialogThemeData(backgroundColor: t.paper),
     // 손잡이를 둔 시트는 지도 첫 화면의 이어서 타기 시트와 같은 손잡이다
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: t.paper, dragHandleColor: t.track, dragHandleSize: const Size(36, 4)),
     listTileTheme: ListTileThemeData(
       titleTextStyle: text.titleMedium,
       subtitleTextStyle: text.bodySmall,
+      leadingAndTrailingTextStyle: text.labelMedium?.copyWith(fontFeatures: tabularFigures),
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
     ),
     snackBarTheme: SnackBarThemeData(

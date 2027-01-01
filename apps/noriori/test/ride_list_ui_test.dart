@@ -13,6 +13,7 @@ import 'package:noriori/app/record_names.dart';
 import 'package:noriori/app/router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/app/widgets/nav_tile.dart';
 import 'package:noriori/app/widgets/tab_title.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
@@ -398,7 +399,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(_row('시부야'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, t.delete));
+        await tester.tap(find.widgetWithText(TextButton, t.delete));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('confirm-delete')));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -442,11 +443,12 @@ void main() {
   });
 
   group('필터·정렬', () {
-    testWidgets('필터 팝업: 취소는 버리고 확인은 걸고 초기화는 되돌린다. 깔때기가 차고 강조색이 된다', (tester) async {
+    testWidgets('필터 팝업: 취소는 버리고 확인은 걸고 초기화는 되돌린다. 깔때기가 차고 먹색에 점이 붙는다', (tester) async {
       await _pump(tester, _listHome(), overrides: _rides(const [_a, _b, _c]));
-      final accent = Theme.of(tester.element(find.byType(RecordListScreen))).colorScheme.primary;
+      const dot = ValueKey('query-active-dot');
       expect(find.byIcon(Icons.filter_alt_outlined), findsOneWidget);
       expect(find.byIcon(Icons.filter_alt), findsNothing);
+      expect(find.byKey(dot), findsNothing);
 
       Future<void> open() async {
         await tester.tap(find.byWidgetPredicate((w) => w is IconButton && (w.tooltip == '필터' || w.tooltip == '필터 적용 중')));
@@ -477,7 +479,8 @@ void main() {
       await tester.tap(find.text('확인'));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.filter_alt), findsOneWidget);
-      expect(tester.widget<Icon>(find.byIcon(Icons.filter_alt)).color, accent);
+      expect(tester.widget<Icon>(find.byIcon(Icons.filter_alt)).color, AppTokens.light.text);
+      expect(find.byKey(dot), findsOneWidget);
       expect(find.byTooltip('필터 적용 중'), findsOneWidget);
       expect(_row('시부야'), findsNothing, reason: 'JR 외 기록이 빠진다');
       expect(_row('신주쿠'), findsOneWidget);
@@ -510,6 +513,8 @@ void main() {
       await _pump(tester, _listHome(), overrides: [..._rides([_a, _b]), rideSearchIndexProvider.overrideWith((ref) async => const RideSearchIndex())]);
       await tester.tap(find.byIcon(Icons.search));
       await tester.pumpAndSettle();
+      final field = tester.getRect(find.byType(TextField));
+      expect((field.left, field.right), (pageGutter, 360 - pageGutter), reason: '검색 칸도 화면 여백에 선다');
       await tester.enterText(find.byType(TextField), '없는역');
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
@@ -523,10 +528,11 @@ void main() {
 
     testWidgets('정렬 팝업: 거리 오름차순은 거리 없는 기록을 맨 아래에 두고, 초기화는 탑승일자 내림차순이다', (tester) async {
       await _pump(tester, _listHome(), overrides: _rides(const [_a, _b, _c]));
-      final accent = Theme.of(tester.element(find.byType(RecordListScreen))).colorScheme.primary;
+      const dot = ValueKey('query-active-dot');
       // 기본: 탑승일자 내림차순, 날짜 모름은 맨 아래
       expect(_top(_row('신주쿠')) < _top(_row('시부야')) && _top(_row('시부야')) < _top(_row('도쿄')), isTrue);
-      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert)).color, isNot(accent));
+      expect(find.byIcon(Icons.swap_vert), findsOneWidget);
+      expect(find.byKey(dot), findsNothing);
 
       await tester.tap(find.byTooltip('정렬'));
       await tester.pumpAndSettle();
@@ -538,7 +544,8 @@ void main() {
       await tester.tap(find.text('확인'));
       await tester.pumpAndSettle();
       expect(_top(_row('시부야')) < _top(_row('신주쿠')) && _top(_row('신주쿠')) < _top(_row('도쿄')), isTrue);
-      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert)).color, accent);
+      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert_circle)).color, AppTokens.light.text);
+      expect(find.byKey(dot), findsOneWidget);
 
       // 취소는 그대로 둔다
       await tester.tap(find.byTooltip('정렬 변경됨'));
@@ -554,7 +561,8 @@ void main() {
       await tester.tap(find.text('확인'));
       await tester.pumpAndSettle();
       expect(_top(_row('신주쿠')) < _top(_row('시부야')) && _top(_row('시부야')) < _top(_row('도쿄')), isTrue);
-      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert)).color, isNot(accent));
+      expect(find.byIcon(Icons.swap_vert), findsOneWidget);
+      expect(find.byKey(dot), findsNothing);
     });
 
     testWidgets('검색: 돋보기로 열어 칠 때마다 거르고, 구간 안의 역 이름(다른 언어)으로도 찾고, X로 닫으면 지운다', (tester) async {

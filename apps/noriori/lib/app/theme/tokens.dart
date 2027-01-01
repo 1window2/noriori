@@ -28,6 +28,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.textPassing,
     required this.routeNeutral,
     required this.hairline,
+    required this.mapEdge,
     required this.track,
     required this.lineUnridden,
     required this.lineClosedUnridden,
@@ -83,6 +84,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     textPassing: Color(0xFF8C8F93),
     routeNeutral: Color(0xFF4F5A66),
     hairline: Color(0xFFE6DFD1),
+    mapEdge: Color(0xFFE6DFD1),
     track: Color(0xFFDDD6C7),
     lineUnridden: Color(0xFF7A7F86),
     lineClosedUnridden: Color(0xFFA2988A),
@@ -138,6 +140,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     textPassing: Color(0xFF666C75),
     routeNeutral: Color(0xFFC3C9D1),
     hairline: Color(0xFF333A44),
+    mapEdge: Color(0xFF434C58),
     track: Color(0xFF3A414C),
     lineUnridden: Color(0xFF8A919B),
     lineClosedUnridden: Color(0xFF666E7A),
@@ -203,6 +206,9 @@ final class AppTokens extends ThemeExtension<AppTokens> {
 
   /// 구분선.
   final Color hairline;
+
+  /// 지도 위에 뜬 판·칩과 지도 아래 패널의 테. 라이트는 구분선과 같고, 다크는 그림자가 묻히는 만큼 구분선보다 밝다.
+  final Color mapEdge;
 
   /// 진행률 막대의 바탕.
   final Color track;

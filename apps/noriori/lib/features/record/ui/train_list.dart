@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart' show TrainDays;
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -151,7 +152,7 @@ class LineTrainsLink extends ConsumerWidget {
     final trains = ref.watch(lineTrainsProvider(lineId)).value;
     return ListTile(
       key: const ValueKey('line-trains'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
       title: Text(context.t.train.onLine(n: count)),
       trailing: const Icon(Icons.chevron_right),
       onTap: trains == null
@@ -205,7 +206,6 @@ class _TrainSheetState extends State<_TrainSheet> {
           ),
           if (kinds.length > 1)
             FilterPillRow(
-              left: 24,
               pills: [
                 FilterPill(label: t.train.all(n: widget.trains.length), selected: _kind == null, onTap: () => setState(() => _kind = null)),
                 for (final kind in kinds)
