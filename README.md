@@ -15,7 +15,7 @@ English · [한국어](docs/README.ko.md) · [日本語](docs/README.ja.md)
 
 <br>
 
-<img src="distribution/readme/en/01-map.webp" width="144" alt="Map with ridden lines in colour and the rest in grey"> <img src="distribution/readme/en/02-routes.webp" width="144" alt="Route candidates between 2 stations with a route map"> <img src="distribution/readme/en/03-rides.webp" width="144" alt="Ride list with upcoming rides and rides logged by train or service"> <img src="distribution/readme/en/04-stats.webp" width="144" alt="Stats with the overall completion rate and nearly complete lines">
+<img src="distribution/readme/en/01-map.webp" width="144" alt="Map of the Kansai area with ridden lines in colour and the rest in grey, 10.5% complete"> <img src="distribution/readme/en/02-spotlight.webp" width="144" alt="Map Spotlight on the Haruka in its line colours from Yasu to Kansai-airport, with the 5 lines it runs on"> <img src="distribution/readme/en/03-station.webp" width="144" alt="Osaka station panel under the map, with services grouped under the Tokaido Main Line"> <img src="distribution/readme/en/04-stats.webp" width="144" alt="Stats with the overall completion rate and nearly complete lines">
 
 </div>
 

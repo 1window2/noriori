@@ -15,7 +15,7 @@
 
 <br>
 
-<img src="../distribution/readme/ja/01-map.webp" width="144" alt="乗車済みの路線を色で、未乗車の路線を灰色で描いた地図"> <img src="../distribution/readme/ja/02-routes.webp" width="144" alt="2駅間の経路候補と経路図"> <img src="../distribution/readme/ja/03-rides.webp" width="144" alt="乗車予定と、列車・運行系統で残した記録が並ぶ乗車記録の一覧"> <img src="../distribution/readme/ja/04-stats.webp" width="144" alt="全体の乗車率と、もうすぐ完乗の路線を示す統計">
+<img src="../distribution/readme/ja/01-map.webp" width="144" alt="関西の乗車済み路線を色で、未乗車の路線を灰色で描いた地図と乗車率10.5%"> <img src="../distribution/readme/ja/02-spotlight.webp" width="144" alt="野洲から関西空港までのはるかの経路を路線色で示す地図のスポットライトと、走行する5路線"> <img src="../distribution/readme/ja/03-station.webp" width="144" alt="地図の下に開いた大阪駅のパネルと、東海道本線の下にまとめた運行系統"> <img src="../distribution/readme/ja/04-stats.webp" width="144" alt="全体の乗車率と、もうすぐ完乗の路線を示す統計">
 
 </div>
 

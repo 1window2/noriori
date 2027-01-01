@@ -15,7 +15,7 @@
 
 <br>
 
-<img src="../distribution/readme/ko/01-map.webp" width="144" alt="탄 노선은 색으로, 나머지는 회색으로 그린 지도"> <img src="../distribution/readme/ko/02-routes.webp" width="144" alt="두 역 사이의 경로 후보와 경로 그림"> <img src="../distribution/readme/ko/03-rides.webp" width="144" alt="예정 기록과 열차·운행 계통으로 남긴 기록이 있는 탑승 기록 목록"> <img src="../distribution/readme/ko/04-stats.webp" width="144" alt="전체 비율과 곧 완주할 노선을 보여 주는 통계">
+<img src="../distribution/readme/ko/01-map.webp" width="144" alt="간사이 지역에서 탄 노선은 색으로, 나머지는 회색으로 그린 지도와 완주율 10.5%"> <img src="../distribution/readme/ko/02-spotlight.webp" width="144" alt="야스에서 간사이 공항까지 하루카의 경로를 노선 색으로 보여 주는 지도 스포트라이트와 지나는 5개 노선"> <img src="../distribution/readme/ko/03-station.webp" width="144" alt="지도 아래에 열린 오사카역 패널과 도카이도 본선 아래에 묶인 운행 계통"> <img src="../distribution/readme/ko/04-stats.webp" width="144" alt="전체 비율과 곧 완주할 노선을 보여 주는 통계">
 
 </div>
 
