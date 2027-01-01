@@ -80,6 +80,16 @@ class Place(unittest.TestCase):
     def test_rows_of_own_line_first(self):
         r=[('l1',1),(None,2),('l2',3)];self.assertEqual(linestop.pick(r,{'l2'}),[('l2',3)]);self.assertEqual(linestop.pick(r,{'l9'}),[(None,2)]);self.assertEqual(linestop.pick(r[:1],{'l9'}),r[:1])
     def test_keys_do_not_meet(self):self.assertEqual([linestop.key(n,e) for n in (1,2) for e in (0,1)],[2,3,4,5])
+class Contract(unittest.TestCase):
+    """노선이 빈 승강장 행은 제 행이 없는 나머지 노선의 자리다. linestop.pick, gen_tiles의 on_own_line·pspan, check_geometry의 platform_closed, 앱(core spotlight.dart)이 함께 지킨다 (DESIGN §7.2 표 4·§7.5)"""
+    ROWS=[(None,'rest'),('l1','one'),('l2','two')]
+    def test_own_row_then_rest_row(self):
+        got=lambda *l:[r[1] for r in linestop.pick(self.ROWS,set(l))]
+        self.assertEqual([got('l1'),got('l2'),got('l8'),got('l9')],[['one'],['two'],['rest'],['rest']])
+        self.assertEqual(got('l1','l8'),['one'])        # 때에 따라 두 노선의 것이던 칸은 제 행이 있는 노선의 자리다
+        self.assertEqual(got('l1','l2'),['one','two'])
+    def test_row_order_does_not_matter(self):
+        for r in (self.ROWS,self.ROWS[::-1]):self.assertEqual(linestop.pick(r,{'l9'}),[(None,'rest')])
 class Years(unittest.TestCase):
     def test_overlap(self):
         self.assertEqual(linestop.years(('1950-04-01','ongoing'),[('1960-01-01','9999')]),dict(closed=0,fy=1960,ty=9999))
@@ -127,6 +137,25 @@ class Nation(unittest.TestCase):
         far=[v for f in (self.rail,self.osmf) for k,v in f['far'].items() if k//2 in f['edges']]
         for name,f in ((RAIL,self.rail),(OSM,self.osmf)):print(name,'linestop',' '.join(f'z{z}:{sum(f["at"][z].values())}' for z in range(linestop.MINZ,linestop.MAXZ+1)))
         print(f'제 선까지 가장 먼 점 {max(far):.3f} m, 선 없는 칸의 점 {len(self.want)-len(far)}')
+    def test_platform_without_line_is_the_rest(self):
+        """모든 환승역에서: 서는 노선은 제 행이나 빈 행 가운데 하나에만 들고, 빈 행은 나머지 노선이 있을 때만 있으며, 타일의 승강장 점은 그 노선들이 다 끝났을 때만 폐선이다"""
+        q=lambda s:self.m.execute(s).fetchall();rows=collections.defaultdict(list);ends=collections.defaultdict(dict)
+        for h,c,n,l in q('select hub_id,cluster_id,node_id,line_id from station_platform'):rows[n].append((l,(h,c)))
+        for n,l,t in q("select s.node_id,r.line_id,max(case when s.valid_to='ongoing' then '9999' else s.valid_to_hi end) from route_stop s join route r on r.id=s.route_id where s.is_stop=1 group by 1,2"):ends[n][l]=t
+        stray=[];idle=[];shut=collections.defaultdict(list)
+        for n,rs in rows.items():
+            owned={l for l,_ in rs if l};served=collections.defaultdict(list)
+            for l,t in ends[n].items():
+                got=linestop.pick(rs,{l})
+                if {r[0] for r in got}!={l if l in owned else None}:stray.append((n,l,got))
+                for r in got:served[r].append(t)
+            for r in rs:
+                if r[0] is None and not served[r]:idle.append(n)
+                # 그 노드에 서지 않는 노선의 행은 노드 전체로 본다
+                shut[r[1]].append(max(served[r] or ends[n].values(),default='9999')!='9999')
+        self.assertEqual((stray[:5],idle[:5]),([],[]));self.assertGreater(sum(l is None for rs in rows.values() for l,_ in rs),500)
+        tile={(p['sh'],p['c']):p['closed'] for f in (self.rail,self.osmf) for p in map(dict,f['seen']['platform'])}
+        self.assertEqual({k:v for k,v in tile.items() if v!=int(all(shut[k]))},{});self.assertEqual(set(tile),set(shut))
     def test_points_without_line_are_zero_km(self):
         for f in (self.rail,self.osmf):
             for k in f['props']:

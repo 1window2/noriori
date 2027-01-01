@@ -1,6 +1,6 @@
 {
 "설명": "판 사이에 사라진 환승 키·환승 쌍 감시(audit_db K172). 사유가 없는 사라짐은 경고",
-"판": "2026-12-30.3",
+"판": "2027-01-01.2",
 "사유": {
 "r_uehommachishimoajiharacho_line|n_uehonmachi_6_chome|l_osaka_line": "9회차 L 같은 상대 환승은 근거가 센 역 한 곳(결정 기록 판 2026-11-16.1 L)",
 "n_daimon_toden|n_hamamatsucho": "환승 쌍 대조 2026-12-23(사용자 결정: 사업자 공식 안내, 지난 쌍은 문서): 大門–浜松町는 근거가 없어 뺌(docs/research/transfer-pairs-out.csv)",
@@ -680,6 +680,7 @@
 "r_gifushinai_line|n_gifu_yanagase|l_minomachi_line",
 "r_gifushinai_line|n_shin_gifu_ekimae|l_kakamigahara_line",
 "r_gifushinai_line|n_shin_gifu_ekimae|l_nagoya_main_line",
+"r_gifushinai_line|n_tetsumeicho|l_minomachi_line",
 "r_ginza_line|n_akasaka_mitsuke|l_aoyama_line",
 "r_ginza_line|n_akasaka_mitsuke|l_hanzomon_line",
 "r_ginza_line|n_akasaka_mitsuke|l_marunouchi_line",

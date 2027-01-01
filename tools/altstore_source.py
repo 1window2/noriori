@@ -2,10 +2,11 @@
 # AltStore·SideStore 소스(altstore.json)를 GitHub Releases에서 만든다. 릴리스 워크플로가 새 판을 올릴 때마다 다시 만든다
 # 소스 주소는 https://github.com/<저장소>/releases/latest/download/altstore.json 하나로 고정이다. 앱이 이 주소를 새로 읽어 업데이트를 알린다
 #   gh api repos/<저장소>/releases --paginate --slurp > releases.json
-#   python3 -I tools/altstore_source.py releases.json altstore.json
+#   python3 -I tools/altstore_source.py [--tag <태그>] releases.json altstore.json   (--tag: 아직 초안인 그 태그의 릴리스도 공개된 것처럼 넣는다)
 #   python3 -I tools/altstore_source.py --check-build <빌드> <태그> releases.json   (태그 전 검사: 빌드 번호, 그 판의 영어 노트, 그림·권한)
 #   python3 -I tools/altstore_source.py --check [releases.json]                    (자체 점검: 만든 소스가 두 앱의 형식에 맞는가)
-# 버전마다 IPA 파일 이름은 noriori-<버전>-b<빌드>.ipa 다. 초안과 사전 릴리스는 넣지 않는다
+# 버전마다 IPA 파일 이름은 noriori-<버전>-b<빌드>.ipa 다. 초안과 사전 릴리스는 넣지 않는다.
+# 릴리스 워크플로는 초안에 IPA와 이 소스까지 다 올린 뒤에 공개한다. 그래서 지금 올리는 태그의 초안만 --tag로 받아 공개 뒤의 주소로 적는다
 #
 # 글은 모두 영어이고 저장소의 파일에서 온다(distribution/altstore/). 릴리스 본문(한국어 Markdown)은 읽지 않는다
 #   description.txt          앱 설명. notes/<버전>.txt  판마다의 새 소식
@@ -92,6 +93,17 @@ def static_checks(version):
     if w!=h:fail(f'아이콘이 정사각형이 아닙니다: {w}×{h}')
     permissions()
 
+def as_public(r):
+    """초안 r이 공개된 뒤의 모습. GitHub은 초안의 쪽과 파일에 임시 주소(untagged-…)를 주고 published_at을 비워 둔다"""
+    base=f"https://github.com/{repo()}/releases";tag=r['tag_name']
+    assets=[dict(a,browser_download_url=f"{base}/download/{tag}/{a['name']}") for a in r.get('assets',[])]
+    return dict(r,draft=False,html_url=f'{base}/tag/{tag}',published_at=r.get('published_at') or r.get('created_at') or '',assets=assets)
+def publishing(releases,tag):
+    """태그 tag의 초안을 공개된 것으로 바꾼 목록. 그 판의 IPA가 꼭 하나 있어야 한다(목록이 늦거나 IPA를 안 올렸으면 새 판이 빠진 소스가 나간다)"""
+    out=[as_public(r) if r.get('draft') and r.get('tag_name')==tag else r for r in releases]
+    n=sum(v['version']==tag_version(tag) for v in versions([r for r in out if r.get('tag_name')==tag]))
+    if n!=1:fail(f'{tag} 릴리스의 IPA가 하나여야 하는데 {n}개입니다')
+    return out
 def versions(releases,pre=False):
     # 소스에는 정식 릴리스만 넣는다. 빌드 번호 검사(--check-build)는 시험판(pre-release) IPA도 센다
     o=[]
@@ -238,6 +250,9 @@ if __name__=='__main__':
         print('AltStore 소스 점검 통과',[v['version'] for v in app['versions']],
               '스크린숏',[f"{s['width']}x{s['height']}" for s in app['screenshots']['iphone']],
               '권한',list(app['appPermissions']['privacy']));sys.exit(0)
-    out=validate(source(load(args[0])))
+    tag=None
+    if args and args[0]=='--tag':tag,args=args[1],args[2:]
+    releases=load(args[0])
+    out=validate(source(publishing(releases,tag) if tag else releases))
     with open(args[1],'w',encoding='utf-8') as f:json.dump(out,f,ensure_ascii=False,indent=1)
     print('AltStore 소스',[v['version'] for v in out['apps'][0]['versions']])

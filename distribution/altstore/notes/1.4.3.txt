@@ -1,0 +1,26 @@
+Fixes for Map Spotlight, single-line view and backups, and the same line ends wherever a line appears.
+
+IMPROVED
+
+Map and Spotlight
+• The stop count on the Spotlight card leaves out closed stations, such as on the Chikuhi and Tohoku Main Lines
+• When you come from a closed station, or one on a closed section, Spotlight marks it as closed instead of as a stop
+• The ring around the station you came from always has a dot inside as you zoom
+• Names of closed transfer stations no longer cover stations open today, and a tap picks the open station first
+• A closed station you have ridden to shows its ring as soon as it appears
+• The search bar and filter chips have a thin outline, so they stand out from the map
+
+Lines
+• A line shows the same ends in its details, the line list, single-line view and Spotlight, such as Tokyo and Morioka for the Tohoku Main Line
+• The strip in line details covers only the sections in use today, so it matches the percentage
+• Single-line view fits the stations open today when closed stations are hidden
+
+FIXED
+
+Rides and Backups
+• Changing a ride's date no longer keeps the network day chosen for the old date
+• A broken future timestamp in an imported backup can no longer spoil later backups
+• Data updates check for enough free space more carefully
+
+Data Edition 2027-01-01.2
+• The same lines, stations and track as 2027-01-01.1, rebuilt with stricter map checks

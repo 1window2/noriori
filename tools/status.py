@@ -5,6 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import FLOOR,ovr,dhi
 from common import open_ro
+import schema
 # 원천 대조 값(audit_ext, gen_report, n_totals)은 로컬에만 있다. 없으면 그 줄을 빼고 알린다
 # --check: 문서를 쓰지 않고 지금 문서가 빌드 결과와 같은지만 알린다(tools/all.sh 끝. 9회차 DB-19: 문서 수치가 판과 달라진 채 남았음)
 CHECK='--check' in sys.argv
@@ -39,6 +40,9 @@ L=collections.Counter()
 TYPE={'rail':'일반 철도','tram':'노면전차','subway':'지하철','monorail':'모노레일','agt':'신교통','guideway_bus':'가이드웨이 버스','maglev':'자기부상','cable':'강삭','trolley':'트롤리','bus':'버스'}
 for t,c in m.execute('select type,count(*) from line group by 1'):L[t]=c
 closed=one("select count(*) from line l where not exists(select 1 from edge_attr a where a.line_id=l.id and a.valid_to='ongoing')")
+# 앱 팩에 드는 노선에서 도로를 달리는 버스 구간(type bus)을 뺀 수. 화물 전용 노선은 팩에 없다
+hid=schema.hidden_ids(m).get('line',())
+public_lines=sum(t!='bus' and i not in hid for i,t in m.execute('select id,type from line'))
 est=n.execute("select count(*) from name where lang='ko' and source='estimated'").fetchone()[0]
 wk=ver.get('위키 km 대조')
 nm_=ver.get('현행 역 이름')
@@ -61,6 +65,7 @@ out=f"""# noriori DB 현황
 | 사업자 | {rep['operators']} |
 | 노선 | {rep['lines']} (현행 {rep['lines']-closed}, 현행 멤버십 없음 {closed}) |
 | 계통 | {rep['routes']} |
+| 앱에 실은 노선(README의 노선 수) / 운행 계통 | {public_lines} / {one('select count(*) from service')} |
 | 노드 | {rep['nodes']} (공개 {rep['public_nodes']}) |
 | edge | {rep['edges']} |
 | 사건 | {rep['events']} |

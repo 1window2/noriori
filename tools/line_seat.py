@@ -129,6 +129,16 @@ def seat(cells,together,tied,same,free,now,linked=lambda a,b:False,during=lambda
             if best:
                 (l,*_),u,w,y,z=best;s,o=do.get(u,(0,[]));do[u]=(s,y+o);line[u]=y+line[u];grown|={u,z};stay.append(dict(edge=u,why='link',m=l,by=w))
     return do,log,stay
+def keep_rest(do,size):
+    """한 매듭에 두 끝이 모두 든 칸의 두 자르기를 함께 본다. seat는 끝마다 REST를 남기지만 둘을 더하면 칸이 사라질 수 있다. 남는 길이가 REST보다 짧으면 더 긴 쪽을 무른다.
+    do: (칸, 노드) -> (앞에서 자를 m, 앞에 붙일 점들), size: 칸 -> 길이 m. do를 고치고 무른 것 [((칸, 노드), m)]을 돌려준다"""
+    by={};back=[]
+    for k in sorted(do):
+        if do[k][0]>0:by.setdefault(k[0],[]).append(k)
+    for e,ks in sorted(by.items()):
+        if len(ks)==2 and size[e]-sum(do[k][0] for k in ks)<REST:
+            k=max(ks,key=lambda k:(do[k][0],k));back.append((k,do.pop(k)[0]))
+    return back
 def seat_all(shape,ends,grp,rides,dot,together,same,free,now,linked,during):
     """전국의 칸 경계를 역 점에 맞춘 새 선 (칸 -> 선, 역마다의 기록, 역마다 자르지 못한 칸). 역 노드마다 그 노드의 칸과, 이름이 갈린 같은 역의 다른 노드에서 이어 타는 칸을 함께 본다.
     shape: 칸 -> 선(앞 노드에서 뒤 노드로), dot(e, n, 선): 그 칸의 그 역 점 (경도, 위도) 또는 None"""
@@ -162,6 +172,9 @@ def seat_all(shape,ends,grp,rides,dot,together,same,free,now,linked,during):
                 if q:cells[e,n]=(c,q)
         if len(cells)<2:continue
         new,l,s=seat(cells,pair(together),tied,pair(same),pair(free),{x for x in cells if x[0] in now},lambda a,b:a[0]!=b[0] and linked(a[0],b[0],grp[a[1]]),lambda y,a,b:during(y[0],a[0],b[0]))
+        back=keep_rest(new,{e:cum(plane(out[e]))[-1] for e,_ in new})
+        if back:
+            gone={k for k,_ in back};l=[x for x in l if x['edge'] not in gone];s=[x for x in s if x['edge'] not in gone]+[dict(edge=k,why='rest',m=round(v,1)) for k,v in back]
         log+=[dict(x,node=x['edge'][1],edge=x['edge'][0],to=[y for y,_ in x['to']]) for x in l];stay+=[dict(x,node=x['edge'][1],edge=x['edge'][0],**({'by':x['by'][0]} if x.get('by') else {})) for x in s]
         for e,n in sorted(new):
             c=done(out[e] if ends[e][0]==n else out[e][::-1],new[e,n]);out[e]=c if ends[e][0]==n else c[::-1]
@@ -199,7 +212,8 @@ def ride_gaps(line,source,ends,grp,rides,together,branch=(),least=LINK_MAX):
     out=[]
     for (a,b),(n,now) in sorted(rides.items()):
         if a not in line or b not in line or not together(a,b):continue
-        f=lambda X,e:X[e] if grp[ends[e][0]]==grp[n] else X[e][::-1]
+        # 그 노드에 닿는 끝이 먼저고, 없으면 같은 역 묶음의 끝이다. 두 끝이 한 묶음인 칸은 묶음만 보면 반대쪽 끝에서 잰다
+        f=lambda X,e:X[e] if ends[e][0]==n or n not in ends[e] and grp[ends[e][0]]==grp[n] else X[e][::-1]
         g=near_m(f(line,a),f(line,b))
         if g>least:
             for x in branch:

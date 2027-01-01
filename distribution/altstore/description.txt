@@ -20,6 +20,16 @@ Multi-Line Trips
 • Transfers follow official operator guidance, including walks between stations
 • Rides logged together stay grouped and can be edited as one
 
+Map Spotlight & Solo View
+• See one line, service or named train in its own colours while the rest of the network fades back
+• Keep only one line on the map, with your own rides on it
+• Transfer stations sit on the line you are looking at
+
+Station Panel
+• Opens in 3 steps, from a short summary to the full page
+• Services are grouped under the line they run on
+• Official line symbols and station numbers, and the trains that stop there
+
 Maps & Line Diagrams
 • Plain, Standard and Terrain maps, each in light and dark
 • The railway network and line diagrams work offline

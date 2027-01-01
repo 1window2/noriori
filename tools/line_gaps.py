@@ -94,7 +94,8 @@ def rides(m):
     live={e for e,in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")}
     def add(a,b,now):
         if a is None or b is None or a==b or ends[a][0]==ends[a][1] or ends[b][0]==ends[b][1]:return
-        n=next((x for x in ends[a] for y in ends[b] if grp[x]==grp[y]),None)
+        # 두 칸이 함께 닿는 노드가 먼저다. 두 끝이 한 역 묶음인 칸(옛 자리와 새 자리 사이)을 묶음으로만 고르면 반대쪽 끝을 잡는다(東青山)
+        n=next((x for x in ends[a] if x in ends[b]),None) or next((x for x in ends[a] for y in ends[b] if grp[x]==grp[y]),None)
         if n is not None:k=(min(a,b),max(a,b));out[k]=(n,out.get(k,(n,False))[1] or now and a in live and b in live)
     def cell(r,q,down):
         i=q if down else q-1;return E[r][i] if 0<=i<len(E[r]) else None

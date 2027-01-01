@@ -48,6 +48,13 @@ class Edition(Repo):
         # 손으로 적은 목록에 없던 모듈: 팩의 표·열을 정하는 선언
         self.write('tools/schema.py','#');self.commit();self.assertIn('그대로입니다',check_edition.since(self.d,'v1'))
         self.write(as_of,json.dumps({'edition':'2026-01-02'}));self.commit();self.assertIsNone(check_edition.since(self.d,'v1'))
+    def test_since_sees_the_tiler(self):
+        # 잠금의 원자료 해시는 팩에 닿지 않고, tippecanoe의 판은 타일의 바이트를 바꾼다
+        as_of='data/overrides/as_of.json';lock=lambda v,f=():self.write('data/sources.lock',json.dumps(dict(tools=dict(python='3',tippecanoe=v),files=list(f))))
+        self.write(as_of,json.dumps({'edition':'2026-01-01'}));lock('v1');self.commit();self.git('tag','v1')
+        lock('v1',['x']);self.commit();self.assertIsNone(check_edition.since(self.d,'v1'))
+        lock('v2');self.commit();self.assertIn('tippecanoe v1 → v2',check_edition.since(self.d,'v1'))
+        self.write(as_of,json.dumps({'edition':'2026-01-02'}));self.commit();self.assertIsNone(check_edition.since(self.d,'v1'))
     def test_pack_tools(self):
         t=check_edition.pack_tools()
         for f in ('compile/c4_write.py','schema.py','color_rule.py','emblems.py','common.py','gen_glyphs.py'):self.assertIn('tools/'+f,t)
@@ -94,6 +101,23 @@ class Docs(Repo):
         self.assertEqual(todo('[audit9-open.csv](research/audit9-open.csv) 1,003행(현행 1·옛 2)\n'),1)
         self.assertEqual(todo('[audit9-open.csv](research/audit9-open.csv) 3행(현행 2·옛 1)\n'),1)
         self.assertEqual(todo('없음\n'),1)
+    def test_readme_follows_the_edition_and_totals(self):
+        good={'data/overrides/as_of.json':'{"edition":"2026-01-02.1"}',
+            'docs/db-status.md':'| 앱에 실은 노선(README의 노선 수) / 운행 계통 | 1211 / 417 |\n| 노드 | 15406 (공개 15304) |\n| 이름 있는 열차: 열차 / 판 | 274 / 1645 |\n',
+            'README.md':'417 past and present rail services\n274 named trains\nData edition 2026-01-02.1 holds 1,211 lines and 15,304 stations.\n',
+            'docs/README.ko.md':'운행 계통 417개 애칭 열차 274개\n데이터 판 2026-01-02.1 기준 노선 1,211개, 역 15,304곳\n',
+            'docs/README.ja.md':'運行系統417件 列車愛称274件\nデータ版2026-01-02.1で1,211路線・15,304駅\n',
+            'distribution/altstore/description.txt':'417 past and present rail services\n274 named trains\n'}
+        def bad(f=None,a='',b=''):
+            for k,v in good.items():self.write(k,v.replace(a,b) if k==f else v)
+            self.commit();return [(x,i) for x,i,_ in self.bad()]
+        self.assertEqual(bad(),[])
+        self.assertEqual(bad('README.md','2026-01-02.1','2026-01-01.9'),[('README.md',3)])
+        self.assertEqual(bad('README.md','1,211','1,210'),[('README.md',3)]);self.assertEqual(bad('docs/README.ko.md','15,304','15,300'),[('docs/README.ko.md',2)])
+        self.assertEqual(bad('docs/README.ja.md','417','416'),[('docs/README.ja.md',1)]);self.assertEqual(bad('distribution/altstore/description.txt','274','270'),[('distribution/altstore/description.txt',2)])
+        # 문장이 바뀌어 수를 못 찾아도, 현황 문서의 줄이 사라져도 조용히 지나가지 않는다
+        self.assertEqual(bad('docs/README.ja.md','列車愛称','列車'),[('docs/README.ja.md',0)]);self.assertEqual(bad('docs/db-status.md','| 노드','| 역'),[('docs/db-status.md',0)])
+        self.assertEqual({f for f,_ in bad('docs/db-status.md','417','418')},{'README.md','docs/README.ko.md','docs/README.ja.md','distribution/altstore/description.txt'})
 if __name__=='__main__':
     r=unittest.TextTestRunner(verbosity=0,stream=sys.stderr).run(unittest.defaultTestLoader.loadTestsFromModule(sys.modules['__main__']))
     print('저장소·팩 관문 시험',r.testsRun,'건, 실패',len(r.failures)+len(r.errors));sys.exit(0 if r.wasSuccessful() else 1)

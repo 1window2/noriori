@@ -54,6 +54,31 @@ class Source(unittest.TestCase):
         # 빌드 번호 검사는 시험판 IPA도 센다
         self.assertIn(rel[-1]['tag_name'][1:],[v['version'] for v in A.versions(rel,pre=True)])
 
+class Publishing(unittest.TestCase):
+    """워크플로는 초안에 IPA와 소스를 다 올린 뒤에 공개한다. 그때의 목록에서 새 판은 초안이다"""
+    def drafted(self):
+        rel=A.sample_releases();r=rel[-1];tag=r['tag_name'];a=r['assets'][0]
+        r.update(draft=True,published_at=None,created_at='2027-01-01T00:00:00Z',html_url=f'https://github.com/{A.repo()}/releases/tag/untagged-0123abcd')
+        a.update(updated_at='2027-01-01T01:00:00Z',browser_download_url=f"https://github.com/{A.repo()}/releases/download/untagged-0123abcd/{a['name']}")
+        return rel,tag
+    def test_draft_of_the_tag_reads_as_public(self):
+        rel,tag=self.drafted();src=A.validate(A.source(A.publishing(rel,tag)));v=src['apps'][0]['versions'][0]
+        self.assertEqual('v'+v['version'],tag);self.assertEqual(v['date'],'2027-01-01T01:00:00Z')
+        self.assertEqual(v['downloadURL'],f"https://github.com/{A.repo()}/releases/download/{tag}/noriori-{v['version']}-b{v['buildVersion']}.ipa")
+        self.assertEqual(src['news'][0]['url'],f'https://github.com/{A.repo()}/releases/tag/{tag}')
+        self.assertNotIn('untagged',str(src))
+    def test_other_drafts_stay_out(self):
+        rel,tag=self.drafted();rel[-2]['draft']=True
+        self.assertNotIn(rel[-2]['tag_name'][1:],[v['version'] for v in A.versions(A.publishing(rel,tag))])
+        self.assertNotIn(tag[1:],[v['version'] for v in A.versions(rel)])
+    def test_published_release_is_unchanged(self):
+        rel=A.sample_releases();self.assertEqual(A.publishing(rel,rel[-1]['tag_name']),rel)
+    def test_missing_or_double_ipa_stops(self):
+        rel,tag=self.drafted()
+        for r in (rel[:-1],rel+[rel[-1]],rel[:-1]+[dict(rel[-1],assets=[])]):
+            with self.assertRaises(SystemExit) as e:A.publishing(r,tag)
+            self.assertIn(tag,str(e.exception.code))
+
 class Failures(unittest.TestCase):
     def fails(self,src,word):
         with self.assertRaises(SystemExit) as e:A.validate(src)
