@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Completer, unawaited;
 import 'dart:convert';
 import 'dart:math' show Point;
 
@@ -702,6 +702,34 @@ void main() {
         await app.spot(const MapSpotlightTarget(ref: _sanyo));
         expect(within(t.app.loadFailed), findsOneWidget);
         expect(within(t.spotlight.noPosition), findsNothing);
+      });
+    });
+
+    testWidgets('읽는 동안은 가운데에 24dp 표시가 돌고, 읽지 못하면 「다시 시도」가 다시 읽어 카드를 채운다', skip: noPack != null, (tester) async {
+      final loading = find.byKey(const ValueKey('spotlight-loading')), retry = find.byKey(const ValueKey('spotlight-retry'));
+      var reads = 0;
+      final late = Completer<void>();
+      await onMap(tester, overrides: [
+        spotlightResolverProvider.overrideWith((ref) async {
+          if (++reads == 1) throw StateError('읽지 못했다');
+          await late.future;
+          final marks = await ref.watch(routeMarksProvider.future);
+          return SpotlightResolver(ref.watch(networkProvider), marks.hues, places: await ref.watch(spotPlacesProvider.future));
+        }),
+      ], (app) async {
+        await app.spot(const MapSpotlightTarget(ref: _sanyo));
+        expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+        await tester.tap(retry);
+        await app.settle(4);
+        expect(retry, findsNothing);
+        final ring = find.descendant(of: loading, matching: find.byType(CircularProgressIndicator));
+        expect(tester.getSize(ring), const Size.square(24));
+        expect(tester.getSize(loading).height, 96);
+        expect(tester.getCenter(ring).dx, closeTo(195, 1));
+        late.complete();
+        await app.settle(50);
+        expect((reads, loading.evaluate().length), (2, 0));
+        expect(find.byKey(const ValueKey('spotlight-title')), findsOneWidget);
       });
     });
 

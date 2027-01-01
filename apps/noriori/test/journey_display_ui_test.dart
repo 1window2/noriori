@@ -1457,8 +1457,8 @@ void main() {
             'j': [(line: '노선 하나', from: '코쿠라 새 이름', to: '모지코')],
             'k': [(line: '노선 둘', from: '모지코', to: '요네자와 새 이름')],
           }));
-      expect(find.text('코쿠라 새 이름'), findsWidgets);
-      expect(find.text('요네자와 새 이름'), findsWidgets);
+      expect(findShown('코쿠라 새 이름'), findsWidgets);
+      expect(findShown('요네자와 새 이름'), findsWidgets);
       expect(reset, findsNothing);
       // 닫을 때도 묻지 않는다
       expect(tester.widget<PopScope<Object?>>(find.byWidgetPredicate((w) => w is PopScope).first).canPop, isTrue);

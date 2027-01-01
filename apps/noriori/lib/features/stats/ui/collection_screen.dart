@@ -8,6 +8,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
@@ -136,14 +137,14 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                       final scaler = MediaQuery.textScalerOf(context);
                       // 줄은 정수 높이로 놓인다. 올려 세지 않으면 큰 글자에서 1~2dp가 모자란다
                       double lineOf(TextStyle? style, double size) => scaler.scale((style?.fontSize ?? size) * (style?.height ?? 1.3)).ceilToDouble();
-                      final side = (box.maxWidth - 16 * 2 - 8 * 2) / 3;
+                      final side = (box.maxWidth - pageGutter * 2 - 8 * 2) / 3;
                       final need = _Cell.inset.vertical + lineOf(text.bodySmall, 12) * 3 + 4 + lineOf(text.labelSmall, 11);
                       return GridView.count(
                         crossAxisCount: 3,
                         mainAxisSpacing: 8,
                         crossAxisSpacing: 8,
                         childAspectRatio: side <= 0 || need <= side ? 1 : side / need,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(pageGutter, 4, pageGutter, 24),
                         children: cells,
                       );
                     },
@@ -171,7 +172,7 @@ class _ClosedList extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.fromLTRB(pageGutter, 4, pageGutter, 8),
               child: NoWidowText(
                 t.closedTotal(
                   n: rides.length,
@@ -182,7 +183,7 @@ class _ClosedList extends ConsumerWidget {
             ),
             for (final ride in rides)
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
                 title: NoWidowText(nameIn(book.lines, ride.lineId)),
                 subtitle: NoWidowText(
                   [

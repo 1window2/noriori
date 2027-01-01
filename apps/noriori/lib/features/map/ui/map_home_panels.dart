@@ -1,15 +1,19 @@
 // 지도 화면 위에 얹는 판과 단추. 상태는 지도 화면(map_home_screen.dart)이 쥐고 여기 위젯은 그리기만 한다.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/map_floating.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../map_style.dart';
+
+export '../../../app/widgets/map_floating.dart';
 
 /// 지도 위 판 묶음. 자리가 모자랄 때만 굴러간다. 판이 없는 빈 곳의 손길은 지도로 그대로 지나간다
 class MapPanelColumn extends StatelessWidget {
@@ -97,25 +101,6 @@ class MapFilterChips extends StatelessWidget {
       ],
     );
   }
-}
-
-/// 지도 위에 뜬 판. 범례, 타임 슬라이더, 전국 보기 단추가 같이 쓴다.
-/// 가는 구분선 테를 둘러 밝은 지도(라이트의 크림 땅, 일반 지도의 흰 길)와 어두운 지도 모두에서 판의 끝이 보인다
-class MapFloating extends StatelessWidget {
-  const MapFloating({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.tokens.paper,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: context.tokens.hairline),
-          boxShadow: softShadow,
-        ),
-        child: child,
-      );
 }
 
 /// 지도 스타일 단추. 전국 보기 단추 위에 같은 크기로 둔다. 플레인이 아닐 때는 고른 칩처럼 먹색 바탕에 흰 아이콘이다
@@ -262,6 +247,10 @@ class MapYearPanel extends StatelessWidget {
     // 수록 기준일의 해가 올해거나(고를 해가 하나) 기기의 날짜가 뒤로 가면 해가 범위를 벗어난다. 막대가 받는 값은 늘 범위 안이다
     final single = last <= first;
     final shown = single ? first : year.clamp(first, last);
+    final style = Theme.of(context).textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures);
+    String label(int year) => context.t.stats.yearLabel(year: year);
+    // 숫자 폭이 같고 칸 폭도 정해져 있어 끄는 동안 막대가 흔들리지 않는다
+    final room = math.max(textWidth(context, label(first), style), textWidth(context, label(last), style)).ceilToDouble() + 1;
     return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: MapFloating(
@@ -272,14 +261,14 @@ class MapYearPanel extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(context.t.stats.yearLabel(year: shown), style: Theme.of(context).textTheme.titleMedium),
+                    SizedBox(width: room, child: Text(label(shown), style: style, maxLines: 1, softWrap: false)),
                     Expanded(
                       child: Slider(
                         value: shown.toDouble(),
                         min: first.toDouble(),
                         max: single ? first + 1.0 : last.toDouble(),
                         divisions: single ? null : last - first,
-                        semanticFormatterCallback: (value) => context.t.stats.yearLabel(year: value.round()),
+                        semanticFormatterCallback: (value) => label(value.round()),
                         onChanged: single ? null : (value) => onChanged(value.round()),
                       ),
                     ),
@@ -315,70 +304,74 @@ class MapSearchBar extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final percent = switch (score) { final score? => percentLabel(score), null => '–' };
-    return Container(
+    // Container는 테 굵기만큼 안쪽을 좁힌다. 두 단추의 누르는 높이가 48dp 아래로 내려가지 않게 테는 그리기만 한다
+    return SizedBox(
       height: height,
-      decoration: BoxDecoration(
-        color: tokens.paper,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: softShadow,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: TapSemantics(
-              container: true,
-              label: label,
-              onTap: onSearch,
-              child: GestureDetector(
-                key: const ValueKey('map-search'),
-                behavior: HitTestBehavior.opaque,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.paper,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: tokens.hairline),
+          boxShadow: softShadow,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: TapSemantics(
+                container: true,
+                label: label,
                 onTap: onSearch,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 14),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      Icon(Icons.search, size: 20, color: tokens.textMuted),
-                      Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted),
+                child: GestureDetector(
+                  key: const ValueKey('map-search'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onSearch,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 14),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        Icon(Icons.search, size: 20, color: tokens.textMuted),
+                        Expanded(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          // 완주율은 지금 노선망 기준이라 「현재」 꼬리표를 붙이지 않는다. 사용자는 원래 지금 노선의 몇 %를 탔는지를 기대한다 (사용자 결정 2026-11-17)
-          TapSemantics(
-            container: true,
-            expanded: open,
-            enabled: onScore != null,
-            label: context.t.map.completion(percent: percent),
-            onTap: onScore,
-            child: GestureDetector(
-              key: const ValueKey('map-score'),
-              behavior: HitTestBehavior.opaque,
-              // 완주율을 모를 때도 누름을 삼킨다. 아래의 찾기나 지도로 새지 않는다
-              onTap: onScore ?? () {},
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 48),
-                padding: const EdgeInsets.only(left: 8, right: 6),
-                alignment: Alignment.center,
+            // 완주율은 지금 노선망 기준이라 「현재」 꼬리표를 붙이지 않는다. 사용자는 원래 지금 노선의 몇 %를 탔는지를 기대한다 (사용자 결정 2026-11-17)
+            TapSemantics(
+              container: true,
+              expanded: open,
+              enabled: onScore != null,
+              label: context.t.map.completion(percent: percent),
+              onTap: onScore,
+              child: GestureDetector(
+                key: const ValueKey('map-score'),
+                behavior: HitTestBehavior.opaque,
+                // 완주율을 모를 때도 누름을 삼킨다. 아래의 찾기나 지도로 새지 않는다
+                onTap: onScore ?? () {},
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(color: tokens.text, borderRadius: BorderRadius.circular(999)),
-                  child: Text(percent, style: text.titleSmall?.copyWith(fontSize: 15, color: tokens.surface)),
+                  constraints: const BoxConstraints(minWidth: 48),
+                  padding: const EdgeInsets.only(left: 8, right: 6),
+                  alignment: Alignment.center,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(color: tokens.text, borderRadius: BorderRadius.circular(999)),
+                    child: Text(percent, style: text.titleSmall?.copyWith(fontSize: 15, color: tokens.surface)),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

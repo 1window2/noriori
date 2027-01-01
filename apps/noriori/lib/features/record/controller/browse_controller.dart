@@ -7,12 +7,16 @@ import '../../../app/session_providers.dart';
 
 /// 노선 한 줄. 위치 띠와 양 끝 역 이름까지 든다.
 final class LineRow {
-  const LineRow({required this.line, required this.strip, this.startName, this.endName});
+  const LineRow({required this.line, required this.strip, this.startName, this.endName, this.startClosed = false, this.endClosed = false});
 
   final BrowseLine line;
   final LineStrip strip;
   final String? startName;
   final String? endName;
+
+  /// 그 끝 역이 어느 노선도 이제 서지 않는 폐역인가. 이름을 폐역 색으로 적는다.
+  final bool startClosed;
+  final bool endClosed;
 }
 
 Future<List<LineRow>> _rows(Ref ref, Iterable<BrowseLine> lines) async {
@@ -21,6 +25,7 @@ Future<List<LineRow>> _rows(Ref ref, Iterable<BrowseLine> lines) async {
   final names = await ref.watch(packReaderProvider).nodeNames({
     for (final (_, strip) in strips) ...[?strip.startNode, ?strip.endNode],
   });
+  bool closed(String? node) => node != null && network.isClosedStation(node);
   return [
     for (final (line, strip) in strips)
       LineRow(
@@ -28,6 +33,8 @@ Future<List<LineRow>> _rows(Ref ref, Iterable<BrowseLine> lines) async {
         strip: strip,
         startName: names[strip.startNode],
         endName: names[strip.endNode],
+        startClosed: closed(strip.startNode),
+        endClosed: closed(strip.endNode),
       ),
   ];
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -121,27 +124,27 @@ class _SummaryCard extends ConsumerWidget {
             ],
           ),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             spacing: 6,
             children: [
-              // 큰 글자와 좁은 화면에서는 숫자를 줄여 % 자리를 지킨다
+              // 큰 글자와 좁은 화면에서는 숫자를 줄여 % 자리를 지킨다. 그림째 줄이면(FittedBox) 줄기 전의 밑선을 알려 %와 어긋나므로 글자 크기를 줄인다
               Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
+                child: LayoutBuilder(builder: (context, box) {
+                  final km = kmLabel(total.numMeters);
+                  const gap = 6.0;
+                  final full = textWidth(context, km, text.displaySmall) + textWidth(context, 'km', text.titleMedium) + 2;
+                  final k = math.min(1.0, math.max(0.1, (box.maxWidth - gap) / full));
+                  return Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
-                    spacing: 6,
+                    spacing: gap,
                     children: [
-                      Text(kmLabel(total.numMeters), style: text.displaySmall),
-                      Text(
-                        'km',
-                        style: text.titleMedium?.copyWith(color: tokens.textMuted),
-                      ),
+                      Text(km, style: text.displaySmall?.apply(fontSizeFactor: k), maxLines: 1, softWrap: false),
+                      Text('km', style: text.titleMedium?.apply(fontSizeFactor: k, color: tokens.textMuted), maxLines: 1, softWrap: false),
                     ],
-                  ),
-                ),
+                  );
+                }),
               ),
               Text(percentLabel(total), style: text.titleLarge),
             ],
@@ -300,7 +303,6 @@ class _LineListScreenState extends ConsumerState<LineListScreen> {
       body: Column(
         children: [
           FilterPillRow(
-            left: 24,
             pills: [
               for (final value in _LineFilter.values)
                 FilterPill(

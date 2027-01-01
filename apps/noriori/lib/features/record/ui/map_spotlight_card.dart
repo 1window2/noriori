@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/session_providers.dart';
 import '../../../app/spotlight_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/long_word.dart';
@@ -11,7 +12,9 @@ import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/journey_display.dart' show serviceNamesProvider;
 import '../controller/spotlight_card_controller.dart';
+import '../controller/train_catalog.dart';
 import 'line_mark.dart';
 import 'map_panel_look.dart';
 import 'route_strip.dart';
@@ -43,6 +46,17 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
     if (ref.read(spotlightPickProvider) != null) return ref.read(spotlightPickProvider.notifier).pick(null);
     if (_open) return setState(() => _open = false);
     leaveSpotlight(context, ref);
+  }
+
+  /// 다시 읽는다. 꼴과 카드가 함께 읽는 표부터 비운다: 실패한 표가 남아 있으면 다시 읽어도 같은 실패다.
+  void _retry() {
+    ref
+      ..invalidate(routeMarksProvider)
+      ..invalidate(spotPlacesProvider)
+      ..invalidate(serviceNamesProvider)
+      ..invalidate(trainCatalogProvider)
+      ..invalidate(spotlightResolverProvider)
+      ..invalidate(spotlightCardProvider);
   }
 
   void _measured(Size size) {
@@ -108,14 +122,29 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
                             if (card != null) ...[
                               Flexible(child: SingleChildScrollView(child: _Body(card: card, open: _open, onToggle: () => setState(() => _open = !_open)))),
                               _Foot(card: card, picked: picked),
-                            ] else if (failed || !loaded.isLoading && !shape.isLoading)
-                              // 읽지 못했거나, 그릴 선로가 없는 대상이다
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, 16),
-                                child: NoticeText(failed ? context.t.app.loadFailed : t.noPosition, style: text.bodyMedium),
+                            ] else if (loaded.isLoading || shape.isLoading)
+                              const SizedBox(
+                                key: ValueKey('spotlight-loading'),
+                                height: 96,
+                                child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))),
                               )
                             else
-                              const SizedBox(height: 96),
+                              // 읽지 못했거나, 그릴 선로가 없는 대상이다
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(_gutter, 0, failed ? 8 : _gutter, failed ? 8 : 16),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: NoticeText(failed ? context.t.app.loadFailed : t.noPosition, style: text.bodyMedium)),
+                                    if (failed)
+                                      TextButton(
+                                        key: const ValueKey('spotlight-retry'),
+                                        style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+                                        onPressed: _retry,
+                                        child: Text(context.t.start.retry),
+                                      ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -225,9 +254,9 @@ class _Body extends ConsumerWidget {
                 children: [
                   for (final line in card.lines)
                     Row(
-                      spacing: 12,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
                       children: [
+                        LineMarkSlot.of(line.mark, line.hue),
                         Expanded(child: LongWordText(line.name, style: text.bodySmall)),
                         if (line.meters case final meters?) Text('${kmLabel(meters)} km', style: muted?.copyWith(fontFeatures: tabularFigures)),
                       ],

@@ -499,6 +499,21 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     });
   }
 
+  /// 출발과 도착을 맞바꾼다. 경유역과 그 「여기서 환승」도 거꾸로 세워 같은 길을 되짚는 질의가 된다.
+  void _swapEnds() => setState(() {
+        _leaveStored();
+        final from = _from;
+        _from = _to;
+        _to = from;
+        final via = _via.reversed.toList(), change = _viaChange.reversed.toList();
+        _via
+          ..clear()
+          ..addAll(via);
+        _viaChange
+          ..clear()
+          ..addAll(change);
+      });
+
   /// 경유역을 더한다. [replace]면(이미 가득) 마지막 경유역을 바꾼다.
   Future<void> _addVia({bool replace = false}) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -1382,12 +1397,30 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     _viaChange.removeAt(i);
                   }),
                 ),
-              if (from != null && to != null && _via.length < maxVia)
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                  leading: const Icon(Icons.add),
-                  title: Text(t.viaAdd),
-                  onTap: _addVia,
+              // 경유 추가와 맞바꾸기가 출발·도착 사이의 한 줄을 나눠 쓴다. 경유가 다 차면 맞바꾸기만 남는다
+              if (from != null && to != null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _via.length < maxVia
+                          ? ListTile(
+                              contentPadding: const EdgeInsets.only(left: 24, right: 8),
+                              leading: const Icon(Icons.add),
+                              title: Text(t.viaAdd),
+                              onTap: _addVia,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    IconButton(
+                      key: const ValueKey('journey-swap'),
+                      tooltip: context.t.session.swapEndpoints,
+                      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                      icon: const Icon(Icons.swap_horiz),
+                      onPressed: _swapEnds,
+                    ),
+                    // 그림의 오른쪽 끝이 위아래 줄의 화살표와 맞는다
+                    const SizedBox(width: 12),
+                  ],
                 ),
               JourneyPickRow(
                 label: t.to,

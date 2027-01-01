@@ -10,6 +10,7 @@ import '../../../app/shown_name.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
@@ -140,7 +141,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   Widget _tile(Map<String, String> names, RemainingSection section, {String? trailing}) {
     final book = ref.watch(nameBookProvider);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+      contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
       title: LongWordText(nameIn(book.lines, section.lineId)),
       subtitle: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
       trailing: Text(_withState(section, trailing ?? '${kmLabel(section.meters)} km')),
@@ -150,7 +151,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
 
   /// 노선 머리 아래의 구간 한 줄. 노선 이름은 머리에 있으므로 구간만 쓴다.
   Widget _sectionTile(Map<String, String> names, RemainingSection section) => ListTile(
-        contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: 24),
+        contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: pageGutter),
         dense: true,
         title: LongWordText('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
         trailing: Text(_withState(section, '${kmLabel(section.meters)} km')),
@@ -212,7 +213,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         return [
           for (final (operator, sections) in data.groups) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+              padding: const EdgeInsets.fromLTRB(pageGutter, 16, pageGutter, 4),
               child: Text(nameIn(book.operators, operator), style: text.titleSmall),
             ),
             for (final section in sections) _tile(data.names, section),
@@ -277,7 +278,7 @@ class _LineHead extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 14, 24, 2),
+        padding: const EdgeInsets.fromLTRB(pageGutter, 14, pageGutter, 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 3,

@@ -107,7 +107,7 @@ void main() {
             Builder(builder: (context) => TextButton(onPressed: () => showRideSortDialog(context, const RideSort()), child: const Text('open'))));
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
-        final whole = tester.getRect(find.byType(SegmentedButton<bool>));
+        final whole = tester.getRect(find.byType(SlidingChoice<bool>));
         for (final label in [t.record.descending, t.record.ascending]) {
           oneLine(tester, label);
           expect(ink(tester, label).left - whole.left, greaterThan(8), reason: label);

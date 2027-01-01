@@ -224,6 +224,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
           ),
           if (boundaries.isNotEmpty || transfers.isNotEmpty)
             FilterPillRow(
+              left: 20,
               pills: [
                 if (boundaries.isNotEmpty)
                   FilterPill(label: t.lineBoundaries, selected: all(boundaries), onTap: () => _toggleAll(boundaries)),

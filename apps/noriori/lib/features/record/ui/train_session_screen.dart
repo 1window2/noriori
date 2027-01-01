@@ -259,6 +259,7 @@ class _TrainSessionScreenState extends ConsumerState<TrainSessionScreen> with Gu
         ? null
         : FilterPillRow(
             key: const ValueKey('train-branches'),
+            left: 16,
             pills: [
               for (final (i, branch) in state.branches.indexed)
                 FilterPill(

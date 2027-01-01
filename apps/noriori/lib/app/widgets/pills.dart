@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../theme/app_theme.dart';
+import 'nav_tile.dart' show pageGutter;
 import 'text_rules.dart';
 
 /// 나뉜 단추의 칸 이름. 늘 한 줄이고, 칸보다 길면 글을 접거나 자르지 않고 줄인다(DESIGN 「글꼴」). [room]을 주면 그 폭의 글로 보고 줄인다:
@@ -113,6 +114,9 @@ class SlidingChoice<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// 단추의 높이. 대화 상자처럼 높이를 미리 물어보는 자리에 쓴다
+  static const height = 52.0;
+
   /// 칸 테두리와 글 사이
   static const _inset = 8.0;
 
@@ -168,7 +172,7 @@ class SlidingChoice<T> extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: () => onChanged(value),
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 44),
+                            constraints: const BoxConstraints(minHeight: height - 8),
                             child: Container(
                               alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(horizontal: _inset),
@@ -239,7 +243,9 @@ class FilterPill extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? tokens.text : (elevated ? tokens.paper : Colors.transparent),
               borderRadius: BorderRadius.circular(999),
-              border: selected || elevated ? null : Border.all(color: tokens.hairline),
+              // 고른 칩도 같은 굵기의 테(먹색)를 둔다. 테가 생겼다 없어지면 누를 때마다 칩 크기가 2dp씩 바뀐다.
+              // 지도 위의 칩은 지도에 뜬 다른 판(MapFloating)과 같은 구분선 테다
+              border: Border.all(color: selected ? tokens.text : tokens.hairline),
               boxShadow: elevated ? softShadow : null,
             ),
             child: Row(
@@ -314,10 +320,10 @@ class KindTag extends StatelessWidget {
 /// 칩 줄은 항상 이 위젯으로 만든다.
 ///
 /// 줄은 늘 화면 왼쪽(글 방향의 시작)에 붙는다. 가운데 맞춤 Column 안에서도 짧은 줄이 가운데로 몰리지 않는다.
-/// [left]가 화면의 좌우 여백이다. 부모는 칩 줄에 좌우 여백을 더 주지 않는다(겹치면 32dp가 된다).
+/// [left]가 화면의 좌우 여백이고 기본은 [pageGutter]다. 지도 위와 역 선택기만 제 여백을 준다. 부모는 칩 줄에 좌우 여백을 더 주지 않는다(겹친다).
 /// 고른 칩([FilterPill.selected])이 바뀌어 화면 밖에 있으면 그 칩이 보이게 줄을 민다. 이미 보이면 움직이지 않는다
 class FilterPillRow extends StatefulWidget {
-  const FilterPillRow({super.key, required this.pills, this.left = 16, this.clip = Clip.hardEdge});
+  const FilterPillRow({super.key, required this.pills, this.left = pageGutter, this.clip = Clip.hardEdge});
 
   final List<Widget> pills;
 
@@ -470,7 +476,7 @@ class UnderlineTabs<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   /// 좌우 여백
-  static const side = 16.0;
+  static const side = pageGutter;
 
   /// 탭 글 양옆 여유를 합친 폭
   static const gap = 12.0;

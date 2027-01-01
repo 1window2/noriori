@@ -320,7 +320,12 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
                     }),
                     child: Text(t.pickAll),
                   ),
-                  FilledButton(onPressed: () => _deletePicked(found.units), child: Text(t.delete)),
+                  // 지우기는 어디서나 경고 색의 글 단추다. 꽉 찬 단추는 묻는 창의 마지막 답에만 쓴다
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                    onPressed: () => _deletePicked(found.units),
+                    child: Text(t.delete),
+                  ),
                 ],
               ),
             ),

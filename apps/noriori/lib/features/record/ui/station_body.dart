@@ -534,11 +534,17 @@ class _HistoryState extends ConsumerState<_History> {
           child: InkWell(
             onTap: () => openStation(context, ref, other),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
+              constraints: const BoxConstraints(minHeight: 48),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: 1,
-                child: Text('$label ›', style: text.labelMedium?.copyWith(color: tokens.text)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(label, style: text.labelMedium?.copyWith(color: tokens.text))),
+                    Icon(Icons.chevron_right, size: 18, color: tokens.textMuted),
+                  ],
+                ),
               ),
             ),
           ),

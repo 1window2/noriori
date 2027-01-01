@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/theme/tokens.dart';
@@ -496,6 +497,38 @@ void main() {
     expect(find.text('곧 완주'), findsOneWidget);
   });
 
+  testWidgets('통계의 곧 완주 줄과 입구 줄은 48dp 이상이고, 곧 완주 줄을 누르면 그 노선으로 간다', (tester) async {
+    tester.view.physicalSize = const Size(320, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, _) => const Scaffold(body: StatsScreen())),
+      GoRoute(path: '/line/:id', builder: (_, state) => Scaffold(body: Text('노선 ${state.pathParameters['id']}'))),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(TranslationProvider(
+      child: ProviderScope(
+        overrides: [
+          networkProvider.overrideWithValue(_network()),
+          nameBookProvider.overrideWithValue(const NameBook(lines: {'l': '시험선'}, routes: {}, operators: {'o': '시험철도'})),
+          todayProvider.overrideWithValue('2026-11-02'),
+          unitHitsProvider.overrideWith((ref) => Stream.value(const {1: '2026-01-01'})),
+          riddenNodesProvider.overrideWith((ref) => Stream.value(const <String>{})),
+        ],
+        child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final nearly = find.byKey(const ValueKey('nearly-l'));
+    expect(tester.getSize(nearly).height, greaterThanOrEqualTo(48));
+    expect(find.descendant(of: nearly, matching: find.byIcon(Icons.chevron_right)), findsOneWidget);
+    final entry = find.ancestor(of: find.text(AppLocale.ko.buildSync().remaining.title), matching: find.byType(InkWell)).first;
+    expect(tester.getSize(entry).height, greaterThanOrEqualTo(48));
+    await tester.tap(nearly);
+    await tester.pumpAndSettle();
+    expect(find.text('노선 l'), findsOneWidget);
+  });
+
   group('노선별 목록', () {
     List<Override> tree({Map<int, String?> hits = const {1: '2026-01-01'}}) => [
           networkProvider.overrideWithValue(_network()),
@@ -515,6 +548,15 @@ void main() {
       expect(find.text('25.0%'), findsNWidgets(2));
       expect(findShown('1.0 / 4.0 km'), findsOneWidget);
       expect(find.text('1.0'), findsOneWidget);
+      // 큰 km와 %는 글자 밑선이 같다
+      double baseline(Finder text) {
+        final box = tester.renderObject<RenderBox>(find.descendant(of: text, matching: find.byType(RichText)));
+        return box.localToGlobal(Offset.zero).dy + box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!;
+      }
+
+      final percent = find.text('25.0%').evaluate().map((e) => find.byElementPredicate((x) => identical(x, e)));
+      expect([for (final text in percent) (baseline(text) - baseline(find.text('1.0'))).abs()], contains(lessThan(0.5)));
+      expect(baseline(find.text('km')), closeTo(baseline(find.text('1.0')), 0.5));
       final bars = tester.widgetList<Meter>(find.byType(Meter));
       expect(bars.map((bar) => bar.ratio), [0.25, 0.25]);
     });
@@ -630,6 +672,27 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('day-2026-11-03')));
       await tester.pump();
       expect(findShown('기록 없음'), findsOneWidget);
+    });
+
+    testWidgets('탄 날은 세 단계의 농도이고 안 탄 날은 땅색에 가는 테다. 안내 옆에 같은 농도표가 있다', (tester) async {
+      await open(tester, [
+        ride('a', '2026-11-01'),
+        for (var i = 0; i < 2; i++) ride('b$i', '2026-10-31'),
+        for (var i = 0; i < 9; i++) ride('c$i', '2026-10-30'),
+      ]);
+      BoxDecoration cell(String day) => tester
+          .widget<DecoratedBox>(find.descendant(of: find.byKey(ValueKey('day-$day')), matching: find.byType(DecoratedBox)).first)
+          .decoration as BoxDecoration;
+      final tokens = AppTokens.light;
+      expect(cell('2026-10-29').color, tokens.land);
+      expect((cell('2026-10-29').border! as Border).top.color, tokens.hairline);
+      final scale = [
+        for (final box in tester.widgetList<DecoratedBox>(find.descendant(of: find.byKey(const ValueKey('activity-scale')), matching: find.byType(DecoratedBox))))
+          (box.decoration as BoxDecoration).color,
+      ];
+      expect(scale, [tokens.land, tokens.lineRidden.withValues(alpha: .35), tokens.lineRidden.withValues(alpha: .65), tokens.lineRidden]);
+      expect(scale, containsAll([for (final day in ['2026-11-01', '2026-10-31', '2026-10-30']) cell(day).color]));
+      expect(cell('2026-10-30').color, tokens.lineRidden);
     });
 
     // 9회차 4차 점검 R4B-09

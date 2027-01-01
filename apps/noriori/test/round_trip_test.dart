@@ -505,7 +505,7 @@ for (final (round, count) in [(false, 2), (true, 4)]) {
         await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
         await settle();
         expect(label(), t.planned.save);
-        expect(find.textContaining('${t.planned.badge} · '), findsOneWidget);
+        expect(findShownContaining('${t.planned.badge} · '), findsOneWidget);
         if (round) {
           await tester.tap(find.byKey(_box));
           await settle();

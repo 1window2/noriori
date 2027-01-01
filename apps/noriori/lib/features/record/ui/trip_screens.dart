@@ -1,9 +1,11 @@
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
@@ -176,7 +178,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()), failed: context.t.confirmDelete.failed);
     } else {
       _ending = true;
-      ok = await guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId));
+      // 메뉴 줄을 잇달아 누르면 둘째 누름이 아래 목록의 기록에 떨어진다. 두 번 누르는 시간만큼은 누름을 받지 않는 이 화면을 남겨 둔다
+      (ok, _) = await (
+        guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId)),
+        Future<void>.delayed(kDoubleTapTimeout),
+      ).wait;
     }
     if (!ok) {
       _ending = false;
@@ -192,6 +198,31 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       );
     }
   }
+
+  /// 메뉴 한 줄. 지우기([color])는 그림과 글이 모두 경고 색이다.
+  PopupMenuItem<void> _item(Key key, IconData icon, String label, VoidCallback onTap, {String? hint, Color? color}) => PopupMenuItem(
+        key: key,
+        onTap: onTap,
+        child: Builder(builder: (context) {
+          final text = Theme.of(context).textTheme;
+          return Row(
+            spacing: 12,
+            children: [
+              Icon(icon, size: 20, color: color ?? context.tokens.textMuted),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NoticeText(label, style: text.bodyLarge?.copyWith(color: color)),
+                    if (hint != null) NoticeText(hint, style: text.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -214,8 +245,25 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final rides = last?.$2 ?? orderJourneys(oldestFirst([for (final ride in list) if (ride.tripId?.value == widget.tripId) ride]));
     _shown = (trip, rides);
     return Scaffold(
-      appBar: AppBar(title: Text(trip.title)),
+      appBar: AppBar(
+        title: Text(trip.title),
+        actions: [
+          // 기록이 많은 여정에서도 목록 끝까지 내려가지 않고 닿는다
+          PopupMenuButton<void>(
+            key: const ValueKey('trip-menu'),
+            itemBuilder: (context) {
+              final danger = Theme.of(context).colorScheme.error;
+              return [
+                _item(const ValueKey('trip-rename'), Icons.edit_outlined, t.rename, () => _rename(trip)),
+                _item(const ValueKey('trip-dissolve'), Icons.link_off, t.dissolve, () => _end(trip, withRides: false), hint: t.dissolveHint),
+                _item(const ValueKey('trip-delete'), Icons.delete_outline, t.delete, () => _end(trip, withRides: true), color: danger),
+              ];
+            },
+          ),
+        ],
+      ),
       body: ListView(
+        padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
@@ -227,22 +275,13 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               container: true,
               button: true,
               child: InkWell(
-                onTap: () => context.push('/record/${ride.rideId.value}'),
+                // 여정을 풀거나 지우는 중에 이어진 누름이 기록을 열면 닫힐 화면이 뒤바뀐다
+                onTap: () => _ending ? null : context.push('/record/${ride.rideId.value}'),
                 child: RideTile(ride: ride),
               ),
             ),
             const Divider(height: 1),
           ],
-          ListTile(title: Text(t.rename), onTap: () => _rename(trip)),
-          ListTile(
-            title: Text(t.dissolve),
-            subtitle: NoticeText(t.dissolveHint),
-            onTap: () => _end(trip, withRides: false),
-          ),
-          ListTile(
-            title: Text(t.delete),
-            onTap: () => _end(trip, withRides: true),
-          ),
         ],
       ),
     );

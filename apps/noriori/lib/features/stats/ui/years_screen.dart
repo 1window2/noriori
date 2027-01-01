@@ -6,6 +6,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -92,7 +93,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
             Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(t.empty)))
           else ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(pageGutter, 16, pageGutter, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -141,13 +142,13 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
             const SizedBox(height: 16),
             if (busiest != null)
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
                 title: Text(t.busiest),
                 trailing: Text(context.t.stats.yearLabel(year: busiest.year)),
               ),
           ],
           ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
             title: Text(t.undated),
             subtitle: NoticeText(t.undatedHint),
             trailing: Text(t.rides(n: undatedRides(rides))),
