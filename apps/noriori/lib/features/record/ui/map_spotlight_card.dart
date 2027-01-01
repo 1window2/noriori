@@ -29,7 +29,7 @@ class MapSpotlightCard extends ConsumerStatefulWidget {
   /// 노선 목록을 접은 카드의 높이. 목록을 펼치고 접을 때는 바뀌지 않아 지도가 움직이지 않는다.
   final ValueNotifier<double> height;
 
-  /// 지금 보이는 카드의 높이. 펼친 노선 목록도 든다. 지도 위의 단추와 출처(i)가 이 위로 비켜선다.
+  /// 지금 보이는 카드의 높이. 펼친 노선 목록도 든다. 지도 위의 단추와 출처(i)가 이 위로 비켜서고, 대상이나 기준역을 맞출 때 이만큼 비운다.
   final ValueNotifier<double> shownHeight;
 
   /// 카드가 차지할 수 있는 가장 큰 몫. 넘으면 안에서 굴린다.

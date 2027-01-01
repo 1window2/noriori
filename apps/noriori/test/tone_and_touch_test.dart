@@ -67,7 +67,7 @@ void main() {
         return const SizedBox();
       }), brightness: brightness);
       final border = mapPanelDecoration(context).border as Border?;
-      expect(border?.top.color, brightness == Brightness.dark ? tokens.hairline : null);
+      expect(border?.top.color, brightness == Brightness.dark ? tokens.mapEdge : null);
       expect(mapPanelDecoration(context, radius: 0).border, isNull);
     });
 
@@ -94,6 +94,14 @@ void main() {
     }
   }
 
+  test('지도 판의 테: 라이트는 구분선 그대로고, 다크는 카드와 땅에서 모두 구분선보다 또렷하다', () {
+    const light = AppTokens.light, dark = AppTokens.dark;
+    expect(light.mapEdge, light.hairline);
+    expect(_contrast(dark.hairline, dark.paper), lessThan(1.3));
+    expect(_contrast(dark.mapEdge, dark.paper), inInclusiveRange(1.6, 1.8));
+    expect(_contrast(dark.mapEdge, dark.land), greaterThanOrEqualTo(2));
+  });
+
   testWidgets('칩은 고르거나 풀어도 크기가 같고, 지도 위의 고르지 않은 칩에는 테가 있다', (tester) async {
     Future<(Size, Border)> chip({required bool selected}) async {
       await _pump(tester, Align(alignment: Alignment.topLeft, child: FilterPill(label: '승차만', selected: selected, elevated: true, onTap: () {})));
@@ -103,7 +111,7 @@ void main() {
     }
 
     final (plain, edge) = await chip(selected: false);
-    expect(edge.top.color, AppTokens.light.hairline);
+    expect(edge.top.color, AppTokens.light.mapEdge);
     final (picked, _) = await chip(selected: true);
     expect(picked, plain);
   });

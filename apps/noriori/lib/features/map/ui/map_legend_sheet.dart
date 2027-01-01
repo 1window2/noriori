@@ -123,7 +123,7 @@ class MapLegendButton extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: tokens.paper,
                           shape: BoxShape.circle,
-                          border: Border.all(color: tokens.hairline, width: scale),
+                          border: Border.all(color: tokens.mapEdge, width: scale),
                           boxShadow: [for (final shadow in softShadow) shadow.scale(scale)],
                         ),
                         child: CustomPaint(

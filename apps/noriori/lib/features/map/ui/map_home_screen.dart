@@ -310,7 +310,8 @@ class MapHomeScreen extends ConsumerStatefulWidget {
   /// 끄는 동안에도 따라가는 시트 높이. 오른쪽 단추만 본다.
   final ValueListenable<double>? liveHeight;
 
-  /// 범례 단추와 출처(i)가 앉는 높이. 스포트라이트 카드에서 노선 목록을 펼치면 [sheetHeight]보다 높다. 바뀌어도 카메라는 움직이지 않는다.
+  /// 지금 보이는 시트의 높이. 범례 단추와 출처(i)가 앉고, 스포트라이트의 카메라가 이만큼 비운다. 카드에서 노선 목록을 펼치면 [sheetHeight]보다 높다.
+  /// 이것만 바뀌어서는 카메라가 움직이지 않는다. 다음에 맞출 때 쓴다.
   final double marksHeight;
 
   /// 역이나 선로를 눌렀다. 시트는 앱이 끼워 준다.
@@ -1665,7 +1666,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (_spotFitted == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final fitted = _spotFitted;
-      if (!mounted || !_spotlit || fitted == null || (fitted.size == _mapSize && fitted.sheet == widget.sheetHeight)) return;
+      if (!mounted || !_spotlit || fitted == null || (fitted.size == _mapSize && fitted.sheet == widget.marksHeight)) return;
       if (fitted.touches == _touches || _stillAt(fitted.at)) unawaited(_send(_fitSpot));
     });
   }
@@ -1693,7 +1694,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final names = await ref.read(mapPlacesProvider).namesOf([for (final spot in labelled) spot.node], date: _spotDay(shape));
     if (!mounted || !_spotlit) return;
     final size = _mapSize ?? MediaQuery.sizeOf(context);
-    final sheet = widget.sheetHeight;
+    // 접은 높이([MapHomeScreen.sheetHeight])로 맞추면 펼친 노선 목록이 경로의 아래쪽을 덮는다
+    final sheet = widget.marksHeight;
     _spotBranch = branch.branchIndex;
     _spotFitted = (at: null, size: size, sheet: sheet, touches: _touches);
     final lats = [for (final spot in spots) spot.lat], lons = [for (final spot in spots) spot.lon];
@@ -1727,7 +1729,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final spots = await _spotSpots(shape, own.isEmpty ? shape.active.stops : own);
     final now = _map?.cameraPosition, size = _mapSize;
     if (!mounted || !_spotlit || now == null || size == null) return;
-    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width, size.height - widget.sheetHeight);
+    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width, size.height - widget.marksHeight);
     final camera = (lat: now.target.latitude, lon: now.target.longitude, zoom: now.zoom);
     if (spots.any((spot) => view.contains(screenPoint(spot.lat, spot.lon, camera, size)))) return;
     await _fitSpot();
@@ -1752,13 +1754,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       left: 48,
       right: MapOverlay.toolsWidth,
       top: MediaQuery.paddingOf(context).top + 48,
-      bottom: widget.sheetHeight + 48,
+      bottom: widget.marksHeight + 48,
       minZoom: outside ? outsideAnchorZoom : 9,
       maxZoom: outside ? outsideAnchorZoom : 14,
     );
     // 이웃이 아주 멀어 다 들지 않으면 기준역이 가운데다
     final anchor = spots.where((spot) => spot.node == shape.matchedAnchorNodeId).firstOrNull;
-    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width - MapOverlay.toolsWidth, size.height - widget.sheetHeight - 32);
+    final view = Rect.fromLTRB(0, MediaQuery.paddingOf(context).top, size.width - MapOverlay.toolsWidth, size.height - widget.marksHeight - 32);
     final keep = anchor == null || view.contains(screenPoint(anchor.lat, anchor.lon, camera, size));
     _spotFitted = null;
     await _animateTo(

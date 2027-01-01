@@ -244,8 +244,8 @@ class FilterPill extends StatelessWidget {
               color: selected ? tokens.text : (elevated ? tokens.paper : Colors.transparent),
               borderRadius: BorderRadius.circular(999),
               // 고른 칩도 같은 굵기의 테(먹색)를 둔다. 테가 생겼다 없어지면 누를 때마다 칩 크기가 2dp씩 바뀐다.
-              // 지도 위의 칩은 지도에 뜬 다른 판(MapFloating)과 같은 구분선 테다
-              border: Border.all(color: selected ? tokens.text : tokens.hairline),
+              // 지도 위의 칩은 지도에 뜬 다른 판(MapFloating)과 같은 테다
+              border: Border.all(color: selected ? tokens.text : (elevated ? tokens.mapEdge : tokens.hairline)),
               boxShadow: elevated ? softShadow : null,
             ),
             child: Row(

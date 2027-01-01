@@ -1,5 +1,6 @@
 import 'dart:async' show Completer, unawaited;
 import 'dart:convert';
+import 'dart:math' as math show max;
 import 'dart:math' show Point;
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/map/map_filters.dart';
 import 'package:noriori/features/map/map_layer_ids.dart';
 import 'package:noriori/features/map/map_style.dart' show railStyle;
+import 'package:noriori/features/map/mercator.dart' show screenPoint;
 import 'package:noriori/features/map/spotlight_layers.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/map/ui/map_legend_sheet.dart';
@@ -464,6 +466,80 @@ void main() {
       expect(find.descendant(of: card, matching: shown('JR 서일본')), findsOneWidget);
       expect(find.descendant(of: card, matching: shown('JR 도카이')), findsNothing);
       expect(find.descendant(of: card, matching: shown('JR 동일본')), findsNothing);
+    });
+  });
+
+  testWidgets('노선 목록을 펼친 채 「대상 맞춤」이나 기준역을 누르면 펼친 카드 위에 맞춘다. 접고 누르면 접은 카드에 맞춘 자리로 돌아온다', skip: noPack != null, (tester) async {
+    // 낮은 화면이다. 높은 화면에서는 하루카가 폭에 먼저 막혀 아래에 여유가 남는다
+    await onMap(tester, size: const Size(390, 700), (app) async {
+      await app.spot(const MapSpotlightTarget(ref: _haruka, anchorNodeId: 'n_kansai_airport'));
+      Rect card() => tester.getRect(find.descendant(of: find.byType(MapSpotlightCard), matching: find.byType(DecoratedBox)).first);
+      MapHomeScreen home() => tester.widget<MapHomeScreen>(find.byType(MapHomeScreen));
+      final map = tester.getRect(find.byType(MapHomeScreen));
+      final places = await tester.runAsync(() => app.container.read(spotPlacesProvider.future));
+      final network = app.container.read(networkProvider);
+
+      // 가짜 지도의 보이는 범위는 늘 같아 뒤따르는 배율 바로잡기는 뜻이 없다. 비운 뒤 처음 옮긴 자리가 앱이 맞추려던 카메라다
+      Object camera() => (app.map.moves.first! as List)[1] as Object;
+
+      /// 그 카메라에서 [nodes]가 놓인 화면의 점
+      List<Offset> points(Iterable<String> nodes) {
+        final at = camera() as Map;
+        final [lat as double, lon as double] = at['target'] as List;
+        final view = (lat: lat, lon: lon, zoom: at['zoom'] as double);
+        return [
+          for (final node in nodes)
+            if (spotPositionOf(app.shape, node, network: network, places: places!) case (final lat, final lon))
+              map.topLeft + screenPoint(lat, lon, view, map.size),
+        ];
+      }
+
+      /// 가장 아래의 역이 카드 위 끝에서 떨어진 거리. 맞춘 자리에서는 이름표까지 들어가도록 24dp가 넘는다
+      double gap(Rect card, Iterable<String> nodes) => card.top - points(nodes).map((point) => point.dy).reduce(math.max);
+
+      final stops = {...app.shape.active.stops, ...app.shape.active.ends};
+      Future<double> anchorY() async {
+        await tester.ensureVisible(keyed('spotlight-anchor'));
+        app.map.moves.clear();
+        await tester.tap(keyed('spotlight-anchor'));
+        await app.settle(10);
+        return points(['n_kansai_airport']).single.dy;
+      }
+
+      final foldedAnchor = await anchorY();
+      app.map.moves.clear();
+      await tester.tap(find.byTooltip(t.spotlight.fit));
+      await app.settle(10);
+      final folded = card(), first = camera(), moves = app.map.moves.length;
+      expect(home().marksHeight, map.bottom - folded.top);
+      expect(gap(folded, stops), greaterThan(24));
+
+      await tester.tap(keyed('spotlight-lines'));
+      await app.settle(5);
+      final open = card();
+      expect(open.top, lessThan(folded.top - 60));
+      expect(home().marksHeight, map.bottom - open.top, reason: '펼친 높이를 바로 알린다');
+      expect(home().sheetHeight, map.bottom - folded.top);
+      expect(app.map.moves, hasLength(moves), reason: '펼치는 것만으로는 지도가 움직이지 않는다');
+      expect(gap(open, stops), lessThan(24), reason: '접은 카드에 맞춘 자리에서는 남쪽 끝이 펼친 카드 뒤다');
+
+      app.map.moves.clear();
+      await tester.tap(find.byTooltip(t.spotlight.fit));
+      await app.settle(10);
+      expect(gap(open, stops), greaterThan(24));
+      expect(points(stops).map((point) => point.dy), everyElement(greaterThan(map.top)));
+
+      expect(await anchorY(), lessThan(foldedAnchor - 20), reason: '기준역도 카드가 높아진 만큼 위로 비켜선다');
+      expect(gap(open, ['n_kansai_airport']), greaterThan(24));
+
+      await tester.ensureVisible(keyed('spotlight-lines'));
+      await tester.tap(keyed('spotlight-lines'));
+      await app.settle(5);
+      expect(home().marksHeight, map.bottom - folded.top, reason: '접은 높이도 바로 알린다');
+      app.map.moves.clear();
+      await tester.tap(find.byTooltip(t.spotlight.fit));
+      await app.settle(10);
+      expect(camera(), first);
     });
   });
 

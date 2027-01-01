@@ -280,6 +280,79 @@ void main() {
       expect(_definitions(paths.userDb), _definitions(fresh));
     });
 
+    Future<Map<String, List<Map<String, Object?>>>> rowsOf(UserDb db) async => {
+          for (final (table, order) in [('trip', 'id'), ('ride', 'id'), ('ride_leg', 'ride_id, seq'), ('visit', 'id'), ('setting', 'key')])
+            table: [for (final row in await db.customSelect('SELECT * FROM $table ORDER BY $order').get()) row.data],
+        };
+
+    test('스키마 4의 행은 한 칸도 바뀌지 않고, 계통·애칭 열차 칸만 NULL로 더해진다. 이미 묶인 기록은 다시 묶지 않는다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      final four = UserDb(openDirect(paths.userDb), version: 4);
+      Future<List<String>> columnsOf(UserDb db, String table) async =>
+          [for (final row in await db.customSelect("SELECT name FROM pragma_table_info('$table')").get()) row.read<String>('name')];
+      expect(await columnsOf(four, 'ride'), allOf(containsAll(['journey_id', 'journey_seq']), isNot(contains('named_train_id'))));
+      expect(await columnsOf(four, 'ride_leg'), isNot(contains('shown_service_id')));
+      // 모든 칸이 찬 기록과 비울 수 있는 칸이 다 빈 기록, 한 번에 기록으로 묶인 둘, 갈래를 적은 방문
+      for (final statement in [
+        "INSERT INTO trip VALUES ('t4', 10, 20, NULL, 'd4', '여정', '여정 메모')",
+        "INSERT INTO ride (id, created_at, updated_at, deleted_at, device_id, trip_id, date_input, times, train_name, car_no, note, "
+            "service_id, transfer_nodes, from_alighted, to_alighted, dataset_version, import_source, import_raw, journey_id, journey_seq) "
+            "VALUES ('full4', 11, 21, NULL, 'd4', 't4', '2020-05-05', '09:00', 'はるか1号', '4', '메모', 's_x', '[\"n_c\"]', 0, 1, 'e4', "
+            "'file.csv', 'raw', 'full4', 0)",
+        "INSERT INTO ride (id, created_at, updated_at, device_id, transfer_nodes, from_alighted, to_alighted, dataset_version, "
+            "journey_id, journey_seq) VALUES ('next4', 11, 21, 'd4', '[]', 1, 1, 'e4', 'full4', 1)",
+        "INSERT INTO ride (id, created_at, updated_at, device_id, transfer_nodes, from_alighted, to_alighted, dataset_version) "
+            "VALUES ('bare4', 12, 22, 'd4', '[]', 1, 1, 'e4')",
+        "INSERT INTO ride_leg VALUES ('full4', 0, 'l_a', 'r_a', 'n_a', 'n_c', 'seq_up', '2020-05-05', 1, '線', 'A', 'C')",
+        "INSERT INTO ride_leg VALUES ('full4', 1, 'l_b', 'r_b', 'n_c', 'n_b', NULL, NULL, 0, '線2', 'C', 'B')",
+        "INSERT INTO ride_leg VALUES ('next4', 0, 'l_b', 'r_b', 'n_b', 'n_d', NULL, NULL, 0, '線2', 'B', 'D')",
+        "INSERT INTO ride_leg VALUES ('bare4', 0, 'l_a', 'r_a', 'n_a', 'n_b', NULL, NULL, 0, '線', 'A', 'B')",
+        "INSERT INTO visit (id, created_at, updated_at, device_id, node_id, node_label, node_explicit, date_input, note, tone) "
+            "VALUES ('v4', 13, 23, 'd4', 'n_c', 'C', 1, '2021-03-04', '방문 메모', 'jr')",
+        // 지금 코드는 캐시 표를 늘 새 꼴로 만든다. 스키마 4의 기기처럼 화면 노선 칸이 없는 옛 꼴로 바꿔 둔다
+        'DROP TABLE ride_leg_cache',
+        'CREATE TABLE ride_leg_cache ("ride_id" TEXT NOT NULL, "seq" INTEGER NOT NULL, "line_id" TEXT NOT NULL, '
+            '"route_id" TEXT NOT NULL, "km10" INTEGER NOT NULL, PRIMARY KEY ("ride_id", "seq"))',
+        "INSERT INTO ride_leg_cache VALUES ('full4', 0, 'l_a', 'r_a', 10)",
+      ]) {
+        await four.customStatement(statement);
+      }
+      final before = await rowsOf(four);
+      await four.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      final version = await session.db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), userSchemaVersion);
+      expect(File(p.join(paths.support.path, 'user.before-4.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+      expect(await session.db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+      expect(await columnsOf(session.db, 'ride_leg_cache'), containsAll(['shown_line_id', 'resolve_status', 'demoted']));
+      final after = await rowsOf(session.db);
+      for (final (table, added) in [('trip', null), ('ride', 'named_train_id'), ('ride_leg', 'shown_service_id'), ('visit', null)]) {
+        expect(before[table], isNotEmpty, reason: table);
+        if (added != null) {
+          expect(after[table]!.map((row) => row.containsKey(added) && row[added] == null), everyElement(isTrue), reason: '$table.$added');
+        }
+        expect([for (final row in after[table]!) {...row}..remove(added)], before[table], reason: table);
+      }
+
+      // 묶음은 스키마 4에서 이미 정해졌다. 채움이 바꾸지 않는다
+      final store = session.records;
+      await store.fillOldJourneys((node) => node);
+      final rides = {for (final ride in await store.allRides()) ride.id: ride};
+      expect((rides['full4']!.journeyId, rides['full4']!.journeySeq), (const RideId('full4'), 0));
+      expect((rides['next4']!.journeyId, rides['next4']!.journeySeq), (const RideId('full4'), 1));
+      expect(rides['bare4']!.journeyId, isNull);
+      expect([for (final leg in rides['full4']!.legs) (leg.lineLabel, leg.shownServiceId)], [('線', null), ('線2', null)]);
+      await session.close();
+
+      final fresh = File(p.join(scratch.path, 'fresh-from4.sqlite'));
+      final db = UserDb(openDirect(fresh));
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      expect(_definitions(paths.userDb), _definitions(fresh));
+    });
+
     test('스키마 5(1.0.x)의 구간은 표시용 계통 칸이 NULL로 올라오고, 고른 계통은 저장·수정·백업을 거쳐 남는다', () async {
       paths.support.createSync(recursive: true);
       _writeSchema1(paths.userDb);
@@ -362,11 +435,6 @@ void main() {
         await six.customStatement(statement);
       }
     }
-
-    Future<Map<String, List<Map<String, Object?>>>> rowsOf(UserDb db) async => {
-          for (final (table, order) in [('trip', 'id'), ('ride', 'id'), ('ride_leg', 'ride_id, seq'), ('visit', 'id'), ('setting', 'key')])
-            table: [for (final row in await db.customSelect('SELECT * FROM $table ORDER BY $order').get()) row.data],
-        };
 
     test('스키마 6(1.1.0~1.2.0)의 행은 한 칸도 바뀌지 않고, 애칭 열차 칸만 NULL로 더해진다', () async {
       paths.support.createSync(recursive: true);

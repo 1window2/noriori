@@ -121,8 +121,8 @@ class MapStyleButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: chosen ? tokens.text : tokens.paper,
           borderRadius: BorderRadius.circular(14),
-          // 고르지 않은 단추는 전국 보기 단추(MapFloating)와 같은 구분선 테다. 먹색 단추는 테가 없다
-          border: chosen ? null : Border.all(color: tokens.hairline),
+          // 고르지 않은 단추는 전국 보기 단추(MapFloating)와 같은 테다. 먹색 단추는 테가 없다
+          border: chosen ? null : Border.all(color: tokens.mapEdge),
           boxShadow: softShadow,
         ),
         child: IconButton(
@@ -311,7 +311,7 @@ class MapSearchBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: tokens.paper,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: tokens.hairline),
+          border: Border.all(color: tokens.mapEdge),
           boxShadow: softShadow,
         ),
         child: Row(
