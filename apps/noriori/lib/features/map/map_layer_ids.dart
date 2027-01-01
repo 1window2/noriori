@@ -5,7 +5,7 @@ const heatLayer = 'pref-heat-';
 
 /// 환승역 배치(통합 노드·승강장·연결선)와 간접 환승 선의 층. 역 점과 같이 폐선을 끄면 끝난 것을 지우고,
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
-const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformClosedLayer, hubNodeClosedLayer, platformLayer, hubNodeLayer, hubNameLayer];
+const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformClosedLayer, hubNodeClosedLayer, platformLayer, hubNodeLayer, hubClosedNameLayer, hubNameLayer];
 
 /// [transferLayers] 가운데 OSM 파일에도 있는 층. 승강장이 OSM 선 위인 옛 노선(後免町 安芸線 등)의 승강장·연결선과 끝이 그런 역 점인 간접 환승선이다 (ODbL 분리).
 /// 통합 노드는 늘 rail에 있다
@@ -59,6 +59,9 @@ const soloStationLabelLayer = 'station-solo-label';
 
 /// 노선 단독 보기의 역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
 const stationSoloNameLayer = 'station-name-solo';
+
+/// 단독 보기의 폐역 이름. 두 선형 파일의 폐역 이름이 모두 지금 역 이름보다 나중에 자리를 잡게 나눈다
+const stationSoloClosedNameLayer = 'station-closed-name-solo';
 const stationClosedLayer = 'station-closed';
 
 /// 환승역 (DESIGN §7.5). 통합 노드는 늘 보이고 승강장 노드와 연결선은 많이 확대한 뒤부터다.
@@ -68,8 +71,14 @@ const hubNodeLayer = 'hubnode';
 const hubNodeClosedLayer = 'hubnode-closed';
 const hubNameLayer = 'hubnode-name';
 
+/// 폐역 환승역의 이름. 지금 역 이름보다 나중에 자리를 잡게 나눈다
+const hubClosedNameLayer = 'hubnode-closed-name';
+
 /// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 그림 (13회차)
 const hubCircleBlockerLayer = 'hubnode-blocker';
+
+/// 폐역 환승역의 원 자리. 지금 역 이름은 막지 않고 폐역 이름만 막는다
+const hubClosedCircleBlockerLayer = 'hubnode-closed-blocker';
 String hubBlockerImage({required bool dark}) => 'hub-blocker${dark ? '-dark' : '-light'}';
 
 const platformLayer = 'platform';
@@ -79,6 +88,9 @@ const platformClosedLayer = 'platform-closed';
 
 /// 역 상세 패널이 연 역에 두르는 고리. 일반 역은 선형 파일마다 하나, 환승역은 통합 노드에 하나다 (DESIGN §7.5)
 const selectedStationLayer = 'station-selected';
+
+/// 탄 폐역의 고리. 탄 표시가 폐역 점보다 먼저 보이므로 그 배율부터 두른다
+const selectedRiddenStationLayer = 'station-ridden-selected';
 const selectedHubLayer = 'hubnode-selected';
 const spokeLayer = 'spoke';
 
@@ -90,6 +102,7 @@ const soloHubClosedLayer = 'linestop-closed';
 const soloHubNameLayer = 'linestop-name';
 const soloHubClosedNameLayer = 'linestop-closed-name';
 const soloHubCircleBlockerLayer = 'linestop-blocker';
+const soloHubClosedCircleBlockerLayer = 'linestop-closed-blocker';
 const selectedSoloHubLayer = 'linestop-selected';
 const selectedSoloHubClosedLayer = 'linestop-closed-selected';
 
@@ -138,6 +151,7 @@ List<String> get soloHubLayers => [
       ...soloHubSplitLayers,
       soloHubClosedNameLayer,
       soloHubNameLayer,
+      soloHubClosedCircleBlockerLayer,
       soloHubCircleBlockerLayer,
       selectedSoloHubClosedLayer,
       selectedSoloHubLayer,

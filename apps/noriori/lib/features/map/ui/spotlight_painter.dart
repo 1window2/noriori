@@ -134,7 +134,7 @@ final class SpotlightPainter {
 
   static SpotPill _pillOf(AnchorRole? role) => switch (role) {
         AnchorRole.stop || AnchorRole.partial => SpotPill.stop,
-        AnchorRole.pass || AnchorRole.unknown => SpotPill.outlined,
+        AnchorRole.pass || AnchorRole.unknown || AnchorRole.closed => SpotPill.outlined,
         AnchorRole.outside || null => SpotPill.faint,
       };
 

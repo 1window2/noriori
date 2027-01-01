@@ -865,6 +865,12 @@ void main() {
         expect([for (final zoom in [9.5, 11.5, 12.0]) at(ring, zoom, closed: 1, hub: 1)], [0, 0, 1]);
         expect([for (final zoom in [8.5, 9.5, 11.0]) at(ring, zoom, closed: 0, hub: 1)], [0, 1, 1]);
       }
+      // 탄 폐역의 고리는 탄 표시를 따른다: 폐역 점(z11.5)보다 먼저 보이는 표시에 고리가 늦지 않는다
+      for (final suffix in ['', osmSuffix]) {
+        expect(fade('$selectedRiddenStationLayer$suffix'), fade('${markLayer(stationMarkBase, StationMark.passed, 'closed')}$suffix'));
+      }
+      expect(selectedStationFilter(const {7}, showClosed: true, closed: true), contains(equals(closedFilter(true))));
+      expect(selectedStationFilter(const {7}, showClosed: true), isNot(contains(equals(closedFilter(true)))));
       // 환승역의 고리는 통합 노드를 따른다
       expect(fade(selectedHubLayer), fade(hubNodeLayer));
       expect(fade(selectedHubLayer), fade(hubNodeClosedLayer));

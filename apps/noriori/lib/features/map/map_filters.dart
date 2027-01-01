@@ -66,19 +66,20 @@ List<Object> hubStopFilter(Set<int> keys, {bool showClosed = true}) => keys.isEm
         : ['all', ['==', ['get', 'closed'], 0], matchInts('k', keys)];
 
 /// 단독 보기의 환승역 점·이름·원 자리 차단·고른 역의 고리([ringed])의 필터. 열쇠는 꼬리 없는 층 이름이고, 탄 표시는 [markFilters]다.
-/// 지금 역과 폐역의 층은 [SoloHubDot.closed]로 가른다. [dots]가 비면(단독 보기가 아니면) 모두 아무것도 고르지 않는다.
-Map<String, List<Object>> soloHubFilters(Iterable<SoloHubDot> dots, {required bool showClosed, SoloHubDot? ringed}) {
+/// 지금 역과 폐역의 층은 [SoloHubDot.closed]로 가른다. 탄 폐역([riddenRing])은 탄 표시가 지금 역의 배율부터 보이므로 고리도 지금 역의 층이다. [dots]가 비면(단독 보기가 아니면) 모두 아무것도 고르지 않는다.
+Map<String, List<Object>> soloHubFilters(Iterable<SoloHubDot> dots, {required bool showClosed, SoloHubDot? ringed, bool riddenRing = false}) {
   final live = {for (final dot in dots) if (!dot.closed) dot.stop.key}, shut = {for (final dot in dots) if (dot.closed) dot.stop.key};
   final now = hubStopFilter(live, showClosed: showClosed), gone = hubStopFilter(showClosed ? shut : const {});
-  final ring = hubStopFilter({?ringed?.stop.key}, showClosed: showClosed);
+  final ring = hubStopFilter({?ringed?.stop.key}, showClosed: showClosed), late = (ringed?.closed ?? false) && !riddenRing;
   return {
     soloHubLayer: now,
     soloHubClosedLayer: gone,
     soloHubNameLayer: now,
     soloHubClosedNameLayer: gone,
-    soloHubCircleBlockerLayer: hubStopFilter(live.union(shut), showClosed: showClosed),
-    selectedSoloHubLayer: ringed?.closed ?? true ? noneFilter : ring,
-    selectedSoloHubClosedLayer: ringed?.closed ?? false ? ring : noneFilter,
+    soloHubCircleBlockerLayer: now,
+    soloHubClosedCircleBlockerLayer: gone,
+    selectedSoloHubLayer: late ? noneFilter : ring,
+    selectedSoloHubClosedLayer: late ? ring : noneFilter,
   };
 }
 
@@ -135,8 +136,8 @@ List<Object> markerFilter(Set<int> ids) =>
 const _closedNameZoom = ['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]];
 
 /// 역 이름. 폐선을 끄면 폐역 이름도 함께 지운다.
-/// [closed]를 주면 폐역 이름([stationClosedNameLayer])만, 또는 지금 역 이름([stationNameLayer])만 남긴다.
-/// [solo]면(노선 단독 보기의 [stationSoloNameLayer]) 일반역 z12·폐역 z13 문턱 없이 층의 [soloStationLabelMinZoom]부터 단다 (10-2회차 A2)
+/// [closed]를 주면 폐역 이름([stationClosedNameLayer]·[stationSoloClosedNameLayer])만, 또는 지금 역 이름([stationNameLayer]·[stationSoloNameLayer])만 남긴다.
+/// [solo]면(노선 단독 보기) 일반역 z12·폐역 z13 문턱 없이 층의 [soloStationLabelMinZoom]부터 단다 (10-2회차 A2)
 List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int? year, bool solo = false, bool? closed}) => [
       'all',
       ['!', ['has', 'sh']],
@@ -154,13 +155,15 @@ const noneFilter = ['==', ['get', 'closed'], -1];
 
 /// 고른 일반 역(지도 자리 번호 [sites])의 고리. 환승역 배치에 든 역은 통합 노드가 대신 두른다.
 /// 폐선을 끄거나([showClosed]) 그해([year])에 없거나 「승차만」·단독 보기([ridden])로 역 점이 숨으면 고리도 숨는다. 빈 땅에 고리만 남지 않게 한다.
-List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, int? year, Set<int>? ridden}) =>
+/// [closed]를 주면 폐역만 또는 지금 역만 두른다(탄 폐역의 고리를 [selectedRiddenStationLayer]로 나눌 때).
+List<Object> selectedStationFilter(Set<int> sites, {required bool showClosed, int? year, Set<int>? ridden, bool? closed}) =>
     sites.isEmpty || (ridden != null && !sites.any(ridden.contains))
     ? noneFilter
     : [
         'all',
         ['!', ['has', 'sh']],
         if (!showClosed) ['==', ['get', 'closed'], 0],
+        if (closed != null) closedFilter(closed),
         if (year != null) ...yearFilter(year),
         matchInts('g', ridden == null ? sites : sites.intersection(ridden)),
       ];

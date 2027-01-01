@@ -25,6 +25,7 @@ export 'src/network/journey_finder.dart';
 export 'src/network/leg_line.dart';
 export 'src/network/leg_marks.dart';
 export 'src/network/line_emblem.dart';
+export 'src/network/line_ends.dart';
 export 'src/network/line_hues.dart';
 export 'src/network/line_stitch.dart';
 export 'src/network/network_news.dart';

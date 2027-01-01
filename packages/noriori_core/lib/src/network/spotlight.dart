@@ -5,6 +5,7 @@ import '../date/date_span.dart';
 import '../date/period.dart';
 import 'hub_stops.dart';
 import 'line_diagram.dart' show stationLineWeight;
+import 'line_ends.dart';
 import 'line_hues.dart';
 import 'named_trains.dart';
 import 'network.dart';
@@ -78,6 +79,9 @@ enum AnchorRole {
 
   /// 경로 위에 있지만 정차역을 모르는 열차라 서는지 지나는지 말할 수 없다.
   unknown,
+
+  /// 이 노선이 이제 서지 않는 역이다([SpotBranch.closedStops]). 다른 노선은 설 수도 있다(筑肥線의 博多).
+  closed,
 
   /// 경로 밖이다.
   outside,
@@ -163,6 +167,7 @@ final class SpotBranch {
     required this.edges,
     required this.closedEdges,
     required this.stops,
+    this.closedStops = const {},
     required this.partialStops,
     required this.passes,
     required this.ends,
@@ -177,13 +182,15 @@ final class SpotBranch {
     required this.totalKm,
     required this.stripSegments,
     required this.lineIds,
+    required this.lineMeters,
+    this.lineHues = const {},
     required this.routeIds,
     required this.hubStops,
   });
 
   final int branchIndex;
 
-  /// 두 끝 역. 역이 하나도 없는 선로면 null이다.
+  /// 두 끝 역. 처음과 끝이 같은 고리와, 서는 역이 하나 이하인 선로는 null이다: 카드에 「A–A」를 적지 않는다.
   final String? fromNodeId;
   final String? toNodeId;
 
@@ -194,6 +201,10 @@ final class SpotBranch {
   final Set<int> closedEdges;
 
   final Set<String> stops;
+
+  /// [stops] 가운데 이 갈래의 어느 줄도 이제 서지 않는 자리의 역. 지도에는 그리지만 역 수에는 들지 않는다. 옮기기 전의 역이 지금 역과 한 자리면 들지 않고,
+  /// 다 없어진 노선과 날짜를 고른 모습은 그날 서던 역이라 비어 있다.
+  final Set<String> closedStops;
   final Set<String> partialStops;
   final Set<String> passes;
 
@@ -223,6 +234,12 @@ final class SpotBranch {
 
   /// 지나는 노선(달리는 차례). 한 번씩만 든다.
   final List<String> lineIds;
+
+  /// 노선마다 [edges] 가운데 그 노선이 맡은 구간의 길이(m). 상·하행의 선로가 다르면 더한 값이 [totalKm]보다 길다.
+  final Map<String, int> lineMeters;
+
+  /// 노선마다 그 구간에서 쓰는 한 색([chipHue]). 색을 모르면 null이다.
+  final Map<String, int?> lineHues;
 
   /// 지나는 공식 계통.
   final Set<String> routeIds;
@@ -318,7 +335,7 @@ final class SpotlightResolver {
   late final ServiceSplitter _splitter = ServiceSplitter(network);
 
   /// 지금. 기준 시점을 모르는 선로망은 가장 늦은 날이다.
-  late final DateSpan _today = DateSpan.parse(network.data.asOf ?? '9999-12-30');
+  DateSpan get _today => network.today;
 
   /// 대상의 꼴. 판에 없는 대상이거나 그릴 선로가 없으면 null이다.
   ///
@@ -343,7 +360,7 @@ final class SpotlightResolver {
           if (!shown.edges.containsKey(n)) n: hue,
     };
     final closed = branches.any((branch) =>
-        branch.closedEdges.isNotEmpty || branch.stops.any(_isClosed) || branch.partialStops.any(_isClosed) || branch.passes.any(_isClosed));
+        branch.closedEdges.isNotEmpty || branch.stops.any(network.isClosedStation) || branch.partialStops.any(network.isClosedStation) || branch.passes.any(network.isClosedStation));
     final anchor = anchors?[active];
     final at = places;
     return SpotlightShape(
@@ -368,7 +385,7 @@ final class SpotlightResolver {
   /// 기준역이 서는 갈래, 지나는 갈래, 기본 갈래의 차례다. 같은 자격이면 기본 갈래가 먼저다.
   static int _activeOf(List<({String? node, AnchorRole role})>? anchors, int lead) {
     if (anchors == null) return lead;
-    for (final roles in const [{AnchorRole.stop, AnchorRole.partial}, {AnchorRole.pass, AnchorRole.unknown}]) {
+    for (final roles in const [{AnchorRole.stop, AnchorRole.partial}, {AnchorRole.pass, AnchorRole.unknown, AnchorRole.closed}]) {
       if (roles.contains(anchors[lead].role)) return lead;
       final at = anchors.indexWhere((anchor) => roles.contains(anchor.role));
       if (at >= 0) return at;
@@ -377,10 +394,10 @@ final class SpotlightResolver {
   }
 
   /// 갈래에서 기준역 찾기: 같은 노드 → 같은 역 묶음 → 같은 역 단위(환승역) → 나뉘기 전 노드의 지금 노드 → 없음. 같은 자격이면 지금 역이 폐역보다
-  /// 먼저다: 옮기기 전의 역(恵美須町·貝塚)이 지금 역과 한 묶음이어도 고리는 지금 역에 선다.
+  /// 먼저다: 옮기기 전의 역(恵美須町·貝塚)이 지금 역과 한 묶음이어도 고리는 지금 역에 선다. 이 노선이 서지 않게 된 역도 서는 역보다 뒤다.
   ({String? node, AnchorRole role}) _anchorIn(SpotBranch branch, String anchor, DateSpan on, {required bool stopsKnown}) {
     final spots = [
-      for (final node in branch.stops) (node: node, role: AnchorRole.stop),
+      for (final node in branch.stops) (node: node, role: branch.closedStops.contains(node) ? AnchorRole.closed : AnchorRole.stop),
       for (final node in branch.partialStops) (node: node, role: AnchorRole.partial),
       for (final node in branch.passes) (node: node, role: AnchorRole.pass),
       if (!stopsKnown)
@@ -391,8 +408,8 @@ final class SpotlightResolver {
       ({String? node, AnchorRole role})? closed;
       for (final spot in spots) {
         if (!same(spot.node)) continue;
-        if (!_isClosed(spot.node)) return spot;
-        closed ??= spot;
+        if (spot.role != AnchorRole.closed && !network.isClosedStation(spot.node)) return spot;
+        closed = closed == null || closed.role == AnchorRole.closed && spot.role != AnchorRole.closed ? spot : closed;
       }
       return closed;
     }
@@ -409,18 +426,6 @@ final class SpotlightResolver {
       }
     }
     return (node: null, role: AnchorRole.outside);
-  }
-
-  late final Set<String> _openNodes = {
-    for (final stop in network.data.stops)
-      if (stop.isStop && !stop.period.ended) stop.node,
-  };
-
-  /// 지도에서 폐역 점으로 그리는 역이다. 점 하나에 드는 노드를 모두 본다.
-  bool _isClosed(String node) {
-    final own = network.ownSiteNodes(node);
-    final nodes = own.isNotEmpty ? own : network.stationNodes(node).where((other) => !network.data.nodeSites.containsKey(other));
-    return !nodes.any(_openNodes.contains);
   }
 
   // ── 노선 ──────────────────────────────────────────────────────────────
@@ -496,6 +501,12 @@ final class SpotlightResolver {
     final living = mains.any((run) => run.stations.where((station) => station.halts).length > 1);
     final ends = endsOf(living ? mains : [for (final item in runs) item.run]);
     final measured = [for (final cell in _once(cells)) if (dated != null || !live || !network.closedEdges.contains(network.edges[cell.edge]!.n)) cell];
+    // 두 끝의 이름은 목록·노선 상세와 같은 역이다. 다 없어진 노선은 마지막 모습의 끝이다
+    final named = live || dated != null
+        ? lineEnds(network, lineId, day: on, edges: {for (final cell in measured) cell.edge})
+        : stops.isEmpty
+            ? null
+            : (start: ends.firstOrNull ?? stops.first, end: ends.lastOrNull ?? stops.last);
     return (
       branches: [
         _branch(
@@ -505,8 +516,8 @@ final class SpotlightResolver {
           stops: stops,
           ends: ends,
           runs: [for (final item in runs) item.run],
-          from: ends.firstOrNull ?? stops.firstOrNull,
-          to: ends.lastOrNull ?? stops.lastOrNull,
+          from: named?.start,
+          to: named?.end,
           loop: network.routes[routes.first]!.closed,
           date: dated,
         ),
@@ -769,6 +780,12 @@ final class SpotlightResolver {
     final halted = {for (final node in stopping.followedBy(some)) network.groupOf(node)};
     final passing = claim(passes.where((node) => !halted.contains(network.groupOf(node))));
 
+    final live = {
+      for (final run in runs)
+        for (final station in run.stations)
+          if (station.halts) _placeOf(network, station.node),
+    };
+
     final hubStops = HubStops(network, [for (final cell in cells) cell.edge]);
     final usedSites = <int>{}, usedHubs = <int>{};
     SpotStationKeys keys(Set<String> nodes) {
@@ -776,6 +793,10 @@ final class SpotlightResolver {
       return SpotStationKeys(sites: {for (final site in all.sites) if (usedSites.add(site)) site}, hubs: {for (final hub in all.hubs) if (usedHubs.add(hub)) hub});
     }
 
+    final ofLine = <String, List<HueSpan>>{};
+    for (final cell in _once(cells)) {
+      (ofLine[cell.line] ??= []).add((meters: network.metersOf([cell.edge], lineId: cell.line, date: date), color: cell.hue));
+    }
     var strip = <HueSpan>[];
     var meters = 0;
     for (final cell in measured) {
@@ -788,11 +809,12 @@ final class SpotlightResolver {
     final ending = {for (final node in stopping.followedBy(some)) if (last.contains(_placeOf(network, node))) node};
     return SpotBranch(
       branchIndex: index,
-      fromNodeId: from,
-      toNodeId: to,
+      fromNodeId: from == to ? null : from,
+      toNodeId: from == to ? null : to,
       edges: edges,
       closedEdges: {for (final n in edges.keys) if (network.closedEdges.contains(n)) n},
       stops: stopping,
+      closedStops: {for (final node in stopping) if (!live.contains(_placeOf(network, node))) node},
       partialStops: some,
       passes: passing,
       ends: ending,
@@ -807,6 +829,8 @@ final class SpotlightResolver {
       totalKm: meters / 1000,
       stripSegments: [for (final span in strip) SpotStripSegment(meters: span.meters, hue: span.color)],
       lineIds: {for (final cell in cells) cell.line}.toList(),
+      lineMeters: {for (final MapEntry(key: line, value: spans) in ofLine.entries) line: spans.fold(0, (sum, span) => sum + span.meters)},
+      lineHues: {for (final MapEntry(key: line, value: spans) in ofLine.entries) line: chipHue(joinHues(spans), hues.whole(line, day: date?.hi))},
       routeIds: {for (final cell in cells) cell.route},
       hubStops: hubStops,
     );

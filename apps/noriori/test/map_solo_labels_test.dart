@@ -26,7 +26,8 @@ void main() {
       final station = json(layer(layers, stationNameLayer)['filter']!);
       expect(station, contains(json(normalGate)));
       expect(json(layer(layers, stationClosedNameLayer)['filter']!), contains(json(closedGate)));
-      expect(json(layer(layers, hubNameLayer)['filter']!), contains(json(closedGate)));
+      expect(json(layer(layers, hubClosedNameLayer)['filter']!), contains(json(closedGate)));
+      expect(json(layer(layers, hubNameLayer)['filter']!), contains(json(closedFilter(false))), reason: '지금 역만이라 폐역의 문턱이 없다');
     });
 
     test('지도 화면이 보내는 전국 지도 필터도 문턱을 지킨다', () {
@@ -63,31 +64,39 @@ void main() {
       expect(lbl['maxzoom'], soloTileMinZoom);
       expect((lbl['layout'] as Map)['visibility'], 'none');
 
-      for (final id in [for (final id in [stationSoloNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) ...[id, '$id$osmSuffix']]) {
+      for (final id in [for (final id in [stationSoloNameLayer, stationSoloClosedNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) ...[id, '$id$osmSuffix']]) {
         final solo = layer(layers, id);
         expect(solo['minzoom'], soloTileMinZoom, reason: id);
         expect(solo['filter'], noneFilter, reason: id);
         expect(solo['type'], 'symbol', reason: id);
       }
-      // 이름 꼴은 전국 지도 층과 같다(배율·필터와, 환승역은 점이 서는 타일 층만 다르다). 환승역은 지금 역과 폐역의 층이 따로라 색과 차례만 그 갈래로 정해져 있다
-      for (final (normal, solo, tiles, closed) in [
-        (stationNameLayer, stationSoloNameLayer, 'station', null),
-        (hubNameLayer, soloHubNameLayer, 'linestop', 0),
-        (hubNameLayer, soloHubClosedNameLayer, 'linestop', 1),
+      // 이름 꼴은 전국 지도 층과 같다(배율·필터와, 환승역은 점이 서는 타일 층만 다르다)
+      for (final (normal, solo, tiles) in [
+        (stationNameLayer, stationSoloNameLayer, 'station'),
+        (stationNameLayer, stationSoloClosedNameLayer, 'station'),
+        (hubNameLayer, soloHubNameLayer, 'linestop'),
+        (hubClosedNameLayer, soloHubClosedNameLayer, 'linestop'),
       ]) {
-        Object? pick(Object? value) => closed != null && value is List && value.first == 'case' ? value[closed == 1 ? 2 : 3] : value;
         for (final id in [solo, '$solo$osmSuffix']) {
-          Map<Object?, Object?> look(String id) => {...layer(layers, id)['layout']! as Map}..removeWhere((key, _) => closed != null && key == 'symbol-sort-key');
-          expect(json(look(id)), json(look(normal)));
-          expect(json(layer(layers, id)['paint']!), json({for (final MapEntry(:key, :value) in (layer(layers, normal)['paint']! as Map).entries) key: pick(value)}));
+          for (final part in ['layout', 'paint']) {
+            expect(json(layer(layers, id)[part]!), json(layer(layers, normal)[part]!), reason: id);
+          }
           expect(layer(layers, id)['source-layer'], tiles);
         }
       }
-      // 단독 보기 층은 전국 지도 층 바로 뒤라 그리는 차례가 같은 자리다
+      // 지금 역의 단독 보기 층은 전국 지도 층 바로 뒤라 그리는 차례가 같은 자리다
       int at(String id) => layers.indexWhere((l) => l['id'] == id);
       expect(at(stationSoloNameLayer), at(stationNameLayer) + 1);
-      expect(at(soloHubClosedNameLayer), at(hubNameLayer) + 1);
-      expect(at(soloHubNameLayer), at('$soloHubClosedNameLayer$osmSuffix') + 1);
+      expect(at(soloHubNameLayer), at(hubNameLayer) + 1);
+      // 폐역의 이름과 원 자리는 어느 선형 파일의 것이든 지금 역의 이름보다 나중에 자리를 잡는다. 그 노선의 탄 선에는 막히지 않는다
+      final closed = [for (final id in [stationSoloClosedNameLayer, soloHubClosedNameLayer, soloHubClosedCircleBlockerLayer]) for (final suffix in ['', osmSuffix]) '$id$suffix'];
+      expect([for (final l in layers.skip(at(closed.first)).take(closed.length)) l['id']], closed);
+      for (final suffix in ['', osmSuffix]) {
+        for (final line in rideLineLayers) {
+          expect(at('${rideBlockerLayer(line)}$suffix'), lessThan(at(closed.first)), reason: line);
+        }
+        expect(at(closed.last), lessThan(at('$stationSoloNameLayer$suffix')));
+      }
     });
 
     test('soloLabelsGeoJson은 양 끝 역 0, 주요 역 1..99(신칸센 3점·일반 1점 가중치 높을수록 우선), 일반 현행 100, 폐역 200이다', () {
@@ -118,6 +127,8 @@ void main() {
       expect(rMid, 100);
       expect(rClosed, 200);
       expect(((features[4] as Map)['properties'] as Map)['closed'], 1);
+      // 저배율의 끝 역 점을 눌러 그 역을 연다
+      expect([for (final feature in features) ((feature as Map)['properties'] as Map)['node']], [for (final label in sample) label.node]);
 
       final openOnly = soloLabelsGeoJson(
         sample,

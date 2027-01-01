@@ -54,7 +54,7 @@ const spotPillFontSize = 13.5;
 /// 캡슐 위 끝을 역 점에서 띄우는 길이(그림의 dp)
 const _pillDrop = 15.0;
 
-/// 과녁 점이 보이는 배율의 위 끝과 크기
+/// 과녁 점이 보이는 배율의 위 끝과 크기. 서는 역은 여기서 정차역 점이 넘겨받고, 점이 타일에만 있는 역(통과·폐역·정차 모름)은 타일이 시작할 때까지다([_targetUntil])
 const spotTargetDotMaxZoom = 8.5;
 const _targetDotRadius = 2.2;
 
@@ -86,11 +86,12 @@ Map<String, Object> spotLineProperties(String layer, AppTokens tokens, {Object? 
   };
 }
 
-/// 통과역 점의 속성. [minZoom]부터 보인다. 층의 시작 배율은 바꿀 수 없어 불투명도로 켠다.
-Map<String, Object> spotPassProperties(AppTokens tokens, {double minZoom = passingZoomFloor}) => {
+/// 통과역 점의 속성. [minZoom]부터 보인다. 층의 시작 배율은 바꿀 수 없어 불투명도로 켠다. [anchor]가 고르는 점(기준역)은 층이 시작하는 배율부터
+/// 보인다: 점이 켜지기 전에도 고리 안이 비지 않는다.
+Map<String, Object> spotPassProperties(AppTokens tokens, {double minZoom = passingZoomFloor, List<Object>? anchor}) => {
       'circle-radius': spotPassRadius,
       'circle-color': hexColor(tokens.textPassing),
-      'circle-opacity': ['step', ['zoom'], 0, minZoom, 1],
+      'circle-opacity': ['step', ['zoom'], anchor == null ? 0 : ['case', anchor, 1, 0], minZoom, 1],
     };
 
 /// 정차역 점. [layer]는 일부 정차·정차·시종착이다.
@@ -169,7 +170,7 @@ List<Map<String, Object>> spotGroundLayers(List<(String, String)> files, AppToke
             'type': 'circle',
             'source': source,
             'source-layer': sourceLayer,
-            'minzoom': layer == spotPassLayer ? passingZoomFloor : spotTileMinZoom,
+            'minzoom': spotTileMinZoom,
             'filter': noneFilter,
             'paint': layer == spotPassLayer ? spotPassProperties(tokens) : _stopPaint(layer, tokens),
           },
@@ -296,7 +297,8 @@ List<Map<String, Object>> spotTopLayers(List<(String, String)> files, AppTokens 
       'id': spotAnchorDotLayer,
       'type': 'circle',
       'source': spotAnchorSource,
-      'maxzoom': spotTargetDotMaxZoom,
+      'maxzoom': spotTileMinZoom,
+      'filter': ['<', ['zoom'], ['get', 'until']],
       'paint': {'circle-radius': _targetDotRadius, 'circle-color': hexColor(tokens.text)},
     },
     withProperties({
@@ -334,10 +336,16 @@ List<Map<String, Object>> spotTopLayers(List<(String, String)> files, AppTokens 
 
 List<Object> _nodeFilter(String? node) => ['==', ['get', 'node'], node ?? ''];
 
-/// 기준역 고리의 꼴. 정차역을 모르면 선다고 말할 수 없으므로 통과와 같은 점선이다.
+/// 과녁 점이 사라지는 배율. 통과역·폐역과 정차역을 모르는 열차의 역은 저배율 GeoJSON에 점이 없어 타일이 시작할 때까지 과녁 점이 맡는다.
+double _targetUntil(AnchorRole? role) => switch (role) {
+      AnchorRole.pass || AnchorRole.unknown || AnchorRole.closed => spotTileMinZoom,
+      AnchorRole.stop || AnchorRole.partial || AnchorRole.outside || null => spotTargetDotMaxZoom,
+    };
+
+/// 기준역 고리의 꼴. 정차역을 모르면 선다고 말할 수 없으므로 통과와 같은 점선이다. 이 노선이 서지 않게 된 역도 같다.
 SpotRing spotRingOf(AnchorRole? role) => switch (role) {
       AnchorRole.stop || AnchorRole.partial => SpotRing.stop,
-      AnchorRole.pass || AnchorRole.unknown => SpotRing.pass,
+      AnchorRole.pass || AnchorRole.unknown || AnchorRole.closed => SpotRing.pass,
       AnchorRole.outside || null => SpotRing.outside,
     };
 
@@ -409,7 +417,7 @@ final class SpotlightPlan {
           layer == spotHaloLayer ? null : spotLineProperties(layer, tokens, color: spotlightColorExpression(colors, fallback: neutral)));
     }
 
-    void stations(String layer, SpotStationKeys keys, {List<Object>? also, Map<String, Object>? props, bool closedToo = false}) {
+    void stations(String layer, SpotStationKeys keys, {List<Object>? also, Map<String, Object>? props, Map<String, Object>? hubProps, bool closedToo = false}) {
       if (keys.sites.isNotEmpty) {
         twin(
             layer,
@@ -423,7 +431,7 @@ final class SpotlightPlan {
             props);
       }
       if (keys.hubs.isNotEmpty) {
-        twin(spotHubLayer(layer), also == null ? matchInts('k', keys.hubs) : ['all', also, matchInts('k', keys.hubs)], props);
+        twin(spotHubLayer(layer), also == null ? matchInts('k', keys.hubs) : ['all', also, matchInts('k', keys.hubs)], hubProps ?? props);
       }
     }
 
@@ -432,7 +440,15 @@ final class SpotlightPlan {
     final anchor = spotStationKeys(network, [?anchorNode], branch.hubStops);
     final ends = SpotStationKeys(sites: branch.endKeys.sites.intersection(branch.stopKeys.sites), hubs: branch.endKeys.hubs.intersection(branch.stopKeys.hubs));
     final stops = branch.stopKeys.without(ends);
-    stations(spotPassLayer, branch.passKeys, props: spotPassProperties(tokens, minZoom: branch.passingMinZoom));
+    // 정차역을 모르는 열차에는 통과역 점이 없다. 기준역만은 고리 안에 점을 둔다
+    final passes = shape.anchorRole == AnchorRole.unknown ? branch.passKeys.and(anchor) : branch.passKeys;
+    Map<String, Object> passing(List<Object>? at) => spotPassProperties(tokens, minZoom: branch.passingMinZoom, anchor: at);
+    stations(
+      spotPassLayer,
+      passes,
+      props: passing(anchor.sites.isEmpty ? null : matchInts('g', anchor.sites)),
+      hubProps: passing(anchor.hubs.isEmpty ? null : matchInts('k', anchor.hubs)),
+    );
     stations(spotPartialLayer, branch.partialKeys);
     stations(spotStopLayer, stops);
     stations(spotEndLayer, ends);
@@ -492,20 +508,27 @@ extension on SpotStationKeys {
 const _farFrom = 7, _farGap = 18.0;
 
 /// z10 미만의 정차역. 시종착은 늘 보이고, 나머지는 [spotStopRank] 차례대로 자리가 나는 배율부터 보인다. 자리가 나지 않는 역은 z10부터 타일이 그린다.
-/// 기준역은 이름을 캡슐이 적으므로 이름을 비운다. 좌표를 모르는 역은 없다.
+/// 기준역은 이름을 캡슐이 적으므로 이름을 비우고, 시종착 다음으로 자리를 잡아 과녁 점이 끝나는 배율부터 늘 보인다: 고리 안이 비지 않고 과녁 점과 겹치지도
+/// 않는다. 좌표를 모르는 역은 없다.
 Map<String, Object> spotFarGeoJson(SpotlightShape shape, {required Network network, required SpotPlaces places, required Map<String, String> names}) {
   final branch = shape.active;
   final anchor = spotStationKeys(network, [?shape.matchedAnchorNodeId], branch.hubStops);
-  final ranked = spotStopRank(network, branch).entries.toList()..sort((a, b) => a.value - b.value);
+  final ranks = spotStopRank(network, branch).entries.toList()..sort((a, b) => a.value - b.value);
+  final anchored = {
+    for (final MapEntry(key: node) in ranks)
+      if (spotStationKeys(network, [node], branch.hubStops) case final keys when keys.sites.any(anchor.sites.contains) || keys.hubs.any(anchor.hubs.contains)) node,
+  };
+  int turn(String node) => branch.ends.contains(node) ? 0 : anchored.contains(node) ? 1 : 2;
+  final ranked = [for (final at in const [0, 1, 2]) ...ranks.where((entry) => turn(entry.key) == at)];
   final shown = <({double x, double y, int from})>[];
   final features = <Map<String, Object>>[];
   for (final MapEntry(key: node, value: rank) in ranked) {
     final at = spotPositionOf(shape, node, network: network, places: places);
     if (at == null) continue;
     final x = mercatorX(at.$2), y = mercatorY(at.$1);
-    final end = branch.ends.contains(node);
-    var from = end ? 0 : _farFrom;
-    if (!end) {
+    final end = branch.ends.contains(node), here = anchored.contains(node);
+    var from = end || here ? 0 : _farFrom;
+    if (!end && !here) {
       // 앞서 자리를 잡은 역과 모두 떨어지는 가장 낮은 배율
       while (from < spotTileMinZoom && shown.any((other) => other.from <= from && math.max((other.x - x).abs(), (other.y - y).abs()) * worldSize(from.toDouble()) < _farGap)) {
         from++;
@@ -513,16 +536,15 @@ Map<String, Object> spotFarGeoJson(SpotlightShape shape, {required Network netwo
       if (from >= spotTileMinZoom) continue;
     }
     shown.add((x: x, y: y, from: from));
-    final keys = spotStationKeys(network, [node], branch.hubStops);
     features.add({
       'type': 'Feature',
       'geometry': {'type': 'Point', 'coordinates': [at.$2, at.$1]},
       'properties': {
         'node': node,
-        'name': keys.sites.any(anchor.sites.contains) || keys.hubs.any(anchor.hubs.contains) ? '' : names[node] ?? '',
+        'name': here ? '' : names[node] ?? '',
         'kind': end ? 'end' : branch.partialStops.contains(node) ? 'partial' : 'stop',
         'rank': rank,
-        'from': from,
+        'from': here && !end ? _targetUntil(shape.anchorRole) : from,
       },
     });
   }
@@ -540,7 +562,7 @@ Map<String, Object> spotAnchorGeoJson(SpotlightShape shape, {required Network ne
         {
           'type': 'Feature',
           'geometry': {'type': 'Point', 'coordinates': [at.$2, at.$1]},
-          'properties': {'ring': spotRingImage(spotRingOf(shape.anchorRole), large: false, dark: dark), 'pill': pill},
+          'properties': {'ring': spotRingImage(spotRingOf(shape.anchorRole), large: false, dark: dark), 'pill': pill, 'until': _targetUntil(shape.anchorRole)},
         },
     ],
   };

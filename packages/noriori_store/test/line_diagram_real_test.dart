@@ -41,7 +41,7 @@ void main() {
     final on = lineDiagram(network, 'l_ashio_line', hits: const {}, today: today);
     expect(table['l_ashio_line']!.denMeters, 7000);
     expect(on.selfScore.denMeters, 7000);
-    final strip = diagramStrip(on);
+    final strip = diagramStrip(network, on);
     expect(strip.totalMeters, 7000);
     expect((strip.startNode, strip.endNode), ('n_godo_watarase_keikoku', 'n_sori'));
     final main = routeOf(on, 'r_ashio_line');
@@ -55,7 +55,7 @@ void main() {
     // 승계 끔은 노선마다 따로라 51.1 km 그대로다
     final off = lineDiagram(network, 'l_ashio_line', hits: const {}, today: today, carryover: false);
     expect(off.selfScore.denMeters, 51100);
-    expect(diagramStrip(off).totalMeters, 51100);
+    expect(diagramStrip(network, off).totalMeters, 51100);
     expect(off.routes.every((r) => r.successorLineId == null), isTrue);
     // 전국: 승계 켬에서 집계에 드는 노선은 노선 상세의 진행률 분모가 집계를 넘지 않는다(넘긴 구간을 또 세지 않는다)
     for (final MapEntry(key: line, value: score) in table.entries) {

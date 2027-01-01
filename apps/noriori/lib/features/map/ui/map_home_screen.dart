@@ -141,14 +141,20 @@ List<String> tapLayersOf(String layer, {required bool osm}) => [
 
 /// [steps] 차례대로 [query]해 처음 맞은 층과 그 기능을 돌려준다. 하나도 없으면 null이다. 한 층에서 지금 역과 폐역이 함께 맞으면 지금 역이다
 /// ([isClosed]): 지도 엔진이 돌려주는 순서는 플랫폼과 선형 파일마다 다르다.
+/// 폐역만 맞았으면 같은 범위의 지금 일반 역([openStation])에 양보한다: 층은 [stationLayer]다. 지금 역인 환승역과 일반 역 사이의 차례는 그대로다.
 Future<(String layer, T feature)?> firstTransferHit<T>(
   Future<List<T>> Function(String layer, double reach) query, {
   required bool Function(T feature) isClosed,
   List<(String layer, double reach)> steps = transferTapSteps,
+  Future<T?> Function(double reach)? openStation,
 }) async {
   for (final (layer, reach) in steps) {
     final hits = await query(layer, reach);
-    if (hits.isNotEmpty) return (layer, hits.firstWhere((hit) => !isClosed(hit), orElse: () => hits.first));
+    if (hits.isEmpty) continue;
+    final open = hits.where((hit) => !isClosed(hit)).firstOrNull;
+    if (open != null) return (layer, open);
+    final station = await openStation?.call(reach);
+    return station == null ? (layer, hits.first) : (stationLayer, station);
   }
   return null;
 }
@@ -450,13 +456,26 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     // 환승역: 승강장 노드는 그 노선, 통합 노드는 역 전체 (DESIGN §7.5). 통합 노드 안쪽이 승강장보다 먼저다
     if (!mounted) return;
     final hasOsm = ref.read(osmTilesProvider) != null;
+    final solo = ref.read(soloLineProvider) != null;
+    bool isClosed(Object? feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1;
+    final openStations = [
+      for (final suffix in _suffixes) ...[
+        '$stationLayer$suffix',
+        for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) '$id$suffix',
+      ],
+    ];
     final transfer = await firstTransferHit(
       (layer, reach) => within(tapLayersOf(layer, osm: hasOsm), reach),
-      steps: ref.read(soloLineProvider) == null ? transferTapSteps : soloTapSteps,
-      isClosed: (feature) => ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['closed'] == 1,
+      steps: solo ? soloTapSteps : transferTapSteps,
+      isClosed: isClosed,
+      openStation: (reach) async => (await within(openStations, reach)).where((feature) => !isClosed(feature)).firstOrNull,
     );
     if (transfer case (final layer, final feature?)) {
       final props = ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>);
+      if (layer == stationLayer) {
+        if (props['node'] case final String node when mounted) sheet(MapFeature.station(node));
+        return;
+      }
       List<String> split(Object? v) => v is String && v.isNotEmpty ? v.split(',') : const [];
       final nodes = split(props['nodes']);
       final hub = layer == hubNodeLayer || layer == soloHubLayer;
@@ -473,13 +492,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       }
       return;
     }
-    final stations = await at([
-      for (final suffix in _suffixes) ...[
-        '$stationLayer$suffix',
-        '$stationClosedLayer$suffix',
-        for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) '$id$suffix',
-      ],
-    ]);
+    var stations = await at([...openStations, for (final suffix in _suffixes) '$stationClosedLayer$suffix']);
+    // 단독 보기의 저배율에는 타일에 역이 없고 끝 역 점만 있다. 역의 층이 모두 비었을 때만 묻는다. 이름 없는 분기점은 역이 아니다
+    if (stations.isEmpty && solo && mounted) {
+      final network = ref.read(networkProvider);
+      stations = [
+        for (final feature in await at(const [soloStationDotLayer]))
+          if (((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>)['node'] case final String node when network.isShown(node)) feature,
+      ];
+    }
     final lines = stations.isNotEmpty
         ? const <Object?>[]
         : await at([
@@ -786,6 +807,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$stationNameLayer$suffix', shot.showNames && solo == null);
       await _setVisible(map, '$stationClosedNameLayer$suffix', shot.showNames && showClosed && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', shot.showNames && solo != null);
+      await _setVisible(map, '$stationSoloClosedNameLayer$suffix', shot.showNames && showClosed && solo != null);
     }
     await _spotlight.backdrop(_SpotCanvas(this, map), spot: spot, solo: solo != null, showClosed: showClosed, suffixes: _suffixes);
     // 승강장·연결선·간접 환승선은 rail-osm에도 같은 층이 있다
@@ -798,26 +820,22 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           year: year,
           hubs: hubs,
           walk: id.startsWith(walkLayer),
-          names: id == hubNameLayer,
+          names: id == hubClosedNameLayer,
           closed: switch (id) {
-            platformClosedLayer || '$platformClosedLayer$osmSuffix' || hubNodeClosedLayer => true,
-            platformLayer || '$platformLayer$osmSuffix' || hubNodeLayer => false,
+            platformClosedLayer || '$platformClosedLayer$osmSuffix' || hubNodeClosedLayer || hubClosedNameLayer => true,
+            platformLayer || '$platformLayer$osmSuffix' || hubNodeLayer || hubNameLayer => false,
             _ => null,
           },
         ),
       );
     }
-    await _setVisible(map, hubNameLayer, shot.showNames && solo == null);
+    for (final id in const [hubNameLayer, hubClosedNameLayer]) {
+      await _setVisible(map, id, shot.showNames && solo == null);
+    }
     // 원 자리 차단 층은 원을 그리는 통합 노드 층과 같은 것을 고른다. 이름을 꺼도 원 자리는 지킨다
-    await _setFilter(map, hubCircleBlockerLayer, transferFilter(showClosed: showClosed, year: year, hubs: hubs));
-    await _setVisible(map, hubCircleBlockerLayer, solo == null && !spot);
-    final soloFilters = soloHubFilters(soloHubs, showClosed: showClosed, ringed: _soloHubOf(shot, soloHubs));
-    for (final suffix in _suffixes) {
-      for (final MapEntry(key: layer, value: filter) in soloFilters.entries) {
-        await _setFilter(map, '$layer$suffix', filter);
-      }
-      await _setVisible(map, '$soloHubNameLayer$suffix', shot.showNames && solo != null);
-      await _setVisible(map, '$soloHubClosedNameLayer$suffix', shot.showNames && solo != null);
+    for (final (id, closed) in const [(hubCircleBlockerLayer, false), (hubClosedCircleBlockerLayer, true)]) {
+      await _setFilter(map, id, transferFilter(showClosed: showClosed, year: year, hubs: hubs, closed: closed));
+      await _setVisible(map, id, solo == null && !spot);
     }
     // 일반·지형 지도의 층. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
@@ -841,14 +859,34 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       hubOf: shot.hubs,
     );
     final filters = markFilters(paints, showClosed: showClosed, solo: solo == null ? null : soloHubs);
+    // 고른 환승역이 탄 폐역인지는 탄 표시를 구한 뒤에야 안다
+    final ringed = _soloHubOf(shot, soloHubs);
+    final soloFilters = soloHubFilters(
+      soloHubs,
+      showClosed: showClosed,
+      ringed: ringed,
+      riddenRing: ringed != null && soloHubPaints(soloHubs, paints).containsKey(ringed.stop.key),
+    );
+    for (final suffix in _suffixes) {
+      for (final MapEntry(key: layer, value: filter) in soloFilters.entries) {
+        await _setFilter(map, '$layer$suffix', filter);
+      }
+      await _setVisible(map, '$soloHubNameLayer$suffix', shot.showNames && solo != null);
+      await _setVisible(map, '$soloHubClosedNameLayer$suffix', shot.showNames && solo != null);
+    }
     await _applySoloLabels(map, shot, soloHubs, paints);
     await _applyMarkers(map, shot);
     await _applyHeat(map, shot);
     // 고리는 역 점과 같은 것을 고른다. 「승차만」이나 단독 보기로 점이 숨으면 고리도 숨는다(패널은 열린 채다)
     final selected = shot.selected;
+    final site = selected?.hub == null ? selected?.site : null;
+    // 탄 폐역은 탄 표시가 폐역 점(z11.5)보다 먼저 보여 고리의 층이 따로다
+    final riddenSite = site != null && paints.sites.containsKey(site);
     await _setFilter(map, selectedHubLayer, selectedHubFilter(selected?.hub, showClosed: showClosed, year: year, hubs: hubs));
     for (final suffix in _suffixes) {
-      await _setFilter(map, '$selectedStationLayer$suffix', selectedStationFilter({if (selected?.hub == null) ?selected?.site}, showClosed: showClosed, year: year, ridden: ridden));
+      List<Object> ring({bool? closed}) => selectedStationFilter({?site}, showClosed: showClosed, year: year, ridden: ridden, closed: closed);
+      await _setFilter(map, '$selectedStationLayer$suffix', riddenSite ? ring(closed: false) : ring());
+      await _setFilter(map, '$selectedRiddenStationLayer$suffix', riddenSite ? ring(closed: true) : noneFilter);
       for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
         await _setFilter(map, '$id$suffix', filters[id]!);
       }
@@ -875,7 +913,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setFilter(
         map,
         '$stationSoloNameLayer$suffix',
-        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: ridden, year: year, solo: true),
+        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: ridden, year: year, solo: true, closed: false),
+      );
+      await _setFilter(
+        map,
+        '$stationSoloClosedNameLayer$suffix',
+        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: ridden, year: year, solo: true, closed: true),
       );
     }
     await _applySpot(map, shot);
@@ -1184,6 +1227,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     rideBlockerLayer(riddenClosedLayer),
     stationClosedLayer,
     stationClosedNameLayer,
+    stationSoloClosedNameLayer,
   ];
 
   /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
@@ -1251,9 +1295,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 남쪽 끝이 시트 밑으로 빠졌다 (기기 순회 2026-11-26 大阪市電東野田沢上江町線)
   Future<void> _fitLine(SoloLine solo) async {
     final places = ref.read(mapPlacesProvider);
-    final box = await places.boundsOf(solo.nodes);
+    final nodes = soloFitNodes(solo, showClosed: _year != null || ref.read(displayOptionsProvider).showClosed);
+    final box = await places.boundsOf(nodes);
     if (box == null || !mounted) return;
-    final labels = await places.labelled(solo.nodes);
+    final labels = await places.labelled(nodes);
     if (!mounted) return;
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     _fitSize = size;

@@ -179,9 +179,12 @@ void main() {
       expect(filter, anyElement(equals(['==', ['get', 'closed'], -1])));
     }
     expect(transferFilter(showClosed: true, names: true), anyElement(equals(['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]])));
-    final name = layers[indexOf(hubNameLayer)];
-    expect(name['filter'], equals(transferFilter(showClosed: true, names: true)));
-    expect((name['paint'] as Map)['text-opacity'], isNotNull);
+    // 폐역 환승역의 이름은 지금 역 이름보다 나중에 자리를 잡는 다른 층이고, 그 층만 폐역의 문턱(z13)을 갖는다
+    for (final (id, closed) in const [(hubNameLayer, false), (hubClosedNameLayer, true)]) {
+      final name = layers[indexOf(id)];
+      expect(name['filter'], equals(transferFilter(showClosed: true, names: closed, closed: closed)));
+      expect((name['paint'] as Map)['text-opacity'], closed ? .75 : 1);
+    }
     expect((layers[indexOf(markLayer(hubMarkBase, StationMark.stepped, 'jr'))]['paint'] as Map)['circle-opacity'], isNotNull);
   });
 

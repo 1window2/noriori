@@ -389,7 +389,7 @@ class _Header extends ConsumerWidget {
     final allTime = ref.watch(scoreTableProvider(const BasisAllTime())).value?.byLine[lineId];
     final outside = (allTime?.denMeters ?? 0) == 0;
     final big = outside ? diagram.selfScore : (current?.denMeters ?? 0) > 0 ? current! : allTime!;
-    final strip = diagramStrip(diagram);
+    final strip = diagramStrip(network, diagram);
     final route = diagram.routes.firstWhere((r) => r.routeId == routeId);
     final rideIds = ref.watch(rideIdsForLineProvider(lineId)).value ?? const <RideId>{};
     final rideCount = rideIds.length;

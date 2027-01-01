@@ -74,6 +74,34 @@ void main() {
       expect(await first(const []), isNull);
     });
 
+    test('폐역 환승역·폐역 승강장만 맞으면 같은 범위의 지금 일반 역에 양보하고, 지금 환승역은 양보하지 않는다', () async {
+      Future<(List<double>, (String, String)?)> tapped(String layer, String hit, {String? station, List<(String, double)> steps = transferTapSteps}) async {
+        final asked = <double>[];
+        final found = await firstTransferHit<String>(
+          (at, reach) async => [if (at == layer) hit],
+          isClosed: (hit) => hit.startsWith('폐'),
+          steps: steps,
+          openStation: (reach) async {
+            asked.add(reach);
+            return station;
+          },
+        );
+        return (asked, found);
+      }
+
+      for (final (layer, reach, steps) in [
+        (hubNodeLayer, hubCoreReach, transferTapSteps),
+        (platformLayer, tapReach, transferTapSteps),
+        (soloHubLayer, tapReach, soloTapSteps),
+      ]) {
+        final (asked, found) = await tapped(layer, '폐역', station: '지금 일반 역', steps: steps);
+        expect((asked.single, found), (reach, (stationLayer, '지금 일반 역')), reason: layer);
+        expect((await tapped(layer, '폐역', steps: steps)).$2, (layer, '폐역'), reason: '둘레에 지금 역이 없으면 폐역이다');
+        final (none, open) = await tapped(layer, '지금 역', station: '지금 일반 역', steps: steps);
+        expect([none, open], [isEmpty, (layer, '지금 역')], reason: '$layer: 지금 환승역의 차례는 그대로다');
+      }
+    });
+
     test('승강장은 폐역과 지금 역을 다른 층에 나눠 싣는다. OSM 층도 같다', () {
       final style = jsonDecode(railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', tokens: AppTokens.light)) as Map<String, dynamic>;
       final layers = {for (final layer in (style['layers'] as List<dynamic>).cast<Map<String, dynamic>>()) layer['id']: layer};
@@ -124,7 +152,7 @@ void main() {
         final suffixes = ['', if (osm) osmSuffix];
         final top = [
           hubNameLayer,
-          for (final id in [soloHubClosedNameLayer, soloHubNameLayer]) for (final suffix in suffixes) '$id$suffix',
+          for (final suffix in suffixes) '$soloHubNameLayer$suffix',
           hubCircleBlockerLayer,
           for (final suffix in suffixes) '$soloHubCircleBlockerLayer$suffix',
         ];
@@ -151,9 +179,12 @@ void main() {
         final suffixes = ['', if (osm) osmSuffix];
         // 엔진은 위 층부터 자리를 잡는다: 지금 역 이름 > 승차 선 > 폐역 이름
         final blockers = [for (final line in rideLineLayers) for (final suffix in suffixes) '${rideBlockerLayer(line)}$suffix'];
+        // 아래에서 위로: 폐역 이름 < 폐역 환승역 이름 < 폐역 환승역의 원 자리 < 승차 선 < 지금 역 이름
+        final closed = [for (final suffix in suffixes) '$stationClosedNameLayer$suffix', hubClosedNameLayer, hubClosedCircleBlockerLayer];
+        expect([for (final layer in layers.skip(at(closed.first)).take(closed.length + 1)) layer['id']], [...closed, blockers.first]);
+        expect(layer(hubClosedCircleBlockerLayer)['filter'], layer(hubNodeClosedLayer)['filter']);
         for (final suffix in suffixes) {
           for (final id in blockers) {
-            expect(at(id), greaterThan(at('$stationClosedNameLayer$suffix')), reason: id);
             expect(at(id), lessThan(at('$stationNameLayer$suffix')), reason: id);
           }
           expect(jsonEncode(layer('$stationClosedNameLayer$suffix')['filter']), contains('["==",["get","closed"],1]'));
@@ -198,8 +229,8 @@ void main() {
         }
         // 일반 짝은 원이 보이기 시작하는 배율부터 원과 같은 필터로 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
         expect(plain['minzoom'], 8.5);
-        // 원은 폐역과 지금 역의 두 층으로 나뉘어 있고 차단 층은 둘을 한꺼번에 덮는다
-        expect(plain['filter'], isNull);
+        // 원은 폐역과 지금 역의 두 층으로 나뉘어 있고 차단 층도 하나씩이다
+        expect(plain['filter'], hub['filter']);
         expect([layer(hubNodeClosedLayer)['filter'], hub['filter']], [closedFilter(true), closedFilter(false)]);
         expect(solo['minzoom'], soloTileMinZoom);
         expect(solo['filter'], noneFilter);
@@ -207,7 +238,7 @@ void main() {
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 환승역 이름은 큰 환승역이 먼저이고 막히면 네 방향으로 비킨다', () {
-        for (final id in [hubNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) {
+        for (final id in [hubNameLayer, hubClosedNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) {
           final layout = layer(id)['layout']! as Map;
           expect(layout['text-variable-anchor'], ['top', 'bottom', 'left', 'right'], reason: id);
           expect(layout['text-radial-offset'], ((layer(stationNameLayer)['layout']! as Map)['text-offset'] as List).last, reason: '$id: 일반 역 이름과 같은 거리');
@@ -216,9 +247,9 @@ void main() {
           expect(layout.containsKey('text-anchor'), isFalse, reason: id);
           expect(layout.containsKey('text-offset'), isFalse, reason: id);
           final sort = jsonEncode(layout['symbol-sort-key']);
-          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치, 폐역은 뒤로. 단독 보기는 폐역 이름의 층이 아래라 층 안에서는 가르지 않는다
+          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치. 폐역 이름의 층이 아래라 층 안에서는 가르지 않는다
           expect(sort, contains(jsonEncode(['-', ['length', ['coalesce', ['get', 'nodes'], '']]])), reason: id);
-          expect(sort.contains('closed'), id == hubNameLayer, reason: id);
+          expect(sort, isNot(contains('closed')), reason: id);
         }
       });
     }

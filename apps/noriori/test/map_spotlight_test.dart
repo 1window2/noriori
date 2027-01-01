@@ -18,6 +18,7 @@ import 'package:noriori/features/map/spotlight_layers.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/map/ui/map_legend_sheet.dart';
 import 'package:noriori/features/map/ui/spotlight_painter.dart';
+import 'package:noriori/features/record/controller/spotlight_card_controller.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart' show stationPanelProvider;
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/map_spotlight_card.dart';
@@ -150,7 +151,8 @@ void main() {
       void ordered() {
         final source = app.map.fed.lastIndexOf(spotAnchorSource);
         final feature = (app.map.sources[spotAnchorSource]!['features'] as List).single as Map;
-        for (final name in (feature['properties'] as Map).values) {
+        final properties = feature['properties'] as Map;
+        for (final name in [properties['ring'], properties['pill']]) {
           expect(app.map.fed.indexOf(name as String), inInclusiveRange(0, source - 1), reason: name);
         }
       }
@@ -371,6 +373,49 @@ void main() {
       }
     });
   }
+
+  testWidgets('카드: 이제 서지 않는 역은 수에 들지 않고, 폐역과 폐선 구간의 지금 역을 다르게 적는다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      final card = find.byType(MapSpotlightCard);
+      Finder within(String text) => find.descendant(of: card, matching: shown(text));
+      // 치쿠히선의 하카타: 이 노선은 떠났지만 지금도 영업하는 역이다
+      await app.spot(const MapSpotlightTarget(ref: SpotLine('l_chikuhi_line'), anchorNodeId: 'n_hakata'));
+      final branch = app.shape.active;
+      expect(branch.stops.length, greaterThan(31));
+      expect(within(t.spotlight.stations(n: 31)), findsOneWidget);
+      expect(within('${t.spotlight.anchor} · ${t.spotlight.legendClosed}'), findsOneWidget);
+      // 기준역을 둘러싼 고리는 통과와 같은 점선이다
+      final ring = ((app.map.sources[spotAnchorSource]!['features'] as List).single as Map)['properties'] as Map;
+      expect(ring['ring'], spotRingImage(SpotRing.pass, large: false, dark: false));
+      // 정말 없어진 역
+      final gone = branch.closedStops.firstWhere(rig.network.isClosedStation);
+      await app.spot(MapSpotlightTarget(ref: const SpotLine('l_chikuhi_line'), anchorNodeId: gone));
+      expect(within('${t.spotlight.anchor} · ${t.station.closed}'), findsOneWidget);
+      // 눌러 고른 역도 같은 말이다
+      app.container.read(spotlightPickProvider.notifier).pick('n_hakata');
+      await app.settle(20);
+      expect(within(t.spotlight.legendClosed), findsOneWidget);
+    });
+  });
+
+  testWidgets('카드: 처음과 끝이 같은 노선에는 「A–A」가 없고, 경유 노선마다 거리와 기호의 값이 있다', skip: noPack != null, (tester) async {
+    await onMap(tester, (app) async {
+      Future<SpotlightCard> cardOf(SpotlightRef ref) async {
+        await app.spot(MapSpotlightTarget(ref: ref));
+        return app.container.read(spotlightCardProvider).value!;
+      }
+
+      for (final line in const ['l_disney_resort_line', 'l_kintetsu_connecting_line']) {
+        expect((await cardOf(SpotLine(line))).span, isEmpty, reason: line);
+      }
+      for (final ref in const <SpotlightRef>[SpotService('s_tokushima_tokushima_awa_ikeda'), SpotTrain('nt_noto_kagaribi'), SpotTrain('nt_karuizawa_resort')]) {
+        final card = await cardOf(ref);
+        expect([for (final line in card.lines) line.lineId], card.branch.lineIds);
+        expect([for (final line in card.lines) line.meters], everyElement(isNotNull), reason: '${card.title} ${card.lines}');
+        expect([for (final line in card.lines) line.mark ?? line.hue], contains(isNotNull), reason: card.title);
+      }
+    });
+  });
 
   testWidgets('펼친 역 상세를 바닥까지 굴리고 스포트라이트에 다녀와도 굴린 자리가 그대로다', skip: noPack != null, (tester) async {
     final app = await pumpStationApp(tester, rig, statusBar: 59, homeBar: 34);

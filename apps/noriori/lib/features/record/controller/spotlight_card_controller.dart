@@ -8,6 +8,9 @@ import '../../../i18n/strings.g.dart';
 import 'journey_display.dart' show serviceNamesProvider;
 import 'train_catalog.dart';
 
+/// 카드의 경유 노선 하나.
+typedef SpotlightCardLine = ({String lineId, String name, int? meters, RouteMark? mark, int? hue});
+
 /// 지도 스포트라이트의 카드에 적는 것 (DESIGN §7.2 「지도 스포트라이트」).
 final class SpotlightCard {
   const SpotlightCard({
@@ -22,6 +25,7 @@ final class SpotlightCard {
     this.hue,
     this.operators = '',
     this.closed = false,
+    this.closedStations = const {},
   });
 
   final MapSpotlightTarget target;
@@ -43,8 +47,11 @@ final class SpotlightCard {
   final bool closed;
   final Map<String, String> names;
 
-  /// 경유 노선과 거리(m). 상·하행의 선로가 달라 더한 값이 전체 거리와 다르면 거리는 null이다.
-  final List<({String name, int? meters})> lines;
+  /// [names]의 역 가운데 어느 노선도 이제 서지 않는 폐역.
+  final Set<String> closedStations;
+
+  /// 경유 노선과 거리(m), 기호와 색. 상·하행의 선로가 달라 더한 값이 전체 거리와 다르면 거리는 null이다.
+  final List<SpotlightCardLine> lines;
 
   SpotBranch get branch => shape.active;
   String nameOf(String node) => nameIn(names, node);
@@ -57,9 +64,11 @@ final class SpotlightCard {
       ? AnchorRole.unknown
       : branch.partialStops.contains(node)
           ? AnchorRole.partial
-          : branch.stops.contains(node)
-              ? AnchorRole.stop
-              : AnchorRole.pass;
+          : branch.closedStops.contains(node)
+              ? AnchorRole.closed
+              : branch.stops.contains(node)
+                  ? AnchorRole.stop
+                  : AnchorRole.pass;
 }
 
 /// 지금 대상의 카드. 대상이 없거나 지도에 그릴 선로가 없으면 null이다.
@@ -89,16 +98,15 @@ final spotlightCardProvider = FutureProvider.autoDispose<SpotlightCard?>((ref) a
   RouteMark? mark;
   int? hue;
   var operators = '';
+  final marks = await ref.watch(routeMarksProvider.future);
   switch (target.ref) {
     case SpotLine(:final lineId):
-      final marks = await ref.watch(routeMarksProvider.future);
       title = nameIn(book.lines, lineId);
       mark = marks.line(lineId, day: day?.lo);
       hue = _mainHue(branch);
       operators = join(network.operatorsOn(lineId, on));
       until = year(_endOf(network, lineId));
     case SpotService(:final serviceId):
-      final marks = await ref.watch(routeMarksProvider.future);
       title = nameOr((await ref.watch(serviceNamesProvider.future))[serviceId], serviceId);
       mark = marks.service(serviceId, day: day?.lo);
       hue = marks.hues.service(serviceId, day: day?.lo) ?? _mainHue(branch);
@@ -131,7 +139,8 @@ final spotlightCardProvider = FutureProvider.autoDispose<SpotlightCard?>((ref) a
     operators: operators,
     closed: until != null,
     names: names,
-    lines: _linesOf(network, branch, book.lines),
+    closedStations: {for (final node in nodes) if (network.isClosedStation(node)) node},
+    lines: _linesOf(branch, book.lines, marks, day?.lo),
   );
 });
 
@@ -163,17 +172,17 @@ int? _mainHue(SpotBranch branch) {
   return main;
 }
 
-List<({String name, int? meters})> _linesOf(Network network, SpotBranch branch, Map<String, String> names) {
-  final meters = <String, int>{};
-  final seen = <int>{};
-  for (final route in branch.routeIds) {
-    final line = network.routes[route]!.lineId;
-    for (final hop in network.hops(route)) {
-      final edge = network.edges[hop.edge]!;
-      if (branch.edges.containsKey(edge.n) && seen.add(edge.n)) meters[line] = (meters[line] ?? 0) + edge.meters;
-    }
-  }
-  final sum = meters.values.fold(0, (a, b) => a + b);
+List<SpotlightCardLine> _linesOf(SpotBranch branch, Map<String, String> names, RouteMarks marks, String? day) {
+  final sum = branch.lineMeters.values.fold(0, (a, b) => a + b);
   final whole = (sum / 1000 - branch.totalKm).abs() < 0.1;
-  return [for (final line in branch.lineIds) (name: nameIn(names, line), meters: whole ? meters[line] : null)];
+  return [
+    for (final line in branch.lineIds)
+      (
+        lineId: line,
+        name: nameIn(names, line),
+        meters: whole ? branch.lineMeters[line] : null,
+        mark: marks.line(line, day: day),
+        hue: branch.lineHues[line],
+      ),
+  ];
 }

@@ -340,12 +340,12 @@ void main() {
       final layers = (style['layers'] as List).cast<Map<String, Object?>>();
       Object? sortKey(String id) => (layers.firstWhere((l) => l['id'] == id)['layout'] as Map)['symbol-sort-key'];
       expect(sortKey(stationNameLayer), ['get', 'closed']);
-      // 환승역 이름도 폐역이 뒤다(폐역 가중치가 노드 수 차이보다 크다). 같은 갈래에서는 큰 환승역이 먼저다 (13회차 재검증)
-      expect(sortKey(hubNameLayer), [
-        '+',
-        ['*', ['coalesce', ['get', 'closed'], 0], 100000],
-        ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
-      ]);
+      // 환승역 이름도 폐역이 뒤다: 폐역의 층이 일반 역 이름까지 모든 지금 역 이름의 아래라 나중에 자리를 잡는다. 같은 갈래에서는 큰 환승역이 먼저다 (13회차 재검증)
+      int at(String id) => layers.indexWhere((l) => l['id'] == id);
+      expect([at(hubClosedNameLayer), at(stationNameLayer), at(hubNameLayer)], [greaterThan(0), greaterThan(at(hubClosedNameLayer)), greaterThan(at(stationNameLayer))]);
+      for (final id in const [hubNameLayer, hubClosedNameLayer]) {
+        expect(sortKey(id), ['-', ['length', ['coalesce', ['get', 'nodes'], '']]]);
+      }
     });
 
     test('내장 배경이 있으면 바다가 바탕이고 경계는 내장 층이다', () {
