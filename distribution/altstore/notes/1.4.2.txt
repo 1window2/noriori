@@ -1,0 +1,14 @@
+Transfer stations now sit on the line you're looking at, in Spotlight and when a single line is shown.
+
+IMPROVED
+
+Map and Spotlight
+• Transfer stations are drawn on the line itself instead of midway between all the lines that meet there
+• They are the same size as every other station and stay visible as you zoom
+• When a single line is shown, platforms and connectors of other lines no longer appear around its transfer stations
+• The dot, ring and name of the station you came from always share one spot
+• At stations such as Ebisucho and Kaizuka, the ring no longer lands on a closed stop
+• When a single line is shown, tapping a transfer station rings the station you tapped, such as Machida rather than the former Haramachida
+
+Data Edition 2027-01-01.1
+• Line-by-line positions added for every transfer station, 2,793 in all
