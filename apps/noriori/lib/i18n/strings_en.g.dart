@@ -1238,6 +1238,7 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get hint => 'Pick 2 stations to log the route as a trip';
 	@override String get from => 'From';
 	@override String get to => 'To';
+	@override String get swapEnds => 'Swap From and To';
 	@override String get choose => 'Choose';
 	@override String get none => 'No connecting route';
 	@override String get stationHint => 'Station name';
@@ -2796,6 +2797,7 @@ extension on TranslationsEn {
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
 			'journey.to' => 'To',
+			'journey.swapEnds' => 'Swap From and To',
 			'journey.choose' => 'Choose',
 			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
@@ -3007,9 +3009,9 @@ extension on TranslationsEn {
 			'prefNames.44' => 'Miyazaki',
 			'prefNames.45' => 'Kagoshima',
 			'prefNames.46' => 'Okinawa',
-			'date.months.0' => 'Jan',
 			_ => null,
 		} ?? switch (path) {
+			'date.months.0' => 'Jan',
 			'date.months.1' => 'Feb',
 			'date.months.2' => 'Mar',
 			'date.months.3' => 'Apr',

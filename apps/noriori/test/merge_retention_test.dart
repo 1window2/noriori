@@ -614,6 +614,11 @@ void main() {
       await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
       await tester.scrollUntilVisible(find.text(t.data.snapshots), 200, scrollable: find.byType(Scrollable).first);
       expect(findShown(t.data.snapshotsHint(days: keepDays)), findsOneWidget);
+      // 묶음 머리와 줄의 왼쪽 선이 화면 여백과 같다
+      expect(tester.getTopLeft(find.text(t.data.snapshots)).dx, pageGutter);
+      for (final tile in tester.widgetList<KeptTile>(find.byType(KeptTile))) {
+        expect(tester.getTopLeft(find.descendant(of: find.byWidget(tile), matching: find.byType(Column)).first).dx, pageGutter);
+      }
       await tester.scrollUntilVisible(find.text(t.data.fileUnreadable), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(t.data.fileRows(n: 12)), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:noriori/app/router.dart' show screenPage;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/confirm_delete.dart';
@@ -302,7 +303,8 @@ void main() {
         GoRoute(path: '/visits', builder: (context, state) => const Scaffold(body: VisitListView())),
         GoRoute(path: '/deleted', builder: (context, state) => const DeletedScreen()),
         GoRoute(path: '/files', builder: (context, state) => const Scaffold(body: SingleChildScrollView(child: ImportedFilesSection()))),
-        GoRoute(path: '/trip/:id', builder: (context, state) => TripDetailScreen(tripId: state.pathParameters['id']!)),
+        // 앱과 같은 넘김 효과로 연다. builder로 두면 화면이 한순간에 사라져 밀려나는 동안의 일이 드러나지 않는다
+        GoRoute(path: '/trip/:id', pageBuilder: (context, state) => screenPage(state, TripDetailScreen(tripId: state.pathParameters['id']!))),
         GoRoute(path: '/record/journey/:key', builder: (context, state) => JourneyEditScreen(journeyKey: state.pathParameters['key']!)),
         GoRoute(path: '/record/:id', builder: (context, state) => RecordEditScreen(rideId: state.pathParameters['id']!)),
       ]);
@@ -492,6 +494,53 @@ void main() {
       await tester.tap(find.text(t.record.undo));
       await settle(tester);
       expect(await gone(tester), isEmpty);
+      await close(tester);
+    });
+
+    for (final (below, screen) in [('/list', find.byType(RecordListScreen)), ('/', find.text('처음'))]) {
+      testWidgets('여정을 푸는 동안 메뉴가 꺼지고, 뒤로 눌러도 화면은 하나만 닫힌다 (아래 $below)', (tester) async {
+        await open(tester, below == '/' ? '/trip/t' : below, rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
+        if (below != '/') {
+          unawaited(router.push('/trip/t'));
+          await settle(tester);
+        }
+        PopupMenuButton<void> button() => tester.widget(find.byKey(const ValueKey('trip-menu')));
+        await menu(tester);
+        expect(button().enabled, isTrue);
+        await tester.tap(find.byKey(_tripDissolve));
+        await settle(tester, 2);
+        expect(button().enabled, isFalse);
+        // 메뉴를 다시 열지 못한다. 열리면 화면이 닫히지 않고 남는다
+        await tester.tap(find.byKey(const ValueKey('trip-menu')), warnIfMissed: false);
+        await settle(tester, 1);
+        expect(find.byKey(_tripDissolve).hitTestable(), findsNothing);
+        // 누름을 받지 않는 300ms의 끝 무렵(240ms)에 뒤로 나간다. 화면이 밀려나는 도중에 300ms가 지난다
+        await settle(tester, 3);
+        expect(await tester.binding.handlePopRoute(), isTrue);
+        await settle(tester, 30);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(TripDetailScreen), findsNothing);
+        expect(screen, findsOneWidget, reason: '아래 화면까지 닫지 않는다');
+        expect(await gone(tester), {'t'});
+        await tester.tap(find.text(t.record.undo));
+        await settle(tester);
+        expect(await gone(tester), isEmpty);
+        await close(tester);
+      });
+    }
+
+    testWidgets('여정을 풀고 나면 메뉴를 다시 누르려 해도 화면이 남지 않는다', (tester) async {
+      await open(tester, '/trip/t', rows: [trip, ride('x', 'n_shinjuku', 'n_shibuya', trip: 't')]);
+      await menu(tester);
+      await tester.tap(find.byKey(_tripDissolve));
+      for (var i = 0; i < 6; i++) {
+        await tester.tap(find.byKey(const ValueKey('trip-menu')), warnIfMissed: false);
+        await settle(tester, 1);
+      }
+      await settle(tester, 30);
+      expect(find.byType(TripDetailScreen), findsNothing);
+      expect(find.text('처음'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await close(tester);
     });
 

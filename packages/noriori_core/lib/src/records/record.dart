@@ -31,7 +31,7 @@ sealed class UserRecord {
   bool get isDeleted => deletedAt != null;
 
   /// 시각 두 개만 다른 사본. 나머지 열이 빠지지 않도록 한 곳에서만 복사한다.
-  UserRecord withMeta({required int updatedAt, required int? deletedAt});
+  UserRecord withMeta({required int updatedAt, required int? deletedAt, int? createdAt});
 
   UserRecord withDeletedAt(int? at) => withMeta(updatedAt: updatedAt, deletedAt: at);
 
@@ -61,11 +61,11 @@ final class ChangeNote extends UserRecord {
   RecordKind get kind => RecordKind.changeNote;
 
   @override
-  ChangeNote withMeta({required int updatedAt, required int? deletedAt}) => ChangeNote(
+  ChangeNote withMeta({required int updatedAt, required int? deletedAt, int? createdAt}) => ChangeNote(
         noteId: noteId,
         edition: edition,
         body: body,
-        createdAt: createdAt,
+        createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt,
         deviceId: deviceId,
         deletedAt: deletedAt,
@@ -104,11 +104,11 @@ final class Trip extends UserRecord {
       );
 
   @override
-  Trip withMeta({required int updatedAt, required int? deletedAt}) => Trip(
+  Trip withMeta({required int updatedAt, required int? deletedAt, int? createdAt}) => Trip(
         tripId: tripId,
         title: title,
         note: note,
-        createdAt: createdAt,
+        createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt,
         deviceId: deviceId,
         deletedAt: deletedAt,
@@ -489,7 +489,7 @@ final class Ride extends UserRecord {
       );
 
   @override
-  Ride withMeta({required int updatedAt, required int? deletedAt}) => piece(
+  Ride withMeta({required int updatedAt, required int? deletedAt, int? createdAt}) => piece(
         id: rideId,
         legs: legs,
         transferNodes: transferNodes,
@@ -497,6 +497,7 @@ final class Ride extends UserRecord {
         toAlighted: toAlighted,
         updatedAt: updatedAt,
         deletedAt: deletedAt,
+        createdAt: createdAt,
       );
 }
 
@@ -547,12 +548,12 @@ final class Visit extends UserRecord {
       );
 
   @override
-  Visit withMeta({required int updatedAt, required int? deletedAt}) => Visit(
+  Visit withMeta({required int updatedAt, required int? deletedAt, int? createdAt}) => Visit(
         visitId: visitId,
         nodeId: nodeId,
         nodeLabel: nodeLabel,
         nodeExplicit: nodeExplicit,
-        createdAt: createdAt,
+        createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt,
         deviceId: deviceId,
         deletedAt: deletedAt,

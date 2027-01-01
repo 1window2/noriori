@@ -596,6 +596,7 @@ void main() {
     RouteStrip strip() => tester.widget<RouteStrip>(find.byType(RouteStrip));
     expect(counts(), '${t.linesCount(n: 2)} · ${t.changes(n: 1)}');
     expect(strip().cuts, [StripCut.alight]);
+    expect(tester.getSize(find.byType(Switch)).height, 48, reason: '누르는 높이');
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(counts(), '${t.linesCount(n: 2)} · ${t.changesNone}');

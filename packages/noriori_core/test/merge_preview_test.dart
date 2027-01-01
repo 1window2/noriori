@@ -92,12 +92,12 @@ final class _Device {
   void save(UserRecord row) =>
       rows[row.id] = row.stamped(nextStamp(now: clock, previous: rows[row.id]?.updatedAt));
 
-  /// `RecordStore.merge`: 시각을 새로 찍지 않는다.
+  /// `RecordStore.merge`: 시각을 새로 찍지 않는다. 터무니없이 앞선 도장만 당긴다.
   int merge(BackupContents incoming) {
     var taken = 0;
     for (final row in incoming.all) {
       if (!incomingRowWins(local: rows[row.id]?.updatedAt, incoming: row, now: clock)) continue;
-      rows[row.id] = row;
+      rows[row.id] = settledStamp(row, now: clock);
       taken++;
     }
     return taken;
@@ -114,6 +114,12 @@ final class _Device {
 }
 
 void main() {
+  test('도장이 터무니없이 앞선 기록: 로컬에 없으면 새로 들어옴으로 세고, 있으면 바뀜으로 세지 않는다', () {
+    final incoming = contents(rides: [ride('mine', updatedAt: maxRecordStamp, note: '덮음'), ride('only', updatedAt: maxRecordStamp)]);
+    final preview = previewMerge(local: contents(rides: [ride('mine')]), incoming: incoming, now: 1000);
+    expect((preview.added, preview.changed, preview.deleted), (1, 0, 0));
+  });
+
   group('처음 보는 기기 (보안 점검 S06)', () {
     Ride from(String id, String device, {int updatedAt = 10, int? deletedAt}) => Ride(
           rideId: RideId(id),

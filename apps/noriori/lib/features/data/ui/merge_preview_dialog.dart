@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/date_text.dart';
 import '../../../app/log.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
@@ -347,7 +348,7 @@ class KeptHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(pageGutter, 16, pageGutter, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,
@@ -377,7 +378,8 @@ class KeptTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      // 오른쪽 8은 글 단추의 안여백을 뺀 값이다
+      padding: const EdgeInsets.fromLTRB(pageGutter, 8, 8, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

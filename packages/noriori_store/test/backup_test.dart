@@ -382,15 +382,43 @@ void main() {
       expect(await folder.names(), isEmpty);
     });
 
-    test('도장이 터무니없이 앞선 행은 합치지 않고, 그 행이 든 기기도 백업이 이어진다', () async {
+    test('도장이 터무니없이 앞선 행은 로컬에 없을 때만 도장을 지금으로 당겨 합치고, 그 행이 든 기기도 백업이 이어진다', () async {
+      clock.value = DateTime.utc(2027).millisecondsSinceEpoch;
       const far = Visit(visitId: VisitId('far'), nodeId: NodeId('n_a'), nodeLabel: 'A', nodeExplicit: false, createdAt: 1, updatedAt: maxRecordStamp, deviceId: 'd');
-      expect(await device.store.merge(BackupContents(trips: const [], rides: const [], visits: [far, sampleVisit('near')])), 1);
-      expect([for (final visit in await device.store.allVisits()) visit.id], ['near']);
+      expect(await device.store.merge(BackupContents(trips: const [], rides: const [], visits: [far, sampleVisit('near')])), 2);
+      expect({for (final visit in await device.store.allVisits()) visit.id: visit.updatedAt}, {'far': clock.value, 'near': sampleVisit('near').updatedAt});
+      // 이제 로컬에 있는 행이다. 같은 파일을 다시 합쳐도 덮지 않는다
+      clock.value += 10;
+      expect(await device.store.merge(const BackupContents(trips: [], rides: [], visits: [far])), 0);
       // 전에 받아 둔 기기라도 고친 행의 도장이 상한을 넘지 않아 백업이 읽힌다
       await device.db.customStatement('UPDATE visit SET updated_at = $maxRecordStamp');
       await device.save(sampleVisit('near', note: '고침'));
       expect((await backup(device)).written, isTrue);
       expect(await filesHolding('near'), 1);
+    });
+
+    test('도장이 터무니없이 앞선 기록만 든 백업은 회전이 지우지 않고 병합을 묻는다. 합친 뒤에는 지운다', () async {
+      clock.value = DateTime.utc(2027).millisecondsSinceEpoch;
+      const far = Visit(visitId: VisitId('far'), nodeId: NodeId('n_a'), nodeLabel: 'A', nodeExplicit: false, createdAt: 1, updatedAt: maxRecordStamp, deviceId: 'd');
+      const name = 'noriori-1.json';
+      await folder.write(
+        name,
+        const BackupFile(
+          header: BackupHeader(userVersion: userSchemaVersion, edition: '2026-11-02', appBuild: 1, exportedAt: 1),
+          contents: BackupContents(trips: [], rides: [], visits: [far]),
+        ).encode(),
+      );
+      late BackupReport report;
+      for (var i = 0; i < 5; i++) {
+        report = await edited(device, i);
+      }
+      expect(report.needsMerge, [name]);
+      expect(await filesHolding('far'), 1);
+      expect(await BackupRestore(folder: folder, records: device.store).merge(name), isA<RestoreMerged>());
+      expect([for (final visit in await device.store.allVisits()) visit.id], contains('far'));
+      report = await edited(device, 9);
+      expect(report.needsMerge, isEmpty);
+      expect(report.deleted, contains(name));
     });
 
     test('쓰지 못하면 아무것도 지우지 않는다', () async {

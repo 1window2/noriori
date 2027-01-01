@@ -144,6 +144,40 @@ void main() {
       expect((await PackFolder(root, assets: bigger, appBuild: 1, publicKeys: [key]).select()).edition, '2026-11-02');
     });
 
+    /// 폴더 안의 파일을 지울 수 없게 한다.
+    void lock(String edition) {
+      final path = p.join(root.path, edition);
+      Process.runSync('chmod', ['500', path]);
+      addTearDown(() => Process.runSync('chmod', ['700', path]));
+    }
+
+    test('쓸 수 없는 옛 판 하나를 지우지 못해도 나머지를 지워 새 판으로 연다', testOn: 'posix', () async {
+      install('2026-09-01', packSchemaVersion - 1);
+      install('2026-10-01', packSchemaVersion - 1);
+      lock('2026-09-01');
+      final disk = _LeanDisk(assets, root: root, old: '2026-10-01');
+      expect((await on(disk).select()).edition, '2026-11-02');
+      expect(names(), ['2026-09-01', '2026-11-02']);
+    });
+
+    test('쓸 수 있는 옛 판을 지우지 못하면 오류로 막지 않고 그 판으로 연다', testOn: 'posix', () async {
+      final key = await installSigned('2026-10-01');
+      lock('2026-10-01');
+      final disk = _LeanDisk(assets, root: root, old: '2026-10-01');
+      expect((await lean(disk, key).select()).edition, '2026-10-01');
+      expect(disk.failures, 2, reason: '지우지 못한 뒤에도 한 번 더 복사해 본다');
+      expect(names(), ['2026-10-01']);
+    });
+
+    test('오래된 판을 지우지 못하면 더 새 옛 판은 지우지 않고 그 판으로 연다', testOn: 'posix', () async {
+      final keys = [await installSigned('2026-10-01.9'), await installSigned('2026-10-01.10')];
+      lock('2026-10-01.9');
+      final disk = _LeanDisk(assets, root: root, old: '2026-10-01.9');
+      final pack = await PackFolder(root, assets: disk, appBuild: 1, publicKeys: keys, spareBytes: 0).select();
+      expect(pack.edition, '2026-10-01.10');
+      expect(names(), ['2026-10-01.10', '2026-10-01.9']);
+    });
+
     test('앱에 든 판보다 새 판은 자리를 만들려고 지우지 않는다', () async {
       install('2027-01-01', packSchemaVersion);
       final disk = _LeanDisk(assets, root: root, old: null);

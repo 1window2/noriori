@@ -174,10 +174,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
         return;
       }
       if (!mounted) return;
-      _ending = true;
+      setState(() => _ending = true);
       ok = await guardWrite(messenger, () async => change = await commands.deleteWithRides(trip.tripId, only: rides.toSet()), failed: context.t.confirmDelete.failed);
     } else {
-      _ending = true;
+      setState(() => _ending = true);
       // 메뉴 줄을 잇달아 누르면 둘째 누름이 아래 목록의 기록에 떨어진다. 두 번 누르는 시간만큼은 누름을 받지 않는 이 화면을 남겨 둔다
       (ok, _) = await (
         guardWrite(messenger, () async => change = await commands.dissolve(trip.tripId)),
@@ -185,10 +185,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       ).wait;
     }
     if (!ok) {
-      _ending = false;
+      if (mounted) setState(() => _ending = false);
       return;
     }
-    if (mounted) router.pop();
+    // 기다리는 동안 뒤로 눌러 이미 닫히는 중이면 또 닫지 않는다: 아래 화면까지 닫거나, 닫을 화면이 없어 오류가 난다
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) router.pop();
     if (change case final done?) {
       showUndoSnack(
         messenger,
@@ -251,6 +252,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           // 기록이 많은 여정에서도 목록 끝까지 내려가지 않고 닿는다
           PopupMenuButton<void>(
             key: const ValueKey('trip-menu'),
+            // 닫히는 중에 메뉴가 열려 있으면 화면이 닫히지 않고 남는다
+            enabled: !_ending,
             itemBuilder: (context) {
               final danger = Theme.of(context).colorScheme.error;
               return [

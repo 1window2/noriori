@@ -2594,6 +2594,9 @@ class Translations$journey$ko {
 	/// ko: '도착'
 	String get to => '도착';
 
+	/// ko: '출발·도착 맞바꾸기'
+	String get swapEnds => '출발·도착 맞바꾸기';
+
 	/// ko: '고르기'
 	String get choose => '고르기';
 
@@ -4855,6 +4858,7 @@ extension on Translations {
 			'journey.hint' => '출발역과 도착역을 고르면 경로를 찾아 여정으로 기록',
 			'journey.from' => '출발',
 			'journey.to' => '도착',
+			'journey.swapEnds' => '출발·도착 맞바꾸기',
 			'journey.choose' => '고르기',
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
@@ -5066,9 +5070,9 @@ extension on Translations {
 			'prefNames.44' => '미야자키',
 			'prefNames.45' => '가고시마',
 			'prefNames.46' => '오키나와',
-			'date.months.0' => '1',
 			_ => null,
 		} ?? switch (path) {
+			'date.months.0' => '1',
 			'date.months.1' => '2',
 			'date.months.2' => '3',
 			'date.months.3' => '4',

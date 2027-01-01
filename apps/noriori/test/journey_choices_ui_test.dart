@@ -170,7 +170,13 @@ void main() {
     final swap = find.byKey(const ValueKey('journey-swap'));
     final t = AppLocale.ko.buildSync();
     expect(tester.getSize(swap), const Size(48, 48));
-    expect(find.byTooltip(t.session.swapEndpoints), findsOneWidget);
+    expect(find.byTooltip(t.journey.swapEnds), findsOneWidget);
+    // 경유의 작은 스위치도 누르는 높이가 48이다. 360 폭에서는 스위치가 다음 줄로 내려가 48짜리 두 줄과 위아래 4다
+    for (final row in find.byType(JourneyViaRow).evaluate()) {
+      final at = find.byWidget(row.widget);
+      expect(tester.getSize(find.descendant(of: at, matching: find.byType(Switch))).height, 48);
+      expect(tester.getSize(at).height, 104);
+    }
     // 첫 경유(m)에만 「여기서 환승」을 켠다
     await tester.tap(find.byType(Switch).at(0));
     await tester.pumpAndSettle();

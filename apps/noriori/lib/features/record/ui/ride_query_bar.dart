@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/lead_trail_row.dart';
+import '../../../app/widgets/nav_tile.dart' show pageGutter;
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -117,7 +118,7 @@ class _RideSearchBarState extends ConsumerState<RideSearchBar> {
       if (text != _controller.text) _controller.text = text;
     });
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 8),
       child: TextField(
         controller: _controller,
         autofocus: true,

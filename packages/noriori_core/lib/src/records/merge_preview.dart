@@ -1,4 +1,5 @@
 import '../backup/backup_codec.dart';
+import 'change.dart';
 import 'derived.dart';
 import 'merge.dart';
 import 'record.dart';
@@ -101,8 +102,9 @@ MergePreview previewMerge({
   for (final row in incoming.all) {
     final key = row.key;
     if (!incomingRowWins(local: stamps[key], incoming: row, now: now)) continue;
-    stamps[key] = row.updatedAt;
-    rows.add(row);
+    final taken = settledStamp(row, now: now);
+    stamps[key] = taken.updatedAt;
+    rows.add(taken);
   }
   final preview = previewWrites(local: local, rows: rows, interpreter: interpreter);
   if (ownDevice == null) return preview;

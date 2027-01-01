@@ -35,12 +35,25 @@ const maxRecordStamp = 253402300799999;
 int nextStamp({required int now, required int? previous}) =>
     math.min(previous == null || now > previous ? now : previous + 1, maxRecordStamp);
 
-/// 들어오는 행의 도장이 지금보다 이만큼 앞서면 받지 않는다. 시계가 조금 어긋난 기기의 기록은 받는다.
+/// 들어오는 행의 도장이 지금보다 이만큼 앞서면 믿지 않는다. 시계가 조금 어긋난 기기의 도장은 그대로 받는다.
 const _stampLead = 3653 * Duration.millisecondsPerDay;
 
 /// 시계가 1970년으로 돌아간 기기에서 멀쩡한 백업을 거르지 않게 하는 「지금」의 바닥(2026-01-01).
 const _clockFloor = 1767225600000;
 
-/// 도장이 터무니없이 앞선 행인가. 받으면 그 뒤에 고친 어떤 값도 이기지 못하고, 고칠 때마다 도장이 상한([maxRecordStamp])으로 다가간다.
+/// 도장이 터무니없이 앞선 행인가. 그 도장 그대로 받으면 그 뒤에 고친 어떤 값도 이기지 못하고, 고칠 때마다 도장이 상한([maxRecordStamp])으로 다가간다.
 bool isFarFuture(UserRecord row, {required int now}) =>
     math.max(row.updatedAt, row.createdAt) > math.max(now, _clockFloor) + _stampLead;
+
+/// 병합이 쓸 꼴. 도장이 터무니없이 앞선 행([isFarFuture])은 지금을 넘는 시각을 지금으로 당기고, 다른 행은 그대로다.
+/// 당기지 않고 버리면 그 백업에만 있던 기록을 잃는다.
+UserRecord settledStamp(UserRecord row, {required int now}) {
+  if (!isFarFuture(row, now: now)) return row;
+  final cap = math.max(now, _clockFloor);
+  final deletedAt = row.deletedAt;
+  return row.withMeta(
+    createdAt: math.min(row.createdAt, cap),
+    updatedAt: math.min(row.updatedAt, cap),
+    deletedAt: deletedAt == null ? null : math.min(deletedAt, cap),
+  );
+}

@@ -147,7 +147,7 @@ ThemeData appTheme(Brightness brightness) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: buttonMinSize)),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: buttonMinSize)),
-    // 꺼진 스위치의 테와 손잡이는 구분선 색(outline)이 아니라 흐린 글자색이다. 구분선 색은 종이 바탕에 묻혀 스위치가 없는 듯 보였다.
+    // 꺼진 스위치의 테와 손잡이는 outline과 같은 흐린 글자색(textClosed)이다. 구분선 색(outlineVariant)은 종이 바탕에 묻혀 스위치가 없는 듯 보인다.
     // 막힌 스위치와 켜진 스위치는 기본 규칙(null) 그대로다
     switchTheme: SwitchThemeData(
       thumbColor: _switchOff(t.textClosed),

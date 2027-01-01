@@ -142,7 +142,7 @@ final spotlightCardProvider = FutureProvider.autoDispose<SpotlightCard?>((ref) a
     closedStations: {for (final node in nodes) if (network.isClosedStation(node)) node},
     lines: _linesOf(branch, book.lines, marks, day?.lo),
   );
-});
+}, retry: (_, _) => null);
 
 /// [branch]가 달리는 구간을 그날 맡은 회사들. 긴 노선의 다른 구간만 맡은 회사는 넣지 않는다(비와코선에 JR 도카이는 없다).
 Set<String> _operatorsOf(Network network, SpotBranch branch, DateSpan on) => {

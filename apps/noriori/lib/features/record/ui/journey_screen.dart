@@ -1413,7 +1413,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                     ),
                     IconButton(
                       key: const ValueKey('journey-swap'),
-                      tooltip: context.t.session.swapEndpoints,
+                      tooltip: t.swapEnds,
                       constraints: const BoxConstraints.tightFor(width: 48, height: 48),
                       icon: const Icon(Icons.swap_horiz),
                       onPressed: _swapEnds,

@@ -48,8 +48,21 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
     leaveSpotlight(context, ref);
   }
 
+  /// 꼴과 카드가 기다리는 표. 다른 화면도 쓰는 표라 실패하면 스스로 다시 읽고(38초까지), 그동안 꼴과 카드는 읽는 중으로 남는다.
+  List<AsyncValue<Object?>> _tables = const [];
+
+  /// 「다시 시도」를 누를 때 이미 알린 실패. 새로 읽은 결과가 올 때까지는 읽는 중으로 보인다.
+  Set<StackTrace> _seen = const {};
+
+  /// 읽지 못했는가. 스스로 다시 읽으며 기다리는 중([AsyncValue.retrying])이어도 실패는 바로 알린다.
+  bool _failedNow(AsyncValue<Object?> value) =>
+      value.hasError && (!value.isLoading || value.retrying) && !_seen.contains(value.stackTrace);
+
   /// 다시 읽는다. 꼴과 카드가 함께 읽는 표부터 비운다: 실패한 표가 남아 있으면 다시 읽어도 같은 실패다.
   void _retry() {
+    setState(() => _seen = {
+          for (final table in _tables) ?table.stackTrace,
+        });
     ref
       ..invalidate(routeMarksProvider)
       ..invalidate(spotPlacesProvider)
@@ -73,7 +86,13 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
     final loaded = ref.watch(spotlightCardProvider);
     final card = loaded.value;
     final shape = ref.watch(spotlightShapeProvider);
-    final failed = loaded.hasError || shape.hasError;
+    final target = ref.watch(spotlightProvider)?.ref;
+    _tables = [
+      ref.watch(routeMarksProvider),
+      if (target is SpotService) ref.watch(serviceNamesProvider),
+      if (target is SpotTrain) ref.watch(trainCatalogProvider),
+    ];
+    final failed = [loaded, shape, ..._tables].any(_failedNow);
     final t = context.t.spotlight;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
@@ -122,7 +141,7 @@ class _MapSpotlightCardState extends ConsumerState<MapSpotlightCard> {
                             if (card != null) ...[
                               Flexible(child: SingleChildScrollView(child: _Body(card: card, open: _open, onToggle: () => setState(() => _open = !_open)))),
                               _Foot(card: card, picked: picked),
-                            ] else if (loaded.isLoading || shape.isLoading)
+                            ] else if (!failed && (loaded.isLoading || shape.isLoading))
                               const SizedBox(
                                 key: ValueKey('spotlight-loading'),
                                 height: 96,

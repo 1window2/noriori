@@ -431,7 +431,7 @@ class JourneyStationRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                Switch(value: value, onChanged: onChanged, materialTapTargetSize: MaterialTapTargetSize.padded),
               ],
               ),
           );

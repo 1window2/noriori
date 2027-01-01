@@ -1196,6 +1196,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get hint => '2駅を選ぶと経路を探して旅程として記録';
 	@override String get from => '出発';
 	@override String get to => '到着';
+	@override String get swapEnds => '出発・到着を入れ替え';
 	@override String get choose => '選ぶ';
 	@override String get none => 'つながる経路なし';
 	@override String get stationHint => '駅名';
@@ -2739,6 +2740,7 @@ extension on TranslationsJa {
 			'journey.hint' => '2駅を選ぶと経路を探して旅程として記録',
 			'journey.from' => '出発',
 			'journey.to' => '到着',
+			'journey.swapEnds' => '出発・到着を入れ替え',
 			'journey.choose' => '選ぶ',
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
@@ -2950,9 +2952,9 @@ extension on TranslationsJa {
 			'prefNames.44' => '宮崎',
 			'prefNames.45' => '鹿児島',
 			'prefNames.46' => '沖縄',
-			'date.months.0' => '1',
 			_ => null,
 		} ?? switch (path) {
+			'date.months.0' => '1',
 			'date.months.1' => '2',
 			'date.months.2' => '3',
 			'date.months.3' => '4',

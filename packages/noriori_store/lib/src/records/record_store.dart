@@ -76,6 +76,7 @@ final class RecordStore {
   static const writeChunk = 100;
 
   /// 병합 복원. 시각을 새로 찍지 않는다. 찍으면 옛 파일이 뒤따르는 새 파일을 이긴다.
+  /// 도장이 터무니없이 앞선 새 행만 지금으로 당긴다([settledStamp]).
   ///
   /// 들어온 행 수를 돌려준다. 전체가 한 트랜잭션이라 도중에 죽으면 없던 일이다.
   Future<int> merge(BackupContents contents) => _db.transaction(() async {
@@ -88,7 +89,7 @@ final class RecordStore {
           await _db.batch((batch) {
             for (final incoming in all.skip(start).take(writeChunk)) {
               if (!incomingRowWins(local: stamps[incoming.key], incoming: incoming, now: at)) continue;
-              final row = _sound(incoming, trips);
+              final row = _sound(settledStamp(incoming, now: at), trips);
               stamps[row.key] = row.updatedAt;
               _write(batch, row);
               if (row is Trip) trips.add(row.id);

@@ -18,8 +18,10 @@ import 'package:noriori/features/map/spotlight_layers.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/features/map/ui/map_legend_sheet.dart';
 import 'package:noriori/features/map/ui/spotlight_painter.dart';
+import 'package:noriori/features/record/controller/journey_display.dart' show serviceNamesProvider;
 import 'package:noriori/features/record/controller/spotlight_card_controller.dart';
 import 'package:noriori/features/record/controller/station_detail_controller.dart' show stationPanelProvider;
+import 'package:noriori/features/record/controller/train_catalog.dart' show trainCatalogProvider;
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/map_spotlight_card.dart';
 import 'package:noriori/features/record/ui/station_panel.dart';
@@ -732,6 +734,63 @@ void main() {
         expect(find.byKey(const ValueKey('spotlight-title')), findsOneWidget);
       });
     });
+
+    // Exception이면 riverpod이 38초까지 스스로 다시 한다. 그동안 돌림 표시만 두지 않고 바로 알린다
+    for (final (name, target, override) in <(String, SpotlightRef, Override Function(Future<void> Function() read))>[
+      ('카드', _sanyo, (read) => spotlightCardProvider.overrideWith((ref) => read().then((_) => null))),
+      ('꼴', _sanyo, (read) => spotlightResolverProvider.overrideWith((ref) async {
+            await read();
+            final marks = await ref.watch(routeMarksProvider.future);
+            return SpotlightResolver(ref.watch(networkProvider), marks.hues, places: await ref.watch(spotPlacesProvider.future));
+          })),
+      ('역 좌표', _sanyo, (read) => spotPlacesProvider.overrideWith((ref) async {
+            await read();
+            return SpotPlaces(nodes: const {}, platforms: const []);
+          })),
+      ('기호와 색', _sanyo, (read) => routeMarksProvider.overrideWith((ref) async {
+            await read();
+            return ref.watch(packReaderProvider).routeMarks();
+          })),
+      ('계통 이름', const SpotService('s_biwako'), (read) => serviceNamesProvider.overrideWith((ref) async {
+            await read();
+            return const {'s_biwako': '비와코선'};
+          })),
+      ('열차 표', _haruka, (read) => trainCatalogProvider.overrideWith((ref) async {
+            await read();
+            return const {};
+          })),
+    ]) {
+      testWidgets('읽다가 Exception이 나도 「다시 시도」가 바로 보이고, 누르면 돌림 표시를 거쳐 채운다 ($name)', skip: noPack != null, (tester) async {
+        final loading = find.byKey(const ValueKey('spotlight-loading')), retry = find.byKey(const ValueKey('spotlight-retry'));
+        final late = Completer<void>();
+        var broken = true;
+        await onMap(tester, overrides: [
+          override(() async {
+            if (broken) throw Exception('읽지 못했다');
+            await late.future;
+          }),
+        ], (app) async {
+          openSpotlight(tester.element(find.byType(MapHomeScreen)), tester.state<ConsumerState>(find.byType(MapHomeScreen)).ref, MapSpotlightTarget(ref: target));
+          await app.settle(4);
+          expect(retry, findsOneWidget, reason: '200ms가 안 되어 알린다');
+          expect(loading, findsNothing);
+          // 스스로 다시 읽는 동안에도 깜빡이지 않는다
+          for (var i = 0; i < 20; i++) {
+            await app.settle(1);
+            expect(retry, findsOneWidget);
+          }
+          broken = false;
+          await tester.tap(retry);
+          await app.settle(4);
+          expect((retry.evaluate().length, loading.evaluate().length), (0, 1));
+          late.complete();
+          await app.settle(50);
+          expect((retry.evaluate().length, loading.evaluate().length), (0, 0));
+          expect(find.byKey(const ValueKey('spotlight-title')), name == '카드' ? findsNothing : findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      });
+    }
 
     for (final (failures, tries) in const [(2, true), (50, false)]) {
       testWidgets('표식 그림이 $failures번 실패하면 ${tries ? '다시 올려 채운다' : '세 번만 해 보고 지도는 그대로 그린다'}', skip: noPack != null, (tester) async {

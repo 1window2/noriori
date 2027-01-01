@@ -513,6 +513,8 @@ void main() {
       await _pump(tester, _listHome(), overrides: [..._rides([_a, _b]), rideSearchIndexProvider.overrideWith((ref) async => const RideSearchIndex())]);
       await tester.tap(find.byIcon(Icons.search));
       await tester.pumpAndSettle();
+      final field = tester.getRect(find.byType(TextField));
+      expect((field.left, field.right), (pageGutter, 360 - pageGutter), reason: '검색 칸도 화면 여백에 선다');
       await tester.enterText(find.byType(TextField), '없는역');
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));

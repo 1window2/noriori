@@ -93,12 +93,46 @@ void main() {
     final now = DateTime.utc(2027).millisecondsSinceEpoch;
     final years = [for (final year in const [2030, 2040]) DateTime.utc(year).millisecondsSinceEpoch];
 
-    test('받지 않는다. 시계가 몇 해 앞선 기기의 기록은 받는다', () {
-      expect(incomingRowWins(local: null, incoming: ride('r', updatedAt: years.first), now: now), isTrue);
+    test('로컬에 없는 행은 받고 도장을 지금으로 당긴다. 그 행이 든 백업은 회전이 지우지 않는다', () {
       for (final stamp in [years.last, maxRecordStamp]) {
-        expect(incomingRowWins(local: null, incoming: ride('r', updatedAt: stamp), now: now), isFalse);
-        expect(mergeChangesNothing(incoming: [ride('r', updatedAt: stamp)], localStamps: const {}, now: now), isTrue);
+        final far = ride('r', updatedAt: stamp);
+        expect(incomingRowWins(local: null, incoming: far, now: now), isTrue);
+        expect(settledStamp(far, now: now).updatedAt, now);
+        expect(settledStamp(far, now: now).createdAt, far.createdAt, reason: '멀쩡한 시각은 그대로다');
+        expect(mergeChangesNothing(incoming: [far], localStamps: const {}, now: now), isFalse);
       }
+    });
+
+    test('로컬에 있는 행은 덮지 못한다. 시계가 몇 해 앞선 기기의 기록은 도장 그대로 받는다', () {
+      const key = (RecordKind.ride, 'r');
+      for (final stamp in [years.last, maxRecordStamp]) {
+        final far = ride('r', updatedAt: stamp);
+        expect(incomingRowWins(local: 1, incoming: far, now: now), isFalse);
+        expect(mergeChangesNothing(incoming: [far], localStamps: {key: 1}, now: now), isTrue);
+        expect(mergeChangesNothing(incoming: [far, ride('new', updatedAt: stamp)], localStamps: {key: 1}, now: now), isFalse);
+      }
+      final near = ride('r', updatedAt: years.first);
+      expect(incomingRowWins(local: 1, incoming: near, now: now), isTrue);
+      expect(identical(settledStamp(near, now: now), near), isTrue);
+    });
+
+    test('만든 시각과 지운 시각도 함께 당긴다. 모든 종류의 행이 같다', () {
+      final far = years.last;
+      for (final row in <UserRecord>[
+        Ride(rideId: const RideId('r'), legs: const [], datasetVersion: 'e', createdAt: far, updatedAt: far, deletedAt: far, deviceId: 'd'),
+        Visit(visitId: const VisitId('v'), nodeId: const NodeId('n'), nodeLabel: 'n', nodeExplicit: true, createdAt: far, updatedAt: far, deletedAt: far, deviceId: 'd'),
+        Trip(tripId: const TripId('t'), title: 't', createdAt: far, updatedAt: far, deletedAt: far, deviceId: 'd'),
+        ChangeNote(noteId: 'n', edition: 'e', body: '[]', createdAt: far, updatedAt: far, deletedAt: far, deviceId: 'd'),
+      ]) {
+        final settled = settledStamp(row, now: now);
+        expect((settled.createdAt, settled.updatedAt, settled.deletedAt), (now, now, now), reason: '${row.kind}');
+        expect(isFarFuture(settled, now: now), isFalse);
+      }
+    });
+
+    test('보존 기간이 지난 삭제 표시는 도장이 앞서도 로컬에 없으면 받지 않는다', () {
+      final expired = ride('r', updatedAt: years.last, deletedAt: 1);
+      expect(incomingRowWins(local: null, incoming: expired, now: now), isFalse);
     });
 
     test('시계가 1970년으로 돌아간 기기도 지금 기록을 받는다', () {

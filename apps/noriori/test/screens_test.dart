@@ -209,6 +209,8 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
+      final all = find.widgetWithText(TextButton, '이 파일 기록 모두 지우기');
+      expect(tester.widget<TextButton>(all).style?.foregroundColor?.resolve({}), Theme.of(tester.element(all)).colorScheme.error, reason: '지우는 단추는 경고 색이다');
       await tester.tap(find.text('이 파일 기록 모두 지우기'));
       await tester.pumpAndSettle();
       expect(find.text('기록 2건 삭제'), findsOneWidget);

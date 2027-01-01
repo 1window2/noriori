@@ -134,7 +134,7 @@ class JourneyViaRow extends StatelessWidget {
         spacing: 4,
         children: [
           Flexible(child: Text(t.viaChange, style: noteStyle)),
-          Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          Switch(value: change, onChanged: onChange, materialTapTargetSize: MaterialTapTargetSize.padded),
         ],
       ),
     );

@@ -89,8 +89,8 @@ class _FormState extends ConsumerState<_Form> {
   /// 고치는 중인 구간. 처음에는 저장된 구간이다.
   late List<RideLeg> _legs = widget.ride.legs;
 
-  /// 선택기가 구간을 판정한 날. 구간의 이름과 경로 답은 이 날의 것이다.
-  String? _pickedDate;
+  /// 구간을 판정한 날. 구간의 이름과 경로 답은 이 날의 것이다. 처음에는 저장된 날이고, 선택기에서 고르면 그 날이다.
+  late String? _pickedDate = widget.ride.dateInput;
 
   /// 고친 구간이 운행 계통 입력에서 왔다. 저장해도 운행 계통을 지우지 않는다.
   bool _keepService = false;
@@ -470,7 +470,7 @@ class _FormState extends ConsumerState<_Form> {
         _legs = widget.ride.legs;
         _keepService = false;
         _releaseTrain = false;
-        _pickedDate = null;
+        _pickedDate = widget.ride.dateInput;
         _fromAlighted = widget.ride.fromAlighted;
         _toAlighted = widget.ride.toAlighted;
         _answers.clear();

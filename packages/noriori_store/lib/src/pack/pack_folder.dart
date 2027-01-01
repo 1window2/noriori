@@ -300,7 +300,7 @@ final class PackFolder {
   ///
   /// 1. 쓸 수 없는 판을 지우고 다시 복사한다: 스키마가 달라 읽지 못하는 판, 앱에 든 판보다 오래됐는데 믿을 수 없거나 깨진 판.
   /// 2. 그래도 모자라면 쓸 수 있는 옛 판을 본다. 지워서 생길 자리가 넉넉하면 지우고 새 판을 복사하고, 모자라면 지우지 않고 그 판으로 연다: 새 판을 못 넣는다고 앱을
-  ///    막지 않는다.
+  ///    막지 않는다. 지우지 못했을 때도 남은 온전한 판으로 연다.
   ///
   /// [bundledOnly]면 옛 판으로 열지 않으므로 오래된 판은 모두 1번이다. 앱에 든 판보다 새 판은 언제나 남긴다.
   Future<InstalledPack> _copyMakingRoom(PackManifest manifest, {required String text, required String? signature, bool bundledOnly = false}) async {
@@ -332,7 +332,7 @@ final class PackFolder {
     }
     if (useless.isNotEmpty) {
       for (final pack in useless) {
-        pack.directory.deleteSync(recursive: true);
+        _discard(pack.directory);
       }
       if (await copy() case final pack?) return pack;
     }
@@ -346,10 +346,25 @@ final class PackFolder {
       if (room < needed) {
         return older.reduce((a, b) => compareEditions(a.edition, b.edition) < 0 ? b : a);
       }
+      // 오래된 판부터 지운다. 하나라도 지우지 못하면 자리가 덜 나므로 거기서 멈춘다: 남은 판이 앱을 여는 마지막 길이다
+      older.sort((a, b) => compareEditions(a.edition, b.edition));
       for (final pack in older) {
-        pack.directory.deleteSync(recursive: true);
+        try {
+          pack.directory.deleteSync(recursive: true);
+        } on FileSystemException {
+          break;
+        }
       }
       if (await copy() case final pack?) return pack;
+      // 지우다 만 판은 파일이 빠져 있을 수 있다. 다시 읽어 서명과 파일이 모두 온전한 판만 연다
+      for (final old in older.reversed) {
+        try {
+          final pack = _read(old.directory);
+          if (await _folderTrusted(pack, bundled: manifest, assetSigned: signature != null) && _isIntact(pack)) return pack;
+        } on Object {
+          continue;
+        }
+      }
     }
     Error.throwWithStackTrace(full!.$1, full!.$2);
   }
