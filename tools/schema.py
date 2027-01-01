@@ -7,10 +7,10 @@
 #   python3 -I tools/schema.py --write   생성 파일을 다시 쓴다
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=12
+# 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이나 앱이 기대는 타일 층이 바뀌면 올린다(13: 환승역의 노선별 역 점 linestop)
+PACK_SCHEMA=13
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
-MIN_APP_BUILD=17
+MIN_APP_BUILD=19
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
 _TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
 Col=collections.namedtuple('Col','name type notnull pk ref read derived oneof',defaults=((),))

@@ -79,6 +79,8 @@ check test_checks python3 -I tools/test_checks.py
 check test_tools python3 -I tools/test_tools.py
 # 지도 스타일의 층이 타일에 없는 속성을 읽지 않는가. 방금 만든 타일의 층·속성 목록과 맞춰 본다
 check test_map_style python3 -I tools/test_map_style.py
+# 환승역의 노선별 역 점(linestop)이 칸 끝마다 하나씩 z8~z14에 모두 있고, 제 선에서 1 m 안이며, OSM 칸의 점이 rail.pmtiles에 없는가
+check test_linestop python3 -I tools/test_linestop.py
 # N05의 해 999(모름)를 숫자로 견주어 역을 흘리지 않는가. 원본 없이 돌아 CI에서도 본다
 check test_n05_years python3 -I tools/test_n05_years.py
 # 선 끝 다듬기가 접속점을 끊지 않고, 분리 승강장 규칙이 이어지는 종점을 건드리지 않는가
