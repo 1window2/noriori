@@ -13,14 +13,24 @@ extension BackupAccess on BackupFolder {
     }
   }
 
-  /// 다시 읽어 같은 내용일 때만 쓴 것으로 친다. 아니면 잘린 파일을 남기지 않게 지운다.
+  /// 다시 읽어 같은 내용이고, 그 글이 백업으로 풀릴 때만 쓴 것으로 친다. 아니면 못 쓸 파일을 남기지 않게 지운다.
+  /// 글자만 견주면 읽을 때 거부될 값이 든 파일도 성공으로 보인다.
   Future<bool> writeVerified(String name, String text) async {
     try {
       await write(name, text);
-      if (await read(name) == text) return true;
+      if (await read(name) == text && _opens(text)) return true;
       await delete(name);
       return false;
     } on Object {
+      return false;
+    }
+  }
+
+  static bool _opens(String text) {
+    try {
+      BackupFile.decode(text);
+      return true;
+    } on FormatException {
       return false;
     }
   }

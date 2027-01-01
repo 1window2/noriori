@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../date/date_rules.dart';
 import '../ids.dart';
 import '../network/rail_tone.dart';
+import '../records/change.dart';
 import '../records/leg_rules.dart';
 import '../records/record.dart';
 import '../records/retention.dart';
@@ -34,7 +35,7 @@ final class BackupContents {
   }
 
   /// 행별 `updated_at`. 회전 판단은 이 값만 있으면 된다.
-  Map<String, int> get stamps => {for (final row in all) row.id: row.updatedAt};
+  Map<RecordKey, int> get stamps => {for (final row in all) row.key: row.updatedAt};
 
   int get rowCount => trips.length + rides.length + visits.length + changeNotes.length;
 
@@ -435,10 +436,6 @@ Visit _visitFromJson(Map<String, Object?> json) => Visit(
 
 /// 방문의 갈래. 칸이 없는 옛 파일은 null이다. 모르는 값은 행을 버리지 않고 역 전체 방문으로 읽는다.
 RailTone? _tone(Object? value) => value is String ? RailTone.parse(value) : null;
-
-/// 시각 도장의 상한(9999-12-31, 밀리초). 병합은 도장이 큰 쪽이 이기고 수정은 도장에 1을 더한다.
-/// 음수나 터무니없이 큰 값이 든 파일은 우리 앱이 쓴 것이 아니다(보안 점검 2026-12-03)
-const maxRecordStamp = 253402300799999;
 
 /// 비면 안 되는 ID 칸. 빈 ID는 다른 행과 겹치거나 어느 역인지 알 수 없다.
 String _key(Map<String, Object?> json, String key) {

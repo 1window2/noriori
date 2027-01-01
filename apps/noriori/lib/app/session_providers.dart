@@ -523,7 +523,9 @@ final heldBadgesProvider = FutureProvider<Set<String>>((ref) async {
     _ => _badgesFrom(ref, earned, confirmed),
   };
   if (kept != null && (kept.length != earned.length || !kept.containsAll(earned))) {
-    await store.write(badgeSetting, jsonEncode(kept.toList()..sort()));
+    final gained = kept.difference(earned), lost = earned.difference(kept);
+    // 읽은 뒤 그사이에 병합 복원이 배지를 더했을 수 있다. 이번 판정으로 달라진 것만 지금 값에 얹고, 판정이 보지 못한 배지는 그대로 둔다
+    await store.update(badgeSetting, (now) => jsonEncode({..._storedBadges(now).difference(lost), ...gained}.toList()..sort()));
   }
   return held;
 });

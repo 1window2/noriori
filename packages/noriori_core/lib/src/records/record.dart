@@ -1,6 +1,12 @@
 import '../ids.dart';
 import '../network/rail_tone.dart';
 
+/// 기록이 드는 표. 병합·되돌리기처럼 여러 표의 행을 한데 다룰 때 ID와 함께 쓴다.
+enum RecordKind { trip, ride, visit, changeNote }
+
+/// 여러 표의 행을 함께 담을 때의 열쇠. ID는 표 안에서만 하나라 ID만으로 담으면 다른 표의 행이 서로 덮는다.
+typedef RecordKey = (RecordKind kind, String id);
+
 /// 사용자 기록의 공통 부분. 이 값들이 원본이고 나머지는 전부 다시 계산한다.
 sealed class UserRecord {
   const UserRecord({
@@ -11,6 +17,10 @@ sealed class UserRecord {
   });
 
   String get id;
+
+  RecordKind get kind;
+
+  RecordKey get key => (kind, id);
 
   /// UTC 밀리초. 날짜가 없는 기록의 유효 범위 상한이기도 하다.
   final int createdAt;
@@ -48,6 +58,9 @@ final class ChangeNote extends UserRecord {
   String get id => noteId;
 
   @override
+  RecordKind get kind => RecordKind.changeNote;
+
+  @override
   ChangeNote withMeta({required int updatedAt, required int? deletedAt}) => ChangeNote(
         noteId: noteId,
         edition: edition,
@@ -76,6 +89,9 @@ final class Trip extends UserRecord {
 
   @override
   String get id => tripId;
+
+  @override
+  RecordKind get kind => RecordKind.trip;
 
   Trip named(String title) => Trip(
         tripId: tripId,
@@ -167,6 +183,9 @@ final class RideLeg {
         toLabel: toLabel,
         shownServiceId: shownServiceId,
       );
+
+  /// 답한 선형을 지운 사본. 답은 그날의 선로를 두고 고른 것이라 탑승일이 달라지면 다시 펼친다 (DESIGN §2.8 J). 도는 쪽([direction])은 날짜와 상관없어 둔다.
+  RideLeg unanswered() => _answered(direction: direction, asOf: null, unknown: false);
 
   /// 경로 답만 바꾼 사본.
   RideLeg _answered({required String? direction, required String? asOf, required bool unknown}) => RideLeg(
@@ -274,9 +293,12 @@ final class Ride extends UserRecord {
   @override
   String get id => rideId;
 
+  @override
+  RecordKind get kind => RecordKind.ride;
+
   /// 사용자가 고친 사본. 날짜를 바꾸면 경로 답을 지우고 다시 펼친다 (DESIGN §2.8 J).
   ///
-  /// [legs]를 주면 구간을 그것으로 바꾼다. 역 선택기가 고친 날짜로 이미 펼친 구간이라 경로 답을 지우지 않는다.
+  /// [legs]를 주면 구간을 그것으로 바꾼다. 경로 답도 준 그대로다: 그 답이 [dateInput]의 것인지는 부르는 쪽이 본다([RideLeg.unanswered]).
   /// 빈 구간은 받지 않는다. [clearService]면 운행 계통을 지운다(구간을 바꾸면 그 계통의 기록이 아니다).
   /// [clearNamedTrain]이면 애칭 열차를 지운다: 고친 구간·날짜가 그 열차의 것이 아닐 때 부르는 쪽이 켠다(`NamedTrains.keeps`).
   /// ID·여정·가져온 원문·만든 시각·판·기기는 그대로다.
@@ -300,12 +322,7 @@ final class Ride extends UserRecord {
       rideId: rideId,
       legs: legs ??
           [
-            for (final leg in this.legs)
-              leg._answered(
-                direction: leg.direction,
-                asOf: moved ? null : leg.resolveAsOf,
-                unknown: !moved && leg.resolveUnknown,
-              ),
+            for (final leg in this.legs) moved ? leg.unanswered() : leg,
           ],
       datasetVersion: datasetVersion,
       createdAt: createdAt,
@@ -510,6 +527,9 @@ final class Visit extends UserRecord {
 
   @override
   String get id => visitId;
+
+  @override
+  RecordKind get kind => RecordKind.visit;
 
   /// 방문일을 고친 사본.
   Visit dated(String? input) => Visit(

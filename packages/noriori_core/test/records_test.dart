@@ -26,6 +26,10 @@ void main() {
     test('시계가 정상이면 현재 시각', () => expect(nextStamp(now: 9, previous: 5), 9));
     test('시계가 되돌아가도 앞으로 간다', () => expect(nextStamp(now: 3, previous: 5), 6));
     test('같은 시각이어도 앞으로 간다', () => expect(nextStamp(now: 5, previous: 5), 6));
+    test('백업이 읽는 상한을 넘기지 않는다', () {
+      expect(nextStamp(now: 5, previous: maxRecordStamp - 1), maxRecordStamp);
+      expect(nextStamp(now: 5, previous: maxRecordStamp), maxRecordStamp);
+    });
   });
 
   group('Change.undo', () {
@@ -47,6 +51,14 @@ void main() {
       final change = Change(before: [ride('r')], after: [ride('r', deletedAt: 50)]);
       expect(change.undo(now: 99).after.single.isDeleted, isFalse);
     });
+
+    test('표가 다르면 ID가 같아도 제 행으로 돌아간다', () {
+      const trip = Trip(tripId: TripId('x'), title: '전', createdAt: 1, updatedAt: 1, deviceId: 'd');
+      final change = Change(before: [ride('x', note: '전'), trip], after: [ride('x', note: '후'), trip.named('후')]);
+      final undo = change.undo(now: 99).after;
+      expect((undo.first as Ride).note, '전');
+      expect((undo.last as Trip).title, '전');
+    });
   });
 
   group('병합', () {
@@ -61,7 +73,7 @@ void main() {
       expect(
         mergeChangesNothing(
           incoming: [ride('a', updatedAt: 1), ride('b', updatedAt: 2)],
-          localStamps: {'a': 1, 'b': 3, 'c': 9},
+          localStamps: {(RecordKind.ride, 'a'): 1, (RecordKind.ride, 'b'): 3, (RecordKind.ride, 'c'): 9},
           now: 100,
         ),
         isTrue,
@@ -73,7 +85,24 @@ void main() {
     });
 
     test('파일이 더 새로우면 변경', () {
-      expect(mergeChangesNothing(incoming: [ride('a', updatedAt: 7)], localStamps: {'a': 5}, now: 100), isFalse);
+      expect(mergeChangesNothing(incoming: [ride('a', updatedAt: 7)], localStamps: {(RecordKind.ride, 'a'): 5}, now: 100), isFalse);
+    });
+  });
+
+  group('터무니없이 앞선 도장', () {
+    final now = DateTime.utc(2027).millisecondsSinceEpoch;
+    final years = [for (final year in const [2030, 2040]) DateTime.utc(year).millisecondsSinceEpoch];
+
+    test('받지 않는다. 시계가 몇 해 앞선 기기의 기록은 받는다', () {
+      expect(incomingRowWins(local: null, incoming: ride('r', updatedAt: years.first), now: now), isTrue);
+      for (final stamp in [years.last, maxRecordStamp]) {
+        expect(incomingRowWins(local: null, incoming: ride('r', updatedAt: stamp), now: now), isFalse);
+        expect(mergeChangesNothing(incoming: [ride('r', updatedAt: stamp)], localStamps: const {}, now: now), isTrue);
+      }
+    });
+
+    test('시계가 1970년으로 돌아간 기기도 지금 기록을 받는다', () {
+      expect(incomingRowWins(local: null, incoming: ride('r', updatedAt: now), now: 1000), isTrue);
     });
   });
 
@@ -111,7 +140,7 @@ void main() {
       final expired = ride('r', updatedAt: 50, deletedAt: now - 400 * day);
       expect(incomingRowWins(local: 40, incoming: expired, now: now), isTrue);
       expect(incomingRowWins(local: 50, incoming: expired, now: now), isFalse);
-      expect(mergeChangesNothing(incoming: [expired], localStamps: {'r': 40}, now: now), isFalse);
+      expect(mergeChangesNothing(incoming: [expired], localStamps: {(RecordKind.ride, 'r'): 40}, now: now), isFalse);
     });
   });
 

@@ -232,15 +232,16 @@ final class ColdStart {
     }
   }
 
-  /// [tried]는 이 판을 잠깐 읽지 못해 이미 해 본 횟수, [bundledOnly]는 그 횟수를 다 써서 앱에 든 판만 쓰는 중이라는 표시다.
-  Future<StartOutcome> _run({required bool restoring, bool packReplaced = false, int tried = 0, bool bundledOnly = false}) async {
+  /// [tried]는 이 판을 잠깐 읽지 못해 이미 해 본 횟수, [bundledOnly]는 그 횟수를 다 써서 앱에 든 판만 쓰는 중이라는 표시,
+  /// [stuck]은 버렸는데 지우지 못한 판의 폴더다([PackFolder.stuck]).
+  Future<StartOutcome> _run({required bool restoring, bool packReplaced = false, int tried = 0, bool bundledOnly = false, Set<String> stuck = const {}}) async {
     // 잠깐 읽지 못한 것(권한, 파일 손잡이 부족, 잠김)은 판이 깨진 것이 아니다. 내려받은 새 판을 지우지 않고 몇 번 더 해 본다. 그래도 읽지 못하면 그 판은
     // 둔 채 앱에 든 판으로 연다. 앱에 든 판으로도 열지 못할 때만 재시도 화면이다: 읽지 못하는 판 하나가 앱을 영영 막지 않는다
     Future<StartOutcome> again(Object error, StartStage stage) async {
       final more = tried + 1 < _tries;
       if (!more && bundledOnly) return StartRetryLater('$error', stage: stage);
       if (more) await Future<void>.delayed(retryDelay);
-      return _run(restoring: restoring, packReplaced: packReplaced, tried: more ? tried + 1 : 0, bundledOnly: bundledOnly || !more);
+      return _run(restoring: restoring, packReplaced: packReplaced, tried: more ? tried + 1 : 0, bundledOnly: bundledOnly || !more, stuck: stuck);
     }
 
     paths.support.createSync(recursive: true);
@@ -269,7 +270,7 @@ final class ColdStart {
       case UserDbAction.open:
         break;
     }
-    final packs = PackFolder(paths.datasets, assets: assets, appBuild: appBuild, publicKeys: packKeys);
+    final packs = PackFolder(paths.datasets, assets: assets, appBuild: appBuild, publicKeys: packKeys, stuck: stuck);
     final InstalledPack pack;
     try {
       pack = await packs.select(bundledOnly: bundledOnly);
@@ -280,7 +281,7 @@ final class ColdStart {
       // 다음 고르기는 앱 자산을 새로 복사한다. 세션 단계의 다시 고르기와 같은 표시([packReplaced])를 써 한 번만 한다
       if (!packReplaced && !bundledOnly) {
         packs.discardAll();
-        return _run(restoring: restoring, packReplaced: true, tried: tried);
+        return _run(restoring: restoring, packReplaced: true, tried: tried, stuck: packs.stuck);
       }
       return StartRetryLater('$e', stage: StartStage.pack);
     }
@@ -303,7 +304,7 @@ final class ColdStart {
       // 손상뿐 아니라 계약에 어긋난 팩, 읽다가 난 그 밖의 예외도 같은 길이다 (9회차 앱 점검 B06)
       if (!packReplaced) {
         packs.discard(pack);
-        return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly);
+        return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly, stuck: packs.stuck);
       }
       // 새로 복사한 앱 자산의 팩도 읽지 못했다
       if (e is PackUnavailable) return StartRetryLater('$e', stage: StartStage.pack);
@@ -324,7 +325,7 @@ final class ColdStart {
         }
         if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
         packs.discard(pack);
-        return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly);
+        return _run(restoring: restoring, packReplaced: true, tried: tried, bundledOnly: bundledOnly, stuck: packs.stuck);
       }
       // 판이 바뀐 직후라 잠김이 가장 잦은 자리다. 앞의 두 단계와 같이 다시 해 본다
       if (_isTransient(e)) return again(e, StartStage.session);

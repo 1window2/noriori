@@ -1,3 +1,4 @@
+import 'change.dart';
 import 'record.dart';
 import 'retention.dart';
 
@@ -13,8 +14,10 @@ bool incomingWins({required int? local, required int incoming}) =>
 ///
 /// 보관 기간([keepDays]일)이 지난 변경 내역은 로컬에 있든 없든 받지 않는다. 정리가 지운 내역이
 /// 옛 백업에서 되살아나지 않는다.
+///
+/// 도장이 터무니없이 앞선 행도 받지 않는다([isFarFuture]).
 bool incomingRowWins({required int? local, required UserRecord incoming, required int now}) {
-  if (isExpiredNote(incoming, now: now)) return false;
+  if (isExpiredNote(incoming, now: now) || isFarFuture(incoming, now: now)) return false;
   if (local == null && isExpiredTombstone(incoming, now: now)) return false;
   return incomingWins(local: local, incoming: incoming.updatedAt);
 }
@@ -24,11 +27,11 @@ bool incomingRowWins({required int? local, required UserRecord incoming, require
 /// 병합과 같은 판정이므로 규칙이 하나만 있다.
 bool mergeChangesNothing({
   required Iterable<UserRecord> incoming,
-  required Map<String, int> localStamps,
+  required Map<RecordKey, int> localStamps,
   required int now,
 }) {
   for (final row in incoming) {
-    if (incomingRowWins(local: localStamps[row.id], incoming: row, now: now)) return false;
+    if (incomingRowWins(local: localStamps[row.key], incoming: row, now: now)) return false;
   }
   return true;
 }

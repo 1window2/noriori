@@ -106,7 +106,9 @@ final class PackFolder {
     required this.appBuild,
     this.supportedSchema = packSchemaVersion,
     this.publicKeys = manifestPublicKeys,
-  });
+    this.spareBytes = copySpareBytes,
+    Set<String> stuck = const {},
+  }) : _stuck = {...stuck};
 
   static const _tempPrefix = '.tmp-';
   static const _sqliteHeader = 'SQLite format 3';
@@ -124,6 +126,18 @@ final class PackFolder {
 
   /// 매니페스트 서명을 확인하는 공개 키. 시험은 자기 키를 넣는다.
   final List<String> publicKeys;
+
+  /// 옛 판을 지우고 새 판을 복사하기 전에 자리 셈에 더 얹는 여유. 시험은 작은 팩이라 바꿔 넣는다.
+  final int spareBytes;
+
+  /// [spareBytes]의 보통 값. 폴더와 파일 정보, 그사이 다른 앱이 쓰는 자리의 몫이다.
+  static const copySpareBytes = 4 * 1024 * 1024;
+
+  /// 버렸는데 지우지 못한 판의 폴더. 고를 때 없는 것으로 친다.
+  final Set<String> _stuck;
+
+  /// 지우지 못해 남은 판. 같은 시작 안에서 새로 만드는 [PackFolder]에 넘긴다.
+  Set<String> get stuck => _stuck;
 
   /// 1~3단계. 깨진 판은 지우고 다시 고른다.
   ///
@@ -144,7 +158,7 @@ final class PackFolder {
     if (bundledOnly) {
       try {
         final kept = _read(Directory(p.join(root.path, bundled.edition)));
-        if (kept.manifest.sameFiles(bundled) && await _folderTrusted(kept, bundled: bundled, assetSigned: bundledSignature != null) && _isIntact(kept)) return kept;
+        if (!_stuck.contains(kept.directory.path) && kept.manifest.sameFiles(bundled) && await _folderTrusted(kept, bundled: bundled, assetSigned: bundledSignature != null) && _isIntact(kept)) return kept;
       } on Object {
         // 없거나 읽지 못했다. 아래에서 새로 복사한다
       }
@@ -153,7 +167,7 @@ final class PackFolder {
     // 판 이름이 같은데 내용(파일 해시)이 다른 폴더 판은 앱이 올라오며 팩이 바뀐 것이다. 앱 자산이 이기게 지운다.
     // 그대로 두면 새 앱이 옛 내용의 팩을 계속 쓴다(9회차 점검 A22)
     for (final pack in _installed()) {
-      if (pack.edition == bundled.edition && !pack.manifest.sameFiles(bundled)) pack.directory.deleteSync(recursive: true);
+      if (pack.edition == bundled.edition && !pack.manifest.sameFiles(bundled)) _discard(pack.directory);
     }
     // 폴더의 깨진 판을 하나씩 지워 나간다. 마지막에는 자산을 새로 복사한다.
     final attempts = _folders().length + 2;
@@ -169,13 +183,27 @@ final class PackFolder {
           ? await _copyMakingRoom(bundled, text: bundledText, signature: bundledSignature)
           : installed.firstWhere((pack) => pack.edition == choice.edition);
       if ((choice.fromAssets || await _folderTrusted(pack, bundled: bundled, assetSigned: bundledSignature != null)) && _isIntact(pack)) return pack;
-      pack.directory.deleteSync(recursive: true);
+      _discard(pack.directory);
     }
     throw const PackUnavailable('앱 자산의 팩이 깨졌다');
   }
 
   /// 읽다가 깨진 것이 드러난 판을 버린다. 크기와 헤더만으로는 알 수 없다.
-  void discard(InstalledPack pack) => pack.directory.deleteSync(recursive: true);
+  void discard(InstalledPack pack) => _discard(pack.directory);
+
+  /// 지우지 못하면(권한, 잡고 있는 파일) 표시를 두고 이번 시작에서는 없는 판으로 친다. 지우지 못한 판 하나가 다음 판으로 여는 길까지 막지 않는다.
+  void _discard(Directory folder) {
+    try {
+      folder.deleteSync(recursive: true);
+    } on FileSystemException {
+      _stuck.add(folder.path);
+      try {
+        File(p.join(folder.path, brokenMark)).writeAsStringSync('', flush: true);
+      } on FileSystemException {
+        // 표시도 두지 못했다. 다음 시작이 다시 읽어 보고 다시 버린다
+      }
+    }
+  }
 
   /// 첫 화면이 뜬 뒤에 부른다. 모든 파일을 매니페스트의 해시와 견주어, 가운데가 깨진 판이면 [brokenMark]를 두고 false를 준다. 여는 중인
   /// 파일은 지우지 않는다: 다음 고르기가 표시를 보고 그 판을 버린다. 읽지 못한 것(권한, 파일 손잡이 부족)은 깨진 근거가 아니라 true다.
@@ -196,7 +224,7 @@ final class PackFolder {
   void discardAll() {
     if (!root.existsSync()) return;
     for (final folder in _folders()) {
-      folder.deleteSync(recursive: true);
+      _discard(folder);
     }
   }
 
@@ -213,7 +241,7 @@ final class PackFolder {
 
   List<Directory> _folders() => [
         for (final dir in _entries())
-          if (!p.basename(dir.path).startsWith(_tempPrefix)) dir,
+          if (!p.basename(dir.path).startsWith(_tempPrefix) && !_stuck.contains(dir.path)) dir,
       ];
 
   void _clearTemp() {
@@ -235,7 +263,7 @@ final class PackFolder {
         packs.add(_read(dir));
       } on Object catch (error) {
         if (error is FileSystemException && error is! PathNotFoundException) rethrow;
-        dir.deleteSync(recursive: true);
+        _discard(dir);
       }
     }
     return packs;
@@ -281,7 +309,7 @@ final class PackFolder {
     Future<InstalledPack?> copy() async {
       wrote = 0;
       try {
-        return await _copyFromAssets(manifest, text: text, signature: signature, wrote: (bytes) => wrote += bytes);
+        return await _copyFromAssets(manifest, text: text, signature: signature, wrote: (bytes) => wrote += _onDisk(bytes));
       } on FileSystemException catch (error, stack) {
         if (!isNoSpaceCode(error.osError?.errorCode)) rethrow;
         full = (error, stack);
@@ -310,7 +338,12 @@ final class PackFolder {
     }
     if (older.isNotEmpty) {
       final room = older.fold(wrote, (sum, pack) => sum + _bytesOf(pack.directory));
-      if (room < manifest.files.values.fold(0, (sum, file) => sum + file.size)) {
+      final needed = [
+        for (final file in manifest.files.values) file.size,
+        utf8.encode(text).length,
+        if (signature != null) utf8.encode(signature).length,
+      ].fold(spareBytes, (sum, bytes) => sum + _onDisk(bytes));
+      if (room < needed) {
         return older.reduce((a, b) => compareEditions(a.edition, b.edition) < 0 ? b : a);
       }
       for (final pack in older) {
@@ -334,7 +367,11 @@ final class PackFolder {
     return packs;
   }
 
-  static int _bytesOf(Directory folder) => folder.listSync().whereType<File>().fold(0, (sum, file) => sum + file.lengthSync());
+  static int _bytesOf(Directory folder) => folder.listSync().whereType<File>().fold(0, (sum, file) => sum + _onDisk(file.lengthSync()));
+
+  /// 파일이 디스크에서 차지하는 크기. 파일마다 마지막 칸이 비어, 글리프처럼 작은 파일이 많은 판은 크기의 합보다 더 쓴다. 칸은 큰 쪽(16 KB)으로 본다.
+  static int _onDisk(int bytes) => (bytes + _block - 1) ~/ _block * _block;
+  static const _block = 16 * 1024;
 
   /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 파일 하나를 다 쓸 때마다 [wrote]에 그 크기를 알린다. 실패하면 임시 폴더를 바로 지우고, 앱이 도중에 죽으면 다음 시작이 지운다.
   Future<InstalledPack> _copyFromAssets(
