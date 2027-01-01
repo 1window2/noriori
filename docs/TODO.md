@@ -1,10 +1,10 @@
 # 남은 일
 
-남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-31 갱신)
+남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2027-01-01 갱신)
 
 ## 현황
 
-- **`v1.4.1`** 진행 중 (앱 `1.4.1+18`, 판 `2026-12-31.4`, 팩 스키마 12, 기준일 `2026-11-21`). 개수는 [db-status.md](db-status.md), 판마다 한 일은 커밋 이력과 릴리스 노트에 있다.
+- **`v1.4.2`** 진행 중 (앱 `1.4.2+19`, 판 `2027-01-01.1`, 팩 스키마 13, 기준일 `2026-11-21`). 개수는 [db-status.md](db-status.md), 판마다 한 일은 커밋 이력과 릴리스 노트에 있다.
 
 ## 데이터
 

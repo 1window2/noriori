@@ -2,7 +2,7 @@
 // 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.
 
 /// 이 앱이 읽는 팩 스키마 판.
-const packSchemaVersion = 12;
+const packSchemaVersion = 13;
 
 /// master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.
 const packMasterTables = <String, List<String>>{

@@ -39,6 +39,25 @@ void main() {
       expect(await tap(-12.5, 6), hubNodeLayer);
     });
 
+    test('노선 단독 보기는 그 노선의 점 하나만 손가락 범위로 묻는다', () async {
+      final asked = <(String, double)>[];
+      final hit = await firstTransferHit<String>((layer, reach) async {
+        asked.add((layer, reach));
+        return ['폐역', '지금 역'];
+      }, isClosed: (hit) => hit == '폐역', steps: soloTapSteps);
+      expect([asked, hit], [[(soloHubLayer, tapReach)], (soloHubLayer, '지금 역')]);
+      expect(closedTwins[soloHubLayer], soloHubClosedLayer);
+    });
+
+    test('단독 보기는 폐역 점보다 먼저 보이는 탄 표시와 반반 표식도 함께 묻는다. 두 선형 파일 모두다', () {
+      final want = [soloHubLayer, soloHubClosedLayer, ...markLayers(soloHubMarkBase), ...soloHubSplitLayers];
+      expect(tapLayersOf(soloHubLayer, osm: false), want);
+      expect(tapLayersOf(soloHubLayer, osm: true), [for (final id in want) ...[id, '$id$osmSuffix']]);
+      // 보통 지도가 묻는 층은 그대로다
+      expect(tapLayersOf(hubNodeLayer, osm: true), [hubNodeLayer, hubNodeClosedLayer]);
+      expect(tapLayersOf(platformLayer, osm: true), [platformLayer, '$platformLayer$osmSuffix', platformClosedLayer, '$platformClosedLayer$osmSuffix']);
+    });
+
     test('둘 다 범위 밖이면 없다', () async {
       expect(await tap(40, 40), isNull);
     });
@@ -102,20 +121,21 @@ void main() {
           expect(at(id), lessThan(at(hubNameLayer)), reason: id);
         }
         // 차단 층 둘은 환승역 이름 층 둘 뒤(엔진이 먼저 자리를 잡는 위)다. 원 자리를 모두 막은 뒤 이름을 놓는다 (14회차)
-        for (final blocker in [hubCircleBlockerLayer, hubSoloCircleBlockerLayer]) {
-          expect(at(blocker), greaterThan(at(hubNameLayer)), reason: blocker);
-          expect(at(blocker), greaterThan(at(hubSoloNameLayer)), reason: blocker);
-        }
-        expect(at(hubSoloNameLayer), at(hubNameLayer) + 1);
-        expect(at(hubCircleBlockerLayer), at(hubSoloNameLayer) + 1);
-        expect(at(hubSoloCircleBlockerLayer), at(hubCircleBlockerLayer) + 1);
+        final suffixes = ['', if (osm) osmSuffix];
+        final top = [
+          hubNameLayer,
+          for (final id in [soloHubClosedNameLayer, soloHubNameLayer]) for (final suffix in suffixes) '$id$suffix',
+          hubCircleBlockerLayer,
+          for (final suffix in suffixes) '$soloHubCircleBlockerLayer$suffix',
+        ];
+        expect([for (final layer in layers.skip(at(hubNameLayer)).take(top.length)) layer['id']], top);
         // 원과 반반 표식은 제자리(일반 역 점 아래 환승 묶음)에 남는다
         expect(at(hubNodeLayer), lessThan(at(stationNameLayer)));
         for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers]) {
           expect(at(id), lessThan(at(stationNameLayer)), reason: id);
         }
         // 단독 보기 저배율 GeoJSON 층은 그 위다
-        expect(at(hubSoloCircleBlockerLayer), lessThan(at(soloStationDotLayer)));
+        expect(at(top.last), lessThan(at(soloStationDotLayer)));
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 폐역 점 < 지금 역 점 < 환승역 묶음 순이다', () {
@@ -158,11 +178,11 @@ void main() {
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 차단 층은 글자 없는 투명 아이콘이고 원과 같은 것을 고른다', () {
         final hub = layer(hubNodeLayer);
         final plain = layer(hubCircleBlockerLayer);
-        final solo = layer(hubSoloCircleBlockerLayer);
-        for (final blocker in [plain, solo]) {
+        final solo = layer(soloHubCircleBlockerLayer);
+        for (final (blocker, circle) in [(plain, hub), (solo, layer(soloHubLayer))]) {
           expect(blocker['type'], 'symbol');
-          expect(blocker['source'], hub['source']);
-          expect(blocker['source-layer'], hub['source-layer']);
+          expect(blocker['source'], circle['source']);
+          expect(blocker['source-layer'], circle['source-layer']);
           final layout = blocker['layout']! as Map;
           expect(layout['icon-image'], hubBlockerImage(dark: false));
           expect(layout['icon-allow-overlap'], isTrue);
@@ -187,7 +207,7 @@ void main() {
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 환승역 이름은 큰 환승역이 먼저이고 막히면 네 방향으로 비킨다', () {
-        for (final id in [hubNameLayer, hubSoloNameLayer]) {
+        for (final id in [hubNameLayer, soloHubNameLayer, soloHubClosedNameLayer]) {
           final layout = layer(id)['layout']! as Map;
           expect(layout['text-variable-anchor'], ['top', 'bottom', 'left', 'right'], reason: id);
           expect(layout['text-radial-offset'], ((layer(stationNameLayer)['layout']! as Map)['text-offset'] as List).last, reason: '$id: 일반 역 이름과 같은 거리');
@@ -196,9 +216,9 @@ void main() {
           expect(layout.containsKey('text-anchor'), isFalse, reason: id);
           expect(layout.containsKey('text-offset'), isFalse, reason: id);
           final sort = jsonEncode(layout['symbol-sort-key']);
-          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치, 폐역은 뒤로
+          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치, 폐역은 뒤로. 단독 보기는 폐역 이름의 층이 아래라 층 안에서는 가르지 않는다
           expect(sort, contains(jsonEncode(['-', ['length', ['coalesce', ['get', 'nodes'], '']]])), reason: id);
-          expect(sort, contains('closed'), reason: id);
+          expect(sort.contains('closed'), id == hubNameLayer, reason: id);
         }
       });
     }

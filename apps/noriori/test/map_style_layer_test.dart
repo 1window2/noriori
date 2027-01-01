@@ -917,7 +917,7 @@ void main() {
       final outcome = await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 17,
+        appBuild: 19,
         connect: openDirect,
         interpreter: (db) async => RideInterpreter(Network(await NetworkReader(db).read())),
         now: () => DateTime.now().millisecondsSinceEpoch,

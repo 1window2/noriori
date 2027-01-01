@@ -19,6 +19,7 @@ export 'src/importing/import_duplicates.dart';
 export 'src/importing/noritsubushi_csv.dart';
 export 'src/name/name_lookup.dart';
 export 'src/name/shown_name.dart';
+export 'src/network/hub_stops.dart';
 export 'src/network/journey_boundary.dart';
 export 'src/network/journey_finder.dart';
 export 'src/network/leg_line.dart';

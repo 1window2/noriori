@@ -199,10 +199,16 @@ List<Map<String, Object>> spotGroundLayers(List<(String, String)> files, AppToke
       },
     ];
 
-/// 일반 역(두 파일)과 환승역(rail)의 짝: 층 이름, 출처, 출처 안의 층.
+/// 일반 역과 환승역의 짝(둘 다 두 파일): 층 이름, 출처, 출처 안의 층. 환승역은 대상의 선 위에 선 점이고, 모양은 일반 역과 하나하나 같다.
 List<(String, String, String)> _stationTwins(String layer, List<(String, String)> files) => [
       for (final (source, suffix) in files) ('$layer$suffix', source, 'station'),
-      (spotHubLayer(layer), 'rail', 'hubnode'),
+      for (final (source, suffix) in files) ('${spotHubLayer(layer)}$suffix', source, 'linestop'),
+    ];
+
+/// 기준역의 고리와 캡슐은 경로 밖이면 통합 노드에도 선다.
+List<(String, String, String)> _anchorTwins(String layer, List<(String, String)> files) => [
+      ..._stationTwins(layer, files),
+      (spotOutsideLayer(layer), 'rail', 'hubnode'),
     ];
 
 /// 저배율 점과 이름: 그 배율부터 보이기로 한 역만
@@ -286,22 +292,6 @@ List<Map<String, Object>> spotTopLayers(List<(String, String)> files, AppTokens 
         'paint': ring(1.5),
       },
     // 기준역. GeoJSON(z10 미만)과 타일(z10부터)이 배율을 나눠 맡아 두 자리에 함께 보이지 않는다
-    for (final (source, suffix) in files)
-      {
-        'id': '$spotAnchorPlatformLayer$suffix',
-        'type': 'circle',
-        'source': source,
-        'source-layer': 'platform',
-        'minzoom': 13.0,
-        'filter': noneFilter,
-        'paint': {
-          'circle-radius': 5,
-          'circle-color': hexColor(tokens.text),
-          'circle-opacity': 0,
-          'circle-stroke-color': hexColor(tokens.text),
-          'circle-stroke-width': 1.5,
-        },
-      },
     {
       'id': spotAnchorDotLayer,
       'type': 'circle',
@@ -315,7 +305,7 @@ List<Map<String, Object>> spotTopLayers(List<(String, String)> files, AppTokens 
       'source': spotAnchorSource,
       'maxzoom': spotTileMinZoom,
     }, spotRingProperties(const ['get', 'ring'], large: false)),
-    for (final (id, source, sourceLayer) in _stationTwins(spotAnchorRingLayer, files))
+    for (final (id, source, sourceLayer) in _anchorTwins(spotAnchorRingLayer, files))
       withProperties({
         'id': id,
         'type': 'symbol',
@@ -330,7 +320,7 @@ List<Map<String, Object>> spotTopLayers(List<(String, String)> files, AppTokens 
       'source': spotAnchorSource,
       'maxzoom': spotTileMinZoom,
     }, spotPillProperties(const ['get', 'pill'])),
-    for (final (id, source, sourceLayer) in _stationTwins(spotAnchorPillLayer, files))
+    for (final (id, source, sourceLayer) in _anchorTwins(spotAnchorPillLayer, files))
       withProperties({
         'id': id,
         'type': 'symbol',
@@ -356,6 +346,16 @@ SpotRing spotRingOf(AnchorRole? role) => switch (role) {
 String spotPillImage(String node, AnchorRole? role, {required bool dark, required String language, required double ratio, String? day}) =>
     'spot-pill-$node-${role?.name}-${dark ? 'd' : 'l'}-$language-${ratio.toStringAsFixed(2)}${day == null ? '' : '-$day'}';
 
+/// 타일의 역 점 하나: 환승역의 점은 (`k`, 번호), 일반 역은 (`g`, 번호)다. 두 번호는 서로 겹친다.
+typedef SpotHit = (String property, int value);
+
+/// 타일에서 읽은 점의 속성 [properties]가 가리키는 점. 역의 점이 아니면 null이다.
+SpotHit? spotHitOf(Map<Object?, Object?> properties) => switch (properties) {
+      {'k': final num key} => ('k', key.toInt()),
+      {'g': final num site} => ('g', site.toInt()),
+      _ => null,
+    };
+
 /// 대상 하나를 그리는 데 지도에 보낼 것. 층 이름은 꼬리까지 붙은 것이다.
 final class SpotlightPlan {
   const SpotlightPlan({required this.filters, required this.properties, required this.hitNodes});
@@ -363,20 +363,20 @@ final class SpotlightPlan {
   final Map<String, List<Object>> filters;
   final Map<String, Map<String, Object>> properties;
 
-  /// 누른 점의 열쇠(타일 `g`는 정수, `sh`는 문자열) → 대상의 노드.
-  final Map<Object, String> hitNodes;
+  /// 누른 점의 열쇠 → 대상의 노드.
+  final Map<SpotHit, String> hitNodes;
 
   static SpotlightPlan? _none;
 
   /// 아무것도 그리지 않는다.
   static SpotlightPlan get none => _none ??= SpotlightPlan(filters: {
-        for (final layer in [...spotLineLayers, spotAnchorPlatformLayer]) ...{layer: noneFilter, '$layer$osmSuffix': noneFilter},
-        for (final layer in spotStationLayers) ...{layer: noneFilter, '$layer$osmSuffix': noneFilter, spotHubLayer(layer): noneFilter},
+        for (final layer in [...spotLineLayers, for (final layer in spotStationLayers) ...[layer, spotHubLayer(layer)]]) ...{layer: noneFilter, '$layer$osmSuffix': noneFilter},
+        for (final layer in spotOutsideLayers) spotOutsideLayer(layer): noneFilter,
         spotPickedFarLayer: _nodeFilter(null),
       }, properties: const {}, hitNodes: const {});
 
   /// [shape]를 그린다. [pill]은 기준역 이름 캡슐의 그림([spotPillImage]), [picked]는 누른 역이다.
-  factory SpotlightPlan.of(SpotlightShape shape, {required Network network, required AppTokens tokens, SpotPlaces? places, String? picked, String pill = ''}) {
+  factory SpotlightPlan.of(SpotlightShape shape, {required Network network, required AppTokens tokens, String? picked, String pill = ''}) {
     final branch = shape.active;
     final land = _rgb(tokens.land), text = _rgb(tokens.text), neutral = _rgb(tokens.routeNeutral);
     final hues = spotlightHues(branch.edges, neutral: neutral);
@@ -409,8 +409,6 @@ final class SpotlightPlan {
           layer == spotHaloLayer ? null : spotLineProperties(layer, tokens, color: spotlightColorExpression(colors, fallback: neutral)));
     }
 
-    // 폐선이 섞인 환승역의 두 벌 가운데 대상이 정한 한 벌만 고른다. 두 자리에 겹쳐 그리지 않는다
-    final sc = ['!=', ['coalesce', ['get', 'sc'], ''], shape.excludedSc];
     void stations(String layer, SpotStationKeys keys, {List<Object>? also, Map<String, Object>? props, bool closedToo = false}) {
       if (keys.sites.isNotEmpty) {
         twin(
@@ -425,13 +423,13 @@ final class SpotlightPlan {
             props);
       }
       if (keys.hubs.isNotEmpty) {
-        filters[spotHubLayer(layer)] = ['all', sc, ?also, matchStrings('sh', keys.hubs)];
-        if (props != null) properties[spotHubLayer(layer)] = props;
+        twin(spotHubLayer(layer), also == null ? matchInts('k', keys.hubs) : ['all', also, matchInts('k', keys.hubs)], props);
       }
     }
 
     final anchorNode = shape.anchorHasPosition ? shape.matchedAnchorNodeId ?? shape.anchorNodeId : null;
-    final anchor = spotStationKeys(network, [?anchorNode]);
+    final outsideHub = anchorNode != null && shape.matchedAnchorNodeId == null ? spotHubOf(network, anchorNode) : null;
+    final anchor = spotStationKeys(network, [?anchorNode], branch.hubStops);
     final ends = SpotStationKeys(sites: branch.endKeys.sites.intersection(branch.stopKeys.sites), hubs: branch.endKeys.hubs.intersection(branch.stopKeys.hubs));
     final stops = branch.stopKeys.without(ends);
     stations(spotPassLayer, branch.passKeys, props: spotPassProperties(tokens, minZoom: branch.passingMinZoom));
@@ -445,59 +443,50 @@ final class SpotlightPlan {
     stations(spotEndNameLayer, ends.without(anchor));
 
     if (picked != null) {
-      stations(spotPickedLayer, spotStationKeys(network, [picked]));
+      stations(spotPickedLayer, spotStationKeys(network, [picked], branch.hubStops));
       filters[spotPickedFarLayer] = _nodeFilter(picked);
     }
     if (anchorNode != null) {
       final dark = isDarkMapTokens(tokens);
       // 기준역은 역 하나로 정해져 있다. 폐선이 없는 대상의 경로 밖 폐역이어도 그 고리와 캡슐은 보인다
-      stations(spotAnchorRingLayer, anchor,
-          closedToo: true,
-          props: spotRingProperties(spotRingImage(spotRingOf(shape.anchorRole), large: true, dark: dark), large: true));
-      stations(spotAnchorPillLayer, anchor, closedToo: true, props: spotPillProperties(pill));
-      if (places != null && shape.matchedAnchorNodeId != null) {
-        if (_onlyPlatform(shape, network, anchor, places) case final row?) {
-          twin(spotAnchorPlatformLayer, ['all', sc, ['==', ['get', 'sh'], row.hub], ['==', ['get', 'c'], row.cluster]]);
+      for (final (layer, props) in [
+        (spotAnchorRingLayer, spotRingProperties(spotRingImage(spotRingOf(shape.anchorRole), large: true, dark: dark), large: true)),
+        (spotAnchorPillLayer, spotPillProperties(pill)),
+      ]) {
+        if (outsideHub == null) {
+          stations(layer, anchor, closedToo: true, props: props);
+          continue;
         }
+        // 대상의 선에 이 환승역의 점이 없다. 폐선이 섞인 환승역의 통합 노드는 두 벌이라 대상이 정한 한 벌만 고른다
+        filters[spotOutsideLayer(layer)] = ['all', ['!=', ['coalesce', ['get', 'sc'], ''], shape.excludedSc], matchStrings('sh', {outsideHub})];
+        properties[spotOutsideLayer(layer)] = props;
       }
     }
 
-    final hits = <Object, String>{};
+    final hits = <SpotHit, String>{};
     for (final node in [...branch.stops, ...branch.partialStops, ...branch.passes]) {
-      final keys = spotStationKeys(network, [node]);
-      for (final key in [...keys.sites, ...keys.hubs]) {
-        hits[key] ??= node;
+      final keys = spotStationKeys(network, [node], branch.hubStops);
+      for (final hit in [for (final site in keys.sites) ('g', site), for (final key in keys.hubs) ('k', key)]) {
+        hits[hit] ??= node;
       }
     }
     return SpotlightPlan(filters: filters, properties: properties, hitNodes: hits);
   }
 }
 
-/// 기준역의 승강장이 하나로 정해지면 그것이다. 승강장 묶음이 하나뿐인 역은 통합 노드와 같은 자리라 따로 두르지 않는다.
-///
-/// 노선이 적힌 행은 그 노선의 승강장이고, 노선이 빈 행은 그 노드에서 제 행이 없는 나머지 노선이 함께 쓴다(지도 빌드와 같은 규칙).
-StationPlatform? _onlyPlatform(SpotlightShape shape, Network network, SpotStationKeys anchor, SpotPlaces places) {
-  final hub = anchor.hubs.firstOrNull;
-  if (hub == null) return null;
-  final rows = places.platformsOf(hub);
-  if ({for (final row in rows) row.cluster}.length < 2) return null;
-  final node = shape.matchedAnchorNodeId!;
-  final here = [for (final row in rows) if (row.node == node) row];
-  final active = shape.active.lineIds.toSet();
-  // 대상이 지나는 노선이라도 이 역에 서지 않는 것은 이 역의 승강장과 상관없다
-  final stopping = active.intersection({for (final route in network.routesAt(node)) network.routes[route]!.lineId});
-  final rest = (stopping.isEmpty ? active : stopping).difference({for (final row in here) ?row.line});
-  final own = [
-    for (final row in here)
-      if (row.line == null ? rest.isNotEmpty : active.contains(row.line)) row,
-  ];
-  return {for (final row in own) row.cluster}.length == 1 ? own.first : null;
-}
-
 extension on SpotStationKeys {
   SpotStationKeys without(SpotStationKeys other) => SpotStationKeys(sites: sites.difference(other.sites), hubs: hubs.difference(other.hubs));
   SpotStationKeys and(SpotStationKeys other) => SpotStationKeys(sites: sites.union(other.sites), hubs: hubs.union(other.hubs));
 }
+
+/// 대상에서 [node]를 그리는 자리. 경로 위의 환승역은 타일과 같은 점(대상의 선 위), 경로 밖 기준역은 통합 노드다.
+(double lat, double lon)? spotPositionOf(SpotlightShape shape, String node, {required Network network, required SpotPlaces places}) => spotStationPosition(
+      network,
+      node,
+      places,
+      hasClosedContent: shape.hasClosedContent,
+      stops: node == shape.anchorNodeId && shape.matchedAnchorNodeId == null ? null : shape.active.hubStops,
+    );
 
 /// 저배율에서 시종착이 아닌 역이 보이기 시작하는 배율과, 이웃한 점 사이에 두는 화면 간격(dp)
 const _farFrom = 7, _farGap = 18.0;
@@ -506,12 +495,12 @@ const _farFrom = 7, _farGap = 18.0;
 /// 기준역은 이름을 캡슐이 적으므로 이름을 비운다. 좌표를 모르는 역은 없다.
 Map<String, Object> spotFarGeoJson(SpotlightShape shape, {required Network network, required SpotPlaces places, required Map<String, String> names}) {
   final branch = shape.active;
-  final anchor = spotStationKeys(network, [?shape.matchedAnchorNodeId]);
+  final anchor = spotStationKeys(network, [?shape.matchedAnchorNodeId], branch.hubStops);
   final ranked = spotStopRank(network, branch).entries.toList()..sort((a, b) => a.value - b.value);
   final shown = <({double x, double y, int from})>[];
   final features = <Map<String, Object>>[];
   for (final MapEntry(key: node, value: rank) in ranked) {
-    final at = spotStationPosition(network, node, places, hasClosedContent: shape.hasClosedContent);
+    final at = spotPositionOf(shape, node, network: network, places: places);
     if (at == null) continue;
     final x = mercatorX(at.$2), y = mercatorY(at.$1);
     final end = branch.ends.contains(node);
@@ -524,7 +513,7 @@ Map<String, Object> spotFarGeoJson(SpotlightShape shape, {required Network netwo
       if (from >= spotTileMinZoom) continue;
     }
     shown.add((x: x, y: y, from: from));
-    final keys = spotStationKeys(network, [node]);
+    final keys = spotStationKeys(network, [node], branch.hubStops);
     features.add({
       'type': 'Feature',
       'geometry': {'type': 'Point', 'coordinates': [at.$2, at.$1]},
@@ -543,7 +532,7 @@ Map<String, Object> spotFarGeoJson(SpotlightShape shape, {required Network netwo
 /// z10 미만의 기준역. 고리와 캡슐의 그림 이름을 적는다. 자리를 모르면 비어 있다.
 Map<String, Object> spotAnchorGeoJson(SpotlightShape shape, {required Network network, required SpotPlaces places, required String pill, required bool dark}) {
   final node = shape.matchedAnchorNodeId ?? shape.anchorNodeId;
-  final at = node == null || !shape.anchorHasPosition ? null : spotStationPosition(network, node, places, hasClosedContent: shape.hasClosedContent);
+  final at = node == null || !shape.anchorHasPosition ? null : spotPositionOf(shape, node, network: network, places: places);
   return {
     'type': 'FeatureCollection',
     'features': [

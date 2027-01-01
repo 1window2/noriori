@@ -520,16 +520,24 @@ void main() {
   });
 
   group('지도의 열쇠와 좌표', () {
-    test('환승역은 sh, 나머지는 g다. 한 열쇠는 정차·일부 정차·통과 가운데 하나에만 든다', () {
+    test('환승역은 대상의 칸 끝(k), 나머지는 g다. 역마다 하나이고 정차·일부 정차·통과 가운데 하나에만 든다', () {
       final r1 = _route('r1', 'l1', 1, 'a b c d');
-      // b와 c는 이름이 다른 두 역이지만 한 환승역이다. d의 짝 d2가 배치에 들어 d도 환승역이 그린다
-      final network = _network([r1], hubs: {'b': 'sh_b', 'c': 'sh_b', 'd2': 'sh_d2'}, groups: {'d': 'g', 'd2': 'g'}, knownNodes: {'d2'}, trains: [
+      // b와 c는 이름이 다른 두 역이지만 한 환승역이다. 점은 노선의 선 위에 따로 선다
+      final network = _network([r1], hubs: {'b': 'sh_b', 'c': 'sh_b', 'd': 'sh_d'}, trains: [
         _train('t', [_path(0, [('r1', 'a', 'd')], 'a b d', isDefault: true)]),
       ]);
       final branch = _spot(network, const SpotTrain('t')).active;
-      expect([branch.stopKeys.hubs, branch.stopKeys.sites], [{'sh_b', 'sh_d2'}, {network.siteOf('a')}]);
-      expect([branch.passes, branch.passKeys.isEmpty], [{'c'}, true]);
-      expect([branch.endKeys.hubs, branch.endKeys.sites], [{'sh_d2'}, {network.siteOf('a')}]);
+      // 칸 1(a–b)의 끝 b, 칸 2(b–c)의 끝 c, 칸 3(c–d)의 끝 d: 모두 닿는 쪽이다
+      expect([branch.stopKeys.hubs, branch.stopKeys.sites], [{3, 7}, {network.siteOf('a')}]);
+      expect([branch.passes, branch.passKeys.hubs, branch.passKeys.sites], [{'c'}, {5}, isEmpty]);
+      expect([branch.endKeys.hubs, branch.endKeys.sites], [{7}, {network.siteOf('a')}]);
+    });
+
+    test('일반 역의 g와 환승역의 k가 같은 수여도 서로 지우지 않는다', () {
+      final network = _network([_route('r1', 'l1', 1, 'a b c')], hubs: {'b': 'sh_b'});
+      final keys = _spot(network, const SpotLine('l1')).active.stopKeys;
+      expect(network.siteOf('c'), 3);
+      expect([keys.sites, keys.hubs], [{1, 3}, {3}]);
     });
 
     test('떨어진 옛 자리의 폐역은 새 역과 다른 점이고 시종착이 아니다', () {
@@ -601,6 +609,98 @@ void main() {
       // 적도에서 배율 z의 1 dp는 360 / 512 / 2^z 도다
       expect(zoom('a e', 8 * 360 / 512 / 4096), closeTo(12, 1e-9));
       expect(zoom('a e', 8 * 360 / 512 / 16384), closeTo(14, 1e-9));
+    });
+  });
+
+  group('환승역의 노선별 역 점', () {
+    test('같은 노드, 같은 역, 같은 환승역의 차례다', () {
+      final network = _network(
+        [_route('r1', 'l1', 1, 'a h1 h2 z')],
+        groups: {'h2': 'g', 'h2_other': 'g'},
+        hubs: {'h1': 'sh_h', 'h2': 'sh_h', 'h2_other': 'sh_h', 'h3': 'sh_h', 'x': 'sh_x'},
+        knownNodes: {'h2_other', 'h3', 'x'},
+      );
+      final stops = HubStops(network, ['r1-0', 'r1-1', 'r1-2']);
+      expect([for (final node in ['h1', 'h2', 'h2_other', 'h3']) stops.of(node)?.key], [hubStopKey(1, 1), hubStopKey(2, 1), hubStopKey(2, 1), hubStopKey(1, 1)]);
+      expect([stops.of('a'), stops.of('x')], [null, null], reason: '환승역이 아니거나 대상의 칸이 닿지 않는다');
+    });
+
+    test('지금 달리는 칸이 먼저이고, 그래도 여럿이면 먼저 지나는 칸이다. 거꾸로 달리면 반대쪽 칸이다', () {
+      final network = _network([_route('r1', 'l1', 1, 'a h b'), _route('r2', 'l1', 11, 'h c')], ended: {'r1-0': '1990-01-01'}, hubs: {'h': 'sh_h'});
+      expect(HubStops(network, ['r1-0', 'r1-1', 'r2-0']).of('h')!.key, hubStopKey(2, 0));
+      expect(HubStops(network, ['r2-0', 'r1-1', 'r1-0']).of('h')!.key, hubStopKey(11, 0));
+      final shut = HubStops(network, ['r1-0']).of('h')!;
+      expect([shut.key, shut.closed], [hubStopKey(1, 1), isTrue]);
+    });
+
+    test('칸은 달려도 그 칸의 노선이 서지 않게 된 역의 점은 지금 없는 점이다', () {
+      final network = _network([_route('r1', 'l1', 1, 'a old now b'), _route('r2', 'l2', 11, 'old x')], ended: {'old': '1980-04-01'}, hubs: {'old': 'sh_h', 'now': 'sh_h'});
+      final stops = HubStops(network, ['r1-0', 'r1-1', 'r1-2']);
+      expect([stops.of('old')!.closed, stops.of('now')!.closed], [true, false]);
+    });
+
+    test('좌표는 그 칸의 노선이 서는 승강장이고, 없으면 노선이 빈 승강장이다', () {
+      final network = _network([_route('r1', 'l1', 1, 'a h'), _route('r2', 'l2', 11, 'h b')], hubs: {'h': 'sh_h'});
+      final places = SpotPlaces(nodes: {'h': (0, 0)}, platforms: const [
+        StationPlatform(hub: 'sh_h', cluster: 'c1', node: 'h', lat: 10, lon: 110),
+        StationPlatform(hub: 'sh_h', cluster: 'c2', node: 'h', line: 'l2', lat: 20, lon: 120),
+      ]);
+      (double, double)? at(String line) =>
+          spotStationPosition(network, 'h', places, hasClosedContent: false, stops: _spot(network, SpotLine(line)).active.hubStops);
+      expect([at('l1'), at('l2')], [(10.0, 110.0), (20.0, 120.0)]);
+      expect(spotStationPosition(network, 'h', places, hasClosedContent: false), (15.0, 115.0), reason: '경로 밖 기준역은 통합 노드다');
+    });
+
+    test('같은 역이나 같은 환승역에서 기준역을 찾을 때 지금 역이 폐역보다 먼저다', () {
+      // 옮기기 전의 역이 본선의 앞에 있다(恵美須町)
+      final network = _network(
+        [_route('r1', 'l1', 1, 'old a b now'), _route('r2', 'l2', 11, 'other x')],
+        ended: {'old': '2020-02-01', 'r1-0': '2020-02-01'},
+        hubs: {'old': 'sh_h', 'now': 'sh_h', 'other': 'sh_h'},
+      );
+      expect(_spot(network, const SpotLine('l1'), anchor: 'other').matchedAnchorNodeId, 'now');
+      expect(_spot(network, const SpotLine('l1'), anchor: 'old').matchedAnchorNodeId, 'old', reason: '같은 노드가 가장 먼저다');
+    });
+  });
+
+  group('단독 보기의 환승역', () {
+    // 옛 역 old와 지금 역 now가 한 환승역이다. 칸 1은 1985년에 없어졌다
+    final network = _network(
+      [_route('r1', 'l1', 1, 'a h old b now'), _route('r2', 'l1', 11, 'a h', role: 'branch'), _route('r3', 'l2', 21, 'old x')],
+      ended: {'old': '1980-04-01', 'r1-0': '1985-01-01'},
+      hubs: {'h': 'sh_h', 'old': 'sh_m', 'now': 'sh_m'},
+    );
+    final solo = soloLine(network, lineDiagram(network, 'l1', hits: const {}, today: '2026-12-01'), hits: const {});
+    Map<String, int> keys({int? year, Set<String>? ridden}) => {
+          for (final dot in soloHubDots(network, 'l1', solo, soloShownNodes(network, 'l1', solo, riddenNodes: ridden, year: year), year: year))
+            dot.node: dot.stop.key,
+        };
+
+    test('역마다 그 노선의 점 하나이고, 연도를 켜면 그해에 서던 역만이다', () {
+      expect(keys(), {'h': hubStopKey(2, 0), 'old': hubStopKey(2, 1), 'now': hubStopKey(4, 1)});
+      expect(keys(year: 1970), keys());
+      expect(keys(year: 1990), {'h': hubStopKey(2, 0), 'now': hubStopKey(4, 1)}, reason: '1980년에 없어진 역은 없다');
+      expect([for (final dot in soloHubDots(network, 'l1', solo, {'h', 'old'})) (dot.node, dot.closed, dot.hubOpen)], [('h', false, true), ('old', true, true)]);
+    });
+
+    test('고를 칸을 좁히면 그 가운데의 점이고, 없으면 null이다', () {
+      final stops = HubStops(network, ['r1-0', 'r1-1', 'r2-0']);
+      final old = stops.of('h', where: (edge) => edge == 'r1-0')!;
+      expect([old.key, old.closed], [hubStopKey(1, 1), true]);
+      expect(stops.of('h', where: (edge) => false), isNull);
+    });
+
+    test('「승차만」은 탄 노드의 점만 남긴다', () {
+      expect(keys(ridden: {'now', 'x'}).keys, {'now'});
+      expect(soloShownNodes(network, 'l1', solo, riddenNodes: {'a'}), {'a'});
+    });
+
+    test('환승역의 칠은 그대로 옮기고, 두 번 드는 환승역은 탄 쪽에만 칠한다', () {
+      const jr = MarkPaint(StationMark.passed, jr: StationMark.passed), other = MarkPaint(StationMark.stepped, other: StationMark.stepped);
+      final dots = soloHubDots(network, 'l1', solo, solo.nodes);
+      expect(soloHubPaints(dots, const StationPaints(hubs: {'sh_h': jr, 'sh_m': other, 'sh_none': jr}, platforms: {'h': jr, 'now': other})),
+          {hubStopKey(2, 0): jr, hubStopKey(4, 1): other});
+      expect(soloHubPaints(dots, const StationPaints(hubs: {'sh_m': other})).keys, {hubStopKey(2, 1), hubStopKey(4, 1)});
     });
   });
 

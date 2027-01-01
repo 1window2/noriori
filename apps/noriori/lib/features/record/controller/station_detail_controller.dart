@@ -13,16 +13,19 @@ import 'journey_display.dart' show sameNamedProvider, serviceNamesProvider;
 
 /// 열 역. [id]는 노드(`n_…`)·환승역(`sh_…`)·열람 전용 역(`a_…`)이고, [lines]는 지도에서 누른 승강장의 노선이다(없으면 비어 있다).
 final class StationTarget {
-  StationTarget(this.id, {Iterable<String> lines = const {}}) : lines = lines.toSet().toList()..sort();
+  StationTarget(this.id, {Iterable<String> lines = const {}, this.picked}) : lines = lines.toSet().toList()..sort();
 
   final String id;
   final List<String> lines;
 
-  @override
-  bool operator ==(Object other) => other is StationTarget && other.id == id && other.lines.join('|') == lines.join('|');
+  /// 환승역([id])을 그 안의 한 역을 눌러 열었으면 그 노드. 내용은 같고 지도의 고리만 여기에 선다
+  final String? picked;
 
   @override
-  int get hashCode => Object.hash(id, lines.join('|'));
+  bool operator ==(Object other) => other is StationTarget && other.id == id && other.picked == picked && other.lines.join('|') == lines.join('|');
+
+  @override
+  int get hashCode => Object.hash(id, lines.join('|'), picked);
 
   @override
   String toString() => 'StationTarget($id${lines.isEmpty ? '' : ' $lines'})';

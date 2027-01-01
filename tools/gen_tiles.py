@@ -9,7 +9,7 @@ from line_audit import end_turn,audit_all
 from line_ends import judged_by,gap_m,cut_at_contact,moved_ends
 from line_gaps import measure,owners,owned,rides,TODAY
 from line_seat import seat_all,end_offsets,ride_gaps,lost,foot as foot_m
-import schema,pmtiles
+import schema,pmtiles,linestop
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
 # 역 이름: 기간 없는 기본 이름. 표시 이름 규칙은 앱의 NameLookup과 같다
@@ -77,6 +77,10 @@ JOIN_ALLOW={e_:r_['node'] for e_,r_ in json.load(open(os.path.join(ROOT,'data','
 JOIN_USED=set()   # 실제로 한도를 넘어 이은 행. 쓰이지 않은 행은 점검에 남긴다
 TOUCH_KM=0.02
 quality=dict(m.execute('select node_id,quality from node_position'))
+# (노드, 노선) -> 그 노선이 그 역에 서던 기간. 승강장(hub_layers)과 노선별 역 점(linestop_points)이 함께 쓴다
+LSPAN={}
+for nd,l_,f_,t_ in m.execute("select s.node_id,r.line_id,min(s.valid_from_lo),max(case when s.valid_to='ongoing' then '9999' else s.valid_to_hi end) "
+                             "from route_stop s join route r on r.id=s.route_id where s.is_stop=1 group by 1,2"):LSPAN[(nd,l_)]=(f_,t_)
 edges_of_line=collections.defaultdict(set)
 for e_,ls_ in lines_of.items():
     for l_ in ls_:edges_of_line[l_].add(e_)
@@ -493,9 +497,6 @@ def hub_layers(f):
     # 노선 단위 정차 기간 (13회차 핫픽스 3). 승강장 묶음·탄 표시 점·연결선의 폐선(closed)과 해(fy·ty)는 노드가 아니라 (노드, 노선)으로 본다.
     # 한 노드를 함께 쓰던 두 노선 가운데 하나만 없어진 역(三軒茶屋 玉川線·二子玉川·出雲市·小牧·三ノ輪橋·大塚駅前·鷹匠町·水落·日出町二丁目·青森 東北本線)은
     # 노드로 보면 지금도 서는 역이라 폐선 승강장이 「폐선」을 꺼도·폐지 뒤 해에도 남았고, 그 노드를 탄 기록이 폐선 승강장 점까지 칠했다
-    LSPAN={}
-    for nd,l_,f_,t_ in m.execute("select s.node_id,r.line_id,min(s.valid_from_lo),max(case when s.valid_to='ongoing' then '9999' else s.valid_to_hi end) "
-                                 "from route_stop s join route r on r.id=s.route_id where s.is_stop=1 group by 1,2"):LSPAN[(nd,l_)]=(f_,t_)
     LINES_AT=collections.defaultdict(set)
     for nd,l_ in LSPAN:LINES_AT[nd].add(l_)
     # 제 노선 자리(노선별 승강장 행)가 있는 노선. 노선이 빈 승강장 행은 그 노드의 나머지 노선이 함께 쓴다
@@ -674,6 +675,32 @@ def walk_layer(f,SH,SC_O,HIDG,GPT,SPT,GOSM):
     return osm_walks
 # 직통 두 노선의 떨어진 승강장을 잇는 연결 가지 (data/overrides/track_branch.json). 칸이 아니라 그 칸과 함께 그리는 선이라 영업 거리·칸 길이로 세지 않는다
 BRANCH=json.load(open(os.path.join(ROOT,'data','overrides','track_branch.json'),encoding='utf-8'))['rows']
+def linestop_points(on_osm):
+    """환승역의 노선별 역 점 (tools/linestop.py). 선을 다 그린 뒤에 부른다. on_osm이면 OSM 선형 칸의 점(rail-osm), 아니면 나머지(rail). [(칸, 점)]
+    점의 파일은 그 칸의 선이 든 파일이다(ODbL 분리). rail에 쓰는 점은 OSM 선 위로 옮긴 승강장 점을 쓰지 않고 원래 승강장 자리를 제 선 위로 내린다.
+    선이 없는 칸(0 km)은 승강장 점 그대로라, 그 점이 OSM 선 위면 rail-osm에 쓴다. 앱 팩에 없는 화물선의 칸은 뺀다"""
+    rows=collections.defaultdict(list);nodes=collections.defaultdict(set);own=collections.defaultdict(list);hid=schema.hidden_ids(m).get('edge',())
+    for h,nd,ln,la,lo in m.execute('select hub_id,node_id,line_id,lat,lon from station_platform'):rows[nd].append((ln,la,lo,h));nodes[h].add(nd)
+    for nd,ln,la,lo in m.execute('select node_id,line_id,lat,lon from platform_line'):own[nd].append((ln,la,lo))
+    out=[];moved=0
+    for e,num in m.execute('select id,n from edge'):
+        if e in hid:continue
+        ls=lines_of[e];line=LINE_OUT.get(e)   # OSM 칸의 선은 rail-osm을 쓸 때에야 들어간다. 파일은 선형의 출처로 고른다
+        for end,nd in enumerate(ENDS[e]):
+            if nd not in rows:continue
+            dots=linestop.pick(DRAWN[nd],ls)
+            if (e in osm if shape(e) else dots[0][2])!=on_osm:continue
+            if line and not on_osm:dots=[x for x in dots if not x[2]]
+            raws=[x for x in own[nd] if x[0] in ls] or linestop.pick(rows[nd],ls)
+            la,lo,mv=linestop.place([x[1] for x in dots],[x[1:3] for x in raws],line);moved+=mv
+            h=rows[nd][0][3]
+            # nodes는 통합 노드와 같은 값이다: 이름이 겹칠 때 큰 환승역이 먼저 자리를 잡는 차례(symbol-sort-key)를 그대로 쓴다
+            p=dict(k=linestop.key(num,end),sh=h,node=nd,nodes=','.join(sorted(nodes[h])),**linestop.years(life.get(e,(None,None)),[LSPAN[(nd,l)] for l in sorted(ls) if (nd,l) in LSPAN] or [span.get(nd,(None,None))]))
+            for l in ('ja','ko','en'):
+                if l in label[nd]:p[l]=label[nd][l]
+            out.append((e,dict(type='Feature',tippecanoe=dict(layer='linestop',minzoom=linestop.MINZ),properties=p,geometry=dict(type='Point',coordinates=[round(lo,6),round(la,6)]))))
+    print('노선별 역 점','rail-osm' if on_osm else 'rail',len(out),'선 위로 옮김',moved)
+    return out
 LINE_OUT={}   # 칸 -> 그린 선. 다 그린 뒤 간격 감사(line_gaps.measure)가 읽는다
 def edge_layer(f):
     """칸의 선. 쓴 칸 수를 돌려준다"""
@@ -690,6 +717,7 @@ def edge_layer(f):
         c_=[list(x) for x in b_['coords']];h_=nearest(c_[0][1],c_[0][0],LINE_OUT[e_])
         if h_[0]>0.001:c_=[[round(h_[2],6),round(h_[1],6)]]+c_
         x_=feature(e_,num_[e_],geo[e_]);x_['geometry']['coordinates']=c_;x_['properties']['br']=1;b_['drawn']=c_;put(f,x_,e_)
+    for e_,x_ in linestop_points(False):put(f,x_,e_)
     print('선 끝 이음',joined_n[0],'지나는 선이라 안 이음',passed_n[0],'멀어서 안 이음',len(AUDIT['edge_end_far']),'갈고리 다듬음',len(AUDIT['hook_trimmed']),'OSM 점이라 안 이음',len(AUDIT['join_osm_skipped']))
     return n
 with open(gj,'w',encoding='utf-8') as f:
@@ -728,6 +756,7 @@ if osm:
         f.writelines(osm_points)
         f.writelines(osm_walks)
         f.writelines(osm_hub)
+        f.writelines(json.dumps(x_,ensure_ascii=False)+'\n' for _,x_ in linestop_points(True))
     subprocess.run(['tippecanoe','-q','-o','rail-osm.pmtiles','-Z3','-z14','--full-detail=14','--no-feature-limit','--no-tile-size-limit','-r1','-n','noriori rail osm','-A','© OpenStreetMap contributors','rail-osm.geojsonl'],check=True,cwd=BUILD,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
     pmtiles.set_bounds(oo)
     os.remove(oj)

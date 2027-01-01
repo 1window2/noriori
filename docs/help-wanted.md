@@ -2,7 +2,7 @@
 
 English · [日本語](help-wanted.ja.md) · [한국어](help-wanted.ko.md)
 
-These are the facts in noriori's data that public sources alone could not settle, as of `v1.4.1` (data edition `2026-12-31.4`). Until a source turns up, they stay as date ranges, estimates or blanks.
+These are the facts in noriori's data that public sources alone could not settle, as of `v1.4.2` (data edition `2027-01-01.1`). Until a source turns up, they stay as date ranges, estimates or blanks.
 
 If you own an old timetable, a company history, an official gazette, a station list or a photo of a station sign, you may be holding the answer. The title, year and page are enough.
 

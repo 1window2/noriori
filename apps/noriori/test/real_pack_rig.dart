@@ -55,7 +55,7 @@ final class RealPack {
     final outcome = await ColdStart(
       paths: StorePaths(folder),
       assets: _FileAssets(),
-      appBuild: 17,
+      appBuild: 19,
       connect: openDirect,
       interpreter: (db) async {
         network = Network(await NetworkReader(db).read());
