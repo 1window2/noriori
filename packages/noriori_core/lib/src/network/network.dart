@@ -280,6 +280,9 @@ final class Network {
 
   final NetworkData data;
 
+  /// 판의 기준일로 본 오늘. 손으로 만든 선로망은 끝나지 않은 행만 남는 먼 날이다.
+  late final DateSpan today = DateSpan.parse(data.asOf ?? '9999-12-30');
+
   /// 기준일. 팩이 정한다 (DESIGN §4.6).
   String get floorDate => data.floorDate;
 
@@ -303,6 +306,18 @@ final class Network {
         if (!open.contains(edge.id)) edge.n,
     };
   }();
+
+  /// 지도에서 폐역 점으로 그리는 역인가. 점 하나에 드는 노드를 모두 본다: 어느 노선이라도 지금 서면 아니다.
+  bool isClosedStation(String node) {
+    final own = ownSiteNodes(node);
+    final nodes = own.isNotEmpty ? own : stationNodes(node).where((other) => !data.nodeSites.containsKey(other));
+    return !nodes.any(_openNodes.contains);
+  }
+
+  late final Set<String> _openNodes = {
+    for (final stop in data.stops)
+      if (stop.isStop && !stop.period.ended) stop.node,
+  };
 
   /// 지금 영업하는 역이 하나라도 있는 역 묶음의 번호.
   late final Set<int> openGroups = () {

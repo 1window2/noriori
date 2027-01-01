@@ -73,6 +73,8 @@ void main() {
     }
 
     PackFolder on(_LeanDisk disk) => PackFolder(root, assets: disk, appBuild: 1, publicKeys: const []);
+    // 시험의 팩은 몇 KB라 보통의 여유(4 MB)를 셈에서 뺀다
+    PackFolder lean(PackAssets disk, String key) => PackFolder(root, assets: disk, appBuild: 1, publicKeys: [key], spareBytes: 0);
 
     test('읽지 못하는 옛 스키마의 판을 지우고 한 번 더 복사해 시작한다', () async {
       install('2026-10-01', packSchemaVersion - 1);
@@ -103,9 +105,31 @@ void main() {
     test('같은 스키마의 업데이트: 쓸 수 있는 옛 판을 지워 자리가 나면 지우고 새 판으로 연다', () async {
       final key = await installSigned('2026-10-01');
       final disk = _LeanDisk(assets, root: root, old: '2026-10-01');
-      final pack = await PackFolder(root, assets: disk, appBuild: 1, publicKeys: [key]).select();
+      final pack = await lean(disk, key).select();
       expect(pack.edition, '2026-11-02');
       expect(names(), ['2026-11-02']);
+    });
+
+    test('자리가 빠듯하면(여유 4 MB가 안 나면) 쓸 수 있는 옛 판을 지우지 않고 그 판으로 연다', () async {
+      final key = await installSigned('2026-10-01');
+      final disk = _LeanDisk(assets, root: root, old: '2026-10-01');
+      final pack = await PackFolder(root, assets: disk, appBuild: 1, publicKeys: [key]).select();
+      expect((pack.edition, disk.failures), ('2026-10-01', 1));
+      expect(names(), ['2026-10-01']);
+    });
+
+    test('작은 파일이 많은 새 판은 크기의 합이 아니라 파일마다 차지하는 칸으로 센다', () async {
+      final key = await installSigned('2026-10-01');
+      // 글리프 40개를 더해도 크기의 합은 40바이트 늘 뿐이지만 디스크에서는 칸 40개다
+      final many = MemoryAssets({
+        ...assets.files,
+        for (var i = 0; i < 40; i++) 'glyph-$i.pbf': Uint8List.fromList([i]),
+      }, edition: '2026-11-02');
+      // 옛 판에는 표에 없는 1000바이트가 더 있어 크기의 합만 보면 새 판이 들어간다
+      File(p.join(root.path, '2026-10-01', 'extra')).writeAsBytesSync(Uint8List(1000));
+      final disk = _LeanDisk(many, root: root, old: '2026-10-01');
+      expect((await lean(disk, key).select()).edition, '2026-10-01');
+      expect(names(), ['2026-10-01']);
     });
 
     test('쓸 수 있는 옛 판을 지워도 모자라면 지우지 않고 옛 판으로 연다. 공간이 생기면 새 판이다', () async {

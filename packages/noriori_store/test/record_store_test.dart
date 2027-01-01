@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:noriori_core/noriori_core.dart';
@@ -268,6 +269,32 @@ void main() {
     // 읽을 수 없는 값은 지금 것을 건드리지 않는다
     await store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {badgeSetting: 'x'}));
     expect((await db.select(db.settingTable).get()).singleWhere((row) => row.key == badgeSetting).value, '["line:a","line:b","line:c"]');
+  });
+
+  test('설정을 고쳐 쓰는 사이에 끼어든 병합의 배지를 잃지 않는다', () async {
+    final settings = SettingStore(db);
+    await settings.write(badgeSetting, '["line:a"]');
+    Future<void> gain(String badge) => settings.update(badgeSetting, (now) => jsonEncode([...jsonDecode(now!) as List<Object?>, badge]));
+    await Future.wait([
+      gain('line:b'),
+      store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {badgeSetting: '["line:c"]'})),
+      gain('line:d'),
+    ]);
+    expect(jsonDecode((await settings.read(badgeSetting))!), unorderedEquals(['line:a', 'line:b', 'line:c', 'line:d']));
+  });
+
+  test('같은 판과 빌드로 다시 만들어도 앞의 변경 내역을 덮지 않는다', () async {
+    await store.apply(Change(before: const [], after: [sampleRide('a')]));
+    expect(await CacheRebuild(db, store).runIfStale(edition: 'e1', appBuild: 1), isTrue);
+    for (final km10 in [20, 30]) {
+      // 판을 되돌렸다가 다시 올린 것처럼, 같은 판인데 캐시가 낡았고 값이 다르다
+      await db.customStatement("UPDATE cache_state SET edition = 'e0'");
+      await db.customStatement('UPDATE ride_cache SET km10 = $km10');
+      expect(await CacheRebuild(db, store).runIfStale(edition: 'e1', appBuild: 1), isTrue);
+    }
+    final notes = (await store.snapshot()).changeNotes;
+    expect([for (final note in notes) decodeRideChanges(note.body).single.before], unorderedEquals([20, 30]));
+    expect({for (final note in notes) note.id}, hasLength(2));
   });
 
   test('빈 기기에 복원하면 배지가 돌아온다', () async {

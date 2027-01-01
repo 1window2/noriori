@@ -266,7 +266,8 @@ class _Counts extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final branch = card.branch;
-    final stops = branch.stops.length + branch.partialStops.length, passes = branch.passes.length;
+    // 이 노선이 이제 서지 않는 역은 지도에만 있고 역 수에는 들지 않는다
+    final stops = branch.stops.length - branch.closedStops.length + branch.partialStops.length, passes = branch.passes.length;
     final km = '${kmLabel((branch.totalKm * 1000).round())} km';
     final style = text.bodySmall?.copyWith(color: tokens.textMuted);
     // 기호는 지도의 점과 같은 뜻이다. 화면 읽기에서는 빼고 읽는다. 통과의 점 앞에는 가운뎃점 대신 빈칸(U+2003)만 둔다: 점 둘이 나란해진다
@@ -321,7 +322,7 @@ class _Foot extends ConsumerWidget {
   final SpotlightCard card;
   final String? picked;
 
-  String _role(BuildContext context, AnchorRole role) {
+  String _role(BuildContext context, String node, AnchorRole role) {
     final t = context.t.spotlight;
     return switch (role) {
       AnchorRole.stop => t.stop,
@@ -329,6 +330,8 @@ class _Foot extends ConsumerWidget {
       AnchorRole.pass => t.pass,
       AnchorRole.outside => t.outside,
       AnchorRole.unknown => t.unknown,
+      // 다른 노선이 지금도 서는 역(筑肥線의 博多)은 폐역이 아니라 폐선 구간의 역이다
+      AnchorRole.closed => card.closedStations.contains(node) ? context.t.station.closed : t.legendClosed,
     };
   }
 
@@ -407,14 +410,14 @@ class _Foot extends ConsumerWidget {
           )
         : null;
     final row = node != null
-        ? station(card.nameOf(node), [_role(context, card.roleOf(node))])
+        ? station(card.nameOf(node), [_role(context, node, card.roleOf(node))])
         : anchor == null
             ? null
             : station(
                 card.nameOf(anchor),
                 [
                   t.anchor,
-                  if (shape.anchorRole case final role? when role != AnchorRole.stop) _role(context, role),
+                  if (shape.anchorRole case final role? when role != AnchorRole.stop) _role(context, anchor, role),
                   if (!shape.anchorHasPosition) t.noPosition,
                 ],
                 label: t.refocus(name: card.nameOf(anchor)),

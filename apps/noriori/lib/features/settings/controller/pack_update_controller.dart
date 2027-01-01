@@ -25,6 +25,7 @@ final packDownloaderProvider = Provider.autoDispose<PackDownloader>((ref) {
     appBuild: session.appBuild,
     source: packSource,
     freeBytes: () => freeBytesAt(session.paths.support.path),
+    warn: logFailure,
   );
 });
 

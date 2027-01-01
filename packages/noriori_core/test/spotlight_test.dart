@@ -236,6 +236,26 @@ void main() {
       expect([spot.hasClosedContent, spot.excludedSc, spot.editionDay], [true, 'o', null]);
     });
 
+    test('이 노선이 이제 서지 않는 역: 기준역이면 폐선 구간의 역이고, 지금 역과 한 자리의 옛 역·없어진 노선·날짜를 고른 노선에는 없다', () {
+      final network = _network([abc], ended: {'r1-2': '1985-04-01', 'd': '1985-04-01'});
+      final now = _spot(network, const SpotLine('l1'), anchor: 'd');
+      expect([now.active.closedStops, now.anchorRole, now.matchedAnchorNodeId], [{'d'}, AnchorRole.closed, 'd']);
+      expect(_spot(network, const SpotLine('l1'), anchor: 'c').anchorRole, AnchorRole.stop);
+      expect((now.active.fromNodeId, now.active.toNodeId), ('a', 'c'));
+      final then = _spot(network, const SpotLine('l1'), day: '1980-01-01', anchor: 'd');
+      expect([then.active.closedStops, then.anchorRole], [<String>{}, AnchorRole.stop]);
+      // 폐선 구간의 끝(옛 c)이 지금 역과 한 묶음·한 자리면 역 하나다
+      final moved = _network([_route('r1', 'l1', 1, 'a b c'), _route('r2', 'l1', 11, 'd e', role: 'branch')],
+          ended: {'r2-0': '1985-04-01', 'd': '1985-04-01', 'e': '1985-04-01'}, groups: {'c': 'g', 'd': 'g'});
+      final same = _spot(moved, const SpotLine('l1'), anchor: 'd');
+      expect([same.active.closedStops, same.anchorRole, same.matchedAnchorNodeId], [{'e'}, AnchorRole.stop, 'c']);
+      final apart = _spot(_network([_route('r1', 'l1', 1, 'a b c'), _route('r2', 'l1', 11, 'd e', role: 'branch')],
+          ended: {'r2-0': '1985-04-01', 'd': '1985-04-01', 'e': '1985-04-01'}, groups: {'c': 'g', 'd': 'g'}, sites: {'d': 90}), const SpotLine('l1'));
+      expect(apart.active.closedStops, {'d', 'e'});
+      final gone = {for (final id in ['r1-0', 'r1-1', 'r1-2', 'a', 'b', 'c', 'd']) id: '2015-03-14'};
+      expect(_spot(_network([abc], ended: gone), const SpotLine('l1')).active.closedStops, isEmpty);
+    });
+
     test('달리는 선로에서 없어진 역은 보이지 않는다', () {
       final spot = _spot(_network([abc], ended: {'b': '1985-04-01'}), const SpotLine('l1'));
       expect([spot.active.stops, spot.hasClosedContent, spot.excludedSc], [{'a', 'c', 'd'}, false, 'a']);
@@ -273,7 +293,7 @@ void main() {
 
     test('본선이 다 없어지고 지선만 달리는 노선(筑肥線)의 끝은 남은 지선마다의 끝이다. 단독 보기와 노선 상세의 띠도 같다', () {
       (String?, String?) strip(Network network) {
-        final strip = diagramStrip(lineDiagram(network, 'l', hits: const {}, today: '2026-12-01'));
+        final strip = diagramStrip(network, lineDiagram(network, 'l', hits: const {}, today: '2026-12-01'));
         return (strip.startNode, strip.endNode);
       }
 

@@ -214,6 +214,7 @@ Map<String, Object> soloLabelsGeoJson(
               'name': label.name,
               'closed': closedNodes.contains(label.node) ? 1 : 0,
               'rank': rankOf(label.node),
+              'node': label.node,
               if (hubNodes.contains(label.node)) 'hub': 1,
               if (lateNodes.contains(label.node)) 'late': 1,
             },
@@ -557,15 +558,58 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
         _stationNameLayer(source, '$stationSoloNameLayer$suffix', soloTileMinZoom, noneFilter, tokens),
     ];
 
-/// 폐역 이름과 승차 선 자리 차단 층. 지금 역 이름([_stationMarks])보다 아래에 두어 지도 엔진이 자리를 잡는 차례가
-/// 지금 역 이름 > 승차 선 > 폐역 이름이 되게 한다. 폐역 이름은 곧 탈 선·탄 선에 겹치면 역 점의 다른 쪽으로 비키고, 네 쪽이 다 막히면 숨는다
+/// 폐역 이름·폐역 환승역의 원 자리·승차 선 자리 차단 층. 모두 지금 역 이름([_stationMarks])보다 아래에 두어 지도 엔진이 자리를 잡는 차례가
+/// 지금 역 이름 > 승차 선 > 폐역 환승역의 원 자리 > 폐역 환승역 이름 > 폐역 이름이 되게 한다. 폐역이 지금 역의 이름을 지우지 않는다.
+/// 단독 보기의 층은 승차 선 위다: 그 노선의 폐역 이름이 제 탄 선에 막혀 사라지지 않는다. 폐역 이름은 곧 탈 선·탄 선에 겹치면 역 점의 다른 쪽으로 비키고, 네 쪽이 다 막히면 숨는다
 List<Map<String, Object>> _closedNames(List<(String, String)> files, AppTokens tokens) => [
       for (final (source, suffix) in files)
         _stationNameLayer(source, '$stationClosedNameLayer$suffix', closedNameMinZoom,
             stationNameFilter(showClosed: true, closed: true), tokens, dodge: true),
+      _hubNameLayer(
+        id: hubClosedNameLayer,
+        source: 'rail',
+        sourceLayer: 'hubnode',
+        minzoom: stationLabelMinZoom,
+        filter: transferFilter(showClosed: true, names: true, closed: true),
+        closed: true,
+        tokens: tokens,
+      ),
+      _hubCircleBlocker(
+        id: hubClosedCircleBlockerLayer,
+        source: 'rail',
+        sourceLayer: 'hubnode',
+        minzoom: 8.5,
+        filter: closedFilter(true),
+        dark: isDarkMapTokens(tokens),
+      ),
       for (final (source, suffix) in files)
         for (final line in rideLineLayers) _rideBlocker(source, '${rideBlockerLayer(line)}$suffix', dark: isDarkMapTokens(tokens)),
+      for (final (source, suffix) in files)
+        _stationNameLayer(source, '$stationSoloClosedNameLayer$suffix', soloTileMinZoom, noneFilter, tokens),
+      for (final (source, suffix) in files)
+        _soloHubNameLayer('$soloHubClosedNameLayer$suffix', source, tokens, closed: true),
+      for (final (source, suffix) in files)
+        _soloHubBlocker('$soloHubClosedCircleBlockerLayer$suffix', source, tokens),
     ];
+
+Map<String, Object> _soloHubNameLayer(String id, String source, AppTokens tokens, {required bool closed}) => _hubNameLayer(
+      id: id,
+      source: source,
+      sourceLayer: 'linestop',
+      minzoom: soloTileMinZoom,
+      filter: noneFilter,
+      closed: closed,
+      tokens: tokens,
+    );
+
+Map<String, Object> _soloHubBlocker(String id, String source, AppTokens tokens) => _hubCircleBlocker(
+      id: id,
+      source: source,
+      sourceLayer: 'linestop',
+      minzoom: soloTileMinZoom,
+      filter: noneFilter,
+      dark: isDarkMapTokens(tokens),
+    );
 
 /// 승차 선 하나를 따라 투명 아이콘을 촘촘히 놓는다. 아이콘은 가장 굵은 승차 선보다 조금 넓다
 Map<String, Object> _rideBlocker(String source, String id, {required bool dark}) => {
@@ -779,42 +823,25 @@ List<Map<String, Object>> _hubNames(List<(String, String)> files, AppTokens toke
         source: 'rail',
         sourceLayer: 'hubnode',
         minzoom: stationLabelMinZoom,
-        filter: transferFilter(showClosed: true, names: true),
+        filter: transferFilter(showClosed: true, closed: false),
+        closed: false,
         tokens: tokens,
       ),
-      // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2). 폐역 이름이 아래라 지금 역 이름이 먼저 자리를 잡는다
-      for (final (id, closed) in const [(soloHubClosedNameLayer, true), (soloHubNameLayer, false)])
-        for (final (source, suffix) in files)
-          _hubNameLayer(
-            id: '$id$suffix',
-            source: source,
-            sourceLayer: 'linestop',
-            minzoom: soloTileMinZoom,
-            filter: noneFilter,
-            closed: closed,
-            tokens: tokens,
-          ),
+      // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2). 폐역 이름은 [_closedNames]에 있다
+      for (final (source, suffix) in files) _soloHubNameLayer('$soloHubNameLayer$suffix', source, tokens, closed: false),
       // 통합 노드가 나타나는 배율부터다. 그 아래에서 막으면 보이지 않는 원이 지명을 밀어냈다
-      _hubCircleBlocker(id: hubCircleBlockerLayer, source: 'rail', sourceLayer: 'hubnode', minzoom: 8.5, dark: isDarkMapTokens(tokens)),
-      for (final (source, suffix) in files)
-        _hubCircleBlocker(
-          id: '$soloHubCircleBlockerLayer$suffix',
-          source: source,
-          sourceLayer: 'linestop',
-          minzoom: soloTileMinZoom,
-          filter: noneFilter,
-          dark: isDarkMapTokens(tokens),
-        ),
+      _hubCircleBlocker(id: hubCircleBlockerLayer, source: 'rail', sourceLayer: 'hubnode', minzoom: 8.5, filter: closedFilter(false), dark: isDarkMapTokens(tokens)),
+      for (final (source, suffix) in files) _soloHubBlocker('$soloHubCircleBlockerLayer$suffix', source, tokens),
     ];
 
 /// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
-/// 필터와 배율은 원을 그리는 두 층([hubNodeClosedLayer]·[hubNodeLayer])을 합친 것과 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
+/// 필터와 배율은 원을 그리는 층([hubNodeClosedLayer]·[hubNodeLayer])과 하나하나 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
 Map<String, Object> _hubCircleBlocker({
   required String id,
   required String source,
   required String sourceLayer,
   required double minzoom,
-  List<Object>? filter,
+  required List<Object> filter,
   required bool dark,
 }) =>
     {
@@ -823,7 +850,7 @@ Map<String, Object> _hubCircleBlocker({
       'source': source,
       'source-layer': sourceLayer,
       'minzoom': minzoom,
-      'filter': ?filter,
+      'filter': filter,
       'layout': {
         'icon-image': hubBlockerImage(dark: dark),
         // 그림은 가장 큰 표시([markRadius]의 z14)에 테를 더한 지름이다. 테 굵기는 배율을 따르지 않으므로 반지름에 테를 더한 값끼리 견준다
@@ -842,7 +869,7 @@ Map<String, Object> _hubCircleBlocker({
       },
     };
 
-/// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다. 단독 보기는 폐역([closed])의 층이 따로라 색과 차례를 타일의 `closed`로
+/// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다. 폐역([closed])의 층이 따로라 색과 차례를 타일의 `closed`로
 /// 가르지 않는다
 Map<String, Object> _hubNameLayer({
   required String id,
@@ -850,7 +877,7 @@ Map<String, Object> _hubNameLayer({
   required String sourceLayer,
   required double minzoom,
   required List<Object> filter,
-  bool? closed,
+  required bool closed,
   required AppTokens tokens,
 }) =>
       {
@@ -873,13 +900,9 @@ Map<String, Object> _hubNameLayer({
           'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
           // 일반 역 이름과 같은 거리다. z14 탄 표시의 바깥 반지름 6.5px+글자 여백 2px = 8.5px이고 0.9em은 9.9px이라 제 원 차단 그림에 닿지 않는다
           'text-radial-offset': 0.9,
-          // 폐역은 뒤로, 같은 갈래에서는 노드가 많은 큰 환승역이 먼저 자리를 잡는다(작은 값이 먼저).
+          // 노드가 많은 큰 환승역이 먼저 자리를 잡는다(작은 값이 먼저).
           // 작은 환승역(新宿三丁目)이 큰 환승역(新宿)을 밀어내던 것 (13회차 재검증)
-          'symbol-sort-key': [
-            '+',
-            if (closed == null) ['*', ['coalesce', ['get', 'closed'], 0], 100000] else 0,
-            ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
-          ],
+          'symbol-sort-key': ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
         },
         'paint': _stationNamePaint(tokens, closed: closed),
       };
@@ -1149,6 +1172,8 @@ String railStyle({
         ..._soloLabelLayers(tokens),
         for (final (source, suffix) in files)
           _selectedRing(id: '$selectedStationLayer$suffix', source: source, sourceLayer: 'station', fade: _selectedFade, tokens: tokens),
+        for (final (source, suffix) in files)
+          _selectedRing(id: '$selectedRiddenStationLayer$suffix', source: source, sourceLayer: 'station', fade: _stationFade, tokens: tokens),
         _selectedRing(id: selectedHubLayer, source: 'rail', sourceLayer: 'hubnode', fade: _hubFade, tokens: tokens),
         // 단독 보기의 고리도 두르는 점과 함께 나타난다: 지금 역은 환승역의 배율, 폐역은 폐역의 배율이다
         for (final (id, fade) in const [(selectedSoloHubClosedLayer, _closedStationFade), (selectedSoloHubLayer, _hubFade)])

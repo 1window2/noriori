@@ -9,6 +9,7 @@ import '../name/name_lookup.dart';
 import '../network/leg_line.dart';
 import '../network/network.dart';
 import '../network/route_resolver.dart';
+import '../records/change.dart';
 import '../records/leg_rules.dart';
 import '../records/record.dart';
 import 'cp932.dart';

@@ -94,7 +94,7 @@ void main() {
     var count = 0;
     for (final name in await folder.inner.names()) {
       final text = await folder.inner.read(name);
-      if (BackupFile.decode(text!).contents.stamps.containsKey(id)) count++;
+      if (BackupFile.decode(text!).contents.all.any((row) => row.id == id)) count++;
     }
     return count;
   }
@@ -136,7 +136,7 @@ void main() {
       BackupFile? old;
       for (final name in await folder.inner.names()) {
         final file = BackupFile.decode((await folder.read(name))!);
-        if (file.contents.stamps.containsKey('old7')) old = file;
+        if (file.contents.all.any((row) => row.id == 'old7')) old = file;
       }
       await next.store.merge(old!.contents);
       expect(await next.store.allRides(), hasLength(41));
@@ -364,6 +364,33 @@ void main() {
       expect(report.written, isFalse);
       expect(report.upToDate, isFalse);
       expect(await folder.names(), hasLength(1));
+    });
+
+    test('다시 읽어 풀리지 않는 파일은 글자가 같아도 성공으로 치지 않고 남기지 않는다', () async {
+      // 상한을 넘은 시각은 쓸 수는 있어도 읽을 때 거부된다
+      await device.save(const Visit(
+        visitId: VisitId('v'),
+        nodeId: NodeId('n_a'),
+        nodeLabel: 'A',
+        nodeExplicit: false,
+        createdAt: maxRecordStamp + 1,
+        updatedAt: 1,
+        deviceId: 'd',
+      ));
+      final report = await backup(device);
+      expect((report.written, report.upToDate), (false, false));
+      expect(await folder.names(), isEmpty);
+    });
+
+    test('도장이 터무니없이 앞선 행은 합치지 않고, 그 행이 든 기기도 백업이 이어진다', () async {
+      const far = Visit(visitId: VisitId('far'), nodeId: NodeId('n_a'), nodeLabel: 'A', nodeExplicit: false, createdAt: 1, updatedAt: maxRecordStamp, deviceId: 'd');
+      expect(await device.store.merge(BackupContents(trips: const [], rides: const [], visits: [far, sampleVisit('near')])), 1);
+      expect([for (final visit in await device.store.allVisits()) visit.id], ['near']);
+      // 전에 받아 둔 기기라도 고친 행의 도장이 상한을 넘지 않아 백업이 읽힌다
+      await device.db.customStatement('UPDATE visit SET updated_at = $maxRecordStamp');
+      await device.save(sampleVisit('near', note: '고침'));
+      expect((await backup(device)).written, isTrue);
+      expect(await filesHolding('near'), 1);
     });
 
     test('쓰지 못하면 아무것도 지우지 않는다', () async {

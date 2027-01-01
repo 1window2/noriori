@@ -133,6 +133,13 @@ final class SoloHubDot {
   String toString() => 'SoloHubDot($node $stop${closed ? ' 폐역' : ''})';
 }
 
+/// 단독 보기를 켤 때 화면에 맞출 역. 폐역이 숨어 있으면 지금 서는 역만이다: 숨은 폐선 구간(筑肥線의 博多 쪽)까지 넣으면 보이는 선이 한쪽으로 몰린다.
+/// 지금 서는 역이 하나 이하면(분기점–역 연결선) 점 하나에 맞춰 지나치게 확대되므로 모두 넣는다.
+Set<String> soloFitNodes(SoloLine solo, {required bool showClosed}) {
+  final open = solo.nodes.difference(solo.closedNodes);
+  return showClosed || open.length < 2 ? solo.nodes : open;
+}
+
 /// 노선 [lineId]의 역 [nodes]([soloShownNodes]) 가운데 환승역의 점. 역마다 하나이고, 그 노선의 구간([SoloLine.edges]) 위에 있다.
 ///
 /// [year]를 주면 그해에 있던 구간의 점을 먼저 고른다: 그해의 지도에 선이 없는 자리에 점이 뜨지 않는다.

@@ -59,16 +59,21 @@ final class CacheRebuild {
     final changes = diffRides(before, await _outcomes(rides));
     if (changes.isEmpty) return;
     final now = _records.now();
+    // 같은 판과 빌드로 다시 만드는 일도 있다(판을 되돌렸다 올림). 그때마다 다른 내역이라 앞의 것을 덮지 않는다
+    final taken = {for (final row in await _db.select(_db.changeReportTable).get()) row.id};
+    var at = now;
+    while (taken.contains('change-$edition-$appBuild-$at')) {
+      at++;
+    }
     await _db.into(_db.changeReportTable).insert(
           ChangeReportTableCompanion.insert(
-            id: 'change-$edition-$appBuild',
+            id: 'change-$edition-$appBuild-$at',
             createdAt: now,
             updatedAt: now,
             deviceId: '',
             edition: edition,
             body: encodeRideChanges(changes),
           ),
-          mode: InsertMode.insertOrReplace,
         );
   }
 

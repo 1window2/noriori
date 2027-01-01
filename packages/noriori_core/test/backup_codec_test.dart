@@ -94,13 +94,25 @@ void main() {
     expect(back.contents.visits.single.tone, RailTone.other);
     expect(back.encode(), file.encode());
     expect(back.contents.rowCount, 3);
-    expect(back.contents.stamps, {'t': 2, 'r': 2, 'v': 2});
+    expect(back.contents.stamps, {(RecordKind.trip, 't'): 2, (RecordKind.ride, 'r'): 2, (RecordKind.visit, 'v'): 2});
     final ride = back.contents.rides.single;
     expect(ride.deletedAt, 3);
     expect(ride.legs.single.direction, 'seq_up');
     expect(ride.legs.single.resolveUnknown, isTrue);
     expect(ride.transferNodes, [const NodeId('n_b')]);
     expect([ride.journeyId, ride.journeySeq], [const RideId('r0'), 2]);
+  });
+
+  test('표가 다르면 ID가 같아도 도장이 서로 덮지 않는다', () {
+    const contents = BackupContents(
+      trips: [Trip(tripId: TripId('x'), title: '여정', createdAt: 1, updatedAt: 9, deviceId: 'd')],
+      rides: [],
+      visits: [Visit(visitId: VisitId('x'), nodeId: NodeId('n_a'), nodeLabel: 'A', nodeExplicit: false, createdAt: 1, updatedAt: 2, deviceId: 'd')],
+    );
+    expect(contents.stamps, {(RecordKind.trip, 'x'): 9, (RecordKind.visit, 'x'): 2});
+    // 여정의 도장이 방문의 도장을 덮으면 더 새로운 방문이 든 백업을 「무변경」으로 보고 회전이 지운다
+    const newer = Visit(visitId: VisitId('x'), nodeId: NodeId('n_b'), nodeLabel: 'B', nodeExplicit: false, createdAt: 1, updatedAt: 5, deviceId: 'd');
+    expect(mergeChangesNothing(incoming: [newer], localStamps: contents.stamps, now: 100), isFalse);
   });
 
   test('잘린 파일은 거부한다', () {
@@ -493,7 +505,7 @@ void main() {
     test('변경 내역이 돌아온다', () {
       final contents = BackupFile.decode(file('2015-03-14')).contents;
       expect(contents.changeNotes.single.edition, 'e');
-      expect(contents.stamps, containsPair('change-e-1', 1));
+      expect(contents.stamps, containsPair((RecordKind.changeNote, 'change-e-1'), 1));
     });
 
     test('읽을 수 없는 날짜는 파일을 거부한다', () {
